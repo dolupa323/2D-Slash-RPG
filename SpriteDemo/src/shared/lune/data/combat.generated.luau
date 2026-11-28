@@ -4825,10 +4825,10 @@ return {
 		sl_slam = { who = "salamander", job = 3, ["type"] = "mob", max = 20, cd = 0, rate = 4.6648, cdTime = 0 },
 		sl_barrage = { who = "salamander", job = 3, ["type"] = "boss", max = 20, cd = 0, rate = 6.664, cdTime = 0, real = 0.56 },
 		sl_beam = { who = "salamander", job = 4, ["type"] = "mob", max = 30, cd = 0, rate = 6.5307, cdTime = 0 },
-		sl_king = { who = "salamander", job = 4, ["type"] = "boss", max = 30, cd = 0, rate = 12.1285, cdTime = 0, tune = 1.3 },
+		sl_king = { who = "salamander", job = 4, ["type"] = "boss", max = 30, cd = 0, rate = 12.9681, cdTime = 0, tune = 1.39 },
 		sl_dragon = { who = "salamander", job = 4, ["type"] = "nuke", max = 10, cd = 60, rate = 39.9307, cdTime = 12, tune = 4.28 },
 		sl_wyrm = { who = "salamander", job = 4, ["type"] = "attack", max = 10, cd = 12, rate = 6.5307, cdTime = 2.4 },
-		sl_origin = { who = "salamander", job = 5, ["type"] = "awaken", max = 1, cd = 60, rate = 27.0745, cdTime = 12, tune = 1.1608, guard = 4.4 },
+		sl_origin = { who = "salamander", job = 5, ["type"] = "awaken", max = 1, cd = 60, rate = 28.9218, cdTime = 12, tune = 1.24, guard = 4.4 },
 		mn_spin_g = { who = "mooni", job = 1, ["type"] = "mob", max = 20, base = "mn_spin", cd = 0, rate = 1.428, cdTime = 0, tune = 0.6 },
 		mn_thrust_g = {
 			who = "mooni",
