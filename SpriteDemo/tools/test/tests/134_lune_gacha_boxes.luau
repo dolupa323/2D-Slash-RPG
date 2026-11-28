@@ -9,7 +9,25 @@ local Gacha = req("ReplicatedStorage/shared/lune/sim/gacha")
 local Account = req("ReplicatedStorage/shared/lune/sim/account")
 local Odds = req("ReplicatedStorage/shared/lune/ui/odds")
 local RIDE = req("ReplicatedStorage/shared/lune/data/ride.generated")
+local BMD = req("ReplicatedStorage/shared/lune/data/bm.generated")
 local NOW = 1_790_000_000
+
+-- (2026-11-28: 꾸밈의 목록에는 이벤트 것(event — 눈꽃 상점 · 겨울 패스 · 크리스마스 선물)도 있다. 상자의 것 = event가 없는 것 · 이벤트 것은 어느 상자의 pool에도 없다)
+local function boxOnly(list)
+	local n = 0
+	for _, q in list do
+		if not q.event then
+			n += 1
+		else
+			for _, box in BMD.boxes do
+				for _, pick in box.pool or {} do
+					expect(pick[1] ~= q.id, "이벤트 꾸밈은 뽑기 상자에 없다 " .. q.id)
+				end
+			end
+		end
+	end
+	return n
+end
 
 local function sum(list)
 	local s = 0
@@ -225,7 +243,7 @@ do
 	local BM = req("ReplicatedStorage/shared/lune/data/bm.generated")
 	local bb = Gacha.box("bubblebox")
 	expect(bb ~= nil and bb.kind == "bubble", "말풍선 상자가 있다")
-	expect(BM.bubbles and #BM.bubbles.list == 6, "말풍선 꾸밈 여섯")
+	expect(BM.bubbles and boxOnly(BM.bubbles.list) == 6, "말풍선 꾸밈 여섯(상자의 것)")
 	local o = Gacha.odds("bubblebox", {})
 	expect(math.abs(sum(o) - 100) < 1e-6, "말풍선 상자의 확률 합 100%")
 	local rare, common = 0, 0
@@ -292,8 +310,8 @@ do
 		expect(rareMax < commonMin, key .. ": 드문 것(더 예쁜 것)은 어느 보통 것보다 확률이 낮다")
 		expect(Cash.product(key).random == true and Cash.giftable(key) and Cash.boxGiftOf(Cash.boxGiftKey(key)) == key, key .. ": 확률형 · 선물(받으면 안 연 상자)")
 	end
-	eq(#BM.dskins.list, 13, "데미지 스킨 열셋(2026-11-13 새 디자인 다섯 — 오로라보다 낮은 확률)")
-	eq(#BM.nametags.list, 8, "이름표 테두리 여덟")
+	eq(boxOnly(BM.dskins.list), 13, "데미지 스킨 열셋(상자의 것 — 2026-11-13 새 디자인 다섯 — 오로라보다 낮은 확률)")
+	eq(boxOnly(BM.nametags.list), 8, "이름표 테두리 여덟(상자의 것)")
 	-- 데미지 스킨: 열면 계정에 · 바로 낀다 · 숫자판(UI 키트) · 할로윈의 것과 같은 목록
 	local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
 	for _, q in BM.dskins.list do

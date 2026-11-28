@@ -106,35 +106,54 @@ local function stones(key: string)
 	return out
 end
 local hall, castle = stones("in_hall"), stones("ct_castle")
-eq(#hall, 3, "명예의 전당의 비석 셋")
+-- 2026-11-24 밤(사용자: "플레이 타임 랭킹이랑, 길드랭킹 … 그 마을에 랭킹보여주는곳에서 랭킹판으로 보여야한다는거야 그리고 은달항구 대영주의성에서는 문제가 가로로 출력되서
+--  랭킹이 4위까지밖에 안보여 초승달 마을에 있는 랭킹판처럼 보여야하는거야"): 명예의 전당 = 비석 다섯(후원 · 전투력 · 레벨 · 플레이 시간 · 길드) · 대영주의 성 = 세로로 긴 판 셋.
+--  지킬 것(2026-10-21 "닉네임 한글자부터 ... 처리 되버립니다"에서 온 것): 이름은 가장 길어야 한글 여섯 자(4~12칸) — 그 이름이 잘리지 않아야 한다.
+--   1080p(배율 2.5): 모든 판에서 여섯 자 · 열 줄 / 스마트폰(배율 2): 성의 판은 여섯 자 · 아홉 줄, 명예의 전당은 비석이 다섯이라 다섯 자 · 여덟 줄(면이 56점 — 더 넓힐 폭이 없다)
+eq(#hall, 5, "명예의 전당의 비석 다섯")
 eq(#castle, 3, "대영주의 성의 판 셋")
 local boards = {}
 for _, n in castle do
 	boards[n.board] = true
 end
 expect(boards.robux and boards.power and boards.level, "성의 판 = 후원 · 전투력 · 레벨")
-local VALUES = { "999,999", "99,999", "Lv.200" } -- 후원(로벅스) · 전투력 · 레벨의 넓은 값(후원 1,000만 이상이면 폰에서 이름이 여덟 자)
+local hallBoards = {}
 for _, n in hall do
-	expect(n.face[3] - n.face[1] + 1 >= 80, n.id .. ": 비석 면의 폭 80점 이상(전에는 36)")
+	hallBoards[string.match(n.id, "^hall_(%a+)$") or "?"] = true
+end
+expect(hallBoards.robux and hallBoards.power and hallBoards.level and hallBoards.play and hallBoards.guild, "전당의 비석 = 후원 · 전투력 · 레벨 · 플레이 시간 · 길드")
+-- 판마다의 넓은 값(화면에 새기는 글 — client/lune/hallStones.luau의 valueText)
+local VALUES = { robux = "999,999", power = "999,999", level = "Lv.200", play = "999시간", guild = "9999만" }
+for _, n in hall do
+	expect(n.face[3] - n.face[1] + 1 >= 56, n.id .. ": 비석 면의 폭 56점 이상(비석 다섯 — 셋일 때는 81점 · 그 전에는 36)")
+end
+for _, n in castle do
+	expect(n.face[3] - n.face[1] + 1 >= 60 and n.face[4] - n.face[2] + 1 >= 58, n.id .. ": 성의 판은 세로로 길다(면 60 x 58점 이상 — 전에는 높이 23점 = 네 줄)")
 end
 for _, ratio in { 2, 2.5 } do
-	for _, set in { { hall, "명예의 전당", 8, 10 }, { castle, "대영주의 성", 3, 3 } } do
+	for _, set in { { hall, "명예의 전당", 8, 10, 5, 6 }, { castle, "대영주의 성", 9, 10, 6, 6 } } do
 		for _, n in set[1] do
+			local board = n.board or string.match(n.id, "^hall_(%a+)$") or "level"
 			local pad = n.pad or 3
 			local w = (n.face[3] + 1 - n.face[1]) * ratio - pad * 2
 			local h = (n.face[4] + 1 - n.face[2]) * ratio - pad * 2 - 1
-			local rows = math.min(Rank.TOP, math.floor(h / 14))
+			-- 줄 사이: 14점 · 한 점 좁혀 한 줄이 더 들어가면 13점(게임과 같은 셈)
+			local rows = math.floor(h / 14)
+			if rows < Rank.TOP and math.floor(h / 13) > rows then
+				rows = math.floor(h / 13)
+			end
+			rows = math.min(Rank.TOP, rows)
 			local want = if ratio == 2 then set[3] else set[4]
 			expect(rows >= want, ("%s %s(배율 %.1f): 순위 %d줄 — %d줄 이상"):format(set[2], n.id, ratio, rows, want))
-			local valueW = W(VALUES[if (n.board or n.id):find("robux") then 1 elseif (n.board or n.id):find("power") then 2 else 3])
-			local nameW = w - 15 - valueW - 4
+			local valueW = W(VALUES[board])
+			local nameW = w - 14 - valueW - 3
 			local chars = 0
 			for k = 1, 12 do
 				if W(string.sub(longName, 1, k * 3)) <= nameW then
 					chars = k
 				end
 			end
-			local need = if ratio == 2.5 then 12 else 9
+			local need = if ratio == 2.5 then set[6] else set[5]
 			expect(chars >= need, ("%s %s(배율 %.1f): 이름 자리 %d점 — 한글 %d자(%d자 이상)"):format(set[2], n.id, ratio, nameW, chars, need))
 		end
 	end

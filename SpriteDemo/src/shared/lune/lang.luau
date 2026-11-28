@@ -5,6 +5,10 @@
 --   ① 한글이 없으면 그대로 ② 열쇠 = 숫자를 「#」로 바꾼 글 — 사전에 있으면 영문의 「#」에 숫자를 차례로 넣는다(「#2」처럼 번호가 있으면 그 번째)
 --   ③ 틀(%s · %d · {이름}이 든 글 — 코드가 string.format · Format.fill로 채운 것): 틀에 맞으면 채운 값도 바꿔 영문 틀의 {1} {2} …(자리의 차례)에 넣는다 — 틀의 숫자(#)는 영문의 「#」에
 --   ④ 나누기: 「 · 」 「 — 」 줄바꿈 … 으로 이은 글은 조각마다 바꿔 다시 잇는다 ⑤ 못 바꾸면 그대로 두고 Lang.missing에 적는다(시험이 본다)
+--  2026-11-16(사용자: "영어 번역 문제생긴게 있어 누락된게 꽤있다"): 한글이 남는 답(반만 바뀐 글)은 버금으로 두고 다른 길을 더 본다 —
+--   전에는 틀이 헐겁게 먼저 맞으면(「%s — %s로 가는 %s」가 「초승달 마을의 「선장 — 은달 항구로 가는 배」」를 통째로 잡는다) 반만 바뀐 채 끝났다.
+--   차례: 틀마다(한글이 남지 않는 첫 답) → 나누기 → 낱말 묶음 → 앞뒤 조각. 어느 길도 다 바꾸지 못하면 처음 나온 버금(사람의 이름이 든 글이 이렇다).
+--   이음표로 시작하는 열쇠(「 · 보스가 아닌 적에게는 {x}배」 — 코드가 뒤에 붙이는 조각)는 이음표를 뗀 열쇠로도 둔다(나눈 조각이 혼자서도 바뀌게).
 local Lang = {}
 Lang.code = "ko"
 Lang.missing = {} :: { [string]: boolean }
@@ -60,6 +64,18 @@ local function load()
 			extra[rest] = string.match(en, "^@[%w_]+ (.+)$") or en
 		end
 	end
+	-- 이음표로 시작하거나 끝나는 열쇠(코드가 붙이는 조각): 이음표를 뗀 열쇠도 둔다(2026-11-16) — 영문도 같은 이음표로 시작 · 끝날 때만
+	for _, sep in { " · ", " — ", " / ", ", " } do
+		for ko, en in D.words do
+			if #ko > #sep and #en > #sep then
+				if string.sub(ko, 1, #sep) == sep and string.sub(en, 1, #sep) == sep then
+					extra[string.sub(ko, #sep + 1)] = string.sub(en, #sep + 1)
+				elseif string.sub(ko, -#sep) == sep and string.sub(en, -#sep) == sep then
+					extra[string.sub(ko, 1, #ko - #sep)] = string.sub(en, 1, #en - #sep)
+				end
+			end
+		end
+	end
 	for k, v in extra do
 		if D.words[k] == nil then
 			D.words[k] = v
@@ -73,7 +89,12 @@ local function load()
 			local pat, wide, kinds, i = { "^" }, { "^" }, {}, 1
 			while i <= #ko do
 				local slot = string.match(ko, "^%%%.%d+f", i) or string.match(ko, "^%%[sdif]", i) or string.match(ko, "^{[%w_:]+}", i)
-				if slot then
+				if string.sub(ko, i, i + 1) == "%%" then
+					-- string.format의 「%%」 = 화면의 「%」 한 글자(2026-11-16: 전에는 두 글자로 보아 「%d%%가 되면 받는다」 같은 틀이 영영 맞지 않았다)
+					table.insert(pat, "%%")
+					table.insert(wide, "%%")
+					i += 2
+				elseif slot then
 					local numeric = (string.find(slot, "^%%") and not string.find(slot, "s$")) or NUMSLOT[string.match(slot, "^{([%w_]+)}$") or ""]
 					table.insert(pat, if numeric then NUMPAT else "(.-)")
 					table.insert(wide, if numeric then NUMPAT else "(.+)")
@@ -178,7 +199,7 @@ local function one(s: string): string?
 				table.insert(nums, caps[i])
 			end
 		end
-		local out = string.gsub(t.en, "{(%d)}", function(d)
+		local out = string.gsub(t.en, "{(%d+)}", function(d) -- (%d+ — 자리가 열 개를 넘는 틀의 {10} {11} …: 2026-11-16)
 			local v = slots[tonumber(d)]
 			if not v then
 				return ""
@@ -191,23 +212,26 @@ local function one(s: string): string?
 		end)
 		return refill(out, nums), clean
 	end
+	-- 한글이 남지 않는 첫 답을 고른다 — 없으면 처음 맞은 틀의 답(버금: 사람의 이름처럼 사전에 없는 것이 든 글). 2026-11-16: 전에는 처음 맞은 틀에서 끝났다
+	local second = nil :: string?
 	for _, t in templates :: { any } do
 		local caps = table.pack(string.match(s, t.pat))
 		if caps.n > 0 and caps[1] ~= nil then
 			local out, clean = fill(t, caps)
-			if not clean then
-				local caps2 = table.pack(string.match(s, t.wide))
-				if caps2.n > 0 and caps2[1] ~= nil then
-					local out2, clean2 = fill(t, caps2)
-					if clean2 then
-						return out2
-					end
+			if clean and not hasHangul(out) then
+				return out
+			end
+			local caps2 = table.pack(string.match(s, t.wide))
+			if caps2.n > 0 and caps2[1] ~= nil then
+				local out2, clean2 = fill(t, caps2)
+				if clean2 and not hasHangul(out2) then
+					return out2
 				end
 			end
-			return out
+			second = second or out
 		end
 	end
-	return nil
+	return second
 end
 
 local SEPS = { "\n", " · ", " — ", " / ", " → ", ": ", ", " }
@@ -250,7 +274,19 @@ try = function(s: string): string?
 	if hit and not hasHangul(hit) then
 		return hit
 	end
-	local out = one(s)
+	-- 답을 고른다(2026-11-16): 한글이 남지 않는 답이 나오면 그것 — 한글이 남는 답(반만 바뀐 글)은 버금으로 두고 다음 길을 더 본다
+	local second = nil :: string?
+	local function take(c: string?): string?
+		if c == nil then
+			return nil
+		end
+		if not hasHangul(c) then
+			return c
+		end
+		second = second or c
+		return nil
+	end
+	local out = take(one(s))
 	if not out then
 		-- 이은 글: 조각마다 바꿔 다시 잇는다(한 조각이라도 못 바꾸면 다음 나누기로)
 		for _, sep in SEPS do
@@ -265,14 +301,16 @@ try = function(s: string): string?
 					table.insert(parts, p)
 				end
 				if ok then
-					out = table.concat(parts, sep)
-					break
+					out = take(table.concat(parts, sep))
+					if out then
+						break
+					end
 				end
 			end
 		end
 	end
 	if not out and string.find(s, " ", 1, true) then
-		out = byWords(s)
+		out = take(byWords(s))
 	end
 	if not out then
 		-- 앞 조각 + 나머지 · 나머지 + 뒤 조각(나머지도 바뀌어야 한다)
@@ -280,8 +318,10 @@ try = function(s: string): string?
 			if #s > #f.ko and string.sub(s, 1, #f.ko) == f.ko then
 				local rest = try(string.sub(s, #f.ko + 1))
 				if rest then
-					out = f.en .. rest
-					break
+					out = take(f.en .. rest)
+					if out then
+						break
+					end
 				end
 			end
 		end
@@ -291,12 +331,15 @@ try = function(s: string): string?
 			if #s > #f.ko and string.sub(s, -#f.ko) == f.ko then
 				local head = try(string.sub(s, 1, #s - #f.ko))
 				if head then
-					out = head .. f.en
-					break
+					out = take(head .. f.en)
+					if out then
+						break
+					end
 				end
 			end
 		end
 	end
+	out = out or second
 	if out then
 		memoN += 1
 		if memoN > 20000 then

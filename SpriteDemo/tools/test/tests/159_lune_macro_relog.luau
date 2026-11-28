@@ -36,8 +36,8 @@ local key = Macro.dayKey(t + 30)
 eq(st.saved.days[key] and st.saved.days[key].rl, 1, "계정의 날마다 기록에 재접속 1")
 t = hunt(st, t + 30, 600, 6) -- 또 10분
 st = relog(st, t + 20)
-t = hunt(st, t + 20, 700, 6) -- 또 11분 남짓(합 31분 넘게 사냥 — 의심 중간의 가장 늦은 때 30분: 2026-11-13 낮)
-eq(Macro.tick(st, t, { hunt = true }, rnd), "issue", "나갔다 들어오기를 끼워도 31분째에는 확인이 온다(전에는 접속마다 0부터라 오지 않았다)")
+t = hunt(st, t + 20, 1600, 6) -- 또 26분 남짓(합 46분 넘게 사냥 — 의심 낮음의 가장 늦은 때 45분: 2026-11-17 다시 접속으로는 의심이 오르지 않는다)
+eq(Macro.tick(st, t, { hunt = true }, rnd), "issue", "나갔다 들어오기를 끼워도 46분째에는 확인이 온다(전에는 접속마다 0부터라 오지 않았다)")
 
 -- ② 자주 다시 들어오면 의심
 local s2 = Macro.new(0, nil)
@@ -50,12 +50,12 @@ eq(Macro.relogCount(s2, t2), 2, "두 번")
 expect(Macro.level(s2, t2) ~= "mid" and Macro.level(s2, t2) ~= "high", "두 번은 아직(의심 낮음)")
 s2 = relog(s2, t2 + 10)
 t2 = hunt(s2, t2 + 10, 120, 6)
-eq(Macro.level(s2, t2), "mid", "한 시간에 세 번 = 의심 중간(확인이 8 ~ 12분마다)")
+eq(Macro.level(s2, t2), "low", "한 시간에 세 번 들어와도 의심은 낮음(2026-11-17 사용자 \"정확히 매크로 쓴사람한테만 그 제재가 들어가야하는건데\" — 확인이 잦아지는 것은 확정으로만 · 사냥한 초는 계정에 이어진다)")
 for i = 1, 2 do
 	s2 = relog(s2, t2 + 10)
 	t2 = hunt(s2, t2 + 10, 120, 6)
 end
-eq(Macro.level(s2, t2), "mid", "다섯 번도 의심 중간까지(2026-11-14 사용자 — 애먼 사람이 걸린다 — 폰은 끊겨 다시 들어오기도 한다)")
+eq(Macro.level(s2, t2), "low", "다섯 번도 낮음(폰은 끊겨 다시 들어오기도 한다)")
 eq(Macro.relogCount(s2, t2 + R.keep + 10), 0, "한 시간이 지나면 다시 들어온 수가 풀린다(그때의 의심은 다른 것 — 쉬지 않은 사냥 1시간 등 — 으로만)")
 
 -- ③ 15분 넘게 쉬었다 들어오면 새로

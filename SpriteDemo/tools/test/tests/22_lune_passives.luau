@@ -487,7 +487,13 @@ do
 		end
 		return sum
 	end
-	near(finisher(3) / finisher(0), (18 + 3 * 8) / 18, 0.06, "암살의 마무리: 표식 셋이면 18 → 42")
+	-- (2026-11-26 표식 다섯: 표식 하나의 세기 per(0.8) — 셋이면 18 → 18 + 3 x 0.8 x 8 = 37.2 · combat.generated kit.riven.core)
+	local RVC = req("ReplicatedStorage/shared/lune/data/combat.generated").kit.riven.core
+	near(finisher(3) / finisher(0), (18 + 3 * RVC.per * 8) / 18, 0.06, "암살의 마무리: 표식 셋이면 18 → 37.2(표식 하나 0.8)")
+	-- 다섯이면 그 전(셋 = 18 + 24 = 42)보다 세다: 18 + 5 x 0.8 x 1.25 x 8 = 58
+	local f0, f5 = finisher(0), finisher(5)
+	near(f5 / f0, (18 + 5 * RVC.per * RVC.five * 8) / 18, 0.06, "암살의 마무리: 표식 다섯이면 18 → 58")
+	expect(f5 / f0 > (18 + 3 * 8) / 18, "표식 다섯은 그 전의 셋(42)보다 세다")
 	-- (스미는 독 — 표식이 있는 적에게 초마다 독 — 은 2026-10-30 리븐 리마스터에서 「표식 공명」이 되었다: 독은 없다 · 공명은 묶음 kits/riven.luau의 burst — 시험 111)
 	expect(PASS.rv_venom.fx.venom == nil and PASS.rv_venom.fx.reson > 0 and PASS.rv_venom.fx.resonShare > 0, "표식 공명: 독이 아니라 둘레의 표식이 함께 터진다")
 	do
@@ -620,30 +626,17 @@ do
 	eq(ghosts(), 3, "망령 군단: 셋까지")
 end
 
--- ---- 8) 무니: 수정 군락(넷 · 지속 +) · 달빛 칼날 · 수호령 각성 ----
+-- ---- 8) 무니: 차오르는 달(월광 일격 +) · 달빛 칼날 · 수호령 각성(2026-11-20 — 수정 군락(땅의 수정 넷)은 차오르는 달이 되었다) ----
 do
 	local m = hero("mooni", { mn_reson = 10 })
 	local room, foe = arena(63, m)
-	local function crystals(): number
-		local n = 0
-		for _, c in room.crystals do
-			if c.owner == m.id then
-				n += 1
-			end
-		end
-		return n
-	end
-	for i = 1, 6 do
-		room:addCrystal(m, 300 + i * 40, m.y, {})
-	end
-	eq(crystals(), COMBAT.kit.mooni.core.max, "수정 둘까지")
-	near(room.crystals[#room.crystals].till - room.time, COMBAT.kit.mooni.core.life, 1e-6, "수정의 지속")
+	local CORE = COMBAT.kit.mooni.core
+	m.kit.phase = CORE.need - 1
+	local plain = Kit.empower(m, "boss")
+	near(plain, 1 + CORE.moon / 100, 1e-6, "월광 일격의 배수(장치 마스터)")
 	m.skills.mn_grove = 10
-	for i = 1, 6 do
-		room:addCrystal(m, 700 + i * 40, m.y, {})
-	end
-	eq(crystals(), 4, "수정 군락: 넷까지")
-	near(room.crystals[#room.crystals].till - room.time, COMBAT.kit.mooni.core.life * (1 + PASS.mn_grove.fx.life), 1e-6, "지속 +50%")
+	near(Kit.empower(m, "boss"), 1 + CORE.moon / 100 * (1 + PASS.mn_grove.fx.moonUp), 1e-6, "차오르는 달: 월광 일격 +")
+	eq(#room.crystals, 0, "땅의 수정은 없다")
 	-- 달빛 칼날: 대검이 맞은 횟수가 다섯 번째일 때마다 둘레로 번진다 — 그 타 피해의 50%
 	local e = hero("mooni", { mn_thrust = 20, mn_edge = 10 })
 	local room2, foe2, side = arena(64, e)

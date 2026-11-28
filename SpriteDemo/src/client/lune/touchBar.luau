@@ -8,6 +8,7 @@ local lune = ReplicatedStorage.shared.lune
 local UI = require(lune.data["ui.generated"])
 local Stage = require(script.Parent.stage)
 local Ui = require(script.Parent.ui.ui)
+local Lang = require(lune.lang)
 
 local C = Ui.COLOR
 local TouchBar = {}
@@ -20,6 +21,21 @@ TouchBar.picked = nil :: { string }? -- 사람이 고른 칸(「전체」 빼고
 local opts = nil :: any -- { open = (id) -> (), all = () -> (), name = (id) -> string } — boot가 단다
 
 -- ---------- 셈(시험이 직접 본다) ----------
+-- (2026-11-24 English) the name under a tile: the tile is 44 dots wide, and eight window names are wider than that in English
+--  ("Achievements" 68 · "Game Settings" 70 · "Boss Journal" 63 ... were cut with "…" when a player put them on the bar).
+--  A name wider than the tile uses the bar-only short name from the dictionary (key "@bar <name>" - workshop lang/parts/en_manual.json); Korean names all fit, nothing changes there.
+TouchBar.LABEL_KEY = "@bar "
+function TouchBar.label(name: string): string
+	local KEY = TouchBar.LABEL_KEY
+	if Ui.measure(Lang.t(name)) > UI.touchBar.tile - 2 then
+		local short = Lang.t(KEY .. name)
+		if not Lang.hasHangul(short) and string.sub(short, 1, #KEY) ~= KEY then
+			return short
+		end
+	end
+	return name
+end
+
 -- 줄에 놓을 것(셈만): 고른 것(있으면 · 다섯까지) 또는 설계의 차례 + 끝에 「전체」 — 늘 여섯 칸 이하
 function TouchBar.list(picked: { string }?): { string }
 	local B = UI.touchBar
@@ -84,7 +100,7 @@ local function build()
 		local cell = Ui.slot(root, x, y, B.tile)
 		cell.frame.Name = "Tile_" .. string.gsub(id, "@", "")
 		Ui.pic(cell.frame, UI.menuIcon[id] or "menu_gear", math.floor((B.tile - PIC) / 2), 4)
-		local name = if id == "@all" then B.all else opts.name(id)
+		local name = TouchBar.label(if id == "@all" then B.all else opts.name(id))
 		Ui.text(cell.frame, name, 1, B.tile - 17, B.tile - 2, { align = "center", font = "small", outline = true })
 		local dot = Ui.box(cell.frame, B.tile - 9, 2, 7, 7, C.ink)
 		Ui.box(dot, 1, 1, 5, 5, C.gold)

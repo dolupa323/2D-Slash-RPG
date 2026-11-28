@@ -154,6 +154,32 @@ Hud.step(0.1)
 expect(skill.ready.Visible == true and skill.ready.BackgroundTransparency < 1, "반짝이는 동안 하얀 덮개가 보인다")
 Hud.step(1)
 expect(skill.ready.Visible == false, "곧 사라진다")
+-- 칸 둘레를 도는 띠(2026-11-25 — 무니: 지금 모드가 아닌 쪽 얼굴의 다시 쓰기): 남은 만큼 위 가운데에서 시계 방향 · 끝나면 사라진다 · 다른 스킬이 놓이면 지운다
+do
+	local mint = Color3.fromRGB(80, 220, 190)
+	Hud.setRing("ax_slam", 5, 5, mint)
+	local lit = 0
+	for _, e in skill.ring or {} do
+		if e.Visible then
+			lit += 1
+			expect(e.BackgroundColor3 == mint, "ring: the colour given")
+		end
+	end
+	eq(lit, 5, "ring: full time = all five pieces of the border")
+	Hud.setRing("ax_slam", 1.25, 5, mint)
+	lit = 0
+	for _, e in skill.ring do
+		lit += if e.Visible then 1 else 0
+	end
+	expect(lit == 2, "ring: a quarter left = top-right half + part of the right side (" .. lit .. ")")
+	Hud.setRing("ax_slam", 0, 5, mint)
+	lit = 0
+	for _, e in skill.ring do
+		lit += if e.Visible then 1 else 0
+	end
+	eq(lit, 0, "ring: gone when the cooldown is over")
+	Hud.setRing("no_such_skill", 3, 5, mint) -- (칸에 없는 스킬 — 아무 일도 없다)
+end
 
 -- ---- 메뉴 단추의 점: 단추를 다시 지어도 남는다 ----
 local menu = { { id = "bag", name = "가방" }, { id = "auction", name = "경매장" }, { id = "more", name = "메뉴" } }
@@ -180,4 +206,64 @@ do
 	bagItem.frame.enter()
 	expect(bagItem.keyHint.frame.Visible == false, "손가락이면 보이지 않는다")
 	lastInput = Enum.UserInputType.MouseMovement
+end
+
+-- ---- 왼쪽 아이콘 줄(2026-11-27 사용자 — 메이플 화면 사진과 함께 "좌측에 이벤트, 출석체크, 퀘스트창 이런거가 직관적으로 접근할수있는게 보여버려 메뉴로 접근하는건 별도고") ----
+--  (2026-11-26의 「이벤트」 단추가 이 줄의 첫 칸이 됐다)
+do
+	local UIG = req("ReplicatedStorage/shared/lune/data/ui.generated")
+	local SD = UIG.side
+	expect(SD ~= nil and #SD.items == 5 and SD.items[1] == "event", "줄의 칸 다섯(이벤트 · 출석 · 퀘스트 · 스케줄러 · 업적)")
+	expect(Hud.sideRoot ~= nil and Hud.side ~= nil, "왼쪽 아이콘 줄이 지어진다")
+	for _, id in SD.items do
+		local it = Hud.side[id]
+		expect(it ~= nil and it.frame ~= nil and it.dot ~= nil, "칸이 있다 " .. id)
+		local pic = nil
+		for _, f in frames do
+			if f.Parent == it.frame and f.pic then
+				pic = f.pic
+			end
+		end
+		eq(pic, UIG.menuIcon[id], "그 창의 그림(메뉴와 같은 그림) " .. id)
+	end
+	expect(Hud.eventRoot == Hud.side.event.frame and Hud.eventDot == Hud.side.event.dot, "이벤트 칸 = 예전 이벤트 단추의 이름")
+	expect(Hud.side.event.frame.Visible == false, "열린 이벤트가 없으면 이벤트 칸은 안 보인다(처음)")
+	eq(Hud.side.attend.frame.Position.Y.Offset, 0, "이벤트가 없으면 출석이 맨 위로 당겨진다")
+	Hud.setEvent(true, false)
+	expect(Hud.side.event.frame.Visible == true and Hud.side.event.dot.Visible == false, "열린 이벤트가 있으면 보인다 · 받을 것이 없으면 점 없음")
+	eq(Hud.side.event.frame.Position.Y.Offset, 0, "이벤트가 맨 위")
+	eq(Hud.side.attend.frame.Position.Y.Offset, SD.size + SD.gap, "그 아래 출석(그림 + 틈)")
+	eq(Hud.side.achieve.frame.Position.Y.Offset, 4 * (SD.size + SD.gap), "맨 아래 업적")
+	Hud.setEvent(true, true)
+	expect(Hud.side.event.dot.Visible == true, "받을 것이 있으면 노란 점")
+	Hud.setSide("attend", true, true)
+	expect(Hud.side.attend.dot.Visible == true, "출석: 받을 칸이 있으면 노란 점")
+	Hud.setSide("attend", true, false)
+	Hud.setEvent(false, true)
+	expect(Hud.side.event.frame.Visible == false and Hud.side.event.dot.Visible == false, "이벤트가 끝나면 숨는다")
+	local opened = {}
+	Hud.onSide = function(id)
+		table.insert(opened, id)
+	end
+	Hud.side.quest.frame.click()
+	Hud.side.attend.frame.click()
+	eq(table.concat(opened, ","), "quest,attend", "누르면 그 창(boot의 Hud.onSide — 메뉴로 여는 것과 같은 창)")
+	-- 이름(PC): 마우스를 올리면 보이고 떼면 숨는다
+	Hud.side.quest.frame.enter()
+	expect(Hud.side.quest.tip.label.Frame.Visible == true, "PC: 마우스를 올리면 그 창의 이름")
+	Hud.side.quest.frame.leave()
+	expect(Hud.side.quest.tip.label.Frame.Visible == false, "떼면 숨는다")
+	-- 자리: PC · 폰 · 왼손 배치(가로)
+	Hud.setTouch(true)
+	eq(Hud.sideRoot.Position.X.Offset, UIG.hudTouch.side.x, "폰: 맨 왼쪽")
+	eq(Hud.sideDir, "down", "폰: 위에서 아래로")
+	Hud.setLeft(true)
+	eq(Hud.sideRoot.Position.X.Offset, UIG.hudTouchLeft.side.x, "왼손 배치: 버프 줄 왼쪽")
+	eq(Hud.sideDir, "left", "왼손 배치: 가로로(왼쪽 세로줄은 뒤집힌 손가락 단추)")
+	expect(Hud.side.attend.frame.Position.Y.Offset == 0 and Hud.side.attend.frame.Position.X.Offset > Hud.side.quest.frame.Position.X.Offset, "가로: 오른쪽에서 왼쪽으로(출석이 퀘스트보다 오른쪽)")
+	Hud.setLeft(false)
+	Hud.setTouch(false)
+	eq(Hud.sideDir, "down", "PC: 다시 위에서 아래로")
+	eq(Hud.sideRoot.Position.X.Offset, UIG.hud.side.x, "PC: 맨 왼쪽")
+	eq(Hud.sideRoot.Position.Y.Offset, UIG.hud.side.y, "PC: 맨 위(파티원 칸은 그 오른쪽)")
 end

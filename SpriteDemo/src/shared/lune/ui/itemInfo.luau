@@ -141,9 +141,18 @@ function I.gear(it, me, worn: any, isWorn: boolean?)
 			table.insert(notes, { W.wearSame, "dim" })
 		end
 	end
+	-- 교환 불가(보스 주화 장비 · 강화권으로 별을 올린 장비 — 2026-11-25): 그 줄이 「상점에 팔면 …」 줄의 자리에 든다(알림 글이 늘지 않게 — 상세 판의 높이)
+	local bound = Items.bound(it)
+	if bound and isWorn then
+		table.insert(notes, { W.bound, "gold" })
+	end
 	if not isWorn then
 		table.insert(notes, { Format.fill(W.dust, { n = Format.short(Items.dismantle(it)) }), "dim" })
-		table.insert(notes, { Format.fill(W.sell, { n = Format.short(Items.sellPrice(it)) }), "dim" })
+		if bound then
+			table.insert(notes, { W.bound, "gold" })
+		else
+			table.insert(notes, { Format.fill(W.sell, { n = Format.short(Items.sellPrice(it)) }), "dim" })
+		end
 	end
 	local name = Items.name(it)
 	if it.broken then
@@ -206,7 +215,9 @@ function I.goods(id: string, me, n: number)
 	if g.quest then
 		table.insert(notes, { Format.fill(W.quest, { quest = g.quest, n = g.need }), "dim" })
 	end
-	if g.sell > 0 then
+	if g.bound then
+		table.insert(notes, { W.bound, "gold" }) -- 교환 불가(강화권 · 보스 주화 · 윤슬 조각 — 2026-11-25): 「상점에 팔면 …」 줄의 자리에(알림 글은 셋까지)
+	elseif g.sell > 0 then
 		table.insert(notes, { Format.fill(W.sellEach, { n = Format.short(g.sell) }), "dim" })
 	end
 	return {

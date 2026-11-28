@@ -65,7 +65,7 @@ do
 		c += 1.5
 		Macro.onSkill(st3, "ax_slam", c)
 	end
-	eq(Macro.level(st3, 100), "mid", "같은 스킬을 1.5초 간격 그대로 40번 = 의심 중간(2026-11-13 낮: 키를 누르고 있어도 고르다 — 「높음」은 증거로만)")
+	eq(Macro.level(st3, 100), "low", "같은 스킬을 1.5초 간격 그대로 40번이어도 의심은 낮음(키를 누르고 있는 사람도 고르다 — 2026-11-17 사용자 \"정확히 매크로 쓴사람한테만 그 제재가 들어가야하는건데\" — 확인이 잦아지는 것은 확정으로만)")
 	local st4 = Macro.new(0, nil)
 	c = 0
 	for i = 1, 40 do
@@ -129,18 +129,18 @@ do
 	eq(#st.saved.fails, 0, "자리를 비운 놓침은 사다리에 없다")
 	-- 문제가 떠 있는데도 사냥을 이었다(activeKills마리 넘게): 사다리 — 첫 곧바로 · 둘째 10분
 	local v2 = Macro.issue(st, 1500, rint)
-	st.check.kills = D.record.activeKills
+	st.check.machine = { n = 60, span = 40, why = "spot" } -- (2026-11-16: 「잡으면서 무시」 = 문제가 떠 있는데도 기계처럼 눌렀다 — 전에는 그동안의 처치 수)
 	Macro.fail(st, 1500 + D.time + 1)
 	eq(Macro.retryIn(st, 1500 + D.time + 1), D.stop[1], "사냥을 이은 첫 놓침 = 곧바로")
 	Macro.issue(st, 1700, rint)
 	eq(Macro.tick(st, 1700 + D.time + 1, { hunt = true }, rnd), "expire", "시간이 다 되면 놓침")
-	st.check.kills = D.record.activeKills
+	st.check.machine = { n = 60, span = 40, why = "spot" } -- (2026-11-16: 「잡으면서 무시」 = 문제가 떠 있는데도 기계처럼 눌렀다 — 전에는 그동안의 처치 수)
 	Macro.fail(st, 1700 + D.time + 1)
 	eq(Macro.retryIn(st, 1700 + D.time + 1), D.stop[2], "24시간 안의 사냥을 이은 두 번째 놓침 = 10분 기다림")
 	expect(v2.token ~= v.token, "문제마다 번호가 다르다")
 	local later = 1700 + D.forget + 100
 	Macro.issue(st, later, rint)
-	st.check.kills = D.record.activeKills
+	st.check.machine = { n = 60, span = 40, why = "spot" } -- (2026-11-16: 「잡으면서 무시」 = 문제가 떠 있는데도 기계처럼 눌렀다 — 전에는 그동안의 처치 수)
 	Macro.fail(st, later)
 	eq(#st.saved.fails, 1, "24시간이 지난 놓침은 세지 않는다")
 	eq(Macro.retryIn(st, later), D.stop[1], "그래서 다시 첫 놓침의 기다림")

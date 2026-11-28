@@ -167,6 +167,7 @@ local function release(room, mob, how: string, events)
 	end
 	g.grab = nil
 	local h = gr.h
+	h.airFree = nil -- (쥐고 있는 동안의 표시 — 서버 world.luau World.hoverStep)
 	if how == "crush" and h.alive and not h.god then
 		-- 못 풀었다(2026-11-05 사용자 「못 풀면 즉사」): 무적 · 막기 · 죽음의 가호를 무시하고 쓰러진다(대분화와 같은 법 — 관리자의 시험용 무적만 빼고)
 		h.invuln = 0
@@ -420,7 +421,15 @@ function Gim.boss(room, mob, heroes, dt: number, events): boolean
 		local gr = g.grab
 		gr.t -= dt
 		gr.tick -= dt
-		if not gr.h.alive then
+		local here = false -- 쥔 사람이 아직 이 방에 있는가
+		for _, h in heroes do
+			if h == gr.h then
+				here = true
+				break
+			end
+		end
+		if not gr.h.alive or not here then
+			-- (2026-11-19 검토: 쥐인 사람이 귀환 주문서로 방을 떠나면 서버가 마을에 있는 그 사람의 자리를 보스 방의 자리로 계속 덮어쓰다가 마을에서 쓰러뜨렸다 — 떠났으면 그냥 놓는다)
 			release(room, mob, "drop", events)
 		elseif gr.freeLeft <= 0 then
 			release(room, mob, "free", events)
@@ -428,6 +437,7 @@ function Gim.boss(room, mob, heroes, dt: number, events): boolean
 			release(room, mob, if gr.def.kill then "crush" else "throw", events) -- (kill = 못 풀면 즉사 — 2026-11-05)
 		else
 			gr.h.x, gr.h.y = gr.x, gr.y
+			gr.h.airFree = true
 			if gr.tick <= 0 then
 				gr.tick = gr.def.tick
 				local dmg = Hero.hurt(gr.h, gr.h.maxHp * gr.def.pct / 100, true)
@@ -663,7 +673,7 @@ function Gim.strike(room, mob, p, heroes, events)
 		local sx = g.spots[1][1]
 		local dir = if sx >= mob.x then 1 else -1
 		room.waves = room.waves or {}
-		table.insert(room.waves, { mob = mob, x = sx, y = mob.y, dir = dir, wait = 0, left = p.roll.range, def = { speed = p.roll.speed, w = p.roll.w, up = p.roll.up, range = p.roll.range }, mul = p.mul, hit = {} })
+		table.insert(room.waves, { mob = mob, x = sx, y = mob.y, dir = dir, wait = 0, left = p.roll.range, def = { speed = p.roll.speed, w = p.roll.w, up = p.roll.up, range = p.roll.range }, mul = p.mul, hit = {}, pat = p.id }) -- (pat = 보스 기록의 쓰러뜨린 패턴 — 2026-11-29)
 		say(events, mob, "roll", { x = sx, dir = dir, speed = p.roll.speed, range = p.roll.range })
 	end
 end

@@ -1,4 +1,5 @@
 -- 룬 · 별똥별 조각의 화면(2026-11-07 — 서버 modules/runeGuard.luau · 셈 sim/rune.luau · 설계 공방 js/lune/design/rune.js).
+--  2026-11-16: 룬은 사람마다 자기 룬 — 서버가 알리는 것은 「내 룬」뿐이다(남의 룬은 오지 않는다 · 보이지 않는다). 맵을 다 그린 뒤 내 룬을 서버에 묻는다(attach).
 --  ① 룬: 맵의 땅 위에 떠서 숨 쉬는 달빛 수정(라벤더 · 흰 속 · 둘레를 도는 별 셋 · 발밑의 고리). 저주가 걸리면 수정이 검붉게 일렁이고 둘레에 어두운 기운.
 --     곁에 서면 머리 위에 「↑ 룬 해방」 → ↑ → 화면 가운데의 판(「룬 해방」 · 화살표 넷 · 남은 시간 띠) → 방향키(또는 판의 화살표 단추)를 차례대로.
 --  ② 별똥별 조각: 하늘에서 반짝이며 떨어져 땅 위에서 떠 있는 금빛 별(둘레의 빛 · 반짝임 · 위로 오르는 금가루) — 몸이 닿으면 줍는다(서버가 다시 잰다).
@@ -34,7 +35,7 @@ function RuneView.init(h)
 	hooks = h
 end
 
--- 서버가 알린 맵의 모습: { rune = { x, y, id } | nil, stage, buffLeft, cdLeft, guardLeft }
+-- 서버가 알린 내 룬의 모습: { rune = { x, y, id } | nil(지금 선 맵에 나와 있는 내 룬), stage = curse = 내 저주의 단계, buffLeft, cdLeft }
 function RuneView.setMap(v)
 	if typeof(v) ~= "table" then
 		return
@@ -66,11 +67,22 @@ function RuneView.setBait(v)
 	end
 	bait = { id = v.id, x = v.x, y = v.y, untilAt = os.clock() + (tonumber(v.life) or B.life), born = os.clock(), picking = false }
 end
--- 맵을 옮겼다: 그 장면의 점 그림판에 다시 단다(룬 · 별은 서버가 새로 알린다)
+-- 맵을 옮겼다: 그 장면의 점 그림판에 다시 단다 · 내 룬을 서버에 묻는다
+--  (2026-11-16: 전에는 「서버가 새로 알린다」고 여기서 룬을 지우기만 했다 — 서버는 맵을 옮기는 그때 먼저 보내므로, 새 장면을 그리며 그것을 지우면
+--   다음 알림(저주의 단계가 바뀔 때)까지 룬이 보이지 않았다: 보이지 않는 룬으로 저주가 쌓였다)
+local askN = 0
 function RuneView.attach(fx)
 	bait = nil
-	view = { rune = nil, stage = 0, buffLeft = view.buffLeft, cdLeft = view.cdLeft, guardLeft = view.guardLeft, curse = view.curse } -- (내게 붙은 저주는 맵을 옮겨도 남는다 — 2026-11-10)
+	view = { rune = nil, stage = view.stage or 0, buffLeft = view.buffLeft, cdLeft = view.cdLeft, curse = view.curse } -- (내 저주 · 힘은 맵을 옮겨도 남는다 — 2026-11-10)
 	RuneView.closePrompt()
+	askN += 1
+	local n = askN
+	task.spawn(function()
+		local ok, v = pcall(Net.Invoke, "Rune", "view")
+		if ok and n == askN and typeof(v) == "table" and v.why == nil then -- (그 사이 또 옮겼으면 뒤의 물음이 답한다)
+			RuneView.setMap(v)
+		end
+	end)
 	if not fx or not fx.add then
 		return
 	end
@@ -86,10 +98,7 @@ end
 function RuneView.buffLeft(): number
 	return left("buffLeft")
 end
-function RuneView.guardLeft(): number
-	return left("guardLeft")
-end
--- 내게 붙은 룬의 저주 단계(0 = 없다 — 맵을 옮겨도 · 다시 접속해도 남는다: 서버 runeGuard의 hero.runeCurse)
+-- 내게 붙은 룬의 저주 단계(0 = 없다 — 맵 · 채널 · 캐릭터를 바꿔도 · 다시 접속해도 남는다: 서버 runeGuard — 계정의 시계)
 function RuneView.curse(): number
 	return tonumber(view.curse) or 0
 end
@@ -250,6 +259,11 @@ local function arrowAt(parent: Instance, dir: string, x: number, y: number, colo
 	return g
 end
 
+RuneView.TOUCH_BTN = { w = 48, h = 44, gap = 8 } -- the arrow buttons on a phone (PC: 34x26, 6 apart)
+function RuneView.prompting(): boolean -- 룬 해방 판이 떠 있는가(키 설정 창이 본다 — 검토 ⑤)
+	return prompt ~= nil
+end
+
 function RuneView.closePrompt()
 	if prompt then
 		Input.capture(nil)
@@ -272,7 +286,7 @@ local function answer()
 		end
 		local body = hooks and hooks.body and hooks.body()
 		if res.result == "done" then
-			view.buffLeft, view.cdLeft, view.guardLeft, mapAt = res.buffLeft, res.cdLeft, R.guard, os.clock()
+			view.buffLeft, view.cdLeft, mapAt = res.buffLeft, res.cdLeft, os.clock()
 			if hooks and hooks.banner then
 				hooks.banner(Format.fill(W.done, { p = floor(R.buff.xp * 100 + 0.5), m = floor(R.buff.time / 60 + 0.5) }), nil)
 			end
@@ -317,10 +331,18 @@ end
 -- 판: 「룬 해방」 · 「화살표를 차례대로 누르세요」 · 화살표 넷(칸 — 누르면 민트 · 틀리면 빨강) · 남은 시간 띠 · 아래에 누를 수 있는 화살표 단추 넷(폰)
 local function openPrompt(arrows, time: number)
 	RuneView.closePrompt()
+	pcall(function() -- 키 설정 창이 열려 있으면 닫는다(둘이 같은 키 가로채기를 쓴다 — 줄을 누르면 룬의 화살표가 먹지 않았다 · 2026-11-19 검토 ③)
+		require(script.Parent.ui.windows).close("keys")
+	end)
 	local n = #arrows
 	local cell, gap = 26, 6
 	local w = math.max(220, n * cell + (n - 1) * gap + 40)
-	local h = 132
+	-- phone (2026-11-19 phone review): the four arrow buttons were 34x26 with 6 between them - about 5 mm wide on a phone, under a 6 s timer, and a wrong tap fails the rune.
+	--  On touch they are 48x44 with 8 between (216 fits the 220 panel) and the panel is 18 taller. PC stays 34x26.
+	local touch = Stage.touchLike()
+	local bw, bh, bgap = if touch then RuneView.TOUCH_BTN.w else 34, if touch then RuneView.TOUCH_BTN.h else 26, if touch then RuneView.TOUCH_BTN.gap else 6
+	local h = 132 + (bh - 26)
+	w = math.max(w, 4 * bw + 3 * bgap + 24) -- (drawn with the engine on 2026-11-19: the phone row is 216 wide and touched the edges of the 220 panel - keep 12 on each side: 240)
 	local layer = Stage.group(Stage.ui, "Rune", 900) -- (매크로 확인 950 아래 · 창 · 메뉴 위)
 	local holder = Stage.place(layer, "RunePrompt", "tc", math.floor((Stage.REF_W - w) / 2), 150, w, h)
 	Ui.panel(holder, 0, 0, w, h)
@@ -337,13 +359,12 @@ local function openPrompt(arrows, time: number)
 	local barBack = Ui.box(holder, 16, 80, w - 32, 4, C.ink)
 	local bar = Ui.box(barBack, 0, 0, w - 32, 4, C.gold)
 	-- 누를 수 있는 화살표 단추(폰 · 마우스)
-	local bw = 34
-	local bx0 = math.floor((w - (4 * bw + 3 * 6)) / 2)
+	local bx0 = math.floor((w - (4 * bw + 3 * bgap)) / 2)
 	for i, dir in { "left", "up", "down", "right" } do
-		local b = Ui.button(holder, "", bx0 + (i - 1) * (bw + 6), 94, bw, function()
+		local b = Ui.button(holder, "", bx0 + (i - 1) * (bw + bgap), 94, bw, function()
 			press(dir)
-		end, { h = 26 })
-		arrowAt(b.frame, dir, math.floor((bw - 11) / 2), 7, Color3.fromRGB(207, 221, 230))
+		end, { h = bh })
+		arrowAt(b.frame, dir, math.floor((bw - 11) / 2), math.floor((bh - 11) / 2), Color3.fromRGB(207, 221, 230))
 	end
 	prompt = { holder = layer, arrows = arrows, keys = {}, slots = slots, bar = bar, barW = w - 32, deadline = os.clock() + time, time = time, sent = false }
 	RuneView.listen()

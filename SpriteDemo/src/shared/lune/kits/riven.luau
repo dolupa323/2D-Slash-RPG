@@ -9,6 +9,7 @@
 --  옮기며 바뀐 이름: end → finish · until → till.
 local Fx = require(script.Parent.Parent.fx)
 local Common = require(script.Parent.common)
+local Origin = require(script.Parent.origin) -- 각성기의 뼈대(2026-11-14)
 local COMBAT = require(script.Parent.Parent.data["combat.generated"]) -- 연쇄 순보의 레벨마다의 거리(moveCast — 2026-10-24)
 local poly, disc, line, crescentPts = Fx.poly, Fx.disc, Fx.line, Fx.crescentPts
 local dash, buff = Common.dash, Common.buff
@@ -17,13 +18,26 @@ local R = Fx.R -- 반올림(그림의 점 자리)
 
 local riven
 
+-- 표식 다섯(2026-11-26 — 공방 design/combat.js KIT1.riven.core · 서버 Room:mark와 같은 셈): 셋까지(깊은 표식) · 월식 동안은 한 번에 둘씩 다섯까지 · 쌓인 것은 줄이지 않는다
+local CORE = COMBAT.kit and COMBAT.kit.riven and COMBAT.kit.riven.core or {}
+local ECL = CORE.eclipse or { cap = 3, add = 2 }
 local function mark(g, m, n: number?)
 	if m.dead >= 0 then
 		return
 	end
-	local cap = if g.sk("rv_mark2") > 0 then 3 else 1
-	m.mark = min(cap, m.mark + (n or 1) * (if g.has("rv_eclipse") then 2 else 1))
+	local cap, add = if g.sk("rv_mark2") > 0 then 3 else 1, 1
+	if g.has("rv_eclipse") then
+		cap, add = max(cap, ECL.cap), ECL.add
+	end
+	m.mark = max(m.mark, min(cap, m.mark + (n or 1) * add))
 	m.markT = 8
+end
+-- 표식 k개가 터질 때의 세기(그 전에는 k 그대로): 하나마다 per · 다섯이 다 차면 five를 더 곱한다(2026-11-26 — 「자체적인 표식의 데미지는 줄이지만 5개를 쌓았을 때 원래보다 더 강한 데미지」)
+local function markW(k: number): number
+	if k <= 0 then
+		return 0
+	end
+	return k * (CORE.per or 1) * (if k >= (ECL.cap or 5) then (CORE.five or 1) else 1)
 end
 local RAD = math.pi / 180
 -- 섬영이 찾는 거리(2026-10-31 사용자 "섬영 판정이 너무 안좋아 어느정도 자동추적이랑 좀 멀어도 바로 인식되면서 순간적으로 이동이 되어야해" — 170 · 130 → 260 · 220, 위아래 60 → 72):
@@ -33,7 +47,7 @@ local STEP_RANGE, STEP_NEAR, STEP_DY, STEP_LOCK = 260, 220, 72, 3
 --  표식 공명(3차 패시브 — 2026-10-30 리마스터 · 전에는 스미는 독): 둘레 reson도트의 다른 표식이 민트 번개로 이어져 함께 터진다(그 표식 수 x 4 x resonShare — 공방 combat.js PASSIVE.rv_venom).
 --  chain = false면 잇지 않는다(화면의 표식을 모두 터뜨릴 때 · 이어 터진 것)
 local RESON = COMBAT.passive and COMBAT.passive.rv_venom and COMBAT.passive.rv_venom.fx or { reson = 90, resonShare = 0.5 }
-local function burst(g, m, chain: boolean?)
+local function burst(g, m, chain: boolean?, marks: number?) -- marks = 터진 표식의 수(조각의 수 · 다섯이면 크게)
 	local x, y, tone = m.x, m.y - m.h - 8, g.tone
 	if chain ~= false and g.sk("rv_venom") > 0 then
 		for _, n in g.mobs() do
@@ -45,21 +59,17 @@ local function burst(g, m, chain: boolean?)
 					if n.dead >= 0 then
 						return
 					end
-					g.hurt(n, max(1, R(4 * k * RESON.resonShare)), { proc = true })
-					burst(g, n, false)
+					g.hurt(n, max(1, R(4 * markW(k) * RESON.resonShare)), { proc = true })
+					burst(g, n, false, k)
 				end)
 			end
 		end
 	end
-	g.fx.add(0.22, function(ctx, k)
-		ctx:alpha(1 - k)
-		poly(ctx, crescentPts(x, y, 5 + 12 * k, 3 + 2 * (1 - k), 60, 300, 1), if k < 0.4 then tone.w else tone.l)
-		ctx:alpha(1)
-	end)
-	g.fx.cut(x, y, 40, 40, tone, { th = 4 })
-	g.fx.cut(x, y, 40, -40, tone, { th = 4, delay = 0.05 })
-	g.fx.pop(x, y, tone, { r = 7 })
-	g.fx.shards(x, y, 8, tone, { kind = "tri", speed = 90 })
+	-- 터지는 그림(2026-11-26 — 의견의 손그림 「터질때」 · 같은 날 사용자 "리븐 표식 멋지게 만들어달라는건 왜 기각하는거야"): pixelfx로 그린 우리 효과(공방 vendor/pixelfx/src/fx/lune/rv-markburst.js
+	--  → tools/build_lune_pfx.py char rv_burst3 · rv_burst5): 흰 네 갈래 별 → 굵은 민트 충격파 → 휘감는 초승달 칼날 → 사방으로 뻗는 결정 칼날(표식 하나마다 둘) → 세모 조각.
+	--  다섯이면 칼날 열 · 엇갈리는 초승달 둘 · 안쪽 칼날 다섯(pfx_rv_burst5). 몸 둘레 가운데에서 — 같은 날 아침의 코드 마름모 · 그 전의 부푸는 초승달 · X자 · 세모 조각은 걷었다
+	local five = (marks or 0) >= (ECL.cap or 5)
+	g.play(if five then "pfx_rv_burst5" else "pfx_rv_burst3", "play", x, m.y - (m.h or 16) / 2, 1, {})
 end
 -- 화면의 표식을 모두 터뜨린다(표식 수만큼 세다)
 local function detonate(g, per: number?)
@@ -67,8 +77,8 @@ local function detonate(g, per: number?)
 		if m.mark > 0 then
 			local k = m.mark
 			m.mark = 0
-			g.hurt(m, (per or 4) * k, { lift = 120 })
-			burst(g, m, false)
+			g.hurt(m, (per or 4) * markW(k), { lift = 120 })
+			burst(g, m, false, k)
 		end
 	end
 end
@@ -210,8 +220,8 @@ local function flashHit(g)
 	if t and t == g.s.marked and t.dead < 0 and (t.mark or 0) > 0 then
 		local k = t.mark
 		t.mark = 0
-		g.hurt(t, 4 * k, { lift = 80 })
-		burst(g, t)
+		g.hurt(t, 4 * markW(k), { lift = 80 })
+		burst(g, t, nil, k)
 		g.s.lock[t] = g.clock + STEP_LOCK
 		for m, till in g.s.lock do -- 지난 것은 치운다(쓰러진 적이 남지 않게)
 			if till <= g.clock then
@@ -431,17 +441,43 @@ local function killDive(g)
 		end)
 	end
 end
--- 표식의 그림(머리 위 — 화면 cast.luau가 top을 준다): 표식 하나마다 민트 초승달 하나 — 위아래로 살짝 흔들리고, 가득하면(셋) 하얗게 빛난다. 전에는 작은 + 셋
+-- 표식의 그림(머리 위 — 화면 cast.luau가 top을 준다): 표식 하나마다 점으로 찍은 초승달 + 오목한 자리의 작은 별(9x10점 — 그림 MARK_ICON). 위아래로 살짝 흔들린다.
+--  2026-11-26 다시(사용자 "리븐 표식 멋지게 만들어달라는건 왜 기각하는거야" → "옛날표식그대로인데?" — 그 전 같은 날의 것은 옛 가는 초승달에 검은 테만 둘러 옛것과 구분이 안 됐다):
+--  k 검은 테 · w 빛 받은 바깥 가장자리 · l 등 · n 몸 · d 그늘(아래). 셋 이상이면 그늘이 네온으로 밝아진다 · 새로 쌓인 것은 0.14초 동안 하얗게 2점 떠오른다 · 다섯이면 가운데가 높은 왕관
+local MARK_ICON = { "...kk....", "..kwwk...", ".kwlk....", ".kwlk....", "kwllk..n.", "kwllk.nwn", ".kwlnk.n.", ".kldddkk.", "..kdddddk", "...kkkkk." }
+local MARK_W, MARK_H = 9, 10
+local function markIcon(ctx, x0: number, y0: number, tone, full: boolean, white: boolean)
+	for yy, row in MARK_ICON do
+		for xx = 1, MARK_W do
+			local ch = string.sub(row, xx, xx)
+			if ch ~= "." then
+				local c = if ch == "k" then 0x12161c elseif white then tone.w elseif ch == "w" then tone.w elseif ch == "l" then tone.l elseif ch == "n" then (if full then tone.l else tone.n) else (if full then tone.n else tone.d)
+				ctx:style(c)
+				ctx:rect(x0 + xx - 1, y0 + yy - 1, 1, 1)
+			end
+		end
+	end
+end
 local function drawMarks(ctx, g, m, _sc, front, top)
 	if not front or (m.mark or 0) <= 0 or not top then
 		return
 	end
 	local n, tone = m.mark, g.tone
-	local full = n >= 3
+	if n ~= m.mkSeen then -- (화면에만 있는 기록: 새로 쌓인 때)
+		if n > (m.mkSeen or 0) then
+			m.mkAt = g.clock
+		end
+		m.mkSeen = n
+	end
+	local pop = g.clock - (m.mkAt or -9) < 0.14
+	local full, five = n >= 3, n >= (ECL.cap or 5)
+	local gap = if five then 12 else 11
 	for i = 0, n - 1 do
-		local x, y = m.x - (n - 1) * 4 + i * 8, R(top - 20 + sin(g.clock * 5 + i * 1.3) * 1.5) -- (체력 띠 위)
-		poly(ctx, crescentPts(x + 1, y, 4, 2.6, 70, 290, 1), if full then tone.l else tone.n)
-		poly(ctx, crescentPts(x + 1, y, 4, 1, 110, 250, 1), if full then tone.w else tone.l)
+		local newest = pop and i == n - 1
+		local crown = if five then (2 - abs(i - (n - 1) / 2)) * 2 else 0 -- 다섯: 가운데가 4점 높다
+		local cx = R(m.x - (n - 1) * gap / 2 + i * gap)
+		local cy = R(top - 20 - crown + sin(g.clock * 5 + i * 1.3) * 1.5) - (if newest then 2 else 0) -- (체력 띠 위)
+		markIcon(ctx, cx - floor(MARK_W / 2), cy - floor(MARK_H / 2), tone, full, newest)
 	end
 end
 
@@ -505,6 +541,62 @@ function cleaveRush(g)
 		g.fx.cut(g.x, y - 10, 200, -35, tone, { th = 6, life = 0.3, delay = 0.04 })
 		g.shake(4, 0.25)
 	end)
+end
+
+-- ---------- 각성기 만영일섬(2026-11-20 — 공방 js/lune/kits/riven.js의 11-19 새 것과 같다 · 그림 = 공방 tools/build_lune_origin3_riven.mjs → fx/origin3 → 캐릭터 판 or3_rv_stab · or3_rv_final) ----------
+--  사용자 2026-11-20: "각성기들 새로운 디자인들도 적용하고" — 11-15의 것(멈춘 시계 · 흉터 · 섬광 그림 · 화면이 가로 띠로 베여 어긋남)을 걷어 냈다. 컷신 없음 · 화면 깨짐 없음.
+--  정체성 = 표식 · 순간이동 · 이어지는 베기: ① 연기로 사라진다(smokeout) ② 순간이동 다섯 번 — 화면의 적(다섯까지 · 모자라면 되풀이 · 없으면 내 둘레의 빈 자리)을 꿰뚫는 바늘 같은 빛줄기(or3_rv_stab),
+--   맞을 때마다 화면의 적 모두에게 표식이 쌓인다 ③ 다시 나타나(smokein) 일섬 — 화면을 가로지르는 가는 흰 줄이 먼저 그어지고 한 박자 뒤 눈꺼풀처럼 벌어지며 빛이 쏟아진다(or3_rv_final) · 쌓인 표식이 모두 터진다(그림)
+--  몫: 다섯 번 x 6 + 일섬 66 = 96(그 전의 12 x 3 + 20 + 40과 합이 같다)
+local RVO = { n = 5, spots = { { -70, -10 }, { 80, -50 }, { -40, -84 }, { 96, -24 }, { -90, -60 } }, from = 0.42, gap = 0.13, w = 6, last = 66, beat = 0.26, lance = 30, line = 0.24 }
+local function rvOriginStart(g)
+	local tone, X, Y, dir = g.tone, g.x, g.y, g.dir
+	local st = { done = false }
+	g.s.rvo = st
+	g.dim(0.55, 2.4)
+	local foes = {}
+	for _, m in g.mobs() do
+		if (m.dead or -1) < 0 and abs(m.x - X) <= 200 and abs(m.y - Y) <= 140 then -- (m.dead: the server's live mobs carry no such field)
+			table.insert(foes, m)
+		end
+	end
+	for i = 0, RVO.n - 1 do
+		g.after(RVO.from + i * RVO.gap, function()
+			local m = if #foes > 0 then foes[(i % #foes) + 1] else nil
+			local face = dir * (if i % 2 == 1 then -1 else 1)
+			local tx = if m then m.x else X + dir * RVO.spots[i + 1][1]
+			local ty = if m then m.y - (m.h or 16) / 2 else Y + RVO.spots[i + 1][2]
+			local x = tx - face * 98 -- 빛줄기의 가운데가 그 적을 지난다
+			g.shade("dslash", 3, x, ty + 8, face, tone.l) -- 잔영(찌르기 직전의 자세 — 민트 실루엣)
+			g.play("or3_rv_stab", "play", x, ty, face, {})
+			Origin.hitAll(g, RVO.w, { mark = true, stop = 0.02 })
+			g.shake(1, 0.06)
+		end)
+	end
+	g.after(RVO.from + RVO.n * RVO.gap + 0.08, function()
+		st.done = true
+	end)
+end
+local function rvOriginLine(g) -- 가는 흰 줄이 먼저 그어진다(두 장 뒤에 벌어진다 — 창을 내지르는 때)
+	local X, Y, dir = g.x, g.y, g.dir
+	g.after(RVO.line, function()
+		g.play("or3_rv_final", "play", X, Y, dir, {})
+	end)
+end
+local function rvOriginLance(g)
+	g.stop(RVO.beat)
+	g.invert(0.06)
+	g.shake(6, 0.4)
+	Origin.hitAll(g, RVO.last, { lift = 220, stop = 0.08 })
+	for _, m in g.mobs() do -- 쌓인 표식이 모두 터진다(그림 — 피해는 일섬 한 번에 들어 있다)
+		if (m.mark or 0) > 0 then
+			local k = m.mark
+			m.mark = 0
+			if (m.dead or -1) < 0 then
+				burst(g, m, false, k)
+			end
+		end
+	end
 end
 
 local skills = {
@@ -615,9 +707,9 @@ do
 			for _, m in g.hit(0, 52, 60, 4, 0, {}) do
 				local k = m.mark
 				m.mark = 0
-				g.hurt(m, 18 + k * 8, { stop = 0.08 })
+				g.hurt(m, 18 + markW(k) * 8, { stop = 0.08 })
 				if k > 0 then
-					burst(g, m)
+					burst(g, m, nil, k)
 				end
 			end
 		end } },
@@ -698,7 +790,7 @@ table.insert(skills, {
 		g.fx.cut(mx, head - 6, 76, 90, g.tone, { th = 6, life = 0.3, delay = 0.1 })
 		g.fx.ring(mx, m.y, 4, 30, g.tone, { delay = 0.1 })
 		g.after(0.1, function()
-			g.hurt(m, 20 + k * 8, { stop = 0.1 })
+			g.hurt(m, 20 + markW(k) * 8, { stop = 0.1 })
 			g.shake(3, 0.15)
 			if m.dead >= 0 then
 				g.resetCd("rv_execute")
@@ -708,6 +800,15 @@ table.insert(skills, {
 })
 table.insert(skills, { id = "rv_star", key = "T" }) -- 사출기: 켜고 끈다(판정은 아래 onHit)
 table.insert(skills, dash("rv_dash", "dash", 4, 520, 57))
+-- 각성기 만영일섬(위 rvOriginStart · rvOriginLine · rvOriginLance — 2026-11-20): 사라진다(smokeout) → 사라진 채 순간이동 다섯 번이 끝날 때까지(12장에 머문다) → 다시 나타난다(smokein) → 일섬(special 30장부터) · 떠 있는 채로
+table.insert(skills, { id = "rv_origin", key = "L", shot = 2.6, segs = {
+	{ clip = "smokeout", fps = 18, float = true, start = rvOriginStart },
+	{ clip = "smokeout", from = 12, to = 12, fps = 18, float = true, till = function(g)
+		return g.s.rvo ~= nil and g.s.rvo.done == true
+	end, max = 1.5 },
+	{ clip = "smokein", fps = 22, float = true, start = rvOriginLine },
+	{ clip = "special", from = RVO.lance, fps = 12, float = true, start = rvOriginLance },
+} })
 for _, s in Common.commons do
 	table.insert(skills, s)
 end

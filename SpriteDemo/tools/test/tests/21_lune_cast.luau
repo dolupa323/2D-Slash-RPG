@@ -90,8 +90,8 @@ do
 			end
 		end
 	end
-	eq(seen, 50, "2~4차의 쓰는 스킬 50개(2026-11-04 살라맨더의 큰 한 방 셋 — 열 방출 · 용광로 주먹 · 작은 태양 — 을 패시브로 · 2026-11-03 살라맨더 화로 · 작은 태양 → 큰 한 방 · 2026-10-30 리븐 월영 비수 — 전에는 설치 연막탄 · 소생까지 · 이동기는 세지 않는다 — 2026-10-24 무니 4차 달빛 낙하 · 리븐 그림자 창 · 천지 가르기(연쇄 순보는 이동기로 빠짐) · 2026-10-25 액시온 월광 균열 · 리퍼 백귀야행 · 살라맨더 화룡 승천 · 리퍼 망자의 손(망령 돌진은 이동기로 빠짐))")
-	expect(Hero.ready("mn_revive") and CAST.mn_revive.heal.revive > 0, "소생이 게임에 들어와 있다")
+	eq(seen, 50, "2~4차의 쓰는 스킬 50개(2026-11-23 무니의 소생을 뺐다 · 2026-11-20 무니의 수정 심기가 수정 가시 — 쓰는 스킬 — 가 되어 하나 늘었다 · 2026-11-04 살라맨더의 큰 한 방 셋 — 열 방출 · 용광로 주먹 · 작은 태양 — 을 패시브로 · 2026-11-03 살라맨더 화로 · 작은 태양 → 큰 한 방 · 2026-10-30 리븐 월영 비수 — 전에는 설치 연막탄 · 소생까지 · 이동기는 세지 않는다 — 2026-10-24 무니 4차 달빛 낙하 · 리븐 그림자 창 · 천지 가르기(연쇄 순보는 이동기로 빠짐) · 2026-10-25 액시온 월광 균열 · 리퍼 백귀야행 · 살라맨더 화룡 승천 · 리퍼 망자의 손(망령 돌진은 이동기로 빠짐))")
+	expect(not Hero.ready("mn_revive") and CAST.mn_revive == nil, "소생은 없다(2026-11-23 사용자 \"무니 소생 삭제하고\")")
 	-- 차수의 배수: 앞 차수의 1.4배씩 — 2차 1.4 · 3차 1.96 · 4차 2.744(사냥기는 x0.7)
 	near(CAST.ax_rend.rate, N.data.POWER.dps * 1.4, 1e-3, "2차 보스기의 초당 피해")
 	near(CAST.ax_crescent.rate, N.data.POWER.dps * 0.7 * 1.4, 1e-3, "2차 사냥기의 초당 피해")
@@ -101,7 +101,7 @@ do
 	near(CAST.ax_wheel.tune or 1, 1.15, 1e-6, "회전 내려치기 +15%(2026-10-27 사용자 \"액시온 회전내려치기 조금 상향\")")
 	near(CAST.rp_judge.tune or 1, 1.3, 1e-6, "단죄 +30%(2026-10-27 사용자 \"리퍼 단죄는 좀더 상향\")")
 	expect((CAST.ax_execute.tune or 1) >= (CAST.ax_wheel.tune or 1), "처단도 회전 내려치기만큼은(4차 레벨 1 > 3차 마스터를 지킨다 — 2026-11-06 실제 초당으로 맞춰 1.35)")
-	near(CAST.rp_behead.tune, 1.47, 1e-6, "참수 1.47(2026-11-10 사용자 \"리퍼 4차 보스기 … 퍼뎀 살짝버프하고 공속 살짝빠르게\" — 단죄 1.3보다 위)")
+	near(CAST.rp_behead.tune, 1.74, 1e-6, "참수 1.74(2026-11-24: 사신화의 공격 속도가 한기 서림과 겹치지 않게 되어 줄어든 만큼 — 그 전 1.47: 2026-11-10 사용자 \"리퍼 4차 보스기 … 퍼뎀 살짝버프하고 공속 살짝빠르게\" — 단죄 1.3보다 위)")
 	-- 새 차수의 스킬은 레벨 1부터 앞 차수의 같은 갈래 스킬을 마스터한 것보다 세다(사용자 2026-10-08: "당연히 1차 마스터보다 2차 1레벨 스킬이 강해야합니다. 이건 기본이에요")
 	--  같은 시간 동안 넣는 피해로 견준다: 레벨 1 = 앞 차수 마스터의 1.1배 · 마스터 = 1.4배
 	local FLOORC = COMBAT.castRule.floor
@@ -157,7 +157,7 @@ do
 		if skill.instant then
 			eq(p.time, def.time or 0, "바로 나가는 스킬은 쓰는 시간이 0(따로 정한 것 — 리븐 섬영 0.4: 2026-10-31 동작이 없는 기술이 되었다 — 은 그 값) " .. id)
 		else
-			expect(p.time > 0.2 and p.time < 3, ("쓰는 시간이 말이 된다 %s %.2f"):format(id, p.time))
+			expect(p.time > 0.2 and p.time < (if def.type == "awaken" then 4 else 3), ("쓰는 시간이 말이 된다 %s %.2f"):format(id, p.time)) -- (각성기는 동작 둘 ~ 셋을 잇는다 — 2026-11-14)
 		end
 		if def.type == "bind" or def.type == "heal" or def.type == "move" then
 			eq(p.measured, 0, "묶기 · 회복 · 이동기(연쇄 순보 — 2026-10-24)는 피해가 없다 " .. id)
@@ -526,16 +526,17 @@ end
 
 -- ---- 8) 회복(달빛 치유): 나와 가까운 파티원의 체력을 되돌린다 ----
 do
-	local def = CAST.mn_heal
+	local def = CAST.mn_heal_g -- (2026-11-20: 달빛 치유 = 「가호」의 얼굴 — 따로 된 이름표 · 레벨은 mn_heal의 것)
 	local function cast(lv: number)
-		local h = hero("mooni", { mn_heal = lv })
+		local h = Hero.faceSkills(hero("mooni", { mn_heal = lv, mn_shard = 10 }))
+		h.kit.on = false -- 「가호」
 		local near1, far1 = hero("axion"), hero("riven")
 		near1.id, far1.id = 2, 3
 		near1.x, far1.x = X + 100, X + 400
 		h.hp, near1.hp, far1.hp = 1, 1, 1
 		local room, _, c = dry(h)
 		c.dry = false
-		expect(c:begin(h, "mn_heal", 1, { h, near1, far1 }), "달빛 치유")
+		expect(c:begin(h, "mn_heal_g", 1, { h, near1, far1 }), "달빛 치유")
 		local events = {}
 		for _ = 1, 80 do
 			room.time += SUB
@@ -558,9 +559,10 @@ do
 	local low = cast(1)
 	near(low.hp, 1 + math.floor(low.maxHp * def.heal.hp * CLASSES.skillRule.floor + 0.5), 1e-6, "레벨 1: 그 70%(1레벨의 세기 — skillRule.floor)")
 	-- 가득 차 있으면 넘치지 않는다
-	local full = hero("mooni", { mn_heal = 10 })
+	local full = Hero.faceSkills(hero("mooni", { mn_heal = 10, mn_shard = 10 }))
+	full.kit.on = false
 	local room, _, c, tick = dry(full)
-	c:dryCast(full, "mn_heal", 0, tick)
+	c:dryCast(full, "mn_heal_g", 0, tick)
 	eq(full.hp, full.maxHp, "넘치지 않는다")
 	eq(#c.events, 0, "채운 것이 없으면 알리지 않는다")
 	expect(room ~= nil, "방")
@@ -611,21 +613,8 @@ do
 	end
 	local design = Hero.powerRaw(m) * CAST.mn_burst.rate * p.time * RULES.dmgScale * 1.5 -- (사냥기가 졸개에게 +50%)
 	near(burstOnce(), design, 0.12, "수정이 없어도 설계의 피해(100%) — 내 둘레를 직접 친다")
-	room:addCrystal(m, X + 10, Y, {})
-	room:addCrystal(m, X + 40, Y, {})
-	eq(#room.crystals, 2, "수정 둘")
-	near(burstOnce(), design * 2.2, 0.12, "곁의 수정 둘이 함께 터지면 220%(10 + 6 + 6)")
-	eq(#room.crystals, 2, "터져도 수정은 남는다")
-	expect(not room.crystals[1].cracked and not room.crystals[2].cracked, "금도 가지 않는다")
-	burstOnce()
-	eq(#room.crystals, 2, "몇 번을 터뜨려도 남는다")
-	local gone = 0
-	for _, e in cm.events do
-		if e.type == "crystalGone" then
-			gone += 1
-		end
-	end
-	eq(gone, 0, "사라진 수정이 없다")
+	-- (2026-11-20: 땅의 수정이 없다 — 공명 폭발은 내 둘레를 직접 치는 것뿐)
+	eq(#room.crystals, 0, "땅의 수정이 없다")
 
 	-- 표식(리븐): 표식을 남기는 타만 남긴다 · 암살의 마무리는 표식을 태우고 그만큼 세다 · 연막 순보는 표식을 터뜨린다
 	local v = hero("riven", { rv_kill = 30, rv_step = 10, rv_mark = 10 })

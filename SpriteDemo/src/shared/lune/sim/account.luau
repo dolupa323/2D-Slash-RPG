@@ -9,6 +9,8 @@ local lune = ReplicatedStorage.shared.lune
 local CLASSES = require(lune.data["classes.generated"])
 local Market = require(lune.sim.market) -- 경매장에 맡긴 것의 꼴
 local Attend = require(lune.sim.attend) -- 출석(계정의 것 — 2026-10-15)
+local Countdown = require(lune.sim.countdown) -- 겨울 카운트다운의 도장(계정의 것 — 2026-11-24)
+local Winter = require(lune.sim.winter) -- 겨울 이벤트 「눈꽃 달밤」의 기록(계정의 것 — 2026-11-24)
 local Achieve = require(lune.sim.achieve) -- 업적(계정의 것 — 2026-10-15)
 local Macro = require(lune.sim.macro) -- 매크로 확인(놓친 때 · 보상 멈춤 — 계정에 남는다, 2026-10-23)
 local Cash = require(lune.sim.cash) -- 유료 상품(구매 보관함 · 처리한 결제 · 주간 수 · 사서 늘린 칸 — 2026-10-20)
@@ -91,7 +93,11 @@ function Account.cleanSound(v: any)
 			end
 		end
 	end
-	return { music = v.music, sfx = v.sfx, on = v.on, fx = v.fx ~= false, nums = v.nums ~= false, myNums = v.myNums ~= false, lang = v.lang or "auto", touch = v.touch or "new", chat = chat, ui = ui, bar = bar }
+	-- 마지막으로 본 공지의 번호(2026-11-14 — 메뉴 → 「공지」 · 안 읽은 공지가 있으면 메뉴 칸에 노란 점): 0 ~ 1000000의 정수만
+	local notice = if typeof(v.notice) == "number" and v.notice >= 0 and v.notice <= 1000000 and v.notice % 1 == 0 then v.notice else nil
+	-- 이름표의 칭호 · 길드를 보일지(2026-11-25 사용자 "설정에 칭호, 길드 이런거 보이게,안보이게 할수있는거 옵션에 넣고"): 끈 것(false)만 남긴다 — 켜짐은 nil(그 전의 저장과 같은 꼴)
+	return { music = v.music, sfx = v.sfx, on = v.on, fx = v.fx ~= false, nums = v.nums ~= false, myNums = v.myNums ~= false, lang = v.lang or "auto", touch = v.touch or "new", chat = chat, ui = ui, bar = bar, notice = notice,
+		tagTitle = if v.tagTitle == false then false else nil, tagGuild = if v.tagGuild == false then false else nil }
 end
 function Account.setSound(acct, v: any): boolean
 	local sound = Account.cleanSound(v)
@@ -150,7 +156,7 @@ end
 function Account.new()
 	-- spent = 이 계정이 게임에 쓴 로벅스(명예의 전당의 후원 판) · sound = 소리 설정
 	-- market = 경매장에 맡긴 것(올린 물건 · 아직 찾지 않은 것 — sim/market.luau). 창고처럼 계정의 캐릭터들이 같이 본다
-	return { next = 1, last = false, chars = {}, store = false, storeGot = {}, broken = {}, spent = 0, sound = Account.soundDefault(), market = Market.newBook(), tutDone = false, att = Attend.new(), ach = Achieve.new(), bm = Cash.new(), macro = Macro.newSaved(), menu = false, keys = false, evGift = {} } -- evGift = 접속 선물을 받은 해 { [선물] = 해 }(2026-11-10 빼빼로 데이 — sim/event.luau) -- menu = 메뉴 단추의 차례(끌어 옮긴 것 — 없으면 처음 차례) · att = 출석(sim/attend.luau) · ach = 업적(sim/achieve.luau) — 계정의 것(2026-10-15) -- tutDone = 이 계정의 캐릭터가 튜토리얼 「달빛 꿈」을 한 번 끝냈다(그 뒤의 새 캐릭터는 건너뛸 수 있다)
+	return { next = 1, last = false, chars = {}, store = false, storeGot = {}, broken = {}, spent = 0, sound = Account.soundDefault(), market = Market.newBook(), tutDone = false, att = Attend.new(), ach = Achieve.new(), bm = Cash.new(), macro = Macro.newSaved(), menu = false, keys = false, evGift = {}, cd = Countdown.new(), wn = Winter.new(), keyType = false } -- (keyType = 조작 타입 "arrow" · "wasd" · 고르지 않았으면 false — 2026-11-24 저녁) -- evGift = 접속 선물을 받은 해 { [선물] = 해 }(2026-11-10 빼빼로 데이 — sim/event.luau) -- menu = 메뉴 단추의 차례(끌어 옮긴 것 — 없으면 처음 차례) · att = 출석(sim/attend.luau) · ach = 업적(sim/achieve.luau) — 계정의 것(2026-10-15) -- tutDone = 이 계정의 캐릭터가 튜토리얼 「달빛 꿈」을 한 번 끝냈다(그 뒤의 새 캐릭터는 건너뛸 수 있다)
 end
 
 -- 이름을 견줄 때의 꼴(영문은 소문자로 — Moon과 moon은 같은 이름이다)
@@ -556,7 +562,7 @@ function Account.pack(acct)
 	for _, raw in acct.broken do
 		table.insert(chars, raw)
 	end
-	return { v = Account.VERSION, next = acct.next, last = acct.last, chars = chars, store = acct.store, storeGot = acct.storeGot, spent = acct.spent, sound = acct.sound, market = Market.packBook(acct.market), tutDone = acct.tutDone == true, att = Attend.pack(acct.att), ach = Achieve.pack(acct.ach), bm = Cash.pack(acct.bm), macro = Macro.pack(acct.macro), menu = acct.menu, keys = acct.keys, evGift = acct.evGift }
+	return { v = Account.VERSION, next = acct.next, last = acct.last, chars = chars, store = acct.store, storeGot = acct.storeGot, spent = acct.spent, sound = acct.sound, market = Market.packBook(acct.market), tutDone = acct.tutDone == true, att = Attend.pack(acct.att), ach = Achieve.pack(acct.ach), bm = Cash.pack(acct.bm), macro = Macro.pack(acct.macro), menu = acct.menu, keys = acct.keys, evGift = acct.evGift, cd = Countdown.pack(acct.cd or Countdown.new()), wn = Winter.pack(acct.wn or Winter.new()), keyType = acct.keyType or false }
 end
 
 function Account.unpack(data: any)
@@ -606,6 +612,9 @@ function Account.unpack(data: any)
 	end
 	acct.market = Market.unpackBook(data.market) -- 경매장이 생기기 전의 저장 = 맡긴 것 없음
 	acct.att = Attend.unpack(data.att) -- 출석 · 업적이 생기기 전(2026-10-15)의 저장 = 새 판 · 아무것도 안 함
+	acct.cd = Countdown.unpack(data.cd) -- 겨울 카운트다운(2026-11-24 — 없거나 다른 해의 것이면 새 판)
+	acct.wn = Winter.unpack(data.wn) -- 겨울 이벤트(2026-11-24 — 없거나 다른 해의 것이면 새 판)
+	acct.keyType = if data.keyType == "arrow" or data.keyType == "wasd" then data.keyType else false -- 조작 타입(2026-11-24 저녁 — 고르지 않은 계정은 false = 방향키 타입)
 	acct.ach = Achieve.unpack(data.ach)
 	-- 튜토리얼을 한 번 끝냈는가: 저장된 표시, 또는 튜토리얼이 생기기 전(2026-10-14)의 캐릭터 · 꿈에서 깬 캐릭터가 있다
 	acct.tutDone = data.tutDone == true
@@ -621,11 +630,15 @@ end
 -- 캐릭터 고르기 화면의 표: 캐릭터마다 번호 · 이름 · 직업 · 레벨, 그리고 만들 수 있는 수 · 마지막으로 들어간 캐릭터
 function Account.view(acct)
 	local chars = {}
+	local wn = acct.wn
+	local burnOn = wn ~= nil and Winter.on(Winter.nowOf(wn)) -- 겨울 이벤트 동안(관리자의 날짜 미리 보기 — wn.shift)
 	for _, c in acct.chars do
 		local level = if typeof(c.hero.level) == "number" then c.hero.level else 1
-		table.insert(chars, { id = c.id, name = c.name, class = c.class, level = level, look = c.hero.look }) -- look = 무기 · 로브 색(염색 — 고르는 화면의 그림도 그 색)
+		table.insert(chars, { id = c.id, name = c.name, class = c.class, level = level, look = c.hero.look, burn = burnOn and wn.burn == c.id or nil }) -- look = 무기 · 로브 색(염색 — 고르는 화면의 그림도 그 색) · burn = 달빛 버닝 캐릭터(2026-11-27 — 이름 아래에 표시)
 	end
-	return { chars = chars, max = Account.maxChars(acct), last = acct.last, sound = acct.sound, menu = acct.menu or nil } -- sound = 소리 설정(처음 화면부터 그 크기로 튼다)
+	-- burnAsk = 새 캐릭터를 만들 때 「달빛 버닝 캐릭터로 만들까요?」를 묻는다(2026-11-27 사용자 "버닝캐릭터는 신규캐릭터만가능하고, 캐릭터 생성할때 버닝지정하겠냐고 물어보는방식"):
+	--  겨울 이벤트 동안 · 이 계정에 아직 버닝 캐릭터가 없을 때만
+	return { chars = chars, max = Account.maxChars(acct), last = acct.last, sound = acct.sound, menu = acct.menu or nil, keyType = acct.keyType or false, burnAsk = burnOn and wn.burn == false } -- sound = 소리 설정(처음 화면부터 그 크기로 튼다)
 end
 
 -- 계정이 받은 창고 칸(탭마다 — 2026-10-18): 「창고 칸」 보상을 준 부탁마다 그 보상의 칸 수(quests의 정의를 본다)

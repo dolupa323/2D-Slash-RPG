@@ -130,9 +130,36 @@ expect(r and r.ok, "풀기")
 sT.loading = nil
 World.tick(1.1)
 eq(sT.scene, "hunt", "잡혀 온 사냥터로 돌아왔다")
-sT.hero.runeCurse = { s = 2, n = 900, map = "hunt" }
-r = act("조치받는이", "uncurse")
-expect(r and r.ok and sT.hero.runeCurse == nil and sT.hero.curse == nil, "룬의 저주를 풀었다 — " .. tostring(r and r.msg))
+do -- 사람 확인(2026-11-19 사용자: "리퍼 이사람 계속 깜빵 정지당하는데 어떻게 정상플레이가 가능하게할수있는지"): 갇혀 있던 사람을 지정하면 바로 풀리고 · 감옥 횟수가 지워지고 · 그 뒤로는 확정이 둘이어도 가두지 않는다
+	local nowS = function() return 1700000000 + math.floor(clock.now) end
+	r = act("조치받는이", "jail", 10)
+	expect(r and r.ok and Macro.jailed(sT.macro, nowS()) and sT.macro.saved.jail.n >= 1, "다시 감옥(횟수가 남아 있다)")
+	sT.macro.saved.sure = { { t = nowS() - 120, k = "miss", n = 1281, span = 20, why = "fast" }, { t = nowS() - 60, k = "miss", n = 1281, span = 20, why = "fast" } }
+	r = act("조치받는이", "trust")
+	expect(r and r.ok and r.record and r.record.trust == true, "사람 확인 — " .. tostring(r and r.msg))
+	expect(not Macro.jailed(sT.macro, nowS()) and sT.macro.saved.jail.n == 0, "바로 풀리고 감옥 횟수가 지워진다")
+	expect(sT.macro.total and sT.macro.total.trust == true and sT.macro.total.human == true and sT.macro.total.proof == false, "점수를 바로 다시 낸다 — 사람 · 증거 없음")
+	sT.macro.jailHunt = 999
+	expect(not Macro.jailDue(sT.macro, nowS()), "확정이 둘이어도 가두지 않는다")
+	sT.loading = nil
+	World.tick(1.1)
+	eq(sT.scene, "hunt", "사냥터로 돌아왔다")
+	r = act("조치받는이", "untrust")
+	expect(r and r.ok and r.record and r.record.trust == false and sT.macro.total.proof == true, "거두면 전과 같다")
+	sT.macro.saved.sure = {}
+	sT.macro.total = Macro.total(sT.macro.saved, nowS())
+	sT.macro.jailHunt = 0
+end
+do -- 룬의 저주는 계정의 시계로 센다(2026-11-16 — server runeGuard.luau): 2단계가 되게 시계를 올리고 → 풀면 시계 0
+	local RuneSim = req("ReplicatedStorage/shared/lune/sim/rune")
+	local RGm = req("ServerScriptService/server/lune/modules/runeGuard")
+	local RD = RuneSim.DATA.rune
+	RGm.stage(sT) -- (그 사람의 룬 상태를 연다)
+	sT.rune.h = RD.own + RD.curse.after + RD.curse.every
+	eq(RGm.stage(sT), 2, "룬의 저주 2단계인 사람")
+	r = act("조치받는이", "uncurse")
+	expect(r and r.ok and RGm.stage(sT) == 0 and sT.rune.h == 0 and sT.hero.curse == nil, "룬의 저주를 풀었다 — " .. tostring(r and r.msg))
+end
 r = act("조치받는이", "fly")
 expect(r and r.ok and sT.adminFlyUntil ~= nil, "날파리 — " .. tostring(r and r.msg))
 expect(World.room(sT.scene):flyOf(sT.hero.id) ~= nil, "사냥터의 그 사람에게 날파리가 붙었다")

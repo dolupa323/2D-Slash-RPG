@@ -134,7 +134,7 @@ return {
 		{ id = "etc_ironplate", tab = "etc", kind = "quest", name = "쇠 덧판", short = "쇠 덧판", icon = "etc_ironplate", stack = 9999, sell = 0, text = "갑옷에 덧댄 쇠판. 녹이면 좋은 쇠가 된다.", lv = false, heal = false, from = "정예 창병", quest = "저항군 대장간", need = 15, amount = false, paid = false, dust = false, bound = false, box = false, cos = false, random = false },
 		{ id = "etc_gear", tab = "etc", kind = "quest", name = "톱니", short = "톱니", icon = "etc_gear", stack = 9999, sell = 0, text = "종탑의 시계에서 빠진 톱니.", lv = false, heal = false, from = "떠도는 책", quest = "멈춘 태엽", need = 10, amount = false, paid = false, dust = false, bound = false, box = false, cos = false, random = false },
 		{ id = "etc_shield", tab = "etc", kind = "quest", name = "기사의 방패", short = "기사의 방패", icon = "etc_shield", stack = 9999, sell = 0, text = "옛 기사의 방패. 초승달이 새겨져 있다.", lv = false, heal = false, from = "정예 검병", quest = "회랑의 방패", need = 8, amount = false, paid = false, dust = false, bound = false, box = false, cos = false, random = false },
-		{ id = "etc_scale", tab = "etc", kind = "quest", name = "용 비늘", short = "용 비늘", icon = "etc_scale", stack = 9999, sell = 0, text = "크고 단단한 비늘. 깎으면 소리가 난다.", lv = false, heal = false, from = "정예 검병", quest = "용 비늘 피리", need = 6, amount = false, paid = false, dust = false, bound = false, box = false, cos = false, random = false },
+		{ id = "etc_scale", tab = "etc", kind = "quest", name = "세머리 비늘", short = "세머리 비늘", icon = "etc_scale", stack = 9999, sell = 0, text = "크고 단단한 비늘. 검은 기운이 어려 있다. 깎으면 소리가 난다.", lv = false, heal = false, from = "정예 검병", quest = "세머리 비늘 피리", need = 6, amount = false, paid = false, dust = false, bound = false, box = false, cos = false, random = false },
 		{ id = "etc_wedge", tab = "etc", kind = "quest", name = "쐐기 조각", short = "쐐기 조각", icon = "etc_wedge", stack = 9999, sell = 0, text = "봉인의 쐐기에서 깨져 나온 조각. 금 사이로 빛이 샌다.", lv = false, heal = false, from = "빛 먹는 것", quest = "깨진 쐐기 조각", need = 5, amount = false, paid = false, dust = false, bound = false, box = false, cos = false, random = false },
 		{ id = "etc_dimdrop", tab = "etc", kind = "quest", name = "흐린 달빛 방울", short = "흐린 달빛 방울", icon = "etc_dimdrop", stack = 9999, sell = 0, text = "떨어진 별조각에 맺힌 달빛 방울. 반쯤 검게 흐려져 있다.", lv = false, heal = false, from = "별조각 정령", quest = "흐려지는 달빛", need = 10, amount = false, paid = false, dust = false, bound = false, box = false, cos = false, random = false },
 		{ id = "etc_deadlamp", tab = "etc", kind = "quest", name = "꺼진 초승달 등불", short = "꺼진 초승달 등불", icon = "etc_deadlamp", stack = 9999, sell = 0, text = "심연 등불아귀의 초승달 등불. 빛이 꺼지고 밑에 검은 수정이 엉겨 있다.", lv = false, heal = false, from = "심연 등불아귀", quest = "심연의 등불", need = 10, amount = false, paid = false, dust = false, bound = false, box = false, cos = false, random = false },
@@ -236,10 +236,15 @@ return {
 		{ id = "bm_drop", tab = "use", kind = "bmDrop", name = "드롭률 쿠폰", short = "드롭쿠폰", icon = "bm_drop", stack = 200, sell = 1, text = "쓰면 30분 동안 드롭률 1.5배(접속 시간만 센다).", lv = false, heal = false, from = false, quest = false, need = false, amount = false, paid = true, dust = false, bound = false, box = false, cos = false, random = false },
 		{ id = "etc_candy", tab = "etc", kind = "event", name = "호박 사탕", short = "호박 사탕", icon = "etc_candy", stack = 9999, sell = 1, text = "마을의 호박 마녀 할로에게 가져가면 선물로 바꿔 준다(달빛 할로윈 동안).", lv = false, heal = false, from = "달빛 할로윈 동안 사냥터의 몬스터", quest = false, need = false, amount = false, paid = false, dust = false, bound = false, box = false, cos = false, random = false },
 		{ id = "etc_pepero", tab = "etc", kind = "event", name = "빼빼로", short = "빼빼로", icon = "etc_pepero", stack = 9999, sell = 1, text = "못받은 유저들을 위한 빼빼로다.", lv = false, heal = false, from = false, quest = false, need = false, amount = false, paid = false, dust = false, bound = false, box = false, cos = false, random = false },
+		{ id = "etc_snow", tab = "etc", kind = "event", name = "눈꽃", short = "눈꽃", icon = "etc_snow", stack = 9999, sell = 1, text = "겨울 이벤트 「눈꽃 달밤」의 재화. 이벤트 창의 「눈꽃 상점」에서 선물과 바꾼다.", lv = false, heal = false, from = false, quest = false, need = false, amount = false, paid = false, dust = false, bound = false, box = false, cos = false, random = false },
 		{ id = "etc_fh_heart", tab = "etc", kind = "coin", name = "거인의 심장핵", short = "거인의 심장핵", icon = "etc_fh_heart", stack = 9999, sell = 1, text = "잠재운 용암 거인의 가슴에서 떨어진 분홍 심장 조각. 아직 뛴다.", lv = false, heal = false, from = "용암 거인(격파할 때마다 하나)", quest = false, need = false, amount = false, paid = false, dust = false, bound = true, box = false, cos = false, random = false },
 		{ id = "etc_fh_ember", tab = "etc", kind = "coin", name = "거인의 불씨핵", short = "거인의 불씨핵", icon = "etc_fh_ember", stack = 9999, sell = 1, text = "거인이 화산을 터뜨릴 때 비탈로 튀어 굳은 불씨. 비탈의 몬스터가 삼켰다.", lv = false, heal = false, from = "화산 기슭 · 갈라진 비탈 · 분화구 가장자리의 몬스터", quest = false, need = false, amount = false, paid = false, dust = false, bound = false, box = false, cos = false, random = false },
 		{ id = "etc_fh_coin", tab = "etc", kind = "coin", name = "화심 주화", short = "화심 주화", icon = "etc_fh_coin", stack = 9999, sell = 1, text = "숯돌이 심장핵과 불씨핵을 녹여 벼린 붉은 주화. 화심 장비와 바꾼다.", lv = false, heal = false, from = "화롯골의 대장장이 숯돌", quest = false, need = false, amount = false, paid = false, dust = false, bound = true, box = false, cos = false, random = false },
+		{ id = "etc_rm_heart", tab = "etc", kind = "coin", name = "검은 심장의 파편", short = "검은 심장의 파편", icon = "etc_rm_heart", stack = 9999, sell = 1, text = "다시 묶인 잔재의 갈비 속에서 떨어져 나온 검은 파편. 손에 쥐면 아직 미지근하게 뛴다.", lv = false, heal = false, from = "검은 심장의 잔재(격파할 때마다)", quest = false, need = false, amount = false, paid = false, dust = false, bound = true, box = false, cos = false, random = false },
+		{ id = "etc_rm_shard", tab = "etc", kind = "coin", name = "흑월 수정", short = "흑월 수정", icon = "etc_rm_shard", stack = 9999, sell = 1, text = "잔재 둘레의 검은 수정이 깊은 물에서 굳은 조각. 깊은 곳의 몬스터가 삼켰다.", lv = false, heal = false, from = "달빛 버드나무 · 달그림자 심연 · 이무기 굴의 몬스터", quest = false, need = false, amount = false, paid = false, dust = false, bound = false, box = false, cos = false, random = false },
+		{ id = "etc_rm_coin", tab = "etc", kind = "coin", name = "흑월 주화", short = "흑월 주화", icon = "etc_rm_coin", stack = 9999, sell = 1, text = "등롱 사당의 달불에 검은 파편과 흑월 수정을 녹여 맺은 검은 주화. 화심 장비와 바꾼다.", lv = false, heal = false, from = "등롱 사당의 달불", quest = false, need = false, amount = false, paid = false, dust = false, bound = true, box = false, cos = false, random = false },
 		{ id = "yunseul", tab = "etc", kind = "reroll", name = "윤슬 조각", short = "윤슬", icon = "yunseul", stack = 9999, sell = 1, text = "물결 위 달빛이 굳은 조각. 장비의 추가 옵션을 새로 굴린다.", lv = false, heal = false, from = false, quest = false, need = false, amount = false, paid = false, dust = false, bound = true, box = false, cos = false, random = false },
+		{ id = "ticket_star17", tab = "etc", kind = "starTicket", name = "140제 17성 확정 강화권", short = "17성권", icon = "ticket_star17", stack = 9999, sell = 1, text = "Lv.140 장비 하나를 17성으로 만든다. 장비를 눌러 「17성 강화권」으로 쓴다.", lv = false, heal = false, from = false, quest = false, need = false, amount = false, paid = false, dust = false, bound = true, box = false, cos = false, random = false },
 		{ id = "mat_ore1", tab = "etc", kind = "mat", name = "청동 광석", short = "청동 광석", icon = "mat_ore1", stack = 9999, sell = 1, text = "청동이 박힌 돌. 대장장이가 Lv.1 장비를 만드는 데 쓴다.", lv = false, heal = false, from = "Lv.1~9 몬스터", quest = false, need = false, amount = false, paid = false, dust = false, bound = false, box = false, cos = false, random = false },
 		{ id = "mat_ore2", tab = "etc", kind = "mat", name = "강철 광석", short = "강철 광석", icon = "mat_ore2", stack = 9999, sell = 4, text = "강철이 박힌 돌. 대장장이가 Lv.10 장비를 만드는 데 쓴다.", lv = false, heal = false, from = "Lv.10~19 몬스터", quest = false, need = false, amount = false, paid = false, dust = false, bound = false, box = false, cos = false, random = false },
 		{ id = "mat_ore3", tab = "etc", kind = "mat", name = "미스릴 광석", short = "미스릴 광석", icon = "mat_ore3", stack = 9999, sell = 10, text = "미스릴이 박힌 돌. 대장장이가 Lv.20 장비를 만드는 데 쓴다.", lv = false, heal = false, from = "Lv.20~29 몬스터", quest = false, need = false, amount = false, paid = false, dust = false, bound = false, box = false, cos = false, random = false },
@@ -287,10 +292,17 @@ return {
 		useNeed = "Lv.{n}부터 쓸 수 있다",
 		brokenNote = "부서졌다 — 같은 장비로 되살린다",
 		dust = "분해하면 달가루 {n}",
+		bound = "교환 불가 — 경매장에 올릴 수 없다",
 		from = "{mob}에게서 나온다",
 		quest = "「{quest}」에 {n}개가 든다",
 		sell = "상점에 팔면 달돈 {n}",
 		sellEach = "상점에 팔면 하나에 달돈 {n}",
+	},
+	TICKETS = {
+		list = {
+			{ id = "ticket_star17", name = "140제 17성 확정 강화권", stage = 140, star = 17 },
+		},
+		words = { use = "{n}성 강화권", done = "{n}성이 되었다", none = "강화권이 없다", stage = "Lv.{lv} 장비에만 쓴다", high = "이미 {n}성 이상이다", broken = "부서진 장비에는 쓸 수 없다", store = "창고에 든 장비에는 쓸 수 없다" },
 	},
 	EXTRA = {
 		counts = {
@@ -374,7 +386,7 @@ return {
 		{ id = "charm", npc = "merchant", name = "달빛 부적", from = 10, price = false, perLv = 300, max = 10, item = false, goods = "charm" },
 	},
 	OPEN = { bag = 2, store = 1, forge = 8 },
-	NPCDO = { firesmith = "coinshop", merchant = "shop", smith = "smith", keeper = "store", board = "daily", auctioneer = "auction", clerk = "daily", warden = "rift", citysmith = "smith", citykeeper = "store", tower = "daily", lakeboard = "daily" },
+	NPCDO = { guildclerk = "guild", firesmith = "coinshop", moonforge = "coinshop", merchant = "shop", smith = "smith", keeper = "store", board = "daily", auctioneer = "auction", clerk = "daily", warden = "rift", citysmith = "smith", citykeeper = "store", capsmith = "smith", capkeeper = "store", capboard = "daily", tower = "daily", lakeboard = "daily" },
 	MARKET = {
 		fee = 5,
 		deposit = 100,
@@ -885,6 +897,10 @@ return {
 		{ id = "vice_pauldron", slot = "shoulder", stage = 80, q = 5, atk = 2, set = "bossacc", boss = "fallenknight", name = "검은 맹세 견장", text = "타락한 부단장이 스무 해 동안 어깨에 달았던 수정 기사단의 견장. 검게 물든 맹세가 아직 식지 않아, 민트빛 불씨가 가장자리에서 일렁인다." },
 		{ id = "lava_ring", slot = "ring", stage = 150, q = 5, atk = 2, set = "bossacc", boss = "lavagiant", name = "식은 심장의 반지", text = "용암 거인의 심장이 식으며 남긴 검은 돌 조각을 끼운 반지. 손가락에 끼우면 아직도 희미하게 뛴다." },
 		{ id = "thief_belt", slot = "belt", stage = 90, q = 5, atk = 2, set = "bossacc", boss = "thiefboss", name = "잿불 도적의 허리띠", text = "불씨 도둑 두목이 훔친 불씨 단지를 매달고 다니던 가죽 허리띠. 그을린 고리마다 꺼지지 않은 잿불이 숨어 있다." },
+		{ id = "warden_ear", slot = "ear", stage = 120, q = 5, atk = 2, boss = "sluicekeeper", name = "수문의 물방울 귀걸이", text = "쌍둥이 수문장의 눈 틈에서 떨어진 물방울이 굳은 귀걸이. 귀에 대면 오래된 수로의 물소리가 들린다." },
+		{ id = "bell_mask", slot = "face", stage = 130, q = 5, atk = 2, boss = "bellringer", name = "멈춘 시각의 가면", text = "종지기의 하얀 사기 얼굴. 쓰고 있으면 둘레의 시간이 아주 조금 느리게 가는 것 같다." },
+		{ id = "wyrm_fang", slot = "neck", stage = 140, q = 5, atk = 2, boss = "olddragon", name = "세 머리의 송곳니 목걸이", text = "묵은 세머리의 세 머리에서 하나씩 빠진 송곳니를 꿴 목걸이. 셋이 서로 부딪히면 낮게 으르렁거린다." },
+		{ id = "first_scale", slot = "medal", stage = 160, q = 5, atk = 3, boss = "firstdragon", name = "달빛 비늘 훈장", text = "검은 심장의 잔재의 등에서 떨어진 달 수정 비늘 한 장. 다섯 용사가 묻은 뒤로 처음 물 밖에 나왔다." },
 		{ id = "fireheart_weapon_axion", slot = "weapon", stage = 150, q = 3, who = "axion", icon = "u_fireheart_weapon_axion", bound = true, set = "fireheart", cost = 5, roll = true, mul = 1.12, boss = "lavagiant", name = "화심 큰 도끼", text = "숯돌이 거인의 심장핵을 녹인 쇳물로 벼린 큰 도끼. 휘두를 때마다 쇠 속에서 거인의 심장이 뛴다." },
 		{ id = "fireheart_weapon_riven", slot = "weapon", stage = 150, q = 3, who = "riven", icon = "u_fireheart_weapon_riven", bound = true, set = "fireheart", cost = 5, roll = true, mul = 1.12, boss = "lavagiant", name = "화심 창", text = "숯돌이 거인의 심장핵을 녹인 쇳물로 벼린 창. 휘두를 때마다 쇠 속에서 거인의 심장이 뛴다." },
 		{ id = "fireheart_weapon_reaper", slot = "weapon", stage = 150, q = 3, who = "reaper", icon = "u_fireheart_weapon_reaper", bound = true, set = "fireheart", cost = 5, roll = true, mul = 1.12, boss = "lavagiant", name = "화심 낫", text = "숯돌이 거인의 심장핵을 녹인 쇳물로 벼린 낫. 휘두를 때마다 쇠 속에서 거인의 심장이 뛴다." },
@@ -939,6 +955,8 @@ return {
 				name = "화심 세트",
 				boss = "lavagiant",
 				npc = "firesmith",
+				gearOf = false,
+				words = false,
 				core = "etc_fh_heart",
 				sub = {
 					id = "etc_fh_ember",
@@ -946,6 +964,21 @@ return {
 					maps = { "r3d1", "r3d2", "r3d3" },
 				},
 				coin = { id = "etc_fh_coin", core = 1, sub = 20 },
+			},
+			{
+				id = "blackmoon",
+				name = "흑월 주화",
+				boss = "firstdragon",
+				npc = "moonforge",
+				gearOf = "fireheart",
+				words = { title = "등롱 사당의 달불", make = "맺기", coinRow = "{name} — 사당의 달불에 녹여 맺는다", made = "맺었다 — {name}", far = "사당의 달불 곁에서 맺는다" },
+				core = "etc_rm_heart",
+				sub = {
+					id = "etc_rm_shard",
+					pct = 2,
+					maps = { "r5b2", "r5a5", "r5a7" },
+				},
+				coin = { id = "etc_rm_coin", core = 1, sub = 20 },
 			},
 		},
 		words = { title = "숯돌의 화로", make = "벼리기", buy = "교환", have = "가진 {name}", coinRow = "{name} — 숯돌이 화로에 녹여 벼린다", part = "{name} {have}/{need}", gearSub = "Lv.{lv} · 성능 무작위", note = "화심 장비는 그 직업만 · Lv.150부터 낀다 · 경매장에 올릴 수 없다(창고에는 맡긴다)", made = "벼렸다 — {name}", short = "모자란다 — {name}", far = "숯돌 곁에서 벼린다", full = "가방에 빈 칸이 없다" },
@@ -2609,7 +2642,7 @@ return {
 					12,
 					3,
 					{
-						name = "용 비늘",
+						name = "세머리 비늘",
 						tone = "text",
 						sub = "기타 아이템 · 퀘스트 아이템",
 						rows = {
@@ -2617,9 +2650,9 @@ return {
 							{ "한 칸에", "9999개까지", "dim" },
 						},
 						notes = {
-							{ "크고 단단한 비늘. 깎으면 소리가 난다.", "text" },
+							{ "크고 단단한 비늘. 검은 기운이 어려 있다. 깎으면 소리가 난다.", "text" },
 							{ "정예 검병에게서 나온다", "dim" },
-							{ "「용 비늘 피리」에 6개가 든다", "dim" },
+							{ "「세머리 비늘 피리」에 6개가 든다", "dim" },
 						},
 					},
 				},
@@ -2775,6 +2808,24 @@ return {
 					},
 				},
 				{
+					"etc_snow",
+					12,
+					3,
+					{
+						name = "눈꽃",
+						tone = "text",
+						sub = "기타 아이템",
+						rows = {
+							{ "가진 수", "3개", "text" },
+							{ "한 칸에", "9999개까지", "dim" },
+						},
+						notes = {
+							{ "겨울 이벤트 「눈꽃 달밤」의 재화. 이벤트 창의 「눈꽃 상점」에서 선물과 바꾼다.", "text" },
+							{ "상점에 팔면 하나에 달돈 1", "dim" },
+						},
+					},
+				},
+				{
 					"etc_fh_heart",
 					12,
 					3,
@@ -2789,7 +2840,7 @@ return {
 						notes = {
 							{ "잠재운 용암 거인의 가슴에서 떨어진 분홍 심장 조각. 아직 뛴다.", "text" },
 							{ "용암 거인(격파할 때마다 하나)에게서 나온다", "dim" },
-							{ "상점에 팔면 하나에 달돈 1", "dim" },
+							{ "교환 불가 — 경매장에 올릴 수 없다", "gold" },
 						},
 					},
 				},
@@ -2827,7 +2878,64 @@ return {
 						notes = {
 							{ "숯돌이 심장핵과 불씨핵을 녹여 벼린 붉은 주화. 화심 장비와 바꾼다.", "text" },
 							{ "화롯골의 대장장이 숯돌에게서 나온다", "dim" },
+							{ "교환 불가 — 경매장에 올릴 수 없다", "gold" },
+						},
+					},
+				},
+				{
+					"etc_rm_heart",
+					12,
+					3,
+					{
+						name = "검은 심장의 파편",
+						tone = "text",
+						sub = "기타 아이템",
+						rows = {
+							{ "가진 수", "3개", "text" },
+							{ "한 칸에", "9999개까지", "dim" },
+						},
+						notes = {
+							{ "다시 묶인 잔재의 갈비 속에서 떨어져 나온 검은 파편. 손에 쥐면 아직 미지근하게 뛴다.", "text" },
+							{ "검은 심장의 잔재(격파할 때마다)에게서 나온다", "dim" },
+							{ "교환 불가 — 경매장에 올릴 수 없다", "gold" },
+						},
+					},
+				},
+				{
+					"etc_rm_shard",
+					12,
+					3,
+					{
+						name = "흑월 수정",
+						tone = "text",
+						sub = "기타 아이템",
+						rows = {
+							{ "가진 수", "3개", "text" },
+							{ "한 칸에", "9999개까지", "dim" },
+						},
+						notes = {
+							{ "잔재 둘레의 검은 수정이 깊은 물에서 굳은 조각. 깊은 곳의 몬스터가 삼켰다.", "text" },
+							{ "달빛 버드나무 · 달그림자 심연 · 이무기 굴의 몬스터에게서 나온다", "dim" },
 							{ "상점에 팔면 하나에 달돈 1", "dim" },
+						},
+					},
+				},
+				{
+					"etc_rm_coin",
+					12,
+					3,
+					{
+						name = "흑월 주화",
+						tone = "text",
+						sub = "기타 아이템",
+						rows = {
+							{ "가진 수", "3개", "text" },
+							{ "한 칸에", "9999개까지", "dim" },
+						},
+						notes = {
+							{ "등롱 사당의 달불에 검은 파편과 흑월 수정을 녹여 맺은 검은 주화. 화심 장비와 바꾼다.", "text" },
+							{ "등롱 사당의 달불에게서 나온다", "dim" },
+							{ "교환 불가 — 경매장에 올릴 수 없다", "gold" },
 						},
 					},
 				},
@@ -2845,7 +2953,25 @@ return {
 						},
 						notes = {
 							{ "물결 위 달빛이 굳은 조각. 장비의 추가 옵션을 새로 굴린다.", "text" },
-							{ "상점에 팔면 하나에 달돈 1", "dim" },
+							{ "교환 불가 — 경매장에 올릴 수 없다", "gold" },
+						},
+					},
+				},
+				{
+					"ticket_star17",
+					12,
+					3,
+					{
+						name = "140제 17성 확정 강화권",
+						tone = "text",
+						sub = "기타 아이템",
+						rows = {
+							{ "가진 수", "3개", "text" },
+							{ "한 칸에", "9999개까지", "dim" },
+						},
+						notes = {
+							{ "Lv.140 장비 하나를 17성으로 만든다. 장비를 눌러 「17성 강화권」으로 쓴다.", "text" },
+							{ "교환 불가 — 경매장에 올릴 수 없다", "gold" },
 						},
 					},
 				},

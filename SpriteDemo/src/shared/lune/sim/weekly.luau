@@ -348,11 +348,31 @@ function Weekly.note(room, id: number, mob, took: number)
 		return
 	end
 	local st = Weekly.statOf(room, id)
+	if wk.hit0 == nil then
+		wk.hit0 = wk.t -- 싸움이 시작된 때(보스 기록의 시간 = 첫 타격부터 — 2026-11-29 sim/bossLog.luau)
+	end
 	if mob.kind == wk.boss then
 		st.dmg += took
+		-- 스킬마다의 몫(2026-11-29 — 보스 기록): 그 타를 낸 기술(sim/room.luau Room:skillHit · sim/caster.luau가 room.noteSkill에 적는다) · 기술 밖의 타 = "etc"
+		local sk = st.sk
+		if not sk then
+			sk = {}
+			st.sk = sk
+		end
+		local sid = if typeof(room.noteSkill) == "string" then room.noteSkill else "etc"
+		sk[sid] = (sk[sid] or 0) + took
 	else
 		st.gim += took
 	end
+end
+-- 쓰러진 사람(2026-11-29 — 보스 기록의 「패턴마다 쓰러진 수」 · sim/bossLog.luau dp): cause = 쓰러뜨린 것(보스 패턴의 이름표 · "gim:<종류>" · "add:<종류>" · "boss") — 싸우는 동안만
+function Weekly.noteDeath(room, cause: string)
+	local wk = room.weekly
+	if not wk or wk.state ~= "fight" or typeof(cause) ~= "string" then
+		return
+	end
+	wk.dp = wk.dp or {}
+	wk.dp[cause] = (wk.dp[cause] or 0) + 1
 end
 -- 결과: people = { { id, name, class } … }(그 방의 사람들) → { rows = { { id, name, class, dmg(몫 0~1), gim(몫), deaths, score, mvp, best = { dmg, gim, life } } … }(점수 차례), mvp = 캐릭터 번호 | nil }
 function Weekly.mvp(room, people)
@@ -623,6 +643,9 @@ function Weekly.openBox(room, rng)
 	local goodsList = table.clone((p and p.goods) or {})
 	if p then
 		for _, g in require(script.Parent.event).bossGoods(bx.mode) do
+			table.insert(goodsList, g)
+		end
+		for _, g in require(script.Parent.winter).bossGoods(bx.mode) do -- 겨울 이벤트의 눈꽃(2026-11-24 — 이벤트 동안만)
 			table.insert(goodsList, g)
 		end
 	end

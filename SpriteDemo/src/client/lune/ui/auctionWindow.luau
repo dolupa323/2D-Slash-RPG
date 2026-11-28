@@ -25,6 +25,7 @@ local M = Market.DATA
 local W = Market.WORDS
 
 local AuctionWindow = { wide = true }
+AuctionWindow.CANCEL_SURE, AuctionWindow.CANCEL_WAIT = "정말 취소?", 3 -- 판매 취소(보증금을 돌려받지 못한다): 누르면 이 글로 바뀌고 이 시간(초) 안에 다시 눌러야 취소한다(2026-11-19 검토)
 
 function AuctionWindow.size(): (number, number)
 	return S.w, S.h
@@ -39,9 +40,32 @@ local function iconCell(parent: Instance, x: number, y: number)
 	return cell, icon
 end
 
+-- (2026-11-19 검토) 목록을 다시 지을 때 보던 자리를 지킨다 — 그 전에는 줄을 누를 때마다 · 서버의 대답이 올 때마다 목록이 맨 위로 돌아가, 아래쪽 물건을 보다가 다시 내려야 했다
+local keepY = setmetatable({}, { __mode = "k" }) -- [목록의 틀] = 마지막 스크롤 높이
 local function clear(frame: Instance)
 	for _, child in frame:GetChildren() do
+		if typeof(child) == "Instance" and child:IsA("ScrollingFrame") then
+			keepY[frame] = (child :: ScrollingFrame).CanvasPosition.Y
+		end
 		child:Destroy()
+	end
+end
+local keepSig = setmetatable({}, { __mode = "k" }) -- [목록의 틀] = 그 목록의 모습(찾는 글 · 차례 · 갈래) — 달라지면 맨 위에서 시작한다
+local function keepScroll(holder: Instance, sc: ScrollingFrame, sig: string?)
+	local same = keepSig[holder] == sig
+	keepSig[holder] = sig
+	local y = keepY[holder]
+	if not same then
+		keepY[holder] = 0
+		return
+	end
+	if typeof(y) == "number" and y > 0 and typeof(sc) == "Instance" then
+		sc.CanvasPosition = Vector2.new(0, y)
+		task.defer(function() -- (틀의 크기가 셈해진 뒤에 한 번 더 — 만들자마자 넣은 값이 0으로 눌릴 수 있다)
+			pcall(function()
+				sc.CanvasPosition = Vector2.new(0, y)
+			end)
+		end)
 	end
 end
 
@@ -348,6 +372,7 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 			return
 		end
 		local sc = Ui.scroll(pBuy, 0, 0, w, listH, #shown * S.row, S.bar)
+		keepScroll(pBuy, sc, table.concat({ tostring(cat), tostring(class), query, tostring(sort) }, "|"))
 		local bx = cw - S.btnW
 		local px = bx - 8 - S.priceW
 		local lx = px - 19 - 6 - S.leftW
@@ -404,6 +429,7 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 			return
 		end
 		local sc = Ui.scroll(pLog, 0, 0, w, listH, #shown * S.row, S.bar)
+		keepScroll(pLog, sc)
 		local px = cw - S.priceW
 		local lx = px - 19 - 6 - S.leftW
 		local nx = S.icon + 6
@@ -459,6 +485,7 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 			return
 		end
 		local sc = Ui.scroll(sellingHolder, 0, 0, w, sellingH, #list * S.row, S.bar)
+		keepScroll(sellingHolder, sc)
 		local bx = cw - S.btnW
 		local px = bx - 8 - S.priceW
 		local nx = S.icon + 6
@@ -473,8 +500,24 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 				Ui.text(sc, View.name(it), nx, y + 2, nw, { color = C[View.tone(it)] or C.text })
 				Ui.text(sc, View.sellNote(r, t), nx, y + 15, nw, { color = C.accent })
 				priceAt(sc, px, y, r.p, View.isStack(it))
-				local button = Ui.button(sc, W.cancel, bx, y + 3, S.btnW, function()
-					call("settle", r.id, "back")
+				-- (2026-11-19 검토: 취소하면 보증금을 돌려받지 못하는데 누르자마자 취소됐다 — 누르면 「정말 취소?」로 바뀌고 CANCEL_WAIT초 안에 다시 눌러야 취소한다)
+				local button
+				local armedAt = -99
+				button = Ui.button(sc, W.cancel, bx, y + 3, S.btnW, function()
+					if os.clock() - armedAt < AuctionWindow.CANCEL_WAIT then
+						armedAt = -99
+						call("settle", r.id, "back")
+					else
+						armedAt = os.clock()
+						button:setText(AuctionWindow.CANCEL_SURE)
+						task.delay(AuctionWindow.CANCEL_WAIT + 0.1, function()
+							if os.clock() - armedAt >= AuctionWindow.CANCEL_WAIT then
+								pcall(function()
+									button:setText(W.cancel)
+								end)
+							end
+						end)
+					end
 				end, { h = S.btnH })
 				table.insert(sellingButtons, button)
 			end
@@ -634,6 +677,7 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 		bagHead:set(if #list == 0 then W.none else W.pick)
 		if #list > 0 and me then
 			local sc = Ui.scroll(bagHolder, 0, 0, S.listW, bagH, #list * S.row, S.bar)
+			keepScroll(bagHolder, sc)
 			local rw = S.listW - S.bar - 2
 			local nx = S.icon + 6
 			for i, e in list do
@@ -679,6 +723,7 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 			return
 		end
 		local sc = Ui.scroll(doneHolder, 0, 0, w, doneH, #list * S.row, S.bar)
+		keepScroll(doneHolder, sc)
 		local bx2 = cw - S.btnW
 		local bx1 = bx2 - 4 - S.btnW
 		local px = bx1 - 8 - S.priceW

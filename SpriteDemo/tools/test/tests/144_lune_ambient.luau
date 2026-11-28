@@ -115,6 +115,12 @@ local T = 1000 * SHOW.every + SHOW.len + 30 -- 축제가 아닌 때
 Ambient.clock = function()
 	return T
 end
+Ambient.snowOn = function() -- (겨울 이벤트의 눈 — 아래 ④에서만 켠다: 진짜 날짜를 타지 않게)
+	return false
+end
+Ambient.xmasOn = function() -- (크리스마스의 트리 · 산타 — 아래 ⑤에서만 켠다: 진짜 날짜를 타지 않게 · 2026-11-28)
+	return false
+end
 local root, world = { Name = "root" }, { Name = "world" }
 local view = { root = root, world = world, camX = 200 }
 
@@ -137,13 +143,22 @@ end
 local sky, mid, water = live("sky"), live("mid"), live("water")
 expect(#mid >= 10, ("물별 마을: 들어서자마자 반딧불이 보인다(%d)"):format(#mid))
 expect(#sky >= 1, ("물별 마을: 들어서자마자 하늘에 풍등(%d)"):format(#sky))
-expect(#water >= 1, ("물별 마을: 물 위 달빛(%d)"):format(#water))
+-- 물 위 = 판자길 밑 물의 물결(물별 마을에는 화면에 붙은 달빛이 없다 — 0.6 ~ 1.4초마다 한 번 · 0.8초쯤 살다 사라진다): 들어선 그 순간에는 없을 수 있어 3초 안에 보이는지 본다
+--  (2026-11-27 — 전에는 들어선 순간만 보았다: 눈사람이 목록 앞에 들어 난수의 차례가 밀리자 그 순간에 물결이 없었다)
 local layer = {}
-for _, p in Ambient.list() do
-	if p.sprite then
-		layer[p.z] = p.sprite.parent
+for _ = 1, 90 do
+	for _, p in Ambient.list() do
+		if p.sprite then
+			layer[p.z] = p.sprite.parent
+		end
 	end
+	if layer.water then
+		break
+	end
+	Ambient.update(1 / 30)
 end
+water = live("water")
+expect(layer.water ~= nil, ("물별 마을: 3초 안에 물 위의 물결(%d)"):format(#water))
 expect(layer.sky and layer.sky.owner == root and layer.sky.z == Ambient.SKY_Z, "하늘의 장식 = 장면 틀(배경 그림 위 · 맵 틀 아래)")
 expect(layer.mid and layer.mid.owner == world and layer.mid.z == Ambient.MID_Z and Ambient.MID_Z > 10 and Ambient.MID_Z < 20, "반딧불 · 연기 = 맵 틀의 뒤 소품(10) 위 · 땅(20) 아래")
 expect(layer.water and layer.water.owner == world and layer.water.z == Ambient.WATER_Z and Ambient.WATER_Z > 20 and Ambient.WATER_Z < 22, "물 위 = 땅(20) 위 · 포탈(22) · 주민 · 캐릭터 아래")
@@ -157,7 +172,12 @@ for _, p in live("sky") do
 end
 expect(lantern ~= nil, "하늘의 풍등")
 local y0 = lantern and lantern.y or 0
-local fly = live("mid")[1]
+local fly = nil -- (반딧불 — 2026-11-27부터 눈사람(겨울에만 · mote가 아니다)이 목록 앞에 있다)
+for _, p in live("mid") do
+	if p.mote and not fly then
+		fly = p
+	end
+end
 local fx0, fy0 = fly.x, fly.y
 for _ = 1, 60 do
 	Ambient.update(1 / 30)
@@ -219,6 +239,193 @@ for _ = 1, 30 * 40 do
 end
 expect(#Ambient.list() < n0 + 40, ("마을: 40초 뒤에도 장식이 쌓이지 않는다(%d → %d)"):format(n0, #Ambient.list()))
 Ambient.leave()
+
+-- ④ 겨울의 눈 · 눈사람(2026-11-27 사용자 "오케이 1,2,3 작업해" ① 겨울 이벤트 「눈꽃 달밤」의 빈 곳 — 공방 design/ambient.js의 AMB.snow · snowmen)
+do
+	local SNOWL = SCENES.ambSnow
+	expect(typeof(SNOWL) == "table" and #SNOWL == 3, "눈의 겹 셋(먼 눈 · 눈송이 · 큰 눈송이)")
+	for _, L in SNOWL do
+		expect(CHARS.chars[L.art] ~= nil, "눈 그림이 캐릭터 그림판에 있다 " .. L.art)
+	end
+	expect(CHARS.chars.amb_snowman ~= nil, "눈사람 그림")
+	-- 자료: 하늘이 보이는 맵에만 · 굴 · 화롯골 · 물 밑 · 땅 밑 · 실내 · 보스와 보상의 방 · 던전 · 토벌 · 달빛 꿈에는 없다
+	for _, key in { "town", "ct", "port", "seat", "r5t", "r6t", "r1a1", "r2b4", "r4a1", "sea1", "r6q1" } do
+		local sc = SCENES.scenes[key]
+		expect(sc and sc.amb and sc.amb.snow == true, "눈이 오는 맵 " .. key)
+	end
+	for _, key in { "r3a1", "r3t", "r3d1", "r1c1", "sea3", "r5c1", "r5a5", "r6a2", "rf1", "dg1", "wkbox", "dream", "in_store", "r1bl", "r4d1" } do
+		local sc = SCENES.scenes[key]
+		expect(sc ~= nil and not (sc.amb and sc.amb.snow), "눈이 오지 않는 맵 " .. key)
+	end
+	local men = 0
+	for key, sc in SCENES.scenes do
+		for _, q in (sc.amb and sc.amb.list) or {} do
+			if q.art == "amb_snowman" then
+				expect(q.winter == true and q.z == "mid", "눈사람은 겨울에만 · 캐릭터 뒤(맵 틀 15) " .. key)
+				men += #q.pts
+			end
+		end
+	end
+	eq(men, 10, "눈사람 열(초승달 마을 · 은달 항구 · 물별 마을 · 백석 대광장 둘씩 · 등불 포구 · 물마루 마을 하나씩)")
+	-- 화면: 겨울이 아니면 눈도 눈사람도 없다
+	local on = false
+	Ambient.snowOn = function()
+		return on
+	end
+	view.camX, view.camY = 200, 26
+	Ambient.enter(view, SCENES.scenes.town)
+	Ambient.update(1 / 60)
+	local function count()
+		local flakes, man, shown = 0, 0, 0
+		for _, p in Ambient.list() do
+			if p.snow then
+				flakes += 1
+			end
+			if p.art == "amb_snowman" then
+				man += 1
+				if p.sprite and p.sprite.label.ImageTransparency < 0.5 then
+					shown += 1
+				end
+			end
+		end
+		return flakes, man, shown
+	end
+	local f0, m0, s0 = count()
+	eq(f0, 0, "겨울이 아니면 눈이 없다")
+	expect(m0 == 2 and s0 == 0, "겨울이 아니면 눈사람(둘)이 보이지 않는다")
+	-- 겨울: 처음부터 화면 가득 · 늘 그만큼
+	on = true
+	Ambient.update(1 / 60)
+	local want = 0
+	for _, L in SNOWL do
+		want += L.n
+	end
+	local f1, m1, s1 = count()
+	eq(f1, want, "겨울: 눈송이가 처음부터 겹마다 n송이 — 모두 " .. want)
+	eq(s1, m1, "겨울: 눈사람이 보인다")
+	local spread = { top = 0, bottom = 0 }
+	for _, p in Ambient.list() do
+		if p.snow then
+			local top = if p.z == "sky" then 0 else view.camY
+			if p.y - top < 108 then
+				spread.top += 1
+			else
+				spread.bottom += 1
+			end
+		end
+	end
+	expect(spread.top > want / 5 and spread.bottom > want / 5, ("처음부터 화면 위아래에 흩어져 있다(위 %d · 아래 %d)"):format(spread.top, spread.bottom))
+	-- 떨어진다 · 카메라가 움직여도 화면 안 · 늘 그만큼(쌓이지 않는다)
+	local flake = nil
+	for _, p in Ambient.list() do
+		if p.snow and p.z == "mid" and p.y - view.camY < 100 then
+			flake = p
+		end
+	end
+	local fy = flake and flake.y or 0
+	Ambient.update(0.5)
+	expect(flake ~= nil and flake.y > fy, "눈송이가 아래로 떨어진다")
+	local out = 0
+	for i = 1, 30 * 20 do
+		view.camX = 200 + i * 2
+		view.camY = 26 + math.floor(math.sin(i / 40) * 30)
+		Ambient.update(1 / 30)
+	end
+	for _, p in Ambient.list() do
+		if p.snow then
+			local sx = if p.z == "sky" then p.x - view.camX * (p.f or 0) else p.x - view.camX
+			local sy = if p.z == "sky" then p.y else p.y - view.camY
+			if sx < -14 or sx > 400 or sy < -44 or sy > 224 then
+				out += 1
+			end
+		end
+	end
+	eq(out, 0, "20초 동안 카메라가 움직여도 눈송이는 화면 둘레를 떠나지 않는다")
+	eq((count()), want, "20초 뒤에도 늘 그만큼(쌓이지 않는다)")
+	-- 겨울이 끝나면: 더 만들지 않고 다 내려가 사라진다 · 눈사람을 감춘다
+	on = false
+	for _ = 1, 30 * 45 do
+		Ambient.update(1 / 30)
+	end
+	local f3, _, s3 = count()
+	eq(f3, 0, "겨울이 끝나면 눈이 다 내려가 사라진다(가장 느린 먼 눈 6점/초 — 45초)")
+	eq(s3, 0, "겨울이 끝나면 눈사람을 감춘다")
+	Ambient.leave()
+	-- 눈이 오지 않는 맵: 겨울에도 눈이 없다
+	on = true
+	Ambient.enter(view, SCENES.scenes.r3t)
+	Ambient.update(1 / 60)
+	eq((count()), 0, "화롯골(땅속 마을)에는 겨울에도 눈이 없다")
+	Ambient.leave()
+	Ambient.snowOn = function()
+		return false
+	end
+end
+
+-- ⑤ 크리스마스(2026-11-28 — 공방 design/ambient.js의 AMB.xmas): 트리는 크리스마스 동안만 보이고 · 산타의 썰매는 그때만 하늘을 가로지른다(화면 밖에서 들어와 화면 밖에서 사라진다)
+do
+	local xmOn = false
+	Ambient.xmasOn = function()
+		return xmOn
+	end
+	view.camX, view.camY = 200, 26
+	Ambient.enter(view, SCENES.scenes.town)
+	Ambient.update(1 / 60)
+	local function trees()
+		local n, shown = 0, 0
+		for _, p in Ambient.list() do
+			if p.art == "amb_xmas_tree" then
+				n += 1
+				if p.sprite and p.sprite.label.ImageTransparency < 0.5 then
+					shown += 1
+				end
+			end
+		end
+		return n, shown
+	end
+	local function santas()
+		local out = {}
+		for _, p in Ambient.list() do
+			if p.art == "amb_santa" then
+				table.insert(out, p)
+			end
+		end
+		return out
+	end
+	local n0, s0 = trees()
+	expect(n0 == 1 and s0 == 0, "크리스마스가 아니면 초승달 마을의 트리가 보이지 않는다")
+	for _ = 1, 30 * 60 do
+		Ambient.update(1 / 30)
+	end
+	eq(#santas(), 0, "크리스마스가 아니면 1분 동안 산타가 날지 않는다")
+	xmOn = true
+	Ambient.update(1 / 60)
+	local _, s1 = trees()
+	eq(s1, 1, "크리스마스: 트리가 보인다")
+	local first, maxLive = nil, 0
+	for _ = 1, 30 * 40 do
+		Ambient.update(1 / 30)
+		local list = santas()
+		maxLive = math.max(maxLive, #list)
+		first = first or list[1]
+	end
+	expect(first ~= nil, "크리스마스: 40초 안에 산타의 썰매가 난다")
+	expect(maxLive == 1, "썰매는 한 번에 하나")
+	if first then
+		expect(first.margin >= 60 and first.z == "sky", "썰매는 하늘 층 · 화면 밖에서 들어온다")
+		-- 나타난 자리: 그림의 반(59점)보다 더 밖 — 갑자기 튀어나오지 않는다(셈 = spawn의 x0)
+		local sx0 = if first.dir > 0 then -20 - first.margin else 404 + first.margin
+		expect(sx0 + 59 < 0 or sx0 - 59 > 384, "썰매가 화면 밖에서 나타난다")
+	end
+	xmOn = false
+	Ambient.update(1 / 60)
+	local _, s2 = trees()
+	eq(s2, 0, "크리스마스가 끝나면 트리를 감춘다")
+	Ambient.leave()
+	Ambient.xmasOn = function()
+		return false
+	end
+end
 
 -- ③ 축포 상자
 local L = SCENES.ambLaunch

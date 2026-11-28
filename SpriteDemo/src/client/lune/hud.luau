@@ -203,6 +203,49 @@ function Hud.init()
 	-- 버프 자리(오른쪽 위): 켜 둔 사출기 · 직업의 장치(영혼 · 열기 · 수정)가 그림으로, 그 아래에 수(공방 「기본 · UI」 탭의 3번 칸)
 	Hud.buffRoot = Stage.placeRect(root, "Buffs", UI.hud.buffs)
 	Hud.buffs = {}
+	-- 왼쪽 아이콘 줄(2026-11-27 사용자 — 메이플 화면 사진과 함께 "이런느낌이야 좌측에 이벤트, 출석체크, 퀘스트창 이런거가 직관적으로 접근할수있는게 보여버려 메뉴로 접근하는건 별도고"):
+	--  맨 왼쪽 위에서 아래로 배경 없는 그림만(공방 basics.js SIDE — 이벤트 · 출석 · 퀘스트 · 스케줄러 · 업적) · 누르면 Hud.onSide(id)(boot — 그 창) · 받을 것이 있으면 노란 점(Hud.setSide) ·
+	--  PC는 그림에 마우스를 올리면 오른쪽에 그 창의 이름(키가 있으면 키도). 이벤트는 열린 이벤트가 있을 때만(없으면 아래 그림들이 당겨 올라간다).
+	--  자리 = 공방 basics.js HUD 「왼쪽 아이콘 줄」 · 폰 = HUDTOUCH · 왼손 배치 = HUDTOUCH_LEFT(가로 — dir 'left') — 아래 setTouch
+	--  (2026-11-26 ~ 27의 「이벤트」 단추 하나가 이 줄의 첫 칸이 됐다 — Hud.setEvent는 그대로 쓴다)
+	local sr, SD = UI.hud.side, UI.side
+	if sr and SD then
+		local root2 = Stage.placeRect(root, "Side", sr)
+		Hud.sideRoot, Hud.side, Hud.sideDir = root2, {}, "down"
+		local names = {}
+		for _, w in UI.windows or {} do
+			names[w.id] = if w.key then w.name .. " (" .. w.key .. ")" else w.name
+		end
+		local half = math.floor(SD.gap / 2)
+		for _, id in SD.items do
+			local f = Ui.group(root2, 0, 0, SD.size, SD.size, "Side_" .. id)
+			Ui.pic(f, (UI.menuIcon and UI.menuIcon[id]) or "menu_gear", math.floor((SD.size - PIC) / 2), math.floor((SD.size - PIC) / 2))
+			local dot = Ui.box(f, SD.size - 5, -1, 6, 6, C.ink)
+			Ui.box(dot, 1, 1, 4, 4, C.gold)
+			dot.ZIndex = 7
+			dot.Visible = false
+			local tip = Ui.text(f, names[id] or id, SD.size + 6, math.floor((SD.size - 12) / 2), 90, { outline = true, color = C.text })
+			tip.label.Frame.Visible = false
+			local hit = Ui.hit(f)
+			hit.Position = UDim2.fromOffset(-8, -half) -- (눌리는 영역: 옆으로 8점 · 위아래로 틈의 반 — 폰의 손가락 · 이웃 그림과 겹치지 않게)
+			hit.Size = UDim2.new(1, 16, 1, half * 2)
+			hit.Activated:Connect(function()
+				if Hud.onSide then
+					Hud.onSide(id)
+				end
+			end)
+			hit.MouseEnter:Connect(function()
+				tip.label.Frame.Visible = not Hud.touch -- (이름은 PC에서만 — 폰은 마우스가 없다)
+			end)
+			hit.MouseLeave:Connect(function()
+				tip.label.Frame.Visible = false
+			end)
+			Hud.side[id] = { frame = f, dot = dot, tip = tip, show = id ~= "event", ready = false }
+		end
+		Hud.layoutSide()
+		-- (예전 이름 — 이벤트의 칸: 시험 · boot가 쓴다)
+		Hud.eventRoot, Hud.eventDot = Hud.side.event and Hud.side.event.frame, Hud.side.event and Hud.side.event.dot
+	end
 	return Hud
 end
 
@@ -263,6 +306,10 @@ function Hud.setSlots(list)
 		slot.veil.Visible = false
 		slot.wait:set("")
 		slot.shown = nil
+		slot.ringShown = nil -- (다른 스킬이 놓였다 — 띠를 지운다)
+		for _, e in slot.ring or {} do
+			e.Visible = false
+		end
 		local n = if slot.item and Hud.countOf then Hud.countOf(slot.item) else 0
 		local mark = Quick.seqMark(what) -- 시퀀스의 칸: 구석에 「S1」 · 「B1」(2026-10-30)
 		slot.count:set(if slot.item then tostring(n) elseif mark then mark else "")
@@ -382,7 +429,7 @@ function Hud.setCooldown(id: string, remain: number, total: number)
 		return
 	end
 	local rows = if remain > 0 and total > 0 then math.clamp(math.ceil(PIC * remain / total), 1, PIC) else 0
-	local text = if remain >= 1 then tostring(math.ceil(remain)) else ""
+	local text = if remain >= 1 and remain < 10000 then tostring(math.ceil(remain)) else "" -- (10000초 넘게 = 잠김 — 보스와의 싸움에서 쓴 각성기: 칸만 어둡다 · 2026-11-14)
 	local key = rows .. ":" .. text
 	if slot.shown == key then
 		return
@@ -395,6 +442,56 @@ function Hud.setCooldown(id: string, remain: number, total: number)
 	slot.veil.Position = UDim2.fromOffset(slot.pad, slot.pad + (PIC - rows))
 	slot.veil.Size = UDim2.fromOffset(PIC, rows)
 	slot.wait:set(text)
+end
+
+-- 칸 둘레를 도는 띠(무니 — 지금 모드가 아닌 쪽 얼굴의 다시 쓰기 · 2026-11-25 사용자 "검상태이면 검스킬들은 원래대로 쿨타임표기가되고, 그 검스킬에 해당되는 가호스킬의 쿨타임은 주변테두리에 민트색 쿨타임이 돌게 … pc, 모바일 전부"):
+--  칸의 위 가운데에서 시계 방향으로, 남은 시간만큼의 길이(줄어들며 위 가운데로 돌아간다) · 굵기 2점 · color = 그 얼굴의 색. remain <= 0이면 없다
+local RING_T = 2
+function Hud.setRing(id: string, remain: number, total: number, color: Color3)
+	local slot = Hud.byId[id]
+	if not slot then
+		return
+	end
+	local k = if remain > 0 and total > 0 then math.clamp(remain / total, 0, 1) else 0
+	local key = ("%d_%.3f_%.3f_%.3f"):format(math.ceil(k * 96), color.R, color.G, color.B)
+	if slot.ringShown == key then
+		return
+	end
+	slot.ringShown = key
+	if not slot.ring then
+		slot.ring = {}
+		for i = 1, 5 do
+			local e = Ui.box(slot.frame, 0, 0, 0, 0, color)
+			e.Name = "Ring"
+			e.ZIndex = 6
+			e.Visible = false
+			slot.ring[i] = e
+		end
+	end
+	local S, T = SLOT, RING_T
+	local left = k * S * 4
+	-- 길: 위 오른쪽 반 → 오른쪽 → 아래 → 왼쪽 → 위 왼쪽 반
+	local segs = { S / 2, S, S, S, S / 2 }
+	for i, len in segs do
+		local l = math.floor(math.clamp(left, 0, len) + 0.5)
+		left -= len
+		local e = slot.ring[i]
+		e.BackgroundColor3 = color
+		e.Visible = l > 0
+		if l > 0 then
+			if i == 1 then
+				e.Position, e.Size = UDim2.fromOffset(S / 2, 0), UDim2.fromOffset(l, T)
+			elseif i == 2 then
+				e.Position, e.Size = UDim2.fromOffset(S - T, 0), UDim2.fromOffset(T, l)
+			elseif i == 3 then
+				e.Position, e.Size = UDim2.fromOffset(S - l, S - T), UDim2.fromOffset(l, T)
+			elseif i == 4 then
+				e.Position, e.Size = UDim2.fromOffset(0, S - l), UDim2.fromOffset(T, l)
+			else
+				e.Position, e.Size = UDim2.fromOffset(0, 0), UDim2.fromOffset(l, T)
+			end
+		end
+	end
 end
 
 -- 메뉴 단추: 창마다 그림 단추 하나, 그 아래에 이름(그림만으로는 무엇을 여는지 모른다 — 사용자 2026-10-07 "무슨기능인지 인지가 하나도안됩니다").
@@ -802,6 +899,12 @@ function Hud.setTouch(on: boolean)
 	-- 버프 자리: 스마트폰에서는 오른쪽 위의 「메뉴」 단추만큼 왼쪽으로 · 바로가기 배치는 그 판의 왼쪽(2026-11-13 — 공방 basics.js TOUCH_BAR.buffs)
 	local bf = if on and Hud.bar and UI.touchBar then UI.touchBar.buffs elseif on and UI.hudTouch.buffs then UI.hudTouch.buffs else UI.hud.buffs
 	Stage.move(Hud.buffRoot, bf.at, bf.x, bf.y)
+	if Hud.sideRoot then -- 왼쪽 아이콘 줄(2026-11-27): PC · 폰 = 맨 왼쪽 위에서 아래로 · 왼손 배치 = 버프 줄 왼쪽에 가로로(왼쪽 세로줄은 뒤집힌 손가락 단추)
+		local sd = if on and Hud.left and UI.hudTouchLeft and UI.hudTouchLeft.side then UI.hudTouchLeft.side elseif on and UI.hudTouch.side then UI.hudTouch.side else UI.hud.side
+		Hud.sideDir = sd.dir or "down"
+		Stage.move(Hud.sideRoot, sd.at, sd.x, sd.y)
+		Hud.layoutSide()
+	end
 	Hud.skillRoot.Visible = not on and not Hud.locked
 	for _, item in Hud.menu or {} do
 		item.frame.Visible = not on
@@ -829,6 +932,59 @@ function Hud.setLegacy(on: boolean)
 	Hud.legacy = on == true
 	if Hud.touch and Hud.vitalsBox then
 		Hud.setTouch(true)
+	end
+end
+
+-- 이벤트 단추(2026-11-26): show = 열린 이벤트가 있다 · ready = 받을 것이 있다(노란 점) · Hud.onEvent = 눌렀다(boot)
+Hud.onEvent = nil :: (() -> ())?
+function Hud.setEvent(show: boolean, ready: boolean)
+	Hud.setSide("event", show, ready)
+end
+
+-- 왼쪽 아이콘 줄(2026-11-27): 보이는 그림만 차례로 늘어놓는다(dir "down" = 위에서 아래로 · "left" = 오른쪽에서 왼쪽으로 — 왼손 배치)
+Hud.onSide = nil :: ((string) -> ())?
+function Hud.layoutSide()
+	local SD = UI.side
+	if not (Hud.side and SD) then
+		return
+	end
+	local n, k = 0, 0
+	for _, id in SD.items do
+		if Hud.side[id] and Hud.side[id].show then
+			n += 1
+		end
+	end
+	local len = math.max(SD.size, n * SD.size + math.max(0, n - 1) * SD.gap)
+	local across = Hud.sideDir == "left"
+	Hud.sideRoot.Size = if across then UDim2.fromOffset(len, SD.size) else UDim2.fromOffset(SD.size, len)
+	for _, id in SD.items do
+		local it = Hud.side[id]
+		if it then
+			it.frame.Visible = it.show
+			if it.show then
+				local at = k * (SD.size + SD.gap)
+				it.frame.Position = if across then UDim2.fromOffset(len - SD.size - at, 0) else UDim2.fromOffset(0, at)
+				k += 1
+			end
+			it.dot.Visible = it.show and it.ready
+			-- 가로(왼손 배치)면 이름은 그림 아래 · 세로면 오른쪽
+			if across then
+				it.tip:move(-30, SD.size + 4)
+			else
+				it.tip:move(SD.size + 6, math.floor((SD.size - 12) / 2))
+			end
+		end
+	end
+end
+-- 그 칸을 보일지 · 받을 것이 있는지(노란 점)
+function Hud.setSide(id: string, show: boolean, ready: boolean)
+	local it = Hud.side and Hud.side[id]
+	if not it then
+		return
+	end
+	if it.show ~= show or it.ready ~= ready then
+		it.show, it.ready = show, ready
+		Hud.layoutSide()
 	end
 end
 

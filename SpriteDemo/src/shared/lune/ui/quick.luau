@@ -11,7 +11,9 @@ for _, g in ITEMS.GOODS do
 	GOODS[g.id] = g
 end
 
+local PICS = require(script.Parent.Parent.data["kit.generated"]).parts.pics.icons -- 화면의 그림(24x24)의 이름들
 local Q = {}
+Q.show = nil :: ((string) -> string)? -- 그 칸에 지금 보일 스킬의 이름표(무니의 「가호」 — 화면 boot가 넣어 준다)
 Q.DATA = UI.quick
 Q.N = UI.quick.n -- 칸의 수
 Q.COLS = UI.quick.cols -- 한 줄
@@ -63,6 +65,14 @@ function Q.act(what: any): string?
 end
 
 -- 칸에 놓인 것의 그림 이름(화면의 그림 24x24 — 공방의 아이콘 이름). 점프 · 상호작용은 그림이 없다(단추에 글로 적는다 — touch.luau)
+-- 버프 칸 · 설명의 스킬 그림(2026-11-20): 그 이름표의 그림이 있으면 그것 · 없고 무니의 「가호」의 얼굴(<이름표>_g)이면 그 스킬의 그림
+local FACE_BASE = require(script.Parent.Parent.data["combat.generated"]).faceBase or {}
+function Q.skillPic(id: string): string
+	if not PICS["skill_" .. id] and FACE_BASE[id] then
+		return "skill_" .. FACE_BASE[id]
+	end
+	return "skill_" .. id
+end
 function Q.pic(what: string): string?
 	if Q.ACTS[what] then
 		return nil
@@ -81,7 +91,12 @@ function Q.pic(what: string): string?
 		local first = Q.seqFirst and Q.seqFirst(if b then "buff" else "skill", (b or k) :: number)
 		return if first and not string.match(first, "seq_") then (Q.pic(first) or "menu_skill") else "menu_skill"
 	end
-	return "skill_" .. what
+	-- 무니의 두 얼굴(2026-11-20): 지금 「가호」면 그 스킬의 얼굴(<이름표>_g)의 그림 — 그 그림이 아직 없으면 그 스킬의 그림 그대로. Q.show = 지금 보일 이름표(화면 boot가 넣어 준다)
+	local show = if Q.show then Q.show(what) else what
+	if show ~= what and not PICS["skill_" .. show] then
+		show = what
+	end
+	return "skill_" .. show
 end
 
 -- 예전 저장의 칸들을 지금 꼴로: "potion" → potionId(그때 마시던 물약). 꼴이 다른 것은 그대로 돌려준다(Q.clean이 걸러 낸다)
@@ -220,6 +235,59 @@ function Q.touchFix(slots)
 	end
 	return out
 end
+-- ---------- 폰의 쪽(2026-11-25 사용자: "지금 모바일 버튼이 너무 부족하거든? 그래서 메이플 스토리 m 처럼 페이지 넘겨서 설정할수있게해서 1페이지 버튼 넘겨서 2페이지 버튼
+--  이런식으로 엄청나게 많은스킬을 배치해서 쓸수있게 해줘야해") ----------
+--  1쪽 = tslots(지금까지의 배치 그대로) · 2쪽부터 = 칸마다 따로 놓는 목록(같은 N칸 — 단추가 있는 칸만 쓴다).
+--  점프 · 상호작용(Q.ACTS)은 1쪽에만 있고, 그것이 놓인 단추는 어느 쪽에서나 그대로 보인다(쪽을 넘겨도 뛰고 줍는 단추가 사라지지 않게 — 제가 정한 것).
+--  쪽 수 = 공방 ui.js QUICK.pages(basics.js TOUCHSKILL.pages와 같다)
+Q.PAGES = UI.quick.pages or 1
+-- 2쪽부터의 목록을 바로잡는다(base = 1쪽): 점프 · 상호작용은 뺀다 · 단추가 없는 칸 · 1쪽이 점프 · 상호작용에 쓰는 칸에 놓인 것은 쓸 수 있는 첫 빈 칸으로(없으면 뺀다)
+function Q.pageFix(list, base)
+	local out = copy(list)
+	base = base or {}
+	local function blocked(k: number): boolean
+		return not hasTouch[k] or Q.ACTS[base[k]] ~= nil
+	end
+	for k = 1, Q.N do
+		if Q.ACTS[out[k]] then
+			out[k] = false
+		end
+	end
+	for k = 1, Q.N do
+		if out[k] and blocked(k) then
+			local moved = out[k]
+			out[k] = false
+			for _, j in Q.TOUCH do
+				if not out[j] and not blocked(j) then
+					out[j] = moved
+					break
+				end
+			end
+		end
+	end
+	return out
+end
+-- 화면에 보이는 칸들: 1쪽(base) 위에 page쪽의 것을 얹는다(점프 · 상호작용이 놓인 단추는 1쪽의 것 그대로). page가 nil이면 1쪽 그대로
+function Q.merge(base, page)
+	local out = copy(base)
+	if typeof(page) == "table" then
+		for _, k in Q.TOUCH do
+			if not Q.ACTS[base[k]] then
+				out[k] = page[k] or false
+			end
+		end
+	end
+	return out
+end
+-- 빈 쪽들(2쪽부터 — 새 캐릭터)
+function Q.blankPages()
+	local out = {}
+	for p = 2, Q.PAGES do
+		out[p - 1] = table.create(Q.N, false)
+	end
+	return out
+end
+
 -- 새 캐릭터의 스마트폰 배치: 처음 차림(Q.start)에서 단추가 없는 칸의 것을 옮긴 것
 function Q.touchStart(skills)
 	return Q.touchFix(Q.start(skills))

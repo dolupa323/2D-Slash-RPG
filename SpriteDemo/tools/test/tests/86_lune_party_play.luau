@@ -146,7 +146,10 @@ local function castBuff(p, s, id)
 end
 stand(pa, a, 300, room.mobs[1] and room.mobs[1].y or a.hero.y)
 stand(pb, b, 330, a.hero.y)
-for _, id in { "mn_tide", "mn_bless", "mn_wall", "mn_sanct" } do
+-- (2026-11-20 무니의 두 얼굴: 파티에게 거는 버프 · 치유는 「가호」에서 — 달빛 전환을 배우고 꺼 둔 무니 · 「검」의 달의 성역(데미지 +)은 아래 ④에서 따로)
+b.hero.skills.mn_shard = 10
+b.hero.kit.on = false
+for _, id in { "mn_tide", "mn_bless", "mn_wall", "mn_sanct_g" } do
 	castBuff(pb, b, id)
 	expect(Buffs.has(b.hero, id), "무니 자신에게 걸렸다: " .. id)
 	expect(Buffs.has(a.hero, id), "곁의 파티원(액시온)에게도 걸렸다: " .. id)
@@ -185,7 +188,7 @@ local function hasIcon(id)
 end
 for id, def in COMBAT.buffs do
 	if def.fx.party then
-		expect(hasIcon(id), "파티 버프의 버프 칸 그림이 있다: skill_" .. id)
+		expect(hasIcon(id) or (COMBAT.faceBase[id] ~= nil and hasIcon(COMBAT.faceBase[id])), "파티 버프의 버프 칸 그림이 있다: skill_" .. id) -- (「가호」의 얼굴은 제 그림이 아직 없으면 그 스킬의 그림 — 2026-11-20)
 	end
 end
 for _, pair in { { pa, a, "ax_roar" }, { pb, b, "c_hero" } } do
@@ -206,15 +209,56 @@ a.hero.hp = math.floor(a.hero.maxHp * 0.3)
 b.hero.hp = math.floor(b.hero.maxHp * 0.3)
 local ha, hb = a.hero.hp, b.hero.hp
 b.hero.skills.mn_heal = 10
-b.hero.cds.mn_heal = nil
-handlers.Skill(pb, "mn_heal", 1, b.hero.x, b.hero.y, 1)
+b.hero.cds.mn_heal_g = nil
+handlers.Skill(pb, "mn_heal_g", 1, b.hero.x, b.hero.y, 1)
 run(2.5)
 expect(a.hero.hp > ha, ("달빛 치유: 곁의 파티원이 회복했다(%d → %d)"):format(ha, a.hero.hp))
 expect(b.hero.hp > hb, ("달빛 치유: 무니 자신도 회복했다(%d → %d)"):format(hb, b.hero.hp))
+-- ④-1 달무리(2026-11-21 — 무니 「가호」): 가득 찬 채 달빛 고취 = 만월의 고취(나와 가까운 파티원에게 데미지 + 버프) · 달빛 치유 = 만월의 치유(닿는 아군에게 받는 피해 − 버프)
+do
+	local HALO = COMBAT.kit.mooni.halo
+	local Kit86 = req("ReplicatedStorage/shared/lune/sim/kit")
+	b.hero.skills.mn_smash, b.hero.skills.mn_heal, b.hero.skills.mn_reson = 20, 10, 10
+	a.hero.buffs[HALO.buff], b.hero.buffs[HALO.buff], a.hero.buffs[HALO.ward], b.hero.buffs[HALO.ward] = nil, nil, nil, nil
+	b.hero.kit.halo = HALO.need * HALO.cell -- (버블 셋 — 2026-11-23: 값은 게이지의 점수)
+	b.hero.cds.mn_smash_g = nil
+	handlers.Skill(pb, "mn_smash_g", 1, b.hero.x, b.hero.y, 1)
+	run(0.2)
+	expect(a.hero.buffs[HALO.buff] ~= nil and b.hero.buffs[HALO.buff] ~= nil, "만월의 고취: 나와 가까운 파티원에게 데미지 + 버프")
+	expect(Buffs.dmg(a.hero) > 1, "만월의 고취: 파티원의 주는 피해가 오른다")
+	eq(b.hero.kit.halo, 0, "만월의 고취: 달무리가 빈다")
+	expect(math.abs(a.hero.buffs[HALO.buff].pow - 1) < 1e-6 and a.hero.buffs[HALO.buff].dur == HALO.dur[HALO.need], "만월의 고취(버블 셋): 데미지 +15% · 16초")
+	-- 버블 하나: 더 약하고 짧다
+	a.hero.buffs[HALO.buff], b.hero.buffs[HALO.buff] = nil, nil
+	b.hero.kit.halo = HALO.cell + 20
+	b.hero.cds.mn_smash_g = nil
+	handlers.Skill(pb, "mn_smash_g", 1, b.hero.x, b.hero.y, 1)
+	run(0.2)
+	expect(a.hero.buffs[HALO.buff] ~= nil and math.abs(a.hero.buffs[HALO.buff].pow - HALO.dmg[1] / HALO.dmg[HALO.need]) < 1e-6 and a.hero.buffs[HALO.buff].dur == HALO.dur[1], "만월의 고취(버블 하나): 데미지 +5% · 8초")
+	eq(b.hero.kit.halo, 20, "버블 하나를 쓰고 남은 게이지는 그대로")
+	b.hero.kit.halo = 0
+	a.hero.buffs[HALO.buff], b.hero.buffs[HALO.buff] = nil, nil
+	b.hero.cds.mn_smash_g = nil
+	handlers.Skill(pb, "mn_smash_g", 1, b.hero.x, b.hero.y, 1)
+	run(0.2)
+	expect(a.hero.buffs[HALO.buff] == nil and b.hero.buffs[HALO.buff] == nil, "빈 달무리의 달빛 고취: 여느 고취뿐(데미지 + 버프는 없다)")
+	-- 만월의 치유
+	b.hero.kit.halo = HALO.need * HALO.cell
+	b.hero.cds.mn_heal_g = nil
+	a.hero.hp = math.max(1, math.floor(a.hero.maxHp * 0.2))
+	handlers.Skill(pb, "mn_heal_g", 1, b.hero.x, b.hero.y, 1)
+	run(2.5)
+	expect(a.hero.buffs[HALO.ward] ~= nil and b.hero.buffs[HALO.ward] ~= nil, "만월의 치유: 닿는 아군(나 · 파티원)에게 받는 피해 − 버프")
+	expect(Buffs.cut(a.hero) < 1, "만월의 치유: 파티원의 받는 피해가 준다")
+	expect(a.hero.buffs[HALO.ward].dur == HALO.cutT[HALO.need], "만월의 보호(버블 셋): 가장 길다")
+	eq(b.hero.kit.halo, 0, "만월의 치유: 달무리가 빈다")
+	a.hero.buffs[HALO.ward], b.hero.buffs[HALO.ward] = nil, nil
+	expect(Kit86.view(b.hero).halo == 0, "화면에 가는 달무리의 값")
+end
 -- ④-2 레벨이 20 넘게 차이 나는 파티원(2026-10-24 사용자: "무니 힐 이랑 버프 아직도 파티원 적용 안된다" — 전에는 경험치 나누기의 목록(레벨 차이 20 안쪽)을 써서 못 받았다)
 a.hero.level = 60
 run(0.2)
-for _, id in { "mn_tide", "mn_bless", "mn_wall", "mn_sanct" } do
+for _, id in { "mn_tide", "mn_bless", "mn_wall", "mn_sanct_g" } do
 	a.hero.buffs[id], b.hero.buffs[id] = nil, nil
 	castBuff(pb, b, id)
 	expect(Buffs.has(a.hero, id), "레벨 차이 60인 파티원에게도 걸렸다: " .. id)
@@ -222,8 +266,8 @@ for _, id in { "mn_tide", "mn_bless", "mn_wall", "mn_sanct" } do
 end
 a.hero.hp = math.floor(a.hero.maxHp * 0.3)
 local hgap = a.hero.hp
-b.hero.cds.mn_heal = nil
-handlers.Skill(pb, "mn_heal", 1, b.hero.x, b.hero.y, 1)
+b.hero.cds.mn_heal_g = nil
+handlers.Skill(pb, "mn_heal_g", 1, b.hero.x, b.hero.y, 1)
 run(2.5)
 expect(a.hero.hp > hgap, ("달빛 치유: 레벨 차이 60인 파티원도 회복했다(%d → %d)"):format(hgap, a.hero.hp))
 a.hero.level = 120
@@ -269,7 +313,7 @@ do
 	stand(pb, b, 330, b.hero.y)
 	local plain = hitOnce(a.hero)
 	expect(plain > 0, "맞으면 아프다(견줄 값 " .. plain .. ")")
-	for _, id in { "mn_bless", "mn_wall", "mn_sanct" } do
+	for _, id in { "mn_bless", "mn_wall", "mn_sanct_g" } do
 		clear(a.hero)
 		castBuff(pb, b, id)
 		local got = hitOnce(a.hero)
@@ -278,12 +322,28 @@ do
 		clear(b.hero)
 	end
 	-- 피해 +: 달의 성역(원 안) · 달의 용사
+	b.hero.kit.on = true -- 「검」: 달의 성역(원 안의 파티 데미지 +)
 	for _, id in { "mn_sanct", "c_hero" } do
 		castBuff(pb, b, id)
 		expect(Buffs.dmg(a.hero) > 1, id .. ": 받은 파티원의 주는 피해가 오른다")
 		clear(a.hero)
 		clear(b.hero)
 	end
+	-- 「검」에서는 달의 숨결 · 달의 축복이 나에게만(2026-11-20)
+	castBuff(pb, b, "mn_bless")
+	expect(Buffs.has(b.hero, "mn_bless") and not Buffs.has(a.hero, "mn_bless"), "검: 달의 축복은 나에게만")
+	clear(a.hero)
+	clear(b.hero)
+	-- 「검」에서 「가호」의 얼굴은 써지지 않는다
+	b.hero.cds.mn_heal_g = nil
+	local hpWas = a.hero.hp
+	a.hero.hp = math.max(1, math.floor(a.hero.maxHp * 0.3))
+	local low = a.hero.hp
+	handlers.Skill(pb, "mn_heal_g", 1, b.hero.x, b.hero.y, 1)
+	run(1)
+	eq(a.hero.hp, low, "검: 달빛 치유(가호의 얼굴)는 써지지 않는다")
+	a.hero.hp = hpWas
+	b.hero.kit.on = false
 	-- 공격 속도: 달의 숨결 — 서버의 셈 · 받은 사람의 화면에 가는 값
 	castBuff(pb, b, "mn_tide")
 	expect(Buffs.haste(a.hero) > 1, "mn_tide: 받은 파티원의 공격 속도가 빨라진다")
@@ -299,32 +359,9 @@ do
 	clear(a.hero)
 	clear(b.hero)
 	-- (죽음의 가호 — 리퍼 · 파티원이 쓰러질 피해를 한 번 버틴다 — 는 2026-11-01 사용자 "죽음의 가호 , 깊은흡수 이런 이상한 부활스킬 삭제하고 다른 딜 패시브로 바꿔"로 뺐다)
-	--  아래의 소생을 보려고 파티원 하나를 쓰러뜨린다
-	stand(pa, a, 300, b.hero.y)
-	a.hero.invuln, a.hero.alive = 0, true
-	a.hero.hp = 1
-	room:hurtHero({}, a.hero, mob, 50)
-	expect(not a.hero.alive, "파티원이 쓰러졌다(소생을 보려고)")
-	-- 소생(무니 4차): 쓰러진 파티원을 일으킨다
-	b.hero.skills.mn_revive = 5
-	b.hero.cds.mn_revive = nil
-	stand(pb, b, 330, a.hero.y)
-	run(0.2)
-	handlers.Skill(pb, "mn_revive", 1, b.hero.x, b.hero.y, 1)
-	run(1.5)
-	expect(a.hero.alive, "소생: 쓰러진 파티원이 일어났다")
-	-- 달빛 치유: 수정 둘레에서도(설명 "수정이 있으면 수정 둘레에서도 치유가 인다") — 무니에게서 멀어도 내 수정 곁이면
+	-- (소생 — 무니 4차 — 의 확인은 뺐다: 2026-11-23 소생 삭제)
+	-- (달빛 치유가 수정 둘레에서도 일던 것은 없앴다 — 2026-11-20: 땅의 수정이 없다)
 	a.hero.alive, a.hero.invuln = true, 0
-	stand(pb, b, 100, b.hero.y)
-	stand(pa, a, 100 + 400, b.hero.y)
-	table.insert(room.crystals, { id = 99901, x = a.hero.x + 10, y = a.hero.y, owner = b.hero.id, till = room.time + 20 })
-	a.hero.hp = math.floor(a.hero.maxHp * 0.3)
-	local hc = a.hero.hp
-	b.hero.cds.mn_heal = nil
-	handlers.Skill(pb, "mn_heal", 1, b.hero.x, b.hero.y, 1)
-	run(1)
-	expect(a.hero.hp > hc, ("달빛 치유: 무니와 400 떨어져도 무니의 수정 곁의 파티원이 회복했다(%d → %d)"):format(hc, a.hero.hp))
-	room.crystals = {}
 	a.hero.hp = a.hero.maxHp
 end
 -- ⑥ 혼자인 무니(2026-10-24 사용자 "무니 수정 수호령 치유된다고 써있는데 … 실제로 플레이해보면 회복안되는데?"): 파티 없이 · 조금만 다쳐도 2초마다 치유한다

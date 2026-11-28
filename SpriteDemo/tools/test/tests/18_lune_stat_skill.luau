@@ -133,7 +133,8 @@ do
 	local W = UI.skillWords
 	-- 차수 탭: 로마 숫자(I · II · III · IV — "차"라는 말 없이. 사용자 2026-10-07)를 같은 폭의 칸에
 	local tabsW = 0
-	eq(#W.tabs, #CLASSES.jobs, "차수 탭의 글이 차수마다 하나")
+	eq(#W.tabs, #CLASSES.jobs + 1, "차수 탭의 글이 차수마다 하나 + 각성 탭(2026-11-14)")
+	eq(W.tabs[#CLASSES.jobs + 1], "각성", "다섯째 탭 = 각성")
 	for _, j in CLASSES.jobs do
 		local text = W.tabs[j.job]
 		expect(text:match("^[IVX]+$") ~= nil, "차수 탭은 로마 숫자 " .. text)
@@ -275,11 +276,12 @@ do
 			expect(def ~= nil and def.who == class and def.type == QD.start[k], ("%d째 칸은 %s %s"):format(k, QD.start[k], class))
 		end
 		for k = 5, Quick.N do
-			eq(h.slots[k], if k == 6 and class == "reaper" then "rp_form" else false, "나머지는 빈 칸(리퍼는 여섯째 칸에 사신화 — 2026-10-31 게이지 직업 · 다섯째 칸은 폰에서 물약이 가는 자리) " .. class)
+			eq(h.slots[k], if k == 6 and class == "reaper" then "rp_form" elseif k == 7 and class == "mooni" then "mn_crystal" else false, -- (무니의 일곱째 칸 = 달 수정 — 2026-11-23)
+				 "나머지는 빈 칸(리퍼는 여섯째 칸에 사신화 — 2026-10-31 게이지 직업 · 다섯째 칸은 폰에서 물약이 가는 자리) " .. class)
 		end
 		-- 자리를 바꾸는 것은 받는다
-		local moved = Quick.place(h.slots, h.slots[2], 7)
-		expect(Hero.setSlots(h, moved) and h.slots[7] == moved[7] and h.slots[2] == false, "칸을 옮긴 것을 받는다 " .. class)
+		local moved = Quick.place(h.slots, h.slots[2], 8) -- (여덟째 칸 — 일곱째는 무니의 달 수정)
+		expect(Hero.setSlots(h, moved) and h.slots[8] == moved[8] and h.slots[2] == false, "칸을 옮긴 것을 받는다 " .. class)
 		-- 저장했다가 되살리면 그대로다
 		local back = Hero.unpack(1, Hero.pack(h))
 		expect(back ~= nil and same(back.slots, h.slots), "저장한 칸들이 되살아난다 " .. class)

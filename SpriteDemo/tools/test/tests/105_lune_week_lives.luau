@@ -130,19 +130,7 @@ do
 	handlers.Return(pa)
 	eq(Weekly.livesLeft(room, a.hero.id), MAX - 1, "리븐 4")
 	eq(Weekly.livesLeft(room, b.hero.id), MAX, "무니는 그대로 5(사람마다 따로)")
-	-- 리븐이 다시 쓰러지고 무니가 소생으로 일으킨다
-	fall(a)
-	b.hero.skills.mn_revive = 5
-	b.hero.cds.mn_revive = nil
-	b.trust, b.stale = true, nil
-	b.hero.x, b.hero.y = a.hero.x + 10, a.hero.y
-	handlers.Move(pb, b.hero.x, b.hero.y, 1)
-	run(0.2)
-	handlers.Skill(pb, "mn_revive", 1, b.hero.x, b.hero.y, 1)
-	run(1.5)
-	expect(a.hero.alive, "무니의 소생으로 일어났다")
-	eq(a.scene, key, "그 자리(같은 방)에서")
-	eq(Weekly.livesLeft(room, a.hero.id), MAX - 1, "소생으로 일어나면 데스 카운트가 줄지 않는다(4 그대로)")
+	-- (무니의 소생으로 일어나면 줄지 않는다 — 는 뺐다: 2026-11-23 소생 삭제)
 	handlers.Return(pa)
 	eq(Weekly.livesLeft(room, a.hero.id), MAX - 1, "살아 있을 때 「일어나기」를 보내도 줄지 않는다")
 	World.removePlayer(pa)

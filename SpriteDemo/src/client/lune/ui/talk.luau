@@ -44,6 +44,7 @@ local plateEdge: { Frame }, plateIn: Frame
 local nameText, titleText
 local rows: { { any } } = {} -- 줄마다 조각 글
 local hintText, hintKey
+local closeBtn -- 고르는 말의 「닫기」(폰 — 2026-11-19)
 local acceptBtn, declineBtn
 local lines: { string } = {}
 local onEnd: (() -> ())? = nil
@@ -86,6 +87,9 @@ function Talk.init()
 	hit.Name = "Next"
 	hit.ZIndex = 0 -- (2026-10-23 사용자 "미션을 거절 눌렀는데 강제 수락되는 문제": 이 판이 9로 「수락 · 거절」 단추(1)보다 위에 있어 「거절」을 누르면 이 판이 받아 「다음」 = 수락이 됐다 · 단추 · 고르는 줄보다 아래로)
 	hit.Activated:Connect(function()
+		if menuItems and Stage.touchLike() then
+			return -- (2026-11-19 검토: 폰에서 고르는 말이 떠 있을 때 판을 누르면 지금 골라진 줄이 바로 실행됐다 — 닫을 길이 없었다. 줄을 눌러야 고른다 · 닫는 것은 「닫기」)
+		end
 		if Talk.npc and Talk.npc ~= Talk.CINE then -- 장면의 말은 장면이 넘긴다(화면 위의 누르는 판 — cineView.luau)
 			Talk.next(Talk.npc)
 		end
@@ -119,13 +123,18 @@ function Talk.init()
 		menuHits[r] = holder
 	end
 	hintText = Ui.text(box, "", 0, 0, 120, { color = C.dim })
-	hintKey = Ui.keycap(box, "↑", 0, 0)
+	hintKey = Ui.keycap(box, require(script.Parent.Parent.input).upText(), 0, 0) -- (「위」 글쇠 — 방향키 타입 ↑ · WASD 타입 W: 2026-11-24 저녁)
 	acceptBtn = Ui.button(box, WORDS.accept or "수락", 0, 0, D.button[1], function()
 		Talk.accept()
 	end, { main = true, h = D.button[2] })
 	declineBtn = Ui.button(box, WORDS.decline or "거절", 0, 0, D.button[1], function()
 		Talk.decline()
 	end, { h = D.button[2] })
+	closeBtn = Ui.button(box, "닫기", 0, 0, D.button[1], function()
+		Talk.close()
+	end, { h = D.button[2] })
+	closeBtn.frame.Name = "MenuClose"
+	closeBtn.frame.Visible = false
 	-- X · Esc = 거절(닫기) — 대화창이 떠 있을 때만
 	UserInputService.InputBegan:Connect(function(input, processed)
 		if processed or not Talk.npc or Talk.npc == Talk.CINE then -- 장면의 말: Esc는 장면의 건너뛰기(cineView.luau)
@@ -177,6 +186,7 @@ local function layout()
 	local cy = h - bh - 6
 	local dx = w - D.padX - bw
 	declineBtn.frame.Position = UDim2.fromOffset(dx, cy)
+	closeBtn.frame.Position = UDim2.fromOffset(dx, cy)
 	acceptBtn.frame.Position = UDim2.fromOffset(dx - 8 - bw, cy)
 	local hw = Ui.measure(hintStr)
 	hintText:move(w - D.padX - hw, cy + 8)
@@ -263,8 +273,10 @@ local function paintFoot()
 	hintText:set(hintStr)
 	hintText:color(if last and endHint then C.accent else C.dim)
 	layout() -- 자리를 먼저 놓고(키 딱지는 자리를 옮기면 다시 보인다) 보일지를 정한다
-	hintText:show(done and not offer)
-	hintKey.frame.Visible = done and not offer
+	local pickClose = menuItems ~= nil and Stage.touchLike() -- 폰의 고르는 말: 안내 글 대신 「닫기」 단추
+	closeBtn.frame.Visible = pickClose
+	hintText:show(done and not offer and not pickClose)
+	hintKey.frame.Visible = done and not offer and not Stage.touchLike() -- (폰에는 ↑ 키가 없다 — 판을 누르면 넘어간다 · 2026-11-19)
 end
 
 -- 말 앞의 「@id 」: 그 사람의 이름과 뗀 말(없으면 nil과 그 말 그대로)

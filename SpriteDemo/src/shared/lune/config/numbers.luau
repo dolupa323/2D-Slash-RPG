@@ -82,16 +82,27 @@ end
 function N.mobHp(L: number): number
 	return round(SPEC.hpK * N.refAttack(L) * N.easeAt(L))
 end
+-- 레벨 구간마다 한 레벨의 경험치를 줄이는 몫(2026-11-25 사용자 "120레벨까지 경험치 요구량 25%정도 줄이고 120레벨부터 160레벨까지 경험치요구량 15%정도 줄이고" — 공방 numbers.js XP_CUT · xpCut: Lv.1 ~ 119 x 0.75 · 120 ~ 159 x 0.85)
+function N.xpCut(L: number): number
+	for _, c in D.XP_CUT or {} do
+		if L < c.below then
+			return c.k
+		end
+	end
+	return 1
+end
 function N.xpNeed(L: number): number -- 다음 레벨까지 필요한 경험치(Lv.150부터는 XP_TOP의 곡선 — 2026-11-11 · 공방 numbers.js xpTop과 같은 셈)
 	if L >= MAX then
-		return round(N.XP_TOP.first * N.XP_TOP.ratio ^ (L - MAX))
+		return round(N.XP_TOP.first * N.XP_TOP.ratio ^ (L - MAX) * N.xpCut(L))
 	end
-	return round(N.killsAt(L) * N.mobXp(L) * (D.XP_EASE or 1)) -- XP_EASE = Lv.1 ~ 149의 몫(2026-11-06 「150레벨까지 조금 완화」 — 0.8 · 공방 numbers.js)
+	return round(N.killsAt(L) * N.mobXp(L) * (D.XP_EASE or 1) * N.xpCut(L)) -- XP_EASE = Lv.1 ~ 149의 몫(2026-11-06 「150레벨까지 조금 완화」 — 0.8 · 공방 numbers.js)
 end
 -- 내 레벨과 몬스터 레벨의 차이에 따른 경험치 %(차이 10 안쪽 100 · 11~20은 한 레벨마다 5씩 줄어 50까지 · 21 넘으면 10)
 --  내 레벨은 150(MAX_LEVEL)까지만 센다(2026-11-11 — 몬스터가 Lv.150에서 끝나 Lv.171부터는 어디서든 10%였다 · 150 → 200을 사냥으로 갈 수 있게)
+--  → 2026-11-27 6지역(Lv.160~170)을 열며 150이 아니라 XP_GAP_TOP(열린 사냥터의 가장 높은 몬스터 레벨 — 공방 jobs.js)까지 센다(그 전에는 Lv.170이 Lv.170 몬스터를 잡아도 50%)
+local GAP_TOP = D.XP_GAP_TOP or MAX
 function N.xpRate(myLevel: number, mobLevel: number): number
-	local diff = math.abs(math.min(myLevel, MAX) - mobLevel)
+	local diff = math.abs(math.min(myLevel, GAP_TOP) - mobLevel)
 	local rule = D.XPRULE.diff
 	if diff <= rule[1].upto then
 		return rule[1].pct

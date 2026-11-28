@@ -181,4 +181,143 @@ function Kit.dmg(parent: Instance, text: string, color: Color3, skin: string?, c
 	return item
 end
 
+-- 피해 숫자를 돌려 쓴다(2026-11-19 밤 — 오래 켜 둘 때의 조사): Kit.dmg는 숫자 하나마다 틀 하나 + 자리마다 그림 둘을 새로 만들고, 화면(effects.luau)이 0.7초 뒤 지웠다.
+--  Studio에서 재 보니 일곱 자리 숫자 48개(여덟 줄짜리 스킬로 여섯을 친 한 번)를 만들고 지우는 데 PC에서 16.7밀리초 — 한 장면의 몫을 다 쓴다(폰은 더 느리다).
+--  dmgTake(parent, …, pool) = pool에서 쉬는 틀을 꺼내(없으면 만든다) 그 숫자 · 색 · 스킨으로 다시 꾸민다 — 바뀐 것만 다시 적는다 ·
+--  dmgFree(item, pool) = 틀을 숨겨 pool에 둔다(DMG_POOL개까지 — 넘으면 지운다). pool은 부르는 쪽의 표다: 쉬는 틀은 그 층(parent)에 붙은 채 숨어 있으므로 층과 같이 살고,
+--  층을 치울 때 부르는 쪽이 같이 지운다(effects.luau의 Effects:destroy).
+--  모습(자리 · 크기 · 그림의 칸 · 색 · 폭)은 Kit.dmg가 새로 만든 것과 같다 — 자동 검사 172가 숫자 · 스킨 · 크리티컬을 바꿔 가며 하나씩 견준다. Kit.dmg는 그대로 둔다(뽑기 연출의 본보기 숫자).
+Kit.DMG_POOL = 96
+local WHITE = Color3.new(1, 1, 1)
+function Kit.dmgTake(parent: Instance, text: string, color: Color3, skin: string?, crit: boolean?, pool: { any })
+	local item = table.remove(pool)
+	if not item then
+		local frame = Kit.group(parent, 0, 0, 1, 1)
+		frame.Name = "Dmg"
+		item = { frame = frame, pairs = {}, fills = {}, mark = nil, markOf = nil, width = 0, height = 0 }
+		function item.color(_, tint: Color3)
+			for _, g in item.fills do
+				g.ImageColor3 = tint
+			end
+			item.tinted = true
+		end
+	end
+	local frame = item.frame
+	local sk = skin and PARTS[skin]
+	if not (sk and sk.rows == 3) then
+		sk = nil
+	end
+	local sheet = sk or PARTS.dmg
+	local cw, ch, adv = sheet.cw, sheet.ch, sheet.adv
+	local tinted = item.tinted == true -- 지난번에 흐린 색을 입었다(item:color) — 색을 모두 다시 적는다
+	item.tinted = false
+	if tinted then -- forget every remembered colour, also of digits that are hidden right now: a digit tinted earlier and shown again two uses later must be re-coloured
+		for _, pair in item.pairs do
+			pair.color = nil
+		end
+		item.markWhite = false
+	end
+	table.clear(item.fills)
+	local x0 = 0
+	if sk and sk.mark then
+		local m = item.mark
+		if not m then
+			m = image(frame, "mark", 0, 0, 1, 1)
+			item.mark = m
+		end
+		if item.markOf ~= sk then
+			item.markOf = sk
+			m.Position = UDim2.fromOffset(0, math.floor((ch - sk.mark[4]) / 2))
+			m.Size = UDim2.fromOffset(sk.mark[3], sk.mark[4])
+			m.ImageRectOffset = Vector2.new(sk.x + sk.mark[1], sk.y + sk.mark[2])
+			m.ImageRectSize = Vector2.new(sk.mark[3], sk.mark[4])
+		end
+		if item.markWhite ~= true then
+			item.markWhite = true
+			m.ImageColor3 = WHITE
+		end
+		if item.markOn ~= true then
+			item.markOn = true
+			m.Visible = true
+		end
+		table.insert(item.fills, m)
+		x0 = sk.mark[3] + 1
+	elseif item.mark and item.markOn ~= false then
+		item.markOn = false
+		item.mark.Visible = false
+	end
+	local lineY = sheet.y + (if sk then 2 * ch else ch) -- 테두리의 줄: 스킨은 셋째 줄 · 보통은 둘째 줄
+	local fillY = sheet.y + (if sk and crit then ch else 0) -- 속의 줄: 스킨의 크리티컬은 둘째 줄
+	local fillC = if sk then WHITE else color -- 스킨의 판은 색이 들어 있다(입히지 않는다) · 보통의 숫자는 속에 색을 입힌다
+	local n = 0
+	for i = 1, #text do
+		local d = tonumber(text:sub(i, i))
+		if d then
+			n += 1
+			local pair = item.pairs[n]
+			if not pair then
+				pair = { line = image(frame, "line", 0, 0, 1, 1), fill = image(frame, "fill", 0, 0, 1, 1), on = true }
+				pair.fill.ZIndex = 2
+				pair.line.Visible, pair.fill.Visible = true, true -- (said out loud: `on = true` above relies on it)
+				item.pairs[n] = pair
+			end
+			local line, fill = pair.line, pair.fill
+			local px = x0 + (n - 1) * adv
+			if pair.sheet ~= sheet or pair.px ~= px then -- 자리 · 크기: 숫자판이나 앞 그림의 폭이 달라졌을 때만
+				pair.sheet, pair.px = sheet, px
+				local at, size, rect = UDim2.fromOffset(px, 0), UDim2.fromOffset(cw, ch), Vector2.new(cw, ch)
+				line.Position, line.Size, line.ImageRectSize = at, size, rect
+				fill.Position, fill.Size, fill.ImageRectSize = at, size, rect
+				pair.lx, pair.ly, pair.fx, pair.fy = nil, nil, nil, nil
+			end
+			local rx = sheet.x + d * cw
+			if pair.lx ~= rx or pair.ly ~= lineY then
+				pair.lx, pair.ly = rx, lineY
+				line.ImageRectOffset = Vector2.new(rx, lineY)
+			end
+			if pair.fx ~= rx or pair.fy ~= fillY then
+				pair.fx, pair.fy = rx, fillY
+				fill.ImageRectOffset = Vector2.new(rx, fillY)
+			end
+			if pair.color ~= fillC then
+				pair.color = fillC
+				fill.ImageColor3 = fillC
+			end
+			if not pair.on then
+				pair.on = true
+				line.Visible, fill.Visible = true, true
+			end
+			table.insert(item.fills, fill)
+		end
+	end
+	for j = n + 1, #item.pairs do
+		local pair = item.pairs[j]
+		if pair.on then
+			pair.on = false
+			pair.line.Visible, pair.fill.Visible = false, false
+		end
+	end
+	local width = x0 + n * adv + 1
+	if item.width ~= width or item.height ~= ch then
+		item.width, item.height = width, ch
+		frame.Size = UDim2.fromOffset(width, ch)
+	end
+	if frame.Parent ~= parent then
+		frame.Parent = parent
+	end
+	frame.Visible = true
+	return item
+end
+function Kit.dmgFree(item, pool: { any })
+	if not item or not item.frame then
+		return
+	end
+	if item.pairs == nil or #pool >= Kit.DMG_POOL then
+		item.frame:Destroy() -- (Kit.dmg로 만든 것 · 쉬는 틀이 가득 찼다)
+		return
+	end
+	item.frame.Visible = false
+	table.insert(pool, item)
+end
+
 return Kit

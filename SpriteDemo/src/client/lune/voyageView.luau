@@ -30,8 +30,21 @@ function VoyageView.draw()
 	VoyageView.text:set(Voyage.leftText({ dest = VoyageView.dest }, VoyageView.left))
 end
 
+-- 판의 아래 끝 — 보이지 않으면 nil(boot.luau의 Guide.setBelow)
+function VoyageView.bottom(): number?
+	if not (VoyageView.box and VoyageView.box.Visible) then
+		return nil
+	end
+	local H = Layout.RIFT_HUD
+	return (if Stage.touchLike() then H.yTouch or H.y else H.y) + VoyageView.box.Size.Y.Offset
+end
+
 function VoyageView.start(left: number, dest: string)
 	VoyageView.left, VoyageView.dest = left, dest
+	pcall(function() -- 폰에서는 버프 줄 아래(2026-11-19 폰 검토 — riftView.luau의 RiftView.top과 같은 까닭)
+		local H = Layout.RIFT_HUD
+		Stage.move(VoyageView.box, "tc", math.floor((Stage.REF_W - H.w) / 2), if Stage.touchLike() then H.yTouch or H.y else H.y) -- (Stage.move: 옮긴 만큼 · 화면 안 — 검토 ⑥)
+	end)
 	VoyageView.box.Visible = true
 	VoyageView.draw()
 end

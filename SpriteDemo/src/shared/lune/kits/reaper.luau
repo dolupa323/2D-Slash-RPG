@@ -8,6 +8,7 @@
 --  옮기며 바뀐 이름: end → finish · until → till.
 local Fx = require(script.Parent.Parent.fx)
 local Common = require(script.Parent.common)
+local Origin = require(script.Parent.origin) -- 각성기의 뼈대(2026-11-14)
 local crescentPts, starPts, poly, disc, oval, line = Fx.crescentPts, Fx.starPts, Fx.poly, Fx.disc, Fx.oval, Fx.line
 local dash, buff, coilBind, bindCast = Common.dash, Common.buff, Common.coilBind, Common.bindCast
 local floor, sin, cos, min, max, abs, ceil, PI = math.floor, math.sin, math.cos, math.min, math.max, math.abs, math.ceil, math.pi
@@ -397,30 +398,17 @@ local function harvest(g)
 	end)
 end
 function hands(g)
+	-- 2026-11-23 사용자 "스킬스펙은 그대로인데 이제 이펙트 퀄리티좀 올리자" → "우리 도구들 … 이용해서 다듬으라는거야" → "원래 슬래시모양이 양쪽에서 쾅쾅 가운데로 모이는건데" → "가루튀는거 없애" → "좋다 이거 이펙트 바로 게임에 반영하고":
+	--  구성은 그대로 — 세로로 선 초승달 낫날이 양옆(176)에 서고(0 ~ 0.10초) → 가운데로 쓸어 와(~ 0.34초 · 잔상 둘) → 가운데에서 부딪혀(세로 번쩍임) 세모 조각으로 부서진다(~ 0.62초).
+	--  그림 = pixelfx로 뽑은 우리 효과(공방 vendor/pixelfx/src/fx/lune/rp-reap.js → tools/build_lune_pfx.py char rp_reap → 그림판의 동작 pfx_rp_reap · 1초에 30장 · 20장) — 한쪽 그림을 좌우로 한 번씩 튼다.
+	--  그 전의 Codex 낫날(g.art.rp_reap) · 맞은 적의 별 번쩍임(bite)은 여기서 쓰지 않는다. 공방 js/lune/kits/reaper.js의 hands와 같다.
 	local x, gy = g.x, g.y
-	g.fx.add(REAP.life, function(ctx, k) -- 양쪽의 큰 낫날(왼쪽은 뒤집는다)
-		local st = reapAt(k * REAP.life)
-		for _, side in { 1, -1 } do
-			blitF(ctx, g.art.rp_reap, st.f, x + side * st.d, gy - REAP.high, side < 0, st.a)
-		end
-	end)
-	g.after(REAP.sweep, function() -- 가운데에서 만나 번쩍
-		g.fx.add(0.14, function(ctx, k)
-			blitF(ctx, g.art.rp_reap, RP.clash, x, gy - REAP.high - 2, false, 1 - k * k)
-		end)
-	end)
+	g.play("pfx_rp_reap", "play", x, gy, 1, {})
+	g.play("pfx_rp_reap", "play", x, gy, -1, {})
 	g.after(REAP.hitAt, function() -- 한 번 친다(단타) — 쓸어 오며 리퍼 코앞으로 끌어당긴다
 		local hit = g.hit(-REAP.reach, REAP.reach, REAP.up, REAP.down, 12, { pull = REAP.pull, gather = true, stop = 0.06, targets = REAP.targets })
 		g.shake(2, 0.12)
-		for i, m in hit do -- 맞은 적의 번쩍임(넷까지)
-			if i > 4 then
-				break
-			end
-			local mx, my = m.x, m.y - 12
-			g.after((i - 1) * 0.02, function()
-				bite(g, mx, my, mx < x)
-			end)
-		end
+		local _ = hit -- (맞은 적마다의 별 번쩍임은 뺐다 — 공통의 맞는 표시는 그대로)
 	end)
 end
 
@@ -595,6 +583,50 @@ function summonGhost(g)
 		local bob = if p.sw > 0 then 0 else R(sin(p.t * 3) * 2) - 2 -- (둥실 떠 있다)
 		rimSprite(g, c, if p.sw > 0 then 3 + floor((0.35 - p.sw) * 12) else floor(p.t * 8) % 9, p.x, p.y + bob, p.face, 0.85 * k) -- (분홍 테두리 — 망령 낫의 망령과 같은 몸)
 	end }))
+end
+
+-- ---------- 각성기 종언의 낫(2026-11-20 — 공방 js/lune/kits/reaper.js의 11-19 새 것과 같다 · 그림 = 공방 tools/build_lune_origin3_reaper.mjs → fx/origin3 → 캐릭터 판 or3_rp_reap) ----------
+--  사용자 2026-11-20: "각성기들 새로운 디자인들도 적용하고" — 11-15의 것(곧은 베기 열 번 · 찢어진 틈 그림 · 화면이 계단처럼 벌어짐)을 걷어 냈다. 컷신 없음 · 화면 깨짐 없음.
+--  정체성 = 사신 그림자 · 한 번의 낫질 · 넋 거두기: ① 등 뒤에 사신 그림자(리퍼의 dslash를 칠흑으로 세 배 — 대수확과 같은 그림자)가 낫을 젖힌 채 선다(0.8초) · 화면의 적마다 분홍 넋이 솟는다
+--   ② 리퍼와 사신이 함께 긋는 순간, 화면을 비스듬히 가르는 곧은 낫 자국 셋이 한 장씩 그어지고(칠흑 심 · 분홍 테) 한꺼번에 분홍으로 달아오른다(or3_rp_reap) — 피해는 달아오르는 순간 한 번 · 숫자 하나
+--   ③ 맞은 적에게서 넋이 빠져나와 리퍼에게 든다(넋 거두기 — harvestFx · 그림)
+--  몫: 한 번 96(그 전의 10 x 3.6 + 20 + 40과 합이 같다)
+local RPO = { rise = 0.8, at = 3, fps = 14, dmg = 96, beat = 0.26, reap = 0.34, flash = 3 / 12, shade = 3, back = 18 }
+local function rpOriginStart(g)
+	local tone = g.tone
+	local st = { done = false, X = g.x, Y = g.y, dir = g.dir }
+	g.s.rpo = st
+	g.dim(0.6, RPO.rise + 2.0)
+	do -- 사신 그림자: 젖힌 채 기다렸다가(RPO.rise) 리퍼와 함께 긋는다
+		local life, sx, d = RPO.rise + 0.9, st.X - st.dir * RPO.back, st.dir
+		g.shot({ x = sx, y = st.Y, life = life, draw = function(_ctx, p)
+			local f = if p.t < RPO.rise then min(2, floor(p.t / 0.12)) else min(9, 2 + floor((p.t - RPO.rise) * RPO.fps))
+			g.sprite("dslash", f, p.x, p.y, d, { color = 0x12161c, scale = RPO.shade, alpha = 0.85 * max(0, min(1, p.t * 6, (life - p.t) * 4)) })
+		end })
+	end
+	for _, m in g.mobs() do
+		if math.abs(m.x - g.x) <= 200 then
+			g.fx.rise(m.x, m.y, 5, tone, { w = 14, speed = 45, life = 1.2 })
+		end
+	end
+	g.after(RPO.rise, function()
+		st.done = true
+	end)
+end
+local function rpOriginSweep(g)
+	local st = g.s.rpo or { X = g.x, Y = g.y, dir = g.dir }
+	g.play("or3_rp_reap", "play", st.X, st.Y, st.dir, {}) -- 낫 자국 셋이 한 장씩 그어진다 → RPO.flash초 뒤에 한꺼번에 달아오른다
+	g.after(RPO.flash, function()
+		g.stop(RPO.beat)
+		g.invert(0.06)
+		g.shake(7, 0.45)
+		local list = Origin.hitAll(g, RPO.dmg, { lift = 200, stop = 0.08 }) -- 단 한 번 — 숫자 하나
+		g.after(RPO.reap, function()
+			for _, m in list or {} do
+				harvestFx(g, m, false) -- 넋을 거둔다(그림)
+			end
+		end)
+	end)
 end
 
 local skills = {
@@ -828,6 +860,13 @@ local more = {
 	end } } } },
 	{ id = "rp_wisp", key = "T" }, -- 사출기: 켜고 끈다(판정은 아래 onHit)
 	dash("rp_dash", "dash", 11, 250, 125),
+	-- 각성기 종언의 낫(위 rpOriginStart · rpOriginSweep — 2026-11-20): 사신이 설 때까지(skill 0 → 3장 · 2 ~ 3장 되풀이) → 낫질(dslash — RPO.at장에 낫 자국) · 떠 있는 채로
+	{ id = "rp_origin", key = "L", shot = 2.7, segs = {
+		{ clip = "skill", from = 0, to = 3, loopFrom = 2, fps = 12, float = true, till = function(g)
+			return g.s.rpo ~= nil and g.s.rpo.done == true
+		end, max = 1.6, start = rpOriginStart },
+		{ clip = "dslash", fps = RPO.fps, float = true, ev = { [RPO.at] = rpOriginSweep } },
+	} },
 }
 for _, s in more do
 	table.insert(skills, s)
@@ -932,7 +971,7 @@ local reaper = {
 		if g.sk("rp_soul") <= 0 then
 			return
 		end
-		local x, y = R(g.x) - 9, R(g.y) + Common.gaugeDown(g)
+		local x, y = R(g.x) - 9, R(g.y) - Common.GAUGE_UP -- 머리 위(2026-11-25 사용자 "리퍼 사신화나, 살라맨더 게이지들 머리 위로 올리자 무니처럼" — 그 전: 발밑 이름표 아래 Common.gaugeDown)
 		local gmax = g.s.gaugeMax or 100
 		local form, full = g.has("rp_form"), (g.s.gauge or 0) >= gmax
 		local k

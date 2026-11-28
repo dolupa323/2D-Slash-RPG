@@ -123,6 +123,12 @@ function Items.bound(it: any): boolean
 		local g = Items.goods(it.item)
 		return g ~= nil and g.bound == true
 	end
+	-- 강화권으로 별을 올린 장비(it.nt — 2026-11-25 사용자: "주문서를 발라서 17성으로 만든 아이템도 교환불가가 되어야하는거야 이건 기본이거든? 안그러면 그냥 출석체크에서
+	--  부계정을 만들어버리면 17성아이템이 무한복사가되버려"): 강화권은 계정마다 공짜로 받는다 — 그것으로 만든 장비가 경매장에 오르면 부계정 수만큼 17성 장비가 찍혀 나온다.
+	--  Bag.useTicket이 it.nt = true를 적는다 · 저장 줄의 11째(Items.packRow) · 그 뒤로 더 강화해도 · 되살려도 그대로다. 창고(계정의 것)에는 맡길 수 있다.
+	if it.nt == true then
+		return true
+	end
 	local u = it.u and UNIQUE[it.u]
 	return u ~= nil and u.bound == true
 end
@@ -306,6 +312,35 @@ for i, p in EX.pool do
 	p.order = i
 end
 Items.EXTRA = EX
+
+-- ---------- 강화권 ----------
+-- 「140제 17성 확정 강화권」(2026-11-24 — 공방 js/lune/design/items.js의 STAR_TICKETS · 사용자: "140제 17성 확정강화권 이런것도 넣고"):
+--  stage = 쓸 수 있는 장비의 단계 · star = 쓰면 되는 별. 달가루 · 확률 · 파괴가 없다. 쓰는 것은 Bag.useTicket(가방 · 낀 장비 — 창고의 것은 아니다)
+Items.TICKETS = D.TICKETS
+-- 그 장비에 쓰는 강화권(단계가 같은 것 — 별은 보지 않는다). 없으면 nil
+function Items.ticketFor(it: any)
+	if typeof(it) ~= "table" or not Items.TICKETS then
+		return nil
+	end
+	for _, t in Items.TICKETS.list do
+		if t.stage == it.stage then
+			return t
+		end
+	end
+	return nil
+end
+-- 그 강화권을 그 장비에 쓸 수 없는 까닭(쓸 수 있으면 nil)
+function Items.ticketWhy(it: any, t: any): string?
+	local W = Items.TICKETS.words
+	if it.stage ~= t.stage then
+		return (string.gsub(W.stage, "{lv}", tostring(t.stage)))
+	elseif it.broken then
+		return W.broken
+	elseif (it.star or 0) >= t.star then
+		return (string.gsub(W.high, "{n}", tostring(t.star)))
+	end
+	return nil
+end
 local EXRNG = Random.new()
 -- 그 레벨 장비의 추가 옵션 줄 수
 function Items.exCount(stage: number): number
@@ -390,6 +425,13 @@ function Items.packRow(it)
 		row[8] = row[8] or false
 		row[9] = row[9] or false
 		row[10] = 1
+	end
+	if it.nt then
+		-- 교환 불가(2026-11-25 — 강화권으로 별을 올린 장비: 위 Items.bound): 11째 = 1(빈 8 · 9째는 false · 10째는 0으로 채운다 — 줄에 빈 데가 없게)
+		row[8] = row[8] or false
+		row[9] = row[9] or false
+		row[10] = row[10] or 0
+		row[11] = 1
 	end
 	return row
 end

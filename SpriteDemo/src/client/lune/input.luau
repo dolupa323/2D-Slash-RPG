@@ -43,6 +43,40 @@ function Input.rebind(action: string, key: Enum.KeyCode)
 	Input.BIND[action] = key
 end
 
+-- 조작 타입의 기본 키를 통째로 깐다(2026-11-24 저녁 — 공방 design/ui.js의 KEYTYPE): def = { move = { left, right, up, down }, slots = { 칸마다의 글쇠 이름 } } — 모두 Enum.KeyCode의 이름.
+--  걷기 · 위 · 아래와 퀵슬롯의 칸을 그 타입의 글쇠로 묶고 그것을 "기본"으로 적는다(바꿔 둔 키는 사라진다 — 부른 쪽이 저장된 것을 다시 입힌다). 창을 여는 키 · 줍기 · 탈것은 그대로
+function Input.applyType(def)
+	local function key(name: string): Enum.KeyCode?
+		local ok, k = pcall(function()
+			return (Enum.KeyCode :: any)[name]
+		end)
+		return if ok then k else nil
+	end
+	Input.reset() -- (먼저 처음의 표로 — 앞 타입에서 바꿔 둔 것이 남지 않게)
+	for action, name in def.move do
+		local k = key(name)
+		if k and Input.BIND[action] ~= nil then
+			Input.BIND[action] = k
+		end
+	end
+	for i, name in def.slots do
+		local k = key(name)
+		if k then
+			Input.BIND["slot:" .. i] = k
+		end
+	end
+	Input.markDefaults()
+end
+
+-- 「위」 글쇠를 화면에 적는 글(문 · 주민 앞의 「↑ 대광장으로」): 방향키 타입이면 ↑ · 아니면 그 글쇠의 이름(W)
+function Input.upText(): string
+	local k = Input.BIND.up
+	if k == Enum.KeyCode.Up or k == nil then
+		return "↑"
+	end
+	return k.Name
+end
+
 -- 지금의 표를 "기본"으로 적어 둔다(기술 · 창의 키까지 다 묶은 뒤에 한 번 부른다)
 function Input.markDefaults()
 	defaults = table.clone(Input.BIND)

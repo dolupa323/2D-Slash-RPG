@@ -1799,7 +1799,10 @@ do
 	expect(ha.money == before + 950 + DEP + 143 and has(wa, W.doneEmpty) and has(wa, View.slots(1, M.slots)), "「모두 받기」: 모자의 대금 950과 보증금 · 물약 셋의 대금 143 — 물약은 계속 판매 중")
 	press(wa, "tab", W.tabs[2])
 	expect(count(wa, "button", W.cancel) == 1 and has(wa, Format.fill(W.remain, { n = 7, max = 10 })), "판매 탭: 물약 「7 / 10개 남음」")
+	-- (2026-11-19 검토: 취소는 보증금을 돌려받지 못한다 — 한 번 누르면 「정말 취소?」로 바뀌고 다시 눌러야 취소한다)
 	press(wa, "button", W.cancel)
+	expect(Bag.count(ha, potion.id) == 10 and find(wa, "button", AuctionWindow.CANCEL_SURE) ~= nil, "취소를 한 번 누르면 아직 그대로 · 단추가 「정말 취소?」")
+	press(wa, "button", AuctionWindow.CANCEL_SURE)
 	expect(Bag.count(ha, potion.id) == 17 and has(wa, W.sellEmpty) and has(wa, View.slots(0, M.slots)), "취소: 남은 일곱이 돌아온다 · 「판매 중인 물건이 없다」")
 	-- ---- 미판매: 반환 · 재등록 ----
 	local suit = Items.make("suit", 10, 3)

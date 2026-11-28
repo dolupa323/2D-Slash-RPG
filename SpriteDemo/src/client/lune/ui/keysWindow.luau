@@ -8,15 +8,17 @@ local Input = require(script.Parent.Parent.input)
 
 local C = Ui.COLOR
 local ROW = Ui.M.button + 4
-local PER_COLUMN = 10
+local PER_COLUMN = 11 -- (10 → 11: 2026-11-24 길드 창(L)이 창을 여는 키에 하나 늘어 서른 칸이 넘는다 — 넘치면 「퀵슬롯 14」가 잘렸다)
 local COLUMNS = 3 -- 세 단: 기본 동작 · 창을 여는 키 · 퀵슬롯의 키 차례로 채운다
 local COL_W, GAP = 190, 16 -- 한 단의 폭 · 단 사이
 local KEY_W = 70 -- 키가 적힌 단추의 폭
 
+local KT = require(ReplicatedStorage.shared.lune.data["ui.generated"]).keyType -- 조작 타입(2026-11-24 저녁 — 공방 design/ui.js의 KEYTYPE)
+local TYPE_H = 30 -- 맨 아래의 조작 타입 줄
 local KeysWindow = { wide = true }
 
 function KeysWindow.size(): (number, number)
-	return COL_W * COLUMNS + GAP * (COLUMNS - 1), 34 + PER_COLUMN * ROW
+	return COL_W * COLUMNS + GAP * (COLUMNS - 1), 34 + PER_COLUMN * ROW + TYPE_H
 end
 
 -- 화면에 적을 "하는 일"의 차례와 이름. ctx.actions() = { { action, name } … }
@@ -53,6 +55,12 @@ function KeysWindow.build(body: Frame, ctx, w: number, _h: number)
 				redraw()
 				return
 			end
+			local okRune, runeUp = pcall(function()
+				return require(script.Parent.Parent.runeView).prompting()
+			end)
+			if okRune and runeUp then
+				return -- 룬 해방 판이 떠 있다: 그 판이 화살표를 받는 중이다(여기서 키를 기다리면 다음 화살표가 이 일의 키로 바뀌어 저장됐다 — 검토 ⑤)
+			end
 			waiting = item.action
 			redraw()
 			Input.capture(function(key: Enum.KeyCode)
@@ -63,19 +71,79 @@ function KeysWindow.build(body: Frame, ctx, w: number, _h: number)
 			end)
 		end)
 	end
-	Ui.button(body, "기본으로", w - 100, 0, 100, function()
-		waiting = nil
-		Input.capture(nil)
-		ctx.resetKeys()
-		redraw()
-		ctx.saveKeys()
+	-- (2026-11-19 검토: 한 번 누르면 바꿔 둔 키가 모두 처음으로 돌아갔다 — 누르면 「한 번 더 눌러 확인」으로 바뀌고 3초 안에 다시 눌러야 되돌린다)
+	local resetArmed = -99
+	local resetBtn
+	resetBtn = Ui.button(body, "기본으로", w - 100, 0, 100, function()
+		if os.clock() - resetArmed < 3 then
+			resetArmed = -99
+			resetBtn:setText("기본으로")
+			waiting = nil
+			Input.capture(nil)
+			ctx.resetKeys()
+			redraw()
+			ctx.saveKeys()
+		else
+			resetArmed = os.clock()
+			resetBtn:setText("한 번 더 눌러 확인")
+			task.delay(6.1, function() -- (2026-11-24 night: 3 s was too short to read and press again - 6 s like the guild window)
+				if os.clock() - resetArmed >= 3 then
+					pcall(function()
+						resetBtn:setText("기본으로")
+					end)
+				end
+			end)
+		end
 	end, { h = 22, font = "small" })
+	-- 조작 타입(2026-11-24 저녁 — 사용자: "wasd 가 익숙한 키타입, 방향키가 익숙한 키타입 나누어서"): 맨 아래 줄에 타입마다 단추 — 지금 타입은 민트.
+	--  다른 타입을 누르면 「한 번 더 눌러 확인」(3초) → 그 타입의 기본 키가 깔린다(바꿔 둔 키는 그 타입의 기본으로 돌아간다)
+	local typeY = 34 + PER_COLUMN * ROW + 6
+	Ui.line(body, 0, typeY - 3, w)
+	Ui.text(body, KT.words.label, 0, typeY + 6, 90, { font = "body" })
+	local typeBtns, armed, armedAt = {}, nil, -99
+	local function drawTypes()
+		local now = if ctx.keyType then ctx.keyType() else "arrow"
+		for _, q in KT.list do
+			local b = typeBtns[q.id]
+			b:setMain(q.id == now)
+			b:setText(if armed == q.id and os.clock() - armedAt < 6 then KT.words.sure else q.name)
+		end
+	end
+	for i, q in KT.list do
+		local b
+		b = Ui.button(body, q.name, 96 + (i - 1) * 136, typeY, 130, function()
+			local now = if ctx.keyType then ctx.keyType() else "arrow"
+			if q.id == now then
+				return
+			end
+			if armed == q.id and os.clock() - armedAt < 6 then
+				armed = nil
+				waiting = nil
+				Input.capture(nil)
+				if ctx.setKeyType then
+					ctx.setKeyType(q.id)
+				end
+				redraw()
+			else
+				armed, armedAt = q.id, os.clock()
+				task.delay(6.1, function() -- (2026-11-24 night: 3 s was too short to read and press again - 6 s like the guild window)
+					pcall(drawTypes)
+				end)
+			end
+			drawTypes()
+		end, { h = 22, font = "small" })
+		b.frame.Name = "KeyType_" .. q.id
+		typeBtns[q.id] = b
+	end
+	drawTypes()
 	redraw()
 
 	return {
 		refresh = function() end,
 		destroy = function()
-			Input.capture(nil)
+			if waiting then -- 내가 키를 기다리던 중일 때만 가로채기를 푼다(2026-11-19 검토 ③ — 그 전에는 창을 닫으면 룬 해방 판이 걸어 둔 가로채기까지 지워 화살표가 먹지 않았다)
+				Input.capture(nil)
+			end
 		end,
 	}
 end

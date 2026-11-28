@@ -56,6 +56,55 @@ function Seq.new()
 	return out
 end
 
+-- Mooni's two faces (sim/kit.luau - one key = one skill with a Blade face and a Grace face, COMBAT.faceOf / faceBase) - 2026-11-25, the user:
+--  "무니 지금 왜 사용하는 액티브스킬들이 왜 시퀀스에 등록되게 뜨는거야? 검이던 가호던 시퀀스 겹치는 아이콘이 왜 보이고 이게 뭐하는거야"
+--  Before: the Grace faces that are buffs (mn_smash_g ...) were listed as separate entries next to their own skill = the same key twice in the list,
+--   and a stored face was sent as it is in the Blade mode (the server refused it, the screen still played the effect and started the cooldown).
+--  Now: a sequence stores the KEY's skill (the base tag) once. When it runs, the face of the current mode goes out if that face is an instant buff / instant placement;
+--   otherwise the entry is skipped. The window draws the face that IS the buff and dims what the current mode skips.
+local FACE_OF, FACE_BASE = COMBAT.faceOf or {}, COMBAT.faceBase or {}
+-- can that exact tag (a skill or a face) go out from a skill sequence: a learned instant buff, or a learned instant placement
+local function usable(h, tag: string): boolean
+	local lv = h.skills[FACE_BASE[tag] or tag] or 0
+	if lv < 1 then
+		return false
+	end
+	if Buffs.instant(tag) then
+		local def = Buffs.data[tag]
+		return def.who == "all" or def.who == h.class
+	end
+	local placed = COMBAT.placed[tag]
+	return placed ~= nil and placed.cast == "instant" and not Buffs.is(tag) and placed.who == h.class
+end
+-- the key's skill of a stored tag (old saves hold faces)
+function Seq.base(id: any)
+	return FACE_BASE[id] or id
+end
+-- the tag that goes out now (grace = the hero is in the Grace mode) - nil = this mode skips the entry
+function Seq.useNow(h, id: string, grace: boolean?): string?
+	local tag = if grace and FACE_OF[id] then FACE_OF[id] else id
+	return if usable(h, tag) then tag else nil
+end
+-- "sword" / "grace" = the entry works in that mode only · nil = in both (or the skill has one face)
+function Seq.only(h, id: string): string?
+	local face = FACE_OF[id]
+	if not face then
+		return nil
+	end
+	local sword, grace = usable(h, id), usable(h, face)
+	return if sword and not grace then "sword" elseif grace and not sword then "grace" else nil
+end
+-- the tag the window shows for an entry (its picture · name · text): the face that is the buff - when both are, the one of the current mode
+function Seq.shown(h, id: string, grace: boolean?): string
+	local only = Seq.only(h, id)
+	if only == "grace" then
+		return FACE_OF[id]
+	elseif only == "sword" then
+		return id
+	end
+	return if grace and FACE_OF[id] then FACE_OF[id] else id
+end
+
 -- 그 시퀀스에 넣을 수 있는가
 --  스킬: 배운 「누르면 바로 걸리는 버프」(공용 포함) · 배운 「바로 놓이는 설치 · 소환」(쓰는 동작이 있는 것 — 연막탄 — 은 아니다)
 --  버프: 버프 아이템(가지지 않아도 넣어 둔다 — 메이플의 버프 매니저처럼) · 배운 공용 버프
@@ -72,11 +121,10 @@ function Seq.can(h, kind: string, id: any): boolean
 	if kind ~= "skill" then
 		return false
 	end
-	if Buffs.instant(id) then
-		return Buffs.learned(h, id)
+	if FACE_BASE[id] then
+		return false -- (a face is never stored - its skill is: cleanOne turns old saves over)
 	end
-	local placed = COMBAT.placed[id]
-	return placed ~= nil and placed.cast == "instant" and not Buffs.is(id) and placed.who == h.class and (h.skills[id] or 0) > 0
+	return usable(h, id) or (FACE_OF[id] ~= nil and usable(h, FACE_OF[id]))
 end
 
 -- 넣을 수 있는 것들(스킬 창의 차례 — 차수마다 · 그 안의 차례 — 다음에 나머지 버프 · 버프는 아이템이 먼저)
@@ -122,6 +170,9 @@ function Seq.cleanOne(h, kind: string, list: any): { string }?
 	for _, id in list do
 		if typeof(id) ~= "string" or #id > 40 then
 			return nil
+		end
+		if kind == "skill" then
+			id = Seq.base(id) -- (a face from an old save / an old screen -> its skill · the two faces of one skill = one entry)
 		end
 		if not seen[id] and Seq.can(h, kind, id) and #out < size then
 			seen[id] = true

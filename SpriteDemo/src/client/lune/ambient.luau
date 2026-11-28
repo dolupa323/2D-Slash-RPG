@@ -23,6 +23,17 @@ end
 
 local SHOW = SCENES.ambShow
 local LAUNCH = SCENES.ambLaunch -- 마을의 축포 상자(↑ = 불꽃 — 서버가 같은 맵 모두에게 Fireworks)
+-- 겨울의 눈(2026-11-27 — 공방 design/ambient.js의 AMB.snow · 셈은 js/lune/ambientSim.js의 snowStep과 같다): 눈이 오는 맵(scene.amb.snow)에서
+--  겨울 이벤트 「눈꽃 달밤」 동안(sim/winter.luau Winter.on — 화면의 겨울 시계는 관리자의 날짜 미리 보기를 따른다: sim/eventTab.luau shiftClock)
+local SNOW = SCENES.ambSnow or {}
+local VW, VH = 384, 216
+Ambient.snowOn = function(): boolean -- (자동 검사가 바꾼다)
+	return require(lune.sim.winter).on()
+end
+-- 크리스마스(2026-11-28 — 공방 design/ambient.js의 AMB.xmas): 마을의 트리(loop의 xmas) · 하늘의 산타 썰매(cross의 xmas)는 12-24 ~ 12-26 동안만(sim/xmas.luau Xmas.on — 겨울의 시계를 따른다)
+Ambient.xmasOn = function(): boolean -- (자동 검사가 바꾼다)
+	return require(lune.sim.xmas).on()
+end
 local now = nil
 
 local function R(rng, q): number
@@ -82,12 +93,17 @@ function Ambient.enter(view, scene)
 	end
 	art("amb_lantern")
 	art("amb_rocket")
+	if amb.snow then
+		for _, L in SNOW do
+			art(L.art)
+		end
+	end
 	local rng = now.rng
 	for _, q in amb.list do
 		art(q.art)
 		if q.k == "loop" then
 			for i, pt in q.pts do
-				table.insert(now.list, { art = q.art, z = q.z, x = pt[1], y = pt[2], t = rng:NextNumber(0, 4) + i * 0.37, a = q.alpha, dir = 1, sp = if q.screen then "screen" else "world", f = q.f or 0, loop = true })
+				table.insert(now.list, { art = q.art, z = q.z, x = pt[1], y = pt[2], t = rng:NextNumber(0, 4) + i * 0.37, a = if q.winter or q.xmas then 0 else q.alpha, dir = 1, sp = if q.screen then "screen" else "world", f = q.f or 0, loop = true, winter = q.winter == true, xmas = q.xmas == true }) -- winter = 겨울 이벤트 동안만(눈사람 — 2026-11-27) · xmas = 크리스마스 동안만(트리 — 2026-11-28)
 			end
 		elseif q.k == "mote" then
 			for _, ar in q.areas do
@@ -131,8 +147,9 @@ local function spawn(n, q, camX: number): number
 		local count = if q.flock then math.floor(R(rng, q.flock) + 0.5) else 1
 		local y0, speed = R(rng, q.sy), R(rng, q.speed)
 		local life = if q.life then R(rng, q.life) else nil
-		-- 별똥별은 화면 위 아무 데서나 나타난다(잠깐) · 새 떼는 화면 밖에서 들어와 가로지른다
-		local x0 = if life then camX * q.f + rng:NextNumber(60, 324) else camX * q.f + (if dir > 0 then -20 else 404)
+		-- 별똥별은 화면 위 아무 데서나 나타난다(잠깐) · 새 떼는 화면 밖에서 들어와 가로지른다(margin = 넓은 그림 — 산타의 썰매 — 은 그만큼 더 밖에서 · 2026-11-28)
+		local mg = q.margin or 0
+		local x0 = if life then camX * q.f + rng:NextNumber(60, 324) else camX * q.f + (if dir > 0 then -20 - mg else 404 + mg)
 		for i = 0, count - 1 do
 			table.insert(n.list, {
 				art = q.art,
@@ -153,6 +170,7 @@ local function spawn(n, q, camX: number): number
 				loop = true,
 				cross = q,
 				first = i == 0,
+				margin = mg,
 			})
 		end
 		return count
@@ -176,12 +194,100 @@ local function drop(n, i: number)
 	table.remove(n.list, i)
 end
 
+-- 겨울의 눈(공방 ambientSim.js의 snowStep과 같은 셈): 겹마다 화면에 늘 n송이 — 처음 채울 때는 화면 높이 아무 데나 · 그 뒤는 화면 위에서 ·
+--  화면 밖으로 나가면 반대쪽으로 돌린다(카메라가 움직여도 늘 화면에) · 꺼지면 더 만들지 않고 아래로 나간 것부터 사라진다 · winter(눈사람)는 켜졌을 때만 보인다
+local function snowStep(n, dt: number, camX: number, camY: number, on: boolean, xmasOn: boolean?)
+	for _, p in n.list do
+		if p.winter then
+			p.a = if on then 1 else 0
+		elseif p.xmas then
+			p.a = if xmasOn then 1 else 0 -- 크리스마스 트리(2026-11-28)
+		end
+	end
+	if not n.amb.snow then
+		return
+	end
+	local rng = n.rng
+	n.snowN = n.snowN or {}
+	local fill = not n.snowFilled
+	for li, L in SNOW do
+		local sky = L.z == "sky"
+		local baseX = if sky then camX * (L.f or 0) else camX
+		local top = if sky then 0 else camY
+		local count = n.snowN[li] or 0
+		while on and count < L.n and n.arts[L.art] do
+			local hx = baseX + rng:NextNumber(-4, VW + 4)
+			table.insert(n.list, {
+				art = L.art,
+				z = L.z,
+				x = hx,
+				y = top + (if fill then rng:NextNumber(0, VH) else -rng:NextNumber(2, 12)),
+				hx = hx,
+				vy = R(rng, L.speed),
+				sway = R(rng, L.sway),
+				ph = rng:NextNumber(0, 6.28),
+				t = rng:NextNumber(0, 3),
+				a = 0.95,
+				dir = 1,
+				sp = if sky then "sky" else "world",
+				f = if sky then (L.f or 0) else 0,
+				loop = true,
+				snow = li,
+			})
+			count += 1
+			if not fill then
+				break -- (그 뒤에는 한 장에 겹마다 하나씩 — 위에서 차츰)
+			end
+		end
+		n.snowN[li] = count
+	end
+	if on then
+		n.snowFilled = true
+	end
+	for i = #n.list, 1, -1 do
+		local p = n.list[i]
+		if p.snow then
+			local L = SNOW[p.snow]
+			local sky = L.z == "sky"
+			local baseX = if sky then camX * (L.f or 0) else camX
+			local top = if sky then 0 else camY
+			p.y += p.vy * dt
+			p.x = p.hx + math.sin(p.t * 0.9 + p.ph) * p.sway
+			local sx = p.x - baseX
+			if sx < -8 then
+				p.hx += VW + 16
+				p.x += VW + 16
+			elseif sx > VW + 8 then
+				p.hx -= VW + 16
+				p.x -= VW + 16
+			end
+			local sy = p.y - top
+			if sy > VH + 4 or sy < -40 then
+				if on and sy > VH + 4 then
+					p.y = top - rng:NextNumber(2, 10)
+				elseif on then
+					p.y = top + rng:NextNumber(0, VH)
+				else
+					if p.sprite then
+						p.sprite:destroy()
+					end
+					table.remove(n.list, i)
+					n.snowN[p.snow] -= 1
+				end
+			end
+		end
+	end
+end
+
 -- 셈(그리지 않는다): 공방 ambientSim.js의 ambStep과 같다
-local function step(n, dt: number, camX: number, at: number?, force: boolean, camY: number?)
+local function step(n, dt: number, camX: number, at: number?, force: boolean, camY: number?, snowOn: boolean?, xmasOn: boolean?)
+	snowStep(n, dt, camX, camY or 26, snowOn == true, xmasOn == true)
 	local rng = n.rng
 	for _, tm in n.timers do
 		tm.wait -= dt
-		if tm.wait <= 0 then
+		if tm.wait <= 0 and tm.q.xmas and not xmasOn then
+			tm.wait = R(rng, tm.q.every) -- 산타의 썰매 = 크리스마스 동안만(2026-11-28)
+		elseif tm.wait <= 0 then
 			tm.wait = R(rng, tm.q.every)
 			local live = 0
 			for _, p in n.list do
@@ -246,7 +352,7 @@ local function step(n, dt: number, camX: number, at: number?, force: boolean, ca
 				if p.age >= p.life then
 					drop(n, i)
 				end
-			elseif (p.dir > 0 and sx > 420) or (p.dir < 0 and sx < -40) then
+			elseif (p.dir > 0 and sx > 420 + (p.margin or 0)) or (p.dir < 0 and sx < -40 - (p.margin or 0)) then
 				drop(n, i)
 			end
 		elseif p.rocket then
@@ -294,7 +400,7 @@ function Ambient.update(dt: number)
 			step(n, 0.1, camX, nil, false)
 		end
 	end
-	step(n, math.min(dt, 0.1), camX, at, Ambient.forceShow, n.view.camY)
+	step(n, math.min(dt, 0.1), camX, at, Ambient.forceShow, n.view.camY, Ambient.snowOn(), Ambient.xmasOn())
 	if n.showStarted and Ambient.onShow then
 		Ambient.onShow(SHOW.say)
 	end

@@ -68,10 +68,24 @@ expect(Cash.canBuy(acct, "dust", NOW, 9, Account.MAX), "달가루 상자도 제�
 expect(Cash.product("money").limit == false and Cash.product("dust").limit == false, "주머니 · 상자에는 횟수 제한이 없다")
 -- (주 번호의 셈은 남아 있다 — 다시 제한을 두는 상품을 위해)
 eq(Cash.weekOf(NOW + 7 * 86400) - Cash.weekOf(NOW), 1, "주 번호가 하나 오른다")
--- 한국 시각 월요일 0시에 바뀐다: 일요일 23:59(한국) → 월요일 0:00(한국)
-local mon = 4 * 86400 - 9 * 3600 + 52 * 7 * 86400 -- 어느 월요일 0시(한국)
-eq(Cash.weekOf(mon) - Cash.weekOf(mon - 60), 1, "한국 시각 월요일 0시에 새 주")
-eq(Cash.weekOf(mon + 6 * 86400) - Cash.weekOf(mon), 0, "그 주의 일요일까지 같은 주")
+-- 한국 시각 목요일 0시에 바뀐다(2026-11-24 밤 — 그 전: 월요일): 수요일 23:59(한국) → 목요일 0:00(한국). 주간 보스 · 길드 · 황금왕 · 겨울 이벤트와 같은 때
+local thu = -9 * 3600 + 52 * 7 * 86400 -- 어느 목요일 0시(한국 — 1970-01-01이 목요일)
+eq(Cash.weekOf(thu) - Cash.weekOf(thu - 60), 1, "한국 시각 목요일 0시에 새 주")
+eq(Cash.weekOf(thu + 6 * 86400 + 86399) - Cash.weekOf(thu), 0, "그 주의 수요일 밤까지 같은 주")
+eq(Cash.weekOf(thu + 4 * 86400) - Cash.weekOf(thu + 4 * 86400 - 60), 0, "월요일 0시에는 바뀌지 않는다")
+do
+	-- 주간인 것들이 모두 같은 때에 바뀐다
+	local Weekly = req("ReplicatedStorage/shared/lune/sim/weekly")
+	local GW = req("ReplicatedStorage/shared/lune/sim/guildWar")
+	local Titles = req("ReplicatedStorage/shared/lune/sim/titles")
+	local Winter = req("ReplicatedStorage/shared/lune/sim/winter")
+	for _, t in { thu, thu + 3 * 86400 + 5000, thu + 11 * 86400 } do
+		for name, fn in { boss = Weekly.weekOf, guild = GW.weekOf, gold = Titles.goldWeek, winter = Winter.weekOf, shop = Cash.weekOf } do
+			local at = (math.floor((t + 9 * 3600) / 604800)) * 604800 - 9 * 3600 -- 그 주의 목요일 0시(한국)
+			expect(fn(at) - fn(at - 1) == 1 and fn(at + 604799) == fn(at), "주간 「" .. name .. "」은 목요일 0시(한국)에 바뀌고 다음 수요일 밤까지 같은 주")
+		end
+	end
+end
 -- 계정에 한 번(첫걸음 묶음)
 expect(Cash.grant(acct, "starter", "s1", NOW, Account.MAX), "첫걸음 묶음")
 expect(not Cash.canBuy(acct, "starter", NOW, 0, Account.MAX), "첫걸음 묶음은 계정에 한 번")

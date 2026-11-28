@@ -87,6 +87,18 @@ do
 	local rv = hero("riven", { rv_quick = BUFF.rv_quick.max })
 	Buffs.cast(rv, "rv_quick", 1)
 	near(Buffs.haste(rv), 1 + BUFF.rv_quick.fx.haste, 1e-6, "마스터: 공격 속도 +25%")
+	-- 2026-11-23 사용자 "공격속도 버프는 계속 중첩되서 막 엄청빠른속도가 되는게 아니라 파티에서 가장 높은 공속버프만 적용되면되는거야": 걸린 것 가운데 가장 높은 하나만 · 변신(사신화)의 몫은 그 위에
+	Buffs.give(rv, "mn_tide", 1, rv.x, rv.y)
+	near(Buffs.haste(rv), 1 + math.max(BUFF.rv_quick.fx.haste, BUFF.mn_tide.fx.haste), 1e-6, "공격 속도 버프는 더해지지 않는다(제 것 25% + 파티원의 25% = 25%)")
+	Buffs.give(rv, "sl_warm", 1, rv.x, rv.y)
+	near(Buffs.haste(rv), 1 + BUFF.rv_quick.fx.haste, 1e-6, "더 낮은 공격 속도 버프는 보태지 않는다")
+	rv.buffs.rv_quick, rv.buffs.mn_tide = nil, nil
+	near(Buffs.haste(rv), 1 + BUFF.sl_warm.fx.haste, 1e-6, "혼자 걸려 있으면 그 값")
+	local rpH = hero("reaper")
+	Buffs.give(rpH, "rp_chill", 1, 0, 0)
+	Buffs.give(rpH, "mn_tide", 1, 0, 0)
+	Buffs.give(rpH, "rp_form", 1, 0, 0)
+	near(Buffs.haste(rpH), 1 + math.max(BUFF.rp_chill.fx.haste, BUFF.rp_form.fx.haste), 1e-6, "reaper form haste does not stack either (2026-11-24)")
 	-- 남의 직업의 버프 · 없는 것
 	h.skills.rv_quick = 10
 	eq(Buffs.cast(h, "rv_quick", 2), nil, "남의 직업의 버프")
@@ -144,10 +156,10 @@ do
 	near(Buffs.cut(m), 1 - BUFF.mn_bless.fx.cut, 1e-6, "달의 축복: 받는 피해 -15%")
 	Buffs.cast(m, "mn_sanct", 0)
 	near(Buffs.dmg(m), 1.3, 1e-6, "달의 성역 안: 주는 피해 +30%")
-	near(Buffs.cut(m), (1 - 0.15) * (1 - 0.2), 1e-6, "달의 성역 안: 받는 피해가 더 준다")
+	near(Buffs.cut(m), 1 - 0.08, 1e-6, "달의 성역 안: 받는 피해 −는 달의 축복의 것뿐(2026-11-20 — 성역의 20%는 뺐다 · 축복 15 → 8%)")
 	m.x += 200
 	eq(Buffs.dmg(m), 1, "성역 밖으로 나가면 듣지 않는다")
-	near(Buffs.cut(m), 1 - 0.15, 1e-6, "성역 밖: 달의 축복만")
+	near(Buffs.cut(m), 1 - 0.08, 1e-6, "성역 밖: 달의 축복만")
 	local a = hero("axion", { ax_brace = 5 })
 	eq(Buffs.guard(a), false, "생존기를 쓰기 전")
 	Buffs.cast(a, "ax_brace", 0)
@@ -318,7 +330,7 @@ do
 			end
 		end
 	end
-	expect(n >= 4, "설치 · 소환이 넷이 넘는다(2026-10-30 연막탄이 월영 비수 — 쓰는 스킬 — 가 되어 하나 · 2026-11-03 살라맨더 화로 · 작은 태양이 큰 한 방이 되어 둘 줄었다) " .. n)
+	expect(n >= 3, "설치 · 소환이 셋이 넘는다(2026-11-20 무니의 수정 심기가 수정 가시 — 쓰는 스킬 — 가 되어 하나 · 2026-10-30 연막탄이 월영 비수 — 쓰는 스킬 — 가 되어 하나 · 2026-11-03 살라맨더 화로 · 작은 태양이 큰 한 방이 되어 둘 줄었다) " .. n)
 
 	-- 방 하나: 졸개를 멀리 치워 두고 하나만 곁에 세운다
 	local function arena(class, skills)
@@ -414,11 +426,13 @@ do
 	end
 	-- 수정 심기(설치): 달 수정이 선다
 	do
+		-- (2026-11-20 무니: 「검」의 수정 심기는 수정 가시(쓰는 스킬)가 되었고 · 놓이는 것은 「가호」의 치유의 샘(mn_plant_g) — 자세한 것은 시험 169)
 		local room, h = arena("mooni", { mn_plant = 10, mn_reson = 10 })
 		local out = { hits = {}, kills = {} }
-		eq(room:place(h, "mn_plant", 1, out), nil, "수정 심기는 놓인 것 대신 달 수정을 세운다")
-		expect(out.crystals ~= nil and #out.crystals == 1 and #room.crystals == 1, "달 수정 하나")
-		near(room.crystals[1].x, h.x + PLACED.mn_plant.ahead, 0.01, "발 앞에 선다")
+		expect(PLACED.mn_plant == nil and PLACED.mn_plant_g ~= nil and PLACED.mn_plant_g.kind == "spring", "설계: 치유의 샘")
+		local p = room:place(h, "mn_plant_g", 1, out)
+		expect(p ~= nil and out.crystals == nil and #room.crystals == 0, "치유의 샘이 놓인다(땅의 달 수정은 없다)")
+		near(p.x, h.x + PLACED.mn_plant_g.ahead, 0.01, "발 앞에 선다")
 	end
 	-- (연막탄 — 설치 · 연막 안의 버프 — 은 2026-10-30 리븐 리마스터에서 「월영 비수」(2~4차의 쓰는 스킬 — 시험 21)가 되었다: 설치 · 버프의 자료에 없다)
 	expect(PLACED.rv_smoke == nil and not Buffs.is("rv_smoke"), "월영 비수는 설치 · 버프가 아니다(쓰는 스킬)")

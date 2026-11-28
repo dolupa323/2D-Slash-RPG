@@ -1,7 +1,7 @@
 -- 화면 설정(2026-10-18 — 메뉴 → 「설정」의 「화면」 두 줄 · 공방 ui.js의 UILAYOUT.sound.view): 다른 사람의 스킬 효과(fx) · 다른 사람의 피해 숫자(nums)를 보일지.
 --  메이플 · 로스트아크의 「다른 캐릭터의 스킬 이펙트」처럼 — 사람이 많은 맵에서 폰이 버거울 때 끈다. 내 것은 늘 보인다. 몸의 움직임 · 몬스터의 맞는 모습 · 설치 · 소환은 그대로.
 --  소리 설정과 함께 계정에 저장된다(shared/lune/sim/account.luau의 sound.fx · sound.nums — 없으면 켜짐 · sound.lang — 언어, 2026-10-27)
-local ViewOpts = { fx = true, nums = true, myNums = true, lang = "auto", touch = "new" } -- myNums = 내가 때린 피해 숫자(2026-10-30 사용자 "자기 자신의 데미지 표기도 설정에서 끄기 켜기 할수있게") -- lang = 언어(2026-10-27 — "auto" · "ko" · "en": shared/lune/lang.luau) · touch = 폰 단추 배치(2026-10-28 — "new" · "old")
+local ViewOpts = { fx = true, nums = true, myNums = true, lang = "auto", touch = "new", tagTitle = true, tagGuild = true } -- tagTitle · tagGuild = 이름표의 칭호 · 길드를 보일지(2026-11-25 사용자 "설정에 칭호, 길드 이런거 보이게,안보이게 할수있는거 옵션에 넣고") -- myNums = 내가 때린 피해 숫자(2026-10-30 사용자 "자기 자신의 데미지 표기도 설정에서 끄기 켜기 할수있게") -- lang = 언어(2026-10-27 — "auto" · "ko" · "en": shared/lune/lang.luau) · touch = 폰 단추 배치(2026-10-28 — "new" · "old")
 
 -- 저장된 설정을 얹는다(서버가 준 계정의 sound)
 function ViewOpts.import(sound: any)
@@ -9,9 +9,12 @@ function ViewOpts.import(sound: any)
 		ViewOpts.fx = sound.fx ~= false
 		ViewOpts.nums = sound.nums ~= false
 		ViewOpts.myNums = sound.myNums ~= false
+		ViewOpts.tagTitle = sound.tagTitle ~= false -- (이름표의 칭호 · 길드 — 2026-11-25)
+		ViewOpts.tagGuild = sound.tagGuild ~= false
 		ViewOpts.lang = if sound.lang == "ko" or sound.lang == "en" then sound.lang else "auto"
 		ViewOpts.touch = if sound.touch == "old" or sound.touch == "left" then sound.touch else "new" -- left = 왼손 배치(셋째 — 2026-11-14) · 2026-11-13의 bar(바로가기)는 새 배치로(바로가기 줄은 이제 세 배치 모두)
 		ViewOpts.bar = if typeof(sound.bar) == "table" then table.clone(sound.bar) else nil -- 바로가기 줄에 놓은 것(2026-11-13 — touchBar.luau)
+		ViewOpts.notice = if typeof(sound.notice) == "number" then sound.notice else 0 -- 마지막으로 본 공지(2026-11-14 — ui/noticeWindow.luau)
 		ViewOpts.chat = if typeof(sound.chat) == "table" then sound.chat else nil -- 채팅 창을 옮긴 자리(2026-11-09 — chat.luau Chat.pos · PC)
 		-- 화면 배치(2026-11-12 — ui/arrange.luau · 창의 제목 줄 끌기): 기기 종류마다 { [판의 이름] = { x, y } } · 폰의 채팅 창 자리는 그 안의 Chat
 		ViewOpts.ui = { pc = {}, touch = {} }
@@ -49,6 +52,16 @@ function ViewOpts.applyUi()
 	pcall(function()
 		require(script.Parent.chat).setPos(chatPos)
 	end)
+	-- 이미 지어진 판(퀵슬롯 · 메뉴처럼 불러오기 전에 놓인 것)도 옮긴 자리로 다시 놓는다 · 열린 창도(2026-11-25 사용자 "ui위치 이것저것 건드려서 편집하고 게임을 나갔다가 들어오거나 ui 조정한게 다 원상복구되어버려" —
+	--  그 전: Stage.moved만 채워서 접속 때 Hud.init이 먼저 놓은 퀵슬롯 · 메뉴 판이 처음 자리에 남았다)
+	for name, rec in Stage.placed do
+		if rec.frame and rec.frame.Parent and string.sub(name, 1, 7) ~= "Window_" then
+			rec.frame.Position = Stage.movedPosition(name, rec.at, rec.x, rec.y, rec.frame.Size.X.Offset, rec.frame.Size.Y.Offset)
+		end
+	end
+	pcall(function()
+		require(script.Parent.ui.windows).relayout()
+	end)
 end
 -- 지금의 화면 배치를 담는다(저장하기 전에): 지금 기기 종류의 것만 바꾼다
 function ViewOpts.captureUi()
@@ -80,6 +93,9 @@ function ViewOpts.applyTouch()
 	local old = ViewOpts.touch == "old"
 	local bar = true -- 바로가기 줄 = 세 배치 모두(2026-11-14 사용자 — 「세 배치 모두 개편 메뉴로」 · 「전체 판 = 화면 가득」 — 전에는 「바로가기」만 · 새 · 예전 배치는 「메뉴」 단추 → 창 이름 목록)
 	pcall(function()
+		require(script.Parent.chat).setLeft(ViewOpts.touch == "left") -- (왼손 배치의 채팅 판 자리 — 2026-11-19)
+	end)
+	pcall(function()
 		require(script.Parent.touch).setStyle(ViewOpts.touch)
 		require(script.Parent.hud).setLegacy(old)
 		require(script.Parent.hud).setLeft(ViewOpts.touch == "left") -- (왼손 배치 — 2026-11-14)
@@ -110,17 +126,23 @@ end
 -- 저장할 꼴에 얹는다(소리 설정의 표에 fx · nums를 더한다)
 function ViewOpts.into(t)
 	t.fx, t.nums, t.myNums, t.lang, t.touch = ViewOpts.fx, ViewOpts.nums, ViewOpts.myNums, ViewOpts.lang, ViewOpts.touch
+	t.tagTitle = if ViewOpts.tagTitle then nil else false -- (이름표의 칭호 · 길드 — 끈 것만 적는다 · 2026-11-25)
+	t.tagGuild = if ViewOpts.tagGuild then nil else false
 	t.chat = ViewOpts.chat -- (채팅 창을 옮긴 자리 — 2026-11-09)
 	t.ui = ViewOpts.ui -- (화면 배치 — 2026-11-12)
 	t.bar = ViewOpts.bar -- (바로가기 줄 — 2026-11-13)
+	t.notice = ViewOpts.notice -- (마지막으로 본 공지 — 2026-11-14)
 	return t
 end
 
 function ViewOpts.toggle(key: string): boolean
-	if key ~= "fx" and key ~= "nums" and key ~= "myNums" then
+	if key ~= "fx" and key ~= "nums" and key ~= "myNums" and key ~= "tagTitle" and key ~= "tagGuild" then
 		return false
 	end
 	ViewOpts[key] = not ViewOpts[key]
+	if (key == "tagTitle" or key == "tagGuild") and ViewOpts.onTags then
+		ViewOpts.onTags() -- 이름표를 다시 그린다(boot가 단다 — 나 · 다른 사람 모두)
+	end
 	return true
 end
 

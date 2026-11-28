@@ -159,4 +159,10 @@ function T.count(t): string?
 	return nil
 end
 
+-- 판의 첫 줄: 제목(본문 글씨 · 폭 headW) 옆에 샛별의 말(작은 글씨 · 폭 sayW)이 들어가는가 — 안 들어가면 말을 아랫줄로 내리고 판을 한 줄 키운다
+--  (2026-11-16 사용자: "영어 번역 문제생긴게 있어 누락된게 꽤있다" — 영문은 「Moonlight Dream 7/13 · Beat the Training Dummy」처럼 제목이 길어 말이 판 밖으로 나갔다)
+function T.sayBelow(headW: number, sayW: number): boolean
+	return 12 + headW + 10 + sayW > T.DATA.panel.w - 12
+end
+
 return T

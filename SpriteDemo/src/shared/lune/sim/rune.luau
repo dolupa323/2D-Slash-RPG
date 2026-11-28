@@ -1,7 +1,18 @@
 -- 룬 · 별똥별 조각의 셈(공방 js/lune/design/rune.js · 2026-11-07 사용자: "메이플 룬을 답습해서 만들자 미끼두는 방식도 채용하자 누가봐도 먹어야되게 보이는 별똥별 조각이 떨어지고
 --  그걸 안먹는 걸 로그나 정보로 수집해서 매크로 위험수치를 판단할수있게"). 화면도 서버도 모르는 순수한 셈 — server/lune/modules/runeGuard.luau가 부르고 시험(136)이 직접 돌린다.
---  맵(m) = { huntSince 사냥이 이어진 처음 때 · lastKill 마지막 처치 · rune { x, y, born, id } | nil · nextId }
---  사람(p) = { cdUntil 다음 룬을 풀 수 있는 때 · guardUntil 다른 맵의 저주를 받지 않는 때 · buffUntil 경험치가 오르는 때 · try { arrows, deadline, map } | nil · retryAt
+--
+--  2026-11-16 — 룬은 「사람마다 자기 룬」(사용자: "룬을 쓰고 다시 게임을 껐다 키거나, 채널을 변경하거나 이러면 15분 제한을 회피하면서 룬을 연속적으로 사용한다거나 패널티를 회피한다거나
+--   패널티가 없는사람이 패널티가 옮아버린다거나 룬 관련 모든 문제를 확인하고 정상화 시켜야해"):
+--   전에는 룬이 맵(채널의 방)마다 하나였고 저주의 초는 캐릭터에, 쿨 · 가호는 계정에 따로 있었다 → 남의 룬 곁에서 사냥한 초가 내게 쌓이고(옮는다) ·
+--   그 초를 지닌 사람이 가는 맵마다 룬이 놓여 번지고 · 캐릭터를 바꾸면 저주가 없고 · 곁의 사람이 룬을 풀어 주면 매크로의 저주도 풀렸다.
+--   이제 맵의 것은 하나도 없다 — 계정마다 시계 하나(h)뿐이다:
+--    h = 룬을 푼 뒤 사냥터에서 사냥한 초(계정에 남는다 — 다시 접속 · 채널 · 서버 · 캐릭터를 바꿔도 그대로)
+--    h ≥ own → 내 룬이 내가 선 사냥 맵에 나온다(나에게만 보이고 나만 푼다 · 맵을 옮기면 그 맵에 다시 놓인다)
+--    저주의 단계 = Rune.stageOf(h - own): 내 룬을 두고 after초 더 사냥하면 1단계 · every초마다 하나씩
+--    해방 → h = 0(저주도 풀린다) · 경험치 +buff.xp buff.time초 · cooldown초 동안은 다시 풀 수 없다(h가 own이 되려면 어차피 그만큼 걸린다 — 겹 자물쇠)
+--   남의 룬은 보이지도 않고 내 시계에 아무 일도 하지 않는다.
+--
+--  사람(p) = { h · cdUntil 다시 풀 수 있는 때 · buffUntil 경험치가 오르는 때 · mine { key 맵(방), x, y, id } | nil 나와 있는 내 룬 · nextId · try { arrows, deadline, rune } | nil · retryAt
 --             · bait { nextAt, cur { id, x, y, untilAt } | nil, nextId } }
 --  별똥별의 기록(stat — 매크로 확인의 st.bait) = { shown = { 때 … }, got = { 때 … }, missed = { 때 … } }
 --  시각 now = os.time()(초)
@@ -11,67 +22,23 @@ local Rune = {}
 Rune.DATA = D
 local R, B = D.rune, D.bait
 
--- ---------- 룬(맵마다) ----------
-function Rune.newMap()
-	return { huntSince = nil :: number?, lastKill = nil :: number?, rune = nil, nextId = 1 }
-end
---  h = 룬을 푼 뒤(또는 처음부터) 사냥한 초 — own초가 되면 그 사람이 선 사냥 맵에 룬이 없으면 바로 나온다(2026-11-13 · server runeGuard.luau가 쌓고 계정에 남긴다)
+-- ---------- 룬(사람마다 — 계정의 시계 하나) ----------
+-- h의 한도: 가장 높은 단계가 된 뒤로는 더 쌓지 않는다(저장하는 수가 끝없이 커지지 않게)
+Rune.H_MAX = R.own + R.curse.after + R.curse.every * #R.curse.cut
+
 function Rune.newPlayer()
-	return { cdUntil = 0, guardUntil = 0, buffUntil = 0, h = 0, try = nil, retryAt = 0, bait = { nextAt = nil :: number?, cur = nil, nextId = 1 } }
-end
--- 그 사람 몫의 룬(2026-11-13 사용자: "룬한번 사람이 까버리고 가호 받은상태에서 15분 매크로 돌려버리고 15분 끝나기전에 게임 껐다가 다시들어와서"):
---  룬을 푼 뒤 own초 넘게 사냥했는데 지금 선 맵에 룬이 없다 → 그 맵에 바로 나올 때인가(맵의 룬은 맵마다라 채널 · 서버를 옮기면 처음부터였다)
-function Rune.owes(m, p): boolean
-	return m ~= nil and m.rune == nil and p ~= nil and (p.h or 0) >= R.own
-end
--- 룬을 그 자리에 놓는다(Rune.tick이 고른 때가 아닌 때 — 위 Rune.owes)
-function Rune.place(m, now: number, x: number, y: number)
-	m.rune = { x = x, y = y, born = now, id = m.nextId }
-	m.nextId += 1
+	return { h = 0, cdUntil = 0, buffUntil = 0, mine = nil, nextId = 1, try = nil, retryAt = 0, bait = { nextAt = nil :: number?, cur = nil, nextId = 1 } }
 end
 
--- 그 맵에서 잡았다: 사냥이 끊겼으면(B.hunt.window초 넘게 처치가 없었다) 사냥 시계를 지금부터
-function Rune.onKill(m, now: number)
-	if not m.huntSince or not m.lastKill or now - m.lastKill > B.hunt.window then
-		m.huntSince = now
-	end
-	m.lastKill = now
+-- 사냥터에서 dt초 사냥했다(server runeGuard.luau가 1초마다 — 그 사람이 직접 잡고 있을 때만)
+function Rune.hunted(p, dt: number)
+	p.h = math.min(Rune.H_MAX, (p.h or 0) + dt)
 end
-
--- 룬이 나올 때가 됐나(룬이 없고 · appear초 동안 사냥이 이어졌다). spot() → x, y(땅 위의 자리 — 없으면 nil)
-function Rune.tick(m, now: number, spot: () -> (number?, number?)): boolean
-	if m.rune or not m.huntSince or not m.lastKill or now - m.lastKill > B.hunt.window then
-		if m.lastKill and now - m.lastKill > B.hunt.window then
-			m.huntSince = nil -- 사냥이 끊겼다 — 다음 처치부터 다시 잰다
-		end
-		return false
-	end
-	if now - m.huntSince < R.appear then
-		return false
-	end
-	local x, y = spot()
-	if not x or not y then
-		return false
-	end
-	m.rune = { x = x, y = y, born = now, id = m.nextId }
-	m.nextId += 1
-	return true
+-- 내 룬이 나올 때인가(룬을 푼 뒤 own초 사냥했다)
+function Rune.due(p): boolean
+	return (p.h or 0) >= R.own
 end
-
--- 저주의 단계(0 = 없다): 룬이 나온 뒤 after초부터 1단계 · every초마다 하나씩 · 가장 높은 단계까지
-function Rune.stage(m, now: number): number
-	local r = m.rune
-	if not r then
-		return 0
-	end
-	local over = now - r.born - R.curse.after
-	if over < 0 then
-		return 0
-	end
-	return math.min(#R.curse.cut, 1 + math.floor(over / R.curse.every))
-end
--- 그 사람의 저주 단계(2026-11-12 사용자: "다른사람이 룬의저주를 만든자리를 그 대상자가 아닌사람이 들어갔다가 나오면 룬의 저주가 걸려버려 … 사냥터가 기준이아니라 그 유저가 기준인거야"):
---  n = 그 사람이 룬이 나와 있는 사냥 맵에서 사냥하며 룬을 두고 지나간 초(server runeGuard가 쌓는다) → 0 = 없다 · after초부터 1단계 · every초마다 하나씩(맵의 셈 Rune.stage와 같은 숫자)
+-- 저주의 단계(0 = 없다): n = 내 룬을 두고 사냥한 초 → after초부터 1단계 · every초마다 하나씩 · 가장 높은 단계까지
 function Rune.stageOf(n: number): number
 	local over = n - R.curse.after
 	if over < 0 then
@@ -79,12 +46,12 @@ function Rune.stageOf(n: number): number
 	end
 	return math.min(#R.curse.cut, 1 + math.floor(over / R.curse.every))
 end
--- 그 맵에서 그 사람이 덜 받는 몫(0 ~ 1): 가호가 있으면 0
-function Rune.cutFor(m, p, now: number): number
-	if p and p.guardUntil > now then
-		return 0
-	end
-	local s = Rune.stage(m, now)
+-- 그 사람의 저주 단계 · 덜 받는 몫(0 ~ 1)
+function Rune.stageFor(p): number
+	return Rune.stageOf((p.h or 0) - R.own)
+end
+function Rune.cutFor(p): number
+	local s = Rune.stageFor(p)
 	return if s > 0 then R.curse.cut[s] else 0
 end
 -- 경험치에 곱하는 배율(룬의 힘 — 해방한 뒤 buff.time초)
@@ -92,10 +59,22 @@ function Rune.xpMul(p, now: number): number
 	return if p and p.buffUntil > now then 1 + R.buff.xp else 1
 end
 
--- 해방을 시작한다(↑ — 룬 곁에서). 돌려주는 것: 화살표들(서버가 고른다) | nil, 까닭("none" · "far" · "cool" · "wait")
-function Rune.start(m, p, now: number, x: number, y: number, rnd: (number) -> number)
-	local r = m.rune
-	if not r then
+-- 내 룬을 그 맵(방)의 그 자리에 놓는다(맵을 옮기면 새 맵에 다시 — 풀던 것은 버린다)
+function Rune.place(p, key: string, x: number, y: number)
+	p.mine = { key = key, x = x, y = y, id = p.nextId }
+	p.nextId += 1
+	p.try = nil
+end
+-- 내 룬을 걷는다(사냥 맵을 떠났다 — 시계 h는 그대로라 다음 사냥 맵에 다시 놓인다)
+function Rune.lift(p)
+	p.mine = nil
+	p.try = nil
+end
+
+-- 해방을 시작한다(↑ — 내 룬 곁에서). 돌려주는 것: 화살표들(서버가 고른다) | nil, 까닭("none" · "far" · "cool" · "wait")
+function Rune.start(p, now: number, key: string, x: number, y: number, rnd: (number) -> number)
+	local r = p.mine
+	if not r or r.key ~= key then
 		return nil, "none"
 	end
 	if math.abs(x - r.x) > R.reach.x or math.abs(y - r.y) > R.reach.y then
@@ -115,14 +94,14 @@ function Rune.start(m, p, now: number, x: number, y: number, rnd: (number) -> nu
 	return arrows, nil
 end
 
--- 누른 화살표들의 대답. 돌려주는 것: "done"(해방) · "wrong" · "late" · "none"(풀 것이 없다 — 다른 사람이 먼저 풀었다)
-function Rune.answer(m, p, keys: any, now: number): string
+-- 누른 화살표들의 대답. 돌려주는 것: "done"(해방) · "wrong" · "late" · "none"(풀 것이 없다 — 그 사이 맵을 옮겼다)
+function Rune.answer(p, keys: any, now: number): string
 	local t = p.try
 	p.try = nil
 	if not t then
 		return "none"
 	end
-	if not m.rune or m.rune.id ~= t.rune then
+	if not p.mine or p.mine.id ~= t.rune then
 		return "none"
 	end
 	if now > t.deadline then
@@ -139,19 +118,24 @@ function Rune.answer(m, p, keys: any, now: number): string
 			return "wrong"
 		end
 	end
-	m.rune = nil
-	m.huntSince = now -- 다음 룬은 다시 appear초 사냥한 뒤
+	p.mine = nil
+	p.h = 0 -- 다음 룬은 다시 own초 사냥한 뒤 · 저주도 풀린다(단계는 h로 센다)
 	p.buffUntil = now + R.buff.time
 	p.cdUntil = now + R.cooldown
-	p.guardUntil = now + R.guard
-	p.h = 0 -- 그 사람 몫의 다음 룬은 다시 own초 사냥한 뒤(2026-11-13)
 	return "done"
 end
 
--- 화면에 보낼 맵의 모습(룬의 자리 · 저주 단계)
-function Rune.mapView(m, now: number)
-	local r = m.rune
-	return { rune = if r then { x = r.x, y = r.y, id = r.id } else nil, stage = Rune.stage(m, now) }
+-- 화면에 보낼 내 룬의 모습: 지금 선 맵(key)에 나와 있는 내 룬 · 내 저주의 단계(stage = curse — 룬의 그림이 검붉어진다) · 남은 초들
+function Rune.view(p, key: string?, now: number)
+	local r = p.mine
+	local st = Rune.stageFor(p)
+	return {
+		rune = if r and key and r.key == key then { x = r.x, y = r.y, id = r.id } else nil,
+		stage = st,
+		curse = st,
+		buffLeft = math.max(0, p.buffUntil - now),
+		cdLeft = math.max(0, p.cdUntil - now),
+	}
 end
 
 -- ---------- 별똥별 조각(사람마다) ----------

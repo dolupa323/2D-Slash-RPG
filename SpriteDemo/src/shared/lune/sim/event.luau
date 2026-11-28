@@ -257,6 +257,12 @@ function Event.dskin(id: any)
 			end
 		end
 	end
+	-- 겨울 이벤트의 눈꽃 상점의 것(2026-11-24 — winter.generated의 event.dskins)
+	for _, q in require(script.Parent.Parent.data["winter.generated"]).event.dskins or {} do
+		if q.id == id then
+			return q
+		end
+	end
 	-- 데미지 스킨 상자의 것(2026-11-10 — bm.generated의 dskins: id · name · part · icon · line · rare)
 	for _, q in (require(script.Parent.Parent.data["bm.generated"]).dskins or {}).list or {} do
 		if q.id == id then

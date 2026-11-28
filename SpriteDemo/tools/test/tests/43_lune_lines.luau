@@ -214,7 +214,7 @@ do
 			continue -- 피해가 없는 것 · 장치를 다 갖췄을 때가 기준인 것(공명 폭발 · 열 방출 — 빈 방에서는 다 못 맞힌다)
 		end
 		seen += 1
-		local nuke = def.type == "nuke"
+		local nuke = def.type == "nuke" or def.type == "awaken" -- (각성기는 큰 기술처럼 — 2026-11-14 sim/caster.luau Caster.lines)
 		if nuke then
 			nukes += 1
 		end
@@ -249,7 +249,7 @@ do
 				end
 			end
 		end
-		local per = (if nuke then R.nuke else R.per)[def.job]
+		local per = (if nuke then R.nuke else R.per)[math.min(def.job, 4)] -- (각성기 = 5 → 4차의 규칙)
 		expect(numbers / 10 >= (per - 1) * 0.85, ("%s: 한 번 쓰면 숫자가 %d번쯤 뜬다(열 번 평균 %.1f)"):format(id, per - 1, numbers / 10))
 	end
 	expect(seen >= 30, "쓰는 스킬을 다 봤다 — " .. seen)

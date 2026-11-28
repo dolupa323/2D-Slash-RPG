@@ -52,6 +52,9 @@ end
 for _, q in (D.dskins and D.dskins.list) or {} do -- 데미지 스킨 상자의 것(2026-11-10 — 공방 design/dmgskin.js)
 	DSKIN[q.id] = q
 end
+for _, q in require(lune.data["winter.generated"]).event.dskins or {} do -- 겨울 이벤트의 눈꽃 상점의 것(2026-11-24 — 공방 design/winter.js)
+	DSKIN[q.id] = q
+end
 Cash.DSKIN = DSKIN
 local NTAG = {} -- 이름표 테두리(2026-11-10 — 이름표 테두리 상자 · bm.generated의 nametags · 공방 design/nametag.js)
 for _, q in (D.nametags and D.nametags.list) or {} do
@@ -338,9 +341,10 @@ function Cash.byRid(rid: any): string?
 	return BY_RID[rid]
 end
 
--- 주 번호: 한국 시각(세계 표준시 + offset) 월요일 0시에 바뀐다. 1970-01-01은 목요일 → 나흘 뒤가 첫 월요일
+-- 주 번호: 한국 시각(세계 표준시 + offset) 목요일 0시에 바뀐다 — 주간 보스 · 길드 · 황금왕 · 겨울 이벤트와 같은 때(2026-11-24 밤 사용자: "주간컨텐츠중에 목요일초기화 아닌경우 찾고,
+--  있다면 목요일로 고정해주고" — 그 전: 월요일 0시). 1970-01-01은 목요일이라 한국 시각으로 옮긴 초를 7일로 나누면 목요일 0시마다 하나씩 오른다
 function Cash.weekOf(now: number): number
-	return math.floor((now + D.rules.week.offset * 3600 - 4 * 86400) / 604800)
+	return math.floor((now + D.rules.week.offset * 3600) / 604800)
 end
 
 -- 이번 주에 산 수 · 계정에 산 수
@@ -481,6 +485,9 @@ end
 -- 선물할 수 있는 상품인가(2026-10-31 선물하기): 로블록스 개발자 상품만 — 게임 패스 · 구독은 로블록스가 남에게 사 주지 못하게 한다
 function Cash.giftable(key: any): boolean
 	local p = Cash.product(key)
+	if p ~= nil and typeof(p.stock) == "number" and p.stock > 0 then
+		return false -- (2026-11-19 검토: 수량이 정해진 상품(황금 골렘 20개)은 선물하지 못한다 — 선물하는 길은 남은 수량을 세지 않아 한도를 넘겨 팔 수 있었다)
+	end
 	return p ~= nil and p.kind == "product" and Cash.ready(p) -- (영구 게임 패스는 로블록스가 남에게 사 주지 못하게 한다 — 루나와 따로 · 2026-11-11) · 뽑기 상자 · 윤슬 조각도 (2026-11-11 사용자: "선물이 가능하고 영국 18세이하라던가 그러면 선물이 안된다고떠야지") — 뽑기 제한 계정은 서버가 막는다 -- (확률형 — 뽑기 상자 · 윤슬 조각은 선물하지 않는다: 받는 사람의 확률을 보낸 사람이 볼 수 없다 · 2026-11-07)
 end
 
@@ -1004,6 +1011,11 @@ function Cash.dskinList(set): { string }
 			end
 		end
 	end
+	for _, q in require(lune.data["winter.generated"]).event.dskins or {} do -- (겨울 이벤트의 것 — 2026-11-24)
+		if set[q.id] then
+			table.insert(out, q.id)
+		end
+	end
 	for _, q in (D.dskins and D.dskins.list) or {} do -- (데미지 스킨 상자의 것 — 2026-11-10)
 		if set[q.id] then
 			table.insert(out, q.id)
@@ -1151,7 +1163,8 @@ end
 
 -- 사냥 경험치 배율: 경험치 쿠폰(30분 1.5배)과 영구 게임 패스(h.passXp — 경험치 1.25배 패스 = 0.25)를 더한다(둘 다면 1.75배 — 2026-10-22 제가 정한 것)
 function Cash.expMul(h): number
-	return 1 + (if (h.expLeft or 0) > 0 then D.rules.exp.mul - 1 else 0) + (h.passXp or 0)
+	-- (h.wnXp = 겨울 이벤트의 덤 — 눈 치우기의 사냥 버프 + 겨울 패스 프리미엄 · sim/winter.luau의 Winter.apply · 2026-11-24)
+	return 1 + (if (h.expLeft or 0) > 0 then D.rules.exp.mul - 1 else 0) + (h.passXp or 0) + (h.wnXp or 0)
 end
 -- 장비 · 재료 · 귀한 물건이 나올 확률의 배율: 드롭률 쿠폰(30분 1.5배 — 2026-10-27)과 영구 게임 패스(h.passDrop — 드롭률 1.25배 패스 = 0.25)를 더한다(둘 다면 1.75배).
 --  달돈 · 달가루 · 퀘스트 물건에는 붙지 않는다(sim/room.luau의 lootFor). 주간 보스의 이름 붙은 장비에는 파티에서 가장 높은 사람의 이 배율이 붙는다(sim/weekly.luau의 roll — 2026-10-27)

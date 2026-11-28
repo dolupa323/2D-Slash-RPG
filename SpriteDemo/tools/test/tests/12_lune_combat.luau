@@ -79,6 +79,14 @@ for kind, m in COMBAT.mobs do
 		expect(CHARS.chars[m.sprite] ~= nil, "기믹 물건의 그림 " .. kind)
 		continue
 	end
+	if kind == "guildtree" then
+		-- 길드 보스 「숲의 수호목」(2026-11-24 저녁 — 공방 design/guildwar.js): 피해를 재는 과녁이다 — 움직이지도 치지도 않고, 방에 처음부터 서 있고, 쓰러지지 않는다.
+		--  그래서 대기 · 맞음 그림만 있다(달리기 · 공격 · 나타남 · 쓰러짐 그림이 없다 — 화면 client/lune/mobsView.luau는 없는 동작을 대기 그림으로 그린다). 방의 셈은 204_lune_guild_war.luau가 본다
+		local c = CHARS.chars[m.sprite].clips
+		expect(c.idle ~= nil and c.hit ~= nil, "수호목의 대기 · 맞음 그림")
+		expect(m.speed == 0 and m.see == 0 and m.chase == 0 and m.atk.reach == 0 and m.atk.mul == 0, "수호목은 움직이지도 치지도 않는다")
+		continue
+	end
 	local clip = CHARS.chars[COMBAT.mobs[kind].sprite].clips.atk
 	expect(clip ~= nil, "졸개 공격 동작 " .. kind)
 	expect(m.atk.windup < m.atk.time and m.atk.time > 0, "졸개가 치는 때 " .. kind)
@@ -169,7 +177,7 @@ eq(Hero.gainXp(top, need150 * 0.5), 1, "남은 절반을 채우면 151")
 eq(top.level, N.MAX_LEVEL + 1, "Lv.151")
 -- Lv.150 → 200의 곡선(2026-11-11 사용자: "다시 정상궤도로 … 최대한의 효율로 24시간 사냥한다고 했을때 200달성이 3개월정도"): 공방 jobs.js XP_TOP과 같은 셈 · 커지기만 한다 · 합
 -- (2026-11-11 저녁 — 윤슬 호수가 Lv.150~160 사냥터가 되어 가장 높은 사냥터가 Lv.160: 3개월을 지키려고 first 1억 → 1억 5,500만)
-eq(N.xpNeed(N.MAX_LEVEL), 155000000, "Lv.150 한 레벨 = 1억 5,500만(공방 jobs.js XP_TOP.first)")
+eq(N.xpNeed(N.MAX_LEVEL), 131750000, "Lv.150 한 레벨 = 1억 5,500만(공방 jobs.js XP_TOP.first) x 0.85(2026-11-25 Lv.120 ~ 159 요구량 15% 줄임) = 1억 3,175만")
 expect(N.xpNeed(N.MAX_LEVEL) > N.xpNeed(N.MAX_LEVEL - 1), "Lv.150이 Lv.149보다 크다(곡선이 이어진다)")
 local sum, grows = 0, true
 for L = N.MAX_LEVEL, N.LEVEL_CAP - 1 do
@@ -179,12 +187,16 @@ for L = N.MAX_LEVEL, N.LEVEL_CAP - 1 do
 	end
 end
 expect(grows, "Lv.150 ~ 199의 한 레벨이 커지기만 한다")
-expect(sum > 3.8e11 and sum < 4.2e11, ("Lv.150 → 200의 합 약 4,000억(Lv.160 달그림자 심연에서 최대 효율 하루 약 44.9억 x 89일) — %d"):format(sum))
-eq(N.xpNeed(199), math.floor(1.55e8 * 1.122 ^ 49 + 0.5), "Lv.199 = first x ratio^49(공방 numbers.js xpTop과 같은 셈)")
--- 레벨 차이: 내 레벨은 150까지만 센다(몬스터가 Lv.150에서 끝난다 — 그러지 않으면 Lv.171부터 어디서든 10%)
-eq(N.xpRate(199, 150), 100, "Lv.199가 Lv.150 몬스터를 잡아도 100%")
-eq(N.xpRate(199, 148), 100, "Lv.199가 Lv.148(틈새 회랑)을 잡아도 100%")
-eq(N.xpRate(199, 130), 50, "Lv.199가 Lv.130을 잡으면 150과 130의 차이 20 = 50%")
+-- (2026-11-27 — 6지역 백석 도성(Lv.160~170)을 열어 가장 높은 사냥터가 Lv.170: 3개월을 지키려고 ratio 1.122 → 1.136 · first는 그대로)
+expect(sum > 6.4e11 and sum < 7.0e11, ("Lv.150 → 200의 합 약 6,680억(Lv.169 대영주 궁 외벽에서 최대 효율 하루 약 74.1억 x 90일) — %d"):format(sum))
+eq(N.xpNeed(199), math.floor(1.55e8 * 1.136 ^ 49 + 0.5), "Lv.199 = first x ratio^49(공방 numbers.js xpTop과 같은 셈)")
+-- 레벨 차이: 내 레벨은 XP_GAP_TOP(열린 사냥터의 가장 높은 몬스터 레벨 — 2026-11-27부터 170 · 그 전 150)까지만 센다(그 위의 몬스터가 없다 — 그러지 않으면 높은 레벨은 어디서든 10%)
+eq(req("ReplicatedStorage/shared/lune/data/numbers.generated").XP_GAP_TOP, 170, "XP_GAP_TOP = 170(6지역 끝 — 공방 jobs.js)")
+eq(N.xpRate(199, 170), 100, "Lv.199가 Lv.170(6지역 끝)을 잡아도 100%")
+eq(N.xpRate(170, 169), 100, "Lv.170이 Lv.169(대영주 궁 외벽)를 잡으면 100%(그 전에는 150으로 쳐서 차이 19 = 55%)")
+eq(N.xpRate(199, 160), 100, "Lv.199가 Lv.160(윤슬 호수 끝)을 잡으면 170과 160의 차이 10 = 100%")
+eq(N.xpRate(199, 150), 50, "Lv.199가 Lv.150을 잡으면 170과 150의 차이 20 = 50%")
+eq(N.xpRate(150, 170), 50, "Lv.150이 Lv.170을 잡으면 차이 20 = 50%")
 eq(N.xpRate(120, 150), 10, "Lv.150 아래는 그대로(Lv.120이 Lv.150을 잡으면 차이 30 → 10%)")
 Hero.gainXp(top, sum * 2)
 eq(top.level, N.LEVEL_CAP, "만렙 200에서 멈춘다")
@@ -205,6 +217,9 @@ for _, class in CLASSES.order do
 			if sk.type == "form" then
 				-- 변신(리퍼의 사신화 — 2026-10-31 게이지 직업: 1차부터 · 버프로 건다)
 				expect(COMBAT.buffs[sk.id] ~= nil and COMBAT.buffs[sk.id].who == class and COMBAT.buffs[sk.id].max == sk.max, "변신의 버프 수치 " .. sk.id)
+			elseif sk.type == "crystal" then
+				-- 무니의 달 수정(2026-11-23 — 처음부터 주는 설치: 놓는 것의 수치)
+				expect(COMBAT.placed[sk.id] ~= nil and COMBAT.placed[sk.id].who == class and COMBAT.placed[sk.id].max == sk.max, "달 수정의 수치 " .. sk.id)
 			else
 				expect(COMBAT.skills[sk.id] ~= nil and COMBAT.skills[sk.id].who == class, "그 기술의 싸움 수치 " .. sk.id)
 				eq(COMBAT.skills[sk.id].max, sk.max, "마스터 레벨이 설계와 같다 " .. sk.id)
@@ -213,7 +228,8 @@ for _, class in CLASSES.order do
 			eq(Hero.skillLevel(fresh, sk.id), 0, "나머지는 배우지 않은 채로 " .. sk.id)
 		end
 	end
-	eq(started, if class == "reaper" then 4 else 3, "사냥기 · 보스기 · 이동기(리퍼는 사신화까지) " .. class)
+	eq(started, if class == "reaper" or class == "mooni" then 4 else 3, -- (mooni: + mn_crystal, 2026-11-23)
+		 "사냥기 · 보스기 · 이동기(리퍼는 사신화까지) " .. class)
 	eq(math.floor(Hero.attackBase(fresh) * 1.025 + 0.5), startPower[class], "Lv.1의 전투력(처음 차림) " .. class)
 end
 -- 스킬 레벨의 세기: 공방의 식과 같다
@@ -812,5 +828,6 @@ do
 	local back = Hero.unpack(9, data)
 	eq(back.level, 51, "넘친 경험치로 들어올 때 Lv.51")
 	eq(back.xp, 10, "남은 경험치 10")
-	expect(math.abs(N.xpNeed(149) - math.floor(N.killsAt(149) * N.mobXp(149) * 0.8 + 0.5)) < 1, "Lv.149의 필요 경험치 = 그 전의 0.8배")
+	expect(math.abs(N.xpNeed(149) - math.floor(N.killsAt(149) * N.mobXp(149) * 0.8 * 0.85 + 0.5)) < 1, "Lv.149의 필요 경험치 = 그 전의 0.8배 x 0.85(2026-11-25)")
+	expect(math.abs(N.xpNeed(119) - math.floor(N.killsAt(119) * N.mobXp(119) * 0.8 * 0.75 + 0.5)) < 1 and N.xpCut(119) == 0.75 and N.xpCut(120) == 0.85 and N.xpCut(159) == 0.85 and N.xpCut(160) == 1, "경험치 요구량: Lv.119까지 x 0.75 · 120 ~ 159 x 0.85 · 160부터 그대로(2026-11-25)")
 end

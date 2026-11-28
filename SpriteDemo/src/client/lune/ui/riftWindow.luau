@@ -24,6 +24,7 @@ function RiftWindow.size(): (number, number)
 end
 
 -- 단계의 몬스터들: 「수정싹 그루터기 · 수정 달팽이 · 이끼 두꺼비 · 정예 수정 거미」
+RiftWindow.MORE = " 외 {n}가지" -- 다 못 적은 이름의 수(영문 「 +n more」 — 사전에 있는 틀)
 function RiftWindow.mobsText(t): string
 	local names = {}
 	for i, kind in t.kinds do
@@ -32,6 +33,31 @@ function RiftWindow.mobsText(t): string
 		table.insert(names, if i == #t.kinds then D.elite.name .. " " .. name else name)
 	end
 	return table.concat(names, " · ")
+end
+
+-- 몬스터 이름 줄을 창의 폭에 맞춘다(2026-11-24 영문 — 「Young Geode Golem · Drifting Censer · Bellkeeper · Elite Young Geode Golem」이 320점을 넘어 정예의 이름이 잘렸다):
+--  넘으면 정예(마지막) 앞의 이름부터 빼고 뺀 수를 적는다(「A · B · Elite C +1 more」). 한국어 이름은 모두 한 줄에 든다 — 달라지는 것이 없다
+function RiftWindow.mobsShown(t, width: number): string
+	local text = RiftWindow.mobsText(t)
+	if Ui.measure(text) <= width then
+		return text
+	end
+	local Lang = require(game:GetService("ReplicatedStorage").shared.lune.lang)
+	local names = {}
+	for _, n in string.split(text, " · ") do
+		table.insert(names, Lang.t(n))
+	end
+	local elite = table.remove(names)
+	local out, extra = text, 0
+	while #names > 1 do
+		table.remove(names)
+		extra += 1
+		out = table.concat(names, " · ") .. " · " .. elite .. Lang.t(Format.fill(RiftWindow.MORE, { n = extra }))
+		if Ui.measure(out) <= width then
+			break
+		end
+	end
+	return out
 end
 
 function RiftWindow.build(body: Frame, ctx, w: number, _h: number)
@@ -59,7 +85,7 @@ function RiftWindow.build(body: Frame, ctx, w: number, _h: number)
 			entering = false
 		end, { main = true })
 		local my = by + Ui.M.button + 3
-		Ui.text(body, RiftWindow.mobsText(t), 0, my, w, { color = C.dim })
+		Ui.text(body, RiftWindow.mobsShown(t, w), 0, my, w, { color = C.dim })
 		local py = my + 16
 		-- 완료 보상: 경험치 · [달돈] · [달가루] · 장비 n%
 		local xpText = ("%s %s"):format(XP, Format.short(t.pay.xp))

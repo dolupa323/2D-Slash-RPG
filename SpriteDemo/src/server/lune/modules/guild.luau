@@ -1,0 +1,1107 @@
+-- 길드의 서버(2026-11-24 사용자: "우리 길드시스템도 도입되어야하고 길드 하우스도 만들수있게하고 , 기존 ui 나 시스템과 충돌나서 고장나는일 없어야하고").
+--  셈 = shared/lune/sim/guild.luau(문서를 고치는 tx… · 화면의 꼴). 여기는 저장소 · 돈 · 알림 · 같은 서버의 초대를 잇는다. world.luau에는 이음매만 있다(World.start 안 — 맨 위 지역 변수를 더하지 않는다).
+--  저장소: 길드마다 문서 하나(열쇠 g_<번호>) + 길드 이름 장부(열쇠 n_<이름>) — 모두 UpdateAsync(여러 서버가 같이 쓴다). Store.guildRead · guildUpdate가 없으면(시험의 가짜 저장소) 이 파일의 메모리에 둔다.
+--  캐릭터에는 든 길드의 번호 · 이름만 적어 둔다(hero.guild · hero.gname — 이름표에 바로 쓴다). 기준은 문서다: 들어올 때 · 5분마다 문서와 맞춰 본다(다른 서버에서 내보내졌거나 해체됐으면 여기서 풀린다).
+--  돈(달돈): 먼저 빼고 → 문서에 쓰고 → 안 됐으면 돌려준다 → 됐으면 바로 저장(경매장에서 사는 차례와 같다). 그동안 s.guildBusy(나가기가 기다린다 — world.luau).
+--  1차에 없는 것: 다른 서버에 있는 사람 초대 · 서버를 넘는 채팅과 접속 표시 · 길드 레벨 · 스킬 · 창고(LUNE_PLAN S500).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local lune = ReplicatedStorage.shared.lune
+local Sim = require(lune.sim.guild)
+local Rank = require(lune.sim.rank)
+local Account = require(lune.sim.account)
+local Store = require(script.Parent.store)
+
+local RULE, WHY, WORDS = Sim.RULE, Sim.DATA.why, Sim.DATA.words
+local TOPIC = "LuneGuild"
+local CACHE = 20 -- 문서를 다시 읽지 않는 시간(초)
+local CHECK = 300 -- 캐릭터에 적힌 길드를 문서와 맞춰 보는 간격(초)
+
+local Guild = {}
+local hooks = nil
+local cache = {} -- [길드 번호] = { doc = 문서 | false(없다), at }
+local asks = {} -- [받은 사람의 번호] = { gid, guild 이름, from 초대한 사람의 번호, by 그 사람의 열쇠, name 그 사람의 이름, at }
+local mem = {} -- 저장소 함수가 없을 때(시험)
+Guild.houses = {} -- [길드 번호] = 그 길드 하우스의 방 열쇠(이 서버에서 — world.luau가 짓는다)
+
+-- ---------- 저장소 ----------
+local function read(key: string, fresh: boolean?): (boolean, any)
+	if Store.guildRead then
+		return Store.guildRead(key, fresh)
+	end
+	return true, mem[key]
+end
+local function update(key: string, fn): (boolean, any, any, any)
+	if Store.guildUpdate then
+		return Store.guildUpdate(key, fn)
+	end
+	local new, a, b = fn(mem[key])
+	if new ~= nil then
+		mem[key] = new
+	end
+	return true, a, b, mem[key]
+end
+Guild.memory = mem
+
+local function now(): number
+	return hooks.clock()
+end
+local function keyOf(s): string
+	return Rank.charKey(s.player.UserId, s.cid)
+end
+local function cardOf(s)
+	return Sim.card(s.name, s.hero.class, s.hero.level)
+end
+local function remember(id: string, doc)
+	cache[id] = { doc = Sim.clean(doc) or false, at = os.clock() }
+end
+-- 길드의 문서(없으면 nil). 돌려주는 것: 읽었는가, 문서
+local function fetch(id: string, fresh: boolean?): (boolean, any)
+	local c = cache[id]
+	if c and not fresh and os.clock() - c.at < CACHE then
+		return true, c.doc or nil
+	end
+	local ok, doc = read("g_" .. id, fresh)
+	if not ok then
+		return false, nil
+	end
+	remember(id, doc)
+	return true, cache[id].doc or nil
+end
+
+-- 다른 서버에 「그 길드가 바뀌었다」고 알린다(받은 서버는 문서를 다시 읽는다)
+local sentAt = {} -- [길드 번호] = 이 서버가 소식을 보낸 때(그 소식은 이 서버에도 돌아온다 — 방금 쓴 문서를 버리지 않게 건너뛴다)
+local function publish(id: string)
+	sentAt[id] = os.clock()
+	task.spawn(function()
+		pcall(function()
+			game:GetService("MessagingService"):PublishAsync(TOPIC, { g = id })
+		end)
+	end)
+end
+-- 가입 신청을 받거나 거절했다(2026-11-25): 그 사람이 있는 서버가 바로 알게 — u = 그 사람의 번호
+local function publishTo(id: string, uid: number)
+	sentAt[id] = os.clock()
+	task.spawn(function()
+		pcall(function()
+			game:GetService("MessagingService"):PublishAsync(TOPIC, { g = id, u = uid })
+		end)
+	end)
+end
+-- 가입 신청의 문서 다루기(2026-11-25 — 아래 「가입 신청」 머리말)
+local function lowerName(name: any): string?
+	return if typeof(name) == "string" and #name <= 48 then Account.nameKey(name) else nil
+end
+local function cleanApps(old)
+	local out = { list = {} }
+	if typeof(old) == "table" and typeof(old.list) == "table" then
+		for k, v in old.list do
+			if typeof(k) == "string" and #k <= 40 and typeof(v) == "table" and typeof(v.u) == "number" and typeof(v.n) == "string" and typeof(v.at) == "number" then
+				out.list[k] = { u = v.u, n = v.n, c = if typeof(v.c) == "string" then v.c else "axion", l = if typeof(v.l) == "number" then v.l else 1, at = v.at }
+			end
+		end
+	end
+	return out
+end
+local function liveApps(apps, at: number)
+	for k, v in apps.list do
+		if at - v.at > (RULE.applyLife or 604800) then
+			apps.list[k] = nil
+		end
+	end
+	return apps
+end
+-- 그 길드의 신청 하나를 지운다(없으면 그대로)
+local function dropApp(gid: string, key: string)
+	update("a_" .. gid, function(old)
+		local a = cleanApps(old)
+		if not a.list[key] then
+			return nil, true
+		end
+		a.list[key] = nil
+		return a, true
+	end)
+end
+-- 내가 넣은 신청을 거둔다(다른 길드에 들어가거나 · 만들거나 · 다른 길드에 신청할 때)
+local function dropMine(s)
+	local ap = s.hero.gapply
+	if ap then
+		s.hero.gapply = nil
+		s.dirty = true
+		pcall(dropApp, ap.g, keyOf(s))
+		publish(ap.g)
+	end
+end
+Guild.dropMine = dropMine
+
+
+-- 이 서버에 지금 있는 그 길드의 사람들
+local function membersHere(id: string)
+	local out = {}
+	for _, s in hooks.sessions() do
+		if s.hero and s.cid and s.hero.guild == id then
+			table.insert(out, s)
+		end
+	end
+	return out
+end
+local function note(s, text: string, ok: boolean?)
+	hooks.fire("ItemDone", s.player, { action = "guild", ok = ok ~= false, why = text })
+end
+-- 그 길드의 이 서버 사람들에게: 창을 다시 읽어라
+local function ping(id: string)
+	for _, s in membersHere(id) do
+		hooks.fire("GuildPing", s.player)
+	end
+end
+
+-- 캐릭터에 길드를 적는다 / 지운다 → 내 화면 · 방 사람들의 이름표
+local function setTag(s, doc)
+	local h = s.hero
+	local id, name = if doc then doc.id else nil, if doc then doc.name else nil
+	if h.guild == id and h.gname == name then
+		return
+	end
+	h.guild, h.gname = id, name
+	s.dirty = true
+	s.guildSeen = os.clock()
+	hooks.sendSelf(s)
+	if s.scene then
+		hooks.sendWho(s.scene)
+	end
+end
+-- 길드에서 빠졌다(나감 · 내보내짐 · 해체): 이름표를 지우고 · 길드 하우스 안이면 밖으로
+--  다시 가입하기까지(2026-11-24 밤 — 사용자: "길드 추방당하거나 길드 탈퇴하면 24시간 뒤에 길드가입할수있게"): 빠진 때를 캐릭터에 적는다(h.gout).
+--   doc = 내가 빠져 있던 것을 뒤늦게 안 그 길드의 문서(다른 서버에서 · 접속해 있지 않을 때 내보내졌다) — 그 기록(log)에서 나를 내보낸 때를 찾아 그때로 적는다(늦게 알았다고 더 기다리지 않게)
+local function outAt(doc, name: string): number?
+	local log = typeof(doc) == "table" and doc.log
+	if typeof(log) ~= "table" then
+		return nil
+	end
+	for i = #log, 1, -1 do
+		local e = log[i]
+		if typeof(e) == "table" and (e.k == "kick" or e.k == "left") and e.a == name and typeof(e.t) == "number" then
+			return e.t
+		end
+	end
+	return nil
+end
+local function drop(s, text: string?, doc: any?)
+	local was = s.hero.guild
+	if was then
+		local at = outAt(doc, s.name or "")
+		s.hero.gout = math.min(now(), at or now())
+		s.dirty = true
+	end
+	setTag(s, nil)
+	if was and hooks.leaveHouse then
+		hooks.leaveHouse(s, was)
+	end
+	if text then
+		note(s, text)
+	end
+end
+
+-- 다시 가입하기까지 남은 초(없으면 0) · 그 까닭의 글
+local function rejoinLeft(h): number
+	if typeof(h.gout) ~= "number" or not RULE.rejoin then
+		return 0
+	end
+	return math.max(0, h.gout + RULE.rejoin - now())
+end
+Guild.rejoinLeft = rejoinLeft
+local function rejoinText(left: number): string
+	local minutes = math.ceil(left / 60)
+	return (string.gsub(string.gsub(WHY.rejoin, "{a}", tostring(minutes // 60)), "{b}", tostring(minutes % 60)))
+end
+
+function Guild.sameGuild(a: number, b: number): boolean
+	local sa, sb = hooks.byUser(a), hooks.byUser(b)
+	return sa ~= nil and sb ~= nil and sa.hero ~= nil and sb.hero ~= nil and sa.hero.guild ~= nil and sa.hero.guild == sb.hero.guild
+end
+
+-- ---------- 화면에 보내는 것 ----------
+local function viewOf(s, fresh: boolean?)
+	local h = s.hero
+	local out = { guild = false, rule = RULE, ask = false, money = h.money }
+	local ask = asks[s.player.UserId]
+	if ask and now() - ask.at <= RULE.askLife then
+		out.ask = { name = ask.name, guild = ask.guild }
+	end
+	if h.guild then
+		local ok, doc = fetch(h.guild, fresh)
+		if ok and doc and doc.members[keyOf(s)] then
+			local online = {}
+			for _, o in membersHere(doc.id) do
+				online[keyOf(o)] = true
+			end
+			out.guild = Sim.view(doc, keyOf(s), online)
+		elseif ok then
+			drop(s, WORDS.kicked, doc) -- 문서에 내가 없다(다른 서버에서 내보내졌거나 해체됐다)
+		else
+			out.fail = true
+		end
+	end
+	-- 초대할 수 있는 사람: 이 서버에 있고 · 길드가 없고 · 레벨이 되는 사람
+	if out.guild and out.guild.can.invite then
+		local who = {}
+		for _, o in hooks.sessions() do
+			if o ~= s and o.hero and o.cid and not o.guest and o.name ~= "" and not o.hero.guild and o.hero.level >= RULE.from and rejoinLeft(o.hero) <= 0 then
+				table.insert(who, { id = o.player.UserId, name = o.name, class = o.hero.class, level = o.hero.level })
+			end
+		end
+		table.sort(who, function(a, b)
+			return a.name < b.name
+		end)
+		out.who = who
+	end
+	if not h.guild then
+		out.rejoin = rejoinLeft(h) -- 다시 가입하기까지 남은 초(0 = 지금 된다 — 2026-11-24 밤 · 위에서 방금 빠진 것을 알았을 때도)
+		out.apply = if h.gapply then { gid = h.gapply.g, name = h.gapply.n } else false -- 가입 신청 중인 길드(2026-11-25)
+		out.found = s.gfound or false -- 찾은 길드의 카드
+		out.checked = s.gchecked or false -- 중복 확인을 통과한 이름(「길드 만들기」는 이 이름일 때만)
+	end
+	-- 받은 가입 신청(2026-11-25 — 초대할 수 있는 직위에게만): 오래된 것부터
+	if out.guild and out.guild.can.invite then
+		local got, v = read("a_" .. h.guild)
+		local apps = {}
+		if got then
+			local a = cleanApps(v)
+			for k, e in a.list do
+				if now() - e.at <= (RULE.applyLife or 604800) then
+					table.insert(apps, { key = k, name = e.n, class = e.c, level = e.l, at = e.at })
+				end
+			end
+		end
+		table.sort(apps, function(x, y)
+			return x.at < y.at
+		end)
+		out.apps = apps
+	end
+	return out
+end
+
+local function reply(s, ok: boolean, why: string?, fresh: boolean?)
+	return { ok = ok, why = why, view = viewOf(s, fresh) }
+end
+
+-- 돈을 먼저 빼고 일을 한다. work() → 됐는가, 까닭. 안 됐으면 돌려준다 · 됐으면 바로 저장
+local function pay(s, cost: number, what: string, work): (boolean, string?)
+	local h = s.hero
+	if h.money < cost then
+		return false, WHY.money
+	end
+	s.guildBusy = true
+	h.money -= cost
+	s.dirty = true
+	local ok, done, why = pcall(work)
+	if not ok or not done then
+		h.money += cost
+		s.dirty = true
+		s.guildBusy = nil
+		return false, if ok then (why or WHY.fail) else WHY.fail
+	end
+	if hooks.spent then
+		hooks.spent(s, what, cost)
+	end
+	hooks.saveNow(s)
+	s.guildBusy = nil
+	return true, nil
+end
+
+-- ---------- 요청 ----------
+local function create(s, name: any)
+	local h = s.hero
+	if s.guest then
+		return false, WHY.busy
+	elseif h.guild then
+		return false, WHY.have
+	elseif h.level < RULE.from then
+		return false, (string.gsub(WHY.level, "{n}", tostring(RULE.from)))
+	elseif not hooks.nearClerk(s) then
+		return false, WHY.far
+	end
+	if typeof(name) ~= "string" or s.gchecked ~= name then
+		return false, WHY.needCheck -- 「중복 확인」을 통과한 이름만(2026-11-25 사용자 "길드이름도 닉네임처럼 중복확인을 누르고 통과되면 만들수있게 해야하고 운영자 사칭성 길드이름은 사용할수 없어야해 닉네임이랑 똑같아")
+	end
+	local shape, whyName = Account.nameOk(name)
+	if not shape then
+		return false, whyName or WHY.name
+	end
+	local asked, clean = hooks.filtered(name, s.player.UserId)
+	if not asked then
+		return false, WHY.later -- (닉네임과 같다 — 물어보지 못하면 잠시 뒤에 · 그 전: 그냥 지나갔다)
+	elseif not clean then
+		return false, WHY.name
+	end
+	local nameKey = "n_" .. Account.nameKey(name)
+	local id = ("%d_%d"):format(s.player.UserId, now())
+	local key, card, at = keyOf(s), cardOf(s), now()
+	local made = nil
+	local ok, why = pay(s, RULE.cost, "GuildCreate", function()
+		-- 이름 장부: 비어 있을 때만 적는다(먼저 적은 길드의 것)
+		local answered, claimed = update(nameKey, function(old)
+			if typeof(old) == "table" and old.g and old.g ~= id then
+				return nil, false
+			end
+			return { g = id, at = at }, true
+		end)
+		if not answered then
+			return false, WHY.fail
+		elseif not claimed then
+			return false, WHY.taken
+		end
+		local wrote, done, w, doc = update("g_" .. id, function(old)
+			return Sim.txCreate(old, id, name, key, card, at)
+		end)
+		if not wrote or not done then
+			update(nameKey, function(old) -- 이름을 돌려놓는다
+				if typeof(old) == "table" and old.g == id then
+					return { g = false, at = at }, true
+				end
+				return nil, true
+			end)
+			return false, if wrote then w else WHY.fail
+		end
+		made = doc
+		return true
+	end)
+	if not ok then
+		return false, why
+	end
+	remember(id, made)
+	s.gchecked = nil
+	dropMine(s) -- (넣어 둔 가입 신청은 거둔다 — 2026-11-25)
+	setTag(s, made)
+	return true, (string.gsub(WORDS.made, "{name}", name))
+end
+
+local function invite(s, target: any)
+	local h = s.hero
+	if not h.guild then
+		return false, WHY.none
+	end
+	local ok, doc = fetch(h.guild)
+	if not ok or not doc then
+		return false, WHY.fail
+	elseif not Sim.can(doc, keyOf(s), "invite") then
+		return false, WHY.noRight
+	elseif Sim.count(doc) >= RULE.max then
+		return false, WHY.full
+	end
+	local o = if typeof(target) == "number" then hooks.byUser(target) else nil
+	if not o or not o.hero or not o.cid or o.guest or o.name == "" then
+		return false, WHY.here
+	elseif o.hero.guild then
+		return false, WHY.inGuild
+	elseif o.hero.level < RULE.from then
+		return false, WHY.lowLv
+	elseif rejoinLeft(o.hero) > 0 then
+		return false, WHY.rejoinOther
+	end
+	local at = now()
+	local old = asks[target]
+	if old and at - old.at <= RULE.askLife then
+		return false, WHY.asked
+	end
+	s.guildWait = s.guildWait or {}
+	if (s.guildWait[target] or 0) > at then
+		return false, WHY.wait
+	end
+	asks[target] = { gid = doc.id, guild = doc.name, from = s.player.UserId, by = keyOf(s), name = s.name, at = at }
+	hooks.fire("GuildAsk", o.player, { name = s.name, guild = doc.name })
+	return true, WORDS.invited
+end
+
+local function accept(s)
+	local uid = s.player.UserId
+	local ask = asks[uid]
+	if not ask or now() - ask.at > RULE.askLife then
+		asks[uid] = nil
+		return false, WHY.noAsk
+	elseif s.hero.guild then
+		asks[uid] = nil
+		return false, WHY.have
+	elseif rejoinLeft(s.hero) > 0 then
+		asks[uid] = nil
+		hooks.fire("GuildAsk", s.player, { name = false })
+		return false, rejoinText(rejoinLeft(s.hero))
+	end
+	asks[uid] = nil
+	hooks.fire("GuildAsk", s.player, { name = false })
+	local key, card, at = keyOf(s), cardOf(s), now()
+	local wrote, done, why, doc = update("g_" .. ask.gid, function(old)
+		return Sim.txJoin(old, key, card, ask.by, at)
+	end)
+	if not wrote then
+		return false, WHY.fail
+	elseif not done then
+		return false, why
+	end
+	remember(ask.gid, doc)
+	dropMine(s) -- (넣어 둔 가입 신청은 거둔다 — 2026-11-25: 두 길드에 들지 않게)
+	setTag(s, Sim.clean(doc))
+	hooks.saveNow(s)
+	publish(ask.gid)
+	ping(ask.gid)
+	return true, (string.gsub(WORDS.joined, "{name}", ask.guild))
+end
+
+local function decline(s)
+	local uid = s.player.UserId
+	local ask = asks[uid]
+	asks[uid] = nil
+	hooks.fire("GuildAsk", s.player, { name = false })
+	local from = ask and hooks.byUser(ask.from)
+	if from then
+		from.guildWait = from.guildWait or {}
+		from.guildWait[uid] = now() + RULE.again
+		note(from, WORDS.declined, false)
+	end
+	return true, nil
+end
+
+-- 길드의 문서를 고치는 일 하나(나가기 · 내보내기 · 직위 · 넘기기 · 공지): fn(old) = 그 tx. 됐으면 문서를 기억하고 알린다
+local function change(s, fn): (boolean, string?, any)
+	local id = s.hero.guild
+	if not id then
+		return false, WHY.none, nil
+	end
+	local wrote, done, why, doc = update("g_" .. id, fn)
+	if not wrote then
+		return false, WHY.fail, nil
+	elseif not done then
+		return false, why, nil
+	end
+	remember(id, doc)
+	publish(id)
+	return true, why, doc
+end
+
+local function freeName(doc, at: number)
+	update("n_" .. Account.nameKey(doc.name), function(old)
+		if typeof(old) == "table" and old.g == doc.id then
+			return { g = false, at = at }, true
+		end
+		return nil, true
+	end)
+end
+
+local function leave(s)
+	local id, key, at = s.hero.guild, keyOf(s), now()
+	local ok, why, doc = change(s, function(old)
+		return Sim.txLeave(old, key, at)
+	end)
+	if not ok then
+		return false, why
+	end
+	if why == "gone" and typeof(doc) == "table" then
+		freeName(doc, at) -- 혼자 남은 길드장이 나갔다 = 해체: 이름을 돌려놓는다
+		Guild.houses[id] = nil
+	end
+	drop(s, nil)
+	hooks.saveNow(s)
+	ping(id)
+	return true, if why == "gone" then WORDS.disbanded else WORDS.left
+end
+
+-- 대상(열쇠)의 이 서버 세션
+local function sessionOfKey(id: string, key: string)
+	for _, o in membersHere(id) do
+		if keyOf(o) == key then
+			return o
+		end
+	end
+	return nil
+end
+
+local function kick(s, target: any)
+	if typeof(target) ~= "string" then
+		return false, WHY.noRight
+	end
+	local id, key, at = s.hero.guild, keyOf(s), now()
+	local ok, why = change(s, function(old)
+		return Sim.txKick(old, key, target, at)
+	end)
+	if not ok then
+		return false, why
+	end
+	local o = sessionOfKey(id, target)
+	if o then
+		drop(o, WORDS.kicked)
+		hooks.saveNow(o)
+	end
+	ping(id)
+	return true, nil
+end
+
+local function role(s, target: any, to: any)
+	if typeof(target) ~= "string" or typeof(to) ~= "string" then
+		return false, WHY.noRight
+	end
+	local id, key, at = s.hero.guild, keyOf(s), now()
+	local ok, why = change(s, function(old)
+		return Sim.txRole(old, key, target, to, at)
+	end)
+	if ok then
+		ping(id)
+	end
+	return ok, why
+end
+
+local function master(s, target: any)
+	if typeof(target) ~= "string" then
+		return false, WHY.noRight
+	end
+	local id, key, at = s.hero.guild, keyOf(s), now()
+	local ok, why = change(s, function(old)
+		return Sim.txMaster(old, key, target, at)
+	end)
+	if ok then
+		ping(id)
+	end
+	return ok, why
+end
+
+local function notice(s, text: any)
+	if typeof(text) ~= "string" then
+		return false, WHY.long
+	end
+	text = string.gsub(text, "[%c]", " ")
+	local len = utf8.len(text)
+	if not len or len > RULE.notice or #text > RULE.notice * 4 then
+		return false, WHY.long
+	end
+	if text ~= "" then
+		local asked, clean = hooks.filtered(text, s.player.UserId)
+		if asked and not clean then
+			return false, WHY.name
+		end
+	end
+	local id, key, at = s.hero.guild, keyOf(s), now()
+	local ok, why = change(s, function(old)
+		return Sim.txNotice(old, key, text, at)
+	end)
+	if ok then
+		ping(id)
+	end
+	return ok, why
+end
+
+-- 길드 하우스를 연다(길드장 · 다솜 앞에서 · 한 번)
+local function house(s)
+	local id = s.hero.guild
+	if not id then
+		return false, WHY.none
+	elseif not hooks.nearClerk(s) then
+		return false, WHY.far
+	end
+	local okRead, doc = fetch(id, true)
+	if not okRead or not doc then
+		return false, WHY.fail
+	elseif not Sim.can(doc, keyOf(s), "house") then
+		return false, WHY.noRight
+	elseif doc.house then
+		return false, WHY.houseHave
+	end
+	local key, at = keyOf(s), now()
+	local ok, why = pay(s, RULE.house, "GuildHouse", function()
+		local wrote, done, w, new = update("g_" .. id, function(old)
+			return Sim.txHouse(old, key, at)
+		end)
+		if not wrote then
+			return false, WHY.fail
+		elseif not done then
+			return false, w
+		end
+		remember(id, new)
+		return true
+	end)
+	if not ok then
+		return false, why
+	end
+	publish(id)
+	ping(id)
+	return true, WORDS.houseGot
+end
+
+-- 길드 하우스로 들어간다(길드원 — 마을이면 어디서든: 2026-11-24 사용자 "마을이라면 어디서든길드 탭을 통해서 길드하우스에 들어갈수 있어야해". 그 전: 다솜 앞에서만)
+local function enter(s)
+	local id = s.hero.guild
+	if not id then
+		return false, WHY.none
+	elseif hooks.inHouse and hooks.inHouse(s) then
+		return false, WHY.inHouse
+	elseif not hooks.inTown or not hooks.inTown(s) then
+		return false, WHY.town
+	end
+	local ok, doc = fetch(id)
+	if not ok or not doc then
+		return false, WHY.fail
+	elseif not doc.members[keyOf(s)] then
+		drop(s, WORDS.kicked, doc)
+		return false, WHY.none
+	elseif not doc.house then
+		return false, WHY.noHouse
+	elseif not hooks.enterHouse then
+		return false, WHY.noHouse
+	end
+	hooks.enterHouse(s, id)
+	return true, nil
+end
+
+
+-- ---------- 이름 중복 확인 · 길드 찾기 · 가입 신청(2026-11-25) ----------
+--  이름 확인(2026-11-25 사용자 "길드이름도 닉네임처럼 중복확인을 누르고 통과되면 만들수있게 해야하고 운영자 사칭성 길드이름은 사용할수 없어야해 닉네임이랑 똑같아"): 닉네임과 같은 셈 — 꼴 · 운영자 사칭 · 금지어(Account.nameOk) · 로블록스의 글 거르기(물어보지 못하면 「잠시 뒤에」) · 이름 장부(n_<이름>).
+--   통과한 이름을 세션에 적어 둔다(s.gchecked) — 「길드 만들기」는 그 이름일 때만 된다(만들 때 장부를 다시 본다).
+--  가입 신청(2026-11-25 사용자 "메이플처럼 길드가입하지않은 유저가 길드에 신청을 넣고 그걸 길드장이 수락하면 길드가입이 되는 형식이어야해 … 지금은 길드장이랑 신청하는유저가 동시에있어야 길드에 들어갈수있잖아"):
+--   신청 = 길드마다 문서 하나(a_<길드 번호> = { list = { [캐릭터 열쇠] = { u 사람 번호, n 이름, c 직업, l 레벨, at } } }) — 길드의 문서(g_)와 따로 둬서 옛 서버가 건드리지 않는다.
+--   캐릭터에는 신청한 길드를 적는다(hero.gapply) — 한 번에 한 길드(다른 길드에 신청하면 앞의 것을 거둔다). 신청이 남는 시간 RULE.applyLife · 한 길드에 RULE.applyMax까지(제가 정한 것).
+--   받기 · 거절 = 초대할 수 있는 직위(길드장 · 부길드장 — Sim.can "invite"). 받으면 길드의 문서에 넣고(txJoin) 신청을 지운다 → 그 사람이 어느 서버에 있든(접속해 있지 않아도)
+--   그 사람의 서버가 알게 되면(소식 · 5분마다의 확인 · 들어올 때) 이름표에 길드가 붙는다. 그 사이에 다른 길드에 들어갔으면(초대) 신청을 먼저 지워 둘 다에 들지 않게 한다.
+-- 이름 확인과 길드 찾기는 RULE.checkGap초에 한 번(장부 · 글 거르기를 마구 부르지 못하게)
+Guild.noGap = false -- (시험이 켠다 — 확인 사이의 틈을 건너뛴다)
+local function tooSoon(s): boolean
+	if Guild.noGap then
+		return false
+	end
+	local at = os.clock()
+	if s.gcheckAt and at - s.gcheckAt < (RULE.checkGap or 1.5) then
+		return true
+	end
+	s.gcheckAt = at
+	return false
+end
+local function checkName(s, name: any)
+	s.gchecked = nil
+	if typeof(name) ~= "string" or name == "" then
+		return false, WHY.name
+	elseif tooSoon(s) then
+		return false, WHY.busy
+	end
+	local shape, whyName = Account.nameOk(name)
+	if not shape then
+		return false, whyName or WHY.name
+	end
+	local asked, clean = hooks.filtered(name, s.player.UserId)
+	if not asked then
+		return false, WHY.later
+	elseif not clean then
+		return false, WHY.name
+	end
+	local ok, v = read("n_" .. Account.nameKey(name), true)
+	if not ok then
+		return false, WHY.fail
+	elseif typeof(v) == "table" and v.g then
+		return false, WHY.taken
+	end
+	s.gchecked = name
+	return true, WORDS.nameFree
+end
+-- 길드 찾기: 이름 그대로(대소문자는 가리지 않는다) → 그 길드의 카드
+local function find(s, name: any)
+	s.gfound = nil
+	local low = lowerName(name)
+	if not low or name == "" then
+		return false, WHY.notFound
+	elseif tooSoon(s) then
+		return false, WHY.busy
+	end
+	local ok, v = read("n_" .. low, true)
+	if not ok then
+		return false, WHY.fail
+	elseif typeof(v) ~= "table" or typeof(v.g) ~= "string" then
+		return false, WHY.notFound
+	end
+	local got, doc = fetch(v.g, true)
+	if not got then
+		return false, WHY.fail
+	elseif not doc then
+		return false, WHY.notFound
+	end
+	local m = doc.members[doc.master]
+	s.gfound = { gid = doc.id, name = doc.name, master = if m then m.n else "", n = Sim.count(doc), max = RULE.max, notice = doc.notice or "" }
+	return true, nil
+end
+local function apply(s, gid: any)
+	local h = s.hero
+	if s.guest or s.name == "" then
+		return false, WHY.busy
+	elseif h.guild then
+		return false, WHY.have
+	elseif h.level < RULE.from then
+		return false, (string.gsub(WHY.level, "{n}", tostring(RULE.from)))
+	elseif rejoinLeft(h) > 0 then
+		return false, rejoinText(rejoinLeft(h))
+	elseif typeof(gid) ~= "string" or #gid > 40 then
+		return false, WHY.notFound
+	elseif h.gapply and h.gapply.g == gid then
+		return false, WHY.applied
+	end
+	local ok, doc = fetch(gid, true)
+	if not ok then
+		return false, WHY.fail
+	elseif not doc then
+		return false, WHY.gone
+	elseif Sim.count(doc) >= RULE.max then
+		return false, WHY.full
+	end
+	local key, card, at = keyOf(s), cardOf(s), now()
+	local wrote, done, why = update("a_" .. gid, function(old)
+		local a = liveApps(cleanApps(old), at)
+		local n = 0
+		for _ in a.list do
+			n += 1
+		end
+		if not a.list[key] and n >= (RULE.applyMax or 30) then
+			return nil, false, WHY.appsFull
+		end
+		a.list[key] = { u = s.player.UserId, n = card.n, c = card.c, l = card.l, at = at }
+		return a, true
+	end)
+	if not wrote then
+		return false, WHY.fail
+	elseif not done then
+		return false, why
+	end
+	if h.gapply and h.gapply.g ~= gid then
+		local was = h.gapply.g
+		pcall(dropApp, was, key)
+		publish(was)
+	end
+	h.gapply = { g = gid, n = doc.name, at = at }
+	s.dirty = true
+	hooks.saveNow(s)
+	publish(gid)
+	ping(gid)
+	return true, (string.gsub(WORDS.appliedNote, "{name}", doc.name))
+end
+local function unapply(s)
+	if not s.hero.gapply then
+		return false, WHY.appGone
+	end
+	dropMine(s)
+	hooks.saveNow(s)
+	return true, WORDS.cancelled
+end
+-- 길드에서 받는다 · 거절한다(key = 신청한 캐릭터의 열쇠)
+local function judge(s, key: any, yes: boolean)
+	local h = s.hero
+	if not h.guild then
+		return false, WHY.none
+	elseif typeof(key) ~= "string" or #key > 40 then
+		return false, WHY.appGone
+	end
+	local gid = h.guild
+	local ok, doc = fetch(gid, true)
+	if not ok or not doc then
+		return false, WHY.fail
+	elseif not Sim.can(doc, keyOf(s), "invite") then
+		return false, WHY.noRight
+	elseif yes and Sim.count(doc) >= RULE.max then
+		return false, WHY.full
+	end
+	local at = now()
+	local took = nil
+	local wrote = update("a_" .. gid, function(old)
+		local a = liveApps(cleanApps(old), at)
+		took = a.list[key]
+		if not took then
+			return nil, true
+		end
+		a.list[key] = nil
+		return a, true
+	end)
+	if not wrote then
+		return false, WHY.fail
+	elseif not took then
+		return false, WHY.appGone
+	end
+	if not yes then
+		publishTo(gid, took.u)
+		return true, (string.gsub(WORDS.rejectedNote, "{name}", took.n))
+	end
+	local joined, done, why, new = update("g_" .. gid, function(old)
+		return Sim.txJoin(old, key, Sim.card(took.n, took.c, took.l), keyOf(s), at)
+	end)
+	if not joined or not done then
+		-- 넣지 못했다: 신청을 돌려놓는다
+		update("a_" .. gid, function(old)
+			local a = cleanApps(old)
+			a.list[key] = took
+			return a, true
+		end)
+		return false, if joined then why else WHY.fail
+	end
+	remember(gid, new)
+	publishTo(gid, took.u)
+	ping(gid)
+	local o = hooks.byUser(took.u)
+	if o then
+		o.gapplySeen = nil -- (같은 서버에 있다 — 다음 장에 바로 안다)
+	end
+	return true, (string.gsub(WORDS.approvedNote, "{name}", took.n))
+end
+-- 신청한 사람의 쪽: 그 길드가 나를 받았는가 · 거절했는가(들어올 때 · 소식을 받았을 때 · 5분마다 · 창을 열 때)
+local function applyCheck(s)
+	local h = s.hero
+	local ap = h.gapply
+	if not ap then
+		return
+	end
+	local key = keyOf(s)
+	if h.guild then -- 이미 다른 길드에 있다(그 사이 초대로): 신청한 길드가 나를 넣었으면 거기서 뺀다 · 신청을 지운다
+		if h.guild ~= ap.g then
+			update("g_" .. ap.g, function(old)
+				local d = Sim.clean(old)
+				if not d or not d.members[key] or d.master == key then
+					return nil, true
+				end
+				return Sim.txLeave(d, key, now())
+			end)
+			pcall(dropApp, ap.g, key)
+			publish(ap.g)
+		end
+		h.gapply = nil
+		s.dirty = true
+		return
+	end
+	local ok, doc = fetch(ap.g, true)
+	if not ok then
+		return
+	end
+	if doc and doc.members[key] then
+		h.gapply = nil
+		setTag(s, doc)
+		hooks.saveNow(s)
+		note(s, (string.gsub(WORDS.joined, "{name}", doc.name)))
+		ping(doc.id)
+		return
+	end
+	local got, v = read("a_" .. ap.g, true)
+	if got then
+		local a = cleanApps(v)
+		if not doc or not a.list[key] or now() - a.list[key].at > (RULE.applyLife or 604800) then
+			h.gapply = nil
+			s.dirty = true
+			hooks.sendSelf(s)
+			note(s, (string.gsub(WORDS.rejected, "{name}", ap.n)), false)
+		end
+	end
+end
+
+local ACTIONS = {
+	create = function(s, a)
+		return create(s, a)
+	end,
+	invite = function(s, a)
+		return invite(s, a)
+	end,
+	accept = accept,
+	decline = decline,
+	leave = leave,
+	kick = function(s, a)
+		return kick(s, a)
+	end,
+	role = function(s, a, b)
+		return role(s, a, b)
+	end,
+	master = function(s, a)
+		return master(s, a)
+	end,
+	notice = function(s, a)
+		return notice(s, a)
+	end,
+	house = house,
+	enter = enter,
+	-- 2026-11-25: 이름 중복 확인 · 길드 찾기 · 가입 신청 · 신청 취소 · 받기 · 거절
+	check = function(s, a)
+		return checkName(s, a)
+	end,
+	find = function(s, a)
+		return find(s, a)
+	end,
+	apply = function(s, a)
+		return apply(s, a)
+	end,
+	unapply = unapply,
+	approve = function(s, a)
+		return judge(s, a, true)
+	end,
+	reject = function(s, a)
+		return judge(s, a, false)
+	end,
+}
+
+-- 화면의 요청(packets의 Guild): action, a, b → { ok, why, view }
+function Guild.onRemote(s, action: any, a: any, b: any)
+	if not hooks or not s or not s.hero or not s.cid or not s.hero.alive then
+		return nil
+	end
+	if action == "view" then
+		if s.hero.gapply and not s.guildWork then
+			s.guildWork = true
+			pcall(applyCheck, s) -- (가입 신청 중이면 받아 줬는지 먼저 본다 — 2026-11-25)
+			s.guildWork = nil
+		end
+		return reply(s, true, nil, a == true)
+	end
+	local fn = if typeof(action) == "string" then ACTIONS[action] else nil
+	if not fn then
+		return nil
+	end
+	if s.guildBusy or s.guildWork then
+		return reply(s, false, WHY.busy)
+	end
+	s.guildWork = true
+	local ran, ok, why = pcall(fn, s, a, b)
+	s.guildWork = nil
+	if not ran then
+		warn("[lune] 길드 " .. tostring(action) .. ": " .. tostring(ok))
+		return reply(s, false, WHY.fail)
+	end
+	return reply(s, ok == true, why, ok == true)
+end
+
+-- 1초마다(world.luau의 stepSession): 캐릭터에 적힌 길드를 문서와 맞춰 본다(들어온 뒤 한 번 · 그 뒤 CHECK초마다) · 내 카드(이름 · 레벨)를 맞춘다
+function Guild.tick(s)
+	-- 가입 신청 중(2026-11-25): 들어온 뒤 한 번 · 그 뒤 CHECK초마다 · 받았다는 소식을 받으면 바로(gapplySeen = nil)
+	if hooks and s.hero and s.cid and s.hero.gapply and not s.guildChecking and not s.guildBusy and not s.guildWork
+		and (s.gapplySeen == nil or os.clock() - s.gapplySeen >= CHECK) then
+		s.gapplySeen = os.clock()
+		s.guildChecking = true
+		local cid = s.cid
+		task.spawn(function()
+			if s.cid == cid and s.hero then
+				pcall(applyCheck, s)
+			end
+			s.guildChecking = nil
+		end)
+		return
+	end
+	if not hooks or not s.hero or not s.cid or not s.hero.guild or s.guildChecking or s.guildBusy then
+		return
+	end
+	if s.guildSeen and os.clock() - s.guildSeen < CHECK then
+		return
+	end
+	s.guildChecking = true
+	local cid = s.cid
+	task.spawn(function()
+		local id = s.hero.guild
+		local ok, doc = fetch(id, s.guildSeen == nil)
+		if s.cid == cid and s.hero and s.hero.guild == id then
+			if ok then
+				s.guildSeen = os.clock()
+				local key = keyOf(s)
+				local m = doc and doc.members[key]
+				if not m then
+					drop(s, WORDS.kicked, doc)
+				else
+					if s.hero.gname ~= doc.name then
+						setTag(s, doc)
+					end
+					local card = cardOf(s)
+					if m.n ~= card.n or m.l ~= card.l or m.c ~= card.c then
+						local wrote, _, _, new = update("g_" .. id, function(old)
+							return Sim.txCard(old, key, card)
+						end)
+						if wrote then
+							remember(id, new)
+						end
+					end
+				end
+			end
+		end
+		s.guildChecking = nil
+	end)
+end
+
+-- 캐릭터를 지웠다(그 캐릭터의 저장된 길드 번호): 길드에서 뺀다 — 길드장이었으면 먼저 들어온 부길드장 · 길드원에게 넘기고, 혼자였으면 해체
+function Guild.charDeleted(userId: number, cid: number, id: any)
+	if typeof(id) ~= "string" then
+		return
+	end
+	local key, at = Rank.charKey(userId, cid), os.time()
+	local wrote, _, why, doc = update("g_" .. id, function(old)
+		local d = Sim.clean(old)
+		if not d or not d.members[key] then
+			return nil, true, nil
+		end
+		if d.master == key and Sim.count(d) > 1 then
+			local view = Sim.view(d, key, nil)
+			for _, m in view.members do
+				if m.key ~= key then
+					local moved = Sim.txMaster(d, key, m.key, at)
+					if moved then
+						d = moved
+					end
+					break
+				end
+			end
+		end
+		return Sim.txLeave(d, key, at)
+	end)
+	if wrote then
+		remember(id, doc)
+		if why == "gone" and typeof(doc) == "table" then
+			freeName(doc, at)
+		end
+		publish(id)
+	end
+end
+
+-- 그 캐릭터가 길드 하우스에 들어가도 되는가(world.luau가 방에 들일 때 다시 본다)
+function Guild.houseOpen(id: string): boolean
+	local ok, doc = fetch(id)
+	return ok and doc ~= nil and doc.house ~= nil and doc.house ~= false
+end
+
+-- hooks = { sessions() 모든 세션 · byUser(번호) · fire · sendSelf · sendWho · saveNow · nearClerk(s) · filtered(글, 번호) → 물어봤는가, 깨끗한가 · clock() 초 ·
+--           spent(s, 무엇, 값)(기록) · enterHouse(s, 길드 번호) · leaveHouse(s, 길드 번호) }
+function Guild.start(h)
+	hooks = h
+	task.spawn(function()
+		pcall(function()
+			game:GetService("MessagingService"):SubscribeAsync(TOPIC, function(msg)
+				local d = msg and msg.Data
+				if typeof(d) == "table" and typeof(d.u) == "number" then -- 가입 신청을 받았다 · 거절했다(2026-11-25): 그 사람이 이 서버에 있으면 다음 장에 확인
+					local o = hooks.byUser(d.u)
+					if o then
+						o.gapplySeen = nil
+					end
+				end
+				if typeof(d) == "table" and typeof(d.g) == "string" and not (sentAt[d.g] and os.clock() - sentAt[d.g] < 5) then
+					cache[d.g] = nil -- 다른 서버가 고쳤다: 다음에 다시 읽는다
+					for _, s in membersHere(d.g) do
+						s.guildSeen = nil
+						hooks.fire("GuildPing", s.player)
+					end
+				end
+			end)
+		end)
+	end)
+end
+
+-- 길드 보스 · 랭킹 · 스킬 · 직급의 모듈(modules/guildWar.luau — 2026-11-24 저녁)이 쓰는 것: 장부를 읽고 쓰기 · 길드의 문서 · 열쇠 · 이 서버의 길드원 · 알림
+Guild.raw = {
+	read = read,
+	update = update,
+	fetch = fetch,
+	keyOf = keyOf,
+	membersHere = membersHere,
+	ping = ping,
+	note = note,
+	hooks = function()
+		return hooks
+	end,
+}
+
+-- (시험이 쓴다) 기억해 둔 것을 비운다
+function Guild.reset()
+	table.clear(cache)
+	table.clear(asks)
+	table.clear(mem)
+	table.clear(Guild.houses)
+end
+
+return Guild

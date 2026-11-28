@@ -1,0 +1,508 @@
+-- [lune] guild (2026-11-24): sim/guild.luau transforms + the whole server flow through the Guild remote (create at the clerk, invite / accept / decline, roles, notice, guild house buy / enter / leave by the door, kick, save / load, verify against the document, hand over, disband, character delete). Setup = test 182's two players.
+local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
+COMBAT.rules.critChance = 0
+local Buffs = req("ReplicatedStorage/shared/lune/sim/buffs")
+local TICK = 1 / 20
+
+local handlers, sent = {}, {}
+MOCK("ReplicatedStorage/shared/lune/net/net", {
+	FireClient = function(name, player, ...)
+		table.insert(sent, { name = name, player = player, args = { ... } })
+	end,
+	OnServer = function(name, fn)
+		handlers[name] = fn
+	end,
+})
+local function signal()
+	return { Connect = function() end }
+end
+SERVICE("Players", { PlayerAdded = signal(), PlayerRemoving = signal(), GetPlayers = function() return {} end })
+SERVICE("RunService", { Heartbeat = signal() })
+SERVICE("MessagingService", { PublishAsync = function() end, SubscribeAsync = function() end })
+SERVICE("TextService", { FilterStringAsync = function(_, text) return { GetNonChatStringForBroadcastAsync = function() return text end } end })
+local disk, names = {}, {}
+MOCK("ServerScriptService/server/lune/modules/store", {
+	lock = function() return true end,
+	unlock = function() end,
+	loadAccount = function(id) return disk[id] end,
+	saveAccount = function(id, data) disk[id] = data; return true end,
+	loadOld = function() return nil end,
+	nameOwner = function(key) return names[key] end,
+	claimName = function(key, id) names[key] = id; return true end,
+	freeName = function(key) names[key] = nil end,
+	rankSet = function() end,
+	rankRaise = function() end, rankRemove = function() end, rankTop = function() return {} end,
+	rankInfoSet = function() end, rankInfoGet = function() return nil end, rankInfoRemove = function() end,
+	isOffline = function() return false end,
+	marketRead = function() return true, nil end,
+	marketUpdate = function(_, fn) return true, nil, nil, fn(nil) end,
+})
+local World = req("ServerScriptService/server/lune/modules/world")
+World.start()
+local function run(seconds)
+	for _ = 1, math.floor(seconds / TICK + 0.5) do
+		World.tick(TICK)
+	end
+end
+local function join(uid, name, cls)
+	local p = { UserId = uid, Name = name, DisplayName = name, attrs = {}, SetAttribute = function(self, k, v) self.attrs[k] = v end, Kick = function() end }
+	handlers.Ready(p)
+	local made = handlers.Chars(p, "create", name, cls)
+	handlers.Chars(p, "enter", made.id)
+	World.jump(p, "hunt")
+	local s = World.session(p)
+	s.hero.level, s.hero.job = 120, 4
+	s.hero.maxHp = math.max(s.hero.maxHp, 5000)
+	s.hero.hp = s.hero.maxHp
+	return p, s
+end
+local pa, a = join(18401, "파티도끼", "axion")
+local pb, b = join(18402, "파티무니", "mooni")
+run(1)
+
+-- 둘을 졸개 옆에 세운다
+local room = World.room("hunt")
+local foe = nil
+for _, mob in room.mobs do
+	if mob.state ~= "gone" and mob.state ~= "dead" then
+		foe = mob
+		break
+	end
+end
+expect(foe ~= nil, "사냥터에 졸개가 있다")
+local function stand(p, s, x, y)
+	s.trust, s.stale = true, nil
+	handlers.Move(p, x, y, 1)
+	s.hero.x, s.hero.y = x, y
+end
+local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
+local Sim = req("ReplicatedStorage/shared/lune/sim/guild")
+local Rank = req("ReplicatedStorage/shared/lune/sim/rank")
+local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
+local GuildServer = req("ServerScriptService/server/lune/modules/guild")
+local RULE, WHY = Sim.RULE, Sim.DATA.why
+local function got(name, player)
+	local out = {}
+	for _, m in sent do
+		if m.name == name and m.player == player then
+			table.insert(out, m)
+		end
+	end
+	return out
+end
+
+-- ---- ① 셈(sim/guild.luau): 문서를 고치는 것은 받은 표를 건드리지 않고 새 표를 돌려준다 ----
+do
+	local A, B, C = "c1_1", "c2_1", "c3_1"
+	local doc, ok = Sim.txCreate(nil, "g1", "달빛단", A, Sim.card("가", "axion", 40), 100)
+	expect(ok and doc.master == A and doc.members[A].r == "master" and Sim.count(doc) == 1, "만들면 만든 사람이 길드장")
+	local _, ok2, why2 = Sim.txCreate(doc, "g1", "달빛단", B, Sim.card("나", "riven", 40), 101)
+	expect(not ok2 and why2 == WHY.taken, "이미 있는 문서에는 만들지 못한다")
+	local d2, okJ = Sim.txJoin(doc, B, Sim.card("나", "riven", 35), A, 110)
+	expect(okJ and d2.members[B].r == "member" and doc.members[B] == nil, "들어오면 길드원 · 받은 문서는 그대로")
+	local again, okA = Sim.txJoin(d2, B, Sim.card("나", "riven", 35), A, 111)
+	expect(again == nil and okA, "두 번 불려도 그대로(이미 들어와 있다)")
+	local _, okN, whyN = Sim.txJoin(d2, C, Sim.card("다", "mooni", 35), B, 112)
+	expect(not okN and whyN == WHY.noRight, "길드원은 초대하지 못한다")
+	local d3 = Sim.txRole(d2, A, B, "officer", 120)
+	expect(d3.members[B].r == "officer" and Sim.can(d3, B, "invite") and Sim.can(d3, B, "notice") and not Sim.can(d3, B, "house"), "부길드장: 초대 · 공지")
+	local d4 = Sim.txJoin(d3, C, Sim.card("다", "mooni", 35), B, 130)
+	expect(d4.members[C] ~= nil, "부길드장이 초대한 사람이 들어왔다")
+	expect(Sim.can(d4, B, "kick", C) and not Sim.can(d4, B, "kick", A) and Sim.can(d4, A, "kick", B) and not Sim.can(d4, C, "kick", B), "내보내기: 길드장은 누구나 · 부길드장은 길드원만")
+	local _, okL, whyL = Sim.txLeave(d4, A, 140)
+	expect(not okL and whyL == WHY.masterStay, "길드장은 길드원이 남아 있으면 나가지 못한다")
+	local d5 = Sim.txMaster(d4, A, C, 150)
+	expect(d5.master == C and d5.members[C].r == "master" and d5.members[A].r == "officer", "길드장을 넘기면 넘긴 사람은 부길드장")
+	local d6 = Sim.txLeave(d5, A, 160)
+	expect(d6.members[A] == nil and Sim.count(d6) == 2, "나가면 빠진다")
+	local d7 = Sim.txKick(d6, C, B, 170)
+	expect(d7.members[B] == nil, "내보냈다")
+	local gone, okG, whyG = Sim.txLeave(d7, C, 180)
+	expect(okG and whyG == "gone" and gone.gone == true and Sim.clean(gone) == nil, "혼자 남은 길드장이 나가면 해체")
+	local remade, okR = Sim.txCreate(gone, "g1", "달빛단", A, Sim.card("가", "axion", 40), 200)
+	expect(okR and Sim.count(remade) == 1, "해체된 자리에는 다시 만들 수 있다")
+	local h1 = Sim.txHouse(d4, A, 300)
+	expect(h1.house == 300, "길드장이 하우스를 연다")
+	local _, okH, whyH = Sim.txHouse(h1, A, 301)
+	expect(not okH and whyH == WHY.houseHave, "하우스는 한 번")
+	local _, okH2 = Sim.txHouse(d4, B, 301)
+	expect(not okH2, "부길드장은 하우스를 열지 못한다")
+	local n1 = Sim.txNotice(d4, B, "오늘 밤 보스", 310)
+	expect(n1.notice == "오늘 밤 보스", "공지")
+	local view = Sim.view(d4, C, { [A] = true })
+	expect(view.members[1].key == A and view.members[2].key == B and view.members[3].key == C, "사람들은 직위 → 들어온 차례")
+	expect(view.members[1].here and not view.members[2].here and view.role == "member" and not view.can.invite and view.count == 3 and view.max == RULE.max, "화면의 꼴")
+	-- 가득
+	local full = doc
+	for i = 1, RULE.max - 1 do
+		full = Sim.txJoin(full, "c9_" .. i, Sim.card("사람" .. i, "axion", 30), A, 400 + i)
+	end
+	eq(Sim.count(full), RULE.max, "가득 찼다")
+	local _, okF, whyF = Sim.txJoin(full, "c9_999", Sim.card("끝", "axion", 30), A, 500)
+	expect(not okF and whyF == WHY.full, "가득 찬 길드에는 들어오지 못한다")
+	expect(#full.log <= Sim.LOG_KEEP, "기록은 정해 둔 줄 수까지만")
+	expect(Sim.clean({ id = "x", name = "y", members = {} }) == nil and Sim.clean(nil) == nil, "깨진 문서는 쓰지 않는다")
+end
+
+-- ---- ② 서버의 흐름: 둘이 은달 항구의 다솜 앞에 선다 ----
+local clerk = nil
+for _, n in SCENES.scenes.ct.npcs do
+	if n.id == "guildclerk" then
+		clerk = n
+	end
+end
+expect(clerk ~= nil, "은달 항구에 다솜이 있다")
+local function atClerk(p, s)
+	if s.scene ~= "ct" then
+		World.jump(p, "ct")
+	end
+	stand(p, s, clerk.x - 20, clerk.y)
+end
+Hero.setLevel(a.hero, 150, Hero.jobAt(150))
+Hero.setLevel(b.hero, 150, Hero.jobAt(150))
+a.hero.money, b.hero.money = 5000000, 5000000
+local function G(p, ...)
+	-- 2026-11-25: 길드를 만들기 전에 「중복 확인」(그것을 통과한 이름만 만든다) — 확인이 막으면 그 대답을 돌려준다(이미 있는 이름 · 쓸 수 없는 이름)
+	local action, name = ...
+	if action == "create" and typeof(name) == "string" and name ~= "" then
+		req("ServerScriptService/server/lune/modules/guild").noGap = true
+		local ck = handlers.Guild(p, "check", name)
+		if ck and not ck.ok then
+			return ck
+		end
+	end
+	return handlers.Guild(p, ...)
+end
+expect(handlers.Guild ~= nil, "길드의 요청을 받는다")
+do
+	local v = G(pa, "view")
+	expect(v.ok and v.view.guild == false and v.view.rule.cost == RULE.cost, "길드가 없는 사람의 화면")
+	-- 다솜 앞이 아니면 만들지 못한다
+	local far = G(pa, "create", "달빛단")
+	expect(not far.ok and far.why == WHY.far and a.hero.money == 5000000, "다솜 앞이 아니면 만들지 못한다(돈 그대로)")
+	atClerk(pa, a)
+	atClerk(pb, b)
+	-- 레벨 · 돈
+	a.hero.level = RULE.from - 1
+	expect(not G(pa, "create", "달빛단").ok, "레벨이 모자라면 만들지 못한다")
+	a.hero.level = 150
+	a.hero.money = RULE.cost - 1
+	local poor = G(pa, "create", "달빛단")
+	expect(not poor.ok and poor.why == WHY.money and a.hero.money == RULE.cost - 1, "돈이 모자라면 만들지 못한다")
+	a.hero.money = 5000000
+	expect(not G(pa, "create", "").ok and not G(pa, "create", 12).ok and a.hero.guild == nil, "이름이 말이 안 되면 만들지 못한다")
+	-- 만든다
+	table.clear(sent)
+	local made = G(pa, "create", "달빛단")
+	expect(made.ok, "길드를 만들었다: " .. tostring(made.why))
+	eq(a.hero.money, 5000000 - RULE.cost, "만드는 값을 냈다")
+	expect(a.hero.guild ~= nil and a.hero.gname == "달빛단", "캐릭터에 길드가 적혔다")
+	expect(made.view.guild and made.view.guild.name == "달빛단" and made.view.guild.role == "master" and made.view.guild.count == 1, "만든 사람이 길드장")
+	expect(#got("Who", pb) >= 1, "방 사람들의 이름표가 다시 간다")
+	local card = nil
+	for _, w in got("Who", pb)[#got("Who", pb)].args[2] do
+		if w.id == a.hero.id then
+			card = w
+		end
+	end
+	expect(card ~= nil and card.guild == "달빛단", "다른 사람이 보는 이름표에 길드 이름")
+	expect(not G(pa, "create", "또하나").ok, "길드가 있으면 또 만들지 못한다")
+	-- 같은 이름은 다른 사람이 쓰지 못한다(돈도 돌려받는다)
+	local dup = G(pb, "create", "달빛단")
+	expect(not dup.ok and dup.why == WHY.taken and b.hero.money == 5000000 and b.hero.guild == nil, "같은 이름의 길드는 만들지 못한다(돈 그대로)")
+end
+
+-- 초대 → 받기
+do
+	table.clear(sent)
+	local inv = G(pa, "invite", pb.UserId)
+	expect(inv.ok, "초대했다: " .. tostring(inv.why))
+	local ask = got("GuildAsk", pb)[1]
+	expect(ask ~= nil and ask.args[1].guild == "달빛단" and ask.args[1].name == a.name, "받는 사람에게 묻는 상자")
+	expect(not G(pa, "invite", pb.UserId).ok, "이미 초대를 받고 있는 사람은 또 초대하지 못한다")
+	expect(G(pb, "view").view.ask ~= false, "받은 초대가 화면에 보인다")
+	-- 거절 → 조금 뒤에 다시
+	expect(G(pb, "decline").ok and b.hero.guild == nil, "거절했다")
+	local soon = G(pa, "invite", pb.UserId)
+	expect(not soon.ok and soon.why == WHY.wait, "거절당한 뒤 바로는 다시 초대하지 못한다")
+	a.guildWait = nil
+	expect(G(pa, "invite", pb.UserId).ok, "조금 뒤에 다시 초대")
+	local acc = G(pb, "accept")
+	expect(acc.ok and b.hero.guild == a.hero.guild and b.hero.gname == "달빛단", "받으면 같은 길드")
+	expect(acc.view.guild.count == 2 and acc.view.guild.role == "member", "길드원으로 들어왔다")
+	expect(GuildServer.sameGuild(pa.UserId, pb.UserId), "같은 길드인지 안다")
+	local va = G(pa, "view").view.guild
+	expect(va.members[1].here and va.members[2].here and va.members[2].name == b.name, "이 서버에 있는 길드원은 「접속」")
+	expect(not G(pb, "accept").ok, "받은 초대가 없으면 받지 못한다")
+end
+
+-- 직위 · 공지 · 권한
+do
+	local keyB = Rank.charKey(pb.UserId, b.cid)
+	local keyA = Rank.charKey(pa.UserId, a.cid)
+	expect(not G(pb, "notice", "길드원의 공지").ok, "길드원은 공지를 쓰지 못한다")
+	expect(not G(pb, "kick", keyA).ok and a.hero.guild ~= nil, "길드원은 내보내지 못한다")
+	expect(G(pa, "role", keyB, "officer").ok, "부길드장으로")
+	local n = G(pb, "notice", "오늘 밤 아홉 시 보스")
+	expect(n.ok and n.view.guild.notice == "오늘 밤 아홉 시 보스", "부길드장은 공지를 쓴다")
+	expect(not G(pb, "notice", string.rep("가", RULE.notice + 1)).ok, "공지는 정해 둔 글자 수까지")
+	expect(not G(pb, "house").ok, "부길드장은 하우스를 열지 못한다")
+	expect(not G(pa, "leave").ok and a.hero.guild ~= nil, "길드장은 길드원이 남아 있으면 나가지 못한다")
+end
+
+-- 길드 하우스: 길드장이 값을 내고 연다 → 길드원이 다솜에게서 들어간다 → 문으로 나오면 다솜 곁
+do
+	expect(not G(pb, "enter").ok and b.scene == "ct", "하우스가 없으면 들어가지 못한다")
+	a.hero.money = RULE.house - 1
+	local poor = G(pa, "house")
+	expect(not poor.ok and poor.why == WHY.money and a.hero.money == RULE.house - 1, "돈이 모자라면 열지 못한다")
+	a.hero.money = RULE.house + 7
+	local buy = G(pa, "house")
+	expect(buy.ok and a.hero.money == 7 and buy.view.guild.house == true, "길드 하우스를 열었다(값을 냈다)")
+	expect(not G(pa, "house").ok and a.hero.money == 7, "하우스는 한 번")
+	-- 2차(2026-11-24 사용자: "마을이라면 어디서든길드 탭을 통해서 길드하우스에 들어갈수 있어야해"): 마을이면 어디서든 들어간다 · 사냥터에서는 못 들어간다 · 나오면 들어온 자리로
+	World.jump(pb, "r1a1")
+	local away = G(pb, "enter")
+	expect(not away.ok and away.why == WHY.town and b.scene == "r1a1", "사냥터에서는 길드 하우스에 들어가지 못한다 — " .. tostring(away.why))
+	World.jump(pb, "town")
+	stand(pb, b, b.hero.x + 60, b.hero.y)
+	local fromX, fromY = b.hero.x, b.hero.y
+	expect(G(pb, "enter").ok, "초승달 마을에서(다솜 앞이 아니어도) 길드 하우스로")
+	local again = G(pb, "enter")
+	expect(not again.ok and again.why == WHY.inHouse, "하우스 안에서는 다시 들어가지 않는다")
+	expect(string.match(b.scene, "^ct_guild#%d+$") ~= nil, "길드만의 방(ct_guild#번호): " .. tostring(b.scene))
+	expect(G(pa, "enter").ok and a.scene == b.scene, "같은 길드는 같은 방")
+	eq(SCENES.base(b.scene), "ct_guild", "그 방의 장면 = ct_guild")
+	local sc = SCENES.scenes.ct_guild
+	expect(sc.guild == true and sc.inst == "solo" and sc.rest == true and sc.ret == "ct", "길드 하우스: 쉬는 곳 · 돌아가는 곳 = 은달 항구")
+	-- 전용 방(2026-11-24): 몬스터가 없다(사용자: "허수아비 인형도 있으면 안되는거야") · 깃발 둘 + 가구는 처음부터 놓인 장식 — 사는 것이 아니다("가구 구매 이런거 없애고")
+	local HALL = Sim.DATA.hall
+	expect(#sc.mobs == 0 and sc.dojo ~= true, "길드 하우스에 몬스터 · 수련 인형이 없다")
+	expect(Sim.DATA.deco == nil and Sim.txDeco == nil and HALL.dummies == nil, "가구 사기 · 인형의 설계가 없다")
+	expect(sc.props ~= false and #sc.back == #HALL.banners + #HALL.furniture and sc.rects.gbanner ~= nil, "놓인 것 = 깃발 둘 + 가구")
+	for _, d in HALL.furniture do
+		local r = sc.rects[d.id]
+		expect(r ~= nil, "가구 " .. d.id .. "의 그림")
+		if r then
+			expect(d.x - r.w / 2 >= sc.portals[1].x + 10 and d.x + r.w / 2 <= sc.w * 16 and d.y <= sc.spawn.y and d.y - r.h >= 26, ("가구 %s가 방 안 · 문을 가리지 않는다"):format(d.id))
+			for _, bx in HALL.banners do
+				local bw = sc.rects.gbanner.w
+				expect(d.x + r.w / 2 <= bx - bw / 2 or d.x - r.w / 2 >= bx + bw / 2 or d.y - r.h >= HALL.bannerY, ("가구 %s가 깃발과 겹치지 않는다"):format(d.id))
+			end
+			local clear = d.y - r.h >= HALL.name.y + 9 or d.y <= HALL.name.y or d.x - r.w / 2 >= HALL.name.x + 40 or d.x + r.w / 2 <= HALL.name.x - 40
+			expect(clear, ("가구 %s가 길드 이름(가운데 80점)과 겹치지 않는다"):format(d.id))
+		end
+	end
+	expect(World.room(b.scene) ~= nil and #(World.room(b.scene).mobs or {}) == 0, "방에 아무 몬스터도 서 있지 않다")
+	do
+		local no = G(pa, "deco", "planter")
+		expect(no == nil or no.ok ~= true, "가구를 사는 요청은 없다")
+	end
+	-- 문으로 나온다: 들어온 자리로(초승달 마을의 그 자리) · 은달 항구에서 들어온 사람은 은달 항구의 그 자리로
+	stand(pb, b, sc.portals[1].x, sc.portals[1].y)
+	handlers.Travel(pb, "ct")
+	eq(b.scene, "town", "문으로 나오면 들어온 마을")
+	expect(math.abs(b.hero.x - fromX) <= 1 and math.abs(b.hero.y - fromY) <= 1, "들어온 자리에 선다")
+	local ax = clerk.x - 20
+	stand(pa, a, sc.portals[1].x, sc.portals[1].y)
+	handlers.Travel(pa, "ct")
+	eq(a.scene, "ct", "은달 항구에서 들어온 사람은 은달 항구로")
+	expect(math.abs(a.hero.x - ax) <= 1, "다솜 앞 그 자리")
+end
+
+-- 내보내기: 하우스 안에 있던 사람은 밖으로 · 이름표가 지워진다
+do
+	local keyB = Rank.charKey(pb.UserId, b.cid)
+	atClerk(pb, b)
+	expect(G(pb, "enter").ok, "다시 하우스로")
+	table.clear(sent)
+	expect(G(pa, "kick", keyB).ok, "길드장이 부길드장을 내보냈다")
+	expect(b.hero.guild == nil and b.hero.gname == nil, "내보내진 사람의 길드가 지워졌다")
+	eq(b.scene, "ct", "하우스 안에 있었으면 밖으로")
+	expect(#got("ItemDone", pb) >= 1, "내보내졌다는 알림")
+	expect(not GuildServer.sameGuild(pa.UserId, pb.UserId), "이제 같은 길드가 아니다")
+	expect(not G(pb, "enter").ok, "길드가 없으면 하우스에 들어가지 못한다")
+end
+
+-- 저장했다가 되살려도 길드가 남는다 · 문서에 없는 길드는 맞춰 볼 때 지워진다
+do
+	local back = Hero.unpack(a.hero.id, Hero.pack(a.hero))
+	expect(back.guild == a.hero.guild and back.gname == "달빛단", "저장한 길드가 되살아난다")
+	local old = Hero.pack(a.hero)
+	old.guild, old.gname = nil, nil
+	expect(Hero.unpack(a.hero.id, old).guild == nil, "길드가 생기기 전의 저장 = 길드 없음")
+	b.hero.guild, b.hero.gname = "없는길드", "유령"
+	b.guildSeen = nil
+	run(2.5)
+	expect(b.hero.guild == nil, "문서에 없는 길드는 맞춰 볼 때 지워진다")
+end
+
+-- 길드장 넘기기 → 나가기 → 혼자 남은 길드장이 나가면 해체 · 이름을 다시 쓸 수 있다
+do
+	a.guildWait = nil
+	b.hero.gout = nil -- (길드를 나온 뒤 24시간은 다시 가입하지 못한다 — 2026-11-24 밤 · 그것은 시험 207이 본다. 여기서는 그 기다림을 지우고 넘기기 · 해체를 본다)
+	expect(G(pa, "invite", pb.UserId).ok and G(pb, "accept").ok, "다시 들어왔다")
+	local keyB = Rank.charKey(pb.UserId, b.cid)
+	expect(G(pa, "master", keyB).ok, "길드장을 넘겼다")
+	expect(G(pb, "view").view.guild.role == "master" and G(pa, "view").view.guild.role == "officer", "넘긴 사람은 부길드장")
+	expect(G(pa, "leave").ok and a.hero.guild == nil, "부길드장이 나갔다")
+	local last = G(pb, "leave")
+	expect(last.ok and b.hero.guild == nil, "혼자 남은 길드장이 나갔다(해체)")
+	atClerk(pa, a)
+	a.hero.money = 5000000
+	expect(G(pa, "create", "달빛단").ok, "해체된 길드의 이름을 다시 쓸 수 있다")
+	-- 캐릭터를 지우면 길드에서도 빠진다(길드장이 혼자였으면 해체)
+	local id = a.hero.guild
+	GuildServer.charDeleted(pa.UserId, a.cid, id)
+	a.hero.guild, a.hero.gname = nil, nil
+	atClerk(pb, b)
+	b.hero.money = 5000000
+	expect(G(pb, "create", "달빛단").ok, "지운 캐릭터가 혼자 있던 길드는 해체된다(이름이 풀린다)")
+end
+
+-- guild names are unique (2026-11-24 user: the same guild name must not exist twice): the name ledger key is the lower-cased name, so letter case does not make a new name
+do
+	expect(G(pb, "leave").ok and b.hero.guild == nil, "names: b left (alone master = disbanded)")
+	atClerk(pa, a)
+	atClerk(pb, b)
+	a.hero.guild, a.hero.gname = nil, nil
+	a.hero.money, b.hero.money = 5000000, 5000000
+	local first = G(pa, "create", "Halo")
+	expect(first.ok and a.hero.gname == "Halo", "names: first guild takes the name - " .. tostring(first.why))
+	for _, same in { "Halo", "halo", "HALO", "hALo" } do
+		local dup = G(pb, "create", same)
+		expect(not dup.ok and dup.why == WHY.taken and b.hero.guild == nil and b.hero.money == 5000000, "names: " .. same .. " is taken (money untouched)")
+	end
+	local other = G(pb, "create", "Halo2")
+	expect(other.ok and b.hero.gname == "Halo2", "names: a different name is fine - " .. tostring(other.why))
+	expect(G(pa, "leave").ok and a.hero.guild == nil, "names: a left again (the checks below expect only b in a guild)")
+	local back = G(pa, "create", "halo")
+	expect(back.ok, "names: a disbanded guild frees its name - " .. tostring(back.why))
+	expect(G(pa, "leave").ok and a.hero.guild == nil, "names: and left")
+end
+
+-- 묻는 상자의 글 · 까닭의 글이 설계에 있다
+for _, k in { "taken", "gone", "noRight", "full", "masterStay", "houseHave", "level", "money", "have", "none", "far", "busy", "fail", "here", "inGuild", "asked", "lowLv", "noAsk", "noHouse", "long", "name", "wait", "town", "inHouse" } do
+	expect(typeof(WHY[k]) == "string" and WHY[k] ~= "", "까닭의 글 " .. k)
+end
+
+-- ---- chat: guild channel (2026-11-24) — server/lune/modules/chat.luau ----
+--  everyone is in the channel, but a message is delivered only to people of the same guild on this server (and always to the sender)
+do
+	local made = {}
+	local general = { Name = "RBXGeneral" }
+	local folder = {
+		WaitForChild = function(_, name)
+			return if name == "RBXGeneral" then general else nil
+		end,
+	}
+	SERVICE("TextChatService", {
+		WaitForChild = function(_, name)
+			return if name == "TextChannels" then folder else nil
+		end,
+	})
+	local before = #CREATED
+	local ChatServer = req("ServerScriptService/server/lune/modules/chat")
+	ChatServer.start({
+		sceneOf = function() return "ct" end,
+		sameParty = function() return false end,
+	})
+	for i = before + 1, #CREATED do
+		if CREATED[i].ClassName == "TextChannel" then
+			made[CREATED[i].Name] = CREATED[i]
+		end
+	end
+	local CU = req("ReplicatedStorage/shared/lune/data/ui.generated").chatUi
+	local gch, pch = made[CU.guild.channel], made[CU.party.channel]
+	expect(gch ~= nil and pch ~= nil and gch ~= pch, "chat: the server makes the party channel and the guild channel")
+	expect(gch ~= nil and gch.Parent == folder and typeof(gch.ShouldDeliverCallback) == "function", "chat: the guild channel sits in TextChannels with a delivery rule")
+	expect(typeof(general.ShouldDeliverCallback) == "function", "chat: the general channel keeps its rule")
+	if gch then
+		local deliver = gch.ShouldDeliverCallback
+		local function msg(uid)
+			return { TextSource = { UserId = uid } }
+		end
+		-- b has a guild (made above) · a has none
+		expect(b.hero.guild ~= nil and a.hero.guild == nil, "chat: b is in a guild, a is not")
+		expect(deliver(msg(pb.UserId), { UserId = pb.UserId }) == true, "chat: my own guild message always reaches me")
+		expect(deliver(msg(pa.UserId), { UserId = pa.UserId }) == true, "chat: without a guild my message reaches only me")
+		expect(deliver(msg(pb.UserId), { UserId = pa.UserId }) == false, "chat: a guild message does not reach a person without a guild")
+		expect(deliver(msg(pa.UserId), { UserId = pb.UserId }) == false, "chat: a person without a guild cannot write into a guild")
+		a.hero.guild = b.hero.guild
+		expect(deliver(msg(pb.UserId), { UserId = pa.UserId }) == true and deliver(msg(pa.UserId), { UserId = pb.UserId }) == true, "chat: same guild = delivered both ways")
+		a.hero.guild = "g_other"
+		expect(deliver(msg(pb.UserId), { UserId = pa.UserId }) == false, "chat: another guild = not delivered")
+		a.hero.guild = nil
+		expect(deliver({ TextSource = nil }, { UserId = pa.UserId }) == false, "chat: a message without a sender is not delivered")
+		expect(deliver(msg(999999), { UserId = pa.UserId }) == false, "chat: an unknown sender is not delivered")
+		-- the party channel is untouched by guilds
+		a.hero.guild = b.hero.guild
+		expect(pch.ShouldDeliverCallback(msg(pb.UserId), { UserId = pa.UserId }) == false, "chat: same guild does not open the party channel")
+		a.hero.guild = nil
+	end
+end
+
+-- 이름 중복 확인 · 길드 찾기 · 가입 신청(2026-11-25 사용자: "길드이름도 닉네임처럼 중복확인을 누르고 통과되면 만들수있게" · "메이플처럼 … 길드에 신청을 넣고 그걸 길드장이 수락하면 길드가입이 되는 형식")
+do
+	local Guild = req("ServerScriptService/server/lune/modules/guild")
+	Guild.noGap = true
+	local pc, c = join(18403, "신청하는이", "riven")
+	local pd, d = join(18404, "길드장둘", "axion")
+	c.hero.level, d.hero.level = 40, 40
+	d.hero.money = 5000000
+	atClerk(pd, d)
+	-- 확인하지 않은 이름으로는 만들지 못한다 · 확인을 통과한 이름만
+	local raw = handlers.Guild(pd, "create", "신청길드")
+	expect(not raw.ok and raw.why == WHY.needCheck and d.hero.money == 5000000, "apply: no create without the name check - " .. tostring(raw.why))
+	local ck = handlers.Guild(pd, "check", "신청길드")
+	expect(ck.ok and ck.view.checked == "신청길드", "apply: the checked name comes back to the window")
+	local other = handlers.Guild(pd, "create", "다른길드")
+	expect(not other.ok and other.why == WHY.needCheck, "apply: a different name than the checked one is refused")
+	handlers.Guild(pd, "check", "신청길드")
+	expect(handlers.Guild(pd, "create", "신청길드").ok and d.hero.gname == "신청길드", "apply: the checked name makes the guild")
+	expect(not handlers.Guild(pc, "check", "신청길드").ok, "apply: a taken name does not pass the check")
+	-- 운영자 사칭(닉네임과 같은 셈 — Account.nameOk)
+	local Account = req("ReplicatedStorage/shared/lune/sim/account")
+	for _, bad in { "운영자", "GM길드", "관리자단" } do
+		if not Account.nameOk(bad) then
+			expect(not handlers.Guild(pc, "check", bad).ok, "apply: staff-like name refused like nicknames - " .. bad)
+		end
+	end
+	-- 찾기
+	local nf = handlers.Guild(pc, "find", "없는길드이름")
+	expect(not nf.ok and nf.why == WHY.notFound, "apply: unknown guild")
+	local f = handlers.Guild(pc, "find", "신청길드")
+	local card = f.view.found
+	expect(f.ok and card and card.name == "신청길드" and card.n == 1 and card.master == d.name, "apply: found guild card")
+	-- 신청 → 길드장의 화면 → 거절 → 신청한 쪽이 안다
+	local ap = handlers.Guild(pc, "apply", card.gid)
+	expect(ap.ok and c.hero.gapply ~= nil and ap.view.apply and ap.view.apply.name == "신청길드", "apply: sent - " .. tostring(ap.why))
+	expect(not handlers.Guild(pc, "apply", card.gid).ok, "apply: not twice to the same guild")
+	local apps = handlers.Guild(pd, "view").view.apps
+	expect(apps and #apps == 1 and apps[1].name == c.name, "apply: the master sees it")
+	expect(handlers.Guild(pd, "reject", apps[1].key).ok, "apply: rejected")
+	handlers.Guild(pc, "view")
+	expect(c.hero.gapply == nil and c.hero.guild == nil, "apply: the applicant learns it was rejected")
+	-- 다시 신청 → 받기 → 신청한 사람이 길드에(그 사람의 서버가 확인할 때)
+	expect(handlers.Guild(pc, "apply", card.gid).ok, "apply: again")
+	apps = handlers.Guild(pd, "view").view.apps
+	local okj = handlers.Guild(pd, "approve", apps[1].key)
+	expect(okj.ok and okj.view.guild.count == 2, "apply: approved - " .. tostring(okj.why))
+	expect(#handlers.Guild(pd, "view").view.apps == 0, "apply: the list is empty after approving")
+	handlers.Guild(pc, "view")
+	expect(c.hero.guild == d.hero.guild and c.hero.gname == "신청길드" and c.hero.gapply == nil, "apply: the applicant is in the guild")
+	-- 신청은 거둘 수 있다 · 다른 길드에 신청하면 앞의 것이 지워진다
+	local pe, e = join(18405, "또신청이", "reaper")
+	e.hero.level = 40
+	expect(handlers.Guild(pe, "apply", card.gid).ok and #handlers.Guild(pd, "view").view.apps == 1, "apply: e applies")
+	expect(handlers.Guild(pe, "unapply").ok and e.hero.gapply == nil and #handlers.Guild(pd, "view").view.apps == 0, "apply: withdrawn")
+	-- 받을 수 있는 직위가 아니면 받지 못한다
+	expect(handlers.Guild(pe, "apply", card.gid).ok, "apply: e applies again")
+	local key = handlers.Guild(pd, "view").view.apps[1].key
+	expect(not handlers.Guild(pc, "approve", key).ok, "apply: a plain member cannot approve")
+	-- 저장된 캐릭터에 신청이 남는다
+	local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
+	local back = Hero.unpack(e.hero.id, Hero.pack(e.hero))
+	expect(back.gapply and back.gapply.g == card.gid and back.gapply.n == "신청길드", "apply: the application is saved with the character")
+	Guild.noGap = false
+end

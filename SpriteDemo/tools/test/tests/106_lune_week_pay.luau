@@ -766,9 +766,16 @@ do
 	local view = Weekly.roomView(room)
 	expect(view.potionCap == 20 and view.potions[tostring(p4.UserId)] == 20, "화면에 보내는 상태에 쓴 수와 제한")
 	-- 다음 굴로 옮겨도 이어진다(World.toStage — 시간 · 데스 카운트와 같다)
+	-- 각성기도 세 방이 합쳐서 한 번(2026-11-19 사용자: "왜 용암거인 레이드에서 팔,팔, 몸통해서 3번쓸수있는거야?"): 첫 굴에서 썼다 → 다음 굴에서도 쓴 것으로 남고 잠금이 풀리지 않는다
+	local Aw = req("ReplicatedStorage/shared/lune/sim/awaken")
+	Aw.used(room, s4.hero, Aw.idOf(s4.hero.class), 1000)
+	expect(not Aw.can(room, s4.hero) and s4.hero.awakeLock == room, "첫 굴에서 각성기를 썼다(이 싸움에서는 더 못 쓴다)")
 	room.lavaNext = { ph = 2, hp = 1000 }
 	World.toStage(room, { s4 }, s4.scene)
 	local room2 = World.room(s4.scene)
+	expect(not Aw.can(room2, s4.hero), "다음 굴에서도 각성기는 이미 쓴 것(세 방이 합쳐서 한 번)")
+	expect(s4.hero.awakeLock == room2 and not Aw.release(s4.hero, room2, 1010), "방을 옮겼다고 잠금이 풀리지 않는다")
+	expect((s4.hero.cds[Aw.idOf(s4.hero.class)] or 0) > 1000 + 3600, "다시 쓰기는 잠긴 채다")
 	expect(room2 ~= room and room2.weekly ~= nil, "다음 굴로 옮겼다 — " .. tostring(s4.scene))
 	eq(room2.weekly and room2.weekly.potions and room2.weekly.potions[tostring(p4.UserId)], 20, "다음 굴에서도 쓴 수 20")
 	expect(not drink(), "다음 굴에서도 21병째는 막힌다")

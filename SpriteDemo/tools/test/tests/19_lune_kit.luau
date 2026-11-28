@@ -430,95 +430,36 @@ do
 	expect(#outK.kills == 2 and outK.heal == healWant * 2 and hD.hp == hp0 + healWant * 2, ("둘을 쓰러뜨리면 둘만큼 — 한 마리에 최대 체력의 %d%% (%s)"):format(pas.kill, tostring(outK.heal)))
 end
 
--- ---- 6) 무니: 수정 공명 · 수정 조각 · 지키는 마음 ----
+-- ---- 6) 무니: 달의 위상 · 수정 조각 · 지키는 마음(2026-11-20 — 땅의 수정(수정 공명)은 없앤다: 사용자 "좀더 단순하게 딜러, 힐러여야해" · 자세한 것은 169) ----
 do
 	local core, tg, pas = KIT.mooni.core, KIT.mooni.toggle, KIT.mooni.passive
 	local room, h, a = arena("mooni", { mn_reson = 10 })
-	-- 대검이 맞으면 30% 확률로 맞은 적의 발밑에 수정
-	local grown, n = 0, 400
-	for _ = 1, n do
-		room.crystals = {}
-		local out = strike(room, h, "mn_thrust", 1, nil)
-		if out.crystals then
-			grown += 1
-			eq(#room.crystals, 1, "수정 하나")
-			local c = out.crystals[1]
-			expect(c.owner == h.id and math.abs(c.x - a.x) <= 4 and c.y == a.y and c.life == core.life, "맞은 적의 발밑에 20초")
-		end
-	end
-	expect(grown > n * 0.22 and grown < n * 0.38, ("수정이 맺힐 확률 30%% — %d / %d"):format(grown, n))
-	-- 둘까지: 셋째가 서면 가장 오래된 것이 사라진다 · 너무 가까우면 서지 않는다
-	room.crystals = {}
-	local out = { hits = {}, kills = {} }
-	room:addCrystal(h, 100, Y, out)
-	room:addCrystal(h, 105, Y, out)
-	eq(#room.crystals, 1, "18도트 안에는 또 서지 않는다")
-	room:addCrystal(h, 200, Y, out)
-	local firstId = room.crystals[1].id
-	room:addCrystal(h, 400, Y, out)
-	expect(#room.crystals == core.max and out.crystalGone ~= nil and out.crystalGone[1] == firstId and room.crystals[1].x == 200, "셋째가 서면 가장 오래된 것이 사라진다")
-	eq(#out.crystals, 3, "생긴 수정을 모두 알린다")
-	-- 때가 되면 사라진다
-	local gone = 0
-	for _, e in room:step({}, core.life + 0.1) do
-		if e.type == "crystalGone" then
-			gone += 1
-		end
-	end
-	expect(gone == 2 and #room.crystals == 0, "20초 뒤에 사라진다")
-	-- 공명: 수정 곁(96도트 안)에서 쓴 대검은 수정에서도 같은 범위로 한 번 더 — 수정 하나가 그 타의 12%
-	local roomR, hR, aR, bR = arena("mooni", { mn_reson = 10 }, 31)
-	bR.x = X + 60 + 30 -- 수정의 앞: 수정에서 나간 찌르기에 맞는 자리
-	local mine = { id = 901, owner = hR.id, x = X + 60, y = Y, till = roomR.time + 99 }
-	local sum, sumMain, count = 0, 0, 0
-	for _ = 1, 200 do
-		roomR.crystals = { mine } -- 치다가 새로 맺힌 수정은 치운다(하나만 두고 잰다)
-		local o = strike(roomR, hR, "mn_thrust", 1, nil)
-		local res = procs(o, "reson")
-		expect(#res >= 1, "수정에서도 나간다")
-		for _, e in res do
-			expect(e.sx == X + 60 and e.sy == Y and e.big == nil, "수정의 자리에서 나간다(센 타로 뜨지 않는다)")
-			if e.mob == bR.id then
-				sum += e.dmg
-				count += 1
-			end
-		end
-		for _, e in mains(o) do
-			if e.mob == aR.id then
-				sumMain += e.dmg
-			end
-		end
-	end
-	eq(count, 200, "수정 앞의 적이 매번 맞는다")
-	near(sum / sumMain, core.share, 0.04, "수정 하나가 그 타 피해의 12%")
-	roomR.crystals = { mine }
-	mine.x = X + core.near + 5
-	eq(#procs(strike(roomR, hR, "mn_thrust", 1, nil), "reson"), 0, "수정에서 96도트보다 멀면 공명하지 않는다")
-	roomR.crystals = { mine }
-	mine.x, mine.owner = X + 60, 999
-	eq(#procs(strike(roomR, hR, "mn_thrust", 1, nil), "reson"), 0, "남의 수정은 공명하지 않는다")
-
-	-- 수정 조각: 1.5초에 한 번, 내 수정마다 하나(없으면 대검에서 하나) — 조각 하나가 초당 피해의 10%
-	local roomT, hT, aT = arena("mooni", { mn_shard = 10 })
-	Kit.toggle(hT)
+	a.hp, a.maxHp = 1e9, 1e9
+	h.x = a.x - 14
+	local out1 = strike(room, h, "mn_spin", 1, nil)
+	expect(#mains(out1) >= 1, "대검이 맞는다")
+	eq(#room.crystals, 0, "땅에 수정이 맺히지 않는다")
+	eq(out1.crystals, nil, "수정을 알리지 않는다")
+	eq(h.kit.phase, 1, "대검 기술(1차)이 맞으면 달이 한 칸")
+	strike(room, h, "mn_thrust", 1, nil)
+	eq(h.kit.phase, core.need - 1, "두 번째: 가득")
+	expect(Kit.empower(h, "mob") ~= nil and Kit.empower(h, "boss") ~= nil, "가득 찬 뒤의 대검 기술은 월광 일격")
+	-- 수정 조각: 대검에서 하나(땅의 수정이 없다)
+	local roomT, hT = arena("mooni", { mn_reson = 10, mn_shard = 10 })
+	hT.kit.on = true
+	roomT.mobs[1].hp, roomT.mobs[1].maxHp = 1e9, 1e9
+	hT.x = roomT.mobs[1].x - 14
 	local s1 = procs(strike(roomT, hT, "mn_thrust", 1, nil), "shard")
-	eq(#s1, 1, "수정이 없으면 대검에서 하나")
-	local wantS = Hero.powerRaw(hT) * N.data.POWER.dps * tg.cd * tg.rate * RULES.dmgScale * (1 + RULES.targetBonus / 100)
-	expect(s1[1].dmg >= wantS * 0.89 and s1[1].dmg <= wantS * 1.11 and s1[1].mob == aT.id, ("조각의 피해 = 전투력 x 초당 피해 x 1.5초 x 10%% — %d(기대 %.1f)"):format(s1[1].dmg, wantS))
-	eq(#procs(strike(roomT, hT, "mn_thrust", 1, nil), "shard"), 0, "1.5초 안에는 다시 나가지 않는다")
-	roomT.time += tg.cd
-	table.insert(roomT.crystals, { id = 902, owner = hT.id, x = X - 40, y = Y, till = roomT.time + 99 })
-	table.insert(roomT.crystals, { id = 903, owner = hT.id, x = X + 50, y = Y, till = roomT.time + 99 })
-	local s2 = procs(strike(roomT, hT, "mn_thrust", 1, nil), "shard")
-	expect(#s2 == 2 and s2[1].sx == X - 40 and s2[2].sx == X + 50, "수정이 둘이면 조각도 둘(수정에서 날아간다)")
+	expect(#s1 == 1 and s1[1].sx == hT.x, "조각 하나가 대검에서 날아간다")
+	expect(tg.heal > 0 and tg.healCd > 0, "설계: 달빛 방울")
 
-	-- 지키는 마음: 받는 피해 -10% · 내 수정 곁에서는 -20%
+	-- 지키는 마음: 받는 피해 -5%(수정 곁의 두 배는 없다)
 	local ho = Hero.new(6, "mooni")
 	ho.skills.mn_oath = 10
-	near(Kit.cut(ho, false), 1 - pas.cut / 100, 1e-9, "받는 피해 -10%")
-	near(Kit.cut(ho, true), 1 - pas.cut / 100 * pas.nearMul, 1e-9, "수정 곁에서는 -20%")
+	near(Kit.cut(ho, false), 1 - pas.cut / 100, 1e-9, "받는 피해 -5%")
+	eq(Kit.cut(ho, true), Kit.cut(ho, false), "수정 곁의 두 배는 없다")
 	local roomO = Room.new("hunt", SCENES.scenes.hunt, Random.new(5))
-	roomO.mobs[1].lv = 100 -- 한 방이 넉넉히 큰 졸개로 잰다(작은 수는 반올림에 묻힌다)
+	roomO.mobs[1].lv = 100
 	local plainHero = Hero.new(7, "mooni")
 	for _, x in { ho, plainHero } do
 		x.level = 100
@@ -532,11 +473,8 @@ do
 		return events[1].dmg
 	end
 	local base = hitOnce(plainHero)
-	near(hitOnce(ho) / base, 0.9, 0.03, "맞으면 10% 덜 아프다")
-	expect(not roomO:nearCrystal(ho), "수정이 없다")
-	table.insert(roomO.crystals, { id = 904, owner = ho.id, x = X + 30, y = Y, till = 99 })
-	expect(roomO:nearCrystal(ho) and not roomO:nearCrystal(plainHero), "내 수정 곁이다")
-	near(hitOnce(ho) / base, 0.8, 0.03, "수정 곁에서는 20% 덜 아프다")
+	near(hitOnce(ho) / base, 1 - pas.cut / 100, 0.03, "맞으면 5% 덜 아프다")
+	expect(not roomO:nearCrystal(ho), "땅의 수정이 없다")
 end
 
 -- ---- 7) 살라맨더: 열기 · 불티 · 뜨거운 피 ----

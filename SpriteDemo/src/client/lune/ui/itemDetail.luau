@@ -87,6 +87,29 @@ end
 -- 판을 띄운다(이미 같은 것이 떠 있으면 자리만 다시 맞춘다).
 --  owner = 주인 창의 이름표 · spec = { key(달라지면 다시 그린다), info(ItemInfo의 것), item(칸에 그릴 장비 · 묶음), buttons = { { text, main?, off?, onClick } … },
 --                                    ask = { text, n, steps = { { text, onClick } … 넷 }, yes = { text, onClick }, no = { text, onClick } }?, onClose }
+-- 화면 안으로(2026-11-19 검토): 상세 판은 줄 수만큼 길어진다(추가 옵션 · 세트 효과 · 단추 두 줄) — 폰의 화면 틀(높이 432)에서 창의 윗줄에 맞춰 놓으면 아래가 화면 밖으로 나가
+--  단추(장착 · 팔기)가 잘렸다. 아래로 넘치면 위로 올리고, 화면 틀보다 길면 통째로 줄인다(UIScale — 위쪽 왼쪽 기준)
+local function fitScreen(holder: Frame, at: UDim2, h: number)
+	pcall(function()
+		local room = Stage.uiH - 4
+		local k = if h > room then room / h else 1
+		local sc = holder:FindFirstChild("Fit")
+		if k < 1 and not sc then
+			sc = Instance.new("UIScale")
+			sc.Name = "Fit"
+			sc.Parent = holder
+		end
+		if sc then
+			(sc :: UIScale).Scale = k
+		end
+		local ty = at.Y.Scale * Stage.uiH + at.Y.Offset
+		local lowest = Stage.uiH - 2 - h * k
+		if ty > lowest then
+			holder.Position = UDim2.new(at.X.Scale, at.X.Offset, 0, math.max(2, math.floor(lowest)))
+		end
+	end)
+end
+
 function ItemDetail.show(owner: string, spec)
 	local at = Windows.beside(owner, K.w, K.gap)
 	if not at then
@@ -95,6 +118,7 @@ function ItemDetail.show(owner: string, spec)
 	end
 	if shown and shown.owner == owner and shown.key == spec.key then
 		shown.holder.Position = at
+		fitScreen(shown.holder, at, shown.h or 0)
 		shown.peek = spec.peek == true
 		return
 	end
@@ -122,7 +146,10 @@ function ItemDetail.show(owner: string, spec)
 	cell:set(spec.item, {})
 	cell.hit.Active = false
 	local nameX = K.pad + S + 8
-	local name = Ui.text(panel, info.name, nameX, top, Layout.detailNameW(Stage.ratio), { font = "body", lines = K.nameLines, line = K.nameLine, color = C[info.tone] or C.text })
+	-- English (2026-11-24): names and notes run one line longer than Korean ("Shabby Lv.100 Moonlight Gloves (Broken)" = 3 lines) - one more line is allowed;
+	--  the panel height follows the lines actually used (linesOf), so Korean panels do not change.
+	local moreLines = if require(ReplicatedStorage.shared.lune.lang).code == "en" then 1 else 0
+	local name = Ui.text(panel, info.name, nameX, top, Layout.detailNameW(Stage.ratio), { font = "body", lines = K.nameLines + moreLines, line = K.nameLine, color = C[info.tone] or C.text })
 	local nameLines = linesOf(name, K.nameLine)
 	Ui.text(panel, info.sub, nameX, top + nameLines * K.nameLine + K.subGap, inner - S - 8, { color = C.dim })
 	Ui.closeButton(panel, K.w - K.pad - 10, K.pad, function()
@@ -154,7 +181,7 @@ function ItemDetail.show(owner: string, spec)
 		Ui.line(panel, K.pad, y + math.floor(K.noteTop / 2), inner)
 		y += K.noteTop
 		for _, note in info.notes do
-			local label = Ui.text(panel, note[1], K.pad, y + 2, inner, { lines = K.noteLines, line = K.noteLine, color = C[note[2]] or C.text })
+			local label = Ui.text(panel, note[1], K.pad, y + 2, inner, { lines = K.noteLines + moreLines, line = K.noteLine, color = C[note[2]] or C.text })
 			y += linesOf(label, K.noteLine) * K.noteLine
 		end
 	end
@@ -214,7 +241,8 @@ function ItemDetail.show(owner: string, spec)
 	if back then
 		(back :: ImageLabel).Size = UDim2.fromOffset(K.w, h)
 	end
-	shown = { owner = owner, key = spec.key, holder = holder, peek = spec.peek == true } -- (peek = 마우스를 올려 띄운 판 — 2026-11-14)
+	fitScreen(holder, at, h)
+	shown = { owner = owner, key = spec.key, holder = holder, peek = spec.peek == true, h = h } -- (peek = 마우스를 올려 띄운 판 — 2026-11-14)
 end
 
 return ItemDetail

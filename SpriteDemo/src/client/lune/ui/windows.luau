@@ -34,6 +34,32 @@ Windows.extra = {} :: { [string]: boolean } -- 레벨과 상관없이 쓸 수 �
 --  2026-11-12(사용자: "지금 채팅창처럼 모든 ui 가 끌어서 자리를 옮길수 있어야해 지금 모바일에서 잘려보이는경우 엄청많아"):
 --   ① 제목 줄을 끌어 옮긴 만큼(Stage.moved["Window_<창>"] — 기기 종류마다 계정에 저장)을 더한다 ② 화면 밖으로 나가지 않는다(Stage.fit)
 --   ③ 창이 화면 틀보다 크면(폰의 작은 격자 768x432) 화면에 들어가게 줄인다(UIScale — 닫기 X의 자리도 같이)
+-- 창의 윗자리: 보통은 TOP. 폰에서 「바로가기」 줄(오른쪽 위 — touchBar.luau)이 떠 있으면 오른쪽 창은 그 줄 아래에서 시작한다 — 들어갈 때만(안 들어가는 긴 창은 그대로 TOP: 더 줄이지 않는다).
+--  (2026-11-19 폰 검토: 가방 282점이 줄의 x 474 ~ 758을 y 16부터 덮어, 가방을 연 채로는 「장비」 · 「스킬」 · 「전체」를 누를 수 없었다 — 줄의 칸 44점 가운데 위 12점만 남았다)
+function Windows.topFor(side: string, vh: number): number
+	if side == "left" then
+		return TOP
+	end
+	local ok, under = pcall(function()
+		local TB = require(script.Parent.Parent.touchBar)
+		if not (TB.on and TB.touch) then
+			return nil
+		end
+		local _, bh = TB.size()
+		return UI.touchBar.y + bh + Windows.BAR_GAP
+	end)
+	if ok and typeof(under) == "number" and under + vh <= Stage.uiH - 2 then
+		return math.max(TOP, under)
+	end
+	return TOP
+end
+Windows.BAR_GAP = 6 -- 「바로가기」 줄과 창 사이
+
+-- 창의 옮긴 만큼을 적는 이름: 오른쪽에 연 창 = Window_<id> · 왼쪽에 연 창 = Window_<id>_l(2026-11-25 사용자 "ui위치 이것저것 건드려서 편집하고 게임을 나갔다가 들어오거나 ui 조정한게 다 원상복구되어버려" —
+--  그 전: 한 이름이라 왼쪽에서 옮긴 만큼이 오른쪽에 열릴 때 오른쪽 끝에서 더해져 가장자리로 밀려 처음 자리처럼 보였다)
+local function moveKey(o): string
+	return if o.side == "left" then o.holder.Name .. "_l" else o.holder.Name
+end
 local function layout()
 	for _, o in open do
 		local k = math.min(1, (Stage.uiW - 2) / o.w, (Stage.uiH - 2) / o.h)
@@ -53,8 +79,19 @@ local function layout()
 		if o.side == "left" then
 			at, bx = "tl", EDGE
 		end
-		local off = Stage.moved[o.holder.Name]
-		local px, py = Stage.fitLoose(at, bx + (if off then off.x else 0), TOP + (if off then off.y else 0), vw, vh, KEEP_W, DRAG_H)
+		local off = Stage.moved[moveKey(o)]
+		local by = Windows.topFor(o.side, vh)
+		local px, py
+		if o.loose then
+			px, py = Stage.fitLoose(at, bx + (if off then off.x else 0), by + (if off then off.y else 0), vw, vh, KEEP_W, DRAG_H)
+		else
+			-- 열 때 · 다시 놓을 때는 창 전체를 화면 안에(2026-11-26 사용자 "탭을열어서 ui가 열렸을때 지나치게 크게나오거나 이상한 위치에 나오는경우가 있어"):
+			--  그 전에는 열 때도 느슨하게(fitLoose) 놓아, 큰 화면(PC 전체 화면 · 격자 960 · 1152)에서 끌어 둔 자리가 작은 화면(PC 창 모드 · 폰 — 격자 768x432)에서는
+			--  창의 대부분이 화면 왼쪽 · 아래 밖에 뜨고, 높은 창(설정 · 키 설정 · 관리)은 TOP 16에서 시작해 아래가 잘렸다.
+			--  저장된 옮긴 만큼(Stage.moved)은 그대로 둔다 — 화면이 다시 커지면 그 자리로(제가 정한 것). 끌기 시작은 지금 보이는 자리(o.ox · o.oy)에서
+			px, py = Stage.fit(at, bx + (if off then off.x else 0), by + (if off then off.y else 0), vw, vh)
+		end
+		o.ox, o.oy = px - bx, py - by
 		o.holder.Position = Stage.atPosition(at, px, py)
 		if o.closer then
 			-- X 그림(창의 오른쪽 위, 한 변 10쯤)의 한가운데에 맞춘다
@@ -74,7 +111,7 @@ local function baseOf(o): (string, number, number, number, number)
 	if o.side == "left" then
 		return "tl", EDGE, TOP, vw, vh
 	end
-	return "tr", Stage.REF_W - EDGE - vw, TOP, vw, vh
+	return "tr", Stage.REF_W - EDGE - vw, Windows.topFor(o.side, vh), vw, vh
 end
 -- 제목 줄(닫기 X 왼쪽까지)을 끌면 창이 옮겨진다 · 두 번 누르면 처음 자리(마우스만 — 2026-11-12: 손가락은 끌다 다시 잡는 것이 「두 번」으로 잡혀 제자리로 돌아갔다 ·
 --  폰은 메뉴의 「화면 배치 → 처음대로」) · 손가락은 4점 넘게 움직여야 끌기를 시작한다(누르기만 한 것에 창이 떨리지 않게)
@@ -96,7 +133,8 @@ local function attachDrag(o)
 		if input.UserInputType == Enum.UserInputType.MouseButton1 and os.clock() - lastDown < 0.35 then -- 두 번 눌렀다(마우스): 처음 자리로
 			lastDown = -9
 			start, active = nil, nil
-			Stage.moved[o.holder.Name] = nil
+			Stage.moved[moveKey(o)] = nil
+			o.loose = false
 			layout()
 			if Windows.onMoved then
 				Windows.onMoved()
@@ -105,7 +143,7 @@ local function attachDrag(o)
 		end
 		lastDown = os.clock()
 		start, active, moving = Vector2.new(input.Position.X, input.Position.Y), input, false
-		base = Stage.moved[o.holder.Name] or { x = 0, y = 0 }
+		base = { x = o.ox or 0, y = o.oy or 0 } -- (지금 보이는 자리에서 — 열 때 화면 안으로 당겨졌으면 저장된 만큼과 다르다)
 	end)
 	o.conns = {
 		UserInputService.InputChanged:Connect(function(input)
@@ -121,10 +159,11 @@ local function attachDrag(o)
 				return -- (손가락: 조금 움직인 것은 끌기가 아니다)
 			end
 			moving = true
+			o.loose = true -- (끌어 놓은 창은 닫을 때까지 놓은 자리 그대로 — 반쯤 화면 밖이어도: 2026-11-12)
 			local at, x, y, vw, vh = baseOf(o)
 			local fx, fy = Stage.fitLoose(at, x + base.x + dx, y + base.y + dy, vw, vh, KEEP_W, DRAG_H)
 			local ox, oy = math.floor(fx - x + 0.5), math.floor(fy - y + 0.5)
-			Stage.moved[o.holder.Name] = if ox == 0 and oy == 0 then nil else { x = ox, y = oy }
+			Stage.moved[moveKey(o)] = if ox == 0 and oy == 0 then nil else { x = ox, y = oy }
 			layout()
 		end),
 		UserInputService.InputEnded:Connect(function(input)
@@ -136,6 +175,17 @@ local function attachDrag(o)
 			end
 		end),
 	}
+	-- 끄는 중에 게임 창이 초점을 잃으면(Alt+Tab) 「뗐다」가 오지 않는다 — 끌기를 끝낸다(2026-11-19 검토 ③: 돌아오면 창이 마우스를 따라다녔다 · 퀵슬롯 끌기와 같은 처리)
+	if UserInputService.WindowFocusReleased then
+		table.insert(o.conns, UserInputService.WindowFocusReleased:Connect(function()
+			if start then
+				start, active = nil, nil
+				if Windows.onMoved then
+					Windows.onMoved()
+				end
+			end
+		end))
+	end
 end
 
 local function at(side: string)
@@ -165,11 +215,28 @@ function Windows.init(context)
 	--  "모바일에서 경매장 액수라던지 뭐 다른 숫자를 입력해야하는 소요가 생기면 그냥 와다다 ui 가 꺼져버리는 버그" — 화면 키보드가 화면 높이를 바꿔 창이 모두 닫혔다)
 	Stage.onResize(function(scaled: boolean?)
 		if scaled == false then
+			layout() -- (Roblox 단추 띠의 높이만 바뀌었다: 왼쪽 창(왼쪽 위에 붙는다)이 띠를 따라 내려간다 — 2026-11-26)
 			return
 		end
 		while #open > 0 do
 			Windows.close(open[1].id)
 		end
+	end)
+	-- 누르고 있는 동안에는 창을 고쳐 그리지 않는다(Windows.press — 2026-11-24 밤). 입력이 없는 환경(시험)에서는 잇지 않는다
+	pcall(function()
+		local function isPress(input): boolean
+			return input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch
+		end
+		UserInputService.InputBegan:Connect(function(input)
+			if isPress(input) then
+				Windows.press(true)
+			end
+		end)
+		UserInputService.InputEnded:Connect(function(input)
+			if isPress(input) then
+				Windows.press(false)
+			end
+		end)
 	end)
 end
 
@@ -342,10 +409,33 @@ function Windows.open(id: string, arg: any, force: boolean?)
 	end
 	local w, h = Ui.windowSize(bw, bh)
 	local holder = Stage.place(root, "Window_" .. id, "tr", 0, TOP, w, h)
+	-- 창의 빈 곳을 누른 것을 여기서 받는다(2026-11-19 폰 검토): 창의 판은 그림과 틀뿐이라 누름을 받지 않아, 창 아래에 가려진 손가락 단추(층 120 — 대쉬 · 물약 · 스킬 · 움직임 막대)가 눌렸다
+	--  — 가방의 달돈 줄을 누르면 대쉬가 나가는 식. 창 안의 단추 · 목록은 이 위에 있어 그대로 먼저 받는다. (아이템 상세 · 매크로 확인 · 지도 찾기 · 달빛 상점은 이미 이렇게 막고 있다)
+	pcall(function()
+		local shield = Instance.new("TextButton")
+		shield.Name = "Shield"
+		shield.Text = ""
+		shield.AutoButtonColor = false
+		shield.BackgroundTransparency = 1
+		shield.Size = UDim2.fromScale(1, 1)
+		shield.ZIndex = 0
+		shield.Parent = holder
+	end)
 	local win = Ui.window(holder, (if def.title then def.title(arg) else nil) or def.name, 0, 0, w, h, function() -- title이 nil이면 공방의 이름
 		Windows.close(id)
 	end)
-	local view = def.build(win.body, ctx, win.w, win.h, arg)
+	-- (2026-11-19 검토 ③: 창을 짓다가 오류가 나면 그 틀을 거둔다 — 그 전에는 반쯤 지어진 틀이 화면에 남고 「열린 창」 목록에는 없어, 닫을 수도 없고 키를 누르면 하나가 더 떴다(10-26 능력치 창).
+	--  오류는 콘솔에 남긴다)
+	local okBuild, view = pcall(def.build, win.body, ctx, win.w, win.h, arg)
+	if not okBuild then
+		holder:Destroy()
+		pcall(layout) -- (그 사이 다른 창을 옮기거나 닫았을 수 있다 — 자리와 열린 창의 표시를 다시 맞춘다 · 검토 ⑤)
+		if ctx and ctx.changed then
+			pcall(ctx.changed)
+		end
+		task.spawn(error, "[lune] window " .. tostring(id) .. " build failed: " .. tostring(view), 0) -- (reported as an error, in its own thread)
+		return
+	end
 	local closer = Instance.new("TextButton")
 	closer.Name = "Close_" .. id
 	closer.Text = ""
@@ -383,8 +473,39 @@ function Windows.toggle(id: string)
 	end
 end
 
--- 내 상태가 바뀌었다: 열려 있는 창을 고쳐 그린다
+-- 누르고 있는 동안에는 창을 고쳐 그리지 않는다(2026-11-24 밤 — 사용자: "길드하우스 만드는것도 한번더 뜨면서 안되고, 숲의수호목입장도 한번더 뜨면서 안되고 버그가 너무 많은데?").
+--  서버는 내 상태를 자주 보낸다(체력이 차는 동안 · 게이지가 바뀌는 동안은 1초에 스무 번까지) — 그때마다 창이 속을 다시 지으면, 마우스를 누르고 떼는 사이에
+--  그 단추가 사라져 눌림이 버려진다(단추는 같은 것 위에서 누르고 떼야 눌린 것이다). 그래서 왼쪽 단추 · 손가락이 눌려 있는 동안 온 것은 미뤘다가 뗀 뒤 한 번에 그린다.
+--  HOLD초보다 오래 누르고 있으면(끌기 · 창 밖에서 뗀 눌림) 더 미루지 않는다. Windows.press(눌렀다 / 뗐다)는 init이 입력에 잇는다(시험은 직접 부른다)
+local HOLD = 1
+local pressAt: number? = nil
+local late = nil -- 미뤄 둔 것 { me }
+function Windows.pressing(): boolean
+	return pressAt ~= nil and os.clock() - pressAt < HOLD
+end
+function Windows.press(on: boolean)
+	if on then
+		pressAt = os.clock()
+		return
+	end
+	pressAt = nil
+	if late then
+		task.delay(0.05, function() -- (단추의 눌림이 먼저 불리게 한 박자 뒤에)
+			local l = late
+			if l and not Windows.pressing() then
+				Windows.refresh(l.me)
+			end
+		end)
+	end
+end
+
+-- 내 상태가 바뀌었다: 열려 있는 창을 고쳐 그린다(누르고 있는 동안에는 미룬다 — 위)
 function Windows.refresh(me)
+	if Windows.pressing() then
+		late = { me = me }
+		return
+	end
+	late = nil
 	for _, o in open do
 		if o.view and o.view.refresh then
 			o.view.refresh(me)

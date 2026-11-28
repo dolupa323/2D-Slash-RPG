@@ -146,6 +146,87 @@ do
 	end
 end
 
+-- ---- 3c) 사용자가 가져온 소리 30개(2026-11-24 — "C:\YJS\Roblox\sprite-gen\SpriteDemo\assets\lune\sound 여기에 소리 가져왔어 이거 적용해") ----
+--  배경 음악 20곡(지역마다 제 곡 · 보스 다섯 · 던전 · 길드 하우스 · 달빛 상점) + 캐릭터 동작 10(점프 · 착지 · 아래 점프 · 되살아남 · 체력 낮음 · 직업마다의 대쉬)
+do
+	local MUSIC = req("ReplicatedStorage/shared/lune/data/music.generated")
+	local BGM = { "bgm_city", "bgm_r2", "bgm_r2_dark", "bgm_sea", "bgm_r3_lava", "bgm_r4_in", "bgm_r5", "bgm_r5_town", "bgm_r6", "bgm_r6_town", "bgm_r7", "bgm_r7_town",
+		"bgm_dungeon", "bgm_guild", "bgm_shop", "bgm_boss_sluice", "bgm_boss_bell", "bgm_boss_olddragon", "bgm_boss_firstdragon", "bgm_boss_lava" }
+	eq(#BGM, 20, "곡 스물")
+	for _, k in BGM do
+		local t = MUSIC.tracks[k]
+		expect(t ~= nil and string.match(t.id, "^rbxassetid://%d+$") ~= nil and t.volume > 0 and t.volume <= 1, "가져온 곡 " .. k .. ": 올린 번호 · 크기")
+	end
+	local ACT = { "act_jump", "act_land", "act_downjump", "act_revive", "act_lowhp", "act_dash_axion", "act_dash_riven", "act_dash_reaper", "act_dash_mooni", "act_dash_salamander" }
+	for _, k in ACT do
+		local d = MUSIC.sfx[k]
+		expect(d ~= nil and string.match(d.id, "^rbxassetid://%d+$") ~= nil and d.volume > 0 and d.volume <= 1 and d.gap > 0, "가져온 소리 " .. k .. ": 올린 번호 · 크기 · 틈")
+		expect(d ~= nil and d.upto ~= nil and d.upto > 0.2 and d.upto <= 2, "소리 " .. k .. ": 조용한 꼬리는 틀지 않는다(upto)")
+	end
+	expect(MUSIC.sfx.act_dash_salamander.from ~= nil and MUSIC.sfx.act_dash_salamander.from > 0.2, "불꽃 대쉬: 앞의 조용한 곳을 건너뛴다(from)")
+	expect(MUSIC.sfx.act_lowhp.gap >= 1, "심장 소리의 박자(틈 1초 넘게)")
+	-- 직업 다섯의 대쉬 소리가 다 있다
+	local CLASSES = req("ReplicatedStorage/shared/lune/data/classes.generated")
+	for id in CLASSES.classes do
+		expect(MUSIC.sfx["act_dash_" .. id] ~= nil, "대쉬 소리 " .. id)
+	end
+	-- 장면마다의 곡: 지역마다 제 곡 · 아직 오지 않은 곡의 자리는 전과 같다 · 1지역은 그대로
+	local want = {
+		ct = "bgm_city", ct_inn = "bgm_city", port = "bgm_city", air_out = "bgm_city", ct_guild = "bgm_guild",
+		dg1 = "bgm_dungeon", dg2 = "bgm_dungeon", rf1 = "bgm_dungeon",
+		r2a1 = "bgm_r2", r2b1 = "bgm_r2_dark", r2c1 = "bgm_r2_dark", r2c3 = "bgm_r2_dark", r2af = "town",
+		r3b1 = "bgm_r3_lava", r3c1 = "bgm_r3_lava", r3d1 = "bgm_r3_lava", r3a1 = "dark", r3a3 = "dark",
+		r4c2 = "bgm_r4_in", r4d1 = "bgm_r4_in", r4b3 = "bgm_r4_in", r4a1 = "field_c", r4b1 = "field_c",
+		sea1 = "bgm_sea", seat = "bgm_sea", ship_out = "bgm_sea", sea3 = "dark",
+		r5a1 = "bgm_r5", r5t = "bgm_r5_town", r6a1 = "bgm_r6", r6t = "bgm_r6_town", r7a1 = "bgm_r7", r7t = "bgm_r7_town",
+		town = "town", r1a1 = "field_a", r1b1 = "field_b", r1c1 = "field_c", in_cellar = "dark", dream = "dream", r1c4 = "lair", r2b5 = "lair", r3d5 = "lair",
+	}
+	for key, track in want do
+		eq(MUSIC.scene[key], track, "장면 " .. key .. "의 곡")
+	end
+	for key, track in MUSIC.scene do
+		expect(MUSIC.tracks[track] ~= nil and MUSIC.tracks[track].id ~= "", ("장면 %s의 곡 %s이 있고 올린 번호가 있다"):format(key, tostring(track)))
+	end
+	-- 보스와 싸우는 동안의 곡(용암 거인 — 공개된 보스)
+	local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
+	local lava = 0
+	for _, m in COMBAT.mobs do
+		if m.story and m.story.music == "bgm_boss_lava" then
+			lava += 1
+		end
+	end
+	expect(lava >= 1, "용암 거인의 싸움 곡 = bgm_boss_lava")
+	-- 뛰고 내려서는 소리의 셈(Music.moveSound — 화면을 모른다)
+	local function mv(wg, wy, wa, ng, ny, na, jump, drop, takeoff)
+		return Music.moveSound({ ground = wg, y = wy, air = wa }, { ground = ng, y = ny, air = na }, jump, drop, takeoff)
+	end
+	local key, takeoff = mv(true, 100, 0, false, 96, 0, true, false, nil)
+	expect(key == nil and takeoff == 100, "땅에서 뛰어도 소리는 없다(사용자 2026-11-24 「점프 소리는 빼자 거슬린다」) · 떠난 자리는 적는다")
+	key, takeoff = mv(true, 100, 0, false, 102, 0, true, true, nil)
+	expect(key == "act_downjump" and takeoff == 100, "얇은 발판에서 ↓ + 점프 = 아래 점프 소리")
+	key, takeoff = mv(true, 100, 0, false, 101, 0, false, false, nil)
+	expect(key == nil and takeoff == 100, "걸어서 떨어지면 소리는 없고 떠난 자리만 적는다")
+	key, takeoff = mv(false, 80, 0, false, 78, 1, true, false, 100)
+	expect(key == nil and takeoff == 100, "공중에서 한 번 더 굴러도 소리는 없다")
+	key, takeoff = mv(false, 99, 0, true, 100, 0, false, false, 100)
+	expect(key == nil and takeoff == nil, "제자리 점프의 착지에는 소리가 없다")
+	key, takeoff = mv(false, 119, 0, true, 100 + Music.LAND_DROP + 1, 0, false, false, 100)
+	expect(key == "act_land" and takeoff == nil, "떠난 자리보다 20점 넘게 낮은 곳을 디디면 착지 소리")
+	key, takeoff = mv(false, 61, 0, true, 60, 0, false, false, 100)
+	expect(key == nil and takeoff == nil, "더 높은 발판에 올라서면 소리가 없다")
+	key, takeoff = mv(true, 100, 0, true, 100, 0, true, false, nil)
+	expect(key == nil and takeoff == nil, "땅에 그대로 있으면 아무 소리도 없다")
+	-- 체력 낮음: 25% 아래이고 살아 있을 때만(효과음이 0칸 · 쓰러짐 · 높은 체력 · 이상한 값이면 내지 않는다)
+	eq(Music.LOW_HP, 0.25, "체력 낮음의 문턱 25%")
+	expect(Music.lowHp(100, 100, false) == false and Music.lowHp(26, 100, false) == false, "체력이 25%보다 많으면 심장 소리가 없다")
+	expect(Music.lowHp(10, 100, true) == false and Music.lowHp(0, 100, false) == false, "쓰러졌으면 없다")
+	expect(Music.lowHp(nil, 100, false) == false and Music.lowHp(10, 0, false) == false, "이상한 값이면 없다")
+	local sfxWas = Music.level.sfx
+	Music.setLevel("sfx", 0)
+	expect(Music.lowHp(10, 100, false) == false, "효과음이 0칸이면 없다")
+	Music.setLevel("sfx", sfxWas)
+end
+
 -- ---- 4) 소리 설정 창을 화면 없이 지어 본다 ----
 do
 	local refreshed = 0
@@ -304,7 +385,7 @@ do
 	local ViewOpts = req("Client/lune/viewOpts")
 	local V = S.view
 	local toggles = of("button", V.on)
-	eq(#toggles, 3, "화면의 단추 셋(처음은 켜짐 — 셋째 = 내 피해 숫자 · 2026-10-30)")
+	eq(#toggles, 5, "화면의 단추 다섯(처음은 켜짐 — 셋째 = 내 피해 숫자 · 2026-10-30 · 넷째 · 다섯째 = 이름표의 칭호 · 길드 2026-11-25)")
 	toggles[3].click()
 	expect(ViewOpts.myNums == false and toggles[3].value == V.off, "「내 피해 숫자」를 누르면 꺼짐")
 	expect(ViewOpts.into(Music.export()).myNums == false, "저장하는 표에 실린다")

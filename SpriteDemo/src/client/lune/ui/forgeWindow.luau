@@ -31,6 +31,14 @@ local TX = IC + 6
 local LINE = 16
 local COST = 20
 
+-- 재료의 글을 칸에 맞춘다(2026-11-24 영문 — 셈 shared/lune/ui/format.luau Format.fitTail): 이름이 길면 끝을 …로 · 수는 남긴다
+local function fitMat(text: string, width: number): string
+	local ok, out = pcall(function()
+		return Format.fitTail(require(game:GetService("ReplicatedStorage").shared.lune.lang).t(text), width, Ui.measure)
+	end)
+	return if ok then out else text
+end
+
 local ForgeWindow = {}
 ForgeWindow.W = W
 ForgeWindow.TABS = { { "craft", "제작" }, { "enhance", "강화" } }
@@ -553,7 +561,7 @@ function ForgeWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 					for j, m in row.mats do
 						local q = if open then parts[j] else nil
 						Ui.setWorldIcon(m.icon, if q then q.icon else nil)
-						m.text:set(if q then q.text else "")
+						m.text:set(if q then fitMat(q.text, CRAFT.matW - 25) else "")
 						m.text:color(if q and q.ok then C.green else C.dim)
 					end
 					row.lock:set(if open then "" else ("Lv.%d부터 만든다"):format(r.from))

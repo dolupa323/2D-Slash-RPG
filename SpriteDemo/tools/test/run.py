@@ -11,7 +11,7 @@ ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 SRC = os.path.join(ROOT, 'src')
 LUAU = os.path.join(ROOT, 'tools', 'luau', 'luau.exe')
 COMPILE = os.path.join(ROOT, 'tools', 'luau', 'luau-compile.exe')
-OUT = os.path.join(HERE, '_bundle.luau')
+OUT = os.path.join(HERE, os.environ.get('LUNE_BUNDLE', '_bundle.luau'))  # LUNE_BUNDLE=_bundle2.luau: a second run at the same time writes its own bundle (2026-11-19)
 NL = chr(10)
 
 # client/modules/ui(도트 글씨 — 폭 재기 · 줄바꿈)는 화면 없이도 돌릴 수 있어 같이 묶는다
@@ -50,6 +50,10 @@ def bundle():
     rs = os.environ.get('LUNE_RAID_STAR', '')
     parts.append('RAID_STAR = %s' % (('{ weapon = %d, armor = %d }' % tuple(int(x) for x in rs.split(',')[:2])) if rs else 'nil'))
     parts.append('RAID_MAXSKILL = %s' % ('true' if os.environ.get('LUNE_RAID_MAXSKILL') else 'false'))
+    # LUNE_RAID_AWAKEN=1: the hero has learned the awakening and uses it ONCE inside the measured window, while a burst buff is on (2026-11-20 awakening balance)
+    parts.append('RAID_AWAKEN = %s' % ('true' if os.environ.get('LUNE_RAID_AWAKEN') else 'false'))
+    # LUNE_RAID_AWAKEN_PLAIN=1 (with LUNE_RAID_AWAKEN=1): use it when NO burst buff is on instead (the awakening without burst buffs)
+    parts.append('RAID_AWAKEN_PLAIN = %s' % ('true' if os.environ.get('LUNE_RAID_AWAKEN_PLAIN') else 'false'))
     parts.append('RAID_BOSSLV = %s' % (str(int(os.environ['LUNE_RAID_BOSSLV'])) if os.environ.get('LUNE_RAID_BOSSLV') else 'nil'))
     # LUNE_RAID_ONLY=salamander: only that class, alone (no parties, no checks) · LUNE_RAID_ENH=0.5: the salamander empowered skill's x times this (0 = off) — tuning one class quickly (2026-11-04)
     parts.append('RAID_ONLY = %s' % (('"%s"' % os.environ['LUNE_RAID_ONLY']) if os.environ.get('LUNE_RAID_ONLY') else 'nil'))
@@ -57,6 +61,8 @@ def bundle():
     # LUNE_RAID_EXPERT=1: a skilled hand — per skill/state measured damage per second, reaper gauge→form→no-cd spam, salamander heat build→empowered (2026-11-07) · LUNE_RAID_SECS=180: measuring seconds
     parts.append('RAID_EXPERT = %s' % ('true' if os.environ.get('LUNE_RAID_EXPERT') else 'false'))
     parts.append('RAID_SECS = %s' % (str(int(os.environ['LUNE_RAID_SECS'])) if os.environ.get('LUNE_RAID_SECS') else 'nil'))
+    # LUNE_RAID_SWAP=0.4: mooni's best play - between two actions switch to the healer mode, cast the crit buff (mn_smash_g), stay this many seconds, switch back; again 2 s before the buff ends (2026-11-24)
+    parts.append('RAID_SWAP = %s' % (repr(float(os.environ['LUNE_RAID_SWAP'])) if os.environ.get('LUNE_RAID_SWAP') else 'nil'))
     # LUNE_RAID_FILL=rp_behead: pin the expert hand's gauge/heat filler (no-cooldown skill) to compare cycles by real runs (2026-11-07)
     # LUNE_RAID_SKIP=rv_smoke,..: the expert hand never uses these (A/B a skill whose side effects the per-cast count cannot see — 2026-11-08)
     parts.append('RAID_SKIP = %s' % (('{ %s }' % ', '.join('["%s"] = true' % x for x in os.environ['LUNE_RAID_SKIP'].split(',') if x)) if os.environ.get('LUNE_RAID_SKIP') else 'nil'))
@@ -67,6 +73,8 @@ def bundle():
     parts.append('SKILL_DPS = %s' % ('true' if os.environ.get('LUNE_SKILLDPS') else 'false'))
     # LUNE_LANG_SWEEP=1: every dot-font text is translated to English while the tests run; finish() lists what could not be translated (mock.luau)
     parts.append('LANG_SWEEP = %s; SWEEP_MISSING = {}; SWEEP_TEST = ""' % ('true' if os.environ.get('LUNE_LANG_SWEEP') else 'false'))
+    # LUNE_CUT_SWEEP=1 (2026-11-24): record every text the dot-font module cuts (… / a word broken mid-way) without translating - the Korean baseline for the English sweep
+    parts.append('CUT_SWEEP = %s; SWEEP_CUT = {}' % ('true' if os.environ.get('LUNE_CUT_SWEEP') else 'false'))
     count = 0
     for folder, mount in MOUNTS:
         base = os.path.join(SRC, folder)
@@ -205,6 +213,28 @@ def lint_render_step():
     print(f'[화면을 고치는 때] 파일 {n}개, RenderStepped 이벤트를 쓰는 곳 {bad}개')
     return bad
 
+def lint_control_chars():
+    """코드 파일(src · 시험)에 제어 문자가 없어야 한다(2026-11-24): 고치는 스크립트가 루아의 십진 이스케이프("\\236\\153\\184")를 팔진수로 읽어
+    지도 창(mapWindow.luau)에 깨진 바이트를 적었다 — 컴파일은 되고, 영문 화면에서 그 줄이 돌 때만 「malformed pattern」으로 터졌다.
+    탭 · 줄바꿈 말고의 제어 문자(0x00~0x1F · 0x7F~0x9F)와 깨진 UTF-8을 찾는다."""
+    import re
+    CONTROL = re.compile('[' + chr(0) + '-' + chr(8) + chr(11) + chr(12) + chr(14) + '-' + chr(31) + chr(127) + '-' + chr(159) + ']')
+    bad = 0; n = 0
+    roots = [os.path.join(SRC, '**', '*.luau'), os.path.join(HERE, 'tests', '*.luau'), os.path.join(HERE, 'mock.luau')]
+    for pat in roots:
+        for f in glob.glob(pat, recursive=True):
+            n += 1
+            try:
+                s = open(f, encoding='utf-8', newline='').read()
+            except UnicodeDecodeError as e:
+                bad += 1; print(f'  깨진 UTF-8 ({os.path.relpath(f, ROOT)}): {e}')
+                continue
+            m = CONTROL.search(s)
+            if m:
+                bad += 1; print(f'  제어 문자 U+{ord(m.group(0)):04X} ({os.path.relpath(f, ROOT)}:{s.count(NL, 0, m.start()) + 1})')
+    print(f'[깨진 글자] 파일 {n}개, 제어 문자가 든 파일 {bad}개')
+    return bad
+
 def lint_globals():
     """새 게임(lune) 코드에서 정의되지 않은 이름을 쓰는 곳을 찾는다(luau-analyze의 "Unknown global").
     아래쪽에서 정의한 지역 변수를 위쪽 함수가 쓰면 Luau는 그것을 전역(nil)으로 본다 — 컴파일은 되고 실행 중에야 터지므로 여기서 잡는다."""
@@ -229,6 +259,7 @@ if __name__ == '__main__':
     bad = compile_all()
     bad += lint_ui_names()
     bad += lint_globals()
+    bad += lint_control_chars()
     bad += lint_render_step()
     bad += lint_windows()
     bad += lint_packets()

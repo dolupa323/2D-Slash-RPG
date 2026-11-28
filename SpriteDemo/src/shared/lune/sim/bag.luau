@@ -329,7 +329,8 @@ function Bag.move(h, tab: any, from: any, to: any, inStore: boolean?): (boolean?
 	elseif from == to then
 		return true
 	end
-	if tab ~= "gear" and b and b.item == a.item then
+	-- (2026-11-21: 잠금이 다른 묶음끼리는 합치지 않는다 — 잠긴 묶음을 안 잠긴 같은 물건 위에 끌어다 놓으면 잠금이 풀린 채 합쳐졌다 · 자리만 바꾼다)
+	if tab ~= "gear" and b and b.item == a.item and (a.lock == true) == (b.lock == true) then
 		local add = math.min(a.n, Items.goods(a.item).stack - b.n)
 		if add > 0 then
 			b.n += add
@@ -385,7 +386,9 @@ function Bag.sort(h, tab: any, inStore: boolean?): (boolean?, string?)
 			next[i] = it
 		end
 	else
-		local total, ids = {}, {}
+		-- (2026-11-19 검토 ④: 잠긴 묶음은 잠긴 채로 — 그 전에는 정렬하면 묶음을 새로 지으며 잠금(lock)을 잃어, 잠가 둔 유료 아이템이 정렬 한 번에 팔기 · 버리기 · 분해 · 경매 · 선물이 되는 물건이 됐다.
+		--  같은 물건의 잠긴 것과 안 잠긴 것은 따로 모은다(locked = 그 물건의 잠긴 수))
+		local total, ids, locked = {}, {}, {}
 		for i = 1, size do
 			local s = list[i]
 			if s then
@@ -393,7 +396,11 @@ function Bag.sort(h, tab: any, inStore: boolean?): (boolean?, string?)
 					total[s.item] = 0
 					table.insert(ids, s.item)
 				end
-				total[s.item] += s.n
+				if s.lock then
+					locked[s.item] = (locked[s.item] or 0) + s.n
+				else
+					total[s.item] += s.n
+				end
 			end
 		end
 		table.sort(ids, function(a, b)
@@ -401,7 +408,13 @@ function Bag.sort(h, tab: any, inStore: boolean?): (boolean?, string?)
 		end)
 		local at = 1
 		for _, id in ids do
-			local stack, left = Items.goods(id).stack, total[id]
+			local stack, left = Items.goods(id).stack, locked[id] or 0
+			while left > 0 do -- 잠긴 것 먼저
+				next[at] = { item = id, n = math.min(left, stack), lock = true }
+				left -= next[at].n
+				at += 1
+			end
+			left = total[id]
 			while left > 0 do
 				next[at] = { item = id, n = math.min(left, stack) }
 				left -= next[at].n
@@ -606,6 +619,33 @@ function Bag.rerollTry(h, id: any, rng: any?): (any?, string?, any?)
 	end
 	Bag.take(h, tool, 1)
 	return Items.rollExtra(it.stage, rng), nil, it
+end
+
+-- 강화권을 쓴다(2026-11-24 — Items.TICKETS): 가방 · 낀 장비 하나를 그 강화권의 별로 만든다. 강화권 하나가 사라진다.
+--  돌려주는 것: 쓴 강화권의 자료 · (못 썼으면 nil과) 까닭 · 그 장비
+function Bag.useTicket(h, id: any): (any?, string?, any?)
+	local it, where = Bag.find(h, id)
+	local W = Items.TICKETS.words
+	if not it or where == "store" then
+		return nil, if it then W.store else "가진 장비가 아니다", nil
+	end
+	local t = Items.ticketFor(it)
+	if not t then
+		local first = Items.TICKETS.list[1]
+		return nil, (string.gsub(W.stage, "{lv}", tostring(first.stage))), nil
+	end
+	local why = Items.ticketWhy(it, t)
+	if why then
+		return nil, why, nil
+	end
+	if Bag.count(h, t.id) <= 0 then
+		return nil, W.none, nil
+	end
+	Bag.take(h, t.id, 1)
+	it.star = t.star
+	it.fails = 0
+	it.nt = true -- 교환 불가가 된다(2026-11-25 — items.luau Items.bound: 강화권은 계정마다 공짜로 받는 것이라 그것으로 만든 장비가 경매장에 오르면 안 된다)
+	return t, nil, it
 end
 
 -- 가방의 장비를 분해한다. 나온 달가루를 돌려준다
@@ -885,6 +925,18 @@ local function carry(tab: any, src, srcSize: number, dst, dstSize: number, slot:
 	local count = if n == nil then e.n else n
 	if not whole(count, 1, e.n) then
 		return nil, "옮길 수 없는 수다"
+	elseif e.lock then
+		-- 잠긴 묶음은 잠긴 채로 나른다(2026-11-21 — 그 전에는 창고에 맡겼다 찾으면 잠금이 풀렸다): 다른 묶음에 합치지 않고 그 칸(비어 있을 때) · 아니면 첫 빈 칸에 잠긴 새 묶음으로
+		local at = if want and not dst[want] then want else freeIn(dst, dstSize)
+		if not at then
+			return nil, fullWhy
+		end
+		dst[at] = { item = e.item, n = count, lock = true }
+		e.n -= count
+		if e.n == 0 then
+			src[slot] = false
+		end
+		return true
 	elseif roomIn(dst, dstSize, def) < count then
 		return nil, fullWhy
 	end
@@ -939,6 +991,7 @@ local function unpackItem(row: any)
 		return nil
 	end
 	local it = { slot = row[1], stage = row[2], q = row[3], star = row[4], who = if row[5] ~= "" then row[5] else nil, fails = row[6], broken = row[7] == 1, u = if typeof(row[8]) == "string" then row[8] else nil, ex = Items.unpackEx(row[9]), lock = if row[10] == 1 then true else nil } -- (lock = 잠금 — 2026-11-11)
+	it.nt = if row[11] == 1 then true else nil -- 교환 불가(강화권으로 별을 올린 장비 — 2026-11-25 · items.luau Items.bound)
 	-- 별이 그 단계의 상한을 넘으면(설계의 상한이 줄었다) 장비를 버리지 않고 상한으로 맞춘다(2026-10-18 검토)
 	if typeof(it.stage) == "number" and it.stage >= 1 and it.stage <= 200 and typeof(it.star) == "number" and it.star > Items.starCap(it.stage) then
 		it.star = Items.starCap(it.stage)
@@ -1113,7 +1166,7 @@ end
 
 -- ---------- 클라이언트에 보내는 것 ----------
 local function viewItem(it)
-	return { id = it.id, slot = it.slot, stage = it.stage, q = it.q, star = it.star, who = it.who, broken = it.broken, fails = it.fails or 0, u = it.u, ex = Items.viewEx(it), lock = it.lock }
+	return { id = it.id, slot = it.slot, stage = it.stage, q = it.q, star = it.star, who = it.who, broken = it.broken, fails = it.fails or 0, u = it.u, ex = Items.viewEx(it), lock = it.lock, nt = it.nt }
 end
 
 -- 칸들을 보낼 꼴로(길이 size — 빈 칸은 false)

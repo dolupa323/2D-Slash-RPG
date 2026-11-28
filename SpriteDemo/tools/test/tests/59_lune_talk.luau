@@ -46,7 +46,7 @@ local function textItem()
 end
 local hits = {} -- [틀의 이름] = 누르면 부르는 것
 local any = setmetatable({}, { __index = function() return Color3.fromRGB(1, 2, 3) end })
-MOCK("Client/lune/stage", { uiW = 960, uiH = 540, ratio = 2.5, group = function(_, name) return frame(name) end })
+MOCK("Client/lune/stage", { uiW = 960, uiH = 540, ratio = 2.5, touchLike = function() return false end, group = function(_, name) return frame(name) end })
 MOCK("Client/lune/overlay", { root = frame("Overlay"), x = function(v) return v end, y = function(v) return v end })
 MOCK("Client/lune/ui/ui", {
 	COLOR = any,

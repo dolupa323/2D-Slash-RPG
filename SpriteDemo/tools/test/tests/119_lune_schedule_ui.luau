@@ -6,6 +6,7 @@ local UIG = req("ReplicatedStorage/shared/lune/data/ui.generated")
 local S = Layout.SCHEDULE
 
 local texts, boxes, tabs, lines = {}, {}, {}, 0
+local buttons, scrolls, lastScroll = {}, 0, nil -- (바로가기 「→」 · 스크롤 목록 — 2026-11-27)
 local function frame(name)
 	local f = { Name = name, Visible = true }
 	function f:Destroy()
@@ -45,6 +46,21 @@ MOCK("Client/lune/ui/ui", {
 		lines += 1
 		return frame("Line")
 	end,
+	scroll = function(parent, x, y, w, h, contentH)
+		local f = frame("Scroll")
+		f.parent, f.x, f.y, f.w, f.h, f.contentH = parent, x, y, w, h, contentH
+		scrolls += 1
+		lastScroll = f
+		return f
+	end,
+	button = function(parent, label, x, y, w, onClick, opts)
+		local it = { frame = frame("Button"), text = label, x = x, y = y, w = w, h = (opts or {}).h, click = onClick, enabled = true, parent = parent }
+		function it.setEnabled(_, on)
+			it.enabled = on
+		end
+		table.insert(buttons, it)
+		return it
+	end,
 	tab = function(parent, label, x, y, onClick)
 		local it = { frame = frame("Tab"), width = #label * 3, text = label, on = false, click = onClick, parent = parent }
 		function it.setOn(_, on)
@@ -73,9 +89,13 @@ Weekly.mark(h.rift, b.id, "hard", NOW) -- 주간 보스 하나 격파(체크)
 
 local answer = nil
 local fetched = 0
+local went = {}
 local ctx = {
 	schedule = function()
 		return answer
+	end,
+	scheduleGo = function(id)
+		table.insert(went, id)
 	end,
 	scheduleFetch = function()
 		fetched += 1
@@ -98,7 +118,7 @@ expect(loading, "대답 전에는 「불러오는 중」")
 
 -- 대답이 왔다 → 다시 그린다
 answer = Schedule.view(h, acct, NOW)
-texts, boxes, tabs = {}, {}, {}
+texts, boxes, tabs, buttons = {}, {}, {}, {}
 view.refresh()
 eq(#tabs, 2, "탭 둘")
 local dd, dt = Schedule.count(answer.daily)
@@ -118,10 +138,25 @@ local function rowTexts()
 	return names, status
 end
 local names, status = rowTexts()
-eq(#names, math.min(#answer.daily, S.rows), "일일 줄마다 이름")
+eq(#names, #answer.daily, "일일 줄마다 이름(7줄이 넘어도 모두 — 목록이 스크롤한다: 2026-11-27)")
+expect(lastScroll ~= nil and lastScroll.h == S.rows * S.rowH and lastScroll.contentH == #answer.daily * S.rowH, "목록 = 7줄 높이의 스크롤 칸 · 속 = 줄 수만큼")
+eq(#buttons, #answer.daily, "줄마다 바로가기 단추")
+for i, bt in buttons do
+	eq(bt.text, UIG.schedule.go, "단추의 글 「→」")
+	eq(bt.enabled, answer.daily[i].go == true, "잠긴 줄의 단추는 흐림 · 열린 줄은 눌린다 " .. answer.daily[i].id)
+	expect(bt.x + bt.w <= w, "단추는 창 안")
+	expect(status[i].x + status[i].width <= bt.x, "진행 글은 단추 왼쪽")
+end
+buttons[1].click()
+eq(went[1], answer.daily[1].id, "단추를 누르면 그 줄의 id로 바로가기를 묻는다")
+expect(answer.daily[1].id == "attend" and answer.daily[1].go == true, "출석 줄은 늘 누를 수 있다(출석 창)")
+-- 같은 대답이면 다시 짓지 않는다(내 상태가 올 때마다 다시 지으면 누르는 손 · 스크롤 자리를 잃는다)
+local before0 = #texts
+view.refresh()
+eq(#texts, before0, "같은 대답 · 같은 탭이면 다시 짓지 않는다")
 eq(#status, #names, "줄마다 진행 글")
 for i, t in names do
-	expect(t.width > 0 and t.width + S.nameX + S.statusW <= w, "이름은 진행 글과 겹치지 않는 폭 안")
+	expect(t.width > 0 and t.width + S.nameX + S.statusW + S.goW <= w, "이름은 진행 글 · 단추와 겹치지 않는 폭 안")
 	eq(t.value, answer.daily[i].name, "줄의 이름 = 서버의 줄")
 	eq(t.tint, if answer.daily[i].locked then "off" else "text", "잠긴 줄은 흐림")
 	eq(status[i].tint, if answer.daily[i].done then "accent" elseif answer.daily[i].locked then "off" else "gold", "진행 글의 색(끝냄 = 민트)")

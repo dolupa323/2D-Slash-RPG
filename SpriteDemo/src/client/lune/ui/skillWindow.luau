@@ -24,6 +24,19 @@ local TYPES = CLASSES.types
 local SQ = UI.skillWords.seq -- 시퀀스(2026-10-30 — 설명 칸 오른쪽 위의 「시퀀스」 단추로 시퀀스 창을 연다)
 
 local SkillWindow = { wide = true }
+-- mooni's two faces (2026-11-20): while in Grace the window shows the face of each two-faced skill (its own name, text and numbers) -- Quick.show = the id shown now (set by boot)
+local Quick = require(lune.ui.quick)
+local FACE = {} -- [face id] = { id, name, type, text, ... }
+for _, c in CLASSES.classes do
+	for _, f in c.faces or {} do
+		FACE[f.id] = f
+	end
+end
+local function shown(sk)
+	local id = if Quick.show then Quick.show(sk.id) else sk.id
+	local face = if id ~= sk.id then FACE[id] else nil
+	return face or sk, if face then id else sk.id
+end
 SkillWindow.per = 1 -- 「한 번에」 올리는 레벨(창을 닫았다 열어도 그대로 — 2026-11-10)
 
 function SkillWindow.size(): (number, number)
@@ -62,6 +75,8 @@ local function picker(parent: Instance, x: number, y: number, w: number, h: numb
 	return hit
 end
 
+-- 「- / +」의 눌리는 영역을 그림 밖으로 넓히는 폭 { 왼 · 오른 · 위 · 아래 }: 둘 사이 4점은 반씩 · 줄(36점)의 위 2 · 아래 8점까지(옆 줄에 닿지 않는다)
+SkillWindow.STEP_PAD = { minus = { 6, 2, 2, 8 }, plus = { 2, 6, 2, 8 } }
 function SkillWindow.build(body: Frame, ctx, _w: number, h: number)
 	local _, _, listW = Layout.skillBody()
 	local tiers = nil -- 내 직업의 차수들 { { job, lv, skills } … }
@@ -95,7 +110,7 @@ function SkillWindow.build(body: Frame, ctx, _w: number, h: number)
 	seqBtn.frame.Name = "SeqOpen"
 	-- 스킬 초기화: 공짜 · 몇 번이든(2026-10-21 사용자: "스텟, 스킬 초기화 완전무료로 풀겠습니다" — 전에는 전직할 때마다 한 번이라 남아 있을 때만 보였다) — 탭의 오른쪽에 늘 보인다.
 	--  잘못 누르지 않게 두 번 눌러야 한다(「정말 초기화?」 — 3초 안에)
-	local RESET_X, RESET_W = (S.tabW + S.tabGap) * 4 + 8, 96
+	local RESET_X, RESET_W = (S.tabW + S.tabGap) * 5 + 8, 96 -- (탭 다섯 — 각성 탭 2026-11-14)
 	local resetHolder = Ui.group(body, RESET_X, -2, RESET_W, 20, "Reset")
 	local resetBtn: Instance? = nil
 	local resetArmed, resetShown = 0, nil :: string?
@@ -148,17 +163,19 @@ function SkillWindow.build(body: Frame, ctx, _w: number, h: number)
 				ctx.send("SkillUp", sk.id, n) -- (「한 번에」의 레벨 — 서버가 포인트 · 마스터에서 멈춘다)
 				view.paint()
 			end
-		end)
+		end, { pad = SkillWindow.STEP_PAD.plus }) -- (눌리는 영역을 넓힌다 — 2026-11-19 폰 검토: 26x26 · 사이 4점)
 		-- 「−」(2026-10-31 사용자 "스킬포인트 초기화 했을때 + 옆에 - 버튼도 만들어서 좀 편의있게 스킬 찍을수있게"): 하나 내린다 — 포인트는 그 차수로(서버 Hero.skillDown)
 		-- (글자는 보통의 "-" — 글꼴에 「−」(U+2212)가 없어 「?」로 보였다, 2026-11-01 사용자 "스킬 -버튼이 왜 ?로 표기되는지?" · 수량 창 · 소리 창과 같다)
 		local minus = Ui.button(holder, "-", S.colW - S.plusW * 2 - 4, 2, S.plusW, function()
 			local sk = tiers and tiers[tab].skills[i]
 			if sk then
 				selected = i
-				ctx.send("SkillDown", sk.id)
+				local n = per.get() -- 「한 번에」의 레벨만큼 내린다(2026-11-19 — +와 같게 · 서버가 처음 주는 레벨에서 멈춘다)
+				SkillWindow.per = n
+				ctx.send("SkillDown", sk.id, n)
 				view.paint()
 			end
-		end)
+		end, { pad = SkillWindow.STEP_PAD.minus })
 		-- 칸을 누르면 오른쪽에 설명이 나오고, 퀵슬롯에 놓을 수 있는 스킬이면 칸들이 반짝인다(한 번 더 누르면 그만둔다). 누른 채 움직이면 끌기
 		picker(holder, 0, 0, S.colW - S.plusW * 2 - 8, S.slot, "Pick", function()
 			local sk = tiers and tiers[tab].skills[i]
@@ -204,7 +221,16 @@ function SkillWindow.build(body: Frame, ctx, _w: number, h: number)
 	local function buildTabs()
 		for i, t in tiers do
 			local holder = Ui.group(body, (i - 1) * (S.tabW + S.tabGap), 0, S.tabW, 18, "Tier" .. t.job)
-			local label = Ui.text(holder, WORDS.tabs[t.job] or tostring(t.job), 0, 0, S.tabW, { font = "body", align = "center", color = C.dim })
+			-- (2026-11-24 English) a tab word wider than the tab (30 dots - "AWAKENING") uses the tab-only short word from the dictionary (key "@tab <word>" - workshop lang/parts/en_manual.json)
+			local tabText = WORDS.tabs[t.job] or tostring(t.job)
+			if Ui.measure(tabText, "small") > S.tabW then
+				local Lang = require(lune.lang)
+				local short = Lang.t("@tab " .. tabText)
+				if not Lang.hasHangul(short) and string.sub(short, 1, 5) ~= "@tab " then
+					tabText = short
+				end
+			end
+			local label = Ui.text(holder, tabText, 0, 0, S.tabW, { font = "body", align = "center", color = C.dim })
 			local under = Ui.box(holder, 0, 15, S.tabW, 2, C.accent)
 			under.Visible = false
 			-- 노란 점(2026-10-31 사용자 "메뉴에 노란점 떠있어서 눌러서 들어가면 세부ui에서는 노란점 표시가 없어서"): 이 차수에 찍을 포인트가 남았다 — 메뉴 단추의 점과 같은 그림
@@ -219,7 +245,7 @@ function SkillWindow.build(body: Frame, ctx, _w: number, h: number)
 					view.paint()
 				end
 			end)
-			tabs[i] = { label = label, under = under, job = t.job, dot = dot }
+			tabs[i] = { label = label, under = under, job = t.job, dot = dot, awaken = t.awaken }
 		end
 	end
 
@@ -230,51 +256,67 @@ function SkillWindow.build(body: Frame, ctx, _w: number, h: number)
 		end
 		local job = SkillWindow.jobOf(me)
 		for i, t in tabs do
-			t.label:color(if i == tab then C.accent elseif t.job > job then C.off else C.dim)
+			t.label:color(if i == tab then C.accent elseif t.awaken then C.gold elseif t.job > job then C.off else C.dim)
 			t.under.Visible = i == tab
 			if t.dot then
-				t.dot.Visible = t.job <= job and (if me.sps then (me.sps[t.job] or 0) else me.sp) > 0 -- 찍을 포인트가 남은 차수
+				t.dot.Visible = not t.awaken and t.job <= job and (if me.sps then (me.sps[t.job] or 0) else me.sp) > 0 -- 찍을 포인트가 남은 차수
 			end
 		end
 		local tier = tiers[tab]
-		local locked = tier.job > job
+		local aw = tier.awaken == true -- 각성 탭(2026-11-14): 스킬 포인트가 없다 · 퀘스트로 배운다
+		local locked = tier.job > job and not aw
 		-- 스킬 포인트는 차수마다 따로다(받은 SP는 그때의 차수 스킬에만 쓴다) — 보고 있는 탭의 것을 적는다
 		local pool = if me.sps then me.sps[tier.job] or 0 else me.sp
 		points:set(Format.fill(WORDS.points, { n = pool }))
-		info:set(Format.fill(if locked then WORDS.locked else WORDS.open, { job = tier.job, lv = tier.lv, n = #tier.skills }))
-		info:color(if locked then C.red else C.dim)
-		auto:setEnabled(not locked and pool > 0)
+		if aw then
+			local learned = (me.skills[tier.skills[1].id] or 0) > 0
+			points:set("")
+			info:set(if learned then WORDS.awakenOn else Format.fill(WORDS.awakenOff, { lv = tier.lv, quest = tier.questName or "" }))
+			info:color(if learned then C.gold else C.dim)
+			auto:setEnabled(false)
+		else
+			info:set(Format.fill(if locked then WORDS.locked else WORDS.open, { job = tier.job, lv = tier.lv, n = #tier.skills }))
+			info:color(if locked then C.red else C.dim)
+			auto:setEnabled(not locked and pool > 0)
+		end
 		for i, c in cells do
 			local sk = tier.skills[i]
 			c.holder.Visible = sk ~= nil
 			if sk then
 				local lv = me.skills[sk.id] or 0
 				c.cell:setOn(i == selected)
-				Ui.setPic(c.pic, "skill_" .. sk.id)
-				c.name:set(sk.name)
+				Ui.setPic(c.pic, Quick.pic(sk.id) or ("skill_" .. sk.id))
+				c.name:set((shown(sk)).name)
 				c.name:color(if i == selected then C.accent elseif not READY[sk.id] then C.off elseif lv > 0 then C.text else C.dim)
 				c.level:set(("%d / %d"):format(lv, sk.max))
 				c.level:color(if lv >= sk.max then C.accent else C.dim)
-				c.plus:setEnabled(not locked and pool > 0 and lv < sk.max and READY[sk.id] == true and (not sk.needs or not READY[sk.needs] or (me.skills[sk.needs] or 0) > 0))
-				c.minus:setEnabled(me.class ~= nil and require(lune.sim.hero).canSkillDown(me.class, job, me.skills, sk.id)) -- 내릴 수 있는가(처음 주는 레벨 · 먼저 배워야 하는 스킬 — 서버와 같은 셈)
+				c.plus:setEnabled(not aw and not locked and pool > 0 and lv < sk.max and READY[sk.id] == true and (not sk.needs or not READY[sk.needs] or (me.skills[sk.needs] or 0) > 0))
+				c.minus:setEnabled(not aw and me.class ~= nil and require(lune.sim.hero).canSkillDown(me.class, job, me.skills, sk.id)) -- 내릴 수 있는가(처음 주는 레벨 · 먼저 배워야 하는 스킬 — 서버와 같은 셈)
 			end
 		end
 		local sk = tier.skills[selected]
 		if sk then
 			local lv = me.skills[sk.id] or 0
-			Ui.setPic(detailPic, "skill_" .. sk.id)
-			detailName:set(sk.name)
-			detailType:set(("%s · Lv.%d / %d"):format(TYPES[sk.type] or sk.type, lv, sk.max))
-			local bonus = WORDS.bonus[sk.type]
+			local look, lookId = shown(sk)
+			Ui.setPic(detailPic, Quick.pic(sk.id) or ("skill_" .. sk.id))
+			detailName:set(look.name)
+			detailType:set(("%s · Lv.%d / %d"):format(TYPES[look.type] or look.type, lv, sk.max))
+			local bonus = WORDS.bonus[look.type]
 			local top = S.slot + 14 + (if bonus then S.textLine else 0)
 			detailBonus:set(if bonus then Format.fill(bonus, { pct = BONUS }) else "")
-			detailText:set(sk.text)
+			detailText:set(look.text)
 			detailText:move(dx, top)
 			local _, th = detailText:size()
 			-- 알림 한 줄: 게임에 아직 없는 스킬이면 그것부터(빨강), 먼저 배워야 하는 스킬을 아직 안 배웠으면 그것(빨강), 아니면 앞 차수의 어느 기술 자리에 들어가는지
 			local soon = not READY[sk.id]
-			local needs = not soon and sk.needs and READY[sk.needs] and (me.skills[sk.needs] or 0) < 1 and names[sk.needs]
-			local note = if soon then WORDS.soon elseif needs then Format.fill(WORDS.needs, { name = needs }) elseif sk.replaces and names[sk.replaces] then Format.fill(WORDS.replaces, { name = names[sk.replaces] }) else ""
+			-- (2026-11-21: the name of another skill in the note follows the mode too -- in Grace the face name of that skill)
+			local function nameNow(id: string): string?
+				local shownId = if Quick.show then Quick.show(id) else id
+				local face = if shownId ~= id then FACE[shownId] else nil
+				return if face then face.name else names[id]
+			end
+			local needs = not soon and sk.needs and READY[sk.needs] and (me.skills[sk.needs] or 0) < 1 and nameNow(sk.needs)
+			local note = if soon then WORDS.soon elseif needs then Format.fill(WORDS.needs, { name = needs }) elseif sk.replaces and names[sk.replaces] then Format.fill(WORDS.replaces, { name = nameNow(sk.replaces) }) else ""
 			detailNote:color(if soon or needs then C.red else C.dim)
 			detailNote:set(note)
 			local below = top + math.max(1, math.floor(th / S.textLine + 0.5)) * S.textLine
@@ -283,7 +325,7 @@ function SkillWindow.build(body: Frame, ctx, _w: number, h: number)
 			local y = below + S.effGap + (if note ~= "" then S.textLine + 6 else 0)
 			for i, e in effects do
 				local at = lv + i - 1
-				local text = if at >= 1 and at <= sk.max then SkillDamage.text(sk.id, at) else nil
+				local text = if at >= 1 and at <= sk.max then SkillDamage.text(lookId, at) else nil
 				e.label:set(if text then Format.fill(if i == 1 then WORDS.now else WORDS.next, { lv = at }) else "")
 				e.label:color(if i == 1 then C.accent else C.dim)
 				e.text:set(text or "")
@@ -309,7 +351,14 @@ function SkillWindow.build(body: Frame, ctx, _w: number, h: number)
 		drawReset(me)
 		if not tiers then
 			-- 처음: 내 직업의 차수들로 탭을 만든다. 지금 배울 수 있는 가장 높은 차수의 탭부터 보여 준다
-			tiers = CLASSES.classes[me.class].tiers
+			tiers = table.clone(CLASSES.classes[me.class].tiers)
+			-- 각성 탭(2026-11-14 — 공방 jobs.js AWAKEN): 직업의 각성기 하나 · 받는 퀘스트의 이름
+			local aw = CLASSES.classes[me.class].awaken
+			-- (아직 열지 않은 각성기 — aw.open = false · 2026-11-16: 이미 배운 사람(관리자가 써 보는 캐릭터)에게만 탭을 보인다)
+			if aw and (aw.open ~= false or (me.skills[aw.id] or 0) > 0) then
+				local q = require(lune.sim.quests).def(aw.quest)
+				table.insert(tiers, { job = 5, lv = aw.lv, skills = { aw }, awaken = true, questName = q and q.name or "" })
+			end
 			for _, t in tiers do
 				for _, sk in t.skills do
 					names[sk.id] = sk.name

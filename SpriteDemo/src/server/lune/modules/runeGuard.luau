@@ -1,12 +1,15 @@
 -- 룬 · 별똥별 조각의 서버(2026-11-07 사용자: "메이플 룬을 답습해서 만들자 미끼두는 방식도 채용하자 누가봐도 먹어야되게 보이는 별똥별 조각이 떨어지고 그걸 안먹는 걸
 --  로그나 정보로 수집해서 매크로 위험수치를 판단할수있게") — 셈은 shared/lune/sim/rune.luau · 설계 공방 js/lune/design/rune.js.
---  world.luau가 부른다: bind(방 · 방에 알리기) · onKill(그 맵) · onScene(맵을 옮겼다) · tick(사람마다 1초마다) · onRemote(↑로 해방 · 화살표 · 별똥별 줍기)
---  ① 룬(사냥 맵마다 하나): 그 맵에서 사냥이 이어진 지 15분이면 몬스터가 서는 자리 하나에 나온다 → ↑로 다가가 화살표 넷 → 해방(경험치 +100% 3분 · 15분 쿨 · 15분 가호)
---     두면 5분 뒤부터 그 맵의 저주(경험치 · 떨어지는 것 50 → 70 → 90 → 100% 덜 — 가호가 있는 사람은 받지 않는다). 사람의 표시 hero.runeXp · hero.curse(저장하지 않는다)
---     저주는 사람에게 붙어 다닌다(2026-11-10 사용자 "룬의 저주는 사냥터를옮기던뭐하던 해도 룬의저주가 없어지면안된다" — 전에는 맵을 옮기면 0이 되었다):
---      hero.runeCurse = { s = 단계, n = 그 사람이 룬을 두고 사냥한 초, map = 단계가 오른 맵 }(캐릭터와 같이 저장 — 다시 접속 · 서버를 옮겨도 남는다) · 깎는 것은 사냥터에서만(보스 · 던전 · 마을은 그대로).
---      2026-11-12(사용자 "그 대상자가 아닌사람이 들어갔다가 나오면 룬의 저주가 걸려버려 … 그 유저가 기준인거야"): 단계는 그 사람의 n으로만(맵의 단계를 물려받지 않는다 — 아래 tick).
---      풀리는 때(제가 정한 것): 그 사람이 어느 맵이든 룬을 해방했을 때 · 저주가 시작된 맵에 서 있는 동안 누군가 그 맵의 룬을 해방했을 때 · 가호가 있는 동안은 새로 받지 않는다
+--  world.luau가 부른다: bind(방) · onScene(맵을 옮겼다) · tick(사람마다 1초마다) · onRemote(↑로 해방 · 화살표 · 별똥별 줍기 · 화면이 묻는 내 룬)
+--  ① 룬 — 사람마다 자기 룬(2026-11-16 사용자: "룬을 쓰고 다시 게임을 껐다 키거나, 채널을 변경하거나 이러면 15분 제한을 회피하면서 룬을 연속적으로 사용한다거나 패널티를 회피한다거나
+--     패널티가 없는사람이 패널티가 옮아버린다거나 룬 관련 모든 문제를 확인하고 정상화 시켜야해"):
+--     계정마다 시계 하나 h(룬을 푼 뒤 사냥터에서 직접 사냥한 초 — 계정의 매크로 기록 saved.rn.h에 남는다: 다시 접속 · 채널 · 서버 · 캐릭터를 바꿔도 그대로).
+--     h ≥ own(15분) → 내 룬이 내가 선 사냥 맵의 몬스터 자리 하나에 나온다(나에게만 보인다 · 나만 푼다 · 맵 · 채널을 옮기면 그 맵에 다시 놓인다).
+--     ↑로 다가가 화살표 넷 → 해방: h = 0 · 경험치 +100% 3분 · 15분 동안 다시 풀 수 없다.
+--     두고 사냥하면 5분 뒤부터 저주(경험치 · 떨어지는 것 50 → 70 → 90 → 100% 덜 — 단계 = Rune.stageOf(h - own)). 깎는 것은 사냥터에서만(보스 · 던전 · 마을은 그대로).
+--     맵의 룬 · 맵의 저주 · 가호는 없다 — 남의 룬은 보이지도 않고 내 시계에 아무 일도 하지 않는다(전에는 남의 룬 곁에서 사냥한 초가 쌓여 옮았다).
+--     사람의 표시 hero.runeXp · hero.curse(저장하지 않는다 — 1초마다 다시 단다). 전의 hero.runeCurse(캐릭터마다의 저주 초)는 쓰지 않는다 — 남아 있으면 지운다.
+--     저주가 풀리는 때: 내 룬을 해방했을 때 · 관리자가 풀어 줬을 때(uncurse) — 그 밖에는 없다.
 --  ② 별똥별 조각(사람마다): 사냥 중이면 6 ~ 10분에 한 번 곁에 떨어진다(그 사람에게만) — 몸으로 닿으면 줍는다(작은 달가루). 놓친 것은 매크로 확인의 st.bait에 남아 의심이 된다
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local lune = ReplicatedStorage.shared.lune
@@ -17,8 +20,7 @@ local Net = require(lune.net.net)
 local RuneGuard = {}
 local R, B = Rune.DATA.rune, Rune.DATA.bait
 local rng = Random.new()
-local maps: { [string]: any } = {}
-local ctx: any = nil -- world.luau가 단다: { roomOf(key), toRoom(key, 이름, …) }
+local ctx: any = nil -- world.luau가 단다: { roomOf(key) }
 
 function RuneGuard.bind(c)
 	ctx = c
@@ -27,60 +29,61 @@ end
 local function huntScene(key: string?): boolean
 	return require(script.Parent.macroGuard).huntScene(key)
 end
-local function mapOf(key: string)
-	local m = maps[key]
-	if not m then
-		m = Rune.newMap()
-		maps[key] = m
+-- 계정에 남는 표(매크로 기록 — macroGuard.start가 s.macro.saved로 쓰는 것과 같은 표 acct.macro): 세션이 매크로 기록을 열기 전(들어온 첫 1초)에도 계정에서 바로 읽는다
+--  (전에는 s.macro가 생긴 뒤에야 읽어, 다시 들어온 첫 1초 동안 쿨 · 힘이 0이었다)
+local function savedOf(s)
+	if s.macro and s.macro.saved then
+		return s.macro.saved
 	end
-	return m
+	return if s.acct then s.acct.macro else nil
 end
 local function playerOf(s)
-	if not s.rune then
-		s.rune = Rune.newPlayer()
-	end
-	-- 계정에 남은 룬의 사람 시계(2026-11-13 — 다시 들어와도 · 채널 · 서버를 옮겨도 쿨 · 가호 · 힘 · 룬을 푼 뒤 사냥한 초가 그대로): 매크로 기록(s.macro.saved.rn)이 생긴 뒤 한 번 읽는다
 	local p = s.rune
-	if not p.loaded and s.macro and s.macro.saved then
-		p.loaded = true
-		local rn = s.macro.saved.rn
-		if rn then
-			p.cdUntil, p.guardUntil, p.buffUntil, p.h = rn.c or 0, rn.g or 0, rn.b or 0, rn.h or 0
+	if not p then
+		p = Rune.newPlayer()
+		s.rune = p
+	end
+	if not p.loaded then
+		local sv = savedOf(s)
+		if sv then
+			p.loaded = true
+			local rn = sv.rn
+			if rn then
+				p.cdUntil, p.buffUntil, p.h = rn.c or 0, rn.b or 0, math.min(Rune.H_MAX, rn.h or 0)
+				-- 사람마다 자기 룬이 되기 전의 저장(rn.v ~= 2 — 2026-11-16): 그때의 h는 저주와 따로 흘렀다(남이 그 맵의 룬을 풀어 주면 저주만 풀렸다) —
+				--  바꾼 날 갑자기 저주가 붙지 않게 한 번만 「룬이 나올 때」(own)까지로 줄인다: 저주 0에서 다시 시작하고, 룬을 두고 5분 더 사냥하면 그때부터 저주 [제가 정한 것]
+				if rn.v ~= 2 then
+					p.h = math.min(p.h, R.own)
+				end
+			end
 		end
 	end
 	return p
 end
--- 계정에 적는다(매 초 — 같은 표를 고친다)
-local function keepPlayer(s, p)
-	if not p.loaded or not s.macro or not s.macro.saved then
-		return
+-- 계정에 적는다(같은 표를 고친다 — 바뀐 것이 있을 때만). 돌려주는 것: 바뀌었나
+local function keep(s, p): boolean
+	local sv = savedOf(s)
+	if not p.loaded or not sv then
+		return false
 	end
-	local rn = s.macro.saved.rn
+	local rn = sv.rn
 	if not rn then
 		rn = {}
-		s.macro.saved.rn = rn
+		sv.rn = rn
 	end
-	rn.c, rn.g, rn.b, rn.h = p.cdUntil, p.guardUntil, p.buffUntil, math.floor(p.h or 0)
+	local hh = math.floor(p.h or 0)
+	if rn.c == p.cdUntil and rn.b == p.buffUntil and rn.h == hh and rn.v == 2 then
+		return false
+	end
+	rn.c, rn.b, rn.h, rn.v = p.cdUntil, p.buffUntil, hh, 2
+	rn.g = nil -- (가호는 없어졌다 — 2026-11-16)
+	return true
 end
--- 그 사람에게 보낼 맵의 모습(+ 내 룬의 시간들)
 local function viewFor(s, key: string?)
-	local now = os.time()
-	local v = if key and huntScene(key) then Rune.mapView(mapOf(key), now) else { stage = 0 }
-	local p = s.rune
-	v.curse = if s.hero and s.hero.runeCurse then s.hero.runeCurse.s else 0 -- 내게 붙은 저주의 단계(맵을 옮겨도 남는다 — 2026-11-10)
-	if p then
-		v.buffLeft = math.max(0, p.buffUntil - now)
-		v.cdLeft = math.max(0, p.cdUntil - now)
-		v.guardLeft = math.max(0, p.guardUntil - now)
-	end
-	return v
+	return Rune.view(playerOf(s), key, os.time())
 end
-local function toMap(key: string)
-	if ctx and ctx.sessionsIn then
-		for _, s in ctx.sessionsIn(key) do
-			Net.FireClient("RuneMap", s.player, viewFor(s, key))
-		end
-	end
+local function push(s, key: string?)
+	Net.FireClient("RuneMap", s.player, viewFor(s, key))
 end
 -- 룬이 설 자리: 그 맵의 몬스터가 서는 자리 가운데 하나(땅 위) — 구간 안의 아무 곳
 local function spotIn(key: string): (number?, number?)
@@ -95,15 +98,26 @@ local function spotIn(key: string): (number?, number?)
 	end
 	return math.floor(rng:NextNumber(a, b) + 0.5), m.y
 end
-
--- 그 맵에서 잡았다(처치 하나마다)
-function RuneGuard.onKill(key: string)
-	if huntScene(key) then
-		Rune.onKill(mapOf(key), os.time())
+-- 내 룬을 지금 선 맵에 맞춘다: 나올 때(h ≥ own)이고 사냥 맵이면 그 맵에 놓고 · 사냥 맵이 아니면 걷는다. 돌려주는 것: 바뀌었나
+local function settle(p, key: string?): boolean
+	if key and Rune.due(p) and huntScene(key) then
+		if p.mine and p.mine.key == key then
+			return false
+		end
+		local x, y = spotIn(key)
+		if not x or not y then
+			return false
+		end
+		Rune.place(p, key, x, y)
+		return true
+	elseif p.mine then
+		Rune.lift(p)
+		return true
 	end
+	return false
 end
 
--- 맵을 옮겼다: 떠 있던 별똥별은 사라진다(놓친 것으로 세지 않는다 — 떠났을 뿐) · 새 맵의 룬을 알린다
+-- 맵을 옮겼다: 떠 있던 별똥별은 사라진다(놓친 것으로 세지 않는다 — 떠났을 뿐) · 내 룬은 새 맵에 다시 놓인다(사냥 맵이면)
 function RuneGuard.onScene(s, key: string?)
 	local p = playerOf(s)
 	if p.bait.cur then
@@ -111,10 +125,14 @@ function RuneGuard.onScene(s, key: string?)
 		p.bait.cur = nil
 	end
 	p.try = nil
-	Net.FireClient("RuneMap", s.player, viewFor(s, key))
+	if p.mine and p.mine.key ~= key then
+		Rune.lift(p)
+	end
+	settle(p, key)
+	push(s, key)
 end
 
--- 사람마다 1초마다(World.tick): 맵의 룬이 나올 때 · 저주의 단계가 바뀔 때 알림 · 사람의 배율 · 별똥별
+-- 사람마다 1초마다(World.tick): 내 시계 · 내 룬 · 내 저주 · 사람의 배율 · 별똥별
 function RuneGuard.tick(s, key: string?)
 	local h = s.hero
 	if not h then
@@ -123,7 +141,6 @@ function RuneGuard.tick(s, key: string?)
 	local p = playerOf(s)
 	local now = os.time()
 	local hunt = huntScene(key)
-	local m = if hunt and key then mapOf(key) else nil
 	-- 이어 사냥으로 다시 들어왔다(2026-11-13 — sim/macro.luau Macro.new · design/macro.js relog): 별똥별이 곧(bait초 안에) — 나갔다 들어와 미끼를 피하지 못하게
 	if s.macro and s.macro.relogged and not p.relogBait then
 		p.relogBait = true
@@ -132,61 +149,39 @@ function RuneGuard.tick(s, key: string?)
 			p.bait.nextAt = now + rng:NextInteger(RB.bait[1], RB.bait[2])
 		end
 	end
-	if m and key and m.tickAt ~= now then -- 맵의 일은 그 맵에서 1초에 한 번(사람이 여럿이어도)
-		m.tickAt = now
-		if Rune.tick(m, now, function()
-			return spotIn(key)
-		end) then
-			toMap(key)
-		end
-		local st = Rune.stage(m, now)
-		if st ~= (m.shownStage or 0) then
-			m.shownStage = st
-			toMap(key)
-		end
-	end
 	local xp = Rune.xpMul(p, now)
 	h.runeXp = if xp ~= 1 then xp else nil
-	-- 내게 붙은 저주(2026-11-12 사용자: "다른사람이 룬의저주를 만든자리를 그 대상자가 아닌사람이 들어갔다가 나오면 룬의 저주가 걸려버려 사냥터가 기준이아니라 그 유저가 기준인거야"):
-	--  그 사람이 「룬이 나와 있는 사냥 맵에서 사냥하며(처치가 이어진다 — 매크로 확인의 처치 기록) 룬을 두고 지나간 초」(runeCurse.n)로만 쌓는다 — 맵의 저주를 물려받지 않는다.
-	--  (전에는 그 맵의 단계를 받아 지니고 다녀, 남이 만든 저주 맵에 잠깐 들른 사람도 저주를 달고 나왔다.) 단계 = Rune.stageOf(n) — 룬이 나온 뒤 5분부터 1단계 · 5분마다 하나씩(맵의 셈과 같은 숫자).
-	--  맵을 옮기거나 다시 들어와도 남는다(2026-11-10) · 그 사람이 어느 맵이든 룬을 해방하면 풀린다 · 가호가 있는 동안은 쌓이지 않는다
-	local guard = p.guardUntil > now
-	local c0 = h.runeCurse
-	local dt = math.clamp(now - (p.curseAt or now), 0, 2)
-	p.curseAt = now
-	local n = if c0 then (c0.n or 0) else 0
+	if h.runeCurse then -- 전의 저주 초(캐릭터마다 — 남의 룬 곁에서 쌓인 것이 섞여 있다): 쓰지 않는다 · 지운다(2026-11-16)
+		h.runeCurse = nil
+		s.dirty = true
+	end
+	-- 내 시계: 사냥터에서 직접 잡고 있는 동안만(매크로 확인의 처치 기록 — 지난 B.hunt.window초 안에 잡았다) 흐른다
+	local dt = math.clamp(now - (p.tickAt or now), 0, 2)
+	p.tickAt = now
 	local mst0 = s.macro
 	local last = mst0 and mst0.kills and mst0.kills[#mst0.kills]
 	local killing = last ~= nil and now - last <= B.hunt.window
-	-- 그 사람 몫의 룬(2026-11-13 — sim/rune.luau Rune.owes): 룬을 푼 뒤 사냥한 초를 쌓고, own초가 넘었는데 선 맵에 룬이 없으면 바로 놓는다
-	if hunt and killing and h.alive ~= false then
-		p.h = (p.h or 0) + dt
-		-- 저주를 지닌 사람이 룬이 없는 사냥터(다른 채널 · 다른 맵)에서 사냥하면 그 자리에 룬을 놓는다(2026-11-14 사용자 "다른 채널에서 뜬 룬이 본인채널에도 저주가 걸려버린다":
-		--  저주는 사람을 따라다니는데(맵을 옮겨 피하지 못하게 — 2026-11-10) 풀 룬은 「그 사람 몫」(룬을 푼 뒤 own초 사냥)일 때만 놓여, 남의 룬으로 저주가 쌓인 채 채널을 옮기면 풀 길이 없었다)
-		local cursed = c0 ~= nil and (c0.n or 0) > 0
-		if m and key and (Rune.owes(m, p) or (cursed and m.rune == nil)) then
-			local x, y = spotIn(key)
-			if x and y then
-				Rune.place(m, now, x, y)
-				toMap(key)
-			end
-		end
+	-- (2026-11-19 검토 ④: 균열(토벌)의 방에서 잡는 것도 사냥이다 — 그 전에는 균열의 방이 「사냥 맵이 아니다」여서 그 안에서는 시계가 멈추고 저주도 사라져,
+	--  룬을 풀지 않고 균열만 돌면 벌 없이 내내 사냥할 수 있었다(졸개가 경험치 · 물건을 그대로 준다). 룬은 여전히 사냥 맵에만 놓인다 — 나와서 풀어야 한다)
+	local sc0 = if key then SCENES.scenes[SCENES.base(key) or key] else nil
+	local rift = sc0 ~= nil and sc0.rift ~= nil and sc0.rift ~= false and not sc0.dungeon -- (dungeon rooms also carry .rift; their mobs pay nothing - not counted)
+	if (hunt or rift) and killing and h.alive ~= false then
+		Rune.hunted(p, dt)
 	end
-	keepPlayer(s, p)
-	if hunt and m and m.rune and not guard and killing and h.alive ~= false then
-		n += dt
+	-- 내 룬 · 내 저주
+	local changed = settle(p, key)
+	local st = Rune.stageFor(p)
+	if st ~= (p.stageShown or 0) then
+		p.stageShown = st
+		changed = true
 	end
-	local st = Rune.stageOf(n)
-	local was = if c0 then (c0.s or 0) else 0
-	local carry = if n > 0 then { s = st, n = n, map = if st > was or not c0 then (key or "") else c0.map } else nil
-	h.runeCurse = carry
-	if st ~= was then
+	if changed then
 		s.dirty = true
-		Net.FireClient("RuneMap", s.player, viewFor(s, key))
+		push(s, key)
 	end
-	local cut = if carry and hunt then (R.curse.cut[carry.s] or 0) else 0
+	local cut = if (hunt or rift) and st > 0 then (R.curse.cut[st] or 0) else 0
 	h.curse = if cut > 0 then cut else nil
+	keep(s, p)
 	-- 별똥별 조각: 지난 B.hunt.window초 안에 B.hunt.kills마리 넘게 잡고 있으면(매크로 확인의 처치 기록)
 	local mst = s.macro
 	if not mst or not mst.bait then
@@ -253,21 +248,32 @@ function RuneGuard.offRoute(room, mst, h, now: number): (number?, boolean)
 	return rng:NextNumber(sp[1], sp[2]), false
 end
 
+-- 그 사람(계정)의 룬의 저주 단계(0 = 없다) — 관리 창의 목록(world.luau)
+function RuneGuard.stage(s): number
+	return Rune.stageFor(playerOf(s))
+end
+
 -- 관리자가 그 사람의 룬의 저주를 풀어 준다(2026-11-12 사용자: "룬의 저주 걸려있는사람 내가 풀어줄수있는기능도 있어야하고" — 관리 창 · server adminCmd.luau) → 풀었는가(걸려 있었나)
+--  저주는 계정의 시계로 세므로(2026-11-16) 시계를 0으로 — 룬을 해방한 것과 같다(힘은 주지 않는다): 다음 룬은 다시 15분 사냥한 뒤
 function RuneGuard.uncurse(s): boolean
 	local h = s.hero
 	if not h then
 		return false
 	end
-	local had = h.runeCurse ~= nil
+	local p = playerOf(s)
+	local had = Rune.stageFor(p) > 0 or h.runeCurse ~= nil
+	p.h = 0
+	Rune.lift(p)
+	p.stageShown = 0
 	h.runeCurse = nil
 	h.curse = nil
+	keep(s, p)
 	s.dirty = true
-	Net.FireClient("RuneMap", s.player, viewFor(s, s.scene))
+	push(s, s.scene)
 	return had
 end
 
--- 화면이 보낸 것: ("start") ↑로 해방을 시작 · ("answer", { 화살표 … }) · ("bait", 번호) 별똥별에 닿았다
+-- 화면이 보낸 것: ("view") 내 룬의 모습 · ("start") ↑로 해방을 시작 · ("answer", { 화살표 … }) · ("bait", 번호) 별똥별에 닿았다
 function RuneGuard.onRemote(s, action: string, a: any, _b: any)
 	local h = s.hero
 	local key = s.scene
@@ -276,11 +282,11 @@ function RuneGuard.onRemote(s, action: string, a: any, _b: any)
 	end
 	local p = playerOf(s)
 	local now = os.time()
-	if action == "start" then
-		if not huntScene(key) then
-			return { why = "none" }
-		end
-		local arrows, why = Rune.start(mapOf(key), p, now, h.x, h.y, function(n: number)
+	if action == "view" then
+		-- 화면이 맵을 다 그린 뒤에 묻는다(2026-11-16 — client runeView.attach): 맵을 옮길 때 서버가 먼저 보낸 것이 새 장면을 그리며 지워져 룬이 보이지 않던 것
+		return viewFor(s, key)
+	elseif action == "start" then
+		local arrows, why = Rune.start(p, now, key, h.x, h.y, function(n: number)
 			return rng:NextInteger(1, n)
 		end)
 		if not arrows then
@@ -288,27 +294,16 @@ function RuneGuard.onRemote(s, action: string, a: any, _b: any)
 		end
 		return { arrows = arrows, time = R.time }
 	elseif action == "answer" then
-		if not huntScene(key) then
-			return { result = "none" }
-		end
-		local res = Rune.answer(mapOf(key), p, a, now)
+		local res = Rune.answer(p, a, now)
 		if res == "done" then
-			-- 저주가 풀린다: 푼 사람(어디서 받은 저주든) · 이 맵에서 받은 저주를 지닌 채 이 맵에 서 있는 사람(2026-11-10)
+			-- 해방: 시계 0(저주도 풀린다) · 힘 · 쿨 — 그 자리에서 계정에 적는다(전에는 다음 1초에 적어, 풀자마자 나가면 쿨 · 시계가 남지 않았다)
+			p.stageShown = 0
 			h.runeCurse = nil
-			s.dirty = true
-			if ctx and ctx.sessionsIn then
-				for _, o in ctx.sessionsIn(key) do
-					local oh = o.hero
-					if oh and oh.runeCurse and oh.runeCurse.map == key then
-						oh.runeCurse = nil
-						oh.curse = nil
-						o.dirty = true
-					end
-				end
-			end
-			toMap(key)
-			h.runeXp = Rune.xpMul(p, now)
 			h.curse = nil
+			h.runeXp = Rune.xpMul(p, now)
+			keep(s, p)
+			s.dirty = true
+			push(s, key)
 			require(script.Parent.analytics).custom(s, "RuneSolved", 1, key)
 		end
 		return { result = res, retry = R.retry, buffLeft = math.max(0, p.buffUntil - now), cdLeft = math.max(0, p.cdUntil - now) }

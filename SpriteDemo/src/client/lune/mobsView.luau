@@ -22,7 +22,8 @@ local BAR_UP = Layout.MOBBAR.up -- 체력 띠: 발밑에서 이만큼 위(게임
 local TAG_DOWN = Layout.TAG.down -- 이름표: 발밑에서 이만큼 아래(화면 틀의 점)
 -- 새 몬스터(def.bare): 맞음 · 나타남 · 쓰러짐 그림이 없다(사용자 2026-10-09: "death는 필요없어요 hurt 도 필요없습니다. 스폰도 필요없어요" · "박쥐처럼입니다") — 공방 시험 탭과 같게 보인다:
 --  맞으면 하얗게 번쩍(FLASH초) · 나타날 때 서서히 보임(FADE초) · 쓰러지면 서서히 사라짐(FADE초)
-local FLASH, FADE = 0.12, 0.45
+local FADE = 0.45 -- (FLASH 0.12는 2026-11-26에 뺐다 — 흰 번쩍임은 COMBAT.rules.hit.flash · flashGap 하나로)
+local TELL_W = 7 -- 보스 예고의 분홍 테두리가 깜빡이는 빠르기(|sin(7t)| = 1초에 2.2번 — 2026-11-26 눈이 편하게 · 공방 luneTab.js의 TELL_W)
 
 local MobsView = {}
 MobsView.__index = MobsView
@@ -283,8 +284,8 @@ function MobsView:update(now: number)
 		local poseX, poseY = 0, 0 -- 스토리 보스: 대기 그림을 움직이는 만큼(앞으로 · 위로)
 		m.tNow = t -- 지금 상태가 된 뒤 흐른 시간(보스의 예고가 얼마나 찼는가 — bossView가 읽는다)
 		m.alt = altOf(m, t, now)
-		if m.state == "gone" then
-			show = false
+		if m.state == "gone" or m.state == "hide" then
+			show = false -- (hide = 시계 속에 숨은 종지기 — 2026-11-14 sim/clockgim.luau)
 		elseif m.state == "dead" and m.def.story and char.clips.death and m.def.story.anim.fall then
 			-- 스토리 보스가 쓰러진다(쓰러지는 동작 그림이 있는 보스): 그 동작을 한 번 틀고 누운 채 잠깐 있다가 사라진다(BossFx.fall) — 그동안 서버는 보스를 치우지 않는다(story.fall초)
 			local c, f, a = BossFx.fall(t, char.clips, m.def.story.anim)
@@ -323,20 +324,29 @@ function MobsView:update(now: number)
 			end
 		elseif bare and m.state == "hit" then
 			frame = Sprite.frameAt(char, "idle", now + m.info.id * 0.3, false)
-			flash = t < FLASH
-		elseif m.state == "dead" then
+			-- 맞음 상태가 새로 시작된 때를 번쩍임의 차례에 넣는다(흰 번쩍임은 아래 「타격감」의 것 하나 — flashGap초에 한 번: 2026-11-26. 그 전에는 여기서 맞을 때마다 따로 0.12초 — 길드 보스의 수호목도 이 길이었다)
+			local at = now - t
+			if math.abs(at - (m.bareHit or -99)) > 0.05 then
+				m.bareHit = at
+				m.bareOn = at - (m.flashFrom or -9) >= (HIT.flashGap or 0)
+				if m.bareOn then
+					m.flashFrom, m.flashBy = at, "bare"
+				end
+			end
+			flash = m.bareOn == true and t < HIT.flash
+		elseif m.state == "dead" and char.clips.death then -- (2026-11-24: a mob without that clip — the guild boss tree has only idle / hit — falls through to idle)
 			clip = "death"
 			frame = math.min(#char.clips.death.frames, math.floor(t * char.clips.death.fps) + 1)
-		elseif m.state == "spawn" then
+		elseif m.state == "spawn" and char.clips.spawn then
 			clip = "spawn"
 			frame = math.min(#char.clips.spawn.frames, math.floor(t * char.clips.spawn.fps) + 1)
 		elseif m.state == "atk" and char.clips.atk then -- (치지 않는 졸개 — 불씨 폭탄 · 가짜 두목 — 에는 그 그림이 없다: 아래의 대기 그림)
 			clip = "atk"
 			frame = math.min(#char.clips.atk.frames, math.floor(t * m.def.atk.fps) + 1)
-		elseif m.state == "hit" then
+		elseif m.state == "hit" and char.clips.hit then
 			clip = "hit"
 			frame = math.min(#char.clips.hit.frames, math.floor(t * char.clips.hit.fps) + 1)
-		elseif m.state == "run" then
+		elseif m.state == "run" and char.clips.run then
 			clip = "run"
 			frame = Sprite.frameAt(char, "run", now, false)
 		else
@@ -344,7 +354,16 @@ function MobsView:update(now: number)
 		end
 		-- 타격감: 방금 맞았으면 하얗게 번쩍이고(HIT.flash초), 때린 쪽의 반대로 밀렸다가 돌아온다(HIT.pushT초 — 처음에 크게, 끝으로 갈수록 작게). 그리는 자리(px)만 옮긴다
 		local hitAge = now - (m.hitAt or -9)
-		if hitAge >= 0 and hitAge < HIT.flash and m.state ~= "gone" and m.state ~= "spawn" then
+		-- 흰 번쩍임은 flashGap초에 한 번만 새로 시작한다(2026-11-26 사용자 "보스는 계속 데미지가 들어갈때마다 보스가 깜빡거리잖아 … 하얀색으로깜빡거리는게 엄청나게 깜빡거려" —
+		--  그 전: 맞을 때마다 → 파티면 1초에 수십 번. 이제 1초에 2.5번 — WCAG 2.3.1의 세 번 아래 · 공방 design/combat.js COMBAT.hit.flashGap)
+		if m.hitAt and m.hitAt ~= m.flashHit then
+			m.flashHit = m.hitAt
+			if m.hitAt - (m.flashFrom or -9) >= (HIT.flashGap or 0) then
+				m.flashFrom, m.flashBy = m.hitAt, "hit"
+			end
+		end
+		local flashAge = now - (m.flashFrom or -9)
+		if m.flashBy == "hit" and flashAge >= 0 and flashAge < HIT.flash and m.state ~= "gone" and m.state ~= "spawn" then
 			flash = true
 		end
 		local px = m.x
@@ -355,7 +374,7 @@ function MobsView:update(now: number)
 		px += m.dir * poseX
 		local py = m.info.y - m.alt - poseY - math.floor((m.jump or 0) + 0.5)
 		m.px = px
-		local face = if m.def.story and m.def.story.fixed then 1 else m.dir -- 걷지도 돌아보지도 않는 보스(용암 거인)는 그림을 뒤집지 않는다(패턴마다 dir만 바뀐다)
+		local face = if m.def.story and m.def.story.fixed then (m.def.story.face or 1) else m.dir -- 걷지도 돌아보지도 않는 보스(용암 거인)는 그림을 뒤집지 않는다(패턴마다 dir만 바뀐다) · face = 그 보스가 보는 쪽(2026-11-14 묵은 용 -1 — 그림은 오른쪽을 보고 그렸고 사람은 왼쪽 문에서 온다)
 		if m.under then
 			-- 터진 장부터(atk.frame 다음)는 서 있는 몸을 밑에 그린다
 			if show and m.state == "atk" and clip == "atk" and frame > m.def.atk.frame then
@@ -376,6 +395,9 @@ function MobsView:update(now: number)
 		if m.white then
 			if show and flash then
 				m.white:set(clip, frame, px, py, face)
+				if m.def.boss or m.info.boss then
+					m.white.label.ImageTransparency = 1 - (HIT.flashBoss or 1) -- 보스는 흰 실루엣을 옅게 덮는다(2026-11-26 — 공방 COMBAT.hit.flashBoss)
+				end
 			else
 				m.white.label.Visible = false
 			end
@@ -383,7 +405,7 @@ function MobsView:update(now: number)
 		if m.warn then
 			local p = m.def.story.patterns[m.pat]
 			local on = show and m.state == "tell" and p ~= nil
-			local see = if on then 1 - (0.35 + 0.45 * math.abs(math.sin(t * (6 + 14 * t / p.tell)))) else 1
+			local see = if on then 1 - (0.35 + 0.45 * math.abs(math.sin(t * TELL_W))) else 1 -- (1초에 두 번 남짓 고르게 — 2026-11-26 · 그 전 끝으로 갈수록 빨라져 1초에 여섯 번 넘게)
 			for i, sp in m.warn do
 				if on then
 					sp:set(clip, frame, px + GLOW_AT[i][1], py + GLOW_AT[i][2], face)

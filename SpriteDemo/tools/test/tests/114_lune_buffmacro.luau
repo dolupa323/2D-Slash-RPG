@@ -262,3 +262,163 @@ if ok2 then
 	expect(found, "스킬 창에 「시퀀스」 단추가 있다")
 	eq(opened[#opened], "seq", "누르면 시퀀스 창을 연다")
 end
+
+-- ⑥ 무니의 두 얼굴(2026-11-20): 스킬 창이 「검」이면 그 스킬의 이름을 · 「가호」면 그 얼굴(<이름표>_g)의 이름 · 글을 보인다 — 진짜 창을 지어 채운다(없는 칸을 읽으면 오류)
+if ok2 then
+	local KitSim = req("ReplicatedStorage/shared/lune/sim/kit")
+	local m = Hero.new(3, "mooni")
+	Hero.setLevel(m, 150, Hero.jobAt(150))
+	Hero.maxSkills(m)
+	local mv = Hero.view(m)
+	KitSim.faceSkills(mv.skills)
+	local sword = true
+	Quick.show = function(what)
+		return KitSim.face({ class = "mooni", skills = mv.skills, kit = { on = sword } }, what)
+	end
+	local okB, skm = pcall(SkillWindow.build, frame("Body3"), ctx, sw, shh) -- (a window keeps the class of its first refresh: a new one for the mooni)
+	expect(okB, "skill window for the mooni builds: " .. tostring(skm))
+	local okS, errS = pcall(skm.refresh, mv)
+	expect(okS, "검: 스킬 창을 무니의 상태로 채운다 — " .. tostring(errS))
+	expect(has("월광 대참") and has("달의 성역") and not has("만월의 기도") and not has("달의 요람"), "검: 4차의 칸 이름 = 월광 대참 · 달의 성역")
+	sword = false
+	local okG, errG = pcall(skm.refresh, mv)
+	expect(okG, "가호: 스킬 창을 채운다 — " .. tostring(errG))
+	expect(has("만월의 기도") and has("달의 요람") and has("빛의 심판") and not has("월광 대참") and not has("달의 성역"), "가호: 같은 칸의 이름 = 만월의 기도 · 달의 요람 · 빛의 심판")
+	if skm.setTab then
+		skm.setTab(2, 2) -- 2nd tier, 2nd skill = mn_smash (replaces mn_thrust): the note names the face in Grace
+		local noteOk = false
+		for _, it in texts do
+			if typeof(it.text) == "string" and string.find(it.text, "달빛 손길", 1, true) then
+				noteOk = true
+			end
+		end
+		expect(noteOk, "grace: the note under the description names the face of the replaced skill (달빛 손길)")
+	end
+	eq(Quick.pic("mn_divide"), "skill_mn_divide_g", "grace: the slot shows the face's own icon (2026-11-21 - the 13 grace icons)")
+	eq(Quick.skillPic("mn_sanct_g"), "skill_mn_sanct_g", "buff bar: the face buff shows its own icon")
+	Quick.show = nil
+end
+
+-- ⑦ mooni's two faces in a sequence (2026-11-25) - the user: "무니 지금 왜 사용하는 액티브스킬들이 왜 시퀀스에 등록되게 뜨는거야? 검이던 가호던 시퀀스 겹치는 아이콘이 왜 보이고 이게 뭐하는거야"
+--  one key = one entry (no face listed next to its own skill) · the entry is drawn as the face that IS the buff · the current mode's face goes out, an attack is never swung ·
+--  an old save that holds faces is turned over to the skills
+do
+	local KitSim = req("ReplicatedStorage/shared/lune/sim/kit")
+	local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
+	local Buffs = req("ReplicatedStorage/shared/lune/sim/buffs")
+	local m = Hero.new(7, "mooni")
+	Hero.setLevel(m, 150, Hero.jobAt(150))
+	Hero.maxSkills(m)
+	local list = Seq.candidates(m, "skill")
+	local seenBase = {}
+	for _, id in list do
+		expect(COMBAT.faceBase[id] == nil, "a face is not listed by itself - " .. id)
+		expect(not seenBase[id], "listed once - " .. id)
+		seenBase[id] = true
+	end
+	for _, id in { "mn_tide", "mn_bless", "mn_wall", "mn_sanct", "mn_smash", "mn_divide", "mn_range" } do
+		expect(table.find(list, id) ~= nil, "listed: " .. id .. " (" .. table.concat(list, ",") .. ")")
+	end
+	expect(not Seq.can(m, "skill", "mn_smash_g") and not Seq.can(m, "skill", "mn_sanct_g"), "a face cannot be stored")
+	expect(not Seq.can(m, "skill", "mn_spin") and not Seq.can(m, "skill", "mn_arc"), "a skill that is an attack in both modes is not listed")
+	-- which mode casts it
+	eq(Seq.only(m, "mn_smash"), "grace", "달빛 고취 (the Grace face of mn_smash) = Grace only")
+	eq(Seq.only(m, "mn_divide"), "grace", "만월의 기도 = Grace only")
+	eq(Seq.only(m, "mn_sanct"), nil, "달의 성역 / 달의 요람 = both modes")
+	eq(Seq.only(m, "mn_tide"), nil, "달의 숨결 (one face) = both modes")
+	eq(Seq.useNow(m, "mn_smash", false), nil, "Blade: mn_smash is an attack - the sequence skips it")
+	eq(Seq.useNow(m, "mn_smash", true), "mn_smash_g", "Grace: 달빛 고취 goes out")
+	eq(Seq.useNow(m, "mn_sanct", false), "mn_sanct", "Blade: 달의 성역")
+	eq(Seq.useNow(m, "mn_sanct", true), "mn_sanct_g", "Grace: 달의 요람")
+	eq(Seq.useNow(m, "mn_tide", true), "mn_tide", "Grace: a one-faced buff goes out as it is")
+	for _, id in list do
+		local tag = Seq.useNow(m, id, false) or Seq.useNow(m, id, true)
+		expect(tag ~= nil, id .. ": some mode casts it")
+		for _, grace in { false, true } do
+			local now = Seq.useNow(m, id, grace)
+			expect(now == nil or Buffs.instant(now) or (COMBAT.placed[now] ~= nil and COMBAT.placed[now].cast == "instant"), id .. ": what goes out is never an attack")
+		end
+	end
+	-- shown as the face that is the buff
+	eq(Seq.shown(m, "mn_smash", false), "mn_smash_g", "Blade: the entry is still drawn as 달빛 고취 (not as the attack)")
+	eq(Seq.shown(m, "mn_sanct", false), "mn_sanct", "Blade: 달의 성역")
+	eq(Seq.shown(m, "mn_sanct", true), "mn_sanct_g", "Grace: 달의 요람")
+	-- an old save with faces -> skills, the two faces of one skill = one entry
+	local old = Seq.cleanOne(m, "skill", { "mn_smash_g", "mn_sanct", "mn_sanct_g", "mn_tide", "mn_divide_g" })
+	eq(old and table.concat(old, ","), "mn_smash,mn_sanct,mn_tide,mn_divide", "an old list is turned over")
+	expect(Hero.setSeq(m, "skill", 1, { "mn_smash_g", "mn_sanct_g", "mn_tide" }), "the server takes an old screen's list")
+	eq(table.concat(m.seqs.skill[1], ","), "mn_smash,mn_sanct,mn_tide", "and stores the skills")
+	local back = Hero.unpack(m.id, Hero.pack(m))
+	eq(table.concat(back.seqs.skill[1], ","), "mn_smash,mn_sanct,mn_tide", "saved and read back")
+
+	-- the window: built for the mooni in the Blade mode, then the Grace mode
+	local UiMock = req("Client/lune/ui/ui")
+	local pics = {}
+	local keepPic = UiMock.pic
+	UiMock.pic = function(parent, name)
+		local p = keepPic(parent, name)
+		table.insert(pics, p)
+		return p
+	end
+	local mv = Hero.view(m)
+	mv.kit = mv.kit or {}
+	mv.kit.on = true -- Blade
+	local mctx = table.clone(ctx)
+	mctx.me = function() return mv end
+	local okM, wv = pcall(SeqWindow.build, frame("BodyM"), mctx, w, hh)
+	UiMock.pic = keepPic
+	expect(okM, "the sequence window builds for the mooni: " .. tostring(wv))
+	if okM then
+		local function shownPics()
+			local on, dim = {}, {}
+			for _, p in pics do
+				if p.Visible and typeof(p.pic) == "string" and string.sub(p.pic, 1, 9) == "skill_mn_" then
+					on[p.pic] = (on[p.pic] or 0) + 1
+					dim[p.pic] = p.ImageTransparency == SeqWindow.DIM
+				end
+			end
+			return on, dim
+		end
+		local on, dim = shownPics()
+		-- (the stored sequence 1 = mn_smash, mn_sanct, mn_tide: each is drawn twice - once in its cell, once in the list; the first also on the sequence's own icon)
+		expect(on.skill_mn_smash_g ~= nil and on.skill_mn_smash == nil, "Blade: the entry is drawn as 달빛 고취, the attack's picture is nowhere")
+		expect(dim.skill_mn_smash_g == true, "Blade: 달빛 고취 is dimmed (this mode skips it)")
+		expect(on.skill_mn_sanct ~= nil and dim.skill_mn_sanct == false and on.skill_mn_sanct_g == nil, "Blade: 달의 성역 is drawn plain, once per place")
+		expect(dim.skill_mn_tide == false, "Blade: 달의 숨결 is plain")
+		expect(on.skill_mn_divide_g ~= nil and dim.skill_mn_divide_g == true and on.skill_mn_divide == nil, "Blade: 만월의 기도 is in the list, dimmed")
+		-- the info panel of a Grace-only entry names the face and the mode
+		local at = table.find(Seq.candidates(m, "skill"), "mn_smash")
+		-- (this window's own cell: the windows built earlier in this test have cells of the same name - take the newest)
+		local cell = nil
+		for _, inst in CREATED do
+			if inst.ClassName == "TextButton" and inst.Name == "Cand" .. tostring(at) then
+				cell = inst
+			end
+		end
+		local from = #texts
+		expect(cell ~= nil, "the list has a cell for mn_smash")
+		if cell then
+			cell.Activated:Fire()
+		end
+		local nameOk, tagOk, attackShown = false, false, false
+		for _, it in texts do
+			if typeof(it.text) == "string" then
+				if it.text == "달빛 고취" then
+					nameOk = true
+				end
+				if string.find(it.text, Seq.DATA.only.grace, 1, true) then
+					tagOk = true
+				end
+			end
+		end
+		expect(from > 0 and nameOk, "the info panel names 달빛 고취")
+		expect(tagOk, "the info panel says it works in Grace only")
+		-- Grace
+		mv.kit.on = false
+		expect(pcall(wv.refresh, mv), "the window refreshes in the Grace mode")
+		on, dim = shownPics()
+		expect(dim.skill_mn_smash_g == false and dim.skill_mn_divide_g == false, "Grace: 달빛 고취 · 만월의 기도 are plain")
+		expect(on.skill_mn_sanct_g ~= nil and on.skill_mn_sanct == nil and dim.skill_mn_sanct_g == false, "Grace: the same entry is drawn as 달의 요람")
+	end
+	expect(Seq.DATA.tagW >= 100 and typeof(Seq.DATA.only.sword) == "string", "design: the mode words")
+end

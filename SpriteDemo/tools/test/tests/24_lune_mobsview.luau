@@ -909,3 +909,29 @@ do
 	local e = embers and embers[1].BackgroundColor3
 	expect(e ~= nil and math.abs(e.R - 0xff / 255) < 0.01 and math.abs(e.G - 0x7e / 255) < 0.01, "불티가 분홍(#ff7ea2)")
 end
+
+-- (2026-11-19 new-player review) which drops may I pick up right now - the same rule as the server's Room:pickup (Effects.mine / dropNear with my id)
+do
+	local me, other = 11, 22
+	expect(Effects.mine({ owner = me, freeAt = 99 }, me, 0), "mine: my own drop")
+	expect(not Effects.mine({ owner = other, freeAt = 30 }, me, 10), "mine: someone else's drop inside its owner time")
+	expect(Effects.mine({ owner = other, freeAt = 30 }, me, 30), "mine: anyone after the owner time")
+	expect(Effects.mine({ owner = other, freeAt = 30, who = { other, me } }, me, 0), "mine: a party mate's drop")
+	expect(not Effects.mine({ owner = other, freeAt = 0, lock = "only" }, me, 999), "mine: an item locked to its owner never frees")
+	expect(Effects.mine({ owner = me, freeAt = 0, lock = "only" }, me, 0), "mine: locked to me")
+	expect(not Effects.mine({ freeAt = 0, lock = "party", who = { other } }, me, 999), "mine: box-room loot of another party")
+	expect(Effects.mine({ freeAt = 0, lock = "party", who = { me } }, me, 0), "mine: box-room loot of my party")
+	expect(Effects.mine({ owner = other, freeAt = 30 }, nil, 0), "mine: without an id nothing is filtered (old behaviour)")
+	-- dropNear skips what I may not pick up, even when it is nearer
+	local fake = setmetatable({ now = 5, drops = {
+		[1] = { x = 100, y = 50, owner = other, freeAt = 30 },
+		[2] = { x = 112, y = 50, owner = me, freeAt = 30 },
+	} }, { __index = Effects })
+	eq(fake:dropNear(101, 50, 20, me), 2, "dropNear: my own drop, not the nearer one that belongs to someone else")
+	eq(fake:dropNear(101, 50, 20), 1, "dropNear without an id: the nearest, as before")
+	fake.now = 31
+	eq(fake:dropNear(101, 50, 20, me), 1, "dropNear: after the owner time the nearer one counts again")
+	fake.drops[2] = nil
+	fake.now = 5
+	eq(fake:dropNear(101, 50, 20, me), nil, "dropNear: only someone else's drop nearby - nothing to pick up (the phone button stays 'interact')")
+end

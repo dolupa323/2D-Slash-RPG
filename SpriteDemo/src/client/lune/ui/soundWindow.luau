@@ -82,16 +82,34 @@ function SoundWindow.build(body: Frame, ctx, w: number, _h: number)
 	Ui.box(body, 0, vy, w, 1, C.line)
 	Ui.text(body, V.head, 0, vy + 6, w, { color = C.dim })
 	local toggles = {}
-	for j, def in V.rows do
-		local key, name = def[1], def[2]
-		local y = vy + V.headH + (j - 1) * (V.rowH or S.row)
-		Ui.text(body, name, 0, y + math.floor((S.btn - Ui.M.body) / 2), w - V.btnW - 8, { font = "body" })
-		toggles[key] = Ui.button(body, V.on, w - V.btnW, y, V.btnW, function()
+	local bh = V.btnH or S.btn
+	local function flip(key)
+		return function()
 			if ViewOpts.toggle(key) then
 				ctx.saveSound()
 				view.refresh()
 			end
-		end, { h = S.btn })
+		end
+	end
+	for j, def in V.rows do
+		local key, name = def[1], def[2]
+		local y = vy + V.headH + (j - 1) * (V.rowH or S.row)
+		local ty = y + math.floor((bh - Ui.M.body) / 2)
+		if key == "pair" then -- 한 줄에 둘(2026-11-25 사용자 "설정에 칭호, 길드 이런거 보이게,안보이게 할수있는거 옵션에 넣고"): 「이름표」 · 칭호 [켜짐] · 길드 [켜짐] — 오른쪽 끝부터 놓는다
+			local x = w
+			for k = #name, 1, -1 do
+				local it = name[k]
+				x -= V.btnW
+				toggles[it[1]] = Ui.button(body, V.on, x, y, V.btnW, flip(it[1]), { h = bh })
+				x -= 4 + V.pairW
+				Ui.text(body, it[2], x, ty, V.pairW, { font = "body", align = "right" })
+				x -= 8
+			end
+			Ui.text(body, def[3], 0, ty, x, { font = "body" })
+		else
+			Ui.text(body, name, 0, ty, w - V.btnW - 8, { font = "body" })
+			toggles[key] = Ui.button(body, V.on, w - V.btnW, y, V.btnW, flip(key), { h = bh })
+		end
 	end
 	Ui.text(body, V.note, 0, vy + V.headH + #V.rows * (V.rowH or S.row), w, { color = C.dim })
 	-- 언어(2026-10-27 — 공방 paintSound와 같은 모양): 줄 위에 「언어」 · 자동 / 한국어 / English(고른 것이 강조) · 안내. 고르면 바로 화면의 글이 바뀌고 계정에 저장된다

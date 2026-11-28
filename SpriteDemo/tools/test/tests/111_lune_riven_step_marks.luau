@@ -238,3 +238,26 @@ do
 	expect(Kitset.skill("rv_step").instant and Kitset.skill("rv_step").anytime, "섬영 = 동작이 없는 기술 · 언제든")
 	expect(not Kitset.skill("rv_cleave").anytime, "다른 스킬은 그대로 동작 중에는 못 쓴다")
 end
+
+-- ⑤ 표식 다섯(2026-11-26 — 공방 design/combat.js KIT1.riven.core · sim/room.luau Room:mark): 월식이 아니면 셋까지(깊은 표식) · 월식 동안은 한 번에 둘씩 다섯까지 · 월식이 끝나도 쌓인 것을 줄이지 않는다
+do
+	local Buffs = req("ReplicatedStorage/shared/lune/sim/buffs")
+	local room, h, foe = setup(false)
+	h.skills.rv_mark2 = 10
+	Hero.recalc(h)
+	for _ = 1, 6 do
+		room:mark(h, foe, { hits = {} })
+	end
+	eq(room:marksOf(h, foe), 3, "월식이 아니면 표식은 셋까지")
+	h.skills.rv_eclipse = 10
+	Buffs.cast(h, "rv_eclipse", room.time)
+	expect(Buffs.has(h, "rv_eclipse"), "월식이 걸렸다")
+	room:mark(h, foe, { hits = {} })
+	eq(room:marksOf(h, foe), 5, "월식 동안은 한 번에 둘 — 셋에서 다섯")
+	room:mark(h, foe, { hits = {} })
+	eq(room:marksOf(h, foe), 5, "다섯보다 많아지지 않는다")
+	h.buffs = {}
+	Buffs.init(h)
+	room:mark(h, foe, { hits = {} })
+	eq(room:marksOf(h, foe), 5, "월식이 끝나도 쌓인 다섯은 줄지 않는다")
+end

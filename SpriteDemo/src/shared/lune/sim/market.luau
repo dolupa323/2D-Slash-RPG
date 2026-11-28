@@ -66,6 +66,7 @@ function Market.unpack(row: any)
 		return { item = row.g, n = row.n }
 	end
 	local it = { slot = row[1], stage = row[2], q = row[3], star = row[4], who = if row[5] ~= "" then row[5] else nil, fails = row[6], broken = row[7] == 1, u = if typeof(row[8]) == "string" then row[8] else nil, ex = Items.unpackEx(row[9]) }
+	it.nt = if row[11] == 1 then true else nil -- 교환 불가(강화권으로 별을 올린 장비 — 2026-11-25 · items.luau Items.bound)
 	if not Items.valid(it) or not whole(it.fails, 0, 9) then
 		return nil
 	end
@@ -96,7 +97,7 @@ function Market.sellable(it: any): (boolean?, string?)
 	if not back then
 		return nil, Market.WHY.item
 	end
-	if Items.bound(back) then
+	if Items.bound(it) or Items.bound(back) then
 		return nil, Market.WHY.bound -- 교환 불가(2026-11-05 보스 주화: 거인의 심장핵 · 화심 주화 · 화심 장비 — 모아서 바꾸는 것 · 그 사람이 얻은 것)
 	end
 	if back.item then

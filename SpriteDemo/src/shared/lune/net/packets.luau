@@ -31,17 +31,23 @@ local packets = {
 	Ready = { Kind = "Function", Direction = "ClientToServer", Args = {}, RateLimit = { PerSecond = 1, Burst = 3 } },
 	-- 캐릭터 고르기 화면의 일(하는 일, 대상 둘): check(이름) · create(이름, 직업) · name(번호, 이름) · delete(번호, 이름) · enter(번호) · leave()
 	--  돌려주는 값: { ok, why, select … } — enter는 Ready의 뒤쪽과 같은 것(내 상태와 방). server/lune/modules/world.luau의 onChars
-	Chars = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any, t.any }, RateLimit = { PerSecond = 2, Burst = 5 } },
+	Chars = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any, t.any, t.any }, RateLimit = { PerSecond = 2, Burst = 5 } }, -- 넷째 = 만들 때 「달빛 버닝 캐릭터로」(create · 2026-11-27)
 	-- 명예의 전당: 순위판 셋의 위 열 줄 { level = { { name, class, value } … }, power = …, robux = … }
 	Rank = { Kind = "Function", Direction = "ClientToServer", Args = {}, RateLimit = { PerSecond = 1, Burst = 3 } },
 	Schedule = { Kind = "Function", Direction = "ClientToServer", Args = {}, RateLimit = { PerSecond = 2, Burst = 4 } },
+	ScheduleGo = { Kind = "Function", Direction = "ClientToServer", Args = { t.string }, RateLimit = { PerSecond = 1, Burst = 3 } }, -- 스케줄러의 바로가기(2026-11-27): 줄의 id("daily:r1" · "rift" · "dungeon:dg1" · "boss:lavagiant" · "attend") → { ok, msg, attend }(sim/schedule.luau target · canLeave)
+	-- 길드(2026-11-24 — server/lune/modules/guild.luau): view(true = 지금의 것으로 다시 읽기) · create(이름) · invite(사람 번호) · accept · decline · leave · kick(열쇠) · role(열쇠, 직위) · master(열쇠) · notice(글) · house · enter
+	--  돌려주는 것 { ok, why, view }. 이름 · 공지는 t.any로 받아 서버가 본다(t.string은 64바이트까지라 한글 스물한 자뿐이다)
+	Guild = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any, t.any }, RateLimit = { PerSecond = 3, Burst = 6 } },
+	-- 친구 · 귓속말(2026-11-27 — server/lune/modules/friend.luau): view · ask(사람 번호) · accept · decline · remove(열쇠) → { ok, why, view } / whisper(이름) → { ok, channel, to, why }
+	Friend = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any }, RateLimit = { PerSecond = 3, Burst = 6 } },
 	Finder = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any, t.any, t.any }, RateLimit = { PerSecond = 4, Burst = 8 } }, -- 파티 찾기(2026-11-05): view · make(보스, 난이도, 조건 단계) · apply(방장) · withdraw · accept · deny(사람) · ready(켜기) · start · leave — sim/finder.luau -- 스케줄러 창(2026-11-03): 그 캐릭터의 일일 · 주간 할 일 { daily, weekly, dayLeft, weekLeft } — sim/schedule.luau
 	-- 능력치에 점수를 찍는다(능력치 이름, 점수) · 남은 점수를 모두 주 능력치에
 	StatAdd = { Kind = "Event", Direction = "ClientToServer", Args = { t.string, t.number }, RateLimit = { PerSecond = 10, Burst = 20 } },
 	StatAuto = { Kind = "Event", Direction = "ClientToServer", Args = {}, RateLimit = { PerSecond = 2, Burst = 3 } },
 	-- 스킬을 올린다(스킬 id, 몇 레벨 — 2026-11-10 스킬 창의 「한 번에」 칸: 그만큼 · 포인트 · 마스터에서 멈춘다) · 남은 포인트를 추천대로
 	SkillUp = { Kind = "Event", Direction = "ClientToServer", Args = { t.string, t.number }, RateLimit = { PerSecond = 10, Burst = 20 } },
-	SkillDown = { Kind = "Event", Direction = "ClientToServer", Args = { t.string }, RateLimit = { PerSecond = 10, Burst = 20 } }, -- 스킬 레벨을 하나 내린다(2026-10-31 — 스킬 창의 「−」)
+	SkillDown = { Kind = "Event", Direction = "ClientToServer", Args = { t.string, t.any }, RateLimit = { PerSecond = 10, Burst = 20 } }, -- 스킬 레벨을 내린다(2026-10-31 — 스킬 창의 「-」 · 둘째 = 한 번에 내릴 레벨: 없으면 1 — 2026-11-19)
 	SkillAuto = { Kind = "Event", Direction = "ClientToServer", Args = {}, RateLimit = { PerSecond = 2, Burst = 3 } },
 	-- 전직하며 받은 공짜 초기화를 쓴다(스킬 창의 「초기화」 — 찍은 스킬을 모두 되돌린다)
 	SkillReset = { Kind = "Event", Direction = "ClientToServer", Args = {}, RateLimit = { PerSecond = 1, Burst = 2 } },
@@ -59,11 +65,19 @@ local packets = {
 	Quest = { Kind = "Event", Direction = "ClientToServer", Args = { t.string, t.any }, RateLimit = { PerSecond = 4, Burst = 6 } },
 	-- 바꾼 키를 저장한다 { [하는 일] = 키 이름 } — 꼴은 서버가 다시 본다
 	Keys = { Kind = "Event", Direction = "ClientToServer", Args = { t.table }, RateLimit = { PerSecond = 2, Burst = 4 } },
+	-- 길드 보스 · 랭킹 · 스킬 · 직급(2026-11-24 저녁 — modules/guildWar.luau): "view" · "rank" · "enter" · "skill" 스킬, ±1 · "use" · "gradeAdd" 이름 · "gradeName" 번호, 이름 · "gradePerm" 번호, 권한 · "gradeDel" 번호 · "assign" 길드원, 번호
+	GuildWar = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any, t.any }, RateLimit = { PerSecond = 3, Burst = 6 } },
+	KeyType = { Kind = "Event", Direction = "ClientToServer", Args = { t.string }, RateLimit = { PerSecond = 2, Burst = 4 } }, -- 조작 타입을 바꿨다("arrow" · "wasd" — 키 설정 창 · 2026-11-24 저녁): 계정에 적고 바꿔 둔 키를 지운다
 	-- 일일 의뢰: 하는 일(view 보기 · accept 받기 · turn 내기)과 지역 · 몇째 의뢰. 받기와 내기는 그 게시판 앞에서만.
 	--  돌려주는 값 { ok, why, reward = { xp, money, dust, all, name }, view = sim/daily.luau의 view }
 	Daily = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any, t.any }, RateLimit = { PerSecond = 4, Burst = 8 } },
 	-- 출석(2026-10-15): "view" = 판 { view, fresh(오늘 처음 들어와 칸이 찼다 — 창을 한 번 띄운다) } · "claim" = 받지 않은 칸을 모두 받는다 { view, got, why }
 	Attend = { Kind = "Function", Direction = "ClientToServer", Args = { t.string }, RateLimit = { PerSecond = 2, Burst = 4 } },
+	-- 겨울 이벤트 「눈꽃 달밤」(2026-11-24 — sim/winter.luau): "view" · "collect"(눈꽃 모으기) · "hunt"(눈 치우기) · "buy" 물건(눈꽃 상점) · "burn"(지금 캐릭터를 버닝 캐릭터로) ·
+	--  "burnTake"(레벨 달성 보상) · "pass"(겨울 패스의 보상) · "premium"(프리미엄 — 루나) → { ok, msg?, view, cash?, big? }
+	Winter = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any }, RateLimit = { PerSecond = 3, Burst = 6 } },
+	Xmas = { Kind = "Function", Direction = "ClientToServer", Args = { t.string }, RateLimit = { PerSecond = 2, Burst = 4 } }, -- 크리스마스(2026-11-28 — sim/xmas.luau): "view" · "claim" → { ok, msg?, view, got?, cash? }
+	Countdown = { Kind = "Function", Direction = "ClientToServer", Args = { t.string }, RateLimit = { PerSecond = 2, Burst = 4 } }, -- 겨울 카운트다운: "view" · "claim" → { view, fresh?, got?, why?, title? }(2026-11-24)
 	-- 업적(2026-10-15): "view" = { view = { score, rows = { [id] = { have, need, st } } } } · "claim" id = 그 업적의 보상 · "all" = 받을 것을 모두 { view, got, why }
 	Achieve = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any }, RateLimit = { PerSecond = 3, Burst = 6 } },
 	-- 2편의 도시 생활(2026-10-16): "view" · "talk" 사람 · "gift" 사람, 선물 · "claim" 사람 · "read" 이야기 · "tome" 곳, % — 돌려주는 값 { ok, why, view, note } (server/lune/modules/world.luau의 onBond · 셈은 sim/bond.luau)
@@ -88,11 +102,12 @@ local packets = {
 	Sound = { Kind = "Event", Direction = "ClientToServer", Args = { t.table }, RateLimit = { PerSecond = 4, Burst = 12 } },
 	-- 화면 아래 메뉴 단추의 차례를 저장한다(끌어 옮겼다 — 2026-11-06) { 창 이름표 … } — 꼴은 서버가 다시 본다(sim/account.luau의 setMenu)
 	MenuOrder = { Kind = "Event", Direction = "ClientToServer", Args = { t.table }, RateLimit = { PerSecond = 2, Burst = 6 } },
+	Snow = { Kind = "Event", Direction = "ClientToServer", Args = { t.string, t.dir }, RateLimit = { PerSecond = 6, Burst = 8 } }, -- 마을 눈싸움(2026-11-28 — sim/snowball.luau): "scoop"(눈덩이 하나 뭉치기) · "throw"(보는 쪽으로 던지기) · 보는 쪽 — 때 · 곳 · 든 수 · 사이는 서버가 다시 본다
 	Firework = { Kind = "Event", Direction = "ClientToServer", Args = {}, RateLimit = { PerSecond = 1, Burst = 2 } }, -- 마을의 축포 상자 앞에서 ↑(2026-11-10 — 공방 design/ambient.js의 launch): 서버가 그 앞인지 · 한 사람 gap초 · 한 맵 roomGap초를 보고 같은 맵 모두에게 Fireworks
 	-- 퀵슬롯을 바꿨다: 칸들 전체 { "potion" · 스킬의 이름표 · false … } — 꼴과 놓아도 되는 스킬인지는 서버가 다시 본다. 돌려주는 값 = 서버가 가진 칸들(받아들였으면 보낸 것, 아니면 예전 것)
 	Slots = { Kind = "Function", Direction = "ClientToServer", Args = { t.table }, RateLimit = { PerSecond = 4, Burst = 8 } },
 	-- 스마트폰의 단추 배치를 바꿨다: 같은 꼴(칸들 전체) — PC의 퀵슬롯과 따로 저장한다. 돌려주는 값 = 서버가 가진 배치
-	TouchSlots = { Kind = "Function", Direction = "ClientToServer", Args = { t.table }, RateLimit = { PerSecond = 4, Burst = 8 } },
+	TouchSlots = { Kind = "Function", Direction = "ClientToServer", Args = { t.table, t.any }, RateLimit = { PerSecond = 4, Burst = 8 } }, -- 둘째 = 쪽(2026-11-25 — 없으면 1쪽: Hero.setPage)
 	-- 내 자리(도트)와 보는 쪽. 움직임은 클라이언트가 셈하고 서버는 말이 되는지만 본다.
 	--  넷째 = 그 자리가 어느 맵(방)의 것인가(2026-10-21 — 서버가 아는 맵과 다르면 받지 않는다: 다른 맵의 자리를 이 맵의 자리로 믿어 땅 속으로 되돌려 보낼 수 있었다)
 	Move = { Kind = "Event", Direction = "ClientToServer", Args = { t.number, t.number, t.dir, t.any }, RateLimit = { PerSecond = 20, Burst = 30 } },
@@ -122,25 +137,33 @@ local packets = {
 	CashGot = { Kind = "Event", Direction = "ServerToClient", Doc = "유료 상품을 받았다(구매 보관함이 바뀌었다) — 상품 이름표(2026-10-20) · 선물이면 { to = 받는 사람 } · { from = 보낸 사람 }(2026-10-31)" },
 	Snap = { Kind = "Event", Direction = "ServerToClient", Doc = "장면 이름, 졸개 목록 { id, x, dir, 상태, 상태가 된 뒤 흐른 시간, 체력 }" },
 	Hits = { Kind = "Event", Direction = "ServerToClient", Doc = "누가(userId), 맞은 졸개 목록 { mob, dmg, hp, dead, big, crit, proc(사출기 · 장치의 타), sx, sy(그것이 날아오는 자리), mark(표식의 남은 초) }" },
-	Hurt = { Kind = "Event", Direction = "ServerToClient", Doc = "내가 맞았다 { dmg, hp, from, dead }" },
+	Hurt = { Kind = "Event", Direction = "ServerToClient", Doc = "내가 맞았다 { dmg, hp, from, dead, soft(맞은 것이 아니다 — 검은 맥박이 마심 · 2026-11-27) }" },
 	Gain = { Kind = "Event", Direction = "ServerToClient", Doc = "경험치를 얻었다 { xp, ups, level }" },
 	DropAdd = { Kind = "Event", Direction = "ServerToClient", Doc = "떨어진 것 { id, kind(money · gear · dust), amount, x, y, item }" },
 	Heroes = { Kind = "Event", Direction = "ServerToClient", Doc = "장면 이름, 그 방 사람들의 자리 { id, x, y, dir, 살아 있는가 } — 초당 10번" },
 	Who = { Kind = "Event", Direction = "ServerToClient", Doc = "장면 이름, 그 방 사람들의 이름표 { id, name, class, level } — 들고 날 때 · 레벨이 오를 때" },
 	Buffs = { Kind = "Event", Direction = "ServerToClient", Doc = "방의 누군가에게 걸린 버프가 바뀌었다: 누구, { { id, t, dur, x, y } … }(건 차례) — 그 사람의 몸에 버프의 모습이 보인다" },
 	Fireworks = { Kind = "Event", Direction = "ServerToClient", Doc = "마을의 축포 상자에서 불꽃이 솟는다: 장면, 상자의 발밑 x, y, 씨앗(모두가 같은 모양 — 2026-11-10)" },
-	Act = { Kind = "Event", Direction = "ServerToClient", Doc = "다른 사람이 기술을 쓴다: 누구, 기술, 구간, x, y, 보는 쪽, 모은 단계(힘 모으기 — 없으면 0), 살라맨더의 강화판인가" },
+	SnowFly = { Kind = "Event", Direction = "ServerToClient", Doc = "마을 눈싸움(2026-11-28): 누군가 눈덩이를 던졌다 — 장면, 던진 사람의 번호, 손의 x, y, 보는 쪽(던진 사람에게는 보내지 않는다 — 제 화면이 먼저 그린다)" },
+	SnowHit = { Kind = "Event", Direction = "ServerToClient", Doc = "마을 눈싸움: 눈덩이가 맞았다 — 장면, 맞은 사람의 번호, 맞은 자리 x, y, 피해, 던진 사람의 번호(같은 맵 모두에게 — 흰 눈가루 · 숫자 · 그 눈덩이를 거둔다)" },
+	SnowHave = { Kind = "Event", Direction = "ServerToClient", Doc = "마을 눈싸움: 내가 든 눈덩이의 수(뭉치거나 던진 뒤 · 맵을 옮기면 0) · 이번에 맞힌 누적 수(칭호까지 — 없으면 nil)" },
+	Act = { Kind = "Event", Direction = "ServerToClient", Doc = "다른 사람이 기술을 쓴다: 누구, 기술, 구간, x, y, 보는 쪽, 모은 단계(힘 모으기 — 없으면 0), 살라맨더의 강화판인가, 사출기의 모습(0 안 배움 · 1 켬 · 2 끔 — 무니의 모드, 2026-11-19)" },
 	PartyInfo = { Kind = "Event", Direction = "ServerToClient", Doc = "내 파티 { leader, members = { { id, name, class, level, hp, maxHp, scene } … } } — 파티가 없으면 members가 비어 있다" },
 	PartyAsk = { Kind = "Event", Direction = "ServerToClient", Doc = "파티 초대 { from, name } — 초대가 사라졌으면 from = false" },
+	PartyWho = { Kind = "Event", Direction = "ServerToClient", Doc = "이 서버의 사람들 { { id, name, class, level, scene } … } — 파티 창이 Party \"who\"로 물으면(2026-11-21: 초대는 이 서버의 누구에게나)" },
 	Quests = { Kind = "Event", Direction = "ServerToClient", Doc = "내 퀘스트의 상태 { [id] = { done, c = { 할 일마다의 수 } } } — 바뀔 때마다. 둘째 값 = 방금 끝낸 퀘스트의 id(없으면 nil)" },
 	DailyView = { Kind = "Event", Direction = "ServerToClient", Doc = "일일 의뢰의 상태(sim/daily.luau의 view) — 잡은 수가 오를 때마다" },
 	AchDone = { Kind = "Event", Direction = "ServerToClient", Doc = "새로 해낸 업적들의 id { … } — 화면 위의 띠 「업적 달성 · 이름」(2026-10-15)" },
 	WeekMvp = { Kind = "Event", Direction = "ServerToClient", Doc = "주간 보스 격파의 MVP(2026-11-07): { boss, mode, rows = { { id, name, class, dmg, gim, deaths, score, mvp, best } … }, mvp, me }" },
-	RuneMap = { Kind = "Event", Direction = "ServerToClient", Doc = "룬(2026-11-07): 그 맵의 { rune = { x, y, id } 또는 nil, stage = 저주 단계 } · 해방한 사람은 { buffLeft, cdLeft, guardLeft }도" },
+	RuneMap = { Kind = "Event", Direction = "ServerToClient", Doc = "룬(2026-11-16 — 사람마다 자기 룬): 내 룬 { rune = { x, y, id } 또는 nil(지금 선 맵에), stage = curse = 내 저주 단계, buffLeft, cdLeft }" },
 	Bait = { Kind = "Event", Direction = "ServerToClient", Doc = "별똥별 조각(2026-11-07): 나에게만 { id, x, y, life } 또는 { gone = id }" },
 	MacroView = { Kind = "Event", Direction = "ServerToClient", Doc = "매크로 확인: { check = 문제(위의 셋 · 아래 아홉 · 남은 초 · 남은 기회 — 답은 없다) 또는 nil, stopped = 사냥 보상 멈춤, retryIn = 다시 확인까지 초, result = 방금의 결과, jail = 감옥의 남은 초 · jailNew = 방금 갇힘(분) · jailOut = 방금 나옴(2026-11-11) } (2026-10-23)" },
 	Voyage = { Kind = "Event", Direction = "ServerToClient", Doc = "배: { left = 닿기까지 초, dest } 갑판에 올랐다 · { arrived = 장면, dest } 닿았다(2026-10-16)" },
 	RiftView = { Kind = "Event", Direction = "ServerToClient", Doc = "토벌의 방의 상태(sim/rift.luau의 view — 물결 · 남은 몬스터 · 시간 · 완료 · 실패, 2026-10-16)" },
+	GuildAsk = { Kind = "Event", Direction = "ServerToClient", Doc = "길드 초대 { name 초대한 사람, guild 길드 이름 } — 초대가 사라졌으면 name = false(2026-11-24)" },
+	GuildPing = { Kind = "Event", Direction = "ServerToClient", Doc = "내 길드가 바뀌었다 — 길드 창이 열려 있으면 다시 읽는다(2026-11-24)" },
+	FriendAsk = { Kind = "Event", Direction = "ServerToClient", Doc = "친구 신청 { name, class, level, key = 보낸 캐릭터의 열쇠 } — 닉네임으로 보낸 신청이 내 신청함에 왔다(어느 서버에서든 · 2026-11-28 · server/lune/modules/friend.luau)" },
+	FriendPing = { Kind = "Event", Direction = "ServerToClient", Doc = "내 친구 목록 · 받은 신청 · 보낸 신청이 바뀌었다 — 친구 창이 열려 있으면 다시 읽는다(2026-11-27 · 11-28)" },
 	FinderView = { Kind = "Event", Direction = "ServerToClient", Doc = "파티 찾기의 화면(2026-11-05 — { rooms, mine, bosses, max, steps } · 내 방이 바뀌면 · 신청 · 수락 · 거절 · 출발 · 닫힘)" },
 	WeekView = { Kind = "Event", Direction = "ServerToClient", Doc = "주간 보스의 방의 상태(sim/weekly.luau의 roomView — { boss, mode, state = fight | clear | fail, left, back }, 2026-10-24)" },
 	WeekPay = { Kind = "Event", Direction = "ServerToClient", Doc = "주간 보스를 격파했다 { boss, mode, first(이번 주 처음), view } — 보상은 아직 없다(사용자: 보상설계는 나중에, 2026-10-24)" },
@@ -164,7 +187,7 @@ local packets = {
 	Sold = { Kind = "Event", Direction = "ServerToClient", Doc = "경매장에 올린 내 물건이 팔렸다 { name(물건 이름), n(팔린 수) } — 획득 알림 한 줄 · 「경매」 단추의 점(2026-10-18)" },
 	BoxView = { Kind = "Event", Direction = "ServerToClient", Doc = "보상의 방의 상자 { boss, mode, opened, left(남은 초), x · y(상자의 바닥 가운데) } — 2026-10-28 sim/weekly.luau의 boxView" },
 	Fly = { Kind = "Event", Direction = "ServerToClient", Doc = "잠수 방지 날파리가 나에게 날아온다 — 화면 위 가운데에 알림(인자 없음 · 2026-10-28 design/afk.js)" },
-	Gim = { Kind = "Event", Direction = "ServerToClient", Doc = "보스 기믹의 일(2026-10-28 불씨 도둑 두목 — sim/thiefgim.luau): { k = throw · boom · bat · backhit · stagger · recover · jar · jars · ember · emberGone · refill · filled · smoke · pop · clear · drop · hook · hookEnd · steal · bigjar, … } — 방의 모두에게 · 화면 client/lune/thiefView.luau" },
+	Gim = { Kind = "Event", Direction = "ServerToClient", Doc = "보스 기믹의 일(2026-10-28 불씨 도둑 두목 — sim/thiefgim.luau): { k = throw · boom · bat · backhit · stagger · recover · jar · jars · ember · emberGone · refill · filled · smoke · pop · clear · drop · hook · hookEnd · steal · bigjar, … } — 방의 모두에게 · 화면 client/lune/thiefView.luau · 쌍둥이 수문장(2026-11-14 — sim/twingim.luau): alone · revive · twinclear → client/lune/twinView.luau · 잠든 첫 용(2026-11-14 — sim/sealgim.luau): wait · moon · moonhit · open · seal · sealed · fail · pulse · beam · burn · drink · choke · gorge · pulseOff(2026-11-27 검은 맥박) → client/lune/sealView.luau" },
 	Pull = { Kind = "Event", Direction = "ServerToClient", Doc = "갈고리에 걸려 끌려왔다: x(두목 앞의 자리 — 2026-10-28 불씨 도둑 두목의 낚아채기) — 내 몸을 그 자리로 옮기고 하던 기술을 거둔다" },
 	Elite = { Kind = "Event", Direction = "ServerToClient", Doc = "사냥터 정예가 나옴 { room(그 맵), mob(졸개 번호), kind, x · y(나온 자리 — 그 자리에 분홍 기운이 솟는다 · 높이 — 그 자리로 옮겨 그린다) } — 화면 위 가운데에 알림(2026-10-18)" },
 	Burst = { Kind = "Event", Direction = "ServerToClient", Doc = "폭탄병이 터짐 { mob, x, y }" },

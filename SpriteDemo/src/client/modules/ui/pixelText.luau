@@ -149,19 +149,37 @@ local function fitLine(font, line: string, maxWidth: number): string
 	return (kept:gsub("[ \t]+$", "")) .. "…" -- (끝의 빈칸만 — %s는 한글의 가운데 바이트를 지울 수 있다)
 end
 
+-- 글이 칸에서 잘릴 때 알리는 고리(2026-11-24 — 시험이 영문에서 칸을 넘는 글을 모은다: tools/test/mock.luau · LUNE_LANG_SWEEP / LUNE_CUT_SWEEP). 게임에서는 nil이다.
+--  kind = "cut"(줄 수를 넘어 끝이 …로 잘렸다) · "break"(한 낱말이 폭보다 길어 가운데서 줄이 바뀌었다)
+exports.OnCut = nil :: ((kind: string, text: string, maxWidth: number, maxLines: number?, fontKey: string?) -> ())?
+
 -- 칸에 맞추기: 폭(maxWidth)을 넘으면 줄을 바꾸고, 줄 수(maxLines)를 넘으면 마지막 줄 끝을 "…"로 줄인다.
 -- maxLines = 1이면 줄을 바꾸지 않고 한 줄로 줄인다.
 function exports.Fit(text: string, maxWidth: number, maxLines: number?, fontKey: string?, raw: boolean?): string
 	local font = fonts[fontKey or "body"]
 	text = clean(text, raw)
 	if maxLines == 1 then
+		if exports.OnCut and lineWidth(font, (text:gsub("\n", " "))) > maxWidth then
+			exports.OnCut("cut", text, maxWidth, maxLines, fontKey)
+		end
 		return fitLine(font, (text:gsub("\n", " ")), maxWidth)
+	end
+	if exports.OnCut then
+		for word in string.gmatch(text, "%S+") do
+			if lineWidth(font, word) > maxWidth then
+				exports.OnCut("break", text, maxWidth, maxLines, fontKey)
+				break
+			end
+		end
 	end
 	local lines = {}
 	for line in (exports.Wrap(text, maxWidth, fontKey, raw) .. "\n"):gmatch("(.-)\n") do
 		table.insert(lines, line)
 	end
 	if maxLines and #lines > maxLines then
+		if exports.OnCut then
+			exports.OnCut("cut", text, maxWidth, maxLines, fontKey)
+		end
 		local last = lines[maxLines] .. "…"
 		while #lines > maxLines do
 			table.remove(lines)
@@ -178,6 +196,18 @@ function exports.Fit(text: string, maxWidth: number, maxLines: number?, fontKey:
 		lines[maxLines] = if lineWidth(font, last) <= maxWidth then last else kept .. "…"
 	end
 	return table.concat(lines, "\n")
+end
+
+-- 좁은 칸의 한 줄 글(2026-11-24 영문 — 스킬 이름 185개 가운데 58개가 스킬 창 목록의 본문 글씨 칸 94점을 넘어 끝이 「…」로 잘렸다. 작은 글씨로는 다 든다):
+--  AltFont를 준 글(MaxLines = 1)은, ShrinkWhen()이 참일 때(boot가 단다 — 화면의 말이 한국어가 아닐 때) 제 글씨로 MaxWidth에 안 들면 AltFont로 그린다.
+--  그렸으면 label.Shrunk = true(부르는 쪽이 세로 자리를 맞춘다). 한국어 화면은 달라지는 것이 없다(전처럼 끝을 「…」로)
+exports.ShrinkWhen = nil :: (() -> boolean)?
+-- 그 글이 작은 글씨로 바뀌는가(셈만 — 시험 · Ui가 같이 쓴다): text = 화면의 말로 바꾸기 전의 글
+function exports.Shrinks(text: string, maxWidth: number?, maxLines: number?, fontKey: string?, altKey: string?, raw: boolean?): boolean
+	if not (altKey and fonts[altKey] and maxWidth and maxLines == 1 and exports.ShrinkWhen and exports.ShrinkWhen()) then
+		return false
+	end
+	return lineWidth(fonts[fontKey or "body"], (clean(text, raw):gsub("\n", " "))) > maxWidth
 end
 
 local Label = {}
@@ -206,10 +236,19 @@ function Label:_render()
 		child:Destroy()
 	end
 	table.clear(self._glyphs)
-	local font = self._font
-	local pages = pagesOf[self._fontKey] or (townIds.FONT and townIds.FONT[self._fontKey]) or {}
-	local shown = self:_fitted(clean(self._text, self._raw)) -- (clean = 언어 · 깨진 글자 — 칸 제한이 없는 글도 지난다 · Raw면 언어는 그대로)
-	local width, height = exports.Measure(shown, self._fontKey, self._raw)
+	-- (2026-11-24) 제 글씨로 한 줄에 안 드는 영문은 AltFont로 — exports.Shrinks
+	local fontKey = self._fontKey
+	self.Shrunk = exports.Shrinks(self._text, self._maxWidth, self._maxLines, fontKey, self._altFontKey, self._raw)
+	if self.Shrunk then
+		fontKey = self._altFontKey
+	end
+	local font = fonts[fontKey]
+	local pages = pagesOf[fontKey] or (townIds.FONT and townIds.FONT[fontKey]) or {}
+	local shown = clean(self._text, self._raw) -- (clean = 언어 · 깨진 글자 — 칸 제한이 없는 글도 지난다 · Raw면 언어는 그대로)
+	if self._maxWidth then -- 칸 제한(MaxWidth · MaxLines)이 있으면 그 안에 들어가게 고친 글
+		shown = exports.Fit(shown, self._maxWidth, self._maxLines, fontKey, self._raw)
+	end
+	local width, height = exports.Measure(shown, fontKey, self._raw)
 	local lineH = self._line or font.line -- 줄 간격(Line을 주면 그 값 — 말풍선처럼 줄 사이를 넓게 쓸 때)
 	if self._line then
 		height = height / font.line * lineH
@@ -326,6 +365,7 @@ function exports.new(parent: Instance, props)
 		_zIndex = props.ZIndex or 5,
 		_maxWidth = props.MaxWidth, -- 이 폭을 넘으면 줄바꿈
 		_maxLines = props.MaxLines, -- 이 줄 수를 넘으면 …로 줄임
+		_altFontKey = props.AltFont, -- 한 줄 글이 제 글씨로 폭을 넘으면 쓰는 글씨(영문 화면 — exports.Shrinks)
 		_line = props.Line, -- 줄 간격(안 주면 글꼴의 것)
 		_raw = props.Raw == true, -- 글을 영문으로 바꾸지 않는다(사람이 친 채팅 글)
 		_glyphs = {},

@@ -612,6 +612,29 @@ function ShopWindow.build(body: Frame, ctx, w: number, h: number, arg: string)
 		cell.frame.Name = "Icon"
 		local icon = Ui.smallIcon(cell.frame, "coin", 3, 3)
 		local name = Ui.text(list, "", TX, y + 7, ShopWindow.NAME_W, { font = "body" })
+		-- (2026-11-19 검토: 그림 · 이름을 누르면 그 물건의 설명이 창 옆에 뜬다 — 그 전에는 상점의 물건이 무엇을 하는지(달빛 부적 · 귀환 주문서 …) 사 보기 전에는 알 수 없었다.
+		--  가방 · 경매장의 상세 판과 같은 판 · 단추 없음(사는 것은 줄의 「사기」))
+		local peekZone = Ui.group(list, 0, y, TX + ShopWindow.NAME_W, ROW - 2, "Info")
+		Ui.hit(peekZone).Activated:Connect(function()
+			local me, bag = ctx.me(), ctx.bag()
+			if not me then
+				return
+			end
+			local spec = { key = "stock:" .. tostring(stock.id) .. "|" .. me.level, buttons = {}, onClose = function()
+				ItemDetail.hide("shop")
+			end } :: any
+			if stock.goods then
+				spec.item = { item = stock.goods, n = 1 }
+				spec.info = ItemInfo.goods(stock.goods, me, if bag then Bag.countIn(bag, stock.goods) else 0)
+			elseif stock.item then
+				local gear = Items.make(stock.item.slot, stock.item.stage, D.NORMAL, me.class)
+				spec.item = gear
+				spec.info = ItemInfo.gear(gear, me, if bag then bag.equip[gear.slot] else nil, false)
+			else
+				return
+			end
+			ItemDetail.show("shop", spec)
+		end)
 		local coin = Ui.smallIcon(list, "coin", bx - 8 - ShopWindow.PRICE_W - 19, y + 4)
 		local price = Ui.text(list, "", bx - 8 - ShopWindow.PRICE_W, y + 8, ShopWindow.PRICE_W, { align = "right", color = C.gold })
 		local one = Ui.button(list, WORDS.ask.buy[2], bx, y, ShopWindow.BUY_W, function()
@@ -720,6 +743,7 @@ function ShopWindow.build(body: Frame, ctx, w: number, h: number, arg: string)
 
 	function view.destroy()
 		CountBox.hide("shop")
+		ItemDetail.hide("shop")
 		ui.shopDrop = nil
 	end
 	return view

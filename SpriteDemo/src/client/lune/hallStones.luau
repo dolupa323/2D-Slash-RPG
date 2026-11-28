@@ -21,6 +21,16 @@ local PAD = 3 -- 비석 면 안쪽 여백(화면 틀의 점)
 local REFRESH = 30 -- 다시 받는 사이(초)
 
 local HallStones = {}
+-- 판에 새기는 값의 글(2026-11-24 밤 — 플레이 시간 · 길드의 판이 생겼다): 플레이 시간 = 「123시간」(면이 좁아 분은 뺀다 — sim/rank.luau의 playShort) ·
+--  길드 = 길드 점수를 짧게(화면의 언어로 — 12.3만 / 123K: 서버의 글은 늘 한국어라 화면이 수로 다시 적는다) · 그 밖 = 서버가 보낸 글
+function HallStones.valueText(board: string, it): string
+	if board == "play" and typeof(it.score) == "number" then
+		return Rank.playShort(it.score)
+	elseif board == "guild" and typeof(it.score) == "number" then
+		return require(lune.ui.format).short(it.score)
+	end
+	return it.value
+end
 HallStones.Z = 9 -- 장면 틀 안의 차례: 방 그림(Layer1~ — z 1~) 위 · 맵 틀(World — z 10)보다 아래
 HallStones.fetch = function()
 	return Net.Invoke("Rank")
@@ -120,13 +130,19 @@ function HallStones.update()
 		local x0, y0 = Overlay.x(st.face[1] + cx) + pad, Overlay.y(st.face[2] + cy) + pad + 1
 		local x1, y1 = Overlay.x(st.face[3] + 1 + cx) - pad, Overlay.y(st.face[4] + 1 + cy) - pad
 		local w = x1 - x0
-		local fit = math.clamp(math.floor((y1 - y0) / M.smallLine), 0, Rank.TOP) -- 면에 들어가는 줄
+		-- 줄 사이: 보통 M.smallLine(14점 — 글 10점 + 4). 한 점 좁히면(13) 열 줄이 다 들어가는 면이면 좁힌다(2026-11-24 밤 — 비석이 다섯이 되며 면이 55점으로 낮아졌다: 1080p에서 14점이면 아홉 줄)
+		--  (열 줄이 안 되는 면은 한 점 좁혀 한 줄이라도 더 들어가면 좁힌다 — 스마트폰: 명예의 전당 7 → 8줄 · 성 8 → 9줄)
+		local line = M.smallLine
+		if math.floor((y1 - y0) / line) < Rank.TOP and math.floor((y1 - y0) / (line - 1)) > math.floor((y1 - y0) / line) then
+			line -= 1
+		end
+		local fit = math.clamp(math.floor((y1 - y0) / line), 0, Rank.TOP) -- 면에 들어가는 줄
 		local list = boards and boards[st.board] or {}
 		local valueW = 0
 		for i = 1, fit do
 			local it = list[i]
 			if it then
-				valueW = math.max(valueW, Ui.measure(it.value))
+				valueW = math.max(valueW, Ui.measure(HallStones.valueText(st.board, it)))
 			end
 		end
 		for i, row in st.rows do
@@ -136,14 +152,15 @@ function HallStones.update()
 			row.name:show(on)
 			row.value:show(on)
 			if on then
-				local y = y0 + (i - 1) * M.smallLine
+				local y = y0 + (i - 1) * line
 				row.no:set(tostring(i))
 				row.no:move(x0 - 2, y)
-				row.value:set(it.value)
+				row.value:set(HallStones.valueText(st.board, it))
 				row.value.width = valueW
 				row.value:move(x1 - valueW, y)
-				local nameX = x0 + 15
-				local nameW = math.max(10, w - 15 - valueW - 4)
+				-- 이름 자리(2026-11-24 밤 — 비석이 다섯이 되어 면이 좁아졌다: 순위와 이름 사이 15 → 14 · 이름과 값 사이 4 → 3 — 스마트폰의 명예의 전당에서 한글 여섯 자가 든다)
+				local nameX = x0 + 14
+				local nameW = math.max(10, w - 14 - valueW - 3)
 				row.name.label:SetMaxWidth(nameW, 1)
 				row.name.width = nameW
 				row.name:set(it.name)

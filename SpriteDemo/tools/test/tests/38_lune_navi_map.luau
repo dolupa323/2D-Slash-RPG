@@ -9,6 +9,7 @@ local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
 do -- 출현을 기다리는 보스(2026-11-05 용암 거인)는 출현한 것으로 본다(출현 전의 닫힘은 시험 125)
 	local Reveal = req("ReplicatedStorage/shared/lune/sim/reveal")
 	Reveal.at.lavagiant = Reveal.clock() - 1
+	Reveal.at.firstdragon = Reveal.clock() - 1 -- (검은 심장의 잔재 — 2026-11-27 금 23:00에 출현: 시각과 상관없이)
 end
 local Daily = req("ReplicatedStorage/shared/lune/sim/daily")
 local Navi = req("ReplicatedStorage/shared/lune/ui/navi")
@@ -172,6 +173,9 @@ for _, def in Quests.list do
 				expect(t ~= nil and t.kind == "visit" and t.scene == step.at, ("들를 맵으로 %s #%d"):format(def.id, i)) -- 2026-10-16
 			elseif step.type == "meet" then
 				expect(t ~= nil and t.kind == "npc" and t.npc == step.npc and npcIn(t.scene, step.npc), ("만날 사람에게 %s #%d"):format(def.id, i)) -- 2026-10-16(만나면 열림)
+			elseif step.type == "beat" then
+				local wb = req("ReplicatedStorage/shared/lune/sim/weekly").boss(step.mob)
+				expect(t ~= nil and t.kind == "spot" and wb ~= nil and t.scene == wb.door.scene and t.x == wb.door.x, ("격파할 보스의 문 앞으로 %s #%d"):format(def.id, i)) -- 2026-11-27
 			else
 				expect(t ~= nil and t.kind == "hunt" and t.scene == def.scene and t.mob == step.mob, ("잡을 · 모을 몬스터의 사냥터로 %s #%d"):format(def.id, i))
 				expect(t == nil or mobIn(t.scene, step.mob), ("그 사냥터에 그 몬스터가 있다 %s #%d — %s의 %s"):format(def.id, i, def.scene, tostring(step.mob)))

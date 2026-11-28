@@ -17,6 +17,7 @@ local Kit = require(script.Parent.kit) -- 1차의 온오프 사출기 · 핵심 
 local Buffs = require(script.Parent.buffs) -- 2~4차의 버프
 local Passives = require(script.Parent.passives) -- 2~4차의 패시브
 local Quick = require(script.Parent.Parent.ui.quick)
+local Awaken = require(script.Parent.awaken) -- 각성기(2026-11-14 — 퀘스트로 배운다 · 무적 · 보스에서 한 번)
 local Seq = require(script.Parent.sequence) -- 시퀀스(2026-10-30 — 스킬 창의 「시퀀스」 단추로 여는 창 · 퀵슬롯의 seq_<번호> · bseq_<번호>)
 local RIDEIDS = {} -- 펫 · 탈것의 이름표(퀵슬롯에 놓을 수 있다 — 2026-10-21)
 do
@@ -29,6 +30,18 @@ do
 	end
 end
 local RULES = COMBAT.rules
+-- 무니의 「가호」의 얼굴(<이름표>_g — sim/kit.luau의 머리말 · 2026-11-20): 스킬 표에서 얼굴의 이름표를 읽으면 그 스킬(base)의 레벨이 나온다(배웠는가 · 세기는 그 스킬의 것 — 포인트는 하나다).
+--  표에는 그 스킬만 적혀 있다(저장 · 화면에 보내는 것도 그대로) — 읽을 때만 이어 준다
+local FACE_BASE = COMBAT.faceBase or {}
+local FACE_MT = {
+	__index = function(t, k)
+		local base = FACE_BASE[k]
+		if base then
+			return rawget(t, base)
+		end
+		return nil
+	end,
+}
 local STATS = N.data.STATS
 local STAT_IDS = { "str", "dex", "int", "luk", "hp" }
 local SAVE_VERSION = 1
@@ -45,6 +58,9 @@ for class, c in CLASSES.classes do
 		for _, s in t.skills do
 			map[s.id] = { def = s, job = t.job }
 		end
+	end
+	if c.awaken then
+		map[c.awaken.id] = { def = c.awaken, job = 5 } -- 각성기(2026-11-14 — 차수 탭 밖 · 스킬 포인트로 찍지 않는다)
 	end
 	ALL[class] = map
 end
@@ -93,7 +109,7 @@ local function grants(class: string, job: number?)
 			end
 		end
 	end
-	return out
+	return setmetatable(out, FACE_MT)
 end
 
 -- 그 직업이 그 차수의 스킬을 모두 마스터하는 데 드는 스킬 포인트(처음부터 주는 레벨 1은 뺀다. 아직 게임에 없는 스킬의 것도 센다 — 그 스킬이 열리면 거기에 쓴다)
@@ -191,7 +207,7 @@ function Hero.attackBase(h): number
 end
 -- 크리티컬의 기댓값(1 + 확률 x (데미지 배수 - 1)) — 전투력에 넣는다
 local function critExp(h): number
-	local chance, mul = Passives.crit(h, false)
+	local chance, mul = Passives.crit(h, false, nil, true) -- (버프의 크리티컬은 넣지 않는다 — 전투력은 버프를 뺀 힘: 2026-11-29 길드 스킬 「수호목의 눈」이 랭킹을 올리던 것)
 	return 1 + chance / 100 * (mul - 1)
 end
 -- 전투력 = 버프를 뺀 스탯 공격력 x 크리티컬의 기댓값 — 한 숫자로 견주는 힘(명예의 전당 · 「장착하면 전투력 +n」). 영혼 · 피의 계약처럼 싸우는 동안 변하는 것은 넣지 않는다
@@ -248,6 +264,7 @@ function Hero.new(id: any, class: string)
 		--  한쪽에서 바꿔도 다른 쪽은 그대로다. 처음 차림은 같다(물약 · 사냥기 · 보스기 · 이동기)
 		seqs = Seq.new(), -- 시퀀스 { skill = { { 스킬, … } × 10 }, buff = { … × 5 } }(2026-10-30 — sim/sequence.luau)
 		tslots = Quick.touchStart(CLASSES.classes[class].skills), -- 스마트폰의 단추 배치: 단추가 없는 칸 1의 물약은 칸 5로(ui/quick.luau의 touchFix)
+		tpages = Quick.blankPages(), -- 폰 단추의 2쪽부터(2026-11-25 — ui/quick.luau Q.PAGES · 1쪽 = tslots)
 		money = 0,
 		forged = false, -- 강화를 해 본 적이 있는가(첫 강화는 달가루 없이 반드시 붙는다 — sim/bag.luau의 Bag.enhance)
 		resets = 0, -- 공짜로 스킬을 되돌릴 수 있는 횟수(전직할 때마다 한 번 — 쌓이지 않는다. Hero.freeReset)
@@ -321,6 +338,14 @@ function Hero.skillLevel(h, id: string): number
 	return h.skills[id] or 0
 end
 
+-- 스킬 표가 「가호」의 얼굴의 이름표를 그 스킬로 읽게 한다(표를 통째로 갈아 끼운 뒤에 — 위 FACE_MT)
+function Hero.faceSkills(h)
+	if h.skills and getmetatable(h.skills) ~= FACE_MT then
+		setmetatable(h.skills, FACE_MT)
+	end
+	return h
+end
+
 -- 스킬 레벨에 따른 세기(레벨 1에서 floor, 마스터에서 1). 배우지 않았으면 0.
 function Hero.skillScale(lv: number, max: number): number
 	if lv <= 0 then
@@ -383,8 +408,16 @@ function Hero.skillDown(h, id: string): boolean
 	local lv = Hero.skillLevel(h, id) - 1
 	h.skills[id] = if lv > 0 then lv else nil
 	h.sp += 1
+	-- (2026-11-19 검토: 내린 스킬의 버프는 바로 끝난다 — 버프의 세기는 걸 때의 레벨로 적혀 있어, 걸고 → 내리고 → 그 포인트를 공격 스킬에 찍으면 둘 다 누렸다.
+	--  소환물은 방이 본다: sim/room.luau stepPlaced가 놓을 때의 레벨보다 낮아졌으면 거둔다)
+	if h.buffs and h.buffs[id] then
+		h.buffs[id] = nil
+	end
+	if h.kit and h.kit.on and Kit.level(h, "toggle") < 1 then
+		h.kit.on = false -- 사출기를 0으로 내렸다: 켜진 채 남지 않는다(화면은 켜짐으로 그리는데 서버는 꺼짐으로 셈했다)
+	end
 	if lv < 1 then
-		for _, slots in { h.slots, h.tslots } do
+		for _, slots in Hero.slotLists(h) do
 			for i, sid in slots do
 				if sid == id then
 					slots[i] = false
@@ -457,7 +490,7 @@ local function slotJob(h, job: number)
 		if t.job == job then
 			for _, s in t.skills do
 				if s.replaces and (h.skills[s.id] or 0) > 0 then
-					for _, slots in { h.slots, h.tslots } do
+					for _, slots in Hero.slotLists(h) do
 						local i = Quick.find(slots, s.replaces)
 						if i and not Quick.find(slots, s.id) then
 							slots[i] = s.id
@@ -507,6 +540,7 @@ function Hero.setLevel(h, level: number, job: number?)
 	h.ap = N.apAt(level)
 	h.job = 1
 	h.skills = grants(h.class)
+	Awaken.grant(h) -- (각성기는 퀘스트로 배운 것 — 남는다)
 	h.sp = spEarned(level, h.class)
 	while h.job < want and Hero.advance(h, h.job + 1) do
 	end
@@ -520,7 +554,7 @@ function Hero.setLevel(h, level: number, job: number?)
 	end
 	Quests.start(h.quests, h.level)
 	-- 칸에 놓인 것 가운데 이제 배우지 않은 스킬은 뺀다
-	for _, slots in { h.slots, h.tslots } do
+	for _, slots in Hero.slotLists(h) do
 		for i, id in slots do
 			if typeof(id) == "string" and not Quick.item(id) and not Quick.act(id) and not Quick.ride(id) and (h.skills[id] or 0) < 1 then -- (점프 · 상호작용 · 펫 · 탈것은 스킬이 아니다 — 2026-10-21)
 				slots[i] = false
@@ -550,7 +584,7 @@ function Hero.freeReset(h): boolean
 	local base = grants(h.class, h.job)
 	local spent = false
 	for id, lv in h.skills do
-		if lv ~= (base[id] or 0) then
+		if lv ~= (base[id] or 0) and not Awaken.is(id) then -- (각성기는 찍은 것이 아니다)
 			spent = true
 		end
 	end
@@ -573,8 +607,21 @@ end
 
 function Hero.resetSkills(h)
 	h.skills = grants(h.class, h.job)
+	Awaken.grant(h) -- (각성기는 퀘스트로 배운 것 — 초기화해도 남는다)
+	-- (2026-11-19 검토: 초기화하면 걸려 있던 스킬 버프는 끝나고 · 사출기는 꺼진다 — skillDown과 같은 까닭)
+	if h.buffs then
+		local all = ALL[h.class]
+		for id in h.buffs do
+			if all and all[id] then
+				h.buffs[id] = nil
+			end
+		end
+	end
+	if h.kit and h.kit.on and Kit.level(h, "toggle") < 1 then
+		h.kit.on = false
+	end
 	h.sp = spEarned(h.level, h.class) -- 찍은 것이 없다: 받은 포인트가 그대로 남는다
-	for _, slots in { h.slots, h.tslots } do
+	for _, slots in Hero.slotLists(h) do
 		for i, id in slots do
 			if typeof(id) == "string" and not Quick.item(id) and not Quick.act(id) and not Quick.ride(id) and (h.skills[id] or 0) < 1 then -- (점프 · 상호작용 · 펫 · 탈것은 스킬이 아니다 — 2026-10-21)
 				slots[i] = false
@@ -607,6 +654,20 @@ function Hero.gainXp(h, amount: number): number
 		h.ap += STATS.perLevel
 		h.sp += Hero.spGain(h.class, h.level) -- 그 차수의 스킬을 다 찍을 만큼 받았으면 더 받지 않는다
 		ups += 1
+		-- 달빛 버닝(2026-11-24 겨울 이벤트 — sim/winter.luau · 사용자 "버닝은 계정당 하나 레벨업은1+1 레벨150까지"): h.burn = { from, to, plus }은 서버가 버닝 캐릭터에게만 붙인다(저장하지 않는다).
+		--  레벨이 오를 때마다 plus레벨을 더(오른 레벨이 from 이상일 때 · to에서 멈춘다 — 넘겨 주지 않는다). 덤 레벨의 능력치 · 스킬 포인트는 그대로 받는다
+		local burn = h.burn
+		if burn and h.level >= burn.from then
+			for _ = 1, burn.plus do
+				if h.level >= burn.to or h.level >= N.LEVEL_CAP then
+					break
+				end
+				h.level += 1
+				h.ap += STATS.perLevel
+				h.sp += Hero.spGain(h.class, h.level)
+				ups += 1
+			end
+		end
 	end
 	if h.level >= N.LEVEL_CAP then
 		h.xp = 0
@@ -656,7 +717,7 @@ end
 -- 맞는다. 실제로 들어간 피해를 돌려준다(무적 중이거나 쓰러져 있으면 0).
 --  free = 쓰러져도 약해짐 벌칙이 없다(보스전 — 2026-10-27 사용자 "보스에서 죽는건 그 죽음패널티 들어가면안된다잉" · 방이 Room:bossFight로 정한다)
 function Hero.hurt(h, amount: number, free: boolean?): number
-	if not h.alive or h.invuln > 0 or h.god or h.inCine or h.inCheck then -- god = 관리자의 시험용 무적(저장하지 않는다) · inCine = 퀘스트 연출이 도는 중 · inCheck = 매크로 확인 문제가 떠 있다(2026-10-23)
+	if not h.alive or h.invuln > 0 or h.god or h.inCine or h.inCheck or Awaken.guarding(h) then -- (각성기를 쓰는 동안 — 2026-11-14) · god = 관리자의 시험용 무적(저장하지 않는다) · inCine = 퀘스트 연출이 도는 중 · inCheck = 매크로 확인 문제가 떠 있다(2026-10-23)
 		return 0
 	end
 	local dmg = math.max(1, math.floor(amount + 0.5))
@@ -696,6 +757,12 @@ function Hero.bestPotion(h)
 	return best
 end
 
+-- 회복을 받을 수 있나(2026-11-27 — 검은 심장의 잔재 「검은 맥박」의 핏줄이 붙은 동안은 아무 회복도 받지 못한다: sim/sealgim.luau가 h.healBan을 건다 · 저장하지 않는다).
+--  물약 · 치유 기술 · 치유의 샘 · 수정 수호령 · 달빛 방울 · 지속 회복(버프 · 살라맨더의 뜨거운 피) · 리퍼의 흡혈이 모두 이것을 본다(소생은 회복이 아니다 — 그대로)
+function Hero.canHeal(h): boolean
+	return (h.healBan or 0) <= 0
+end
+
 -- 소비 아이템을 쓴다(지금은 물약뿐): id = 그 아이템의 이름표(안 주면 지금 마실 수 있는 가장 좋은 물약). 회복한 양을 돌려준다(못 썼으면 nil과 까닭).
 function Hero.drink(h, id: any): (number?, string?)
 	local def = if id == nil then Hero.bestPotion(h) else Items.goods(id)
@@ -703,6 +770,8 @@ function Hero.drink(h, id: any): (number?, string?)
 		return nil, "가진 물약이 없다"
 	elseif h.level < def.lv then
 		return nil, ("Lv.%d부터 쓸 수 있다"):format(def.lv)
+	elseif h.alive and not Hero.canHeal(h) then
+		return nil, h.healBanWhy or COMBAT.afk.words.potion -- 검은 맥박의 핏줄(물약은 가방에 그대로 · 2026-11-27)
 	elseif h.alive and (h.flyLock or 0) > 0 then
 		return nil, COMBAT.afk.words.potion -- 잠수 방지 날파리가 쫓는 동안(2026-10-28 사용자 "잠수하고있는 유저를 포션 제한 걸면서 툭툭 쳐서 죽이는거야" — sim/room.luau의 stepFly가 건다)
 	elseif not h.alive or h.potionWait > 0 or h.hp >= h.maxHp then
@@ -719,11 +788,15 @@ end
 -- 시간이 흐른다. 쓰러져 있다가 일어날 때가 되면 true를 돌려준다(일으키는 것은 부른 쪽이 한다).
 function Hero.tick(h, dt: number): boolean
 	h.invuln = math.max(0, h.invuln - dt)
+	Awaken.tick(h, dt) -- 각성기의 무적(2026-11-14)
 	h.weak = math.max(0, h.weak - dt)
 	h.expLeft = math.max(0, (h.expLeft or 0) - dt)
 	h.dropLeft = math.max(0, (h.dropLeft or 0) - dt)
 	h.potionWait = math.max(0, h.potionWait - dt)
 	h.flyLock = math.max(0, (h.flyLock or 0) - dt) -- 날파리가 쫓는 동안의 물약 막힘(방이 매 순간 다시 건다 — 저장하지 않는다)
+	if (h.healBan or 0) > 0 then
+		h.healBan = math.max(0, h.healBan - dt) -- 검은 맥박의 회복 금지(방이 맥박 동안 다시 건다 — 방을 떠나면 스스로 풀린다 · 2026-11-27)
+	end
 	-- 쓰러져 있는 동안: 저절로 일어나지 않는다 — 그 자리에 비석이 서고, 마을로 돌아갈지는 그 사람이 정한다(사용자 2026-10-08:
 	--  "죽으면 비석 세우고, 모달띄워서 마을로 갈거냐고 물어보는 딜레이를 넣읍시다"). 그 사이에 파티원이 소생으로 일으켜 줄 수 있다
 	if not h.alive then
@@ -752,6 +825,9 @@ function Hero.shiftClock(h, delta: number)
 	if typeof(h.actUntil) == "number" then
 		h.actUntil += delta
 	end
+	if typeof(h.bossDrainAt) == "number" then -- 리퍼 「생기 흡수」의 보스 몫(2026-11-19 검토: 옮기지 않아 토벌의 둘째 방부터 멈췄다 — 새 방의 시계는 0부터라 옛 시각을 따라잡을 때까지)
+		h.bossDrainAt += delta
+	end
 	local p = h.pass
 	if p then
 		for _, k in CLOCK_PASS do
@@ -775,17 +851,7 @@ function Hero.revive(h)
 	h.weakWas = nil
 end
 
--- 소생을 받아 그 자리에서 일어난다: 최대 체력의 share만큼으로. 쓰러지며 받은 벌칙(약해짐)은 없던 일이 된다
-function Hero.raise(h, share: number)
-	h.alive = true
-	h.hp = math.clamp(math.floor(h.maxHp * share + 0.5), 1, h.maxHp)
-	h.invuln = 2
-	h.revive = 0
-	if h.weakWas ~= nil then
-		h.weak = h.weakWas
-	end
-	h.weakWas = nil
-end
+-- (Hero.raise — 소생을 받아 그 자리에서 일어난다 — 는 뺐다: 2026-11-23 사용자 "무니 소생 삭제하고")
 
 -- ---------- 퀘스트 ----------
 -- 모으는 일의 숫자를 가방에 맞춘다(가방에 든 수가 곧 숫자다). 바뀌었으면 true
@@ -793,6 +859,24 @@ function Hero.syncQuests(h): boolean
 	return Quests.sync(h.quests, function(item)
 		return Bag.count(h, item)
 	end)
+end
+
+-- 배운 각성기를 퀵슬롯의 빈 칸(PC · 폰)에 놓아 둔다(이미 놓였으면 그대로 — 각성 퀘스트를 마칠 때 · 관리 창 「각성기 배우기」 2026-11-15)
+function Hero.slotAwaken(h)
+	local id = Awaken.idOf(h.class)
+	if not id or (h.skills[id] or 0) < 1 then
+		return
+	end
+	for _, slots in { h.slots, h.tslots } do
+		if slots and not Quick.find(slots, id) then
+			for i = 1, #slots do
+				if slots[i] == false or slots[i] == nil then
+					slots[i] = id
+					break
+				end
+			end
+		end
+	end
 end
 
 -- 퀘스트를 돌려주고 보상을 받는다. 돌려주는 것: 보상, 오른 레벨 수(안 됐으면 nil과 까닭)
@@ -837,8 +921,17 @@ function Hero.questDone(h, id: any)
 		h.bond.open = true -- 모험의 서가 열린다(「항구의 첫날」)
 	end
 	Hero.syncQuests(h) -- 같은 물건을 모으는 다른 퀘스트의 숫자
+	-- 이어 받는 퀘스트(2026-11-27 — 자료의 chain): 보스 퀘스트가 문 앞에서 끝나면 「쓰러뜨리고 알리기」를 바로 받는다(받을 수 없으면 — 칸이 찼다 — 그 주민에게서 받는다)
+	if def and def.chain then
+		Quests.accept(h.quests, h.level, def.chain)
+	end
 	if reward.job then
 		Hero.advance(h, reward.job) -- 전직 퀘스트: 다음 차수가 열린다
+	end
+	-- 각성 퀘스트(2026-11-14 — 윤슬 호수 메인 「계승의 시련」): 각성기를 배운다 · 퀵슬롯의 빈 칸(PC · 폰)에 놓아 둔다
+	if Awaken.grant(h) then
+		reward.awaken = Awaken.idOf(h.class)
+		Hero.slotAwaken(h)
 	end
 	local ups = Hero.gainXp(h, reward.xp)
 	return reward, ups
@@ -914,6 +1007,34 @@ function Hero.canSlot(h, id: string): boolean
 	return def ~= nil and def.who == h.class and (h.skills[id] or 0) > 0
 end
 
+-- 칸들의 목록 모두(PC의 퀵슬롯 · 폰의 1쪽 · 폰의 2쪽부터 — 2026-11-25): 스킬을 잊으면 빠지고 · 윗차수의 것으로 바뀌는 셈이 모두에 걸린다
+function Hero.slotLists(h): { any }
+	local out = { h.slots, h.tslots }
+	for _, page in h.tpages or {} do
+		table.insert(out, page)
+	end
+	return out
+end
+
+-- 폰 단추의 쪽 하나를 바꾼다(2026-11-25): page 1 = tslots(Hero.setSlots와 같다) · 2부터 = tpages[page - 1](점프 · 상호작용은 놓지 못한다 — 1쪽의 것이 그대로 보인다)
+function Hero.setPage(h, page: any, list: any): boolean
+	if page == nil or page == 1 then
+		return Hero.setSlots(h, list, true)
+	end
+	if typeof(page) ~= "number" or page % 1 ~= 0 or page < 2 or page > Quick.PAGES then
+		return false
+	end
+	local slots = Quick.clean(list, function(id)
+		return Quick.act(id) == nil and Hero.canSlot(h, id)
+	end)
+	if not slots then
+		return false
+	end
+	h.tpages = h.tpages or Quick.blankPages()
+	h.tpages[page - 1] = Quick.pageFix(slots, h.tslots)
+	return true
+end
+
 -- 퀵슬롯을 바꾼다(클라이언트가 보낸 칸들 — 꼴과 놓아도 되는 것인지를 본다). touch = 스마트폰의 단추 배치(tslots)를 바꾼다
 function Hero.setSlots(h, list: any, touch: boolean?): boolean
 	local slots = Quick.clean(list, function(id)
@@ -924,6 +1045,10 @@ function Hero.setSlots(h, list: any, touch: boolean?): boolean
 	end
 	if touch then
 		h.tslots = Quick.touchFix(slots) -- 단추가 없는 칸(칸 1)에 놓인 것은 단추가 있는 빈 칸으로 — 전에 저장해 둔 배치도 들어올 때 이 길로 옮겨진다
+		-- 1쪽에서 점프 · 상호작용을 옮겼으면 그 단추는 어느 쪽에서나 그것 — 2쪽부터 그 칸에 있던 것은 빈 칸으로(2026-11-25)
+		for i, page in h.tpages or {} do
+			h.tpages[i] = Quick.pageFix(page, h.tslots)
+		end
 	else
 		h.slots = slots
 	end
@@ -970,6 +1095,13 @@ function Hero.pack(h)
 		keys = table.clone(h.keys),
 		slots = table.clone(h.slots),
 		tslots = table.clone(h.tslots),
+		tpages = (function() -- 폰 단추의 2쪽부터(2026-11-25)
+			local out = {}
+			for i, page in h.tpages or {} do
+				out[i] = table.clone(page)
+			end
+			return out
+		end)(),
 		seqs = Seq.copy(h.seqs), -- 시퀀스(2026-10-30)
 		kitOn = h.kit.on, -- 온오프 사출기를 켜 두었는가(다시 들어와도 그대로다)
 		money = h.money,
@@ -980,7 +1112,7 @@ function Hero.pack(h)
 		weak = math.floor(h.weak),
 		expLeft = math.floor(h.expLeft or 0),
 		dropLeft = math.floor(h.dropLeft or 0),
-		runeCurse = if h.runeCurse then { s = h.runeCurse.s, n = math.floor(h.runeCurse.n or 0), map = h.runeCurse.map } else false, -- 룬의 저주(2026-11-10 — 다시 접속해도 남는다: server modules/runeGuard.luau · n = 그 사람이 룬을 두고 사냥한 초 — 2026-11-12)
+		runeCurse = false, -- 룬의 저주는 계정의 시계로 센다(2026-11-16 — server modules/runeGuard.luau · 계정의 매크로 기록 rn.h): 캐릭터에는 적지 않는다(옛 서버가 읽을 칸만 남긴다)
 		bag = Bag.pack(h),
 		quests = Quests.pack(h.quests),
 		daily = Daily.pack(h.daily),
@@ -989,12 +1121,22 @@ function Hero.pack(h)
 		tut = Tutorial.pack(h.tut),
 		cine = Hero.cineList(h),
 		played = math.floor(h.played or 0),
+		cen = if h.cen then 1 else nil, -- 직업별 인구에 세었다(2026-11-21 — server world.luau World.censusOf)
+		actWk = h.actWk, -- 이번 주에 논 캐릭터로 센 주(2026-11-29 — sim/statLog.luau · server World.activeOf)
+		lvL = h.lvL, -- 레벨 시간의 시계(2026-11-29): 그 레벨에 오른 때의 논 시간(lvAt) · 그 레벨(lvL)
+		lvAt = h.lvAt,
 		maxAt = h.maxAt, -- 만렙에 오른 때(2026-10-24)
 		capAt = h.capAt, -- Lv.200에 오른 때(2026-11-11)
 		look = Dye.clean(h.look), -- 무기 · 로브 색(2026-10-22)
 		wskin = h.wskin, -- 낀 캐시 무기(2026-11-03 — 아직 정하지 않았으면 nil: 서버가 계정에 껴 두었던 것으로 한 번 채운다 · Cash.heroWskin)
 		titles = Titles.owned(h), -- 가진 칭호(2026-10-26)
 		title = h.title or false, -- 단 칭호
+		guild = h.guild or false, -- 든 길드의 번호 · 이름(2026-11-24 — 기준은 길드의 문서: server/lune/modules/guild.luau가 들어올 때 맞춰 본다)
+		gname = h.gname or false,
+		gout = h.gout, -- 길드를 나오거나 내보내진 때(2026-11-24 밤 — 그 뒤 하루는 다시 가입하지 못한다: server/lune/modules/guild.luau)
+		gbw = h.gbw, -- 길드 보스에 들어간 주(2026-11-24 저녁 — 길드를 옮겨도 한 주에 한 번: server/lune/modules/guildWar.luau)
+		gapply = h.gapply, -- 가입 신청을 넣은 길드 { g = 번호, n = 이름, at }(2026-11-25 — 길드장이 받으면 들어간다: server/lune/modules/guild.luau)
+		friends = if h.friends and next(h.friends) ~= nil then h.friends else nil, -- 친구 목록(2026-11-27 — sim/friend.luau · server/lune/modules/friend.luau)
 	}
 end
 
@@ -1028,10 +1170,7 @@ function Hero.unpack(id: any, data: any)
 	h.weak = if whole(data.weak, 0, 3600) then data.weak else 0
 	h.expLeft = if whole(data.expLeft, 0, Cash.RULES.exp.cap) then data.expLeft else 0 -- 경험치 쿠폰 — 생기기 전의 저장 = 0
 	h.dropLeft = if whole(data.dropLeft, 0, Cash.RULES.drop.cap) then data.dropLeft else 0 -- 드롭률 쿠폰(2026-10-27) — 생기기 전의 저장 = 0
-	local rc = data.runeCurse -- 룬의 저주(2026-11-10 — 단계 0 ~ 8 · 받은 맵) · 생기기 전의 저장 = 없다
-	-- 2026-11-12(사용자 "다른사람이 룬의저주를 만든자리를 그 대상자가 아닌사람이 들어갔다가 나오면 룬의 저주가 걸려버려 … 사냥터가 기준이아니라 그 유저가 기준인거야"):
-	--  저주를 그 사람이 룬을 두고 사냥한 초(n)로 셈한다 — n이 없는 옛 저장(맵의 저주를 물려받은 것 · 억울하게 걸린 사람이 섞여 있다)은 한 번 풀어 준다(제가 정한 것)
-	h.runeCurse = if typeof(rc) == "table" and whole(rc.s, 0, 8) and typeof(rc.n) == "number" and rc.n >= 0 and rc.n < 1e7 and typeof(rc.map) == "string" and #rc.map <= 40 then { s = rc.s, n = math.floor(rc.n), map = rc.map } else nil
+	h.runeCurse = nil -- 전의 캐릭터마다의 저주 초(2026-11-10 ~ 11-16)는 읽지 않는다: 남의 룬 곁에서 쌓인 것이 섞여 있었다 — 이제 계정의 시계(rn.h)로만 센다(server modules/runeGuard.luau)
 	-- 공짜 초기화: 이것이 생기기 전에 전직한 캐릭터(2026-10-11 이전 — 저장에 없다)는 한 번 받는다
 	h.resets = if whole(data.resets, 0, 1) then data.resets elseif data.resets == nil and h.job >= 2 then 1 else 0
 	h.last = if typeof(data.last) == "string" and #data.last <= 40 then data.last else nil -- 없는 장면이면 서버가 마지막 마을 · 시작 마을로(world.luau의 resumeScene)
@@ -1053,7 +1192,25 @@ function Hero.unpack(id: any, data: any)
 			end
 		end
 	end
+	-- 길드(2026-11-24): 저장된 번호 · 이름이 글일 때만(이것이 생기기 전의 저장 = 없음)
+	if typeof(data.guild) == "string" and #data.guild <= 40 and typeof(data.gname) == "string" and #data.gname <= 40 then
+		h.guild, h.gname = data.guild, data.gname
+	end
+	if typeof(data.gapply) == "table" and typeof(data.gapply.g) == "string" and #data.gapply.g <= 40 and typeof(data.gapply.n) == "string" and #data.gapply.n <= 40 and typeof(data.gapply.at) == "number" then
+		h.gapply = { g = data.gapply.g, n = data.gapply.n, at = data.gapply.at } -- (가입 신청 — 2026-11-25)
+	end
+	if whole(data.gbw, 0, 1e7) then
+		h.gbw = data.gbw
+	end
+	h.friends = require(script.Parent.friend).clean(data.friends) -- 친구 목록(2026-11-27 — 이것이 생기기 전의 저장 = 빈 목록)
+	if typeof(data.gout) == "number" and data.gout > 0 and data.gout < 1e11 then
+		h.gout = math.floor(data.gout)
+	end
 	h.played = if whole(data.played, 0, 1e10) then data.played else 0 -- (이것이 생기기 전의 저장 = 0부터 센다)
+	h.cen = data.cen == 1 -- 직업별 인구에 세었는가(2026-11-21)
+	h.actWk = if whole(data.actWk, 0, 1e7) then data.actWk else nil -- (2026-11-29 — 이것이 생기기 전의 저장 = 이번 주에 처음 보면 센다)
+	h.lvL = if whole(data.lvL, 1, 1000) then data.lvL else nil -- (2026-11-29 — 없으면 다음 레벨업이 시계를 건다)
+	h.lvAt = if whole(data.lvAt, 0, 1e10) then data.lvAt else nil
 	h.maxAt = if whole(data.maxAt, 1, 1e11) and h.level >= N.MAX_LEVEL then data.maxAt else nil -- 만렙에 오른 때(이것이 생기기 전에 만렙이 된 캐릭터 = 없음 — 서버가 처음 본 때로 채운다: world.luau pushRank)
 	h.capAt = if whole(data.capAt, 1, 1e11) and h.level >= N.LEVEL_CAP then data.capAt else nil -- Lv.200에 오른 때(2026-11-11 — 이것이 생기기 전의 저장 = 없음)
 	h.look = Dye.clean(data.look) -- 무기 · 로브 색(이것이 생기기 전의 저장 · 모르는 색 = 원래 색)
@@ -1112,7 +1269,7 @@ function Hero.unpack(id: any, data: any)
 	if good then
 		for sid, lv in data.skills do
 			local def = skillDef(h.class, sid)
-			if def and whole(lv, 0, 1e6) then
+			if def and whole(lv, 0, 1e6) and not Awaken.is(sid) then -- (각성기는 아래 Awaken.grant — 퀘스트를 마쳤는지로)
 				-- 게임에 아직 없는 스킬에 찍혀 있던 것(그 스킬을 막기 전의 저장)은 포인트로 돌려준다 · 최고 레벨이 줄었으면 그 레벨까지(넘친 것은 포인트로)
 				if READY[sid] then
 					skills[sid] = math.max(math.min(lv, def.max), base[sid] or 0)
@@ -1132,12 +1289,13 @@ function Hero.unpack(id: any, data: any)
 		end
 	end
 	if good and spent <= spEarned(h.level, h.class) then
-		h.skills = skills
+		h.skills = setmetatable(skills, FACE_MT)
 		h.sp = spEarned(h.level, h.class) - spent
 	else
 		h.skills = base
 		h.sp = spEarned(h.level, h.class)
 	end
+	Awaken.grant(h) -- 각성기(2026-11-14): 각성 퀘스트를 마쳤으면
 	-- 퀵슬롯: 저장된 것이 말이 되면 그대로, 아니면(퀵슬롯이 생기기 전에 저장된 캐릭터 포함) 처음 차림(Hero.new가 놓아 둔 것)
 	--  예전 저장의 물약 칸("potion" — 물약이 한 가지였을 때)은 그때 마시던 물약의 칸으로 바꾼다(놓아 둔 자리가 그대로 남는다)
 	--  칸 하나가 맞지 않으면(그 스킬의 포인트를 돌려받았다 · 아이템의 이름표가 바뀌었다) 그 칸만 비운다(2026-10-18 검토 — 전에는 배치 전체가 처음 차림으로 돌아갔다)
@@ -1162,6 +1320,34 @@ function Hero.unpack(id: any, data: any)
 	-- 스마트폰의 단추 배치: 저장된 것이 말이 되면 그대로, 없으면(이것이 생기기 전에 저장된 캐릭터) 처음 차림
 	if data.tslots ~= nil then
 		Hero.setSlots(h, salvage(Quick.renew(data.tslots, myPotion), true), true)
+	end
+	-- 폰 단추의 2쪽부터(2026-11-25): 저장된 쪽마다(없으면 빈 쪽 — 이것이 생기기 전의 캐릭터)
+	h.tpages = Quick.blankPages()
+	if typeof(data.tpages) == "table" then
+		for p = 2, Quick.PAGES do
+			local got = data.tpages[p - 1]
+			if got ~= nil then
+				Hero.setPage(h, p, salvage(Quick.renew(got, myPotion)))
+			end
+		end
+	end
+	-- 새로 생긴 「처음부터 주는 스킬」(이 저장에 없던 것 — 무니의 달 수정 2026-11-23): 퀵슬롯(PC · 폰)의 빈 칸에 한 번 놓아 둔다. 그 뒤의 저장에는 그 스킬이 들어 있어 다시 놓지 않는다(뺀 것은 그대로)
+	if typeof(data.skills) == "table" then
+		for sid in base do
+			local def = skillDef(h.class, sid)
+			if data.skills[sid] == nil and def and def.type == "crystal" then
+				for _, slots in { h.slots, h.tslots } do
+					if slots and not Quick.find(slots, sid) then
+						for i = 2, Quick.N do -- (칸 1은 폰에 단추가 없다)
+							if slots[i] == false or slots[i] == nil then
+								slots[i] = sid
+								break
+							end
+						end
+					end
+				end
+			end
+		end
 	end
 
 	h.kit.on = data.kitOn == true and Kit.level(h, "toggle") > 0
@@ -1236,6 +1422,7 @@ function Hero.view(h)
 		keys = h.keys,
 		slots = h.slots,
 		tslots = h.tslots,
+		tpages = h.tpages, -- 폰 단추의 2쪽부터(2026-11-25 — 화면이 Quick.merge로 1쪽 위에 얹어 그린다)
 		seqs = h.seqs, -- 시퀀스(2026-10-30 — 시퀀스 창 · 퀵슬롯에서 쓴다)
 		kit = Kit.view(h), -- 사출기를 켰는가 · 영혼 · 열기(화면의 버프 자리 · 칸의 켜진 표시)
 		run = (Kit.move(h)), -- 걸음의 배수(날랜 몸 · 뜨거운 피) — 화면이 그 빠르기로 걷는다
@@ -1244,6 +1431,7 @@ function Hero.view(h)
 		weak = math.ceil(h.weak),
 		expLeft = math.ceil(h.expLeft or 0), -- 경험치 쿠폰의 남은 시간(오른쪽 위 버프 줄)
 		dropLeft = math.ceil(h.dropLeft or 0), -- 드롭률 쿠폰의 남은 시간(2026-10-27)
+		awakeLock = h.awakeLock ~= nil, -- 보스와의 싸움에서 각성기를 썼다(그 싸움이 끝날 때까지 칸이 잠긴다 — 2026-11-14 sim/awaken.luau)
 		passes = h.passOwn or {}, -- 가진 영구 게임 패스 { [상품] = true }(버프 줄 끝의 「영구」 — 2026-10-22 · 서버가 계정의 것을 물어 얹는다: CashServer.applyPasses)
 	}
 end

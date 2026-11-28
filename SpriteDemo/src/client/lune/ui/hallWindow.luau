@@ -1,4 +1,4 @@
--- 명예의 전당 창 — 순위판 셋(후원 · 전투력 · 레벨)의 위 열 줄. 명예의 전당 건물 안의 비석 앞에서 ↑를 누르면 그 비석의 판이 뜬다(탭으로 다른 판을 본다).
+-- 명예의 전당 창 — 순위판 넷(후원 · 전투력 · 레벨 · 플레이 시간 — 2026-11-21 사용자 "플레이 타임랭킹도 추가하고")의 위 열 줄. 명예의 전당 건물 안의 비석 앞에서 ↑를 누르면 그 비석의 판이 뜬다(탭으로 다른 판을 본다).
 --  사용자 2026-10-10: "대형 마을마다 명예의 전당 건물 을 만들어서 최대 로벅스 결제자, 전투력 랭킹, 레벨 랭킹 이렇게 캐릭터 닉네임 보여주는 명예의 전당을 만듭니다."
 --  순위는 서버가 준다(ctx.rank() — 서버는 1분마다 한 번 읽어 둔 것을 준다). 이름은 캐릭터의 이름(만들 때 지은 것).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -11,9 +11,12 @@ local C = Ui.COLOR
 local ROW = 20 -- 한 줄의 높이
 local TOP = 30 -- 탭 아래 첫 줄의 자리
 -- 판의 차례와 머리글(값의 이름)
-local TABS = { { id = "robux", name = "후원", value = "쓴 로벅스" }, { id = "power", name = "전투력", value = "전투력" }, { id = "level", name = "레벨", value = "레벨" } }
+--  플레이 시간 = 그 캐릭터로 논 시간(「n시간 n분」 — 서버 sim/rank.luau Rank.playText). 비석은 셋 그대로라 이 판은 탭으로 본다
+local TABS = { { id = "robux", name = "후원", value = "쓴 로벅스" }, { id = "power", name = "전투력", value = "전투력" }, { id = "level", name = "레벨", value = "레벨" }, { id = "play", name = "플레이 시간", value = "플레이 시간" } }
 
 local HallWindow = {}
+HallWindow.TABS = TABS -- (the automatic check reads the tabs)
+HallWindow.TAB_GAP = 18
 
 function HallWindow.size(): (number, number)
 	return 300, TOP + 16 + Rank.TOP * ROW + 8
@@ -33,7 +36,7 @@ function HallWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 			HallWindow.redraw()
 		end)
 		tabs[t.id] = tab
-		x += tab.width + 18
+		x += tab.width + HallWindow.TAB_GAP
 	end
 	Ui.line(body, 0, 22, w)
 	local headName = Ui.text(body, "이름", 34, TOP, 120, { color = C.dim })

@@ -5,6 +5,7 @@ local D = require(script.Parent.Parent.data["worldmap.generated"])
 local SCENES = require(script.Parent.Parent.data["scenes.generated"])
 local COMBAT = require(script.Parent.Parent.data["combat.generated"])
 local Quests = require(script.Parent.Parent.sim.quests)
+local Lang = require(script.Parent.Parent.lang) -- 화면의 말(찾기가 영문 이름으로도 찾는다 — 2026-11-19)
 local Navi = require(script.Parent.navi) -- 퀘스트 길찾기(켠 퀘스트가 있으면 「가는 길」이 그것을 따른다)
 local Voyage = require(script.Parent.Parent.sim.voyage) -- 배(초승달 마을 ↔ 은달 항구 — 2026-10-16)
 
@@ -149,26 +150,41 @@ end
 
 -- 그 지역의 마디마다 서 있는 주민: [마디] = { [주민 id] = 이름 } — 실내의 주민은 그 건물이 선 마디에 든다
 local npcCache = {}
+local houseCache = {} -- [지역][마디][주민 이름] = 그 주민이 선 집의 이름(집 밖에도 서 있으면 false — 2026-11-28)
 function WM.npcs(rid: string)
 	if npcCache[rid] then
 		return npcCache[rid]
 	end
-	local out = {}
+	local out, houses = {}, {}
 	for key, sc in SCENES.scenes do
 		if sc.npcs and #sc.npcs > 0 then
 			local r, id = WM.nodeOf(key)
 			if r == rid and id then
 				out[id] = out[id] or {}
+				houses[id] = houses[id] or {}
+				local _, house = Quests.placeParts(key)
 				for _, n in sc.npcs do
 					if not n.stone then -- 비석(명예의 전당)은 주민이 아니다
 						out[id][n.id] = n.name
+						if house and houses[id][n.name] == nil then
+							houses[id][n.name] = house
+						elseif not house then
+							houses[id][n.name] = false
+						end
 					end
 				end
 			end
 		end
 	end
 	npcCache[rid] = out
+	houseCache[rid] = houses
 	return out
+end
+-- 그 마디의 그 주민이 선 집(마을의 문으로 들어가는 집 · 가게) — 집 밖에 서 있으면 nil(찾기의 「갈매 — 은달 항구 「갈매의 집」」: 2026-11-28)
+function WM.npcHouse(rid: string, nodeId: string, name: string): string?
+	WM.npcs(rid)
+	local h = houseCache[rid] and houseCache[rid][nodeId] and houseCache[rid][nodeId][name]
+	return if h then h else nil
 end
 
 -- 그 마디의 주민 이름들(가나다 차례)
@@ -356,10 +372,48 @@ function WM.routeText(route): string
 	return table.concat(names, " → ")
 end
 
+-- 가는 길의 글을 칸에 맞춘다(2026-11-24 — 영문: 장소의 이름이 길어 오른쪽 글 칸의 두 줄을 넘으면 셋째 줄이 잘려 도착지가 안 보였다).
+--  fits(글) = 그 글이 칸에 드는가(화면이 제 말 · 제 글씨로 잰다). 단계를 차례로 줄여 처음 드는 것을 돌려준다:
+--   0 = 여느 것(routeText) · 1 = 첫 곳 → … → 끝의 둘 · 2 = … → 끝의 둘 · 3 = … → 도착지 · 4 = 도착지만. 한국어는 0에서 든다(시험 28)
+WM.ROUTE_STEPS = 4
+function WM.routeTextAt(route, step: number): string
+	if step <= 0 then
+		return WM.routeText(route)
+	end
+	local names = {}
+	for i = 2, #route do
+		table.insert(names, WM.node(route[i].region, route[i].node).label)
+	end
+	local n = #names
+	local out
+	if step == 1 and n > 3 then
+		out = { names[1], "…", names[n - 1], names[n] }
+	elseif step <= 2 and n > 2 then
+		out = { "…", names[n - 1], names[n] }
+	elseif step <= 3 and n > 1 then
+		out = { "…", names[n] }
+	else
+		out = { names[n] }
+	end
+	return table.concat(out, " → ")
+end
+-- house = 길의 끝에 붙이는 집의 이름(2026-11-28 — 「… → 은달 항구 → 「갈매의 집」」: 줄일 때도 늘 남는다)
+function WM.routeFit(route, fits: (string) -> boolean, house: string?): string
+	local tail = if house then (" → 「%s」"):format(house) else ""
+	local text = WM.routeText(route) .. tail
+	for step = 1, WM.ROUTE_STEPS do
+		if fits(text) then
+			return text
+		end
+		text = WM.routeTextAt(route, step) .. tail
+	end
+	return text
+end
+
 -- 지금 가야 할 곳의 한 줄(월드맵의 맨 아래 줄): 「「고갯길」 받으러 가는 길: 달그림자 사냥터 → 세 갈래 길 → …」 · 그 맵에 이미 있으면 「「고갯길」 — 지금 있는 맵에서 받는다」.
 --  돌려주는 것: 글, 길(마디들 — 그림이 그 길을 금빛으로 칠한다), 갈 곳(goal). 갈 곳이 없으면 빈 글과 nil
-local GOAL_WORD = { ["do"] = "하러", back = "돌려주러", take = "받으러" }
-local GOAL_HERE = { ["do"] = "한다", back = "돌려준다", take = "받는다" }
+local GOAL_WORD = { ["do"] = "하러", back = "돌려주러", take = "받으러", go = "" } -- go = 지도에서 고른 장소(2026-11-19)
+local GOAL_HERE = { ["do"] = "한다", back = "돌려준다", take = "받는다", go = "" }
 function WM.goalText(goal, sceneKey: any): (string, any)
 	local route = WM.route(sceneKey, goal.scene)
 	if not route or #route == 0 then
@@ -424,11 +478,13 @@ end
 -- 장소 하나를 고르면 오른쪽 글 칸에 적는 것: { name(이름), sub(「사냥터 · Lv.14~15」), mobs(「폭탄병 · 바위 산양」), npcs(「주모 달래 · 반달」) }
 -- 사람 이름들을 한 줄의 글로 — cap명이 넘으면 앞의 cap명과 「외 n명」(큰 도시 — 은달 항구는 건물 안까지 스물 남짓)
 WM.CARD_PEOPLE = 9 -- 오른쪽 글 칸(두 줄 · 190점)에 적는 사람의 수
+WM.PEOPLE_MORE = " 외 %d명" -- 다 못 적은 사람의 수(창이 영문에서 이름을 더 줄일 때도 이 틀을 쓴다 — mapWindow.luau fitNames)
+WM.PLACES_MORE = " 외 %d곳" -- 다 못 적은 장소의 수(2026-11-27 — 세계 보기의 「마을 · 쉼터」 줄을 창이 칸에 맞춰 줄일 때)
 function WM.peopleLine(names: { string }, cap: number): string
 	if #names <= cap then
 		return table.concat(names, " · ")
 	end
-	return table.concat(table.move(names, 1, cap, 1, {}), " · ") .. (" 외 %d명"):format(#names - cap)
+	return table.concat(table.move(names, 1, cap, 1, {}), " · ") .. WM.PEOPLE_MORE:format(#names - cap)
 end
 function WM.card(rid: string, nodeId: string)
 	local n = WM.node(rid, nodeId)
@@ -439,7 +495,7 @@ function WM.card(rid: string, nodeId: string)
 	local kind = D.kinds[n.kind] or n.kind
 	return {
 		name = n.name,
-		sub = if lv ~= "" then ("%s · %s"):format(kind, lv) else kind,
+		sub = (if lv ~= "" then ("%s · %s"):format(kind, lv) else kind) .. (if WM.isStation(rid, nodeId) then " · 역마차 정류장" else ""), -- (정류장 — 2026-11-19)
 		link = WM.linkText(rid, nodeId),
 		mobs = table.concat(WM.mobNames(n), " · "),
 		npcs = WM.peopleLine(WM.npcNames(rid, nodeId), WM.CARD_PEOPLE),
@@ -648,18 +704,37 @@ end
 
 -- 지금 가야 할 곳을 오른쪽 글 칸에 두 토막으로: title(「「고갯길」 받으러」) · text(가는 길의 이름들 — 그 맵에 있으면 「지금 있는 맵에서 받는다」).
 --  갈 곳이 없으면 nil. route = 그 길의 마디들(그림이 금빛 점줄을 잇는다) · goal
-local CARD_WORD = { ["do"] = "하러", back = "돌려주러", take = "받으러" }
-local CARD_HERE = { ["do"] = "지금 있는 맵에서 한다", back = "지금 있는 맵에서 돌려준다", take = "지금 있는 맵에서 받는다" }
+local CARD_WORD = { ["do"] = "하러", back = "돌려주러", take = "받으러", go = "가는 길" }
+local CARD_HERE = { ["do"] = "지금 있는 맵에서 한다", back = "지금 있는 맵에서 돌려준다", take = "지금 있는 맵에서 받는다", go = "" }
+-- 갈 곳이 마을의 집 · 가게 안일 때(2026-11-28 — 플레이어 글 「길치를 위한 개선책」: 지도는 마을까지만 보여 줘 「마을에 있는 집인데 다른데까지 막 가는 일」이 많았다).
+--  전에는 마을에 서 있으면 「지금 있는 맵에서 받는다」라고 적었다 — 사람은 집 안에 있는데. 이제 「「갈매의 집」 안에서 받는다」 · 길의 끝에 「→ 「갈매의 집」」
+local CARD_IN = { ["do"] = "「%s」 안에서 한다", back = "「%s」 안에서 돌려준다", take = "「%s」 안에서 받는다", go = "「%s」 안" }
+-- 갈 곳의 집 이름(마을의 문으로 들어가는 집 · 가게 · 사당 — 그 집 안에 이미 있으면 nil)
+function WM.houseOf(goalScene: any, sceneKey: any): string?
+	if typeof(goalScene) ~= "string" or SCENES.base(sceneKey) == goalScene then
+		return nil
+	end
+	local _, house = Quests.placeParts(goalScene)
+	return house
+end
 function WM.goalCardOf(goal, sceneKey: any)
 	local route = WM.route(sceneKey, goal.scene)
 	if not route or #route == 0 then
 		return nil
 	end
+	local house = WM.houseOf(goal.scene, sceneKey)
+	local text
+	if #route == 1 then
+		text = if house then CARD_IN[goal.kind]:format(house) else CARD_HERE[goal.kind]
+	else
+		text = WM.routeText(route) .. (if house then (" → 「%s」"):format(house) else "")
+	end
 	return {
 		title = ("「%s」 %s"):format(goal.def.name, CARD_WORD[goal.kind]),
-		text = if #route == 1 then CARD_HERE[goal.kind] else WM.routeText(route),
+		text = text,
 		route = route,
 		goal = goal,
+		house = house,
 	}
 end
 --  navi = 길찾기를 켠 줄의 이름표(알리미의 화살표 단추) · daily = 일일 의뢰의 모습: 켠 것이 있으면 그 퀘스트의 지금 진행에 맞는 곳까지의 길을 적는다(머리 위의 화살표와 같은 곳)
@@ -668,6 +743,11 @@ function WM.naviGoal(navi: any, book, level: number, daily: any)
 	local target = Navi.target(navi, book, level, daily)
 	if not target then
 		return nil
+	end
+	if target.place then -- 지도에서 고른 장소(2026-11-19): 「그 장소의 이름」 가는 길
+		local rid, nid = WM.nodeOf(target.scene)
+		local n = if rid and nid then WM.node(rid, nid) else nil
+		return { def = { name = if n then n.name else target.scene }, scene = target.scene, kind = "go" }
 	end
 	local def = Quests.def(navi)
 	local kind = if target.kind ~= "npc" then "do" elseif def and not (book and book[navi]) then "take" else "back"
@@ -705,6 +785,261 @@ function WM.info(rid: string, nodeId: string): (string, string)
 		table.insert(parts, "주민: " .. table.concat(people, " · "))
 	end
 	return table.concat(head, " · "), table.concat(parts, " / ")
+end
+
+-- ---------- 세계 보기(대륙 단위 — 2026-11-19) ----------
+--  사용자: "월드맵에대한 개선이 필요한데 대륙단위로 가시성이 좋게 보여야하고 현재 내가 어디에있는지, 현재 월드맵은 다른 상용게임 월드맵에 비해 기능적으로 너무 아쉽기때문에 공부하고 개선해야한다"
+--  조사(기억 ref-worldmap-ux — 메이플스토리 · 메이플M · 라그나로크 · WoW · 로스트아크): 세계 → 지역의 두 단 · 늘 보이는 「지금 여기」 · 지역마다의 레벨대(내 레벨에 견준 색) · 누르면 그 지역 · 찾기(맵 · 몬스터 · 주민).
+--  세계 보기 = 열린 지역을 모두 한 화면에: 지역의 그림을 줄인 칸(그림이 없으면 어두운 칸) · 이름 · 레벨대 · 내가 있는 지역 · 가야 할 지역 · 파티원 · 지역 사이의 길(문 하나로 이어진 지역끼리).
+--  칸의 자리: 위 줄 = 나아가는 차례(초승 고개 → 은달 항구 → 수정 숲 → 땅속 화롯골) · 아래 줄 = 그 뒤(오른쪽에서 왼쪽으로: 만월성 → 윤슬 호수 → 백석 도성) · 물마루 바다는 항구의 아래(뱃길). 자리는 제가 정한 것
+WM.WORLD = {
+	tile = { w = 90, h = 60 }, -- 지역의 그림을 줄인 칸
+	plateH = 28, -- 칸 아래의 글(이름 · 레벨대)
+	at = { r1 = { 5, 8 }, city = { 100, 8 }, r2 = { 195, 8 }, r3 = { 290, 8 }, sea = { 5, 134 }, r6 = { 100, 134 }, r5 = { 195, 134 }, r4 = { 290, 134 } },
+	words = { title = "세계", here = "지금 여기", goal = "가야 할 곳", fit = "내 레벨에 맞는 지역", high = "아직 이르다 — Lv.%d부터", low = "지나온 지역", none = "마을", pick = "지역을 누르면 그 지역의 지도가 열린다",
+		towns = "마을 · 쉼터 %d곳", hunts = "사냥터 %d곳", noArt = "지도 준비 중", hereLine = "지금: %s · %s", search = "찾기", noResult = "찾는 것이 없다", back = "세계" },
+}
+-- 세계 보기의 한 장(대륙의 그림 — 2026-11-19 · 공방 design/journey.js WORLDART.world): { img, zone = { 폭, 높이 }, spots = { [지역] = { x, y } } } · 그림이 없으면 nil(그때는 지역 지도의 축소 그림을 칸으로)
+function WM.worldArt()
+	return D.world
+end
+-- 칸을 넘는 글은 끝을 「…」로 줄인다(2026-11-19 — 영문: 그림 위의 이름표 칸 LABEL_MAX 88점을 넘는 이름이 서른 개쯤이고, 넘는 이름표는 놓을 자리를 못 찾아 지도에서 빠졌다).
+--  text = 이미 화면의 말로 바꾼 글(Lang.t) · measure = 글의 폭을 재는 함수. 한국어의 이름은 모두 칸에 든다(시험 28) — 달라지는 것이 없다
+WM.LABEL_MAX = 88
+function WM.fitLabel(text: string, max: number, measure: (string) -> number): string
+	if measure(text) <= max then
+		return text
+	end
+	local cut = text
+	while #cut > 1 and measure(cut .. "…") > max do
+		local at = utf8.offset(cut, -1)
+		cut = string.sub(cut, 1, (at or #cut) - 1)
+	end
+	cut = string.gsub(cut, "[ \t]+$", "")
+	return cut .. "…"
+end
+-- 대륙의 그림 위의 이름표들의 가로 자리(2026-11-19): 풍경의 아래 가운데에 두되 그림 밖으로 나가지 않게, 같은 높이의 이름표끼리 겹치면 옆으로 민다
+--  (영문 이름은 길다 — 「Emberhollow Depths」와 「Full Moon Castle」의 이름표가 나란히 서면 겹쳤다). list = { { id, cx(풍경의 가운데), top(이름표의 윗줄), w, h } … } → { [id] = 이름표의 왼쪽 끝 }
+WM.PLATE_GAP = 2 -- 이름표 사이 · 그림의 끝과의 틈(점)
+function WM.worldPlates(list, artW: number)
+	local gap = WM.PLATE_GAP
+	local out = {}
+	for _, p in list do
+		out[p.id] = math.clamp(math.floor(p.cx - p.w / 2), gap, math.max(gap, artW - gap - p.w))
+	end
+	for _ = 1, 4 do
+		for i = 1, #list do
+			for j = i + 1, #list do
+				local a, b = list[i], list[j]
+				if math.abs(a.top - b.top) < math.max(a.h, b.h) then -- 같은 높이의 띠에 있다
+					local left, right = a, b
+					if out[b.id] < out[a.id] then
+						left, right = b, a
+					end
+					local lx, rx = out[left.id], out[right.id]
+					local over = lx + left.w + gap - rx
+					if over > 0 then
+						local nl = math.max(gap, lx - math.ceil(over / 2))
+						local nr = math.min(math.max(gap, artW - gap - right.w), rx + (over - (lx - nl)))
+						local still = nl + left.w + gap - nr -- 오른쪽이 그림 끝에 걸려 다 못 갔으면 왼쪽을 더 민다
+						if still > 0 then
+							nl = math.max(gap, nl - still)
+						end
+						out[left.id], out[right.id] = nl, nr
+					end
+				end
+			end
+		end
+	end
+	return out
+end
+-- 세계 보기에 나오는 지역들(탭의 차례 — 닫힌 지역은 뺀다)
+function WM.worldRegions(): { string }
+	local out = {}
+	for _, rid in D.order do
+		local r = D.regions[rid]
+		if r and not r.closed and WM.WORLD.at[rid] then
+			table.insert(out, rid)
+		end
+	end
+	return out
+end
+-- 그 지역의 몬스터 레벨의 폭(수 — 몬스터가 없으면 nil)
+function WM.regionRange(rid: string): (number?, number?)
+	local lo, hi = nil, nil
+	for _, n in D.regions[rid].nodes do
+		local a, b = WM.levels(n)
+		if a then
+			lo = if lo then math.min(lo, a) else a
+			hi = if hi then math.max(hi, b :: number) else b
+		end
+	end
+	return lo, hi
+end
+-- 내 레벨에 견준 그 지역: "fit"(맞다) · "high"(아직 이르다 — 가장 낮은 몬스터가 내 레벨보다 높다) · "low"(지나왔다 — 가장 높은 몬스터가 내 레벨보다 LOW_GAP 넘게 낮다) · "none"(몬스터가 없다 — 도시)
+WM.LOW_GAP = 5
+function WM.regionFit(rid: string, level: number): string
+	local lo, hi = WM.regionRange(rid)
+	if not lo then
+		return "none"
+	elseif level < lo then
+		return "high"
+	elseif level > (hi :: number) + WM.LOW_GAP then
+		return "low"
+	end
+	return "fit"
+end
+-- 문 하나로 이어진 지역의 짝들(세계 보기의 길): { { a, b } … } — 한 짝은 한 번만 · 탭의 차례
+function WM.worldLinks()
+	local out, seen = {}, {}
+	local open = {}
+	for _, rid in WM.worldRegions() do
+		open[rid] = true
+	end
+	for _, rid in WM.worldRegions() do
+		for _, ex in WM.exits(rid) do
+			local key = if rid < ex.to then rid .. ">" .. ex.to else ex.to .. ">" .. rid
+			if open[ex.to] and not seen[key] then
+				seen[key] = true
+				table.insert(out, { rid, ex.to })
+			end
+		end
+	end
+	return out
+end
+-- 세계 보기의 칸들: { { id, name, x, y, levels(「Lv.1~26」 · 없으면 「마을」), fit, here(내가 있는 지역), goal(가야 할 곳이 있는 지역), party(그 지역의 파티원 수), img(그림의 이름 — 없으면 nil) } … }
+--  goalRegion = 가야 할 곳의 지역(없으면 nil) · partyScenes = 파티원들의 장면({ 장면 … })
+function WM.worldTiles(level: number, sceneKey: any, goalRegion: any, partyScenes: any)
+	local mine = WM.nodeOf(sceneKey)
+	local count = {}
+	for _, key in partyScenes or {} do
+		local r = WM.nodeOf(key)
+		if r then
+			count[r] = (count[r] or 0) + 1
+		end
+	end
+	local out = {}
+	for _, rid in WM.worldRegions() do
+		local r, at = D.regions[rid], WM.WORLD.at[rid]
+		local lv = WM.regionLevels(rid)
+		table.insert(out, { id = rid, name = r.name, x = at[1], y = at[2], levels = if lv ~= "" then lv else WM.WORLD.words.none, fit = WM.regionFit(rid, level),
+			here = rid == mine, goal = rid == goalRegion, party = count[rid] or 0, img = if r.art then r.art.img else nil })
+	end
+	return out
+end
+-- 세계 보기에서 지역 하나를 골랐을 때 오른쪽 글 칸에 적는 것(지역 보기의 card와 같은 꼴): { name, sub(레벨대 · 내 레벨에 견준 말), link(가는 길 — 내가 있는 곳에서), mobs(사냥터 · 마을의 수), npcs(마을 · 쉼터의 이름) }
+function WM.worldCard(rid: string, level: number, sceneKey: any)
+	local r = D.regions[rid]
+	local Wd = WM.WORLD.words
+	local fit = WM.regionFit(rid, level)
+	local lo = WM.regionRange(rid)
+	local lv = WM.regionLevels(rid)
+	local word = if fit == "fit" then Wd.fit elseif fit == "high" then Wd.high:format(lo or 0) elseif fit == "low" then Wd.low else Wd.none
+	local towns, hunts, rests = {}, 0, 0
+	local first = nil -- 그 지역의 첫 마을(없으면 첫 마디) — 가는 길의 끝
+	for _, n in r.nodes do
+		if n.kind == "town" or n.kind == "village" or n.kind == "rest" then
+			rests += 1
+			if #towns < 4 then
+				table.insert(towns, n.label)
+			end
+			if not first and (n.kind == "town" or n.kind == "village") then
+				first = n
+			end
+		elseif WM.levels(n) then
+			hunts += 1
+		end
+	end
+	first = first or r.nodes[1]
+	local mine = WM.nodeOf(sceneKey)
+	local link = ""
+	local linkRoute = nil -- 가는 길의 마디들(2026-11-24 — 영문: 창이 이 길을 한 줄에 맞춰 줄인다 · WM.routeFit. 없으면 nil)
+	if mine == rid then
+		link = Wd.here
+	elseif first then
+		local route = WM.route(sceneKey, first.scenes[1])
+		link = if route and #route > 1 then WM.routeText(route) else ""
+		linkRoute = if route and #route > 1 then route else nil
+	end
+	local counts = {}
+	if hunts > 0 then
+		table.insert(counts, Wd.hunts:format(hunts))
+	end
+	if rests > 0 then
+		table.insert(counts, Wd.towns:format(rests))
+	end
+	return { name = r.name, sub = if lv ~= "" then ("%s · %s"):format(lv, word) else word, link = link, linkRoute = linkRoute, mobs = table.concat(counts, " · "), npcs = table.concat(towns, " · ") }
+end
+
+-- ---------- 찾기(2026-11-19 — 메이플 월드맵의 찾기: 맵 · 몬스터 · 주민의 이름으로) ----------
+--  q = 적은 글(앞뒤의 빈칸은 뺀다 · 영문은 대소문자를 가리지 않는다). 돌려주는 것: { { region, node, text(「굽잇길 — 폭탄병 Lv.14」), kind("map" · "mob" · "npc") } … } — 맵 → 몬스터 → 주민의 차례 · cap개까지
+WM.SEARCH_CAP = 7
+function WM.search(q: any, cap: number?)
+	local out = {}
+	if typeof(q) ~= "string" then
+		return out
+	end
+	q = string.lower((string.gsub(q, "^%s*(.-)%s*$", "%1")))
+	if q == "" then
+		return out
+	end
+	local max = cap or WM.SEARCH_CAP
+	local function has(text: string): boolean -- 적힌 이름 · 화면의 말로 바꾼 이름(영문) 어느 쪽에든 들어 있으면(2026-11-19 검토 ⑤ — 그 전에는 한국어 이름만 보아 영문 화면에서는 아무것도 찾지 못했다)
+		if string.find(string.lower(text), q, 1, true) ~= nil then
+			return true
+		end
+		local shown = Lang.t(text)
+		return shown ~= text and string.find(string.lower(shown), q, 1, true) ~= nil
+	end
+	local maps, mobs, npcs = {}, {}, {}
+	for _, rid in WM.worldRegions() do
+		local r = D.regions[rid]
+		for _, n in r.nodes do
+			if has(n.name) or has(n.label) then
+				local lv = WM.levelText(n)
+				table.insert(maps, { region = rid, node = n.id, kind = "map", text = if lv ~= "" then ("%s · %s %s"):format(n.label, r.name, lv) else ("%s · %s"):format(n.label, r.name) })
+			end
+			for _, name in WM.mobNames(n) do
+				if has(name) then
+					table.insert(mobs, { region = rid, node = n.id, kind = "mob", text = ("%s — %s %s"):format(name, n.label, WM.levelText(n)) })
+				end
+			end
+			for _, name in WM.npcNames(rid, n.id) do
+				if has(name) then
+					local house = WM.npcHouse(rid, n.id, name) -- (집 안의 주민이면 그 집까지 — 2026-11-28)
+					table.insert(npcs, { region = rid, node = n.id, kind = "npc", text = if house then ("%s — %s 「%s」"):format(name, n.label, house) else ("%s — %s"):format(name, n.label) })
+				end
+			end
+		end
+	end
+	for _, list in { maps, mobs, npcs } do
+		for _, e in list do
+			if #out < max then
+				table.insert(out, e)
+			end
+		end
+	end
+	return out
+end
+
+-- 지도에서 고른 장소의 길찾기 이름표("map:<장면>" — shared/lune/ui/navi.luau Navi.target) · 그 마디의 첫 장면. 마디가 없으면 nil
+function WM.naviKey(rid: string, nodeId: string): string?
+	local n = WM.node(rid, nodeId)
+	return if n and n.scenes and n.scenes[1] then "map:" .. n.scenes[1] else nil
+end
+
+-- 그 마디가 역마차의 정류장인가(지역 보기의 표시 곁에 작은 금빛 점 — 2026-11-19)
+function WM.isStation(rid: string, nodeId: string): boolean
+	local n = WM.node(rid, nodeId)
+	if not n or not D.coach then
+		return false
+	end
+	for _, key in n.scenes do
+		if table.find(D.coach.stations, key) then
+			return true
+		end
+	end
+	return table.find(D.coach.stations, nodeId) ~= nil
 end
 
 return WM

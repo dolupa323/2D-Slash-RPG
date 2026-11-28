@@ -56,6 +56,7 @@ local function make(id: any, parent: Instance?)
 	return b
 end
 
+Bubbles.KEEP = 30 -- 말풍선이 지난 뒤 틀을 남겨 두는 시간(초)
 function Bubbles.init()
 	root = Stage.group(Overlay.root, "ChatBubbles", 53) -- 대화창(60) 아래 · 장면이 세계를 덮는 층(CineLook 54 · CineLow 55)보다도 아래(2026-10-29 — 전에는 55로 장면의 덮개와 같아 어느 쪽이 위인지 정해지지 않았다)
 	pcall(function()
@@ -194,6 +195,10 @@ function Bubbles.place()
 	for id, b in list do
 		if now > b.till then
 			b.frame.Visible = false
+			if now > b.till + Bubbles.KEEP then -- (말한 사람마다 말풍선이 하나씩 남아 접속 내내 쌓였다 — 지나고 KEEP초면 거둔다 · 다시 말하면 새로 짓는다 · 2026-11-19)
+				b.frame:Destroy()
+				list[id] = nil
+			end
 			continue
 		end
 		local x, y = nil, nil

@@ -47,7 +47,7 @@ end
 do
 	local book = {}
 	local g0 = Quests.guide(book, 1, NAMES)
-	expect(#g0 == 1 and g0[1].kind == "open" and g0[1].title == "! 첫 기술" and g0[1].line == "그믐 사제에게 받는다 · 달의 사당", "새 캐릭터: 길잡이가 첫 퀘스트를 받을 곳을 적는다 — " .. tostring(g0[1] and g0[1].line))
+	expect(#g0 == 1 and g0[1].kind == "open" and g0[1].title == "! 첫 기술" and g0[1].line == "그믐 사제에게 받는다 · 달의 사당", "새 캐릭터: 길잡이가 첫 퀘스트를 받을 곳을 적는다(알리미는 좁아 집의 이름만 — 마을까지는 퀘스트 창 · 월드맵: 2026-11-28) — " .. tostring(g0[1] and g0[1].line))
 	Quests.accept(book, 1, "r1m1")
 	eq(#Quests.guide(book, 1, NAMES), 0, "첫 퀘스트를 하는 중에는 길잡이가 없다(하는 일이 알리미에 있다)")
 	done(book, "r1m1")
@@ -66,15 +66,22 @@ do
 	done(book, "r1m2")
 	eq(#Quests.guide(book, 4, NAMES), 1, "받을 부탁이 따로 쌓이지 않는다")
 	-- 주는 주민이 선 곳: 그 퀘스트의 지역 안에서, 몬스터가 없는 맵을 먼저
-	eq(Quests.giverPlace(Quests.def("r1m3")), "촌장의 집", "촌장은 제 집 안에 있다")
-	eq(Quests.giverPlace(Quests.def("r1m6")), "수비대 야영지", "차돌은 야영지에 있다")
+	-- (2026-11-28 플레이어 글 「길치를 위한 개선책」: 집 안의 주민은 그 집이 선 마을과 집을 같이 — 전에는 「촌장의 집」만 적어 어느 마을인지 몰랐다)
+	local town, house = Quests.giverPlace(Quests.def("r1m3"))
+	expect(town == "초승달 마을" and house == "촌장의 집", ("촌장은 초승달 마을의 제 집 안에 있다(%s · %s)"):format(tostring(town), tostring(house)))
+	town, house = Quests.giverPlace(Quests.def("r1m6"))
+	expect(town == "수비대 야영지" and house == nil, "차돌은 야영지에 있다(집 밖 — 집 이름 없음)")
+	town, house = Quests.placeParts("ct_fisher")
+	expect(town == "은달 항구" and house == "갈매의 집", "은달 항구의 집: 마을 · 집")
+	town, house = Quests.placeParts("ct_terrace")
+	expect(town == "은달 항구" and house == "성의 테라스", "집 안의 집(성의 테라스 — 성 안에서 들어간다)도 마을은 은달 항구")
 	-- 길잡이의 글은 알리미의 폭에 들어간다(모든 메인 · 부탁)
 	local w = UI.hud.quest.w
 	for _, def in Quests.list do
 		if def.playable and not def.auto then
 			local place = Quests.giverPlace(def)
 			expect(place ~= nil, "주는 주민이 선 곳을 안다 " .. def.id)
-			local line = ("%s에게 받는다 · %s"):format(NAMES[def.giver] or "주민", place or "")
+			local line = Quests.giverLine(def, NAMES[def.giver] or "주민")
 			expect(pixelText.Measure(line, "small") <= w, ("길잡이의 글이 알리미에 들어간다 %s — %s"):format(def.id, line))
 			expect(pixelText.Measure("! " .. def.name, "body") <= w, "길잡이의 이름이 알리미에 들어간다 " .. def.id)
 		end

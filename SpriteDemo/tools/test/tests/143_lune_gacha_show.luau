@@ -234,7 +234,7 @@ for key, b in BM.boxes do
 			end)(), key .. ": 떨어지는 상자 = 그 상품의 그림")
 			-- ④ 글이 칸에 든다(본문 글씨로 재도 — 작은 글씨는 더 좁다)
 			local text = req("Client/ui/pixelText")
-			expect((text.Measure(spec.line)) <= 400, ("한 줄이 400점 안: %s (%d)"):format(spec.line, (text.Measure(spec.line))))
+			expect((text.Measure(spec.line)) <= GachaView.LINE_W, ("한 줄이 칸(GachaView.LINE_W) 안: %s (%d)"):format(spec.line, (text.Measure(spec.line))))
 			expect((text.Measure(spec.name)) <= 600, "이름이 화면 안: " .. spec.name)
 		end
 	end

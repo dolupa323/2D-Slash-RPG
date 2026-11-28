@@ -9,18 +9,27 @@
 --  오른쪽: 고른 장소의 이름 · 갈래 · 레벨 · 다른 지역으로 가는 포탈 · 몬스터 · 주민, 내 레벨의 사냥터, 가는 길(글).
 --  그림이 있는 지역만 보여 준다(그림이 없는 지역은 탭도 없다 — 도표로 때우지 않는다). 이동하는 기능은 없다(보기만 한다 — 마을 사이는 정류장의 역마차 마부에게서: 2026-10-26).
 --  셈은 shared/lune/ui/worldmap.luau, 자리는 data/worldmap.generated.luau의 art(공방 js/lune/design/journey.js의 WORLDART).
+--  2026-11-19(사용자: "월드맵에대한 개선이 필요한데 대륙단위로 가시성이 좋게 보여야하고 현재 내가 어디에있는지, 현재 월드맵은 다른 상용게임 월드맵에 비해 기능적으로 너무 아쉽기때문에 공부하고 개선해야한다"):
+--   ① 「세계」 탭(맨 앞): 열린 지역을 모두 한 화면에 — 지역의 그림을 줄인 칸 · 이름 · 레벨대(내 레벨에 견준 색: 맞음 풀빛 · 아직 이름 빨강 · 지나옴 흐림) · 「지금 여기」(민트 테 · 화살표) · 가야 할 지역(금빛 테 · 퀘스트 표시)
+--     · 파티원(금빛 점) · 지역 사이의 길(점줄). 칸을 누르면 그 지역의 지도가 열린다(그림이 없는 지역은 오른쪽 글 칸에 그 지역만 보여 준다)
+--   ② 찾기(탭 줄의 오른쪽): 맵 · 몬스터 · 주민의 이름을 적으면 오른쪽에 일곱까지 — 누르면 그 지역 · 그 장소로
+--   ③ 지역 보기: 내가 있는 곳의 고리를 두 겹으로 · 역마차 정류장에 작은 금빛 점(오른쪽 글 칸의 갈래 줄에 「역마차 정류장」)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local lune = ReplicatedStorage.shared.lune
 local WM = require(lune.ui.worldmap)
 local ASSETS = require(lune.data["assets.generated"])
+local Lang = require(lune.lang) -- 화면의 말(이름표를 칸에 맞춰 줄일 때 먼저 바꾼다 — 2026-11-19)
 local UI = require(lune.data["ui.generated"])
 local Ui = require(script.Parent.ui)
+local pixelText = require(script.Parent.Parent.Parent.modules.ui.pixelText) -- 가는 길의 글이 몇 줄인지 잰다(2026-11-24)
 local Kit = require(script.Parent.kit)
 
 local C = Ui.COLOR
 
 local MapWindow = { wide = true }
 MapWindow.ART_W, MapWindow.ART_H = WM.ART_W, WM.ART_H -- 그림의 크기(화면 틀의 점 — 그림의 한 점이 화면 틀의 한 점)
+MapWindow.FIND_W, MapWindow.TAB_GAP = 96, 12 -- 찾기 칸의 폭 · 탭 사이
+MapWindow.NAVI_ON, MapWindow.NAVI_OFF, MapWindow.NAVI_W = "길찾기", "길찾기 끄기", 66 -- 오른쪽 글 칸의 길찾기 단추(2026-11-19)
 MapWindow.SIDE_W, MapWindow.GAP = WM.SIDE_W, 12 -- 오른쪽 글 칸의 폭 · 그림과의 사이
 MapWindow.TAB_H = 22 -- 탭 줄(그림이 있는 지역이 둘 넘을 때만)
 MapWindow.PIN = WM.PIN -- 표시의 반지름
@@ -29,7 +38,7 @@ MapWindow.PIN = WM.PIN -- 표시의 반지름
 local KIND = { town = C.accent, village = C.accent, rest = C.gold, hunt = C.text, road = C.dim, climb = C.pink, dead = C.dim, boss = C.red }
 
 function MapWindow.size(): (number, number)
-	local tabs = if #WM.arted() > 1 then MapWindow.TAB_H else 0
+	local tabs = MapWindow.TAB_H -- (「세계」 탭이 늘 있다 — 2026-11-19)
 	return MapWindow.ART_W + MapWindow.GAP + MapWindow.SIDE_W, tabs + MapWindow.ART_H
 end
 
@@ -62,6 +71,21 @@ local function dots(parent: Instance, a, b, color: Color3, name: string)
 end
 
 -- 이름표: 어두운 판 위의 작은 글(자리는 WM.placeLabels가 정한 것)
+-- 지도의 이름표에 적는 이름(2026-11-24 — 영문: 장소 이름 42개가 칸 88점을 넘어 끝이 「…」로 잘렸다):
+--  화면의 말로 바꾼 이름이 칸을 넘으면 사전의 「[지도] 이름」(지도 이름표에만 쓰는 짧은 이름 — 공방 lang/parts/en_manual.json)을 쓴다. 그것도 없으면 끝을 「…」로.
+--  한국어의 이름은 모두 칸에 든다 — 달라지는 것이 없다(짧은 이름을 찾지도 않는다)
+MapWindow.LABEL_KEY = "@map "
+function MapWindow.label(name: string): string
+	local shown = Lang.t(name)
+	if Ui.measure(shown) > WM.LABEL_MAX then
+		local short = Lang.t(MapWindow.LABEL_KEY .. name)
+		if not Lang.hasHangul(short) and string.sub(short, 1, #MapWindow.LABEL_KEY) ~= MapWindow.LABEL_KEY then -- (a name with no short key must not come back as "@map ...")
+			shown = short
+		end
+	end
+	return WM.fitLabel(shown, WM.LABEL_MAX, Ui.measure)
+end
+
 local function plate(parent: Instance, text: string, rect, color: Color3, name: string)
 	local holder = Ui.group(parent, rect.x, rect.y, rect.w, rect.h, name)
 	Ui.box(holder, 0, 0, rect.w, rect.h, C.ink, 0.15)
@@ -83,30 +107,68 @@ function MapWindow.partyOf(ctx): { any }
 	return out
 end
 
+-- 「지금 여기」 딱지의 높이 자리(칸의 위 끝에서 — 자동 검사 28이 본다): 걸친 자리 HERE_OUT이 다른 지역의 이름표(plates · 가로 자리 plateX)와 겹치면 안쪽 HERE_IN.
+--  x · y = 딱지의 왼쪽 · 그 칸의 위 끝(그림의 점) · w = 딱지의 폭 · id = 내 지역
+MapWindow.HERE_OUT, MapWindow.HERE_IN, MapWindow.HERE_H = -7, 1, 14
+function MapWindow.hereY(x: number, y: number, w: number, id: string, plates, plateX): number
+	local top = y + MapWindow.HERE_OUT
+	for _, p in plates do
+		local px = plateX[p.id]
+		if p.id ~= id and px and x < px + p.w and px < x + w and top < p.top + p.h and p.top < top + MapWindow.HERE_H then
+			return MapWindow.HERE_IN
+		end
+	end
+	return MapWindow.HERE_OUT
+end
+
 function MapWindow.build(body: Frame, ctx, w: number, _h: number)
 	local view = {}
 	local regions = WM.arted()
 	local myRegion = WM.nodeOf(ctx.scene())
 	local rid = if myRegion and WM.region(myRegion).art then myRegion else regions[1]
+	local worldOn = not (myRegion and WM.region(myRegion).art) -- 세계 보기인가(2026-11-19 — 내가 있는 지역에 그림이 없으면 세계 보기로 연다)
+	local pickedRegion: string? = nil -- 세계 보기에서 누른 지역(그림이 없는 지역 — 오른쪽 글 칸에만)
 	local picked: string? = nil -- 누른 장소(없으면 내가 있는 곳). 다른 지역의 표시는 "out:지역"
 	local hoverId: string? = nil -- 마우스를 올린 장소(2026-11-13 — 오른쪽 글 칸에 잠깐)
 	local layer: Frame? = nil
-	local top = if #regions > 1 then MapWindow.TAB_H else 0
+	local top = MapWindow.TAB_H
 
 	local tabs = {}
-	if #regions > 1 then
-		local tx = 0
+	local worldTab = Ui.tab(body, WM.WORLD.words.title, 0, 0, function()
+		if not worldOn then
+			worldOn = true
+			picked = nil
+			pickedRegion = nil -- 「세계」를 누르면 내가 있는 지역의 글부터
+			view.refresh()
+		end
+	end)
+	if worldTab.frame then
+		worldTab.frame.Name = "Tab_world"
+	end
+	-- 탭 줄(2026-11-19): 「세계」 + 지역마다 하나. 찾기 칸(오른쪽 FIND_W) 앞까지 다 들어가지 않으면(영문 — 이름이 길어 여덟 탭이 700점쯤) 「세계」와 지금 보는 지역 하나만 보인다
+	--  (compact — 다른 지역은 「세계」에서 누른다 · 지금 보는 지역의 탭은 view.draw가 갈아 끼운다). 그 전에는 지역이 여섯이고 찾기 칸이 없어 영문도 들어갔다
+	local tabNeed = worldTab.width + MapWindow.TAB_GAP
+	for _, id in regions do
+		tabNeed += Ui.measure(WM.region(id).name) + MapWindow.TAB_GAP
+	end
+	local compact = tabNeed > w - MapWindow.FIND_W - MapWindow.TAB_GAP
+	local curTab = nil -- compact: 지금 보는 지역의 탭
+	MapWindow.tabsEnd = worldTab.width + MapWindow.TAB_GAP
+	if not compact then
+		local tx = worldTab.width + 12
 		for i, id in regions do
 			tabs[i] = Ui.tab(body, WM.region(id).name, tx, 0, function()
-				if rid ~= id then
+				if rid ~= id or worldOn then
 					rid = id
+					worldOn = false
 					picked = nil
 					view.refresh()
 				end
 			end)
 			tabs[i].region = id
-			tx += tabs[i].width + 14
+			tx += tabs[i].width + 12
 		end
+		MapWindow.tabsEnd = tx -- (시험이 본다: 탭 줄이 찾기 칸과 겹치지 않는다)
 	end
 
 	-- 그림(지역을 바꿀 때 갈아 끼운다)
@@ -142,29 +204,342 @@ function MapWindow.build(body: Frame, ctx, w: number, _h: number)
 	Ui.text(side, "내 레벨의 사냥터", 0, 166, sw, { color = C.off })
 	local best = Ui.text(side, "", 0, 179, sw, { color = C.green })
 	Ui.text(side, "가는 길", 0, 195, sw, { color = C.off })
+	-- 길찾기(2026-11-19 — 상용 게임 지도의 「여기로 안내」): 고른 장소로 머리 위 화살표를 켠다(퀘스트 알리미의 길찾기와 같은 화살표 · 하나만 켜진다). 켜져 있으면 「길찾기 끄기」.
+	--  내가 있는 장소 · 다른 지역으로 나가는 표시 · 세계 보기에서는 보이지 않는다. 그 맵에 닿으면 저절로 꺼진다(boot.luau)
+	local naviKey: string? = nil -- 오른쪽 글 칸에 떠 있는 장소의 길찾기 이름표
+	local naviBtn = Ui.button(side, MapWindow.NAVI_ON, sw - MapWindow.NAVI_W, 191, MapWindow.NAVI_W, function()
+		if naviKey and ctx.setNavi then
+			ctx.setNavi(naviKey)
+			view.refresh()
+		end
+	end, { h = 16, font = "small", pad = { 4, 4, 8, 8 } }) -- (높이 16점 — 눌리는 영역은 위아래 8점씩 넓게 · 2026-11-19 폰 검토)
+	naviBtn.frame.Name = "Navi"
+	naviBtn.frame.Visible = false
+	local function showNavi(key: string?)
+		naviKey = key
+		naviBtn.frame.Visible = key ~= nil and ctx.setNavi ~= nil
+		if key then
+			naviBtn:setText(if ctx.navi and ctx.navi() == key then MapWindow.NAVI_OFF else MapWindow.NAVI_ON)
+		end
+	end
 	local goalTitle = Ui.text(side, "", 0, 208, sw, { color = C.gold })
 	local route = Ui.text(side, "", 0, 221, sw, { lines = WM.SIDE.routeLines, color = C.text })
+	-- 가는 길의 글(2026-11-24 — 영문): 화면의 말로 바꾼 글이 두 줄(routeLines)을 넘으면 가운데 장소를 「…」로 줄인다 — 도착지는 늘 보인다(셈 worldmap.luau WM.routeFit).
+	--  제목(「퀘스트 이름」 받으러)이 칸을 넘으면 끝을 「…」로
+	local function routeShown(card): string
+		if not card then
+			return ""
+		elseif #card.route <= 1 then
+			return card.text
+		end
+		return WM.routeFit(card.route, function(t: string): boolean
+			return #string.split(pixelText.Wrap(t, sw, "small"), "\n") <= WM.SIDE.routeLines
+		end, card.house) -- (집 안이면 길의 끝에 그 집 — 2026-11-28)
+	end
+	-- names joined with " · " that do not fit the box (English: long resident names ran past two lines and the end was cut with …):
+	--  drop names from the end and say how many are left out, the same way worldmap.luau does for big towns (" 외 n명").
+	local function fitNames(text: string, lines: number, more: string?): string -- more = 「외 n명」의 틀(장소의 이름이면 WM.PLACES_MORE 「외 n곳」 — 2026-11-27)
+		local MORE = more or WM.PEOPLE_MORE
+		local function fits(t: string): boolean
+			return #string.split(pixelText.Wrap(t, sw, "small"), "\n") <= lines
+		end
+		if text == "" or fits(text) then
+			return text
+		end
+		local base, n0 = string.match(text, "^(.-)" .. string.gsub(MORE, "%%d", "(%%d+)") .. "$") -- (the tail " 외 n명" that worldmap.luau may have added already)
+		local names = string.split(base or text, " · ")
+		local extra = tonumber(n0) or 0
+		local out = text
+		while #names > 1 do
+			table.remove(names)
+			extra += 1
+			out = table.concat(names, " · ") .. MORE:format(extra)
+			if fits(out) then
+				break
+			end
+		end
+		return out
+	end
+	local function titleShown(card): string
+		return WM.fitLabel(Lang.t(card.title), sw, Ui.measure)
+	end
+	-- 이름 아래의 청록색 한 줄(2026-11-24 — 영문: 세계 보기의 가는 길 「Moondial Tower: Middle → … → Silvermoon Harbor → Crescent Village」가 한 줄(190점)을 넘어 끝이 「Silve…」로 잘렸다):
+	--  길(info.linkRoute)이 있으면 가운데 장소를 줄여 한 줄에 맞춘다 — 도착지는 늘 보인다(WM.routeFit). 그 밖의 글(「…로 가는 포탈이 있다」)이 넘으면 끝을 「…」로
+	local function linkShown(info): string
+		if info.linkRoute then
+			return WM.routeFit(info.linkRoute, function(t: string): boolean
+				return Ui.measure(Lang.t(t)) <= sw
+			end)
+		end
+		return WM.fitLabel(Lang.t(info.link), sw, Ui.measure)
+	end
 
+	-- 찾기(2026-11-19 — 메이플 월드맵의 찾기처럼): 탭 줄의 오른쪽 칸에 맵 · 몬스터 · 주민의 이름을 적으면 오른쪽 글 칸 위에 일곱까지 — 누르면 그 지역 · 그 장소로
+	local FIND_W = MapWindow.FIND_W
+	local find = Ui.field(body, w - FIND_W, 0, FIND_W, 18, WM.WORLD.words.search)
+	find.Name = "MapFind"
+	local found: Frame? = nil
+	local function fit(text: string, max: number): string -- 칸을 넘는 글은 끝을 줄인다
+		if Ui.measure(text) <= max then
+			return text
+		end
+		local cut = text
+		while #cut > 3 and Ui.measure(cut .. "…") > max do
+			cut = string.sub(cut, 1, utf8.offset(cut, -1) - 1) -- 한 글자씩(한글은 세 바이트)
+		end
+		return cut .. "…"
+	end
+	local function showFound()
+		if found then
+			found:Destroy()
+			found = nil
+		end
+		if string.gsub(find.Text, "%s", "") == "" then
+			return
+		end
+		local list = WM.search(find.Text)
+		local holder = Ui.group(body, sx, top, sw, MapWindow.ART_H, "Found")
+		holder.ZIndex = 20
+		Ui.box(holder, -4, 0, sw + 8, MapWindow.ART_H, C.ink)
+		local shield = Ui.hit(holder) -- 판의 빈 곳을 누른 것이 밑의 「길찾기」 단추로 새지 않게(줄의 누르는 칸은 이 위 — 2026-11-19 검토 ②)
+		shield.ZIndex = 0
+		if #list == 0 then
+			Ui.text(holder, WM.WORLD.words.noResult, 0, 4, sw, { color = C.off })
+		end
+		for i, e in list do
+			local row = Ui.group(holder, 0, (i - 1) * 24, sw, 22, "Found" .. i)
+			Ui.box(row, 0, 21, sw, 1, C.line)
+			Ui.text(row, WM.fitLabel(Lang.t(e.text), sw - 8, Ui.measure), 4, 5, sw - 8, -- (화면의 말로 바꾼 뒤에 줄인다 — 검토 ⑤)
+				 { color = if e.kind == "map" then C.text elseif e.kind == "mob" then C.gold else C.accent })
+			Ui.hit(row).Activated:Connect(function()
+				pickedRegion = e.region
+				if WM.region(e.region).art then
+					rid, worldOn, picked = e.region, false, e.node
+				else
+					worldOn = true
+				end
+				find.Text = ""
+				view.refresh()
+			end)
+		end
+		found = holder
+	end
+	find:GetPropertyChangedSignal("Text"):Connect(showFound)
+	function view.find(text: string) -- (시험용) 적은 것처럼
+		find.Text = text
+		showFound()
+		return found
+	end
+
+	-- 세계 보기의 오른쪽 글 칸: 그 지역의 이름 · 레벨대와 내 레벨에 견준 말 · 가는 길 · 사냥터와 마을의 수 · 마을의 이름
+	local function showWorldSide(id: string)
+		local me = ctx.me()
+		local info = WM.worldCard(id, if me then me.level else 1, ctx.scene())
+		head:set(WM.WORLD.words.title)
+		headLv:set("")
+		name:set(info.name)
+		sub:set(info.sub)
+		link:set(linkShown(info))
+		mobHead:set("이 지역")
+		mobHead:show(info.mobs ~= "")
+		mobs:set(info.mobs)
+		npcHead:set("마을 · 쉼터")
+		npcHead:show(info.npcs ~= "")
+		npcs:set(fitNames(info.npcs, WM.SIDE.npcLines, WM.PLACES_MORE)) -- (2026-11-27 — 6지역을 열자 영문 「White Stone Plaza · Under the Arch · …」 넷이 칸을 넘었다: 뒤에서 빼고 「외 n곳」)
+		showNavi(nil)
+	end
 	local function showSide(id: string)
 		local region = WM.region(rid)
+		mobHead:set("몬스터")
+		npcHead:set("주민")
 		local to = string.match(id, "^out:(.+)$")
 		local info = if to then WM.outCard(rid, to) else WM.card(rid, id)
 		head:set(region.name)
 		headLv:set(WM.regionLevels(rid))
-		name:set(info.name)
+		name:set(WM.fitLabel(Lang.t(info.name), sw, function(t: string) return Ui.measure(t, "body") end)) -- (영문의 긴 이름 — 「Crystal Cathedral — Forecourt · Cloister · Belfry」 350점 — 은 칸 190점에서 줄인다 · 2026-11-19)
 		sub:set(info.sub)
-		link:set(info.link)
+		link:set(linkShown(info))
 		mobHead:show(info.mobs ~= "")
 		mobs:set(info.mobs)
 		npcHead:show(info.npcs ~= "")
-		npcs:set(info.npcs)
+		npcs:set(fitNames(info.npcs, WM.SIDE.npcLines))
+		-- 길찾기 단추: 그 장소가 내가 있는 곳이 아닐 때만
+		local mineR, mineN = WM.nodeOf(ctx.scene())
+		showNavi(if to or (mineR == rid and mineN == id) then nil else WM.naviKey(rid, id))
 	end
 
 	-- 그림 위의 표시들을 다시 그린다(지역을 바꿨다 · 퀘스트나 내 자리가 바뀌었다 · 다른 장소를 골랐다)
-	function view.draw()
+	-- 세계 보기(2026-11-19): 열린 지역을 모두 한 화면에
+	local function drawWorld()
 		if layer then
 			layer:Destroy()
 		end
+		local group = Ui.group(art, 0, 0, MapWindow.ART_W, MapWindow.ART_H, "World")
+		group.ZIndex = 2
+		layer = group
+		worldTab:setOn(true)
+		if curTab then
+			if curTab.frame then
+				curTab.frame:Destroy()
+			end
+			curTab = nil
+		end
+		for _, t in tabs do
+			t:setOn(false)
+		end
+		local me = ctx.me()
+		local level = if me then me.level else 1
+		local card = WM.goalCard(ctx.quests() or {}, level, ctx.scene(), if ctx.navi then ctx.navi() else nil, if ctx.daily then ctx.daily() else nil)
+		local goalRegion = if card and card.route and #card.route > 0 then card.route[#card.route].region else nil
+		local scenes = {}
+		for _, m in MapWindow.partyOf(ctx) do
+			table.insert(scenes, m.scene)
+		end
+		local tiles = WM.worldTiles(level, ctx.scene(), goalRegion, scenes)
+		-- 대륙의 그림이 있으면(2026-11-19 — WM.worldArt · 올린 그림의 번호가 있을 때) 그 그림 위에: 지역마다 그 풍경의 자리에 누르는 칸과 이름표 · 길은 그림에 그려져 있다.
+		--  없으면 지역 지도의 축소 그림을 칸으로 늘어놓는다(그 전의 모습)
+		local WA = WM.worldArt()
+		local artImg = if WA then ASSETS[WA.img] else nil
+		local T, Wd = if artImg then { w = WA.zone[1], h = WA.zone[2] } else WM.WORLD.tile, WM.WORLD.words
+		art.Image = artImg or ""
+		local byId = {}
+		for _, t in tiles do
+			byId[t.id] = t
+		end
+		-- 지역 사이의 길(문 하나로 이어진 지역끼리 — 칸의 가운데에서 가운데로 · 칸의 아래에 깔린다)
+		for _, l in WM.worldLinks() do
+			local a, b = byId[l[1]], byId[l[2]]
+			if a and b and not artImg then
+				dots(group, { a.x + T.w / 2, a.y + T.h / 2 }, { b.x + T.w / 2, b.y + T.h / 2 }, C.accent, "WLink")
+			end
+		end
+		-- 그림 위의 이름표의 가로 자리(그림 밖으로 나가지 않게 · 서로 겹치지 않게 — WM.worldPlates)
+		local plateX = {}
+		local plateList = {} -- 이름표들 { id, cx, top, w, h } (「지금 여기」 딱지가 이것들과 겹치는지 본다)
+		if artImg then
+			local list = plateList
+			for _, t in tiles do
+				local s = WA.spots[t.id]
+				if s then
+					table.insert(list, { id = t.id, cx = s[1], top = math.floor(s[2] - T.h / 2) + T.h + 1, w = math.max(Ui.measure(t.name), Ui.measure(t.levels)) + 10, h = WM.WORLD.plateH - 2 })
+				end
+			end
+			plateX = WM.worldPlates(list, MapWindow.ART_W)
+		end
+		local mineId = nil
+		for _, t in tiles do
+			local tx, ty = t.x, t.y
+			if artImg then
+				local s = WA.spots[t.id]
+				if not s then
+					continue -- 그림에 자리가 없는 지역
+				end
+				tx, ty = math.floor(s[1] - T.w / 2), math.floor(s[2] - T.h / 2)
+			end
+			local cell = Ui.group(group, tx, ty, T.w, T.h + WM.WORLD.plateH, "Region_" .. t.id)
+			cell.ZIndex = 3
+			local edge = if t.here then C.accent elseif t.goal then C.gold else C.lineHot
+			local pad = if t.here or t.goal then 2 else 1
+			local nameX, nameW = 0, T.w -- name / level text box (art mode: the plate width)
+			if artImg then
+				-- 그림 위: 내가 있는 지역 · 가야 할 지역만 테두리(한 점 줄 넷 — 풍경을 가리지 않는다) · 이름표는 어두운 판 위에
+				if t.here or t.goal then
+					for _, b in { { -pad, -pad, T.w + pad * 2, 1 }, { -pad, T.h + pad - 1, T.w + pad * 2, 1 }, { -pad, -pad, 1, T.h + pad * 2 }, { T.w + pad - 1, -pad, 1, T.h + pad * 2 } } do
+						Ui.box(cell, b[1], b[2], b[3], b[4], edge).Name = "Edge"
+					end
+				end
+				local pw = math.max(Ui.measure(t.name), Ui.measure(t.levels)) + 10
+				nameX, nameW = (plateX[t.id] or (tx + math.floor((T.w - pw) / 2))) - tx, pw
+				local plateBack = Ui.box(cell, nameX, T.h + 1, pw, WM.WORLD.plateH - 2, C.ink)
+				plateBack.Name = "Plate"
+				plateBack.BackgroundTransparency = 0.2
+			else
+				Ui.box(cell, -pad, -pad, T.w + pad * 2, T.h + pad * 2, edge).Name = "Edge"
+				local pic = Instance.new("ImageLabel")
+				pic.Name = "Thumb"
+				pic.BackgroundColor3 = C.ink
+				pic.BorderSizePixel = 0
+				pic.ResampleMode = Enum.ResamplerMode.Pixelated
+				pic.Size = UDim2.fromOffset(T.w, T.h)
+				pic.Image = if t.img then ASSETS[t.img] or "" else ""
+				pic.Parent = cell
+				if not t.img then
+					Ui.text(cell, Wd.noArt, 0, T.h / 2 - 6, T.w, { align = "center", color = C.off })
+				end
+			end
+			Ui.text(cell, t.name, nameX, T.h + 3, nameW, { align = "center", color = if t.here then C.accent elseif t.goal then C.gold else C.text })
+			Ui.text(cell, t.levels, nameX, T.h + 15, nameW, { align = "center", color = if t.fit == "fit" then C.green elseif t.fit == "high" then C.red elseif t.fit == "low" then C.dim else C.off })
+			if t.here then -- 「지금 여기」: 칸의 위에 걸친 민트 이름표와 아래로 뾰족한 화살표
+				mineId = t.id
+				local tw = Ui.measure(Wd.here) + 8
+				-- 딱지의 높이 자리: 보통은 칸의 위 끝에 걸친다(-7). 그 자리가 다른 지역의 이름표와 겹치면 칸 안쪽 위(+1)로 내린다
+				--  (2026-11-19 밤 — Studio의 엔진으로 그려 보고 찾음: 수정 숲에 있으면 바로 위 「땅속 화롯골 Lv.61~96」의 이름표와 겹쳐 둘 다 읽히지 않았다)
+				local tagY = MapWindow.hereY(tx + math.floor((T.w - tw) / 2), ty, tw, t.id, plateList, plateX)
+				local tag = Ui.group(cell, math.floor((T.w - tw) / 2), tagY, tw, 14, "Here")
+				tag.ZIndex = 5
+				Ui.box(tag, 0, 0, tw, 14, C.ink)
+				Ui.box(tag, 0, 13, tw, 1, C.accent)
+				Ui.text(tag, Wd.here, 4, 2, tw - 8, { color = C.accent })
+				for i, wdt in { 5, 3, 1 } do
+					Ui.box(cell, math.floor(T.w / 2) - math.floor(wdt / 2), tagY + 14 + i, wdt, 1, C.accent).ZIndex = 5
+				end
+			end
+			if t.goal then -- 가야 할 곳이 있는 지역: 오른쪽 위에 퀘스트 표시
+				local part = Kit.part(cell, UI.questMark.new, 0, 0)
+				part.Position = UDim2.fromOffset(T.w - part.Size.X.Offset - 2, 2)
+				part.Name = "Quest"
+				part.ZIndex = 5
+			end
+			for i = 1, t.party do -- 그 지역의 파티원: 오른쪽 아래의 금빛 점
+				dot(cell, T.w - 5 - (i - 1) * 6, T.h - 5, 2, C.gold, "Party").ZIndex = 5
+			end
+			local zone = Ui.group(cell, 0, 0, T.w, T.h + WM.WORLD.plateH, "Hit_" .. t.id)
+			zone.ZIndex = 6
+			local zh = Ui.hit(zone)
+			zh.Activated:Connect(function()
+				pickedRegion = t.id
+				if WM.region(t.id).art then -- 그림이 있는 지역이면 그 지역의 지도로
+					rid, worldOn, picked = t.id, false, nil
+				end
+				view.refresh()
+			end)
+			local enter, leave = (zh :: any).MouseEnter, (zh :: any).MouseLeave
+			if enter and leave then
+				enter:Connect(function()
+					if game:GetService("UserInputService"):GetLastInputType() ~= Enum.UserInputType.Touch then
+						hoverId = t.id
+						showWorldSide(t.id)
+					end
+				end)
+				leave:Connect(function()
+					if hoverId == t.id then
+						hoverId = nil
+						showWorldSide(pickedRegion or mineId or tiles[1].id)
+					end
+				end)
+			end
+		end
+		showWorldSide(pickedRegion or mineId or tiles[1].id)
+		local bestText, bestNode = "", nil
+		if mineId then
+			bestText, bestNode = WM.recommendShort(mineId, level)
+		end
+		best:set(bestText)
+		best:color(if bestNode then C.green else C.dim)
+		goalTitle:set(if card then titleShown(card) else "지금 가야 할 곳이 없다")
+		goalTitle:color(if card then C.gold else C.off)
+		route:set(routeShown(card))
+	end
+
+	function view.draw()
+		if worldOn then
+			drawWorld()
+			return
+		end
+		if layer then
+			layer:Destroy()
+		end
+		worldTab:setOn(false)
 		local region = WM.region(rid)
 		local A = region.art
 		art.Image = ASSETS[A.img] or ""
@@ -181,6 +556,15 @@ function MapWindow.build(body: Frame, ctx, w: number, _h: number)
 		local path, goal = if card then card.route else nil, if card then card.goal else nil
 		for _, t in tabs do
 			t:setOn(t.region == rid)
+		end
+		if compact and (curTab == nil or curTab.region ~= rid) then -- 지금 보는 지역의 탭(다 들어가지 않는 탭 줄)
+			if curTab and curTab.frame then
+				curTab.frame:Destroy()
+			end
+			curTab = Ui.tab(body, WM.region(rid).name, worldTab.width + MapWindow.TAB_GAP, 0, function() end)
+			curTab.region = rid
+			curTab:setOn(true)
+			MapWindow.tabsEnd = worldTab.width + MapWindow.TAB_GAP + curTab.width
 		end
 		-- ⑥ 다른 지역으로 가는 길: 포탈이 있는 장소에서 그 지역의 표시까지 민트 점줄(늘 보인다)
 		for _, ex in WM.exits(rid) do
@@ -243,6 +627,7 @@ function MapWindow.build(body: Frame, ctx, w: number, _h: number)
 		end
 		local order = table.clone(pins)
 		for i, p in order do
+			p.text = MapWindow.label(p.text) -- 화면의 말로 바꾼 뒤 칸(88점)을 넘으면 지도 이름표의 짧은 이름(영문 — 2026-11-24) · 그것도 없으면 「…」(11-19 · 온 이름은 오른쪽 글 칸에)
 			p.w = Ui.measure(p.text)
 			p.rank, p.at = rank(p), i
 		end
@@ -260,6 +645,12 @@ function MapWindow.build(body: Frame, ctx, w: number, _h: number)
 			end
 			if p.id == mine then
 				ring(group, x, y, r + 3, C.accent, "Here")
+				ring(group, x, y, r + 5, C.accent, "Here") -- (두 겹 — 한눈에: 2026-11-19)
+			end
+			if p.node and WM.isStation(rid, p.id) then -- 역마차 정류장: 표시의 오른쪽 아래에 작은 금빛 점(2026-11-19)
+				-- (dot()은 반지름 2부터 — 1이면 높이가 0보다 작은 네모가 생긴다. 여기는 먹 5x5 위에 금빛 3x3)
+				Ui.box(group, x + r, y + r, 5, 5, C.ink).Name = "Station"
+				Ui.box(group, x + r + 1, y + r + 1, 3, 3, C.gold).Name = "Station"
 			end
 			dot(group, x, y, r, p.color, "Pin_" .. p.id)
 			-- ③ 퀘스트의 표시: 표시의 오른쪽 위에
@@ -342,9 +733,9 @@ function MapWindow.build(body: Frame, ctx, w: number, _h: number)
 		showSide(picked or mine or region.nodes[1].id)
 		best:set(bestText)
 		best:color(if bestNode then C.green else C.dim)
-		goalTitle:set(if card then card.title else "지금 가야 할 곳이 없다")
+		goalTitle:set(if card then titleShown(card) else "지금 가야 할 곳이 없다")
 		goalTitle:color(if card then C.gold else C.off)
-		route:set(if card then card.text else "")
+		route:set(routeShown(card))
 	end
 
 	-- 내 상태가 올 때마다 불린다(사냥 중에는 자주) — 그림에 드러나는 것이 바뀌었을 때만 다시 그린다
@@ -352,13 +743,14 @@ function MapWindow.build(body: Frame, ctx, w: number, _h: number)
 	function view.refresh()
 		local me = ctx.me()
 		local level = if me then me.level else 1
-		local parts = { rid, tostring(picked), tostring(ctx.scene()), tostring(level) }
+		local parts = { rid, tostring(picked), tostring(ctx.scene()), tostring(level), tostring(worldOn), tostring(pickedRegion) }
 		local marks = WM.marks(rid, ctx.quests() or {}, level)
 		for _, n in WM.region(rid).nodes do
 			table.insert(parts, marks[n.id] or "-")
 		end
 		local card = WM.goalCard(ctx.quests() or {}, level, ctx.scene(), if ctx.navi then ctx.navi() else nil, if ctx.daily then ctx.daily() else nil)
 		table.insert(parts, if card then card.title .. card.text else "")
+		table.insert(parts, tostring(if ctx.navi then ctx.navi() else nil)) -- navi on/off redraws (2026-11-19)
 		for _, m in MapWindow.partyOf(ctx) do
 			table.insert(parts, tostring(m.scene)) -- 파티원이 옮기면 다시 그린다
 		end

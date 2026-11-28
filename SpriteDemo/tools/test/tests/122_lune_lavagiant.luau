@@ -238,7 +238,7 @@ do
 
 	local room, heroes, m = open("r3d5", 31, { 200 })
 	local h = first(heroes)
-	expect(m ~= nil and m.lava ~= nil and m.ph == 1 and m.maxHp > 1.2e9 and m.maxHp < 1.3e9 and m.state ~= "spawn", "거인이 섰다 · 첫 방(왼팔) · 체력 약 12.6억(2026-11-05 — 10,000배)")
+	expect(m ~= nil and m.lava ~= nil and m.ph == 1 and m.maxHp > 1.08e9 and m.maxHp < 1.18e9 and m.state ~= "spawn", "거인이 섰다 · 첫 방(왼팔) · 체력 약 11.3억(2026-11-25 — 9,000배 · 그 전 10,000배 약 12.6억)")
 	eq(m.x, 512, "보스의 자리 = 오른쪽 벽")
 	m.lava.ventT, m.lava.floodT = 999, 999 -- (이 묶음에서는 대분화 · 분화구를 미룬다)
 	local inArm = room:mobsInBox(300, 320, FLOOR - 40, FLOOR, 310)

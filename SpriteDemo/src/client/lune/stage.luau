@@ -16,6 +16,7 @@ local G = require(ReplicatedStorage.shared.lune.config.game)
 local UI = require(ReplicatedStorage.shared.lune.data["ui.generated"])
 
 local Stage = {}
+Stage.KEYBOARD_WAIT = 0.6 -- 화면 키보드가 내려가는 동안(글 칸에서 손을 뗀 뒤 이 초 동안) 화면 맞추기를 미룬다(2026-11-19 — 아래 fit)
 Stage.scale = 1 -- 게임 세계의 배율(화면 픽셀 / 게임 도트)
 Stage.uiScale = 1 -- 화면 틀의 배율(화면 픽셀 / 화면 틀의 한 점)
 Stage.ratio = 1 -- 게임 도트 하나가 화면 틀의 몇 점인가(1080p에서 2.5)
@@ -105,11 +106,15 @@ function Stage.init()
 	local uiScale = Instance.new("UIScale")
 	uiScale.Parent = ui
 
+	local keyboardUntil = 0 -- 이때까지는 다시 맞추지 않는다(화면 키보드가 내려가는 동안 — 아래)
 	local function fit()
 		-- 손가락 화면에서 글 칸을 쓰는 동안은 다시 맞추지 않는다(2026-11-11 밤 — 사용자: "모바일에서 경매장 액수라던지 뭐 다른 숫자를 입력해야하는 소요가 생기면 그냥 와다다 ui 가 꺼져버리는 버그"):
 		--  글 칸을 누르면 화면 키보드가 올라오며 화면 틀의 크기 · Roblox 단추 띠의 높이가 바뀐다 → 배율 · 띠가 달라졌다고 보고 onResize를 불러 창을 모두 닫았다(ui/windows.luau).
 		--  키보드가 떠 있는 동안은 그대로 두고, 칸에서 손을 떼면(TextBoxFocusReleased — 아래) 그때 한 번 맞춘다: 키보드가 내려가 크기가 돌아와 있으면 바뀐 것이 없어 창이 그대로다
-		if Stage.touchLike() and UserInputService:GetFocusedTextBox() ~= nil then
+		--  2026-11-19(사용자: "쿠폰 ui에서 쿠폰쓰고 확인 누르면 그대로 창이 꺼져버리네"): 화면 키보드의 「확인」을 누르면 칸에서 손이 먼저 떼이고 키보드는 그 뒤에 내려간다 —
+		--  손을 뗀 바로 그때 맞추면 화면 크기가 아직 키보드에 줄어든 채라 배율이 바뀐 것으로 보고 창을 모두 닫았다(쿠폰의 결과 글도 못 봤다).
+		--  → 키보드가 보이는 동안(OnScreenKeyboardVisible) · 손을 뗀 뒤 KEYBOARD_WAIT초 동안은 맞추지 않고, 그 뒤에 한 번 맞춘다(크기가 돌아와 있으면 바뀐 것이 없어 창이 그대로다)
+		if Stage.touchLike() and (UserInputService:GetFocusedTextBox() ~= nil or UserInputService.OnScreenKeyboardVisible or os.clock() < keyboardUntil) then
 			return
 		end
 		local real = gui.AbsoluteSize
@@ -149,8 +154,16 @@ function Stage.init()
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 	gui:GetAttributeChangedSignal("Screen"):Connect(fit)
 	-- 글 칸에서 손을 뗐다: 쓰는 동안 미뤄 둔 맞추기를 한 번(키보드가 내려가며 크기가 바뀌는 것보다 먼저 오면 그 크기 바뀜이 다시 부른다 — 2026-11-11 밤)
-	UserInputService.TextBoxFocusReleased:Connect(function()
-		task.defer(fit)
+	--  2026-11-19: 바로가 아니라 키보드가 다 내려간 뒤에(KEYBOARD_WAIT초 — 그 사이의 크기 바뀜도 건너뛴다) · 키보드가 사라졌다는 신호에도 한 번
+	local function later()
+		keyboardUntil = os.clock() + Stage.KEYBOARD_WAIT
+		task.delay(Stage.KEYBOARD_WAIT + 0.05, fit)
+	end
+	UserInputService.TextBoxFocusReleased:Connect(later)
+	UserInputService:GetPropertyChangedSignal("OnScreenKeyboardVisible"):Connect(function()
+		if not UserInputService.OnScreenKeyboardVisible then
+			later()
+		end
 	end)
 	Stage.refit = fit -- 터치인가가 바뀌면(touch.luau) 다시 맞춘다
 	fit()

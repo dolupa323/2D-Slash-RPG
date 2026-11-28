@@ -83,7 +83,50 @@ function Guide.banner(head: string, line: string?, seconds: number?)
 	show(head, line, seconds)
 end
 
+-- 짧은 알림(2026-11-19 검토): 「안 된 까닭」(가방이 가득하다 · 달돈이 모자란다 …)을 화면 아래쪽 가운데에, 창 · 달빛 상점보다 위에 TOAST.seconds초.
+--  그 전: 캐릭터 머리 위에 1.4초 떴는데, 그 글은 창(가방 · 상점 · 대장간)의 아래에 깔려 창을 열고 있는 사람은 왜 안 되는지 보지 못했다.
+--  tone = "bad"(분홍 — 안 됐다) · 그 밖(민트 — 알림). 새 글이 오면 앞의 글을 바꾼다 · 글은 폭을 넘지 않게 두 줄까지
+Guide.TOAST = { w = 380, h = 34, up = 168, seconds = 2.6, z = 520 }
+local toastBox: Frame? = nil
+local toastText = nil
+local toastLeft = 0
+function Guide.toast(text: string?, tone: string?)
+	if typeof(text) ~= "string" or text == "" then
+		return
+	end
+	local T = Guide.TOAST
+	if not toastBox then
+		local layer = Stage.group(Stage.ui, "Toast", T.z) -- 창(150) · 달빛 상점(500) 위 · 룬(900) · 매크로 확인(950) 아래
+		local box = Stage.place(layer, "ToastBox", "bc", (Stage.REF_W - T.w) / 2, Stage.REF_H - T.up, T.w, T.h)
+		local back = Ui.box(box, 0, 0, T.w, T.h, C.ink)
+		back.Name = "Back"
+		back.BackgroundTransparency = 0.25
+		Ui.box(box, 0, T.h - 1, T.w, 1, C.lineHot)
+		toastText = Ui.text(box, "", 8, 5, T.w - 16, { align = "center", outline = true, color = C.text, lines = 2 })
+		toastBox = box
+	end
+	toastText:set(text)
+	toastText:color(if tone == "bad" then C.red else C.accent)
+	-- one line or two: centre the text in the box (drawn with the engine on 2026-11-19 - a one-line message sat at the top of the 34-point box)
+	pcall(function()
+		local _, th = toastText:size()
+		if typeof(th) == "number" and th > 0 then
+			toastText:move(8, math.max(2, math.floor((T.h - th) / 2)))
+		end
+	end)
+	;(toastBox :: Frame).Visible = true
+	toastLeft = T.seconds
+	Guide.toastNow = text -- (시험이 본다)
+end
+
 function Guide.step(dt: number)
+	if toastLeft > 0 then
+		toastLeft -= dt
+		if toastLeft <= 0 and toastBox then
+			toastBox.Visible = false
+			Guide.toastNow = nil
+		end
+	end
 	if bannerLeft > 0 then
 		bannerLeft -= dt
 		if bannerLeft <= 0 then

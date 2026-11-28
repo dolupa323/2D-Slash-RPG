@@ -20,12 +20,14 @@ local MARK = UI.statTip.marks
 local TIPCOLOR = { main = C.gold, sub = C.accent, none = C.dim, hp = C.text }
 
 local StatWindow = {}
+StatWindow.TITLE_PICK = { row = 20, rows = 7 }
 StatWindow.per = 1 -- 「한 번에」 찍는 점수(창을 닫았다 열어도 그대로 — 2026-11-10)
 
 function StatWindow.size(): (number, number)
 	return Layout.statBody(#STATS.order)
 end
 
+StatWindow.PLUS_PAD = { 6, 6, 2, 2 } -- 「+」의 눌리는 영역을 넓히는 폭 { 왼 · 오른 · 위 · 아래 } — 줄 30점 안(단추 26)
 function StatWindow.build(body: Frame, ctx, w: number, _h: number)
 	local points = Ui.text(body, "", 0, 0, w, { color = C.gold })
 	-- 노란 점(2026-10-31 사용자 "메뉴에 노란점 떠있어서 눌러서 들어가면 세부ui에서는 노란점 표시가 없어서 가시성이 안좋아"): 찍을 점수가 남았다 — 「남은 점수 n」 바로 뒤 · 메뉴 단추의 점과 같은 그림
@@ -105,7 +107,7 @@ function StatWindow.build(body: Frame, ctx, w: number, _h: number)
 			local n = per.get()
 			StatWindow.per = n
 			ctx.send("StatAdd", id, math.clamp(n, 1, math.max(1, if last then last.ap else n))) -- (「한 번에」의 점수 — 남은 것보다 크면 남은 만큼)
-		end)
+		end, { pad = StatWindow.PLUS_PAD }) -- (눌리는 영역을 넓힌다 — 2026-11-19 폰 검토: 30x26)
 		-- 줄에 마우스를 올리면 설명이 뜨고, 벗어나면 사라진다. 터치는 줄을 누르면 뜨고 한 번 더 누르면 사라진다
 		local over = Instance.new("TextButton")
 		over.Name = "Over_" .. id
@@ -168,13 +170,51 @@ function StatWindow.build(body: Frame, ctx, w: number, _h: number)
 	local ty = y + 10 + S.titleTop
 	local titleLabel = Ui.text(body, TW.label, 0, ty + math.floor((Ui.M.button - Ui.M.body) / 2), S.tagX - 4, { font = "body", color = C.dim })
 	local titleName = Ui.text(body, "", S.tagX, ty + math.floor((Ui.M.button - Ui.M.body) / 2), w - S.tagX - S.resetW - 6, { font = "body" })
+	-- (2026-11-24 English) a title that does not fit the name box (82 dots from tagX) is written right after the label instead (130 dots):
+	--  "Heir Beyond the Full Moon" · "Heir of the Full Moon" · "Pumpkin Harvester" were cut with "…" even in the small font. A title that fits stays where it was.
+	local titleNarrow = w - S.tagX - S.resetW - 6
+	local titleWideX = Ui.measure(TW.label, "body") + 6
+	local titleWide = Ui.text(body, "", titleWideX, ty + math.floor((Ui.M.button - Ui.M.body) / 2), w - titleWideX - S.resetW - 6, { font = "body" })
+	-- (2026-11-19 검토: 「바꾸기」가 누를 때마다 다음 칭호로 돌아갔다 — 칭호가 여섯이면 원하는 것까지 여러 번 눌러야 하고 무엇이 있는지도 보이지 않았다.
+	--  이제 누르면 이름 줄 위에 목록(「없음」 + 가진 칭호 모두 · 지금 단 것에 민트 줄 · PICK.rows줄을 넘으면 스크롤)이 뜨고 고르면 닫힌다. 다시 누르면 닫는다)
+	local PICK = StatWindow.TITLE_PICK
+	local picker: Frame? = nil
+	local function closePicker()
+		if picker then
+			picker:Destroy()
+			picker = nil
+		end
+	end
 	local change = Ui.button(body, TW.change, w - S.resetW, ty, S.resetW, function()
 		if not last then
 			return
 		end
+		if picker then
+			closePicker()
+			return
+		end
 		local list = last.titles or {}
-		local nextId = if not last.title then list[1] else list[(table.find(list, last.title) or 0) + 1]
-		ctx.send("Title", nextId or "")
+		local n = #list + 1
+		local pw, ph = w - S.tagX, math.min(n, PICK.rows) * PICK.row + 2
+		local holder = Ui.group(body, S.tagX, ty - ph - 2, pw, ph, "TitlePick")
+		holder.ZIndex = 30
+		Ui.box(holder, 0, 0, pw, ph, C.lineHot)
+		Ui.box(holder, 1, 1, pw - 2, ph - 2, C.ink)
+		local sc = Ui.scroll(holder, 1, 1, pw - 2, ph - 2, n * PICK.row, 3)
+		for i = 0, #list do
+			local id = list[i] -- (0번째 = 없음)
+			local def = if id then Titles.def(id) else nil
+			local row = Ui.group(sc, 0, i * PICK.row, pw - 6, PICK.row, "Pick" .. i)
+			if (id == nil and not last.title) or (id ~= nil and last.title == id) then
+				Ui.box(row, 0, 1, 2, PICK.row - 2, C.accent)
+			end
+			Ui.text(row, if def then def.name else TW.none, 8, math.floor((PICK.row - Ui.M.small) / 2), pw - 20, { color = if def then Titles.tint(def, C) else C.off })
+			Ui.hit(row).Activated:Connect(function()
+				ctx.send("Title", id or "")
+				closePicker()
+			end)
+		end
+		picker = holder
 	end)
 	change.frame.Name = "Do_title"
 	titleLabel.label.Frame.Name = "TitleLabel" -- (글 칸은 frame이 없다 — label.Frame. 2026-10-26: titleLabel.frame으로 적어 창을 짓다 멈춰 능력치 창이 비었다)
@@ -204,8 +244,12 @@ function StatWindow.build(body: Frame, ctx, w: number, _h: number)
 		power:set(("전투력 %s"):format(Format.short(me.power)))
 		hp:set(("최대 체력 %s"):format(Format.short(me.maxHp))) -- 「체력」은 능력치의 이름이라 「최대 체력」(2026-10-15)
 		local worn = Titles.def(me.title)
-		titleName:set(if worn then worn.name else TW.none)
+		local titleText = if worn then worn.name else TW.none
+		local titleLong = titleWideX < S.tagX and Ui.measure(titleText, "body") > titleNarrow
+		titleName:set(if titleLong then "" else titleText)
+		titleWide:set(if titleLong then titleText else "")
 		titleName:color(if worn then Titles.tint(worn, C) else C.off)
+		titleWide:color(if worn then Titles.tint(worn, C) else C.off)
 		change:setEnabled(me.titles ~= nil and #me.titles > 0)
 		-- 떠 있는 설명은 새 값으로(레벨이 오르면 1점의 값이 달라진다)
 		if tip then

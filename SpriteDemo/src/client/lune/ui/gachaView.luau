@@ -30,6 +30,7 @@ local T = GachaFx.times(G)
 
 local GachaView = {}
 GachaView.Z = 600
+GachaView.LINE_W = 560 -- (2026-11-19: 400 → 560 — English lines measure up to 500; the box is clamped to the screen width below)
 local cur = nil -- 열린 연출(한 번에 하나)
 
 local function pool(layer: Instance, n: number, z: number, w: number, h: number, color: Color3?): { Frame }
@@ -209,7 +210,7 @@ local function step(c, t: number)
 		local k = math.max(0, math.min(1, (t - T.tName) / G.fadeIn))
 		local dy = math.floor(6 * (1 - k) + 0.5) -- 이름이 아래에서 올라온다
 		c.nameT:move(0, cy + S.nameY + dy)
-		c.lineT:move(cx - 200, cy + S.lineY + dy)
+		c.lineT:move(cx - c.lineW // 2, cy + S.lineY + dy)
 	end
 	c.tapT:show(o.tap)
 	c.ok.frame.Visible = o.ok
@@ -296,7 +297,8 @@ function GachaView.open(spec)
 	c.flash.ZIndex = 8
 	c.rareT = Ui.text(layer, G.words.rare, 0, cy + S.rareY, uiW, { align = "center", font = "body", outline = true, color = C.gold, z = 9 })
 	c.nameT = Ui.text(layer, spec.name or "", 0, cy + S.nameY, uiW, { align = "center", font = "body", outline = true, color = if c.rare then C.gold else C.text, z = 9 })
-	c.lineT = Ui.text(layer, spec.line or "", cx - 200, cy + S.lineY, 400, { align = "center", outline = true, color = if spec.dup then C.accent else C.dim, z = 9 }) -- (가진 것이 나왔으면 민트로 「이미 가진 것 — 윤슬 조각 n개로」 · 가장 긴 한 줄 「윤슬 탈것 상자의 탈것 — …」이 본문 글씨로 362점)
+	c.lineW = math.floor(math.min(GachaView.LINE_W, uiW - 16) / 2) * 2
+	c.lineT = Ui.text(layer, spec.line or "", cx - c.lineW // 2, cy + S.lineY, c.lineW, { align = "center", outline = true, color = if spec.dup then C.accent else C.dim, z = 9 }) -- (가진 것이 나왔으면 민트로 「이미 가진 것 — 윤슬 조각 n개로」 · 가장 긴 한 줄 「윤슬 탈것 상자의 탈것 — …」이 본문 글씨로 362점)
 	c.tapT = Ui.text(layer, G.words.tap, 0, cy + S.tapY, uiW, { align = "center", outline = true, color = C.dim, z = 9 })
 	-- 누름: 공개 전 = 공개로 건너뛴다 · [확인]이 뜬 뒤 = 닫는다
 	local hit = Ui.hit(layer)

@@ -7,6 +7,7 @@ local WM = req("ReplicatedStorage/shared/lune/ui/worldmap")
 do -- 출현을 기다리는 보스(2026-11-05 용암 거인)는 출현한 것으로 본다(보스 퀘스트의 「!!」 · 자리를 본다 — 출현 전의 닫힘은 시험 125)
 	local Reveal = req("ReplicatedStorage/shared/lune/sim/reveal")
 	Reveal.at.lavagiant = Reveal.clock() - 1
+	Reveal.at.firstdragon = Reveal.clock() - 1 -- (2026-11-27 — 6지역을 열며 「해가 지지 않는 도성」 뒤의 잔재 보스 퀘스트 「달이 다시 찰 때」가 들어왔다: 출현 11-27 23:00 전에 돌려도 출현한 것으로)
 end
 local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
 local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
@@ -16,8 +17,10 @@ local N = req("ReplicatedStorage/shared/lune/config/numbers")
 pixelText.Register("small", KIT.font.small, {})
 
 -- ---- 1) 자료의 꼴 ----
-eq(#D.order, 7, "지역 다섯(2026-11-07 윤슬 호수)과 은달 항구 · 물마루 바다")
-eq(table.concat(D.order, " "), "r1 city r2 r3 r4 sea r5", "탭의 차례: 초승 고개 → 은달 항구 → 수정 숲 → 땅속 화롯골 → 만월성 → 물마루 바다 → 윤슬 호수")
+eq(#D.order, 9, "지역 일곱(2026-11-14 백석 도성 · 2026-11-21 태엽 고원 — 둘 다 닫힌 지역)과 은달 항구 · 물마루 바다")
+eq(table.concat(D.order, " "), "r1 city r2 r3 r4 sea r5 r6 r7", "탭의 차례: 초승 고개 → 은달 항구 → 수정 숲 → 땅속 화롯골 → 만월성 → 물마루 바다 → 윤슬 호수 → 백석 도성 → 태엽 고원")
+expect(D.regions.r7 and D.regions.r7.closed == true, "태엽 고원은 닫힌 지역 — 화면이 탭을 감춘다(world.js CLOSED_REGIONS · 2026-11-21)")
+expect(D.regions.r6 and D.regions.r6.closed == nil, "백석 도성은 열린 지역(2026-11-14에 닫아 두었다가 2026-11-27에 열었다 — world.js CLOSED_REGIONS)")
 for _, rid in D.order do
 	local region = D.regions[rid]
 	if rid == "city" then
@@ -322,7 +325,13 @@ do
 	for _, rid in D.order do
 		tabs += pixelText.Measure(D.regions[rid].name, "small") + TAB_GAP
 	end
-	expect(tabs - TAB_GAP <= W, ("탭 여섯이 창에 들어간다(%d)"):format(tabs - TAB_GAP))
+	-- (2026-11-19: 탭이 다 들어가지 않으면 — 영문 — 지도 창은 「세계」와 지금 보는 지역의 탭만 보인다: 그 둘은 어느 말에서나 찾기 칸 앞에 들어가야 한다)
+	local widest = 0
+	for _, rid in D.order do
+		widest = math.max(widest, pixelText.Measure(D.regions[rid].name, "small"))
+	end
+	local roomForTabs = WM.ART_W + 12 + WM.SIDE_W - 96 -- 창의 속 폭에서 찾기 칸(96)을 뺀 것
+	expect(tabs - TAB_GAP <= roomForTabs or pixelText.Measure(WM.WORLD.words.title, "small") + 12 + widest <= roomForTabs, ("탭 줄이 찾기 칸 앞에 들어간다(모두 %d · 가장 긴 지역 %d · 칸 %d)"):format(tabs - TAB_GAP, widest, roomForTabs))
 	-- 도시 한 장과 그 건물 · 바다의 열 장이 제 지역의 마디다(전에는 가장 가까운 지역의 마디로 쳤다)
 	for _, key in { "ct", "ct_store", "ct_smith", "ct_storage", "ct_auction", "ct_office", "ship_out" } do
 		local r, n = WM.nodeOf(key)
@@ -562,7 +571,17 @@ do
 						if card then
 							seen += 1
 							local tw = pixelText.Measure(card.title, "small")
-							local n = #string.split(pixelText.Wrap(card.text, SIDE_W, "small"), "\n")
+							-- (2026-11-24: the window fits the route with WM.routeFit - in English the plain text ran to a third line that was cut off)
+							local shown = if #card.route <= 1 then card.text else WM.routeFit(card.route, function(t)
+								return #string.split(pixelText.Wrap(t, SIDE_W, "small"), "\n") <= WM.SIDE.routeLines
+							end, card.house) -- (집 안이면 길의 끝에 그 집 — 2026-11-28)
+							local n = #string.split(pixelText.Wrap(shown, SIDE_W, "small"), "\n")
+							if #card.route > 1 then
+								local last = if card.house then ("「%s」"):format(card.house) else WM.node(card.route[#card.route].region, card.route[#card.route].node).label
+								if string.sub(shown, -#last) ~= last then
+									expect(false, ("가는 길의 끝에 도착지가 남는다 %s — %s"):format(last, shown))
+								end
+							end
 							worst = math.max(worst, n)
 							if tw > SIDE_W or n > WM.SIDE.routeLines then
 								expect(false, ("가는 길이 글 칸에 들어간다(제목 %d점 · %d줄) %s에서 — %s / %s"):format(tw, n, from, card.title, card.text))
@@ -579,6 +598,32 @@ do
 	local card = WM.goalCard(book, 1, "in_shrine")
 	expect(card ~= nil and card.title == "「첫 기술」 돌려주러" and card.text == "지금 있는 맵에서 돌려준다", "새 캐릭터의 가는 길")
 	eq(WM.goalCard({ r1m1 = { done = true, c = {} }, r1m2 = { done = true, c = {} } }, 1, "town"), nil, "갈 곳이 없으면 nil")
+	-- 갈 곳이 마을의 집 안(2026-11-28 — 플레이어 글 「길치를 위한 개선책」: 지도는 마을까지만 보여 줘 「마을에 있는 집인데 다른데까지 막 가는 일」이 많았다)
+	--  마을에 서 있으면 전에는 「지금 있는 맵에서 돌려준다」 — 사람은 사당 안인데. 이제 「「달의 사당」 안에서 돌려준다」 · 먼 곳에서는 길의 끝에 「→ 「달의 사당」」 · 그 집 안이면 예전 그대로
+	card = WM.goalCard(book, 1, "town")
+	expect(card ~= nil and card.house == "달의 사당" and card.text == "「달의 사당」 안에서 돌려준다", "마을에 서 있으면 들어갈 집: " .. tostring(card and card.text))
+	local far = WM.goalCardOf({ def = Quests.def("r1m1"), scene = "ct_fisher", kind = "take" }, "town")
+	expect(far ~= nil and far.house == "갈매의 집" and string.sub(far.text, -#" → 「갈매의 집」") == " → 「갈매의 집」", "먼 곳에서는 길의 끝에 그 집: " .. tostring(far and far.text))
+	local fitted = WM.routeFit(far.route, function() return false end, far.house)
+	expect(string.sub(fitted, -#"「갈매의 집」") == "「갈매의 집」", "길을 가장 줄여도 집은 남는다: " .. fitted)
+	eq(WM.goalCardOf({ def = Quests.def("r1m1"), scene = "ct_fisher", kind = "take" }, "ct_fisher").house, nil, "그 집 안이면 집을 적지 않는다")
+	-- 찾기: 집 안의 주민은 그 집까지
+	local hitFisher = nil
+	for _, hit in WM.search("갈매", 50) do
+		if hit.kind == "npc" and string.find(hit.text, "갈매 —", 1, true) == 1 then
+			hitFisher = hit
+		end
+	end
+	expect(hitFisher ~= nil and string.find(hitFisher.text, "「갈매의 집」", 1, true) ~= nil, "찾기: 「갈매 — 은달 항구 「갈매의 집」」 — " .. tostring(hitFisher and hitFisher.text))
+	-- 영문: 새 글에 한글이 남지 않는다
+	do
+		local Lang = req("ReplicatedStorage/shared/lune/lang")
+		Lang.set("en")
+		for _, t in { card.text, far.text, fitted, hitFisher and hitFisher.text or "", "받는 곳: 갈매 · 은달 항구 「갈매의 집」", "돌려줄 곳: 은달 항구 「갈매의 집」", "돌려줄 곳: 수비대 야영지", "초승달 마을 「달의 사당」 — 그믐 사제에게 말을 건다" } do
+			expect(not Lang.hasHangul(Lang.t(t)), ("영문에 한글이 남지 않는다 「%s」 → 「%s」"):format(t, Lang.t(t)))
+		end
+		Lang.set("ko")
+	end
 end
 
 -- ---- 곁맵 · 다른 지역의 표시 · 모든 장소의 이름표(2026-10-11 — 사용자: "바위틈 같은 사냥터 표시안되고, 은달항구의 경우 지금 수비대 야영지에서 포탈로 갈수있는데 맵에서는 그냥 좌측 은달항구라고 나와버리면 어떻게 하라는건지?") ----
@@ -705,6 +750,7 @@ end
 do
 	local texts = {} -- 만들어진 글들(이름 → 값)
 	local hits = {} -- 누를 수 있는 것들: [틀의 이름] = 눌렀을 때 부르는 것
+	local mapButtons = {} -- 단추들(길찾기 — 2026-11-19)
 	local made = 0
 	local partyDots = 0 -- 파티원의 금빛 점(2026-10-18)
 	local function frame(name: string?, parent)
@@ -726,14 +772,32 @@ do
 		box = function(parent, x, y, w, h) expect(w > 0 and h > 0, "네모의 크기가 0보다 크다") return frame("Box", parent) end,
 		group = function(parent, x, y, w, h, name) return frame(name, parent) end,
 		text = function(parent, text, x, y, width, opts)
-			local item = { value = text, shown = true }
+			local item = { value = text, shown = true, width = width, lines = (opts and opts.lines) or 1, font = (opts and opts.font) or "small" }
 			function item.set(_, v) item.value = v end
 			function item.color() end
 			function item.show(_, on) item.shown = on end
 			table.insert(texts, item)
 			return item
 		end,
-		tab = function() local t = { width = 40 } function t.setOn() end return t end,
+		tab = function(_parent, text, _x, _y, onClick) -- (탭을 누르는 것 — 2026-11-19 「세계」 탭)
+			local t = { width = pixelText.Measure(tostring(text), "small") } -- (진짜 Ui.tab처럼 글의 폭 — 2026-11-27: 40으로 치면 6지역을 연 탭 여덟이 넘쳐(496 > 478) 진짜 화면(476)과 달리 줄인 탭 줄이 되었다)
+			function t.setOn(_, on) t.on = on end
+			hits["tab:" .. tostring(text)] = onClick
+			return t
+		end,
+		button = function(parent, text, _x, _y, _w, onClick) -- 단추(길찾기 — 2026-11-19)
+			local b = { frame = frame("Button", parent), text = text, enabled = true, click = onClick }
+			function b.setText(_, v) b.text = v end
+			function b.setEnabled(_, on) b.enabled = on end
+			table.insert(mapButtons, b)
+			return b
+		end,
+		field = function(parent) -- 글을 적는 칸(찾기 — 2026-11-19)
+			local box = frame("Field", parent)
+			box.Text = ""
+			function box:GetPropertyChangedSignal() return { Connect = function() end } end
+			return box
+		end,
 		hit = function(parent)
 			return { Activated = { Connect = function(_, fn) hits[parent.Name] = fn end }, MouseEnter = { Connect = function(_, fn) hits["enter:" .. parent.Name] = fn end }, MouseLeave = { Connect = function(_, fn) hits["leave:" .. parent.Name] = fn end } }
 		end,
@@ -741,12 +805,14 @@ do
 	local lastInput = Enum.UserInputType.MouseMovement
 	SERVICE("UserInputService", { GetLastInputType = function() return lastInput end })
 	MOCK("Client/lune/ui/kit", { part = function(parent, name) expect(typeof(name) == "string" and name ~= "", "퀘스트 표시의 부품 이름") return frame("Part", parent) end })
+	MOCK("Client/modules/ui/pixelText", pixelText) -- (2026-11-24: the window counts the lines of the route text with the real module - same as tests 132 / 161)
 	local MapWindow = req("Client/lune/ui/mapWindow")
 	local w, h = MapWindow.size()
 	expect(w == WM.ART_W + 12 + WM.SIDE_W and h == WM.ART_H + (if #WM.arted() > 1 then MapWindow.TAB_H else 0), ("창의 속 크기(%d x %d — 그림이 있는 지역이 둘 넘으면 위에 탭 줄)"):format(w, h))
 	expect(w + 36 <= 768 and h + 44 + 20 <= 432, "스마트폰의 화면 틀(768x432)에 들어간다")
 	local state = { scene = "town", level = 1, quests = {} }
-	local ctx = { scene = function() return state.scene end, me = function() return { level = state.level } end, quests = function() return state.quests end }
+	local ctx = { scene = function() return state.scene end, me = function() return { level = state.level } end, quests = function() return state.quests end,
+		navi = function() return state.navi end, setNavi = function(key) state.navi = if state.navi == key then nil else key end } -- (길찾기 — 2026-11-19 · 같은 것을 다시 누르면 끈다)
 	local view = MapWindow.build(frame("Body"), ctx, w, h)
 	-- 오른쪽 글 칸의 글들: 만든 차례(지역 이름 · 레벨 · 장소 이름 · 갈래 · 포탈 · 몬스터 머리 · 몬스터 · 주민 머리 · 주민 · … · 가는 길의 제목 · 길)
 	local function sideName(): string
@@ -795,6 +861,111 @@ do
 	eq(sideLink(), "초승달 마을의 포탈로 간다", "어떻게 가는지 적힌다")
 	hits["HitName_r1bh"]()
 	eq(sideName(), "옛 은신처", "이름표를 눌러도 고른다")
+	-- 세계 보기(2026-11-19 사용자: "대륙단위로 가시성이 좋게 보여야하고 현재 내가 어디에있는지"): 「세계」 탭 → 열린 지역이 모두 칸으로 · 칸을 누르면 그 지역의 지도
+	if not LANG_SWEEP then -- (the English sweep narrows the tab row: these steps press region tabs)
+		expect(hits["tab:세계"] ~= nil, "「세계」 탭이 있다")
+		hits["tab:세계"]()
+		for _, id in WM.worldRegions() do
+			expect(hits["Hit_" .. id] ~= nil, "세계 보기: 누를 수 있는 지역 칸 " .. id)
+		end
+		eq(sideName(), WM.region("r1").name, "세계 보기: 오른쪽 글 칸은 내가 있는 지역")
+		hits["enter:Hit_r3"]()
+		eq(sideName(), WM.region("r3").name, "세계 보기: 마우스를 올리면 그 지역의 글")
+		hits["leave:Hit_r3"]()
+		eq(sideName(), WM.region("r1").name, "세계 보기: 벗어나면 내가 있는 지역으로")
+		hits["Hit_r2"]()
+		local first = D.regions.r2.nodes[1]
+		expect(hits["Hit_" .. first.id] ~= nil, "세계 보기: 지역 칸을 누르면 그 지역의 지도가 열린다")
+		-- 찾기: 몬스터의 이름으로 그 맵을 찾아 누르면 그 지역 · 그 장소
+		local mob = nil
+		for _, n in D.regions.r3.nodes do
+			mob = mob or WM.mobNames(n)[1]
+		end
+		expect(mob ~= nil, "3지역에 몬스터가 있는 장소가 있다")
+		local res = WM.search(mob)
+		expect(#res >= 1 and #res <= WM.SEARCH_CAP, "찾기: 줄은 하나에서 일곱까지")
+		local found = view.find(mob)
+		expect(found ~= nil and hits["Found1"] ~= nil, "찾기: " .. tostring(mob) .. " — 줄이 나온다")
+		hits["Found1"]()
+		eq(sideName(), WM.node(res[1].region, res[1].node).name, "찾기: 줄을 누르면 그 장소")
+		expect(view.find("   ") == nil, "찾기: 빈 글이면 줄이 없다")
+		expect(#WM.search("zzzz없는이름") == 0, "찾기: 없는 이름이면 빈 표")
+		hits["tab:" .. WM.region("r1").name]()
+		hits["HitName_r1bh"]()
+		eq(sideName(), "옛 은신처", "지역의 탭으로 돌아와 다시 고른다")
+		-- 그림 위의 이름표(WM.worldPlates): 그림 밖으로 나가지 않고 · 같은 높이의 것끼리 겹치지 않는다(영문의 긴 이름 — 화롯골 110점 · 만월성 100점이 88점 떨어져 있다)
+		do
+			local list = { { id = "r3", cx = 245, top = 91, w = 110, h = 26 }, { id = "r4", cx = 333, top = 94, w = 100, h = 26 }, { id = "r5", cx = 323, top = 209, w = 90, h = 26 }, { id = "r1", cx = 20, top = 101, w = 80, h = 26 } }
+			local x = WM.worldPlates(list, 384)
+			for _, p in list do
+				expect(x[p.id] >= WM.PLATE_GAP and x[p.id] + p.w <= 384 - WM.PLATE_GAP, ("이름표 %s가 그림 안에 있다(%d ~ %d)"):format(p.id, x[p.id], x[p.id] + p.w))
+			end
+			expect(x.r3 + 110 + WM.PLATE_GAP <= x.r4, ("같은 높이의 두 이름표가 겹치지 않는다(r3 %d ~ %d · r4 %d ~)"):format(x.r3, x.r3 + 110, x.r4))
+			eq(x.r5, 323 - 45, "높이가 다른 이름표는 밀리지 않는다(풍경의 아래 가운데)")
+			eq(x.r1, WM.PLATE_GAP, "왼쪽 끝에 걸리면 그림 안으로")
+		end
+		-- 대륙의 그림이 있을 때(2026-11-19 — WM.worldArt · 그림의 번호가 있을 때)의 세계 보기: 지역마다 그림 위의 자리에 누르는 칸 · 누르면 그 지역의 지도(자료와 그림 번호를 잠깐 넣어 본다)
+		do
+			local ASSETS2 = req("ReplicatedStorage/shared/lune/data/assets.generated")
+			local hadWorld, hadImg = D.world, ASSETS2["worldmap_world.png"]
+			D.world = { img = "worldmap_world.png", zone = { 64, 40 }, spots = {} }
+			for i, id in WM.worldRegions() do
+				D.world.spots[id] = { 40 + i * 40, 60 + (i % 2) * 100 }
+			end
+			ASSETS2["worldmap_world.png"] = "rbxassetid://1"
+			for key in hits do
+				if string.sub(key, 1, 5) == "Hit_r" or key == "Hit_city" or key == "Hit_sea" then
+					hits[key] = nil
+				end
+			end
+			hits["tab:" .. WM.WORLD.words.title]()
+			for _, id in WM.worldRegions() do
+				expect(hits["Hit_" .. id] ~= nil, "world art: region zone " .. id)
+			end
+			hits["enter:Hit_r4"]()
+			eq(sideName(), WM.region("r4").name, "world art: hovering a zone shows that region")
+			hits["leave:Hit_r4"]()
+			hits["Hit_r3"]()
+			expect(hits["Hit_" .. D.regions.r3.nodes[1].id] ~= nil, "world art: a zone opens that region's map")
+			D.world, ASSETS2["worldmap_world.png"] = hadWorld, hadImg
+			hits["tab:" .. WM.region("r1").name]()
+			hits["HitName_r1bh"]()
+		end
+	end
+	-- 길찾기(2026-11-19): 고른 장소로 길찾기를 켜고 끈다 · 내가 있는 장소에서는 단추가 없다 · 켜면 「가는 길」이 그 장소를 따른다
+	if not LANG_SWEEP then -- (the English sweep narrows the tab row: these steps press region tabs)
+		local nb = nil
+		for _, b in mapButtons do
+			if b.frame.Name == "Navi" then
+				nb = b
+			end
+		end
+		expect(nb ~= nil, "길찾기 단추가 있다")
+		if nb then
+			state.scene, state.navi = "r1cc", nil
+			view.refresh()
+			hits["Hit_r1cc"]()
+			eq(nb.frame.Visible, false, "내가 있는 장소: 길찾기 단추가 없다")
+			hits["Hit_town"]()
+			expect(nb.frame.Visible == true and nb.text == MapWindow.NAVI_ON, "다른 장소를 고르면 「길찾기」")
+			nb.click()
+			eq(state.navi, "map:town", "누르면 그 장소로 길찾기를 켠다")
+			eq(nb.text, MapWindow.NAVI_OFF, "켜져 있으면 「길찾기 끄기」")
+			local card = WM.goalCard(state.quests, state.level, state.scene, state.navi, nil)
+			expect(card ~= nil and string.find(card.title, "초승달 마을", 1, true) ~= nil and #card.route > 1, "「가는 길」이 고른 장소(초승달 마을)까지의 길이다")
+			local Navi = req("ReplicatedStorage/shared/lune/ui/navi")
+			local target = Navi.target("map:town", state.quests, state.level, nil)
+			expect(target ~= nil and target.scene == "town" and target.kind == "visit", "화살표의 목표 = 그 맵")
+			eq(Navi.target("map:no_such_scene", state.quests, state.level, nil), nil, "없는 맵이면 목표가 없다")
+			hits["Hit_out:city"]()
+			eq(nb.frame.Visible, false, "다른 지역으로 나가는 표시: 단추가 없다")
+			hits["Hit_town"]()
+			nb.click()
+			eq(state.navi, nil, "다시 누르면 끈다")
+			eq(nb.text, MapWindow.NAVI_ON, "글이 「길찾기」로 돌아온다")
+			hits["HitName_r1bh"]()
+		end
+	end
 	-- 마우스를 올리면 그곳의 글을 잠깐(2026-11-13 — 누르지 않아도) · 벗어나면 고른 곳으로 · 손가락은 아니다
 	hits["enter:Hit_town"]()
 	eq(sideName(), "초승달 마을", "마우스를 올리면 그곳의 글")
@@ -806,6 +977,23 @@ do
 	lastInput = Enum.UserInputType.Touch
 	hits["enter:Hit_town"]()
 	eq(sideName(), "옛 은신처", "손가락이면 바꾸지 않는다(누르기로만)")
+	-- 탭 줄(2026-11-19): 찾기 칸 앞까지 다 들어가면 지역마다 탭 하나 · 다 들어가지 않으면(영문의 긴 이름) 「세계」와 지금 보는 지역만 — 탭이 찾기 칸과 겹치지 않는다
+	if not LANG_SWEEP then -- (the English sweep narrows the tab row: these steps press region tabs)
+		expect(MapWindow.tabsEnd <= w - MapWindow.FIND_W, ("tab row ends before the find field (%d <= %d)"):format(MapWindow.tabsEnd, w - MapWindow.FIND_W))
+		local r1name, r2name = WM.region("r1").name, WM.region("r2").name
+		expect(hits["tab:" .. r1name] ~= nil and hits["tab:" .. r2name] ~= nil, "wide enough: one tab per region")
+		local wasFind = MapWindow.FIND_W
+		MapWindow.FIND_W = w - 60 -- (as if the names were long: the tabs no longer fit)
+		hits["tab:" .. r1name], hits["tab:" .. r2name] = nil, nil
+		state.scene = "r1cc"
+		local v2 = MapWindow.build(frame("Body2"), ctx, w, h)
+		v2.refresh()
+		expect(hits["tab:" .. r1name] ~= nil, "compact: the tab of the region on screen")
+		expect(hits["tab:" .. r2name] == nil, "compact: no tabs for the other regions (they are picked in the world view)")
+		expect(hits["tab:" .. WM.WORLD.words.title] ~= nil, "compact: the world tab stays")
+		v2.destroy()
+		MapWindow.FIND_W = wasFind
+	end
 	lastInput = Enum.UserInputType.MouseMovement
 	view.destroy()
 	-- 파티원(2026-10-18): 이 지역에 있는 파티원마다 그 장소 곁에 금빛 점 — 다른 지역 · 장소가 없는 맵의 사람은 그리지 않는다
@@ -822,4 +1010,174 @@ do
 	view2.refresh()
 	eq(partyDots, 2, "파티원이 맵을 옮기면 다시 그린다")
 	view2.destroy()
+
+	-- ---- English (2026-11-24): the window drawn in English - whichever place is picked, no text of the window is longer than its box
+	--  (the route under the region name, the resident list, the route to the quest - the window shortens them itself; the engine would cut the rest with "…") ----
+	if not LANG_SWEEP then
+		local Lang = req("ReplicatedStorage/shared/lune/lang")
+		Lang.set("en")
+		pixelText.SetTranslator(Lang.t)
+		ctx.party = nil
+		local over, nOver, looked, picks = {}, 0, 0, 0
+		local function sweep(tag)
+			for _, it in texts do
+				if it.shown and type(it.value) == "string" and it.value ~= "" and type(it.width) == "number" then
+					looked += 1
+					local n = #string.split(pixelText.Wrap(it.value, it.width, it.font), "\n")
+					local wide = it.lines == 1 and pixelText.Measure(it.value, it.font) > it.width
+					if (n > it.lines or wide) and not over[it.value] then
+						over[it.value] = tag
+						nOver += 1
+					end
+				end
+			end
+		end
+		for _, rid in WM.arted() do
+			local first = WM.region(rid).nodes[1]
+			state.scene, state.level, state.quests = first.scenes[1], 30, books[2]
+			table.clear(texts)
+			table.clear(hits)
+			local v = MapWindow.build(frame("BodyEn"), ctx, w, h)
+			v.refresh()
+			sweep(rid .. " opened")
+			for _, n in WM.region(rid).nodes do
+				local press = hits["Hit_" .. n.id]
+				if press then
+					press()
+					picks += 1
+					sweep(rid .. "/" .. n.id)
+				end
+			end
+			local world = hits["tab:" .. WM.WORLD.words.title]
+			if world then
+				world()
+				sweep(rid .. " world view")
+			end
+			v.destroy()
+		end
+		pixelText.SetTranslator(nil)
+		Lang.set("ko")
+		local list = {}
+		for value, tag in over do
+			table.insert(list, tag .. " => " .. value)
+		end
+		table.sort(list)
+		expect(picks > 60 and looked > 1000, ("English window: places pressed %d · texts looked at %d"):format(picks, looked))
+		eq(nOver, 0, "English window: no text is longer than its box - " .. table.concat(list, " | ", 1, math.min(#list, 12)))
+	end
+end
+
+-- (2026-11-19 night, found by drawing the window with the engine in Studio) the "you are here" tag of the world view must not sit on another region's name plate:
+--  it straddles the top edge of its cell (HERE_OUT) unless that spot overlaps a plate, then it moves inside the cell (HERE_IN)
+do
+	local MW = req("Client/lune/ui/mapWindow")
+	local WMx = req("ReplicatedStorage/shared/lune/ui/worldmap")
+	local plates = { { id = "up", cx = 100, top = 91, w = 60, h = 22 }, { id = "me", cx = 100, top = 158, w = 50, h = 22 } }
+	local px = { up = 70, me = 75 }
+	eq(MW.hereY(78, 117, 44, "me", plates, px), MW.HERE_IN, "tag at y 110..124 overlaps the plate above (91..113): inside")
+	eq(MW.hereY(78, 130, 44, "me", plates, px), MW.HERE_OUT, "far enough below the plate: on the edge")
+	eq(MW.hereY(200, 117, 44, "me", plates, px), MW.HERE_OUT, "no horizontal overlap: on the edge")
+	eq(MW.hereY(78, 165, 44, "me", plates, px), MW.HERE_OUT, "its own plate never pushes it")
+	-- with the real continent art: whichever open region I am in, the tag never overlaps another region's plate
+	local WA = WMx.worldArt()
+	if WA then
+		local T = { w = WA.zone[1], h = WA.zone[2] }
+		local list = {}
+		for _, id in WMx.worldRegions() do
+			local sp = WA.spots[id]
+			if sp then
+				table.insert(list, { id = id, cx = sp[1], top = math.floor(sp[2] - T.h / 2) + T.h + 1, w = 70, h = WMx.WORLD.plateH - 2 }) -- (70 = a wide plate)
+			end
+		end
+		local plateX = WMx.worldPlates(list, MW.ART_W)
+		local tw = 44
+		for _, p in list do
+			local sp = WA.spots[p.id]
+			local tx, ty = math.floor(sp[1] - T.w / 2), math.floor(sp[2] - T.h / 2)
+			local x = tx + math.floor((T.w - tw) / 2)
+			local y = ty + MW.hereY(x, ty, tw, p.id, list, plateX)
+			for _, q in list do
+				if q.id ~= p.id then
+					local qx = plateX[q.id]
+					local hit = x < qx + q.w and qx < x + tw and y < q.top + q.h and q.top < y + MW.HERE_H
+					expect(not hit, ("here tag of %s does not overlap the plate of %s"):format(p.id, q.id))
+				end
+			end
+		end
+	end
+end
+
+-- ---- English map plates (2026-11-24): every place label fits the 88-dot plate in English - by its own name or by the map-only short name ("@map name" in the dictionary) ----
+do
+	local Lang = req("ReplicatedStorage/shared/lune/lang")
+	Lang.set("en")
+	local long, shortUsed, bad = 0, 0, {}
+	local function check(label)
+		local shown = Lang.t(label)
+		if pixelText.Measure(shown, "small") > 88 then
+			long += 1
+			local short = Lang.t("@map " .. label)
+			if Lang.hasHangul(short) or pixelText.Measure(short, "small") > 88 then
+				table.insert(bad, label .. " => " .. shown)
+			else
+				shortUsed += 1
+			end
+		end
+	end
+	for _, rid in D.order do
+		check(D.regions[rid].name)
+		for _, n in D.regions[rid].nodes do
+			check(n.label)
+		end
+	end
+	Lang.set("ko")
+	table.sort(bad)
+	expect(long >= 30, "English: some place names are longer than the plate - " .. long)
+	eq(#bad, 0, "English: every long place name has a short map label that fits - " .. table.concat(bad, " | "))
+	eq(shortUsed, long, "English: short labels used for all long names")
+end
+
+-- ---- English world view (2026-11-24): the route line under the region name (one line, SIDE_W) - fitted by WM.routeFit, the destination always stays ----
+do
+	local Lang = req("ReplicatedStorage/shared/lune/lang")
+	local SIDE_W = WM.SIDE_W
+	local function run(code)
+		Lang.set(code)
+		local seen, over, plain, lost = 0, 0, 0, 0
+		for _, from in D.order do
+			for _, n in D.regions[from].nodes do
+				for _, rid in D.order do
+					local info = WM.worldCard(rid, 100, n.scenes[1])
+					if info.linkRoute then
+						seen += 1
+						if pixelText.Measure(Lang.t(info.link), "small") > SIDE_W then
+							plain += 1
+						end
+						local shown = WM.routeFit(info.linkRoute, function(t)
+							return pixelText.Measure(Lang.t(t), "small") <= SIDE_W
+						end)
+						if pixelText.Measure(Lang.t(shown), "small") > SIDE_W then
+							over += 1
+						end
+						local last = info.linkRoute[#info.linkRoute]
+						local goal = WM.node(last.region, last.node).label
+						if string.sub(shown, -#goal) ~= goal then
+							lost += 1
+						end
+					end
+				end
+			end
+		end
+		Lang.set("ko")
+		return seen, over, plain, lost
+	end
+	local seen, over, plain, lost = run("en")
+	expect(seen > 500, "English world view: routes looked at - " .. seen)
+	expect(plain > 0, "English world view: the plain route text is longer than the line somewhere - " .. plain)
+	eq(over, 0, "English world view: the fitted route line fits one line")
+	eq(lost, 0, "English world view: the destination stays at the end")
+	local _, koOver, koPlain, koLost = run("ko")
+	eq(koOver, 0, "Korean world view: the route line fits one line")
+	eq(koLost, 0, "Korean world view: the destination stays at the end")
+	print(("world view route line: en plain over %d of %d · ko plain over %d"):format(plain, seen, koPlain))
 end

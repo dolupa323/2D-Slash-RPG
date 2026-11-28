@@ -221,6 +221,24 @@ for _, id in ids do
 	end
 end
 eq(Bag.count(s1.hero, "etc_fh_heart"), 1, "보상의 방에서 거인의 심장핵 하나가 가방에")
+-- ⑥ 검은 심장의 잔재 = 하드 격파만 최초 격파로 센다(2026-11-27 사용자 "잔재 최초클 보상은 하드야 하드최초클임")
+do
+	local FD = Weekly.boss("firstdragon")
+	eq(FD.first.mode, "hard", "잔재의 최초 격파 = 하드만")
+	Reveal.at.firstdragon = Reveal.clock() - 1
+	World.firstClear(FD, { s1 }, "normal")
+	run(0.4)
+	expect(world.firstClear_firstdragon == nil or #world.firstClear_firstdragon == 0, "노말 격파는 세지 않는다")
+	expect(not (s1.hero.titles and s1.hero.titles.fc_firstdragon), "(노말로는 칭호도 없다)")
+	World.firstClear(FD, { s1 }, "hard")
+	run(0.4)
+	local r = world.firstClear_firstdragon
+	expect(r ~= nil and #r == 1, "하드 격파는 최초 격파 한 파티로 적혔다")
+	expect(s1.hero.titles and s1.hero.titles.fc_firstdragon, "그 자리에서 칭호 「검은 심장의 처단자」")
+	local f2 = lastOf(p1, "FirstClear")
+	expect(f2 ~= nil and f2[1].mode == "hard" and f2[1].boss == "검은 심장의 잔재", "알림에 mode hard(화면은 「하드 검은 심장의 잔재」)")
+	World.firstClear(B, { s1 }, "hard") -- (mode가 없는 보스 = 용암 거인은 난이도를 보지 않는다 — 이미 적힌 사람이라 더 적히지는 않는다)
+end
 local _ = Items
 local __ = RS
 local ___ = claims

@@ -1,0 +1,141 @@
+-- 이벤트 창의 셈(공방 js/lune/design/winter.js의 EVENT_TAB — 2026-11-24).
+--  사용자: "이벤트 탭도 만들고 이벤트 탭에서 이벤트 기간이랑 이런거 좀 볼수있게 배너형식으로도 만들어서 넣고 , 누르면 이벤트 ui 로 연결되게 하고 ,
+--   카운트 다운이랑 , 겨울이벤트 다 만들어서 넣으면된다. 공개만 각각 일시가 되면 공개되게 하면되는거야"
+--  이벤트마다 기간(spans — 이름 · 시작하는 날 · 끝나는 날)이 하나 이상. 배너는 첫 기간이 시작하는 날 0시(한국 시간)부터 마지막 기간이 끝나는 날의 끝까지만 보인다.
+--  화면을 모르는 셈 — 창(client ui/eventWindow.luau) · 시험이 같이 쓴다.
+local D = require(script.Parent.Parent.data["winter.generated"]).tab
+
+local EventTab = {}
+EventTab.DATA = D
+EventTab.WORDS = D.words
+EventTab.clock = os.time -- (the automatic tests replace it)
+
+-- [연, 월, 일]의 날 번호(1970-01-01 = 0) — os.time(표)는 컴퓨터의 시간대를 타서 쓰지 않는다(sim/countdown.luau와 같은 셈)
+local function civil(y: number, m: number, d: number): number
+	if m <= 2 then
+		y -= 1
+	end
+	local era = math.floor(y / 400)
+	local yoe = y - era * 400
+	local doy = math.floor((153 * (m + (if m > 2 then -3 else 9)) + 2) / 5) + d - 1
+	local doe = yoe * 365 + math.floor(yoe / 4) - math.floor(yoe / 100) + doy
+	return era * 146097 + doe - 719468
+end
+
+-- [연, 월, 일]의 날 번호(한국 시간의 날)
+function EventTab.dayAt(ymd): number
+	return civil(ymd[1], ymd[2], ymd[3])
+end
+
+-- 지금의 날 번호(한국 시간의 자정마다 하나씩)
+function EventTab.dayOf(now: number): number
+	return math.floor((now + D.tz * 3600) / 86400)
+end
+
+-- 그 이벤트의 지금: 보이지 않으면 nil.
+--  { def = 이벤트, span = 지금의 기간의 차례(기간들 사이의 빈 날이면 nil) , left = 그 기간이 끝나는 날까지 남은 날(오늘이 마지막 날이면 0) ·
+--    next = 다음에 시작하는 기간의 차례(빈 날일 때) · wait = 그때까지 남은 날 }
+function EventTab.state(e, now: number?)
+	local day = EventTab.dayOf(now or EventTab.clock())
+	local first, last = EventTab.dayAt(e.spans[1].from), EventTab.dayAt(e.spans[#e.spans].to)
+	if day < first or day > last then
+		return nil
+	end
+	for k, sp in e.spans do
+		local a, b = EventTab.dayAt(sp.from), EventTab.dayAt(sp.to)
+		if day >= a and day <= b then
+			return { def = e, span = k, left = b - day }
+		elseif day < a then
+			return { def = e, next = k, wait = a - day }
+		end
+	end
+	return nil
+end
+
+-- 지금 보이는 이벤트들(설계의 차례대로)
+function EventTab.list(now: number?): { any }
+	local out = {}
+	for _, e in D.list do
+		local st = EventTab.state(e, now)
+		if st then
+			table.insert(out, st)
+		end
+	end
+	return out
+end
+
+-- Studio에서만 쓰는 미리 보기(서버 world.luau · 화면 boot.luau가 Studio일 때만 부른다 — 게임에서는 불리지 않는다):
+--  text = "2026-12-05" 꼴의 날짜면 이벤트 창 · 겨울 카운트다운 · 겨울 이벤트의 시계를 그 날 정오(한국 시간)부터 흐르게 한다 → 옮긴 초(날짜가 아니면 nil — 아무것도 바꾸지 않는다)
+function EventTab.previewDate(text: any): number?
+	if typeof(text) ~= "string" then
+		return nil
+	end
+	local y, m, d = string.match(text, "^(%d%d%d%d)%-(%d%d?)%-(%d%d?)$")
+	if not y then
+		return nil
+	end
+	local shift = civil(tonumber(y) :: number, tonumber(m) :: number, tonumber(d) :: number) * 86400 - D.tz * 3600 + 12 * 3600 - os.time()
+	local function clock(): number
+		return os.time() + shift
+	end
+	EventTab.clock = clock
+	require(script.Parent.countdown).clock = clock
+	require(script.Parent.winter).clock = clock
+	return shift
+end
+
+-- 관리자의 이벤트 미리 보기(2026-11-24 밤): 그 날짜(글 "2026-12-03")의 낮 12시(한국 시간)가 지금이 되는 shift(초) — 꼴이 아니면 nil
+function EventTab.shiftOf(text: any): number?
+	if typeof(text) ~= "string" then
+		return nil
+	end
+	local y, m, d = string.match(text, "^(%d%d%d%d)%-(%d%d?)%-(%d%d?)$")
+	local mn, dn = tonumber(m) or 0, tonumber(d) or 0
+	if not y or mn < 1 or mn > 12 or dn < 1 or dn > 31 then
+		return nil
+	end
+	return civil(tonumber(y) :: number, tonumber(m) :: number, tonumber(d) :: number) * 86400 - D.tz * 3600 + 12 * 3600 - os.time()
+end
+-- (화면만 부른다 — 화면은 한 사람의 것이다. 서버는 기록의 shift를 쓴다) 세 시계를 shift초만큼 옮긴다 · nil이면 제자리로
+function EventTab.shiftClock(shift: number?)
+	local clock = os.time
+	if typeof(shift) == "number" and shift ~= 0 then
+		clock = function(): number
+			return os.time() + shift
+		end
+	end
+	EventTab.clock = clock
+	require(script.Parent.countdown).clock = clock
+	require(script.Parent.winter).clock = clock
+end
+-- 미리 볼 만한 날짜들(이벤트의 기간마다 첫날 · 마지막 날 — 차례대로 · 겹치는 것은 하나): { { y, m, d } … }
+function EventTab.keyDates()
+	local seen, list = {}, {}
+	for _, e in D.list do
+		for _, sp in e.spans do
+			for _, day in { sp.from, sp.to } do
+				local k = day[1] * 10000 + day[2] * 100 + day[3]
+				if not seen[k] then
+					seen[k] = true
+					table.insert(list, { day[1], day[2], day[3], k = k })
+				end
+			end
+		end
+	end
+	table.sort(list, function(x, y)
+		return x.k < y.k
+	end)
+	return list
+end
+
+-- 그 이름표의 이벤트
+function EventTab.find(id: string)
+	for _, e in D.list do
+		if e.id == id then
+			return e
+		end
+	end
+	return nil
+end
+
+return EventTab

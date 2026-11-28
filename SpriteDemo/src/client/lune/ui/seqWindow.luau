@@ -12,6 +12,7 @@ local Items = require(lune.sim.items)
 local Format = require(lune.ui.format)
 local Seq = require(lune.sim.sequence)
 local Quick = require(lune.ui.quick)
+local Kit = require(lune.sim.kit)
 local Ui = require(script.Parent.ui)
 
 local C = Ui.COLOR
@@ -31,7 +32,15 @@ for _, c in CLASSES.classes do
 	end
 end
 
+-- mooni's two faces (2026-11-25): [face tag] = its own line (name · type · text) - an entry is drawn as the face that is the buff (sim/sequence.luau Seq.shown)
+local FACE = {}
+for _, c in CLASSES.classes do
+	for _, f in c.faces or {} do
+		FACE[f.id] = f
+	end
+end
 local SeqWindow = {}
+SeqWindow.DIM = 0.6 -- an entry the current mode skips is drawn this much see-through
 
 function SeqWindow.size(): (number, number)
 	return SQ.w, H
@@ -82,6 +91,28 @@ function SeqWindow.build(body: Frame, ctx, w: number, h: number)
 
 	local function listOf(me, kd: string, k: number): { string }
 		return (me and me.seqs and me.seqs[kd] and me.seqs[kd][k]) or {}
+	end
+	-- the hero as the sequence rules read it
+	local function heroOf(me)
+		return { class = me.class, skills = me.skills or {}, kit = me.kit or { on = false } }
+	end
+	-- an entry's picture and whether the current mode skips it (items · other classes: the tag itself, never skipped)
+	local function lookOf(me, kd: string, id: string): (string, boolean)
+		if kd ~= "skill" or not me then
+			return picOf(id), false
+		end
+		local hh = heroOf(me)
+		local grace = Kit.grace(hh)
+		return Quick.skillPic(Seq.shown(hh, id, grace)), Seq.useNow(hh, id, grace) == nil -- (skillPic = that tag's own picture - Quick.pic would turn it to the current mode's face again)
+	end
+	local function setLook(pic: ImageLabel, me, kd: string, id: string?)
+		if not id then
+			Ui.setPic(pic, nil)
+			return
+		end
+		local name, skipped = lookOf(me, kd, id)
+		Ui.setPic(pic, name)
+		pic.ImageTransparency = if skipped then SeqWindow.DIM else 0
 	end
 	local function send(k: number, list: { string })
 		ctx.send("Sequence", kind, k, list)
@@ -162,8 +193,8 @@ function SeqWindow.build(body: Frame, ctx, w: number, h: number)
 	local note = Ui.text(body, "", 0, Y.cands, w, { color = C.off }) -- 넣을 것이 없을 때
 	-- 설명 칸: 이름(금빛) · 갈래(오른쪽) · 설명 두 줄
 	Ui.box(body, 0, Y.info - 6, w, 1, C.line)
-	local infoName = Ui.text(body, "", 0, Y.info, w - 100, { font = "body", color = C.gold })
-	local infoTag = Ui.text(body, "", w - 100, Y.info + 2, 100, { color = C.dim, align = "right" })
+	local infoName = Ui.text(body, "", 0, Y.info, w - SQ.tagW, { font = "body", color = C.gold })
+	local infoTag = Ui.text(body, "", w - SQ.tagW, Y.info + 2, SQ.tagW, { color = C.dim, align = "right" })
 	local infoText = Ui.text(body, "", 0, Y.info + 18, w, { color = C.text, lines = 2, line = Ui.M.smallLine })
 	local quickAt = Ui.text(body, "", 0, h - Ui.M.small - 18, w, { color = C.dim })
 	Ui.text(body, SQ.hint, 0, h - Ui.M.small - 2, w, { color = C.dim })
@@ -209,6 +240,7 @@ function SeqWindow.build(body: Frame, ctx, w: number, h: number)
 		local me = last
 		local what = hover or tapped
 		local title, tag, text, tone = "", "", SQ.info, C.dim
+		local tagTone = C.dim
 		if full then
 			text, tone = Format.fill(SQ.full, { max = Seq.SIZE[kind] }), C.red
 		elseif what and string.sub(what, 1, 5) == "chip:" then
@@ -217,7 +249,12 @@ function SeqWindow.build(body: Frame, ctx, w: number, h: number)
 			local names = {}
 			for _, id in list do
 				local g = Items.goods(id)
-				table.insert(names, if g then g.name elseif SKILL[id] then SKILL[id].name else id)
+				local shownSk = SKILL[id]
+				if me and kind == "skill" and shownSk then
+					local hh = heroOf(me)
+					shownSk = FACE[Seq.shown(hh, id, Kit.grace(hh))] or shownSk
+				end
+				table.insert(names, if g then g.name elseif shownSk then shownSk.name else id)
 			end
 			title, tag = Seq.name(kind, k), Format.fill(SQ.count, { n = #list, max = Seq.SIZE[kind] })
 			text, tone = if #names > 0 then table.concat(names, " → ") else SQ.blank, if #names > 0 then C.text else C.dim
@@ -228,12 +265,22 @@ function SeqWindow.build(body: Frame, ctx, w: number, h: number)
 				title, tag, text, tone = g.name, SQ.item, g.text or "", C.text
 			elseif sk then
 				local lv = me and me.skills and me.skills[what] or 0
-				local typeName = CLASSES.types and CLASSES.types[sk.type] or ""
+				-- mooni's two faces: the name · text of the face that is the buff + which mode casts it (gold while the current mode skips it)
+				local only, skipped = nil, false
+				if me and kind == "skill" then
+					local hh = heroOf(me)
+					local grace = Kit.grace(hh)
+					sk = FACE[Seq.shown(hh, what, grace)] or sk
+					only, skipped = Seq.only(hh, what), Seq.useNow(hh, what, grace) == nil
+				end
+				local typeName = if only then SQ.only[only] else (CLASSES.types and CLASSES.types[sk.type] or "")
 				title, tag, text, tone = sk.name, if lv > 0 then ("%s · Lv.%d"):format(typeName, lv) else typeName, sk.text or "", C.text
+				tagTone = if skipped then C.gold else C.dim
 			end
 		end
 		infoName:set(title)
 		infoTag:set(tag)
+		infoTag:color(tagTone)
 		infoText:set(text)
 		infoText:color(tone)
 	end
@@ -256,7 +303,7 @@ function SeqWindow.build(body: Frame, ctx, w: number, h: number)
 			c.num:show(on)
 			if on then
 				local list = listOf(me, kind, i)
-				Ui.setPic(c.pic, if list[1] then picOf(list[1]) else "menu_skill")
+				Ui.setPic(c.pic, if list[1] then (lookOf(me, kind, list[1])) else "menu_skill")
 				c.slot:setOn(i == k)
 				c.num:color(if i == k then C.accent else C.dim)
 			else
@@ -271,12 +318,12 @@ function SeqWindow.build(body: Frame, ctx, w: number, h: number)
 			c.slot.frame.Visible = on
 			c.hit.Visible = on
 			if on then
-				Ui.setPic(c.pic, if list[j] then picOf(list[j]) else nil)
+				setLook(c.pic, me, kind, list[j])
 			else
 				c.pic.Visible = false
 			end
 		end
-		local ids = Seq.candidates({ class = me.class, skills = me.skills }, kind)
+		local ids = Seq.candidates(heroOf(me), kind)
 		pickLabel:set(SQ.pick[kind])
 		for i = 1, math.max(#ids, #cands) do
 			local id = ids[i]
@@ -284,7 +331,7 @@ function SeqWindow.build(body: Frame, ctx, w: number, h: number)
 				local cc = candCell(i)
 				candIds[i] = id
 				cc.slot.frame.Visible = true
-				Ui.setPic(cc.pic, picOf(id))
+				setLook(cc.pic, me, kind, id)
 				cc.slot:setOn(table.find(list, id) ~= nil)
 			elseif cands[i] then
 				candIds[i] = nil

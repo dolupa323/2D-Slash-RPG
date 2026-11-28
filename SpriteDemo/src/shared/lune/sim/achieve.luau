@@ -7,6 +7,7 @@ local data = script.Parent.Parent.data
 local D = require(data["achieve.generated"])
 local SCENES = require(data["scenes.generated"])
 local ATT = require(data["attend.generated"])
+local COMBAT = require(data["combat.generated"]) -- 주간 보스의 방을 「모든 맵」에서 뺀다(2026-11-14)
 local Quests = require(script.Parent.quests)
 local Gift = require(script.Parent.gift)
 
@@ -23,6 +24,18 @@ Achieve.COUNTS = { kill = true, partyKill = true, craft = true, dismantle = true
 
 -- 지역의 맵(들를 곳 — 그 지역의 바깥 맵 · 실내와 꿈은 빼고)과 몬스터의 종류(그 지역 장면의 몬스터 · 꿈의 수련 인형은 빼고) — 장면 자료의 region으로 센다
 Achieve.REGION = {} :: { [string]: { maps: { string }, kinds: { string }, mapSet: { [string]: boolean }, kindSet: { [string]: boolean } } }
+-- 주간 보스의 방인가(보스의 문으로만 들어간다 — 맵의 문으로 이어지지 않는다 · 관리자만인 보스도 있다): 「모든 맵」 업적이 세지 않는다(2026-11-14 쌍둥이 수문장 · 종지기의 방이
+--  만월성에 생기며 「만월성을 걸은 발」을 깰 수 없게 될 뻔했다 — 시험 161)
+local function weekRoom(sc): boolean
+	for _, b in sc.bosses or {} do
+		local d = COMBAT.mobs[b.kind]
+		if d and d.story and d.story.week then
+			return true
+		end
+	end
+	return false
+end
+
 local function regionOf(r: string)
 	local got = Achieve.REGION[r]
 	if got then
@@ -31,7 +44,9 @@ local function regionOf(r: string)
 	local maps, kinds, mapSet, kindSet = {}, {}, {}, {}
 	for key, sc in SCENES.scenes do
 		if sc.region == r and key ~= "dream" then
-			if not sc.indoor then
+			-- (2026-11-21 플레이어 "14개 지역 다 돌아다녀도 안깨져요": 퀘스트를 하는 동안에만 들어가는 이야기 방(sc.story — 윤슬 호수의 「기억 속 싸움터」: 각성 퀘스트 「계승의 시련」의 문)도 세고 있었다 —
+			--  그 퀘스트를 받지 못하거나 이미 끝낸 사람은 들어갈 수 없어 「호수를 걸은 발」이 13/14에서 멈췄다. 세지 않는다(몬스터의 종류에서 그런 방을 뺀 것과 같은 까닭 — 아래 2026-10-26))
+			if not sc.indoor and not weekRoom(sc) and not sc.story then
 				table.insert(maps, key)
 				mapSet[key] = true
 			end

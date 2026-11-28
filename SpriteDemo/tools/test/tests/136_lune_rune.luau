@@ -6,7 +6,9 @@ local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
 local R, B = Rune.DATA.rune, Rune.DATA.bait
 
 -- ① 설계의 숫자(메이플과 같은 것: 15분 · 넷 · 3초 · +100% 3분 · 50/70/90/100%)
-eq(R.appear, 900, "룬은 그 맵에서 15분 사냥하면 나온다")
+--  2026-11-16(사용자: "룬 관련 모든 문제를 확인하고 정상화 시켜야해"): 룬은 사람마다 자기 룬 — 맵의 룬(appear) · 가호(guard)의 숫자는 없다
+eq(R.own, 900, "내 룬은 룬을 푼 뒤 15분 사냥하면 나온다")
+expect(R.appear == nil and R.guard == nil, "맵의 룬 · 가호의 숫자는 없다(사람마다 자기 룬)")
 eq(R.keys, 4, "화살표 넷")
 eq(R.retry, 3, "틀리면 3초 뒤 다시")
 eq(R.buff.xp, 1, "해방하면 경험치 +100%")
@@ -14,88 +16,91 @@ eq(R.buff.time, 180, "3분")
 eq(R.cooldown, 900, "다음 룬까지 15분")
 eq(table.concat(R.curse.cut, ","), "0.5,0.7,0.9,1", "저주 50 · 70 · 90 · 100%")
 
--- ② 나오기: 사냥이 이어진 지 appear초 — 끊기면(B.hunt.window초 넘게 처치 없음) 다시 잰다
-local m = Rune.newMap()
-local spot = function()
-	return 100, 160
-end
-local t = 1000
-Rune.onKill(m, t)
-for s = 1, R.appear - 1, 60 do
-	Rune.onKill(m, t + s)
-end
-expect(not Rune.tick(m, t + R.appear - 1, spot), "15분이 되기 전에는 나오지 않는다")
-Rune.onKill(m, t + R.appear)
-expect(Rune.tick(m, t + R.appear, spot), "15분 이어서 사냥하면 나온다")
-expect(m.rune ~= nil and m.rune.x == 100 and m.rune.y == 160, "몬스터가 서는 자리에")
-local m2 = Rune.newMap()
-Rune.onKill(m2, 0)
-Rune.onKill(m2, 500)
-Rune.onKill(m2, 500 + B.hunt.window + 1) -- 끊겼다
-expect(not Rune.tick(m2, 1000, spot), "사냥이 끊기면 처음부터 다시 잰다")
-
--- ③ 저주: 나온 뒤 after초부터 1단계 · every초마다
-local born = m.rune.born
-eq(Rune.stage(m, born + R.curse.after - 1), 0, "5분 전에는 저주가 없다")
-eq(Rune.stage(m, born + R.curse.after), 1, "5분이면 1단계")
-eq(Rune.stage(m, born + R.curse.after + R.curse.every), 2, "다시 5분이면 2단계")
-eq(Rune.stage(m, born + R.curse.after + R.curse.every * 9), #R.curse.cut, "가장 높은 단계에서 멈춘다")
+-- ② 내 시계: 룬을 푼 뒤 사냥한 초 h — own초가 되면 내 룬이 나올 때
 local p = Rune.newPlayer()
-eq(Rune.cutFor(m, p, born + R.curse.after), 0.5, "1단계 = 50% 덜")
+Rune.hunted(p, R.own - 1)
+expect(not Rune.due(p), "15분이 되기 전에는 나오지 않는다")
+Rune.hunted(p, 1)
+expect(Rune.due(p), "15분 사냥하면 내 룬이 나올 때")
+eq(Rune.stageFor(p), 0, "막 나왔을 때는 저주가 없다")
 
--- ④ 해방: 멀면 못 한다 · 화살표는 서버가 고른다 · 틀리면 3초 · 맞으면 룬이 사라지고 저주가 풀린다
-local now = born + R.curse.after + 10
-local arrows, why = Rune.start(m, p, now, 300, 160, function(n)
+-- ③ 저주: 내 룬을 두고 after초 더 사냥하면 1단계 · every초마다 — 따로 세는 초가 없다(시계 h 하나)
+Rune.hunted(p, R.curse.after - 1)
+eq(Rune.stageFor(p), 0, "5분 전에는 저주가 없다")
+Rune.hunted(p, 1)
+eq(Rune.stageFor(p), 1, "룬을 두고 5분 사냥하면 1단계")
+eq(Rune.cutFor(p), 0.5, "1단계 = 50% 덜")
+Rune.hunted(p, R.curse.every)
+eq(Rune.stageFor(p), 2, "다시 5분이면 2단계")
+Rune.hunted(p, 1e6)
+eq(Rune.stageFor(p), #R.curse.cut, "가장 높은 단계에서 멈춘다")
+eq(p.h, Rune.H_MAX, "시계는 한도에서 멈춘다(저장하는 수가 끝없이 커지지 않는다)")
+eq(Rune.stageOf(-5), 0, "아직 룬이 나올 때가 아니면 0")
+
+-- ④ 해방: 내 룬이 선 맵에서만 · 멀면 못 한다 · 화살표는 서버가 고른다 · 틀리면 3초 · 맞으면 시계 0(저주도 풀린다)
+p = Rune.newPlayer()
+p.h = R.own + R.curse.after + 10 -- (저주 1단계)
+local now = 5000
+local arrows, why = Rune.start(p, now, "A", 100, 160, function()
+	return 1
+end)
+expect(arrows == nil and why == "none", "내 룬이 놓이지 않았으면 풀 것이 없다")
+Rune.place(p, "A", 100, 160)
+arrows, why = Rune.start(p, now, "B", 100, 160, function()
+	return 1
+end)
+expect(arrows == nil and why == "none", "다른 맵(채널의 방)에서는 풀 수 없다 — 내 룬은 그 맵에 놓여 있다")
+arrows, why = Rune.start(p, now, "A", 300, 160, function()
 	return 1
 end)
 expect(arrows == nil and why == "far", "멀면 시작하지 못한다")
-arrows = Rune.start(m, p, now, 105, 160, function(n)
+arrows = Rune.start(p, now, "A", 105, 160, function(n)
 	return ((now % n) + 1)
 end)
 expect(arrows ~= nil and #arrows == R.keys, "화살표 넷을 받는다")
 local wrong = table.clone(arrows)
 wrong[1] = if wrong[1] == "up" then "down" else "up"
-eq(Rune.answer(m, p, wrong, now + 1), "wrong", "틀리면 wrong")
-local a2, why2 = Rune.start(m, p, now + 2, 105, 160, function()
+eq(Rune.answer(p, wrong, now + 1), "wrong", "틀리면 wrong")
+eq(Rune.stageFor(p), 1, "틀리면 저주는 그대로")
+local a2, why2 = Rune.start(p, now + 2, "A", 105, 160, function()
 	return 1
 end)
 expect(a2 == nil and why2 == "wait", "틀린 뒤 3초 안에는 다시 못 한다")
-local a3 = Rune.start(m, p, now + 4, 105, 160, function()
+local a3 = Rune.start(p, now + 4, "A", 105, 160, function()
 	return 2
 end)
-eq(Rune.answer(m, p, a3, now + 4 + R.time + 1), "late", "시간이 지나면 late")
+eq(Rune.answer(p, a3, now + 4 + R.time + 1), "late", "시간이 지나면 late")
 local late = now + 4 + R.time + 1 -- (늦은 대답의 때 — 그 뒤 retry초)
-local a4 = Rune.start(m, p, late + R.retry, 105, 160, function()
+local a4 = Rune.start(p, late + R.retry, "A", 105, 160, function()
 	return 3
 end)
-eq(Rune.answer(m, p, a4, late + R.retry + 1), "done", "차례대로 맞게 누르면 해방")
-eq(m.rune, nil, "룬이 사라진다")
+eq(Rune.answer(p, a4, late + R.retry + 1), "done", "차례대로 맞게 누르면 해방")
 now = late + R.retry + 1
-eq(Rune.stage(m, now), 0, "맵의 저주가 풀린다")
+eq(p.mine, nil, "내 룬이 사라진다")
+eq(p.h, 0, "시계 0 — 다음 룬은 다시 15분 사냥한 뒤")
+eq(Rune.stageFor(p), 0, "저주가 풀린다")
 eq(Rune.xpMul(p, now + 1), 1 + R.buff.xp, "경험치 +100%")
 eq(Rune.xpMul(p, now + R.buff.time + 1), 1, "3분 뒤에는 그대로")
--- 쿨 · 가호
-local m3 = Rune.newMap()
-m3.rune = { x = 0, y = 0, born = now, id = 9 }
-local a5, why5 = Rune.start(m3, p, now + 20, 0, 0, function()
+local a5, why5 = Rune.start(p, now + 20, "A", 105, 160, function()
 	return 1
 end)
-expect(a5 == nil and why5 == "cool", "15분 안에는 다른 룬을 풀지 못한다")
-eq(Rune.cutFor(m3, p, now + R.curse.after + 30), 0, "해방한 사람은 다른 맵의 저주를 받지 않는다(가호)")
-local other = Rune.newPlayer()
-expect(Rune.cutFor(m3, other, now + R.curse.after + 30) > 0, "가호가 없는 사람은 받는다")
--- 다른 사람이 먼저 풀면
-local m4 = Rune.newMap()
-m4.rune = { x = 0, y = 0, born = 0, id = 1 }
-local pa, pb = Rune.newPlayer(), Rune.newPlayer()
-local A = Rune.start(m4, pa, 10, 0, 0, function()
+expect(a5 == nil and why5 == "none", "푼 뒤에는 풀 룬이 없다(연달아 쓸 수 없다)")
+-- 겹 자물쇠: 시계가 어떻게든 own이 되어 룬이 놓였어도 푼 지 15분(실제 시간) 안에는 못 푼다
+p.h = R.own
+Rune.place(p, "A", 0, 0)
+a5, why5 = Rune.start(p, now + 20, "A", 0, 0, function()
 	return 1
 end)
-local Bk = Rune.start(m4, pb, 10, 0, 0, function()
+expect(a5 == nil and why5 == "cool", "푼 지 15분 안에는 다시 풀지 못한다")
+expect(Rune.start(p, now + R.cooldown, "A", 0, 0, function()
 	return 1
-end)
-eq(Rune.answer(m4, pa, A, 11), "done", "먼저 푼 사람")
-eq(Rune.answer(m4, pb, Bk, 11), "none", "늦은 사람은 풀 것이 없다")
+end) ~= nil, "15분 뒤에는 풀 수 있다")
+-- 화면에 보내는 것: 지금 선 맵의 내 룬만
+local v = Rune.view(p, "A", now)
+expect(v.rune ~= nil and v.rune.x == 0 and v.stage == 0 and v.curse == 0 and v.guardLeft == nil, "내 룬의 자리 · 내 저주 단계(가호는 없다)")
+eq(Rune.view(p, "A#c2", now).rune, nil, "다른 채널의 방에서는 보이지 않는다(그 방에 다시 놓일 때까지)")
+Rune.lift(p)
+eq(Rune.view(p, "A", now).rune, nil, "걷으면 없다")
 
 -- ⑤ 경험치에 붙는다(Hero.killXp): 룬의 힘 · 룬의 저주
 local h = Hero.new(1, "axion")
@@ -141,13 +146,14 @@ eq(Rune.baitLevel(some, tt), nil, "하나라도 주웠으면 의심하지 않는
 -- 매크로 확인의 의심에 들어간다
 local ms = Macro.new(tt, nil)
 ms.bait = bs
-eq(Macro.level(ms, tt + B.life + 1, true), "mid", "매크로 확인의 의심 = 중간(확인이 더 자주 뜬다 — 2026-11-13 낮: 별똥별만으로는 「높음」이 아니다)")
+eq(Macro.level(ms, tt + B.life + 1, true), "low", "별똥별을 줍지 않아도 매크로 확인은 잦아지지 않는다(2026-11-17 사용자 \"정확히 매크로 쓴사람한테만 그 제재가 들어가야하는건데\" — 확인이 잦아지는 것은 확정으로만)")
 local g, shown = Rune.baitCounts(st, B.every[1] + 2)
 expect(g == 1 and shown == 1, "관리 창의 「별똥별 1/1」")
 
--- ⑦ 룬의 저주는 사람에게 붙어 다닌다(2026-11-10 사용자 "룬의 저주는 사냥터를옮기던뭐하던 해도 룬의저주가 없어지면안된다" — server modules/runeGuard.luau):
---  사냥터를 옮겨도 · 마을에 들렀다 와도 · 다시 접속해도(캐릭터 저장) 남는다 · 깎는 것은 사냥터에서만 · 어느 맵이든 룬을 직접 해방하면 풀린다 ·
---  그 맵에 서 있는 동안 누군가 그 맵의 룬을 해방하면 그 맵에서 받은 저주도 풀린다
+-- ⑦ 서버(modules/runeGuard.luau) — 사람마다 자기 룬(2026-11-16 사용자: "룬을 쓰고 다시 게임을 껐다 키거나, 채널을 변경하거나 이러면 15분 제한을 회피하면서 룬을 연속적으로 사용한다거나
+--  패널티를 회피한다거나 패널티가 없는사람이 패널티가 옮아버린다거나 룬 관련 모든 문제를 확인하고 정상화 시켜야해"):
+--  ⓐ 내 룬은 나에게만 ⓑ 남의 룬 곁에서 사냥해도 옮지 않는다 ⓒ 남의 룬은 풀 수 없다 ⓓ 두면 저주(사냥터에서만 깎는다) ⓔ 채널 · 맵을 옮겨도 ⓕ 다시 접속해도 ⓖ 캐릭터를 바꿔도 남는다
+--  ⓗ 남이 제 룬을 풀어도 내 저주는 그대로 ⓘ 풀면 그 자리에서 계정에 남는다(풀자마자 나가도) ⓙ 연달아 쓸 수 없다(채널 · 다시 접속 · 캐릭터 바꾸기) ⓚ 옛 저장 ⓛ 관리자가 풀어 준다 ⓜ 화면이 묻는다
 do
 	local fired = {}
 	MOCK("ReplicatedStorage/shared/lune/net/net", {
@@ -157,166 +163,203 @@ do
 		OnServer = function() end,
 	})
 	local RG = req("ServerScriptService/server/lune/modules/runeGuard")
-	local sessions = {}
-	RG.bind({
-		roomOf = function() return nil end,
-		sessionsIn = function(key)
-			local out = {}
-			for _, x in sessions do
-				if x.scene == key then
-					table.insert(out, x)
-				end
-			end
-			return out
-		end,
-	})
-	local A, Bm = "r1a1", "r1a3" -- (사냥터 둘)
-	local function sess(id)
-		local hero = Hero.new(id, "axion")
-		hero.level = 30
-		local x = { player = { UserId = id }, scene = A, hero = hero, macro = { kills = {} } } -- macro.kills = 그 사람이 잡은 때(저주는 그 사람이 사냥할 때만 쌓인다 — 2026-11-12)
-		table.insert(sessions, x)
-		return x
-	end
+	RG.bind({ roomOf = function()
+		return nil
+	end })
+	local A, Bm, TOWN = "r1a1", "r1a3", "town" -- (사냥터 둘 · 마을)
 	local function now0()
 		return 1700000000 + math.floor(clock.now) -- (서버의 모듈이 보는 시계 — mock.luau osMock)
 	end
-	local sa, sb = sess(71), sess(72)
-	local function tickAll()
-		for _, x in sessions do
+	-- 접속 하나: 계정의 매크로 기록(saved — 계정에 남는 표) · 캐릭터 하나. open = 매크로 기록을 이미 열었나(들어온 첫 1초에는 아직 없다)
+	local function sess(id, saved, open)
+		local hero = Hero.new(id, "axion")
+		hero.level = 30
+		local x = { player = { UserId = id }, scene = A, hero = hero, acct = { macro = saved } }
+		if open ~= false then
+			x.macro = Macro.new(now0(), saved)
+		end
+		RG.tick(x, x.scene) -- (들어와 첫 1초의 일)
+		return x
+	end
+	-- 그 사람이 sec초 사냥한다(1초마다 잡는다) / 서 있기만 한다
+	local function hunt(x, sec)
+		for _ = 1, sec do
+			table.insert(x.macro.kills, now0())
+			clock.now += 1
 			RG.tick(x, x.scene)
 		end
 	end
-	-- 맵 A에서 사냥을 이어 룬이 나오고 2단계 저주가 되기까지
-	for _ = 1, math.ceil((R.appear + R.curse.after + R.curse.every + 5) / 30) do
-		RG.onKill(A)
-		for _, x in sessions do
-			table.insert(x.macro.kills, now0()) -- (둘 다 맵 A에서 잡고 있다)
-		end
-		for _ = 1, 30 do -- (1초마다 — 저주의 초를 쌓는 셈이 1초씩 본다)
+	local function stand(x, sec)
+		for _ = 1, sec do
 			clock.now += 1
-			tickAll()
-			for _, x in sessions do
-				if x.scene == A then
-					table.insert(x.macro.kills, now0())
-				end
+			RG.tick(x, x.scene)
+		end
+	end
+	local function move(x, key)
+		x.scene = key
+		RG.onScene(x, key)
+	end
+	-- 그 사람에게 마지막으로 보낸 내 룬의 모습 · mark 뒤로 룬이 보인 적이 있나
+	local function lastView(x)
+		for i = #fired, 1, -1 do
+			if fired[i].name == "RuneMap" and fired[i].player == x.player then
+				return fired[i].v
 			end
 		end
+		return nil
 	end
-	expect(sa.hero.curse ~= nil and sa.hero.curse >= R.curse.cut[2] - 1e-9, ("맵 A의 저주 2단계 이상(%s)"):format(tostring(sa.hero.curse)))
-	local stageA = sa.hero.runeCurse and sa.hero.runeCurse.s or 0
-	expect(stageA >= 2 and sa.hero.runeCurse.map == A, "저주가 사람에게 붙었다(단계 · 맵)")
-	-- 2026-11-12(사용자 "다른사람이 룬의저주를 만든자리를 그 대상자가 아닌사람이 들어갔다가 나오면 룬의 저주가 걸려버려 … 그 유저가 기준인거야"):
-	--  저주가 쌓인 맵 A에 새 사람(sc)이 들어와 잠깐 사냥하고 나가면 아무것도 받지 않는다 · 잡지 않고 오래 서 있어도(구경) 받지 않는다 · 룬을 두고 5분 넘게 사냥하면 그때부터 그 사람의 저주
-	do
-		local sc = sess(73)
-		for _ = 1, 60 do -- 1분 사냥
-			table.insert(sc.macro.kills, now0())
-			clock.now += 1
-			RG.tick(sc, A)
-		end
-		eq(sc.hero.curse, nil, "저주 맵에 막 들어와 1분 사냥: 깎지 않는다(맵의 저주를 물려받지 않는다)")
-		expect(sc.hero.runeCurse == nil or sc.hero.runeCurse.s == 0, "새 사람의 저주 단계 0")
-		sc.scene = Bm
-		clock.now += 1
-		RG.tick(sc, Bm)
-		eq(sc.hero.curse, nil, "나와서 다른 사냥터: 저주 없음")
-		local sd = sess(74)
-		for _ = 1, R.curse.after + 60 do -- 잡지 않고 6분 서 있다(구경)
-			clock.now += 1
-			RG.tick(sd, A)
-		end
-		eq(sd.hero.curse, nil, "잡지 않고 서 있기만 한 사람: 저주 없음")
-		sc.scene = A
-		for _ = 1, R.curse.after + 10 do -- 룬을 두고 5분 넘게 사냥
-			table.insert(sc.macro.kills, now0())
-			clock.now += 1
-			RG.tick(sc, A)
-		end
-		eq(sc.hero.runeCurse and sc.hero.runeCurse.s, 1, "룬을 두고 5분 넘게 사냥하면 그 사람의 저주 1단계")
-		for i = #sessions, 1, -1 do
-			if sessions[i] == sc or sessions[i] == sd then
-				table.remove(sessions, i)
+	local function sawRune(x, mark)
+		for i = (mark or 0) + 1, #fired do
+			local f = fired[i]
+			if f.name == "RuneMap" and f.player == x.player and f.v and f.v.rune then
+				return true
 			end
 		end
-		-- 옛 저장(n이 없다 — 맵의 저주를 물려받은 것)은 한 번 풀린다
-		local old = Hero.pack(Hero.new(75, "axion"))
-		old.runeCurse = { s = 3, map = A }
-		eq(Hero.unpack(75, old).runeCurse, nil, "옛 꼴의 저주(n 없음)는 풀어 준다")
+		return false
 	end
-	-- 다른 사냥터로: 남는다
-	sa.scene = Bm
-	RG.onScene(sa, Bm)
-	clock.now += 1
-	RG.tick(sa, Bm)
-	eq(sa.hero.curse, R.curse.cut[stageA], "다른 사냥터로 옮겨도 저주가 그대로")
-	-- 마을에 들렀다(깎지 않는다 — 사냥터에서만) → 다시 사냥터: 그대로
-	sa.scene = "town"
-	clock.now += 1
-	RG.tick(sa, "town")
-	eq(sa.hero.curse, nil, "마을에서는 깎지 않는다")
-	expect(sa.hero.runeCurse ~= nil and sa.hero.runeCurse.s == stageA, "마을에서도 저주는 붙어 있다")
-	sa.scene = Bm
-	clock.now += 1
-	RG.tick(sa, Bm)
-	eq(sa.hero.curse, R.curse.cut[stageA], "다시 사냥터: 그대로")
-	-- 다시 접속(캐릭터 저장 → 불러오기): 남는다
-	local packed = Hero.pack(sa.hero)
-	local back = Hero.unpack(sa.hero.id, packed)
-	expect(back.runeCurse ~= nil and back.runeCurse.s == stageA and back.runeCurse.map == A, "저장했다 불러와도 저주가 남는다")
-	-- 화면에 알린다(내게 붙은 저주의 단계)
-	local last = nil
-	for _, f in fired do
-		if f.name == "RuneMap" and f.player == sa.player then
-			last = f.v
+	local function solve(x)
+		local r = x.rune.mine
+		if not r then
+			return "no-rune"
 		end
-	end
-	eq(last and last.curse, stageA, "화면에 내 저주의 단계를 알린다")
-	-- 맵 A에 남은 사람(sb)이 그 맵의 룬을 해방 → sb는 풀린다 · 맵 B에 있는 sa는 그대로(제 손으로 풀어야)
-	local runeAt = nil
-	for _, f in fired do
-		if f.name == "RuneMap" and f.player == sb.player and f.v and f.v.rune then
-			runeAt = f.v.rune
+		x.hero.x, x.hero.y = r.x, r.y
+		local ok = RG.onRemote(x, "start")
+		if not ok or not ok.arrows then
+			return "start:" .. tostring(ok and ok.why)
 		end
+		local res = RG.onRemote(x, "answer", ok.arrows)
+		return res and res.result
 	end
-	expect(runeAt ~= nil, "맵 A에 룬이 있다")
-	if runeAt then
-		sb.hero.x, sb.hero.y = runeAt.x, runeAt.y
-	end
-	local ok = RG.onRemote(sb, "start")
-	expect(ok and ok.arrows, "맵 A의 룬 해방 시작(룬 곁)" .. (if ok and ok.why then " — " .. ok.why else ""))
-	if ok and ok.arrows then
-		local res = RG.onRemote(sb, "answer", ok.arrows)
-		eq(res and res.result, "done", "맵 A의 룬 해방")
-	end
-	eq(sb.hero.runeCurse, nil, "푼 사람은 저주가 풀린다")
-	clock.now += 1
-	RG.tick(sa, Bm)
-	eq(sa.hero.curse, R.curse.cut[stageA], "다른 맵에 있던 사람은 그대로(맵 A의 룬이 풀렸어도 — 사냥터를 옮겨 피할 수 없게)")
-	-- 저주를 지닌 채 룬이 없는 사냥터(다른 채널의 방 · 다른 맵)에서 사냥하면 그 자리에 룬이 놓인다(2026-11-14 사용자 "다른 채널에서 뜬 룬이 본인채널에도 저주가 걸려버린다" —
-	--  전에는 「그 사람 몫」(룬을 푼 뒤 오래 사냥)일 때만 놓여, 남의 룬으로 생긴 저주를 다른 채널에서 풀 길이 없었다)
-	local C2 = A .. "#c2"
-	sa.scene = C2
-	RG.onScene(sa, C2)
+
+	local savedA, savedB = Macro.newSaved(), Macro.newSaved()
+	local sa, sb = sess(71, savedA), sess(72, savedB)
+	-- ⓐ A가 15분 사냥 → A의 룬이 A에게만
+	hunt(sa, R.own - 1)
+	expect(not sawRune(sa, 0) and sa.rune.mine == nil, "15분이 되기 전에는 룬이 없다")
+	hunt(sa, 1)
+	expect(sa.rune.mine ~= nil and sa.rune.mine.key == A and sawRune(sa, 0), "15분 사냥하면 내 룬이 내가 선 맵에 나온다")
+	expect(not sawRune(sb, 0), "같은 맵의 다른 사람에게는 보내지 않는다(나에게만 보인다)")
+	eq(sa.hero.curse, nil, "막 나왔을 때는 저주가 없다")
+	-- ⓑ B가 A의 룬 곁(같은 맵)에서 10분 사냥: B에게는 아무 일도 없다 — 옮지 않는다
+	hunt(sb, 600)
+	eq(sb.hero.curse, nil, "남의 룬이 나와 있는 맵에서 10분 사냥: 저주 없음(옮지 않는다)")
+	eq(RG.stage(sb), 0, "남의 룬 곁의 사람: 저주 단계 0")
+	expect(math.abs(savedB.rn.h - 600) <= 2, "B의 시계는 B가 사냥한 초뿐(600 — " .. tostring(savedB.rn.h) .. ")")
+	expect(sb.rune.mine == nil and not sawRune(sb, 0), "B에게는 룬이 없다(아직 15분이 아니다)")
 	local mark = #fired
-	table.insert(sa.macro.kills, now0())
-	clock.now += 1
-	RG.tick(sa, C2)
-	local placed = nil
-	for i = mark + 1, #fired do
-		local f = fired[i]
-		if f.name == "RuneMap" and f.player == sa.player and f.v and f.v.rune then
-			placed = f.v.rune
+	move(sb, Bm)
+	hunt(sb, 60)
+	expect(not sawRune(sb, mark), "B가 다른 맵으로 가도 그 맵에 룬이 놓이지 않는다(전에는 남의 룬 곁의 초를 지닌 사람이 가는 맵마다 룬이 놓여 번졌다)")
+	eq(sb.hero.curse, nil, "다른 맵에서도 저주 없음")
+	-- ⓒ B는 A의 룬을 풀 수 없다(그 자리에 서도)
+	move(sb, A)
+	sb.hero.x, sb.hero.y = sa.rune.mine.x, sa.rune.mine.y
+	local rb = RG.onRemote(sb, "start")
+	expect(rb and rb.arrows == nil and rb.why == "none", "남의 룬 자리에 서서 ↑: 풀 것이 없다")
+	-- ⓓ A가 제 룬을 두고 5분 더 사냥 → 저주 1단계(사냥터에서만 깎는다)
+	stand(sa, 400)
+	eq(RG.stage(sa), 0, "잡지 않고 서 있기만 하면 시계가 흐르지 않는다")
+	hunt(sa, R.curse.after)
+	eq(RG.stage(sa), 1, "내 룬을 두고 5분 사냥하면 저주 1단계")
+	eq(sa.hero.curse, R.curse.cut[1], "사냥터에서 50% 덜")
+	eq(lastView(sa).curse, 1, "화면에 내 저주의 단계를 알린다")
+	hunt(sa, R.curse.every)
+	eq(sa.hero.curse, R.curse.cut[2], "5분 더: 2단계")
+	move(sa, TOWN)
+	stand(sa, 1)
+	eq(sa.hero.curse, nil, "마을에서는 깎지 않는다")
+	eq(RG.stage(sa), 2, "마을에서도 저주는 붙어 있다")
+	eq(sa.rune.mine, nil, "마을에는 룬이 없다")
+	-- ⓔ 채널 · 맵을 옮겨도 남는다 · 내 룬이 그 방에 바로 다시 놓인다(풀 수 있다)
+	local C2 = A .. "#c2"
+	mark = #fired
+	move(sa, C2)
+	expect(sa.rune.mine ~= nil and sa.rune.mine.key == C2 and sawRune(sa, mark), "채널을 옮기면 그 채널의 방에 내 룬이 바로 놓인다(잡지 않아도)")
+	stand(sa, 1)
+	eq(sa.hero.curse, R.curse.cut[2], "채널을 옮겨도 저주가 그대로")
+	move(sa, Bm)
+	stand(sa, 1)
+	expect(sa.rune.mine ~= nil and sa.rune.mine.key == Bm and sa.hero.curse == R.curse.cut[2], "다른 사냥터로 옮겨도 그대로 · 룬도 따라온다")
+	-- ⓕ 다시 접속(계정 저장 → 불러오기): 남는다 — 매크로 기록을 열기 전(들어온 첫 1초)에도 계정에서 바로 읽는다
+	local savedA2 = Macro.unpack(Macro.pack(savedA))
+	eq(savedA2.rn.v, 2, "저장했다 읽어도 새 꼴(v = 2)")
+	local sa2 = sess(71, savedA2, false)
+	sa2.hero = Hero.unpack(71, Hero.pack(sa.hero))
+	mark = #fired
+	move(sa2, Bm)
+	eq(lastView(sa2).curse, 2, "다시 들어온 첫 알림에 저주 2단계(매크로 기록을 열기 전에도)")
+	expect(sawRune(sa2, mark), "다시 들어오자마자 내 룬이 그 맵에 놓인다")
+	sa2.macro = Macro.new(now0(), savedA2)
+	stand(sa2, 1)
+	eq(sa2.hero.curse, R.curse.cut[2], "다시 접속해도 저주가 그대로(껐다 켜서 피할 수 없다)")
+	-- ⓖ 캐릭터를 바꿔도 남는다(저주는 계정의 것 — 전에는 캐릭터에 적혀 다른 캐릭터로 들어가면 없었다)
+	local other = Hero.new(71, "riven")
+	other.level = 30
+	sa2.hero = other
+	stand(sa2, 1)
+	eq(sa2.hero.curse, R.curse.cut[2], "다른 캐릭터로 들어가도 저주가 그대로")
+	-- ⓗ 같은 맵의 다른 사람(B)이 제 룬을 풀어도 내 저주는 그대로(전에는 그 맵에 서 있으면 같이 풀렸다)
+	move(sb, Bm)
+	hunt(sb, R.own) -- (B도 15분을 채워 제 룬이 나온다)
+	expect(sb.rune.mine ~= nil, "B의 룬이 나왔다")
+	eq(solve(sb), "done", "B가 제 룬을 해방")
+	stand(sa2, 1)
+	eq(sa2.hero.curse, R.curse.cut[2], "곁의 사람이 제 룬을 풀어도 내 저주는 그대로(제 손으로 풀어야)")
+	expect(sa2.rune.mine ~= nil, "내 룬도 그대로 있다")
+	-- ⓘ 해방: 시계 0 · 저주 풀림 · 힘 · 쿨 — 그 자리에서 계정에 남는다(다음 1초를 기다리지 않는다)
+	eq(solve(sa2), "done", "내 룬을 해방")
+	eq(sa2.hero.curse, nil, "저주가 풀린다")
+	eq(sa2.hero.runeXp, 1 + R.buff.xp, "경험치 +100%")
+	expect(savedA2.rn.h == 0 and savedA2.rn.c == now0() + R.cooldown and savedA2.rn.b == now0() + R.buff.time, "풀자마자 계정에 적힌다(시계 0 · 쿨 · 힘) — 풀고 바로 나가도 남는다")
+	local v = lastView(sa2)
+	expect(v.rune == nil and v.curse == 0 and v.buffLeft == R.buff.time, "화면: 룬 없음 · 저주 0 · 힘 3분")
+	-- ⓙ 연달아 쓸 수 없다: 풀자마자 나갔다 들어와도 · 채널을 옮겨도 · 캐릭터를 바꿔도 다음 룬은 15분 사냥한 뒤 — 30분 사냥하며 1분마다 채널을 바꾸고 5분마다 다시 접속해도 두 번뿐
+	local saved3 = Macro.unpack(Macro.pack(savedA2))
+	local s3 = sess(71, saved3, false)
+	move(s3, A)
+	local r3 = RG.onRemote(s3, "start")
+	expect(r3 and r3.arrows == nil and r3.why == "none", "풀고 바로 다시 들어와도 풀 룬이 없다")
+	expect(lastView(s3).buffLeft > 0 and lastView(s3).cdLeft > 0, "다시 들어온 첫 알림에 힘 · 쿨이 그대로(전에는 첫 1초 동안 0)")
+	s3.macro = Macro.new(now0(), saved3)
+	local solved = 0
+	for minute = 1, 30 do
+		move(s3, if minute % 2 == 0 then A .. "#c" .. (2 + minute % 3) else Bm) -- 채널 · 맵을 바꾼다
+		if minute % 5 == 0 then -- 다시 접속 · 다른 캐릭터
+			saved3 = Macro.unpack(Macro.pack(saved3))
+			local scene = s3.scene
+			s3 = sess(71, saved3)
+			s3.hero = Hero.new(71, if minute % 10 == 0 then "axion" else "reaper")
+			s3.hero.level = 30
+			move(s3, scene)
+		end
+		hunt(s3, 60)
+		if s3.rune.mine and solve(s3) == "done" then
+			solved += 1
 		end
 	end
-	expect(placed ~= nil, "저주를 지닌 사람이 룬 없는 채널의 방에서 사냥하면 그 방에 룬이 놓인다(풀 수 있다)")
-	if placed then
-		sa.hero.x, sa.hero.y = placed.x, placed.y
-		local ok2 = RG.onRemote(sa, "start")
-		if ok2 and ok2.arrows then
-			local res2 = RG.onRemote(sa, "answer", ok2.arrows)
-			eq(res2 and res2.result, "done", "그 룬을 풀었다")
-		end
-		eq(sa.hero.runeCurse, nil, "다른 채널에서 생긴 저주도 지금 채널에서 풀린다")
-	end
+	eq(solved, 2, "30분 사냥(채널 · 다시 접속 · 캐릭터를 계속 바꾼다): 룬은 15분에 한 번 — 두 번")
+	-- ⓚ 옛 저장: 사람마다 자기 룬이 되기 전의 시계(v 없음)는 한 번만 「룬이 나올 때」까지로(저주 0에서 다시) · 캐릭터에 적힌 옛 저주 초는 읽지 않는다
+	local oldSaved = Macro.unpack({ rn = { c = 0, g = 0, b = 0, h = 5000 } })
+	local so = sess(81, oldSaved)
+	move(so, A)
+	eq(RG.stage(so), 0, "옛 저장의 큰 시계: 바꾼 날 저주 0에서 다시")
+	expect(so.rune.mine ~= nil, "룬은 바로 나와 있다(15분을 넘겼다)")
+	hunt(so, R.curse.after)
+	eq(RG.stage(so), 1, "그 룬을 두고 5분 사냥하면 그때부터 저주")
+	local old = Hero.pack(Hero.new(75, "axion"))
+	old.runeCurse = { s = 3, n = 1500, map = A }
+	eq(Hero.unpack(75, old).runeCurse, nil, "캐릭터에 적힌 옛 저주 초는 읽지 않는다")
+	-- ⓛ 관리자가 풀어 준다(관리 창 — adminCmd uncurse): 시계 0
+	expect(RG.uncurse(so) == true, "걸려 있던 저주를 풀었다")
+	eq(oldSaved.rn.h, 0, "푼 그 자리에서 계정의 시계 0")
+	stand(so, 1)
+	expect(RG.stage(so) == 0 and so.hero.curse == nil and so.rune.mine == nil and oldSaved.rn.h <= 2, "풀린 뒤: 저주 0 · 룬 없음 · 시계 0(계정에)")
+	expect(RG.uncurse(so) == false, "걸려 있지 않으면 false")
+	-- ⓜ 화면이 맵을 다 그린 뒤 묻는다("view" — 맵을 옮길 때 먼저 받은 것이 지워져 룬이 보이지 않던 것)
+	so.rune.h = R.own
+	move(so, Bm)
+	local vv = RG.onRemote(so, "view")
+	expect(vv and vv.rune ~= nil and vv.rune.x == so.rune.mine.x and vv.why == nil, "물으면 지금 선 맵의 내 룬을 돌려준다")
+	move(so, TOWN)
+	eq(RG.onRemote(so, "view").rune, nil, "마을에서는 없다")
 end

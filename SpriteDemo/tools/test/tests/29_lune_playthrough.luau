@@ -57,6 +57,14 @@ MOCK("ServerScriptService/server/lune/modules/store", {
 	isOffline = function() return false end,
 })
 local World = req("ServerScriptService/server/lune/modules/world")
+-- (2026-11-19) the virtual player moves by shortcuts: it sets its height directly and walks at that height across gaps and through walls.
+--  The hover / buried check added that day (World.hoverStep: 3 s in the air or inside tiles -> put on the ground) can pull it off its target floor.
+--  Real players have gravity; the check itself is tested in 170. Switch it off for this player only.
+--  NOTE (2026-11-19 22:20): a full run (LUNE_PLAY=axion) did NOT finish within 7 minutes with or without this switch - cause not found that night
+--  (suspects: the anti-macro reward stop / rune curse added since the last full run on 2026-10-13). The short run to Lv.8 passes.
+World.hoverStep = function()
+	return false
+end
 local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
 local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
 local Items = req("ReplicatedStorage/shared/lune/sim/items")

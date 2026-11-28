@@ -42,7 +42,9 @@ for i, def in Tut.STEPS do
 	local head = Tut.head({ step = i, n = 0, done = false }) .. " · " .. def.title .. " 3/3"
 	local hw = pixelText.Measure(head, "body")
 	local sw = pixelText.Measure(def.say, "small")
-	expect(12 + hw + 10 + sw <= Tut.DATA.panel.w - 12, ("판의 첫 줄(제목 + 샛별의 말)이 판에 들어간다 — %s %s(%d)"):format(head, def.say, 12 + hw + 10 + sw))
+	-- 첫 줄에 제목 + 말이 들어가거나(한국어), 안 들어가면 말을 아랫줄로 내린다(영문 — Tut.sayBelow): 그때는 제목 · 말이 저마다 판의 안쪽 폭에 든다(2026-11-16)
+	eq(Tut.sayBelow(hw, sw), 12 + hw + 10 + sw > Tut.DATA.panel.w - 12, "말을 아랫줄로 내리는 때 = 첫 줄에 다 들어가지 않을 때")
+	expect(hw <= Tut.DATA.panel.w - 24 and sw <= Tut.DATA.panel.w - 24, ("판의 제목 · 샛별의 말이 저마다 판에 들어간다 — %s(%d) %s(%d)"):format(head, hw, def.say, sw))
 end
 -- 높이: 「뛰기」는 한 번 뛰기로(57점), 「두 번 뛰기」는 한 번으로는 못 오르고 두 번으로는 오른다
 do
@@ -223,6 +225,20 @@ do
 	expect(gains >= 6, "미션을 깰 때마다 경험치가 뜬다 " .. gains)
 end
 expect(woke ~= nil and woke.scene == Tut.DATA.exit and s.scene == Tut.DATA.exit, "빛나는 문으로 나가 사당에서 깨어난다")
+-- (2026-11-19 new-player review) the wake spot is WAKE_STEP inside the shrine, away from the exit door that sits on the scene spawn
+do
+	local shrine = SCENES.scenes[Tut.DATA.exit]
+	local door = nil
+	for _, pt in shrine.portals do
+		if pt.x == shrine.spawn.x and pt.y == shrine.spawn.y then
+			door = pt
+		end
+	end
+	expect(door ~= nil, "(the shrine spawn is still on a door - the reason for the step)")
+	expect(woke ~= nil and math.abs(woke.x - (shrine.spawn.x + World.WAKE_STEP)) <= 8, "woke WAKE_STEP inside the shrine - x " .. tostring(woke and woke.x))
+	expect(woke ~= nil and door ~= nil and math.abs(woke.x - door.x) > 28, "out of reach (28) of the exit door: one more Up does not leave the shrine")
+	eq(s.hero.level, 2, "(the dream ends at Lv.2)")
+end
 expect(h.tut.done, "튜토리얼이 끝났다")
 -- 다시 들어와도 사당(꿈에는 다시 들어가지 않는다) · 이 계정의 둘째 캐릭터는 건너뛸 수 있다
 World.removePlayer(p)
@@ -239,3 +255,26 @@ expect(second ~= nil and Tut.isDream(second.scene), "둘째 캐릭터도 꿈에�
 expect(second and second.self.tutSkip == true, "한 번 끝낸 계정은 「건너뛰기」가 보인다")
 local skipped = handlers.Tut(p2, "skip", nil)
 expect(skipped ~= nil and skipped.scene == Tut.DATA.exit and World.session(p2).hero.tut.done, "건너뛰면 사당에서 깨어난다")
+-- (2026-11-19 new-player review) a skipped dream ends like a finished one: Lv.2, and inside the shrine
+do
+	local s2 = World.session(p2)
+	eq(s2.hero.level, 2, "skipping the dream still starts at Lv.2 (the second main quest needs Lv.3 after the first)")
+	local shrine = SCENES.scenes[Tut.DATA.exit]
+	expect(skipped ~= nil and math.abs(skipped.x - (shrine.spawn.x + World.WAKE_STEP)) <= 8 and skipped.x == s2.hero.x, "skipped: placed WAKE_STEP inside the shrine, and the reply carries the real spot")
+end
+-- (2026-11-19 new-player review) a drop tells who may pick it up: owner, the people who share it, and how long it stays the owner's
+do
+	local Room = req("ReplicatedStorage/shared/lune/sim/room")
+	local RULES = req("ReplicatedStorage/shared/lune/data/combat.generated").rules or req("ReplicatedStorage/shared/lune/data/combat.generated")
+	local own = RULES.dropOwn or 30
+	local v = Room.dropView({ id = 1, kind = "money", amount = 5, x = 10, y = 20, owner = 77, born = 100 })
+	eq(v.owner, 77, "drop view: owner")
+	eq(v.ownLeft, own, "drop view: fresh drop = the whole owner time")
+	eq(v.who, nil, "drop view: nobody shares it")
+	local v2 = Room.dropView({ id = 2, kind = "money", amount = 5, x = 10, y = 20, owner = 77, born = 100, friends = { [77] = true, [88] = true } }, 100 + own - 4)
+	eq(v2.ownLeft, 4, "drop view for someone entering later: the owner time that is left")
+	expect(v2.who ~= nil and #v2.who == 2 and table.find(v2.who, 88) ~= nil, "drop view: party mates share it")
+	local v3 = Room.dropView({ id = 3, kind = "gear", x = 1, y = 1, born = 0, party = { [5] = true } }, 500)
+	eq(v3.lock, "party", "box-room loot: only the listed people")
+	eq(v3.ownLeft, 0, "long past the owner time")
+end

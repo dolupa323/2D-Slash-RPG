@@ -3,7 +3,7 @@
 --  이 캐릭터가 매일 · 매주 할 일을 모아 보여 준다(보기만 한다 — 하는 곳은 그 자리: 게시판 · 토벌대장 · 던전의 문 · 보스의 문).
 --  일일: 출석(계정) · 일일 의뢰(게시판마다 — 오늘 낸 의뢰 / 둘) · 수정 틈 토벌(오늘 받은 보상 / 둘) · 던전마다(오늘 끝냈나)
 --  주간: 보스마다(이번 주 격파 — 노말 · 하드 가운데 하나)
---  줄 = { id, name, text, done(체크) , locked(아직 열리지 않았다 — 흐림) } · 셈만 한다(저장을 바꾸지 않는다 — 날이 바뀐 기록은 0으로 읽는다)
+--  줄 = { id, name, text, done(체크) , locked(아직 열리지 않았다 — 흐림), go(「→」 바로가기를 누를 수 있다 — 2026-11-27) } · 셈만 한다(저장을 바꾸지 않는다 — 날이 바뀐 기록은 0으로 읽는다)
 --  글은 공방 js/lune/design/ui.js의 SCHEDULE(ui.generated의 schedule) · 창은 client/lune/ui/scheduleWindow.luau · 공방 시험 탭 ui/paint.js의 paintSchedule
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local lune = ReplicatedStorage.shared.lune
@@ -117,8 +117,113 @@ function Schedule.view(h, acct, now: number)
 		end
 		table.insert(weekly, { id = "boss:" .. b.id, name = b.name, text = text, done = mode ~= nil, locked = locked })
 	end
+	-- 바로가기(2026-11-27): 갈 곳이 있고 잠기지 않은 줄만 「→」가 눌린다(끝낸 줄도 — 메이플처럼 이미 잡은 보스의 문 앞으로도)
+	for _, list in { daily, weekly } do
+		for _, r in list do
+			r.go = not r.locked and Schedule.target(r.id) ~= nil
+		end
+	end
 	local week = Weekly.view(h.rift, now)
 	return { daily = daily, weekly = weekly, dayLeft = Daily.left(now), weekLeft = week.reset }
+end
+
+-- ---------- 바로가기(2026-11-27 사용자 "스케줄러에서 모든 컨텐츠 화살표버튼 눌러서 바로가기 기능추가해주고") ----------
+--  메이플 스케줄러의 「이동」(공식 업데이트 안내: 컨텐츠를 이용할 수 있는 필드로 이동 · 선행 조건을 못 채운 컨텐츠는 제한 · 2026-03-19 「이미 완료한 보스 입장 대기 맵으로도 이동」)처럼:
+--  줄의 「→」 = 그 컨텐츠를 하는 자리 — 일일 의뢰 = 그 게시판 앞 · 토벌 = 토벌대장 앞 · 던전 = 그 문 앞 · 주간 보스 = 그 보스의 문 앞(이번 주에 잡았어도 간다) · 출석 = 출석 창(옮기지 않는다).
+--  잠긴 줄(레벨 · 퀘스트가 모자라다)은 가지 않는다. 무료 · 서버가 3초에 한 번(world.luau의 "ScheduleGo"). 갈 수 없는 곳(따로 된 방 — 보스 · 던전 · 토벌 · 꿈 · 스토리 · 연무장 · 배 · 감옥)에서는 쓰지 않는다 — 제가 정한 것
+local SCENES = require(lune.data["scenes.generated"])
+Schedule.GO_GAP = 3 -- 다시 누를 수 있기까지(초)
+
+-- 그 장면(방)에서 바로가기를 쓸 수 있는가(들판 · 마을 · 쉼터 · 채널의 방만)
+function Schedule.canLeave(key: any): boolean
+	if typeof(key) ~= "string" then
+		return false
+	end
+	local tail = string.match(key, "#(.*)$")
+	if tail and not string.match(tail, "^c%d+$") then
+		return false -- 따로 된 방(보스 #wn · 토벌 · 던전 · 스토리의 방 #번호)
+	end
+	local base = string.match(key, "^(.-)#") or key
+	local sc = rawget(SCENES.scenes, base)
+	if not sc or sc.rift or sc.inst or sc.dojo or sc.jail or (sc.bosses and #sc.bosses > 0) then
+		return false
+	end
+	if require(script.Parent.tutorial).isDream(base) or require(script.Parent.voyage).onShip(base) then
+		return false
+	end
+	return true
+end
+
+-- 그 장면의 NPC 앞(왼쪽 24점 — 토벌대장 앞에 내려 주는 자리와 같다)
+local function npcSpot(scene: string, npc: string): (number?, number?)
+	local sc = rawget(SCENES.scenes, scene)
+	for _, n in (sc and sc.npcs) or {} do
+		if n.id == npc then
+			return n.x - 24, n.y
+		end
+	end
+	return nil, nil
+end
+
+-- 문(포탈) 앞(왼쪽 30점 — 던전 · 보스에서 나왔을 때 서는 자리와 같다). key = 포탈의 dungeon · weekly 칸
+local function doorSpot(scene: string, key: string, id: string, fallX: number?): (number?, number?)
+	local sc = rawget(SCENES.scenes, scene)
+	if not sc then
+		return nil, nil
+	end
+	for _, p in sc.portals or {} do
+		if p[key] == id then
+			return p.x - 30, p.y
+		end
+	end
+	if fallX then
+		return fallX - 30, sc.spawn.y
+	end
+	return nil, nil
+end
+
+-- 줄의 갈 곳: "attend"(출석 창) · scene, x, y · 없으면 nil(그 줄은 단추가 없다)
+function Schedule.target(id: any): (string?, number?, number?)
+	if typeof(id) ~= "string" then
+		return nil
+	end
+	if id == "attend" then
+		return "attend"
+	end
+	local kind, key = string.match(id, "^(%a+):(.+)$")
+	if id == "rift" then
+		local D = CITY.rift
+		local x, y = npcSpot(D.scene, D.npc)
+		if x then
+			return D.scene, x, y
+		end
+	elseif kind == "daily" then
+		local b = Daily.DATA.boards[key]
+		if b then
+			local x, y = npcSpot(b.scene, b.npc)
+			if x then
+				return b.scene, x, y
+			end
+		end
+	elseif kind == "dungeon" then
+		for _, t in CITY.dungeon.tiers do
+			if t.id == key and t.door then
+				local x, y = doorSpot(t.door.scene, "dungeon", t.id, t.door.x)
+				if x then
+					return t.door.scene, x, y
+				end
+			end
+		end
+	elseif kind == "boss" then
+		local b = Weekly.boss(key)
+		if b and b.door then
+			local x, y = doorSpot(b.door.scene, "weekly", b.id, b.door.x)
+			if x then
+				return b.door.scene, x, y
+			end
+		end
+	end
+	return nil
 end
 
 -- 끝낸 수 · 할 수 있는 수(잠긴 줄은 빼고) — 탭 이름 옆의 「2/5」

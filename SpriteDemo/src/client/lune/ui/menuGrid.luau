@@ -19,6 +19,7 @@ function MenuGrid.sideW(): number
 	local K = MenuGrid.K_SIDE
 	return K.pad * 2 + K.cols * K.tileW + (K.cols - 1) * K.gap + K.bar + 2
 end
+MenuGrid.NAME_MORE = 3 -- 칸의 이름이 칸보다 양옆으로 이만큼 넓어도 된다(2026-11-16 — 영문의 한 낱말 이름)
 MenuGrid.TITLE = "전체 메뉴"
 MenuGrid.EDIT = "바로가기 고치기"
 MenuGrid.EDIT_DONE = "완료" -- (단추에는 「~다」를 쓰지 않는다)
@@ -131,7 +132,11 @@ function MenuGrid.build(parent: Frame, w: number, h: number, items, marks, onPic
 			if K.pic ~= 24 then
 				pic.Size = UDim2.fromOffset(K.pic, K.pic) -- (도트를 정수 배로 — 큰 판)
 			end
-			Ui.text(tile, it.name, 2, K.tileH - 20, K.tileW - 4, { align = "center", font = "small", outline = true, lines = 1 })
+			-- 이름: 한 줄에 들면 전과 같은 자리 — 안 들면(영문 「Character Select」 · 「Auction House」 …) 두 줄로 쓰고 그만큼 위에서 시작한다(2026-11-16 사용자: "ui개선 들어가면서 영어 번역 문제생긴게 있어 누락된게 꽤있다" — 전에는 한 줄로 잘려 「Auction Ho…」)
+			--  폭은 칸보다 조금 넓게(MenuGrid.NAME_MORE — 칸 사이 8점 안): 한 낱말 「Achievements」(68점)가 든다
+			local nameW = K.tileW + MenuGrid.NAME_MORE * 2
+			local two = Ui.measure(it.name) > nameW
+			Ui.text(tile, it.name, -MenuGrid.NAME_MORE, K.tileH - (if two then 27 else 20), nameW, { align = "center", font = "small", outline = true, lines = if two then 2 else 1 })
 			local key = keys and keys[it.id]
 			if key and key ~= "" then
 				Ui.text(tile, key, 3, 2, 22, { font = "small", color = C.dim, outline = true })

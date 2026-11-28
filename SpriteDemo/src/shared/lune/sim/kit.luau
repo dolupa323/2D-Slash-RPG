@@ -18,6 +18,37 @@ local Items = require(script.Parent.items) -- (장비 추가 옵션 — 2026-11-
 local Buffs = require(script.Parent.buffs) -- (사신화의 조건 · 시간을 버프에 건다 — 아래 Buffs.hooks)
 
 local Kit = {}
+
+-- ---------- 무니의 두 얼굴(2026-11-20 무니 — 사용자: "좋다 무니 이렇게 픽스하고" · 공방 design/jobs.js의 faces · FACES) ----------
+--  「검」(대검 딜러)과 「가호」(힐러)는 따로 논다 — 같은 키의 스킬이 「가호」에서는 다른 스킬이다. 게임에서 「가호」의 얼굴은 따로 된 이름표(<이름표>_g)다:
+--   제 수치(쓰는 스킬 COMBAT.cast · 버프 · 설치)와 제 다시 쓰기를 갖고, 레벨 · 배웠는가는 그 스킬(base)의 것(sim/hero.luau — 스킬 표가 얼굴의 이름표를 그 스킬로 읽는다).
+local FACE_BASE = COMBAT.faceBase or {} -- [얼굴의 이름표] = 그 스킬
+local FACE_OF = COMBAT.faceOf or {} -- [스킬] = 「가호」의 얼굴의 이름표
+function Kit.base(id: any)
+	return FACE_BASE[id] or id
+end
+function Kit.isFace(id: any): boolean
+	return FACE_BASE[id] ~= nil
+end
+function Kit.faceOf(id: any)
+	return FACE_OF[id]
+end
+-- 화면이 받은 스킬 표(서버가 보낸 것 — 그냥 표)도 얼굴의 이름표를 그 스킬로 읽게 한다(서버의 표는 sim/hero.luau가 한다)
+local FACE_MT = {
+	__index = function(t, k)
+		local base = FACE_BASE[k]
+		if base then
+			return rawget(t, base)
+		end
+		return nil
+	end,
+}
+function Kit.faceSkills(skills: any)
+	if typeof(skills) == "table" and getmetatable(skills) == nil then
+		setmetatable(skills, FACE_MT)
+	end
+	return skills
+end
 Kit.data = KIT
 
 local FOLLOW = {} -- [기술] = true: 장치와 사출기가 따라붙는 기술(도끼질 · 베기 · 낫질 · 대검 · 주먹)
@@ -156,7 +187,7 @@ end
 -- 캐릭터에 얹는 그때그때의 상태. 저장하는 것은 사출기를 켰는지(on)뿐이다(sim/hero.luau의 pack)
 --  n = 사출기가 센 타수 · at = 사출기가 마지막으로 나간 때(방의 시간) · gauge = 리퍼의 사신 게이지(2026-10-31 — 그 전: souls 영혼) · heat · heatT = 열기와 마지막으로 맞힌 뒤 흐른 시간 · regen = 아직 차지 않은 회복의 소수
 function Kit.init(h)
-	h.kit = { on = false, n = 0, at = -1e9, gauge = 0, heat = 0, heatT = 0, regen = 0 }
+	h.kit = { on = false, n = 0, at = -1e9, gauge = 0, heat = 0, heatT = 0, regen = 0, phase = 0, phaseT = 0, halo = 0 } -- phase = 무니의 달의 위상(찬 칸 — 아래 Kit.phaseHit)
 end
 
 -- ---------- 온오프 사출기 ----------
@@ -178,6 +209,39 @@ end
 -- 사출기가 나가는가(켜 두었고 배웠다)
 function Kit.firing(h): boolean
 	return h.kit.on and Kit.level(h, "toggle") > 0
+end
+
+-- 무니의 모드(2026-11-19 리마스터 — 사용자: "무니를 메이플스토리에 비숍이라는 직업처럼 하나의 온오프 스킬을 이용해서 딜러모드와 힐러(버퍼)모드로 바꿀수 있게" · 공방 design/jobs.js mn_shard):
+--  사출기(달빛 전환)를 배웠고 꺼 두었으면 「가호」(힐러) · 켜 두었으면 「검」(딜러 = Kit.firing). 아직 배우지 않았으면 어느 쪽도 아니다(그 전의 동작 그대로).
+--  가호일 때: 대검이 맞으면 조각 대신 달빛 방울(가장 다친 아군을 치유 — room.luau kitAfter) · 달빛 치유 = 치유(검이면 달빛 응징) · 수호령 = 치유만(검이면 쏘기만) · 달빛 낙하 = 달빛 세례(파티 치유)
+-- 사출기의 모습을 수 하나로(다른 사람의 화면에 알리는 값 — 2026-11-19 검토: 파티원의 화면은 무니의 모드를 몰라 「달빛 세례」(치유)를 늘 레이저로, 「달빛 응징」(공격)을 늘 치유 고리로 그렸다)
+--  0 = 사출기를 배우지 않았다 · 1 = 켜 두었다 · 2 = 배웠고 꺼 두었다(무니면 「가호」)
+function Kit.mode(h): number
+	if not h.kit or Kit.level(h, "toggle") < 1 then
+		return 0
+	end
+	return if h.kit.on then 1 else 2
+end
+
+function Kit.grace(h): boolean
+	return h.class == "mooni" and not h.kit.on and Kit.level(h, "toggle") > 0
+end
+
+-- 지금 모드에서 그 스킬을 쓰면 나가는 이름표(「가호」이고 그 스킬에 얼굴이 있으면 그 얼굴)
+function Kit.face(h, id: any)
+	local face = FACE_OF[id]
+	return if face and Kit.grace(h) then face else id
+end
+
+-- 지금 모드에서 쓸 수 있는 이름표인가: 얼굴은 「가호」에서만 · 얼굴이 있는 스킬은 「가호」가 아닐 때만(달빛 전환을 배우기 전 = 「검」)
+function Kit.faceOk(h, id: any): boolean
+	if FACE_BASE[id] then
+		return Kit.grace(h)
+	end
+	if FACE_OF[id] then
+		return not Kit.grace(h)
+	end
+	return true
 end
 
 -- ---------- 늘 걸려 있는 것 ----------
@@ -356,11 +420,115 @@ function Kit.gainHeat(h, cast): boolean
 	return Kit.hot(h)
 end
 
+-- ---------- 무니의 달 수정(2026-11-23 — 공방 combat.js KIT1.mooni.crystal) ----------
+-- 수정에서 나가는 공격의 세기(내 것의 몇 배): 그 캐릭터의 차수마다(echo = { 1차, 2차, 3차, 4차 } — 수 하나면 늘 그 값). 0이면 나가지 않는다
+function Kit.echoShare(h): number
+	local c = KIT.mooni and KIT.mooni.crystal
+	local e = c and c.echo
+	if typeof(e) == "table" then
+		return e[math.clamp(h.job or 1, 1, #e)] or 0
+	end
+	return e or 0
+end
+
+-- ---------- 무니의 달의 위상(2026-11-20 — 공방 combat.js KIT1.mooni.core: need · moon · keep) ----------
+--  사용자가 고른 「검」의 정체성(넷 가운데 "d"): 대검 기술(사냥기 · 보스기)이 맞을 때마다 달이 한 칸 찬다 → need번째 대검 기술 = 월광 일격(그 판의 모든 타가 Kit.empower의 배수).
+--  cast = 그 판(한 판에 한 번만 센다 — 열기와 같은 법) · enh = 그 판이 월광 일격이었는가(맞으면 달이 비고, 맞지 않았으면 그대로 남아 다음 대검 기술이 월광 일격이 된다).
+--  돌려주는 것: 찬 칸이 바뀌었는가(화면에 알린다)
+function Kit.phaseHit(h, cast, enh: boolean, kind: string?): boolean
+	if h.class ~= "mooni" or (kind ~= "mob" and kind ~= "boss") or Kit.grace(h) or Kit.level(h, "core") < 1 then
+		return false
+	end
+	if cast then
+		if cast.phased then
+			return false
+		end
+		cast.phased = true
+	end
+	local k, core = h.kit, KIT.mooni.core
+	local before = k.phase or 0
+	k.phase = if enh then 0 else math.min(core.need - 1, before + 1)
+	k.phaseT = 0
+	return k.phase ~= before
+end
+
+-- ---------- 무니의 달무리(「가호」의 정체성 — 2026-11-21 사용자 "달무리 컨셉 확정하고 적용하고" · 공방 combat.js KIT1.mooni.halo) ----------
+--  「가호」의 공격(fill의 얼굴 — 달빛 구슬 · 별빛 소나기 · 달꽃 개화 · 빛의 심판)이 적을 맞히면 달무리가 한 칸(need칸 · 기술 하나에 한 번) → 가득 차면 달빛 치유 · 달빛 고취 가운데 하나로 터뜨린다
+--   (Kit.haloSpend — 달빛 치유 = 만월의 치유: sim/caster.luau g.heal · 달빛 고취 = 만월의 고취: server world.luau World.haloCheer). 「검」에서는 차지도 쓰이지도 않는다 · 가득 찬 것은 풀리지 않는다.
+local HALO = KIT.mooni.halo
+local HALO_FILL, HALO_OUT = {}, {}
+if HALO then
+	for _, base in HALO.fill do
+		HALO_FILL[FACE_OF[base] or base] = true
+	end
+	HALO_OUT[FACE_OF[HALO.outHeal] or HALO.outHeal] = HALO.outHeal
+	HALO_OUT[FACE_OF[HALO.outCheer] or HALO.outCheer] = HALO.outCheer
+end
+-- 달무리가 도는가: 「가호」 · 장치를 배웠다 · 터뜨릴 스킬(달빛 치유 · 달빛 고취)을 하나라도 배웠다
+function Kit.haloOn(h): boolean
+	return HALO ~= nil and h.class == "mooni" and Kit.grace(h) and Kit.level(h, "core") >= 1 and ((h.skills[HALO.outHeal] or 0) > 0 or (h.skills[HALO.outCheer] or 0) > 0)
+end
+-- 2026-11-23 버블(사용자: "로아 바드 처럼 만들어서 … 공격을하면 게이지를 쌓아서 버블이 생성이 되고 그 버블 하나 있을땐 하나 소모되고 , 3개있을땐 3개 소모되고 … 많이 소모할수록 성능이 좋게"):
+--  h.kit.halo = 게이지의 점수(0 ~ need x cell) — 버블 수 = 내림(점수 / cell). 「가호」의 공격이 맞으면 gain만큼(한 판에 한 번) · 터뜨리는 스킬을 쓰면 있는 버블을 모두 쓴다(남은 게이지는 그대로)
+-- 「가호」의 공격이 맞았다(id = 그 기술 · cast = 그 판 — 한 판에 한 번). 게이지가 바뀌었으면 true
+function Kit.haloHit(h, cast, id: any): boolean
+	if not HALO_FILL[id] or not Kit.haloOn(h) then
+		return false
+	end
+	if cast then
+		if cast.haloed then
+			return false
+		end
+		cast.haloed = true
+	end
+	local before = h.kit.halo or 0
+	h.kit.halo = math.min(HALO.need * HALO.cell, before + HALO.gain)
+	return h.kit.halo ~= before
+end
+-- 지금의 버블 수(0 ~ need) — 달무리가 돌지 않으면(「검」 · 배우기 전) 0
+function Kit.haloCount(h): number
+	if not Kit.haloOn(h) then
+		return 0
+	end
+	return math.min(HALO.need, math.floor((h.kit.halo or 0) / HALO.cell))
+end
+function Kit.haloFull(h): boolean
+	return Kit.haloCount(h) >= HALO.need
+end
+-- 터뜨린다: id가 터뜨릴 스킬(달빛 치유 · 달빛 고취의 얼굴)이고 버블이 하나라도 있으면 있는 버블을 모두 쓰고 그 수를 돌려준다(없으면 0)
+function Kit.haloSpend(h, id: any): number
+	if not HALO_OUT[id] or (h.skills[HALO_OUT[id]] or 0) < 1 then
+		return 0
+	end
+	local n = Kit.haloCount(h)
+	if n > 0 then
+		h.kit.halo -= n * HALO.cell
+	end
+	return n
+end
+
 -- ---------- 살라맨더의 강화판(2026-11-04 사용자 "게이지를 가득채우면 불길에 휩싸이면서 사냥기, 보스기 가 강화되고 강화된 스킬들은 퀵슬롯에서 빛나는거야 그리고 그 스킬을 사용하면
 --  열기가 모두 소모되면서 원래스킬이아니라 더 강력한 스킬이 나가는거라고") — 수치는 공방 combat.js의 KIT1.salamander.core.enh · 패시브 폭열 · 용광로 심장 · 백열(PASSIVE의 enh · enhAfter) ----------
 -- 그 판(첫 구간)을 강화판으로 쓰는가: 열기가 가득(폭주면 늘) 찬 채 쓴 사냥기 · 보스기면 열기를 모두 쓰고(용광로 심장이면 enhAfter에서 다시 · 폭주는 그대로) 그 판의 모든 타에 곱할 배수를 돌려준다
 --  (1 + enh.x[차수] x 열기의 세기 + 패시브의 enh — 아니면 nil). want = 화면이 그 판을 강화판으로 그렸는가: false면 강화하지 않고 열기는 그대로 남는다 · nil이면 서버가 혼자 정한다(시퀀스 · 잴 때)
 function Kit.empower(h, kind: string?, want: boolean?): number?
+	if h.class == "mooni" then
+		-- 월광 일격(달의 위상 — 위 Kit.phaseHit): 달이 다 찬 채(need - 1칸) 쓴 대검 기술. 달은 여기서 비우지 않는다(맞았을 때 비운다). 「가호」의 기술 · 장치를 배우기 전은 아니다
+		local core = KIT.mooni.core
+		if want == false or (kind ~= "mob" and kind ~= "boss") or Kit.grace(h) or Kit.level(h, "core") < 1 or (h.kit.phase or 0) < core.need - 1 then
+			return nil
+		end
+		local up = 0
+		for id, def in PASS do
+			if def.who == "mooni" and def.fx.moonUp then
+				local fx, s = pass(h, id)
+				if fx then
+					up += fx.moonUp * s -- 차오르는 달(3차 패시브): 월광 일격 +
+				end
+			end
+		end
+		return 1 + core.moon / 100 * Kit.scale(h, "core") * (1 + up)
+	end
 	if h.class ~= "salamander" or want == false or (kind ~= "mob" and kind ~= "boss") or Kit.level(h, "core") < 1 then
 		return nil
 	end
@@ -414,7 +582,7 @@ function Kit.tick(h, dt: number): (boolean, number)
 		end
 		-- 뜨거운 피: 초마다 최대 체력의 regen%
 		local s = Kit.scale(h, "passive")
-		if s > 0 and h.alive and h.hp < h.maxHp then
+		if s > 0 and h.alive and h.hp < h.maxHp and (h.healBan or 0) <= 0 then -- (검은 맥박의 핏줄 = 회복 금지 — 2026-11-27)
 			k.regen += h.maxHp * KIT.salamander.passive.regen / 100 * s * dt
 			if k.regen >= 1 then
 				healed = math.min(math.floor(k.regen), h.maxHp - h.hp)
@@ -425,6 +593,13 @@ function Kit.tick(h, dt: number): (boolean, number)
 			k.regen = 0
 		end
 	end
+	if h.class == "mooni" and (k.phase or 0) > 0 then
+		-- 달의 위상: keep초 동안 대검을 맞히지 못하면 찬 달이 풀린다
+		k.phaseT = (k.phaseT or 0) + dt
+		if k.phaseT > KIT.mooni.core.keep then
+			k.phase, k.phaseT, changed = 0, 0, true
+		end
+	end
 	return changed, healed
 end
 
@@ -432,7 +607,7 @@ end
 -- on = 사출기를 켰는가 · gauge = 사신 게이지(정수 — 리퍼) · heat = 열기(정수) · hot = 달아올랐는가
 function Kit.view(h)
 	local k = h.kit
-	return { on = k.on, gauge = math.floor(k.gauge or 0), gaugeMax = if h.class == "reaper" then Kit.gaugeMax(h) else nil, heat = math.floor(k.heat), hot = Kit.hot(h) } -- gaugeMax = 리퍼의 가득(차수마다 — 2026-11-09)
+	return { on = k.on, halo = if h.class == "mooni" then (k.halo or 0) else nil, phase = if h.class == "mooni" then (k.phase or 0) else nil, gauge = math.floor(k.gauge or 0), gaugeMax = if h.class == "reaper" then Kit.gaugeMax(h) else nil, heat = math.floor(k.heat), hot = Kit.hot(h) } -- gaugeMax = 리퍼의 가득(차수마다 — 2026-11-09)
 end
 
 return Kit

@@ -10,6 +10,7 @@
 local COMBAT = require(script.Parent.Parent.data["combat.generated"])
 local CLASSES = require(script.Parent.Parent.data["classes.generated"])
 local Kit = require(script.Parent.kit)
+local Buffs = require(script.Parent.buffs) -- (크리티컬 확률 버프 — 무니의 달빛 고취 · 2026-11-20)
 local Items = require(script.Parent.items) -- (장비 추가 옵션 — 2026-11-07)
 
 local PASS = COMBAT.passive
@@ -135,13 +136,14 @@ function Passives.vs(h, mob, info): number
 		return 1
 	end
 	local mul = 1
+	local hp = if info and info.hpAs then mob.maxHp * info.hpAs else mob.hp -- (연무장의 인형 = 체력 51%로 본다 — 2026-11-25 · caster.luau의 말)
 	if class.stunned and ((mob.stun or 0) > 0 or (mob.bind or 0) > 0) then
 		mul *= 1 + sum(h, "stunned")
 	end
 	if class.healthy then
 		local fx, s = Passives.get(h, "healthy")
 		if fx then
-			if mob.hp >= mob.maxHp * fx.healthyAt then
+			if hp >= mob.maxHp * fx.healthyAt then
 				mul *= 1 + fx.healthy * s
 			end
 			if info and (info.charge or 0) > 0 then
@@ -151,7 +153,7 @@ function Passives.vs(h, mob, info): number
 	end
 	if class.low then
 		local fx, s = Passives.get(h, "low")
-		if fx and mob.hp < mob.maxHp * fx.lowAt then
+		if fx and hp < mob.maxHp * fx.lowAt then
 			mul *= 1 + fx.low * s
 		end
 	end
@@ -213,8 +215,10 @@ end
 --  돌려주는 것: 확률(%) · 피해의 배수 · 반드시 치명타인가(리븐의 흘리기 — 피한 직후. 쓰면 사라진다). marked = 그 적에게 내 표식이 있는가(리븐)
 --   확률 = 기본(RULES.critChance) + 패시브(창 숙련) + 표식이 있는 적이면 표식의 것 · 배수 = 기본(RULES.critMul) + 패시브(달인) + 표식이 있는 적이면 급소
 --   now = 방의 시간(있으면 — 리븐의 연계: 순간이동한 뒤 그 시간 안이면 크리티컬 데미지 + · 2026-10-30 그림자 일격)
-function Passives.crit(h, marked: boolean?, now: number?): (number, number, boolean)
-	local chance, mul = RULES.critChance + sum(h, "crit"), RULES.critMul + sum(h, "critMul")
+--  noBuff = 버프의 크리티컬 확률은 빼고(전투력 — sim/hero.luau Hero.power: 2026-11-29 사용자 "전투력 랭킹에 길드스킬쓰면 반영되서 올라가버려" —
+--   그 전에는 길드 스킬 「수호목의 눈」 · 달빛 고취 같은 크리티컬 버프가 걸린 동안의 전투력이 명예의 전당에 적혔다)
+function Passives.crit(h, marked: boolean?, now: number?, noBuff: boolean?): (number, number, boolean)
+	local chance, mul = RULES.critChance + sum(h, "crit") + (if noBuff then 0 else Buffs.crit(h)), RULES.critMul + sum(h, "critMul")
 	if marked and h.class == "riven" then
 		chance += COMBAT.kit.riven.core.crit * Kit.scale(h, "core")
 		mul += sum(h, "markCritMul")

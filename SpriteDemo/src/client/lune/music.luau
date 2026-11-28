@@ -144,11 +144,16 @@ function Music.sfx(key: string, whole: boolean?): boolean
 	sound.Name = "Sfx_" .. key
 	sound.SoundId = id
 	sound.Volume = volume * gain("sfx")
-	if def.upto and not whole then
+	if (def.upto or def.from) and not whole then
 		-- 앞에서부터 upto초까지만 튼다(데미지 소리 — 사용자 2026-10-14: "이 음성파일의 절반 만 재생합니다")
+		--  from = 그 초부터(2026-11-24 — 사용자가 가져온 동작의 소리: 앞이 조용한 파일은 건너뛰고 · 뒤의 조용한 꼬리는 틀지 않는다)
+		local from, upto = def.from or 0, def.upto or 60
 		sound.PlaybackRegionsEnabled = true
-		sound.PlaybackRegion = NumberRange.new(0, def.upto)
-		task.delay(def.upto + 0.5, function()
+		sound.PlaybackRegion = NumberRange.new(from, upto)
+		if from > 0 then
+			sound.TimePosition = from
+		end
+		task.delay(upto - from + 0.5, function()
 			if sound.Parent then
 				sound:Destroy() -- 구간 끝에서 Ended가 오지 않아도 치운다
 			end
@@ -160,6 +165,38 @@ function Music.sfx(key: string, whole: boolean?): boolean
 	end)
 	sound:Play()
 	return true
+end
+
+-- 체력이 낮을 때의 심장 소리(2026-11-24 — 사용자가 가져온 act_lowhp): 체력이 LOW_HP(25% — 제가 정한 것) 아래이고 살아 있는 동안 되풀이한다.
+--  장마다 불러도 된다 — 같은 소리 사이의 틈(gap 1.1초)이 박자를 만든다. 돌려주는 것: 이번에 소리를 냈는가
+Music.LOW_HP = 0.25
+function Music.lowHp(hp: any, maxHp: any, dead: any): boolean
+	if dead or typeof(hp) ~= "number" or typeof(maxHp) ~= "number" or hp <= 0 or maxHp <= 0 or hp / maxHp > Music.LOW_HP then
+		return false
+	end
+	return Music.sfx("act_lowhp")
+end
+
+-- 뛰고 내려서는 소리(2026-11-24 — 사용자가 가져온 act_jump · act_downjump · act_land): 화면을 모르는 셈 — 한 걸음(P.step)의 앞뒤를 받아 어느 소리인지 돌려준다.
+--  was = { ground(땅을 디디고 있었나), y, air(공중에서 구른 수) } · now = 같은 것 · jumpAsk = 그 걸음에 점프를 눌렀나 · dropAsk = 얇은 발판 위에서 ↓ + 점프였나 ·
+--  takeoff = 땅을 떠난 자리의 y(없으면 nil). 돌려주는 것: 소리의 이름표(없으면 nil) · 새 takeoff
+--   아래 점프 = 발판을 빠져나갔다 · 점프 = 땅에서 떴다(점프를 눌러) 또는 공중에서 한 번 더 굴렀다 · 착지 = 떠난 자리보다 LAND_DROP점 넘게 낮은 곳을 디뎠다(제자리 점프에는 나지 않는다)
+Music.LAND_DROP = 20
+function Music.moveSound(was, now, jumpAsk: boolean, dropAsk: boolean, takeoff: number?): (string?, number?)
+	local key = nil
+	if was.ground and not now.ground then
+		takeoff = was.y
+		-- (점프 소리 act_jump는 뺐다 — 사용자 2026-11-24 저녁: "점프 소리는 빼자 거슬린다". 땅에서 뛸 때도 · 공중에서 한 번 더 뛸 때도 소리가 없다. 아래 점프 · 착지는 그대로)
+		if dropAsk then
+			key = "act_downjump"
+		end
+	elseif not was.ground and now.ground then
+		if takeoff and now.y - takeoff > Music.LAND_DROP then
+			key = "act_land"
+		end
+		takeoff = nil
+	end
+	return key, takeoff
 end
 
 -- 모두 켜고 끈다(소리 설정). 돌려주는 것: 지금 켜져 있는가

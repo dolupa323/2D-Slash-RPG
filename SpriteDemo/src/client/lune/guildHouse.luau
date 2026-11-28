@@ -1,0 +1,69 @@
+-- 길드 하우스 안의 길드 이름(2026-11-24 — 사용자: "길드 하우스에 어떤 꾸미기 요소라던지 상호작용이라던지 뭐 아무런 재미요소가없는 그냥 빈송간이네").
+--  장면 ct_guild(공방 tools/build_lune_guild.mjs)에 처음부터 있는 것 = 방 그림 · 깃발 둘 · 가구(장면의 놓인 것 back — sceneView가 그린다).
+--  여기서 그리는 것 = 길드마다 다른 것 하나: 깃발 사이의 벽에 그 길드의 이름(금색 · 맵의 도트로 — 벽에 새긴 글처럼 크게). 자리 = 공방 js/lune/design/ui.js GUILD.hall.name.
+--  (같은 날 먼저 넣었던 「가구 사기」 · 수련 인형은 걷었다 — 사용자: "가구 구매 이런거 없애고 , 허수아비 인형도 있으면 안되는거야")
+--  층 = 맵 틀 안: 놓인 것(Back 10) 위 · 땅(20) · 포탈 · 주민 · 캐릭터 뒤 — 글이 사람을 가리지 않는다.
+--  boot가 부른다: 장면에 들어설 때 enter(view, scene, 길드 화면) · 서버의 대답이 올 때마다 set(길드 화면) · 장면을 떠날 때 leave().
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local lune = ReplicatedStorage.shared.lune
+local UI = require(lune.data["ui.generated"])
+local Stage = require(script.Parent.stage)
+local Ui = require(script.Parent.ui.ui)
+
+local GuildHouse = {}
+GuildHouse.Z = 12
+
+local HALL = UI.guild.hall
+local layer: Frame? = nil
+local shown = "" -- 지금 그려 둔 이름(같으면 다시 그리지 않는다)
+
+-- 길드 화면({ guild = { name, … } })에서 벽에 적을 이름(없으면 "")
+function GuildHouse.nameOf(got): string
+	local g = if typeof(got) == "table" and typeof(got.guild) == "table" then got.guild else nil
+	return if g and typeof(g.name) == "string" then g.name else ""
+end
+
+local function draw(name: string)
+	if not layer then
+		return
+	end
+	for _, c in layer:GetChildren() do
+		c:Destroy()
+	end
+	if name ~= "" then
+		local n = HALL.name
+		Ui.text(layer, name, math.floor(n.x - n.w / 2), n.y, n.w, { align = "center", color = Ui.COLOR.gold, outline = true, raw = true })
+	end
+end
+
+-- 길드 화면이 왔다(처음 받았다 · 바뀌었다): 하우스 안이면 이름을 맞춘다
+function GuildHouse.set(got)
+	if not layer then
+		return
+	end
+	local name = GuildHouse.nameOf(got)
+	if name ~= shown then
+		shown = name
+		draw(name)
+	end
+end
+
+-- 길드 하우스에 들어섰다. view = sceneView(맵 틀 view.world)
+function GuildHouse.enter(view, scene, got)
+	GuildHouse.leave()
+	if not scene.guild or not view or not view.world then
+		return
+	end
+	layer = Stage.group(view.world, "GuildHouse", GuildHouse.Z)
+	shown = "?"
+	GuildHouse.set(got)
+end
+
+function GuildHouse.leave()
+	if layer then
+		layer:Destroy()
+	end
+	layer, shown = nil, ""
+end
+
+return GuildHouse

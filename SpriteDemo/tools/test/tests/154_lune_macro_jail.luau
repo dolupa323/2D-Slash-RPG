@@ -14,10 +14,10 @@ eq(J.time[2], 600, "2번째 감옥 = 10분(사용자의 숫자)")
 do
 	local now = 10 * 86400
 	local st = Macro.new(now - 3600, nil)
-	st.saved.days[Macro.dayKey(now)] = { m = 60, rc = 60 }
+	st.saved.days[Macro.dayKey(now)] = { m = 60, rc = 60, tt = 1000, ts = 950 } -- (2026-11-16: 미끼 0.15 — 룬 + 폰의 같은 점 터치 하나로 「심각」 · 손의 넷 가운데 하나만으로는 증거가 아니다)
 	st.saved.br = string.rep("0", 20)
 	local t = Macro.total(st.saved, now)
-	expect(t.score >= J.min and t.grade == "severe", ("별똥별 · 룬만으로 %d점(심각)"):format(t.score))
+	expect(t.score >= J.min and t.grade == "severe", ("별똥별 · 룬 · 같은 점 터치만으로 %d점(심각)"):format(t.score))
 	eq(t.proof, false, "증거 없음")
 	st.total = t
 	st.jailHunt = J.hunt
@@ -27,24 +27,48 @@ do
 	-- 확인이 떠 있는데도 사냥을 이어 간 놓침 셋(넷 가운데)
 	st.saved.days[Macro.dayKey(now)].ci = 4
 	st.saved.days[Macro.dayKey(now)].cf = 3
+	eq(Macro.total(st.saved, now).proof, false, "확인을 놓친 몫 · 손의 통계만으로는 증거가 아니다(2026-11-16 — 확정만)")
+	st.saved.sure = { { t = now - 3600, k = "miss", n = 60, span = 40, why = "period" } } -- (1초에 1.5번의 같은 주기 = 손으로는 못 낸다 — 2026-11-17 Macro.sureHard)
+	eq(Macro.total(st.saved, now).proof, false, "확정 한 번으로는 아직")
+	table.insert(st.saved.sure, { t = now - 60, k = "pass", n = 80, span = 50, why = "period" })
 	local t2 = Macro.total(st.saved, now)
-	eq(t2.proof, true, "확인을 놓친 채 사냥한 몫이 크면 증거")
+	eq(t2.proof, true, "확정 둘(문제가 떠 있는데도 기계처럼 눌렀다) = 증거")
 	st.total = t2
 	expect(Macro.jailDue(st, now), "증거가 있고 80점 넘으면 가둔다")
 	eq(Macro.level(st, now), "high", "증거가 있는 심각 = 의심 높음")
+	-- 사람 확인(2026-11-19 사용자: "리퍼 이사람 계속 깜빵 정지당하는데 어떻게 정상플레이가 가능하게할수있는지" — 관리자가 지정): 확정이 둘이어도 감옥 · 자동 경고 · 잦은 확인이 없다
+	do
+		st.saved.jail.n = 3
+		Macro.trust(st, true)
+		local tt = Macro.total(st.saved, now)
+		expect(tt.trust == true and tt.human == true and tt.proof == false, "사람 확인: 사람으로 본다 · 증거로 치지 않는다")
+		local keep = st.total
+		st.total = tt
+		expect(not Macro.jailDue(st, now) and not Macro.warnDue(st, now), "사람 확인: 가두지 않는다 · 자동 경고도 없다")
+		eq(Macro.level(st, now), "low", "사람 확인: 매크로 확인은 누구나처럼(낮음)")
+		eq(st.saved.jail.n, 0, "사람 확인: 감옥에 간 횟수를 지운다")
+		local back = Macro.unpack(Macro.pack(st.saved))
+		expect(back.trust == true and Macro.recordView(back, now).trust == true, "사람 확인은 계정에 남는다 · 관리 창의 기록에 보인다")
+		Macro.trust(st, false)
+		expect(Macro.total(st.saved, now).proof == true and Macro.unpack(Macro.pack(st.saved)).trust == nil, "거두면 전과 같다")
+		st.total = keep
+	end
 end
 
 -- ① 셈
 do
 	local st = Macro.new(0, nil)
-	st.total = { score = J.min - 1 }
+	-- 2026-11-19: 가두는 것은 점수가 아니라 확정(proof)으로만 정한다 — 점수가 100이어도 확정이 없으면 가두지 않고, 확정이 있으면 점수와 상관없이 가둔다
+	st.total = { score = 100, proof = false }
 	st.jailHunt = J.hunt
-	expect(not Macro.jailDue(st, 100), "점수가 " .. J.min .. " 아래면 가두지 않는다")
-	st.total = { score = J.min }
+	expect(not Macro.jailDue(st, 100), "점수가 100이어도 확정이 없으면 가두지 않는다")
+	st.total = { score = 100 }
+	expect(not Macro.jailDue(st, 100), "확정의 칸이 없어도(옛 꼴) 가두지 않는다")
+	st.total = { score = 0, proof = true }
 	st.jailHunt = J.hunt - 1
 	expect(not Macro.jailDue(st, 100), "사냥한 1분이 " .. J.hunt .. "분 아래면 가두지 않는다")
 	Macro.jailMinute(st)
-	expect(Macro.jailDue(st, 100), "점수 " .. J.min .. " · 사냥 " .. J.hunt .. "분 → 가둔다")
+	expect(Macro.jailDue(st, 100), "확정 · 사냥 " .. J.hunt .. "분 → 가둔다(점수와 상관없이)")
 	st.check = { token = 1 }
 	expect(not Macro.jailDue(st, 100), "매크로 확인이 떠 있으면 그 문제가 끝난 뒤에")
 	st.check = nil
@@ -99,8 +123,10 @@ do
 	expect(Macro.total(saved, now).human, "창 밖 입력 5번이어도 사람으로 본다(2026-11-13 — 창 밖은 뺐다)")
 	eq(Macro.total(saved, now).score, 45, "창 밖 입력은 점수에도 없다")
 	saved.days[key].kt, saved.days[key].kz = 400, 330
-	expect(not Macro.total(saved, now).human, "키를 한 프레임도 안 되게 누른 것이 80% 넘는다 → 사람으로 보지 않는다(2026-11-13 손의 기록)")
-	saved.days[key].kt, saved.days[key].kz = nil, nil
+	expect(Macro.total(saved, now).human, "한 프레임 키만 80% 넘는다(누르는 때는 사람) → 그것만으로는 사람으로 본다(2026-11-17 — 기기에서도 나온다)")
+	saved.days[key].it, saved.days[key].ir = 400, 396
+	expect(not Macro.total(saved, now).human, "같은 주기까지 기계다 → 사람으로 보지 않는다(2026-11-13 손의 기록)")
+	saved.days[key].kt, saved.days[key].kz, saved.days[key].it, saved.days[key].ir = nil, nil, nil, nil
 	saved.days[key].bl = 2
 	saved.br = string.rep("1", 20) .. string.rep("0", 20)
 	expect(not Macro.total(saved, now).human, "미끼를 절반만 주웠다 → 사람으로 보지 않는다")
@@ -173,6 +199,7 @@ local function readyToJail()
 	Macro.note(s.macro, "cf", 4, now)
 	Macro.note(s.macro, "kt", 400, now)
 	Macro.note(s.macro, "kz", 400, now)
+	s.macro.saved.sure = { { t = now - 120, k = "miss", n = 60, span = 40, why = "period" }, { t = now - 60, k = "miss", n = 60, span = 40, why = "period" } } -- (2026-11-16: 증거 = 확정 둘)
 	for i = 1, 8 do
 		Macro.onKill(s.macro, now)
 	end

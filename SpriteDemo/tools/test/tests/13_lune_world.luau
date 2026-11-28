@@ -612,6 +612,17 @@ eq(s2b.hero.sp, 2, "포인트도 셋 줄었다")
 handlers.SkillUp(p2, "mn_spin", 99)
 eq(s2b.hero.sp, 0, "포인트보다 많이 적어도 남은 포인트만큼")
 eq(s2b.hero.skills.mn_spin, 7, "남은 둘만 올랐다")
+-- 한 번에 여러 레벨 내리기(2026-11-19 사용자 "스킬 한번에 찍는기능 + 는 잘 되는데 -는 적용이 안되네"): 그만큼 · 처음 주는 레벨에서 멈춘다 · 수가 없으면 하나
+handlers.SkillDown(p2, "mn_spin", 3)
+eq(s2b.hero.skills.mn_spin, 4, "한 번에 세 레벨 내린다")
+eq(s2b.hero.sp, 3, "포인트도 셋 돌아왔다")
+handlers.SkillDown(p2, "mn_spin")
+eq(s2b.hero.skills.mn_spin, 3, "수가 없으면 하나")
+handlers.SkillDown(p2, "mn_spin", 99)
+eq(s2b.hero.skills.mn_spin, 1, "처음 주는 레벨에서 멈춘다")
+handlers.SkillUp(p2, "mn_spin", 99)
+eq(s2b.hero.sp, 0, "다시 다 찍는다")
+eq(s2b.hero.skills.mn_spin, 7, "다시 7")
 handlers.SkillAuto(p2)
 eq(s2b.hero.sp, 0, "추천대로 찍기")
 expect(#got("Self", p2) >= 4, "바뀔 때마다 내 상태가 온다")
@@ -946,9 +957,14 @@ do
 	end
 	expect(goTo(pc, "hunt") ~= nil, "셋째는 사냥터로")
 	table.clear(sent)
+	-- (2026-11-21 플레이어의 의견 「파티 초대를 같은 서버에 있는 사람이면 다 보낼 수 있게」: 다른 맵의 사람에게도 초대가 간다 — 그 전에는 「같은 맵에 있는 사람만 초대한다」 · 자세한 것은 시험 173)
 	handlers.Party(pa, "invite", 203)
-	expect(last("ItemDone", pa)[1].why == "같은 맵에 있는 사람만 초대한다", "다른 맵의 사람은 초대하지 못한다")
+	local askFar = last("PartyAsk", pc)
+	expect(askFar ~= nil and askFar[1].from == 201, "다른 맵의 사람에게도 초대가 간다")
+	handlers.Party(pc, "decline")
+	table.clear(sent)
 	handlers.Party(pa, "invite", 999)
+	expect(last("ItemDone", pa)[1].why == "이 서버에 없는 사람이다", "이 서버에 없는 사람은 초대하지 못한다")
 	handlers.Party(pa, "invite", "x")
 	-- 초대 → 받기
 	run(1.1)
@@ -1816,72 +1832,9 @@ do
 	World.removePlayer(ps)
 end
 
--- ---- 소생(무니 4차): 쓰러져 비석이 선 파티원을 그 자리에서 일으킨다 ----
+-- ---- (소생 — 무니 4차: 쓰러진 파티원을 그 자리에서 일으킨다 — 의 시험은 뺐다: 2026-11-23 사용자 "무니 소생 삭제하고". 달 수정은 시험 183) ----
 do
-	local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-	local realGuest = World.guest
-	World.guest = function()
-		return "mooni", 120
-	end
-	local pm = person({ UserId = 901, Name = "healer" })
-	handlers.Ready(pm)
-	World.guest = function()
-		return "axion", 120
-	end
-	local pf = person({ UserId = 902, Name = "fallen" })
-	handlers.Ready(pf)
-	World.guest = realGuest
-	local sm, sf = World.session(pm), World.session(pf)
-	local hm, hf = sm.hero, sf.hero
-	goTo(pm, "hunt")
-	goTo(pf, "hunt")
-	local room = World.room("hunt")
-	for i, m in room.mobs do
-		m.state, m.t, m.a, m.b = "idle", 0, 0, 9000
-		m.hp, m.maxHp = 1e12, 1e12
-		m.x = 6000 + i * 30
-	end
-	hf.x, hf.y = hm.x + 60, hm.y
-	-- 파티가 아니면 일으키지 못한다 · 쓰러진 파티원이 없으면 써지지 않는다(다시 쓰기도 돌지 않는다)
-	expect(hf.invuln > 2, "맵에 들어서면 잠깐 피해를 받지 않는다(Hero.arrive)")
-	hf.invuln = 0 -- 맵에 들어선 직후의 보호(Hero.arrive — 2.5초)를 걷는다
-	Hero.hurt(hf, 1e9)
-	expect(not hf.alive, "쓰러졌다")
-	table.clear(sent)
-	handlers.Skill(pm, "mn_revive", 1, hm.x, hm.y, 1)
-	run(1.2)
-	expect(not hf.alive, "파티원이 아니면 소생이 닿지 않는다")
-	eq(hm.cds.mn_revive, nil, "써지지 않았으니 다시 쓰기도 돌지 않는다")
-	eq(#got("Act", pf), 0, "동작도 나가지 않는다")
-	-- 파티를 맺는다
-	run(1.1)
-	handlers.Party(pm, "invite", 902)
-	run(1.1)
-	handlers.Party(pf, "accept")
-	expect(World.sameParty(901, 902), "같은 파티")
-	-- 멀리 쓰러져 있으면 닿지 않는다
-	hf.x = hm.x + 400
-	handlers.Skill(pm, "mn_revive", 1, hm.x, hm.y, 1)
-	run(1.2)
-	expect(not hf.alive, "멀리 쓰러진 파티원에게는 닿지 않는다")
-	-- 곁에 쓰러져 있으면 그 자리에서 일어난다: 최대 체력의 50%(마스터) · 쓰러진 벌칙이 없던 일이 된다
-	hf.x = hm.x + 60
-	local weakWas = hf.weakWas
-	expect(hf.weak > 0, "쓰러져서 벌칙을 받았다(Lv.10부터)")
-	table.clear(sent)
-	handlers.Skill(pm, "mn_revive", 1, hm.x, hm.y, 1)
-	run(1.2)
-	expect(hf.alive, "소생: 그 자리에서 일어났다")
-	eq(sf.scene, "hunt", "마을로 가지 않는다")
-	eq(hf.hp, math.floor(hf.maxHp * COMBAT.cast.mn_revive.heal.revive + 0.5), "최대 체력의 50%로")
-	eq(hf.weak, weakWas, "쓰러진 벌칙이 없던 일이 된다")
-	eq(#got("Raise", pf), 1, "일어났다는 알림이 그 사람에게 간다")
-	eq(#got("Revive", pf), 0, "마을에서 일어난 것이 아니다")
-	expect((hm.cds.mn_revive or 0) > World.now + 200, "다시 쓰기 300초가 돈다")
-	handlers.Return(pf)
-	eq(sf.scene, "hunt", "일어난 사람의 돌아가기 요청은 버린다")
-	World.removePlayer(pm)
-	World.removePlayer(pf)
+	expect(COMBAT.cast.mn_revive == nil, "소생은 없다")
 end
 
 -- ---- 계정: 캐릭터 여럿 · 같이 쓰는 창고(사용자 2026-10-10: "첫번째 캐릭터가 아이템을 창고에 넣고, 두번째 캐릭터로 접속해서 그 아이템을 창고에서 뺄수 있어야합니다") ----

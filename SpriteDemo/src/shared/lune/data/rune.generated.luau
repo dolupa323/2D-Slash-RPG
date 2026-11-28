@@ -2,7 +2,6 @@
 -- 룬(맵마다 — 해방하면 경험치 · 두면 저주) · 별똥별 조각(사람마다의 미끼 — 줍지 않는 것을 매크로 의심의 정보로). js/lune/design/rune.js
 return {
 	rune = {
-		appear = 900,
 		own = 900,
 		keys = 4,
 		time = 6,
@@ -10,14 +9,13 @@ return {
 		reach = { x = 24, y = 34 },
 		buff = { xp = 1, time = 180 },
 		cooldown = 900,
-		guard = 900,
 		curse = {
 			after = 300,
 			every = 300,
 			cut = { 0.5, 0.7, 0.9, 1 },
 		},
 		arrows = { "up", "down", "left", "right" },
-		words = { appeared = "이 맵에 룬이 나타났다", hint = "↑ 룬 해방", head = "룬 해방", press = "화살표를 차례대로 누르세요", wrong = "틀렸다 — {s}초 뒤 다시", late = "시간이 지났다 — {s}초 뒤 다시", done = "룬을 해방했다 — 경험치 +{p}% {m}분", cool = "룬을 다시 풀려면 {m}분 {s}초", busy = "다른 사람이 풀고 있다", curse = "룬의 저주 {n}단계 — 경험치 · 드롭 {p}% 감소", curseHint = "룬을 해방하면 풀린다 — 맵을 옮겨도 남는다", curseTitle = "룬의 저주 {n}단계", curseTip = "사냥터에서 경험치 · 드롭 {p}% 감소", curseCarry = "맵을 옮기거나 다시 접속해도 남는다 — 어느 맵이든 룬을 해방하면 풀린다", guard = "룬의 가호", guardTip = "다른 맵의 룬의 저주를 받지 않는다", buffTitle = "룬의 힘", buffTip = "경험치 +{p}%" },
+		words = { appeared = "내 룬이 나타났다", hint = "↑ 룬 해방", head = "룬 해방", press = "화살표를 차례대로 누르세요", wrong = "틀렸다 — {s}초 뒤 다시", late = "시간이 지났다 — {s}초 뒤 다시", done = "룬을 해방했다 — 경험치 +{p}% {m}분", cool = "룬을 다시 풀려면 {m}분 {s}초", curse = "룬의 저주 {n}단계 — 경험치 · 드롭 {p}% 감소", curseHint = "룬을 해방하면 풀린다 — 맵을 옮겨도 남는다", curseTitle = "룬의 저주 {n}단계", curseTip = "사냥터에서 경험치 · 드롭 {p}% 감소", curseCarry = "맵을 옮기거나 다시 접속해도 남는다 — 내 룬을 해방하면 풀린다", buffTitle = "룬의 힘", buffTip = "경험치 +{p}%" },
 	},
 	bait = {
 		every = { 360, 600 },

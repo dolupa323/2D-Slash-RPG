@@ -11,6 +11,7 @@
 --  옮기며 바뀐 이름: end → finish · until → till(Luau의 예약어).
 local Fx = require(script.Parent.Parent.fx)
 local Common = require(script.Parent.common)
+local Origin = require(script.Parent.origin) -- 각성기의 뼈대(2026-11-14)
 local crescentPts, starPts, poly = Fx.crescentPts, Fx.starPts, Fx.poly
 local line = Fx.line -- 월광 균열의 금(2026-10-24)
 local COMBAT = require(script.Parent.Parent.data["combat.generated"]) -- 돌격의 레벨마다의 거리(moveCast — 2026-10-25)
@@ -335,6 +336,61 @@ local function crack(g)
 	end
 end
 
+-- ---------- 각성기 천지개벽(2026-11-20 — 공방 js/lune/kits/axion.js의 11-19 새 것과 같다 · 그림 = 공방 tools/build_lune_origin3_axion.mjs → fx/origin3 → 캐릭터 판 or3_ax_back · or3_ax_front) ----------
+--  사용자 2026-11-20: "각성기들 새로운 디자인들도 적용하고" — 11-15의 것(Codex 삽화 도끼 · 바위 기둥 · 화면이 세로로 갈라짐)을 걷어 냈다. 컷신 없음("컷 자체를 없애") · 화면 깨짐 없음.
+--  정체성(2026-11-19 사용자: "엑시온의 정체성은 뭐야 차징과 강력한 한방이지?"):
+--  ① 힘 모으기: 평소의 네 단계를 넘어 여섯 단계까지 저절로 모인다(1.04초 — 누르고 있지 않아도). 단계마다 오므라드는 고리 · 떠오르는 점 · 몸이 15%씩 커진다(kit.grow — 화면만) · 네 단계 · 여섯 단계에 흔들린다
+--  ② 한 방: 달의 날이 하늘을 넘어 내려와(or3_ax_back · or3_ax_front) 땅에 닿는 순간 — 피해는 이 한 번 · 숫자 하나(몫 96: 그 전의 20 + 6 x 6 + 40과 합이 같다 — 세기는 서버가 재서 맞춘다)
+--  ③ 땅이 앞뒤로 수정 능선으로 솟았다가 하얗게 빛나며 깨진다(그림 — 피해 없음)
+local AXO = { per = { 0.18, 0.18, 0.18, 0.18, 0.16, 0.16 }, normal = 4, rel = { 4, 6 }, relFps = 18, from = 8, fps = 12, dmg = 96, beat = 0.28, dim = 3.0 }
+-- 커진 몸(화면만 — 서버의 캐릭터에는 쓰지 않는다): 구간이 바뀔 때마다 cast.luau가 모은 단계를 0으로 돌리므로 구간의 시작마다 다시 넣는다
+local function axBig(g, lv: number)
+	if not g.authority then
+		g.hero.charge = lv
+	end
+end
+local function axOriginCharge(g)
+	local tone = g.tone
+	local st = { done = false }
+	g.s.axo = st
+	local total = 0
+	for _, d in AXO.per do
+		total += d
+	end
+	g.dim(0.55, total + 0.3 + AXO.dim) -- 배경을 눌러 민트가 도드라지게
+	local t = 0
+	for lv, d in AXO.per do
+		t += d
+		g.after(t, function()
+			if g.s.axo ~= st then
+				return
+			end
+			axBig(g, lv)
+			g.fx.ring(g.x, g.y - 8, 26 + lv * 8, 4, tone, { squash = 1, back = false, life = 0.25 })
+			g.fx.shards(g.x, g.y - 8, 4 + lv * 2, tone, { speed = 40, up = 60, kind = "dot", grav = -60, life = 0.4 })
+			if lv == AXO.normal then
+				g.shake(1, 0.15)
+			end
+			if lv == #AXO.per then
+				g.shake(2, 0.2)
+				st.done = true
+			end
+		end)
+	end
+end
+local function axOriginSwing(g) -- 달의 날이 긋기 시작한다(두 장 뒤 = 0.17초 뒤에 땅에 닿는다 — 몸이 내려찍는 때)
+	axBig(g, #AXO.per)
+	g.play("or3_ax_back", "play", g.x, g.y, g.dir, { back = true })
+	g.play("or3_ax_front", "play", g.x, g.y, g.dir, {})
+end
+local function axOriginLand(g)
+	axBig(g, #AXO.per)
+	g.stop(AXO.beat)
+	g.shake(8, 0.5)
+	g.invert(0.06)
+	Origin.hitAll(g, AXO.dmg, { lift = 240, stop = 0.08 }) -- 단 한 번 — 숫자 하나
+end
+
 local skills = {
 	{ id = "ax_slam", key = "Q", ground = true, shot = 1.4, holdFor = 1.15, segs = { { clip = "smash", from = 0, to = 3, loopFrom = 2, fps = 16, charge = true, per = 0.2, walk = 0.5, turn = true }, { clip = "smash", from = 4, fps = 18, ev = { [7] = slam } } } },
 	-- 도끼 내려찍기(위 chop): 도끼를 등 뒤로 젖힌 채 모은다(atk3 12~14장) → 떼면 머리 위에서 내려찍는다(15장)
@@ -563,6 +619,14 @@ local more = {
 	end } } } },
 	{ id = "ax_echo", key = "T" }, -- 사출기: 켜고 끈다(끝까지 모아 친 한 방에 — 서버 sim/room.luau의 kitAfter가 정해 procs.echo로 알린다)
 	dash("ax_dash", "dash", 11, 200, 100),
+	-- 각성기 천지개벽(위 axOriginCharge · axOriginSwing · axOriginLand — 2026-11-20): 힘 모으기(smash 0 → 3장 · 2 ~ 3장 되풀이 — 여섯 단계가 찰 때까지) → 내려친다(4 → 6장) → 닿는다(8장부터) · 떠 있는 채로(float)
+	{ id = "ax_origin", key = "L", shot = 2.4, segs = {
+		{ clip = "smash", from = 0, to = 3, loopFrom = 2, fps = 16, float = true, till = function(g)
+			return g.s.axo ~= nil and g.s.axo.done == true
+		end, max = 2, start = axOriginCharge },
+		{ clip = "smash", fps = AXO.relFps, from = AXO.rel[1], to = AXO.rel[2], float = true, start = axOriginSwing },
+		{ clip = "smash", fps = AXO.fps, from = AXO.from, float = true, start = axOriginLand },
+	} },
 }
 for _, s in more do
 	table.insert(skills, s)

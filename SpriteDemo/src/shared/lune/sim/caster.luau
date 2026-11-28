@@ -18,6 +18,7 @@ local Buffs = require(script.Parent.buffs)
 local Passives = require(script.Parent.passives)
 local Physics = require(script.Parent.physics)
 local Lines = require(script.Parent.lines) -- 타수 나누기(한 타를 여러 줄로)
+local Seal = require(script.Parent.sealgim) -- 잠든 첫 용(2026-11-14): 열린 심장에는 각성기만 닿는다 — 맞힌 사람마다 봉인 한 칸
 local LavaGim = require(script.Parent.lavagim) -- 부위가 있는 보스의 겨눌 자리(Gim.aimAt — 2026-11-10)
 
 local CAST = COMBAT.cast
@@ -225,6 +226,26 @@ function Caster:run(a, ctx, fn, ...)
 	a.ctx = prev
 end
 
+-- 달 수정(무니 — 2026-11-23 사용자 "가호모드이면 내가쓰는 스킬이 수정에서 똑같이 나가는거지 검모드이면 그 수정에서 공격스킬이 똑같이 나가고 , 각성기, 전체기는 예외이고"):
+--  스킬의 일(fn — 구간의 시작 · 장마다의 일 · 되풀이)을 한 번 돌린 뒤, 묶음이 수정을 내주면(kit.echo — 수정이 서 있고 · 무니가 가까이 있고 · 그 모드에서 나가는 스킬일 때) 같은 일을 수정의 자리에서 한 번 더 돌린다.
+--  그 판(ctx)의 사본에 echo = 수정의 자리를 적어 돌린다: 손잡이의 g.x · g.y · g.fwd · g.hit · g.nearest · g.heal이 그 자리를 기준으로 한다 · 타의 세기(unit) = 내 것 x Kit.echoShare(차수마다).
+--  늦게 터지는 것(g.after) · 날아가는 것(g.shot)은 그 사본을 들고 가므로 저절로 수정의 것으로 이어진다. 수정에서 나간 타는 따라붙는 것(사출기 · 달의 위상 · 달무리 · 달빛 칼날)을 부르지 않는다(Caster:follow · strike).
+--  빈 방에서 재는 몫(Caster.profile)에는 들지 않는다(재는 방에는 수정이 없다) — 수정에서 나간 것은 설계 몫 위의 덤이다(공방 design/combat.js KIT1.mooni.crystal). 화면 = client/lune/cast.luau · 공방 luneTab.js runKit
+local ECHO = KIT.mooni and KIT.mooni.crystal
+function Caster:runKit(a, ctx, fn)
+	self:run(a, ctx, fn, a.g)
+	if not ECHO or self.probe or self.dry or not ctx or ctx.echo or not a.kit or not a.kit.echo or not a.hero.alive then
+		return
+	end
+	local share = Kit.echoShare(a.hero) -- 수정에서 나가는 공격의 세기(차수마다 — sim/kit.luau)
+	local c = if share > 0 then a.kit.echo(a.g, ctx.id) else nil
+	if c then
+		local e = table.clone(ctx)
+		e.echo, e.root, e.unit = { x = c.x, y = c.y }, ctx, ctx.unit * share
+		self:run(a, e, fn, a.g)
+	end
+end
+
 -- ---------- 피해 ----------
 -- 2~4차의 쓰는 스킬의 레벨에 따른 세기: 레벨 1에서 RULE.floor(78.6%) → 마스터에서 1(배우지 않았으면 0).
 --  사용자 2026-10-08: "당연히 1차 마스터보다 2차 1레벨 스킬이 강해야합니다. 이건 기본이에요" — 새 차수의 스킬은 레벨 1에서 앞 차수의 같은 갈래 스킬을 마스터한 것의 1.1배,
@@ -261,7 +282,8 @@ local function unitOf(hero, id: string, lv: number): number
 	local p = if lv > 0 then Caster.profile(id, lv) else base
 	local scale = castScale(hero.skills[id] or 0, def.max)
 	local charge = if lv > 0 then Kit.chargeMul(hero, lv, base.time, perOf(id)) else 1
-	return def.rate * (base.time + def.cdTime) * scale * charge * (def.real or 1) / p.w -- real = 실제 피해에만 곱하는 몫(2026-11-06 — 공방 combat.js CAST · 스킬 창의 %는 rate 그대로)
+	local rate = if def.altRate and Kit.firing(hero) then def.altRate else def.rate -- altRate = 사출기를 켰을 때의 세기(무니의 달빛 치유 → 달빛 응징 · 2026-11-19 리마스터 — 공방 combat.js CAST의 alt)
+	return rate * (base.time + def.cdTime) * scale * charge * (def.real or 1) / p.w -- real = 실제 피해에만 곱하는 몫(2026-11-06 — 공방 combat.js CAST · 스킬 창의 %는 rate 그대로)
 end
 
 -- 그 스킬의 한 타를 몇 줄로 적는가(타수 나누기 — sim/lines.luau): 빈 방에서 잰 「붙어 있는 적 한 마리가 한 번 쓸 때 맞는 타의 수」로. 극딜기(큰 기술 — nuke)는 더 많이
@@ -270,7 +292,7 @@ function Caster.lines(id: string): number
 	if not def then
 		return 1
 	end
-	return Lines.count(Caster.profile(id, 0).hits, def.type == "nuke", def.job) -- 차수마다 줄의 수가 다르다
+	return Lines.count(Caster.profile(id, 0).hits, def.type == "nuke" or def.type == "awaken", def.job) -- 차수마다 줄의 수가 다르다 · 각성기는 큰 기술처럼(2026-11-14)
 end
 
 function Caster:context(a, id: string, lv: number, mates)
@@ -279,7 +301,9 @@ function Caster:context(a, id: string, lv: number, mates)
 	-- mob = 보스가 아닌 적에게 곱하는 수(백귀야행 — 공방 combat.js CAST의 mob · 아래 Caster:strike).
 	--  2026-11-09 사용자 "백귀야행의 깡데미지를 한참더 줄이고 그비율만큼 일반몹데미지로 보정해 사신화 백귀야행 초기화의 매커니즘이 사냥에서만 쓰이게": 쓰임 1/4 · 일반 몬스터에게 4배(그대로) ·
 	--  다시 쓰기 없음은 어디서나(2026-11-10 — 11-09의 「사냥터에서만」을 거뒀다). 보스에게는 백귀야행이 1/4이라(위 mob · CAST의 share) 따로 막지 않는다
-	return { id = id, lv = lv, kind = if def.type == "mob" or def.type == "boss" then def.type else nil, mob = def.mob, unit = if self.probe then 1 else unitOf(a.hero, id, lv), lines = if self.probe or lv > 0 then 1 else Caster.lines(id), mates = mates }
+	-- firing = 이 판을 시작한 순간의 사출기(무니의 모드 — 2026-11-19 검토): 세기(unit)를 시작할 때의 모드로 셈하므로 킷이 읽는 g.toggle도 그 판 동안은 같은 값이어야 한다 —
+	--  그 전에는 달빛 치유를 「가호」로 시작하고 0.17초 안에 「검」으로 바꾸면 치유의 세기(0)로 응징을 쳐 피해가 1이었다
+	return { id = id, lv = lv, firing = Kit.firing(a.hero), kind = if def.type == "mob" or def.type == "boss" then def.type else nil, mob = def.mob, unit = if self.probe then 1 else unitOf(a.hero, id, lv), lines = if self.probe or lv > 0 then 1 else Caster.lines(id), mates = mates }
 end
 
 -- 졸개 하나에게 몫 w의 타. 맞았으면 true(landed에 적는다)
@@ -288,14 +312,15 @@ function Caster:strike(a, m, w: number, o, landed): boolean
 		return false -- 쓰러진 사람의 늦은 타 · 날아가는 것 · 그림자는 더 치지 않는다(2026-10-18 검토 — 놓인 것은 Room:stepPlaced가 이미 걷는다)
 	end
 	local hero, room, ctx = a.hero, self.room, a.ctx
-	-- 끌어당기기 · 넘어뜨리기: 보통 적만(묶인 적은 빼고)
-	if not m.def.boss and (m.bind or 0) <= 0 then
+	-- 끌어당기기 · 넘어뜨리기: 보통 적만(묶인 적은 빼고 · 연무장의 인형은 보스처럼 — 2026-11-25)
+	local dojo = room.scene ~= nil and room.scene.dojo == true
+	if not m.def.boss and not dojo and (m.bind or 0) <= 0 then
 		if o.gather and not m.afk and not m.gim and not m.gimAdd and not (room.scene and room.scene.dojo) then
 			-- 끌어 모으기(그림자 흡혈): 리퍼의 코앞 쪽으로(온 쪽에 8 ~ 16점 — 겹쳐 서지 않게) — 제 발판 안에서만(room.luau Room:pullMob: 높이 · 발판은 그대로 · 다시 나타나면 처음 자리).
 			--  2026-11-05 사용자 "리퍼 3차스킬 끌고오는 스킬 만든이후로 몬스터가 원래 잘 정해져있던 자리에 몬스터가 스폰되는게아니라 이상하게 스폰된다 … 리퍼3차스킬이 끝까지 안끌어와도 되니까
 			--  몬스터가 스폰은 정상적으로되고, 이동도 정상적으로 되어야해" — 그 전(11-03): 지형과 상관없이 리퍼의 발밑으로 옮겨(Room:gatherMob) 다른 발판 · 높이에 살아남은 졸개가 그 자리에 머물고 화면과 어긋났다
 			local side = if m.x > hero.x then 1 else -1
-			room:pullMob(m, hero.x + side * (8 + (m.id % 5) * 2))
+			room:pullMob(m, hero.x + side * (8 + (m.id % 5) * 2)) -- (수정에서 나간 타는 끌어 모으지 않는다 — 무니의 스킬에는 gather가 없다)
 		elseif o.pull then
 			local toward = if m.x > hero.x then -1 else 1
 			room:pullMob(m, m.x + toward * min(o.pull * PULL, max(0, abs(m.x - hero.x) - 10))) -- (제 발판 끝까지 — 활동 구간 밖이면 구간을 넓힌다 · room.luau Room:pullMob)
@@ -316,9 +341,13 @@ function Caster:strike(a, m, w: number, o, landed): boolean
 	end
 	local power = Hero.powerRaw(hero) * Kit.attack(hero) * Buffs.dmg(hero) * Passives.atk(hero)
 	local roll = 1 + room.rng:NextNumber(-RULES.spread, RULES.spread) / 100
-	local fit = (if (ctx.kind == "mob" and m.def.boss) or (ctx.kind == "boss" and not m.def.boss) then 1 else 1 + RULES.targetBonus / 100) * (if ctx.mob and not m.def.boss then ctx.mob else 1) -- (ctx.mob = 보스가 아닌 적에게 — 백귀야행 · Caster:context)
+-- 개인 연무장 · 길드 보스의 방(scene.dojo — 수련 인형 · 수호목)은 보스처럼 맞는다(2026-11-25 사용자 "훈련장에서 dps 를 똑바로 측정할수가없는데? 보스추가 데미지나 이런게 의미가 없잖아 … 밸런스가 그걸로 맞춰져있는게 맞는건지?"):
+--  보스기 +targetBonus% · 사냥기는 보정 없음 · 넘어뜨리지 못한다 · 적의 체력에 따른 패시브는 체력 51%로 본다(밸런스의 잣대 = 시험 104가 보스의 체력을 51%에 붙잡아 잰다).
+--  그 전: 인형은 보통 적이라 보스기가 약하게 · 사냥기가 세게 · 액시온의 「넘어진 적 +20%」「체력 70% 이상 +15%」가 늘 붙고 리퍼의 「체력 30% 아래 +20%」는 붙지 않았다.
+	local bossLike = m.def.boss or dojo -- (길드 보스의 방의 수호목도 — 2026-11-24 저녁 · 연무장의 인형 — 2026-11-25)
+	local fit = (if (ctx.kind == "mob" and bossLike) or (ctx.kind == "boss" and not bossLike) then 1 else 1 + RULES.targetBonus / 100) * (if ctx.mob and not bossLike then ctx.mob else 1) -- (ctx.mob = 보스가 아닌 적에게 — 백귀야행 · Caster:context)
 	-- 패시브가 그 적에게 붙이는 것(넘어진 적 · 체력 · 거리 · 이어 맞히기 · 모은 단계 · 옛 사냥기)
-	local mul, crit = Passives.vs(hero, m, { skill = ctx.id, charge = ctx.lv, now = room.time }), false
+	local mul, crit = Passives.vs(hero, m, { skill = ctx.id, charge = ctx.lv, now = room.time, hpAs = if dojo then 0.51 else nil }), false
 	-- 치명타: 모든 직업의 기술 타가 확률로(1차와 같은 셈 — sim/room.luau의 skillHit). 흘리기 = 피한 뒤의 첫 베기는 반드시
 	-- 여러 줄로 쪼개지는 타는 줄마다 따로 굴린다(sim/room.luau의 Room:strike의 crit — 흘리기의 반드시 크리티컬은 그 베기의 줄 모두)
 	local critChance, critMul, sure = Passives.crit(hero, room:marksOf(hero, m) > 0, room.time)
@@ -339,12 +368,20 @@ function Caster:strike(a, m, w: number, o, landed): boolean
 		extra.crit = true
 	end
 	-- 밀리는 것: 미는 타(kb)만 조금 민다 — 빠르게 여러 번 치는 기술(난도질 · 난타 · 놓인 불길)이 적을 범위 밖으로 밀어내지 않게(시험 탭도 미는 타만 민다)
+	-- 잠든 첫 용의 「마지막 한 수」(2026-11-14 — sim/sealgim.luau): 열린 심장에 각성기가 닿으면 봉인 한 칸 · 다 차면 첫 용이 묶여 쓰러진다(그 뒤의 타는 넣지 않는다)
+	if m.seal and Seal.awaken(room, m, hero, ctx.id) then
+		m.dead = 0
+		return true
+	end
+	local noteWas = room.noteSkill -- 보스 기록의 스킬 몫(2026-11-29 — sim/bossLog.luau · sim/weekly.luau Weekly.note가 읽는다)
+	room.noteSkill = ctx.id or noteWas
 	local dead, dealt = room:strike(hero, m, dmg, if o.kb then hero.x else m.x, ctx.mates, a.out, extra, if o.proc then nil else ctx.lines, if perLine then { chance = critChance, mul = critMul } else nil) -- 타수 나누기: 사출기처럼 따라 나가는 타는 한 줄
+	room.noteSkill = noteWas
 	m.dead = if dead then 0 else -1
 	if dead then
 		m.cracks, m.bind, m.rend, m.stun, m.mark = 0, 0, 0, 0, 0
 	end
-	if not o.proc then
+	if not o.proc and not ctx.echo then -- (ctx.echo = 달 수정에서 나간 타 — 2026-11-23: 내 타가 아니다)
 		Passives.onHit(hero, m, room.time) -- 이어 맞힌 수 · 이어 때린 수(살라맨더)
 		-- 넘치는 힘(액시온 4차): 끝까지 모은 강타를 맞히면 잠깐 동안 다음 강타가 높은 단계에서 시작한다
 		if (ctx.lv or 0) > 0 and not ctx.surged and ctx.lv >= Kit.chargeLevels(hero) then
@@ -361,12 +398,15 @@ end
 
 -- 맞힌 뒤에 따라붙는 것(사출기 · 표식 · 영혼 · 열기 · 수정): 1차와 같은 길로. o.mark = 표식을 남기는 타 · o.proc = 따라붙지 않는 타
 function Caster:follow(a, landed, o)
-	if self.probe or o.proc or #landed == 0 or not a.ctx then
+	if self.probe or o.proc or #landed == 0 or not a.ctx or a.ctx.echo then -- (달 수정에서 나간 타는 따라붙는 것을 부르지 않는다 — 2026-11-23)
 		return
 	end
 	local hero, room = a.hero, self.room
 	local power = Hero.powerRaw(hero) * Kit.attack(hero) * Buffs.dmg(hero) * Passives.atk(hero)
+	local noteWas = room.noteSkill -- (따라붙는 타도 그 기술의 몫 — 보스 기록 2026-11-29)
+	room.noteSkill = a.ctx.id or noteWas
 	room:kitAfter(hero, landed, hero.x, hero.y, nil, power, a.ctx.mates, a.out, { mark = o.mark == true, charge = a.ctx.lv or 0, id = a.ctx.id, enh = a.ctx.enh ~= nil, cast = a.ctx }) -- id = 그 기술(리퍼의 영혼 수확) · enh = 살라맨더의 강화판(열기를 채우지 않는다 — 2026-11-04) · cast = 그 판(열기는 한 판에 한 번) · charge = 모은 단계(액시온의 메아리 도끼는 끝까지 모은 타에만 — 2026-10-28)
+	room.noteSkill = noteWas
 	if o.mark and hero.class == "riven" then
 		for _, l in landed do
 			local m = l.mob
@@ -393,12 +433,23 @@ end
 local function makeG(self, a)
 	local hero, room = a.hero, self.room
 	local g = { fx = FX, s = {}, PW = if room.scene then room.scene.w * G.TILE else 4096, art = {}, authority = true }
+	-- 기준 자리: 여느 때는 몸의 자리 · 달 수정에서 나가는 중(a.ctx.echo — 위 Caster:runKit)에는 수정의 자리
+	local function ox(): number
+		local c = a.ctx
+		return if c and c.echo then c.echo.x else hero.x
+	end
+	local function oy(): number
+		local c = a.ctx
+		return if c and c.echo then c.echo.y else hero.y
+	end
+	local function echoing(): boolean
+		return a.ctx ~= nil and a.ctx.echo ~= nil
+	end
 	local GET = {
-		x = function()
-			return hero.x
-		end,
-		y = function()
-			return hero.y
+		x = ox,
+		y = oy,
+		echo = function() -- 달 수정에서 나가는 중이면 그 자리 { x, y }(묶음이 본다)
+			return if a.ctx then a.ctx.echo else nil
 		end,
 		dir = function()
 			return hero.dir
@@ -422,6 +473,9 @@ local function makeG(self, a)
 			return room.time
 		end,
 		toggle = function()
+			if a.ctx and a.ctx.firing ~= nil then
+				return a.ctx.firing
+			end
 			return Kit.firing(hero)
 		end,
 		hero = function()
@@ -441,12 +495,13 @@ local function makeG(self, a)
 		return room.rng:NextNumber()
 	end
 	function g.fwd(d: number): number
-		return hero.x + hero.dir * d
+		return ox() + hero.dir * d
 	end
 	function g.hit(from: number, to: number, up: number, down: number, w: number, o)
 		local k = Buffs.big(hero) * Passives.reach(hero) -- 거신 · 낫 숙련 · 영혼 주머니: 닿는 거리(앞 · 위)가 그만큼 는다
-		local x0, x1 = hero.x + hero.dir * from * k, hero.x + hero.dir * to * k
-		return self:box(a, min(x0, x1), max(x0, x1), hero.y - up * k, hero.y + down, hero.x, w or 0, o or EMPTY)
+		local bx, by = ox(), oy()
+		local x0, x1 = bx + hero.dir * from * k, bx + hero.dir * to * k
+		return self:box(a, min(x0, x1), max(x0, x1), by - up * k, by + down, bx, w or 0, o or EMPTY)
 	end
 	function g.hitAt(x: number, y: number, hw: number, h: number, w: number, o)
 		return self:box(a, x - hw, x + hw, y - h, y + 6, x, w or 0, o or EMPTY)
@@ -467,11 +522,12 @@ local function makeG(self, a)
 		return out
 	end
 	function g.nearest(range: number, o)
-		local from, not_, front = (o and o.from) or hero.x, o and o["not"], o and o.front
+		local bx, by = ox(), oy()
+		local from, not_, front = (o and o.from) or bx, o and o["not"], o and o.front
 		local best, bd = nil, range
 		for _, m in room.mobs do
 			local mx = m.aimX or m.x -- (부위가 있는 보스는 겨눌 자리 — 2026-11-10)
-			if not aliveMob(m) or m == not_ or abs(m.y - hero.y) > 60 or (front and (mx - hero.x) * hero.dir < -8) then
+			if not aliveMob(m) or m == not_ or abs(m.y - by) > 60 or (front and (mx - bx) * hero.dir < -8) then
 				continue
 			end
 			local d = abs(mx - from)
@@ -484,7 +540,7 @@ local function makeG(self, a)
 	function g.boss()
 		local best = nil
 		for _, m in room.mobs do
-			if aliveMob(m) and abs((m.aimX or m.x) - hero.x) < 280 and (not best or m.maxHp > best.maxHp) then
+			if aliveMob(m) and abs((m.aimX or m.x) - ox()) < 280 and (not best or m.maxHp > best.maxHp) then
 				best = m
 			end
 		end
@@ -498,22 +554,8 @@ local function makeG(self, a)
 		return m.x, m.y - (m.h or 0) - (top or 0) -- (뜬 높이가 아직 없는 몬스터 — 재 보기의 빈 방: 0)
 	end
 	g.shake, g.stop, g.invert, g.dim, g.ghost, g.sprite, g.call, g.split = NOOP, NOOP, NOOP, NOOP, NOOP, NOOP, NOOP, NOOP -- split = 화면 가르기(화면만 — 2026-10-24)
-	-- 소생(무니 4차): 쓰러져 비석이 선 파티원을 그 자리에서 일으킨다 — 최대 체력의 일부로(설계 CASTRULE.heal의 revive). 쓰러진 벌칙도 없던 일이 된다
-	function g.revive()
-		local ctx = a.ctx
-		local def = ctx and CAST[ctx.id]
-		local h = def and def.heal
-		if not h or not h.revive or self.probe then
-			return
-		end
-		local share = h.revive * Hero.skillScale(hero.skills[ctx.id] or 0, def.max)
-		for _, mate in ctx.fallen or {} do
-			if not mate.alive and abs(mate.x - hero.x) <= h.reach and abs(mate.y - hero.y) <= 80 then
-				Hero.raise(mate, share)
-				table.insert(self.events, { type = "raised", hero = mate.id, by = hero.id })
-			end
-		end
-	end
+	g.play, g.breakScreen = NOOP, NOOP -- 각성기의 큰 그림 · 화면 깨기(화면만 — 2026-11-15)
+	-- (g.revive — 무니의 소생 — 은 뺐다: 2026-11-23 사용자 "무니 소생 삭제하고")
 	function g.after(d: number, fn)
 		table.insert(self.timers, { t = d, fn = fn, a = a, ctx = a.ctx })
 	end
@@ -538,6 +580,9 @@ local function makeG(self, a)
 		end
 	end
 	function g.move(v: number, t: number)
+		if echoing() then
+			return
+		end
 		if self.dry then
 			a.imp = { v = v * hero.dir, t = t }
 		end
@@ -549,10 +594,15 @@ local function makeG(self, a)
 		end
 	end
 	function g.face(d: number)
-		hero.dir = d
+		if not echoing() then
+			hero.dir = d
+		end
 	end
 	-- y = 그 높이로(높은 땅 위에 내린다 — 리븐 무영 섬 · 2026-10-31) · 없으면 지금 높이
 	function g.teleport(x: number, y: number?): boolean
+		if echoing() then
+			return false
+		end
 		local scene = room.scene
 		if scene then
 			x = math.clamp(x, 8, scene.w * G.TILE - 8)
@@ -582,7 +632,7 @@ local function makeG(self, a)
 	end
 	function g.buff(id: string)
 		local def = Buffs.data[id]
-		if def and (hero.skills[id] or 0) > 0 then
+		if def and (hero.skills[id] or 0) > 0 and not echoing() then
 			Buffs.give(hero, id, Hero.skillScale(hero.skills[id], def.max), hero.x, hero.y)
 			table.insert(self.events, { type = "buffs", hero = hero.id })
 		end
@@ -595,13 +645,13 @@ local function makeG(self, a)
 		return if b then b.t else 0
 	end
 	function g.endBuff(id: string)
-		if hero.buffs[id] then
+		if hero.buffs[id] and not echoing() then
 			hero.buffs[id] = nil
 			table.insert(self.events, { type = "buffs", hero = hero.id })
 		end
 	end
 	function g.resetCd(id: string)
-		if hero.cds[id] then
+		if hero.cds[id] and not echoing() then
 			hero.cds[id] = nil
 			table.insert(self.events, { type = "cool", hero = hero.id, skill = id })
 		end
@@ -626,29 +676,72 @@ local function makeG(self, a)
 			return
 		end
 		local s = Hero.skillScale(hero.skills[ctx.id] or 0, def.max) * (k or 1)
+		local HALO = require(script.Parent.Parent.data["combat.generated"]).kit.mooni.halo
+		if ctx.moon and HALO then
+			s *= 1 + (HALO.heal[ctx.moon] or 0) -- 만월의 치유(달무리 — ctx.moon = 쓴 버블의 수 · 2026-11-23)
+		end
 		local allies = if room.alliesOf then room.alliesOf(hero) else ctx.mates -- 같은 맵의 파티원 모두(레벨 차이를 보지 않는다 — 2026-10-24: 전에는 경험치 나누기의 목록이라 20레벨 넘게 차이 나는 파티원은 치유받지 못했다)
 		-- 수정 둘레에서도(설명 "수정이 있으면 수정 둘레에서도 치유가 인다" — 2026-10-24: 전에는 무니 곁만 보아 수정 곁의 파티원은 치유받지 못했다). 수정 곁 = 공명 거리(core.near)
-		local near = KIT.mooni.core.near
+		-- (수정 둘레의 치유는 없앴다 — 2026-11-20: 땅의 수정이 없다. 「검」과 「가호」는 서로 기대지 않는다)
+		-- h = { hp, reach, up(위아래 — 없으면 80), front(앞쪽만 — 줄기), one(가장 다친 한 명 — 없으면 나) } · reach 4000 이상 = 같은 맵 모두(높이를 보지 않는다 — 달빛 세례)
+		local dir = if hero.dir and hero.dir < 0 then -1 else 1
+		-- 달 수정에서 나간 치유(ctx.echo — 2026-11-23): 수정의 자리를 기준으로 · 이 스킬로 이미 찬 사람(root.healed — 나도 든다)은 또 차지 않는다
+		local echo = ctx.echo
+		local root = ctx.root or ctx
+		root.healed = root.healed or {}
+		local bx, by = if echo then echo.x else hero.x, if echo then echo.y else hero.y
 		local function inReach(mate): boolean
-			if abs(mate.x - hero.x) <= h.reach and abs(mate.y - hero.y) <= 80 then
-				return true
+			if root.healed[mate] then
+				return false
 			end
-			for _, c in room.crystals or {} do
-				if c.owner == hero.id and abs(mate.x - c.x) <= near and abs(mate.y - c.y) <= 80 then
-					return true
+			if mate == hero then
+				return not echo
+			end
+			local dx = mate.x - bx
+			if h.front or h.one then
+				dx *= dir
+				if dx < -24 or dx > h.reach then
+					return false
+				end
+			elseif abs(dx) > h.reach then
+				return false
+			end
+			return h.reach >= 4000 or abs(mate.y - by) <= (h.up or 80)
+		end
+		local function give(mate)
+			root.healed[mate] = true
+			if (mate.healBan or 0) > 0 then
+				return -- 검은 맥박의 핏줄 = 회복 금지(Hero.canHeal — 2026-11-27)
+			end
+			local amount = min(mate.maxHp - mate.hp, floor(mate.maxHp * h.hp * s + 0.5))
+			if amount > 0 then
+				mate.hp += amount
+				table.insert(self.events, { type = "healed", hero = mate.id, amount = amount, by = hero.id, fx = if mate ~= hero then h.fx else nil }) -- fx = the sprite the healed ally sees on itself (mooni grace heals - 2026-11-20)
+			end
+		end
+		local list = if room.liveMates then room:liveMates(hero, allies) else allies or { hero } -- 지금 이 방에 살아 있는 파티원만
+		if h.one then
+			local best, low = if echo then nil else hero, if not echo and hero.hp < hero.maxHp and (hero.healBan or 0) <= 0 then hero.hp / max(1, hero.maxHp) else 2 -- (다친 사람이 없으면 나 · 수정에서는 수정 앞의 다친 한 명 — 없으면 나가지 않는다)
+			for _, mate in list do
+				local share = mate.hp / max(1, mate.maxHp)
+				if mate.alive and share < 1 and share < low and inReach(mate) and (mate.healBan or 0) <= 0 then -- (회복 금지인 사람은 고르지 않는다 — 다른 다친 사람에게: 2026-11-27)
+					best, low = mate, share
 				end
 			end
-			return false
+			if best then
+				give(best)
+			end
+			return best
 		end
-		for _, mate in (if room.liveMates then room:liveMates(hero, allies) else allies or { hero }) do -- 지금 이 방에 살아 있는 파티원만
+		for _, mate in list do
 			if mate.alive and inReach(mate) then
-				local amount = min(mate.maxHp - mate.hp, floor(mate.maxHp * h.hp * s + 0.5))
-				if amount > 0 then
-					mate.hp += amount
-					table.insert(self.events, { type = "healed", hero = mate.id, amount = amount, by = hero.id })
+				give(mate)
+				if ctx.moon then
+					table.insert(self.events, { type = "moonlit", hero = mate.id, by = hero.id, n = ctx.moon }) -- 만월의 치유: 닿는 아군 모두 잠시 받는 피해 −(서버 world.luau가 버프를 건다)
 				end
 			end
 		end
+		return nil
 	end
 	function g.chargeMax(): number
 		local _, levels = chargeOf(hero, EMPTY)
@@ -759,12 +852,12 @@ local function closeSeg(self, a)
 		for _, e in s.evs do
 			if not sk.fired[e[1]] then
 				sk.fired[e[1]] = true
-				self:run(a, sk.ctx, e[2], a.g)
+				self:runKit(a, sk.ctx, e[2])
 			end
 		end
 	end
 	if s.finish then
-		self:run(a, sk.ctx, s.finish, a.g)
+		self:runKit(a, sk.ctx, s.finish)
 	end
 end
 
@@ -795,7 +888,7 @@ function Caster:begin(hero, id: string, seg: number, mates, info): (boolean, num
 		if seg ~= 1 or (cur and self:busy(hero) and not skill.anytime) then
 			return false, nil
 		end
-		self:run(a, self:context(a, id, 0, mates), skill.cast, a.g)
+		self:runKit(a, self:context(a, id, 0, mates), skill.cast)
 		return true, 0
 	end
 	local s = skill.segs and skill.segs[seg]
@@ -829,6 +922,12 @@ function Caster:begin(hero, id: string, seg: number, mates, info): (boolean, num
 		--  묶음(kits/salamander.luau)은 g.s.enh를 보고 그 기술의 더 큰 모습으로(범위도) 친다
 		ctx.enh = Kit.empower(hero, ctx.kind, info and info.hot)
 		rawset(a.g.s, "enh", ctx.enh ~= nil)
+		-- 무니의 달무리(2026-11-21 — sim/kit.luau Kit.haloSpend): 달무리가 가득 찬 채 쓴 달빛 치유 = 만월의 치유(아래 g.heal — 치유량 + · 닿는 아군에게 받는 피해 −)
+		local bubbles = if self.probe then 0 else Kit.haloSpend(hero, id) -- (쓴 버블의 수 — 2026-11-23: 하나라도 있으면 모두 쓴다)
+		if bubbles > 0 then
+			ctx.moon = bubbles
+			a.out.kit = true
+		end
 		if ctx.enh then
 			a.out.kit = true
 		end
@@ -876,7 +975,7 @@ function Caster:begin(hero, id: string, seg: number, mates, info): (boolean, num
 	local sk = { id = id, def = skill, i = seg, s = s, t = 0, lv = lv, fired = {}, acc = 0, ctx = ctx, limit = segLimit(hero, s), need = segNeed(hero, s), done = false, wait = 0 }
 	a.skill = sk
 	if s.start then
-		self:run(a, ctx, s.start, a.g)
+		self:runKit(a, ctx, s.start)
 	end
 	return true, lv, if seg == 1 then ctx.enh ~= nil else nil -- (셋째 = 강화판으로 시작했는가 — 방의 다른 사람들에게 알린다)
 end
@@ -936,14 +1035,14 @@ function Caster:sub(h: number)
 		for _, e in s.evs do
 			if f >= e[1] and not sk.fired[e[1]] then
 				sk.fired[e[1]] = true
-				self:run(a, sk.ctx, e[2], a.g)
+				self:runKit(a, sk.ctx, e[2])
 			end
 		end
 		if s.every and a.skill == sk then
 			sk.acc += h * haste
 			while sk.acc >= s.every[1] and a.skill == sk do
 				sk.acc -= s.every[1]
-				self:run(a, sk.ctx, s.every[2], a.g)
+				self:runKit(a, sk.ctx, s.every[2])
 			end
 		end
 		if a.skill == sk and sk.t >= sk.limit then
@@ -1047,6 +1146,11 @@ function Caster:step(heroes, dt: number, events)
 		end
 	end
 	if next(self.actors) == nil then
+		-- (2026-11-19 검토: 스킬을 쓰는 사람이 없어도 모인 일은 내보낸다 — 1차 대검으로 일어난 무니 「가호」의 치유가 여기 쌓였다가
+		--  누가 2차 스킬을 쓸 때 한꺼번에 터졌다. 그동안 치유받은 사람의 화면에는 체력도 숫자도 오지 않았다)
+		if #self.events > 0 then
+			self:flush(events)
+		end
 		return
 	end
 	local n = max(1, math.ceil(dt / SUB - 1e-6))

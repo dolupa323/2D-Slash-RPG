@@ -286,4 +286,23 @@ function F.statTip(class: string, id: string, level: number, atk: number?)
 	return { kind = kind, title = STATS.names[id], tag = TIP[kind].tag, lines = lines }
 end
 
+-- 「이름 수」 꼴의 글을 폭에 맞춘다(2026-11-24 — 영문: 제작 재료 「Dark Crystal Ore 9999/10」이 칸을 넘어 뒤의 수가 잘렸다).
+--  넘치면 앞(이름)의 끝을 …로 줄이고 맨 뒤 낱말(수)은 남긴다. shown = 화면의 말로 이미 바꾼 글 · measure = 글의 폭을 재는 함수. 안 넘치면 그대로
+function F.fitTail(shown: string, width: number, measure: (string) -> number): string
+	if measure(shown) <= width then
+		return shown
+	end
+	local head, tail = string.match(shown, "^(.-) (%S+)$")
+	if not head or head == "" then
+		return shown
+	end
+	local room = width - measure(" " .. tail)
+	local cut = head
+	while #cut > 1 and measure(cut .. "…") > room do
+		local at = utf8.offset(cut, -1)
+		cut = string.sub(cut, 1, (at or #cut) - 1)
+	end
+	return (string.gsub(cut, "[ \t]+$", "")) .. "… " .. tail
+end
+
 return F

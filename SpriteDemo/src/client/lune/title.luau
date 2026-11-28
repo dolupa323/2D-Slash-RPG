@@ -158,17 +158,19 @@ function Title.run(select, io)
 	end
 
 	-- 서버에 묻는다(답을 기다리는 동안에는 다른 것을 누를 수 없다). 답이 없으면 nil
-	local function ask(action: string, a: any, b: any): any
+	local function ask(action: string, a: any, b: any, c: any): any -- c = 만들 때 「달빛 버닝 캐릭터로」(create — 2026-11-27)
 		if busy then
 			return nil
 		end
 		busy = true
-		local ok, res = pcall(io.invoke, action, a, b)
+		local ok, res = pcall(io.invoke, action, a, b, c)
 		busy = false
 		return if ok then res else nil
 	end
 
 	local showSelect, showCreate
+	local selPage: number? = nil -- 캐릭터 고르기의 쪽(2026-11-27)
+	local pageForced = false -- 「<」 「>」로 넘긴 쪽(캐릭터가 없는 빈 칸의 쪽도 그대로 보인다) — 아니면 고른 캐릭터의 쪽
 
 	-- 게임 세계의 도트 자리(x, y)를 화면 틀의 자리로
 	local function toUi(x: number, y: number): (number, number)
@@ -305,19 +307,29 @@ function Title.run(select, io)
 		picked = math.clamp(picked, 1, #chars)
 		header(b, TXT.select, TXT.selectHint)
 		local slots = {}
-		-- 칸 사이: 칸이 많으면 화면(384도트)에 다 들도록 좁힌다 · 좁으면 이름을 한 칸 걸러 한 줄 아래로(겹치지 않게)
-		--  (2026-10-31 사용자 "캐릭터칸 + 를 구매하고 … 캐릭터가 9개가 되는데 현재 캐릭터를 7개 까지 밖에 볼수없어" — 전에는 늘 54도트라 아홉이면 양 끝 둘이 화면 밖이었다)
-		local gap = math.min(T.slots.gap, math.floor((G.VIEW_W - 24) / math.max(1, max)))
-		local stagger = gap < T.slots.gap - 4
-		for i = 1, max do
+		-- 쪽(2026-11-27 사용자 "캐릭터 선택창도 페이지 식으로해서 슬롯만늘리면 캐릭터 20개 이런식으로 만들수있어야하고"): 한 쪽에 T.slots.per칸 — 「◀ 쪽/모든 쪽 ▶」 · ←→로 끝 칸을 넘으면 다음 쪽.
+		--  (그 전 2026-10-31: 칸이 많으면 사이를 좁혀 한 줄에 다 놓았다 — 열둘이면 30도트라 이름이 겹쳤다)
+		local PER = T.slots.per or 6
+		local pages = math.max(1, math.ceil(max / PER))
+		local page = math.clamp(if pageForced and selPage then selPage else math.ceil(picked / PER), 1, pages)
+		selPage, pageForced = page, false
+		local first, last = (page - 1) * PER + 1, math.min(max, page * PER)
+		local onPage = last - first + 1
+		local gap = T.slots.gap
+		local stagger = false
+		local burnWord = require(ReplicatedStorage.shared.lune.sim.winter).WORDS.burnTag -- 달빛 버닝 캐릭터의 표시(2026-11-27)
+		for i = first, last do
 			local c = chars[i]
-			local x = G.VIEW_W / 2 + (i - (max + 1) / 2) * gap
+			local x = G.VIEW_W / 2 + ((i - first + 1) - (onPage + 1) / 2) * gap
 			local slot = { x = x, char = c }
 			if c then
 				slot.sprite = Sprite.new(a, c.class, 2)
 				slot.sprite:setLook(c.look) -- 그 캐릭터의 무기 · 로브 색(염색 — 2026-10-22)
 				slot.name = Ui.tag(b, if c.name ~= "" then c.name else "이름 없음", WHITE, 130, true)
 				slot.sub = Ui.tag(b, ("Lv.%d %s"):format(c.level, CLASSES.classes[c.class].name), GRAY, 130)
+				if c.burn then
+					slot.burn = Ui.tag(b, burnWord, C.gold, 130) -- (겨울 이벤트 동안 — 서버의 Account.view가 준다)
+				end
 				local hit = Instance.new("TextButton")
 				hit.Name = "Pick" .. i
 				hit.Text = ""
@@ -354,6 +366,7 @@ function Title.run(select, io)
 				end
 			end
 			enterButton:setText(if c.name == "" then TXT.giveName else TXT.enter)
+			enterButton:setEnabled(picked >= first and picked <= last) -- (고른 캐릭터가 이 쪽에 없으면 — 빈 칸의 쪽 — 들어가기를 끈다 · 2026-11-27)
 			createButton:setEnabled(#chars < max)
 		end
 		local function place()
@@ -363,6 +376,9 @@ function Title.run(select, io)
 				s.name.Frame.Position = UDim2.fromOffset(cx - math.floor(s.name.Width / 2), gy + 7 + down)
 				if s.sub then
 					s.sub.Frame.Position = UDim2.fromOffset(cx - math.floor(s.sub.Width / 2), gy + 7 + Ui.TAG_H + 3 + down)
+				end
+				if s.burn then
+					s.burn.Frame.Position = UDim2.fromOffset(cx - math.floor(s.burn.Width / 2), gy + 7 + (Ui.TAG_H + 3) * 2 + down)
 				end
 				if s.hit then
 					local w, h = toUi(gap, 44)
@@ -442,7 +458,7 @@ function Title.run(select, io)
 
 		local function enter()
 			local c = chars[picked]
-			if not c or result or busy then
+			if not c or result or busy or picked < first or picked > last then -- (다른 쪽의 캐릭터 — 2026-11-27)
 				return
 			end
 			if c.name == "" then
@@ -519,6 +535,32 @@ function Title.run(select, io)
 		createButton.frame.Name = "Create"
 		removeButton = Ui.button(bottom, TXT.remove, 308, 16, 132, openRemove)
 		removeButton.frame.Name = "Remove"
+		-- 쪽 넘기기(쪽이 둘 넘을 때만 — 2026-11-27): 「<  2/4  >」 — 넘긴 쪽에 캐릭터가 있으면 그 쪽의 첫 캐릭터를 고른다
+		if pages > 1 then
+			local bar = Stage.place(b, "Pages", "bc", Stage.REF_W / 2 - 70, Stage.REF_H - 104, 140, 22)
+			Ui.text(bar, ("%d / %d"):format(page, pages), 30, 5, 80, { align = "center", outline = true, color = WHITE })
+			local function go(to: number)
+				if busy or to < 1 or to > pages or to == page then
+					return
+				end
+				local firstChar = (to - 1) * PER + 1
+				if chars[firstChar] then
+					picked = firstChar
+				end
+				selPage, pageForced = to, true
+				showSelect(nil)
+			end
+			local prev = Ui.button(bar, "<", 0, 0, 28, function()
+				go(page - 1)
+			end, { h = 22 })
+			prev.frame.Name = "PagePrev"
+			prev:setEnabled(page > 1)
+			local nextB = Ui.button(bar, ">", 112, 0, 28, function()
+				go(page + 1)
+			end, { h = 22 })
+			nextB.frame.Name = "PageNext"
+			nextB:setEnabled(page < pages)
+		end
 		for i, s in slots do
 			if s.hit then
 				s.hit.Activated:Connect(function()
@@ -541,18 +583,23 @@ function Title.run(select, io)
 				end
 			end
 			local s = slots[picked]
-			mark.Position = UDim2.fromOffset(math.floor(s.x) - 2, GROUND - 30 + math.floor(math.sin(clock * 3) + 0.5))
+			mark.Visible = s ~= nil -- (고른 캐릭터가 다른 쪽에 있다)
+			if s then
+				mark.Position = UDim2.fromOffset(math.floor(s.x) - 2, GROUND - 30 + math.floor(math.sin(clock * 3) + 0.5))
+			end
 		end
 		stageKey = function(key)
 			if b:FindFirstChild("Dim") then
 				return -- 상자가 떠 있다
 			end
-			if key == Enum.KeyCode.Left then
-				picked = (picked - 2) % #chars + 1
-				refresh()
-			elseif key == Enum.KeyCode.Right then
-				picked = picked % #chars + 1
-				refresh()
+			if key == Enum.KeyCode.Left or key == Enum.KeyCode.Right then
+				picked = if key == Enum.KeyCode.Left then (picked - 2) % #chars + 1 else picked % #chars + 1
+				if picked < first or picked > last then
+					selPage = nil -- 다른 쪽의 캐릭터: 그 쪽을 다시 그린다
+					showSelect(nil)
+				else
+					refresh()
+				end
 			elseif key == Enum.KeyCode.Return or key == Enum.KeyCode.KeypadEnter then
 				enter()
 			end
@@ -668,9 +715,42 @@ function Title.run(select, io)
 			if busy or not okName or okName ~= box.Text or result then
 				return
 			end
+			-- 달빛 버닝(2026-11-27 사용자 "버닝캐릭터는 신규캐릭터만가능하고, 캐릭터 생성할때 버닝지정하겠냐고 물어보는방식이어야해"):
+			--  겨울 이벤트 동안 · 이 계정에 버닝 캐릭터가 없으면(서버가 준 view.burnAsk) 만들기 전에 묻는다 — 「버닝으로 만들기」 · 「그냥 만들기」(닫는 단추는 없다)
+			local burn = false
+			if view.burnAsk then
+				busy = true
+				local WS = require(ReplicatedStorage.shared.lune.sim.winter)
+				local CA = WS.WORDS.createAsk
+				local BW, BH = 380, 132
+				local bpanel, bdim = modal(b, BW, BH)
+				bpanel.Name = "BurnAsk"
+				Ui.text(bpanel, CA.title, 0, 12, BW, { font = "body", align = "center", color = C.gold })
+				for k, line in CA.lines do
+					Ui.text(bpanel, (string.gsub(line, "{to}", tostring(WS.DATA.burn.to))), 16, 34 + (k - 1) * 16, BW - 32, { align = "center", color = if k == #CA.lines then GRAY else WHITE })
+				end
+				local answer: string? = nil
+				Ui.button(bpanel, CA.yes, 16, BH - 36, 170, function()
+					answer = answer or "yes"
+				end, { h = 26, main = true }).frame.Name = "BurnYes"
+				Ui.button(bpanel, CA.no, BW - 16 - 170, BH - 36, 170, function()
+					answer = answer or "no"
+				end, { h = 26 }).frame.Name = "BurnNo"
+				while not answer and bdim.Parent do
+					task.wait(0.05)
+				end
+				if bdim.Parent then
+					bdim:Destroy()
+				end
+				busy = false
+				if not answer then
+					return
+				end
+				burn = answer == "yes"
+			end
 			say:color(GRAY)
 			say:set(TXT.wait)
-			local res = ask("create", okName, slots[chosen].id)
+			local res = ask("create", okName, slots[chosen].id, burn)
 			if not (res and res.ok) then
 				if panel.Parent then
 					fail(res)
@@ -678,6 +758,39 @@ function Title.run(select, io)
 					okName = nil
 				end
 				return
+			end
+			-- 조작 타입 고르기(2026-11-24 저녁 — 공방 design/ui.js의 KEYTYPE · 사용자 "처음에 선택할수있게해줘 wasd 가 익숙한 키타입, 방향키가 익숙한 키타입 나누어서"):
+			--  이 계정이 아직 고르지 않았고 키보드로 하는 사람이면(폰은 단추라 묻지 않는다) 두 장 가운데 하나를 고르게 한다 → 서버가 계정에 적는다. 닫는 단추는 없다(하나는 골라야 한다)
+			if res.select and res.select.keyType == false and UserInputService.KeyboardEnabled and not Stage.touchLike() then
+				busy = true -- (고르는 동안 「만들기」가 다시 눌리지 않게)
+				local KT = require(ReplicatedStorage.shared.lune.data["ui.generated"]).keyType
+				local A = KT.ask
+				local kpanel, kdim = modal(b, A.w, A.h)
+				local chosenType: string? = nil
+				Ui.text(kpanel, KT.words.title, 0, 10, A.w, { font = "body", align = "center", color = C.gold })
+				for i, q in KT.list do
+					local cx = math.floor((A.w - A.cardW * #KT.list - 8 * (#KT.list - 1)) / 2) + (i - 1) * (A.cardW + 8)
+					local card = Ui.panel(kpanel, cx, 32, A.cardW, A.cardH)
+					card.Name = "KeyType_" .. q.id
+					Ui.text(card, q.name, 0, 8, A.cardW, { font = "body", align = "center", color = C.accent })
+					for k, line in q.lines do
+						Ui.text(card, line, 8, 26 + (k - 1) * 14, A.cardW - 16, { align = "center" })
+					end
+					Ui.button(card, KT.words.pick, math.floor((A.cardW - 120) / 2), A.cardH - 30, 120, function()
+						chosenType = chosenType or q.id
+					end, { h = 24, main = true }).frame.Name = "Pick"
+				end
+				Ui.text(kpanel, KT.words.hint, 0, A.h - 22, A.w, { align = "center", color = GRAY })
+				while not chosenType and kdim.Parent do
+					task.wait(0.05)
+				end
+				if kdim.Parent then
+					kdim:Destroy()
+				end
+				if chosenType then
+					ask("keytype", chosenType, nil)
+				end
+				busy = false
 			end
 			-- 만든 캐릭터로 바로 들어간다
 			view = res.select

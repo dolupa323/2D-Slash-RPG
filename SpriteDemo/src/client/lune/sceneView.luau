@@ -32,6 +32,11 @@ SceneView.MARK = { ["!"] = UI.questMark.new, ["?"] = UI.questMark.done, ["!!"] =
 local MARK_RANK = { ["M?"] = 5, ["?"] = 4, ["D?"] = 4, ["!!"] = 3, ["M!"] = 2, ["!"] = 1, ["D!"] = 1 } -- 문 위에는 그 안의 주민들 가운데 앞서는 것 하나
 SceneView.MARK_UP = UI.questMark.up
 SceneView.DOOR_MARK_UP = 9 -- 문 위의 퀘스트 표시: 문의 이름표(글씨 한 줄) 위로 이만큼(게임의 도트)
+-- 주민의 눈 깜박임(2026-11-21): 서 있는 주민은 every초마다 len초 눈을 감는다 · 사람마다 step초씩 어긋난다(i = 그 장면에서 몇 번째 주민인가, 0부터) — 공방 시험 탭(luneTab.js)과 같은 셈
+SceneView.BLINK = { every = 4.3, len = 0.13, step = 1.7 }
+function SceneView.npcBlinkAt(clock: number, i: number): boolean
+	return (clock + i * SceneView.BLINK.step) % SceneView.BLINK.every < SceneView.BLINK.len
+end
 
 local function round(v: number): number
 	return math.floor(v + 0.5)
@@ -121,13 +126,18 @@ function SceneView.new(view: Frame, key: string, scene, tagLayer: Frame)
 	self.npcs = {}
 	if scene.npcs then
 		local nw, nh = scene.npcCell[1], scene.npcCell[2]
+		-- 2026-11-23: the villagers are drawn smaller than their sheet cell (scene.npcDraw = cell x 2/3 - same art at hero size); the sheet rect stays nw x nh
+		local dw, dh = nw, nh
+		if scene.npcDraw then
+			dw, dh = scene.npcDraw[1], scene.npcDraw[2]
+		end
 		for _, n in scene.npcs do
 			-- 기간 이벤트의 주민(n.event — 할로윈의 호박 마녀 · 2026-10-29)은 그 기간에만 세운다(sim/event.luau). 장면에 들어설 때 본다
 			if Event.npcOn(n) then
-				local label = Stage.image(self.npcLayer, n.id, ASSETS[scene.npcSheet] or "", nw, nh)
-				label.Position = UDim2.fromOffset(round(n.x - nw / 2), n.y - nh)
+				local label = Stage.image(self.npcLayer, n.id, ASSETS[scene.npcSheet] or "", dw, dh)
+				label.Position = UDim2.fromOffset(round(n.x - dw / 2), n.y - dh)
 				label.Visible = not n.stone -- 비석(명예의 전당): 방 그림에 그려져 있다 — 이름표와 말만 있다
-				table.insert(self.npcs, { def = n, label = label, nw = nw, nh = nh, shown = "" })
+				table.insert(self.npcs, { def = n, label = label, nw = nw, nh = nh, dw = dw, dh = dh, shown = "" })
 			end
 		end
 	end
@@ -165,7 +175,7 @@ function SceneView.new(view: Frame, key: string, scene, tagLayer: Frame)
 		glow.ImageRectSize = Vector2.new(PORTAL.w, PORTAL.h)
 		glow.Position = UDim2.fromOffset(round(p.x - gw / 2), p.y - gh - (p.lift or 0))
 		self.portals[i] = { label = glow, phase = i * 0.37, frame = -1, def = p, open = true } -- open = 지나갈 수 있는가(그 퀘스트를 받아야 열리는 문 — setPortals)
-		tag("↑ " .. p.label, p.x, p.y - math.max(p.h or 60, PORTAL.h), -(Ui.TAG_H + 2), C.accent, p)
+		tag(require(script.Parent.input).upText() .. " " .. p.label, p.x, p.y - math.max(p.h or 60, PORTAL.h), -(Ui.TAG_H + 2), C.accent, p) -- (「위」 글쇠 — 방향키 타입 ↑ · WASD 타입 W: 2026-11-24 저녁)
 		local dest = SCENES.scenes[p.to]
 		if dest and dest.indoor and dest.npcs then
 			local ids = {}
@@ -188,7 +198,7 @@ function SceneView.new(view: Frame, key: string, scene, tagLayer: Frame)
 		glow.ImageTransparency = 1 - (scene.warpAlpha or 0.28)
 		glow.Position = UDim2.fromOffset(round(w.x - PORTAL.w / 2), w.y - PORTAL.h)
 		table.insert(self.portals, { label = glow, phase = i * 0.5, frame = -1, def = w, open = true, warp = true })
-		tag("↑ " .. w.label, w.x, w.y - PORTAL.h, -(Ui.TAG_H + 2), C.accent, w)
+		tag(require(script.Parent.input).upText() .. " " .. w.label, w.x, w.y - PORTAL.h, -(Ui.TAG_H + 2), C.accent, w)
 	end
 
 	self.camX, self.camY = 0, 0
@@ -308,15 +318,18 @@ function SceneView:update(heroX: number, heroY: number, clock: number, grounded:
 		local nx = if o and o.x then o.x else n.x
 		if npc.atX ~= nx then
 			npc.atX = nx
-			npc.label.Position = UDim2.fromOffset(round(nx - npc.nw / 2), n.y - npc.nh)
+			npc.label.Position = UDim2.fromOffset(round(nx - npc.dw / 2), n.y - npc.dh)
 		end
 		npc.label.Visible = not n.stone and not (o and o.hidden)
 		local frame = math.floor(clock * (if (o and o.walk) or roaming then 8 else 1.6) + (i - 1) * 0.4) % 2
-		local key = dir .. ":" .. frame
+		-- 눈 깜박임(2026-11-21): 감은 장은 그림판의 아래 절반(장면 자료의 npcBlink = 그 y) · 걷는 동안은 깜박이지 않는다
+		local blinkY = self.scene.npcBlink
+		local blink = blinkY ~= nil and not ((o and o.walk) or roaming) and SceneView.npcBlinkAt(clock, i - 1)
+		local key = dir .. ":" .. frame .. (if blink then "b" else "")
 		if npc.shown ~= key then
 			npc.shown = key
 			local cols = self.scene.npcCols or 999 -- 그림판을 cols칸마다 접었다(2026-10-16) — 줄마다 서 있는 동작 2장
-			local x, y = (n.cell % cols) * npc.nw, (n.cell // cols * 2 + frame) * npc.nh
+			local x, y = (n.cell % cols) * npc.nw, (n.cell // cols * 2 + frame) * npc.nh + (if blink then blinkY else 0)
 			if dir >= 0 then
 				npc.label.ImageRectOffset = Vector2.new(x, y)
 				npc.label.ImageRectSize = Vector2.new(npc.nw, npc.nh)

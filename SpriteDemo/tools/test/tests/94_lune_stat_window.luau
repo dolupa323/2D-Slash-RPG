@@ -27,6 +27,7 @@ local function textItem(t)
 	return strict(it, "글 칸(Ui.text)")
 end
 local buttons = {}
+local hits = {} -- [틀의 이름] = 눌렀을 때의 일(칭호 고르기의 줄 — 2026-11-19)
 local perField = nil -- (「한 번에」 칸 — 2026-11-10)
 MOCK("Client/lune/stage", { uiW = 960, uiH = 540, uiScale = 1, ui = frame("Ui") })
 MOCK("Client/lune/ui/ui", {
@@ -47,6 +48,10 @@ MOCK("Client/lune/ui/ui", {
 		return strict(b, "단추(Ui.button)")
 	end,
 	measure = function(t) return #t * 4 end,
+	scroll = function() return frame("Scroll") end, -- 칭호 고르기의 목록(2026-11-19)
+	hit = function(parent)
+		return { Activated = { Connect = function(_, fn) hits[parent.Name] = fn end } }
+	end,
 	numberField = function(_, x, y, w, h, value, onSet)
 		local it = { box = { Parent = frame("Field") }, value = value, onSet = onSet }
 		function it.get()
@@ -83,13 +88,27 @@ if ok then
 	end
 	expect(has(Titles.def("max1").name), "단 칭호의 이름이 적힌다")
 	expect(buttons["자동으로 찍기"] ~= nil and buttons["자동으로 찍기"].enabled, "「자동으로 찍기」가 있고 눌린다")
-	-- 「바꾸기」 = 다음 칭호(1위 → 열 사람)
+	-- 「바꾸기」(2026-11-19 — 돌려 가기 대신 목록): 누르면 「없음」 + 가진 칭호 모두가 줄로 뜨고, 줄을 누르면 그 칭호를 서버에 보낸다 · 다시 누르면 닫힌다
 	local change = buttons[Titles.WORDS.change]
 	expect(change ~= nil and change.enabled, "칭호 「바꾸기」가 눌린다")
 	if change then
-		change.click()
+		local before = #sent
+		local okPick, errPick = pcall(change.click)
+		expect(okPick, "칭호 고르기의 목록을 끝까지 짓는다 — " .. tostring(errPick))
+		eq(#sent, before, "누르기만 해서는 바뀌지 않는다(목록이 뜬다)")
+		expect(hits.Pick0 ~= nil and hits.Pick1 ~= nil and hits.Pick2 ~= nil, "줄 셋: 없음 · 가진 칭호 둘")
+		expect(has(Titles.WORDS.none) and has(Titles.def("max10").name), "목록에 「없음」과 다른 칭호의 이름이 적힌다")
+		hits.Pick2()
 		local last = sent[#sent]
-		expect(last and last[1] == "Title" and last[2] == "max10", "「바꾸기」 = 다음 칭호를 서버에 보낸다")
+		expect(last and last[1] == "Title" and last[2] == "max10", "줄을 누르면 그 칭호를 서버에 보낸다")
+		change.click()
+		hits.Pick0()
+		last = sent[#sent]
+		expect(last and last[1] == "Title" and last[2] == "", "「없음」을 누르면 칭호를 뗀다")
+		change.click()
+		local n = #sent
+		change.click() -- (열린 채 다시 누르면 닫는다)
+		eq(#sent, n, "다시 누르면 닫힌다(보내는 것 없음)")
 	end
 	-- 「한 번에 [n]」(2026-11-10): +를 누르면 적은 점수만큼 · 남은 점수보다 크면 남은 만큼
 	local per = perField

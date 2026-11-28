@@ -201,9 +201,11 @@ end
 --  판은 왼쪽 위에 서고 화면에 들어가는 만큼만 길어진다 — 넘치는 줄은 그 안에서 위아래로 민다.
 --  돌려주는 것: w · h = 판의 크기 / viewH = 칸들이 보이는 높이 / contentH = 칸들의 높이 / rowH = 한 줄(칸 + 이름 두 줄) / scroll = 밀어야 다 보이는가
 L.TOUCHCHOOSER = D.touchChooser
-function L.touchChooser(n: number, uiH: number)
+-- nameLines = 이름의 줄 수(안 주면 둘 — 영문은 셋: 2026-11-24 「Silver Moon Bunny」 같은 세 낱말 이름이 두 줄에 안 들어 잘렸다). 줄 하나에 L.TOUCHCHOOSER_LINE점씩 줄이 길어진다
+L.TOUCHCHOOSER_LINE = 13
+function L.touchChooser(n: number, uiH: number, nameLines: number?)
 	local K = L.TOUCHCHOOSER
-	local rowH = K.cell + K.nameH
+	local rowH = K.cell + K.nameH + math.max(0, (nameLines or 2) - 2) * L.TOUCHCHOOSER_LINE
 	local contentH = math.max(1, math.ceil(n / K.cols)) * rowH
 	local room = math.max(rowH, math.floor(uiH - K.top - K.bottom - K.titleH - K.footH))
 	local viewH = math.min(contentH, room)
@@ -214,7 +216,7 @@ end
 -- 판이 칸 단추를 덮지 않게(2026-10-21 — 점프 · 상호작용도 끌어 옮기는 칸 단추가 되었다: 왼쪽 아래의 상호작용 단추를 판이 덮으면 끌 수 없다):
 --  판과 가로가 겹치는 칸 단추가 있으면 판은 그 단추의 위 끝(K.gap 위)에서 끝난다 — 넘치는 줄은 밀어서 본다.
 --  uiH = 화면 틀의 높이 · inset = 왼쪽 위의 Roblox 단추가 가리는 높이(판은 그만큼 내려 선다) · spots = 스마트폰 단추의 자리(UI.touch — 게임 도트) · ratio = 게임 도트 하나가 화면 틀의 몇 점인가
-function L.touchChooserFit(n: number, uiH: number, inset: number, spots, ratio: number)
+function L.touchChooserFit(n: number, uiH: number, inset: number, spots, ratio: number, nameLines: number?)
 	local K = L.TOUCHCHOOSER
 	local widest = K.pad * 2 + K.cols * K.cell + (K.cols - 1) * K.gap + K.bar + K.gap -- 밀기 막대까지 든 폭
 	local limit = uiH - inset
@@ -223,7 +225,7 @@ function L.touchChooserFit(n: number, uiH: number, inset: number, spots, ratio: 
 			limit = math.min(limit, math.floor(t.y * ratio) - K.gap - inset + K.bottom)
 		end
 	end
-	return L.touchChooser(n, limit)
+	return L.touchChooser(n, limit, nameLines)
 end
 
 -- 스마트폰의 메뉴(「메뉴」 단추를 누르면 뜨는 창 이름의 단추들). 사용자 2026-10-13(폰에서 해 보고): "메뉴탭 열었을때 스크롤이 되어야해 모든메뉴를 접근할수가 없다"

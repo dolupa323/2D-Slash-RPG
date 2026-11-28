@@ -43,7 +43,7 @@ function Guide.pick(s): string?
 		return nil
 	end
 	-- ① 첫 퀘스트 「첫 기술」: 사제에게 걸어가서 말을 걸어 받고, 한 번 더 말을 걸어 끝낸다(새 캐릭터 — Lv.1). 받기 전(first == nil)에도 뜬다 — 퀘스트는 저절로 받지 않는다
-	if not (first and first.done) and s.level <= 1 then
+	if not (first and first.done) and s.level <= 2 then -- (<= 1 → <= 2: 꿈(튜토리얼)은 늘 Lv.2로 끝난다 — 2026-11-19 새 플레이어 조사: 사당에서 깬 새 캐릭터에게 이 안내가 한 번도 뜨지 않았다)
 		if s.scene ~= "in_shrine" then
 			return "달의 사당의 그믐 사제에게 간다"
 		elseif s.nearNpc == "master" then
@@ -66,9 +66,9 @@ function Guide.pick(s): string?
 	-- ④ 처음 받은 점수를 찍는다(능력치 → 스킬) — 길 안내보다 먼저: 찍지 않으면 사냥이 느리다. 처음 점수를 받은 Lv.2에서만(그 뒤의 레벨업마다 되풀이하지 않는다)
 	if s.level == 2 then
 		if s.ap > 0 then
-			return if s.touch then "「메뉴」 → 능력치: 받은 점수를 찍는다(「자동으로 찍기」)" else ("%s 키: 능력치 창 — 받은 점수를 찍는다(「자동으로 찍기」)"):format(key("win:stat"))
+			return if s.touch then "「전체」 → 능력치: 받은 점수를 찍는다(「자동으로 찍기」)" else ("%s 키: 능력치 창 — 받은 점수를 찍는다(「자동으로 찍기」)"):format(key("win:stat"))
 		elseif s.sp > 0 then
-			return if s.touch then "「메뉴」 → 스킬: 스킬 포인트로 스킬을 올린다(「추천대로 찍기」)" else ("%s 키: 스킬 창 — 스킬 포인트로 스킬을 올린다(「추천대로 찍기」)"):format(key("win:skill"))
+			return if s.touch then "오른쪽 위의 「스킬」: 스킬 포인트로 스킬을 올린다(「추천대로 찍기」)" else ("%s 키: 스킬 창 — 스킬 포인트로 스킬을 올린다(「추천대로 찍기」)"):format(key("win:skill"))
 		end
 	end
 	-- ⑤ 첫 사냥(줄에서 첫 퀘스트 바로 다음 것 — 지금은 「등불 심지」): 받기 전에는 샛별에게, 받은 뒤에는 문 밖으로, 사냥터에서는 기술의 키

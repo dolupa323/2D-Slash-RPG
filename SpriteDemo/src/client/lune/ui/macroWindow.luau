@@ -339,5 +339,9 @@ end
 function MacroWindow.isOpen(): boolean
 	return win ~= nil
 end
+-- 떠 있는 문제의 이름표(없으면 nil) — 손의 기록(inputStat.luau)이 「문제가 떠 있는 동안의 손」을 문제마다 따로 센다(2026-11-16)
+function MacroWindow.token(): any
+	return if win and win.view then win.view.token else nil
+end
 
 return MacroWindow

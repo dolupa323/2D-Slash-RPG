@@ -34,6 +34,11 @@ function Navi.target(key: any, book, level: number, daily: any)
 	if typeof(key) ~= "string" then
 		return nil
 	end
+	-- 지도에서 고른 장소(2026-11-19 — 월드맵의 「길찾기」 단추: "map:<장면>"): 그 맵에 들어가면 된다(닿으면 화면이 끈다 — boot.luau)
+	local place = string.match(key, "^map:(.+)$")
+	if place then
+		return if rawget(SCENES.scenes, place) then { scene = place, kind = "visit", place = true } else nil
+	end
 	local region, index = string.match(key, "^daily:(%w+):(%d+)$")
 	if region then
 		local view = daily and daily.boards and daily.boards[region]
@@ -69,6 +74,20 @@ function Navi.target(key: any, book, level: number, daily: any)
 				return { scene = def.scene, kind = "spot", x = step.x, y = step.y }
 			elseif step.type == "visit" then
 				return { scene = step.at, kind = "visit" } -- 그 맵에 들어가면 된다(2026-10-16)
+			elseif step.type == "beat" then
+				-- 그 주간 보스를 격파(2026-11-27 — 쓰러뜨리고 알리는 퀘스트): 그 보스의 문 앞
+				local b = require(lune.sim.weekly).boss(step.mob)
+				local dsc = b and b.door and SCENES.scenes[b.door.scene]
+				if dsc then
+					local y = dsc.spawn.y
+					for _, p in dsc.portals or {} do
+						if p.weekly == b.id then
+							y = p.y
+						end
+					end
+					return { scene = b.door.scene, kind = "spot", x = b.door.x, y = y }
+				end
+				return if step.at then { scene = step.at, kind = "visit" } else nil
 			elseif step.type == "meet" then
 				local scene = Quests.npcScene(def, step.npc) -- 그 사람에게 말을 건다(처음 인사 — 2026-10-16)
 				return if scene then { scene = scene, kind = "npc", npc = step.npc } else nil

@@ -32,6 +32,7 @@ local skipBtn
 local pending = false -- 서버에 "끝냈다"를 보내고 대답을 기다리는 중
 local flash = 0 -- 「완료!」가 남은 시간
 local shownStep = -1
+local panelH = 0 -- 판의 지금 높이(샛별의 말을 아랫줄로 내리면 한 줄 크다)
 local ring: Frame -- 반짝이는 고리(눌러야 할 단추 위)
 local clock = 0
 
@@ -39,8 +40,9 @@ function View.init(parent: Instance)
 	root = Stage.group(parent, "Tutorial", 90)
 	root.Visible = false
 	local h = 8 + M.bodyLine + M.smallLine + 8
+	panelH = h
 	panel = Ui.panel(root, 0, 0, P.w, h)
-	head = Ui.text(panel, "", 12, 8, 200, { font = "body", color = C.gold })
+	head = Ui.text(panel, "", 12, 8, P.w - 24, { font = "body", color = C.gold, lines = 1 }) -- (폭 = 판의 안쪽 — 전에는 200이라 영문 제목이 두 줄로 꺾였다 · 2026-11-16)
 	say = Ui.text(panel, "", 0, 10, P.w - 24, { color = C.dim })
 	line = Ui.text(panel, "", 12, 8 + M.bodyLine, P.w - 24, { color = C.text })
 	doneText = Ui.text(panel, D.words.done, P.w - 60, 8, 48, { font = "body", color = C.accent, align = "right" })
@@ -163,7 +165,24 @@ function View.update(c)
 	local headText = Tutorial.head(t) .. " · " .. def.title .. (if count then " " .. count else "")
 	head:set(headText)
 	local hw = Ui.measure(headText, "body")
-	say:move(12 + hw + 10, 10)
+	-- 샛별의 말: 제목 옆에 들어가면 그 옆 — 안 들어가면(영문) 아랫줄로 내리고 판을 한 줄 키운다(2026-11-16 · shared sim/tutorial.luau의 Tutorial.sayBelow)
+	local below = Tutorial.sayBelow(hw, Ui.measure(def.say))
+	if below then
+		say:move(12, 8 + M.bodyLine)
+		line:move(12, 8 + M.bodyLine + M.smallLine)
+	else
+		say:move(12 + hw + 10, 10)
+		line:move(12, 8 + M.bodyLine)
+	end
+	local h = 8 + M.bodyLine + M.smallLine * (if below then 2 else 1) + 8
+	if panelH ~= h then
+		panelH = h
+		panel.Size = UDim2.fromOffset(P.w, h)
+		local back = panel:FindFirstChild("Back")
+		if back and back:IsA("GuiObject") then
+			back.Size = UDim2.fromOffset(P.w, h)
+		end
+	end
 	say:set(def.say)
 	line:set(Tutorial.line(def, c.touch, c.key, c.skill, c.potion))
 	skipBtn.frame.Visible = c.skip == true

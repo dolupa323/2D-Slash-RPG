@@ -22,14 +22,22 @@ local IC = Layout.SHOP.iconS
 local TX = IC + 6
 local WD = BossCoin.WORDS
 
+-- 재료의 글을 칸에 맞춘다(2026-11-24 영문 — 셈 shared/lune/ui/format.luau Format.fitTail): 이름이 길면 끝을 …로 · 수는 남긴다
+local function fitMat(text: string, width: number): string
+	local ok, out = pcall(function()
+		return Format.fitTail(require(game:GetService("ReplicatedStorage").shared.lune.lang).t(text), width, Ui.measure)
+	end)
+	return if ok then out else text
+end
+
 local CoinWindow = {}
 CoinWindow.ROWS = 6 -- 주화 한 줄 + 장비 다섯 줄(무기 · 방어구 넷)
 
 function CoinWindow.size(): (number, number)
 	return S.w, S.h
 end
-function CoinWindow.title(_arg: any): string?
-	return WD.title
+function CoinWindow.title(arg: any): string?
+	return BossCoin.words(BossCoin.set(arg) or BossCoin.DATA.sets[1]).title -- (흑월 = 「등롱 사당의 달불」 — 2026-11-27)
 end
 
 -- 그 장비의 상세 판(만들기 전의 것 — 「팔면 · 분해하면」은 뺀다)
@@ -54,15 +62,16 @@ local function qualityName(q: number): string
 end
 
 -- 줄의 재료 글 「거인의 불씨핵 12/20」 · 다 있는가
-local function part(bag, id: string, need: number)
+local function part(bag, id: string, need: number, W)
 	local g = Items.goods(id)
 	local have = Bag.countIn(bag, id)
-	return Format.fill(WD.part, { name = if g then g.name else id, have = math.min(have, 9999), need = need }), have >= need, if g then g.icon else ""
+	return Format.fill((W or WD).part, { name = if g then g.name else id, have = math.min(have, 9999), need = need }), have >= need, if g then g.icon else ""
 end
 
 function CoinWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 	local view = {}
 	local set = BossCoin.set(arg) or BossCoin.DATA.sets[1]
+	local WD = BossCoin.words(set) -- 그 세트의 말(흑월 = 사당의 달불 · 「맺기」 — 2026-11-27)
 	local ui = ctx.ui
 	local rows = {}
 	local bw = S.btnW
@@ -118,9 +127,9 @@ function CoinWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 		r1.name:color(C.gold)
 		local okAll = true
 		for k, need in { { set.core, set.coin.core }, { set.sub.id, set.coin.sub } } do
-			local text, ok, icon = part(bag, need[1], need[2])
+			local text, ok, icon = part(bag, need[1], need[2], WD)
 			Ui.setWorldIcon(r1.mats[k].icon, icon)
-			r1.mats[k].text:set(text)
+			r1.mats[k].text:set(fitMat(text, S.matW - 25))
 			r1.mats[k].text:color(if ok then C.green else C.dim)
 			okAll = okAll and ok
 		end
@@ -141,9 +150,9 @@ function CoinWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 				Ui.setWorldIcon(row.icon, ItemCell.icon(item))
 				row.name:set(u.name)
 				row.name:color(ItemCell.color(item))
-				local text, ok, icon = part(bag, set.coin.id, u.cost)
+				local text, ok, icon = part(bag, set.coin.id, u.cost, WD)
 				Ui.setWorldIcon(row.mats[1].icon, icon)
-				row.mats[1].text:set(text)
+				row.mats[1].text:set(fitMat(text, S.matW - 25))
 				row.mats[1].text:color(if ok then C.green else C.dim)
 				Ui.setWorldIcon(row.mats[2].icon, nil)
 				row.mats[2].text:set(Format.fill(WD.gearSub, { lv = u.stage, q = qualityName(u.q) }))

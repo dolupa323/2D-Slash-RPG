@@ -114,15 +114,22 @@ function Buffs.dmg(h): number
 end
 
 -- 공격 속도의 배수(동작과 타격이 그만큼 빨라진다)
+--  2026-11-23 사용자: "공격속도 버프는 계속 중첩되서 막 엄청빠른속도가 되는게 아니라 파티에서 가장 높은 공속버프만 적용되면되는거야" —
+--   걸려 있는 공격 속도 버프(제 것 · 파티원이 걸어 준 것 모두) 가운데 **가장 높은 하나만** 적용된다(그 전: 모두 더했다 — 리븐의 가벼운 손 25% + 무니의 달의 숨결 25% = 1.5배).
+--   변신(리퍼의 사신화 — 버프의 갈래 form)의 공격 속도는 버프가 아니라 그 변신의 몫이라 그 위에 더한다(제가 정한 것 — 사신화의 「더 빠르다」가 한기 서림에 묻히지 않게)
 function Buffs.haste(h): number
-	local add = 0
+	-- (2026-11-24: the reaper form's haste is no exception -- the user: "사신화도 안겹치지?" -- every haste source competes, the highest one counts)
+	local best = 0
 	for id, b in h.buffs do
 		local fx = BUFF[id].fx
 		if fx.haste then
-			add += fx.haste * b.pow
+			local v = fx.haste * b.pow
+			if v > best then
+				best = v
+			end
 		end
 	end
-	return 1 + add
+	return 1 + best
 end
 
 -- 받는 피해의 배수
@@ -135,6 +142,39 @@ function Buffs.cut(h): number
 		end
 	end
 	return mul
+end
+
+-- 크리티컬 확률 +(%p — 무니 「가호」의 달빛 고취 · 2026-11-20)
+function Buffs.crit(h): number
+	local add = 0
+	for id, b in h.buffs or {} do
+		local fx = BUFF[id].fx
+		if fx.crit and works(h, b, fx) then
+			add += fx.crit * b.pow
+		end
+	end
+	return add
+end
+
+-- 지속 회복(무니 「가호」의 만월의 기도 · 달의 요람 — 2026-11-20): dt초 동안 찬 체력을 돌려준다(초마다 최대 체력의 fx.regen x 세기 — 나머지는 버프에 쌓아 둔다)
+function Buffs.regen(h, dt: number): number
+	local healed = 0
+	if not h.alive or (h.healBan or 0) > 0 then -- (검은 맥박의 핏줄 = 회복 금지 — Hero.canHeal · 2026-11-27: 쌓아 두지도 않는다)
+		return 0
+	end
+	for id, b in h.buffs or {} do
+		local fx = BUFF[id].fx
+		if fx.regen and works(h, b, fx) and h.hp < h.maxHp then
+			b.acc = (b.acc or 0) + h.maxHp * fx.regen * b.pow * dt
+			if b.acc >= 1 then
+				local n = math.min(math.floor(b.acc), h.maxHp - h.hp)
+				b.acc -= math.floor(b.acc)
+				h.hp += n
+				healed += n
+			end
+		end
+	end
+	return healed
 end
 
 -- 피해를 받지 않는 중인가(생존기)

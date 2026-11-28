@@ -18,13 +18,18 @@ local function canvas()
 	return c
 end
 local floorY, X, A, B = 176, 400, 112, 704
--- 칠 하나: 그 네모 · 적의 분홍 · 희미하게(0.16 ~ 0.28)
-local function one(c, lo, hi, top, bottom, what)
+-- 칠 하나: 그 네모 · 적의 분홍 · 희미하게(0.16 ~ 0.28) — 용암 거인(lava)은 제 색(누그러뜨린 호박색 · 0.18 ~ 0.32 — 2026-11-26 "용암거인 공격 가시성이 안좋고 … 편안하게": bossfx.luau의 TELL)
+local function one(c, lo, hi, top, bottom, what, mark)
 	local r = c.rects[1]
 	expect(#c.rects == 1, what .. ": 칠 하나뿐 (" .. #c.rects .. ")")
 	if r then
 		expect(r.x == lo and r.x + r.w == hi and r.y == top and r.y + r.h == bottom, ("%s: 맞을 자리 그대로(%d ~ %d · %d ~ %d) — 실제 %d ~ %d · %d ~ %d"):format(what, lo, hi, top, bottom, r.x, r.x + r.w, r.y, r.y + r.h))
-		expect(r.c == PINK and r.a >= 0.16 and r.a <= 0.28 + 1e-9, what .. ": 적의 분홍 · 희미하게")
+		local t = mark and BossFx.TELL[mark]
+		if t then
+			expect(r.c == t.c and r.c ~= PINK and r.a >= t.a0 and r.a <= t.a0 + t.a1 + 1e-9, what .. ": 그 보스의 장판 색(분홍이 아니다) · 희미하게")
+		else
+			expect(r.c == PINK and r.a >= 0.16 and r.a <= 0.28 + 1e-9, what .. ": 적의 분홍 · 희미하게")
+		end
 	end
 end
 
@@ -41,7 +46,7 @@ end
 do
 	local c = canvas()
 	BossFx.tell(c, X, floorY, 1, { zone = { from = -999, to = 999, up = 999 } }, 0.5, A, B, nil, nil, "lava")
-	one(c, A - 20, B + 20, floorY - 230, floorY, "방 전체")
+	one(c, A - 20, B + 20, floorY - 230, floorY, "방 전체", "lava")
 end
 -- 도약 찍기: 내려앉을 자리(겨눈 사람에게서 aim만큼 못 미친 곳)
 do
@@ -62,10 +67,10 @@ end
 do
 	local c = canvas()
 	BossFx.tell(c, X, floorY, 1, { band = { from = 30, to = 300, lo = 8, hi = 40 } }, 0.5, A, B, nil, nil, "lava")
-	one(c, X + 30, X + 300, floorY - 40, floorY - 8, "낮은 띠")
+	one(c, X + 30, X + 300, floorY - 40, floorY - 8, "낮은 띠", "lava")
 	local c2 = canvas()
 	BossFx.tell(c2, 256, floorY, 1, { band = { from = -999, to = 999, lo = 20, lines = { 58, 106 } } }, 0.5, A, B, nil, nil, "lava")
-	one(c2, A - 20, B + 20, floorY - 230, floorY - 20, "가로 열선")
+	one(c2, A - 20, B + 20, floorY - 230, floorY - 20, "가로 열선", "lava")
 end
 -- 갈고리 · 내달리기
 do
@@ -80,12 +85,12 @@ end
 for _, mark in { "lava", "archer", "knight", "thief", false } do
 	local c = canvas()
 	BossFx.spot(c, 300, floorY, 14, 56, 0.6, 250, 100, mark or nil, true)
-	one(c, 286, 314, floorY - 56, floorY, "표시된 자리(" .. tostring(mark) .. ")")
+	one(c, 286, 314, floorY - 56, floorY, "표시된 자리(" .. tostring(mark) .. ")", mark or nil)
 end
 do
 	local c = canvas()
 	BossFx.spot(c, 300, floorY, 12, 999, 0.6, nil, nil, "lava", false)
-	one(c, 288, 312, floorY - 230, floorY, "하늘에서 떨어지는 곳(230점까지)")
+	one(c, 288, 312, floorY - 230, floorY, "하늘에서 떨어지는 곳(230점까지)", "lava")
 end
 -- 보스마다 다른 것은 머리 위 표시뿐
 do

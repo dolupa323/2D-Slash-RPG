@@ -166,6 +166,13 @@ local function make(class: string, level: number, star)
 			end
 		end
 	end
+	if RAID_AWAKEN then
+		-- (LUNE_RAID_AWAKEN - 2026-11-20: the awakening is learned; the hand uses it once inside the measured window, under a burst buff)
+		local aw = CLASSES.classes[h.class].awaken
+		if aw then
+			h.skills[aw.id] = 1
+		end
+	end
 	h.quests[B.quest] = { done = true, c = {} }
 	local stage = Items.stageOf(level)
 	for _, slot in Items.data.GEAR do
@@ -223,6 +230,8 @@ local function kitOf(h)
 				bestJob, plan.filler = def.job, id
 			elseif (def.type == "attack" or def.type == "nuke") and def.cd > 0 then
 				table.insert(plan.attacks, id)
+			elseif def.type == "awaken" then
+				plan.awaken = id
 			end
 		end
 	end
@@ -509,7 +518,7 @@ end
 -- 바로 쓰는 것들(시간을 쓰지 않는다): 사출기 · 버프 · 바로 놓이는 설치/소환
 function Hand:instants(m, now: number)
 	local h, plan = self.h, self.plan
-	if plan.toggle and not h.kit.on then
+	if plan.toggle and not h.kit.on and not self.swapAt then
 		self:stand(m, 14)
 		self:send(plan.toggle, 1)
 	end
@@ -524,9 +533,21 @@ function Hand:instants(m, now: number)
 	end
 	for _, id in plan.places do
 		local def = COMBAT.placed[id]
-		local dur = def.dur or 0
+		local dur = def.dur or def.life or 0 -- (2026-11-21: summons carry `life`, not `dur` -- with 0 the hand re-summoned every second, and a new summon starts its shot clock again: the guardian / ghosts hardly fired)
 		-- 따라다니는 것(하나만 — 다시 쓰면 새것)은 지속이 다 됐을 때 · 놓는 것은 다시 쓰기가 돌면 바로
-		local again = if def.kind == "follow" or def.kind == "roam" then (now - (self.last[id] or -1e9)) >= math.max(dur - 1, 1) else true
+		-- (2026-11-21) summons that follow / roam: keep as many out as the hero may have (guardian awakening = 2, ghost legion = n) -- one cast each, again when one runs out
+		local again = true
+		if def.kind == "follow" or def.kind == "roam" then
+			local PassivesH = req("ReplicatedStorage/shared/lune/sim/passives")
+			local keep = if id == "rp_ghost" then PassivesH.count(h, "ghosts", 1) elseif id == "mn_guard" then PassivesH.count(h, "guards", 1) else 1
+			self.out = self.out or {}
+			local list = self.out[id] or {}
+			self.out[id] = list
+			while #list > 0 and list[1] <= now do
+				table.remove(list, 1)
+			end
+			again = #list < keep
+		end
 		if again and (h.cds[id] or 0) <= now and (not def.cost or h.kit.souls >= def.cost) then
 			self:stand(m, 14)
 			local before = h.cds[id]
@@ -534,9 +555,42 @@ function Hand:instants(m, now: number)
 			if h.cds[id] ~= before or def.cd == 0 then
 				self.last[id] = now
 				self:count(id)
+				if self.out and self.out[id] then
+					table.insert(self.out[id], now + dur)
+				end
 			end
 		end
 	end
+end
+-- (LUNE_RAID_SWAP - 2026-11-24, the user: "가호상태에서 공격버프 다쓰고 검으로 전환해서 극딜기 털고 이런식으로 최선을다하는 플레이로 dps 를 잰거지?")
+--  mooni between two actions (the game lets the mode change only then - client boot.luau trySkill `not state.busy`): switch to the healer mode, cast the crit buff
+--  (mn_smash_g - it stays on in the sword mode), wait RAID_SWAP seconds (the client lets the mode change again after 0.3 s), switch back. Again 2 s before the buff ends.
+--  true = the hand is in the healer mode and starts nothing this step
+function Hand:swap(now: number): boolean
+	local h, plan = self.h, self.plan
+	if not RAID_SWAP or h.class ~= "mooni" or not plan.toggle or (h.skills.mn_smash or 0) < 1 then
+		return false
+	end
+	if self.swapAt then
+		if now - self.swapAt >= RAID_SWAP then
+			self:send(plan.toggle, 1)
+			self.swapAt = nil
+			self.swapT = (self.swapT or 0) + RAID_SWAP
+		end
+		return true
+	end
+	local face = Kit.faceOf("mn_smash")
+	local b = h.buffs[face]
+	if h.kit.on and (not b or b.t < 2) then
+		self:send(plan.toggle, 1)
+		self:send(face, 1)
+		if h.buffs[face] and h.buffs[face].t > 2 then
+			self:count(face)
+		end
+		self.swapAt = now
+		return true
+	end
+	return false
 end
 -- 시간을 쓰는 다음 일을 고른다: 동작이 있는 설치 → 다시 쓰기가 돈 공격기 → 보스기
 function Hand:pick(now: number): string?
@@ -552,6 +606,30 @@ function Hand:pick(now: number): string?
 	for _, id in self.plan.firsts do
 		if not (s.cds and s.cds[id] and now < s.cds[id]) then
 			return id
+		end
+	end
+	if RAID_AWAKEN and self.plan.awaken and not self.awUsed and self.measuring then
+		-- awakening: once per boss fight -- used inside the measured window as soon as a burst buff (or the reaper form) is on, or 130 s in at the latest
+		local burst = false
+		for id in h.buffs do
+			local b = COMBAT.buffs[id]
+			if b and (b.type == "burst" or b.type == "form") then
+				burst = true
+			end
+		end
+		if RAID_AWAKEN_PLAIN then
+			burst = not burst and (self.tNow or 0) > 5 -- (plain: the first moment after 5 s with no burst buff on)
+		end
+		if burst or (self.tNow or 0) > 130 then
+			self.awUsed = true
+			self.awAt = self.tNow
+			local on = {}
+			for id in h.buffs do
+				table.insert(on, id)
+			end
+			table.sort(on)
+			self.awBuffs = table.concat(on, " ")
+			return self.plan.awaken
 		end
 	end
 	for _, id in self.plan.attacks do
@@ -624,6 +702,9 @@ function Hand:step(m, room, now: number)
 		end
 	end
 	if self.act then
+		return
+	end
+	if self:swap(now) then
 		return
 	end
 	local id = self:pick(now)
@@ -701,6 +782,7 @@ local function fight(classes: { string }, mode: string, holds: { [string]: strin
 		local now = World.now
 		if m and m.state ~= "spawn" then
 			for _, hand in hands do
+				hand.measuring, hand.tNow = t > warm, t - warm
 				hand:step(m, room, now)
 			end
 		end
@@ -839,6 +921,20 @@ for _, mode in (if RAID_EXPERT and RAID_ONLY then { "normal" } else { "normal", 
 		end
 		print(("[RAID] %s Lv.%d 혼자 %-10s | 초당 %7.0f | 전투력 %d | 보스기 %s(누르기 %s) | %s"):format(mode, (RAID_LV and RAID_LV[mode]) or m0.need, class, best.dps, h.power, tostring(h.filler), best.hold, usesText(h.uses)))
 		-- 보스기 한 번에 들어간 피해 ÷ 설계의 한 번(전투력 x rate x (쓰는 시간 + 다시 쓰기 몫) x 스킬 레벨의 세기 x 보스기 1.5) — 1을 크게 넘으면 설계보다 세다
+		if RAID_AWAKEN then
+			-- awakening: damage dealt while it was the running skill (one use) -- and how many seconds of this class's own dps that is
+			local aw = CLASSES.classes[class].awaken
+			local got = aw and best.by[aw.id] or 0
+			local rest = (best.total - got) / SECS
+			print(("[RAID]    AWAKEN %s | one use %.0f | dps without it %.0f | = %.1f s of own dps | used at %.1fs | share of total %.1f%%"):format(aw and aw.id or "-", got, rest, got / math.max(1, rest), (best.hand and best.hand.awAt) or -1, 100 * got / math.max(1, best.total)))
+			if aw and COMBAT.cast[aw.id] then
+				-- design of one use = stat attack x rate x (cast time + cooldown share) -- and how many times that the real use was (buffs · crit · class mechanics)
+				local adef = COMBAT.cast[aw.id]
+				local t = Caster.profile(aw.id, 0).time
+				local one = h.power * adef.rate * (t + adef.cdTime) * (adef.real or 1)
+				print(("[RAID]    AWAKEN design: time %.2fs · tune %s · one use by design %.0f · real = %.2fx design | buffs on: %s"):format(t, tostring(adef.real or adef.tune or 1), one, got / math.max(1, one), tostring(best.hand and best.hand.awBuffs)))
+			end
+		end
 		local f = h.filler
 		local def = f and COMBAT.cast[f]
 		if def then

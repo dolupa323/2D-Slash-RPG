@@ -57,9 +57,11 @@ function Q.stepHint(def, step): string
 	elseif step.type == "visit" then
 		return ("%s에 가 본다"):format(step.name) -- 그 맵에 들어가면 된다(2026-10-16)
 	elseif step.type == "meet" then
-		local at = Q.npcScene(def, step.npc)
-		local sc = at and SCENES.scenes[at]
-		return ("%s — %s에게 말을 건다"):format(if sc then sc.name else place, step.name)
+		local town, house = Q.placeParts(Q.npcScene(def, step.npc)) -- (집 안이면 그 마을과 집 — 2026-11-28)
+		if house then
+			return ("%s 「%s」 — %s에게 말을 건다"):format(town, house, step.name)
+		end
+		return ("%s — %s에게 말을 건다"):format(town or place, step.name)
 	end
 	return ("%s에 있다"):format(place)
 end
@@ -238,6 +240,25 @@ function Q.onKill(book, mobKind: string, scene: string): { string }
 			for i, step in def.steps do
 				local have = st.c[i] or 0
 				if step.type == "kill" and step.mob == mobKind and have < step.n and counts(def, step, scene) then
+					st.c[i] = have + 1
+					table.insert(changed, id)
+				end
+			end
+		end
+	end
+	return changed
+end
+
+-- 그 주간 보스를 격파했다(2026-11-27 — 단계 type "beat" · mob = 보스의 이름표: 쓰러뜨리고 알리는 퀘스트 「물이 돌아온 우물」 · 「시각을 알리는 종」 · 「다시 잠든 뒷산」).
+--  서버 world.luau가 격파한 방의 사람마다 부른다(쌍둥이는 둘 다 쓰러져야 격파 — 하나가 쓰러진 것은 세지 않는다). 바뀐 퀘스트들
+function Q.onBeat(book, bossId: string): { string }
+	local changed = {}
+	for id, st in book do
+		local def = byId[id]
+		if def and not st.done then
+			for i, step in def.steps do
+				local have = st.c[i] or 0
+				if step.type == "beat" and step.mob == bossId and have < step.n then
 					st.c[i] = have + 1
 					table.insert(changed, id)
 				end
@@ -843,9 +864,32 @@ function Q.goal(book, level: number)
 	return nil
 end
 
-function Q.giverPlace(def): string?
-	local key = Q.giverScene(def)
-	return if key then require(script.Parent.Parent.data["scenes.generated"]).scenes[key].name else nil
+-- 그 장면이 사람에게 보이는 자리 → 맵의 이름, 집의 이름(2026-11-28 — 플레이어 글 「길치를 위한 개선책」:
+--  "마을 집들이나 그런건 안되서 … 퀘스트 발견하면 마을에 있는 집인데 다른데까지 막 가는 일이 좀 많이 허다합니다").
+--  집 · 가게 안(indoor — 마을의 문으로 들어가는 곳)이면 그 문이 선 마을(ret)의 이름과 집의 이름 「은달 항구」 · 「갈매의 집」,
+--  아니면 그 맵의 이름 하나(집은 nil). 전에는 집의 이름만 적어(「갈매의 집」) 어느 마을의 집인지 몰랐다. 못 찾으면 nil
+function Q.placeParts(key: any): (string?, string?)
+	local SC = require(script.Parent.Parent.data["scenes.generated"]).scenes
+	local sc = if typeof(key) == "string" then SC[key] else nil
+	if not sc then
+		return nil, nil
+	end
+	local town = sc.indoor and sc.ret and SC[sc.ret]
+	if town and not town.indoor then
+		return town.name, sc.name
+	end
+	return sc.name, nil
+end
+-- 그 퀘스트를 주는 주민이 선 곳: 맵(또는 집이 선 마을)의 이름, 집의 이름(집 밖이면 nil)
+function Q.giverPlace(def): (string?, string?)
+	return Q.placeParts(Q.giverScene(def))
+end
+-- 알리미의 길잡이 한 줄: 「샛별에게 받는다 · 초승달 마을」 · 집 안이면 집의 이름 「보름 영감에게 받는다 · 촌장의 집」
+--  (알리미는 좁아 「초승달 마을 「촌장의 집」」이 들지 않는다 — 2026-11-28 시험 27. 마을까지 적는 것은 퀘스트 창 · 월드맵. 알리미에는 바로 옆에 길찾기 단추가 있다)
+function Q.giverLine(def, who: string): string
+	local place, house = Q.giverPlace(def)
+	place = house or place
+	return if place then ("%s에게 받는다 · %s"):format(who, place) else ("%s에게 받는다"):format(who)
 end
 
 -- 알리미의 길잡이 줄들: { { title, line, kind = "job" | "open" | "level" | "side" } … } — 받을 수 있는 전직 퀘스트 · 다음 메인 하나 · 받을 수 있는 부탁 둘까지. names = 주민 id → 이름
@@ -855,21 +899,18 @@ function Q.guide(book, level: number, names)
 		return (names and names[def.giver]) or "주민"
 	end
 	for _, def in Q.openJobs(book, level) do
-		local place = Q.giverPlace(def)
-		table.insert(out, { id = def.id, title = "! " .. def.name, line = if place then ("%s에게 받는다 · %s"):format(who(def), place) else ("%s에게 받는다"):format(who(def)), kind = "job" })
+		table.insert(out, { id = def.id, title = "! " .. def.name, line = Q.giverLine(def, who(def)), kind = "job" })
 	end
 	local main, why = Q.nextMain(book, level)
 	if main and why == "open" then
-		local place = Q.giverPlace(main)
-		table.insert(out, { id = main.id, title = "! " .. main.name, line = if place then ("%s에게 받는다 · %s"):format(who(main), place) else ("%s에게 받는다"):format(who(main)), kind = "open" })
+		table.insert(out, { id = main.id, title = "! " .. main.name, line = Q.giverLine(main, who(main)), kind = "open" })
 	elseif main then
 		table.insert(out, { title = main.name, line = ("Lv.%d부터 받는다"):format(main.lv), kind = "level" })
 	end
 	local sides = Q.openSides(book, level)
 	for i = 1, math.min(2, #sides) do
 		local def = sides[i]
-		local place = Q.giverPlace(def)
-		table.insert(out, { id = def.id, title = "! " .. def.name, line = if place then ("%s에게 받는다 · %s"):format(who(def), place) else ("%s에게 받는다"):format(who(def)), kind = "side" })
+		table.insert(out, { id = def.id, title = "! " .. def.name, line = Q.giverLine(def, who(def)), kind = "side" })
 	end
 	return out
 end

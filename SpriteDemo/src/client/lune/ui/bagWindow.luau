@@ -68,6 +68,21 @@ function BagWindow.rerollButtons(bag, it, button, onReroll: () -> ())
 		Windows.open("odds", "reroll:" .. it.stage)
 	end)
 end
+-- 「140제 17성 확정 강화권」(2026-11-24 — 공방 items.js STAR_TICKETS · sim/items.luau Items.ticketFor): 장비 상세의 단추 「17성 강화권」 —
+--  그 장비에 쓰는 강화권을 가졌고 · 쓸 수 있을 때만(단계가 같다 · 17성보다 낮다 · 부서지지 않았다) 보인다. 누르면 한 번 묻는다(onAsk)
+function BagWindow.ticketOf(bag, it)
+	local t = Items.TICKETS and Items.ticketFor(it)
+	if t and Bag.countIn(bag, t.id) > 0 and Items.ticketWhy(it, t) == nil then
+		return t
+	end
+	return nil
+end
+function BagWindow.ticketButton(bag, it, button, onAsk: () -> ())
+	local t = BagWindow.ticketOf(bag, it)
+	if t then
+		button((string.gsub(Items.TICKETS.words.use, "{n}", tostring(t.star))), onAsk)
+	end
+end
 -- 추가 옵션을 한 줄 글로(상세를 다시 그릴지 견준다)
 function BagWindow.exKey(it): string
 	local parts = {}
@@ -83,6 +98,7 @@ function BagWindow.size(): (number, number)
 end
 
 -- 가방을 늘리는 단추의 글
+BagWindow.GROW_SURE, BagWindow.GROW_WAIT = "한 번 더 눌러 확인", 3
 function BagWindow.growText(cost: number): string
 	return ("+%d칸 %s"):format(D.BAG.step, Format.short(cost))
 end
@@ -528,9 +544,27 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 		redraw()
 	end)
 	bulkBtn.frame.Name = "Bulk"
-	local grow = Ui.button(body, "", w - BAG.growW, fy, BAG.growW, function()
-		ctx.send("Item", "grow")
+	-- (2026-11-19 검토: 한 번에 달돈 5,000 ~ 160,000이 나가는 단추가 누르자마자 됐다 — 「정렬」 곁이라 잘못 누르기 쉽다. 누르면 GROW_SURE로 바뀌고 GROW_WAIT초 안에 다시 눌러야 늘린다)
+	local growArmed = -99
+	local grow
+	grow = Ui.button(body, "", w - BAG.growW, fy, BAG.growW, function()
+		if os.clock() - growArmed < BagWindow.GROW_WAIT then
+			growArmed = -99
+			ctx.send("Item", "grow")
+			redraw()
+		else
+			growArmed = os.clock()
+			grow:setText(BagWindow.GROW_SURE)
+			task.delay(BagWindow.GROW_WAIT + 0.1, function()
+				if os.clock() - growArmed >= BagWindow.GROW_WAIT then
+					redraw()
+				end
+			end)
+		end
 	end, { font = "small" })
+	view.growArmed = function(): boolean -- (다시 그릴 때 단추의 글을 덮어쓰지 않게 · 시험이 본다)
+		return os.clock() - growArmed < BagWindow.GROW_WAIT
+	end
 	grow.frame.Name = "Grow"
 	Ui.line(body, 0, fy + BAG.purseY - 5, w)
 	local pw = Layout.purseW(w)
@@ -903,6 +937,16 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 					end,
 					no = stopAsk,
 				})
+			elseif ask and ask.kind == "starTicket" then
+				-- 17성 강화권(2026-11-24): 「강화권 1장을 써서 17성으로 만들까요?」 · 사용 · 취소 → 서버가 별을 올린다
+				spec.ask = ItemDetail.ask("starTicket", nil, 1, 1, {
+					yes = function()
+						ctx.send("Item", "starTicket", it.id)
+						ask = nil
+						view.refresh()
+					end,
+					no = stopAsk,
+				})
 			elseif ask and ask.kind == "dismantle" then
 				-- 분해도 한 번 묻는다(2026-10-18 — 전에는 누르면 바로 사라졌다): 「이 장비를 분해할까요?  달가루 +n」 · 분해 · 취소
 				spec.ask = ItemDetail.ask("dismantle", nil, 1, 1, {
@@ -929,6 +973,10 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 				end, nil, it.lock == true) -- (잠긴 것은 꺼진다 — 2026-11-11 아이템 잠금)
 				BagWindow.rerollButtons(bag, it, button, function()
 					ask = { kind = "reroll" }
+					view.refresh()
+				end)
+				BagWindow.ticketButton(bag, it, button, function()
+					ask = { kind = "starTicket" }
 					view.refresh()
 				end)
 				if service == "store" then
@@ -958,7 +1006,7 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 			if it.lock and spec.info and spec.info.notes then
 				table.insert(spec.info.notes, { WORDS.lockNote, "accent" })
 			end
-			spec.key = table.concat({ "gear", it.id, it.q, it.star, tostring(it.broken), me.level, if worn then worn.id else 0, if worn then worn.star else 0, service or "-", tostring(can), if ask then ask.kind else "-", BagWindow.exKey(it), Bag.countIn(bag, BagWindow.TOOL or "") }, "|") -- (추가 옵션 · 가진 윤슬 조각이 바뀌면 다시 그린다 — 2026-11-07)
+			spec.key = table.concat({ "gear", it.id, it.q, it.star, tostring(it.broken), me.level, if worn then worn.id else 0, if worn then worn.star else 0, service or "-", tostring(can), if ask then ask.kind else "-", BagWindow.exKey(it), Bag.countIn(bag, BagWindow.TOOL or ""), tostring(BagWindow.ticketOf(bag, it) ~= nil) }, "|") -- (추가 옵션 · 가진 윤슬 조각이 바뀌면 다시 그린다 — 2026-11-07)
 		else
 			local def = Items.goods(entry.item)
 			local have = Bag.countIn(bag, entry.item)
@@ -1093,7 +1141,7 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 		-- 가방 늘리기(세 탭이 함께 늘어난다 — 값이 적혀 있다). 다 늘렸으면 단추가 없다
 		grow.frame.Visible = bag.growCost ~= false
 		if bag.growCost ~= false then
-			grow:setText(BagWindow.growText(bag.growCost))
+			grow:setText(if view.growArmed() then BagWindow.GROW_SURE else BagWindow.growText(bag.growCost))
 			grow:setEnabled(me.money >= bag.growCost)
 		end
 		sort:setEnabled(used > 1)

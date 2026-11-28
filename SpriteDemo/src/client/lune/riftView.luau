@@ -23,6 +23,38 @@ RiftView.since = 0 -- 그것을 받은 뒤로 흐른 시간(초)
 RiftView.paid = nil -- 완료의 보상(RiftPay)
 RiftView.comboN, RiftView.comboT, RiftView.comboFlash = 0, 0, 0 -- 몰려오기의 연속 처치(수 · 남은 시간 · 늘어난 뒤 하얀 시간)
 
+-- 판의 윗자리: 폰(손가락 단추)에서는 오른쪽 위의 버프 줄(tr 484, 14 · 폭 174 — 작은 폰의 격자 768에서 x 292 ~ 466) 아래로(2026-11-19 폰 검토: 판 274 ~ 494 x 6 ~ 44가 버프 그림에 덮여 남은 시간이 안 보였다 ·
+--  보스 체력 줄이 2026-11-07에 같은 까닭으로 yTouch = 58이 됐다) [폰의 높이 58은 제가 정한 것 — 보스 체력 줄과 같게]
+function RiftView.top(): number
+	local H = Layout.RIFT_HUD
+	return if Stage.touchLike() then H.yTouch or H.y else H.y
+end
+-- 손가락 단추가 켜지고 꺼졌을 수 있다: 방에 들어설 때마다 자리를 다시 맞춘다
+function RiftView.place()
+	local H = Layout.RIFT_HUD
+	local x, y = math.floor((Stage.REF_W - H.w) / 2), RiftView.top()
+	-- (Stage.move: 「화면 배치」로 옮긴 만큼 · 화면 안을 지키고, 옮기는 모드가 아는 기준 자리도 고친다 — 검토 ⑥: 그냥 놓으면 방에 들어설 때마다 옮긴 자리가 처음으로 돌아갔다)
+	if RiftView.box then
+		Stage.move(RiftView.box, "tc", x, y)
+	end
+	if RiftView.comboBox then
+		Stage.move(RiftView.comboBox, "tc", x, y + H.h + Layout.DUNGEON.comboGap)
+	end
+end
+
+-- 판(연속 처치 줄이 떠 있으면 그것까지)의 아래 끝 — 보이지 않으면 nil(안내 글을 그 아래로 내린다: boot.luau의 Guide.setBelow)
+function RiftView.bottom(): number?
+	if not (RiftView.box and RiftView.box.Visible) then
+		return nil
+	end
+	local H = Layout.RIFT_HUD
+	local b = RiftView.top() + H.h
+	if RiftView.comboBox and RiftView.comboBox.Visible then
+		b += Layout.DUNGEON.comboGap + RiftView.comboBox.Size.Y.Offset
+	end
+	return b
+end
+
 function RiftView.init(root: Frame)
 	local H = Layout.RIFT_HUD
 	local box = Stage.place(root, "Rift", "tc", math.floor((Stage.REF_W - H.w) / 2), H.y, H.w, H.h)
@@ -58,6 +90,7 @@ end
 -- 토벌의 방에 들어섰다 · 나왔다(view = 방의 rift — 없으면 숨긴다)
 function RiftView.enter(view: any)
 	RiftView.view, RiftView.since, RiftView.paid = view, 0, nil
+	pcall(RiftView.place)
 	RiftView.comboN, RiftView.comboT, RiftView.comboFlash = 0, 0, 0
 	RiftView.comboBox.Visible = false
 	RiftView.box.Visible = view ~= nil

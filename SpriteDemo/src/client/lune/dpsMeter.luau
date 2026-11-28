@@ -13,6 +13,27 @@ local D = Layout.DOJO
 local W = D.words
 
 local Meter = {}
+-- 길드 보스의 방 「수호목의 빈터」(scene.gboss — 2026-11-24 저녁 · 공방 design/guildwar.js): 같은 판을 쓰되 — 제목 = 방의 이름 · 「초기화」가 없다 · 멈추지 않는다 ·
+--  첫 타부터(치지 않아도 들어와 wait초 뒤부터) time초를 잰다 · 맨 아래 줄 = 남은 시간 → 끝나면 이번 주 기록(누적 ÷ time — 서버가 적는 값과 같은 셈). 그 뒤의 타는 세지 않는다
+local GB = require(ReplicatedStorage.shared.lune.data["guildwar.generated"])
+local boss: { time: number, wait: number, at: number }? = nil
+local title
+-- 수호목은 크다(174 x 129점 — 화면 가운데 위까지 온다): 그 방에서는 판을 그림의 왼쪽에 둔다(왼쪽 위의 파티 칸 오른쪽 · 수호목 그림의 왼쪽 끝 앞). bossLeft = 그 그림의 왼쪽 끝이 화면 폭의 몇 분의 몇인가
+local bossLeftK: number? = nil
+local function bossLeft(): number
+	if not bossLeftK then
+		local ok, k = pcall(function()
+			local data = ReplicatedStorage.shared.lune.data
+			local SC = require(data["scenes.generated"])
+			local c = require(data["chars.generated"]).chars[GB.boss.id]
+			local sc = SC.scenes[GB.boss.scene]
+			return (sc.mobs[1].x - c.ox) / SC.view[1]
+		end)
+		bossLeftK = if ok and typeof(k) == "number" then k else 0.45
+	end
+	return bossLeftK :: number
+end
+Meter.PARTY_RIGHT = 154 -- 왼쪽 위 파티 칸(16 ~ 146)의 오른쪽
 
 local root: Frame? = nil
 local panel, rows, hint, resetBtn
@@ -26,6 +47,9 @@ function Meter.stats(now: number)
 		return { total = 0, time = 0, dps = 0, top = 0, stopped = false }
 	end
 	local till = if stopped then last :: number else now
+	if boss then
+		till = math.min(now, first + boss.time)
+	end
 	local time = math.max(till - first, 0)
 	return { total = total, time = time, dps = if time >= 1 then math.floor(total / time + 0.5) else total, top = top, stopped = stopped }
 end
@@ -40,7 +64,14 @@ function Meter.add(dmg: number, now: number)
 	if not shown or typeof(dmg) ~= "number" or dmg <= 0 then
 		return
 	end
-	if stopped or not first then
+	if boss then
+		if not first then
+			first = now
+		end
+		if now - first >= boss.time then
+			return -- 시간이 끝난 뒤의 타는 세지 않는다
+		end
+	elseif stopped or not first then
 		total, top, first, stopped = 0, 0, now, false -- 멈춘 뒤의 첫 타 = 새로 잰다
 	end
 	total += dmg
@@ -62,7 +93,7 @@ function Meter.init(parent)
 	root = Ui.group(parent, 0, 0, D.w, Meter.H, "DpsMeter")
 	root.Visible = shown -- (장면이 먼저 열렸으면 그대로)
 	panel = Ui.panel(root, 0, 0, D.w, Meter.H)
-	Ui.text(panel, W.title, D.pad, D.pad + math.floor((Ui.M.button - Ui.M.body) / 2), D.w - D.pad * 3 - D.btnW, { font = "body", color = C.accent })
+	title = Ui.text(panel, W.title, D.pad, D.pad + math.floor((Ui.M.button - Ui.M.body) / 2), D.w - D.pad * 3 - D.btnW, { font = "body", color = C.accent })
 	resetBtn = Ui.button(panel, W.reset, D.w - D.pad - D.btnW, D.pad, D.btnW, function()
 		Meter.reset()
 	end)
@@ -76,15 +107,25 @@ end
 -- 화면 위 가운데(화면 틀이 바뀌면 다시)
 function Meter.place()
 	if root then
-		root.Position = UDim2.fromOffset(math.floor((Stage.uiW - D.w) / 2), D.top)
+		local x = math.floor((Stage.uiW - D.w) / 2)
+		if boss then
+			x = math.max(Meter.PARTY_RIGHT, math.floor(Stage.uiW * bossLeft()) - D.w - 8)
+		end
+		root.Position = UDim2.fromOffset(x, D.top)
 	end
 end
 
 -- 연무장에 들어섰다 · 나갔다(나가면 판을 지운다)
-function Meter.show(on: boolean)
+function Meter.show(on: boolean, gboss: boolean?, now: number?)
 	shown = on
+	boss = if on and gboss then { time = GB.boss.time, wait = GB.boss.wait, at = now or os.clock() } else nil
+	total, top, first, last, stopped = 0, 0, nil, nil, false
 	if root then
 		root.Visible = on
+		title:set(if boss then GB.words.runHead else W.title)
+		title:color(C.accent)
+		resetBtn.frame.Visible = boss == nil
+		Meter.place()
 	end
 	if not on then
 		total, top, first, last, stopped = 0, 0, nil, nil, false
@@ -100,7 +141,11 @@ function Meter.paint(now: number, force: boolean?)
 		return -- (글은 0.1초마다 — 매 화면 다시 적지 않는다)
 	end
 	painted = now
-	if first and not stopped and last and now - last >= D.idle then
+	if boss then
+		if not first and now - boss.at >= boss.wait then
+			first = boss.at + boss.wait -- 치지 않아도 들어와 wait초 뒤부터 시계가 간다(서버와 같다)
+		end
+	elseif first and not stopped and last and now - last >= D.idle then
 		stopped = true
 	end
 	local s = Meter.stats(now)
@@ -108,6 +153,15 @@ function Meter.paint(now: number, force: boolean?)
 	rows.time.value:set(("%.1f초"):format(s.time))
 	rows.dps.value:set(Format.short(s.dps))
 	rows.top.value:set(Format.short(s.top))
+	if boss then
+		local left = if first then boss.time - (now - first) else boss.time
+		-- 시간 제한을 제목 줄에 크게(2026-11-24 밤 — 사용자: "1분이나 이렇게 시간제한을 걸어야 그안에 최대 dps 라는게 의미가 있는거지" — 전에는 맨 아래의 작은 줄뿐이었다):
+		--  치기 전 = 방의 이름 · 재는 중 = 「남은 시간 42초」(열 초부터 붉게) · 끝 = 「측정 끝」
+		title:set(if not first then GB.words.runHead elseif left > 0 then Format.fill(GB.words.runGo, { n = math.ceil(left) }) else GB.words.runEnd)
+		title:color(if first and left > 0 and left <= 10 then C.red else if first and left > 0 then C.gold else C.accent)
+		hint:set(if not first then Format.fill(GB.words.runWait, { n = boss.time }) elseif left > 0 then Format.fill(GB.words.runLeft, { n = math.ceil(left) }) else Format.fill(GB.words.runBest, { n = Format.short(math.floor(total / boss.time)) }))
+		return
+	end
 	hint:set(if s.stopped then Format.fill(W.done, { n = D.idle }) elseif not first then W.hint else "")
 end
 

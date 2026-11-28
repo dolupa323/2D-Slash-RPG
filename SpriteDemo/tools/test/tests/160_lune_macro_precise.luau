@@ -93,11 +93,16 @@ do
 	expect((d.ca or 0) == 1 and (d.cf or 0) == 0, "떠 있는 동안 잡지 않았다 = 자리를 비웠다(ca — 점수에 넣지 않는다)")
 	st.saved.stopped = false
 	Macro.issue(st, now + 100, function(n) return n end)
-	for i = 1, RC.activeKills do
+	for i = 1, RC.activeKills + 3 do
 		Macro.onKill(st, now + 100 + i * 5)
 	end
 	Macro.fail(st, now + 161)
-	expect((d.cf or 0) == 1, "떠 있는 동안 activeKills마리 잡았다 = 잡으면서 무시했다(cf)")
+	expect((d.cf or 0) == 0 and (d.ca or 0) == 2, "떠 있는 동안의 처치만으로는 cf가 아니다(2026-11-16 — 그동안은 스킬을 받지 않는다: 켜 둔 사출기 · 남은 피해의 처치다)")
+	st.saved.stopped = false
+	Macro.issue(st, now + 200, function(n) return n end)
+	expect(Macro.during(st, { n = 80, span = 40, it = 70, ir = 69, tt = 0, ts = 0, kt = 80, kz = 0 }, now + 245), "문제가 떠 있는데도 한 단추를 같은 주기로 80번")
+	Macro.fail(st, now + 261)
+	expect((d.cf or 0) == 1, "떠 있는 동안 기계처럼 눌렀다 = 잡으면서 무시했다(cf)")
 	-- 자리 비움만 여러 번이면 확인 항목은 0
 	local s2 = Macro.newSaved()
 	s2.days[Macro.dayKey(now)] = { ci = 6, ca = 6, cf = 0, m = 60 }
@@ -141,8 +146,12 @@ do
 	local sk = Macro.newSaved() -- (날마다의 칸은 더해진다 — 새 계정으로)
 	sk.days[key] = { m = 600, ls = 600 }
 	Macro.inputNote(Macro.new(now, sk), { kt = 400, kz = 396, tt = 0, ts = 0 }, now)
+	local ti0 = Macro.total(sk, now)
+	expect(ti0.parts.holdRaw > 0.9 and ti0.parts.hold == 0 and ti0.parts.input == 0, ("한 프레임 키만(누르는 때의 증거 없음) = 참고일 뿐 점수에 없다(2026-11-17 — 그대로의 값 %.2f)"):format(ti0.parts.holdRaw))
+	eq(ti0.score, 45, "행동만의 점수")
+	sk.days[key].it, sk.days[key].ir = 400, 396
 	local ti = Macro.total(sk, now)
-	expect(ti.parts.input > 0.9, ("키를 거의 모두 한 프레임 안에 = 손 항목 1에 가깝다(%.2f)"):format(ti.parts.input))
+	expect(ti.parts.input > 0.9 and ti.parts.hold > 0.9, ("같은 주기도 기계면 누름 길이도 든다 = 손 항목 1에 가깝다(%.2f)"):format(ti.parts.input))
 	expect(ti.score >= 80, "행동 + 손 = 감옥의 선(" .. ti.score .. ")")
 	-- 터치
 	local s5 = Macro.newSaved()
@@ -158,6 +167,8 @@ do
 	sh.br = string.rep("1", 12)
 	expect(Macro.total(sh, now).human, "미끼 · 확인 · 룬 · 손이 깨끗하면 사람")
 	sh.days[key].kt, sh.days[key].kz = 400, 380
+	expect(Macro.total(sh, now).human, "한 프레임 키만으로는 여전히 사람(2026-11-17)")
+	sh.days[key].it, sh.days[key].ir = 400, 396
 	expect(not Macro.total(sh, now).human, "손 항목이 있으면 사람으로 보지 않는다")
 	local view = Macro.recordView(sh, now)
 	expect(view.parts.input > 0 and view.days[1].kt == 400 and view.days[1].kz == 380, "관리 창의 기록에 손 항목 · 날마다 키의 수")
@@ -236,41 +247,31 @@ do
 	expect(d.br2 == 1 and (d.bg or 0) == 0 and ms.saved.br == "", "길 위 미끼를 주웠다 = br2만")
 end
 
--- ⑦ 룬의 사람 시계
+-- ⑦ 룬의 사람 시계(2026-11-16: 룬은 사람마다 자기 룬 — 맵의 룬 · 가호는 없다. 자세한 것은 시험 136 ⑦)
 do
 	local R = Rune.DATA.rune
-	eq(R.own, 900, "룬을 푼 뒤 15분 사냥하면 그 사람 몫의 룬")
-	local m, p = Rune.newMap(), Rune.newPlayer()
+	eq(R.own, 900, "룬을 푼 뒤 15분 사냥하면 내 룬")
+	local p = Rune.newPlayer()
 	p.h = R.own - 1
-	expect(not Rune.owes(m, p), "15분이 되기 전에는 아니다")
+	expect(not Rune.due(p), "15분이 되기 전에는 아니다")
 	p.h = R.own
-	expect(Rune.owes(m, p), "15분 = 그 맵에 룬이 없으면 바로")
-	Rune.place(m, 100, 10, 20)
-	expect(not Rune.owes(m, p) and m.rune and m.rune.x == 10, "룬이 놓였다(이미 있으면 더 놓지 않는다)")
-	local arrows = Rune.start(m, p, 100, 10, 20, function() return 1 end)
-	eq(Rune.answer(m, p, arrows, 101), "done", "해방")
+	expect(Rune.due(p), "15분 = 내 룬이 나올 때")
+	Rune.place(p, "r1a3", 10, 20)
+	expect(p.mine and p.mine.x == 10 and p.mine.key == "r1a3", "내 룬이 놓였다")
+	local arrows = Rune.start(p, 100, "r1a3", 10, 20, function() return 1 end)
+	eq(Rune.answer(p, arrows, 101), "done", "해방")
 	eq(p.h, 0, "해방하면 그 사람의 시계 0")
 	-- 서버: 계정에 남고(다시 들어와도 · 채널을 옮겨도) 15분이면 새 맵에 바로
 	local RG = req("ServerScriptService/server/lune/modules/runeGuard")
-	local sessions = {}
-	RG.bind({ roomOf = function() return nil end, sessionsIn = function(key)
-		local out = {}
-		for _, x in sessions do
-			if x.scene == key then
-				table.insert(out, x)
-			end
-		end
-		return out
-	end })
+	RG.bind({ roomOf = function() return nil end })
 	local function now0()
 		return 1700000000 + math.floor(clock.now)
 	end
 	local saved = Macro.newSaved()
-	saved.rn = { c = 0, g = 0, b = 0, h = R.own - 20 } -- (지난 접속에서 룬을 푼 뒤 14분 40초 사냥했다)
+	saved.rn = { c = 0, b = 0, h = R.own - 20, v = 2 } -- (지난 접속에서 룬을 푼 뒤 14분 40초 사냥했다)
 	local hero = Hero.new(91, "axion")
 	hero.level = 30
 	local s = { player = { UserId = 91 }, scene = "r1a3#c4", hero = hero, macro = Macro.new(now0(), saved) } -- (새 채널 — 그 맵에는 아직 아무도 사냥하지 않았다)
-	table.insert(sessions, s)
 	local placed = false
 	for _ = 1, 40 do
 		table.insert(s.macro.kills, now0())
@@ -282,16 +283,15 @@ do
 			end
 		end
 	end
-	expect(placed, "다시 들어와 새 채널에서 20초 더 사냥하자 그 맵에 바로 룬(전에는 그 맵에서 다시 15분)")
+	expect(placed, "다시 들어와 새 채널에서 20초 더 사냥하자 그 맵에 바로 내 룬")
 	expect(s.macro.saved.rn.h >= R.own, "룬을 푼 뒤 사냥한 초가 계정에 남는다(" .. tostring(s.macro.saved.rn.h) .. ")")
-	-- 쿨 · 가호도 계정에서 읽는다
+	-- 쿨도 계정에서 읽는다
 	local saved2 = Macro.newSaved()
-	saved2.rn = { c = now0() + 600, g = now0() + 600, b = 0, h = 0 }
+	saved2.rn = { c = now0() + 600, b = 0, h = 0, v = 2 }
 	local s2 = { player = { UserId = 92 }, scene = "r1a3", hero = Hero.new(92, "axion"), macro = Macro.new(now0(), saved2) }
 	RG.tick(s2, s2.scene)
 	eq(s2.rune.cdUntil, saved2.rn.c, "다시 들어와도 룬의 쿨이 그대로(전에는 접속마다 0)")
-	eq(s2.rune.guardUntil, saved2.rn.g, "가호도 그대로")
 	local packed = Macro.unpack(Macro.pack(saved2))
-	expect(packed.rn and packed.rn.c == saved2.rn.c, "저장했다 읽어도 같다")
+	expect(packed.rn and packed.rn.c == saved2.rn.c and packed.rn.v == 2, "저장했다 읽어도 같다")
 	expect(Macro.unpack({ rn = { c = "x", g = -1 } }).rn.c == 0, "꼴이 틀린 값은 0")
 end

@@ -15,15 +15,15 @@ local function studio(): boolean
 	return ok and yes == true
 end
 
-local NAME = { account = "LuneAccount_v1", names = "LuneNames_v1", old = "LuneHero_v1", rankInfo = "LuneRankInfo_v1", market = "LuneMarket_v2", world = "LuneWorld_v1" } -- world = 세계의 기록(만렙 최초 달성 — 2026-10-24)
-local RANK = { level = "LuneRankLevel_v1", power = "LuneRankPower_v1", robux = "LuneRankRobux_v1", macro = "LuneRankMacro_v1" } -- 순위판(OrderedDataStore): 열쇠 → 점수 · macro = 매크로 종합 점수(열쇠 UserId — 2026-11-09 관리 창 「위험 순위」)
+local NAME = { account = "LuneAccount_v1", names = "LuneNames_v1", old = "LuneHero_v1", rankInfo = "LuneRankInfo_v1", market = "LuneMarket_v2", world = "LuneWorld_v1", guild = "LuneGuild_v1", friend = "LuneFriend_v1" } -- world = 세계의 기록(만렙 최초 달성 — 2026-10-24) · friend = 친구 신청함(2026-11-28)
+local RANK = { level = "LuneRankLevel_v1", power = "LuneRankPower_v1", robux = "LuneRankRobux_v1", macro = "LuneRankMacro_v1", play = "LuneRankPlay_v1" } -- 순위판(OrderedDataStore): 열쇠 → 점수 · play = 플레이 시간(초 — 2026-11-21 · 캐릭터마다) · macro = 매크로 종합 점수(열쇠 UserId — 2026-11-09 관리 창 「위험 순위」)
 local RETRIES = 3
 local WAIT = 1
 
 local Store = {}
 
 local stores = {}
-local memory = { account = {}, names = {}, market = {}, world = {} } -- DataStore를 못 쓸 때의 임시 저장
+local memory = { account = {}, names = {}, market = {}, world = {}, guild = {}, friend = {} } -- DataStore를 못 쓸 때의 임시 저장
 local offline = false
 
 local function getStore(which: string)
@@ -658,6 +658,99 @@ end
 function Store.maxTenGet(): any
 	return rankedGet("maxTen")
 end
+-- 직업별 인구(2026-11-21 사용자 "지금 직업별 인구수 말해줘" — 게임에 세는 것이 없었다): 세계 기록 census = { since = 세기 시작한 때(os.time), n = { [직업] = 캐릭터 수 } }.
+--  캐릭터가 처음 세어질 때 +1 · 지워질 때 −1(server world.luau World.censusOf). 읽지 못했으면 nil
+function Store.censusGet(): any
+	return rankedGet("census")
+end
+function Store.censusAdd(class: string, d: number, now: number): boolean
+	local function add(old)
+		local rec = if typeof(old) == "table" and typeof(old.n) == "table" then { since = old.since or now, n = table.clone(old.n) } else { since = now, n = {} }
+		rec.n[class] = math.max(0, (rec.n[class] or 0) + d)
+		return rec
+	end
+	if offline then
+		memory.world.census = add(memory.world.census)
+		return true
+	end
+	local ds = getStore("world")
+	if not ds then
+		return false
+	end
+	local ok, err = try(function()
+		ds:UpdateAsync("census", add)
+	end)
+	if not ok then
+		warn("[lune] 직업별 인구를 적지 못했다: " .. tostring(err))
+	end
+	return ok
+end
+-- 길드 보스 기록(2026-11-25 사용자 "이걸 다 수집해서 이게 약간 밸런스지표로 삼으면되는거야" — shared sim/dpsLog.luau): 세계 기록 dps_<주>_<직업> = { rows = { [캐릭터] = 한 줄 } }
+--  put(지금의 문서) → 새 문서(nil이면 그대로 — sim/dpsLog.luau Dps.put). 읽지 못했으면 nil
+function Store.dpsAdd(week: number, class: string, put: (any) -> any): boolean
+	local name = ("dps_%d_%s"):format(week, class)
+	if offline then
+		local new = put(memory.world[name])
+		if new ~= nil then
+			memory.world[name] = new
+		end
+		return true
+	end
+	local ds = getStore("world")
+	if not ds then
+		return false
+	end
+	local ok, err = try(function()
+		ds:UpdateAsync(name, put)
+	end)
+	if not ok then
+		warn("[lune] 길드 보스 기록을 적지 못했다: " .. tostring(err))
+	end
+	return ok
+end
+function Store.dpsGet(week: number, class: string): any
+	local name = ("dps_%d_%s"):format(week, class)
+	if offline then
+		return memory.world[name] or {}
+	end
+	local ok, result = read("world", name)
+	if ok then
+		return if typeof(result) == "table" then result else {}
+	end
+	return if offline then memory.world[name] or {} else nil
+end
+-- 레이드 보스 기록(2026-11-29 — shared sim/bossLog.luau): 세계 기록의 문서 하나(bdps_<주>_<보스>_<난이도>_<직업> · brun_<주>_<보스>_<난이도>)
+--  logAdd(이름, put) — put(지금의 문서) → 새 문서(nil이면 그대로) · logGet(이름) — 없으면 {} · 읽지 못했으면 nil
+function Store.logAdd(name: string, put: (any) -> any): boolean
+	if offline then
+		local new = put(memory.world[name])
+		if new ~= nil then
+			memory.world[name] = new
+		end
+		return true
+	end
+	local ds = getStore("world")
+	if not ds then
+		return false
+	end
+	local ok, err = try(function()
+		ds:UpdateAsync(name, put)
+	end)
+	if not ok then
+		warn("[lune] 보스 기록을 적지 못했다: " .. tostring(err))
+	end
+	return ok
+end
+function Store.logGet(name: string): any
+	if offline then
+		return memory.world[name] or {}
+	end
+	local ok, result = read("world", name)
+	if ok then
+		return if typeof(result) == "table" then result else {}
+	end
+	return nil
+end
 function Store.maxTenAdd(rec, cap: number): any
 	return rankedAdd("maxTen", rec, cap, "만렙 열 사람")
 end
@@ -1104,6 +1197,173 @@ function Store.bmGiftRemove(userId: number, rids): boolean?
 		end
 		return #list ~= n, true
 	end, "bmgift_", bmGiftClean))
+end
+
+-- ---------- 길드(LuneGuild_v1 — 2026-11-24 · server/lune/modules/guild.luau) ----------
+--  열쇠 g_<길드 번호> = 길드의 문서 · n_<이름> = 길드 이름 장부({ g = 길드 번호 | false }) — 캐릭터 이름 장부(LuneNames_v1)와 따로다(같은 이름의 캐릭터와 길드가 서로 막지 않는다).
+--  경매장의 장부와 같은 꼴: 읽기(fresh = 지금의 값으로) · 바꾸기(UpdateAsync — fn은 여러 번 불릴 수 있다: 받은 문서만 보고 답한다). 라이브에서는 못 쓰면 이 서버만의 장부를 만들지 않는다.
+function Store.guildRead(key: string, fresh: boolean?): (boolean, any)
+	local ds = getStore("guild")
+	if offline then
+		return true, memory.guild[key]
+	end
+	if not ds then
+		return false, nil
+	end
+	local ok, result = try(function()
+		if fresh then
+			local opts = Instance.new("DataStoreGetOptions")
+			opts.UseCache = false
+			return ds:GetAsync(key, opts)
+		end
+		return ds:GetAsync(key)
+	end)
+	if not ok then
+		warn(("[lune] 길드의 장부 %s를 읽지 못했다: %s"):format(key, tostring(result)))
+		return false, nil
+	end
+	return true, result
+end
+function Store.guildUpdate(key: string, fn: (any) -> (any, any, any)): (boolean, any, any, any)
+	local ds = getStore("guild")
+	if not ds and not offline then
+		return false, nil, nil, nil
+	end
+	if offline then
+		local new, a, b = fn(memory.guild[key])
+		if new ~= nil then
+			memory.guild[key] = new
+		end
+		return true, a, b, memory.guild[key]
+	end
+	local a, b, doc
+	local ok, err = try(function()
+		ds:UpdateAsync(key, function(old)
+			local new
+			new, a, b = fn(old)
+			doc = if new ~= nil then new else old
+			return new
+		end)
+	end)
+	if not ok then
+		warn(("[lune] 길드의 장부 %s에 쓰지 못했다: %s"):format(key, tostring(err)))
+		return false, nil, nil, nil
+	end
+	return true, a, b, doc
+end
+
+-- ---------- 친구 신청함(LuneFriend_v1 — 2026-11-28 · server/lune/modules/friend.luau) ----------
+--  열쇠 m_<사람 번호> = 그 사람에게 온 친구 신청 · 신청에 대한 답(서버를 넘어 · 접속하지 않은 사람에게도 — 길드의 가입 신청과 같은 꼴). 읽기 · 바꾸기는 길드의 장부와 같다.
+function Store.friendRead(key: string, fresh: boolean?): (boolean, any)
+	local ds = getStore("friend")
+	if offline then
+		return true, memory.friend[key]
+	end
+	if not ds then
+		return false, nil
+	end
+	local ok, result = try(function()
+		if fresh then
+			local opts = Instance.new("DataStoreGetOptions")
+			opts.UseCache = false
+			return ds:GetAsync(key, opts)
+		end
+		return ds:GetAsync(key)
+	end)
+	if not ok then
+		warn(("[lune] 친구 신청함 %s를 읽지 못했다: %s"):format(key, tostring(result)))
+		return false, nil
+	end
+	return true, result
+end
+function Store.friendUpdate(key: string, fn: (any) -> (any, any, any)): (boolean, any, any, any)
+	local ds = getStore("friend")
+	if not ds and not offline then
+		return false, nil, nil, nil
+	end
+	if offline then
+		local new, a, b = fn(memory.friend[key])
+		if new ~= nil then
+			memory.friend[key] = new
+		end
+		return true, a, b, memory.friend[key]
+	end
+	local a, b, doc
+	local ok, err = try(function()
+		ds:UpdateAsync(key, function(old)
+			local new
+			new, a, b = fn(old)
+			doc = if new ~= nil then new else old
+			return new
+		end)
+	end)
+	if not ok then
+		warn(("[lune] 친구 신청함 %s에 쓰지 못했다: %s"):format(key, tostring(err)))
+		return false, nil, nil, nil
+	end
+	return true, a, b, doc
+end
+
+-- 길드 랭킹(2026-11-24 저녁 — 공방 design/guildwar.js): 주마다 다른 순위판 "LuneGuildRank_w<주>"(목요일 0시에 새 판 — 지난주의 판은 그대로 남아 포인트를 셈한다).
+--  guildRankSet = 그 주의 그 길드의 점수를 적는다 · guildRankTop = 위에서 n개 { { key = 길드 번호, score } }
+local guildRanks = {} -- [주] = 순위판
+local guildRankMem = {} -- [주] = { [길드 번호] = 점수 }(Studio · 저장소가 없을 때)
+local function guildRankDs(week: number)
+	if guildRanks[week] or offline then
+		return guildRanks[week]
+	end
+	local ok, result = pcall(function()
+		return DataStoreService:GetOrderedDataStore("LuneGuildRank_w" .. tostring(week))
+	end)
+	if ok then
+		guildRanks[week] = result
+	end
+	return guildRanks[week]
+end
+function Store.guildRankSet(week: number, gid: string, score: number): boolean
+	local ds = guildRankDs(week)
+	if not ds or offline then
+		guildRankMem[week] = guildRankMem[week] or {}
+		guildRankMem[week][gid] = score
+		return true
+	end
+	local ok, err = try(function()
+		ds:SetAsync(gid, math.floor(score))
+	end)
+	if not ok then
+		warn(("[lune] 길드 랭킹 %d주에 적지 못했다: %s"):format(week, tostring(err)))
+	end
+	return ok == true
+end
+function Store.guildRankTop(week: number, n: number): (boolean, { any })
+	local rows = {}
+	local ds = guildRankDs(week)
+	local read = true
+	if ds and not offline then
+		local ok, pages = try(function()
+			return ds:GetSortedAsync(false, n)
+		end)
+		if ok and pages then
+			for _, entry in pages:GetCurrentPage() do
+				table.insert(rows, { key = entry.key, score = entry.value })
+			end
+		else
+			read = false
+		end
+	end
+	for gid, score in guildRankMem[week] or {} do
+		table.insert(rows, { key = gid, score = score })
+	end
+	table.sort(rows, function(a, b)
+		if a.score ~= b.score then
+			return a.score > b.score
+		end
+		return a.key < b.key
+	end)
+	while #rows > n do
+		table.remove(rows)
+	end
+	return read, rows
 end
 
 function Store.isOffline(): boolean

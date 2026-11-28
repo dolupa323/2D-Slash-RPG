@@ -1,0 +1,458 @@
+-- 이벤트 창(메뉴 「소식」의 「이벤트」 — 2026-11-24 · 공방 js/lune/design/winter.js의 EVENT_TAB).
+--  사용자: "이벤트 탭도 만들고 이벤트 탭에서 이벤트 기간이랑 이런거 좀 볼수있게 배너형식으로도 만들어서 넣고 , 누르면 이벤트 ui 로 연결되게 하고 ,
+--   카운트 다운이랑 , 겨울이벤트 다 만들어서 넣으면된다. 공개만 각각 일시가 되면 공개되게 하면되는거야"
+--  ① 자료: 이벤트마다 열 창 · 그림 · 기간(차례대로 · 겹치지 않는다) ② 날마다의 셈(언제부터 언제까지 보이는가 · 어느 기간 · 며칠 남았나)
+--  ③ 메뉴: 「이벤트」가 메뉴에 · 「겨울 카운트다운」은 메뉴에서 빠졌다 ④ 창: 배너 · 글이 칸에 든다(한국어 · 영문) · 누르면 그 이벤트의 창 · 노란 점
+local WN = req("ReplicatedStorage/shared/lune/data/winter.generated")
+local UI = req("ReplicatedStorage/shared/lune/data/ui.generated")
+local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
+local EventTab = req("ReplicatedStorage/shared/lune/sim/eventTab")
+local Countdown = req("ReplicatedStorage/shared/lune/sim/countdown")
+local Lang = req("ReplicatedStorage/shared/lune/lang")
+local Format = req("ReplicatedStorage/shared/lune/ui/format")
+local pixelText = req("Client/ui/pixelText")
+pixelText.Register("small", KIT.font.small, {})
+pixelText.Register("body", KIT.font.body, {})
+local T = WN.tab
+
+local function at(y, m, d, hour)
+	return Countdown.at({ y, m, d }) + (hour or 0) * 3600
+end
+local function win(id)
+	for _, w in UI.windows do
+		if w.id == id then
+			return w
+		end
+	end
+	return nil
+end
+
+-- ① 자료
+do
+	eq(#T.list, 3, "이벤트 셋(겨울 카운트다운 · 눈꽃 달밤 · 크리스마스 — 2026-11-28)")
+	local seen = {}
+	for _, e in T.list do
+		expect(not seen[e.id], "이벤트의 이름표가 겹치지 않는다 " .. e.id)
+		seen[e.id] = true
+		expect(win(e.win) ~= nil, e.id .. ": 누르면 열리는 창이 있다(" .. tostring(e.win) .. ")")
+		expect(T.tones[e.tone] ~= nil, e.id .. ": 배너의 빛깔이 있다")
+		expect(KIT.parts.pics.icons[e.icon] ~= nil, e.id .. ": 배너의 그림이 UI 키트에 있다(" .. tostring(e.icon) .. ")")
+		expect(#e.spans >= 1, e.id .. ": 기간이 하나 이상")
+		local prev = nil
+		for k, sp in e.spans do
+			local a, b = EventTab.dayAt(sp.from), EventTab.dayAt(sp.to)
+			expect(a <= b, ("%s: 기간 %d의 시작이 끝보다 앞"):format(e.id, k))
+			expect(prev == nil or a > prev, ("%s: 기간 %d가 앞 기간 뒤에 온다"):format(e.id, k))
+			prev = b
+		end
+	end
+	-- 카운트다운의 기간 = 카운트다운의 설계와 같은 날들 · 겨울 이벤트의 시작 = 카운트다운의 보상을 받기 시작하는 날
+	local cd, wn = EventTab.find("countdown"), EventTab.find("winter")
+	eq(EventTab.dayAt(cd.spans[1].from), EventTab.dayAt(WN.countdown.from), "카운트다운 배너의 첫날 = 출석의 첫날")
+	eq(EventTab.dayAt(cd.spans[1].to), EventTab.dayAt(WN.countdown.to), "카운트다운 배너의 출석 끝 = 출석의 마지막 날")
+	eq(EventTab.dayAt(cd.spans[2].from), EventTab.dayAt(WN.countdown.open), "보상 받기의 첫날 = 겨울 이벤트의 시작")
+	eq(EventTab.dayAt(cd.spans[2].to), EventTab.dayAt(WN.countdown.claimTo), "보상 받기의 끝")
+	eq(EventTab.dayAt(wn.spans[1].from), EventTab.dayAt(WN.countdown.open), "겨울 이벤트의 첫날 = 12월 3일")
+	eq(wn.spans[1].from[2] * 100 + wn.spans[1].from[3], 1203, "겨울 이벤트는 12월 3일에 시작한다")
+	-- (2026-11-28 배너 = 「눈꽃 달밤」 창과 같은 그림 판: 내리는 눈의 수 · 오른쪽 그림 칸)
+	expect(type(T.flakes) == "number" and T.flakes >= 4 and T.flakes <= 40, "배너마다 내리는 눈의 수")
+	local CHARS_ALL = req("ReplicatedStorage/shared/lune/data/chars.generated")
+	for _, e in T.list do
+		expect(e.art == "pets" or e.art == "stamps", e.id .. ": 배너 오른쪽의 그림(펫 · 도장 판)")
+		if e.art == "pets" then
+			for _, id in e.pets do
+				expect(CHARS_ALL.chars[id] ~= nil, e.id .. ": 배너의 펫 그림이 있다 " .. id)
+			end
+		end
+	end
+	expect(T.layout.art >= T.layout.tx and T.layout.art + T.layout.artW <= T.layout.w - T.layout.btnW - 8, "그림 칸이 글과 「참여하기」 사이에 든다")
+end
+
+-- ② 날마다의 셈
+do
+	local cd, wn = EventTab.find("countdown"), EventTab.find("winter")
+	eq(EventTab.state(cd, at(2026, 11, 24, 23)), nil, "11월 24일 밤: 카운트다운 배너가 아직 없다")
+	eq(#EventTab.list(at(2026, 11, 24, 23)), 0, "11월 24일: 열린 이벤트 없음")
+	local s = EventTab.state(cd, at(2026, 11, 25))
+	expect(s ~= nil and s.span == 1 and s.left == 7, "11월 25일 0시: 출석 · 7일 남음")
+	eq(EventTab.state(wn, at(2026, 11, 25)), nil, "11월 25일: 겨울 이벤트의 배너는 아직 보이지 않는다(그날이 되어야 공개)")
+	eq(#EventTab.list(at(2026, 11, 25)), 1, "11월 25일: 배너 하나")
+	s = EventTab.state(cd, at(2026, 12, 2, 23))
+	expect(s ~= nil and s.span == 1 and s.left == 0, "12월 2일 밤: 출석 · 오늘까지")
+	eq(EventTab.state(wn, at(2026, 12, 2, 23)), nil, "12월 2일 밤: 겨울 이벤트는 아직")
+	s = EventTab.state(cd, at(2026, 12, 3))
+	expect(s ~= nil and s.span == 2 and s.left == 28, "12월 3일 0시: 보상 받기 · 28일 남음")
+	s = EventTab.state(wn, at(2026, 12, 3))
+	expect(s ~= nil and s.span == 1 and s.left == 55, "12월 3일 0시: 겨울 이벤트 · 55일 남음")
+	eq(#EventTab.list(at(2026, 12, 3)), 2, "12월 3일: 배너 둘")
+	s = EventTab.state(cd, at(2026, 12, 31, 23))
+	expect(s ~= nil and s.span == 2 and s.left == 0, "12월 31일 밤: 보상 받기 · 오늘까지")
+	eq(EventTab.state(cd, at(2027, 1, 1)), nil, "1월 1일: 카운트다운 배너가 사라진다")
+	eq(#EventTab.list(at(2027, 1, 1)), 1, "1월 1일: 배너 하나(겨울 이벤트)")
+	s = EventTab.state(wn, at(2027, 1, 27, 23))
+	expect(s ~= nil and s.left == 0, "1월 27일 밤: 겨울 이벤트 · 오늘까지")
+	eq(EventTab.state(wn, at(2027, 1, 28)), nil, "1월 28일: 겨울 이벤트의 배너가 사라진다")
+	eq(#EventTab.list(at(2027, 1, 28)), 0, "1월 28일: 열린 이벤트 없음")
+	-- 크리스마스(2026-11-28): 12월 24일 0시 ~ 26일 끝 · 그 사흘은 배너 셋
+	local xm = EventTab.find("xmas")
+	expect(xm ~= nil and xm.win == "xmas", "크리스마스 배너 → 크리스마스 창")
+	eq(EventTab.state(xm, at(2026, 12, 23, 23)), nil, "12월 23일 밤: 크리스마스 배너가 아직 없다")
+	eq(#EventTab.list(at(2026, 12, 23, 23)), 2, "12월 23일: 배너 둘")
+	s = EventTab.state(xm, at(2026, 12, 24))
+	expect(s ~= nil and s.span == 1 and s.left == 2, "12월 24일 0시: 크리스마스 · 2일 남음")
+	eq(#EventTab.list(at(2026, 12, 24)), 3, "12월 24일: 배너 셋")
+	s = EventTab.state(xm, at(2026, 12, 26, 23))
+	expect(s ~= nil and s.left == 0, "12월 26일 밤: 크리스마스 · 오늘까지")
+	eq(EventTab.state(xm, at(2026, 12, 27)), nil, "12월 27일: 크리스마스 배너가 사라진다")
+	eq(#EventTab.list(at(2026, 12, 27)), 2, "12월 27일: 배너 둘")
+	local XM = req("ReplicatedStorage/shared/lune/sim/xmas")
+	eq(EventTab.dayAt(xm.spans[1].from), EventTab.dayAt(XM.DATA.from), "배너의 첫날 = 선물의 첫날")
+	eq(EventTab.dayAt(xm.spans[1].to), EventTab.dayAt(XM.DATA.to), "배너의 끝 = 선물의 마지막 날")
+	-- 기간 사이에 빈 날이 있는 이벤트(지금의 자료에는 없다 — 셈만): 다음 기간까지 남은 날
+	local gap = { id = "x", spans = { { name = "a", from = { 2026, 12, 1 }, to = { 2026, 12, 2 } }, { name = "b", from = { 2026, 12, 5 }, to = { 2026, 12, 6 } } } }
+	s = EventTab.state(gap, at(2026, 12, 3))
+	expect(s ~= nil and s.span == nil and s.next == 2 and s.wait == 2, "빈 날: 다음 기간까지 D-2")
+	-- 카운트다운의 셈과 같은 날에 바뀐다
+	eq(Countdown.shown(at(2026, 11, 25)), EventTab.state(cd, at(2026, 11, 25)) ~= nil, "카운트다운의 셈과 배너가 같은 때에 시작한다")
+	eq(Countdown.shown(at(2027, 1, 1)), EventTab.state(cd, at(2027, 1, 1)) ~= nil, "카운트다운의 셈과 배너가 같은 때에 끝난다")
+end
+
+-- ③ 메뉴
+do
+	local ev, cd = win("event"), win("countdown")
+	expect(ev ~= nil and ev.menu == true and ev.need == false, "「이벤트」는 메뉴에 늘 있다")
+	expect(cd ~= nil and cd.menu == false, "「겨울 카운트다운」은 메뉴의 칸이 아니다(이벤트 창의 배너로 연다)")
+	local inNews, cdIn = false, false
+	for _, g in UI.menuGroups do
+		for _, id in g.ids do
+			if id == "event" then
+				inNews = g.id == "news"
+			elseif id == "countdown" then
+				cdIn = true
+			end
+		end
+	end
+	expect(inNews, "「이벤트」는 메뉴의 「소식」 묶음에")
+	expect(not cdIn, "메뉴의 묶음에 「겨울 카운트다운」이 남아 있지 않다")
+	expect(UI.menuIcon.event ~= nil and KIT.parts.pics.icons[UI.menuIcon.event] ~= nil, "메뉴 칸의 그림이 있다")
+end
+
+-- ④ 창
+do
+	local texts, buttons, boxes, groups, pics = {}, {}, {}, {}, {}
+	local function frame(name)
+		local f = { Name = name, Visible = true, ZIndex = 1 }
+		function f:Destroy()
+			f.gone = true
+		end
+		return f
+	end
+	local COLOR = setmetatable({}, { __index = function(_, k) return k end })
+	MOCK("Client/lune/ui/ui", {
+		COLOR = COLOR,
+		M = { small = 10, smallLine = 14, body = 12, button = 26 },
+		measure = function(text, font) return (pixelText.Measure(text, font or "small")) end,
+		text = function(parent, value, x, y, width, opts)
+			local it = { parent = parent, value = value, x = x, y = y, width = width, shown = true, opts = opts or {} }
+			it.label = { maxW = width }
+			function it.set(_, v) it.value = v end
+			function it.color(_, c) it.tint = c end
+			function it.show(_, on) it.shown = on end
+			table.insert(texts, it)
+			return it
+		end,
+		group = function(parent, x, y, w, h, name)
+			local f = frame(name or "Group")
+			f.parent, f.x, f.y, f.w, f.h = parent, x, y, w, h
+			table.insert(groups, f)
+			return f
+		end,
+		box = function(parent, x, y, w, h, color, alpha)
+			local f = frame("Box")
+			f.parent, f.x, f.y, f.w, f.h, f.color = parent, x, y, w, h, color
+			table.insert(boxes, f)
+			return f
+		end,
+		hasPic = function(name) return KIT.parts.pics.icons[name] ~= nil end,
+		pic = function(parent, name, x, y)
+			local p = { parent = parent, name = name, x = x, y = y }
+			table.insert(pics, p)
+			return p
+		end,
+		hit = function(parent) return { Activated = { Connect = function(_, fn) parent.press = fn end } } end,
+		button = function(parent, text, x, y, w, onClick, opts)
+			local b = { frame = frame("Button"), parent = parent, text = text, x = x, y = y, w = w, enabled = true, click = onClick, opts = opts or {} }
+			table.insert(buttons, b)
+			return b
+		end,
+	})
+	-- 그림 판의 펫(Sprite) · 장마다(BindToRenderStep) — 가짜로(2026-11-28)
+	local bound, sprites = {}, {}
+	SERVICE("RunService", { Heartbeat = { Connect = function() return { Disconnect = function() end } end }, BindToRenderStep = function(_, name, _p, fn) bound[name] = fn end, UnbindFromRenderStep = function(_, name) bound[name] = nil end })
+	local CHARS_ALL = req("ReplicatedStorage/shared/lune/data/chars.generated")
+	MOCK("Client/lune/stage", { uiScale = 2, scale = 5, ratio = 2, onResize = function() end })
+	MOCK("Client/lune/sprite", {
+		has = function(id) return CHARS_ALL.chars[id] ~= nil end,
+		new = function(parent, id)
+			local sp = { char = CHARS_ALL.chars[id], label = { Parent = true }, who = id, frames = 0, parent = parent }
+			function sp.set() sp.frames += 1 end
+			function sp.destroy() sp.gone = true end
+			table.insert(sprites, sp)
+			return sp
+		end,
+		frameAt = function() return 1 end,
+		sizeOn = function(s) return s end,
+	})
+	local EW = req("Client/lune/ui/eventWindow")
+	local S = T.layout
+	local opened, ready, cdView = nil, {}, nil
+	local ctx = {
+		eventOpen = function(e) opened = e end,
+		eventReady = function(id) return ready[id] == true end,
+		countdown = function() return cdView end,
+	}
+	local function fits(tag)
+		for _, it in texts do
+			if type(it.value) == "string" and it.value ~= "" then
+				local font = if it.opts.font == "body" or it.opts.font == "title" then it.opts.font else "small" -- (title = 배너의 이름 — 2026-11-28)
+				local wd = pixelText.Measure(it.value, font)
+				if wd > it.width and font == "body" and Lang.code ~= "ko" then
+					wd = pixelText.Measure(it.value, "small")
+				end
+				expect(wd <= it.width, ("%s: 글이 칸에 든다 「%s」(%d / %d)"):format(tag, Lang.t(it.value), wd, it.width))
+				expect(not (Lang.code == "en" and Lang.hasHangul(Lang.t(it.value))), ("%s: 영문 화면에 한글이 남지 않는다 「%s」"):format(tag, Lang.t(it.value)))
+			end
+		end
+		for _, b in buttons do
+			local font = if (b.opts.h or 26) >= 26 and not b.opts.font then "body" else "small"
+			local wd = pixelText.Measure(b.text, font)
+			expect(wd <= b.w - 6, ("%s: 단추의 글이 든다 「%s」(%d / %d)"):format(tag, Lang.t(b.text), wd, b.w - 6))
+		end
+	end
+	local function banners()
+		local out = {}
+		for _, g in groups do
+			if not g.gone and string.sub(g.Name, 1, 7) == "Banner_" and not (g.parent and g.parent.gone) then
+				table.insert(out, g)
+			end
+		end
+		return out
+	end
+	local function build(now)
+		EventTab.clock = function() return now end
+		table.clear(texts)
+		table.clear(buttons)
+		table.clear(boxes)
+		table.clear(groups)
+		table.clear(pics)
+		table.clear(sprites)
+		local w, h = EW.size()
+		expect(w + 36 <= 768 and h + 44 + 20 <= 432, ("스마트폰의 화면 틀(768x432)에 들어간다(%d x %d)"):format(w, h))
+		return EW.build(frame("Body"), ctx, w, h), w, h
+	end
+	for _, code in { "ko", "en" } do
+		Lang.set(code)
+		pixelText.SetTranslator(Lang.t)
+		-- 열린 이벤트가 없는 날
+		local _, w0 = build(at(2026, 11, 24, 12))
+		eq(#banners(), 0, code .. ": 11월 24일 — 배너 없음")
+		local found = false
+		for _, it in texts do
+			found = found or it.value == T.words.empty
+		end
+		expect(found, code .. ": 「지금 열린 이벤트가 없습니다」")
+		fits(code .. " 빈 창")
+		eq(w0, S.w, code .. ": 창의 폭")
+		-- 카운트다운의 날들(가장 긴 글: 7일 남음 · 오늘까지)
+		for _, day in { 25, 28, 30 } do
+			local _, w, h = build(at(2026, 11, day, 9))
+			local bs = banners()
+			eq(#bs, 1, ("%s: 11월 %d일 — 배너 하나"):format(code, day))
+			eq(bs[1].Name, "Banner_countdown", code .. ": 그 배너 = 겨울 카운트다운")
+			eq(h, S.h + S.foot, code .. ": 배너 하나의 높이")
+			eq(bs[1].w, w, code .. ": 배너의 폭 = 창의 폭")
+			fits(("%s 11월 %d일"):format(code, day))
+		end
+		build(at(2026, 12, 2, 20))
+		fits(code .. " 12월 2일(오늘까지)")
+		-- 겨울 이벤트가 시작한 날: 배너 둘 · 누르면 그 이벤트 · 노란 점
+		ready = { countdown = true }
+		opened = nil
+		cdView = { phase = "claim", n = 5, got = 2, days = 8 }
+		local view3, _, h2 = build(at(2026, 12, 3, 0))
+		local bs = banners()
+		eq(#bs, 2, code .. ": 12월 3일 — 배너 둘")
+		eq(h2, 2 * S.h + S.gap + S.foot, code .. ": 배너 둘의 높이")
+		eq(bs[2].y, S.h + S.gap, code .. ": 둘째 배너의 자리")
+		fits(code .. " 12월 3일")
+		eq(#buttons, 2, code .. ": 「참여하기」 둘")
+		expect(pics[1] ~= nil and pics[1].name == "ticket_star17" and pics[2] ~= nil and pics[2].name == "etc_snow", code .. ": 배너의 그림")
+		bs[1].press()
+		expect(opened ~= nil and opened.id == "countdown" and opened.win == "countdown", code .. ": 첫 배너를 누르면 겨울 카운트다운의 창")
+		buttons[2].click()
+		expect(opened ~= nil and opened.id == "winter" and opened.win == "winter", code .. ": 둘째 배너의 「참여하기」 = 겨울 이벤트의 창")
+		expect(buttons[1].frame.ZIndex > 9, code .. ": 단추가 배너의 누름 칸 위에 있다")
+		local dots = 0
+		for _, b in boxes do
+			if b.Name == "Ready" then
+				dots += 1
+				eq(b.parent, bs[1], code .. ": 노란 점은 받을 것이 있는 배너에")
+			end
+		end
+		eq(dots, 1, code .. ": 노란 점 하나")
+		ready = {}
+		-- 그림 판(2026-11-28): 카운트다운 배너의 도장 판(받은 칸 초록 · 찍힌 칸 금빛) · 눈꽃 달밤 배너의 펫 · 장마다 눈 · 펫
+		local cells, green, lit = 0, 0, 0
+		for _, b in boxes do
+			if type(b.Name) == "string" and string.match(b.Name, "^Stamp%d$") then
+				cells += 1
+				eq(b.parent, bs[1], code .. ": 도장 판은 카운트다운 배너에")
+			end
+		end
+		for _, b in boxes do
+			local p = b.parent
+			if type(p) == "table" and type(p.Name) == "string" and string.match(p.Name, "^Stamp%d$") then
+				if b.color == "green" then
+					green += 1
+				elseif type(b.color) ~= "string" and b.color ~= nil and (b.color.R or 0) > 0.5 then -- (금빛 #f2c45a — 빈 칸 #1b2436은 어둡다)
+					lit += 1
+				end
+			end
+		end
+		eq(cells, 8, code .. ": 도장 판의 칸 여덟")
+		expect(green == 2 and lit == 3, ("%s: 받은 칸 2 = 초록 · 찍힌 칸 3 = 금빛(%d · %d)"):format(code, green, lit))
+		eq(#sprites, #EventTab.find("winter").pets, code .. ": 눈꽃 달밤 배너에 펫이 선다")
+		expect(bound.LuneEventWindow ~= nil, code .. ": 장마다 눈 · 펫을 움직인다")
+		local f0 = sprites[1] and sprites[1].frames or 0
+		bound.LuneEventWindow()
+		expect(sprites[1] ~= nil and sprites[1].frames > f0, code .. ": 장마다 펫의 장을 넘긴다")
+		-- 서버의 도장 판이 바뀌면 다시 짓는다
+		local nb = #buttons
+		cdView = { phase = "claim", n = 5, got = 5, days = 8 }
+		view3.refresh({ level = 1 })
+		expect(#buttons > nb, code .. ": 도장 판이 바뀌면 배너를 다시 짓는다")
+		view3.destroy()
+		expect(bound.LuneEventWindow == nil, code .. ": 창을 닫으면 장마다의 일이 멈춘다")
+		cdView = nil
+		-- 배너 안의 것들이 배너 밖으로 나가지 않는다
+		for _, it in texts do
+			if it.parent == bs[1] or it.parent == bs[2] then
+				expect(it.x >= 0 and it.x + it.width <= S.w and it.y >= 0 and it.y + 10 <= S.h - S.ground, ("%s: 글이 배너 안에 있다 「%s」(%d, %d)"):format(code, Lang.t(it.value), it.x, it.y))
+			end
+		end
+		for _, b in buttons do
+			expect(b.x + b.w <= S.w and b.y + (b.opts.h or 26) <= S.h - S.ground, code .. ": 단추가 배너 안에 있다")
+		end
+		-- 기간의 글과 「참여하기」가 겹치지 않는다(같은 높이의 줄)
+		for _, it in texts do
+			for _, b in buttons do
+				if it.parent == b.parent and it.y + 10 > b.y and it.y < b.y + (b.opts.h or 26) and not it.opts.align then
+					local wd = math.min(it.width, pixelText.Measure(it.value, "small"))
+					expect(it.x + wd <= b.x, ("%s: 글이 단추와 겹치지 않는다 「%s」(%d / %d)"):format(code, Lang.t(it.value), it.x + wd, b.x))
+				end
+			end
+		end
+		-- 그 뒤의 날들
+		build(at(2026, 12, 31, 12))
+		eq(#banners(), 2, code .. ": 12월 31일 — 배너 둘")
+		fits(code .. " 12월 31일")
+		-- 크리스마스(2026-11-28): 12월 25일 = 배너 셋 · 셋째 = 크리스마스(펫 둘) · 「참여하기」 = 크리스마스 창
+		do
+			local _, _, h3 = build(at(2026, 12, 25, 12))
+			local b3 = banners()
+			eq(#b3, 3, code .. ": 12월 25일 — 배너 셋")
+			eq(h3, 3 * S.h + 2 * S.gap + S.foot, code .. ": 배너 셋의 높이")
+			eq(b3[3].Name, "Banner_xmas", code .. ": 셋째 배너 = 크리스마스")
+			fits(code .. " 12월 25일")
+			eq(#sprites, #EventTab.find("winter").pets + #EventTab.find("xmas").pets, code .. ": 눈꽃 달밤 · 크리스마스 배너에 펫이 선다")
+			opened = nil
+			for _, b in buttons do
+				if b.parent == b3[3] then
+					b.click()
+				end
+			end
+			expect(opened ~= nil and opened.id == "xmas" and opened.win == "xmas", code .. ": 크리스마스 배너의 「참여하기」 = 크리스마스 창")
+		end
+		build(at(2027, 1, 10, 12))
+		eq(#banners(), 1, code .. ": 1월 10일 — 배너 하나")
+		eq(banners()[1].Name, "Banner_winter", code .. ": 그 배너 = 겨울 이벤트")
+		fits(code .. " 1월 10일")
+		build(at(2027, 1, 28, 12))
+		eq(#banners(), 0, code .. ": 1월 28일 — 배너 없음")
+		-- 다시 그리기: 앞의 것을 지우고 새로
+		local view = build(at(2026, 12, 3, 0))
+		local before = #banners()
+		view.refresh()
+		eq(#banners(), before, code .. ": 다시 그려도 배너의 수가 같다")
+		-- 관리자 미리 보기(2026-11-24 밤 — 사용자: "날짜 상관없이 내가 어드민권한으로만 이벤트 구현되어있는거 쉽게 확인할수 있어야해"):
+		--  관리자에게만 창 맨 아래에 줄 하나 — 날짜 단추(이벤트의 기간마다 첫날 · 마지막 날) · 「끔」 · 「이벤트 기록 지우기」(두 번 눌러야)
+		do
+			local sentDate, resets, shift = {}, 0, nil
+			ctx.eventShift = function() return shift end
+			ctx.eventPreview = function(d) table.insert(sentDate, d) end
+			ctx.eventReset = function() resets += 1 end
+			local function btn(name)
+				local found = nil
+				for _, b in buttons do
+					if b.frame.Name == name and not b.frame.gone then
+						found = b
+					end
+				end
+				return found
+			end
+			EW.admin = false
+			local _, _, h1 = build(at(2026, 12, 3, 0))
+			expect(btn("DateOff") == nil and btn("DateReset") == nil, code .. ": 관리자가 아니면 미리 보기 줄이 없다")
+			EW.admin = true
+			local v2, _, h2 = build(at(2026, 12, 3, 0))
+			eq(h2, h1 + S.adminH, code .. ": 관리자의 창은 줄 하나만큼 높다")
+			fits(code .. " 관리자 줄(꺼짐)")
+			local days = EventTab.keyDates()
+			for _, day in days do
+				expect(btn("Date_" .. EW.dateLabel(day)) ~= nil, code .. ": 날짜 단추 " .. EW.dateLabel(day))
+			end
+			expect(btn("DateOff") ~= nil and btn("DateOff").opts.main == true, code .. ": 꺼져 있으면 「끔」이 켜진 색")
+			for _, b in buttons do
+				expect(b.y + (b.opts.h or 26) <= h2 and b.x >= 0 and b.x + b.w <= S.w, code .. ": 단추가 창 안에 있다 「" .. b.text .. "」")
+			end
+			-- 내 상태가 와도(바뀐 것 없음) 다시 짓지 않는다 — 누르는 도중에 단추가 사라지지 않게
+			local n = #buttons
+			for _ = 1, 30 do
+				v2.refresh({ level = 1 })
+			end
+			eq(#buttons, n, code .. ": 바뀐 것이 없으면 다시 짓지 않는다")
+			btn("Date_12-03").click()
+			eq(sentDate[#sentDate], "2026-12-03", code .. ": 날짜 단추는 그 날짜를 서버에 보낸다")
+			btn("DateOff").click()
+			eq(sentDate[#sentDate], "", code .. ": 「끔」은 빈 글")
+			-- 켜진 모습: 그 날짜의 단추가 켜진 색 · 지금 보는 날짜가 적힌다
+			shift = 12345
+			v2.refresh({ level = 1 })
+			expect(#buttons > n, code .. ": 미리 보기 날짜가 바뀌면 다시 짓는다")
+			fits(code .. " 관리자 줄(켜짐)")
+			expect(btn("Date_12-03").opts.main == true and btn("DateOff").opts.main ~= true, code .. ": 보는 날짜의 단추가 켜진 색")
+			local told = false
+			for _, it in texts do
+				if it.value == Format.fill(T.words.adminOn, { ma = 12, da = 3 }) then
+					told = true
+				end
+			end
+			expect(told, code .. ": 「12월 3일로 보는 중」")
+			-- 기록 지우기: 두 번
+			btn("DateReset").click()
+			eq(resets, 0, code .. ": 「이벤트 기록 지우기」는 한 번 눌러서는 지우지 않는다")
+			eq(btn("DateReset").text, T.words.adminSure, code .. ": 「한 번 더」")
+			btn("DateReset").click()
+			eq(resets, 1, code .. ": 다시 누르면 지운다")
+			EW.admin = false
+			ctx.eventShift, ctx.eventPreview, ctx.eventReset = nil, nil, nil
+		end
+		-- 상태 글
+		eq(EW.stateText({ def = EventTab.find("countdown"), span = 1, left = 0 }), string.gsub(T.words.last, "{name}", "출석"), code .. ": 오늘까지")
+	end
+	EventTab.clock = os.time
+	if not LANG_SWEEP then
+		pixelText.SetTranslator(nil)
+	end
+	Lang.set("ko")
+end

@@ -15,11 +15,8 @@ local Lang = require(lune.lang)
 local Format = require(lune.ui.format)
 local Ui = require(script.Parent.ui)
 local MACRO = require(lune.data["macro.generated"]) -- 매크로 탭의 등급 이름 · 문턱(2026-11-09)
-local function MACROGRADE(score: number): string
-	local G = MACRO.record.grade
-	return if score >= G.severe then "severe" elseif score >= G.problem then "problem" elseif score >= G.watch then "watch" else "none"
-end
 local ViewOpts = require(script.Parent.Parent.viewOpts)
+local CLASSES = require(lune.data["classes.generated"]) -- 「DPS」 탭의 직업 이름(2026-11-25)
 
 local C = Ui.COLOR
 
@@ -40,7 +37,7 @@ function AdminWindow.switchLang(ctx)
 	end
 end
 AdminWindow.W, AdminWindow.H = 480, 360 -- (356 x 300 → 480 x 360 — 2026-11-09 매크로 탭의 계정 기록 · 폰 화면 틀 768 x 432에 들어가는 만큼)
-AdminWindow.TABS = { { id = "grow", name = "성장" }, { id = "item", name = "아이템" }, { id = "move", name = "이동" }, { id = "fight", name = "전투" }, { id = "acct", name = "계정" }, { id = "macro", name = "매크로" }, { id = "ban", name = "정지" }, { id = "event", name = "이벤트" }, { id = "comp", name = "뽑기 보상" } } -- 뽑기 보상 = 뽑기 겹침 보상 보내기(2026-11-10) · 계정 = 쿠폰 기록 지우기(2026-10-21) · 매크로 = 매크로 확인(2026-10-23) · 정지 = 닉네임으로 영구 정지(2026-10-26) · 이벤트 = 기간 이벤트의 사탕 지급(2026-10-29)
+AdminWindow.TABS = { { id = "grow", name = "성장" }, { id = "item", name = "아이템" }, { id = "move", name = "이동" }, { id = "fight", name = "전투" }, { id = "acct", name = "계정" }, { id = "macro", name = "매크로" }, { id = "ban", name = "정지" }, { id = "event", name = "이벤트" }, { id = "comp", name = "뽑기 보상" }, { id = "dps", name = "DPS" }, { id = "boss", name = "보스 DPS" } } -- 뽑기 보상 = 뽑기 겹침 보상 보내기(2026-11-10) · 계정 = 쿠폰 기록 지우기(2026-10-21) · 매크로 = 매크로 확인(2026-10-23) · 정지 = 닉네임으로 영구 정지(2026-10-26) · 이벤트 = 기간 이벤트의 사탕 지급(2026-10-29)
 AdminWindow.XP = { 1, 2, 5, 10, 50, 100 } -- 경험치 배율(서버가 같은 표로 다시 본다)
 AdminWindow.DMG = { 1, 5, 20, 100 } -- 피해 배율
 AdminWindow.BOSS_SHOW = { 100, 75, 60, 50, 40 } -- 보스의 그림 크기 미리보기(서 있는 그림의 몇 %)
@@ -53,6 +50,54 @@ AdminWindow.CANDY_TO = { 10, 100, 1000 } -- 이벤트 탭: 닉네임에게 주�
 AdminWindow.FIX_N = { 1, 2, 3, 5, 10 } -- 보상 탭: 한 번에 보내는 겹침 보상의 횟수(서버가 다시 본다 — 1~99)
 AdminWindow.fix = { name = "", box = 1, look = nil } -- 보상 탭: 적은 닉네임 · 고른 상자(차례) · 조회한 것 { head, lines }
 AdminWindow.LINES = 5 -- 이동 탭의 한 쪽 = 다섯 줄(한 줄에 맵 셋 — 영문의 긴 이름이면 둘)
+-- 「DPS」 탭의 칸(2026-11-25): { 왼쪽 끝, 폭 } — 첫 칸(직업)만 왼쪽 맞춤 · 나머지는 오른쪽 맞춤. 요약 여섯 칸 · 기록 일곱 칸(창의 폭 480 안)
+AdminWindow.DPS_COL = { { 0, 70 }, { 70, 60 }, { 130, 90 }, { 220, 90 }, { 310, 90 }, { 400, 80 } }
+AdminWindow.DPS_COL2 = { { 0, 40 }, { 40, 80 }, { 120, 60 }, { 180, 70 }, { 250, 50 }, { 300, 100 }, { 400, 80 } }
+-- 「보스 DPS」 탭의 칸(2026-11-29 — 레이드 보스 기록 · shared sim/bossLog.luau): 요약 일곱 칸(직업 · 기록 수 · 격파(그 자리에 있던 캐릭터 수) · 평균 · 최고 DPS · 평균 전투력 · 가장 큰 스킬의 몫) ·
+--  직업의 줄 아홉 칸(Lv · 전투력 · 무기★ · 방어구★ · 각성 · 인원 · 시간 · DPS · 전투력당). 폭은 영문(Little Reaper · AWAKENING …)이 들어가게
+AdminWindow.BOSS_SUM = { { 0, 68 }, { 68, 44 }, { 112, 36 }, { 148, 62 }, { 210, 62 }, { 272, 60 }, { 332, 148 } }
+AdminWindow.BOSS_COL = { { 0, 28 }, { 28, 56 }, { 84, 52 }, { 136, 48 }, { 184, 56 }, { 240, 36 }, { 276, 40 }, { 316, 84 }, { 400, 80 } }
+AdminWindow.MODE_NAME = { normal = "노말", hard = "하드" }
+-- 「DPS」 탭의 「인구」 · 「레벨 시간」 표의 칸(2026-11-29 — shared sim/statLog.luau): 직업 · 레벨 구간 여섯 · 합(전체)
+AdminWindow.STAT_COL = { { 0, 68 }, { 68, 58 }, { 126, 58 }, { 184, 58 }, { 242, 58 }, { 300, 58 }, { 358, 58 }, { 416, 64 } }
+-- 「DPS」 탭 첫 줄의 단추: 이번 주 · 지난주 · 보기 셋(길드 보스 · 인구 · 레벨 시간). onWeek(주) · onView(보기)
+function AdminWindow.dpsViews(back: number, current: string, onWeek: (number) -> (), onView: (string) -> ())
+	local list = {
+		{ text = "이번 주", id = "dpsWeek0", w = 56, main = back == 0, on = function() onWeek(0) end },
+		{ text = "지난주", id = "dpsWeek1", w = 56, main = back == 1, on = function() onWeek(1) end },
+	}
+	for _, v in { { "guild", "길드 보스" }, { "act", "인구" }, { "lvt", "레벨 시간" } } do
+		table.insert(list, { text = v[2], id = "dpsView_" .. v[1], w = 40, main = current == v[1], on = function() onView(v[1]) end })
+	end
+	return list
+end
+-- 쓰러뜨린 것의 이름(「보스 DPS」 요약의 「쓰러짐이 많은 패턴」 — 서버 sim/room.luau Room.causeOf): 패턴의 이름표 → 그 보스의 패턴 이름 · "boss" 몸 · "gim:" 기믹 · "add:" 부른 졸개
+function AdminWindow.causeName(bossId: string, cause: string): string
+	local COMBAT = require(lune.data["combat.generated"])
+	if cause == "boss" then
+		return "보스의 몸"
+	end
+	local kind = string.match(cause, "^gim:(.+)$") or string.match(cause, "^add:(.+)$")
+	if kind then
+		local def = COMBAT.mobs[kind]
+		return if def and def.name then def.name else (if string.sub(cause, 1, 4) == "gim:" then "기믹" else kind)
+	end
+	local def = COMBAT.mobs[bossId]
+	for _, pat in (def and def.story and def.story.patterns) or {} do
+		if pat.id == cause then
+			return pat.name or cause
+		end
+	end
+	return cause
+end
+
+-- 스킬의 이름(보스 DPS 탭의 스킬 몫): 기술 밖의 타("etc" — 시간 차를 둔 분신 · 독 같은 것) = 「그 밖」
+function AdminWindow.skillName(id: any): string
+	if id == "etc" then
+		return "그 밖"
+	end
+	return AdminWindow.actName("s:" .. tostring(id))
+end
 
 -- 매크로 기록의 행동 이름(2026-11-09 — sim/macro.luau Macro.act의 kind): "s:<스킬>" = 스킬의 이름 · pick 줍기 · potion 물약 · hop 문
 local ACT_NAME = nil
@@ -133,7 +178,15 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 	local macroAllInfo = {} :: any -- 이 서버의 판 pv · 사냥 시간 제한 hc · 가장 새 판 top(2026-11-13)
 	local macroTopPage = 1 -- 매크로 탭 「모든 계정」의 쪽(2026-11-12)
 	local macroTopInfo = { pages = 1, total = 0, more = false } -- 서버가 쪽마다 보낸다(2026-11-13 — 모든 계정: 쪽마다 서버에 묻는다)
+	local macroRecTab = "day" -- 한 계정의 기록의 아래 칸: "day" 날마다 · "hand" 손의 기록 · "ep" 구간 · 경고(2026-11-16)
 	local banName, banGot = "", nil -- 정지 탭: 적은 닉네임 · 서버가 찾아 준 그 사람(계정 번호 · 로블록스 이름)
+	-- 「DPS」 탭(2026-11-25): 서버가 보낸 것 { back, class, sum, rows, pages, page } · 물어 본 적이 있는가(탭을 처음 열 때 한 번 묻는다)
+	local dpsGot, dpsAsked = nil :: any, false
+	-- 「보스 DPS」 탭(2026-11-29): 서버가 보낸 것 { back, boss, mode, class, run, sum, top, rows, pages, page, sk } · 물어 본 적이 있는가
+	local bossGot, bossAsked = nil :: any, false
+	-- 「DPS」 탭의 보기(2026-11-29 — 밸런스 근거): "guild" 길드 보스 DPS · "act" 이번 주에 논 캐릭터 · "lvt" 레벨 하나에 걸린 시간. statGot = 서버가 보낸 것 { back, view, rows }
+	local dpsView = "guild"
+	local statGot = nil :: any
 	local candyName, eventPick = "", 1 -- 이벤트 탭: 받을 사람의 닉네임 · 고른 이벤트
 	local tabs = {}
 	-- 탭 줄: 언어를 바꾸면 이름의 폭이 달라져 다시 놓는다
@@ -207,6 +260,42 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 		end)
 	end
 
+	-- 「DPS」 탭: 길드 보스 기록을 서버에 묻는다(주 0 이번 주 · 1 지난주 · 직업 · 쪽 — 서버 world.luau onAdmin "dps")
+	function view.dpsAsk(back: number, class: string?, n: number?)
+		dpsAsked = true
+		ask("dps", back, class, n, function(got)
+			if alive and typeof(got) == "table" and got.ok and typeof(got.dps) == "table" then
+				dpsGot = got.dps
+				if tab == "dps" then
+					view.draw()
+				end
+			end
+		end)
+	end
+	-- 「DPS」 탭의 「인구」 · 「레벨 시간」: 서버에 묻는다(주 0 · 1 · 보기 — 서버 world.luau onAdmin "stat")
+	function view.statAsk(back: number, which: string)
+		ask("stat", back, which, nil, function(got)
+			if alive and typeof(got) == "table" and got.ok and typeof(got.stat) == "table" then
+				statGot = got.stat
+				if tab == "dps" then
+					view.draw()
+				end
+			end
+		end)
+	end
+	-- 「보스 DPS」 탭: 레이드 보스 기록을 서버에 묻는다(주 · 보스 · 난이도 · 직업(nil = 요약) · 쪽 — 서버 world.luau onAdmin "boss")
+	function view.bossAsk(back: number, boss: string, mode: string, class: string?, n: number?)
+		bossAsked = true
+		ask("boss", back, ("%s|%s|%s"):format(boss, mode, class or ""), n or 1, function(got)
+			if alive and typeof(got) == "table" and got.ok and typeof(got.boss) == "table" then
+				bossGot = got.boss
+				if tab == "boss" then
+					view.draw()
+				end
+			end
+		end)
+	end
+
 	-- 한 줄: 왼쪽에 이름, 그 옆에 단추들. 돌려주는 것: 다음 줄의 y
 	--  단추는 글이 들어가게 넓히고(영문은 길다 — 2026-10-27), 창의 폭을 넘으면 다음 줄로 넘긴다
 	local function row(parent: Frame, y: number, label: string, buttons, bw: number?)
@@ -263,6 +352,8 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 				{ text = "모두 마스터", id = "skmax", w = 86, on = function() ask("skills", "max") end },
 				{ text = "되돌리기", id = "skreset", w = 70, on = function() ask("skills", "reset") end },
 			})
+			-- 각성기(2026-11-15 사용자 "각성퀘스트를 어떻게 마친것으로하는데?"): 각성 퀘스트를 끝낸 것으로 · Lv.150보다 낮으면 150 · 4차 · 퀵슬롯의 빈 칸에 놓는다
+			y = row(p, y, "각성기", { { text = "퀘스트 끝내고 배우기", id = "awaken", w = 130, on = function() ask("awaken") end } })
 			y = row(p, y, "능력치", { { text = "되돌리기", id = "streset", w = 70, on = function() ask("stats", "reset") end } })
 			y = row(p, y, "퀘스트", { { text = "하는 중인 것의 할 일 채우기", id = "qfill", w = 170, on = function() ask("quests", "fill") end } })
 			-- 스토리 보스 · 사당 지하를 바로 해 볼 때: 그 메인을 받은 것으로 한다(앞의 메인은 끝낸 것으로 · 레벨이 모자라면 올린다) → 「이동」 탭에서 망루 꼭대기로(「불타는 마을」은 마을의 달의 사당으로)
@@ -277,6 +368,11 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 				{ text = "부단장", id = "wkvice", w = 52, on = function() ask("week", "fallenknight") end }, -- 2026-10-28
 				{ text = "두목", id = "wkthief", w = 40, on = function() ask("week", "thiefboss") end }, -- 2026-10-28 셋째(기믹 보스) — 셋이 한 줄에 들도록 폭은 글자에 맞춘다(넓으면 줄이 넘어 창 밖으로 나간다)
 				{ text = "용암", id = "wklava", w = 40, on = function() ask("week", "lavagiant") end }, -- 2026-11-04 넷째(용암 거인 · Lv.150) — 넷이 한 줄에 들도록 넷 모두 짧게(사수 · 부단장 · 두목 · 용암)
+
+				{ text = "수문", id = "wkwarden", w = 40, on = function() ask("week", "sluicekeeper") end }, -- 2026-11-14 쌍둥이 수문장 · 종지기(관리자만인 보스 — 줄이 넘으면 다음 줄로: row)
+				{ text = "종지기", id = "wkbell", w = 52, on = function() ask("week", "bellringer") end },
+				{ text = "세머리", id = "wkwyrm", w = 56, on = function() ask("week", "olddragon") end }, -- 2026-11-14 묵은 용 → 2026-11-25 묵은 세머리(관리자만)
+				{ text = "잔재", id = "wkfirst", w = 44, on = function() ask("week", "firstdragon") end }, -- 2026-11-14 잠든 첫 용(용암 거인 뒤 · 관리자만 — 보스 퀘스트를 끝낸 것으로 · Lv.165로 · 용의 무덤의 머리뼈 앞으로)
 			})
 			Ui.text(p, "레벨 · 차수를 바꾸면 능력치와 스킬을 다시 찍는다.", 0, y + 4, w, { color = C.off })
 		elseif tab == "item" then
@@ -382,9 +478,18 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 			-- 매크로(2026-10-23 매크로 확인 · 2026-11-09 계정마다의 기록 — server modules/macroGuard.luau · sim/macro.luau Macro.recordView):
 			--  사용자 2026-11-09 "계정마다 종속된 로그기록이랑 점수를 내가 계속 볼수있어야해 초기화되는게아니라 … 종합점수로 쭉 내가 유저로그를 볼수있어야해 … 경고 주고 개선되는지도 파악할수있어야해"
 			--  위 줄: 닉네임 → 「기록」(그 계정의 기록 — 접속하지 않았어도 저장된 것) · 「위험 순위」(모든 서버 — 종합 점수 높은 차례) · 「이 서버」(지금 이 서버의 사람들)
-			local LV = { high = "의심 높음", mid = "의심 중간", low = "의심 낮음" }
-			local WHAT = { issue = "문제를 받음", pass = "통과", wrong = "틀림", fail = "놓침", force = "관리자가 보냄", clear = "관리자가 풂", warn = "경고", jail = "감옥", unjail = "감옥에서 나옴" } -- (감옥 — 2026-11-11)
-			local GR = MACRO.record.words.grade
+			-- 판정(2026-11-19 사용자: "관리에서 보면 계속 97 심각 이런식으로 뜬단말이야 … 이걸로 인해 제재가 되는건지 아무것도 직관적으로 보이지도않고 … 들어가서 보면 의심낮음인데 목록에서는 심각으로 나오고 뭐가 뭐인거야"):
+			--  계정마다 낱말 하나(제재 중 · 확정 1회 · 기계 의심 · 정상 · 사람 확인 · 옛 기록 — sim/macro.luau Macro.verdict)를 모든 목록 · 기록이 똑같이 쓴다. 자동 제재는 이것으로만 걸린다.
+			--  전의 「심각 · 문제 · 주의」(점수의 등급)와 「의심 높음 · 중간 · 낮음」(확인의 잦기)은 화면에서 뺐다 — 점수는 「참고 N」(제재와 무관). 빨강 = 제재 중 · 감옥 · 금색 = 확정 1회 · 기계 의심
+			local VD = MACRO.record.words.verdict
+			local VW = MACRO.record.words.verdictWhy
+			local function vName(v: any): string
+				return VD[v] or "-"
+			end
+			local function vColor(v: any)
+				return if v == "sanction" then C.red elseif v == "watch" or v == "soft" then C.gold elseif v == "trust" then C.green else C.text
+			end
+			local WHAT = { issue = "문제를 받음", pass = "통과", wrong = "틀림", fail = "놓침", force = "관리자가 보냄", clear = "관리자가 풂", warn = "경고", jail = "감옥", unjail = "감옥에서 나옴", trust = "사람 확인", untrust = "확인 거두기" } -- (감옥 — 2026-11-11 · 사람 확인 — 2026-11-19)
 			local function refresh()
 				ask("macroList", nil, nil, nil, function(got)
 					if alive and typeof(got) == "table" and got.ok then
@@ -451,23 +556,40 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 			if macroMode == "rec" and macroRec then
 				-- 한 계정의 기록: 종합 점수 · 항목 · 날마다 · 의심 구간(언제 · 어디서 · 어떻게) · 경고(전 · 뒤)
 				local r = macroRec
-				local hot = r.grade == "severe" or r.grade == "problem"
-				line(("%s · 종합 %d(%s) · %s"):format(tostring(r.name), r.score or 0, GR[r.grade] or "", if r.online then "이 서버에 있다" else "저장된 기록"), if hot and not r.human and r.proof ~= false then C.red else C.text)
-				if r.proof == false and hot then
-					line("증거 없음 — 확인을 놓친 채 사냥 · 기계 같은 키 누름이 없다: 감옥 · 의심 높음 · 자동 경고 없음(확인만 조금 자주)", C.gold) -- (2026-11-14 사용자 "지금 매크로가 아니라 애먼사람만 정지시키고있는데?")
-				end
-				if r.human then
-					line("사람으로 봄 — 미끼 · 확인 · 룬 · 손이 깨끗하다: 감옥 · 자동 경고 없음", C.green) -- (2026-11-12 사용자 "사람다운 신호가 사람이라고 판단되면 감옥에 넣지않기로 하자")
+				-- 위 덩어리(2026-11-19 다시): ① 이름 · 판정 · 지금 걸려 있는 것 ② 그 판정의 까닭(제재가 걸리는가) ③ 마지막으로 잡힌 것 ④ 참고 점수(제재와 무관) · 손의 넷 · 그 밖
+				local v = r.verdict or "none"
+				local su = if typeof(r.sure) == "table" then r.sure else { n = 0, need = MACRO.confirm.need }
+				do
+					local now = {}
+					if typeof(r.jail) == "table" and (r.jail.left or 0) > 0 then
+						table.insert(now, ("감옥 %d분 남음"):format(math.ceil(r.jail.left / 60)))
+					end
+					if r.stopped then
+						table.insert(now, "사냥 보상 멈춤")
+					end
+					if typeof(r.jail) == "table" and (r.jail.n or 0) > 0 then
+						table.insert(now, ("갇힘 %d번"):format(r.jail.n)) -- (감옥에 간 횟수 — 다음 감옥의 길이에 남는다 · 「사람 확인」을 누르면 0)
+					end
+					line(("%s · %s · %s%s"):format(tostring(r.name), vName(v), if r.online then "이 서버에 있다" else "저장된 기록", if #now > 0 then " · " .. table.concat(now, " · ") else ""), vColor(v))
+					line(Format.fill(VW[v] or VW.none, { n = if v == "soft" then su.soft or 0 else su.n or 0 }), vColor(v))
+					local WHY = { fast = "너무 빠름", period = "같은 주기", spot = "같은 점", zero = "한 프레임 키" }
+					local e = if (su.n or 0) > 0 then su.last else su.softLast
+					if typeof(e) == "table" then
+						line(("마지막 %s — 확인 중에도 한 단추를 %d번 · %d초(%s)"):format(md(e.t), e.n or 0, e.span or 0, WHY[e.why] or "-"), C.text)
+					end
 				end
 				local pt = r.parts or {}
 				local bait = r.bait or { 0, 0 }
-				line(("행동 %d · 미끼 %d(주움 %d/%d) · 확인 %d · 룬 %d · 손 %d"):format(pt.behave or 0, pt.bait or 0, bait[1] or 0, bait[2] or 0, pt.check or 0, pt.rune or 0, pt.input or 0), C.dim) -- (2026-11-13: 손 = 키 · 터치의 기록 · 창 밖은 점수에 넣지 않는다 — 사용자 "지금 창내림 세는것도 의미가 없고")
+				line(Format.fill(MACRO.record.words.scoreNote, { a = r.score or 0 }), C.dim)
+				line(("손 — 같은 주기 %d · 고른 빠르기 %d · 누름 길이 %d%s · 같은 점 %d"):format(pt.period or 0, pt.steady or 0, pt.holdRaw or pt.hold or 0, if (pt.holdRaw or 0) > (pt.hold or 0) then "(참고)" else "", pt.spot or 0), C.dim)
+				line(("행동 %d · 확인 %d · 룬 %d · 미끼 %d(주움 %d/%d)"):format(pt.behave or 0, pt.check or 0, pt.rune or 0, pt.bait or 0, bait[1] or 0, bait[2] or 0), C.dim)
 				-- 바로 하는 조치(2026-11-12 사용자: "즉시 경고메시지보내고 … 경험치 쿠폰도 … 제재도 즉시 … 깜빵에 바로 … 날파리를 날릴수도" · "룬의 저주 … 풀어줄수있는기능도"):
 				--  어느 서버에 있든 · 접속하지 않았어도(다음에 들어올 때) — server world.luau onAdmin "macroAct" · adminCmd.luau. 정지는 정지 탭과 같은 길(바로 모든 서버에서 내보낸다)
 				do
 					local acts = {
 						{ "경고", "warn" }, { "감옥 10분", "jail", 10 }, { "감옥 60분", "jail", 60 }, { "풀기", "unjail" }, { "날파리", "fly" }, { "날파리 거두기", "unfly" }, -- (거두기 — 2026-11-12)
-						{ "저주 풀기", "uncurse" }, { "쿠폰 +1", "coupon", 1 }, { "쿠폰 +10", "coupon", 10 }, { "정지", "ban" },
+						{ "저주 풀기", "uncurse" }, { "쿠폰 +1", "coupon", 1 }, { "쿠폰 +10", "coupon", 10 }, { "이름 변경권", "rename", 1 }, { "정지", "ban" }, -- (이름 변경권 = 이름 바꾸기 주문서 하나 — 2026-11-14)
+						if r.trust then { "확인 거두기", "untrust" } else { "사람 확인", "trust" }, -- (사람 확인 = 이 계정을 사람으로 지정: 감옥 · 자동 경고 · 잦은 확인에서 뺀다 — 2026-11-19)
 					}
 					local bx, by = 0, y + 2
 					for i, act in acts do
@@ -491,66 +613,113 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 				end
 				Ui.line(p, 0, y + 1, w)
 				y += 4
-				for i, d in r.days or {} do
-					if i > 5 then
-						break
+				-- 아래 칸 셋(2026-11-16 — 한 화면에 다 넣으면 창을 넘친다): 「날마다」 · 「손의 기록」 · 「구간 · 경고」 — 모두 보이는 단추(눌러서 차례로 바꾸는 단추가 아니다)
+				do
+					local SEG = { { "day", "날마다" }, { "hand", "손의 기록" }, { "ep", "구간 · 경고" } }
+					local sx = 0
+					for i, sg in SEG do
+						local bw = math.max(56, Ui.measure(sg[2], "small") + 12)
+						Ui.button(p, sg[2], sx, y, bw, function()
+							macroRecTab = sg[1]
+							view.draw()
+						end, { h = 22, font = "small", main = macroRecTab == sg[1] }).frame.Name = "Do_macroRecTab" .. i
+						sx += bw + 4
 					end
+					y += 26
+				end
+				local room = h - 52 - y -- 아래에 남은 높이(점)
+				local floorY = y + room -- 아래 칸의 줄은 여기를 넘지 않는다(2026-11-19 — 위 덩어리가 길어져도 창을 넘치지 않게)
+				local function pc(a: number?, b: number?): string
+					return if (b or 0) > 0 then ("%d%%"):format(math.floor((a or 0) / (b :: number) * 100 + 0.5)) else "-"
+				end
+				local function dayName(d): string
 					local k = tostring(d.key)
-					-- 두 줄(2026-11-13): 둘째 줄 = 확인을 자리 비움으로 놓친 수(점수에 넣지 않는다) · 길 위 별똥별을 주운 수(사람의 증거가 아니다) · 키(한 프레임도 안 된 몫 · 누른 수) · 터치(같은 점의 몫 · 터치 수)
-					local function pc(a: number?, b: number?): string
-						return if (b or 0) > 0 then ("%d%%"):format(math.floor((a or 0) / (b :: number) * 100 + 0.5)) else "-"
-					end
-					line(("%s-%s · 사냥 %d분 · 행동 %d · 미끼 %d/%d · 확인 %d/%d/%d · 룬 %d분 · 재접속 %d · 점수 %d\n   자리 비움 %d · 길 위 미끼 %d · 키 %s(%d) · 터치 같은 점 %s(%d)"):format(string.sub(k, 5, 6), string.sub(k, 7, 8), d.m or 0, d.ls or 0, d.bg or 0, (d.bg or 0) + (d.bm or 0), d.ci or 0, d.cp or 0, d.cf or 0, d.rc or 0, d.rl or 0, d.score or 0,
-						d.ca or 0, d.br2 or 0, pc(d.kz, d.kt), d.kt or 0, pc(d.ts, d.tt), d.tt or 0), -- 재접속 = 사냥 중에 나갔다 15분 안에 다시 들어온 수(2026-11-13)
-						if (d.score or 0) >= MACRO.record.grade.problem then C.red else C.off, 2)
+					return string.sub(k, 5, 6) .. "-" .. string.sub(k, 7, 8)
 				end
-				if #(r.days or {}) == 0 then
-					line("사냥한 기록이 없다", C.off)
-				end
-				Ui.line(p, 0, y + 1, w)
-				y += 4
-				for i, e in r.eps or {} do
-					if i > 2 then
-						break
-					end
-					local how = typeof(e.how) == "table" and e.how or {}
-					local parts = {}
-					if typeof(how.loop) == "table" then
-						local names = {}
-						for kind in string.gmatch(tostring(how.loop.seq or ""), "[^|]+") do
-							table.insert(names, AdminWindow.actName(kind))
+				-- 그날의 「누름 길이」: 한 프레임도 안 된 키 · 터치 · 앞의 길이와 같은 것 가운데 가장 큰 몫
+				local function holdPc(d): string
+					local best = -1
+					for _, pr in { { d.kz, d.kt }, { d.tz, d.tt }, { d.hr, d.ht } } do
+						if (pr[2] or 0) > 0 then
+							best = math.max(best, (pr[1] or 0) / pr[2])
 						end
-						table.insert(parts, ("%s · %s초 · %d바퀴 · 흔들림 %d%%"):format(table.concat(names, ">"), tostring(how.loop.lap or 0), how.loop.laps or 0, how.loop.cv or 0))
 					end
-					if typeof(how.route) == "table" then
-						table.insert(parts, ("같은 길 %d칸 · %s초 · %d바퀴"):format(how.route.n or 0, tostring(how.route.lap or 0), how.route.laps or 0))
-					end
-					if how.sim then
-						table.insert(parts, ("1분 되풀이 %d%%"):format(how.sim))
-					end
-					line(("%s ~ %s · %s · 최고 %d"):format(md(e.t0), string.sub(md(e.t1), 7), AdminWindow.mapName(e.map), e.peak or 0), C.text)
-					line(if #parts > 0 then table.concat(parts, " · ") else "-", C.dim, 2)
+					return if best >= 0 then ("%d%%"):format(math.floor(best * 100 + 0.5)) else "-"
 				end
-				if #(r.eps or {}) == 0 then
-					line("의심 구간이 없다", C.off)
-				end
-				Ui.line(p, 0, y + 1, w)
-				y += 4
-				for i, wn in r.warns or {} do
-					if i > 2 then
-						break
+				if macroRecTab == "hand" then
+					-- 손의 기록: 날마다 두 줄 — 같은 주기(앞 간격과 같은 몫 · 견준 수) · 누름 길이(앞과 같은 몫 · 견준 수 · 한 프레임도 안 된 키 · 터치) / 고른 빠르기(가득 찬 분 · 본 분) · 한 단추를 1분에 가장 많이 누른 수 · 같은 점(몫 · 터치 수)
+					local IN = MACRO.input
+					line(("기계로 보는 선: 같은 주기 · 누름 길이 %d%% → %d%% · 고른 분의 몫 %d%% → %d%% · 같은 점 %d%% → %d%%"):format(IN.period.lo * 100, IN.period.hi * 100, IN.steady.lo * 100, IN.steady.hi * 100, IN.touch.lo * 100, IN.touch.hi * 100), C.dim)
+					local fit = math.max(1, (room - 14) // 28)
+					for i, d in r.days or {} do
+						if i > fit then
+							break
+						end
+						line(("%s · 같은 주기 %s(%d번) · 누름 길이 %s(%d번) · 한 프레임 키 %s · 터치 %s\n   고른 빠르기 %d/%d분 · 가장 빠른 분 %d번 · 같은 점 %s(%d번)"):format(dayName(d), pc(d.ir, d.it), d.it or 0, pc(d.hr, d.ht), d.ht or 0, pc(d.kz, d.kt), pc(d.tz, d.tt),
+							d.ss or 0, d.sn or 0, d.pk or 0, pc(d.ts, d.tt), d.tt or 0),
+							if (d.score or 0) >= MACRO.record.grade.problem then C.text else C.off, 2)
 					end
-					line(("%s 경고(%s) 점수 %d · 전 %s → 뒤 %s"):format(md(wn.t), if wn.by == "admin" then "관리자" else "자동", wn.s or 0, if wn.before then tostring(wn.before) else "-", if wn.after then tostring(wn.after) else "-"), C.text)
-				end
-				if #(r.warns or {}) == 0 then
-					line("경고한 적이 없다", C.off)
+					if #(r.days or {}) == 0 then
+						line("사냥한 기록이 없다", C.off)
+					end
+				elseif macroRecTab == "ep" then
+					for i, e in r.eps or {} do
+						if i > 2 or y + 42 + 18 > floorY then -- (구간 하나 = 세 줄 · 아래에 경고 한 줄의 자리를 남긴다)
+							break
+						end
+						local how = typeof(e.how) == "table" and e.how or {}
+						local parts = {}
+						if typeof(how.loop) == "table" then
+							local names = {}
+							for kind in string.gmatch(tostring(how.loop.seq or ""), "[^|]+") do
+								table.insert(names, AdminWindow.actName(kind))
+							end
+							table.insert(parts, ("%s · %s초 · %d바퀴 · 흔들림 %d%%"):format(table.concat(names, ">"), tostring(how.loop.lap or 0), how.loop.laps or 0, how.loop.cv or 0))
+						end
+						if typeof(how.route) == "table" then
+							table.insert(parts, ("같은 길 %d칸 · %s초 · %d바퀴"):format(how.route.n or 0, tostring(how.route.lap or 0), how.route.laps or 0))
+						end
+						if how.sim then
+							table.insert(parts, ("1분 되풀이 %d%%"):format(how.sim))
+						end
+						line(("%s ~ %s · %s · 최고 %d"):format(md(e.t0), string.sub(md(e.t1), 7), AdminWindow.mapName(e.map), e.peak or 0), C.text)
+						line(if #parts > 0 then table.concat(parts, " · ") else "-", C.dim, 2)
+					end
+					if #(r.eps or {}) == 0 then
+						line("의심 구간이 없다", C.off)
+					end
+					Ui.line(p, 0, y + 1, w)
+					y += 4
+					for i, wn in r.warns or {} do
+						if i > 2 or y + 14 > floorY then
+							break
+						end
+						line(("%s 경고(%s) 점수 %d · 전 %s → 뒤 %s"):format(md(wn.t), if wn.by == "admin" then "관리자" else "자동", wn.s or 0, if wn.before then tostring(wn.before) else "-", if wn.after then tostring(wn.after) else "-"), C.text)
+					end
+					if #(r.warns or {}) == 0 then
+						line("경고한 적이 없다", C.off)
+					end
+				else
+					-- 날마다: 두 줄(2026-11-13) — 둘째 줄 = 확인을 자리 비움으로 놓친 수(점수에 넣지 않는다) · 길 위 별똥별을 주운 수(사람의 증거가 아니다) · 손의 넷(같은 주기 · 누름 길이 · 고른 빠르기가 가득 찬 분/본 분 · 같은 점 — 2026-11-16)
+					local fit = math.max(1, room // 28)
+					for i, d in r.days or {} do
+						if i > fit then
+							break
+						end
+						line(("%s · 사냥 %d분 · 행동 %d · 미끼 %d/%d · 확인 %d/%d/%d · 룬 %d분 · 재접속 %d · 참고 %d\n   자리 비움 %d · 길 위 미끼 %d · 주기 %s · 누름 길이 %s · 고른 분 %d/%d · 같은 점 %s"):format(dayName(d), d.m or 0, d.ls or 0, d.bg or 0, (d.bg or 0) + (d.bm or 0), d.ci or 0, d.cp or 0, d.cf or 0, d.rc or 0, d.rl or 0, d.score or 0,
+							d.ca or 0, d.br2 or 0, pc(d.ir, d.it), holdPc(d), d.ss or 0, d.sn or 0, pc(d.ts, d.tt)), -- 재접속 = 사냥 중에 나갔다 15분 안에 다시 들어온 수(2026-11-13)
+							if (d.score or 0) >= MACRO.record.grade.problem then C.text else C.off, 2)
+					end
+					if #(r.days or {}) == 0 then
+						line("사냥한 기록이 없다", C.off)
+					end
 				end
 			elseif macroMode == "all" and macroAll then
 				-- 모든 서버의 접속자(점수 높은 차례 · 한 쪽에 PER명) — 줄을 누르면 그 계정의 기록(아래에 바로 하는 조치 단추)
 				local PER = 12
 				local pages = math.max(1, math.ceil(#macroAll / PER))
 				macroAllPage = math.clamp(macroAllPage, 1, pages)
-				line(("모든 서버의 접속자 %d명 · 종합 점수 높은 차례 · %d / %d쪽"):format(#macroAll, macroAllPage, pages), C.dim)
+				line(("모든 서버의 접속자 %d명 · 제재 중인 사람부터 · %d / %d쪽"):format(#macroAll, macroAllPage, pages), C.dim)
 				-- 판(2026-11-13 사용자 "라이브버전에서 사냥시간제한 있는버전인지 없는버전인지 어떻게알아?"): 이 서버의 판 · 사냥 시간 제한 · 가장 새 판보다 옛 판인 서버에 있는 사람 수
 				do
 					local top, old = macroAllInfo.pv or 0, 0
@@ -575,17 +744,14 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 					if (r.rc or 0) > 0 then
 						table.insert(tags, ("저주 %d"):format(r.rc))
 					end
-					if r.hu then
-						table.insert(tags, "사람")
-					end
 					if r.here then
 						table.insert(tags, "이 서버")
 					end
 					if r.pv and macroAllInfo.top and r.pv < macroAllInfo.top then
 						table.insert(tags, ("옛 판 %d"):format(r.pv)) -- (그 서버는 다시 시작하기 전까지 옛 코드 — 2026-11-13)
 					end
-					local text = ("%d. %s Lv.%d · 종합 %d(%s) · %s · 채널 %d%s"):format(i, name, r.l or 0, r.s or 0, GR[r.g or "none"] or "", AdminWindow.mapName(r.m), r.ch or 1, if #tags > 0 then " · " .. table.concat(tags, " · ") else "")
-					Ui.button(p, text, 0, y, w, function() openRec(name) end, { h = 16, font = "small" }).frame.Name = "Do_macroAllRow" .. i
+					local text = ("%d. %s Lv.%d · %s · 참고 %d · %s · 채널 %d%s"):format(i, name, r.l or 0, vName(r.v), r.s or 0, AdminWindow.mapName(r.m), r.ch or 1, if #tags > 0 then " · " .. table.concat(tags, " · ") else "")
+					Ui.button(p, text, 0, y, w, function() openRec(name) end, { h = 16, font = "small", main = r.v == "sanction" }).frame.Name = "Do_macroAllRow" .. i
 					y += 18
 				end
 				if #macroAll == 0 then
@@ -606,16 +772,14 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 				--  2026-11-13 사용자 "모든계정 누르면 왜 모든계정이 안나오고 11명만나와?": 전에는 종합 30 넘는 50명만 — 이제 모든 계정 · 쪽마다 서버에 묻는다(macroTop = 그 쪽의 줄)
 				--  줄 = 순서 · 이름 · 종합(등급) · 마지막으로 적은 때 · 접속 중 · 사람으로 봄 — 누르면 그 계정의 기록(접속하지 않았어도 저장된 것 · 위에 바로 하는 조치 단추)
 				local pages = macroTopInfo.pages
-				line(("모든 계정 %d명%s · 접속하지 않은 사람도 · %d / %d쪽%s"):format(macroTopInfo.total, if macroTopInfo.more then " 넘게" else "", macroTopPage, pages, if macroTopInfo.more then "+" else ""), C.dim)
+				line(("모든 계정 %d명%s · 제재 중인 계정부터 · %d / %d쪽%s"):format(macroTopInfo.total, if macroTopInfo.more then " 넘게" else "", macroTopPage, pages, if macroTopInfo.more then "+" else ""), C.dim)
 				for k, r in macroTop do
 					local i = r.i or k
 					local name = tostring(r.name)
 					local tags = {}
 					table.insert(tags, if r.on then "접속 중" else ("마지막 %s"):format(md(r.at)))
-					if r.hu then
-						table.insert(tags, "사람")
-					end
-					Ui.button(p, ("%d. %s · %d(%s) · %s"):format(i, name, r.score or 0, GR[MACROGRADE(r.score or 0)] or "", table.concat(tags, " · ")), 0, y, w, function() openRec(name) end, { h = 16, font = "small" }).frame.Name = "Do_macroTopRow" .. i
+					-- 「옛 기록」 = 이 규칙 전에 적힌 점수(그 계정이 다시 접속하면 새로 적힌다 — 눌러서 기록을 열면 지금의 규칙으로 다시 낸 판정이 나온다)
+					Ui.button(p, ("%d. %s · %s · 참고 %d · %s"):format(i, name, vName(r.v), r.score or 0, table.concat(tags, " · ")), 0, y, w, function() openRec(name) end, { h = 16, font = "small", main = r.v == "sanction" }).frame.Name = "Do_macroTopRow" .. i
 					y += 18
 				end
 				if #macroTop == 0 then
@@ -633,6 +797,7 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 				if not macroGot then
 					refresh()
 				else
+					line("이 서버의 사람 · 제재 중인 사람부터 — 빨강 = 제재 중 · 감옥 · 금색 = 확정 1회 · 기계 의심", C.dim)
 					local shown = 0
 					for _, r in macroGot.rows or {} do
 						if shown >= 4 then
@@ -640,29 +805,14 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 						end
 						shown += 1
 						local state = (if (r.jail or 0) > 0 then (" · 감옥 %d분"):format(math.ceil(r.jail / 60)) else "") .. (if r.pending then " · 문제 중" elseif r.stopped then " · 보상 멈춤" else "") .. (if (r.jails or 0) > 0 then (" · 갇힘 %d번"):format(r.jails) else "") -- (감옥 — 2026-11-11: 남은 분 · 갇힌 횟수)
-						local text = ("%s Lv.%d · %s · 종합 %d · 사냥 %d분 · 놓침 %d%s"):format(tostring(r.name), r.level or 0, LV[r.suspect] or "", r.total or 0, r.huntMin or 0, r.fails or 0, state)
-						Ui.text(p, text, 0, y + 6, w - 148, { color = if r.suspect == "high" or r.stopped or r.grade == "severe" or (r.jail or 0) > 0 then C.red else C.text })
+						local text = ("%s Lv.%d · %s · 참고 %d · 사냥 %d분%s"):format(tostring(r.name), r.level or 0, vName(r.verdict), r.total or 0, r.huntMin or 0, state)
+						Ui.text(p, text, 0, y + 6, w - 148, { color = if (r.jail or 0) > 0 then C.red else vColor(r.verdict) })
 						local name = tostring(r.name)
 						Ui.button(p, "기록", w - 146, y, 46, function() openRec(name) end, { h = 22, font = "small" }).frame.Name = "Do_macroRec" .. shown
 						Ui.button(p, "보내기", w - 96, y, 46, function() ask("macroSend", r.uid, nil, nil, function() refresh() end) end, { h = 22, font = "small" }).frame.Name = "Do_macroSend" .. shown
 						Ui.button(p, "풀기", w - 46, y, 46, function() ask("macroClear", r.uid, nil, nil, function() refresh() end) end, { h = 22, font = "small" }).frame.Name = "Do_macroClear" .. shown
 						y += 26
-						-- 행동 로그 분석의 까닭(2026-11-09 — server macroGuard.luau Guard.logView): 지금의 점수 · 1분 되풀이 · 같은 고리 · 같은 길
-						local lg = r.log
-						if typeof(lg) == "table" and (lg.score or 0) > 0 then
-							local parts = { ("로그 %d"):format(lg.score or 0) }
-							if typeof(lg.sim) == "table" then
-								table.insert(parts, ("1분 되풀이 %d%%(흔들림 %d)"):format(lg.sim[1] or 0, lg.sim[2] or 0))
-							end
-							if typeof(lg.loop) == "table" then
-								table.insert(parts, ("같은 고리 %d%% · 흔들림 %d%% · %d바퀴"):format(lg.loop[1] or 0, lg.loop[2] or 0, lg.loop[3] or 0))
-							end
-							if typeof(lg.route) == "table" then
-								table.insert(parts, ("같은 길 %d%% · 흔들림 %d%% · %d바퀴"):format(lg.route[1] or 0, lg.route[2] or 0, lg.route[3] or 0))
-							end
-							Ui.text(p, table.concat(parts, " · "), 8, y - 2, w - 8, { color = if (lg.score or 0) >= 75 then C.red else C.dim })
-							y += 14
-						end
+						-- (행동 로그의 까닭 줄은 2026-11-19에 뺐다 — 제재와 무관한 수가 줄마다 붙어 무엇이 걸리는지 가렸다. 구간은 그 계정의 기록 「구간 · 경고」에 있다)
 					end
 					if shown == 0 then
 						Ui.text(p, "아무도 없다", 0, y + 6, w, { color = C.off })
@@ -722,6 +872,19 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 			Ui.text(p, "IP는 로블록스가 주지 않아 쓰지 않는다.", 0, y + 42, w, { color = C.off })
 			Ui.text(p, "풀기 = 정지를 푼다 · 관리자는 정지할 수 없다.", 0, y + 56, w, { color = C.off })
 		elseif tab == "event" then
+			-- 겨울 · 크리스마스 시험(2026-11-28 사용자: "이벤트로 얻어지는 모든건 내가 어드민기능으로 그냥 획득해볼수 있어야해 그래야 테스트를하니까"):
+			--  「물품 모두 받기」 = 겨울 이벤트(상점 · 패스 · 여정 · 버닝) · 크리스마스 선물의 탈것 · 펫 · 데미지 스킨 · 말풍선 · 이름표(계정) · 칭호(이 캐릭터) — 서버 World.winterAdmin
+			y = row(p, y, "겨울 이벤트", {
+				{ text = "물품 모두 받기", id = "wnAll", w = 96, main = true, on = function() ask("wnAll") end },
+				{ text = "눈꽃 +1,000", id = "wnCoin1000", w = 76, on = function() ask("wnCoin", nil, nil, 1000) end },
+				{ text = "눈꽃 +10,000", id = "wnCoin10000", w = 84, on = function() ask("wnCoin", nil, nil, 10000) end },
+			})
+			y = row(p, y, "겨울 패스", {
+				{ text = "프리미엄 켜기", id = "wnPrem", w = 90, on = function() ask("wnPass", "prem") end },
+				{ text = "마지막 단계로", id = "wnMax", w = 90, on = function() ask("wnPass", "max") end },
+			})
+			Ui.text(p, "받은 것은 이 계정에 남는다 · 날짜 미리 보기 = 이벤트 창 맨 아래", 0, y, w, { color = C.off })
+			y += 18
 			-- 기간 이벤트의 사탕(2026-10-29 사용자: "나 어드민 호박사탕 지급 탭 만들어주고"): 나에게 · 닉네임에게 — 서버가 이 서버에 있으면 바로 · 다른 서버에 있으면 곧 ·
 			--  접속하지 않았으면 다음에 그 캐릭터로 들어올 때(server/lune/modules/gifts.luau). 이벤트가 닫혀 있어도 준다(상점은 기간에만 열린다)
 			local EventMod = require(lune.sim.event)
@@ -771,6 +934,257 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 			Ui.text(p, "이 서버에 있으면 바로 · 다른 서버에 있으면 곧 받는다.", 0, y + 4, w, { color = C.off })
 			Ui.text(p, "접속하지 않았으면 다음에 그 캐릭터로 들어올 때 받는다.", 0, y + 18, w, { color = C.off })
 			Ui.text(p, "받는 사람의 화면 위에 「운영자의 선물」 알림이 뜬다.", 0, y + 32, w, { color = C.off })
+		elseif tab == "dps" and dpsView ~= "guild" then
+			-- 밸런스 근거(2026-11-29 사용자 "밸런스 근거 수집좋다" — shared sim/statLog.luau · 서버 onAdmin "stat"):
+			--  「인구」 = 이번 주에 논 캐릭터(처음 들어온 때의 레벨 구간) · 「레벨 시간」 = 그 구간에서 레벨 하나에 걸린 평균 분(논 시간) — 직업 다섯 x 레벨 구간 여섯 + 합
+			local Stat = require(lune.sim.statLog)
+			local sg = if statGot and statGot.view == dpsView then statGot else { back = 0, view = dpsView, rows = {} }
+			y = row(p, y, "주 · 보기", AdminWindow.dpsViews(sg.back, dpsView, function(back)
+				view.statAsk(back, dpsView)
+			end, function(which)
+				dpsView = which
+				if which == "guild" then
+					view.dpsAsk(sg.back, nil, 1)
+				else
+					view.statAsk(sg.back, which)
+				end
+			end))
+			local COL = AdminWindow.STAT_COL
+			local function cells(yy: number, list, colors)
+				for i, text in list do
+					local c = if typeof(colors) == "table" then colors[i] else colors
+					Ui.text(p, text, COL[i][1], yy, COL[i][2], { color = c, align = if i == 1 then "left" else "right" })
+				end
+			end
+			local head = { "직업" }
+			for _, b in Stat.BANDS do
+				table.insert(head, ("%d~%d"):format(b[1], b[2]))
+			end
+			table.insert(head, if dpsView == "lvt" then "전체" else "합")
+			cells(y, head, C.dim)
+			y += 14
+			for _, id in CLASSES.order do
+				local r = sg.rows and sg.rows[id]
+				local list, colors = { CLASSES.classes[id].name }, { C.text }
+				for i = 1, #Stat.BANDS do
+					if dpsView == "lvt" then
+						local cell = r and r.cells and r.cells[i]
+						table.insert(list, Stat.minText(cell and cell.min))
+						table.insert(colors, if cell and (cell.n or 0) >= Stat.FEW then C.text else C.dim)
+					else
+						table.insert(list, Format.comma(r and r.cells and r.cells[i] or 0))
+						table.insert(colors, C.text)
+					end
+				end
+				if dpsView == "lvt" then
+					local t = r and r.total
+					table.insert(list, Stat.minText(t and t.min))
+					table.insert(colors, if t and (t.n or 0) >= Stat.FEW then C.accent else C.dim)
+				else
+					table.insert(list, Format.comma(r and r.total or 0))
+					table.insert(colors, C.accent)
+				end
+				cells(y, list, colors)
+				y += 14
+			end
+			Ui.line(p, 0, y + 2, w)
+			y += 8
+			if dpsView == "lvt" then
+				Ui.text(p, ("칸 = 그 레벨 구간에서 레벨 하나에 걸린 평균 시간(분 · 그 캐릭터로 논 시간). 흐린 칸 = 레벨업 %d번 미만이라 아직 믿기 어려운 값."):format(Stat.FEW), 0, y, w, { color = C.off, lines = 2 })
+				y += 28
+				Ui.text(p, "한 번에 한 레벨씩 오른 것만 센다 · 이 판 뒤의 첫 레벨업은 시계를 걸기만 한다 · 관리자 · 손님은 빼고.", 0, y, w, { color = C.off, lines = 2 })
+			else
+				Ui.text(p, "그 주(목요일 0시부터)에 한 번이라도 들어온 캐릭터를, 그 주에 처음 들어온 때의 레벨 구간에 한 번 센다. 관리자 · 손님은 빼고.", 0, y, w, { color = C.off, lines = 2 })
+				y += 28
+				Ui.text(p, "직업마다 지금 몇 명이 어느 구간에서 노는지 — 「계정」 탭의 직업별 인구는 만든 캐릭터 모두를 센다.", 0, y, w, { color = C.off, lines = 2 })
+			end
+		elseif tab == "dps" then
+			-- 길드 보스 기록(2026-11-25 사용자: "이제 최선의 dps 를 계속 길드보스 허수아비로 치잖아 이걸 다 수집해서 이게 약간 밸런스지표로 삼으면되는거야 …
+			--  어떤 스펙에서 어느정도 dps 가 나오는지 정확하게 파악할수있는거지") — 길드 보스 한 판(60초)이 끝날 때마다 서버가 한 줄씩 모은 것(shared sim/dpsLog.luau).
+			--  위 = 다섯 직업의 요약(그 주) · 아래 = 고른 직업의 기록(전투력 높은 차례 · 한 쪽에 여덟 줄)
+			if not dpsAsked then
+				view.dpsAsk(0, nil, 1)
+			end
+			local got = dpsGot or { back = 0, class = CLASSES.order[1], sum = {}, rows = {}, pages = 1, page = 1 }
+			y = row(p, y, "주 · 보기", AdminWindow.dpsViews(got.back, "guild", function(back)
+				view.dpsAsk(back, got.class, 1)
+			end, function(which)
+				dpsView = which
+				if which == "guild" then
+					view.dpsAsk(got.back, got.class, 1)
+				else
+					view.statAsk(got.back, which)
+				end
+			end))
+			local cs = {}
+			for _, id in CLASSES.order do
+				table.insert(cs, { text = CLASSES.classes[id].name, id = "dpsClass_" .. id, w = 64, main = got.class == id, on = function() view.dpsAsk(got.back, id, 1) end })
+			end
+			y = row(p, y, "직업", cs)
+			-- 요약: 직업 · 기록 수 · 평균 DPS · 최고 DPS · 평균 전투력 · 전투력 1당 DPS
+			local COL = AdminWindow.DPS_COL
+			local function cells(yy: number, list, color)
+				for i, text in list do
+					Ui.text(p, text, COL[i][1], yy, COL[i][2], { color = color, align = if i == 1 then "left" else "right" })
+				end
+			end
+			cells(y, { "직업", "기록 수", "평균 DPS", "최고 DPS", "평균 전투력", "전투력당" }, C.dim)
+			y += 14
+			for _, id in CLASSES.order do
+				local sm = got.sum[id] or { n = 0, avg = 0, top = 0, pw = 0, per = 0 }
+				cells(y, { CLASSES.classes[id].name, tostring(sm.n), Format.comma(sm.avg), Format.comma(sm.top), Format.comma(sm.pw), ("%.1f"):format(sm.per) }, if id == got.class then C.accent else C.text)
+				y += 14
+			end
+			Ui.line(p, 0, y + 3, w)
+			y += 8
+			-- 고른 직업의 기록: Lv · 전투력 · 무기★ · 방어구★(넷의 합) · 각성 · DPS · 전투력 1당
+			local COL2 = AdminWindow.DPS_COL2
+			local function cells2(yy: number, list, color)
+				for i, text in list do
+					Ui.text(p, text, COL2[i][1], yy, COL2[i][2], { color = color, align = "right" })
+				end
+			end
+			cells2(y, { "Lv", "전투력", "무기★", "방어구★", "각성", "DPS", "전투력당" }, C.dim)
+			y += 14
+			local rowsTop = y
+			if #got.rows == 0 then
+				Ui.text(p, "이 주에 이 직업의 기록이 없다", 0, y, w, { color = C.off })
+			end
+			for _, r in got.rows do
+				cells2(y, { tostring(r.lv or 0), Format.comma(r.pw or 0), tostring(r.ws or 0), tostring(r.as or 0), if r.aw == 1 then "O" else "-", Format.comma(r.d or 0), ("%.1f"):format(if (r.pw or 0) > 0 then r.d / r.pw else 0) }, C.text)
+				y += 14
+			end
+			local py = rowsTop + require(lune.sim.dpsLog).PER * 14 + 2 -- (쪽 줄은 늘 같은 자리 — 그 쪽의 줄 수가 달라도 · 2 x 28 + 84 + 8 + 14 + 112 + 2 = 276: 단추 20까지 296 ≤ 쪽의 높이 308)
+			Ui.text(p, ("%d / %d쪽"):format(got.page, got.pages), 0, py + 5, 80, { color = C.dim })
+			Ui.text(p, "캐릭터마다 그 주의 최고 기록 한 줄", 84, py + 5, w - 124 - 88, { color = C.off })
+			Ui.button(p, "이전 쪽", w - 124, py, 60, function()
+				if got.page > 1 then
+					view.dpsAsk(got.back, got.class, got.page - 1)
+				end
+			end, { h = 20, font = "small" }).frame.Name = "Do_dpsPrev"
+			Ui.button(p, "다음 쪽", w - 60, py, 60, function()
+				if got.page < got.pages then
+					view.dpsAsk(got.back, got.class, got.page + 1)
+				end
+			end, { h = 20, font = "small" }).frame.Name = "Do_dpsNext"
+		elseif tab == "boss" then
+			-- 레이드 보스 기록(2026-11-29 사용자: "보스에서 찍히는 dps도 수집해야하고 우리가 밸런스패치할수있는 근거자료를 계속수집해야해 다른 상용rpg처럼") —
+			--  주간 보스(노말 · 하드 · 연습)의 싸움이 끝날 때마다 서버가 모은 것(shared sim/bossLog.luau · 서버 World.bossLog).
+			--  위 = 주 · 난이도 · 보스 · 보기. 「요약」 = 판의 숫자 두 줄 + 다섯 직업(기록 수 · 평균 / 최고 DPS · 평균 전투력 · 가장 큰 스킬의 몫) + 격파한 캐릭터의 직업 · 파티의 인원.
+			--  직업을 고르면 = 그 직업의 스킬 몫(보스에게 넣은 피해) + 캐릭터마다의 줄(그 주의 가장 높은 것 · 전투력 높은 차례 · 한 쪽에 Boss.PER줄)
+			local Weekly = require(lune.sim.weekly)
+			local BossLog = require(lune.sim.bossLog)
+			local first = Weekly.DATA.bosses[1].id
+			if not bossAsked then
+				view.bossAsk(0, first, Weekly.MODES[1], nil, 1)
+			end
+			local got = bossGot or { back = 0, boss = first, mode = Weekly.MODES[1], class = nil, run = BossLog.runView(nil), sum = {}, top = {}, rows = {}, pages = 1, page = 1, sk = {} }
+			local rv = got.run or BossLog.runView(nil)
+			local top = {
+				{ text = "이번 주", id = "bossWeek0", w = 60, main = got.back == 0, on = function() view.bossAsk(0, got.boss, got.mode, got.class, 1) end },
+				{ text = "지난주", id = "bossWeek1", w = 60, main = got.back == 1, on = function() view.bossAsk(1, got.boss, got.mode, got.class, 1) end },
+			}
+			for _, m in Weekly.MODES do
+				table.insert(top, { text = AdminWindow.MODE_NAME[m] or m, id = "bossMode_" .. m, w = 50, main = got.mode == m, on = function() view.bossAsk(got.back, got.boss, m, got.class, 1) end })
+			end
+			y = row(p, y, "주 · 난이도", top)
+			local bs = {}
+			for _, b in Weekly.DATA.bosses do
+				table.insert(bs, { text = b.name, id = "bossPick_" .. b.id, w = 40, main = got.boss == b.id, on = function() view.bossAsk(got.back, b.id, got.mode, got.class, 1) end })
+			end
+			y = row(p, y, "보스", bs)
+			local vs = { { text = "요약", id = "bossView_sum", w = 44, main = got.class == nil, on = function() view.bossAsk(got.back, got.boss, got.mode, nil, 1) end } }
+			for _, id in CLASSES.order do
+				table.insert(vs, { text = CLASSES.classes[id].name, id = "bossView_" .. id, w = 44, main = got.class == id, on = function() view.bossAsk(got.back, got.boss, got.mode, id, 1) end })
+			end
+			y = row(p, y, "보기", vs)
+			local function pct(x: number): number
+				return math.floor((tonumber(x) or 0) * 100 + 0.5)
+			end
+			if got.class == nil then
+				-- 판의 숫자(그 주 · 그 보스 · 그 난이도 — 연습도 센다)
+				Ui.text(p, ("도전 %d판 · 격파 %d판(%d%%) · 시간 초과 %d · 포기 %d · 그중 연습 격파 %d"):format(rv.tries, rv.clears, pct(rv.rate), rv.fails, rv.quits, rv.practice), 0, y, w, { color = C.text })
+				y += 14
+				Ui.text(p, ("격파 시간 평균 %s · 가장 빠름 %s · 한 판의 쓰러짐 %s번 · 평균 %s명"):format(BossLog.clock(rv.avg), BossLog.clock(rv.best), ("%.1f"):format(rv.deaths), ("%.1f"):format(rv.party)), 0, y, w, { color = C.text })
+				y += 16
+				local COL = AdminWindow.BOSS_SUM
+				local function cells(yy: number, list, color)
+					for i, text in list do
+						local pad = if i == #COL then 10 else 0 -- (마지막 칸은 왼쪽 맞춤 — 앞 칸의 숫자와 붙지 않게)
+						Ui.text(p, text, COL[i][1] + pad, yy, COL[i][2] - pad, { color = color, align = if i == 1 or i == #COL then "left" else "right" })
+					end
+				end
+				-- 다섯 직업: 기록 수(캐릭터마다 가장 높은 한 줄) · 격파(그 자리에 있던 그 직업의 캐릭터 — 손님도 센다) · DPS · 전투력 · 가장 큰 스킬의 몫
+				cells(y, { "직업", "기록 수", "격파", "평균 DPS", "최고 DPS", "평균 전투력", "가장 큰 스킬" }, C.dim)
+				y += 14
+				for _, id in CLASSES.order do
+					local sm = got.sum[id] or { n = 0, avg = 0, top = 0, pw = 0, per = 0 }
+					local tp = got.top and got.top[id]
+					local skill = if typeof(tp) == "table" then ("%s %d%%"):format(AdminWindow.skillName(tp[1]), pct(tp[2])) else "-"
+					cells(y, { CLASSES.classes[id].name, Format.comma(sm.n), Format.comma((rv.cc and rv.cc[id]) or 0), Format.comma(sm.avg), Format.comma(sm.top), Format.comma(sm.pw), skill }, C.text)
+					y += 14
+				end
+				Ui.line(p, 0, y + 2, w)
+				y += 6
+				-- 격파한 파티의 인원
+				local np = {}
+				for i = 1, BossLog.PARTY do
+					table.insert(np, ("%d명 %d판"):format(i, (rv.np and rv.np[i]) or 0))
+				end
+				Ui.text(p, "격파한 파티", 0, y, 96, { color = C.dim })
+				Ui.text(p, table.concat(np, " · "), 96, y, w - 96, { color = C.text })
+				y += 14
+				-- 쓰러짐이 많은 패턴(2026-11-29 — 그 주 · 그 난이도의 모든 판: 격파 · 시간 초과 · 포기 — 셋까지)
+				local deadly = {}
+				for i, e in rv.dp or {} do
+					local one = ("%s %d"):format(AdminWindow.causeName(got.boss, e[1]), e[2])
+					-- (칸에 드는 만큼만 — 영문의 패턴 이름은 길다: 첫째는 늘 · 셋까지)
+					if i > 3 or (#deadly > 0 and Ui.measure(table.concat(deadly, " · ") .. " · " .. one) > w - 96) then
+						break
+					end
+					table.insert(deadly, one)
+				end
+				Ui.text(p, "쓰러뜨린 패턴", 0, y, 96, { color = C.dim })
+				Ui.text(p, if #deadly > 0 then table.concat(deadly, " · ") else "-", 96, y, w - 96, { color = C.text })
+			else
+				-- 그 직업의 스킬 몫(그 주의 격파 모두 — 보스에게 넣은 피해. 「그 밖」 = 시간 차를 둔 분신 · 독처럼 기술 밖의 타)
+				local parts = {}
+				for _, e in got.sk or {} do
+					table.insert(parts, ("%s %d%%"):format(AdminWindow.skillName(e[1]), pct(e[2])))
+				end
+				Ui.text(p, "스킬의 몫", 0, y, 78, { color = C.dim })
+				Ui.text(p, if #parts > 0 then table.concat(parts, " · ") else "-", 82, y, w - 82, { color = C.text, lines = 2 })
+				y += 28
+				local COL = AdminWindow.BOSS_COL
+				local function cells(yy: number, list, color)
+					for i, text in list do
+						Ui.text(p, text, COL[i][1], yy, COL[i][2], { color = color, align = "right" })
+					end
+				end
+				cells(y, { "Lv", "전투력", "무기★", "방어구★", "각성", "인원", "시간", "DPS", "전투력당" }, C.dim)
+				y += 14
+				local rowsTop = y
+				if #(got.rows or {}) == 0 then
+					Ui.text(p, "이 주에 이 직업의 격파 기록이 없다", 0, y, w, { color = C.off })
+				end
+				for _, r in got.rows or {} do
+					cells(y, { tostring(r.lv or 0), Format.comma(r.pw or 0), tostring(r.ws or 0), tostring(r.as or 0), if r.aw == 1 then "예" else "-", tostring(r.n or 1), BossLog.clock(r.s or 0), Format.comma(r.d or 0), ("%.1f"):format(if (r.pw or 0) > 0 then (r.d or 0) / r.pw else 0) }, if r.p == 1 then C.dim else C.text)
+					y += 14
+				end
+				local py = rowsTop + BossLog.PER * 14 + 2 -- (쪽 줄은 늘 같은 자리)
+				Ui.text(p, ("%d / %d쪽"):format(got.page or 1, got.pages or 1), 0, py + 5, 80, { color = C.dim })
+				Ui.text(p, "흐린 줄 = 연습", 84, py + 5, w - 124 - 88, { color = C.off })
+				Ui.button(p, "이전 쪽", w - 124, py, 60, function()
+					if (got.page or 1) > 1 then
+						view.bossAsk(got.back, got.boss, got.mode, got.class, got.page - 1)
+					end
+				end, { h = 20, font = "small" }).frame.Name = "Do_bossPrev"
+				Ui.button(p, "다음 쪽", w - 60, py, 60, function()
+					if (got.page or 1) < (got.pages or 1) then
+						view.bossAsk(got.back, got.boss, got.mode, got.class, got.page + 1)
+					end
+				end, { h = 20, font = "small" }).frame.Name = "Do_bossNext"
+			end
 		elseif tab == "comp" then
 			-- 겹침 보상 보내기(2026-11-10 사용자: "이미 샀는데 증발된사람들한테 소급적용 해줘야해 이미 날아간사람은 사기를당한거잖아 돈관련된건 철저하게해야해"):
 			--  뽑기 상자에서 가진 것이 나와 윤슬 조각으로 바뀌었던 사람(S386 ~ S393)에게 — 무엇이 겹쳤는지는 저장되지 않아, 받은 사람이 그 상자에서 나온 가진 것을 골라 하나 더 받는다
@@ -840,8 +1254,10 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 			-- 쿠폰 기록 지우기(2026-10-21 사용자: "쿠폰 기록을 초기화해줘 쿠폰등록하는것부터 영상을찍어야해") — 내 계정의 쓴 쿠폰 · 쿠폰 펫 · 쿠폰 탈것을 지운다(서버의 CashServer.resetCoupons)
 			y = row(p, y, "쿠폰", { { text = "쓴 기록 지우기", id = "couponReset", w = 110, on = function() ask("coupons") end } })
 			Ui.text(p, "쓴 쿠폰 기록과 쿠폰으로 받은 펫을 지운다.", 0, y + 4, w, { color = C.off })
-			Ui.text(p, "쿠폰을 처음 넣는 것부터 다시 해 볼 때 — 메뉴 → 「쿠폰」.", 0, y + 18, w, { color = C.off })
-			y += 44
+			-- (2026-11-27: 둘째 줄 「쿠폰을 처음 넣는 것부터 다시 해 볼 때 — 메뉴 → 「쿠폰」.」을 뺐다 — 눈꽃 여정의 칭호 다섯으로 칭호 줄이 늘어 아래 「순위 사슴」이 창 밖으로 밀렸다(시험 30))
+			y += 22
+			-- 직업별 인구(2026-11-21 사용자: "지금 직업별 인구수 말해줘"): 이 판 이후 접속한 캐릭터의 직업마다의 수를 아래 줄에 적는다(서버 world.luau onAdmin "census")
+			y = row(p, y, "인구", { { text = "직업별 인구", id = "census", w = 96, on = function() ask("census") end } })
 			-- 확성기(2026-10-21 사용자: "모든 서버에 확성기로 말할수있나? 어드민기능으로 확성기같은게 필요한데"): 적고 「보내기」(또는 Enter) → 모든 서버의 모두에게
 			--  화면 위 큰 알림 「공지」 + 채팅 알림 글(서버가 글을 거른 뒤 — server/lune/modules/megaphone.luau · 80자까지 · 5초에 한 번)
 			Ui.text(p, "확성기", 0, y + 6, 78, { color = C.dim })
@@ -869,11 +1285,19 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 			-- 2026-10-27: 직업마다의 「가장 앞선 자」 다섯이 더해져 단추가 여덟이 되자 줄이 셋으로 접혀 아래 「순위 사슴」이 창 밖으로 밀렸다(시험 30)
 			--   → 직업 칭호 다섯은 단추 하나(누를 때마다 다음 직업의 것을 받아 단다 — 색을 차례로 본다) · 「모두 빼기」도 같은 줄에
 			local list, firsts = {}, {}
+			-- (2026-11-28: 겨울 이벤트의 칭호(열둘)는 여기서 빼고 「이벤트」 탭의 「물품 모두 받기」로 — 칭호가 셋 더 늘어 「순위 사슴」이 다시 창 밖으로 밀렸다(시험 30))
+			local winterTitle = {}
+			for _, q in require(game:GetService("ReplicatedStorage").shared.lune.data["winter.generated"]).event.titles or {} do
+				winterTitle[q.id] = true
+			end
 			for _, t in TitlesMod.LIST do
-				if t.rule == "classFirst" then
+				if winterTitle[t.id] then
+					continue
+				elseif t.rule == "classFirst" then
 					table.insert(firsts, t)
 				else
-					table.insert(list, { text = t.name, id = "title_" .. t.id, w = 80, on = function() ask("title", t.id) end })
+					-- (2026-11-27: 눈꽃 여정의 칭호 다섯이 더해져 줄이 늘어 「순위 사슴」이 창 밖으로 밀렸다(시험 30) → 칭호 단추는 글에 맞는 폭(그 전 80 고정) — 모두 보이게, 돌려 보기 단추로 묶지 않는다)
+				table.insert(list, { text = t.name, id = "title_" .. t.id, on = function() ask("title", t.id) end })
 				end
 			end
 			if #firsts > 0 then

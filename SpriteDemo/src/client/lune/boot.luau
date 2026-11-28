@@ -18,7 +18,12 @@ do
 		return game:GetService("LocalizationService").RobloxLocaleId
 	end)
 	Lang.set(Lang.pick(if ok then locale else nil, nil))
-	require(script.Parent.Parent.modules.ui.pixelText).SetTranslator(Lang.t)
+	local pixelText = require(script.Parent.Parent.modules.ui.pixelText)
+	pixelText.SetTranslator(Lang.t)
+	-- (2026-11-24 영문) 본문 글씨의 한 줄 글이 칸을 넘으면 작은 글씨로 — 화면의 말이 한국어가 아닐 때만(한국어 화면은 그대로)
+	pixelText.ShrinkWhen = function(): boolean
+		return Lang.code ~= "ko"
+	end
 end
 local Format = require(lune.ui.format)
 local Tags = require(lune.ui.tags)
@@ -70,6 +75,7 @@ local CineView = require(script.Parent.cineView) -- 퀘스트 연출(장면 — 
 local HallStones = require(script.Parent.hallStones) -- 명예의 전당: 비석에 새긴 순위(2026-10-15)
 local Cine = require(lune.cine)
 local Ui = require(script.Parent.ui.ui)
+local RING_SWORD = Color3.fromHex("cfdde6") -- 무니 「가호」에서 칸 둘레에 도는 검 얼굴의 다시 쓰기 띠의 색(2026-11-25 — 제가 정한 것: 민트 = 가호)
 local TutView = require(script.Parent.tutorial) -- 튜토리얼 「달빛 꿈」의 미션 판(2026-10-14)
 local Tutorial = require(lune.sim.tutorial)
 local Kit = require(script.Parent.ui.kit) -- 부품 그림(퀘스트의 자리 위에 뜨는 「!」)
@@ -497,9 +503,15 @@ local function enterScene(key: string, x: number, y: number, room)
 	end
 	Talk.hush() -- 주민의 혼잣말 말풍선(화면 틀의 층에 있어 맵을 지워도 남는다)
 	ChatBubbles.hush() -- 사람들의 채팅 말풍선도
-	DpsMeter.show(scene.dojo == true) -- 개인 연무장이면 피해 측정 판(나가면 지운다)
+	if scene.gboss then
+		-- 길드 보스의 방에 들어섰다(2026-11-24 밤): 시간 제한을 화면 위의 큰 알림으로 먼저 말한다
+		local GB = require(lune.data["guildwar.generated"])
+		pcall(Guide.banner, GB.words.runHead, Format.fill(GB.words.runIn, { n = GB.boss.time }), 7)
+	end
+	DpsMeter.show(scene.dojo == true, scene.gboss == true) -- 개인 연무장이면 피해 측정 판(나가면 지운다)
 	HallStones.leave()
 	require(script.Parent.rankStatues).leave() -- 마을의 랭킹 석상(2026-11-03)
+	require(script.Parent.guildHouse).leave() -- 길드 하우스의 길드 이름 · 들인 가구(2026-11-24 2차)
 	-- 이전 장면의 것을 치운다. 하나를 치우다 오류가 나도 나머지를 마저 치우고 새 장면을 그린다 — 치우기는 이 함수의 맨 앞이라, 여기서 멈추면 새 장면이 통째로 안 그려진다
 	--  (2026-10-13: 이펙트를 치우다 난 오류 하나로 문을 지난 뒤의 화면이 깨졌다 — 캐릭터와 몬스터가 없고 이전 맵이 남았다). 오류는 출력 창에 알린다
 	local function clear(what: string, thing: any, method: string)
@@ -523,19 +535,31 @@ local function enterScene(key: string, x: number, y: number, room)
 	if MUSIC.hidden[key] and state.sceneKey ~= key then
 		Music.sfx("secret3") -- 숨은 방에 들어섰다(징글이 아니라 효과음 — 사용자 2026-10-14: 숨은 방 진입 징글은 없다)
 	end
+	if state.sceneKey ~= key then
+		require(script.Parent.snowFight).leave() -- 마을 눈싸움: 든 눈덩이는 맵을 옮기면 없다(서버와 같이 — 2026-11-28)
+	end
 	state.sceneKey = key
+	if state.navi == "map:" .. tostring(SCENES.base(key)) then
+		state.navi = nil -- 지도에서 고른 장소에 닿았다: 길찾기를 끈다(2026-11-19)
+	end
 	Music.scene(key) -- 그 장면의 배경 음악(같은 곡이면 이어 튼다)
 	state.over = Overlay.layer("Scene", 10)
 	state.view = SceneView.new(Stage.view, key, scene, state.over)
 	HallStones.enter(scene, state.view.root) -- 명예의 전당이면 비석 면에 순위를 새긴다(맵의 층 — 캐릭터 뒤: 2026-10-29 제보)
 	require(script.Parent.rankStatues).enter(state.view) -- 마을의 랭킹 석상(2026-11-03 — 레벨 순위 1 · 2 · 3위를 받침대 위에 돌빛으로)
+	if scene.guild then -- 길드 하우스(2026-11-24 2차): 벽의 길드 이름 · 그 길드가 들인 가구를 그린다(지금 아는 것으로 먼저 · 서버에 다시 물어 맞춘다)
+		require(script.Parent.guildHouse).enter(state.view, scene, state.guild)
+		if state.guildFetch then
+			state.guildFetch()
+		end
+	end
 	state.body = P.newBody(scene)
 	state.body.x, state.body.y = x, y
 	P.unstick(scene, state.body) -- 들어선 자리가 땅 속이면 꺼낸다(2026-10-21)
 	if state.me then
 		state.body.run, state.body.jump = state.me.run or 1, state.me.jump or 1 -- 걸음 · 뛰는 힘의 배수(패시브)는 장면이 바뀌어도 그대로
 	end
-	state.sprite = Sprite.new(state.view.heroLayer, state.who)
+	state.sprite = Sprite.new(state.view.heroLayer, state.who, RideView.Z.me) -- (my band: mount 1 - hero 2 - mount-back 3 · the dash afterimages are 0 = under my mount - 2026-11-24 night)
 	-- 기간 이벤트의 날아다니는 장식(2026-10-29 — 사냥터에서만 · 그 기간에만: eventFly.luau)
 	state.eventFly = state.eventFly or require(script.Parent.eventFly)
 	state.eventFly.enter(state.view, scene)
@@ -545,6 +569,18 @@ local function enterScene(key: string, x: number, y: number, room)
 		Chat.note(text)
 	end
 	state.ambient.enter(state.view, scene)
+	-- 지난 보스 방의 장치 화면(그 방의 보스 · 몬스터 · 장면을 붙들고 있다 — 쓸 때 그 방의 것으로 다시 짓는다 · 2026-11-19)
+	state.lava, state.twin, state.clockView, state.heads, state.seal, state.thief = nil, nil, nil, nil, nil, nil
+	if state.attendLater and not Tutorial.isDream(key) then -- 미뤄 둔 첫날의 출석 창(2026-11-19): 장면이 열리고 3초 뒤 — 그때도 장면 연출 중이면 다음 장면에서
+		task.delay(3, function()
+			if state.attendLater and not Tutorial.isDream(state.sceneKey) and not CineView.active() and not state.dead then
+				state.attendLater = nil
+				if not Windows.isOpen("attend") then
+					pcall(Windows.open, "attend")
+				end
+			end
+		end)
+	end
 	if state.eventTell and not Tutorial.isDream(key) then
 		task.delay(2, function()
 			if state.eventTell and state.eventTell() then
@@ -566,7 +602,7 @@ local function enterScene(key: string, x: number, y: number, room)
 		end
 	end
 	state.sprite:setLook(state.lookOf(state.me and state.me.look)) -- 무기 · 로브 색(염색 — 2026-10-22) · 캐시 무기(2026-10-23)
-	state.ride = RideView.new(state.view.heroLayer, 1, scene) -- 내 펫 · 탈것(영웅의 ZIndex 1 — 탈것 · 펫은 그 뒤, 탈것의 등은 그 앞 · 펫은 이 맵의 땅 위를 걷는다)
+	state.ride = RideView.new(state.view.heroLayer, RideView.Z.me, scene) -- 내 펫 · 탈것(영웅의 ZIndex = RideView.Z.me — 탈것 · 펫은 그 뒤, 탈것의 등은 그 앞 · 펫은 이 맵의 땅 위를 걷는다)
 	state.ride:setPets(state.myPets or {})
 	state.ride:setRide(state.myRide)
 	state.mobs = MobsView.new(state.view.mobLayer, room, state.over)
@@ -596,6 +632,16 @@ local function enterScene(key: string, x: number, y: number, room)
 	state.tagLevel = if state.me then state.me.level else 1
 	state.tagTitle = if state.me then state.me.title or false else false
 	Others.setTitle(state.tag, state.tagTitle) -- 내 이름표 아래의 칭호(2026-10-26)
+	state.tagGuild = if state.me then state.me.gname or false else false
+	Others.setGuild(state.tag, state.tagGuild) -- 내 이름표 아래의 길드 이름(2026-11-24)
+	Chat.setGuild(state.tagGuild ~= false) -- 채팅 창의 「길드」 탭 · 보낼 곳(길드가 있을 때만 — 2026-11-24)
+	ViewOpts.onTags = function() -- 설정의 「이름표 — 칭호 · 길드」를 바꾸면: 내 이름표 · 다른 사람들의 이름표를 다시(2026-11-25)
+		if state.tag then
+			Others.setTitle(state.tag, state.tagTitle)
+			Others.setGuild(state.tag, state.tagGuild)
+		end
+		state.others:retag()
+	end
 	PartyHud.set(state.party, state.myId, key)
 	state.fx = Effects.new(state.view.topLayer, state.over, state.view.heroLayer)
 	state.others.fx = state.fx -- 다른 사람의 대쉬도 같은 효과를 낸다
@@ -604,6 +650,10 @@ local function enterScene(key: string, x: number, y: number, room)
 	end
 	-- 기술의 이펙트: 나와 방의 사람들이 쓰는 기술을 시험 탭과 같은 그림으로 돌린다
 	state.cast = Cast.new(state.view, scene, state.fx, state.mobs)
+	state.cast.onBanner = function(name: string, tone) -- 각성기의 이름(2026-11-14 — client/lune/originBanner.luau)
+		local c = tone and tone.l or 0xffffff
+		require(script.Parent.originBanner).show(name, Color3.fromRGB(bit32.rshift(c, 16) % 256, bit32.rshift(c, 8) % 256, c % 256))
+	end
 	require(script.Parent.runeView).attach(state.cast.fx) -- 룬 · 별똥별 조각을 그 장면의 점 그림판에(2026-11-07)
 	-- 보상의 방이면 보상 상자(2026-10-28 — client/lune/boxView.luau) · 들어서면 위 가운데에 「상자 앞에서 ↑」
 	require(script.Parent.boxView).enter(state.view.mobLayer, state.over, room.box, state.cast)
@@ -715,7 +765,7 @@ local function goScene(want: any)
 		end
 		Curtain.lift()
 		state.portalCalm = os.clock() + 1 -- 막 지나온 문으로 바로 되돌아가지 않게(2026-11-09 — 위 「문 앞에서 ↑」)
-		afterLift() -- 막이 걷히면 맵 이름(2026-10-18) · 경관이 있는 곳이면 경관
+		pcall(afterLift) -- 막이 걷히면 맵 이름(2026-10-18) · 경관이 있는 곳이면 경관
 		sceneRunning = false
 		Input.flush() -- 까만 동안 누른 것은 버린다
 		state.busy = false
@@ -742,6 +792,7 @@ local function startSeg(id: string, seg: number, lv: number?)
 	if def.type == "move" then
 		sk.vx = state.dir * def.speed
 		sk.move = def.dist / def.speed
+		Music.sfx("act_dash_" .. tostring(state.who)) -- 직업마다의 대쉬 소리(2026-11-24 — 사용자가 가져온 소리 · 10-14에 빼신 대쉬 소리가 새 소리로)
 		-- 대쉬의 효과(시험 탭과 같다): 시작할 때 속도선, 가는 동안 잔상(stepSkill)
 		state.fx:streaks(state.body.x, state.body.y, def.speed, state.dir, CLASSES.classes[state.who].tone)
 	else
@@ -755,7 +806,7 @@ end
 
 -- 장치의 셈(sim/kit.luau)에 넘길 내 모습: 직업과 배운 스킬
 local function kitHero()
-	return { class = state.who, skills = if state.me then state.me.skills else {}, chargeCut = if state.me then state.me.chargeCut else 0 } -- chargeCut = 서버가 준 모으는 시간의 몫(전투 호흡)
+	return { class = state.who, skills = if state.me then state.me.skills else {}, kit = if state.me and state.me.kit then state.me.kit else { on = false }, chargeCut = if state.me then state.me.chargeCut else 0 } -- chargeCut = 서버가 준 모으는 시간의 몫(전투 호흡)
 end
 
 -- ---------- 2~4차의 쓰는 스킬(직업 묶음의 그 스킬) ----------
@@ -869,7 +920,7 @@ local function drawSpots()
 	local spots = Quests.spotsIn(state.quests or {}, state.sceneKey)
 	-- 숨은 이야기(2026-10-16 — 그 앞에서 ↑로 읽는다): 아직 안 읽은 것만 「!」가 뜬다(읽은 것도 다시 읽을 수 있다 — 표시 없이)
 	for _, st in Bond.DATA.stories do
-		if st.scene == state.sceneKey then
+		if st.scene == SCENES.base(state.sceneKey) then -- (채널의 방 r2a1#c2도 그 맵의 것 — 2026-11-19)
 			local read = state.bond ~= nil and state.bond.story[st.id] == true
 			table.insert(spots, { story = st.id, x = st.x, y = st.y, up = 30, act = st.act, place = st.name, quiet = read })
 		end
@@ -879,7 +930,7 @@ local function drawSpots()
 		sp.mark.Visible = not sp.quiet
 		sp.mark.Name = "SpotMark"
 		sp.mark.ZIndex = 6
-		sp.tag = Ui.tag(state.over, ("↑ %s"):format(sp.act), Ui.COLOR.accent, 220)
+		sp.tag = Ui.tag(state.over, ("%s %s"):format(Input.upText(), sp.act), Ui.COLOR.accent, 220) -- (「위」 글쇠 — WASD 타입이면 W · 2026-11-24 저녁)
 		sp.tag.Frame.Visible = false
 		table.insert(state.spots, sp)
 	end
@@ -897,7 +948,7 @@ local function drawShards()
 		return
 	end
 	for _, x in Bond.DATA.shards do
-		if x.scene == state.sceneKey and not (state.bond and state.bond.shard[x.id]) then
+		if x.scene == SCENES.base(state.sceneKey) and not (state.bond and state.bond.shard[x.id]) then -- (채널의 방도 — 2026-11-19)
 			local frame = Kit.group(state.view.topLayer, 0, 0, Kit.ICON, Kit.ICON)
 			Kit.icon(frame, "shard_moon", 0, 0)
 			local scale = Instance.new("UIScale")
@@ -952,16 +1003,33 @@ local function trySkill(id: string, action: string?)
 	if skillsLocked() then
 		return
 	end
+	-- 마을 눈싸움(2026-11-28 — client/lune/snowFight.luau): 눈덩이를 든 채 공격 스킬을 누르면 그 기술 대신 던진다(이동기 · 버프는 그대로)
+	do
+		local SF = require(script.Parent.snowFight)
+		if SF.have > 0 and not state.dead and not state.busy and SF.isAttack(id) and SF.throw(state, Net, state.clock) then
+			return
+		end
+	end
 	-- 온오프 사출기: 누르면 켜고 끈다(쓰는 동작이 없다 — 서버가 바꾸고 내 상태로 돌려준다)
 	if KitSim.isToggle(kitHero(), id) then
 		if not state.dead and not state.busy and state.clock - (state.toggleAt or -9) > 0.3 then
 			state.toggleAt = state.clock
 			Net.FireServer("Skill", id, 1, state.body.x, state.body.y, state.dir)
+			-- 화면은 누르는 순간 바꾼다(2026-11-25 사용자 "검, 가호 전환이 너무 딜레이가 심해 바로바로 전환이되어야해 … 가호상태에서 버프쓰고 전환하고 검공격하면 가호공격이 나가버려" —
+			--  그 전: 서버가 돌려준 내 상태(Self)가 올 때까지 옛 모드라 그 사이에 누른 스킬이 옛 얼굴(가호 → 가호 공격)로 나가고 서버는 그것을 버렸다).
+			--  같은 Skill 리모트로 보내므로 서버는 전환을 먼저 받고 다음 스킬을 받는다. 서버의 답이 1.2초 안에 같은 모드로 오지 않으면 서버의 값으로 돌아간다(Self 받는 곳)
+			if state.me and state.me.kit and state.applyKit then
+				local want = not state.me.kit.on
+				state.me.kit.on = want
+				state.togglePend = { on = want, at = state.clock }
+				state.applyKit(state.me)
+			end
 		end
 		return
 	end
 	-- 버프(갱신 · 파티 · 생존 · 극딜 · 공용): 누르면 바로 걸린다 — 쓰는 동작이 없고, 다른 동작 중에도 걸린다. 걸리는 순간의 이펙트는 바로 내고, 버프는 서버가 건다
 	-- 설치 · 소환 가운데 누르면 바로 놓이는 것(화로 · 망령 · 수호령)도 같다 — 태우는 영혼이 모자라면 놓이지 않는다
+	id = KitSim.face(kitHero(), id) -- 무니의 두 얼굴(2026-11-20): 「가호」면 같은 키의 스킬이 그 얼굴(<이름표>_g — 따로 된 스킬 · 따로 도는 다시 쓰기)로 나간다
 	local placed = COMBAT.placed[id]
 	if placed and placed.cast == "instant" and not Buffs.is(id) then
 		local me = state.me
@@ -1036,19 +1104,6 @@ local function trySkill(id: string, action: string?)
 		local airOk = if kdef.air ~= nil then kdef.air else (castDef.type == "mob" or castDef.type == "boss")
 		if not state.body.ground and not state.held and (not airOk or kdef.ground) then -- (용암 거인에게 잡혀 공중에 묶인 동안은 땅에서 쓰는 것도 — 2026-11-10)
 			return
-		end
-		-- 소생: 닿는 거리 안에 쓰러진 파티원이 있을 때만 써진다
-		if castDef.heal and castDef.heal.revive then
-			local found = false
-			for oid, o in state.others.list do
-				-- 레벨 차이는 보지 않는다(서버의 fallenIn = Party.near — 2026-10-24). 2026-10-26 사용자 "버프랑, 힐, 소생 안먹힌다잖아": 화면에만 레벨 차이 20이 남아 있어, 20 넘게 차이 나는 파티원에게는 소생 키가 눌리지도 않았다
-				if o.placed and not o.alive and state.partySet[oid] and math.abs(o.x - state.body.x) <= castDef.heal.reach and math.abs(o.y - state.body.y) <= 80 then
-					found = true
-				end
-			end
-			if not found then
-				return
-			end
 		end
 		if castDef.cd > 0 and not state.noCd(castDef.type) then -- (사신 각성 — 서버 world.luau Kit.noCd와 같다)
 			state.cds[id] = state.clock + castDef.cd
@@ -1167,7 +1222,27 @@ local function stepSkill()
 end
 
 -- ---------- 한 걸음 ----------
+-- 내 자리를 서버에 알린다(바뀌었을 때만 · REPORT초마다). now = 사이를 두지 않고 바로(착지한 장 — 연달아 뛰는 사람은 땅에 한두 장만 머문다).
+--  걸음 함수가 일찍 끝나는 때(대화창 · 장면)에도 부른다(2026-11-19 검토 ⑤ — 뛰어오른 채 대화가 열리면 내려선 자리를 알리지 않아, 서버가 아는 자리가 공중에 남았다)
+state.reportMove = function(body, now: boolean?)
+	state.reportT += STEP
+	-- (실제 시간으로도 0.08초 사이를 둔다 — 화면이 멈췄다가 밀린 걸음을 한꺼번에 따라잡을 때 한 장면에 여러 번 보내 서버의 빈도 제한(초당 20)을 넘지 않게)
+	if now or (state.reportT >= REPORT and os.clock() - (state.reportClock or -9) >= 0.08) then
+		state.reportClock = os.clock()
+		state.reportT = 0
+		local x, y = math.floor(body.x * 10 + 0.5) / 10, math.floor(body.y * 10 + 0.5) / 10
+		if x ~= state.sentX or y ~= state.sentY or state.dir ~= state.sentDir then
+			state.sentX, state.sentY, state.sentDir = x, y, state.dir
+			Net.FireServer("Move", x, y, state.dir, state.sceneKey) -- 어느 맵의 자리인가(2026-10-21 — 서버는 다른 맵의 늦은 보고를 받지 않는다)
+		end
+	end
+end
+
 local function step()
+	if state.flushNext then -- 대화창이 방금 닫혔다: 그 사이에 적힌 키를 버린다(2026-11-19 검토 ⑤)
+		state.flushNext = nil
+		Input.flush()
+	end
 	local scene = SCENES.scenes[state.sceneKey]
 	local body = state.body
 	state.clock += STEP
@@ -1198,6 +1273,7 @@ local function step()
 			CineView.input("next")
 		end
 		P.step(scene, body, { mx = 0 }, STEP)
+		state.reportMove(body, false)
 		return
 	end
 
@@ -1225,6 +1301,7 @@ local function step()
 			Talk.next(Talk.npc)
 		end
 		P.step(scene, body, { mx = 0 }, STEP)
+		state.reportMove(body, false)
 		return
 	end
 	-- 퀘스트를 돌려준 자리에서 그 주민이 줄 것이 또 있으면 말을 잇는다(서버가 끝냈다고 알려 온 뒤에) — 끝내고 그대로 다음 것을 받는다
@@ -1300,6 +1377,11 @@ local function step()
 			Music.sfx("secret4")
 			return
 		end
+		if portal and Tutorial.isDream(state.sceneKey) and state.me and state.me.tut and not Tutorial.canExit(state.me.tut) then
+			-- (2026-11-19 새 플레이어 조사: 샛별 · 수련 인형을 지나쳐 오른쪽 끝의 문에서 ↑를 누르면 서버가 받아 주지 않아 화면이 까맣게 닫혔다 열리기만 했다 — 까닭이 없었다)
+			Guide.toast("꿈의 미션을 모두 마치면 문이 열린다", "bad")
+			return
+		end
 		if portal then
 			-- 서버에 묻는 것과 막을 치는 것을 같이 시작한다(막이 다 덮일 즈음 대답이 와 있다). 서버가 받아 주지 않으면 그 자리에서 막만 다시 걷힌다
 			local from = state.sceneKey
@@ -1354,6 +1436,11 @@ local function step()
 		-- 닫힌 던전의 문 앞(그 퀘스트를 끝내기 전 — 2026-10-21): 「수정 문이 굳게 닫혀 있다」와 누구에게 들으면 되는지
 		for _, p in scene.portals do
 			if p.weekly and math.abs(p.x - body.x) <= 40 and math.abs(p.y - body.y) <= 40 and not Quests.portalOpen(state.quests, p) then
+				-- 공개하지 않는 보스의 문(2026-11-19 사용자: "용암거인 이후로 개발한 수문,종지기, 묵은용, 첫용 등은 공개되어서는 안되고" — 보스의 dev): 관리자가 아니면 아무 말도 띄우지 않는다(문이 있다는 것도 알리지 않는다)
+				local wb = require(lune.sim.weekly).boss(p.weekly)
+				if wb and wb.dev and not (state.me and state.me.admin ~= nil) then
+					return
+				end
 				-- 닫힌 보스의 문(그 보스 퀘스트를 끝내기 전 — 2026-10-24)
 				if state.fx then
 					local WW = require(lune.sim.weekly).DATA.words
@@ -1415,6 +1502,8 @@ local function step()
 		Windows.close("rift") -- 토벌 창도(2026-10-18 검토: 「입장」 뒤 토벌의 방 안에서도 열려 있었다)
 		Windows.close("dungeon") -- 던전 창도(2026-10-21 — 문에서 멀어지면 · 들어가면)
 		Windows.close("weekly") -- 보스 창도(2026-10-24)
+		Windows.close("coinshop") -- 숯돌의 화로 · 명예의 전당의 순위판도(2026-11-19 검토 ③ — 걸어 나가거나 문을 지나도 창이 남았다)
+		Windows.close("hall")
 	end
 	-- 말하던 주민에게서 멀어지면 대화가 닫힌다
 	if Talk.npc and math.abs(Talk.npc.x - body.x) > 44 then
@@ -1473,10 +1562,15 @@ local function step()
 				wait = SD.item
 			end
 		elseif id then
-			local before = state.cds[id]
-			trySkill(id)
-			if state.cds[id] ~= before then
-				wait = SD.ok
+			-- (2026-11-25 mooni's two faces: the face of the current mode goes out - an entry this mode cannot cast as a buff (its Blade face is an attack) is skipped, never swung)
+			local kh = kitHero()
+			local use = state.Seq.useNow(kh, state.Seq.base(id), KitSim.grace(kh))
+			if use then
+				local before = state.cds[use]
+				trySkill(state.Seq.base(id))
+				if state.cds[use] ~= before then
+					wait = SD.ok
+				end
 			end
 		end
 		sr.i += 1
@@ -1501,10 +1595,12 @@ local function step()
 	-- 줍기: 누르고 있으면 가까운 것부터 차례로
 	state.pickT -= STEP
 	if Input.held("pickup") and state.pickT <= 0 then
-		local id = state.fx:dropNear(body.x, body.y, RULES.pickup)
+		local id = state.fx:dropNear(body.x, body.y, RULES.pickup, state.myId)
 		if id then
 			Net.FireServer("Pickup", id)
 			state.pickT = 0.15
+		elseif require(script.Parent.snowFight).scoop(state, Net, state.clock) then
+			state.pickT = 0.1 -- 마을 눈싸움(2026-11-28): 떨어진 것이 없으면 눈을 뭉친다(겨울 이벤트 동안의 마을 · 누르고 있으면 차례로)
 		end
 	end
 
@@ -1600,7 +1696,18 @@ local function step()
 		end
 	end
 	local airWas = body.air or 0
+	-- 뛰고 내려서는 소리(2026-11-24 — Music.moveSound): 이 걸음의 앞뒤를 견준다
+	local moveWas = { ground = body.ground == true, y = body.y, air = airWas }
+	local jumpAsk = input.jump == true
+	local dropAsk = jumpAsk and input.down == true and body.ground == true and P.onPlatform(scene, body) == true
 	P.step(scene, body, input, STEP)
+	do
+		local key, takeoff = Music.moveSound(moveWas, { ground = body.ground == true, y = body.y, air = body.air or 0 }, jumpAsk, dropAsk, state.takeoffY)
+		state.takeoffY = takeoff
+		if key and body.climb == nil then
+			Music.sfx(key)
+		end
+	end
 	if state.held then -- 용암 거인에게 잡혔다(2026-11-04 — lavaView의 hold): 쥔 주먹의 자리에 묶인다(놓이거나 시간이 다 되면 풀린다)
 		--  2026-11-10 사용자 "노말 붙잡는 패턴에서 붙잡히고나서 평타기 빼고 다른스킬이 안나가": 전에는 쓰던 기술을 매 장 끊어 2~4차 스킬이 나가지 못했다(평타만 — 누르는 순간 서버가 친다).
 		--   이제 묶인 자리에서 모든 스킬을 쓴다(오른팔을 쳐서 스스로 빠져나오는 데도 보탠다 — 서버는 잡힌 동안에도 스킬을 받는다 · 몸은 주먹의 자리 그대로)
@@ -1627,21 +1734,17 @@ local function step()
 		state.clipT += STEP -- 사다리 위에서 멈춰 있으면 오르기 동작도 그 장에서 멈춘다
 	end
 
-	-- 내 자리를 서버에 알린다(바뀌었을 때만)
-	state.reportT += STEP
-	-- (실제 시간으로도 0.08초 사이를 둔다 — 화면이 멈췄다가 밀린 걸음을 한꺼번에 따라잡을 때 한 장면에 여러 번 보내 서버의 빈도 제한(초당 20)을 넘었다: 2026-10-21 오류 보고 'Move')
-	if state.reportT >= REPORT and os.clock() - (state.reportClock or -9) >= 0.08 then
-		state.reportClock = os.clock()
-		state.reportT = 0
-		local x, y = math.floor(body.x * 10 + 0.5) / 10, math.floor(body.y * 10 + 0.5) / 10
-		if x ~= state.sentX or y ~= state.sentY or state.dir ~= state.sentDir then
-			state.sentX, state.sentY, state.sentDir = x, y, state.dir
-			Net.FireServer("Move", x, y, state.dir, state.sceneKey) -- 어느 맵의 자리인가(2026-10-21 — 서버는 다른 맵의 늦은 보고를 받지 않는다)
-		end
-	end
+	-- 내 자리를 서버에 알린다(바뀌었을 때만 — state.reportMove) · 착지한 그 장에는 사이를 두지 않고 바로(서버의 공중 검사 World.hoverStep이 「땅을 디딘 보고」를 본다 — 2026-11-19 검토 ⑤)
+	local landed = body.ground == true and state.wasGround == false
+	state.wasGround = body.ground == true
+	state.reportMove(body, landed)
 end
 
 local paintBuffs: () -> () -- 버프 자리를 그린다(아래에서 짓는다)
+-- 안 읽은 공지가 있는가(2026-11-14 — 메뉴 → 「공지」 · ui/noticeWindow.luau): 「메뉴」 · 「전체」 · 묶음 판의 「공지」 칸에 노란 점
+local function noticeUnread(): boolean
+	return require(script.Parent.ui.noticeWindow).unread(ViewOpts.notice)
+end
 -- 폰의 「메뉴」 단추의 점(2026-10-18): 받을 출석 · 업적 · 모험의 서(state.moreMark)에 더해 — 폰에서는 가방 · 경매 단추가 「메뉴」 안에 있어 그 점(가방이 가득 참 · 팔림)도 여기에 모은다
 local function phoneMark()
 	Touch.markMenu(state.moreMark == true or Hud.marks.bag == true or Hud.marks.auction == true)
@@ -1726,6 +1829,12 @@ local function closeMenus()
 	end
 	if Touch.arranging then
 		Touch.arrange(false)
+	end
+	do -- 「화면 배치」 중이면 저장하고 끝낸다(2026-11-19 검토 ③ — 민트 덮개와 위의 띠가 대화창 · 장면 위에 남아 건너뛰기 단추를 가렸다)
+		local Arrange = require(script.Parent.ui.arrange)
+		if Arrange.active then
+			Arrange.close(true)
+		end
 	end
 end
 
@@ -1883,7 +1992,7 @@ local function draw(dt: number)
 	require(script.Parent.rankStatues).update()
 	-- 스마트폰의 상호작용 단추가 지금 할 일: 떨어진 물건 → 문 → 주민의 차례로 가까운 것
 	if Touch.on then
-		Touch.setAct(if state.dead then nil elseif require(script.Parent.runeView).ready(body.x, body.y) then "rune" elseif state.fx and state.fx:dropNear(body.x, body.y, RULES.pickup) then "pickup" elseif require(script.Parent.boxView).near(body.x, body.y) then "chest" elseif state.view:portalNear(body.x, body.y) or state.view:warpNear(body.x, body.y) then "portal" elseif nearSpot(body.x, body.y) or require(script.Parent.runeView).near(body.x, body.y) then "spot" elseif state.view:npcNear(body.x, body.y) then "npc" elseif SCENES.scenes[state.sceneKey].vista and SCENES.scenes[state.sceneKey].vista.x and math.abs(body.x - SCENES.scenes[state.sceneKey].vista.x) <= 40 then "vista" else nil)
+		Touch.setAct(if state.dead then nil elseif require(script.Parent.runeView).ready(body.x, body.y) then "rune" elseif state.fx and state.fx:dropNear(body.x, body.y, RULES.pickup, state.myId) then "pickup" elseif require(script.Parent.boxView).near(body.x, body.y) then "chest" elseif state.view:portalNear(body.x, body.y) or state.view:warpNear(body.x, body.y) then "portal" elseif nearSpot(body.x, body.y) or require(script.Parent.runeView).near(body.x, body.y) then "spot" elseif state.view:npcNear(body.x, body.y) then "npc" elseif SCENES.scenes[state.sceneKey].vista and SCENES.scenes[state.sceneKey].vista.x and math.abs(body.x - SCENES.scenes[state.sceneKey].vista.x) <= 40 then "vista" elseif require(script.Parent.snowFight).can(state.sceneKey) then "snow" else nil) -- (snow = 마을 눈싸움의 「눈 줍기」 — 곁에 아무것도 없을 때 · 2026-11-28)
 	end
 	state.mobs:update(if held then state.holdNow else state.now) -- 멈칫하는 동안은 몬스터의 그림도 멈춘 순간 그대로(하얗게 번쩍인 채)
 	require(script.Parent.boxView).update(state.now, dt, body) -- 보상의 방의 상자(2026-10-28)
@@ -1899,15 +2008,22 @@ local function draw(dt: number)
 		local KC = require(lune.kits.common)
 		local TG = Layout.TAG
 		KC.GAUGE_TITLED = math.ceil((TG.down + Ui.M.small + TG.plate.padY + Ui.TAG_TITLE_GAP + Ui.M.small + 3) / math.max(0.1, Stage.ratio)) + 1
+		KC.GAUGE_LINE = math.ceil((Ui.M.small + Ui.TAG_GUILD_GAP) / math.max(0.1, Stage.ratio)) -- 이름표 아래의 줄 하나(길드 이름 — 2026-11-24)
 		if state.actor then
-			state.actor.g.titled = state.tagTitle ~= nil and state.tagTitle ~= false
+			local t, gd = state.tagTitle ~= nil and state.tagTitle ~= false, state.tagGuild ~= nil and state.tagGuild ~= false
+			local tt, gg = t and ViewOpts.tagTitle, gd and ViewOpts.tagGuild -- (설정에서 끈 줄은 없다 — 2026-11-25)
+			state.actor.g.titled = tt or gg
+			state.actor.g.tagLines = (if tt then 1 else 0) + (if gg then 1 else 0)
 		end
 	end
 	for id, o in state.others.list do
 		if o.placed then
 			local a = cast:actor(id, o.class, false)
 			a.x, a.y, a.dir = o.x, o.y, o.dir
-			a.g.titled = o.title ~= nil and o.title ~= false -- (그 사람이 단 칭호 — 게이지를 칭호 줄 밑으로)
+			local tt = ViewOpts.tagTitle and o.title ~= nil and o.title ~= false -- (그 사람이 단 칭호 · 길드 이름 — 게이지를 그 줄들 밑으로 · 설정에서 끈 줄은 없다 2026-11-25)
+			local gg = ViewOpts.tagGuild and o.guild ~= nil and o.guild ~= false
+			a.g.titled = tt or gg
+			a.g.tagLines = (if tt then 1 else 0) + (if gg then 1 else 0)
 			-- 그 사람의 몸에도 버프가 입히는 모습을 그린다(분신 · 윤곽은 그 사람의 지금 동작을 따라 그린다). 비석이 선 사람은 몸을 그리지 않는다
 			if o.clip and not o.fallen then
 				a.pose = { clip = o.clip, f = o.frame - 1 }
@@ -1967,26 +2083,57 @@ local function draw(dt: number)
 		end
 	end
 	-- 스킬 칸: 다시 쓰기까지 남은 시간
+	--  무니(2026-11-25 — 2026-11-25 사용자 "검상태이면 검스킬들은 원래대로 쿨타임표기가되고, 그 검스킬에 해당되는 가호스킬의 쿨타임은 주변테두리에 민트색 쿨타임이 돌게 … pc, 모바일 전부"): 칸에는 지금 모드의 얼굴 · 둘레의 띠(PC) · 점 고리(폰)에는 다른 모드의 얼굴.
+	--  「가호」면 얼굴이 있는 스킬은 아래 무니 칸에서만 적는다(그 전: 한 장에 검 · 가호의 값을 차례로 적어 「다 됐다」의 하얀 번쩍임이 매 장 다시 켜졌다)
+	local mooni = state.who == "mooni" and state.me ~= nil and COMBAT.faceBase ~= nil
+	local graceNow = mooni and KitSim.grace(kitHero())
+	local faced = if graceNow then (COMBAT.faceOf or {}) else {}
+	local skCd = {}
 	for _, sk in mySkills do
-		Hud.setCooldown(sk.id, (state.cds[sk.id] or 0) - state.clock, sk.cd)
-		Touch.setCooldown(sk.id, (state.cds[sk.id] or 0) - state.clock, sk.cd)
+		skCd[sk.id] = sk.cd
+		if not faced[sk.id] then
+			Hud.setCooldown(sk.id, (state.cds[sk.id] or 0) - state.clock, sk.cd)
+			Touch.setCooldown(sk.id, (state.cds[sk.id] or 0) - state.clock, sk.cd)
+		end
 	end
 	for id, def in COMBAT.placed do
-		if def.cd > 0 and def.cast == "instant" and def.who == state.who and not Buffs.is(id) then
+		if def.cd > 0 and def.cast == "instant" and def.who == state.who and not Buffs.is(id) and not faced[id] then
 			Hud.setCooldown(id, (state.cds[id] or 0) - state.clock, def.cd)
 			Touch.setCooldown(id, (state.cds[id] or 0) - state.clock, def.cd)
 		end
 	end
 	for id, def in Buffs.data do
-		if def.cd > 0 and def.cast ~= "seg" and (def.who == "all" or def.who == state.who) then
+		if def.cd > 0 and def.cast ~= "seg" and (def.who == "all" or def.who == state.who) and not faced[id] then
 			Hud.setCooldown(id, (state.cds[id] or 0) - state.clock, def.cd)
 			Touch.setCooldown(id, (state.cds[id] or 0) - state.clock, def.cd)
 		end
 	end
 	for id, def in COMBAT.cast do
-		if def.cd >= 1 and def.who == state.who then
+		if def.cd >= 1 and def.who == state.who and not faced[id] then
 			Hud.setCooldown(id, (state.cds[id] or 0) - state.clock, def.cd)
 			Touch.setCooldown(id, (state.cds[id] or 0) - state.clock, def.cd)
+		end
+	end
+	-- 무니: 「가호」면 칸에 가호 얼굴의 다시 쓰기 + 띠에 검 얼굴(옅은 쇳빛) · 「검」이면 칸은 위에서 적은 검 얼굴 + 띠에 가호 얼굴(민트)
+	--  (띠의 색: 가호 = 민트(사용자가 말한 색) · 검 = 옅은 쇳빛 #cfdde6 — 제가 정한 것)
+	if mooni then
+		local defOf = function(id)
+			return COMBAT.cast[id] or Buffs.data[id] or COMBAT.placed[id]
+		end
+		for face, base in COMBAT.faceBase do
+			local fdef, bdef = defOf(face), defOf(base)
+			local ftotal = math.max(fdef and fdef.cd or 0, 0.5)
+			local btotal = math.max((bdef and bdef.cd) or skCd[base] or 0, 0.5)
+			local fr, br = (state.cds[face] or 0) - state.clock, (state.cds[base] or 0) - state.clock
+			if graceNow then
+				Hud.setCooldown(base, fr, ftotal)
+				Touch.setCooldown(base, fr, ftotal)
+				Hud.setRing(base, br, btotal, RING_SWORD)
+				Touch.setRing(base, br, btotal, RING_SWORD)
+			else
+				Hud.setRing(base, fr, ftotal, Ui.COLOR.accent)
+				Touch.setRing(base, fr, ftotal, Ui.COLOR.accent)
+			end
 		end
 	end
 	-- 스킬 시퀀스의 칸(2026-10-30 — 메이플): 넣은 스킬 가운데 다시 쓰기까지 가장 오래 남은 것(버프 시퀀스의 칸에는 보이지 않는다)
@@ -2011,7 +2158,7 @@ local function draw(dt: number)
 	end
 	-- 강화된 스킬이 빛난다(2026-11-04 사용자 "강화된 스킬들은 퀵슬롯에서 빛나는거야" — 살라맨더: 열기가 가득하면 사냥기 · 보스기의 칸 · 묶음의 ready · 폰은 칸 단추의 테두리)
 	--  리퍼(2026-11-09 사용자 "사신화를 쓸 수 있을 풀게이지가 되었을때 시각적으로 보여야하고"): 사신 게이지가 가득하면 사신화의 칸(묶음의 formReady · glowOf)
-	Hud.setGlow(state.actor ~= nil and state.actor.kit ~= nil and ((state.actor.kit.ready ~= nil and state.actor.kit.ready(state.actor.g) == true) or (state.actor.kit.formReady ~= nil and state.actor.kit.formReady(state.actor.g) == true)), Cast.tone(CLASSES.classes[state.who].tone).n)
+	Hud.setGlow(state.actor ~= nil and state.actor.kit ~= nil and ((state.actor.kit.ready ~= nil and state.actor.kit.ready(state.actor.g) == true) or (state.actor.kit.formReady ~= nil and state.actor.kit.formReady(state.actor.g) == true) or (state.actor.kit.haloReady ~= nil and state.actor.kit.haloReady(state.actor.g) == true)), Cast.tone(CLASSES.classes[state.who].tone).n)
 	Touch.setGlow(Hud.glowOn, Hud.glowColor, Hud.glowK)
 	paintBuffs()
 	if not state.skill or state.dead then
@@ -2052,6 +2199,7 @@ end
 
 -- 장치의 모습을 화면에 옮긴다(내 상태가 올 때마다): 걸음 · 뛰는 힘의 배수 · 켜 둔 사출기의 칸 · 버프 자리(켜 둔 사출기) · 영혼과 열기(직업 묶음이 그린다)
 local function applyKit(me)
+	state.applyKit = applyKit -- (trySkill의 온오프가 누르는 순간 부른다 — 2026-11-25)
 	local kit = me.kit
 	if not kit or not state.who then
 		return -- 아직 직업을 고르기 전
@@ -2066,6 +2214,46 @@ local function applyKit(me)
 	end
 	if kit.on and not state.kitOn and state.cast then
 		state.cast:toggled(state.actor) -- 사출기를 켜는 순간: 발밑의 작은 기운(시험 탭과 같다)
+	end
+	-- 무니의 모드가 바뀌었다(2026-11-19 리마스터 — 공방 ui.js BUFFTIP.mode): 머리 위에 「검 — 딜러」 · 「가호 — 힐러」(어느 모드인지 헷갈리지 않게 — 메이플 비숍의 불만: 힐을 누른다는 것이 공격이 나간다)
+	if state.who == "mooni" and state.kitOn ~= nil and state.kitOn ~= kit.on and state.fx and state.body and me.skills and (me.skills[k.toggle.id] or 0) > 0 then
+		state.fx:float(if kit.on then UI_DATA.buffTip.mode.toSword else UI_DATA.buffTip.mode.toGrace, state.body.x, state.body.y - 46, Effects.MINT, 1.6)
+		if not kit.on and state.cast then
+			state.cast:toggled(state.actor) -- (가호로 바꿀 때도 발밑의 기운)
+		end
+	end
+	if state.who == "mooni" then
+		-- 달의 위상(「검」의 찬 칸 — 묶음이 몸 둘레의 수정으로 그린다) · 모드가 바뀌면 스킬 칸의 그림과 설명도 바뀐다
+		if state.actor and state.actor.g then
+			state.actor.g.s.orbs = kit.phase or 0
+			-- 달무리(「가호」 — 2026-11-21): 머리 위의 찬 칸 · 찰 때의 작은 빛 · 터뜨릴 때 치솟는 기운
+			local was, now = state.actor.g.s.halo or 0, kit.halo or 0
+			state.actor.g.s.halo = now
+			if now ~= was and state.body and ViewOpts.fx and not kit.on then
+				pcall(function()
+					local g = state.actor.g
+					-- (2026-11-23 버블: 값 = 게이지의 점수 — 버블이 하나 생길 때 빛이 오르고(셋째는 크게) · 쓰면 기운이 치솟는다. 게이지가 조금 찰 때는 그림 없음)
+					local cell = COMBAT.kit.mooni.halo.cell
+					local bw, bn = math.floor(was / cell), math.floor(now / cell)
+					if now < was then
+						g.play("mg_flare", "play", state.body.x, state.body.y, 1, {})
+					elseif bn > bw then
+						g.fx.rise(state.body.x, state.body.y, if bn >= 3 then 8 else 4, g.tone, { w = 16, life = 0.6 })
+						g.fx.ring(state.body.x, state.body.y - 40, 3, 14, g.tone, { squash = 0.5, back = false, life = 0.25 })
+					end
+				end)
+			end
+		end
+		if state.kitOn ~= nil and state.kitOn ~= kit.on then
+			if state.actor and state.body and ViewOpts.fx then
+				pcall(function()
+					state.actor.g.play("mg_flare", "play", state.body.x, state.body.y, 1, {}) -- 모드를 바꾸는 순간: 발밑에서 머리 위까지 치솟는 기운
+				end)
+			end
+			if state.drawKeyHints then
+				task.defer(state.drawKeyHints)
+			end
+		end
 	end
 	state.kitOn = kit.on
 	Hud.setActive(active)
@@ -2103,6 +2291,15 @@ for _, c in CLASSES.classes do
 			skillInfo[sk.id] = sk
 		end
 	end
+end
+-- 무니의 「가호」의 얼굴(2026-11-20 — 공방 design/jobs.js의 faces): 따로 된 이름표의 이름 · 갈래 · 글 · 스킬 칸에 지금 보일 이름표(「가호」면 그 얼굴)
+for _, c in CLASSES.classes do
+	for _, face in c.faces or {} do
+		skillInfo[face.id] = face
+	end
+end
+Quick.show = function(what: string): string
+	return if state.who == "mooni" and state.me then KitSim.face(kitHero(), what) else what
 end
 local function leftText(s: number): string
 	local t = if s >= 60 then Format.fill(BUFFTIP.min, { m = math.ceil(s / 60) }) else Format.fill(BUFFTIP.sec, { s = math.ceil(s) })
@@ -2152,10 +2349,12 @@ Hud.slotTipOf = function(what: string)
 		end
 		return { kind = "sub", title = state.Seq.name(seqKind, seqK), tag = "", lines = { if #names > 0 then table.concat(names, " → ") else state.Seq.DATA.empty } }
 	end
-	local sk = skillInfo[what]
+	local shown = Quick.show(what) -- (무니의 「가호」: 그 칸의 스킬의 얼굴)
+	local sk = skillInfo[shown] or skillInfo[what]
 	if not sk then
 		return nil
 	end
+	what = if skillInfo[shown] then shown else what
 	local lv = state.me and state.me.skills and state.me.skills[what] or 0
 	local typeName = CLASSES.types and CLASSES.types[sk.type] or ""
 	-- 효과 줄은 그 레벨의 효과가 있을 때만(배우지 않았으면 effectOf가 설명을 돌려줘 같은 글이 두 줄 나왔다 — 2026-10-18 검토)
@@ -2172,7 +2371,12 @@ paintBuffs = function()
 	end
 	local k = KitSim.data[state.who]
 	local list = {}
-	if me.kit.on then
+	if state.who == "mooni" and (me.skills[k.toggle.id] or 0) > 0 then
+		-- 무니의 모드(2026-11-19 리마스터): 사출기를 배웠으면 버프 줄의 맨 앞 칸에 늘 — 칸 아래에 「검」 · 「가호」
+		local M = BUFFTIP.mode
+		table.insert(list, { pic = "skill_" .. k.toggle.id, text = if me.kit.on then M.sword else M.grace, tip = { kind = "sub", title = nameOf(k.toggle.id), tag = if me.kit.on then M.swordTag else M.graceTag,
+			lines = if me.kit.on then { effectOf(k.toggle.id), M.swordLine } else { M.graceFx, M.graceLine } } })
+	elseif me.kit.on then
 		table.insert(list, { pic = "skill_" .. k.toggle.id, text = "", tip = { kind = "sub", title = nameOf(k.toggle.id), tag = BUFFTIP.on, lines = { effectOf(k.toggle.id), BUFFTIP.onLine } } })
 	end
 	local passed = state.now - (state.buffAt or state.now)
@@ -2182,10 +2386,16 @@ paintBuffs = function()
 		if left > 0 and gb and gb.gim then
 			-- 보스 기믹이 건 버프(2026-10-28 불씨 도둑 두목의 「화롯골의 불씨」 — 스킬이 아니다): 그 그림 · 이름 · 겹친 수
 			local pow = b.pow or 1
-			local eff = Format.fill(gb.text, { p = math.floor((gb.fx.dmg or 0) * pow * 100 + 0.5), n = pow })
-			table.insert(list, { pic = gb.icon, text = tostring(math.ceil(left)), hot = left < 5, tip = { kind = "sub", title = gb.name, tag = "", lines = { eff, leftText(left) } } })
+			local pv: any = math.floor((gb.fx.dmg or gb.fx.cut or 0) * pow * 100 + 0.5)
+			if gb.fx.crit or (gb.fx.dmg and gb.dur >= 600) then
+				-- (2026-11-24) guild skills: the value has decimals (0.75% / 0.5% per point) - two places, trailing zeros cut
+				local raw = if gb.fx.crit then gb.fx.crit * pow else gb.fx.dmg * pow * 100
+				pv = (string.gsub(string.gsub(("%.2f"):format(raw), "0+$", ""), "%.$", ""))
+			end
+			local eff = Format.fill(gb.text, { p = pv, n = pow }) -- (cut = 받는 피해 − — 2026-11-21 무니의 만월의 보호)
+			table.insert(list, { pic = gb.icon, text = if left >= 60 and BUFFTIP.min then Format.fill(BUFFTIP.min, { m = math.ceil(left / 60) }) else tostring(math.ceil(left)), hot = left < 5, tip = { kind = "sub", title = gb.name, tag = "", lines = { eff, leftText(left) } } })
 		elseif left > 0 then
-			table.insert(list, { pic = "skill_" .. b.id, text = tostring(math.ceil(left)), hot = left < 5, tip = { kind = "sub", title = nameOf(b.id), tag = "", lines = { effectOf(b.id), leftText(left) } } })
+			table.insert(list, { pic = Quick.skillPic(b.id), text = tostring(math.ceil(left)), hot = left < 5, tip = { kind = "sub", title = nameOf(b.id), tag = "", lines = { effectOf(b.id), leftText(left) } } })
 		end
 	end
 	-- 열기(살라맨더): 발밑의 막대(직업 묶음이 그린다)는 이름표에 가려 잘 보이지 않는다 — 버프 자리에 값을 같이 적는다(달아오르면 노랑)
@@ -2213,18 +2423,15 @@ paintBuffs = function()
 	if expLeft > 0 and BUFFTIP.exp then
 		table.insert(list, { pic = "buff_exp", text = if expLeft >= 60 then ("%d분"):format(math.ceil(expLeft / 60)) else tostring(math.ceil(expLeft)), tip = { kind = "none", title = BUFFTIP.exp.title, tag = "", lines = { BUFFTIP.exp.text, leftText(expLeft), BUFFTIP.exp.hint } } })
 	end
-	-- 룬의 힘 · 룬의 가호(2026-11-07 — runeView.luau): 해방한 뒤 경험치 +100% 3분 · 15분 동안 다른 맵의 저주를 받지 않는다
+	-- 룬의 힘(2026-11-07 — runeView.luau): 해방한 뒤 경험치 +100% 3분 (가호는 없어졌다 — 2026-11-16: 룬이 사람마다 자기 룬이라 남의 룬의 저주가 없다)
 	do
 		local RV = require(script.Parent.runeView)
 		local RW = require(lune.data["rune.generated"]).rune
-		local power, guard = RV.buffLeft(), RV.guardLeft()
+		local power = RV.buffLeft()
 		if power > 0 then
 			table.insert(list, { pic = "buff_exp", text = if power >= 60 then ("%d분"):format(math.ceil(power / 60)) else tostring(math.ceil(power)), tip = { kind = "main", title = RW.words.buffTitle, tag = "", lines = { Format.fill(RW.words.buffTip, { p = math.floor(RW.buff.xp * 100 + 0.5) }), leftText(power) } } })
 		end
-		if guard > 0 then
-			table.insert(list, { pic = "yunseul", text = if guard >= 60 then ("%d분"):format(math.ceil(guard / 60)) else tostring(math.ceil(guard)), tip = { kind = "main", title = RW.words.guard, tag = "", lines = { RW.words.guardTip, leftText(guard) } } })
-		end
-		-- 룬의 저주(2026-11-10 — 내게 붙어 다닌다: 맵을 옮겨도 · 다시 접속해도 남는다 · 룬을 해방하면 풀린다): 해골 그림 · 단계 · 빨갛게
+		-- 룬의 저주(2026-11-10 — 내게 붙어 다닌다: 맵을 옮겨도 · 다시 접속해도 남는다 · 내 룬을 해방하면 풀린다): 해골 그림 · 단계 · 빨갛게
 		local cs = RV.curse()
 		if cs > 0 and RW.words.curseTitle then
 			local pct = math.floor((RW.curse.cut[cs] or 0) * 100 + 0.5)
@@ -2262,7 +2469,19 @@ local function listen()
 	local myId = Players.LocalPlayer.UserId
 	Net.OnClient("Self", function(me)
 		local jobWas = state.me and state.me.job
+		-- 누르는 순간 바꾼 모드(trySkill의 온오프)를 서버가 아직 반영하기 전에 보낸 내 상태가 되돌리지 않게: 1.2초 안에는 화면의 모드를 지킨다(2026-11-25 사용자 "검, 가호 전환이 너무 딜레이가 심해 바로바로 전환이되어야해 … 가호상태에서 버프쓰고 전환하고 검공격하면 가호공격이 나가버려")
+		local pend = state.togglePend
+		if pend and me.kit then
+			if me.kit.on == pend.on then
+				state.togglePend = nil
+			elseif state.clock - pend.at < 1.2 then
+				me.kit.on = pend.on
+			else
+				state.togglePend = nil -- (서버가 받지 않았다 — 서버의 값으로)
+			end
+		end
 		state.me = me
+		KitSim.faceSkills(me.skills) -- 무니의 「가호」의 얼굴(<이름표>_g)을 그 스킬의 레벨로 읽는다(2026-11-20)
 		if state.sprite then
 			state.sprite:setLook(state.lookOf(me.look)) -- 무기 · 로브 색(염색약을 쓰면 서버가 다시 보낸다) · 캐시 무기
 		end
@@ -2270,6 +2489,23 @@ local function listen()
 		state.surgeAt = if (me.surge or 0) > 0 then state.clock + me.surge else 0 -- 넘치는 힘(액시온 4차)이 끝나는 때 — 그때까지 다음 강타는 2단계에서 모은다
 		state.expLeft, state.expAt = me.expLeft or 0, state.now -- 경험치 쿠폰(유료)의 남은 초
 		state.dropLeft, state.dropAt = me.dropLeft or 0, state.now -- 드롭률 쿠폰(유료 — 2026-10-27)
+		-- 각성기(2026-11-14 — sim/awaken.luau): 보스와의 싸움에서 썼으면 그 싸움이 끝날 때까지 칸을 잠근다(어두운 칸) · 풀리면 다시 쓰기 60초까지로
+		do
+			local aw = CLASSES.classes[me.class] and CLASSES.classes[me.class].awaken
+			if aw then
+				-- 방금 배웠다(각성 퀘스트를 마쳤다 · 관리 창): 서버가 빈 칸에 놓은 각성기를 화면의 칸에도(2026-11-15 — 전에는 다시 들어올 때까지 칸이 비어 보였다)
+				local has = (me.skills and (me.skills[aw.id] or 0) > 0) == true
+				if has and state.awakeHad == false and state.onJob and me.slots then
+					state.onJob(me)
+				end
+				state.awakeHad = has
+				if me.awakeLock then
+					state.cds[aw.id] = state.clock + 99999
+				elseif (state.cds[aw.id] or 0) > state.clock + aw.cd then
+					state.cds[aw.id] = state.clock + aw.cd
+				end
+			end
+		end
 		if jobWas and me.job and me.job > jobWas and state.onJob then
 			state.onJob(me) -- 전직했다: 윗차수의 사냥기 · 보스기가 놓인 칸을 서버의 것으로 맞춘다
 		elseif state.onJob and me.slots and me.skills then
@@ -2297,10 +2533,53 @@ local function listen()
 		Hud.setLocked(skillsLocked(true)) -- 스킬 칸의 잠금은 내 상태가 올 때마다 맞춘다(레벨이 먼저 오르는 경우에도 풀린다)
 		applyKit(me)
 		Hud.setSelf(me)
-		local mark = (me.attReady or 0) + (me.achReady or 0) > 0 or (state.bond ~= nil and Bond.ready(state.bond)) -- 받을 출석 칸 · 업적 보상(2026-10-15) · 호감도 · 모험의 서의 보상(2026-10-16)
+		local mark = (me.attReady or 0) + (me.achReady or 0) + (me.cdReady or 0) + (me.wnReady or 0) + (me.xmReady or 0) > 0 or (state.bond ~= nil and Bond.ready(state.bond)) or noticeUnread() -- 받을 출석 칸 · 업적 보상(2026-10-15) · 호감도 · 모험의 서의 보상(2026-10-16) · 안 읽은 공지(2026-11-14)
 		Hud.markMenu("more", mark)
 		state.moreMark = mark
 		phoneMark()
+		-- 메인 화면의 「이벤트」 단추(2026-11-26 — hud.luau Hud.setEvent): 열린 이벤트가 있을 때만 · 받을 것(카운트다운 출석 · 겨울 이벤트)이 있으면 노란 점
+		Hud.setEvent(#require(lune.sim.eventTab).list() > 0, (me.cdReady or 0) + (me.wnReady or 0) + (me.xmReady or 0) > 0)
+		-- 크리스마스(2026-11-28): 받을 선물이 생기면(그날 처음) 화면 위의 큰 알림 한 번 — 「메리 크리스마스!」 · 「산타의 선물이 도착했다 — 메뉴 「이벤트」 → 「크리스마스」」
+		if (me.xmReady or 0) > 0 and state.xmTold ~= me.xmReady then
+			state.xmTold = me.xmReady
+			local XW = require(lune.sim.xmas).WORDS
+			pcall(Guide.banner, XW.banner, XW.bannerSub, 6)
+		elseif (me.xmReady or 0) == 0 then
+			state.xmTold = nil
+		end
+		-- 왼쪽 아이콘 줄의 노란 점(2026-11-27): 출석(받을 칸) · 업적(받을 보상) — 퀘스트 · 스케줄러는 늘 보이고 점은 없다
+		Hud.setSide("attend", true, (me.attReady or 0) > 0)
+		Hud.setSide("achieve", true, (me.achReady or 0) > 0)
+		-- 관리자의 이벤트 미리 보기(2026-11-24 밤 — 서버 world.luau의 World.eventPreview): 서버가 이 계정에 건 날짜(evShift초)가 바뀌었으면 화면의 이벤트 시계도 그 날짜로 —
+		--  이벤트 창을 새 크기로 다시 열고(배너의 수가 달라진다) 카운트다운 · 겨울 이벤트의 판을 다시 받는다. 관리자가 아니면 evShift는 늘 없다
+		do
+			local EW = require(script.Parent.ui.eventWindow)
+			local adminNow = me.admin ~= nil
+			local turned = EW.admin ~= adminNow
+			EW.admin = adminNow
+			if me.evShift ~= state.evShift then
+				state.evShift = me.evShift
+				require(lune.sim.eventTab).shiftClock(me.evShift)
+				state.cd, state.wn = nil, nil
+				turned = true
+				task.defer(function()
+					if state.fetchCountdown then
+						state.fetchCountdown()
+					end
+					pcall(function()
+						local ok, res = pcall(Net.Invoke, "Winter", "view", false)
+						if ok and res and res.view then
+							state.wn = res.view
+							Windows.refresh(state.me)
+						end
+					end)
+				end)
+			end
+			if turned and Windows.isOpen("event") then
+				Windows.close("event")
+				Windows.open("event")
+			end
+		end
 		Windows.refresh(me)
 		if state.tag and state.tagLevel ~= me.level then
 			state.tagLevel = me.level
@@ -2313,6 +2592,11 @@ local function listen()
 		if state.tag and state.tagTitle ~= (me.title or false) then
 			state.tagTitle = me.title or false
 			Others.setTitle(state.tag, state.tagTitle) -- 내 이름표 아래의 칭호(2026-10-26)
+		end
+		if state.tag and state.tagGuild ~= (me.gname or false) then
+			state.tagGuild = me.gname or false
+			Others.setGuild(state.tag, state.tagGuild) -- 내 이름표 아래의 길드 이름(2026-11-24)
+			Chat.setGuild(state.tagGuild ~= false)
 		end
 		if state.afterSelf then
 			state.afterSelf(me)
@@ -2367,7 +2651,7 @@ local function listen()
 					--  크리티컬은 줄마다 따로 굴린다(h.crits[몇째 줄] — 서버의 Room:strike). crits가 없으면 그 타 전체가 크리티컬인가(h.crit — 흘리기 · 쪼개지 않은 타)
 					local crit = if h.crits then h.crits[line] == true else h.crit == true
 					local mine = by == state.myId
-					if (mine and ViewOpts.myNums) or (not mine and ViewOpts.nums) then -- 다른 사람의 피해 숫자(2026-10-18) · 내 피해 숫자(2026-10-30)는 설정의 「화면」에서 끌 수 있다
+					if (mine and ViewOpts.myNums) or (not mine and ViewOpts.nums and state.fx:crowded() == false) then -- (남의 숫자는 떠 있는 것이 Effects.OTHERS_CAP을 넘으면 건너뛴다 — 2026-11-19) -- 다른 사람의 피해 숫자(2026-10-18) · 내 피해 숫자(2026-10-30)는 설정의 「화면」에서 끌 수 있다
 						-- (부위가 있는 보스 — 용암 거인의 팔: 손 위에 뜬다 · 2026-11-10 사용자 "손에있어야해 거기에 데미지가떠야하는거고" — 전에는 보스의 자리(벽 = 겨드랑이) 위)
 						state.fx:number(lines[line], m.aimX or m.x, m.info.y - (m.aimTop or MobsView.topOf(m)) - LINES.rise * (line - 1), if crit then Effects.BIG[tone] else Effects.DEAL, crit, dpart)
 					end
@@ -2506,6 +2790,98 @@ local function listen()
 			LV.event(state.lava, e)
 			return
 		end
+		-- 쌍둥이 보스(2026-11-14 「쌍둥이 수문장」 — sim/twingim.luau): 홀로 남은 쪽의 시계 · 일으켜 세우기(twinView.luau)
+		if LG and LG.mod == "twin" then
+			local TW = require(script.Parent.twinView)
+			if not state.twin or state.twin.bv ~= state.boss then
+				state.twin = TW.new(state.boss, {
+					words = LG.words,
+					float = function(text: string, x: number, y: number)
+						if text ~= "" then
+							state.fx:float(text, x, y, Effects.MINT, 1.6)
+						end
+					end,
+				})
+			end
+			TW.event(state.twin, e)
+			return
+		end
+		-- 종지기(2026-11-14 — sim/clockgim.luau): 시계 속에 숨음 · 태엽 상자 · 떨어짐 · 되찾음(clockView.luau)
+		if LG and LG.mod == "clock" then
+			local CV = require(script.Parent.clockView)
+			-- (2026-11-19 검토 ③: state.clock은 화면의 걸음 시계(수)다 — 같은 이름에 종지기의 화면을 담아 「수에서 bv를 읽는다」 오류로 이 보스의 기믹 그림이 하나도 뜨지 않았다. 따로 clockView에)
+			if not state.clockView or state.clockView.bv ~= state.boss then
+				state.clockView = CV.new(state.boss, {
+					words = LG.words,
+					float = function(text: string, x: number, y: number)
+						if text ~= "" then
+							state.fx:float(text, x, y, Effects.GOLD, 1.6)
+						end
+					end,
+					-- 잔상을 그릴 사람들(2026-11-27 「거꾸로 도는 바늘」 — 나와 같은 방의 다른 사람)
+					people = function()
+						local out = {}
+						if state.body then
+							table.insert(out, { id = state.myId or "me", x = state.body.x, y = state.body.y, me = true })
+						end
+						for id, o in (state.others and state.others.list) or {} do
+							if o.placed and not o.fallen then
+								table.insert(out, { id = id, x = o.x, y = o.y })
+							end
+						end
+						return out
+					end,
+				})
+			end
+			CV.event(state.clockView, e)
+			return
+		end
+		-- 묵은 용(2026-11-14 — sim/headsgim.luau): 세 머리 꺾기 · 쓰러짐 · 다시 섬(headsView.luau)
+		if LG and LG.mod == "heads" then
+			local HV = require(script.Parent.headsView)
+			if not state.heads or state.heads.bv ~= state.boss then
+				state.heads = HV.new(state.boss, {
+					words = LG.words,
+					float = function(text: string, x: number, y: number)
+						if text ~= "" then
+							state.fx:float(text, x, y, Effects.MINT, 1.6)
+						end
+					end,
+				})
+			end
+			HV.event(state.heads, e)
+			return
+		end
+		-- 잠든 첫 용(2026-11-14 — sim/sealgim.luau): 만월의 숨 · 열린 심장 · 봉인(sealView.luau)
+		if LG and LG.mod == "seal" then
+			local SV = require(script.Parent.sealView)
+			if not state.seal or state.seal.bv ~= state.boss then
+				state.seal = SV.new(state.boss, {
+					words = LG.words,
+					every = LG.moon and LG.moon.every,
+					float = function(text: string, x: number, y: number)
+						if text ~= "" then
+							state.fx:float(text, x, y, Effects.MINT, 1.6)
+						end
+					end,
+					-- 검은 핏줄을 그릴 사람들(2026-11-27 「검은 맥박」 — 나와 같은 방의 다른 사람)
+					people = function()
+						local out = {}
+						if state.body then
+							table.insert(out, { id = state.myId or "me", x = state.body.x, y = state.body.y, me = true })
+						end
+						for id, o in (state.others and state.others.list) or {} do
+							if o.placed and not o.fallen then
+								table.insert(out, { id = id, x = o.x, y = o.y })
+							end
+						end
+						return out
+					end,
+				})
+			end
+			SV.event(state.seal, e)
+			return
+		end
 		local TV = require(script.Parent.thiefView)
 		if not state.thief or state.thief.bv ~= state.boss then
 			local first = state.boss.list[1]
@@ -2573,9 +2949,22 @@ local function listen()
 		end
 	end)
 	-- 누군가의 회복 스킬로 체력이 찼다(달빛 치유): 머리 위에 민트색 숫자
-	Net.OnClient("Healed", function(amount)
+	Net.OnClient("Healed", function(amount, mote)
 		if state.fx and typeof(amount) == "number" then
 			state.fx:number(amount, state.body.x, state.body.y - 22, Effects.MINT)
+		end
+		-- 무니 「가호」의 달빛 방울(2026-11-19 검토 ②): 치유받은 내 몸에서 방울이 떠오른다 — 킷의 onHit에 적어 둔 그림은 부르는 곳이 없어 보이지 않았다
+		if typeof(mote) == "string" and state.actor and state.body and ViewOpts.fx then
+			pcall(function()
+				state.actor.g.play(mote, "play", state.body.x, state.body.y, 1, {}) -- mooni grace heals (2026-11-20): the healed ally sees the heal's own sprite on itself (moonflower / rising rings)
+			end)
+		end
+		if mote == true and state.actor and state.body and ViewOpts.fx then
+			pcall(function()
+				local fx, tone = state.actor.g.fx, Cast.tone("mint")
+				fx.rise(state.body.x, state.body.y, 5, tone, { w = 14, life = 0.8 })
+				fx.ring(state.body.x, state.body.y, 2, 16, tone, { life = 0.3 })
+			end)
 		end
 	end)
 	-- 스킬의 다시 쓰기가 바뀌었다(종결이 적을 쓰러뜨리면 바로 다시 쓴다)
@@ -2586,13 +2975,27 @@ local function listen()
 	end)
 	Net.OnClient("Hurt", function(e)
 		state.fx:number(e.dmg, state.body.x, state.body.y - 22, Effects.HURT) -- 머리 바로 위에서 뜬다(졸개의 숫자가 발밑에서 16 위인 것과 같은 느낌) · 맞는 소리는 없다(사용자 2026-10-14)
-		state.blink = RULES.invuln
-		if not state.skill then
-			state.hurtT = 0.25 -- 기술을 쓰는 중이 아니면 맞는 동작을 잠깐 보인다
+		if not e.soft then -- (soft = 검은 맥박이 핏줄로 마셨다 — 맞은 것이 아니라 무적 틈이 없다: 깜박이지 않는다 · 2026-11-27)
+			state.blink = RULES.invuln
+			if not state.skill then
+				state.hurtT = 0.25 -- 기술을 쓰는 중이 아니면 맞는 동작을 잠깐 보인다
+			end
 		end
 		if e.dead then
 			state.dead = true
 			state.deadT = 0
+			-- (2026-11-19 검토 ③: 열린 창 · 룬 해방 판도 닫는다 — 지도 · 스킬 창처럼 넓은 창(층 150)이 「마을로 돌아가기」 상자(HUD의 층 100)를 가렸고, 쓰러진 동안은 창의 키도 듣지 않아 × 를 눌러야 했다)
+			for _ = 1, 12 do
+				if not Windows.closeTop() then
+					break
+				end
+			end
+			pcall(function()
+				require(script.Parent.runeView).closePrompt()
+			end)
+			pcall(function()
+				require(script.Parent.ui.countBox).hide() -- 상점의 개수 상자(어두운 막이 「마을로 돌아가기」 상자 위에 남았다 — 검토 ⑤)
+			end)
 			if Talk.npc and Talk.npc ~= Talk.CINE then
 				Talk.close() -- 대화창이 떠 있으면 닫는다(대화창이 늘 보이는 화면을 가려 쓰러진 상자가 보이지 않았다 — 2026-10-18 검토)
 			end
@@ -2619,6 +3022,9 @@ local function listen()
 				state.cast:levelUp(state.actor)
 			end
 			state.fx:float("레벨 업! Lv." .. e.level, state.body.x, state.body.y - 48, Effects.GOLD, 1.8)
+			if state.me and state.me.burnOn and (e.ups or 0) >= 2 then
+				state.fx:float(require(lune.sim.winter).WORDS.burnUp, state.body.x, state.body.y - 62, Effects.MINT, 1.8) -- 달빛 버닝의 덤 레벨(2026-11-24 겨울 이벤트)
+			end
 			Music.jingle("victory")
 			if e.level >= Daily.FROM then
 				if e.level - e.ups < Daily.FROM then
@@ -2711,6 +3117,10 @@ local function listen()
 			state.ambient.burst(x, y, seed)
 		end
 	end)
+	-- 마을 눈싸움(2026-11-28 — client/lune/snowFight.luau): 든 수 · 남이 던진 눈덩이 · 맞은 자리
+	require(script.Parent.snowFight).init(Net, function()
+		return state
+	end, Effects)
 	Net.OnClient("Heroes", function(key, list)
 		if key == state.sceneKey and state.others then
 			state.others:apply(list, state.now)
@@ -2723,7 +3133,18 @@ local function listen()
 			state.cast:setBuffs(state.cast:actor(id, o.class, false), list)
 		end
 	end)
-	Net.OnClient("Act", function(id, skillId, seg, x, y, dir, lv, hot) -- hot = 살라맨더의 강화판으로 쓴 판(2026-11-04)
+	Net.OnClient("Act", function(id, skillId, seg, x, y, dir, lv, hot, mode) -- hot = 살라맨더의 강화판으로 쓴 판(2026-11-04) · mode = 사출기의 모습(0 · 1 켬 · 2 끔 — 2026-11-19)
+		-- 그 사람의 사출기(무니의 모드): 킷이 g.toggle · g.sk(사출기)로 갈라 그린다 — 「달빛 세례」(가호)와 레이저(검)가 다른 사람의 화면에서도 맞게
+		if typeof(mode) == "number" and state.cast and ViewOpts.fx then
+			local o = state.others and state.others.list[id]
+			local a = if o then state.cast:actor(id, o.class, false) else nil
+			if a then
+				a.toggle = mode == 1
+				if a.kit and typeof(a.kit.toggle) == "string" then
+					a.skills[a.kit.toggle] = if mode > 0 then math.max(1, a.skills[a.kit.toggle] or 0) else nil
+				end
+			end
+		end
 		-- 다른 사람이 버프를 건다 · 설치 · 소환을 놓는다(바로 놓이는 것): 그 순간의 이펙트
 		if Buffs.instant(skillId) or (COMBAT.placed[skillId] and COMBAT.placed[skillId].cast == "instant") then
 			local o = state.others and state.others.list[id]
@@ -2766,8 +3187,182 @@ local function listen()
 		PartyHud.set(info, state.myId, state.sceneKey)
 		Windows.refresh(state.me)
 	end)
+	-- 길드(2026-11-24): 화면을 다시 읽는다 · 일을 부탁한다 · 초대를 묻는 상자 · 내 길드가 바뀌었다는 소식
+	state.guildFetch = function()
+		task.spawn(function()
+			local ok, res = pcall(Net.Invoke, "Guild", "view", nil, nil)
+			if ok and typeof(res) == "table" and typeof(res.view) == "table" then
+				res.view.why = if state.guild then state.guild.why else nil -- (물어본 대답은 까닭이 없다 — 앞의 까닭을 남긴다)
+				state.guild = res.view
+				require(script.Parent.guildHouse).set(state.guild)
+				Windows.refresh(state.me)
+			end
+		end)
+	end
+	-- 기다리는 동안(2026-11-24 밤 — 사용자: "누르고 한번더 뜨고 아무 피드백이 없으니까 한번더만 계속누르고 문제만 생기잖아 로딩창을 넣던가 해야될거아니야 아예 말자체가 안되는 ux 잖아"):
+	--  서버의 일(길드 문서를 읽고 쓴다 — 몇 초 걸릴 수 있다)을 기다리는 동안 state.guildBusy = 길드 창을 덮는 글(「길드 하우스를 여는 중…」) — 그동안의 누름은 받지 않는다.
+	--  대답이 오면 걷고, 안 됐으면 까닭을 화면 아래의 알림으로도 띄운다(전에는 창 맨 아래의 붉은 줄뿐이라 놓치기 쉬웠다). BUSY_MAX초가 지나도 대답이 없으면 걷고 알린다
+	local GWW = require(lune.data["guildwar.generated"]).words
+	local BUSY_MAX = 12
+	local function guildBusy(text: string)
+		local mine = { text = text, at = os.clock() }
+		state.guildBusy = mine
+		Windows.refresh(state.me)
+		task.delay(BUSY_MAX, function()
+			if state.guildBusy == mine then
+				state.guildBusy = nil
+				Guide.toast(GWW.slow, "bad")
+				Windows.refresh(state.me)
+			end
+		end)
+		return mine
+	end
+	local GUILD_BUSY = { house = GWW.busyHouse, enter = GWW.busyGoHouse, create = GWW.busyCreate }
+	state.guildDo = function(action: string, a: any, b: any)
+		if state.guildBusy then
+			return -- 앞의 일을 기다리는 중
+		end
+		local mine = guildBusy(GUILD_BUSY[action] or GWW.busyOther)
+		task.spawn(function()
+			local ok, res = pcall(Net.Invoke, "Guild", action, a, b)
+			if state.guildBusy == mine then
+				state.guildBusy = nil
+			end
+			if ok and typeof(res) == "table" and typeof(res.view) == "table" then
+				res.view.why = if res.ok then nil else res.why
+				state.guild = res.view
+				require(script.Parent.guildHouse).set(state.guild)
+				if res.why then
+					Guide.toast(res.why, if res.ok then nil else "bad")
+				end
+			else
+				Guide.toast(GWW.fail, "bad")
+			end
+			Windows.refresh(state.me)
+		end)
+	end
+	-- 길드 보스 · 랭킹 · 스킬 · 직급(2026-11-24 저녁 — 패킷 GuildWar · ui/guildWarTabs.luau): 판을 읽는다 · 일을 부탁한다(랭킹의 판도 같은 길 — "rank")
+	state.warFetch = function()
+		task.spawn(function()
+			local ok, res = pcall(Net.Invoke, "GuildWar", "view", nil, nil)
+			if ok and typeof(res) == "table" then
+				state.war = if typeof(res.war) == "table" then res.war else nil
+				Windows.refresh(state.me)
+			end
+		end)
+	end
+	state.warDo = function(action: string, a: any, b: any)
+		local mine = nil
+		if action ~= "rank" then -- (랭킹의 판을 읽는 것은 덮지 않는다 — 판 자리에 「…」가 뜬다)
+			if state.guildBusy then
+				return -- 앞의 일을 기다리는 중
+			end
+			mine = guildBusy(if action == "enter" then GWW.busyEnter else GWW.busyOther)
+		end
+		task.spawn(function()
+			local ok, res = pcall(Net.Invoke, "GuildWar", action, a, b)
+			if mine and state.guildBusy == mine then
+				state.guildBusy = nil
+			end
+			if mine and not (ok and typeof(res) == "table") then
+				Guide.toast(GWW.fail, "bad")
+				Windows.refresh(state.me)
+			end
+			if ok and typeof(res) == "table" then
+				state.war = if typeof(res.war) == "table" then res.war else nil
+				if typeof(res.board) == "table" then
+					state.warBoard = res.board
+				end
+				if action ~= "rank" then
+					state.warWhy = if res.ok then nil else res.why
+					if res.why then
+						Guide.toast(res.why, if res.ok then nil else "bad") -- (안 된 까닭도 알림으로 — 2026-11-24 밤)
+					end
+					if res.ok and action == "enter" then
+						Windows.close("guild") -- 수호목의 빈터로 들어갔다
+					end
+				end
+				Windows.refresh(state.me)
+			end
+		end)
+	end
+	Net.OnClient("GuildAsk", function(ask)
+		require(script.Parent.guildAsk).show(Hud.root, ask, function(answer: string)
+			state.guildDo(answer)
+		end)
+	end)
+	-- 친구 · 귓속말(2026-11-27 — ui/friendWindow.luau · 서버 modules/friend.luau): 화면을 다시 읽는다 · 일을 부탁한다 · 받은 친구 신청 · 내 목록이 바뀌었다는 소식 · 귓속말 채널
+	state.friendFetch = function()
+		task.spawn(function()
+			local ok, res = pcall(Net.Invoke, "Friend", "view", nil)
+			if ok and typeof(res) == "table" and typeof(res.view) == "table" then
+				res.view.why = if state.friend then state.friend.why else nil
+				state.friend = res.view
+				Windows.refresh(state.me)
+			end
+		end)
+	end
+	state.friendDo = function(action: string, a: any, done: any)
+		task.spawn(function()
+			local ok, res = pcall(Net.Invoke, "Friend", action, a)
+			if ok and typeof(res) == "table" and typeof(res.view) == "table" then
+				-- 친구 신청 상자(2026-11-28): 안 된 까닭은 상자 안에 보인다 — 창 아래의 빨간 줄 · 알림은 띄우지 않는다
+				local inBox = action == "send" and typeof(done) == "function"
+				res.view.why = if res.ok or inBox then nil else res.why
+				state.friend = res.view
+				if res.why and (res.ok or not inBox) then
+					Guide.toast(res.why, if res.ok then nil else "bad")
+				end
+				Windows.refresh(state.me)
+			end
+			if typeof(done) == "function" then
+				local good = ok and typeof(res) == "table" and res.ok == true
+				pcall(done, good, if ok and typeof(res) == "table" and typeof(res.why) == "string" then res.why else nil)
+			end
+		end)
+	end
+	-- 받은 친구 신청(2026-11-28 — 어느 서버에서 보냈든 · 접속하지 않은 동안 온 것은 들어온 뒤에): 화면 위의 「수락 · 거절」 상자(friendAsk.luau) + 채팅 알림
+	Net.OnClient("FriendAsk", function(a)
+		if typeof(a) ~= "table" or typeof(a.name) ~= "string" then
+			return
+		end
+		local FW = require(script.Parent.ui.friendWindow)
+		local FWORDS = require(lune.data["ui.generated"]).friend.words
+		Chat.note(FW.fill(FWORDS.askNote, a.name))
+		require(script.Parent.friendAsk).show(Hud.root, a, function(answer: string, key: string)
+			state.friendDo(answer, key)
+		end)
+		state.friendFetch() -- (창이 열려 있으면 받은 신청이 바로 뜬다 · 닫혀 있어도 다음에 열 때를 위해)
+	end)
+	Net.OnClient("FriendPing", function()
+		state.friendFetch() -- (받은 신청 · 보낸 신청 · 목록이 바뀌었다 — 창을 아직 열지 않았어도 읽어 둔다: 메뉴의 점 · 다음에 열 때)
+	end)
+	Chat.openWhisper = function(name: string)
+		local ok, res = pcall(Net.Invoke, "Friend", "whisper", name)
+		if ok and typeof(res) == "table" and res.ok and typeof(res.channel) == "string" then
+			return res.channel, (if typeof(res.to) == "string" then res.to else name), nil
+		end
+		return nil, nil, if ok and typeof(res) == "table" and typeof(res.why) == "string" then res.why else nil
+	end
+	Net.OnClient("GuildPing", function()
+		if state.guild then
+			state.guildFetch() -- (길드 창을 한 번이라도 열었으면 — 열려 있는 창이 다시 그려진다)
+			if Windows.isOpen("guild") then
+				state.warFetch() -- 보스 · 스킬 · 직급의 판도(2026-11-24 저녁)
+			end
+		end
+	end)
 	Net.OnClient("PartyAsk", function(ask)
 		PartyHud.ask(ask)
+	end)
+	-- 이 서버의 사람들(2026-11-21 — 파티 창이 열려 있는 동안 5초마다 묻는다: 아래 LuneFrame)
+	Net.OnClient("PartyWho", function(list)
+		if typeof(list) == "table" then
+			state.serverWho = list
+			if Windows.isOpen("party") then
+				Windows.refresh(state.me)
+			end
+		end
 	end)
 	-- 파티 찾기(2026-11-05): 내 방이 바뀌었다(신청 · 수락 · 거절 · 닫힘 · 입장 — 서버가 먼저 보낸다)
 	Net.OnClient("FinderView", function(v)
@@ -2856,6 +3451,15 @@ local function listen()
 	end)
 	-- 물건을 다룬 결과: 안 됐으면 까닭을 머리 위에, 강화의 결과는 강화 창에
 	Net.OnClient("ItemDone", function(e)
+		if e.action == "gboss" then
+			-- 길드 보스의 측정이 끝났다(2026-11-24 밤): 화면 위의 큰 알림 「측정 끝 — 이번 주 기록 …」
+			local GB = require(lune.data["guildwar.generated"])
+			pcall(Guide.banner, GB.words.runEnd, e.why, 7)
+			if state.warFetch then
+				state.warFetch()
+			end
+			return
+		end
 		if e.action == "potion" then
 			-- 물약을 마셨다: 다시 마시기까지(2026-10-27 사용자 "포션 너프하고 3초 쿨타임") — 물약 칸에 스킬처럼 남은 시간을 그린다(아래 그리는 줄)
 			state.potionUntil, state.potionCd = state.clock + (tonumber(e.wait) or 0), tonumber(e.wait) or 0
@@ -2899,20 +3503,34 @@ local function listen()
 			if state.fx then
 				state.fx:float(Items.EXTRA.words.done, state.body.x, state.body.y - 46, Ui.COLOR.extra or Effects.MINT, 1.6) -- 「추가 옵션이 새로 일렁였다」
 			end
+		elseif e.action == "starTicket" then
+			-- 17성 강화권(2026-11-24): 됐으면 「17성이 되었다」(금빛) · 안 됐으면 까닭
+			if state.fx then
+				if e.ok and typeof(e.result) == "table" then
+					state.fx:float(Format.fill(Items.TICKETS.words.done, { n = e.result.star }), state.body.x, state.body.y - 46, Effects.GOLD, 2)
+				elseif e.why then
+					state.fx:float(e.why, state.body.x, state.body.y - 46, Effects.MINT, 1.6)
+				end
+			end
 		elseif e.action == "rerollPick" and e.ok then
 			state.reroll = nil
 			if state.fx and typeof(e.result) == "table" then
 				local W = Items.EXTRA.words
 				state.fx:float(if e.result.pick == "after" then W.pickedAfter else W.pickedBefore, state.body.x, state.body.y - 46, Ui.COLOR.extra or Effects.MINT, 1.4)
 			end
+		elseif e.action == "guild" and e.ok and e.why then
+			Guide.toast(e.why) -- 길드의 알림(내보내졌다 · 해체됐다 …) — 2026-11-24
+		elseif e.action == "friend" and e.ok and e.why then
+			Guide.toast(e.why) -- 친구의 알림(상대가 수락했다 — 2026-11-27)
+			Chat.note(e.why)
 		elseif e.action == "craft" and e.ok and e.result then
 			state.ui.craftResult = e.result -- 대장장이가 만들어 준 장비(제작 창이 이름을 적는다)
 			if state.fx then
 				state.fx:float(ItemCell.label(e.result), state.body.x, state.body.y - 34, ItemCell.color(e.result), 1.8)
 			end
 		end
-		if not e.ok and e.why and state.fx then
-			state.fx:float(e.why, state.body.x, state.body.y - 46, Effects.PINK, 1.4)
+		if not e.ok and e.why then
+			Guide.toast(e.why, "bad") -- 안 된 까닭: 창 위에(2026-11-19 — 그 전에는 머리 위에 떠 창에 가렸다)
 		end
 		Windows.refresh(state.me)
 	end)
@@ -3011,7 +3629,8 @@ local function listen()
 		local head, sub
 		if e.kind == "open" then
 			head = Format.fill(WW.openHead, { name = e.name })
-			sub = Format.fill(WW.openSub, { lv = tonumber(e.lv) or 1 })
+			local def = Reveal.def(e.boss) -- (2026-11-26 보스마다의 안내 글 — 없으면 용암 거인의 것)
+			sub = Format.fill((def and def.open) or WW.openSub, { lv = tonumber(e.lv) or 1 })
 			Music.sfx("success")
 		else
 			head = Format.fill(WW.revealHead, { name = e.name, t = Reveal.clockText(tonumber(e.left) or 0) })
@@ -3029,7 +3648,8 @@ local function listen()
 			return
 		end
 		local WW = require(lune.sim.weekly).DATA.words
-		local head = Format.fill(WW.firstHead, { n = tonumber(e.n) or 1, max = tonumber(e.max) or 3, boss = e.boss })
+		local boss = if e.mode == "hard" and WW.firstHard then Format.fill(WW.firstHard, { boss = e.boss }) else e.boss -- (하드만 세는 보스 — 「하드 검은 심장의 잔재」 · 2026-11-27)
+		local head = Format.fill(WW.firstHead, { n = tonumber(e.n) or 1, max = tonumber(e.max) or 3, boss = boss })
 		pcall(Guide.banner, head, e.names, 10)
 		Chat.note(("[%s] %s"):format(head, e.names))
 	end)
@@ -3070,6 +3690,7 @@ local function listen()
 		state.dead = false
 		Input.flush() -- 쓰러져 있는 동안 누른 것은 버린다
 		DeathBox.hide()
+		Music.sfx("act_revive") -- 되살아나는 소리(2026-11-24 — 사용자가 가져온 소리)
 		goScene(e)
 	end)
 	-- 소생을 받아 그 자리에서 일어났다(관리의 「체력 채우기」로 일어났을 때도)
@@ -3078,6 +3699,7 @@ local function listen()
 		Input.flush()
 		state.blink = 2
 		DeathBox.hide()
+		Music.sfx("act_revive") -- (그 자리에서 일으켜졌을 때도 — 2026-11-24)
 		if state.fx then
 			state.fx:float("일어났다", state.body.x, state.body.y - 46, Effects.MINT, 1.6)
 		end
@@ -3114,7 +3736,7 @@ function Boot.start()
 	Hud.glowable = function(id: string): boolean
 		local a = state.actor
 		if a and a.kit and a.kit.glowOf then -- (리퍼: 사신화의 칸 — 2026-11-09)
-			return a.kit.glowOf(id)
+			return a.kit.glowOf(id, a.g) -- (무니: 지금의 모드에 따라 — 2026-11-21 달무리)
 		end
 		local def = COMBAT.skills[id] or COMBAT.cast[id]
 		return def ~= nil and (def.type == "mob" or def.type == "boss")
@@ -3140,8 +3762,8 @@ function Boot.start()
 		Music.play(MUSIC.title)
 		-- 로딩 화면 → START → 캐릭터 고르기. 캐릭터로 들어가면 서버가 준 내 상태와 방을 받아 이어 간다(그동안 늘 보이는 화면은 숨긴다)
 		first = Title.run(first.select, {
-			invoke = function(action: string, a: any, b: any)
-				return Net.Invoke("Chars", action, a, b)
+			invoke = function(action: string, a: any, b: any, c: any) -- c = 만들 때 「달빛 버닝 캐릭터로」(2026-11-27)
+				return Net.Invoke("Chars", action, a, b, c)
 			end,
 			preload = function(notify)
 				preload(nil, notify)
@@ -3161,10 +3783,18 @@ function Boot.start()
 	-- 서버가 준 캐릭터를 화면의 상태에 얹는다(처음 들어올 때 · 캐릭터 고르기 화면에서 다른 캐릭터로 들어올 때)
 	local function adopt(got)
 		state.me = got.self
+		KitSim.faceSkills(state.me.skills)
 		state.navi = nil -- 길찾기는 캐릭터마다 다시 켠다
 		Hud.resetHp() -- 들어온 캐릭터의 체력에서 다시 시작한다(앞 캐릭터와 견준 효과가 뜨지 않게)
 		state.myId, state.myName = got.id, got.name
 		state.quests = got.quests or {}
+		for qid, st in state.quests do -- (2026-11-19 새 플레이어 조사: 다시 들어오면 하던 메인 퀘스트의 머리 위 화살표가 꺼져 있었다 — 받을 때처럼 켠 채로 시작한다 · 알리미의 화살표 단추로 끈다)
+			local qd = Quests.def(qid)
+			if qd and not st.done and (qd.kind == "main" or qd.kind == "job") then
+				state.navi = qid
+				break
+			end
+		end
 		state.bond = got.bond
 		state.bag = got.bag
 		-- 가방이 가득 찼는가: 들어올 때의 것은 알리지 않고 가방 단추의 점만(캐릭터를 바꿔도 앞 캐릭터의 것이 남지 않게 — 2026-10-18)
@@ -3177,6 +3807,8 @@ function Boot.start()
 		phoneMark()
 		state.who = got.self.class
 		state.dead, state.skill, state.party = false, nil, nil
+		table.clear(state.partySet) -- (앞 캐릭터의 파티원이 민트 이름으로 남지 않게 — 2026-11-19 검토 ③)
+		state.held = nil
 		table.clear(state.cds)
 		-- 캐릭터마다 다른 것(2026-10-18 검토): 본 장면(새 캐릭터가 첫 장면을 못 보던 것) · 약해짐의 남은 시간 · 꿈의 미션 판 · 메뉴의 점
 		table.clear(state.cineSeen)
@@ -3188,7 +3820,7 @@ function Boot.start()
 		TutView.reset()
 		do
 			local me = got.self
-			local mark = (me.attReady or 0) + (me.achReady or 0) > 0 or (got.bond ~= nil and Bond.ready(got.bond))
+			local mark = (me.attReady or 0) + (me.achReady or 0) + (me.cdReady or 0) + (me.wnReady or 0) + (me.xmReady or 0) > 0 or (got.bond ~= nil and Bond.ready(got.bond)) or noticeUnread()
 			Hud.markMenu("more", mark)
 			state.moreMark = mark
 			phoneMark()
@@ -3213,6 +3845,12 @@ function Boot.start()
 		-- 칸에 놓인 것은 서버가 저장해 둔 것(없으면 처음 차림)
 		state.slots = got.self.slots or Quick.start(CLASSES.classes[state.who].skills)
 		state.touchSlots = got.self.tslots or Quick.touchStart(CLASSES.classes[state.who].skills) -- 스마트폰의 단추 배치(PC의 퀵슬롯과 따로 저장한다 · 단추가 없는 칸 1은 비운다)
+		-- 폰 단추의 쪽(2026-11-25 사용자 "메이플 스토리 m 처럼 페이지 넘겨서"): touchBase = 1쪽(tslots) · touchPages = 2쪽부터 · touchPage = 지금 보는 쪽 ·
+		--  touchSlots = 지금 화면에 보이는 칸들(1쪽 위에 그 쪽을 얹은 것 — Quick.merge: 칸 단추 · "tslot:<칸>" 키 · 배치가 모두 이것을 본다)
+		state.touchBase = state.touchSlots
+		state.touchPages = got.self.tpages or Quick.blankPages()
+		state.touchPage = 1
+		Touch.setPage(1, Quick.PAGES) -- (다른 캐릭터로 들어오면 1쪽부터)
 	end
 	adopt(first)
 	-- 퀵슬롯: 키는 스킬이 아니라 칸에 붙는다(칸마다 하나 — 공방의 QUICK.keys)
@@ -3258,7 +3896,7 @@ function Boot.start()
 		end
 		-- 키 없이 「메뉴」 안에 두는 창(공방 basics.js의 via '메뉴에서' — 출석 · 업적 · 호감도 · 모험의 서). need = 'tome'이면 모험의 서를 받은 뒤(「항구의 첫날」 — 2026-10-16)
 		for _, w in UI_DATA.windows do
-			if w.menu and Windows.info(w.id) and (not w.need or (state.bond and state.bond.open)) then
+			if w.menu and Windows.info(w.id) and (not w.need or (w.need == "countdown" and require(lune.sim.countdown).shown()) or (w.need ~= "countdown" and state.bond and state.bond.open)) then
 				table.insert(items, { id = w.id, name = w.name })
 			end
 		end
@@ -3289,7 +3927,8 @@ function Boot.start()
 			end
 			local me = state.me
 			local marks = {
-				attend = me ~= nil and (me.attReady or 0) > 0, achieve = me ~= nil and (me.achReady or 0) > 0, tome = state.bond ~= nil and Bond.ready(state.bond),
+				attend = me ~= nil and (me.attReady or 0) > 0, event = me ~= nil and (me.cdReady or 0) + (me.wnReady or 0) + (me.xmReady or 0) > 0, achieve = me ~= nil and (me.achReady or 0) > 0, tome = state.bond ~= nil and Bond.ready(state.bond),
+				notice = noticeUnread(), -- (안 읽은 공지 — 2026-11-14)
 				bag = Hud.marks.bag == true, auction = Hud.marks.auction == true, stat = Hud.marks.stat == true, skill = Hud.marks.skill == true,
 			}
 			local r = UI_HUD.menu
@@ -3336,7 +3975,7 @@ function Boot.start()
 		--  (메뉴 단추의 점이 켜지는 까닭과 같다 — 출석 · 업적 받을 것 · 모험의 서 · 가방이 가득 참 · 경매장에서 팔림 · 찍을 능력치 · 스킬 포인트)
 		local me = state.me
 		local dotOn = {
-			attend = me ~= nil and (me.attReady or 0) > 0,
+			attend = me ~= nil and (me.attReady or 0) > 0, event = me ~= nil and (me.cdReady or 0) + (me.wnReady or 0) + (me.xmReady or 0) > 0,
 			achieve = me ~= nil and (me.achReady or 0) > 0,
 			tome = state.bond ~= nil and Bond.ready(state.bond),
 			bag = Hud.marks.bag == true,
@@ -3371,6 +4010,13 @@ function Boot.start()
 			closeMore()
 			state.openWin(id)
 		end
+	end
+	Hud.onEvent = function() -- 메인 화면의 「이벤트」 단추(2026-11-26): 이벤트 창(메뉴 → 소식 → 이벤트와 같은 창)
+		onMenu("event")
+	end
+	-- 왼쪽 아이콘 줄(2026-11-27 — hud.luau Hud.side · 공방 basics.js SIDE): 그 창(메뉴로 여는 것과 같은 창 — 이벤트 · 출석 · 퀘스트 · 스케줄러 · 업적)
+	Hud.onSide = function(id: string)
+		onMenu(id)
 	end
 	-- 키가 적힌 자리(스킬 칸 · 메뉴 단추 · 물약 칸)를 지금의 키로 다시 적는다
 	local function drawKeyHints()
@@ -3556,6 +4202,7 @@ function Boot.start()
 		end
 		Windows.open("shop", "event:" .. npc.event, true)
 		Windows.open("bag", nil, true)
+		state.ui.npc, state.ui.scene = npc, state.sceneKey -- 멀어지면 닫힌다(2026-11-19 검토 ③ — 이벤트 상점만 이것이 없어 사냥터까지 따라왔다)
 		return true
 	end
 	state.openNpc = function(npc): boolean
@@ -3600,6 +4247,9 @@ function Boot.start()
 				end
 			end)
 			Windows.open("rift", nil, true)
+		elseif kind == "guild" then
+			-- 회관 접수원 다솜(2026-11-24): 길드 창을 「다솜 앞」으로 연다(길드 만들기 · 길드 하우스 열기 · 들어가기)
+			Windows.open("guild", "clerk", true)
 		elseif kind == "auction" then
 			-- 경매사: 경매장 창(넓은 창 — 다른 창을 닫고 혼자 뜬다). 메뉴의 「경매장」(Y)으로 여는 것과 같은 창이다(메이플 옥션 방식 — 주민에게서 멀어져도 닫히지 않는다)
 			Windows.open("auction", nil, true)
@@ -3654,6 +4304,11 @@ function Boot.start()
 		navi = function()
 			return state.navi
 		end,
+		setNavi = function(key: string) -- 지도 창의 「길찾기」(2026-11-19 — 같은 것을 다시 누르면 끈다 · 알리미의 단추와 같은 길)
+			if QuestHud.onNavi then
+				QuestHud.onNavi(key)
+			end
+		end,
 		daily = function()
 			return state.daily
 		end,
@@ -3702,9 +4357,17 @@ function Boot.start()
 		myId = function()
 			return state.myId
 		end,
-		-- 같은 맵에 있는 다른 사람들(파티 창의 초대 목록)
+		-- 같은 맵에 있는 다른 사람들(파티 창의 초대 목록 — 서버의 목록을 받기 전에 대신 쓴다)
 		others = function()
 			return if state.others then state.others:roster() else {}
+		end,
+		-- 이 서버의 사람들(2026-11-21 — 초대는 이 서버의 누구에게나: 서버가 Party "who"에 답한 것 · 아직이면 nil) { { id, name, class, level, scene } … }
+		who = function()
+			return state.serverWho
+		end,
+		-- 문을 따라 그 맵까지 가는 길이 있는가(파티 창이 다른 맵의 파티원에게 「길찾기」 단추를 보일지 — 지도 창의 길찾기와 같은 길)
+		pathTo = function(from: string, to: string): boolean
+			return Navi.path(from, to, state.quests) ~= nil
 		end,
 		ui = state.ui,
 		openService = openService,
@@ -3784,6 +4447,15 @@ function Boot.start()
 			end
 			return out
 		end,
+		-- 조작 타입(2026-11-24 저녁 — 키 설정 창의 맨 아래 줄): 지금 타입 · 바꾸기
+		keyType = function()
+			return state.keyType or "arrow"
+		end,
+		setKeyType = function(id: string)
+			if state.setKeyType then
+				state.setKeyType(id)
+			end
+		end,
 		saveKeys = function()
 			Net.FireServer("Keys", Input.export())
 			drawKeyHints()
@@ -3812,6 +4484,121 @@ function Boot.start()
 				return nil
 			end
 			state.attend = res.view
+			return res
+		end,
+		-- 이벤트 창(2026-11-24 — ui/eventWindow.luau): 배너를 누르면 그 이벤트의 창 · 받을 것이 있는가(배너의 노란 점)
+		eventOpen = function(e)
+			if e and e.win and Windows.info(e.win) then
+				Windows.open(e.win)
+			end
+		end,
+		-- 관리자 미리 보기(2026-11-24 밤): 지금 건 날짜(초 — 없으면 nil) · 날짜를 건다("2026-12-03" · 끄기 = "") · 이 계정의 이벤트 기록을 지운다. 서버가 관리자인지 다시 본다
+		eventShift = function()
+			return state.evShift
+		end,
+		eventPreview = function(date: string)
+			task.spawn(function()
+				local ok, got = pcall(Net.Invoke, "Admin", "evdate", date, nil, nil)
+				if ok and typeof(got) == "table" and typeof(got.msg) == "string" then
+					Guide.toast(got.msg)
+				end
+			end)
+		end,
+		eventReset = function()
+			task.spawn(function()
+				local ok, got = pcall(Net.Invoke, "Admin", "evreset", nil, nil, nil)
+				if ok and typeof(got) == "table" and typeof(got.msg) == "string" then
+					Guide.toast(got.msg)
+				end
+				state.cd, state.wn = nil, nil
+				if state.fetchCountdown then
+					state.fetchCountdown()
+				end
+			end)
+		end,
+		eventReady = function(id: string): boolean
+			local me = state.me
+			if not me then
+				return false
+			end
+			return (id == "countdown" and (me.cdReady or 0) > 0) or (id == "winter" and (me.wnReady or 0) > 0) or (id == "xmas" and (me.xmReady or 0) > 0)
+		end,
+		-- 겨울 이벤트 「눈꽃 달밤」(2026-11-24 — ui/winterWindow.luau): 서버가 준 판 · 하는 일(모으기 · 치우기 · 사기 · 버닝 · 패스 — 서버가 정한다)
+		winter = function()
+			return state.wn
+		end,
+		winterFetch = function()
+			task.spawn(function()
+				local ok, res = pcall(Net.Invoke, "Winter", "view", false)
+				if ok and res and res.view then
+					state.wn = res.view
+					if state.me then
+						Windows.refresh(state.me)
+					end
+				end
+			end)
+		end,
+		winterDo = function(action: string, a: any?)
+			local ok, res = pcall(Net.Invoke, "Winter", action, if a == nil then false else a)
+			if not ok or not res then
+				return nil
+			end
+			state.wn = res.view
+			if res.cash and res.cash.list then
+				state.cash = res.cash -- 새로 받은 탈것 · 펫 · 스킨 · 남은 루나
+			end
+			if res.ok and res.big and res.msg then
+				pcall(Guide.banner, res.msg, nil, 4) -- 달가루 랜덤 상자의 대박
+			end
+			return res
+		end,
+		-- 겨울 카운트다운(2026-11-24 — ui/countdownWindow.luau): 서버가 준 판 · 받기(서버가 정한다)
+		countdown = function()
+			return state.cd
+		end,
+		countdownFetch = function()
+			task.spawn(function()
+				local ok, res = pcall(Net.Invoke, "Countdown", "view")
+				if ok and res and res.view then
+					state.cd = res.view
+					if state.me then
+						Windows.refresh(state.me)
+					end
+				end
+			end)
+		end,
+		countdownDo = function(action: string)
+			local ok, res = pcall(Net.Invoke, "Countdown", action)
+			if not ok or not res then
+				return nil
+			end
+			state.cd = res.view
+			return res
+		end,
+		-- 크리스마스(2026-11-28 — ui/xmasWindow.luau · sim/xmas.luau): 서버가 준 판 · 받기(서버가 정한다)
+		xmas = function()
+			return state.xm
+		end,
+		xmasFetch = function()
+			task.spawn(function()
+				local ok, res = pcall(Net.Invoke, "Xmas", "view")
+				if ok and res and res.view then
+					state.xm = res.view
+					if state.me then
+						Windows.refresh(state.me)
+					end
+				end
+			end)
+		end,
+		xmasDo = function(action: string)
+			local ok, res = pcall(Net.Invoke, "Xmas", action)
+			if not ok or not res then
+				return nil
+			end
+			state.xm = res.view
+			if res.cash and res.cash.list then
+				state.cash = res.cash -- 새로 받은 꾸밈 · 펫
+			end
 			return res
 		end,
 		ach = function()
@@ -3889,6 +4676,22 @@ function Boot.start()
 				end
 			end)
 		end,
+		-- 스케줄러의 바로가기(2026-11-27 — 줄의 「→」): 서버가 그 자리로 옮긴다(옮겨지면 창을 닫는다) · 출석 줄 = 출석 창 · 못 가면 머리 위에 까닭
+		scheduleGo = function(id: string)
+			task.spawn(function()
+				local ok, res = pcall(Net.Invoke, "ScheduleGo", id)
+				if not ok or typeof(res) ~= "table" then
+					return
+				end
+				if res.ok and res.attend then
+					pcall(Windows.open, "attend")
+				elseif res.ok then
+					pcall(Windows.close, "schedule")
+				elseif res.msg and state.fx and state.body then
+					state.fx:float(res.msg, state.body.x, state.body.y - 46, Effects.MINT, 1.6)
+				end
+			end)
+		end,
 		-- 파티 찾기(2026-11-05 — 그 보스의 문 → 보스 창의 [파티 찾기]): 서버의 마지막 대답 { ok, why, boss, rooms, mine, here, max, steps, titleMax }(world.luau의 "Finder" · sim/finder.luau) · 묻기(그 보스) · 하기
 		finder = function()
 			return state.finder
@@ -3911,6 +4714,55 @@ function Boot.start()
 					Windows.refresh(state.me)
 				end
 			end)
+		end,
+		-- 길드(2026-11-24 — ui/guildWindow.luau): 서버의 마지막 대답의 화면({ guild, rule, ask, who, why }) · 다시 읽기 · 일(만들기 · 초대 · 나가기 …)
+		-- 친구 · 귓속말(2026-11-27 — ui/friendWindow.luau): 서버의 마지막 대답의 화면({ rows, count, max, ins, outs, why }) · 다시 읽기 · 일(done = 끝났을 때 (ok, 까닭) — 친구 신청 상자) ·
+		--  귓속말(2026-11-28: 채팅의 보낼 곳이 그 사람에게로 바뀐다 — 전에는 채팅 칸을 「/w 이름 」으로 열었다)
+		friend = function()
+			return state.friend
+		end,
+		friendFetch = function()
+			state.friendFetch()
+		end,
+		friendDo = function(action: string, a: any, done: any)
+			state.friendDo(action, a, done)
+		end,
+		friendWhisper = function(name: string)
+			Chat.whisper(tostring(name))
+		end,
+		guild = function()
+			return state.guild
+		end,
+		guildFetch = function()
+			state.guildFetch()
+		end,
+		guildDo = function(action: string, a: any, b: any)
+			state.guildDo(action, a, b)
+		end,
+		-- 길드 보스 · 랭킹 · 스킬 · 직급(2026-11-24 저녁): 판 · 랭킹의 판 · 까닭 · 다시 읽기 · 일
+		war = function()
+			return state.war
+		end,
+		warBoard = function()
+			return state.warBoard
+		end,
+		warWhy = function()
+			return state.warWhy
+		end,
+		guildBusy = function() -- 서버의 대답을 기다리는 중이면 창을 덮는 글(2026-11-24 밤)
+			return state.guildBusy and state.guildBusy.text or nil
+		end,
+		warFetch = function()
+			state.warFetch()
+		end,
+		warDo = function(action: string, a: any, b: any)
+			state.warDo(action, a, b)
+		end,
+		inTown = function() -- 마을인가(길드 창의 「길드 하우스로」 — 2026-11-24 2차)
+			return Town.is(state.sceneKey)
+		end,
+		inGuildHouse = function()
+			return typeof(state.sceneKey) == "string" and SCENES.base(state.sceneKey) == "ct_guild"
 		end,
 		weekDo = function(action: string, id: any, mode: any, party: boolean?, practice: boolean?) -- practice = 연습으로 들어간다(2026-11-10)
 			local ok, res = pcall(Net.Invoke, "Week", action, id, mode, party == true, practice == true)
@@ -4028,6 +4880,19 @@ function Boot.start()
 			Net.FireServer("Sound", ViewOpts.into(Music.export())) -- 소리 · 화면 설정을 한 표로
 		end,
 	})
+	-- 폰 단추의 지금 쪽이 화면에 보이는 칸들(2026-11-25): 1쪽(touchBase) 위에 그 쪽(touchPages[쪽 - 1])을 얹은 것
+	state.touchShown = function()
+		local base = state.touchBase or state.touchSlots or {}
+		local p = state.touchPage or 1
+		return Quick.merge(base, if p >= 2 and state.touchPages then state.touchPages[p - 1] else nil)
+	end
+	-- 「페이지」 단추(2026-11-25): 다음 쪽으로(끝 쪽 다음은 1쪽) — 칸 단추에 그 쪽의 것이 뜬다. 「단추 배치」 중이면 그 쪽을 배치한다
+	state.touchFlip = function()
+		state.touchPage = (state.touchPage or 1) % Quick.PAGES + 1
+		state.touchSlots = state.touchShown()
+		Touch.setPage(state.touchPage, Quick.PAGES)
+		drawKeyHints()
+	end
 	-- 지금 쓰는 배치: 스마트폰 단추가 켜져 있으면 단추 배치(touchSlots), 아니면 PC의 퀵슬롯(slots). 스킬 창 · 가방에서 놓는 것도 지금 쓰는 쪽에 놓인다
 	local quickHooks = {
 		slots = function()
@@ -4036,9 +4901,27 @@ function Boot.start()
 		-- 칸들을 바꿨다: 화면은 바로 고치고 서버에 알린다. 서버가 가진 칸들이 돌아오면 그것으로 맞춘다(받아들이지 않았으면 되돌아간다)
 		apply = function(next)
 			local touch = Touch.on
+			local page = if touch then (state.touchPage or 1) else 1
+			-- 2쪽부터(2026-11-25): 점프 · 상호작용은 1쪽에서만 옮긴다 — 그 쪽에서 옮기려 했으면(끌기 · 목록에서 고르기) 받지 않는다
+			if touch and page >= 2 and state.touchBase then
+				for k = 1, Quick.N do
+					if (Quick.act(next[k]) ~= nil or Quick.act(state.touchBase[k]) ~= nil) and next[k] ~= state.touchBase[k] then
+						if state.fx and state.body then
+							state.fx:float("점프 · 상호작용은 1쪽에서 옮깁니다", state.body.x, state.body.y - 46, Effects.MINT, 1.6)
+						end
+						return
+					end
+				end
+			end
 			local function put(value)
 				if touch then
 					state.touchSlots = value
+					if page >= 2 then
+						state.touchPages = state.touchPages or Quick.blankPages()
+						state.touchPages[page - 1] = Quick.pageFix(value, state.touchBase)
+					else
+						state.touchBase = value
+					end
 				else
 					state.slots = value
 				end
@@ -4048,8 +4931,13 @@ function Boot.start()
 			local seq = state.slotSeq
 			drawKeyHints()
 			task.spawn(function()
-				local ok, result = pcall(Net.Invoke, if touch then "TouchSlots" else "Slots", next)
-				if ok and typeof(result) == "table" and seq == state.slotSeq then
+				local ok, result
+				if touch then
+					ok, result = pcall(Net.Invoke, "TouchSlots", if page >= 2 then Quick.pageFix(next, state.touchBase) else next, page)
+				else
+					ok, result = pcall(Net.Invoke, "Slots", next)
+				end
+				if ok and typeof(result) == "table" and seq == state.slotSeq and (not touch or page == (state.touchPage or 1)) then
 					put(result)
 					drawKeyHints()
 					Windows.refresh(state.me)
@@ -4102,6 +4990,17 @@ function Boot.start()
 	Windows.register("attend", AttendWindow) -- 출석(메뉴 → 「출석」 · 그날 처음 들어오면 한 번)
 	Windows.register("achieve", AchieveWindow) -- 업적(메뉴 → 「업적」)
 	Windows.register("coupon", CouponWindow) -- 쿠폰(메뉴 → 「쿠폰」 — 2026-10-21)
+	Windows.register("countdown", require(script.Parent.ui.countdownWindow)) -- 겨울 카운트다운(메뉴 「소식」 — 2026-11-24 · 카운트다운이 시작한 날부터 받는 기간의 끝까지만 메뉴에 보인다)
+	-- Studio에서만(2026-11-24): Workspace의 속성 LuneDate("2026-12-05")가 있으면 이벤트 창 · 겨울 카운트다운 · 겨울 이벤트의 시계를 그 날로 — 서버(world.luau)와 같은 값으로 미리 본다
+	pcall(function()
+		if game:GetService("RunService"):IsStudio() then
+			require(lune.sim.eventTab).previewDate(workspace:GetAttribute("LuneDate"))
+		end
+	end)
+	Windows.register("winter", require(script.Parent.ui.winterWindow)) -- 겨울 이벤트 「눈꽃 달밤」(이벤트 창의 배너로 연다 — 2026-11-24 · 12월 3일부터)
+	Windows.register("xmas", require(script.Parent.ui.xmasWindow)) -- 크리스마스의 선물(이벤트 창의 배너로 연다 — 2026-11-28 · 12월 24일 ~ 26일)
+	Windows.register("event", require(script.Parent.ui.eventWindow)) -- 이벤트(메뉴 「소식」 — 2026-11-24 · 열린 이벤트마다 배너 하나 → 누르면 그 이벤트의 창)
+	Windows.register("notice", require(script.Parent.ui.noticeWindow)) -- 공지(메뉴 → 「공지」 — 2026-11-14: 디스코드 📢공지 채널의 글 그대로)
 	Windows.register("coinshop", require(script.Parent.ui.coinWindow)) -- 숯돌의 화로(2026-11-05 — 보스 주화: 심장핵 + 불씨핵 → 화심 주화 → 화심 세트)
 	Windows.register("finder", require(script.Parent.ui.finderWindow)) -- 파티 찾기(그 보스의 문 → 보스 창의 [파티 찾기] — 2026-11-05 · 같은 서버 · 로스트아크의 레이드 파티 찾기 꼴)
 	Windows.register("cube", require(script.Parent.ui.cubeWindow)) -- 윤슬 조각의 큐브 창(2026-11-10 — 메이플 큐브처럼 BEFORE · AFTER를 고른다 · 장비 상세의 「옵션 재설정」)
@@ -4144,6 +5043,19 @@ function Boot.start()
 		end
 		wctx.cashProduct = CashWindow.product
 		-- 쿠폰(2026-10-21): 서버에 번호를 보낸다 → (보냈는가, { ok, why?, pet? }) · 받으면 가진 펫 · 탈것을 다시 읽는다
+		-- 공지 창을 열었다: 가장 새 공지까지 읽은 것으로 적고(계정 — 소리 · 화면 설정과 같은 표) 노란 점을 다시 맞춘다(2026-11-14)
+		wctx.noticeSeen = function(id: number)
+			if typeof(id) ~= "number" or id <= (ViewOpts.notice or 0) then
+				return
+			end
+			ViewOpts.notice = id
+			Net.FireServer("Sound", ViewOpts.into(Music.export()))
+			local me = state.me
+			local mark = (me ~= nil and ((me.attReady or 0) + (me.achReady or 0) + (me.cdReady or 0) + (me.wnReady or 0) + (me.xmReady or 0) > 0)) or (state.bond ~= nil and Bond.ready(state.bond)) or noticeUnread()
+			Hud.markMenu("more", mark)
+			state.moreMark = mark
+			phoneMark()
+		end
 		wctx.coupon = function(text: string)
 			return pcall(Net.Invoke, "Coupon", text)
 		end
@@ -4157,8 +5069,8 @@ function Boot.start()
 	end
 	-- 달빛 상점의 공간(2026-10-21 사용자 "메이플스토리 캐시샵처럼 아예 무적공간으로 들어가버리는 형태 … 캐시샵은 마을에서만"): 창 ctx에 더한 것
 	local function notice(text: string?)
-		if text and state.fx then
-			state.fx:float(text, state.body.x, state.body.y - 46, Effects.MINT, 1.6)
+		if text then
+			Guide.toast(text) -- 달빛 상점 안의 알림: 상점(화면 전체) 위에(2026-11-19 — 그 전에는 머리 위 · 상점에 가렸다)
 		end
 	end
 	local touchWas = true
@@ -4186,6 +5098,9 @@ function Boot.start()
 		setCash = function(res)
 			state.cash = res
 		end,
+		hold = function(on: boolean) -- 달빛 상점에 들어가는 중(막을 치고 서버에 묻는 사이): 조작을 멈춘다 · 거절되면 푼다(2026-11-19 검토 ③)
+			state.busy = on
+		end,
 		onOpen = function()
 			-- 들어간다: 열린 창 · 메뉴를 닫고 · 움직이지 않게 · 게임 화면과 HUD를 숨긴다(공간이 화면을 다 덮는다 — 그 뒤의 것을 그리지 않게)
 			if state.closeMore then
@@ -4212,6 +5127,7 @@ function Boot.start()
 				touch.Visible = touchWas
 			end
 			Stage.view.Visible = true
+			Input.flush() -- 달빛 상점 안에서 누른 키도 버린다(2026-11-19 검토 ③)
 			state.busy = false
 		end,
 		afterLeave = function()
@@ -4243,6 +5159,8 @@ function Boot.start()
 	Windows.register("shop", ShopWindow)
 	Windows.register("forge", ForgeWindow)
 	Windows.register("party", PartyWindow)
+	Windows.register("friend", require(script.Parent.ui.friendWindow)) -- 친구 · 귓속말(메뉴 「함께」 — 2026-11-27)
+	Windows.register("guild", require(script.Parent.ui.guildWindow)) -- 길드(L · Lv.30부터 — 2026-11-24 · 다솜 앞에서 ↑로 열면 만들기 · 길드 하우스)
 	Windows.register("quest", QuestWindow)
 	Windows.register("hall", HallWindow)
 	Windows.register("admin", AdminWindow) -- 관리(메뉴 → 관리 — 관리자에게만 보인다)
@@ -4253,6 +5171,30 @@ function Boot.start()
 	Windows.setLevel(first.self.level)
 	-- 여기까지가 기본 키다. 저장해 둔 것이 있으면 그 위에 입힌다(사용자 결정: 기본 키를 주되 자유롭게 바꾼다)
 	Input.markDefaults()
+	-- 조작 타입(2026-11-24 저녁 — 공방 design/ui.js의 KEYTYPE · 사용자 "wasd 가 익숙한 키타입, 방향키가 익숙한 키타입 나누어서"): 계정이 고른 타입의 기본 키를 깐 뒤 바꿔 둔 키를 입힌다.
+	--  고르지 않은 계정 = 방향키 타입(지금까지의 것). 바꾸기 = 키 설정 창의 맨 아래 줄(state.setKeyType)
+	state.keyType = if first.self.keyType == "wasd" then "wasd" else "arrow"
+	state.applyKeyType = function(id: string)
+		for _, q in UI_DATA.keyType.list do
+			if q.id == id then
+				Input.applyType(q)
+			end
+		end
+	end
+	if state.keyType == "wasd" then
+		state.applyKeyType("wasd")
+	end
+	state.setKeyType = function(id: string)
+		if (id ~= "arrow" and id ~= "wasd") or id == state.keyType then
+			return
+		end
+		state.keyType = id
+		state.applyKeyType(id) -- (바꿔 둔 키는 그 타입의 기본으로 돌아간다 — 서버도 지운다)
+		Net.FireServer("KeyType", id)
+		if state.drawKeyHints then
+			state.drawKeyHints()
+		end
+	end
 	Input.import(first.self.keys)
 	state.drawKeyHints = drawKeyHints -- 튜토리얼(꿈)에서 가방 단추를 넣고 뺄 때 다시 그린다
 	drawKeyHints()
@@ -4310,6 +5252,7 @@ function Boot.start()
 		require(script.Parent.chatPeek).show(kind, name, text) -- (사람의 글 — 옮기지 않는다)
 	end
 	Chat.init(Hud.root)
+	Chat.hold = require(script.Parent.ui.countBox).shown -- (2026-11-19: Enter belongs to the count box while it is up)
 	-- 채팅 창을 옮겼다(2026-11-09 — PC 손잡이 · chat.luau Chat.pos): 계정의 화면 설정에 저장(소리 설정과 한 표 — sim/account.luau sound.chat)
 	Chat.onMoved = function(_pos)
 		ViewOpts.captureUi() -- (PC = sound.chat · 폰 = sound.ui.touch.Chat — 2026-11-12)
@@ -4376,12 +5319,18 @@ function Boot.start()
 	VistaView.init(Hud.root)
 	Guide.init(Hud.root)
 	MapName.init(Hud.root)
+	require(script.Parent.originBanner).init(Hud.root) -- 각성기의 이름(2026-11-14)
 	GainLog.init(Hud.root)
 	-- 전직해서 칸이 바뀌었다(서버가 윗차수의 사냥기 · 보스기를 앞 차수의 자리에 넣었다)
 	-- 시퀀스(2026-10-30 — 스킬 창의 「시퀀스」 단추로 여는 창 · sim/sequence.luau): 칸의 그림 = 넣어 둔 첫 칸 · 누르면 넣어 둔 것을 차례대로(위 「시퀀스를 쓰는 중」)
 	Quick.seqFirst = function(kind: string, k: number): string?
 		local list = state.me and state.me.seqs and state.me.seqs[kind] and state.me.seqs[kind][k]
-		return list and list[1]
+		local first = list and list[1]
+		if first and kind == "skill" then
+			local kh = kitHero()
+			return state.Seq.shown(kh, state.Seq.base(first), KitSim.grace(kh)) -- (mooni's two faces - the face that is the buff: 2026-11-25)
+		end
+		return first
 	end
 	state.runSeq = function(what: string)
 		local kind, k = state.Seq.of(what)
@@ -4399,7 +5348,9 @@ function Boot.start()
 	end
 	state.onJob = function(me)
 		state.slots = me.slots or state.slots
-		state.touchSlots = me.tslots or state.touchSlots
+		state.touchBase = me.tslots or state.touchBase
+		state.touchPages = me.tpages or state.touchPages
+		state.touchSlots = state.touchShown()
 		drawKeyHints()
 	end
 	-- 조작 안내에 적는 것: 그 갈래의 것이 놓인 칸의 키와 이름("mob" 사냥기 · "boss" 보스기 · "move" 이동기 · "potion" 물약). 칸에 없으면 nil
@@ -4474,10 +5425,10 @@ function Boot.start()
 		return Guide.pick({
 			level = me.level,
 			quests = state.quests,
-			scene = state.sceneKey,
+			scene = SCENES.base(state.sceneKey), -- (채널의 방 r1a1#c2도 그 맵 — 2026-11-19 새 플레이어 조사: 채널 1은 여덟 사람까지라, 아홉째부터는 첫 사냥의 키 안내가 뜨지 않았다)
 			touch = Touch.on,
 			nearNpc = if npc then npc.id else nil,
-			drop = state.fx ~= nil and state.fx:dropNear(state.body.x, state.body.y, RULES.pickup) ~= nil,
+			drop = state.fx ~= nil and state.fx:dropNear(state.body.x, state.body.y, RULES.pickup, state.myId) ~= nil,
 			hpShare = me.hp / math.max(1, me.maxHp),
 			potions = me.potions or 0,
 			ap = me.ap or 0,
@@ -4493,6 +5444,9 @@ function Boot.start()
 		end
 		if npc then
 			closeMenus()
+		else
+			state.flushNext = true -- (닫는 키가 이 뒤에 적힐 수도 있다 — 다음 걸음의 맨 앞에서 한 번 더 버린다 · 검토 ⑤)
+			Input.flush() -- (2026-11-19 검토 ③: 대화창이 떠 있는 동안 누른 키 — 가방 I · 스킬 칸 · 탈것 — 는 받아 두기만 해, 닫히는 순간 한꺼번에 실행됐다: 창이 저절로 열리고 물약이 쓰였다. 닫을 때의 X는 스킬 칸 13의 키이기도 하다)
 		end
 		Hud.root.Visible = npc == nil and not CineView.active() -- 장면이 도는 동안은 말이 끝나도 숨긴 채
 		if Touch.root then
@@ -4526,6 +5480,9 @@ function Boot.start()
 				return
 			end
 			state.attend = res.view
+			if res.fresh and (Tutorial.isDream(state.sceneKey) or CineView.active()) then
+				state.attendLater = true -- (서버는 「오늘 처음」을 한 번만 알린다 — 2026-11-19 새 플레이어 조사: 새 캐릭터는 꿈에서 시작해 첫날의 출석 창을 영영 보지 못했다 → 꿈을 나온 뒤 처음 들어선 장면에서 띄운다 · enterScene)
+			end
 			if res.fresh and not Tutorial.isDream(state.sceneKey) and not CineView.active() and not Windows.isOpen("attend") then
 				Windows.open("attend")
 			elseif state.me then
@@ -4534,6 +5491,51 @@ function Boot.start()
 		end)
 	end
 	state.fetchAttend()
+	-- 겨울 카운트다운(2026-11-24 — sim/countdown.luau): 판을 받아 온다. 오늘 처음 도장이 찍혔거나(서버의 fresh) 받는 기간에 받을 칸이 있으면
+	--  화면 위의 알림 한 번 + 카운트다운 창을 한 번 띄운다 — 꿈(튜토리얼) · 장면 연출 · 쓰러진 동안 · 출석 창이 떠 있는 동안은 미뤘다가(1초마다 본다)
+	state.fetchCountdown = function()
+		local Countdown = require(lune.sim.countdown)
+		if not Countdown.shown() then
+			return
+		end
+		task.spawn(function()
+			local ok, res = pcall(Net.Invoke, "Countdown", "view")
+			if not ok or not res or not res.view then
+				return
+			end
+			local v = res.view
+			state.cd = v
+			if state.me then
+				Windows.refresh(state.me)
+			end
+			local claimable = v.phase == "claim" and v.n > v.got
+			if not (res.fresh or (claimable and not state.cdTold)) or state.cdWait then
+				return
+			end
+			state.cdTold = true
+			state.cdWait = true
+			task.wait(2) -- (the attendance window of the same first entry opens first)
+			for _ = 1, 600 do -- (열 분까지 기다린다 — 그동안 못 띄웠으면 메뉴의 칸으로 남는다)
+				task.wait(1)
+				if not Tutorial.isDream(state.sceneKey) and not CineView.active() and not state.dead and not state.attendLater and not Windows.isOpen("attend") then
+					local W, D = Countdown.WORDS, Countdown.DATA
+					local now = state.cd or v
+					local date = Format.fill(W.date, { m = D.open[2], d = D.open[3] })
+					if now.phase == "count" then
+						pcall(Guide.banner, Format.fill(W.banner, { n = now.d }), Format.fill(W.bannerSub, { n = now.n, days = now.days, date = date }), 6)
+					elseif now.phase == "claim" then
+						pcall(Guide.banner, W.bannerOpen, Format.fill(W.bannerOpenSub, { n = now.n - now.got }), 8)
+					end
+					if not Windows.isOpen("countdown") then
+						pcall(Windows.open, "countdown")
+					end
+					break
+				end
+			end
+			state.cdWait = nil
+		end)
+	end
+	state.fetchCountdown()
 	-- 기간 이벤트(2026-10-29 — sim/event.luau · 할로윈): 들어오고 조금 뒤 화면 위 가운데에 한 번 — 이름 · 기간 · 할 일(꿈(튜토리얼)에서는 꿈을 나온 뒤 처음 들어선 장면에서)
 	task.delay(4, function()
 		local Event = require(lune.sim.event)
@@ -4547,6 +5549,14 @@ function Boot.start()
 				pcall(Guide.banner, e.name, Format.fill(e.words.bannerSub, { from = a, to = b }), 8)
 				Chat.note(("[%s] %s"):format(e.name, Format.fill(e.words.bannerSub, { from = a, to = b })))
 			end
+			-- 겨울 이벤트 「눈꽃 달밤」(2026-11-24 — sim/winter.luau): 이벤트 동안 들어올 때 한 번
+			local Winter = require(lune.sim.winter)
+			if Winter.on() then
+				local WW, WD = Winter.WORDS, Winter.DATA
+				local sub = Format.fill(WW.bannerSub, { from = Format.fill(WW.date, { m = WD.from[2], d = WD.from[3] }), to = Format.fill(WW.date, { m = WD.to[2], d = WD.to[3] }) })
+				pcall(Guide.banner, WW.banner, sub, 8)
+				Chat.note(("[%s] %s"):format(WW.banner, sub))
+			end
 			state.eventTold = true
 			return true
 		end
@@ -4559,6 +5569,7 @@ function Boot.start()
 			state.fetchDaily() -- 자정이 지났다: 일일 의뢰도 새로(2026-10-18 검토: 접속한 채 자정을 넘기면 어제의 의뢰가 남고 잡아도 세지 않았다)
 		end
 		state.fetchAttend() -- 게임 중에 자정이 지나 칸이 찼다
+		state.fetchCountdown() -- 겨울 카운트다운의 도장도(2026-11-24)
 	end)
 	-- 업적 달성: 화면 위 가운데의 띠(길잡이의 큰 알림 — 노란 제목 「업적 달성 · 이름」 + 할 일 한 줄) · 소리는 없다(퀘스트 완료와 같다). 열린 업적 창은 다시 받아 온다
 	-- 2편의 도시 생활(2026-10-16): 서버가 준 상태를 얹는다 — 「우호」부터 열리는 퀘스트 · 달조각 · 숨은 이야기의 표시 · 창 · 메뉴의 점. note = 무슨 일이 있었나(알림 글)
@@ -4571,7 +5582,7 @@ function Boot.start()
 		if state.drawQuests then
 			state.drawQuests() -- 자리 · 달조각을 다시
 		end
-		local mark = Bond.ready(view) or (state.me ~= nil and ((state.me.attReady or 0) + (state.me.achReady or 0) > 0))
+		local mark = Bond.ready(view) or (state.me ~= nil and ((state.me.attReady or 0) + (state.me.achReady or 0) + (state.me.cdReady or 0) + (state.me.wnReady or 0) + (state.me.xmReady or 0) > 0)) or noticeUnread()
 		Hud.markMenu("more", mark)
 		state.moreMark = mark
 		phoneMark()
@@ -4704,7 +5715,15 @@ function Boot.start()
 		-- 손의 기록(2026-11-13 — inputStat.luau · 서버 macroGuard.luau "input"): 1분마다 누른 수 · 한 프레임도 안 된 수 · 터치 수 · 같은 점의 수만(어떤 키인지는 보내지 않는다)
 		require(script.Parent.inputStat).start(function(v)
 			task.spawn(pcall, Net.Invoke, "Macro", "input", v)
-		end)
+		end, {
+			-- 확정(2026-11-16 — inputStat.luau InputStat.checkBegin · 서버 macroGuard.luau "during"): 「매크로 확인」 문제가 떠 있는 동안의 손을 문제마다 따로
+			checkToken = function()
+				return require(script.Parent.ui.macroWindow).token()
+			end,
+			sendCheck = function(v)
+				task.spawn(pcall, Net.Invoke, "Macro", "during", v)
+			end,
+		})
 	end
 	-- 배(2026-10-16 — sim/voyage.luau): 갑판에 올랐다 · 닿았다
 	Net.OnClient("Voyage", function(v)
@@ -4916,7 +5935,12 @@ function Boot.start()
 			state.drawQuests()
 		end
 	end
+	-- 다시 그려 달라는 청은 적어만 둔다 — 그리는 것은 한 장면에 한 번(LuneFrame · 2026-11-19 오래 켜 둘 때의 조사:
+	--  퀘스트에 드는 몬스터를 잡을 때마다 서버가 퀘스트 · 일일 의뢰를 따로 알려, 광역기로 여섯을 잡으면 한 장면에 알리미 전체(판 · 글 · 단추)를 열두 번 부수고 다시 지었다)
 	state.drawQuests = function()
+		state.questsDirty = true
+	end
+	state.drawQuestsNow = function()
 		local level = if state.me then state.me.level else 1
 		if state.view then
 			state.view:setMarks(function(npcId: string)
@@ -4956,7 +5980,7 @@ function Boot.start()
 		local items = Windows.list() -- 키 설정은 넣지 않는다(손가락 단추에는 바꿀 키가 없다)
 		-- 키 없이 「메뉴」 안에 두는 창(출석 · 업적 · 모험의 서 · 게임 설정 — PC의 「메뉴」와 같다). 전에는 빠져 폰에서는 출석 · 업적을 열 수 없었다(2026-10-18 검토)
 		for _, w in UI_DATA.windows do
-			if w.menu and w.id ~= "keys" and Windows.info(w.id) and (not w.need or (state.bond and state.bond.open)) then
+			if w.menu and w.id ~= "keys" and Windows.info(w.id) and (not w.need or (w.need == "countdown" and require(lune.sim.countdown).shown()) or (w.need ~= "countdown" and state.bond and state.bond.open)) then
 				table.insert(items, { id = w.id, name = w.name })
 			end
 		end
@@ -4986,7 +6010,8 @@ function Boot.start()
 		local me = state.me
 		return {
 			stat = Hud.marks.stat == true, skill = Hud.marks.skill == true, bag = Hud.marks.bag == true, auction = Hud.marks.auction == true,
-			attend = me ~= nil and (me.attReady or 0) > 0, achieve = me ~= nil and (me.achReady or 0) > 0, tome = state.bond ~= nil and Bond.ready(state.bond),
+			attend = me ~= nil and (me.attReady or 0) > 0, event = me ~= nil and (me.cdReady or 0) + (me.wnReady or 0) + (me.xmReady or 0) > 0, achieve = me ~= nil and (me.achReady or 0) > 0, tome = state.bond ~= nil and Bond.ready(state.bond),
+			notice = noticeUnread(), -- (안 읽은 공지 — 2026-11-14)
 		}
 	end
 	-- 바로가기 배치의 「전체」: 묶음 메뉴(ui/menuGrid.luau) — 한 번 더 누르면 닫힌다
@@ -5091,8 +6116,9 @@ function Boot.start()
 			-- 소비 아이템: 가방에 있는 것과 이미 단추에 놓아 둔 것(다 써서 0개여도 놓아 둔 것은 남는다)
 			local list = {}
 			-- 점프 · 상호작용(2026-10-21 사용자: "상호작용, 점프키 같은거 위치 다 바꿀수있어야해요 드래그앤 드랍으로 다른 버튼들처럼"): 고르면 고른 단추와 자리를 바꾼다
+			--  (1쪽에서만 — 2쪽부터는 1쪽의 그 단추가 그대로 보인다: 2026-11-25)
 			for _, id in { "act_jump", "act_interact" } do
-				if Quick.ACTS[id] then
+				if Quick.ACTS[id] and (state.touchPage or 1) == 1 then
 					table.insert(list, { what = id, name = Quick.ACTS[id].name })
 				end
 			end
@@ -5178,8 +6204,10 @@ function Boot.start()
 				Input.release("up")
 			elseif state.body and require(script.Parent.runeView).ready(state.body.x, state.body.y) then
 				Input.press("up") -- 룬이 1순위(2026-11-12 사용자 "룬 떠있을때 전리품 주워진다고 룬 바로 못하는거 문제있어 무조건 룬이 1순위로 판정들어가야해") — 곁에 떨어진 것이 있어도 해방부터
-			elseif state.fx and state.fx:dropNear(state.body.x, state.body.y, RULES.pickup) then
+			elseif state.fx and state.fx:dropNear(state.body.x, state.body.y, RULES.pickup, state.myId) then
 				Input.press("pickup")
+			elseif state.body and state.view and require(script.Parent.snowFight).can(state.sceneKey) and not state.view:npcNear(state.body.x, state.body.y) and not state.view:portalNear(state.body.x, state.body.y) then
+				Input.press("pickup") -- 마을 눈싸움의 「눈 줍기」(2026-11-28 — 곁에 주민 · 문이 없을 때: 줍기 키와 같은 길)
 			else
 				Input.press("up")
 			end
@@ -5187,7 +6215,11 @@ function Boot.start()
 		onChat = function()
 			Chat.toggle() -- 「채팅」 단추(2026-11-06)
 		end,
+		onPage = function()
+			state.touchFlip() -- 「페이지」 단추(2026-11-25)
+		end,
 		onToggle = function(on: boolean)
+			ViewOpts.applyUi() -- 그 기기 종류(PC · 폰)의 화면 배치를 다시 건다(2026-11-25 사용자 "ui위치 이것저것 건드려서 편집하고 게임을 나갔다가 들어오거나 ui 조정한게 다 원상복구되어버려")
 			require(script.Parent.touchBar).setTouch(on) -- 바로가기 판(2026-11-13)
 			Hud.setTouch(on)
 			QuestHud.setTouch(on)
@@ -5306,13 +6338,18 @@ function Boot.start()
 		end
 		DeathBox.hide()
 		Guide.clear()
+		state.guild = nil -- (앞 캐릭터의 길드 화면 — 2026-11-24)
+		state.war, state.warBoard, state.warWhy = nil, nil, nil
+		pcall(function()
+			require(script.Parent.guildAsk).show(Hud.root, nil, function() end)
+		end)
 		PartyHud.ask(nil) -- 앞 캐릭터가 받은 파티 초대는 지운다(서버는 이미 지웠다 — 2026-10-18 검토)
 		closeMenus()
 		Music.play(MUSIC.title)
 		local got = Title.run(left.select, {
 			skipLoading = true,
-			invoke = function(action: string, a: any, b: any)
-				return Net.Invoke("Chars", action, a, b)
+			invoke = function(action: string, a: any, b: any, c: any) -- c = 만들 때 「달빛 버닝 캐릭터로」(2026-11-27)
+				return Net.Invoke("Chars", action, a, b, c)
 			end,
 		})
 		adopt(got)
@@ -5320,6 +6357,9 @@ function Boot.start()
 		state.fetchDaily() -- 바꿔 들어온 캐릭터의 일일 의뢰
 		state.attend, state.ach = nil, nil
 		state.fetchAttend() -- 출석 칸(오늘 처음이면 창이 뜬다 — 계정에 하루 한 번이라 대개는 이미 찼다)
+		if state.fetchCountdown then
+			state.fetchCountdown() -- 겨울 카운트다운의 판(2026-11-24)
+		end
 		Windows.resetLevel(got.self.level)
 		Input.reset()
 		Input.import(got.self.keys)
@@ -5339,7 +6379,7 @@ function Boot.start()
 		task.spawn(function()
 			showLoaded() -- 그 장면의 그림이 다 불러와진 뒤에 막을 걷는다
 			Curtain.lift()
-			afterLift()
+			pcall(afterLift)
 			Input.flush()
 			state.busy = false
 		end)
@@ -5351,10 +6391,29 @@ function Boot.start()
 			return -- 캐릭터 고르기 화면에 가 있다
 		end
 		state.now += dt
+		-- 소리(2026-11-24 — 사용자가 가져온 것): 체력이 25% 아래인 동안 심장 소리 · 달빛 상점에 들어가 있는 동안 상점의 곡(나오면 그 장면의 곡으로)
+		if state.me then
+			Music.lowHp(state.me.hp, state.me.maxHp, state.dead)
+		end
+		if CashShop.isOpen() ~= (state.shopMusic == true) then
+			state.shopMusic = CashShop.isOpen()
+			if state.shopMusic then
+				Music.play("bgm_shop")
+			elseif state.sceneKey then
+				Music.scene(state.sceneKey)
+			end
+		end
 		state.acc = math.min(state.acc + dt, STEP * MAX_STEPS)
 		while state.acc >= STEP do
 			state.acc -= STEP
 			step()
+		end
+		if state.questsDirty and state.drawQuestsNow then -- 청해 둔 퀘스트 알리미 · 표시 다시 그리기(한 장면에 한 번)
+			state.questsDirty = nil
+			local okQ, errQ = pcall(state.drawQuestsNow) -- (an error here must not skip this frame's draw)
+			if not okQ then
+				task.spawn(error, errQ, 0)
+			end
 		end
 		draw(dt)
 		if CashShop.isOpen() then
@@ -5365,6 +6424,11 @@ function Boot.start()
 		end
 		Hud.step(dt) -- 체력 바의 효과
 		QuestHud.step(state.now) -- 켠 길찾기 단추의 빛
+		-- 파티 창이 열려 있는 동안: 이 서버의 사람 목록을 WHO_EVERY초마다 묻는다(2026-11-21 — 맵을 옮긴 사람 · 새로 들어온 사람이 목록에 따라온다 · 닫혀 있으면 묻지 않는다)
+		if Windows.isOpen("party") and state.now - (state.whoAt or -99) >= 5 then
+			state.whoAt = state.now
+			Net.FireServer("Party", "who")
+		end
 		-- 길찾기의 화살표: 켜 둔 퀘스트의 지금 진행에 맞는 쪽을 머리 위에(쓰러졌거나 장면을 바꾸는 중에는 숨긴다)
 		if state.naviArrow then
 			local dirNow = nil
@@ -5415,9 +6479,20 @@ function Boot.start()
 				windows = { bag = Windows.isOpen("bag"), stat = Windows.isOpen("stat"), skill = Windows.isOpen("skill") }, find = state.tutFind,
 			})
 		end
-		Guide.setBelow(if BossView.box ~= nil and BossView.box.Visible then (BossView.top or Layout.BOSS.y) + BossView.box.Size.Y.Offset else nil) -- (보스 바가 떠 있으면 안내 · 큰 알림을 그 아래로 — 2026-11-07)
+		do -- 위 가운데에 떠 있는 판(보스 체력 · 토벌 · 배) 가운데 가장 낮은 아래 끝 — 안내 글 · 큰 알림을 그 아래로(검토 ⑥: 폰에서 토벌 판이 y 58로 내려와 안내 글 50 · 큰 알림 86과 겹쳤다 — 전에는 보스 줄만 봤다)
+			local below: number? = if BossView.box ~= nil and BossView.box.Visible then (BossView.top or Layout.BOSS.y) + BossView.box.Size.Y.Offset else nil
+			local rb, vb = RiftView.bottom(), VoyageView.bottom() -- (no table per frame)
+			if rb and (below == nil or rb > below) then
+				below = rb
+			end
+			if vb and (below == nil or vb > below) then
+				below = vb
+			end
+			Guide.setBelow(below)
+		end
 		require(script.Parent.runeView).step(dt) -- 룬의 해방 판 · 별똥별에 닿았나(2026-11-07)
 		Guide.step(dt)
+		require(script.Parent.originBanner).step(dt) -- 각성기의 이름(2026-11-14)
 		MapName.step(dt, (BossView.box ~= nil and BossView.box.Visible) or (RiftView.box ~= nil and RiftView.box.Visible) or CineView.active() or Windows.anyOpen()) -- 보스 체력 · 토벌 · 던전의 판(같은 위 가운데 — 2026-10-21) · 퀘스트 연출이 그 자리를 쓰거나 창이 열리면(창의 윗부분과 겹친다 — 2026-10-18) 바로 사라진다. 보스 체력은 칸이 보일 때만(전에는 한 번 보인 보스의 이름이 남아, 첫 보스 뒤로 맵 이름이 영영 안 떴다 — 2026-10-18 검토)
 		GainLog.step(dt)
 		markT += dt
@@ -5431,7 +6506,7 @@ function Boot.start()
 	task.spawn(function()
 		showLoaded()
 		Curtain.lift()
-		afterLift()
+		pcall(afterLift)
 		Input.flush()
 		state.busy = false
 	end)

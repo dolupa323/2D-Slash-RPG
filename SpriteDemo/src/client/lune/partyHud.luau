@@ -1,10 +1,12 @@
 -- 파티원 칸 — 늘 보이는 화면의 왼쪽 위(공방 「기본 · UI」 탭의 화면 배치, data/ui.generated.luau의 hud.party). 파티가 없으면 안 보인다.
---  파티원(나를 뺀 셋까지)마다 이름(판 없이 테두리 두른 글)과 그 아래 가는 체력 줄. 다른 맵에 있는 사람은 이름이 흐리다. 사람 수만큼 아래로 쌓인다.
+--  파티원(나를 뺀 셋까지)마다 이름(판 없이 테두리 두른 글)과 그 아래 가는 체력 줄. 다른 맵에 있는 사람은 이름이 흐리고, 체력 줄 자리에 그 사람이 있는 맵의 이름이 작은 글로 뜬다
+--   (2026-11-21 플레이어의 의견 "파티원 위치도 표시해 주셨으면" — 그 전에는 빈 체력 줄뿐이라 어디 있는지 몰랐다 · 글 = shared/lune/ui/partyPlace.luau · 칸의 폭을 넘으면 …로 줄인다). 사람 수만큼 아래로 쌓인다.
 --  초대를 받으면 화면 위쪽 가운데에 「○○ — 파티에 초대했다 · 받기 · 거절」이 뜬다(30초 뒤에 저절로 사라진다).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local lune = ReplicatedStorage.shared.lune
 local UI = require(lune.data["ui.generated"])
 local Layout = require(lune.ui.layout)
+local Place = require(lune.ui.partyPlace)
 local Stage = require(script.Parent.stage)
 local Ui = require(script.Parent.ui.ui)
 
@@ -14,6 +16,7 @@ local ROW = P.row -- 한 사람: 이름 한 줄 + 체력 줄 + 사이
 
 local PartyHud = {}
 PartyHud.ROW = ROW
+PartyHud.PLACE_Y = P.barY - 2 -- 다른 맵의 파티원: 체력 줄 자리에 적는 맵 이름의 자리(작은 글 9점 — 줄 높이 안)
 PartyHud.ASK_TEXT = P.askText
 PartyHud.ASK = P.ask -- 초대 알림의 자리(위쪽 가운데 — 보스 체력 칸 아래)
 
@@ -55,8 +58,12 @@ function PartyHud.set(info, myId: any, scene: string)
 			local frame = Ui.group(PartyHud.box, 0, n * ROW, r.w, ROW, "Member")
 			local here = m.scene == scene
 			Ui.text(frame, m.name, 0, 0, r.w, { color = if here then C.accent else C.dim, outline = true })
-			local bar = Ui.bar(frame, 0, P.barY, P.barW, P.barH, C.hp)
-			bar:set(if here then m.hp / math.max(1, m.maxHp) else 0)
+			if here then
+				local bar = Ui.bar(frame, 0, P.barY, P.barW, P.barH, C.hp)
+				bar:set(m.hp / math.max(1, m.maxHp))
+			else
+				Ui.text(frame, Place.fit(Place.name(m.scene), r.w, Ui.measure), 0, PartyHud.PLACE_Y, r.w, { color = C.dim, outline = true, lines = 1 }) -- 다른 맵: 그 맵의 이름(한 줄 — 넘으면 줄인다)
+			end
 			table.insert(PartyHud.rows, { frame = frame })
 			n += 1
 		end

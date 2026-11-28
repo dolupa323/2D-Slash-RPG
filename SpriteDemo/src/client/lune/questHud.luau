@@ -142,7 +142,7 @@ local function naviButton(panel: Instance, y: number, key: string)
 	for _, r in QuestHud.NAV_ARROW do
 		Ui.box(btn, ox + r[1], oy + r[2], r[3], r[4], if on then C.ink else C.text).Name = "Arrow"
 	end
-	local hit = Ui.group(panel, x - 4, y - 3, Panel.NAV_W + 8, Panel.NAV_H + 6, "NaviHit")
+	local hit = Ui.group(panel, x - 16, y - 5, Panel.NAV_W + 20, Panel.NAV_H + 10, "NaviHit") -- (2026-11-19 검토: 왼쪽으로 16 · 위아래로 5 넓혔다 — 그 전 32x25점은 폰에서 5mm가 안 됐다)
 	hit.ZIndex = 8
 	Ui.hit(hit).Activated:Connect(function()
 		if QuestHud.onNavi then
@@ -196,7 +196,10 @@ function QuestHud.set(book, names, level: number?, daily: any?)
 	last = { book, names, level, daily }
 	QuestHud.glow = nil
 	local maxH = if QuestHud.touch and QuestHud.bar and UI.touchBar and UI.touchBar.quest then UI.touchBar.quest.h else Panel.maxH(Stage.uiH, QuestHud.touch) -- (바로가기 줄의 알리미 높이가 따로 적혀 있을 때만 — 지금은 없어 새 배치와 같다 · 2026-11-14: 그 값을 지운 뒤에도 읽어 폰에서 오류가 났다)
-	local rows, height, shown, guided, info = Panel.layout(book or {}, names, level, maxH, daily, QuestHud.size)
+	-- (넘치는 이름 · 할 일은 두 줄로 — 영문: shared/lune/ui/questPanel.luau의 tall · 2026-11-16)
+	local rows, height, shown, guided, info = Panel.layout(book or {}, names, level, maxH, daily, QuestHud.size, function(text: string, width: number, font: string): boolean
+		return Ui.measure(text, font) > width
+	end)
 	QuestHud.shown = shown
 	QuestHud.guided = guided
 	QuestHud.total = info.total
@@ -237,14 +240,14 @@ function QuestHud.set(book, names, level: number?, daily: any?)
 			chip.Name = "Tag"
 			Ui.text(chip, Panel.TAGS[row.tag] or "부탁", 0, 1, Panel.TAG_W, { align = "center", color = if row.tag == "side" then C.text else C.ink })
 			local nameX = PAD + Panel.TAG_W + Panel.TAG_GAP
-			Ui.text(list, row.name, nameX, ry, if row.key then Panel.NAME_W else INNER - Panel.TAG_W - Panel.TAG_GAP, { font = "body", color = if row.tag == "main" then C.gold elseif row.tag == "job" then C.accent else C.text })
+			Ui.text(list, row.name, nameX, ry, if row.key then Panel.NAME_W else INNER - Panel.TAG_W - Panel.TAG_GAP, { font = "body", lines = if row.tall then 2 else 1, color = if row.tag == "main" then C.gold elseif row.tag == "job" then C.accent else C.text })
 			if row.key then
 				naviButton(list, ry, row.key)
 			end
 		elseif row.kind == "step" then
-			Ui.text(list, row.text, PAD + 2, ry, INNER - 2 - Panel.COUNT_W, { color = C.text })
+			Ui.text(list, row.text, PAD + 2, ry, INNER - 2 - Panel.COUNT_W, { color = C.text, lines = if row.tall then 2 else 1 })
 			Ui.text(list, row.count, PAD, ry, INNER, { align = "right", color = C.accent })
-			local bar = Ui.bar(list, PAD + 2, ry + LINE - 1, INNER - 2, Panel.BAR_H, C.accent, C.panel2)
+			local bar = Ui.bar(list, PAD + 2, ry + LINE - 1 + (if row.tall then Panel.STEP_MORE else 0), INNER - 2, Panel.BAR_H, C.accent, C.panel2)
 			bar:set(row.have / math.max(1, row.n))
 		elseif row.kind == "ready" then
 			local done = Kit.part(list, QuestHud.MARK.done, PAD + 2, ry)

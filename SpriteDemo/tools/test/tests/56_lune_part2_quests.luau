@@ -7,6 +7,7 @@ local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
 do -- 출현을 기다리는 보스(2026-11-05 용암 거인)는 출현한 것으로 본다(출현 전의 닫힘은 시험 125)
 	local Reveal = req("ReplicatedStorage/shared/lune/sim/reveal")
 	Reveal.at.lavagiant = Reveal.clock() - 1
+	Reveal.at.firstdragon = Reveal.clock() - 1 -- (검은 심장의 잔재 — 2026-11-27 금 23:00에 출현: 시각과 상관없이)
 end
 local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
 local Items = req("ReplicatedStorage/shared/lune/sim/items")
@@ -68,6 +69,12 @@ for i, def in list do
 				end
 				expect(stands, def.id .. ": 만날 사람 " .. tostring(step.npc) .. "이 게임의 장면에 서 있다")
 				Quests.onMeet(h.quests, step.npc)
+			elseif step.type == "beat" then
+				-- 주간 보스를 격파(2026-11-27): 서버가 격파한 방의 사람마다 부르는 것과 같다
+				expect(req("ReplicatedStorage/shared/lune/sim/weekly").boss(step.mob) ~= nil, def.id .. ": 격파할 주간 보스가 있다")
+				for _ = 1, step.n do
+					Quests.onBeat(h.quests, step.mob)
+				end
 			elseif step.type == "use" then
 				expect(SCENES.scenes[def.scene] ~= nil and step.x ~= nil, def.id .. ": ↑ 자리가 게임의 장면에 있다")
 				for _ = 1, step.n do

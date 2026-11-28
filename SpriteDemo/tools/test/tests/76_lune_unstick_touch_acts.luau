@@ -338,6 +338,7 @@ do
 	local texts, hits, buttons = {}, {}, {}
 	MOCK("Client/lune/ui/ui", {
 		COLOR = setmetatable({}, { __index = function(_, k) return k end }),
+		measure = function(text) return #text * 4 end, -- (2026-11-24: the chooser title picks its font by width)
 		text = function(parent, text, x, y, width, opts)
 			local item = { text = text, parent = parent, x = x, width = width, shown = true, label = { Frame = {} }, opts = opts }
 			function item.set(self, v) self.text = v end

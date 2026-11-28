@@ -46,7 +46,9 @@ end
 function RS.start(studio: boolean, now: number)
 	test = studio == true
 	for _, b in bosses() do
-		if test then
+		if b.reveal.at then
+			Reveal.at[b.id] = b.reveal.at -- 못 박은 시각(2026-11-26 — 저장소에 적지 않는다: 모든 서버가 같은 자료)
+		elseif test then
 			Reveal.at[b.id] = Reveal.at[b.id] or (now + b.reveal.wait)
 		else
 			claim(b, now)
@@ -58,7 +60,7 @@ end
 function RS.tick(now: number): { any }
 	local out = {}
 	for _, b in bosses() do
-		local at = Reveal.at[b.id]
+		local at = Reveal.at[b.id] or b.reveal.at
 		if at == nil then
 			if not test then
 				claim(b, now) -- 아직 모른다: 다시 적어 본다(이미 있으면 그 시각이 온다)
@@ -75,7 +77,7 @@ function RS.tick(now: number): { any }
 						table.insert(out, { kind = "tease", boss = b.id, name = b.name, left = left, line = Reveal.line(b.reveal, b.id, i) })
 					end
 				end
-			elseif prev == nil and left > 0 and left >= b.reveal.wait - 2 then
+			elseif prev == nil and left > 0 and b.reveal.wait and left >= b.reveal.wait - 2 then -- (못 박은 시각은 알림의 때에만)
 				-- 막 정해졌다(이 판의 첫 서버 · 첫 초): 첫 알림(한 시간 전)을 바로
 				table.insert(out, { kind = "tease", boss = b.id, name = b.name, left = left, line = Reveal.line(b.reveal, b.id, 1) })
 			end
@@ -89,8 +91,9 @@ end
 function RS.view(now: number)
 	local at = {}
 	for _, b in bosses() do
-		if Reveal.at[b.id] then
-			at[b.id] = Reveal.at[b.id]
+		local t = Reveal.at[b.id] or b.reveal.at
+		if t then
+			at[b.id] = t
 		end
 	end
 	return { at = at, now = now }

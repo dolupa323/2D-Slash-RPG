@@ -122,6 +122,7 @@ MOCK("Client/lune/ui/ui", strict({
 		table.insert(fields, tb)
 		return tb
 	end,
+	measure = function(text) return #text * 3 end, -- (탭의 폭 — 위 tab과 같은 셈)
 	closeButton = function(_, x, y, onClick)
 		closes += 1
 		local f = frame("Close")
@@ -172,9 +173,12 @@ local function channel(name)
 		end,
 	}
 end
-local channels = { RBXGeneral = channel("RBXGeneral"), [CU.party.channel] = channel(CU.party.channel) }
+local channels = { RBXGeneral = channel("RBXGeneral"), [CU.party.channel] = channel(CU.party.channel), [CU.guild.channel] = channel(CU.guild.channel) }
 local channelFolder = {
 	FindFirstChild = function(_, k)
+		return channels[k]
+	end,
+	WaitForChild = function(_, k) -- (귓속말 채널 — 서버가 막 지은 채널을 기다린다: 2026-11-28)
 		return channels[k]
 	end,
 }
@@ -263,7 +267,9 @@ if ok then
 	eq(h and h.y, small.y + small.h - CU.layout.big.h, "크게: 아래 끝은 그대로 · 위로 자란다")
 	eq(#liveRows(), CU.layout.big.lines * 2, "크게: 글 여덟 줄")
 	for _, t in CU.tabs do
-		expect(tabs[t.name] ~= nil, "탭 " .. t.name)
+		if t.id ~= "guild" then
+			expect(tabs[t.name] ~= nil, "탭 " .. t.name)
+		end
 	end
 	expect(tabs["전체"].on and not tabs["파티"].on, "처음 탭 = 전체")
 	-- 파티 글을 받고 파티 탭을 누르면 그 글만
@@ -278,6 +284,87 @@ if ok then
 	end
 	expect(table.concat(shown, "|") == "[파티] 별빛: |보스 가요", "파티 탭에는 파티 글만 — " .. table.concat(shown, "|"))
 	tabs["전체"].click()
+	-- 길드(2026-11-24 — 길드 시스템): 길드가 없는 사람의 판은 전과 똑같다(탭 넷 · 보낼 곳 둘 · 적는 칸의 폭 그대로). 길드가 생기면 「길드」 탭 · 보낼 곳이 생긴다
+	do
+		local ChatLog = req("ReplicatedStorage/shared/lune/ui/chatLog")
+		local Lb = CU.layout.big
+		expect(tabs["길드"] == nil and buttons["길드"] == nil, "길드가 없으면 「길드」 탭 · 보낼 곳이 없다")
+		local xs2, fx2, fw2 = ChatLog.inputRow(Lb, 2)
+		eq(fields[#fields].w, fw2, "길드가 없으면 적는 칸의 폭 = 보낼 곳 둘일 때의 폭")
+		expect(#xs2 == 2 and fx2 + fw2 == Lb.fieldX + Lb.fieldW and fw2 == Lb.fieldW + Lb.chanW + 3 and fw2 >= 120, ("보낼 곳 둘: 칸의 오른쪽 끝은 그대로 · 폭 %d(120 이상)"):format(fw2))
+		for name, Lc in CU.layout do
+			local xs3, fx3, fw3 = ChatLog.inputRow(Lc, #CU.send)
+			expect(#Lc.chanX == #CU.send and fx3 == Lc.fieldX and fw3 == Lc.fieldW and xs3[3] == Lc.chanX[3], name .. ": 보낼 곳 셋의 셈 = 자료의 판")
+			expect(Lc.chanX[#Lc.chanX] + Lc.chanW <= Lc.fieldX and Lc.fieldW >= 100, ("%s: 보낼 곳 셋이 적는 칸과 겹치지 않고 칸의 폭 %d ≥ 100"):format(name, Lc.fieldW))
+		end
+		Chat.setGuild(true)
+		expect(tabs["길드"] ~= nil and buttons["길드"] ~= nil and not buttons["길드"].main, "길드가 생기면 「길드」 탭 · 보낼 곳이 생긴다(처음에는 꺼져 있다)")
+		eq(fields[#fields].w, Lb.fieldW, "길드가 있으면 적는 칸 = 자료의 폭(보낼 곳 셋)")
+		expect(tabs["전체"].on and buttons["일반"].main, "판을 다시 지어도 보던 탭 · 보낼 곳 그대로")
+		-- 길드 채널의 글은 「[길드] 이름: 」 · 길드 탭에는 그 글만 · 줄 전체가 chatUi.guild.color
+		onMsg({ TextSource = { UserId = 8 }, TextChannel = { Name = CU.guild.channel }, Text = "길드 하우스로", Status = Enum.TextChatMessageStatus.Success })
+		tabs["길드"].click()
+		eq(Chat.tab, "guild", "길드 탭을 골랐다")
+		local seen, tints = {}, {}
+		for _, t in liveRows() do
+			if t.value ~= "" then
+				table.insert(seen, t.value)
+				table.insert(tints, t.tint and t.tint.hex or "?")
+			end
+		end
+		expect(table.concat(seen, "|") == "[길드] 별빛: |길드 하우스로", "길드 탭에는 길드 글만 — " .. table.concat(seen, "|"))
+		expect(tints[1] == string.lower(CU.guild.color) and tints[2] == string.lower(CU.guild.color), "길드 글의 색 — " .. table.concat(tints, "|"))
+		expect(CU.guild.color ~= CU.party.color and CU.guild.color ~= CU.noteColor and CU.guild.color ~= CU.nameColor and CU.guild.color ~= CU.textColor, "길드의 색이 다른 글의 색과 다르다")
+		expect(CU.guild.channel ~= CU.party.channel and CU.guild.channel ~= "RBXGeneral", "길드 채널의 이름이 다른 채널과 다르다")
+		tabs["파티"].click()
+		seen = {}
+		for _, t in liveRows() do
+			if t.value ~= "" then
+				table.insert(seen, t.value)
+			end
+		end
+		expect(table.concat(seen, "|") == "[파티] 별빛: |보스 가요", "파티 탭에 길드 글이 섞이지 않는다 — " .. table.concat(seen, "|"))
+		tabs["전체"].click()
+		-- 길드로 보낸다
+		buttons["길드"].click()
+		expect(buttons["길드"].main and not buttons["일반"].main and not buttons["파티"].main, "「길드」를 고르면 그것만 민트")
+		local f = fields[#fields]
+		local n = #sent
+		f.focused = true
+		f.Text = "길드 있어요"
+		f.FocusLost:Fire(true)
+		expect(#sent == n + 1 and sent[#sent][1] == CU.guild.channel and sent[#sent][2] == "길드 있어요", "Enter = 길드 채널로 보낸다")
+		local function told()
+			local c = 0
+			for _, e in Chat.log.list do
+				c += if e.kind == "note" and e.text == CU.noGuild then 1 else 0
+			end
+			return c
+		end
+		eq(told(), 0, "길드가 있으면 알림이 없다")
+		-- 길드에서 막 나온 틈(판이 아직 안 바뀌었다)에 보내면 「나에게만 보인다」고 알린다
+		Chat.inGuild = false
+		f.focused = true
+		f.Text = "길드 있나요"
+		f.FocusLost:Fire(true)
+		eq(told(), 1, "길드가 없으면 「길드가 없어 나에게만 보인다」")
+		Chat.inGuild = true
+		-- 길드에서 나오면: 길드 탭을 보던 중 · 길드로 보내던 중이면 전체 · 일반으로 · 탭과 단추가 사라진다 · 적는 칸이 다시 넓어진다
+		tabs["길드"].click()
+		f = fields[#fields]
+		f.Text = "적던 글"
+		f.changed:Fire()
+		tabs["길드"], buttons["길드"] = nil, nil
+		Chat.setGuild(false)
+		expect(Chat.tab == "all" and Chat.sendTo == "near", "길드에서 나오면 전체 탭 · 일반으로 — " .. Chat.tab .. " · " .. Chat.sendTo)
+		expect(tabs["길드"] == nil and buttons["길드"] == nil, "「길드」 탭 · 보낼 곳이 사라진다")
+		expect(tabs["전체"].on and buttons["일반"].main, "전체 탭 · 「일반」이 켜져 있다")
+		eq(fields[#fields].w, fw2, "적는 칸이 다시 보낼 곳 둘일 때의 폭")
+		eq(fields[#fields].Text, "적던 글", "판을 다시 지어도 적던 글이 남는다")
+		fields[#fields].Text = ""
+		fields[#fields].changed:Fire()
+		Chat.setGuild(false)
+	end
 	-- 보낼 곳 · 적고 Enter = 보내기
 	buttons["파티"].click()
 	expect(buttons["파티"].main and not buttons["일반"].main, "「파티」를 고르면 민트")
@@ -354,6 +441,22 @@ if ok then
 	eq(opened[#opened], true, "열리면 boot가 단추를 숨긴다")
 	Chat.setOpen(false)
 	eq(h.Visible, false, "「×」 = 닫는다")
+	-- (2026-11-19 phone review) left-hand layout: the panel moves to the top right (below the shortcut row) - the mirrored skill buttons take the bottom left
+	do
+		local L = UI.hudTouchLeft and UI.hudTouchLeft.chat
+		expect(L ~= nil and L.at == "tr" and L.h == UI.hudTouch.chat.h and L.w == UI.hudTouch.chat.w, "design: the left-hand layout has its own chat spot (top right, same size)")
+		expect(L ~= nil and L.y >= UI.touchBar.y + UI.touchBar.tile, "design: it starts below the shortcut row")
+		Chat.setOpen(true)
+		Chat.setLeft(true)
+		local hl = holder()
+		expect(hl ~= nil and L ~= nil and hl.at == L.at and hl.x == L.x and hl.y == L.y, "left-hand: the panel is built at the left-hand spot")
+		eq(hl and hl.Visible, true, "left-hand: an open panel stays open through the move")
+		Chat.setLeft(false)
+		local hr = holder()
+		expect(hr ~= nil and hr.at == UI.hudTouch.chat.at and hr.x == UI.hudTouch.chat.x and hr.y == UI.hudTouch.chat.y, "back to the usual phone spot")
+		Chat.setOpen(false)
+		h = holder()
+	end
 	-- 언어가 바뀌면 다시 짓는다(탭의 폭)
 	local n = #frames
 	local ok2, err2 = pcall(Chat.build)
@@ -370,6 +473,78 @@ if ok then
 	-- Roblox 채팅에 칸을 맡기지 않는다(2026-11-07: 맡긴 칸은 스크립트로 잡을 수 없어 Enter로 열리지 않았고, 마지막 글자도 그대로 빠졌다)
 	local barCfg = { ClassName = "ChatInputBarConfiguration", Enabled = true }
 	table.insert(tcsDescendants, barCfg)
+	-- 귓속말(2026-11-28 사용자 "귓속말이 지금 귓속말이 맞아? 그냥 채팅으로 나오는거같은데"): 친구 창의 「귓속말」 → 보낼 곳 「귓말」(그 사람에게만) · 적는 칸의 안내 ·
+	--  받은 글 「[귓속말] 보낸 사람 → 나: 」 · 보낸 글 「[귓속말] 나 → 상대: 」 · 연보라 · 「귓속말」 탭 · 「일반」을 누르면 일반으로 · /ㅈ(한글 자판의 /w)
+	do
+		local WCH = "LuneWhisper_7_8"
+		channels[WCH] = channel(WCH)
+		Chat.openWhisper = function(name)
+			return WCH, if name == "별빛" then "별빛" else name, nil
+		end
+		Chat.setTouch(false) -- (PC 크게 — 탭이 보인다)
+		Chat.setBig(true)
+		expect(buttons["귓말"] == nil, "귓속말 상대가 없으면 「귓말」 단추가 없다")
+		Chat.whisper("별빛")
+		expect(buttons["귓말"] ~= nil and buttons["귓말"].main and not buttons["일반"].main, "친구 창의 「귓속말」 = 보낼 곳 「귓말」이 켜진다")
+		local f = fields[#fields]
+		eq(f.PlaceholderText, "별빛 님에게 귓속말", "적는 칸 = 「별빛 님에게 귓속말」")
+		local n = #sent
+		f.focused = false
+		f.Text = "비밀이야"
+		f.FocusLost:Fire(true)
+		expect(#sent == n + 1 and sent[#sent][1] == WCH and sent[#sent][2] == "비밀이야", "「귓말」이 켜져 있으면 적은 글이 두 사람의 채널로")
+		onMsg({ TextSource = { UserId = 7 }, TextChannel = { Name = WCH }, Text = "비밀이야", Status = Enum.TextChatMessageStatus.Success })
+		onMsg({ TextSource = { UserId = 8 }, TextChannel = { Name = WCH }, Text = "알았어", Status = Enum.TextChatMessageStatus.Success })
+		tabs["귓속말"].click()
+		eq(Chat.tab, "whisper", "「귓속말」 탭")
+		local seen, tints = {}, {}
+		for _, t in liveRows() do
+			if t.value ~= "" then
+				table.insert(seen, t.value)
+				table.insert(tints, t.tint and t.tint.hex or "?")
+			end
+		end
+		eq(table.concat(seen, "|"), "[귓속말] 나 → 별빛: |비밀이야|[귓속말] 별빛 → 나: |알았어", "귓속말 탭에는 귓속말만 · 보낸 글 「나 → 별빛」 · 받은 글 「별빛 → 나」")
+		local allW = true
+		for _, x in tints do
+			allW = allW and x == string.lower(CU.whisper.color)
+		end
+		expect(allW, "귓속말 줄은 모두 연보라 — " .. table.concat(tints, "|"))
+		tabs["전체"].click()
+		buttons["일반"].click()
+		expect(buttons["일반"].main and buttons["귓말"] and not buttons["귓말"].main, "「일반」을 누르면 일반으로(「귓말」 단추는 남는다)")
+		eq(fields[#fields].PlaceholderText, CU.hint, "적는 칸의 안내가 「Enter로 채팅」으로")
+		n = #sent
+		f = fields[#fields]
+		f.focused = false
+		f.Text = "/ㅈ 별빛 또 봐"
+		f.FocusLost:Fire(true)
+		expect(#sent == n + 1 and sent[#sent][1] == WCH and sent[#sent][2] == "또 봐", "한글 자판으로 친 「/ㅈ 이름 할 말」도 귓속말")
+		expect(Chat.sendTo == "whisper" and buttons["귓말"].main, "/w로 보내면 보낼 곳이 그 사람에게로")
+		buttons["일반"].click()
+		Chat.openWhisper = nil
+		-- 탭 여섯(귓속말을 더한 뒤)이 판의 폭 안에 든다 — 한국어 · 영어, 진짜 도트 글씨의 폭(Ui.tab = 글의 폭 · 사이 10점 · 폰은 오른쪽 끝에 「×」)
+		local Lang = req("ReplicatedStorage/shared/lune/lang")
+		pixelText.Register("small", KIT.font.small, {}) -- (탭의 글 = 작은 글씨)
+		for _, code in { "ko", "en" } do
+			Lang.set(code)
+			for _, mode in { "big", "touch" } do
+				local Lc = CU.layout[mode]
+				local sum = 0
+				for _, t in CU.tabs do
+					sum += (pixelText.Measure(Lang.t(t.name), "small"))
+				end
+				local right = if Lc.close then Lc.closeX - 4 else UI.hud.chat.w - CU.pad
+				local full = CU.pad + 2 + sum + 10 * (#CU.tabs - 1)
+				local tight = CU.pad + 2 + sum + Chat.TAB_GAP_MIN * (#CU.tabs - 1)
+				expect(tight <= right, ("%s · %s: 탭 여섯 — 사이를 %d점으로 좁히면 끝 %d ≤ %d(사이 10점이면 %d)"):format(code, mode, Chat.TAB_GAP_MIN, tight, right, full))
+				if code == "ko" then
+					expect(full <= right, ("한국어 %s: 탭 사이 10점 그대로 든다(%d ≤ %d)"):format(mode, full, right))
+				end
+			end
+		end
+		Lang.set("ko")
+	end
 	local ok3, err3 = pcall(Chat.build)
 	expect(ok3, "다시 짓는다 — " .. tostring(err3))
 	eq(barCfg.TextBox, nil, "우리 칸을 Roblox 채팅에 넘기지 않는다")

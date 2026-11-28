@@ -86,6 +86,20 @@ function CountBox.open(spec)
 	local field
 	local n: number? = nil
 	local paint
+	local function refocus() -- PC: 단추를 누른 뒤 다시 칸으로(2026-11-19 검토 — 단추를 누르면 칸의 초점이 풀려, 그 뒤의 Enter가 확인이 아니라 채팅 칸을 열었다)
+		if not Stage.touchLike() then
+			pcall(function()
+				field:CaptureFocus()
+				field.CursorPosition = #field.Text + 1
+			end)
+		end
+	end
+	-- 창 밖(어두운 막)을 눌러 칸의 초점이 풀렸다: 다시 칸으로(Enter가 아무 일도 하지 않게 되지 않게 — 2026-11-19 검토 ②)
+	pcall(function()
+		veil.Activated:Connect(function()
+			refocus()
+		end)
+	end)
 	local function setN(v: number?)
 		n = v
 		local text = if v then tostring(v) else ""
@@ -96,7 +110,8 @@ function CountBox.open(spec)
 	end
 	local minus = Ui.button(panel, "-", x, K.fieldY, K.stepW, function()
 		setN(CountPick.step(n, -1, lo, hi))
-	end)
+		refocus()
+	end, { pad = { 10, 2, 8, 8 } }) -- (눌리는 영역을 넓힌다 — 2026-11-19 폰 검토: 28x26 · 위는 물건 줄 · 아래는 안내 글까지 8점씩 비어 있다)
 	minus.frame.Name = "Minus"
 	x += K.stepW + K.gap
 	field = Ui.field(panel, x, K.fieldY, K.fieldW, M.button, "")
@@ -105,10 +120,12 @@ function CountBox.open(spec)
 	x += K.fieldW + K.gap
 	local plus = Ui.button(panel, "+", x, K.fieldY, K.stepW, function()
 		setN(CountPick.step(n, 1, lo, hi))
-	end)
+		refocus()
+	end, { pad = { 2, 2, 8, 8 } })
 	plus.frame.Name = "Plus"
 	Ui.button(panel, KW.max, K.pad + inner - K.maxW, K.fieldY, K.maxW, function()
 		setN(hi)
+		refocus()
 	end).frame.Name = "Max"
 	Ui.text(panel, Format.fill(KW.range, { lo = lo, hi = hi }), K.pad, K.noteY, math.floor(inner / 2), { color = C.dim })
 	local sum = Ui.text(panel, "", K.pad + math.floor(inner / 2), K.noteY, inner - math.floor(inner / 2), { align = "right", color = C.gold })
@@ -168,7 +185,8 @@ function CountBox.open(spec)
 		paint()
 	end)
 	field.FocusLost:Connect(function(enter: boolean)
-		if enter then
+		-- (2026-11-19 검토: 폰에서는 자판의 「확인」이 자판을 닫을 뿐이다 — 그 전에는 수를 적고 자판을 닫으려 누른 「확인」이 바로 사고팔았다. PC의 Enter는 그대로 확인)
+		if enter and not Stage.touchLike() then
 			yes()
 		end
 	end)
@@ -205,5 +223,15 @@ end
 function CountBox.value(): number?
 	return if shown then shown.n else nil
 end
+
+-- PC: 상자가 떠 있는데 칸의 초점이 풀려 있을 때(꺼진 − · + 를 눌렀다 …)의 Enter도 확인이다(2026-11-19 검토 ② — 그 전에는 Enter가 아무 일도 하지 않았다:
+--  칸에 초점이 있을 때의 Enter는 칸의 FocusLost가 받는다 — 그때는 초점이 있는 칸이 있으므로 여기서는 지나친다)
+pcall(function()
+	UserInputService.InputBegan:Connect(function(input)
+		if shown and not Stage.touchLike() and (input.KeyCode == Enum.KeyCode.Return or input.KeyCode == Enum.KeyCode.KeypadEnter) and not UserInputService:GetFocusedTextBox() then
+			shown.yes()
+		end
+	end)
+end)
 
 return CountBox

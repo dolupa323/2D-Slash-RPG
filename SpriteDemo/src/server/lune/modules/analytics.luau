@@ -89,6 +89,8 @@ local function moneyKind(name: string, action: any, gain: boolean): (string, str
 			return "Auction", if gain then "AuctionRefund" else "AuctionBuy"
 		end
 		return "Auction", if gain then "AuctionCollect" else "AuctionOther"
+	elseif name == "Guild" then
+		return "Gameplay", if action == "house" then "GuildHouse" else "GuildCreate" -- 길드 만들기 · 길드 하우스(2026-11-24)
 	elseif name == "Quest" then
 		return "Gameplay", "QuestReward"
 	elseif name == "Daily" then
@@ -314,6 +316,9 @@ function Analytics.watch(s)
 	end
 	-- 레벨
 	if h.level > was.level then
+		if Analytics.levelHook then
+			pcall(Analytics.levelHook, s, was.level, h.level) -- 레벨 시간(밸런스 근거 — 2026-11-29 · server world.luau World.statLevel)
+		end
 		for lv = was.level + 1, h.level do
 			if lv <= Analytics.LEVEL_STEPS then
 				emit("funnel", s.player, { "Level", key, lv, ("Lv.%d"):format(lv) }, fieldsFor(s, nil, lv))

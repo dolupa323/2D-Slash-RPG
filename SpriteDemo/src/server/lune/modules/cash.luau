@@ -21,6 +21,21 @@ local Store = require(script.Parent.store)
 
 local CashServer = {}
 local W -- World가 넘겨주는 것: sessionOf(userId) · saveNow(s) · afterSpent(s) · notify(s, key) · now()
+-- 보관함(acct.bm)을 바로 저장한다 — 그동안 표시(s.lunaBusy)를 세워 다른 캐시 · 아이템 요청이 보관함을 건드리지 않게(2026-11-19 검토 ⑤ · world.luau World.lunaHeld).
+--  저장이 실패하면 부른 쪽이 그 전의 보관함으로 통째로 되돌린다: 그 사이에 다른 길이 넣은 것(결제 · 선물)이 같이 지워지지 않게 하는 문이다. 저장했으면 true
+-- the 60 s rule lives in World.lunaHeld; a host without that hook (the unit tests of this module) falls back to the bare flag
+local function lunaHeld(s): boolean
+	if W and W.lunaHeld then
+		return W.lunaHeld(s)
+	end
+	return s.lunaBusy == true
+end
+local function saveHeld(s): boolean
+	s.lunaBusy, s.lunaSeen = true, os.clock()
+	local ok, saved = pcall(W.saveNow, s)
+	s.lunaBusy = false
+	return ok and saved == true
+end
 local pending = {} -- [userId] = { [상품] = 띄워 둔 구매 창 수 }
 
 function CashServer.pending(userId: number, key: string): number
@@ -75,6 +90,9 @@ function CashServer.processReceipt(info, key: string?)
 	if not s or not s.acct or not s.loaded or s.guest then
 		return Decision.NotProcessedYet -- 이 서버에 없거나 계정을 다 읽지 못했다 — 들어올 때 다시
 	end
+	if s.lunaBusy and lunaHeld(s) then
+		return Decision.NotProcessedYet -- (2026-11-19 검토 ⑤: 보관함을 저장하는 중(루나 구매 · 선물) — 로블록스가 다시 보낸다. 그 저장이 실패해 보관함을 통째로 되돌리면 방금 더한 결제까지 지워질 수 있었다)
+	end
 	local acct = s.acct
 	-- 루나 충전(2026-11-11): 묶음의 루나를 계정에 더하고 바로 저장(못 하면 되돌리고 NotProcessedYet — 로블록스가 다시 보낸다)
 	if Cash.lunaPack(k) then
@@ -88,7 +106,7 @@ function CashServer.processReceipt(info, key: string?)
 			return Decision.NotProcessedYet
 		end
 		acct.spent += math.max(0, math.floor(tonumber(info.CurrencySpent) or 0))
-		if W.saveNow(s) then
+		if saveHeld(s) then
 			addPending(info.PlayerId, k, -1)
 			task.spawn(W.afterSpent, s)
 			W.notify(s, k)
@@ -160,7 +178,7 @@ function CashServer.processReceipt(info, key: string?)
 	if s.hero and string.sub(k, 1, 6) == "wskin_" then
 		s.hero.wskin = k -- 산 캐시 무기는 산 캐릭터가 바로 낀다(캐릭터마다 — 2026-11-03 · 계정의 것도 그대로: 아직 정하지 않은 캐릭터가 이어받는다)
 	end
-	if W.saveNow(s) then
+	if saveHeld(s) then
 		addPending(info.PlayerId, k, -1)
 		task.spawn(W.afterSpent, s)
 		W.notify(s, k)
@@ -196,12 +214,16 @@ function CashServer.coupon(s, text: any)
 		table.insert(tries, now)
 		return { ok = false, why = "없는 쿠폰 번호다" }
 	end
+	if lunaHeld(s) then
+		return { ok = false, why = "앞의 구매를 처리하는 중이다" } -- (2026-11-19 검토 ④: 보관함을 저장하는 사이에는 쿠폰도 받지 않는다 — 서로의 되돌리기가 상대의 것을 지우지 않게)
+	end
 	local before = Cash.pack(s.acct.bm)
 	local ok, got = Cash.redeem(s.acct, def, now)
 	if not ok then
 		return { ok = false, why = got }
 	end
-	if not W.saveNow(s) then
+	local saved = saveHeld(s)
+	if not saved then
 		s.acct.bm = Cash.unpack(before, Account.MAX)
 		return { ok = false, why = "저장하지 못했다 — 잠시 뒤에 다시 적어 주세요" }
 	end
@@ -284,10 +306,13 @@ function CashServer.maxGift(s): string?
 		end
 	end
 	if #given > 0 and W then
-		W.saveNow(s) -- 저장한 뒤에 알린다(받은 것마다)
-		for _, id in given do
-			W.notify(s, id)
-		end
+		-- (2026-11-19 review: this runs inside World.tick's loop over sessions - saving here suspended the whole tick mid-loop until the store answered. Save and notify in their own thread.)
+		task.spawn(function()
+			W.saveNow(s)
+			for _, id in given do
+				W.notify(s, id)
+			end
+		end)
 	end
 	return given[1]
 end
@@ -334,7 +359,7 @@ function CashServer.buy(s, key: any): (boolean, any)
 		return false, "계정을 읽지 못했다"
 	elseif not Cash.ready(p) then
 		return false, "판매 준비 중" -- (게임에 아직 만들지 않은 것 — 루나가 모자란다는 말보다 먼저)
-	elseif s.lunaBusy then
+	elseif lunaHeld(s) then
 		return false, "앞의 구매를 처리하는 중이다"
 	end
 	local RND = Cash.RULES.random
@@ -353,7 +378,7 @@ function CashServer.buy(s, key: any): (boolean, any)
 	elseif (s.acct.bm.luna or 0) < (Cash.lunaPrice(key) or 0) then
 		return false, Cash.WORDS.lunaShort
 	end
-	s.lunaBusy = true
+	s.lunaBusy, s.lunaSeen = true, os.clock()
 	local held = false
 	if p.stock then
 		local got, rec = Store.stockHold(key, uid, p.stock, CashServer.clock(), CashServer.HOLD)
@@ -413,6 +438,42 @@ function CashServer.buy(s, key: any): (boolean, any)
 		noteStock(key, rec)
 		release()
 	end
+	s.lunaBusy = false
+	return false, "저장하지 못했다 — 루나는 그대로다(잠시 뒤에 다시)"
+end
+
+-- 겨울 패스 프리미엄을 루나로 산다(2026-11-24 겨울 이벤트 — sim/winter.luau): 계정에 한 번 · 이벤트 동안만. 위의 CashServer.buy와 같은 차례 —
+--  루나를 빼고(구매 기록에 k = "winterpass" · 뺀 수 · 남은 루나: Cash.addLuna) 프리미엄을 켠 뒤 바로 저장한다 · 저장하지 못하면 둘 다 되돌린다(루나는 그대로).
+--  → true, 쓴 루나 / false, 까닭
+function CashServer.winterPremium(s): (boolean, any)
+	local Winter = require(lune.sim.winter)
+	local WW = Winter.WORDS
+	if not s.acct or not s.loaded or s.guest then
+		return false, "계정을 읽지 못했다"
+	elseif lunaHeld(s) then
+		return false, "앞의 구매를 처리하는 중이다"
+	end
+	local now = W.now()
+	s.acct.wn = s.acct.wn or Winter.new()
+	local ok, why = Winter.canPremium(s.acct.wn) -- (이벤트의 기간은 Winter.clock으로 — 시험이 바꾼다 · now는 구매 기록의 때)
+	if not ok then
+		return false, if why == "have" then WW.premiumOwn else WW.off
+	end
+	local price = Winter.DATA.pass.premium.luna
+	if (s.acct.bm.luna or 0) < price then
+		return false, WW.lunaShort
+	end
+	s.lunaBusy, s.lunaSeen = true, os.clock()
+	local before = Cash.pack(s.acct.bm)
+	local wnBefore = Winter.pack(s.acct.wn)
+	Cash.addLuna(s.acct, -price, Winter.PREMIUM_KEY, now)
+	s.acct.wn.pass.prem = true
+	if W.saveNow(s) then
+		s.lunaBusy = false
+		return true, price
+	end
+	s.acct.bm = Cash.unpack(before, Account.MAX)
+	s.acct.wn = Winter.unpack(wnBefore)
 	s.lunaBusy = false
 	return false, "저장하지 못했다 — 루나는 그대로다(잠시 뒤에 다시)"
 end
@@ -538,7 +599,7 @@ function CashServer.gift(s, key: any, to: any): (boolean, string?, string?, numb
 		return false, GW.giftPolicy
 	elseif p.random and CashServer.randomLocked(s) then
 		return false, GW.giftRandomBox -- (뽑기 제한 계정 — 2026-11-11)
-	elseif s.acct.bm.giftOut or s.lunaBusy then
+	elseif s.acct.bm.giftOut or lunaHeld(s) then
 		return false, GW.giftSending or GW.giftBusy
 	end
 	local name = if typeof(to) == "string" then string.gsub(string.gsub(to, "^[ \t]+", ""), "[ \t]+$", "") else ""
@@ -583,7 +644,12 @@ function CashServer.gift(s, key: any, to: any): (boolean, string?, string?, numb
 	if not ok then
 		return false, Format.fill(GW.giftTo, { why = why or "" })
 	end
-	s.lunaBusy = true
+	-- (2026-11-19 검토 ⑤: 위의 검사 뒤로 저장소에 세 번 묻는다(기다림) — 그 사이 다른 선물 요청이 먼저 들어와 저장 중일 수 있다. 여기서 다시 보고, 남의 표시는 내리지 않는다:
+	--  그 전에는 둘째 요청이 payGift에서 떨어지며 첫째 요청의 표시를 내려, 첫째의 저장이 끝나기 전에 보관함의 문이 열렸다)
+	if s.lunaBusy or s.acct.bm.giftOut then
+		return false, GW.giftSending or GW.giftBusy
+	end
+	s.lunaBusy, s.lunaSeen = true, os.clock()
 	local before = Cash.pack(s.acct.bm)
 	local now = W.now()
 	local paid, spent = Cash.payGift(s.acct, key, uid, name, Cash.lunaRid(now, buyer), now)
@@ -615,7 +681,7 @@ function CashServer.giftItem(s, itemId: any, to: any): (boolean, string?, string
 		return false, GW.giftPolicy
 	elseif typeof(s.policy) == "table" and s.policy.ArePaidRandomItemsRestricted == true then
 		return false, GW.giftRandom
-	elseif s.acct.bm.giftOut or s.lunaBusy then
+	elseif s.acct.bm.giftOut or lunaHeld(s) then
 		return false, GW.giftSending or GW.giftBusy
 	elseif Bag.count(s.hero, itemId) < 1 then
 		return false, GW.giftNoItem
@@ -652,7 +718,10 @@ function CashServer.giftItem(s, itemId: any, to: any): (boolean, string?, string
 	elseif #list >= (GIFT.max or 100) then
 		return false, GW.giftBox
 	end
-	s.lunaBusy = true
+	if s.lunaBusy or s.acct.bm.giftOut then -- (same re-check as CashServer.gift: the lookups above yield)
+		return false, GW.giftSending or GW.giftBusy
+	end
+	s.lunaBusy, s.lunaSeen = true, os.clock()
 	local before = Cash.pack(s.acct.bm)
 	local now = W.now()
 	local ok, why = Cash.giftItemOut(s.acct, s.hero, itemId, uid, name, Cash.lunaRid(now, sender), now)
@@ -683,6 +752,10 @@ local function claimGifts(s)
 		s.bmGiftDone = #list == 0 or nil
 		return
 	end
+	if s.lunaBusy and lunaHeld(s) then
+		s.bmGiftNext = os.clock() + 5 -- 보관함을 저장하는 중이면 조금 뒤에(2026-11-19 검토 ⑤)
+		return
+	end
 	local acct = s.acct
 	local before, done, got = Cash.pack(acct.bm), {}, {}
 	local rlocked = typeof(s.policy) == "table" and s.policy.ArePaidRandomItemsRestricted == true
@@ -701,7 +774,7 @@ local function claimGifts(s)
 			warn("[Cash] 선물을 넣지 못했다", g.k, why)
 		end
 	end
-	if #got > 0 and not W.saveNow(s) then
+	if #got > 0 and not saveHeld(s) then
 		acct.bm = Cash.unpack(before, Account.MAX)
 		s.bmGiftNext = os.clock() + 30
 		return
@@ -722,6 +795,10 @@ function CashServer.dupfixAuto(s)
 	if not s or s.fixDone or not s.acct or not s.loaded or s.guest or os.clock() < (s.fixNext or 0) then
 		return
 	end
+	if s.lunaBusy and lunaHeld(s) then
+		s.fixNext = os.clock() + 5 -- 보관함을 저장하는 중이면 조금 뒤에(2026-11-19 검토 ⑤)
+		return
+	end
 	local DATA = require(script.Parent.dupfixBuys)
 	local buy = DATA.buys[s.player.UserId]
 	if not buy then
@@ -735,7 +812,7 @@ function CashServer.dupfixAuto(s)
 			table.insert(added, r)
 		end
 	end
-	if #added > 0 and not W.saveNow(s) then
+	if #added > 0 and not saveHeld(s) then
 		s.acct.bm = Cash.unpack(before, Account.MAX)
 		s.fixNext = os.clock() + 30
 		return

@@ -25,11 +25,14 @@ end
 -- 날마다의 칸(KST 날짜마다 — 아래 Macro.note): m 사냥한 분 · ls 로그 점수 합 · rc 룬의 저주 속 사냥 분 · ci · cp · cf 확인(받음 · 통과 · 놓침 — 2026-11-13부터 cf는 「떠 있는 동안에도 잡았다」만) ·
 --  bl 창 밖 입력 · bg · bm 미끼(주움 · 놓침) · rl 이어 사냥으로 다시 들어온 수(2026-11-13) · ca 자리를 비워 놓친 확인(점수에 넣지 않는다) · br2 길 위의 미끼를 주운 수(사람의 증거가 아니다) ·
 --  kt · kz 키를 누른 수 · 그 가운데 한 프레임도 안 된 수 · tt · ts 터치 수 · 그 가운데 같은 점을 되풀이한 수(손의 기록 — 아래 Macro.inputNote)
-local DAYF_ALL = { "m", "ls", "rc", "ci", "cp", "cf", "bl", "bg", "bm", "rl", "ca", "br2", "kt", "kz", "tt", "ts" }
+--  손의 분석(2026-11-16 — 아래 Macro.inputNote · design/macro.js input): tz 폰의 터치 가운데 한 프레임도 안 된 수 · it · ir 견준 간격의 수 · 그 가운데 앞 간격과 같은 수(같은 주기) ·
+--  ht · hr 견준 누름 길이의 수 · 그 가운데 앞의 것과 같은 수 · sn · ss 「고른 빠르기」를 본 분 · 그 분들의 값(0 ~ 1)의 합 · pk 한 단추를 1분에 가장 많이 누른 수(더하지 않고 큰 것)
+local DAYF_ALL = { "m", "ls", "rc", "ci", "cp", "cf", "bl", "bg", "bm", "rl", "ca", "br2", "kt", "kz", "tt", "ts", "tz", "it", "ir", "ht", "hr", "sn", "ss", "pk", "cn" } -- cn = 문제가 떠 있는 동안 많이 눌렀지만 사람의 손 같던 수(기록만 — 2026-11-16)
+local DAYF_MAX = { pk = true } -- 더하지 않고 큰 것을 남기는 칸
 
 -- 계정에 남는 것(Account.pack · unpack)
 function Macro.newSaved()
-	return { fails = {}, stopped = false, stopUntil = 0, pending = false, days = {}, eps = {}, br = "", warns = {}, jail = Macro.newJail(), run = nil :: any, relogs = {}, hs = 0, dr = nil :: number?, rn = nil :: any } -- run · relogs = 이어 사냥(2026-11-13 — 아래 Macro.new) -- days · eps · br · warns = 계정마다의 매크로 기록(2026-11-09 — 아래 Macro.total) · jail = 감옥(2026-11-11 — 아래 Macro.jailStart)
+	return { fails = {}, stopped = false, stopUntil = 0, pending = false, days = {}, eps = {}, br = "", warns = {}, jail = Macro.newJail(), run = nil :: any, relogs = {}, hs = 0, dr = nil :: number?, rn = nil :: any, sure = {} } -- sure = 확정(2026-11-16 — 아래 Macro.during) -- run · relogs = 이어 사냥(2026-11-13 — 아래 Macro.new) -- days · eps · br · warns = 계정마다의 매크로 기록(2026-11-09 — 아래 Macro.total) · jail = 감옥(2026-11-11 — 아래 Macro.jailStart)
 end
 -- 감옥의 기록: n = 이 계정이 갇힌 횟수(줄지 않는다) · untilT = 이때까지 갇힌다(os.time — 0 = 갇히지 않았다) · from = 잡혀 온 자리 { k = 장면, x, y, cid = 그 캐릭터 } · log = { t 때, s 종합 점수, sec 길이 }
 function Macro.newJail()
@@ -97,6 +100,15 @@ function Macro.unpack(raw: any)
 			m.run = { rest = r.rest, last = r.last, pass = if typeof(r.pass) == "number" then r.pass else 0 }
 		end
 		m.relogs = nums(raw.relogs)
+		m.trust = if raw.trust == true then true else nil -- 사람 확인(관리자가 지정 — 아래 Macro.trust)
+		-- 확정(2026-11-16): { t 때 · k "miss" 놓침 · "pass" 풀었지만 그동안 기계가 눌렀다 · n 누른 수 · span 초 · why "period" · "spot" · "zero" }
+		if typeof(raw.sure) == "table" then
+			for _, e in raw.sure do
+				if typeof(e) == "table" and typeof(e.t) == "number" then
+					table.insert(m.sure, { t = e.t, k = if e.k == "pass" then "pass" else "miss", n = if typeof(e.n) == "number" then e.n else 0, span = if typeof(e.span) == "number" then e.span else 0, why = if typeof(e.why) == "string" then e.why else "" })
+				end
+			end
+		end
 		-- 확인의 때(2026-11-13): 사냥한 초 · 이번 차례의 0~1 · 룬의 사람 시계 { c 쿨 · g 가호 · b 힘(os.time) · h 룬을 푼 뒤 사냥한 초 }
 		m.hs = if typeof(raw.hs) == "number" and raw.hs >= 0 and raw.hs < 1e7 then raw.hs else 0
 		m.dr = if typeof(raw.dr) == "number" and raw.dr >= 0 and raw.dr <= 1 then raw.dr else nil
@@ -105,7 +117,7 @@ function Macro.unpack(raw: any)
 			local function num(v)
 				return if typeof(v) == "number" and v >= 0 and v < 1e10 then v else 0
 			end
-			m.rn = { c = num(rn.c), g = num(rn.g), b = num(rn.b), h = num(rn.h) }
+			m.rn = { c = num(rn.c), b = num(rn.b), h = num(rn.h), v = if rn.v == 2 then 2 else nil } -- v = 2: 사람마다 자기 룬(2026-11-16 — server runeGuard.luau: 그 앞의 저장은 한 번 고쳐 읽는다) · 가호 g는 없어졌다
 		end
 	end
 	return m
@@ -115,7 +127,7 @@ function Macro.pack(m)
 	return { fails = table.clone(m.fails), stopped = m.stopped or nil, stopUntil = if m.stopUntil > 0 then m.stopUntil else nil, pending = m.pending or nil,
 		days = if next(m.days or {}) ~= nil then m.days else nil, eps = if m.eps and #m.eps > 0 then m.eps else nil, br = if m.br and m.br ~= "" then m.br else nil, warns = if m.warns and #m.warns > 0 then m.warns else nil,
 		jail = if j and (j.n > 0 or j.untilT > 0) then { n = j.n, untilT = if j.untilT > 0 then j.untilT else nil, from = j.from, log = if #j.log > 0 then j.log else nil } else nil,
-		run = m.run, relogs = if m.relogs and #m.relogs > 0 then m.relogs else nil, hs = if (m.hs or 0) > 0 then math.floor(m.hs) else nil, dr = m.dr, rn = m.rn }
+		run = m.run, relogs = if m.relogs and #m.relogs > 0 then m.relogs else nil, hs = if (m.hs or 0) > 0 then math.floor(m.hs) else nil, dr = m.dr, rn = m.rn, sure = if m.sure and #m.sure > 0 then m.sure else nil, trust = if m.trust then true else nil }
 end
 
 function Macro.new(now: number, saved)
@@ -350,6 +362,7 @@ end
 --   bl 창 밖 입력 · bg · bm 미끼(주움 · 놓침) } · eps = 의심 구간 { t0, t1, map, peak(%), how } · br = 미끼의 최근 결과("1" 주움 · "0" 놓침 — baitRing개) · warns = { t, s(그때 점수), by("auto" · "admin") }
 local RC = D.record
 local DAYF = DAYF_ALL
+local CF = D.confirm -- 확정(2026-11-16)
 
 -- 그날의 열쇠(KST — 「20261109」)
 function Macro.dayKey(now: number): string
@@ -378,6 +391,11 @@ end
 function Macro.note(st, field: string, n: number?, now: number)
 	local d = dayOf(st.saved, now)
 	d[field] = (d[field] or 0) + (n or 1)
+end
+-- 그날의 칸 하나를 큰 쪽으로(더하지 않는다 — pk)
+function Macro.noteMax(st, field: string, n: number, now: number)
+	local d = dayOf(st.saved, now)
+	d[field] = math.max(d[field] or 0, n)
 end
 -- 미끼(별똥별 조각)의 결과: 주웠다 · 놓쳤다(server runeGuard.luau가 부른다)
 function Macro.baitResult(st, got: boolean, now: number)
@@ -447,7 +465,7 @@ function Macro.grade(score: number): string
 	local G = RC.grade
 	return if score >= G.severe then "severe" elseif score >= G.problem then "problem" elseif score >= G.watch then "watch" else "none"
 end
-local function scoreOf(sum, br: string?)
+local function scoreOf(sum, br: string?, sure: number?)
 	local P = RC.parts
 	local parts = {}
 	parts.behave = if (sum.m or 0) > 0 then ramp((sum.ls or 0) / sum.m, P.behave.lo, P.behave.hi) else 0
@@ -466,15 +484,27 @@ local function scoreOf(sum, br: string?)
 	parts.check = if (sum.ci or 0) >= P.check.need then ramp((sum.cf or 0) / sum.ci, P.check.lo, P.check.hi) else 0
 	parts.rune = if (sum.m or 0) > 0 then ramp((sum.rc or 0) / sum.m, P.rune.lo, P.rune.hi) else 0
 	parts.blind = ramp(sum.bl or 0, P.blind.lo, P.blind.hi)
-	-- 손의 기록(2026-11-13 — design/macro.js input): 키를 한 프레임도 안 되게 누른 몫 · 폰에서 같은 점을 되풀이한 몫(큰 쪽)
+	-- 손의 분석(2026-11-16 사용자: "버튼을 입력하는 주기, 어디를 누르는지 … 고정 프로그램과 사람의 차이를 분석하는게 주 매커니즘이 되어야해" — design/macro.js input · 화면 client inputStat.luau):
+	--  period 같은 주기(앞 간격과 같은 몫) · steady 고른 빠르기(분마다 누른 수가 흔들리지 않는 분의 몫) · hold 누름 길이(한 프레임도 안 된 몫 · 앞의 길이와 같은 몫 — 큰 쪽) · spot 폰에서 같은 점을 되풀이한 몫
+	--  (2026-11-13의 input 하나 = 키의 한 프레임 · 폰의 같은 점 가운데 큰 쪽 → 넷으로 갈랐다. input은 넷 가운데 큰 것 — 관리 창 · 「사람으로 봄」에 쓰고 종합 점수에는 넷을 따로 넣는다)
 	local IN = D.input
 	local key = if (sum.kt or 0) >= IN.need then ramp((sum.kz or 0) / sum.kt, IN.key.lo, IN.key.hi) else 0
-	local touch = if (sum.tt or 0) >= IN.need then ramp((sum.ts or 0) / sum.tt, IN.touch.lo, IN.touch.hi) else 0
-	parts.input = math.max(key, touch)
-	parts.inputKey = key -- (증거에 쓰는 키 쪽 — 아래 Macro.proof · 종합 점수에는 넣지 않는다)
+	local tzero = if (sum.tt or 0) >= IN.need then ramp((sum.tz or 0) / sum.tt, IN.key.lo, IN.key.hi) else 0
+	local hreg = if IN.hold and (sum.ht or 0) >= IN.hold.need then ramp((sum.hr or 0) / sum.ht, IN.hold.lo, IN.hold.hi) else 0
+	local holdRaw = math.max(key, tzero, hreg)
+	parts.period = if IN.period and (sum.it or 0) >= IN.period.need then ramp((sum.ir or 0) / sum.it, IN.period.lo, IN.period.hi) else 0
+	parts.steady = if IN.steady and (sum.sn or 0) >= IN.steady.need then ramp((sum.ss or 0) / sum.sn, IN.steady.lo, IN.steady.hi) else 0
+	parts.spot = if (sum.tt or 0) >= IN.need then ramp((sum.ts or 0) / sum.tt, IN.touch.lo, IN.touch.hi) else 0
+	-- 누름 길이 혼자는 「참고」(사용자 2026-11-17: 「리퍼는 사람인데 그럼 억울한건데?」 — 공방 design/macro.js의 parts.hold.alone):
+	--  한 프레임 키 · 같은 길이는 기기 · 키 설정에 따라 사람의 키도 늘 그렇게 온다(리퍼: 한 프레임 키 79 ~ 92%인데 간격은 사람처럼 흔들렸다) → 누르는 「때」(같은 주기 · 고른 빠르기)가 하나도 기계가 아니면 점수에 alone배만
+	parts.holdRaw = holdRaw -- (관리 창에 보이는 값)
+	parts.hold = if parts.period > 0 or parts.steady > 0 then holdRaw else holdRaw * (P.hold.alone or 1)
+	parts.input = math.max(parts.hold, parts.period, parts.steady, parts.spot)
+	parts.inputKey = key -- (키의 한 프레임 쪽 — 관리 창)
+	parts.sure = if CF and sure then math.min(1, sure / CF.need) else 0 -- 확정(2026-11-16 — 아래 Macro.during): need번이면 가득
 	local keep = 1
 	for k, v in parts do
-		if P[k] then -- (inputKey는 점수에 넣지 않는다)
+		if P[k] then -- (input · inputKey는 점수에 넣지 않는다 — 설계의 parts에 없다)
 			keep *= 1 - P[k].w * v
 		end
 	end
@@ -490,32 +520,156 @@ function Macro.total(saved, now: number)
 		local d = saved.days and saved.days[Macro.dayKey(now - i * 86400)]
 		if d then
 			for _, f in DAYF do
-				sum[f] += d[f] or 0
+				sum[f] = if DAYF_MAX[f] then math.max(sum[f], d[f] or 0) else sum[f] + (d[f] or 0)
 			end
 		end
 	end
-	local score, parts, n, miss = scoreOf(sum, saved.br or "")
-	local out = { score = score, grade = Macro.grade(score), parts = parts, sum = sum, baitN = n, baitMiss = miss }
+	local sure, sureSoft, sureLast, softLast = Macro.sureCount(saved, now)
+	local score, parts, n, miss = scoreOf(sum, saved.br or "", sure)
+	local out = { score = score, grade = Macro.grade(score), parts = parts, sum = sum, baitN = n, baitMiss = miss, sure = sure, sureSoft = sureSoft, sureLast = sureLast, softLast = softLast, trust = saved.trust == true }
 	out.human = Macro.human(out)
 	out.proof = Macro.proof(out)
+	out.verdict = Macro.verdict(out)
 	return out
 end
+Macro.HAND = { "period", "steady", "hold", "spot" } -- 손의 분석 넷(2026-11-16)
 -- 증거가 있는가(2026-11-14 사용자: "지금 매크로가 아니라 애먼사람만 정지시키고있는데?" — 유저 글 "매크로가 너무 많이 뜹니다 무슨 3분에 한번씩 떠요 매크로 하고 잠깐 자리 비우면 6시간 정지에요" — 공방 design/macro.js의 proof): 확인이 떠 있는데도 사냥을 이어 간 놓침 · 한 프레임도 안 되는 키 누름.
 --  벌(감옥 · 의심 높음 · 자동 경고)은 이것이 있을 때만 — 별똥별 · 룬 · 되풀이 사냥 · 다시 접속만으로는 확인을 「중간」으로 앞당기는 데까지
 function Macro.proof(t): boolean
-	local PR = D.proof
-	if not PR or not t or not t.parts then
-		return true -- (설계에 없으면 예전처럼)
+	if t and t.trust then
+		return false -- 사람 확인(관리자가 지정): 어떤 자동 제재도 없다(아래 Macro.trust)
 	end
-	return (t.parts.check or 0) >= PR.check or (t.parts.inputKey or 0) >= PR.key
+	-- 2026-11-16 저녁(사용자: "그러면 매크로만 잡을수있는 정확한 설계로 바꿔야하는거 아닌가?"): 증거 = 확정(아래 Macro.during)이 지난 days일 안에 need번 — 그것뿐.
+	--  (전의 「확인이 떠 있는데도 잡았다」는 켜 둔 사출기 · 남은 피해의 처치를 셌고 · 한 프레임 키 · 손의 넷 가운데 둘은 통계라 틀릴 수 있다 — 이들은 종합 점수(의심)에만)
+	if not CF or not t then
+		return false
+	end
+	return (t.sure or 0) >= CF.need
+end
+-- 확정(2026-11-16 — 공방 design/macro.js의 confirm): 「매크로 확인」 문제가 떠 있는데도 같은 단추를 기계처럼 계속 눌렀다.
+--  화면(client inputStat.luau)이 문제마다 한 번 보낸다: v = { n 그 단추를 누른 수 · span 첫 누름에서 마지막까지(초) · it · ir 견준 간격 · 앞과 같은 수 · tt · ts 터치 · 같은 점 · kt · kz 키 · 한 프레임 }
+--  문제가 떠 있을 때만 · 문제 하나에 한 번 받는다 → 기계였나(그 문제가 닫힐 때 — 놓치면 「잡으면서 무시」 · 풀어도 — 계정의 sure에 적는다)
+function Macro.during(st, v: any, now: number): boolean
+	local c = st.check
+	if not CF or not c or c.machine or c.told or typeof(v) ~= "table" then
+		return false
+	end
+	c.told = true -- (문제 하나에 한 번)
+	local function whole(x): number?
+		return if typeof(x) == "number" and x == x and x % 1 == 0 and x >= 0 and x <= D.input.max then x else nil
+	end
+	local n, span, it, ir, tt, ts, kt, kz = whole(v.n), whole(v.span), whole(v.it), whole(v.ir), whole(v.tt), whole(v.ts), whole(v.kt), whole(v.kz)
+	if not n or not span or not it or not ir or not tt or not ts or not kt or not kz or ir > it or ts > tt or kz > kt then
+		return false
+	end
+	-- 그 문제가 떠 있던 시간보다 길 수 없다(서버의 시계 — 2초는 오가는 시간)
+	if n < CF.presses or span < CF.span or span > now - (c.opened or now) + 2 then
+		return false
+	end
+	-- 무엇이 기계 같았나 → 손으로는 낼 수 없는 것(Macro.sureHard)만 확정 · 나머지(빠른 같은 주기 · 같은 점 · 한 프레임 키)는 「기계 의심」으로 적기만 한다(c.soft — 벌 없음)
+	--  (사용자 2026-11-17: 「리퍼는 사람인데 그럼 억울한건데?」 · "정확히 매크로 쓴사람한테만 그 제재가 들어가야하는건데" — 공방 design/macro.js의 confirm)
+	local why = if n / span >= CF.fast then "fast"
+		elseif it >= CF.pairs and ir / it >= CF.period then "period"
+		elseif tt >= CF.pairs and ts / tt >= CF.spot then "spot"
+		elseif CF.zero and kt >= CF.pairs and kz / kt >= CF.zero then "zero"
+		else nil
+	if not why then
+		Macro.note(st, "cn", 1, now) -- (문제가 떠 있는 동안 많이 눌렀지만 사람의 손 같다 — 기록만)
+		return false
+	end
+	local m = { n = n, span = span, why = why }
+	if Macro.sureHard(m) then
+		c.machine = m
+		return true
+	end
+	c.soft = m
+	Macro.note(st, "cn", 1, now)
+	return false
+end
+-- 손으로는 낼 수 없는 것인가(확정으로 세는가 — 2026-11-17): 1초에 fast번 넘게 눌렀다 · 1초에 slow번 아래인데 간격이 같다. e = { n 누른 수 · span 초 · why }
+--  계정에 적힌 옛 것도 이것으로 가른다(「한 프레임 키」 · 「같은 점」 · 빠른 같은 주기는 세지 않는다 — 기록은 남는다)
+function Macro.sureHard(e): boolean
+	if not CF or typeof(e) ~= "table" or typeof(e.n) ~= "number" or typeof(e.span) ~= "number" or e.span <= 0 then
+		return false
+	end
+	local rate = e.n / e.span
+	return rate >= CF.fast or (e.why == "period" and rate <= CF.slow)
+end
+function Macro.sureAdd(st, kind: string, m, now: number)
+	local list = st.saved.sure
+	if not list then
+		list = {}
+		st.saved.sure = list
+	end
+	table.insert(list, { t = now, k = kind, n = m.n, span = m.span, why = m.why })
+	while CF and #list > CF.keep do
+		table.remove(list, 1)
+	end
+end
+-- 지난 days일 안의 확정 수(계정 자료로 — 나간 사람도)
+--  2026-11-17: 손으로는 낼 수 없는 것(Macro.sureHard)만 센다. 돌려주는 것: 센 수 · 세지 않은 「기계 의심」의 수 · 센 것의 마지막 · 의심의 마지막
+function Macro.sureCount(saved, now: number): (number, number, any, any)
+	local n, soft, last, softLast = 0, 0, nil, nil
+	for _, e in (saved and saved.sure) or {} do
+		if CF and now - e.t <= CF.days * 86400 then
+			if Macro.sureHard(e) then
+				n += 1
+				last = e
+			else
+				soft += 1
+				softLast = e
+			end
+		end
+	end
+	return n, soft, last, softLast
+end
+-- 판정(2026-11-19 사용자: "관리에서 보면 계속 97 심각 이런식으로 뜬단말이야 이게 그냥 래거시 잔재인지 뭐가 적용되고있는건지 이걸로 인해 제재가 되는건지 아무것도 직관적으로 보이지도않고 … 들어가서 보면 의심낮음인데 목록에서는 심각으로 나오고 뭐가 뭐인거야"):
+--  계정마다 하나 — 자동 제재가 걸리는가는 이것으로만 정해진다(공방 design/macro.js record.words.verdict). 관리 창의 모든 목록 · 기록이 이 낱말만 쓴다.
+--   "trust" 사람 확인(관리자가 지정) · "sanction" 제재 중(확정 need번 넘게) · "watch" 확정 1회 · "soft" 기계 의심(자동 제재 없음) · "none" 정상
+--  t = Macro.total의 것. 종합 점수는 「참고 점수」다 — 제재에 쓰지 않는다(아래 jailDue · warnDue · level 모두 확정만 본다)
+Macro.VERDICT_RANK = { sanction = 3, watch = 2, soft = 1, none = 0, trust = 0 }
+function Macro.verdict(t): string
+	if not t then
+		return "none"
+	elseif t.trust then
+		return "trust"
+	elseif CF and (t.sure or 0) >= CF.need then
+		return "sanction"
+	elseif (t.sure or 0) >= 1 then
+		return "watch"
+	elseif (t.sureSoft or 0) >= 1 then
+		return "soft"
+	end
+	return "none"
+end
+-- 「모든 계정」 순위판에 적는 수: 판정의 차례 x 1000 + 참고 점수(제재 중인 계정이 맨 위 · 같은 판정끼리는 점수 차례) → 읽을 때 (차례, 점수)
+function Macro.boardValue(t): number
+	return (Macro.VERDICT_RANK[Macro.verdict(t)] or 0) * 1000 + math.clamp(math.floor(t.score or 0), 0, 100)
+end
+function Macro.boardRead(v: number): (number, number)
+	return math.floor(v / 1000), v % 1000
+end
+-- 사람 확인(2026-11-19 사용자: "리퍼 이사람 계속 깜빵 정지당하는데 어떻게 정상플레이가 가능하게할수있는지"):
+--  관리자가 「이 계정은 사람이다」로 지정한다(관리 창 매크로 → 기록 → 「사람 확인」 — server world.luau adminApply "trust" · "untrust"). 계정에 남는다(saved.trust).
+--  지정된 계정: 사람으로 본다(Macro.human) · 증거가 없다(Macro.proof) → 감옥 · 자동 경고 · 보상 멈춤의 사다리 · 날파리 · 잦은 확인(Macro.level = 낮음)이 없다. 종합 점수 · 기록은 그대로 적힌다.
+--  「매크로 확인」 그림 문제는 누구나처럼 받는다(15 ~ 45분마다 — 놓쳐도 돌아와 풀면 바로 풀린다).
+--  켤 때: 보상 멈춤 · 놓친 기록 · 감옥을 풀고(Macro.clear · jailFree — 부르는 쪽) 감옥에 간 횟수를 0으로(다음 감옥의 길이에 남지 않게)
+function Macro.trust(st, on: boolean)
+	st.saved.trust = if on then true else nil
+	if on and st.saved.jail then
+		st.saved.jail.n = 0
+	end
 end
 -- 사람으로 보는가(2026-11-12 사용자: "사람다운 신호가 사람이라고 판단되면 감옥에 넣지않기로 하자" — 공방 design/macro.js의 record.human):
 --  미끼를 baitNeed개 넘게 받아 bait 넘게 주웠다 · 매크로 확인을 checkNeed번 넘게 받아 놓친 것이 없다 · 룬의 저주 속 사냥 항목이 0 · 손의 기록 항목(input)이 0 — 넷 다
 --  (2026-11-13: 창 밖 입력은 뺐다 — 사용자 "지금 창내림 세는것도 의미가 없고")
 --  → 감옥(Macro.jailDue) · 자동 경고(Macro.warnDue)를 하지 않는다. 종합 점수 · 등급 · 기록은 그대로
 function Macro.human(t): boolean
+	if t and t.trust then
+		return true -- 사람 확인(관리자가 지정 — 아래 Macro.trust)
+	end
 	local H = RC.human
-	if not H or not t or not t.sum then
+	if not H or not t or not t.sum or (CF and (t.sure or 0) >= CF.need) then -- (확정이 need번이면 사람으로 보지 않는다 — 2026-11-16)
 		return false
 	end
 	local s = t.sum
@@ -550,7 +704,7 @@ end
 -- 경고할 때인가: 심각 · 그날 사냥 minHunt분 넘게 · 마지막 경고에서 every초 지남
 function Macro.warnDue(st, now: number): boolean
 	local t = st.total
-	if not t or t.grade ~= "severe" or t.human or t.proof == false then -- (사람으로 보면 · 증거가 없으면 자동 경고도 하지 않는다 — 2026-11-12 · 2026-11-14)
+	if not t or t.proof ~= true or t.human then -- (2026-11-19: 점수 · 등급을 보지 않는다 — 확정(Macro.proof)만. 사람 확인이면 없다)
 		return false
 	end
 	local d = st.saved.days[Macro.dayKey(now)]
@@ -578,7 +732,8 @@ function Macro.recordView(saved, now: number)
 		local d = saved.days[key]
 		if d and ((d.m or 0) > 0 or (d.ci or 0) > 0 or (d.bg or 0) + (d.bm or 0) > 0) then
 			table.insert(days, { key = key, m = d.m or 0, ls = if (d.m or 0) > 0 then pct((d.ls or 0) / d.m) else 0, rc = d.rc or 0, ci = d.ci or 0, cp = d.cp or 0, cf = d.cf or 0, bl = d.bl or 0, bg = d.bg or 0, bm = d.bm or 0, rl = d.rl or 0,
-				ca = d.ca or 0, br2 = d.br2 or 0, kt = d.kt or 0, kz = d.kz or 0, tt = d.tt or 0, ts = d.ts or 0, score = Macro.dayScore(d) }) -- (2026-11-13: 자리 비움 놓침 · 길 위 미끼 · 손의 기록)
+				ca = d.ca or 0, br2 = d.br2 or 0, kt = d.kt or 0, kz = d.kz or 0, tt = d.tt or 0, ts = d.ts or 0, score = Macro.dayScore(d), -- (2026-11-13: 자리 비움 놓침 · 길 위 미끼 · 손의 기록)
+				tz = d.tz or 0, it = d.it or 0, ir = d.ir or 0, ht = d.ht or 0, hr = d.hr or 0, sn = d.sn or 0, ss = math.floor((d.ss or 0) + 0.5), pk = d.pk or 0 }) -- (2026-11-16: 손의 분석 — ss = 「고른 빠르기」가 가득 찬 분으로 어림한 수)
 		end
 	end
 	local eps = {}
@@ -592,9 +747,14 @@ function Macro.recordView(saved, now: number)
 		table.insert(warns, { t = w.t, s = w.s, by = w.by, before = before and math.floor(before + 0.5), after = after and math.floor(after + 0.5) })
 	end
 	return {
-		score = t.score, grade = t.grade, human = t.human, proof = t.proof, -- human = 사람으로 본다(감옥 · 자동 경고 없음 — 2026-11-12) · proof = 증거가 있다(없으면 감옥 · 의심 높음 · 자동 경고 없음 — 2026-11-14)
-		parts = { behave = pct(t.parts.behave), bait = pct(t.parts.bait), check = pct(t.parts.check), rune = pct(t.parts.rune), blind = pct(t.parts.blind), input = pct(t.parts.input or 0) },
+		score = t.score, grade = t.grade, human = t.human, proof = t.proof, trust = saved.trust == true, verdict = t.verdict, stopped = saved.stopped == true, -- verdict = 판정 · stopped = 사냥 보상 멈춤(2026-11-19)
+		-- -- trust = 사람 확인(관리자가 지정 — 2026-11-19)
+		-- -- human = 사람으로 본다(감옥 · 자동 경고 없음 — 2026-11-12) · proof = 증거가 있다(없으면 감옥 · 의심 높음 · 자동 경고 없음 — 2026-11-14)
+		parts = { behave = pct(t.parts.behave), bait = pct(t.parts.bait), check = pct(t.parts.check), rune = pct(t.parts.rune), blind = pct(t.parts.blind), input = pct(t.parts.input or 0),
+			period = pct(t.parts.period or 0), steady = pct(t.parts.steady or 0), hold = pct(t.parts.hold or 0), holdRaw = pct(t.parts.holdRaw or t.parts.hold or 0), spot = pct(t.parts.spot or 0) }, -- (2026-11-16: 손의 분석 넷 · holdRaw = 누름 길이 그대로(혼자면 점수에는 안 든다 — 2026-11-17))
 		bait = { t.baitN - t.baitMiss, t.baitN }, sum = t.sum, days = days, eps = eps, warns = warns,
+		sure = { n = t.sure or 0, need = if CF then CF.need else 0, last = t.sureLast, soft = t.sureSoft or 0, softLast = t.softLast }, -- (soft = 세지 않는 「기계 의심」의 수 · 그 마지막 — 2026-11-17)
+		-- -- 확정(2026-11-16): 지난 7일의 수 · 벌이 걸리는 수 · 마지막 { t, k, n, span, why }
 		jail = { n = saved.jail and saved.jail.n or 0, left = if saved.jail then math.max(0, saved.jail.untilT - now) else 0, last = saved.jail and saved.jail.log[#saved.jail.log] }, -- 감옥(2026-11-11): 횟수 · 남은 초 · 마지막 { t, s, sec }
 	}
 end
@@ -692,64 +852,20 @@ end
 -- 의심: "high" · "mid" · "low"(띄우는 때만 앞당긴다)
 --  noLong = 오래 쉬지 않은 것(long)은 보지 않는다(매크로 방지 날파리 — 오래 사냥한 것만으로는 날아오지 않는다 · 2026-10-28)
 function Macro.level(st, now: number, noLong: boolean?): string
-	local S = D.suspect
-	local level = "low"
-	if #st.gaps >= S.min then
-		local sum = 0
-		for _, g in st.gaps do
-			sum += g
-		end
-		local mean = sum / #st.gaps
-		local var = 0
-		for _, g in st.gaps do
-			var += (g - mean) ^ 2
-		end
-		local cv = math.sqrt(var / #st.gaps) / mean
-		if cv < S.cv.mid then
-			level = "mid" -- (2026-11-13 낮: 「높음」 → 「중간」까지 — 키를 누르고 있어도 간격이 고르다)
-		end
+	-- 2026-11-17 사용자 2026-11-17: "근데지금 이런 억울한사람들 그냥 계속 감옥가고 매크로방지 자주뜨고 이러는거아니야? 정확히 매크로 쓴사람한테만 그 제재가 들어가야하는건데"
+	--  「매크로 확인」이 잦아지는 것도 제재다 → 「확정」(손으로는 낼 수 없는 것 — Macro.sureHard)으로만: need번 = 높음 · watch번 = 중간 · 그 밖에는 모두 낮음.
+	--  전에는 스킬 간격이 고르다(키를 누르고 있는 사람) · 한자리 사냥 · 종합 점수 「문제」 · 행동 로그 · 한 시간에 다시 접속 3번 · 별똥별을 줍지 않음이 저마다 「중간」이었다 — 보통 사람도 걸린다.
+	--  통계(종합 점수 · 손의 넷 · 행동 로그)는 관리 창의 차례와 사용자의 판단에만 쓴다. noLong = 날파리의 셈(계정의 것을 쓰지 않는다 — 늘 낮음)
+	if st.saved and st.saved.trust then
+		return "low" -- 사람 확인(관리자가 지정)
 	end
-	if killsIn(st, now, S.still.window) >= S.still.kills then
-		local cells = 0
-		for _, t in st.moves do
-			if now - t <= S.still.window then
-				cells += 1
-			end
-		end
-		if cells <= S.still.cells then
-			level = "mid"
-		end
+	local sure = if not noLong and st.total then st.total.sure or 0 else 0
+	if CF and sure >= CF.need then
+		return "high"
+	elseif CF and sure >= (CF.watch or 1) then
+		return "mid"
 	end
-	-- (오래 쉬지 않은 사냥 = 의심 중간은 2026-11-13 낮에 뺐다 — 사용자 "매크로 방지그림이 너무 자주뜬다는데?": 보통 사람이 오래 사냥한다)
-	-- 계정의 종합 점수(2026-11-09 — 아래 Macro.total · 서버가 1분마다 st.total): 심각 = 「의심 높음」 · 문제 = 「중간」만큼 자주 확인. 날파리(noLong)에는 쓰지 않는다
-	if not noLong and st.total then
-		if st.total.grade == "severe" and st.total.proof ~= false then
-			return "high"
-		elseif st.total.grade == "severe" or st.total.grade == "problem" then
-			level = "mid" -- (증거 없는 「심각」은 「중간」까지 — 2026-11-14 애먼 사람이 3 ~ 5분마다 확인을 받았다)
-		end
-	end
-	-- 행동 로그 분석(2026-11-09 — 위 Macro.logScore): 합친 점수가 level.mid를 넘으면 「중간」(2026-11-13 낮: 「높음」은 뺐다 — 한자리에서 되풀이해 사냥하는 사람도 높다). 날파리(noLong)에는 쓰지 않는다
-	if not noLong then
-		local r = Macro.logScore(st, now)
-		if r and r.score >= LG.level.mid then
-			level = "mid"
-		end
-	end
-	-- 나갔다 들어오기(2026-11-13 — design/macro.js relog): 지난 keep초 안에 이어 사냥으로 다시 들어온 수가 mid · high번이면. 날파리(noLong)에는 쓰지 않는다
-	if not noLong and D.relog then
-		local n = Macro.relogCount(st, now)
-		if n >= D.relog.mid then
-			level = "mid" -- (high번도 「중간」까지 — 2026-11-14: 폰은 끊겨 다시 들어오기도 한다)
-		end
-	end
-	-- 별똥별 조각(2026-11-07 — design/rune.js BAIT): 지난 한 시간 동안 하나도 줍지 않고 여럿 놓쳤다(누가 봐도 주울 것을 그냥 지나친다)
-	--  (2026-11-13 낮: 「중간」까지 — 다니지 않던 자리에 떨어지게 된 뒤로 줍지 않는 사람도 있다. 놓친 비율은 종합 점수의 bait로 「심각」에 들어간다)
-	local bl = require(script.Parent.rune).baitLevel(st.bait, now)
-	if bl == "high" or bl == "mid" then
-		level = "mid"
-	end
-	return level
+	return "low"
 end
 
 -- 지금 사냥 중인가(지난 window초 동안 kills마리 넘게)
@@ -772,6 +888,10 @@ function Macro.tick(st, now: number, ctx, rnd: () -> number): string?
 		return "issue" -- 관리자가 보냈다(사냥 중이 아니어도)
 	end
 	if not ctx.hunt then
+		if ctx.rift then
+			st.restEnter = nil -- 균열의 방(졸개를 잡는다): 쉼으로 세지 않는다(2026-11-19 검토 ④ — 그 전에는 균열만 돌아도 600초마다 「쉬었다」가 됐다)
+			return nil
+		end
 		if st.restEnter and now - st.restEnter >= Macro.REST_STAY then
 			st.rest, st.restEnter = now, nil -- 마을 · 실내에 오래 머물렀다 = 쉼
 		end
@@ -834,7 +954,7 @@ function Macro.rangeX(st, now: number, sec: number, y: number, half: number?): (
 end
 
 -- 손의 기록(2026-11-13 — 화면 client inputStat.luau가 every초마다 보낸다 · server macroGuard.luau가 사냥 맵에서만 부른다): 꼴이 바르면 그날의 칸에 더한다 → 더했나
---  v = { kt, kz, tt, ts } — 정수 · 0 ~ max · kz ≤ kt · ts ≤ tt
+--  v = { kt, kz, tt, ts, (2026-11-16) tz, it, ir, ht, hr, top, sv } — 정수 · 0 ~ max · kz ≤ kt · ts ≤ tt
 function Macro.inputNote(st, v: any, now: number): boolean
 	if typeof(v) ~= "table" then
 		return false
@@ -847,10 +967,34 @@ function Macro.inputNote(st, v: any, now: number): boolean
 	if not kt or not kz or not tt or not ts or kz > kt or ts > tt or kt + tt == 0 then
 		return false
 	end
+	-- 손의 분석(2026-11-16 — 옛 화면은 보내지 않는다: 없으면 0): tz ≤ tt · ir ≤ it · hr ≤ ht · top · sv = 변동 계수 x 1000(0 ~ 1000 — 볼 수 없던 분은 없다)
+	local function opt(x): number?
+		return if x == nil then 0 else whole(x)
+	end
+	local tz, it, ir, ht, hr, top = opt(v.tz), opt(v.it), opt(v.ir), opt(v.ht), opt(v.hr), opt(v.top)
+	local sv = v.sv
+	if not tz or not it or not ir or not ht or not hr or not top or tz > tt or ir > it or hr > ht or (sv ~= nil and (whole(sv) == nil or sv > 1000)) then
+		return false
+	end
 	Macro.note(st, "kt", kt, now)
 	Macro.note(st, "kz", kz, now)
 	Macro.note(st, "tt", tt, now)
 	Macro.note(st, "ts", ts, now)
+	for f, n in { tz = tz, it = it, ir = ir, ht = ht, hr = hr } do
+		if n > 0 then
+			Macro.note(st, f, n, now)
+		end
+	end
+	if top > 0 then
+		Macro.noteMax(st, "pk", top, now)
+	end
+	if sv ~= nil and IN.steady then -- 「고른 빠르기」를 본 1분: 흔들림이 cv.hi → cv.lo로 작을수록 0 → 1
+		Macro.note(st, "sn", 1, now)
+		local val = ramp(-sv / 1000, -IN.steady.cv.hi, -IN.steady.cv.lo)
+		if val > 0 then
+			Macro.note(st, "ss", math.floor(val * 1000 + 0.5) / 1000, now)
+		end
+	end
 	return true
 end
 -- 길 위의 별똥별을 주웠다(사람의 증거로 치지 않는다 — 날마다 br2에만)
@@ -884,7 +1028,7 @@ function Macro.issue(st, now: number, rnd: (number) -> number)
 		end
 	end
 	local token = tostring(rnd(1e9))
-	st.check = { token = token, top = top, cells = cells, answer = answer, deadline = now + D.time, tries = D.tries, kills = 0 }
+	st.check = { token = token, top = top, cells = cells, answer = answer, deadline = now + D.time, tries = D.tries, kills = 0, opened = now }
 	Macro.note(st, "ci", 1, now) -- (계정의 기록 — 2026-11-09)
 	st.saved.hs, st.saved.dr = 0, nil -- 다음 차례는 다시 0부터 · 새로 뽑는다(2026-11-13)
 	st.force = false
@@ -906,8 +1050,17 @@ end
 function Macro.fail(st, now: number, answered: boolean?): (number, number)
 	-- 사다리(10분 · 1시간 · 6시간)는 「문제가 떠 있는 동안에도 사냥을 이어 간」 놓침만(2026-11-14 사용자: "지금 매크로가 아니라 애먼사람만 정지시키고있는데?" — 유저 글 "매크로가 너무 많이 뜹니다 무슨 3분에 한번씩 떠요 매크로 하고 잠깐 자리 비우면 6시간 정지에요") —
 	--  전에는 자리를 비워 놓친 것 · 세 번 틀린 것도 세어, 하루에 네 번 자리를 비우면 6시간 보상 멈춤이었다. 그 놓침은 이제 0초(돌아와 「다시 확인」을 통과하면 바로 풀림)
-	local active = ((st.check and st.check.kills) or 0) >= D.record.activeKills
+	-- 2026-11-16 저녁: 「잡으면서 무시했다」 = 문제가 떠 있는데도 같은 단추를 기계처럼 눌렀다(Macro.during — 확정). 전에는 그동안의 처치 수였다 —
+	--  문제가 떠 있는 동안은 스킬을 받지 않으므로 그 처치는 켜 둔 사출기 · 남은 피해의 것이었다(사람도 걸리고 매크로는 빠졌다)
+	local mach = st.check and st.check.machine
+	local soft = st.check and st.check.soft -- 「기계 의심」(2026-11-17 — 적기만 한다: 사다리 · 벌에 세지 않는다)
+	local active = mach ~= nil
 	st.check = nil
+	if mach then
+		Macro.sureAdd(st, "miss", mach, now)
+	elseif soft then
+		Macro.sureAdd(st, "miss", soft, now)
+	end
 	local m = st.saved
 	local keep = {}
 	for _, t in m.fails do
@@ -955,6 +1108,11 @@ function Macro.answer(st, token: any, picks: any, now: number): string
 		ok = false
 	end
 	if ok then
+		if c.machine then
+			Macro.sureAdd(st, "pass", c.machine, now) -- 손으로 풀었어도 그동안 프로그램이 눌렀다(2026-11-16 — 곁에 앉아 문제만 푸는 반자동)
+		elseif c.soft then
+			Macro.sureAdd(st, "pass", c.soft, now) -- 「기계 의심」(2026-11-17 — 적기만)
+		end
 		st.check = nil
 		st.passAt = now
 		st.rest = now -- 다음 확인은 다시 쉬지 않은 사냥 시간을 채운 뒤
@@ -1027,7 +1185,7 @@ end
 -- 가둘 때인가: 종합 점수 ≥ min · 사냥한 1분이 hunt분 · 갇혀 있지 않다 · 매크로 확인이 떠 있지 않다
 function Macro.jailDue(st, now: number): boolean
 	local t = st.total
-	return t ~= nil and t.score >= JL.min and not t.human and t.proof ~= false and (st.jailHunt or 0) >= JL.hunt and not Macro.jailed(st, now) and not Macro.pending(st) -- (사람으로 보면 · 증거가 없으면 넣지 않는다 — 2026-11-12 · 2026-11-14)
+	return t ~= nil and t.proof == true and not t.human and (st.jailHunt or 0) >= JL.hunt and not Macro.jailed(st, now) and not Macro.pending(st) -- (2026-11-19: 점수를 보지 않는다 — 확정(Macro.proof)만. 사람 확인이면 넣지 않는다)
 end
 -- 이번 감옥의 길이(초): n번째(1부터)
 function Macro.jailTime(n: number): number

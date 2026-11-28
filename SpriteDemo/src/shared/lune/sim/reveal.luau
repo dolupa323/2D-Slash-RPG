@@ -1,6 +1,7 @@
 -- 보스의 출현(2026-11-05 사용자: "내가 퍼블리시를 하면 보스가 바로 열리는게 아니라 1시간에 한번 랜덤 대사로 용암거인이 출현한다는 떡밥 메시지를 계속 전체서버 공지로 멋지게 출력하고,
 --  게임 왼쪽 아래에 캐릭터 ui 닉네임 위에 빨간시간이 표시되고 그시간이 다되면 보스 출현이야 1시간정도로 해줘 보스는 바로 열리는게아니고").
---  공방 design/weekboss.js의 reveal = { wait(초), marks(남은 초마다 알림), lines(알림의 말) }. 출현 시각은 서버가 정한다(server modules/reveal.luau — 세계 기록 reveal_<보스>)
+--  공방 design/weekboss.js의 reveal = { wait(초), marks(남은 초마다 알림), lines(알림의 말) }.
+--  2026-11-26 wait 대신 at(os.time — 못 박은 출현 시각: 사용자 "잔재만 금요일 저녁에 공개되면된다")도 된다 · open = 출현했을 때의 안내 글(없으면 words.openSub — 용암 거인의 것). 출현 시각은 서버가 정한다(server modules/reveal.luau — 세계 기록 reveal_<보스>)
 --  → 서버 · 화면 모두 Reveal.at[보스]에 적어 둔다(화면은 서버가 보낸 Reveal로). 그 시각이 오기 전에는 그 보스가 닫혀 있다 —
 --  보스 퀘스트(sim/quests.luau의 state) · 입장(sim/weekly.luau의 canEnter) · 스케줄러(sim/schedule.luau) · 파티 찾기 · 최초 격파(server world.luau)가 Reveal.open을 본다.
 local CITY = require(script.Parent.Parent.data["city.generated"])
@@ -25,7 +26,7 @@ function Reveal.open(bossId: any, now: number?): boolean
 	if not Reveal.def(bossId) then
 		return true
 	end
-	local at = Reveal.at[bossId]
+	local at = Reveal.at[bossId] or Reveal.def(bossId).at -- (2026-11-26 at = 못 박은 출현 시각 — 검은 심장의 잔재 「금요일 저녁」)
 	return at ~= nil and (now or Reveal.clock()) >= at
 end
 
@@ -34,7 +35,7 @@ function Reveal.left(bossId: any, now: number?): number?
 	if not Reveal.def(bossId) then
 		return 0
 	end
-	local at = Reveal.at[bossId]
+	local at = Reveal.at[bossId] or Reveal.def(bossId).at
 	if at == nil then
 		return nil
 	end

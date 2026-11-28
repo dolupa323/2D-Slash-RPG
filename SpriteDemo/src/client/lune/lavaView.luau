@@ -16,7 +16,8 @@ local disc, poly, starPts = Fx.disc, Fx.poly, Fx.starPts
 local sin, min, max, floor = math.sin, math.min, math.max, math.floor
 
 local LavaView = {}
-local PINK = { d = 0xb11fa5, n = 0xff3e9f, l = 0xff7ea2, w = 0xffffff }
+-- 누그러뜨린 분홍(2026-11-26 사용자 "용암거인 … 너무 반짝거려서 눈이 너무 아프다는 의견이 있어 … 편안하게" — 이펙트 시트의 공방 bosses.js BOSS_FXSOFT와 같은 색 · 그 전 d b11fa5 · n ff3e9f · l ff7ea2 · w ffffff)
+local PINK = { d = 0xa63562, n = 0xd35c8f, l = 0xe28ea6, w = 0xffe8de }
 local ROCK = { d = 0x232931, n = 0x393e46, l = 0x515864, w = 0x7c8ea2 }
 
 local function bossOf(bv)
@@ -58,7 +59,7 @@ function LavaView.new(bv, ctx)
 		local lo, hi = bv.lo or 0, bv.hi or 768
 		if lv.boilAt and now - lv.boilAt < lv.boilT then
 			local k = (now - lv.boilAt) / lv.boilT
-			local blink = k > 0.7 and floor(k * 40) % 2 == 0
+			local blink = k > 0.7 -- (끝 30%에 깜박이던 것 → 밝은 채로 · 장판은 용암 거인의 호박색 — 2026-11-26 눈이 편하게 · 공방 luneTab.js와 같다)
 			for x = floor(lo), floor(hi) - 1, 3 do
 				local wv = floor(sin((x + now * 60) / 7) * 1.5 + 0.5)
 				c:alpha(0.8)
@@ -66,7 +67,7 @@ function LavaView.new(bv, ctx)
 				c:rect(x, fy - 7 + wv, 2, 1)
 			end
 			c:alpha(0.18 + 0.2 * k)
-			c:style(PINK.n)
+			c:style(BossFx.TELL.lava.c)
 			c:rect(floor(lo), fy - 6, floor(hi - lo), 6)
 			c:alpha(1)
 		end
@@ -196,7 +197,7 @@ function LavaView.event(lv, e)
 		ctx.float(W.wipe or "", bx, fy - 170)
 		ctx.dim(0.9, 0.6) -- 방 전체가 하얗게(쓰러짐은 서버의 hurt)
 		fx.add(0.9, function(c, kk)
-			c:alpha(0.7 * (1 - kk))
+			c:alpha(0.45 * (1 - kk)) -- (방 전체 섬광 0.7 → 0.45 — 2026-11-26 눈이 편하게)
 			c:style(if kk < 0.3 then PINK.w else PINK.l)
 			c:rect(floor(bv.lo or 0), fy - 220, floor((bv.hi or 768) - (bv.lo or 0)), 230)
 			c:alpha(1)

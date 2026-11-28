@@ -186,6 +186,22 @@ do
 	}
 	local ok, view = pcall(AdminWindow.build, frame("Body"), ctx, w, hgt)
 	expect(ok, "관리 창을 짓는다 — " .. tostring(view))
+	-- 「성장」 탭의 각성기 단추(2026-11-15): 글이 단추에 들어간다 · 누르면 서버에 「awaken」
+	do
+		local b
+		for _, it in buttons do
+			if it.text == "퀘스트 끝내고 배우기" then
+				b = it
+			end
+		end
+		expect(b ~= nil, "「성장」 탭에 각성기 단추가 있다")
+		if b then
+			expect(pixelText.Measure(b.text, "small") <= b.w - 6 and b.x + b.w <= w, "각성기 단추의 글이 들어간다")
+			table.clear(asked)
+			b.click() -- (ask는 task.spawn — 서버의 대답까지 바로 돈다)
+			expect(#asked >= 1 and asked[#asked][1] == "awaken", "누르면 서버에 각성기를 배운다고 묻는다")
+		end
+	end
 	-- 탭 줄이 창 너비에 들어간다(정지 탭까지 일곱)
 	local tx = 0
 	for _, t in AdminWindow.TABS do

@@ -56,6 +56,7 @@ local function mark(s)
 	local st = s.macro
 	if st and s.hero then
 		s.hero.noReward = Macro.stopped(st) or Macro.pending(st) or nil
+		s.hero.rewardStop = Macro.stopped(st) or nil -- 보상 멈춤(문제가 떠 있기만 한 것은 아니다 — sim/room.luau가 파티원에게 가는 몫을 0으로 할 때 본다 · 2026-11-19 검토 ②: 문제가 뜬 정직한 파티원 때문에 곁의 파티원이 덜 받지 않게)
 		s.hero.inCheck = Macro.pending(st) or nil
 	end
 end
@@ -181,10 +182,12 @@ function Guard.tick(s, key: string?)
 		s.macroLogAt = now
 		Analytics.custom(s, "MacroLog", math.floor(lr.score * 100), if lr.score >= MD.log.level.high then "high" else "mid")
 	end
-	local what = Macro.tick(st, now, { hunt = Guard.huntScene(key) }, function()
+	local scT = if key then SCENES.scenes[SCENES.base(key) or key] else nil
+	local what = Macro.tick(st, now, { hunt = Guard.huntScene(key), rift = scT ~= nil and scT.rift ~= nil and scT.rift ~= false and not scT.dungeon }, function() -- (rift = 균열의 방: 사냥 맵은 아니지만 쉬는 곳도 아니다 — 2026-11-19 검토 ④)
 		return rng:NextNumber()
 	end)
 	if what == "issue" then
+		st.asked = nil -- 서버가 낸 문제(스스로 청한 것이 아니다)
 		Macro.issue(st, now, function(n)
 			return rng:NextInteger(1, n)
 		end)
@@ -194,7 +197,10 @@ function Guard.tick(s, key: string?)
 		push(s, nil)
 	elseif what == "expire" then
 		local n, wait = Macro.fail(st, now)
-		shield(s)
+		if not st.asked then
+			shield(s)
+		end
+		st.asked = nil -- (2026-11-19 검토 ②: 스스로 청한 문제가 시간이 다 된 것도 보호가 없다 · 표시가 남으면 다음의 보통 문제까지 보호를 잃었다)
 		note(s, "fail", n, wait)
 		Analytics.custom(s, "MacroCheck", 1, "fail")
 		mark(s)
@@ -212,8 +218,11 @@ function Guard.onRemote(s, action: string, a: any, b: any)
 	local now = os.time()
 	if action == "answer" then
 		local r = Macro.answer(st, a, b, now)
+		if r == "pass" or (r == "fail" and not st.asked) then
+			shield(s) -- 문제가 닫혔다(스스로 청한 「다시 확인」을 놓친 것은 지켜 주지 않는다 — 2026-11-19 검토)
+		end
 		if r == "pass" or r == "fail" then
-			shield(s) -- 문제가 닫혔다
+			st.asked = nil
 		end
 		if r == "pass" or r == "fail" or r == "wrong" then
 			local n = if r == "fail" then #st.saved.fails else nil
@@ -224,7 +233,12 @@ function Guard.onRemote(s, action: string, a: any, b: any)
 		mark(s)
 		return { result = r, check = Macro.view(st, now), stopped = Macro.stopped(st), retryIn = Macro.retryIn(st, now) }
 	elseif action == "again" then
-		if Macro.stopped(st) and not Macro.pending(st) and Macro.retryIn(st, now) <= 0 then
+		-- (2026-11-19 검토: 「다시 확인」은 보스 방 · 균열 · 던전에서는 청할 수 없다 — 문제가 떠 있는 동안과 닫힌 뒤 MD.after초는 맞지 않아,
+		--  보상이 멈춘 사람이 문제를 청하고 → 세 번 틀리고 → 다시 청하기를 되풀이하면 토벌에서 내내 맞지 않을 수 있었다)
+		local sc = SCENES.scenes[SCENES.base(s.scene) or s.scene]
+		local danger = sc ~= nil and (sc.rift or sc.dungeon or (sc.bosses ~= nil and #sc.bosses > 0)) or false
+		if not danger and Macro.stopped(st) and not Macro.pending(st) and Macro.retryIn(st, now) <= 0 then
+			st.asked = true
 			Macro.issue(st, now, function(n)
 				return rng:NextInteger(1, n)
 			end)
@@ -235,6 +249,13 @@ function Guard.onRemote(s, action: string, a: any, b: any)
 	elseif action == "focus" then
 		-- 게임 창이 앞에 있는가(화면이 UserInputService.WindowFocused · WindowFocusReleased로 알린다 — 2026-10-24)
 		s.macroBlur = a == false or nil
+		return { result = nil }
+	elseif action == "during" then
+		-- 확정(2026-11-16 — client inputStat.luau · sim/macro.luau Macro.during): 문제가 떠 있는 동안 한 단추를 기계처럼 계속 눌렀다 — 문제가 떠 있을 때만 · 문제 하나에 한 번
+		if Macro.pending(st) and Macro.during(st, a, now) then
+			s.dirty = true
+			Analytics.custom(s, "MacroSure", st.check.machine.n, st.check.machine.why)
+		end
 		return { result = nil }
 	elseif action == "input" then
 		-- 손의 기록(2026-11-13 — client inputStat.luau · sim/macro.luau Macro.inputNote): 사냥 맵에서 사냥 중일 때만 · input.every초에 한 번만 받는다(더 자주 오면 버린다)
@@ -249,6 +270,23 @@ function Guard.onRemote(s, action: string, a: any, b: any)
 			if (kt > 0 and a.kz / kt >= IN.key.lo) or (tt > 0 and a.ts / tt >= IN.touch.lo) then
 				Analytics.custom(s, "MacroInput", math.floor(math.max(if kt > 0 then a.kz / kt else 0, if tt > 0 then a.ts / tt else 0) * 100), if kt >= tt then "key" else "touch")
 			end
+			-- 손의 분석(2026-11-16)의 실제 값을 모은다(숫자를 사람의 값으로 맞추려고 — 모든 사람의 것을 다섯 번에 한 번): 같은 주기 % · 같은 누름 길이 % · 고른 빠르기(변동 계수 x 1000) · 같은 점 %
+			s.macroHandN = (s.macroHandN or 0) + 1
+			if s.macroHandN % 5 == 1 then
+				local it, ht = (a.it or 0), (a.ht or 0)
+				if it >= 60 then
+					Analytics.custom(s, "MacroHand", math.floor(a.ir / it * 100), "period")
+				end
+				if ht >= 60 then
+					Analytics.custom(s, "MacroHand", math.floor(a.hr / ht * 100), "hold")
+				end
+				if a.sv ~= nil then
+					Analytics.custom(s, "MacroHand", a.sv, "steady")
+				end
+				if tt >= 60 then
+					Analytics.custom(s, "MacroHand", math.floor(a.ts / tt * 100), "spot")
+				end
+			end
 		end
 		return { result = nil }
 	end
@@ -259,7 +297,7 @@ end
 --  (사용자 "그냥 뜨는게 아니라 어느정도 매크로라고 판명되면 뜨는걸로하자" — 전에는 2분 동안 아무것도 안 하면 왔다)
 function Guard.flyWanted(s): boolean
 	local st = s.macro
-	if not st or Macro.pending(st) then
+	if not st or Macro.pending(st) or st.saved.trust then -- (사람 확인 — 관리자가 지정한 계정에는 날파리도 없다: 2026-11-19)
 		return false
 	end
 	local W = COMBAT.afk.when
@@ -288,6 +326,15 @@ function Guard.clear(s)
 		s.dirty = true
 	end
 end
+-- 사람 확인(2026-11-19 — sim/macro.luau Macro.trust): 관리자가 이 계정을 사람으로 지정한다 · 거둔다. 점수 · 증거를 바로 다시 낸다(다음 1분을 기다리지 않는다)
+function Guard.trust(s, on: boolean)
+	if s.macro then
+		Macro.trust(s.macro, on)
+		s.macro.total = Macro.total(s.macro.saved, os.time())
+		note(s, if on then "trust" else "untrust")
+		s.dirty = true
+	end
+end
 -- 모든 서버의 「모든 계정」(순위판 macro — 열쇠 = UserId · 점수 = 종합 점수): record.board.every초마다 · min 넘으면 적고, 내려가면 이 접속에서 한 번 지운다
 --  (2026-11-13 사용자 "모든계정 누르면 왜 모든계정이 안나오고 11명만나와?" — min 30 → 0: 모든 계정을 적는다)
 -- force = 기다리지 않고 지금(나갈 때 — 2026-11-12 사용자: "접속자 뿐만아니라 비접속자도 내가 지표를 볼수있어야지": 마지막 점수가 남게)
@@ -305,7 +352,8 @@ function Guard.board(s, now: number, force: boolean?)
 	local uid = tostring(s.player.UserId)
 	-- 저장소에 쓰는 것은 따로 돌린다(2026-11-09 — 이 함수는 서버 틱(Heartbeat) 안에서 불린다: 쓰기를 기다리면 그동안 틱 전체가 멈춘다)
 	if st.total.score >= BD.min then
-		local score, info = st.total.score, { name = s.name or s.player.Name, at = now, hu = st.total.human or nil } -- hu = 사람으로 봄(2026-11-12)
+		-- 2026-11-19: 순위판의 수 = 판정의 차례 x 1000 + 참고 점수(Macro.boardValue — 제재 중인 계정이 맨 위) · 곁의 정보에 판정(v)과 규칙의 판(ver 2 — 없으면 이 규칙 전에 적힌 「옛 기록」)
+		local score, info = Macro.boardValue(st.total), { name = s.name or s.player.Name, at = now, v = st.total.verdict, ver = 2 }
 		task.spawn(function()
 			Store.rankSet("macro", uid, score)
 			Store.rankInfoSet("macro_" .. uid, info)
@@ -431,15 +479,17 @@ function Guard.list(sessions)
 	for _, s in sessions do
 		local st = s.macro
 		if st and s.hero then
-			table.insert(out, { uid = s.player.UserId, name = s.name or s.player.Name, level = s.hero.level, suspect = Macro.level(st, now), huntMin = math.floor(Macro.huntFor(st, now) / 60), fails = #st.saved.fails, stopped = Macro.stopped(st), pending = Macro.pending(st), bait = { require(lune.sim.rune).baitCounts(st.bait, now) }, log = Guard.logView(st, now), total = st.total and st.total.score, grade = st.total and st.total.grade, jail = Macro.jailLeft(st, now), jails = st.saved.jail and st.saved.jail.n or 0 }) -- bait = 지난 한 시간의 별똥별 조각 { 주운 수, 떨어진 수 }(2026-11-07) · jail = 감옥의 남은 초 · jails = 갇힌 횟수(2026-11-11)
+			table.insert(out, { uid = s.player.UserId, name = s.name or s.player.Name, level = s.hero.level, suspect = Macro.level(st, now), huntMin = math.floor(Macro.huntFor(st, now) / 60), fails = #st.saved.fails, stopped = Macro.stopped(st), pending = Macro.pending(st), bait = { require(lune.sim.rune).baitCounts(st.bait, now) }, log = Guard.logView(st, now), total = st.total and st.total.score, grade = st.total and st.total.grade, verdict = Macro.verdict(st.total), jail = Macro.jailLeft(st, now), jails = st.saved.jail and st.saved.jail.n or 0 }) -- bait = 지난 한 시간의 별똥별 조각 { 주운 수, 떨어진 수 }(2026-11-07) · jail = 감옥의 남은 초 · jails = 갇힌 횟수(2026-11-11)
 		end
 	end
-	local rank = { high = 3, mid = 2, low = 1 }
-	table.sort(out, function(p, q)
-		if rank[p.suspect] ~= rank[q.suspect] then
-			return rank[p.suspect] > rank[q.suspect]
+	-- 판정의 차례(제재 중 → 확정 1회 → 기계 의심 → 그 밖) · 같으면 참고 점수 높은 차례(2026-11-19)
+	local RK = Macro.VERDICT_RANK
+	table.sort(out, function(p1, q1)
+		local a1, b1 = RK[p1.verdict] or 0, RK[q1.verdict] or 0
+		if a1 ~= b1 then
+			return a1 > b1
 		end
-		return p.fails > q.fails
+		return (p1.total or 0) > (q1.total or 0)
 	end)
 	return out
 end

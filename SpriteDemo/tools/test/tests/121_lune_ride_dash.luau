@@ -11,7 +11,7 @@ local CLASSES = req("ReplicatedStorage/shared/lune/data/classes.generated")
 
 -- ① 탈것 표
 local WANT = { mount_wolf = true, mount_deer = true, mount_boar = true, mount_golem = true, mount_golem_gold = true, mount_deer_gold = true, mount_deer_silver = true, mount_deer_bronze = true }
-local NONE = { mount_wolf_hw = true, mount_book = true }
+local NONE = { mount_wolf_hw = true, mount_book = true, mount_boar_frost = true, mount_wolf_snow = true, mount_deer_ice = true } -- (겨울 이벤트의 탈것 셋 — 2026-11-24: 할로윈 늑대와 같은 급)
 local seen = 0
 for _, m in RIDE.mounts do
 	if WANT[m.id] then

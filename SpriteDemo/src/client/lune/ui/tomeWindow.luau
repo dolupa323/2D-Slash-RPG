@@ -37,6 +37,16 @@ function TomeWindow.rewardIcon(give): (string, string)
 	return icon, Format.short(n)
 end
 
+-- 아래 줄에 적는 「다음에 받을 단계의 보상 모두」: 「30% — 달가루 50 · 물약 30병」(아직 받지 않은 첫 단계 · 다 받았으면 빈 글) — av = 그 곳의 모습(Bond.view의 tome 한 줄)
+function TomeWindow.nextText(av): string
+	for _, r in D.tome.rewards do
+		if not (av and av.got[tostring(r.pct)]) then
+			return Format.fill(W.pct, { n = r.pct }) .. " — " .. Gift.text(r.give, GW)
+		end
+	end
+	return ""
+end
+
 function TomeWindow.build(body: Frame, ctx, w: number, _h: number)
 	local view = {}
 	local area = 1
@@ -137,7 +147,9 @@ function TomeWindow.build(body: Frame, ctx, w: number, _h: number)
 			ru.state:color(if got then C.green else C.dim)
 			ru.label:color(if p >= r.pct then C.gold else C.dim)
 		end
-		noteText:set(note or (if v and not v.open then "모험의 서는 은달 항구의 안내인 바람이 건넨다" else ""))
+		-- (2026-11-21 보상 대 표시: 보상 칸은 그림 하나 · 수 하나뿐이라 두 가지를 주는 단계(10% = 물약 30 + 귀환 주문서 5 …)는 하나만 보였다 → 아래 줄에 다음에 받을 단계의 보상을 모두 적는다)
+		local hint = TomeWindow.nextText(av)
+		noteText:set(note or (if v and not v.open then "모험의 서는 은달 항구의 안내인 바람이 건넨다" else hint))
 		noteText:color(noteTone or C.dim)
 		for i, tu in mobRows do
 			local kind = a.mobs[i]

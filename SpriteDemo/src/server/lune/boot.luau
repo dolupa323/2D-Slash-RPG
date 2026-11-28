@@ -15,6 +15,7 @@ function Boot.start()
 			player.Character:Destroy()
 		end
 	end
+	World.guard = true -- 걸음에서 한 사람 · 한 방의 오류가 서버 전체를 멈추지 않게(world.luau의 World.guarded — 자동 검사는 켜지 않는다 · 2026-11-19)
 	World.start()
 	Chat.start(World)
 	print("[lune] 서버 시작")

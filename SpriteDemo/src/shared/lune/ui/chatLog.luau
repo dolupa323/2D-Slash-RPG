@@ -10,7 +10,7 @@ local K = UI.chatUi
 
 local Log = {}
 Log.K = K
-Log.KINDS = { near = true, party = true, note = true }
+Log.KINDS = { near = true, party = true, guild = true, note = true, whisper = true } -- guild = 길드(2026-11-24) · whisper = 귓속말(2026-11-27 — 이름 자리에 받은 글은 보낸 사람 · 보낸 글은 「→ 상대」)
 
 -- 깨진 UTF-8(반쪽 글자)은 「?」로 — 글자를 셀 때 오류가 나지 않게(글씨 모듈 pixelText의 clean과 같은 법)
 local function mend(text: string): string
@@ -79,23 +79,28 @@ end
 
 -- 그 탭에 보이는 글인가(전체 = 모두)
 function Log.shows(tab: string, kind: string): boolean
+	if kind == "whisper" then
+		return tab ~= "note" -- 귓속말은 알림 탭을 뺀 모든 탭에(2026-11-27 — 놓치지 않게)
+	end
 	return tab == "all" or tab == kind
 end
 
 -- 앞머리: 「이름: 」 · 파티면 「[파티] 이름: 」(tag = 이미 그 사람의 언어로 바꾼 꼬리표) · 알림은 없다
-function Log.head(e, tag: string): string
+function Log.head(e, tag: string, gtag: string?, wtag: string?): string
 	if e.kind == "note" or typeof(e.name) ~= "string" or e.name == "" then
 		return ""
 	end
-	return (if e.kind == "party" then tag .. " " else "") .. e.name .. ": "
+	-- 길드면 「[길드] 이름: 」(gtag = 그 사람의 언어로 바꾼 꼬리표 · 안 주면 자료의 글 그대로 — 2026-11-24)
+	return (if e.kind == "party" then tag .. " " elseif e.kind == "guild" then (gtag or K.guild.tag) .. " " elseif e.kind == "whisper" then (wtag or K.whisper.tag) .. " " else "") .. e.name .. ": " -- (귓속말 = wtag — 2026-11-27)
 end
 
 -- 글 하나의 줄들(width 폭에서 wrap이 나눈다 — wrap(글, 폭) → 줄바꿈으로 이은 글). 같은 폭 · 꼬리표면 전에 나눈 것을 그대로 쓴다
-function Log.split(e, width: number, wrap: (string, number) -> string, tag: string)
-	if e.rows and e.rowsW == width and e.rowsTag == tag then
+function Log.split(e, width: number, wrap: (string, number) -> string, tag: string, gtag: string?, wtag: string?)
+	local key = if e.kind == "guild" then (gtag or K.guild.tag) elseif e.kind == "whisper" then (wtag or K.whisper.tag) else tag -- 그 글의 앞머리에 쓰는 꼬리표(바뀌면 다시 나눈다)
+	if e.rows and e.rowsW == width and e.rowsTag == key then
 		return e.rows
 	end
-	local head = Log.head(e, tag)
+	local head = Log.head(e, tag, gtag, wtag)
 	local rows = {}
 	for i, line in string.split(wrap(head .. e.text, width), "\n") do
 		if i == 1 and head ~= "" then
@@ -108,16 +113,16 @@ function Log.split(e, width: number, wrap: (string, number) -> string, tag: stri
 			rows[i] = { head = "", body = line, kind = e.kind }
 		end
 	end
-	e.rows, e.rowsW, e.rowsTag = rows, width, tag
+	e.rows, e.rowsW, e.rowsTag = rows, width, key
 	return rows
 end
 
 -- 그 탭의 모든 줄(오래된 것부터)
-function Log.rows(log, tab: string, width: number, wrap: (string, number) -> string, tag: string): { any }
+function Log.rows(log, tab: string, width: number, wrap: (string, number) -> string, tag: string, gtag: string?, wtag: string?): { any }
 	local out = {}
 	for _, e in log.list do
 		if Log.shows(tab, e.kind) then
-			for _, r in Log.split(e, width, wrap, tag) do
+			for _, r in Log.split(e, width, wrap, tag, gtag, wtag) do
 				table.insert(out, r)
 			end
 		end
@@ -150,6 +155,30 @@ end
 -- 판 안의 자리: mode = "small" · "big" · "touch"
 function Log.layout(mode: string)
 	return K.layout[mode] or K.layout.small
+end
+
+-- 입력줄(2026-11-24 — 길드): 보낼 곳 단추가 n개 · 단추의 폭이 chanW일 때 단추들의 왼쪽 · 적는 칸의 왼쪽 · 폭.
+--  자료의 판(Lc)은 보낼 곳을 모두(chatUi.send — 길드까지 셋) 놓은 것이다. 적는 칸의 오른쪽 끝은 그대로 두고 단추가 준 만큼 칸이 넓어진다
+--  (길드가 없는 사람 = 둘 → 길드를 넣기 전의 폭 그대로).
+function Log.inputRow(Lc, n: number, chanW: number?): ({ number }, number, number)
+	local cw = chanW or Lc.chanW or K.chanW
+	local xs = {}
+	for i = 1, n do
+		xs[i] = K.pad + (i - 1) * (cw + 3)
+	end
+	local fieldX = K.pad + n * (cw + 3)
+	return xs, fieldX, Lc.fieldX + Lc.fieldW - fieldX
+end
+
+-- 그 사람에게 보이는 탭 · 보낼 곳(길드가 없으면 「길드」를 뺀다)
+function Log.pick(list, guild: boolean)
+	local out = {}
+	for _, v in list do
+		if guild or v.id ~= "guild" then
+			table.insert(out, v)
+		end
+	end
+	return out
 end
 
 return Log

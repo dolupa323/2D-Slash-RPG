@@ -31,9 +31,23 @@ function Others.levelText(level: number): string
 end
 -- 이름표 아래의 칭호(2026-10-26 — sim/titles.luau): 단 칭호의 이름 · 그 칭호의 색. 없으면 숨긴다(나 · 다른 사람 모두)
 local Titles = require(ReplicatedStorage.shared.lune.sim.titles)
+local ViewOpts = require(script.Parent.viewOpts) -- (설정의 「이름표 — 칭호 · 길드」 — 2026-11-25)
 function Others.setTitle(tag, id: any)
-	local t = Titles.def(id)
+	local t = if ViewOpts.tagTitle then Titles.def(id) else nil
 	Ui.tagTitle(tag, if t then t.name else "", if t then Titles.tint(t, Ui.COLOR) else nil)
+end
+-- 이름표 아래의 길드 이름(2026-11-24 — 서버의 Who · Self가 준다): 없으면 숨긴다
+function Others.setGuild(tag, name: any)
+	Ui.tagGuild(tag, if typeof(name) == "string" and ViewOpts.tagGuild then name else "")
+end
+-- 설정을 바꿨을 때: 지금 보이는 다른 사람들의 이름표를 다시 그린다
+function Others:retag()
+	for _, o in self.list do
+		if o.tag then
+			Others.setTitle(o.tag, o.title)
+			Others.setGuild(o.tag, o.guild)
+		end
+	end
 end
 
 function Others.new(heroLayer: Frame, tagLayer: Frame, myId: any, ladders: any, scene: any)
@@ -69,10 +83,20 @@ function Others:setWho(roster)
 				o = nil
 			end
 			if not o then
+				-- this person's draw-order band (rideView.luau RideView.Z - mount, hero, mount-back in a row: two riders that overlap no longer cut into each other · 2026-11-24 night)
+				local used = {}
+				for oid, other in self.list do
+					if oid ~= w.id and other.band then
+						used[other.band] = true
+					end
+				end
+				local band = RideView.freeBand(used)
+				local z = RideView.zOther(band)
 				o = {
 					id = w.id,
 					class = w.class,
-					sprite = Sprite.new(self.heroLayer, w.class, 4),
+					band = band,
+					sprite = Sprite.new(self.heroLayer, w.class, z),
 					tag = Ui.tag(self.tagLayer, "", WHITE, 220, true, ""), -- 플레이어의 이름표: 민트 테두리를 두른 판 · 판 바깥 왼쪽에 레벨
 					x = 0,
 					y = 0,
@@ -87,7 +111,7 @@ function Others:setWho(roster)
 					moveT = -9,
 					airT = -9,
 					act = nil :: any,
-					rv = RideView.new(self.heroLayer, 4, self.scene), -- 그 사람의 펫 · 탈것(영웅의 ZIndex 4 · 펫은 이 맵의 땅 위를 걷는다)
+					rv = RideView.new(self.heroLayer, z, self.scene), -- 그 사람의 펫 · 탈것(그 사람의 묶음 — 탈것 z - 1 · 영웅 z · 탈것의 등 z + 1 · 펫은 이 맵의 땅 위를 걷는다)
 				}
 				o.sprite.label.Visible = false
 				o.tag.Frame.Visible = false
@@ -108,6 +132,10 @@ function Others:setWho(roster)
 			if o.title ~= (w.title or false) then
 				o.title = w.title or false
 				Others.setTitle(o.tag, o.title) -- 그 사람이 단 칭호(2026-10-26)
+			end
+			if o.guild ~= (w.guild or false) then
+				o.guild = w.guild or false
+				Others.setGuild(o.tag, o.guild) -- 그 사람의 길드 이름(2026-11-24)
 			end
 		end
 	end

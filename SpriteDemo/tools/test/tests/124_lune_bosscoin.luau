@@ -480,3 +480,86 @@ if okB then
 	end
 	view.destroy()
 end
+
+-- ---- ⑦ 흑월 주화(2026-11-27 사용자 "검은 심장의 잔재에서 별개로 심장핵이랑, 사냥하면서 나오는것도 다른데서 나와서 다른 코인을 만들어서 화심장비를 만들수있는곳도 따로 있어야지 … 메이플 루시드, 윌 이나 스우, 데미안 같은거야") ----
+--  잔재는 거인의 심장핵을 주지 않는다 · 제 핵(검은 심장의 파편) · 제 사냥 핵(흑월 수정 — 잔재 둘레 사냥터 셋) · 제 주화(흑월 주화) · 제 곳(등롱 사당의 달불)에서 같은 화심 장비
+do
+	local bm = BossCoin.set("blackmoon")
+	expect(bm ~= nil and bm.boss == "firstdragon" and bm.npc == "moonforge" and bm.gearOf == "fireheart", "흑월 주화 = 검은 심장의 잔재 · 등롱 사당의 달불 · 화심 장비")
+	expect(bm.core ~= set.core and bm.sub.id ~= set.sub.id and bm.coin.id ~= set.coin.id, "핵 · 사냥 핵 · 주화가 모두 화심과 다르다")
+	for _, id in { bm.core, bm.sub.id, bm.coin.id } do
+		local g = Items.goods(id)
+		expect(g ~= nil and g.tab == "etc" and g.icon == id, "기타 아이템 · 제 그림 " .. id)
+	end
+	eq(Items.data.NPCDO.moonforge, "coinshop", "등롱 사당의 달불 = 주화의 곳")
+	local forge = nil
+	for _, n in SCENES.scenes.r5b1.npcs or {} do
+		if n.id == "moonforge" then
+			forge = n
+		end
+	end
+	expect(forge ~= nil and forge.stone == true, "달불은 등롱 사당(r5b1)의 그림 없는 자리(사당 그림 앞)")
+	-- 잔재의 보상: 파편(노말 1 · 하드 2) · 거인의 심장핵은 없다
+	local fd = Weekly.boss("firstdragon")
+	for mode, n in { normal = 1, hard = 2 } do
+		local rm, fh = 0, 0
+		for _, g in fd.pay[mode].goods do
+			if g.id == bm.core then
+				rm += g.n
+			elseif g.id == set.core then
+				fh += g.n
+			end
+		end
+		eq(rm, n, "잔재 " .. mode .. ": 검은 심장의 파편 " .. n)
+		eq(fh, 0, "잔재 " .. mode .. ": 거인의 심장핵은 주지 않는다")
+	end
+	local lava = Weekly.boss("lavagiant")
+	local lfh = 0
+	for _, g in lava.pay.normal.goods do
+		if g.id == set.core then
+			lfh += g.n
+		end
+	end
+	eq(lfh, 1, "용암 거인은 그대로 거인의 심장핵")
+	-- 사냥 핵: 잔재 둘레의 사냥터 셋에서만
+	for _, m in { "r5b2", "r5a5", "r5a7" } do
+		local found = false
+		for _, x in BossCoin.subsAt(m) do
+			found = found or x.id == bm.sub.id
+		end
+		expect(found, "흑월 수정이 나오는 사냥터 " .. m)
+	end
+	for _, x in BossCoin.subsAt("r3d1") do
+		expect(x.id ~= bm.sub.id, "화산 기슭에서는 흑월 수정이 나오지 않는다")
+	end
+	-- 맺기 · 교환: 같은 화심 장비를 흑월 주화로
+	local hb = Hero.new(41, "riven")
+	Bag.give(hb, bm.core, 1)
+	Bag.give(hb, bm.sub.id, 20)
+	Bag.give(hb, set.core, 3) -- (거인의 심장핵은 흑월 주화의 재료가 아니다)
+	expect(BossCoin.make(hb, "blackmoon", 1) == true, "파편 1 + 흑월 수정 20 → 흑월 주화")
+	eq(Bag.count(hb, bm.coin.id), 1, "흑월 주화 하나")
+	eq(Bag.count(hb, set.core), 3, "거인의 심장핵은 그대로")
+	local list = BossCoin.gear(bm, "riven")
+	local fhList = BossCoin.gear(set, "riven")
+	eq(#list, #fhList, "흑월 주화로 바꾸는 장비 = 화심 장비(같은 다섯)")
+	expect(list[1] ~= nil and list[1].set == "fireheart", "같은 장비(세트 fireheart)")
+	Bag.give(hb, bm.coin.id, 10)
+	local spearU = nil
+	for _, u in list do
+		if u.slot == "weapon" then
+			spearU = u
+		end
+	end
+	local got2 = BossCoin.buy(hb, "blackmoon", spearU.id, Random.new(9))
+	expect(got2 ~= nil and got2.u == spearU.id, "흑월 주화로 화심 무기를 받는다")
+	eq(Bag.count(hb, bm.coin.id), 11 - spearU.cost, "주화를 값만큼 낸다")
+	local hz = Hero.new(42, "riven")
+	Bag.give(hz, set.coin.id, 10)
+	local none, why = BossCoin.buy(hz, "blackmoon", spearU.id, Random.new(9))
+	expect(none == nil and why ~= nil, "화심 주화로는 달불에서 바꾸지 못한다(흑월 주화가 든다)")
+	local W2 = BossCoin.words(bm)
+	expect(W2.title == "등롱 사당의 달불" and W2.make == "맺기" and W2.buy == BossCoin.WORDS.buy, "창의 말: 제 것이 먼저 · 없는 것은 숯돌의 화로의 말")
+	-- 경매장: 파편 · 주화는 못 올린다 · 흑월 수정은 올린다(화심과 같다)
+	expect(Items.goods(bm.core).bound == true and Items.goods(bm.coin.id).bound == true and Items.goods(bm.sub.id).bound ~= true, "파편 · 주화는 교환 불가 · 흑월 수정은 사고판다")
+end

@@ -195,9 +195,9 @@ do
 	local parts = QW.rewardParts(Quests.def(ids[1]).reward, 30, "axion")
 	local shown = false
 	for _, p in parts do
-		shown = shown or p.text == "창고 칸 +4"
+		shown = shown or p.text == "창고 칸 +4(계정에 한 번)"
 	end
-	expect(shown, "퀘스트 창의 보상에 「창고 칸 +4」")
+	expect(shown, "퀘스트 창의 보상에 「창고 칸 +4(계정에 한 번)」 — 계정에 한 번이라는 것까지(2026-11-21)")
 end
 
 -- ---- ⑦ 되사기(2026-10-18 — 메이플의 재구매): 판 값 그대로 되산다 · 이번 접속에 판 것 가장 최근 10개 · 저장하지 않는다 ----
@@ -272,8 +272,9 @@ do
 		if sc.elite then
 			n += 1
 			expect(sc.region ~= "r1" and not sc.story and not sc.rift and #sc.mobs > 0, "정예는 2지역부터의 사냥터에만 — " .. key)
-		elseif sc.region == "r2" or sc.region == "r3" or sc.region == "r4" then
-			expect(#sc.mobs == 0 or sc.story or sc.rift, "몬스터가 있는 2~4지역 사냥터에는 정예가 나온다 — " .. key)
+		elseif typeof(sc.region) == "string" and sc.region ~= "r1" then
+			-- 2지역부터 모든 지역(2026-11-29 — 전에는 2 ~ 4지역만 보아, 11-21에 더한 6 · 7지역의 사냥터 28장에 정예가 없는 것을 놓쳤다: 사용자 "신맵들에서 우두머리 몹이 안나옵니다")
+			expect(#sc.mobs == 0 or sc.story or sc.rift, "몬스터가 있는 2지역부터의 사냥터에는 정예가 나온다 — " .. key .. "(" .. sc.region .. ")")
 		end
 	end
 	expect(n >= 40, "정예가 나오는 맵이 2 · 3 · 4지역 · 바다의 사냥터(" .. n .. ")")

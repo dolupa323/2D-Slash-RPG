@@ -18,6 +18,10 @@ Panel.COUNT_W = 34 -- 오른쪽의 「12/15」가 쓰는 폭
 Panel.BAR_H = 4 -- 진행 띠의 높이
 Panel.TITLE, Panel.LINE, Panel.GAP = TITLE, LINE, GAP
 Panel.STEP = LINE + Panel.BAR_H + 2 -- 할 일 한 줄(글 + 띠)
+-- 두 줄로 쓰는 줄(2026-11-16 사용자: "영어 번역 문제생긴게 있어 누락된게 꽤있다" — 영문은 이름 · 할 일이 길어 한 줄에 못 들어가면 아래 줄과 겹쳤다):
+--  layout에 wide(글, 폭, 글씨) → 넘치는가 를 주면, 넘치는 이름 · 할 일의 줄은 tall = true로 두 줄을 쓰고 그만큼 아래 줄을 내린다. 안 주면(자동 검사) 전과 같다.
+Panel.NAME_MORE = 14 -- 이름의 둘째 줄(본문 글씨의 줄 높이)
+Panel.STEP_MORE = 12 -- 할 일의 둘째 줄(작은 글씨의 줄 높이)
 Panel.TAGS = { main = "메인", side = "부탁", job = "전직", daily = "일일" }
 Panel.DAILY_BACK = require(script.Parent.Parent.data["daily.generated"]).words.back -- 다 잡은 일일 의뢰의 줄(「의뢰 게시판으로 간다」 — 공방 daily.js의 words)
 Panel.NAV_W, Panel.NAV_H, Panel.NAV_GAP = 16, 13, 4 -- 길찾기 단추(이름 줄의 오른쪽 끝 — 사용자 2026-10-13: "각각 퀘스트마다  간단한 화살표 버튼") · 이름과의 사이
@@ -62,7 +66,7 @@ end
 --  daily = 받아 둔 일일 의뢰들 { { name(몬스터), place(맵), n, have } … }(sim/daily.luau의 tracked) — 하는 중인 퀘스트 다음, 길잡이 앞에 「일일」 표로 적는다
 --  size = 크기(Panel.MIN · MID · MAX — 안 주면 MAX. 예전의 꼴: true = MID · false = MAX)
 --  info = { total = 받은 것 모두의 수, hidden = 중요한 것만일 때 안 적은 수, fold, view = 판의 높이, scroll = 스크롤하는가, any = 어느 모습에서든 적을 것이 있는가 }
-function Panel.layout(book, names, level: number?, maxH: number?, daily: any?, sizeOrFold: any?)
+function Panel.layout(book, names, level: number?, maxH: number?, daily: any?, sizeOrFold: any?, wide: ((string, number, string) -> boolean)?)
 	local size = if typeof(sizeOrFold) == "number" then sizeOrFold elseif sizeOrFold == true then Panel.MID else Panel.MAX
 	local fold = size <= Panel.MID -- 중요한 것만
 	local rows = {}
@@ -104,15 +108,17 @@ function Panel.layout(book, names, level: number?, maxH: number?, daily: any?, s
 			continue
 		end
 		shown += 1
-		table.insert(rows, { kind = "quest", y = y, tag = e.tag, name = e.name, key = e.key }) -- key = 길찾기 단추가 가리키는 것
-		y += TITLE
+		local nameTall = wide ~= nil and wide(e.name, if e.key then Panel.NAME_W else Panel.INNER - Panel.TAG_W - Panel.TAG_GAP, "body")
+		table.insert(rows, { kind = "quest", y = y, tag = e.tag, name = e.name, key = e.key, tall = nameTall }) -- key = 길찾기 단추가 가리키는 것 · tall = 이름을 두 줄로
+		y += TITLE + (if nameTall then Panel.NAME_MORE else 0)
 		if e.ready then
 			table.insert(rows, { kind = "ready", y = y, text = e.back })
 			y += LINE + 2
 		else
 			for _, st in e.steps do
-				table.insert(rows, { kind = "step", y = y, text = st.text, count = st.count, have = st.have, n = st.n })
-				y += Panel.STEP
+				local stepTall = wide ~= nil and wide(st.text, Panel.INNER - 2 - Panel.COUNT_W, "small")
+				table.insert(rows, { kind = "step", y = y, text = st.text, count = st.count, have = st.have, n = st.n, tall = stepTall })
+				y += Panel.STEP + (if stepTall then Panel.STEP_MORE else 0)
 			end
 		end
 		y += GAP

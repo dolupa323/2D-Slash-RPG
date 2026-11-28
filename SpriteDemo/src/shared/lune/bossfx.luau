@@ -116,14 +116,19 @@ end
 -- ---- 맞을 자리의 예고(경고 장판) — 2026-11-09 사용자: "경고장판 개념을 잘 모르는거같은데 지금 이것저것 너무많이들어가 그냥 단색 희미한 영역만 보이는거야 이렇게 복잡하게 작업할 필요가없어" ----
 --  맞을 자리(판정의 네모 그대로 — 가로 lo ~ hi · 바닥 y에서 위로 up · 발이 바닥에서 lift 위여야 맞는 것은 lift부터)를 적의 분홍 한 색으로 희미하게 칠한다 — 그것뿐(테두리 · 줄 · 금 · 칼 · 폭탄 같은 모양은 없다).
 --  끝이 가까워질수록 조금 짙어진다(0.16 → 0.28). 그 전(2026-10-27)의 보스마다 다른 장판 모양 · 11-09 오전의 Pixelbolt 조각은 뺐다 — 보스마다 다른 것은 머리 위 표시(아래)만. 공방 js/lune/bossfx.js의 area와 같은 셈
-function BossFx.area(ctx, lo: number, hi: number, y: number, up: number, k: number, lift: number?)
+--  TELL = 보스마다 장판의 색(없으면 분홍 T.n · 세기 0.16 → 0.28) — 용암 거인(2026-11-26 사용자 "용암거인 공격 가시성이 안좋고 너무 반짝거려서 눈이 너무 아프다는 의견이 있어 … 편안하게"):
+--   이펙트 · 몸의 금 · 바닥의 용암이 모두 분홍이라 분홍 장판이 묻혔다 → 누그러뜨린 호박색 · 세기 0.18 → 0.32(공방 bossfx.js의 TELL과 같다 · 제가 정한 것)
+local TELL = { lava = { c = 0xe9a86a, a0 = 0.18, a1 = 0.14 } }
+BossFx.TELL = TELL
+function BossFx.area(ctx, lo: number, hi: number, y: number, up: number, k: number, lift: number?, mark: string?)
 	lo, hi = R(lo), R(hi)
 	local b0, b1 = R(y - (lift or 0)), R(y - up)
 	if hi <= lo or b0 <= b1 then
 		return
 	end
-	ctx:alpha(0.16 + 0.12 * math.clamp(k, 0, 1))
-	ctx:style(T.n)
+	local t = if mark then TELL[mark] else nil
+	ctx:alpha((if t then t.a0 else 0.16) + (if t then t.a1 else 0.12) * math.clamp(k, 0, 1))
+	ctx:style(if t then t.c else T.n)
 	ctx:rect(lo, b1, hi - lo, b0 - b1)
 	ctx:alpha(1)
 end
@@ -236,9 +241,10 @@ end
 function BossFx.bombSigil(ctx, x: number, y: number, k: number)
 	bomb(ctx, R(x), R(y), 5, blinkOf(k))
 end
+-- 용암 방울(용암 거인): 끝 30%에 깜박이던 것(1초에 스무 번쯤 — WCAG 2.3.1의 세 번을 크게 넘는다)을 없앴다 — 끝 30%에는 깜박이지 않고 밝은 채로(2026-11-26 · 공방 bossfx.js와 같다)
 function BossFx.magmaSigil(ctx, x: number, y: number, k: number)
 	x, y = R(x), R(y)
-	local blink = blinkOf(k)
+	local blink = k > 0.7
 	ctx:style(SLATE)
 	ctx:rect(x - 3, y - 7, 7, 7)
 	ctx:rect(x - 1, y - 10, 3, 3)
@@ -251,15 +257,15 @@ end
 
 -- 표시된 자리(떨어지는 곳 · 솟는 곳 — 모든 보스): 그 자리의 기둥(가로 x ± r · 바닥에서 up — 하늘까지(999)는 230점까지만)을 희미하게 칠한다(위 area).
 --  fromX · fromY · mark · grid는 쓰지 않는다(2026-11-09 — 날아오는 불씨 · 보스마다의 모양을 뺐다 · 부르는 쪽은 그대로)
-function BossFx.spot(ctx, x: number, y: number, r: number, up: number, k: number, _fromX: number?, _fromY: number?, _mark: string?, _grid: boolean?)
-	BossFx.area(ctx, x - r, x + r, y, min(up, 230), k)
+function BossFx.spot(ctx, x: number, y: number, r: number, up: number, k: number, _fromX: number?, _fromY: number?, mark: string?, _grid: boolean?)
+	BossFx.area(ctx, x - r, x + r, y, min(up, 230), k, nil, mark) -- (mark = 그 보스의 장판 색 — 위 TELL · 2026-11-26)
 end
 
 -- ---- 패턴의 이펙트 그림을 튼다(who = 그 보스 — 그림은 그 보스의 동작 묶음에 있다) ----
 -- 불기둥이 솟는다(표시된 자리 하나 — 한 번). def = 그 패턴의 spots
 function BossFx.blast(fx, who: string, x: number, y: number, def, shake: ((number, number) -> ())?)
 	if def.fx then
-		fx.sprite(who, def.fx, x, y, 1)
+		fx.sprite(who, def.fx, x, y, 1, if def.stay then { hold = { def.hold or 2, def.stay } } else nil) -- stay = 박힌 채 남는다(잠든 첫 용의 수정 비 — hold째 장에 stay초)
 	elseif fx.add then
 		local t0, tone = os.clock(), toneOf(who) -- 그림이 없는 보스: 코드로 그린 기둥(2026-10-24)
 		fx.add(0.5, function(ctx)
@@ -401,6 +407,12 @@ function BossFx.body(state: string, p, t: number, now: number, clips, anim, tail
 		-- 체력 구간의 포효: 그 동작을 한 번 튼다(끝 장에서 멈춘다)
 		return "roar", min(#clips.roar.frames, floor(t * (clips.roar.fps or fps)) + 1), false
 	end
+	-- 자세(2026-11-27 — 공방 design/bosses.js BOSS_SHEET의 poses): 기믹이 정한 상태가 그 동작의 한 장에 머문다(새 그림 없이 — 수문장이 맞부딪혀 한 무릎 reel · 세머리의 헛친 머리 gape1~3)
+	local PS = anim and anim.poses
+	if PS and PS[state] and clips[PS[state][1]] then
+		local c = clips[PS[state][1]]
+		return PS[state][1], min(#c.frames, PS[state][2]), false
+	end
 	-- 보스의 기믹(2026-10-28 불씨 도둑 두목 — sim/thiefgim.luau): 휘청 = 젖혀지는 장을 한 번 → 어지러운 두 장을 되풀이 · 채우기 = 두 장을 되풀이 · 걸어감(불씨 더미로) = 걷기 · 연막 속 = 걷기(sneak)
 	local L = anim and anim.loops
 	local function hold(clip: string): (string, number, boolean)
@@ -416,6 +428,16 @@ function BossFx.body(state: string, p, t: number, now: number, clips, anim, tail
 		return hold("stagger")
 	elseif state == "refill" and clips.refill then
 		return hold("refill")
+	elseif state == "slump" and clips.slump then
+		return hold("slump") -- 세 머리를 다 꺾여 쓰러져 있다(묵은 용 — 2026-11-14 sim/headsgim.luau · 두 장을 되풀이)
+	elseif state == "open" and clips.open then
+		return hold("open") -- 「마지막 한 수」: 일어서서 갈비뼈가 열리고 심장이 뛴다(잠든 첫 용 — 2026-11-14 sim/sealgim.luau · 두 장을 되풀이)
+	elseif state == "mooncall" and clips.moon then
+		return "moon", 1, false -- 「만월의 숨」의 예고: 날개를 펴고 달을 부르는 첫 장에 머문다(잠든 첫 용)
+	elseif state == "moon" and clips.moon then
+		local c = clips.moon -- 예고의 끝: 앞으로 큰 숨(둘째 자세부터 — 첫 자세의 장 수를 건너뛴다)
+		local skip = (anim and anim.first and anim.first.moon) or 1
+		return "moon", min(#c.frames, skip + floor(t * (c.fps or fps)) + 1), false
 	elseif state == "walk" and clips.run then
 		return loop("run", 1.5)
 	elseif state == "sneak" and clips.run then
@@ -518,30 +540,30 @@ function BossFx.tell(ctx, x: number, y: number, dir: number, p, k: number, a: nu
 	end
 	if p.band then -- 끓는 숨 · 가로 열선(발이 바닥에서 lo 위)
 		local lo, hi = span(x + dir * p.band.from, x + dir * p.band.to)
-		BossFx.area(ctx, lo, hi, y, if p.band.lines then 230 else p.band.hi, k, p.band.lo or 0)
+		BossFx.area(ctx, lo, hi, y, if p.band.lines then 230 else p.band.hi, k, p.band.lo or 0, mark)
 	end
 	if p.leap and p.zone then
 		local d = if (aim or x) > x then 1 elseif (aim or x) < x then -1 else dir
 		local land = math.clamp((aim or x) - d * p.leap.aim, a, b)
 		local lo, hi = span(land + d * p.zone.from, land + d * p.zone.to)
-		BossFx.area(ctx, lo, hi, y, min(p.zone.up, 230), k)
+		BossFx.area(ctx, lo, hi, y, min(p.zone.up, 230), k, nil, mark)
 	elseif p.zone then
 		local lo, hi = span(x + dir * p.zone.from, x + dir * p.zone.to)
-		BossFx.area(ctx, lo, hi, y, min(p.zone.up, 230), k)
+		BossFx.area(ctx, lo, hi, y, min(p.zone.up, 230), k, nil, mark)
 	end
 	if p.wave and p.wave.dir == "front" and not p.zone then -- 검기 · 화살이 날아갈 길(맞는 높이)
 		local x0 = x + dir * p.wave.at
 		local lo, hi = span(x0, x0 + dir * p.wave.range)
-		BossFx.area(ctx, lo, hi, y, p.wave.up, k, p.wave.lift or 0)
+		BossFx.area(ctx, lo, hi, y, p.wave.up, k, p.wave.lift or 0, mark)
 	end
 	if p.hook then -- 낚아채기(불씨 도둑 두목)
 		local x0 = x + dir * (p.hook.at or 0)
 		local lo, hi = span(x0, x0 + dir * p.hook.range)
-		BossFx.area(ctx, lo, hi, y, p.hook.up, k)
+		BossFx.area(ctx, lo, hi, y, p.hook.up, k, nil, mark)
 	end
 	if p.dash then -- 내달리기
 		local lo, hi = span(x, if dir > 0 then b else a)
-		BossFx.area(ctx, lo, hi, y, p.dash.up or 26, k)
+		BossFx.area(ctx, lo, hi, y, p.dash.up or 26, k, nil, mark)
 	end
 	if p.summon then
 		for _, ax in p.summon.at do

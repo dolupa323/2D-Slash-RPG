@@ -3,6 +3,7 @@
 --  위부터: 탭 「일일 n/m」 · 「주간 n/m」(n = 끝낸 수 · m = 할 수 있는 수 — 잠긴 줄은 빼고) / 줄마다 [칸] 이름 ……… 오른쪽 진행 —
 --   끝낸 줄 = 민트 칸에 체크 · 진행 글 민트 / 잠긴 줄 = 흐림 / 다음 초기화까지 남은 시간 · 안내 한 줄.
 --  줄은 서버가 셈해 준다(ctx.scheduleFetch → world.luau의 "Schedule" → shared/lune/sim/schedule.luau) — 창을 열 때 · 탭을 바꿀 때 다시 묻는다.
+--  2026-11-27 줄마다 오른쪽 끝 「→」 = 바로가기(ctx.scheduleGo → 서버 "ScheduleGo") · 줄이 많으면 목록이 스크롤한다.
 --  모양은 공방 시험 탭 js/lune/ui/paint.js의 paintSchedule과 같다(치수 = 공방 design/ui.js UILAYOUT.schedule · 글 = SCHEDULE). 화면 오른쪽의 옆 판(ui/windows.luau)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local lune = ReplicatedStorage.shared.lune
@@ -45,7 +46,13 @@ function ScheduleWindow.build(body: Frame, ctx, w: number, _h: number)
 	local reset = Ui.text(body, "", 0, S.resetY, w, { color = C.dim })
 	Ui.text(body, W.note, 0, S.noteY, w, { color = C.dim })
 
+	local drawnGot, drawnTab = false, nil -- 지난번에 그린 대답 · 탭(같으면 다시 짓지 않는다 — 내 상태가 올 때마다 다시 지으면 「→」를 누르는 손 · 스크롤 자리를 잃는다: 2026-11-27)
 	function view.refresh()
+		local now = ctx.schedule and ctx.schedule() or nil
+		if holder and now == drawnGot and ScheduleWindow.tab == drawnTab then
+			return
+		end
+		drawnGot, drawnTab = now, ScheduleWindow.tab
 		if holder then
 			holder:Destroy()
 		end
@@ -72,18 +79,29 @@ function ScheduleWindow.build(body: Frame, ctx, w: number, _h: number)
 			return
 		end
 		local rows = got[ScheduleWindow.tab] or {}
+		-- 줄이 S.rows보다 많으면 목록이 스크롤한다(2026-11-27 — 전에는 일곱째 뒤의 줄이 그려지지 않았다: 일일 9줄 · 주간 8줄)
+		local listH = S.rows * S.rowH
+		local list = Ui.scroll(holder :: Frame, 0, S.listY, w, listH, #rows * S.rowH)
+		local gw, gh = S.goW, S.goH
+		local rw = if #rows * S.rowH > listH then w - 5 else w -- (스크롤 막대 3점 + 틈 — 막대가 「→」를 덮지 않게)
 		for i, r in rows do
-			if i > S.rows then
-				break
-			end
-			local y = S.listY + (i - 1) * S.rowH
+			local y = (i - 1) * S.rowH
 			local ty = y + math.floor((S.rowH - 12) / 2) - 2
 			if i > 1 then
-				Ui.line(holder :: Frame, 0, y - 2, w)
+				Ui.line(list, 0, y - 2, rw)
 			end
-			box(holder :: Frame, 0, y + math.floor((S.rowH - S.box) / 2) - 2, r.done == true, r.locked == true)
-			Ui.text(holder :: Frame, r.name, S.nameX, ty, w - S.nameX - S.statusW - 6, { color = if r.locked then C.off else C.text })
-			Ui.text(holder :: Frame, r.text, w - S.statusW, ty, S.statusW, { align = "right", color = if r.done then C.accent elseif r.locked then C.off else C.gold })
+			box(list, 0, y + math.floor((S.rowH - S.box) / 2) - 2, r.done == true, r.locked == true)
+			Ui.text(list, r.name, S.nameX, ty, rw - S.nameX - S.statusW - gw - 10, { color = if r.locked then C.off else C.text })
+			Ui.text(list, r.text, rw - gw - 4 - S.statusW, ty, S.statusW, { align = "right", color = if r.done then C.accent elseif r.locked then C.off else C.gold })
+			-- 바로가기 「→」(2026-11-27): 그 컨텐츠를 하는 곳으로(서버가 옮긴다 · 출석 = 출석 창). 잠긴 줄 · 갈 곳이 없는 줄은 흐림
+			local id = r.id
+			local go = Ui.button(list, W.go, rw - gw, y + math.floor((S.rowH - gh) / 2) - 2, gw, function()
+				if ctx.scheduleGo then
+					ctx.scheduleGo(id)
+				end
+			end, { h = gh, pad = { 2, 0, 3, 3 } })
+			go.frame.Name = "Go_" .. id
+			go:setEnabled(r.go == true)
 		end
 		local weekly = ScheduleWindow.tab == "weekly"
 		reset:set(Format.fill(if weekly then W.resetWeek else W.resetDay, { t = Schedule.leftText(if weekly then got.weekLeft or 0 else got.dayLeft or 0) }))

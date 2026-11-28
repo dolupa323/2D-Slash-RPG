@@ -22,6 +22,10 @@ local Weekly = require(script.Parent.weekly) -- 주간 보스(노말 · 하드 �
 local Cash = require(script.Parent.cash) -- 드롭률 1.25배 패스(영구 게임 패스 — 2026-10-22)
 local Gim = require(script.Parent.thiefgim) -- 보스의 기믹(셋째 보스전 「불씨 도둑 두목」 — 2026-10-28: 되받아치기 · 단지 · 연막 분신 · 갈고리 · 큰 불단지)
 local LavaGim = require(script.Parent.lavagim) -- 넷째 보스전 「용암 거인」(2026-11-04: 부위 · 마그마 혹 · 끓어오르는 분화구 · 움켜쥐기 · 심장)
+local Twin = require(script.Parent.twingim) -- 쌍둥이 보스(2026-11-14 「쌍둥이 수문장」: 둘을 함께 쓰러뜨린다 · 못 하면 일으켜 세운다)
+local Clock = require(script.Parent.clockgim) -- 종지기(2026-11-14): 시계 속에 숨으면 태엽 상자를 부순다
+local Heads = require(script.Parent.headsgim) -- 묵은 용(2026-11-14): 세 머리를 차례로 꺾는다
+local Seal = require(script.Parent.sealgim) -- 잠든 첫 용(2026-11-14): 만월의 숨 · 열린 심장에 각성기로 봉인
 -- 그 보스(또는 그 보스의 졸개)의 기믹 모듈: gimmick.mod로 고른다(없으면 불씨 도둑 두목의 것)
 local function gimOf(mob)
 	return if mob.gimMod == "lava" then LavaGim else Gim
@@ -195,7 +199,7 @@ function Room.new(key: string, scene, rng)
 			end
 		end
 		if kind.story.gimmick then
-			(if kind.story.gimmick.mod == "lava" then LavaGim else Gim).init(self, boss) -- 기믹의 자리(폭탄 · 가짜 두목 · 마그마 혹 · 심장 — 처음에는 없다)
+			(if kind.story.gimmick.mod == "lava" then LavaGim elseif kind.story.gimmick.mod == "twin" then Twin elseif kind.story.gimmick.mod == "clock" then Clock elseif kind.story.gimmick.mod == "heads" then Heads elseif kind.story.gimmick.mod == "seal" then Seal else Gim).init(self, boss) -- 기믹의 자리(폭탄 · 가짜 두목 · 마그마 혹 · 심장 — 처음에는 없다 · 쌍둥이 = 표시만)
 		end
 	end
 	-- 잠수 방지 날파리(2026-10-28 사용자: "사냥터에서 잠수방지 몬스터 나오게해 몬스터는 hp1인데 날아다니면서 날파리로 유저를 쫓아와서 계속 툭툭쳐"):
@@ -271,8 +275,35 @@ end
 --  pierce = 기믹의 트루 데미지(2026-11-05 사용자: "살라나, 무니 피해감소, 리퍼 피흡 이런 유틸들로 보스 기믹을 씹는경우는 없어야한다 트루데미지로 들어와야해"):
 --   방어구 · 피해 감소(무니의 지키는 마음 · 달의 축복 · 수정 방벽 · 달의 성역 · 살라맨더의 달궈진 몸 · 굳센 자세 …) · 회피 · 생존기(무적) · 죽음의 가호 · 재점화를 모두 무시한다.
 --   즉사(kill)도 기믹이라 트루 데미지다(그 전: 생존기 · 죽음의 가호 · 재점화는 들었다 — 10-27 제가 정한 것을 사용자 말대로 바꿨다). 맞은 뒤 잠깐의 무적(0.6초)만은 그대로 — 모든 피해에 같은 숨
-function Room:hurtHero(events, h, mob, mul: number, kill: boolean?, pierce: boolean?)
-	if h.inCine then -- 퀘스트 연출이 도는 동안은 맞지 않는다(피하기 · 버티기도 굴리지 않는다)
+-- 쓰러뜨린 것의 이름(보스 기록 2026-11-29 — sim/weekly.luau Weekly.noteDeath): pat = 남아서 맞힌 것(파동 · 폭발 · 남는 불길)이 가진 패턴 · 보스 몸이면 지금의 패턴 · 기믹 · 부른 졸개
+function Room.causeOf(mob, pat: string?): string -- (지역 이름을 늘리지 않으려고 Room의 것으로)
+	if typeof(pat) == "string" then
+		return pat
+	end
+	if mob.boss then
+		local S = mob.def and mob.def.story
+		local p = S and S.patterns and S.patterns[mob.pat or 0]
+		return if p and p.id then p.id else "boss"
+	end
+	if mob.gim or mob.gimAdd then
+		return "gim:" .. tostring(mob.gimAdd or mob.kind)
+	end
+	return "add:" .. tostring(mob.kind)
+end
+function Room:hurtHero(events, h, mob, mul: number, kill: boolean?, pierce: boolean?, pat: string?)
+	if self.weekly and h.alive then
+		-- (보스 기록 — 이 타에 쓰러지면 무엇이 쓰러뜨렸는지 적는다: 아래 끝에서 본다)
+		local wasAlive = true
+		self:hurtHeroRaw(events, h, mob, mul, kill, pierce)
+		if wasAlive and not h.alive then
+			Weekly.noteDeath(self, Room.causeOf(mob, pat))
+		end
+		return
+	end
+	return self:hurtHeroRaw(events, h, mob, mul, kill, pierce)
+end
+function Room:hurtHeroRaw(events, h, mob, mul: number, kill: boolean?, pierce: boolean?)
+	if h.inCine or (h.awakeT or 0) > 0 then -- 퀘스트 연출이 도는 동안 · 각성기를 쓰는 동안(2026-11-14 — 보스 기믹까지)은 맞지 않는다(피하기 · 버티기도 굴리지 않는다)
 		return
 	end
 	-- 잠수 방지 날파리(2026-10-28): 최대 체력의 AFK.hit%를 그대로 — 방어 · 회피 · 버프와 상관없이(잠수한 사람을 쓰러뜨린다). 사냥터라 쓰러지면 약해짐이 붙는다
@@ -343,6 +374,9 @@ function Room:hurtHero(events, h, mob, mul: number, kill: boolean?, pierce: bool
 	local dmg = Hero.hurt(h, raw, self:bossFight())
 	if dmg > 0 then
 		table.insert(events, { type = "hurt", hero = h.id, dmg = dmg, hp = h.hp, from = mob.x, dead = not h.alive })
+		if mob.heads then
+			Heads.hurt(mob) -- 그 머리의 공격이 맞았다(드러나지 않는다 — 묵은 세머리 2026-11-27)
+		end
 	end
 end
 
@@ -855,7 +889,7 @@ function Room:bossStrike(mob, p, heroes, events)
 		-- 물결이 바닥을 따라 간다(Room:step이 옮기고 맞힌다 — 한 사람은 한 물결에 한 번): 내려찍은 자리에서 양쪽으로(땅 울림) · 보는 쪽으로만(검기) · 여럿이 잇달아(연속 검기 — wait초 뒤에 떠난다)
 		self.waves = self.waves or {}
 		for _, w in BossPat.waves(p, mob.dir) do
-			table.insert(self.waves, { mob = mob, x = mob.x + mob.dir * p.wave.at, y = mob.y, dir = w[1], wait = w[2], left = p.wave.range, def = p.wave, mul = p.mul, hit = {} })
+			table.insert(self.waves, { mob = mob, x = mob.x + mob.dir * p.wave.at, y = mob.y, dir = w[1], wait = w[2], left = p.wave.range, def = p.wave, mul = p.mul, hit = {}, pat = p.id }) -- (pat = 쓰러뜨린 패턴 — 보스 기록 2026-11-29)
 		end
 	end
 	if p.summon then
@@ -888,6 +922,12 @@ function Room:bossCan(mob, p, dist: number): boolean
 		and (not p.reach or dist <= p.reach) and (not p.far or dist >= p.far)
 	if ok and mob.lava then
 		ok = LavaGim.can(self, mob, p) -- 페이즈 · 부위 체력의 몫 · 끓는 동안 · 그쪽 팔에 사람이 있는가(용암 거인)
+	end
+	if ok and mob.heads then
+		ok = Heads.can(self, mob, p) -- 꺾인 머리의 패턴은 쓰지 않는다(묵은 용 — 2026-11-14)
+	end
+	if ok and mob.seal then
+		ok = Seal.can(self, mob, p) -- 만월을 부르는 동안 · 심장이 열린 동안은 다른 패턴을 쓰지 않는다(잠든 첫 용 — 2026-11-14)
 	end
 	if ok and p.summon then
 		ok = false
@@ -948,6 +988,9 @@ end
 function Room:bossBegin(mob, i: number, quick: number?, target)
 	local S = mob.def.story
 	local p = S.patterns[i]
+	if mob.heads then
+		Heads.start(self, mob, p) -- 머리의 공격: 맞았는지 적기 시작한다(헛치면 그 머리가 드러난다 — 묵은 세머리 2026-11-27)
+	end
 	mob.state, mob.t, mob.pat, mob.quick = "tell", 0, i, quick or 1
 	mob.landed, mob.alt = false, 0
 	mob.slide = if quick then mob.chainStep or 0 else 0
@@ -969,7 +1012,7 @@ function Room:bossBegin(mob, i: number, quick: number?, target)
 		for _, sp in own or BossPat.spots(p, mob.aim, lo, hi, mob.x, mob.dir) do
 			-- 사람마다의 자리(용암 거인)는 그 사람의 발판 높이에서 터진다(바닥에서 하늘까지 솟는 기둥 — up 150 넘게 — 은 바닥에서)
 			local y = if sp[3] and p.spots.up < 150 then sp[3] else mob.y
-			table.insert(self.blasts, { mob = mob, x = sp[1], y = y, t = tell + sp[2], def = p.spots, mul = p.mul })
+			table.insert(self.blasts, { mob = mob, x = sp[1], y = y, t = tell + sp[2], def = p.spots, mul = p.mul, pat = p.id })
 		end
 		if own then
 			self.gimQ = self.gimQ or {}
@@ -981,7 +1024,7 @@ end
 
 -- 쉬는 틈의 배율: 포효한 뒤에는 짧아진다
 local function rageOf(mob, S): number
-	return if mob.raged and S.phase then S.phase.rage or 1 else 1
+	return (if mob.raged and S.phase then S.phase.rage or 1 else 1) * (if mob.alone then Twin.haste(mob) else 1) * (if mob.seal then Seal.haste(mob) else 1) -- (쌍둥이: 홀로 남은 동안 더 몰아친다 — 2026-11-14 · 잠든 첫 용: 봉인이 풀린 뒤)
 end
 
 -- 고른 패턴(i째)을 쓴다: 연속기면 그 첫 패턴부터(첫 번째는 제 예고대로 — 둘째부터 quick배: bossDone), 아니면 그 패턴을. 쓴 때와 차례를 적는다(every · 방금 쓴 것 피하기)
@@ -1034,6 +1077,18 @@ function Room:stepBoss(mob, heroes, dt: number, events)
 	end
 	if mob.lava and LavaGim.boss(self, mob, heroes, dt, events) then
 		return -- 용암 거인: 페이즈 · 혹 · 분화구 · 움켜쥐기 · 심장 · 걷지 않고 고르기(sim/lavagim.luau)
+	end
+	if mob.clock and Clock.boss(self, mob, heroes, dt, events) then
+		return -- 종지기: 시계 속에 숨음 · 태엽 상자 · 떨어져 휘청(sim/clockgim.luau — 2026-11-14)
+	end
+	if mob.heads and Heads.boss(self, mob, heroes, dt, events) then
+		return -- 묵은 용: 세 머리를 다 꺾여 쓰러져 있다 · 머리의 시계(sim/headsgim.luau — 2026-11-14)
+	end
+	if mob.seal and Seal.boss(self, mob, heroes, dt, events) then
+		return -- 잠든 첫 용: 만월의 숨 · 열린 심장(sim/sealgim.luau — 2026-11-14)
+	end
+	if mob.twin and Twin.boss(self, mob, heroes, dt, events) then
+		return -- 쌍둥이 수문장: 맞부딪히는 물막이 · 한 무릎(sim/twingim.luau — 2026-11-27)
 	end
 	-- 묶였거나 넘어져 있다: 하던 것을 그만두고 선다(풀리면 잠깐 뒤에 다시 고른다). 예고하던 중이면 표시해 둔 자리도 거둔다. 뛰어오른 중이면 그 자리에 내려선다
 	if (mob.bind or 0) > 0 or (mob.stun or 0) > 0 then
@@ -1144,7 +1199,7 @@ function Room:stepBoss(mob, heroes, dt: number, events)
 		return
 	end
 	local dx = target.x - mob.x
-	if dx ~= 0 then
+	if dx ~= 0 and not S.fixed then -- (걷지도 돌아보지도 않는 보스 — 묵은 용 2026-11-14 — 는 보는 쪽 그대로: 등 뒤는 꼬리)
 		mob.dir = sign(dx)
 	end
 	-- 체력 구간: 한 번 포효한다 — 그 뒤로 새 패턴이 열리고(from) 쉬는 틈이 짧아진다
@@ -1160,6 +1215,19 @@ function Room:stepBoss(mob, heroes, dt: number, events)
 			self:bossStart(mob, i, target)
 			return
 		end
+	end
+	-- 쌍둥이(2026-11-14): 짝이 서 있으면 저마다 제 쪽에서 다가간다(겹치지 않게 · 협공 — sim/twingim.luau의 goal)
+	local tg = if mob.twin then Twin.goal(self, mob, target) else nil
+	if tg then
+		local gx = tg - mob.x
+		if math.abs(gx) > 6 then
+			mob.dir = sign(gx)
+			mob.x = math.clamp(mob.x + mob.dir * mob.def.speed * (if mob.raged then 1.15 else 1) * dt, mob.a, mob.b)
+			mob.state = "run"
+		else
+			mob.state = "idle"
+		end
+		return
 	end
 	if math.abs(dx) > S.keep then
 		mob.x = math.clamp(mob.x + mob.dir * mob.def.speed * (if mob.raged then 1.15 else 1) * dt, mob.a, mob.b)
@@ -1207,14 +1275,39 @@ function Room:forget(hero)
 			end
 		end
 	end
+	local goneCrystals = self:dropCrystals(hero) -- 달 수정(무니 — 2026-11-23): 세운 사람이 떠나면 사라진다(방에 남은 사람들에게는 서버 world.luau가 알린다)
 	if self.caster then
 		self.caster:drop(hero)
 	end
+	return goneCrystals -- (걷힌 달 수정의 번호들 — 없으면 nil)
+end
+
+-- 길드 보스의 방(scene.gboss)의 재는 시계(없으면 만든다 — 방이 처음 돌기 전에 든 타도 센다)
+function Room:gbClock()
+	local g = self.gb
+	if not g then
+		local B = require(script.Parent.Parent.data["guildwar.generated"]).boss
+		g = { t = 0, sum = 0, on = false, idle = 0, time = B.time, wait = B.wait }
+		self.gb = g
+	end
+	return g
 end
 
 function Room:step(heroes, dt: number)
 	local events = {}
 	self.time += dt
+	-- 길드 보스의 방(scene.gboss): 재는 시계 — 첫 타격부터(또는 들어와 wait초가 지나면) 흐른다 · 끝났는지는 서버(world.luau의 World.gbossStep)가 본다
+	if self.scene and self.scene.gboss then
+		local g = self:gbClock()
+		if g.on then
+			g.t += dt
+		else
+			g.idle += dt
+			if g.idle >= g.wait then
+				g.on = true
+			end
+		end
+	end
 	self.heroes = heroes -- 지금 방에 있는 사람들(스토리 보스를 쓰러뜨리면 모두에게 잡은 것으로 친다 — Room:strike)
 	self.here = {} -- 그 사람들(값으로 찾는다 — Room:liveMates)
 	for _, h in heroes do
@@ -1330,7 +1423,7 @@ function Room:step(heroes, dt: number)
 			for id, h in heroes do
 				if not w.hit[id] and h.alive and math.abs(h.x - w.x) <= w.def.w + HERO_W and w.y - h.y < w.def.up and w.y - h.y >= (w.def.lift or 0) and h.y <= w.y + 4 then -- lift = 발이 이만큼 떠 있어야 맞는다(높은 화살: 서 있으면 머리 위로 지나간다 — 2026-10-27)
 					w.hit[id] = true
-					self:hurtHero(events, h, w.mob, w.mul)
+					self:hurtHero(events, h, w.mob, w.mul, nil, nil, w.pat)
 				end
 			end
 			if w.left <= 0 or Physics.cell(self.scene, math.floor(w.x / 16), math.floor((w.y - 1) / 16)) == "#" then
@@ -1350,10 +1443,31 @@ function Room:step(heroes, dt: number)
 			if b.t <= 0 then
 				for _, h in heroes do
 					if h.alive and math.abs(h.x - b.x) <= b.def.r + HERO_W and b.y - h.y < b.def.up and h.y <= b.y + 4 then
-						self:hurtHero(events, h, b.mob, b.mul)
+						self:hurtHero(events, h, b.mob, b.mul, nil, nil, b.pat)
 					end
 				end
+				if b.def.stay then
+					-- 박힌 채 남는 것(잠든 첫 용의 수정 비 — 2026-11-14): stay초 동안 그 자리(stayR)에 닿으면 stayMul배로 아프다(한 사람에 1초에 한 번)
+					self.stays = self.stays or {}
+					table.insert(self.stays, { mob = b.mob, x = b.x, y = b.y, t = b.def.stay, def = b.def, mul = (b.mul or 1) * (b.def.stayMul or 0.5), hit = {}, pat = b.pat })
+				end
 				table.remove(self.blasts, i)
+			end
+		end
+	end
+	if self.stays then
+		for i = #self.stays, 1, -1 do
+			local st = self.stays[i]
+			st.t -= dt
+			if st.t <= 0 or st.mob.state == "dead" or st.mob.state == "gone" then
+				table.remove(self.stays, i)
+				continue
+			end
+			for _, h in heroes do
+				if h.alive and math.abs(h.x - st.x) <= (st.def.stayR or st.def.r) + HERO_W and st.y - h.y < (st.def.stayUp or 40) and h.y <= st.y + 4 and (st.hit[h.id] or -math.huge) <= self.time then
+					st.hit[h.id] = self.time + 1
+					self:hurtHero(events, h, st.mob, st.mul, nil, nil, st.pat)
+				end
 			end
 		end
 	end
@@ -1363,6 +1477,9 @@ function Room:step(heroes, dt: number)
 	end
 	if self.lavaBoss then
 		LavaGim.tick(self, heroes, dt, events) -- 마그마 혹 · 심장(용암 거인)
+	end
+	if self.twinBoss then
+		Twin.tick(self, heroes, dt, events) -- 쌍둥이: 맞부딪히는 물막이 · 홀로 남은 쪽의 시계 · 수문 잠그기 · 일으켜 세우기(2026-11-14 · 11-27)
 	end
 	if self.gimQ and #self.gimQ > 0 then
 		for _, e in self.gimQ do
@@ -1406,7 +1523,7 @@ function Room:step(heroes, dt: number)
 		local R = RULES.rest
 		for _, h in heroes do
 			local r = h.rest
-			if not r or not h.alive or math.abs(h.x - r.x) > 0.5 or math.abs(h.y - r.y) > 0.5 or h.hp < r.hp then
+			if not r or not h.alive or not Hero.canHeal(h) or math.abs(h.x - r.x) > 0.5 or math.abs(h.y - r.y) > 0.5 or h.hp < r.hp then
 				h.rest = { t = 0, x = h.x, y = h.y, hp = h.hp }
 			elseif h.hp >= h.maxHp then
 				r.t, r.hp = 0, h.hp
@@ -1595,6 +1712,12 @@ end
 function Room:damageMob(mob, dmg: number, fromX: number, byId: any): boolean
 	-- 개인 연무장(scene.dojo — 2026-10-26)의 수련 인형: 맞아도 쓰러지지 않는다(체력이 늘 가득 · 친 사람의 몫도 적지 않는다 — 보상이 없다). 맞으면 멈칫하는 동작만
 	if self.scene and self.scene.dojo then
+		-- 길드 보스의 방(scene.gboss — 2026-11-24 저녁 · 공방 design/guildwar.js): 준 피해를 잰다 — 첫 타격부터 time초 동안의 합(self.gb.sum). 시간이 끝난 뒤의 타격은 세지 않는다
+		local g = if self.scene.gboss then self:gbClock() else nil
+		if g and g.t < g.time then
+			g.on = true
+			g.sum += dmg
+		end
 		mob.hp = mob.maxHp
 		mob.state, mob.t = "hit", 0
 		return false
@@ -1605,6 +1728,14 @@ function Room:damageMob(mob, dmg: number, fromX: number, byId: any): boolean
 	elseif mob.lava then
 		self.gimQ = self.gimQ or {}
 		dmg = LavaGim.dmgIn(self, mob, dmg, self.gimQ) -- 지금 부위의 아래 끝까지만 · 휘청 · 심장을 깬 뒤 더 · 맞지 않는 때 0(용암 거인)
+	elseif mob.clock then
+		dmg = Clock.dmgIn(self, mob, dmg) -- 시계에서 떨어져 휘청이면 더 받는다(종지기 — 2026-11-14)
+	elseif mob.heads then
+		dmg = Heads.dmgIn(self, mob, dmg) -- 지금 빛나는 머리의 게이지 · 쓰러져 있으면 더 받는다(묵은 용 — 2026-11-14)
+	elseif mob.seal then
+		dmg = Seal.dmgIn(self, mob, dmg) -- 심장이 열리기 전에는 25% 아래로 내려가지 않는다 · 열린 동안 0(잠든 첫 용 — 2026-11-14)
+	elseif mob.twin then
+		dmg = Twin.dmgIn(self, mob, dmg) -- 맞부딪혀 한 무릎 꿇은 동안 더 받는다(쌍둥이 수문장 — 2026-11-27)
 	end
 	local took = math.min(dmg, mob.hp)
 	mob.hp = math.max(0, mob.hp - dmg)
@@ -1619,8 +1750,23 @@ function Room:damageMob(mob, dmg: number, fromX: number, byId: any): boolean
 	if mob.hp <= 0 then
 		mob.state, mob.t, mob.target = "dead", 0, nil
 		mob.bind, mob.stun, mob.rend, mob.cracks = 0, 0, 0, 0
+		if mob.gimAdd == "clockbox" then
+			Clock.boxDown(self, mob) -- 태엽 상자가 부서졌다(종지기 — 남은 상자 수를 알린다)
+		end
+		if mob.seal then
+			self.gimQ = self.gimQ or {}
+			Seal.pulseStop(self, mob, self.gimQ) -- (검은 맥박의 핏줄이 남지 않게 — 2026-11-27)
+		end
 		if mob.boss and self.weekly and mob.kind == self.weekly.boss then
-			Weekly.cleared(self) -- 주간 보스를 격파했다(서버가 방의 사람마다 이번 주의 격파를 적는다 — 2026-10-24)
+			-- 쌍둥이(2026-11-14): 짝이 살아 있으면 아직 격파가 아니다 — 짝에게 시계가 걸린다(sim/twingim.luau)
+			if not (mob.twin and Twin.down(self, mob)) then
+				Weekly.cleared(self) -- 주간 보스를 격파했다(서버가 방의 사람마다 이번 주의 격파를 적는다 — 2026-10-24)
+				if mob.clock or mob.heads then
+					-- 쓰러지며 남기는 말(2026-11-27 — 종지기 「…시각을… 알린다.」 · 세머리 「세 머리가 성 쪽을 보며 고개를 떨군다」: 설계의 gimmick.words.last)
+					self.gimQ = self.gimQ or {}
+					table.insert(self.gimQ, { type = "gim", k = "last", mob = mob.id })
+				end
+			end
 		end
 		return true
 	end
@@ -1664,14 +1810,18 @@ end
 -- 직업 · 차수마다의 보스 보정(공방 combat.js RULES.bossClass — 아래 Room:strike) — 보스가 아니면 1.
 --  맞힌 목록(landed)에는 이것을 나눈 피해를 적는다: 그 피해의 몇 %로 한 번 더 나가는 덧타(불꽃 · 메아리 도끼 · 표창 · 불티 · 분신 · 그림자 · 칼날)가 Room:strike를 또 지나며 두 번 곱해지지 않게(2026-11-08)
 function Room:bossMul(hero, mob): number
-	if not (hero and mob and mob.def and mob.def.boss and RULES.bossClass) then
+	if not (hero and mob and mob.def and (mob.def.boss or (self.scene and self.scene.gboss))) then -- (길드 보스의 방의 수호목은 보스로 친다 — 2026-11-24 저녁)
 		return 1
+	end
+	local buff = hero.wnBoss or 1 -- 겨울 이벤트의 사냥 버프 「보스 피해 +%」(2026-11-24 — sim/winter.luau의 Winter.apply · 없으면 1)
+	if not RULES.bossClass then
+		return buff
 	end
 	local bm = RULES.bossClass[hero.class]
 	if typeof(bm) == "table" then
 		bm = bm[math.clamp(hero.job or 1, 1, #bm)]
 	end
-	return if typeof(bm) == "number" and bm > 0 then bm else 1
+	return (if typeof(bm) == "number" and bm > 0 then bm else 1) * buff
 end
 function Room:strike(hero, mob, dmg: number, fromX: number, mates, out, extra, lines: number?, crit): (boolean, number)
 	-- 기믹의 졸개(불씨 폭탄 · 가짜 두목 — 체력 1): 맞으면 되날아가거나 그을음으로 터진다 · 경험치 · 물건 · 숫자 없음(sim/thiefgim.luau)
@@ -1686,8 +1836,17 @@ function Room:strike(hero, mob, dmg: number, fromX: number, mates, out, extra, l
 	if mob.gimAdd and mob.away then
 		return false, 0
 	end
+	if mob.gimAdd == "clockbox" and Clock.boxImmune(self, mob) then
+		return false, 0 -- 큰 시계의 바늘이 가리키지 않는 태엽 상자(종지기 — 2026-11-27)
+	end
 	if mob.lava and LavaGim.immune(self, mob) then
 		return false, 0
+	end
+	if mob.clock and Clock.immune(self, mob) then
+		return false, 0 -- 시계 속에 숨은 종지기(2026-11-14)
+	end
+	if mob.seal and Seal.immune(self, mob) then
+		return false, 0 -- 열린 심장에는 각성기만 닿는다(잠든 첫 용 — 2026-11-14 · 각성기는 Caster:strike가 봉인으로 센다)
 	end
 	-- 갈라짐(액시온의 쪼개기)이 걸린 적은 누구에게 맞든 더 아프다
 	if (mob.rend or 0) > 0 then
@@ -1815,6 +1974,9 @@ function Room:strike(hero, mob, dmg: number, fromX: number, mates, out, extra, l
 			return self:liveMates(h, if h == hero then mates elseif self.matesOf then self.matesOf(h) else nil)
 		end
 		for _, w in who do
+			-- (2026-11-19 검토: 보상이 멈춘 사람 · 하루 사냥 시간이 다 된 사람이 깎은 몫은 아무에게도 가지 않고, 룬의 저주를 받은 사람이 깎은 몫은 그만큼 줄어 간다 —
+			--  그 전에는 그 사람 자신만 0이었고 같은 맵의 파티원은 그 사람이 깎은 몫을 다 받아, 멈춘 캐릭터로 때리고 곁에 세워 둔 캐릭터가 받을 수 있었다)
+			local pay = if w.hero.rewardStop or w.hero.huntCap then 0 else 1 - (w.hero.curse or 0) -- 파티원에게 가는 몫에 곱한다(친 사람 자신의 벌칙은 Hero.killXp와 아래의 noReward가 본다)
 			if w.dmg > 0 then
 				local list = matesOf(w.hero)
 				local part = (w.dmg / total) * Party.share(#list)
@@ -1824,13 +1986,13 @@ function Room:strike(hero, mob, dmg: number, fromX: number, mates, out, extra, l
 						table.insert(order, mate)
 					end
 					-- 사람마다 제 레벨 차이 · 벌칙을 넣은 경험치에 나눈 몫을 곱한다
-					sum[mate] += Hero.killXp(mate, mob.lv, mob.def.hp) * xpMul * part
+					sum[mate] += Hero.killXp(mate, mob.lv, mob.def.hp) * xpMul * part * (if mate == w.hero then 1 else pay)
 				end
 			end
 		end
 		local gains, myXp, myUps = {}, 0, 0
 		for _, mate in order do
-			local xp = math.max(1, math.floor(sum[mate] + 0.5))
+			local xp = if sum[mate] > 0 then math.max(1, math.floor(sum[mate] + 0.5)) else 0 -- (0 = 보상이 멈춘 파티원이 깎은 몫뿐이었다)
 			if mate.noReward or mate.huntCap then
 				xp = 0 -- 매크로 확인: 사냥 보상이 멈췄다 · 문제가 떠 있다(2026-10-23 — server macroGuard.luau가 단다 · 저장하지 않는다) · 하루 사냥 시간이 다 됐다(huntCap — 2026-11-12 · server world.luau World.huntCapStep)
 			end
@@ -1889,7 +2051,7 @@ function Room:strike(hero, mob, dmg: number, fromX: number, mates, out, extra, l
 				table.insert(hitters, w.hero.id)
 			end
 		end
-		table.insert(out.kills, { mob = mob.id, kind = mob.kind, x = mob.x, y = mob.y, xp = myXp, ups = myUps, gains = gains, credit = credit, hitters = hitters, drop = drop, loot = loot, elite = mob.fieldElite or nil }) -- elite = 사냥터 정예(분석이 센다)
+		table.insert(out.kills, { mob = mob.id, kind = mob.kind, x = mob.x, y = mob.y, xp = myXp, ups = myUps, gains = gains, credit = credit, hitters = hitters, drop = drop, loot = loot, elite = mob.fieldElite or nil, lv = mob.lv }) -- elite = 사냥터 정예(분석이 센다)
 	end
 	return dead, dmg
 end
@@ -1916,7 +2078,7 @@ function Room:reaperKill(hero, mob, dmg: number, mates, out, extra)
 	end
 	local kit = KIT.reaper
 	local s = Kit.scale(hero, "passive")
-	if s > 0 and hero.alive and hero.hp < hero.maxHp and not mob.gimAdd then -- (보스 기믹의 졸개 — 마그마 혹 · 심장 · 불씨 폭탄 · 가짜 두목 — 를 잡아서는 되찾지 않는다: 2026-11-05 "리퍼 피흡 … 보스 기믹을 씹는경우는 없어야한다")
+	if s > 0 and hero.alive and hero.hp < hero.maxHp and not mob.gimAdd and Hero.canHeal(hero) then -- (보스 기믹의 졸개 — 마그마 혹 · 심장 · 불씨 폭탄 · 가짜 두목 — 를 잡아서는 되찾지 않는다: 2026-11-05 "리퍼 피흡 … 보스 기믹을 씹는경우는 없어야한다")
 		local heal = math.min(hero.maxHp - hero.hp, math.max(1, math.floor(hero.maxHp * kit.passive.kill / 100 * s + 0.5)))
 		hero.hp += heal
 		out.heal = (out.heal or 0) + heal
@@ -1935,7 +2097,7 @@ function Room:place(hero, id: string, pow: number, out)
 		x = hero.x - hero.dir * (def.back or 0)
 	end
 	if def.kind == "crystal" then
-		self:addCrystal(hero, x, y, out)
+		self:addCrystal(hero, x, y, out, def.life)
 		return nil
 	end
 	if not (def.tick or def.every or def.pull or def.heat) then
@@ -1956,7 +2118,7 @@ function Room:place(hero, id: string, pow: number, out)
 			end
 		end
 	end
-	local p = { skill = id, def = def, owner = hero, x = x, y = y, till = self.time + def.life, next = self.time + (def.tick or def.every or 0), pow = pow }
+	local p = { skill = id, def = def, owner = hero, x = x, y = y, till = self.time + def.life, next = self.time + (def.tick or def.every or 0), pow = pow, lv = Hero.skillLevel(hero, id) } -- lv = 놓을 때의 스킬 레벨(내리면 거둔다 — 2026-11-19)
 	table.insert(self.placed, p)
 	return p
 end
@@ -1971,7 +2133,7 @@ function Room:stepPlaced(heroes, dt: number, events)
 	for i = #self.placed, 1, -1 do
 		local p = self.placed[i]
 		local def, hero = p.def, p.owner
-		if self.time >= p.till or not here[hero] or not hero.alive then
+		if self.time >= p.till or not here[hero] or not hero.alive or (p.lv and p.lv > 0 and Hero.skillLevel(hero, p.skill) < p.lv) then -- (끝 = 그 스킬을 내렸다 — 놓을 때의 세기로 남지 않게, 2026-11-19 검토)
 			table.remove(self.placed, i)
 			continue
 		end
@@ -1980,29 +2142,48 @@ function Room:stepPlaced(heroes, dt: number, events)
 		elseif def.kind == "roam" then
 			self:roam(p, hero, dt)
 		end
+		if def.kind == "spring" then
+			-- 치유의 샘(무니 「가호」의 수정 심기 — 2026-11-20 · 공방 combat.js PLACED.mn_plant_g): 곁의 아군 모두가 every초마다 최대 체력의 heal만큼(놓은 뒤 모드를 바꿔도 남은 시간 동안 그대로)
+			if self.time >= p.next then
+				p.next = self.time + def.every
+				for _, m in self:liveMates(hero, if self.alliesOf then self.alliesOf(hero) elseif self.matesOf then self.matesOf(hero) else nil) do
+					if m.alive and m.hp < m.maxHp and math.abs(m.x - p.x) <= def.range and math.abs(m.y - p.y) <= 80 and Hero.canHeal(m) then -- (검은 맥박의 핏줄 = 회복 금지 — 2026-11-27)
+						local amount = math.min(m.maxHp - m.hp, math.max(1, math.floor(m.maxHp * def.heal * p.pow + 0.5)))
+						m.hp += amount
+						table.insert(events, { type = "healed", hero = m.id, amount = amount, by = hero.id })
+					end
+				end
+			end
+			continue
+		end
 		local result = nil
 		local power = Hero.powerRaw(hero) * Kit.attack(hero) * Buffs.dmg(hero) * Passives.atk(hero)
 		-- 치유하는 것(수정 수호령 — design/combat.js PLACED의 heal · hurt, 2026-10-23 · 10-24 hurt 1 = 조금이라도 다치면): 칠 때가 되면 range 안의 나와 파티원 가운데 체력이 hurt 아래인 사람이 있으면
 		--  치는 대신 가장 다친 사람을 최대 체력의 heal(마스터 — 스킬 레벨의 세기 p.pow)만큼 치유한다(사용자: "아군 회복에 본인도 포함 되어야해")
+		-- 무니의 모드(2026-11-19 리마스터 — sim/kit.luau Kit.grace): 「검」 = 쏘기만 · 「가호」 = 치유만(다친 사람이 없으면 쉰다) · 사출기를 배우기 전 = 그 전처럼(다친 사람이 있으면 치유, 없으면 쏜다)
+		local mode = if def.heal and hero.class == "mooni" and Kit.level(hero, "toggle") > 0 then (if Kit.grace(hero) then "grace" else "sword") else nil
 		local healed = false
-		if def.heal and self.time >= p.next and def.every then
+		if def.heal and mode ~= "sword" and self.time >= p.next and def.every then
 			local best, low = nil, def.hurt or 1
 			for _, m in self:liveMates(hero, if self.alliesOf then self.alliesOf(hero) elseif self.matesOf then self.matesOf(hero) else nil) do -- (치유 = 같은 맵의 파티원 모두 — 레벨 차이를 보지 않는다, 2026-10-24)
 				local share = m.hp / math.max(1, m.maxHp)
-				if m.alive and share < low and math.abs(m.x - p.x) <= def.range and math.abs(m.y - p.y) <= 80 then
+				if m.alive and share < low and math.abs(m.x - p.x) <= def.range and math.abs(m.y - p.y) <= 80 and Hero.canHeal(m) then -- (회복 금지인 사람은 고르지 않는다 — 2026-11-27)
 					best, low = m, share
 				end
 			end
 			if best then
-				p.next += def.every
+				p.next = self.time + def.every -- (쉬다가 치유할 때 밀린 때를 한꺼번에 따라잡지 않게 — 지금부터 센다)
 				local amount = math.min(best.maxHp - best.hp, math.max(1, math.floor(best.maxHp * def.heal * p.pow + 0.5)))
 				best.hp += amount
 				table.insert(events, { type = "healed", hero = best.id, amount = amount, by = hero.id })
 				healed = true
 			end
 		end
+		if mode == "grace" and not healed and self.time > p.next then
+			p.next = self.time -- (2026-11-19 검토: 「가호」에서 다친 사람이 없어 쉬는 동안 때를 쌓아 두지 않는다 — 50초 쉬고 「검」으로 바꾸면 밀린 25발이 한꺼번에 나갔다)
+		end
 		local roamAt = if def.kind == "roam" and self.time >= p.next then self:nearestMob(p.x, p.y, def.range, nil) else nil
-		if not healed and self.time >= p.next and (def.tick or def.every) and (def.kind ~= "roam" or roamAt ~= nil) then
+		if not healed and mode ~= "grace" and self.time >= p.next and (def.tick or def.every) and (def.kind ~= "roam" or roamAt ~= nil) then
 			local gap = def.tick or def.every
 			p.next = if def.kind == "roam" then self.time + gap else p.next + gap -- (떠도는 것은 닿는 적이 있을 때만 친다 — 닿자마자 치고 그때부터 다시 센다)
 			local targets = if def.tick then self:mobsInBox(p.x - def.w / 2, p.x + def.w / 2, p.y - def.h, p.y + 6, p.x) elseif roamAt then { roamAt } else { self:nearestMob(p.x, p.y, def.range, nil) }
@@ -2070,9 +2251,17 @@ end
 
 -- 표식을 남긴다(리븐): 그 졸개에게 time초. 그 졸개가 이번에 맞은 기록에 mark(남은 초)를 적어 화면에 알린다
 --  깊은 표식(3차)을 배웠으면 겹친다(marks까지) — 그 졸개의 기록에 markN(겹친 수)도 적는다
+--  월식(4차 극딜 버프) 동안은 한 번에 eclipse.add씩 · eclipse.cap(5)까지(2026-11-26 — 공방 design/combat.js KIT1.riven.core: 그 전에는 서버가 월식의 「표식 2」를 셈하지 않았다).
+--  월식이 끝나도 쌓인 넷 · 다섯은 그대로 둔다(줄이지 않는다 — 시간만 새로)
 function Room:mark(hero, mob, out)
-	local time = KIT.riven.core.time
-	local n = math.min(Passives.count(hero, "marks", 1), self:marksOf(hero, mob) + 1)
+	local core = KIT.riven.core
+	local time = core.time
+	local cap, add = Passives.count(hero, "marks", 1), 1
+	if core.eclipse and Buffs.has(hero, "rv_eclipse") then
+		cap, add = math.max(cap, core.eclipse.cap), core.eclipse.add
+	end
+	local was = self:marksOf(hero, mob)
+	local n = math.max(was, math.min(cap, was + add))
 	mob.marks = mob.marks or {}
 	mob.markN = mob.markN or {}
 	mob.marks[hero.id] = self.time + time
@@ -2098,48 +2287,76 @@ function Room:marksOf(hero, mob): number
 	return 0
 end
 
--- 달 수정을 세운다(무니): 내 다른 수정과 apart보다 가까우면 세우지 않고, max개가 넘으면 가장 오래된 것이 사라진다. 생긴 것 · 사라진 것을 out.crystals · out.crystalGone에 적는다
-function Room:addCrystal(hero, x: number, y: number, out)
-	local core = KIT.mooni.core
-	local mine = {}
-	for _, c in self.crystals do
+-- 달 수정을 세운다(무니 — 2026-11-23 사용자 "직업 개념을 수정을 셀프로 설치해서 … 내가쓰는 스킬이 수정에서 똑같이 나가는거지"): 내가 누른 자리에 하나만 — 앞의 것은 사라지고 새로 선다(옮긴다).
+--  life = 지속(초 — 설계 jobs.js mn_crystal의 dur). 생긴 것 · 사라진 것을 out.crystals · out.crystalGone에 적는다(서버 world.luau가 Crystal로 방에 알린다)
+--  (그 전 2026-11-20까지의 「수정 공명」 — 대검이 맞으면 저절로 맺히던 수정 · apart · max — 은 없다)
+function Room:addCrystal(hero, x: number, y: number, out, life: number?)
+	for i = #self.crystals, 1, -1 do
+		local c = self.crystals[i]
 		if c.owner == hero.id then
-			if math.abs(c.x - x) < core.apart and math.abs(c.y - y) < 20 then
-				return
-			end
-			table.insert(mine, c)
+			table.remove(self.crystals, i)
+			out.crystalGone = out.crystalGone or {}
+			table.insert(out.crystalGone, c.id)
 		end
 	end
-	if #mine >= Passives.count(hero, "crystals", core.max) then -- 수정 군락(3차): 넷까지
-		local old = mine[1] -- 먼저 세운 것이 앞에 있다
-		table.remove(self.crystals, table.find(self.crystals, old))
-		out.crystalGone = out.crystalGone or {}
-		table.insert(out.crystalGone, old.id)
-	end
-	local grove, groveS = Passives.get(hero, "crystals") -- 수정 군락: 지속 +
-	local c = { id = self.nextId, owner = hero.id, x = math.floor(x + 0.5), y = y, till = self.time + core.life * (1 + (if grove then grove.life * groveS else 0)) }
+	local c = { id = self.nextId, owner = hero.id, x = math.floor(x + 0.5), y = y, till = self.time + (life or 60) }
 	self.nextId += 1
 	table.insert(self.crystals, c)
 	out.crystals = out.crystals or {}
 	table.insert(out.crystals, Room.crystalView(c, self.time))
 end
 
+-- 그 사람의 달 수정을 걷는다(방을 떠났다). 걷힌 수정의 번호들(없으면 nil) — 서버가 Crystal로 방에 알린다
+function Room:dropCrystals(hero)
+	local gone = nil
+	for i = #self.crystals, 1, -1 do
+		local c = self.crystals[i]
+		if c.owner == hero.id then
+			table.remove(self.crystals, i)
+			gone = gone or {}
+			table.insert(gone, c.id)
+		end
+	end
+	return gone
+end
+
+-- 그 스킬이 달 수정에서도 나가는가: 무니의 수정이 서 있고 · 무니가 가까이 있고(가로 reach · 세로 up) · 그 모드에서 나가는 스킬(공방 design/combat.js KIT1.mooni.crystal의 sword · grace — 「가호」의 얼굴은 <이름표>_g)일 때 그 수정.
+--  1차의 사냥기 · 보스기(아래 Room:skillHit) · 버프의 닿는 거리(서버 world.luau)가 쓴다. 2~4차의 쓰는 스킬은 묶음이 같은 셈을 한다(kits/mooni.luau의 echo — sim/caster.luau Caster:runKit)
+local ECHO = KIT.mooni and KIT.mooni.crystal
+local ECHO_SWORD, ECHO_GRACE = {}, {}
+for _, sid in if ECHO then ECHO.sword else {} do
+	ECHO_SWORD[sid] = true
+end
+for _, sid in if ECHO then ECHO.grace else {} do
+	ECHO_GRACE[sid] = true
+end
+function Room:echoSpot(hero, id: string)
+	if not ECHO or hero.class ~= "mooni" or #self.crystals == 0 then
+		return nil
+	end
+	local base, grace = id, false
+	if string.sub(id, -2) == "_g" then
+		base, grace = string.sub(id, 1, -3), true
+	end
+	if not (if grace then ECHO_GRACE else ECHO_SWORD)[base] then
+		return nil
+	end
+	for _, c in self.crystals do
+		if c.owner == hero.id then
+			return if math.abs(c.x - hero.x) <= ECHO.reach and math.abs(c.y - hero.y) <= ECHO.up then c else nil
+		end
+	end
+	return nil
+end
+Room.ECHO = ECHO
+
 function Room.crystalView(c, now: number)
 	return { id = c.id, owner = c.owner, x = c.x, y = c.y, life = math.max(0, c.till - now) }
 end
 
 -- 그 사람이 제 수정 곁에 있는가(무니의 지키는 마음)
-function Room:nearCrystal(h): boolean
-	if h.class ~= "mooni" then
-		return false
-	end
-	local near = KIT.mooni.core.near
-	for _, c in self.crystals do
-		if c.owner == h.id and math.abs(c.x - h.x) <= near and math.abs(c.y - h.y) <= 50 then
-			return true
-		end
-	end
-	return false
+function Room:nearCrystal(_h): boolean
+	return false -- (2026-11-20: 땅의 수정이 없다 — 지키는 마음은 늘 같은 값)
 end
 
 -- 기술의 한 타. hero가 (x, y)에서 dir 쪽을 보고 쓴 기술의 hit(판정 하나)를 푼다. scale = 스킬 레벨에 따른 세기(없으면 1).
@@ -2151,13 +2368,17 @@ end
 --  skillId = 그 기술(1차의 사출기 · 장치가 따라붙는 기술이면 맞힌 뒤에 그것들이 나간다 — sim/kit.luau) · opts = { mul 피해의 배수, reach 더 닿는 거리 }(힘 모으기) · opts.enh = 살라맨더의 강화판(열기를 채우지 않는다) ·
 --   opts.tall = 위로 몇 배 닿는가 · opts는 그 판에 하나(살라맨더의 열기는 한 판에 한 번 오른다)
 function Room:skillHit(hero, hit, x: number, y: number, dir: number, scale: number?, mates, kind: string?, skillId: string?, opts)
+	-- 보스 기록의 스킬 몫(2026-11-29 — sim/bossLog.luau): 이 기술의 타와 따라붙는 타(사출기 · 공명)를 그 기술의 것으로 센다(sim/weekly.luau Weekly.note가 읽는다 · 끝에서 되돌린다)
+	local noteWas = self.noteSkill
+	self.noteSkill = skillId or noteWas
 	local box = hit.box
 	local reach = if opts then opts.reach or 0 else 0
 	local boost = if opts then opts.mul or 1 else 1
 	local tall = if opts then opts.tall or 1 else 1 -- 위로 몇 배 닿는가(살라맨더의 1차 강화판 — 2026-11-04)
 	-- 반올림하지 않은 전투력으로 셈한다(능력치 1점도 피해에 들어간다). 리퍼의 영혼은 공격력에 곱한다
 	local power = Hero.powerRaw(hero) * Kit.attack(hero) * Buffs.dmg(hero) * Passives.atk(hero) -- 버프(달의 함성 · 만월 · 월식 …) · 패시브(숙련 · 달인 · 최종 피해)는 주는 피해에 곱한다
-	local info = { skill = skillId, charge = if opts then opts.level or 0 else 0, now = self.time }
+	local dojo = self.scene ~= nil and self.scene.dojo == true -- (연무장의 인형 = 보스처럼 — 2026-11-25 · caster.luau의 말)
+	local info = { skill = skillId, charge = if opts then opts.level or 0 else 0, now = self.time, hpAs = if dojo then 0.51 else nil }
 	local _, _, sure = Passives.crit(hero) -- 흘리기(리븐): 피한 뒤의 첫 베기는 반드시 치명타
 	local out = { hits = {}, kills = {} }
 	local follows = skillId ~= nil and Kit.follows(skillId) and COMBAT.skills[skillId].who == hero.class
@@ -2180,7 +2401,8 @@ function Room:skillHit(hero, hit, x: number, y: number, dir: number, scale: numb
 				end
 			end
 			-- 쓰임의 보정: 사냥기는 일반 몬스터에게, 보스기는 보스에게 피해가 targetBonus% 더 뜬다(다른 갈래의 기술은 누구에게나 뜬다). 맞지 않는 상대에게는 보정이 없다
-			local fit = if (kind == "mob" and mob.def.boss) or (kind == "boss" and not mob.def.boss) then 1 else 1 + RULES.targetBonus / 100
+			local bossLike = mob.def.boss or dojo -- (길드 보스의 방의 수호목 — 2026-11-24 저녁 · 연무장의 인형 — 2026-11-25)
+			local fit = if (kind == "mob" and bossLike) or (kind == "boss" and not bossLike) then 1 else 1 + RULES.targetBonus / 100
 			local mul = hit.mul * (scale or 1) * boost * share * Passives.vs(hero, mob, info)
 			-- 치명타: 모든 직업의 기술 타가 확률로(기본 + 패시브 + 리븐의 표식이 있는 적). 흘리기 = 피한 뒤의 첫 베기는 반드시
 			-- 여러 줄로 쪼개지는 기술의 제 타는 줄마다 따로 굴린다(아래 strike의 crit — 흘리기의 반드시 크리티컬은 그 베기의 줄 모두)
@@ -2206,7 +2428,7 @@ function Room:skillHit(hero, hit, x: number, y: number, dir: number, scale: numb
 					local toward = if mob.x > x then -1 else 1
 					self:pullMob(mob, mob.x + toward * math.min(hit.pull, math.max(0, math.abs(mob.x - x) - 10)))
 				end
-				if not dead and (hit.stun or 0) > 0 and not mob.def.boss and (mob.bind or 0) <= 0 then
+				if not dead and (hit.stun or 0) > 0 and not mob.def.boss and not dojo and (mob.bind or 0) <= 0 then
 					mob.stun = math.max(mob.stun or 0, hit.stun) -- 넘어뜨린다: 보통 적만(충격파 — 끝까지 모아 친 대지 강타 · 2026-10-28)
 				end
 				table.insert(landed, { mob = mob, dmg = dealt / self:bossMul(hero, mob), dead = dead }) -- (보스 보정을 나눈 피해 — 덧타가 두 번 곱하지 않게: Room:bossMul)
@@ -2214,6 +2436,12 @@ function Room:skillHit(hero, hit, x: number, y: number, dir: number, scale: numb
 		end
 	end
 	sweep(x, y, 1, nil)
+	-- 달 수정(무니 — 2026-11-23): 1차의 사냥기 · 보스기도 수정의 자리에서 같은 범위로 한 번 더(그 세기 = Kit.echoShare · 따라붙는 것 · 줄 나누기 없이 한 줄 — 화면에는 kits/mooni.luau의 procs.reson)
+	local spot = if skillId then self:echoSpot(hero, skillId) else nil
+	local echoShare = if spot then Kit.echoShare(hero) else 0 -- (차수마다 — sim/kit.luau)
+	if spot and echoShare > 0 then
+		sweep(spot.x, spot.y, echoShare, { proc = "reson" })
+	end
 	if sure and #landed > 0 and hero.pass then
 		hero.pass.sure = false -- 흘리기의 반드시 치명타는 한 번 쓰면 사라진다
 	end
@@ -2244,6 +2472,7 @@ function Room:skillHit(hero, hit, x: number, y: number, dir: number, scale: numb
 			end)
 		end
 	end
+	self.noteSkill = noteWas
 	return out
 end
 
@@ -2253,14 +2482,7 @@ function Room:kitAfter(hero, landed, x: number, y: number, sweep, power: number,
 	local class, st, kit = hero.class, hero.kit, KIT[hero.class]
 	local now = self.time
 	-- 무니 · 수정 공명: 수정 곁에서 쓴 대검은 수정에서도 같은 범위로 한 번 더 나간다(제 타가 맞든 안 맞든)
-	if sweep and class == "mooni" and Kit.level(hero, "core") > 0 then
-		local share = kit.core.share * Kit.scale(hero, "core")
-		for _, c in table.clone(self.crystals) do
-			if c.owner == hero.id and math.abs(c.x - x) <= kit.core.near and math.abs(c.y - y) <= 50 then
-				sweep(c.x, c.y, share, { proc = "reson", sx = c.x, sy = c.y })
-			end
-		end
-	end
+	-- (무니의 수정 공명 — 수정 곁에서 쓴 대검 기술이 수정에서도 한 번 더 — 은 없앴다: 2026-11-20 사용자 "원래 무니가 수정심고 거기에 공격맞혀서 막 또나가고 이런 이상한 구조가 있었잖아 좀더 단순하게 딜러, 힐러여야해")
 	if #landed == 0 then
 		return
 	end
@@ -2273,7 +2495,7 @@ function Room:kitAfter(hero, landed, x: number, y: number, sweep, power: number,
 		end
 		-- 보스전의 작은 흡혈(2026-11-10 사용자 "리퍼 피흡 보스전에서도 피흡살짝되게 작은수치로 추가로줘" — 공방 combat.js KIT1.reaper.passive의 boss · bossGap): 보스에게 맞으면 한 번 쓸 때 한 번 · bossGap초에 한 번까지
 		local P = KIT.reaper.passive
-		if P.boss and hero.alive and hero.hp < hero.maxHp and (hero.bossDrainAt == nil or self.time - hero.bossDrainAt >= (P.bossGap or 0.5)) then
+		if P.boss and hero.alive and hero.hp < hero.maxHp and Hero.canHeal(hero) and (hero.bossDrainAt == nil or self.time - hero.bossDrainAt >= (P.bossGap or 0.5)) then
 			local onBoss = false
 			for _, l in landed do
 				if l.mob.def.boss and not l.mob.gimAdd then
@@ -2312,8 +2534,14 @@ function Room:kitAfter(hero, landed, x: number, y: number, sweep, power: number,
 		end
 	elseif class == "mooni" then
 		-- 수정이 맺힌다: 맞은 적의 발밑에
-		if Kit.level(hero, "core") > 0 and self.rng:NextNumber(0, 100) < kit.core.chance then
-			self:addCrystal(hero, first.x, first.y, out)
+		-- 달의 위상(sim/kit.luau Kit.phaseHit — 2026-11-20): 대검 기술(사냥기 · 보스기)이 맞으면 달이 한 칸 · 월광 일격이었으면 비운다
+		local pdef = if opts and opts.id then (COMBAT.cast[opts.id] or COMBAT.skills[opts.id]) else nil
+		if Kit.phaseHit(hero, opts and opts.cast, opts ~= nil and opts.enh == true, pdef and pdef.type) then
+			out.kit = true
+		end
+		-- 달무리(sim/kit.luau Kit.haloHit — 2026-11-21): 「가호」의 공격이 맞으면 한 칸(기술 하나에 한 번)
+		if opts and opts.id and Kit.haloHit(hero, opts.cast, opts.id) then
+			out.kit = true
 		end
 		-- 달빛 칼날(3차): 대검이 맞은 횟수가 every번째일 때마다 그 타 피해의 일부가 둘레로 번진다
 		local edge, edgeS = Passives.get(hero, "edge")
@@ -2343,7 +2571,38 @@ function Room:kitAfter(hero, landed, x: number, y: number, sweep, power: number,
 			end
 		end
 	end
-	-- 온오프 사출기(켜 두었을 때). 2~4차의 강화 패시브(COMBAT.kitUp)가 하나 더 내보내고 · 번지고 튕기고 · 더 자주 더 세게 한다
+	-- 무니 「가호」(힐러 모드 — 2026-11-19 리마스터 · 공방 design/combat.js KIT1.mooni.toggle의 heal · healRange): 사출기를 꺼 두었으면 조각 대신 달빛 방울 —
+	--  대검이 맞았을 때 cd초에 한 번, healRange 안에서 가장 다친 아군(나도)의 체력을 최대 체력의 heal(스킬 레벨의 세기)만큼 되돌린다. 아무도 다치지 않았으면 때를 쓰지 않는다
+	if class == "mooni" and Kit.grace(hero) then
+		-- 달빛 방울(「가호」의 사출기 — 공방 combat.js KIT1.mooni.toggle의 heal · healCd · healRange): 빛이 맞으면 가장 다친 아군(쌍조각을 배웠으면 둘)에게 — 꿰뚫는 조각 = 치유량 + · 수정 검 = 간격 −
+		local tg, ups = kit.toggle, UP.mooni
+		local function upOf(def)
+			return if def then Hero.skillScale(hero.skills[def.id] or 0, def.max) else 0
+		end
+		local base = tg.healCd or tg.cd
+		local gap = base - (if upOf(ups.fast) > 0 then (base - ups.fast.cd) * upOf(ups.fast) else 0)
+		if #landed > 0 and tg.heal and now - st.at >= gap then
+			local hurt = {}
+			for _, m in self:liveMates(hero, if self.alliesOf then self.alliesOf(hero) elseif self.matesOf then self.matesOf(hero) else nil) do
+				if m.alive and m.hp < m.maxHp and math.abs(m.x - hero.x) <= tg.healRange and math.abs(m.y - hero.y) <= 120 and Hero.canHeal(m) then -- (회복 금지 — 2026-11-27)
+					table.insert(hurt, m)
+				end
+			end
+			table.sort(hurt, function(p, q)
+				return p.hp / math.max(1, p.maxHp) < q.hp / math.max(1, q.maxHp)
+			end)
+			local n = if upOf(ups.two) > 0 then (ups.two.motes or 1) else 1
+			local more = 1 + (ups.pierce.heal or 0) * upOf(ups.pierce)
+			for i = 1, math.min(n, #hurt) do
+				local m = hurt[i]
+				st.at = now
+				local amount = math.min(m.maxHp - m.hp, math.max(1, math.floor(m.maxHp * tg.heal * Kit.scale(hero, "toggle") * more + 0.5)))
+				m.hp += amount
+				table.insert(self.caster.events, { type = "healed", hero = m.id, amount = amount, by = hero.id, mote = true })
+			end
+		end
+		return
+	end
 	if not Kit.firing(hero) then
 		return
 	end
@@ -2473,15 +2732,7 @@ function Room:kitAfter(hero, landed, x: number, y: number, sweep, power: number,
 		-- 수정 조각: cd초에 한 번, 내 수정마다 하나(수정이 없으면 대검에서 하나) — 가까운 적에게. 쌍조각 = 하나 더 · 꿰뚫는 조각 = 뒤의 적까지 · 수정 검 = 더 자주(초당 피해는 그대로) · 더 세게
 		local cd = tg.cd - (if fastS > 0 then (tg.cd - fast.cd) * fastS else 0)
 		if now - st.at >= cd then
-			local sources = {}
-			for _, c in self.crystals do
-				if c.owner == hero.id then
-					table.insert(sources, { c.x, c.y - 12, c.y })
-				end
-			end
-			if #sources == 0 then
-				sources = { { hero.x, hero.y - 14, hero.y } }
-			end
+			local sources = { { hero.x, hero.y - 14, hero.y } } -- 대검에서(2026-11-20: 땅의 수정이 없다 — 그 전에는 수정마다)
 			for _, src in sources do
 				local target = self:nearestMob(src[1], src[3], tg.range, nil)
 				if target then
@@ -2582,6 +2833,9 @@ function Room:lootFor(hero, mob)
 		table.insert(out, self:addDrop({ kind = "gear", item = item, amount = 1 }, self:dropX(mob, #out + 1), mob.y, hero.id))
 	end
 	local dust = Items.rollDust(lootRng, mob.lv, mul)
+	if dust and hero.wnDust then
+		dust = math.max(dust, math.floor(dust * hero.wnDust + 0.5)) -- 겨울 이벤트의 사냥 버프 「달가루 +%」(2026-11-24 — 떨어지는 양에)
+	end
 	if dust then
 		table.insert(out, self:addDrop({ kind = "dust", amount = dust }, self:dropX(mob, #out + 1), mob.y, hero.id))
 	end
@@ -2661,7 +2915,22 @@ end
 
 -- 방 사람들에게 알릴 때의 꼴(떨어진 것 하나)
 --  fromX · fromY · delay = 그 자리에서 튀어나와 떨어진다(보상의 방의 상자 — 2026-10-28: 화면이 delay초 뒤 from에서 (x, y)로 포물선을 그린다)
-function Room.dropView(d)
+function Room.dropView(d, now: number?)
+	-- 주인(2026-11-19 — 화면이 「내가 주울 수 있는 것」만 고르게: client/lune/effects.luau Effects.mine · 아래 Room:pickup과 같은 셈): now = 방의 시계(들어온 사람에게 지금 있는 것을 알릴 때 — 주인의 남은 시간)
+	local who = nil
+	local set = d.party or d.friends
+	if set then
+		who = {}
+		for id in set do
+			table.insert(who, id)
+		end
+	end
+	local view = Room.dropBase(d)
+	view.owner, view.who, view.lock = d.owner, who, if d.party then "party" elseif d.only then "only" else nil
+	view.ownLeft = math.max(0, RULES.dropOwn - (if now and d.born then now - d.born else 0))
+	return view
+end
+function Room.dropBase(d)
 	return { id = d.id, kind = d.kind, amount = d.amount, x = d.x, y = d.y, name = d.name, icon = d.icon, item = if d.item then { slot = d.item.slot, stage = d.item.stage, q = d.item.q, star = d.item.star, who = d.item.who, u = d.item.u } else nil,
 		fromX = d.fromX, fromY = d.fromY, delay = d.delay, popT = d.popT, share = d.share, nopet = d.nopet }
 end
@@ -2778,7 +3047,7 @@ function Room:describe(heroId: any?)
 		if d.kind == "quest" and d.owner ~= heroId then
 			continue
 		end
-		table.insert(drops, Room.dropView(d))
+		table.insert(drops, Room.dropView(d, self.time))
 	end
 	local crystals = {}
 	for i, c in self.crystals do

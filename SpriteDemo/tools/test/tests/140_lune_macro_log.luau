@@ -77,7 +77,7 @@ do
 		expect(r.route ~= nil and r.route.score > 0.8, "매크로: 같은 길을 같은 시간에 돈다")
 		expect(r.sim ~= nil and r.sim.mean > 0.98, "매크로: 1분마다 같은 비율")
 	end
-	eq(Macro.level(st, now), "mid", "매크로: 행동 로그가 높다 → 의심 중간(2026-11-13 낮: 행동 로그만으로는 「높음」이 아니다 — 사용자 \"매크로 방지그림이 너무 자주뜬다는데?\")")
+	eq(Macro.level(st, now), "low", "매크로: 행동 로그가 높아도 확인은 잦아지지 않는다(2026-11-17 사용자 \"정확히 매크로 쓴사람한테만 그 제재가 들어가야하는건데\" — 확인이 잦아지는 것은 확정으로만 · 행동 로그는 관리 창의 차례에만)")
 	expect(Macro.level(st, now, true) ~= "high", "날파리의 셈(noLong)에는 로그를 쓰지 않는다")
 	-- every초 동안은 앞의 셈을 그대로
 	local again = Macro.logScore(st, now + LG.every - 1)
@@ -182,6 +182,8 @@ do
 		-- 키를 한 프레임도 안 되게 누른다(프로그램 — 2026-11-13 손의 기록). 행동 · 룬만으로는 하루 73(문제)까지: 2026-11-13부터 행동의 무게 0.45(사람도 되풀이해 사냥한다)
 		Macro.note(st, "kt", 400, base + 7300)
 		Macro.note(st, "kz", 380, base + 7300)
+		Macro.note(st, "it", 400, base + 7300) -- 누르는 간격도 같다(2026-11-17: 한 프레임 키만으로는 점수에 들지 않는다 — 같은 주기 · 고른 빠르기가 함께여야)
+		Macro.note(st, "ir", 396, base + 7300)
 	end
 	local now = DAY0 + 6 * 86400 + 4 * 3600
 	local t = Macro.total(st.saved, now)
@@ -199,7 +201,12 @@ do
 	expect(t2.score == t.score and #back.eps == 7 and back.br == st.saved.br, "저장했다 다시 읽어도 같은 기록 · 같은 점수(초기화되지 않는다)")
 	-- 경고: 심각 · 그날 사냥 30분 넘게 · 하루에 한 번
 	st.total = t
-	expect(Macro.warnDue(st, now), "심각 · 그날 사냥 → 경고할 때")
+	-- 2026-11-16: 벌(자동 경고 · 의심 높음)은 확정(문제가 떠 있는데도 기계처럼 눌렀다)이 둘일 때만 — 통계만으로는 「심각」이어도 없다
+	expect(not Macro.warnDue(st, now) and Macro.level(st, now) ~= "high", "심각이어도 확정이 없으면 자동 경고 · 의심 높음이 없다")
+	st.saved.sure = { { t = now - 7200, k = "miss", n = 60, span = 40, why = "period" }, { t = now - 3600, k = "miss", n = 60, span = 40, why = "period" } }
+	t = Macro.total(st.saved, now)
+	st.total = t
+	expect(Macro.warnDue(st, now), "심각 · 확정 둘 · 그날 사냥 → 경고할 때")
 	Macro.warned(st, now, "auto")
 	expect(not Macro.warnDue(st, now + 3600), "경고한 뒤 하루 안에는 다시 하지 않는다")
 	eq(Macro.level(st, now), "high", "심각한 계정 = 매크로 확인을 「의심 높음」만큼 자주")

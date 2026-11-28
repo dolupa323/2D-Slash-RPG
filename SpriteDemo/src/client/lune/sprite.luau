@@ -29,6 +29,11 @@ Sprite.__index = Sprite
 Sprite.preview = 1
 
 -- mask = true면 같은 자리의 흰 실루엣 판(CHARS.masks)으로 그린다 — label.ImageColor3로 색을 입혀 한 색 실루엣을 만든다(대쉬의 잔상)
+-- 그 이름의 그림판이 있는가(아직 싣지 않은 이펙트를 불러도 죽지 않게 — effects.luau Effects:play · 2026-11-20)
+function Sprite.has(who: string): boolean
+	return CHARS.chars[who] ~= nil
+end
+
 function Sprite.new(parent: Instance, who: string, z: number?, mask: boolean?)
 	local char = CHARS.chars[who]
 	assert(char, "없는 캐릭터 " .. tostring(who))

@@ -71,6 +71,9 @@ for _, m in RIDE.mounts do
 	rv:destroy()
 end
 
+-- 겨울 이벤트의 새 탈것(2026-11-28 사용자 "이벤트 펫이나, 탈것 이런거 색깔칠하기만하는게아니라 아예새로운걸 만들어야지"): id는 그대로인데 그림은 전용 시안의 새 탈것
+--  (눈썰매 · 배미끄럼 펭귄 · 오로라 가오리 — 늑대 · 멧돼지의 질주가 아니다 · 서리 비룡 · 눈꽃 스노보드) — 어깨 표식이 없고, 시안이 커서 도트 그대로의 크기(이무기와 같다)
+local WINTER_NEW = { mount_boar_frost = true, mount_wolf_snow = true, mount_wolf_aurora = true, mount_deer_ice = true, mount_deer_snow = true }
 -- ⑤ 질주에서 어깨가 서 있는 그림보다 뒤인 늑대 · 멧돼지는 영웅도 뒤로(2026-10-21 사용자 "늑대 탑승위치가 갑자기 앞쪽으로가서 엄청나게 이상함 · 돼지도 같은문제")
 for _, m in RIDE.mounts do
 	local sum = 0
@@ -78,7 +81,7 @@ for _, m in RIDE.mounts do
 		sum += v
 	end
 	local mean = sum / #m.bobx.run
-	if string.find(m.id, "^mount_wolf") or string.find(m.id, "^mount_boar") then -- (호박불 늑대 = 달빛 늑대의 그림 그대로 — 2026-10-29)
+	if (string.find(m.id, "^mount_wolf") or string.find(m.id, "^mount_boar")) and not WINTER_NEW[m.id] then -- (호박불 늑대 = 달빛 늑대의 그림 그대로 — 2026-10-29)
 		expect(mean <= -2, ("%s: 달리는 동안 영웅이 어깨를 따라 뒤로(평균 %.1f점)"):format(m.id, mean))
 	else
 		expect(math.abs(mean) <= 1, ("%s: 사슴은 그대로(평균 %.1f점)"):format(m.id, mean))
@@ -90,7 +93,12 @@ end
 local G = req("ReplicatedStorage/shared/lune/config/game")
 for _, m in RIDE.mounts do
 	local size = CHARS.chars[m.id].size
-	expect(size ~= nil and size > 1, m.id .. ": 탈것은 원래보다 크게 그린다")
+	-- (2026-11-25: the imugi is drawn at its own size 1 - the user: the design as it is, a little smaller; every other mount is drawn larger)
+	if m.id == "mount_serpent" or WINTER_NEW[m.id] then
+		eq(size, 1, m.id .. ": drawn at the dots' own size")
+	else
+		expect(size ~= nil and size > 1, m.id .. ": 탈것은 원래보다 크게 그린다")
+	end
 	for _, k in { 3, 4, 5, 6 } do
 		stage.scale = k
 		local px = k * Real.sizeOn(size)
@@ -100,3 +108,35 @@ for _, m in RIDE.mounts do
 end
 expect(RIDE.mountSpeed > 1, ("탄 동안 더 빠르다(%.2f배)"):format(RIDE.mountSpeed))
 expect(G.RUN * RIDE.mountSpeed < 300, ("탄 동안의 빠르기 %.0f점/초 — 서버의 이동 몫(300점/초) 안"):format(G.RUN * RIDE.mountSpeed))
+
+-- (2026-11-24 night) draw order: one person = one band (mount - hero - mount-back in a row); bands never interleave; the dash afterimages lie under every band.
+--  The user: "라이딩 전체가 어떤 그림범위여야하는데 ... 캐릭터가 있는 아주 좁은범위만 가만히있고 대쉬가 이상하게 나오고 다 다른 라이딩탄사람이랑 겹치면 이미지가 엄청 이상하게잘려"
+do
+	local Z = RideView.Z
+	local function bandOf(hero: number)
+		return { hero - 1, hero, hero + 1 } -- (rideView: mount = z - 1 · mount-back = z + 1)
+	end
+	local bands = { bandOf(Z.me) }
+	for k = 1, 30 do
+		table.insert(bands, bandOf(RideView.zOther(k)))
+	end
+	expect(bands[1][1] > Z.ghost, "my mount is drawn above the dash afterimages (before: the same level - the afterimages covered my mount)")
+	for i = 2, #bands do
+		expect(bands[i][1] > bands[i - 1][3], ("band %d starts above the whole band before it (mount %d > mount-back %d)"):format(i, bands[i][1], bands[i - 1][3]))
+	end
+	eq(RideView.freeBand({}), 1, "the first other player gets band 1")
+	eq(RideView.freeBand({ [1] = true, [2] = true, [4] = true }), 3, "a new player takes the lowest free band")
+	-- the mount and its back really use z - 1 and z + 1
+	local made = {}
+	local SpriteMock = req("Client/lune/sprite")
+	local keep = SpriteMock.new
+	SpriteMock.new = function(parent, id, z)
+		table.insert(made, z)
+		return keep(parent, id, z)
+	end
+	local rv = RideView.new({}, RideView.zOther(2), nil)
+	rv:setRide(RIDE.mounts[1].id)
+	SpriteMock.new = keep
+	eq(made[1], RideView.zOther(2) - 1, "the mount is one level under its rider")
+	eq(made[2], RideView.zOther(2) + 1, "the mount's back is one level above its rider")
+end

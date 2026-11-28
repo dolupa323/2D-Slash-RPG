@@ -136,7 +136,7 @@ end
 
 -- 「…가는 중」(공간이 다 지어지고 그림이 다 불러와질 때까지 — 막 위의 글)
 local function sayLoading(text: string?)
-	if not root then
+	if not root or not parts then -- (parts = nil: the shop failed to build - do not throw here, the curtain must still lift; 2026-11-19)
 		return
 	end
 	local p = parts
@@ -229,6 +229,9 @@ function CashShop.enter(ctx)
 		return
 	end
 	busy = true
+	if ctx.hold then
+		ctx.hold(true) -- 들어가려는 순간부터 조작을 멈춘다(2026-11-19 검토 ③ — 그 전에는 서버의 대답이 올 때까지 ↑ · 창의 키가 먹어, 상점 밑에 대화창이 열리거나 폰의 단추가 숨은 채 남았다). 거절되면 아래에서 푼다
+	end
 	task.spawn(function()
 		local t0 = os.clock()
 		Curtain.cover()
@@ -236,6 +239,9 @@ function CashShop.enter(ctx)
 		if not (res and res.ok) then
 			Curtain.lift()
 			busy = false
+			if ctx.hold then
+				ctx.hold(false)
+			end
 			ctx.notice((res and res.why) or W.townOnly)
 			return
 		end

@@ -13,6 +13,7 @@
 --  화염 광선의 광선(시트의 그림 waveproj)은 sprite를 단 날아가는 것 — 화면은 cast.luau의 g.shot이 그 그림을 띄운다(2026-11-04 4차로 옮기며: 그 전 1차일 때는 COMBAT.skills의 shots가 그렸다).
 local Fx = require(script.Parent.Parent.fx)
 local Common = require(script.Parent.common)
+local Origin = require(script.Parent.origin) -- 각성기의 뼈대(2026-11-14)
 local COMBAT = require(script.Parent.Parent.data["combat.generated"])
 local poly, disc, starPts, drawFist, drawBird = Fx.poly, Fx.disc, Fx.starPts, Fx.drawFist, Fx.drawBird
 local line = Fx.line -- 화룡 승천의 뿔(2026-10-24)
@@ -492,6 +493,35 @@ local function wyrm(g)
 	end)
 end
 
+-- ---------- 각성기 천붕권(2026-11-20 — 공방 js/lune/kits/salamander.js의 11-19 새 것 + 11-20의 큰 폭풍과 같다 · 그림 = 공방 tools/build_lune_origin3_salamander.mjs → fx/origin3 → 캐릭터 판 or3_sl_blast · or3_sl_sky) ----------
+--  사용자 2026-11-20: "각성기들 새로운 디자인들도 적용하고 샛래맨더는 마지막에 작은폭풍 여러개가아니라 큰폭풍한개로해줘" — 11-15의 것(날아드는 불꽃 주먹 · 하늘까지 솟는 주먹 · 하늘이 덩어리로 무너짐)을 걷어 냈다. 컷신 없음 · 화면 깨짐 없음.
+--  정체성 = 주먹 세 번으로 열기를 가득 채우고 넷째가 강화된 한 방: ① 큰 주먹 셋 — 칠 때마다 주먹이 지나간 불줄기와 터지는 불덩이(or3_sl_blast) · 열기가 34% → 68% → 가득으로 찬다
+--   ② 넷째(slam 11장): 내 앞에서 큰 불 폭풍 하나가 소용돌이치며 화면 높이까지 솟는다(or3_sl_sky — 밑동의 큰 폭발 · 땅을 따라 번지는 낮은 불길 · 한 박자 멈춤 · 가장 큰 숫자) — 열기를 모두 쓴다(폭주 중이면 그대로)
+--  몫: 세 번 x 8 + 한 방 72 = 96(그 전의 8 x 4.5 + 20 + 4 x 10과 합이 같다). 열기는 서버가 정한다(서버의 묶음에서 g.s.heat에 쓰면 캐릭터의 열기가 바뀐다 — sim/caster.luau의 bridge)
+local SLO = { w = 8, last = 72, heat = { 0.34, 0.68, 1 }, beat = 0.28, fps = 20 }
+local function slFist(i: number)
+	return function(g)
+		g.s.heat = math.round(HEAT.max * SLO.heat[i + 1]) -- 열기가 찬다(세 번이면 가득)
+		g.s.lastHit = g.clock
+		g.play("or3_sl_blast", "play", g.x + g.dir * i * 14, g.y - (if i == 1 then 10 else 0), g.dir, {}) -- (셋이 조금씩 다른 자리에서 터진다)
+		Origin.hitAll(g, SLO.w, { stop = 0.04 })
+		g.shake(if i == 2 then 2 else 1, 0.08)
+	end
+end
+local function slOriginStart(g)
+	g.dim(0.5, 2.6)
+end
+local function slOriginErupt(g)
+	g.play("or3_sl_sky", "play", g.x, g.y, g.dir, { back = true })
+	g.stop(SLO.beat)
+	g.invert(0.06)
+	g.shake(8, 0.5)
+	Origin.hitAll(g, SLO.last, { lift = 240, stop = 0.08 })
+	if not g.has("sl_overheat") then
+		g.s.heat = 0 -- 열기를 모두 썼다(강화판과 같다 — 폭주 중이면 그대로)
+	end
+end
+
 local skills = {
 	{ id = "sl_beam", key = "R", shot = 0.46, segs = { { clip = "wave", fps = 18, ev = { [7] = function(g)
 		local x, y, gy, dir, tone = g.fwd(12), g.y - 9, g.y, g.dir, g.tone -- 시트의 광선(182x16)을 주먹 높이에 그대로 깐다(그림 = cast.luau의 sprite)
@@ -750,6 +780,13 @@ local more = {
 	} },
 	{ id = "sl_ember", key = "T" }, -- 사출기: 켜고 끈다(판정은 아래 onHit)
 	dash("sl_roll", "dash", 3, 430, 73),
+	-- 각성기 천붕권(위 slFist · slOriginErupt — 2026-11-20): 주먹 셋(punch 3 → 7장 · 9 → 13장 · 3 → 7장 — 6 · 12 · 6장에 큰 주먹) → 넷째(slam 7장부터 — 11장에 큰 불 폭풍) · 떠 있는 채로
+	{ id = "sl_origin", key = "L", shot = 2.4, segs = {
+		{ clip = "punch", fps = SLO.fps, from = 3, to = 7, float = true, start = slOriginStart, ev = { [6] = slFist(0) } },
+		{ clip = "punch", fps = SLO.fps, from = 9, to = 13, float = true, ev = { [12] = slFist(1) } },
+		{ clip = "punch", fps = SLO.fps, from = 3, to = 7, float = true, ev = { [6] = slFist(2) } },
+		{ clip = "slam", fps = 12, from = 7, float = true, ev = { [11] = slOriginErupt } },
+	} },
 }
 for _, s in more do
 	table.insert(skills, s)
@@ -895,7 +932,7 @@ local salamander = {
 			return
 		end
 		-- 발밑에서 Common.GAUGE_DOWN만큼 아래: 이름표(발밑 2~9점)에 가리지 않는다(사용자 2026-10-11: "캐릭터 아래에 게이지 보여주는 스킬들이 … 닉네임이랑 겹쳐서 가려버리는 문제")
-		local x, y, w = R(g.x) - 9, R(g.y) + Common.gaugeDown(g), R((18 * g.s.heat) / 100) -- (칭호를 달았으면 칭호 줄 밑 — 2026-10-28)
+		local x, y, w = R(g.x) - 9, R(g.y) - Common.GAUGE_UP, R((18 * g.s.heat) / 100) -- 머리 위(2026-11-25 사용자 "리퍼 사신화나, 살라맨더 게이지들 머리 위로 올리자 무니처럼" — 그 전: 발밑 이름표 아래 Common.gaugeDown · 칭호를 달았으면 칭호 줄 밑)
 		ctx:style(0x12161c)
 		ctx:rect(x - 1, y - 1, 20, 4)
 		local blink = floor(g.clock * 10) % 2 == 1

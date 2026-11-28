@@ -50,6 +50,20 @@ for _, g in UI.menuGroups do
 		seen[id] = true
 	end
 end
+-- 묶음에 적힌 창은 메뉴에 실제로 나온다 = 키가 있거나 「메뉴에서」(boot의 메뉴 · 폰의 「전체」가 이 둘만 넣는다)
+--  (2026-11-28 사용자 "지금 뭐 친구 기능없는데?" — 「친구」가 묶음 「함께」에 적혀 있었지만 키도 없고 via가 「메뉴 「함께」」라 메뉴 어디에도 나오지 않았다)
+local byWin = {}
+for _, w in UI.windows do
+	byWin[w.id] = w
+end
+for _, g in UI.menuGroups do
+	for _, id in g.ids do
+		if string.sub(id, 1, 1) ~= "@" and id ~= "admin" then
+			local w = byWin[id]
+			expect(w ~= nil and (w.key ~= false or w.menu == true), ("메뉴의 묶음 「%s」의 「%s」가 메뉴에 나온다(키가 있거나 「메뉴에서」)"):format(g.name, id))
+		end
+	end
+end
 
 -- ② 줄의 칸 자리
 local TouchBar = req("Client/lune/touchBar")
@@ -199,8 +213,18 @@ do
 	end
 	expect(found.kinds_r5 ~= nil and found.visit_r5 ~= nil, "윤슬 호수의 업적 둘(도감 · 모든 맵)")
 	local maps, kinds = {}, {}
+	local CB5 = req("ReplicatedStorage/shared/lune/data/combat.generated")
+	local function weekRoom5(sc): boolean -- (주간 보스의 방은 세지 않는다 — sim/achieve.luau · 2026-11-14 잠든 첫 용의 방 r5fd)
+		for _, b in sc.bosses or {} do
+			local d = CB5.mobs[b.kind]
+			if d and d.story and d.story.week then
+				return true
+			end
+		end
+		return false
+	end
 	for key, sc in SC.scenes do
-		if sc.region == "r5" and key ~= "dream" and not sc.indoor then
+		if sc.region == "r5" and key ~= "dream" and not sc.indoor and not weekRoom5(sc) and not sc.story then -- (퀘스트 때만 들어가는 이야기 방은 세지 않는다 — 2026-11-21)
 			maps[key] = true
 			for _, m in (if sc.inst then {} else sc.mobs or {}) do
 				kinds[m.kind] = true
@@ -213,7 +237,7 @@ do
 		local sc = SC.scenes[k]
 		for _, p in (sc and sc.portals) or {} do
 			local to = SC.base(p.to) or p.to
-			if to and not seen[to] and SC.scenes[to] then
+			if to and not seen[to] and SC.scenes[to] and not p.need and not p.weekly then -- (퀘스트가 있어야 열리는 문 · 주간 보스의 문은 「언제든 갈 수 있는 길」이 아니다 — 2026-11-21)
 				seen[to] = true
 				table.insert(todo, to)
 			end
@@ -223,6 +247,29 @@ do
 		expect(seen[key] == true, "윤슬 호수의 맵이 물별 마을에서 문으로 이어진다: " .. key)
 	end
 	expect(kinds.lotustoad and kinds.lakeserpent, "도감에 연잎 두꺼비 · 새끼 이무기")
+	-- 실제 셈(sim/achieve.luau)도 같다: 「호수를 걸은 발」 = 13곳 · 기억 속 싸움터(r5c2 — 각성 퀘스트의 방) · 작은 집(실내) · 첫 용의 잠자리(주간 보스)는 세지 않는다 → 13곳을 들르면 달성
+	local Ach5 = req("ReplicatedStorage/shared/lune/sim/achieve")
+	local a5 = Ach5.new()
+	local _, need5 = Ach5.progress(a5, found.visit_r5, {})
+	eq(need5, 13, "호수를 걸은 발: 들를 곳 13")
+	local n5 = 0
+	for key in maps do
+		n5 += 1
+		Ach5.visited(a5, key)
+	end
+	eq(n5, 13, "문으로 갈 수 있는 윤슬 호수의 맵 13")
+	Ach5.visited(a5, "r5_hut")
+	local have5 = Ach5.progress(a5, found.visit_r5, {})
+	eq(have5, 13, "13곳을 들르면 다 찬다(작은 집은 세지 않는다)")
+	-- 다른 지역의 「모든 맵」 업적도: 세는 맵에 퀘스트 때만 들어가는 방이 없다
+	for _, def in AD.list do
+		if def.goal and def.goal.kind == "visit" then
+			Ach5.progress(a5, def, {})
+			for _, key in Ach5.REGION[def.goal.region].maps do
+				expect(not SC.scenes[key].story and not SC.scenes[key].indoor, ("%s: 세는 맵 %s는 언제든 갈 수 있는 바깥 맵"):format(def.name, key))
+			end
+		end
+	end
 end
 
 -- ⑧ 바로가기 고치기(2026-11-13 — 메이플스토리M의 퀵 메뉴처럼): 줄에 놓을 것 · 저장의 꼴 · 고치는 모습
@@ -283,6 +330,16 @@ do
 	for _, a in AD.list do
 		has[a.id] = a
 	end
+	local CB = req("ReplicatedStorage/shared/lune/data/combat.generated")
+	local function weekRoom(sc): boolean
+		for _, b in sc.bosses or {} do
+			local d = CB.mobs[b.kind]
+			if d and d.story and d.story.week then
+				return true
+			end
+		end
+		return false
+	end
 	local HUB = { r1 = "town", r2 = "ct", r3 = "r3ah", r4 = "r4ch", r5 = "r5t" }
 	local seen, todo = {}, {}
 	for _, h in HUB do
@@ -310,7 +367,7 @@ do
 		end
 		if has["visit_" .. r] then
 			for key, sc in SC.scenes do
-				if sc.region == r and key ~= "dream" and not sc.indoor then
+				if sc.region == r and key ~= "dream" and not sc.indoor and not weekRoom(sc) then -- (주간 보스의 방은 세지 않는다 — 2026-11-14 sim/achieve.luau)
 					expect(seen[key] == true, ("%s 모든 맵: 문으로 이어진다 — %s"):format(r, key))
 				end
 			end
@@ -318,4 +375,71 @@ do
 	end
 	expect(has.kinds_r2 and has.kinds_r3 and has.kinds_r4 and has.visit_r4, "2 · 3 · 4지역의 도감 · 만월성의 모든 맵")
 	expect(not has.visit_r2 and not has.visit_r3, "2 · 3지역의 「모든 맵」은 없다(보스 방은 문이 없다)")
+end
+
+-- ⑩ 공지(2026-11-14 사용자 "인게임 내에서 메뉴탭에 공지탭이 있어야 하고 … 디스코드 에 올린 최종버전 공지가 올라가야한다"):
+--  공지 데이터(디스코드 공지 채널의 글 그대로) · 새것이 위 · 안 읽음 셈 · 본문의 줄 나누기 · 메뉴의 「소식」 묶음 · 창의 글은 영문이 있다
+do
+	local ND = req("ReplicatedStorage/shared/lune/data/notices.generated")
+	MOCK("Client/modules/ui/pixelText", pixelText) -- (창이 글의 폭을 재는 진짜 모듈 — 시험 132와 같게)
+	local NoticeWindow = req("Client/lune/ui/noticeWindow")
+	expect(#ND.list >= 20, ("공지 %d개(디스코드에서 옮긴 것)"):format(#ND.list))
+	local newest = NoticeWindow.newest()
+	-- 2026-11-16: 맨 위에 고정한 공지(pin — 공방 assetpack/lune/notices/fixed.json: 사용자가 적어 달라고 한 「매크로 사용 금지 안내」)가 먼저 · 그 아래는 새것이 위
+	local top, firstPlain, firstUpdate = 0, nil, nil
+	for i, n in ND.list do
+		top = math.max(top, n.id)
+		if not n.pin then
+			firstPlain = firstPlain or i
+			if n.kind == "update" then
+				firstUpdate = firstUpdate or n
+			end
+			expect(i == firstPlain or ND.list[i - 1].pin or ND.list[i - 1].at >= n.at, "고정한 것 아래는 새것이 위(날짜 순) " .. n.at)
+		else
+			expect(firstPlain == nil, "고정한 공지는 목록의 맨 위에 모여 있다 " .. n.id)
+		end
+	end
+	eq(top, newest, "가장 새 공지 = 가장 큰 번호")
+	expect(ND.list[1].pin == true and string.find(ND.list[1].title, "매크로", 1, true) ~= nil and string.find(ND.list[1].text, "책임지지 않습니다", 1, true) ~= nil, "맨 위 = 고정한 「매크로 사용 금지 안내」(계정 정지의 불이익은 책임지지 않는다)")
+	do -- 고정한 공지의 본문도 줄로 나뉜다 · 갈래 제목
+		local pl = NoticeWindow.layout(ND.list[1].text, 360)
+		local sec = false
+		for _, l in pl do
+			sec = sec or l.kind == "section"
+		end
+		expect(#pl > 8 and sec, "고정한 공지: 줄 · 갈래 제목(「매크로란」 · 「쓰다가 확인되면」)")
+	end
+	for _, n in ND.list do
+		expect(typeof(n.title) == "string" and n.title ~= "" and typeof(n.text) == "string" and #n.text > 0, "공지마다 제목 · 본문 " .. n.id)
+		expect(not string.find(n.text, "@공지", 1, true), "알림 멘션은 뺐다 " .. n.id)
+	end
+	expect(NoticeWindow.unread(0) and NoticeWindow.unread(newest - 1), "본 것보다 새 공지가 있으면 안 읽음")
+	expect(not NoticeWindow.unread(newest), "가장 새 것까지 봤으면 읽음")
+	local lines, total = NoticeWindow.layout((firstUpdate or ND.list[1]).text, 360) -- (가장 새 업데이트 공지 — 맨 위의 고정한 공지는 머리 줄이 없다)
+	expect(#lines > 3 and total > 40, "본문을 줄로 나눈다")
+	local head, sec = false, false
+	for _, l in lines do
+		head = head or l.kind == "head"
+		sec = sec or l.kind == "section"
+		if l.kind ~= "gap" then
+			expect(l.lines >= 1, "줄 수")
+		end
+	end
+	expect(head, "머리 줄(「[Pixel RPG] 달의계승자 업데이트 안내」)을 알아본다")
+	expect(sec, "갈래 제목(「새로운 시스템」 · 「개선 및 수정 사항」)을 알아본다")
+	eq(UI.menuGroups[1].id, "news", "메뉴의 맨 위 묶음 = 소식")
+	expect(table.find(UI.menuGroups[1].ids, "notice") ~= nil, "소식 묶음에 공지")
+	eq(UI.menuIcon.notice, "menu_mail", "공지 칸의 그림")
+	local Lang = req("ReplicatedStorage/shared/lune/lang")
+	Lang.set("en")
+	for _, k in { "title", "empty", "update", "notice", "note" } do
+		local ko = UI.noticeUi[k]
+		Lang.missing = {}
+		local en = Lang.t(ko)
+		expect(en ~= ko, "창의 글 영문 — " .. ko)
+	end
+	Lang.set("ko")
+	local acct = Account.cleanSound({ music = 5, sfx = 5, on = true, notice = 25 })
+	eq(acct and acct.notice, 25, "본 공지 번호를 계정에 적는다")
+	eq(Account.cleanSound({ music = 5, sfx = 5, on = true, notice = -3 }).notice, nil, "꼴이 틀린 번호는 버린다")
 end

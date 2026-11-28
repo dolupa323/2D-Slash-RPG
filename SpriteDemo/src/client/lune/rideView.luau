@@ -43,6 +43,26 @@ function RideView.sucks(id: any): boolean
 	return q ~= nil and not q.free and RIDE.pet.suck ~= nil
 end
 RideView.MOUNT = MOUNT
+-- Draw order on the hero layer (2026-11-24 night - the user: "탈것들 지금 대시나 이런거 되게 이상하게 이미지가 잘려 라이딩 전체가 어떤 그림범위여야하는데 ...
+--  캐릭터가 있는 아주 좁은범위만 가만히있고 대쉬가 이상하게 나오고 다 다른 라이딩탄사람이랑 겹치면 이미지가 엄청 이상하게잘려").
+--  Before: every other player shared mount 3 / hero 4 / mount-back 5, so where two riders overlapped one rider's mount-back strip was drawn over the OTHER rider's hero,
+--   and my own mount sat at 0 - the same level as the dash afterimages (made later = drawn above), so the tinted afterimages covered my mount and only the hero + the
+--   mount-back strip stayed clean.
+--  Now: one person = one band of three levels in a row (mount - hero - mount-back); bands never interleave; the afterimages (0) lie under every band.
+--   me = 1 - 2 - 3 · other players = 4 - 5 - 6, 7 - 8 - 9, ... (the lowest free band when they enter the map)
+RideView.Z = { ghost = 0, me = 2, other = 5, band = 3 }
+-- the hero level of another player's band (k = 1, 2, ...)
+function RideView.zOther(k: number): number
+	return RideView.Z.other + (math.max(1, k) - 1) * RideView.Z.band
+end
+-- the lowest band no one uses (used = { [band] = true })
+function RideView.freeBand(used: any): number
+	local k = 1
+	while used[k] do
+		k += 1
+	end
+	return k
+end
 local P = RIDE.pet
 local STEP = 1 / 60 -- 펫의 걸음(영웅과 같은 1/60초)
 local T = G.TILE

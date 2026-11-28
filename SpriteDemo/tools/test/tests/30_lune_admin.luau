@@ -107,7 +107,7 @@ end
 local before = snap(hu, sUser)
 local tries = {
 	{ "xp", 100 }, { "dmg", 100 }, { "god", true }, { "heal" }, { "level", 150 }, { "level", 30 }, { "job", 2 }, { "skills", "max" }, { "skills", "reset" }, { "stats", "reset" },
-	{ "money", 100000000 }, { "dust", 1000000 }, { "gear", 30, 5, 5 }, { "goods", "potion1", 999 }, { "quests", "fill" }, { "goto", "r1c3" }, { "없는 일" },
+	{ "money", 100000000 }, { "dust", 1000000 }, { "gear", 30, 5, 5 }, { "goods", "potion1", 999 }, { "quests", "fill" }, { "goto", "r1c3" }, { "awaken" }, { "없는 일" },
 }
 for _, t in tries do
 	table.clear(sent)
@@ -274,6 +274,7 @@ do
 	pixelText.Register("small", KIT.font.small, {})
 	pixelText.Register("body", KIT.font.body, {})
 	local buttons = {} -- 지금 그려진 단추들 { text, w, font, click }
+	local texts = {} -- 지금 그려진 글들 { text, x, y, width, lines }(2026-11-16 — 매크로 기록의 글이 창 안에 드는가)
 	local tabClicks = {} -- 탭의 이름 → 눌렀을 때
 	local status = nil -- 아래 줄의 글
 	local function frame(name: string?)
@@ -282,6 +283,7 @@ do
 			self.destroyed = true
 			if self.Name == "Page" then
 				table.clear(buttons)
+				table.clear(texts)
 			end
 		end
 		return f
@@ -298,7 +300,8 @@ do
 			function t.setOn() end
 			return t
 		end,
-		text = function(_, text, _, _, width)
+		text = function(_, text, x, y, width, opts)
+			table.insert(texts, { text = text, x = x, y = y, width = width, lines = (opts and opts.lines) or 1 })
 			local item = { value = text, width = width, label = { Frame = frame("Text") } }
 			function item.set(_, v) item.value = v end
 			function item.color() end
@@ -400,6 +403,40 @@ do
 		view.destroy()
 		return calls, answered
 	end
+	-- the "DPS" tab (2026-11-25 - guild boss records as a balance gauge: 208_lune_dps_log.luau): it is one of the tabs built and pressed above; its two tables fit the window
+	do
+		local has = false
+		for _, t in AdminWindow.TABS do
+			has = has or t.id == "dps"
+		end
+		expect(has, "the admin window has the DPS tab")
+		for _, cols in { AdminWindow.DPS_COL, AdminWindow.DPS_COL2 } do
+			local x = 0
+			for _, c in cols do
+				eq(c[1], x, "DPS tab: the columns follow each other without a gap or an overlap")
+				x += c[2]
+			end
+			expect(x <= AdminWindow.W, ("DPS tab: the columns fit the window (%d of %d)"):format(x, AdminWindow.W))
+		end
+		-- the 「보스 DPS」 tab (2026-11-29 - raid boss records: 214_lune_boss_log.luau)
+		local hasBoss = false
+		for _, t in AdminWindow.TABS do
+			hasBoss = hasBoss or t.id == "boss"
+		end
+		expect(hasBoss, "the admin window has the boss DPS tab")
+		for _, cols in { AdminWindow.BOSS_SUM, AdminWindow.BOSS_COL } do
+			local x = 0
+			for _, c in cols do
+				eq(c[1], x, "boss tab: the columns follow each other without a gap or an overlap")
+				x += c[2]
+			end
+			expect(x <= AdminWindow.W, ("boss tab: the columns fit the window (%d of %d)"):format(x, AdminWindow.W))
+		end
+		eq(AdminWindow.skillName("etc"), "그 밖", "boss tab: damage outside a skill = 「그 밖」")
+		local CL = req("ReplicatedStorage/shared/lune/data/classes.generated")
+		local sk = CL.classes.riven.tiers[1].skills[1]
+		eq(AdminWindow.skillName(sk.id), sk.name, "boss tab: a skill id shows the skill's name")
+	end
 	-- 언어 단추(2026-10-27 사용자: "관리탭에서 영문, 한글 바꿀수있게"): 아래 줄 오른쪽 · 누르면 한국어 ↔ English · 게임 설정의 「언어」와 같은 값을 계정에 저장
 	do
 		local Lang = req("ReplicatedStorage/shared/lune/lang")
@@ -436,12 +473,147 @@ do
 		Lang.set("ko")
 		ViewOpts.lang = "auto"
 	end
+	-- 「보스 DPS」 탭(2026-11-29 — 레이드 보스 기록 · 214_lune_boss_log.luau): 서버가 기록을 보냈을 때 — 요약 · 직업(한 쪽 가득) 모두
+	--  한국어 · 영문에서 글이 칸에 들어가고(영문 = 그리는 때 옮긴 글) · 글과 단추가 창의 속(위아래) 안에 든다 · 오류 없이
+	do
+		local Lang = req("ReplicatedStorage/shared/lune/lang")
+		local BossLog = req("ReplicatedStorage/shared/lune/sim/bossLog")
+		local Weekly = req("ReplicatedStorage/shared/lune/sim/weekly")
+		local CL = req("ReplicatedStorage/shared/lune/data/classes.generated")
+		local function skills(class: string)
+			local list = {}
+			for _, t in CL.classes[class].tiers do
+				for _, sk in t.skills do
+					table.insert(list, sk)
+				end
+			end
+			table.sort(list, function(a, b) -- (이름이 가장 긴 것 — 영문으로 옮긴 뒤의 폭)
+				return pixelText.Measure(Lang.t(a.name), "small") > pixelText.Measure(Lang.t(b.name), "small")
+			end)
+			return list
+		end
+		local function data(class: string?)
+			local sum, top = {}, {}
+			for _, id in CL.order do
+				sum[id] = { n = 3000, avg = 98765432, top = 123456789, pw = 9876543, per = 12.3 }
+				top[id] = { skills(id)[1].id, 0.987 }
+			end
+			local rows, sk = {}, {}
+			if class then
+				for i = 1, BossLog.PER do
+					table.insert(rows, { c = class, lv = 200, pw = 9876543, ws = 25, as = 100, aw = 1, d = 123456789, n = 4, s = 1199, dt = 9, p = if i == 2 then 1 else nil, t = 1 })
+				end
+				for i, s in skills(class) do
+					if i <= 6 then
+						table.insert(sk, { s.id, 0.333 })
+					end
+				end
+			end
+			-- 쓰러뜨린 패턴(2026-11-29): 패턴 이름이 가장 긴 보스의 긴 이름 셋(영문으로 옮긴 폭)
+			local COMBAT30 = req("ReplicatedStorage/shared/lune/data/combat.generated")
+			local bestBoss, bestW, bestDp = Weekly.DATA.bosses[1].id, -1, {}
+			for _, wb in Weekly.DATA.bosses do
+				local pats = table.clone((COMBAT30.mobs[wb.id] and COMBAT30.mobs[wb.id].story and COMBAT30.mobs[wb.id].story.patterns) or {})
+				table.sort(pats, function(x, y2)
+					return pixelText.Measure(Lang.t(x.name or ""), "small") > pixelText.Measure(Lang.t(y2.name or ""), "small")
+				end)
+				local wsum, dp = 0, {}
+				for i = 1, math.min(3, #pats) do
+					wsum += pixelText.Measure(Lang.t(pats[i].name or ""), "small")
+					dp[pats[i].id] = 99999 - i
+				end
+				if wsum > bestW then
+					bestBoss, bestW, bestDp = wb.id, wsum, dp
+				end
+			end
+			local run = BossLog.runView({ tr = 99999, cl = 99999, fl = 99999, gu = 99999, pr = 99999, cs = 1199 * 99999, best = 1199, dt = 999999, np = { ["1"] = 9999, ["2"] = 9999, ["3"] = 9999, ["4"] = 9999 }, cc = { riven = 9999, reaper = 9999, axion = 9999, salamander = 9999, mooni = 9999 }, dp = bestDp })
+			return { ok = true, msg = "ok", boss = { back = 0, boss = bestBoss, mode = "normal", class = class, run = run, sum = sum, top = top, rows = rows, pages = 99, page = 99, sk = sk } }
+		end
+		for _, code in { "ko", "en" } do
+			Lang.set(code)
+			pixelText.SetTranslator(if code == "en" then Lang.t else nil) -- (게임처럼 재는 때 옮긴다: 단추의 폭 · 보스 줄의 줄바꿈이 영문으로 정해진다)
+			local asked = {}
+			table.clear(buttons)
+			local view = AdminWindow.build(frame("Body"), { me = function() return nil end, saveSound = function() end, admin = function(what, _, b)
+				table.insert(asked, what)
+				if what == "boss" then
+					local class = string.match(tostring(b), "|([%w_]*)$")
+					return data(if class ~= "" then class else nil)
+				elseif what == "stat" then
+					-- 「DPS」 탭의 「인구」 · 「레벨 시간」(2026-11-29 — sim/statLog.luau): 가장 긴 숫자
+					local Stat = req("ReplicatedStorage/shared/lune/sim/statLog")
+					local rows = {}
+					for _, id in CL.order do
+						local cells = {}
+						for i = 1, #Stat.BANDS do
+							cells[i] = if b == "lvt" then { n = if i == 2 then 3 else 99999, min = 12345.6 } else 99999
+						end
+						rows[id] = { cells = cells, total = if b == "lvt" then { n = 999999, min = 99.94 } else 599994 }
+					end
+					return { ok = true, msg = "ok", stat = { back = 0, view = b, rows = rows } }
+				end
+				return { ok = true, msg = "ok" }
+			end }, w, hgt)
+			for _, view2 in { "summary", "riven", "salamander", "act", "lvt" } do
+				if view2 == "summary" then
+					tabClicks["보스 DPS"]()
+				elseif view2 == "act" or view2 == "lvt" then
+					tabClicks["DPS"]()
+					local pressed = false
+					for _, bt in buttons do
+						if bt.text == (if view2 == "act" then "인구" else "레벨 시간") then
+							bt.click()
+							pressed = true
+							break
+						end
+					end
+					expect(pressed, ("DPS tab (%s): the view button %s"):format(code, view2))
+				else
+					local pressed = false
+					for _, bt in buttons do
+						if bt.text == CL.classes[view2].name then
+							bt.click()
+							pressed = true
+							break
+						end
+					end
+					expect(pressed, ("boss tab (%s): the class button %s"):format(code, view2))
+				end
+				expect(asked[#asked] == (if view2 == "act" or view2 == "lvt" then "stat" else "boss"), ("boss tab (%s · %s): asked the server"):format(code, view2))
+				local n = 0
+				for _, t in texts do
+					n += 1
+					local shown = if code == "en" then Lang.t(t.text) else t.text
+					local wide = pixelText.Measure(t.text, "small")
+					expect(wide <= t.width * (t.lines or 1), ("boss tab (%s · %s): 「%s」 fits its box (%d / %d)"):format(code, view2, shown, wide, t.width * (t.lines or 1)))
+					expect(t.y >= 0 and t.y + 12 * (t.lines or 1) <= hgt - 52, ("boss tab (%s · %s): 「%s」 inside the page (y %d)"):format(code, view2, shown, t.y))
+				end
+				expect(n >= 20, ("boss tab (%s · %s): the page was drawn (%d texts)"):format(code, view2, n))
+				for _, bt in buttons do
+					local shown = if code == "en" then Lang.t(bt.text) else bt.text
+					expect(bt.x >= 0 and bt.x + bt.w <= w and bt.y >= 0 and bt.y + 22 <= hgt - 52, ("boss tab (%s · %s): button 「%s」 inside the page"):format(code, view2, shown))
+					expect(pixelText.Measure(bt.text, bt.font) <= bt.w - 6, ("boss tab (%s · %s): 「%s」 fits its button (%d / %d)"):format(code, view2, shown, pixelText.Measure(bt.text, bt.font), bt.w - 6))
+				end
+			end
+			view.destroy()
+		end
+		pixelText.SetTranslator(nil)
+		Lang.set("ko")
+	end
 	-- 매크로 탭의 계정 기록 · 위험 순위(2026-11-09 사용자 "계정마다 종속된 로그기록이랑 점수를 내가 계속 볼수있어야해"): 서버가 보낸 기록을 그린다 —
 	--  오류 없이 · 단추가 창 안 · 「경고」는 접속 중인 사람에게만 · 위험 순위의 줄을 누르면 그 사람의 기록
 	do
 		local now = os.time()
-		local rec = { name = "시험꾼", uid = 7, online = true, score = 85, grade = "severe", parts = { behave = 62, bait = 80, check = 50, rune = 30, blind = 0 }, bait = { 2, 10 },
-			days = { { key = "20261109", m = 120, ls = 62, rc = 40, ci = 2, cp = 1, cf = 1, bl = 0, bg = 1, bm = 4, score = 85 }, { key = "20261108", m = 300, ls = 70, rc = 0, ci = 5, cp = 2, cf = 3, bl = 2, bg = 0, bm = 9, score = 95 } },
+		local rec = { name = "시험꾼", uid = 7, online = true, score = 85, grade = "severe", parts = { behave = 62, bait = 80, check = 50, rune = 30, blind = 0, period = 100, steady = 100, hold = 100, spot = 100 }, bait = { 2, 10 },
+			proof = false, human = true, trust = true, -- (trust = 사람 확인: 단추가 「확인 거두기」(더 길다) — 2026-11-19)
+			verdict = "sanction", stopped = true, jail = { n = 12, left = 3599 }, -- (판정의 가장 긴 꼴: 제재 중 · 감옥 60분 남음 · 사냥 보상 멈춤 · 갇힘 12번 — 2026-11-19)
+			sure = { n = 20, need = 2, last = { t = now, k = "miss", n = 5000, span = 62, why = "fast" } }, -- (확정 줄의 가장 긴 꼴 — 2026-11-16 · 까닭 「너무 빠름」 = 손으로 못 내는 빠르기 2026-11-17)
+			days = { { key = "20261109", m = 120, ls = 62, rc = 40, ci = 2, cp = 1, cf = 1, bl = 0, bg = 1, bm = 4, score = 85 }, { key = "20261108", m = 300, ls = 70, rc = 0, ci = 5, cp = 2, cf = 3, bl = 2, bg = 0, bm = 9, score = 95 },
+				-- (2026-11-16 손의 분석 — 숫자가 가장 긴 날들: 하루 1440분 · 1분에 5000번)
+				{ key = "20261107", m = 1440, ls = 100, rc = 1440, ci = 120, cp = 100, cf = 20, bl = 0, bg = 100, bm = 140, rl = 20, ca = 20, br2 = 100, score = 100, kt = 720000, kz = 720000, tt = 720000, ts = 720000, tz = 720000, it = 720000, ir = 720000, ht = 720000, hr = 720000, sn = 1440, ss = 1440, pk = 5000 },
+				{ key = "20261106", m = 1440, ls = 100, rc = 1440, ci = 120, cp = 100, cf = 20, bl = 0, bg = 100, bm = 140, rl = 20, ca = 20, br2 = 100, score = 100, kt = 720000, kz = 720000, tt = 720000, ts = 720000, tz = 720000, it = 720000, ir = 720000, ht = 720000, hr = 720000, sn = 1440, ss = 1440, pk = 5000 },
+				{ key = "20261105", m = 1440, ls = 100, rc = 1440, ci = 120, cp = 100, cf = 20, bl = 0, bg = 100, bm = 140, rl = 20, ca = 20, br2 = 100, score = 100, kt = 720000, kz = 720000, tt = 720000, ts = 720000, tz = 720000, it = 720000, ir = 720000, ht = 720000, hr = 720000, sn = 1440, ss = 1440, pk = 5000 },
+				{ key = "20261104", m = 10, ls = 0, score = 0 }, { key = "20261103", m = 10, ls = 0, score = 0 } },
 			eps = { { t0 = now - 3600, t1 = now - 600, map = "hunt", peak = 96, how = { loop = { seq = "s:ax_slam|pick|s:ax_slam|hop|potion", lap = 4, laps = 48, cv = 1, cover = 100 }, route = { n = 6, lap = 4.2, laps = 26, cv = 0, cover = 98 }, sim = 99 } },
 				{ t0 = now - 90000, t1 = now - 86000, map = "nope", peak = 60 } },
 			warns = { { t = now - 86400, s = 85, by = "auto", before = 80, after = 12 }, { t = now - 600, s = 90, by = "admin" } } }
@@ -452,7 +624,7 @@ do
 			if what == "macroFind" or what == "macroWarn" then
 				return { ok = true, msg = "ok", record = rec }
 			elseif what == "macroTop" then
-				return { ok = true, msg = "ok", top = { { uid = 7, name = "시험꾼", score = 85 }, { uid = 8, name = "둘째", score = 40 } } }
+				return { ok = true, msg = "ok", top = { { uid = 7, name = "시험꾼", score = 85, v = "sanction", at = now }, { uid = 8, name = "둘째", score = 40, v = "old", at = now } } } -- (v = 판정 — 2026-11-19)
 			end
 			return { ok = true, msg = "ok", rows = {}, log = {} }
 		end }, w, hgt)
@@ -475,6 +647,38 @@ do
 		expect(press("기록"), "매크로 탭: 「기록」 단추")
 		expect(table.find(asked, "macroFind") ~= nil, "「기록」 = 서버에 그 계정의 기록을 묻는다")
 		inside("계정 기록")
+		-- 기록의 글이 창 안에 든다(2026-11-16 — 손의 분석을 더하며 아래 칸을 셋으로 나눴다): 줄마다의 폭 · 맨 아래 줄의 높이
+		local function fits(what: string)
+			local days = 0
+			for _, tx in texts do
+				local n = 0
+				for part in string.gmatch(tx.text, "[^\n]+") do
+					n += 1
+					local wid = pixelText.Measure(part, "small")
+					local wrap = if string.find(tx.text, "\n", 1, true) then 1 else tx.lines -- (줄을 나누지 않은 글은 폭에서 저절로 줄이 바뀐다 — 줄 수만큼)
+					expect(wid <= tx.width * wrap, ("%s: 글이 폭에 든다(%d > %d) 「%s」"):format(what, wid, tx.width * wrap, part))
+				end
+				expect(n <= tx.lines, ("%s: 줄 수(%d > %d) 「%s」"):format(what, n, tx.lines, tx.text))
+				expect(tx.y + 14 * tx.lines <= hgt - 52, ("%s: 글이 창의 속 안이다(아래 %d > %d) 「%s」"):format(what, tx.y + 14 * tx.lines, hgt - 52, tx.text))
+				if string.find(tx.text, "^%d%d%-%d%d · ") then
+					days += 1
+				end
+			end
+			return days
+		end
+		expect(fits("기록 · 날마다") >= 4, "날마다: 적어도 4일이 보인다")
+		expect(press("손의 기록"), "기록의 아래 칸 「손의 기록」")
+		inside("기록 · 손의 기록")
+		expect(fits("기록 · 손의 기록") >= 3, "손의 기록: 적어도 3일이 보인다")
+		local seen = false
+		for _, tx in texts do
+			seen = seen or string.find(tx.text, "가장 빠른 분 5000번", 1, true) ~= nil
+		end
+		expect(seen, "손의 기록: 한 단추를 1분에 가장 많이 누른 수")
+		expect(press("구간 · 경고"), "기록의 아래 칸 「구간 · 경고」")
+		inside("기록 · 구간 · 경고")
+		fits("기록 · 구간 · 경고")
+		expect(press("날마다"), "기록의 아래 칸 「날마다」로 돌아온다")
 		expect(press("경고"), "기록에는 「경고」 단추")
 		expect(table.find(asked, "macroAct") ~= nil, "「경고」 = 서버에 바로 하는 조치(macroAct — 2026-11-12: 어느 서버에 있든)")
 		rec.online = false
@@ -557,8 +761,13 @@ do
 	-- 문으로 옮겼을 때도 화면이 열릴 때까지 보호한다(첫 기술이 와도 열린 것으로 친다)
 	expect(ask("goto", "r1a1").ok, "마을 어귀로")
 	expect(h.invuln >= 10, "옮긴 뒤의 긴 보호")
+	-- (2026-11-19 검토: 옮긴 직후 — LOAD_STALE 2초 안 — 에 온 기술은 옮겨지기 전에 떠난 것일 수 있다: 그것으로는 긴 보호를 끝내지 않는다. 조금 지난 뒤의 기술은 그 전처럼)
 	handlers.Skill(pAdmin, "ax_slam", 1, h.x, h.y, 1)
-	expect(h.invuln <= COMBAT.rules.arrive, "기술을 쓰면(화면이 열렸다) 긴 보호가 끝난다 " .. h.invuln)
+	expect(h.invuln >= 10, "옮긴 직후에 온 기술은 긴 보호를 끝내지 않는다 " .. h.invuln)
+	World.now += 2.5
+	sAdmin.skill = nil
+	handlers.Skill(pAdmin, "ax_slam", 1, h.x, h.y, 1)
+	expect(h.invuln <= COMBAT.rules.arrive, "조금 뒤에 기술을 쓰면(화면이 열렸다) 긴 보호가 끝난다 " .. h.invuln)
 	-- (다) 모든 장면: 관리로 옮긴 뒤 걸어서(한 번의 보고에 가로 60점 · 세로 120점까지) 문마다 가서 지난다
 	local count = 0
 	for key, sc in SCENES.scenes do
@@ -646,6 +855,46 @@ do
 	expect(not c.mounts.mount_deer_gold and not c.mounts.mount_deer_silver and not c.mounts.mount_deer_bronze, "셋 다 빠졌다")
 	expect(c.mount == false or c.mount == nil, "고른 탈것이 순위 사슴이었으면 고르지 않은 것으로")
 	expect(handlers.Admin(pAdmin, "rankMounts", "모름").ok == false, "모르는 일은 하지 않는다")
+end
+-- ---- 각성기 배우기(2026-11-15 사용자 "각성퀘스트를 어떻게 마친것으로하는데?") — 관리 창 「성장 → 각성기 → 퀘스트 끝내고 배우기」 ----
+do
+	local Aw = req("ReplicatedStorage/shared/lune/sim/awaken")
+	local Quick = req("ReplicatedStorage/shared/lune/ui/quick")
+	expect(ask("level", 30).ok, "(Lv.30에서 시작)")
+	local id = Aw.idOf(h.class)
+	h.quests[Aw.QUEST] = nil
+	h.skills[id] = nil
+	for _, slots in { h.slots, h.tslots } do
+		local i = Quick.find(slots, id)
+		if i then
+			slots[i] = false
+		end
+	end
+	table.clear(sent)
+	local r = ask("awaken")
+	expect(r and r.ok and typeof(r.msg) == "string" and string.find(r.msg, "계승의 시련", 1, true) ~= nil, "각성 퀘스트를 끝낸 것으로 했다고 알린다")
+	expect(h.quests[Aw.QUEST] and h.quests[Aw.QUEST].done, "각성 퀘스트(계승의 시련)를 끝낸 것으로")
+	local q = req("ReplicatedStorage/shared/lune/sim/quests").def(Aw.QUEST)
+	expect(q.after and h.quests[q.after] and h.quests[q.after].done, "그 앞의 메인(끝 소절)도 끝낸 것으로")
+	expect(h.level >= Aw.LV and h.job == 4, "레벨 150 · 4차로")
+	eq(h.skills[id], 1, "각성기를 배웠다")
+	expect(Quick.find(h.slots, id) ~= nil, "PC 퀵슬롯의 빈 칸에 놓였다")
+	expect(Quick.find(h.tslots, id) ~= nil, "폰의 칸에도 놓였다")
+	local selfSent = false
+	for _, e in sent do
+		if e.name == "Self" and e.player == pAdmin then
+			selfSent = true
+		end
+	end
+	expect(selfSent, "화면에 내 상태(칸)를 보낸다")
+	local n = 0
+	ask("awaken")
+	for _, what in h.slots do
+		if what == id then
+			n += 1
+		end
+	end
+	eq(n, 1, "또 눌러도 칸에 하나만")
 end
 -- ---- 「모든 계정」은 모든 계정을 쪽마다(2026-11-13 사용자 "관리 탭에서 모든계정 누르면 왜 모든계정이 안나오고 11명만나와?") ----
 --  전에는 종합 30 넘는 계정만 순위판에 적고(record.board.min) 50줄만 읽었다 — 이제 모든 계정을 적고(min 0) · 쪽마다 12줄

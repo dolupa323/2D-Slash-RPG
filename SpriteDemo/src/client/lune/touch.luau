@@ -34,7 +34,7 @@ local PIC = 24 -- 그림 한 장(화면 틀의 점)
 local STICK = { walk = 0.35, side = 70, ud = 40 }
 local HOLD_FIRST, HOLD_NEXT = 0.3, 0.12 -- 공격 스킬을 누르고 있을 때: 처음 다시 누르기까지 · 그 뒤의 간격(초)
 local DRAG = Quick.DATA.drag -- 이만큼 움직이면 끌기로 본다(화면 틀의 점)
-local ACT_WORDS = { rune = "룬 해방", pickup = "줍기", portal = "들어가기", npc = "말 걸기", spot = "살펴보기", vista = "둘러보기", chest = "상자 열기" } -- spot = 맵에 놓인 것 앞(퀘스트의 자리) · vista = 경관의 자리(성의 테라스 — 2026-10-18) · chest = 보상의 방의 상자(2026-10-28)
+local ACT_WORDS = { rune = "룬 해방", pickup = "줍기", portal = "들어가기", npc = "말 걸기", spot = "살펴보기", vista = "둘러보기", chest = "상자 열기", snow = "눈 줍기" } -- snow = 마을 눈싸움(2026-11-28) -- spot = 맵에 놓인 것 앞(퀘스트의 자리) · vista = 경관의 자리(성의 테라스 — 2026-10-18) · chest = 보상의 방의 상자(2026-10-28)
 
 local Touch = {}
 Touch.STICK = STICK -- (시험이 본다)
@@ -59,6 +59,7 @@ local buttons = {} -- 누르는 단추들 { t, frame, stroke, hit, … }
 local slotButtons = {} -- [칸] = 단추
 local chatPart = { dot = nil :: Frame?, button = nil :: Frame?, hidden = false } -- 「채팅」 단추와 그 점 · 판이 열려 숨겨 둔 채인가(2026-11-06)
 local menuDot: Frame? = nil -- 「메뉴」 단추 오른쪽 위의 노란 점(받을 출석 · 업적이 있다 — 2026-10-15)
+local pagePart = { label = nil :: any, page = 1, pages = Quick.PAGES } -- 「페이지」 단추의 글(「1/3」 — 2026-11-25)
 local pad = nil -- 조이스틱 { frame, knob, radius }
 local chooser: Frame? = nil -- 놓을 것의 목록
 local selected: number? = nil -- 배치 중에 고른 칸
@@ -164,6 +165,31 @@ local function paintSlot(b)
 	else
 		b.count:show(false)
 	end
+	-- 둘레의 점 고리(무니 — 지금 모드가 아닌 쪽 얼굴의 다시 쓰기 · Touch.setRing)
+	local rg = if what then (state.rings or {})[what] else nil
+	local lit = if rg and rg.k > 0 then math.ceil(rg.k * 16) else 0
+	if lit > 0 and not b.ring then
+		b.ring = {}
+		for i = 1, 16 do
+			local d = Instance.new("Frame")
+			d.Name = "Ring"
+			d.BorderSizePixel = 0
+			d.Size = UDim2.fromOffset(3, 3)
+			d.ZIndex = 8
+			d.Visible = false
+			local a = (i - 1) / 16 * math.pi * 2 - math.pi / 2 -- 위에서 시계 방향
+			local r = b.size / 2 - 2
+			d.Position = UDim2.fromOffset(math.floor(b.size / 2 + math.cos(a) * r - 1.5 + 0.5), math.floor(b.size / 2 + math.sin(a) * r - 1.5 + 0.5))
+			d.Parent = b.frame
+			b.ring[i] = d
+		end
+	end
+	for i, d in b.ring or {} do
+		d.Visible = i <= lit
+		if rg then
+			d.BackgroundColor3 = rg.color
+		end
+	end
 	local cd = if what and (not Quick.item(what) or Quick.isPotion(what)) then state.cds[what] else nil -- (물약도 다시 마시기까지 — 2026-10-27 3초)
 	local remain = if cd then cd.remain else 0
 	b.veil.Visible = remain > 0
@@ -214,7 +240,8 @@ local function openChooser()
 	local list = opts.choices() -- { { what, name } … } — 물약 · 배운(쓸 수 있는) 스킬 · 가진 펫 · 탈것
 	-- 판은 왼쪽 위 · 화면에 들어가는 만큼만 길어지고 넘치는 줄은 밀어서 본다(2026-10-21 점검 — Layout.touchChooser). 왼쪽 아래의 칸 단추(처음에는 상호작용)는 덮지 않는다(그 위에서 끝난다)
 	local K = Layout.TOUCHCHOOSER
-	local m = Layout.touchChooserFit(#list, Stage.uiH, Stage.insetTop, UI.touch, Stage.ratio) -- 칸 단추(왼쪽 아래의 상호작용 …)를 덮지 않게 그 위에서 끝난다(2026-10-21)
+	local nameLines = if require(game:GetService("ReplicatedStorage").shared.lune.lang).code == "en" then 3 else 2 -- 영문의 이름은 세 줄까지(2026-11-24)
+	local m = Layout.touchChooserFit(#list, Stage.uiH, Stage.insetTop, UI.touch, Stage.ratio, nameLines) -- 칸 단추(왼쪽 아래의 상호작용 …)를 덮지 않게 그 위에서 끝난다(2026-10-21)
 	local cols, cell, gap, pad0 = K.cols, K.cell, K.gap, K.pad
 	local w, h = m.w, m.h
 	local holder = Stage.place(Stage.ui, "TouchChooser", "tl", K.x, K.top, w, h)
@@ -227,7 +254,9 @@ local function openChooser()
 	hold.ZIndex = 1
 	hold.Parent = panel
 	local title = if selected then "밝게 뜬 단추에 놓을 것을 고르세요" else "바꿀 단추를 누르세요 · 끌면 자리를 바꿉니다"
-	Ui.text(panel, title, pad0, 10, w - pad0 * 2, { font = "body", color = if selected then C.accent else C.text })
+	-- (2026-11-24: 본문 글씨로 한 줄(244점)에 안 들면 작은 글씨 — 한국어 「바꿀 단추를 누르세요 · 끌면 자리를 바꿉니다」도 끝이 「바꿉…」으로 잘리고 있었다)
+	local titleFont = if Ui.measure(title, "body") <= w - pad0 * 2 then "body" else "small"
+	Ui.text(panel, title, pad0, if titleFont == "body" then 10 else 11, w - pad0 * 2, { font = titleFont, color = if selected then C.accent else C.text })
 	local scroll = Ui.scroll(panel, 0, K.titleH, w, m.viewH, m.contentH, K.bar)
 	scroll.Name = "List"
 	scroll.ZIndex = 2
@@ -246,7 +275,7 @@ local function openChooser()
 			pic.ZIndex = 2
 		end
 		local placed = Quick.find(state.slots, item.what) ~= nil
-		Ui.text(scroll, item.name, x - 3, y + cell + 2, cell + 6, { align = "center", color = if placed then C.accent else C.text, outline = true, lines = 2 }) -- 이미 어느 단추에 놓여 있는 것은 민트 · 긴 이름(「목도리 달토끼」)은 두 줄
+		Ui.text(scroll, item.name, x - 3, y + cell + 2, cell + 6, { align = "center", color = if placed then C.accent else C.text, outline = true, lines = nameLines }) -- 이미 어느 단추에 놓여 있는 것은 민트 · 긴 이름(「목도리 달토끼」)은 두 줄
 		local hit = Ui.hit(slot.frame)
 		hit.Activated:Connect(function()
 			if selected then
@@ -468,6 +497,10 @@ local function makeAct(t)
 		dot.ZIndex = 12
 		dot.Visible = false
 		menuDot = dot
+	elseif t.act == "page" then
+		-- 「페이지」(2026-11-25 사용자 "메이플 스토리 m 처럼 페이지 넘겨서"): 지금 쪽 / 쪽 수 — 누르면 다음 쪽(boot의 state.touchFlip)
+		b.label = Ui.text(b.mid, ("%d/%d"):format(pagePart.page, pagePart.pages), -30, -6, 60, { align = "center", outline = true, z = 3 })
+		pagePart.label = b.label
 	elseif t.act == "chat" then
 		b.label = Ui.text(b.mid, "채팅", -40, -7, 80, { font = "body", align = "center", outline = true })
 		local dot = Ui.box(b.mid, math.floor(t.w / 2) - 8, -math.floor(t.h / 2) + 2, 6, 6, Ui.COLOR.ink)
@@ -484,21 +517,34 @@ local function makeAct(t)
 		if not isPress(input) or finger then
 			return
 		end
-		if Touch.arranging then
-			Touch.arrange(false) -- 다른 단추를 누르면 배치를 끝낸다
+		if Touch.arranging and t.act ~= "page" then
+			Touch.arrange(false) -- 다른 단추를 누르면 배치를 끝낸다(「페이지」는 아니다 — 배치 중에 넘기면 그 쪽을 배치한다: 2026-11-25)
 		end
 		finger = input
+		b.tapFinger = input -- (seen by the missed-release sweep below - 2026-11-19 phone review)
 		b.down = true
 		paintButton(b)
 		if t.act == "menu" then
 			opts.onMenu()
 		elseif t.act == "chat" and opts.onChat then
 			opts.onChat()
+		elseif t.act == "page" and opts.onPage then
+			-- 누르고 있던 칸 단추는 놓는다(쪽이 바뀌면 그 단추의 스킬이 바뀐다 — 앞 쪽의 스킬을 이어 쓰지 않게)
+			for i in held do
+				Input.release("tslot:" .. i)
+				local sb = slotButtons[i]
+				if sb then
+					sb.down = false
+				end
+			end
+			table.clear(held)
+			opts.onPage()
 		end
 	end)
 	b.release = function(input: InputObject)
 		if finger and sameFinger(input, finger) then
 			finger = nil
+			b.tapFinger = nil
 			b.down = false
 			paintButton(b)
 		end
@@ -625,6 +671,9 @@ local function build()
 	end
 	for _, t0 in UI.touch do
 		local t = t0
+		if t0.act == "page" and Quick.PAGES <= 1 then
+			continue -- 쪽이 하나면 「페이지」 단추를 두지 않는다
+		end
 		local o = t0.slot and old[t0.slot]
 		if o then
 			t = table.clone(t0)
@@ -691,6 +740,15 @@ function Touch.frameOf(name: string, arg: number?): GuiObject?
 	return nil
 end
 
+-- 지금 쪽 · 쪽 수(2026-11-25 — 「페이지」 단추의 글). 쪽이 하나뿐이면 단추가 없다(공방 basics.js TOUCHSKILL.pages)
+function Touch.setPage(page: number, pages: number)
+	pagePart.page, pagePart.pages = page, pages
+	if pagePart.label then
+		pagePart.label:set(("%d/%d"):format(page, pages))
+		pagePart.label:color(if page == 1 then C.text else C.accent) -- 1쪽이 아니면 민트(지금 다른 쪽을 보고 있다)
+	end
+end
+
 function Touch.setSlots(slots)
 	state.slots = slots or {}
 	if root then
@@ -710,13 +768,29 @@ function Touch.setCooldown(id: string, remain: number, total: number)
 		state.cds[id] = cd
 	end
 	cd.remain = remain
-	local shown = if remain <= 0 then "" elseif remain >= 1 then tostring(math.ceil(remain)) else ("%.1f"):format(remain)
+	local shown = if remain <= 0 then "" elseif remain >= 10000 then "-" elseif remain >= 1 then tostring(math.ceil(remain)) else ("%.1f"):format(remain) -- (잠김 = 보스와의 싸움에서 쓴 각성기 — 2026-11-14)
 	if shown ~= cd.shown then
 		cd.shown = shown
 		local i = Quick.find(state.slots, id)
 		if i and slotButtons[i] then
 			paintSlot(slotButtons[i])
 		end
+	end
+end
+
+-- 칸 단추 둘레의 점 고리(무니 — 지금 모드가 아닌 쪽 얼굴의 다시 쓰기 · 2026-11-25 사용자 "검상태이면 검스킬들은 원래대로 쿨타임표기가되고, 그 검스킬에 해당되는 가호스킬의 쿨타임은 주변테두리에 민트색 쿨타임이 돌게 … pc, 모바일 전부"): 위에서 시계 방향 16점 가운데 남은 시간만큼 켠다
+function Touch.setRing(id: string, remain: number, total: number, color: Color3)
+	state.rings = state.rings or {}
+	local k = if remain > 0 and total > 0 then math.clamp(remain / total, 0, 1) else 0
+	local lit = math.ceil(k * 16)
+	local old = state.rings[id]
+	if old and math.ceil(old.k * 16) == lit and old.color == color then
+		return
+	end
+	state.rings[id] = { k = k, color = color }
+	local i = Quick.find(state.slots, id)
+	if i and slotButtons[i] then
+		paintSlot(slotButtons[i])
 	end
 end
 
@@ -787,9 +861,10 @@ function Touch.setAct(kind: string?)
 	end
 end
 
+Touch.Z, Touch.Z_PICK = 120, 154 -- 손가락 단추의 층: 보통(HUD 100 위 · 창 150 아래) · 놓을 것을 고른 동안(창 위 · 아이템 상세 156 아래)
 function Touch.init(options)
 	opts = options
-	root = Stage.group(Stage.ui, "Touch", 120)
+	root = Stage.group(Stage.ui, "Touch", Touch.Z)
 	root.Visible = false
 	Touch.root = root
 	build()
@@ -812,6 +887,9 @@ function Touch.init(options)
 	Hud.touchSlotAt = Touch.slotAt
 	Hud.touchPick = function(on: boolean)
 		state.pick = on
+		-- 놓을 것을 고른 동안에는 손가락 단추가 창(층 150) 위로 올라온다(2026-11-19 폰 검토): 스킬 창이 오른쪽 아래의 단추들을 덮어, 「놓을 단추」가 보이지 않는 채 창 너머로 눌러야 했다
+		--  (창이 이제 빈 곳의 누름을 받으므로 — ui/windows.luau의 Shield — 올리지 않으면 덮인 단추에는 놓을 수 없다)
+		root.ZIndex = if on and Touch.on then Touch.Z_PICK else Touch.Z
 		if Touch.hint then
 			Touch.hint:show(on and Touch.on)
 		end
@@ -917,6 +995,10 @@ function Touch.init(options)
 		for _, b in buttons do
 			if b.actFinger and b.release and lifted(b.actFinger.input) then
 				b.release(b.actFinger.input)
+			end
+			-- the menu / chat buttons keep their finger in a local: a missed release left them pressed, and a pressed button ignores every later tap (2026-11-19 phone review)
+			if b.tapFinger and b.release and lifted(b.tapFinger) then
+				b.release(b.tapFinger)
 			end
 		end
 		for i, h in held do

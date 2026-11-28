@@ -64,3 +64,67 @@ for _, key in { "hint", "done" } do
 	local t = string.gsub(D.words[key], "{n}", tostring(D.idle))
 	expect(utf8.len(t) * 9 <= D.w - D.pad * 2, ("안내 「%s」이 판의 폭(%d) 안에 든다"):format(t, D.w - D.pad * 2))
 end
+
+-- ---- 길드 보스의 방 「수호목의 빈터」(2026-11-24 저녁 — scene.gboss): 같은 판 · 제목 = 방의 이름 · 멈추지 않는다 · 첫 타부터 time초 · 그 뒤의 타는 세지 않는다 ----
+do
+	local GB = req("ReplicatedStorage/shared/lune/data/guildwar.generated")
+	local T, WAIT = GB.boss.time, GB.boss.wait
+	local root, resetFrame = nil, nil
+	Meter.show(false)
+	Meter.show(true, true, 1000)
+	local function has(s)
+		for _, it in texts do
+			if it.text == s then
+				return true
+			end
+		end
+		return false
+	end
+	expect(has(GB.words.runHead), "제목이 방의 이름으로 바뀐다")
+	Meter.paint(1001, true)
+	expect(has((string.gsub(GB.words.runWait, "{n}", tostring(T)))), "치기 전: 「첫 타격부터 60초를 잰다」")
+	Meter.add(600, 1005)
+	Meter.add(1200, 1010)
+	local s1 = Meter.stats(1010)
+	expect(s1.total == 1800 and s1.time == 5 and s1.top == 1200, "첫 타부터 잰다")
+	Meter.paint(1010 + D.idle + 20, true)
+	expect(not Meter.stats(1010 + D.idle + 20).stopped, "치지 않아도 멈추지 않는다(시간은 서버가 잰다)")
+	expect(has((string.gsub(GB.words.runLeft, "{n}", tostring(T - (5 + D.idle + 20))))), "남은 시간")
+	-- (2026-11-24 밤) 시간 제한은 제목 줄에도 — 「남은 시간 30초」
+	local goCount = 0
+	for _, it in texts do
+		if it.text == (string.gsub(GB.words.runGo, "{n}", tostring(T - (5 + D.idle + 20)))) then
+			goCount += 1
+		end
+	end
+	expect(goCount >= 1 and not has(GB.words.runHead), "재는 동안 제목 줄이 남은 시간으로 바뀐다")
+	Meter.add(400, 1005 + T - 0.5)
+	eq(Meter.stats(1005 + T).total, 2200, "끝나기 전의 타는 센다")
+	Meter.add(9999, 1005 + T + 0.1)
+	eq(Meter.stats(1005 + T + 5).total, 2200, "시간이 끝난 뒤의 타는 세지 않는다")
+	eq(Meter.stats(1005 + T + 5).time, T, "잰 시간은 time초에서 선다")
+	Meter.paint(1005 + T + 1, true)
+	local Format = req("ReplicatedStorage/shared/lune/ui/format")
+	expect(has((string.gsub(GB.words.runBest, "{n}", Format.short(math.floor(2200 / T))))), "끝나면 이번 주 기록(누적 ÷ time)")
+	expect(has(GB.words.runEnd), "끝나면 제목 줄이 「측정 끝」")
+	-- 치지 않아도 wait초 뒤부터 시계가 간다(서버와 같다)
+	Meter.show(false)
+	Meter.show(true, true, 2000)
+	Meter.paint(2000 + WAIT - 1, true)
+	eq(Meter.stats(2000 + WAIT - 1).time, 0, "wait초 전에는 시계가 서 있다")
+	Meter.paint(2000 + WAIT + 10, true)
+	eq(Meter.stats(2000 + WAIT + 10).time, 10, "wait초가 지나면 치지 않아도 시계가 간다")
+	-- 연무장으로 가면 전처럼
+	Meter.show(false)
+	Meter.show(true)
+	expect(has(D.words.title), "연무장에서는 제목이 「피해 측정」으로 돌아온다")
+	Meter.add(100, 3000)
+	Meter.paint(3000 + D.idle + 0.1, true)
+	expect(Meter.stats(3100).stopped, "연무장에서는 전처럼 멈춘다")
+	Meter.show(false)
+	-- 글이 판의 폭에 든다
+	for _, t in { (string.gsub(GB.words.runWait, "{n}", tostring(T))), (string.gsub(GB.words.runLeft, "{n}", tostring(T))), (string.gsub(GB.words.runBest, "{n}", "123.4억")), GB.words.runHead } do
+		expect(utf8.len(t) * 9 <= D.w - D.pad * 2, ("글 「%s」이 판의 폭(%d) 안에 든다"):format(t, D.w - D.pad * 2))
+	end
+	expect(Meter.PARTY_RIGHT >= 146 + 8, "판은 파티 칸의 오른쪽에서 시작한다")
+end

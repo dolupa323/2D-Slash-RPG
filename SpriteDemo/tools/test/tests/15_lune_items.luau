@@ -792,7 +792,7 @@ do
 			expect(width(ask) <= L.detailInner(), ("묻는 글 %s(폭 %d)이 판의 속(%d)에 들어간다"):format(ask, width(ask), L.detailInner()))
 			expect(widthBody(pair[2]) <= two - 6, "하는 단추의 글 " .. pair[2])
 		end
-		eq(kinds, 10, "수를 고르는 일: 사기(2026-10-21 수량 창) · 버리기 · 맡기기 · 찾기 · 팔기 · 나누기 · 장비 팔기 · 분해(2026-10-18 — 분해도 한 번 묻는다) · 물약 · 귀환 주문서 분해(2026-10-27) · 윤슬 조각의 재설정(2026-11-07)")
+		eq(kinds, 11, "수를 고르는 일: 사기(2026-10-21 수량 창) · 버리기 · 맡기기 · 찾기 · 팔기 · 나누기 · 장비 팔기 · 분해(2026-10-18 — 분해도 한 번 묻는다) · 물약 · 귀환 주문서 분해(2026-10-27) · 윤슬 조각의 재설정(2026-11-07) · 17성 강화권(2026-11-24)")
 		expect(widthBody(WD.askNo) <= two - 6, "그만두는 단추의 글")
 		expect(widthBody(WD.sort) <= L.STORE.sortW - 6, "창고의 정렬 단추의 글")
 		expect(width(WD.shopHint) <= SHOP.w - SHOP.hintX, "상점의 안내 글(끌어다 놓으면 판다)이 달돈 · 달가루의 오른쪽에 들어간다")
@@ -1383,13 +1383,14 @@ do
 		return { Name = name or "Frame", Visible = true }
 	end
 	local any = setmetatable({}, { __index = function() return "c" end })
-	MOCK("Client/lune/stage", { ratio = 1 })
+	MOCK("Client/lune/stage", { ratio = 1, touchLike = function() return false end })
 	MOCK("Client/lune/ui/ui", {
 		COLOR = any,
 		M = L.M,
 		cellSize = function() return 50 end,
 		group = function(_, _, _, _, _, name) return frame(name) end,
 		scroll = function(_, _, _, _, h, contentH) local f = frame("Scroll"); f.h, f.contentH = h, contentH; return f end, -- 상점의 목록(2026-10-18 — 물건이 줄보다 많으면 스크롤한다)
+		hit = function() return { Activated = { Connect = function() end } } end, -- (shop goods info zone - 2026-11-19)
 		line = function() return frame("Line") end,
 		tab = function(_, text, _, _, onClick)
 			tabClicks[text] = onClick
@@ -1434,7 +1435,7 @@ do
 		function item.set() end
 		return item
 	end })
-	MOCK("Client/lune/ui/itemDetail", {})
+	MOCK("Client/lune/ui/itemDetail", { hide = function() end, show = function() end, pinned = function() return nil end })
 	MOCK("Client/lune/ui/windows", {})
 	local ShopWindow = req("Client/lune/ui/shopWindow")
 	local ItemCell = req("Client/lune/ui/itemCell")
@@ -1658,7 +1659,11 @@ do
 		elseif e.kind == "text" then
 			return e.x, e.y, e.x + (if e.many then e.w else pixelText.Measure(e.value, e.font)), e.y + e.h
 		end
-		return e.x, e.y, e.x + e.w, e.y + e.h
+		local x, y = e.x, e.y
+		if e.frame and e.frame.Position then -- (자리를 옮기는 단추 — 퀘스트 창의 길찾기는 「포기」가 보이면 그 왼쪽으로: 2026-11-28)
+			x, y = e.frame.Position.X.Offset, e.frame.Position.Y.Offset
+		end
+		return x, y, x + e.w, y + e.h
 	end
 	local function shownOf(e)
 		if e.kind == "text" then
@@ -1787,6 +1792,81 @@ do
 				tidy(body, qw, ("퀘스트 창(%s · %s Lv.%d)"):format(name, class, level))
 			end
 		end
+	end
+
+	-- 3) 길찾기 단추 · 받는 곳 / 돌려줄 곳(2026-11-28 — 플레이어 글 「길치를 위한 개선책」:
+	--    "가능한 퀘스트 리스트에서 퀘스트 발견하면 마을에 있는 집인데 다른데까지 막 가는 일이 좀 많이 허다합니다")
+	do
+		local NPCS = {}
+		for _, d in QD.list do
+			NPCS[d.giver] = d.giver
+		end
+		-- 모든 퀘스트: 받는 곳 · 돌려줄 곳의 글이 창의 폭(작은 글씨 한 줄)에 든다 — 집 안이면 「마을 「집」」이라 길어졌다
+		local houses = 0
+		for _, d in QD.list do
+			if d.playable then
+				local gt = QuestWindow.giverText(d, { [d.giver] = "그믐 사제" }) -- (가장 긴 축의 이름으로)
+				expect(pixelText.Measure(gt, "small") <= QuestWindow.W, ("받는 곳이 창의 폭에 든다 %s — %s"):format(d.id, gt))
+				local bt = QuestWindow.backText(d)
+				expect(pixelText.Measure(bt, "small") <= QuestWindow.W, ("돌려줄 곳이 창의 폭에 든다 %s — %s"):format(d.id, bt))
+				if string.find(gt, "」$") then
+					houses += 1
+				end
+			end
+		end
+		expect(houses > 0, "집 안에서 주는 퀘스트를 보았다 " .. houses)
+		-- 창: 「시작 가능」에서 고른 퀘스트의 길찾기 — 누르면 그 퀘스트로 켜고(ctx.setNavi), 켜져 있으면 「길찾기 끄기」
+		local book = Hero.new(921, "axion").quests
+		local navi, sent = nil, {}
+		table.clear(made)
+		table.clear(tabClicks)
+		local body = frame("Body")
+		local view = QuestWindow.build(body, {
+			quests = function() return book end,
+			me = function() return { level = 1, class = "axion" } end,
+			npcNames = function() return {} end,
+			send = function() end,
+			navi = function() return navi end,
+			setNavi = function(key) table.insert(sent, key); navi = if navi == key then nil else key end,
+		}, qw, qh)
+		local function naviBtn()
+			for _, e in made do
+				if e.kind == "button" and e.frame.Name == "Navi" then
+					return e
+				end
+			end
+			return nil
+		end
+		tabClicks[QuestWindow.TABS[2]]()
+		view.refresh()
+		local first = QuestWindow.listOf(2, book, 1)[1]
+		local nb = naviBtn()
+		expect(first ~= nil and nb ~= nil and nb.frame.Visible and nb.value == QuestWindow.NAVI_ON, "시작 가능: 고른 퀘스트에 「길찾기」가 보인다")
+		nb.click()
+		expect(sent[1] == first and navi == first, "「길찾기」를 누르면 그 퀘스트로 길찾기를 켠다")
+		expect(nb.value == QuestWindow.NAVI_OFF, "켜져 있으면 「길찾기 끄기」")
+		tidy(body, qw, "퀘스트 창(시작 가능 · 길찾기 켬)")
+		nb.click()
+		expect(navi == nil and nb.value == QuestWindow.NAVI_ON, "다시 누르면 끈다")
+		-- 완료 탭에는 없다
+		tabClicks[QuestWindow.TABS[3]]()
+		view.refresh()
+		expect(not nb.frame.Visible, "완료 탭에는 길찾기가 없다")
+		-- 진행 중 · 다 한 퀘스트: 돌려줄 곳(집 안이면 마을과 집) · 길찾기
+		Quests.accept(book, first and Quests.def(first).lv or 1, first)
+		local d1 = Quests.def(first)
+		for k, st in d1.steps do
+			book[first].c[k] = st.n
+		end
+		tabClicks[QuestWindow.TABS[1]]()
+		view.refresh()
+		local backShown = false
+		for _, e in made do
+			backShown = backShown or (e.kind == "text" and e.value == QuestWindow.backText(d1) and e.value ~= "")
+		end
+		expect(backShown, "다 한 퀘스트: 「돌려줄 곳: …」 — " .. QuestWindow.backText(d1))
+		expect(nb.frame.Visible, "진행 중에도 길찾기")
+		tidy(body, qw, "퀘스트 창(진행 중 · 다 함)")
 	end
 
 	-- (강화 창은 2026-10-15에 대장장이 창으로 다시 지었다 — 화면 검사는 53_lune_smith.luau)

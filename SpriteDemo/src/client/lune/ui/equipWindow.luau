@@ -164,18 +164,33 @@ function EquipWindow.build(body: Frame, ctx, w: number, _h: number)
 		-- 윤슬 조각(2026-11-07 — 낀 장비의 추가 옵션도 다시 굴린다): 「옵션 재설정」은 한 번 묻는다 · 「확률 보기」
 		local BagWindow = require(script.Parent.bagWindow)
 		local askReroll = ui.equipAsk == it.id
+		local askTicket = ui.equipTicket == it.id -- 17성 강화권을 쓸지 묻는 중(2026-11-24)
+		local ticket = BagWindow.ticketOf(bag, it)
 		local spec = {
-			key = table.concat({ "equip", it.id, it.q, it.star, tostring(it.broken), me.level, ui.service or "-", BagWindow.exKey(it), Bag.countIn(bag, BagWindow.TOOL or ""), tostring(askReroll) }, "|"),
+			key = table.concat({ "equip", it.id, it.q, it.star, tostring(it.broken), me.level, ui.service or "-", BagWindow.exKey(it), Bag.countIn(bag, BagWindow.TOOL or ""), tostring(askReroll), tostring(askTicket), tostring(ticket ~= nil) }, "|"),
 			info = ItemInfo.gear(it, { level = me.level, class = me.class, spec = me.spec, equip = bag.equip }, nil, true),
 			item = it,
 			buttons = buttons,
 			onClose = function()
 				selected = nil
 				ui.equipAsk = nil
+				ui.equipTicket = nil
 				redraw()
 			end,
 		}
-		if askReroll then
+		if askTicket and ticket then
+			spec.ask = ItemDetail.ask("starTicket", nil, 1, 1, {
+				yes = function()
+					ctx.send("Item", "starTicket", it.id)
+					ui.equipTicket = nil
+					redraw()
+				end,
+				no = function()
+					ui.equipTicket = nil
+					redraw()
+				end,
+			})
+		elseif askReroll then
 			spec.ask = ItemDetail.ask("reroll", nil, 1, 1, {
 				yes = function()
 					ctx.send("Item", "reroll", it.id)
@@ -192,6 +207,12 @@ function EquipWindow.build(body: Frame, ctx, w: number, _h: number)
 				table.insert(buttons, { text = text, onClick = onClick })
 			end, function()
 				ui.equipAsk = it.id
+				redraw()
+			end)
+			BagWindow.ticketButton(bag, it, function(text, onClick)
+				table.insert(buttons, { text = text, onClick = onClick })
+			end, function()
+				ui.equipTicket = it.id
 				redraw()
 			end)
 		end

@@ -148,3 +148,74 @@ for _, code in { "ko", "en" } do
 	expect(lines <= L.DETAIL.noteLines, ("%s: 알림 「%s」이 %d줄 안에"):format(code, tr(WORDS.lockNote), L.DETAIL.noteLines))
 end
 Lang.set("ko")
+
+-- ⑧ 잠금이 조용히 풀리지 않는다(2026-11-21 사용자: "가방에서 기타탭에서 정렬누르면 잠금아이템 잠금이 풀리는버그") — 정렬 · 끌어다 합치기 · 창고를 거치기
+do
+	local Hero8 = req("ReplicatedStorage/shared/lune/sim/hero")
+	local Items8 = req("ReplicatedStorage/shared/lune/sim/items")
+	local hs = Hero8.new(8, "axion")
+	local etcId
+	for _, g in req("ReplicatedStorage/shared/lune/data/items.generated").GOODS do
+		if g.tab == "etc" and g.kind ~= "quest" and g.stack >= 10 then
+			etcId = g.id
+			break
+		end
+	end
+	expect(etcId ~= nil, "기타 탭의 겹치는 물건이 있다")
+	if etcId then
+		for i = 1, Bag.size(hs) do
+			hs.etc[i] = false
+		end
+		hs.etc[3] = { item = etcId, n = 4 }
+		hs.etc[7] = { item = etcId, n = 3 }
+		expect(Bag.lock(hs, "etc", 3, true), "기타 탭의 묶음을 잠근다")
+		expect(Bag.sort(hs, "etc"), "기타 탭 정렬")
+		local lockedN, freeN = 0, 0
+		for i = 1, Bag.size(hs) do
+			local s = hs.etc[i]
+			if s and s.item == etcId then
+				if s.lock then
+					lockedN += s.n
+				else
+					freeN += s.n
+				end
+			end
+		end
+		eq(lockedN, 4, "정렬 뒤: 잠근 4개는 잠긴 채")
+		eq(freeN, 3, "정렬 뒤: 안 잠근 3개는 그대로")
+		-- 끌어다 합치기: 잠긴 묶음(칸 1)을 안 잠긴 묶음(칸 2) 위에 → 합치지 않고 자리만 바꾼다
+		expect(hs.etc[1].lock == true and not hs.etc[2].lock, "정렬 뒤의 차례: 잠긴 것 먼저")
+		expect(Bag.move(hs, "etc", 1, 2), "잠긴 묶음을 안 잠긴 같은 물건 위에 놓는다")
+		expect(hs.etc[2].lock == true and hs.etc[2].n == 4 and not hs.etc[1].lock and hs.etc[1].n == 3, "합치지 않고 자리만 바뀐다(잠금 그대로)")
+		expect(Bag.move(hs, "etc", 1, 2) and hs.etc[1].lock == true and hs.etc[1].n == 4, "안 잠긴 것을 잠긴 것 위에 놓아도 자리만 바뀐다")
+		-- 창고에 맡겼다 찾기: 잠긴 채로
+		expect(Bag.storeIn(hs, "etc", 1), "잠긴 묶음을 창고에 맡긴다")
+		local st
+		for i = 1, Bag.storeSize(hs) do
+			if hs.store.etc[i] then
+				st = i
+			end
+		end
+		expect(st ~= nil and hs.store.etc[st].lock == true and hs.store.etc[st].n == 4, "창고에서도 잠긴 채")
+		expect(Bag.storeOut(hs, "etc", st), "창고에서 찾는다")
+		local back = 0
+		for i = 1, Bag.size(hs) do
+			local s = hs.etc[i]
+			if s and s.item == etcId and s.lock then
+				back += s.n
+			end
+		end
+		eq(back, 4, "찾은 뒤에도 잠근 4개는 잠긴 채(안 잠긴 3개에 합쳐지지 않는다)")
+		eq(Bag.countFree(hs, etcId), 3, "손을 떠날 수 있는 것은 안 잠근 3개뿐")
+		-- 저장 → 읽기
+		local again = Hero8.unpack(8, Hero8.pack(hs))
+		local kept = 0
+		for i = 1, Bag.size(again) do
+			local s = again.etc[i]
+			if s and s.item == etcId and s.lock then
+				kept += s.n
+			end
+		end
+		eq(kept, 4, "저장 → 읽기 뒤에도 잠긴 채")
+	end
+end

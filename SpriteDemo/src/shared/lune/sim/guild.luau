@@ -1,0 +1,265 @@
+-- 길드(2026-11-24 사용자: "우리 길드시스템도 도입되어야하고 길드 하우스도 만들수있게하고 , 기존 ui 나 시스템과 충돌나서 고장나는일 없어야하고") — 순수한 셈.
+--  길드의 자료는 저장소의 문서 하나다(서버가 여럿이어도 같은 길드 — server/lune/modules/guild.luau가 읽고 쓴다). 여기는 그 문서를 고치는 셈(tx…)과 보여 줄 꼴(view)만 다룬다.
+--  문서 = { v, id, name, master = 길드장의 열쇠, made, notice, house = 하우스를 연 때 | false, members = { [열쇠] = { n 이름, c 직업, l 레벨, r 직위, j 들어온 때 } }, log = { { t, k, a, b } … }, gone = 해체됐다 }
+--   사람의 열쇠 = 캐릭터마다(sim/rank.luau Rank.charKey — "c<사람>_<캐릭터>"): 길드는 계정이 아니라 캐릭터가 든다.
+--  tx…(지금의 문서, …) → 새 문서 | nil, 됐는가, 까닭: 저장소의 UpdateAsync 안에서 불린다 — 여러 번 불릴 수 있으므로 받은 문서만 보고 답한다(받은 표를 고치지 않고 새 표를 돌려준다).
+--  수(공방 js/lune/design/ui.js GUILD.rule → data/ui.generated.luau의 guild.rule): from 레벨 · cost 만드는 값 · max 사람 수 · notice 공지의 글자 수 · house 하우스의 값 · askLife 초대가 살아 있는 초
+local UI = require(script.Parent.Parent.data["ui.generated"])
+
+local Guild = {}
+Guild.DATA = UI.guild
+Guild.RULE = UI.guild.rule
+Guild.ROLES = { "master", "officer", "member" } -- 길드장 · 부길드장 · 길드원(높은 차례)
+Guild.LOG_KEEP = 50
+local RANK_OF = { master = 1, officer = 2, member = 3 }
+local W = UI.guild.why -- 안 되는 까닭의 글(공방 GUILD.why — 영문도 거기서)
+
+local function whole(v, lo: number, hi: number): boolean
+	return typeof(v) == "number" and v == math.floor(v) and v >= lo and v <= hi
+end
+
+-- 한 사람의 카드(문서에 적는 꼴): 이름 · 직업 · 레벨
+function Guild.card(name: string, class: string, level: number)
+	return { n = name, c = class, l = level }
+end
+
+-- 문서를 깊이 베낀다(tx가 받은 표를 고치지 않게)
+local function copy(doc)
+	local out = table.clone(doc)
+	out.members = {}
+	for key, m in doc.members do
+		out.members[key] = table.clone(m)
+	end
+	out.log = table.clone(doc.log or {})
+	return out
+end
+
+local function note(doc, at: number, kind: string, a: any, b: any)
+	table.insert(doc.log, { t = at, k = kind, a = a or false, b = b or false })
+	while #doc.log > Guild.LOG_KEEP do
+		table.remove(doc.log, 1)
+	end
+end
+
+-- 저장소에서 읽은 문서가 말이 되는가(아니면 nil — 깨진 문서로는 아무것도 하지 않는다)
+function Guild.clean(doc)
+	if typeof(doc) ~= "table" or typeof(doc.id) ~= "string" or typeof(doc.name) ~= "string" or typeof(doc.members) ~= "table" then
+		return nil
+	end
+	if doc.gone == true then
+		return nil
+	end
+	if typeof(doc.master) ~= "string" or typeof(doc.members[doc.master]) ~= "table" then
+		return nil
+	end
+	for key, m in doc.members do
+		if typeof(key) ~= "string" or typeof(m) ~= "table" or typeof(m.n) ~= "string" or typeof(m.c) ~= "string" or not whole(m.l, 1, 1e6) or not RANK_OF[m.r] then
+			return nil
+		end
+	end
+	return doc
+end
+
+function Guild.count(doc): number
+	local n = 0
+	for _ in doc.members do
+		n += 1
+	end
+	return n
+end
+
+function Guild.roleOf(doc, key: string): string?
+	local m = doc and doc.members[key]
+	return if m then m.r else nil
+end
+
+-- 그 사람이 그 일을 해도 되는가: invite · notice = 길드장 · 부길드장 / kick = 길드장(누구나) · 부길드장(길드원만) / role · master · house · disband = 길드장
+function Guild.can(doc, key: string, what: string, target: string?): boolean
+	local r = Guild.roleOf(doc, key)
+	if not r then
+		return false
+	end
+	if what == "invite" or what == "notice" then
+		return r == "master" or r == "officer"
+	elseif what == "kick" then
+		local tr = target and Guild.roleOf(doc, target)
+		if not tr or target == key then
+			return false
+		end
+		return r == "master" or (r == "officer" and tr == "member")
+	elseif what == "role" or what == "master" then
+		return r == "master" and target ~= nil and target ~= key and doc.members[target] ~= nil
+	elseif what == "house" or what == "disband" then
+		return r == "master"
+	end
+	return false
+end
+
+-- ---------- 문서를 고치는 셈 ----------
+-- 새 길드: 그 열쇠에 아무것도 없을 때만
+function Guild.txCreate(old, id: string, name: string, key: string, card, at: number)
+	if old ~= nil and not (typeof(old) == "table" and old.gone == true) then
+		return nil, false, W.taken
+	end
+	local doc = { v = 1, id = id, name = name, master = key, made = at, notice = "", house = false, members = {}, log = {} }
+	doc.members[key] = { n = card.n, c = card.c, l = card.l, r = "master", j = at }
+	note(doc, at, "made", card.n)
+	return doc, true, nil
+end
+
+-- 들어온다(초대를 받아): 초대한 사람이 아직 초대할 수 있고 · 자리가 있을 때
+function Guild.txJoin(old, key: string, card, by: string, at: number)
+	local doc = Guild.clean(old)
+	if not doc then
+		return nil, false, W.gone
+	elseif doc.members[key] then
+		return nil, true, nil -- 이미 들어와 있다(다시 불린 것)
+	elseif not Guild.can(doc, by, "invite") then
+		return nil, false, W.noRight
+	elseif Guild.count(doc) >= Guild.RULE.max then
+		return nil, false, W.full
+	end
+	doc = copy(doc)
+	doc.members[key] = { n = card.n, c = card.c, l = card.l, r = "member", j = at }
+	note(doc, at, "join", card.n)
+	return doc, true, nil
+end
+
+-- 나간다: 길드장은 혼자 남았을 때만(그때는 길드가 해체된다 — gone)
+function Guild.txLeave(old, key: string, at: number)
+	local doc = Guild.clean(old)
+	if not doc or not doc.members[key] then
+		return nil, true, nil -- 이미 없다
+	end
+	if doc.master == key then
+		if Guild.count(doc) > 1 then
+			return nil, false, W.masterStay
+		end
+		return { v = 1, id = doc.id, name = doc.name, gone = true, at = at }, true, "gone"
+	end
+	doc = copy(doc)
+	note(doc, at, "left", doc.members[key].n)
+	doc.members[key] = nil
+	return doc, true, nil
+end
+
+function Guild.txKick(old, by: string, target: string, at: number)
+	local doc = Guild.clean(old)
+	if not doc then
+		return nil, false, W.gone
+	elseif not doc.members[target] then
+		return nil, true, nil
+	elseif not Guild.can(doc, by, "kick", target) then
+		return nil, false, W.noRight
+	end
+	doc = copy(doc)
+	note(doc, at, "kick", doc.members[target].n, doc.members[by].n)
+	doc.members[target] = nil
+	return doc, true, nil
+end
+
+-- 직위를 바꾼다(길드장만): 부길드장 ↔ 길드원
+function Guild.txRole(old, by: string, target: string, role: string, at: number)
+	local doc = Guild.clean(old)
+	if not doc then
+		return nil, false, W.gone
+	elseif (role ~= "officer" and role ~= "member") or not Guild.can(doc, by, "role", target) then
+		return nil, false, W.noRight
+	end
+	if doc.members[target].r == role then
+		return nil, true, nil
+	end
+	doc = copy(doc)
+	doc.members[target].r = role
+	note(doc, at, "role", doc.members[target].n, role)
+	return doc, true, nil
+end
+
+-- 길드장을 넘긴다: 받은 사람이 길드장 · 넘긴 사람은 부길드장
+function Guild.txMaster(old, by: string, target: string, at: number)
+	local doc = Guild.clean(old)
+	if not doc then
+		return nil, false, W.gone
+	elseif not Guild.can(doc, by, "master", target) then
+		return nil, false, W.noRight
+	end
+	doc = copy(doc)
+	doc.members[target].r = "master"
+	doc.members[by].r = "officer"
+	doc.master = target
+	note(doc, at, "master", doc.members[target].n)
+	return doc, true, nil
+end
+
+function Guild.txNotice(old, by: string, text: string, at: number)
+	local doc = Guild.clean(old)
+	if not doc then
+		return nil, false, W.gone
+	elseif not Guild.can(doc, by, "notice") then
+		return nil, false, W.noRight
+	end
+	doc = copy(doc)
+	doc.notice = text
+	note(doc, at, "notice", doc.members[by].n)
+	return doc, true, nil
+end
+
+-- 길드 하우스를 연다(길드장 · 한 번)
+function Guild.txHouse(old, by: string, at: number)
+	local doc = Guild.clean(old)
+	if not doc then
+		return nil, false, W.gone
+	elseif not Guild.can(doc, by, "house") then
+		return nil, false, W.noRight
+	elseif doc.house then
+		return nil, false, W.houseHave
+	end
+	doc = copy(doc)
+	doc.house = at
+	note(doc, at, "house", doc.members[by].n)
+	return doc, true, nil
+end
+
+-- 내 카드(이름 · 레벨)를 지금의 것으로(바뀌었을 때만 쓴다)
+function Guild.txCard(old, key: string, card)
+	local doc = Guild.clean(old)
+	local m = doc and doc.members[key]
+	if not m or (m.n == card.n and m.c == card.c and m.l == card.l) then
+		return nil, true, nil
+	end
+	doc = copy(doc)
+	doc.members[key].n, doc.members[key].c, doc.members[key].l = card.n, card.c, card.l
+	return doc, true, nil
+end
+
+-- ---------- 화면에 보내는 꼴 ----------
+--  online = { [열쇠] = true }(이 서버에 지금 있는 길드원 — 다른 서버의 사람은 모른다). 사람들은 직위 → 들어온 차례로
+function Guild.view(doc, key: string, online)
+	local list = {}
+	for k, m in doc.members do
+		table.insert(list, { key = k, name = m.n, class = m.c, level = m.l, role = m.r, joined = m.j or 0, here = online ~= nil and online[k] == true })
+	end
+	table.sort(list, function(a, b)
+		if RANK_OF[a.role] ~= RANK_OF[b.role] then
+			return RANK_OF[a.role] < RANK_OF[b.role]
+		elseif a.joined ~= b.joined then
+			return a.joined < b.joined
+		end
+		return a.key < b.key
+	end)
+	local me = Guild.roleOf(doc, key)
+	return {
+		id = doc.id,
+		name = doc.name,
+		notice = doc.notice or "",
+		house = doc.house ~= nil and doc.house ~= false,
+		count = #list,
+		max = Guild.RULE.max,
+		members = list,
+		me = key,
+		role = me or false,
+		can = { invite = Guild.can(doc, key, "invite"), notice = Guild.can(doc, key, "notice"), house = Guild.can(doc, key, "house"), master = me == "master" },
+	}
+end
+
+return Guild

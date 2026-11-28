@@ -322,6 +322,22 @@ function BossView:update(dt: number)
 			end
 			barHp, barMax = math.max(0, shown.hp - shown.info.maxHp * lo), shown.info.maxHp * (hi - lo)
 		end
+		-- 쌍둥이 보스(2026-11-14 「쌍둥이 수문장」): 바 하나 = 둘의 체력의 합(쓰러진 쪽은 0 — 일어서면 다시 찬다)
+		local SG = shown.def.story.gimmick
+		if SG and SG.mod == "twin" then
+			local hp, mx = 0, 0
+			for _, b in self.list do
+				if b.m.def == shown.def then
+					mx += b.m.info.maxHp
+					if b.m.state ~= "dead" and b.m.state ~= "gone" then
+						hp += math.max(0, b.m.hp)
+					end
+				end
+			end
+			if mx > 0 then
+				barHp, barMax = hp, mx
+			end
+		end
 		if BossView.shownName ~= nameText then
 			BossView.shownName = nameText
 			BossView.name:set(nameText)
@@ -331,8 +347,8 @@ function BossView:update(dt: number)
 			BossView.shownHp = nil
 			BossView.barFx:reset()
 		end
-		if BossView.shownHp ~= shown.hp then
-			BossView.shownHp = shown.hp
+		if BossView.shownHp ~= barHp then
+			BossView.shownHp = barHp -- (보통 보스는 shown.hp와 같다 — 쌍둥이 · 부위의 바는 그 셈의 값)
 			BossView.barFx:set(math.max(0, barHp) / barMax, math.max(0, barHp))
 			BossView.hpText:set(BossView.hpLabel(math.floor(barHp + 0.5), math.floor(barMax + 0.5), Layout.BOSS.w - Layout.BOSS.pad * 2, Ui.measure))
 		end

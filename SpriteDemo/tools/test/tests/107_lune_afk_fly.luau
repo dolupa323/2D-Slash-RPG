@@ -282,7 +282,7 @@ s5.macro.gaps = {}
 for k = 1, 40 do
 	s5.macro.gaps[k] = if k % 2 == 0 then 2.08 else 1.92
 end
-eq(Macro.level(s5.macro, os.time(), true), "mid", "(꽤 고른 간격 = 의심 중간)")
+eq(Macro.level(s5.macro, os.time(), true), "low", "(꽤 고른 간격이어도 의심은 낮음 — 2026-11-17 사용자 \"정확히 매크로 쓴사람한테만 그 제재가 들어가야하는건데\" — 확인이 잦아지는 것은 확정으로만)")
 tick(3)
 eq(p5.flies, nil, "의심 중간(꽤 고른 간격)으로는 오지 않는다")
 s5.macro.gaps = {}
@@ -291,7 +291,7 @@ for k = 1, 40 do
 	s5.macro.kills[k] = os.time() - 400 + k * 5
 end
 s5.macro.moves = { os.time() - 300 }
-eq(Macro.level(s5.macro, os.time(), true), "mid", "(10분 동안 한자리에서 40마리 = 의심 중간)")
+eq(Macro.level(s5.macro, os.time(), true), "low", "(10분 동안 한자리에서 40마리여도 의심은 낮음)")
 tick(3)
 eq(p5.flies, nil, "한자리에서 사냥하는 것(의심 중간)으로는 오지 않는다")
 World.removePlayer(p5)

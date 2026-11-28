@@ -3,16 +3,18 @@
 --   진행 중 = 할 일(다 됐으면 풀빛) · 무엇을 어디서 잡는지 · 보상 · 주민의 부탁은 「포기」(2026-10-18: 그만두기 → 메이플의 낱말)
 --   시작 가능 = 누구에게 · 어디서 받는지(「샛별 · 초승달 마을」) · 보상. 레벨이 모자란 다음 메인도 맨 끝에 흐리게 뜬다(「Lv.4가 되면 받는다」)
 --   완료 = 줄거리와 받은 보상
---  받는 것과 돌려주는 것은 주민 앞에서 한다(머리 위의 ! · ?). 목록이 줄 수보다 길면 ▲ ▼로 넘긴다.
+--  받는 것과 돌려주는 것은 주민 앞에서 한다(머리 위의 ! · ?). 목록이 다섯 줄보다 길면 스크롤한다(2026-11-19 — 그 전: ▲ ▼로 한 줄씩).
 --  보상은 한 줄에 조각들로: 「경험치 441」 · [달돈 그림] 73 · [물약 그림] x10 · [무기 그림] Lv.30 창 — 아이템은 그 그림과 함께
 --   (사용자 2026-10-13: "강화창이랑 퀘스트 보상에 아이템그림 들어가야합니다." — 그 앞에는 「경험치 441 · 달돈 73 · 물약 10」처럼 글뿐이었다)
 --  화면 오른쪽의 옆 판(ui/windows.luau).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local lune = ReplicatedStorage.shared.lune
 local Quests = require(lune.sim.quests)
+local Navi = require(lune.ui.navi) -- (길찾기 단추: 그 퀘스트에 갈 곳이 있는가 — 2026-11-28)
 local Items = require(lune.sim.items)
 local Format = require(lune.ui.format)
 local Ui = require(script.Parent.ui)
+local Stage = require(script.Parent.Parent.stage)
 local ItemCell = require(script.Parent.itemCell)
 
 local C = Ui.COLOR
@@ -23,6 +25,7 @@ local TAB_H = 22
 local TABS = { "진행 중", "시작 가능", "완료" }
 
 local QuestWindow = {}
+QuestWindow.BAR = 4 -- 목록 오른쪽의 스크롤 막대 자리(점 — 2026-11-19)
 QuestWindow.ROWS = ROWS
 QuestWindow.TABS = TABS
 QuestWindow.TEXT_LINES = 5 -- 줄거리가 쓰는 줄 수
@@ -58,7 +61,7 @@ function QuestWindow.rewardParts(reward, level: number, class: string)
 		table.insert(parts, { icon = if scroll then scroll.icon else "scroll", text = ("x%d"):format(reward.scrolls) })
 	end
 	if (reward.store or 0) > 0 then
-		table.insert(parts, { text = ("창고 칸 +%d"):format(reward.store) }) -- 2026-10-18: 창고는 계정의 것(한 번만 늘어난다)
+		table.insert(parts, { text = ("창고 칸 +%d(계정에 한 번)"):format(reward.store) }) -- 2026-10-18: 창고는 계정의 것(한 번만 늘어난다) · 2026-11-21: 그것을 글에도 적는다 — 둘째 캐릭터가 같은 부탁을 끝내면 「창고 칸 +4」라고 적혀 있는데 아무것도 늘지 않았다
 	end
 	if reward.gear then
 		local it = Items.make(reward.gear.slot, reward.gear.stage, Items.data.NORMAL, class)
@@ -91,53 +94,69 @@ function QuestWindow.listOf(tab: number, book, level: number): { string }
 	return Quests.active(book)
 end
 
--- 「시작 가능」에서 고른 퀘스트의 받는 곳: 「샛별 · 초승달 마을」
+-- 「시작 가능」에서 고른 퀘스트의 받는 곳: 「샛별 · 초승달 마을」 · 집 안이면 「갈매 · 은달 항구 「갈매의 집」」
+--  (2026-11-28 플레이어 글 「길치를 위한 개선책」 — 전에는 집의 이름만 적어 어느 마을의 집인지 몰라 다른 맵까지 헤맸다)
 function QuestWindow.giverText(def, names): string
 	local who = (names and names[def.giver]) or "주민"
-	local place = Quests.giverPlace(def)
+	local place, house = Quests.giverPlace(def)
+	if house then
+		return ("받는 곳: %s · %s 「%s」"):format(who, place, house)
+	end
 	return if place then ("받는 곳: %s · %s"):format(who, place) else ("받는 곳: %s"):format(who)
 end
+-- 「진행 중」에서 할 일을 다 한 퀘스트의 돌려줄 곳: 「돌려줄 곳: 은달 항구 「갈매의 집」」 · 집 밖이면 「돌려줄 곳: 수비대 야영지」
+function QuestWindow.backText(def): string
+	local place, house = Quests.placeParts(Quests.endScene(def))
+	if house then
+		return ("돌려줄 곳: %s 「%s」"):format(place, house)
+	end
+	return if place then ("돌려줄 곳: %s"):format(place) else ""
+end
+-- 길찾기 단추(2026-11-28): 월드맵의 것과 같은 말
+QuestWindow.NAVI_ON, QuestWindow.NAVI_OFF, QuestWindow.NAVI_W = "길찾기", "길찾기 끄기", 100
 
 function QuestWindow.build(body: Frame, ctx, w: number, _h: number)
 	local view = {}
 	local tab = 1
 	local selected: { string? } = { nil, nil, nil } -- 탭마다 고른 퀘스트
-	local top = 0 -- 목록의 첫 줄(넘긴 수)
+	local scrollTop = false -- 탭을 바꿨다: 목록을 맨 위로
 	local tabs = {}
 	local tx = 0
 	for i, name in TABS do
 		tabs[i] = Ui.tab(body, name, tx, 0, function()
 			if tab ~= i then
 				tab = i
-				top = 0
+				scrollTop = true
 				view.refresh()
 			end
 		end)
 		tx += tabs[i].width + 16
 	end
-	local up = Ui.button(body, "▲", w - 38, -3, 17, function()
-		top = math.max(0, top - 1)
-		view.refresh()
-	end, { h = 17 })
-	local down = Ui.button(body, "▼", w - 17, -3, 17, function()
-		top += 1
-		view.refresh()
-	end, { h = 17 })
+	-- 목록(2026-11-19 검토 — 가방 · 상점처럼 스크롤): 그 전에는 다섯 줄 + 17x17의 ▲ ▼로 한 번에 한 줄씩 넘겨, 퀘스트가 스무 개면 열다섯 번을 눌러야 했다.
+	--  이제 다섯 줄 높이의 스크롤 틀 안에 모든 줄(휠 · 끌기 · 오른쪽의 막대). 고른 줄은 왼쪽에 민트 줄, 이름은 본문 글씨(메인 · 전직은 노랑 · 아직 못 받는 것은 흐리게)
 	local rows = {}
-	-- 목록: 고른 줄은 왼쪽에 민트 줄, 이름은 본문 글씨(메인 · 전직은 노랑 · 아직 못 받는 것은 흐리게)
-	for i = 1, ROWS do
-		local y = TAB_H + (i - 1) * ROW
-		local frame = Ui.group(body, 0, y, w, ROW - 2, "Row" .. i)
-		local back = Ui.box(frame, 0, 0, w, ROW - 2, C.panel2, 1)
+	local scroll = Ui.scroll(body, 0, TAB_H, w, ROWS * ROW, ROWS * ROW)
+	local rw = w - QuestWindow.BAR -- (오른쪽의 스크롤 막대 자리)
+	local function rowAt(i: number)
+		local row = rows[i]
+		if row then
+			return row
+		end
+		local frame = Ui.group(scroll, 0, (i - 1) * ROW, rw, ROW - 2, "Row" .. i)
+		local back = Ui.box(frame, 0, 0, rw, ROW - 2, C.panel2, 1)
 		local mark = Ui.box(frame, 0, 0, 2, ROW - 2, C.accent)
-		local name = Ui.text(frame, "", 10, 6, w - 70, { font = "body" })
-		local lv = Ui.text(frame, "", w - 56, 7, 50, { align = "right", color = C.dim })
-		local row = { id = nil :: string?, frame = frame, back = back, mark = mark, name = name, lv = lv }
+		local name = Ui.text(frame, "", 10, 6, rw - 70, { font = "body" })
+		local lv = Ui.text(frame, "", rw - 56, 7, 50, { align = "right", color = C.dim })
+		row = { id = nil :: string?, frame = frame, back = back, mark = mark, name = name, lv = lv }
 		Ui.hit(frame).Activated:Connect(function()
 			selected[tab] = row.id
 			view.refresh()
 		end)
 		rows[i] = row
+		return row
+	end
+	for i = 1, ROWS do
+		rowAt(i)
 	end
 	local y = TAB_H + ROWS * ROW + 4
 	Ui.line(body, 0, y, w)
@@ -190,6 +209,31 @@ function QuestWindow.build(body: Frame, ctx, w: number, _h: number)
 			end
 		end
 	end)
+	-- 길찾기(2026-11-28 — 플레이어 글 「길치를 위한 개선책」: "가능한 퀘스트 리스트에서 퀘스트 발견하면 마을에 있는 집인데 다른데까지 막 가는 일이 좀 많이 허다합니다"):
+	--  전에는 이 창에 길찾기가 없어, 알리미에 뜨지 않는 퀘스트(부탁은 둘까지만 뜬다)는 「받는 곳」의 글만 보고 찾아가야 했다.
+	--  이제 고른 퀘스트로 머리 위 화살표를 켠다 — 알리미의 화살표 단추 · 월드맵의 「길찾기」와 같은 것(하나만 켜진다 · 다시 누르면 끈다).
+	--  시작 가능 = 주는 주민까지(집 안이면 그 집의 문을 지나) · 진행 중 = 지금 진행에 맞는 곳(사냥터 · 돌려줄 주민). 갈 곳이 없으면(잠긴 퀘스트 · 끝낸 퀘스트) 보이지 않는다
+	local btnY = y + 54
+	local naviBtn = Ui.button(body, QuestWindow.NAVI_ON, w - QuestWindow.NAVI_W, btnY, QuestWindow.NAVI_W, function()
+		local id = selected[tab]
+		if id and ctx.setNavi then
+			ctx.setNavi(id)
+			view.refresh()
+		end
+	end)
+	naviBtn.frame.Name = "Navi"
+	naviBtn.frame.Visible = false
+	local function showNavi(id: string?, book, level: number)
+		local can = id ~= nil and tab ~= 3 and ctx.setNavi ~= nil and Navi.target(id, book, level, if ctx.daily then ctx.daily() else nil) ~= nil
+		naviBtn.frame.Visible = can
+		if can then
+			local on = ctx.navi ~= nil and ctx.navi() == id
+			naviBtn:setText(if on then QuestWindow.NAVI_OFF else QuestWindow.NAVI_ON)
+			naviBtn:setMain(on)
+			-- (「포기」가 보이면 그 왼쪽에)
+			naviBtn.frame.Position = UDim2.fromOffset(if drop.frame.Visible then w - 100 - 6 - QuestWindow.NAVI_W else w - QuestWindow.NAVI_W, btnY)
+		end
+	end
 	function view.refresh()
 		if armed and (tab ~= 1 or armed.id ~= selected[1]) then
 			armed = nil -- 다른 퀘스트를 골랐다: 「정말 포기」를 되돌린다
@@ -208,13 +252,18 @@ function QuestWindow.build(body: Frame, ctx, w: number, _h: number)
 			selected[tab] = nil
 		end
 		selected[tab] = selected[tab] or list[1]
-		top = math.clamp(top, 0, math.max(0, #list - ROWS))
-		up.frame.Visible = #list > ROWS
-		down.frame.Visible = #list > ROWS
-		up:setEnabled(top > 0)
-		down:setEnabled(top < #list - ROWS)
-		for i, row in rows do
-			local id = list[top + i]
+		-- 스크롤: 줄 수만큼의 길이 · 다섯 줄을 넘을 때만 막대와 끌기 · 탭을 바꾸면 맨 위로(같은 탭에서 다시 그릴 때는 보던 자리 그대로)
+		local long = #list > ROWS
+		scroll.CanvasSize = UDim2.fromOffset(0, math.max(ROWS, #list) * ROW)
+		scroll.ScrollingEnabled = long
+		scroll.ScrollBarThickness = if long then QuestWindow.BAR - 1 else 0
+		if scrollTop or not long then
+			scrollTop = false
+			scroll.CanvasPosition = Vector2.new(0, 0)
+		end
+		for i = 1, math.max(#rows, #list) do
+			local row = rowAt(i)
+			local id = list[i]
 			row.id = id
 			row.frame.Visible = id ~= nil
 			if id then
@@ -236,7 +285,7 @@ function QuestWindow.build(body: Frame, ctx, w: number, _h: number)
 			text:set(def.text)
 			todo:set(table.concat(Quests.todo(book, id, ctx.npcNames()), " · "))
 			todo:color(if Quests.isReady(book, id) then C.green else C.text)
-			where:set(table.concat(Quests.hints(book, id), " · "))
+			where:set(if Quests.isReady(book, id) then QuestWindow.backText(def) else table.concat(Quests.hints(book, id), " · ")) -- (다 했으면 돌려줄 곳 — 집 안이면 그 마을과 집: 2026-11-28)
 			where:color(C.accent)
 			showReward(def.reward, level, class)
 			drop.frame.Visible = def.kind == "side"
@@ -245,7 +294,7 @@ function QuestWindow.build(body: Frame, ctx, w: number, _h: number)
 			text:set(def.text)
 			todo:set(QuestWindow.giverText(def, ctx.npcNames()))
 			todo:color(C.text)
-			where:set(if locked then ("Lv.%d가 되면 받는다"):format(def.lv) else "그 주민 앞에서 ↑ 를 눌러 받는다")
+			where:set(if locked then ("Lv.%d가 되면 받는다"):format(def.lv) elseif Stage.touchLike() then "그 주민 앞에서 「말 걸기」를 눌러 받는다" elseif require(script.Parent.Parent.input).upText() == "↑" then "그 주민 앞에서 ↑ 를 눌러 받는다" else "그 주민 앞에서 W 를 눌러 받는다") -- (폰에는 ↑ 키가 없다 — 상호작용 단추가 주민 앞에서 「말 걸기」로 바뀐다 · 2026-11-19)
 			where:color(if locked then C.red else C.accent)
 			showReward(def.reward, level, class)
 		elseif def then
@@ -263,6 +312,7 @@ function QuestWindow.build(body: Frame, ctx, w: number, _h: number)
 			where:set("")
 			showReward(nil, level, class)
 		end
+		showNavi(if def then id else nil, book, level)
 	end
 	return view
 end

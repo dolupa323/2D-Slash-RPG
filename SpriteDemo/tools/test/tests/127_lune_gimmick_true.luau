@@ -211,11 +211,14 @@ end
 do
 	a.hero.hp = math.floor(a.hero.maxHp * 0.3)
 	a.hero.invuln = 1
+	-- (2026-11-20 무니의 두 얼굴: 치유 · 파티 버프는 「가호」에서 — 달빛 전환을 배우고 꺼 둔 무니 · 달빛 치유 = mn_heal_g)
+	b.hero.skills.mn_shard = 10
+	b.hero.kit.on = false
 	b.hero.skills.mn_heal = COMBAT.cast.mn_heal.max
-	b.hero.cds.mn_heal = nil
+	b.hero.cds.mn_heal_g = nil
 	near()
 	local hp0 = a.hero.hp
-	handlers.Skill(pb, "mn_heal", 1, b.hero.x, b.hero.y, 1)
+	handlers.Skill(pb, "mn_heal_g", 1, b.hero.x, b.hero.y, 1)
 	run(1.5)
 	expect(a.hero.hp > hp0, ("무니의 달빛 치유가 용암 거인의 방에서 파티원에게 들어갔다(%d → %d)"):format(hp0, a.hero.hp))
 end
@@ -229,19 +232,4 @@ do
 	expect(b.hero.buffs.mn_bless ~= nil, "달의 축복이 무니에게")
 	expect(a.hero.buffs.mn_bless ~= nil, "달의 축복이 같은 방의 파티원에게도")
 end
--- 소생: 쓰러진 파티원을 그 자리에서 — 데스 카운트가 줄지 않는다
-do
-	local lives = Weekly.livesLeft(room, a.hero.id)
-	a.hero.invuln, a.hero.inCine = 0, false
-	Hero.hurt(a.hero, a.hero.hp + a.hero.maxHp)
-	expect(not a.hero.alive, "리븐이 쓰러졌다")
-	run(COMBAT.rules.reviveWait + 0.2)
-	b.hero.skills.mn_revive = 5
-	b.hero.cds.mn_revive = nil
-	near()
-	handlers.Skill(pb, "mn_revive", 1, b.hero.x, b.hero.y, 1)
-	run(1.5)
-	expect(a.hero.alive, "무니의 소생으로 용암 거인의 방에서 일어났다")
-	eq(a.scene, key, "그 자리(같은 방)에서")
-	eq(Weekly.livesLeft(room, a.hero.id), lives, "데스 카운트가 줄지 않는다")
-end
+-- (소생: 쓰러진 파티원을 그 자리에서 — 는 뺐다: 2026-11-23 소생 삭제)

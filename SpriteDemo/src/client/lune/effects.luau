@@ -67,11 +67,19 @@ function Effects:float(text: string, x: number, y: number, color: Color3, life: 
 	self:_push({ frame = label.Frame, text = true, width = label.Width, x = x, y = y, t = 0, life = life or 0.7 }, 6)
 end
 
+-- 떠 있는 글 · 숫자가 많은가(남의 피해 숫자를 건너뛸 때 본다 — 2026-11-19 오래 켜 둘 때의 조사: 숫자 하나가 자리마다 틀 하나 + 그림 둘이고 0.7초 뒤 지운다.
+--  여덟이 찬 채널에서 광역기가 겹치면 1초에 수천 개를 만들고 지웠다 · 내 숫자는 줄이지 않는다) [40은 제가 정한 것]
+Effects.OTHERS_CAP = 40
+function Effects:crowded(): boolean
+	return #self.floats >= Effects.OTHERS_CAP
+end
+
 -- 피해 숫자. (x, y) = 숫자들의 가운데 · 윗줄이 처음 뜨는 자리. big = 센 타격(처음 잠깐 두 점 더 높이 뜬다)
 --  시험 탭처럼 좌우로 조금씩 흩어져 뜬다(겹쳐도 밀어 올리지 않는다).
 --  skin = 때린 사람의 데미지 스킨(UI 키트의 숫자판 이름 — 2026-10-29 · 없으면 보통의 흰 숫자 · 크리티컬 = big)
 function Effects:number(value: number, x: number, y: number, color: Color3, big: boolean?, skin: string?)
-	local num = Kit.dmg(self.layer, tostring(math.max(0, math.floor(value + 0.5))), color, skin, big)
+	self.numPool = self.numPool or {} -- 쉬는 숫자 틀(이 층에 붙은 채 숨어 있다 — 층을 치울 때 같이 지운다)
+	local num = Kit.dmgTake(self.layer, tostring(math.max(0, math.floor(value + 0.5))), color, skin, big, self.numPool) -- (쉬는 틀을 돌려 쓴다 — ui/kit.luau · 2026-11-19)
 	num.frame.ZIndex = 11
 	table.insert(self.floats, {
 		frame = num.frame,
@@ -95,8 +103,12 @@ end
 -- 캐릭터 판의 동작 하나를 그 동작의 빠르기로 튼다(보스 패턴의 이펙트 그림 — shared/lune/bossfx.luau). 공방 시험 탭의 fx.sprite와 같은 셈
 --  opts: delay 늦게(음수면 그만큼 이미 흐른 데서) · back 몸들의 뒤(캐릭터들의 층 맨 아래) · loop 돌려 트는 시간(초 — 없으면 한 번 튼다) · vx 가는 빠르기(점/초) · drop · dropT 처음에 위에서 내려오는 점 · 초
 --        lo · hi 그 밖에서는 보이지 않는다(방의 벽) · fade 끝에서 사라지는 몫(0~1)
+--        hold = { 장(0부터), 초 } 그 장에 그만큼 머문 뒤 이어서 튼다(2026-11-14 잠든 첫 용의 박힌 수정 — 6초 남았다 부서진다)
 function Effects:play(who: string, clip: string, x: number, y: number, dir: number, opts)
 	opts = opts or {}
+	if not Sprite.has(who) then
+		return -- 그 그림판이 없다(아직 싣지 않았거나 뺀 이펙트 — 2026-11-20: 전에는 여기서 오류가 났다)
+	end
 	local sprite = Sprite.new(if opts.back then self.heroLayer else self.layer, who, if opts.back then 0 else 6)
 	local c = sprite.char.clips[clip]
 	if not c then
@@ -111,7 +123,8 @@ function Effects:play(who: string, clip: string, x: number, y: number, dir: numb
 		y = y,
 		dir = dir,
 		t = -(opts.delay or 0),
-		life = opts.loop or (#c.frames / c.fps),
+		life = opts.loop or (#c.frames / c.fps + (if opts.hold then opts.hold[2] else 0)),
+		hold = opts.hold,
 		fps = c.fps,
 		loop = opts.loop ~= nil,
 		vx = opts.vx or 0,
@@ -192,6 +205,46 @@ function Effects:hop(x: number, y: number)
 		frame.ZIndex = 5
 		local side = if i % 2 == 0 then 1 else -1
 		table.insert(self.puffs, { frame = frame, x = x + side * 2, y = y - 1, vx = side * HOP.speed * (0.35 + 0.22 * math.ceil(i / 2)), t = 0 })
+	end
+end
+
+-- 마을 눈싸움(2026-11-28 — shared sim/snowball.luau): 눈덩이 = 흰 3x3(아래 한 줄은 옅은 하늘빛 그늘) · 손 (x, y)에서 포물선(Snow.at) · life초 뒤 · 맞으면(snowEnd) 사라진다.
+--  눈가루 = 맞은 자리에서 흰 점 여덟이 위 · 옆으로 튀었다가 떨어진다(0.45초)
+local SNOW = { white = Color3.fromRGB(248, 252, 255), shade = Color3.fromRGB(176, 206, 236), n = 8, life = 0.45, speed = 46, up = 60, grav = 260 }
+function Effects:snowball(x: number, y: number, dir: number, owner: any)
+	self.snows = self.snows or {}
+	local f = Kit.box(self.layer, 0, 0, 3, 3, SNOW.white)
+	f.Name = "Snowball"
+	f.ZIndex = 9
+	Kit.box(f, 0, 2, 3, 1, SNOW.shade).ZIndex = 9
+	table.insert(self.snows, { frame = f, x = x, y = y, dir = dir, t = 0, owner = owner })
+end
+-- 그 사람이 던진 눈덩이 가운데 (x, y)에 가장 가까운 것을 거둔다(맞았다)
+function Effects:snowEnd(owner: any, x: number, y: number)
+	local Snow = require(ReplicatedStorage.shared.lune.sim.snowball)
+	local best, bi = math.huge, nil
+	for i, s in self.snows or {} do
+		if s.owner == owner then
+			local bx, by = Snow.at(s.x, s.y, s.dir, s.t)
+			local d = math.abs(bx - x) + math.abs(by - y)
+			if d < best then
+				best, bi = d, i
+			end
+		end
+	end
+	if bi and best < 80 then
+		self.snows[bi].frame:Destroy()
+		table.remove(self.snows, bi)
+	end
+end
+function Effects:splat(x: number, y: number)
+	self.splats = self.splats or {}
+	for i = 1, SNOW.n do
+		local frame = Kit.box(self.layer, 0, 0, if i <= 3 then 2 else 1, if i <= 3 then 2 else 1, if i % 3 == 0 then SNOW.shade else SNOW.white)
+		frame.Name = "Splat"
+		frame.ZIndex = 9
+		local a = (i - 1) / SNOW.n * math.pi * 2
+		table.insert(self.splats, { frame = frame, x = x, y = y, vx = math.cos(a) * SNOW.speed, vy = -SNOW.up * (0.5 + 0.5 * math.abs(math.sin(a))), t = 0 })
 	end
 end
 
@@ -284,6 +337,11 @@ function Effects:addDrop(d)
 	-- born = 땅에 놓인 때(화면의 시계 state.now — 튀어나오는 것은 다 떨어진 뒤): 빨아들이는 펫은 그만큼(ride.js suck.wait) 지난 것만 줍는다(2026-11-10 사용자 "성능좋은 희귀 펫들 빨아들이는게 그냥 아이템 나오자마자 띡띡 없어져서 체감 자체가 안되잖아 드롭이 되면 기다렸다가 먹는다는 느낌이 있어야지 피드백적으로")
 	local born = (self.now or 0) + (if pop then pop.delay + pop.dur else 0.35)
 	self.drops[d.id] = { frame = frame, x = d.x, y = d.y, w = w, h = h, amount = d.amount, kind = d.kind, item = d.item, name = d.name, phase = d.id * 0.7, pop = pop, nopet = d.nopet == true, born = born, spin = d.kind ~= "dust" and d.kind ~= "gear" and d.kind ~= "quest" and d.kind ~= "goods" }
+	-- 주인(2026-11-19 — sim/room.luau의 Room.dropView가 붙인다): owner = 떨군 사람 · who = 같이 주울 수 있는 사람들(파티 · 보상의 방) · lock = "only"(그 사람만) · "party"(who만) ·
+	--  ownLeft = 주인만 줍는 남은 시간(초) → freeAt = 그때(화면의 시계)부터는 누구나
+	local rec = self.drops[d.id]
+	rec.owner, rec.who, rec.lock = d.owner, d.who, d.lock
+	rec.freeAt = (self.now or 0) + (if typeof(d.ownLeft) == "number" then d.ownLeft else 0)
 end
 
 -- 펫이 주웠다: 그것이 (x, y)로 빨려 든다(2026-10-21 사용자 "펫의 줍기판정이 살짝 자석처럼 되어야합니다" — 그림만. 줍는 것은 서버)
@@ -304,12 +362,33 @@ function Effects:removeDrop(id: number)
 	return d
 end
 
--- 주울 수 있는 거리 안에서 가장 가까운 것의 번호
-function Effects:dropNear(x: number, y: number, reach: number): number?
+-- 그것을 내가(me = 내 번호) 지금 주울 수 있는가 — 서버의 Room:pickup과 같은 셈(주인의 시간 · 그 사람만 · 받을 사람들). me가 없으면 가리지 않는다
+function Effects.mine(d, me: any, now: number): boolean
+	if me == nil then
+		return true
+	end
+	if d.who and table.find(d.who, me) then
+		return true
+	end
+	if d.lock == "party" then
+		return false
+	end
+	if d.owner == nil or d.owner == me then
+		return true
+	end
+	if d.lock == "only" then
+		return false
+	end
+	return now >= (d.freeAt or 0)
+end
+
+-- 주울 수 있는 거리 안에서 가장 가까운 것의 번호. me = 내 번호(주면 내가 주울 수 있는 것만 — 2026-11-19 새 플레이어 조사: 남이 떨군 것(30초 동안 주인만 줍는다)이 가장 가까우면
+--  줍기가 그것만 되풀이해 청해 조금 먼 내 것을 줍지 못했고, 폰에서는 「줍기」 단추가 떠 있는 동안 곁의 문 · 주민에게 ↑를 보낼 수 없었다)
+function Effects:dropNear(x: number, y: number, reach: number, me: any?): number?
 	local best, bestD = nil, reach
 	for id, d in self.drops do
 		local dist = math.abs(d.x - x)
-		if dist <= bestD and math.abs(d.y - y) <= reach + 12 then
+		if dist <= bestD and math.abs(d.y - y) <= reach + 12 and Effects.mine(d, me, self.now or 0) then
 			best, bestD = id, dist
 		end
 	end
@@ -322,7 +401,11 @@ function Effects:update(now: number, dt: number)
 		local f = self.floats[i]
 		f.t += dt
 		if f.t >= f.life then
-			f.frame:Destroy()
+			if f.num then
+				Kit.dmgFree(f.num, self.numPool) -- 피해 숫자의 틀은 지우지 않고 숨겨 둔다(다음 숫자가 다시 쓴다)
+			else
+				f.frame:Destroy()
+			end
 			table.remove(self.floats, i)
 		else
 			local k = f.t / f.life
@@ -351,7 +434,14 @@ function Effects:update(now: number, dt: number)
 			sp.sprite.label.Visible = false -- 아직 제 때가 아니다(늦게 뜨는 것)
 		else
 			local n = #sp.sprite.char.clips[sp.clip].frames
-			local f = math.floor(sp.t * sp.fps)
+			local tt = sp.t
+			if sp.hold then -- 그 장에 머문다(hold[2]초) — 그 뒤는 머문 만큼 늦게
+				local reach = sp.hold[1] / sp.fps
+				if tt > reach then
+					tt = if tt < reach + sp.hold[2] then reach else tt - sp.hold[2]
+				end
+			end
+			local f = math.floor(tt * sp.fps)
 			local x = sp.x + (sp.vx or 0) * sp.t
 			if (sp.lo and x < sp.lo) or (sp.hi and x > sp.hi) then
 				sp.sprite.label.Visible = false -- 방의 벽 밖
@@ -408,6 +498,32 @@ function Effects:update(now: number, dt: number)
 			p.frame.BackgroundTransparency = k
 		end
 	end
+	-- 마을 눈싸움의 눈덩이 · 눈가루(2026-11-28)
+	if self.snows and #self.snows > 0 then
+		local Snow = require(ReplicatedStorage.shared.lune.sim.snowball)
+		for i = #self.snows, 1, -1 do
+			local s = self.snows[i]
+			s.t += dt
+			if s.t >= Snow.DATA.life then
+				s.frame:Destroy()
+				table.remove(self.snows, i)
+			else
+				local bx, by = Snow.at(s.x, s.y, s.dir, s.t)
+				s.frame.Position = UDim2.fromOffset(math.floor(bx - 1 + 0.5), math.floor(by - 1 + 0.5))
+			end
+		end
+	end
+	for i = #(self.splats or {}), 1, -1 do
+		local p = self.splats[i]
+		p.t += dt
+		if p.t >= SNOW.life then
+			p.frame:Destroy()
+			table.remove(self.splats, i)
+		else
+			p.frame.Position = UDim2.fromOffset(math.floor(p.x + p.vx * p.t + 0.5), math.floor(p.y + p.vy * p.t + SNOW.grav * p.t * p.t / 2 + 0.5))
+			p.frame.BackgroundTransparency = math.max(0, (p.t / SNOW.life - 0.5) * 2)
+		end
+	end
 	for id, s in self.shots do
 		local gone = (now - s.born) * s.speed
 		if gone > s.range + 20 then
@@ -448,7 +564,11 @@ function Effects:update(now: number, dt: number)
 				dx, dy, bob = d.x + (d.pull.x - d.x) * k, d.y + (d.pull.y - d.y) * k - 10 * math.sin(math.pi * k), 0
 			end
 		end
-		d.frame.Position = UDim2.fromOffset(math.floor(dx - d.w / 2 + 0.5), math.floor(dy - d.h - 2 + bob + 0.5))
+		local px, py = math.floor(dx - d.w / 2 + 0.5), math.floor(dy - d.h - 2 + bob + 0.5)
+		if px ~= d.px or py ~= d.py then -- (바뀐 때만 — 떨어진 것은 120초 남고 방 모두에게 보여 수십 개가 장면마다 같은 자리를 다시 적었다 · 2026-11-19)
+			d.px, d.py = px, py
+			d.frame.Position = UDim2.fromOffset(px, py)
+		end
 		if d.spin then
 			local f = math.floor(now * Effects.COIN.fps + d.phase) % Effects.COIN.frames + 1
 			if f ~= d.spinAt then
@@ -463,6 +583,10 @@ function Effects:destroy()
 	for _, f in self.floats do
 		f.frame:Destroy()
 	end
+	for _, item in self.numPool or {} do -- 쉬는 숫자 틀도 같이
+		item.frame:Destroy()
+	end
+	self.numPool = nil
 	-- 날아가는 것: 흰 줄(frame)이거나 제 그림으로 나는 것(sprite — 빈 투구의 덩어리)이다. 둘 다 지운다
 	--  (2026-10-13 — 전에는 모두 frame이라고 보고 지워서, 그림으로 나는 것이 떠 있는 동안 문을 지나면 여기서 오류가 났고 새 장면이 그려지지 않았다)
 	for _, s in self.shots do
@@ -475,6 +599,12 @@ function Effects:destroy()
 	for _, d in self.drops do
 		d.frame:Destroy()
 	end
+	for _, list in { self.snows or {}, self.splats or {} } do -- 마을 눈싸움의 눈덩이 · 눈가루(2026-11-28)
+		for _, s in list do
+			s.frame:Destroy()
+		end
+	end
+	self.snows, self.splats = nil, nil
 	for _, sp in self.sprites do
 		sp.sprite:destroy()
 	end

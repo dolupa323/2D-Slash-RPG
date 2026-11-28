@@ -114,6 +114,12 @@ function SkillDamage.cast(id: string, lv: number)
 end
 
 function SkillDamage.castText(id: string, lv: number): string?
+	-- 치유 스킬(2026-11-21): 최대 체력의 n%(설계의 heal.hp x 스킬 레벨의 세기 — sim/caster.luau g.heal과 같은 셈) · 소수는 한 자리까지
+	local hd = COMBAT.cast[id]
+	if hd and hd.heal and hd.heal.hp and WORDS.heal and lv >= 1 and lv <= hd.max then
+		local v = math.floor(hd.heal.hp * Hero.skillScale(lv, hd.max) * 1000 + 0.5) / 10
+		return Format.fill(WORDS.heal, { pct = if v == math.floor(v) then tostring(v) else ("%.1f"):format(v) })
+	end
 	local c = SkillDamage.cast(id, lv)
 	if not c then
 		return nil

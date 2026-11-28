@@ -22,11 +22,25 @@ function BossCoin.set(id: any)
 	return if typeof(id) == "string" then BY[id] else nil
 end
 
+-- 그 세트의 장비가 속한 세트(2026-11-27 — 흑월 주화는 화심의 장비를 쓴다: gearOf)
+function BossCoin.gearSet(set): string
+	return if set.gearOf then set.gearOf else set.id
+end
+
+-- 그 세트의 창의 말(세트에 적힌 것이 먼저 — 흑월 = 「등롱 사당의 달불」 · 없는 것은 숯돌의 화로의 말)
+function BossCoin.words(set): { [string]: string }
+	local own = set and set.words
+	if not own then
+		return DATA.words
+	end
+	return setmetatable(table.clone(own), { __index = DATA.words }) :: any
+end
+
 -- 그 세트의 장비들(UNIQUES의 차례 — 무기는 class의 것만 · class가 없으면 모두)
 function BossCoin.gear(set, class: string?)
 	local out = {}
 	for _, u in D.UNIQUES or {} do
-		if u.set == set.id and (u.who == nil or class == nil or u.who == class) then
+		if u.set == BossCoin.gearSet(set) and (u.who == nil or class == nil or u.who == class) then
 			table.insert(out, u)
 		end
 	end
@@ -89,8 +103,8 @@ end
 
 -- 주화로 장비를 바꿀 수 있나 → nil(된다) · 까닭
 function BossCoin.canBuy(h, set, u): string?
-	local W = BossCoin.WORDS
-	if not u or u.set ~= set.id then
+	local W = BossCoin.words(set)
+	if not u or u.set ~= BossCoin.gearSet(set) then
 		return "모르는 장비다"
 	elseif u.who ~= nil and u.who ~= h.class then
 		return "내 직업의 장비가 아니다"

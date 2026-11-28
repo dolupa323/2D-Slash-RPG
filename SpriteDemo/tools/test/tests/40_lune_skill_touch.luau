@@ -145,7 +145,13 @@ do
 		local c1 = SkillDamage.cast(id, 1)
 		if p.measured <= 0 or def.rate <= 0 then
 			eq(c1, nil, "피해가 없는 스킬(묶기 · 회복)에는 적지 않는다 " .. id)
-			eq(SkillDamage.text(id, 1), if COMBAT.kitEffects[id] then COMBAT.kitEffects[id][1] else nil, "효과 글만 " .. id)
+			if def.heal and def.heal.hp and not COMBAT.kitEffects[id] then
+				-- 치유 스킬(2026-11-21 S490): 「지금 · 다음」 줄에 치유량을 적는다 — 「최대 체력의 n% 회복」
+				local t = SkillDamage.text(id, 1)
+				expect(t ~= nil and t:find("회복", 1, true) ~= nil and t:find("%", 1, true) ~= nil, "치유 스킬에는 치유량을 적는다 " .. id .. " — " .. tostring(t))
+			else
+				eq(SkillDamage.text(id, 1), if COMBAT.kitEffects[id] then COMBAT.kitEffects[id][1] else nil, "효과 글만 " .. id)
+			end
 			continue
 		end
 		if COMBAT.kitEffects[id] then
@@ -166,7 +172,9 @@ do
 		eq(SkillDamage.text(id, 0), nil, "Lv.0 " .. id)
 		eq(SkillDamage.text(id, def.max + 1), nil, "마스터 다음 " .. id)
 		near(SkillDamage.cast(id, def.max).pct, def.rate * (p.time + def.cdTime) * 100, 1e-6, "마스터의 % = 초당 피해 x (쓰는 시간 + 다시 쓰기의 몫) " .. id)
-		near(c1.pct / SkillDamage.cast(id, def.max).pct, COMBAT.castRule.floor, 1e-6, "레벨 1은 마스터의 78.6% " .. id)
+		if def.max > 1 then -- (마스터 레벨 1인 각성기는 레벨 1이 곧 마스터 — 2026-11-14)
+			near(c1.pct / SkillDamage.cast(id, def.max).pct, COMBAT.castRule.floor, 1e-6, "레벨 1은 마스터의 78.6% " .. id)
+		end
 		-- 진짜 피해로: 붙어 있는 졸개에게 열 번 쓴 합 = 적힌 % x 10(장치를 다 갖췄을 때가 기준인 것은 빈 방에서 잰 몫만큼)
 		for _, lv in { 1, def.max } do
 			local h = hero(def.who, { [id] = lv })
@@ -342,7 +350,14 @@ do
 	eq(#log.list, CU.keep, "지난 글은 keep개까지")
 	eq(log.list[1].text, "글6", "오래된 것부터 버린다")
 	eq(Log.add(log, "near", "a", ""), nil, "빈 글은 넣지 않는다")
-	eq(Log.add(log, "whisper", "a", "x"), nil, "모르는 갈래는 넣지 않는다")
+	eq(Log.add(log, "shout", "a", "x"), nil, "모르는 갈래는 넣지 않는다") -- (2026-11-27: 귓속말 whisper가 생겨 본보기를 바꿨다)
+	-- 귓속말(2026-11-27): 알림 탭을 뺀 모든 탭에 · 앞머리 「[귓속말] 이름: 」
+	do
+		local lw = Log.new()
+		local e = Log.add(lw, "whisper", "별빛", "안녕")
+		expect(e ~= nil and Log.shows("all", "whisper") and Log.shows("near", "whisper") and Log.shows("party", "whisper") and Log.shows("guild", "whisper") and not Log.shows("note", "whisper"), "귓속말은 알림 탭을 뺀 모든 탭에")
+		eq(Log.head(e, "[파티]", "[길드]", "[귓속말]"), "[귓속말] 별빛: ", "귓속말의 앞머리")
+	end
 	-- 탭 · 앞머리
 	local l2 = Log.new()
 	Log.add(l2, "near", "달토끼", "안녕")
@@ -406,10 +421,16 @@ do
 	-- 판의 치수(자료 = 공방 ui.js의 chatLayout): 높이 = 줄 수에서 · 입력줄과 적는 칸이 판 안 · PC의 칸 = 크게 한 판 · 폰의 칸 = 폰의 판
 	for _, m in { "small", "big", "touch" } do
 		local Lc = Log.layout(m)
+		-- (2026-11-19: the phone layout has its own input-row height and channel-button width - Lc.inputH / Lc.chanW)
+		eq(Lc.inputH, if m == "touch" then CU.inputHTouch else CU.inputH, m .. ": input row height")
+		eq(Lc.chanW, if m == "touch" then CU.chanWTouch else CU.chanW, m .. ": channel button width")
 		eq(Lc.logY + Lc.lines * CU.lineH + CU.gap, Lc.inputY, m .. ": 글 칸 아래에 입력줄")
-		eq(Lc.inputY + CU.inputH + CU.pad, Lc.h, m .. ": 입력줄 아래가 판의 끝")
-		expect(Lc.fieldX + Lc.fieldW <= UI.hud.chat.w - CU.pad and Lc.fieldW >= 120, m .. ": 적는 칸이 판 안 · 너무 좁지 않다")
-		expect(Lc.chanX[#Lc.chanX] + CU.chanW < Lc.fieldX, m .. ": 보낼 곳 단추가 적는 칸과 겹치지 않는다")
+		eq(Lc.inputY + (Lc.inputH or CU.inputH) + CU.pad, Lc.h, m .. ": 입력줄 아래가 판의 끝")
+		-- (2026-11-24 — 길드: 자료의 판은 보낼 곳 셋(길드가 있을 때) · 길드가 없으면 둘이라 적는 칸이 전의 폭 그대로다 — Log.inputRow)
+		expect(Lc.fieldX + Lc.fieldW <= UI.hud.chat.w - CU.pad and Lc.fieldW >= 100, m .. ": 적는 칸이 판 안 · 너무 좁지 않다(보낼 곳 셋)")
+		local _, fx2, fw2 = Log.inputRow(Lc, 2)
+		expect(fx2 + fw2 == Lc.fieldX + Lc.fieldW and fw2 >= 120, m .. ": 길드가 없을 때(보낼 곳 둘)의 적는 칸은 120 이상")
+		expect(Lc.chanX[#Lc.chanX] + (Lc.chanW or CU.chanW) < Lc.fieldX, m .. ": 보낼 곳 단추가 적는 칸과 겹치지 않는다")
 	end
 	eq(UI.hud.chat.h, Log.layout("big").h, "PC의 칸 = 크게 한 판(아래 끝을 두고 위로 자란다)")
 	eq(UI.hudTouch.chat.h, Log.layout("touch").h, "폰의 칸 = 폰의 판")

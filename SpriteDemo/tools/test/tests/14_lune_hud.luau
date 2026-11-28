@@ -348,9 +348,9 @@ do
 	end
 	eq(chatButtons, 1, "폰의 「채팅」 단추가 하나")
 	local CU = UI.chatUi
-	expect(#CU.tabs == 4 and #CU.send == 2 and CU.party.channel == "파티 · Party", "탭 넷 · 보낼 곳 둘 · 파티 채널의 이름(서버와 같다)")
+	expect(#CU.tabs == 6 and #CU.send == 3 and CU.party.channel == "파티 · Party" and CU.guild.channel == "길드 · Guild", "탭 여섯 · 보낼 곳 셋(길드 — 2026-11-24 · 귓속말 탭 — 11-28 · 길드가 없는 사람에게는 다섯 · 둘) · 파티 · 길드 채널의 이름(서버와 같다)")
 	expect(CU.alpha >= 0 and CU.alpha <= 1 and CU.maxLen > 0 and CU.maxLen <= 200 and CU.keep >= 20, "판의 비침 · 보내는 글자 수(Roblox는 200자까지) · 지난 글 수")
-	for _, hex in { CU.back, CU.nameColor, CU.textColor, CU.noteColor, CU.party.color } do
+	for _, hex in { CU.back, CU.nameColor, CU.textColor, CU.noteColor, CU.party.color, CU.guild.color } do
 		expect(hex:match("^#%x%x%x%x%x%x$") ~= nil, "색은 #rrggbb " .. hex)
 	end
 	for _, g in GRIDS do

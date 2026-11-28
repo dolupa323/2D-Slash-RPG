@@ -65,14 +65,20 @@ for _, n in hall.npcs do
 		eq(ITEMS.NPCDO and ITEMS.NPCDO[n.id], nil, "비석에는 창이 없다(↑로 아무 일도 없다) " .. n.id)
 	end
 end
-eq(faces, 3, "비석 셋(후원 · 전투력 · 레벨)")
+eq(faces, 5, "비석 다섯(후원 · 전투력 · 레벨 · 플레이 시간 · 길드 — 2026-11-24 밤)")
 
 local rows = {}
 for i = 1, 10 do
 	rows[i] = { name = if i == 3 then "아주아주아주긴이름이에요" else "이름" .. i, class = "riven", value = tostring(1000 - i) }
 end
+-- 플레이 시간 · 길드의 판(2026-11-24 밤): 서버의 글 대신 수(score)로 짧게 적는다 — 「123시간」 · 「438만」
+local playRows, guildRows = {}, {}
+for i = 1, 10 do
+	playRows[i] = { name = "놀이" .. i, class = "axion", value = "서버의 글", score = (124 - i) * 3600 + 59 * 60 }
+	guildRows[i] = { name = "길드" .. i, class = false, value = "서버의 글", score = 4390000 - i * 10000 }
+end
 Stones.fetch = function()
-	return { robux = { rows[1] }, power = rows, level = rows }
+	return { robux = { rows[1] }, power = rows, level = rows, play = playRows, guild = guildRows }
 end
 local root = frame("Scene_in_hall") -- 장면의 틀(sceneView의 root)
 Stones.enter(hall, root)
@@ -86,7 +92,7 @@ for _, m in made do
 end
 expect(stoneLayer ~= nil and stoneLayer.parent == root, "순위 글의 층은 장면의 틀 안에 있다(화면 틀의 글씨 층이 아니다)")
 expect(stoneLayer ~= nil and stoneLayer.z > #hall.layers and stoneLayer.z < 10, ("방 그림(%d) 위 · 캐릭터의 맵 틀(10) 아래 — %s"):format(#hall.layers, tostring(stoneLayer and stoneLayer.z)))
-eq(mine, 3 * 10 * 3, "비석마다 열 줄 x (순위 · 이름 · 값)")
+eq(mine, 5 * 10 * 3, "비석마다 열 줄 x (순위 · 이름 · 값)")
 for _, t in texts do
 	expect(t.shadow ~= nil, "글은 새긴 모양(밝은 테두리)이다")
 end
@@ -130,7 +136,8 @@ for _, t in texts do
 end
 -- 2026-10-21: 비석을 넓혔다(면 81~82점 — 사용자 "명예의 전당 좀더 넓찍하게 … 닉네임 한글자부터 ... 처리 되버립니다") — 이름 자리는 면의 폭 안에서 넓다
 expect(long ~= nil and long.label.maxW < (x1 - x0) - 15, "긴 이름은 면의 폭에 맞춰 줄인다")
-expect(long ~= nil and long.label.maxW >= 140, ("1080p에서 이름 자리 %d점 — 140점 넘게(전에는 한 글자 남짓)"):format(long and long.label.maxW or -1))
+-- 2026-11-24 밤: 비석이 다섯이 되며 면이 56~58점으로 좁아졌다 — 이름 자리는 80점 넘게(한글 여덟 자 · 이름은 가장 길어야 여섯 자)
+expect(long ~= nil and long.label.maxW >= 80, ("1080p에서 이름 자리 %d점 — 80점 넘게(한글 여덟 자)"):format(long and long.label.maxW or -1))
 -- 후원의 비석: 한 사람뿐이면 한 줄만
 local robuxShown = 0
 f = faceOf("hall_robux")
@@ -140,6 +147,35 @@ for _, t in texts do
 	end
 end
 eq(robuxShown, 3, "후원의 비석은 한 줄(순위 · 이름 · 값)")
+-- 비석마다 열 줄이 다 들어간다(1080p — 면이 55점이라 줄 사이를 한 점 좁힌다) · 줄들은 면 안에 있다
+for _, id in { "hall_power", "hall_level", "hall_play", "hall_guild" } do
+	local g = faceOf(id)
+	local gx0, gy0, gx1, gy1 = math.floor(g[1] * 2.5 + 0.5), math.floor(g[2] * 2.5 + 0.5), math.floor((g[3] + 1) * 2.5 + 0.5), math.floor((g[4] + 1) * 2.5 + 0.5)
+	local ys = {}
+	for _, t in texts do
+		if t.shown and t.text ~= "" and t.x >= gx0 - 4 and t.x <= gx1 then
+			ys[t.y] = true
+			expect(t.y >= gy0 and t.y + 10 <= gy1, ("%s: 줄이 면 안에 있다(y %d — 면 %d ~ %d)"):format(id, t.y, gy0, gy1))
+		end
+	end
+	local n = 0
+	for _ in ys do
+		n += 1
+	end
+	eq(n, 10, id .. ": 열 줄이 다 새겨진다")
+end
+local function has(s)
+	for _, t in texts do
+		if t.shown and t.text == s then
+			return true
+		end
+	end
+	return false
+end
+expect(has("123시간") and not has("서버의 글"), "플레이 시간의 비석: 시간만 짧게(「123시간」)")
+expect(has("438만"), "길드의 비석: 길드 점수를 짧게(「438만」)")
+eq(Stones.valueText("play", { score = 59 * 60 }), "59분", "한 시간이 안 되면 분")
+eq(Stones.valueText("level", { value = "Lv.200", score = 1 }), "Lv.200", "다른 판은 서버가 보낸 글 그대로")
 -- 나가면 거둔다
 Stones.leave()
 local destroyed = 0

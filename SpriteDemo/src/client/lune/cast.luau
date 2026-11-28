@@ -122,16 +122,38 @@ function Cast:box(xa: number, xb: number, ya: number, yb: number)
 	return out
 end
 
+-- 달 수정(무니 — 2026-11-23 · 서버 sim/caster.luau Caster:runKit과 같은 방식): 묶음의 스킬이 하는 일(fn)을 한 번 돌린 뒤, 묶음이 수정을 내주면(kit.echo) 그 자리를 기준으로 한 번 더 돌린다.
+--  그동안(a.echo = 수정의 자리) 손잡이의 g.x · g.y · g.fwd · g.hit · g.nearest가 그 자리를 기준으로 한다 · 화면 흔들림 · 멈칫 · 몸을 옮기는 것은 없다.
+--  늦게 터지는 것(g.after) · 날아가는 것(g.shot)은 시작된 때의 자리를 기억한다(아래 Cast:update가 되돌려 준다). id = 그 스킬의 이름표(「가호」의 얼굴은 <이름표>_g)
+local function runKit(a, fn, id: string?)
+	fn(a.g)
+	local c = if id and a.kit and a.kit.echo and not a.echo then a.kit.echo(a.g, id) else nil
+	if c then
+		a.echo = { x = c.x, y = c.y }
+		local ok, err = pcall(fn, a.g)
+		a.echo = nil
+		if not ok then
+			warn("[lune] " .. tostring(id) .. " (crystal): " .. tostring(err))
+		end
+	end
+end
+
 -- ---------- 사람 ----------
 local function makeG(self, a)
 	-- art = Aseprite로 그린 그림(점 자료) · authority = 판정을 정하는 쪽인가(화면은 아니다 — 서버가 정한 값을 받아 그린다)
 	local g = { fx = self.fx, rnd = random, s = {}, PW = self.view.width, art = FxArt, authority = false }
+	-- 기준 자리: 여느 때는 몸의 자리 · 달 수정에서 나가는 중(a.echo)에는 수정의 자리
+	local function ox(): number
+		return if a.echo then a.echo.x else a.x
+	end
+	local function oy(): number
+		return if a.echo then a.echo.y else a.y
+	end
 	local GET = {
-		x = function()
-			return a.x
-		end,
-		y = function()
-			return a.y
+		x = ox,
+		y = oy,
+		echo = function()
+			return a.echo
 		end,
 		dir = function()
 			return a.dir
@@ -172,6 +194,9 @@ local function makeG(self, a)
 		cam = function()
 			return { x = self.view.camX, y = self.view.camY }
 		end,
+		pose = function() -- 지금 그 사람의 동작 · 장(0부터) — 각성기의 옛 용사가 같은 동작을 크게 따라 한다(2026-11-14 kits/origin.luau)
+			return a.pose
+		end,
 	}
 	setmetatable(g, {
 		__index = function(_, key)
@@ -180,20 +205,21 @@ local function makeG(self, a)
 		end,
 	})
 	function g.fwd(d: number): number
-		return a.x + a.dir * d
+		return ox() + a.dir * d
 	end
 	function g.hit(from: number, to: number, up: number, down: number, _dmg: number, o)
 		local k = if a.scale > 1 then 1.5 else 1
-		local x0, x1 = a.x + a.dir * from * k, a.x + a.dir * to * k
-		local out = self:box(min(x0, x1), max(x0, x1), a.y - up * k, a.y + down)
-		if #out > 0 and o and o.stop and a.own then
+		local bx, by = ox(), oy()
+		local x0, x1 = bx + a.dir * from * k, bx + a.dir * to * k
+		local out = self:box(min(x0, x1), max(x0, x1), by - up * k, by + down)
+		if #out > 0 and o and o.stop and a.own and not a.echo then
 			self.stopT = max(self.stopT, o.stop) -- 멈칫: 내 타가 닿은 순간 잠깐 선다
 		end
 		return out
 	end
 	function g.hitAt(x: number, y: number, hw: number, h: number, _dmg: number, o)
 		local out = self:box(x - hw, x + hw, y - h, y + 6)
-		if #out > 0 and o and o.stop and a.own then
+		if #out > 0 and o and o.stop and a.own and not a.echo then
 			self.stopT = max(self.stopT, o.stop)
 		end
 		return out
@@ -205,11 +231,12 @@ local function makeG(self, a)
 		return self:alive()
 	end
 	function g.nearest(range: number, o)
-		local from, not_, front = (o and o.from) or a.x, o and o["not"], o and o.front
+		local bx, by = ox(), oy()
+		local from, not_, front = (o and o.from) or bx, o and o["not"], o and o.front
 		local best, bd = nil, range
 		for _, m in self:alive() do
 			local mx = m.aimX or m.x -- (부위가 있는 보스는 겨눌 자리 — 2026-11-10)
-			if m == not_ or abs(m.y - a.y) > 60 or (front and (mx - a.x) * a.dir < -8) then
+			if m == not_ or abs(m.y - by) > 60 or (front and (mx - bx) * a.dir < -8) then
 				continue
 			end
 			local d = abs(mx - from)
@@ -222,7 +249,7 @@ local function makeG(self, a)
 	function g.boss()
 		local best = nil
 		for _, m in self:alive() do
-			if abs((m.aimX or m.x) - a.x) < 280 and (not best or m.max > best.max) then
+			if abs((m.aimX or m.x) - ox()) < 280 and (not best or m.max > best.max) then
 				best = m
 			end
 		end
@@ -237,17 +264,17 @@ local function makeG(self, a)
 	end
 	-- 화면 효과는 내가 쓴 기술에만 붙는다(남의 기술이 내 화면을 흔들지 않는다)
 	function g.shake(amount: number, t: number)
-		if a.own then
+		if a.own and not a.echo then
 			self.shakeA, self.shakeT = max(self.shakeA, amount), max(self.shakeT, t)
 		end
 	end
 	function g.stop(t: number)
-		if a.own then
+		if a.own and not a.echo then
 			self.stopT = max(self.stopT, t)
 		end
 	end
 	function g.invert(t: number)
-		if a.own then
+		if a.own and not a.echo then
 			self.invertT = t
 		end
 	end
@@ -257,13 +284,29 @@ local function makeG(self, a)
 			self:split(y, dir, a.tone)
 		end
 	end
+	-- 각성기의 화면 깨기(아래 Cast:breakScreen — 내 기술만 · 2026-11-15): kind = 꼴(kits/origin.luau breakSpec) · x, y = 게임 세계의 자리
+	function g.breakScreen(kind: string, x: number, y: number)
+		if a.own then
+			self:breakScreen(kind, x, y, a.tone)
+		end
+	end
+	-- 캐릭터 그림판의 이펙트 그림을 튼다(각성기의 큰 그림 — 공방 fx/origin/originchars.json · 공방 luneTab의 g.play = fx.sprite · effects.luau Effects:play)
+	function g.play(who: string, clip: string, x: number, y: number, dir: number, o)
+		self.effects:play(who, clip, x, y, dir or a.dir, o)
+	end
 	function g.dim(amount: number, t: number)
 		if a.own then
 			self.dimA, self.dimT, self.dimLife = amount, t, t
 		end
 	end
 	function g.after(d: number, fn)
-		self.timers[#self.timers + 1] = { t = d, fn = fn }
+		self.timers[#self.timers + 1] = { t = d, fn = fn, a = a, echo = a.echo } -- (echo = 달 수정에서 나가는 중에 건 것 — 터질 때 그 자리를 되돌린다)
+	end
+	-- 각성기의 이름(2026-11-14 — kits/origin.luau의 open): 내 것만 화면 위 가운데에 띄운다(client/lune/originBanner.luau)
+	function g.banner(name: string)
+		if a.own and self.onBanner then
+			self.onBanner(name, a.tone)
+		end
 	end
 	function g.shot(o)
 		-- 그림만 띄우는 것(sprite = 캐릭터 판의 동작 — 화염 광선의 광선 · 2026-11-04 4차로 옮기며): 판정 없이 그 자리에 그 그림을 튼다(1차의 기술 자료 shots와 같은 길 — effects.luau)
@@ -271,7 +314,7 @@ local function makeG(self, a)
 			self.effects:addSprite(a.who, o.sprite, o.x, o.y, o.dir or a.dir, o.life or 0.4, o.fps or 14)
 			return o
 		end
-		local p = { t = 0, acc = 0, hitSet = {}, dir = a.dir, who = a.who, w = 0, h = 0, dmg = 0, life = 1, owner = a } -- owner = 쏜 사람(맵을 떠나면 함께 걷는다 — Cast:drop)
+		local p = { t = 0, acc = 0, hitSet = {}, dir = a.dir, who = a.who, w = 0, h = 0, dmg = 0, life = 1, owner = a, echo = a.echo } -- owner = 쏜 사람(맵을 떠나면 함께 걷는다 — Cast:drop)
 		for k, v in o do
 			p[k] = v
 		end
@@ -280,16 +323,19 @@ local function makeG(self, a)
 	end
 	-- 몸을 옮기는 것(내 캐릭터만 — 다른 사람의 자리는 서버가 알려 준다). boot.luau가 control을 넣어 준다
 	function g.move(v: number, t: number)
-		if a.own and self.control then
+		if a.own and self.control and not a.echo then
 			self.control.move(v, t)
 		end
 	end
 	function g.hop(v: number)
-		if a.own and self.control then
+		if a.own and self.control and not a.echo then
 			self.control.hop(v)
 		end
 	end
 	function g.face(d: number)
+		if a.echo then
+			return
+		end
 		a.dir = d
 		if a.own and self.control then
 			self.control.face(d)
@@ -297,6 +343,9 @@ local function makeG(self, a)
 	end
 	-- 순간이동: 내 몸은 바로 옮긴다(서버도 같은 스킬을 돌려 그 자리로 옮겨 적는다 — 어긋나면 서버가 Warp로 바로잡는다). 옮긴 자리를 이어지는 이펙트가 바로 읽는다
 	function g.teleport(x: number, y: number?): boolean -- y = 그 높이로(없으면 지금 높이 — 2026-10-31 무영 섬)
+		if a.echo then
+			return false
+		end
 		if a.own and self.control then
 			local nx = self.control.teleport(x, y)
 			if nx then
@@ -336,7 +385,6 @@ local function makeG(self, a)
 	function g.call(_name, ...) end -- 서버가 정해 알린다(Cast:call로 온다)
 	function g.drag(_m, _x) end -- 졸개를 끌어 옮기는 것은 서버가 한다
 	function g.heal(_k) end
-	function g.revive() end
 	function g.chargeMax(): number
 		return if a.kit and a.kit.chargeMax then a.kit.chargeMax(g) else 2
 	end
@@ -490,12 +538,12 @@ function Cast:start(a, id: string, seg: number, lv: number?, hot: boolean?)
 			for _, e in ps.evs do
 				if not prev.fired[e[1]] then
 					prev.fired[e[1]] = true
-					e[2](a.g)
+					runKit(a, e[2], def.id)
 				end
 			end
 		end
 		if ps.finish then
-			ps.finish(a.g)
+			runKit(a, ps.finish, def.id)
 		end
 	end
 	local clip = CHARS.chars[a.who].clips[s.clip]
@@ -510,7 +558,7 @@ function Cast:start(a, id: string, seg: number, lv: number?, hot: boolean?)
 		end
 	end
 	if s.start then
-		s.start(a.g)
+		runKit(a, s.start, def.id)
 	end
 end
 
@@ -518,7 +566,7 @@ end
 function Cast:instant(a, id: string)
 	local def = a.kit and a.kit.byId[id]
 	if def and def.cast then
-		def.cast(a.g)
+		runKit(a, def.cast, id)
 	end
 end
 
@@ -727,8 +775,106 @@ function Cast:stepSplit(dt: number)
 	s.glow.BackgroundTransparency = 1 - 0.5 * open
 end
 
+-- 각성기의 화면 깨기(2026-11-15 — 사용자 "왜 다 같은 형식으로 이상한 장면식으로 만들었는지?" → 직업마다 다른 꼴 · 공방 luneTab.js의 breakFx와 같은 때 · 같은 꼴):
+--  그 순간의 장면(view.root)을 조각(kits/origin.luau breakSpec의 pieces — 화면 틀의 네모)마다 하나씩 복사해 담고, 조각마다 그 꼴대로 움직인다.
+--  mode "shift" = 진짜 장면을 감추고 조각만(벌어진 틈은 gap 색) · "fall" = 진짜 장면은 그대로 두고 그 위의 조각이 떨어지며 드러난다. 조각의 가장자리(edges)는 조각과 같이 움직이는 빛 줄
+local Origin = require(ReplicatedStorage.shared.lune.kits.origin)
+function Cast:breakScreen(kind: string, wx: number, wy: number, tone)
+	local view = self.view
+	local root = view.root
+	local parent = root and root.Parent
+	if self.breakFx or self.splitFx or not parent then
+		return
+	end
+	local spec = Origin.breakSpec(kind, wx - view.camX, wy - view.camY, tone or Fx.TONE.mint)
+	if not spec then
+		return
+	end
+	local box = Instance.new("Frame") -- 조각들을 담는 틀(장면이 바뀌면 SceneView:destroy가 같이 지운다 — view.splitBox)
+	box.Name = "Break"
+	box.BorderSizePixel = 0
+	box.Size = UDim2.fromScale(1, 1)
+	box.ZIndex = root.ZIndex + 1
+	if spec.mode == "shift" then
+		box.BackgroundColor3 = Color3.fromRGB(bit32.rshift(spec.gap, 16) % 256, bit32.rshift(spec.gap, 8) % 256, spec.gap % 256)
+		box.BackgroundTransparency = 0
+	else
+		box.BackgroundTransparency = 1
+	end
+	box.Parent = parent
+	view.splitBox = view.splitBox or box
+	local parts = {}
+	for i, p in spec.pieces do
+		local clip = Instance.new("Frame")
+		clip.Name = "Piece" .. i
+		clip.BackgroundTransparency = 1
+		clip.BorderSizePixel = 0
+		clip.ClipsDescendants = true
+		clip.Position = UDim2.fromOffset(p.x, p.y)
+		clip.Size = UDim2.fromOffset(p.w, p.h)
+		clip.ZIndex = 2
+		clip.Parent = box
+		local copy = root:Clone()
+		copy.Position = UDim2.fromOffset(-p.x, -p.y)
+		copy.Visible = true
+		copy.Parent = clip
+		local edges = {}
+		for j, e in p.edges do
+			local f = Instance.new("Frame")
+			f.Name = "Edge" .. j
+			f.BorderSizePixel = 0
+			f.BackgroundColor3 = Color3.fromRGB(bit32.rshift(e.c, 16) % 256, bit32.rshift(e.c, 8) % 256, e.c % 256)
+			f.Position = UDim2.fromOffset(e.x, e.y)
+			f.Size = UDim2.fromOffset(e.w, e.h)
+			f.BackgroundTransparency = 1
+			f.ZIndex = root.ZIndex + 5
+			f.Parent = clip
+			edges[j] = f
+		end
+		parts[i] = { clip = clip, edges = edges, p = p }
+	end
+	if spec.mode == "shift" then
+		root.Visible = false
+	end
+	self.breakFx = { t = 0, spec = spec, box = box, parts = parts, root = root }
+	self:stepBreak(0)
+end
+local function endBreak(self)
+	local b = self.breakFx
+	self.breakFx = nil
+	if b.box.Parent then
+		b.box:Destroy()
+	end
+	if self.view.splitBox == b.box then
+		self.view.splitBox = nil
+	end
+	if b.root.Parent then
+		b.root.Visible = true
+	end
+end
+function Cast:stepBreak(dt: number)
+	local b = self.breakFx
+	if not b then
+		return
+	end
+	b.t += dt
+	if b.t >= b.spec.life or not b.root.Parent then
+		endBreak(self)
+		return
+	end
+	for _, part in b.parts do
+		local p = part.p
+		local dx, dy = p.at(b.t)
+		part.clip.Position = UDim2.fromOffset(p.x + dx, p.y + dy)
+		for j, e in p.edges do
+			part.edges[j].BackgroundTransparency = 1 - math.clamp(e.a(b.t), 0, 1)
+		end
+	end
+end
+
 function Cast:update(dt: number)
 	self:stepSplit(dt) -- (멈칫과 상관없이 진짜 시간으로)
+	self:stepBreak(dt)
 	dt *= Cast.speed
 	self.shakeT = max(0, self.shakeT - dt)
 	if self.shakeT == 0 then
@@ -750,7 +896,13 @@ function Cast:update(dt: number)
 		t.t -= dt
 		if t.t <= 0 then
 			table.remove(timers, i)
+			if t.a then
+				t.a.echo = t.echo
+			end
 			t.fn()
+			if t.a then
+				t.a.echo = nil
+			end
 		end
 	end
 	for _, a in self.actors do
@@ -774,14 +926,14 @@ function Cast:update(dt: number)
 			for _, e in s.evs do
 				if f >= e[1] and not sk.fired[e[1]] then
 					sk.fired[e[1]] = true
-					e[2](g)
+					runKit(a, e[2], sk.def.id)
 				end
 			end
 			if s.every then
 				sk.acc += dt * haste
 				while sk.acc >= s.every[1] do
 					sk.acc -= s.every[1]
-					s.every[2](g)
+					runKit(a, s.every[2], sk.def.id)
 				end
 			end
 			-- 끝: 보통 구간은 마지막 장을 넘기면. 누르고 있는 구간 · 모으는 구간 · 조건을 기다리는 구간은 다음 구간이 시작되면 바뀐다(안 오면 max에서 끝난다)
@@ -810,6 +962,9 @@ function Cast:update(dt: number)
 	for i = #shots, 1, -1 do
 		local p = shots[i]
 		p.t += dt
+		if p.owner then
+			p.owner.echo = p.echo -- (달 수정에서 나간 것은 그 자리를 기억한다 — 이 것의 일이 끝나면 아래에서 되돌린다)
+		end
 		local gone = false
 		if p.target then -- 쫓아가는 것: 닿으면 onReach
 			local tm = p.target
@@ -869,6 +1024,9 @@ function Cast:update(dt: number)
 			end
 			table.remove(shots, i)
 		end
+	end
+	for _, a in self.actors do
+		a.echo = nil -- (달 수정에서 나간 것의 자리 — 위에서 것마다 얹었다)
 	end
 	self.fx.update(dt)
 end

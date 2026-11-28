@@ -122,7 +122,7 @@ function View.init(parent: Instance)
 		noteRows[i] = Ui.text(noteBox, "", CL.notePad, 0, CL.noteW - CL.notePad * 2, { font = "body", color = C.bubbleInk })
 	end
 	noteHint = Ui.text(noteBox, "닫기", 0, 0, 60, { outline = true })
-	noteKey = Ui.keycap(noteBox, "↑", 0, 0)
+	noteKey = Ui.keycap(noteBox, require(script.Parent.input).upText(), 0, 0) -- (「위」 글쇠 — 2026-11-24 저녁)
 	for i = 1, 4 do
 		marks[i] = Ui.text(high, "", 0, 0, 40, { font = "body", outline = true, align = "center", color = C.text })
 		marks[i]:show(false)
@@ -132,9 +132,15 @@ function View.init(parent: Instance)
 	end, { h = CL.skipH })
 	skipBtn.frame.ZIndex = 20
 	skipEsc = Ui.text(high, "Esc", 0, 0, 30, { color = C.dim, outline = true, align = "right" })
-	-- Esc: 건너뛰기(장면이 도는 동안만)
+	-- Esc: 건너뛰기(장면이 도는 동안만) · 글 칸(채팅)에 적는 중이거나 막 끝낸 직후(0.25초)의 Esc는 그 칸을 나가는 Esc다(검토 ⑤)
+	local escQuiet = -99
+	pcall(function()
+		UserInputService.TextBoxFocusReleased:Connect(function()
+			escQuiet = os.clock()
+		end)
+	end)
 	UserInputService.InputBegan:Connect(function(input, processed)
-		if session and not processed and input.KeyCode == Enum.KeyCode.Escape then
+		if session and input.KeyCode == Enum.KeyCode.Escape and not UserInputService:GetFocusedTextBox() and os.clock() - escQuiet >= 0.25 then -- (processed를 보지 않는다 — 로블록스는 Esc를 제 메뉴가 받은 「처리된 입력」으로 준다: 그것을 걸러 Esc로는 건너뛰어지지 않았다 · 2026-11-19 검토 ③)
 			View.input("skip")
 		end
 	end)
@@ -159,7 +165,7 @@ local function npcArt(id: string)
 		if sc.npcs and sc.npcSheet then
 			for _, n in sc.npcs do
 				if n.id == id then
-					return { image = ASSETS[sc.npcSheet] or "", cell = n.cell, nw = sc.npcCell[1], nh = sc.npcCell[2], name = n.name, cols = sc.npcCols or 999 }
+					return { image = ASSETS[sc.npcSheet] or "", cell = n.cell, nw = sc.npcCell[1], nh = sc.npcCell[2], dw = (sc.npcDraw or sc.npcCell)[1], dh = (sc.npcDraw or sc.npcCell)[2], name = n.name, cols = sc.npcCols or 999, blink = sc.npcBlink }
 				end
 			end
 		end
@@ -239,7 +245,7 @@ local function drawActor(s, key: string, a)
 			local art = npcArt(a.npc)
 			if art then
 				v.art = art
-				v.label = Stage.image(s.world, "Cine_" .. key, art.image, art.nw, art.nh)
+				v.label = Stage.image(s.world, "Cine_" .. key, art.image, art.dw or art.nw, art.dh or art.nh)
 				v.label.ZIndex = 4
 			end
 		end
@@ -266,12 +272,15 @@ local function drawActor(s, key: string, a)
 		local frame = math.floor(s.clock * (if a.walk then 8 else 1.6)) % 2
 		local cols = art.cols or 999 -- 그림판을 cols칸마다 접었다(2026-10-16)
 		local x, y = (art.cell % cols) * art.nw, (art.cell // cols * 2 + frame) * art.nh
+		if art.blink and not a.walk and s.clock % 4.3 < 0.13 then -- 눈 깜박임(2026-11-21 — sceneView.luau의 BLINK와 같은 값): 감은 장은 그림판의 아래 절반
+			y += art.blink
+		end
 		if (a.dir or 1) >= 0 then
 			v.label.ImageRectOffset, v.label.ImageRectSize = Vector2.new(x, y), Vector2.new(art.nw, art.nh)
 		else
 			v.label.ImageRectOffset, v.label.ImageRectSize = Vector2.new(x + art.nw, y), Vector2.new(-art.nw, art.nh)
 		end
-		v.label.Position = UDim2.fromOffset(math.floor(a.x - art.nw / 2 + 0.5), a.y - art.nh)
+		v.label.Position = UDim2.fromOffset(math.floor(a.x - (art.dw or art.nw) / 2 + 0.5), a.y - (art.dh or art.nh))
 		v.label.ImageTransparency = 1 - (a.alpha or 1)
 		v.label.Visible = not a.hidden
 	end

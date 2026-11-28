@@ -51,7 +51,8 @@ for key, sc in S.scenes do
 		--  2026-10-09: 넓은 오르는 맵(봉인으로 내려가는 계단)도 된다 — 벽은 가로로 이어 붙고, 세로로는 벽 그림이 맵의 높이를 다 덮어야 한다
 		expect(A[l.img] ~= nil and l.w > 0 and l.f >= 0 and (l.f < 1 or (l.f == 2 and (not sc.tall or sc.w * T <= S.view[1] or l.y + l.h >= sc.h * T))), key .. " 배경 층 " .. l.img)
 	end
-	expect(if sc.indoor then sc.props == false and #sc.back == 0 else A[sc.props] ~= nil, key .. " 놓인 것 그림")
+	-- (2026-11-24: the guild house is the one indoor room with placed things - banners + the furniture a guild buys, drawn from its own prop sheet)
+	expect(if sc.indoor and not sc.guild then sc.props == false and #sc.back == 0 else A[sc.props] ~= nil, key .. " 놓인 것 그림")
 	eq(#sc.front, 0, key .. " 캐릭터 앞에 놓인 것은 없다(캐릭터를 가린다)")
 	for _, list in { sc.back, sc.front } do
 		for _, p in list do

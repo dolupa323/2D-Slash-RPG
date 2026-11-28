@@ -1,11 +1,15 @@
--- 명예의 전당 — 순위판 셋(레벨 · 전투력 · 후원)의 셈.
+-- 명예의 전당 — 순위판 넷(레벨 · 전투력 · 후원 · 플레이 시간)의 셈.
 --  사용자 2026-10-10: "대형 마을마다 명예의 전당 건물 을 만들어서 최대 로벅스 결제자, 전투력 랭킹, 레벨 랭킹 이렇게 캐릭터 닉네임 보여주는 명예의 전당을 만듭니다."
 --  여기는 셈만 한다(점수 · 열쇠 · 화면에 보낼 꼴). 순위의 저장(OrderedDataStore)은 서버의 store.luau, 올리고 읽는 때는 world.luau.
 --   level = 캐릭터의 레벨 순위(같은 레벨이면 경험치가 많은 쪽이 위) · power = 캐릭터의 전투력 순위 · robux = 계정이 게임에 쓴 로벅스의 순위(이름은 그때 하던 캐릭터).
 --  ※ 판에 올리는 수(TOP) · 다시 읽는 간격(REFRESH)은 내 제안이다.
+--   play = 캐릭터의 플레이 시간 순위(2026-11-21 사용자: "플레이 타임랭킹도 추가하고") — 그 캐릭터로 논 시간(초 · sim/hero.luau의 h.played: 서버가 1초마다 센다 · 2026-10-15부터 저장 — 그 전에 논 시간은 없다).
+--    열쇠는 레벨 · 전투력 판과 같다(캐릭터마다) · 관리자 · 임시 계정은 올리지 않는다(다른 판과 같다) · 판에 쓰는 것은 들어올 때 한 번과 PLAY_EVERY초를 더 놀았을 때마다(저장소 쓰기를 아낀다) [제가 정한 것]
 local Rank = {}
-Rank.BOARDS = { "level", "power", "robux" }
-Rank.NAMES = { level = "레벨", power = "전투력", robux = "후원" }
+Rank.BOARDS = { "level", "power", "robux", "play" }
+Rank.NAMES = { level = "레벨", power = "전투력", robux = "후원", play = "플레이 시간" }
+Rank.PLAY_EVERY = 600 -- 플레이 시간 판에 다시 쓰는 간격(논 시간으로 — 초)
+Rank.PLAY_MIN = 60 -- 이만큼(초)은 놀아야 판에 오른다(막 만든 캐릭터의 0분 줄을 만들지 않는다)
 Rank.TOP = 10 -- 판마다 보이는 수
 Rank.REFRESH = 60 -- 서버가 순위를 다시 읽는 간격(초)
 local XP_STEPS = 1000000 -- 같은 레벨 안에서 경험치를 가르는 눈금
@@ -94,10 +98,30 @@ function Rank.userOf(key: string): number?
 	return if id then tonumber(id) else nil
 end
 
--- 판에 적는 값의 글(레벨은 Lv.N · 전투력과 후원은 숫자)
+-- 플레이 시간의 글: 「n시간 n분」(한 시간이 안 되면 「n분」)
+function Rank.playText(seconds: number): string
+	local minutes = math.max(0, math.floor(seconds / 60))
+	if minutes < 60 then
+		return ("%d분"):format(minutes)
+	end
+	return ("%d시간 %d분"):format(minutes // 60, minutes % 60)
+end
+
+-- 비석 · 판에 새기는 짧은 글(2026-11-24 밤 — 플레이 시간의 판: 면이 좁아 시간만 적는다 「123시간」 · 한 시간이 안 되면 「n분」)
+function Rank.playShort(seconds: number): string
+	local minutes = math.max(0, math.floor(seconds / 60))
+	if minutes < 60 then
+		return ("%d분"):format(minutes)
+	end
+	return ("%d시간"):format(minutes // 60)
+end
+
+-- 판에 적는 값의 글(레벨은 Lv.N · 플레이 시간은 n시간 n분 · 전투력과 후원은 숫자)
 function Rank.valueText(board: string, score: number): string
 	if board == "level" then
 		return ("Lv.%d"):format(Rank.levelOf(score))
+	elseif board == "play" then
+		return Rank.playText(score)
 	end
 	return tostring(score)
 end

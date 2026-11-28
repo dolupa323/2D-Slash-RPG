@@ -207,6 +207,8 @@ function Ui.text(parent: Instance, text: string, x: number, y: number, width: nu
 		Align = opts.align or "left",
 		MaxWidth = width,
 		MaxLines = opts.lines or 1,
+		-- (2026-11-24 영문) 본문 글씨의 한 줄 글 · 단추의 글이 칸을 넘으면 작은 글씨로 그린다 — 영문 화면에서만(pixelText.ShrinkWhen · boot가 단다). 그래도 넘으면 전처럼 끝을 「…」로
+		AltFont = if opts.font == "body" and (opts.lines or 1) == 1 then fontOf("small", opts.outline) else nil,
 		Line = opts.line,
 		ZIndex = opts.z,
 		Raw = opts.raw,
@@ -219,7 +221,7 @@ function Ui.text(parent: Instance, text: string, x: number, y: number, width: nu
 		elseif item.align == "right" then
 			px = item.x + item.width - label.Width
 		end
-		label.Frame.Position = UDim2.fromOffset(px, item.y)
+		label.Frame.Position = UDim2.fromOffset(px, item.y + (if label.Shrunk then 1 else 0)) -- (작은 글씨로 바뀐 글은 한 점 아래 — 본문 글씨 12점 · 작은 글씨 10점의 가운데를 맞춘다)
 	end
 	function item.set(_, value: string)
 		label:SetText(value)
@@ -379,7 +381,9 @@ function Ui.tagSkin(label, id: string?)
 			f.Parent = box
 			table.insert(parts, f)
 		end
-		local endName = "ntag_" .. id
+		-- (2026-11-28 고침: 이름표의 이름 자체가 「ntag_wave」라 그 전의 "ntag_" .. id는 「ntag_ntag_wave」를 찾아 양 끝 · 위의 그림이 하나도 붙지 않았다 — 11-10부터.
+		--  UI 키트의 그림 이름 = 이름표의 이름 그대로 · 앞에 ntag_가 없는 이름이 오면 붙인다)
+		local endName = if string.sub(id, 1, 5) == "ntag_" then id else "ntag_" .. id
 		local endPart = PARTS[endName]
 		local left = if endPart then Ui.part(label.Frame, endName, 0, 0) else nil
 		local right = if endPart then Ui.part(label.Frame, endName, 0, 0) else nil
@@ -458,6 +462,30 @@ function Ui.tagTitle(label, text: string, color: Color3?)
 	end
 	label.titleCenter()
 	label.title.Frame.Visible = text ~= ""
+	if label.guildCenter then
+		label.guildCenter() -- (칭호 줄이 생기거나 사라지면 길드 줄의 높이가 바뀐다)
+	end
+end
+
+-- 이름표 아래의 길드 이름(2026-11-24): 작은 글 한 줄(민트) — 칭호 줄이 있으면 그 아래 · 없으면 칭호의 자리에. ""이면 숨긴다. 길드 이름은 사람이 지은 글이라 영문으로 바꾸지 않는다
+Ui.TAG_GUILD_GAP = 2
+function Ui.tagGuild(label, text: string)
+	local P = Layout.TAG.plate
+	if not label.guild then
+		label.guild = pixelText.new(label.Frame, { Text = text, Font = "small_o", Color = C.accent, MaxWidth = 160, MaxLines = 1, Raw = true })
+		label.guild.Frame.Name = "Guild"
+		local function center()
+			local titled = label.title ~= nil and label.title.Frame.Visible
+			local y = M.small + P.padY + Ui.TAG_TITLE_GAP + (if titled then M.small + Ui.TAG_GUILD_GAP else 0)
+			label.guild.Frame.Position = UDim2.fromOffset(math.floor((label.Width - label.guild.Width) / 2), y)
+		end
+		label.guildCenter = center
+		label.Frame:GetPropertyChangedSignal("Size"):Connect(center)
+	else
+		label.guild:SetText(text)
+	end
+	label.guildCenter()
+	label.guild.Frame.Visible = text ~= ""
 end
 
 -- ---------- 누르는 것 ----------
@@ -543,6 +571,13 @@ function Ui.button(parent: Instance, text: string, x: number, y: number, w: numb
 		end
 	end
 	local hit = Ui.hit(outer)
+	-- opts.pad = { l, r, u, d }: 눌리는 영역을 그림 밖으로 넓히는 폭(점 — 그림은 그대로). 폰의 화면 틀에서 26점 단추는 4mm가 안 된다(2026-11-19 폰 검토 — 닫기 ×의 Ui.CLOSE_PAD · 탭의 Ui.TAB_PAD와 같은 방식).
+	--  옆 단추 · 옆 줄과 겹치지 않는 만큼만 준다(부르는 쪽이 정한다)
+	if opts.pad then
+		local pl, pr, pu, pd = opts.pad[1] or 0, opts.pad[2] or 0, opts.pad[3] or 0, opts.pad[4] or 0
+		hit.Position = UDim2.fromOffset(-pl, -pu)
+		hit.Size = UDim2.new(1, pl + pr, 1, pu + pd)
+	end
 	hit.Activated:Connect(function()
 		if item.enabled then
 			onClick()
@@ -575,10 +610,14 @@ function Ui.button(parent: Instance, text: string, x: number, y: number, w: numb
 end
 
 -- 닫기(×)
+Ui.CLOSE_PAD = 12 -- 닫기의 눌리는 영역을 그림 밖으로 넓히는 폭(점)
 function Ui.closeButton(parent: Instance, x: number, y: number, onClick: () -> ()): ImageLabel
 	local back = Ui.part(parent, "uClose", x, y)
 	back.Name = "Close"
 	local hit = Ui.hit(back)
+	-- (2026-11-19 검토: 그림은 11x11 그대로 · 눌리는 영역만 사방으로 넓힌다 — 폰의 화면 틀에서 11점은 2mm가 안 돼 손가락으로 누르기 어려웠다)
+	hit.Position = UDim2.fromOffset(-Ui.CLOSE_PAD, -Ui.CLOSE_PAD)
+	hit.Size = UDim2.new(1, Ui.CLOSE_PAD * 2, 1, Ui.CLOSE_PAD * 2)
 	hit.Activated:Connect(onClick)
 	hit.MouseEnter:Connect(function()
 		Ui.swap(back, "uCloseHot")
@@ -665,6 +704,7 @@ function Ui.cellSize(): number
 end
 
 -- 탭(글자만 — 고른 것은 민트 글씨에 밑줄). 돌려주는 것 { frame, width, setOn }
+Ui.TAB_PAD = { side = 6, up = 6, down = 4 } -- (위 6 · 아래 4: 대장간처럼 탭 줄이 둘인 창(줄 사이 22점)에서 두 줄의 눌리는 영역이 글 위에서 겹치지 않는 값)
 function Ui.tab(parent: Instance, text: string, x: number, y: number, onClick: () -> ())
 	local w = Ui.measure(text)
 	local outer = Ui.group(parent, x, y, w, 16, "Tab")
@@ -672,7 +712,11 @@ function Ui.tab(parent: Instance, text: string, x: number, y: number, onClick: (
 	local under = Ui.box(outer, 0, 13, w, 2, C.accent)
 	under.Visible = false
 	local item = { frame = outer, width = w, on = false }
-	Ui.hit(outer).Activated:Connect(onClick)
+	local hit = Ui.hit(outer)
+	-- (2026-11-19 검토: 눌리는 영역을 글 밖으로 넓힌다 — 높이 16점의 글만 눌려 폰에서 탭을 자주 헛눌렀다. 옆은 탭 사이(12점)의 절반까지라 이웃 탭과 겹치지 않는다)
+	hit.Position = UDim2.fromOffset(-Ui.TAB_PAD.side, -Ui.TAB_PAD.up)
+	hit.Size = UDim2.new(1, Ui.TAB_PAD.side * 2, 1, Ui.TAB_PAD.up + Ui.TAB_PAD.down)
+	hit.Activated:Connect(onClick)
 	function item.setOn(_, on: boolean)
 		if item.on ~= on then
 			item.on = on

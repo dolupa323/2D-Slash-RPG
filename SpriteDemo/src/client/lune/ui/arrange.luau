@@ -136,6 +136,9 @@ local function cover(name: string, label: string)
 	table.insert(conns, UserInputService.InputEnded:Connect(function(input)
 		if start and (input == active or input.UserInputType == Enum.UserInputType.MouseButton1) then
 			start, active = nil, nil
+			if Arrange.onSave then
+				Arrange.onSave() -- 끌어 놓을 때마다 저장(2026-11-25 사용자 "ui위치 이것저것 건드려서 편집하고 게임을 나갔다가 들어오거나 ui 조정한게 다 원상복구되어버려" — 그 전: 「완료」 · ESC에서만)
+			end
 		end
 	end))
 	table.insert(items, it)
