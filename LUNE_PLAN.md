@@ -1543,6 +1543,14 @@
                        셋째 타의 점선 고리 둘 → pixelfx 불주먹 폭발(lune/sl-fistburst — 흰 심 · 별 → 위로 튀는 눈물 모양 불꽃잎 · 강화판 1.5배).
                     그림 뽑기: 공방 tools/build_lune_pfx.py char sl_dragonfist · sl_flamefist · sl_fistburst · sl_fistburst2(fx/pfx/pfxchars.json). 확인용 주소 ?lunehero=4&lunechain=1~5.
                     시험 탭에서 실제로 눌러 찍은 보드: 공방 assetpack/lune/dev/SALA_REMASTER_1129_board.png. 수 · 모양은 모두 제가 정한 것.
+                  · 둘째 판(같은 날 — 첫 판을 본 사용자: "용 날아가는거 이펙트 좀더 용이날아가는거처럼 고도화되고 멋있어야할거같은데 / 염왕권 이펙트도 마찬가지고 전혀 용+불+주먹 의 스킬디자인 같지않아 /
+                    그리고 지금고리생기는것도 좋은데 불꽃갓+ 고리여야해"):
+                    ① 5단 = 머리 위 불꽃 갓(S334 CREST — 되살림) + 몸을 감는 고리(용 머리) 둘 다.
+                    ② 새 pixelfx 효과 lune/sl-dragon(공방 vendor/pixelfx/src/fx/lune/sl-dragon.js): 몸이 긴 동양의 불의 용 — 머리(굵고 밝은 뿔 둘 · 뭉툭한 코 · 성난 눈썹뼈 · 크게 벌린 턱과 이빨 넷 · 흰 눈) ·
+                       윗입술 · 턱의 긴 수염 · 목의 갈기 불꽃 · 머리에서 꼬리로 흐르는 S자 물결 · 등지느러미 불꽃 · 몸 둘레에서 뒤로 찢기는 불꽃 · 마디진 연분홍 배 · 다리 둘(발톱 셋) · 꼬리 끝 불꽃 · 불티.
+                       용권 = 온몸(머리 12 · 몸 120 · 0.5초 · 초당 480점 — 그림 pfx_sl_dragon) · 염왕권 첫째 · 둘째 = 용의 머리와 짧은 목(머리 7 · 몸 34 — pfx_sl_dragonjab) ·
+                       셋째 = 큰 용의 머리(머리 9 · 몸 64 — pfx_sl_dragonking)가 0.15초에 닿아 불꽃잎 폭발. (첫 판의 sl-dragonfist · sl-flamefist는 쓰지 않는다 — 파일은 남겼다)
+                    보드: 공방 assetpack/lune/dev/SALA_REMASTER_1129_board2.png.
                   · 남은 것(판정 뒤): 화염 광선 · 화산권 · 화룡 승천 · 화염 해일 · 불덩이 던지기 · 화염 강타 · 작열권 · 난타의 그림 → 게임에 옮김(서버의 연환 · 잇기 포함) → 시험 104로 DPS 다시 맞춤.
           ● S551 **살라맨더 DPS를 정해 주신 차례로 — 2026-11-29** — 공방 design/combat.js 두 수 + 내보낸 자료 · 커밋 · 퍼블리시해야 적용된다
                   · 말씀: "dps 각성기 넣고 순서가 리븐>=살라>리퍼=엑시온>무니 순이여야해".
