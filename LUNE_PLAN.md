@@ -1703,6 +1703,27 @@
                       공격 이펙트 후보 16(소환수마다 넷 — pixelfx · Codixel · Pixelbolt · 공방 VFX 모음의 원래 색 그대로): C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\REAPER_SUMMON_FX_CANDIDATES_1201.png — 사용자가 고른다.
                       남은 것: 고른 이펙트를 리퍼의 색으로 넣기 · 소환수의 동작(뜨기 · 치기) · 사신화에 묶였던 것 정리 · 설계 자료와 스킬 창의 글(망령 소환 rp_ghost의 글은 아직 옛 글) · 게임.
                       키트 = reaper_before_1130\reaper_summoner_v2.js.txt (그 전 = reaper_summoner_v1c.js.txt · luneTab.js_before_summons_demo.txt).
+                  · **소환 리퍼 3판 — 소환수의 공격 이펙트(2026-12-01)** — 사용자 "눈은 4번, 까마귀는 5번 관통찌르기 , 망령기사는 초승달베기 10번, 망령군주는 16 쌍고리파동".
+                      공방 VFX 모음의 것을 색만 리퍼의 색으로(scratch rq_sum_recolor.py — 그 전 rq_meteor · rq_hands와 같은 대응): rq_eyeshot(pb_shadow_proj 33x15 · 8장) · rq_pierce(cx_pierce 190x58 · 8장) ·
+                        rq_crescent(cx_crescent 111x113 · 8장) · rq_twinring(pb_twin_ring 99x99 · 14장) — 공방 assetpack/lune/fx/gallery/ · gallery.json(묶음 rqs · 그 전 = reaper_before_1130\gallery.json_before_sumfx.txt).
+                      키트: 눈 = 눈빛 탄이 날아가(초당 320점) 닿을 때 친다 · 까마귀 = 190점의 곧은 줄을 0.25초에 꿰뚫고 지나가며 줄 위의 적 모두 · 기사 = 초승달을 0.5배로(기사의 키만 하다 — 제가 정한 것) 앞 50점 ·
+                        군주 = 그 적을 가운데로 쌍고리 파동(그림 그대로 99점 = 둘레 50점). 확인: 화면 오류 0 · 캡처 8장에서 넷 다 보인다. 보기 C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\REAPER_SUMMON_FX_APPLIED_1201.png
+                  · **소환 리퍼 4판 — 스킬 개편(2026-12-01)** — 사용자 "리퍼 스킬들도 다 소환수 위주로 개편되어야해 공격스킬은 유지해도되지만". 공격 스킬은 그대로 · 나머지를 소환수 위주로 [모두 제가 정한 것 — 판정 전].
+                      본 것(레테 — 공식 업데이트 공지 https://maplestory.nexon.com/news/update/807 · 나무위키 「레테(메이플스토리)/스킬」 · maple-lab 「레테 개요 — 본체가 직접 때리지 않는 직업」): 인보크(소환수마다 따로) ·
+                        드라이브(소환수의 지속을 늘린다) · 컨버지(먼저 칠 상대를 지정 — 보스) · 스캐터(흩어져 싸운다 — 사냥) · 임프린트 · 임펠(소환수 강화 패시브).
+                      1차: 사신 게이지 rp_soul(글 — 게이지로 소환) · **두건 쓴 눈** rp_sum1(사신화 rp_form의 자리) · **지목** rp_wisp(혼불의 자리 · T — 켜면 집중: 리퍼가 마지막으로 친 적을 모두가 먼저 · 끄면 산개: 저마다 다른 적) ·
+                        생기 흡수(소환수가 쓰러뜨려도).
+                      2차: **외눈 까마귀** rp_sum2(떼혼불 rp_wisp2의 자리) · 서늘한 손 rp_chill(리퍼와 소환수의 공격이 빨라진다 — 소환수 1.25배) · 수확의 계약 · 낫 숙련 그대로.
+                      3차: **망령 기사** rp_ghost(망령 소환의 자리) · **망령의 맹세** rp_edge(사신의 낫날의 자리 — 나와 있는 소환수 하나마다 리퍼의 최종 데미지 +3%) · **넋의 그릇** rp_soul2(사신의 그릇의 자리 — 소환수가 더 오래) ·
+                        **망령 숙련** rp_wisp3(붙는 불의 자리 — 소환수의 데미지 +).
+                      4차: **망령 군주** rp_sum4(망령 군단 rp_ghost2의 자리) · **군주의 호령** rp_wisp4(원혼의 자리 — 군주가 나와 있는 동안 다른 셋의 공격 1.2배 빠르게) ·
+                        **군단 각성** rp_awaken(사신 각성의 자리 — 넷이 모두 나와 있는 동안 리퍼와 소환수의 최종 데미지 +10%) · 사신 강림(사신화 중 두 배 → 나와 있는 소환수 하나마다 +25%) · 참수(사신화의 추가타 없음).
+                      그대로인 것: 공격 스킬 모두(이중 낫질 · 낫 걸기 · 회전 낫 · 급습 · 영혼 수확 · 그림자 흡혈 · 단죄 · 대수확 · 참수 · 백귀야행 · 사신 강림 · 종언의 낫) · 이동기 둘 · 저승 걸음 · 저승 사슬 · 저승문 · 넋 베기 · 낫 달인 · 죽음의 손길.
+                      키트(js/lune/kits/reaper.js): sumOut · sumHaste · 지목(g.s.mark · toggleText · 지목된 적 머리 위의 작은 분홍 표) · mult · advent · design(시험 탭 전용 글) · swap(스킬 창에서 자리를 바꿔 보인다) · 혼불 wisps 삭제.
+                      엔진(js/lune/luneTab.js): 키트의 design이 설계의 줄을 적힌 칸만 덮는다(시험 탭에서만) · tiersNow가 swap을 따른다 · 켜고 끌 때의 글(kit.toggleText). 설계 자료(design/*.js)는 그대로 — 게임에 실리지 않는다.
+                      확인: 화면 오류 0 · 캐릭터 전환 다섯 번 정상 · 스킬 창 1차에 「두건 쓴 눈」 · 「지목」이 뜬다 · 지목을 켜면 화면 오른쪽 위에 켜 둔 표시. 보지 못한 것: 스킬 창의 2 ~ 4차 탭 · 지목을 켰을 때 넷이 실제로 한 적에 모이는 모습 ·
+                        수치의 느낌 · 게임. 남은 것: 「두건 쓴 눈」 등 소환 스킬 넷의 아이콘(지금 빈 칸) · 지목의 아이콘(지금 혼불의 불꽃) · 소환수의 동작 · 소환수의 몫(전체 피해의 몇 %) 정하기 · 설계 자료 · 게임.
+                      키트 = reaper_before_1130\reaper_summoner_v4.js.txt (그 전 = reaper_summoner_v3.js.txt · v3b · luneTab.js_before_skillrework.txt).
                   · 원본: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\reaper_before_1130\ (reaper.js.txt · build_lune_pfx.py.txt · pfxchars.json.txt)
           ● S555 **살라맨더 리마스터(S552 + S554)를 게임에 — 2026-11-30 · 1단계(모습 + 기술 꼴) · 2단계(연환 · 잇기 · 용권) 끝 · 커밋 · 퍼블리시해야 적용된다 · Play 안 함** — 사용자 "이제 게임에옮기자"
                   · 2단계 — 연환(사용자 "서로다른스킬로 쌓아서 터지는 콤보형"): 서버 sim/kit.luau — Kit.gainHeat(그 판 · 그 기술 · 용권인가): 「직전에 센 기술(h.kit.chainLast)과 다른」 연환 기술(core.chain.ids 열)을
