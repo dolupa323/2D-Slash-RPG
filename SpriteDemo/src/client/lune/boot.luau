@@ -2245,6 +2245,10 @@ local function applyKit(me)
 	if kit.on and not state.kitOn and state.cast then
 		state.cast:toggled(state.actor) -- 사출기를 켜는 순간: 발밑의 작은 기운(시험 탭과 같다)
 	end
+	-- 리퍼의 「지목」을 켜고 껐다(2026-12-01 — 공방 ui.js BUFFTIP.focus): 머리 위에 「지목 — 집중」 · 「지목 — 산개」
+	if state.who == "reaper" and state.kitOn ~= nil and state.kitOn ~= kit.on and state.fx and state.body and UI_DATA.buffTip.focus and me.skills and (me.skills[k.toggle.id] or 0) > 0 then
+		state.fx:float(if kit.on then UI_DATA.buffTip.focus.on else UI_DATA.buffTip.focus.off, state.body.x, state.body.y - 46, Effects.MINT, 1.6)
+	end
 	-- 무니의 모드가 바뀌었다(2026-11-19 리마스터 — 공방 ui.js BUFFTIP.mode): 머리 위에 「검 — 딜러」 · 「가호 — 힐러」(어느 모드인지 헷갈리지 않게 — 메이플 비숍의 불만: 힐을 누른다는 것이 공격이 나간다)
 	if state.who == "mooni" and state.kitOn ~= nil and state.kitOn ~= kit.on and state.fx and state.body and me.skills and (me.skills[k.toggle.id] or 0) > 0 then
 		state.fx:float(if kit.on then UI_DATA.buffTip.mode.toSword else UI_DATA.buffTip.mode.toGrace, state.body.x, state.body.y - 46, Effects.MINT, 1.6)
@@ -3154,6 +3158,22 @@ local function listen()
 	Net.OnClient("Heroes", function(key, list)
 		if key == state.sceneKey and state.others then
 			state.others:apply(list, state.now)
+		end
+	end)
+	-- 리퍼의 소환수(2026-12-01 — 서버 world.luau sendSums): 그 사람(나도)의 소환수를 이 표에 맞춘다(없는 것은 세우고 · 표에 없는 것은 거둔다 — kits/reaper.luau syncSums)
+	Net.OnClient("Sums", function(id, view)
+		if not state.cast or typeof(view) ~= "table" then
+			return
+		end
+		local a = nil
+		if state.myId ~= nil and id == state.myId then
+			a = state.actor
+		else
+			local o = state.others and state.others.list[id]
+			a = if o then state.cast:actor(id, o.class, false) else nil
+		end
+		if a and a.kit and a.kit.syncSums then
+			a.kit.syncSums(a.g, view)
 		end
 	end)
 	-- 방의 누군가에게 걸린 버프가 바뀌었다: 그 사람의 몸에 버프의 모습이 보인다

@@ -123,17 +123,14 @@ do
 	RULES.bossClass.reaper = keepR
 	expect(onBoss > 0 and onMob > 0, "둘 다 맞았다")
 	near(onMob / onBoss, 4, 0.03, "같은 타: 졸개에게 4배(보스에게 1/4 — 흩어짐 ±10%의 굴림이 방마다 조금 다르다)")
-	-- 사신 각성의 다시 쓰기 없음: 사냥터에서만
+	-- (2026-12-01 소환 리퍼 — 사용자 "사신화 자체를 삭제하고 … 소환수를 소환" · "그냥 게이지 자체를 없애자": 사신 게이지 · 사신화 · 혼불을 보던 검사는 걷었다 → 217_lune_reaper_summoner)
 	local h = Hero.new(3, "reaper")
 	h.level, h.job = 150, 4
 	h.skills.rp_awaken = 15
 	Hero.recalc(h)
-	h.buffs[Kit.FORM] = { t = 20, dur = 20 }
-	expect(Kit.noCd(h, "attack") and Kit.noCd(h, "mob"), "사신화 + 사신 각성 = 사냥기 · 공격기의 다시 쓰기가 없다 — 보스 방 · 레이드 · 스토리 · 던전도(2026-11-10 사용자: 보스에게는 백귀야행이 이미 1/4)")
+	expect(not Kit.noCd(h, "attack") and not Kit.noCd(h, "mob"), "소환 리퍼: 다시 쓰기가 없어지는 일은 없다")
 	expect(Room.huntRoom(SCENES.scenes.hunt), "시험의 사냥터는 사냥터")
 	for _, key in { "r3d5", "r3d6", "r3d7" } do
 		expect(SCENES.scenes[key] ~= nil and not Room.huntRoom(SCENES.scenes[key]), key .. "(용암 거인의 방)은 사냥터가 아니다")
 	end
-	h.skills.rp_awaken = 0
-	expect(not Kit.noCd(h, "attack"), "사신 각성이 없으면 다시 쓰기가 있다")
 end

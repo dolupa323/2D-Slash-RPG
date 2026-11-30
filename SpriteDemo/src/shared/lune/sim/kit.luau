@@ -88,73 +88,101 @@ function Kit.chargeLevels(h): number
 	end
 	return n
 end
--- ---------- 리퍼의 사신 게이지 · 사신화(2026-10-31 사용자: "게이지 직업으로 설계하자 메이플 루미너스 처럼 사신화가 1차부터 있고 사신 게이지가 있어 …
---  게이지를 채우는데 너무 오래걸리면안되고, 전직을 할수록 게이지가 빨리차는 형식으로 4차에서 변신하면 광역기 난사하는수준으로") — 수치는 공방 combat.js의 KIT1.reaper.core ----------
-local GAUGE = KIT.reaper.core.gauge
-local FORM = KIT.reaper.core.form
-Kit.FORM = "rp_form" -- 사신화(버프 · 1차부터 처음부터 준다)
--- 가득이 얼마인가(h는 받기만 한다 — 2026-11-09 낮에 차수마다로 바꿨다가 되돌렸다: 사용자 "사신화 가동률을 롤백하고 사신화 스펙을 조정해")
+-- ---------- 소환 리퍼(2026-12-01 사용자: "사신화 자체를 삭제하고 … 소환수를 소환" · "소환수는 … 각각 각자의 공격이 있고 각자의 dps 가 있는거야 … 훨씬 넓은영역을 커버" ·
+--  "소환수 50퍼" · "그냥 게이지 자체를 없애자 그냥 소환하고 공격하고 그러는 컨셉으로 가자") — 수치는 공방 combat.js의 KIT1.reaper · PLACED · PASSIVE ----------
+--  사신 게이지 · 사신화는 없다(그 전: 2026-10-31의 게이지 직업). 아래 다섯은 부르는 곳이 남아 있어 빈 것으로 둔다
 function Kit.gaugeMax(_h): number
-	return GAUGE.max
+	return 0
 end
--- 사신으로 변해 있는가
-function Kit.formed(h): boolean
-	return h.buffs ~= nil and Buffs.has(h, Kit.FORM)
+function Kit.formed(_h): boolean
+	return false
 end
--- 게이지가 가득한가(사신화를 쓸 수 있다)
-function Kit.formReady(h): boolean
-	return h.class == "reaper" and (h.kit.gauge or 0) >= Kit.gaugeMax(h) and not Kit.formed(h)
+function Kit.formReady(_h): boolean
+	return false
 end
--- 사신화의 시간: 차수마다 + 사신의 그릇(3차) + 사신 각성(4차)
-function Kit.formTime(h): number
-	local t = FORM.dur[math.clamp(h.job or 1, 1, #FORM.dur)]
-	for _, id in { "rp_soul2", "rp_awaken" } do
-		local fx, s = pass(h, id)
-		if fx and fx.formTime then
-			t += fx.formTime * s
+function Kit.gainGauge(_h, _kind: string, _n: number?): boolean
+	return false
+end
+function Kit.noCd(_h, _typ: any): boolean
+	return false
+end
+-- 소환수 넷(이름표는 그대로 — rp_form = 두건 쓴 눈 · rp_wisp2 = 외눈 까마귀 · rp_ghost = 망령 기사 · rp_ghost2 = 망령 군주). h.kit.sums[스킬] = 남은 초(방의 한 걸음이 고친다 — sim/room.luau stepPlaced)
+Kit.SUMS = { "rp_form", "rp_wisp2", "rp_ghost", "rp_ghost2" }
+function Kit.sumN(h): number
+	local n = 0
+	if h.class == "reaper" and h.kit and h.kit.sums then
+		for _, id in Kit.SUMS do
+			if (h.kit.sums[id] or 0) > 0 then
+				n += 1
+			end
 		end
 	end
-	return t
+	return n
 end
--- 게이지를 채운다: kind = "hit"(낫 기술이 맞았다 — 한 번 쓸 때 한 번) · "kill"(쓰러뜨렸다) · "reap"(영혼 수확이 맞았다). n = 몇 번어치(저승문 곁의 처치 = 2).
---  차수의 배수(전직할수록 빨리) x 수확의 계약 x 사신 게이지의 레벨. 사신화 동안에는 차지 않는다. 바뀌었으면 true
---  (2026-11-09 낮의 「1초에 5씩 · 차수마다 가득」은 되돌렸다 — 가동률은 그대로 · 사신화의 능력치를 낮췄다: 공방 combat.js BUFFS.rp_form · KIT1.reaper.core.form.shade · PASSIVE.rp_edge)
-function Kit.gainGauge(h, kind: string, n: number?): boolean
-	if h.class ~= "reaper" or Kit.level(h, "core") < 1 or Kit.formed(h) then
-		return false
+-- 다른 사람의 화면에 알리는 것(Sums): { [스킬] = 남은 초(올림) }
+function Kit.sumsView(h)
+	local out = {}
+	if h.class == "reaper" and h.kit and h.kit.sums then
+		for _, id in Kit.SUMS do
+			local left = h.kit.sums[id] or 0
+			if left > 0 then
+				out[id] = math.ceil(left)
+			end
+		end
 	end
-	local k = h.kit
-	local before = k.gauge or 0
-	if before >= GAUGE.max then
-		return false
+	return out
+end
+-- 소환수의 데미지 배수: 망령 지배(핵심 장치) + 망령 숙련
+function Kit.sumDmg(h): number
+	if h.class ~= "reaper" then
+		return 1
 	end
+	local mul = 1 + (KIT.reaper.core.sumDmg or 0) * Kit.scale(h, "core")
+	local fx, s = pass(h, "rp_wisp3")
+	if fx and fx.sumDmg then
+		mul += fx.sumDmg * s
+	end
+	return mul
+end
+-- 소환수의 공격 속도 배수(군주의 호령: 망령 군주가 나와 있는 동안 다른 셋) — 버프의 공격 속도(서늘한 손)는 방이 따로 곱한다
+function Kit.sumHaste(h, id: string): number
+	local fx, s = pass(h, "rp_wisp4")
+	if fx and fx.lordHaste and id ~= "rp_ghost2" and h.kit.sums and (h.kit.sums.rp_ghost2 or 0) > 0 then
+		return 1 + fx.lordHaste * s
+	end
+	return 1
+end
+-- 소환수의 지속 배수(넋의 그릇) · 빠르기와 적을 찾는 거리의 배수(넓은 사냥터)
+function Kit.sumLife(h): number
+	local fx, s = pass(h, "rp_soul2")
+	return 1 + (if fx and fx.sumLife then fx.sumLife * s else 0)
+end
+function Kit.sumRoam(h): number
 	local fx, s = pass(h, "rp_pact")
-	local add = (GAUGE[kind] or 0) * (n or 1) * GAUGE.job[math.clamp(h.job or 1, 1, #GAUGE.job)] * (1 + (if fx and fx.gauge then fx.gauge * s else 0)) * Kit.scale(h, "core")
-	k.gauge = math.min(GAUGE.max, before + add)
-	return k.gauge ~= before
+	return 1 + (if fx and fx.roam then fx.roam * s else 0)
 end
--- 사신화 동안 다시 쓰기가 없는 기술인가(사신 각성 — 사냥기 · 공격기: 광역 난사). typ = 그 기술의 갈래(COMBAT.skills · cast의 type)
---  어디서나(2026-11-10 사용자 "리퍼 사신화 백귀야행 쿨타임 무한으로 되는거 레이드,스토리,던전 제한 없애 일몹뎀으로 대체하고 데미지너프 했잖아 이걸 왜 이중으로넣어" — 11-09의 「사냥터에서만」을 거뒀다: 백귀야행은 이미 보스에게 1/4 · 보스가 아닌 적에게 4배 — CAST rp_parade의 share · mob)
-function Kit.noCd(h, typ: any): boolean
-	if h.class ~= "reaper" or not Kit.formed(h) or (typ ~= "mob" and typ ~= "attack") then
-		return false
+-- 최종 데미지의 배수(망령의 맹세: 나와 있는 소환수 하나마다 · 군단 각성: 넷이 모두 나와 있으면) — sim/passives.luau Passives.atk가 곱한다
+function Kit.sumFinal(h): number
+	local n = Kit.sumN(h)
+	if n <= 0 then
+		return 1
 	end
-	local fx = pass(h, "rp_awaken")
-	return fx ~= nil and fx.nocd == true
+	local mul = 1
+	local fx, s = pass(h, "rp_edge")
+	if fx and fx.perSum then
+		mul += fx.perSum * s * n
+	end
+	local fx2, s2 = pass(h, "rp_awaken")
+	if fx2 and fx2.allSum and n >= #Kit.SUMS then
+		mul += fx2.allSum * s2
+	end
+	return mul
 end
--- 사신화(버프)를 거는 조건 · 시간 · 건 뒤: 게이지가 가득할 때만 · 시간은 Kit.formTime · 걸면 게이지가 빈다
-Buffs.hooks = Buffs.hooks or {}
-Buffs.hooks[Kit.FORM] = {
-	can = function(h)
-		return Kit.formReady(h)
-	end,
-	dur = function(h)
-		return Kit.formTime(h)
-	end,
-	cast = function(h)
-		h.kit.gauge = 0
-	end,
-}
+-- 지목(사출기 — 켜 두었다)된 적에게 소환수의 데미지 배수
+function Kit.focus(h): number
+	local def = KIT.reaper.toggle
+	return 1 + (def.focus or 0) * Kit.scale(h, "toggle")
+end
 function Kit.hotAt(h): number
 	local fx = pass(h, "sl_heat2")
 	return if fx then fx.hot else KIT.salamander.core.hot
@@ -187,7 +215,7 @@ end
 -- 캐릭터에 얹는 그때그때의 상태. 저장하는 것은 사출기를 켰는지(on)뿐이다(sim/hero.luau의 pack)
 --  n = 사출기가 센 타수 · at = 사출기가 마지막으로 나간 때(방의 시간) · gauge = 리퍼의 사신 게이지(2026-10-31 — 그 전: souls 영혼) · heat · heatT = 열기와 마지막으로 맞힌 뒤 흐른 시간 · regen = 아직 차지 않은 회복의 소수
 function Kit.init(h)
-	h.kit = { on = false, n = 0, at = -1e9, gauge = 0, heat = 0, heatT = 0, regen = 0, phase = 0, phaseT = 0, halo = 0 } -- phase = 무니의 달의 위상(찬 칸 — 아래 Kit.phaseHit)
+	h.kit = { on = false, n = 0, at = -1e9, gauge = 0, sums = {}, heat = 0, heatT = 0, regen = 0, phase = 0, phaseT = 0, halo = 0 } -- phase = 무니의 달의 위상(찬 칸 — 아래 Kit.phaseHit)
 end
 
 -- ---------- 온오프 사출기 ----------
@@ -635,7 +663,7 @@ end
 -- on = 사출기를 켰는가 · gauge = 사신 게이지(정수 — 리퍼) · heat = 열기(정수) · hot = 달아올랐는가
 function Kit.view(h)
 	local k = h.kit
-	return { on = k.on, halo = if h.class == "mooni" then (k.halo or 0) else nil, phase = if h.class == "mooni" then (k.phase or 0) else nil, gauge = math.floor(k.gauge or 0), gaugeMax = if h.class == "reaper" then Kit.gaugeMax(h) else nil, heat = math.floor(k.heat), hot = Kit.hot(h) } -- gaugeMax = 리퍼의 가득(차수마다 — 2026-11-09)
+	return { on = k.on, halo = if h.class == "mooni" then (k.halo or 0) else nil, phase = if h.class == "mooni" then (k.phase or 0) else nil, sumN = if h.class == "reaper" then Kit.sumN(h) else nil, heat = math.floor(k.heat), hot = Kit.hot(h) } -- gaugeMax = 리퍼의 가득(차수마다 — 2026-11-09)
 end
 
 return Kit

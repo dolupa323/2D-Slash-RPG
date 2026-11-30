@@ -1729,6 +1729,32 @@
                         어림셈(재지 않았다): 본체 26 x 0.6 x 1.22 ≈ 19 · 소환수(군주의 호령 · 군단 각성 포함) ≈ 19 · 합 약 38(그 전 사신화 때 약 37). 소환수가 없는 시작에는 본체만 약 16(그 전의 60%) → 넷이 다 나오면 약 38.
                         시험 탭의 피해는 정수로 반올림된다 — 정확한 50%와 직업 순서(리븐 ≥ 살라맨더 > 리퍼 ≈ 액시온 > 무니)는 게임에 옮길 때 허수아비 기준(test 104)으로 맞춘다.
                       확인: 화면 오류 0 · 캐릭터 전환 정상 · 캡처에 기사의 피해 8(7 x 군단 각성 1.1)이 뜬다. 키트 = reaper_before_1130\reaper_summoner_v5.js.txt.
+                  · **게이지 삭제 + 소환 리퍼를 게임에 옮김(2026-12-01)** — 사용자 "그냥 게이지 자체를 없애자 그냥 소환하고 공격하고 그러는 컨셉으로 가자 / 바로 이어서 남은작업 해버려".
+                      정해진 것: 사신 게이지 · 사신화 · 혼불 없음 · 소환수 넷을 저마다의 스킬로 그냥 부른다(드는 것 · 다시 쓰기 없음 — 지속 120 · 90 · 75 · 60초 · 나와 있으면 지속만 새로).
+                      이름표는 그대로 두고 뜻만 바꿨다(저장된 스킬 포인트가 남는다): rp_form = 두건 쓴 눈(1차 · 처음부터 레벨 1 · 마스터 1 → 10) · rp_wisp = 지목(사출기) · rp_wisp2 = 외눈 까마귀(2차) · rp_ghost = 망령 기사(3차) ·
+                        rp_ghost2 = 망령 군주(4차) · rp_soul = 망령 지배(소환수 데미지 +20%) · rp_pact = 넓은 사냥터(소환수의 빠르기 · 찾는 거리 +30%) · rp_soul2 = 넋의 그릇(지속 +30%) · rp_edge = 망령의 맹세(소환수 하나마다 최종 +3%) ·
+                        rp_wisp3 = 망령 숙련(소환수 데미지 +20%) · rp_wisp4 = 군주의 호령(군주가 있는 동안 다른 셋의 공격 속도 +20%) · rp_awaken = 군단 각성(넷이 모두 나와 있으면 최종 +10%) · 서늘한 손은 소환수에게도 ·
+                        사신 강림 = 소환수 하나마다 +25% · 참수 · 영혼 수확 · 저승문에서 게이지 · 사신화의 글을 뺌. 패시브의 이름 · 수는 모두 제가 정한 것(판정 전 — 사용자는 표를 본 뒤 "바로 이어서 남은작업 해버려").
+                        1차 스킬 포인트: 두건 쓴 눈이 마스터 10이 되어 다 찍는 데 9점이 더 든다(받는 포인트도 그만큼 는다 — sim/hero.luau spNeed).
+                      설계 자료(공방 — 그 전 = reaper_before_1130\jobs.js_before_summoner.txt · combat.js_before_summoner.txt · ui.js_before_summoner.txt): jobs.js(리퍼 17줄 · start: true) · combat.js(KIT1.reaper.toggle = { focus } ·
+                        core = { sumDmg } · KITUP.reaper = {} · PASSIVE · PLACED 넷(roam + atk) · BUFFS의 rp_form 삭제 · 글) · ui.js(BUFFTIP.focus) · tools/check_lune_design.mjs(4차 극딜 버프: 군단 각성이 있으면 넘어간다 —
+                        소환 리퍼는 넷이 다 나온 것이 극딜 상태) · tools/export_lune_game.mjs(start · fx/reaper_eye/reaper2chars.json을 그림판에).
+                      그림: 소환수 넷의 동작(fx/reaper_eye/anim_f_*.py → rs_<이름>_idle 6장 · atk 4장 — 점만 옮긴다 · 눈의 점은 그대로) · 공격 = 고른 VFX(rq_eyeshot · rq_pierce · rq_crescent · rq_twinring) ·
+                        스킬 아이콘 다섯(ui/hand/skill_rp_summon_24.png — 소환수의 얼굴을 그대로 오린 것 + 지목) → 24점 아이콘 판 409개(바뀐 것 5 · 잃은 것 0) · 캐릭터 판 chars_19 ~ 25(+ 실루엣) · ui_kit 15장을 올림.
+                        보기 C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\REAPER_SUMMON_ANIM_1201.png · REAPER_SUMMON_ICONS_1201.png
+                      게임: sim/kit.luau(게이지 · 사신화의 함수는 빈 것으로 · Kit.sumN · sumsView · sumDmg · sumHaste · sumLife · sumRoam · sumFinal · focus) · sim/passives.luau(Passives.atk x Kit.sumFinal) ·
+                        sim/room.luau(place: 지속 x 넋의 그릇 · h.kit.sums / stepPlaced: 주인이 쓰러져도 남는다(그동안은 치지 않는다) · 제 공격 — shot 한 적 · dive 줄 위 모두 · slash 앞 · ring 둘레 /
+                        roamPick: 지목 → 맡은 적 → sight 안의 빈 적 먼저 / takeRoam · bringRoam / kitAfter: h.kit.mark · 혼불 삭제) · sim/caster.luau(g.s.sumN) · net/packets.luau(Sums) ·
+                        server world.luau(World.sendSums — 맨 바깥 local이 200개에 닿아 World의 것으로 · 장면 이동 · 달빛 상점 드나들기에 소환수를 데리고 · arrived에서 방 사람들과 서로 알림 · sums 일) ·
+                        kits/reaper.luau(소환수 넷 · syncSums · sumStrike · 지목의 표 · 게이지 막대 · 사신화 · 혼불 삭제) · client boot.luau(Sums · 지목의 글) · cast.luau(procs에 sum · main · face) ·
+                        sim/hero.luau · ui/quick.luau(s.start = 처음부터 주는 스킬 · 퀵슬롯 여섯째 칸). 영문 39줄(lang/parts/en_manual.json).
+                      DPS(허수아비 기준 — 시험 104 · Lv.150 · 별 17 · 5 · 스킬 모두 마스터 · 240초): 그 전 2,411,578 → 지금 2,405,506(-0.25%) · 본체만(소환수는 나와 있되 피해 0으로 잼) 1,201,224 = 49.9% ·
+                        소환수 1,204,282 = 50.1%(사용자 "소환수 50퍼"). 맞춘 수: 소환수의 rate 0.38 · 0.63 · 0.95 · 1.39 · 참수 1.74 → 1.9. 재지 않은 것: 1 ~ 3차의 균형 · 사냥 속도 · 파티.
+                      시험: 새 217_lune_reaper_summoner(81개) · 고친 것 12 · 18 · 19 · 20 · 21 · 22 · 117 · 138 · 147(게이지 · 사신화 · 혼불을 보던 구간).
+                      보지 못한 것: 게임 화면(Play를 하지 않았다) — 소환수의 움직임 · 공격 이펙트의 자리 · 지목의 표 · 맵 이동 뒤 다시 나타나는 모습 · 남의 화면 · 폰. 사용자가 확인.
+                      남은 것: 패시브 일곱(망령 지배 · 넓은 사냥터 · 넋의 그릇 · 망령의 맹세 · 망령 숙련 · 군주의 호령 · 군단 각성)의 아이콘은 옛 그림 그대로 · 버프 줄의 지목 아이콘은 옛 불꽃 ·
+                        사신화에 쓰던 그림(pfx_rp_mate 등 pending.json의 아홉) · 공방 키트의 옛 코드(formSlash · 사신화의 drawBack) 정리 · 1 ~ 3차의 수치.
+                      키트 = reaper_before_1130\reaper_summoner_v7.js.txt.
                   · 원본: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\reaper_before_1130\ (reaper.js.txt · build_lune_pfx.py.txt · pfxchars.json.txt)
           ● S555 **살라맨더 리마스터(S552 + S554)를 게임에 — 2026-11-30 · 1단계(모습 + 기술 꼴) · 2단계(연환 · 잇기 · 용권) 끝 · 커밋 · 퍼블리시해야 적용된다 · Play 안 함** — 사용자 "이제 게임에옮기자"
                   · 2단계 — 연환(사용자 "서로다른스킬로 쌓아서 터지는 콤보형"): 서버 sim/kit.luau — Kit.gainHeat(그 판 · 그 기술 · 용권인가): 「직전에 센 기술(h.kit.chainLast)과 다른」 연환 기술(core.chain.ids 열)을

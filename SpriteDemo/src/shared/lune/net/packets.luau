@@ -191,6 +191,7 @@ local packets = {
 	Pull = { Kind = "Event", Direction = "ServerToClient", Doc = "갈고리에 걸려 끌려왔다: x(두목 앞의 자리 — 2026-10-28 불씨 도둑 두목의 낚아채기) — 내 몸을 그 자리로 옮기고 하던 기술을 거둔다" },
 	Elite = { Kind = "Event", Direction = "ServerToClient", Doc = "사냥터 정예가 나옴 { room(그 맵), mob(졸개 번호), kind, x · y(나온 자리 — 그 자리에 분홍 기운이 솟는다 · 높이 — 그 자리로 옮겨 그린다) } — 화면 위 가운데에 알림(2026-10-18)" },
 	Burst = { Kind = "Event", Direction = "ServerToClient", Doc = "폭탄병이 터짐 { mob, x, y }" },
+	Sums = { Kind = "Event", Direction = "ServerToClient", Doc = "리퍼의 소환수(2026-12-01): 누구, { [스킬] = 남은 초 } — 그 사람의 소환수를 이 표에 맞춘다(없는 것은 세우고 · 표에 없는 것은 거둔다)" },
 	Crystal = { Kind = "Event", Direction = "ServerToClient", Doc = "무니의 달 수정 { add = { { id, owner, x, y, life } … }, gone = { id … } }" },
 	Dodge = { Kind = "Event", Direction = "ServerToClient", Doc = "내가 피했다(리븐의 날랜 몸)" },
 	Rekindle = { Kind = "Event", Direction = "ServerToClient", Doc = "재점화(살라맨더)가 쓰러질 피해를 버텼다: 영웅 번호, x, y — 방의 모두가 그 자리에 분홍 불기둥(pixelfx 그림 pfx_sl_rekindle)을 본다 · 나면 흔들림 · 반전 · 글(2026-11-03)" },

@@ -103,7 +103,7 @@ local function grants(class: string, job: number?)
 	for _, t in CLASSES.classes[class].tiers do
 		if t.job <= job then
 			for _, s in t.skills do
-				if READY[s.id] and table.find(CLASSES.skillRule.start, s.type) then
+				if READY[s.id] and (table.find(CLASSES.skillRule.start, s.type) or s.start) then -- (s.start = that skill is given from the start whatever its type: the Reaper's first summon, 2026-12-01)
 					out[s.id] = 1
 				end
 			end
@@ -124,7 +124,7 @@ local function spNeed(class: string, job: number): number
 		for _, t in CLASSES.classes[class].tiers do
 			if t.job == job then
 				for _, s in t.skills do
-					n += s.max - (if READY[s.id] and table.find(CLASSES.skillRule.start, s.type) then 1 else 0)
+					n += s.max - (if READY[s.id] and (table.find(CLASSES.skillRule.start, s.type) or s.start) then 1 else 0)
 				end
 			end
 		end

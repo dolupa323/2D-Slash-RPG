@@ -97,8 +97,7 @@ do
 	local rpH = hero("reaper")
 	Buffs.give(rpH, "rp_chill", 1, 0, 0)
 	Buffs.give(rpH, "mn_tide", 1, 0, 0)
-	Buffs.give(rpH, "rp_form", 1, 0, 0)
-	near(Buffs.haste(rpH), 1 + math.max(BUFF.rp_chill.fx.haste, BUFF.rp_form.fx.haste), 1e-6, "reaper form haste does not stack either (2026-11-24)")
+	near(Buffs.haste(rpH), 1 + math.max(BUFF.rp_chill.fx.haste, BUFF.mn_tide.fx.haste), 1e-6, "the highest haste buff counts (the reaper form is gone - 2026-12-01)")
 	-- 남의 직업의 버프 · 없는 것
 	h.skills.rv_quick = 10
 	eq(Buffs.cast(h, "rv_quick", 2), nil, "남의 직업의 버프")
@@ -374,13 +373,7 @@ do
 		local x0 = a.x
 		run(room, h, 1)
 		expect(a.x < x0 - 20, ("저승문이 끌어당긴다 %d → %d"):format(x0, a.x))
-		-- 문 곁에서 쓰러뜨리면 사신 게이지가 처치 두 번어치
-		b.x, b.hp, b.maxHp = p.x + 5, 1, 1
-		local g0 = h.kit.gauge
-		local out = { hits = {}, kills = {} }
-		room:strike(h, b, 10, h.x, nil, out)
-		local GA = COMBAT.kit.reaper.core.gauge
-		expect(math.abs(h.kit.gauge - (g0 + GA.kill * GA.job[1] * PLACED.rp_gate.souls)) < 1e-6, ("문 곁에서 쓰러진 적은 게이지 두 배(%s)"):format(tostring(h.kit.gauge)))
+		-- (2026-12-01 소환 리퍼 — 사용자 "사신화 자체를 삭제하고 … 소환수를 소환" · "그냥 게이지 자체를 없애자": 사신 게이지 · 사신화 · 혼불을 보던 검사는 걷었다 → 217_lune_reaper_summoner)
 	end
 	-- 망령(소환 — 2026-11-01 사용자 "망령소환하면 망령이 캐릭터를 쫓아다니는게 아니라 자율적으로 돌아다니면서 공격해야지"): 스스로 떠돌며 둘레의 적에게 날아가 1.6초마다 벤다.
 	--  다시 부르면 하나만 남는다(망령 군단이 없으면)
@@ -414,12 +407,11 @@ do
 		expect(math.abs(p.x - (h.x - h.dir * G.back)) > 50, "주인이 멀어져도 그 자리에 바로 붙지 않는다(날아온다)")
 		run(room, h, 5)
 		expect(math.abs(p.x - h.x) <= G.wander + 2, ("주인 둘레(±%d)로 돌아와 떠돈다(%.1f)"):format(G.wander, p.x - h.x))
-		-- 망령 군단: 셋까지
-		h.skills.rp_ghost2 = 10
+		-- 다시 불러도 하나(2026-12-01 소환 리퍼 — 그 전: 망령 군단 = 셋까지)
 		for _ = 1, 4 do
 			room:place(h, "rp_ghost", 1, { hits = {}, kills = {} })
 		end
-		eq(#room.placed, 3, "망령 군단: 셋까지(넘치면 먼저 부른 것이 사라진다)")
+		eq(#room.placed, 1, "망령 기사는 다시 불러도 하나")
 		-- 주인이 방에 없으면 사라진다
 		room:step({}, 1 / 20)
 		eq(#room.placed, 0, "주인이 방을 떠나면 사라진다")

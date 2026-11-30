@@ -290,6 +290,17 @@ local function sendBuffs(s)
 	end
 end
 
+-- 리퍼의 소환수(2026-12-01): 그 사람의 소환수 표를 방의 모두에게(자기에게도) — 화면이 그 표에 맞춘다(Sums · sim/kit.luau Kit.sumsView)
+function World.sendSums(s) -- (World의 것으로 둔다 - 이 파일의 맨 바깥 local이 200개에 닿아 있다)
+	if not s.hero or s.hero.class ~= "reaper" or not s.scene then
+		return
+	end
+	local view = Kit.sumsView(s.hero)
+	for _, other in inRoom(s.scene) do
+		fire("Sums", other.player, s.hero.id, view)
+	end
+end
+
 -- 가방 · 장비 · 창고가 바뀌었다(전투력도 바뀔 수 있어 내 상태도 같이 보낸다).
 --  모으는 퀘스트의 숫자는 가방에 든 수다 — 가방이 바뀔 때마다 맞추고, 달라졌으면 퀘스트도 알린다(주웠다 · 버렸다 · 돌려줬다)
 local function sendBag(s)
@@ -385,8 +396,10 @@ local function place(s, key: string, x: number, y: number, pushed: boolean?)
 	end
 	-- 방마다 시계가 따로다: 캐릭터에 적힌 방의 시각을 새 방의 시계로(Hero.shiftClock — 2026-10-18 검토)
 	local fromRoom = if s.scene then rooms[s.scene] else nil
+	local carrySums = nil
 	if fromRoom and s.scene ~= key then
 		Hero.shiftClock(s.hero, roomOf(key).time - fromRoom.time)
+		carrySums = fromRoom:takeRoam(s.hero) -- 리퍼의 소환수는 데리고 간다(2026-12-01 사용자 "맵을 옮겨도 따라와야지" — 아래에서 새 방에 놓는다)
 		forgetIn(fromRoom, s.scene, s.hero) -- 떠난 방에 남은 늦은 타를 버린다(Room:forget)
 	end
 	local movedRoom = s.scene ~= key
@@ -397,6 +410,9 @@ local function place(s, key: string, x: number, y: number, pushed: boolean?)
 	require(script.Parent.macroGuard).onScene(s, key) -- 매크로 확인: 마을 · 실내에 들르면 쉼(2026-10-23)
 	require(script.Parent.runeGuard).onScene(s, key) -- 룬 · 별똥별 조각(2026-11-07): 떠 있던 별똥별은 사라지고 새 맵의 룬을 알린다
 	s.hero.x, s.hero.y = Room.physics.freeSpot(SCENES.scenes[key], x, y) -- 세우는 자리가 땅 속이면 가장 가까운 빈 자리로(화면도 같은 셈으로 꺼낸다 — 2026-10-21 폰에서 끼임)
+	if carrySums then
+		roomOf(key):bringRoam(s.hero, carrySums) -- 데리고 온 소환수를 새 자리 곁에(남은 시간 그대로) — 화면에는 방이 열릴 때 알린다(arrived의 sendSums)
+	end
 	s.skill = nil
 	s.hero.last = key -- 다시 들어오면 여기서 시작한다(resumeScene이 들어가면 안 되는 곳을 가린다)
 	Hero.arrive(s.hero) -- 들어선 뒤 잠깐은 피해를 받지 않는다
@@ -428,8 +444,12 @@ local function arrived(s)
 		-- 화면이 열렸다: 방 사람들과 버프의 모습(거신의 큰 몸 등)을 서로 알린다(2026-10-18 검토 — 버프는 바뀔 때만 보내, 새로 온 사람에게는 먼저 와 있던 사람의 버프가 보이지 않았다)
 		if s.hero then
 			sendBuffs(s)
+			World.sendSums(s) -- 데리고 온 소환수(리퍼 — 2026-12-01)
 			for _, other in inRoom(s.scene) do
 				if other ~= s and other.hero then
+					if other.hero.class == "reaper" then
+						fire("Sums", s.player, other.hero.id, Kit.sumsView(other.hero)) -- 먼저 와 있던 리퍼의 소환수
+					end
 					fire("Buffs", s.player, other.hero.id, Buffs.view(other.hero, World.now).list)
 				end
 			end
@@ -2444,6 +2464,9 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 		end
 		applyResult(s, s.scene, result)
 		sendSelf(s)
+		if placed.atk then
+			World.sendSums(s) -- 리퍼의 소환수(2026-12-01)
+		end
 		return
 	end
 	-- 2~4차의 쓰는 스킬(사냥기 · 보스기 · 공격기 · 큰 기술 · 바인드 · 회복): 직업 묶음의 그 스킬을 방이 돌린다(sim/caster.luau).
@@ -6478,6 +6501,13 @@ function World.stepRoom(key, room, dt: number)
 				toRoom(key, "DropGone", e.id, nil, 0)
 			elseif e.type == "crystalGone" then
 				toRoom(key, "Crystal", { add = {}, gone = { e.id } })
+			elseif e.type == "sums" then
+				-- 리퍼의 소환수가 사라졌다(때가 됐다 · 스킬을 내렸다 — 2026-12-01): 방 사람들의 화면에서도 거둔다
+				local hs = byId[e.hero]
+				if hs then
+					World.sendSums(hs)
+					sendSelf(hs)
+				end
 			elseif e.type == "self" then
 				-- 그 사람의 장치의 모습이 바뀌었다(화로 곁에서 오른 열기)
 				local hs = byId[e.hero]
@@ -6805,6 +6835,7 @@ local function onCash(player, a: any, b: any)
 			s.shop = World.now
 			local room = rooms[s.scene]
 			if room then
+				s.carrySums = room:takeRoam(s.hero) -- (리퍼의 소환수는 맡아 두었다가 나올 때 다시 놓는다 — 2026-12-01: 상점 안의 사람은 방의 사람 목록에서 빠져, 그대로 두면 방이 소환수를 거둔다)
 				forgetIn(room, s.scene, s.hero) -- 남은 늦은 타를 버린다
 			end
 			sendWho(s.scene)
@@ -6819,6 +6850,10 @@ local function onCash(player, a: any, b: any)
 		if s.shop and s.hero then
 			s.shop = nil
 			moveTo(s, s.scene, s.hero.x, s.hero.y)
+			if s.carrySums and s.scene then
+				roomOf(s.scene):bringRoam(s.hero, s.carrySums) -- 맡아 둔 소환수를 다시(남은 시간 그대로 — 방이 열릴 때 arrived가 화면에 알린다)
+			end
+			s.carrySums = nil
 		end
 		s.shop = nil
 		return { ok = true }

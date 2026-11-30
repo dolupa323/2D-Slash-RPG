@@ -171,7 +171,7 @@ function Q.start(skills)
 			out[k] = Q.START_POTION
 		else
 			for _, s in skills do
-				if s.type == kind then
+				if s.type == kind or (kind == "form" and s.start) then -- (form 칸 = 그 직업이 처음부터 받는 그 밖의 스킬: 리퍼의 첫 소환수 — 2026-12-01 · 그 전: 사신화)
 					out[k] = s.id
 					break
 				end

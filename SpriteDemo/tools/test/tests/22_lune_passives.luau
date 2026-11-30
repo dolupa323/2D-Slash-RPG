@@ -88,7 +88,7 @@ do
 			end
 		end
 	end
-	eq(seen, 42, "2~4차의 패시브 42개(2026-11-04 살라맨더의 큰 한 방 셋 → 열기 폭발을 키우는 폭열 · 용광로 심장 · 백열 · 2026-10-31 리퍼 4차 「사신 각성」 · 2026-11-01 리퍼 3차 「깊은 흡수」 → 「넋 베기」 · 「죽음의 가호」(파티 버프) → 「사신의 낫날」)")
+	eq(seen, 43, "2~4차의 패시브 43개(2026-12-01 소환 리퍼: 망령 군단 → 망령 군주 소환(-1) · 붙는 불 → 망령 숙련 · 원혼 → 군주의 호령(+2) · 그 전 42개: 2026-11-04 살라맨더의 큰 한 방 셋 → 열기 폭발을 키우는 폭열 · 용광로 심장 · 백열 · 2026-10-31 리퍼 4차 「사신 각성」 · 2026-11-01 리퍼 3차 「깊은 흡수」 → 「넋 베기」 · 「죽음의 가호」(파티 버프) → 「사신의 낫날」)")
 	-- 남은 것은 둘뿐이다
 	local left = {}
 	for class, c in CLASSES.classes do
@@ -201,10 +201,7 @@ do
 	local p = hero("reaper", { rp_pact = 10, rp_soul = 10 })
 	p.hp = 1
 	eq(Passives.atk(p), 1, "체력이 적어도 공격력은 그대로")
-	local q = hero("reaper", { rp_soul = 10 })
-	Kit.gainGauge(p, "hit")
-	Kit.gainGauge(q, "hit")
-	near(p.kit.gauge / q.kit.gauge, 1 + PASS.rp_pact.fx.gauge, 1e-6, "수확의 계약: 게이지 +20%")
+	near(Kit.sumRoam(p), 1 + PASS.rp_pact.fx.roam, 1e-6, "넓은 사냥터(그 전 수확의 계약 — 2026-12-01): 소환수의 빠르기 · 찾는 거리 +30%")
 	-- 주먹 숙련: 2초 안에 이어 맞힐 때마다 +4%(세 번까지) · 몰아붙이기: 같은 적을 이어 때릴 때마다 +3%(다섯 번까지)
 	local s = hero("salamander", { sl_mastery = 10, sl_press = 10 })
 	local sf, pf = PASS.sl_mastery.fx, PASS.sl_press.fx
@@ -553,20 +550,12 @@ end
 do
 	local r = hero("reaper", { rp_mastery = 10, rp_soul = 10 })
 	near(Passives.reach(r), 1 + PASS.rp_mastery.fx.reach, 1e-6, "낫 숙련: 닿는 거리 +10%")
-	local FORM = COMBAT.kit.reaper.core.form
+	-- (2026-12-01 소환 리퍼 — 사용자 "사신화 자체를 삭제하고 … 소환수를 소환" · "그냥 게이지 자체를 없애자": 사신 게이지 · 사신화 · 혼불을 보던 검사는 걷었다 → 217_lune_reaper_summoner)
 	r.job = 4
-	near(Kit.formTime(r), FORM.dur[4], 1e-6, "사신화 4차 = " .. FORM.dur[4] .. "초")
 	r.skills.rp_soul2 = 10
-	near(Kit.formTime(r), FORM.dur[4] + PASS.rp_soul2.fx.formTime, 1e-6, "사신의 그릇: +3초")
+	near(Kit.sumLife(r), 1 + PASS.rp_soul2.fx.sumLife, 1e-6, "넋의 그릇: 소환수의 지속 +30%")
 	r.skills.rp_awaken = 15
-	near(Kit.formTime(r), FORM.dur[4] + PASS.rp_soul2.fx.formTime + PASS.rp_awaken.fx.formTime, 1e-6, "사신 각성: +5초")
-	expect(not Kit.noCd(r, "attack"), "사신화가 아니면 다시 쓰기가 있다")
-	req("ReplicatedStorage/shared/lune/sim/buffs").give(r, "rp_form", 1, r.x, r.y)
-	expect(Kit.noCd(r, "attack") and Kit.noCd(r, "mob"), "사신 각성: 사신화 동안 공격기 · 사냥기의 다시 쓰기가 없다(광역 난사 — 어디서나 2026-11-10)")
-	expect(Kit.noCd(r, "attack"), "보스 방에서도 다시 쓰기가 없다(2026-11-10 — 11-09의 「사냥터에서만」을 거뒀다)")
-	expect(not Kit.noCd(r, "nuke") and not Kit.noCd(r, "bind"), "큰 기술 · 바인드는 그대로")
-	r.skills.rp_awaken = nil
-	expect(not Kit.noCd(r, "attack"), "사신 각성이 없으면 다시 쓰기가 있다")
+	expect(not Kit.noCd(r, "attack") and not Kit.noCd(r, "mob"), "다시 쓰기가 없어지는 일은 없다")
 	-- 닿는 거리: 보통은 닿지 않는 자리의 적이 맞는다
 	local plain = hero("reaper", { rp_double = 20 })
 	local long = hero("reaper", { rp_double = 20, rp_mastery = 10 })
@@ -577,11 +566,8 @@ do
 	foe.state = "idle"
 	eq(#room:skillHit(long, hit, long.x, long.y, 1, 1, nil, "mob", "rp_double").hits, 1, "낫 숙련을 배우면 닿는다")
 	-- 깊은 흡수: 되찾는 체력 + · 사신화 중이면 그 배(2026-10-31 — 생기 흡수는 쓰러뜨릴 때: 한 대에 쓰러지는 적으로 잰다)
-	local function drained(skills, formed: boolean): number
+	local function drained(skills, _formed: boolean): number
 		local h = hero("reaper", skills)
-		if formed then
-			req("ReplicatedStorage/shared/lune/sim/buffs").give(h, "rp_form", 1, h.x, h.y)
-		end
 		h.hp = 1
 		local rm, f = arena(61, h)
 		f.x = h.x + 20
@@ -591,25 +577,25 @@ do
 	end
 	local base = drained({ rp_double = 20, rp_drain = 10 }, false)
 	expect(base > 0, "생기 흡수")
-	near(drained({ rp_double = 20, rp_drain = 10, rp_soul = 10 }, true) / base, 1, 0.01, "사신화 중이어도 같다(깊은 흡수를 뺐다 — 2026-11-01)")
+	near(drained({ rp_double = 20, rp_drain = 10, rp_soul = 10 }, true) / base, 1, 0.01, "망령 지배를 배워도 같다(깊은 흡수를 뺐다 — 2026-11-01)")
 	expect(PASS.rp_drain2 == nil, "깊은 흡수는 없다(딜 패시브 「넋 베기」가 되었다)")
-	-- 사신의 낫날(3차 — 2026-11-01): 사신화 동안만 최종 데미지 +
+	-- 망령의 맹세(3차 — 2026-12-01 · 그 전: 사신의 낫날): 나와 있는 소환수 하나마다 최종 데미지 +
 	local e = hero("reaper", { rp_soul = 10, rp_edge = 10 })
 	local e0 = Passives.atk(e)
-	req("ReplicatedStorage/shared/lune/sim/buffs").give(e, "rp_form", 1, e.x, e.y)
-	near(Passives.atk(e) / e0, 1 + PASS.rp_edge.fx.formFinal, 1e-6, "사신의 낫날: 사신화 동안 최종 데미지 +" .. PASS.rp_edge.fx.formFinal * 100 .. "%(2026-11-09 +25% → +10%)")
+	e.kit.sums = { rp_form = 30, rp_ghost = 30 }
+	near(Passives.atk(e) / e0, 1 + PASS.rp_edge.fx.perSum * 2, 1e-6, "망령의 맹세: 소환수 둘 = +6%")
 	-- 넋 베기(3차 — 2026-11-01): 크리티컬 확률 · 크리티컬 데미지 +
 	local c0, m0 = Passives.crit(hero("reaper", {}))
 	local c1, m1 = Passives.crit(hero("reaper", { rp_cleave = 10 }))
 	near(c1 - c0, PASS.rp_cleave.fx.crit, 1e-6, "넋 베기: 크리티컬 확률 +10%")
 	near(m1 - m0, PASS.rp_cleave.fx.critMul, 1e-6, "넋 베기: 크리티컬 데미지 +15%")
-	-- 망령 군단: 망령을 셋까지 부린다
-	local g = hero("reaper", { rp_ghost = 15, rp_soul = 10 })
+	-- 소환수는 저마다 하나씩(2026-12-01 — 그 전: 망령 군단 = 망령 셋까지)
+	local g = hero("reaper", { rp_ghost = 10, rp_ghost2 = 10, rp_soul = 10 })
 	local room2 = arena(62, g)
-	local function ghosts(): number
+	local function ghosts(id: string): number
 		local n = 0
 		for _, p in room2.placed or {} do
-			if p.owner == g and p.skill == "rp_ghost" then
+			if p.owner == g and p.skill == id then
 				n += 1
 			end
 		end
@@ -617,13 +603,10 @@ do
 	end
 	for _ = 1, 3 do
 		room2:place(g, "rp_ghost", 1, { hits = {}, kills = {} })
+		room2:place(g, "rp_ghost2", 1, { hits = {}, kills = {} })
 	end
-	eq(ghosts(), 1, "망령은 하나만 둔다")
-	g.skills.rp_ghost2 = 10
-	for _ = 1, 4 do
-		room2:place(g, "rp_ghost", 1, { hits = {}, kills = {} })
-	end
-	eq(ghosts(), 3, "망령 군단: 셋까지")
+	eq(ghosts("rp_ghost"), 1, "망령 기사는 하나만 둔다")
+	eq(ghosts("rp_ghost2"), 1, "망령 군주도 하나만 둔다")
 end
 
 -- ---- 8) 무니: 차오르는 달(월광 일격 +) · 달빛 칼날 · 수호령 각성(2026-11-20 — 수정 군락(땅의 수정 넷)은 차오르는 달이 되었다) ----

@@ -101,7 +101,7 @@ do
 	near(CAST.ax_wheel.tune or 1, 1.15, 1e-6, "회전 내려치기 +15%(2026-10-27 사용자 \"액시온 회전내려치기 조금 상향\")")
 	near(CAST.rp_judge.tune or 1, 1.3, 1e-6, "단죄 +30%(2026-10-27 사용자 \"리퍼 단죄는 좀더 상향\")")
 	expect((CAST.ax_execute.tune or 1) >= (CAST.ax_wheel.tune or 1), "처단도 회전 내려치기만큼은(4차 레벨 1 > 3차 마스터를 지킨다 — 2026-11-06 실제 초당으로 맞춰 1.35)")
-	near(CAST.rp_behead.tune, 1.74, 1e-6, "참수 1.74(2026-11-24: 사신화의 공격 속도가 한기 서림과 겹치지 않게 되어 줄어든 만큼 — 그 전 1.47: 2026-11-10 사용자 \"리퍼 4차 보스기 … 퍼뎀 살짝버프하고 공속 살짝빠르게\" — 단죄 1.3보다 위)")
+	near(CAST.rp_behead.tune, 1.9, 1e-6, "참수 1.9(2026-12-01 소환 리퍼: 본체 = 전체의 절반이 되게 허수아비 기준으로 — 그 전 1.74(2026-11-24: 사신화의 공격 속도가 한기 서림과 겹치지 않게 되어 줄어든 만큼 — 그 전 1.47: 2026-11-10 사용자 \"리퍼 4차 보스기 … 퍼뎀 살짝버프하고 공속 살짝빠르게\" — 단죄 1.3보다 위)")
 	-- 새 차수의 스킬은 레벨 1부터 앞 차수의 같은 갈래 스킬을 마스터한 것보다 세다(사용자 2026-10-08: "당연히 1차 마스터보다 2차 1레벨 스킬이 강해야합니다. 이건 기본이에요")
 	--  같은 시간 동안 넣는 피해로 견준다: 레벨 1 = 앞 차수 마스터의 1.1배 · 마스터 = 1.4배
 	local FLOORC = COMBAT.castRule.floor
@@ -570,27 +570,18 @@ end
 
 -- ---- 9) 직업의 장치와 맞물린다: 영혼(리퍼) · 열기(살라맨더) · 수정(무니) · 표식(리븐) · 사출기 ----
 do
-	-- 영혼 수확: 맞히면 사신 게이지가 크게 찬다(2026-10-31 게이지 직업 — 그 전: 영혼 1)
+	-- 영혼 수확(2026-12-01 소환 리퍼 — 게이지가 없다): 맞은 적이 지목의 적이 된다
 	local r = hero("reaper", { rp_reap = 10, rp_soul = 10 })
 	r.job = 2
-	local _, _, c, tick = dry(r)
+	local _, foeR, c, tick = dry(r)
 	c:dryCast(r, "rp_reap", 0, tick)
-	local GA = COMBAT.kit.reaper.core.gauge
-	local want = GA.reap * GA.job[2]
-	expect(math.abs((r.kit.gauge or 0) - want) < 1e-6, ("영혼 수확: 사신 게이지 +%.1f(%s)"):format(want, tostring(r.kit.gauge)))
-	expect(c:actor(r).out.kit, "장치의 모습이 바뀌었다고 알린다")
-	-- 참수: 사신화 중이면 타마다 그림자 낫이 한 번 더(2026-10-31 — 그 전: 영혼을 하나씩 태워) · 사신화의 그림자 낫(맞을 때마다)도 붙는다
+	expect(r.kit.mark ~= nil and (foeR == nil or r.kit.mark == foeR), "영혼 수확이 맞은 적 = 지목의 적")
+	-- 참수: 세 번(사신화의 추가타는 없다 — 2026-12-01)
 	local b = hero("reaper", { rp_behead = 30, rp_soul = 10 })
 	local _, _, cb, tickB = dry(b)
 	cb:dryCast(b, "rp_behead", 0, tickB)
 	drain(cb, tickB)
-	local plain = #cb:actor(b).out.hits
-	eq(plain, 3, "참수: 세 번")
-	req("ReplicatedStorage/shared/lune/sim/buffs").give(b, "rp_form", 1, b.x, b.y)
-	cb:dryCast(b, "rp_behead", 0, tickB)
-	drain(cb, tickB)
-	local extra = #cb:actor(b).out.hits - plain
-	expect(extra >= 9, ("사신화: 세 번 + 타마다 참수의 그림자 낫 + 맞을 때마다 그림자 낫(%d)"):format(extra))
+	eq(#cb:actor(b).out.hits, 3, "참수: 세 번")
 
 	-- (큰 한 방 셋의 검사는 뺐다 — 2026-11-04 살라맨더 리마스터 둘째 판: 열기 폭발은 19_lune_kit)
 

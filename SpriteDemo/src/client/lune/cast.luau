@@ -708,7 +708,7 @@ function Cast:proc(a, kind: string, m, sx: number, sy: number, land: () -> (), e
 			a.skills[def.id] = if bit32.band(e.up, bit) ~= 0 then 1 else 0
 		end
 	end
-	fn(a.g, m, { sx = sx, sy = sy, land = land, i = e and e.i, n = e and e.n, hop = e and e.hop })
+	fn(a.g, m, { sx = sx, sy = sy, land = land, i = e and e.i, n = e and e.n, hop = e and e.hop, sum = e and e.sum, main = e and e.main, face = e and e.face }) -- (sum · main · face = 리퍼의 소환수 — 2026-12-01)
 	return true
 end
 

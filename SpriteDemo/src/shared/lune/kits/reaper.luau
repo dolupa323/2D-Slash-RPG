@@ -13,7 +13,10 @@ local crescentPts, starPts, poly, disc, oval, line = Fx.crescentPts, Fx.starPts,
 local dash, buff, coilBind, bindCast = Common.dash, Common.buff, Common.coilBind, Common.bindCast
 local floor, sin, cos, min, max, abs, ceil, PI = math.floor, math.sin, math.cos, math.min, math.max, math.abs, math.ceil, math.pi
 local COMBAT = require(script.Parent.Parent.data["combat.generated"]) -- 망령 돌진의 레벨마다의 거리(moveCast — 2026-10-25)
-local hands, ghostRush, harvestFx, reaperShade, formSlash, drawSoul, summonGhost, ghostSwing -- (아래 도우미 — 스킬 표보다 먼저 이름만)
+local hands, ghostRush, harvestFx, reaperShade, formSlash, drawSoul, summonGhost, sumCount -- (아래 도우미 — 스킬 표보다 먼저 이름만)
+-- 2026-12-01 소환 리퍼(사용자 "사신화 자체를 삭제하고 … 소환수를 소환" · "소환수는 … 각각 각자의 공격이 있고 각자의 dps 가 있는거야 … 훨씬 넓은영역을 커버 … 레테라는 직업과 같아" · "소환수 50퍼" ·
+--  "그냥 게이지 자체를 없애자 그냥 소환하고 공격하고 그러는 컨셉으로 가자"): 사신 게이지 · 사신화 · 혼불이 없다. 소환수 넷(아래 「소환수 넷」) · 사출기 = 「지목」. 공격 스킬은 그대로.
+--  아래의 옛 설명(게이지 · 사신화 · 혼불)은 그 전의 것이다 — 그 코드는 걷었다(formSlash는 늘 아무것도 하지 않는다)
 --  2026-10-31 게이지 직업(사용자: "메이플 루미너스 처럼 사신화가 1차부터 있고 사신 게이지가 있어 … 일반스킬이 사신스킬로 바뀌고 성능이 우수해지는거지 … 4차에서 변신하면 광역기 난사하는수준으로"):
 --   g.s.gauge = 사신 게이지(서버 sim/kit.luau Kit.gainGauge가 채운다 — 화면은 받아 그린다) · 사신화(rp_form 버프) 동안 등 뒤에 사신 그림자(2026-11-01 몸이 커지던 것을 뺐다) ·
 --   기술마다 칠흑의 큰 낫(formSlash) · 맞힐 때마다 그림자 낫(서버 room.luau → procs.shade). 영혼(souls) · 사신의 일격은 뺐다
@@ -24,76 +27,10 @@ end
 
 local DARK = { w = 0x232931, l = 0x12161c, n = 0xb11fa5, d = 0x12161c }
 
--- 도깨비불 한 발(사출기 — 1차에 배우고 2~4차 패시브가 강화한다): 꼬리를 끌며 흔들흔들 날아가 치고, (붙는 불부터) 붙어서 3초 동안 태운다.
---  i = 몇째 발(0부터) · n = 한 번에 나가는 수 · o.land = 닿은 순간에 부를 것
-local function wisp(g, t, i: number, n: number, o)
-	g.after(i * 0.05, function()
-		g.shot({
-			x = (o and o.sx) or (g.x + (i - n / 2) * 6),
-			y = (o and o.sy) or (g.y - 20 - (i % 2) * 6),
-			target = t,
-			speed = 180,
-			curl = 110,
-			trail = {},
-			update = function(p)
-				table.insert(p.trail, { p.x, p.y })
-				if #p.trail > 5 then
-					table.remove(p.trail, 1)
-				end
-			end,
-			draw = function(ctx, p)
-				for k, q in p.trail do
-					ctx:style(if k <= 2 then g.tone.d else g.tone.n)
-					ctx:rect(R(q[1]), R(q[2]), 1, 1)
-				end
-				disc(ctx, p.x, p.y, 2, g.tone.n)
-				ctx:style(g.tone.w)
-				ctx:rect(R(p.x), R(p.y), 1, 1)
-			end,
-			onReach = function(p)
-				g.hurt(t, 3, { proc = true })
-				g.fx.pop(p.x, p.y, g.tone, { r = 4 })
-				if o and o.land then
-					o.land()
-				end
-				if g.sk("rp_wisp3") > 0 then
-					for k = 1, 3 do
-						g.after(k, function()
-							if t.dead >= 0 then
-								return
-							end
-							g.hurt(t, 1, { proc = true, quiet = true })
-							g.fx.shards(t.x, t.y - t.h - 8, 2, g.tone, { kind = "petal", up = 50, speed = 14, grav = 0, life = 0.5 })
-						end)
-					end
-				end
-			end,
-		})
-	end)
-end
--- 낫질이 맞았다: 가까운 적들에게 도깨비불을 보낸다(영혼 수만큼 — 넷까지)
-local function wisps(g, from)
-	local n = if g.sk("rp_wisp2") > 0 then min(4, 1 + (if g.has("rp_form") then 4 else floor((g.s.gauge or 0) * 100 / (g.s.gaugeMax or 100) / 34))) else 1 -- (떼혼불: 게이지 34%마다 하나 더 · 사신화 동안 넷 · 가득은 차수마다 — 2026-11-09)
-	local list = {}
-	for _, m in g.mobs() do
-		if abs(m.x - from.x) < 160 then
-			list[#list + 1] = m
-		end
-	end
-	table.sort(list, function(a, b)
-		return abs(a.x - from.x) < abs(b.x - from.x)
-	end)
-	for i = 0, n - 1 do
-		local t = list[i % max(1, #list) + 1]
-		if not t then
-			return
-		end
-		g.call("wisp", t, i, n)
-	end
-end
-
+-- (2026-12-01 혼불 wisp · wisps는 걷었다 — 사출기의 자리는 「지목」)
 local function advent(g)
-	local x, y, dir, tone, formed = g.x, g.y - 16, g.dir, g.tone, g.has("rp_form") -- 사신화 중에 쓰면 두 배(2026-10-31 — 그 전: 영혼을 모두 태워 그만큼)
+	local nSum = sumCount(g)
+	local x, y, dir, tone, formed = g.x, g.y - 16, g.dir, g.tone, nSum >= 4 -- 나와 있는 소환수 하나마다 +25%(넷이면 두 배 — 그때 큰 그림 · 2026-12-01 · 그 전: 사신화 중 두 배)
 	g.invert(0.1)
 	g.shake(8, 0.45)
 	g.fx.slash(x, y, dir, 120, -28, 208, tone, { thick = 22, life = 0.42 })
@@ -103,7 +40,7 @@ local function advent(g)
 		reaperShade(g, x - dir * 14, g.y, dir, 0.5, 2)
 		g.fx.slash(x, y, dir, 150, -28, 208, DARK, { thick = 26, life = 0.45 })
 	end
-	for _, m in g.hitAt(x, g.y, 126, 70, if formed then 28 else 14, { lift = 220 }) do
+	for _, m in g.hitAt(x, g.y, 126, 70, 14 * (1 + 0.25 * nSum), { lift = 220 }) do
 		g.fx.rise(m.x, m.y - 6, 9, tone, { life = 1.2 })
 	end
 end
@@ -515,74 +452,215 @@ local function rimSprite(g, clip: string, f: number, x: number, y: number, face:
 	g.sprite(clip, f, x, y, face, { color = 0x12161c, alpha = a })
 end
 
--- 망령(3차 소환 — 2026-11-01 사용자 "망령소환하면 망령이 캐릭터를 쫓아다니는게 아니라 자율적으로 돌아다니면서 공격해야지"): 어두운 실루엣(분홍 테두리 · 눈은 그리지 않는다)이 둥실 떠서
---  둘레(sight)의 가장 가까운 적에게 날아가(초당 speed) 붙고 · 적이 없으면 리퍼 둘레 ±wander를 떠돈다(roamEvery초마다 곳을 고른다) · 리퍼에게서 leash보다 멀어지면 돌아온다.
---  수는 공방 combat.js의 PLACED.rp_ghost(서버 room.luau Room:roam이 같은 셈으로 움직여 친다). 치는 것은 서버가 정한다 — 서버가 친 때(procs.summon) 그 자리에 가장 가까운 망령이 휘두른다.
---  셋까지(망령 군단) · 넘치면 먼저 부른 것이 사라진다(서버의 Room:place와 같다). 공방 kits/reaper.js와 같다(시험판은 망령이 스스로 친다 — 서버가 없다)
-local GHOST = COMBAT.placed.rp_ghost
-function ghostSwing(g, p, m)
-	p.sw = 0.35
-	p.face = if m.x > p.x then 1 elseif m.x < p.x then -1 else p.face
-	g.fx.slash(p.x, p.y - 9, p.face, 26, -30, 70, g.tone, { thick = 5 })
-	g.fx.cut(m.x, m.y - 12, 16, 70, g.tone, { th = 2, life = 0.16 })
+-- ---------- 소환수 넷(2026-12-01 소환 리퍼 — 공방 js/lune/kits/reaper.js의 SUMMON · roamGhost와 같다 · 수는 공방 combat.js의 PLACED) ----------
+--  두건 쓴 눈 rp_form(눈빛 탄) · 외눈 까마귀 rp_wisp2(관통 찌르기) · 망령 기사 rp_ghost(초승달 베기) · 망령 군주 rp_ghost2(쌍고리 파동) — 이름표는 그대로 두고 뜻만 바꿨다(저장된 스킬 포인트).
+--  저마다 스스로 넓게 흩어져 싸운다: sight 안의 적을 찾아 날아가(높이를 가리지 않는다) range 안에서 제 공격 · 서로 다른 적을 맡는다 · 「지목」(사출기)을 켜 두면 리퍼가 마지막으로 친 적을 모두가 먼저 ·
+--  적이 없으면 리퍼 둘레 ±wander를 떠돈다 · leash보다 멀어지면 돌아온다. 치는 것은 서버가 정한다(sim/room.luau stepPlaced) — 서버가 친 때(procs.summon의 o.sum = 어느 소환수) 그 소환수가 그 적에게 제 공격을 그린다.
+--  어느 소환수가 나와 있는가도 서버가 알린다(Sums → 아래 syncSums): 맵을 옮겨도 · 쓰러졌다 일어나도 · 남의 화면에서도 그 표에 맞춘다.
+--  그림 = 공방 fx/reaper_eye(Codex 시안 → 점 → 동작: rs_eye · rs_raven · rs_knight · rs_lord의 idle 6장 · atk 4장) · 공격 = 사용자가 고른 VFX(rq_eyeshot · rq_pierce · rq_crescent · rq_twinring)
+local SUM_IDS = { "rp_form", "rp_wisp2", "rp_ghost", "rp_ghost2" }
+local SUM = {}
+for _, id in SUM_IDS do
+	SUM[id] = COMBAT.placed[id]
 end
-local function roamGhost(g, p, dt: number)
+local SUM_SW = 0.34 -- 치는 동작(atk 4장 · 1초에 12장)
+-- 패시브의 그 값 x 배운 세기(화면의 어림 — 진짜는 서버 sim/kit.luau · 레벨 1에서 0.7 · 마스터에서 1)
+local function passK(g, id: string, key: string): number
+	local def, lv = COMBAT.passive[id], g.sk(id)
+	if not def or lv <= 0 then
+		return 0
+	end
+	return (def.fx[key] or 0) * (0.7 + 0.3 * (if def.max > 1 then (lv - 1) / (def.max - 1) else 1))
+end
+local function sumOf(g, id: string)
+	for _, p in g.s.ghosts or {} do
+		if p.kind == id and p.t < p.life then
+			return p
+		end
+	end
+	return nil
+end
+-- 나와 있는 소환수의 수(서버 = sim/caster.luau가 g.s.sumN으로 준다 · 화면 = 제 소환수를 센다)
+function sumCount(g): number
+	if g.s.sumN ~= nil then
+		return g.s.sumN
+	end
+	local n = 0
+	for _, p in g.s.ghosts or {} do
+		if p.t < p.life then
+			n += 1
+		end
+	end
+	return n
+end
+local function roamSummon(g, p, dt: number)
+	local S = SUM[p.kind]
 	p.sw = max(0, p.sw - dt)
+	if (p.dashT or 0) > 0 then -- (까마귀: 꿰뚫고 지나가는 중)
+		p.x += p.dashV * dt
+		p.dashT -= dt
+		return
+	end
+	local k = 1 + passK(g, "rp_pact", "roam") -- 넓은 사냥터
 	local tx, ty
-	if abs(p.x - g.x) > GHOST.leash or abs(p.y - g.y) > GHOST.leash then -- 너무 멀어졌다: 리퍼에게 돌아온다
-		tx, ty = g.x - g.dir * GHOST.back, g.y
+	if abs(p.x - g.x) > S.leash * k or abs(p.y - g.y) > S.leash then -- 너무 멀어졌다: 리퍼에게 돌아온다
+		tx, ty, p.tg = g.x - g.dir * S.back, g.y, nil
 	else
-		local m, bd = nil, GHOST.sight
-		for _, q in g.mobs() do
-			local d = abs(q.x - p.x)
-			if abs(q.y - p.y) <= 60 and d <= bd then
-				m, bd = q, d
+		local m, mark = p.tg, g.s.mark
+		if g.toggle and mark and mark.dead < 0 and abs(mark.x - g.x) <= S.leash * 1.3 then
+			m = mark -- 지목(켜 둠): 리퍼가 마지막으로 친 적을 모두가 먼저
+		elseif not (m and m.dead < 0 and abs(m.x - p.x) <= S.sight * k * 1.2) then
+			m = nil
+			local taken = {}
+			for _, q in g.s.ghosts or {} do
+				if q ~= p and q.t < q.life and q.tg then
+					taken[q.tg] = true
+				end
+			end
+			local bd = S.sight * k * 2.5
+			for _, q in g.mobs() do
+				local d0 = abs(q.x - p.x) + abs(q.y - p.y) * 0.5
+				if d0 <= S.sight * k then
+					local d = d0 + (if taken[q] then S.sight * k else 0) -- (다른 소환수가 맡은 적은 뒤로 미룬다)
+					if d < bd then
+						m, bd = q, d
+					end
+				end
 			end
 		end
+		p.tg = m
 		if m then
-			tx, ty = m.x - (if m.x >= p.x then 1 else -1) * GHOST.range * 0.6, m.y
+			tx, ty = m.x - (if m.x >= p.x then 1 else -1) * S.range * 0.7, m.y
 		else -- 떠돈다
 			if p.wx == nil or g.clock >= p.wanderAt then
-				p.wx, p.wanderAt = g.x + (g.rnd() * 2 - 1) * GHOST.wander, g.clock + GHOST.roamEvery
+				p.wx, p.wanderAt = g.x + (g.rnd() * 2 - 1) * S.wander, g.clock + S.roamEvery
 			end
 			tx, ty = p.wx, g.y
 		end
 	end
 	local dx, dy = tx - p.x, ty - p.y
 	local d = math.sqrt(dx * dx + dy * dy)
-	if d > 1 then
-		local k = min(1, GHOST.speed * dt / d)
-		p.x += dx * k
-		p.y += dy * k
-		if abs(dx) > 2 and p.sw <= 0 then
+	if d > 1 and p.sw <= 0 then
+		local step = min(1, S.speed * k * dt / d)
+		p.x += dx * step
+		p.y += dy * step
+		if abs(dx) > 2 then
 			p.face = if dx > 0 then 1 else -1
 		end
 	end
 end
-function summonGhost(g)
-	local tone, x0 = g.tone, g.x - g.dir * GHOST.back
+-- 그 소환수를 부른다(left = 서버가 알린 남은 초 — 없으면 방금 쓴 것: 지속 x 넋의 그릇). 이미 나와 있으면 지속만 새로
+function summonGhost(g, id: string, left: number?)
+	local S, tone = SUM[id], g.tone
+	local life = left or S.life * (1 + passK(g, "rp_soul2", "sumLife"))
+	local old = sumOf(g, id)
+	if old then
+		old.life = old.t + life
+		if not left then
+			g.fx.rise(old.x, old.y - S.hy + 10, 6, tone, { w = 12 })
+		end
+		return
+	end
+	local x0 = g.x - g.dir * S.back
 	g.fx.aura(x0, g.y, tone, { r = 12, h = 30 })
 	g.fx.rise(x0, g.y, 10, tone, { w = 14 })
-	local keep = if g.sk("rp_ghost2") > 0 then 3 else 1 -- 망령 군단
 	local list = {}
 	for _, q in g.s.ghosts or {} do
 		if q.t < q.life then
 			table.insert(list, q)
 		end
 	end
-	while #list >= keep do -- 넘치면 먼저 부른 것이 사라진다
-		local old = table.remove(list, 1)
-		old.life = old.t
-	end
 	g.s.ghosts = list
-	table.insert(list, g.shot({ x = x0, y = g.y, life = 60, sw = 0, face = g.dir, summon = "rp_ghost", update = function(p, dt)
-		roamGhost(g, p, dt)
+	table.insert(list, g.shot({ x = x0, y = g.y, life = life, sw = 0, face = g.dir, kind = id, summon = id, ph = g.rnd() * 6.28, update = function(p, dt)
+		roamSummon(g, p, dt)
 	end, draw = function(_ctx, p)
-		local c = if p.sw > 0 then "dslash" else "idle"
+		if not g.spriteOf then
+			return
+		end
 		local k = min(1, p.t * 3, (p.life - p.t) * 3)
-		local bob = if p.sw > 0 then 0 else R(sin(p.t * 3) * 2) - 2 -- (둥실 떠 있다)
-		rimSprite(g, c, if p.sw > 0 then 3 + floor((0.35 - p.sw) * 12) else floor(p.t * 8) % 9, p.x, p.y + bob, p.face, 0.85 * k) -- (분홍 테두리 — 망령 낫의 망령과 같은 몸)
+		local bob = if p.sw > 0 then 0 else R(sin(g.clock * 2.4 + p.ph) * 1.5) -- (둥실 떠 있다)
+		if p.sw > 0 then
+			g.spriteOf(S.look, "atk", min(3, floor((SUM_SW - p.sw) * 12)), R(p.x), R(p.y) - S.hy, p.face, { scale = S.scale, alpha = 0.95 * k })
+		else
+			g.spriteOf(S.look, "idle", floor(p.t * 8) % 6, R(p.x), R(p.y) - S.hy + bob, p.face, { scale = S.scale, alpha = 0.95 * k })
+		end
 	end }))
+end
+-- 서버가 알린 표(Sums — { [스킬] = 남은 초 })에 맞춘다: 없는 것은 세우고 · 표에 없는 것은 거둔다(화면 boot.luau)
+local function syncSums(g, view)
+	for _, id in SUM_IDS do
+		local left, p = view[id], sumOf(g, id)
+		if left and left > 0 then
+			if p then
+				p.life = p.t + left
+			else
+				summonGhost(g, id, left)
+			end
+		elseif p then
+			p.life = p.t
+		end
+	end
+end
+-- 그 그림판의 한 번 트는 그림(n장 · 1초에 fps장)을 (x, y)에 — 크기를 줄여 틀 수 있다(초승달 0.5배)
+local function playOf(g, who: string, n: number, fps: number, x: number, y: number, face: number, scale: number?)
+	g.shot({ x = x, y = y, life = n / fps, draw = function(_ctx, q)
+		if g.spriteOf then
+			g.spriteOf(who, "play", min(n - 1, floor(q.t * fps)), R(q.x), R(q.y), face, { scale = scale })
+		end
+	end })
+end
+-- 서버가 그 소환수의 타를 알렸다(o.sum = 어느 소환수 · o.main = 겨눈 적 · o.face = 보는 쪽 · o.sx · o.sy = 서버의 자리): 겨눈 적의 타에서 그 공격을 한 번 그린다 → 숫자(o.land)
+local function sumStrike(g, m, o)
+	local S, p = SUM[o.sum], sumOf(g, o.sum)
+	if not S or not p or not o.main then
+		if o.land then
+			o.land()
+		end
+		return
+	end
+	p.x += (o.sx - p.x) * 0.6 -- (서버의 자리 쪽으로 — 화면의 소환수가 조금 어긋나 있어도 그 적에게 붙는다)
+	p.y += (o.sy + 12 - p.y) * 0.6
+	p.tg, p.sw = m, SUM_SW
+	p.face = o.face or (if m.x >= p.x then 1 else -1)
+	local face = p.face
+	if S.atk == "shot" then -- 눈빛 탄: 눈에서 그 적에게 날아가(초당 320점) 닿을 때 숫자
+		local land = o.land
+		g.shot({ x = p.x + face * 6, y = p.y - S.hy + 2, life = 1.2, f = face, update = function(q, dt)
+			local dx, dy = m.x - q.x, m.y - 12 - q.y
+			local d, st = math.sqrt(dx * dx + dy * dy), 320 * dt
+			if m.dead >= 0 or d <= st + 4 then
+				q.life = q.t
+				if land then
+					land()
+					land = nil
+				end
+				return
+			end
+			q.x += dx / d * st
+			q.y += dy / d * st
+			q.f = if dx >= 0 then 1 else -1
+		end, finish = function()
+			if land then
+				land()
+				land = nil
+			end
+		end, draw = function(_ctx, q)
+			if g.spriteOf then
+				g.spriteOf(S.fx, "play", floor(q.t * 12) % 8, R(q.x), R(q.y), q.f)
+			end
+		end })
+		return
+	elseif S.atk == "dive" then -- 관통 찌르기: 190점의 곧은 줄 · 그 줄을 따라 지나간다
+		playOf(g, S.fx, 8, 14, p.x, m.y - 12, face)
+		p.dashV, p.dashT = face * S.line / S.dash, S.dash
+	elseif S.atk == "slash" then -- 초승달 베기(0.5배 — 기사의 키만 하다)
+		playOf(g, S.fx, 8, 14, p.x + face * 2, m.y, face, S.fxScale)
+	else -- 쌍고리 파동: 그 적을 가운데로
+		playOf(g, S.fx, 14, 12, m.x, m.y - 12, 1)
+	end
+	if o.land then
+		o.land()
+	end
 end
 
 -- ---------- 각성기 종언의 낫(2026-11-20 — 공방 js/lune/kits/reaper.js의 11-19 새 것과 같다 · 그림 = 공방 tools/build_lune_origin3_reaper.mjs → fx/origin3 → 캐릭터 판 or3_rp_reap) ----------
@@ -756,8 +834,14 @@ local skills = {
 			end)
 		end
 	end } } } },
-	{ id = "rp_ghost", key = "X", instant = true, shot = 2.0, cast = function(g) -- 망령: 스스로 떠돌며 벤다(위 summonGhost — 2026-11-01 · 그 전: 등 뒤를 따라다녔다)
-		summonGhost(g)
+	{ id = "rp_ghost", key = "X", instant = true, shot = 0.6, cast = function(g) -- 망령 기사(3차 — 위 「소환수 넷」 · 2026-12-01 · 그 전: 망령 소환)
+		summonGhost(g, "rp_ghost")
+	end },
+	{ id = "rp_wisp2", key = "4", instant = true, shot = 0.6, cast = function(g) -- 외눈 까마귀(2차 — 2026-12-01 · 그 전 이 이름표: 떼혼불)
+		summonGhost(g, "rp_wisp2")
+	end },
+	{ id = "rp_ghost2", key = "6", instant = true, shot = 0.6, cast = function(g) -- 망령 군주(4차 — 2026-12-01 · 그 전 이 이름표: 망령 군단)
+		summonGhost(g, "rp_ghost2")
 	end },
 	{ id = "rp_fade", key = "5", instant = true, shot = 0.3, cast = function(g)
 		g.buff("rp_fade")
@@ -794,16 +878,8 @@ do
 end
 
 local more = {
-	{ id = "rp_form", key = "3", instant = true, shot = 0.5, cast = function(g) -- 사신화(1차 — 사신 게이지가 가득할 때): 칠흑의 기운이 솟고 몸이 커지며 사신이 된다
-		g.buff("rp_form")
-		g.shake(4, 0.3)
-		g.invert(0.08)
-		g.fx.ring(g.x, g.y, 8, 60, DARK, { life = 0.4 })
-		g.fx.ring(g.x, g.y, 6, 44, g.tone, { life = 0.35 })
-		g.fx.aura(g.x, g.y, g.tone, { r = 26, h = 50 })
-		g.fx.rise(g.x, g.y, 22, g.tone, { w = 56, life = 1.2 })
-		g.fx.shards(g.x, g.y - 16, 16, g.tone, { kind = "mix", speed = 140, up = 60, life = 0.6 })
-		reaperShade(g, g.x - g.dir * 10, g.y, g.dir, 0.5, 0)
+	{ id = "rp_form", key = "3", instant = true, shot = 0.6, cast = function(g) -- 두건 쓴 눈(1차 — 2026-12-01 · 그 전 이 이름표: 사신화)
+		summonGhost(g, "rp_form")
 	end },
 	{ id = "rp_parade", key = "N", shot = 1.0, segs = { { clip = "skill", fps = 13, float = true, start = function(g) -- 백귀야행(위 parade)
 		g.dim(0.65, 1.6)
@@ -858,7 +934,7 @@ local more = {
 			end,
 		})
 	end } } } },
-	{ id = "rp_wisp", key = "T" }, -- 사출기: 켜고 끈다(판정은 아래 onHit)
+	{ id = "rp_wisp", key = "T" }, -- 사출기 = 「지목」(2026-12-01): 켜면 소환수 모두가 리퍼가 마지막으로 친 적을 먼저 · 끄면 산개(서버 sim/room.luau Room:roamPick)
 	dash("rp_dash", "dash", 11, 250, 125),
 	-- 각성기 종언의 낫(위 rpOriginStart · rpOriginSweep — 2026-11-20): 사신이 설 때까지(skill 0 → 3장 · 2 ~ 3장 되풀이) → 낫질(dslash — RPO.at장에 낫 자국) · 떠 있는 채로
 	{ id = "rp_origin", key = "L", shot = 2.7, segs = {
@@ -875,43 +951,25 @@ for _, s in Common.commons do
 	table.insert(skills, s)
 end
 
--- 사신화를 쓸 수 있는가(게이지를 배웠고 가득 · 아직 변하지 않았다 — 화면의 미리 셈: 진짜는 서버 sim/kit.luau Kit.formReady). g.s.gaugeMax = 서버가 알려 준 가득(차수마다 — boot.luau syncKit)
-local function formReady(g): boolean
-	return g.sk("rp_soul") > 0 and not g.has("rp_form") and (g.s.gauge or 0) >= (g.s.gaugeMax or 100)
-end
-
 local reaper = {
 	tone = "pink",
 	toggle = "rp_wisp",
-	icons = { c_hero = "moon", rp_wisp = "flame", rp_chill = "haste", rp_fade = "shield", rp_form = "scythe" },
+	icons = { c_hero = "moon", rp_wisp = "flame", rp_chill = "haste", rp_fade = "shield" },
 	init = function(g)
-		g.s = { gauge = 0, gaugeMax = 100, wispAt = -9, gate = nil, ghosts = {} }
+		g.s = { gate = nil, ghosts = {} }
 	end,
-	-- 사신화를 쓸 수 있을 때(2026-11-09 사용자 "사신화를 쓸 수 있을 풀게이지가 되었을때 시각적으로 보여야하고"): 퀵슬롯의 사신화 칸이 빛난다(boot.luau → hud.luau · touch.luau — 빛나는 칸은 glowOf)
-	formReady = formReady,
-	glowOf = function(id: string): boolean
-		return id == "rp_form"
-	end,
+	syncSums = syncSums, -- 서버가 알린 소환수의 표에 맞춘다(화면 boot.luau의 Sums)
 	haste = function(g)
 		return if g.has("rp_chill") then 1.25 else 1
 	end,
 	mult = function(g)
-		return 1 + (if g.has("rp_form") then COMBAT.buffs.rp_form.fx.dmg else 0) + (if g.has("c_hero") then 0.05 else 0) -- (사신화의 데미지 — 2026-11-09 +40% → +15%)
-	end,
-	dim = function(g)
-		return if g.has("rp_form") then 0.25 else 0
+		return 1 + (if g.has("c_hero") then 0.05 else 0) -- (2026-12-01 사신화가 없다 — 망령의 맹세 · 군단 각성은 서버의 패시브 셈 sim/passives.luau)
 	end,
 	onHit = function(g, m, dmg, o)
 		if not dmg or dmg == 0 or o.proc then
 			return
 		end
-		if g.has("rp_form") then
-			g.call("shade", m, dmg) -- 그림자 낫이 따라 벤다
-		end
-		if g.toggle and g.clock - g.s.wispAt > (if g.sk("rp_wisp4") > 0 then 1 else 2) then
-			g.s.wispAt = g.clock
-			wisps(g, m)
-		end
+		g.s.mark = m -- 지목(2026-12-01): 리퍼가 마지막으로 친 적 — 「지목」을 켜 두면 소환수 모두가 이 적을 먼저 노린다(roamSummon · 서버 Room:roamPick)
 	end,
 	onKill = function(g, m)
 		local gate = g.s.gate
@@ -924,37 +982,8 @@ local reaper = {
 	end,
 	tick = function(g)
 		g.hero.alpha = if g.has("rp_fade") then 0.4 else 1
-		-- 게이지가 가득해지는 순간: 발밑에서 사신의 기운이 한 번 퍼지고 넋이 솟는다 · 가득한 동안: 발밑에서 넋이 조금씩 피어오른다(아래 drawBack의 일렁이는 그림자와 함께 — 2026-11-09)
-		local ready = formReady(g)
-		if ready and not g.s.readyOn then
-			g.fx.ring(g.x, g.y, 4, 34, DARK, { squash = 0.35, life = 0.45 })
-			g.fx.ring(g.x, g.y, 3, 26, g.tone, { squash = 0.35, life = 0.4, delay = 0.05 })
-			g.fx.rise(g.x, g.y - 4, 8, g.tone, { life = 0.9 })
-		end
-		g.s.readyOn = ready
-		if ready and g.clock - (g.s.readyFx or -9) > 0.35 then
-			g.s.readyFx = g.clock
-			g.fx.rise(g.x, g.y - 2, 1, g.tone, { life = 0.8, w = 20 })
-		end
 	end,
 	drawBack = function(ctx, g)
-		if g.has("rp_form") then
-			g.sprite("skill", 10, g.x, g.y, g.dir, { color = 0x12161c, alpha = 0.8 }) -- 사신화: 등 뒤에 선 사신 그림자(시트의 그림)
-		elseif formReady(g) then -- 사신화를 쓸 수 있다(2026-11-09): 발밑에 일렁이는 칠흑 그림자 + 분홍 테(숨 쉬듯)
-			local k, fy = 0.5 + 0.5 * sin(g.clock * 6), R(g.y) - 2 -- (2점 위 — 발판의 윗줄에 가리지 않게)
-			ctx:alpha(0.45 + 0.25 * k)
-			ctx:style(0x12161c)
-			for dy = -2, 2 do
-				ctx:rect(R(g.x) - 15 + abs(dy) * 3, fy + dy, 30 - abs(dy) * 6, 1)
-			end
-			ctx:alpha(0.35 + 0.45 * k)
-			ctx:style(g.tone.n)
-			ctx:rect(R(g.x) - 15, fy, 2, 1)
-			ctx:rect(R(g.x) + 13, fy, 2, 1)
-			ctx:rect(R(g.x) - 9, fy - 2, 18, 1)
-			ctx:rect(R(g.x) - 9, fy + 2, 18, 1)
-			ctx:alpha(1)
-		end
 		if g.has("rp_fade") then -- 저승 걸음: 발밑의 어두운 웅덩이
 			ctx:alpha(0.6)
 			ctx:style(0x12161c)
@@ -964,47 +993,21 @@ local reaper = {
 			ctx:alpha(1)
 		end
 	end,
-	-- 사신 게이지 막대(발밑의 이름표 바로 아래 — 2026-11-01 사용자 "게이지 샐래맨더 게이지처럼하면되잖아": 살라맨더의 열기 막대와 같은 꼴 · 그 전: 몸 둘레를 도는 구슬).
-	--  채우는 동안 진한 색(d) · 가득하면 흰색 ↔ 밝은 색으로 빠르게 깜빡이고 테두리가 분홍으로 빛난다(사신화를 쓸 수 있다 — 2026-11-09 · 그 전: 사신화 동안과 같은 깜빡임이라 가렸다)
-	--  사신화 동안은 남은 시간만큼(l ↔ n 깜빡인다 — 처음 받은 남은 시간이 가득). 가득은 차수마다(g.s.gaugeMax — 2026-11-09). 게이지를 배운 내 캐릭터에만 보인다
+	-- 지목된 적의 머리 위의 작은 분홍 표(2026-12-01 — 「지목」을 켜 두었고 소환수가 나와 있을 때 · 그 전 이 자리: 사신 게이지 막대)
 	draw = function(ctx, g)
-		if g.sk("rp_soul") <= 0 or g.riding then -- (탈것을 탄 동안은 그리지 않는다 — 2026-11-30 사용자 "머리위에 게이지 있는직업들 라이딩타면 왜 게이지만 그대로있냐": 몸은 안장 위로 올라가 작아지는데 게이지만 서 있을 때의 자리에 남았다)
+		local m = if g.toggle then g.s.mark else nil
+		if not m or m.dead >= 0 or sumCount(g) <= 0 then
 			return
 		end
-		local x, y = R(g.x) - 9, R(g.y) - Common.GAUGE_UP -- 머리 위(2026-11-25 사용자 "리퍼 사신화나, 살라맨더 게이지들 머리 위로 올리자 무니처럼" — 그 전: 발밑 이름표 아래 Common.gaugeDown)
-		local gmax = g.s.gaugeMax or 100
-		local form, full = g.has("rp_form"), (g.s.gauge or 0) >= gmax
-		local k
-		if form then
-			g.s.formTotal = max(g.s.formTotal or 0, g.left("rp_form"))
-			k = g.left("rp_form") / max(0.01, g.s.formTotal)
-		else
-			g.s.formTotal = nil
-			k = (g.s.gauge or 0) / gmax
-		end
-		ctx:style(if full and not form then g.tone.n else 0x12161c)
-		ctx:rect(x - 1, y - 1, 20, 4)
-		-- 깜빡이지 않는다(2026-11-10 사용자 "사신화 게이지 너무 깜빡거려 게이지는 깜빡거리지않아도된다"): 가득 = 흰 막대 + 분홍 테두리 · 사신화 동안 = 밝은 막대(남은 시간만큼) · 채우는 동안 = 진한 색
-		if full and not form then
-			ctx:style(g.tone.w)
-		else
-			ctx:style(if form then g.tone.l else g.tone.d)
-		end
-		ctx:rect(x, y, R(18 * min(1, k)), 2)
+		local x, y = R(m.x), R(m.y - (m.h or 0) - 16) + floor(g.clock * 3) % 2
+		ctx:style(g.tone.n)
+		ctx:rect(x - 2, y, 5, 1)
+		ctx:rect(x - 1, y + 1, 3, 1)
+		ctx:rect(x, y + 2, 1, 1)
 	end,
 	drawBind = coilBind,
 	-- 서버가 정해 화면에 알리는 것(g.call)
 	calls = {
-		wisp = wisp,
-		shade = function(g, m, dmg)
-			g.after(0.12, function()
-				if m.dead >= 0 then
-					return
-				end
-				g.fx.cut(m.x + 3, m.y - m.h - 12, 36, 70, DARK, { th = 4, life = 0.2 })
-				g.hurt(m, ceil(dmg * COMBAT.kit.reaper.core.form.shade), { proc = true }) -- (그 타의 form.shade — 2026-11-09 50% → 15%)
-			end)
-		end,
 		soul = function(g, m, near)
 			harvestFx(g, m, true)
 			if near then
@@ -1014,28 +1017,8 @@ local reaper = {
 	},
 	-- 지금의 서버(1차 — sim/kit.luau)가 알리는 따로 나가는 타. o = { sx, sy(날아오는 자리) · land(닿은 순간에 부를 것) }
 	procs = {
-		-- o.i = 몇째 발 · o.n = 한 번에 나간 수(떼혼불)
-		wisp = function(g, m, o)
-			wisp(g, m, o.i or 0, o.n or 1, o)
-		end,
-		-- 망령이 쳤다(서버 room.luau Room:roam의 망령 — 2026-11-01): 서버가 알린 망령의 자리(sx, sy)에서 가장 가까운 망령이 그 적에게 다가가 낫을 휘두른다 → 숫자
-		summon = function(g, m, o)
-			local best, bd = nil, math.huge
-			for _, p in g.s.ghosts or {} do
-				local d = abs(p.x - o.sx) + abs(p.y - 12 - o.sy)
-				if p.t < p.life and d < bd then
-					best, bd = p, d
-				end
-			end
-			if best then
-				best.x += (o.sx - best.x) * 0.6 -- (서버의 자리 쪽으로 — 화면의 망령이 조금 어긋나 있어도 그 적에게 붙는다)
-				best.y += (o.sy + 12 - best.y) * 0.6
-				ghostSwing(g, best, m)
-			end
-			if o.land then
-				o.land()
-			end
-		end,
+		-- 소환수가 쳤다(서버 sim/room.luau stepPlaced — 2026-12-01 · 위 sumStrike)
+		summon = sumStrike,
 		-- 그림자 낫(사신화 — 서버 room.luau kitAfter): 맞은 적에게 한 박자 늦게 칠흑의 낫 자국 → 숫자
 		shade = function(g, m, o)
 			g.after(0.1, function()

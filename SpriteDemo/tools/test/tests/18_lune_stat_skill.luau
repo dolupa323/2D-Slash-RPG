@@ -277,7 +277,7 @@ do
 		end
 		for k = 5, Quick.N do
 			eq(h.slots[k], if k == 6 and class == "reaper" then "rp_form" elseif k == 7 and class == "mooni" then "mn_crystal" else false, -- (무니의 일곱째 칸 = 달 수정 — 2026-11-23)
-				 "나머지는 빈 칸(리퍼는 여섯째 칸에 사신화 — 2026-10-31 게이지 직업 · 다섯째 칸은 폰에서 물약이 가는 자리) " .. class)
+				 "나머지는 빈 칸(리퍼는 여섯째 칸에 첫 소환수 「두건 쓴 눈」 — 2026-12-01 · 그 전: 사신화 · 다섯째 칸은 폰에서 물약이 가는 자리) " .. class)
 		end
 		-- 자리를 바꾸는 것은 받는다
 		local moved = Quick.place(h.slots, h.slots[2], 8) -- (여덟째 칸 — 일곱째는 무니의 달 수정)
@@ -810,7 +810,7 @@ do
 			local j = CL.jobs[t.job]
 			local need = 0
 			for _, sk in t.skills do
-				need += sk.max - (if Hero2.ready(sk.id) and table.find(CL.skillRule.start, sk.type) then 1 else 0)
+				need += sk.max - (if Hero2.ready(sk.id) and (table.find(CL.skillRule.start, sk.type) or sk.start) then 1 else 0) -- (sk.start = 리퍼의 첫 소환수 — 2026-12-01)
 			end
 			eq(Hero2.spNeed(class, t.job), need, ("%s %d차: 다 마스터하는 데 드는 포인트"):format(class, t.job))
 			local raw = Hero2.spEarnedIn(j["until"], t.job)

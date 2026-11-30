@@ -2118,7 +2118,16 @@ function Room:place(hero, id: string, pow: number, out)
 			end
 		end
 	end
-	local p = { skill = id, def = def, owner = hero, x = x, y = y, till = self.time + def.life, next = self.time + (def.tick or def.every or 0), pow = pow, lv = Hero.skillLevel(hero, id) } -- lv = 놓을 때의 스킬 레벨(내리면 거둔다 — 2026-11-19)
+	local life = def.life
+	if def.atk then -- 소환 리퍼의 소환수(2026-12-01): 지속에 넋의 그릇 · 남은 시간을 캐릭터에 적는다(화면에 알린다 — Sums)
+		life *= Kit.sumLife(hero)
+		hero.kit.sums = hero.kit.sums or {}
+		hero.kit.sums[id] = life
+		if out then
+			out.kit = true
+		end
+	end
+	local p = { skill = id, def = def, owner = hero, x = x, y = y, till = self.time + life, next = self.time + (def.tick or def.every or 0), pow = pow, lv = Hero.skillLevel(hero, id) } -- lv = 놓을 때의 스킬 레벨(내리면 거둔다 — 2026-11-19)
 	table.insert(self.placed, p)
 	return p
 end
@@ -2133,9 +2142,20 @@ function Room:stepPlaced(heroes, dt: number, events)
 	for i = #self.placed, 1, -1 do
 		local p = self.placed[i]
 		local def, hero = p.def, p.owner
-		if self.time >= p.till or not here[hero] or not hero.alive or (p.lv and p.lv > 0 and Hero.skillLevel(hero, p.skill) < p.lv) then -- (끝 = 그 스킬을 내렸다 — 놓을 때의 세기로 남지 않게, 2026-11-19 검토)
+		if self.time >= p.till or not here[hero] or (not hero.alive and not def.atk) or (p.lv and p.lv > 0 and Hero.skillLevel(hero, p.skill) < p.lv) then -- (소환 리퍼의 소환수 def.atk는 주인이 쓰러져도 남는다 — 2026-12-01 사용자 "리퍼가 쓰러져도 남아있어야지")
+			if def.atk and hero.kit and hero.kit.sums then
+				hero.kit.sums[p.skill] = nil
+				table.insert(events, { type = "sums", hero = hero.id }) -- (방 사람들의 화면에서도 거둔다)
+			end -- (끝 = 그 스킬을 내렸다 — 놓을 때의 세기로 남지 않게, 2026-11-19 검토)
 			table.remove(self.placed, i)
 			continue
+		end
+		if def.atk then
+			hero.kit.sums = hero.kit.sums or {}
+			hero.kit.sums[p.skill] = p.till - self.time
+			if not hero.alive then
+				continue -- 주인이 쓰러져 있는 동안은 그 자리에 떠 있기만 한다(치지 않는다)
+			end
 		end
 		if def.kind == "follow" then
 			p.x, p.y = hero.x - hero.dir * def.back, hero.y
@@ -2182,8 +2202,49 @@ function Room:stepPlaced(heroes, dt: number, events)
 		if mode == "grace" and not healed and self.time > p.next then
 			p.next = self.time -- (2026-11-19 검토: 「가호」에서 다친 사람이 없어 쉬는 동안 때를 쌓아 두지 않는다 — 50초 쉬고 「검」으로 바꾸면 밀린 25발이 한꺼번에 나갔다)
 		end
-		local roamAt = if def.kind == "roam" and self.time >= p.next then self:nearestMob(p.x, p.y, def.range, nil) else nil
-		if not healed and mode ~= "grace" and self.time >= p.next and (def.tick or def.every) and (def.kind ~= "roam" or roamAt ~= nil) then
+		if def.atk then
+			-- 소환 리퍼의 소환수(2026-12-01 — 공방 combat.js PLACED의 atk): 맡은 적이 range 안이면 제 공격을 친다. 초당 피해 = power x mul(= rate x POWER.dps) x 스킬 레벨 x 망령 지배 · 망령 숙련 —
+			--  한 번의 피해는 every초어치 · 치는 사이는 every ÷ (버프의 공격 속도 x 군주의 호령)이라 빨라진 만큼 초당 피해가 는다
+			local m = p.tg
+			if self.time >= p.next and (p.dashT or 0) <= 0 and m and alive(m) and math.abs(m.x - p.x) <= def.range and math.abs(m.y - p.y) <= 30 then
+				p.next = self.time + def.every / (Buffs.haste(hero) * Kit.sumHaste(hero, p.skill))
+				local face = if m.x >= p.x then 1 else -1
+				local targets = {}
+				if def.atk == "shot" then
+					targets[1] = m
+				else
+					for _, mob in self.mobs do
+						if alive(mob) then
+							local dx, dy = (mob.x - p.x) * face, math.abs(mob.y - m.y)
+							if def.atk == "dive" then
+								if dx >= -6 and dx <= def.line and dy <= 24 then
+									table.insert(targets, mob)
+								end
+							elseif def.atk == "slash" then
+								if dx >= -8 and dx <= def.reach and dy <= 30 then
+									table.insert(targets, mob)
+								end
+							elseif math.abs(mob.x - m.x) <= def.wide and dy <= 40 then
+								table.insert(targets, mob)
+							end
+						end
+					end
+					if def.atk == "dive" then
+						p.dashV, p.dashT = face * def.line / def.dash, def.dash -- 그 줄을 따라 꿰뚫고 지나간다
+					end
+				end
+				local base = power * def.mul * def.every * p.pow * fit * Kit.sumDmg(hero)
+				local focus = if Kit.firing(hero) then Kit.focus(hero) else 1
+				local sx, sy = p.x, p.y - 12
+				for _, mob in targets do
+					result = result or { hits = {}, kills = {} }
+					local roll = 1 + self.rng:NextNumber(-RULES.spread, RULES.spread) / 100
+					self:proc(hero, mob, base * roll * (if mob == hero.kit.mark then focus else 1), "summon", sx, sy, self.matesOf and self.matesOf(hero), result, { sum = p.skill, face = face, main = if mob == m then true else nil })
+				end
+			end
+		end
+		local roamAt = if def.kind == "roam" and not def.atk and self.time >= p.next then self:nearestMob(p.x, p.y, def.range, nil) else nil
+		if not def.atk and not healed and mode ~= "grace" and self.time >= p.next and (def.tick or def.every) and (def.kind ~= "roam" or roamAt ~= nil) then
 			local gap = def.tick or def.every
 			p.next = if def.kind == "roam" then self.time + gap else p.next + gap -- (떠도는 것은 닿는 적이 있을 때만 친다 — 닿자마자 치고 그때부터 다시 센다)
 			local targets = if def.tick then self:mobsInBox(p.x - def.w / 2, p.x + def.w / 2, p.y - def.h, p.y + 6, p.x) elseif roamAt then { roamAt } else { self:nearestMob(p.x, p.y, def.range, nil) }
@@ -2218,9 +2279,72 @@ end
 -- 떠도는 것의 한 걸음(리퍼의 망령 — 2026-11-01 사용자 "망령소환하면 망령이 캐릭터를 쫓아다니는게 아니라 자율적으로 돌아다니면서 공격해야지" · 공방 design/combat.js PLACED.rp_ghost):
 --  주인에게서 leash보다 멀어졌으면 주인 등 뒤로 돌아온다 · 아니면 sight 안의 가장 가까운 적에게 날아간다(그 적 앞 range의 0.6 — 높이도 따라간다) ·
 --  적이 없으면 주인 둘레 ±wander의 한 곳(roamEvery초마다 고른다)으로 떠돈다. 빠르기 = 초당 speed도트. 화면(kits/reaper.luau의 roamGhost)이 같은 셈으로 그린다
+-- 소환 리퍼의 소환수가 맡을 적(2026-12-01 사용자 "얘네가 플레이어 주변을떠도는게 아니라 훨씬 넓은영역을 커버하는거야 메이플스토리에 레테라는 직업과 같아"):
+--  「지목」(사출기)을 켜 두었으면 리퍼가 마지막으로 친 적을 모두가 먼저 · 아니면 맡은 적을 쓰러질 때까지 · 새로 고를 때는 sight 안의 가까운 적(높이의 차이는 반만 센다 — 발판의 층을 가리지 않는다) ·
+--  같은 주인의 다른 소환수가 맡은 적은 뒤로 미룬다(한 적에 몰리지 않고 흩어진다)
+function Room:roamPick(p, hero, sight: number)
+	local def = p.def
+	local mark = hero.kit and hero.kit.mark
+	if mark and Kit.firing(hero) and alive(mark) and math.abs(mark.x - hero.x) <= def.leash * 1.3 then
+		return mark
+	end
+	local tg = p.tg
+	if tg and alive(tg) and math.abs(tg.x - p.x) <= sight * 1.2 then
+		return tg
+	end
+	local taken = {}
+	for _, q in self.placed do
+		if q ~= p and q.owner == hero and q.tg then
+			taken[q.tg] = true
+		end
+	end
+	local best, bestD = nil, sight * 2.5
+	for _, mob in self.mobs do
+		if alive(mob) then
+			local d0 = math.abs(mob.x - p.x) + math.abs(mob.y - p.y) * 0.5
+			if d0 <= sight then
+				local d = d0 + (if taken[mob] then sight else 0) -- (sight 안의 빈 적이 있으면 늘 그쪽으로)
+				if d < bestD then
+					best, bestD = mob, d
+				end
+			end
+		end
+	end
+	return best
+end
 function Room:roam(p, hero, dt: number)
 	local def = p.def
 	local tx, ty
+	if def.atk then -- 소환 리퍼의 소환수(위 roamPick) — 화면(kits/reaper.luau의 roamSummon)이 같은 셈으로 그린다
+		if (p.dashT or 0) > 0 then
+			p.x += p.dashV * dt
+			p.dashT -= dt
+			return
+		end
+		local k = Kit.sumRoam(hero)
+		if math.abs(p.x - hero.x) > def.leash * k or math.abs(p.y - hero.y) > def.leash then
+			tx, ty, p.tg = hero.x - hero.dir * def.back, hero.y, nil
+		else
+			local m = self:roamPick(p, hero, def.sight * k)
+			p.tg = m
+			if m then
+				tx, ty = m.x - (if m.x >= p.x then 1 else -1) * def.range * 0.7, m.y
+			else
+				if not p.wx or self.time >= (p.wanderAt or 0) then
+					p.wx, p.wanderAt = hero.x + self.rng:NextNumber(-def.wander, def.wander), self.time + def.roamEvery
+				end
+				tx, ty = p.wx, hero.y
+			end
+		end
+		local dx, dy = tx - p.x, ty - p.y
+		local d = math.sqrt(dx * dx + dy * dy)
+		if d > 1 then
+			local step = math.min(1, def.speed * k * dt / d)
+			p.x += dx * step
+			p.y += dy * step
+		end
+		return
+	end
 	if math.abs(p.x - hero.x) > def.leash or math.abs(p.y - hero.y) > def.leash then
 		tx, ty = hero.x - hero.dir * def.back, hero.y
 	else
@@ -2240,6 +2364,37 @@ function Room:roam(p, hero, dt: number)
 		local k = math.min(1, def.speed * dt / d)
 		p.x += dx * k
 		p.y += dy * k
+	end
+end
+
+-- 소환수를 데리고 간다(리퍼 — 2026-12-01 사용자 "맵을 옮겨도 따라와야지"): 떠나는 방에서 그 사람의 소환수를 거둬 남은 시간과 함께 돌려준다(→ 새 방의 Room:bringRoam — 서버 world.luau)
+function Room:takeRoam(hero)
+	local out = {}
+	if self.placed then
+		for i = #self.placed, 1, -1 do
+			local p = self.placed[i]
+			if p.owner == hero and p.def.atk then
+				if p.till - self.time > 0.5 then
+					table.insert(out, { skill = p.skill, left = p.till - self.time, pow = p.pow, lv = p.lv })
+				end
+				table.remove(self.placed, i)
+			end
+		end
+	end
+	if hero.kit then
+		hero.kit.mark = nil
+	end
+	return out
+end
+function Room:bringRoam(hero, list)
+	hero.kit.sums = {}
+	for _, c in list do
+		local def = PLACED[c.skill]
+		if def and def.atk then
+			self.placed = self.placed or {}
+			table.insert(self.placed, { skill = c.skill, def = def, owner = hero, x = hero.x - hero.dir * def.back, y = hero.y, till = self.time + c.left, next = self.time + def.every, pow = c.pow, lv = c.lv })
+			hero.kit.sums[c.skill] = c.left
+		end
 	end
 end
 
@@ -2490,9 +2645,7 @@ function Room:kitAfter(hero, landed, x: number, y: number, sweep, power: number,
 	if class == "reaper" then
 		-- (생기 흡수는 맞힐 때가 아니라 쓰러뜨릴 때 — Room:reaperKill · 2026-10-31 사용자 "피흡도 처치시 흡혈로 해서 보스전에서는 흡혈효율이 좋지않은데 사냥에서는 흡혈 잘되게")
 		-- 사신 게이지(2026-10-31 게이지 직업): 낫 기술이 맞으면(한 번 쓸 때 한 번) · 영혼 수확은 크게
-		if Kit.gainGauge(hero, if opts and opts.id == "rp_reap" then "reap" elseif opts and opts.id == "rp_behead" then "behead" else "hit") then -- (참수 = behead — 2026-11-10 조금 더)
-			out.kit = true
-		end
+		hero.kit.mark = first -- 지목(2026-12-01 소환 리퍼 — 그 전 이 자리: 사신 게이지): 리퍼가 마지막으로 친 적 — 「지목」을 켜 두면 소환수 모두가 이 적을 먼저 노린다(Room:roamPick)
 		-- 보스전의 작은 흡혈(2026-11-10 사용자 "리퍼 피흡 보스전에서도 피흡살짝되게 작은수치로 추가로줘" — 공방 combat.js KIT1.reaper.passive의 boss · bossGap): 보스에게 맞으면 한 번 쓸 때 한 번 · bossGap초에 한 번까지
 		local P = KIT.reaper.passive
 		if P.boss and hero.alive and hero.hp < hero.maxHp and Hero.canHeal(hero) and (hero.bossDrainAt == nil or self.time - hero.bossDrainAt >= (P.bossGap or 0.5)) then
@@ -2606,6 +2759,9 @@ function Room:kitAfter(hero, landed, x: number, y: number, sweep, power: number,
 	if not Kit.firing(hero) then
 		return
 	end
+	if class == "reaper" then
+		return -- 소환 리퍼(2026-12-01): 사출기는 「지목」(소환수에게 내리는 명령)이다 — 맞힌 뒤에 따라 나가는 것(혼불)이 없다
+	end
 	local tg, s = kit.toggle, Kit.scale(hero, "toggle")
 	local fit = RULES.dmgScale * (1 + RULES.targetBonus / 100) -- 사냥기도 보스기도 아닌 것은 누구에게나 보정이 붙은 숫자로 뜬다(skillHit과 같은 법)
 	local ups = UP[class]
@@ -2690,41 +2846,6 @@ function Room:kitAfter(hero, landed, x: number, y: number, sweep, power: number,
 				throw(target, base, 0, l.mob.x, l.mob.y - 10)
 				if twoS > 0 and Kit.hot(hero) and alive(target) then
 					throw(target, base * two.share * twoS, 1, l.mob.x, l.mob.y - 10)
-				end
-			end
-		end
-	elseif class == "reaper" then
-		-- 도깨비불: cd초에 한 번, 맞은 적(쓰러졌으면 가까운 적)에게. 떼도깨비불 = 영혼 둘마다 하나 더 · 붙는 불 = 붙어서 초마다 태운다 · 원혼 = 더 자주(초당 피해는 그대로) · 더 세게
-		local cd = tg.cd - (if fastS > 0 then (tg.cd - fast.cd) * fastS else 0)
-		if now - st.at >= cd then
-			local list = {}
-			for _, mob in self.mobs do
-				if alive(mob) and math.abs(mob.x - first.x) <= tg.range and math.abs(mob.y - first.y) <= 60 then
-					table.insert(list, mob)
-				end
-			end
-			table.sort(list, function(p, q)
-				return math.abs(p.x - first.x) < math.abs(q.x - first.x)
-			end)
-			if #list > 0 then
-				st.at = now
-				local n = if twoS > 0 then math.min(two.max, 1 + (if Kit.formed(hero) then two.max else math.floor((st.gauge or 0) * 100 / Kit.gaugeMax(hero) / 34))) else 1 -- 떼혼불: 게이지 34%마다 하나 더(가득은 차수마다 — 2026-11-09) · 사신화 동안 가득(2026-10-31)
-				for i = 0, n - 1 do
-					local target = list[i % #list + 1]
-					if alive(target) then
-						local roll = 1 + self.rng:NextNumber(-RULES.spread, RULES.spread) / 100
-						local dmg = power * tg.mul * (cd / tg.cd) * s * more * fit * roll * (if i == 0 then 1 else two.share * twoS)
-						self:proc(hero, target, dmg, "wisp", hero.x + (i - n / 2) * 6, hero.y - 20 - (i % 2) * 6, mates, out, { i = i, n = n, up = bits })
-						if thirdS > 0 then
-							for k = 1, third.ticks do
-								self:later(hero, k, function(o2)
-									if alive(target) and hero.alive then
-										self:proc(hero, target, dmg * third.share * thirdS, "burn", target.x, target.y - 8, mates, o2)
-									end
-								end)
-							end
-						end
-					end
 				end
 			end
 		end

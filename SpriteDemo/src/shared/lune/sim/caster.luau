@@ -761,6 +761,8 @@ local function bridge(self, a)
 		__index = function(_, key)
 			if key == "gauge" then
 				return hero.kit.gauge
+			elseif key == "sumN" then
+				return Kit.sumN(hero) -- 나와 있는 소환수의 수(리퍼 — 2026-12-01: 사신 강림이 읽는다)
 			elseif key == "heat" then
 				return hero.kit.heat
 			elseif key == "cr" then

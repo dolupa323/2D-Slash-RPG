@@ -346,74 +346,17 @@ end
 do
 	local core, tg, pas = KIT.reaper.core, KIT.reaper.toggle, KIT.reaper.passive
 	local Buffs = req("ReplicatedStorage/shared/lune/sim/buffs")
-	local G = core.gauge
-	-- 사신 게이지(2026-10-31 사용자: "게이지 직업으로 설계하자 메이플 루미너스 처럼 사신화가 1차부터 있고 사신 게이지가 있어 …"):
-	--  낫 기술이 맞으면 hit · 쓰러뜨리면 kill(차수의 배수 — 전직할수록 빨리) · 가득하면 멈춘다 · 공격력은 오르지 않는다 · 저절로 줄지 않는다
-	--  (2026-11-09 낮의 「1초에 5씩 · 차수마다 가득」은 되돌렸다 — 사용자 "사신화 가동률을 롤백하고 사신화 스펙을 조정해")
-	local room, h, a, b0 = arena("reaper", { rp_soul = 10 })
-	b0.x = 1430
-	h.job = 1
-	local out = strike(room, h, "rp_hook", 2, nil)
-	near(h.kit.gauge, G.hit * G.job[1], 1e-6, "맞히면 +hit(1차)")
-	expect(out.kit == true, "화면에 알린다")
-	a.state, a.t, a.hp = "idle", 0, 1
-	local g0 = h.kit.gauge
-	strike(room, h, "rp_hook", 2, nil)
-	near(h.kit.gauge, g0 + (G.hit + G.kill) * G.job[1], 1e-6, "쓰러뜨리면 +kill이 더")
-	h.job = 4
-	a.state, a.t, a.hp = "idle", 0, 1e12
-	local g1 = h.kit.gauge
-	strike(room, h, "rp_hook", 2, nil)
-	near(h.kit.gauge - g1, G.hit * G.job[4], 1e-6, "4차는 그 배수만큼 빨리 찬다")
-	expect(G.job[1] < G.job[2] and G.job[2] < G.job[3] and G.job[3] < G.job[4], "전직할수록 빨리")
-	eq(Kit.gaugeMax(h), G.max, "가득은 하나(" .. G.max .. ")")
-	h.kit.gauge = G.max - 0.5
-	strike(room, h, "rp_hook", 2, nil)
-	eq(h.kit.gauge, G.max, "가득하면 멈춘다")
-	eq(Kit.view(h).gauge, G.max, "화면에 게이지가 간다")
-	eq(Kit.view(h).gaugeMax, G.max, "화면에 가득이 간다(발밑 막대 · 퀵슬롯의 빛)")
-	near(Kit.attack(h), 1, 1e-9, "게이지는 공격력을 올리지 않는다(세지는 것은 사신화)")
-	Kit.tick(h, 999)
-	eq(h.kit.gauge, G.max, "저절로 줄지 않는다")
-	-- 사신화: 1차부터 처음부터 준다 · 게이지가 가득할 때만 · 쓰면 게이지가 빈다 · 시간은 차수마다
-	eq(Hero.skillLevel(Hero.new(9, "reaper"), "rp_form"), 1, "사신화는 1차부터(처음부터 준다)")
-	expect(Kit.formReady(h), "가득하면 사신화를 쓸 수 있다")
-	local pow = Buffs.cast(h, "rp_form", 0)
-	expect(pow ~= nil and Kit.formed(h), "사신으로 변한다")
-	eq(h.kit.gauge, 0, "게이지가 빈다")
-	near(h.buffs.rp_form.t, core.form.dur[4], 1e-6, "4차 = " .. core.form.dur[4] .. "초")
-	expect(not Kit.gainGauge(h, "hit"), "사신화 동안에는 차지 않는다")
-	local outF = strike(room, h, "rp_hook", 2, nil)
-	expect(#procs(outF, "shade") >= 1, "사신화: 맞을 때마다 그림자 낫")
-	expect(math.abs(procs(outF, "shade")[1].dmg / mains(outF)[1].dmg - core.form.shade) < 0.05, "그림자 낫 = 그 타 피해의 form.shade(2026-11-09 50% → 15%)")
-	h.buffs.rp_form = nil
-	h.kit.gauge = 50
-	eq(Buffs.cast(h, "rp_form", 0), nil, "게이지가 덜 차면 사신화를 못 쓴다")
-	local h1 = Hero.new(8, "reaper")
-	h1.kit.gauge = G.max
-	Buffs.cast(h1, "rp_form", 0)
-	near(h1.buffs.rp_form.t, core.form.dur[1], 1e-6, "1차 = " .. core.form.dur[1] .. "초")
-	-- 피해에 들어간다(같은 씨앗의 방 둘): 사신화 = 피해 +40%
-	local roomA, hA = arena("reaper", { rp_soul = 10 }, 21)
-	local roomB, hB = arena("reaper", { rp_soul = 10 }, 21)
-	hB.kit.gauge = Kit.gaugeMax(hB)
-	Buffs.cast(hB, "rp_form", 0)
-	near(mains(strike(roomB, hB, "rp_hook", 2, nil))[1].dmg / mains(strike(roomA, hA, "rp_hook", 2, nil))[1].dmg, 1 + COMBAT.buffs.rp_form.fx.dmg, 0.02, "사신화: 피해 +" .. COMBAT.buffs.rp_form.fx.dmg * 100 .. "%(2026-11-09 +40% → +15%)")
-
-	-- 도깨비불: 2초에 한 번, 맞은 적에게 — 초당 피해의 18%(한 번에 0.36초 치)
-	local roomW, hW, aW = arena("reaper", { rp_wisp = 10 })
+	-- (2026-12-01 소환 리퍼 — 사용자 "사신화 자체를 삭제하고 … 소환수를 소환" · "그냥 게이지 자체를 없애자": 사신 게이지 · 사신화 · 혼불을 보던 검사는 걷었다 → 217_lune_reaper_summoner)
+	expect(core.gauge == nil and core.form == nil and COMBAT.buffs.rp_form == nil, "게이지 · 사신화가 설계에 없다")
+	local roomG, hG, aG = arena("reaper", { rp_soul = 10 })
+	strike(roomG, hG, "rp_double", 1, nil)
+	eq(hG.kit.mark, aG, "낫 기술이 맞은 적 = 지목의 적(소환수가 먼저 노릴 적)")
+	eq(Hero.skillLevel(Hero.new(9, "reaper"), "rp_form"), 1, "두건 쓴 눈은 1차부터(처음부터 준다 — 그 전의 사신화처럼)")
+	local roomW, hW = arena("reaper", { rp_wisp = 10 })
 	Kit.toggle(hW)
-	local w1 = procs(strike(roomW, hW, "rp_double", 1, nil), "wisp")
-	eq(#w1, 1, "낫질이 맞으면 도깨비불이 난다")
-	eq(w1[1].mob, aW.id, "맞은 적에게")
-	local want = Hero.powerRaw(hW) * N.data.POWER.dps * tg.cd * tg.rate * RULES.dmgScale * (1 + RULES.targetBonus / 100)
-	expect(w1[1].dmg >= want * 0.89 and w1[1].dmg <= want * 1.11, ("도깨비불의 피해 = 전투력 x 초당 피해 x 2초 x 18%% — %d(기대 %.1f)"):format(w1[1].dmg, want))
-	near(tg.mul, N.data.POWER.dps * tg.cd * tg.rate, 1e-3, "내보낸 배수 = 초당 피해 x 2초 x 18%")
-	eq(#procs(strike(roomW, hW, "rp_double", 2, nil), "wisp"), 0, "2초 안에는 다시 나지 않는다")
-	roomW.time += tg.cd - 0.1
-	eq(#procs(strike(roomW, hW, "rp_double", 1, nil), "wisp"), 0, "1.9초")
-	roomW.time += 0.1
-	eq(#procs(strike(roomW, hW, "rp_double", 1, nil), "wisp"), 1, "2초가 지나면 다시 난다")
+	eq(#procs(strike(roomW, hW, "rp_double", 1, nil), "wisp"), 0, "지목을 켜 두어도 따라 나가는 타(혼불)는 없다")
+	expect(tg.focus > 0 and Kit.focus(hW) > 1, "지목된 적에게 소환수의 데미지 +")
+	near(core.sumDmg, 0.2, 1e-9, "망령 지배: 소환수의 데미지 +20%(마스터)")
 
 	-- 생기 흡수(2026-10-31 사용자: "피흡도 처치시 흡혈로 해서 보스전에서는 흡혈효율이 좋지않은데 사냥에서는 흡혈 잘되게"): 맞히기만 해서는 되찾지 않는다 · 쓰러뜨릴 때마다 최대 체력의 kill%
 	local roomD, hD, aD, bD = arena("reaper", { rp_drain = 10 })
@@ -789,33 +732,8 @@ do
 		near(stars / casts, 2, 0.05, "쌍표창: 나갈 때마다 둘")
 		expect(hops >= casts, "되돌아오는 표창: 튕긴다 " .. hops)
 	end
-	-- 리퍼: 떼혼불(사신 게이지 34마다 하나 더 · 사신화 동안 넷 — 2026-10-31 게이지 직업 · 그 전: 영혼 둘마다) · 붙는 불(초마다 태운다) · 원혼(더 자주)
-	do
-		local room, h, a = arena("reaper", { rp_wisp = 10, rp_soul = 10, rp_wisp2 = 10, rp_wisp3 = 10 })
-		h.level = 120
-		h.kit.on = true
-		h.kit.gauge = 70
-		local out = strike(room, h, "rp_double", 1)
-		local n = count(out, "wisp")
-		eq(n, 3, "떼혼불: 게이지 70이면 세 발")
-		-- 붙는 불: 1 · 2 · 3초 뒤에 한 번씩 더 탄다(방의 한 걸음이 알린다)
-		local burns = 0
-		for _ = 1, 3 * 20 + 4 do
-			for _, e in room:step({}, 1 / 20) do -- 졸개가 덤비지 않게 사람 없이 돌린다(폭탄병은 다가와 터지면 사라진다)
-				if e.type == "kit" then
-					burns += (count(e.result, "burn"))
-				end
-			end
-			a.state = "idle" -- 맞고 멈칫한 것을 풀어 둔다
-		end
-		eq(burns, 3 * UP.reaper.burn.ticks, "붙는 불: 세 발이 저마다 세 번 태운다")
-		local room2, h2 = arena("reaper", { rp_wisp = 10, rp_wisp4 = 10 })
-		h2.level = 120
-		h2.kit.on = true
-		strike(room2, h2, "rp_double", 1)
-		room2.time += 1.05
-		eq((count(strike(room2, h2, "rp_double", 1), "wisp")), 1, "원혼: 1초 뒤에 또 나간다")
-	end
+	-- 리퍼: (2026-12-01 소환 리퍼 — 사용자 "사신화 자체를 삭제하고 … 소환수를 소환" · "그냥 게이지 자체를 없애자": 사신 게이지 · 사신화 · 혼불을 보던 검사는 걷었다 → 217_lune_reaper_summoner)
+	expect(next(UP.reaper) == nil, "리퍼에게는 사출기를 강화하는 것이 없다(혼불이 없다)")
 	-- 무니: 쌍조각 · 꿰뚫는 조각
 	do
 		local room, h, a, b = arena("mooni", { mn_shard = 10, mn_shard2 = 10, mn_shard3 = 10 })

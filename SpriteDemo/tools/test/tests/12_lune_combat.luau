@@ -211,10 +211,13 @@ for _, class in CLASSES.order do
 	local fresh = Hero.new(1, class)
 	local started = 0
 	for _, sk in c.skills do
-		if table.find(CLASSES.skillRule.start, sk.type) then
+		if table.find(CLASSES.skillRule.start, sk.type) or sk.start then -- (sk.start = 갈래와 상관없이 처음부터 주는 스킬: 리퍼의 첫 소환수 「두건 쓴 눈」 — 2026-12-01)
 			started += 1
 			eq(Hero.skillLevel(fresh, sk.id), 1, ("처음부터 주는 기술 %s"):format(sk.id))
-			if sk.type == "form" then
+			if sk.start then
+				-- 리퍼의 첫 소환수(2026-12-01 소환 리퍼 — 그 전: 사신화): 놓는 것의 수치
+				expect(COMBAT.placed[sk.id] ~= nil and COMBAT.placed[sk.id].who == class and COMBAT.placed[sk.id].max == sk.max, "첫 소환수의 수치 " .. sk.id)
+			elseif sk.type == "form" then
 				-- 변신(리퍼의 사신화 — 2026-10-31 게이지 직업: 1차부터 · 버프로 건다)
 				expect(COMBAT.buffs[sk.id] ~= nil and COMBAT.buffs[sk.id].who == class and COMBAT.buffs[sk.id].max == sk.max, "변신의 버프 수치 " .. sk.id)
 			elseif sk.type == "crystal" then
@@ -229,7 +232,7 @@ for _, class in CLASSES.order do
 		end
 	end
 	eq(started, if class == "reaper" or class == "mooni" then 4 else 3, -- (mooni: + mn_crystal, 2026-11-23)
-		 "사냥기 · 보스기 · 이동기(리퍼는 사신화까지) " .. class)
+		 "사냥기 · 보스기 · 이동기(리퍼는 첫 소환수 「두건 쓴 눈」까지 — 2026-12-01 · 그 전: 사신화) " .. class)
 	eq(math.floor(Hero.attackBase(fresh) * 1.025 + 0.5), startPower[class], "Lv.1의 전투력(처음 차림) " .. class)
 end
 -- 스킬 레벨의 세기: 공방의 식과 같다

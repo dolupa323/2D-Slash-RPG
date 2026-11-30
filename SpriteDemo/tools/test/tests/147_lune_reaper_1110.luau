@@ -6,9 +6,8 @@ local _Room = req("ReplicatedStorage/shared/lune/sim/room") -- (Caster.makeDry�
 local Caster = req("ReplicatedStorage/shared/lune/sim/caster")
 local Kitset = req("ReplicatedStorage/shared/lune/kitset")
 local KP = COMBAT.kit.reaper.passive
-local GA = COMBAT.kit.reaper.core.gauge
+-- (2026-12-01 소환 리퍼 — 사용자 "사신화 자체를 삭제하고 … 소환수를 소환" · "그냥 게이지 자체를 없애자": 사신 게이지 · 사신화 · 혼불을 보던 검사는 걷었다 → 217_lune_reaper_summoner)
 expect(KP.boss and KP.boss > 0 and KP.boss <= 0.5 and KP.bossGap >= 0.3, ("보스전의 작은 흡혈 %s%% · %s초"):format(tostring(KP.boss), tostring(KP.bossGap)))
-expect(GA.behead > GA.hit, ("참수의 게이지 %s > 보통 타 %s"):format(tostring(GA.behead), tostring(GA.hit)))
 expect(COMBAT.cast.rp_behead.tune > COMBAT.cast.rp_judge.tune, "참수의 배수가 단죄보다 크다")
 local sk = Kitset.skill("rp_behead")
 eq(sk.segs[1].fps, 14, "참수 14장/초(13 → 14)")
@@ -42,11 +41,9 @@ h.x, h.y = 990, 176
 foe.def = setmetatable({ boss = true }, { __index = foe.def })
 h.hp = math.floor(h.maxHp * 0.5)
 local hp0 = h.hp
-local g0 = h.kit.gauge or 0
 room:kitAfter(h, { { mob = foe, dmg = 100, dead = false } }, h.x, h.y, nil, 1, {}, { hits = {}, kills = {} }, { id = "rp_behead" })
 local want = math.max(1, math.floor(h.maxHp * KP.boss / 100 + 0.5))
 eq(h.hp - hp0, want, ("보스에게 맞으면 최대 체력의 %s%%(%d)"):format(tostring(KP.boss), want))
-expect((h.kit.gauge or 0) - g0 >= GA.behead * 0.99, ("참수 게이지 +%.1f"):format((h.kit.gauge or 0) - g0))
 local hp1 = h.hp
 room:kitAfter(h, { { mob = foe, dmg = 100, dead = false } }, h.x, h.y, nil, 1, {}, { hits = {}, kills = {} }, { id = "rp_behead" })
 eq(h.hp, hp1, "bossGap초 안에는 더 되찾지 않는다")
