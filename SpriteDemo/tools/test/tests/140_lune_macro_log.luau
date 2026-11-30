@@ -203,7 +203,7 @@ do
 	st.total = t
 	-- 2026-11-16: 벌(자동 경고 · 의심 높음)은 확정(문제가 떠 있는데도 기계처럼 눌렀다)이 둘일 때만 — 통계만으로는 「심각」이어도 없다
 	expect(not Macro.warnDue(st, now) and Macro.level(st, now) ~= "high", "심각이어도 확정이 없으면 자동 경고 · 의심 높음이 없다")
-	st.saved.sure = { { t = now - 7200, k = "miss", n = 60, span = 40, why = "period" }, { t = now - 3600, k = "miss", n = 60, span = 40, why = "period" } }
+	st.saved.sure = { { t = now - 7200, k = "miss", n = 48, span = 40, why = "period", it = 45, ir = 45, f = 167 }, { t = now - 3600, k = "miss", n = 48, span = 40, why = "period", it = 45, ir = 45, f = 167 } }
 	t = Macro.total(st.saved, now)
 	st.total = t
 	expect(Macro.warnDue(st, now), "심각 · 확정 둘 · 그날 사냥 → 경고할 때")

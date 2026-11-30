@@ -105,7 +105,8 @@ function Macro.unpack(raw: any)
 		if typeof(raw.sure) == "table" then
 			for _, e in raw.sure do
 				if typeof(e) == "table" and typeof(e.t) == "number" then
-					table.insert(m.sure, { t = e.t, k = if e.k == "pass" then "pass" else "miss", n = if typeof(e.n) == "number" then e.n else 0, span = if typeof(e.span) == "number" then e.span else 0, why = if typeof(e.why) == "string" then e.why else "" })
+					table.insert(m.sure, { t = e.t, k = if e.k == "pass" then "pass" else "miss", n = if typeof(e.n) == "number" then e.n else 0, span = if typeof(e.span) == "number" then e.span else 0, why = if typeof(e.why) == "string" then e.why else "",
+						it = if typeof(e.it) == "number" then e.it else nil, ir = if typeof(e.ir) == "number" then e.ir else nil, f = if typeof(e.f) == "number" then e.f else nil }) -- (it · ir · f = 견준 간격 · 같은 수 · 가장 느린 프레임 0.1ms — 2026-11-30)
 				end
 			end
 		end
@@ -562,6 +563,7 @@ function Macro.during(st, v: any, now: number): boolean
 	if not n or not span or not it or not ir or not tt or not ts or not kt or not kz or ir > it or ts > tt or kz > kt then
 		return false
 	end
+	local f = whole(v.f) -- 간격을 견준 동안 가장 느렸던 한 프레임(0.1ms — 옛 화면은 보내지 않는다: 그러면 「느린 같은 주기」는 확정으로 세지 않는다 · 2026-11-30)
 	-- 그 문제가 떠 있던 시간보다 길 수 없다(서버의 시계 — 2초는 오가는 시간)
 	if n < CF.presses or span < CF.span or span > now - (c.opened or now) + 2 then
 		return false
@@ -577,7 +579,7 @@ function Macro.during(st, v: any, now: number): boolean
 		Macro.note(st, "cn", 1, now) -- (문제가 떠 있는 동안 많이 눌렀지만 사람의 손 같다 — 기록만)
 		return false
 	end
-	local m = { n = n, span = span, why = why }
+	local m = { n = n, span = span, why = why, it = it, ir = ir, f = f }
 	if Macro.sureHard(m) then
 		c.machine = m
 		return true
@@ -586,14 +588,27 @@ function Macro.during(st, v: any, now: number): boolean
 	Macro.note(st, "cn", 1, now)
 	return false
 end
--- 손으로는 낼 수 없는 것인가(확정으로 세는가 — 2026-11-17): 1초에 fast번 넘게 눌렀다 · 1초에 slow번 아래인데 간격이 같다. e = { n 누른 수 · span 초 · why }
+-- 손으로는 낼 수 없는 것인가(확정으로 세는가 — 2026-11-17): 1초에 fast번 넘게 눌렀다 · 1초에 slow번 아래인데 간격이 같다. e = { n 누른 수 · span 초 · why · it · ir · f }
 --  계정에 적힌 옛 것도 이것으로 가른다(「한 프레임 키」 · 「같은 점」 · 빠른 같은 주기는 세지 않는다 — 기록은 남는다)
+--  2026-11-30(사용자: "좀더 느슨하게 확실한 매크로만 매크로로 규정되게 … 사람에게 오인제재가 들어가서는 안된다" — 공방 design/macro.js confirm의 그날 글):
+--   「느린 같은 주기」는 1초에 slow(1.25)번 아래 · 견준 간격 exactPairs개 넘게 · 같은 몫 ≥ exact(98%) · 그동안 가장 느린 프레임 ≤ frame일 때만 확정.
+--   (그 전 「1초에 4번 아래 · 90%」는 박자가 고른 사람도 넘었다.) 견준 수 · 프레임이 없는 옛 기록 · 옛 화면의 것은 세지 않는다(「기계 의심」)
 function Macro.sureHard(e): boolean
 	if not CF or typeof(e) ~= "table" or typeof(e.n) ~= "number" or typeof(e.span) ~= "number" or e.span <= 0 then
 		return false
 	end
 	local rate = e.n / e.span
-	return rate >= CF.fast or (e.why == "period" and rate <= CF.slow)
+	if rate >= CF.fast then
+		return true
+	end
+	if e.why ~= "period" or rate > CF.slow then
+		return false
+	end
+	if not CF.exact then
+		return true -- (설계에 좁힌 잣대가 없으면 그 전대로)
+	end
+	local it, ir, f = e.it, e.ir, e.f
+	return typeof(it) == "number" and typeof(ir) == "number" and typeof(f) == "number" and it >= CF.exactPairs and ir / it >= CF.exact and f <= CF.frame * 10000
 end
 function Macro.sureAdd(st, kind: string, m, now: number)
 	local list = st.saved.sure
@@ -601,7 +616,7 @@ function Macro.sureAdd(st, kind: string, m, now: number)
 		list = {}
 		st.saved.sure = list
 	end
-	table.insert(list, { t = now, k = kind, n = m.n, span = m.span, why = m.why })
+	table.insert(list, { t = now, k = kind, n = m.n, span = m.span, why = m.why, it = m.it, ir = m.ir, f = m.f }) -- (it · ir · f — 2026-11-30: 관리 창에 「같은 몫 · 견준 수 · 프레임」으로 보이고 확정을 다시 가를 때 쓴다)
 	while CF and #list > CF.keep do
 		table.remove(list, 1)
 	end

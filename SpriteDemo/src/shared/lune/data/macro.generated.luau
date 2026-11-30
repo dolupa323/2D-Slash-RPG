@@ -82,7 +82,7 @@ return {
 		},
 	},
 	proof = { check = 0.5, key = 0.5, hand = 2, handMin = 0.5 },
-	confirm = { presses = 40, span = 20, pairs = 20, period = 0.9, slow = 4, fast = 30, spot = 0.85, zero = 0.55, need = 2, watch = 1, days = 7, keep = 20 },
+	confirm = { presses = 40, span = 20, pairs = 20, period = 0.9, slow = 1.25, exact = 0.98, exactPairs = 30, frame = 0.0182, fast = 30, spot = 0.85, zero = 0.55, need = 2, watch = 1, days = 7, keep = 20 },
 	jail = {
 		min = 80,
 		hunt = 10,

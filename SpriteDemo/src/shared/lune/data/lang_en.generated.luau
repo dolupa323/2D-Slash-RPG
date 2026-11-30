@@ -7517,5 +7517,9 @@ return {
 		["쓰러뜨린 패턴"] = "Deadly patterns",
 		["레벨업 %d번(%s)"] = "{1} level-ups ({2})",
 		["논 캐릭터 %d명(%s)"] = "{1} characters played ({2})",
+		["마지막 %s — 확인 중에도 한 단추를 %d번 · %d초(%s)%s"] = "Last {1} — one button {2} presses · {3} s during a check ({4}){5}",
+		[" · 같은 몫 %d%%(%d번)%s"] = " · same gap {1}% of {2}{3}",
+		[" · %d프레임"] = " · {1} fps",
+		["같은 주기 %d%% · %d번%s"] = "same gap {1}% of {2}{3}",
 	},
 }

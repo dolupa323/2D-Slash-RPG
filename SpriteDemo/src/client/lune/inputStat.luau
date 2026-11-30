@@ -124,6 +124,7 @@ local function chkPress(c, id: string, t: number, tol: number?, px: string?)
 				if math.abs(g - b.g) <= tol then
 					b.ir += 1
 				end
+				b.tolMax = math.max(b.tolMax or 0, tol) -- 견준 동안 가장 느렸던 화면(2026-11-30 — 느린 화면에서는 사람의 간격도 같아 보인다: 서버가 「느린 같은 주기」 확정에 본다)
 			end
 			b.g = g
 		else
@@ -152,7 +153,8 @@ function InputStat.checkReport(c)
 			local function cap(n: number): number
 				return math.min(n, D.max)
 			end
-			return { n = cap(b.n), span = math.floor(b.last - b.first), it = cap(b.it), ir = cap(b.ir), tt = cap(b.tt), ts = cap(b.ts), kt = cap(b.kt), kz = cap(b.kz) }
+			-- f = 간격을 견준 동안 가장 느렸던 한 프레임(0.1ms — 견준 것이 없으면 nil · 2026-11-30 공방 design/macro.js confirm.frame)
+			return { n = cap(b.n), span = math.floor(b.last - b.first), it = cap(b.it), ir = cap(b.ir), tt = cap(b.tt), ts = cap(b.ts), kt = cap(b.kt), kz = cap(b.kz), f = if b.tolMax then cap(math.ceil(b.tolMax / D.tol * 10000)) else nil }
 		end
 	end
 	return nil

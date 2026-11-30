@@ -607,7 +607,7 @@ do
 		local rec = { name = "시험꾼", uid = 7, online = true, score = 85, grade = "severe", parts = { behave = 62, bait = 80, check = 50, rune = 30, blind = 0, period = 100, steady = 100, hold = 100, spot = 100 }, bait = { 2, 10 },
 			proof = false, human = true, trust = true, -- (trust = 사람 확인: 단추가 「확인 거두기」(더 길다) — 2026-11-19)
 			verdict = "sanction", stopped = true, jail = { n = 12, left = 3599 }, -- (판정의 가장 긴 꼴: 제재 중 · 감옥 60분 남음 · 사냥 보상 멈춤 · 갇힘 12번 — 2026-11-19)
-			sure = { n = 20, need = 2, last = { t = now, k = "miss", n = 5000, span = 62, why = "fast" } }, -- (확정 줄의 가장 긴 꼴 — 2026-11-16 · 까닭 「너무 빠름」 = 손으로 못 내는 빠르기 2026-11-17)
+			sure = { n = 20, need = 2, last = { t = now, k = "miss", n = 5000, span = 62, why = "period", it = 5000, ir = 5000, f = 167 } }, -- (확정 줄의 가장 긴 꼴 — 2026-11-16 · 까닭 「너무 빠름」 = 손으로 못 내는 빠르기 2026-11-17)
 			days = { { key = "20261109", m = 120, ls = 62, rc = 40, ci = 2, cp = 1, cf = 1, bl = 0, bg = 1, bm = 4, score = 85 }, { key = "20261108", m = 300, ls = 70, rc = 0, ci = 5, cp = 2, cf = 3, bl = 2, bg = 0, bm = 9, score = 95 },
 				-- (2026-11-16 손의 분석 — 숫자가 가장 긴 날들: 하루 1440분 · 1분에 5000번)
 				{ key = "20261107", m = 1440, ls = 100, rc = 1440, ci = 120, cp = 100, cf = 20, bl = 0, bg = 100, bm = 140, rl = 20, ca = 20, br2 = 100, score = 100, kt = 720000, kz = 720000, tt = 720000, ts = 720000, tz = 720000, it = 720000, ir = 720000, ht = 720000, hr = 720000, sn = 1440, ss = 1440, pk = 5000 },

@@ -29633,10 +29633,10 @@ return {
 		sl_slam = { who = "salamander", job = 3, ["type"] = "mob", max = 20, cd = 0, rate = 4.6648, cdTime = 0 },
 		sl_barrage = { who = "salamander", job = 3, ["type"] = "boss", max = 20, cd = 0, rate = 6.664, cdTime = 0, real = 0.56 },
 		sl_beam = { who = "salamander", job = 4, ["type"] = "mob", max = 30, cd = 0, rate = 6.5307, cdTime = 0 },
-		sl_king = { who = "salamander", job = 4, ["type"] = "boss", max = 30, cd = 0, rate = 12.1285, cdTime = 0, tune = 1.3 },
+		sl_king = { who = "salamander", job = 4, ["type"] = "boss", max = 30, cd = 0, rate = 12.9681, cdTime = 0, tune = 1.39 },
 		sl_dragon = { who = "salamander", job = 4, ["type"] = "nuke", max = 10, cd = 60, rate = 39.9307, cdTime = 12, tune = 4.28 },
 		sl_wyrm = { who = "salamander", job = 4, ["type"] = "attack", max = 10, cd = 12, rate = 6.5307, cdTime = 2.4 },
-		sl_origin = { who = "salamander", job = 5, ["type"] = "awaken", max = 1, cd = 60, rate = 27.0745, cdTime = 12, tune = 1.1608, guard = 4.4 },
+		sl_origin = { who = "salamander", job = 5, ["type"] = "awaken", max = 1, cd = 60, rate = 28.9218, cdTime = 12, tune = 1.24, guard = 4.4 },
 		mn_spin_g = { who = "mooni", job = 1, ["type"] = "mob", max = 20, base = "mn_spin", cd = 0, rate = 1.428, cdTime = 0, tune = 0.6 },
 		mn_thrust_g = {
 			who = "mooni",
@@ -44410,6 +44410,10 @@ return {
 		["쓰러뜨린 패턴"] = "Deadly patterns",
 		["레벨업 %d번(%s)"] = "{1} level-ups ({2})",
 		["논 캐릭터 %d명(%s)"] = "{1} characters played ({2})",
+		["마지막 %s — 확인 중에도 한 단추를 %d번 · %d초(%s)%s"] = "Last {1} — one button {2} presses · {3} s during a check ({4}){5}",
+		[" · 같은 몫 %d%%(%d번)%s"] = " · same gap {1}% of {2}{3}",
+		[" · %d프레임"] = " · {1} fps",
+		["같은 주기 %d%% · %d번%s"] = "same gap {1}% of {2}{3}",
 	},
 }
 
@@ -44499,7 +44503,7 @@ return {
 		},
 	},
 	proof = { check = 0.5, key = 0.5, hand = 2, handMin = 0.5 },
-	confirm = { presses = 40, span = 20, pairs = 20, period = 0.9, slow = 4, fast = 30, spot = 0.85, zero = 0.55, need = 2, watch = 1, days = 7, keep = 20 },
+	confirm = { presses = 40, span = 20, pairs = 20, period = 0.9, slow = 1.25, exact = 0.98, exactPairs = 30, frame = 0.0182, fast = 30, spot = 0.85, zero = 0.55, need = 2, watch = 1, days = 7, keep = 20 },
 	jail = {
 		min = 80,
 		hunt = 10,
@@ -109231,7 +109235,8 @@ function Macro.unpack(raw: any)
 		if typeof(raw.sure) == "table" then
 			for _, e in raw.sure do
 				if typeof(e) == "table" and typeof(e.t) == "number" then
-					table.insert(m.sure, { t = e.t, k = if e.k == "pass" then "pass" else "miss", n = if typeof(e.n) == "number" then e.n else 0, span = if typeof(e.span) == "number" then e.span else 0, why = if typeof(e.why) == "string" then e.why else "" })
+					table.insert(m.sure, { t = e.t, k = if e.k == "pass" then "pass" else "miss", n = if typeof(e.n) == "number" then e.n else 0, span = if typeof(e.span) == "number" then e.span else 0, why = if typeof(e.why) == "string" then e.why else "",
+						it = if typeof(e.it) == "number" then e.it else nil, ir = if typeof(e.ir) == "number" then e.ir else nil, f = if typeof(e.f) == "number" then e.f else nil }) -- (it · ir · f = 견준 간격 · 같은 수 · 가장 느린 프레임 0.1ms — 2026-11-30)
 				end
 			end
 		end
@@ -109688,6 +109693,7 @@ function Macro.during(st, v: any, now: number): boolean
 	if not n or not span or not it or not ir or not tt or not ts or not kt or not kz or ir > it or ts > tt or kz > kt then
 		return false
 	end
+	local f = whole(v.f) -- 간격을 견준 동안 가장 느렸던 한 프레임(0.1ms — 옛 화면은 보내지 않는다: 그러면 「느린 같은 주기」는 확정으로 세지 않는다 · 2026-11-30)
 	-- 그 문제가 떠 있던 시간보다 길 수 없다(서버의 시계 — 2초는 오가는 시간)
 	if n < CF.presses or span < CF.span or span > now - (c.opened or now) + 2 then
 		return false
@@ -109703,7 +109709,7 @@ function Macro.during(st, v: any, now: number): boolean
 		Macro.note(st, "cn", 1, now) -- (문제가 떠 있는 동안 많이 눌렀지만 사람의 손 같다 — 기록만)
 		return false
 	end
-	local m = { n = n, span = span, why = why }
+	local m = { n = n, span = span, why = why, it = it, ir = ir, f = f }
 	if Macro.sureHard(m) then
 		c.machine = m
 		return true
@@ -109712,14 +109718,27 @@ function Macro.during(st, v: any, now: number): boolean
 	Macro.note(st, "cn", 1, now)
 	return false
 end
--- 손으로는 낼 수 없는 것인가(확정으로 세는가 — 2026-11-17): 1초에 fast번 넘게 눌렀다 · 1초에 slow번 아래인데 간격이 같다. e = { n 누른 수 · span 초 · why }
+-- 손으로는 낼 수 없는 것인가(확정으로 세는가 — 2026-11-17): 1초에 fast번 넘게 눌렀다 · 1초에 slow번 아래인데 간격이 같다. e = { n 누른 수 · span 초 · why · it · ir · f }
 --  계정에 적힌 옛 것도 이것으로 가른다(「한 프레임 키」 · 「같은 점」 · 빠른 같은 주기는 세지 않는다 — 기록은 남는다)
+--  2026-11-30(사용자: "좀더 느슨하게 확실한 매크로만 매크로로 규정되게 … 사람에게 오인제재가 들어가서는 안된다" — 공방 design/macro.js confirm의 그날 글):
+--   「느린 같은 주기」는 1초에 slow(1.25)번 아래 · 견준 간격 exactPairs개 넘게 · 같은 몫 ≥ exact(98%) · 그동안 가장 느린 프레임 ≤ frame일 때만 확정.
+--   (그 전 「1초에 4번 아래 · 90%」는 박자가 고른 사람도 넘었다.) 견준 수 · 프레임이 없는 옛 기록 · 옛 화면의 것은 세지 않는다(「기계 의심」)
 function Macro.sureHard(e): boolean
 	if not CF or typeof(e) ~= "table" or typeof(e.n) ~= "number" or typeof(e.span) ~= "number" or e.span <= 0 then
 		return false
 	end
 	local rate = e.n / e.span
-	return rate >= CF.fast or (e.why == "period" and rate <= CF.slow)
+	if rate >= CF.fast then
+		return true
+	end
+	if e.why ~= "period" or rate > CF.slow then
+		return false
+	end
+	if not CF.exact then
+		return true -- (설계에 좁힌 잣대가 없으면 그 전대로)
+	end
+	local it, ir, f = e.it, e.ir, e.f
+	return typeof(it) == "number" and typeof(ir) == "number" and typeof(f) == "number" and it >= CF.exactPairs and ir / it >= CF.exact and f <= CF.frame * 10000
 end
 function Macro.sureAdd(st, kind: string, m, now: number)
 	local list = st.saved.sure
@@ -109727,7 +109746,7 @@ function Macro.sureAdd(st, kind: string, m, now: number)
 		list = {}
 		st.saved.sure = list
 	end
-	table.insert(list, { t = now, k = kind, n = m.n, span = m.span, why = m.why })
+	table.insert(list, { t = now, k = kind, n = m.n, span = m.span, why = m.why, it = m.it, ir = m.ir, f = m.f }) -- (it · ir · f — 2026-11-30: 관리 창에 「같은 몫 · 견준 수 · 프레임」으로 보이고 확정을 다시 가를 때 쓴다)
 	while CF and #list > CF.keep do
 		table.remove(list, 1)
 	end
@@ -161866,6 +161885,7 @@ local function chkPress(c, id: string, t: number, tol: number?, px: string?)
 				if math.abs(g - b.g) <= tol then
 					b.ir += 1
 				end
+				b.tolMax = math.max(b.tolMax or 0, tol) -- 견준 동안 가장 느렸던 화면(2026-11-30 — 느린 화면에서는 사람의 간격도 같아 보인다: 서버가 「느린 같은 주기」 확정에 본다)
 			end
 			b.g = g
 		else
@@ -161894,7 +161914,8 @@ function InputStat.checkReport(c)
 			local function cap(n: number): number
 				return math.min(n, D.max)
 			end
-			return { n = cap(b.n), span = math.floor(b.last - b.first), it = cap(b.it), ir = cap(b.ir), tt = cap(b.tt), ts = cap(b.ts), kt = cap(b.kt), kz = cap(b.kz) }
+			-- f = 간격을 견준 동안 가장 느렸던 한 프레임(0.1ms — 견준 것이 없으면 nil · 2026-11-30 공방 design/macro.js confirm.frame)
+			return { n = cap(b.n), span = math.floor(b.last - b.first), it = cap(b.it), ir = cap(b.ir), tt = cap(b.tt), ts = cap(b.ts), kt = cap(b.kt), kz = cap(b.kz), f = if b.tolMax then cap(math.ceil(b.tolMax / D.tol * 10000)) else nil }
 		end
 	end
 	return nil
@@ -170755,7 +170776,12 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 					local WHY = { fast = "너무 빠름", period = "같은 주기", spot = "같은 점", zero = "한 프레임 키" }
 					local e = if (su.n or 0) > 0 then su.last else su.softLast
 					if typeof(e) == "table" then
-						line(("마지막 %s — 확인 중에도 한 단추를 %d번 · %d초(%s)"):format(md(e.t), e.n or 0, e.span or 0, WHY[e.why] or "-"), C.text)
+						-- (2026-11-30: 「같은 주기」에 견준 간격이 적혀 있으면 괄호 안에 「같은 주기 n% · m번 · f프레임」 — 사용자가 직접 가를 때 본다 · 줄이 길어지지 않게 괄호 안에만)
+						local why = WHY[e.why] or "-"
+						if e.why == "period" and typeof(e.it) == "number" and e.it > 0 then
+							why = ("같은 주기 %d%% · %d번%s"):format(math.floor((e.ir or 0) / e.it * 100), e.it, if typeof(e.f) == "number" and e.f > 0 then (" · %d프레임"):format(math.floor(10000 / e.f + 0.5)) else "")
+						end
+						line(("마지막 %s — 확인 중에도 한 단추를 %d번 · %d초(%s)"):format(md(e.t), e.n or 0, e.span or 0, why), C.text)
 					end
 				end
 				local pt = r.parts or {}
@@ -189293,9483 +189319,398 @@ end
 return WeaponFx
 
 end
-runTest('114_lune_buffmacro', function()
--- 「달의 계승자」 — 시퀀스(2026-10-30 사용자: "버프를 한버튼에 배치해서 한 버튼만 눌러서 버프를 사용할수있는 시퀀스 기능 … 메이플에 이미 있는 기능" → "버프 매크로가 아니라고 내가 시퀀스라고 말했잖아").
---  (파일 이름은 처음 만든 「버프 매크로」의 것 그대로 — 지금은 시퀀스를 본다)
---  보는 것: ① 셈(sim/sequence.luau — 가지 · 번호 · 넣을 수 있는 것 · 거르기) ② 캐릭터(sim/hero.luau — 처음 · 바꾸기 · 퀵슬롯에 놓기 · 저장 → 읽기 · 내 상태)
---   ③ 퀵슬롯(ui/quick.luau — 칸의 그림 = 첫 칸 · 구석의 「S1」 · 「B1」) ④ 시퀀스 창(client ui/seqWindow.luau — 짓고 · 탭 · 넣고 · 빼고 · 비우고 · 퀵슬롯에 놓기) ⑤ 스킬 창의 「시퀀스」 단추
---  (같은 폴더의 macro.luau = 「매크로 확인」(매크로 사용자 잡기) — 다른 것이다)
-local Seq = req("ReplicatedStorage/shared/lune/sim/sequence")
-local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-local Quick = req("ReplicatedStorage/shared/lune/ui/quick")
-
--- ① 셈 — 메이플의 수: 스킬 시퀀스 10개 · 버프 시퀀스 5개 · 됐으면 0.12초 · 안 됐으면 0.03초
-eq(Seq.N.skill, 10, "스킬 시퀀스 열")
-eq(Seq.N.buff, 5, "버프 시퀀스 다섯")
-eq(Seq.SIZE.skill, 15, "스킬 시퀀스 하나에 열다섯 칸")
-eq(Seq.DATA.ok, 0.12, "걸렸으면 0.12초 뒤 다음")
-eq(Seq.DATA.fail, 0.03, "안 걸렸으면 0.03초 뒤 다음")
-eq(Seq.id("skill", 2), "seq_2", "스킬 시퀀스의 이름표")
-eq(Seq.id("buff", 3), "bseq_3", "버프 시퀀스의 이름표")
-local k1, n1 = Seq.of("seq_10")
-local k2, n2 = Seq.of("bseq_5")
-expect(k1 == "skill" and n1 == 10 and k2 == "buff" and n2 == 5, "이름표 → 가지 · 번호")
-expect(Seq.of("seq_11") == nil and Seq.of("bseq_6") == nil and Seq.of("macro_1") == nil and Seq.of(nil) == nil and Seq.of("ax_roar") == nil, "시퀀스가 아닌 것")
-eq(Seq.name("skill", 3), "스킬 시퀀스 3", "이름")
-
-local h = Hero.new(1, "axion")
-Hero.setLevel(h, 150, Hero.jobAt(150))
-Hero.maxSkills(h)
-local cands = Seq.candidates(h, "skill")
-expect(#cands >= 4 and table.find(cands, "ax_roar") ~= nil and table.find(cands, "ax_breath") ~= nil, "스킬 시퀀스에 넣을 것 = 배운 바로 걸리는 버프(" .. table.concat(cands, ",") .. ")")
-expect(not Seq.can(h, "skill", "ax_wheel") and not Seq.can(h, "skill", "ax_pulse"), "공격 · 쓰는 동작이 있는 스킬은 넣지 못한다")
-expect(not Seq.can(h, "skill", "bm_exp"), "스킬 시퀀스에 아이템은 넣지 못한다")
-local bcands = Seq.candidates(h, "buff")
-expect(bcands[1] == "bm_exp" and bcands[2] == "bm_drop", "버프 시퀀스에 넣을 것 = 경험치 · 드롭률 쿠폰이 먼저(" .. table.concat(bcands, ",") .. ")")
-for _, id in bcands do
-	expect(id == "bm_exp" or id == "bm_drop" or string.sub(id, 1, 2) == "c_", "버프 시퀀스의 스킬은 공용 버프만 — " .. id)
-end
-expect(not Seq.can(h, "buff", "ax_roar"), "버프 시퀀스에 직업 버프는 넣지 못한다(그것은 스킬 시퀀스)")
-local fresh = Hero.new(2, "axion")
-expect(not Seq.can(fresh, "skill", "ax_roar"), "배우지 않은 버프는 넣지 못한다")
-expect(Seq.can(fresh, "buff", "bm_exp"), "쿠폰은 가지지 않아도 넣어 둔다(메이플의 버프 매니저처럼)")
-local one = Seq.cleanOne(h, "skill", { "ax_roar", "ax_roar", "ax_wheel", "ax_breath" })
-expect(one ~= nil and table.concat(one, ",") == "ax_roar,ax_breath", "겹친 것 · 넣을 수 없는 것은 빠진다")
-expect(Seq.cleanOne(h, "skill", "x") == nil and Seq.cleanOne(h, "skill", { 3 }) == nil and Seq.cleanOne(h, "nope", {}) == nil, "꼴이 틀리면 받지 않는다")
-
--- ② 캐릭터
-expect(typeof(h.seqs) == "table" and #h.seqs.skill == 10 and #h.seqs.buff == 5 and #h.seqs.skill[1] == 0, "새 캐릭터 = 빈 시퀀스(스킬 10 · 버프 5)")
-expect(Hero.setSeq(h, "skill", 1, { "ax_roar", "ax_breath" }), "스킬 시퀀스 1을 바꾼다")
-expect(Hero.setSeq(h, "buff", 2, { "bm_drop", "bm_exp" }), "버프 시퀀스 2를 바꾼다")
-eq(table.concat(h.seqs.skill[1], ","), "ax_roar,ax_breath", "넣은 차례 그대로")
-eq(table.concat(h.seqs.buff[2], ","), "bm_drop,bm_exp", "버프도 넣은 차례 그대로")
-expect(not Hero.setSeq(h, "skill", 11, {}) and not Hero.setSeq(h, "buff", 6, {}) and not Hero.setSeq(h, "skill", 1.5, {}) and not Hero.setSeq(h, "x", 1, {}), "없는 가지 · 번호는 받지 않는다")
-expect(Hero.canSlot(h, "seq_1") and Hero.canSlot(h, "bseq_5") and not Hero.canSlot(h, "seq_11") and not Hero.canSlot(h, "macro_1"), "퀵슬롯에 놓을 수 있다(비어 있어도)")
-local slots = table.clone(h.slots)
-local free = {}
-for i = 1, Quick.N do
-	if not slots[i] then
-		table.insert(free, i)
-	end
-end
-slots[free[1]] = "seq_1"
-slots[free[2]] = "bseq_2"
-expect(Hero.setSlots(h, slots), "퀵슬롯에 시퀀스를 놓는다")
-local back = Hero.unpack(1, Hero.pack(h))
-expect(back ~= nil and table.concat(back.seqs.skill[1], ",") == "ax_roar,ax_breath" and table.concat(back.seqs.buff[2], ",") == "bm_drop,bm_exp" and #back.seqs.skill[2] == 0, "저장 → 읽기: 시퀀스 그대로")
-eq(back and back.slots[free[1]], "seq_1", "저장 → 읽기: 퀵슬롯의 스킬 시퀀스 그대로")
-eq(back and back.slots[free[2]], "bseq_2", "저장 → 읽기: 퀵슬롯의 버프 시퀀스 그대로")
-local old = Hero.pack(h)
-old.seqs = nil
-local backOld = Hero.unpack(1, old)
-expect(backOld ~= nil and #backOld.seqs.skill == 10 and #backOld.seqs.skill[1] == 0, "그 전의 저장 = 빈 시퀀스")
-local packed = Hero.pack(h)
-packed.seqs.skill[1][1] = "changed"
-eq(h.seqs.skill[1][1], "ax_roar", "저장한 꼴은 따로(고쳐도 캐릭터가 바뀌지 않는다)")
-local view = Hero.view(h)
-expect(view.seqs ~= nil and view.seqs.skill[1][1] == "ax_roar", "내 상태(Self)에 실린다")
-
--- ③ 퀵슬롯의 그림 · 표시
-Quick.seqFirst = function(kind, k)
-	return h.seqs[kind][k] and h.seqs[kind][k][1]
-end
-eq(Quick.pic("seq_1"), "skill_ax_roar", "칸의 그림 = 넣어 둔 첫 스킬")
-eq(Quick.pic("bseq_2"), Quick.pic("bm_drop"), "버프 시퀀스의 칸 = 첫 아이템의 그림")
-eq(Quick.pic("seq_2"), "menu_skill", "빈 시퀀스 = 스킬 창의 그림")
-eq(Quick.seqMark("seq_2"), "S2", "구석에 「S2」")
-eq(Quick.seqMark("bseq_4"), "B4", "구석에 「B4」")
-eq(Quick.seqMark("ax_roar"), nil, "스킬에는 표시가 없다")
-Quick.seqFirst = nil
-
--- ④ 시퀀스 창 · ⑤ 스킬 창의 단추(가짜 부품은 진짜와 같은 모양 — 없는 칸을 읽으면 바로 오류: 시험 94와 같은 법)
-local function frame(name)
-	local f = { Name = name, Visible = true, ZIndex = 1, Size = UDim2.fromOffset(1, 1), Position = UDim2.fromOffset(0, 0), AbsolutePosition = Vector2.new(400, 100), children = {} }
-	function f:Destroy() end
-	function f:GetPropertyChangedSignal() return { Connect = function() end } end
-	return f
-end
-local function strict(t, what)
-	return setmetatable(t, { __index = function(_, k)
-		error(("%s에 없는 칸 「%s」을 읽었다"):format(what, tostring(k)), 2)
-	end })
-end
-local texts = {}
-local buttons = {}
-MOCK("Client/lune/ui/ui", {
-	COLOR = setmetatable({}, { __index = function() return Color3.fromRGB(1, 2, 3) end }),
-	M = { body = 12, small = 9, bodyLine = 16, smallLine = 13, button = 26 },
-	group = function(_, x, y, w, h2, name) return frame(name or "Group") end,
-	box = function() return frame("Box") end,
-	text = function(_, t)
-		local label = { Frame = frame("Text"), Width = 40, Height = 12 }
-		local it = { label = label, text = t, shown = true }
-		function it.set(_, v) it.text = v end
-		function it.color() end
-		function it.move() end
-		function it.show(_, on) it.shown = on end
-		function it.size() return 40, 12 end
-		table.insert(texts, it)
-		return strict(it, "글 칸(Ui.text)")
-	end,
-	button = function(_, text, x, y, w, onClick)
-		local b = { frame = frame("Button"), click = onClick, text = text }
-		function b.setText(_, v) b.text = v end
-		function b.setEnabled() end
-		function b.setMain() end
-		table.insert(buttons, b)
-		return strict(b, "단추(Ui.button)")
-	end,
-	slot = function()
-		local s = { frame = frame("Slot"), on = false }
-		function s.setOn(_, on) s.on = on end
-		return strict(s, "칸(Ui.slot)")
-	end,
-	pic = function(_, name) local p = frame("Pic"); p.pic = name; return p end,
-	setPic = function(label, name) label.pic = name; label.Visible = name ~= nil end,
-	measure = function(t) return #t * 4 end,
-	numberField = function(_, x, y, w, h2, value) -- (스킬 창의 「한 번에」 칸 — 2026-11-10)
-		local it = { box = { Parent = frame("Field") }, value = value }
-		function it.get()
-			return it.value
-		end
-		return it
-	end,
-})
-local opened = {}
-MOCK("Client/lune/ui/windows", { open = function(id) table.insert(opened, id) end })
-local SeqWindow = req("Client/lune/ui/seqWindow")
-local sent, picked = {}, nil
-local ctx = {
-	send = function(...) table.insert(sent, { ... }) end,
-	me = function() return view end,
-	quick = {
-		pick = function(id) picked = id end,
-		press = function() end,
-		info = function() return { state = "ok", key = nil } end,
-		picked = function() return picked end,
-	},
-}
-local w, hh = SeqWindow.size()
-local ok, sv = pcall(SeqWindow.build, frame("Body"), ctx, w, hh)
-expect(ok, "시퀀스 창을 끝까지 짓는다 — " .. tostring(sv))
-local function has(text)
-	for _, it in texts do
-		if it.text == text then
-			return true
-		end
-	end
-	return false
-end
-local function btn(name)
-	for _, inst in CREATED do
-		if inst.ClassName == "TextButton" and inst.Name == name then
-			return inst
-		end
-	end
-	return nil
-end
-local function click(name)
-	local b = btn(name)
-	if b then
-		b.Activated:Fire()
-	end
-	return b ~= nil
-end
-if ok then
-	local SD = Seq.DATA
-	expect(has(SD.tabs.skill) and has(SD.tabs.buff) and has(SD.head.skill) and has(SD.pick.skill) and has(SD.hint) and has("스킬 시퀀스 1"), "탭 「스킬」 · 「버프」 · 안내 · 「넣을 스킬」 · 이름")
-	-- 넣을 것을 누르면 고른 시퀀스(스킬 1)의 끝에 더해 서버에 보낸다
-	table.clear(sent)
-	expect(click("Cand3"), "넣을 것의 칸이 있다")
-	local last = sent[#sent]
-	expect(last ~= nil and last[1] == "Sequence" and last[2] == "skill" and last[3] == 1 and typeof(last[4]) == "table" and #last[4] == 3, "넣을 것을 누르면 스킬 시퀀스 1에 더해 보낸다(지금 둘 + 하나)")
-	-- 설명 칸(2026-10-30 사용자: "넣을스킬에 누르거나 하면 무슨스킬인지 보여야해"): 누른 스킬의 이름 · 설명이 보인다
-	local CL = req("ReplicatedStorage/shared/lune/data/classes.generated")
-	local pickedSk = nil
-	for _, t in CL.classes.axion.tiers do
-		for _, sk in t.skills do
-			if sk.id == cands[3] then
-				pickedSk = sk
-			end
-		end
-	end
-	expect(pickedSk ~= nil and has(pickedSk.name) and has(pickedSk.text), "누른 넣을 것의 이름 · 설명이 설명 칸에 보인다(" .. tostring(pickedSk and pickedSk.name) .. ")")
-	-- 칸을 누르면 그것을 뺀다
-	table.clear(sent)
-	click("Cell1")
-	last = sent[#sent]
-	expect(last ~= nil and last[2] == "skill" and last[3] == 1 and #last[4] == 1 and last[4][1] == "ax_breath", "첫 칸을 누르면 뺀다(남은 것 ax_breath)")
-	-- 「비우기」
-	table.clear(sent)
-	for _, b in buttons do
-		if b.text == SD.clear then
-			b.click()
-		end
-	end
-	last = sent[#sent]
-	expect(last ~= nil and last[3] == 1 and #last[4] == 0, "「비우기」 = 빈 목록을 보낸다")
-	-- 시퀀스 아이콘을 누르면 고르고 퀵슬롯에 놓으려고 고른다
-	click("Chip4")
-	eq(picked, "seq_4", "스킬 시퀀스 4의 아이콘을 누르면 퀵슬롯에 놓으려고 고른다")
-	-- 탭 「버프」: 버프 시퀀스 2를 고르고 넣는다
-	click("Tab_buff")
-	expect(has(SD.head.buff) and has(SD.pick.buff) and has(SD.info), "버프 탭의 안내 · 「넣을 것」 · 설명 칸의 안내")
-	click("Chip2")
-	eq(picked, "bseq_2", "버프 시퀀스 2를 고른다")
-	table.clear(sent)
-	h.seqs.buff[2] = { "bm_drop" }
-	view = Hero.view(h)
-	sv.refresh(view)
-	click("Cand1")
-	last = sent[#sent]
-	expect(last ~= nil and last[1] == "Sequence" and last[2] == "buff" and last[3] == 2 and table.concat(last[4], ",") == "bm_drop,bm_exp", "버프 시퀀스 2에 경험치 쿠폰을 더한다")
-	-- 다 찬 시퀀스에는 보내지 않는다
-	h.seqs.skill[1] = {}
-	for i = 1, Seq.SIZE.skill do
-		h.seqs.skill[1][i] = "x" .. i
-	end
-	view = Hero.view(h)
-	click("Tab_skill")
-	click("Chip1")
-	sv.refresh(view)
-	table.clear(sent)
-	click("Cand1")
-	expect(#sent == 0, "다 찬 시퀀스에는 보내지 않는다")
-	expect(has((string.gsub(SD.full, "{max}", tostring(Seq.SIZE.skill)))), "다 찼다는 알림이 설명 칸에 뜬다")
-	click("Chip3")
-	expect(has("스킬 시퀀스 3") and has(SD.blank), "시퀀스 아이콘을 누르면 그 시퀀스의 이름 · 「비어 있다」")
-	expect(pcall(sv.destroy), "닫는다")
-end
-
--- ⑤ 스킬 창의 「시퀀스」 단추 → 시퀀스 창을 연다
-local SkillWindow = req("Client/lune/ui/skillWindow")
-local sw, shh = SkillWindow.size()
-local ok2, skv = pcall(SkillWindow.build, frame("Body2"), ctx, sw, shh)
-expect(ok2, "스킬 창을 끝까지 짓는다 — " .. tostring(skv))
-if ok2 then
-	expect(pcall(skv.refresh, view), "스킬 창을 내 상태로 채운다")
-	local found = false
-	for _, b in buttons do
-		if b.text == Seq.DATA.open and b.frame.Name == "SeqOpen" then
-			found = true
-			b.click()
-		end
-	end
-	expect(found, "스킬 창에 「시퀀스」 단추가 있다")
-	eq(opened[#opened], "seq", "누르면 시퀀스 창을 연다")
-end
-
--- ⑥ 무니의 두 얼굴(2026-11-20): 스킬 창이 「검」이면 그 스킬의 이름을 · 「가호」면 그 얼굴(<이름표>_g)의 이름 · 글을 보인다 — 진짜 창을 지어 채운다(없는 칸을 읽으면 오류)
-if ok2 then
-	local KitSim = req("ReplicatedStorage/shared/lune/sim/kit")
-	local m = Hero.new(3, "mooni")
-	Hero.setLevel(m, 150, Hero.jobAt(150))
-	Hero.maxSkills(m)
-	local mv = Hero.view(m)
-	KitSim.faceSkills(mv.skills)
-	local sword = true
-	Quick.show = function(what)
-		return KitSim.face({ class = "mooni", skills = mv.skills, kit = { on = sword } }, what)
-	end
-	local okB, skm = pcall(SkillWindow.build, frame("Body3"), ctx, sw, shh) -- (a window keeps the class of its first refresh: a new one for the mooni)
-	expect(okB, "skill window for the mooni builds: " .. tostring(skm))
-	local okS, errS = pcall(skm.refresh, mv)
-	expect(okS, "검: 스킬 창을 무니의 상태로 채운다 — " .. tostring(errS))
-	expect(has("월광 대참") and has("달의 성역") and not has("만월의 기도") and not has("달의 요람"), "검: 4차의 칸 이름 = 월광 대참 · 달의 성역")
-	sword = false
-	local okG, errG = pcall(skm.refresh, mv)
-	expect(okG, "가호: 스킬 창을 채운다 — " .. tostring(errG))
-	expect(has("만월의 기도") and has("달의 요람") and has("빛의 심판") and not has("월광 대참") and not has("달의 성역"), "가호: 같은 칸의 이름 = 만월의 기도 · 달의 요람 · 빛의 심판")
-	if skm.setTab then
-		skm.setTab(2, 2) -- 2nd tier, 2nd skill = mn_smash (replaces mn_thrust): the note names the face in Grace
-		local noteOk = false
-		for _, it in texts do
-			if typeof(it.text) == "string" and string.find(it.text, "달빛 손길", 1, true) then
-				noteOk = true
-			end
-		end
-		expect(noteOk, "grace: the note under the description names the face of the replaced skill (달빛 손길)")
-	end
-	eq(Quick.pic("mn_divide"), "skill_mn_divide_g", "grace: the slot shows the face's own icon (2026-11-21 - the 13 grace icons)")
-	eq(Quick.skillPic("mn_sanct_g"), "skill_mn_sanct_g", "buff bar: the face buff shows its own icon")
-	Quick.show = nil
-end
-
--- ⑦ mooni's two faces in a sequence (2026-11-25) - the user: "무니 지금 왜 사용하는 액티브스킬들이 왜 시퀀스에 등록되게 뜨는거야? 검이던 가호던 시퀀스 겹치는 아이콘이 왜 보이고 이게 뭐하는거야"
---  one key = one entry (no face listed next to its own skill) · the entry is drawn as the face that IS the buff · the current mode's face goes out, an attack is never swung ·
---  an old save that holds faces is turned over to the skills
-do
-	local KitSim = req("ReplicatedStorage/shared/lune/sim/kit")
-	local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
-	local Buffs = req("ReplicatedStorage/shared/lune/sim/buffs")
-	local m = Hero.new(7, "mooni")
-	Hero.setLevel(m, 150, Hero.jobAt(150))
-	Hero.maxSkills(m)
-	local list = Seq.candidates(m, "skill")
-	local seenBase = {}
-	for _, id in list do
-		expect(COMBAT.faceBase[id] == nil, "a face is not listed by itself - " .. id)
-		expect(not seenBase[id], "listed once - " .. id)
-		seenBase[id] = true
-	end
-	for _, id in { "mn_tide", "mn_bless", "mn_wall", "mn_sanct", "mn_smash", "mn_divide", "mn_range" } do
-		expect(table.find(list, id) ~= nil, "listed: " .. id .. " (" .. table.concat(list, ",") .. ")")
-	end
-	expect(not Seq.can(m, "skill", "mn_smash_g") and not Seq.can(m, "skill", "mn_sanct_g"), "a face cannot be stored")
-	expect(not Seq.can(m, "skill", "mn_spin") and not Seq.can(m, "skill", "mn_arc"), "a skill that is an attack in both modes is not listed")
-	-- which mode casts it
-	eq(Seq.only(m, "mn_smash"), "grace", "달빛 고취 (the Grace face of mn_smash) = Grace only")
-	eq(Seq.only(m, "mn_divide"), "grace", "만월의 기도 = Grace only")
-	eq(Seq.only(m, "mn_sanct"), nil, "달의 성역 / 달의 요람 = both modes")
-	eq(Seq.only(m, "mn_tide"), nil, "달의 숨결 (one face) = both modes")
-	eq(Seq.useNow(m, "mn_smash", false), nil, "Blade: mn_smash is an attack - the sequence skips it")
-	eq(Seq.useNow(m, "mn_smash", true), "mn_smash_g", "Grace: 달빛 고취 goes out")
-	eq(Seq.useNow(m, "mn_sanct", false), "mn_sanct", "Blade: 달의 성역")
-	eq(Seq.useNow(m, "mn_sanct", true), "mn_sanct_g", "Grace: 달의 요람")
-	eq(Seq.useNow(m, "mn_tide", true), "mn_tide", "Grace: a one-faced buff goes out as it is")
-	for _, id in list do
-		local tag = Seq.useNow(m, id, false) or Seq.useNow(m, id, true)
-		expect(tag ~= nil, id .. ": some mode casts it")
-		for _, grace in { false, true } do
-			local now = Seq.useNow(m, id, grace)
-			expect(now == nil or Buffs.instant(now) or (COMBAT.placed[now] ~= nil and COMBAT.placed[now].cast == "instant"), id .. ": what goes out is never an attack")
-		end
-	end
-	-- shown as the face that is the buff
-	eq(Seq.shown(m, "mn_smash", false), "mn_smash_g", "Blade: the entry is still drawn as 달빛 고취 (not as the attack)")
-	eq(Seq.shown(m, "mn_sanct", false), "mn_sanct", "Blade: 달의 성역")
-	eq(Seq.shown(m, "mn_sanct", true), "mn_sanct_g", "Grace: 달의 요람")
-	-- an old save with faces -> skills, the two faces of one skill = one entry
-	local old = Seq.cleanOne(m, "skill", { "mn_smash_g", "mn_sanct", "mn_sanct_g", "mn_tide", "mn_divide_g" })
-	eq(old and table.concat(old, ","), "mn_smash,mn_sanct,mn_tide,mn_divide", "an old list is turned over")
-	expect(Hero.setSeq(m, "skill", 1, { "mn_smash_g", "mn_sanct_g", "mn_tide" }), "the server takes an old screen's list")
-	eq(table.concat(m.seqs.skill[1], ","), "mn_smash,mn_sanct,mn_tide", "and stores the skills")
-	local back = Hero.unpack(m.id, Hero.pack(m))
-	eq(table.concat(back.seqs.skill[1], ","), "mn_smash,mn_sanct,mn_tide", "saved and read back")
-
-	-- the window: built for the mooni in the Blade mode, then the Grace mode
-	local UiMock = req("Client/lune/ui/ui")
-	local pics = {}
-	local keepPic = UiMock.pic
-	UiMock.pic = function(parent, name)
-		local p = keepPic(parent, name)
-		table.insert(pics, p)
-		return p
-	end
-	local mv = Hero.view(m)
-	mv.kit = mv.kit or {}
-	mv.kit.on = true -- Blade
-	local mctx = table.clone(ctx)
-	mctx.me = function() return mv end
-	local okM, wv = pcall(SeqWindow.build, frame("BodyM"), mctx, w, hh)
-	UiMock.pic = keepPic
-	expect(okM, "the sequence window builds for the mooni: " .. tostring(wv))
-	if okM then
-		local function shownPics()
-			local on, dim = {}, {}
-			for _, p in pics do
-				if p.Visible and typeof(p.pic) == "string" and string.sub(p.pic, 1, 9) == "skill_mn_" then
-					on[p.pic] = (on[p.pic] or 0) + 1
-					dim[p.pic] = p.ImageTransparency == SeqWindow.DIM
-				end
-			end
-			return on, dim
-		end
-		local on, dim = shownPics()
-		-- (the stored sequence 1 = mn_smash, mn_sanct, mn_tide: each is drawn twice - once in its cell, once in the list; the first also on the sequence's own icon)
-		expect(on.skill_mn_smash_g ~= nil and on.skill_mn_smash == nil, "Blade: the entry is drawn as 달빛 고취, the attack's picture is nowhere")
-		expect(dim.skill_mn_smash_g == true, "Blade: 달빛 고취 is dimmed (this mode skips it)")
-		expect(on.skill_mn_sanct ~= nil and dim.skill_mn_sanct == false and on.skill_mn_sanct_g == nil, "Blade: 달의 성역 is drawn plain, once per place")
-		expect(dim.skill_mn_tide == false, "Blade: 달의 숨결 is plain")
-		expect(on.skill_mn_divide_g ~= nil and dim.skill_mn_divide_g == true and on.skill_mn_divide == nil, "Blade: 만월의 기도 is in the list, dimmed")
-		-- the info panel of a Grace-only entry names the face and the mode
-		local at = table.find(Seq.candidates(m, "skill"), "mn_smash")
-		-- (this window's own cell: the windows built earlier in this test have cells of the same name - take the newest)
-		local cell = nil
-		for _, inst in CREATED do
-			if inst.ClassName == "TextButton" and inst.Name == "Cand" .. tostring(at) then
-				cell = inst
-			end
-		end
-		local from = #texts
-		expect(cell ~= nil, "the list has a cell for mn_smash")
-		if cell then
-			cell.Activated:Fire()
-		end
-		local nameOk, tagOk, attackShown = false, false, false
-		for _, it in texts do
-			if typeof(it.text) == "string" then
-				if it.text == "달빛 고취" then
-					nameOk = true
-				end
-				if string.find(it.text, Seq.DATA.only.grace, 1, true) then
-					tagOk = true
-				end
-			end
-		end
-		expect(from > 0 and nameOk, "the info panel names 달빛 고취")
-		expect(tagOk, "the info panel says it works in Grace only")
-		-- Grace
-		mv.kit.on = false
-		expect(pcall(wv.refresh, mv), "the window refreshes in the Grace mode")
-		on, dim = shownPics()
-		expect(dim.skill_mn_smash_g == false and dim.skill_mn_divide_g == false, "Grace: 달빛 고취 · 만월의 기도 are plain")
-		expect(on.skill_mn_sanct_g ~= nil and on.skill_mn_sanct == nil and dim.skill_mn_sanct_g == false, "Grace: the same entry is drawn as 달의 요람")
-	end
-	expect(Seq.DATA.tagW >= 100 and typeof(Seq.DATA.only.sword) == "string", "design: the mode words")
-end
-
-end)
-runTest('116_lune_cash_gift', function()
--- 「달의 계승자」 — 달빛 상점의 선물하기(2026-10-31 사용자: "달빛상점에 모든 품목을 아이템 선물을 할수있게 해줘 다른사람에게 선물을 보낼수있게").
---  server/lune/modules/cash.luau의 CashServer.gift · deliverGift · giftTick · store.luau의 bmgift_<계정>.
---  2026-11-11 루나부터: 보내는 사람의 루나로 산다(구매 창 없음) — 값을 빼고 「보낼 선물」(giftOut)을 저장한 뒤 받는 상자에 넣는다(못 넣으면 다시) · 영구 패스도 보낸다.
---  보는 것: 선물할 수 있는 상품(개발자 상품만 — 영구 패스는 아니다) · 나에게는 못 · 없는 닉네임 · 로블록스 정책(보내는 쪽 · 받는 쪽) · 받는 사람의 한도(아직 받지 않은 선물까지 센다) ·
---   결제가 오면 받는 계정의 상자에 · 산 사람에게는 주지 않고 결제 번호만 · 같은 결제가 다시 와도 한 번 · 저장에 실패하면 되돌린다 ·
---   받는 사람이 이 서버에 있으면 바로 · 접속하지 않았으면 들어올 때 · 받는 쪽 저장에 실패하면 상자에 남는다 · 선물 상자가 가득 차면 더 보내지 못한다
-local data = {}
-local fake = {
-	GetAsync = function(_, key)
-		return data[key]
-	end,
-	SetAsync = function(_, key, value)
-		data[key] = value
-	end,
-	UpdateAsync = function(_, key, fn)
-		local value = fn(data[key])
-		if value ~= nil then
-			data[key] = value
-		end
-	end,
-}
-SERVICE("DataStoreService", {
-	GetDataStore = function()
-		return fake
-	end,
-	GetOrderedDataStore = function()
-		return fake
-	end,
-})
-local prompts = {}
-local robloxPass = {} -- [계정] = 로블록스에서 산 게임 패스를 가졌다(2026-11-11 — 영구 패스 선물의 검사)
-SERVICE("MarketplaceService", {
-	PromptProductPurchase = function(_, player, rid)
-		table.insert(prompts, { player.UserId, rid })
-	end,
-	UserOwnsGamePassAsync = function(_, uid, rid)
-		return robloxPass[uid] == true
-	end,
-})
-local Store = req("ServerScriptService/server/lune/modules/store")
-local Cash = req("ReplicatedStorage/shared/lune/sim/cash")
-local Account = req("ReplicatedStorage/shared/lune/sim/account")
-local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-local CashServer = req("ServerScriptService/server/lune/modules/cash")
-local W = Cash.WORDS
-local GRANTED, LATER = Enum.ProductPurchaseDecision.PurchaseGranted, Enum.ProductPurchaseDecision.NotProcessedYet
-local NOW = 2000000000
-
--- ① 선물할 수 있는 상품(개발자 상품 — 확률형 · 영구 게임 패스는 아니다: 패스는 로벅스로 따로 산다 · 2026-11-11)
-expect(Cash.giftable("bagx"), "가방 확장권은 선물할 수 있다")
-expect(not Cash.giftable("xp125"), "경험치 1.25배 패스는 선물하지 않는다(게임 패스 — 로블록스가 남에게 사 주지 못하게 한다)")
-expect(Cash.giftable("petbox") and Cash.giftable("yunseul"), "뽑기 상자 · 윤슬 조각도 선물한다(2026-11-11 — 뽑기 제한 계정은 막는다 · ⑫)")
-expect(not Cash.giftable("nope"), "없는 상품은 못 한다")
-local PET = nil
-for _, p in Cash.PRODUCTS do
-	if string.sub(p.id, 1, 4) == "pet_" and p.kind == "product" then
-		PET = p.id
-		p.built = true -- (상점의 펫 셋은 2026-11-07부터 꺼 두었다 — 여기서는 판다고 친다)
-		break
-	end
-end
-expect(PET ~= nil, "상점의 펫이 있다")
-
--- 가짜 세계: 보내는 사람(201) · 이 서버에 있는 받는 사람(202) · 접속하지 않은 받는 사람(203 — 저장된 계정만)
-local function account(uid: number, name: string)
-	local acct = Account.new()
-	Account.add(acct, name, "axion", Hero.pack(Hero.new(uid, "axion")), NOW)
-	data[Account.nameKey(name)] = { u = uid }
-	return acct
-end
-local sessions, saveOk, events = {}, true, {}
-sessions[201] = { player = { UserId = 201 }, acct = account(201, "보내는이"), loaded = true, name = "보내는이" }
-sessions[202] = { player = { UserId = 202 }, acct = account(202, "받는이"), loaded = true, name = "받는이" }
-data["acct_203"] = Account.pack(account(203, "멀리있는이"))
-CashServer.start({
-	sessionOf = function(uid)
-		return sessions[uid]
-	end,
-	saveNow = function()
-		return saveOk
-	end,
-	afterSpent = function() end,
-	notify = function() end,
-	giftSent = function(s, key, to)
-		table.insert(events, { "sent", s.player.UserId, key, to })
-	end,
-	giftGot = function(s, key, from)
-		table.insert(events, { "got", s.player.UserId, key, from })
-	end,
-	now = function()
-		return NOW
-	end,
-})
-local me, you = sessions[201], sessions[202]
-local function count(acct, id)
-	for _, e in acct.bm.box do
-		if e.id == id then
-			return e.n
-		end
-	end
-	return 0
-end
-local function boxOf(uid)
-	local _, list = Store.bmGiftList(uid)
-	return list
-end
-local function lastLog(acct)
-	return acct.bm.log[#acct.bm.log]
-end
-
--- ② 보내지 못하는 것
-local ok, why = CashServer.gift(me, "bagx", "보내는이")
-expect(not ok and why == W.giftSelf, "나에게는 못 보낸다 — " .. tostring(why))
-ok, why = CashServer.gift(me, "bagx", "아무도아닌이")
-expect(not ok and why == "「아무도아닌이」 닉네임은 없다", "없는 닉네임 — " .. tostring(why))
-ok, why = CashServer.gift(me, "bagx", "  ")
-expect(not ok and why == W.giftNeedName, "닉네임을 적지 않았다 — " .. tostring(why))
-ok, why = CashServer.gift(me, "bagx", "받는이")
-expect(not ok and why == W.lunaShort and #boxOf(202) == 0, "루나가 없으면 보내지 못한다 — " .. tostring(why))
-me.acct.bm.luna = 2000
--- 「유료 아이템 거래 불가」 계정(2026-11-11 사용자 결정 「모두 열기」 — 설계 gift.policy = false): 막지 않는다
-me.policy = { IsPaidItemTradingAllowed = false }
-expect(Cash.RULES.gift.policy == false and not CashServer.giftLocked(me), "거래 불가 계정도 선물을 막지 않는다(상점 창의 giftLock 없음)")
--- 스위치를 다시 켜면(gift.policy = true) 예전처럼 막는다
-Cash.RULES.gift.policy = true
-ok, why = CashServer.gift(me, "bagx", "받는이")
-expect(not ok and why == W.giftPolicy, "로블록스 정책으로 유료 아이템을 거래할 수 없는 계정은 보내지 못한다 — " .. tostring(why))
-expect(CashServer.giftLocked(me), "상점 창에 미리 알린다(giftLock)")
-me.policy = { IsPaidItemTradingAllowed = true }
-you.policy = { IsPaidItemTradingAllowed = false }
-CashServer.giftTick(you) -- (들어와 있는 동안 1초마다 — 정책을 계정에 적는다)
-expect(you.acct.bm.lock == true, "받는 사람의 정책을 계정에 적었다")
-ok, why = CashServer.gift(me, "bagx", "받는이")
-expect(not ok and why == W.giftPolicyTo, "받는 사람이 막힌 계정이면 보내지 못한다 — " .. tostring(why))
-you.policy = { IsPaidItemTradingAllowed = true }
-CashServer.giftTick(you)
-expect(you.acct.bm.lock == false, "정책이 바뀌면 다시 적는다")
-Cash.RULES.gift.policy = false
-eq(me.acct.bm.luna, 2000, "보내지 못한 것은 루나를 쓰지 않았다")
-
--- ③ 이 서버에 있는 사람에게 가방 확장권(루나 49)
-local spent
-ok, why, _, spent = CashServer.gift(me, "bagx", " 받는이 ")
-expect(ok and spent == 49, "루나로 보낸다 — " .. tostring(why))
-eq(me.acct.bm.luna, 2000 - 49, "보낸 사람의 루나가 값만큼 줄었다")
-expect(me.acct.bm.giftOut == false, "받는 상자에 넣었으니 「보낼 선물」을 지웠다")
-eq(count(me.acct, "bm_bagx"), 0, "보낸 사람의 보관함에는 넣지 않는다")
-local lg = lastLog(me.acct)
-expect(lg and lg.k == "gift:bagx" and lg.d == -49 and lg.l == 1951, "결제의 기록에 -49 · 남은 1951")
-eq(#boxOf(202), 1, "받는 계정의 선물 상자에 하나")
-expect(events[1] and events[1][1] == "sent" and events[1][4] == "받는이", "보낸 사람에게 「보냈다」")
-eq(#prompts, 0, "로블록스의 구매 창은 뜨지 않는다")
-CashServer.giftTick(you)
-eq(count(you.acct, "bm_bagx"), 1, "받는 사람의 보관함에 가방 확장권")
-eq(#boxOf(202), 0, "선물 상자를 비웠다")
-local got = events[#events]
-expect(got and got[1] == "got" and got[2] == 202 and got[4] == "보내는이", "받는 사람에게 「보내는이님이 보낸 선물」")
-CashServer.giftTick(you)
-eq(count(you.acct, "bm_bagx"), 1, "두 번 넣지 않는다")
-
--- ③-2 받는 상자에 닿지 못했다 → 루나는 냈고 「보낼 선물」이 남는다 · 다음 선물은 기다린다 · 닿으면 넣는다(한 번만)
-local realAdd = Store.bmGiftAdd
-Store.bmGiftAdd = function() -- (선물 상자에 닿지 못한다 — 저장소의 다시 해 보기 · 기다림 없이)
-	return nil
-end
-ok, why = CashServer.gift(me, "exp", "받는이")
-expect(ok, "냈다(넣는 것은 나중에) — " .. tostring(why))
-expect(me.acct.bm.giftOut and me.acct.bm.giftOut.k == "exp" and me.acct.bm.giftOut.uid == 202, "「보낼 선물」이 계정에 남는다(저장된다)")
-eq(me.acct.bm.luna, 1951 - 49, "루나는 냈다")
-ok, why = CashServer.gift(me, "bagx", "받는이")
-expect(not ok and why == W.giftSending, "앞의 선물을 넣는 중이면 다음 선물은 기다린다 — " .. tostring(why))
-local saved = Cash.unpack(Cash.pack(me.acct.bm))
-expect(saved.giftOut and saved.giftOut.k == "exp" and saved.giftOut.rid == me.acct.bm.giftOut.rid, "저장했다가 읽어도 「보낼 선물」 그대로(서버가 꺼져도 다시 넣는다)")
-Store.bmGiftAdd = realAdd
-expect(CashServer.deliverGift(me), "닿으면 넣는다")
-expect(me.acct.bm.giftOut == false and #boxOf(202) == 1, "넣고 지웠다")
-Store.bmGiftAdd(202, { k = "exp", rid = boxOf(202)[1].rid, from = "보내는이", to = "받는이", at = NOW })
-eq(#boxOf(202), 1, "같은 번호는 상자에 한 번만(서버가 꺼졌다 켜져 다시 넣어도)")
-CashServer.giftTick(you)
-eq(count(you.acct, "bm_exp"), 1, "받는 사람에게 경험치 쿠폰 하나")
-
--- ④ 받는 사람의 한도: 계정에 하나인 펫 — 아직 받지 않은 선물도 센다
-ok, why = CashServer.gift(me, PET, "받는이")
-expect(ok, "펫을 선물한다 — " .. tostring(why))
-expect(not me.acct.bm.pets[PET], "보낸 사람은 펫을 받지 않는다")
-ok, why = CashServer.gift(me, PET, "받는이")
-expect(not ok and string.find(why or "", "받는 사람이 받을 수 없다", 1, true) ~= nil, "아직 받지 않은 같은 펫이 상자에 있으면 또 보내지 못한다 — " .. tostring(why))
-you.bmGiftDone = nil
-CashServer.giftTick(you)
-expect(you.acct.bm.pets[PET] == true, "받는 사람의 계정에 펫")
-ok, why = CashServer.gift(me, PET, "받는이")
-expect(not ok and why ~= nil, "이미 가진 펫은 보내지 못한다 — " .. tostring(why))
-
--- ⑤ 보낸 사람의 저장에 실패했다 → 루나 · 계정 그대로 · 상자에도 넣지 않는다
-local lunaBefore = me.acct.bm.luna
-saveOk = false
-ok, why = CashServer.gift(me, "dust", "받는이")
-expect(not ok and string.find(why or "", "저장하지 못했다", 1, true) ~= nil, "저장 실패 → 보내지 않았다 — " .. tostring(why))
-expect(me.acct.bm.luna == lunaBefore and me.acct.bm.giftOut == false and #boxOf(202) == 0, "루나 · 보낼 선물 · 받는 상자 그대로")
-saveOk = true
-ok = CashServer.gift(me, "dust", "받는이")
-expect(ok and #boxOf(202) == 1, "다시 보내면 간다")
-
--- ⑥ 받는 쪽이 저장하지 못했다 → 상자에 남는다 · 다음에 받는다
-saveOk = false
-you.bmGiftDone = nil
-CashServer.giftTick(you)
-local dustBand = 0
-for _, e in you.acct.bm.box do
-	if string.sub(e.id, 1, 8) == "bm_dust_" then
-		dustBand += e.n
-	end
-end
-eq(dustBand, 0, "저장하지 못하면 계정의 것을 되돌린다")
-eq(#boxOf(202), 1, "선물은 상자에 남는다")
-saveOk = true
-you.bmGiftNext = 0 -- (30초 뒤 — 여기서는 바로)
-CashServer.giftTick(you)
-for _, e in you.acct.bm.box do
-	if string.sub(e.id, 1, 8) == "bm_dust_" then
-		dustBand += e.n
-	end
-end
-eq(dustBand, 1, "다음에 받는다")
-eq(#boxOf(202), 0, "상자를 비웠다")
-
--- ⑦ 접속하지 않은 사람(저장된 계정을 읽어 한도를 본다) → 들어오면 받는다
-ok, why = CashServer.gift(me, "money", "멀리있는이")
-expect(ok, "접속하지 않은 사람에게도 보낸다 — " .. tostring(why))
-eq(#boxOf(203), 1, "그 계정의 상자에")
-sessions[203] = { player = { UserId = 203 }, acct = Account.unpack(data["acct_203"]), loaded = true, name = "멀리있는이" }
-CashServer.giftTick(sessions[203])
-local money = 0
-for _, e in sessions[203].acct.bm.box do
-	if string.sub(e.id, 1, 9) == "bm_money_" then
-		money += e.n
-	end
-end
-eq(money, 1, "들어오면 달돈 주머니가 보관함에")
-
--- ⑦-2 영구 게임 패스는 선물하지 않는다(로벅스로 따로 — 2026-11-11 사용자 "패스는 아예 별도입니다")
-local lunaP = me.acct.bm.luna
-ok, why = CashServer.gift(me, "xp125", "받는이")
-expect(not ok and why == W.giftCant and me.acct.bm.luna == lunaP, "영구 패스는 보내지 못한다(루나 그대로) — " .. tostring(why))
-
--- ⑧ 선물 상자가 가득 찼다
-for i = 1, Cash.RULES.gift.max do
-	Store.bmGiftAdd(202, { k = "bagx", rid = "fill" .. i, from = "x", to = "받는이", at = NOW })
-end
-lunaBefore = me.acct.bm.luna
-ok, why = CashServer.gift(me, "bagx", "받는이")
-expect(not ok and why == W.giftBox and me.acct.bm.luna == lunaBefore, "아직 받지 않은 선물이 가득하면 더 보내지 못한다(루나 그대로) — " .. tostring(why))
-eq(#boxOf(202), Cash.RULES.gift.max, "돈을 낸 것은 버리지 않는다")
-data["bmgift_202"] = nil
-
--- ⑧-2 루나 전에 띄운 선물의 구매 창(결제가 늦게 오면 — 예전 결제도 그대로 보낸다)
-me.acct.bm.gift = { k = "bagx", uid = 202, to = "받는이", at = NOW }
-eq(CashServer.processReceipt({ PlayerId = 201, PurchaseId = "old1", CurrencySpent = 49 }, "bagx"), GRANTED, "예전 선물의 결제가 왔다")
-expect(Cash.granted(me.acct.bm, "old1") and me.acct.bm.gift == false and #boxOf(202) == 1, "받는 상자에 넣고 결제 번호만 남긴다")
-eq(CashServer.processReceipt({ PlayerId = 201, PurchaseId = "old1", CurrencySpent = 49 }, "bagx"), GRANTED, "같은 결제가 다시 와도")
-eq(#boxOf(202), 1, "상자에는 한 번만")
-data["bmgift_202"] = nil
-
--- ⑨ 저장 꼴: 띄운 선물 · 정책 · 루나 · 영구 패스 · 보낼 선물
-local c = Cash.new()
-c.gift, c.lock = { k = "bagx", uid = 7, to = "가", at = NOW }, true
-c.luna, c.giftOut = 321, { k = "money", uid = 9, to = "나", rid = "L201_1_1", at = NOW }
-local back = Cash.unpack(Cash.pack(c))
-expect(back.gift and back.gift.k == "bagx" and back.gift.uid == 7 and back.gift.to == "가" and back.lock == true, "저장했다가 읽어도 그대로")
-expect(back.luna == 321 and back.giftOut and back.giftOut.rid == "L201_1_1", "루나 · 보낼 선물")
-local empty = Cash.unpack(Cash.pack(Cash.new()))
-expect(empty.gift == false and empty.giftOut == false and empty.luna == 0, "없으면 false · 루나 0")
-
--- ⑩ 겹침 보상(2026-11-10 사용자: "이미 샀는데 증발된사람들한테 소급적용 해줘야해 … 돈관련된건 철저하게해야해"):
---  운영자가 보낸 "dupfix:<상자>:<횟수>"가 선물 상자 → 접속하지 않은 사람도 들어오면 계정에(남은 횟수) · 같은 것은 한 번 · 그 상자에서 나오는 가진 것에만 쓴다 · 결제의 기록에 남는다
-local fx = { player = { UserId = 204 }, acct = account(204, "겹친이"), loaded = true, name = "겹친이" }
-data["acct_204"] = Account.pack(fx.acct)
-eq(Cash.dupfixKey("petbox", 2), "dupfix:petbox:2", "보내는 이름표")
-expect(Cash.dupfixOf("dupfix:nobox:1") == nil and Cash.dupfixOf("dupfix:petbox:0") == nil and Cash.dupfixOf("dupfix:petbox:100") == nil, "없는 상자 · 이상한 횟수는 받지 않는다")
-Store.bmGiftAdd(204, { k = Cash.dupfixKey("petbox", 2), rid = "fixA", from = "운영자", to = "겹친이", at = NOW })
-sessions[204] = fx
-table.clear(events)
-CashServer.giftTick(fx)
-local function boxN(c, id)
-	for _, e in c.box do
-		if e.id == id then
-			return e.n
-		end
-	end
-	return 0
-end
-eq(boxN(fx.acct.bm, "bm_pick_petbox"), 2, "들어오면 보관함에 펫 선택 상자 2개(2026-11-10 상자 판매 바로잡기부터 — 그 전에는 고르는 표)")
-eq(#boxOf(204), 0, "선물 상자에서는 지웠다")
-expect(events[1] and events[1][1] == "got" and events[1][3] == "dupfix:petbox:2", "받은 사람에게 알림(그 이름표)")
-local logged = fx.acct.bm.log[#fx.acct.bm.log]
-expect(logged and logged.k == "dupfix:petbox:2" and logged.r == "gfixA", "결제의 기록에 남는다")
-expect(not Cash.grant(fx.acct, "dupfix:petbox:2", "gfixA", NOW, Account.MAX), "같은 것은 두 번 받지 않는다")
-eq(boxN(fx.acct.bm, "bm_pick_petbox"), 2, "그대로 2개")
-fx.acct.bm.dupfix.petbox = 2 -- (그 전에 받아 둔 고르는 표 — 쓰는 길은 남아 있다)
--- 쓰기: 그 상자에서 나오는 가진 것만
-local r0, w0 = Cash.dupfixUse(fx.acct, "pet_silver")
-expect(r0 == nil and w0 == Cash.DUPFIX_NONE, "가지지 않은 것에는 못 쓴다")
-fx.acct.bm.pets.pet_silver = true
-fx.acct.bm.mounts.mount_wolf = true
-local r1 = Cash.dupfixUse(fx.acct, "mount_wolf")
-expect(r1 == nil, "그 상자에서 나오지 않는 것(지금의 탈것 — 탈것 상자에 없다)에는 못 쓴다")
-local r2, n2 = Cash.dupfixUse(fx.acct, "pet_silver")
-expect(r2 == true and n2 == 2, "은빛 달토끼 하나 더 — 이제 2")
-eq(fx.acct.bm.dupfix.petbox, 1, "남은 1번")
-expect(Cash.dupfixUse(fx.acct, "pet_silver"), "한 번 더")
-eq(fx.acct.bm.dupfix.petbox, nil, "다 쓰면 지운다")
-eq(Cash.count(fx.acct.bm, "pet_silver"), 3, "은빛 달토끼 3")
-expect(Cash.dupfixUse(fx.acct, "pet_silver") == nil, "남은 것이 없으면 못 쓴다")
--- 저장 꼴: 남은 횟수 · 기록
-fx.acct.bm.dupfix.mountbox = 3
-local backFix = Cash.unpack(Cash.pack(fx.acct.bm), Account.MAX)
-eq(backFix.dupfix.mountbox, 3, "저장 → 읽기: 남은 횟수")
-eq(#backFix.log, #fx.acct.bm.log, "저장 → 읽기: 기록")
-local view = Cash.view(fx.acct, NOW)
-eq(view.dupfix and view.dupfix.mountbox, 3, "상점 상태에 남은 횟수(가방 캐시 탭의 단추)")
-local bad = Cash.pack(fx.acct.bm)
-bad.dupfix = { nobox = 2, petbox = -1, mountbox = 1.5 }
-local backBad = Cash.unpack(bad, Account.MAX)
-expect(next(backBad.dupfix) == nil, "없는 상자 · 이상한 수는 버린다")
--- 산 것도 기록에: 상자를 사면 나온 것까지
-local buyer = account(205, "산이")
-expect(Cash.grant(buyer, "petbox", "buy1", NOW, Account.MAX), "펫 상자를 샀다")
-local lb = buyer.bm.log[#buyer.bm.log]
-expect(lb and lb.r == "buy1" and lb.k == "petbox" and typeof(lb.g) == "string" and lb.t == NOW, "기록 = 결제 번호 · 상품 · 때 · 나온 것 " .. tostring(lb and lb.g))
-expect(Cash.grant(buyer, "bagx", "buy2", NOW, Account.MAX) and buyer.bm.log[#buyer.bm.log].g == nil, "뽑기가 아닌 것은 나온 것 없이")
-
--- ⑪ 겹침의 자동 보상(2026-11-10 사용자: "그사람이 가지고있는 캐시템이랑 산 상자를 비교하면 얼마나 사라졌는지 알수있는거아니야? 정확히 파악해야"):
---  사라진 수 = 산 수(로블록스 판매 기록) − 그 상자의 것을 가진 수(따로 산 달토끼 뺌) · 이미 준 수는 빼고 · 새 서버의 결제(기록)는 따로
-local UPTO = 1794322062
-local a1 = Account.new()
-for _, id in { "dsk_mint", "dsk_blossom", "dsk_frost", "dsk_ember", "dsk_moon", "dsk_starry", "dsk_royal", "dsk_aurora" } do
-	a1.bm.dskins[id] = true -- 데미지 스킨 상자의 여덟을 모두 가졌다
-end
-a1.bm.ntags.ntag_wave = true
-a1.bm.ntags.ntag_sprout = true -- (두 종류 — 어느 것이 겹쳤는지 모른다 → 선택상자)
-local dry = Cash.dupfixAuto(a1.bm, { dmgskin = 18, tagskin = 4 }, UPTO, NOW, true)
-eq(#dry, 2, "산 상자 둘의 줄")
-local byBox = {}
-for _, r in dry do
-	byBox[r.box] = r
-end
-expect(byBox.dmgskin.bought == 18 and byBox.dmgskin.owned == 8 and byBox.dmgskin.lost == 10 and byBox.dmgskin.add == 10, "데미지 스킨 상자 18개 · 여덟 가짐 → 10개 사라짐")
-expect(byBox.tagskin.lost == 2 and byBox.tagskin.add == 2, "이름표 테두리 상자 4개 · 둘 가짐 → 2개")
-expect(next(a1.bm.dupfix) == nil, "셈만(조회)은 계정을 바꾸지 않는다")
-Cash.dupfixAuto(a1.bm, { dmgskin = 18, tagskin = 4 }, UPTO, NOW)
-expect(a1.bm.dupfix.dmgskin == 10 and a1.bm.dupfix.tagskin == 2, "겹침 보상(선택상자) 10 · 2번")
-expect(a1.bm.fixGiven.dmgskin == 10 and a1.bm.fixGiven.tagskin == 2, "준 수를 적는다")
-local again = Cash.dupfixAuto(a1.bm, { dmgskin = 18, tagskin = 4 }, UPTO, NOW)
-expect(again[1].add == 0 and again[2].add == 0 and a1.bm.dupfix.dmgskin == 10, "다시 셈해도 두 번 주지 않는다")
-Cash.dupfixAuto(a1.bm, { dmgskin = 20, tagskin = 4 }, UPTO, NOW)
-eq(a1.bm.dupfix.dmgskin, 12, "판매 기록을 다시 받아 2개 늘면 모자란 2번만 더")
-local autoLog = 0
-for _, e in a1.bm.log do
-	if string.sub(e.r, 1, 4) == "auto" then
-		autoLog += 1
-	end
-end
-eq(autoLog, 3, "자동 보상도 결제의 기록에(10 · 2 · 2)")
--- 펫 상자: 따로 산 달토끼는 상자에서 나온 것으로 세지 않는다
-local a2 = Account.new()
-a2.bm.pets.pet_lantern = true -- 옛 상점에서 산 것
-a2.bm.pets.pet_bud = true -- 상자에서 나온 것
-local pr = Cash.dupfixAuto(a2.bm, { petbox = 3, direct = { "pet_lantern" } }, UPTO, NOW)[1]
-expect(pr.owned == 1 and pr.lost == 2, "펫 상자 3개 · 상자에서 나온 것 하나 → 2개 사라짐(초롱 달토끼는 따로 산 것)")
--- 새 서버의 결제: 기록 받은 뒤(upTo 뒤) 새것이 나온 것은 가진 수에서 뺀다 · upTo까지 새 서버에서 산 것은 산 수에서 뺀다(그때는 겹쳐도 하나 더)
-local a3 = Account.new()
-a3.bm.mounts.mount_jelly = true
-a3.bm.mounts.mount_whale = true -- 기록 받은 뒤 새 서버에서 산 상자에서 나왔다
-a3.bm.log = { { r = "n1", k = "mountbox", t = UPTO + 60, g = "mount_whale" } }
-local mr = Cash.dupfixAuto(a3.bm, { mountbox = 2 }, UPTO, NOW, true)[1]
-expect(mr.owned == 1 and mr.lost == 1, "기록 뒤에 새로 얻은 것은 빼고 센다(2개 · 하나 가짐 → 1개)")
-a3.bm.log = { { r = "n0", k = "mountbox", t = UPTO - 60, g = "mount_jelly", n = 2 } }
-local mr2 = Cash.dupfixAuto(a3.bm, { mountbox = 2 }, UPTO, NOW, true)[1]
-expect(mr2.bought == 1 and mr2.lost == 0, "기록 전에 새 서버에서 산 것(겹쳐도 하나 더 받음)은 산 수에서 뺀다")
-expect(#Cash.dupfixAuto(a3.bm, nil, UPTO, NOW, true) == 0, "판매 기록이 없는 사람 = 없음")
--- 저장 꼴: 준 수
-local backGiven = Cash.unpack(Cash.pack(a1.bm), Account.MAX)
-eq(backGiven.fixGiven.dmgskin, 12, "저장 → 읽기: 준 수")
--- 서버: 들어온 사람마다 한 번 — 판매 기록에 있는 사람(Tuesday — modules/dupfixBuys.luau)이면 넣고 바로 저장 · 알림 / 저장에 실패하면 되돌리고 나중에
-local tu = { player = { UserId = 1275060964 }, acct = account(1275060964, "화요일"), loaded = true, name = "화요일" }
-tu.acct.bm.pets.pet_lantern = true
-tu.acct.bm.pets.pet_bud = true
-tu.acct.bm.mounts.mount_jelly = true
-tu.acct.bm.ntags.ntag_wave = true
-tu.acct.bm.ntags.ntag_lotus = true
-tu.acct.bm.bubbles.bub_wave = true
-tu.acct.bm.dskins.dsk_mint = true
-sessions[1275060964] = tu
-table.clear(events)
-saveOk = false
-CashServer.dupfixAuto(tu)
-expect(next(tu.acct.bm.dupfix) == nil and not tu.fixDone and #events == 0, "저장에 실패하면 넣지 않고 알리지 않는다")
-saveOk = true
-tu.fixNext = 0
-CashServer.dupfixAuto(tu)
-expect(tu.fixDone == true, "한 번 했다")
-eq(tu.acct.bm.dupfix.petbox, 2, "펫 상자 3 − 1(초롱 달토끼는 따로 산 것) = 2번(두 종류 → 선택상자)")
-eq(tu.acct.bm.dupfix.tagskin, 1, "이름표 테두리 상자 3 − 2 = 1번(두 종류 → 선택상자)")
-expect(tu.acct.bm.dupfix.bubblebox == nil and Cash.count(tu.acct.bm, "bub_wave") == 2, "말풍선 상자 2 − 1 = 1 · 한 종류(물결)만 → 물결 말풍선을 바로 하나 더")
-eq(tu.acct.bm.dupfix.dmgskin, nil, "데미지 스킨 상자 1개 · 하나 가짐 → 없음")
-eq(tu.acct.bm.dupfix.mountbox, nil, "탈것 상자 1개 · 하나 가짐 → 없음")
-local fixEvents = 0
-for _, e in events do
-	if e[1] == "got" and string.match(e[3], "^dupfix:") then
-		fixEvents += 1
-	end
-end
-eq(fixEvents, 2, "선택상자마다 알림(펫 · 이름표 테두리)")
-local itemEvents = 0
-for _, e in events do
-	if e[1] == "got" and e[3] == "fixitem:bub_wave:1" then
-		itemEvents += 1
-	end
-end
-eq(itemEvents, 1, "원래 상품으로 준 것도 알림(물결 말풍선)")
--- 그 상자의 것을 하나도 안 가졌으면 겹침일 수 없다 → 아직 들어오지 않은 결제(로블록스가 다시 보낸다) — 주지 않는다
-local r0 = Cash.dupfixAuto(Account.new().bm, { tagskin = 2 }, UPTO, NOW, true)[1]
-expect(r0.lost == 0 and r0.add == 0, "상자의 것이 하나도 없으면 사라진 수 0(두 번 받지 않게)")
-table.clear(events)
-CashServer.dupfixAuto(tu)
-eq(#events, 0, "다시 부르지 않는다(들어온 뒤 한 번)")
-local none = { player = { UserId = 999 }, acct = account(999, "안산이"), loaded = true, name = "안산이" }
-CashServer.dupfixAuto(none)
-expect(none.fixDone == true and next(none.acct.bm.dupfix) == nil, "판매 기록에 없는 사람은 아무것도 없다")
-
--- ⑫ 최대한 원래 상품으로(2026-11-10 사용자: "최대한 원래 상품으로 지급하고 그게 추론되지 않는경우는 선택상자로 지급하자"):
---  겹침은 그때 이미 가진 것만 나온다 → 그 상자의 것을 한 종류만 가졌으면 사라진 것은 모두 그것 = 그 아이템을 바로 · 두 종류 이상이면 선택상자
-local a5 = Account.new()
-a5.bm.mounts.mount_whale = true
-local r5 = Cash.dupfixAuto(a5.bm, { mountbox = 3 }, UPTO, NOW)[1]
-expect(r5.sure == "mount_whale" and r5.lost == 2, "탈것 상자 3개 · 별고래 하나만 → 사라진 2개는 모두 별고래")
-expect(Cash.count(a5.bm, "mount_whale") == 3 and a5.bm.dupfix.mountbox == nil, "별고래를 바로 2개 더(가진 수 3) · 선택상자는 없음")
-local l5 = a5.bm.log[#a5.bm.log]
-expect(l5 and l5.k == "fixitem:mount_whale:2" and l5.g == "mount_whale" and l5.n == 3, "기록 = 원래 상품 · 수 · 그 뒤의 가진 수")
-expect(Cash.dupfixAuto(a5.bm, { mountbox = 3 }, UPTO, NOW)[1].add == 0 and Cash.count(a5.bm, "mount_whale") == 3, "다시 셈해도 두 번 주지 않는다")
-local a6 = Account.new()
-a6.bm.pets.pet_lantern = true -- 옛 상점에서 따로 산 것 하나뿐
-local r6 = Cash.dupfixAuto(a6.bm, { petbox = 2, direct = { "pet_lantern" } }, UPTO, NOW)[1]
-expect(r6.owned == 0 and r6.lost == 2 and r6.sure == "pet_lantern" and Cash.count(a6.bm, "pet_lantern") == 3, "펫 상자 2개 · 따로 산 초롱 달토끼뿐 → 겹친 2개는 초롱 달토끼 → 2마리 더")
-local a7 = Account.new()
-a7.bm.mounts.mount_jelly = true
-a7.bm.mounts.mount_whale = true
-local r7 = Cash.dupfixAuto(a7.bm, { mountbox = 4 }, UPTO, NOW)[1]
-expect(r7.sure == nil and a7.bm.dupfix.mountbox == 2 and Cash.count(a7.bm, "mount_jelly") == 1, "두 종류를 가졌으면 어느 것인지 모른다 → 선택상자 2번")
-eq(Cash.fixItemOf("fixitem:mount_whale:2"), "mount_whale", "알림의 이름표를 읽는다")
-eq(Cash.itemName("mount_whale"), Cash.MOUNT.mount_whale.name, "아이템 이름")
--- 서버: 원래 상품으로 준 것은 그 이름표로 알린다(1ca_dy1 — 탈것 상자 2개 · 달빛 해파리 하나만)
-local ca = { player = { UserId = 11858280522 }, acct = account(11858280522, "씨에이"), loaded = true, name = "씨에이" }
-ca.acct.bm.mounts.mount_jelly = true
-sessions[11858280522] = ca
-table.clear(events)
-CashServer.dupfixAuto(ca)
-expect(Cash.count(ca.acct.bm, "mount_jelly") == 2 and next(ca.acct.bm.dupfix) == nil, "달빛 해파리 하나 더(가진 수 2) · 선택상자 없음")
-expect(events[1] and events[1][3] == "fixitem:mount_jelly:1", "알림 = 원래 상품 " .. tostring(events[1] and events[1][3]))
-
--- ⑬ 상자 판매 바로잡기(2026-11-10 사용자: "다시 다뺏고 안연상자를 산것보다 카테고리별로 +3인거야 그리고 상자별로 선택상자를 주는걸로"):
---  상자에서 받은 것을 모두 거둔다(가진 것 · 하나 더 · 남은 겹침 보상 · 보관함의 윤슬 조각 — 따로 산 달토끼는 하나 남긴다) → 상자마다 안 연 상자(산 수 + 3) · 선택 상자 하나 · 계정에 한 번
-local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
-local Items = req("ReplicatedStorage/shared/lune/sim/items")
-local hz = Account.new()
-local hb = hz.bm
-for _, id in { "dsk_mint", "dsk_blossom", "dsk_frost", "dsk_ember", "dsk_moon", "dsk_aurora" } do
-	hb.dskins[id] = true
-end
-hb.extra.dsk_aurora = 12 -- (선택상자를 오로라에 몰아 써 13개)
-hb.dskin = "dsk_aurora"
-hb.mounts.mount_whale, hb.mounts.mount_jelly = true, true
-hb.mounts.mount_wolf = true -- (상자 밖의 탈것 — 그대로)
-hb.mount = "mount_whale"
-hb.ntags.ntag_wave = true
-hb.ntag = "ntag_wave"
-hb.bubbles.bub_lotus = true
-hb.bubble = "bub_lotus"
-hb.pets.pet_silver, hb.pets.pet_lantern = true, true -- 옛 상점에서 따로 산 것
-hb.extra.pet_lantern = 1
-hb.petsOut = { "pet_lantern", "pet_lantern", "pet_silver" }
-hb.dupfix.tagskin = 2
-hb.fixGiven.dmgskin = 10
-table.insert(hb.box, { id = "yunseul", n = 24 })
-table.insert(hb.box, { id = "bm_exp", n = 2 })
-local HBUY = { dmgskin = 18, mountbox = 7, tagskin = 4, bubblebox = 2, direct = { "pet_silver", "pet_lantern", "pet_scarf" } }
-local rz = Cash.boxReset(hb, HBUY, NOW, 1)
-expect(rz ~= nil, "바로잡았다")
-for _, id in { "dsk_mint", "dsk_blossom", "dsk_frost", "dsk_ember", "dsk_moon", "dsk_aurora" } do
-	expect(not hb.dskins[id], "데미지 스킨을 거뒀다 " .. id)
-end
-eq(rz.taken.dsk_aurora, 13, "오로라 13개를 거뒀다")
-expect(not hb.mounts.mount_whale and not hb.mounts.mount_jelly and hb.mounts.mount_wolf, "상자의 탈것만 거둔다(달빛 늑대는 그대로)")
-expect(not hb.ntags.ntag_wave and not hb.bubbles.bub_lotus, "이름표 테두리 · 말풍선을 거뒀다")
-expect(hb.dskin == false and hb.mount == false and hb.ntag == false and hb.bubble == false, "낀 것 · 고른 탈것을 푼다")
-expect(hb.pets.pet_silver and hb.pets.pet_lantern and Cash.count(hb, "pet_lantern") == 2, "펫 상자를 사지 않은 사람의 펫은 그대로")
-eq(table.concat(hb.petsOut, ","), "pet_lantern,pet_lantern,pet_silver", "꺼낸 펫도 그대로")
--- 펫 상자를 산 사람(Tuesday처럼): 상자의 펫은 거두고 · 따로 산 초롱 달토끼는 하나 남기고 하나 더는 거둔다 · 꺼낸 펫은 가진 수까지
-local tz = Account.new()
-local tb = tz.bm
-tb.pets.pet_lantern, tb.pets.pet_bud, tb.pets.pet_fox = true, true, true
-tb.extra.pet_lantern, tb.extra.pet_fox = 2, 1
-tb.petsOut = { "pet_lantern", "pet_lantern", "pet_fox" }
-local tr = Cash.boxReset(tb, { petbox = 3, direct = { "pet_lantern" } }, NOW, 1)
-expect(tb.pets.pet_lantern and not tb.pets.pet_bud and not tb.pets.pet_fox, "상자의 펫은 거두고 따로 산 초롱 달토끼는 남는다")
-expect(Cash.count(tb, "pet_lantern") == 1 and tr.taken.pet_lantern == 2 and tr.taken.pet_fox == 2, "초롱 달토끼의 하나 더(2)와 여우 둘을 거뒀다")
-eq(table.concat(tb.petsOut, ","), "pet_lantern", "꺼낸 펫은 가진 것 · 가진 수까지")
-eq(tb.petOut, "pet_lantern", "첫째 펫")
-expect(next(hb.dupfix) == nil and hb.fixGiven.dmgskin == nil, "남은 겹침 보상 · 준 수를 지운다")
-local inBox = {}
-for _, e in hb.box do
-	inBox[e.id] = e.n
-end
-expect(inBox.bm_box_dmgskin == 21 and inBox.bm_box_mountbox == 10 and inBox.bm_box_tagskin == 7 and inBox.bm_box_bubblebox == 5, "안 연 상자 = 산 수 + 3(상자마다)")
-expect(inBox.bm_pick_dmgskin == 1 and inBox.bm_pick_mountbox == 1 and inBox.bm_pick_tagskin == 1 and inBox.bm_pick_bubblebox == 1, "선택 상자 하나씩(상자마다)")
-expect(inBox.bm_box_petbox == nil and inBox.bm_pick_petbox == nil, "사지 않은 상자는 없다")
-expect(inBox.yunseul == nil and rz.shards == 24, "보관함의 윤슬 조각을 거뒀다(24)")
-eq(inBox.bm_exp, 2, "다른 보관함 물건은 그대로")
-eq(Cash.boxReset(hb, HBUY, NOW, 1), nil, "계정에 한 번")
-local back = Cash.unpack(Cash.pack(hb), Account.MAX)
-eq(back.boxReset, 1, "저장 → 읽기: 바로잡은 차례")
-for _, e in back.box do
-	if e.id == "bm_box_dmgskin" then
-		eq(e.n, 21, "저장 → 읽기: 안 연 상자")
-	end
-end
--- 안 연 상자를 쓴다(가방 「사용」 — Cash.use): 그 자리에서 열린다(산 것과 같은 셈 · 뽑기 연출의 lastBox · 기록)
-local uh = Hero.new(1, "axion")
-local boxDef = Items.goods("bm_box_dmgskin")
-expect(boxDef and boxDef.kind == "bmBox" and boxDef.box == "dmgskin" and boxDef.bound == true and boxDef.paid == true, "안 연 상자의 아이템(경매장 불가)")
-local okUse = Cash.use(uh, hz, boxDef)
-expect(okUse == true and hb.lastBox and hb.lastBox.k == "dmgskin" and typeof(hb.lastBox.got) == "string", "열었다 — " .. tostring(hb.lastBox and hb.lastBox.got))
-expect(hb.dskins[hb.lastBox.got] == true, "나온 것이 계정에")
-expect(hb.log[#hb.log].k == "open:dmgskin" and hb.log[#hb.log].g == hb.lastBox.got, "열기도 결제의 기록에")
-local firstGot = hb.lastBox.got
-hb.lastBox = nil
--- 같은 것이 또 나오면 하나 더
-Cash.use(uh, hz, boxDef)
-local sameOrNew = hb.lastBox.got
-expect(Cash.count(hb, sameOrNew) >= 1, "두 번째도 계정에")
-local _ = firstGot
--- 선택 상자: 그 상자의 것 하나를 고른다(가방의 선택 상자를 쓴다 · 가진 것이면 하나 더)
-local pickDef = Items.goods("bm_pick_tagskin")
-expect(pickDef and pickDef.kind == "bmPick" and pickDef.box == "tagskin" and pickDef.bound == true, "선택 상자의 아이템")
-expect(Bag.give(uh, "bm_pick_tagskin", 1), "가방에 선택 상자")
-local nP, wP = Cash.pickBox(uh, hz, "dsk_aurora")
-expect(nP == nil and wP ~= nil, "다른 상자의 것은 못 고른다(이름표 테두리 선택 상자로 데미지 스킨)")
-local okP, cntP = Cash.pickBox(uh, hz, "ntag_royal")
-expect(okP == true and cntP == 1 and hb.ntags.ntag_royal == true, "황금 왕관 이름표를 골라 받았다")
-eq(hb.ntag, "ntag_royal", "낀 것이 없으면 바로 낀다")
-eq(Bag.count(uh, "bm_pick_tagskin"), 0, "선택 상자를 썼다")
-expect(Cash.pickBox(uh, hz, "ntag_royal") == nil, "선택 상자가 없으면 못 고른다")
--- 서버: 계정을 읽을 때 한 번(판매 기록에 있는 사람 — hinoo) · 저장에 실패하면 되돌린다
-local hs = { player = { UserId = 1372895479 }, acct = account(1372895479, "히누"), loaded = true, name = "히누" }
-hs.acct.bm.dskins.dsk_aurora = true
-hs.acct.bm.extra.dsk_aurora = 12
-saveOk = false
-expect(CashServer.boxReset(hs) == false and hs.acct.bm.dskins.dsk_aurora == true and (hs.acct.bm.boxReset or 0) == 0, "저장에 실패하면 되돌린다")
-saveOk = true
-expect(CashServer.boxReset(hs) == true and hs.resetNote == true, "바로잡았다(들어오면 알림)")
-expect(not hs.acct.bm.dskins.dsk_aurora and Cash.count(hs.acct.bm, "dsk_aurora") == 0, "오로라를 거뒀다")
-local hsBox = {}
-for _, e in hs.acct.bm.box do
-	hsBox[e.id] = e.n
-end
-expect(hsBox.bm_box_dmgskin == 21 and hsBox.bm_box_mountbox == 10 and hsBox.bm_box_tagskin == 7 and hsBox.bm_box_bubblebox == 5, "hinoo: 안 연 상자 21 · 10 · 7 · 5")
-expect(CashServer.boxReset(hs) == false, "다시 하지 않는다")
-local nobody = { player = { UserId = 999 }, acct = account(999, "아무개"), loaded = true, name = "아무개" }
-expect(CashServer.boxReset(nobody) == false and (nobody.acct.bm.boxReset or 0) == 0, "판매 기록에 없는 사람은 그대로")
--- 운영자가 보내는 것(관리 창 「뽑기 보상」): 이제 선택 상자
-local gz = Account.new()
-expect(Cash.grant(gz, "dupfix:mountbox:2", "gpick1", NOW, Account.MAX), "보낸 것을 받는다")
-local gzBox = {}
-for _, e in gz.bm.box do
-	gzBox[e.id] = e.n
-end
-expect(gzBox.bm_pick_mountbox == 2 and next(gz.bm.dupfix) == nil, "탈것 선택 상자 2개(고르는 표가 아니다)")
-
--- ⑪ 꺼낸 상자 결과물의 선물(2026-11-11 사용자: "꺼내팔기 한다음에 경매장에 거래가능하게만들면된다 선물하기도 가능하게"):
---  가방의 bm_cos_<이름> 하나 → 받는 사람의 선물 상자("cos:<이름>") → 들어오면 보관함에 그 물건 · 막는 것: 정책(보내는 쪽 · 받는 쪽 — 유료 거래 · 뽑기) · 가방에 없음 · 저장 실패 = 되돌림
-do
-	local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
-	local ITEM = "bm_cos_pet_fox"
-	data["bmgift_202"] = nil
-	saveOk = true
-	me.hero = Hero.new(201, "axion")
-	me.policy, you.policy = {}, {}
-	me.acct.bm.giftOut, me.lunaBusy = false, nil
-	you.acct.bm.lock, you.acct.bm.rlock = false, false
-	local g0, w0 = CashServer.giftItem(me, ITEM, "받는이")
-	expect(not g0 and w0 == W.giftNoItem, "가방에 없으면 보내지 못한다 — " .. tostring(w0))
-	Bag.give(me.hero, ITEM, 2)
-	local g1, w1 = CashServer.giftItem(me, "bm_exp", "받는이")
-	expect(not g1 and w1 == W.giftCant, "상자 결과물이 아닌 것은 이 길로 보내지 않는다")
-	me.policy = { ArePaidRandomItemsRestricted = true }
-	local g2, w2 = CashServer.giftItem(me, ITEM, "받는이")
-	expect(not g2 and w2 == W.giftRandom and Bag.count(me.hero, ITEM) == 2, "뽑기 제한 계정은 보내지 못한다 — " .. tostring(w2))
-	me.policy = {}
-	you.acct.bm.rlock = true
-	local g3, w3 = CashServer.giftItem(me, ITEM, "받는이")
-	expect(not g3 and w3 == W.giftRandomTo, "받는 사람이 뽑기 제한 계정이면 보내지 못한다 — " .. tostring(w3))
-	you.acct.bm.rlock = false
-	you.acct.bm.lock = true
-	Cash.RULES.gift.policy = true -- (스위치를 켜면 — 지금은 꺼 둠: 사용자 결정 11-11)
-	local g4, w4 = CashServer.giftItem(me, ITEM, "받는이")
-	expect(not g4 and w4 == W.giftPolicyTo, "스위치를 켜면: 받는 사람이 유료 거래 제한 계정이면 보내지 못한다")
-	Cash.RULES.gift.policy = false
-	you.acct.bm.lock = false
-	-- 저장 실패 → 가방 · 계정 그대로
-	saveOk = false
-	local g5, w5 = CashServer.giftItem(me, ITEM, "받는이")
-	expect(not g5 and string.find(w5 or "", "저장하지 못했다", 1, true) ~= nil and Bag.count(me.hero, ITEM) == 2 and me.acct.bm.giftOut == false and #boxOf(202) == 0, "저장 실패 → 물건 · 보낼 선물 · 받는 상자 그대로")
-	saveOk = true
-	-- 보낸다
-	table.clear(events)
-	local ok6, w6, to6 = CashServer.giftItem(me, ITEM, " 받는이 ")
-	expect(ok6 and to6 == "받는이", "보낸다 — " .. tostring(w6))
-	eq(Bag.count(me.hero, ITEM), 1, "가방에서 하나가 빠졌다")
-	expect(me.acct.bm.giftOut == false and #boxOf(202) == 1 and boxOf(202)[1].k == "cos:pet_fox", "받는 상자에 cos:pet_fox")
-	local lg = me.acct.bm.log[#me.acct.bm.log]
-	expect(lg and lg.k == "giftcos:pet_fox" and lg.g == "pet_fox", "결제의 기록에 giftcos")
-	expect(events[1] and events[1][1] == "sent" and events[1][3] == "cos:pet_fox", "보낸 사람에게 「보냈다」")
-	-- 받는 사람이 지금 뽑기 제한이면 받지 않고 상자에 남긴다 → 풀리면 받는다
-	you.policy = { ArePaidRandomItemsRestricted = true }
-	you.bmGiftDone, you.bmGiftNext = nil, 0
-	CashServer.giftTick(you)
-	expect(you.acct.bm.rlock == true and #boxOf(202) == 1 and count(you.acct, ITEM) == 0, "뽑기 제한이면 상자에 남는다(정책을 계정에 적었다)")
-	you.policy = {}
-	you.bmGiftDone, you.bmGiftNext = nil, 0
-	CashServer.giftTick(you)
-	expect(count(you.acct, ITEM) == 1 and #boxOf(202) == 0 and you.acct.bm.rlock == false, "받으면 보관함에 그 물건 하나")
-	local got = events[#events]
-	expect(got and got[1] == "got" and got[3] == "cos:pet_fox" and got[4] == "보내는이", "받은 사람에게 「보내는이님이 보낸 선물」")
-	-- 저장 꼴: 보낼 선물(상자 결과물) · 뽑기 제한
-	local c2 = Cash.new()
-	c2.giftOut, c2.rlock = { k = "cos:pet_fox", uid = 9, to = "나", rid = "L1_1_1", at = NOW }, true
-	local b2 = Cash.unpack(Cash.pack(c2))
-	expect(b2.giftOut and b2.giftOut.k == "cos:pet_fox" and b2.rlock == true, "저장했다가 읽어도 그대로")
-	expect(Cash.cosGiftOf("cos:nope") == nil and Cash.cosGiftOf("cos:pet_fox") == "pet_fox", "모르는 것은 받지 않는다")
-	me.hero = nil
-end
-
--- ⑫ 뽑기 상자 · 윤슬 조각의 선물(2026-11-11 사용자: "선물이 가능하고 영국 18세이하라던가 그러면 선물이 안된다고떠야지"):
---  보낸다 → 받는 상자에 "box:<상자>" → 들어오면 보관함에 안 연 상자(bm_box_<상자>) · 윤슬 조각은 보관함에 조각 ·
---  로블록스가 뽑기를 막은 계정(ArePaidRandomItemsRestricted) = 보내지 못한다(「이 계정은 … 뽑기 상자를 선물할 수 없다」) · 받는 쪽이면 보내지 못한다 · 받을 차례에 막혀 있으면 상자에 남는다
-do
-	data["bmgift_202"] = nil
-	saveOk = true
-	me.policy, you.policy = {}, {}
-	me.acct.bm.giftOut, me.lunaBusy = false, nil
-	you.acct.bm.lock, you.acct.bm.rlock = false, false
-	me.acct.bm.luna = 5000
-	me.policy = { ArePaidRandomItemsRestricted = true }
-	expect(CashServer.randomLocked(me), "뽑기 제한 계정")
-	local b1, w1 = CashServer.gift(me, "petbox", "받는이")
-	expect(not b1 and w1 == W.giftRandomBox and me.acct.bm.luna == 5000, "뽑기 제한 계정은 상자를 보내지 못한다 — " .. tostring(w1))
-	local b1b = CashServer.gift(me, "bagx", "받는이")
-	expect(b1b, "뽑기 제한 계정도 확률형이 아닌 것은 보낸다")
-	data["bmgift_202"] = nil
-	me.policy = {}
-	you.acct.bm.rlock = true
-	local lunaB = me.acct.bm.luna
-	local b2, w2 = CashServer.gift(me, "petbox", "받는이")
-	expect(not b2 and w2 == W.giftRandomBoxTo and me.acct.bm.luna == lunaB, "받는 사람이 뽑기 제한 계정이면 보내지 못한다 — " .. tostring(w2))
-	you.acct.bm.rlock = false
-	-- 보낸다
-	table.clear(events)
-	local b3, w3, _, s3 = CashServer.gift(me, "petbox", "받는이")
-	expect(b3 and s3 == Cash.lunaPrice("petbox"), "윤슬 펫 상자를 보낸다 — " .. tostring(w3))
-	expect(#boxOf(202) == 1 and boxOf(202)[1].k == "box:petbox", "받는 상자에 box:petbox(안 연 채로)")
-	expect(events[1] and events[1][1] == "sent" and events[1][3] == "box:petbox", "보낸 사람에게 「보냈다」")
-	local before = Cash.count(you.acct.bm, "pet_fox") + Cash.count(you.acct.bm, "pet_silver")
-	-- 받을 차례에 막혀 있으면 남는다 → 풀리면 받는다
-	you.policy = { ArePaidRandomItemsRestricted = true }
-	you.bmGiftDone, you.bmGiftNext = nil, 0
-	CashServer.giftTick(you)
-	expect(#boxOf(202) == 1 and count(you.acct, "bm_box_petbox") == 0, "뽑기 제한이면 상자에 남는다")
-	you.policy = {}
-	you.bmGiftDone, you.bmGiftNext = nil, 0
-	CashServer.giftTick(you)
-	expect(count(you.acct, "bm_box_petbox") == 1 and #boxOf(202) == 0, "받으면 보관함에 안 연 상자 하나(받은 사람이 연다)")
-	eq(Cash.count(you.acct.bm, "pet_fox") + Cash.count(you.acct.bm, "pet_silver"), before, "받는 순간 열리지 않는다")
-	local got = events[#events]
-	expect(got and got[1] == "got" and got[3] == "box:petbox", "받은 사람에게 「선물이 왔다」")
-	-- 윤슬 조각 5개 묶음
-	local b4 = CashServer.gift(me, "yunseul_x5", "받는이")
-	expect(b4, "윤슬 조각 5개를 보낸다")
-	you.bmGiftDone, you.bmGiftNext = nil, 0
-	CashServer.giftTick(you)
-	eq(count(you.acct, "yunseul"), 5, "보관함에 윤슬 조각 5")
-	-- 저장 꼴
-	local c3 = Cash.new()
-	c3.giftOut = { k = "box:mountbox", uid = 9, to = "나", rid = "L1_2_3", at = NOW }
-	local b5 = Cash.unpack(Cash.pack(c3))
-	expect(b5.giftOut and b5.giftOut.k == "box:mountbox", "보낼 선물(상자) 그대로")
-	expect(Cash.boxGiftOf("box:nope") == nil, "없는 상자는 받지 않는다")
-end
-
-end)
-runTest('135_lune_region5', function()
--- 「달의 계승자」 — 5지역 윤슬 호수 · 제5편 「달이 고이는 곳」(2026-11-07 — 공방 design/world.js의 r5 · questplay.js의 PLAY5 · cine.js의 r5_* · maps.js의 r5t ~ r5s · city.js의 별고래).
---  사용자: "현재 가장 레벨높은 사냥터 이후로 신지역을 출시하고 … 신지역에서는 다음 사냥터와 메인 마을도 있어야하고, 비행선, 배 말고 새로운 재미있는 그 마을 컨셉에 맞는 새로운 이동수단으로 이동하게 해줘"
---   · "현재 메인스토리와 자연스럽게 이야기가 이어져야해"
-local D = req("ReplicatedStorage/shared/lune/data/quests.generated")
-local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-local CITY = req("ReplicatedStorage/shared/lune/data/city.generated")
-local CINE = req("ReplicatedStorage/shared/lune/data/cine.generated")
-local WM = req("ReplicatedStorage/shared/lune/data/worldmap.generated")
-
-local Q = {}
-for _, def in D.list do
-	Q[def.id] = def
-end
--- 아직 열지 않은 지역(2026-11-10 사용자 "일단 신지역은 아직 막아둬" — 공방 world.js CLOSED_REGIONS): 닫혀 있으면 ①의 「할 수 있다」 · ⑥의 「호수의 의뢰가 나온다」 대신 닫힌 것을 본다(⑦). 열면 원래대로
-local CLOSED = WM.regions.r5 ~= nil and WM.regions.r5.closed == true
-
--- ① 메인 열둘: 4편의 끝(「봉인의 문」 r4m9) 뒤에 이어 열린다 · 한 줄 · 모두 할 수 있다 · 일곱째까지 Lv.150 안 · 여덟째부터(물안개 숲 · 등롱 사당 · 달빛 버드나무 · 심연 · 용의 무덤 — 2026-11-11 · 다시 놓기 저녁)는 Lv.150~160 안
-for i = 1, 12 do
-	local q = Q["r5m" .. i]
-	expect(q ~= nil, "메인 r5m" .. i .. "가 있다")
-	if q then
-		if CLOSED then
-			expect(q.kind == "main" and not q.playable, q.id .. ": 닫힌 지역 — 받지 못하는 메인")
-		else
-			expect(q.kind == "main" and q.playable, q.id .. ": 할 수 있는 메인")
-		end
-		if i <= 7 then
-			expect(q.lv <= 150, q.id .. ": Lv.150 안(Lv.150부터 한 레벨이 아주 길다) — " .. q.lv)
-		else
-			expect(q.lv > 150 and q.lv <= 160, q.id .. ": Lv.150~160 안(윤슬 호수의 깊은 곳) — " .. q.lv)
-		end
-		eq(q.after, if i == 1 or CLOSED then "r4m9" else "r5m" .. (i - 1), q.id .. ": 앞의 메인을 끝내야 열린다(닫혀 있으면 모두 「봉인의 문」 뒤 — 받지는 못한다)")
-		for _, st in q.steps do
-			expect(st.type ~= "boss", q.id .. ": 메인은 보스와 싸우지 않는다")
-			if st.type == "kill" or st.type == "gather" then
-				local scene = SCENES.scenes[q.scene]
-				local has = false
-				for _, m in (scene and scene.mobs) or {} do
-					if m.kind == st.mob then
-						has = true
-					end
-				end
-				expect(has, q.id .. ": 잡을 몬스터 " .. tostring(st.mob) .. "가 그 맵(" .. tostring(q.scene) .. ")에 산다")
-			end
-		end
-	end
-end
-
--- ② 맵: 마을 하나 · 사냥터 다섯(한 맵 = 한 몬스터 — 넷째 · 다섯째 2026-11-11) · 이야기 맵
-local want = { r5t = 0, r5a1 = "lotusbud", r5a2 = "starshard", r5a3 = "rippleknight", r5s = 0, r5a4 = "mistcrane", r5a5 = "lurefish", r5b1 = 0, r5b2 = "willowisp", r5c1 = 0 } -- (등롱 사당 · 달빛 버드나무 · 용의 무덤 — 2026-11-11 저녁)
-for id, mob in want do
-	local s = SCENES.scenes[id]
-	expect(s ~= nil, "장면 " .. id)
-	if s then
-		local kinds = {}
-		for _, m in s.mobs or {} do
-			kinds[m.kind] = true
-		end
-		if mob == 0 then
-			expect(next(kinds) == nil, id .. ": 몬스터가 없다")
-		else
-			local n = 0
-			for _ in kinds do
-				n += 1
-			end
-			expect(n == 1 and kinds[mob], id .. ": 몬스터는 " .. mob .. " 한 종류")
-		end
-	end
-end
-expect(SCENES.homes and SCENES.homes.r5t ~= nil, "물별 마을은 귀환 · 쓰러졌을 때의 마을(HOMES)")
-
--- ③ 별고래: 만월성 옛 근위대 숙소 ↔ 물별 마을 · 「봉인의 문」을 마친 뒤 · 갑판 장면이 있다 · 고래지기가 두 곳에
-local out, home
-for _, r in CITY.voyage.routes do
-	if r.id == "r4ch_r5t" then
-		out = r
-	elseif r.id == "r5t_r4ch" then
-		home = r
-	end
-end
-expect(out and out.kind == "whale" and out.from == "r4ch" and out.to == "r5t" and out.need == "r4m9", "별고래: 옛 근위대 숙소 → 물별 마을(r4m9 뒤)")
-expect(home and home.kind == "whale" and home.from == "r5t" and home.to == "r4ch", "별고래: 물별 마을 → 옛 근위대 숙소")
-expect(SCENES.scenes.whale_out ~= nil and SCENES.scenes.whale_home ~= nil, "별고래의 등(갑판 장면) 둘")
-for _, sid in { "r4ch", "r5t" } do
-	local found = false
-	for _, n in SCENES.scenes[sid].npcs or {} do
-		if n.id == "whalekeeper" then
-			found = true
-		end
-	end
-	expect(found, sid .. ": 고래지기 단비가 선다")
-end
-
--- ④ 장면: 사제의 약속 · 도착 · 다섯 집안 · 석상 · 달샘의 용 · 끝(물음으로 닫는다)
-local C = {}
-for _, c in CINE.list or CINE.cines or {} do
-	C[c.id] = c
-end
-for _, id in { "r5_promise", "r5_arrive", "r5_five", "r5_statue", "r5_spring", "r5_end" } do
-	expect(C[id] ~= nil, "장면 " .. id)
-end
-
--- ⑤ 월드맵: 윤슬 호수 탭과 마을 · 사냥터 셋
-local reg = WM.regions.r5
-expect(reg ~= nil, "월드맵에 윤슬 호수")
-if reg then
-	local ids = {}
-	for _, n in reg.nodes do
-		ids[n.id] = true
-	end
-	for _, id in { "r5t", "r5a1", "r5a2", "r5a3", "r5s", "r5a4", "r5a5", "r5b1", "r5b2", "r5c1" } do
-		expect(ids[id], "월드맵 마디 " .. id)
-	end
-end
-
--- ⑥ 기도 탑(모든 지역의 사냥터에서 뽑는 일일 의뢰): 별고래를 탈 수 없는 사람(4편 「봉인의 문」을 끝내지 않음)에게는 호수의 의뢰가 나오지 않는다(2026-11-07)
-do
-	local Daily = req("ReplicatedStorage/shared/lune/sim/daily")
-	local DD = req("ReplicatedStorage/shared/lune/data/daily.generated")
-	local lake = { lotusbud = true, starshard = true, rippleknight = true, mistcrane = true, lurefish = true, willowisp = true, lotustoad = true, lakeserpent = true, lanternturtle = true } -- (두루미 · 아귀 2026-11-11 · 버들 정령 저녁 · 두꺼비 · 이무기 · 거북 2026-11-13)
-	local needs = 0
-	for _, q in DD.boards.tower.pool do
-		if lake[q.mob] then
-			eq(q.need, "r4m9", "기도 탑의 풀: 호수의 사냥터는 「봉인의 문」을 끝내야 — " .. q.mob)
-			needs += 1
-		elseif string.sub(q.scene or "", 1, 2) == "r6" then -- (2026-11-27 6지역을 열었다: 백석 도성은 가람의 배(5편 마지막 메인 「해가 지지 않는 도성」을 끝내야 — 공방 city.js r5t_r6t need)로만 간다)
-			eq(q.need, "r5m15", "기도 탑의 풀: 백석 도성의 사냥터는 「해가 지지 않는 도성」을 끝내야 — " .. q.mob)
-		else
-			eq(q.need, nil, "기도 탑의 풀: 걸어서 · 배로 가는 사냥터에는 조건이 없다 — " .. q.mob)
-		end
-	end
-	eq(needs, if CLOSED then 0 else 9, if CLOSED then "닫힌 지역: 기도 탑의 풀에 호수의 사냥터가 없다" else "기도 탑의 풀에 호수의 사냥터 아홉(연잎 늪 · 이무기 굴 · 이끼 여울 2026-11-13)")
-	local function lakeTasks(book)
-		local n = 0
-		for day = 0, 20 do
-			local h = { level = 150, quests = book, daily = {} }
-			local st = Daily.sync(h, "tower", day * 86400 + 3600 * 12)
-			for _, t in (st and st.tasks) or {} do
-				if lake[t.mob] then
-					n += 1
-				end
-			end
-		end
-		return n
-	end
-	eq(lakeTasks({}), 0, "Lv.150 · 4편을 끝내지 않음: 스무하루 동안 호수의 의뢰가 하나도 없다")
-	local done = {}
-	for _, def in D.list do
-		if def.region == "r4" or def.region == "r1" or def.region == "r2" or def.region == "r3" then
-			done[def.id] = { done = true, c = {} }
-		end
-	end
-	done.r4m9 = { done = true, c = {} }
-	if CLOSED then
-		eq(lakeTasks(done), 0, "닫힌 지역: 4편을 끝내도 호수의 의뢰가 나오지 않는다")
-	else
-		expect(lakeTasks(done) > 0, "Lv.150 · 4편을 끝냄: 호수의 의뢰가 나온다")
-	end
-end
-
--- ⑦ 닫힌 지역(2026-11-10 사용자 "일단 신지역은 아직 막아둬"): 별고래는 관리자만 태운다 · 돌아오는 별고래는 열려 있다 · 월드맵의 탭과 만월성의 출구에 없다 · 제5편을 받지 못한다
-if CLOSED then
-	local Voyage = req("ReplicatedStorage/shared/lune/sim/voyage")
-	local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
-	local WMU = req("ReplicatedStorage/shared/lune/ui/worldmap")
-	local out = Voyage.route("r4ch", "whalekeeper")
-	local home = Voyage.route("r5t", "whalekeeper")
-	local book = { r4m9 = { done = true, c = {} } }
-	expect(out ~= nil and typeof(out.closed) == "string" and out.closed ~= "", "가는 별고래: 닫혔다(시몬의 말이 있다)")
-	expect(not Voyage.open(book, out), "「봉인의 문」을 끝내도 태우지 않는다")
-	expect(Voyage.open(book, out, true), "관리자는 탄다(시험)")
-	expect(home ~= nil and Voyage.open({}, home) and not home.closed, "돌아오는 별고래는 열려 있다(물별 마을에 있는 관리자)")
-	for _, rid in WMU.arted() do
-		expect(rid ~= "r5", "월드맵의 탭에 윤슬 호수가 없다")
-	end
-	for _, ex in WMU.exits("r4") do
-		expect(ex.to ~= "r5", "만월성의 지도에 윤슬 호수로 가는 출구가 없다")
-	end
-	eq(Quests.state(book, 150, "r5m1"), "locked", "4편을 끝낸 Lv.150: 제5편 첫 메인을 받지 못한다")
-end
-
--- 2026-11-12(사용자 "메인퀘 초승달마을에서 안받아지는데"): 제5편의 첫 메인은 초승달 마을의 촌장(보름 영감 — 「봉인의 문」을 돌려받은 사람)이 준다.
---  「주민은 제 지역의 퀘스트만」(Quests.givesIn)에 걸려 받을 수 없었다 → 지역이 넘어가는 메인(앞 메인이 다른 지역)은 주는 사람이 선 곳이면 어디서든
-do
-	local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
-	local first = Quests.def("r5m1")
-	expect(first ~= nil and first.giver == "elder" and first.after == "r4m9", "제5편의 첫 메인 = 촌장(elder)이 · 「봉인의 문」 다음")
-	local town = nil -- 촌장이 선 곳(초승달 마을의 촌장의 집 — 1지역)
-	for key, sc in SCENES.scenes do
-		for _, n in sc.npcs or {} do
-			if n.id == "elder" then
-				town = sc
-			end
-		end
-	end
-	expect(town ~= nil and town.region == "r1", "촌장은 1지역(초승달 마을)에 선다")
-	town = town or SCENES.scenes.town
-	expect(Quests.givesIn(first, town.region, town.also), "초승달 마을(1지역)에서도 제5편의 첫 메인을 준다")
-	-- 「봉인의 문」까지 끝낸 Lv.150 캐릭터: 초승달 마을의 촌장에게 「!」(받을 것)
-	local book = {}
-	for _, def in D.list do
-		if def.kind == "main" and def.region ~= "r5" and def.playable then
-			book[def.id] = { done = true }
-		end
-	end
-	local at = Quests.atNpc(book, 150, "elder", town.region, town.also)
-	expect(table.find(at.offer, "r5m1") ~= nil, "촌장에게 제5편의 첫 메인이 「받을 것」으로 뜬다")
-	local second = Quests.def("r5m2")
-	expect(not Quests.givesIn(second, town.region, town.also), "제5편의 둘째 메인부터는 윤슬 호수에서만(지역 안의 것)")
-end
-
--- 모든 지역: 받을 수 있는 퀘스트는 주는 사람이 선 곳 어딘가에서 실제로 준다(2026-11-12 — 제5편의 첫 메인 · 윤슬 호수의 지역 없음(r[1-4]) 두 가지를 이것으로 잡는다)
-do
-	local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
-	local bad = {}
-	local n = 0
-	for _, def in D.list do
-		if def.playable and not def.auto and typeof(def.giver) == "string" and def.kind ~= "job" then
-			n += 1
-			local ok = false
-			for _, sc in SCENES.scenes do
-				for _, npc in sc.npcs or {} do
-					if npc.id == def.giver and Quests.givesIn(def, sc.region, sc.also) then
-						ok = true
-					end
-				end
-			end
-			if not ok then
-				table.insert(bad, def.id .. "(" .. def.giver .. ")")
-			end
-		end
-	end
-	expect(n > 100, "받을 수 있는 퀘스트를 모두 봤다(" .. n .. ")")
-	eq(table.concat(bad, ", "), "", "주는 사람에게서 받을 수 없는 퀘스트가 없다")
-	for _, key in { "r5t", "r5a1", "r5s", "r5c1" } do
-		eq(SCENES.scenes[key].region, "r5", "윤슬 호수의 맵은 지역 r5: " .. key)
-	end
-end
-
-end)
-runTest('136_lune_rune', function()
--- 「달의 계승자」 — 룬 · 별똥별 조각(2026-11-07 사용자: "메이플 룬을 답습해서 만들자 미끼두는 방식도 채용하자 누가봐도 먹어야되게 보이는 별똥별 조각이 떨어지고
---  그걸 안먹는 걸 로그나 정보로 수집해서 매크로 위험수치를 판단할수있게") — shared/lune/sim/rune.luau · 설계 공방 js/lune/design/rune.js
-local Rune = req("ReplicatedStorage/shared/lune/sim/rune")
+runTest('140_lune_macro_log', function()
+-- 「달의 계승자」 — 매크로의 행동 로그 분석(2026-11-09 사용자: "다른 상용화게임들이 매크로 방지책으로 사용하는 알고리즘같은게 있을거아니야 로그나")
+--  shared/lune/sim/macro.luau의 Macro.act · Macro.cell · Macro.logScore(공방 design/macro.js의 log):
+--   ① 자기 유사도(NCSOFT NDSS 2016) ② 같은 고리(NetEase NGUARD) ③ 같은 길(Mitterhofer 2009) — 합친 점수는 매크로 확인을 일찍 띄우는 데에만(날파리 · 벌에는 쓰지 않는다)
+--  보는 것: 녹화 · 재생 매크로 = 「의심 높음」 · 보통 사람(섞인 행동 · 돌아다님 · 흔들리는 간격) = 로그로는 의심하지 않는다 · 한자리에서 한 키만 = 「의심 높음」까지는 아니다
 local Macro = req("ReplicatedStorage/shared/lune/sim/macro")
-local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-local R, B = Rune.DATA.rune, Rune.DATA.bait
+local D = Macro.DATA
+local LG = D.log
+local T0 = 1000000
 
--- ① 설계의 숫자(메이플과 같은 것: 15분 · 넷 · 3초 · +100% 3분 · 50/70/90/100%)
---  2026-11-16(사용자: "룬 관련 모든 문제를 확인하고 정상화 시켜야해"): 룬은 사람마다 자기 룬 — 맵의 룬(appear) · 가호(guard)의 숫자는 없다
-eq(R.own, 900, "내 룬은 룬을 푼 뒤 15분 사냥하면 나온다")
-expect(R.appear == nil and R.guard == nil, "맵의 룬 · 가호의 숫자는 없다(사람마다 자기 룬)")
-eq(R.keys, 4, "화살표 넷")
-eq(R.retry, 3, "틀리면 3초 뒤 다시")
-eq(R.buff.xp, 1, "해방하면 경험치 +100%")
-eq(R.buff.time, 180, "3분")
-eq(R.cooldown, 900, "다음 룬까지 15분")
-eq(table.concat(R.curse.cut, ","), "0.5,0.7,0.9,1", "저주 50 · 70 · 90 · 100%")
+expect(LG ~= nil and LG.level.mid < LG.level.high, "설계의 log(문턱 둘)")
 
--- ② 내 시계: 룬을 푼 뒤 사냥한 초 h — own초가 되면 내 룬이 나올 때
-local p = Rune.newPlayer()
-Rune.hunted(p, R.own - 1)
-expect(not Rune.due(p), "15분이 되기 전에는 나오지 않는다")
-Rune.hunted(p, 1)
-expect(Rune.due(p), "15분 사냥하면 내 룬이 나올 때")
-eq(Rune.stageFor(p), 0, "막 나왔을 때는 저주가 없다")
-
--- ③ 저주: 내 룬을 두고 after초 더 사냥하면 1단계 · every초마다 — 따로 세는 초가 없다(시계 h 하나)
-Rune.hunted(p, R.curse.after - 1)
-eq(Rune.stageFor(p), 0, "5분 전에는 저주가 없다")
-Rune.hunted(p, 1)
-eq(Rune.stageFor(p), 1, "룬을 두고 5분 사냥하면 1단계")
-eq(Rune.cutFor(p), 0.5, "1단계 = 50% 덜")
-Rune.hunted(p, R.curse.every)
-eq(Rune.stageFor(p), 2, "다시 5분이면 2단계")
-Rune.hunted(p, 1e6)
-eq(Rune.stageFor(p), #R.curse.cut, "가장 높은 단계에서 멈춘다")
-eq(p.h, Rune.H_MAX, "시계는 한도에서 멈춘다(저장하는 수가 끝없이 커지지 않는다)")
-eq(Rune.stageOf(-5), 0, "아직 룬이 나올 때가 아니면 0")
-
--- ④ 해방: 내 룬이 선 맵에서만 · 멀면 못 한다 · 화살표는 서버가 고른다 · 틀리면 3초 · 맞으면 시계 0(저주도 풀린다)
-p = Rune.newPlayer()
-p.h = R.own + R.curse.after + 10 -- (저주 1단계)
-local now = 5000
-local arrows, why = Rune.start(p, now, "A", 100, 160, function()
-	return 1
-end)
-expect(arrows == nil and why == "none", "내 룬이 놓이지 않았으면 풀 것이 없다")
-Rune.place(p, "A", 100, 160)
-arrows, why = Rune.start(p, now, "B", 100, 160, function()
-	return 1
-end)
-expect(arrows == nil and why == "none", "다른 맵(채널의 방)에서는 풀 수 없다 — 내 룬은 그 맵에 놓여 있다")
-arrows, why = Rune.start(p, now, "A", 300, 160, function()
-	return 1
-end)
-expect(arrows == nil and why == "far", "멀면 시작하지 못한다")
-arrows = Rune.start(p, now, "A", 105, 160, function(n)
-	return ((now % n) + 1)
-end)
-expect(arrows ~= nil and #arrows == R.keys, "화살표 넷을 받는다")
-local wrong = table.clone(arrows)
-wrong[1] = if wrong[1] == "up" then "down" else "up"
-eq(Rune.answer(p, wrong, now + 1), "wrong", "틀리면 wrong")
-eq(Rune.stageFor(p), 1, "틀리면 저주는 그대로")
-local a2, why2 = Rune.start(p, now + 2, "A", 105, 160, function()
-	return 1
-end)
-expect(a2 == nil and why2 == "wait", "틀린 뒤 3초 안에는 다시 못 한다")
-local a3 = Rune.start(p, now + 4, "A", 105, 160, function()
-	return 2
-end)
-eq(Rune.answer(p, a3, now + 4 + R.time + 1), "late", "시간이 지나면 late")
-local late = now + 4 + R.time + 1 -- (늦은 대답의 때 — 그 뒤 retry초)
-local a4 = Rune.start(p, late + R.retry, "A", 105, 160, function()
-	return 3
-end)
-eq(Rune.answer(p, a4, late + R.retry + 1), "done", "차례대로 맞게 누르면 해방")
-now = late + R.retry + 1
-eq(p.mine, nil, "내 룬이 사라진다")
-eq(p.h, 0, "시계 0 — 다음 룬은 다시 15분 사냥한 뒤")
-eq(Rune.stageFor(p), 0, "저주가 풀린다")
-eq(Rune.xpMul(p, now + 1), 1 + R.buff.xp, "경험치 +100%")
-eq(Rune.xpMul(p, now + R.buff.time + 1), 1, "3분 뒤에는 그대로")
-local a5, why5 = Rune.start(p, now + 20, "A", 105, 160, function()
-	return 1
-end)
-expect(a5 == nil and why5 == "none", "푼 뒤에는 풀 룬이 없다(연달아 쓸 수 없다)")
--- 겹 자물쇠: 시계가 어떻게든 own이 되어 룬이 놓였어도 푼 지 15분(실제 시간) 안에는 못 푼다
-p.h = R.own
-Rune.place(p, "A", 0, 0)
-a5, why5 = Rune.start(p, now + 20, "A", 0, 0, function()
-	return 1
-end)
-expect(a5 == nil and why5 == "cool", "푼 지 15분 안에는 다시 풀지 못한다")
-expect(Rune.start(p, now + R.cooldown, "A", 0, 0, function()
-	return 1
-end) ~= nil, "15분 뒤에는 풀 수 있다")
--- 화면에 보내는 것: 지금 선 맵의 내 룬만
-local v = Rune.view(p, "A", now)
-expect(v.rune ~= nil and v.rune.x == 0 and v.stage == 0 and v.curse == 0 and v.guardLeft == nil, "내 룬의 자리 · 내 저주 단계(가호는 없다)")
-eq(Rune.view(p, "A#c2", now).rune, nil, "다른 채널의 방에서는 보이지 않는다(그 방에 다시 놓일 때까지)")
-Rune.lift(p)
-eq(Rune.view(p, "A", now).rune, nil, "걷으면 없다")
-
--- ⑤ 경험치에 붙는다(Hero.killXp): 룬의 힘 · 룬의 저주
-local h = Hero.new(1, "axion")
-h.level = 100
-local base = Hero.killXp(h, 100, 1)
-h.runeXp = 2
-eq(Hero.killXp(h, 100, 1), math.floor(base * 2 + 0.5), "룬의 힘 = 경험치 두 배")
-h.runeXp = nil
-h.curse = 0.5
-expect(math.abs(Hero.killXp(h, 100, 1) - base * 0.5) <= 1, "저주 1단계 = 경험치 반")
-h.curse = nil
-
--- ⑥ 별똥별 조각: 사냥 중일 때만 · 떨어진 것 · 주운 것 · 놓친 것 · 의심
-local q = Rune.newPlayer()
-local st = Rune.newStat()
-local fixed = function(a, b)
-	return a
+local function cellX(i: number): number
+	return i * LG.cell + 10
 end
-eq(Rune.baitTick(q, st, 0, false, fixed), nil, "사냥 중이 아니면 떨어지지 않는다")
-eq(Rune.baitTick(q, st, 0, true, fixed), nil, "처음에는 다음 때를 정한다")
-eq(Rune.baitTick(q, st, B.every[1], true, fixed), "drop", "때가 되면 떨어진다")
-local c = Rune.baitDrop(q, st, B.every[1], 200, 160)
-expect(not Rune.baitPick(q, st, B.every[1] + 1, c.id, 260, 160), "멀면 줍지 못한다")
-expect(Rune.baitPick(q, st, B.every[1] + 1, c.id, 205, 160), "닿으면 줍는다")
-eq(#st.got, 1, "주운 것을 센다")
--- 놓치기만 하는 사람(매크로): 한 시간 안에 mid · high
-local bot = Rune.newPlayer()
-local bs = Rune.newStat()
-local tt = 10000
-for i = 1, B.high do
-	tt += B.every[1]
-	Rune.baitDrop(bot, bs, tt, 0, 0)
-	eq(Rune.baitTick(bot, bs, tt + B.life + 1, true, fixed), "miss", "줍지 않으면 놓침 " .. i)
-end
-eq(Rune.baitLevel(bs, tt + B.life + 1), "high", "한 시간 동안 하나도 줍지 않고 " .. B.high .. "번 놓치면 high")
-local some = Rune.newStat()
-for i = 1, B.mid do
-	table.insert(some.missed, tt)
-end
-eq(Rune.baitLevel(some, tt), "mid", B.mid .. "번이면 mid")
-table.insert(some.got, tt)
-eq(Rune.baitLevel(some, tt), nil, "하나라도 주웠으면 의심하지 않는다")
--- 매크로 확인의 의심에 들어간다
-local ms = Macro.new(tt, nil)
-ms.bait = bs
-eq(Macro.level(ms, tt + B.life + 1, true), "low", "별똥별을 줍지 않아도 매크로 확인은 잦아지지 않는다(2026-11-17 사용자 \"정확히 매크로 쓴사람한테만 그 제재가 들어가야하는건데\" — 확인이 잦아지는 것은 확정으로만)")
-local g, shown = Rune.baitCounts(st, B.every[1] + 2)
-expect(g == 1 and shown == 1, "관리 창의 「별똥별 1/1」")
-
--- ⑦ 서버(modules/runeGuard.luau) — 사람마다 자기 룬(2026-11-16 사용자: "룬을 쓰고 다시 게임을 껐다 키거나, 채널을 변경하거나 이러면 15분 제한을 회피하면서 룬을 연속적으로 사용한다거나
---  패널티를 회피한다거나 패널티가 없는사람이 패널티가 옮아버린다거나 룬 관련 모든 문제를 확인하고 정상화 시켜야해"):
---  ⓐ 내 룬은 나에게만 ⓑ 남의 룬 곁에서 사냥해도 옮지 않는다 ⓒ 남의 룬은 풀 수 없다 ⓓ 두면 저주(사냥터에서만 깎는다) ⓔ 채널 · 맵을 옮겨도 ⓕ 다시 접속해도 ⓖ 캐릭터를 바꿔도 남는다
---  ⓗ 남이 제 룬을 풀어도 내 저주는 그대로 ⓘ 풀면 그 자리에서 계정에 남는다(풀자마자 나가도) ⓙ 연달아 쓸 수 없다(채널 · 다시 접속 · 캐릭터 바꾸기) ⓚ 옛 저장 ⓛ 관리자가 풀어 준다 ⓜ 화면이 묻는다
-do
-	local fired = {}
-	MOCK("ReplicatedStorage/shared/lune/net/net", {
-		FireClient = function(name, player, v)
-			table.insert(fired, { name = name, player = player, v = v })
-		end,
-		OnServer = function() end,
-	})
-	local RG = req("ServerScriptService/server/lune/modules/runeGuard")
-	RG.bind({ roomOf = function()
-		return nil
-	end })
-	local A, Bm, TOWN = "r1a1", "r1a3", "town" -- (사냥터 둘 · 마을)
-	local function now0()
-		return 1700000000 + math.floor(clock.now) -- (서버의 모듈이 보는 시계 — mock.luau osMock)
-	end
-	-- 접속 하나: 계정의 매크로 기록(saved — 계정에 남는 표) · 캐릭터 하나. open = 매크로 기록을 이미 열었나(들어온 첫 1초에는 아직 없다)
-	local function sess(id, saved, open)
-		local hero = Hero.new(id, "axion")
-		hero.level = 30
-		local x = { player = { UserId = id }, scene = A, hero = hero, acct = { macro = saved } }
-		if open ~= false then
-			x.macro = Macro.new(now0(), saved)
-		end
-		RG.tick(x, x.scene) -- (들어와 첫 1초의 일)
-		return x
-	end
-	-- 그 사람이 sec초 사냥한다(1초마다 잡는다) / 서 있기만 한다
-	local function hunt(x, sec)
-		for _ = 1, sec do
-			table.insert(x.macro.kills, now0())
-			clock.now += 1
-			RG.tick(x, x.scene)
-		end
-	end
-	local function stand(x, sec)
-		for _ = 1, sec do
-			clock.now += 1
-			RG.tick(x, x.scene)
-		end
-	end
-	local function move(x, key)
-		x.scene = key
-		RG.onScene(x, key)
-	end
-	-- 그 사람에게 마지막으로 보낸 내 룬의 모습 · mark 뒤로 룬이 보인 적이 있나
-	local function lastView(x)
-		for i = #fired, 1, -1 do
-			if fired[i].name == "RuneMap" and fired[i].player == x.player then
-				return fired[i].v
-			end
-		end
-		return nil
-	end
-	local function sawRune(x, mark)
-		for i = (mark or 0) + 1, #fired do
-			local f = fired[i]
-			if f.name == "RuneMap" and f.player == x.player and f.v and f.v.rune then
-				return true
-			end
-		end
-		return false
-	end
-	local function solve(x)
-		local r = x.rune.mine
-		if not r then
-			return "no-rune"
-		end
-		x.hero.x, x.hero.y = r.x, r.y
-		local ok = RG.onRemote(x, "start")
-		if not ok or not ok.arrows then
-			return "start:" .. tostring(ok and ok.why)
-		end
-		local res = RG.onRemote(x, "answer", ok.arrows)
-		return res and res.result
-	end
-
-	local savedA, savedB = Macro.newSaved(), Macro.newSaved()
-	local sa, sb = sess(71, savedA), sess(72, savedB)
-	-- ⓐ A가 15분 사냥 → A의 룬이 A에게만
-	hunt(sa, R.own - 1)
-	expect(not sawRune(sa, 0) and sa.rune.mine == nil, "15분이 되기 전에는 룬이 없다")
-	hunt(sa, 1)
-	expect(sa.rune.mine ~= nil and sa.rune.mine.key == A and sawRune(sa, 0), "15분 사냥하면 내 룬이 내가 선 맵에 나온다")
-	expect(not sawRune(sb, 0), "같은 맵의 다른 사람에게는 보내지 않는다(나에게만 보인다)")
-	eq(sa.hero.curse, nil, "막 나왔을 때는 저주가 없다")
-	-- ⓑ B가 A의 룬 곁(같은 맵)에서 10분 사냥: B에게는 아무 일도 없다 — 옮지 않는다
-	hunt(sb, 600)
-	eq(sb.hero.curse, nil, "남의 룬이 나와 있는 맵에서 10분 사냥: 저주 없음(옮지 않는다)")
-	eq(RG.stage(sb), 0, "남의 룬 곁의 사람: 저주 단계 0")
-	expect(math.abs(savedB.rn.h - 600) <= 2, "B의 시계는 B가 사냥한 초뿐(600 — " .. tostring(savedB.rn.h) .. ")")
-	expect(sb.rune.mine == nil and not sawRune(sb, 0), "B에게는 룬이 없다(아직 15분이 아니다)")
-	local mark = #fired
-	move(sb, Bm)
-	hunt(sb, 60)
-	expect(not sawRune(sb, mark), "B가 다른 맵으로 가도 그 맵에 룬이 놓이지 않는다(전에는 남의 룬 곁의 초를 지닌 사람이 가는 맵마다 룬이 놓여 번졌다)")
-	eq(sb.hero.curse, nil, "다른 맵에서도 저주 없음")
-	-- ⓒ B는 A의 룬을 풀 수 없다(그 자리에 서도)
-	move(sb, A)
-	sb.hero.x, sb.hero.y = sa.rune.mine.x, sa.rune.mine.y
-	local rb = RG.onRemote(sb, "start")
-	expect(rb and rb.arrows == nil and rb.why == "none", "남의 룬 자리에 서서 ↑: 풀 것이 없다")
-	-- ⓓ A가 제 룬을 두고 5분 더 사냥 → 저주 1단계(사냥터에서만 깎는다)
-	stand(sa, 400)
-	eq(RG.stage(sa), 0, "잡지 않고 서 있기만 하면 시계가 흐르지 않는다")
-	hunt(sa, R.curse.after)
-	eq(RG.stage(sa), 1, "내 룬을 두고 5분 사냥하면 저주 1단계")
-	eq(sa.hero.curse, R.curse.cut[1], "사냥터에서 50% 덜")
-	eq(lastView(sa).curse, 1, "화면에 내 저주의 단계를 알린다")
-	hunt(sa, R.curse.every)
-	eq(sa.hero.curse, R.curse.cut[2], "5분 더: 2단계")
-	move(sa, TOWN)
-	stand(sa, 1)
-	eq(sa.hero.curse, nil, "마을에서는 깎지 않는다")
-	eq(RG.stage(sa), 2, "마을에서도 저주는 붙어 있다")
-	eq(sa.rune.mine, nil, "마을에는 룬이 없다")
-	-- ⓔ 채널 · 맵을 옮겨도 남는다 · 내 룬이 그 방에 바로 다시 놓인다(풀 수 있다)
-	local C2 = A .. "#c2"
-	mark = #fired
-	move(sa, C2)
-	expect(sa.rune.mine ~= nil and sa.rune.mine.key == C2 and sawRune(sa, mark), "채널을 옮기면 그 채널의 방에 내 룬이 바로 놓인다(잡지 않아도)")
-	stand(sa, 1)
-	eq(sa.hero.curse, R.curse.cut[2], "채널을 옮겨도 저주가 그대로")
-	move(sa, Bm)
-	stand(sa, 1)
-	expect(sa.rune.mine ~= nil and sa.rune.mine.key == Bm and sa.hero.curse == R.curse.cut[2], "다른 사냥터로 옮겨도 그대로 · 룬도 따라온다")
-	-- ⓕ 다시 접속(계정 저장 → 불러오기): 남는다 — 매크로 기록을 열기 전(들어온 첫 1초)에도 계정에서 바로 읽는다
-	local savedA2 = Macro.unpack(Macro.pack(savedA))
-	eq(savedA2.rn.v, 2, "저장했다 읽어도 새 꼴(v = 2)")
-	local sa2 = sess(71, savedA2, false)
-	sa2.hero = Hero.unpack(71, Hero.pack(sa.hero))
-	mark = #fired
-	move(sa2, Bm)
-	eq(lastView(sa2).curse, 2, "다시 들어온 첫 알림에 저주 2단계(매크로 기록을 열기 전에도)")
-	expect(sawRune(sa2, mark), "다시 들어오자마자 내 룬이 그 맵에 놓인다")
-	sa2.macro = Macro.new(now0(), savedA2)
-	stand(sa2, 1)
-	eq(sa2.hero.curse, R.curse.cut[2], "다시 접속해도 저주가 그대로(껐다 켜서 피할 수 없다)")
-	-- ⓖ 캐릭터를 바꿔도 남는다(저주는 계정의 것 — 전에는 캐릭터에 적혀 다른 캐릭터로 들어가면 없었다)
-	local other = Hero.new(71, "riven")
-	other.level = 30
-	sa2.hero = other
-	stand(sa2, 1)
-	eq(sa2.hero.curse, R.curse.cut[2], "다른 캐릭터로 들어가도 저주가 그대로")
-	-- ⓗ 같은 맵의 다른 사람(B)이 제 룬을 풀어도 내 저주는 그대로(전에는 그 맵에 서 있으면 같이 풀렸다)
-	move(sb, Bm)
-	hunt(sb, R.own) -- (B도 15분을 채워 제 룬이 나온다)
-	expect(sb.rune.mine ~= nil, "B의 룬이 나왔다")
-	eq(solve(sb), "done", "B가 제 룬을 해방")
-	stand(sa2, 1)
-	eq(sa2.hero.curse, R.curse.cut[2], "곁의 사람이 제 룬을 풀어도 내 저주는 그대로(제 손으로 풀어야)")
-	expect(sa2.rune.mine ~= nil, "내 룬도 그대로 있다")
-	-- ⓘ 해방: 시계 0 · 저주 풀림 · 힘 · 쿨 — 그 자리에서 계정에 남는다(다음 1초를 기다리지 않는다)
-	eq(solve(sa2), "done", "내 룬을 해방")
-	eq(sa2.hero.curse, nil, "저주가 풀린다")
-	eq(sa2.hero.runeXp, 1 + R.buff.xp, "경험치 +100%")
-	expect(savedA2.rn.h == 0 and savedA2.rn.c == now0() + R.cooldown and savedA2.rn.b == now0() + R.buff.time, "풀자마자 계정에 적힌다(시계 0 · 쿨 · 힘) — 풀고 바로 나가도 남는다")
-	local v = lastView(sa2)
-	expect(v.rune == nil and v.curse == 0 and v.buffLeft == R.buff.time, "화면: 룬 없음 · 저주 0 · 힘 3분")
-	-- ⓙ 연달아 쓸 수 없다: 풀자마자 나갔다 들어와도 · 채널을 옮겨도 · 캐릭터를 바꿔도 다음 룬은 15분 사냥한 뒤 — 30분 사냥하며 1분마다 채널을 바꾸고 5분마다 다시 접속해도 두 번뿐
-	local saved3 = Macro.unpack(Macro.pack(savedA2))
-	local s3 = sess(71, saved3, false)
-	move(s3, A)
-	local r3 = RG.onRemote(s3, "start")
-	expect(r3 and r3.arrows == nil and r3.why == "none", "풀고 바로 다시 들어와도 풀 룬이 없다")
-	expect(lastView(s3).buffLeft > 0 and lastView(s3).cdLeft > 0, "다시 들어온 첫 알림에 힘 · 쿨이 그대로(전에는 첫 1초 동안 0)")
-	s3.macro = Macro.new(now0(), saved3)
-	local solved = 0
-	for minute = 1, 30 do
-		move(s3, if minute % 2 == 0 then A .. "#c" .. (2 + minute % 3) else Bm) -- 채널 · 맵을 바꾼다
-		if minute % 5 == 0 then -- 다시 접속 · 다른 캐릭터
-			saved3 = Macro.unpack(Macro.pack(saved3))
-			local scene = s3.scene
-			s3 = sess(71, saved3)
-			s3.hero = Hero.new(71, if minute % 10 == 0 then "axion" else "reaper")
-			s3.hero.level = 30
-			move(s3, scene)
-		end
-		hunt(s3, 60)
-		if s3.rune.mine and solve(s3) == "done" then
-			solved += 1
-		end
-	end
-	eq(solved, 2, "30분 사냥(채널 · 다시 접속 · 캐릭터를 계속 바꾼다): 룬은 15분에 한 번 — 두 번")
-	-- ⓚ 옛 저장: 사람마다 자기 룬이 되기 전의 시계(v 없음)는 한 번만 「룬이 나올 때」까지로(저주 0에서 다시) · 캐릭터에 적힌 옛 저주 초는 읽지 않는다
-	local oldSaved = Macro.unpack({ rn = { c = 0, g = 0, b = 0, h = 5000 } })
-	local so = sess(81, oldSaved)
-	move(so, A)
-	eq(RG.stage(so), 0, "옛 저장의 큰 시계: 바꾼 날 저주 0에서 다시")
-	expect(so.rune.mine ~= nil, "룬은 바로 나와 있다(15분을 넘겼다)")
-	hunt(so, R.curse.after)
-	eq(RG.stage(so), 1, "그 룬을 두고 5분 사냥하면 그때부터 저주")
-	local old = Hero.pack(Hero.new(75, "axion"))
-	old.runeCurse = { s = 3, n = 1500, map = A }
-	eq(Hero.unpack(75, old).runeCurse, nil, "캐릭터에 적힌 옛 저주 초는 읽지 않는다")
-	-- ⓛ 관리자가 풀어 준다(관리 창 — adminCmd uncurse): 시계 0
-	expect(RG.uncurse(so) == true, "걸려 있던 저주를 풀었다")
-	eq(oldSaved.rn.h, 0, "푼 그 자리에서 계정의 시계 0")
-	stand(so, 1)
-	expect(RG.stage(so) == 0 and so.hero.curse == nil and so.rune.mine == nil and oldSaved.rn.h <= 2, "풀린 뒤: 저주 0 · 룬 없음 · 시계 0(계정에)")
-	expect(RG.uncurse(so) == false, "걸려 있지 않으면 false")
-	-- ⓜ 화면이 맵을 다 그린 뒤 묻는다("view" — 맵을 옮길 때 먼저 받은 것이 지워져 룬이 보이지 않던 것)
-	so.rune.h = R.own
-	move(so, Bm)
-	local vv = RG.onRemote(so, "view")
-	expect(vv and vv.rune ~= nil and vv.rune.x == so.rune.mine.x and vv.why == nil, "물으면 지금 선 맵의 내 룬을 돌려준다")
-	move(so, TOWN)
-	eq(RG.onRemote(so, "view").rune, nil, "마을에서는 없다")
-end
-
-end)
-runTest('13_lune_world', function()
--- 「달의 계승자」 — 서버의 세계(server/lune/modules/world.luau): 들어오기 · 자리 보고 · 문 · 기술(구간과 이어 누르기) · 보상 · 줍기 · 물약 · 쓰러졌다 일어나기
-req("ReplicatedStorage/shared/lune/sim/channel").DATA.fill = 1e9 -- (이 시험은 채널을 보지 않는다 — 사람이 많아도 모두 채널 1: 채널은 시험 156 · 2026-11-12)
-local N = req("ReplicatedStorage/shared/lune/config/numbers")
-local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
-COMBAT.rules.critChance = 0 -- 치명타는 따로 본다(22_lune_passives.luau의 치명타 검사) — 이 파일은 치명타 없이 피해를 그대로 잰다
-local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-local Room = req("ReplicatedStorage/shared/lune/sim/room") -- (사냥터인가 — 잠수 방지 날파리의 자리)
-local packets = req("ReplicatedStorage/shared/lune/net/packets")
-local RULES = COMBAT.rules
-local TICK = 1 / 20
-
--- ---- 가짜 네트워크 · 서비스 ----
-local sent = {}
-local handlers = {}
-MOCK("ReplicatedStorage/shared/lune/net/net", {
-	FireClient = function(name, player, ...)
-		expect(packets[name] ~= nil and packets[name].Direction == "ServerToClient", "정의된 서버→클라 패킷 " .. tostring(name))
-		table.insert(sent, { name = name, player = player, args = { ... } })
-	end,
-	OnServer = function(name, fn)
-		expect(packets[name] ~= nil and packets[name].Direction == "ClientToServer", "정의된 클라→서버 패킷 " .. tostring(name))
-		handlers[name] = fn
-	end,
-})
-local function signal()
-	return { Connect = function() end }
-end
-SERVICE("Players", { PlayerAdded = signal(), PlayerRemoving = signal(), GetPlayers = function() return {} end })
-SERVICE("RunService", { Heartbeat = signal() })
--- 가짜 저장소: 읽고 쓴 것을 적어 둔다. disk = 계정들 · oldDisk = 계정이 생기기 전의 저장(캐릭터 하나) · nameBook = 이름 장부(이름 → 가진 사람)
-local disk = {}
-local oldDisk = {}
-local nameBook = {}
-local rankDisk, rankInfo = {}, {} -- 명예의 전당: [판][열쇠] = 점수 · [열쇠] = { name, class }
-local saves = 0
-MOCK("ServerScriptService/server/lune/modules/store", {
-	loadAccount = function(userId) return disk[userId] end,
-	saveAccount = function(userId, data) disk[userId] = data; saves += 1; return true end,
-	loadOld = function(userId) return oldDisk[userId] end,
-	nameOwner = function(key) return nameBook[key] end,
-	claimName = function(key, userId)
-		if nameBook[key] ~= nil and nameBook[key] ~= userId then
-			return false
-		end
-		nameBook[key] = userId
-		return true
-	end,
-	freeName = function(key, userId)
-		if nameBook[key] == userId then
-			nameBook[key] = nil
-		end
-	end,
-	rankSet = function(board, key, score) rankDisk[board] = rankDisk[board] or {}; rankDisk[board][key] = score end,
-	rankRaise = function(board, key, score) local d = rankDisk[board]; if d and d[key] and d[key] < score then d[key] = score end end,
-	rankRemove = function(board, key) if rankDisk[board] then rankDisk[board][key] = nil end end,
-	rankTop = function(board, n)
-		local rows = {}
-		for key, score in rankDisk[board] or {} do
-			table.insert(rows, { key = key, score = score })
-		end
-		table.sort(rows, function(a, b) if a.score ~= b.score then return a.score > b.score end return a.key < b.key end)
-		while #rows > n do table.remove(rows) end
-		return rows
-	end,
-	rankInfoSet = function(key, info) rankInfo[key] = info end,
-	rankInfoGet = function(key) return rankInfo[key] end,
-	rankInfoRemove = function(key) rankInfo[key] = nil end,
-	isOffline = function() return false end,
-})
--- 가짜 글 거르기: "욕설"이 든 글은 #으로 가린다(가려진 데가 있는 이름은 지을 수 없다)
-SERVICE("TextService", {
-	FilterStringAsync = function(_, text, _userId)
-		return { GetNonChatStringForBroadcastAsync = function() return (string.gsub(text, "욕설", "##")) end }
-	end,
-})
-local World = req("ServerScriptService/server/lune/modules/world")
-World.start()
-for name, def in packets do
-	if def.Direction == "ClientToServer" then
-		expect(handlers[name] ~= nil, "핸들러가 있는 패킷 " .. name)
-		-- 클라이언트가 보내는 패킷은 인자의 꼴과 보내는 빠르기의 한도가 꼭 있어야 한다(없으면 진짜 서버에서 받는 순간 오류가 난다 — 2026-10-08의 Return)
-		expect(typeof(def.Args) == "table", "인자의 꼴이 있는 패킷 " .. name)
-		expect(typeof(def.RateLimit) == "table" and def.RateLimit.PerSecond > 0 and def.RateLimit.Burst >= 1, "보내는 빠르기의 한도가 있는 패킷 " .. name)
-	end
-end
-
--- 뒤의 검사들이 짧게 쓰는 들어오기: 캐릭터가 있으면 마지막에 하던 캐릭터로 바로 들어가고(Ready), 없으면 만들어서 들어간다(Choose — 이름을 안 주면 "시험<번호>")
---  진짜 차례(고르기 화면 → 중복 확인 → 만들기 → 들어가기)는 아래 「들어오기」에서 패킷 그대로 본다
---  새 캐릭터는 사당 안에서 시작한다(2026-10-10). 뒤의 검사들은 마을의 시작 자리에서 보던 것들이라, 짧은 들어오기는 들어온 뒤 마을의 시작 자리로 옮겨 놓는다(World.jump — 그동안 보낸 것은 지운다)
-local rawReady
-local function toTown(p, r)
-	if r and r.self and r.scene ~= SCENES.start then
-		local n0 = #sent
-		World.wake(p) -- 새 캐릭터는 꿈(튜토리얼 — 2026-10-14)에서 시작한다: 꿈은 마친 것으로 하고
-		World.jump(p, SCENES.start)
-		for i = #sent, n0 + 1, -1 do
-			sent[i] = nil
-		end
-		return (rawReady or handlers.Ready)(p)
-	end
-	return r
-end
-local function enterAgain(p)
-	local r = rawReady(p)
-	if r and r.select then
-		if #r.select.chars == 0 then
-			return { choose = true }
-		end
-		return toTown(p, handlers.Chars(p, "enter", r.select.last or r.select.chars[1].id))
-	end
-	return r
-end
-local function createAndEnter(p, class, name)
-	local made = handlers.Chars(p, "create", name or ("시험" .. p.UserId), class)
-	if not made or not made.ok then
-		return nil
-	end
-	return toTown(p, handlers.Chars(p, "enter", made.id))
-end
-
-local function got(name, player)
-	local out = {}
-	for _, e in sent do
-		if e.name == name and (player == nil or e.player == player) then
-			table.insert(out, e)
-		end
-	end
-	return out
-end
-local function run(seconds)
-	for _ = 1, math.floor(seconds / TICK + 0.5) do
-		World.tick(TICK)
-	end
-end
--- 대지 강타를 화면이 하듯 쓴다: 첫 구간(도끼를 치켜든다 — 힘을 모으는 구간)을 보내고, 그 구간이 끝나면(hold초 더 누르고 있다가) 둘째 구간(내려찍기)을 보낸다.
---  힘을 모으는 구간의 다음 구간은 서버가 저절로 잇지 않는다 — 키를 뗄 때 화면이 보낸다(누르고 있던 시간으로 모은 단계를 서버가 셈한다)
-local function castSlam(p, x, y, dir, hold)
-	handlers.Skill(p, "ax_slam", 1, x, y, dir)
-	run(COMBAT.skills.ax_slam.segs[1].time + (hold or 0))
-	handlers.Skill(p, "ax_slam", 2, x, y, dir)
-end
-
--- 가짜 플레이어: 진짜 Player처럼 없는 값을 읽으면 오류가 난다(서버 코드가 Player에 없는 값을 읽는 실수를 여기서 잡는다)
-local function person(t)
-	t.DisplayName = t.DisplayName or t.Name
-	t.attrs = {}
-	t.SetAttribute = function(self, key, value)
-		self.attrs[key] = value
-	end
-	return setmetatable(t, {
-		__index = function(_, key)
-			error(("%s is not a valid member of Player"):format(tostring(key)), 2)
-		end,
-	})
-end
-
--- 맵의 차례를 따라 그 장면까지 간다(문 앞으로 옮겨 놓고 지나간다). 마지막으로 지난 문의 결과를 돌려준다
-local function routeNext(from, target)
-	local prev, queue = { [from] = from }, { from }
-	while #queue > 0 do
-		local cur = table.remove(queue, 1)
-		if cur == target then
-			while prev[cur] ~= from do
-				cur = prev[cur]
-			end
-			return cur
-		end
-		for _, portal in SCENES.scenes[cur].portals do
-			if not prev[portal.to] and SCENES.scenes[portal.to] then -- (개인 연무장의 나가는 문 @home은 장면이 아니다 — 2026-10-26)
-				prev[portal.to] = cur
-				table.insert(queue, portal.to)
-			end
-		end
-	end
-	return nil
-end
--- 주민을 찾는 차례: 같은 주민이 여러 장면에 있다(반달 = 잡화점 안 · 고갯마루 주막 / 샛별 = 마을 · 갈림목 쉼터들).
---  건물 안(in_) → 마을 → 나머지는 이름 차례 — 늘 같은 곳을 고른다
-local NPC_ORDER = {}
-for key in SCENES.scenes do
-	table.insert(NPC_ORDER, key)
-end
-table.sort(NPC_ORDER, function(a, b)
-	local function rank(k)
-		return if k:sub(1, 3) == "in_" then 0 elseif k == "town" then 1 else 2
-	end
-	if rank(a) ~= rank(b) then
-		return rank(a) < rank(b)
-	end
-	return a < b
-end)
-local function goTo(player, target)
-	local trip = nil
-	for _ = 1, 32 do
-		local ss = World.session(player)
-		if ss.scene == target then
-			break
-		end
-		local hop = routeNext(ss.scene, target)
-		for _, portal in SCENES.scenes[ss.scene].portals do
-			if portal.to == hop then
-				ss.trust, ss.stale = true, nil
-				handlers.Move(player, portal.x, portal.y, 1)
-			end
-		end
-		trip = handlers.Travel(player, hop)
-		if not trip then
-			return nil
-		end
-	end
-	return trip
-end
-
--- ---- 1) 들어오기 ----
-local p1 = person({ UserId = 101, Name = "계승자1" })
-local p2 = person({ UserId = 102, Name = "계승자2" })
--- 처음 온 사람은 캐릭터가 없다 — 캐릭터 고르기 화면에서 만들어야 한다
-local empty = handlers.Ready(p1)
-expect(empty ~= nil and empty.select ~= nil and #empty.select.chars == 0, "처음 온 사람은 빈 캐릭터 고르기 화면을 받는다")
-expect(empty.select.max >= 5, "만들 수 있는 캐릭터의 수가 온다 " .. tostring(empty.select.max))
-handlers.Move(p1, 10, 10, 1)
-handlers.Skill(p1, "ax_slam", 1, 0, 0, 1)
-handlers.Potion(p1)
-eq(handlers.Travel(p1, "hunt"), nil, "캐릭터가 없으면 아무것도 못 한다")
-eq(handlers.Chars(p1, "enter", 1), nil, "없는 캐릭터로는 들어갈 수 없다")
--- 이름: 꼴 · 글 거르기 · 중복 확인
-eq(handlers.Chars(p1, "check", "달").ok, false, "한 글자 이름은 안 된다")
-eq(handlers.Chars(p1, "check", "달빛 검").ok, false, "띄어쓰기가 든 이름은 안 된다")
-eq(handlers.Chars(p1, "check", "일이삼사오육칠").ok, false, "한글 일곱 자는 길다")
-eq(handlers.Chars(p1, "check", "욕설쟁이").ok, false, "글 거르기에 걸린 이름은 안 된다")
-eq(handlers.Chars(p1, "check", "운영자").ok, false, "운영하는 사람인 척하는 이름은 안 된다")
-eq(handlers.Chars(p1, "check", "달빛도끼").ok, true, "지을 수 있는 이름")
-expect(nameBook["달빛도끼"] == nil, "확인만으로는 이름을 갖지 않는다")
-eq(handlers.Chars(p1, "create", "달빛도끼", "wizard").ok, false, "없는 직업으로는 만들 수 없다")
-eq(handlers.Chars(p1, "create", "달", "axion").ok, false, "안 되는 이름으로는 만들 수 없다")
-local made = handlers.Chars(p1, "create", "달빛도끼", "axion")
-expect(made ~= nil and made.ok == true and made.id == 1, "캐릭터를 만든다")
-eq(#made.select.chars, 1, "고르기 화면에 캐릭터가 하나 생겼다")
-eq(made.select.chars[1].name, "달빛도끼", "지은 이름 그대로")
-eq(made.select.chars[1].class, "axion", "고른 직업")
-eq(made.select.chars[1].level, 1, "Lv.1")
-eq(nameBook["달빛도끼"], p1.UserId, "이름 장부에 내 이름으로 적혔다")
-expect(disk[p1.UserId] ~= nil and disk[p1.UserId].chars[1].hero.class == "axion", "만들자마자 저장한다")
-eq(World.session(p1).hero, nil, "만들기만 해서는 세계에 서지 않는다")
--- 남이 가진 이름은 지을 수 없다(영문은 대소문자를 가리지 않는다)
-eq(handlers.Ready(p2).select.max, empty.select.max, "둘째 사람도 고르기 화면부터")
-local taken = handlers.Chars(p2, "check", "달빛도끼")
-expect(taken.ok == false and taken.why == "이미 있는 이름입니다", "남이 가진 이름은 중복이다")
-eq(handlers.Chars(p2, "create", "달빛도끼", "mooni").ok, false, "남이 가진 이름으로는 만들 수 없다")
-eq(handlers.Chars(p1, "create", "MoonAxe", "riven").ok, true, "둘째 캐릭터(영문 이름)")
-eq(handlers.Chars(p2, "check", "moonaxe").ok, false, "대소문자만 다른 이름도 중복이다")
-eq(handlers.Chars(p1, "check", "달빛도끼").ok, false, "내 다른 캐릭터의 이름도 중복이다")
--- 삭제: 이름을 똑같이 적어야 지워진다. 지운 이름은 다시 지을 수 있다
-eq(handlers.Chars(p1, "delete", 2, "moonaxe").ok, false, "이름을 다르게 적으면 지워지지 않는다")
-eq(handlers.Chars(p1, "delete", 9, "MoonAxe").ok, false, "없는 캐릭터는 지울 수 없다")
-local gone = handlers.Chars(p1, "delete", 2, "MoonAxe")
-expect(gone.ok == true and #gone.select.chars == 1, "이름을 똑같이 적으면 지워진다")
-eq(#disk[p1.UserId].chars, 1, "지운 것도 바로 저장한다")
-eq(nameBook["moonaxe"], nil, "지운 캐릭터의 이름은 장부에서 빠진다")
-eq(handlers.Chars(p2, "check", "moonaxe").ok, true, "그 이름을 다른 사람이 지을 수 있다")
--- 들어가기
-local first = handlers.Chars(p1, "enter", 1)
-expect(first ~= nil and first.self.class == "axion", "캐릭터를 골라 들어간다")
--- 새 캐릭터는 꿈(튜토리얼 「달빛 꿈」 — 2026-10-14)에서 시작하고, 꿈에서 깨면 사당 안(첫 퀘스트를 주는 사제의 방)의 문 앞이다 — 뒤의 검사는 마을의 시작 자리에서 본다
-eq(SCENES.base(first.scene), "dream", "새 캐릭터는 꿈(튜토리얼)에서 시작한다") -- (꿈은 사람마다 따로 된 방 — dream#번호 · 2026-10-21)
-expect(first.self.tut and first.self.tut.step == 1 and not first.self.tut.done, "튜토리얼의 첫 미션부터")
-expect(first.self.tutSkip ~= true, "처음 하는 계정은 꿈을 건너뛸 수 없다")
-World.wake(p1)
-first = handlers.Ready(p1)
-eq(first.scene, "in_shrine", "꿈에서 깨면 사당 안이다")
-eq(first.x, SCENES.scenes.in_shrine.spawn.x, "사당의 문 앞")
-expect((first.quests or {}).r1m1 == nil, "첫 퀘스트 「첫 기술」도 저절로 받지 않는다(사제에게 말을 걸어 받는다 — 2026-10-11)")
-do
-	local near = false
-	for _, n in SCENES.scenes.in_shrine.npcs do
-		near = near or n.id == "master"
-	end
-	expect(near, "그 방에 첫 퀘스트를 돌려받는 사제가 있다")
-end
-first = toTown(p1, first)
-eq(first.name, "달빛도끼", "내 이름은 지은 이름이다(Roblox의 이름이 아니다)")
-eq(p1.attrs.LuneName, "달빛도끼", "다른 사람의 화면(채팅)에 쓰일 이름을 적어 둔다")
-eq(handlers.Chars(p1, "create", "하나더", "riven"), nil, "세계에 있는 동안에는 캐릭터를 만들 수 없다")
-eq(handlers.Chars(p1, "delete", 1, "달빛도끼"), nil, "세계에 있는 동안에는 캐릭터를 지울 수 없다")
-eq(disk[p1.UserId].last, false, "들어간 것은 다음 저장 때 적힌다")
-eq(handlers.Ready(p1).self.class, "axion", "들어간 뒤에 다시 물으면 그 캐릭터를 준다")
--- 뒤의 검사들은 짧은 들어오기를 쓴다
-rawReady = handlers.Ready
-handlers.Ready = enterAgain
-handlers.Choose = createAndEnter
-eq(first.scene, SCENES.start, "처음 장면은 마을")
-eq(first.self.level, 1, "Lv.1")
-eq(first.self.hp, N.hpOf("axion", 1), "체력")
-eq(first.self.potions, RULES.startPotions, "처음 물약")
-eq(#first.room.mobs, 0, "마을에는 졸개가 없다")
-local s1 = World.session(p1)
-eq(s1.hero.x, SCENES.scenes.town.spawn.x, "시작 자리")
-
--- ---- 2) 자리 보고와 문 ----
-handlers.Move(p1, s1.hero.x + 10, s1.hero.y, 1)
-eq(s1.hero.x, SCENES.scenes.town.spawn.x + 10, "자리를 받아 적는다")
-handlers.Move(p1, s1.hero.x + 500, s1.hero.y, 1)
-eq(s1.hero.x, SCENES.scenes.town.spawn.x + 10, "순간이동은 믿지 않는다")
-handlers.Move(p1, -50, 0, 1)
-eq(s1.hero.x, SCENES.scenes.town.spawn.x + 10, "맵 밖은 받지 않는다")
--- 그 맵의 시작 자리로 온 것은 멀어도 받는다(맵 아래로 떨어지면 화면이 시작 자리로 돌려놓는다 — 이것을 막으면 그 뒤로 서버가 아는 자리와 영영 어긋난다.
---  사용자 2026-10-07: "가시맞고 돌아간다음에 몬스터랑 전투도안되고 고장나네요" — 가시의 되돌리기는 없앴고, 같은 고장이 다시 나지 않게 이 길을 열어 두었다)
-do
-	local spawn = SCENES.scenes.town.spawn
-	handlers.Move(p1, spawn.x + 300, spawn.y, 1)
-	eq(s1.hero.x, spawn.x + 10, "먼 곳으로의 순간이동은 여전히 믿지 않는다")
-	local far = World.session(p1)
-	local town = SCENES.scenes.town
-	far.hero.x = spawn.x + 300 -- 서버가 아는 자리가 먼 곳일 때
-	run(1)
-	handlers.Move(p1, spawn.x, spawn.y, 1)
-	eq(s1.hero.x, spawn.x + 300, "바닥이 뚫린 곳이 없는 맵(마을)에서는 먼 곳에서 시작 자리로 온 것을 받지 않는다(2026-10-18 검토 — 보스의 패턴을 그렇게 피했다)")
-	far.hero.x = spawn.x -- (떨어져 돌아오는 것은 바닥이 뚫린 사냥터에서 본다 — 아래 「멀리 간 자리」)
-	handlers.Move(p1, spawn.x, spawn.y, 1)
-	eq(s1.hero.x, spawn.x, "시작 자리 곁의 보고는 받는다")
-	handlers.Move(p1, spawn.x + 10, spawn.y, 1)
-	eq(s1.hero.x, spawn.x + 10, "그 뒤의 자리 보고도 받는다(어긋나지 않는다)")
-end
--- 문에서 먼 곳에서는 못 간다
-handlers.Move(p1, s1.hero.x + 80, s1.hero.y, 1)
-handlers.Move(p1, s1.hero.x + 80, s1.hero.y, 1)
-eq(handlers.Travel(p1, "hunt"), nil, "문 앞이 아니면 못 간다")
-eq(handlers.Travel(p1, "nowhere"), nil, "없는 장면으로는 못 간다")
--- 문 앞으로 걸어가서 간다
-local gate = SCENES.scenes.town.portals[1]
-while math.abs(s1.hero.x - gate.x) > 10 do
-	s1.trust = true -- (시간을 흘리지 않고 걷는다 — 이동 몫을 셈하지 않게)
-	handlers.Move(p1, s1.hero.x + math.clamp(gate.x - s1.hero.x, -60, 60), gate.y, 1)
-end
-local trip = handlers.Travel(p1, gate.to)
-expect(trip ~= nil and trip.scene == gate.to, "문으로 다음 맵(마을 어귀)에 간다")
-eq(s1.scene, gate.to, "서버가 아는 장면이 바뀐다")
--- 졸개 목록 = 장면의 졸개 + 사냥터면 잠수 방지 날파리의 자리(2026-10-28 — 목록 끝)
-local function mobsOf(key: string): number
-	return #SCENES.scenes[key].mobs + (if Room.huntRoom(SCENES.scenes[key]) then COMBAT.afk.slots else 0)
-end
-eq(#trip.room.mobs, mobsOf(gate.to), "그 맵의 졸개 목록을 받는다")
-eq(handlers.Travel(p1, "hunt"), nil, "들어온 문 앞에서는 건너편 문으로 못 간다")
-trip = goTo(p1, "hunt")
-expect(trip ~= nil and trip.scene == "hunt", "마을 어귀를 지나 사냥터에 간다")
-eq(s1.scene, "hunt", "사냥터에 왔다")
-eq(#trip.room.mobs, mobsOf("hunt"), "사냥터의 졸개 목록을 받는다")
-local back = SCENES.scenes.hunt.portals[1]
-eq(trip.x, back.x, "마을로 가는 문 앞에 선다")
-
--- ---- 2-1) 건물의 문: 마을의 문 앞에서 그 건물의 실내로, 실내의 문 앞에서 들어갔던 그 문 앞으로 ----
-do
-	expect(goTo(p1, SCENES.start) ~= nil, "마을로 돌아온다")
-	local town = SCENES.scenes[SCENES.start]
-	local doors = 0
-	for _, door in town.portals do
-		local inside = SCENES.scenes[door.to]
-		if inside.indoor and not inside.dojo then -- (개인 연무장은 따로 본다 — 시험 91: 몬스터가 있고 · 그 사람만의 방 · 나가는 문 = 들어온 마을)
-			doors += 1
-			eq(handlers.Travel(p1, door.to), nil, "문 앞이 아니면 못 들어간다 " .. door.to)
-			s1.trust, s1.stale = true, nil
-			handlers.Move(p1, door.x, door.y, 1)
-			local into = handlers.Travel(p1, door.to)
-			expect(into ~= nil and into.scene == door.to, "문 앞에서 들어간다 " .. door.to)
-			local exit = inside.portals[1]
-			expect(into.x == exit.x and into.y == exit.y, "들어가면 나가는 문 앞에 선다 " .. door.to)
-			eq(#into.room.mobs, 0, "실내에는 졸개가 없다 " .. door.to)
-			eq(s1.scene, door.to, "서버가 아는 장면이 바뀐다 " .. door.to)
-			local out = handlers.Travel(p1, SCENES.start)
-			expect(out ~= nil and out.scene == SCENES.start, "나가는 문으로 마을에 나온다 " .. door.to)
-			expect(out.x == door.x and out.y == door.y, ("들어갔던 그 문 앞으로 나온다 %s (%d, %d)"):format(door.to, out.x, out.y))
-		end
-	end
-	expect(doors >= 5, "들어갈 수 있는 건물이 다섯")
-	expect(goTo(p1, "hunt") ~= nil, "다시 사냥터로")
-	eq(s1.scene, "hunt", "사냥터에 왔다(다음 검사를 위해)")
-end
-
--- ---- 3) 졸개의 모습이 온다 ----
-table.clear(sent)
-run(1)
-local snaps = got("Snap", p1)
-expect(#snaps >= 8 and #snaps <= 12, "1초에 열 번쯤 온다 " .. #snaps)
-eq(snaps[1].args[1], "hunt", "어느 장면의 것인지")
-eq(#snaps[1].args[2], mobsOf("hunt"), "졸개 수만큼")
-
--- ---- 4) 기술 ----
-local room = World.room("hunt")
-local foe = nil
-for _, mob in room.mobs do
-	if mob.kind == "warrior" then
-		foe = mob
-		break
-	end
-end
-run(1) -- 나타나는 동작이 끝날 때까지
--- 졸개 옆으로 간다(순간이동은 안 되므로 걸어서)
-local function walkTo(x, y)
-	local s = World.session(p1)
-	s.trust, s.stale = true, nil
-	handlers.Move(p1, x, y, 1)
-end
-walkTo(foe.x - 20, foe.y)
-local slam = COMBAT.skills.ax_slam
-local combo = COMBAT.skills.ax_combo
-table.clear(sent)
-local hp0 = foe.hp
--- 도끼 내려찍기(2026-10-28 액시온 리마스터 — 예전 삼단 베기): 첫 구간에서 도끼를 젖혀 모으고(키를 떼면) 둘째 구간에서 한 번 내려찍는다
-handlers.Skill(p1, "ax_combo", 1, s1.hero.x, s1.hero.y, 1)
-eq(#got("Hits"), 0, "누르자마자 맞지는 않는다")
-run(combo.segs[1].time + 0.3)
-eq(#got("Hits"), 0, "모으는 동안에는 맞지 않는다")
-handlers.Skill(p1, "ax_combo", 2, s1.hero.x, s1.hero.y, 1)
-run(combo.hits[1].at + 0.06)
-local hits = got("Hits", p1)
-expect(#hits == 1, "떼면 내려찍어 맞는다")
-eq(hits[1].args[1], p1.UserId, "누가 쳤는지")
-expect(foe.hp < hp0, "졸개의 체력이 준다")
-eq(#combo.hits, 1, "도끼 내려찍기는 한 방")
--- 모으는 구간 없이 둘째 구간만은 쓸 수 없다 · 첫 구간이 끝나고 한참 뒤에는 이어지지 않는다
-table.clear(sent)
-run(1)
-handlers.Skill(p1, "ax_combo", 2, s1.hero.x, s1.hero.y, 1)
-run(0.6)
-eq(#got("Hits"), 0, "모으지 않고 내려찍는 구간만 쓸 수는 없다")
-handlers.Skill(p1, "ax_combo", 1, s1.hero.x, s1.hero.y, 1)
-run(combo.segs[1].time + 3)
-handlers.Skill(p1, "ax_combo", 2, s1.hero.x, s1.hero.y, 1)
-run(0.6)
-eq(#got("Hits"), 0, "모으는 구간이 끝나고 한참 뒤에는 이어지지 않는다")
--- 기술 도중에 다른 기술을 시작할 수 없다
-table.clear(sent)
-walkTo(foe.x - 20, foe.y)
-castSlam(p1, s1.hero.x, s1.hero.y, 1)
-handlers.Skill(p1, "ax_combo", 1, s1.hero.x, s1.hero.y, 1)
-run(slam.time + 0.3)
-local total = 0
-for _, e in got("Hits") do
-	total += 1
-end
-expect(total >= 1, "대지 강타가 맞는다")
--- 남의 직업 기술 · 없는 기술 · 이상한 구간은 받지 않는다
-table.clear(sent)
-handlers.Skill(p1, "no_such", 1, 0, 0, 1)
-handlers.Skill(p1, "ax_slam", 9, 0, 0, 1)
-handlers.Skill(p1, "ax_slam", 1.5, 0, 0, 1)
-run(1)
-eq(#got("Hits"), 0, "없는 기술 · 이상한 구간은 버린다")
-
--- ---- 5) 잡으면 경험치 · 달돈, 주우면 내 것 ----
-table.clear(sent)
-local kills = 0
-for _ = 1, 400 do
-	local target = nil
-	for _, mob in room.mobs do
-		if mob.state ~= "dead" and mob.state ~= "gone" and mob.state ~= "spawn" then
-			target = mob
-			break
-		end
-	end
-	if target then
-		walkTo(target.x - 14, target.y)
-		castSlam(p1, s1.hero.x, s1.hero.y, 1)
-	end
-	run(slam.time + 0.15)
-	if not s1.hero.alive then
-		run(RULES.reviveWait + 0.5) -- 쓰러졌으면 마을로 돌아가 일어나 다시 사냥터로
-		handlers.Return(p1)
-		s1.scene = "hunt"
-	end
-	kills = #got("Gain", p1)
-	if kills >= 12 then
-		break
-	end
-end
-expect(kills >= 12, "졸개를 열두 마리 잡는다 " .. kills)
-expect(s1.hero.level >= 2 or s1.hero.xp >= 12 * 10, ("경험치가 쌓인다 — Lv.%d, 경험치 %d"):format(s1.hero.level, s1.hero.xp))
-local adds = got("DropAdd", p1)
-expect(#adds >= 2, "달돈이 떨어진다 " .. #adds)
--- 떨어지는 것은 달돈 말고도 있다(장비 · 달가루 · 재료 · 물약) — 달돈 하나를 골라 줍는 것을 본다
-local drop = nil
-local kinds = {}
-for _, e in adds do
-	local d = e.args[1]
-	kinds[d.kind] = (kinds[d.kind] or 0) + 1
-	if d.kind == "money" and not drop then
-		drop = d
-	end
-	expect(d.kind == "money" or d.kind == "gear" or d.kind == "dust" or d.kind == "goods" or d.kind == "quest", "떨어진 것의 갈래 " .. tostring(d.kind))
-	if d.kind == "goods" then
-		expect(typeof(d.name) == "string" and typeof(d.icon) == "string" and d.amount == 1, "재료 · 물약은 이름과 그림이 실려 온다")
-	end
-end
-expect(drop ~= nil and drop.kind == "money" and drop.amount > 0, "떨어진 것의 짜임")
-table.clear(sent)
-s1.hero.alive = true
-walkTo(drop.x + 300, drop.y)
-handlers.Pickup(p1, drop.id)
-eq(#got("DropGone"), 0, "멀리서는 못 줍는다")
-walkTo(drop.x, drop.y)
-local money0 = s1.hero.money
-handlers.Pickup(p1, drop.id)
-eq(#got("DropGone", p1), 1, "주우면 방 사람들에게 알린다")
-eq(s1.hero.money, money0 + drop.amount, "달돈이 는다")
-expect(#got("Self", p1) >= 1, "내 상태가 다시 온다")
-
--- ---- 6) 물약 ----
-table.clear(sent)
-s1.hero.hp = 1
-s1.hero.invuln = 5 -- 물약을 보는 동안에는 맞지 않게
-local HeroSim = req("ReplicatedStorage/shared/lune/sim/hero")
-local pots = HeroSim.potions(s1.hero)
-run(1.1)
-handlers.Potion(p1)
-expect(s1.hero.hp > 1 and HeroSim.potions(s1.hero) == pots - 1, "물약을 마신다")
-expect(#got("Bag", p1) >= 1, "물약을 마시면 가방이 다시 온다(소비 탭의 수가 준다)")
-local cdNote = nil
-for _, e in got("ItemDone", p1) do
-	if typeof(e.args[1]) == "table" and e.args[1].action == "potion" then
-		cdNote = e.args[1]
-	end
-end
-expect(cdNote ~= nil and cdNote.ok and cdNote.wait == 3, "마시면 다시 마시기까지(3초)를 화면에 알린다 — 물약 칸에 남은 시간이 덮인다")
-handlers.Potion(p1)
-eq(HeroSim.potions(s1.hero), pots - 1, "바로 또 마시지는 못한다")
--- 퀵슬롯의 칸에 놓인 바로 그 물약을 쓴다(이름표를 보낸다) · 없는 것 · 아직 못 쓰는 것은 까닭이 온다
-local POTION_CD = req("ReplicatedStorage/shared/lune/config/numbers").data.BODY.cooldown.field -- (다시 마시기까지 — 2026-10-27 1초 → 3초)
-expect(POTION_CD == 3, "물약은 3초 뒤에 다시 마신다(2026-10-27 사용자 \"포션 너프하고 3초 쿨타임\")")
-run(POTION_CD - 0.5)
-s1.hero.hp = 1
-handlers.Potion(p1, "potion1")
-eq(HeroSim.potions(s1.hero), pots - 1, "3초가 지나기 전에는 또 마시지 못한다")
-run(0.6)
-s1.hero.hp = 1
-handlers.Potion(p1, "potion1")
-eq(HeroSim.potions(s1.hero), pots - 2, "이름표로 고른 물약을 마신다")
-run(1.1)
-s1.hero.hp = 1
-table.clear(sent)
-handlers.Potion(p1, "potion2")
-do
-	local done = got("ItemDone", p1)
-	expect(#done == 1 and done[1].args[1].ok == false and done[1].args[1].why == "가진 물약이 없다", "없는 물약은 못 마신다")
-end
-handlers.Potion(p1, "no_such")
-handlers.Potion(p1, { 1 })
-eq(HeroSim.potions(s1.hero), pots - 2, "이상한 요청에는 물약이 줄지 않는다")
-
--- ---- 7) 쓰러졌다가 마을에서 일어난다 ----
-table.clear(sent)
-s1.hero.invuln = 0
-s1.hero.hp = 1
-walkTo(foe.homeX, foe.y)
-for _ = 1, 400 do
-	World.tick(TICK)
-	if not s1.hero.alive then
-		break
-	end
-end
-expect(not s1.hero.alive, "졸개에게 맞아 쓰러진다")
-expect(#got("Hurt", p1) >= 1, "맞았다는 알림이 온다")
-castSlam(p1, s1.hero.x, s1.hero.y, 1)
-handlers.Move(p1, s1.hero.x + 5, s1.hero.y, 1)
--- 저절로 마을로 가지 않는다: 그 자리에 쓰러져(비석) 있다가, 「마을로 돌아간다」를 눌러야 간다(쓰러진 직후에는 받지 않는다)
-handlers.Return(p1)
-expect(not s1.hero.alive, "쓰러진 직후에는 돌아가지 못한다")
-run(RULES.reviveWait + 0.2)
-expect(not s1.hero.alive and s1.scene == "hunt", "저절로 일어나지 않는다")
-eq(#got("Revive", p1), 0, "아직 일어나지 않았다")
-run(30)
-expect(not s1.hero.alive and s1.scene == "hunt", "오래 지나도 그 자리에 쓰러져 있다")
-handlers.Return(p1)
-expect(s1.hero.alive and s1.hero.hp == s1.hero.maxHp, "일어나면 체력이 다 찬다")
-eq(s1.scene, SCENES.start, "마을에서 일어난다")
-eq(#got("Revive", p1), 1, "일어났다는 알림")
-handlers.Return(p1)
-eq(#got("Revive", p1), 1, "살아 있는 사람의 요청은 버린다")
-
--- ---- 8) 두 사람: 같은 방 사람만 받는다 ----
-handlers.Ready(p2)
-expect(handlers.Choose(p2, "mooni") ~= nil, "둘째 사람은 무니")
-table.clear(sent)
-run(0.5)
-eq(#got("Snap"), 0, "마을에는 졸개가 없어 보낼 것이 없다")
-local s2 = World.session(p2)
-expect(goTo(p2, "hunt") ~= nil, "둘째 사람이 사냥터에 간다")
-table.clear(sent)
-run(0.5)
-expect(#got("Snap", p2) >= 4, "사냥터에 있는 사람은 받는다")
-eq(#got("Snap", p1), 0, "마을에 있는 사람은 사냥터의 것을 받지 않는다")
--- 능력치 · 스킬 요청
-local s2b = World.session(p2)
-s2b.hero.auto = false
-req("ReplicatedStorage/shared/lune/sim/hero").gainXp(s2b.hero, N.xpNeed(1) + N.xpNeed(2)) -- Lv.3: 능력치 10점 · 스킬 포인트 6점
-eq(s2b.hero.ap, 10, "능력치 점수")
-eq(s2b.hero.sp, 6, "스킬 포인트")
-table.clear(sent)
-handlers.StatAdd(p2, "str", 3)
-eq(s2b.hero.stats.str, 3, "능력치를 찍는다")
-handlers.StatAdd(p2, "str", 99)
-eq(s2b.hero.stats.str, 3, "가진 것보다 많이는 안 된다")
-handlers.StatAuto(p2)
-eq(s2b.hero.ap, 0, "자동으로 찍기")
-handlers.SkillUp(p2, "mn_spin")
-eq(s2b.hero.skills.mn_spin, 2, "스킬을 올린다")
-handlers.SkillUp(p2, "ax_slam")
-eq(s2b.hero.sp, 5, "남의 스킬은 안 된다")
--- 한 번에 여러 레벨(2026-11-10 스킬 창의 「한 번에」): 그만큼 · 포인트에서 멈춘다
-handlers.SkillUp(p2, "mn_spin", 3)
-eq(s2b.hero.skills.mn_spin, 5, "한 번에 세 레벨")
-eq(s2b.hero.sp, 2, "포인트도 셋 줄었다")
-handlers.SkillUp(p2, "mn_spin", 99)
-eq(s2b.hero.sp, 0, "포인트보다 많이 적어도 남은 포인트만큼")
-eq(s2b.hero.skills.mn_spin, 7, "남은 둘만 올랐다")
--- 한 번에 여러 레벨 내리기(2026-11-19 사용자 "스킬 한번에 찍는기능 + 는 잘 되는데 -는 적용이 안되네"): 그만큼 · 처음 주는 레벨에서 멈춘다 · 수가 없으면 하나
-handlers.SkillDown(p2, "mn_spin", 3)
-eq(s2b.hero.skills.mn_spin, 4, "한 번에 세 레벨 내린다")
-eq(s2b.hero.sp, 3, "포인트도 셋 돌아왔다")
-handlers.SkillDown(p2, "mn_spin")
-eq(s2b.hero.skills.mn_spin, 3, "수가 없으면 하나")
-handlers.SkillDown(p2, "mn_spin", 99)
-eq(s2b.hero.skills.mn_spin, 1, "처음 주는 레벨에서 멈춘다")
-handlers.SkillUp(p2, "mn_spin", 99)
-eq(s2b.hero.sp, 0, "다시 다 찍는다")
-eq(s2b.hero.skills.mn_spin, 7, "다시 7")
-handlers.SkillAuto(p2)
-eq(s2b.hero.sp, 0, "추천대로 찍기")
-expect(#got("Self", p2) >= 4, "바뀔 때마다 내 상태가 온다")
--- 남의 직업 기술은 쓸 수 없다
-table.clear(sent)
-castSlam(p2, s2b.hero.x, s2b.hero.y, 1)
-run(1.2)
-eq(#got("Hits", p2), 0, "남의 직업 기술은 버린다")
-
--- 나가면 저장하고 지운다 → 다시 들어오면 그대로다
-local lv, money, str = s2b.hero.level, s2b.hero.money, s2b.hero.stats.str
-s2b.hero.money = money + 123
-local before = saves
-World.removePlayer(p2)
-eq(World.session(p2), nil, "나가면 지운다")
-expect(saves > before, "나갈 때 저장한다")
-local again = handlers.Ready(p2)
-expect(again ~= nil and again.self ~= nil, "다시 들어온다")
-eq(again.self.class, "mooni", "직업이 그대로")
-eq(again.self.level, lv, "레벨이 그대로")
-eq(again.self.money, money + 123, "돈이 그대로")
-eq(again.self.stats.str, str, "능력치가 그대로")
-eq(again.self.skills.mn_spin, s2b.hero.skills.mn_spin, "스킬이 그대로")
-eq(again.scene, SCENES.start, "마을에서 시작한다")
--- 확인용 명령은 Studio가 아니면 듣지 않는다(테스트의 가짜 서버는 Studio가 아니다)
-local xpBefore = World.session(p2).hero.xp
-handlers.Debug(p2, "xp", 99999)
-eq(World.session(p2).hero.xp, xpBefore, "실제 서버에서는 확인용 명령이 듣지 않는다")
-handlers.Debug(p2, "reset", 0)
-expect(World.session(p2).hero ~= nil, "캐릭터를 지우지도 않는다")
-
--- 틈틈이 저장: 바뀐 사람만
-local n0 = saves
-World.saveAll(true)
-local n1 = saves
-handlers.StatAuto(p2)
-World.session(p2).hero.ap = 1
-handlers.StatAuto(p2)
-World.saveAll(true)
-expect(saves == n1 + 1, ("바뀐 사람만 저장한다(%d → %d → %d)"):format(n0, n1, saves))
-
--- ---- 물건 다루기(Item): 끼기 · 분해 · 상점 · 강화 · 창고 — 주민 앞에서만 되는 것과 레벨이 되어야 되는 것 ----
-do
-	local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
-	local Items = req("ReplicatedStorage/shared/lune/sim/items")
-	local OPEN = Items.data.OPEN
-	local p3 = person({ UserId = 103, Name = "계승자3" })
-	handlers.Ready(p3)
-	local start = handlers.Choose(p3, "axion")
-	expect(start ~= nil and start.bag ~= nil, "처음 받는 것에 가방이 들어 있다")
-	eq(start.bag.size, Items.data.BAG.base, "가방 24칸")
-	expect(start.bag.equip.weapon ~= nil, "무기를 끼고 있다")
-	local s3 = World.session(p3)
-	local h3 = s3.hero
-	local function last(name)
-		local list = got(name, p3)
-		return list[#list] and list[#list].args[1]
-	end
-	-- 주민은 제 건물 안(실내 장면)에 있다 — 어느 장면의 누구인지 찾고, 그 앞에 서려면 문으로 들어간다
-	local function npc(id)
-		for _, key in NPC_ORDER do
-			local sc = SCENES.scenes[key]
-			for _, n in sc.npcs or {} do
-				if n.id == id then
-					return n, key
+-- secs초를 0.05초 걸음으로: plan(t, rng) = 그 걸음에 할 일 { act = kind?, cell = 칸 번호?, kill = true? }
+local function run(secs: number, seed: number, plan)
+	local st = Macro.new(T0, nil)
+	local rng = Random.new(seed)
+	local t = 0
+	while t < secs do
+		local now = T0 + math.floor(t)
+		local e = plan(t, rng)
+		if e then
+			if e.act then
+				Macro.act(st, e.act, t, now)
+				if string.sub(e.act, 1, 2) == "s:" then
+					Macro.onSkill(st, string.sub(e.act, 3), t)
 				end
 			end
-		end
-		error("없는 주민 " .. id)
-	end
-	local function stand(id)
-		local n, key = npc(id)
-		goTo(p3, key)
-		eq(s3.scene, key, "주민이 있는 곳으로 간다 " .. id)
-		s3.trust, s3.stale = true, nil
-		h3.x, h3.y = n.x + 10, n.y
-	end
-	local it = Items.make("hat", 1, 5)
-	Bag.add(h3, it)
-	table.clear(sent)
-	handlers.Item(p3, "equip", it.id)
-	expect(last("ItemDone").ok == true, "낀다")
-	eq(h3.equip.hat, it, "모자가 바뀌었다")
-	eq(#got("Bag", p3), 1, "가방이 다시 온다")
-	expect(#got("Self", p3) >= 1, "전투력이 바뀌니 내 상태도 다시 온다")
-	-- 분해는 어디서나
-	local junkId = h3.gear[1].id
-	table.clear(sent)
-	handlers.Item(p3, "dismantle", junkId)
-	expect(last("ItemDone").ok == true and last("ItemDone").result ~= nil, "분해한다")
-	eq(Bag.find(h3, junkId), nil, "분해한 것은 없다")
-	-- 상점: 파는 사람 앞에서만
-	h3.money = 100000
-	do
-		local m, mkey = npc("merchant")
-		expect(SCENES.scenes[mkey].indoor == true, "상인은 건물 안에 있다")
-		table.clear(sent)
-		handlers.Item(p3, "buy", "potion1", 3)
-		expect(last("ItemDone").ok == false and last("ItemDone").why == "파는 사람 앞이 아니다", "건물 밖(마을)에서는 못 산다")
-		goTo(p3, mkey)
-		eq(s3.scene, mkey, "잡화점 문으로 들어간다")
-		eq(h3.x, SCENES.scenes[mkey].portals[1].x, "들어가면 나가는 문 앞에 선다")
-		s3.trust, s3.stale = true, nil
-		h3.x, h3.y = m.x + 150, m.y -- 같은 방 안이지만 멀다
-	end
-	table.clear(sent)
-	handlers.Item(p3, "buy", "potion1", 3)
-	expect(last("ItemDone").ok == false and last("ItemDone").why == "파는 사람 앞이 아니다", "멀리서는 못 산다")
-	stand("merchant")
-	local pots3 = Bag.count(h3, "potion1")
-	handlers.Item(p3, "buy", "potion1", 3)
-	eq(Bag.count(h3, "potion1"), pots3 + 3, "상인 앞에서 물약을 산다(가방의 소비 탭에 들어온다)")
-	table.clear(sent)
-	handlers.Item(p3, "buy", "potion2", 1)
-	expect(last("ItemDone").ok == false and string.find(last("ItemDone").why, "Lv.30") ~= nil, "윗단의 물약은 그 레벨부터 산다")
-	-- 가방의 칸: 옮기기 · 정렬 · 버리기는 어디서나(서버가 꼴을 본다)
-	do
-		local slot1 = h3.use[1]
-		expect(slot1 ~= false and slot1.item == "potion1", "물약은 소비 탭 첫 칸에 있다")
-		table.clear(sent)
-		handlers.Item(p3, "move", "use", 1, 7)
-		expect(last("ItemDone").ok == true and h3.use[1] == false and h3.use[7] == slot1, "칸의 것을 다른 칸으로 옮긴다")
-		local bagSent = got("Bag", p3)
-		expect(#bagSent == 1 and bagSent[1].args[1].use[7].item == "potion1" and bagSent[1].args[1].use[1] == false, "옮긴 가방이 다시 온다(빈 칸은 false)")
-		handlers.Item(p3, "sort", "use")
-		expect(h3.use[1] ~= false and h3.use[7] == false, "정렬하면 앞에서부터 채워진다")
-		local before = Bag.count(h3, "potion1")
-		handlers.Item(p3, "discard", "use", 1, 2)
-		eq(Bag.count(h3, "potion1"), before - 2, "두 개를 버린다")
-		table.clear(sent)
-		handlers.Item(p3, "discard", "use", 1, 99999)
-		handlers.Item(p3, "discard", "gear", 1, 1)
-		handlers.Item(p3, "move", "use", 1, 999)
-		handlers.Item(p3, "move", "bad", 1, 2)
-		handlers.Item(p3, "move", "use", "a", { 2 })
-		handlers.Item(p3, "sort", 7)
-		eq(Bag.count(h3, "potion1"), before - 2, "이상한 요청에는 아무것도 바뀌지 않는다")
-		expect(last("ItemDone").ok == false, "안 되는 일은 까닭과 함께 돌아온다")
-		run(2) -- 빈도 제한을 넘지 않게
-	end
-	table.clear(sent)
-	handlers.Item(p3, "buy", "dust", 10)
-	expect(last("ItemDone").ok == false, "달가루는 상인이 팔지 않는다")
-	-- 강화: Lv.8부터, 대장장이 앞에서
-	stand("smith")
-	h3.dust = 1000
-	local wid = h3.equip.weapon.id
-	table.clear(sent)
-	handlers.Item(p3, "enhance", wid)
-	expect(last("ItemDone").ok == false and string.find(last("ItemDone").why, "Lv." .. OPEN.forge) ~= nil, "강화는 Lv.8부터")
-	h3.level = OPEN.forge
-	stand("merchant")
-	table.clear(sent)
-	handlers.Item(p3, "enhance", wid)
-	expect(last("ItemDone").why == "대장장이 앞이 아니다", "대장장이 앞이 아니면 못 한다")
-	stand("smith")
-	local got1 = false
-	for _ = 1, 40 do
-		table.clear(sent)
-		handlers.Item(p3, "enhance", wid)
-		local done = last("ItemDone")
-		if done.ok and done.result == "ok" then
-			got1 = true
-			break
-		end
-		run(0.2) -- 빈도 제한을 넘지 않게
-	end
-	expect(got1 and h3.equip.weapon.star >= 1, "대장장이 앞에서 별을 붙인다")
-	handlers.Item(p3, "buy", "dust", 10)
-	eq(h3.dust >= 10, true, "대장장이는 달가루를 판다")
-	-- 창고: Lv.4부터(지금 Lv.8), 창고지기 앞에서
-	local spareHat = Items.make("hat", 1, 3)
-	local spareAt = Bag.add(h3, spareHat)
-	table.clear(sent)
-	handlers.Item(p3, "storeIn", "gear", spareAt)
-	expect(last("ItemDone").why == "창고지기 앞이 아니다", "창고지기 앞이 아니면 못 맡긴다")
-	stand("keeper")
-	handlers.Item(p3, "storeIn", "gear", spareAt, nil, 5)
-	expect(Bag.stored(h3) == 1 and h3.store.gear[5] == spareHat and h3.gear[spareAt] == false, "창고의 고른 칸에 맡긴다(끌어다 놓은 칸)")
-	handlers.Item(p3, "storeMove", "gear", 5, 2)
-	expect(h3.store.gear[2] == spareHat and h3.store.gear[5] == false, "창고 안에서 옮긴다")
-	handlers.Item(p3, "storeOut", "gear", 2, nil, spareAt)
-	expect(Bag.stored(h3) == 0 and h3.gear[spareAt] == spareHat, "창고에서 가방의 고른 칸으로 찾는다")
-	run(2) -- 빈도 제한을 넘지 않게
-	-- 소비 · 기타 아이템도 맡긴다(사용자 2026-10-08): 몇 개만 · 전부 · 창고의 탭 정렬
-	do
-		local useAt = nil
-		for i = 1, Bag.size(h3) do
-			if h3.use[i] and h3.use[i].item == "potion1" then
-				useAt = i
-				break
+			if e.cell then
+				Macro.onMove(st, cellX(e.cell), 176, now)
+				Macro.cell(st, cellX(e.cell), 176, t, now)
+			end
+			if e.kill then
+				Macro.onKill(st, now)
 			end
 		end
-		local have = h3.use[useAt].n
-		expect(have >= 3, "맡길 물약이 있다")
-		table.clear(sent)
-		handlers.Item(p3, "storeIn", "use", useAt, 2)
-		expect(last("ItemDone").ok == true and h3.use[useAt].n == have - 2 and h3.store.use[1].item == "potion1" and h3.store.use[1].n == 2, "물약 두 개를 맡긴다")
-		local sentBag = got("Bag", p3)
-		expect(#sentBag == 1 and sentBag[1].args[1].store.use[1].n == 2 and sentBag[1].args[1].store.gear[1] == false, "창고의 칸들이 탭마다 온다")
-		handlers.Item(p3, "storeMove", "use", 1, 9)
-		handlers.Item(p3, "storeSort", "use")
-		expect(h3.store.use[1] ~= false and h3.store.use[9] == false, "창고의 탭을 정렬한다")
-		handlers.Item(p3, "storeOut", "use", 1, 1)
-		expect(h3.store.use[1].n == 1 and Bag.count(h3, "potion1") == have - 1, "하나만 찾는다")
-		handlers.Item(p3, "storeOut", "use", 1)
-		expect(h3.store.use[1] == false and Bag.count(h3, "potion1") == have, "나머지를 전부 찾는다")
-		table.clear(sent)
-		handlers.Item(p3, "storeIn", "use", useAt, 99999)
-		handlers.Item(p3, "storeIn", "bad", 1)
-		handlers.Item(p3, "storeOut", "use", 3)
-		handlers.Item(p3, "storeMove", "use", 1, 999)
-		handlers.Item(p3, "storeSort", { 1 })
-		expect(last("ItemDone").ok == false and Bag.count(h3, "potion1") == have and Bag.stored(h3, "use") == 0, "이상한 요청에는 아무것도 바뀌지 않는다")
-		run(2)
-		-- 묶음 나누기는 어디서나
-		handlers.Item(p3, "split", "use", useAt, 1)
-		expect(h3.use[useAt].n == have - 1 and Bag.count(h3, "potion1") == have and Bag.used(h3, "use") == 2, "묶음에서 하나를 덜어 새 묶음으로 놓는다")
-		handlers.Item(p3, "sort", "use")
-		eq(Bag.used(h3, "use"), 1, "정렬하면 다시 합쳐진다")
-		-- 상점에 팔기: 상점(잡화 상인 · 대장장이) 앞에서만
-		local money0 = h3.money
-		table.clear(sent)
-		handlers.Item(p3, "sell", "use", 1, 1)
-		expect(last("ItemDone").ok == false and last("ItemDone").why == "파는 사람 앞이 아니다" and h3.money == money0, "창고지기 앞에서는 팔지 못한다")
-		stand("merchant")
-		table.clear(sent)
-		handlers.Item(p3, "sell", "use", 1, 2)
-		local one = Items.goodsSell("potion1")
-		expect(last("ItemDone").ok == true and last("ItemDone").result == 2 * one and h3.money == money0 + 2 * one and Bag.count(h3, "potion1") == have - 2, "상인 앞에서 물약 둘을 판다")
-		expect(#got("Bag", p3) == 1 and #got("Self", p3) >= 1, "판 뒤에 가방과 달돈이 다시 온다")
-		local junk = Items.make("glove", 10, 2)
-		local junkAt = Bag.add(h3, junk)
-		run(1.5)
-		stand("smith")
-		handlers.Item(p3, "sell", "gear", junkAt)
-		expect(h3.gear[junkAt] == junk and h3.money == money0 + 2 * one, "대장장이는 사 주지 않는다(2026-10-15 — 상점이 없다: 제작 · 강화만)")
-		stand("merchant")
-		handlers.Item(p3, "sell", "gear", junkAt)
-		expect(h3.gear[junkAt] == false and h3.money == money0 + 2 * one + Items.sellPrice(junk), "잡화 상인은 장비도 사 준다")
-		local m2 = h3.money
-		handlers.Item(p3, "sell", "gear", junkAt)
-		handlers.Item(p3, "sell", "use", 1, 99999)
-		handlers.Item(p3, "sell", "bad", 1, 1)
-		handlers.Item(p3, "split", "use", 1, 99999)
-		handlers.Item(p3, "split", "gear", 1, 1)
-		eq(h3.money, m2, "이상한 요청에는 달돈이 늘지 않는다")
-		run(2)
+		t += 0.05
 	end
-	stand("keeper")
-	-- 모르는 일 · 이상한 인자
-	table.clear(sent)
-	handlers.Item(p3, "fly", 1)
-	expect(last("ItemDone").ok == false, "모르는 일은 안 된다")
-	handlers.Item(p3, "equip", { 1 })
-	handlers.Item(p3, "buy", "potion1", -4)
-	handlers.Item(p3, "transfer", wid, wid)
-	expect(h3.equip.weapon ~= nil, "이상한 요청에도 장비는 그대로다")
-	-- 나갔다 들어와도 장비가 그대로
-	local star3 = h3.equip.weapon.star
-	World.removePlayer(p3)
-	local back3 = handlers.Ready(p3)
-	expect(back3 ~= nil and back3.bag ~= nil, "다시 들어온다")
-	eq(back3.bag.equip.weapon.star, star3, "무기의 별이 그대로")
-	eq(back3.bag.equip.hat.q, 5, "낀 모자가 그대로")
+	return st, T0 + math.floor(secs)
 end
 
--- ---- 여럿이: 방 사람들의 이름표 · 자리 · 기술 알림 · 파티(초대 · 받기 · 경험치 나누기 · 나가기) ----
+-- ① 녹화 · 재생 매크로: 같은 다섯 행동을 0.8초마다(±0.02초 — 서버가 받는 때의 흔들림) · 같은 여섯 칸의 길을 0.67초마다 · 3초마다 처치
 do
-	local Hero2 = req("ReplicatedStorage/shared/lune/sim/hero")
-	local pa = person({ UserId = 201, Name = "moonA", DisplayName = "달지기" })
-	local pb = person({ UserId = 202, Name = "moonB", DisplayName = "月の人" }) -- Roblox의 이름은 어디에도 쓰이지 않는다
-	local pc = person({ UserId = 203, Name = "moonC" })
-	local function last(name, player)
-		local list = got(name, player)
-		return list[#list] and list[#list].args
-	end
-	handlers.Ready(pa)
-	table.clear(sent)
-	local startA = handlers.Choose(pa, "axion", "달지기")
-	expect(startA.room.who ~= nil and #startA.room.who >= 1, "들어올 때 방 사람들의 이름표를 받는다")
-	eq(startA.name, "달지기", "내 이름")
-	eq(startA.id, 201, "내 번호")
-	handlers.Ready(pb)
-	handlers.Choose(pb, "riven")
-	run(0.1)
-	local who = last("Who", pa)
-	expect(who ~= nil and who[1] == SCENES.start, "누가 들어오면 방 사람들에게 이름표가 다시 온다")
-	local names = {}
-	for _, w in who[2] do
-		names[w.id] = w.name
-	end
-	eq(names[201], "달지기", "이름표는 지은 이름이다")
-	eq(names[202], "시험202", "둘째 사람도 지은 이름이다(Roblox의 이름이 아니다)")
-	-- 자리: 방에 둘 이상 있으면 온다
-	table.clear(sent)
-	run(0.3)
-	local heroes = last("Heroes", pa)
-	expect(heroes ~= nil and heroes[1] == SCENES.start and #heroes[2] >= 2, "방 사람들의 자리가 온다")
-	-- 파티는 게임을 시작할 때부터(사용자 2026-10-13: "게임시작부터 그냥 열리면되지 왜 10부터인가요?" — 전에는 Lv.10부터였다): 방금 만든 Lv.1 둘이 바로 맺는다
-	local sa, sb = World.session(pa), World.session(pb)
-	expect(sa.hero.level == 1 and sb.hero.level == 1, "둘 다 방금 만든 Lv.1이다")
-	table.clear(sent)
-	handlers.Party(pa, "invite", 202)
-	expect(last("ItemDone", pa) == nil or last("ItemDone", pa)[1].action ~= "party", "Lv.1도 초대할 수 있다(레벨의 문턱이 없다)")
-	local askFirst = last("PartyAsk", pb)
-	expect(askFirst ~= nil and askFirst[1].from == 201, "Lv.1인 상대에게 초대가 간다")
-	handlers.Party(pb, "accept")
-	expect(World.sameParty(201, 202), "Lv.1끼리 파티가 됐다")
-	handlers.Party(pb, "leave")
-	expect(not World.sameParty(201, 202), "(다음 확인을 위해 흩어진다)")
-	do
-		local UIDATA = req("ReplicatedStorage/shared/lune/data/ui.generated")
-		for _, w in UIDATA.windows do
-			if w.id == "party" then
-				eq(w.from, 1, "파티 창은 처음부터 열려 있다")
-			end
-		end
-	end
-	table.clear(sent)
-	Hero2.gainXp(sa.hero, 20000)
-	Hero2.gainXp(sb.hero, 20000)
-	-- 다른 맵에 있는 사람은 초대하지 못한다
-	handlers.Ready(pc)
-	handlers.Choose(pc, "mooni")
-	local sc = World.session(pc)
-	Hero2.gainXp(sc.hero, 20000)
-	sc.trust, sc.stale = true, nil
-	local gateC
-	for _, portal in SCENES.scenes[SCENES.start].portals do
-		gateC = portal
-	end
-	expect(goTo(pc, "hunt") ~= nil, "셋째는 사냥터로")
-	table.clear(sent)
-	-- (2026-11-21 플레이어의 의견 「파티 초대를 같은 서버에 있는 사람이면 다 보낼 수 있게」: 다른 맵의 사람에게도 초대가 간다 — 그 전에는 「같은 맵에 있는 사람만 초대한다」 · 자세한 것은 시험 173)
-	handlers.Party(pa, "invite", 203)
-	local askFar = last("PartyAsk", pc)
-	expect(askFar ~= nil and askFar[1].from == 201, "다른 맵의 사람에게도 초대가 간다")
-	handlers.Party(pc, "decline")
-	table.clear(sent)
-	handlers.Party(pa, "invite", 999)
-	expect(last("ItemDone", pa)[1].why == "이 서버에 없는 사람이다", "이 서버에 없는 사람은 초대하지 못한다")
-	handlers.Party(pa, "invite", "x")
-	-- 초대 → 받기
-	run(1.1)
-	table.clear(sent)
-	handlers.Party(pa, "invite", 202)
-	local ask = last("PartyAsk", pb)
-	expect(ask ~= nil and ask[1].from == 201 and ask[1].name == "달지기", "초대받은 사람에게 알림이 간다")
-	run(1.1)
-	handlers.Party(pb, "accept")
-	local info = last("PartyInfo", pa)
-	expect(info ~= nil and info[1].leader == 201 and #info[1].members == 2, "파티가 생겼다")
-	expect(last("PartyInfo", pb) ~= nil, "파티원도 받는다")
-	expect(World.sameParty(201, 202) and not World.sameParty(201, 203), "같은 파티인지 안다")
-	-- 파티 버프(2026-10-18 검토: 세션을 Party.mates에 넘겨 level이 없어 오류 — 파티원에게 버프가 가지 않았다): 가까운 파티원에게도 걸린다
-	do
-		local sa2, sb2 = World.session(pa), World.session(pb)
-		sa2.hero.skills.ax_roar = 1
-		sb2.hero.x, sb2.hero.y = sa2.hero.x + 10, sa2.hero.y
-		local ok = pcall(handlers.Skill, pa, "ax_roar", 1, sa2.hero.x, sa2.hero.y, 1)
-		expect(ok, "파티 버프를 써도 오류가 없다")
-		expect(sa2.hero.buffs.ax_roar ~= nil, "쓴 사람에게 걸린다")
-		expect(sb2.hero.buffs.ax_roar ~= nil, "가까운 파티원에게도 걸린다")
-		sa2.hero.skills.ax_roar = nil
-		sa2.hero.buffs.ax_roar, sb2.hero.buffs.ax_roar = nil, nil
-	end
-	-- 장면 동안 맞지 않는 것(Cine "on")은 아직 안 본 장면 하나에 한 번만 · 기술을 쓰면 풀린다(2026-10-18 검토: 「on」만 되풀이해 보내면 영원히 맞지 않았다)
-	do
-		local sa3 = World.session(pa)
-		handlers.Cine(pa, "on", nil)
-		expect(not sa3.hero.inCine, "어느 장면인지 없으면 받지 않는다")
-		handlers.Cine(pa, "on", "없는장면")
-		expect(not sa3.hero.inCine, "없는 장면은 받지 않는다")
-		sa3.hero.cine["r1_wake"] = true
-		handlers.Cine(pa, "on", "r1_wake")
-		expect(not sa3.hero.inCine, "이미 본 장면은 받지 않는다")
-		sa3.hero.cine["r1_wake"] = nil
-		handlers.Cine(pa, "on", "r1_wake")
-		expect(not sa3.hero.inCine, "그 장면이 나오는 맵(사당)이 아니면 받지 않는다(2026-10-18 검토)")
-		local keepScene, keepQ = sa3.scene, sa3.hero.quests.r1m1
-		sa3.scene, sa3.hero.quests.r1m1 = "in_shrine", { done = false, c = {} }
-		handlers.Cine(pa, "on", "r1_wake")
-		expect(not sa3.hero.inCine, "받기 전의 장면은 그 퀘스트를 받은 뒤에는 받지 않는다")
-		sa3.hero.quests.r1m1 = nil
-		handlers.Cine(pa, "on", "r1_wake")
-		expect(sa3.hero.inCine == true, "안 본 장면이 나올 때면 그동안 맞지 않는다")
-		expect(sa3.hero.cine["r1_wake"] == true, "틀면 본 것으로 적는다(나갔다 들어와 다시 틀지 못한다)")
-		sa3.scene, sa3.hero.quests.r1m1 = keepScene, keepQ
-		handlers.Skill(pa, "ax_slam", 1, sa3.hero.x, sa3.hero.y, 1)
-		expect(not sa3.hero.inCine, "기술을 쓰면 풀린다")
-		handlers.Cine(pa, "off", nil)
-		sa3.hero.cine["r1_wake"] = nil
-		sa3.scene, sa3.hero.quests.r1m1 = "in_shrine", nil
-		handlers.Cine(pa, "on", "r1_wake")
-		expect(not sa3.hero.inCine, "같은 장면은 한 접속에 한 번만")
-		sa3.scene, sa3.hero.quests.r1m1 = keepScene, keepQ
-	end
-	eq(World.sceneOf(203), "hunt", "어느 맵에 있는지 안다")
-	-- 파티원의 체력은 1초에 한 번 다시 온다
-	table.clear(sent)
-	run(1.1)
-	expect(#got("PartyInfo", pa) >= 1, "파티의 모습이 틈틈이 다시 온다")
-	-- 함께 사냥: 둘 다 사냥터로 가서 하나가 잡으면 둘 다 경험치를 받는다
-	for _, pp in { pa, pb } do
-		expect(goTo(pp, "hunt") ~= nil, "사냥터로")
-	end
-	local room = World.room("hunt")
-	local target
-	for _, m in room.mobs do
-		if m.state ~= "dead" and m.state ~= "gone" and m.state ~= "spawn" then
-			target = m
-			break
-		end
-	end
-	expect(target ~= nil, "잡을 졸개가 있다")
-	sa.hero.invuln, sb.hero.invuln = 999, 999
-	sa.trust, sb.trust = true, true -- 다음 자리 보고는 거리와 상관없이 받는다(둘 다)
-	sa.stale, sb.stale = nil, nil
-	handlers.Move(pa, target.x - 12, target.y, 1)
-	handlers.Move(pb, target.x - 30, target.y, 1)
-	local xpB, lvB = sb.hero.xp, sb.hero.level
-	table.clear(sent)
-	local killed = false
-	for _ = 1, 60 do
-		sa.trust, sa.stale = true, nil
-		handlers.Move(pa, math.clamp(target.x - 12, 8, 1500), target.y, 1)
-		castSlam(pa, sa.hero.x, sa.hero.y, 1)
-		run(1.2)
-		if target.state == "dead" or target.state == "gone" then
-			killed = true
-			break
-		end
-	end
-	expect(killed, "파티장이 졸개를 잡았다")
-	expect(#got("Act", pb) >= 1, "옆 사람에게 기술을 쓴다는 알림이 간다")
-	eq(#got("Act", pa), 0, "쓴 사람에게는 가지 않는다")
-	expect(sb.hero.xp ~= xpB or sb.hero.level ~= lvB, "잡지 않은 파티원도 경험치를 받는다")
-	expect(#got("Gain", pb) >= 1, "파티원에게 경험치 알림이 간다")
-	-- 나가기
-	table.clear(sent)
-	handlers.Party(pb, "leave")
-	local after = last("PartyInfo", pa)
-	expect(after ~= nil and #after[1].members == 0, "혼자 남으면 파티가 흩어진다")
-	expect(not World.sameParty(201, 202), "이제 남남")
-	-- 접속을 끊으면 파티에서도 빠진다
-	run(1.1)
-	handlers.Party(pa, "invite", 202)
-	run(1.1)
-	handlers.Party(pb, "accept")
-	expect(World.sameParty(201, 202), "다시 맺었다")
-	table.clear(sent)
-	World.removePlayer(pb)
-	expect(not World.sameParty(201, 202), "나간 사람은 파티에서 빠진다")
-	expect(last("PartyInfo", pa) ~= nil, "남은 사람에게 알린다")
-	expect(last("Who", pa) ~= nil, "방 사람들의 이름표에서도 빠진다")
-	-- 거절
-	handlers.Ready(pb)
-	local sb2 = World.session(pb)
-	sb2.trust, sb2.stale = true, nil
-	goTo(pb, "hunt")
-	run(1.1)
-	table.clear(sent)
-	handlers.Party(pa, "invite", 202)
-	run(1.1)
-	handlers.Party(pb, "decline")
-	expect(last("ItemDone", pa) ~= nil and string.find(last("ItemDone", pa)[1].why, "거절") ~= nil, "거절하면 초대한 사람이 안다")
-	expect(not World.sameParty(201, 202), "거절하면 파티가 안 된다")
-end
-
--- ---- 퀘스트(Quest): 주민 앞에서 받고, 잡으면 세고, 주민 앞에서 돌려준다 ----
-do
-	local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
-	local pq = person({ UserId = 301, Name = "questor" })
-	handlers.Ready(pq)
-	local start = handlers.Choose(pq, "axion")
-	expect(start.quests ~= nil and start.quests.r1m1 == nil, "새 캐릭터는 받은 퀘스트 없이 시작한다(첫 메인도 사제에게 말을 걸어 받는다)")
-	local sq = World.session(pq)
-	local hq = sq.hero
-	local function last(name)
-		local list = got(name, pq)
-		return list[#list] and list[#list].args
-	end
-	-- 주민 앞에 선다: 건물 안의 주민이면 그 문으로 들어간다
-	local function at(id)
-		for _, key in NPC_ORDER do
-			local sc = SCENES.scenes[key]
-			for _, n in sc.npcs or {} do
-				if n.id == id then
-					goTo(pq, key)
-					eq(sq.scene, key, "주민이 있는 곳으로 간다 " .. id)
-					sq.trust, sq.stale = true, nil
-					hq.x, hq.y = n.x + 8, n.y
-					return
-				end
-			end
-		end
-		error("없는 주민 " .. id)
-	end
-	-- 사제 앞이 아니면 돌려주지 못한다
-	at("guide")
-	table.clear(sent)
-	handlers.Quest(pq, "complete", "r1m1")
-	expect(last("ItemDone")[1].why == "돌려줄 사람 앞이 아니다", "멀리서는 돌려주지 못한다")
-	-- 받는 것도 주는 사람 앞에서만
-	table.clear(sent)
-	handlers.Quest(pq, "accept", "r1m1")
-	expect(last("ItemDone")[1].why == "퀘스트를 주는 사람 앞이 아니다" and hq.quests.r1m1 == nil, "멀리서는 받지 못한다")
-	at("master")
-	-- 받지 않은 퀘스트는 돌려주지 못한다 → 사제에게 말을 걸어 받는다(저절로 받지 않는다 — 사용자 2026-10-11) → 할 일이 없어 바로 돌려줄 수 있다
-	table.clear(sent)
-	handlers.Quest(pq, "complete", "r1m1")
-	expect(last("ItemDone")[1].ok == false and hq.quests.r1m1 == nil, "받지 않은 퀘스트는 돌려주지 못한다")
-	table.clear(sent)
-	handlers.Quest(pq, "accept", "r1m1")
-	local q0 = last("Quests")
-	expect(q0 ~= nil and q0[1].r1m1 ~= nil and q0[1].r1m1.done == false and q0[2] == nil, "사제 앞에서 첫 메인을 받는다")
-	eq(Quests.state(hq.quests, hq.level, "r1m1"), "ready", "할 일이 없어 받자마자 돌려줄 수 있다")
-	local money0 = hq.money
-	table.clear(sent)
-	handlers.Quest(pq, "complete", "r1m1")
-	local q1 = last("Quests")
-	expect(q1 ~= nil and q1[1].r1m1.done == true and q1[2] == "r1m1", "사제 앞에서 첫 메인을 끝낸다")
-	expect(hq.money > money0 and hq.level >= 2, "보상(달돈 · 경험치)을 받는다")
-	expect(last("Gain")[1].quest == "첫 기술", "경험치 알림에 퀘스트 이름이 온다")
-	-- (퀘스트는 한 줄이다 — 2026-10-13: 첫 기술 → 등불 심지 → 마을 밖의 그림자. 여기서는 등불 심지를 끝낸 것으로 하고 Lv.3으로 올려 그다음 것을 본다)
-	hq.quests.r1s1 = { done = true, c = {} }
-	hq.level = math.max(hq.level, 3)
-	-- 받기: 주는 사람 앞에서
-	at("master")
-	table.clear(sent)
-	handlers.Quest(pq, "accept", "r1m2")
-	expect(last("ItemDone")[1].why == "퀘스트를 주는 사람 앞이 아니다", "멀리서는 받지 못한다")
-	at("guide")
-	handlers.Quest(pq, "accept", "r1m2")
-	eq(Quests.state(hq.quests, hq.level, "r1m2"), "active", "샛별 앞에서 받는다")
-	handlers.Quest(pq, "accept", "r1m4")
-	handlers.Quest(pq, "accept", 7)
-	handlers.Quest(pq, "fly", "r1m2")
-	-- 마을 어귀에서 수습 검병을 잡으면 센다
-	local defQ = Quests.def("r1m2")
-	expect(goTo(pq, defQ.scene) ~= nil, "퀘스트의 맵(마을 어귀)으로")
-	hq.invuln = 9999
-	local room = World.room(defQ.scene)
-	local killed = 0
-	for _ = 1, 400 do
-		if Quests.state(hq.quests, hq.level, "r1m2") == "ready" then
-			break
-		end
-		local target
-		for _, m in room.mobs do
-			if m.kind == defQ.steps[1].mob and m.state ~= "dead" and m.state ~= "gone" and m.state ~= "spawn" then
-				target = m
-				break
-			end
-		end
-		if target then
-			sq.trust, sq.stale = true, nil
-			handlers.Move(pq, math.clamp(target.x - 12, 8, 1500), target.y, 1)
-			castSlam(pq, hq.x, hq.y, 1)
-			run(1.2)
-			if target.state == "dead" or target.state == "gone" then
-				killed += 1
-			end
-		else
-			run(1)
-		end
-	end
-	eq(Quests.state(hq.quests, hq.level, "r1m2"), "ready", ("수습 검병 다섯을 잡았다(잡은 수 %d)"):format(killed))
-	expect(#got("Quests", pq) >= 5, "잡을 때마다 퀘스트의 상태가 온다")
-	-- 돌려주기는 마을의 샛별에게
-	table.clear(sent)
-	handlers.Quest(pq, "complete", "r1m2")
-	expect(last("ItemDone")[1].ok == false, "마을 밖에서는 돌려주지 못한다")
-	expect(goTo(pq, SCENES.start) ~= nil, "마을로")
-	at("elder")
-	handlers.Quest(pq, "complete", "r1m2")
-	eq(Quests.state(hq.quests, hq.level, "r1m2"), "done", "촌장에게 돌려준다(다음 퀘스트를 주는 사람 — 줄이 끊기지 않는다)")
-	eq(Quests.mark(hq.quests, 4, "elder"), "!", "다음 메인(빈 갑옷)은 Lv.4가 되면 촌장에게서")
-	eq(Quests.mark(hq.quests, 3, "elder"), nil, "Lv.3에는 아직 표시가 없다")
-	-- 모으는 퀘스트의 물건은 가방의 기타 탭에 들어가는 진짜 아이템이다 — 가방에 든 수가 곧 퀘스트의 숫자(사용자 2026-10-08)
-	do
-		local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
-		local def3 = Quests.def("r1m3")
-		local step3 = def3.steps[1]
-		local item = step3.item
-		expect(typeof(item) == "string" and req("ReplicatedStorage/shared/lune/sim/items").goods(item) ~= nil, "모으는 물건은 아이템 목록에 있다")
-		hq.level = math.max(hq.level, def3.lv)
-		at("elder")
-		handlers.Quest(pq, "accept", "r1m3")
-		eq(Quests.state(hq.quests, hq.level, "r1m3"), "active", "촌장에게서 빈 갑옷을 받는다")
-		local room3 = World.room(sq.scene)
-		local function dropOne()
-			return room3:addDrop({ kind = "quest", amount = 1, quest = "r1m3", step = 1, name = step3.name, icon = step3.icon, goods = item }, hq.x, hq.y, hq.id)
-		end
-		table.clear(sent)
-		handlers.Pickup(pq, dropOne().id)
-		eq(Bag.count(hq, item), 1, "주운 물건이 가방의 기타 탭에 들어온다")
-		expect(hq.etc[1] ~= false and hq.etc[1].item == item and hq.etc[1].n == 1, "기타 탭 첫 칸의 묶음")
-		eq(hq.quests.r1m3.c[1], 1, "가방에 든 수가 퀘스트의 숫자다")
-		expect(#got("Quests", pq) == 1 and #got("Bag", pq) == 1, "퀘스트와 가방이 함께 온다")
-		run(0.3)
-		handlers.Pickup(pq, dropOne().id)
-		run(0.3)
-		handlers.Pickup(pq, dropOne().id)
-		eq(hq.etc[1].n, 3, "같은 것은 한 칸에 겹친다")
-		eq(hq.quests.r1m3.c[1], 3, "셋을 모았다")
-		-- 버리면 숫자도 준다
-		table.clear(sent)
-		handlers.Item(pq, "discard", "etc", 1, 1)
-		eq(Bag.count(hq, item), 2, "하나를 버렸다")
-		eq(hq.quests.r1m3.c[1], 2, "버리면 퀘스트의 숫자도 준다")
-		expect(#got("Quests", pq) == 1, "퀘스트의 상태가 다시 온다")
-		-- 기타 탭이 가득 차면 줍지 못하고 물건은 땅에 남는다
-		local keep = table.clone(hq.etc)
-		for i = 2, Bag.size(hq) do
-			hq.etc[i] = { item = "etc_cloth", n = 9999 }
-		end
-		hq.etc[1].n = 9999
-		local stuck = dropOne()
-		run(0.3)
-		table.clear(sent)
-		handlers.Pickup(pq, stuck.id)
-		expect(last("ItemDone") ~= nil and last("ItemDone")[1].why == Bag.FULL, "가방이 가득 차면 까닭이 온다")
-		expect(room3.drops[stuck.id] ~= nil, "줍지 못한 물건은 땅에 남는다")
-		hq.etc = keep
-		hq.etc[1] = { item = item, n = 2 }
-		-- 다 모아 돌려주면 모은 만큼 가방에서 빠진다
-		Bag.give(hq, item, step3.n) -- 넉넉히(모을 수보다 둘 많다)
-		run(0.3)
-		handlers.Item(pq, "sort", "etc") -- 가방을 건드리면 숫자가 맞춰진다
-		eq(hq.quests.r1m3.c[1], step3.n, "모을 수를 넘게 가져도 숫자는 모을 수까지")
-		eq(Quests.state(hq.quests, hq.level, "r1m3"), "ready", "다 모았다")
-		table.clear(sent)
-		handlers.Quest(pq, "complete", "r1m3")
-		eq(Quests.state(hq.quests, hq.level, "r1m3"), "done", "촌장에게 돌려준다")
-		eq(Bag.count(hq, item), 2, "모을 수만큼만 가방에서 빠진다(남은 둘은 그대로)")
-		expect(#got("Bag", pq) >= 1, "돌려주면 가방이 다시 온다")
-	end
-	-- 맵에 놓인 것 앞에서 ↑를 누르는 퀘스트(2026-10-11): 「할아버지의 옛이야기」 — 고갯마루 노인에게 받아, 무너진 다리의 샘 앞에서 ↑, 노인에게 돌려준다
-	do
-		local defU = nil
-		for _, d in req("ReplicatedStorage/shared/lune/data/quests.generated").list do
-			if d.name == "할아버지의 옛이야기" then
-				defU = d
-			end
-		end
-		-- 2026-10-14: 샘가의 바위 게 여덟을 먼저 쫓는다(한 맵에 한 종류 — 무너진 다리 = 바위 게) → 할 일은 둘: [1] 바위 게 · [2] 샘 앞에서 ↑
-		local ui, ki = nil, nil
-		for i, st in (defU and defU.steps or {}) do
-			if st.type == "use" then
-				ui = i
-			elseif st.type == "kill" then
-				ki = i
-			end
-		end
-		expect(defU ~= nil and defU.playable and ui ~= nil, "「할아버지의 옛이야기」에는 ↑를 누르는 일이 있다")
-		expect(ki ~= nil and defU.steps[ki].mob == "crab", "「할아버지의 옛이야기」는 바위 게도 쫓는다")
-		local stepU = defU.steps[ui]
-		hq.level = math.max(hq.level, defU.lv)
-		Quests.finishBefore(hq.quests, defU.id) -- (줄에서 그 앞의 것을 모두 끝냈다 — 퀘스트는 한 줄이다)
-		at(defU.giver)
-		handlers.Quest(pq, "accept", defU.id)
-		eq(Quests.state(hq.quests, hq.level, defU.id), "active", "노인에게 받는다")
-		expect(goTo(pq, defU.scene) ~= nil, "무너진 다리로")
-		sq.trust, sq.stale = true, nil
-		hq.x, hq.y = stepU.x + 120, stepU.y
-		table.clear(sent)
-		handlers.Quest(pq, "use", defU.id)
-		expect(last("ItemDone") ~= nil and last("ItemDone")[1].why == "그 자리 앞이 아니다", "멀리서는 물을 뜨지 못한다")
-		eq(hq.quests[defU.id].c[ui] or 0, 0, "숫자는 그대로")
-		hq.quests[defU.id].c[ki] = defU.steps[ki].n -- (바위 게는 다 쫓았다 — 잡는 일은 다른 시험이 본다)
-		hq.x, hq.y = stepU.x - 12, stepU.y
-		table.clear(sent)
-		handlers.Quest(pq, "use", defU.id)
-		local qu = last("Quests")
-		expect(qu ~= nil and qu[1][defU.id].c[ui] == 1 and qu[1][defU.id].done == false, "샘 앞에서 ↑ — 숫자가 올라 화면으로 간다")
-		eq(Quests.state(hq.quests, hq.level, defU.id), "ready", "돌려주러 간다")
-		table.clear(sent)
-		handlers.Quest(pq, "use", defU.id)
-		expect(hq.quests[defU.id].c[ui] == 1 and last("ItemDone")[1].why == "여기서 할 일이 없다", "한 번 더 눌러도 더 오르지 않는다")
-		at(defU.endNpc)
-		local moneyU = hq.money
-		handlers.Quest(pq, "complete", defU.id)
-		eq(Quests.state(hq.quests, hq.level, defU.id), "done", "노인에게 돌려준다")
-		expect(hq.money > moneyU, "달돈을 받는다")
-	end
-	-- 나갔다 들어와도 그대로
-	World.removePlayer(pq)
-	local again = handlers.Ready(pq)
-	expect(again.quests.r1m2 ~= nil and again.quests.r1m2.done == true, "끝낸 퀘스트가 그대로")
-	expect(again.bag.etc[1] ~= false and again.bag.etc[1].n == 2, "가방의 기타 아이템도 그대로(놓인 칸까지)")
-end
-
--- ---- 1차의 장치: 사출기를 켜고 끄기 · 힘 모으기(패킷으로) ----
-do
-	local Kit = req("ReplicatedStorage/shared/lune/sim/kit")
-	local pk = person({ UserId = 401, Name = "kit" })
-	handlers.Ready(pk)
-	handlers.Choose(pk, "axion")
-	goTo(pk, "hunt")
-	local sk = World.session(pk)
-	local hk = sk.hero
-	local roomK = World.room("hunt")
-	-- 배우기 전: 사출기의 패킷은 아무 일도 하지 않는다
-	table.clear(sent)
-	handlers.Skill(pk, "ax_echo", 1, hk.x, hk.y, 1)
-	eq(hk.kit.on, false, "배우지 않은 사출기는 켜지지 않는다")
-	eq(#got("Self", pk), 0, "배우지 않은 사출기: 돌려줄 것이 없다")
-	-- 배우면: 누를 때마다 켜지고 꺼지고, 내 상태가 돌아온다
-	hk.skills.ax_echo = 1
-	handlers.Skill(pk, "ax_echo", 1, hk.x, hk.y, 1)
-	eq(hk.kit.on, true, "사출기를 켠다")
-	local selfs = got("Self", pk)
-	expect(#selfs == 1 and selfs[1].args[1].kit.on == true, "켠 것이 내 상태로 돌아온다")
-	expect(sk.skill == nil, "사출기를 켜는 것은 기술을 쓰는 것이 아니다(동작 · 다시 쓰기가 없다)")
-	handlers.Skill(pk, "ax_echo", 1, hk.x, hk.y, 1)
-	eq(hk.kit.on, false, "한 번 더 누르면 꺼진다")
-	-- 남의 직업의 사출기는 켜지지 않는다
-	hk.skills.rv_star = 1
-	handlers.Skill(pk, "rv_star", 1, hk.x, hk.y, 1)
-	eq(hk.kit.on, false, "남의 직업의 사출기")
-	hk.skills.rv_star = nil
-
-	-- 힘 모으기: 같은 졸개를 그냥 친 것과 끝까지 모아 친 것. 모은 단계는 서버가 흐른 시간으로 셈한다
-	local slamK = COMBAT.skills.ax_slam
-	-- 졸개 하나만 곁에 세워 두고(쓰러지지 않게 체력을 넉넉히) 나머지는 멀리 치운다
-	local foeK = roomK.mobs[1]
-	local function place()
-		for i, m in roomK.mobs do
-			m.state, m.t = "idle", 0
-			m.a, m.b = 0, 4000
-			m.hp, m.maxHp = 1e12, 1e12
-			m.x, m.y = hk.x + 1200 + i * 30, hk.y
-		end
-		foeK.x = hk.x + 20
-		hk.hp, hk.alive, hk.invuln = hk.maxHp, true, 5
-	end
-	local function slamDamage(hold)
-		place()
-		table.clear(sent)
-		castSlam(pk, hk.x, hk.y, 1, hold)
-		run(slamK.time + 0.3)
-		local sum, n = 0, 0
-		for _, e in got("Hits", pk) do
-			for _, h in e.args[2] do
-				if h.mob == foeK.id then
-					sum += h.dmg
-					n += 1
-				end
-			end
-		end
-		run(1) -- 다음 것을 쓸 수 있을 때까지
-		return sum, n
-	end
-	-- 배우기 전에는 오래 눌러도 그대로(늦게 뗀 것은 받지 않는다)
-	local per = Kit.data.axion.core.per.ax_slam
-	local levels = Kit.data.axion.core.levels
-	eq(Kit.chargeTime(hk, "ax_slam"), 0, "배우기 전에는 모을 수 없다")
-	hk.skills.ax_charge = 10
-	eq(Kit.chargeTime(hk, "ax_slam"), per * levels, "끝까지 모으는 시간")
-	-- 피해는 조금씩 흔들린다(roll) — 여러 번 쳐서 가장 큰 것끼리 견준다
-	local plain, full, half = 0, 0, 0
-	for _ = 1, 12 do
-		local a, an = slamDamage(0)
-		local b, bn = slamDamage(per * levels + 0.05)
-		local c = slamDamage(per + 0.05)
-		expect(an >= 1 and bn >= 1, "강타가 맞는다 " .. an .. " " .. bn)
-		plain, full, half = math.max(plain, a), math.max(full, b), math.max(half, c)
-	end
-	local _, mulFull = Kit.charge(hk, "ax_slam", per * levels)
-	local _, mulHalf = Kit.charge(hk, "ax_slam", per)
-	expect(mulFull > mulHalf and mulHalf > 1, "모을수록 세다 " .. mulHalf .. " " .. mulFull)
-	expect(full > plain * (mulFull - 0.25) and full < plain * (mulFull + 0.25), ("끝까지 모은 강타는 그 배수만큼 세다 %d → %d (x%.2f)"):format(plain, full, mulFull))
-	expect(half > plain * (mulHalf - 0.2) and half < plain * (mulHalf + 0.2), ("한 단계 모은 강타 %d → %d (x%.2f)"):format(plain, half, mulHalf))
-	-- 끝까지 모으는 시간을 한참 넘겨 뗀 것은 받지 않는다(내려찍기가 나가지 않는다)
-	place()
-	table.clear(sent)
-	castSlam(pk, hk.x, hk.y, 1, per * levels + 1)
-	run(slamK.time + 0.3)
-	eq(#got("Hits", pk), 0, "너무 늦게 뗀 강타는 나가지 않는다")
-	World.removePlayer(pk)
-end
-
--- ---- 확인용 임시 캐릭터(Studio의 LuneGuest): 내 저장을 읽지도 쓰지도 지우지도 않는다 ----
-do
-	local pg = person({ UserId = 501, Name = "owner" })
-	handlers.Ready(pg)
-	handlers.Choose(pg, "axion")
-	World.removePlayer(pg)
-	local kept = disk[501]
-	expect(kept ~= nil, "내 캐릭터가 저장돼 있다")
-	local realGuest = World.guest
-	eq(realGuest(), nil, "평소에는 임시 캐릭터가 아니다")
-	World.guest = function()
-		return "riven"
-	end
-	local first = handlers.Ready(pg)
-	local sg = World.session(pg)
-	eq(sg.guest, true, "임시 캐릭터로 들어왔다")
-	eq(first.self.class, "riven", "고른 직업의 캐릭터다")
-	expect(first.self.level >= 10, "레벨이 올라 있다 " .. first.self.level)
-	eq(first.self.skills.rv_star, COMBAT.kitSkill.rv_star.max, "1차 스킬을 마스터했다(사출기)")
-	eq(first.self.skills.rv_fan, COMBAT.skills.rv_fan.max, "1차 스킬을 마스터했다(주력기)")
-	eq(first.self.slots[7], "rv_star", "사출기가 퀵슬롯에 놓여 있다")
-	-- 바뀌어도 · 틈틈이 저장해도 · 지우라고 해도 · 나가도 내 저장은 그대로다
-	handlers.Skill(pg, "rv_star", 1, sg.hero.x, sg.hero.y, 1)
-	eq(sg.hero.kit.on, true, "임시 캐릭터로 사출기를 켠다")
-	World.saveAll(false)
-	handlers.Debug(pg, "reset", 0)
-	expect(sg.hero ~= nil, "임시 캐릭터로는 나가기(reset)가 듣지 않는다")
-	eq(handlers.Chars(pg, "leave"), nil, "임시 캐릭터에게는 고르기 화면이 없다")
-	World.removePlayer(pg)
-	expect(disk[501] == kept, "내 저장은 그대로다 — 임시 캐릭터는 한 번도 저장하지 않는다(저장했다면 새 표로 바뀐다)")
-	-- 속성을 지우고 다시 들어오면 내 캐릭터다
-	World.guest = realGuest
-	local again = handlers.Ready(pg)
-	eq(again.self.class, "axion", "다시 들어오면 내 캐릭터다")
-	eq(World.session(pg).guest, nil, "임시 캐릭터가 아니다")
-	World.removePlayer(pg)
-end
-
--- ---- 버프: 거는 패킷 · 다시 쓰기 · 방의 사람들에게 알림 · 공격 속도 ----
-do
-	local Buffs = req("ReplicatedStorage/shared/lune/sim/buffs")
-	local realGuest = World.guest
-	World.guest = function()
-		return "axion", 120
-	end
-	local pb = person({ UserId = 601, Name = "buffer" })
-	local first = handlers.Ready(pb)
-	World.guest = realGuest
-	eq(first.self.job, 4, "Lv.120은 4차")
-	eq(first.self.skills.ax_fullmoon, COMBAT.buffs.ax_fullmoon.max, "임시 캐릭터는 열린 차수의 스킬을 모두 마스터했다")
-	expect(first.self.buffs ~= nil and #first.self.buffs.list == 0, "처음에는 걸린 버프가 없다")
-	eq(first.self.haste, 1, "공격 속도 그대로")
-	local sb = World.session(pb)
-	local hb = sb.hero
-	-- 옆에 다른 사람(같은 방): 걸리는 순간과 걸린 버프를 본다
-	local po = person({ UserId = 602, Name = "watcher" })
-	handlers.Ready(po)
-	if not World.session(po).hero then
-		handlers.Choose(po, "riven")
-	end
-	eq(World.session(po).scene, sb.scene, "같은 방에 있다")
-	table.clear(sent)
-	handlers.Skill(pb, "ax_breath", 1, hb.x, hb.y, 1)
-	expect(Buffs.has(hb, "ax_breath"), "전투 호흡이 걸렸다")
-	local selfs = got("Self", pb)
-	expect(#selfs >= 1 and selfs[#selfs].args[1].buffs.list[1].id == "ax_breath", "걸린 버프가 내 상태로 온다")
-	eq(selfs[#selfs].args[1].haste, 1, "전투 호흡은 공격 속도를 올리지 않는다(2026-10-28 액시온 리마스터)")
-	expect(math.abs(selfs[#selfs].args[1].chargeCut - 0.25) < 1e-6, "힘이 모이는 시간 −25%가 내 상태로 온다(화면이 그만큼 빨리 모인 단계를 띄운다)")
-	expect(#got("Act", po) == 1 and got("Act", po)[1].args[2] == "ax_breath", "방의 다른 사람에게 걸리는 순간이 간다")
-	expect(#got("Buffs", po) == 1 and got("Buffs", po)[1].args[2][1].id == "ax_breath", "방의 다른 사람에게 걸린 버프가 간다")
-	eq(#got("Buffs", pb), 0, "나에게는 Buffs가 오지 않는다(내 상태로 온다)")
-	-- 극딜: 다시 쓰기 중에는 걸리지 않는다
-	handlers.Skill(pb, "ax_fullmoon", 1, hb.x, hb.y, 1)
-	expect(Buffs.has(hb, "ax_fullmoon"), "만월이 걸렸다")
-	table.clear(sent)
-	run(31)
-	eq(Buffs.has(hb, "ax_fullmoon"), false, "30초 뒤에 사라진다")
-	expect(#got("Self", pb) >= 1, "사라지면 내 상태가 다시 온다")
-	expect(#got("Buffs", po) >= 1, "사라지면 방의 사람들에게도 알린다")
-	table.clear(sent)
-	handlers.Skill(pb, "ax_fullmoon", 1, hb.x, hb.y, 1)
-	eq(Buffs.has(hb, "ax_fullmoon"), false, "다시 쓰기 중에는 걸리지 않는다")
-	eq(#got("Act", po), 0, "걸리지 않았으면 알리지 않는다")
-	-- 전투 호흡(2026-10-28 리마스터): 힘이 모이는 시간 −25% — 0.75배의 시간만 눌러도 끝까지 모인다(서버가 센 단계 = 방의 다른 사람에게 가는 Act의 일곱째 값)
-	local Kit = req("ReplicatedStorage/shared/lune/sim/kit")
-	goTo(pb, "hunt")
-	goTo(po, "hunt")
-	local function levelAfter(hold: number): number
-		hb.hp, hb.alive, hb.invuln = hb.maxHp, true, 30
-		run(2)
-		handlers.Skill(pb, "ax_slam", 1, hb.x, hb.y, 1)
-		run(COMBAT.skills.ax_slam.segs[1].time + hold)
-		table.clear(sent)
-		handlers.Skill(pb, "ax_slam", 2, hb.x, hb.y, 1)
-		local acts = got("Act", po)
-		run(1.5)
-		return if #acts > 0 then acts[#acts].args[7] else -1
-	end
-	table.clear(hb.buffs) -- 앞에서 건 전투 호흡이 아직 남아 있다 — 버프가 없을 때부터 잰다
-	local levels = Kit.chargeLevels(hb)
-	local short = Kit.chargeTime(hb, "ax_slam") * 0.75 + 0.03
-	local slow = levelAfter(short)
-	expect(slow >= 0 and slow < levels, ("버프가 없으면 그 시간에는 끝까지 모이지 않는다(%d / %d)"):format(slow, levels))
-	handlers.Skill(pb, "ax_breath", 1, hb.x, hb.y, 1)
-	expect(Buffs.has(hb, "ax_breath"), "전투 호흡을 다시 건다")
-	eq(levelAfter(short), levels, "전투 호흡 동안에는 0.75배의 시간에 끝까지 모인다")
-	World.removePlayer(pb)
-	World.removePlayer(po)
-end
-
--- ---- 2~4차의 쓰는 스킬(sim/caster.luau): 거는 패킷 · 구간 · 다시 쓰기 · 방의 사람들에게 알림 · 멀리 간 자리 ----
-do
-	local Kitset = req("ReplicatedStorage/shared/lune/kitset")
-	local Caster = req("ReplicatedStorage/shared/lune/sim/caster")
-	local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-	local function near(x, y, tol, msg)
-		expect(math.abs(x - y) <= tol * math.max(1, math.abs(y)), ("%s (기대 %s, 실제 %s)"):format(msg, tostring(y), tostring(x)))
-	end
-	local realGuest = World.guest
-	World.guest = function()
-		return "axion", 120, "cast"
-	end
-	local pc = person({ UserId = 701, Name = "caster" })
-	local first = handlers.Ready(pc)
-	World.guest = realGuest
-	eq(first.self.slots[2], "ax_rend", "임시 캐릭터(cast): 2~4차의 스킬이 칸에 놓여 있다")
-	local sc = World.session(pc)
-	local hc = sc.hero
-	for id in COMBAT.passive do
-		hc.skills[id] = nil -- 패시브가 얹는 것은 따로 본다(22_lune_passives.luau) — 여기서는 스킬 그대로의 피해를 잰다
-	end
-	local pw = person({ UserId = 702, Name = "watcher2" })
-	handlers.Ready(pw)
-	if not World.session(pw).hero then
-		handlers.Choose(pw, "riven")
-	end
-	-- 사냥터로 옮겨 적 하나를 앞에 세운다
-	local scene = goTo(pc, "hunt")
-	goTo(pw, "hunt")
-	expect(scene ~= nil and sc.scene == "hunt", "사냥터")
-	local room = World.room("hunt")
-	local foe = room.mobs[1]
-	local function place()
-		for i, m in room.mobs do
-			m.state, m.t, m.a, m.b = "idle", 0, 0, 4000
-			m.hp, m.maxHp = 1e12, 1e12
-			m.x, m.y = hc.x + 1200 + i * 30, hc.y
-		end
-		foe.x, foe.state = hc.x + 20, "idle"
-		hc.hp, hc.alive, hc.invuln = hc.maxHp, true, 60
-	end
-	place()
-	run(1)
-	place()
-	table.clear(sent)
-	-- 쪼개기(2026-10-28 액시온 리마스터): 첫 구간에서 모으고(키를 떼면) 둘째 구간에서 한 번 쪼갠다 — 한 방
-	local segs = Kitset.skill("ax_rend").segs
-	local T1 = Caster.segTime("axion", segs[1])
-	handlers.Skill(pc, "ax_rend", 2, hc.x, hc.y, 1)
-	run(0.3)
-	eq(#got("Hits", pc), 0, "둘째 구간부터 시작하지 못한다")
-	handlers.Skill(pc, "ax_rend", 1, hc.x, hc.y, 1)
-	expect(#got("Act", pw) == 1 and got("Act", pw)[1].args[2] == "ax_rend" and got("Act", pw)[1].args[3] == 1, "방의 다른 사람에게 그 구간이 간다")
-	handlers.Skill(pc, "ax_slam", 1, hc.x, hc.y, 1)
-	run(T1)
-	eq(#got("Hits", pc), 0, "모으는 구간에는 타가 없다(그동안 1차 기술은 못 쓴다)")
-	handlers.Skill(pc, "ax_rend", 2, hc.x, hc.y, 1)
-	run(Caster.segTime("axion", segs[2]) + 0.2)
-	eq(#got("Hits", pc), 1, "둘째 구간의 한 방")
-	eq(#got("Act", pw), 2, "둘째 구간도 방에 알린다")
-	near(foe.rend, 5, 0.1, "갈라짐이 걸렸다")
-	-- 피해: 한 방 = 설계의 피해(보스기는 보스가 아니면 보정이 없다 · 모으지 않고 바로 뗐다)
-	local p = Caster.profile("ax_rend", 0)
-	local a = got("Hits", pc)[1].args[2][1].dmg
-	local unit = Hero.powerRaw(hc) * COMBAT.cast.ax_rend.rate * p.time * COMBAT.rules.dmgScale / p.w
-	near(a, unit * 10, 0.11, "한 방 = 몫 10")
-	-- 다시 쓰기: 달빛 기둥(60초)
-	run(1)
-	place()
-	table.clear(sent)
-	handlers.Skill(pc, "ax_pillars", 1, hc.x, hc.y, 1)
-	run(2.5)
-	local n = #got("Hits", pc)
-	expect(n >= 2, "달빛 기둥이 맞았다 " .. n)
-	expect((hc.cds.ax_pillars or 0) > World.now + 50, "다시 쓰기 60초가 걸렸다")
-	handlers.Skill(pc, "ax_pillars", 1, hc.x, hc.y, 1)
-	run(2.5)
-	eq(#got("Hits", pc), n, "다시 쓰기 중에는 나가지 않는다")
-	-- 남의 직업의 스킬 · 배우지 않은 스킬
-	table.clear(sent)
-	handlers.Skill(pc, "rv_kill", 1, hc.x, hc.y, 1)
-	hc.skills.ax_moonfall = 0
-	handlers.Skill(pc, "ax_moonfall", 1, hc.x, hc.y, 1)
-	run(1.5)
-	eq(#got("Hits", pc), 0, "남의 직업 · 배우지 않은 스킬은 버린다")
-	eq(#got("Act", pw), 0, "방에도 알리지 않는다")
-	-- 멀리 간 자리: 평소에는 받지 않고 화면을 되돌린다(Warp) · 2~4차의 스킬을 쓴 직후에는 받는다(순간이동 · 돌진)
-	run(3)
-	-- 맵의 시작 자리에서 먼 곳으로 걸어가 둔다(시작 자리로 온 보고는 늘 받는다 — 떨어졌다 돌아온 것)
-	local far = SCENES.scenes.hunt.spawn.x + 150 -- (2026-10-14: 사냥터가 38칸 = 608점이 되어 400점 + 200점은 맵 밖이다)
-	while math.abs(hc.x - far) > 1 do
-		World.session(pc).trust = true -- (시간을 흘리지 않고 걷는다 — 이동 몫을 셈하지 않게)
-		handlers.Move(pc, hc.x + math.clamp(far - hc.x, -60, 60), hc.y, 1)
-	end
-	table.clear(sent)
-	local x0 = hc.x
-	handlers.Move(pc, x0 + 200, hc.y, 1)
-	eq(hc.x, x0, "멀리 간 자리는 받지 않는다")
-	expect(#got("Warp", pc) == 1 and got("Warp", pc)[1].args[1] == x0, "화면을 서버가 아는 자리로 되돌린다")
-	handlers.Move(pc, x0 + 200, hc.y, 1)
-	eq(#got("Warp", pc), 1, "되돌리라는 말은 잠깐에 한 번만 보낸다")
-	run(1)
-	handlers.Move(pc, x0 + 30, hc.y, 1)
-	eq(hc.x, x0 + 30, "가까운 자리는 받는다")
-	-- 맵 아래로 떨어졌다(바닥이 뚫린 칸 위에서): 화면이 시작 자리로 돌려놓은 보고는 멀어도 받는다
-	do
-		local hunt = SCENES.scenes.hunt
-		local G0 = req("ReplicatedStorage/shared/lune/config/game")
-		local hole = string.find(hunt.rows[hunt.h], "[^#]")
-		expect(hole ~= nil, "달그림자 사냥터의 바닥에는 뚫린 곳이 있다")
-		if hole then
-			local keepX, keepY = hc.x, hc.y
-			hc.x, hc.y = (hole - 1) * G0.TILE + 8, hunt.h * G0.TILE + 20
-			run(0.5)
-			handlers.Move(pc, hunt.spawn.x, hunt.spawn.y, 1)
-			eq(hc.x, hunt.spawn.x, "뚫린 곳에서 떨어져 시작 자리로 돌아온 것은 받는다")
-			hc.x, hc.y = keepX, keepY
-		end
-	end
-	-- 몸을 옮기지 않는 스킬로는 멀리 간 자리를 받지 않는다(2026-10-18 검토: 전에는 아무 스킬이나 쓰면 1.5초 동안 보고마다 받아 끝없이 갔다)
-	place()
-	run(2)
-	handlers.Skill(pc, "ax_execute", 1, hc.x, hc.y, 1)
-	local x1 = hc.x
-	handlers.Move(pc, x1 + 200, hc.y, 1)
-	eq(hc.x, x1, "몸을 옮기지 않는 스킬(달빛 처형) 뒤에는 멀리 간 자리를 받지 않는다")
-	-- 몸을 옮기는 스킬(도약 — 서버가 그 스킬을 돌리며 g.move를 부른다 · 처음 쓸 때 빈 방에서 재 보며 알아 둔다): 바로 뒤의 먼 보고 하나는 받는다
-	run(2)
-	hc.x = 100 -- (사냥터의 왼쪽 — 오른쪽으로 400점까지 맵 안)
-	x1 = hc.x
-	hc.skills.ax_leap = math.max(hc.skills.ax_leap or 0, 1)
-	hc.cds.ax_leap = nil
-	handlers.Skill(pc, "ax_leap", 1, hc.x, hc.y, 1)
-	handlers.Move(pc, x1 + 200, hc.y, 1)
-	eq(hc.x, x1 + 200, "몸을 옮기는 스킬을 쓴 직후에는 멀리 간 자리도 받는다")
-	handlers.Move(pc, x1 + 400, hc.y, 1)
-	-- (되돌려 보낼 때 서버가 아는 자리가 땅 속이면 가장 가까운 빈 자리로 꺼낸다 — 2026-10-21. 이 시험의 x1 + 200은 사냥터의 턱에 조금 걸려 2점 옮겨진다)
-	expect(hc.x ~= x1 + 400 and math.abs(hc.x - (x1 + 200)) <= 16, ("한 번 쓰면 한 번만(이어서 또 멀리 간 자리는 받지 않는다) — %s"):format(tostring(hc.x)))
-	expect(not req("ReplicatedStorage/shared/lune/sim/physics").solidBox(SCENES.scenes[sc.scene], hc.x, hc.y), "되돌려 보낸 자리는 땅 속이 아니다")
-	run(2)
-	hc.x = x1
-	hc.cds.ax_leap = nil
-	handlers.Skill(pc, "ax_leap", 1, hc.x, hc.y, 1)
-	handlers.Move(pc, x1 + 300, hc.y, 1)
-	eq(hc.x, x1, "그래도 너무 멀면 받지 않는다")
-	run(2)
-	local before = hc.x -- (돌격은 서버가 몸을 앞으로 옮긴다 — 2026-10-25 도약 강타가 이동기 「돌격」이 됐다)
-	handlers.Move(pc, hc.x + 200, hc.y, 1)
-	eq(hc.x, before, "조금 지나면 다시 받지 않는다(옮긴 표시는 WARP_TIME초만)")
-	World.removePlayer(pc)
-	World.removePlayer(pw)
-end
-
--- ---- 2~4차의 패시브 가운데 서버가 때를 보는 것: 충격파(끝까지 모아 친 대지 강타가 한 번 더) · 넘치는 힘 · 꺼지지 않는 불 ----
-do
-	local Kit = req("ReplicatedStorage/shared/lune/sim/kit")
-	local Buffs = req("ReplicatedStorage/shared/lune/sim/buffs")
-	local realGuest = World.guest
-	World.guest = function()
-		return "axion", 120
-	end
-	local pp = person({ UserId = 801, Name = "passive" })
-	handlers.Ready(pp)
-	World.guest = realGuest
-	local sp = World.session(pp)
-	local hp = sp.hero
-	goTo(pp, "hunt")
-	local room = World.room("hunt")
-	local foe = room.mobs[1]
-	local function place()
-		for i, m in room.mobs do
-			m.state, m.t, m.a, m.b = "idle", 0, 0, 4000
-			m.hp, m.maxHp = 1e12, 1e12
-			m.x, m.y = hp.x + 1200 + i * 30, hp.y
-		end
-		foe.x, foe.state = hp.x + 20, "idle"
-		hp.hp, hp.alive, hp.invuln = hp.maxHp, true, 60
-	end
-	-- 대지 강타를 hold초 모아 치고, 그 적이 맞은 횟수와 피해의 합을 센다
-	local function slam(hold: number): (number, number)
-		place()
-		run(1.5)
-		place()
-		table.clear(sent)
-		castSlam(pp, hp.x, hp.y, 1, hold)
-		run(1.6)
-		local n, sum = 0, 0
-		for _, e in got("Hits", pp) do
-			for _, h in e.args[2] do
-				if h.mob == foe.id and not h.proc then
-					n += 1
-					sum += h.dmg
-				end
-			end
-		end
-		return n, sum
-	end
-	for id in COMBAT.passive do
-		hp.skills[id] = nil
-	end
-	hp.kit.on = false
-	hp.skills.ax_charge = 10
-	local full = Kit.chargeTime(hp, "ax_slam") + 0.05
-	-- 피해는 타마다 ±10% 흩어진다 — 여러 번 쳐서 합으로 견준다
-	local function many(times: number): (number, number)
-		local n, sum = 0, 0
-		for _ = 1, times do
-			local c, d = slam(full)
-			n, sum = c, sum + d
-		end
-		return n, sum
-	end
-	local n0, d0 = many(12)
-	eq(n0, 1, "끝까지 모은 대지 강타: 붙어 있는 적에게 한 방(2026-10-28 액시온 리마스터 — 예전 가운데 0.7 + 가시 0.3 두 숫자)")
-	expect(foe.stun <= 0, "충격파가 없으면 넘어뜨리지 않는다")
-	-- 충격파(2026-10-28 리마스터): 한 번 더 치지 않고 그 한 방이 세진다 · 보통 적을 넘어뜨린다 · 가시가 양옆 wide도트까지
-	local SHOCK = COMBAT.passive.ax_shock.fx
-	hp.skills.ax_shock = 10
-	local n1, d1 = many(12)
-	eq(n1, 1, "충격파: 한 번 더 치지 않는다")
-	expect(math.abs(d1 / d0 - (1 + SHOCK.shock)) < 0.06, ("충격파: 그 한 방의 피해 +40%% (%.2f)"):format(d1 / d0))
-	slam(full)
-	expect(foe.stun > 0, "충격파: 맞은 보통 적이 넘어진다")
-	-- 멀리 선 적(보통 가시가 닿는 곳 — 84 + 모은 거리 20 — 밖, wide 안)
-	local function farHits(hold: number): number
-		place()
-		run(1.5)
-		place()
-		foe.x = hp.x + SHOCK.wide - 10
-		table.clear(sent)
-		castSlam(pp, hp.x, hp.y, 1, hold)
-		run(1.6)
-		local n = 0
-		for _, e in got("Hits", pp) do
-			for _, h in e.args[2] do
-				if h.mob == foe.id and not h.proc then
-					n += 1
-				end
-			end
-		end
-		return n
-	end
-	eq(farHits(full), 1, "충격파: 끝까지 모으면 양옆 150도트 가까이 선 적도 맞는다")
-	hp.skills.ax_shock = nil
-	eq(farHits(full), 0, "충격파가 없으면 거기까지 닿지 않는다")
-	hp.skills.ax_shock = 10
-	local nTap = slam(0)
-	eq(nTap, 1, "모으지 않은 강타도 한 방")
-	eq(farHits(0), 0, "모으지 않은 강타에는 충격파가 없다")
-	hp.skills.ax_shock = nil
-	-- 넘치는 힘: 끝까지 모은 강타를 맞힌 직후(3초 안)의 강타는 모으지 않아도 2단계다
-	local _, tap = slam(0)
-	hp.skills.ax_charge3 = 10
-	slam(full)
-	expect(hp.pass.surge > room.time, "넘치는 힘이 켜졌다")
-	local selfs = got("Self", pp)
-	expect(#selfs > 0 and (selfs[#selfs].args[1].surge or 0) > 2, "넘치는 힘이 켜지면 화면에 남은 시간을 알린다(화면이 2단계에서 모으기 시작한다)")
-	place()
-	table.clear(sent)
-	castSlam(pp, hp.x, hp.y, 1, 0)
-	run(1.6)
-	local surged = 0
-	for _, e in got("Hits", pp) do
-		for _, h in e.args[2] do
-			if h.mob == foe.id and not h.proc then
-				surged += h.dmg
-			end
-		end
-	end
-	local mul = Kit.chargeAt(hp, 2, "ax_slam") -- 2단계로 친 대지 강타(모은 시간만큼 + 단계마다 초당 피해 — 2026-10-28)
-	expect(math.abs(surged / tap - mul) < 0.15 * mul, ("모으지 않아도 2단계의 피해가 나간다 (%.2f, 기대 %.2f)"):format(surged / tap, mul))
-	expect(hp.pass.surge < room.time, "한 번 쓰면 사라진다")
-	-- 2단계에서 「시작」한다(2026-10-28 사용자 "넘치는힘 패시브가 적용되는게 맞아?" — 전에는 「적어도 2단계」라 누르고 있으면 0단계부터 다시 셌다):
-	--  4단계(깊은 호흡 · 만근)면 두 단계만 더 모아도 끝까지 — 그 한 방은 4단계의 피해이고, 넘치는 힘을 다시 켜지 않는다
-	hp.skills.ax_charge2, hp.skills.ax_echo4 = 10, 1
-	eq(Kit.chargeLevels(hp), 4, "4단계")
-	local per = COMBAT.kit.axion.core.per.ax_slam
-	slam(Kit.chargeTime(hp, "ax_slam") + 0.05)
-	expect(hp.pass.surge > room.time, "4단계까지 모아 맞혀 넘치는 힘이 켜졌다")
-	place()
-	table.clear(sent)
-	castSlam(pp, hp.x, hp.y, 1, per * 2 + 0.05)
-	run(1.6)
-	local held = 0
-	for _, e in got("Hits", pp) do
-		for _, h in e.args[2] do
-			if h.mob == foe.id and not h.proc then
-				held += h.dmg
-			end
-		end
-	end
-	local mul4 = Kit.chargeAt(hp, 4, "ax_slam")
-	expect(math.abs(held / tap - mul4) < 0.15 * mul4, ("넘치는 힘: 두 단계만 더 모아도 4단계의 피해 (%.2f, 기대 %.2f)"):format(held / tap, mul4))
-	expect(hp.pass.surge < room.time, "넘치는 힘으로 끝까지 간 한 방은 넘치는 힘을 다시 켜지 않는다")
-	hp.skills.ax_charge2, hp.skills.ax_echo4 = nil, nil
-	-- 꺼지지 않는 불(살라맨더): 폭주가 끝나면 열기가 50에서 시작한다
-	World.guest = function()
-		return "salamander", 120
-	end
-	local ps = person({ UserId = 802, Name = "ember" })
-	handlers.Ready(ps)
-	World.guest = realGuest
-	local hs = World.session(ps).hero
-	hs.kit.heat = 0
-	handlers.Skill(ps, "sl_overheat", 1, hs.x, hs.y, 1)
-	expect(Buffs.has(hs, "sl_overheat"), "폭주를 건다")
-	hs.buffs.sl_overheat.t = 0.2
-	hs.kit.heat = 0
-	run(0.5)
-	eq(Buffs.has(hs, "sl_overheat"), false, "폭주가 끝났다")
-	eq(hs.kit.heat, COMBAT.passive.sl_embers.fx.keep, "꺼지지 않는 불: 열기 50이 남는다")
-	World.removePlayer(pp)
-	World.removePlayer(ps)
-end
-
--- ---- (소생 — 무니 4차: 쓰러진 파티원을 그 자리에서 일으킨다 — 의 시험은 뺐다: 2026-11-23 사용자 "무니 소생 삭제하고". 달 수정은 시험 183) ----
-do
-	expect(COMBAT.cast.mn_revive == nil, "소생은 없다")
-end
-
--- ---- 계정: 캐릭터 여럿 · 같이 쓰는 창고(사용자 2026-10-10: "첫번째 캐릭터가 아이템을 창고에 넣고, 두번째 캐릭터로 접속해서 그 아이템을 창고에서 뺄수 있어야합니다") ----
-do
-	local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
-	local Items = req("ReplicatedStorage/shared/lune/sim/items")
-	local Hero3 = req("ReplicatedStorage/shared/lune/sim/hero")
-	local Account = req("ReplicatedStorage/shared/lune/sim/account")
-	local px = person({ UserId = 1201, Name = "acct" })
-	local function keeper()
-		for _, key in NPC_ORDER do
-			for _, n in SCENES.scenes[key].npcs or {} do
-				if n.id == "keeper" then
-					return n, key
-				end
-			end
-		end
-		error("창고지기가 없다")
-	end
-	-- 창고지기 앞에 선다(창고는 Lv.4부터라 레벨도 올려 둔다)
-	local function atKeeper()
-		local s = World.session(px)
-		World.wake(px) -- (새 캐릭터는 꿈에서 시작한다 — 꿈은 마친 것으로)
-		Hero3.gainXp(s.hero, 20000)
-		local n, key = keeper()
-		goTo(px, key)
-		eq(s.scene, key, "창고지기가 있는 곳으로 간다")
-		s.trust, s.stale = true, nil
-		s.hero.x, s.hero.y = n.x + 10, n.y
-		return s.hero
-	end
-	local function useSlot(h, item)
-		for i = 1, Bag.size(h) do
-			if h.use[i] and h.use[i].item == item then
-				return i
-			end
-		end
-		return nil
-	end
-	eq(#rawReady(px).select.chars, 0, "빈 계정")
-	local a = handlers.Chars(px, "create", "창고하나", "axion")
-	local b = handlers.Chars(px, "create", "창고둘", "mooni")
-	expect(a.ok and b.ok and a.id ~= b.id, "캐릭터 둘을 만든다")
-	-- 첫 캐릭터: 모자 하나와 물약 둘을 창고에 넣는다
-	expect(handlers.Chars(px, "enter", a.id).self.class == "axion", "첫 캐릭터로 들어간다")
-	local sx = World.session(px)
-	local ha = atKeeper()
-	local hat = Items.make("hat", 1, 4)
-	local hatAt = Bag.add(ha, hat)
-	handlers.Item(px, "storeIn", "gear", hatAt, nil, 3)
-	handlers.Item(px, "storeIn", "use", useSlot(ha, "potion1"), 2)
-	expect(ha.store.gear[3] == hat and ha.store.use[1] and ha.store.use[1].n == 2, "첫 캐릭터가 창고에 넣었다")
-	local levelA = ha.level
-	-- 고르기 화면으로 나온다: 저장하고, 세계에서 빠진다
-	local back = handlers.Chars(px, "leave")
-	expect(back ~= nil and back.select ~= nil and #back.select.chars == 2, "나오면 고르기 화면의 표가 온다")
-	eq(back.select.last, a.id, "마지막으로 하던 캐릭터가 적혀 있다")
-	eq(back.select.chars[1].level, levelA, "오른 레벨이 고르기 화면에 보인다")
-	eq(sx.hero, nil, "세계에서 빠졌다")
-	eq(px.attrs.LuneName, nil, "이름표도 지워졌다")
-	local saved = disk[1201]
-	expect(saved.store ~= nil and saved.store.gear[3] ~= false and saved.store.use[1][2] == 2, "창고는 계정에 적힌다")
-	eq(saved.chars[1].hero.bag.store, nil, "캐릭터에는 창고를 적지 않는다")
-	handlers.Move(px, 10, 10, 1)
-	eq(handlers.Travel(px, "hunt"), nil, "고르기 화면에서는 세계의 일을 못 한다")
-	-- 둘째 캐릭터: 같은 창고가 보이고, 꺼낼 수 있다
-	local inB = handlers.Chars(px, "enter", b.id)
-	expect(inB.self.class == "mooni" and inB.name == "창고둘" and inB.self.level == 1, "둘째 캐릭터로 들어간다(Lv.1)")
-	expect(inB.bag.store.gear[3] ~= false and inB.bag.store.gear[3].slot == "hat" and inB.bag.store.gear[3].q == 4, "첫 캐릭터가 넣은 모자가 둘째 캐릭터의 창고에 있다")
-	eq(inB.bag.store.use[1].n, 2, "물약 둘도 있다")
-	local hb = atKeeper()
-	local potionsB = Bag.count(hb, "potion1")
-	local free = nil
-	for i = 1, Bag.size(hb) do
-		if not hb.gear[i] then
-			free = i
-			break
-		end
-	end
-	handlers.Item(px, "storeOut", "gear", 3, nil, free)
-	handlers.Item(px, "storeOut", "use", 1)
-	expect(hb.gear[free] ~= false and hb.gear[free].slot == "hat" and hb.gear[free].q == 4, "둘째 캐릭터가 그 모자를 꺼냈다")
-	eq(Bag.count(hb, "potion1"), potionsB + 2, "물약 둘도 꺼냈다")
-	eq(Bag.stored(hb), 0, "창고의 장비 칸이 비었다")
-	-- 나갔다가 다시: 마지막 캐릭터는 둘째. 첫 캐릭터로 들어가 보면 창고가 비어 있다(같은 창고다)
-	World.removePlayer(px)
-	local sel = rawReady(px).select
-	eq(sel.last, b.id, "마지막으로 하던 캐릭터는 둘째다")
-	local inA = handlers.Chars(px, "enter", a.id)
-	expect(inA.bag.store.gear[3] == false and inA.bag.store.use[1] == false, "둘째가 꺼낸 것은 첫째의 창고에도 없다")
-	eq(inA.self.level, levelA, "첫 캐릭터의 레벨은 그대로다")
-	handlers.Chars(px, "leave")
-	-- 캐릭터는 정해진 수까지
-	for i = 3, Account.MAX do
-		eq(handlers.Chars(px, "create", "채우기" .. i, "riven").ok, true, "캐릭터 " .. i)
-	end
-	local over = handlers.Chars(px, "create", "하나더", "riven")
-	expect(over.ok == false and nameBook["하나더"] == nil, "꽉 차면 만들 수 없고, 이름도 갖지 않는다")
-	World.removePlayer(px)
-
-	-- 저장의 꼴: 읽지 못한 캐릭터도 다시 적는다(읽는 쪽의 실수로 사라지지 않게)
-	local packed = Account.pack(Account.unpack({ next = 3, last = 2, chars = { { id = 1, name = "하나", class = "axion", hero = { class = "axion", level = 3 } }, { id = 2, name = "이상", class = "없는직업", hero = {} } } }))
-	eq(#packed.chars, 2, "꼴이 다른 캐릭터도 저장에는 남는다")
-	eq(packed.next, 3, "다음 번호가 그대로")
-	eq(packed.last, false, "읽지 못한 캐릭터는 마지막 캐릭터가 아니다")
-	eq(Account.unpack("x"), nil, "표가 아니면 읽지 않는다")
-	-- 이름의 꼴
-	for name, fine in { ["달빛"] = true, ["Moon"] = true, ["달1"] = false, ["달빛12"] = true, ["abc"] = false, ["abcdefghijkl"] = true, ["abcdefghijklm"] = false, ["ㄱㄴㄷㄹ"] = false, ["달★빛"] = false, ["GM"] = false, ["관리자님"] = false, [""] = false } do
-		eq((Account.nameOk(name)), fine, "이름 " .. name)
-	end
-	eq((Account.nameOk(123)), false, "글이 아닌 이름")
-	-- 이름의 예외 처리(사용자 2026-10-10: "닉네임에서 영어, 한글 모두 욕이나, 몇자 제한이라던가 예외처리 다 한거지?") — 규칙은 공방의 js/lune/design/names.js
-	local cases = {
-		-- 길이: 한글 2칸 · 영문/숫자 1칸으로 4~12칸
-		{ "달", false, "한글 한 자" }, { "달빛", true, "한글 두 자" }, { "일이삼사오육", true, "한글 여섯 자" }, { "일이삼사오육칠", false, "한글 일곱 자" },
-		{ "abc", false, "영문 세 자" }, { "abcd", true, "영문 네 자" }, { "abcdefghijkl", true, "영문 열두 자" }, { "abcdefghijklm", false, "영문 열세 자" },
-		{ "달a", false, "한글 하나 + 영문 하나(3칸)" }, { "달ab", true, "한글 하나 + 영문 둘(4칸)" }, { "달빛Moon", true, "섞은 이름(8칸)" }, { "달빛검사Moon1", false, "섞어서 13칸" },
-		-- 글자
-		{ "달 빛", false, "띄어쓰기" }, { " 달빛", false, "앞의 빈칸" }, { "달빛\n", false, "줄바꿈" }, { "달빛!", false, "기호" }, { "달_빛", false, "밑줄" }, { "달빛★", false, "별표" },
-		{ "ㅋㅋㅋㅋ", false, "낱자(자음)" }, { "ㅏㅏㅏㅏ", false, "낱자(모음)" }, { "月光月光", false, "한자" }, { "つきつき", false, "일본 글자" }, { "ａｂｃｄ", false, "전각 영문" }, { "달빛\u{200B}검", false, "보이지 않는 글자" }, { "달빛😀", false, "이모지" },
-		{ "1234", false, "숫자만" }, { "달빛12", true, "한글 + 숫자" }, { "Moon99", true, "영문 + 숫자" },
-		{ string.rep("가", 4000), false, "아주 긴 글" }, { "\xff\xfe달빛", false, "깨진 글" },
-		-- 운영하는 사람 · 게임인 척
-		{ "운영자", false, "운영자" }, { "달빛운영자", false, "운영자가 든 이름" }, { "GM", false, "GM(길이도 짧다)" }, { "Admin1", false, "admin" }, { "ADMIN", false, "ADMIN(대문자)" }, { "Roblox", false, "roblox" }, { "달의계승자", false, "게임의 이름" },
-		-- 욕설 · 성적인 말 · 혐오 표현: 한글 · 영문 · 대문자 · 숫자를 끼운 것 · 숫자로 바꿔 적은 것
-		{ "씨발", false, "한글 욕" }, { "시발놈아", false, "욕이 든 이름" }, { "시1발", false, "숫자를 끼운 욕" }, { "병신", false, "병신" }, { "개새끼", false, "개새끼" }, { "섹스", false, "성적인 말" },
-		{ "fuck", false, "영문 욕" }, { "FuCk", false, "대소문자를 섞은 욕" }, { "sh1t", false, "숫자로 바꿔 적은 욕(1 → i)" }, { "b1tch", false, "b1tch" }, { "fu1ck", false, "숫자를 끼운 영문 욕" }, { "xxfuckxx", false, "욕이 든 영문 이름" }, { "n1gg4", false, "숫자 둘로 바꿔 적은 말" },
-		{ "hitler", false, "hitler" }, { "일베충", false, "혐오 표현" },
-		-- 멀쩡한 이름은 막지 않는다
-		{ "시바견", true, "시바견" }, { "소년검사", true, "「년」이 든 멀쩡한 이름" }, { "Shift", true, "Shift" }, { "달빛도끼", true, "달빛도끼" }, { "Knight7", true, "Knight7" },
-	}
-	for _, c in cases do
-		local ok, why = Account.nameOk(c[1])
-		eq(ok, c[2], "이름의 꼴 — " .. c[3])
-		expect(ok or (typeof(why) == "string" and why ~= ""), "안 되는 까닭을 알려 준다 — " .. c[3])
-	end
-	-- 공방(tools/build_lune_names.mjs)과 게임이 같은 답을 내는가: 공방이 맞춰 본 이름들(막혀야 하는 것 · 통과해야 하는 것)을 게임의 셈으로 다시 본다.
-	--  사용자 2026-10-10(「성관계장인」이 통과되는 사진): "조금만 우회해도 문제되는 닉네임이 통과됩니다."
-	local NAMES = req("ReplicatedStorage/shared/lune/data/names.generated")
-	expect(#NAMES.ko > 2000 and #NAMES.en > 300, "금칙어 표가 들어 있다(한글 " .. #NAMES.ko .. " · 영문 " .. #NAMES.en .. ")")
-	expect(#NAMES.check.block >= 80 and #NAMES.check.pass >= 150, "맞춰 볼 이름이 들어 있다")
-	for _, n in NAMES.check.block do
-		eq(Account.nameBanned(n), true, "막혀야 하는 이름 — " .. n)
-	end
-	for _, n in NAMES.check.pass do
-		eq(Account.nameBanned(n), false, "통과해야 하는 이름 — " .. n)
-	end
-	eq(handlers.Chars(px, "check", "성관계장인"), nil, "(세션이 없으면 답하지 않는다)")
-	local _, whyBad = Account.nameOk("fuck")
-	local _, whyShort = Account.nameOk("달")
-	expect(whyBad == Account.TEXT.banned and whyShort == Account.TEXT.short and whyBad ~= whyShort, "까닭마다 다른 글이다(욕설은 어느 말이 걸렸는지 알려 주지 않는다)")
-end
-
--- ---- 명예의 전당: 레벨 · 전투력 · 후원의 순위판(사용자 2026-10-10: "명예의 전당 … 최대 로벅스 결제자, 전투력 랭킹, 레벨 랭킹 이렇게 캐릭터 닉네임 보여주는") ----
-do
-	local Hero4 = req("ReplicatedStorage/shared/lune/sim/hero")
-	local Rank = req("ReplicatedStorage/shared/lune/sim/rank")
-	local ph1 = person({ UserId = 1601, Name = "hall1" })
-	local ph2 = person({ UserId = 1602, Name = "hall2" })
-	table.clear(rankDisk) -- 앞의 검사들이 올려 둔 캐릭터들을 치운다(판은 위 열 줄만 보인다)
-	table.clear(rankInfo)
-	rawReady(ph1)
-	rawReady(ph2)
-	eq(handlers.Rank(ph1), nil, "캐릭터로 들어가기 전에는 순위를 주지 않는다")
-	local m1 = handlers.Chars(ph1, "create", "전당하나", "axion")
-	local m2 = handlers.Chars(ph2, "create", "전당둘", "riven")
-	handlers.Chars(ph1, "enter", m1.id)
-	handlers.Chars(ph2, "enter", m2.id)
-	Hero4.gainXp(World.session(ph2).hero, 30000) -- 둘째가 레벨이 더 높다
-	local function find(list, name)
-		for i, row in list do
-			if row.name == name then
-				return i, row
-			end
-		end
-		return nil, nil
-	end
-	run(Rank.REFRESH + 1) -- 서버가 순위를 다시 읽을 때까지
-	local boards = handlers.Rank(ph2)
-	expect(boards ~= nil and boards.level ~= nil and boards.power ~= nil and boards.robux ~= nil, "판 셋이 온다")
-	local i1, r1 = find(boards.level, "전당하나")
-	local i2, r2 = find(boards.level, "전당둘")
-	expect(i1 ~= nil and i2 ~= nil and i2 < i1, "레벨이 높은 캐릭터가 위에 있다")
-	expect(r2.value == ("Lv.%d"):format(World.session(ph2).hero.level) and r2.class == "riven", "이름 · 직업 · 레벨이 적혀 있다 " .. tostring(r2.value))
-	expect(r1.value == "Lv.1", "Lv.1 캐릭터도 올라 있다")
-	expect(#boards.level <= Rank.TOP and #boards.power <= Rank.TOP, "판마다 열 줄까지")
-	expect(find(boards.power, "전당둘") ~= nil, "전투력 판에도 올라 있다")
-	eq(find(boards.robux, "전당둘"), nil, "쓴 로벅스가 없으면 후원 판에는 없다")
-	-- 후원: 계정이 쓴 로벅스가 쌓이고, 그때 하던 캐릭터의 이름으로 오른다
-	World.addSpent(ph1, 400)
-	World.addSpent(ph1, 100)
-	World.addSpent(ph1, -5)
-	local _, rb = find(handlers.Rank(ph1).robux, "전당하나")
-	expect(rb ~= nil and rb.value == "500", "쓴 로벅스가 쌓여 후원 판에 오른다")
-	eq(disk[1601].spent, 500, "계정에 저장된다")
-	-- 캐릭터를 지우면 판에서도 빠진다
-	handlers.Chars(ph2, "leave")
-	eq(handlers.Chars(ph2, "delete", m2.id, "전당둘").ok, true, "캐릭터를 지운다")
-	run(Rank.REFRESH + 1)
-	eq(find(handlers.Rank(ph1).level, "전당둘"), nil, "지운 캐릭터는 순위판에서 빠진다")
-	-- 관리자 계정의 캐릭터는 판에 오르지 않는다(2026-10-15 사용자: "명예의 전당집계에서 제 어드민 계정 캐릭터들은 올라가면안됩니다")
-	--  예전에 올라가 있던 줄(들어오기 전의 것)도 판에서 거르고, 들어오면 지운다 · 후원도 오르지 않는다
-	local Admin13 = req("ServerScriptService/server/lune/modules/admin")
-	local adminId = next(Admin13.IDS)
-	rankDisk.level = rankDisk.level or {}
-	rankDisk.level[Rank.charKey(adminId, 1)] = Rank.levelScore(99, 0, 100) -- 예전에 올라가 있던 관리자의 캐릭터
-	rankInfo[Rank.charKey(adminId, 1)] = { name = "전당옛것", class = "axion" }
-	local pa = person({ UserId = adminId, Name = "admin" })
-	rawReady(pa)
-	local ma = handlers.Chars(pa, "create", "전당셋", "mooni")
-	handlers.Chars(pa, "enter", ma.id)
-	Hero4.gainXp(World.session(pa).hero, 90000)
-	World.addSpent(pa, 1000)
-	run(Rank.REFRESH + 1)
-	local ab = handlers.Rank(pa)
-	eq(find(ab.level, "전당셋"), nil, "관리자의 캐릭터는 레벨 판에 없다")
-	eq(find(ab.power, "전당셋"), nil, "전투력 판에도 없다")
-	eq(find(ab.robux, "전당셋"), nil, "후원 판에도 없다")
-	eq(find(ab.level, "전당옛것"), nil, "예전에 올라가 있던 관리자의 줄도 거른다")
-	expect(find(ab.level, "전당하나") ~= nil, "다른 사람은 그대로 오른다")
-	World.removePlayer(pa)
-	World.removePlayer(ph1)
-	World.removePlayer(ph2)
-	eq(Rank.levelOf(Rank.levelScore(37, 50, 100)), 37, "레벨 순위의 점수에서 레벨을 다시 읽는다")
-	expect(Rank.levelScore(37, 60, 100) > Rank.levelScore(37, 50, 100) and Rank.levelScore(38, 0, 100) > Rank.levelScore(37, 99, 100), "같은 레벨이면 경험치가 많은 쪽이, 레벨이 높으면 늘 위다")
-end
-
--- ---- 이름을 더 쓸 수 없게 된 캐릭터: 들어갈 때 다시 본다(지은 뒤에 금칙어가 늘었거나, 글 거르기가 걸러 주지 않는 Studio에서 지은 이름) ----
-do
-	local Account = req("ReplicatedStorage/shared/lune/sim/account")
-	local pr = person({ UserId = 1501, Name = "renamer" })
-	rawReady(pr)
-	expect(handlers.Chars(pr, "create", "착한이름", "axion").ok and handlers.Chars(pr, "create", "둘째이름", "riven").ok, "캐릭터 둘")
-	World.removePlayer(pr)
-	-- 저장된 이름이 지금의 규칙으로는 안 되는 것이 되었다고 치자: 하나는 우리 목록에, 하나는 Roblox의 글 거르기에 걸린다
-	disk[1501].chars[1].name = "성관계장인"
-	nameBook["성관계장인"] = 1501
-	disk[1501].chars[2].name = "욕설대장"
-	nameBook["욕설대장"] = 1501
-	local sel = rawReady(pr).select
-	eq(sel.chars[1].name, "성관계장인", "고르기 화면에는 저장된 이름이 그대로 온다")
-	local out = handlers.Chars(pr, "enter", sel.chars[1].id)
-	expect(out ~= nil and out.ok == false and out.self == nil, "우리 목록에 걸리는 이름으로는 들어가지 못한다")
-	eq(out.why, Account.TEXT.gone, "새로 지으라고 알려 준다")
-	eq(out.select.chars[1].name, "", "이름이 비워졌다")
-	eq(nameBook["성관계장인"], nil, "그 이름은 장부에서 빠졌다")
-	eq(disk[1501].chars[1].name, "", "비운 것을 바로 저장한다")
-	eq(World.session(pr).hero, nil, "세계에 서지 않았다")
-	-- Roblox의 글 거르기에 지금 가려지는 이름은 비우지 않는다(2026-10-26 「LaNu」 — 지을 때 거른 이름이 거르기가 그때그때 달라 지워졌다)
-	local out2 = handlers.Chars(pr, "enter", sel.chars[2].id)
-	expect(out2 ~= nil and out2.self ~= nil and out2.name == "욕설대장", "Roblox의 거르기에 가려져도 그 이름 그대로 들어간다")
-	eq(disk[1501].chars[2].name, "욕설대장", "저장된 이름도 그대로다")
-	eq(nameBook["욕설대장"], 1501, "장부도 그 사람의 것 그대로")
-	World.removePlayer(pr)
-	rawReady(pr)
-	-- 새로 지으면 들어간다(캐릭터의 레벨 · 물건은 그대로다 — 이름만 다시 짓는다)
-	eq(handlers.Chars(pr, "name", sel.chars[1].id, "다시지음").ok, true, "이름을 새로 짓는다")
-	local inn = handlers.Chars(pr, "enter", sel.chars[1].id)
-	expect(inn.self ~= nil and inn.name == "다시지음", "새 이름으로 들어간다")
-	World.removePlayer(pr)
-end
-
--- ---- 운영자 사칭(2026-10-29 사용자: "운영자 사칭할수 있는 닉네임들은 다 … 이미 생성된경우 닉네임 변경할수있도록 안내해주고 사용 못하게 해야한다") ----
---  새로 짓지 못한다(까닭: 운영자로 보일 수 있는 이름) · 이미 있는 캐릭터는 들어갈 때 이름을 비우고 알린다 · 관리자 계정은 그대로 · 순위판에서도 뺀다
-do
-	local Account = req("ReplicatedStorage/shared/lune/sim/account")
-	local AdminS = req("ServerScriptService/server/lune/modules/admin")
-	local Rank = req("ReplicatedStorage/shared/lune/sim/rank")
-	local pr = person({ UserId = 1502, Name = "faker" })
-	rawReady(pr)
-	for _, n in { "운영자", "운a영자", "어드민", "dolupa95", "D0LUPA", "ADM1N", "게임마스터", "제작진", "GM달빛" } do
-		local res = handlers.Chars(pr, "check", n)
-		expect(res and res.ok == false and res.why == Account.TEXT.staff, "운영자로 보일 수 있는 이름은 지을 수 없다 — " .. n)
-	end
-	eq(handlers.Chars(pr, "create", "개발자님", "axion").ok, false, "만들 때도 막는다")
-	expect(handlers.Chars(pr, "create", "착한사칭", "axion").ok, "멀쩡한 이름의 캐릭터")
-	World.removePlayer(pr)
-	-- 이미 있는 캐릭터의 이름이 운영자처럼 보인다고 치자(예전 규칙으로 지은 이름)
-	disk[1502].chars[1].name = "dolupa95"
-	nameBook["dolupa95"] = 1502
-	local sel = rawReady(pr).select
-	local out = handlers.Chars(pr, "enter", sel.chars[1].id)
-	expect(out ~= nil and out.ok == false and out.self == nil, "운영자처럼 보이는 이름으로는 들어가지 못한다")
-	eq(out.why, Account.TEXT.staffGone, "운영자로 보일 수 있는 이름이라 새로 지으라고 알린다")
-	eq(out.select.chars[1].name, "", "이름이 비워졌다(고르기 화면에 「이름 짓기」로 남는다)")
-	eq(nameBook["dolupa95"], nil, "그 이름은 장부에서 빠졌다")
-	eq(handlers.Chars(pr, "name", sel.chars[1].id, "운영팀").ok, false, "다시 운영자 이름으로는 못 짓는다")
-	eq(handlers.Chars(pr, "name", sel.chars[1].id, "새이름둘").ok, true, "새 이름을 짓는다")
-	local inn = handlers.Chars(pr, "enter", sel.chars[1].id)
-	expect(inn.self ~= nil and inn.name == "새이름둘", "새 이름으로 들어간다(레벨 · 물건은 그대로)")
-	World.removePlayer(pr)
-	-- 관리자 계정: 운영자 이름을 짓고, 그 이름으로 들어간다
-	local adminId = next(AdminS.IDS)
-	local pa = person({ UserId = adminId, Name = "admin" })
-	rawReady(pa)
-	local made = handlers.Chars(pa, "create", "운영자", "mooni")
-	expect(made and made.ok, "관리자 계정은 「운영자」를 짓는다")
-	local ain = handlers.Chars(pa, "enter", made.id)
-	expect(ain and ain.self ~= nil and ain.name == "운영자", "관리자의 「운영자」는 그대로 들어간다")
-	World.removePlayer(pa)
-	-- 순위판: 이미 올라간 운영자 같은 이름의 줄은 뺀다
-	rankDisk.level = rankDisk.level or {}
-	rankDisk.level[Rank.charKey(1503, 1)] = Rank.levelScore(140, 0, 100)
-	rankInfo[Rank.charKey(1503, 1)] = { name = "관리자님", class = "axion" }
-	local pv = person({ UserId = 1504, Name = "viewer" })
-	rawReady(pv)
-	local mv = handlers.Chars(pv, "create", "구경꾼하나", "axion")
-	handlers.Chars(pv, "enter", mv.id)
-	run(Rank.REFRESH + 1)
-	local seen = false
-	for _, row in handlers.Rank(pv).level do
-		if row.name == "관리자님" then
-			seen = true
-		end
-	end
-	eq(seen, false, "순위판에서 운영자처럼 보이는 이름의 줄은 뺀다")
-	World.removePlayer(pv)
-end
-
--- ---- 계정이 생기기 전의 저장(캐릭터 하나)은 첫 캐릭터가 된다 — 이름을 지어야 들어간다. 예전 저장은 그대로 둔다 ----
-do
-	local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
-	local Items = req("ReplicatedStorage/shared/lune/sim/items")
-	local Hero3 = req("ReplicatedStorage/shared/lune/sim/hero")
-	local old = Hero3.new(1301, "riven")
-	Hero3.gainXp(old, 5000)
-	old.money = 777
-	local at = Bag.add(old, Items.make("hat", 1, 2))
-	Bag.storeIn(old, "gear", at, nil, 2)
-	oldDisk[1301] = Hero3.pack(old)
-	local keptOld = oldDisk[1301]
-	local pm = person({ UserId = 1301, Name = "oldie", DisplayName = "옛사람" })
-	local sel = rawReady(pm).select
-	expect(#sel.chars == 1 and sel.chars[1].name == "" and sel.chars[1].class == "riven" and sel.chars[1].level == old.level, "예전 캐릭터가 이름 없이 첫 캐릭터로 와 있다")
-	expect(disk[1301] ~= nil and disk[1301].store ~= nil, "옮긴 계정을 바로 저장한다(창고는 계정으로)")
-	expect(oldDisk[1301] == keptOld, "예전 저장은 그대로 둔다")
-	eq(handlers.Chars(pm, "enter", 1).ok, false, "이름이 없으면 들어갈 수 없다")
-	eq(handlers.Chars(pm, "name", 1, "달").ok, false, "안 되는 이름은 지을 수 없다")
-	eq(handlers.Chars(pm, "name", 9, "옛계승자").ok, false, "없는 캐릭터에는 지을 수 없다")
-	eq(handlers.Chars(pm, "name", 1, "옛계승자").ok, true, "이름을 짓는다")
-	eq(nameBook["옛계승자"], 1301, "이름 장부에 적혔다")
-	eq(handlers.Chars(pm, "name", 1, "또바꾸기").ok, false, "이름은 한 번만 짓는다")
-	local inn = handlers.Chars(pm, "enter", 1)
-	expect(inn.self ~= nil and inn.name == "옛계승자", "지은 이름으로 들어간다")
-	eq(inn.self.money, 777, "돈이 그대로")
-	eq(inn.self.level, old.level, "레벨이 그대로")
-	expect(inn.bag.store.gear[2] ~= false and inn.bag.store.gear[2].slot == "hat", "예전 캐릭터의 창고가 계정의 창고가 됐다")
-	World.removePlayer(pm)
-	-- 다시 들어오면 계정을 읽는다(예전 저장을 또 옮기지 않는다)
-	local again = rawReady(pm).select
-	expect(#again.chars == 1 and again.chars[1].name == "옛계승자", "다시 들어와도 캐릭터는 하나다")
-	World.removePlayer(pm)
-end
-
--- ---- 확인용 임시 계정(LuneGuest = "new"): 캐릭터 만들기부터 해 보되 저장도 이름 장부도 건드리지 않는다 ----
-do
-	local realGuest = World.guest
-	World.guest = function()
-		return "new"
-	end
-	local pn = person({ UserId = 1401, Name = "newbie" })
-	eq(#rawReady(pn).select.chars, 0, "빈 계정으로 시작한다")
-	local made = handlers.Chars(pn, "create", "임시하나", "salamander")
-	expect(made.ok == true and nameBook["임시하나"] == nil, "만들 수 있고, 이름 장부에는 적지 않는다")
-	eq(handlers.Chars(pn, "check", "임시하나").ok, false, "임시 계정 안에서도 같은 이름은 중복이다")
-	local inn = handlers.Chars(pn, "enter", made.id)
-	expect(inn.self.level == 1 and inn.self.class == "salamander", "Lv.1로 들어간다")
-	World.saveAll(false)
-	expect(handlers.Chars(pn, "leave").select ~= nil, "고르기 화면으로 나올 수 있다")
-	World.removePlayer(pn)
-	eq(disk[1401], nil, "저장된 것이 없다")
-	-- "select": 캐릭터가 셋 있는 임시 계정(하나는 이름이 없다)
-	World.guest = function()
-		return "select"
-	end
-	local sel = rawReady(pn).select
-	expect(#sel.chars == 3 and sel.chars[1].level == 12 and sel.chars[2].level == 31 and sel.chars[3].name == "", "임시 계정에 캐릭터 셋이 있다")
-	eq(handlers.Chars(pn, "enter", sel.chars[3].id).ok, false, "이름이 없는 캐릭터는 이름을 지어야 들어간다")
-	expect(handlers.Chars(pn, "enter", sel.chars[2].id).self.level == 31, "Lv.31 캐릭터로 들어간다")
-	-- 임시 계정에서도 캐릭터를 바꾸면 창고가 이어진다(저장소에는 쓰지 않고 계정의 표에만 적는다) — Studio에서 같이 쓰는 창고를 볼 때 쓴다
-	do
-		local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
-		local sn = World.session(pn)
-		local at = nil
-		for i = 1, Bag.size(sn.hero) do
-			if sn.hero.use[i] and sn.hero.use[i].item == "potion1" then
-				at = i
-			end
-		end
-		expect(Bag.storeIn(sn.hero, "use", at, 3) == true, "창고에 물약 셋을 넣는다(셈만 — 창고지기 앞인지는 위에서 봤다)")
-		handlers.Chars(pn, "leave")
-		local other = handlers.Chars(pn, "enter", sel.chars[1].id)
-		expect(other.bag.store.use[1] ~= false and other.bag.store.use[1].n == 3, "임시 계정의 다른 캐릭터에게도 그 창고가 보인다")
-	end
-	World.removePlayer(pn)
-	eq(disk[1401], nil, "이것도 저장하지 않는다")
-	World.guest = realGuest
-end
-
--- ---- 시작과 전직 퀘스트의 흐름(2026-10-10): 사당 안에서 시작 → 첫 기술 → 다시 들어오면 마을 / Lv.30에 전직 퀘스트를 저절로 받는다 → 조각 열 개 → 사제에게 돌려주면 2차 ----
-do
-	local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
-	local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
-	local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-	local pj = person({ UserId = 1501, Name = "jobber" })
-	rawReady(pj)
-	local made = handlers.Chars(pj, "create", "전직시험", "axion")
-	local start = handlers.Chars(pj, "enter", made.id)
-	local sj = World.session(pj)
-	local hj = sj.hero
-	local function last(name)
-		local list = got(name, pj)
-		return list[#list] and list[#list].args
-	end
-	eq(SCENES.base(start.scene), "dream", "새 캐릭터는 꿈(튜토리얼)에서 시작한다")
-	World.wake(pj)
-	start = handlers.Ready(pj)
-	eq(start.scene, "in_shrine", "꿈에서 깨면 사당 안이다")
-	eq(start.self.job, 1, "1차로 시작한다")
-	-- 첫 퀘스트: 사제 앞에서 돌려준다 → 다시 들어오면 마을의 시작 자리
-	local master
-	for _, n in SCENES.scenes.in_shrine.npcs do
-		if n.id == "master" then
-			master = n
-		end
-	end
-	sj.trust, sj.stale = true, nil
-	hj.x, hj.y = master.x + 10, master.y
-	eq(hj.quests.r1m1, nil, "새 캐릭터는 「첫 기술」을 아직 받지 않았다")
-	handlers.Quest(pj, "accept", "r1m1")
-	expect(hj.quests.r1m1 ~= nil and not hj.quests.r1m1.done, "사제에게 말을 걸어 「첫 기술」을 받는다")
-	handlers.Chars(pj, "leave")
-	eq(handlers.Chars(pj, "enter", made.id).scene, "in_shrine", "받기만 하고 끝내지 않은 캐릭터는 다시 들어와도 사당 안이다")
-	sj = World.session(pj)
-	hj = sj.hero
-	sj.trust, sj.stale = true, nil
-	hj.x, hj.y = master.x + 10, master.y
-	handlers.Quest(pj, "complete", "r1m1")
-	expect(hj.quests.r1m1.done == true, "한 번 더 말을 걸어 「첫 기술」을 끝낸다")
-	handlers.Chars(pj, "leave")
-	local back = handlers.Chars(pj, "enter", made.id)
-	eq(back.scene, "in_shrine", "첫 퀘스트를 끝낸 캐릭터는 나갔던 곳(사당 안)에서 다시 시작한다 — 사용자 2026-10-16 밤: \"게임을 시작하면 항상 초승달마을에서 시작합니다\"")
-	sj = World.session(pj)
-	hj = sj.hero
-	-- Lv.29 → 30: 전직 퀘스트를 저절로 받고(화면에 알린다), 차수는 아직 1이다
-	while hj.level < 29 do
-		Hero.gainXp(hj, N.xpNeed(hj.level) - hj.xp)
-	end
-	eq(hj.quests.job2, nil, "Lv.29에는 전직 퀘스트가 없다")
-	World.guestDebug = nil
-	table.clear(sent)
-	local ups = Hero.gainXp(hj, N.xpNeed(hj.level) - hj.xp)
-	eq(ups, 1, "Lv.30이 된다")
-	eq(hj.quests.job2, nil, "Lv.30이 되어도 전직 퀘스트를 저절로 받지 않는다(사제에게 가서 받는다 — 2026-10-11)")
-	eq(Quests.state(hj.quests, hj.level, "job2"), "open", "Lv.30이면 받을 수 있다")
-	local guideJ = Quests.guide(hj.quests, hj.level, { master = "그믐 사제" })
-	expect(guideJ[1] ~= nil and guideJ[1].kind == "job" and guideJ[1].title == "! 2차 전직" and guideJ[1].line == "그믐 사제에게 받는다 · 달의 사당", "알리미의 길잡이 맨 위에 전직 퀘스트: " .. tostring(guideJ[1] and guideJ[1].line))
-	eq(Quests.listOpen(hj.quests, hj.level)[1], "job2", "퀘스트 창의 「시작 가능」 맨 위에도")
-	eq(hj.job, 1, "퀘스트를 돌려주기 전에는 1차다")
-	eq(Hero.view(hj).job, 1, "화면에도 1차로 보낸다(스킬 창의 II 탭이 잠겨 있다)")
-	eq(hj.skills.ax_crescent, nil, "2차의 사냥기가 아직 없다")
-	local jobDef = Quests.def("job2")
-	eq(jobDef.scene, "in_cellar", "전직 퀘스트의 물건은 사제의 바로 아래 — 사당 지하에서 모은다(2026-10-13: 망루 3층에서 옮겼다 — \"2차 전직 조건 너무 오래걸리고 어렵습니다\")")
-	-- 조각이 모자라면 돌려주지 못한다
-	local n2, key2 = master, "in_shrine"
-	goTo(pj, key2)
-	sj.trust, sj.stale = true, nil
-	hj.x, hj.y = n2.x + 10, n2.y
-	-- 사제에게 말을 걸어 받는다
-	table.clear(sent)
-	handlers.Quest(pj, "complete", "job2")
-	expect(last("ItemDone")[1].ok == false and hj.quests.job2 == nil, "받지 않은 전직 퀘스트는 돌려주지 못한다")
-	table.clear(sent)
-	handlers.Quest(pj, "accept", "job2")
-	expect(hj.quests.job2 ~= nil and not hj.quests.job2.done, "사제에게 말을 걸어 전직 퀘스트를 받는다")
-	eq(Quests.active(hj.quests)[1], "job2", "알리미의 맨 위에 전직 퀘스트가 온다")
-	eq(#Quests.guide(hj.quests, hj.level, {}) > 0 and Quests.guide(hj.quests, hj.level, {})[1].kind == "job", false, "받은 뒤에는 길잡이에서 빠진다")
-	table.clear(sent)
-	handlers.Quest(pj, "complete", "job2")
-	expect(last("ItemDone")[1].ok == false, "조각이 모자라면 전직하지 못한다")
-	eq(hj.job, 1, "그대로 1차다")
-	-- 조각 다섯 개: 사당 지하의 수련 인형이 떨어뜨린다(여기서는 가방에 넣어 준다 — 실제로 잡아 줍는 것은 아래 사당 지하의 검사가 본다)
-	local step = jobDef.steps[1]
-	eq(step.n, 4, "네 개(2026-10-13: 열 → 다섯 → 넷 — 방에 나오는 수련 인형의 수 그대로)")
-	eq(step.pct, 100, "잡을 때마다 하나")
-	Bag.give(hj, step.item, step.n)
-	Hero.syncQuests(hj)
-	expect(Quests.isReady(hj.quests, "job2"), "다섯 개를 모으면 돌려줄 수 있다")
-	eq(handlers.Quest(pj, "drop", "job2"), nil, "전직 퀘스트는 그만둘 수 없다(아무 일도 없다)")
-	expect(hj.quests.job2 ~= nil, "그만두지 못했다")
-	local slotWas = table.find(hj.slots, "ax_slam")
-	table.clear(sent)
-	handlers.Quest(pj, "complete", "job2")
-	eq(hj.job, 2, "사제에게 돌려주면 2차로 전직한다")
-	eq(hj.skills.ax_crescent, 1, "2차의 사냥기가 레벨 1로 생긴다")
-	eq(Bag.count(hj, step.item), 0, "조각은 가방에서 빠진다")
-	expect(slotWas ~= nil and hj.slots[slotWas] == "ax_crescent", "사냥기의 칸에 2차의 사냥기가 들어온다")
-	expect(last("Quests") ~= nil and last("Quests")[2] == "job2", "화면에 전직 퀘스트를 끝냈다고 알린다")
-	expect(last("Self") ~= nil and last("Self")[1].job == 2, "내 상태에 2차가 실려 온다")
-	expect(Hero.skillUp(hj, "ax_crescent"), "이제 2차의 스킬을 올린다(Lv.30에 받은 포인트로)")
-	-- 저장하고 다시 들어와도 2차 그대로 · 전직 퀘스트를 다시 받지 않는다
-	handlers.Chars(pj, "leave")
-	local again = handlers.Chars(pj, "enter", made.id)
-	eq(again.self.job, 2, "다시 들어와도 2차다")
-	expect(again.quests.job2 ~= nil and again.quests.job2.done == true, "전직 퀘스트는 끝낸 채다")
-	-- 전직 퀘스트가 생기기 전에 저장된 캐릭터(차수가 적혀 있지 않다): 그 레벨의 차수 그대로 · 전직 퀘스트를 받지 않는다
-	do
-		local old = Hero.pack(World.session(pj).hero)
-		old.job = nil
-		old.quests.job2 = nil
-		local h = Hero.unpack(1, old)
-		eq(h.job, 2, "예전 저장은 그 레벨의 차수로 읽는다")
-		expect(h.quests.job2 ~= nil and h.quests.job2.done == true, "예전 저장의 캐릭터는 전직 퀘스트를 다시 받지 않는다")
-		eq(h.skills.ax_crescent, 2, "찍어 둔 2차 스킬도 그대로다")
-		-- 차수를 레벨보다 높게 적어 둔 저장(깨진 자료)은 그 레벨이 닿는 데까지만
-		local bad = Hero.pack(World.session(pj).hero)
-		bad.job = 4
-		eq(Hero.unpack(1, bad).job, 2, "레벨이 닿지 않는 차수는 읽지 않는다")
-	end
-	World.removePlayer(pj)
-end
-
--- ---- 재료 · 제작 · 귀환 주문서(2026-10-11): 떨어진 재료를 줍는다 → 대장장이 앞에서 만든다 → 귀환 주문서로 마을에 돌아온다 ----
-do
-	local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
-	local Items = req("ReplicatedStorage/shared/lune/sim/items")
-	local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-	local pc = person({ UserId = 1877, Name = "crafter" })
-	handlers.Ready(pc)
-	handlers.Choose(pc, "riven")
-	local sc = World.session(pc)
-	local hc = sc.hero
-	local function last(name)
-		local list = got(name, pc)
-		return list[#list] and list[#list].args
-	end
-	-- 떨어진 재료를 줍는다: 가방의 기타 탭에 들어온다
-	goTo(pc, "r1a1")
-	local room = World.room("r1a1")
-	local ore = Items.matsAt(1)[1]
-	local d = room:addDrop({ kind = "goods", goods = ore, amount = 1, name = Items.goods(ore).name, icon = Items.goods(ore).icon }, hc.x, hc.y, hc.id)
-	table.clear(sent)
-	handlers.Pickup(pc, d.id)
-	eq(Bag.count(hc, ore), 1, "떨어진 재료를 주우면 가방에 들어온다")
-	expect(#got("Bag", pc) >= 1, "가방이 다시 온다")
-	-- 제작은 대장장이 앞에서만
-	local r = Items.recipe("c1_weapon")
-	for _, need in r.needs do
-		Bag.give(hc, need.item, need.n)
-	end
-	hc.money = 1000
-	table.clear(sent)
-	handlers.Item(pc, "craft", "c1_weapon")
-	expect(last("ItemDone")[1].ok == false and last("ItemDone")[1].why == "대장장이 앞이 아니다", "사냥터에서는 못 만든다")
-	local smith, skey
-	for key, scn in SCENES.scenes do
-		for _, n in scn.npcs or {} do
-			if n.id == "smith" and scn.region == "r1" then
-				smith, skey = n, key
-			end
-		end
-	end
-	goTo(pc, skey)
-	sc.trust, sc.stale = true, nil
-	hc.x, hc.y = smith.x + 10, smith.y
-	local gearWas = Bag.used(hc, "gear")
-	table.clear(sent)
-	handlers.Item(pc, "craft", "c1_weapon")
-	local done = last("ItemDone")[1]
-	expect(done.ok == true and done.result ~= nil and done.result.slot == "weapon" and done.result.stage == 1 and done.result.who == "riven", ("대장장이 앞에서 만든다 — 만든 장비가 실려 온다(%s · %s · %s %s %s)"):format(tostring(done.ok), tostring(done.why), tostring(done.result and done.result.slot), tostring(done.result and done.result.stage), tostring(done.result and done.result.who)))
-	expect(done.result.q >= Items.NORMAL, "성능은 보통 이상")
-	eq(Bag.used(hc, "gear"), gearWas + 1, "가방에 들어온다")
-	eq(hc.money, 1000 - r.money, "삯이 빠진다")
-	expect(#got("Bag", pc) >= 1, "가방이 다시 온다")
-	-- 귀환 주문서: 마을 밖에서 쓰면 그 맵에서 가장 가까운 마을의 시작 자리로 · 주문서가 하나 준다 · 마을에서는 쓰이지 않는다
-	--  (사용자 2026-10-16: "가장가까운 마을로 이동하는 귀환주문서지 초승달마을로 고정 귀환하는 주문서가 아닙니다")
-	Bag.give(hc, "scroll_return", 12)
-	table.clear(sent)
-	handlers.Potion(pc, "scroll_return")
-	eq(sc.scene, SCENES.start, "마을의 건물 안에서 써도 마을의 시작 자리로 나온다")
-	goTo(pc, "r1a1")
-	local before = Bag.count(hc, "scroll_return")
-	table.clear(sent)
-	handlers.Potion(pc, "scroll_return")
-	eq(sc.scene, SCENES.start, "귀환 주문서를 쓰면 마을로 돌아온다")
-	eq(hc.x, SCENES.scenes[SCENES.start].spawn.x, "마을의 시작 자리")
-	eq(Bag.count(hc, "scroll_return"), before - 1, "주문서가 하나 준다")
-	expect(last("Revive") ~= nil and last("Revive")[1].scene == SCENES.start, "화면에 마을로 옮겼다고 알린다")
-	table.clear(sent)
-	handlers.Potion(pc, "scroll_return")
-	eq(Bag.count(hc, "scroll_return"), before - 1, "마을에서는 쓰이지 않는다(주문서도 줄지 않는다)")
-	expect(last("ItemDone")[1].ok == false and last("ItemDone")[1].why == "이미 마을이다", "까닭을 알린다")
-	-- 가장 가까운 마을: 고갯길 너머는 고갯마루 주막 · 은달 항구의 건물 안과 토벌의 방은 은달 항구 · 수정 숲의 어귀는 은달 항구(2026-10-16 밤 — 반달 나루를 뺐다) · 바다는 물마루 마을
-	for _, c in { { "r1b1", "r1bv" }, { "r1c2", "r1bv" }, { "r1a3", "town" }, { "ct_smith", "ct" }, { "ct_office", "ct" }, { "r2a1", "ct" }, { "sea1", "seat" } } do
-		World.jump(pc, c[1]) -- (2편의 장면은 배를 건너야 해서 문으로 걷는 goTo가 닿지 않는다)
-		handlers.Potion(pc, "scroll_return")
-		eq(sc.scene, c[2], ("%s에서 쓰면 가장 가까운 마을 %s로"):format(c[1], c[2]))
-		eq(hc.x, SCENES.scenes[c[2]].spawn.x, "그 마을의 시작 자리 " .. c[2])
-	end
-	World.jump(pc, "rf1#77")
-	handlers.Potion(pc, "scroll_return")
-	eq(sc.scene, "ct", "토벌의 방(rf1#번호)에서는 은달 항구로")
-	-- 쓰이지 않는 곳: 배 위 · 꿈(주문서도 줄지 않는다)
-	for _, c in { { "ship_out", "배 위에서는 쓸 수 없다" }, { "dream", "여기서는 쓸 수 없다" } } do
-		World.jump(pc, c[1])
-		local n0 = Bag.count(hc, "scroll_return")
-		table.clear(sent)
-		handlers.Potion(pc, "scroll_return")
-		expect(SCENES.base(sc.scene) == c[1] and Bag.count(hc, "scroll_return") == n0 and last("ItemDone")[1].why == c[2], c[1] .. ": " .. c[2]) -- (꿈은 따로 된 방 — dream#번호)
-	end
-	-- 모든 장면: 마을이 아니면 가장 가까운 마을이 있고(배 · 꿈 말고), 그 마을은 돌아가는 곳(homes)이다
-	for key, scn in SCENES.scenes do
-		if SCENES.homes[key] then
-			expect(scn.ret == false, "마을 자신은 돌아갈 곳이 없다 " .. key)
-		elseif key ~= "dream" and not scn.ship and not scn.dojo and not scn.jail then -- (검정 방 — 매크로 감옥 2026-11-11: 귀환 주문서를 쓰지 않는다 · 시험 154) -- (꿈 · 배와 비행선의 갑판은 쓸 수 없다 · 개인 연무장은 들어온 마을로 — 서버가 그때 정한다: 시험 91)
-			expect(typeof(scn.ret) == "string" and SCENES.homes[scn.ret] == true, ("가장 가까운 마을이 있다 %s → %s"):format(key, tostring(scn.ret)))
-		end
-	end
-	-- 물약은 그대로 마신다(귀환 주문서를 넣으며 망가지지 않았다)
-	hc.hp = 1
-	handlers.Potion(pc, "potion1")
-	expect(hc.hp > 1, "물약을 마신다")
-	World.removePlayer(pc)
-end
-
--- ---- 일일 의뢰(Daily): 게시판 앞에서 받고, 그 맵의 그 몬스터를 잡으면 세고, 게시판에 낸다 ----
---  사용자 2026-10-13: "일일 퀘스트 필요합니다. 게시판이랑 상호작용해서 일퀘받는거 좋습니다. … 일일 의뢰는 10부터 열죠"
-do
-	local Daily = req("ReplicatedStorage/shared/lune/sim/daily")
-	local HeroD = req("ReplicatedStorage/shared/lune/sim/hero")
-	local DD = Daily.DATA
-	local pd = person({ UserId = 351, Name = "dailyman" })
-	handlers.Ready(pd)
-	expect(handlers.Choose(pd, "axion", "의뢰시험") ~= nil, "일일 의뢰를 해 볼 캐릭터")
-	local sd = World.session(pd)
-	local hd = sd.hero
-	local function last(name)
-		local list = got(name, pd)
-		return list[#list] and list[#list].args
-	end
-	local board = DD.boards.r1
-	local function atBoard(dx: number)
-		goTo(pd, board.scene)
-		eq(sd.scene, board.scene, "게시판이 있는 마을로")
-		for _, n in SCENES.scenes[board.scene].npcs do
-			if n.id == board.npc then
-				sd.trust, sd.stale = true, nil
-				hd.x, hd.y = n.x + dx, n.y
-			end
-		end
-	end
-	-- Lv.9: 아직 없다
-	HeroD.setLevel(hd, DD.from - 1)
-	atBoard(6)
-	local r = handlers.Daily(pd, "view")
-	expect(r ~= nil and next(r.view.boards) == nil, "Lv.9에게는 의뢰가 없다")
-	r = handlers.Daily(pd, "accept", "r1", 1)
-	expect(r.ok == false and r.why == Daily.WORDS.early, "Lv.9는 게시판 앞에서도 받지 못한다")
-	-- Lv.12: 의뢰 둘
-	HeroD.setLevel(hd, 12)
-	HeroD.autoStat(hd)
-	HeroD.maxSkills(hd)
-	r = handlers.Daily(pd, "view")
-	expect(r.ok and #r.view.boards.r1.tasks == DD.perDay and sd.dirty == true, "Lv.12: 오늘의 의뢰 둘(새로 뽑은 것은 저장한다)")
-	local task = r.view.boards.r1.tasks[1]
-	-- 멀리서는 받지 못한다 · 말이 안 되는 것
-	atBoard(300)
-	r = handlers.Daily(pd, "accept", "r1", 1)
-	expect(r.ok == false and r.why == Daily.WORDS.far and hd.daily.r1.tasks[1].st == Daily.OPEN, "게시판에서 멀면 받지 못한다")
-	atBoard(6)
-	expect(handlers.Daily(pd, "accept", "r9", 1).ok == false and handlers.Daily(pd, "fly", "r1", 1).ok == false and handlers.Daily(pd, "accept", "r1", 9).ok == false, "없는 지역 · 모르는 일 · 없는 의뢰")
-	r = handlers.Daily(pd, "accept", "r1", 1)
-	expect(r.ok == true and r.view.boards.r1.tasks[1].st == Daily.ON, "게시판 앞에서 받는다")
-	-- 그 맵으로 가서 그 몬스터를 잡는다(끝의 셋만 진짜로 잡는다)
-	expect(goTo(pd, task.scene) ~= nil, "의뢰의 맵으로 — " .. task.place)
-	hd.invuln = 9999
-	hd.daily.r1.tasks[1].have = DD.kills - 3
-	local room = World.room(task.scene)
-	table.clear(sent)
-	local killed = 0
-	for _ = 1, 300 do
-		if hd.daily.r1.tasks[1].have >= DD.kills then
-			break
-		end
-		local target
-		for _, m in room.mobs do
-			if m.kind == task.mob and m.state ~= "dead" and m.state ~= "gone" and m.state ~= "spawn" then
-				target = m
-				break
-			end
-		end
-		if target then
-			target.hp = 1
-			sd.trust, sd.stale = true, nil
-			handlers.Move(pd, math.clamp(target.x - 12, 8, 3000), target.y, 1)
-			castSlam(pd, hd.x, hd.y, 1)
-			run(1.2)
-			if target.state == "dead" or target.state == "gone" then
-				killed += 1
-			end
-		else
-			run(1)
-		end
-	end
-	eq(hd.daily.r1.tasks[1].have, DD.kills, ("그 맵의 %s를 잡아 30을 채웠다(진짜로 잡은 수 %d)"):format(task.name, killed))
-	local pushed = got("DailyView", pd)
-	expect(#pushed >= 3 and pushed[#pushed].args[1].boards.r1.tasks[1].have == DD.kills, "잡을 때마다 의뢰의 상태가 온다")
-	-- 내는 것은 게시판 앞에서만
-	local money0, level0 = hd.money, hd.level
-	r = handlers.Daily(pd, "turn", "r1", 1)
-	expect(r.ok == false and r.why == Daily.WORDS.far and hd.money == money0, "사냥터에서는 내지 못한다")
-	atBoard(-8)
-	table.clear(sent)
-	r = handlers.Daily(pd, "turn", "r1", 1)
-	expect(r.ok == true and r.reward ~= nil and r.reward.money == DD.pay.money[level0] and r.reward.xp == DD.pay.xp[level0] and r.reward.dust == 0 and r.reward.name == task.name, "게시판 앞에서 낸다: 내 레벨의 보상")
-	expect(hd.money == money0 + r.reward.money and r.view.boards.r1.tasks[1].st == Daily.DONE, "달돈이 늘고 「완료」가 된다")
-	expect(last("Gain") ~= nil and last("Gain")[1].xp == r.reward.xp, "경험치를 받았다고 알린다")
-	expect(handlers.Daily(pd, "turn", "r1", 1).ok == false, "두 번 내지 못한다")
-	-- 둘째: 받고 → (셈으로 채우고) → 내면 덤
-	expect(handlers.Daily(pd, "accept", "r1", 2).ok == true, "둘째 의뢰를 받는다")
-	hd.daily.r1.tasks[2].have = DD.kills
-	local dust0, lv = hd.dust, hd.level
-	r = handlers.Daily(pd, "turn", "r1", 2)
-	expect(r.ok == true and r.reward.all == true and r.reward.dust == DD.pay.dust[lv] and hd.dust == dust0 + r.reward.dust, "둘을 다 내면 덤으로 달가루")
-	-- 캐릭터 고르기로 나갔다 들어와도 남는다
-	local keep = Daily.pack(hd.daily)
-	handlers.Chars(pd, "leave")
-	local again = enterAgain(pd)
-	expect(again ~= nil, "다시 들어온다")
-	local hd2 = World.session(pd).hero
-	expect(hd2.daily.r1 ~= nil and hd2.daily.r1.day == keep.r1.day and hd2.daily.r1.bonus == true and hd2.daily.r1.tasks[1].st == Daily.DONE and hd2.daily.r1.tasks[2].st == Daily.DONE, "다시 들어와도 오늘의 의뢰는 낸 그대로다(다시 받지 못한다)")
-	-- 다음 날(저장된 것이 어제의 것): 새 의뢰 둘
-	hd2.daily.r1.day -= 1
-	r = handlers.Daily(pd, "view")
-	expect(r.view.boards.r1.tasks[1].st == Daily.OPEN and r.view.boards.r1.tasks[2].st == Daily.OPEN and r.view.boards.r1.bonus == false, "날이 바뀌면 새 의뢰 둘")
-	World.removePlayer(pd)
-end
-
--- ---- 사당 지하(메인 「불타는 마을」): 퀘스트를 받아야 문이 열리고, 내려가면 병사가 밀려들고, 열둘을 잡으면 사라진다 ----
---  사용자 2026-10-13: "사당지하 개발 해야합니다."
-do
-	local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
-	local HeroC = req("ReplicatedStorage/shared/lune/sim/hero")
-	local def = Quests.def("r1m9")
-	expect(def ~= nil and def.name == "불타는 마을" and def.scene == "in_cellar", "1지역의 마지막 메인 「불타는 마을」은 사당 지하에서 한다")
-	local step = def.steps[1]
-	expect(#def.steps == 1 and step.type == "kill" and step.n >= 3, "할 일 = 지하로 밀려든 병사를 잡는다")
-	local cellar, shrine = SCENES.scenes.in_cellar, SCENES.scenes.in_shrine
-	expect(cellar ~= nil and cellar.story == true and cellar.rest == false and cellar.indoor == true, "사당 지하: 이야기의 방 · 쉬는 곳이 아니다")
-	local down = nil
-	for _, pt in shrine.portals do
-		if pt.to == "in_cellar" then
-			down = pt
-		end
-	end
-	expect(down ~= nil and typeof(down.need) == "table" and table.find(down.need, "r1m9") ~= nil and table.find(down.need, "job2") ~= nil, "사당 안에 지하로 내려가는 문이 있다(「불타는 마을」이나 2차 전직을 받아야 열린다)")
-	local soldiers, dummies = 0, 0
-	local jobStep = Quests.def("job2").steps[1]
-	for _, m in cellar.mobs do
-		if m.kind == step.mob then
-			soldiers += 1
-			eq(m.lv, def.lv, "지하의 병사는 그 퀘스트의 레벨")
-		else
-			dummies += 1
-			eq(m.kind, jobStep.mob, "병사가 아닌 것은 2차 전직의 수련 인형이다")
-		end
-	end
-	expect(soldiers >= 3 and dummies >= 3, "지하에 병사의 자리와 수련 인형의 자리가 있다")
-	-- 나오는 수 = 잡으라는 수(사용자 2026-10-13: "4마리 만 나오고  4마리 잡기를 퀘스트에 넣던지  사람들은 일반적으로 나오는 몬스터를 잡고 포탈을 타고 나가지 다시 젠된다는생각을 안해요 퀘스트의 경우")
-	eq(step.n, soldiers, "「불타는 마을」: 잡으라는 수 = 지하에 나오는 병사의 수")
-	eq(jobStep.n, dummies, "2차 전직: 모으라는 조각의 수 = 지하에 나오는 수련 인형의 수")
-	local tablet = cellar.npcs and cellar.npcs[1]
-	expect(tablet ~= nil and tablet.stone == true and #tablet.lines >= 1, "지하에 읽을거리(비석)가 있다")
-
-	local pc = person({ UserId = 371, Name = "cellarman" })
-	handlers.Ready(pc)
-	expect(handlers.Choose(pc, "axion", "지하시험") ~= nil, "사당 지하를 해 볼 캐릭터")
-	local sc = World.session(pc)
-	local hc = sc.hero
-	HeroC.setLevel(hc, def.lv)
-	HeroC.autoStat(hc)
-	HeroC.maxSkills(hc)
-	hc.invuln = 9999
-	local function standAt(key, x, y)
-		expect(goTo(pc, key) ~= nil or sc.scene == key, "간다 " .. key)
-		sc.trust, sc.stale = true, nil
-		hc.x, hc.y = x, y
-	end
-	-- 퀘스트를 받기 전: 사당 안의 문은 닫혀 있다
-	standAt("in_shrine", down.x, down.y)
-	expect(handlers.Travel(pc, "in_cellar") == nil and sc.scene == "in_shrine", "「불타는 마을」을 받기 전에는 지하로 내려가지 못한다")
-	-- 받은 것으로(앞의 메인은 끝낸 것으로): 문이 열린다
-	local cur = def
-	while cur and cur.after do
-		hc.quests[cur.after] = { done = true, c = {} }
-		cur = Quests.def(cur.after)
-	end
-	hc.quests.r1m9 = { done = false, c = {} }
-	local trip = handlers.Travel(pc, "in_cellar")
-	expect(trip ~= nil and SCENES.base(trip.scene) == "in_cellar" and sc.scene == trip.scene, "받은 뒤에는 내려간다")
-	expect(sc.scene ~= "in_cellar", "사당 지하는 파티마다 따로 된 방이다(in_cellar#번호 — 2026-10-21) — " .. sc.scene)
-	expect(math.abs(hc.x - cellar.portals[1].x) <= 1, "올라가는 문 앞에 선다")
-	local room = World.room(sc.scene)
-	local function standing(kind: string?): number
-		local n = 0
-		for _, m in room.mobs do
-			if m.state ~= "gone" and m.kind == (kind or step.mob) then
-				n += 1
-			end
-		end
-		return n
-	end
-	-- 병사가 하나씩 나타난다
-	run(0.2)
-	expect(standing() < soldiers, "한꺼번에 나타나지 않는다(하나씩)")
-	run(4)
-	eq(standing(), soldiers, "조금 뒤에는 병사가 모두 나와 있다")
-	eq(standing(jobStep.mob), 0, "2차 전직을 하는 사람이 없으면 수련 인형은 나오지 않는다")
-	-- 열둘을 잡는다
-	table.clear(sent)
-	local killed = 0
-	for _ = 1, 600 do
-		if Quests.isReady(hc.quests, "r1m9") then
-			break
-		end
-		local target
-		for _, m in room.mobs do
-			if m.kind == step.mob and m.state ~= "dead" and m.state ~= "gone" and m.state ~= "spawn" then
-				target = m
-				break
-			end
-		end
-		if target then
-			target.hp = 1
-			sc.trust, sc.stale = true, nil
-			handlers.Move(pc, math.clamp(target.x - 12, 8, 376), target.y, 1)
-			castSlam(pc, hc.x, hc.y, 1)
-			run(1.2)
-			if target.state == "dead" or target.state == "gone" then
-				killed += 1
-			end
-		else
-			run(1)
-		end
-	end
-	expect(Quests.isReady(hc.quests, "r1m9"), ("병사 %d을 잡았다(잡은 수 %d)"):format(step.n, killed))
-	expect(killed >= step.n - 1 and killed <= step.n, "나온 병사만 잡으면 끝난다(다시 나오기를 기다리지 않는다)")
-	-- 다 잡으면 남은 병사가 사라진다 · 다시 나오지 않는다
-	run(0.2)
-	eq(standing(), 0, "다 잡으면 병사가 모두 사라진다")
-	run(30)
-	eq(standing(), 0, "다시 나오지 않는다")
-	-- 퀘스트가 없는 사람만 있으면 병사가 없다
-	local pv = person({ UserId = 372, Name = "visitor" })
-	handlers.Ready(pv)
-	expect(handlers.Choose(pv, "riven", "구경꾼") ~= nil, "퀘스트가 없는 사람")
-	expect(World.jump(pv, "in_cellar") == true, "(확인용으로 옮긴다)")
-	local sv = World.session(pv)
-	expect(sv.scene ~= sc.scene and SCENES.base(sv.scene) == "in_cellar", "파티가 아닌 사람은 제 방으로 들어간다")
-	room = World.room(sv.scene)
-	run(3)
-	eq(standing(), 0, "그 퀘스트를 하지 않는 사람에게는 병사가 나오지 않는다")
-	-- 촌장에게 돌려준다: 경험치와 달돈 · 끝
-	local elderAt = nil
-	do
-		local key = Quests.endScene(def) -- 돌려줄 주민이 선 맵(여러 맵에 서 있으면 그 퀘스트의 것)
-		for _, n in SCENES.scenes[key].npcs or {} do
-			if n.id == def.endNpc then
-				elderAt = { key = key, x = n.x, y = n.y }
-			end
-		end
-	end
-	expect(elderAt ~= nil, "돌려줄 사람(촌장)이 있다")
-	standAt(elderAt.key, elderAt.x + 8, elderAt.y)
-	local money0 = hc.money
-	handlers.Quest(pc, "complete", "r1m9")
-	eq(Quests.state(hc.quests, hc.level, "r1m9"), "done", "촌장에게 돌려준다 — 1지역의 메인을 끝까지 했다")
-	expect(hc.money > money0, "보상(달돈)을 받는다")
-	-- 끝낸 뒤에도 지하에 내려갈 수 있다(조용한 방 — 비석을 읽는다)
-	standAt("in_shrine", down.x, down.y)
-	expect(handlers.Travel(pc, "in_cellar") ~= nil, "끝낸 뒤에도 내려갈 수 있다")
-	room = World.room(sc.scene)
-	run(3)
-	eq(standing(), 0, "끝낸 뒤의 지하에는 병사가 없다")
-	-- 2차 전직(job2): 「불타는 마을」을 하지 않았어도 전직 퀘스트를 받으면 내려갈 수 있고, 수련 인형만 나온다 — 잡으면 조각이 떨어지고 주우면 센다
-	local pj2 = person({ UserId = 373, Name = "jobber" })
-	handlers.Ready(pj2)
-	expect(handlers.Choose(pj2, "axion", "달빛조각") ~= nil, "2차 전직을 해 볼 캐릭터")
-	local sj2 = World.session(pj2)
-	local hj2 = sj2.hero
-	HeroC.setLevel(hj2, 30)
-	HeroC.autoStat(hj2)
-	HeroC.maxSkills(hj2)
-	hj2.invuln = 9999
-	expect(goTo(pj2, "in_shrine") ~= nil or sj2.scene == "in_shrine", "사당 안으로")
-	sj2.trust, sj2.stale = true, nil
-	hj2.x, hj2.y = down.x, down.y
-	expect(handlers.Travel(pj2, "in_cellar") == nil, "전직 퀘스트를 받기 전에는 내려가지 못한다")
-	hj2.quests.job2 = { done = false, c = {} }
-	expect(handlers.Travel(pj2, "in_cellar") ~= nil and SCENES.base(sj2.scene) == "in_cellar", "전직 퀘스트를 받으면 내려간다(「불타는 마을」을 하지 않았어도)")
-	room = World.room(sj2.scene)
-	run(4)
-	eq(standing(jobStep.mob), dummies, "수련 인형이 나온다")
-	eq(standing(), 0, "병사는 나오지 않는다(「불타는 마을」을 하는 사람이 없다)")
-	table.clear(sent)
-	local got2 = 0
-	for _ = 1, 400 do
-		if Quests.isReady(hj2.quests, "job2") then
-			break
-		end
-		-- 떨어진 조각을 줍는다
-		for _, e in got("DropAdd", pj2) do
-			local d = e.args[1]
-			if d and d.kind == "quest" and not d.taken then
-				d.taken = true
-				sj2.trust, sj2.stale = true, nil
-				handlers.Move(pj2, d.x, d.y, 1)
-				handlers.Pickup(pj2, d.id)
-				got2 += 1
-			end
-		end
-		local target
-		for _, m in room.mobs do
-			if m.kind == jobStep.mob and m.state ~= "dead" and m.state ~= "gone" and m.state ~= "spawn" then
-				target = m
-				break
-			end
-		end
-		if target and not Quests.isReady(hj2.quests, "job2") then
-			target.hp = 1
-			sj2.trust, sj2.stale = true, nil
-			handlers.Move(pj2, math.clamp(target.x - 12, 8, 376), target.y, 1)
-			castSlam(pj2, hj2.x, hj2.y, 1)
-			run(1.2)
-		else
-			run(0.5)
-		end
-	end
-	expect(Quests.isReady(hj2.quests, "job2"), ("수련 인형에게서 조각 %d개를 모았다(주운 수 %d)"):format(jobStep.n, got2))
-	run(0.2)
-	eq(standing(jobStep.mob), 0, "다 모으면 수련 인형이 사라진다")
-	World.removePlayer(pc)
-	World.removePlayer(pv)
-	World.removePlayer(pj2)
-end
-
--- ---- 서버 검토 5차(2026-10-18 — 요청마다 화면이 보내는 값 · 전투 계산) ----
-do
-	local Hero5 = req("ReplicatedStorage/shared/lune/sim/hero")
-	local G5 = req("ReplicatedStorage/shared/lune/config/game")
-	local pg = person({ UserId = 951, Name = "검토오차" })
-	handlers.Ready(pg)
-	handlers.Choose(pg, "axion", "검토오차")
-	local sg = World.session(pg)
-	local hg = sg.hero
-	expect(goTo(pg, "hunt") ~= nil, "사냥터로")
-	run(2)
-	handlers.Move(pg, hg.x, hg.y, 1) -- (화면이 열렸다)
-	run(2)
-	Hero5.setLevel(hg, 40, 2)
-	hg.skills.ax_breath = math.max(hg.skills.ax_breath or 0, 1)
-	hg.invuln = 999
-	-- ㄱ) 받아 주지 않을 기술 요청으로는 자리를 옮기지 못한다(2~4차 · 버프 모두 이동 몫 안)
-	local x0 = hg.x
-	hg.skills.ax_execute = math.max(hg.skills.ax_execute or 0, 1)
-	for _ = 1, 10 do
-		handlers.Skill(pg, "ax_execute", 2, hg.x + 40, hg.y, 1) -- 구간 2부터(받지 않는다)
-	end
-	eq(hg.x, x0, "받지 않는 2~4차 스킬 요청은 자리를 옮기지 않는다")
-	for _ = 1, 10 do
-		handlers.Skill(pg, "ax_breath", 1, hg.x + 40, hg.y, 1) -- 다시 쓰기 없는 버프(곧바로 걸린다)
-	end
-	expect(hg.x - x0 <= 180, ("버프를 거듭 써도 이동 몫(180점)보다 멀리 가지 않는다(%d)"):format(hg.x - x0))
-	-- ㄴ) 위로 가는 몫: 시간을 흘리지 않고 거듭 위로 보고하면 몫(160점)에서 멈춘다
-	run(2)
-	local y0 = hg.y
-	for _ = 1, 6 do
-		handlers.Move(pg, hg.x, hg.y - 90, 1)
-	end
-	expect(y0 - hg.y <= 160, ("위로는 몫만큼만(%d)"):format(y0 - hg.y))
-	hg.y = y0
-	-- ㄷ) 방마다 다른 시계: 맵을 옮기면 캐릭터에 적힌 방 시각을 새 방의 시계로 옮긴다
-	run(1)
-	local fromRoom = World.room("hunt")
-	hg.kit.at = fromRoom.time - 0.5 -- 반 초 전에 쐈다
-	expect(goTo(pg, "town") ~= nil, "마을로")
-	eq(math.floor((World.room("town").time - hg.kit.at) * 100 + 0.5), 50, "새 방에서도 「반 초 전」 그대로(도깨비불 · 수정 조각이 멈추지 않는다)")
-	-- ㄹ) 캐릭터 고르기를 오가도 체력 · 다시 쓰기가 이어진다
-	run(1)
-	hg.hp = 37
-	hg.cds.ax_breath = World.now + 100
-	local cid = sg.cid
-	handlers.Chars(pg, "leave")
-	expect(sg.hero == nil, "캐릭터 고르기로 나왔다")
-	handlers.Chars(pg, "enter", cid)
-	local h2 = sg.hero
-	expect(h2 ~= nil and h2 ~= hg, "다시 들어왔다")
-	eq(h2.hp, 37, "체력이 이어진다(가득 차지 않는다)")
-	expect((h2.cds.ax_breath or 0) > World.now + 90, "다시 쓰기가 이어진다")
-	-- ㅁ) 1차 기술을 쓴 뒤에도 끝나면 공짜 스킬 초기화가 된다(공짜 · 몇 번이든 — 2026-10-21)
-	Hero5.setLevel(h2, 40, 2)
-	h2.skills.ax_slam = 3
-	handlers.Skill(pg, "ax_slam", 1, h2.x, h2.y, 1)
-	run(3)
-	handlers.SkillReset(pg)
-	eq(h2.skills.ax_slam, 1, "1차 기술이 끝난 뒤에는 초기화가 된다(찍은 것이 처음의 레벨 1로)")
-	h2.skills.ax_slam = 2
-	handlers.SkillReset(pg)
-	eq(h2.skills.ax_slam, 1, "또 되돌린다(공짜 · 몇 번이든)")
-	-- 능력치 초기화(공짜 — StatReset)
-	Hero5.autoStat(h2)
-	local apAfter = h2.ap
-	expect(Hero5.statsSpent(h2), "능력치를 찍었다")
-	handlers.StatReset(pg)
-	expect(not Hero5.statsSpent(h2) and h2.ap > apAfter, "능력치를 공짜로 모두 되돌린다")
-	-- ㅅ) 1차 연속기: 다음 구간은 앞 구간이 끝나기 0.15초 전부터 받는다(앞당겨 보내 빨라지지 않게)
-	run(3)
-	h2.buffs = {}
-	-- (2026-10-28 액시온 리마스터: 도끼 내려찍기의 앞 구간 = 모으는 구간 약 0.21초)
-	local T = COMBAT.skills.ax_combo.segs[1].time
-	handlers.Skill(pg, "ax_combo", 1, h2.x, h2.y, 1)
-	handlers.Skill(pg, "ax_combo", 2, h2.x, h2.y, 1)
-	eq(sg.skill.seg, 1, ("앞 구간(%.2f초)이 막 시작했을 때 온 다음 구간은 받지 않는다"):format(T))
-	run(T - 0.05)
-	handlers.Skill(pg, "ax_combo", 2, h2.x, h2.y, 1)
-	eq(sg.skill.seg, 2, "끝날 즈음에 온 것은 받는다")
-	run(3)
-	-- ㅇ) 맵에 들어와 화면이 열리면 먼저 와 있던 사람의 버프 모습을 받는다(버프는 바뀔 때만 보내 새로 온 사람에게는 보이지 않았다)
-	do
-		local Buffs5 = req("ReplicatedStorage/shared/lune/sim/buffs")
-		Buffs5.give(h2, "ax_breath", 1, h2.x, h2.y)
-		local pz = person({ UserId = 952, Name = "검토육" })
-		handlers.Ready(pz)
-		handlers.Choose(pz, "riven", "검토육")
-		local sz = World.session(pz)
-		if sz.scene ~= sg.scene then
-			goTo(pz, sg.scene)
-		end
-		run(0.5)
-		table.clear(sent)
-		sz.loading = World.now -- (막 들어온 때처럼 — 화면이 아직 열리지 않았다)
-		handlers.Move(pz, sz.hero.x, sz.hero.y, 1)
-		local seen = false
-		for _, e in got("Buffs", pz) do
-			if e.args[1] == h2.id and #e.args[2] > 0 then
-				seen = true
-			end
-		end
-		expect(sz.scene == sg.scene and seen, "새로 온 사람이 먼저 와 있던 사람의 버프 모습을 받는다")
-		World.removePlayer(pz)
-		h2.buffs = {}
-	end
-	-- ㅂ) 쓰러지면 2~4차 스킬의 늦은 타가 더 치지 않고, 쓰러진 채 레벨이 올라도 체력이 차지 않는다
-	h2.alive, h2.hp = false, 0
-	Hero5.gainXp(h2, N.xpNeed(h2.level) + 1)
-	eq(h2.hp, 0, "쓰러진 채 레벨이 올라도 체력이 그대로")
-	World.removePlayer(pg)
-end
-
-end)
-runTest('150_lune_luna', function()
--- 「달의 계승자」 — 루나(2026-11-11 사용자: "이제 루나도 구현하고 , 지금 로벅스 물품들 모두 루나로 구매하는식으로 만들고 영국 미성년자의 경우만 뽑기제외하면 되는거잖아
---  기존 로벅스로 구매한 아이템들도 루나로 산것과같은 판정으로 바꿔야하고 구현들어가자").
---  sim/cash.luau(chargeLuna · buyLuna · payGift · giveProduct · 저장) · server/lune/modules/cash.luau(processReceipt의 충전 · buy · charge · owns).
---  보는 것: ① 설계(묶음 여섯 · 1 로벅스 = 1 루나 · 그림) ② 충전(같은 결제는 한 번 · 기록) ③ 루나로 사기(모자람 · 한도 · 영구 패스 · 뽑기 · 준비 중 · 기록)
---   ④ 서버의 충전 결제(저장 실패 = 되돌림 · 쓴 로벅스) ⑤ 서버의 사기(뽑기 정책 · 로블록스 패스 · 저장 실패 · 구매 창 없음) ⑥ 충전의 구매 창 ⑦ 예전 로벅스 결제 = 루나로 산 것과 같은 결과 ⑧ 상점 표
-local data = {}
-local fake = {
-	GetAsync = function(_, key)
-		return data[key]
-	end,
-	SetAsync = function(_, key, value)
-		data[key] = value
-	end,
-	UpdateAsync = function(_, key, fn)
-		local value = fn(data[key])
-		if value ~= nil then
-			data[key] = value
-		end
-	end,
-}
-SERVICE("DataStoreService", {
-	GetDataStore = function()
-		return fake
-	end,
-	GetOrderedDataStore = function()
-		return fake
-	end,
-})
-local prompts, passPrompts = {}, {}
-SERVICE("MarketplaceService", {
-	PromptProductPurchase = function(_, player, rid)
-		table.insert(prompts, { player.UserId, rid })
-	end,
-	UserOwnsGamePassAsync = function()
-		return false
-	end,
-	PromptGamePassPurchase = function(_, player, rid)
-		table.insert(passPrompts, { player.UserId, rid })
-	end,
-})
-local Cash = req("ReplicatedStorage/shared/lune/sim/cash")
-local Account = req("ReplicatedStorage/shared/lune/sim/account")
-local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-local Items = req("ReplicatedStorage/shared/lune/sim/items")
-local Gacha = req("ReplicatedStorage/shared/lune/sim/gacha")
-local CashServer = req("ServerScriptService/server/lune/modules/cash")
-local W = Cash.WORDS
-local NOW = 2000000000
-local GRANTED, LATER = Enum.ProductPurchaseDecision.PurchaseGranted, Enum.ProductPurchaseDecision.NotProcessedYet
-
-local function newAcct(uid: number)
-	local acct = Account.new()
-	Account.add(acct, "루나" .. uid, "axion", Hero.pack(Hero.new(uid, "axion")), NOW)
-	return acct
-end
-local function boxN(acct, id)
-	for _, e in acct.bm.box do
-		if e.id == id then
-			return e.n
-		end
-	end
-	return 0
-end
-local function lastLog(acct)
-	return acct.bm.log[#acct.bm.log]
-end
-
--- ① 설계
-eq(#Cash.LUNA.packs, 6, "루나 묶음 여섯")
-for _, q in Cash.LUNA.packs do
-	expect(q.id == "luna_" .. q.n and q.robux == q.n, "1 로벅스 = 1 루나: " .. q.id)
-	expect(Cash.lunaPack(q.id) == q, "묶음을 찾는다 " .. q.id)
-	expect(Cash.product(q.id) == nil, "루나 묶음은 상점의 상품이 아니다(루나로 루나를 사지 않는다) " .. q.id)
-	expect(typeof(q.icon) == "string" and string.sub(q.icon, 1, 7) == "bm_luna", "그림 " .. q.id)
-end
-eq(Cash.LUNA.name, "루나", "이름")
-for _, p in Cash.PRODUCTS do
-	eq(Cash.lunaPrice(p.id), p.robux, "루나의 값 = 설계의 로벅스 값 " .. p.id)
-end
-expect(Cash.ready(Cash.product("exp")) and Cash.ready(Cash.product("exp_x10")), "상품은 로블록스 번호가 없어도 게임에 만들어 둔 것이면 판다(루나로)")
-expect(not Cash.ready(Cash.product("tele")), "만들지 않은 것(순간이동의 돌)은 여전히 준비 중")
-
--- ② 충전
-local a = newAcct(1)
-eq(a.bm.luna, 0, "처음 루나 0")
-local ok, n = Cash.chargeLuna(a, "luna_500", "R1", NOW)
-expect(ok and n == 500 and a.bm.luna == 500, "충전 500")
-local lg = lastLog(a)
-expect(lg.r == "R1" and lg.k == "luna_500" and lg.d == 500 and lg.l == 500, "결제의 기록: +500 · 그 뒤 500")
-local dupOk, dupWhy = Cash.chargeLuna(a, "luna_500", "R1", NOW)
-expect(not dupOk and dupWhy == "dup" and a.bm.luna == 500, "같은 결제는 한 번만")
-expect(not Cash.chargeLuna(a, "luna_7", "R2", NOW) and a.bm.luna == 500, "없는 묶음")
-a.bm.luna = Cash.LUNA_MAX - 10
-Cash.chargeLuna(a, "luna_100", "R3", NOW)
-eq(a.bm.luna, Cash.LUNA_MAX, "가장 많은 루나에서 멈춘다")
-a.bm.luna = 500
-eq(Cash.addLuna(a, 100, "debug", NOW), 600, "결제가 아닌 길(Studio 확인 · 운영자): 루나를 넣는다")
-expect(lastLog(a).k == "debug" and lastLog(a).d == 100 and lastLog(a).l == 600, "기록에 debug +100 · 그 뒤 600")
-eq(Cash.addLuna(a, -1000, "debug", NOW), 0, "빼면 0 아래로는 가지 않는다")
-expect(lastLog(a).d == -600, "실제로 뺀 수(-600)로 기록")
-a.bm.luna = 500
-
--- ③ 루나로 사기
-local rid = Cash.lunaRid(NOW, 1)
-local okB, spent = Cash.buyLuna(a, "bagx", NOW, rid, Account.MAX)
-expect(okB and spent == 49 and a.bm.luna == 451 and boxN(a, "bm_bagx") == 1, "가방 확장권 — 루나 49")
-lg = lastLog(a)
-expect(lg.r == rid and lg.k == "bagx" and lg.d == -49 and lg.l == 451, "결제의 기록: -49 · 남은 451")
-expect(not Cash.granted(a.bm, rid), "루나로 산 것의 번호는 결제 번호 목록에 넣지 않는다(로블록스 결제 번호를 밀어내지 않게)")
-local okShort, whyShort = Cash.buyLuna(a, "exp_x10", NOW, Cash.lunaRid(NOW, 1), Account.MAX)
-expect(not okShort and whyShort == W.lunaShort and a.bm.luna == 451 and boxN(a, "bm_exp") == 0, "모자라면 사지 못한다(바꾼 것이 없다)")
-local okSoon, whySoon = Cash.buyLuna(a, "dyepoint", NOW, Cash.lunaRid(NOW, 1), Account.MAX)
-expect(not okSoon and whySoon == "판매 준비 중" and a.bm.luna == 451, "준비 중인 것(무기 염색약 — 꺼 둔 상품)은 사지 못한다 " .. tostring(whySoon))
-local okTele, whyTele = Cash.buyLuna(a, "tele", NOW, Cash.lunaRid(NOW, 1), Account.MAX)
-expect(not okTele and whyTele == W.passRobux, "순간이동의 돌(패스)은 루나로 사지 않는다")
--- 한도: 첫걸음 묶음 = 계정에 한 번
-expect(Cash.buyLuna(a, "starter", NOW, Cash.lunaRid(NOW, 1), Account.MAX), "첫걸음 묶음")
-local okOnce, whyOnce = Cash.buyLuna(a, "starter", NOW, Cash.lunaRid(NOW, 1), Account.MAX)
-expect(not okOnce and typeof(whyOnce) == "string" and a.bm.luna == 451 - 99, "계정에 한 번 — 두 번째는 사지 못한다 " .. tostring(whyOnce))
--- 영구 게임 패스는 루나와 따로 — 로벅스로 산다(같은 날 사용자: "패스는 아예 별도입니다 패스는 로벅스로 구매하게하면됩니다")
-a.bm.luna = 1000
-local okP2, whyP2 = Cash.buyLuna(a, "xp125", NOW, Cash.lunaRid(NOW, 1), Account.MAX)
-expect(not okP2 and whyP2 == W.passRobux and a.bm.luna == 1000, "영구 패스는 루나로 사지 않는다 — " .. tostring(whyP2))
-expect(not Cash.giftable("xp125") and not Cash.giftable("drop125"), "영구 패스는 선물하지 않는다")
--- 뽑기 상자: 사는 순간 열린다 · 기록에 나온 것
-a.bm.luna = 1000
-expect(Cash.buyLuna(a, "petbox", NOW, Cash.lunaRid(NOW, 1), Account.MAX), "윤슬 펫 상자를 루나로")
-lg = lastLog(a)
-expect(lg.k == "petbox" and lg.d == -Cash.lunaPrice("petbox") and typeof(lg.g) == "string" and Gacha.box("petbox") ~= nil, "기록에 나온 것 " .. tostring(lg.g))
-expect(Cash.count(a.bm, lg.g) >= 1, "나온 펫이 계정에")
--- 저장했다가 읽어도 루나 · 영구 패스 · 기록의 ± 그대로
-local back = Cash.unpack(Cash.pack(a.bm))
-expect(back.luna == a.bm.luna, "저장: 루나")
-local bl = back.log[#back.log]
-expect(bl.d == lg.d and bl.l == lg.l, "저장: 기록의 ± · 남은 루나")
-expect(Cash.unpack({ luna = -5 }).luna == 0 and Cash.unpack({ luna = 1.5 }).luna == 0, "이상한 루나는 버린다")
-
--- ④ 서버: 충전의 결제
-local sessions, saveOk, notified = {}, true, {}
-CashServer.start({
-	sessionOf = function(uid)
-		return sessions[uid]
-	end,
-	saveNow = function()
-		return saveOk
-	end,
-	afterSpent = function() end,
-	notify = function(s, key)
-		table.insert(notified, key)
-	end,
-	giftSent = function() end,
-	giftGot = function() end,
-	now = function()
-		return NOW
-	end,
-})
-local function session(uid: number)
-	sessions[uid] = { player = { UserId = uid }, acct = newAcct(uid), loaded = true, name = "루나" .. uid, shop = 1 }
-	return sessions[uid]
-end
-local s = session(301)
-eq(CashServer.processReceipt({ PlayerId = 301, PurchaseId = "c1", CurrencySpent = 300 }, "luna_300"), GRANTED, "충전의 결제 → 준다")
-expect(s.acct.bm.luna == 300 and s.acct.spent == 300 and notified[#notified] == "luna_300", "루나 300 · 쓴 로벅스 300 · 알림")
-eq(CashServer.processReceipt({ PlayerId = 301, PurchaseId = "c1", CurrencySpent = 300 }, "luna_300"), GRANTED, "같은 결제가 다시 와도")
-expect(s.acct.bm.luna == 300 and s.acct.spent == 300, "두 번 더하지 않는다")
-saveOk = false
-eq(CashServer.processReceipt({ PlayerId = 301, PurchaseId = "c2", CurrencySpent = 100 }, "luna_100"), LATER, "저장 실패 → 아직")
-expect(s.acct.bm.luna == 300 and s.acct.spent == 300 and not Cash.granted(s.acct.bm, "c2"), "루나 · 쓴 로벅스 · 결제 번호 되돌림")
-saveOk = true
-eq(CashServer.processReceipt({ PlayerId = 301, PurchaseId = "c2", CurrencySpent = 100 }, "luna_100"), GRANTED, "다시 오면 준다")
-eq(s.acct.bm.luna, 400, "루나 400")
-
--- ⑤ 서버: 루나로 사기
-local okS, gotS = CashServer.buy(s, "exp")
-expect(okS and gotS == 49 and s.acct.bm.luna == 351 and boxN(s.acct, "bm_exp") == 1, "경험치 쿠폰 — 루나 49")
-eq(notified[#notified], "exp", "산 것을 알린다(보관함 · 상자 연출 — CashGot)")
-eq(#prompts, 0, "로블록스의 구매 창은 뜨지 않는다")
-s.policy = { ArePaidRandomItemsRestricted = true }
-local okR, whyR = CashServer.buy(s, "petbox")
-expect(not okR and whyR == W.randomBlocked and s.acct.bm.luna == 351, "뽑기 제한 계정은 루나로도 뽑기 상자를 사지 못한다 — " .. tostring(whyR))
-okR, whyR = CashServer.buy(s, "yunseul")
-expect(not okR and whyR == W.randomBlocked, "윤슬 조각도")
-s.policy = { ArePaidRandomItemsRestricted = false }
-s.passes = { drop125 = true } -- (로블록스에서 산 게임 패스)
-local okPass, whyPass = CashServer.buy(s, "xp125")
-expect(not okPass and whyPass == W.passRobux and s.acct.bm.luna == 351, "영구 패스는 루나로 사지 않는다(서버)")
--- 영구 패스 = 로블록스의 게임 패스 구매 창(로벅스)
-local okPP, whyPP = CashServer.promptPass(s, "xp125")
-if Cash.ready(Cash.product("xp125")) then
-	expect(okPP and #passPrompts == 1 and passPrompts[1][2] == Cash.product("xp125").rid, "경험치 1.25배 패스의 구매 창 — " .. tostring(whyPP))
-	local okOwn, whyOwn = CashServer.promptPass(s, "drop125")
-	expect(not okOwn and whyOwn == "이미 가진 패스다" and #passPrompts == 1, "가진 패스는 창을 띄우지 않는다")
-end
-expect(not CashServer.promptPass(s, "tele"), "만들지 않은 패스(순간이동의 돌)는 띄우지 않는다")
-expect(not CashServer.promptPass(s, "exp"), "개발자 상품은 패스의 창이 아니다")
-eq(s.acct.bm.luna, 351, "패스의 창은 루나를 쓰지 않는다")
-saveOk = false
-local okF, whyF = CashServer.buy(s, "money")
-expect(not okF and string.find(whyF or "", "저장하지 못했다", 1, true) ~= nil, "저장 실패 → 사지 못했다")
-local moneyBox = 0
-for _, e in s.acct.bm.box do
-	if string.sub(e.id, 1, 9) == "bm_money_" then
-		moneyBox += e.n
-	end
-end
-expect(s.acct.bm.luna == 351 and moneyBox == 0, "루나 · 보관함 그대로")
-saveOk = true
-s.lunaBusy = true
-local okBusy, whyBusy = CashServer.buy(s, "money")
-expect(not okBusy and whyBusy ~= nil, "앞의 구매를 처리하는 동안에는 받지 않는다(두 번 누름)")
-s.lunaBusy = nil
-
--- ⑥ 충전의 구매 창
-local okC, whyC = CashServer.charge(s, "luna_500")
-local pk = Cash.lunaPack("luna_500")
-if Cash.packReady(pk) then
-	expect(okC and #prompts == 1 and prompts[1][2] == pk.rid, "묶음의 구매 창")
-else
-	expect(not okC and whyC == "판매 준비 중" and #prompts == 0, "상품 번호가 없으면 「판매 준비 중」")
-	pk.rid = 990500
-	okC = CashServer.charge(s, "luna_500")
-	expect(okC and #prompts == 1 and prompts[1][2] == 990500, "번호가 들어가면 구매 창")
-end
-expect(CashServer.pending(301, "luna_500") == 1, "띄운 창의 수")
-expect(not CashServer.charge(s, "luna_7"), "없는 묶음")
-
--- ⑦ 예전 로벅스 결제 = 루나로 산 것과 같은 결과(사용자: "기존 로벅스로 구매한 아이템들도 루나로 산것과같은 판정")
-local old = session(302)
-local new = session(303)
-new.acct.bm.luna = 5000
--- (영구 패스는 로블록스의 게임 패스라 결제가 오지 않는다 — 아래에서 따로)
-for i, key in { "bagx", "storex", "money_x5", "dust", "starter", "mount_wolf" } do
-	local p = Cash.product(key)
-	if p and Cash.ready(p) then
-		eq(CashServer.processReceipt({ PlayerId = 302, PurchaseId = "old" .. i, CurrencySpent = p.robux }, key), GRANTED, "예전 로벅스 결제 " .. key)
-		expect(CashServer.buy(new, key), "루나로 " .. key)
-	end
-end
-local function same(x, y)
-	local sx, sy = {}, {}
-	for _, e in x.acct.bm.box do
-		sx[e.id] = e.n
-	end
-	for _, e in y.acct.bm.box do
-		sy[e.id] = e.n
-	end
-	for k, v in sx do
-		if sy[k] ~= v then
-			return false, k
-		end
-	end
-	for k, v in sy do
-		if sx[k] ~= v then
-			return false, k
-		end
-	end
-	return true
-end
-local sameBox, diff = same(old, new)
-expect(sameBox, "보관함의 아이템이 같다 " .. tostring(diff))
-expect(old.acct.bm.mounts.mount_wolf == new.acct.bm.mounts.mount_wolf, "계정의 탈것이 같다")
-eq(old.acct.bm.once.starter, new.acct.bm.once.starter, "산 수(한도)도 같이 센다")
-old.passes = { xp125 = true } -- (로블록스에서 산 게임 패스 — 로벅스로 따로 산다)
-expect(CashServer.owns(old, "xp125") and not CashServer.owns(new, "xp125"), "영구 패스는 로블록스에서 산 것만 가진 것")
--- 같은 아이템: 가방에 넣으면 같은 이름표 · 유료 표시 · 경매장 거래(가방 확장권)
-local g = Items.goods("bm_bagx")
-expect(g and g.paid == true and g.bound ~= true, "가방 확장권 = 유료 아이템 · 묶이지 않음(경매장 — 어떻게 샀든 같다)")
-
--- ⑧ 상점 표: 루나 · 묶음 · 값 · 루나로 산 패스는 「보유」
-local v = Cash.view(new.acct, NOW, { xp125 = true }, 1, { luna_100 = 120, xp125 = 249 })
-eq(v.luna, new.acct.bm.luna, "지금 루나")
-eq(#v.packs, 6, "묶음 여섯")
-local p100
-for _, q in v.packs do
-	if q.id == "luna_100" then
-		p100 = q
-	end
-end
-expect(p100 and p100.robux == 120, "묶음의 값 = 서버가 읽은 로블록스의 실제 값(대시보드)")
-local row
-for _, e in v.list do
-	if e.id == "xp125" then
-		row = e
-	end
-end
-expect(row and row.own == true and row.robux == 249, "로블록스에서 산 패스는 「보유」 · 값은 로벅스(로블록스에서 읽은 값)")
-
-end)
-runTest('152_lune_name_restore', function()
--- 「달의 계승자」 — 잃은 이름 되돌리기(2026-11-11 밤 — 사용자: "LaNu 라는 닉네임을 원래 가지고있던사람이 닉네임이 지금 이름짓기인데 닉네임 뺏겨서 LaNu 라는 닉네임이 유실된이후에 되찾지못하고있어").
---  server world.luau World.nameRestore(들어와 계정을 읽은 뒤): NAME_RESTORE의 사람 · 캐릭터의 이름이 비어 있으면 처음 지었던 이름으로(Roblox 글 거르기는 다시 묻지 않는다 — 지을 때 거른 이름).
---  보는 것: ① 이름이 비어 있으면 되돌리고 장부에 적고 저장한다 ② 장부의 그 이름이 남의 것이면 되돌리지 않는다 ③ 이미 이름이 있으면 그대로 ④ 목록에 없는 사람은 아무 일 없다
---   ⑤ 되돌린 캐릭터로 들어갈 수 있다(「이름을 먼저 지어야 합니다」가 아니다)
---  2026-11-12 사용자 "LaNu 아직 닉네임 되찾지못하는데?" — 더 보는 것: ⑥ Ready가 보내는 고르기 화면의 목록에 이미 LaNu가 있다(전에는 되돌리기 전에 목록이 갈 수 있었다)
---   ⑦ 캐릭터 번호가 맞지 않아도 이름이 빈 같은 직업 · 가장 높은 레벨의 캐릭터에 ⑧ 그 사람이 「이름 짓기」로 LaNu를 적으면 Roblox 거르기가 가려도 지어진다(남은 안 된다)
-local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-local Account = req("ReplicatedStorage/shared/lune/sim/account")
-
-local handlers = {}
-MOCK("ReplicatedStorage/shared/lune/net/net", {
-	FireClient = function() end,
-	FireAllClients = function() end,
-	OnServer = function(name, fn)
-		handlers[name] = fn
-	end,
-})
-local function signal()
-	return { Connect = function() end }
-end
-SERVICE("Players", { PlayerAdded = signal(), PlayerRemoving = signal(), GetPlayers = function() return {} end })
-SERVICE("RunService", { Heartbeat = signal() })
-SERVICE("MessagingService", { PublishAsync = function() end, SubscribeAsync = function() end })
--- (Roblox 거르기는 「LaNu」를 가린다 — 운영에서 그랬다: S407)
-SERVICE("TextService", { FilterStringAsync = function(_, text) return { GetNonChatStringForBroadcastAsync = function() return if string.lower(text) == "lanu" then "####" else text end } end })
-local disk, names, saved = {}, {}, {}
-MOCK("ServerScriptService/server/lune/modules/store", {
-	lock = function() return true end,
-	unlock = function() end,
-	loadAccount = function(id) return disk[id] end,
-	saveAccount = function(id, data) disk[id] = data; saved[id] = (saved[id] or 0) + 1; return true end,
-	loadOld = function() return nil end,
-	nameOwner = function(key) return if names[key] then names[key].u else nil end,
-	claimName = function(key, id) if claimFail then claimFail = false return nil end if names[key] and names[key].u ~= id then return false end names[key] = { u = id }; return true end, -- claimFail = 한 번 장부를 열지 못한다(⑧)
-	freeName = function(key) names[key] = nil end,
-	rankSet = function() end, rankRaise = function() end, rankRemove = function() end, rankTop = function() return {} end,
-	rankInfoSet = function() end, rankInfoGet = function() return nil end, rankInfoRemove = function() end,
-	isOffline = function() return false end,
-	marketRead = function() return true, nil end,
-	marketUpdate = function(_, fn) return true, nil, nil, fn(nil) end,
-	firstMaxGet = function() return nil end, firstMaxClaim = function(rec) return true, rec end,
-})
-claimFail = false
-local World = req("ServerScriptService/server/lune/modules/world")
-World.start()
-
--- 저장된 계정 하나(이름이 빈 1번 캐릭터 — 옛 코드가 지운 꼴)를 만든다
-local function account(uid, cname)
-	local acct = Account.new()
-	local h = Hero.new(uid, "reaper")
-	h.level = 141
-	local data = Hero.pack(h)
-	data.bag.store = nil
-	local c = Account.add(acct, "임시", "reaper", data, 1)
-	c.name = cname
-	return Account.pack(acct)
-end
-local function player(uid)
-	return { UserId = uid, Name = "p" .. uid, DisplayName = "p" .. uid, attrs = {}, SetAttribute = function(self, k, v) self.attrs[k] = v end, Kick = function() end }
-end
-
--- ① 이름이 비어 있다 → 되돌린다
-local target = next(World.NAME_RESTORE)
-local want = World.NAME_RESTORE[target][1]
-eq(want.name, "LaNu", "되돌릴 이름 = LaNu")
-disk[target] = account(target, "")
-local p1 = player(target)
-local ready = handlers.Ready(p1)
-local s1 = World.session(p1)
--- ⑥ 고르기 화면의 목록
-local listed = nil
-for _, v in (ready and ready.select and ready.select.chars) or {} do
-	if v.id == want.cid then
-		listed = v.name
-	end
-end
-eq(listed, "LaNu", "Ready가 보낸 고르기 화면의 목록에 이미 LaNu(「이름 짓기」가 아니다)")
-local c1 = s1 and Account.find(s1.acct, want.cid)
-eq(c1 and c1.name, "LaNu", "들어오자 1번 캐릭터의 이름이 LaNu로 돌아왔다")
-eq(names[Account.nameKey("LaNu")] and names[Account.nameKey("LaNu")].u, target, "장부의 lanu = 그 사람")
-expect((saved[target] or 0) >= 1, "저장했다")
--- ⑤ 그 캐릭터로 들어간다
-local res = handlers.Chars(p1, "enter", want.cid)
-expect(res ~= nil and (res.ok ~= false), "되돌린 캐릭터로 들어갈 수 있다 — " .. tostring(res and res.why))
-World.removePlayer(p1)
-
--- ② 장부의 lanu가 남의 것 → 되돌리지 않는다
-disk[target] = account(target, "")
-names[Account.nameKey("LaNu")] = { u = 1234567 }
-local p2 = player(target)
-handlers.Ready(p2)
-local s2 = World.session(p2)
-eq(Account.find(s2.acct, want.cid).name, "", "장부의 이름이 남의 것이면 비운 채로 둔다")
-eq(names[Account.nameKey("LaNu")].u, 1234567, "남의 장부는 그대로")
-World.removePlayer(p2)
-
--- ③ 이미 이름이 있다 → 그대로
-names[Account.nameKey("LaNu")] = nil
-disk[target] = account(target, "새이름")
-local p3 = player(target)
-handlers.Ready(p3)
-eq(Account.find(World.session(p3).acct, want.cid).name, "새이름", "이미 지은 이름은 그대로")
-eq(names[Account.nameKey("LaNu")], nil, "장부에 적지 않는다")
-World.removePlayer(p3)
-
--- ④ 목록에 없는 사람
-disk[777001] = account(777001, "")
-local p4 = player(777001)
-handlers.Ready(p4)
-eq(Account.find(World.session(p4).acct, 1).name, "", "목록에 없는 사람의 빈 이름은 그대로(스스로 짓는다)")
-World.removePlayer(p4)
-
--- ⑦ 번호가 맞지 않는다: 1번은 다른 이름의 무니 · 이름이 빈 리퍼(Lv.141)는 2번 · 이름이 빈 리퍼(Lv.5)는 3번 → 2번에
-do
-	names[Account.nameKey("LaNu")] = nil
-	local acct = Account.new()
-	local function add(cls, lv, nm)
-		local h = Hero.new(target, cls)
-		h.level = lv
-		local data = Hero.pack(h)
-		data.bag.store = nil
-		local c = Account.add(acct, "임시", cls, data, 1)
-		c.name = nm
-		return c
-	end
-	add("mooni", 60, "다른캐릭")
-	local big = add("reaper", 141, "")
-	add("reaper", 5, "")
-	disk[target] = Account.pack(acct)
-	local p7 = player(target)
-	handlers.Ready(p7)
-	local s7 = World.session(p7)
-	eq(Account.find(s7.acct, big.id).name, "LaNu", "이름이 빈 리퍼 가운데 Lv.141(" .. big.id .. "번)에 되돌렸다")
-	eq(Account.find(s7.acct, 1).name, "다른캐릭", "이름이 있는 1번은 그대로")
-	World.removePlayer(p7)
-end
-
--- ⑧ 들어올 때 장부를 열지 못해 되돌리지 못했다 → 그 사람이 「이름 짓기」로 LaNu를 적는다(Roblox 거르기는 가리지만 지어진다) · 남은 같은 이름을 못 짓는다
-do
-	names[Account.nameKey("LaNu")] = nil
-	disk[target] = account(target, "")
-	claimFail = true
-	local p8 = player(target)
-	handlers.Ready(p8)
-	local s8 = World.session(p8)
-	eq(Account.find(s8.acct, want.cid).name, "", "장부를 열지 못해 이번에는 되돌리지 못했다")
-	local chk = handlers.Chars(p8, "check", "LaNu")
-	expect(chk and chk.ok, "이름 확인: 그 사람에게는 LaNu가 된다 — " .. tostring(chk and chk.why))
-	local r8 = handlers.Chars(p8, "name", want.cid, "LaNu")
-	expect(r8 and r8.ok, "「이름 짓기」로 LaNu를 지었다 — " .. tostring(r8 and r8.why))
-	eq(Account.find(s8.acct, want.cid).name, "LaNu", "이름이 LaNu")
-	World.removePlayer(p8)
-	-- 남(목록에 없는 사람)은 Roblox 거르기가 가린 이름을 못 짓는다
-	names[Account.nameKey("LaNu")] = nil
-	disk[777002] = account(777002, "")
-	local p9 = player(777002)
-	handlers.Ready(p9)
-	local r9 = handlers.Chars(p9, "name", 1, "LaNu")
-	expect(r9 and not r9.ok, "남은 LaNu를 못 짓는다(거르기) — " .. tostring(r9 and r9.why))
-	World.removePlayer(p9)
-end
-
-end)
-runTest('15_lune_items', function()
--- 「달의 계승자」 — 장비 · 가방 · 강화 · 상점의 셈(shared/lune/sim/items.luau · bag.luau). 공방의 식과 같은 값인지(checks) · 규칙이 지켜지는지
-local N = req("ReplicatedStorage/shared/lune/config/numbers")
-local D = req("ReplicatedStorage/shared/lune/data/items.generated")
-local Items = req("ReplicatedStorage/shared/lune/sim/items")
-local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
-local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-local pixelText = req("Client/ui/pixelText")
-local C = D.checks
-local E = D.ENHANCE
-
-local function near(a, b, msg)
-	expect(math.abs(a - b) < 1e-4 * math.max(1, math.abs(b)), ("%s (기대 %s, 실제 %s)"):format(msg, tostring(b), tostring(a)))
-end
-
--- ---- 1) 공방과 같은 값 ----
-for _, c in C.names do
-	eq(Items.name(c[1]), c[2], "이름 " .. c[2])
-end
--- 장비의 옵션(2026-10-15 스펙 — 공방 items.js의 gearOpt): 기본 옵션 · 별까지 붙은 옵션
-for _, c in C.opt do
-	local o = Items.options(c[1])
-	for _, part in { "base", "total" } do
-		for k, v in c[2][part] do
-			eq(o[part][k], v, ("옵션 %s %s %s"):format(Items.name(c[1]), part, k))
-		end
-		for k in o[part] do
-			expect(c[2][part][k] ~= nil, ("옵션 %s: 공방에 없는 %s"):format(Items.name(c[1]), k))
-		end
-	end
-end
--- 그 레벨 · 그 차림의 스펙과 전투력(찍은 점수는 다 주스탯 · 패시브 없이 — shared/lune/ui/itemInfo.luau의 specOf)
-local Info = req("ReplicatedStorage/shared/lune/ui/itemInfo")
-for _, c in C.spec do
-	local sp = Info.specOf(c[1], c[2])
-	eq(sp.main, c[3].main, ("스펙 Lv.%d 장비 %d 주스탯"):format(c[1], #c[2]))
-	eq(sp.sub, c[3].sub, ("스펙 Lv.%d 장비 %d 부스탯"):format(c[1], #c[2]))
-	eq(sp.atk, c[3].atk, ("스펙 Lv.%d 장비 %d 공격력"):format(c[1], #c[2]))
-	near(N.statAtk(sp.main, sp.sub, sp.atk) * sp.k, c[4], ("전투력 Lv.%d 장비 %d"):format(c[1], #c[2]))
-end
-for _, c in C.cut do
-	near(Items.cut(c[1], c[2]), c[3], ("방어 장비 %d · 몬스터 Lv.%d"):format(#c[1], c[2]))
-end
-for _, c in C.stageOf do
-	eq(Items.stageOf(c[1]), c[2], "떨어지는 단계 Lv." .. c[1])
-end
-for _, c in C.dustDrop do
-	local chance, amount = Items.dustDrop(c[1])
-	near(chance, c[2], "달가루 확률 Lv." .. c[1])
-	near(amount, c[3], "달가루 양 Lv." .. c[1])
-	expect(amount >= 1, "떨어지면 하나 이상 Lv." .. c[1])
-end
-for _, c in C.enhanceDust do
-	eq(Items.enhanceDust(c[1], c[2]), c[3], ("강화 달가루 단계 %d · %d성"):format(c[1], c[2]))
-end
-for _, c in C.starCap do
-	eq(Items.starCap(c[1]), c[2], "별 상한 단계 " .. c[1])
-end
-for _, c in C.dismantle do
-	eq(Items.dismantle(c[1]), c[2], "분해 " .. Items.name(c[1]))
-end
-expect(Items.transfer == nil, "별 옮기기는 없다(2026-10-15)")
-for _, c in C.stockPrice do
-	for i, L in { 1, 29, 30, 60, 100 } do
-		eq(Items.stockPrice(Items.stock(c[1]), L), c[2][i], ("상점 값 %s Lv.%d"):format(c[1], L))
-	end
-end
-for _, c in C.startPower do
-	eq(Hero.power(Hero.new(1, c[1])), c[2], "새 캐릭터의 전투력 " .. c[1])
-end
-
--- ---- 2) 자료의 짜임 ----
-local pct = 0
-for _, q in D.QUALITY do
-	pct += q.pct
-end
-eq(pct, 100, "성능 단의 확률 합")
-eq(D.QUALITY[D.NORMAL].bonus, 0, "보통은 0%")
-eq(#E.table, E.max, "강화 표는 22줄")
-eq(#E.essence, E.max, "정수 표는 22줄")
-for i, row in E.table do
-	near(row[1] + row[2] + row[3], 100, "강화 확률의 합 " .. i)
-end
-for _, s in D.STOCK do
-	expect(D.NPCDO[s.npc] ~= nil, "상점 물건을 파는 주민 " .. s.id)
-	expect(Items.stockPrice(s, s.from) > 0, "값이 있다 " .. s.id) -- 레벨에 따라 오르는 것(perLv — 달빛 부적 · 능력치 초기화)은 그 물건을 살 수 있는 첫 레벨의 값
-	expect(s.goods == false or (Items.goods(s.goods) ~= nil and Items.goods(s.goods).tab == "use"), "상점의 소비 아이템은 아이템 목록에 있다 " .. s.id)
-end
--- 가장 긴 장비 이름: 아이템 상세 판의 이름 칸(본문 글씨 두 줄 — 그림 칸의 오른쪽)에 별까지 붙여 들어간다
-local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
-pixelText.Register("small", KIT.font.small, {})
-do
-	local LAY = req("ReplicatedStorage/shared/lune/ui/layout")
-	local longest, longName = 0, ""
-	local function see(it)
-		local name = Items.name(it)
-		local w = (pixelText.Measure(name, "body"))
-		if w > longest then
-			longest, longName = w, name
-		end
-	end
-	for _, stage in D.STAGES do
-		for qi in D.QUALITY do
-			for who in D.KINDS do
-				see(Items.make("weapon", stage, qi, who))
-			end
-			for _, slot in D.ARMOR do
-				see(Items.make(slot, stage, qi))
-			end
-		end
-	end
-	for s = 2, 10 do
-		local _, _, us = LAY.gridFor(s)
-		local ratio = s / us
-		local nameW = LAY.detailNameW(ratio)
-		for _, tail in { " +22", " " .. D.WORDS.broken } do
-			local wrapped = pixelText.Wrap(longName .. tail, nameW, "body")
-			local lines = string.split(wrapped, "\n")
-			expect(#lines <= LAY.DETAIL.nameLines, ("게임 %d배: 가장 긴 장비 이름 「%s%s」이 상세 판의 이름 칸(폭 %d · %d줄)에 들어감"):format(s, longName, tail, nameW, LAY.DETAIL.nameLines))
-			for _, line in lines do
-				expect((pixelText.Measure(line, "body")) <= nameW, ("게임 %d배: 이름의 한 줄 「%s」이 칸(%d)을 넘지 않는다"):format(s, line, nameW))
-			end
-		end
-	end
-end
-
--- ---- 3) 새 캐릭터의 차림 ----
-local h = Hero.new(1, "reaper")
-eq(#Bag.worn(h), 5, "무기와 방어구 네 부위를 입고 있다")
-eq(h.equip.weapon.who, "reaper", "내 직업의 무기")
-eq(Bag.used(h), 0, "가방의 장비 탭은 비어 있다")
-eq(#h.gear, D.BAG.base, "장비 탭의 칸(빈 칸은 false)")
-eq(Bag.size(h), D.BAG.base, "가방 24칸")
-near(Hero.cut(h, 1), N.armorCut(1, 1), "Lv.1 방어구 네 부위 = 같은 레벨의 방어")
-expect(Hero.cut(h, 20) < Hero.cut(h, 1), "레벨이 높은 몬스터에게는 덜 막는다")
-
--- ---- 4) 끼기 · 벗기 ----
-local better = Items.make("weapon", 1, 5, "reaper")
-expect(Bag.add(h, better), "가방에 넣는다")
-local before = Hero.power(h)
-local oldId = h.equip.weapon.id
-expect(Bag.equip(h, better.id), "낀다")
-eq(h.equip.weapon, better, "무기가 바뀌었다")
-eq(h.gear[1].id, oldId, "끼고 있던 것은 그 칸으로 들어간다")
-expect(Hero.power(h) >= before, "빼어난 무기는 전투력이 같거나 높다")
-local other = Items.make("weapon", 1, 3, "axion")
-Bag.add(h, other)
-local ok, why = Bag.equip(h, other.id)
-expect(not ok and why == "다른 직업의 무기다", "남의 무기는 못 낀다")
-local high = Items.make("hat", 10, 3)
-Bag.add(h, high)
-ok, why = Bag.equip(h, high.id)
-expect(not ok and string.find(why, "Lv.10") ~= nil, "레벨이 모자라면 못 낀다")
-h.level = 10
-expect(Bag.equip(h, high.id), "레벨이 되면 낀다")
-expect(Hero.cut(h, 10) > 0, "방어구가 피해를 줄인다")
-eq(Bag.equip(h, 9999), nil, "없는 번호")
-eq(Bag.equip(h, "x"), nil, "번호가 아닌 것")
-expect(Bag.unequip(h, "hat"), "벗는다")
-eq(h.equip.hat, nil, "모자 자리가 비었다")
-eq(Bag.unequip(h, "hat"), nil, "안 낀 것은 못 벗는다")
-local naked = Hero.new(2, "axion")
-for _, slot in D.GEAR do
-	Bag.unequip(naked, slot)
-end
-eq(Hero.cut(naked, 1), 0, "다 벗으면 방어가 0")
-expect(Hero.power(naked) < Hero.power(Hero.new(3, "axion")), "다 벗으면 전투력이 낮다")
--- 가방이 가득 차면
-local full = Hero.new(4, "mooni")
-for i = 1, Bag.size(full) do
-	expect(Bag.add(full, Items.make("glove", 1, 3)), "가방에 넣는다 " .. i)
-end
-ok, why = Bag.add(full, Items.make("glove", 1, 3))
-expect(not ok and why == "가방이 가득 찼다", "가득 차면 못 넣는다")
-ok, why = Bag.unequip(full, "weapon")
-expect(not ok, "가득 차면 못 벗는다")
--- 가방 늘리기
-eq(Bag.growCost(full), D.BAG.costs[1], "처음 늘리는 값")
-ok, why = Bag.grow(full)
-expect(not ok and why == "달돈이 모자란다", "돈이 없으면 못 늘린다")
-full.money = 1e9
-for i = 1, D.BAG.times do
-	expect(Bag.grow(full), "늘린다 " .. i)
-end
-eq(Bag.size(full), D.BAG.base + D.BAG.step * D.BAG.times, "48칸까지")
-eq(Bag.grow(full), nil, "더는 못 늘린다")
-
--- ---- 5) 분해 ----
-local d = Hero.new(5, "axion")
-local junk = Items.make("shoes", 20, 1)
-junk.star = 3
-Bag.add(d, junk)
-local dust = Bag.dismantle(d, junk.id)
-eq(dust, Items.dismantle(junk), "분해한 달가루")
-eq(d.dust, dust, "달가루가 는다")
-eq(Bag.used(d), 0, "분해한 것은 사라진다")
-eq(Bag.dismantle(d, d.equip.weapon.id), nil, "끼고 있는 것은 분해하지 못한다")
-
--- ---- 6) 상점 ----
-local b = Hero.new(6, "salamander")
-ok, why = Bag.buy(b, "potion1", 5)
-expect(not ok and why == "달돈이 모자란다", "돈이 없으면 못 산다")
-b.money = 100000
-local p0, m0 = Bag.count(b, "potion1"), b.money
-expect(Bag.buy(b, "potion1", 5), "물약 다섯 병")
-eq(Bag.count(b, "potion1"), p0 + 5, "물약이 는다(가방의 소비 탭)")
-eq(b.money, m0 - 5 * N.potionAt(1).price, "값을 치른다")
-eq(Bag.buy(b, "potion1", 0), nil, "0개는 못 산다")
-eq(Bag.buy(b, "potion1", 1.5), nil, "소수는 못 산다")
-eq(Bag.buy(b, "potion1", 100000), nil, "한 번에 너무 많이는 못 산다")
-ok, why = Bag.buy(b, "potion2", 1)
-expect(not ok and string.find(why, "Lv.30") ~= nil, "윗단의 물약은 그 레벨부터 산다")
-do
-	-- 소비 탭이 가득 차면 못 산다(돈은 그대로)
-	local keep, m1 = table.clone(b.use), b.money
-	for i = 1, Bag.size(b) do
-		b.use[i] = { item = "potion4", n = 200 }
-	end
-	ok, why = Bag.buy(b, "potion1", 1)
-	expect(not ok and why == Bag.FULL and b.money == m1, "소비 탭이 가득 차면 못 산다")
-	b.use = keep
-end
-eq(Bag.buy(b, "nothing", 1), nil, "없는 물건")
-expect(Bag.buy(b, "a1_hat", 1), "Lv.1 모자")
-eq(b.gear[1].q, D.NORMAL, "상점의 것은 늘 보통")
-eq(Bag.buy(b, "w10", 1), nil, "대장장이가 팔던 Lv.10 무기는 없다(2026-10-15 — 대장장이는 제작 · 강화만)")
-b.level = 10
-eq(Items.stock("dust").npc, "merchant", "달가루는 잡화 상인이 판다")
-expect(Bag.buy(b, "dust", 50), "달가루 쉰 개")
-eq(b.dust, 50, "달가루가 는다")
-
--- ---- 7) 강화 ----
-local rng = Random.new(7)
-local f = Hero.new(7, "axion")
-f.level = 20
-local w = Items.make("weapon", 20, 3, "axion")
-Bag.add(f, w)
--- 첫 강화: 달가루가 하나도 없어도 된다 · 반드시 붙는다 · 한 번뿐이다(공방 basics.js의 FORGE.first — "이 한 번은 반드시 성공")
-do
-	local first = Hero.new(70, "riven")
-	first.level = 20
-	local it = Items.make("weapon", 20, 3, "riven")
-	Bag.add(first, it)
-	eq(first.forged, false, "새 캐릭터는 강화를 해 본 적이 없다")
-	local info = Items.enhanceInfo(it, false, true)
-	expect(info.first == true and info.sure == true and info.ok == 100 and info.dust == 0 and info.essence == 0, "첫 강화의 내용: 공짜 · 반드시 성공")
-	for _ = 1, 50 do
-		local hero = Hero.new(71, "riven")
-		local one = Items.make("hat", 10, 3)
-		Bag.add(hero, one)
-		eq(Bag.enhance(hero, one.id, rng), "ok", "첫 강화는 반드시 붙는다")
-		eq(hero.dust, 0, "달가루가 들지 않는다")
-	end
-	eq(Bag.enhance(first, it.id, rng), "ok", "달가루 없이 첫 별이 붙는다")
-	eq(it.star, 1, "별 하나")
-	eq(first.forged, true, "강화를 해 봤다")
-	expect(select(2, Bag.enhance(first, it.id, rng)) == "달가루가 모자란다", "두 번째부터는 달가루가 든다")
-	eq(Hero.unpack(70, Hero.pack(first)).forged, true, "저장해도 그대로다(첫 강화를 다시 받지 않는다)")
-	-- 별이 이미 붙은 장비에는 첫 강화가 듣지 않는다(예전 캐릭터가 높은 별에서 공짜로 넘어가지 못한다) — 시도하면 그것으로 첫 강화는 끝난다
-	do
-		local old = Hero.new(72, "riven")
-		local it2 = Items.make("weapon", 20, 3, "riven")
-		it2.star = 3
-		Bag.add(old, it2)
-		expect(select(2, Bag.enhance(old, it2.id, rng)) == "달가루가 모자란다", "별이 붙은 장비의 강화는 공짜가 아니다")
-		eq(old.forged, false, "치르지 못한 시도는 첫 강화를 쓰지 않는다")
-	end
-	eq(Hero.view(first).forged, true, "화면에 알린다")
-end
-f.forged = true -- 아래는 보통의 강화를 본다
-ok, why = Bag.enhance(f, w.id, rng)
-expect(not ok and why == "달가루가 모자란다", "달가루가 없으면 못 한다")
-f.dust = 1e9
-local tries, oks = 0, 0
-while w.star < 10 and tries < 500 do
-	local star0, dust0 = w.star, f.dust
-	local info = Items.enhanceInfo(w)
-	local result = Bag.enhance(f, w.id, rng)
-	tries += 1
-	eq(f.dust, dust0 - info.dust, "달가루를 치른다")
-	if result == "ok" then
-		oks += 1
-		eq(w.star, star0 + 1, "붙으면 별 하나")
-	else
-		eq(result, "fail", "10성까지는 실패해도 그대로다")
-		eq(w.star, star0, "별이 그대로")
-	end
-end
-eq(w.star, 10, "Lv.20 장비도 10성까지 막힘 없이 오른다")
-eq(Items.starCap(20), 22, "모든 장비가 22성까지(사용자 2026-10-15: \"장비별로 강화 제한이 있으면 안됩니다\")")
-eq(Items.starCap(1), 22, "Lv.1 장비도 22성까지")
-eq(Items.options(w).total.atk, math.floor(math.floor(N.weaponAtk(20) + 0.5) * (1 + 10 * N.data.SPEC.star.weapon[1] / 100) + 0.5), "무기의 별 하나 = 공격력 +4%(10성 = +40%)")
--- 확률: 첫 별 95% · 열한째 별 50%
-local function rate(star, n)
-	local hit = 0
-	for _ = 1, n do
-		local it = Items.make("weapon", 160, 3, "axion")
-		it.star = star
-		if Items.enhance(it, rng) == "ok" then
-			hit += 1
-		end
-	end
-	return hit / n * 100
-end
-local r0, r10 = rate(0, 4000), rate(10, 4000)
-expect(math.abs(r0 - 95) < 2, ("첫 별은 95%% — %.1f"):format(r0))
-expect(math.abs(r10 - 50) < 3, ("열한째 별은 50%% — %.1f"):format(r10))
--- 정수: 11~15성에만 든다
-for star = 0, E.max - 1 do
-	local it = Items.make("weapon", 180, 3, "axion")
-	it.star = star
-	local info = Items.enhanceInfo(it)
-	eq(info.essence, 0, "정수는 들지 않는다(2026-10-15에 뺐다) " .. (star + 1))
-	eq(info.drops, star + 1 >= 16 and star ~= 15 and star ~= 20, "실패하면 떨어지는 별 " .. (star + 1))
-	eq(info.boom > 0, star + 1 >= 16, "부서질 수 있는 별 " .. (star + 1))
-	eq(info.guard, star + 1 == 16 or star + 1 == 17, "파괴 막기를 쓸 수 있는 별 " .. (star + 1))
-end
--- 16성부터: 떨어짐 · 부서짐 · 버팀 단계 · 두 번 떨어지면 반드시 성공 · 파괴 막기
-local seen = { ok = 0, fail = 0, drop = 0, boom = 0 }
-local sureOk, lowest = true, 99
-for _ = 1, 3000 do
-	local it = Items.make("weapon", 180, 3, "axion")
-	it.star = 17
-	for _ = 1, 40 do
-		if it.broken then
-			break
-		end
-		if it.star >= E.max then
-			break
-		end
-		local star0, sure = it.star, (it.fails or 0) >= E.chance
-		local result = Items.enhance(it, rng)
-		seen[result] += 1
-		if sure and result ~= "ok" then
-			sureOk = false
-		end
-		if result == "drop" then
-			eq(it.star, star0 - 1, "한 단계 떨어진다")
-		elseif result == "boom" then
-			eq(it.star, math.min(E.boomTo, star0), "부서지면 12성 흔적")
-			eq(Items.options(it).total.atk, 0, "부서진 것은 옵션이 없다")
-		end
-		lowest = math.min(lowest, it.star)
-	end
-end
-expect(seen.drop > 0 and seen.boom > 0 and seen.ok > 0, ("떨어지고 부서지고 붙는다(%d · %d · %d)"):format(seen.drop, seen.boom, seen.ok))
-expect(sureOk, "두 번 잇달아 떨어지면 다음은 반드시 붙는다")
-expect(lowest >= 12, "15성 아래로는 부서질 때만 내려간다(가장 낮은 별 " .. lowest .. ")")
-local floorHeld = true
-for _ = 1, 2000 do
-	local it = Items.make("weapon", 180, 3, "axion")
-	it.star = 15
-	local result = Items.enhance(it, rng)
-	if result == "drop" then
-		floorHeld = false
-	end
-end
-expect(floorHeld, "15성은 버팀 단계 — 16성 시도에 실패해도 떨어지지 않는다")
-local guarded = 0
-for _ = 1, 3000 do
-	local it = Items.make("weapon", 180, 3, "axion")
-	it.star = 16
-	if Items.enhance(it, rng, true) == "boom" then
-		guarded += 1
-	end
-end
-eq(guarded, 0, "파괴 막기를 켜면 17성 시도에서 부서지지 않는다")
-do
-	local it = Items.make("weapon", 180, 3, "axion")
-	it.star = 16
-	eq(Items.enhanceInfo(it, true).dust, Items.enhanceInfo(it).dust * E.guard.cost, "파괴 막기는 달가루 세 배")
-	it.star = 18
-	eq(Items.enhanceInfo(it, true).boom > 0, true, "19성 시도는 막을 수 없다")
-end
--- 끼고 있다가 부서지면 가방으로 간다 · 같은 장비로 되살린다
-local g = Hero.new(8, "axion")
-g.forged = true -- 첫 강화(공짜 · 반드시 성공)는 위에서 봤다 — 여기는 보통의 강화
-g.level = 150
-g.dust, g.essence = 1e12, 1e6
-local sword = Items.make("weapon", 180, 3, "axion")
-sword.star = 18
-sword.need = 150 -- 보스의 장비는 단계가 레벨보다 높다(낄 수 있는 레벨을 따로 가진다 — 보스 장비가 생기는 단계에서 저장에도 넣는다)
-Bag.add(g, sword)
-expect(Bag.equip(g, sword.id), "18성 무기를 낀다")
-local broke = false
-for _ = 1, 4000 do
-	local result = Bag.enhance(g, sword.id, rng)
-	if result == "boom" then
-		broke = true
-		break
-	elseif result == nil then
-		sword.star = 18
-	end
-end
-expect(broke, "언젠가 부서진다")
-eq(g.equip.weapon, nil, "부서진 것은 끼고 있을 수 없다")
-eq(Bag.find(g, sword.id) ~= nil, true, "흔적이 가방에 남는다")
-eq(sword.star, 12, "12성 흔적")
-eq(Bag.equip(g, sword.id), nil, "부서진 것은 못 낀다")
-eq(Bag.enhance(g, sword.id, rng), nil, "부서진 것은 강화하지 못한다")
-local wrong = Items.make("weapon", 170, 3, "axion")
-Bag.add(g, wrong)
-ok, why = Bag.restore(g, sword.id, wrong.id)
-expect(not ok and why == "같은 장비가 아니다", "다른 장비로는 못 되살린다")
-local spare = Items.make("weapon", 180, 1, "axion")
-Bag.add(g, spare)
-expect(Bag.restore(g, sword.id, spare.id), "같은 장비로 되살린다")
-eq(sword.broken, false, "되살아났다")
-eq(sword.star, 12, "12성으로")
-eq(Bag.find(g, spare.id), nil, "쓴 장비는 사라진다")
-
--- ---- 8) 별 옮기기는 없다(2026-10-15 — 사용자: "이런거 하라고 한적없는데 왜 만든건지 이거 없애고") ----
-expect(Bag.transfer == nil, "가방에 별 옮기기가 없다")
-
--- ---- 9) 창고 ----
-local k = Hero.new(10, "axion")
-local thing = Items.make("suit", 1, 2)
-local thingAt = Bag.add(k, thing)
-expect(Bag.storeIn(k, "gear", thingAt), "창고에 넣는다(가방의 그 칸의 것을)")
-eq(Bag.used(k), 0, "가방에서 빠진다")
-eq(Bag.stored(k), 1, "창고에 들어간다")
-eq(k.store.gear[1], thing, "창고의 첫 빈 칸에 놓인다")
-eq(Bag.equip(k, thing.id), nil, "창고의 것은 바로 못 낀다")
-eq(Bag.dismantle(k, thing.id), nil, "창고의 것은 분해하지 못한다")
-expect(Bag.storeOut(k, "gear", 1), "창고에서 뺀다")
-eq(Bag.used(k), 1, "가방으로 돌아온다")
-eq(Bag.storeIn(k, "gear", 9), nil, "빈 칸은 맡길 것이 없다(끼고 있는 것은 가방의 칸에 없다)")
-for i = 1, Bag.storeSize(k) do
-	local it = Items.make("hat", 1, 3)
-	local at = Bag.add(k, it)
-	expect(Bag.storeIn(k, "gear", at), "창고에 넣는다 " .. i)
-end
-ok, why = Bag.storeIn(k, "gear", select(3, Bag.find(k, thing.id)))
-expect(not ok and why == "창고가 가득 찼다", "창고가 가득 차면 못 넣는다")
-
--- ---- 10) 떨어지는 것 ----
-local roll = Random.new(11)
-local n, mine, others, armor = 200000, 0, 0, 0
-local byQ = table.create(#D.QUALITY, 0)
-for _ = 1, n do
-	local it = Items.rollDrop(roll, 25, "mooni")
-	if it then
-		eq(it.stage, 20, "Lv.25 몬스터는 Lv.20 장비")
-		byQ[it.q] += 1
-		if it.slot ~= "weapon" then
-			armor += 1
-		elseif it.who == "mooni" then
-			mine += 1
-		else
-			others += 1
-		end
-	end
-end
-local function pctOf(x)
-	return x / n * 100
-end
-expect(math.abs(pctOf(mine) - D.DROP.weapon) < 0.06, ("내 무기 0.2%% — %.3f"):format(pctOf(mine)))
-expect(math.abs(pctOf(others) - D.DROP.other) < 0.06, ("남의 무기 0.2%% — %.3f"):format(pctOf(others)))
-expect(math.abs(pctOf(armor) - D.DROP.armor) < 0.08, ("방어구 0.4%% — %.3f"):format(pctOf(armor)))
-local total = mine + others + armor
-for i, q in D.QUALITY do
-	expect(math.abs(byQ[i] / total * 100 - q.pct) < 5, ("성능 %s %d%% — %.1f"):format(q.name, q.pct, byQ[i] / total * 100))
-end
-expect(byQ[1] > 0 and byQ[5] > 0, "보통 아래도, 위도 나온다")
--- 벌칙 동안에는 덜 나온다
-local weakN = 0
-for _ = 1, n do
-	if Items.rollDrop(roll, 25, "mooni", 0.2) then
-		weakN += 1
-	end
-end
-expect(weakN < total * 0.35, ("벌칙 동안 장비가 덜 나온다(%d → %d)"):format(total, weakN))
-
--- ---- 11) 저장 ----
-local s = Hero.new(12, "mooni")
-s.level = 20
-local keep = Items.make("glove", 20, 5)
-keep.star = 4
-Bag.add(s, keep)
-Bag.add(s, Items.make("weapon", 20, 1, "axion"))
-local stored = Items.make("hat", 10, 2)
-Bag.storeIn(s, "gear", Bag.add(s, stored))
-s.dust, s.essence = 321, 7
-s.money = 1e7
-Bag.grow(s)
-Bag.equip(s, keep.id)
-local back = Hero.unpack(12, Hero.pack(s))
-expect(back ~= nil, "저장한 것을 되살린다")
-eq(Hero.power(back), Hero.power(s), "전투력이 같다")
-eq(back.equip.glove.star, 4, "낀 장비의 별")
-eq(back.equip.glove.q, 5, "낀 장비의 성능")
-eq(Bag.used(back), Bag.used(s), "가방의 장비 수")
-for i = 1, Bag.size(s) do
-	expect((back.gear[i] == false) == (s.gear[i] == false), "장비가 놓인 칸이 그대로다 " .. i)
-end
-eq(Bag.stored(back), 1, "창고")
-eq(back.dust, 321, "달가루")
-eq(back.essence, 7, "정수")
-eq(Bag.size(back), Bag.size(s), "늘린 가방")
--- 장비가 생기기 전에 저장된 캐릭터는 처음 차림을 받는다
-local oldSave = Hero.pack(Hero.new(13, "riven"))
-oldSave.bag = nil
-local revived = Hero.unpack(13, oldSave)
-eq(#Bag.worn(revived), 5, "옛 저장에는 처음 차림을 준다")
--- 깨진 자료: 이상한 장비는 버린다
-local bad = Hero.pack(s)
-bad.bag.gear[1] = { "weapon", 20, 9, 0, "axion", 0, 0 } -- 없는 성능 단
-table.insert(bad.bag.gear, { "wing", 20, 3, 0, "", 0, 0 }) -- 없는 부위
-table.insert(bad.bag.gear, { "hat", 20, 3, 22, "", 0, 0 }) -- 상한을 넘는 별
-table.insert(bad.bag.equip, { "weapon", 20, 3, 0, "axion", 0, 0 }) -- 남의 무기를 끼고 있다
-bad.bag.dust = -5
-local fixed = Hero.unpack(12, bad)
-expect(fixed ~= nil, "깨진 자료도 캐릭터는 살린다")
-eq(fixed.dust, 0, "이상한 달가루는 0으로")
-for _, it in fixed.gear do
-	expect(it == false or Items.valid(it), "남은 장비는 꼴이 맞다")
-end
-eq(#fixed.gear, Bag.size(fixed), "칸의 수는 그대로다")
-expect(fixed.equip.weapon == nil or fixed.equip.weapon.who == "mooni", "남의 무기는 끼고 있지 않다")
-
--- ---- 12) 화면에 보내는 것 ----
-local v = Bag.view(s)
-eq(v.size, Bag.size(s), "가방 칸 수")
-eq(v.dust, 321, "달가루")
-expect(v.equip.glove ~= nil and v.equip.glove.id == keep.id, "낀 장비")
-eq(#v.gear, Bag.size(s), "가방의 장비 탭(칸의 수만큼 — 빈 칸은 false)")
-expect(#v.use == Bag.size(s) and #v.etc == Bag.size(s), "소비 · 기타 탭도 칸의 수만큼")
-
--- ---- 13) 떨어진 장비와 달가루를 줍는다 ----
-do
-	local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-	local Room = req("ReplicatedStorage/shared/lune/sim/room")
-	local room = Room.new("hunt", SCENES.scenes.hunt, Random.new(3))
-	local me = Hero.new(21, "axion")
-	me.x, me.y = 200, 176
-	local gear = room:addDrop({ kind = "gear", item = Items.make("hat", 1, 4), amount = 1 }, 205, 176, me.id)
-	local dustDrop = room:addDrop({ kind = "dust", amount = 7 }, 210, 176, me.id)
-	local shown = Room.dropView(gear)
-	expect(shown.item ~= nil and shown.item.slot == "hat" and shown.item.q == 4, "떨어진 장비가 무엇인지 알린다")
-	eq(#room:describe().drops, 2, "방에 들어온 사람도 떨어진 것을 본다")
-	expect(room:pickup(me, gear.id) ~= nil, "장비를 줍는다")
-	eq(Bag.used(me), 1, "가방에 들어온다")
-	eq(me.gear[1].q, 4, "성능이 그대로")
-	expect(room:pickup(me, dustDrop.id) ~= nil, "달가루를 줍는다")
-	eq(me.dust, 7, "달가루가 는다")
-	-- 가방이 가득 차면 줍지 못하고, 물건은 그대로 남는다
-	for _ = 1, Bag.free(me) do
-		Bag.add(me, Items.make("glove", 1, 3))
-	end
-	local more = room:addDrop({ kind = "gear", item = Items.make("suit", 1, 3), amount = 1 }, 205, 176, me.id)
-	local got, why = room:pickup(me, more.id)
-	expect(got == nil and why == "가방이 가득 찼다", "가방이 가득 차면 못 줍는다")
-	expect(room.drops[more.id] ~= nil, "못 주운 것은 그대로 남는다")
-	-- 졸개를 잡으면 장비와 달가루가 정한 확률로 나온다(Lv.25 졸개 십만 마리)
-	local hunter = Hero.new(22, "reaper")
-	local gearN, dustN, dustSum, kills = 0, 0, 0, 100000
-	local goodsN = {} -- 재료 · 귀한 드롭: [아이템의 이름표] = 떨어진 수
-	local mob = { lv = 25, x = 100, y = 176, def = { hp = 1 } }
-	for _ = 1, kills do
-		for _, d in room:lootFor(hunter, mob) do
-			if d.kind == "gear" then
-				gearN += 1
-			elseif d.kind == "dust" then
-				dustN += 1
-				dustSum += d.amount
-			else
-				goodsN[d.goods] = (goodsN[d.goods] or 0) + 1 -- 재료 · 귀한 드롭(가방의 아이템)
-				expect(d.kind == "goods" and d.amount == 1 and Items.goods(d.goods) ~= nil and d.name == Items.goods(d.goods).name and d.icon == Items.goods(d.goods).icon, "재료 · 귀한 드롭의 꼴")
-			end
-			room.drops[d.id] = nil
-		end
-	end
-	local want = D.DROP.weapon + D.DROP.other + D.DROP.armor
-	expect(math.abs(gearN / kills * 100 - want) < 0.3, ("졸개 백 마리에 장비 %.1f개 — %.2f"):format(want, gearN / kills * 100))
-	expect(want >= 3, "장비를 얻는 것은 쉽다 — 한 마리에 3% 넘게 떨어진다(사용자 2026-10-11: 벽은 강화다)")
-	local avg = D.DUST.kill * (25 / 10) ^ 3
-	expect(math.abs(dustSum / kills - avg) < avg * 0.06, ("달가루 한 마리 평균 %.3f — %.3f"):format(avg, dustSum / kills))
-	expect(dustN > 0, "달가루가 떨어진다")
-	-- 재료: Lv.25 몬스터는 Lv.20~29의 광석과 가죽을 저마다 MATDROP.pct%로 · 낮은 확률의 귀한 것: 그 레벨의 물약 · 귀환 주문서
-	for _, id in Items.matsAt(25) do
-		local pct = (goodsN[id] or 0) / kills * 100
-		expect(math.abs(pct - D.MATDROP.pct) < 1, ("재료 %s: 한 마리에 %d%% — %.2f"):format(id, D.MATDROP.pct, pct))
-	end
-	for _, r in D.RARE do
-		local id = if r.id == "potion" then Items.potionFor(25).id else r.goods
-		local pct = (goodsN[id] or 0) / kills * 100
-		if (r.from or 0) > 25 then
-			expect(pct == 0, ("귀한 드롭 %s: Lv.%d 아래의 몬스터는 떨어뜨리지 않는다 — %.2f"):format(id, r.from, pct)) -- 선물(2026-10-16): Lv.30부터
-		else
-			expect(math.abs(pct - r.pct) < math.max(0.12, r.pct * 0.25), ("귀한 드롭 %s: 한 마리에 %s%% — %.2f"):format(id, tostring(r.pct), pct))
-		end
-	end
-	-- 선물은 Lv.30부터의 몬스터가 그 확률로 떨어뜨린다(2026-10-16)
-	do
-		local rng2, n2, got = Random.new(7), 40000, {}
-		for _ = 1, n2 do
-			for _, gid in Items.rollRare(rng2, 40) do
-				got[gid] = (got[gid] or 0) + 1
-			end
-		end
-		for _, r in D.RARE do
-			if (r.from or 0) > 0 then
-				local pct = (got[r.goods] or 0) / n2 * 100
-				expect(math.abs(pct - r.pct) < math.max(0.12, r.pct * 0.25), ("선물 %s: Lv.40 몬스터 한 마리에 %s%% — %.2f"):format(r.goods, tostring(r.pct), pct))
-			end
-		end
-	end
-end
-
--- ---- 재료와 제작(사용자 2026-10-11: 몬스터가 재료를 떨어뜨리고, 안 뜨면 대장장이가 그 재료로 만든다) ----
-do
-	local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
-	local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-	-- 재료는 레벨대마다 광석 하나 · 가죽 하나. 1지역(Lv.1~29)의 세 단계
-	for _, lv in { 1, 9, 10, 19, 20, 29 } do
-		local list = Items.matsAt(lv)
-		eq(#list, 2, "그 레벨의 몬스터는 재료 둘(광석 · 가죽)을 떨어뜨린다 Lv." .. lv)
-		for _, id in list do
-			local g = Items.goods(id)
-			expect(g ~= nil and g.tab == "etc" and g.kind == "mat" and g.sell > 0, "재료는 가방의 기타 탭에 놓이고 상점에 팔 수 있다 " .. id)
-		end
-	end
-	eq(#Items.matsAt(30), 2, "Lv.30대의 재료(광석 · 가죽 — 2편, 2026-10-16)")
-	eq(#Items.matsAt(60), 0, "Lv.60부터의 재료는 아직 없다(그 지역을 다듬을 때 붙인다)")
-	expect(Items.matsAt(9)[1] ~= Items.matsAt(10)[1], "레벨대가 바뀌면 재료도 바뀐다")
-	-- 제작법: 단계 셋 x (무기 + 방어구 네 부위). 재료는 그 단계의 것 · 무기에는 광석이, 방어구에는 가죽이 더 든다
-	eq(#D.RECIPES, 30, "제작법 서른(Lv.1 · 10 · 20 · 30 · 40 · 50 — 2편까지, 2026-10-16)")
-	for _, r in D.RECIPES do
-		expect(Items.recipe(r.id) == r and r.money > 0 and r.from == r.stage, "제작법의 꼴 " .. r.id)
-		local ore, hide = 0, 0
-		for _, need in r.needs do
-			local m
-			for _, x in D.MATS do
-				if x.id == need.item then
-					m = x
-				end
-			end
-			expect(m ~= nil and m.stage == r.stage and need.n > 0, "그 단계의 재료가 든다 " .. r.id)
-			if m and m.kind == "ore" then
-				ore = need.n
-			else
-				hide = need.n
-			end
-		end
-		expect(if r.slot == "weapon" then ore > hide else hide > ore, "무기에는 광석이, 방어구에는 가죽이 더 든다 " .. r.id)
-	end
-	-- 만든다: 재료 · 달돈 · 레벨 · 가방의 빈 칸
-	local h = Hero.new(900, "axion")
-	local rng = Random.new(5)
-	local r = Items.recipe("c10_weapon")
-	eq(select(2, Bag.craft(h, "c10_weapon", rng)), "Lv.10부터 만든다", "레벨이 안 되면 못 만든다")
-	while h.level < 10 do
-		Hero.gainXp(h, N.xpNeed(h.level) - h.xp)
-	end
-	eq(select(2, Bag.craft(h, "c10_weapon", rng)), "재료가 모자란다", "재료가 없으면 못 만든다")
-	for _, need in r.needs do
-		Bag.give(h, need.item, need.n)
-	end
-	h.money = r.money - 1
-	eq(select(2, Bag.craft(h, "c10_weapon", rng)), "달돈이 모자란다", "삯이 모자라면 못 만든다")
-	eq(select(2, Bag.craft(h, "nope", rng)), "없는 제작법이다", "없는 제작법")
-	h.money = r.money + 7
-	local gearWas = Bag.used(h, "gear")
-	local made = Bag.craft(h, "c10_weapon", rng)
-	expect(made ~= nil and made.slot == "weapon" and made.stage == 10 and made.who == "axion" and made.star == 0, "Lv.10 내 직업의 무기가 나온다")
-	expect(made.q >= D.NORMAL, "만든 것의 성능은 보통 이상")
-	eq(h.money, 7, "삯이 빠진다")
-	for _, need in r.needs do
-		eq(Bag.count(h, need.item), 0, "재료가 빠진다 " .. need.item)
-	end
-	eq(Bag.used(h, "gear"), gearWas + 1, "가방의 장비 탭에 들어온다")
-	-- 성능의 비율: 보통 40 · 좋은 22 · 빼어난 8(떨어질 때의 비율에서 보통 아래를 뺀 것)
-	local seen, n = {}, 20000
-	for _ = 1, n do
-		local q = Items.rollCraftQuality(rng)
-		seen[q] = (seen[q] or 0) + 1
-	end
-	local total = 0
-	for _, x in D.CRAFTQ do
-		total += x.pct
-	end
-	for q = 1, D.NORMAL - 1 do
-		eq(seen[q], nil, "보통 아래는 나오지 않는다 " .. q)
-	end
-	for _, x in D.CRAFTQ do
-		expect(math.abs((seen[x.q] or 0) / n - x.pct / total) < 0.02, ("만든 것의 성능 %d단 — %.3f"):format(x.q, (seen[x.q] or 0) / n))
-	end
-	-- 귀환 주문서: 소비 탭의 아이템 · 잡화 상인이 판다
-	local scroll = Items.goods("scroll_return")
-	expect(scroll ~= nil and scroll.tab == "use" and scroll.kind == "scroll" and scroll.sell > 0, "귀환 주문서는 소비 아이템이다")
-	expect(Items.stock("scroll_return") ~= nil and Items.stock("scroll_return").npc == "merchant" and Items.stock("scroll_return").price > scroll.sell, "잡화 상인이 판다(되팔면 손해)")
-	expect(Hero.canSlot(h, "scroll_return"), "퀵슬롯에 놓을 수 있다")
-end
-
--- ---- 14) 창에 적는 글이 칸에 들어간다 · 창이 화면에 들어간다 ----
---  창은 화면 틀의 고운 격자에 뜨는 옆 판이다(client/lune/ui/windows.luau). 치수는 shared/lune/ui/layout.luau — 화면과 같은 값을 쓴다.
---  장비 칸의 크기는 화면 틀의 배율을 따르므로(게임 2배 ~ 10배) 배율마다 본다.
-do
-	local L = req("ReplicatedStorage/shared/lune/ui/layout")
-	local UIGEN = req("ReplicatedStorage/shared/lune/data/ui.generated")
-	local F = req("ReplicatedStorage/shared/lune/ui/format")
-	local function width(text)
-		return (pixelText.Measure(text, "small"))
-	end
-	local function widthBody(text)
-		return (pixelText.Measure(text, "body"))
-	end
-	local WIN, BAG, EQ, SHOP = L.WIN, L.BAG, L.EQUIP, L.SHOP
-	local function outer(bw, bh)
-		return bw + WIN.pad * 2, bh + WIN.head + WIN.foot
-	end
-	for s = 2, 10 do
-		local gw, gh, us = L.gridFor(s)
-		local ratio = s / us
-		local cell = L.cellFor(ratio)
-		expect(cell >= KIT.icon * ratio + 4, ("게임 %d배: 칸(%d)이 장비 그림(%s)보다 사방으로 두 점은 크다"):format(s, cell, tostring(KIT.icon * ratio)))
-		-- 가방 · 장비 창이 화면의 높이 안에 들어가고, 둘이 양쪽 끝에 같이 떠도 가운데가 남는다
-		local bw, bh = L.bagBody(ratio)
-		local ow, oh = outer(bw, bh)
-		expect(WIN.top + oh <= gh, ("게임 %d배: 가방 창(%dx%d)이 화면(%dx%d) 안"):format(s, ow, oh, gw, gh))
-		local ew, eh, rx = L.equipBody(ratio)
-		local eow, eoh = outer(ew, eh)
-		expect(WIN.top + eoh + 46 <= gh, ("게임 %d배: 장비 창(%dx%d)이 화면 안(왼쪽 위의 기본 단추 아래로 내려도)"):format(s, eow, eoh))
-		expect(ow + eow + WIN.edge * 2 <= gw - 40, ("게임 %d배: 가방과 장비 창이 양쪽에 떠도 가운데가 남는다(%d + %d / %d)"):format(s, ow, eow, gw))
-		expect(rx >= cell + EQ.gap + EQ.textW and ew - rx == EQ.accCols * cell, "장비 창의 두 덩이가 겹치지 않는다")
-		expect(ew - rx >= 150, ("게임 %d배: 장비 창의 이름 · 단추 칸의 폭 %d"):format(s, ew - rx))
-		-- 능력치 표(2026-10-14): 칸마다 이름 + 값이 그 칸에 든다(가장 긴 값으로) · 표가 창의 높이 안
-		do
-			local Sheet = req("ReplicatedStorage/shared/lune/ui/sheet")
-			local MAX = N.MAX_LEVEL
-			local big = Hero.new(1, "axion")
-			big.level = MAX
-			big.stats = { str = N.apAt(MAX), dex = N.apAt(MAX), int = N.apAt(MAX), luk = N.apAt(MAX), hp = N.apAt(MAX) }
-			local worst = { class = "axion", stats = big.stats, power = 9.99e7, maxHp = N.hpOf("axion", MAX, N.apAt(MAX)) * 2,
-				-- 주는 피해 · 최종 피해 · 공격 속도 · 받는 피해는 두 자리까지 본다: 다섯 직업의 스킬을 다 마스터하고 버프를 다 걸어도 56% · 50% · 35% · 66%(2026-10-14에 재 봄)
-				sheet = { atk = { 9.99e8, 9.99e8 }, crit = 99.5, critDmg = 999.5, dmg = 99, final = 99, haste = 99, cut = 99, guard = 99, run = 199, jump = 199 } }
-			local values = Sheet.values(worst)
-			for _, c in Sheet.cells(ew - rx) do
-				local need = width(Sheet.name(c.id)) + 4 + width(values[c.id] or "")
-				expect(need <= c.w, ("게임 %d배: 능력치 표의 %s(%s)가 제 칸(%d)에 든다 — %d"):format(s, c.id, tostring(values[c.id]), c.w, need))
-				expect(c.x + c.w <= ew - rx, "칸이 오른쪽 덩이 안")
-			end
-			expect(2 * cell + 12 + Sheet.height() <= eh, ("게임 %d배: 능력치 표가 장비 창 안(%d / %d)"):format(s, 2 * cell + 12 + Sheet.height(), eh))
-		end
-		-- 가방: 탭 셋과 가방 수 글(과 줄 넘기는 단추)이 한 줄에 · 단추 셋의 글이 단추 안에
-		local tabs = 0
-		for _, name in D.BAG.tabs do
-			tabs += width(name) + 16
-		end
-		expect(tabs <= bw - BAG.countW - BAG.scrollW - 4, ("게임 %d배: 가방 탭 셋(%d)이 가방 수 글의 왼쪽에 들어간다(속 %d)"):format(s, tabs, bw))
-		-- 가방의 아래: 「정렬」과 「+4칸 값」이 한 줄에, 지갑 셋(달돈 · 달가루 · 정수)의 숫자가 제 칸에
-		expect(BAG.sortW + BAG.gap + BAG.growW <= bw, ("게임 %d배: 정렬 · 늘리기 단추가 한 줄에(속 %d)"):format(s, bw))
-		local purse = L.purseW(bw)
-		for _, big in { 9999, 99999999, 9.9e15 } do
-			expect(width(F.short(big)) <= purse - 21 - 2, ("게임 %d배: 지갑의 숫자 %s가 제 칸(%d)에"):format(s, F.short(big), purse))
-		end
-		-- 아이템 상세 판: 가방 옆에 놓여도 화면 안이고, 가장 긴 판(줄 여섯 · 알림 글 여섯 줄 · 버릴 수를 고르는 줄)도 화면의 높이 안이다
-		local K = L.DETAIL
-		expect(WIN.edge + ow + K.gap + K.w <= gw, ("게임 %d배: 상세 판(%d)이 가방 옆에 놓여도 화면 안"):format(s, K.w))
-		expect(WIN.edge + eow + K.gap + K.w <= gw, ("게임 %d배: 상세 판이 장비 창 옆에 놓여도 화면 안"):format(s))
-		local tall = L.detailHeight(ratio, K.nameLines, 6, 6, 2) + L.M.smallLine + 4
-		expect(WIN.top + tall <= gh, ("게임 %d배: 가장 긴 상세 판(%d)이 화면(%d) 안"):format(s, tall, gh))
-		expect(L.detailNameW(ratio) >= 110, ("게임 %d배: 상세 판의 이름 칸 %d"):format(s, L.detailNameW(ratio)))
-		-- 창고: 가방과 같은 짜임(탭 · 여섯 칸 x 네 줄 · 정렬과 안내 글) — 가방과 나란히 떠도 상세 판이 낄 자리는 겹쳐 쓴다(판이 위에 뜬다)
-		local sbw, sbh = L.storeBody(ratio, D.BAG.storeBase)
-		local sow, soh = outer(sbw, sbh)
-		expect(WIN.top + soh + 46 <= gh, ("게임 %d배: 창고 창이 화면 안"):format(s))
-		expect(ow + sow + WIN.edge * 2 <= gw, ("게임 %d배: 가방과 창고가 양쪽에 같이 뜬다(%d + %d / %d)"):format(s, ow, sow, gw))
-		expect(tabs <= sbw - BAG.countW, ("게임 %d배: 창고의 탭 셋이 찬 칸 글의 왼쪽에 들어간다"):format(s))
-		expect(width(UIGEN.words.storeHint) <= sbw - L.STORE.sortW - 10, ("게임 %d배: 창고의 안내 글이 정렬 단추 옆에 들어간다"):format(s))
-	end
-	expect(width("48 / 48") <= BAG.countW, "가방 수 글")
-	expect(BAG.footH >= BAG.footY + BAG.purseY + 18 and BAG.purseY >= L.M.button + 10, "가방의 칸 아래에 단추 줄 · 가르는 줄 · 지갑이 들어간다")
-	expect(widthBody(UIGEN.words.sort) <= BAG.sortW - 6, "정렬 단추의 글")
-	for n = 0, D.BAG.times - 1 do
-		local text = ("+%d칸 %s"):format(D.BAG.step, F.short(D.BAG.costs[n + 1]))
-		expect(width(text) <= BAG.growW - 6, ("가방 늘리기 단추(%d)의 글 %s — 폭 %d"):format(BAG.growW, text, width(text)))
-	end
-	-- 아이템 상세 판의 글: 단추 · 줄의 이름과 값 · 알림 글이 제 칸에 들어간다(공방의 본보기와 아이템 모두)
-	do
-		local K = L.DETAIL
-		local Info = req("ReplicatedStorage/shared/lune/ui/itemInfo")
-		local WD = UIGEN.words
-		local three, two = L.detailButtonW(K.btnCols), L.detailButtonW(2)
-		for _, word in { WD.equip, WD.unequip, WD.use, WD.dismantle, WD.discard, WD.toStore, WD.toForge, WD.quick, WD.sell, WD.split, WD.take } do
-			expect(widthBody(word) <= three - 6, ("상세 판의 단추(%d) 글 %s"):format(three, word))
-		end
-		-- 수를 고르는 줄: 묻는 글(팔 때는 받을 값이 뒤에 붙는다)과 하는 단추 · 그만두는 단추
-		local kinds = 0
-		for kind, pair in WD.ask do
-			kinds += 1
-			local ask = if kind == "sell" or kind == "sellGear" then pair[1] .. "  " .. F.fill(WD.gain, { n = "9999.9만" }) elseif kind == "dismantle" then pair[1] .. "  " .. F.fill(WD.gainDust, { n = "9999" }) else pair[1]
-			expect(width(ask) <= L.detailInner(), ("묻는 글 %s(폭 %d)이 판의 속(%d)에 들어간다"):format(ask, width(ask), L.detailInner()))
-			expect(widthBody(pair[2]) <= two - 6, "하는 단추의 글 " .. pair[2])
-		end
-		eq(kinds, 11, "수를 고르는 일: 사기(2026-10-21 수량 창) · 버리기 · 맡기기 · 찾기 · 팔기 · 나누기 · 장비 팔기 · 분해(2026-10-18 — 분해도 한 번 묻는다) · 물약 · 귀환 주문서 분해(2026-10-27) · 윤슬 조각의 재설정(2026-11-07) · 17성 강화권(2026-11-24)")
-		expect(widthBody(WD.askNo) <= two - 6, "그만두는 단추의 글")
-		expect(widthBody(WD.sort) <= L.STORE.sortW - 6, "창고의 정렬 단추의 글")
-		expect(width(WD.shopHint) <= SHOP.w - SHOP.hintX, "상점의 안내 글(끌어다 놓으면 판다)이 달돈 · 달가루의 오른쪽에 들어간다")
-		expect(SHOP.hintX >= 96 + 90, "상점의 안내 글이 달가루의 숫자와 겹치지 않는다")
-		expect(width("-10") <= K.stepW - 6 and width("+10") <= K.stepW - 6, "수를 고르는 단추의 글")
-		expect(widthBody("9999") <= L.detailInner() - K.stepW * 4 - K.btnGap * 2 - 4, "버릴 수가 단추 사이에 들어간다")
-		local function fits(info, label)
-			for _, row in info.rows do
-				expect(width(row[1]) <= K.labelW - 4, ("%s: 줄의 이름 %s(폭 %d)이 칸(%d)에"):format(label, row[1], width(row[1]), K.labelW))
-				expect(width(row[2]) <= L.detailValueW(), ("%s: 줄의 값 %s(폭 %d)이 칸(%d)에"):format(label, row[2], width(row[2]), L.detailValueW()))
-			end
-			expect(#info.rows <= 9, label .. ": 줄은 아홉까지(여섯 + 추가 옵션 셋 — 2026-11-07)")
-			local noteLines = 0
-			for _, note in info.notes do
-				local lines = string.split(pixelText.Wrap(note[1], L.detailInner(), "small"), "\n")
-				expect(#lines <= K.noteLines, ("%s: 알림 글 「%s」이 %d줄 안에"):format(label, note[1], K.noteLines))
-				noteLines += #lines
-			end
-			expect(noteLines <= 6, label .. ": 알림 글은 모두 여섯 줄까지")
-			expect(width(info.sub) <= L.detailInner() - L.cellFor(2) - 8, label .. ": 갈래 글 " .. info.sub)
-		end
-		for i, c in C.info.gear do
-			fits(Info.gear(c[1], { level = c[2], class = c[3] }, c[4] or nil, c[5]), "본보기 장비 " .. i)
-		end
-		-- 모든 부위 · 단계 · 성능에서(가장 높은 별 · 부서진 것까지): 가장 넓은 값들
-		for _, slot in D.SLOTS do
-			for _, stage in { 1, 140, 150 } do
-				for _, q in { 1, 5 } do
-					local it = Items.make(slot.id, stage, q, "salamander")
-					it.star = Items.starCap(stage)
-					fits(Info.gear(it, { level = 150, class = "salamander" }, nil, false), Items.name(it))
-					fits(Info.gear(it, { level = 1, class = "riven" }, nil, true), Items.name(it) .. " 장착 중")
-					-- 추가 옵션(2026-11-07): 이름이 가장 넓은 셋 · 값이 가장 큰 것(그 레벨 범위의 끝)
-					for _, trio in { { "critDmg", "cut", "crit" }, { "final", "run", "hp" }, { "def", "all", "atk" }, { "str", "dex", "luk" }, { "int", "dmg", "critDmg" } } do
-						it.ex = {}
-						for i = 1, math.min(#trio, Items.exCount(stage)) do
-							local _, hi = Items.exRange(trio[i], stage)
-							table.insert(it.ex, { k = trio[i], v = hi })
-						end
-						fits(Info.gear(it, { level = 150, class = "salamander" }, nil, false), Items.name(it) .. " 추가 옵션 " .. table.concat(trio, "·"))
-					end
-					it.ex = nil
-					it.broken = true
-					fits(Info.gear(it, { level = 150, class = "salamander" }, nil, false), Items.name(it) .. " 부서짐")
-				end
-			end
-		end
-		for _, g in D.GOODS do
-			fits(Info.goods(g.id, { level = 1, class = "axion" }, g.stack * 48), g.name)
-			expect(widthBody(g.name) <= L.detailNameW(2) * K.nameLines, "아이템 이름 " .. g.name)
-			if g.tab == "use" then
-				expect(width(g.short) <= 50, "좁은 데에 적는 이름(스마트폰의 놓을 것 목록 — 폭 50) " .. g.short)
-			end
-		end
-	end
-	-- 상점: 물건 이름(본문 글씨) · 값 · 사는 단추가 한 줄에 들어간다
-	-- 줄: [아이콘 칸 iconS] 이름(nameW) · [달돈 그림 18] 값(priceW) · 사는 단추(buyW) — 사용자 2026-10-13: "상점에서 소비템 구매하는거나 메이플스토리처럼 아이템 아이콘이 보여야합니다"
-	local shopTx = SHOP.iconS + 6
-	expect(SHOP.iconS >= 18 + 4 and SHOP.iconS + 2 <= L.M.button + 4, "아이콘 칸이 그림(18)을 담고 한 줄(단추 높이 + 4)에 들어간다")
-	expect(shopTx + SHOP.nameW + 4 <= SHOP.w - SHOP.buyW - 8 - SHOP.priceW - 19, "상점의 이름과 달돈 그림 · 값이 겹치지 않는다")
-	for _, st in D.STOCK do
-		local label = st.name
-		if st.id == "w10" then
-			for who in D.KINDS do
-				local name = Items.name(Items.make("weapon", st.item.stage, D.NORMAL, who))
-				expect(widthBody(name) <= SHOP.nameW, ("상점의 무기 이름 %s — 폭 %d"):format(name, widthBody(name)))
-			end
-		else
-			expect(widthBody(label) <= SHOP.nameW, ("상점의 물건 이름 %s — 폭 %d"):format(label, widthBody(label)))
-			expect(width(tostring(st.price)) <= SHOP.priceW, "상점의 값 " .. label)
-		end
-		expect(width(("Lv.%d부터"):format(st.from)) <= SHOP.w - shopTx - SHOP.nameW, "열리는 레벨 글 " .. st.id)
-		-- 줄의 그림: 물약 · 주문서는 그 아이템의 그림(장비 · 달가루의 그림 이름은 화면 쪽이 정한다 — client/lune/ui/shopWindow.luau의 stockIcon)
-		if st.goods then
-			local g = Items.goods(st.goods)
-			expect(g ~= nil and KIT.parts.icons.icons[g.icon] ~= nil, "상점의 물건 " .. st.id .. "의 그림")
-		end
-	end
-	expect(KIT.parts.icons.icons.dust ~= nil and KIT.parts.icons.icons.coin ~= nil, "달가루 · 달돈의 그림")
-	-- 제작(대장장이): 줄마다 만들 장비의 그림 · 이름 · 삯 · 「제작」, 아래에 재료 둘(그림 · 이름 · 가진 수/드는 수)
-	do
-		local CR = L.CRAFT
-		local body = SHOP.rows * (L.M.button + 4) + L.M.button + 12 + 32 -- 창의 속 높이(상점과 같다 — shopWindow.luau의 size)
-		local per = {}
-		for _, r in D.RECIPES do
-			per[r.stage] = (per[r.stage] or 0) + 1
-			expect(#r.needs <= 2, "레시피의 재료는 둘까지(한 줄에 둘을 그린다) " .. r.id)
-			for _, need in r.needs do
-				local g = Items.goods(need.item)
-				expect(g ~= nil and KIT.parts.icons.icons[g.icon] ~= nil, "재료의 그림 " .. need.item)
-				local text = ("%s %d/%d"):format(g.name, 9999, need.n)
-				expect(width(text) <= CR.matW - 25, ("재료의 글 %s — 폭 %d(칸 %d)"):format(text, width(text), CR.matW - 25))
-			end
-			expect(width(F.short(r.money)) <= CR.feeW, "제작의 삯 " .. r.id)
-			for who in D.KINDS do
-				local name = Items.name(Items.make(r.slot, r.stage, D.NORMAL, who))
-				expect(widthBody(name) <= SHOP.w - shopTx - CR.makeW - 8 - CR.feeW - 22, ("제작의 장비 이름 %s — 폭 %d"):format(name, widthBody(name)))
-			end
-			expect(width(("Lv.%d부터 만든다"):format(r.from)) <= SHOP.w - shopTx, "제작의 열리는 레벨 글")
-		end
-		for stage, n in per do
-			expect(CR.tabH + n * CR.row <= body - 84, ("제작 Lv.%d의 %d줄이 창에 들어간다(탭 %d + 줄 %d x %d ≤ %d)"):format(stage, n, CR.tabH, n, CR.row, body - 84))
-		end
-		expect(shopTx + 2 * CR.matW <= SHOP.w, "재료 두 칸이 창의 폭에 들어간다")
-		expect(18 + 25 <= CR.row, "한 줄에 윗줄(아이콘 칸)과 아랫줄(재료의 그림 18)이 들어간다")
-		expect(width("제작") <= CR.makeW - 6 and CR.makeH >= L.M.small + 6, "「제작」 단추의 글")
-		expect(width(CR.note) <= SHOP.w - 120 and width(CR.hint) <= SHOP.w, "제작 창의 안내 글들(아래 줄은 창의 폭을 다 쓴다 — 2026-10-16)")
-	end
-	do
-		local count = {}
-		for _, st in D.STOCK do
-			count[st.npc] = (count[st.npc] or 0) + 1
-		end
-		for npc, n in count do
-			expect(n >= 1, ("상점 %s의 물건 %d가지(창의 줄 수 %d를 넘으면 목록이 스크롤한다 — 2026-10-18)"):format(npc, n, SHOP.rows))
-		end
-	end
-	expect(widthBody("사기") <= SHOP.buyW - 6 and widthBody("10") <= (SHOP.buyW - 6) / 2 - 6, "사는 단추의 글")
-	-- 장비 창: 부위 이름과 「Lv.140 +17」이 글 칸에 들어간다
-	for _, slot in D.SLOTS do
-		expect(width(slot.name) <= EQ.textW, "장비 창의 부위 이름 " .. slot.name)
-		expect(widthBody(slot.name .. " — 비었다") <= 150 * 2, "빈 부위를 골랐을 때의 글(두 줄까지) " .. slot.name)
-	end
-	expect(width("Lv.140 +17") <= EQ.textW, "장비 창의 단계와 별(사냥 장비)")
-	-- 장비의 이름(본문 글씨)이 가방의 속(가장 좁을 때)에 한 줄로 들어간다 — 넘으면 …로 줄지만, 흔한 이름은 다 보여야 한다
-	do
-		local narrow = select(1, L.bagBody(2))
-		local sample = Items.make("weapon", 20, 5, "axion")
-		sample.star = 17
-		local name = ("%s +%d"):format(Items.name(sample), sample.star)
-		expect(widthBody(name) <= narrow, ("가방에서 고른 장비의 이름 「%s」(폭 %d)이 가장 좁은 가방(%d)에 들어간다"):format(name, widthBody(name), narrow))
-	end
-end
-
--- ---- 15) 가방의 칸: 소비 · 기타 아이템의 묶음 · 옮기기 · 정렬 · 버리기 ----
---  사용자 2026-10-08: "품목이 고정되어있고 거기서 수량 1/8 이런식으로 표기하는게 인벤토리가 아닙니다" — 세 탭 모두 진짜 칸이다(공방 js/lune/design/items.js의 BAGPLAY)
-do
-	local RULES = req("ReplicatedStorage/shared/lune/data/combat.generated").rules
-	local g = Hero.new(31, "axion")
-	local P1, P2 = "potion1", "potion2"
-	local stack = Items.goods(P1).stack
-	local n0 = RULES.startPotions
-	eq(D.BAG.keys[1], "gear", "탭의 이름표 1")
-	eq(D.BAG.keys[2], "use", "탭의 이름표 2")
-	eq(D.BAG.keys[3], "etc", "탭의 이름표 3")
-	eq(#D.BAG.keys, #D.BAG.tabs, "탭의 이름표와 이름의 수")
-	for _, tab in Bag.TABS do
-		eq(#g[tab], Bag.size(g), "칸의 수 " .. tab)
-	end
-	-- 새 캐릭터의 물약은 소비 탭 첫 칸의 한 묶음이다
-	expect(g.use[1] ~= false and g.use[1].item == P1 and g.use[1].n == n0, "처음 물약은 소비 탭 첫 칸의 한 묶음")
-	eq(Bag.used(g, "use"), 1, "소비 탭 한 칸")
-	eq(Bag.used(g, "etc"), 0, "기타 탭은 비어 있다")
-	eq(Bag.count(g, P1), n0, "가진 수")
-	eq(Bag.room(g, P1), (Bag.size(g) - 1) * stack + stack - n0, "더 들어갈 수 = 덜 찬 묶음의 자리 + 빈 칸마다 한 묶음")
-	-- 넣기: 같은 것이 든 칸부터 채우고, 넘치면 첫 빈 칸에 새 묶음
-	expect(Bag.give(g, P1, stack), "한 묶음만큼 더 넣는다")
-	eq(g.use[1].n, stack, "첫 칸이 가득 찬다")
-	eq(g.use[2].n, n0, "넘친 것은 다음 칸에")
-	eq(Bag.count(g, P1), n0 + stack, "수가 는다")
-	expect(Bag.give(g, P2, 3) and g.use[3].item == P2 and g.use[3].n == 3, "다른 아이템은 다른 칸에")
-	eq(Bag.give(g, "no_such", 1), nil, "없는 아이템")
-	eq(Bag.give(g, P1, 0), nil, "0개")
-	eq(Bag.give(g, P1, 1.5), nil, "소수")
-	eq(Bag.give(g, P1, -3), nil, "음수")
-	eq(Bag.count(g, "no_such"), 0, "없는 아이템의 수는 0")
-	-- 덜어 내기: 앞 칸의 묶음부터. 다 덜린 칸은 빈다
-	expect(Bag.take(g, P1, stack), "한 묶음을 덜어 낸다")
-	expect(g.use[1] == false and g.use[2].n == n0, "앞 칸부터 준다 — 빈 칸은 비워진다(뒤의 것이 당겨 오지 않는다)")
-	local ok15, why15 = Bag.take(g, P1, 9999)
-	expect(ok15 == nil and why15 == "가진 것이 모자란다" and Bag.count(g, P1) == n0, "가진 것보다 많이는 덜지 못한다(하나도 줄지 않는다)")
-	-- 새로 넣는 다른 아이템은 첫 빈 칸에
-	expect(Bag.give(g, "etc_plate", 5) and g.etc[1].item == "etc_plate" and g.etc[1].n == 5, "기타 아이템은 기타 탭에")
-	eq(Bag.used(g, "use"), 2, "소비 탭은 그대로")
-	-- 옮기기: 빈 칸으로 · 자리 바꾸기 · 합치기
-	local a = g.use[2]
-	expect(Bag.move(g, "use", 2, 10) and g.use[2] == false and g.use[10] == a, "빈 칸으로 옮긴다")
-	expect(Bag.move(g, "use", 10, 3) and g.use[3] == a and g.use[10].item == P2, "다른 것이 있는 칸: 자리를 바꾼다")
-	g.use[5] = { item = P1, n = stack - 2 }
-	local all = Bag.count(g, P1)
-	expect(Bag.move(g, "use", 3, 5), "같은 것이 든 칸에 놓는다")
-	eq(g.use[5].n, stack, "합쳐져 한 묶음이 찬다")
-	expect((n0 > 2 and g.use[3] ~= false and g.use[3].n == n0 - 2) or (n0 <= 2 and g.use[3] == false), "넘치는 만큼은 남는다")
-	eq(Bag.count(g, P1), all, "합쳐도 수는 그대로다")
-	expect(Bag.move(g, "use", 5, 5), "제자리에 놓으면 아무 일도 없다")
-	for _, bad in { { "use", 4, 6 }, { "use", 5, 999 }, { "use", 0, 1 }, { "use", 1.5, 2 }, { "bad", 1, 2 }, { "equip", 1, 2 }, { "use", "a", 2 }, { "use", 5, nil } } do
-		eq(Bag.move(g, bad[1], bad[2], bad[3]), nil, ("옮길 수 없다(%s %s → %s)"):format(tostring(bad[1]), tostring(bad[2]), tostring(bad[3])))
-	end
-	eq(Bag.count(g, P1), all, "안 되는 옮기기는 아무것도 바꾸지 않는다")
-	-- 장비도 칸을 옮긴다 — 놓인 자리는 그대로이고, 새로 얻은 것은 첫 빈 칸에
-	local e1, e2, e3 = Items.make("hat", 1, 3), Items.make("suit", 1, 3), Items.make("glove", 1, 3)
-	eq(Bag.add(g, e1), 1, "첫 칸")
-	eq(Bag.add(g, e2), 2, "둘째 칸")
-	expect(Bag.move(g, "gear", 1, 6) and g.gear[1] == false and g.gear[6] == e1, "장비를 빈 칸으로")
-	eq(Bag.add(g, e3), 1, "새로 얻은 것은 첫 빈 칸에")
-	expect(Bag.move(g, "gear", 6, 2) and g.gear[2] == e1 and g.gear[6] == e2, "장비끼리 자리를 바꾼다")
-	-- 장착: 끼고 있던 것이 그 칸으로 · 해제: 첫 빈 칸(고른 칸이 비어 있으면 그 칸)
-	local wornHat = g.equip.hat
-	expect(Bag.equip(g, e1.id) and g.equip.hat == e1 and g.gear[2] == wornHat, "장착하면 끼고 있던 것이 그 칸으로 온다")
-	expect(Bag.unequip(g, "hat", 9) and g.gear[9] == e1 and g.equip.hat == nil, "고른 빈 칸으로 해제한다")
-	expect(Bag.equip(g, e1.id) and g.gear[9] == false, "끼고 있던 것이 없으면 그 칸은 빈다")
-	expect(Bag.unequip(g, "hat", 2) and g.gear[3] == e1, "고른 칸이 차 있으면 첫 빈 칸으로")
-	-- 정렬(소비): 같은 것끼리 합친 뒤 목록의 차례로 앞에서부터
-	g.use[20] = { item = P2, n = 5 }
-	g.use[24] = { item = P1, n = 7 }
-	local c1, c2 = Bag.count(g, P1), Bag.count(g, P2)
-	expect(Bag.sort(g, "use"), "소비 탭을 정렬한다")
-	eq(Bag.count(g, P1), c1, "정렬해도 수는 그대로 1")
-	eq(Bag.count(g, P2), c2, "정렬해도 수는 그대로 2")
-	local stacks1 = math.ceil(c1 / stack)
-	for i = 1, stacks1 do
-		expect(g.use[i] ~= false and g.use[i].item == P1 and g.use[i].n == (if i < stacks1 then stack else c1 - stack * (stacks1 - 1)), "앞에서부터 가득 찬 묶음 " .. i)
-	end
-	expect(g.use[stacks1 + 1].item == P2 and g.use[stacks1 + 1].n == c2, "그 뒤에 다음 아이템(한 묶음으로 합쳐졌다)")
-	eq(Bag.used(g, "use"), stacks1 + 1, "빈 데 없이 앞에서부터")
-	eq(#g.use, Bag.size(g), "정렬해도 칸의 수는 그대로")
-	-- 정렬(장비): 부위 → 내 직업의 무기 먼저 → 레벨이 높은 것 → 성능 → 강화. 부서진 것은 맨 뒤
-	local sg = Hero.new(32, "axion")
-	local list = {
-		Items.make("hat", 10, 3), Items.make("weapon", 30, 3, "riven"), Items.make("hat", 20, 1), Items.make("weapon", 1, 5, "axion"),
-		Items.make("hat", 20, 4), Items.make("ring", 10, 3), Items.make("weapon", 10, 3, "axion"), Items.make("glove", 60, 5),
-	}
-	list[8].broken = true
-	for i, it in list do
-		Bag.add(sg, it)
-		Bag.move(sg, "gear", i, 25 - i * 2) -- 흩어 놓는다
-	end
-	expect(Bag.sort(sg, "gear"), "장비 탭을 정렬한다")
-	local want = { list[7], list[4], list[2], list[5], list[3], list[1], list[6], list[8] }
-	for i, it in want do
-		eq(sg.gear[i], it, ("정렬한 차례 %d: %s"):format(i, Items.name(it)))
-	end
-	eq(Bag.used(sg), #list, "정렬해도 수는 그대로")
-	eq(Bag.sort(sg, "bad"), nil, "없는 탭")
-	-- 버리기: 소비 · 기타만(장비는 분해한다)
-	local d0 = g.use[1].n
-	expect(Bag.discard(g, "use", 1, 3) and g.use[1].n == d0 - 3, "셋을 버린다")
-	eq(Bag.discard(g, "use", 1, d0), nil, "그 칸에 든 것보다 많이는 못 버린다")
-	eq(Bag.discard(g, "use", 1, 0), nil, "0개")
-	eq(Bag.discard(g, "use", 23, 1), nil, "빈 칸")
-	local okD, whyD = Bag.discard(g, "gear", 1, 1)
-	expect(okD == nil and whyD == "장비는 분해한다", "장비는 버리지 않는다")
-	expect(Bag.discard(g, "use", 1, d0 - 3) and g.use[1] == false, "다 버리면 칸이 빈다")
-	-- 가득 찬 탭: 더 넣지 못한다(하나도 들어가지 않는다) · 덜 찬 묶음에는 그만큼만
-	for i = 1, Bag.size(g) do
-		g.use[i] = { item = P2, n = stack }
-	end
-	eq(Bag.room(g, P1), 0, "빈 칸이 없으면 다른 아이템은 못 넣는다")
-	local okF, whyF = Bag.give(g, P1, 1)
-	expect(okF == nil and whyF == Bag.FULL, "가방이 가득 찼다")
-	g.use[7].n = stack - 2
-	eq(Bag.room(g, P2), 2, "덜 찬 묶음의 자리만큼")
-	eq(Bag.give(g, P2, 3), nil, "다 들어가지 않으면 하나도 넣지 않는다")
-	eq(g.use[7].n, stack - 2, "그대로다")
-	expect(Bag.give(g, P2, 2) and g.use[7].n == stack, "딱 맞게는 들어간다")
-	-- 늘리기: 세 탭이 함께 늘어난다
-	g.money = 1e9
-	local size0 = Bag.size(g)
-	expect(Bag.grow(g), "가방을 늘린다")
-	for _, tab in Bag.TABS do
-		eq(#g[tab], size0 + D.BAG.step, "늘어난 칸 " .. tab)
-		eq(g[tab][size0 + 1], false, "새 칸은 비어 있다 " .. tab)
-	end
-	expect(Bag.give(g, P1, 1) and g.use[size0 + 1].item == P1, "새 칸에 들어간다")
-	-- 장착한 장비를 강화하다 부서지면 흔적이 가방에 들어간다 — 들어갈 칸이 없으면 시도하지 않는다(달가루도 그대로)
-	local fg = Hero.new(33, "axion")
-	fg.level = 150
-	local big = Items.make("weapon", 140, 3, "axion")
-	big.star = 15
-	Bag.add(fg, big)
-	Bag.equip(fg, big.id)
-	for i = 1, Bag.size(fg) do
-		if not fg.gear[i] then
-			fg.gear[i] = Items.make("hat", 1, 3)
-			fg.gear[i].id = 9000 + i
-		end
-	end
-	fg.dust, fg.essence = 1e12, 1e6
-	local okE, whyE = Bag.enhance(fg, big.id, Random.new(1))
-	expect(okE == nil and whyE == "가방에 빈 칸이 하나 있어야 한다" and fg.dust == 1e12, "가방이 가득 차면 부서질 수 있는 강화는 시도하지 않는다")
-	-- 저장: 놓인 칸까지 그대로 되살아난다
-	local sv = Hero.new(34, "mooni")
-	Bag.add(sv, Items.make("hat", 1, 4))
-	Bag.move(sv, "gear", 1, 17)
-	Bag.give(sv, P2, 250)
-	Bag.move(sv, "use", 1, 11)
-	Bag.give(sv, "etc_cloth", 12)
-	Bag.move(sv, "etc", 1, 24)
-	local packed = Hero.pack(sv)
-	eq(#packed.bag.gear, 17, "맨 뒤의 빈 칸들은 저장하지 않는다")
-	eq(packed.bag.gear[1], false, "빈 칸은 false로 저장한다")
-	local back = Hero.unpack(34, packed)
-	expect(back ~= nil and back.gear[17] ~= false and back.gear[17].q == 4 and back.gear[1] == false, "장비가 놓인 칸")
-	for i = 1, Bag.size(sv) do
-		for _, tab in { "use", "etc" } do
-			local x, y = sv[tab][i], back[tab][i]
-			expect((x == false and y == false) or (x ~= false and y ~= false and x.item == y.item and x.n == y.n), ("저장한 묶음이 그 칸에 그대로 %s %d"):format(tab, i))
-		end
-	end
-	-- 깨진 묶음은 버린다(없는 아이템 · 다른 탭의 것 · 겹치는 수를 넘는 것 · 이상한 수)
-	local broken = Hero.pack(sv)
-	broken.bag.use = { { "no_such", 3 }, { "etc_cloth", 3 }, { P1, 201 }, { P1, 0 }, { P1, 2.5 }, "x", { P1, 9 } }
-	broken.bag.etc = { { P1, 1 } }
-	local fixed = Hero.unpack(34, broken)
-	-- 겹치는 수를 넘는 묶음(201)은 버리지 않고 겹치는 수(200)로 맞추고 넘친 1개는 첫 빈 칸에(2026-10-18 검토: 설계의 겹치는 수가 줄면 묶음째 사라졌다)
-	expect(fixed ~= nil and Bag.used(fixed, "use") == 3 and fixed.use[7].item == P1 and fixed.use[7].n == 9 and fixed.use[3].n == 200 and fixed.use[1].item == P1 and fixed.use[1].n == 1, "꼴이 맞는 묶음만 남는다(그 칸에) · 넘친 묶음은 맞춰 나눈다")
-	eq(Bag.used(fixed, "etc"), 0, "다른 탭의 아이템은 버린다")
-	-- 예전 저장(소비 · 기타 칸이 생기기 전): 숫자로만 갖고 있던 물약과 퀘스트의 물건이 가방의 아이템이 된다 — 잃는 것이 없다
-	local Q15 = req("ReplicatedStorage/shared/lune/sim/quests")
-	local old = Hero.new(35, "axion")
-	old.level = 4
-	old.quests.r1m3 = { done = false, c = { 3 } }
-	local oldSave = Hero.pack(old)
-	oldSave.bag.use, oldSave.bag.etc = nil, nil
-	oldSave.potions = 17
-	oldSave.bag.gear = { { "hat", 1, 4, 0, "", 0, 0 }, { "weapon", 1, 5, "axion", 0, 0 } }
-	oldSave.bag.gear[2] = { "weapon", 1, 5, 0, "axion", 0, 0 }
-	local moved = Hero.unpack(35, oldSave)
-	expect(moved ~= nil, "예전 저장을 되살린다")
-	eq(Bag.count(moved, P1), 17, "예전의 물약 수만큼 작은 달빛 물약이 가방에 든다")
-	eq(Hero.potions(moved), 17, "처음 받는 물약이 더해지지 않는다")
-	local item3 = Q15.def("r1m3").steps[1].item
-	eq(Bag.count(moved, item3), 3, "퀘스트가 세어 둔 수만큼 물건이 가방에 든다")
-	eq(moved.quests.r1m3.c[1], 3, "퀘스트의 숫자는 그대로다")
-	expect(moved.gear[1] ~= false and moved.gear[2] ~= false and moved.gear[3] == false, "예전의 장비는 앞 칸부터 그대로")
-	oldSave.level = 61
-	eq(Bag.count(Hero.unpack(35, oldSave), "potion3"), 17, "Lv.61이었다면 그때 마시던 큰 달빛 물약으로")
-	local again = Hero.unpack(35, Hero.pack(moved))
-	expect(Bag.count(again, P1) == 17 and Bag.count(again, item3) == 3, "한 번 옮긴 뒤에는 다시 옮기지 않는다(두 배가 되지 않는다)")
-	-- 물약: 고른 것을 마신다 · 내 레벨에 못 쓰는 것 · 없는 것
-	local dr = Hero.new(36, "axion")
-	Bag.give(dr, P2, 2)
-	dr.hp = 1
-	local healed, whyH = Hero.drink(dr, P2)
-	expect(healed == nil and whyH == "Lv.30부터 쓸 수 있다" and Bag.count(dr, P2) == 2, "아직 못 쓰는 물약은 줄지 않는다")
-	eq(Hero.bestPotion(dr).id, P1, "지금 마실 수 있는 가장 좋은 물약")
-	healed = Hero.drink(dr, P1)
-	expect(healed ~= nil and healed > 0 and Bag.count(dr, P1) == n0 - 1, "고른 물약을 마신다")
-	dr.level = 30
-	dr.potionWait, dr.hp = 0, 1
-	eq(Hero.bestPotion(dr).id, P2, "레벨이 되면 윗단의 물약이 가장 좋은 물약")
-	healed = Hero.drink(dr)
-	expect(healed ~= nil and Bag.count(dr, P2) == 1, "이름표를 안 주면 가장 좋은 물약을 마신다")
-	dr.potionWait, dr.hp = 0, 1
-	local none, whyN = Hero.drink(dr, "potion4")
-	expect(none == nil and whyN == "가진 물약이 없다", "없는 물약")
-	eq(Hero.drink(dr, "etc_plate"), nil, "물약이 아닌 것은 마시지 못한다")
-	-- 보내는 것에서 수를 센다(퀵슬롯의 숫자)
-	local view = Bag.view(dr)
-	eq(Bag.countIn(view, P2), 1, "보낸 가방에서 센 수")
-	eq(Bag.countIn(view, "potion4"), 0, "없는 것은 0")
-	eq(Bag.countIn(nil, P1), 0, "가방이 아직 없으면 0")
-end
-
--- ---- 16) 아이템의 상세(창 옆의 작은 판에 적는 글) — 공방의 본보기와 같다 ----
-do
-	local Info = req("ReplicatedStorage/shared/lune/ui/itemInfo")
-	local F = req("ReplicatedStorage/shared/lune/ui/format")
-	local function same(got, want, label)
-		eq(got.name, want.name, label .. ": 이름")
-		eq(got.tone, want.tone, label .. ": 이름의 색")
-		eq(got.sub, want.sub, label .. ": 갈래")
-		eq(#got.rows, #want.rows, label .. ": 줄의 수")
-		for i, row in want.rows do
-			for k = 1, 3 do
-				eq(got.rows[i] and got.rows[i][k], row[k], ("%s: 줄 %d의 %d"):format(label, i, k))
-			end
-		end
-		eq(#got.notes, #want.notes, label .. ": 알림 글의 수")
-		for i, note in want.notes do
-			eq(got.notes[i] and got.notes[i][1], note[1], ("%s: 알림 글 %d"):format(label, i))
-			eq(got.notes[i] and got.notes[i][2], note[2], ("%s: 알림 글 %d의 색"):format(label, i))
-		end
-	end
-	expect(#C.info.gear >= 8 and #C.info.goods >= 8, "본보기가 넉넉하다")
-	for i, c in C.info.gear do
-		same(Info.gear(c[1], { level = c[2], class = c[3] }, c[4] or nil, c[5]), c[6], "장비 " .. i)
-	end
-	for _, c in C.info.goods do
-		same(Info.goods(c[1], { level = c[2], class = "axion" }, c[3]), c[4], ("%s Lv.%d %d개"):format(c[1], c[2], c[3]))
-	end
-	for _, c in C.info.short do
-		eq(F.short(c[1]), c[2], "짧게 적은 수 " .. tostring(c[1]))
-	end
-	-- 아이템마다: 이름 · 그림 · 겹치는 수 · 설명이 있다. 소비 아이템의 그림은 퀵슬롯용(24도트)도 있다
-	local seenId = {}
-	for _, g in D.GOODS do
-		expect(not seenId[g.id], "이름표가 겹치지 않는다 " .. g.id)
-		seenId[g.id] = true
-		expect(g.tab == "use" or g.tab == "etc", "탭 " .. g.id)
-		expect(#g.name > 0 and #g.text > 0 and g.stack >= 1, "이름 · 설명 · 겹치는 수 " .. g.id)
-		expect(KIT.parts.icons.icons[g.icon] ~= nil, "그림(게임 세계의 18도트) " .. g.id)
-		if g.tab == "use" then
-			expect(KIT.parts.pics.icons[g.icon] ~= nil, "퀵슬롯의 그림(24도트) " .. g.id)
-		end
-	end
-	eq(Items.potionFor(1).id, "potion1", "Lv.1의 물약")
-	eq(Items.potionFor(29).id, "potion1", "Lv.29의 물약")
-	eq(Items.potionFor(30).id, "potion2", "Lv.30의 물약")
-	eq(Items.potionFor(150).id, "potion4", "Lv.150의 물약")
-	eq(Items.goods(7), nil, "이름표가 글이 아니면 없다")
-end
-
--- ---- 17) 창고(세 탭) · 묶음 나누기 · 상점에 팔기 ----
---  사용자 2026-10-08: "소비, 기타아이템도 창고에 맡길수있어야하고, 상점에 팔기 가능해야하고 묶음나누기 가능해야하고 창고에 드래그앤 드랍으로 맡기기가능해야합니다."
-do
-	local P1, P2 = "potion1", "potion2"
-	local stack = Items.goods(P1).stack
-	local w = Hero.new(41, "axion")
-	local n0 = Bag.count(w, P1)
-	-- 창고는 가방과 같은 짜임: 탭 셋 · 탭마다 칸(빈 칸은 false)
-	for _, tab in Bag.TABS do
-		eq(#w.store[tab], Bag.storeSize(w), "창고의 칸 수 " .. tab)
-		eq(Bag.stored(w, tab), 0, "새 캐릭터의 창고는 비어 있다 " .. tab)
-	end
-	-- 묶음 맡기기: 몇 개만 · 고른 칸에(끌어다 놓은 칸) · 같은 묶음에 겹치기 · 전부
-	Bag.give(w, P1, 50)
-	expect(Bag.storeIn(w, "use", 1, 20), "스무 개만 맡긴다")
-	expect(w.use[1].n == n0 + 30 and w.store.use[1].item == P1 and w.store.use[1].n == 20, "가방에서 줄고 창고의 첫 칸에 놓인다")
-	expect(Bag.storeIn(w, "use", 1, 5, 7) and w.store.use[7].n == 5 and w.store.use[1].n == 20, "빈 칸을 고르면 그 칸에 새 묶음")
-	expect(Bag.storeIn(w, "use", 1, 3, 7) and w.store.use[7].n == 8, "같은 묶음이 든 칸에 놓으면 겹친다")
-	Bag.give(w, P2, 4)
-	expect(Bag.storeIn(w, "use", 2, nil, 7), "다른 것이 든 칸을 고르면 알아서 놓인다")
-	expect(w.use[2] == false and w.store.use[2].item == P2 and w.store.use[2].n == 4 and w.store.use[7].n == 8, "수를 안 주면 전부 · 첫 빈 칸에")
-	expect(Bag.storeIn(w, "use", 1) and w.use[1] == false and w.store.use[1].n == n0 + 42, "남은 것을 전부 맡긴다: 같은 묶음에 겹친다")
-	eq(Bag.count(w, P1), 0, "가방에는 남지 않는다")
-	eq(Bag.storeIn(w, "use", 1), nil, "빈 칸은 맡길 것이 없다")
-	eq(Bag.storeIn(w, "bad", 1), nil, "없는 탭")
-	eq(Bag.storeOut(w, "use", 1, 9999), nil, "맡긴 것보다 많이는 못 찾는다")
-	eq(Bag.storeOut(w, "use", 1, 0), nil, "0개")
-	eq(Bag.storeOut(w, "use", 1, 1.5), nil, "소수")
-	eq(Bag.storeOut(w, "use", 20), nil, "창고의 빈 칸")
-	-- 찾기: 몇 개만 · 가방의 고른 칸에 · 전부(가방의 같은 묶음에 겹친다)
-	expect(Bag.storeOut(w, "use", 1, 10, 5) and w.use[5].item == P1 and w.use[5].n == 10 and w.store.use[1].n == n0 + 32, "열 개를 가방의 고른 칸(5)에")
-	expect(Bag.storeOut(w, "use", 7) and w.store.use[7] == false and w.use[5].n == 18, "한 묶음 전부를 찾는다 — 가방의 같은 묶음에 겹친다")
-	-- 기타 아이템도 맡긴다(재료 — 퀘스트 물건은 맡길 수 없다: 2026-10-18) · 탭끼리는 섞이지 않는다
-	Bag.give(w, "mat_ore1", 6)
-	expect(Bag.storeIn(w, "etc", 1, 4) and w.store.etc[1].item == "mat_ore1" and w.store.etc[1].n == 4 and w.etc[1].n == 2, "기타 아이템도 맡긴다")
-	expect(Bag.stored(w, "gear") == 0 and Bag.stored(w, "use") == 2 and Bag.stored(w, "etc") == 1, "탭마다 칸이 따로다")
-	-- 창고 안에서 옮기기 · 정렬
-	expect(Bag.move(w, "use", 1, 10, true) and w.store.use[1] == false and w.store.use[10].item == P1, "창고 안에서 빈 칸으로 옮긴다")
-	expect(Bag.move(w, "use", 2, 10, true) and w.store.use[2].item == P1 and w.store.use[10].item == P2, "창고 안에서 자리를 바꾼다")
-	eq(Bag.move(w, "use", 1, Bag.storeSize(w) + 1, true), nil, "창고의 칸 밖으로는 못 옮긴다")
-	expect(Bag.sort(w, "use", true) and w.store.use[1].item == P1 and w.store.use[2].item == P2 and Bag.stored(w, "use") == 2, "창고의 탭을 정렬한다(앞에서부터 목록의 차례)")
-	expect(Bag.used(w, "use") == 1 and w.use[5].n == 18, "창고를 정렬해도 가방은 그대로다")
-	-- 창고가 가득 차면: 다 들어가지 않으면 하나도 맡기지 않는다 · 덜 찬 묶음의 자리만큼은 된다
-	local keepStore = w.store.use
-	w.store.use = table.create(Bag.storeSize(w), false)
-	for i = 1, Bag.storeSize(w) do
-		w.store.use[i] = { item = P2, n = stack }
-	end
-	local okS, whyS = Bag.storeIn(w, "use", 5)
-	expect(okS == nil and whyS == "창고가 가득 찼다" and w.use[5].n == 18, "창고가 가득 차면 맡기지 못한다")
-	w.store.use[3].n = stack - 2
-	Bag.give(w, P2, 5)
-	eq(Bag.storeIn(w, "use", 1), nil, "다섯 개가 다 들어가지 않으면 하나도 맡기지 않는다")
-	expect(Bag.storeIn(w, "use", 1, 2) and w.use[1].n == 3 and w.store.use[3].n == stack, "자리가 있는 만큼(둘)은 맡긴다")
-	w.store.use = keepStore
-	-- 가방이 가득 차면 찾지 못한다
-	local keepBag = w.use
-	w.use = table.create(Bag.size(w), false)
-	for i = 1, Bag.size(w) do
-		w.use[i] = { item = P2, n = stack }
-	end
-	local okO, whyO = Bag.storeOut(w, "use", 1)
-	expect(okO == nil and whyO == Bag.FULL and w.store.use[1].item == P1, "가방이 가득 차면 찾지 못한다")
-	w.use = keepBag
-	-- 장비: 창고의 고른 칸에 · 차 있으면 첫 빈 칸 · 가방의 고른 칸으로 찾기
-	local g1, g2 = Items.make("hat", 1, 3), Items.make("suit", 1, 3)
-	local a1, a2 = Bag.add(w, g1), Bag.add(w, g2)
-	expect(Bag.storeIn(w, "gear", a1, nil, 9) and w.store.gear[9] == g1 and w.gear[a1] == false, "장비를 창고의 고른 칸에")
-	expect(Bag.storeIn(w, "gear", a2, nil, 9) and w.store.gear[1] == g2, "고른 칸이 차 있으면 첫 빈 칸에")
-	expect(Bag.storeOut(w, "gear", 9, nil, 20) and w.gear[20] == g1 and w.store.gear[9] == false, "창고의 장비를 가방의 고른 칸으로")
-	expect(select(2, Bag.find(w, g2.id)) == "store", "창고의 장비도 번호로 찾는다")
-	w.dust = 1e9
-	eq(Bag.enhance(w, g2.id, Random.new(1)), nil, "창고의 것은 강화하지 못한다")
-	-- 저장: 창고도 놓인 칸까지 그대로 되살아난다
-	local back = Hero.unpack(41, Hero.pack(w))
-	expect(back ~= nil, "창고가 있는 캐릭터를 되살린다")
-	for i = 1, Bag.storeSize(w) do
-		local x, y = w.store.gear[i], back.store.gear[i]
-		expect((x == false and y == false) or (x ~= false and y ~= false and x.slot == y.slot and x.stage == y.stage and x.q == y.q), "창고의 장비가 그 칸에 그대로 " .. i)
-		for _, tab in { "use", "etc" } do
-			local p, q = w.store[tab][i], back.store[tab][i]
-			expect((p == false and q == false) or (p ~= false and q ~= false and p.item == q.item and p.n == q.n), ("창고의 묶음이 그 칸에 그대로 %s %d"):format(tab, i))
-		end
-	end
-	-- 화면에 보내는 것: 창고도 탭마다 칸들
-	local v = Bag.view(w)
-	expect(#v.store.gear == Bag.storeSize(w) and #v.store.use == Bag.storeSize(w) and #v.store.etc == Bag.storeSize(w), "보내는 창고의 칸 수")
-	expect(v.store.gear[1].id == g2.id and v.store.use[1].item == P1 and v.store.etc[1].n == 4 and v.store.use[5] == false, "보내는 창고의 칸들")
-	-- 예전 저장(창고가 장비만 차례로 늘어놓던 때): 장비 탭의 앞 칸부터 그대로
-	local oldS = Hero.pack(Hero.new(44, "mooni"))
-	oldS.bag.store = { { "hat", 10, 2, 0, "", 0, 0 }, { "suit", 1, 3, 2, "", 0, 0 } }
-	local mv = Hero.unpack(44, oldS)
-	expect(mv ~= nil and mv.store.gear[1].slot == "hat" and mv.store.gear[2].star == 2 and Bag.stored(mv) == 2 and Bag.stored(mv, "use") == 0, "예전 창고의 장비는 잃지 않는다")
-	expect(Bag.stored(Hero.unpack(44, Hero.pack(mv))) == 2, "새 꼴로 저장한 뒤에도 그대로다")
-	-- 깨진 창고: 이상한 것은 버린다
-	local badS = Hero.pack(mv)
-	badS.bag.store = { gear = { { "wing", 1, 3, 0, "", 0, 0 }, { "hat", 1, 3, 0, "", 0, 0 } }, use = { { "etc_plate", 3 }, { P1, 5 }, { P1, 999 } }, etc = "x" }
-	local fixedS = Hero.unpack(44, badS)
-	local storedUse = 0
-	for _, e in fixedS.store.use do
-		if e and e.item == P1 then
-			storedUse += e.n
-		end
-	end
-	expect(fixedS ~= nil and fixedS.store.gear[1] == false and fixedS.store.gear[2].slot == "hat" and fixedS.store.use[2].n == 5 and storedUse == 5 + 999 and Bag.stored(fixedS, "etc") == 0, "꼴이 맞는 것만 남는다 · 넘친 묶음(999)은 맞춰 나눠 잃지 않는다 — " .. storedUse)
-
-	-- 묶음 나누기
-	local sp = Hero.new(42, "axion")
-	sp.use[1] = { item = P1, n = 40 }
-	expect(Bag.split(sp, "use", 1, 15) and sp.use[1].n == 25 and sp.use[2].item == P1 and sp.use[2].n == 15, "묶음에서 열다섯을 덜어 첫 빈 칸에 새 묶음으로")
-	expect(Bag.split(sp, "use", 1, 5, 9) and sp.use[9].n == 5 and sp.use[1].n == 20, "고른 빈 칸에 나눈다")
-	expect(Bag.split(sp, "use", 1, 1, 2) and sp.use[3].n == 1 and sp.use[2].n == 15, "고른 칸이 차 있으면 첫 빈 칸에")
-	eq(Bag.count(sp, P1), 40, "나눠도 가진 수는 그대로다")
-	eq(Bag.split(sp, "use", 3, 1), nil, "하나짜리 묶음은 나눌 수 없다")
-	eq(Bag.split(sp, "use", 1, 19), nil, "전부를 덜어 낼 수는 없다(옮기기다)")
-	eq(Bag.split(sp, "use", 1, 0), nil, "0개")
-	eq(Bag.split(sp, "use", 1, 2.5), nil, "소수")
-	eq(Bag.split(sp, "use", 20, 1), nil, "빈 칸")
-	local okG, whyG = Bag.split(sp, "gear", 1, 1)
-	expect(okG == nil and whyG == "묶음이 아니다", "장비는 나누지 못한다")
-	local keepSp = table.clone(sp.use)
-	for i = 1, Bag.size(sp) do
-		sp.use[i] = sp.use[i] or { item = P2, n = 1 }
-	end
-	local okF, whyF = Bag.split(sp, "use", 1, 3)
-	expect(okF == nil and whyF == Bag.FULL and sp.use[1].n == 19, "빈 칸이 없으면 나누지 못한다")
-	sp.use = keepSp
-	expect(Bag.sort(sp, "use") and sp.use[1].n == 40 and Bag.used(sp, "use") == 1, "정렬하면 다시 한 묶음으로 합쳐진다")
-
-	-- 상점에 팔기
-	local sl = Hero.new(43, "axion")
-	sl.use[1] = { item = P2, n = 10 }
-	local m0 = sl.money
-	local one = Items.goodsSell(P2)
-	expect(one >= 1, "물약은 팔 수 있다")
-	eq(Bag.sell(sl, "use", 1, 3), 3 * one, "세 개를 판 값")
-	expect(sl.money == m0 + 3 * one and sl.use[1].n == 7, "달돈이 늘고 묶음이 준다")
-	eq(Bag.sell(sl, "use", 1), 7 * one, "수를 안 주면 전부 판다")
-	expect(sl.use[1] == false and sl.money == m0 + 10 * one, "다 팔면 칸이 빈다")
-	Bag.give(sl, "etc_plate", 2)
-	local no, whyNo = Bag.sell(sl, "etc", 1, 1)
-	expect(no == nil and whyNo == "팔 수 없는 물건이다" and sl.etc[1].n == 2, "퀘스트의 물건은 팔 수 없다")
-	local gear = Items.make("weapon", 20, 5, "riven")
-	gear.star = 3
-	local ga = Bag.add(sl, gear)
-	local m1 = sl.money
-	eq(Bag.sell(sl, "gear", ga), Items.sellPrice(gear), "장비를 판 값")
-	expect(sl.gear[ga] == false and sl.money == m1 + Items.sellPrice(gear), "장비가 가방에서 빠지고 달돈이 는다")
-	eq(Items.sellPrice(gear), Items.sellPrice(Items.make("weapon", 20, 1, "axion")), "성능과 별은 값에 들어가지 않는다")
-	eq(Bag.sell(sl, "gear", ga), nil, "빈 칸은 팔 것이 없다")
-	sl.use[1] = { item = P1, n = 5 }
-	eq(Bag.sell(sl, "use", 1, 0), nil, "0개")
-	eq(Bag.sell(sl, "use", 1, 6), nil, "가진 것보다 많이")
-	eq(Bag.sell(sl, "use", 1, 1.5), nil, "소수")
-	eq(Bag.sell(sl, "bad", 1, 1), nil, "없는 탭")
-	eq(Bag.sell(sl, "gear", 999), nil, "없는 칸")
-	eq(Bag.sell(sl, "equip", "weapon"), nil, "끼고 있는 것은 팔지 못한다")
-	-- 값: 공방의 셈과 같다(모든 단계) · 사서 되팔면 늘 손해다 · 퀘스트의 물건은 0
-	for _, c in C.info.sell do
-		eq(Items.sellPrice({ slot = c[1], stage = c[2] }), c[3], ("파는 값 %s Lv.%d"):format(c[1], c[2]))
-	end
-	for _, st in D.STOCK do
-		if st.goods then
-			expect(Items.goodsSell(st.goods) < Items.stockPrice(st, st.from), "사서 되팔면 손해다 " .. st.id)
-		elseif st.item then
-			expect(Items.sellPrice({ slot = st.item.slot, stage = st.item.stage }) < Items.stockPrice(st, st.from), "사서 되팔면 손해다 " .. st.id)
-		end
-	end
-	for _, g in D.GOODS do
-		expect((g.kind == "quest") == (g.sell == 0), "퀘스트의 물건만 팔 수 없다 " .. g.id)
-	end
-	eq(Items.goodsSell("no_such"), 0, "없는 아이템의 값은 0")
-end
-
--- ---- 상점 · 제작 창을 화면 없이 지어 본다(client/lune/ui/shopWindow.luau) ----
---  사용자 2026-10-13: "대장간 장비제작이나, 상점에서 소비템 구매하는거나  메이플스토리처럼 아이템 아이콘이 보여야합니다"
---  → 줄마다 그 물건의 그림이 있다(그림 이름이 아이콘 판에 있다) · 값 앞에 달돈 그림 · 제작은 재료마다 그림. 글 · 그림 · 단추가 서로 겹치지 않고 창 안에 있다. 다섯 직업 x 레벨 1 · 10 · 30
-do
-	local L = req("ReplicatedStorage/shared/lune/ui/layout")
-	local ICONS = KIT.parts.icons.icons
-	pixelText.Register("body", KIT.font.body, {})
-	local made = {} -- 지금 창에 놓인 것들 { kind, x, y, w, h, … }
-	local tabClicks = {}
-	local function frame(name: string?)
-		return { Name = name or "Frame", Visible = true }
-	end
-	local any = setmetatable({}, { __index = function() return "c" end })
-	MOCK("Client/lune/stage", { ratio = 1, touchLike = function() return false end })
-	MOCK("Client/lune/ui/ui", {
-		COLOR = any,
-		M = L.M,
-		cellSize = function() return 50 end,
-		group = function(_, _, _, _, _, name) return frame(name) end,
-		scroll = function(_, _, _, _, h, contentH) local f = frame("Scroll"); f.h, f.contentH = h, contentH; return f end, -- 상점의 목록(2026-10-18 — 물건이 줄보다 많으면 스크롤한다)
-		hit = function() return { Activated = { Connect = function() end } } end, -- (shop goods info zone - 2026-11-19)
-		line = function() return frame("Line") end,
-		tab = function(_, text, _, _, onClick)
-			tabClicks[text] = onClick
-			local t = { width = pixelText.Measure(text, "small") }
-			function t.setOn() end
-			return t
-		end,
-		text = function(parent, text, x, y, width, opts)
-			local font = if opts and opts.font then opts.font else "small"
-			local item = { kind = "text", parent = parent, value = text, x = x, y = y, w = width, font = font, align = if opts and opts.align then opts.align else "left" }
-			function item.set(_, v) item.value = v end
-			function item.color(_, c) item.tint = c end
-			function item.show() end
-			table.insert(made, item)
-			return item
-		end,
-		button = function(parent, text, x, y, w, onClick, opts)
-			local h = if opts and opts.h then opts.h else L.M.button
-			local item = { kind = "button", parent = parent, value = text, x = x, y = y, w = w, h = h, click = onClick, frame = frame("Button"), enabled = true }
-			function item.setEnabled(_, on) item.enabled = on end
-			table.insert(made, item)
-			return item
-		end,
-		slot = function(parent, x, y, s2)
-			local item = { kind = "slot", parent = parent, x = x, y = y, w = s2, h = s2, frame = frame("Slot") }
-			function item.setOn() end
-			table.insert(made, item)
-			return item
-		end,
-		smallIcon = function(parent, name, x, y)
-			local item = { kind = "icon", parent = parent, x = x, y = y, w = 18, h = 18, name = name, Visible = true }
-			table.insert(made, item)
-			return item
-		end,
-		setWorldIcon = function(label, name)
-			label.name = name
-			label.Visible = name ~= nil and ICONS[name] ~= nil
-		end,
-	})
-	MOCK("Client/lune/ui/bagWindow", { purse = function()
-		local item = {}
-		function item.set() end
-		return item
-	end })
-	MOCK("Client/lune/ui/itemDetail", { hide = function() end, show = function() end, pinned = function() return nil end })
-	MOCK("Client/lune/ui/windows", {})
-	local ShopWindow = req("Client/lune/ui/shopWindow")
-	local ItemCell = req("Client/lune/ui/itemCell")
-	local w, hgt = ShopWindow.size("merchant")
-	expect(w + 36 <= 768 and hgt + 64 <= 432, "상점 창이 스마트폰의 화면 틀(768x432)에 들어간다")
-
-	local function textW(t)
-		return pixelText.Measure(t.value, t.font)
-	end
-	-- 글이 실제로 차지하는 가로 구간(오른쪽 맞춤은 칸의 오른쪽 끝에서)
-	local function span(e)
-		if e.kind ~= "text" then
-			return e.x, e.x + e.w
-		end
-		local tw = textW(e)
-		if e.align == "right" then
-			return e.x + e.w - tw, e.x + e.w
-		end
-		return e.x, e.x + tw
-	end
-	local function shownOf(e)
-		if e.kind == "text" then
-			return e.value ~= ""
-		elseif e.kind == "button" then
-			return e.frame.Visible
-		elseif e.kind == "icon" then
-			return e.Visible
-		end
-		return true
-	end
-	-- 같은 높이에 놓인 것들이 가로로 겹치지 않는다 · 창의 폭 안이다 · 글이 제 칸을 넘지 않는다
-	local function tidy(list, label: string)
-		for _, e in list do
-			if shownOf(e) then
-				local a, b = span(e)
-				expect(a >= 0 and b <= w, ("%s — 창의 폭 안이다(%d ~ %d / %d) %s"):format(label, a, b, w, tostring(e.value or e.name)))
-				if e.kind == "text" then
-					expect(textW(e) <= e.w, ("%s — 글이 제 칸에 들어간다 「%s」(%d / %d)"):format(label, e.value, textW(e), e.w))
-				elseif e.kind == "button" then
-					expect(pixelText.Measure(e.value, if e.h >= L.M.button then "body" else "small") <= e.w - 6, ("%s — 단추의 글 「%s」"):format(label, e.value))
-				end
-			end
-		end
-		for i, e in list do
-			for j = i + 1, #list do
-				local f = list[j]
-				if shownOf(e) and shownOf(f) then
-					local a, b = span(e)
-					local c, d = span(f)
-					expect(b <= c or d <= a, ("%s — 겹친다: %s(%d~%d) · %s(%d~%d)"):format(label, tostring(e.value or e.name), a, b, tostring(f.value or f.name), c, d))
-				end
-			end
-		end
-	end
-
-	local CLASSES = { "axion", "riven", "reaper", "mooni", "salamander" }
-	local sent = {}
-	local function ctxOf(class: string, level: number, money: number, bag)
-		return {
-			ui = {},
-			me = function() return { class = class, level = level, money = money } end,
-			bag = function() return bag end,
-			send = function(...) table.insert(sent, { ... }) end,
-			openService = function() end,
-		}
-	end
-	local emptyBag = Bag.view(Hero.new(900, "axion")) -- 화면이 받는 가방(서버가 보내는 모양)
-
-	-- 상점(잡화 상인 · 대장장이): 줄마다 [그림] 이름 · [달돈] 값 · 단추
-	local iconsSeen = 0
-	eq(#ShopWindow.stockOf("smith"), 0, "대장장이는 아무것도 팔지 않는다(2026-10-15)")
-	for _, npc in { "merchant" } do
-		local stock = ShopWindow.stockOf(npc)
-		expect(#stock >= 1, "상점의 줄 수 " .. npc .. "(창의 줄보다 많으면 목록이 스크롤한다)")
-		for _, class in CLASSES do
-			for _, level in { 1, 10, 30 } do
-				table.clear(made)
-				local body = frame("Body")
-				body.Parent = frame("Panel")
-				local view = ShopWindow.build(body, ctxOf(class, level, 999999, emptyBag), w, hgt, npc)
-				view.refresh()
-				-- 줄마다(같은 y의 띠에 놓인 것들)
-				for i, st in stock do
-					local y0 = (i - 1) * (L.M.button + 4)
-					local row, slotN, itemIcon, coin = {}, 0, nil, nil
-					for _, e in made do
-						if e.y >= y0 and e.y < y0 + L.M.button + 4 and e.parent ~= body then -- 줄의 것만(아래 줄의 달돈 · 안내는 창의 몸에 바로 — 줄들은 스크롤 틀 안이라 그 아래로 가려진다 · 2026-10-18)
-							if e.kind == "slot" then
-								slotN += 1
-								table.insert(row, e)
-							elseif e.kind == "icon" and e.parent ~= body and not (e.parent and e.parent.Name == "Scroll") then -- (줄들은 상점 목록의 스크롤 틀 안 — 2026-10-18)
-								itemIcon = e -- 칸 안의 그림
-							elseif e.kind == "icon" then
-								coin = e
-								table.insert(row, e)
-							else
-								table.insert(row, e)
-							end
-						end
-					end
-					-- 칸 안의 그림은 칸의 자리(0,0)에서 3점 안쪽이라 y가 3이다 — 줄 1에서만 위의 띠에 잡힌다. 그래서 칸으로 찾는다
-					local open = level >= st.from
-					eq(slotN, 1, ("%s %s — 줄에 아이콘 칸 하나"):format(npc, st.id))
-					local name = ShopWindow.stockIcon(st, class)
-					expect(ICONS[name] ~= nil, ("%s %s(%s) — 그림 이름 「%s」가 아이콘 판에 있다"):format(npc, st.id, class, tostring(name)))
-					expect(coin ~= nil and coin.Visible == open, ("%s %s Lv.%d — 달돈 그림은 살 수 있을 때만"):format(npc, st.id, level))
-					tidy(row, ("%s %s(%s Lv.%d)"):format(npc, st.id, class, level))
-					iconsSeen += 1
-				end
-				-- 칸 안의 그림: 줄의 수만큼 있고 모두 보인다(살 수 없는 것도 그림은 보인다)
-				local inCell, shown = 0, 0
-				for _, e in made do
-					if e.kind == "icon" and e.parent ~= body and not (e.parent and (e.parent.Name == "Scroll" or e.parent.Name == "BackIcon")) then -- (되사기 줄의 칸은 따로 — 2026-10-18)
-						inCell += 1
-						shown += if e.Visible and ICONS[e.name] ~= nil then 1 else 0
-						expect(e.x == 3 and e.y == 3 and e.x + e.w <= L.SHOP.iconS - 3, "그림이 칸의 가운데에 든다")
-					end
-				end
-				eq(inCell, #stock, npc .. " — 줄마다 그림 하나")
-				eq(shown, #stock, npc .. " — 모든 줄의 그림이 보인다")
-				view.destroy()
-			end
-		end
-	end
-	expect(iconsSeen > 0, "상점의 줄을 보았다")
-	-- 무기는 내 직업의 그림이다(대장장이의 Lv.10 무기)
-	for _, st in D.STOCK do
-		if st.item and st.item.slot == "weapon" then
-			local seen = {}
-			for _, class in CLASSES do
-				seen[ShopWindow.stockIcon(st, class)] = true
-			end
-			local n = 0
-			for _ in seen do
-				n += 1
-			end
-			eq(n, #CLASSES, "상점의 무기는 직업마다 제 그림 " .. st.id)
-		end
-	end
-
-	-- (제작은 2026-10-15에 대장장이 창으로 옮겼다 — 화면 검사는 53_lune_smith.luau)
-end
-
--- ---- 퀘스트 창의 보상 줄 · 강화 창의 드는 것 줄을 화면 없이 지어 본다(client/lune/ui/questWindow.luau · forgeWindow.luau) ----
---  사용자 2026-10-13: "강화창이랑 퀘스트 보상에 아이템그림 들어가야합니다."
---  → 보상의 아이템(달돈 · 물약 · 장비)은 그 그림과 함께 · 강화에 드는 달가루와 정수는 그 그림과 함께. 그림 이름이 아이콘 판에 있고, 줄이 창의 폭에 들고, 서로 겹치지 않는다
-do
-	local L = req("ReplicatedStorage/shared/lune/ui/layout")
-	local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
-	local QD = req("ReplicatedStorage/shared/lune/data/quests.generated")
-	local ICONS = KIT.parts.icons.icons
-	local made = {}
-	local tabClicks = {}
-	local function frame(name: string?)
-		return { Name = name or "Frame", Visible = true }
-	end
-	local any = setmetatable({}, { __index = function() return "c" end })
-	MOCK("Client/lune/ui/ui", {
-		COLOR = any,
-		M = L.M,
-		cellSize = function() return 50 end,
-		measure = function(text: string, font: string?) return (pixelText.Measure(text, font or "small")) end,
-		group = function(_, _, _, _, _, name) return frame(name) end,
-		scroll = function(_, _, _, _, h, contentH) local f = frame("Scroll"); f.h, f.contentH = h, contentH; return f end, -- 상점의 목록(2026-10-18 — 물건이 줄보다 많으면 스크롤한다)
-		box = function() return frame("Box") end,
-		line = function() return frame("Line") end,
-		hit = function() return { Activated = { Connect = function() end } } end,
-		tab = function(_, text, _, _, onClick)
-			tabClicks[text] = onClick
-			local t = { width = pixelText.Measure(text, "small") }
-			function t.setOn() end
-			return t
-		end,
-		text = function(parent, text, x, y, width, opts)
-			local font = if opts and opts.font then opts.font else "small"
-			local fh = if font == "body" then L.M.body else L.M.small
-			local n = if opts and opts.lines then opts.lines else 1
-			local item = { kind = "text", parent = parent, value = text, x = x, y = y, w = width, font = font, many = n > 1,
-				h = if n > 1 then (n - 1) * (opts.line or fh) + fh else fh }
-			function item.set(_, v) item.value = v end
-			function item.color(_, c) item.tint = c end
-			function item.move(_, nx, ny) item.x, item.y = nx, ny end
-			function item.show() end
-			table.insert(made, item)
-			return item
-		end,
-		button = function(parent, text, x, y, w, onClick, opts)
-			local item = { kind = "button", parent = parent, value = text, x = x, y = y, w = w, h = if opts and opts.h then opts.h else L.M.button, click = onClick, frame = frame("Button"), enabled = true }
-			function item.setEnabled(_, on) item.enabled = on end
-			function item.setText(_, v) item.value = v end
-			function item.setMain() end
-			table.insert(made, item)
-			return item
-		end,
-		smallIcon = function(parent, name, x, y)
-			local item = { kind = "icon", parent = parent, w = 18, h = 18, name = name, Visible = true, Position = UDim2.fromOffset(x, y) }
-			table.insert(made, item)
-			return item
-		end,
-		setWorldIcon = function(label, name)
-			label.name = name
-			label.Visible = name ~= nil and ICONS[name] ~= nil
-		end,
-	})
-	local ItemCell = req("Client/lune/ui/itemCell")
-	local realNew = ItemCell.new
-	ItemCell.new = function(parent, x, y, _, s2) -- 아이템 칸은 자리만(그리는 것은 다른 검사가 본다)
-		local item = { kind = "cell", parent = parent, x = x, y = y, w = s2, h = s2 }
-		function item.set(_, it) item.it = it end
-		table.insert(made, item)
-		return item
-	end
-	local QuestWindow = req("Client/lune/ui/questWindow")
-	local ForgeWindow = req("Client/lune/ui/forgeWindow")
-	local CLASSES = { "axion", "riven", "reaper", "mooni", "salamander" }
-
-	-- 화면에 놓인 것의 네모(글은 실제로 그려지는 폭 — 여러 줄 글은 칸 전체)
-	local function rect(e)
-		if e.kind == "icon" then
-			return e.Position.X.Offset, e.Position.Y.Offset, e.Position.X.Offset + 18, e.Position.Y.Offset + 18
-		elseif e.kind == "text" then
-			return e.x, e.y, e.x + (if e.many then e.w else pixelText.Measure(e.value, e.font)), e.y + e.h
-		end
-		local x, y = e.x, e.y
-		if e.frame and e.frame.Position then -- (자리를 옮기는 단추 — 퀘스트 창의 길찾기는 「포기」가 보이면 그 왼쪽으로: 2026-11-28)
-			x, y = e.frame.Position.X.Offset, e.frame.Position.Y.Offset
-		end
-		return x, y, x + e.w, y + e.h
-	end
-	local function shownOf(e)
-		if e.kind == "text" then
-			return e.value ~= ""
-		elseif e.kind == "button" then
-			return e.frame.Visible
-		elseif e.kind == "icon" then
-			return e.Visible
-		end
-		return true
-	end
-	-- 그 틀(body)에 바로 놓인 것들이 서로 겹치지 않고 창의 폭 안이다
-	local function tidy(body, w: number, label: string)
-		local list = {}
-		for _, e in made do
-			if e.parent == body and shownOf(e) then
-				table.insert(list, e)
-			end
-		end
-		for i, e in list do
-			local x0, y0, x1, y1 = rect(e)
-			expect(x0 >= 0 and x1 <= w, ("%s — 창의 폭 안이다(%d ~ %d / %d) %s"):format(label, x0, x1, w, tostring(e.value or e.name or e.kind)))
-			for j = i + 1, #list do
-				local f = list[j]
-				local a0, b0, a1, b1 = rect(f)
-				expect(x1 <= a0 or a1 <= x0 or y1 <= b0 or b1 <= y0, ("%s — 겹친다: %s(%d,%d~%d,%d) · %s(%d,%d~%d,%d)"):format(label, tostring(e.value or e.name or e.kind), x0, y0, x1, y1, tostring(f.value or f.name or f.kind), a0, b0, a1, b1))
-			end
-		end
-		return list
-	end
-
-	-- 1) 모든 퀘스트 x 다섯 직업 x 레벨: 보상의 조각 · 그림 · 폭
-	local iconParts, gearParts, potionParts, widest = 0, 0, 0, 0
-	for _, def in QD.list do
-		for _, class in CLASSES do
-			for _, level in { 1, 30, 60, 100, 150 } do
-				local parts = QuestWindow.rewardParts(def.reward, level, class)
-				local at, width = QuestWindow.rewardLayout(parts)
-				expect(#parts <= QuestWindow.REWARD_MAX, "보상의 조각이 다섯을 넘지 않는다 " .. def.id)
-				expect(width <= QuestWindow.W, ("보상 줄이 창의 폭에 든다 「%s」(%s Lv.%d) — %d / %d"):format(def.name, class, level, width, QuestWindow.W))
-				widest = math.max(widest, width)
-				local last = -1
-				for i, q in parts do
-					expect(q.text ~= "", "보상의 글 " .. def.id)
-					if q.icon then
-						expect(ICONS[q.icon] ~= nil, ("보상의 그림 「%s」가 아이콘 판에 있다 — %s"):format(tostring(q.icon), def.id))
-						expect(at[i].icon >= last and at[i].text == at[i].icon + QuestWindow.REWARD_ICON, "그림 뒤에 그 글이 온다 " .. def.id)
-						iconParts += 1
-					end
-					expect(at[i].text > last, "조각이 왼쪽부터 차례로 놓인다 " .. def.id)
-					last = at[i].text + pixelText.Measure(q.text, "small")
-				end
-				if def.reward.money > 0 then
-					local found = false
-					for _, q in parts do
-						found = found or q.icon == "coin"
-					end
-					expect(found, "달돈을 주는 퀘스트는 달돈 그림이 있다 " .. def.id)
-				end
-				if def.reward.potions > 0 then
-					potionParts += 1
-				end
-				if def.reward.gear then
-					gearParts += 1
-				end
-			end
-		end
-	end
-	expect(iconParts > 0 and gearParts > 0, ("그림이 붙는 보상을 보았다(그림 %d · 장비 %d · 물약 %d · 가장 넓은 줄 %d)"):format(iconParts, gearParts, potionParts, widest))
-	-- 장비 보상은 내 직업의 그림이다(전직 퀘스트의 무기)
-	for _, def in QD.list do
-		if def.reward.gear and def.reward.gear.slot == "weapon" then
-			local seen, n = {}, 0
-			for _, class in CLASSES do
-				local parts = QuestWindow.rewardParts(def.reward, def.lv, class)
-				local icon = parts[#parts].icon
-				if not seen[icon] then
-					seen[icon] = true
-					n += 1
-				end
-			end
-			eq(n, #CLASSES, "보상의 무기는 직업마다 제 그림 " .. def.id)
-		end
-	end
-
-	-- 2) 퀘스트 창을 지어 본다: 고른 퀘스트의 보상 줄이 그 조각대로 놓인다(탭 셋)
-	local qw, qh = QuestWindow.size()
-	expect(qw + 36 <= 768 and qh + 64 <= 432, "퀘스트 창이 스마트폰의 화면 틀(768x432)에 들어간다")
-	for _, class in CLASSES do
-		local book = Hero.new(920, class).quests
-		local first = QD.list[1]
-		expect(Quests.accept(book, first.lv, first.id) == true, "첫 퀘스트를 받는다")
-		for _, level in { 1, 30 } do
-			table.clear(made)
-			table.clear(tabClicks)
-			local body = frame("Body")
-			local view = QuestWindow.build(body, {
-				quests = function() return book end,
-				me = function() return { level = level, class = class } end,
-				npcNames = function() return {} end,
-				send = function() end,
-			}, qw, qh)
-			for ti, name in QuestWindow.TABS do
-				tabClicks[name]()
-				view.refresh()
-				local list = QuestWindow.listOf(ti, book, level)
-				local def = list[1] and Quests.def(list[1])
-				local parts = if def then QuestWindow.rewardParts(def.reward, level, class) else {}
-				local at = QuestWindow.rewardLayout(parts)
-				local icons, wantIcons = {}, 0
-				for _, e in made do
-					if e.kind == "icon" and e.parent == body and e.Visible then
-						table.insert(icons, e)
-					end
-				end
-				table.sort(icons, function(a, b) return a.Position.X.Offset < b.Position.X.Offset end)
-				local k = 0
-				for i, q in parts do
-					if q.icon then
-						wantIcons += 1
-						k += 1
-						expect(icons[k] ~= nil and icons[k].name == q.icon and icons[k].Position.X.Offset == at[i].icon, ("퀘스트 창(%s · %s) — 보상의 그림 %s가 제자리에 있다"):format(name, class, q.icon))
-					end
-				end
-				eq(#icons, wantIcons, ("퀘스트 창(%s · %s Lv.%d) — 보상의 그림 수"):format(name, class, level))
-				tidy(body, qw, ("퀘스트 창(%s · %s Lv.%d)"):format(name, class, level))
-			end
-		end
-	end
-
-	-- 3) 길찾기 단추 · 받는 곳 / 돌려줄 곳(2026-11-28 — 플레이어 글 「길치를 위한 개선책」:
-	--    "가능한 퀘스트 리스트에서 퀘스트 발견하면 마을에 있는 집인데 다른데까지 막 가는 일이 좀 많이 허다합니다")
-	do
-		local NPCS = {}
-		for _, d in QD.list do
-			NPCS[d.giver] = d.giver
-		end
-		-- 모든 퀘스트: 받는 곳 · 돌려줄 곳의 글이 창의 폭(작은 글씨 한 줄)에 든다 — 집 안이면 「마을 「집」」이라 길어졌다
-		local houses = 0
-		for _, d in QD.list do
-			if d.playable then
-				local gt = QuestWindow.giverText(d, { [d.giver] = "그믐 사제" }) -- (가장 긴 축의 이름으로)
-				expect(pixelText.Measure(gt, "small") <= QuestWindow.W, ("받는 곳이 창의 폭에 든다 %s — %s"):format(d.id, gt))
-				local bt = QuestWindow.backText(d)
-				expect(pixelText.Measure(bt, "small") <= QuestWindow.W, ("돌려줄 곳이 창의 폭에 든다 %s — %s"):format(d.id, bt))
-				if string.find(gt, "」$") then
-					houses += 1
-				end
-			end
-		end
-		expect(houses > 0, "집 안에서 주는 퀘스트를 보았다 " .. houses)
-		-- 창: 「시작 가능」에서 고른 퀘스트의 길찾기 — 누르면 그 퀘스트로 켜고(ctx.setNavi), 켜져 있으면 「길찾기 끄기」
-		local book = Hero.new(921, "axion").quests
-		local navi, sent = nil, {}
-		table.clear(made)
-		table.clear(tabClicks)
-		local body = frame("Body")
-		local view = QuestWindow.build(body, {
-			quests = function() return book end,
-			me = function() return { level = 1, class = "axion" } end,
-			npcNames = function() return {} end,
-			send = function() end,
-			navi = function() return navi end,
-			setNavi = function(key) table.insert(sent, key); navi = if navi == key then nil else key end,
-		}, qw, qh)
-		local function naviBtn()
-			for _, e in made do
-				if e.kind == "button" and e.frame.Name == "Navi" then
-					return e
-				end
-			end
-			return nil
-		end
-		tabClicks[QuestWindow.TABS[2]]()
-		view.refresh()
-		local first = QuestWindow.listOf(2, book, 1)[1]
-		local nb = naviBtn()
-		expect(first ~= nil and nb ~= nil and nb.frame.Visible and nb.value == QuestWindow.NAVI_ON, "시작 가능: 고른 퀘스트에 「길찾기」가 보인다")
-		nb.click()
-		expect(sent[1] == first and navi == first, "「길찾기」를 누르면 그 퀘스트로 길찾기를 켠다")
-		expect(nb.value == QuestWindow.NAVI_OFF, "켜져 있으면 「길찾기 끄기」")
-		tidy(body, qw, "퀘스트 창(시작 가능 · 길찾기 켬)")
-		nb.click()
-		expect(navi == nil and nb.value == QuestWindow.NAVI_ON, "다시 누르면 끈다")
-		-- 완료 탭에는 없다
-		tabClicks[QuestWindow.TABS[3]]()
-		view.refresh()
-		expect(not nb.frame.Visible, "완료 탭에는 길찾기가 없다")
-		-- 진행 중 · 다 한 퀘스트: 돌려줄 곳(집 안이면 마을과 집) · 길찾기
-		Quests.accept(book, first and Quests.def(first).lv or 1, first)
-		local d1 = Quests.def(first)
-		for k, st in d1.steps do
-			book[first].c[k] = st.n
-		end
-		tabClicks[QuestWindow.TABS[1]]()
-		view.refresh()
-		local backShown = false
-		for _, e in made do
-			backShown = backShown or (e.kind == "text" and e.value == QuestWindow.backText(d1) and e.value ~= "")
-		end
-		expect(backShown, "다 한 퀘스트: 「돌려줄 곳: …」 — " .. QuestWindow.backText(d1))
-		expect(nb.frame.Visible, "진행 중에도 길찾기")
-		tidy(body, qw, "퀘스트 창(진행 중 · 다 함)")
-	end
-
-	-- (강화 창은 2026-10-15에 대장장이 창으로 다시 지었다 — 화면 검사는 53_lune_smith.luau)
-	ItemCell.new = realNew
-end
-
--- ---- 패치 전에 가진 장비에도 공격력(2026-10-28 사용자: "원래 ㅇ이던 장비들도 공격력추가 일괄 적용 되어야하는거알지 패치후에도") ----
---  장비는 저장할 때 부위 · 단계 · 성능 · 별 · 직업 · 실패 수 · 부서짐 · 이름표만 적고 옵션 숫자는 적지 않는다 — 불러올 때마다 지금의 식으로 셈한다.
---  그래서 패치 전의 저장(이름표가 없는 일곱 칸 · 이름표가 있는 여덟 칸)을 그대로 불러도 방어구 · 장신구에 공격력이 붙고, 낀 것의 합(스펙)에도 든다. 경매장의 장부도 같은 꼴
-do
-	local Market = req("ReplicatedStorage/shared/lune/sim/market")
-	local old = Hero.new(9901, "axion")
-	Hero.setLevel(old, 70, Hero.jobAt(70))
-	local saved = {
-		gear = { { "hat", 70, 3, 5, "", 0, 0 }, { "ring", 40, 3, 0, "", 0, 0 } }, -- (가방: 보통 Lv.70 모자 5성 · 보통 Lv.40 반지)
-		equip = { { "weapon", 70, 3, 0, "axion", 0, 0 }, { "suit", 70, 3, 0, "", 0, 0 }, { "neck", 70, 3, 10, "", 0, 0 }, { "eye", 70, 5, 5, "", 0, 0, "archer_eye" } },
-		use = {}, etc = {}, dust = 0,
-	}
-	Bag.unpack(old, saved)
-	local function atkOf(it)
-		return Items.options(it).total.atk
-	end
-	eq(atkOf(old.gear[1]), 3, "가방의 옛 모자(Lv.70 보통 5성)에 공격력 3(2 x 1.3)")
-	eq(atkOf(old.gear[2]), 1, "가방의 옛 반지(Lv.40 보통)에 공격력 1")
-	eq(atkOf(old.equip.suit), 2, "낀 옛 옷(Lv.70 보통)에 공격력 2")
-	eq(atkOf(old.equip.neck), 2, "낀 옛 목걸이(Lv.70 보통 10성)에 공격력 2(1 x 1.6)")
-	eq(atkOf(old.equip.eye), 3, "낀 흑수정 마안(5성)에 공격력 3(2 x 1.3)")
-	local want = atkOf(old.equip.weapon) + 2 + 2 + 3
-	eq(Hero.spec(old).atk, want, "낀 것의 공격력 합(스펙)에 방어구 · 장신구의 공격력이 든다")
-	local row = Market.pack(old.equip.suit)
-	eq(#row, 7, "경매장 장부의 꼴에도 옵션 숫자는 없다")
-	eq(atkOf(Market.unpack(row)), 2, "경매장에 올라 있던 옛 옷도 공격력 2")
-end
-
-end)
-runTest('162_lune_awaken', function()
--- 「달의 계승자」 — 각성기(2026-11-14 사용자: "150레벨에 얻을수있는 각성기 … 이펙트가 시작하기시작하면 무적 … 쿨 60초에 보스에서는 한번밖에 못쓰고, 사냥터에서는 60초에 한번")
---  sim/awaken.luau · sim/hero.luau(배우기 · 맞기) · sim/room.luau(hurtHero) · kits/origin.luau · 공방 design/jobs.js AWAKEN
---  보는 것: ① 자료 — 직업마다 하나 · 갈래 awaken · 다시 쓰기 60 · 무적 guard · 마스터 1 · 스킬 창의 차수 탭(tiers)에 들지 않는다 · 퀵슬롯에 놓을 수 있다(배운 뒤)
---   ② 배우기 — 처음에는 없다 · 퀘스트를 마치면 레벨 1 · 초기화 · 레벨 맞추기 · 저장 → 되살리기에도 남는다 · 스킬 포인트를 쓰지 않는다
---   ③ 무적 — 쓰는 동안 Hero.hurt가 0 · 시간이 지나면 다시 맞는다 · 방의 hurtHero(기믹의 트루 데미지 · 즉사까지)
---   ④ 보스와의 싸움에서 한 번 — 잠금 · 싸움이 끝나면(그 방을 떠나면) 60초로 풀린다 · 사냥터에서는 60초
-local CLASSES = req("ReplicatedStorage/shared/lune/data/classes.generated")
-local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
-local Awaken = req("ReplicatedStorage/shared/lune/sim/awaken")
-local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-local Kitset = req("ReplicatedStorage/shared/lune/kitset")
-
--- ① 자료
-local n = 0
-for class, c in CLASSES.classes do
-	local aw = c.awaken
-	expect(aw ~= nil, "각성기가 있다 " .. class)
-	if aw then
-		n += 1
-		local def = COMBAT.cast[aw.id]
-		expect(def ~= nil and def.type == "awaken" and def.who == class, "쓰는 스킬의 수치 " .. aw.id)
-		eq(def and def.cd, 60, "다시 쓰기 60초 " .. aw.id)
-		expect(def and (def.guard or 0) >= 4, "무적 시간(이펙트가 끝날 때까지) " .. aw.id)
-		eq(aw.max, 1, "마스터 1 " .. aw.id)
-		eq(aw.lv, 150, "Lv.150 " .. aw.id)
-		expect(type(aw.quest) == "string" and aw.quest ~= "", "받는 퀘스트 " .. aw.id)
-		eq(Awaken.idOf(class), aw.id, "직업 → 각성기 " .. class)
-		expect(Awaken.is(aw.id), "각성기다 " .. aw.id)
-		local sk = Kitset.skill(aw.id)
-		expect(sk ~= nil and sk.segs ~= nil, "직업 묶음에 동작이 있다 " .. aw.id)
-		for _, t in c.tiers do
-			for _, s in t.skills do
-				expect(s.id ~= aw.id, "차수 탭(스킬 포인트)에 들지 않는다 " .. aw.id)
-			end
-		end
-	end
-end
-eq(n, 5, "다섯 직업 모두")
-
--- ② 배우기
-for class, c in CLASSES.classes do
-	local id = c.awaken.id
-	local h = Hero.new(1, class)
-	Hero.setLevel(h, 160, 4)
-	expect((h.skills[id] or 0) == 0, "처음에는 배우지 않았다 " .. class)
-	expect(not Hero.canSlot(h, id), "배우기 전에는 퀵슬롯에 놓지 못한다 " .. class)
-	local sp = h.sp
-	h.quests[c.awaken.quest] = { done = true, c = {} }
-	expect(Awaken.grant(h), "퀘스트를 마치면 배운다 " .. class)
-	eq(h.skills[id], 1, "레벨 1 " .. class)
-	eq(h.sp, sp, "스킬 포인트를 쓰지 않는다 " .. class)
-	expect(Hero.canSlot(h, id), "배운 뒤에는 퀵슬롯에 놓는다 " .. class)
-	Hero.resetSkills(h)
-	eq(h.skills[id], 1, "스킬 초기화에도 남는다 " .. class)
-	expect(not Hero.freeReset(h) or true, "초기화를 눌러도 오류가 없다")
-	eq(h.skills[id], 1, "공짜 초기화 뒤에도 남는다 " .. class)
-	Hero.setLevel(h, 158)
-	eq(h.skills[id], 1, "레벨을 맞춰도 남는다 " .. class)
-	local back = Hero.unpack(1, Hero.pack and Hero.pack(h) or nil)
-	if back then
-		eq(back.skills[id], 1, "저장 → 되살리기에도 남는다 " .. class)
-	end
-	-- 퀘스트를 마치지 않은 저장에 각성기가 찍혀 있어도 배운 것이 되지 않는다(포인트도 망가지지 않는다)
-	local h2 = Hero.new(2, class)
-	Hero.setLevel(h2, 160, 4)
-	h2.skills[id] = 1
-	local packed = Hero.pack and Hero.pack(h2)
-	if packed then
-		local b2 = Hero.unpack(2, packed)
-		expect(b2 ~= nil and (b2.skills[id] or 0) == 0, "퀘스트 없이 찍힌 각성기는 지운다 " .. class)
-		expect(b2 ~= nil and b2.sp == h2.sp, "다른 스킬 포인트는 그대로 " .. class)
-	end
-end
-
--- ③ 무적
-do
-	local h = Hero.new(3, "axion")
-	Hero.setLevel(h, 160, 4)
-	h.awakeT = 4.4
-	eq(Hero.hurt(h, 999999), 0, "각성기를 쓰는 동안 맞지 않는다")
-	expect(h.alive, "살아 있다")
-	Hero.tick(h, 2)
-	eq(Hero.hurt(h, 10), 0, "2초 뒤에도 무적")
-	Hero.tick(h, 2.5)
-	expect(Hero.hurt(h, 10) > 0, "무적이 끝나면 다시 맞는다")
-end
-
--- ④ 보스와의 싸움에서 한 번
-do
-	local fight = true
-	local room = { bossFight = function()
-		return fight
-	end }
-	local field = { bossFight = function()
-		return false
-	end }
-	local h = Hero.new(4, "riven")
-	Hero.setLevel(h, 160, 4)
-	local id = Awaken.idOf("riven")
-	expect(Awaken.can(room, h), "처음에는 쓸 수 있다")
-	Awaken.used(room, h, id, 100)
-	expect(not Awaken.can(room, h), "그 싸움에서는 다시 못 쓴다")
-	expect(h.cds[id] > 100 + 60, "칸이 잠긴다")
-	expect(h.awakeT and h.awakeT >= 4, "무적")
-	expect(not Awaken.release(h, room, 130), "싸우는 동안에는 풀리지 않는다")
-	fight = false
-	expect(Awaken.release(h, room, 130), "싸움이 끝나면 풀린다")
-	expect(h.cds[id] <= 130 + 60, "다시 쓰기 60초로")
-	expect(Awaken.can(room, h), "다음 싸움에서는 다시 쓴다")
-	-- 싸움 중에 방을 떠났다
-	fight = true
-	Awaken.used(room, h, id, 200)
-	expect(Awaken.release(h, field, 210), "그 방을 떠나면 풀린다")
-	-- 사냥터: 60초
-	local h2 = Hero.new(5, "mooni")
-	local id2 = Awaken.idOf("mooni")
-	Awaken.used(field, h2, id2, 50)
-	eq(h2.cds[id2], 110, "사냥터에서는 60초")
-	expect(Awaken.can(field, h2), "사냥터는 방의 잠금이 없다")
-	expect(not h2.awakeLock, "잠금이 없다")
-end
-
--- 뼈대(kits/origin.luau): 판정은 화면에 보이는 둘레 — 앞뒤 200 · 위 150
-do
-	local Origin = req("ReplicatedStorage/shared/lune/kits/origin")
-	eq(Origin.BOX.from, -200, "뒤 200")
-	eq(Origin.BOX.to, 200, "앞 200")
-	expect(Origin.LIFE <= (COMBAT.cast.ax_origin.guard or 0) + 1e-6, "띠 · 어둠이 걷힐 때까지 무적")
-end
-
--- 새 각성기(2026-11-20 사용자: "각성기들 새로운 디자인들도 적용하고 샛래맨더는 마지막에 작은폭풍 여러개가아니라 큰폭풍한개로해줘" — kits/<직업>.luau · 공방 js/lune/kits/<직업>.js와 같다):
---  직업마다 몫의 합 96(그 전과 같다 — 세기는 서버가 이 합으로 나눠 맞춘다) · 타수(액시온 한 방 · 리븐 찌르기 다섯 + 일섬 · 리퍼 한 번 · 살라맨더 주먹 셋 + 폭풍) · 쓰는 시간이 무적 시간 안 · 옛 그림(or_*)을 부르지 않는다
---  (무니는 「검」 · 「가호」를 옮기는 일과 함께 따로 옮긴다 — 여기서는 넷만 본다)
-do
-	local _Room = req("ReplicatedStorage/shared/lune/sim/room") -- (sim/room.luau builds the dry room Caster.profile needs)
-	local Caster = req("ReplicatedStorage/shared/lune/sim/caster")
-	local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
-	local WANT = { ax_origin = { hits = 1 }, rv_origin = { hits = 6 }, rp_origin = { hits = 1 }, sl_origin = { hits = 4 }, mn_origin = { hits = 2 } }
-	for id, want in WANT do
-		local p = Caster.profile(id, 0)
-		eq(#p.errors, 0, "묶음의 코드가 오류 없이 돈다 " .. id .. (if p.errors[1] then " — " .. p.errors[1] else ""))
-		expect(math.abs(p.w - 96) < 1e-6, ("몫의 합 96 %s(실제 %s)"):format(id, tostring(p.w)))
-		eq(p.hits, want.hits, "타수 " .. id)
-		expect(p.time > 1 and p.time <= COMBAT.cast[id].guard, ("쓰는 시간이 무적 시간 안 %s %.2f"):format(id, p.time))
-	end
-	for _, name in { "or3_ax_back", "or3_ax_front", "or3_rv_stab", "or3_rv_final", "or3_rp_reap", "or3_sl_blast", "or3_sl_sky", "or3_mn_grow", "or3_mn_strike" } do
-		local c = CHARS.chars[name]
-		expect(c ~= nil and c.clips.play ~= nil, "새 각성기의 그림이 게임에 실렸다 " .. name)
-	end
-	for _, name in { "or_ax_axe", "or_rv_flash", "or_rp_tear", "or_sl_fist", "or_mn_sword" } do
-		expect(CHARS.chars[name] == nil, "옛 각성기의 그림은 싣지 않는다 " .. name)
-	end
-end
-
--- 아직 열지 않았다(2026-11-16 사용자: "각성기는 아직 업데이트 안되는거지? 막아뒀지?" — 공방 design/jobs.js AWAKEN.open):
---  닫혀 있으면 각성 퀘스트와 그 뒤의 메인을 받지 못한다 · 자료의 open과 Awaken.OPEN이 같다. 서버가 각성기를 받지 않는 것(world.luau — 관리자만)은 여기서 보지 못한다.
-do
-	local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
-	for class, c in CLASSES.classes do
-		eq(c.awaken.open, Awaken.OPEN, "자료의 open = Awaken.OPEN " .. class)
-	end
-	eq(Quests.def(Awaken.QUEST).playable, Awaken.OPEN, "각성 퀘스트는 열었을 때만 받는다")
-	eq(Quests.def("r5m15").playable, true, "그 뒤의 메인 「해가 지지 않는 도성」도 받는다(2026-11-21에는 6지역 백석 도성 · 대영주를 말하는 떡밥이라 닫았다 — 2026-11-27 6지역을 열며 함께 열었다 · 공방 world.js CLOSED_TEASERS)")
-	eq(Quests.def("r5m13").playable, Awaken.OPEN, "각성 퀘스트 줄의 첫 메인 「끝 소절」도 열었을 때만(공방 jobs.js AWAKEN.line)")
-	eq(Quests.def("r5m12").playable, true, "그 앞의 메인은 그대로 받는다")
-	eq(Awaken.OPEN, true, "열려 있다(2026-11-20 사용자: 이번 버전에 각성기를 얻을 수 있게 — 공방 jobs.js AWAKEN.open = true)")
-end
-
-end)
-runTest('169_lune_mooni_mode', function()
--- 「달의 계승자」 — 무니: 「검」(대검 딜러)과 「가호」(힐러) 두 사람이 한 몸(2026-11-20 — 11-19의 것은 사용자가 틀렸다고 해 다시 짰다 · LUNE_PLAN S475).
---  사용자: "벤전스 오브 엔젤을 사용해서 같은 스킬인데 모드변환에따라 스킬이 달라지는거라니까 … 대검운용 딜러랑 힐러를 스위칭해서 사용하는 마치 두가지 캐릭터가 한가지캐릭터에 합쳐져있는 형태"
---   · "검은 검대로 아예 분리되어야하는거지 스위칭이 가능할뿐" · "좀더 단순하게 딜러, 힐러여야해" · 「검」의 정체성 = 넷 가운데 고르신 달의 위상(세 번째 대검 기술마다 월광 일격) · "좋다 무니 이렇게 픽스하고"
---  보는 것(공방 design/jobs.js의 faces · design/combat.js KIT1.mooni · GRACE · CASTRULE.heal · BUFFS · PLACED):
---   ① 모드와 얼굴: 「가호」의 얼굴은 따로 된 이름표(<이름표>_g) — 레벨은 그 스킬의 것 · 「가호」에서만 쓴다 · 얼굴이 있는 스킬은 「검」에서만
---   ② 달빛 응징(검 — 피해 · 치유 없음) ↔ 달빛 치유(가호 — 치유 · 피해 없음) ③ 달빛 낙하(검) ↔ 달빛 세례(가호 — 같은 맵의 멀리 있는 파티원도)
---   ④ 「가호」의 빛의 공격 넷: 피해가 있다 · 세기는 그 차수 사냥기의 60%(달 수정 · 치유와 상관없다) ⑤ 달빛 손길(가장 다친 한 명 — 앞쪽) · 치유의 빛줄기(나와 앞쪽 줄기)
---   ⑥ 달의 위상: 대검 기술이 맞을 때마다 한 칸 → 세 번째 = 월광 일격(더 세다 · 맞으면 달이 빈다) · 헛치면 그대로 · 「가호」에서는 세지 않는다 · keep초 뒤 풀린다
---   ⑦ 달빛 방울(가호의 사출기): 가장 다친 아군 · 쌍조각이면 둘 · 검에는 없다 ⑧ 버프: 달빛 고취(크리티컬) · 만월의 기도(지속 회복) · 달의 요람(원 안에서만) · 달빛 장막
---   ⑨ 치유의 샘(가호의 설치): 곁의 아군이 2초마다 · 수정 가시(검의 공격) ⑩ 받는 피해 감소: 지키는 마음 5% · 수정 곁의 두 배는 없다 ⑪ 수호령(검 = 쏘기 · 가호 = 치유) ⑫ 사냥기의 범위
-local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
-COMBAT.rules.critChance = 0
-local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-local Kit = req("ReplicatedStorage/shared/lune/sim/kit")
-local Buffs = req("ReplicatedStorage/shared/lune/sim/buffs")
-local Passives = req("ReplicatedStorage/shared/lune/sim/passives")
-local Room = req("ReplicatedStorage/shared/lune/sim/room")
-local Caster = req("ReplicatedStorage/shared/lune/sim/caster")
-local Kitset = req("ReplicatedStorage/shared/lune/kitset")
-local CAST = COMBAT.cast
-local TG = COMBAT.kit.mooni.toggle
-local CORE = COMBAT.kit.mooni.core
-local SUB = 1 / 60
-local X, Y = 2000, 176
-local ALL = { mn_shard = 10, mn_reson = 10, mn_spin = 20, mn_thrust = 20, mn_wave = 20, mn_smash = 20, mn_heal = 10, mn_plant = 10, mn_burst = 20, mn_ray = 20, mn_arc = 30, mn_divide = 30, mn_fall = 10, mn_sanct = 20, mn_range = 10, mn_tide = 10, mn_bless = 10 }
-
-local function hero(class: string, skills, id: number?)
-	local h = Hero.new(id or 1, class)
-	h.level = 150
-	h.job = 4
-	h.skills = {}
-	for sid, lv in skills or {} do
-		h.skills[sid] = lv
-	end
-	Hero.faceSkills(h) -- (게임의 표는 처음부터 이렇다 — 표를 통째로 갈아 끼운 검사만 다시 건다)
-	Hero.recalc(h)
-	h.hp = h.maxHp
-	h.x, h.y, h.dir = X, Y, 1
-	return h
-end
-local function dry(at: number?)
-	local room, foe = Caster.makeDry(X + (at or 14), Y)
-	local c = Caster.new(room)
-	return room, foe, c
-end
--- 그 스킬을 한 번 쓰고 secs초 돌린다 → 적이 잃은 체력
-local function use(c, room, h, id: string, mates, secs: number?, foe)
-	local before = if foe then foe.hp else 0
-	local ok = c:begin(h, id, 1, mates or { h })
-	local events = {}
-	for _ = 1, math.floor((secs or 1.6) / SUB) do
-		room.time += SUB
-		c:step(mates or { h }, SUB, events)
-	end
-	return ok, (if foe then before - foe.hp else 0), events
-end
-
--- ---- ① 모드와 얼굴 ----
-do
-	local h = hero("mooni", ALL)
-	h.kit.on = false
-	expect(Kit.grace(h), "배우고 꺼 두면 가호")
-	h.kit.on = true
-	expect(not Kit.grace(h) and Kit.firing(h), "켜 두면 검")
-	expect(not Kit.grace(hero("mooni", {})), "달빛 전환을 배우기 전에는 가호가 아니다(검)")
-	eq(Kit.base("mn_spin_g"), "mn_spin", "얼굴의 이름표 → 그 스킬")
-	eq(Kit.base("mn_spin"), "mn_spin", "스킬은 그대로")
-	eq(h.skills.mn_arc_g, 30, "얼굴의 레벨 = 그 스킬의 레벨")
-	eq(Hero.skillLevel(h, "mn_heal_g"), 10, "얼굴의 레벨(함수)")
-	eq(rawget(h.skills, "mn_arc_g"), nil, "표에는 그 스킬만 적혀 있다")
-	eq(Kit.face(h, "mn_spin"), "mn_spin", "검: 그 스킬 그대로")
-	expect(Kit.faceOk(h, "mn_spin") and not Kit.faceOk(h, "mn_spin_g"), "검: 얼굴은 쓰지 못한다")
-	h.kit.on = false
-	eq(Kit.face(h, "mn_spin"), "mn_spin_g", "가호: 그 얼굴로 나간다")
-	eq(Kit.face(h, "mn_guard"), "mn_guard", "얼굴이 없는 스킬은 그대로")
-	expect(Kit.faceOk(h, "mn_spin_g") and not Kit.faceOk(h, "mn_spin") and Kit.faceOk(h, "mn_guard"), "가호: 얼굴이 있는 스킬은 쓰지 못한다 · 없는 것은 쓴다")
-	local n = 0
-	for face, base in COMBAT.faceBase do
-		n += 1
-		expect(Kitset.skill(face) ~= nil, ("%s: 직업 묶음에 그 얼굴이 있다"):format(face))
-		expect(CAST[face] ~= nil or COMBAT.buffs[face] ~= nil or COMBAT.placed[face] ~= nil, ("%s: 게임의 수치가 있다"):format(face))
-		eq(COMBAT.faceOf[base], face, ("%s: 스킬 → 얼굴"):format(base))
-	end
-	eq(n, 13, "얼굴 열셋")
-	local grown = Hero.new(7, "mooni")
-	expect(grown.skills.mn_spin_g ~= nil and grown.skills.mn_spin_g == grown.skills.mn_spin, "새 캐릭터의 표도 얼굴을 읽는다")
-end
-
--- ---- ② 달빛 응징(검) ↔ 달빛 치유(가호) ----
-do
-	local function cast(id: string, on: boolean)
-		local h = hero("mooni", ALL)
-		h.kit.on = on
-		h.hp = 1
-		local room, foe, c = dry()
-		local ok, dmg = use(c, room, h, id, { h }, 1.5, foe)
-		return ok, h, dmg
-	end
-	local okS, hs, dmgS = cast("mn_heal", true)
-	expect(okS and dmgS > 0, ("검 달빛 응징: 곁의 적이 맞는다(%d)"):format(dmgS))
-	eq(hs.hp, 1, "검 달빛 응징: 체력은 차지 않는다")
-	local okG, hg, dmgG = cast("mn_heal_g", false)
-	expect(okG and hg.hp > 1, ("가호 달빛 치유: 체력이 찬다(%d)"):format(hg.hp))
-	eq(dmgG, 0, "가호 달빛 치유: 적은 맞지 않는다")
-	eq(CAST.mn_heal.type, "attack", "설계: 달빛 응징 = 공격기")
-	expect(CAST.mn_heal_g.heal ~= nil and CAST.mn_heal_g.heal.hp > 0 and CAST.mn_heal_g.cd == 8, "설계: 달빛 치유의 세기 · 다시 쓰기")
-end
-
--- ---- ③ 달빛 낙하(검) ↔ 달빛 세례(가호) ----
-do
-	local function cast(id: string, on: boolean)
-		local h = hero("mooni", ALL)
-		h.kit.on = on
-		h.hp = 1
-		local far = hero("axion", {}, 2)
-		far.x, far.hp = X + 900, 1
-		local room, foe, c = dry(60)
-		room.alliesOf = function()
-			return { h, far }
-		end
-		local _, dmg = use(c, room, h, id, { h, far }, 1.2, foe)
-		return h, far, dmg
-	end
-	local hs, farS, dmgS = cast("mn_fall", true)
-	expect(dmgS > 0, "검 달빛 낙하: 적이 맞는다")
-	expect(hs.hp == 1 and farS.hp == 1, "검 달빛 낙하: 아무도 차지 않는다")
-	local hg, farG, dmgG = cast("mn_fall_g", false)
-	eq(dmgG, 0, "가호 달빛 세례: 적은 맞지 않는다")
-	expect(hg.hp > 1 and farG.hp > 1, "가호 달빛 세례: 나와 같은 맵의 멀리 있는 파티원이 찬다")
-	eq(CAST.mn_fall_g.cd, 12, "설계: 달빛 세례의 다시 쓰기")
-end
-
--- ---- ④ 「가호」의 빛의 공격 넷 ----
-do
-	for _, pair in { { "mn_spin", "mn_spin_g", 30 }, { "mn_wave", "mn_wave_g", 60 }, { "mn_burst", "mn_burst_g", 14 }, { "mn_arc", "mn_arc_g", 60 } } do
-		local base, face, at = pair[1], pair[2], pair[3]
-		local h = hero("mooni", ALL)
-		h.kit.on = false
-		local room, foe, c = dry(at)
-		local ok, dmg, events = use(c, room, h, face, { h }, 2, foe)
-		expect(ok and dmg > 0, ("%s: 적이 맞는다(%d)"):format(face, dmg))
-		eq(h.kit.phase, 0, ("%s: 달의 위상을 세지 않는다"):format(face))
-		eq(CAST[face].type, "mob", ("%s: 사냥기"):format(face))
-		eq(CAST[face].base, base, ("%s: 그 스킬"):format(face))
-		local healed = 0
-		for _, e in events do
-			if e.type == "healed" then
-				healed += 1
-			end
-		end
-		eq(healed, 0, ("%s: 치유는 없다"):format(face))
-	end
-	-- 세기: 그 차수 사냥기의 60%
-	local w = COMBAT.cast.mn_wave
-	expect(math.abs(CAST.mn_wave_g.rate / w.rate - 0.6) < 0.001, ("별빛 소나기의 세기 = 달빛 파도의 60%%(%.4f / %.4f)"):format(CAST.mn_wave_g.rate, w.rate))
-	expect(math.abs(CAST.mn_arc_g.rate / CAST.mn_arc.rate - 0.6) < 0.001, "빛의 심판의 세기 = 만월 베기의 60%")
-end
-
--- ---- ⑤ 치유: 달빛 손길(한 명) · 치유의 빛줄기(나와 앞쪽) ----
-do
-	local function party()
-		local h = hero("mooni", ALL)
-		h.kit.on = false
-		local front = hero("axion", {}, 2) -- 앞쪽 60점 — 많이 다쳤다
-		local back = hero("riven", {}, 3) -- 등 뒤 100점 — 가장 많이 다쳤다
-		local far = hero("reaper", {}, 4) -- 앞쪽 300점
-		front.x, back.x, far.x = X + 60, X - 100, X + 300
-		front.hp, back.hp, far.hp = math.floor(front.maxHp * 0.4), 1, 1
-		h.hp = math.floor(h.maxHp * 0.8)
-		local room, _, c = dry(600)
-		room.alliesOf = function()
-			return { h, front, back, far }
-		end
-		return h, front, back, far, room, c
-	end
-	local h, front, back, far, room, c = party()
-	local hpH, hpF = h.hp, front.hp
-	local ok = use(c, room, h, "mn_thrust_g", { h, front, back, far }, 1.2)
-	expect(ok and front.hp > hpF, "달빛 손길: 앞쪽에서 가장 다친 한 명이 찬다")
-	eq(front.hp - hpF, math.floor(front.maxHp * CAST.mn_thrust_g.heal.hp + 0.5), "달빛 손길: 최대 체력의 hp만큼(마스터)")
-	expect(h.hp == hpH and back.hp == 1 and far.hp == 1, "달빛 손길: 나 · 등 뒤 · 멀리 있는 사람은 차지 않는다")
-	eq(CAST.mn_thrust_g.cd, 4, "설계: 달빛 손길의 다시 쓰기")
-	-- 다친 사람이 없으면 나
-	local h2, front2, _, _, room2, c2 = party()
-	front2.hp = front2.maxHp
-	local was = h2.hp
-	use(c2, room2, h2, "mn_thrust_g", { h2, front2 }, 1.2)
-	expect(h2.hp > was, "달빛 손길: 앞쪽에 다친 사람이 없으면 내가 찬다")
-	-- 빛줄기: 나와 앞쪽 줄기 위
-	local h3, front3, back3, far3, room3, c3 = party()
-	local a, b = h3.hp, front3.hp
-	use(c3, room3, h3, "mn_ray_g", { h3, front3, back3, far3 }, 1.2)
-	expect(h3.hp > a and front3.hp > b, "치유의 빛줄기: 나와 앞쪽 줄기 위의 아군이 찬다")
-	expect(back3.hp == 1 and far3.hp == 1, "치유의 빛줄기: 등 뒤 · 줄기 밖은 차지 않는다")
-	eq(CAST.mn_ray_g.cd, 10, "설계: 치유의 빛줄기의 다시 쓰기")
-end
-
--- ---- ⑥ 달의 위상 ----
-do
-	local h = hero("mooni", ALL)
-	h.kit.on = true
-	local room, foe, c = dry()
-	foe.hp, foe.maxHp = 1e12, 1e12
-	local _, d1 = use(c, room, h, "mn_smash", { h }, 1.4, foe)
-	eq(h.kit.phase, 1, "대검 기술이 맞으면 달이 한 칸")
-	expect(Kit.empower(h, "boss") == nil, "한 칸: 아직 월광 일격이 아니다")
-	local _, d2 = use(c, room, h, "mn_smash", { h }, 1.4, foe)
-	eq(h.kit.phase, CORE.need - 1, "두 번째: 두 칸(가득)")
-	local mult = Kit.empower(h, "boss")
-	expect(mult ~= nil and mult > 1 + CORE.moon / 100 - 0.001, ("가득: 다음 대검 기술은 월광 일격(x%.2f)"):format(mult or 0))
-	eq(Kit.empower(h, "attack"), nil, "사냥기 · 보스기가 아니면 월광 일격이 아니다")
-	local _, d3 = use(c, room, h, "mn_smash", { h }, 1.4, foe)
-	eq(h.kit.phase, 0, "월광 일격이 맞으면 달이 빈다")
-	expect(d3 > d1 * (1 + CORE.moon / 100) * 0.8, ("월광 일격은 더 세다(%d → %d)"):format(d1, d3))
-	expect(math.abs(d2 - d1) < d1 * 0.2, "둘째는 보통 세기")
-	-- 헛치면 달은 그대로 남는다
-	local w = hero("mooni", ALL)
-	w.kit.on = true
-	w.kit.phase = CORE.need - 1
-	local roomW, _, cW = dry(900)
-	use(cW, roomW, w, "mn_smash", { w }, 1.4)
-	eq(w.kit.phase, CORE.need - 1, "헛친 월광 일격: 달이 그대로 남는다")
-	-- 공격기(수정 가시 · 달빛 응징)는 세지 않는다
-	local k = hero("mooni", ALL)
-	k.kit.on = true
-	local roomK, foeK, cK = dry(40)
-	foeK.hp, foeK.maxHp = 1e12, 1e12
-	local _, spike = use(cK, roomK, k, "mn_plant", { k }, 1.4, foeK)
-	expect(spike > 0, ("수정 가시: 앞의 적이 맞는다(%d)"):format(spike))
-	eq(k.kit.phase, 0, "수정 가시는 달을 채우지 않는다")
-	eq(CAST.mn_plant.type, "attack", "설계: 수정 가시 = 공격기")
-	eq(CAST.mn_plant.cd, 8, "설계: 수정 가시의 다시 쓰기")
-	-- 가호: 가득 차 있어도 월광 일격이 아니다 · 풀리는 시간
-	k.kit.phase = CORE.need - 1
-	k.kit.on = false
-	eq(Kit.empower(k, "mob"), nil, "가호: 월광 일격이 없다")
-	k.kit.on = true
-	k.kit.phaseT = 0
-	Kit.tick(k, CORE.keep - 0.5)
-	eq(k.kit.phase, CORE.need - 1, "keep초 전: 달이 남아 있다")
-	local changed = Kit.tick(k, 1)
-	expect(changed and k.kit.phase == 0, "keep초 동안 맞히지 못하면 달이 풀린다")
-	eq(Kit.view(k).phase, 0, "화면에 보내는 값")
-	eq(Kit.view(hero("axion", {})).phase, nil, "다른 직업에는 없다")
-	-- 장치를 배우기 전
-	local n = hero("mooni", { mn_shard = 10, mn_smash = 20 })
-	n.kit.on = true
-	expect(not Kit.phaseHit(n, nil, false, "boss"), "달의 위상을 배우기 전에는 세지 않는다")
-end
-
--- ---- ⑦ 달빛 방울(가호의 사출기) ----
-do
-	local room = Room.new("hunt", SCENES.scenes.hunt, Random.new(5))
-	local function setup(skills)
-		local h = hero("mooni", skills)
-		local m1, m2 = hero("axion", {}, 2), hero("riven", {}, 3)
-		local mob = room.mobs[1]
-		h.x, h.y, m1.x, m1.y, m2.x, m2.y = mob.x, mob.y, mob.x + 60, mob.y, mob.x - 60, mob.y
-		room.alliesOf = function()
-			return { h, m1, m2 }
-		end
-		h.kit.on = false
-		h.kit.at = -99
-		m1.hp, m2.hp = math.floor(m1.maxHp * 0.5), math.floor(m2.maxHp * 0.7)
-		return h, m1, m2, function()
-			room:kitAfter(h, { { mob = mob, dmg = 100 } }, h.x, h.y, nil, 1000, { h, m1, m2 }, { hits = {}, kills = {} }, nil)
-		end
-	end
-	local h, m1, m2, hit = setup({ mn_shard = 10, mn_reson = 10 })
-	local a, b = m1.hp, m2.hp
-	hit()
-	eq(m1.hp - a, math.max(1, math.floor(m1.maxHp * TG.heal * Kit.scale(h, "toggle") + 0.5)), "가호: 가장 다친 아군이 최대 체력의 heal만큼 찬다")
-	eq(m2.hp, b, "가호: 쌍조각이 없으면 한 명만")
-	local again = m1.hp
-	hit()
-	eq(m1.hp, again, "가호: healCd초 안에는 다시 차지 않는다")
-	room.time += TG.healCd + 0.01
-	hit()
-	expect(m1.hp > again, "가호: healCd초 뒤에는 다시 찬다")
-	h.kit.on = true
-	room.time += TG.healCd + 0.01
-	local s1 = m1.hp
-	hit()
-	eq(m1.hp, s1, "검: 달빛 방울이 없다")
-	-- 쌍조각 · 꿰뚫는 조각
-	room.time += 10
-	local h2, n1, n2, hit2 = setup({ mn_shard = 10, mn_reson = 10, mn_shard2 = 10, mn_shard3 = 10 })
-	local c1, c2 = n1.hp, n2.hp
-	hit2()
-	expect(n1.hp > c1 and n2.hp > c2, "가호 + 쌍조각: 다친 아군 둘이 찬다")
-	eq(n1.hp - c1, math.max(1, math.floor(n1.maxHp * TG.heal * Kit.scale(h2, "toggle") * (1 + COMBAT.kitUp.mooni.pierce.heal) + 0.5)), "가호 + 꿰뚫는 조각: 치유량 +")
-end
-
--- ---- ⑧ 버프: 달빛 고취 · 만월의 기도 · 달의 요람 · 달빛 장막 · 「검」에서는 나에게만 ----
-do
-	local B = COMBAT.buffs
-	local h = hero("mooni", ALL)
-	h.kit.on = false
-	local base = Passives.crit(h, false)
-	local pow = Buffs.cast(h, "mn_smash_g", 0)
-	expect(pow ~= nil, "달빛 고취를 건다")
-	eq(Buffs.crit(h), B.mn_smash_g.fx.crit, "달빛 고취: 크리티컬 확률 +(마스터)")
-	eq((Passives.crit(h, false)), base + B.mn_smash_g.fx.crit, "크리티컬의 셈에 든다")
-	eq(B.mn_smash_g.dur, 60, "설계: 달빛 고취 60초(갱신 버프)")
-	expect(B.mn_smash_g.fx.one == nil and B.mn_smash_g.fx.party == 9999, "설계: 달빛 고취는 나와 같은 맵의 파티원 모두(2026-11-29 — 그 전: 한 명에게만)")
-	-- 만월의 기도: 1초마다 최대 체력의 1%
-	local r = hero("mooni", ALL)
-	r.kit.on = false
-	r.hp = 1
-	expect(Buffs.cast(r, "mn_divide_g", 0) ~= nil, "만월의 기도를 건다")
-	local got = 0
-	for _ = 1, 60 do
-		got += Buffs.regen(r, 1 / 60)
-	end
-	expect(math.abs(got - r.maxHp * B.mn_divide_g.fx.regen) <= 1, ("만월의 기도: 1초에 최대 체력의 regen만큼(%d)"):format(got))
-	eq(r.hp, 1 + got, "찬 만큼 체력이 오른다")
-	r.hp = r.maxHp
-	eq(Buffs.regen(r, 1), 0, "가득 차 있으면 차지 않는다")
-	expect(B.mn_divide_g.dur == 8 and B.mn_divide_g.cd == 30, "설계: 만월의 기도 8초 · 다시 쓰기 30초")
-	-- 달의 요람: 원 안에서만 받는 피해 − · 회복
-	local z = hero("mooni", ALL)
-	z.kit.on = false
-	expect(Buffs.cast(z, "mn_sanct_g", 0) ~= nil, "달의 요람을 편다")
-	expect(math.abs(Buffs.cut(z) - (1 - B.mn_sanct_g.fx.cut)) < 1e-6, "달의 요람: 원 안에서 받는 피해 −")
-	eq(Buffs.dmg(z), 1, "달의 요람: 데미지는 오르지 않는다")
-	z.hp = 1
-	expect(Buffs.regen(z, 2) > 0, "달의 요람: 원 안에서 찬다")
-	z.x += B.mn_sanct_g.fx.near + 20
-	eq(Buffs.cut(z), 1, "달의 요람: 원 밖에서는 듣지 않는다")
-	z.hp = 1
-	eq(Buffs.regen(z, 2), 0, "달의 요람: 원 밖에서는 차지 않는다")
-	-- 달의 성역(검): 데미지만
-	local s = hero("mooni", ALL)
-	s.kit.on = true
-	expect(Buffs.cast(s, "mn_sanct", 0) ~= nil, "달의 성역을 편다")
-	expect(Buffs.dmg(s) > 1 and Buffs.cut(s) == 1, "달의 성역: 데미지 + · 받는 피해 −는 없다")
-	-- 달빛 장막
-	local g = hero("mooni", ALL)
-	g.kit.on = false
-	expect(Buffs.cast(g, "mn_range_g", 0) ~= nil, "달빛 장막을 건다")
-	expect(math.abs(Buffs.cut(g) - (1 - B.mn_range_g.fx.cut)) < 1e-6, "달빛 장막: 받는 피해 −")
-	expect(B.mn_range_g.dur == 5 and B.mn_range_g.cd == 60, "설계: 달빛 장막 5초 · 다시 쓰기 60초")
-	-- 다시 쓰기는 얼굴마다 따로 돈다
-	expect((g.cds.mn_range_g or 0) > 0 and (g.cds.mn_range or 0) == 0, "얼굴의 다시 쓰기는 그 스킬과 따로 돈다")
-	expect(B.mn_tide.fx.graceParty == true and B.mn_bless.fx.graceParty == true, "설계: 달의 숨결 · 달의 축복은 「가호」에서 파티에게")
-end
-
--- ---- ⑨ 치유의 샘(가호의 설치) ----
-do
-	local PL = COMBAT.placed.mn_plant_g
-	local room = Room.new("hunt", SCENES.scenes.hunt, Random.new(9))
-	local h = hero("mooni", ALL)
-	h.kit.on = false
-	local near, far = hero("axion", {}, 2), hero("riven", {}, 3)
-	h.x, h.y = 400, 176
-	near.x, near.y, far.x, far.y = h.x + 50, h.y, h.x + PL.range + 80, h.y
-	h.hp, near.hp, far.hp = 1, 1, 1
-	room.alliesOf = function()
-		return { h, near, far }
-	end
-	local p = room:place(h, "mn_plant_g", 1, { hits = {}, kills = {} })
-	expect(p ~= nil and p.def.kind == "spring", "치유의 샘이 놓인다")
-	local events = {}
-	for _ = 1, math.floor((PL.every * 2 + 0.3) / SUB) do
-		room.time += SUB
-		room:stepPlaced({ h, near, far }, SUB, events)
-	end
-	local want = math.max(1, math.floor(near.maxHp * PL.heal + 0.5)) * 2
-	eq(near.hp - 1, want, "치유의 샘: 곁의 아군이 every초마다 최대 체력의 heal만큼(두 번)")
-	expect(h.hp > 1, "치유의 샘: 곁의 나도 찬다")
-	eq(far.hp, 1, "치유의 샘: 거리 밖은 차지 않는다")
-	h.kit.on = true
-	local was = near.hp
-	for _ = 1, math.floor((PL.every + 0.1) / SUB) do
-		room.time += SUB
-		room:stepPlaced({ h, near, far }, SUB, events)
-	end
-	expect(near.hp > was, "치유의 샘: 놓은 뒤 「검」으로 바꿔도 남은 시간 동안 채운다")
-	expect(PL.life == 20 and PL.cd == 30 and PL.cast == "instant", "설계: 치유의 샘 20초 · 다시 쓰기 30초")
-	eq(#room.crystals, 0, "땅의 수정은 없다")
-end
-
--- ---- ⑩ 받는 피해 감소 ----
-do
-	local h = hero("mooni", { mn_shard = 10, mn_reson = 10, mn_oath = 10 })
-	local P = COMBAT.kit.mooni.passive
-	expect(math.abs(Kit.cut(h, false) - (1 - P.cut / 100)) < 1e-9, "지키는 마음: 받는 피해 −")
-	eq(P.cut, 5, "설계: 지키는 마음 5%")
-	eq(Kit.cut(h, true), Kit.cut(h, false), "수정 곁의 두 배는 없다")
-	local room = Room.new("hunt", SCENES.scenes.hunt, Random.new(3))
-	expect(not room:nearCrystal(h), "땅의 수정이 없다")
-	eq(COMBAT.buffs.mn_bless.fx.cut, 0.08, "설계: 달의 축복 8%")
-	eq(COMBAT.buffs.mn_wall.fx.cut, 0.3, "설계: 수정 방벽 30%")
-	eq(COMBAT.buffs.mn_sanct.fx.cut, nil, "설계: 달의 성역에는 받는 피해 −가 없다")
-end
-
--- ---- ⑪ 수정 수호령: 검 = 쏘기 · 가호 = 치유 ----
-do
-	local PL = COMBAT.placed.mn_guard
-	local function run(on: boolean, hurt: boolean)
-		local room = Room.new("hunt", SCENES.scenes.hunt, Random.new(9))
-		local h = hero("mooni", { mn_guard = 15, mn_shard = 10, mn_reson = 10 })
-		local mob = room.mobs[1]
-		mob.state = "idle"
-		h.x, h.y = mob.x - 30, mob.y
-		h.kit.on = on
-		if hurt then
-			h.hp = math.floor(h.maxHp * 0.5)
-		end
-		local hpWas, mobWas = h.hp, mob.hp
-		room:place(h, "mn_guard", 1, { hits = {}, kills = {} })
-		local events = {}
-		for _ = 1, math.floor((PL.every * 2 + 0.5) / SUB) do
-			room.time += SUB
-			room:stepPlaced({ h }, SUB, events)
-		end
-		return h.hp - hpWas, mobWas - mob.hp
-	end
-	local healG, dmgG = run(false, true)
-	expect(healG > 0 and dmgG == 0, "가호: 수호령이 치유만 한다")
-	local healS, dmgS = run(true, true)
-	expect(healS == 0 and dmgS > 0, "검: 수호령이 쏘기만 한다")
-end
-
--- ---- ⑫ 사냥기의 범위(11-19 그대로): 달빛 파도가 등 뒤의 적도 · 공명 폭발이 앞뒤 90점 ----
-do
-	local function hits(id: string, at: number): number
-		local h = hero("mooni", ALL)
-		h.kit.on = true
-		local room, foe, c = dry(at)
-		local _, dmg = use(c, room, h, id, { h }, 2, foe)
-		return dmg
-	end
-	expect(hits("mn_wave", -40) > 0, "달빛 파도: 등 뒤의 적도 맞는다")
-	expect(hits("mn_burst", 80) > 0, "공명 폭발: 앞 80점의 적이 맞는다")
-	expect(hits("mn_burst", -80) > 0, "공명 폭발: 뒤 80점의 적이 맞는다")
-	eq(hits("mn_burst", 130), 0, "공명 폭발: 130점은 닿지 않는다")
-end
-
--- ---- ⑬ 달무리(「가호」의 정체성 — 2026-11-21 "달무리 컨셉 확정하고 적용하고" → 2026-11-23 버블: 사용자 "로아 바드 처럼 만들어서 … 공격을하면 게이지를 쌓아서 버블이 생성이 되고
---   그 버블 하나 있을땐 하나 소모되고 , 3개있을땐 3개 소모되고 하는식으로 많이 소모할수록 성능이 좋게 되는거지 3버블 힐이 될수도, 3버블 공격버프가 될수도 있는거지") ----
---  「가호」의 공격이 맞으면 게이지가 gain만큼(기술 하나에 한 번) → cell이 차면 버블 하나(need개까지) → 달빛 치유(만월의 치유) · 달빛 고취(만월의 고취)를 쓰면 있는 버블을 모두 쓴다(많을수록 세다) · 「검」에서는 차지도 쓰이지도 않는다
-do
-	local HALO = COMBAT.kit.mooni.halo
-	local Buffs = req("ReplicatedStorage/shared/lune/sim/buffs")
-	local CELL, MAX = HALO.cell, HALO.need * HALO.cell
-	expect(HALO ~= nil and HALO.need == 3 and CELL > 0 and HALO.gain > 0 and HALO.gain < CELL, "설계: 버블 셋 · 공격 한 번으로는 버블 하나가 차지 않는다")
-	for n = 2, HALO.need do
-		expect(HALO.dmg[n] > HALO.dmg[n - 1] and HALO.dur[n] > HALO.dur[n - 1], ("설계: 만월의 고취는 버블이 많을수록 세고 길다(%d개)"):format(n))
-		expect(HALO.heal[n] > HALO.heal[n - 1] and HALO.cutT[n] > HALO.cutT[n - 1], ("설계: 만월의 치유는 버블이 많을수록 세고 보호가 길다(%d개)"):format(n))
-		-- 많이 모아 쓸수록 이득: 버블 하나에 얻는 「데미지 + x 지속」이 는다
-		expect(HALO.dmg[n] * HALO.dur[n] / n > HALO.dmg[n - 1] * HALO.dur[n - 1] / (n - 1), ("설계: 버블 하나에 얻는 몫이 는다(%d개)"):format(n))
-	end
-	eq(COMBAT.buffs[HALO.buff].fx.dmg, HALO.dmg[HALO.need], "설계: 만월의 고취의 버프 = 3버블의 데미지 +")
-	eq(COMBAT.buffs[HALO.ward].fx.cut, HALO.cut, "설계: 만월의 보호 = 받는 피해 −")
-	eq(COMBAT.buffs[HALO.buff].dur, HALO.dur[HALO.need], "설계: 만월의 고취의 지속(3버블)")
-	eq(COMBAT.buffs[HALO.ward].dur, HALO.cutT[HALO.need], "설계: 만월의 보호의 지속(3버블)")
-	local h = hero("mooni", ALL)
-	h.kit.on = false
-	local room, foe, c = dry()
-	foe.hp, foe.maxHp = 1e12, 1e12
-	eq(h.kit.halo, 0, "처음에는 비어 있다")
-	use(c, room, h, "mn_spin_g", { h }, 1.6, foe)
-	eq(h.kit.halo, HALO.gain, "달빛 구슬이 맞으면 게이지가 찬다(한 번에 gain)")
-	eq(Kit.haloCount(h), 0, "아직 버블은 없다")
-	expect(Kit.haloSpend(h, "mn_heal_g") == 0 and h.kit.halo == HALO.gain, "버블이 없으면 터뜨리지 못한다(게이지는 그대로)")
-	use(c, room, h, "mn_burst_g", { h }, 1.4, foe)
-	eq(h.kit.halo, HALO.gain * 2, "달꽃 개화가 맞으면 한 번 더")
-	use(c, room, h, "mn_thrust_g", { h }, 1.2, foe)
-	eq(h.kit.halo, HALO.gain * 2, "치유(달빛 손길)는 달무리를 채우지 않는다")
-	-- 게이지가 cell을 넘으면 버블 하나 · 남은 게이지는 이어진다
-	h.kit.halo = CELL - HALO.gain + 2
-	use(c, room, h, "mn_burst_g", { h }, 1.4, foe)
-	eq(h.kit.halo, CELL + 2, "게이지가 이어서 찬다")
-	eq(Kit.haloCount(h), 1, "버블 하나")
-	expect(not Kit.haloFull(h), "셋이 다 찬 것은 아니다")
-	-- 끝까지: need x cell에서 멈춘다
-	h.kit.halo = MAX - 1
-	use(c, room, h, "mn_burst_g", { h }, 1.4, foe)
-	eq(h.kit.halo, MAX, "가득(버블 셋)에서 멈춘다")
-	use(c, room, h, "mn_burst_g", { h }, 1.4, foe)
-	eq(h.kit.halo, MAX, "가득 찬 뒤에는 더 차지 않는다")
-	eq(Kit.haloCount(h), HALO.need, "버블 셋")
-	eq(Kit.view(h).halo, MAX, "화면에 보내는 값 = 게이지의 점수")
-	eq(Kit.view(hero("axion", {})).halo, nil, "다른 직업에는 없다")
-	expect(Kit.haloFull(h), "가득")
-	expect(Kit.haloSpend(h, "mn_spin_g") == 0 and Kit.haloSpend(h, "mn_heal") == 0 and h.kit.halo == MAX, "터뜨리는 스킬(달빛 치유 · 달빛 고취의 얼굴)이 아니면 쓰이지 않는다")
-	-- 헛친 공격은 채우지 않는다
-	local w = hero("mooni", ALL)
-	w.kit.on = false
-	local roomW, _, cW = dry(900)
-	use(cW, roomW, w, "mn_burst_g", { w }, 1.4)
-	eq(w.kit.halo, 0, "헛친 공격은 달무리를 채우지 않는다")
-	-- 「검」에서는 차지도 쓰이지도 않는다 · 찬 것은 모드를 바꿔도 남는다
-	h.kit.on = true
-	expect(Kit.haloCount(h) == 0 and Kit.haloSpend(h, "mn_heal_g") == 0 and Kit.haloSpend(h, "mn_smash_g") == 0, "검: 달무리를 쓰지 못한다")
-	use(c, room, h, "mn_spin", { h }, 1.4, foe)
-	eq(h.kit.halo, MAX, "검: 대검 기술은 달무리를 건드리지 않는다")
-	h.kit.on = false
-	expect(Kit.haloFull(h), "가호로 돌아오면 찬 달무리가 그대로다")
-	-- 터뜨릴 스킬을 배우기 전(1차)에는 차지 않는다
-	local young = hero("mooni", { mn_shard = 10, mn_reson = 10, mn_spin = 20, mn_thrust = 20 })
-	young.kit.on = false
-	local roomY, foeY, cY = dry()
-	foeY.hp, foeY.maxHp = 1e12, 1e12
-	use(cY, roomY, young, "mn_spin_g", { young }, 1.6, foeY)
-	eq(young.kit.halo, 0, "달빛 치유 · 달빛 고취를 배우기 전에는 차지 않는다")
-	-- 만월의 치유: 있는 버블을 모두 쓴다 — 치유량 +heal[n] · 닿는 아군에게 「moonlit」(n = 쓴 버블의 수) · 남은 게이지는 그대로
-	local function healOnce(bubbles: number, extra: number)
-		local m = hero("mooni", ALL, 31)
-		m.kit.on = false
-		m.kit.halo = bubbles * CELL + extra
-		local mate = hero("axion", {}, 32)
-		mate.x = m.x + 40
-		mate.maxHp = 1e9 -- (큰 체력: 치유량이 상한에 닿지 않게 — 버블마다의 차이를 본다)
-		mate.hp = 1
-		m.hp = 1
-		local roomH, _, cH = dry(900)
-		local _, _, events = use(cH, roomH, m, "mn_heal_g", { m, mate }, 1.2)
-		local lit, litN = 0, nil
-		for _, e in events do
-			if e.type == "moonlit" then
-				lit += 1
-				litN = e.n
-			end
-		end
-		return mate.hp - 1, lit, m.kit.halo, litN
-	end
-	local plain, litPlain, leftPlain = healOnce(0, 40)
-	expect(plain > 0 and litPlain == 0 and leftPlain == 40, "버블이 없는 달빛 치유: 치유만 · 게이지는 그대로")
-	local prev = plain
-	for n = 1, HALO.need do
-		local got, lit, left, litN = healOnce(n, 7)
-		expect(math.abs(got - plain * (1 + HALO.heal[n])) <= plain * 0.002 + 2, ("만월의 치유(버블 %d개): 치유량 +%d%%(%d → %d)"):format(n, HALO.heal[n] * 100, plain, got))
-		expect(got > prev, ("버블이 많을수록 치유가 크다(%d개)"):format(n))
-		eq(lit, 2, ("만월의 치유(버블 %d개): 닿는 아군 둘(나 · 파티원)에게 만월의 보호"):format(n))
-		eq(litN, n, "보호의 길이를 정하는 버블 수가 함께 간다")
-		eq(left, 7, ("버블 %d개를 모두 쓰고 남은 게이지는 그대로"):format(n))
-		prev = got
-	end
-	-- 버프의 셈
-	local t = hero("axion", {}, 33)
-	Buffs.give(t, HALO.buff, 1, 0, 0)
-	expect(math.abs(Buffs.dmg(t) - (1 + HALO.dmg[HALO.need])) < 1e-6, "만월의 고취(3버블): 주는 피해 +")
-	Buffs.give(t, HALO.buff, HALO.dmg[1] / HALO.dmg[HALO.need], 0, 0)
-	expect(math.abs(Buffs.dmg(t) - (1 + HALO.dmg[1])) < 1e-6, "만월의 고취(1버블): 세기 = 3버블에 대한 비율")
-	Buffs.give(t, HALO.ward, 1, 0, 0)
-	t.buffs[HALO.buff] = nil
-	expect(math.abs(Buffs.cut(t) - (1 - HALO.cut)) < 1e-6, "만월의 보호: 받는 피해 −")
-	-- 달빛 고취로 터뜨린다(셈): 쓴 버블의 수 · 남은 게이지
-	local ch = hero("mooni", ALL, 34)
-	ch.kit.on = false
-	ch.kit.halo = 2 * CELL + 30
-	eq(Kit.haloSpend(ch, "mn_smash_g"), 2, "버블 둘이면 둘을 모두 쓴다")
-	eq(ch.kit.halo, 30, "남은 게이지는 그대로")
-	eq(Kit.haloSpend(ch, "mn_smash_g"), 0, "버블이 없으면 터뜨리지 못한다")
-	ch.kit.halo = CELL
-	eq(Kit.haloSpend(ch, "mn_smash_g"), 1, "버블 하나면 하나")
-	ch.kit.halo = MAX
-	eq(Kit.haloSpend(ch, "mn_smash_g"), 3, "버블 셋이면 셋")
-	eq(ch.kit.halo, 0, "모두 쓰면 빈다")
-end
--- ---- (14) client kit code runs: halo cells over the head, which quickslot cells glow (2026-11-21) -- a fake canvas that accepts any call and counts them
-do
-	local MOONI = req("ReplicatedStorage/shared/lune/kits/mooni")
-	local HALO = COMBAT.kit.mooni.halo
-	local function g0(toggle: boolean, halo: number, orbs: number)
-		local g = { toggle = toggle, x = 100, y = 100, dir = 1, clock = 1.25, tone = { w = 1, l = 2, n = 3, d = 4 }, has = function()
-			return false
-		end }
-		MOONI.init(g)
-		g.s.halo, g.s.orbs = halo, orbs
-		return g
-	end
-	local function drawn(g): number
-		local calls = 0
-		local ctx = setmetatable({}, { __index = function()
-			return function()
-				calls += 1
-			end
-		end })
-		local ok, err = pcall(function()
-			MOONI.drawBack(ctx, g)
-			MOONI.draw(ctx, g)
-		end)
-		expect(ok, "mooni kit draw runs: " .. tostring(err))
-		return calls
-	end
-	local MAXP = HALO.need * HALO.cell -- (2026-11-23: the value is gauge points; a bubble = cell points)
-	local none, two, full = drawn(g0(false, 0, 0)), drawn(g0(false, 2 * HALO.cell + 40, 0)), drawn(g0(false, MAXP, 0))
-	expect(two > none and full > none, ("grace: halo bubbles are drawn when the gauge has points (%d / %d / %d)"):format(none, two, full))
-	expect(drawn(g0(false, 30, 0)) > none, "grace: the gauge line is drawn before the first bubble")
-	eq(drawn(g0(true, MAXP, 0)), drawn(g0(true, 0, 0)), "sword: the halo is not drawn")
-	expect(drawn(g0(true, 0, 2)) > drawn(g0(true, 0, 0)), "sword: the moon phase orbs are drawn")
-	expect(MOONI.haloReady(g0(false, MAXP, 0)) and MOONI.haloReady(g0(false, HALO.cell, 0)) and not MOONI.haloReady(g0(false, HALO.cell - 1, 0)) and not MOONI.haloReady(g0(true, MAXP, 0)), "haloReady: grace with at least one bubble")
-	local gg, gs = g0(false, MAXP, 0), g0(true, 0, 2)
-	expect(MOONI.glowOf("mn_heal", gg) and MOONI.glowOf("mn_smash", gg) and not MOONI.glowOf("mn_spin", gg) and not MOONI.glowOf("mn_divide", gg), "grace: only the two outlet cells glow")
-	expect(MOONI.glowOf("mn_spin", gs) and MOONI.glowOf("mn_divide", gs) and not MOONI.glowOf("mn_heal", gs), "sword: the greatsword cells (mob / boss) glow")
-	expect(MOONI.ready(gs) and not MOONI.ready(gg), "ready (moonlight strike) is sword only")
-end
-
-end)
-runTest('17_lune_quests', function()
--- 「달의 계승자」 — 퀘스트(shared/lune/sim/quests.luau): 받기 · 잡은 것 세기 · 모으기 · 돌려주기 · 보상 · 주민 머리 위의 표시 · 저장 · 대사가 대화 상자에 들어가는지
-local N = req("ReplicatedStorage/shared/lune/config/numbers")
-local D = req("ReplicatedStorage/shared/lune/data/quests.generated")
-local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
-COMBAT.rules.critChance = 0 -- 치명타는 따로 본다(22_lune_passives.luau의 치명타 검사) — 이 파일은 치명타 없이 피해를 그대로 잰다
-local Q = req("ReplicatedStorage/shared/lune/sim/quests")
-local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-local F = req("ReplicatedStorage/shared/lune/ui/format")
-local pixelText = req("Client/ui/pixelText")
-
-local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
-pixelText.Register("small", KIT.font.small, {}) -- 알리미의 할 일은 작은 글씨, 퀘스트 이름과 말풍선의 말은 본문 글씨(client/lune/questHud.luau · ui/talk.luau)
-local UI = req("ReplicatedStorage/shared/lune/data/ui.generated")
-local QUEST_W = UI.hud.quest.w -- 알리미의 글이 쓸 수 있는 폭
-
-local function measure(text)
-	return (pixelText.Measure(text, "small"))
-end
-
--- ---- 1) 자료의 짜임 ----
-local npcs = {}
-for _, scene in SCENES.scenes do
-	for _, n in scene.npcs or {} do
-		npcs[n.id] = n
-	end
-end
-local playable, mains = 0, 0
-for _, def in D.list do
-	expect(def.kind == "main" or def.kind == "side" or def.kind == "job", "갈래 " .. def.id)
-	expect(def.lv >= 1 and (def.reward.xp > 0 or def.kind == "job"), "레벨과 경험치 " .. def.id) -- 전직 퀘스트는 경험치가 아니라 다음 차수를 준다
-	if def.kind == "main" and string.sub(def.id, 1, 2) == "r1" then
-		mains += 1
-	end
-	-- 이름표 = 지역 + m(메인) / s(부탁) + 차례
-	expect(string.match(def.id, "^r%d[ms]%d+$") ~= nil or (def.city and (string.match(def.id, "^cq%d%d$") ~= nil or string.match(def.id, "^dq%d%d$") ~= nil or string.match(def.id, "^wq%d%db?$") ~= nil)) or (def.kind == "job" and def.id == "job" .. tostring(def.reward.job)), "이름표의 꼴 " .. def.id) -- cq = 2편의 흩어진 퀘스트(2026-10-16)
-	if def.after then
-		expect(Q.def(def.after) ~= nil, "앞 퀘스트가 있다 " .. def.id)
-	end
-	if def.playable then
-		playable += 1
-		expect(SCENES.scenes[def.scene] ~= nil, "할 수 있는 퀘스트의 맵이 있다 " .. def.id)
-		expect(npcs[def.giver] ~= nil and (npcs[def.endNpc] ~= nil or def.endNpc == false), "주고받는 주민이 있다 " .. def.id) -- endNpc false = 그 자리에서 끝난다(던전의 문 「수정 틈의 문」 dq01 — 2026-10-21)
-		expect(#def.done > 0, "돌려줄 때의 말이 있다 " .. def.id)
-		expect(def.auto or #def.offer > 0, "받을 때의 말이 있다 " .. def.id)
-		for _, step in def.steps do
-			expect(step.n >= 1 and step.pct > 0 and step.pct <= 100, "수와 확률 " .. def.id)
-			if step.type == "visit" then
-				expect(step.mob == false and SCENES.scenes[step.at] ~= nil, "들르는 맵이 있다 " .. def.id) -- 2026-10-16
-			elseif step.type == "meet" then
-				-- 만나기(2026-10-16 — 만나면 열림): 졸개가 없고, 그 사람이 어느 장면엔가 서 있다
-				local stands = false
-				for _, sc in SCENES.scenes do
-					for _, n in sc.npcs or {} do
-						stands = stands or n.id == step.npc
-					end
-				end
-				expect(step.mob == false and stands, "만날 사람이 서 있다 " .. def.id .. "(" .. tostring(step.npc) .. ")")
-			elseif step.type == "beat" then
-				-- 주간 보스를 격파(2026-11-27 — 쓰러뜨리고 알리는 퀘스트): 그 보스가 있다 · 한 번 · 그 보스의 문이 있는 맵
-				local wb = req("ReplicatedStorage/shared/lune/sim/weekly").boss(step.mob)
-				expect(wb ~= nil and step.n == 1 and step.at == wb.door.scene, ("격파할 주간 보스 %s(%s)"):format(def.id, tostring(step.mob)))
-			elseif step.type == "use" then
-				-- 맵에 놓인 것 앞에서 ↑를 누르는 일: 졸개가 없고 자리가 있다(자리의 검사는 28 · 닿을 수 있는지는 25)
-				expect(step.mob == false and typeof(step.spot) == "string" and typeof(step.x) == "number" and typeof(step.y) == "number", "↑를 누르는 일의 자리 " .. def.id)
-			else
-				expect(COMBAT.mobs[step.mob] ~= nil, ("할 일의 졸개가 있다 %s(%s)"):format(def.id, tostring(step.mob)))
-				-- 그 맵에 그 졸개가 실제로 나온다
-				local found = false
-				for _, m in SCENES.scenes[def.scene].mobs do
-					found = found or m.kind == step.mob
-				end
-				for _, m in SCENES.scenes[def.scene].bosses or {} do -- 스토리 보스는 졸개의 목록이 아니라 장면의 bosses에 있다
-					found = found or m.kind == step.mob
-				end
-				expect(found, ("그 맵에 그 졸개가 있다 %s(%s)"):format(def.id, tostring(step.mob)))
-			end
-			expect(measure(Q.stepText(step, step.n)) <= QUEST_W, ("할 일의 글이 알리미에 들어감 %s — 폭 %d"):format(def.id, measure(Q.stepText(step, step.n))))
-		end
-		-- 대사: 한 마디가 대화창의 줄 수(세 줄)에 들어간다(2026-10-14부터 퀘스트의 말은 화면 아래의 대화창에 — 폭 F.DIALOG_TEXT_W)
-		for _, group in { def.offer, def.wait, def.done } do
-			for _, line in group do
-				local lines = #string.split(pixelText.Wrap(line, F.DIALOG_TEXT_W, "body"), "\n")
-				expect(lines <= F.DIALOG.lines, ("%s의 말이 대화창 %d줄에 들어감(지금 %d줄) — %s"):format(def.id, F.DIALOG.lines, lines, line))
-			end
-		end
-		expect((pixelText.Measure(def.name, "body")) <= QUEST_W, ("퀘스트 이름(본문 글씨)이 알리미에 들어감 %s — 폭 %d"):format(def.name, (pixelText.Measure(def.name, "body"))))
-	end
-end
-expect(playable >= 5, "지금 할 수 있는 퀘스트가 다섯은 된다")
-eq(mains, 14, "1지역의 줄 열넷(2026-10-15 간소화 — 스물에서 같은 몬스터를 두 번 잡는 것을 뺐다. 게임에서는 모두 메인이다)")
--- 퀘스트의 줄(사용자 2026-10-13: "라인이 이어지듯이" · "한npc 에 같은시점에 몇개를 겹쳐서" 안 된다): 1지역의 퀘스트는 자료의 차례대로 한 줄 — 앞의 것을 끝내야 다음 것이 열린다
-do
-	local prev, lastLv, fit = false, 0, {}
-	for _, def in D.list do
-		if def.region == "r1" and not def.city and def.kind ~= "job" and def.playable then -- (2편의 「큰 항구로」는 줄 밖 — 2026-10-16) 줄에서 뺀 것(2026-10-15)은 받을 수 없다(아래에서 따로 본다)
-			expect(def.line == true and def.kind == "main", "줄에 든 퀘스트는 메인이다 " .. def.id)
-			eq(def.after, prev, "앞 퀘스트 = 줄의 바로 앞 " .. def.id)
-			expect(def.lv >= lastLv, "줄은 레벨이 낮아지지 않는다 " .. def.id)
-			prev, lastLv = def.id, def.lv
-			table.insert(fit, def)
-		end
-	end
-	-- 어느 때든 받을 수 있는 것은 하나뿐이다: 줄을 처음부터 끝까지 따라가 본다(레벨은 넉넉하게)
-	local b = {}
-	for i, def in fit do
-		local open = 0
-		for _, other in fit do
-			if Q.state(b, 60, other.id) == "open" then
-				open += 1
-			end
-		end
-		eq(open, 1, "받을 수 있는 것은 하나 — " .. def.name)
-		eq(Q.state(b, 60, def.id), "open", "그것이 줄의 다음 것이다 " .. def.id)
-		expect(Q.accept(b, 60, def.id), "받는다 " .. def.id)
-		for _, other in fit do
-			expect(Q.state(b, 60, other.id) ~= "open", "하는 중에는 줄의 다른 것을 받을 수 없다 " .. other.id)
-		end
-		for k, step in def.steps do
-			b[def.id].c[k] = step.n
-		end
-		expect(Q.complete(b, def.id) ~= nil, "돌려준다 " .. def.id)
-		-- Lv.10까지는 끊기지 않는다: 돌려받은 주민이 다음 것을 준다(첫 퀘스트만 빼고 — 사당 안에서 끝난다)
-		local nextDef = fit[i + 1]
-		if nextDef and i > 1 and nextDef.lv < 10 then
-			eq(nextDef.giver, def.endNpc, ("「%s」을 돌려받는 주민이 「%s」을 준다"):format(def.name, nextDef.name))
-		end
-	end
-	-- Lv.30까지 줄만 따라가도 레벨이 된다(2026-10-15 사용자: "메인퀘스트만 따라가도 30이 찍힐정도로" — 전에는 Lv.10까지): 퀘스트의 경험치 + 퀘스트가 시키는 사냥(가장 낮은 경험치로)
-	local have, lv = N.xpNeed(1), 2 -- 튜토리얼 「달빛 꿈」에서 Lv.2가 되어 사당에서 깬다(2026-10-14 — 공방 questplay.js의 LINE_START)
-	local function levelOf(xp: number): number
-		local L = 1
-		while xp >= N.xpNeed(L) do
-			xp -= N.xpNeed(L)
-			L += 1
-		end
-		return L
-	end
-	for _, def in fit do
-		lv = levelOf(have)
-		if def.lv <= 30 then
-			expect(lv >= def.lv, ("「%s」(Lv.%d)을 받을 때 Lv.%d — 사냥을 더 하지 않아도 된다"):format(def.name, def.lv, lv))
-		end
-		for _, step in def.steps do
-			if step.type ~= "use" then
-				have += step.n / (step.pct / 100) * N.mobXp(1)
-			end
-		end
-		have += def.reward.xp
-		lv = levelOf(have)
-	end
-	expect(lv >= 30, "1지역의 줄을 다 따라가면 Lv.30이 된다(2차 전직) — " .. lv)
-	-- 메인 줄에서 같은 몬스터를 두 번 잡지 않는다(2026-10-15 사용자: "메인퀘스트에서 반복은 없어야합니다")
-	local seenMob = {}
-	for _, def in fit do
-		for _, step in def.steps do
-			if step.mob then
-				expect(seenMob[step.mob] == nil, ("줄에서 %s를 두 번 잡지 않는다 — %s · %s"):format(step.mob, tostring(seenMob[step.mob]), def.name))
-				seenMob[step.mob] = def.name
-			end
-		end
-	end
-	-- 줄에서 뺀 것은 받을 수 없다(이름표는 그대로 — 저장이 다른 퀘스트로 밀리지 않게)
-	for _, id in { "r1s1", "r1s2", "r1s4", "r1s5", "r1s8", "r1s9" } do
-		local def = Q.def(id)
-		expect(def ~= nil and not def.playable and not def.line, "줄에서 뺀 퀘스트 " .. id)
-		eq(Q.state({ r1m1 = { done = true, c = {} } }, 60, id), "locked", "뺀 퀘스트는 받을 수 없다 " .. id)
-	end
-	-- 첫머리의 퀘스트가 귀환 주문서를 준다(사용자: "완전 초반부 퀘스트에서 마을귀환주문서를 뿌려야합니다")
-	expect(Q.def("r1m1").reward.scrolls >= 1, "첫 퀘스트의 보상에 귀환 주문서가 있다")
-end
--- 2지역: 첫 메인은 도시의 「성문 앞의 견습 기사」(cq03 — 2026-10-24부터 메인)를 끝내야 열린다(전에는 레벨만 되면 — 사용자 2026-10-24 "메인 도시로 오면 메인스토리가 끝나잖아 이어지는 메인스토리 쭉 만들어") · 그 뒤는 앞 메인을 끝내야 열린다
-do
-	local b = {}
-	eq(Q.state(b, 29, "r2m1"), "locked", "2지역의 첫 메인은 Lv.30부터")
-	eq(Q.state(b, 30, "r2m1"), "locked", "도시의 「성문 앞의 견습 기사」를 끝내기 전에는 받지 못한다")
-	eq(Q.def("cq03").kind, "main", "「성문 앞의 견습 기사」는 메인이다")
-	eq(Q.def("r2m1").after, "cq03", "2편의 첫 메인은 「성문 앞의 견습 기사」 뒤")
-	eq(Q.def("r3m1").after, "r2m9", "3편의 첫 메인은 2편의 마지막 메인 뒤")
-	eq(Q.def("r4m1").after, "r3m9", "4편의 첫 메인은 3편의 마지막 메인(분화구의 깃발) 뒤")
-	-- 메인은 보스와 싸우지 않는다(사용자 2026-10-24 "메인퀘스트에 보스가 연관되는게 아니야 메인퀘스트는 그냥 쭉 이야기가 진행되는거야") — 2~4편의 메인 스물일곱은 모두 할 수 있고, 보스를 잡는 할 일이 없다
-	for _, r in { "r2", "r3", "r4" } do
-		for k = 1, 9 do
-			local id = r .. "m" .. k
-			local def = Q.def(id)
-			expect(def ~= nil and def.playable, "메인을 할 수 있다 " .. id)
-			for _, st in (def and def.steps or {}) do
-				local mob = st.mob and COMBAT.mobs[st.mob]
-				expect(not (mob and mob.boss), "메인에 보스 싸움이 없다 " .. id .. " " .. tostring(st.mob))
-			end
-		end
-	end
-	eq(Q.def("r3m9").name, "분화구의 깃발", "3편의 끝 = 분화구의 깃발(↑ 찾기)")
-	eq(Q.def("r4m8").name, "열린 성문", "4편 여덟째 = 열린 성문(↑ 빗장 풀기)")
-	eq(Q.def("r4m9").name, "봉인의 문", "4편 아홉째 = 봉인의 문(↑ 살피기)")
-	b.cq03 = { done = true, c = {} }
-	eq(Q.state(b, 30, "r2m1"), "open", "「성문 앞의 견습 기사」를 끝내면 Lv.30에 받는다")
-	eq(Q.state(b, 40, "r2m2"), "locked", "2지역도 앞 메인을 끝내야 다음이 열린다")
-	expect(Q.accept(b, 30, "r2m1"), "「수정 숲으로」를 받는다")
-	eq(Q.state(b, 30, "r2m1"), "ready", "할 일이 없는 메인은 받자마자 돌려줄 수 있다(하늬에게 말을 건다)")
-	eq(Q.def("r2m1").giver, "squire", "하늬가 준다(뱃사공은 역할 주민이라 퀘스트를 주지 않는다 — 2026-10-11)")
-	eq(Q.def("r2m1").endNpc, "squire", "하늬에게 돌려준다")
-	expect(Q.complete(b, "r2m1") ~= nil, "돌려준다")
-	eq(Q.state(b, 31, "r2m2"), "open", "다음 메인이 열린다")
-	eq(Q.state(b, 60, "r2m7"), "locked", "앞 메인을 끝내지 않은 메인은 받을 수 없다")
-end
--- 주민은 제가 선 지역의 퀘스트만 준다(2026-10-10): 여러 맵에 서는 샛별은 1지역에서는 「마을 밖의 그림자」를, 3지역에서는 「땅속으로」를 준다 — 돌려받는 것은 어디서든
-do
-	local b = {}
-	local function has(list, id)
-		return table.find(list, id) ~= nil
-	end
-	for _, def in D.list do
-		expect(def.region == string.sub(def.id, 1, 2) or def.kind == "job" or (def.city and (def.region == false or def.region == "r1" or def.region == "r2" or (string.match(def.id, "^wq") ~= nil and (def.region == "r3" or def.region == "r4" or def.region == "r5")))), "퀘스트의 지역 " .. def.id) -- 2편의 퀘스트: 도시(false) · 반달 나루(r2) · 주간 보스의 퀘스트(wq — 주는 사람이 선 지역)
-	end
-	for key, scene in SCENES.scenes do
-		expect(scene.region == false or scene.region == "r1" or scene.region == "r2" or scene.region == "r3" or scene.region == "r4" or scene.region == "r5" or scene.region == "r6" or scene.region == "r7", "장면의 지역 " .. key) -- (r7 — 태엽 고원 2026-11-21) -- (r6 — 백석 도성 2026-11-14) -- (r5 — 윤슬 호수: 2026-11-12 전에는 지역 없음으로 내보내져 호수 주민이 퀘스트를 주지 못했다)
-	end
-	eq(SCENES.scenes.town.region, "r1", "마을은 1지역")
-	eq(SCENES.scenes.port.region, "r3", "등불 포구는 3지역의 들머리")
-	b.r1m1 = { done = true, c = {} } -- (줄의 앞의 것 — 첫 기술 — 을 끝냈다)
-	b.r2m9 = { done = true, c = {} } -- (3편의 첫 메인은 2편의 마지막 메인 뒤 — 2026-10-24)
-	expect(has(Q.atNpc(b, 60, "guide", "r1").offer, "r1m2"), "1지역의 샛별은 마을 밖의 그림자를 준다")
-	expect(not has(Q.atNpc(b, 60, "guide", "r3").offer, "r1m2"), "3지역의 샛별은 1지역의 퀘스트를 주지 않는다")
-	expect(has(Q.atNpc(b, 60, "guide", "r3").offer, "r3m1"), "3지역의 샛별은 땅속으로를 준다")
-	expect(not has(Q.atNpc(b, 60, "guide", "r1").offer, "r3m1"), "1지역의 샛별은 3지역의 메인을 주지 않는다")
-	eq(Q.mark(b, 60, "guide", "r2"), nil, "2지역의 샛별에게는 줄 것이 없다")
-	eq(Q.mark(b, 60, "guide", "r3"), "!", "3지역의 샛별은 「!」")
-	expect(Q.accept(b, 60, "r3m1"), "땅속으로를 받는다")
-	b.r3m1.c[1] = 12
-	expect(has(Q.atNpc(b, 60, "guide", "r1").ready, "r3m1"), "돌려주는 것은 어느 지역의 샛별에게나")
-end
-
--- ---- 2) 받기와 차례 ----
-local book = {}
-eq(Q.state(book, 1, "r1m1"), "open", "첫 메인은 받을 수 있다")
-eq(Q.state(book, 1, "r1m2"), "locked", "앞 메인을 끝내야 다음이 열린다")
-eq(Q.state(book, 3, "r1m2"), "locked", "레벨이 돼도 줄의 앞의 것(첫 기술)을 끝내야 열린다")
-eq(Q.state(book, 30, "r1m4"), "locked", "맵이 없는 퀘스트는 받을 수 없다")
--- 저절로 받는 퀘스트는 없다(사용자 2026-10-11: "퀘스트를 부여해주는 npc 랑 말을하고 퀘스트를 수락해야 퀘스트가 수락되고") — 첫 메인도 사제에게 말을 걸어 받는다
-for _, def in Q.list do
-	expect(not def.auto, "저절로 받는 퀘스트가 아니다 " .. def.id)
-end
-eq(#Q.start(book, 1), 0, "Q.start는 아무것도 받지 않는다")
-eq(Q.state(book, 1, "r1m1"), "open", "받기 전이다")
-eq(Q.mark(book, 1, "master"), "!", "사제의 머리 위에 !")
-expect(Q.isNew(book, 1), "받기 전에도 새 캐릭터다(기술이 잠겨 있다)")
-expect(Q.accept(book, 1, "r1m1"), "사제에게서 첫 메인을 받는다")
-eq(Q.state(book, 1, "r1m1"), "ready", "첫 메인은 할 일이 없어 받자마자 돌려줄 수 있다")
-expect(Q.isNew(book, 1), "받은 뒤에도 끝내기 전에는 새 캐릭터다")
-local ok, why = Q.accept(book, 1, "r1m1")
-expect(not ok and why == "이미 받은 퀘스트다", "두 번 받지 못한다")
-ok, why = Q.accept(book, 9, "r1m2")
-expect(not ok and why == "아직 받을 수 없다", "앞 것을 끝내기 전에는 못 받는다")
-ok, why = Q.accept({ r1m1 = { done = true, c = {} } }, 2, "r1m2")
-expect(not ok and string.find(why, "Lv.3") ~= nil, "레벨이 모자라면 까닭을 알린다(마을 밖의 그림자 Lv.3)")
-eq(Q.accept(book, 1, "nothing"), nil, "없는 퀘스트")
-eq(Q.accept(book, 1, 42), nil, "id가 글이 아니다")
--- 주민 머리 위의 표시
-eq(Q.mark(book, 1, "master"), "?", "돌려줄 것이 있으면 ?")
-eq(Q.mark(book, 1, "guide"), nil, "아직 줄 것이 없다")
-local reward = Q.complete(book, "r1m1")
-expect(reward ~= nil and reward.xp > 0, "첫 메인을 돌려준다")
-eq(Q.state(book, 1, "r1m1"), "done", "끝냈다")
-eq(Q.complete(book, "r1m1"), nil, "두 번 돌려주지 못한다")
-eq(Q.mark(book, 1, "master"), nil, "돌려준 뒤에는 표시가 없다")
-eq(Q.mark(book, 2, "guide"), nil, "레벨이 모자라면 아직 표시가 없다(마을 밖의 그림자 Lv.3)")
-eq(Q.mark(book, 3, "guide"), "!", "줄의 다음 것(마을 밖의 그림자)을 주는 주민에게 !")
-eq(Q.state(book, 3, "r1m2"), "open", "앞의 것을 끝내고 레벨이 되면 받을 수 있다")
-local at = Q.atNpc(book, 3, "guide")
-eq(#at.offer, 1, "샛별이 줄 퀘스트 하나")
-at = Q.atNpc(book, 60, "guide", "r1")
-eq(#at.offer, 1, "레벨이 높아도 한 번에 하나만 준다(퀘스트는 한 줄이다)")
-
--- ---- 3) 잡기 ----
-expect(Q.accept(book, 3, "r1m2"), "마을 밖의 그림자를 받는다")
-eq(Q.state(book, 1, "r1m2"), "active", "하는 중")
-eq(Q.mark(book, 1, "guide"), nil, "하는 중에는 표시가 없다")
-eq(#Q.atNpc(book, 1, "elder").wait, 1, "하는 중인 것을 안다(돌려받는 주민 — 촌장)")
-local rng = Random.new(5)
--- 퀘스트마다의 맵과 졸개(자료가 바뀌어도 테스트가 따라가게 자료에서 읽는다)
-local M2, M3 = Q.def("r1m2"), Q.def("r1m3")
--- 졸개 한 마리를 잡고, 떨어진 퀘스트의 물건을 모두 줍는다. 바뀐 퀘스트들의 id를 돌려준다.
---  잡는 일은 잡는 순간 오르고(Q.onKill), 모으는 물건은 땅에 떨어진 것(Q.drops)을 주우면 가방에 들어가며 가방에 든 수가 곧 숫자다(Q.sync) — 사용자 2026-10-07 · 10-08.
---  여기서는 가방 없이 책만 본다: 주운 수를 책마다 따로 세어 두고 그것으로 맞춘다
-local looted = {} -- [책] = { [아이템] = 주운 수 }
-local function kill(b, def, r)
-	local mob, scene = def.steps[1].mob, def.scene
-	local changed = Q.onKill(b, mob, scene)
-	looted[b] = looted[b] or {}
-	for _, d in Q.drops(b, mob, scene, r or rng) do
-		looted[b][d.goods] = (looted[b][d.goods] or 0) + 1
-		table.insert(changed, d.quest)
-	end
-	Q.sync(b, function(item)
-		return looted[b][item] or 0
+	local LOOP = { "s:axe", "s:spin", "pick", "s:axe", "s:slam" }
+	local ROUTE = { 1, 2, 3, 4, 3, 2 }
+	local nextAct, nextMove, nextKill, ia, im = 0, 0, 0, 0, 0
+	local st, now = run(20 * 60, 7, function(t, rng)
+		local e = nil
+		if t >= nextAct then
+			ia = ia % #LOOP + 1
+			e = { act = LOOP[ia] }
+			nextAct = t + 0.8 + rng:NextNumber(-0.02, 0.02)
+		end
+		if t >= nextMove then
+			im = im % #ROUTE + 1
+			e = e or {}
+			e.cell = ROUTE[im]
+			nextMove = t + 0.67 + rng:NextNumber(-0.02, 0.02)
+		end
+		if t >= nextKill then
+			e = e or {}
+			e.kill = true
+			nextKill = t + 3
+		end
+		return e
 	end)
-	return changed
-end
-eq(#Q.onKill(book, "archer", M2.scene, rng), 0, "다른 졸개는 세지 않는다")
--- 어느 맵에서 잡든 그 몬스터면 센다 · 떨어뜨린다(사용자 2026-10-13: "똑같은 몬스터인데 … 달그림자 사냥터  검병한테는 드랍이 안되고 사냥터 깊은곳 검병한테는 드랍이되고  이런식이면 안됩니다")
-do
-	-- 2026-10-14부터 한 몬스터는 한 맵에만 산다(한 맵에 한 종류) — 그래도 떨어뜨리는 규칙은 맵이 아니라 몬스터에 붙는다: 「빈 갑옷」의 검병을 다른 장면에서 잡아도 갑옷 조각이 나온다
-	local any = { r1m2 = { done = false, c = {} }, r1m3 = { done = false, c = {} } }
-	eq(#Q.onKill(any, M2.steps[1].mob, "town"), 1, "다른 맵에서 잡아도 센다")
-	local M3 = Q.def("r1m3")
-	local got = 0
-	for _ = 1, 20 do
-		got += #Q.drops(any, M3.steps[1].mob, "r1c1", Random.new(got + 3)) + #Q.drops(any, M3.steps[1].mob, M3.scene, Random.new(got + 9))
+	local r = Macro.logScore(st, now)
+	expect(r ~= nil, "매크로: 점수가 있다")
+	if r then
+		print(("[MACROLOG] 매크로: 점수 %.2f · 1분 되풀이 %s · 고리 %s · 길 %s"):format(r.score,
+			if r.sim then ("%.3f(±%.3f)"):format(r.sim.mean, r.sim.sd) else "-",
+			if r.loop then ("%.0f%% ±%.1f%% %d바퀴(길이 %d)"):format(r.loop.cover * 100, r.loop.cv * 100, r.loop.laps, r.loop.len) else "-",
+			if r.route then ("%.0f%% ±%.1f%% %d바퀴(길이 %d)"):format(r.route.cover * 100, r.route.cv * 100, r.route.laps, r.route.len) else "-"))
+		expect(r.score >= LG.level.high, ("매크로: 합친 점수 %.2f ≥ %.2f(의심 높음)"):format(r.score, LG.level.high))
+		expect(r.loop ~= nil and r.loop.score > 0.8, "매크로: 같은 고리를 같은 시간에 돈다")
+		expect(r.route ~= nil and r.route.score > 0.8, "매크로: 같은 길을 같은 시간에 돈다")
+		expect(r.sim ~= nil and r.sim.mean > 0.98, "매크로: 1분마다 같은 비율")
 	end
-	expect(M3.scene == "hunt" and M3.steps[1].type == "gather" and got == 40, "갑옷 조각은 달그림자 사냥터의 검병에게서도, 다른 맵의 검병에게서도 나온다 " .. got)
-	-- 이야기의 자리에서만 세는 일(only): 「불타는 마을」의 정예 검병은 사당 지하의 것만
-	local M9 = Q.def("r1m9")
-	local story = { r1m9 = { done = false, c = {} } }
-	expect(M9.steps[1].only == true, "불타는 마을은 그 자리의 것만 센다")
-	eq(#Q.onKill(story, M9.steps[1].mob, "r1c1"), 0, "망루에서 잡은 정예 검병은 세지 않는다")
-	eq(#Q.onKill(story, M9.steps[1].mob, M9.scene), 1, "사당 지하에서 잡으면 센다")
-end
-for i = 1, 4 do
-	eq(#kill(book, M2), 1, "수습 검병을 잡으면 센다 " .. i)
-end
-eq(Q.todo(book, "r1m2", { guide = "샛별" })[1], "수습 검병 4/5", "알리미의 글")
-eq(Q.state(book, 1, "r1m2"), "active", "넷으로는 모자라다")
-eq(Q.complete(book, "r1m2"), nil, "다 하기 전에는 못 돌려준다")
-kill(book, M2)
-eq(Q.state(book, 1, "r1m2"), "ready", "다섯이면 다 됐다")
-eq(#kill(book, M2), 0, "다 찬 뒤에는 더 세지 않는다")
-eq(Q.todo(book, "r1m2", { guide = "샛별", elder = "보름 영감" })[1], "보름 영감에게 간다", "다 되면 돌려받을 주민에게 가라고 적는다(촌장 — 다음 퀘스트를 주는 사람)")
-eq(Q.mark(book, 1, "elder"), "?", "돌려줄 주민에게 ?")
-expect(Q.complete(book, "r1m2") ~= nil, "돌려준다")
-
--- ---- 4) 모으기: 잡을 때마다 확률로 하나 ----
-local b2 = {}
-Q.accept(b2, 5, "r1m1")
-Q.complete(b2, "r1m1")
-Q.accept(b2, 5, "r1m2")
-for _ = 1, 5 do
-	kill(b2, M2)
-end
-Q.complete(b2, "r1m2")
-expect(Q.accept(b2, 5, "r1m3"), "빈 갑옷을 받는다")
-local def3 = Q.def("r1m3")
-local kills = 0
-while Q.state(b2, 5, "r1m3") ~= "ready" and kills < 500 do
-	kill(b2, M3)
-	kills += 1
-end
-eq(Q.state(b2, 5, "r1m3"), "ready", "모으다 보면 다 찬다")
-expect(kills >= def3.steps[1].n and kills <= 60, ("여덟 개를 모으는 데 %d마리(평균 열여섯)"):format(kills))
--- 확률: 만 번 굴려 본다
-local hits, tries = 0, 20000
-for _ = 1, tries do
-	local b = { r1m3 = { done = false, c = {} } }
-	if #kill(b, M3) > 0 then
-		hits += 1
-	end
-end
-expect(math.abs(hits / tries * 100 - def3.steps[1].pct) < 2, ("모으는 물건이 %d%%로 나온다 — %.1f"):format(def3.steps[1].pct, hits / tries * 100))
--- (2026-10-15부터 메인 줄에는 같은 졸개를 잡는 퀘스트가 둘 있지 않다 — 위의 「줄에서 두 번 잡지 않는다」)
-
--- ---- 5) 그만두기 · 하는 중인 것의 차례 ----
-local b4 = { cq03 = { done = true, c = {} } } -- (2편의 첫 메인은 「성문 앞의 견습 기사」 뒤 — 2026-10-24)
-local side2 -- 2지역의 첫 부탁(줄을 아직 짜지 않은 지역 — 메인끼리, 부탁끼리 차례로 열린다)
-for _, def in D.list do
-	if def.kind == "side" and def.playable and def.region == "r2" and not side2 then
-		side2 = def
-	end
-end
-expect(side2 ~= nil and side2.after == false, "2지역의 첫 부탁")
-expect(Q.accept(b4, 60, side2.id) and Q.accept(b4, 60, "r2m1"), "부탁 하나와 메인 하나를 받는다")
-local active = Q.active(b4)
-eq(active[1], "r2m1", "메인이 맨 위")
-eq(active[2], side2.id, "그다음이 부탁")
-eq(#active, 2, "하는 중 둘")
-ok, why = Q.drop(b4, "r2m1")
-expect(not ok and why == "메인 퀘스트는 그만둘 수 없다", "메인은 못 그만둔다")
-expect(Q.drop(b4, side2.id), "주민의 부탁은 그만둘 수 있다")
-eq(Q.state(b4, 60, side2.id), "open", "그만두면 다시 받을 수 있다")
-eq(Q.drop(b4, side2.id), nil, "받지 않은 것은 그만둘 수 없다")
--- 2지역의 부탁은 흩어져 있다(2026-10-16 — 사용자: "퀘스트는 필수 진행이 아니라, 여기저기 흩어져있고"): 레벨이 되면 저마다 열린다 — 앞뒤가 없다
-do
-	local opens = 0
-	for _, def in D.list do
-		if def.kind == "side" and def.region == "r2" and Q.state(b4, 60, def.id) == "open" then
-			opens += 1
-		end
-	end
-	expect(opens > 1, "2지역의 부탁은 레벨이 되면 여럿이 열린다(흩어진 부탁) — " .. opens)
+	eq(Macro.level(st, now), "low", "매크로: 행동 로그가 높아도 확인은 잦아지지 않는다(2026-11-17 사용자 \"정확히 매크로 쓴사람한테만 그 제재가 들어가야하는건데\" — 확인이 잦아지는 것은 확정으로만 · 행동 로그는 관리 창의 차례에만)")
+	expect(Macro.level(st, now, true) ~= "high", "날파리의 셈(noLong)에는 로그를 쓰지 않는다")
+	-- every초 동안은 앞의 셈을 그대로
+	local again = Macro.logScore(st, now + LG.every - 1)
+	expect(again == r, "every초 안에는 다시 셈하지 않는다")
 end
 
--- ---- 6) 캐릭터: 보상 · 저장 ----
-local h = Hero.new(1, "axion")
-eq(Q.state(h.quests, 1, "r1m1"), "open", "새 캐릭터는 첫 메인을 아직 받지 않았다")
-eq(Hero.questDone(h, "r1m1"), nil, "받지 않은 퀘스트는 돌려주지 못한다")
-expect(Q.accept(h.quests, 1, "r1m1"), "사제에게서 받는다")
-local money0, xpNeed = h.money, N.xpNeed(1)
-local got, ups = Hero.questDone(h, "r1m1")
-expect(got ~= nil, "돌려주고 보상을 받는다")
-eq(h.money, money0 + got.money, "달돈")
-expect(ups >= 1 and h.level >= 2, ("경험치 %d로 레벨이 오른다(Lv.1의 필요 %d)"):format(got.xp, xpNeed))
-local none, whyNot = Hero.questDone(h, "r1m1")
-expect(none == nil and whyNot == "이미 끝낸 퀘스트다", "두 번 받지 못한다")
-expect(Q.accept(h.quests, math.max(h.level, 3), "r1m2"), "줄의 다음 것(마을 밖의 그림자)을 받는다")
-h.quests.r1m2 = { done = false, c = { 2 } } -- (저장을 보려고 하는 중인 잡기 퀘스트를 하나 넣어 둔다)
-local Bag17 = req("ReplicatedStorage/shared/lune/sim/bag")
-local pots = Hero.potions(h)
-local back = Hero.unpack(1, Hero.pack(h))
-eq(Q.state(back.quests, back.level, "r1m1"), "done", "끝낸 것이 그대로")
-eq(Q.state(back.quests, back.level, "r1m2"), "active", "하는 중인 것이 그대로")
-eq(back.quests.r1m2.c[1], 2, "센 수가 그대로")
--- 물약 보상
--- 모으는 물건은 가방에 든다(빈 갑옷 — 검병의 갑옷 조각): 모자라면 돌려주지 못하고, 돌려주면 모은 만큼 빠진다
+-- ② 보통 사람: 스킬 셋 · 줍기 · 물약을 섞어 0.4 ~ 1.8초마다 · 열 칸 사이를 0.3 ~ 2초마다 이리저리 · 2 ~ 5초마다 처치
 do
-	h.quests.r1m2 = { done = true, c = { 5 } }
-	h.level = math.max(h.level, 4)
-	h.quests.r1m3 = { done = false, c = {} }
-	local def3h = Q.def("r1m3")
-	local item, need = def3h.steps[1].item, def3h.steps[1].n
-	Bag17.give(h, item, need - 1)
-	expect(Hero.syncQuests(h) and h.quests.r1m3.c[1] == need - 1, "가방에 든 수가 숫자다")
-	local no, whyNo = Hero.questDone(h, "r1m3")
-	expect(no == nil and whyNo == "아직 다 하지 못했다", "하나 모자라면 돌려주지 못한다")
-	Bag17.give(h, item, 3)
-	Hero.syncQuests(h)
-	eq(h.quests.r1m3.c[1], need, "모을 수까지만 센다")
-	expect(Hero.questDone(h, "r1m3") ~= nil, "다 모으면 돌려준다")
-	eq(Bag17.count(h, item), 2, "모은 만큼 가방에서 빠진다(남는 것은 그대로)")
-end
--- 보상의 물약(마을 밖의 그림자 — 2026-10-15에 등불 심지의 물약을 이어받았다): 소비 칸이 가득 차면 돌려주지 못한다(아무것도 잃지 않는다)
-do
-	local hp = Hero.new(3, "riven")
-	hp.level = 3
-	hp.quests.r1m1 = { done = true, c = {} }
-	hp.quests.r1m2 = { done = false, c = { Q.def("r1m2").steps[1].n } }
-	local pots2 = Hero.potions(hp)
-	local keep = table.clone(hp.use)
-	for i = 1, Bag17.size(hp) do
-		hp.use[i] = { item = "potion4", n = 200 }
-	end
-	local full, whyFull = Hero.questDone(hp, "r1m2")
-	expect(full == nil and whyFull == "가방의 소비 칸이 모자란다" and not hp.quests.r1m2.done, "소비 칸이 가득 차면 돌려주지 못한다")
-	hp.use = keep
-	local r2 = Hero.questDone(hp, "r1m2")
-	expect(r2 ~= nil and r2.potions > 0 and Hero.potions(hp) == pots2 + r2.potions, "물약을 받는다(가방의 소비 탭)")
-end
--- 그만두면 모으던 물건도 사라진다
-do
-	-- (그만둘 수 있는 것은 주민의 부탁뿐이다 — 1지역은 모두 줄에 든 메인이라, 물건을 모으는 다른 지역의 부탁으로 본다)
-	local gs
-	for _, def in D.list do
-		if def.kind == "side" and def.playable and def.steps[1] and def.steps[1].type == "gather" and def.steps[1].n >= 4 and not gs then
-			gs = def
+	local KINDS = { "s:axe", "s:axe", "s:axe", "s:spin", "s:spin", "s:slam", "pick", "pick", "potion" }
+	local nextAct, nextMove, nextKill, at = 0, 0, 0, 5
+	local st, now = run(20 * 60, 11, function(t, rng)
+		local e = nil
+		if t >= nextAct then
+			e = { act = KINDS[rng:NextInteger(1, #KINDS)] }
+			nextAct = t + rng:NextNumber(0.4, 1.8)
 		end
+		if t >= nextMove then
+			at = math.clamp(at + (if rng:NextNumber() < 0.5 then -1 else 1) * rng:NextInteger(1, 2), 0, 9)
+			e = e or {}
+			e.cell = at
+			nextMove = t + rng:NextNumber(0.3, 2)
+		end
+		if t >= nextKill then
+			e = e or {}
+			e.kill = true
+			nextKill = t + rng:NextNumber(2, 5)
+		end
+		return e
+	end)
+	local r = Macro.logScore(st, now)
+	if r then
+		print(("[MACROLOG] 사람: 점수 %.2f · 1분 되풀이 %s · 고리 %s · 길 %s"):format(r.score,
+			if r.sim then ("%.3f(±%.3f)"):format(r.sim.mean, r.sim.sd) else "-",
+			if r.loop then ("%.0f%% ±%.1f%%"):format(r.loop.cover * 100, r.loop.cv * 100) else "-",
+			if r.route then ("%.0f%% ±%.1f%%"):format(r.route.cover * 100, r.route.cv * 100) else "-"))
 	end
-	expect(gs ~= nil, "물건을 모으는 부탁이 있다")
-	local hd = Hero.new(7, "mooni")
-	hd.level = 60
-	hd.quests[gs.id] = { done = false, c = {} }
-	local item = gs.steps[1].item
-	Bag17.give(hd, item, 4)
-	Hero.syncQuests(hd)
-	eq(hd.quests[gs.id].c[1], 4, "넷을 모았다")
-	expect(Hero.questDrop(hd, gs.id), "그만둔다")
-	eq(Bag17.count(hd, item), 0, "그만두면 모으던 물건도 사라진다")
-	eq(Hero.questDrop(hd, gs.id), nil, "하는 중이 아니면 그만둘 수 없다")
-	hd.quests.r1m2 = { done = false, c = {} }
-	eq(Hero.questDrop(hd, "r1m2"), nil, "줄에 든 퀘스트(마을 밖의 그림자)는 메인이라 그만둘 수 없다")
-	eq(Hero.questDrop(hd, "r1m1"), nil, "메인은 그만둘 수 없다")
+	expect(r == nil or r.score < LG.level.mid, ("사람: 로그로는 의심하지 않는다(점수 %.2f < %.2f)"):format(r and r.score or 0, LG.level.mid))
 end
--- 줄에서 뺀 퀘스트(2026-10-15)를 하는 중이던 저장: 읽을 때 지운다(끝낼 수도 돌려줄 주민도 없다) — 끝낸 것은 남긴다. 길찾기가 주민을 찾다 멈추지 않는다
-do
-	local saved = Q.pack({ r1m1 = { done = true, c = {} }, r1s1 = { done = false, c = { 2 } }, r1s2 = { done = true, c = {} }, r1m2 = { done = false, c = { 1 } } })
-	local back = Q.unpack(saved)
-	eq(back.r1s1, nil, "하는 중이던 뺀 퀘스트는 지운다(등불 심지)")
-	expect(back.r1s2 ~= nil and back.r1s2.done, "끝낸 뺀 퀘스트는 남긴다(낡은 달력)")
-	expect(back.r1m2 ~= nil and back.r1m2.c[1] == 1, "줄의 퀘스트는 그대로")
-	eq(Q.endScene(Q.def("r1s1")), nil, "주민이 없는 퀘스트의 장면은 nil(오류가 아니다)")
-	eq(Q.giverScene(Q.def("r1s1")), nil, "주는 주민이 없어도 nil")
-end
--- 퀘스트가 생기기 전의 저장 · 깨진 저장
-local old = Hero.pack(Hero.new(2, "riven"))
-old.quests = nil
-eq(Q.state(Hero.unpack(2, old).quests, 1, "r1m1"), "open", "옛 저장의 캐릭터도 첫 메인을 사제에게 받을 수 있다")
-local bad = Hero.pack(h)
-bad.quests = { r1m2 = { d = 0, c = { 99, 5 } }, ghost = { d = 1, c = {} }, r1m3 = "x", r1m1 = { d = 1, c = "y" } }
-local fixed = Hero.unpack(1, bad)
-eq(fixed.quests.r1m2.c[1], 5, "넘치는 수는 필요한 만큼으로")
-eq(fixed.quests.ghost, nil, "모르는 퀘스트는 버린다")
-eq(fixed.quests.r1m3, nil, "꼴이 이상한 것은 버린다")
-eq(Q.state(fixed.quests, 5, "r1m1"), "done", "끝낸 표시는 살린다")
--- 화면에 보내는 꼴: 수의 표에 빈 데가 없다
-local v = Q.view({ r1m2 = { done = false, c = {} }, r1m1 = { done = true, c = {} } })
-eq(v.r1m2.c[1], 0, "안 센 것은 0으로 채운다")
-eq(#v.r1m1.c, 0, "할 일이 없는 퀘스트")
 
--- ---- 9) 모으는 물건은 땅에 떨어지고, 주워야 오른다 ----
---  사용자 2026-10-07: "퀘스트 아이템이나 , 기타아이템들은 왜 드롭도되지않고 그림도없고 그냥 텍스트로만 오르나요?"
+-- ③ 한자리에서 한 키만(사람 — 0.6 ~ 1.0초마다 · 움직이지 않는다): 1분은 비슷하지만 고리(서로 다른 행동 셋)도 길도 없다 → 「의심 높음」까지는 아니다
 do
-	local KIT9 = req("ReplicatedStorage/shared/lune/data/kit.generated")
-	local gathers = 0
-	for _, def in D.list do
-		for _, step in def.steps do
-			if step.type == "gather" then
-				gathers += 1
-				expect(typeof(step.icon) == "string" and KIT9.parts.icons.icons[step.icon] ~= nil, ("모으는 물건마다 제 그림이 있다: %s(%s)"):format(step.name, tostring(step.icon)))
-			else
-				eq(step.icon, false, "잡는 일에는 물건의 그림이 없다 " .. def.id)
-			end
+	local nextAct, nextKill, moved = 0, 0, false
+	local st, now = run(20 * 60, 23, function(t, rng)
+		local e = nil
+		if t >= nextAct then
+			e = { act = "s:axe" }
+			nextAct = t + rng:NextNumber(0.6, 1.0)
+		end
+		if not moved then
+			moved = true
+			e = e or {}
+			e.cell = 3
+		end
+		if t >= nextKill then
+			e = e or {}
+			e.kill = true
+			nextKill = t + rng:NextNumber(2, 4)
+		end
+		return e
+	end)
+	local r = Macro.logScore(st, now)
+	if r then
+		print(("[MACROLOG] 한 키만: 점수 %.2f · 1분 되풀이 %s"):format(r.score, if r.sim then ("%.3f(±%.3f)"):format(r.sim.mean, r.sim.sd) else "-"))
+	end
+	expect(r == nil or r.score < LG.level.high, ("한 키만: 로그로는 「의심 높음」까지 가지 않는다(점수 %.2f < %.2f)"):format(r and r.score or 0, LG.level.high))
+	expect(r == nil or r.loop == nil or r.loop.score == 0, "한 키만: 같은 고리는 없다(서로 다른 행동 셋 이상만 고리)")
+end
+
+-- ④ 행동이 없으면 점수도 없다 · 10분이 안 되면 1분 되풀이는 아직 보지 않는다
+do
+	local st = Macro.new(T0, nil)
+	eq(Macro.logScore(st, T0 + 60), nil, "행동이 없으면 nil")
+	for i = 0, 5 * 60 do
+		Macro.act(st, "s:axe", i, T0 + i)
+		if i % 3 == 0 then
+			Macro.onKill(st, T0 + i)
 		end
 	end
-	expect(gathers >= 3, "모으는 퀘스트가 있다")
-	local def = Q.def("r1m3")
-	local step = def.steps[1]
-	local book = { r1m3 = { done = false, c = {} } }
-	-- 잡기만 해서는 오르지 않는다
-	for _ = 1, 200 do
-		eq(#Q.onKill(book, step.mob, def.scene), 0, "모으는 퀘스트는 잡는 것만으로 오르지 않는다")
+	local r = Macro.logScore(st, T0 + 5 * 60 + 1)
+	expect(r ~= nil and r.sim == nil, "사냥한 1분이 minuteMin개 안 되면 1분 되풀이는 아직(nil)")
+end
+
+-- ⑤ 계정마다의 매크로 기록 · 종합 점수 · 경고(2026-11-09 사용자: "계정마다 종속된 로그기록이랑 점수를 내가 계속 볼수있어야해 초기화되는게아니라 … 미끼 … 비율로 따져서 점수하고 …
+--  심각한 유저의 경우 채팅창에 경고 주고 개선되는지도 파악할수있어야해") — sim/macro.luau Macro.minute · baitResult · total · warnDue · warnEffect · recordView · pack/unpack
+do
+	local RC = D.record
+	expect(RC ~= nil and RC.grade.watch < RC.grade.problem and RC.grade.problem < RC.grade.severe, "설계의 record(등급 셋)")
+	local DAY0 = os.time({ year = 2026, month = 11, day = 1, hour = 3 }) -- (KST 정오쯤)
+	-- 매크로처럼: 이레 동안 날마다 3시간 · 로그 점수 0.9 · 룬의 저주를 두고 · 미끼를 모두 놓친다 · 확인을 놓친다
+	local st = Macro.new(DAY0, nil)
+	for day = 0, 6 do
+		local base = DAY0 + day * 86400
+		for i = 0, 179 do
+			Macro.minute(st, base + i * 60, 0.9, 1.0, "hunt", { loop = { seq = "s:ax_slam|pick|hop", lap = 4, laps = 40, cv = 1, cover = 99 } })
+		end
+		Macro.endEp(st)
+		for _ = 1, 3 do
+			Macro.baitResult(st, false, base + 3600)
+		end
+		Macro.note(st, "ci", 1, base + 7200)
+		Macro.note(st, "cf", 1, base + 7260)
+		-- 키를 한 프레임도 안 되게 누른다(프로그램 — 2026-11-13 손의 기록). 행동 · 룬만으로는 하루 73(문제)까지: 2026-11-13부터 행동의 무게 0.45(사람도 되풀이해 사냥한다)
+		Macro.note(st, "kt", 400, base + 7300)
+		Macro.note(st, "kz", 380, base + 7300)
+		Macro.note(st, "it", 400, base + 7300) -- 누르는 간격도 같다(2026-11-17: 한 프레임 키만으로는 점수에 들지 않는다 — 같은 주기 · 고른 빠르기가 함께여야)
+		Macro.note(st, "ir", 396, base + 7300)
 	end
-	eq(book.r1m3.c[1] or 0, 0, "줍기 전에는 0개")
-	-- 떨어진 것: 그 퀘스트 · 그 일 · 물건의 이름과 그림
-	local r9 = Random.new(11)
-	local seen = nil
-	for _ = 1, 100 do
-		for _, d in Q.drops(book, step.mob, def.scene, r9) do
-			seen = d
+	local now = DAY0 + 6 * 86400 + 4 * 3600
+	local t = Macro.total(st.saved, now)
+	print(("[MACROLOG] 매크로의 계정: 종합 %d(%s) · 행동 %.2f · 미끼 %.2f · 확인 %.2f · 룬 %.2f"):format(t.score, t.grade, t.parts.behave, t.parts.bait, t.parts.check, t.parts.rune))
+	eq(t.grade, "severe", "매크로처럼 쓴 계정 = 심각")
+	expect(t.parts.bait == 1 and t.baitN == 21 and t.baitMiss == 21, "미끼 21번을 모두 놓쳤다 → 미끼 점수 1(비율)")
+	eq(#st.saved.eps, 7, "날마다 한 구간(의심 구간 — 언제 · 어디서 · 어떻게)")
+	local e1 = st.saved.eps[1]
+	expect(e1.t0 == DAY0 and e1.t1 == DAY0 + 179 * 60 and e1.map == "hunt" and e1.peak == 90 and e1.how and e1.how.loop.seq == "s:ax_slam|pick|hop", "구간: 처음 · 끝 · 맵 · 최고 점수 · 되풀이한 고리")
+	local d0 = st.saved.days[Macro.dayKey(DAY0)]
+	expect(d0 and d0.m == 180 and math.abs(d0.ls - 162) < 0.01 and d0.rc == 180 and d0.bm == 3 and d0.ci == 1 and d0.cf == 1, "그날의 합(사냥 180분 · 로그 합 · 룬을 두고 180분 · 미끼 놓침 3 · 확인 받음/놓침)")
+	-- 계정에 남는다(저장 → 다시 읽기)
+	local back = Macro.unpack(Macro.pack(st.saved))
+	local t2 = Macro.total(back, now)
+	expect(t2.score == t.score and #back.eps == 7 and back.br == st.saved.br, "저장했다 다시 읽어도 같은 기록 · 같은 점수(초기화되지 않는다)")
+	-- 경고: 심각 · 그날 사냥 30분 넘게 · 하루에 한 번
+	st.total = t
+	-- 2026-11-16: 벌(자동 경고 · 의심 높음)은 확정(문제가 떠 있는데도 기계처럼 눌렀다)이 둘일 때만 — 통계만으로는 「심각」이어도 없다
+	expect(not Macro.warnDue(st, now) and Macro.level(st, now) ~= "high", "심각이어도 확정이 없으면 자동 경고 · 의심 높음이 없다")
+	st.saved.sure = { { t = now - 7200, k = "miss", n = 48, span = 40, why = "period", it = 45, ir = 45, f = 167 }, { t = now - 3600, k = "miss", n = 48, span = 40, why = "period", it = 45, ir = 45, f = 167 } }
+	t = Macro.total(st.saved, now)
+	st.total = t
+	expect(Macro.warnDue(st, now), "심각 · 확정 둘 · 그날 사냥 → 경고할 때")
+	Macro.warned(st, now, "auto")
+	expect(not Macro.warnDue(st, now + 3600), "경고한 뒤 하루 안에는 다시 하지 않는다")
+	eq(Macro.level(st, now), "high", "심각한 계정 = 매크로 확인을 「의심 높음」만큼 자주")
+	eq(Macro.level(st, now, true), "low", "날파리의 셈(noLong)에는 종합 점수를 쓰지 않는다")
+	-- 개선되었나: 경고 뒤 이레는 사람처럼(로그 점수 0.05 · 미끼를 모두 줍는다 · 룬을 푼다)
+	for day = 1, 7 do
+		local base = now + day * 86400
+		for i = 0, 59 do
+			Macro.minute(st, base + i * 60, 0.05, 0, "hunt", nil)
+		end
+		for _ = 1, 3 do
+			Macro.baitResult(st, true, base + 1800)
 		end
 	end
-	expect(seen ~= nil and seen.quest == "r1m3" and seen.step == 1 and seen.name == step.name and seen.icon == step.icon, "떨어진 물건이 그 퀘스트의 것이다")
-	eq(#Q.drops(book, "archer", def.scene, r9), 0, "다른 졸개에게서는 떨어지지 않는다")
-	eq(#Q.drops(book, step.mob, "town", r9), 1, "어느 맵에서 잡든 그 몬스터면 떨어뜨린다(맵으로 가리지 않는다 — 사용자 2026-10-13)")
-	eq(#Q.drops({}, step.mob, def.scene, r9), 0, "받지 않은 퀘스트의 물건은 떨어지지 않는다")
-	expect(seen.goods == step.item and typeof(step.item) == "string", "떨어진 물건은 가방에 들어갈 아이템의 이름표를 갖고 있다")
-	-- 가방에 든 수가 곧 숫자다(Q.sync): 하나씩 오르고, 모을 수를 넘지 않는다(다 모으면 더 떨어지지도 않는다)
-	local have = 0
-	local function count(item)
-		return if item == step.item then have else 0
-	end
-	expect(not Q.sync(book, count), "가진 것이 없으면 바뀌는 것도 없다")
-	for i = 1, step.n do
-		have = i
-		expect(Q.sync(book, count), "가방에 들어오면 오른다 " .. i)
-		eq(book.r1m3.c[1], i, "하나씩 오른다")
-	end
-	have = step.n + 5
-	expect(not Q.sync(book, count), "모을 수를 넘게 가져도 숫자는 그대로다")
-	eq(book.r1m3.c[1], step.n, "모을 수를 넘지 않는다")
-	for _ = 1, 50 do
-		eq(#Q.drops(book, step.mob, def.scene, r9), 0, "다 모은 뒤에는 떨어지지 않는다")
-	end
-	-- 버려서 줄면 숫자도 준다(가방이 참이다) · 끝낸 퀘스트는 건드리지 않는다
-	have = 2
-	expect(Q.sync(book, count) and book.r1m3.c[1] == 2 and not Q.isReady(book, "r1m3"), "가진 수가 줄면 숫자도 준다")
-	have = step.n
-	Q.sync(book, count)
-	expect(Q.isReady(book, "r1m3"), "다시 다 모았다")
-	local doneBook = { r1m3 = { done = true, c = { step.n } } }
-	have = 0
-	expect(not Q.sync(doneBook, count) and doneBook.r1m3.c[1] == step.n, "끝낸 퀘스트의 숫자는 가방을 따라 줄지 않는다")
-	-- 돌려줄 때 가져가는 것 · 그 물건을 모으는 퀘스트가 있는가
-	local takes = Q.takes("r1m3")
-	expect(#takes == 1 and takes[1].item == step.item and takes[1].n == step.n, "돌려줄 때 모은 만큼 가져간다")
-	eq(#Q.takes("r1m2"), 0, "잡는 퀘스트는 가져가는 것이 없다")
-	eq(#Q.takes("no_such"), 0, "없는 퀘스트")
-	expect(Q.wants(book, step.item) and not Q.wants(book, step.item, "r1m3") and not Q.wants(doneBook, step.item) and not Q.wants({}, step.item), "그 물건을 모으는 중인 퀘스트가 있는가")
-	-- 모으는 물건마다 아이템 목록(GOODS)에 있다: 기타 탭 · 같은 이름과 그림 · 그 퀘스트
-	local ItemsQ = req("ReplicatedStorage/shared/lune/sim/items")
-	for _, d in Q.list do
-		for _, st in d.steps do
-			if st.type == "gather" then
-				local g = ItemsQ.goods(st.item)
-				expect(g ~= nil and g.tab == "etc" and g.kind == "quest" and g.name == st.name and g.icon == st.icon, "모으는 물건 = 기타 아이템: " .. st.name)
-			else
-				eq(st.item, false, "잡는 일에는 아이템이 없다 " .. d.id)
-			end
+	local later = now + 8 * 86400
+	local before, after = Macro.warnEffect(st.saved, now, later)
+	print(("[MACROLOG] 경고 전 이레 평균 %s → 뒤 이레 평균 %s"):format(tostring(before and math.floor(before)), tostring(after and math.floor(after))))
+	expect(before ~= nil and after ~= nil and before >= RC.grade.severe and after < RC.grade.watch, "경고 전은 심각 · 뒤는 정상(나아졌다)")
+	local v = Macro.recordView(st.saved, later)
+	expect(v.score < RC.grade.watch and #v.days >= 7 and #v.eps >= 1 and #v.warns == 1 and v.warns[1].before ~= nil and v.warns[1].after ~= nil, "관리 창의 기록: 지금 점수 · 날마다 · 구간 · 경고(전 · 뒤)")
+	-- 보통 사람의 계정(로그 0.05 · 미끼를 거의 줍는다 · 확인 통과)
+	local hs = Macro.new(DAY0, nil)
+	for day = 0, 6 do
+		local base = DAY0 + day * 86400
+		for i = 0, 119 do
+			Macro.minute(hs, base + i * 60, 0.05, if i < 10 then 0.5 else 0, "hunt", nil)
 		end
+		Macro.baitResult(hs, true, base + 600)
+		Macro.baitResult(hs, day ~= 3, base + 1200)
+		Macro.note(hs, "ci", 1, base + 3000)
+		Macro.note(hs, "cp", 1, base + 3030)
 	end
+	local ht = Macro.total(hs.saved, now)
+	print(("[MACROLOG] 사람의 계정: 종합 %d(%s)"):format(ht.score, ht.grade))
+	eq(ht.grade, "none", "보통 사람의 계정 = 정상")
+	eq(#hs.saved.eps, 0, "보통 사람에게는 의심 구간이 없다")
+	-- 미끼가 need개보다 적으면 비율을 보지 않는다
+	local fs = Macro.new(DAY0, nil)
+	for _ = 1, D.record.parts.bait.need - 1 do
+		Macro.baitResult(fs, false, DAY0)
+	end
+	eq(Macro.total(fs.saved, DAY0).parts.bait, 0, "미끼가 적으면(need개 미만) 비율을 보지 않는다")
+	expect(#Macro.unpack({ br = "0101abc11" }).br == 6, "꼴이 틀린 기록은 버린다")
 end
 
 end)
-runTest('211_lune_friend', function()
--- 「달의 계승자」 — 친구 · 귓속말(2026-11-27 사용자 "오케이 1,2,3 작업해" ③ — 메이플의 친구 목록 · 귓속말).
---  2026-11-28 다시: 친구 신청 = 닉네임으로(사용자 "친구신청을 띄운다음에 모달에서 닉네임을 입력해서 보내면 상대가 받으면 친구가 되는형식으로해야지 길드원 받는것처럼") ·
---   귓속말이 일반 채팅과 갈리게(사용자 "귓속말이 지금 귓속말이 맞아? 그냥 채팅으로 나오는거같은데").
---  보는 것:
---   ① 셈(shared/lune/sim/friend.luau): 저장된 목록 되살리기(꼴 · 50명) · 넣기 · 지우기 · 가득 · 새로 적기 · 화면의 줄의 차례 · 귓속말 말머리(/ㅈ · /ㄱ도) · 채널 이름 · 신청함의 꼴(7일 · 30개)
---   ② 서버(modules/friend.luau — world.luau의 Friend): 닉네임으로 보내기(앞뒤 빈칸 · 이미 보냄 · 나 · 없는 이름 · 꿈 · 내 계정 · 틈) → 받은 사람의 신청함 · FriendAsk ·
---      수락 → 둘 다의 목록 · 보낸 사람에게 알림 / 다른 서버 · 접속하지 않은 사람(신청함에 남는다 → 답이 오면 목록에) / 들어온 뒤 알림(한 번만) / 거절 → 답 /
---      서로 보내면 친구 / 취소 / 상대의 신청함이 가득 · 접속 표시 · 귓속말 채널 · 지우기(내 목록만) · 가득 · 저장 · 나가면 채널을 걷는다(신청함은 남는다)
---   ③ 받은 신청 상자의 자리 · 채팅의 「귓속말」 탭 · 귓속말의 색(다른 글과 갈린다) · 앞머리
---   ④ 친구 창을 화면 없이 짓고 눌러 본다: 탭 셋 · 받은 신청 「수락」 「거절」 · 보낸 신청 「취소」 · 「친구 신청」 상자(빈 칸 · 안 됨 · 보냄 · 닫기) · 크기 · 자리
-local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-local UI = req("ReplicatedStorage/shared/lune/data/ui.generated")
-local Sim = req("ReplicatedStorage/shared/lune/sim/friend")
-local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-local Tutorial = req("ReplicatedStorage/shared/lune/sim/tutorial")
-local TOWN = SCENES.start
-local MAX = Sim.RULE.max
+runTest('154_lune_macro_jail', function()
+-- 「달의 계승자」 — 매크로 감옥(2026-11-11 사용자: "매크로 점수 너무 높으면 사냥 정지 아무것도 없는 검정방에 가둬버려 처음엔 5분가두고 그다음에 또 높으면 10분가두고").
+--  공방 design/macro.js의 jail · sim/macro.luau(jailDue · jailStart · pack) · server macroGuard.luau(Guard.jail · jailWant) · world.luau(World.jailStep · 들어올 때 · 귀환 주문서)
+--  보는 것: ① 셈 — 점수 80 아래 · 사냥 10분 아래 · 문제가 떠 있으면 가두지 않는다 / 1번째 5분 · 2번째 10분 · 3번째도 10분 / 저장했다 읽어도 같다
+--   ② 서버 — 심각 + 사냥 10분 → 검정 방(그 사람 혼자) · 화면에 알림 · 귀환 주문서가 쓰이지 않는다(줄지 않는다) · 시간이 다 되면 잡혀 온 자리로
+--   ③ 두 번째는 10분 · 관리자 「풀기」로 바로 나온다 · 갇힌 채 나갔다 들어오면 검정 방에서 시작한다
+local Macro = req("ReplicatedStorage/shared/lune/sim/macro")
+local D = Macro.DATA
+local J = D.jail
+eq(J.time[1], 300, "1번째 감옥 = 5분(사용자의 숫자)")
+eq(J.time[2], 600, "2번째 감옥 = 10분(사용자의 숫자)")
 
--- ---- ① 셈 ----
+-- ⓪ 증거(2026-11-14 사용자 "지금 매크로가 아니라 애먼사람만 정지시키고있는데?"): 별똥별을 줍지 않고 룬을 풀지 않는 보통 사람 = 80점 「심각」이지만
+--  증거(확인을 놓친 채 사냥 · 한 프레임도 안 되는 키 누름)가 없으면 감옥 · 의심 높음 · 자동 경고가 없다. 확인을 놓친 채 사냥을 이었으면 있다
 do
-	eq(MAX, 50, "친구는 캐릭터마다 50명")
-	local raw = { c1_1 = { n = "가", c = "riven", l = 30, at = 5 }, bad = { n = "x" }, c2_1 = { n = "", c = "axion" }, c3_1 = { n = "다", c = "?", l = -3, at = 1 }, [7] = { n = "y" } }
-	local list = Sim.clean(raw)
-	expect(list.c1_1 and list.c1_1.n == "가" and list.c1_1.c == "riven" and list.c1_1.l == 30, "꼴이 맞는 것은 그대로")
-	expect(list.bad == nil and list.c2_1 == nil and list[7] == nil, "열쇠 · 이름이 이상한 것은 버린다")
-	expect(list.c3_1 and list.c3_1.c == "axion" and list.c3_1.l == 1, "직업 · 레벨이 이상하면 처음 값")
-	eq(Sim.count(Sim.clean(nil)), 0, "없으면 빈 목록")
-	local many = {}
-	for i = 1, MAX + 7 do
-		many["c" .. i .. "_1"] = { n = "사람" .. i, c = "axion", l = 1, at = i }
+	local now = 10 * 86400
+	local st = Macro.new(now - 3600, nil)
+	st.saved.days[Macro.dayKey(now)] = { m = 60, rc = 60, tt = 1000, ts = 950 } -- (2026-11-16: 미끼 0.15 — 룬 + 폰의 같은 점 터치 하나로 「심각」 · 손의 넷 가운데 하나만으로는 증거가 아니다)
+	st.saved.br = string.rep("0", 20)
+	local t = Macro.total(st.saved, now)
+	expect(t.score >= J.min and t.grade == "severe", ("별똥별 · 룬 · 같은 점 터치만으로 %d점(심각)"):format(t.score))
+	eq(t.proof, false, "증거 없음")
+	st.total = t
+	st.jailHunt = J.hunt
+	expect(not Macro.jailDue(st, now), "증거가 없으면 가두지 않는다")
+	expect(Macro.level(st, now) ~= "high", "증거가 없으면 의심 높음이 아니다(확인은 중간까지)")
+	expect(not Macro.warnDue(st, now), "증거가 없으면 자동 경고도 없다")
+	-- 확인이 떠 있는데도 사냥을 이어 간 놓침 셋(넷 가운데)
+	st.saved.days[Macro.dayKey(now)].ci = 4
+	st.saved.days[Macro.dayKey(now)].cf = 3
+	eq(Macro.total(st.saved, now).proof, false, "확인을 놓친 몫 · 손의 통계만으로는 증거가 아니다(2026-11-16 — 확정만)")
+	st.saved.sure = { { t = now - 3600, k = "miss", n = 48, span = 40, why = "period", it = 45, ir = 45, f = 167 } } -- (1초에 1.2번 · 간격 45개가 모두 같다 · 60프레임 = 손으로는 못 낸다 — 2026-11-30 Macro.sureHard)
+	eq(Macro.total(st.saved, now).proof, false, "확정 한 번으로는 아직")
+	table.insert(st.saved.sure, { t = now - 60, k = "pass", n = 60, span = 50, why = "period", it = 57, ir = 57, f = 167 })
+	local t2 = Macro.total(st.saved, now)
+	eq(t2.proof, true, "확정 둘(문제가 떠 있는데도 기계처럼 눌렀다) = 증거")
+	st.total = t2
+	expect(Macro.jailDue(st, now), "증거가 있고 80점 넘으면 가둔다")
+	eq(Macro.level(st, now), "high", "증거가 있는 심각 = 의심 높음")
+	-- 사람 확인(2026-11-19 사용자: "리퍼 이사람 계속 깜빵 정지당하는데 어떻게 정상플레이가 가능하게할수있는지" — 관리자가 지정): 확정이 둘이어도 감옥 · 자동 경고 · 잦은 확인이 없다
+	do
+		st.saved.jail.n = 3
+		Macro.trust(st, true)
+		local tt = Macro.total(st.saved, now)
+		expect(tt.trust == true and tt.human == true and tt.proof == false, "사람 확인: 사람으로 본다 · 증거로 치지 않는다")
+		local keep = st.total
+		st.total = tt
+		expect(not Macro.jailDue(st, now) and not Macro.warnDue(st, now), "사람 확인: 가두지 않는다 · 자동 경고도 없다")
+		eq(Macro.level(st, now), "low", "사람 확인: 매크로 확인은 누구나처럼(낮음)")
+		eq(st.saved.jail.n, 0, "사람 확인: 감옥에 간 횟수를 지운다")
+		local back = Macro.unpack(Macro.pack(st.saved))
+		expect(back.trust == true and Macro.recordView(back, now).trust == true, "사람 확인은 계정에 남는다 · 관리 창의 기록에 보인다")
+		Macro.trust(st, false)
+		expect(Macro.total(st.saved, now).proof == true and Macro.unpack(Macro.pack(st.saved)).trust == nil, "거두면 전과 같다")
+		st.total = keep
 	end
-	local cut = Sim.clean(many)
-	eq(Sim.count(cut), MAX, "50명을 넘는 저장은 50명까지(먼저 친구가 된 차례)")
-	expect(cut["c1_1"] ~= nil and cut["c" .. (MAX + 1) .. "_1"] == nil, "늦게 된 친구가 잘린다")
-	local l2 = {}
-	expect(Sim.add(l2, "c9_2", { name = "나무", class = "mooni", level = 77 }, 100) == true, "넣는다")
-	local ok, why = Sim.add(l2, "c9_2", { name = "나무", class = "mooni", level = 77 }, 101)
-	expect(ok == nil and why == "have", "같은 사람은 두 번 넣지 않는다")
-	expect(Sim.touch(l2, "c9_2", "나무2", "mooni", 80) == true and l2.c9_2.n == "나무2" and l2.c9_2.l == 80, "새 이름 · 레벨을 적는다(바뀌었다)")
-	expect(Sim.touch(l2, "c9_2", "나무2", "mooni", 80) == false, "같으면 바뀌지 않았다")
-	expect(Sim.remove(l2, "c9_2") and not Sim.remove(l2, "c9_2"), "지운다 · 없는 것은 못 지운다")
-	-- 화면의 줄: 같은 서버 → 다른 서버 → 접속 안 함 · 안에서는 이름
-	local rows = Sim.rows({ c1_1 = { n = "다", c = "axion", l = 1, at = 1 }, c2_1 = { n = "가", c = "axion", l = 1, at = 1 }, c3_1 = { n = "나", c = "axion", l = 1, at = 1 }, c4_1 = { n = "라", c = "axion", l = 1, at = 1 } },
-		{ c1_1 = { on = true, same = false, place = "hunt" }, c3_1 = { on = true, same = true, place = TOWN }, c4_1 = { on = true, same = true, place = false } })
-	eq(table.concat({ rows[1].name, rows[2].name, rows[3].name, rows[4].name }, ","), "나,라,다,가", "같은 서버(나 · 라) → 다른 서버(다) → 접속 안 함(가)")
-	expect(rows[1].whisper and rows[2].whisper and not rows[3].whisper and not rows[4].whisper, "귓속말은 같은 서버의 친구에게만")
-	expect(rows[2].place == false and rows[3].place == "hunt" and rows[4].place == nil, "자리 = 장면 · 알리지 않는 자리 false · 접속 안 함 nil")
-	-- 귓속말 말머리
-	local k, n, b = Sim.parseWhisper("/w 사냥꾼 안녕 친구야")
-	expect(k == "to" and n == "사냥꾼" and b == "안녕 친구야", "「/w 이름 할 말」")
-	k, n, b = Sim.parseWhisper("/귓 Hunter hi")
-	expect(k == "to" and n == "Hunter" and b == "hi", "「/귓 이름 할 말」")
-	k, n, b = Sim.parseWhisper("/W 사냥꾼")
-	expect(k == "to" and n == "사냥꾼" and b == "", "할 말이 없으면 빈 글(화면이 쓰는 법을 알린다)")
-	k, n, b = Sim.parseWhisper("/r 고마워")
-	expect(k == "reply" and n == nil and b == "고마워", "「/r 할 말」 = 마지막 상대에게")
-	expect(Sim.parseWhisper("안녕하세요") == nil and Sim.parseWhisper("/wave") == nil and Sim.parseWhisper("") == nil, "보통 글 · 다른 말머리는 귓속말이 아니다")
-	eq(Sim.channelName(9, 3), Sim.channelName(3, 9), "누가 먼저 보내도 같은 채널")
-	expect(Sim.isChannel(Sim.channelName(3, 9)) and not Sim.isChannel("RBXGeneral") and not Sim.isChannel(UI.chatUi.party.channel), "귓속말 채널을 가린다")
 end
 
--- ---- ①-2 신청함의 꼴(2026-11-28) ----
+-- ① 셈
 do
-	local now = 1000000
-	local b = Sim.box(nil, now)
-	expect(#b.ins == 0 and #b.ans == 0 and #b.outs == 0, "없으면 빈 신청함")
-	b = Sim.box({
-		ins = {
-			{ k = "c1_1", u = 1, n = "가", c = "riven", l = 30, to = "나", at = now - 10 },
-			{ k = "bad", u = 1, n = "x", to = "나", at = now },
-			{ k = "c2_1", u = 2, n = "늙은", c = "axion", l = 1, to = "나", at = now - Sim.RULE.inLife - 1 },
-			{ k = "c3_1", u = 3, n = "", to = "나", at = now },
-		},
-		ans = { { k = "c4_1", n = "답", c = "mooni", l = 9, f = "c5_1", t = "답", yes = true, at = now }, { k = "c4_1", n = "답", f = "zz", at = now } },
-		outs = { { t = "멀리", n = "멀리", u = 9, f = "c5_1", at = now }, { t = "멀리", n = "멀리", u = "x", f = "c5_1", at = now } },
-	}, now)
-	expect(#b.ins == 1 and b.ins[1].n == "가" and b.ins[1].c == "riven", "꼴이 맞고 7일 안의 신청만 남는다")
-	expect(#b.ans == 1 and b.ans[1].yes == true and #b.outs == 1, "답 · 보낸 신청도 꼴이 맞는 것만")
-	local many = { ins = {} }
-	for i = 1, 40 do
-		table.insert(many.ins, { k = "c" .. i .. "_1", u = i, n = "사람" .. i, c = "axion", l = 1, to = "나", at = now - 100 + i })
-	end
-	local cut = Sim.box(many, now)
-	expect(#cut.ins == Sim.RULE.inMax and cut.ins[1].n == "사람40", ("받은 신청은 새것부터 %d개까지"):format(Sim.RULE.inMax))
-	local k = Sim.parseWhisper("/ㅈ 사냥꾼 안녕")
-	expect(k == "to", "한글 자판으로 친 「/ㅈ」 = /w")
-	k = Sim.parseWhisper("/ㄱ 응")
-	expect(k == "reply", "한글 자판으로 친 「/ㄱ」 = /r")
+	local st = Macro.new(0, nil)
+	-- 2026-11-19: 가두는 것은 점수가 아니라 확정(proof)으로만 정한다 — 점수가 100이어도 확정이 없으면 가두지 않고, 확정이 있으면 점수와 상관없이 가둔다
+	st.total = { score = 100, proof = false }
+	st.jailHunt = J.hunt
+	expect(not Macro.jailDue(st, 100), "점수가 100이어도 확정이 없으면 가두지 않는다")
+	st.total = { score = 100 }
+	expect(not Macro.jailDue(st, 100), "확정의 칸이 없어도(옛 꼴) 가두지 않는다")
+	st.total = { score = 0, proof = true }
+	st.jailHunt = J.hunt - 1
+	expect(not Macro.jailDue(st, 100), "사냥한 1분이 " .. J.hunt .. "분 아래면 가두지 않는다")
+	Macro.jailMinute(st)
+	expect(Macro.jailDue(st, 100), "확정 · 사냥 " .. J.hunt .. "분 → 가둔다(점수와 상관없이)")
+	st.check = { token = 1 }
+	expect(not Macro.jailDue(st, 100), "매크로 확인이 떠 있으면 그 문제가 끝난 뒤에")
+	st.check = nil
+	local sec, n = Macro.jailStart(st, 100, { k = "hunt", x = 50, y = 60, cid = 3 })
+	eq(sec, 300, "1번째 = 300초")
+	eq(n, 1, "횟수 1")
+	expect(Macro.jailed(st, 399) and not Macro.jailed(st, 400), "300초 동안 갇힌다")
+	eq(Macro.jailLeft(st, 250), 150, "남은 시간")
+	eq(st.jailHunt, 0, "사냥한 1분을 0부터 다시 센다")
+	expect(not Macro.jailDue(st, 200), "갇혀 있는 동안은 또 가두지 않는다")
+	-- 저장 → 읽기
+	local back = Macro.unpack(Macro.pack(st.saved))
+	eq(back.jail.n, 1, "저장: 횟수")
+	eq(back.jail.untilT, 400, "저장: 언제까지")
+	expect(back.jail.from and back.jail.from.k == "hunt" and back.jail.from.x == 50 and back.jail.from.cid == 3, "저장: 잡혀 온 자리 · 캐릭터")
+	eq(#back.jail.log, 1, "저장: 기록")
+	expect(Macro.jailedRaw(Macro.pack(st.saved), 300), "저장된 계정 자료만으로도 갇혀 있는지 안다(들어올 때)")
+	expect(not Macro.jailedRaw(Macro.pack(st.saved), 400), "시간이 지났으면 아니다")
+	Macro.jailFree(st)
+	st.jailHunt = J.hunt
+	eq((Macro.jailStart(st, 1000, nil)), 600, "2번째 = 600초")
+	Macro.jailFree(st)
+	eq((Macro.jailStart(st, 2000, nil)), 600, "3번째도 600초(마지막 것)")
+	eq(Macro.unpack(nil).jail.n, 0, "새 계정은 0번")
+	expect(Macro.pack(Macro.newSaved()).jail == nil, "갇힌 적이 없으면 저장하지 않는다")
 end
 
--- ---- ② 서버 ----
-local handlers, sent = {}, {}
-MOCK("ReplicatedStorage/shared/lune/net/net", {
-	FireClient = function(name, player, ...)
-		table.insert(sent, { name = name, player = player, args = { ... } })
-	end,
-	OnServer = function(name, fn)
-		handlers[name] = fn
-	end,
-})
-local function signal()
-	return { Connect = function() end }
-end
-SERVICE("Players", { PlayerAdded = signal(), PlayerRemoving = signal(), GetPlayers = function() return {} end })
-SERVICE("RunService", { Heartbeat = signal() })
-SERVICE("MessagingService", { PublishAsync = function() end, SubscribeAsync = function() end })
-SERVICE("MemoryStoreService", { GetHashMap = function() error("(시험: MemoryStore 없음 — 이 파일의 메모리)") end })
-SERVICE("TextService", { FilterStringAsync = function(_, text) return { GetNonChatStringForBroadcastAsync = function() return text end } end })
-local disk, names, fboxes = {}, {}, {}
-MOCK("ServerScriptService/server/lune/modules/store", {
-	friendRead = function(key) return true, fboxes[key] end, -- 친구 신청함(2026-11-28 — LuneFriend_v1 m_<번호>)
-	friendUpdate = function(key, fn)
-		local new, x, y = fn(fboxes[key])
-		if new ~= nil then
-			fboxes[key] = new
-		end
-		return true, x, y, fboxes[key]
-	end,
-	lock = function() return true end,
-	unlock = function() end,
-	loadAccount = function(id) return disk[id] end,
-	saveAccount = function(id, data) disk[id] = data; return true end,
-	loadOld = function() return nil end,
-	nameOwner = function(key) return names[key] end,
-	claimName = function(key, id) names[key] = id; return true end,
-	freeName = function(key) names[key] = nil end,
-	rankSet = function() end,
-	rankRaise = function() end, rankRemove = function() end, rankTop = function() return {} end,
-	rankInfoSet = function() end, rankInfoGet = function() return nil end, rankInfoRemove = function() end,
-	isOffline = function() return false end,
-	marketRead = function() return true, nil end,
-	marketUpdate = function(_, fn) return true, nil, nil, fn(nil) end,
-})
--- 귓속말 채널: 시험에는 TextChatService가 없다 — 지은 채널 · 걷은 사람을 적는다
-local FriendMod = req("ServerScriptService/server/lune/modules/friend")
-local made, dropped = {}, {}
-FriendMod.textChannel = function(from, to)
-	local name = Sim.channelName(from.UserId, to.UserId)
-	made[name] = true
-	return name
-end
-FriendMod.dropTextChannels = function(uid)
-	table.insert(dropped, uid)
-end
-local World = req("ServerScriptService/server/lune/modules/world")
-World.start()
-local function last(name, player)
-	for i = #sent, 1, -1 do
-		if sent[i].name == name and sent[i].player == player then
-			return sent[i].args
-		end
-	end
-	return nil
-end
-local function join(uid, name, cls, where)
-	local p = { UserId = uid, Name = name, DisplayName = name, attrs = {}, SetAttribute = function(self, k, v) self.attrs[k] = v end, Kick = function() end }
-	handlers.Ready(p)
-	local made2 = handlers.Chars(p, "create", name, cls)
-	handlers.Chars(p, "enter", made2.id)
-	if where then
-		World.jump(p, where)
-	end
-	return p, World.session(p)
-end
-local pa, a = join(21101, "마을사람", "axion", TOWN)
-local pb, b = join(21102, "사냥꾼", "riven", "hunt")
-local pc, c = join(21103, "셋째", "mooni", "hunt")
-local pd, d = join(21104, "꿈꾸는이", "reaper", nil)
-expect(Tutorial.isDream(d.scene), "막 만든 캐릭터는 꿈에 있다")
-local function F(p, action, x)
-	local s = World.session(p)
-	if s and action == "send" then
-		s.fsendAt = nil -- (보내는 틈 sendGap초 — 시험은 기다리지 않는다: 틈은 아래에서 따로 본다)
-	end
-	return handlers.Friend(p, action, x)
-end
-local function keyOf(s)
-	return ("c%d_%d"):format(s.player.UserId, s.cid)
-end
--- 서버의 시계(시험의 가짜 시계 — mock.luau의 os.time = 1700000000 + 흐른 초): 신청함의 때는 이 시계로 적힌다
-local SRV = 1700001000
-local function box(uid)
-	return Sim.box(fboxes["m_" .. uid], SRV + 3000)
-end
-local function fill(t, name)
-	return (string.gsub(t, "{name}", name))
-end
+-- ①-2 사람으로 본다(2026-11-12 사용자: "사람다운 신호가 사람이라고 판단되면 감옥에 넣지않기로 하자"):
+--  Ryuville의 꼴 — 행동 평균 0.64 · 창 밖 2번 · 미끼 34/40 · 확인 41번 모두 통과 · 룬의 저주 속 2분 → 종합 80(심각)이었지만 사람으로 보아 감옥 · 자동 경고 없음
+--  2026-11-13(사용자 "일반 유저를 매크로라고 낙인을 찍는경우가 많고" · "창내림 세는것도 의미가 없고"): 행동의 무게 0.7 → 0.45 · 창 밖은 점수에서 뺐다 → 종합 45(주의)
 do
-	-- 처음: 빈 목록 · 빈 신청함
-	local r = F(pa, "view")
-	expect(r and r.ok and r.view and r.view.count == 0 and r.view.max == MAX and #r.view.rows == 0, "처음에는 친구가 없다")
-	expect(#r.view.ins == 0 and #r.view.outs == 0 and r.view.who == nil, "받은 · 보낸 신청이 없다 · 「이 서버의 사람」 목록은 걷었다")
-	-- 닉네임으로 보낸다 → 받은 사람의 신청함 · 받은 사람에게 FriendAsk(같은 서버 = 바로)
-	table.clear(sent)
-	r = F(pa, "send", "  사냥꾼 ")
-	expect(r.ok and r.why == fill(Sim.WORDS.sentTo, "사냥꾼"), "친구 신청을 보냈다(앞뒤 빈칸은 뗀다)")
-	local ask = last("FriendAsk", pb)
-	expect(ask ~= nil and ask[1].name == "마을사람" and ask[1].key == keyOf(a) and ask[1].level == a.hero.level, "받는 사람에게 FriendAsk { name, level, key }")
-	expect(#box(21102).ins == 1 and box(21102).ins[1].to == "사냥꾼", "받은 사람의 신청함(m_<번호>)에 들었다")
-	expect(#r.view.outs == 1 and r.view.outs[1].name == "사냥꾼", "보낸 사람의 창 = 「보낸 신청」에 한 줄")
-	local rb = F(pb, "view")
-	expect(#rb.view.ins == 1 and rb.view.ins[1].name == "마을사람" and rb.view.ins[1].key == keyOf(a), "받은 사람의 창 = 「받은 신청」에 한 줄")
-	-- 안 되는 것들
-	r = F(pa, "send", "사냥꾼")
-	expect(not r.ok and r.why == Sim.WHY.sentAlready, "이미 보낸 사람")
-	r = F(pa, "send", "마을사람")
-	expect(not r.ok and r.why == Sim.WHY.self, "나에게는 못 보낸다")
-	r = F(pa, "send", "없는이름")
-	expect(not r.ok and r.why == Sim.WHY.noName, "그런 닉네임의 캐릭터가 없다")
-	r = F(pa, "send", "")
-	expect(not r.ok and r.why == Sim.WHY.name, "이름이 없다")
-	r = F(pd, "send", "사냥꾼")
-	expect(not r.ok and r.why == Sim.WHY.shut, "꿈(튜토리얼)에서는 보내지 못한다")
-	names["부캐릭"] = 21101
-	r = F(pa, "send", "부캐릭")
-	expect(not r.ok and r.why == Sim.WHY.mine, "내 계정의 다른 캐릭터")
-	a.fsendAt = os.clock()
-	r = handlers.Friend(pa, "send", "셋째")
-	expect(not r.ok and r.why == Sim.WHY.busy, "보낸 바로 뒤에는 잠깐 기다린다(sendGap)")
-	-- 수락 → 내 목록 · 보낸 사람의 신청함에 답 → 보낸 사람(같은 서버)이 바로 읽어 목록에
-	table.clear(sent)
-	r = F(pb, "accept", keyOf(a))
-	expect(r.ok and r.why == fill(Sim.WORDS.added, "마을사람") and r.view.count == 1 and #r.view.ins == 0, "수락 = 내 목록에 · 받은 신청이 사라진다")
-	expect(b.hero.friends[keyOf(a)] ~= nil and a.hero.friends[keyOf(b)] ~= nil, "둘 다의 목록에")
-	expect(#box(21101).ans == 0 and #box(21101).outs == 0, "보낸 사람이 답을 읽고 지웠다 · 보낸 신청도 사라졌다")
-	local done = last("ItemDone", pa)
-	expect(done and done[1].action == "friend" and done[1].ok and done[1].why == fill(Sim.WORDS.acceptedOther, "사냥꾼"), "보낸 사람에게 「수락했다 — 친구가 되었다」")
-	expect(last("FriendPing", pa) ~= nil, "보낸 사람의 창을 다시 읽게")
-	r = F(pb, "accept", keyOf(a))
-	expect(not r.ok and r.why == Sim.WHY.noAsk, "받은 신청이 없으면 수락하지 못한다")
-	r = F(pa, "send", "사냥꾼")
-	expect(not r.ok and r.why == Sim.WHY.have, "이미 친구")
-	-- 다른 서버 · 접속하지 않은 사람에게: 신청함에 남는다 → 그쪽 서버가 수락하면 내 신청함에 답이 온다 → 내 서버가 읽는다
-	names[string.lower("FarAway")] = 88801
-	r = F(pa, "send", "FarAway")
-	expect(r.ok and #box(88801).ins == 1 and box(88801).ins[1].to == "faraway", "다른 서버 · 접속하지 않은 사람의 신청함에 넣는다(이름은 대소문자를 가리지 않는다)")
-	local doc = fboxes["m_21101"]
-	table.insert(doc.ans, { k = "c88801_1", n = "FarAway", c = "salamander", l = 120, f = keyOf(a), t = "faraway", yes = true, at = SRV })
-	FriendMod.drain(a)
-	expect(a.hero.friends["c88801_1"] ~= nil and a.hero.friends["c88801_1"].l == 120, "다른 서버에서 온 수락 = 내 목록에")
-	FriendMod.memory["c88801_1"] = { v = { n = "FarAway", c = "salamander", l = 131, s = "r5t", j = "다른서버의번호" }, at = os.clock() } -- (그 친구는 다른 서버에 접속해 있다 — 아래 접속 표시)
-	expect(#box(21101).outs == 0, "답이 온 보낸 신청은 사라진다")
-	-- 접속하지 않은 동안 온 신청: 들어온 뒤 고리(Friend.tick)가 읽어 알린다 · 거절하면 보낸 사람의 신청함에 답(거절)
-	table.insert(fboxes["m_21102"].ins, { k = "c88802_1", u = 88802, n = "먼친구", c = "axion", l = 33, to = "사냥꾼", at = SRV })
-	b.fboxCid = nil
-	table.clear(sent)
-	FriendMod.tick()
-	local ask2 = last("FriendAsk", pb)
-	expect(ask2 and ask2[1].name == "먼친구" and ask2[1].key == "c88802_1", "들어온 뒤 받은 신청을 알린다")
-	table.clear(sent)
-	FriendMod.tick()
-	expect(last("FriendAsk", pb) == nil, "같은 신청은 두 번 알리지 않는다")
-	r = F(pb, "decline", "c88802_1")
-	expect(r.ok and r.why == Sim.WORDS.declined and #r.view.ins == 0, "거절")
-	local far = box(88802)
-	expect(#far.ans == 1 and far.ans[1].yes == false and far.ans[1].f == "c88802_1" and far.ans[1].n == "사냥꾼", "보낸 사람의 신청함에 「거절」 답")
-	-- 거절 답을 받은 사람: 알림(빨강)
-	table.insert(fboxes["m_21101"].outs, { t = "셋째", n = "셋째", u = 21103, f = keyOf(a), at = SRV })
-	table.insert(fboxes["m_21101"].ans, { k = keyOf(c), n = "셋째", c = "mooni", l = 1, f = keyOf(a), t = "셋째", yes = false, at = SRV })
-	table.clear(sent)
-	FriendMod.drain(a)
-	local dn = last("ItemDone", pa)
-	expect(dn and dn[1].ok == false and dn[1].why == fill(Sim.WORDS.declinedOther, "셋째") and a.hero.friends[keyOf(c)] == nil, "보낸 사람에게 「거절했다」 · 목록에 넣지 않는다")
-	-- 서로 원한다: 셋째가 먼저 보내 두었으면, 내가 셋째에게 보낼 때 그 신청을 수락한다
-	r = F(pc, "send", "마을사람")
-	expect(r.ok, "셋째 → 마을사람")
-	r = F(pa, "send", "셋째")
-	expect(r.ok and a.hero.friends[keyOf(c)] ~= nil and c.hero.friends[keyOf(a)] ~= nil, "서로 보냈다 = 친구가 된다")
-	-- 보낸 신청 거두기(꿈에 있는 사람에게도 신청은 간다 — 알림은 나중에)
-	table.clear(sent)
-	r = F(pa, "send", "꿈꾸는이")
-	expect(r.ok and last("FriendAsk", pd) == nil and #box(21104).ins == 1, "꿈에 있는 사람: 신청함에는 들고 알림은 꿈을 나온 뒤에")
-	r = F(pa, "cancel", "꿈꾸는이")
-	expect(r.ok and r.why == Sim.WORDS.cancelled and #r.view.outs == 0 and #box(21104).ins == 0, "취소 = 내 보낸 신청 · 받은 사람의 신청함에서 지운다")
-	r = F(pa, "cancel", "꿈꾸는이")
-	expect(not r.ok and r.why == Sim.WHY.noOut, "없는 신청은 못 거둔다")
-	-- 받은 신청이 가득
-	local fullBox = { ins = {} }
-	for i = 1, Sim.RULE.inMax do
-		table.insert(fullBox.ins, { k = "c" .. (70000 + i) .. "_1", u = 70000 + i, n = "줄" .. i, c = "axion", l = 1, to = "가득이", at = SRV })
-	end
-	fboxes["m_88803"] = fullBox
-	names["가득이"] = 88803
-	r = F(pa, "send", "가득이")
-	expect(not r.ok and r.why == Sim.WHY.boxFull, "상대의 받은 신청이 가득")
-	-- 접속 표시: 같은 서버
-	r = F(pa, "view")
-	local by0 = {}
-	for _, x in r.view.rows do
-		by0[x.key] = x
-	end
-	local row = by0[keyOf(b)]
-	expect(row.on and row.same and row.whisper and row.place == b.scene, "같은 서버의 친구 = 접속 중 · 같은 서버 · 그 맵 · 귓속말")
-	-- 다른 서버의 친구(MemoryStore 대신 이 파일의 메모리)
-	local farK = "c88801_1"
-	local hid = "c88805_1"
-	a.hero.friends[hid] = { n = "숨은친구", c = "axion", l = 150, at = 2 }
-	FriendMod.memory[hid] = { v = { n = "숨은친구", c = "axion", l = 150, s = false, j = "다른서버의번호" }, at = os.clock() }
-	local gone = "c88806_1"
-	a.hero.friends[gone] = { n = "자는친구", c = "reaper", l = 60, at = 3 }
-	r = F(pa, "view")
-	local by = {}
-	for _, x in r.view.rows do
-		by[x.key] = x
-	end
-	expect(by[farK].on and not by[farK].same and by[farK].place == "r5t" and not by[farK].whisper, "다른 서버의 친구 = 접속 중 · 다른 서버 · 그 맵 · 귓속말 없음")
-	eq(by[farK].level, 131, "다른 서버에서 본 레벨로 새로 적는다")
-	expect(by[hid].on and by[hid].place == false, "알리지 않는 자리 = false(「어딘가」)")
-	expect(not by[gone].on and by[gone].place == nil, "접속 안 함")
-	expect(r.view.rows[1].same, "같은 서버의 친구가 맨 위")
-	-- 귓속말
-	local w = F(pa, "whisper", "사냥꾼")
-	expect(w.ok and w.channel == Sim.channelName(21101, 21102) and w.to == "사냥꾼" and made[w.channel], "같은 서버의 사람과 귓속말 채널")
-	w = F(pa, "whisper", "꿈꾸는이")
-	expect(w.ok and w.to == "꿈꾸는이", "친구가 아니어도 같은 서버의 사람이면 된다")
-	w = F(pa, "whisper", "마을사람")
-	expect(not w.ok and w.why == Sim.WHY.self, "나에게는 못 보낸다")
-	w = F(pa, "whisper", "FarAway")
-	expect(not w.ok and w.why == Sim.WHY.far, "다른 서버의 친구 = 「같은 서버에만」")
-	w = F(pa, "whisper", "없는이름")
-	expect(not w.ok and w.why == Sim.WHY.noOne, "없는 사람")
-	w = F(pa, "whisper", "")
-	expect(not w.ok and w.why == Sim.WHY.name, "이름이 없다")
-	-- 지우기 = 내 목록에서만
-	r = F(pa, "remove", keyOf(b))
-	expect(r.ok and a.hero.friends[keyOf(b)] == nil and b.hero.friends[keyOf(a)] ~= nil, "지우기는 내 목록에서만(상대의 목록은 그대로)")
-	r = F(pa, "remove", keyOf(b))
-	expect(not r.ok and r.why == Sim.WHY.none, "없는 친구는 못 지운다")
-	-- 가득
-	for i = 1, MAX do
-		a.hero.friends["c7770" .. i .. "_1"] = { n = "채움" .. i, c = "axion", l = 1, at = 10 + i }
-	end
-	r = F(pa, "send", "사냥꾼")
-	expect(not r.ok and r.why == Sim.WHY.full, "내 목록이 가득이면 못 보낸다")
-	-- 저장 · 되살리기
-	local packed = Hero.pack(a.hero)
-	expect(typeof(packed.friends) == "table", "저장에 친구 목록")
-	local back = Hero.unpack(a.hero.id, packed)
-	eq(Sim.count(back.friends), MAX, "되살리면 50명까지")
-	local blank = Hero.unpack(1, { class = "axion", level = 5 })
-	expect(typeof(blank.friends) == "table" and Sim.count(blank.friends) == 0, "이것이 생기기 전의 저장 = 빈 목록")
-	-- 나간다: 귓속말 채널을 걷는다 · 신청함은 저장소에 남는다(다음에 들어올 때 읽는다)
-	F(pc, "send", "사냥꾼")
-	World.removePlayer(pb)
-	local hit = false
-	for _, uid in dropped do
-		hit = hit or uid == 21102
-	end
-	expect(hit, "나간 사람의 귓속말 채널을 걷는다")
-	expect(#box(21102).ins == 1 and box(21102).ins[1].n == "셋째", "나간 사람에게 온 신청은 신청함에 남는다")
+	local now = 1700000000
+	local saved = Macro.newSaved()
+	local key = Macro.dayKey(now)
+	saved.days[key] = { m = 549, ls = 0.64 * 549, bl = 2, ci = 41, cp = 41, cf = 0, rc = 2, bg = 34, bm = 6 }
+	saved.br = string.rep("1", 34) .. string.rep("0", 6)
+	local t = Macro.total(saved, now)
+	eq(t.score, 45, "Ryuville의 꼴: 종합 45(주의 — 행동만으로는 감옥 80에 닿지 않는다 · 창 밖은 점수에 없다)")
+	expect(t.human == true, "미끼 85% · 확인 41번 모두 · 룬 0 · 손 0 → 사람으로 본다")
+	local st = Macro.new(now, saved)
+	st.total, st.jailHunt = t, J.hunt
+	expect(not Macro.jailDue(st, now), "사람으로 보면 감옥에 넣지 않는다")
+	expect(not Macro.warnDue(st, now), "자동 경고도 보내지 않는다")
+	expect(Macro.recordView(saved, now).human == true, "관리 창의 기록에 「사람으로 봄」")
+	-- 하나라도 어긋나면 사람으로 보지 않는다
+	saved.days[key].cf = 1
+	t = Macro.total(saved, now)
+	expect(not t.human, "확인을 한 번 놓쳤다 → 사람으로 보지 않는다")
+	st.total = t
+	eq(Macro.jailDue(st, now), t.score >= J.min, "그때는 점수대로(" .. t.score .. ")")
+	saved.days[key].cf, saved.days[key].bl = 0, 5
+	expect(Macro.total(saved, now).human, "창 밖 입력 5번이어도 사람으로 본다(2026-11-13 — 창 밖은 뺐다)")
+	eq(Macro.total(saved, now).score, 45, "창 밖 입력은 점수에도 없다")
+	saved.days[key].kt, saved.days[key].kz = 400, 330
+	expect(Macro.total(saved, now).human, "한 프레임 키만 80% 넘는다(누르는 때는 사람) → 그것만으로는 사람으로 본다(2026-11-17 — 기기에서도 나온다)")
+	saved.days[key].it, saved.days[key].ir = 400, 396
+	expect(not Macro.total(saved, now).human, "같은 주기까지 기계다 → 사람으로 보지 않는다(2026-11-13 손의 기록)")
+	saved.days[key].kt, saved.days[key].kz, saved.days[key].it, saved.days[key].ir = nil, nil, nil, nil
+	saved.days[key].bl = 2
+	saved.br = string.rep("1", 20) .. string.rep("0", 20)
+	expect(not Macro.total(saved, now).human, "미끼를 절반만 주웠다 → 사람으로 보지 않는다")
 end
 
--- ---- ③ 창 · 받은 신청 상자 · 채팅 줄의 자리와 글 ----
-do
-	local Layout = req("ReplicatedStorage/shared/lune/ui/layout")
-	local A = Layout.PARTY.ask
-	local friendAskY = A.y + (A.h + 6) * 2
-	expect(friendAskY >= A.y + (A.h + 6) * 2 and friendAskY + A.h <= 432, ("받은 신청 상자는 길드 초대 상자 아래 · 폰의 틀 안(%d ~ %d)"):format(friendAskY, friendAskY + A.h))
-	local Log = req("ReplicatedStorage/shared/lune/ui/chatLog")
-	local CU = UI.chatUi
-	local ids = {}
-	for _, t in CU.tabs do
-		ids[t.id] = true
-	end
-	expect(ids.whisper, "채팅 탭 「귓속말」")
-	expect(Log.shows("whisper", "whisper") and not Log.shows("whisper", "near") and not Log.shows("whisper", "party") and not Log.shows("whisper", "note"), "「귓속말」 탭 = 귓속말만")
-	expect(Log.shows("all", "whisper") and not Log.shows("note", "whisper"), "귓속말은 전체에도(알림 탭은 빼고)")
-	local name = Color3.fromHex(CU.nameColor)
-	local wc = Color3.fromHex(CU.whisper.color)
-	local function far(c1, c2)
-		return math.abs(c1.R - c2.R) + math.abs(c1.G - c2.G) + math.abs(c1.B - c2.B)
-	end
-	for _, other in { CU.nameColor, CU.textColor, CU.noteColor, CU.party.color, CU.guild.color } do
-		expect(far(wc, Color3.fromHex(other)) > 0.35, ("귓속말의 색(%s)이 다른 글의 색(%s)과 갈린다"):format(CU.whisper.color, other))
-	end
-	expect(far(wc, name) > 0.35, "이름의 민트와도 갈린다")
-	expect(string.find(CU.whisper.from, "{name}", 1, true) and string.find(CU.whisper.to, "{name}", 1, true), "받은 글 「○○ → 나」 · 보낸 글 「나 → ○○」")
-	expect(CU.whisper.sendName ~= nil and CU.whisper.hint ~= nil, "보낼 곳 「귓말」 · 적는 칸의 안내")
-end
-
--- ---- ④ 친구 창을 화면 없이 짓고 눌러 본다(기억 ui-window-build-test) ----
-do
-	local function frame(name, parent)
-		local f = { Name = name, Visible = true, ZIndex = 1, parent = parent, dead = false }
-		function f:Destroy() f.dead = true end
-		return f
-	end
-	local function strict(t, what)
-		return setmetatable(t, { __index = function(_, k)
-			error(("%s에 없는 칸 「%s」을 읽었다"):format(what, tostring(k)), 2)
-		end })
-	end
-	local function live(f)
-		while f do
-			if f.dead then
-				return false
-			end
-			f = f.parent
-		end
-		return true
-	end
-	local texts, buttons, fields, tabs = {}, {}, {}, {}
-	local UiMock = {
-		COLOR = setmetatable({}, { __index = function() return Color3.fromRGB(1, 2, 3) end }),
-		M = { body = 12, small = 10, bodyLine = 18, smallLine = 14, button = 26 },
-		group = function(parent, x, y, w, h, name)
-			local f = frame(name or "Group", parent)
-			f.x, f.y, f.w, f.h = x, y, w, h
-			return f
-		end,
-		box = function(parent) return frame("Box", parent) end,
-		panel = function(parent, x, y, w, h)
-			local f = frame("Panel", parent)
-			f.x, f.y, f.w, f.h = x, y, w, h
-			return f
-		end,
-		text = function(parent, t, x, y, w, opts)
-			local it = { text = t, parent = parent, x = x, y = y, w = w }
-			function it.set(_, v) it.text = v end
-			function it.color() end
-			table.insert(texts, it)
-			return strict(it, "글 칸(Ui.text)")
-		end,
-		scroll = function(parent, x, y, w, h, contentH)
-			local f = frame("Scroll", parent)
-			f.h, f.contentH = h, contentH
-			return f
-		end,
-		field = function(parent, x, y, w, h, placeholder)
-			local holder = frame("Field", parent)
-			local changed, lost = nil, nil
-			local fb = { Text = "", Parent = holder, placeholder = placeholder, y = y, w = w, h = h }
-			function fb.GetPropertyChangedSignal(_, prop)
-				return { Connect = function(_, fn) changed = fn end }
-			end
-			fb.FocusLost = { Connect = function(_, fn) lost = fn end }
-			function fb.CaptureFocus() end
-			function fb.type(text, enter)
-				fb.Text = text
-				if changed then
-					changed()
-				end
-				if enter and lost then
-					lost(true)
-				end
-			end
-			table.insert(fields, fb)
-			return fb
-		end,
-		hit = function(parent)
-			local h = { parent = parent, Activated = {} }
-			function h.Activated:Connect(fn) h.fn = fn end
-			return h
-		end,
-		tab = function(parent, text, x, y, onClick)
-			local t = { frame = frame("Tab", parent), width = #text * 4, on = false, text = text, click = onClick, x = x }
-			function t.setOn(_, on) t.on = on end
-			table.insert(tabs, t)
-			return strict(t, "탭(Ui.tab)")
-		end,
-		button = function(parent, text, x, y, w, onClick, opts)
-			local bt = { frame = frame("Button", parent), click = onClick, text = text, enabled = true, x = x, y = y, w = w, h = opts and opts.h or 26 }
-			function bt.setEnabled(_, on) bt.enabled = on end
-			table.insert(buttons, bt)
-			return strict(bt, "단추(Ui.button)")
-		end,
-		measure = function(t) return #t * 4 end,
-	}
-	MOCK("Client/lune/ui/ui", strict(UiMock, "Ui"))
-	local FW = req("Client/lune/ui/friendWindow")
-	local function find(list, pred)
-		local got = nil
-		for _, x in list do
-			if (x.frame == nil or live(x.frame)) and pred(x) then
-				got = x
-			end
-		end
-		return got
-	end
-	local function btn(name)
-		return find(buttons, function(x) return x.frame.Name == name end)
-	end
-	local function tab(id)
-		return find(tabs, function(x) return x.frame.Name == "Tab_" .. id end)
-	end
-	local W0, H0 = FW.size()
-	expect(W0 + 36 <= 768 and H0 + 44 + 20 <= 432, ("폰의 화면 틀(768x432)에 든다 — %d x %d"):format(W0, H0))
-	local Y = FW.Y
-	expect(Y.tabs >= Y.head + 22 and Y.list >= Y.tabs + 18 and Y.act >= Y.list + FW.ROW * FW.ROWS and Y.why >= Y.act + 26, "위 줄(친구 n/50 · 「친구 신청」) · 탭 · 목록 · 단추 · 까닭이 겹치지 않는다")
-	local M = FW.M
-	expect(M.y >= Y.head + 26 and M.y + M.h <= Y.why and M.hint >= M.title + 18 and M.field >= M.hint + 14 * M.hintLines and M.btn >= M.field + M.fieldH + 4 and M.why >= M.btn + 26 and M.why + 14 <= M.h, "친구 신청 상자가 위 줄(친구 n/50 · 「친구 신청」) 아래에 · 안(제목 · 안내 두 줄 · 칸 · 단추 · 까닭)이 겹치지 않고 창 안에 든다")
-	local calls = {}
-	local view = {
-		rows = { { key = "c1_1", name = "가나", class = "axion", level = 50, on = true, same = true, place = TOWN, whisper = true } },
-		count = 1, max = 50,
-		ins = { { key = "c2_1", name = "보낸이", class = "riven", level = 12, at = 1 } },
-		outs = { { t = "멀리", name = "멀리", at = 1 } },
-	}
-	local whispered = nil
-	local ctx = {
-		friend = function() return view end,
-		friendDo = function(action, x, done)
-			table.insert(calls, { action, x })
-			if done then
-				done(x ~= "없는이름", if x == "없는이름" then Sim.WHY.noName else nil)
-			end
-		end,
-		friendWhisper = function(n) whispered = n end,
-	}
-	local body = frame("Body")
-	local v = FW.build(body, ctx, W0, H0)
-	expect(tab("list") and tab("in") and tab("out") and tab("who") == nil, "탭 셋(친구 · 받은 신청 · 보낸 신청) — 「이 서버의 사람」은 없다")
-	expect(tab("in").text == Sim.WORDS.tabIn .. " 1" and tab("out").text == Sim.WORDS.tabOut .. " 1", "탭에 받은 · 보낸 신청의 수")
-	expect(btn("Add") ~= nil and btn("Add").text == Sim.WORDS.add, "위의 「친구 신청」 단추")
-	-- 친구 줄 → 귓속말
-	local row = nil
-	for _, t in texts do
-		if live(t.parent) and t.text == "Lv.50 가나" then
-			row = t
-		end
-	end
-	expect(row ~= nil, "친구 줄 「Lv.50 가나」")
-	-- 받은 신청 탭 → 수락 · 거절
-	tab("in").click()
-	expect(btn("Accept1") and btn("Decline1"), "받은 신청 줄에 「수락」 「거절」")
-	btn("Accept1").click()
-	expect(calls[#calls][1] == "accept" and calls[#calls][2] == "c2_1", "수락 = 그 사람의 열쇠로 accept")
-	btn("Decline1").click()
-	expect(calls[#calls][1] == "decline" and calls[#calls][2] == "c2_1", "거절 = decline")
-	-- 보낸 신청 탭 → 취소
-	tab("out").click()
-	expect(btn("Cancel1") ~= nil, "보낸 신청 줄에 「취소」")
-	btn("Cancel1").click()
-	expect(calls[#calls][1] == "cancel" and calls[#calls][2] == "멀리", "취소 = 받는 이름으로 cancel")
-	-- 친구 신청 상자
-	btn("Add").click()
-	expect(FW.modal.open and btn("Send") and btn("Close") and tab("list") == nil, "「친구 신청」 → 상자(목록 · 탭 대신)")
-	local fb = fields[#fields]
-	expect(fb.placeholder == Sim.WORDS.field, "닉네임 칸")
-	local before = #calls
-	btn("Send").click()
-	expect(#calls == before, "빈 칸이면 보내지 않는다")
-	local whyShown = false
-	for _, t in texts do
-		whyShown = whyShown or (live(t.parent) and t.text == Sim.WHY.name)
-	end
-	expect(whyShown, "빈 칸 = 상자 안에 「이름을 적는다」")
-	fields[#fields].type("없는이름", true)
-	expect(calls[#calls][1] == "send" and calls[#calls][2] == "없는이름" and FW.modal.open, "Enter = 보내기 · 안 되면 상자가 그대로")
-	local shown = false
-	for _, t in texts do
-		shown = shown or (live(t.parent) and t.text == Sim.WHY.noName)
-	end
-	expect(shown, "안 된 까닭이 상자 안에")
-	fields[#fields].type("새친구")
-	btn("Send").click()
-	expect(calls[#calls][1] == "send" and calls[#calls][2] == "새친구" and not FW.modal.open and FW.tab == "out", "보냈다 → 상자가 닫히고 「보낸 신청」 탭")
-	btn("Add").click()
-	btn("Close").click()
-	expect(not FW.modal.open and tab("list") ~= nil, "「닫기」")
-	-- 친구 탭 · 귓속말
-	tab("list").click()
-	v.destroy()
-	expect(whispered == nil, "(귓속말은 줄을 골라야)")
-	eq(FW.placeName(false), Sim.WORDS.somewhere, "알리지 않는 자리 = 「어딘가」")
-	eq(FW.placeName(TOWN), SCENES.scenes[TOWN].name, "그 맵의 이름")
-	eq(FW.placeName(nil), "", "모르면 빈 글")
-	eq((FW.state({ same = true, on = true })), Sim.WORDS.same, "같은 서버")
-	eq((FW.state({ same = false, on = true })), Sim.WORDS.other, "다른 서버")
-	eq((FW.state({ on = false })), Sim.WORDS.offline, "접속 안 함")
-	eq(FW.fill("{name} 님이 친구 신청을 했다", "가나다"), "가나다 님이 친구 신청을 했다", "틀에 이름을 넣는다(이름은 바꾸지 않는다)")
-	expect(FW.NAME_W + FW.STATE_W + 12 < FW.W and FW.W - 5 - FW.PICK_W * 2 - 12 >= 120, "이름 · 자리 · 상태 / 이름 · 「수락」 「거절」이 한 줄에 든다")
-end
-
-end)
-runTest('57_lune_structure', function()
--- 「달의 계승자」 — 상용 MMORPG에 견준 구조의 빈 곳 메우기(2026-10-18 — 사용자가 8시간 자리를 비운 동안: "계획세우고 반영하고 … 자율적으로 작업해봐").
---  ① 쓰러진 벌칙(약해짐)이 보인다 · ② 맵에 들어서면 맵 이름 · (이어서 붙는 것들은 아래에 차례로)
-local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-local Layout = req("ReplicatedStorage/shared/lune/ui/layout")
-local pixelText = req("Client/ui/pixelText")
-local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
-pixelText.Register("small", KIT.font.small, {})
-pixelText.Register("body", KIT.font.body, {})
-
--- 화면 없이 돌리는 틀(그림 · 글은 적어만 둔다)
-local function frame(name: string?, parent, x, y, w, h)
-	local f = { Name = name or "Frame", Visible = true, Parent = parent, x = x, y = y, w = w, h = h, kids = {} }
-	function f:Destroy() end
-	function f:GetDescendants()
-		return {}
-	end
-	function f:GetChildren()
-		return {}
-	end
-	return f
-end
-local texts = {}
-MOCK("Client/lune/ui/ui", {
-	COLOR = setmetatable({}, { __index = function(_, k) return k end }),
-	M = { small = 10, body = 12 },
-	text = function(parent, text, x, y, width, opts)
-		local item = { text = text, x = x, y = y, w = width, font = opts and opts.font or "small", color = opts and opts.color, parent = parent }
-		function item.set(_, v)
-			item.text = v
-		end
-		table.insert(texts, item)
-		return item
-	end,
-	panel = function(parent, x, y, w, h) return frame("Panel", parent, x, y, w, h) end,
-	button = function(parent, label) return { frame = frame("Button", parent) } end,
-})
-MOCK("Client/lune/stage", { REF_W = 960, place = function(root, name, at, x, y, w, h) return frame(name, root, x, y, w, h) end })
-
--- ---- ① 쓰러진 벌칙(약해짐) ----
-do
-	local D = Layout.DEATH
-	expect(typeof(D.weak) == "string" and string.find(D.weak, "{m}", 1, true) ~= nil, "쓰러졌을 때의 상자에 약해짐의 줄이 있다(남은 분을 채우는 자리)")
-	expect(D.textY < D.weakY and D.weakY < D.hintY and D.hintY < D.buttonY, "줄의 차례: 묻는 글 → 약해짐 → 안내 → 단추")
-	local filled = string.gsub(D.weak, "{m}", "30")
-	expect(pixelText.Measure(filled, "small") <= D.w - D.pad * 2, "가장 긴 약해짐의 줄(30분)이 상자 안에 한 줄로 든다: " .. filled)
-	local DeathBox = req("Client/lune/ui/deathBox")
-	table.clear(texts)
-	DeathBox.show(frame("Root"), function() end, 12)
-	local shown = false
-	for _, t in texts do
-		shown = shown or (string.find(t.text, "약해짐 12분", 1, true) ~= nil and t.color == "red")
-	end
-	expect(shown, "Lv.10 위에서 쓰러지면 상자에 「약해짐 12분」이 붉게 뜬다")
-	table.clear(texts)
-	DeathBox.show(frame("Root"), function() end, 0)
-	for _, t in texts do
-		expect(string.find(t.text, "약해짐", 1, true) == nil, "벌칙이 없으면(Lv.10 아래) 그 줄을 띄우지 않는다")
-	end
-	DeathBox.hide()
-	-- 벌칙의 값은 서버의 영웅 자료가 그대로 화면에 간다(selfView의 weak — 초)
-	local N = req("ReplicatedStorage/shared/lune/config/numbers")
-	expect(N.deathMinutes(30) > 0 and N.deathMinutes(150) <= 30, "약해짐의 분: Lv.30 > 0 · 가장 길어도 30분")
-end
-
--- ---- ② 맵 이름 ----
-do
-	local L = Layout.MAPNAME
-	expect(L ~= nil and L.w > 0 and L.nameY > 0 and L.hold >= 1.5, "맵 이름의 칸과 시간(공방 UILAYOUT.mapName)")
-	local MapName = req("Client/lune/mapName")
-	local r, n = MapName.titleOf("r2a1")
-	eq(r, "수정 숲 · 채널 1", "성문 밖 숲길의 지역(채널로 나뉘는 사냥 맵이면 끝에 「채널 n」 — 2026-11-12)")
-	eq((MapName.titleOf("r2a1#c3")), "수정 숲 · 채널 3", "채널 3의 방")
-	eq(n, "성문 밖 숲길", "성문 밖 숲길의 이름")
-	r, n = MapName.titleOf("ct")
-	eq(r, "", "은달 항구: 지역 이름이 맵 이름과 같으면 지역 줄은 비운다")
-	eq(n, "은달 항구", "은달 항구")
-	r, n = MapName.titleOf("town")
-	expect(n == SCENES.scenes.town.name and r ~= "" and r ~= n, "초승달 마을의 지역 줄 = 1지역 " .. r)
-	r, n = MapName.titleOf("rf1#3")
-	eq(n, SCENES.scenes.rf1.name, "토벌의 방(rf1#번호)은 그 장면의 이름")
-	-- 모든 장면: 이름이 칸에 들어간다
-	for key, sc in SCENES.scenes do
-		local _, name = MapName.titleOf(key)
-		expect(pixelText.Measure(name, "body") <= L.w, ("맵 이름이 칸에 들어간다 %s — %s"):format(key, name))
-	end
-	-- 보이는 시간: 밝아짐 → 머묾 → 흐려짐 · 보스 체력이 뜨면 바로 사라진다
-	MapName.init(frame("Root"))
-	MapName.show("r2a1")
-	eq(MapName.alpha(), 0, "막 뜬 때는 보이지 않는다(밝아지는 중)")
-	MapName.step(L.fadeIn)
-	eq(MapName.alpha(), 1, "밝아진 뒤에는 다 보인다")
-	MapName.step(L.hold + L.fadeOut + 0.1)
-	eq(MapName.alpha(), 0, "머문 뒤 흐려져 사라진다")
-	MapName.show("r2a1")
-	MapName.step(0.5, true)
-	eq(MapName.alpha(), 0, "보스 체력 · 퀘스트 연출이 그 자리를 쓰면 바로 사라진다")
-end
-
--- ---- ③ 획득 알림: 같은 갈래가 이어 오면 한 줄로 합치고, 줄 수를 넘지 않고, 시간이 지나면 사라진다 ----
-do
-	local L = Layout.GAINLOG
-	local GainLog = req("Client/lune/gainLog")
-	GainLog.clear()
-	GainLog.xp(100)
-	GainLog.xp(250)
-	eq(#GainLog.lines, 1, "경험치가 이어 오면 한 줄로 합친다")
-	expect(string.find(GainLog.lines[1].text, "350", 1, true) ~= nil, "합친 줄의 수 = 더한 값: " .. GainLog.lines[1].text)
-	GainLog.money(30)
-	GainLog.item("빼어난 Lv.30 큰 도끼")
-	GainLog.level(31)
-	GainLog.quest("성문 밖의 저녁")
-	eq(#GainLog.lines, 5, "갈래가 다르면 새 줄")
-	GainLog.step(L.merge + 0.1)
-	GainLog.xp(5)
-	eq(GainLog.lines[#GainLog.lines].text, "경험치 +5", "합치는 시간이 지나면 새 줄")
-	for i = 1, 10 do
-		GainLog.item("물건 " .. i)
-	end
-	eq(#GainLog.lines, L.lines, "줄 수를 넘지 않는다(오래된 줄부터 빠진다)")
-	GainLog.step(L.life + L.fade + 0.1)
-	eq(#GainLog.lines, 0, "머문 뒤 흐려져 사라진다")
-	for _, w in { "경험치 +1,234,567", "획득: 빼어난 Lv.150 달빛 대검", "퀘스트 완료: 오천 년을 바래지 않은 깃발" } do
-		expect(pixelText.Measure(w, "small") <= 220, "획득 알림의 긴 줄도 칸(220)에 든다: " .. w)
-	end
-end
-
--- ---- ④ 주민의 고르는 말: 할 일이 둘 넘으면 줄마다 하나(돌려줄 것 → 받을 것 → 하는 중 → 대화하기) ----
-do
-	local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
-	eq(Quests.talkMenu({ ready = {}, offer = { "r2m1" }, wait = {} }, 3), nil, "하나뿐이면 고르는 말 없이 바로(전과 같다)")
-	local m = Quests.talkMenu({ ready = { "r2m2" }, offer = { "r2s1" }, wait = { "r2s2" } }, 3)
-	expect(m ~= nil and #m == 3, "대화창의 줄 수(3)까지")
-	eq(m[1].kind, "ready", "돌려줄 것이 먼저")
-	eq(m[2].kind, "offer", "받을 것이 다음")
-	eq(m[3].kind, "chat", "마지막 줄은 늘 「대화하기」(넘는 퀘스트는 줄이 빌 때)")
-	m = Quests.talkMenu({ ready = {}, offer = { "r2m1" }, wait = { "r2s2" } }, 3)
-	expect(m ~= nil and m[1].kind == "offer" and m[2].kind == "wait" and m[3].kind == "chat", "받을 것 · 하는 중인 것 · 대화하기")
-	for _, row in m do
-		expect(pixelText.Measure(row.text, "body") <= 428, "고르는 줄이 대화창의 폭에 든다: " .. row.text)
-	end
-	-- 4차 전직 퀘스트(2026-10-18): 퀘스트가 생겨 Lv.100이 되어도 저절로 오르지 않는다
-	local job4 = Quests.jobQuest(4)
-	expect(job4 ~= nil and job4.giver == "master", "4차 전직은 사제의 퀘스트")
-end
-
--- ---- ⑤ 비선공(첫 사냥터의 수습 검병 — 2026-10-18): 맞기 전에는 곁에 서 있어도 알아채지 않고, 맞으면 쫓는다 ----
-do
-	local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
-	local Room = req("ReplicatedStorage/shared/lune/sim/room")
-	local def = COMBAT.mobs.trainee
-	expect(def ~= nil and def.passive == true, "수습 검병은 비선공")
-	for id, m in COMBAT.mobs do
-		expect(not m.passive or id == "trainee", "비선공은 첫 사냥터의 수습 검병뿐(제 판단) — " .. id)
-	end
-	local h = { id = 1, alive = true, x = 100, y = 100, buffs = {}, buffAt = {} }
-	local mob = { def = def, x = 110, y = 100, aggro = 0, target = nil }
-	eq(Room.findTarget(nil, mob, { [1] = h }), nil, "곁(10점)에 서 있어도 맞기 전에는 알아채지 않는다")
-	mob.aggro, mob.target = 5, 1
-	eq(Room.findTarget(nil, mob, { [1] = h }), 1, "맞은 뒤(aggro)에는 알아채고 쫓는다")
-	local other = { def = COMBAT.mobs.puff, x = 110, y = 100, aggro = 0 }
-	if other.def and other.def.see and other.def.see >= 10 then
-		eq(Room.findTarget(nil, other, { [1] = h }), 1, "다른 몬스터는 그대로 선공")
-	end
-end
-
--- ---- ⑥ 창고 칸(설계 「창고 칸 +4」 — 지역마다 부탁 하나 · 2026-10-18): 계정에 한 번씩 붙고, 창고의 탭마다 칸이 는다 ----
-do
-	local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
-	local Account = req("ReplicatedStorage/shared/lune/sim/account")
-	local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
-	local ids = {}
-	for _, def in Quests.list do
-		if (def.reward.store or 0) > 0 then
-			table.insert(ids, def.id)
-			eq(def.reward.store, 4, "창고 칸 보상은 4칸 — " .. def.name)
-		end
-	end
-	eq(#ids, 4, "창고를 늘리는 부탁은 지역마다 하나(넷)")
-	local acct = Account.new()
-	eq(Account.storeExtra(acct), 0, "처음 계정은 늘린 칸이 없다")
-	acct.storeGot[ids[1]] = true
-	acct.storeGot[ids[2]] = true
-	eq(Account.storeExtra(acct), 8, "부탁 둘 = 8칸")
-	local back = Account.unpack(Account.pack(acct))
-	eq(Account.storeExtra(back), 8, "저장하고 다시 읽어도 그대로")
-	local h = { store = { gear = {}, use = {}, etc = {} } }
-	for i = 1, 24 do
-		h.store.gear[i], h.store.use[i], h.store.etc[i] = false, false, false
-	end
-	eq(Bag.storeSize(h), 24, "기본 24칸")
-	Bag.growStore(h, 8)
-	eq(Bag.storeSize(h), 32, "늘린 뒤 32칸")
-	eq(#h.store.use, 32, "탭마다 빈 칸이 붙는다")
-	local QW = req("Client/lune/ui/questWindow")
-	local parts = QW.rewardParts(Quests.def(ids[1]).reward, 30, "axion")
-	local shown = false
-	for _, p in parts do
-		shown = shown or p.text == "창고 칸 +4(계정에 한 번)"
-	end
-	expect(shown, "퀘스트 창의 보상에 「창고 칸 +4(계정에 한 번)」 — 계정에 한 번이라는 것까지(2026-11-21)")
-end
-
--- ---- ⑦ 되사기(2026-10-18 — 메이플의 재구매): 판 값 그대로 되산다 · 이번 접속에 판 것 가장 최근 10개 · 저장하지 않는다 ----
-do
-	local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
-	local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-	local Items = req("ReplicatedStorage/shared/lune/sim/items")
-	local h = Hero.new(901, "axion")
-	h.money = 100000
-	local start = Bag.count(h, "potion1") -- 새 캐릭터는 물약 열을 가지고 시작한다
-	Bag.give(h, "potion1", 5)
-	local slot
-	for i, s in h.use do
-		if s and s.item == "potion1" then
-			slot = i
-			break
-		end
-	end
-	local got = Bag.sell(h, "use", slot, 3)
-	expect(got ~= nil and got > 0, "판다")
-	eq(#h.buyback, 1, "판 것을 기억한다")
-	local money = h.money
-	expect(Bag.buyBack(h, 1) == true, "되산다")
-	eq(h.money, money - got, "판 값 그대로")
-	eq(Bag.count(h, "potion1"), start + 5, "판 셋이 돌아왔다")
-	eq(#h.buyback, 0, "되산 것은 목록에서 빠진다")
-	-- 장비
-	local it = Items.make("hat", 10, Items.NORMAL)
-	Bag.add(h, it)
-	local gslot
-	for i, g in h.gear do
-		if g == it then
-			gslot = i
-		end
-	end
-	local price = Bag.sell(h, "gear", gslot)
-	expect(price ~= nil and Bag.view(h).buyback[1].gear ~= nil and Bag.view(h).buyback[1].price == price, "되사기 목록(장비 · 값)이 화면에 간다")
-	expect(Bag.buyBack(h, 1) == true, "장비도 되산다")
-	local back = false
-	for _, g in h.gear do
-		back = back or (g and g.slot == "hat" and g.stage == 10)
-	end
-	expect(back, "되산 장비가 가방에")
-	-- 가장 최근 10개
-	for _ = 1, 12 do
-		Bag.give(h, "potion1", 1)
-		for i, s in h.use do
-			if s and s.item == "potion1" then
-				Bag.sell(h, "use", i, 1)
-				break
-			end
-		end
-	end
-	eq(#h.buyback, Bag.BUYBACK, "가장 최근 10개까지")
-	h.money = 0
-	expect(Bag.buyBack(h, 1) == nil, "달돈이 모자라면 되사지 못한다")
-	eq(Bag.buyBack(h, 99), nil, "없는 차례")
-	local packed = Hero.pack(h)
-	eq(packed.buyback, nil, "저장하지 않는다(나갔다 들어오면 비어 있다)")
-	expect(pixelText.Measure("되사기 — 이번 접속에 판 것(판 값 그대로)", "small") <= 300, "되사기 머리 줄(shopWindow.BACK_HEAD)이 상점 창의 폭에 든다")
-end
-
--- ---- ⑨ 사냥터 정예(2026-10-18 — 메이플의 엘리트 몬스터 · 공방 combat.js FIELD_ELITE): 2지역부터의 사냥터에서 every마리를 잡으면 하나가 나온다 ----
-do
-	local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
-	local Room = req("ReplicatedStorage/shared/lune/sim/room")
-	local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-	local FE = COMBAT.fieldElite
-	expect(FE ~= nil and FE.every > 0 and FE.hp > 1 and FE.xp > 1, "정예의 규칙이 게임에")
-	local n = 0
-	for key, sc in SCENES.scenes do
-		if sc.elite then
-			n += 1
-			expect(sc.region ~= "r1" and not sc.story and not sc.rift and #sc.mobs > 0, "정예는 2지역부터의 사냥터에만 — " .. key)
-		elseif typeof(sc.region) == "string" and sc.region ~= "r1" then
-			-- 2지역부터 모든 지역(2026-11-29 — 전에는 2 ~ 4지역만 보아, 11-21에 더한 6 · 7지역의 사냥터 28장에 정예가 없는 것을 놓쳤다: 사용자 "신맵들에서 우두머리 몹이 안나옵니다")
-			expect(#sc.mobs == 0 or sc.story or sc.rift, "몬스터가 있는 2지역부터의 사냥터에는 정예가 나온다 — " .. key .. "(" .. sc.region .. ")")
-		end
-	end
-	expect(n >= 40, "정예가 나오는 맵이 2 · 3 · 4지역 · 바다의 사냥터(" .. n .. ")")
-	expect(not SCENES.scenes["rf1#1"].elite, "토벌에는 없다")
-	-- 방의 셈
-	local sc = SCENES.scenes.r2a1
-	expect(sc.elite == true, "성문 밖 숲길에는 나온다")
-	local room = Room.new("r2a1", sc, Random.new(3))
-	-- (2026-10-28부터 그 뒤에 잠수 방지 날파리의 자리가 붙는다 — 정예의 자리는 장면의 몬스터 바로 다음)
-	local flies = if Room.huntRoom(sc) then COMBAT.afk.slots else 0
-	eq(#room.mobs, #sc.mobs + 1 + flies, "몬스터 목록 끝에 정예의 자리 하나(번호가 바뀌지 않게) + 날파리의 자리")
-	local slot = room.mobs[#sc.mobs + 1]
-	eq(room.eliteSlot, slot, "정예의 자리 = 장면의 몬스터 바로 다음")
-	expect(slot.fieldElite and slot.elite and slot.away and slot.state == "gone", "처음에는 없다")
-	local plain = room.mobs[1]
-	eq(slot.kind, plain.kind, "그 맵의 몬스터")
-	eq(slot.maxHp, plain.maxHp * FE.hp, "체력 hp배")
-	expect(room:describe().mobs[slot.id].elite == true, "화면에 「정예」로 간다(분홍 빛 · 이름표)")
-	local h = Hero.new(5801, "riven")
-	h.level = 32
-	h.x, h.y = sc.spawn.x, sc.spawn.y
-	local function kill(mob)
-		mob.state, mob.hp = "idle", mob.maxHp
-		local out = { hits = {}, kills = {} }
-		room:strike(h, mob, mob.hp + 1, mob.x, nil, out)
-		return out
-	end
-	for _ = 1, FE.every - 1 do
-		kill(plain)
-	end
-	expect(slot.away, "every - 1마리까지는 없다")
-	kill(plain)
-	expect(not slot.away and slot.state == "spawn" and slot.hp == slot.maxHp, "every마리째에 나온다")
-	local spotOk = false
-	for _, m in room.mobs do
-		spotOk = spotOk or (not m.fieldElite and m.homeX == slot.homeX and m.y == slot.y)
-	end
-	expect(spotOk, "맵의 몬스터 자리 가운데 하나에서")
-	local saw = false
-	for _, e in room:step({}, 0.05) do
-		saw = saw or (e.type == "elite" and e.mob == slot.id and e.y == slot.y)
-	end
-	expect(saw, "방 사람들에게 알린다(나온 자리의 높이와 함께)")
-	for _ = 1, FE.every + 3 do
-		kill(plain)
-	end
-	expect(not slot.away and room.eliteKills == 0, "정예가 있는 동안은 세지 않는다(하나뿐)")
-	slot.state = "idle"
-	local want = math.max(1, math.floor(Hero.killXp(h, slot.lv, slot.def.hp) * FE.xp + 0.5))
-	local out = { hits = {}, kills = {} }
-	room:strike(h, slot, slot.hp + 1, slot.x, nil, out)
-	local k = out.kills[1]
-	expect(k ~= nil and k.xp == want, "경험치 xp배")
-	expect(k.drop ~= nil and k.drop.kind == "money", "달돈은 반드시 떨어진다")
-	for _ = 1, 40 do
-		room:step({}, 0.05)
-	end
-	expect(slot.away and slot.state == "gone", "쓰러지면 다시 나오지 않는다 — 다시 every마리")
-	for _ = 1, FE.every do
-		kill(plain)
-	end
-	expect(not slot.away, "다시 every마리를 잡으면 또 나온다")
-end
-
--- ---- ⑩ 버프 그림의 설명(2026-10-18 — 공방 ui.js BUFFTIP): 글이 판에 든다 · 단추와 ↑ 안내에 「~다」가 없다 ----
-do
-	local UIDATA = req("ReplicatedStorage/shared/lune/data/ui.generated")
-	local BT = UIDATA.buffTip
-	expect(BT ~= nil and BT.weak ~= nil and BT.left ~= nil, "버프 설명의 글이 게임에")
-	local TIP = Layout.STAT.tip
-	local inner = TIP.w - TIP.pad * 2
-	for _, line in { BT.weak.text, BT.weak.hint, BT.onLine, (BT.left:gsub("{t}", "59분")) } do
-		expect(pixelText.Measure(line, "small") <= inner * TIP.lines, "설명 판에 든다 — " .. line)
-	end
-	expect(pixelText.Measure(BT.weak.title, "body") <= inner, "제목이 판에 든다")
-	local W = UIDATA.words
-	for k, v in W.ask do
-		expect(not v[2]:match("다$"), "수 고르기의 단추에 「~다」가 없다 — " .. k .. " " .. v[2])
-	end
-	expect(not W.askNo:match("다$"), "취소 단추에 「~다」가 없다")
-	expect(not UIDATA.layout.death.yes:match("다$"), "쓰러진 상자의 단추에 「~다」가 없다")
-	local QD = req("ReplicatedStorage/shared/lune/data/quests.generated")
-	local acts = 0
-	for _, q in QD.list do
-		for _, st in q.steps or {} do
-			if type(st.act) == "string" then
-				acts += 1
-				expect(not st.act:match("다$"), "↑ 자리의 안내에 「~다」가 없다 — " .. q.id .. " " .. st.act)
-			end
-		end
-	end
-	expect(acts >= 5, "↑ 자리의 안내를 봤다(" .. acts .. ")")
-	local CITY = req("ReplicatedStorage/shared/lune/data/city.generated")
-	local stories = 0
-	for _, st in CITY.stories or {} do
-		stories += 1
-		expect(not st.act:match("다$"), "숨은 이야기의 안내에 「~다」가 없다 — " .. st.act)
-	end
-	expect(stories >= 8, "숨은 이야기의 안내를 봤다(" .. stories .. ")")
-end
-
--- ---- ⑪ 경험치 줄의 설명(2026-10-18 — 공방 ui.js XPTIP): 가장 긴 수(Lv.200 근처)도 설명 판에 든다 ----
-do
-	local UIDATA = req("ReplicatedStorage/shared/lune/data/ui.generated")
-	local Format = req("ReplicatedStorage/shared/lune/ui/format")
-	local XT = UIDATA.xpTip
-	expect(XT ~= nil and XT.now ~= nil and XT.left ~= nil, "경험치 설명의 글이 게임에")
-	local TIP = Layout.STAT.tip
-	local inner = TIP.w - TIP.pad * 2
-	local big = 1234567890
-	local now = Format.fill(XT.now, { xp = Format.comma(big), need = Format.comma(big), pct = "100.00" })
-	expect(pixelText.Measure(now, "small") <= inner, "경험치 줄이 한 줄에 든다 — " .. now)
-	expect(pixelText.Measure(Format.fill(XT.left, { n = Format.comma(big) }), "small") <= inner, "다음 레벨까지 줄이 든다")
-end
-
--- ---- ⑫ 가방이 가득 찼다(2026-10-18): 가득 찬 탭을 가려낸다(가방 단추에 점 · 획득 알림) ----
-do
-	local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
-	local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-	local UIDATA = req("ReplicatedStorage/shared/lune/data/ui.generated")
-	local h = Hero.new(5901, "axion")
-	eq(#Bag.fullTabs(Bag.view(h)), 0, "새 캐릭터의 가방은 가득 차지 않았다")
-	local Items = req("ReplicatedStorage/shared/lune/sim/items")
-	for i = 1, Bag.size(h) do
-		if not h.gear[i] then
-			h.gear[i] = Items.make("hat", 10, 2, "axion")
-		end
-	end
-	local full = Bag.fullTabs(Bag.view(h))
-	expect(#full == 1 and full[1] == "gear", "장비 탭이 가득 찼다")
-	local line = UIDATA.words.bagFull:gsub("{tab}", "장비")
-	expect(pixelText.Measure(line, "small") <= UIDATA.hud.gainLog.w, "알림 줄이 획득 알림 칸에 든다 — " .. line)
-end
-
--- ---- ⑬ 경매장 「팔림」(2026-10-18): 획득 알림 한 줄이 칸에 든다(긴 이름 · 큰 수) ----
-do
-	local Market = req("ReplicatedStorage/shared/lune/sim/market")
-	local Format = req("ReplicatedStorage/shared/lune/ui/format")
-	local UIDATA = req("ReplicatedStorage/shared/lune/data/ui.generated")
-	expect(Market.WORDS.soldNote ~= nil and Market.WORDS.sold == "판매 완료", "「팔림」의 글이 게임에 · 「완료」 탭의 「판매 완료」는 그대로(이름이 겹쳐 덮었던 것 — 2026-10-18 검토)")
-	local line = Format.fill(Market.WORDS.soldNote, { name = "빼어난 Lv.100 큰 도끼", n = 9999 })
-	expect(pixelText.Measure(line, "small") <= UIDATA.hud.gainLog.w, "「팔림」 줄이 획득 알림 칸에 든다 — " .. line)
-end
-
--- ---- ⑭ 창고는 줄지 않는다(2026-10-18 검토): 저장된 물건이 지금 칸 수보다 뒤에 있으면 칸을 늘려 두고 · 칸 늘리기는 줄이지 않는다 ----
-do
-	local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
-	local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-	local Items = req("ReplicatedStorage/shared/lune/sim/items")
-	local h = Hero.new(5911, "axion")
-	h.storeExtra = 8
-	Bag.loadStore(h, nil)
-	eq(Bag.storeSize(h), 32, "창고 32칸")
-	h.store.gear[30] = Items.make("hat", 10, 2, "axion")
-	local packed = Bag.pack(h)
-	local h2 = Hero.new(5912, "riven")
-	h2.storeExtra = 0 -- 퀘스트의 「창고 칸」 보상 자료가 줄었다고 치자
-	Bag.loadStore(h2, packed.store)
-	expect(Bag.storeSize(h2) >= 30 and h2.store.gear[30] ~= nil and h2.store.gear[30] ~= false, "뒤 칸의 물건을 잃지 않는다(칸을 그만큼 늘려 둔다)")
-	local before = Bag.storeSize(h2)
-	Bag.growStore(h2, 0)
-	eq(Bag.storeSize(h2), before, "칸 늘리기는 줄이지 않는다")
-end
-
--- ---- ⑮ 전직은 차례대로(2026-10-18 검토): 2차를 건너뛴 Lv.60은 3차 전직 퀘스트를 받지 못하고 · 돌려주는 것도 바로 다음 차수일 때만 ----
-do
-	local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-	local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
-	local h = Hero.new(5921, "reaper")
-	Hero.setLevel(h, 60, 1) -- 1차인 채로 Lv.60(2차 전직 퀘스트를 하지 않았다)
-	eq(h.job, 1, "1차인 채로")
-	eq(Quests.state(h.quests, h.level, "job3"), "locked", "2차를 하지 않았으면 3차 전직 퀘스트는 잠겨 있다")
-	expect(Quests.state(h.quests, h.level, "job2") == "open", "2차 전직 퀘스트는 받을 수 있다")
-	local open = {}
-	for _, def in Quests.openJobs(h.quests, h.level) do
-		open[def.id] = true
-	end
-	expect(open.job2 and not open.job3, "사제가 내미는 전직 퀘스트도 2차뿐")
-	-- 예전에 받아 둔 3차(이 잠금 전) — 다 해도 돌려주지 못한다(끝났는데 전직이 안 되는 일이 없게)
-	h.quests.job3 = { done = false, c = {} }
-	for i, step in Quests.def("job3").steps do
-		h.quests.job3.c[i] = step.n
-	end
-	local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
-	for _, t in Quests.takes("job3") do
-		Bag.give(h, t.item, t.n)
-	end
-	local got, why = Hero.questDone(h, "job3")
-	expect(got == nil and why ~= nil and h.job == 1 and not h.quests.job3.done, "2차 전에는 3차 전직 퀘스트를 돌려주지 못한다 — " .. tostring(why))
-	Hero.setLevel(h, 60, 2)
-	eq(h.job, 2, "2차가 되면")
-	expect(Quests.state(h.quests, h.level, "job3") ~= "locked", "3차 전직 퀘스트가 풀린다")
-end
-
--- ---- ⑯ 퀘스트 물건은 창고에 맡길 수 없다(2026-10-18 검토 — 창고는 계정이 같이 써서 다른 캐릭터가 꺼내 퀘스트를 바로 끝냈다) ----
-do
-	local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-	local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
-	local h = Hero.new(5931, "axion")
-	Bag.loadStore(h, nil)
-	Bag.give(h, "etc_plate", 3)
-	local at
-	for i = 1, Bag.size(h) do
-		if h.etc[i] and h.etc[i].item == "etc_plate" then
-			at = i
-		end
-	end
-	local ok, why = Bag.storeIn(h, "etc", at, nil, nil)
-	expect(ok == nil and why == Bag.NO_STORE and Bag.count(h, "etc_plate") == 3 and Bag.stored(h, "etc") == 0, "퀘스트 물건(갑옷 조각)은 맡기지 못한다")
-	Bag.give(h, "mat_ore1", 2) -- 퀘스트가 아닌 기타 물건은 그대로 맡긴다
-	local dust
-	for i = 1, Bag.size(h) do
-		if h.etc[i] and h.etc[i].item == "mat_ore1" then
-			dust = i
-		end
-	end
-	expect(dust ~= nil and Bag.storeIn(h, "etc", dust, nil, nil) == true and Bag.stored(h, "etc") == 1, "다른 기타 물건(재료)은 맡긴다")
-end
-
--- ---- ⑰ 조작이 돌아올 때 읽지 않은 「누른 순간」을 버린다(2026-10-18 검토: 문을 지나며 화면이 까만 동안 ↑를 한 번 더 누르면 막이 걷히자마자 들어온 문으로 되돌아갔다) ----
-do
-	local Input = req("Client/lune/input")
-	Input.press("up")
-	Input.release("up")
-	Input.press("jump")
-	Input.flush()
-	expect(not Input.take("up") and not Input.take("jump"), "버린 뒤에는 누른 순간이 남지 않는다")
-	expect(Input.held("jump"), "누르고 있는 것은 그대로")
-	Input.release("jump")
-	Input.press("jump")
-	expect(Input.take("jump"), "그 뒤에 새로 누른 것은 읽힌다")
-	Input.release("jump")
-end
-
--- ---- ⑱ 첫 강화(달가루 없이 반드시 붙는다)는 서버와 대장간 창이 같은 셈(Items.firstFree — 2026-10-18 검토: 창은 「제 레벨 + 10」을 보지 않아 높은 장비에도 「첫 강화」를 보였다) ----
-do
-	local Items = req("ReplicatedStorage/shared/lune/sim/items")
-	expect(Items.firstFree(false, 10, { star = 0, stage = 20 }) == true, "제 레벨 + 10까지의 별 없는 장비는 첫 강화")
-	expect(Items.firstFree(false, 10, { star = 0, stage = 21 }) == false, "그보다 높은 장비는 아니다")
-	expect(Items.firstFree(true, 10, { star = 0, stage = 10 }) == false, "강화를 해 본 캐릭터는 아니다")
-	expect(Items.firstFree(false, 10, { star = 1, stage = 10 }) == false, "별이 있는 장비는 아니다")
-end
-
--- ---- ⑲ 방을 떠난 사람의 늦게 드는 타는 버린다(Room:forget — 2026-10-18 검토: 떠난 리퍼의 붙는 불이 보스를 쓰러뜨려 아무도 몫을 받지 못했다) ----
-do
-	local Room = req("ReplicatedStorage/shared/lune/sim/room")
-	local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-	local room = Room.new("hunt", SCENES.scenes.hunt, Random.new(3))
-	local a, b = Hero.new(5941, "reaper"), Hero.new(5942, "riven")
-	room.laters = { { at = 1, hero = a, fn = function() end }, { at = 1, hero = b, fn = function() end }, { at = 2, hero = a, fn = function() end } }
-	room:forget(a)
-	expect(#room.laters == 1 and room.laters[1].hero == b, "떠난 사람의 것만 지운다")
-end
-
--- ---- ⑳ 초대한 사람이 나가면 받은 사람의 초대 상자를 닫는다(Party.leave의 셋째 값 — 2026-10-18 검토) ----
-do
-	local Party = req("ReplicatedStorage/shared/lune/sim/party")
-	local book = Party.newBook()
-	local ok = Party.invite(book, 1, 2, 0)
-	expect(ok ~= nil, "초대했다")
-	local left, gone, cleared = Party.leave(book, 1)
-	expect(#left == 0 and gone == false and cleared ~= nil and cleared[1] == 2, "나간 사람이 보낸 초대를 받은 사람(2)을 알려 준다")
-	expect(book.asks[2] == nil, "그 초대는 지워졌다")
-end
-
-end)
-runTest('86_lune_party_play', function()
--- 「달의 계승자」 — 파티 플레이(서버의 흐름 그대로 — 2026-10-23).
---  사용자: "지금 파티하고 파티원이 사냥해도 다른파티원한테 경험치가 안들어온다는데 확인하고, 파티인상태에서 무니의 버프가 다른 파티원들에게도 적용되어야해
---   그리고 다른 캐릭터들도 다른 파티원도 같이 받는다고 적혀있는것들은 파티 버프 적용이 되어야해 그리고 무니 스킬에 아군 회복에 본인도 포함 되어야해"
---  보는 것: ① 파티원 A가 잡으면 같은 맵의 B도 경험치를 받는다 ② 무니의 버프(달의 숨결 · 달의 축복 · 수정 방벽 · 달의 성역)가 파티원에게도 걸린다
---   ③ 파티원에게도 걸린다고 적힌 다른 직업의 버프(달의 함성 · 죽음의 가호 · 불씨 나눔 · 달의 용사)도 ④ 무니의 달빛 치유가 무니 자신과 파티원을 함께 회복한다
-local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
-COMBAT.rules.critChance = 0
-local Buffs = req("ReplicatedStorage/shared/lune/sim/buffs")
-local TICK = 1 / 20
-
+-- ② 서버
 local handlers, sent = {}, {}
 MOCK("ReplicatedStorage/shared/lune/net/net", {
 	FireClient = function(name, player, ...)
@@ -198803,355 +189744,1784 @@ MOCK("ServerScriptService/server/lune/modules/store", {
 	marketRead = function() return true, nil end,
 	marketUpdate = function(_, fn) return true, nil, nil, fn(nil) end,
 })
+-- (서버의 모듈이 보는 시계 = 시험 틀의 가짜 시계: tools/test/mock.luau의 osMock.time)
+local function serverNow()
+	return 1700000000 + math.floor(clock.now)
+end
 local World = req("ServerScriptService/server/lune/modules/world")
+local Guard = req("ServerScriptService/server/lune/modules/macroGuard")
+local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
+local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
+local sc = SCENES.scenes[J.scene]
+expect(sc ~= nil and sc.jail and sc.inst == "solo", "검정 방이 게임에 있다(그 사람 혼자)")
+eq(#sc.portals + #sc.mobs + #(sc.npcs or {}) + #sc.layers, 0, "문 · 몬스터 · 주민 · 그림이 없다")
+eq(sc.sky, "#000000", "검정")
+expect(not Guard.huntScene(J.scene), "검정 방은 사냥 맵이 아니다")
+
 World.start()
-local function run(seconds)
-	for _ = 1, math.floor(seconds / TICK + 0.5) do
-		World.tick(TICK)
+local p = { UserId = 8540, Name = "감옥시험", DisplayName = "감옥시험", attrs = {}, SetAttribute = function(self, k, v) self.attrs[k] = v end, Kick = function() end }
+handlers.Ready(p)
+local made = handlers.Chars(p, "create", "감옥시험", "axion")
+handlers.Chars(p, "enter", made.id)
+World.jump(p, "hunt")
+local s = World.session(p)
+s.hero.tut.done = true
+World.tick(1.1)
+expect(s.macro ~= nil, "매크로 셈이 시작했다")
+
+-- 심각(종합 85 — 오늘 확인을 잡으면서 놓친 것 4번 · 키를 한 프레임도 안 되게 400번)인 사람이 사냥 맵에서 사냥 중 · 사냥한 1분이 10분 찼다
+--  (2026-11-13 전에는 「창 밖 입력 5번」으로 80이었다 — 창 밖은 점수에서 뺐다)
+local function readyToJail()
+	local now = serverNow()
+	Macro.note(s.macro, "ci", 4, now)
+	Macro.note(s.macro, "cf", 4, now)
+	Macro.note(s.macro, "kt", 400, now)
+	Macro.note(s.macro, "kz", 400, now)
+	s.macro.saved.sure = { { t = now - 120, k = "miss", n = 48, span = 40, why = "period", it = 45, ir = 45, f = 167 }, { t = now - 60, k = "miss", n = 48, span = 40, why = "period", it = 45, ir = 45, f = 167 } } -- (2026-11-16: 증거 = 확정 둘)
+	for i = 1, 8 do
+		Macro.onKill(s.macro, now)
+	end
+	s.macro.jailHunt = J.hunt
+	s.macroMin = nil -- (1분마다의 셈을 이번 1초에 — 시험의 시계)
+	s.loading = nil -- (화면이 장면을 다 열었다)
+end
+local function lastView()
+	local v = nil
+	for _, f in sent do
+		if f.name == "MacroView" and f.player == p then
+			v = f.args[1]
+		end
+	end
+	return v
+end
+readyToJail()
+local hx, hy = s.hero.x, s.hero.y
+table.clear(sent)
+World.tick(1.1)
+expect(Macro.total(s.macro.saved, serverNow()).score >= J.min, "종합 점수가 " .. J.min .. " 넘는다")
+eq(SCENES.base(s.scene) or s.scene, J.scene, "검정 방으로 옮겨졌다")
+expect(s.scene ~= J.scene and string.find(s.scene, "#", 1, true) ~= nil, "그 사람만의 방(" .. tostring(s.scene) .. ")")
+local v = lastView()
+expect(v and v.jailNew == 5 and v.jail >= 299, "화면: 「5분 동안 사냥이 정지됩니다」 · 남은 시간")
+eq(s.macro.saved.jail.n, 1, "횟수 1")
+
+-- 귀환 주문서가 쓰이지 않는다(주문서도 줄지 않는다)
+Bag.give(s.hero, "scroll_return", 1)
+table.clear(sent)
+handlers.Potion(p, "scroll_return")
+local why = nil
+for _, f in sent do
+	if f.name == "ItemDone" and f.player == p then
+		why = f.args[1].why
 	end
 end
-local function join(uid, name, cls)
-	local p = { UserId = uid, Name = name, DisplayName = name, attrs = {}, SetAttribute = function(self, k, v) self.attrs[k] = v end, Kick = function() end }
+eq(why, J.words.scroll, "귀환 주문서: 「사냥 정지 중에는 쓸 수 없다」")
+eq(Bag.count(s.hero, "scroll_return"), 1, "주문서는 그대로")
+eq(SCENES.base(s.scene) or s.scene, J.scene, "그대로 검정 방")
+
+-- 시간이 다 됐다 → 잡혀 온 자리로
+s.macro.saved.jail.untilT = serverNow() - 1
+s.loading = nil
+table.clear(sent)
+World.tick(1.1)
+eq(s.scene, "hunt", "잡혀 온 사냥 맵으로 돌아왔다")
+expect(math.abs(s.hero.x - hx) <= 16, "잡혀 온 자리 언저리(" .. hx .. " → " .. s.hero.x .. ")")
+v = lastView()
+expect(v and v.jailOut == true and v.jail == 0, "화면: 「사냥 정지가 끝났습니다」 · 띠를 닫는다")
+expect(s.macro.saved.jail.from == nil, "잡혀 온 자리는 한 번만 쓴다")
+
+-- ③ 두 번째 = 10분 · 관리자 「풀기」
+readyToJail()
+table.clear(sent)
+World.tick(1.1)
+eq(SCENES.base(s.scene) or s.scene, J.scene, "두 번째도 검정 방")
+v = lastView()
+expect(v and v.jailNew == 10, "두 번째는 10분")
+Guard.clear(s)
+s.loading = nil
+World.tick(1.1)
+eq(s.scene, "hunt", "관리자가 풀면 바로 나온다")
+eq(s.macro.saved.jail.n, 2, "횟수는 그대로 2")
+
+-- 갇힌 채 나갔다 들어오면 검정 방에서 시작한다
+readyToJail()
+World.tick(1.1)
+eq(SCENES.base(s.scene) or s.scene, J.scene, "세 번째 감옥")
+World.removePlayer(p)
+expect(disk[p.UserId] ~= nil, "계정을 저장했다")
+handlers.Ready(p)
+handlers.Chars(p, "enter", made.id)
+local s2 = World.session(p)
+eq(SCENES.base(s2.scene) or s2.scene, J.scene, "다시 들어와도 검정 방에서 시작한다")
+s2.loading = nil
+World.tick(1.1)
+eq(SCENES.base(s2.scene) or s2.scene, J.scene, "시간이 남아 있으면 그대로")
+s2.macro.saved.jail.untilT = serverNow() - 1
+World.tick(1.1)
+eq(s2.scene, "hunt", "끝나면 잡혀 온 자리로(같은 캐릭터)")
+World.removePlayer(p)
+
+end)
+runTest('160_lune_macro_precise', function()
+-- 「달의 계승자」 — 매크로를 정확하게(2026-11-13 사용자: "매크로 방지 그림이 정해진 패턴으로 나와서 … 10분 나와버리면 9분 매크로 돌리고 게임 나갔다가 들어와서 다시 9분" ·
+--  "룬한번 사람이 까버리고 가호 받은상태에서 15분 매크로 돌려버리고 15분 끝나기전에 게임 껐다가 다시들어와서" · "지금 창내림 세는것도 의미가 없고" ·
+--  "지금 거의 무슨 무고밴이 더많아 일반 유저를 매크로라고 낙인을 찍는경우가 많고 진짜 매크로는 잡지도못하고").
+--  sim/macro.luau(dueOf · hs · fail의 cf/ca · inputNote · total) · client inputStat.luau · sim/rune.luau(owes · place) · server runeGuard.luau(사람 시계 · 길 밖의 별똥별)
+--  보는 것: ① 확인의 때 — 지수 분포(floor ~ cap) · 「n분까지는 안전」이 없다 ② 사냥한 초는 쉬어도 · 다시 들어와도 이어진다 · 확인이 뜨면 0
+--   ③ 놓침: 떠 있는 동안 잡았으면 cf(점수) · 자리를 비웠으면 ca(점수 밖) ④ 무게: 행동만으로는 45 · 창 밖은 0 · 손의 기록(키 · 터치)
+--   ⑤ 화면의 손의 기록(한 프레임 · 느린 화면 · 같은 점 · 바로 앞의 것은 빼고) ⑥ 별똥별은 다니지 않던 자리에 · 없으면 「길 위」(주워도 사람의 증거가 아니다)
+--   ⑦ 룬의 사람 시계(계정에 남는다 — 다시 들어와도 · 채널을 옮겨도 15분이면 그 맵에 바로 룬)
+local Macro = req("ReplicatedStorage/shared/lune/sim/macro")
+local Rune = req("ReplicatedStorage/shared/lune/sim/rune")
+local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
+local D = Macro.DATA
+local RC = D.record
+local fired = {}
+MOCK("ReplicatedStorage/shared/lune/net/net", { FireClient = function(name, player, v) table.insert(fired, { name = name, player = player, v = v }) end, OnServer = function() end })
+
+local function hunt(st, t0, sec, every)
+	local t = t0
+	while t < t0 + sec do
+		Macro.onKill(st, t)
+		t += every
+	end
+	return t
+end
+
+-- ① 확인의 때
+do
+	for _, lv in { "low", "mid", "high" } do
+		local w = D.wait[lv]
+		eq(Macro.dueOf(lv, 0), w.floor, lv .. ": u = 0 → floor")
+		expect(math.abs(Macro.dueOf(lv, 1) - w.cap) < 1e-6, lv .. ": u = 1 → cap")
+		local prev = -1
+		for i = 0, 20 do
+			local d = Macro.dueOf(lv, i / 20)
+			expect(d >= prev, lv .. ": u가 크면 늦다")
+			prev = d
+		end
+	end
+	expect(Macro.dueOf("low", 0.5) < Macro.dueOf("low", 0.5) + 1 and Macro.dueOf("high", 0.5) < Macro.dueOf("mid", 0.5) and Macro.dueOf("mid", 0.5) < Macro.dueOf("low", 0.5), "의심이 높으면 같은 차례의 때가 이르다")
+	-- 「n분까지는 안전」이 없다: 의심 낮음에서 floor(5분) 뒤 첫 2분 안에 뜰 몫이 10% 넘는다(전에는 15분 전에는 0%)
+	local rng = Random.new(7)
+	local early, sum, N = 0, 0, 4000
+	for _ = 1, N do
+		local d = Macro.dueOf("low", rng:NextNumber())
+		sum += d
+		if d < D.wait.low.floor + 120 then
+			early += 1
+		end
+	end
+	print(("[MACRO] 의심 낮음의 확인: 평균 %.1f분 · 5 ~ 7분 사이 %.1f%%"):format(sum / N / 60, early / N * 100))
+	expect(early / N > 0.1, "의심 낮음: 15 ~ 17분 사이에도 10% 넘게 뜬다(정해진 때가 없다)")
+	expect(sum / N > 20 * 60 and sum / N < 30 * 60, "의심 낮음의 평균은 약 25분(2026-11-13 낮 사용자 \"너무 자주뜬다\" — 전에는 사실상 15 ~ 25분)")
+	-- 지난 확인 뒤 적어도: 낮음 15분 · 중간 10분 · 높음 5분(2026-11-13 낮)
+	expect(D.wait.low.floor >= 900 and D.wait.mid.floor >= 600 and D.wait.high.floor >= 300, "확인과 확인 사이 적어도 15 · 10 · 5분")
+end
+
+-- ② 사냥한 초: 쉬어도 · 다시 들어와도 이어진다 · 확인이 뜨면 0
+do
+	local st = Macro.new(0, nil)
+	local t = hunt(st, 0, 540, 6) -- 9분
+	local h1 = st.saved.hs
+	expect(h1 >= 530 and h1 <= 540, "9분 사냥 = 사냥한 초 약 540(" .. h1 .. ")")
+	-- 나갔다 20분 뒤 들어온다(이어 사냥도 아니다 — 15분 넘게 쉬었다)
+	local back = Macro.new(t + 1200, Macro.unpack(Macro.pack(st.saved)))
+	expect(not back.relogged, "20분 쉬었다 = 이어 사냥은 아니다")
+	eq(back.saved.hs, h1, "그래도 사냥한 초는 그대로(계정에 남는다)")
+	local dr = 0.3
+	back.saved.dr = dr
+	local t2 = hunt(back, t + 1200, 540, 6)
+	expect(back.saved.hs >= 2 * 530, "또 9분 → 18분(" .. back.saved.hs .. ")")
+	local due = Macro.dueOf(Macro.level(back, t2), dr)
+	eq(Macro.tick(back, t2, { hunt = true }, function() return dr end) == "issue", back.saved.hs >= due, "때를 넘었으면 확인(9분 하고 쉬기를 되풀이해도 쌓인다)")
+	-- 확인이 뜨면 0 · 새로 뽑는다
+	Macro.issue(back, t2, function(n) return n end)
+	eq(back.saved.hs, 0, "확인이 뜨면 사냥한 초 0")
+	eq(back.saved.dr, nil, "다음 차례는 새로 뽑는다")
+	-- 처치 사이가 huntGap초 넘으면 더하지 않는다
+	local s3 = Macro.new(0, nil)
+	Macro.onKill(s3, 0)
+	Macro.onKill(s3, D.huntGap + 5)
+	eq(s3.saved.hs, 0, "처치 사이가 1분 넘으면(쉼) 더하지 않는다")
+	local bad = Macro.unpack({ hs = -5, dr = 3 })
+	expect(bad.hs == 0 and bad.dr == nil, "꼴이 틀린 것은 버린다")
+end
+
+-- ③ 놓침: 잡으면서 무시 = cf · 자리 비움 = ca
+do
+	local now = 1700000000
+	local st = Macro.new(now, nil)
+	Macro.issue(st, now, function(n) return n end)
+	Macro.fail(st, now + 61)
+	local d = st.saved.days[Macro.dayKey(now)]
+	expect((d.ca or 0) == 1 and (d.cf or 0) == 0, "떠 있는 동안 잡지 않았다 = 자리를 비웠다(ca — 점수에 넣지 않는다)")
+	st.saved.stopped = false
+	Macro.issue(st, now + 100, function(n) return n end)
+	for i = 1, RC.activeKills + 3 do
+		Macro.onKill(st, now + 100 + i * 5)
+	end
+	Macro.fail(st, now + 161)
+	expect((d.cf or 0) == 0 and (d.ca or 0) == 2, "떠 있는 동안의 처치만으로는 cf가 아니다(2026-11-16 — 그동안은 스킬을 받지 않는다: 켜 둔 사출기 · 남은 피해의 처치다)")
+	st.saved.stopped = false
+	Macro.issue(st, now + 200, function(n) return n end)
+	expect(Macro.during(st, { n = 48, span = 40, it = 45, ir = 45, tt = 0, ts = 0, kt = 48, kz = 0, f = 167 }, now + 245), "문제가 떠 있는데도 한 단추를 같은 주기로 48번(1초에 1.2번 · 모두 같다)")
+	Macro.fail(st, now + 261)
+	expect((d.cf or 0) == 1, "떠 있는 동안 기계처럼 눌렀다 = 잡으면서 무시했다(cf)")
+	-- 자리 비움만 여러 번이면 확인 항목은 0
+	local s2 = Macro.newSaved()
+	s2.days[Macro.dayKey(now)] = { ci = 6, ca = 6, cf = 0, m = 60 }
+	eq(Macro.total(s2, now).parts.check, 0, "자리를 비워 놓친 것은 확인 항목에 넣지 않는다")
+	-- 세 번 틀린 것은 대답을 한 것 = cf
+	local s4 = Macro.new(now, nil)
+	local v = Macro.issue(s4, now, function(n) return n end)
+	local wrong = {}
+	for i, c in v.cells do
+		if not table.find(v.top, c.kind) and #wrong < 3 then
+			table.insert(wrong, i)
+		end
+	end
+	for _ = 1, D.tries do
+		Macro.answer(s4, v.token, wrong, now + 1)
+	end
+	eq(s4.saved.days[Macro.dayKey(now)].ca or 0, 1, "세 번 틀림이라도 그동안 사냥하지 않았으면 ca(2026-11-14 사용자 — 애먼 사람이 걸린다 — 전에는 cf)")
+	eq(s4.saved.days[Macro.dayKey(now)].cf or 0, 0, "cf(확인 점수 · 사다리)에 들지 않는다")
+end
+
+-- ④ 무게
+do
+	local now = 1700000000
+	local key = Macro.dayKey(now)
+	local s = Macro.newSaved()
+	s.days[key] = { m = 600, ls = 600 } -- 행동 로그 점수 평균 1(되풀이하는 사냥 — 사람도 높다)
+	local t = Macro.total(s, now)
+	eq(t.score, 45, "행동만으로는 45(주의) — 감옥(80)에 닿지 않는다")
+	s.days[key].bl = 50
+	eq(Macro.total(s, now).score, 45, "창 밖 입력은 점수에 없다")
+	-- 손의 기록
+	local st = Macro.new(now, s)
+	expect(not Macro.inputNote(st, { kt = 10, kz = 11, tt = 0, ts = 0 }, now), "kz > kt는 버린다")
+	expect(not Macro.inputNote(st, { kt = 1.5, kz = 0, tt = 0, ts = 0 }, now), "정수가 아니면 버린다")
+	expect(not Macro.inputNote(st, { kt = D.input.max + 1, kz = 0, tt = 0, ts = 0 }, now), "너무 크면 버린다")
+	expect(not Macro.inputNote(st, "x", now), "표가 아니면 버린다")
+	expect(Macro.inputNote(st, { kt = 200, kz = 2, tt = 0, ts = 0 }, now), "바른 꼴은 받는다")
+	eq(Macro.total(s, now).parts.input, 0, "누른 수가 need보다 적으면 보지 않는다")
+	Macro.inputNote(st, { kt = 200, kz = 2, tt = 0, ts = 0 }, now)
+	eq(Macro.total(s, now).parts.input, 0, "사람처럼(한 프레임 1%) = 0")
+	local sk = Macro.newSaved() -- (날마다의 칸은 더해진다 — 새 계정으로)
+	sk.days[key] = { m = 600, ls = 600 }
+	Macro.inputNote(Macro.new(now, sk), { kt = 400, kz = 396, tt = 0, ts = 0 }, now)
+	local ti0 = Macro.total(sk, now)
+	expect(ti0.parts.holdRaw > 0.9 and ti0.parts.hold == 0 and ti0.parts.input == 0, ("한 프레임 키만(누르는 때의 증거 없음) = 참고일 뿐 점수에 없다(2026-11-17 — 그대로의 값 %.2f)"):format(ti0.parts.holdRaw))
+	eq(ti0.score, 45, "행동만의 점수")
+	sk.days[key].it, sk.days[key].ir = 400, 396
+	local ti = Macro.total(sk, now)
+	expect(ti.parts.input > 0.9 and ti.parts.hold > 0.9, ("같은 주기도 기계면 누름 길이도 든다 = 손 항목 1에 가깝다(%.2f)"):format(ti.parts.input))
+	expect(ti.score >= 80, "행동 + 손 = 감옥의 선(" .. ti.score .. ")")
+	-- 터치
+	local s5 = Macro.newSaved()
+	local st5 = Macro.new(now, s5)
+	Macro.inputNote(st5, { kt = 0, kz = 0, tt = 400, ts = 80 }, now)
+	eq(Macro.total(s5, now).parts.input, 0, "같은 점 20% = 손가락(0)")
+	local s6 = Macro.newSaved()
+	Macro.inputNote(Macro.new(now, s6), { kt = 0, kz = 0, tt = 400, ts = 390 }, now)
+	expect(Macro.total(s6, now).parts.input > 0.9, "같은 점을 거의 늘 = 오토 클리커")
+	-- 사람으로 봄: 손 항목이 있으면 아니다
+	local sh = Macro.newSaved()
+	sh.days[key] = { m = 300, ls = 300, ci = 5, cp = 5, cf = 0, bg = 12, bm = 0 }
+	sh.br = string.rep("1", 12)
+	expect(Macro.total(sh, now).human, "미끼 · 확인 · 룬 · 손이 깨끗하면 사람")
+	sh.days[key].kt, sh.days[key].kz = 400, 380
+	expect(Macro.total(sh, now).human, "한 프레임 키만으로는 여전히 사람(2026-11-17)")
+	sh.days[key].it, sh.days[key].ir = 400, 396
+	expect(not Macro.total(sh, now).human, "손 항목이 있으면 사람으로 보지 않는다")
+	local view = Macro.recordView(sh, now)
+	expect(view.parts.input > 0 and view.days[1].kt == 400 and view.days[1].kz == 380, "관리 창의 기록에 손 항목 · 날마다 키의 수")
+end
+
+-- ⑤ 화면의 손의 기록(client inputStat.luau)
+do
+	SERVICE("UserInputService", { InputBegan = { Connect = function() end }, InputEnded = { Connect = function() end }, GetFocusedTextBox = function() return nil end })
+	local IS = req("Client/lune/inputStat")
+	local c = IS.new()
+	IS.keyDown(c, "Z", 1.0)
+	IS.keyUp(c, "Z", 1.0004) -- 같은 프레임(0.4ms)
+	IS.keyDown(c, "X", 2.0)
+	IS.keyUp(c, "X", 2.09) -- 사람(90ms)
+	IS.keyDown(c, "C", 3.0)
+	IS.keyUp(c, "C", 3.0001, true) -- 화면이 느린 때 — 세지 않는다
+	IS.keyUp(c, "V", 4.0) -- 누른 적 없는 뗌 — 세지 않는다
+	local out = IS.take(c)
+	expect(out and out.kt == 2 and out.kz == 1, "누른 수 2 · 한 프레임 1(느린 화면 · 짝 없는 뗌은 뺀다)")
+	eq(IS.take(c), nil, "꺼낸 뒤 0 — 없으면 보내지 않는다")
+	-- 터치: 같은 점(바로 앞의 것은 빼고)
+	local c2 = IS.new()
+	IS.touch(c2, 100.2, 200.4)
+	IS.touch(c2, 100.4, 200.1) -- 바로 앞과 같은 점 — 세지 않는다(사람도 잇달아 같은 곳을 누른다)
+	IS.touch(c2, 300, 50)
+	IS.touch(c2, 100, 200) -- 앞앞과 같은 점 = 되풀이
+	local o2 = IS.take(c2)
+	expect(o2 and o2.tt == 4 and o2.ts == 1, "터치 4 · 같은 점 1(" .. tostring(o2 and o2.ts) .. ")")
+	-- 오토 클리커: 두 점을 번갈아
+	local c3 = IS.new()
+	for i = 1, 100 do
+		IS.touch(c3, if i % 2 == 0 then 500 else 520, 300)
+	end
+	local o3 = IS.take(c3)
+	expect(o3.ts >= 95, "두 점을 번갈아 누르는 오토 클리커 = 거의 모두 같은 점(" .. o3.ts .. ")")
+end
+
+-- ⑥ 별똥별: 다니지 않던 자리에
+do
+	local RG = req("ServerScriptService/server/lune/modules/runeGuard")
+	local M = Rune.DATA.bait.route.margin
+	local room = { onFloor = function(_, x) return math.clamp(x, 0, 800) end } -- (0 ~ 800점의 층)
+	local now = 1700000000
+	local st = Macro.new(now, nil)
+	for x = 200, 300, 8 do
+		Macro.onMove(st, x, 160, now - 10)
+	end
+	local a, b = Macro.rangeX(st, now, 300, 160)
+	expect(a and b and a <= 200 and b >= 300 and a >= 160 and b <= 352, ("서 본 가로 범위(%s ~ %s)"):format(tostring(a), tostring(b)))
+	local hero = { x = 250, y = 160 }
+	for _ = 1, 50 do
+		local x, route = RG.offRoute(room, st, hero, now)
+		expect(x ~= nil and route == false, "자리가 있다")
+		if x then
+			expect((x <= a - M or x >= b + M) and x >= 0 and x <= 800 and math.abs(x - hero.x) <= Rune.DATA.bait.route.far, ("다니지 않던 자리 · 같은 층 · 곁(%d)"):format(x))
+		end
+	end
+	-- 층 전체를 다녔다 → 자리가 없다(길 위로 — 곁에 떨어뜨리고 주워도 사람의 증거가 아니다)
+	local st2 = Macro.new(now, nil)
+	for x = 0, 800, 16 do
+		Macro.onMove(st2, x, 160, now - 10)
+	end
+	local x2 = RG.offRoute(room, st2, hero, now)
+	eq(x2, nil, "층 전체를 다니면 다니지 않던 자리가 없다")
+	-- 오래전에 다닌 칸은 보지 않는다
+	local a3 = Macro.rangeX(st2, now + 1000, 300, 160)
+	eq(a3, nil, "route.sec초보다 오래된 칸은 보지 않는다")
+	-- 다른 층의 칸은 보지 않는다
+	local st3 = Macro.new(now, nil)
+	Macro.onMove(st3, 600, 400, now - 5)
+	eq(Macro.rangeX(st3, now, 300, 160), nil, "다른 층의 칸은 보지 않는다")
+	-- 길 위의 것을 주우면 br2만(사람의 증거 bg · br에는 넣지 않는다)
+	local ms = Macro.new(now, nil)
+	Macro.baitRoute(ms, now)
+	local d = ms.saved.days[Macro.dayKey(now)]
+	expect(d.br2 == 1 and (d.bg or 0) == 0 and ms.saved.br == "", "길 위 미끼를 주웠다 = br2만")
+end
+
+-- ⑦ 룬의 사람 시계(2026-11-16: 룬은 사람마다 자기 룬 — 맵의 룬 · 가호는 없다. 자세한 것은 시험 136 ⑦)
+do
+	local R = Rune.DATA.rune
+	eq(R.own, 900, "룬을 푼 뒤 15분 사냥하면 내 룬")
+	local p = Rune.newPlayer()
+	p.h = R.own - 1
+	expect(not Rune.due(p), "15분이 되기 전에는 아니다")
+	p.h = R.own
+	expect(Rune.due(p), "15분 = 내 룬이 나올 때")
+	Rune.place(p, "r1a3", 10, 20)
+	expect(p.mine and p.mine.x == 10 and p.mine.key == "r1a3", "내 룬이 놓였다")
+	local arrows = Rune.start(p, 100, "r1a3", 10, 20, function() return 1 end)
+	eq(Rune.answer(p, arrows, 101), "done", "해방")
+	eq(p.h, 0, "해방하면 그 사람의 시계 0")
+	-- 서버: 계정에 남고(다시 들어와도 · 채널을 옮겨도) 15분이면 새 맵에 바로
+	local RG = req("ServerScriptService/server/lune/modules/runeGuard")
+	RG.bind({ roomOf = function() return nil end })
+	local function now0()
+		return 1700000000 + math.floor(clock.now)
+	end
+	local saved = Macro.newSaved()
+	saved.rn = { c = 0, b = 0, h = R.own - 20, v = 2 } -- (지난 접속에서 룬을 푼 뒤 14분 40초 사냥했다)
+	local hero = Hero.new(91, "axion")
+	hero.level = 30
+	local s = { player = { UserId = 91 }, scene = "r1a3#c4", hero = hero, macro = Macro.new(now0(), saved) } -- (새 채널 — 그 맵에는 아직 아무도 사냥하지 않았다)
+	local placed = false
+	for _ = 1, 40 do
+		table.insert(s.macro.kills, now0())
+		clock.now += 1
+		RG.tick(s, s.scene)
+		for _, f in fired do
+			if f.name == "RuneMap" and f.player == s.player and typeof(f.v) == "table" and f.v.rune then
+				placed = true
+			end
+		end
+	end
+	expect(placed, "다시 들어와 새 채널에서 20초 더 사냥하자 그 맵에 바로 내 룬")
+	expect(s.macro.saved.rn.h >= R.own, "룬을 푼 뒤 사냥한 초가 계정에 남는다(" .. tostring(s.macro.saved.rn.h) .. ")")
+	-- 쿨도 계정에서 읽는다
+	local saved2 = Macro.newSaved()
+	saved2.rn = { c = now0() + 600, b = 0, h = 0, v = 2 }
+	local s2 = { player = { UserId = 92 }, scene = "r1a3", hero = Hero.new(92, "axion"), macro = Macro.new(now0(), saved2) }
+	RG.tick(s2, s2.scene)
+	eq(s2.rune.cdUntil, saved2.rn.c, "다시 들어와도 룬의 쿨이 그대로(전에는 접속마다 0)")
+	local packed = Macro.unpack(Macro.pack(saved2))
+	expect(packed.rn and packed.rn.c == saved2.rn.c and packed.rn.v == 2, "저장했다 읽어도 같다")
+	expect(Macro.unpack({ rn = { c = "x", g = -1 } }).rn.c == 0, "꼴이 틀린 값은 0")
+end
+
+end)
+runTest('167_lune_macro_hand', function()
+-- 「달의 계승자」 — 손의 분석(2026-11-16 사용자: "미끼는 그냥 지표일뿐 별 변별력이없어 … 버튼을 입력하는 주기, 어디를 누르는지, 사냥 패턴에대한 것이라던지
+--  이런 고정 프로그램과 사람의 차이를 분석하는게 주 매커니즘이 되어야해 지금은 매크로 탐지 로직이 제대로 동작하고있지않아").
+--  client inputStat.luau(같은 주기 · 누름 길이 · 고른 빠르기 · 같은 점) · sim/macro.luau(inputNote · scoreOf · proof) · 공방 design/macro.js input · proof
+--  보는 것: ① 화면의 셈 — 프레임 눈금(60fps)에 맞춘 가짜 입력을 흘려: 고정 주기 프로그램 · 주기를 흩는 오토 클리커 · 사람 흉내(간격 · 길이가 어긋나고 쉰다)
+--   ② 서버의 셈 — 그 값이 날마다의 칸 · 항목 · 종합 점수로 ③ 증거 = 손의 넷 가운데 둘 ④ 미끼만으로는 15 ⑤ 옛 화면(새 칸 없음)도 받는다 ⑥ 느린 화면에서는 주기를 보지 않는다
+--  (사람 흉내의 숫자는 출처의 값 — 간격 표준편차 20ms 넘게(신영진 2012 · 마인크래프트 안티치트) · 누름 길이 사분위 범위 36ms(Irdeto 2023) — 실제 우리 게임 사람의 값이 아니다)
+SERVICE("UserInputService", { InputBegan = { Connect = function() end }, InputEnded = { Connect = function() end }, GetFocusedTextBox = function() return nil end })
+local Macro = req("ReplicatedStorage/shared/lune/sim/macro")
+local IS = req("Client/lune/inputStat")
+local D = Macro.DATA
+local IN = D.input
+
+-- 정해진 씨앗의 난수(시험이 늘 같게)
+local seed = 12345
+local function rnd(): number
+	seed = (seed * 1103515245 + 12345) % 2147483648
+	return seed / 2147483648
+end
+local function gauss(): number
+	return math.sqrt(-2 * math.log(math.max(1e-9, rnd()))) * math.cos(2 * math.pi * rnd())
+end
+local FRAME = 1 / 60
+local TOL = FRAME * IN.tol
+local function snap(t: number): number -- 로블록스는 입력을 프레임마다 알린다
+	return math.ceil(t / FRAME) * FRAME
+end
+
+-- 한 단추를 minutes분 동안 누른다: gap() = 다음 누름까지(초) · hold() = 누르고 있는 시간(초) · 키(touch = nil) 또는 터치({ x, y, jitter })
+--  → 분마다의 보낼 것들
+local function run(minutes: number, gap: () -> number, hold: () -> number, touch: any?, tol: number?)
+	local c = IS.new()
+	local outs = {}
+	local t = 0
+	for m = 1, minutes do
+		local stop = m * 60
+		while t < stop do
+			local t0, t1 = snap(t), snap(t + hold())
+			if touch then
+				local id = IS.touch(c, touch.x + (if touch.jitter then gauss() * touch.jitter else 0), touch.y + (if touch.jitter then gauss() * touch.jitter else 0), t0, tol)
+				IS.touchUp(c, id, t0, t1, false, tol)
+			else
+				IS.keyDown(c, "Z", t0, tol)
+				IS.keyUp(c, "Z", t1, false, tol)
+			end
+			t += gap()
+		end
+		table.insert(outs, IS.take(c) or false)
+	end
+	return outs
+end
+local function sum(outs)
+	local s = { kt = 0, kz = 0, tt = 0, ts = 0, tz = 0, it = 0, ir = 0, ht = 0, hr = 0, sn = 0, svMin = math.huge, svMax = 0, top = 0 }
+	for _, o in outs do
+		if o then
+			for _, f in { "kt", "kz", "tt", "ts", "tz", "it", "ir", "ht", "hr" } do
+				s[f] += o[f]
+			end
+			s.top = math.max(s.top, o.top)
+			if o.sv then
+				s.sn += 1
+				s.svMin, s.svMax = math.min(s.svMin, o.sv), math.max(s.svMax, o.sv)
+			end
+		end
+	end
+	return s
+end
+-- 그 분들을 서버에 보낸 뒤의 종합
+local function total(outs)
+	local now = 1700000000
+	local saved = Macro.newSaved()
+	local st = Macro.new(now, saved)
+	for _, o in outs do
+		if o then
+			expect(Macro.inputNote(st, o, now), "화면이 보낸 꼴을 서버가 받는다")
+		end
+	end
+	return Macro.total(saved, now), saved
+end
+
+-- ① 고정 주기 프로그램(PC — 110ms마다 · 40ms 누름): 같은 주기 · 같은 누름 길이 · 고른 빠르기 모두 가득
+do
+	local outs = run(40, function() return 0.110 end, function() return 0.040 end, nil, TOL)
+	local s = sum(outs)
+	expect(s.ir / s.it > 0.98, ("고정 주기: 앞 간격과 같은 몫 %.3f"):format(s.ir / s.it))
+	expect(s.hr / s.ht > 0.98, ("고정 주기: 앞의 누름 길이와 같은 몫 %.3f"):format(s.hr / s.ht))
+	expect(s.sn >= 30 and s.svMax <= 10, ("고정 주기: 분마다 누른 수의 흔들림 1%% 아래(%d분 · 가장 큰 값 %d)"):format(s.sn, s.svMax))
+	local t = total(outs)
+	expect(t.parts.period > 0.9 and t.parts.hold > 0.9 and t.parts.steady > 0.9 and t.parts.spot == 0, ("고정 주기: 주기 %.2f · 길이 %.2f · 빠르기 %.2f"):format(t.parts.period, t.parts.hold, t.parts.steady))
+	expect(t.proof == false and t.grade == "severe", ("고정 주기: 심각 — 그래도 통계만으로는 증거(벌)가 아니다(%d)"):format(t.score))
+	print(("[HAND] 고정 주기(110ms · 40ms 누름): 같은 주기 %.1f%% · 같은 누름 길이 %.1f%% · 분마다 흔들림 %.1f ~ %.1f%% · 종합 %d"):format(s.ir / s.it * 100, s.hr / s.ht * 100, s.svMin / 10, s.svMax / 10, t.score))
+	expect(not t.human, "사람으로 보지 않는다")
+end
+
+-- ② 주기를 흩는 오토 클리커(폰 — 80 ~ 160ms 아무렇게나 · 30 ~ 60ms 누름 · 정해 둔 한 점은 아니고 두 점을 번갈아): 주기는 사람처럼 보여도 고른 빠르기 + 같은 점
+do
+	local c = IS.new()
+	local outs = {}
+	local t = 0
+	local i = 0
+	for m = 1, 40 do
+		while t < m * 60 do
+			i += 1
+			local t0, t1 = snap(t), snap(t + 0.030 + rnd() * 0.030)
+			local id = IS.touch(c, if i % 2 == 0 then 500 else 620, 300, t0, TOL)
+			IS.touchUp(c, id, t0, t1, false, TOL)
+			t += 0.080 + rnd() * 0.080
+		end
+		table.insert(outs, IS.take(c) or false)
+	end
+	local s = sum(outs)
+	expect(s.ir / s.it < 0.9, ("흩는 클리커: 앞 간격과 같은 몫은 낮다(%.3f)"):format(s.ir / s.it))
+	expect(s.ts / s.tt > 0.95, ("흩는 클리커: 같은 점 %.3f"):format(s.ts / s.tt))
+	expect(s.sn >= 30 and s.svMax <= 20, ("흩는 클리커: 분마다 누른 수의 흔들림 2%% 아래(가장 큰 값 %d)"):format(s.svMax))
+	local tt = total(outs)
+	expect(tt.parts.period == 0 and tt.parts.steady > 0.5 and tt.parts.spot > 0.9, ("흩는 클리커: 주기 %.2f · 빠르기 %.2f · 같은 점 %.2f"):format(tt.parts.period, tt.parts.steady, tt.parts.spot))
+	expect(tt.proof == false and tt.grade == "severe", "흩는 클리커: 고른 빠르기 + 같은 점 = 심각(의심) — 증거는 확정으로만")
+	print(("[HAND] 흩는 클리커(80 ~ 160ms · 두 점): 같은 주기 %.1f%% · 같은 누름 길이 %.1f%% · 분마다 흔들림 %.1f ~ %.1f%% · 같은 점 %.1f%% · 종합 %d"):format(s.ir / s.it * 100, s.hr / s.ht * 100, s.svMin / 10, s.svMax / 10, s.ts / s.tt * 100, tt.score))
+end
+
+-- ③ 사람 흉내(폰 — 한 단추를 빠르게 두드린다: 간격 160ms에 표준편차 22ms · 박자가 분마다 조금씩 달라지고 · 가끔 쉰다 · 누름 90ms에 표준편차 27ms · 닿는 점이 8점씩 흔들린다)
+do
+	local tempo = 0.160
+	local n = 0
+	local outs = run(40, function()
+		n += 1
+		if n % 400 == 0 then
+			tempo = math.clamp(tempo * (1 + gauss() * 0.06), 0.13, 0.22) -- 박자가 달라진다
+		end
+		if rnd() < 0.004 then
+			return 1.5 + rnd() * 6 -- 쉰다(걷는다 · 줍는다 · 본다)
+		end
+		return math.max(0.07, tempo + gauss() * 0.022)
+	end, function()
+		return math.max(0.03, 0.090 + gauss() * 0.027)
+	end, { x = 500, y = 300, jitter = 8 }, TOL)
+	local s = sum(outs)
+	expect(s.it > 3000, "사람 흉내: 견준 간격이 넉넉하다(" .. s.it .. ")")
+	expect(s.ir / s.it < 0.8, ("사람 흉내: 앞 간격과 같은 몫 %.3f"):format(s.ir / s.it))
+	expect(s.hr / s.ht < 0.8, ("사람 흉내: 앞의 누름 길이와 같은 몫 %.3f"):format(s.hr / s.ht))
+	expect(s.ts / s.tt < 0.5, ("사람 흉내: 같은 점 %.3f"):format(s.ts / s.tt))
+	expect(s.sn == 0 or s.svMin >= 30, ("사람 흉내: 분마다 누른 수가 흔들린다(가장 작은 값 %s)"):format(tostring(s.svMin)))
+	local t = total(outs)
+	eq(t.parts.input, 0, "사람 흉내: 손의 넷이 모두 0")
+	print(("[HAND] 사람 흉내(160ms ± 22ms · 90ms ± 27ms 누름 · 8점 흔들림): 같은 주기 %.1f%% · 같은 누름 길이 %.1f%% · 흔들림을 본 분 %d(가장 작은 값 %s) · 같은 점 %.1f%% · 종합 %d"):format(s.ir / s.it * 100, s.hr / s.ht * 100, s.sn, if s.sn > 0 then tostring(s.svMin / 10) .. "%" else "-", s.ts / s.tt * 100, t.score))
+	eq(t.score, 0, "사람 흉내: 종합 0")
+	expect(t.proof == false, "증거 없음")
+end
+
+-- ④ 증거 = 손의 넷 가운데 둘(하나만으로는 아니다) · 미끼만으로는 15
+do
+	local now = 1700000000
+	local key = Macro.dayKey(now)
+	local s1 = Macro.newSaved()
+	s1.days[key] = { m = 300, tt = 60000, ts = 57000 } -- 같은 점만(폰 게임을 PC 에뮬레이터의 키 맞춤으로 하는 사람도 이렇다)
+	local t1 = Macro.total(s1, now)
+	expect(t1.parts.spot == 1 and t1.score == 70 and t1.grade == "problem", ("같은 점 하나 = 70 「문제」(%d)"):format(t1.score))
+	eq(t1.proof, false, "하나만으로는 증거가 아니다")
+	s1.days[key].sn, s1.days[key].ss = 100, 80 -- + 고른 빠르기
+	local t2 = Macro.total(s1, now)
+	expect(t2.parts.steady == 1 and t2.score == 91 and t2.grade == "severe", ("둘 = 91 「심각」(%d)"):format(t2.score))
+	eq(t2.proof, false, "손의 통계 둘로도 증거가 아니다(확정만 — 2026-11-16 저녁)")
+	-- 미끼: 40개를 모두 놓쳐도 15(주의에도 닿지 않는다) — 2026-11-16 사용자 "미끼는 그냥 지표일뿐"
+	local s3 = Macro.newSaved()
+	s3.br = string.rep("0", 40)
+	s3.days[key] = { m = 300, bm = 40 }
+	local t3 = Macro.total(s3, now)
+	expect(t3.parts.bait == 1 and t3.score == 15 and t3.grade == "none", ("미끼만 = 15(%d)"):format(t3.score))
+	-- 그때의 「구름이」(미끼 37/40 놓침 · 같은 점 96%): 88 「심각」 → 75 「문제」
+	local s4 = Macro.newSaved()
+	s4.br = string.rep("0", 37) .. "111"
+	s4.days[key] = { m = 145, tt = 65474, ts = 62855, ci = 38, cp = 37 }
+	local t4 = Macro.total(s4, now)
+	expect(t4.score == 75 and t4.grade == "problem" and t4.proof == false, ("미끼 + 같은 점 = 75 「문제」 · 증거 없음(%d)"):format(t4.score))
+	-- 관리 창의 기록
+	local view = Macro.recordView(s1, now)
+	expect(view.parts.spot == 100 and view.parts.steady == 100 and view.parts.period == 0 and view.parts.hold == 0, "기록에 손의 넷")
+	expect(view.days[1].sn == 100 and view.days[1].ss == 80, "날마다 줄에 고른 빠르기를 본 분 · 가득 찬 분")
+end
+
+-- ⑤ 서버가 받는 꼴: 옛 화면(새 칸 없음) · 틀린 꼴 · 가장 빠른 분은 큰 것만 남는다
+do
+	local now = 1700000000
+	local saved = Macro.newSaved()
+	local st = Macro.new(now, saved)
+	expect(Macro.inputNote(st, { kt = 100, kz = 0, tt = 0, ts = 0 }, now), "옛 화면의 꼴도 받는다")
+	expect(not Macro.inputNote(st, { kt = 100, kz = 0, tt = 0, ts = 0, it = 10, ir = 11 }, now), "ir > it는 버린다")
+	expect(not Macro.inputNote(st, { kt = 100, kz = 0, tt = 0, ts = 0, ht = 10, hr = 11 }, now), "hr > ht는 버린다")
+	expect(not Macro.inputNote(st, { kt = 0, kz = 0, tt = 10, ts = 0, tz = 11 }, now), "tz > tt는 버린다")
+	expect(not Macro.inputNote(st, { kt = 100, kz = 0, tt = 0, ts = 0, sv = 1001 }, now), "sv는 0 ~ 1000")
+	expect(not Macro.inputNote(st, { kt = 100, kz = 0, tt = 0, ts = 0, sv = 1.5 }, now), "sv는 정수")
+	expect(Macro.inputNote(st, { kt = 100, kz = 0, tt = 0, ts = 0, top = 300, sv = 5 }, now), "새 꼴")
+	expect(Macro.inputNote(st, { kt = 100, kz = 0, tt = 0, ts = 0, top = 200, sv = 40 }, now), "새 꼴 둘째")
+	local d = saved.days[Macro.dayKey(now)]
+	eq(d.pk, 300, "가장 빠른 분은 큰 것만")
+	eq(d.sn, 2, "고른 빠르기를 본 분 2")
+	eq(d.ss, 1, "흔들림 0.5% = 1 · 4% = 0")
+	eq(d.kt, 300, "누른 수는 더한다")
+	local back = Macro.unpack(Macro.pack(saved))
+	eq(back.days[Macro.dayKey(now)].pk, 300, "계정에 남는다")
+end
+
+-- ⑥ 느린 화면(견줄 폭 없음 = 한 프레임이 frameMax초 넘는다): 주기 · 누름 길이는 세지 않는다 · 고른 빠르기는 센다
+do
+	local outs = run(15, function() return 0.110 end, function() return 0.040 end, nil, nil)
+	local s = sum(outs)
+	eq(s.it, 0, "느린 화면: 간격을 견주지 않는다")
+	eq(s.ht, 0, "느린 화면: 누름 길이를 견주지 않는다")
+	expect(s.sn >= 5 and s.svMax <= 10, "느린 화면: 고른 빠르기는 본다(" .. s.sn .. "분)")
+	expect(s.top >= 500, "한 단추를 1분에 누른 수(" .. s.top .. ")")
+	-- 폰의 한 프레임도 안 된 터치: 화면이 고울 때만 센다
+	local c = IS.new()
+	local id = IS.touch(c, 100, 100, 1.0, TOL)
+	IS.touchUp(c, id, 1.0, 1.0005, false, TOL)
+	local id2 = IS.touch(c, 300, 100, 2.0, nil)
+	IS.touchUp(c, id2, 2.0, 2.0005, false, nil)
+	local id3 = IS.touch(c, 500, 100, 3.0, TOL)
+	IS.touchUp(c, id3, 3.0, 3.09, false, TOL)
+	local o = IS.take(c)
+	expect(o and o.tt == 3 and o.tz == 1, "터치 3 · 한 프레임 1(느린 화면의 것 · 사람의 90ms는 뺀다)")
+end
+
+-- ⑦ 여러 단추: 단추마다 따로 견준다(사람이 걷는 키를 섞어 눌러도 프로그램의 단추는 고르다)
+do
+	local c = IS.new()
+	local t = 0
+	local outs = {}
+	for m = 1, 15 do
+		while t < m * 60 do
+			IS.keyDown(c, "Z", snap(t), TOL) -- 프로그램: 120ms마다
+			IS.keyUp(c, "Z", snap(t + 0.05), false, TOL)
+			if rnd() < 0.2 then -- 사람: 가끔 걷는 키
+				local a = t + rnd() * 0.1
+				IS.keyDown(c, "Left", snap(a), TOL)
+				IS.keyUp(c, "Left", snap(a + 0.2 + rnd() * 0.8), false, TOL)
+			end
+			t += 0.120
+		end
+		table.insert(outs, IS.take(c) or false)
+	end
+	local s = sum(outs)
+	expect(s.ir / s.it > 0.9, ("섞어 눌러도 프로그램의 단추는 같은 주기(%.3f)"):format(s.ir / s.it))
+	expect(s.sn >= 5 and s.svMax <= 10, "섞어 눌러도 그 단추의 빠르기는 고르다")
+end
+
+-- ⑧ 확정(2026-11-16 사용자: "그러면 매크로만 잡을수있는 정확한 설계로 바꿔야하는거 아닌가?" — design/macro.js confirm · Macro.during):
+--  「매크로 확인」 문제가 떠 있는데도 한 단추를 기계처럼 계속 눌렀다 → 그 문제가 닫힐 때 계정에 적힌다 · 두 번이면 증거(벌)
+do
+	local CF = D.confirm
+	-- 화면: 문제가 떠 있는 동안의 손을 문제마다 따로 센다
+	local c = IS.new()
+	IS.checkBegin(c, "tok1")
+	for i = 1, 6 do -- 사람: 그림 여섯 칸을 여기저기 누른다
+		local id = IS.touch(c, 200 + i * 47, 150 + (i % 3) * 44, i * 1.3, TOL)
+		IS.touchUp(c, id, i * 1.3, i * 1.3 + 0.09, false, TOL)
+	end
+	eq(IS.checkReport(c), nil, "사람이 문제를 푸는 손은 보내지 않는다")
+	IS.checkEnd(c)
+	IS.checkBegin(c, "tok2")
+	local t = 100
+	local rep = nil
+	while t < 125 and not rep do -- 오토 클리커: 한 점을 150ms마다
+		local t0 = snap(t)
+		local id = IS.touch(c, 500, 300, t0, TOL) -- (한 점만 누르는 클리커 — 날마다의 「같은 점」은 바로 앞을 빼서 0%지만 여기서는 센다)
+		IS.touchUp(c, id, t0, snap(t + 0.04), false, TOL)
+		rep = IS.checkReport(c)
+		t += 0.150
+	end
+	expect(rep ~= nil and rep.n >= CF.presses and rep.span >= CF.span, "한 단추를 " .. CF.presses .. "번 · " .. CF.span .. "초 넘게 누르면 보낸다")
+	expect(rep and rep.tt >= CF.pairs and rep.ts / rep.tt >= CF.spot, ("그 단추의 터치는 같은 점(%s/%s)"):format(tostring(rep and rep.ts), tostring(rep and rep.tt)))
+	eq(IS.checkReport(c), nil, "문제 하나에 한 번만 보낸다")
+	-- 서버: 판정
+	local now = 1700000000
+	local st = Macro.new(now, nil)
+	local key = Macro.dayKey(now)
+	Macro.issue(st, now, function(n) return n end)
+	expect(not Macro.during(st, rep, now + 5), "문제가 떠 있던 시간보다 긴 것은 받지 않는다")
+	st.check.told = nil
+	-- 2026-11-17 사용자: "정확히 매크로 쓴사람한테만 그 제재가 들어가야하는건데" — 확정은 손으로는 낼 수 없는 것만(1초에 fast번 넘게 · 1초에 slow번 아래의 같은 주기).
+	--  이 오토 클리커(150ms마다 = 1초에 6.7번 · 같은 점)는 빠른 연타 · 에뮬레이터의 사람도 낼 수 있다 → 「기계 의심」으로 적기만
+	expect(not Macro.during(st, rep, now + 30) and st.check.machine == nil and st.check.soft ~= nil and st.check.soft.why == "period", "1초에 6.7번의 같은 주기 = 기계 의심(확정이 아니다)")
+	expect(not Macro.during(st, rep, now + 31), "문제 하나에 한 번")
+	local n1, wait1 = Macro.fail(st, now + 61)
+	expect((st.saved.days[key].cf or 0) == 0 and st.saved.days[key].ca == 1 and #st.saved.sure == 1 and st.saved.sure[1].k == "miss" and st.saved.sure[1].why == "period" and not Macro.sureHard(st.saved.sure[1]),
+		"놓쳤다: 기계 의심 1(기록만) · 사다리에 세지 않는다(자리 비움 ca)")
+	eq(wait1, 0, "보상 멈춤은 0초(다시 확인하면 바로 풀린다)")
+	-- 화면이 느려 간격을 못 견줘도(it = 0) 같은 점은 의심으로 적힌다(에뮬레이터의 키 맞춤으로 하는 사람은 늘 같은 점)
+	do
+		local sx = Macro.new(now, nil)
+		Macro.issue(sx, now, function(n) return n end)
+		expect(not Macro.during(sx, { n = rep.n, span = rep.span, it = 0, ir = 0, tt = rep.tt, ts = rep.ts, kt = 0, kz = 0 }, now + 30) and sx.check.soft.why == "spot", "느린 화면: 같은 점 = 기계 의심(확정이 아니다)")
+	end
+	local t1 = Macro.total(st.saved, now + 62)
+	expect(t1.proof == false and t1.sure == 0 and t1.sureSoft == 1, "기계 의심은 증거가 아니다")
+	st.total = t1
+	eq(Macro.level(st, now + 62), "low", "기계 의심만으로는 확인도 잦아지지 않는다")
+	-- 포유의 것 그대로(20초에 194번 · 같은 주기 = 1초에 9.7번): 기계 의심
+	expect(not Macro.sureHard({ n = 194, span = 20, why = "period" }), "1초에 9.7번의 같은 주기는 확정으로 세지 않는다(빠른 연타로도 나올 수 있다)")
+	-- 2026-11-30 사용자: "좀더 느슨하게 확실한 매크로만 매크로로 규정되게 … 사람에게 오인제재가 들어가서는 안된다" — 「느린 같은 주기」는 1초에 1.25번 아래 · 견준 간격 30개 넘게 · 같은 몫 98% · 55프레임보다 고울 때만
+	expect(not Macro.sureHard({ n = 78, span = 20, why = "period" }) and not Macro.sureHard({ n = 51, span = 20, why = "period" }), "Unfetched(1초에 3.9번) · Lostsoul(1초에 2.55번)의 옛 기록은 확정이 아니다(박자가 고른 손으로도 나온다)")
+	expect(not Macro.sureHard({ n = 60, span = 40, why = "period" }), "견준 수 · 프레임이 없는 옛 「느린 같은 주기」는 세지 않는다")
+	expect(Macro.sureHard({ n = 48, span = 40, why = "period", it = 45, ir = 45, f = 167 }), "1초에 1.2번 · 45개가 모두 같다 · 60프레임 = 확정")
+	expect(not Macro.sureHard({ n = 48, span = 40, why = "period", it = 45, ir = 43, f = 167 }), "같은 몫 95% = 확정이 아니다")
+	expect(not Macro.sureHard({ n = 48, span = 40, why = "period", it = 45, ir = 45, f = 222 }), "45프레임(느린 화면) = 확정이 아니다")
+	expect(not Macro.sureHard({ n = 48, span = 40, why = "period", it = 45, ir = 45 }), "프레임을 보내지 않은 옛 화면 = 확정이 아니다")
+	expect(not Macro.sureHard({ n = 48, span = 40, why = "period", it = 20, ir = 20, f = 167 }), "견준 간격이 30개 아래 = 확정이 아니다")
+	expect(not Macro.sureHard({ n = 60, span = 40, why = "period", it = 57, ir = 57, f = 167 }), "1초에 1.5번 = 확정이 아니다(1.25번 아래만)")
+	-- 확정 ①: 느린 같은 주기(1초에 1.2번 — 손의 흔들림이 견주는 폭을 넘는 빠르기인데도 간격이 모두 같다) · 손으로 풀었어도 적힌다
+	st.saved.stopped = false
+	Macro.issue(st, now + 600, function(n) return n end)
+	expect(Macro.during(st, { n = 48, span = 40, it = 45, ir = 45, tt = 0, ts = 0, kt = 48, kz = 0, f = 167 }, now + 645) and st.check.machine.why == "period" and st.check.machine.it == 45 and st.check.machine.f == 167, "1초에 1.2번 · 45개가 모두 같다 · 60프레임 = 확정")
+	local picks = {}
+	for i in st.check.answer do
+		table.insert(picks, i)
+	end
+	eq(Macro.answer(st, st.check.token, picks, now + 650), "pass", "문제는 풀었다")
+	expect(#st.saved.sure == 2 and st.saved.sure[2].k == "pass" and Macro.sureHard(st.saved.sure[2]), "풀었어도 확정 1")
+	local t1b = Macro.total(st.saved, now + 651)
+	expect(t1b.proof == false and t1b.sure == 1, "한 번으로는 증거가 아니다")
+	st.total = t1b
+	eq(Macro.level(st, now + 651), "mid", "확정 한 번 = 확인을 조금 자주(중간)")
+	st.jailHunt = D.jail.hunt
+	expect(not Macro.jailDue(st, now + 651), "확정 한 번으로는 가두지 않는다")
+	-- 확정 ②: 손으로 못 내는 빠르기(1미리의 것 그대로 — 20초에 1,281번 = 1초에 64번)
+	Macro.issue(st, now + 1200, function(n) return n end)
+	expect(Macro.during(st, { n = 1281, span = 20, it = 1200, ir = 1164, tt = 0, ts = 0, kt = 1281, kz = 1255 }, now + 1225) and st.check.machine.why == "fast", "1초에 64번 = 확정(빠르기)")
+	local _, wait2 = Macro.fail(st, now + 1261)
+	expect(st.saved.days[key].cf == 1 and #st.saved.sure == 3 and st.saved.sure[3].k == "miss" and st.saved.sure[3].why == "fast", "놓쳤다: 확정 2 · 잡으면서 무시(cf)")
+	eq(wait2, D.stop[1], "사다리의 첫 칸")
+	local t2 = Macro.total(st.saved, now + 1262)
+	expect(t2.proof == true and t2.sure == 2 and t2.sureSoft == 1 and t2.score >= 90 and t2.grade == "severe", ("확정 둘 = 증거 · 심각(%d)"):format(t2.score))
+	expect(not t2.human, "확정이 둘이면 사람으로 보지 않는다")
+	st.total = t2
+	eq(Macro.level(st, now + 1262), "high", "확정 둘 = 의심 높음")
+	st.saved.stopped = false
+	expect(Macro.jailDue(st, now + 1262), "확정 둘 → 감옥")
+	-- 사람: 문제가 떠 있는 동안 많이 눌렀어도 손 같으면 기록만
+	local s2 = Macro.new(now, nil)
+	Macro.issue(s2, now, function(n) return n end)
+	expect(not Macro.during(s2, { n = 60, span = 30, it = 50, ir = 26, tt = 60, ts = 5, kt = 0, kz = 0 }, now + 35), "당황해 연타한 사람(간격 · 점이 흔들린다)은 확정이 아니다")
+	eq(s2.saved.days[key].cn, 1, "기록에만 남는다(cn)")
+	for _ = 1, 8 do
+		Macro.onKill(s2, now + 40) -- 켜 둔 사출기 · 남은 피해가 잡았다
+	end
+	Macro.fail(s2, now + 61)
+	expect((s2.saved.days[key].cf or 0) == 0 and s2.saved.days[key].ca == 1 and #s2.saved.sure == 0, "문제가 떠 있는 동안의 처치만으로는 벌이 없다(자리 비움)")
+	-- 한 프레임 키만으로는 확정이 아니다(사용자 2026-11-17: "리퍼는 사람인데 그럼 억울한건데?" — 리퍼: 확인 중에 한 단추를 20초에 72번 · 한 프레임 키, 간격은 사람처럼 흔들렸다)
+	do
+		local sr = Macro.new(now, nil)
+		Macro.issue(sr, now, function(n) return n end)
+		expect(not Macro.during(sr, { n = 72, span = 20, it = 70, ir = 20, tt = 0, ts = 0, kt = 72, kz = 60 }, now + 25), "한 프레임 키 83% · 간격은 흔들린다 → 확정이 아니다")
+		eq(sr.saved.days[key].cn, 1, "기록에만 남는다(cn)")
+		Macro.fail(sr, now + 61)
+		expect(#sr.saved.sure == 1 and sr.saved.sure[1].why == "zero" and not Macro.sureHard(sr.saved.sure[1]) and (sr.saved.days[key].cf or 0) == 0, "기계 의심으로 적히기만 한다(확정이 아니다)")
+		-- 전에 「한 프레임 키」로 적힌 확정 넷은 세지 않는다 · 같은 주기의 것은 센다
+		local old = Macro.newSaved()
+		old.sure = {}
+		for i = 1, 4 do
+			table.insert(old.sure, { t = now - i * 3600, k = "miss", n = 72, span = 20, why = "zero" })
+		end
+		local n, zero, last, softLast = Macro.sureCount(old, now)
+		expect(n == 0 and zero == 4 and last == nil and softLast.why == "zero", "옛 「한 프레임 키」 확정 넷 = 센 수 0 · 기계 의심 4")
+		local to = Macro.total(old, now)
+		expect(to.proof == false and to.sure == 0 and to.sureSoft == 4, "증거가 아니다 — 감옥 · 경고 없음")
+		local vo = Macro.recordView(old, now)
+		expect(vo.sure.n == 0 and vo.sure.soft == 4 and vo.sure.last == nil and vo.sure.softLast.why == "zero", "관리 창의 기록: 확정 0 · 기계 의심 4")
+		table.insert(old.sure, { t = now - 60, k = "miss", n = 1281, span = 20, why = "period" }) -- (1미리의 옛 기록 — 1초에 64번)
+		local n2, zero2, last2 = Macro.sureCount(old, now)
+		expect(n2 == 1 and zero2 == 4 and last2.n == 1281, "옛 기록이어도 손으로 못 내는 빠르기는 센다")
+	end
+	-- 리퍼의 11-17 기록 그대로(사람): 같은 주기 29%(30667번) · 누름 길이 89%(30983번) · 한 프레임 키 79% · 고른 빠르기 4/69분 → 누름 길이는 참고일 뿐 점수에 없다
+	do
+		local sv = Macro.newSaved()
+		sv.days[key] = { m = 191, kt = 31000, kz = 24490, it = 30667, ir = 8893, ht = 30983, hr = 27575, sn = 69, ss = 4 }
+		local t = Macro.total(sv, now)
+		expect(t.parts.holdRaw > 0.9 and t.parts.hold == 0 and t.parts.period == 0 and t.parts.steady == 0, ("리퍼: 누름 길이 그대로 %.2f · 점수에 든 것 %.2f"):format(t.parts.holdRaw, t.parts.hold))
+		expect(t.score < D.record.grade.watch, ("리퍼: 손만으로는 「주의」도 아니다(%d)"):format(t.score))
+		local v = Macro.recordView(sv, now)
+		expect(v.parts.holdRaw >= 90 and v.parts.hold == 0, "관리 창: 누름 길이는 그대로 보이고(참고) 점수의 것은 0")
+	end
+	-- 1미리의 11-17 기록 그대로(프로그램): 같은 주기 97%(250790번) · 누름 길이 100% · 한 프레임 키 98% · 고른 빠르기 10/32분 → 그대로 심각
+	do
+		local sv = Macro.newSaved()
+		sv.days[key] = { m = 107, kt = 251000, kz = 245980, it = 250790, ir = 243266, ht = 250994, hr = 250994, sn = 32, ss = 10 }
+		local t = Macro.total(sv, now)
+		expect(t.parts.period > 0.8 and t.parts.hold > 0.9 and t.parts.steady > 0.5, ("1미리: 주기 %.2f · 길이 %.2f · 빠르기 %.2f"):format(t.parts.period, t.parts.hold, t.parts.steady))
+		expect(t.grade == "severe", ("1미리: 심각(%d)"):format(t.score))
+	end
+	-- 판정(2026-11-19 사용자: "관리에서 보면 계속 97 심각 이런식으로 뜬단말이야 … 이걸로 인해 제재가 되는건지 아무것도 직관적으로 보이지도않고"): 계정마다 낱말 하나 · 제재는 점수가 아니라 이것으로만
+	do
+		local function acct(sure, trust)
+			local sv = Macro.newSaved()
+			sv.days[key] = { m = 600, ls = 600, rc = 600, kt = 31000, kz = 30000, it = 30000, ir = 29700, ht = 30000, hr = 29700, sn = 60, ss = 60 } -- (통계는 모두 가득 — 참고 점수 100에 가깝다)
+			sv.sure = sure
+			sv.trust = trust
+			return Macro.total(sv, now), sv
+		end
+		local hard = { t = now - 60, k = "miss", n = 1281, span = 20, why = "fast" }
+		local softE = { t = now - 60, k = "miss", n = 194, span = 20, why = "period" }
+		local t0 = acct({})
+		expect(t0.score >= 90 and t0.verdict == "none" and t0.proof == false, ("참고 점수가 %d여도 확정이 없으면 판정은 「정상」 — 제재 없음"):format(t0.score))
+		local st0 = Macro.new(now, nil)
+		st0.total, st0.jailHunt = t0, 999
+		expect(not Macro.jailDue(st0, now) and not Macro.warnDue(st0, now) and Macro.level(st0, now) == "low", "점수만으로는 감옥 · 자동 경고 · 잦은 확인이 없다")
+		eq(acct({ softE }).verdict, "soft", "기계 의심")
+		eq(acct({ hard }).verdict, "watch", "확정 1회")
+		local t2 = acct({ hard, hard })
+		eq(t2.verdict, "sanction", "제재 중")
+		eq(acct({ hard, hard }, true).verdict, "trust", "사람 확인이 먼저다")
+		-- 순위판의 수: 판정의 차례 x 1000 + 참고 점수 — 제재 중인 계정이 참고 점수 100의 정상 계정보다 위
+		expect(Macro.boardValue(t2) > Macro.boardValue(t0) and Macro.boardValue(acct({ hard })) > Macro.boardValue(acct({ softE })) and Macro.boardValue(acct({ softE })) > Macro.boardValue(t0), "순위판: 제재 중 → 확정 1회 → 기계 의심 → 그 밖")
+		local rk, sc = Macro.boardRead(Macro.boardValue(t2))
+		expect(rk == 3 and sc == t2.score, "순위판의 수에서 차례 · 점수를 되읽는다")
+		local r0, s0 = Macro.boardRead(97)
+		expect(r0 == 0 and s0 == 97, "옛 판이 적은 수(97)는 점수만 — 판정은 곁의 정보에 없으므로 「옛 기록」")
+		expect(Macro.recordView(select(2, acct({ hard, hard })), now).verdict == "sanction", "관리 창의 기록에 판정")
+	end
+	-- 틀린 꼴 · 모자란 것
+	local s3 = Macro.new(now, nil)
+	Macro.issue(s3, now, function(n) return n end)
+	expect(not Macro.during(s3, { n = CF.presses - 1, span = 30, it = 30, ir = 30, tt = 0, ts = 0, kt = 0, kz = 0 }, now + 40), "누른 수가 모자라다")
+	s3.check.told = nil
+	expect(not Macro.during(s3, { n = 60, span = 30, it = 30, ir = 31, tt = 0, ts = 0, kt = 0, kz = 0 }, now + 40), "ir > it는 버린다")
+	-- 계정에 남는다 · 7일이 지나면 세지 않는다
+	local back = Macro.unpack(Macro.pack(st.saved))
+	eq(#back.sure, 3, "확정 · 기계 의심은 계정에 남는다")
+	eq(Macro.sureCount(back, now + 1262 + CF.days * 86400 + 10), 0, "지난 " .. CF.days .. "일의 것만 센다")
+	local view = Macro.recordView(st.saved, now + 1262)
+	expect(view.sure.n == 2 and view.sure.soft == 1 and view.sure.need == CF.need and view.sure.last.why == "fast", "관리 창의 기록에 확정 · 기계 의심")
+end
+
+end)
+runTest('30_lune_admin', function()
+-- 「달의 계승자」 — 관리자(어드민)의 시험용 명령: 관리자만 쓸 수 있는가 · 값을 서버가 다시 보는가 · 저장되지 않는가.
+--  사용자 2026-10-11: "저만 쓸수있는 어드민용 탭 … 경험치 배율증가, 레벨 조정, 아이템발급 등등 … 누군가 해킹같은거해서 사용도 못해야하고 오직 어드민만 사용할수있어야합니다."
+--  지키는 것(server/lune/modules/admin.luau · world.luau의 onAdmin): 관리자인지는 서버가 계정 번호로만 가린다 · 명령이 올 때마다 다시 가린다 · 값의 범위와 꼴을 다시 본다.
+local N = req("ReplicatedStorage/shared/lune/config/numbers")
+local CLASSES = req("ReplicatedStorage/shared/lune/data/classes.generated")
+
+local handlers = {}
+local sent = {} -- 서버가 보낸 것들 { name, player }
+MOCK("ReplicatedStorage/shared/lune/net/net", {
+	FireClient = function(name, player)
+		table.insert(sent, { name = name, player = player })
+	end,
+	OnServer = function(name, fn)
+		handlers[name] = fn
+	end,
+})
+local function signal()
+	return { Connect = function() end }
+end
+SERVICE("Players", { PlayerAdded = signal(), PlayerRemoving = signal(), GetPlayers = function() return {} end })
+SERVICE("RunService", { Heartbeat = signal() })
+SERVICE("TextService", { FilterStringAsync = function(_, text) return { GetNonChatStringForBroadcastAsync = function() return text end } end })
+local disk, book = {}, {}
+local rankDisk, rankInfo = {}, {}
+local marketBoards = {} -- 경매장의 장부(가짜 저장소)
+local bmGifts = {} -- 달빛 상점의 선물 상자(가짜 저장소 — 계정 번호 → 목록)
+MOCK("ServerScriptService/server/lune/modules/store", {
+	loadAccount = function(id) return disk[id] end,
+	saveAccount = function(id, data) disk[id] = data; return true end,
+	loadOld = function() return nil end,
+	nameOwner = function(key) return book[key] end,
+	claimName = function(key, id) book[key] = id; return true end,
+	freeName = function(key) book[key] = nil end,
+	rankSet = function(board, key, score) rankDisk[board] = rankDisk[board] or {}; rankDisk[board][key] = score end,
+	rankRaise = function(board, key, score) local d = rankDisk[board]; if d and d[key] and d[key] < score then d[key] = score end end,
+	rankRemove = function(board, key) if rankDisk[board] then rankDisk[board][key] = nil end end,
+	rankTop = function() return {} end,
+	rankWalk = function(board) -- (2026-11-13 「모든 계정」 — 판 전체를 높은 차례로 · 끝까지 읽었다)
+		local rows = {}
+		for k, v in rankDisk[board] or {} do
+			table.insert(rows, { key = k, score = v })
+		end
+		table.sort(rows, function(a, b) if a.score ~= b.score then return a.score > b.score end return a.key < b.key end)
+		return rows, true
+	end,
+	rankInfoSet = function(key, info) rankInfo[key] = info end,
+	rankInfoGet = function(key) return rankInfo[key] end,
+	rankInfoRemove = function(key) rankInfo[key] = nil end,
+	isOffline = function() return false end,
+	-- 달빛 상점의 선물 상자(관리 창 「뽑기 보상」의 겹침 보상이 여기에 들어간다 — 2026-11-10 · 자세한 것은 116_lune_cash_gift.luau)
+	bmGiftAdd = function(uid, g) bmGifts[uid] = bmGifts[uid] or {}; table.insert(bmGifts[uid], g); return true end,
+	bmGiftList = function(uid) return true, bmGifts[uid] or {} end,
+	bmGiftRemove = function(uid, rids) local keep = {}; for _, g in bmGifts[uid] or {} do if not rids[g.rid] then table.insert(keep, g) end end; bmGifts[uid] = keep; return true end,
+	-- 경매장의 장부(관리 창의 「경매장 시험」이 쓴다 — 자세한 것은 41_lune_market.luau)
+	marketRead = function(key) return true, marketBoards[key] end,
+	marketUpdate = function(key, fn)
+		local new, x, y = fn(marketBoards[key])
+		if new ~= nil then
+			marketBoards[key] = new
+		end
+		return true, x, y, marketBoards[key]
+	end,
+})
+local World = req("ServerScriptService/server/lune/modules/world")
+local Admin = req("ServerScriptService/server/lune/modules/admin")
+local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
+local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
+local Items = req("ReplicatedStorage/shared/lune/sim/items")
+local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
+World.start()
+
+local OWNER = 10311679477 -- 게임의 주인(dolupa95)
+local function person(t)
+	t.attrs = {}
+	t.SetAttribute = function(self, key, value) self.attrs[key] = value end
+	return t
+end
+local function enter(userId: number, name: string, class: string)
+	local p = person({ UserId = userId, Name = name })
 	handlers.Ready(p)
-	local made = handlers.Chars(p, "create", name, cls)
-	handlers.Chars(p, "enter", made.id)
-	World.jump(p, "hunt")
-	local s = World.session(p)
-	s.hero.level, s.hero.job = 120, 4
-	s.hero.maxHp = math.max(s.hero.maxHp, 5000)
-	s.hero.hp = s.hero.maxHp
-	return p, s
-end
-local pa, a = join(8601, "파티도끼", "axion")
-local pb, b = join(8602, "파티무니", "mooni")
-handlers.Party(pa, "invite", 8602)
-handlers.Party(pb, "accept")
-expect(World.sameParty(8601, 8602), "둘은 파티")
-run(1)
-
--- 둘을 졸개 옆에 세운다
-local room = World.room("hunt")
-local foe = nil
-for _, mob in room.mobs do
-	if mob.state ~= "gone" and mob.state ~= "dead" then
-		foe = mob
-		break
-	end
-end
-expect(foe ~= nil, "사냥터에 졸개가 있다")
-local function stand(p, s, x, y)
-	s.trust, s.stale = true, nil
-	handlers.Move(p, x, y, 1)
-	s.hero.x, s.hero.y = x, y
-end
--- ① 경험치
-if foe then
-	stand(pa, a, foe.x - 16, foe.y)
-	stand(pb, b, foe.x - 30, foe.y)
-	a.hero.dmgBoost = 100
-	local xb0, xa0 = b.hero.xp, a.hero.xp
-	local lvb0 = b.hero.level
-	for _ = 1, 12 do
-		if foe.state == "dead" or foe.hp <= 0 then
-			break
-		end
-		handlers.Skill(pa, "ax_combo", 1, a.hero.x, a.hero.y, 1)
-		run(0.25) -- 도끼 내려찍기(2026-10-28 액시온 리마스터): 모으는 구간 뒤에 내려찍는 구간을 보낸다
-		handlers.Skill(pa, "ax_combo", 2, a.hero.x, a.hero.y, 1)
-		run(0.8)
-	end
-	expect(foe.hp <= 0 or foe.state == "dead" or foe.state == "gone", "A가 졸개를 잡았다")
-	expect(a.hero.xp > xa0 or a.hero.level > 120, "잡은 A는 경험치를 받았다")
-	expect(b.hero.xp > xb0 or b.hero.level > lvb0, ("치지 않은 파티원 B도 경험치를 받았다(B %d → %d)"):format(xb0, b.hero.xp))
+	local made = handlers.Chars(p, "create", name, class)
+	local got = handlers.Chars(p, "enter", made.id)
+	return p, World.session(p), got
 end
 
--- ①-2 2차 기술(쓰는 기술 — sim/caster.luau)로 잡아도 · 무니(B)가 잡아도
-local function nextFoe()
-	for _, mob in room.mobs do
-		if mob.state ~= "gone" and mob.state ~= "dead" and mob.hp > 0 then
-			return mob
+-- ---- 1) 누가 관리자인가 ----
+expect(Admin.is({ UserId = OWNER }) == true, "게임의 주인은 관리자다")
+for _, who in { { UserId = 3001 }, { UserId = OWNER + 1 }, { UserId = 0 }, { UserId = -OWNER }, { UserId = tostring(OWNER) }, {}, { UserId = OWNER + 0.5 } } do
+	expect(Admin.is(who) == false, "다른 계정 번호는 관리자가 아니다 " .. tostring(who.UserId))
+end
+expect(Admin.is(nil) == false and Admin.is("dolupa95") == false and Admin.is(OWNER) == false, "계정이 아닌 것은 관리자가 아니다")
+expect(handlers.Admin ~= nil, "관리자 명령을 듣는 곳이 있다")
+
+-- ---- 2) 관리자가 아닌 사람: 어떤 명령도 듣지 않는다(대답도 없다) — 아무것도 바뀌지 않는다 ----
+local pUser, sUser, gotUser = enter(3001, "해본다3001", "axion")
+expect(gotUser.self.admin == nil, "관리자가 아닌 사람의 상태에는 admin 칸이 없다(관리 창을 여는 단추가 보이지 않는다)")
+local hu = sUser.hero
+local function snap(hero, session)
+	local bag = 0
+	for i = 1, Bag.size(hero) do
+		if hero.gear[i] then
+			bag += 1
 		end
 	end
-	return nil
+	return table.concat({ hero.level, hero.xp, hero.job, hero.ap, hero.sp, hero.money, hero.dust, hero.hp, hero.maxHp, bag, Hero.potions(hero), tostring(hero.xpBoost), tostring(hero.dmgBoost), tostring(hero.god), session.scene }, "|")
 end
-for _, case in { { pa, a, b, "ax_crescent", "2차 기술(초승달 가르기)" }, { pb, b, a, "mn_spin", "무니의 1차 기술(회전 베기)" } } do
-	run(6)
-	local f = nextFoe()
-	if f then
-		local p, me, mate, id = case[1], case[2], case[3], case[4]
-		stand(p, me, f.x - 16, f.y)
-		stand(if mate == a then pa else pb, mate, f.x - 40, f.y)
-		me.hero.dmgBoost = 100
-		me.hero.skills[id] = 10
-		local x0, l0 = mate.hero.xp, mate.hero.level
-		for _ = 1, 15 do
-			if f.hp <= 0 or f.state == "dead" or f.state == "gone" then
-				break
+local before = snap(hu, sUser)
+local tries = {
+	{ "xp", 100 }, { "dmg", 100 }, { "god", true }, { "heal" }, { "level", 150 }, { "level", 30 }, { "job", 2 }, { "skills", "max" }, { "skills", "reset" }, { "stats", "reset" },
+	{ "money", 100000000 }, { "dust", 1000000 }, { "gear", 30, 5, 5 }, { "goods", "potion1", 999 }, { "quests", "fill" }, { "goto", "r1c3" }, { "awaken" }, { "없는 일" },
+}
+for _, t in tries do
+	table.clear(sent)
+	local got = handlers.Admin(pUser, t[1], t[2], t[3], t[4])
+	eq(got, nil, "관리자가 아니면 대답이 없다 — " .. t[1])
+	eq(snap(hu, sUser), before, "관리자가 아니면 아무것도 바뀌지 않는다 — " .. t[1])
+	eq(#sent, 0, "관리자가 아니면 아무것도 보내지 않는다 — " .. t[1])
+end
+
+-- ---- 3) 관리자: 내 상태에 admin 칸이 온다 ----
+local pAdmin, sAdmin, gotAdmin = enter(OWNER, "해본다9477", "axion")
+expect(typeof(gotAdmin.self.admin) == "table" and gotAdmin.self.admin.xp == 1 and gotAdmin.self.admin.dmg == 1 and gotAdmin.self.admin.god == false, "관리자의 상태에는 admin 칸이 있다")
+local h = sAdmin.hero
+local function ask(what, a, b, c)
+	return handlers.Admin(pAdmin, what, a, b, c)
+end
+local function refused(what, a, b, c, note)
+	local was = h.level .. "|" .. h.job .. "|" .. h.money .. "|" .. h.dust .. "|" .. sAdmin.scene
+	local got = ask(what, a, b, c)
+	expect(typeof(got) == "table" and got.ok == false and typeof(got.msg) == "string" and got.msg ~= "", "거절한다(까닭과 함께) — " .. note)
+	eq(h.level .. "|" .. h.job .. "|" .. h.money .. "|" .. h.dust .. "|" .. sAdmin.scene, was, "거절하면 바뀌지 않는다 — " .. note)
+end
+
+-- 레벨: 올리고 내린다 — 능력치 · 스킬의 점수가 그 레벨의 것으로 다시 주어진다
+local r = ask("level", 30)
+expect(r.ok and h.level == 30 and h.xp == 0 and h.job == 1, "Lv.30으로(차수는 그대로 1차)")
+eq(h.ap, N.apAt(30), "능력치 점수는 그 레벨까지 받은 만큼(찍지 않은 채로)")
+eq(h.hp, h.maxHp, "체력이 다 찬다")
+expect(h.quests.job2 == nil and Quests.state(h.quests, h.level, "job2") == "open", "Lv.30의 1차는 전직 퀘스트를 받을 수 있다(저절로 받지는 않는다 — 사제에게 가서 받는다)")
+ask("level", 5)
+expect(h.level == 5 and h.ap == N.apAt(5), "Lv.5로 내린다")
+for _, bad in { 0, N.LEVEL_CAP + 1, 1.5, -3, 0 / 0, math.huge, "30", true } do -- (만렙 200 — 2026-11-05: 관리 창도 200까지)
+	refused("level", bad, nil, nil, "레벨 " .. tostring(bad))
+end
+-- 차수: 그 레벨이 되어야 한다
+refused("job", 2, nil, nil, "Lv.5에 2차")
+ask("level", 60)
+r = ask("job", 3)
+expect(r.ok and h.job == 3, "Lv.60에 3차로")
+r = ask("job", 1)
+expect(r.ok and h.job == 1 and h.level == 60, "차수를 내린다(레벨은 그대로)")
+for _, bad in { 0, 5, 2.5, "2" } do
+	refused("job", bad, nil, nil, "차수 " .. tostring(bad))
+end
+-- 스킬 · 능력치
+ask("job", 2)
+ask("skills", "max")
+local maxed = 0
+for _, tier in CLASSES.classes.axion.tiers do
+	if tier.job <= 2 then
+		for _, sk in tier.skills do
+			if Hero.ready(sk.id) then
+				expect(h.skills[sk.id] == sk.max, "모두 마스터 " .. sk.id)
+				maxed += 1
 			end
-			stand(p, me, f.x - 16, f.y)
-			handlers.Skill(p, id, 1, me.hero.x, me.hero.y, 1)
-			run(0.5)
-			handlers.Skill(p, id, 2, me.hero.x, me.hero.y, 1)
-			run(0.5)
 		end
-		expect(f.hp <= 0 or f.state == "dead" or f.state == "gone", case[5] .. "로 잡았다")
-		expect(mate.hero.xp > x0 or mate.hero.level > l0, ("%s로 잡아도 파티원이 경험치를 받는다(%d → %d)"):format(case[5], x0, mate.hero.xp))
 	end
 end
+expect(maxed >= 6, "1 · 2차의 스킬을 봤다")
+ask("skills", "reset")
+local spent = 0
+for _, lv in h.skills do
+	spent += lv
+end
+expect(spent <= 12, ("스킬을 되돌리면 차수가 주는 레벨 1만 남는다(%d)"):format(spent))
+handlers.StatAuto(pAdmin)
+expect(h.ap == 0, "능력치를 찍었다")
+ask("stats", "reset")
+eq(h.ap, N.apAt(60), "능력치를 되돌리면 점수를 모두 돌려받는다")
+-- 경험치 배율: 표에 있는 값만 · 받는 경험치에 그대로 곱한다
+refused("xp", 3, nil, nil, "표에 없는 배율")
+refused("xp", 1000, nil, nil, "큰 배율")
+ask("level", 10)
+ask("xp", 10)
+eq(h.xpBoost, 10, "경험치 x10")
+Hero.gainXp(h, 7)
+eq(h.xp, 70, "받는 경험치가 열 배")
+ask("xp", 1)
+eq(h.xpBoost, nil, "x1이면 끈다")
+-- 피해 배율: 피해의 셈에만 — 보이는 전투력은 그대로
+local shown, raw = Hero.power(h), Hero.powerRaw(h)
+ask("dmg", 20)
+expect(math.abs(Hero.powerRaw(h) - raw * 20) < 0.001 and Hero.power(h) == shown, "피해 x20 — 보이는 전투력과 순위는 그대로")
+refused("dmg", 7, nil, nil, "표에 없는 피해 배율")
+ask("dmg", 1)
+-- 무적 · 체력
+ask("god", true)
+eq(Hero.hurt(h, 99999), 0, "무적이면 맞지 않는다")
+ask("god", false)
+h.invuln = 0 -- 맵에 들어선 뒤의 보호 시간을 지운다
+expect(Hero.hurt(h, 10) > 0, "끄면 다시 맞는다")
+h.invuln = 0
+Hero.hurt(h, 999999)
+expect(not h.alive, "쓰러뜨려 본다")
+r = ask("heal")
+expect(r.ok and h.alive and h.hp == h.maxHp, "체력 채우기는 쓰러진 캐릭터도 일으킨다")
+-- 달돈 · 달가루
+local m0, d0 = h.money, h.dust
+ask("money", 1000000)
+ask("dust", 10000)
+expect(h.money == m0 + 1000000 and h.dust == d0 + 10000, "달돈과 달가루")
+for _, bad in { 0, -5, 100000001, 2.5, "100" } do
+	refused("money", bad, nil, nil, "달돈 " .. tostring(bad))
+end
+refused("dust", 1000001, nil, nil, "달가루가 너무 많다")
+-- 장비 한 벌: 단계 · 성능 · 별의 범위
+local used = Bag.used(h, "gear")
+r = ask("gear", 30, 5, 5)
+expect(r.ok and Bag.used(h, "gear") == used + #Items.data.GEAR, "Lv.30 장비 다섯 부위가 가방에 들어온다")
+local found = 0
+for i = 1, Bag.size(h) do
+	local it = h.gear[i]
+	if it and it.stage == 30 and it.q == 5 and it.star == 5 then
+		found += 1
+	end
+end
+eq(found, #Items.data.GEAR, "그 단계 · 성능 · 별이다")
+refused("gear", 31, 3, 0, "없는 단계")
+refused("gear", 30, 6, 0, "없는 성능")
+refused("gear", 30, 3, Items.starCap(30) + 1, "그 단계의 상한을 넘는 별")
+refused("gear", 30, 3, -1, "음수의 별")
+for _ = 1, 20 do
+	ask("gear", 1, 1, 0)
+end
+refused("gear", 1, 1, 0, "가방이 가득 차면")
+-- 소비 · 기타 아이템
+local p0 = Bag.count(h, "potion1")
+r = ask("goods", "potion1", 50)
+expect(r.ok and Bag.count(h, "potion1") == p0 + 50, "물약 50병")
+refused("goods", "없는아이템", 1, nil, "없는 아이템")
+refused("goods", "potion1", 1000, nil, "너무 많은 수")
+refused("goods", "potion1", 0, nil, "0개")
+refused("goods", 12345, 1, nil, "이름표가 글이 아니다")
+-- 맵 이동
+r = ask("goto", "r1b2")
+expect(r.ok and sAdmin.scene == "r1b2", "굽잇길로 옮긴다")
+refused("goto", "없는맵", nil, nil, "없는 맵")
+refused("goto", 123, nil, nil, "맵의 이름표가 글이 아니다")
+-- 퀘스트의 할 일 채우기
+ask("level", 30)
+expect(h.job == 1 and h.quests.job2 == nil and Quests.state(h.quests, h.level, "job2") == "open", "차수를 내린 뒤 Lv.30이 되면 전직 퀘스트를 다시 받을 수 있다")
+expect(Quests.accept(h.quests, h.level, "job2"), "전직 퀘스트를 받아 둔다")
+r = ask("quests", "fill")
+expect(r.ok and Quests.state(h.quests, h.level, "job2") == "ready", "하는 중인 전직 퀘스트의 할 일이 찬다(돌려주러 간다)")
+refused("quests", "모두 끝내기", nil, nil, "모르는 일")
+refused("없는 일", nil, nil, nil, "모르는 명령")
 
--- ②③ 버프
-local function castBuff(p, s, id)
-	s.hero.skills[id] = math.max(s.hero.skills[id] or 0, 1)
-	s.hero.cds[id] = nil
-	handlers.Skill(p, id, 1, s.hero.x, s.hero.y, 1)
-	run(0.2)
-end
-stand(pa, a, 300, room.mobs[1] and room.mobs[1].y or a.hero.y)
-stand(pb, b, 330, a.hero.y)
--- (2026-11-20 무니의 두 얼굴: 파티에게 거는 버프 · 치유는 「가호」에서 — 달빛 전환을 배우고 꺼 둔 무니 · 「검」의 달의 성역(데미지 +)은 아래 ④에서 따로)
-b.hero.skills.mn_shard = 10
-b.hero.kit.on = false
-for _, id in { "mn_tide", "mn_bless", "mn_wall", "mn_sanct_g" } do
-	castBuff(pb, b, id)
-	expect(Buffs.has(b.hero, id), "무니 자신에게 걸렸다: " .. id)
-	expect(Buffs.has(a.hero, id), "곁의 파티원(액시온)에게도 걸렸다: " .. id)
-	-- 받은 파티원의 화면 오른쪽 위 버프 칸에도 뜬다(2026-10-24 사용자 "파티원에게도 버프아이콘이 뜨냐고"): 받은 사람에게 간 내 상태(Self)의 버프 목록에 들었다 → boot paintBuffs가 매 장 skill_<id> 그림으로 그린다
-	local shown = false
-	for i = #sent, 1, -1 do
-		local e = sent[i]
-		if e.name == "Self" and e.player == pa then
-			for _, bf in (e.args[1].buffs and e.args[1].buffs.list or {}) do
-				shown = shown or bf.id == id
+-- ---- 4) 시험용 값은 저장되지 않는다 ----
+ask("xp", 50)
+ask("dmg", 100)
+ask("god", true)
+local packed = Hero.pack(h)
+expect(packed.xpBoost == nil and packed.dmgBoost == nil and packed.god == nil and packed.admin == nil, "배율 · 무적은 저장하지 않는다")
+local back = Hero.unpack(OWNER, packed)
+expect(back ~= nil and back.xpBoost == nil and back.dmgBoost == nil and back.god == nil, "다시 들어오면 꺼져 있다")
+
+-- ---- 5) 관리자의 명령이 다른 사람에게 새지 않는다 ----
+eq(snap(hu, sUser), before, "관리자가 무엇을 해도 다른 사람은 그대로다")
+
+-- ---- 6) 관리 창을 화면 없이 돌려 본다(client/lune/ui/adminWindow.luau): 네 탭의 단추를 모두 눌러 서버까지 — 관리자면 모두 대답이 오고, 관리자가 아니면 하나도 듣지 않는다 ----
+do
+	local pixelText = req("Client/ui/pixelText")
+	local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
+	pixelText.Register("small", KIT.font.small, {})
+	pixelText.Register("body", KIT.font.body, {})
+	local buttons = {} -- 지금 그려진 단추들 { text, w, font, click }
+	local texts = {} -- 지금 그려진 글들 { text, x, y, width, lines }(2026-11-16 — 매크로 기록의 글이 창 안에 드는가)
+	local tabClicks = {} -- 탭의 이름 → 눌렀을 때
+	local status = nil -- 아래 줄의 글
+	local function frame(name: string?)
+		local f = { Name = name or "Frame" }
+		function f:Destroy()
+			self.destroyed = true
+			if self.Name == "Page" then
+				table.clear(buttons)
+				table.clear(texts)
 			end
-			break
+		end
+		return f
+	end
+	local any = setmetatable({}, { __index = function() return "c" end })
+	MOCK("Client/lune/ui/ui", {
+		COLOR = any,
+		measure = function(text: string, font: string?) return (pixelText.Measure(text, font or "small")) end,
+		group = function(_, _, _, _, _, name) return frame(name) end,
+		line = function() return frame("Line") end,
+		tab = function(_, text, _, _, onClick)
+			tabClicks[text] = onClick
+			local t = { width = 30 }
+			function t.setOn() end
+			return t
+		end,
+		text = function(_, text, x, y, width, opts)
+			table.insert(texts, { text = text, x = x, y = y, width = width, lines = (opts and opts.lines) or 1 })
+			local item = { value = text, width = width, label = { Frame = frame("Text") } }
+			function item.set(_, v) item.value = v end
+			function item.color() end
+			function item.show() end
+			if status == nil and text == "관리자에게만 보이는 창이다" then
+				status = item
+			end
+			return item
+		end,
+		field = function() -- 글을 적는 칸(확성기 — 2026-10-21)
+			local f = frame("Field")
+			f.Text = ""
+			f.FocusLost = { Connect = function() end }
+			function f:GetPropertyChangedSignal() return { Connect = function() end } end -- (정지 탭이 적은 닉네임을 기억한다 — 2026-10-26)
+			return f
+		end,
+		button = function(_, text, x, y, w, onClick, opts)
+			local font = if opts and opts.font then opts.font elseif opts and opts.h and opts.h < 26 then "small" else "body"
+			local entry = { text = text, x = x, y = y, w = w, font = font, click = onClick }
+			table.insert(buttons, entry)
+			return { frame = frame("Button"), setText = function(_, v) entry.text = v end }
+		end,
+	})
+	local refreshed = 0
+	MOCK("Client/modules/ui/pixelText", { RefreshAll = function() refreshed += 1 end }) -- 언어를 바꾸면 그려 둔 글을 다시 그린다(viewOpts.applyLang)
+	local AdminWindow = req("Client/lune/ui/adminWindow")
+	local w, hgt = AdminWindow.size()
+	expect(w + 36 <= 768 and hgt + 64 <= 432, "관리 창이 스마트폰의 화면 틀(768x432)에 들어간다")
+	-- 이동 탭의 맵 묶음: 게임의 모든 장면이 한 번씩
+	local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
+	local places, count = {}, 0
+	for _, g in AdminWindow.places() do
+		for _, at in g.list do
+			expect(SCENES.scenes[at.key] ~= nil and places[at.key] == nil, "이동 탭의 맵 " .. at.key)
+			places[at.key] = true
+			count += 1
 		end
 	end
-	expect(shown, "받은 파티원의 화면(오른쪽 위 버프 칸)에 간 목록에 들었다: " .. id)
-	a.hero.buffs[id], b.hero.buffs[id] = nil, nil
-end
--- 파티원에게 걸리는 버프는 모두 버프 칸 그림(skill_<id>)이 있다
-local KITDATA = req("ReplicatedStorage/shared/lune/data/kit.generated")
-local function hasIcon(id)
-	local function walk(t, depth)
-		if depth > 4 or type(t) ~= "table" then
+	local total = 0
+	for _ in SCENES.scenes do
+		total += 1
+	end
+	eq(count, total, "모든 장면으로 옮겨 갈 수 있다")
+	for _, g in AdminWindow.goods() do
+		expect(Items.goods(g.id) ~= nil and g.n >= 1 and g.n <= 999, "받을 수 있는 아이템 " .. g.id)
+	end
+
+	local shown, showCalls = 75, 0 -- 「보스 크기」 미리보기(화면 쪽만 — 서버에 묻지 않는다)
+	local function run(player, expectAnswer: boolean)
+		local calls, answered = 0, 0
+		local ctx = {
+			bossShow = function(v: number?)
+				if v then
+					shown = v
+					showCalls += 1
+				end
+				return shown
+			end,
+			me = function()
+				local sess = World.session(player)
+				return { level = sess.hero.level, job = sess.hero.job, admin = if expectAnswer then { xp = 1, dmg = 1, god = false } else nil }
+			end,
+			admin = function(what, a, b, c)
+				calls += 1
+				local got = handlers.Admin(player, what, a, b, c)
+				if got ~= nil then
+					answered += 1
+					expect(typeof(got.msg) == "string" and got.msg ~= "", "서버의 대답에 글이 있다 — " .. tostring(what))
+				end
+				return got
+			end,
+		}
+		table.clear(buttons)
+		status = nil
+		local view = AdminWindow.build(frame("Body"), ctx, w, hgt)
+		for _, t in AdminWindow.TABS do
+			tabClicks[t.name]()
+			-- 단추의 글이 단추 안에 들어간다 · 단추가 창 밖으로 나가지 않는다
+			for _, b in buttons do
+				expect(pixelText.Measure(b.text, b.font) <= b.w - 6, ("단추의 글이 단추에 들어간다 「%s」(%d / %d)"):format(b.text, pixelText.Measure(b.text, b.font), b.w - 6))
+				expect(b.x >= 0 and b.x + b.w <= w, ("단추가 창 안이다 「%s」(%d ~ %d)"):format(b.text, b.x, b.x + b.w))
+				expect(b.y >= 0 and b.y + 22 <= hgt - 52, ("단추가 창의 속 안이다(위아래) 「%s」(%d)"):format(b.text, b.y))
+			end
+			-- 그려진 단추를 차례로 모두 누른다(누르면 다시 그려지는 단추도 있어 이름으로 다시 찾는다)
+			local names = {}
+			for _, b in buttons do
+				table.insert(names, b.text)
+			end
+			expect(#names >= (if t.id == "acct" or t.id == "macro" then 1 else 3), "탭에 단추가 있다 " .. t.name) -- (계정 탭은 쿠폰 기록 지우기 하나 — 2026-10-21 · 매크로 탭은 목록을 받기 전에는 「새로 고침」 하나 — 2026-10-23)
+			for _, name in names do
+				for _, b in buttons do
+					if b.text == name then
+						b.click()
+						break
+					end
+				end
+			end
+		end
+		view.destroy()
+		return calls, answered
+	end
+	-- the "DPS" tab (2026-11-25 - guild boss records as a balance gauge: 208_lune_dps_log.luau): it is one of the tabs built and pressed above; its two tables fit the window
+	do
+		local has = false
+		for _, t in AdminWindow.TABS do
+			has = has or t.id == "dps"
+		end
+		expect(has, "the admin window has the DPS tab")
+		for _, cols in { AdminWindow.DPS_COL, AdminWindow.DPS_COL2 } do
+			local x = 0
+			for _, c in cols do
+				eq(c[1], x, "DPS tab: the columns follow each other without a gap or an overlap")
+				x += c[2]
+			end
+			expect(x <= AdminWindow.W, ("DPS tab: the columns fit the window (%d of %d)"):format(x, AdminWindow.W))
+		end
+		-- the 「보스 DPS」 tab (2026-11-29 - raid boss records: 214_lune_boss_log.luau)
+		local hasBoss = false
+		for _, t in AdminWindow.TABS do
+			hasBoss = hasBoss or t.id == "boss"
+		end
+		expect(hasBoss, "the admin window has the boss DPS tab")
+		for _, cols in { AdminWindow.BOSS_SUM, AdminWindow.BOSS_COL } do
+			local x = 0
+			for _, c in cols do
+				eq(c[1], x, "boss tab: the columns follow each other without a gap or an overlap")
+				x += c[2]
+			end
+			expect(x <= AdminWindow.W, ("boss tab: the columns fit the window (%d of %d)"):format(x, AdminWindow.W))
+		end
+		eq(AdminWindow.skillName("etc"), "그 밖", "boss tab: damage outside a skill = 「그 밖」")
+		local CL = req("ReplicatedStorage/shared/lune/data/classes.generated")
+		local sk = CL.classes.riven.tiers[1].skills[1]
+		eq(AdminWindow.skillName(sk.id), sk.name, "boss tab: a skill id shows the skill's name")
+	end
+	-- 언어 단추(2026-10-27 사용자: "관리탭에서 영문, 한글 바꿀수있게"): 아래 줄 오른쪽 · 누르면 한국어 ↔ English · 게임 설정의 「언어」와 같은 값을 계정에 저장
+	do
+		local Lang = req("ReplicatedStorage/shared/lune/lang")
+		local ViewOpts = req("Client/lune/viewOpts")
+		Lang.set("ko")
+		ViewOpts.lang = "auto"
+		local saves = 0
+		table.clear(buttons)
+		local view = AdminWindow.build(frame("Body"), { me = function() return nil end, admin = function() return nil end, saveSound = function() saves += 1 end }, w, hgt)
+		local lang = nil
+		for _, b in buttons do
+			if b.text == "English" then
+				lang = b
+			end
+		end
+		expect(lang ~= nil and lang.x + lang.w == w and lang.y >= hgt - 20, "아래 줄 오른쪽에 「English」 단추")
+		if lang then
+			expect(pixelText.Measure("English", lang.font) <= lang.w - 6 and pixelText.Measure("한국어", lang.font) <= lang.w - 6, "언어 단추의 글이 단추에 들어간다")
+			lang.click()
+			expect(ViewOpts.lang == "en" and Lang.code == "en" and saves == 1 and refreshed >= 1, "누르면 영문 · 계정에 저장 · 그려 둔 글을 다시 그린다")
+			eq(lang.text, "한국어", "영문일 때 단추는 「한국어」")
+			lang.click()
+			expect(ViewOpts.lang == "ko" and Lang.code == "ko" and saves == 2, "다시 누르면 한국어")
+			eq(lang.text, "English", "한국어일 때 단추는 「English」")
+		end
+		view.destroy()
+		-- 영문일 때 탭 줄(이름 + 사이 16)이 창 폭에 들어간다
+		Lang.set("en")
+		local total = 0
+		for i, t in AdminWindow.TABS do
+			total += pixelText.Measure(Lang.t(t.name), "small") + (if i > 1 then 16 else 0)
+		end
+		expect(total <= w, ("영문 탭 줄이 창 폭에 들어간다(%d / %d)"):format(total, w))
+		Lang.set("ko")
+		ViewOpts.lang = "auto"
+	end
+	-- 「보스 DPS」 탭(2026-11-29 — 레이드 보스 기록 · 214_lune_boss_log.luau): 서버가 기록을 보냈을 때 — 요약 · 직업(한 쪽 가득) 모두
+	--  한국어 · 영문에서 글이 칸에 들어가고(영문 = 그리는 때 옮긴 글) · 글과 단추가 창의 속(위아래) 안에 든다 · 오류 없이
+	do
+		local Lang = req("ReplicatedStorage/shared/lune/lang")
+		local BossLog = req("ReplicatedStorage/shared/lune/sim/bossLog")
+		local Weekly = req("ReplicatedStorage/shared/lune/sim/weekly")
+		local CL = req("ReplicatedStorage/shared/lune/data/classes.generated")
+		local function skills(class: string)
+			local list = {}
+			for _, t in CL.classes[class].tiers do
+				for _, sk in t.skills do
+					table.insert(list, sk)
+				end
+			end
+			table.sort(list, function(a, b) -- (이름이 가장 긴 것 — 영문으로 옮긴 뒤의 폭)
+				return pixelText.Measure(Lang.t(a.name), "small") > pixelText.Measure(Lang.t(b.name), "small")
+			end)
+			return list
+		end
+		local function data(class: string?)
+			local sum, top = {}, {}
+			for _, id in CL.order do
+				sum[id] = { n = 3000, avg = 98765432, top = 123456789, pw = 9876543, per = 12.3 }
+				top[id] = { skills(id)[1].id, 0.987 }
+			end
+			local rows, sk = {}, {}
+			if class then
+				for i = 1, BossLog.PER do
+					table.insert(rows, { c = class, lv = 200, pw = 9876543, ws = 25, as = 100, aw = 1, d = 123456789, n = 4, s = 1199, dt = 9, p = if i == 2 then 1 else nil, t = 1 })
+				end
+				for i, s in skills(class) do
+					if i <= 6 then
+						table.insert(sk, { s.id, 0.333 })
+					end
+				end
+			end
+			-- 쓰러뜨린 패턴(2026-11-29): 패턴 이름이 가장 긴 보스의 긴 이름 셋(영문으로 옮긴 폭)
+			local COMBAT30 = req("ReplicatedStorage/shared/lune/data/combat.generated")
+			local bestBoss, bestW, bestDp = Weekly.DATA.bosses[1].id, -1, {}
+			for _, wb in Weekly.DATA.bosses do
+				local pats = table.clone((COMBAT30.mobs[wb.id] and COMBAT30.mobs[wb.id].story and COMBAT30.mobs[wb.id].story.patterns) or {})
+				table.sort(pats, function(x, y2)
+					return pixelText.Measure(Lang.t(x.name or ""), "small") > pixelText.Measure(Lang.t(y2.name or ""), "small")
+				end)
+				local wsum, dp = 0, {}
+				for i = 1, math.min(3, #pats) do
+					wsum += pixelText.Measure(Lang.t(pats[i].name or ""), "small")
+					dp[pats[i].id] = 99999 - i
+				end
+				if wsum > bestW then
+					bestBoss, bestW, bestDp = wb.id, wsum, dp
+				end
+			end
+			local run = BossLog.runView({ tr = 99999, cl = 99999, fl = 99999, gu = 99999, pr = 99999, cs = 1199 * 99999, best = 1199, dt = 999999, np = { ["1"] = 9999, ["2"] = 9999, ["3"] = 9999, ["4"] = 9999 }, cc = { riven = 9999, reaper = 9999, axion = 9999, salamander = 9999, mooni = 9999 }, dp = bestDp })
+			return { ok = true, msg = "ok", boss = { back = 0, boss = bestBoss, mode = "normal", class = class, run = run, sum = sum, top = top, rows = rows, pages = 99, page = 99, sk = sk } }
+		end
+		for _, code in { "ko", "en" } do
+			Lang.set(code)
+			pixelText.SetTranslator(if code == "en" then Lang.t else nil) -- (게임처럼 재는 때 옮긴다: 단추의 폭 · 보스 줄의 줄바꿈이 영문으로 정해진다)
+			local asked = {}
+			table.clear(buttons)
+			local view = AdminWindow.build(frame("Body"), { me = function() return nil end, saveSound = function() end, admin = function(what, _, b)
+				table.insert(asked, what)
+				if what == "boss" then
+					local class = string.match(tostring(b), "|([%w_]*)$")
+					return data(if class ~= "" then class else nil)
+				elseif what == "stat" then
+					-- 「DPS」 탭의 「인구」 · 「레벨 시간」(2026-11-29 — sim/statLog.luau): 가장 긴 숫자
+					local Stat = req("ReplicatedStorage/shared/lune/sim/statLog")
+					local rows = {}
+					for _, id in CL.order do
+						local cells = {}
+						for i = 1, #Stat.BANDS do
+							cells[i] = if b == "lvt" then { n = if i == 2 then 3 else 99999, min = 12345.6 } else 99999
+						end
+						rows[id] = { cells = cells, total = if b == "lvt" then { n = 999999, min = 99.94 } else 599994 }
+					end
+					return { ok = true, msg = "ok", stat = { back = 0, view = b, rows = rows } }
+				end
+				return { ok = true, msg = "ok" }
+			end }, w, hgt)
+			for _, view2 in { "summary", "riven", "salamander", "act", "lvt" } do
+				if view2 == "summary" then
+					tabClicks["보스 DPS"]()
+				elseif view2 == "act" or view2 == "lvt" then
+					tabClicks["DPS"]()
+					local pressed = false
+					for _, bt in buttons do
+						if bt.text == (if view2 == "act" then "인구" else "레벨 시간") then
+							bt.click()
+							pressed = true
+							break
+						end
+					end
+					expect(pressed, ("DPS tab (%s): the view button %s"):format(code, view2))
+				else
+					local pressed = false
+					for _, bt in buttons do
+						if bt.text == CL.classes[view2].name then
+							bt.click()
+							pressed = true
+							break
+						end
+					end
+					expect(pressed, ("boss tab (%s): the class button %s"):format(code, view2))
+				end
+				expect(asked[#asked] == (if view2 == "act" or view2 == "lvt" then "stat" else "boss"), ("boss tab (%s · %s): asked the server"):format(code, view2))
+				local n = 0
+				for _, t in texts do
+					n += 1
+					local shown = if code == "en" then Lang.t(t.text) else t.text
+					local wide = pixelText.Measure(t.text, "small")
+					expect(wide <= t.width * (t.lines or 1), ("boss tab (%s · %s): 「%s」 fits its box (%d / %d)"):format(code, view2, shown, wide, t.width * (t.lines or 1)))
+					expect(t.y >= 0 and t.y + 12 * (t.lines or 1) <= hgt - 52, ("boss tab (%s · %s): 「%s」 inside the page (y %d)"):format(code, view2, shown, t.y))
+				end
+				expect(n >= 20, ("boss tab (%s · %s): the page was drawn (%d texts)"):format(code, view2, n))
+				for _, bt in buttons do
+					local shown = if code == "en" then Lang.t(bt.text) else bt.text
+					expect(bt.x >= 0 and bt.x + bt.w <= w and bt.y >= 0 and bt.y + 22 <= hgt - 52, ("boss tab (%s · %s): button 「%s」 inside the page"):format(code, view2, shown))
+					expect(pixelText.Measure(bt.text, bt.font) <= bt.w - 6, ("boss tab (%s · %s): 「%s」 fits its button (%d / %d)"):format(code, view2, shown, pixelText.Measure(bt.text, bt.font), bt.w - 6))
+				end
+			end
+			view.destroy()
+		end
+		pixelText.SetTranslator(nil)
+		Lang.set("ko")
+	end
+	-- 매크로 탭의 계정 기록 · 위험 순위(2026-11-09 사용자 "계정마다 종속된 로그기록이랑 점수를 내가 계속 볼수있어야해"): 서버가 보낸 기록을 그린다 —
+	--  오류 없이 · 단추가 창 안 · 「경고」는 접속 중인 사람에게만 · 위험 순위의 줄을 누르면 그 사람의 기록
+	do
+		local now = os.time()
+		local rec = { name = "시험꾼", uid = 7, online = true, score = 85, grade = "severe", parts = { behave = 62, bait = 80, check = 50, rune = 30, blind = 0, period = 100, steady = 100, hold = 100, spot = 100 }, bait = { 2, 10 },
+			proof = false, human = true, trust = true, -- (trust = 사람 확인: 단추가 「확인 거두기」(더 길다) — 2026-11-19)
+			verdict = "sanction", stopped = true, jail = { n = 12, left = 3599 }, -- (판정의 가장 긴 꼴: 제재 중 · 감옥 60분 남음 · 사냥 보상 멈춤 · 갇힘 12번 — 2026-11-19)
+			sure = { n = 20, need = 2, last = { t = now, k = "miss", n = 5000, span = 62, why = "period", it = 5000, ir = 5000, f = 167 } }, -- (확정 줄의 가장 긴 꼴 — 2026-11-16 · 까닭 「너무 빠름」 = 손으로 못 내는 빠르기 2026-11-17)
+			days = { { key = "20261109", m = 120, ls = 62, rc = 40, ci = 2, cp = 1, cf = 1, bl = 0, bg = 1, bm = 4, score = 85 }, { key = "20261108", m = 300, ls = 70, rc = 0, ci = 5, cp = 2, cf = 3, bl = 2, bg = 0, bm = 9, score = 95 },
+				-- (2026-11-16 손의 분석 — 숫자가 가장 긴 날들: 하루 1440분 · 1분에 5000번)
+				{ key = "20261107", m = 1440, ls = 100, rc = 1440, ci = 120, cp = 100, cf = 20, bl = 0, bg = 100, bm = 140, rl = 20, ca = 20, br2 = 100, score = 100, kt = 720000, kz = 720000, tt = 720000, ts = 720000, tz = 720000, it = 720000, ir = 720000, ht = 720000, hr = 720000, sn = 1440, ss = 1440, pk = 5000 },
+				{ key = "20261106", m = 1440, ls = 100, rc = 1440, ci = 120, cp = 100, cf = 20, bl = 0, bg = 100, bm = 140, rl = 20, ca = 20, br2 = 100, score = 100, kt = 720000, kz = 720000, tt = 720000, ts = 720000, tz = 720000, it = 720000, ir = 720000, ht = 720000, hr = 720000, sn = 1440, ss = 1440, pk = 5000 },
+				{ key = "20261105", m = 1440, ls = 100, rc = 1440, ci = 120, cp = 100, cf = 20, bl = 0, bg = 100, bm = 140, rl = 20, ca = 20, br2 = 100, score = 100, kt = 720000, kz = 720000, tt = 720000, ts = 720000, tz = 720000, it = 720000, ir = 720000, ht = 720000, hr = 720000, sn = 1440, ss = 1440, pk = 5000 },
+				{ key = "20261104", m = 10, ls = 0, score = 0 }, { key = "20261103", m = 10, ls = 0, score = 0 } },
+			eps = { { t0 = now - 3600, t1 = now - 600, map = "hunt", peak = 96, how = { loop = { seq = "s:ax_slam|pick|s:ax_slam|hop|potion", lap = 4, laps = 48, cv = 1, cover = 100 }, route = { n = 6, lap = 4.2, laps = 26, cv = 0, cover = 98 }, sim = 99 } },
+				{ t0 = now - 90000, t1 = now - 86000, map = "nope", peak = 60 } },
+			warns = { { t = now - 86400, s = 85, by = "auto", before = 80, after = 12 }, { t = now - 600, s = 90, by = "admin" } } }
+		local asked = {}
+		table.clear(buttons)
+		local view = AdminWindow.build(frame("Body"), { me = function() return nil end, saveSound = function() end, admin = function(what)
+			table.insert(asked, what)
+			if what == "macroFind" or what == "macroWarn" then
+				return { ok = true, msg = "ok", record = rec }
+			elseif what == "macroTop" then
+				return { ok = true, msg = "ok", top = { { uid = 7, name = "시험꾼", score = 85, v = "sanction", at = now }, { uid = 8, name = "둘째", score = 40, v = "old", at = now } } } -- (v = 판정 — 2026-11-19)
+			end
+			return { ok = true, msg = "ok", rows = {}, log = {} }
+		end }, w, hgt)
+		tabClicks["매크로"]()
+		local function press(text: string): boolean
+			for _, b in buttons do
+				if b.text == text then
+					b.click()
+					return true
+				end
+			end
 			return false
 		end
-		if t["skill_" .. id] ~= nil then
-			return true
-		end
-		for _, v in t do
-			if walk(v, depth + 1) then
-				return true
+		local function inside(what: string)
+			for _, b in buttons do
+				expect(b.x >= 0 and b.x + b.w <= w and b.y >= 0 and b.y + 22 <= hgt - 52, ("%s: 단추가 창 안이다 「%s」"):format(what, b.text))
+				expect(pixelText.Measure(b.text, b.font) <= b.w - 6, ("%s: 단추의 글이 단추에 들어간다 「%s」"):format(what, b.text))
 			end
 		end
-		return false
+		expect(press("기록"), "매크로 탭: 「기록」 단추")
+		expect(table.find(asked, "macroFind") ~= nil, "「기록」 = 서버에 그 계정의 기록을 묻는다")
+		inside("계정 기록")
+		-- 기록의 글이 창 안에 든다(2026-11-16 — 손의 분석을 더하며 아래 칸을 셋으로 나눴다): 줄마다의 폭 · 맨 아래 줄의 높이
+		local function fits(what: string)
+			local days = 0
+			for _, tx in texts do
+				local n = 0
+				for part in string.gmatch(tx.text, "[^\n]+") do
+					n += 1
+					local wid = pixelText.Measure(part, "small")
+					local wrap = if string.find(tx.text, "\n", 1, true) then 1 else tx.lines -- (줄을 나누지 않은 글은 폭에서 저절로 줄이 바뀐다 — 줄 수만큼)
+					expect(wid <= tx.width * wrap, ("%s: 글이 폭에 든다(%d > %d) 「%s」"):format(what, wid, tx.width * wrap, part))
+				end
+				expect(n <= tx.lines, ("%s: 줄 수(%d > %d) 「%s」"):format(what, n, tx.lines, tx.text))
+				expect(tx.y + 14 * tx.lines <= hgt - 52, ("%s: 글이 창의 속 안이다(아래 %d > %d) 「%s」"):format(what, tx.y + 14 * tx.lines, hgt - 52, tx.text))
+				if string.find(tx.text, "^%d%d%-%d%d · ") then
+					days += 1
+				end
+			end
+			return days
+		end
+		expect(fits("기록 · 날마다") >= 4, "날마다: 적어도 4일이 보인다")
+		expect(press("손의 기록"), "기록의 아래 칸 「손의 기록」")
+		inside("기록 · 손의 기록")
+		expect(fits("기록 · 손의 기록") >= 3, "손의 기록: 적어도 3일이 보인다")
+		local seen = false
+		for _, tx in texts do
+			seen = seen or string.find(tx.text, "가장 빠른 분 5000번", 1, true) ~= nil
+		end
+		expect(seen, "손의 기록: 한 단추를 1분에 가장 많이 누른 수")
+		expect(press("구간 · 경고"), "기록의 아래 칸 「구간 · 경고」")
+		inside("기록 · 구간 · 경고")
+		fits("기록 · 구간 · 경고")
+		expect(press("날마다"), "기록의 아래 칸 「날마다」로 돌아온다")
+		expect(press("경고"), "기록에는 「경고」 단추")
+		expect(table.find(asked, "macroAct") ~= nil, "「경고」 = 서버에 바로 하는 조치(macroAct — 2026-11-12: 어느 서버에 있든)")
+		rec.online = false
+		expect(press("기록"), "다시 「기록」")
+		local has = {}
+		for _, b in buttons do
+			has[b.text] = true
+		end
+		-- 2026-11-12(사용자 "모든유저를 확인하고 즉시 경고메시지보내고 … 깜빵에 바로 … 날파리 … 룬의 저주 … 풀어줄수있는기능"): 접속하지 않은 사람에게도(다음에 들어올 때)
+		for _, want in { "경고", "감옥 10분", "풀기", "날파리", "저주 풀기", "쿠폰 +1", "정지" } do
+			expect(has[want], "접속하지 않은 사람의 기록에도 「" .. want .. "」")
+		end
+		expect(press("모든 계정"), "「모든 계정」 단추(2026-11-12 — 「위험 순위」가 이름을 바꿨다: 접속하지 않은 사람도)")
+		inside("모든 계정")
+		local row = nil
+		for _, b in buttons do
+			if string.find(b.text, "시험꾼", 1, true) then
+				row = b
+			end
+		end
+		expect(row ~= nil, "모든 계정에 그 사람의 줄")
+		if row then
+			local before = #asked
+			row.click()
+			expect(asked[before + 1] == "macroFind", "줄을 누르면 그 사람의 기록")
+		end
+		expect(press("이 서버"), "「이 서버」로 돌아간다")
+		view.destroy()
 	end
-	return walk(KITDATA, 0)
-end
-for id, def in COMBAT.buffs do
-	if def.fx.party then
-		expect(hasIcon(id) or (COMBAT.faceBase[id] ~= nil and hasIcon(COMBAT.faceBase[id])), "파티 버프의 버프 칸 그림이 있다: skill_" .. id) -- (「가호」의 얼굴은 제 그림이 아직 없으면 그 스킬의 그림 — 2026-11-20)
+	-- 관리자: 누른 만큼 서버가 대답한다
+	local calls, answered = run(pAdmin, true)
+	expect(showCalls == #AdminWindow.BOSS_SHOW and shown == AdminWindow.BOSS_SHOW[#AdminWindow.BOSS_SHOW], ("「보스 크기」의 단추마다 그림의 크기를 바꾼다(%d번 · 마지막 %d%%)"):format(showCalls, shown))
+	expect(calls >= 40 and answered == calls, ("관리자가 누른 단추는 모두 서버가 대답한다(%d번 가운데 %d번)"):format(calls, answered))
+	-- 「뽑기 보상」 탭(2026-11-10): 닉네임을 비우고 누르면 나에게 — 선물 상자에 "dupfix:<상자>:<횟수>"가 횟수 단추마다 하나씩
+	local fixSent = 0
+	for _, g in bmGifts[pAdmin.UserId] or {} do
+		if string.match(g.k, "^dupfix:[%w_]+:%d+$") and g.from == "운영자" then
+			fixSent += 1
+		end
 	end
+	eq(fixSent, #AdminWindow.FIX_N, "「뽑기 보상」의 횟수 단추마다 선물 상자에 겹침 보상")
+	-- 영문(관리 창의 언어 단추 — 2026-10-27): 글을 영문으로 바꿔 재고 그리는 게임과 같이 — 모든 탭의 단추 글이 단추에, 단추가 창 안에 든다
+	do
+		local Lang = req("ReplicatedStorage/shared/lune/lang")
+		Lang.set("en")
+		pixelText.SetTranslator(Lang.t)
+		local c2, a2 = run(pAdmin, true)
+		expect(c2 >= 40 and a2 == c2, ("영문으로도 단추가 모두 서버까지 간다(%d번 가운데 %d번)"):format(c2, a2))
+		pixelText.SetTranslator(nil)
+		Lang.set("ko")
+	end
+	-- 관리자가 아닌 사람이 이 창을 억지로 띄워 모든 단추를 눌러도: 서버는 하나도 듣지 않고, 그 사람은 그대로다
+	local was = snap(hu, sUser)
+	calls, answered = run(pUser, false)
+	expect(calls >= 40 and answered == 0, ("관리자가 아닌 사람이 누른 단추는 하나도 듣지 않는다(%d번 가운데 %d번)"):format(calls, answered))
+	eq(snap(hu, sUser), was, "그 사람은 그대로다")
+	expect(status ~= nil and status.value:find("관리자가 아니다", 1, true) ~= nil, "창에는 「서버가 듣지 않았다」고 뜬다")
 end
-for _, pair in { { pa, a, "ax_roar" }, { pb, b, "c_hero" } } do
-	castBuff(pair[1], pair[2], pair[3])
-	local other = if pair[2] == a then b else a
-	expect(Buffs.has(other.hero, pair[3]), "파티원에게도 걸린다고 적힌 버프: " .. pair[3])
-end
--- 같은 맵이면 다른 층에 있어도(같은 맵의 파티원 모두 — party 9999)
-stand(pa, a, 330, b.hero.y - 200)
-a.hero.buffs.mn_bless = nil
-castBuff(pb, b, "mn_bless")
-expect(Buffs.has(a.hero, "mn_bless"), "같은 맵의 파티원 모두 = 다른 층(200도트 위)에 있어도")
 
--- ④ 달빛 치유
-stand(pa, a, 300, b.hero.y)
-stand(pb, b, 330, b.hero.y)
-a.hero.hp = math.floor(a.hero.maxHp * 0.3)
-b.hero.hp = math.floor(b.hero.maxHp * 0.3)
-local ha, hb = a.hero.hp, b.hero.hp
-b.hero.skills.mn_heal = 10
-b.hero.cds.mn_heal_g = nil
-handlers.Skill(pb, "mn_heal_g", 1, b.hero.x, b.hero.y, 1)
-run(2.5)
-expect(a.hero.hp > ha, ("달빛 치유: 곁의 파티원이 회복했다(%d → %d)"):format(ha, a.hero.hp))
-expect(b.hero.hp > hb, ("달빛 치유: 무니 자신도 회복했다(%d → %d)"):format(hb, b.hero.hp))
--- ④-1 달무리(2026-11-21 — 무니 「가호」): 가득 찬 채 달빛 고취 = 만월의 고취(나와 가까운 파티원에게 데미지 + 버프) · 달빛 치유 = 만월의 치유(닿는 아군에게 받는 피해 − 버프)
+-- ---- 7) 관리 이동 뒤에 문을 지난다(2026-10-11 — 사용자: "어드민 기능으로 이동후에 포탈이용 불가능합니다. 똑바로 만드세요") ----
 do
-	local HALO = COMBAT.kit.mooni.halo
-	local Kit86 = req("ReplicatedStorage/shared/lune/sim/kit")
-	b.hero.skills.mn_smash, b.hero.skills.mn_heal, b.hero.skills.mn_reson = 20, 10, 10
-	a.hero.buffs[HALO.buff], b.hero.buffs[HALO.buff], a.hero.buffs[HALO.ward], b.hero.buffs[HALO.ward] = nil, nil, nil, nil
-	b.hero.kit.halo = HALO.need * HALO.cell -- (버블 셋 — 2026-11-23: 값은 게이지의 점수)
-	b.hero.cds.mn_smash_g = nil
-	handlers.Skill(pb, "mn_smash_g", 1, b.hero.x, b.hero.y, 1)
-	run(0.2)
-	expect(a.hero.buffs[HALO.buff] ~= nil and b.hero.buffs[HALO.buff] ~= nil, "만월의 고취: 나와 가까운 파티원에게 데미지 + 버프")
-	expect(Buffs.dmg(a.hero) > 1, "만월의 고취: 파티원의 주는 피해가 오른다")
-	eq(b.hero.kit.halo, 0, "만월의 고취: 달무리가 빈다")
-	expect(math.abs(a.hero.buffs[HALO.buff].pow - 1) < 1e-6 and a.hero.buffs[HALO.buff].dur == HALO.dur[HALO.need], "만월의 고취(버블 셋): 데미지 +15% · 16초")
-	-- 버블 하나: 더 약하고 짧다
-	a.hero.buffs[HALO.buff], b.hero.buffs[HALO.buff] = nil, nil
-	b.hero.kit.halo = HALO.cell + 20
-	b.hero.cds.mn_smash_g = nil
-	handlers.Skill(pb, "mn_smash_g", 1, b.hero.x, b.hero.y, 1)
-	run(0.2)
-	expect(a.hero.buffs[HALO.buff] ~= nil and math.abs(a.hero.buffs[HALO.buff].pow - HALO.dmg[1] / HALO.dmg[HALO.need]) < 1e-6 and a.hero.buffs[HALO.buff].dur == HALO.dur[1], "만월의 고취(버블 하나): 데미지 +5% · 8초")
-	eq(b.hero.kit.halo, 20, "버블 하나를 쓰고 남은 게이지는 그대로")
-	b.hero.kit.halo = 0
-	a.hero.buffs[HALO.buff], b.hero.buffs[HALO.buff] = nil, nil
-	b.hero.cds.mn_smash_g = nil
-	handlers.Skill(pb, "mn_smash_g", 1, b.hero.x, b.hero.y, 1)
-	run(0.2)
-	expect(a.hero.buffs[HALO.buff] == nil and b.hero.buffs[HALO.buff] == nil, "빈 달무리의 달빛 고취: 여느 고취뿐(데미지 + 버프는 없다)")
-	-- 만월의 치유
-	b.hero.kit.halo = HALO.need * HALO.cell
-	b.hero.cds.mn_heal_g = nil
-	a.hero.hp = math.max(1, math.floor(a.hero.maxHp * 0.2))
-	handlers.Skill(pb, "mn_heal_g", 1, b.hero.x, b.hero.y, 1)
-	run(2.5)
-	expect(a.hero.buffs[HALO.ward] ~= nil and b.hero.buffs[HALO.ward] ~= nil, "만월의 치유: 닿는 아군(나 · 파티원)에게 받는 피해 − 버프")
-	expect(Buffs.cut(a.hero) < 1, "만월의 치유: 파티원의 받는 피해가 준다")
-	expect(a.hero.buffs[HALO.ward].dur == HALO.cutT[HALO.need], "만월의 보호(버블 셋): 가장 길다")
-	eq(b.hero.kit.halo, 0, "만월의 치유: 달무리가 빈다")
-	a.hero.buffs[HALO.ward], b.hero.buffs[HALO.ward] = nil, nil
-	expect(Kit86.view(b.hero).halo == 0, "화면에 가는 달무리의 값")
-end
--- ④-2 레벨이 20 넘게 차이 나는 파티원(2026-10-24 사용자: "무니 힐 이랑 버프 아직도 파티원 적용 안된다" — 전에는 경험치 나누기의 목록(레벨 차이 20 안쪽)을 써서 못 받았다)
-a.hero.level = 60
-run(0.2)
-for _, id in { "mn_tide", "mn_bless", "mn_wall", "mn_sanct_g" } do
-	a.hero.buffs[id], b.hero.buffs[id] = nil, nil
-	castBuff(pb, b, id)
-	expect(Buffs.has(a.hero, id), "레벨 차이 60인 파티원에게도 걸렸다: " .. id)
-	a.hero.buffs[id], b.hero.buffs[id] = nil, nil
-end
-a.hero.hp = math.floor(a.hero.maxHp * 0.3)
-local hgap = a.hero.hp
-b.hero.cds.mn_heal_g = nil
-handlers.Skill(pb, "mn_heal_g", 1, b.hero.x, b.hero.y, 1)
-run(2.5)
-expect(a.hero.hp > hgap, ("달빛 치유: 레벨 차이 60인 파티원도 회복했다(%d → %d)"):format(hgap, a.hero.hp))
-a.hero.level = 120
--- ⑤ 수정 수호령(2026-10-23): 다친 아군(무니 자신도)이 있으면 치는 대신 치유한다
-b.hero.skills.mn_guard = 15
-b.hero.cds.mn_guard = nil
-a.hero.hp = a.hero.maxHp
-b.hero.hp = math.floor(b.hero.maxHp * 0.5)
-handlers.Skill(pb, "mn_guard", 1, b.hero.x, b.hero.y, 1)
-local hg = b.hero.hp
-run(4.5)
-expect(b.hero.hp > hg, ("수정 수호령이 무니 자신을 치유했다(%d → %d)"):format(hg, b.hero.hp))
-b.hero.hp = b.hero.maxHp
-a.hero.hp = math.floor(a.hero.maxHp * 0.5)
-local hga = a.hero.hp
-run(4.5)
-expect(a.hero.hp > hga, ("수정 수호령이 곁의 파티원을 치유했다(%d → %d)"):format(hga, a.hero.hp))
-a.hero.level = 60 -- 레벨 차이가 커도(2026-10-24)
-a.hero.hp = math.floor(a.hero.maxHp * 0.5)
-local hgg = a.hero.hp
-run(4.5)
-expect(a.hero.hp > hgg, ("수정 수호령: 레벨 차이 60인 파티원도 치유했다(%d → %d)"):format(hgg, a.hero.hp))
-a.hero.level = 120
--- ⑦ 받은 사람에게 실제로 듣는가(2026-10-24 사용자: "무니 지금 죽음의가호 랑 이것저것 적용안되니는 버그가 너무많다 … 파티케어 스킬이 엄청나게 많은데 여기서 적용안되는 버그")
---  걸렸는지(Buffs.has)만이 아니라: 받는 피해가 줄었나 · 쓰러질 피해를 버텼나 · 되살아났나 · 수정 둘레에서 치유됐나
-do
-	local mob = nextFoe() or room.mobs[1]
-	local function hitOnce(h)
-		h.invuln, h.alive, h.inCine = 0, true, false
-		h.hp = h.maxHp
-		local before = h.hp
-		room:hurtHero({}, h, mob, 200) -- (사냥터 졸개는 영웅에게 한 자리 수라 줄어든 몫이 반올림에 묻힌다 — 세게)
-		return before - h.hp
-	end
-	local function clear(h)
-		for id in h.buffs do
-			h.buffs[id] = nil
+	local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
+	local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
+	ask("heal")
+	ask("god", false)
+	-- (가) 옮긴 직후: 옮겨지기 전에 떠난 늦은 자리 보고(옛 장면의 자리)가 뒤따라 와도 받지 않는다 — 새 장면의 시작 자리에 그대로 서 있다
+	expect(ask("goto", "hunt").ok, "달그림자 사냥터로 옮긴다")
+	local hunt = SCENES.scenes.hunt
+	expect(sAdmin.scene == "hunt" and h.x == hunt.spawn.x and h.y == hunt.spawn.y, "그 장면의 시작 자리에 선다")
+	expect(h.invuln >= 10, "화면이 열릴 때까지(막을 치고 그림을 불러온다) 피해를 받지 않는다 " .. h.invuln)
+	handlers.Move(pAdmin, hunt.spawn.x + 400, hunt.spawn.y, 1)
+	expect(h.x == hunt.spawn.x and h.y == hunt.spawn.y, "늦은 보고를 새 장면의 자리로 믿지 않는다")
+	expect(h.invuln >= 10, "늦은 보고는 화면이 열린 것으로 치지 않는다")
+	-- (나) 화면이 열렸다: 시작 자리에서의 첫 보고부터 받고, 거기서부터 보통의 들어선 뒤 보호를 센다
+	handlers.Move(pAdmin, hunt.spawn.x + 2, hunt.spawn.y, 1)
+	eq(h.x, hunt.spawn.x + 2, "도착한 자리의 보고를 받는다")
+	eq(h.invuln, COMBAT.rules.arrive, "화면이 열린 때부터 들어선 뒤의 보호")
+	handlers.Move(pAdmin, hunt.spawn.x + 60, hunt.spawn.y, 1)
+	eq(h.x, hunt.spawn.x + 60, "그 뒤로는 걷는 대로 받는다")
+	-- 문으로 옮겼을 때도 화면이 열릴 때까지 보호한다(첫 기술이 와도 열린 것으로 친다)
+	expect(ask("goto", "r1a1").ok, "마을 어귀로")
+	expect(h.invuln >= 10, "옮긴 뒤의 긴 보호")
+	-- (2026-11-19 검토: 옮긴 직후 — LOAD_STALE 2초 안 — 에 온 기술은 옮겨지기 전에 떠난 것일 수 있다: 그것으로는 긴 보호를 끝내지 않는다. 조금 지난 뒤의 기술은 그 전처럼)
+	handlers.Skill(pAdmin, "ax_slam", 1, h.x, h.y, 1)
+	expect(h.invuln >= 10, "옮긴 직후에 온 기술은 긴 보호를 끝내지 않는다 " .. h.invuln)
+	World.now += 2.5
+	sAdmin.skill = nil
+	handlers.Skill(pAdmin, "ax_slam", 1, h.x, h.y, 1)
+	expect(h.invuln <= COMBAT.rules.arrive, "조금 뒤에 기술을 쓰면(화면이 열렸다) 긴 보호가 끝난다 " .. h.invuln)
+	-- (다) 모든 장면: 관리로 옮긴 뒤 걸어서(한 번의 보고에 가로 60점 · 세로 120점까지) 문마다 가서 지난다
+	local count = 0
+	for key, sc in SCENES.scenes do
+		for _, portal in sc.portals do
+			local r = ask("goto", key)
+			expect(r ~= nil and r.ok and SCENES.base(sAdmin.scene) == key, "옮긴다 " .. key) -- (파티마다 따로 들어가는 장면이면 그 방 — r1c4#번호 · 2026-10-21)
+			local here = sAdmin.scene
+			handlers.Move(pAdmin, sc.spawn.x, sc.spawn.y, 1) -- 화면이 열렸다(도착 보고)
+			local guard = 0
+			while (math.abs(h.x - portal.x) > 1 or math.abs(h.y - portal.y) > 1) and guard < 400 do
+				guard += 1
+				sAdmin.trust = true -- (시간을 흘리지 않고 걷는다 — 이동 몫을 셈하지 않게)
+				handlers.Move(pAdmin, h.x + math.clamp(portal.x - h.x, -60, 60), h.y + math.clamp(portal.y - h.y, -120, 120), 1)
+			end
+			expect(math.abs(h.x - portal.x) <= 1 and math.abs(h.y - portal.y) <= 1, ("%s: 문 %s 앞까지 걸어간다(%d, %d)"):format(key, portal.to, h.x, h.y))
+			-- 퀘스트를 받아야 열리는 문(need — 달의 사당 안의 「사당 지하」): 받기 전에는 지나가지 못하고, 받은 뒤에는 지난다
+			if portal.need then
+				-- need = 퀘스트의 이름표 하나 또는 여럿(그 가운데 하나라도 받으면 열린다)
+				local needs = if typeof(portal.need) == "table" then portal.need else { portal.need }
+				local kept = {}
+				for _, id in needs do
+					kept[id] = h.quests[id]
+					h.quests[id] = nil
+				end
+				expect(handlers.Travel(pAdmin, portal.to) == nil and sAdmin.scene == here, ("%s: 퀘스트 %s를 받기 전에는 문 %s을 지나가지 못한다"):format(key, table.concat(needs, " · "), portal.to))
+				for _, id in needs do
+					h.quests[id] = kept[id]
+				end
+				h.quests[needs[#needs]] = kept[needs[#needs]] or { done = false, c = {} } -- 마지막 것 하나만 받아도 열린다
+			end
+			if portal.done then
+				-- done = 그 퀘스트를 끝내야 열리는 문(초승달 마을의 작은 나루 — 「불타는 마을」): 받기만 해서는 안 열리고, 끝내면 열린다
+				h.quests[portal.done] = nil
+				expect(handlers.Travel(pAdmin, portal.to) == nil and sAdmin.scene == here, ("%s: 퀘스트 %s가 없으면 문 %s을 지나가지 못한다"):format(key, portal.done, portal.to))
+				h.quests[portal.done] = { done = false, c = {} }
+				expect(handlers.Travel(pAdmin, portal.to) == nil and sAdmin.scene == here, ("%s: 퀘스트 %s를 받기만 해서는 문 %s이 열리지 않는다"):format(key, portal.done, portal.to))
+				h.quests[portal.done] = { done = true, c = {} }
+			end
+			local Tut = req("ReplicatedStorage/shared/lune/sim/tutorial")
+			if key == Tut.SCENE then
+				-- 꿈(튜토리얼 — 2026-10-14)의 빛나는 문: 미션을 다 하기 전에는 열리지 않고, 마지막 미션(나가기)의 차례에 지나가면 꿈을 마친다
+				h.tut = Tut.new()
+				expect(handlers.Travel(pAdmin, portal.to) == nil and sAdmin.scene == here, "꿈의 문은 첫 미션 때는 열리지 않는다")
+				h.tut.step = Tut.TOTAL
+			end
+			local trip = handlers.Travel(pAdmin, portal.to)
+			if portal.dungeon or portal.weekly then
+				-- 던전의 문(2026-10-21 — 수정 거울숲) · 보스의 문(2026-10-24 — 주간 보스): 맵을 옮기지 않는다(앞에서 ↑ = 던전 · 보스 창 · 들어가기는 Rift · Week "enter")
+				expect(trip == nil and sAdmin.scene == here, ("%s: 던전 · 보스의 문 %s으로는 걸어 들어가지 못한다"):format(key, portal.to))
+				continue
+			end
+			-- (개인 연무장의 나가는 문 @home = 마지막으로 들른 마을 — 2026-10-26)
+			local want = if portal.to == "@home" then (if h.home and SCENES.homes[h.home] then h.home else SCENES.start) else portal.to
+			expect(trip ~= nil and SCENES.base(trip.scene) == want and sAdmin.scene == trip.scene, ("%s: 관리로 옮긴 뒤 문 %s을 지난다"):format(key, portal.to))
+			if key == Tut.SCENE then
+				expect(h.tut.done, "꿈의 문을 지나면 튜토리얼이 끝난다")
+			end
+			count += 1
 		end
 	end
-	clear(a.hero)
-	clear(b.hero)
-	stand(pa, a, 300, b.hero.y)
-	stand(pb, b, 330, b.hero.y)
-	local plain = hitOnce(a.hero)
-	expect(plain > 0, "맞으면 아프다(견줄 값 " .. plain .. ")")
-	for _, id in { "mn_bless", "mn_wall", "mn_sanct_g" } do
-		clear(a.hero)
-		castBuff(pb, b, id)
-		local got = hitOnce(a.hero)
-		expect(got < plain, ("%s: 받은 파티원이 덜 아프다(%d → %d)"):format(id, plain, got))
-		clear(a.hero)
-		clear(b.hero)
-	end
-	-- 피해 +: 달의 성역(원 안) · 달의 용사
-	b.hero.kit.on = true -- 「검」: 달의 성역(원 안의 파티 데미지 +)
-	for _, id in { "mn_sanct", "c_hero" } do
-		castBuff(pb, b, id)
-		expect(Buffs.dmg(a.hero) > 1, id .. ": 받은 파티원의 주는 피해가 오른다")
-		clear(a.hero)
-		clear(b.hero)
-	end
-	-- 「검」에서는 달의 숨결 · 달의 축복이 나에게만(2026-11-20)
-	castBuff(pb, b, "mn_bless")
-	expect(Buffs.has(b.hero, "mn_bless") and not Buffs.has(a.hero, "mn_bless"), "검: 달의 축복은 나에게만")
-	clear(a.hero)
-	clear(b.hero)
-	-- 「검」에서 「가호」의 얼굴은 써지지 않는다
-	b.hero.cds.mn_heal_g = nil
-	local hpWas = a.hero.hp
-	a.hero.hp = math.max(1, math.floor(a.hero.maxHp * 0.3))
-	local low = a.hero.hp
-	handlers.Skill(pb, "mn_heal_g", 1, b.hero.x, b.hero.y, 1)
-	run(1)
-	eq(a.hero.hp, low, "검: 달빛 치유(가호의 얼굴)는 써지지 않는다")
-	a.hero.hp = hpWas
-	b.hero.kit.on = false
-	-- 공격 속도: 달의 숨결 — 서버의 셈 · 받은 사람의 화면에 가는 값
-	castBuff(pb, b, "mn_tide")
-	expect(Buffs.haste(a.hero) > 1, "mn_tide: 받은 파티원의 공격 속도가 빨라진다")
-	local selfHaste = nil
-	for i = #sent, 1, -1 do
-		local e = sent[i]
-		if e.name == "Self" and e.player == pa then
-			selfHaste = e.args[1].haste
-			break
-		end
-	end
-	expect(selfHaste ~= nil and selfHaste > 1, "mn_tide: 받은 파티원의 화면에도 빨라진 값이 간다(" .. tostring(selfHaste) .. ")")
-	clear(a.hero)
-	clear(b.hero)
-	-- (죽음의 가호 — 리퍼 · 파티원이 쓰러질 피해를 한 번 버틴다 — 는 2026-11-01 사용자 "죽음의 가호 , 깊은흡수 이런 이상한 부활스킬 삭제하고 다른 딜 패시브로 바꿔"로 뺐다)
-	-- (소생 — 무니 4차 — 의 확인은 뺐다: 2026-11-23 소생 삭제)
-	-- (달빛 치유가 수정 둘레에서도 일던 것은 없앴다 — 2026-11-20: 땅의 수정이 없다)
-	a.hero.alive, a.hero.invuln = true, 0
-	a.hero.hp = a.hero.maxHp
-end
--- ⑥ 혼자인 무니(2026-10-24 사용자 "무니 수정 수호령 치유된다고 써있는데 … 실제로 플레이해보면 회복안되는데?"): 파티 없이 · 조금만 다쳐도 2초마다 치유한다
-World.removePlayer(pa)
-World.removePlayer(pb)
-local pc, c = join(8603, "혼자무니", "mooni")
-stand(pc, c, 330, room.mobs[1] and room.mobs[1].y or c.hero.y)
-c.hero.skills.mn_guard = 1
-c.hero.cds.mn_guard = nil
-local function healedSent(p)
-	local n = 0
+	expect(count > 150, "모든 장면의 모든 문을 지나 봤다 " .. count)
+	-- (라) 쓰러졌을 때의 「체력 채우기」: 서버가 일으키고, 화면에도 일어났다고 알린다(이것이 없으면 화면은 쓰러진 채 남아 움직이지도 문을 지나지도 못한다)
+	h.alive, h.hp = false, 0
+	refused("goto", "town", nil, nil, "쓰러져 있으면 옮기지 못한다")
+	table.clear(sent)
+	local r = ask("heal")
+	expect(r.ok and h.alive and h.hp == h.maxHp, "쓰러졌어도 일으켜 체력을 채운다")
+	local raised = false
 	for _, e in sent do
-		if e.name == "Healed" and e.player == p then
+		raised = raised or (e.name == "Raise" and e.player == pAdmin)
+	end
+	expect(raised, "화면에 일어났다고 알린다(Raise)")
+	expect(ask("goto", "town").ok and sAdmin.scene == "town", "일어난 뒤에는 옮길 수 있다")
+end
+
+-- ---- 순위 사슴 넣어 보기 · 빼기(2026-10-26 사용자: "1위는 금은동 다주고 … 그리고 나도 볼수있어야지") — 관리자의 계정에만 ----
+do
+	local c = sAdmin.acct.bm
+	local r = handlers.Admin(pAdmin, "rankMounts", "give")
+	expect(r and r.ok, "순위 사슴 「셋 받기」")
+	expect(c.mounts.mount_deer_gold and c.mounts.mount_deer_silver and c.mounts.mount_deer_bronze, "백금 · 실버 · 동색 사슴이 관리자의 계정에 들어왔다")
+	c.mount = "mount_deer_silver"
+	r = handlers.Admin(pAdmin, "rankMounts", "take")
+	expect(r and r.ok, "순위 사슴 「빼기」")
+	expect(not c.mounts.mount_deer_gold and not c.mounts.mount_deer_silver and not c.mounts.mount_deer_bronze, "셋 다 빠졌다")
+	expect(c.mount == false or c.mount == nil, "고른 탈것이 순위 사슴이었으면 고르지 않은 것으로")
+	expect(handlers.Admin(pAdmin, "rankMounts", "모름").ok == false, "모르는 일은 하지 않는다")
+end
+-- ---- 각성기 배우기(2026-11-15 사용자 "각성퀘스트를 어떻게 마친것으로하는데?") — 관리 창 「성장 → 각성기 → 퀘스트 끝내고 배우기」 ----
+do
+	local Aw = req("ReplicatedStorage/shared/lune/sim/awaken")
+	local Quick = req("ReplicatedStorage/shared/lune/ui/quick")
+	expect(ask("level", 30).ok, "(Lv.30에서 시작)")
+	local id = Aw.idOf(h.class)
+	h.quests[Aw.QUEST] = nil
+	h.skills[id] = nil
+	for _, slots in { h.slots, h.tslots } do
+		local i = Quick.find(slots, id)
+		if i then
+			slots[i] = false
+		end
+	end
+	table.clear(sent)
+	local r = ask("awaken")
+	expect(r and r.ok and typeof(r.msg) == "string" and string.find(r.msg, "계승의 시련", 1, true) ~= nil, "각성 퀘스트를 끝낸 것으로 했다고 알린다")
+	expect(h.quests[Aw.QUEST] and h.quests[Aw.QUEST].done, "각성 퀘스트(계승의 시련)를 끝낸 것으로")
+	local q = req("ReplicatedStorage/shared/lune/sim/quests").def(Aw.QUEST)
+	expect(q.after and h.quests[q.after] and h.quests[q.after].done, "그 앞의 메인(끝 소절)도 끝낸 것으로")
+	expect(h.level >= Aw.LV and h.job == 4, "레벨 150 · 4차로")
+	eq(h.skills[id], 1, "각성기를 배웠다")
+	expect(Quick.find(h.slots, id) ~= nil, "PC 퀵슬롯의 빈 칸에 놓였다")
+	expect(Quick.find(h.tslots, id) ~= nil, "폰의 칸에도 놓였다")
+	local selfSent = false
+	for _, e in sent do
+		if e.name == "Self" and e.player == pAdmin then
+			selfSent = true
+		end
+	end
+	expect(selfSent, "화면에 내 상태(칸)를 보낸다")
+	local n = 0
+	ask("awaken")
+	for _, what in h.slots do
+		if what == id then
 			n += 1
 		end
 	end
-	return n
+	eq(n, 1, "또 눌러도 칸에 하나만")
 end
-for _, share in { 0.5, 0.95 } do
-	c.hero.hp = math.floor(c.hero.maxHp * share)
-	c.hero.cds.mn_guard = nil
-	local h0, n0 = c.hero.hp, healedSent(pc)
-	handlers.Skill(pc, "mn_guard", 1, c.hero.x, c.hero.y, 1)
-	run(4.5)
-	expect(c.hero.hp > h0, ("혼자인 무니 · 체력 %d%%: 수정 수호령이 치유했다(%d → %d)"):format(share * 100, h0, c.hero.hp))
-	expect(healedSent(pc) > n0, ("혼자인 무니 · 체력 %d%%: 화면에 회복 알림(Healed)을 보냈다"):format(share * 100))
+-- ---- 「모든 계정」은 모든 계정을 쪽마다(2026-11-13 사용자 "관리 탭에서 모든계정 누르면 왜 모든계정이 안나오고 11명만나와?") ----
+--  전에는 종합 30 넘는 계정만 순위판에 적고(record.board.min) 50줄만 읽었다 — 이제 모든 계정을 적고(min 0) · 쪽마다 12줄
+do
+	local MD = req("ReplicatedStorage/shared/lune/data/macro.generated")
+	eq(MD.record.board.min, 0, "모든 계정을 적는다(종합 0점도)")
+	rankDisk.macro = {}
+	for i = 1, 30 do
+		rankDisk.macro[tostring(900000 + i)] = i % 7 -- (0점인 계정도 있다)
+		rankInfo["macro_" .. (900000 + i)] = { name = "계정" .. i, at = 1 }
+	end
+	local r1 = handlers.Admin(pAdmin, "macroTop", 1)
+	expect(r1 and r1.ok, "모든 계정 1쪽")
+	eq(r1.total, 30, "30명 모두(0점도)")
+	eq(r1.pages, 3, "12명씩 3쪽")
+	eq(#r1.top, 12, "1쪽에 12줄")
+	expect(r1.top[1].score >= r1.top[12].score, "높은 차례")
+	local r3 = handlers.Admin(pAdmin, "macroTop", 3)
+	eq(#r3.top, 6, "3쪽에 6줄")
+	eq(r3.top[1].i, 25, "3쪽의 첫 줄은 25번째")
+	expect(string.find(r3.top[6].name, "계정", 1, true) ~= nil, "줄마다 이름")
+	local zero = 0
+	for _, r in r3.top do
+		if r.score == 0 then
+			zero += 1
+		end
+	end
+	expect(zero > 0, "0점인 계정도 나온다")
+	rankDisk.macro = {}
 end
-World.removePlayer(pc)
 
 end)
 finish()

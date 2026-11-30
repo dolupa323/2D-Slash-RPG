@@ -28,9 +28,9 @@ do
 	st.saved.days[Macro.dayKey(now)].ci = 4
 	st.saved.days[Macro.dayKey(now)].cf = 3
 	eq(Macro.total(st.saved, now).proof, false, "확인을 놓친 몫 · 손의 통계만으로는 증거가 아니다(2026-11-16 — 확정만)")
-	st.saved.sure = { { t = now - 3600, k = "miss", n = 60, span = 40, why = "period" } } -- (1초에 1.5번의 같은 주기 = 손으로는 못 낸다 — 2026-11-17 Macro.sureHard)
+	st.saved.sure = { { t = now - 3600, k = "miss", n = 48, span = 40, why = "period", it = 45, ir = 45, f = 167 } } -- (1초에 1.2번 · 간격 45개가 모두 같다 · 60프레임 = 손으로는 못 낸다 — 2026-11-30 Macro.sureHard)
 	eq(Macro.total(st.saved, now).proof, false, "확정 한 번으로는 아직")
-	table.insert(st.saved.sure, { t = now - 60, k = "pass", n = 80, span = 50, why = "period" })
+	table.insert(st.saved.sure, { t = now - 60, k = "pass", n = 60, span = 50, why = "period", it = 57, ir = 57, f = 167 })
 	local t2 = Macro.total(st.saved, now)
 	eq(t2.proof, true, "확정 둘(문제가 떠 있는데도 기계처럼 눌렀다) = 증거")
 	st.total = t2
@@ -199,7 +199,7 @@ local function readyToJail()
 	Macro.note(s.macro, "cf", 4, now)
 	Macro.note(s.macro, "kt", 400, now)
 	Macro.note(s.macro, "kz", 400, now)
-	s.macro.saved.sure = { { t = now - 120, k = "miss", n = 60, span = 40, why = "period" }, { t = now - 60, k = "miss", n = 60, span = 40, why = "period" } } -- (2026-11-16: 증거 = 확정 둘)
+	s.macro.saved.sure = { { t = now - 120, k = "miss", n = 48, span = 40, why = "period", it = 45, ir = 45, f = 167 }, { t = now - 60, k = "miss", n = 48, span = 40, why = "period", it = 45, ir = 45, f = 167 } } -- (2026-11-16: 증거 = 확정 둘)
 	for i = 1, 8 do
 		Macro.onKill(s.macro, now)
 	end

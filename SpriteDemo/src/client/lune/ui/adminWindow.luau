@@ -575,7 +575,12 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 					local WHY = { fast = "너무 빠름", period = "같은 주기", spot = "같은 점", zero = "한 프레임 키" }
 					local e = if (su.n or 0) > 0 then su.last else su.softLast
 					if typeof(e) == "table" then
-						line(("마지막 %s — 확인 중에도 한 단추를 %d번 · %d초(%s)"):format(md(e.t), e.n or 0, e.span or 0, WHY[e.why] or "-"), C.text)
+						-- (2026-11-30: 「같은 주기」에 견준 간격이 적혀 있으면 괄호 안에 「같은 주기 n% · m번 · f프레임」 — 사용자가 직접 가를 때 본다 · 줄이 길어지지 않게 괄호 안에만)
+						local why = WHY[e.why] or "-"
+						if e.why == "period" and typeof(e.it) == "number" and e.it > 0 then
+							why = ("같은 주기 %d%% · %d번%s"):format(math.floor((e.ir or 0) / e.it * 100), e.it, if typeof(e.f) == "number" and e.f > 0 then (" · %d프레임"):format(math.floor(10000 / e.f + 0.5)) else "")
+						end
+						line(("마지막 %s — 확인 중에도 한 단추를 %d번 · %d초(%s)"):format(md(e.t), e.n or 0, e.span or 0, why), C.text)
 					end
 				end
 				local pt = r.parts or {}

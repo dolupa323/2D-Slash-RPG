@@ -295,10 +295,19 @@ do
 	eq(Macro.level(st, now + 62), "low", "기계 의심만으로는 확인도 잦아지지 않는다")
 	-- 포유의 것 그대로(20초에 194번 · 같은 주기 = 1초에 9.7번): 기계 의심
 	expect(not Macro.sureHard({ n = 194, span = 20, why = "period" }), "1초에 9.7번의 같은 주기는 확정으로 세지 않는다(빠른 연타로도 나올 수 있다)")
-	-- 확정 ①: 느린 같은 주기(1초에 1.5번 — 손의 흔들림이 견주는 폭을 넘는 빠르기인데도 간격이 같다) · 손으로 풀었어도 적힌다
+	-- 2026-11-30 사용자: "좀더 느슨하게 확실한 매크로만 매크로로 규정되게 … 사람에게 오인제재가 들어가서는 안된다" — 「느린 같은 주기」는 1초에 1.25번 아래 · 견준 간격 30개 넘게 · 같은 몫 98% · 55프레임보다 고울 때만
+	expect(not Macro.sureHard({ n = 78, span = 20, why = "period" }) and not Macro.sureHard({ n = 51, span = 20, why = "period" }), "Unfetched(1초에 3.9번) · Lostsoul(1초에 2.55번)의 옛 기록은 확정이 아니다(박자가 고른 손으로도 나온다)")
+	expect(not Macro.sureHard({ n = 60, span = 40, why = "period" }), "견준 수 · 프레임이 없는 옛 「느린 같은 주기」는 세지 않는다")
+	expect(Macro.sureHard({ n = 48, span = 40, why = "period", it = 45, ir = 45, f = 167 }), "1초에 1.2번 · 45개가 모두 같다 · 60프레임 = 확정")
+	expect(not Macro.sureHard({ n = 48, span = 40, why = "period", it = 45, ir = 43, f = 167 }), "같은 몫 95% = 확정이 아니다")
+	expect(not Macro.sureHard({ n = 48, span = 40, why = "period", it = 45, ir = 45, f = 222 }), "45프레임(느린 화면) = 확정이 아니다")
+	expect(not Macro.sureHard({ n = 48, span = 40, why = "period", it = 45, ir = 45 }), "프레임을 보내지 않은 옛 화면 = 확정이 아니다")
+	expect(not Macro.sureHard({ n = 48, span = 40, why = "period", it = 20, ir = 20, f = 167 }), "견준 간격이 30개 아래 = 확정이 아니다")
+	expect(not Macro.sureHard({ n = 60, span = 40, why = "period", it = 57, ir = 57, f = 167 }), "1초에 1.5번 = 확정이 아니다(1.25번 아래만)")
+	-- 확정 ①: 느린 같은 주기(1초에 1.2번 — 손의 흔들림이 견주는 폭을 넘는 빠르기인데도 간격이 모두 같다) · 손으로 풀었어도 적힌다
 	st.saved.stopped = false
 	Macro.issue(st, now + 600, function(n) return n end)
-	expect(Macro.during(st, { n = 60, span = 40, it = 55, ir = 54, tt = 0, ts = 0, kt = 60, kz = 0 }, now + 645) and st.check.machine.why == "period", "1초에 1.5번 · 같은 주기 98% = 확정")
+	expect(Macro.during(st, { n = 48, span = 40, it = 45, ir = 45, tt = 0, ts = 0, kt = 48, kz = 0, f = 167 }, now + 645) and st.check.machine.why == "period" and st.check.machine.it == 45 and st.check.machine.f == 167, "1초에 1.2번 · 45개가 모두 같다 · 60프레임 = 확정")
 	local picks = {}
 	for i in st.check.answer do
 		table.insert(picks, i)

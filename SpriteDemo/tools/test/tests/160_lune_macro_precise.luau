@@ -100,7 +100,7 @@ do
 	expect((d.cf or 0) == 0 and (d.ca or 0) == 2, "떠 있는 동안의 처치만으로는 cf가 아니다(2026-11-16 — 그동안은 스킬을 받지 않는다: 켜 둔 사출기 · 남은 피해의 처치다)")
 	st.saved.stopped = false
 	Macro.issue(st, now + 200, function(n) return n end)
-	expect(Macro.during(st, { n = 80, span = 40, it = 70, ir = 69, tt = 0, ts = 0, kt = 80, kz = 0 }, now + 245), "문제가 떠 있는데도 한 단추를 같은 주기로 80번")
+	expect(Macro.during(st, { n = 48, span = 40, it = 45, ir = 45, tt = 0, ts = 0, kt = 48, kz = 0, f = 167 }, now + 245), "문제가 떠 있는데도 한 단추를 같은 주기로 48번(1초에 1.2번 · 모두 같다)")
 	Macro.fail(st, now + 261)
 	expect((d.cf or 0) == 1, "떠 있는 동안 기계처럼 눌렀다 = 잡으면서 무시했다(cf)")
 	-- 자리 비움만 여러 번이면 확인 항목은 0
