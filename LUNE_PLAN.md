@@ -1617,6 +1617,13 @@
                       ② 참수: 앞으로 뻗던 굵은 다발 → 적의 머리 위에서 발밑으로 긋는 가는 줄 셋(pixelfx lune/rp-thrustdown → pfx_rp_thrustd — 굵기 6 · 길이 78 · 타마다 자리 앞 34 · 112 · 72) · 셋째 타는 다섯 줄(pfx_rp_thrustd2). 4판의 굵은 다발(pfx_rp_thrust)은 쓰지 않는다.
                       ③ 사신화의 검은 영혼: 가시처럼 솟던 불길의 혀를 모두 뺐다 — 큰 사신(자홍 테) + 발밑의 낮은 칠흑 안개만(「가시」를 불길의 혀로 읽었다 — 큰 사신이 치켜든 낫의 줄무늬를 말씀하신 것이면 다시 고친다).
                     보기판: C:\YJS\Roblox\dino-workshopssetpack\lune\dev\REAPER_DK2_1130.png. 키트 = reaper_before_1130eaper_dk_v5.js.txt. 판정 전 그림은 모두 pending.json(게임 내보내기에서 빠진다).
+                  · **6판(2026-12-01 새벽 · 공방만)** 말씀: "아니 사신화 아래에 둥그런건 뭐야 아니 비홀더느낌으로하라니까 또 왜이러냐 왜이렇게 만드는거야 지금 우리 작업했던방식대로 하는것도아니고 임의로찍었네".
+                    잘못: 5판의 망령(둥근 넋 + 눈 둘)과 사신화 발밑의 안개를 제가 코드로 임의로 찍었다 — 새 그림은 「Codex 시안 → 점으로 옮기기」가 우리 방식이다(겨울 펫의 길 bm/ride/winter).
+                      ① 사신화: 발밑의 둥근 안개를 뺐다 — 자홍 테의 큰 사신만.
+                      ② 망령: Codex 시안 한 장에 셋(공방 assetpack/lune/fx/reaper_eye/rp_eye.png · 요청 글 prompt_rp_eye.txt — 리퍼의 색 · 「눈 하나뿐인 떠다니는 동료」) → build_winter_ride.py로 옮김(dots_rp_eye1 ~ 3.png · compare_rp_eye.png):
+                         1 날개 달린 눈알(32x26점) · 2 두건 쓴 눈(33x30) · 3 초승달 뿔 눈(22x32). 공방에는 1번을 0.6배로(같은 그림 · 같은 비율) — 고른 것은 제가 정한 것. 저마다 따로 도는 길 · 따라 베기는 5판 그대로.
+                         판정 전이라 키트의 art에 넣지 않았다(게임 내보내기에 실리지 않게). 날개짓 · 깜빡임의 동작은 아직 없다(디자인을 고른 뒤 anim 스크립트로).
+                    보기판: C:\YJS\Roblox\dino-workshopssetpack\lune\dev\REAPER_EYE_1201.png(시안 셋과 옮긴 것 · 공방 캡처 셋). 키트 = reaper_before_1130eaper_dk_v6.js.txt. 캡처에는 망령이 하나만 보였다(셋을 부른 모습은 보지 못했다).
                   · 원본: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\reaper_before_1130\ (reaper.js.txt · build_lune_pfx.py.txt · pfxchars.json.txt)
           ● S555 **살라맨더 리마스터(S552 + S554)를 게임에 — 2026-11-30 · 1단계(모습 + 기술 꼴) · 2단계(연환 · 잇기 · 용권) 끝 · 커밋 · 퍼블리시해야 적용된다 · Play 안 함** — 사용자 "이제 게임에옮기자"
                   · 2단계 — 연환(사용자 "서로다른스킬로 쌓아서 터지는 콤보형"): 서버 sim/kit.luau — Kit.gainHeat(그 판 · 그 기술 · 용권인가): 「직전에 센 기술(h.kit.chainLast)과 다른」 연환 기술(core.chain.ids 열)을
