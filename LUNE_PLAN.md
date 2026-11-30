@@ -1644,6 +1644,12 @@
                       색만 리퍼의 색으로 바꾼 것(모음의 원본은 그대로 — 새 이름): rq_meteor(cx_meteor 유성 낙하) · rq_implode(cz_implode 수축 폭발) · rq_tornado(cy_tornado 칼바람 회오리) · rq_tendrils(pf_tendrils 그림자 촉수) · rq_hands(pf_hands 움켜쥐는 손).
                       「새로 만든 것」의 답: 꼴부터 새로 그린 것은 Codixel의 rq_behead(내려긋는 세 줄) · rq_shroud(누더기 자락) 둘(뺀 rq_scythe까지 셋)뿐 — rq_soulfire · rq_soulswirl(Pixelbolt 프리셋) · rq_spirit(pixelfx 카탈로그)은 있는 것의 색을 바꾼 것이다.
                       보기판: C:\YJS\Roblox\dino-workshopssetpack\lune\dev\REAPER_FX_SET_1201.png(열 개). 어느 기술에 무엇을 쓸지는 사용자의 답을 받아 정한다 — 아직 공방 키트에 넣지 않았다.
+                  · **재료를 공방 키트에 넣음(2026-12-01)** 말씀: "그림자흡혈은 건드릴필요가 없어 나머지 작업하고 적용해봐" — 모음의 rq_* 그림을 키트가 따로 읽어 튼다(GAL · galFrame · gal — art에 넣지 않아 게임 내보내기에 실리지 않는다):
+                      참수 = rq_behead(타마다 자리 앞 18 · 96 · 56에 내려긋는 세 줄 — pfx_rp_thrustd는 쓰지 않는다) · 급습 = rq_meteor(내리찍는 자리 — 그 전의 고리 · 초승달 · 조각을 뺌) · 영혼 수확 = rq_implode(끌어당길 때 셋째 장부터 — 베는 때에 터진다) ·
+                      회전 낫 = rq_tornado(0.5배가 나갔다 돌아온다 — 그 전의 도는 반달 · 둥근 테를 뺌 · 판정 · 길은 그대로) · 저승 사슬 = rq_hands(묶인 적마다) · 사신화 = rq_spirit(등 뒤에서 되풀이 · 큰 사신은 그대로).
+                      「또는」으로 냈던 둘은 제가 정했다(수축 폭발 = 영혼 수확 · 움켜쥐는 손 = 저승 사슬). 그림자 촉수는 쓰지 않았다(그림자 흡혈은 그대로). 수 · 판정은 하나도 바꾸지 않았다.
+                    보기판: C:\YJS\Roblox\dino-workshopssetpack\lune\dev\REAPER_APPLIED_1201.png(공방 캡처 여섯). 키트 = reaper_before_1130eaper_dk_v8.js.txt.
+                    캡처에서 본 것: 참수의 세 줄 · 회전 낫의 회오리는 보였다 / 급습의 유성은 찍지 못했다(때가 어긋남 — 보지 못했다) / 사신화의 검은 혼불은 검은 큰 사신에 겹쳐 거의 안 보인다 / 영혼 수확의 수축 폭발은 크다(152x145 그대로) / 저승 사슬은 묶인 적마다 손이 솟아 적이 많으면 화면을 덮는다.
                   · 원본: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\reaper_before_1130\ (reaper.js.txt · build_lune_pfx.py.txt · pfxchars.json.txt)
           ● S555 **살라맨더 리마스터(S552 + S554)를 게임에 — 2026-11-30 · 1단계(모습 + 기술 꼴) · 2단계(연환 · 잇기 · 용권) 끝 · 커밋 · 퍼블리시해야 적용된다 · Play 안 함** — 사용자 "이제 게임에옮기자"
                   · 2단계 — 연환(사용자 "서로다른스킬로 쌓아서 터지는 콤보형"): 서버 sim/kit.luau — Kit.gainHeat(그 판 · 그 기술 · 용권인가): 「직전에 센 기술(h.kit.chainLast)과 다른」 연환 기술(core.chain.ids 열)을
