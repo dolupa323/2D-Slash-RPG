@@ -1588,7 +1588,7 @@
                          모양은 기술을 따른다: 참수 · 단죄 = 내리긋는 긴 자국(pfx_rp_mate2) · 그림자 흡혈 = 「회전 낫」(버려지는 2차 사냥기)을 던진다 · 그 밖 = 겹사선(pfx_rp_mate).
                          몫: 한 번 2.5 · 한 번 따라 벤 뒤 0.8초 쉼 → 쉬지 않고 따라 베면 초당 3.1 = 그 전(1.6초마다 5)과 같다 [제가 정한 것 · 균형은 사용자].
                       ③ 사신 기술의 낫 자국: 기술마다의 칠흑 초승달 둘 + 조각 → 리퍼가 바로 긋는 겹사선 「그림자 낫」(pfx_rp_mate). 사신화의 「맞힐 때마다 그림자 낫(15%)」 · 참수의 추가타는 그 전 그대로(수도 그림도).
-                    보기판: C:\YJS\Roblox\dino-workshopssetpack\lune\dev\REAPER_SOUL_1130.png (사신화 둘 · 망령의 따라 베기 둘 — 공방 캡처). 1판의 키트는 reaper_before_1130eaper_mate_v1.js.txt · 보기판 REAPER_MATE_1130.png.
+                    보기판: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\REAPER_SOUL_1130.png (사신화 둘 · 망령의 따라 베기 둘 — 공방 캡처). 1판의 키트는 reaper_before_1130eaper_mate_v1.js.txt · 보기판 REAPER_MATE_1130.png.
                     보지 못한 것: 참수 · 그림자 흡혈 때의 망령(내리긋기 · 회전 낫) · 밝은 맵에서의 검은 영혼 · 손맛. 게임은 바꾸지 않았다(망령의 박자는 서버 Room:roam — 판정 뒤에 옮긴다). 판정 전 그림 셋은 assetpack/lune/fx/pfx/pending.json으로 내보내기에서 막았다(tools/export_lune_game.mjs).
                   · **방향(같은 날 더 늦게)** 말씀: "난 약간 낫든 리퍼가 다른게임의 어둠+영혼수확 마법사 포지션이였으면하거든 제자리에서 멋진스킬로 화력을뿜는".
                     제 읽기(말씀이 아니다): 낫은 지팡이처럼 든다 · 근접 기술(이중 낫질 · 낫 걸기 · 급습 · 참수)을 제자리 시전으로 · 시전 자세 = skill(뜬 채 낫을 치켜든다) · 사거리를 늘리는 대신 쓰는 동안 제자리 · 넋이 낫으로 빨려 드는 것이 보이게.
@@ -1596,7 +1596,7 @@
                     본 것: 메이플 루미너스 소개 영상(유튜브 TeOD2KXeRTo — 37장): 어둠 상태의 주력기는 제자리에서 앞쪽 넓은 자리에 검보라 덩어리를 터뜨린다 · 한 대상기는 대상 자리에 기둥이 솟는다 · 설치기는 한 자리를 계속 친다.
                     **첫 본보기 — 참수(공방만)**: 그 전 = 앞으로 낫을 세 번 내리긋는 근접 3연격. 이제 = 제자리에서 낫을 치켜들고 앞쪽 적들의 머리 위에 칠흑의 낫날(줄무늬 쐐기 · 비스듬한 날 끝만 진분홍) 셋을 차례로 떨어뜨린다
                       (새 이펙트 pixelfx lune/rp-guillotine → pfx_rp_guillotine · 셋째 큰 것 pfx_rp_guillotine2 — 0.07초에 떨어져 꽂히고 · 곧은 금 · 위에서부터 스러지며 조각 · 넋 둘이 솟는다). 꽂히는 자리 = 앞 36 · 118 · 76점(판정 앞 160 안).
-                      때 · 몫 · 판정은 그대로(0.21 · 0.43 · 0.64초에 8씩 · 사신화 중 추가타 8). 보기판: C:\YJS\Roblox\dino-workshopssetpack\lune\dev\REAPER_CASTER_BEHEAD_1130.png. 그 전 키트 = reaper_before_1130eaper_soul_v2.js.txt.
+                      때 · 몫 · 판정은 그대로(0.21 · 0.43 · 0.64초에 8씩 · 사신화 중 추가타 8). 보기판: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\REAPER_CASTER_BEHEAD_1130.png. 그 전 키트 = reaper_before_1130eaper_soul_v2.js.txt.
                       판정을 받으면 이중 낫질 · 낫 걸기 · 급습을 같은 말투로 바꾼다. 보지 못한 것: 손맛 · 사신화 중의 모습 · 망령이 참수를 따라 내리긋는 모습.
                   · **바로잡음(같은 날 맨 끝)** 말씀: "아니 지금 방향성이 잘못됬어 메이플로치면 다크나이트란 직업에 가까워" — 위 「마법사형」(하늘에서 낫날을 떨어뜨리는 참수)은 제가 잘못 읽은 것이다.
                     참수를 그 전(앞으로 세 번 내리긋는 3연격 · 납작한 초승달)으로 되돌렸다(공방 키트 = 2판 그대로 — reaper_soul_v2.js.txt · 마법사형은 reaper_caster_v3.js.txt로 남김 · 떨어지는 낫날 그림 pfx_rp_guillotine은 쓰지 않는다).
@@ -1610,23 +1610,23 @@
                       ② 망령 소환 = 비홀더식: 스스로 떠돌지 않는다(11-01의 「자율적으로 돌아다니면서」를 이 말씀이 바꿨다) — 리퍼의 등 뒤 위(뒤 20 + 순번 x 13 · 위 16 + 순번 x 7)에 줄지어 떠서 따라온다 ·
                          리퍼의 낫 기술이 맞으면 그 적에게 날아가(잔상) 따라 벤 뒤 제자리로 돌아온다. 몫(한 번 2.5 · 0.8초 쉼)과 기술마다의 모양(내리긋기 · 회전 낫 · 겹사선)은 2판 그대로.
                       ③ 사신화의 검은 영혼 · 사신 기술의 겹사선은 2판 그대로.
-                    보기판: C:\YJS\Roblox\dino-workshopssetpack\lune\dev\REAPER_DK_BEHEAD_1130.png (망령 둘을 부르고 참수 — 공방 캡처 여섯 장). 키트 = reaper_before_1130eaper_dk_v4.js.txt. 판정 전 그림 일곱(pending.json).
+                    보기판: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\REAPER_DK_BEHEAD_1130.png (망령 둘을 부르고 참수 — 공방 캡처 여섯 장). 키트 = reaper_before_1130eaper_dk_v4.js.txt. 판정 전 그림 일곱(pending.json).
                     아직: 사신 강림(큰 사신이 나타나 베는 것으로) · 1 ~ 3차 기술의 검붉은 다듬기 · 게임에 옮기기(망령의 박자 · 자리는 서버 Room:roam). 보지 못한 것: 손맛 · 사신화 중의 참수 · 셋째 타의 큰 사신이 또렷한지(캡처에서 잘려 보였다).
                   · **5판(같은 날 · 공방만)** 말씀: "망령을 눈만있는 비홀더처럼 별개로 만들고, 셋이 따닥따닥 붙어있는게아니라 별개로 돌아야지 지금 계단식으로 다같이 서있으면어떡하자는거야 참수이펙트는 훨씬 얇게 위에서 아래로 사신화 이펙트는 가시같은거 없애고".
                       ① 망령 = 리퍼의 실루엣이 아닌 따로 된 것: 칠흑의 둥근 넋(자홍 테 · 꼬리 셋)에 분홍 눈 둘뿐(drawEye) · 줄지어 서지 않고 저마다 제 길(빠르기 1.7 · -1.2 · 2.4 · 가로 30 · 44 · 22 · 높이 24 · 34 · 16)로 리퍼 둘레를 따로 돈다 · 따라 베기는 그대로.
                       ② 참수: 앞으로 뻗던 굵은 다발 → 적의 머리 위에서 발밑으로 긋는 가는 줄 셋(pixelfx lune/rp-thrustdown → pfx_rp_thrustd — 굵기 6 · 길이 78 · 타마다 자리 앞 34 · 112 · 72) · 셋째 타는 다섯 줄(pfx_rp_thrustd2). 4판의 굵은 다발(pfx_rp_thrust)은 쓰지 않는다.
                       ③ 사신화의 검은 영혼: 가시처럼 솟던 불길의 혀를 모두 뺐다 — 큰 사신(자홍 테) + 발밑의 낮은 칠흑 안개만(「가시」를 불길의 혀로 읽었다 — 큰 사신이 치켜든 낫의 줄무늬를 말씀하신 것이면 다시 고친다).
-                    보기판: C:\YJS\Roblox\dino-workshopssetpack\lune\dev\REAPER_DK2_1130.png. 키트 = reaper_before_1130eaper_dk_v5.js.txt. 판정 전 그림은 모두 pending.json(게임 내보내기에서 빠진다).
+                    보기판: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\REAPER_DK2_1130.png. 키트 = reaper_before_1130eaper_dk_v5.js.txt. 판정 전 그림은 모두 pending.json(게임 내보내기에서 빠진다).
                   · **6판(2026-12-01 새벽 · 공방만)** 말씀: "아니 사신화 아래에 둥그런건 뭐야 아니 비홀더느낌으로하라니까 또 왜이러냐 왜이렇게 만드는거야 지금 우리 작업했던방식대로 하는것도아니고 임의로찍었네".
                     잘못: 5판의 망령(둥근 넋 + 눈 둘)과 사신화 발밑의 안개를 제가 코드로 임의로 찍었다 — 새 그림은 「Codex 시안 → 점으로 옮기기」가 우리 방식이다(겨울 펫의 길 bm/ride/winter).
                       ① 사신화: 발밑의 둥근 안개를 뺐다 — 자홍 테의 큰 사신만.
                       ② 망령: Codex 시안 한 장에 셋(공방 assetpack/lune/fx/reaper_eye/rp_eye.png · 요청 글 prompt_rp_eye.txt — 리퍼의 색 · 「눈 하나뿐인 떠다니는 동료」) → build_winter_ride.py로 옮김(dots_rp_eye1 ~ 3.png · compare_rp_eye.png):
                          1 날개 달린 눈알(32x26점) · 2 두건 쓴 눈(33x30) · 3 초승달 뿔 눈(22x32). 공방에는 1번을 0.6배로(같은 그림 · 같은 비율) — 고른 것은 제가 정한 것. 저마다 따로 도는 길 · 따라 베기는 5판 그대로.
                          판정 전이라 키트의 art에 넣지 않았다(게임 내보내기에 실리지 않게). 날개짓 · 깜빡임의 동작은 아직 없다(디자인을 고른 뒤 anim 스크립트로).
-                    보기판: C:\YJS\Roblox\dino-workshopssetpack\lune\dev\REAPER_EYE_1201.png(시안 셋과 옮긴 것 · 공방 캡처 셋). 키트 = reaper_before_1130eaper_dk_v6.js.txt. 캡처에는 망령이 하나만 보였다(셋을 부른 모습은 보지 못했다).
+                    보기판: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\REAPER_EYE_1201.png(시안 셋과 옮긴 것 · 공방 캡처 셋). 키트 = reaper_before_1130eaper_dk_v6.js.txt. 캡처에는 망령이 하나만 보였다(셋을 부른 모습은 보지 못했다).
                   · **이펙트를 고르는 법을 바로잡음(2026-12-01)** 말씀: "그리고 왜 코디셀이랑 픽셀볼트는 아예안쓰네?" · "왜 니맘대로해?" — 리퍼의 새 이펙트를 모두 pixelfx 빈 파일에 제가 지어낸 꼴로 찍었고 Codixel · Pixelbolt는 열지도 않았다.
                     이제: 이펙트마다 세 도구(pixelfx · Pixelbolt · Codixel)의 이미 있는 효과에서 가까운 것을 뽑아 나란히 보이고 → 사용자가 고르고 → 그것을 그 도구에서 리퍼 색으로 다듬는다. 말씀하지 않은 것은 붙이지 않는다.
-                    후보 판: C:\YJS\Roblox\dino-workshopssetpack\lune\dev\REAPER_FX_CANDIDATES_1201.png — 공방 VFX 모음(assetpack/lune/fx/gallery · 174개)에서 열아홉:
+                    후보 판: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\REAPER_FX_CANDIDATES_1201.png — 공방 VFX 모음(assetpack/lune/fx/gallery · 174개)에서 열아홉:
                       A 사신화의 어둠 = r2_cloak(Codixel 그림자 망토) · pf_spirit_flame(pixelfx 혼불) · cx_power(Codixel 투기 분출) · pb_fire_buff(Pixelbolt 불의 기운) · pb_swirl(Pixelbolt 마력 소용돌이) · cx_aura(Codixel 상승 기류) · r2_mode_flare(Codixel 전환의 불꽃)
                       B 참수의 위에서 아래로 긋는 자국 = cx_triple(Codixel 세 줄 참격) · pf_claw(pixelfx 할퀴기 세 줄) · pf_flurry(pixelfx 단검 난무) · cy_moonfall(Codixel 초승달 낙하) · cx_rising(Codixel 올려 베기) · pb_meteor(Pixelbolt 운석)
                       C 사신 기술의 낫 자국 = cy_reap(Codixel 큰 낫 휩쓸기) · cx_cross(Codixel 십자 베기) · cx_crescent(Codixel 초승달 베기) · pf_double_slash(pixelfx 두 번 베기) · pb_water_whip(Pixelbolt 물 채찍) · mx_wolf_fang(Codex + 2dimg2motion + Codixel 늑대 송곳니 참격)
@@ -1637,18 +1637,18 @@
                          Codixel = rq_behead(참수 — 위에서 아래로 긋는 가는 세 줄) · rq_scythe(낫 모양의 자국 — 곧은 자루 줄 + 끝에서 꺾이는 날) · rq_shroud(사신화 — 등 뒤의 누더기 자락 둘)
                          Pixelbolt = rq_soulfire(프리셋 fire-spells의 buff를 리퍼의 색으로) · rq_soulswirl(프리셋 magic-swirl — 넋 소용돌이)
                          pixelfx = rq_spirit(fire/spirit-flame — 혼불) · rq_claw(melee/claw-swipe — 할퀴는 세 줄)
-                         보기판: C:\YJS\Roblox\dino-workshopssetpack\lune\dev\REAPER_FX_NEW_1201.png. 제 눈에 약한 것: rq_soulfire는 검게 나오지 않고 분홍 불이 됐다 · rq_shroud는 거의 움직이지 않는다.
+                         보기판: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\REAPER_FX_NEW_1201.png. 제 눈에 약한 것: rq_soulfire는 검게 나오지 않고 분홍 불이 됐다 · rq_shroud는 거의 움직이지 않는다.
                          이미 있는 것의 후보 판(REAPER_FX_CANDIDATES_1201.png)과 함께 사용자가 고른다 — 고른 것만 공방 키트에 넣는다.
                   · **재료를 정함(2026-12-01)** 말씀: "일단 햘퀴는 세줄, 낫자국은 빠져 그리고 혼불은 검은색이 진하게 만들고 vfx중에 유성낙하 색바꿔서 써도된다 수축폭발도 색바꿔서 써도되고, 칼바람 회오리도 색바꿔서 써도되고, 그람자촉수, 움켜쥐는손도 써도되고색바꿔서 , 새로 만든건 뭔데?"
                       뺌: rq_claw · rq_scythe(모음에서도 지움). 혼불 rq_spirit = 칠흑이 진하게(속만 분홍).
                       색만 리퍼의 색으로 바꾼 것(모음의 원본은 그대로 — 새 이름): rq_meteor(cx_meteor 유성 낙하) · rq_implode(cz_implode 수축 폭발) · rq_tornado(cy_tornado 칼바람 회오리) · rq_tendrils(pf_tendrils 그림자 촉수) · rq_hands(pf_hands 움켜쥐는 손).
                       「새로 만든 것」의 답: 꼴부터 새로 그린 것은 Codixel의 rq_behead(내려긋는 세 줄) · rq_shroud(누더기 자락) 둘(뺀 rq_scythe까지 셋)뿐 — rq_soulfire · rq_soulswirl(Pixelbolt 프리셋) · rq_spirit(pixelfx 카탈로그)은 있는 것의 색을 바꾼 것이다.
-                      보기판: C:\YJS\Roblox\dino-workshopssetpack\lune\dev\REAPER_FX_SET_1201.png(열 개). 어느 기술에 무엇을 쓸지는 사용자의 답을 받아 정한다 — 아직 공방 키트에 넣지 않았다.
+                      보기판: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\REAPER_FX_SET_1201.png(열 개). 어느 기술에 무엇을 쓸지는 사용자의 답을 받아 정한다 — 아직 공방 키트에 넣지 않았다.
                   · **재료를 공방 키트에 넣음(2026-12-01)** 말씀: "그림자흡혈은 건드릴필요가 없어 나머지 작업하고 적용해봐" — 모음의 rq_* 그림을 키트가 따로 읽어 튼다(GAL · galFrame · gal — art에 넣지 않아 게임 내보내기에 실리지 않는다):
                       참수 = rq_behead(타마다 자리 앞 18 · 96 · 56에 내려긋는 세 줄 — pfx_rp_thrustd는 쓰지 않는다) · 급습 = rq_meteor(내리찍는 자리 — 그 전의 고리 · 초승달 · 조각을 뺌) · 영혼 수확 = rq_implode(끌어당길 때 셋째 장부터 — 베는 때에 터진다) ·
                       회전 낫 = rq_tornado(0.5배가 나갔다 돌아온다 — 그 전의 도는 반달 · 둥근 테를 뺌 · 판정 · 길은 그대로) · 저승 사슬 = rq_hands(묶인 적마다) · 사신화 = rq_spirit(등 뒤에서 되풀이 · 큰 사신은 그대로).
                       「또는」으로 냈던 둘은 제가 정했다(수축 폭발 = 영혼 수확 · 움켜쥐는 손 = 저승 사슬). 그림자 촉수는 쓰지 않았다(그림자 흡혈은 그대로). 수 · 판정은 하나도 바꾸지 않았다.
-                    보기판: C:\YJS\Roblox\dino-workshopssetpack\lune\dev\REAPER_APPLIED_1201.png(공방 캡처 여섯). 키트 = reaper_before_1130eaper_dk_v8.js.txt.
+                    보기판: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\REAPER_APPLIED_1201.png(공방 캡처 여섯). 키트 = reaper_before_1130eaper_dk_v8.js.txt.
                     캡처에서 본 것: 참수의 세 줄 · 회전 낫의 회오리는 보였다 / 급습의 유성은 찍지 못했다(때가 어긋남 — 보지 못했다) / 사신화의 검은 혼불은 검은 큰 사신에 겹쳐 거의 안 보인다 / 영혼 수확의 수축 폭발은 크다(152x145 그대로) / 저승 사슬은 묶인 적마다 손이 솟아 적이 많으면 화면을 덮는다.
                   · **정체성이 정해짐(2026-12-01 — 사용자의 말 그대로)**: "사신화 자체를 삭제하고 공격해서 게이지를 채우고 그 게이지를 소모해서 망령을 소환하는거지 전직 차수가 올라갈수록 강한 소환수를 소환할수있는거지 그래서 총 4차까지 완료하면
                     4마리의 소환수를 소환할수있는거야 근데 게이지를 채우면서 소환해야하니까 레이드 시작에선 약하다가 점점점 소환수를 다뽑으면 그때부터 강한거지".
@@ -1661,10 +1661,10 @@
                     시안(Codex 세 장 — 공방 assetpack/lune/fx/reaper_eye/rp_sum2 · 3 · 4.png · 요청 글 prompt_rp_sum*.txt · 모두 「분홍 눈 하나」의 한 일족 · 해골 없음 — 방향은 제가 정한 것):
                       2차 = a 낫 든 망령 · b 외눈 까마귀 · c 등불 든 망령 / 3차 = a 망령 기사 · b 넋 사냥개 · c 쌍낫 처형자 / 4차 = a 큰 사신 · b 왕관 쓴 망령 군주 · c 심연의 눈.
                       점으로 옮긴 것 dots_rp_sum<2|3|4><a|b|c>.png(build_winter_ride.py — 4차는 바탕 찌꺼기가 많아 고른 뒤 다듬어야 한다 · 옮긴 그림은 아직 원본과 나란히 보지 않았다).
-                    보기판: C:\YJS\Roblox\dino-workshopssetpack\lune\dev\REAPER_SUMMONS_1201.png. 사용자가 차수마다 하나씩 고른다 → 동작(뜨기 · 공격) → 공방 시험 탭에 소환 스킬 넷과 게이지.
+                    보기판: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\REAPER_SUMMONS_1201.png. 사용자가 차수마다 하나씩 고른다 → 동작(뜨기 · 공격) → 공방 시험 탭에 소환 스킬 넷과 게이지.
                   · **소환수 넷이 정해짐(2026-12-01)** 말씀: "2차 까마귀 인데 눈크기 줄여 3차 기사인데 눈크기 줄이고 눈색 검은색+보라색으로 4차 군주로 해줘" — 1차 두건 쓴 눈 · 2차 외눈 까마귀(눈 작게) · 3차 망령 기사(눈 작게 · 검정 + 보라) · 4차 왕관 쓴 망령 군주.
                     눈의 수정 = Codex 「수정」(고른 그림을 원본으로 — 공방 fx/reaper_eye/pick_raven · pick_knight.png → edit_raven · edit_knight.png · 요청 글 prompt_pick_*.txt): 원본과 나란히 봤다 — 눈만 작아졌고(기사는 보라) 나머지는 그대로.
-                    점으로 옮기기(1차 판): dots_sum_raven(40x37) · dots_sum_knight(37x44) · dots_sum_lord(57x72) — 보기 C:\YJS\Roblox\dino-workshopssetpack\lune\dev\REAPER_SUMMON4_1201.png.
+                    점으로 옮기기(1차 판): dots_sum_raven(40x37) · dots_sum_knight(37x44) · dots_sum_lord(57x72) — 보기 C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\REAPER_SUMMON4_1201.png.
                     **아직 합격 수준이 아니다**: 까마귀는 깃 · 발이 뭉개지고 눈이 두 점 · 기사는 갑옷과 왕관 투구가 뭉개지고 눈이 보라 두 점 · 군주는 왕관 · 얼굴 · 낫창 자루가 끊기고 눈이 네모로 깨졌다(수정본은 Codex가 크게 다시 내보내 칸이 고르지 않다).
                     다음: 하나씩 — 칸 크기를 그림마다 두세 범위로 다시 맞추고(원본과 나란히 · 눈부터 본다) clean_winter.py로 다듬은 뒤 → 동작(뜨기 · 공격) → 공방에 소환 스킬 넷 · 게이지 소모 · 지속 시간.
                   · **소환 리퍼의 설계 안(2026-12-01 — 수는 모두 제가 정한 것 · 공방 시험 탭에 먼저 · 사용자가 고친다)**: 사용자 "왜 자꾸 끊는거야 계속 작업해".
@@ -1676,7 +1676,7 @@
                       사라지는 것: 사신화 · 사신의 낫날 · 사신의 그릇 · 사신 각성 · 참수와 사신 강림의 「사신화 중이면」 · 혼불 계열 넷(→ 소환수를 키우는 패시브로: 지속 + · 세기 + · 게이지 소모 − · 따라 치는 간격 −).
                       차례: ① 소환수 그림 셋을 정확한 칸으로 다시 받기(Codex 수정 — 도는 중) → 옮기기 → ② 동작(뜨기 · 치기) → ③ 공방 설계 자료(design/jobs.js · combat.js)와 키트 → ④ 사용자의 판정 → ⑤ 게임(서버 Room:roam · 저장 · 스킬 포인트 옮기기).
                   · **소환 리퍼 1판을 공방 시험 탭에(2026-12-01)** — 사용자 "왜 자꾸 끊는거야 계속 작업해".
-                      그림 넷(공방 assetpack/lune/fx/reaper_eye/dots_f_eye · raven · knight · lord.png · 보기 C:\YJS\Roblox\dino-workshopssetpack\lune\dev\REAPER_SUMMON4B_1201.png):
+                      그림 넷(공방 assetpack/lune/fx/reaper_eye/dots_f_eye · raven · knight · lord.png · 보기 C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\REAPER_SUMMON4B_1201.png):
                         까마귀 · 기사 = 칸이 고른 원본 시안에서 옮긴 그림(dots_rp_sum2b · 3a)에 눈만 고침(승인된 Codex 수정본 edit_raven · edit_knight의 눈 — 까마귀 2x2 분홍 · 기사 3x3 보라 + 검은 눈동자 · 다른 점은 그대로).
                         군주 = 정확한 10화소 칸으로 Codex에 다시 받은 것(grid_lord.png — 「같은 크기 · 같은 칸 · 속만」 수정)을 칸 그대로 읽음. (수정본을 그대로 옮긴 것 · 정확한 칸으로 다시 받은 까마귀 · 기사는 뭉개져 쓰지 않았다.)
                       키트(js/lune/kits/reaper.js — SUMMON · summonGhost · drawEye · ghostEcho): 사신화(rp_form) 삭제 · 소환 스킬 넷(시험 탭의 키 3 두건 쓴 눈 · 4 외눈 까마귀 · X 망령 기사 · 6 망령 군주 — 순서 자유) ·
@@ -1685,7 +1685,24 @@
                       엔진(js/lune/luneTab.js): 키트의 design(시험 탭 전용 설계 줄)을 DESIGN에 더한다 — 설계 자료(design/jobs.js)는 아직 고치지 않았다(고치면 게임 내보내기에 실린다).
                       확인: 화면 오류 0 · 캐릭터 전환 정상 · 캡처에서 두건 쓴 눈과 까마귀가 나오고 참수를 따라 친다. 보지 못한 것: 기사 · 군주를 부른 모습(게이지가 모자라 캡처에 없다) · 손맛.
                       남은 것: 소환수의 동작(뜨기 · 치기) · 사신화에 묶였던 것 정리(패시브 넷 · 혼불 계열 · 참수/사신 강림의 보너스 · 사신화의 그림) · 설계 자료와 스킬 창의 글 · 게임(쓰러져도 남기 · 맵을 따라오기 · 서버의 셈 · 저장 · 포인트 옮기기 · DPS 다시 맞추기).
-                      키트 = reaper_before_1130eaper_summoner_v1.js.txt.
+                      키트 = reaper_before_1130\reaper_summoner_v1.js.txt.
+                  · **소환 리퍼 2판 — 소환수가 스스로 싸운다(2026-12-01)** — 사용자 "소환수는 공격을 따라치는게 아니라 각각 각자의 공격이 있고 각자의 dps 가 있는거야 그리고 기사랑, 군주 크기 너무 작아
+                      그리고 얘네가 플레이어 주변을떠도는게 아니라 훨씬 넓은영역을 커버하는거야 메이플스토리에 레테라는 직업과 같아".
+                      본 것(메이플 「레테」 — 유튜브 EZfmWONHU9E 「레테 모든 스킬 설명」에서 32초마다 24장): 자막 "인보크 : 펠을 소환해요" · "늑대 & 사신 소환후 드라이브 사용" · "컨버지: 늑대 & 사신의 타겟을 재조정" ·
+                        "인보크: 템플러 - 사신 소환술" · "모든 것이 자동 사냥으로 되어있는 신규 직업". 화면: 캐릭터보다 큰 검보라 소환수(늑대 떼 · 사신 · 소 · 템플러)가 발판 전체에 흩어져 플레이어와 멀리 떨어진 몬스터를
+                        스스로 친다. 보지 못한 것: 소환수 하나하나의 공격 주기 · 피해 비율(영상에 수가 없다) · 직접 해 본 손맛.
+                      키트(js/lune/kits/reaper.js — SUMMON · roamGhost): 따라 치기(ghostEcho)를 지웠다. 소환수마다 sight(420 · 520 · 460 · 520점) 안의 적을 스스로 찾아 날아가(빠르기 150 · 240 · 110 · 80) 제 공격을 친다 ·
+                        다른 소환수가 맡은 적은 뒤로 미뤄 서로 다른 적을 맡는다 · 맡은 적은 쓰러질 때까지 놓지 않는다 · 적이 없으면 리퍼 둘레(220 · 300 · 240 · 200점)를 돌아다닌다 · 리퍼에게서 520–620점보다 멀어지면 돌아온다.
+                        저마다의 공격(제가 정한 것): 눈 = 눈빛 한 줄(110점 밖에서 쏜다 · 0.8초마다 1) · 까마귀 = 꿰뚫고 지나간다(1.1초마다 2.3) · 기사 = 대검 베기(1.6초마다 5 · 둘레 30점) · 군주 = 낫창 휩쓸기(2.2초마다 10 · 둘레 50점).
+                        초당 = 1.25 · 2.1 · 3.1 · 4.5(넷 합 약 11 — 주력기 참수가 초당 약 26이라 넷이 다 나오면 +43%쯤: 사신화가 주던 만큼). 수는 모두 제가 정한 것 — 사용자가 고친다.
+                        크기: 기사 0.65 → 1배(42x44점) · 군주 0.65 → 1배(58x72점 — 리퍼 키의 두 배 남짓). 눈 · 까마귀는 0.6 그대로. 더 키우려면 그림을 더 큰 점으로 Codex에 다시 받아야 한다(1배가 그림의 본래 크기).
+                        넷 다 아랫단이 누더기인 망령이라 떠서 다닌다(발판의 층을 가리지 않는다). 공격의 그림은 아직 임시(곧은 줄) — 후보를 보고 사용자가 고른 뒤에.
+                      엔진(js/lune/luneTab.js): 보기 ?lunedemo=summons(넷이 다 나온 모습 — http://localhost:8090/?lunehero=2&lunezoom=2&lunedemo=summons#lune).
+                      확인: 화면 오류 0 · 캐릭터 전환 정상 · 캡처 네 장(1.5 · 3 · 5 · 8초)에서 넷이 화면 양끝과 위 발판까지 흩어져 서로 다른 검병을 치고 쓰러뜨린다(경험치 글이 뜬다) · 눈빛 줄이 눈에서 적까지 간다.
+                        보지 못한 것: 움직이는 모습 · 손맛 · 게임. 보기 C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\REAPER_SUMMON_AUTO_1201.png
+                      공격 이펙트 후보 16(소환수마다 넷 — pixelfx · Codixel · Pixelbolt · 공방 VFX 모음의 원래 색 그대로): C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\REAPER_SUMMON_FX_CANDIDATES_1201.png — 사용자가 고른다.
+                      남은 것: 고른 이펙트를 리퍼의 색으로 넣기 · 소환수의 동작(뜨기 · 치기) · 사신화에 묶였던 것 정리 · 설계 자료와 스킬 창의 글(망령 소환 rp_ghost의 글은 아직 옛 글) · 게임.
+                      키트 = reaper_before_1130\reaper_summoner_v2.js.txt (그 전 = reaper_summoner_v1c.js.txt · luneTab.js_before_summons_demo.txt).
                   · 원본: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\reaper_before_1130\ (reaper.js.txt · build_lune_pfx.py.txt · pfxchars.json.txt)
           ● S555 **살라맨더 리마스터(S552 + S554)를 게임에 — 2026-11-30 · 1단계(모습 + 기술 꼴) · 2단계(연환 · 잇기 · 용권) 끝 · 커밋 · 퍼블리시해야 적용된다 · Play 안 함** — 사용자 "이제 게임에옮기자"
                   · 2단계 — 연환(사용자 "서로다른스킬로 쌓아서 터지는 콤보형"): 서버 sim/kit.luau — Kit.gainHeat(그 판 · 그 기술 · 용권인가): 「직전에 센 기술(h.kit.chainLast)과 다른」 연환 기술(core.chain.ids 열)을
@@ -5784,7 +5801,7 @@
           ✔ S169 **펫의 크기 = 0.6배(한 점이 정수 화소) — 2026-10-21 (사용자: "이게 펫이 해상도가 딱 맞는 크기가 있을거야 좀키우면서 그게 어느정도인지 찾아봐")** — 0.5배는 1080p(배율 5)에서 한 점 2.5화소 → 0.6배 = 3화소(0.8배 = 4화소는 영웅보다 커서 뺐다). client sprite.luau Sprite.sizeOn: 화면 배율 x 크기를 반올림한 화소(1440p · 720p는 0.67배) · 폰(소수 배율)은 그대로. RIDE.petSize 0.6 · 시험 64(80개) · 전체 498,447개 통과 · 그림은 바뀌지 않아 올린 것 없음 · Rojo 확인. 견줌 C:\YJS\Roblox\dino-workshop\assetpack\lune\ride\hand\size_try.png · size_zoom_1080p.png.
           ✔ S168 **공방 「SNS 홍보」 탭(#sns) — 2026-10-21 (사용자: "공방에 sns 탭을 만들고, 거기에 내가 영상이나 , 글, 사진으로 홍보용으로 올라가도 되는사안들 즉 수정없이 픽스가 완료된 사안들을 정리하고 어느 폴더에있는지도 적고")** — 공방 js/lune/snsTab.js · 목록 js/lune/design/sns.js(확정 13가지 · 아직 14가지 · 라이선스 원문 인용) · check_lune_design.mjs가 파일 63개가 있는지 본다. 사용자가 새로 확정하면 notYet → items로 옮긴다.
           ✔ S167 **펫 = 다시 시안 판 + 연한 바깥 테두리 — 2026-10-21 (사용자: 시안의 은빛 달토끼를 보이며 "원래 처음버전 이버전에서 외곽선을 연하게")** — 확인은 사용자(Play 안 함 · 커밋 안 함).
-               공방 tools/lune_ride_hand.mjs: 큰 시안 판 펫 셋을 되살림(edge = { key, t: PET_EDGE 0.4 — 제가 고른 값 }) · 작은 도트 판은 PET_SMALL로 남김(쓰지 않음). tools/build_lune_ride_made.mjs: softEdge(장마다 — 투명한 곳에 닿은 테두리 점만 안쪽 몸의 색 쪽으로 t) · RIDE.petSize 0.5 되살림 · EDGE_TRY=0,0.25,0.4,0.55,0.7 → C:\YJS\Roblox\dino-workshopssetpack\lune
+               공방 tools/lune_ride_hand.mjs: 큰 시안 판 펫 셋을 되살림(edge = { key, t: PET_EDGE 0.4 — 제가 고른 값 }) · 작은 도트 판은 PET_SMALL로 남김(쓰지 않음). tools/build_lune_ride_made.mjs: softEdge(장마다 — 투명한 곳에 닿은 테두리 점만 안쪽 몸의 색 쪽으로 t) · RIDE.petSize 0.5 되살림 · EDGE_TRY=0,0.25,0.4,0.55,0.7 → C:\YJS\Roblox\dino-workshop\assetpack\lune
 ide\hand\edge_try.png. 아이콘 자리 · 대시보드 펫 세 장 다시. 따라오기 · 줍기(S166)는 그대로. 전체 498,267개 통과 · 그림판 셋 다시 올림 · Rojo 확인.
           ✔ S166 **펫 셋을 작은 도트로 · 멀리서 따라오며 달려가 줍기 — 2026-10-20 (사용자: "플레이어랑 펫이 거리가 좀 있어야하고 좀멀리서 쫓아오는 느낌이야 아이템주우면서 그리고 가 버전보다 아까처럼 열화시킨 버전이 게임에 잘어울린다 하지만 열화시킨버전 퀄리티가 너무 안좋아서 퀄리티좀 올려봐 형태는 단순해져도된다")** — 확인은 사용자(Play 안 함 · 커밋 안 함).
                그림: 공방 tools/lune_pet_dots.mjs(손으로 찍은 작은 펫 셋 — 은빛 15 x 14 · 초롱 17 x 11 · 목도리 15 x 15, 바탕 = Codex의 작은 그림 bm/ride/pet_small4.png) → lune_ride_hand.mjs(dots: true · 한 점짜리 숨 · 귀 · 술 · 달 · 목도리 끝 · 눈 깜빡 · 깡충 3점) → build_lune_ride_made.mjs(새 말 stretch = 몸을 한 점 늘림 · 펫의 size 없앰 — RIDE.petSize 삭제). 견줌: assetpack/lune/ride/hand/review_pets.png · view_pet_*.png · lineup.png. 아이콘 ride_icons.json의 펫 자리를 가운데로 다시 · 대시보드 펫 세 장 = 한 점 18화소 + 밝은 테 한 점(사용자에게 다시 올려 달라고 함).
