@@ -1662,6 +1662,11 @@
                       2차 = a 낫 든 망령 · b 외눈 까마귀 · c 등불 든 망령 / 3차 = a 망령 기사 · b 넋 사냥개 · c 쌍낫 처형자 / 4차 = a 큰 사신 · b 왕관 쓴 망령 군주 · c 심연의 눈.
                       점으로 옮긴 것 dots_rp_sum<2|3|4><a|b|c>.png(build_winter_ride.py — 4차는 바탕 찌꺼기가 많아 고른 뒤 다듬어야 한다 · 옮긴 그림은 아직 원본과 나란히 보지 않았다).
                     보기판: C:\YJS\Roblox\dino-workshopssetpack\lune\dev\REAPER_SUMMONS_1201.png. 사용자가 차수마다 하나씩 고른다 → 동작(뜨기 · 공격) → 공방 시험 탭에 소환 스킬 넷과 게이지.
+                  · **소환수 넷이 정해짐(2026-12-01)** 말씀: "2차 까마귀 인데 눈크기 줄여 3차 기사인데 눈크기 줄이고 눈색 검은색+보라색으로 4차 군주로 해줘" — 1차 두건 쓴 눈 · 2차 외눈 까마귀(눈 작게) · 3차 망령 기사(눈 작게 · 검정 + 보라) · 4차 왕관 쓴 망령 군주.
+                    눈의 수정 = Codex 「수정」(고른 그림을 원본으로 — 공방 fx/reaper_eye/pick_raven · pick_knight.png → edit_raven · edit_knight.png · 요청 글 prompt_pick_*.txt): 원본과 나란히 봤다 — 눈만 작아졌고(기사는 보라) 나머지는 그대로.
+                    점으로 옮기기(1차 판): dots_sum_raven(40x37) · dots_sum_knight(37x44) · dots_sum_lord(57x72) — 보기 C:\YJS\Roblox\dino-workshopssetpack\lune\dev\REAPER_SUMMON4_1201.png.
+                    **아직 합격 수준이 아니다**: 까마귀는 깃 · 발이 뭉개지고 눈이 두 점 · 기사는 갑옷과 왕관 투구가 뭉개지고 눈이 보라 두 점 · 군주는 왕관 · 얼굴 · 낫창 자루가 끊기고 눈이 네모로 깨졌다(수정본은 Codex가 크게 다시 내보내 칸이 고르지 않다).
+                    다음: 하나씩 — 칸 크기를 그림마다 두세 범위로 다시 맞추고(원본과 나란히 · 눈부터 본다) clean_winter.py로 다듬은 뒤 → 동작(뜨기 · 공격) → 공방에 소환 스킬 넷 · 게이지 소모 · 지속 시간.
                   · 원본: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\reaper_before_1130\ (reaper.js.txt · build_lune_pfx.py.txt · pfxchars.json.txt)
           ● S555 **살라맨더 리마스터(S552 + S554)를 게임에 — 2026-11-30 · 1단계(모습 + 기술 꼴) · 2단계(연환 · 잇기 · 용권) 끝 · 커밋 · 퍼블리시해야 적용된다 · Play 안 함** — 사용자 "이제 게임에옮기자"
                   · 2단계 — 연환(사용자 "서로다른스킬로 쌓아서 터지는 콤보형"): 서버 sim/kit.luau — Kit.gainHeat(그 판 · 그 기술 · 용권인가): 「직전에 센 기술(h.kit.chainLast)과 다른」 연환 기술(core.chain.ids 열)을
