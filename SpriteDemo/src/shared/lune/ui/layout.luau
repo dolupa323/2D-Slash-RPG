@@ -337,7 +337,10 @@ function L.touchK(scale: number, spots): number
 end
 -- 단추 t의 자리(게임 도트 — x, y, w, h) · viewW · viewH = 게임 화면(384x216)
 function L.touchRect(t, k: number, viewW: number, viewH: number): (number, number, number, number)
-	local x = if t.x + t.w / 2 < viewW / 2 then t.x * k else viewW - (viewW - t.x) * k
+	-- t.side = 붙을 쪽을 못 박는다("left" · "right" — 2026-11-30 사용자 "버튼 넘길수있는 1/3 버튼이 가운데 생기는버그가 있어, 패드류 에서 생기는거같은데": 「페이지」 단추는 가운데 줄 바로 왼쪽(가운데 190 < 192)이라
+	--  큰 화면에서 혼자 왼쪽 구석으로 모여, 오른쪽 구석으로 모인 스킬 칸의 무리에서 떨어져 화면 가운데에 남았다 — touch.luau가 스킬 칸의 쪽을 넣어 준다)
+	local left = if t.side then t.side == "left" else t.x + t.w / 2 < viewW / 2
+	local x = if left then t.x * k else viewW - (viewW - t.x) * k
 	local y = if t.y + t.h / 2 < viewH / 4 then t.y * k else viewH - (viewH - t.y) * k -- 위 구석에는 화면 위 4분의 1의 것(메뉴)만 — 스킬 칸의 무리가 위아래로 갈라지지 않게
 	return x, y, t.w * k, t.h * k
 end

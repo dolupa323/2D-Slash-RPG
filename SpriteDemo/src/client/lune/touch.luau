@@ -684,6 +684,11 @@ local function build()
 			t = table.clone(t)
 			t.x = VIEW_W - t.x - t.w
 		end
+		if t.act == "page" then
+			-- 「페이지」 단추는 스킬 칸의 무리와 같은 구석으로 모인다(큰 화면 — Layout.touchRect의 side · 왼손 배치면 왼쪽 · 2026-11-30)
+			t = table.clone(t)
+			t.side = if Touch.style == "left" then "left" else "right"
+		end
 		if t.kind == "pad" then
 			makePad(t)
 		elseif t.slot then

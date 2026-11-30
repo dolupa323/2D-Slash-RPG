@@ -981,3 +981,147 @@ do
 		view.destroy()
 	end
 end
+
+-- 추천 길드 · 찾은 길드의 목록 · 찾은 길드의 카드의 보스 순위 · 받은 신청의 둘째 줄(직업 · 전투력) — 2026-11-30(디스코드 「길드 추천」의 의견 → 사용자 "이 스크린샷 의견 반영해주고")
+do
+	local L, NONE, ROW = GuildWindow.LIST, GuildWindow.NONE, GuildWindow.ROW
+	local W = GuildWindow.W
+	-- 자리: 띠는 안내 아래에서 「길드 찾기」의 줄 위까지 · 다솜 앞이면 「길드 만들기」의 값 줄 위까지 · 받은 초대 · 남은 시간 아래
+	local top, rows = GuildWindow.listBand(false, false, false)
+	expect(top >= NONE.hint + 26 and rows >= 5 and top + L.head + rows * ROW <= NONE.find, ("list: plain view = %d rows above the find line"):format(rows))
+	local top2, rows2 = GuildWindow.listBand(true, false, false)
+	expect(rows2 >= 2 and top2 + L.head + rows2 * ROW <= NONE.cost, "list: at the clerk the list ends above the make row")
+	local top3, rows3 = GuildWindow.listBand(false, true, false)
+	expect(top3 >= NONE.askBtn + 26 and rows3 >= 2 and top3 + L.head + rows3 * ROW <= NONE.find, "list: with an invite the list starts under its buttons")
+	local top4, rows4 = GuildWindow.listBand(false, false, true)
+	expect(top4 >= NONE.ask + 26 and rows4 >= 3, "list: with the rejoin wait text the list starts under it")
+	local _, rows5 = GuildWindow.listBand(true, true, false)
+	eq(rows5, 0, "list: clerk + invite = no room, no list")
+	-- 줄의 칸이 겹치지 않는다
+	expect(L.name[1] + L.name[2] <= L.count[1] and L.count[1] + L.count[2] <= L.rank[1] and L.rank[1] + L.rank[2] <= W - 5 - L.btn, "list: name / members / rank / button do not overlap")
+	local list = {}
+	for i = 1, 7 do
+		table.insert(list, { gid = "g_" .. i, name = "길드" .. i, n = if i == 3 then 30 else i, max = 30, rank = if i == 2 then 3 elseif i == 4 then 12 else false })
+	end
+	local function listScroll()
+		local sc = nil
+		for _, s in scrolls do
+			if live(s) and s.Name == "GuildList" then
+				sc = s
+			end
+		end
+		return sc
+	end
+	got = { guild = false, ask = false, who = {}, apply = false, found = false, list = { found = false, rows = list } }
+	local view = open(nil)
+	if view then
+		expect(hasText(WORDS.listHead), "list: the head")
+		local sc = listScroll()
+		expect(sc ~= nil and sc.h == rows * ROW and sc.contentH == 7 * ROW and sc.contentH > sc.h, "list: seven guilds scroll inside the band")
+		expect(hasText("길드7") and hasText("7/30") and hasText("30/30"), "list: names and member counts")
+		expect(hasText((string.gsub(WORDS.listRank, "{r}", "3"))) and hasText((string.gsub(WORDS.listRank, "{r}", "12"))), "list: guild boss ranks")
+		local b1, b3 = button("ListApply1"), button("ListApply3")
+		expect(b1 ~= nil and b1.text == WORDS.listApply and b1.enabled and b1.h <= ROW and b1.x + b1.w <= W - 5, "list: the apply button of a row")
+		expect(b3 ~= nil and b3.text == WORDS.listFull and b3.enabled == false, "list: a full guild cannot be applied to")
+		if b1 then
+			b1.click()
+			expect(last()[1] == "apply" and last()[2] == "g_1", "list: the row button sends that guild")
+		end
+		-- 신청한 길드의 줄은 「신청함」
+		got = { guild = false, ask = false, who = {}, apply = { gid = "g_5", name = "길드5" }, found = false, list = { found = false, rows = list } }
+		view.refresh()
+		local b5 = button("ListApply5")
+		expect(b5 ~= nil and b5.text == WORDS.listApplied and b5.enabled == false and button("ListApply1").enabled, "list: the row I applied to is marked, others stay open")
+		-- 다시 가입까지 남은 시간이 있으면 신청하지 못한다
+		got = { guild = false, ask = false, who = {}, apply = false, found = false, rejoin = 3600, list = { found = false, rows = list } }
+		view.refresh()
+		expect(button("ListApply1") ~= nil and button("ListApply1").enabled == false, "list: no applying during the rejoin wait")
+		-- 찾는 중이면 제목이 바뀐다 · 줄이 없으면 글
+		got = { guild = false, ask = false, who = {}, apply = false, found = false, list = { found = true, rows = { list[2] } } }
+		view.refresh()
+		expect(hasText(WORDS.listFound) and not hasText(WORDS.listHead), "list: the other head while searching")
+		got = { guild = false, ask = false, who = {}, apply = false, found = false, list = { found = false, rows = {} } }
+		view.refresh()
+		expect(hasText(WORDS.listEmpty), "list: the empty text")
+		-- 목록을 못 받았으면(false) 그리지 않는다
+		got = { guild = false, ask = false, who = {}, apply = false, found = false, list = false }
+		view.refresh()
+		expect(not hasText(WORDS.listHead) and hasText(WORDS.none), "list: no list from the server = the old view")
+		-- 빈 칸으로 찾기 = 찾기를 거둔다
+		local find = button("Find")
+		fields[#fields - 3].Text = ""
+		local n = #sent
+		find.click()
+		expect(#sent == n + 1 and last()[1] == "find" and last()[2] == "", "find: an empty field clears the search")
+		-- 찾은 길드의 카드에 길드 보스 순위
+		got = { guild = false, ask = false, who = {}, apply = false, found = { gid = "1_2", name = "달빛단", master = "길드장님", n = 3, max = 30, notice = "", rank = 4 }, list = false }
+		view.refresh()
+		local rankLine = (string.gsub(WORDS.cardRank, "{r}", "4"))
+		expect(hasText(rankLine), "card: the guild boss rank line")
+		for _, t in texts do
+			if live(t.label.Frame) and t.text == rankLine then
+				expect(t.y + 13 <= GuildWindow.Y.why, "card: the rank line is above the reason line")
+			end
+		end
+		view.destroy()
+	end
+	-- 다솜 앞: 짧은 목록 + 만들기 줄이 그대로
+	got = { guild = false, ask = false, who = {}, apply = false, found = false, list = { found = false, rows = list } }
+	view = open("clerk")
+	if view then
+		local sc = listScroll()
+		expect(sc ~= nil and sc.h == rows2 * ROW and button("Make") ~= nil and button("Check") ~= nil, "list: at the clerk a short list sits above the make row")
+		view.destroy()
+	end
+	-- 받은 가입 신청: 둘째 줄에 직업 · 전투력(전투력을 모르는 옛 신청은 직업만)
+	local CLASSES = req("ReplicatedStorage/shared/lune/data/classes.generated")
+	GuildWindow.tab = "invite"
+	got = { guild = guildView("master", false), who = { { id = 301, name = "곁사람", level = 35 } },
+		apps = { { key = "a1", name = "신청일", class = "reaper", level = 77, power = 12345, at = 1 }, { key = "a2", name = "신청이", class = "mooni", level = 41, power = false, at = 2 } } }
+	got.guild.me = "k_boss"
+	view = open(nil)
+	if view then
+		local sc = liveScroll()
+		expect(sc ~= nil and sc.Name == "Who" and sc.contentH == 2 * GuildWindow.APP_ROW + ROW, "profile: two-line application rows + one invite row")
+		local info1 = GuildWindow.appInfo("reaper", 12345)
+		expect(string.find(info1, CLASSES.classes.reaper.name, 1, true) ~= nil and string.find(info1, "12,345", 1, true) ~= nil, "profile: class and power - " .. info1)
+		eq(GuildWindow.appInfo("mooni", false), CLASSES.classes.mooni.name, "profile: an old application shows the class only")
+		expect(hasText(info1) and hasText("Lv.77 신청일") and hasText("Lv.41 신청이"), "profile: the lines are drawn")
+		local a1, r2, inv = button("Approve1"), button("Reject2"), button("Invite1")
+		expect(a1 ~= nil and r2 ~= nil and inv ~= nil and r2.y >= GuildWindow.APP_ROW and r2.y + r2.h <= 2 * GuildWindow.APP_ROW and inv.y >= 2 * GuildWindow.APP_ROW, "profile: buttons sit in their own rows")
+		for _, t in texts do
+			if live(t.label.Frame) and t.text == info1 then
+				expect(t.y >= 14 and t.y + 13 <= GuildWindow.APP_ROW and t.x + t.w <= W, "profile: the second line is inside the row")
+			end
+		end
+		if a1 then
+			a1.click()
+			expect(last()[1] == "approve" and last()[2] == "a1", "profile: approve still sends the key")
+		end
+		view.destroy()
+	end
+	GuildWindow.tab = "members"
+	-- English: 새 글이 모두 바뀐다(틀은 값을 채운 꼴로)
+	local Lang = req("ReplicatedStorage/shared/lune/lang")
+	Lang.set("en")
+	local bad = {}
+	for _, t in { WORDS.listHead, WORDS.listFound, WORDS.listEmpty, WORDS.listApply, WORDS.listApplied, WORDS.listFull } do
+		if Lang.hasHangul(Lang.t(t)) then
+			table.insert(bad, t)
+		end
+	end
+	for _, t in { GuildWindow.fill(WORDS.listRank, { "r" }, { 12 }), GuildWindow.fill(WORDS.cardRank, { "r" }, { 4 }), GuildWindow.appInfo("salamander", 27237), GuildWindow.appInfo("axion", false) } do
+		if Lang.hasHangul(t) or string.find(t, "{", 1, true) then
+			table.insert(bad, t)
+		end
+	end
+	expect(GuildWindow.fill(WORDS.listCount, { "n", "max" }, { 3, 30 }) == "3/30", "English: the member count needs no words")
+	-- 영문 글이 칸에 든다(진짜 글꼴의 영문 한 글자를 넉넉히 6점으로 본다)
+	local function fits(t: string, w: number): boolean
+		return #t * 6 <= w
+	end
+	expect(fits(Lang.t(WORDS.listApply), L.btn) and fits(Lang.t(WORDS.listApplied), L.btn) and fits(Lang.t(WORDS.listFull), L.btn), "English: the row button words fit the button")
+	expect(fits(GuildWindow.fill(WORDS.listRank, { "r" }, { 20 }), L.rank[2]), "English: the rank fits its column - " .. GuildWindow.fill(WORDS.listRank, { "r" }, { 20 }))
+	Lang.set("ko")
+	eq(#bad, 0, "English: the new guild texts translate - " .. table.concat(bad, " | "))
+end

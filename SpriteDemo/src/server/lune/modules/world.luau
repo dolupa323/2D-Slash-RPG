@@ -2763,7 +2763,7 @@ local function onPetPick(player, dropId: number, slot: any)
 		return
 	end
 	local q = Cash.PET[petId]
-	local suck = q and not q.free and (q.suck or PETRULE.suck) -- 로벅스 펫 · 상자 펫은 빨아들인다(2026-10-22) · 드문 상자 펫은 제 것(맵 전체 — 2026-11-07 ride.js의 suck)
+	local suck = q and (not q.free or q.vac == true) and (q.suck or PETRULE.suck) -- (vac = 팔지 않는 펫이지만 빨아들인다: 겨울 패스 프리미엄의 펫 — 2026-11-30) -- 로벅스 펫 · 상자 펫은 빨아들인다(2026-10-22) · 드문 상자 펫은 제 것(맵 전체 — 2026-11-07 ride.js의 suck)
 	local every = if suck then suck.every else PETRULE.every
 	s.petT[k] = World.now + every * 0.8 -- 화면이 every초마다 보낸다(조금 일찍 와도 받는다 — 프레임의 어긋남)
 	pickupDrop(s, dropId, if suck and suck.reach then suck.reach else PETRULE.reach + PETRULE.slack) -- 로벅스 펫은 더 먼 것까지(10-22 「범위 더크게」)
@@ -3449,8 +3449,10 @@ local function achCheck(s)
 	end
 end
 
--- 출석: "view" = 판(오늘 처음 들어와 칸이 찼으면 fresh — 화면이 창을 한 번 띄운다) · "claim" = 받지 않은 칸을 앞에서부터 모두
-local function onAttend(player, action: string)
+-- 출석: "view" = 판(오늘 처음 들어와 칸이 찼으면 fresh — 화면이 창을 한 번 띄운다) · "claim", 칸 = 그 칸 하나만 받는다
+--  (2026-11-30 사용자: "출석체크나, 패스나 아이템을 한번에 받는게 아니라 내가 받고싶은것만 눌러서 받을수 있어야해" — 그 전: 받지 않은 칸을 앞에서부터 모두).
+--  돌려주는 것 { view, got = 받은 칸 수(0 · 1), why = 못 받은 까닭("none" = 받을 수 없는 칸 · 그 밖 = 가방이 찼다) }
+local function onAttend(player, action: string, k: any)
 	local s = sessions[player]
 	if not s or not s.hero or not s.acct then
 		return nil
@@ -3458,12 +3460,12 @@ local function onAttend(player, action: string)
 	local now = os.time()
 	local att = s.acct.att
 	if action == "claim" then
-		local got, why = Attend.claim(att, s.hero)
-		if got > 0 then
+		local ok, why = Attend.claim(att, s.hero, k)
+		if ok then
 			s.dirty = true
 			sendBag(s) -- 가방 · 달돈 · 달가루 · 메뉴의 점
 		end
-		return { view = Attend.view(att, now), got = got, why = why }
+		return { view = Attend.view(att, now), got = if ok then 1 else 0, why = why }
 	end
 	local fresh = s.attFresh == true
 	s.attFresh = nil
@@ -6372,8 +6374,7 @@ function World.stepSession(s, dt: number)
 					level = h.level,
 					job = h.job,
 					awaken = awakeId ~= nil and (h.skills[awakeId] or 0) >= 1,
-					friends = require(lune.sim.friend).count(h.friends or {}),
-					guild = h.guild ~= nil,
+					guild = h.guild ~= nil, -- (친구 수는 2026-11-30에 뺐다 — 여정의 「친구 사귀기」 미션 삭제)
 					region = sc and sc.region,
 				}))
 			end
@@ -7013,11 +7014,11 @@ local function onCash(player, a: any, b: any)
 		view.ok, view.why, view.riding = ok == true, why, s.riding == true
 		return view
 	elseif a == "pass" then
-		-- 달빛 패스: 받을 수 있는 보상을 모두 보관함에(물약은 이 캐릭터의 레벨의 것)
+		-- 달빛 패스: 고른 칸(b)의 보상 하나를 보관함에(물약은 이 캐릭터의 레벨의 것) — 2026-11-30 골라 받기(그 전: 받을 수 있는 보상을 모두)
 		if not s.hero then
 			return { ok = false, why = "캐릭터로 들어간 뒤에 받는다" }
 		end
-		local got = Cash.passClaim(s.acct, now, s.hero.level, s.hero.level)
+		local got = Cash.passClaim(s.acct, now, s.hero.level, s.hero.level, b)
 		if got > 0 then
 			s.dirty = true
 			saveSoon(s)
@@ -7481,15 +7482,9 @@ function World.start()
 		local function why(code: string?): string
 			return if code == "off" or code == nil then WW.off else if code == Bag.FULL or code == "full" then WW.full else code
 		end
-		if action == "collect" then
-			local coin, bad, kind = Winter.collect(wn, s.acct, h, now, band)
-			if coin then
-				ok, msg = true, Format.fill(if kind then WW.collectBonus else WW.collectGot, { n = coin })
-				Analytics.custom(s, "WinterCollect", coin, tostring(wn.col.n))
-			else
-				msg = if bad == "today" then WW.collectDone elseif bad == "week" then WW.collectWeekFull elseif bad == "all" then WW.collectFull else why(bad)
-			end
-		elseif action == "hunt" then
+		-- (「collect」 = 눈꽃 모으기는 2026-11-30에 뺐다 — 사용자 "눈꽃 모으기는 삭제해  눈치우기랑 그 기반으로 사냥버프 충전하는것만 살려")
+		-- 골라 받기(2026-11-30 사용자 "한번에 받는게 아니라 내가 받고싶은것만 눌러서 받을수 있어야해"): 버닝 · 여정 · 패스의 받기는 a = 받을 칸(없거나 꼴이 다르면 받지 않는다 — 모두 받는 길은 없다)
+		if action == "hunt" then
 			local coin, bad, opened = Winter.huntClaim(wn, s.acct, h, now, band)
 			if coin then
 				ok, msg = true, Format.fill(WW.huntGot, { n = coin })
@@ -7515,24 +7510,38 @@ function World.start()
 			-- (2026-11-27 사용자 "버닝캐릭터는 신규캐릭터만가능하고, 캐릭터 생성할때 버닝지정하겠냐고 물어보는방식": 있는 캐릭터를 이 창에서 정하던 길을 닫았다 — 만들 때만(Chars "create"의 넷째))
 			ok, msg = false, WW.burnNewOnly
 		elseif action == "burnTake" then
-			local n, bad, got = Winter.burnClaim(wn, s.acct, h, s.cid, now, band)
+			-- a = 받을 칸의 레벨(골라 받기 — 2026-11-30)
+			local n, bad, got = 0, "pick", {}
+			if typeof(a) == "number" and a == math.floor(a) and a >= 1 and a <= 1000 then
+				n, bad, got = Winter.burnClaim(wn, s.acct, h, s.cid, now, band, a)
+			end
 			ok, titles, cash = n > 0, got, n > 0
-			msg = if n > 0 and not bad then nil elseif bad == "not" then WW.burnNot elseif bad == "low" then WW.burnLow else why(bad)
+			msg = if n > 0 and not bad then nil elseif bad == "pick" then WW.pickBad elseif bad == "not" then WW.burnNot elseif bad == "low" then WW.burnLow else why(bad)
 			if n > 0 then
 				Analytics.custom(s, "WinterBurnTake", n, tostring(h.level))
 			end
 		elseif action == "journey" then
-			-- 눈꽃 여정(2026-11-27): 다 한 미션 · 장 보상을 앞에서부터 모두
-			local n, bad, got = Winter.journeyClaim(wn, s.acct, h, now, band)
+			-- 눈꽃 여정(2026-11-27): a = "m:<미션>" 그 미션 하나 · "c:<장>" 그 장의 보상(골라 받기 — 2026-11-30 · 그 전: 앞에서부터 모두)
+			local n, bad, got = 0, "bad", {}
+			if typeof(a) == "string" then
+				n, bad, got = Winter.journeyClaim(wn, s.acct, h, now, band, a)
+			end
 			ok, titles, cash = n > 0, got, n > 0
-			msg = if n > 0 and not bad then nil elseif bad == "none" then WW.journeyNone else why(bad)
+			msg = if n > 0 and not bad then nil elseif bad == "none" then WW.journeyNone elseif bad == "bad" then WW.pickBad else why(bad)
 			if n > 0 then
 				Analytics.custom(s, "WinterJourneyTake", n, "")
 			end
 		elseif action == "pass" then
-			local n, bad, got = Winter.passClaim(wn, s.acct, h, now, band)
+			-- a = "free:<단계>" · "paid:<단계>" 그 칸 하나(골라 받기 — 2026-11-30 · 그 전: 두 줄을 앞에서부터 모두)
+			local n, bad, got = 0, "bad", {}
+			if typeof(a) == "string" and #a <= 12 then
+				local line, k = string.match(a, "^(%a+):(%d+)$")
+				if line then
+					n, bad, got = Winter.passClaim(wn, s.acct, h, now, band, { line = line, step = tonumber(k) })
+				end
+			end
 			ok, titles, cash = n > 0, got, n > 0
-			msg = if n > 0 and not bad then nil elseif bad == "none" then WW.passNone else why(bad)
+			msg = if n > 0 and not bad then nil elseif bad == "none" then WW.passNone elseif bad == "lock" then WW.passLock elseif bad == "bad" then WW.pickBad else why(bad)
 			if n > 0 then
 				Analytics.custom(s, "WinterPass", n, tostring(Winter.passStep(wn)))
 			end

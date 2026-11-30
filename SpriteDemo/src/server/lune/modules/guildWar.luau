@@ -441,6 +441,27 @@ function War.finish(s, total: number): number
 	return dps
 end
 
+-- 길드 찾기의 줄 · 찾은 길드의 카드에 적는 길드 보스 순위(2026-11-30 — 디스코드 「길드 추천」의 의견: "길드도 검색했을때 길드원 수나 보스전 랭킹 순위같은거 뜨면"):
+--  [길드 번호] = 순위 — 이번 주의 판에서 점수가 있는 길드의 차례(아직 기록한 길드가 없으면 지난주의 판 · 위 War.rankRows와 같은 규칙). 판은 boardOf가 refresh초 기억한다(따로 읽지 않는다)
+function War.rankMap()
+	local function of(week: number)
+		local out, n = {}, 0
+		for _, r in boardOf(week, D.rank.show) or {} do
+			if r.score > 0 then
+				n += 1
+				out[r.key] = n
+			end
+		end
+		return out, n
+	end
+	local map, n = of(weekNow())
+	if n == 0 then
+		map = of(weekNow() - 1)
+	end
+	return map
+end
+Guild.rankMap = War.rankMap -- (modules/guild.luau가 부른다 — 그쪽은 이 모듈을 부르지 못한다: 서로 물린다)
+
 function War.start(h)
 	hooks = h
 end

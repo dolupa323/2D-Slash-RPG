@@ -958,11 +958,15 @@ function Cash.passAdd(acct, key: string, now: number, n: number?): number
 	end
 	return Pass.add(acct.bm.pass, key, now, n)
 end
--- 달빛 패스의 받을 수 있는 보상을 모두 보관함에 → 받은 보상 수. level = 받는 캐릭터(물약) · live = 지금 놀고 있는 캐릭터의 레벨(주머니 · 상자의 레벨대)
-function Cash.passClaim(acct, now: number, level: number, live: number?): number
+-- 달빛 패스의 그 칸(step)의 보상을 보관함에 → 받은 보상 수(0 = 받을 수 없는 칸 · 1). level = 받는 캐릭터(물약) · live = 지금 놀고 있는 캐릭터의 레벨(주머니 · 상자의 레벨대)
+--  (2026-11-30 골라 받기 — 그 전: 받을 수 있는 것을 모두. step이 없으면 아무것도 받지 않는다 — 한꺼번에 받기는 다시 살 때만: 위 grant의 Pass.claim)
+function Cash.passClaim(acct, now: number, level: number, live: number?, step: any): number
 	local c = acct.bm
+	if step == nil then
+		return 0
+	end
 	local potion = Items.potionFor(level)
-	local gifts = Pass.claim(c.pass, if potion then potion.id else "potion1", Cash.bandOf(Cash.topLevel(acct, live)))
+	local gifts = Pass.claim(c.pass, if potion then potion.id else "potion1", Cash.bandOf(Cash.topLevel(acct, live)), step)
 	for _, g in gifts do
 		addBox(c, g.id, g.n)
 	end

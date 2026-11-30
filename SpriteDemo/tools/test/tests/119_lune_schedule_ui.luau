@@ -81,7 +81,7 @@ local h = Hero.new(1, "axion")
 h.level = 35
 local acct = { att = Attend.new() }
 Attend.checkIn(acct.att, NOW)
-acct.att.got = acct.att.n -- 출석 받음(체크)
+acct.att.p[1] = true -- 출석 받음(체크 — 2026-11-30 골라 받기: 받은 칸을 칸마다 적는다)
 local b = Weekly.DATA.bosses[1]
 h.quests[b.quest] = { done = true }
 h.level = math.max(h.level, b.normal.need)

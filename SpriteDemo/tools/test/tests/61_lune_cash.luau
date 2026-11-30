@@ -336,7 +336,19 @@ local T9 = T0 + 9 * 86400
 eq(ps.pts, 15 + 8 * 11, "여드레 더 = 하루 11")
 eq(Pass.reached(ps), 10, "10칸")
 eq(#Pass.ready(ps), 10, "연 10칸을 받을 수 있다")
-eq(Cash.passClaim(pacct, T9, 1, 1), 10, "10칸의 보상을 보관함에")
+-- 골라 받기(2026-11-30 사용자: "출석체크나, 패스나 아이템을 한번에 받는게 아니라 내가 받고싶은것만 눌러서 받을수 있어야해"): 고른 칸 하나만 보관함에
+eq(Cash.passClaim(pacct, T9, 1, 1), 0, "칸을 말하지 않으면 받지 않는다(한꺼번에 받기는 없다)")
+eq(Cash.passClaim(pacct, T9, 1, 1, 10), 1, "10칸만 받는다")
+expect(ps.p[10] == true and ps.p[1] == nil and #Pass.ready(ps) == 9, "받은 칸 = 10칸뿐 · 나머지 아홉은 그대로 받을 수 있다")
+eq(Cash.passClaim(pacct, T9, 1, 1, 10), 0, "같은 칸은 다시 받지 못한다")
+eq(Cash.passClaim(pacct, T9, 1, 1, 11), 0, "아직 열지 않은 칸은 받지 못한다")
+for _, bad in { 0, 31, 2.5, "3", -1 } do
+	eq(Cash.passClaim(pacct, T9, 1, 1, bad), 0, "이상한 칸은 받지 못한다 " .. tostring(bad))
+end
+expect(Pass.can(ps, 3) and not Pass.can(ps, 10) and not Pass.can(ps, 11), "받을 수 있는 칸 = 열었고 아직 받지 않은 칸")
+for st = 9, 1, -1 do -- (차례도 마음대로 — 뒤에서부터)
+	eq(Cash.passClaim(pacct, T9, 1, 1, st), 1, "남은 칸을 하나씩 " .. st)
+end
 eq(#Pass.ready(ps), 0, "다시 받을 것은 없다")
 local hasPotion, hasMoney = false, false
 for _, e in pacct.bm.box do

@@ -120,7 +120,11 @@ end
 
 -- ⑤ 어느 펫이 빨아들이나: 펫의 종류로 정해진다
 for _, q in RIDE.pets do
-	eq(RideView.sucks(q.id), not q.free, q.id .. (if q.free then ": 쿠폰 펫은 달려가서 줍는다" else ": 로벅스 펫은 빨아들인다"))
+	-- (vac = 팔지 않는 펫이지만 빨아들인다: 겨울 패스 프리미엄의 펫 — 2026-11-30 사용자 "프리미엄패스에서 주는것만 달토끼급 성능")
+	eq(RideView.sucks(q.id), not q.free or q.vac == true, q.id .. (if q.free and not q.vac then ": 쿠폰 · 이벤트 펫은 달려가서 줍는다" else ": 로벅스 펫 · 프리미엄 패스의 펫은 빨아들인다"))
+	if q.free == "event" then
+		eq(q.vac == true, q.id == "pet_fox_snow", q.id .. ": 이벤트 펫 가운데 빨아들이는 것은 겨울 패스 프리미엄의 펫 하나뿐")
+	end
 end
 expect(P.climb > 24 and P.hop > 0 and P.suck and P.suck.r > P.magnet, "새 수치(climb · hop · suck)")
 

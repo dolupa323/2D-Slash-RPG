@@ -9,6 +9,7 @@ local lune = ReplicatedStorage.shared.lune
 local Sim = require(lune.sim.guild)
 local Rank = require(lune.sim.rank)
 local Account = require(lune.sim.account)
+local Hero = require(lune.sim.hero)
 local Store = require(script.Parent.store)
 
 local RULE, WHY, WORDS = Sim.RULE, Sim.DATA.why, Sim.DATA.words
@@ -51,8 +52,150 @@ end
 local function cardOf(s)
 	return Sim.card(s.name, s.hero.class, s.hero.level)
 end
+-- ---------- 길드 찾기의 목록(2026-11-30 — 디스코드 「길드 추천」의 의견: "추천 길드같은 시스템을 만들어서 어떤 이름의 길드들이 있는지 더 많이 알 수 있게" → 사용자 "이 스크린샷 의견 반영해주고") ----------
+--  장부의 문서 하나(DIR_KEY)에 길드마다 한 줄 [길드 번호] = { n 이름 · c 길드원 수 · m 길드장의 이름 · at 마지막으로 적은 때 }. 서버를 넘어 모든 길드가 한 문서에 모인다.
+--  적는 때 = 이 서버가 그 길드의 문서를 읽거나 쓴 뒤(remember)에 그 줄이 다를 때만(이름 · 수 · 길드장이 바뀌었거나 keep초가 지났다) — 길드가 생기고 · 사람이 들고 나고 · 해체될 때 저절로 맞는다.
+--  이 기능 전에 만든 길드는 길드원이 한 번 접속하면(문서를 읽는다) 목록에 든다. live초 동안 아무도 보지 않은 길드(쉬는 길드)는 목록에 내지 않는다.
+--  읽는 것은 cache초에 한 번(서버가 기억해 두고 여러 사람에게 같은 것을 준다) · 쓰는 것은 길드마다 한 번에 하나(dirBusy). 수 = 공방 ui.js GUILD.rule.dir [제가 정한 것]
+local DIR_KEY = "dir_1"
+local DIR = RULE.dir or { cache = 60, keep = 604800, live = 1209600, show = 20, shuffle = 300 }
+local dir = { at = -1e9, list = nil :: any } -- list = 마지막으로 읽은 목록(nil = 아직 읽지 않았다)
+local dirBusy = {}
+local function dirClean(v)
+	local out = {}
+	if typeof(v) == "table" and typeof(v.list) == "table" then
+		for gid, e in v.list do
+			if typeof(gid) == "string" and #gid <= 40 and typeof(e) == "table" and typeof(e.n) == "string" and #e.n <= 48 and typeof(e.c) == "number" and typeof(e.at) == "number" then
+				out[gid] = { n = e.n, c = e.c, m = if typeof(e.m) == "string" then e.m else "", at = e.at }
+			end
+		end
+	end
+	return out
+end
+local function dirLoad(fresh: boolean?)
+	if dir.list and not fresh and os.clock() - dir.at < DIR.cache then
+		return dir.list
+	end
+	local ok, v = read(DIR_KEY, fresh)
+	if ok then
+		dir.list, dir.at = dirClean(v), os.clock()
+	end
+	return dir.list -- (못 읽었으면 있던 것 · 없으면 nil)
+end
+local function dirSame(e, want, at: number): boolean
+	return e ~= nil and e.n == want.n and e.c == want.c and e.m == want.m and at - e.at < DIR.keep
+end
+-- 그 길드의 줄을 맞춘다(doc = 지금의 문서 · nil이면 그 길드는 없다 = 줄을 지운다). 기다리지 않는다(따로 돈다)
+local function dirNote(id: string, doc)
+	if not hooks or dirBusy[id] then
+		return
+	end
+	local want = nil
+	if doc then
+		local m = doc.members[doc.master]
+		want = { n = doc.name, c = Sim.count(doc), m = if m then m.n else "" }
+	end
+	local at = now()
+	if dir.list then
+		local e = dir.list[id]
+		if (want == nil and e == nil) or (want ~= nil and dirSame(e, want, at)) then
+			return -- 그대로다
+		end
+	end
+	dirBusy[id] = true
+	task.spawn(function()
+		pcall(function()
+			local list = dirLoad()
+			if list then
+				local e = list[id]
+				if (want == nil and e == nil) or (want ~= nil and dirSame(e, want, at)) then
+					return
+				end
+			end
+			local wrote = update(DIR_KEY, function(old)
+				local d = dirClean(old)
+				if want == nil then
+					if not d[id] then
+						return nil, true
+					end
+					d[id] = nil
+				else
+					if dirSame(d[id], want, at) then
+						return nil, true
+					end
+					d[id] = { n = want.n, c = want.c, m = want.m, at = at }
+				end
+				-- 아주 오래 아무도 보지 않은 줄(live의 네 배 — 56일)은 이참에 지운다(문서가 끝없이 자라지 않게 · 길드원이 돌아오면 다시 적힌다 — 제가 정한 것)
+				for gid, e in d do
+					if at - e.at > DIR.live * 4 then
+						d[gid] = nil
+					end
+				end
+				return { v = 1, list = d }, true
+			end)
+			if wrote then
+				dir.list = dir.list or {}
+				dir.list[id] = if want then { n = want.n, c = want.c, m = want.m, at = at } else nil
+			end
+		end)
+		dirBusy[id] = nil
+	end)
+end
+-- 글의 한 토막이 그 이름에 들었는가(대소문자를 가리지 않는다)
+local function nameHas(name: string, low: string): boolean
+	return string.find(Account.nameKey(name), low, 1, true) ~= nil
+end
+-- 줄을 섞는 수(같은 사람 · 같은 때에는 같은 차례 — 볼 때마다 줄이 뛰지 않게)
+local function mixOf(gid: string, seed: number): number
+	local h = seed % 2147483647
+	for i = 1, #gid do
+		h = (h * 31 + string.byte(gid, i)) % 2147483647
+	end
+	return (h * 1103515245 + 12345) % 2147483647
+end
+-- 길드가 없는 사람에게 보여 주는 길드들: { rows = { { gid, name, n, max, rank(길드 보스 순위 — 없으면 false) } … }, found = 찾는 중인가(이름의 토막) }
+--  차례 = 자리가 남은 길드 먼저 → 그 안에서는 섞는다(사람마다 · shuffle초마다 다르게 — 늘 같은 큰 길드만 위에 뜨지 않게). show줄까지
+local function listFor(s)
+	local list = dirLoad()
+	if not list then
+		return nil
+	end
+	local rank = {}
+	if Guild.rankMap then
+		local ok, map = pcall(Guild.rankMap)
+		if ok and typeof(map) == "table" then
+			rank = map
+		end
+	end
+	local at, q = now(), s.gquery
+	local seed = s.player.UserId + math.floor(at / DIR.shuffle)
+	local rows = {}
+	for gid, e in list do
+		if at - e.at <= DIR.live and e.c >= 1 and (not q or nameHas(e.n, q)) then
+			table.insert(rows, { gid = gid, name = e.n, n = e.c, max = RULE.max, rank = rank[gid] or false, mix = mixOf(gid, seed) })
+		end
+	end
+	table.sort(rows, function(a, c)
+		local fa, fc = a.n >= a.max, c.n >= c.max
+		if fa ~= fc then
+			return fc -- 자리가 남은 길드가 먼저
+		elseif a.mix ~= c.mix then
+			return a.mix < c.mix
+		end
+		return a.gid < c.gid
+	end)
+	while #rows > DIR.show do
+		table.remove(rows)
+	end
+	for _, r in rows do
+		r.mix = nil
+	end
+	return { rows = rows, found = q ~= nil }
+end
+
 local function remember(id: string, doc)
 	cache[id] = { doc = Sim.clean(doc) or false, at = os.clock() }
+	dirNote(id, cache[id].doc or nil) -- 길드 찾기의 목록에 이 길드의 줄을 맞춘다(바뀐 것이 있을 때만 적는다 — 2026-11-30)
 end
 -- 길드의 문서(없으면 nil). 돌려주는 것: 읽었는가, 문서
 local function fetch(id: string, fresh: boolean?): (boolean, any)
@@ -96,7 +239,8 @@ local function cleanApps(old)
 	if typeof(old) == "table" and typeof(old.list) == "table" then
 		for k, v in old.list do
 			if typeof(k) == "string" and #k <= 40 and typeof(v) == "table" and typeof(v.u) == "number" and typeof(v.n) == "string" and typeof(v.at) == "number" then
-				out.list[k] = { u = v.u, n = v.n, c = if typeof(v.c) == "string" then v.c else "axion", l = if typeof(v.l) == "number" then v.l else 1, at = v.at }
+				-- p = 신청할 때의 전투력(2026-11-30 신청자 프로필 — 그 전의 신청에는 없다: nil 그대로)
+				out.list[k] = { u = v.u, n = v.n, c = if typeof(v.c) == "string" then v.c else "axion", l = if typeof(v.l) == "number" then v.l else 1, p = if typeof(v.p) == "number" and v.p >= 0 then math.floor(v.p) else nil, at = v.at }
 			end
 		end
 	end
@@ -259,6 +403,9 @@ local function viewOf(s, fresh: boolean?)
 		out.apply = if h.gapply then { gid = h.gapply.g, name = h.gapply.n } else false -- 가입 신청 중인 길드(2026-11-25)
 		out.found = s.gfound or false -- 찾은 길드의 카드
 		out.checked = s.gchecked or false -- 중복 확인을 통과한 이름(「길드 만들기」는 이 이름일 때만)
+		-- 추천 길드 · 찾은 길드의 줄(2026-11-30 — 위 listFor): 못 읽었으면 false(창은 목록을 그리지 않는다)
+		local listed, rows = pcall(listFor, s)
+		out.list = if listed and rows then rows else false
 	end
 	-- 받은 가입 신청(2026-11-25 — 초대할 수 있는 직위에게만): 오래된 것부터
 	if out.guild and out.guild.can.invite then
@@ -268,7 +415,7 @@ local function viewOf(s, fresh: boolean?)
 			local a = cleanApps(v)
 			for k, e in a.list do
 				if now() - e.at <= (RULE.applyLife or 604800) then
-					table.insert(apps, { key = k, name = e.n, class = e.c, level = e.l, at = e.at })
+					table.insert(apps, { key = k, name = e.n, class = e.c, level = e.l, power = e.p or false, at = e.at }) -- power = 신청할 때의 전투력(2026-11-30 — 그 전의 신청에는 없다: false)
 				end
 			end
 		end
@@ -697,11 +844,16 @@ local function checkName(s, name: any)
 	s.gchecked = name
 	return true, WORDS.nameFree
 end
--- 길드 찾기: 이름 그대로(대소문자는 가리지 않는다) → 그 길드의 카드
+-- 길드 찾기: 이름 그대로(대소문자는 가리지 않는다) → 그 길드의 카드.
+--  2026-11-30(디스코드 「길드 추천」의 의견): 이름의 한 토막만 적어도 된다 — 그 토막이 든 길드들이 목록에 뜬다(s.gquery · 위 listFor) · 딱 맞는 이름이 있으면 카드도(길드 보스 순위 rank를 함께) ·
+--  빈 글로 찾으면 찾기를 거두고 추천 길드로 돌아간다. 카드도 없고 토막이 든 길드도 없으면 「그런 이름의 길드가 없다」
 local function find(s, name: any)
-	s.gfound = nil
+	s.gfound, s.gquery = nil, nil
+	if name == "" then
+		return true, nil
+	end
 	local low = lowerName(name)
-	if not low or name == "" then
+	if not low or low == "" then
 		return false, WHY.notFound
 	elseif tooSoon(s) then
 		return false, WHY.busy
@@ -709,17 +861,37 @@ local function find(s, name: any)
 	local ok, v = read("n_" .. low, true)
 	if not ok then
 		return false, WHY.fail
-	elseif typeof(v) ~= "table" or typeof(v.g) ~= "string" then
+	end
+	if typeof(v) == "table" and typeof(v.g) == "string" then
+		local got, doc = fetch(v.g, true)
+		if not got then
+			return false, WHY.fail
+		elseif doc then
+			local m = doc.members[doc.master]
+			local rank = false
+			if Guild.rankMap then
+				local ran, map = pcall(Guild.rankMap)
+				rank = (ran and typeof(map) == "table" and map[doc.id]) or false
+			end
+			s.gfound = { gid = doc.id, name = doc.name, master = if m then m.n else "", n = Sim.count(doc), max = RULE.max, notice = doc.notice or "", rank = rank }
+		end
+	end
+	-- 토막이 든 길드들(목록에서)
+	local some = false
+	local list = dirLoad()
+	if list then
+		local at = now()
+		for _, e in list do
+			if at - e.at <= DIR.live and nameHas(e.n, low) then
+				some = true
+				break
+			end
+		end
+	end
+	if not s.gfound and not some then
 		return false, WHY.notFound
 	end
-	local got, doc = fetch(v.g, true)
-	if not got then
-		return false, WHY.fail
-	elseif not doc then
-		return false, WHY.notFound
-	end
-	local m = doc.members[doc.master]
-	s.gfound = { gid = doc.id, name = doc.name, master = if m then m.n else "", n = Sim.count(doc), max = RULE.max, notice = doc.notice or "" }
+	s.gquery = low
 	return true, nil
 end
 local function apply(s, gid: any)
@@ -746,6 +918,8 @@ local function apply(s, gid: any)
 		return false, WHY.full
 	end
 	local key, card, at = keyOf(s), cardOf(s), now()
+	local pok, pv = pcall(Hero.power, h) -- 신청할 때의 전투력(버프는 빼고 — 랭킹과 같은 셈)
+	local power = if pok and typeof(pv) == "number" then math.max(0, math.floor(pv)) else 0
 	local wrote, done, why = update("a_" .. gid, function(old)
 		local a = liveApps(cleanApps(old), at)
 		local n = 0
@@ -755,7 +929,7 @@ local function apply(s, gid: any)
 		if not a.list[key] and n >= (RULE.applyMax or 30) then
 			return nil, false, WHY.appsFull
 		end
-		a.list[key] = { u = s.player.UserId, n = card.n, c = card.c, l = card.l, at = at }
+		a.list[key] = { u = s.player.UserId, n = card.n, c = card.c, l = card.l, p = power, at = at } -- p = 전투력(받는 쪽이 직업 · 레벨과 함께 본다 — 2026-11-30)
 		return a, true
 	end)
 	if not wrote then
@@ -1094,10 +1268,17 @@ Guild.raw = {
 	hooks = function()
 		return hooks
 	end,
+	-- (시험이 쓴다) 길드 찾기의 목록을 다음에 다시 읽게 한다 · 목록의 열쇠
+	dirDrop = function()
+		dir.list, dir.at = nil, -1e9
+	end,
+	dirKey = DIR_KEY,
 }
 
 -- (시험이 쓴다) 기억해 둔 것을 비운다
 function Guild.reset()
+	dir.list, dir.at = nil, -1e9
+	table.clear(dirBusy)
 	table.clear(cache)
 	table.clear(asks)
 	table.clear(mem)

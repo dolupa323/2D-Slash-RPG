@@ -6949,7 +6949,7 @@ return {
 		{ dust = 30 },
 		{ dust = 120, money = 3000 },
 	},
-	words = { title = "출석", head = "{month}월 출석 {n}/{days}", reset = "자정에 하루", take = "받기", taken = "받음", today = "오늘", day = "{n}일", ready = "받을 칸 {n}", next = "다음 칸", none = "받을 것 없음", full = "가방이 차서 {n}칸은 남겨 둡니다", got = "출석 보상을 받았습니다", note = "28칸 — 며칠 빠져도 다 채웁니다", money = "달돈 {n}", dust = "달가루 {n}", potion = "물약 {n}병", scroll = "귀환 주문서 {n}장" },
+	words = { title = "출석", head = "{month}월 출석 {n}/{days}", reset = "자정에 하루", take = "받기", taken = "받음", today = "오늘", day = "{n}일", ready = "받을 칸 {n}", next = "다음 칸", none = "받을 것 없음", full = "가방이 차서 받지 못했습니다", pick = "빛나는 칸을 눌러 받습니다", got = "출석 보상을 받았습니다", note = "28칸 — 며칠 빠져도 다 채웁니다", money = "달돈 {n}", dust = "달가루 {n}", potion = "물약 {n}병", scroll = "귀환 주문서 {n}장" },
 }
 
 end
@@ -7562,7 +7562,7 @@ return {
 			okW = 72,
 			tapY = 166,
 		},
-		words = { rare = "드문 것!", ok = "확인", tap = "누르면 바로 연다", spareName = "{name} x{n}", spare = "이 상자의 것을 모두 가져서 대신 넣었다 — 보관함", dup = "이미 가진 것 — 하나 더 · 이제 {n}개" },
+		words = { rare = "유니크!", ok = "확인", tap = "누르면 바로 연다", spareName = "{name} x{n}", spare = "이 상자의 것을 모두 가져서 대신 넣었다 — 보관함", dup = "이미 가진 것 — 하나 더 · 이제 {n}개" },
 	},
 	bubbles = {
 		list = {
@@ -7757,7 +7757,7 @@ return {
 			dust = { name = "달가루 상자", icon = "bm_dust" },
 		},
 		lines = { "달빛 얻기: 의뢰 3 · 출석 2 · 토벌 3 · 100마리 2" },
-		words = { left = "패스 {left}일 남음", off = "사면 30일 동안 달빛이 쌓인다", ended = "패스가 끝났다 — 다시 사면 새 30일", pts = "달빛 {n} · 오늘 {today}/{cap}", step = "{n}/{max}칸", claim = "보상 받기", none = "받을 보상이 없다", got = "보상 {n}개 — 보관함에 들어왔다", cell = "{n}칸 — {paid}" },
+		words = { left = "패스 {left}일 남음", off = "사면 30일 동안 달빛이 쌓인다", ended = "패스가 끝났다 — 다시 사면 새 30일", pts = "달빛 {n} · 오늘 {today}/{cap}", step = "{n}/{max}칸", claim = "보상 받기", none = "받을 보상이 없다", got = "보상 {n}개 — 보관함에 들어왔다", take = "받기", pick = "금빛 칸을 눌러 보관함으로 받습니다", gotOne = "{n}칸의 보상 — 보관함에 들어왔다", cell = "{n}칸 — {paid}" },
 	},
 	shop = {
 		title = "달빛 상점",
@@ -7811,7 +7811,7 @@ return {
 			chipY = 46,
 			resetW = 72,
 		},
-		words = { head = "루나 {n} — 산 것은 「보관함」에 들어온다", price = "{n} 루나", passPrice = "{n} 루나 · {days}일", buy = "구매", soon = "준비 중", own = "보유", subscribe = "구독", soldOut = "품절", stockLeft = "한정 {max}개 · 남은 {n}개", week = "이번 주 {n}/{max}", once = "산 수 {n}/{max}", trade = "거래 가능", account = "계정", nowMoney = "지금 사면 달돈 {n}(Lv.{band})", nowDust = "지금 사면 달가루 {n}(Lv.{band})", boxMoney = "쓰면 달돈 {n}", boxDust = "쓰면 달가루 {n}", take = "받기", takeAll = "모두 받기", odds = "확률 보기", boxGot = "「{name}」이(가) 나왔다!", boxAll = "모두 보유", boxAllWhy = "이 상자의 것을 모두 가졌다", boxLeft = "남은 {n}가지", randomBlocked = "로블록스 정책으로 이 계정은 확률형 상품을 살 수 없다", boxSpare = "「{box}」 — 가진 것뿐이라 윤슬 조각 {n}개로 바꿔 보관함에 넣었다", oddsBox = "{box}의 확률", oddsBoxHead = "열면 아래 가운데 하나가 나온다(합 100%) — 가진 것이 나오면 같은 것을 하나 더(가진 수가 는다)", oddsBoxRare = "드문 것", oddsBoxOwn = "가진 것", qtyHead = "몇 개를 살까 — 지금 루나 {have}", qtyGift = "몇 개를 선물할까 — 지금 루나 {have}", qty = "{n}개", takeHead = "몇 개를 받을까 — 나머지는 보관함에 남는다", takeHave = "보관함에 {n}개", takeMax = "모두", boxEmpty = "보관함이 비었다", boxHint = "받으면 가방의 「소비」 탭으로 간다", asked = "구매 창을 띄웠다 — 결제가 끝나면 보관함에", bought = "「{name}」 — 루나 {n}(남은 {have})", lunaShort = "루나가 모자란다 — 「루나 충전」에서", toCharge = "충전하기", passRobux = "영구 패스는 로벅스로 산다", charge = "충전", chargeAsked = "구매 창을 띄웠다 — 결제가 끝나면 루나가 들어온다", chargedHead = "루나 충전", charged = "루나 {n} — 지금 루나 {have}", packName = "루나 {n}", packText = "루나 {n}이 계정에 들어온다", packPrice = "{n} 로벅스", lunaHint = "루나로 달빛 상점의 모든 상품을 산다", got = "「{name}」 — 보관함에 들어왔다", gotSlot = "캐릭터 칸이 하나 늘었다", gotPass = "달빛 패스 — 오늘부터 30일", gotOwn = "「{name}」 — 계정에 들어왔다", giftMax = "레벨 순위 1위 선물", giftMax2 = "레벨 순위 2위 선물", giftMax3 = "레벨 순위 3위 선물", petOn = "꺼내기", petOff = "넣기", petMore = "더 꺼내기", petLess = "하나 넣기", countTag = "가진 수 {n}", cosOut = "꺼내 팔기", cosHint = "「꺼내 팔기」 = 하나를 경매장의 물건으로", giftItem = "선물하기", giftItemText = "받는 사람이 접속하면 「보관함」에 들어간다", giftItemDone = "「{to}」에게 보냈다", giftItemHave = "가진 수 {n}", giftNoItem = "가방에 없는 물건이다", giftRandomNote = "뽑기 상자는 선물 불가 — 로블록스 정책", giftRandomBox = "이 계정은 로블록스 정책으로 뽑기 상자를 선물할 수 없다", giftRandomBoxTo = "받는 사람의 계정은 로블록스 정책으로 뽑기 상자를 받을 수 없다", giftRandom = "이 계정은 로블록스 정책으로 뽑기 상자의 결과물을 선물할 수 없다", giftRandomTo = "받는 사람의 계정은 로블록스 정책으로 뽑기 상자의 결과물을 받을 수 없다", dupfixHead = "겹침 보상", dupfixGot = "「{box}」 선택 상자 {n}개 — 「보관함」에 들어왔다", dupfixHint = "겹침 보상 {n}번 남음 — 「보상 받기」로 이것을 하나 더", dupfixBtn = "보상 받기", dupfixDone = "하나 더 받았다 — 이제 {n}개", fixItemGot = "「{name}」 {n}개를 더 받았다 — 가방 「캐시」 탭", resetHead = "상자 판매 바로잡기", resetGot = "상자에서 받은 것을 거두고 · 안 연 상자(산 수 + 3)와 선택 상자를 「보관함」에 넣었다", pickTitle = "{box} — 하나 고르기", pickHint = "고른 것 하나를 받는다 · 가진 것이면 하나 더", pickGo = "받기", pickNone = "먼저 하나를 고른다", pickDone = "「{name}」을(를) 받았다", pickOwn = "가진 수 {n}", pickHave = "선택 상자 {n}개", rideOn = "타기", rideOff = "내리기", skinOn = "장착", skinOff = "해제", skinKind = "무기 꾸밈", skinTag = "장착 중", skinHint = "계정의 모든 캐릭터의 무기가 이 모습이 된다 · 능력치는 그대로", dskinKind = "데미지 스킨", dskinHint = "내가 때린 숫자가 이 모습이 된다 — 같은 맵의 사람에게도 보인다", bagTab = "캐시", bagEmpty = "가진 펫 · 탈것이 없다", petKind = "펫", mountKind = "탈것", petOutTag = "꺼내 둠", rideTag = "타는 중", bagHint = "퀵슬롯에 놓으면 그 키로 꺼내고 넣는다", rideHint = "퀵슬롯에 놓으면 그 키로 타고 내린다(N 키도)", taken = "{n}개를 가방에 넣었다", full = "가방에 자리가 없다", renameTitle = "이름 바꾸기", renameText = "새 이름을 적는다 — 규칙은 처음 만들 때와 같다", renameHave = "가진 주문서 {n}장", renamePh = "새 이름", renameGo = "변경", renameDone = "이름이 「{name}」이 되었다", giftMode = "선물하기", giftBack = "구매하기", giftHead = "선물할 상품의 「선물」을 누른다", gift = "선물", giftNo = "선물 불가", giftText = "받는 사람이 접속하면 보관함 · 계정에 들어간다", giftPh = "받는 사람의 닉네임", giftGo = "보내기", giftCancel = "돌아가기", giftAsked = "「{to}」에게 보냈다 — 루나 {n}", giftSentHead = "선물을 보냈다", giftSent = "「{name}」 — 「{to}」에게 보냈다", giftGotHead = "선물이 왔다", giftGot = "「{name}」 — {from}님이 보낸 선물", giftNeedName = "받는 사람의 닉네임을 적어 주세요", giftNoName = "「{name}」 닉네임은 없다", giftSelf = "나에게는 선물할 수 없다 — 「구매」로 산다", giftCant = "이 상품은 선물할 수 없다", giftPolicy = "이 계정은 로블록스 정책으로 유료 상품을 선물할 수 없다", giftPolicyTo = "받는 사람의 계정은 로블록스 정책으로 유료 상품을 받을 수 없다", giftTo = "받는 사람이 받을 수 없다 — {why}", giftBox = "받는 사람에게 아직 받지 않은 선물이 너무 많다", giftBusy = "결제 창이 이미 떠 있다 — 끝난 뒤에 다시", giftSending = "앞의 선물을 보내는 중이다 — 잠시 뒤에 다시", giftRead = "받는 사람의 계정을 읽지 못했다 — 잠시 뒤에 다시" },
+		words = { head = "루나 {n} — 산 것은 「보관함」에 들어온다", price = "{n} 루나", passPrice = "{n} 루나 · {days}일", buy = "구매", soon = "준비 중", own = "보유", subscribe = "구독", soldOut = "품절", stockLeft = "한정 {max}개 · 남은 {n}개", week = "이번 주 {n}/{max}", once = "산 수 {n}/{max}", trade = "거래 가능", account = "계정", nowMoney = "지금 사면 달돈 {n}(Lv.{band})", nowDust = "지금 사면 달가루 {n}(Lv.{band})", boxMoney = "쓰면 달돈 {n}", boxDust = "쓰면 달가루 {n}", take = "받기", takeAll = "모두 받기", odds = "확률 보기", boxGot = "「{name}」이(가) 나왔다!", boxAll = "모두 보유", boxAllWhy = "이 상자의 것을 모두 가졌다", boxLeft = "남은 {n}가지", randomBlocked = "로블록스 정책으로 이 계정은 확률형 상품을 살 수 없다", boxSpare = "「{box}」 — 가진 것뿐이라 윤슬 조각 {n}개로 바꿔 보관함에 넣었다", oddsBox = "{box}의 확률", oddsBoxHead = "열면 아래 가운데 하나가 나온다(합 100%) — 가진 것이 나오면 같은 것을 하나 더(가진 수가 는다)", oddsBoxRare = "유니크", oddsBoxOwn = "가진 것", qtyHead = "몇 개를 살까 — 지금 루나 {have}", qtyGift = "몇 개를 선물할까 — 지금 루나 {have}", qty = "{n}개", takeHead = "몇 개를 받을까 — 나머지는 보관함에 남는다", takeHave = "보관함에 {n}개", takeMax = "모두", boxEmpty = "보관함이 비었다", boxHint = "받으면 가방의 「소비」 탭으로 간다", asked = "구매 창을 띄웠다 — 결제가 끝나면 보관함에", bought = "「{name}」 — 루나 {n}(남은 {have})", lunaShort = "루나가 모자란다 — 「루나 충전」에서", toCharge = "충전하기", passRobux = "영구 패스는 로벅스로 산다", charge = "충전", chargeAsked = "구매 창을 띄웠다 — 결제가 끝나면 루나가 들어온다", chargedHead = "루나 충전", charged = "루나 {n} — 지금 루나 {have}", packName = "루나 {n}", packText = "루나 {n}이 계정에 들어온다", packPrice = "{n} 로벅스", lunaHint = "루나로 달빛 상점의 모든 상품을 산다", got = "「{name}」 — 보관함에 들어왔다", gotSlot = "캐릭터 칸이 하나 늘었다", gotPass = "달빛 패스 — 오늘부터 30일", gotOwn = "「{name}」 — 계정에 들어왔다", giftMax = "레벨 순위 1위 선물", giftMax2 = "레벨 순위 2위 선물", giftMax3 = "레벨 순위 3위 선물", petOn = "꺼내기", petOff = "넣기", petMore = "더 꺼내기", petLess = "하나 넣기", countTag = "가진 수 {n}", cosOut = "꺼내 팔기", cosHint = "「꺼내 팔기」 = 하나를 경매장의 물건으로", giftItem = "선물하기", giftItemText = "받는 사람이 접속하면 「보관함」에 들어간다", giftItemDone = "「{to}」에게 보냈다", giftItemHave = "가진 수 {n}", giftNoItem = "가방에 없는 물건이다", giftRandomNote = "뽑기 상자는 선물 불가 — 로블록스 정책", giftRandomBox = "이 계정은 로블록스 정책으로 뽑기 상자를 선물할 수 없다", giftRandomBoxTo = "받는 사람의 계정은 로블록스 정책으로 뽑기 상자를 받을 수 없다", giftRandom = "이 계정은 로블록스 정책으로 뽑기 상자의 결과물을 선물할 수 없다", giftRandomTo = "받는 사람의 계정은 로블록스 정책으로 뽑기 상자의 결과물을 받을 수 없다", dupfixHead = "겹침 보상", dupfixGot = "「{box}」 선택 상자 {n}개 — 「보관함」에 들어왔다", dupfixHint = "겹침 보상 {n}번 남음 — 「보상 받기」로 이것을 하나 더", dupfixBtn = "보상 받기", dupfixDone = "하나 더 받았다 — 이제 {n}개", fixItemGot = "「{name}」 {n}개를 더 받았다 — 가방 「캐시」 탭", resetHead = "상자 판매 바로잡기", resetGot = "상자에서 받은 것을 거두고 · 안 연 상자(산 수 + 3)와 선택 상자를 「보관함」에 넣었다", pickTitle = "{box} — 하나 고르기", pickHint = "고른 것 하나를 받는다 · 가진 것이면 하나 더", pickGo = "받기", pickNone = "먼저 하나를 고른다", pickDone = "「{name}」을(를) 받았다", pickOwn = "가진 수 {n}", pickHave = "선택 상자 {n}개", rideOn = "타기", rideOff = "내리기", skinOn = "장착", skinOff = "해제", skinKind = "무기 꾸밈", skinTag = "장착 중", skinHint = "계정의 모든 캐릭터의 무기가 이 모습이 된다 · 능력치는 그대로", dskinKind = "데미지 스킨", dskinHint = "내가 때린 숫자가 이 모습이 된다 — 같은 맵의 사람에게도 보인다", bagTab = "캐시", bagEmpty = "가진 펫 · 탈것이 없다", petKind = "펫", mountKind = "탈것", petOutTag = "꺼내 둠", rideTag = "타는 중", bagHint = "퀵슬롯에 놓으면 그 키로 꺼내고 넣는다", rideHint = "퀵슬롯에 놓으면 그 키로 타고 내린다(N 키도)", taken = "{n}개를 가방에 넣었다", full = "가방에 자리가 없다", renameTitle = "이름 바꾸기", renameText = "새 이름을 적는다 — 규칙은 처음 만들 때와 같다", renameHave = "가진 주문서 {n}장", renamePh = "새 이름", renameGo = "변경", renameDone = "이름이 「{name}」이 되었다", giftMode = "선물하기", giftBack = "구매하기", giftHead = "선물할 상품의 「선물」을 누른다", gift = "선물", giftNo = "선물 불가", giftText = "받는 사람이 접속하면 보관함 · 계정에 들어간다", giftPh = "받는 사람의 닉네임", giftGo = "보내기", giftCancel = "돌아가기", giftAsked = "「{to}」에게 보냈다 — 루나 {n}", giftSentHead = "선물을 보냈다", giftSent = "「{name}」 — 「{to}」에게 보냈다", giftGotHead = "선물이 왔다", giftGot = "「{name}」 — {from}님이 보낸 선물", giftNeedName = "받는 사람의 닉네임을 적어 주세요", giftNoName = "「{name}」 닉네임은 없다", giftSelf = "나에게는 선물할 수 없다 — 「구매」로 산다", giftCant = "이 상품은 선물할 수 없다", giftPolicy = "이 계정은 로블록스 정책으로 유료 상품을 선물할 수 없다", giftPolicyTo = "받는 사람의 계정은 로블록스 정책으로 유료 상품을 받을 수 없다", giftTo = "받는 사람이 받을 수 없다 — {why}", giftBox = "받는 사람에게 아직 받지 않은 선물이 너무 많다", giftBusy = "결제 창이 이미 떠 있다 — 끝난 뒤에 다시", giftSending = "앞의 선물을 보내는 중이다 — 잠시 뒤에 다시", giftRead = "받는 사람의 계정을 읽지 못했다 — 잠시 뒤에 다시" },
 		boxOf = { bmBag = "bagx", bmStore = "storex", bmRename = "rename", bmExp = "exp", bmDrop = "drop", bmDyePoint = "dyepoint", bmDyeRobe = "dyerobe" },
 		space = {
 			bg = "shop_bg.png",
@@ -25250,7 +25250,7 @@ return {
 				{ id = "sl_meteor", name = "불덩이 던지기", ["type"] = "mob", max = 20, text = "불덩이 셋을 앞으로 곧게 잇달아 던진다 — 날아갔다가 손으로 되돌아오며, 그 길의 적을 꿰뚫어 태운다." },
 				{ id = "sl_punch", name = "불주먹 연타", ["type"] = "boss", max = 20, text = "주먹 두 방. 둘째가 멀리 민다. 맞힐 때마다 열기 +." },
 				{ id = "sl_roll", name = "불꽃 구르기", ["type"] = "move", max = 5, text = "폭발하듯 튀어 나가는 빠른 대쉬 — 거리는 중간. 이동만 한다." },
-				{ id = "sl_heat", name = "열기", ["type"] = "core", max = 10, text = "직전과 다른 공격 기술을 맞힐 때마다 열기가 오르고(다섯 번이면 가득), 3초 동안 못 맞히면 끊긴다. 50부터 달아오름. 가득 차면 다음 사냥기 · 보스기가 열기를 모두 쓴 용권(강화판)으로 나간다." },
+				{ id = "sl_heat", name = "열기", ["type"] = "core", max = 10, text = "직전과 다른 기술을 맞히면 열기가 오르고, 3초 못 맞히면 끊긴다. 가득 차면 다음 사냥기 · 보스기가 용권이 된다." },
 				{ id = "sl_blood", name = "뜨거운 피", ["type"] = "passive", max = 10, text = "체력이 조금씩 찬다. 달아오름 동안 걸음 +." },
 				{ id = "sl_ember", name = "불티", ["type"] = "toggle", max = 10, text = "켜 두면 주먹이 맞을 때마다 불티가 튀어 가까운 적에게 날아간다." },
 			},
@@ -25262,7 +25262,7 @@ return {
 						{ id = "sl_meteor", name = "불덩이 던지기", ["type"] = "mob", max = 20, text = "불덩이 셋을 앞으로 곧게 잇달아 던진다 — 날아갔다가 손으로 되돌아오며, 그 길의 적을 꿰뚫어 태운다." },
 						{ id = "sl_punch", name = "불주먹 연타", ["type"] = "boss", max = 20, text = "주먹 두 방. 둘째가 멀리 민다. 맞힐 때마다 열기 +." },
 						{ id = "sl_roll", name = "불꽃 구르기", ["type"] = "move", max = 5, text = "폭발하듯 튀어 나가는 빠른 대쉬 — 거리는 중간. 이동만 한다." },
-						{ id = "sl_heat", name = "열기", ["type"] = "core", max = 10, text = "직전과 다른 공격 기술을 맞힐 때마다 열기가 오르고(다섯 번이면 가득), 3초 동안 못 맞히면 끊긴다. 50부터 달아오름. 가득 차면 다음 사냥기 · 보스기가 열기를 모두 쓴 용권(강화판)으로 나간다." },
+						{ id = "sl_heat", name = "열기", ["type"] = "core", max = 10, text = "직전과 다른 기술을 맞히면 열기가 오르고, 3초 못 맞히면 끊긴다. 가득 차면 다음 사냥기 · 보스기가 용권이 된다." },
 						{ id = "sl_blood", name = "뜨거운 피", ["type"] = "passive", max = 10, text = "체력이 조금씩 찬다. 달아오름 동안 걸음 +.", needs = "sl_heat" },
 						{ id = "sl_ember", name = "불티", ["type"] = "toggle", max = 10, text = "켜 두면 주먹이 맞을 때마다 불티가 튀어 가까운 적에게 날아간다.", needs = "sl_heat" },
 					},
@@ -29615,7 +29615,7 @@ return {
 		mn_reson = { "검: 대검 기술 3번째마다 월광 일격 +84%", "검: 대검 기술 3번째마다 월광 일격 +88%", "검: 대검 기술 3번째마다 월광 일격 +92%", "검: 대검 기술 3번째마다 월광 일격 +96%", "검: 대검 기술 3번째마다 월광 일격 +100%", "검: 대검 기술 3번째마다 월광 일격 +104%", "검: 대검 기술 3번째마다 월광 일격 +108%", "검: 대검 기술 3번째마다 월광 일격 +112%", "검: 대검 기술 3번째마다 월광 일격 +116%", "검: 대검 기술 3번째마다 월광 일격 +120%" },
 		mn_oath = { "받는 피해 -3.5%", "받는 피해 -3.7%", "받는 피해 -3.8%", "받는 피해 -4%", "받는 피해 -4.2%", "받는 피해 -4.3%", "받는 피해 -4.5%", "받는 피해 -4.7%", "받는 피해 -4.8%", "받는 피해 -5%" },
 		sl_ember = { "주먹이 맞을 때마다 불티 — 그 타 피해의 12.6%", "주먹이 맞을 때마다 불티 — 그 타 피해의 13.2%", "주먹이 맞을 때마다 불티 — 그 타 피해의 13.8%", "주먹이 맞을 때마다 불티 — 그 타 피해의 14.4%", "주먹이 맞을 때마다 불티 — 그 타 피해의 15%", "주먹이 맞을 때마다 불티 — 그 타 피해의 15.6%", "주먹이 맞을 때마다 불티 — 그 타 피해의 16.2%", "주먹이 맞을 때마다 불티 — 그 타 피해의 16.8%", "주먹이 맞을 때마다 불티 — 그 타 피해의 17.4%", "주먹이 맞을 때마다 불티 — 그 타 피해의 18%" },
-		sl_heat = { "다른 기술을 이어 맞힐 때마다 열기 +20(5번이면 가득) · 한 단마다 데미지 +2.1% · 달아오름 불꽃 14% · 용권 데미지 +14%", "다른 기술을 이어 맞힐 때마다 열기 +20(5번이면 가득) · 한 단마다 데미지 +2.2% · 달아오름 불꽃 14.7% · 용권 데미지 +14.7%", "다른 기술을 이어 맞힐 때마다 열기 +20(5번이면 가득) · 한 단마다 데미지 +2.3% · 달아오름 불꽃 15.3% · 용권 데미지 +15.3%", "다른 기술을 이어 맞힐 때마다 열기 +20(5번이면 가득) · 한 단마다 데미지 +2.4% · 달아오름 불꽃 16% · 용권 데미지 +16%", "다른 기술을 이어 맞힐 때마다 열기 +20(5번이면 가득) · 한 단마다 데미지 +2.5% · 달아오름 불꽃 16.7% · 용권 데미지 +16.7%", "다른 기술을 이어 맞힐 때마다 열기 +20(5번이면 가득) · 한 단마다 데미지 +2.6% · 달아오름 불꽃 17.3% · 용권 데미지 +17.3%", "다른 기술을 이어 맞힐 때마다 열기 +20(5번이면 가득) · 한 단마다 데미지 +2.7% · 달아오름 불꽃 18% · 용권 데미지 +18%", "다른 기술을 이어 맞힐 때마다 열기 +20(5번이면 가득) · 한 단마다 데미지 +2.8% · 달아오름 불꽃 18.7% · 용권 데미지 +18.7%", "다른 기술을 이어 맞힐 때마다 열기 +20(5번이면 가득) · 한 단마다 데미지 +2.9% · 달아오름 불꽃 19.3% · 용권 데미지 +19.3%", "다른 기술을 이어 맞힐 때마다 열기 +20(5번이면 가득) · 한 단마다 데미지 +3% · 달아오름 불꽃 20% · 용권 데미지 +20%" },
+		sl_heat = { "다른 기술마다 열기 +20 · 한 단 데미지 +2.1% · 달아오름 불꽃 14% · 용권 +14%", "다른 기술마다 열기 +20 · 한 단 데미지 +2.2% · 달아오름 불꽃 14.7% · 용권 +14.7%", "다른 기술마다 열기 +20 · 한 단 데미지 +2.3% · 달아오름 불꽃 15.3% · 용권 +15.3%", "다른 기술마다 열기 +20 · 한 단 데미지 +2.4% · 달아오름 불꽃 16% · 용권 +16%", "다른 기술마다 열기 +20 · 한 단 데미지 +2.5% · 달아오름 불꽃 16.7% · 용권 +16.7%", "다른 기술마다 열기 +20 · 한 단 데미지 +2.6% · 달아오름 불꽃 17.3% · 용권 +17.3%", "다른 기술마다 열기 +20 · 한 단 데미지 +2.7% · 달아오름 불꽃 18% · 용권 +18%", "다른 기술마다 열기 +20 · 한 단 데미지 +2.8% · 달아오름 불꽃 18.7% · 용권 +18.7%", "다른 기술마다 열기 +20 · 한 단 데미지 +2.9% · 달아오름 불꽃 19.3% · 용권 +19.3%", "다른 기술마다 열기 +20 · 한 단 데미지 +3% · 달아오름 불꽃 20% · 용권 +20%" },
 		sl_blood = { "초마다 최대 체력의 0.2%를 되찾는다 · 달아오름 동안 걸음 +7%", "초마다 최대 체력의 0.2%를 되찾는다 · 달아오름 동안 걸음 +7.3%", "초마다 최대 체력의 0.2%를 되찾는다 · 달아오름 동안 걸음 +7.7%", "초마다 최대 체력의 0.2%를 되찾는다 · 달아오름 동안 걸음 +8%", "초마다 최대 체력의 0.2%를 되찾는다 · 달아오름 동안 걸음 +8.3%", "초마다 최대 체력의 0.3%를 되찾는다 · 달아오름 동안 걸음 +8.7%", "초마다 최대 체력의 0.3%를 되찾는다 · 달아오름 동안 걸음 +9%", "초마다 최대 체력의 0.3%를 되찾는다 · 달아오름 동안 걸음 +9.3%", "초마다 최대 체력의 0.3%를 되찾는다 · 달아오름 동안 걸음 +9.7%", "초마다 최대 체력의 0.3%를 되찾는다 · 달아오름 동안 걸음 +10%" },
 		ax_slam = { "3번에 나눠 모두 143%의 피해 · 범위 밖으로 번진 타 43% · 쓰는 시간 0.9초", "3번에 나눠 모두 147%의 피해 · 범위 밖으로 번진 타 44% · 쓰는 시간 0.9초", "3번에 나눠 모두 150%의 피해 · 범위 밖으로 번진 타 45% · 쓰는 시간 0.9초", "3번에 나눠 모두 153%의 피해 · 범위 밖으로 번진 타 46% · 쓰는 시간 0.9초", "3번에 나눠 모두 156%의 피해 · 범위 밖으로 번진 타 47% · 쓰는 시간 0.9초", "3번에 나눠 모두 160%의 피해 · 범위 밖으로 번진 타 48% · 쓰는 시간 0.9초", "3번에 나눠 모두 163%의 피해 · 범위 밖으로 번진 타 49% · 쓰는 시간 0.9초", "3번에 나눠 모두 166%의 피해 · 범위 밖으로 번진 타 50% · 쓰는 시간 0.9초", "3번에 나눠 모두 169%의 피해 · 범위 밖으로 번진 타 51% · 쓰는 시간 0.9초", "3번에 나눠 모두 173%의 피해 · 범위 밖으로 번진 타 52% · 쓰는 시간 0.9초", "3번에 나눠 모두 176%의 피해 · 범위 밖으로 번진 타 53% · 쓰는 시간 0.9초", "3번에 나눠 모두 179%의 피해 · 범위 밖으로 번진 타 54% · 쓰는 시간 0.9초", "3번에 나눠 모두 182%의 피해 · 범위 밖으로 번진 타 55% · 쓰는 시간 0.9초", "3번에 나눠 모두 186%의 피해 · 범위 밖으로 번진 타 56% · 쓰는 시간 0.9초", "3번에 나눠 모두 189%의 피해 · 범위 밖으로 번진 타 57% · 쓰는 시간 0.9초", "3번에 나눠 모두 192%의 피해 · 범위 밖으로 번진 타 58% · 쓰는 시간 0.9초", "3번에 나눠 모두 195%의 피해 · 범위 밖으로 번진 타 59% · 쓰는 시간 0.9초", "3번에 나눠 모두 198%의 피해 · 범위 밖으로 번진 타 60% · 쓰는 시간 0.9초", "3번에 나눠 모두 202%의 피해 · 범위 밖으로 번진 타 61% · 쓰는 시간 0.9초", "3번에 나눠 모두 205%의 피해 · 범위 밖으로 번진 타 61% · 쓰는 시간 0.9초" },
 		ax_combo = { "3번에 나눠 모두 157%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 160%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 164%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 167%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 171%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 174%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 178%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 182%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 185%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 189%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 192%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 196%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 199%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 203%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 206%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 210%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 213%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 217%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 220%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 224%의 피해 · 쓰는 시간 0.7초" },
@@ -44949,6 +44949,36 @@ return {
 		["직전과 다른 공격 기술을 맞힐 때마다 열기가 오르고(다섯 번이면 가득), #초 동안 못 맞히면 끊긴다. #부터 달아오름. 가득 차면 다음 사냥기 · 보스기가 열기를 모두 쓴 용권(강화판)으로 나간다."] = "Heat builds each time you land an attack skill different from the last one (five fill it); # s without a hit breaks the chain. From # you are Heated. When full, your next Mobbing or Bossing Skill comes out as a Dragon Fist (Empowered), spending all Heat.",
 		["열기가 더 빨리 오르고(네 번이면 가득) 더 오래 이어진다. 달아오름 기준이 #으로 낮아진다."] = "Heat builds faster (four fill it) and the chain lasts longer. Heated threshold lowered to #.",
 		["다른 기술을 이어 맞힐 때마다 열기 +#(#번이면 가득) · 한 단마다 데미지 +#% · 달아오름 불꽃 #% · 용권 데미지 +#%"] = "Heat +# per different skill landed (full after #) · DMG +#% per step · Heated flame #% · Dragon Fist DMG +#%",
+		["유니크!"] = "Unique!",
+		["유니크"] = "Unique",
+		["유니크 펫 — 맵 전체의 떨어진 것을 빨아들인다"] = "Unique pet — pulls in drops from the whole map",
+		["유니크 탈것 — 로벅스 탈것과 같은 빠르기 · 탄 채 대쉬"] = "Unique mount — same speed as Robux mounts · mounted dash",
+		["겨울 패스 프리미엄의 펫 — 둘레에 떨어진 것을 빨아들인다"] = "Winter Pass Premium pet — pulls in drops around it",
+		["눈꽃 달밤의 탈것 — 로벅스 탈것과 같은 빠르기 · 탄 채 대쉬"] = "Snowy Moon Night mount — same speed as Robux mounts · mounted dash",
+		["겨울 패스 프리미엄의 탈것 — 로벅스 탈것과 같은 빠르기 · 탄 채 대쉬"] = "Winter Pass Premium mount — same speed as Robux mounts · mounted dash",
+		["달빛 버닝 Lv.#의 탈것 — 로벅스 탈것과 같은 빠르기 · 탄 채 대쉬"] = "Moonlight Burning Lv.# mount — same speed as Robux mounts · mounted dash",
+		["눈꽃 여정 #장의 탈것 — 로벅스 탈것과 같은 빠르기 · 탄 채 대쉬"] = "Snow Journey Ch.# mount — same speed as Robux mounts · mounted dash",
+		["장 보상 받기"] = "Claim reward",
+		["받을 칸을 누르면 그것만 받는다"] = "Tap a slot to claim just that one",
+		["받을 수 없는 칸이다"] = "This slot can't be claimed",
+		["Lv.{n} 장비 한 벌 ★{s}"] = "Lv.{1} gear set ★{2}",
+		["Lv.#부터 #레벨마다 강화된 장비 · 달가루 · 쿠폰"] = "Enhanced gear · Moondust · coupons every # levels from Lv.#",
+		["내 레벨의 몬스터 {n}마리마다 눈꽃 {coin} + 경험치 쿠폰 #"] = "Snowflake ×{2} + EXP Coupon ×# per {1} monsters of my level",
+		["달빛 버닝 · 눈꽃 여정 · 눈꽃 상점 · 겨울 패스"] = "Burning · Journey · Snow Shop · Winter Pass",
+		["가방이 차서 받지 못했습니다 — 칸은 남아 있습니다"] = "Bag is full — the cell stays claimable",
+		["빛나는 칸을 눌러 받습니다"] = "Tap a glowing cell to claim it",
+		["금빛 칸을 눌러 보관함으로 받습니다"] = "Tap a gold cell to send it to your Locker",
+		["{n}칸의 보상 — 보관함에 들어왔다"] = "Step {1} reward — sent to your Locker",
+		["가방이 차서 받지 못했습니다"] = "Bag is full — not claimed",
+		["직전과 다른 기술을 맞히면 열기가 오르고, #초 못 맞히면 끊긴다. 가득 차면 다음 사냥기 · 보스기가 용권이 된다."] = "Landing a skill different from the last one builds Heat; # s without a hit breaks it. When full, your next Mobbing or Bossing Skill becomes a Dragon Fist.",
+		["다른 기술마다 열기 +# · 한 단 데미지 +#% · 달아오름 불꽃 #% · 용권 +#%"] = "Heat +# per different skill · DMG +#% per step · Heated flame #% · Dragon Fist +#%",
+		["추천 길드"] = "Guilds to join",
+		["찾은 길드"] = "Guilds found",
+		["아직 보여 줄 길드가 없다"] = "No guilds to show yet",
+		["보스 {r}위"] = "Boss #{1}",
+		["가득"] = "Full",
+		["길드 보스 {r}위"] = "Guild boss rank #{1}",
+		["{c} · 전투력 {p}"] = "{1} · Power {2}",
 	},
 }
 
@@ -48637,7 +48667,7 @@ return {
 			line = false,
 			region = "r5",
 			name = "안개 속의 두루미",
-			lv = 156,
+			lv = 150,
 			scene = "r5a4",
 			text = "달샘의 물길은 둘로 갈라진다 — 하나는 봉인으로, 하나는 물안개 숲을 지나 호수 밑으로. 그쪽 물이 검게 흐려지고, 안개 두루미가 길목을 막는다.",
 			after = "r5m7",
@@ -48655,7 +48685,7 @@ return {
 			offer = { "달샘의 물길은 둘로 갈라진다네.", "하나는 봉인으로,", "하나는 물안개 숲을 지나 호수 밑으로.", "요즘 그쪽 물이 검게 흐려져.", "안개 두루미가 길목을 막고 있다더군." },
 			wait = { "달샘 오른쪽의 문 너머가 물안개 숲일세." },
 			done = { "두루미 깃에서 검은 가루가 떨어졌다고?", "그 가루가 호수 밑에서 올라오는 게야.", "용이 남긴 것보다 훨씬 오래된 가루일세.", "숲 끝 등롱 사당의 할멈이라면 알지도 모르지." },
-			reward = { xp = 4362409, money = 44000, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
+			reward = { xp = 3109020, money = 41000, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
 		},
 		{
 			id = "r5m9",
@@ -48663,7 +48693,7 @@ return {
 			line = false,
 			region = "r5",
 			name = "등롱 사당",
-			lv = 157,
+			lv = 150,
 			scene = "r5b1",
 			text = "물안개 숲 끝의 등롱 사당 — 사당지기 노파가 호수의 옛 노래를 들려준다. 달이 잠긴 물 밑에 큰 것이 잠들었다고.",
 			after = "r5m8",
@@ -48679,7 +48709,7 @@ return {
 			offer = { "물안개 숲 끝에 등롱 사당이 있네.", "사당지기 할멈은 호수의 옛 노래를 다 외운다지.", "검은 가루 이야기를 해 보게." },
 			wait = { "물안개 숲 오른쪽 끝이 등롱 사당일세." },
 			done = { "검은 가루라… 노래에 그런 대목이 있지.", "「달이 잠긴 물 밑에 큰 것이 잠들었네」", "「그 잠을 지키려 버들이 자랐네」", "버드나무 꼭대기에 올라 보게.", "거기서는 잠든 자리가 보인다네.", "…끝 소절은 나도 모른다네." },
-			reward = { xp = 4614941, money = 44000, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
+			reward = { xp = 3109020, money = 41000, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
 		},
 		{
 			id = "r5m10",
@@ -48687,7 +48717,7 @@ return {
 			line = false,
 			region = "r5",
 			name = "버드나무 위에서",
-			lv = 157,
+			lv = 150,
 			scene = "r5b2",
 			text = "아주 큰 옛 버드나무를 버들 정령을 헤치며 오른다. 꼭대기에서 내려다보면 봉인으로 흐르는 달빛 기둥이 호수 밑 한 곳에서 검게 끊겨 있다.",
 			after = "r5m9",
@@ -48706,7 +48736,7 @@ return {
 			offer = { "사당 뒤의 큰 버드나무 말일세.", "요즘 버들 정령들이 사납게 굴어.", "정령들을 달래며 꼭대기까지 올라가 보게.", "꼭대기의 전망 돌 앞에서 호수를 내려다보게." },
 			wait = { "사당 오른쪽이 달빛 버드나무일세.", "꼭대기 층의 전망 돌 앞에서 ↑로 내려다보게." },
 			done = { "달빛 기둥이 검게 끊긴 자리를 봤다고?", "…노래가 맞았구먼.", "그 밑에 큰 것이 잠들어 있어.", "샘 바닥의 물길로 내려가면 그 둘레일세." },
-			reward = { xp = 4614941, money = 44000, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
+			reward = { xp = 3109020, money = 41000, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
 		},
 		{
 			id = "r5m11",
@@ -48714,7 +48744,7 @@ return {
 			line = false,
 			region = "r5",
 			name = "심연의 등불",
-			lv = 158,
+			lv = 150,
 			scene = "r5a5",
 			text = "호수 밑의 심연 — 초승달 등불을 단 아귀들이 달빛을 삼킨다. 꺼진 등불을 모아 오자 그 아래에 오래전 묻힌 아주 큰 뼈와 검은 수정이 드러난다.",
 			after = "r5m10",
@@ -48732,7 +48762,7 @@ return {
 			offer = { "끊긴 자리 둘레에 아귀들이 산다네.", "초승달 등불로 달빛을 삼키는 놈들이야.", "꺼진 등불을 모아 은결에게 가져가 보게.", "어디서 검어지는지 알 게야." },
 			wait = { "달샘의 샘 곁 물길로 내려가면 달그림자 심연일세.", "아귀를 잡으면 꺼진 등불이 떨어지지." },
 			done = { "등불 밑에 검은 수정이 엉겨 있었다고?", "…심연 바닥에 아주 큰 뼈가 누워 있다는 말,", "옛이야기인 줄로만 알았네.", "오래전 이 호수 밑에 무언가가 묻혔다고 했지.", "그 뼈 곁에서 자란 수정이 물을 검게 물들인 게야.", "심연 오른쪽 끝, 무덤까지 내려가 보게." },
-			reward = { xp = 4881249, money = 45000, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
+			reward = { xp = 3109020, money = 41000, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
 		},
 		{
 			id = "r5m12",
@@ -48740,7 +48770,7 @@ return {
 			line = false,
 			region = "r5",
 			name = "호수 밑 무덤",
-			lv = 159,
+			lv = 150,
 			scene = "r5c1",
 			text = "호수 밑바닥, 아주 큰 뼈처럼 보이는 것은 뼈 모양으로 자란 검은 수정이다. 무덤돌에는 초승달과 끊어진 사슬 — 누가 무엇을 여기 묻었을까.",
 			after = "r5m11",
@@ -48758,7 +48788,7 @@ return {
 			offer = { "심연의 가장 깊은 곳에 무덤이 있다네.", "우리 집안의 노래도 거기서 끝나.", "그 앞의 돌을 살펴보게. 보기만 하고 오게." },
 			wait = { "달그림자 심연 오른쪽 끝이 호수 밑 무덤일세.", "무덤돌 앞에서 ↑로 살펴보게." },
 			done = { "초승달과 끊어진 사슬이라…", "봉인과 같은 표식일세.", "용을 가둔 이들이 무언가를 묻었다는 말인가?", "…대체 무엇을 여기 묻었을까." },
-			reward = { xp = 5162440, money = 45000, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
+			reward = { xp = 3109020, money = 41000, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
 		},
 		{
 			id = "r5m13",
@@ -48766,7 +48796,7 @@ return {
 			line = false,
 			region = "r5",
 			name = "끝 소절",
-			lv = 159,
+			lv = 150,
 			scene = "r5b1",
 			text = "사당지기도 모르던 노래의 끝 소절은 낫을 든 이의 집안에만 전해 왔다 — 「다섯이 검은 심장을 물 밑에 묻고 마지막 한 수를 그 위에 두었네」. 무덤에 묻힌 것은 다섯 용사가 검은 용과 싸울 때 그 몸에서 베어 낸 심장의 한 조각 — 달빛이 고이는 물 밑이라 몸으로 돌아가지 못한다. 낫을 든 이의 집안은 오천 년 동안 이 물 밑을 지켜 왔다(다섯 집안이 저마다 무언가를 지켰을까).",
 			after = "r5m12",
@@ -48782,7 +48812,7 @@ return {
 			offer = { "무덤돌의 표식을 보았다지.", "…뜻 모르고 외던 소절이 있네.", "무덤돌을 보고서야 알았어.", "우리 집안에만 전해 오는 소절이야.", "사당지기 할멈의 노래 끝에 붙는 것이야.", "「다섯이 검은 심장을 물 밑에 묻고」", "「마지막 한 수를 그 위에 두었네」", "할멈에게 이 소절을 들려주게." },
 			wait = { "등롱 사당의 이슬 할멈일세.", "물안개 숲 오른쪽 끝이야." },
 			done = { "…그 소절이었구먼. 이제 노래가 이어지네.", "다섯 용사는 검은 용과 싸울 때", "그 몸에서 심장 한 조각을 베어 냈네.", "그 조각을 이 호수에 묻은 게야.", "달빛이 고이는 물 밑이라 몸으로 돌아가지 못하지.", "무덤돌의 초승달은 용사들의 표식,", "끊어진 사슬은 용의 손에서 풀려난 사람들.", "「마지막 한 수」는 그 조각을 누르던", "용사들의 마지막 기술일세.", "닮은 아이가 오거든 꺼내 주라고.", "…우리 집안은 오천 년 동안 이 물 밑을 지켜 왔지.", "다른 집안들도 저마다 무언가를 지켜 왔을 게야." },
-			reward = { xp = 5162440, money = 45000, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
+			reward = { xp = 3109020, money = 41000, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
 		},
 		{
 			id = "r5m14",
@@ -48790,7 +48820,7 @@ return {
 			line = false,
 			region = "r5",
 			name = "계승의 시련",
-			lv = 160,
+			lv = 150,
 			scene = "r5c2",
 			text = "달빛 웅덩이에 손을 담그자 오천 년 전의 기억 속 싸움터가 열린다. 용이 부리던 병사들을 모두 쓰러뜨리고 옛 용사의 자리에 서면, 나를 꼭 닮은 옛 용사의 그림자가 마지막 한 수(각성기)를 건넨다.",
 			after = "r5m13",
@@ -48810,7 +48840,7 @@ return {
 			offer = { "무덤 곁에 검게 끊긴 달빛 웅덩이가 있지.", "노래대로라면 마지막 한 수는 거기 잠들어 있어.", "이제 웅덩이가 자네를 들여보낼 게야.", "…기억 속의 싸움은 진짜처럼 아프다네.", "각오가 되면 가 보게." },
 			wait = { "호수 밑 무덤, 달빛 웅덩이 곁의 「기억 속으로」일세.", "기억 속 싸움터의 병사를 모두 쓰러뜨리고,", "옛 용사의 자리에 서게." },
 			done = { "…돌아왔구먼. 눈빛이 달라졌어.", "그 빛, 우리 노래 속의 빛일세.", "용사의 마지막 한 수를 받은 게야.", "무덤의 웅덩이도 다시 맑아졌다더군.", "호수의 달빛이 봉인으로 다시 흐르네.", "(각성기를 배웠다 — 스킬 창의 「각성」 탭)" },
-			reward = { xp = 5460089, money = 46000, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
+			reward = { xp = 3109020, money = 41000, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
 		},
 		{
 			id = "r5m15",
@@ -48818,7 +48848,7 @@ return {
 			line = false,
 			region = "r5",
 			name = "해가 지지 않는 도성",
-			lv = 160,
+			lv = 150,
 			scene = "r5t",
 			text = "기억 속 하늘 너머로 비친 흰 돌기둥의 도성 — 네 영주를 부리는 대영주가 다스리는 백석 도성. 용사들도 그 성을 지나 임금에게 갔다. 호수 끝의 수문 너머로 도성까지 이어지는 물길은 호수지기 가람이 안다.",
 			after = "r5m14",
@@ -48834,7 +48864,7 @@ return {
 			offer = { "기억 속에서 무엇을 보았나?", "…흰 돌기둥이 늘어선 큰 도성이라.", "해가 져도 불빛이 꺼지지 않는 곳 — 백석 도성일세.", "네 영주를 부리는 대영주가 다스리는 곳이지.", "용사들도 그 성을 지나 임금에게 갔다네.", "가람에게 가 보게. 그 아이가 물길을 알아." },
 			wait = { "가람은 마을에 있을 걸세." },
 			done = { "백석 도성으로 가는 물길?", "호수 끝의 수문 너머로 이어져.", "수문은 도성의 수로 감시관들이 지키지만", "호수지기의 배는 들여보내 줘.", "준비되면 다시 말 걸어. 내가 저어 줄게." },
-			reward = { xp = 5460089, money = 46000, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
+			reward = { xp = 3109020, money = 41000, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
 		},
 		{
 			id = "r5s1",
@@ -50028,7 +50058,7 @@ return {
 			id = "pet_fox",
 			name = "윤슬 여우",
 			box = "petbox",
-			line = "드문 펫 — 맵 전체의 떨어진 것을 빨아들인다",
+			line = "유니크 펫 — 맵 전체의 떨어진 것을 빨아들인다",
 			rare = true,
 			suck = { r = 4096, every = 0.12, reach = 4096, wait = 1 },
 		},
@@ -50036,13 +50066,13 @@ return {
 			id = "pet_jelly",
 			name = "아기 해파리",
 			box = "petbox",
-			line = "드문 펫 — 맵 전체의 떨어진 것을 빨아들인다",
+			line = "유니크 펫 — 맵 전체의 떨어진 것을 빨아들인다",
 			rare = true,
 			suck = { r = 4096, every = 0.12, reach = 4096, wait = 1 },
 		},
 		{ id = "pet_bat_hw", name = "아기 호박박쥐", free = "event", line = "달빛 할로윈의 펫 — 떨어진 것을 대신 줍는다" },
 		{ id = "pet_puff_snow", name = "아기 물범", free = "event", line = "눈꽃 달밤의 펫 — 떨어진 것을 대신 줍는다" },
-		{ id = "pet_fox_snow", name = "꼬마 눈사람", free = "event", line = "겨울 패스 프리미엄의 펫 — 떨어진 것을 대신 줍는다" },
+		{ id = "pet_fox_snow", name = "꼬마 눈사람", free = "event", line = "겨울 패스 프리미엄의 펫 — 둘레에 떨어진 것을 빨아들인다", vac = true },
 		{ id = "pet_star_snow", name = "아기 북극곰", free = "event", line = "눈꽃 여정 1장의 펫 — 떨어진 것을 대신 줍는다" },
 		{ id = "pet_bud_snow", name = "아기 흰올빼미", free = "event", line = "눈꽃 여정 3장의 펫 — 떨어진 것을 대신 줍는다" },
 		{ id = "pet_bat_snow", name = "깜짝 선물상자", free = "event", line = "눈꽃 달밤의 펫 — 떨어진 것을 대신 줍는다" },
@@ -50209,7 +50239,8 @@ return {
 			id = "mount_boar_frost",
 			name = "눈썰매",
 			free = "event",
-			line = "눈꽃 달밤의 탈것 — 로벅스 탈것과 같은 빠르기(탄 채 대쉬는 없다)",
+			line = "눈꽃 달밤의 탈것 — 로벅스 탈것과 같은 빠르기 · 탄 채 대쉬",
+			dash = { speed = 360, dist = 120, cd = 0.8, every = 0.075, life = 0.36, alpha = 0.45 },
 			seat = { dx = -3, dy = -22 },
 			bob = {
 				idle = { 0, 0, 0, 0, 0, 0, 0, 0 },
@@ -50226,7 +50257,8 @@ return {
 			id = "mount_wolf_snow",
 			name = "배미끄럼 펭귄",
 			free = "event",
-			line = "겨울 패스 프리미엄의 탈것 — 로벅스 탈것과 같은 빠르기(탄 채 대쉬는 없다)",
+			line = "겨울 패스 프리미엄의 탈것 — 로벅스 탈것과 같은 빠르기 · 탄 채 대쉬",
+			dash = { speed = 360, dist = 120, cd = 0.8, every = 0.075, life = 0.36, alpha = 0.45 },
 			seat = { dx = -6, dy = -21 },
 			bob = {
 				idle = { 0, 0, 0, 0, 0, 0, 0, 0 },
@@ -50243,7 +50275,8 @@ return {
 			id = "mount_deer_ice",
 			name = "서리 비룡",
 			free = "event",
-			line = "달빛 버닝 Lv.150의 탈것 — 로벅스 탈것과 같은 빠르기(탄 채 대쉬는 없다)",
+			line = "달빛 버닝 Lv.150의 탈것 — 로벅스 탈것과 같은 빠르기 · 탄 채 대쉬",
+			dash = { speed = 360, dist = 120, cd = 0.8, every = 0.075, life = 0.36, alpha = 0.45 },
 			seat = { dx = 12, dy = -35 },
 			bob = {
 				idle = { 0, 0, 0, 0, 0, 0, 0, 0 },
@@ -50260,7 +50293,8 @@ return {
 			id = "mount_deer_snow",
 			name = "눈꽃 스노보드",
 			free = "event",
-			line = "눈꽃 여정 2장의 탈것 — 로벅스 탈것과 같은 빠르기(탄 채 대쉬는 없다)",
+			line = "눈꽃 여정 2장의 탈것 — 로벅스 탈것과 같은 빠르기 · 탄 채 대쉬",
+			dash = { speed = 360, dist = 120, cd = 0.8, every = 0.075, life = 0.36, alpha = 0.45 },
 			seat = { dx = 9, dy = -21 },
 			bob = {
 				idle = { 0, 0, 0, 0, 0, 0, 0, 0 },
@@ -50277,7 +50311,8 @@ return {
 			id = "mount_wolf_aurora",
 			name = "오로라 가오리",
 			free = "event",
-			line = "눈꽃 여정 4장의 탈것 — 로벅스 탈것과 같은 빠르기(탄 채 대쉬는 없다)",
+			line = "눈꽃 여정 4장의 탈것 — 로벅스 탈것과 같은 빠르기 · 탄 채 대쉬",
+			dash = { speed = 360, dist = 120, cd = 0.8, every = 0.075, life = 0.36, alpha = 0.45 },
 			seat = { dx = 15, dy = -24 },
 			bob = {
 				idle = { 0, 0, 0, 0, 0, 0, 0, 0 },
@@ -50408,7 +50443,7 @@ return {
 			id = "mount_jelly",
 			name = "달빛 해파리",
 			box = "mountbox",
-			line = "드문 탈것 — 로벅스 탈것과 같은 빠르기 · 탄 채 대쉬",
+			line = "유니크 탈것 — 로벅스 탈것과 같은 빠르기 · 탄 채 대쉬",
 			rare = true,
 			dash = { speed = 360, dist = 120, cd = 0.8, every = 0.075, life = 0.36, alpha = 0.45 },
 			seat = { dx = 1, dy = -44 },
@@ -50427,7 +50462,7 @@ return {
 			id = "mount_whale",
 			name = "별고래",
 			box = "mountbox",
-			line = "드문 탈것 — 로벅스 탈것과 같은 빠르기 · 탄 채 대쉬",
+			line = "유니크 탈것 — 로벅스 탈것과 같은 빠르기 · 탄 채 대쉬",
 			rare = true,
 			dash = { speed = 360, dist = 120, cd = 0.8, every = 0.075, life = 0.36, alpha = 0.45 },
 			seat = { dx = 4, dy = -23 },
@@ -50446,7 +50481,7 @@ return {
 			id = "mount_serpent",
 			name = "여의주 이무기",
 			box = "mountbox",
-			line = "드문 탈것 — 로벅스 탈것과 같은 빠르기 · 탄 채 대쉬",
+			line = "유니크 탈것 — 로벅스 탈것과 같은 빠르기 · 탄 채 대쉬",
 			rare = true,
 			dash = { speed = 360, dist = 120, cd = 0.8, every = 0.075, life = 0.36, alpha = 0.45 },
 			seat = { dx = 0, dy = -24 },
@@ -50465,7 +50500,7 @@ return {
 			id = "mount_cloud",
 			name = "꽃구름",
 			box = "mountbox",
-			line = "드문 탈것 — 로벅스 탈것과 같은 빠르기 · 탄 채 대쉬",
+			line = "유니크 탈것 — 로벅스 탈것과 같은 빠르기 · 탄 채 대쉬",
 			rare = true,
 			dash = { speed = 360, dist = 120, cd = 0.8, every = 0.075, life = 0.36, alpha = 0.45 },
 			seat = { dx = 6, dy = -19 },
@@ -86537,10 +86572,23 @@ return {
 		room = { title = "파티 대기실", leader = "방장", here = "문 앞", away = "멀리", apps = "신청자 {n}", noApps = "아직 신청한 사람이 없다", wait = "방장이 신청을 받고 있다", accept = "수락", deny = "거절", start = "입장", stop = "모집 취소", leave = "나가기", startNote = "모두 보스의 문 앞에 모이면 입장한다" },
 	},
 	guild = {
-		rule = { from = 30, cost = 30000, max = 30, notice = 40, house = 2000000, askLife = 30, again = 10, rejoin = 86400, applyMax = 30, applyLife = 604800, checkGap = 1.5 },
+		rule = {
+			from = 30,
+			cost = 30000,
+			max = 30,
+			notice = 40,
+			house = 2000000,
+			askLife = 30,
+			again = 10,
+			rejoin = 86400,
+			applyMax = 30,
+			applyLife = 604800,
+			checkGap = 1.5,
+			dir = { cache = 60, keep = 604800, live = 1209600, show = 20, shuffle = 300 },
+		},
 		roles = { master = "길드장", officer = "부길드장", member = "길드원" },
 		why = { taken = "이미 있는 길드 이름이다", gone = "길드가 없다", noRight = "그 일을 할 수 있는 직위가 아니다", full = "길드가 가득 찼다", masterStay = "길드장은 길드원이 남아 있으면 나갈 수 없다", houseHave = "이미 길드 하우스가 있다", level = "Lv.{n}부터 길드를 만든다", money = "달돈이 모자란다", have = "이미 길드에 들어 있다", none = "길드에 들어 있지 않다", far = "다솜 앞에서만 할 수 있다", busy = "잠시 뒤에 다시", fail = "길드 장부에 닿지 못했다", here = "이 서버에 없는 사람이다", inGuild = "이미 길드가 있는 사람이다", asked = "이미 초대를 받고 있는 사람이다", lowLv = "상대의 레벨이 모자란다", noAsk = "받은 초대가 없다", noHouse = "길드 하우스가 아직 없다", long = "공지가 너무 길다", name = "쓸 수 없는 이름이다", wait = "조금 뒤에 다시 초대한다", town = "마을에서만 길드 하우스에 갈 수 있다", inHouse = "이미 길드 하우스 안이다", rejoin = "길드를 나온 뒤 하루가 지나야 다시 가입할 수 있다(남은 시간 {a}시간 {b}분)", rejoinOther = "길드를 나온 지 하루가 지나지 않은 사람이다", needCheck = "먼저 「중복 확인」을 누른다", later = "이름을 확인하지 못했다 — 잠시 뒤에 다시", notFound = "그런 이름의 길드가 없다", appsFull = "그 길드에 쌓인 신청이 많다 — 나중에 다시", appGone = "그 신청은 이미 없다", applied = "이미 그 길드에 신청했다" },
-		words = { none = "길드가 없다", noneHint = "은달 항구의 다솜에게서 길드를 만든다", members = "길드원 {n}/{max}", notice = "공지", noticeEmpty = "공지가 없다", edit = "고치기", save = "저장", cancel = "취소", invite = "초대", inviteHead = "이 서버의 사람", sent = "보냄", leave = "길드 나가기", sure = "한 번 더", kick = "내보내기", up = "부길드장으로", down = "길드원으로", give = "길드장 넘기기", house = "길드 하우스", houseGo = "길드 하우스로", houseNo = "아직 없다", here = "접속 중", tabMembers = "길드원", tabInvite = "초대", ask = "{name} 님이 길드 「{guild}」에 초대했다", yes = "수락", no = "거절", made = "길드 「{name}」을 만들었다", joined = "길드 「{name}」에 들어왔다", left = "길드에서 나왔다", kicked = "길드에서 내보내졌다", disbanded = "길드가 해체됐다", houseGot = "길드 하우스가 열렸다", invited = "초대를 보냈다", declined = "초대를 거절했다", clerkMake = "길드 만들기", clerkMakeCost = "{n} 달돈 · Lv.{lv}부터", clerkName = "길드 이름", clerkBuy = "길드 하우스 열기", clerkBuyCost = "{n} 달돈 · 길드장만", clerkGo = "길드 하우스로", clerkTitle = "달무리 회관", houseAt = "은달 항구의 다솜에게서 들어간다", houseTown = "마을에서 들어갈 수 있다", houseHere = "지금 길드 하우스 안이다", houseOpenAt = "길드장이 은달 항구의 다솜에게서 연다", check = "중복 확인", nameFree = "쓸 수 있는 이름이다", findHead = "길드 찾기 · 가입 신청", find = "찾기", findName = "찾을 길드 이름", card = "길드장 {m} · 길드원 {n}/{max}", apply = "가입 신청", unapply = "신청 취소", applying = "「{name}」에 가입 신청 중 — 길드장이 받아 주면 들어간다", appliedNote = "「{name}」에 가입 신청을 보냈다", cancelled = "가입 신청을 거두었다", appTag = "신청", approve = "수락", reject = "거절", approvedNote = "{name} 님을 길드에 받았다", rejectedNote = "{name} 님의 신청을 거절했다", rejected = "「{name}」이 가입 신청을 받지 않았다" },
+		words = { none = "길드가 없다", noneHint = "은달 항구의 다솜에게서 길드를 만든다", members = "길드원 {n}/{max}", notice = "공지", noticeEmpty = "공지가 없다", edit = "고치기", save = "저장", cancel = "취소", invite = "초대", inviteHead = "이 서버의 사람", sent = "보냄", leave = "길드 나가기", sure = "한 번 더", kick = "내보내기", up = "부길드장으로", down = "길드원으로", give = "길드장 넘기기", house = "길드 하우스", houseGo = "길드 하우스로", houseNo = "아직 없다", here = "접속 중", tabMembers = "길드원", tabInvite = "초대", ask = "{name} 님이 길드 「{guild}」에 초대했다", yes = "수락", no = "거절", made = "길드 「{name}」을 만들었다", joined = "길드 「{name}」에 들어왔다", left = "길드에서 나왔다", kicked = "길드에서 내보내졌다", disbanded = "길드가 해체됐다", houseGot = "길드 하우스가 열렸다", invited = "초대를 보냈다", declined = "초대를 거절했다", clerkMake = "길드 만들기", clerkMakeCost = "{n} 달돈 · Lv.{lv}부터", clerkName = "길드 이름", clerkBuy = "길드 하우스 열기", clerkBuyCost = "{n} 달돈 · 길드장만", clerkGo = "길드 하우스로", clerkTitle = "달무리 회관", houseAt = "은달 항구의 다솜에게서 들어간다", houseTown = "마을에서 들어갈 수 있다", houseHere = "지금 길드 하우스 안이다", houseOpenAt = "길드장이 은달 항구의 다솜에게서 연다", check = "중복 확인", nameFree = "쓸 수 있는 이름이다", findHead = "길드 찾기 · 가입 신청", find = "찾기", findName = "찾을 길드 이름", card = "길드장 {m} · 길드원 {n}/{max}", apply = "가입 신청", unapply = "신청 취소", applying = "「{name}」에 가입 신청 중 — 길드장이 받아 주면 들어간다", appliedNote = "「{name}」에 가입 신청을 보냈다", cancelled = "가입 신청을 거두었다", appTag = "신청", approve = "수락", reject = "거절", approvedNote = "{name} 님을 길드에 받았다", rejectedNote = "{name} 님의 신청을 거절했다", rejected = "「{name}」이 가입 신청을 받지 않았다", listHead = "추천 길드", listFound = "찾은 길드", listEmpty = "아직 보여 줄 길드가 없다", listCount = "{n}/{max}", listRank = "보스 {r}위", listApply = "신청", listApplied = "신청함", listFull = "가득", cardRank = "길드 보스 {r}위", appInfo = "{c} · 전투력 {p}" },
 		hall = {
 			banners = { 171, 213 },
 			bannerY = 126,
@@ -87100,74 +87148,138 @@ return {
 			pickMax = 147,
 			rewards = {
 				{
+					lv = 10,
+					give = {
+						{ k = "gear", stage = 10, star = 3 },
+						{ k = "potion", n = 50 },
+						{ k = "item", id = "scroll_return", n = 5 },
+					},
+				},
+				{
+					lv = 20,
+					give = {
+						{ k = "gear", stage = 20, star = 3 },
+						{ k = "potion", n = 80 },
+						{ k = "dust", n = 100 },
+					},
+				},
+				{
 					lv = 30,
 					give = {
-						{ k = "gear", stage = 30 },
+						{ k = "gear", stage = 30, star = 5 },
 						{ k = "potion", n = 100 },
-						{ k = "dust", n = 100 },
+						{ k = "dust", n = 200 },
+						{ k = "item", id = "bm_exp", n = 1 },
+					},
+				},
+				{
+					lv = 40,
+					give = {
+						{ k = "gear", stage = 40, star = 5 },
+						{ k = "potion", n = 100 },
+						{ k = "dust", n = 300 },
+					},
+				},
+				{
+					lv = 50,
+					give = {
+						{ k = "gear", stage = 50, star = 5 },
+						{ k = "dust", n = 400 },
+						{ k = "item", id = "bm_exp", n = 2 },
 					},
 				},
 				{
 					lv = 60,
 					give = {
-						{ k = "gear", stage = 60 },
-						{ k = "dust", n = 300 },
+						{ k = "gear", stage = 60, star = 7 },
+						{ k = "dust", n = 500 },
 						{ k = "item", id = "bm_exp", n = 3 },
+						{ k = "item", id = "bm_drop", n = 2 },
+					},
+				},
+				{
+					lv = 70,
+					give = {
+						{ k = "gear", stage = 70, star = 7 },
+						{ k = "potion", n = 150 },
+						{ k = "dust", n = 600 },
+					},
+				},
+				{
+					lv = 80,
+					give = {
+						{ k = "gear", stage = 80, star = 7 },
+						{ k = "dust", n = 700 },
+						{ k = "item", id = "bm_exp", n = 3 },
+					},
+				},
+				{
+					lv = 90,
+					give = {
+						{ k = "gear", stage = 90, star = 7 },
+						{ k = "dust", n = 800 },
+						{ k = "item", id = "bm_drop", n = 3 },
 					},
 				},
 				{
 					lv = 100,
 					give = {
-						{ k = "gear", stage = 100 },
-						{ k = "dust", n = 600 },
+						{ k = "gear", stage = 100, star = 10 },
+						{ k = "dust", n = 1000 },
 						{ k = "item", id = "bm_exp", n = 5 },
 						{ k = "title", id = "burnmoon" },
 					},
 				},
 				{
+					lv = 110,
+					give = {
+						{ k = "gear", stage = 110, star = 10 },
+						{ k = "dust", n = 1200 },
+						{ k = "item", id = "yunseul", n = 2 },
+					},
+				},
+				{
 					lv = 120,
 					give = {
-						{ k = "gear", stage = 120 },
-						{ k = "dust", n = 1000 },
+						{ k = "gear", stage = 120, star = 10 },
+						{ k = "dust", n = 1500 },
 						{ k = "item", id = "yunseul", n = 3 },
+						{ k = "item", id = "bm_exp", n = 5 },
+					},
+				},
+				{
+					lv = 130,
+					give = {
+						{ k = "gear", stage = 130, star = 12 },
+						{ k = "dust", n = 2000 },
+						{ k = "item", id = "bm_drop", n = 5 },
 					},
 				},
 				{
 					lv = 140,
 					give = {
-						{ k = "gear", stage = 140 },
-						{ k = "dust", n = 1500 },
+						{ k = "gear", stage = 140, star = 12 },
+						{ k = "dust", n = 2500 },
 						{ k = "item", id = "yunseul", n = 5 },
 					},
 				},
 				{
 					lv = 150,
 					give = {
-						{ k = "dust", n = 3000 },
+						{ k = "dust", n = 5000 },
+						{ k = "item", id = "yunseul", n = 5 },
 						{ k = "mount", id = "mount_deer_ice" },
 						{ k = "title", id = "burnfull" },
 					},
 				},
 			},
 		},
-		collect = {
-			name = "눈꽃 모으기",
-			coin = 30,
-			item = { id = "bm_exp", n = 1 },
-			perWeek = 5,
-			total = 40,
-			every = 5,
-			bonus = 150,
-			last = {
-				{ k = "coin", n = 500 },
-				{ k = "item", id = "yunseul", n = 5 },
-			},
-		},
 		hunt = {
 			name = "눈 치우기",
 			rate = 50,
 			perStep = 200,
-			coin = 80,
+			coin = 150,
+			item = { id = "bm_exp", n = 1 },
 			steps = 5,
 			buffs = {
 				{ at = 5, xp = 5 },
@@ -87238,10 +87350,9 @@ return {
 				{ id = "rift", what = "rift", n = 5, pts = 100, name = "수정 틈 토벌 {n}번" },
 				{ id = "dungeon", what = "dungeon", n = 5, pts = 100, name = "던전 {n}번" },
 				{ id = "boss", what = "boss", n = 1, pts = 100, name = "주간 보스 {n}번" },
-				{ id = "kill1", what = "kill", n = 500, pts = 50, name = "내 레벨의 몬스터 {n}마리" },
+				{ id = "kill1", what = "kill", n = 500, pts = 100, name = "내 레벨의 몬스터 {n}마리" },
 				{ id = "kill2", what = "kill", n = 1000, pts = 50, name = "내 레벨의 몬스터 {n}마리" },
 				{ id = "kill3", what = "kill", n = 2000, pts = 100, name = "내 레벨의 몬스터 {n}마리" },
-				{ id = "collect", what = "collect", n = 5, pts = 50, name = "눈꽃 모으기 {n}번" },
 			},
 			free = {
 				{
@@ -87537,14 +87648,6 @@ return {
 							name = "토벌 「수정 숲의 틈」 끝내기",
 							give = {
 								{ k = "coin", n = 80 },
-							},
-						},
-						{
-							id = "friend",
-							k = "friend",
-							name = "친구 사귀기",
-							give = {
-								{ k = "coin", n = 50 },
 							},
 						},
 					},
@@ -87862,7 +87965,7 @@ return {
 			chapterGot = "장 보상을 받았다",
 			burnName = "달빛 버닝",
 			burnNext = "다음 보상 · Lv.{n}",
-			tabs = { journey = "여정", burn = "버닝", snow = "모으기", shop = "상점", pass = "패스" },
+			tabs = { journey = "여정", burn = "버닝", snow = "치우기", shop = "상점", pass = "패스" },
 			journeyHead = "눈꽃 여정 — 게임을 밟아 가며 받는 보상",
 			journeyHint = "이벤트 동안 한 것만 센다 · 계정에 한 번씩",
 			chapter = "{n}장 「{name}」 · Lv.{range}",
@@ -87872,6 +87975,9 @@ return {
 			missionWait = "아직",
 			journeyTake = "받기",
 			journeyNone = "받을 것이 없다",
+			chapterTake = "장 보상 받기",
+			pickHint = "받을 칸을 누르면 그것만 받는다",
+			pickBad = "받을 수 없는 칸이다",
 			journeyNew = "눈꽃 여정 — 「{name}」 완료! 이벤트 창에서 받기",
 			take = "받기",
 			taken = "완료",
@@ -87883,6 +87989,7 @@ return {
 			potion = "물약 {n}",
 			item = "{name} {n}개",
 			gear = "Lv.{n} 장비 한 벌",
+			gearStar = "Lv.{n} 장비 한 벌 ★{s}",
 			titleGift = "칭호 「{name}」",
 			mount = "탈것 「{name}」",
 			pet = "펫 「{name}」",
@@ -87902,7 +88009,7 @@ return {
 			burnTag = "달빛 버닝",
 			createAsk = {
 				title = "달빛 버닝 캐릭터로 만들까요?",
-				lines = { "레벨이 오를 때마다 1레벨을 더 — Lv.{to}까지", "Lv.30부터 레벨마다 장비 · 달가루 · 탈것 보상", "계정에 하나뿐 · 나중에 바꿀 수 없다" },
+				lines = { "레벨이 오를 때마다 1레벨을 더 — Lv.{to}까지", "Lv.10부터 10레벨마다 강화된 장비 · 달가루 · 쿠폰", "계정에 하나뿐 · 나중에 바꿀 수 없다" },
 				yes = "버닝으로 만들기",
 				no = "그냥 만들기",
 			},
@@ -87912,20 +88019,8 @@ return {
 			burnNot = "버닝 캐릭터로 들어와야 받는다",
 			burnLow = "아직 그 레벨이 아니다",
 			burnUp = "달빛 버닝 +1레벨!",
-			collect = "모으기",
-			collectHead = "눈꽃 모으기",
-			collectLine = "하루 한 번 눈꽃 {n} + 경험치 쿠폰 1",
-			collectWeek = "이번 주 {n}/{max}",
-			collectAll = "모두 {n}/{max}",
-			collectDone = "오늘은 모았다",
-			collectWeekFull = "이번 주는 다 모았다 — 목요일에 다시",
-			collectFull = "눈꽃 모으기를 모두 마쳤다",
-			collectNext = "{n}번째에 덤 눈꽃 {coin}",
-			collectLast = "{n}번째에 눈꽃 {coin} + 윤슬 조각 {m}",
-			collectGot = "눈꽃 +{n}",
-			collectBonus = "덤! 눈꽃 +{n}",
 			huntHead = "눈 치우기",
-			huntLine = "내 레벨의 몬스터 {n}마리마다 눈꽃 {coin}",
+			huntLine = "내 레벨의 몬스터 {n}마리마다 눈꽃 {coin} + 경험치 쿠폰 1",
 			huntCount = "{n}/{max}마리",
 			huntStep = "이번 주 {n}/{max}번",
 			hunt = "치우기",
@@ -87967,6 +88062,9 @@ return {
 			passPts = "{n}/{max}점",
 			passWeek = "이번 주 {n}/{max}점",
 			passMax = "마흔 단계를 모두 올랐다",
+			free = "무료",
+			paid = "프리미엄",
+			passLock = "프리미엄을 사면 받는다",
 			premium = "겨울 패스 프리미엄",
 			premiumLine = "프리미엄 줄의 보상 + 사냥 경험치 +{n}%(이벤트 끝까지)",
 			premiumBuy = "{n} 루나",
@@ -88065,7 +88163,7 @@ return {
 				id = "winter",
 				win = "winter",
 				name = "눈꽃 달밤",
-				line = "달빛 버닝 · 눈꽃 모으기 · 눈꽃 상점 · 겨울 패스",
+				line = "달빛 버닝 · 눈꽃 여정 · 눈꽃 상점 · 겨울 패스",
 				tone = "snow",
 				icon = "etc_snow",
 				art = "pets",
@@ -91326,7 +91424,7 @@ local function haloCount(g): number
 end
 local function drawHalo(ctx, g)
 	local p = g.s.halo or 0
-	if p <= 0 or g.toggle or not HALO then
+	if p <= 0 or g.toggle or not HALO or g.riding then -- (탈것을 탄 동안은 그리지 않는다 — 2026-11-30 · 리퍼 · 살라맨더의 게이지와 같다)
 		return
 	end
 	local n = haloCount(g)
@@ -91375,7 +91473,7 @@ end
 -- 달의 위상의 찬 칸: 몸 둘레를 도는 수정(하나 · 둘) — 「검」에서만 보인다
 local function drawOrbs(ctx, g, front: boolean)
 	local n = g.s.orbs or 0
-	if n <= 0 or not g.toggle then
+	if n <= 0 or not g.toggle or g.riding then -- (탈것을 탄 동안은 그리지 않는다 — 2026-11-30)
 		return
 	end
 	local tone = g.tone
@@ -93783,7 +93881,7 @@ local reaper = {
 	--  채우는 동안 진한 색(d) · 가득하면 흰색 ↔ 밝은 색으로 빠르게 깜빡이고 테두리가 분홍으로 빛난다(사신화를 쓸 수 있다 — 2026-11-09 · 그 전: 사신화 동안과 같은 깜빡임이라 가렸다)
 	--  사신화 동안은 남은 시간만큼(l ↔ n 깜빡인다 — 처음 받은 남은 시간이 가득). 가득은 차수마다(g.s.gaugeMax — 2026-11-09). 게이지를 배운 내 캐릭터에만 보인다
 	draw = function(ctx, g)
-		if g.sk("rp_soul") <= 0 then
+		if g.sk("rp_soul") <= 0 or g.riding then -- (탈것을 탄 동안은 그리지 않는다 — 2026-11-30 사용자 "머리위에 게이지 있는직업들 라이딩타면 왜 게이지만 그대로있냐": 몸은 안장 위로 올라가 작아지는데 게이지만 서 있을 때의 자리에 남았다)
 			return
 		end
 		local x, y = R(g.x) - 9, R(g.y) - Common.GAUGE_UP -- 머리 위(2026-11-25 사용자 "리퍼 사신화나, 살라맨더 게이지들 머리 위로 올리자 무니처럼" — 그 전: 발밑 이름표 아래 Common.gaugeDown)
@@ -95967,7 +96065,7 @@ local salamander = {
 	--  자리 = 머리 위(2026-11-25 사용자 "리퍼 사신화나, 살라맨더 게이지들 머리 위로 올리자 무니처럼" — Common.GAUGE_UP)
 	draw = function(ctx, g)
 		coil(ctx, g, true)
-		if g.sk("sl_heat") <= 0 then
+		if g.sk("sl_heat") <= 0 or g.riding then -- (탈것을 탄 동안은 그리지 않는다 — 2026-11-30 사용자 "머리위에 게이지 있는직업들 라이딩타면 왜 게이지만 그대로있냐": 몸은 안장 위로 올라가 작아지는데 게이지만 서 있을 때의 자리에 남았다)
 			return
 		end
 		local x, y, n = R(g.x) - 9, R(g.y) - Common.GAUGE_UP, steps(g)
@@ -96702,7 +96800,7 @@ local packets = {
 	--  돌려주는 값 { ok, why, reward = { xp, money, dust, all, name }, view = sim/daily.luau의 view }
 	Daily = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any, t.any }, RateLimit = { PerSecond = 4, Burst = 8 } },
 	-- 출석(2026-10-15): "view" = 판 { view, fresh(오늘 처음 들어와 칸이 찼다 — 창을 한 번 띄운다) } · "claim" = 받지 않은 칸을 모두 받는다 { view, got, why }
-	Attend = { Kind = "Function", Direction = "ClientToServer", Args = { t.string }, RateLimit = { PerSecond = 2, Burst = 4 } },
+	Attend = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any }, RateLimit = { PerSecond = 4, Burst = 8 } }, -- 둘째 = 받을 칸(claim — 2026-11-30 골라 받기: 칸을 하나씩 누르므로 빈도를 1초에 둘 → 넷으로)
 	-- 겨울 이벤트 「눈꽃 달밤」(2026-11-24 — sim/winter.luau): "view" · "collect"(눈꽃 모으기) · "hunt"(눈 치우기) · "buy" 물건(눈꽃 상점) · "burn"(지금 캐릭터를 버닝 캐릭터로) ·
 	--  "burnTake"(레벨 달성 보상) · "pass"(겨울 패스의 보상) · "premium"(프리미엄 — 루나) → { ok, msg?, view, cash?, big? }
 	Winter = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any }, RateLimit = { PerSecond = 3, Burst = 6 } },
@@ -97837,8 +97935,10 @@ return Achieve
 end
 MODULES['ReplicatedStorage/shared/lune/sim/attend'] = function(script, game, require, task, os, typeof, Vector2, Random, Color3, UDim2, Enum, Instance, warn, print, workspace, tick)
 -- 출석 보상의 셈 — 계정에 하루 한 칸, 한 달에 28칸(공방 js/lune/design/attend.js — 2026-10-15 · 사용자: "출석보상, 업적 만들어야합니다"; 판 · 수 · 보상은 제 제안).
---  계정의 표 acct.att = { m = 그 판의 달(연*100 + 월 · 한국 시간), n = 찬 칸, got = 받은 칸(앞에서부터), last = 마지막으로 찬 날(날 번호), total = 지금까지 출석한 날 }
---  그날 처음 캐릭터로 들어오면(어느 캐릭터든) 칸이 하나 찬다(checkIn). 「받기」 = 받지 않은 칸을 앞에서부터 모두(claim) — 가방이 차면 거기서 멈춘다.
+--  계정의 표 acct.att = { m = 그 판의 달(연*100 + 월 · 한국 시간), n = 찬 칸, p = 받은 칸 { [칸] = true }, last = 마지막으로 찬 날(날 번호), total = 지금까지 출석한 날 }
+--  그날 처음 캐릭터로 들어오면(어느 캐릭터든) 칸이 하나 찬다(checkIn).
+--  받기 = 찬 칸 가운데 고른 칸 하나만(claim(t, h, 칸) — 2026-11-30 사용자: "출석체크나, 패스나 아이템을 한번에 받는게 아니라 내가 받고싶은것만 눌러서 받을수 있어야해" ·
+--   그 전: 「받기」 한 번에 받지 않은 칸을 앞에서부터 모두 · 저장은 「앞에서 받은 수 got」 하나였다 — 그 기록은 「1 ~ got 칸을 받았다」로 읽는다). 가방이 차면 그 칸은 그대로 남는다.
 --  달이 바뀌면 새 판(받지 않은 칸은 사라진다). 하루 · 달은 한국 시간(세계 표준시 +9)으로 센다 — 일일 의뢰와 같다.
 local D = require(script.Parent.Parent.data["attend.generated"])
 local Gift = require(script.Parent.gift)
@@ -97863,14 +97963,24 @@ function Attend.monthOf(now: number): number
 end
 
 function Attend.new()
-	return { m = 0, n = 0, got = 0, last = -1, total = 0 }
+	return { m = 0, n = 0, p = {}, last = -1, total = 0 }
+end
+
+-- 받은 칸의 목록(작은 것부터)
+local function listOf(p): { number }
+	local out = {}
+	for k in p do
+		table.insert(out, k)
+	end
+	table.sort(out)
+	return out
 end
 
 function Attend.pack(t)
-	return { m = t.m, n = t.n, got = t.got, last = t.last, total = t.total }
+	return { m = t.m, n = t.n, p = listOf(t.p), last = t.last, total = t.total }
 end
 
--- 저장된 것(없거나 꼴이 이상하면 새 판)
+-- 저장된 것(없거나 꼴이 이상하면 새 판). 옛 기록(got = 앞에서 받은 수 — 2026-11-30 전)은 1 ~ got 칸을 받은 것으로 읽는다
 function Attend.unpack(v: any)
 	local t = Attend.new()
 	if typeof(v) ~= "table" then
@@ -97878,7 +97988,18 @@ function Attend.unpack(v: any)
 	end
 	t.m = if whole(v.m, 0, 999912) then v.m else 0
 	t.n = if whole(v.n, 0, D.days) then v.n else 0
-	t.got = if whole(v.got, 0, t.n) then v.got else 0
+	if typeof(v.p) == "table" then
+		for _, k in v.p do
+			if whole(k, 1, t.n) then
+				t.p[k] = true
+			end
+		end
+	end
+	if whole(v.got, 1, t.n) then
+		for k = 1, v.got do
+			t.p[k] = true
+		end
+	end
 	t.last = if whole(v.last, -1, 1e7) then v.last else -1
 	t.total = if whole(v.total, 0, 1e6) then v.total else 0
 	return t
@@ -97892,7 +98013,7 @@ function Attend.checkIn(t, now: number): boolean
 	end
 	local m = Attend.monthOf(now)
 	if t.m ~= m then
-		t.m, t.n, t.got = m, 0, 0
+		t.m, t.n, t.p = m, 0, {}
 	end
 	t.last = day
 	if t.n < D.days then
@@ -97902,28 +98023,41 @@ function Attend.checkIn(t, now: number): boolean
 	return true
 end
 
--- 받을 칸의 수
+-- 그 칸을 받았는가 · 받을 수 있는가(찼고 아직 받지 않았다)
+function Attend.taken(t, k: any): boolean
+	return t.p[k] == true
+end
+function Attend.can(t, k: any): boolean
+	return whole(k, 1, t.n) and t.p[k] ~= true
+end
+
+-- 받을 칸의 수(찼고 아직 받지 않은 칸)
 function Attend.ready(t): number
-	return t.n - t.got
-end
-
--- 받지 않은 칸을 앞에서부터 모두 받는다. 받은 칸의 수와(가방이 차서 멈췄으면) 까닭
-function Attend.claim(t, h): (number, string?)
-	local claimed = 0
-	while t.got < t.n do
-		local ok, why = Gift.give(h, D.rewards[t.got + 1])
-		if not ok then
-			return claimed, why
+	local n = 0
+	for k = 1, t.n do
+		if not t.p[k] then
+			n += 1
 		end
-		t.got += 1
-		claimed += 1
 	end
-	return claimed, nil
+	return n
 end
 
--- 화면에 보내는 것: 그 판의 달(월) · 찬 칸 · 받은 칸 · 오늘 찼는가
+-- 그 칸 하나를 받는다 → 받았는가 · 못 받은 까닭("none" = 받을 수 없는 칸 — 아직 차지 않았거나 이미 받았다 · 그 밖 = 가방이 찼다: Gift.give의 까닭). 못 받으면 그 칸은 그대로 남는다
+function Attend.claim(t, h, k: any): (boolean, string?)
+	if not Attend.can(t, k) then
+		return false, "none"
+	end
+	local ok, why = Gift.give(h, D.rewards[k])
+	if not ok then
+		return false, why or "full"
+	end
+	t.p[k] = true
+	return true, nil
+end
+
+-- 화면에 보내는 것: 그 판의 달(월) · 찬 칸 · 받은 칸의 목록(p) · 받을 칸의 수(ready) · 오늘 찼는가
 function Attend.view(t, now: number)
-	return { month = t.m % 100, n = t.n, got = t.got, days = D.days, today = t.last == Attend.dayOf(now) }
+	return { month = t.m % 100, n = t.n, p = listOf(t.p), ready = Attend.ready(t), days = D.days, today = t.last == Attend.dayOf(now) }
 end
 
 return Attend
@@ -101304,11 +101438,15 @@ function Cash.passAdd(acct, key: string, now: number, n: number?): number
 	end
 	return Pass.add(acct.bm.pass, key, now, n)
 end
--- 달빛 패스의 받을 수 있는 보상을 모두 보관함에 → 받은 보상 수. level = 받는 캐릭터(물약) · live = 지금 놀고 있는 캐릭터의 레벨(주머니 · 상자의 레벨대)
-function Cash.passClaim(acct, now: number, level: number, live: number?): number
+-- 달빛 패스의 그 칸(step)의 보상을 보관함에 → 받은 보상 수(0 = 받을 수 없는 칸 · 1). level = 받는 캐릭터(물약) · live = 지금 놀고 있는 캐릭터의 레벨(주머니 · 상자의 레벨대)
+--  (2026-11-30 골라 받기 — 그 전: 받을 수 있는 것을 모두. step이 없으면 아무것도 받지 않는다 — 한꺼번에 받기는 다시 살 때만: 위 grant의 Pass.claim)
+function Cash.passClaim(acct, now: number, level: number, live: number?, step: any): number
 	local c = acct.bm
+	if step == nil then
+		return 0
+	end
 	local potion = Items.potionFor(level)
-	local gifts = Pass.claim(c.pass, if potion then potion.id else "potion1", Cash.bandOf(Cash.topLevel(acct, live)))
+	local gifts = Pass.claim(c.pass, if potion then potion.id else "potion1", Cash.bandOf(Cash.topLevel(acct, live)), step)
 	for _, g in gifts do
 		addBox(c, g.id, g.n)
 	end
@@ -112004,9 +112142,24 @@ function Pass.itemOf(kind: string, potionId: string, band: number): string
 	return ("bm_%s_%d"):format(kind, band)
 end
 
--- 받을 수 있는 것을 모두 받았다고 적는다 → 줄 아이템 { { id, n } } (보관함에 넣는 것은 부른 쪽 — sim/cash.luau)
-function Pass.claim(ps, potionId: string, band: number)
+-- 그 칸을 받을 수 있는가(연 칸이고 아직 받지 않았다 — 패스가 끝난 뒤에도)
+function Pass.can(ps, step: any): boolean
+	return whole(step, 1, Pass.reached(ps)) and ps.p[step] ~= true
+end
+
+-- 받았다고 적는다 → 줄 아이템 { { id, n } } (보관함에 넣는 것은 부른 쪽 — sim/cash.luau).
+--  step = 그 칸 하나만(2026-11-30 사용자: "출석체크나, 패스나 아이템을 한번에 받는게 아니라 내가 받고싶은것만 눌러서 받을수 있어야해" — 받을 수 없는 칸이면 빈 목록) ·
+--  step이 없으면 받을 수 있는 것을 모두(다시 살 때 — sim/cash.luau: 새 30일로 넘어가기 전에 받지 않은 것을 잃지 않게 보관함으로)
+function Pass.claim(ps, potionId: string, band: number, step: any)
 	local gifts = {}
+	if step ~= nil then
+		if Pass.can(ps, step) then
+			local pd = D.paid[step]
+			ps.p[step] = true
+			table.insert(gifts, { id = Pass.itemOf(pd[1], potionId, band), n = pd[2] })
+		end
+		return gifts
+	end
 	for _, r in Pass.ready(ps) do
 		ps.p[r.step] = true
 		table.insert(gifts, { id = Pass.itemOf(r.kind, potionId, band), n = r.n })
@@ -120648,10 +120801,10 @@ MODULES['ReplicatedStorage/shared/lune/sim/winter'] = function(script, game, req
 --  계정의 표 acct.wn = {
 --    id = 어느 겨울의 것,
 --    burn = 버닝 캐릭터의 번호(acct.chars의 id — 없으면 false) · burnGot = 받은 레벨 달성 보상 { [레벨] = true },
---    col = 눈꽃 모으기 { n = 모은 수 · wk = 주 · w = 그 주에 모은 수 · last = 마지막으로 모은 날 },
+--    (col = 눈꽃 모으기 — 2026-11-30에 뺐다: 사용자 "눈꽃 모으기는 삭제해  눈치우기랑 그 기반으로 사냥버프 충전하는것만 살려". 옛 저장에 남은 col은 읽지 않고 버린다)
 --    hunt = 눈 치우기 { wk = 주 · kills = 그 주에 잡은 수 · got = 그 주에 받은 「치우기」 · all = 이벤트 동안 받은 「치우기」(사냥 버프의 문턱) },
 --    shop = 눈꽃 상점에서 산 수 { [물건] = { k = 그 기간의 이름표 · n = 수 } },
---    pass = 겨울 패스 { wk = 주 · c = 그 주의 미션 수 { daily · rift · dungeon · boss · kill · collect } · wp = 그 주에 얻은 점수 · pts = 모든 점수 · free · paid = 받은 단계 · prem = 프리미엄 }
+--    pass = 겨울 패스 { wk = 주 · c = 그 주의 미션 수 { daily · rift · dungeon · boss · kill · collect } · wp = 그 주에 얻은 점수 · pts = 모든 점수 · free · paid = 앞에서부터 이어 받은 단계의 수 · fx · px = 그 뒤로 띄엄띄엄 받은 단계들(골라 받기 — 2026-11-30) · prem = 프리미엄 }
 --  }
 --  주 = 목요일 0시(한국 시간)에 새로(주간 보스와 같다 — 1970-01-01이 목요일이라 날 번호를 7로 나눈 몫).
 --  화면을 모르는 셈 — 서버(world.luau) · 창(client ui/winterWindow.luau) · 시험이 같이 쓴다.
@@ -120712,7 +120865,7 @@ function Winter.nextWeek(now: number): number
 end
 
 -- ---------- 계정의 표 ----------
-local COUNTS = { "daily", "rift", "dungeon", "boss", "kill", "collect" }
+local COUNTS = { "daily", "rift", "dungeon", "boss", "kill" } -- (collect = 눈꽃 모으기는 2026-11-30에 뺐다)
 Winter.COUNTS = COUNTS
 local STEPS_MAX = D.pass.steps * D.pass.per
 
@@ -120721,10 +120874,9 @@ function Winter.new()
 		id = D.id,
 		burn = false,
 		burnGot = {},
-		col = { n = 0, wk = -1, w = 0, last = -1 },
 		hunt = { wk = -1, kills = 0, got = 0, all = 0 },
 		shop = {},
-		pass = { wk = -1, c = {}, wp = 0, pts = 0, free = 0, paid = 0, prem = false },
+		pass = { wk = -1, c = {}, wp = 0, pts = 0, free = 0, paid = 0, fx = {}, px = {}, prem = false },
 		jr = { done = {}, got = {}, gift = {}, seen = {} }, -- 눈꽃 여정(2026-11-27): 다 한 미션 · 받은 미션 · 받은 장 보상 · 캐릭터마다 이벤트에서 처음 본 { l = 레벨 · j = 차수 · a = 각성기 }
 		snow = 0, -- 마을 눈싸움에서 맞힌 수(2026-11-28 — sim/snowball.luau · 칭호 「눈싸움 대장」)
 		xm = { got = {} }, -- 크리스마스의 받은 선물(2026-11-28 — sim/xmas.luau)
@@ -120753,6 +120905,41 @@ local function idList(set, known): { string }
 	return out
 end
 
+-- 번호의 모음 → 차례대로 늘어놓은 목록
+local function numList(set): { number }
+	local out = {}
+	for k in set do
+		table.insert(out, k)
+	end
+	table.sort(out)
+	return out
+end
+-- 겨울 패스의 골라 받기(2026-11-30 사용자 "한번에 받는게 아니라 내가 받고싶은것만 눌러서 받을수 있어야해"): 줄마다 「앞에서부터 이어 받은 수」(free · paid)와 그 뒤의 띄엄띄엄 받은 단계(fx · px).
+local XSET = { free = "fx", paid = "px" }
+-- 그 줄(free · paid)의 그 단계를 받았나
+function Winter.passGot(t, line: string, k: number): boolean
+	return k <= t.pass[line] or t.pass[XSET[line]][k] == true
+end
+-- 그 단계를 받았다고 적는다(이어진 만큼 앞의 수를 올린다)
+local function passMark(t, line: string, k: number)
+	local ps, x = t.pass, t.pass[XSET[line]]
+	x[k] = true
+	while x[ps[line] + 1] do
+		ps[line] += 1
+		x[ps[line]] = nil
+	end
+end
+-- 그 줄에서 닿았고(step까지) 아직 받지 않은 칸의 수
+local function passLeft(t, line: string, step: number): number
+	local n = step - t.pass[line]
+	for k in t.pass[XSET[line]] do
+		if k <= step then
+			n -= 1
+		end
+	end
+	return math.max(0, n)
+end
+
 function Winter.pack(t)
 	local got = {}
 	for _, r in D.burn.rewards do
@@ -120779,10 +120966,9 @@ function Winter.pack(t)
 		id = t.id,
 		burn = t.burn,
 		burnGot = got,
-		col = { n = t.col.n, wk = t.col.wk, w = t.col.w, last = t.col.last },
 		hunt = { wk = t.hunt.wk, kills = t.hunt.kills, got = t.hunt.got, all = t.hunt.all },
 		shop = shop,
-		pass = { wk = t.pass.wk, c = c, wp = t.pass.wp, pts = t.pass.pts, free = t.pass.free, paid = t.pass.paid, prem = t.pass.prem == true },
+		pass = { wk = t.pass.wk, c = c, wp = t.pass.wp, pts = t.pass.pts, free = t.pass.free, paid = t.pass.paid, fx = numList(t.pass.fx), px = numList(t.pass.px), prem = t.pass.prem == true },
 		jr = { done = idList(t.jr.done, MISSION), got = idList(t.jr.got, MISSION), gift = idList(t.jr.gift, CHAPTER), seen = seen },
 		snow = t.snow or 0, -- 마을 눈싸움에서 맞힌 수(2026-11-28 — sim/snowball.luau)
 		xm = require(script.Parent.xmas).pack(t.xm), -- 크리스마스의 받은 선물(2026-11-28 — sim/xmas.luau)
@@ -120811,13 +120997,6 @@ function Winter.unpack(v: any)
 				end
 			end
 		end
-	end
-	local col = v.col
-	if typeof(col) == "table" then
-		t.col.n = if whole(col.n, 0, D.collect.total) then col.n else 0
-		t.col.wk = if whole(col.wk, -1, 1e7) then col.wk else -1
-		t.col.w = if whole(col.w, 0, D.collect.perWeek) then col.w else 0
-		t.col.last = if whole(col.last, -1, 1e7) then col.last else -1
 	end
 	local hunt = v.hunt
 	if typeof(hunt) == "table" then
@@ -120848,6 +121027,15 @@ function Winter.unpack(v: any)
 		local step = math.floor(t.pass.pts / D.pass.per)
 		t.pass.free = if whole(p.free, 0, step) then p.free else 0
 		t.pass.paid = if whole(p.paid, 0, step) then p.paid else 0
+		for line, key in XSET do -- 띄엄띄엄 받은 단계들(골라 받기 — 2026-11-30 · 그 전의 저장에는 없다)
+			if typeof(p[key]) == "table" then
+				for _, k in p[key] do
+					if whole(k, 1, step) and k > t.pass[line] then
+						passMark(t, line, k)
+					end
+				end
+			end
+		end
 		t.pass.prem = p.prem == true
 	end
 	local jr = v.jr
@@ -120878,12 +121066,9 @@ function Winter.unpack(v: any)
 	return t
 end
 
--- 주가 바뀌었으면 그 주의 수들을 새로(모으기의 그 주 수 · 치우기의 그 주 것 · 패스의 그 주 미션)
+-- 주가 바뀌었으면 그 주의 수들을 새로(치우기의 그 주 것 · 패스의 그 주 미션)
 local function roll(t, now: number)
 	local wk = Winter.weekOf(now)
-	if t.col.wk ~= wk then
-		t.col.wk, t.col.w = wk, 0
-	end
 	if t.hunt.wk ~= wk then
 		t.hunt.wk, t.hunt.kills, t.hunt.got = wk, 0, 0
 	end
@@ -120951,7 +121136,7 @@ function Winter.partText(r): string
 	elseif r.k == "box" then
 		return Format.fill(W[r.id], { n = r.n })
 	elseif r.k == "gear" then
-		return Format.fill(W.gear, { n = r.stage })
+		return if (r.star or 0) > 0 then Format.fill(W.gearStar, { n = r.stage, s = r.star }) else Format.fill(W.gear, { n = r.stage })
 	elseif r.k == "title" then
 		local q = Titles.def(r.id)
 		return Format.fill(W.titleGift, { name = (q and q.name) or r.id })
@@ -121014,8 +121199,12 @@ function Winter.give(acct, h, list, band: number?): (boolean?, string?, { string
 			local id = BOX[r.id] .. tostring(b)
 			items[id] = (items[id] or 0) + r.n
 		elseif r.k == "gear" then
+			-- 이벤트의 장비(달빛 버닝 — 2026-11-30): 별이 붙은 채(r.star) · 교환 불가(nt — Items.bound: 계정마다 공짜로 받는 것이라 경매장에 풀리지 않게 · 강화권으로 올린 장비와 같은 표시)
 			for _, slot in Items.data.KIT.slots do
-				table.insert(gears, Items.make(slot, r.stage, Items.data.NORMAL, h.class))
+				local it = Items.make(slot, r.stage, Items.data.NORMAL, h.class)
+				it.star = r.star or 0
+				it.nt = true
+				table.insert(gears, it)
 			end
 		end
 	end
@@ -121089,8 +121278,10 @@ function Winter.burnReady(t, cid: any, level: number, at: number?): number
 	end
 	return n
 end
--- 레벨 달성 보상을 받는다(낮은 레벨의 것부터 모두 · 가방이 차면 거기서 멈춘다) → 받은 수 · 못 받은 까닭 · 새 칭호들
-function Winter.burnClaim(t, acct, h, cid: any, at: number?, band: number?): (number, string?, { string })
+-- 레벨 달성 보상을 받는다 → 받은 수 · 못 받은 까닭 · 새 칭호들.
+--  lv = 받을 칸의 레벨(골라 받기 — 2026-11-30 사용자 "한번에 받는게 아니라 내가 받고싶은것만 눌러서 받을수 있어야해": 서버는 늘 이것을 준다) ·
+--  lv가 없으면 낮은 레벨의 것부터 모두(가방이 차면 거기서 멈춘다 — 시험이 쓴다 · 화면에는 이 길이 없다)
+function Winter.burnClaim(t, acct, h, cid: any, at: number?, band: number?, lv: number?): (number, string?, { string })
 	at = at or Winter.nowOf(t) -- (관리자의 미리 보기 날짜 — t.shift · 2026-11-24 밤)
 	local titles = {}
 	if not Winter.on(at) then
@@ -121100,7 +121291,7 @@ function Winter.burnClaim(t, acct, h, cid: any, at: number?, band: number?): (nu
 	end
 	local n = 0
 	for _, r in D.burn.rewards do
-		if h.level >= r.lv and not t.burnGot[r.lv] then
+		if (lv == nil or r.lv == lv) and h.level >= r.lv and not t.burnGot[r.lv] then
 			local ok, why, got = Winter.give(acct, h, r.give, band)
 			if not ok then
 				return n, why or "full", titles
@@ -121113,64 +121304,6 @@ function Winter.burnClaim(t, acct, h, cid: any, at: number?, band: number?): (nu
 		end
 	end
 	return n, if n == 0 then "low" else nil, titles
-end
-
--- ---------- ② 눈꽃 모으기 ----------
--- n번째로 모을 때의 보상들
-function Winter.collectGift(n: number)
-	local C = D.collect
-	if n >= C.total then
-		local list = { { k = "coin", n = C.coin }, { k = "item", id = C.item.id, n = C.item.n } }
-		for _, r in C.last do
-			table.insert(list, r)
-		end
-		return list, "last"
-	elseif n % C.every == 0 then
-		return { { k = "coin", n = C.coin + C.bonus }, { k = "item", id = C.item.id, n = C.item.n } }, "bonus"
-	end
-	return { { k = "coin", n = C.coin }, { k = "item", id = C.item.id, n = C.item.n } }, nil
-end
--- 지금 모을 수 있는가 → true / false, 까닭("off" · "all" · "today" · "week")
-function Winter.canCollect(t, at: number?): (boolean, string?)
-	at = at or Winter.nowOf(t) -- (관리자의 미리 보기 날짜 — t.shift · 2026-11-24 밤)
-	local now = at or Winter.clock()
-	if not Winter.on(now) then
-		return false, "off"
-	end
-	roll(t, now)
-	if t.col.n >= D.collect.total then
-		return false, "all"
-	elseif t.col.last == Winter.dayOf(now) then
-		return false, "today"
-	elseif t.col.w >= D.collect.perWeek then
-		return false, "week"
-	end
-	return true
-end
--- 모은다 → 받은 눈꽃(못 모았으면 nil) · 까닭 · 덤의 꼴("bonus" · "last" · nil)
-function Winter.collect(t, acct, h, at: number?, band: number?): (number?, string?, string?)
-	at = at or Winter.nowOf(t) -- (관리자의 미리 보기 날짜 — t.shift · 2026-11-24 밤)
-	local now = at or Winter.clock()
-	local ok, why = Winter.canCollect(t, now)
-	if not ok then
-		return nil, why, nil
-	end
-	local list, kind = Winter.collectGift(t.col.n + 1)
-	local done, bad = Winter.give(acct, h, list, band)
-	if not done then
-		return nil, bad or "full", nil
-	end
-	t.col.n += 1
-	t.col.w += 1
-	t.col.last = Winter.dayOf(now)
-	Winter.count(t, "collect", 1, now)
-	local coin = 0
-	for _, r in list do
-		if r.k == "coin" then
-			coin += r.n
-		end
-	end
-	return coin, nil, kind
 end
 
 -- ---------- ② 눈 치우기 ----------
@@ -121223,7 +121356,11 @@ function Winter.huntClaim(t, acct, h, at: number?, band: number?): (number?, str
 		return nil, if t.hunt.got >= D.hunt.steps then "week" else "none", opened
 	end
 	local coin = k * D.hunt.coin
-	local ok, why = Winter.give(acct, h, { { k = "coin", n = coin } }, band)
+	local list = { { k = "coin", n = coin } }
+	if D.hunt.item then -- 한 번마다 경험치 쿠폰(2026-11-30 — 뺀 눈꽃 모으기가 주던 것을 옮겼다)
+		table.insert(list, { k = "item", id = D.hunt.item.id, n = D.hunt.item.n * k })
+	end
+	local ok, why = Winter.give(acct, h, list, band)
 	if not ok then
 		return nil, why or "full", opened
 	end
@@ -121512,7 +121649,7 @@ function Winter.weekPoints(c): number
 	end
 	return math.min(D.pass.weekCap, sum)
 end
--- 미션의 수를 더한다(what = daily · rift · dungeon · boss · kill · collect) → 이번에 오른 점수
+-- 미션의 수를 더한다(what = daily · rift · dungeon · boss · kill) → 이번에 오른 점수
 function Winter.count(t, what: string, n: number, at: number?): number
 	at = at or Winter.nowOf(t) -- (관리자의 미리 보기 날짜 — t.shift · 2026-11-24 밤)
 	local now = at or Winter.clock()
@@ -121538,10 +121675,11 @@ function Winter.passReady(t, at: number?): (number, number)
 		return 0, 0
 	end
 	local step = Winter.passStep(t)
-	return math.max(0, step - t.pass.free), if t.pass.prem then math.max(0, step - t.pass.paid) else 0
+	return passLeft(t, "free", step), if t.pass.prem then passLeft(t, "paid", step) else 0
 end
--- 받는다(무료 줄 → 프리미엄 줄 · 앞에서부터 모두 · 가방이 차면 거기서 멈춘다) → 받은 칸의 수 · 못 받은 까닭 · 새 칭호들
-function Winter.passClaim(t, acct, h, at: number?, band: number?): (number, string?, { string })
+-- 받는다 → 받은 칸의 수 · 못 받은 까닭("off" · "none" 닿지 않았거나 이미 받았다 · "lock" 프리미엄이 아니다 · "bad" 없는 칸 · 가방) · 새 칭호들.
+--  pick = { line = "free" | "paid", step = 단계 }(골라 받기 — 2026-11-30: 서버는 늘 이것을 준다) · 없으면 무료 줄 → 프리미엄 줄을 앞에서부터 모두(시험이 쓴다 · 화면에는 이 길이 없다)
+function Winter.passClaim(t, acct, h, at: number?, band: number?, pick: any): (number, string?, { string })
 	at = at or Winter.nowOf(t) -- (관리자의 미리 보기 날짜 — t.shift · 2026-11-24 밤)
 	local titles = {}
 	if not Winter.on(at) then
@@ -121549,17 +121687,37 @@ function Winter.passClaim(t, acct, h, at: number?, band: number?): (number, stri
 	end
 	local step = Winter.passStep(t)
 	local n = 0
+	local function take(line: string, k: number): (boolean, string?)
+		local ok, why, got = Winter.give(acct, h, D.pass[line][k], band)
+		if not ok then
+			return false, why or "full"
+		end
+		passMark(t, line, k)
+		n += 1
+		for _, id in got or {} do
+			table.insert(titles, id)
+		end
+		return true
+	end
+	if pick ~= nil then
+		if typeof(pick) ~= "table" or not XSET[pick.line] or not whole(pick.step, 1, D.pass.steps) then
+			return 0, "bad", titles
+		elseif pick.line == "paid" and not t.pass.prem then
+			return 0, "lock", titles
+		elseif pick.step > step or Winter.passGot(t, pick.line, pick.step) then
+			return 0, "none", titles
+		end
+		local ok, why = take(pick.line, pick.step)
+		return n, if ok then nil else why, titles
+	end
 	for _, line in { "free", "paid" } do
 		if line == "free" or t.pass.prem then
-			while t.pass[line] < step do
-				local ok, why, got = Winter.give(acct, h, D.pass[line][t.pass[line] + 1], band)
-				if not ok then
-					return n, why or "full", titles
-				end
-				t.pass[line] += 1
-				n += 1
-				for _, id in got or {} do
-					table.insert(titles, id)
+			for k = 1, step do
+				if not Winter.passGot(t, line, k) then
+					local ok, why = take(line, k)
+					if not ok then
+						return n, why, titles
+					end
 				end
 			end
 		end
@@ -121591,7 +121749,7 @@ local function fits(m, k: string, id: any, mode: any, from: number?, to: number?
 	elseif k == "boss" then
 		return id == m.id2 and (m.mode == nil or m.mode == mode)
 	end
-	return true -- daily · friend · guild · awaken
+	return true -- daily · guild · awaken
 end
 
 -- 한 일을 적는다 → 새로 다 한 미션들(알림에 쓴다)
@@ -121614,7 +121772,7 @@ end
 
 -- 10초마다(서버): 지금 캐릭터의 레벨 · 차수 · 각성기 · 친구 · 길드 · 있는 지역을 본다 → 새로 다 한 미션들
 --  레벨 · 차수 · 각성기는 「이벤트 동안 오른 것」만 — 이벤트에서 그 캐릭터를 처음 본 때의 것(seen)에서 오른 것(높은 캐릭터로 들어오기만 해서는 채워지지 않는다)
---  info = { level · job · awaken(배웠나) · friends(친구 수) · guild(들었나) · region(지금 맵의 지역) }
+--  info = { level · job · awaken(배웠나) · guild(들었나) · region(지금 맵의 지역) } — (친구 수는 2026-11-30에 뺐다: 사용자 "친구사귀기는 삭제해 친구 못사귈수도있잖아")
 function Winter.journeyTick(t, cid: any, info, at: number?): { any }
 	local out = {}
 	at = at or Winter.nowOf(t)
@@ -121639,9 +121797,6 @@ function Winter.journeyTick(t, cid: any, info, at: number?): { any }
 	end
 	if info.awaken and not seen.a then
 		add(Winter.journeyMark(t, "awaken", nil, nil, nil, nil, at))
-	end
-	if (info.friends or 0) > 0 then
-		add(Winter.journeyMark(t, "friend", nil, nil, nil, nil, at))
 	end
 	if info.guild then
 		add(Winter.journeyMark(t, "guild", nil, nil, nil, nil, at))
@@ -121686,8 +121841,10 @@ function Winter.journeyReady(t, at: number?): number
 	return n
 end
 
--- 받는다(장의 차례 · 미션의 차례로 받을 수 있는 것을 모두 · 가방이 차면 거기서 멈춘다) → 받은 수 · 못 받은 까닭 · 새 칭호들
-function Winter.journeyClaim(t, acct, h, at: number?, band: number?): (number, string?, { string })
+-- 받는다 → 받은 수 · 못 받은 까닭("off" · "none" · "bad" 없는 것 · 가방) · 새 칭호들.
+--  pick = "m:<미션>" 그 미션 하나 · "c:<장>" 그 장의 보상(골라 받기 — 2026-11-30: 서버는 늘 이것을 준다) ·
+--  없으면 장의 차례 · 미션의 차례로 받을 수 있는 것을 모두(가방이 차면 거기서 멈춘다 — 시험이 쓴다 · 화면에는 이 길이 없다)
+function Winter.journeyClaim(t, acct, h, at: number?, band: number?, pick: any): (number, string?, { string })
 	at = at or Winter.nowOf(t)
 	local titles = {}
 	if not Winter.on(at) then
@@ -121704,6 +121861,32 @@ function Winter.journeyClaim(t, acct, h, at: number?, band: number?): (number, s
 			table.insert(titles, id)
 		end
 		return true
+	end
+	if pick ~= nil then
+		local kind, id = nil, nil
+		if typeof(pick) == "string" and #pick <= 40 then
+			kind, id = string.match(pick, "^([mc]):(.+)$")
+		end
+		if kind == "m" and MISSION[id] then
+			if not t.jr.done[id] or t.jr.got[id] then
+				return 0, "none", titles
+			end
+			local ok, why = take(MISSION[id].m.give)
+			if ok then
+				t.jr.got[id] = true
+			end
+			return n, if ok then nil else why, titles
+		elseif kind == "c" and CHAPTER[id] then
+			if t.jr.gift[id] or not chapterAll(t, CHAPTER[id]) then
+				return 0, "none", titles
+			end
+			local ok, why = take(CHAPTER[id].give)
+			if ok then
+				t.jr.gift[id] = true
+			end
+			return n, if ok then nil else why, titles
+		end
+		return 0, "bad", titles
 	end
 	for _, ch in JOURNEY.chapters do
 		for _, m in ch.missions do
@@ -121727,7 +121910,7 @@ function Winter.journeyClaim(t, acct, h, at: number?, band: number?): (number, s
 end
 
 -- ---------- 화면에 보내는 것 ----------
--- 받을 것의 수(메뉴 · 배너의 노란 점): 모으기 1 + 치우기 + 패스 + 버닝(cid · level = 지금 캐릭터)
+-- 받을 것의 수(메뉴 · 배너의 노란 점): 치우기 + 패스 + 버닝(cid · level = 지금 캐릭터) + 여정
 function Winter.ready(t, cid: any, level: number?, at: number?): number
 	at = at or Winter.nowOf(t) -- (관리자의 미리 보기 날짜 — t.shift · 2026-11-24 밤)
 	local now = at or Winter.clock()
@@ -121735,7 +121918,7 @@ function Winter.ready(t, cid: any, level: number?, at: number?): number
 		return 0
 	end
 	local free, paid = Winter.passReady(t, now)
-	return (if Winter.canCollect(t, now) then 1 else 0) + Winter.huntReady(t, now) + free + paid + Winter.burnReady(t, cid, level or 1, now) + Winter.journeyReady(t, now)
+	return Winter.huntReady(t, now) + free + paid + Winter.burnReady(t, cid, level or 1, now) + Winter.journeyReady(t, now)
 end
 
 function Winter.view(t, acct, cid: any, at: number?)
@@ -121773,7 +121956,6 @@ function Winter.view(t, acct, cid: any, at: number?)
 	for _, k in COUNTS do
 		c[k] = t.pass.c[k] or 0
 	end
-	local canCol, colWhy = Winter.canCollect(t, now)
 	return {
 		on = on,
 		name = name,
@@ -121782,10 +121964,9 @@ function Winter.view(t, acct, cid: any, at: number?)
 		burnName = burnName,
 		burnLv = burnLv,
 		burnGot = got,
-		col = { n = t.col.n, w = t.col.w, can = canCol, why = colWhy },
 		hunt = { kills = t.hunt.kills, got = t.hunt.got, all = t.hunt.all, ready = Winter.huntReady(t, now) },
 		shop = shop,
-		pass = { c = c, wp = t.pass.wp, pts = t.pass.pts, step = Winter.passStep(t), free = t.pass.free, paid = t.pass.paid, prem = t.pass.prem },
+		pass = { c = c, wp = t.pass.wp, pts = t.pass.pts, step = Winter.passStep(t), free = t.pass.free, paid = t.pass.paid, freeX = numList(t.pass.fx), paidX = numList(t.pass.px), prem = t.pass.prem }, -- (freeX · paidX = 띄엄띄엄 받은 단계 — 골라 받기 2026-11-30)
 		jr = { done = idList(t.jr.done, MISSION), got = idList(t.jr.got, MISSION), gift = idList(t.jr.gift, CHAPTER), ready = Winter.journeyReady(t, now) }, -- 눈꽃 여정(2026-11-27)
 		next = Winter.nextWeek(now),
 		left = math.max(0, Winter.END - now), -- 끝나는 날까지 남은 초(창의 그림 띠 「D-n」 — 2026-11-28 · 관리자의 미리 보기 날짜를 따른다)
@@ -123725,7 +123906,10 @@ function L.touchK(scale: number, spots): number
 end
 -- 단추 t의 자리(게임 도트 — x, y, w, h) · viewW · viewH = 게임 화면(384x216)
 function L.touchRect(t, k: number, viewW: number, viewH: number): (number, number, number, number)
-	local x = if t.x + t.w / 2 < viewW / 2 then t.x * k else viewW - (viewW - t.x) * k
+	-- t.side = 붙을 쪽을 못 박는다("left" · "right" — 2026-11-30 사용자 "버튼 넘길수있는 1/3 버튼이 가운데 생기는버그가 있어, 패드류 에서 생기는거같은데": 「페이지」 단추는 가운데 줄 바로 왼쪽(가운데 190 < 192)이라
+	--  큰 화면에서 혼자 왼쪽 구석으로 모여, 오른쪽 구석으로 모인 스킬 칸의 무리에서 떨어져 화면 가운데에 남았다 — touch.luau가 스킬 칸의 쪽을 넣어 준다)
+	local left = if t.side then t.side == "left" else t.x + t.w / 2 < viewW / 2
+	local x = if left then t.x * k else viewW - (viewW - t.x) * k
 	local y = if t.y + t.h / 2 < viewH / 4 then t.y * k else viewH - (viewH - t.y) * k -- 위 구석에는 화면 위 4분의 1의 것(메뉴)만 — 스킬 칸의 무리가 위아래로 갈라지지 않게
 	return x, y, t.w * k, t.h * k
 end
@@ -129969,6 +130153,7 @@ local lune = ReplicatedStorage.shared.lune
 local Sim = require(lune.sim.guild)
 local Rank = require(lune.sim.rank)
 local Account = require(lune.sim.account)
+local Hero = require(lune.sim.hero)
 local Store = require(script.Parent.store)
 
 local RULE, WHY, WORDS = Sim.RULE, Sim.DATA.why, Sim.DATA.words
@@ -130011,8 +130196,150 @@ end
 local function cardOf(s)
 	return Sim.card(s.name, s.hero.class, s.hero.level)
 end
+-- ---------- 길드 찾기의 목록(2026-11-30 — 디스코드 「길드 추천」의 의견: "추천 길드같은 시스템을 만들어서 어떤 이름의 길드들이 있는지 더 많이 알 수 있게" → 사용자 "이 스크린샷 의견 반영해주고") ----------
+--  장부의 문서 하나(DIR_KEY)에 길드마다 한 줄 [길드 번호] = { n 이름 · c 길드원 수 · m 길드장의 이름 · at 마지막으로 적은 때 }. 서버를 넘어 모든 길드가 한 문서에 모인다.
+--  적는 때 = 이 서버가 그 길드의 문서를 읽거나 쓴 뒤(remember)에 그 줄이 다를 때만(이름 · 수 · 길드장이 바뀌었거나 keep초가 지났다) — 길드가 생기고 · 사람이 들고 나고 · 해체될 때 저절로 맞는다.
+--  이 기능 전에 만든 길드는 길드원이 한 번 접속하면(문서를 읽는다) 목록에 든다. live초 동안 아무도 보지 않은 길드(쉬는 길드)는 목록에 내지 않는다.
+--  읽는 것은 cache초에 한 번(서버가 기억해 두고 여러 사람에게 같은 것을 준다) · 쓰는 것은 길드마다 한 번에 하나(dirBusy). 수 = 공방 ui.js GUILD.rule.dir [제가 정한 것]
+local DIR_KEY = "dir_1"
+local DIR = RULE.dir or { cache = 60, keep = 604800, live = 1209600, show = 20, shuffle = 300 }
+local dir = { at = -1e9, list = nil :: any } -- list = 마지막으로 읽은 목록(nil = 아직 읽지 않았다)
+local dirBusy = {}
+local function dirClean(v)
+	local out = {}
+	if typeof(v) == "table" and typeof(v.list) == "table" then
+		for gid, e in v.list do
+			if typeof(gid) == "string" and #gid <= 40 and typeof(e) == "table" and typeof(e.n) == "string" and #e.n <= 48 and typeof(e.c) == "number" and typeof(e.at) == "number" then
+				out[gid] = { n = e.n, c = e.c, m = if typeof(e.m) == "string" then e.m else "", at = e.at }
+			end
+		end
+	end
+	return out
+end
+local function dirLoad(fresh: boolean?)
+	if dir.list and not fresh and os.clock() - dir.at < DIR.cache then
+		return dir.list
+	end
+	local ok, v = read(DIR_KEY, fresh)
+	if ok then
+		dir.list, dir.at = dirClean(v), os.clock()
+	end
+	return dir.list -- (못 읽었으면 있던 것 · 없으면 nil)
+end
+local function dirSame(e, want, at: number): boolean
+	return e ~= nil and e.n == want.n and e.c == want.c and e.m == want.m and at - e.at < DIR.keep
+end
+-- 그 길드의 줄을 맞춘다(doc = 지금의 문서 · nil이면 그 길드는 없다 = 줄을 지운다). 기다리지 않는다(따로 돈다)
+local function dirNote(id: string, doc)
+	if not hooks or dirBusy[id] then
+		return
+	end
+	local want = nil
+	if doc then
+		local m = doc.members[doc.master]
+		want = { n = doc.name, c = Sim.count(doc), m = if m then m.n else "" }
+	end
+	local at = now()
+	if dir.list then
+		local e = dir.list[id]
+		if (want == nil and e == nil) or (want ~= nil and dirSame(e, want, at)) then
+			return -- 그대로다
+		end
+	end
+	dirBusy[id] = true
+	task.spawn(function()
+		pcall(function()
+			local list = dirLoad()
+			if list then
+				local e = list[id]
+				if (want == nil and e == nil) or (want ~= nil and dirSame(e, want, at)) then
+					return
+				end
+			end
+			local wrote = update(DIR_KEY, function(old)
+				local d = dirClean(old)
+				if want == nil then
+					if not d[id] then
+						return nil, true
+					end
+					d[id] = nil
+				else
+					if dirSame(d[id], want, at) then
+						return nil, true
+					end
+					d[id] = { n = want.n, c = want.c, m = want.m, at = at }
+				end
+				-- 아주 오래 아무도 보지 않은 줄(live의 네 배 — 56일)은 이참에 지운다(문서가 끝없이 자라지 않게 · 길드원이 돌아오면 다시 적힌다 — 제가 정한 것)
+				for gid, e in d do
+					if at - e.at > DIR.live * 4 then
+						d[gid] = nil
+					end
+				end
+				return { v = 1, list = d }, true
+			end)
+			if wrote then
+				dir.list = dir.list or {}
+				dir.list[id] = if want then { n = want.n, c = want.c, m = want.m, at = at } else nil
+			end
+		end)
+		dirBusy[id] = nil
+	end)
+end
+-- 글의 한 토막이 그 이름에 들었는가(대소문자를 가리지 않는다)
+local function nameHas(name: string, low: string): boolean
+	return string.find(Account.nameKey(name), low, 1, true) ~= nil
+end
+-- 줄을 섞는 수(같은 사람 · 같은 때에는 같은 차례 — 볼 때마다 줄이 뛰지 않게)
+local function mixOf(gid: string, seed: number): number
+	local h = seed % 2147483647
+	for i = 1, #gid do
+		h = (h * 31 + string.byte(gid, i)) % 2147483647
+	end
+	return (h * 1103515245 + 12345) % 2147483647
+end
+-- 길드가 없는 사람에게 보여 주는 길드들: { rows = { { gid, name, n, max, rank(길드 보스 순위 — 없으면 false) } … }, found = 찾는 중인가(이름의 토막) }
+--  차례 = 자리가 남은 길드 먼저 → 그 안에서는 섞는다(사람마다 · shuffle초마다 다르게 — 늘 같은 큰 길드만 위에 뜨지 않게). show줄까지
+local function listFor(s)
+	local list = dirLoad()
+	if not list then
+		return nil
+	end
+	local rank = {}
+	if Guild.rankMap then
+		local ok, map = pcall(Guild.rankMap)
+		if ok and typeof(map) == "table" then
+			rank = map
+		end
+	end
+	local at, q = now(), s.gquery
+	local seed = s.player.UserId + math.floor(at / DIR.shuffle)
+	local rows = {}
+	for gid, e in list do
+		if at - e.at <= DIR.live and e.c >= 1 and (not q or nameHas(e.n, q)) then
+			table.insert(rows, { gid = gid, name = e.n, n = e.c, max = RULE.max, rank = rank[gid] or false, mix = mixOf(gid, seed) })
+		end
+	end
+	table.sort(rows, function(a, c)
+		local fa, fc = a.n >= a.max, c.n >= c.max
+		if fa ~= fc then
+			return fc -- 자리가 남은 길드가 먼저
+		elseif a.mix ~= c.mix then
+			return a.mix < c.mix
+		end
+		return a.gid < c.gid
+	end)
+	while #rows > DIR.show do
+		table.remove(rows)
+	end
+	for _, r in rows do
+		r.mix = nil
+	end
+	return { rows = rows, found = q ~= nil }
+end
+
 local function remember(id: string, doc)
 	cache[id] = { doc = Sim.clean(doc) or false, at = os.clock() }
+	dirNote(id, cache[id].doc or nil) -- 길드 찾기의 목록에 이 길드의 줄을 맞춘다(바뀐 것이 있을 때만 적는다 — 2026-11-30)
 end
 -- 길드의 문서(없으면 nil). 돌려주는 것: 읽었는가, 문서
 local function fetch(id: string, fresh: boolean?): (boolean, any)
@@ -130056,7 +130383,8 @@ local function cleanApps(old)
 	if typeof(old) == "table" and typeof(old.list) == "table" then
 		for k, v in old.list do
 			if typeof(k) == "string" and #k <= 40 and typeof(v) == "table" and typeof(v.u) == "number" and typeof(v.n) == "string" and typeof(v.at) == "number" then
-				out.list[k] = { u = v.u, n = v.n, c = if typeof(v.c) == "string" then v.c else "axion", l = if typeof(v.l) == "number" then v.l else 1, at = v.at }
+				-- p = 신청할 때의 전투력(2026-11-30 신청자 프로필 — 그 전의 신청에는 없다: nil 그대로)
+				out.list[k] = { u = v.u, n = v.n, c = if typeof(v.c) == "string" then v.c else "axion", l = if typeof(v.l) == "number" then v.l else 1, p = if typeof(v.p) == "number" and v.p >= 0 then math.floor(v.p) else nil, at = v.at }
 			end
 		end
 	end
@@ -130219,6 +130547,9 @@ local function viewOf(s, fresh: boolean?)
 		out.apply = if h.gapply then { gid = h.gapply.g, name = h.gapply.n } else false -- 가입 신청 중인 길드(2026-11-25)
 		out.found = s.gfound or false -- 찾은 길드의 카드
 		out.checked = s.gchecked or false -- 중복 확인을 통과한 이름(「길드 만들기」는 이 이름일 때만)
+		-- 추천 길드 · 찾은 길드의 줄(2026-11-30 — 위 listFor): 못 읽었으면 false(창은 목록을 그리지 않는다)
+		local listed, rows = pcall(listFor, s)
+		out.list = if listed and rows then rows else false
 	end
 	-- 받은 가입 신청(2026-11-25 — 초대할 수 있는 직위에게만): 오래된 것부터
 	if out.guild and out.guild.can.invite then
@@ -130228,7 +130559,7 @@ local function viewOf(s, fresh: boolean?)
 			local a = cleanApps(v)
 			for k, e in a.list do
 				if now() - e.at <= (RULE.applyLife or 604800) then
-					table.insert(apps, { key = k, name = e.n, class = e.c, level = e.l, at = e.at })
+					table.insert(apps, { key = k, name = e.n, class = e.c, level = e.l, power = e.p or false, at = e.at }) -- power = 신청할 때의 전투력(2026-11-30 — 그 전의 신청에는 없다: false)
 				end
 			end
 		end
@@ -130657,11 +130988,16 @@ local function checkName(s, name: any)
 	s.gchecked = name
 	return true, WORDS.nameFree
 end
--- 길드 찾기: 이름 그대로(대소문자는 가리지 않는다) → 그 길드의 카드
+-- 길드 찾기: 이름 그대로(대소문자는 가리지 않는다) → 그 길드의 카드.
+--  2026-11-30(디스코드 「길드 추천」의 의견): 이름의 한 토막만 적어도 된다 — 그 토막이 든 길드들이 목록에 뜬다(s.gquery · 위 listFor) · 딱 맞는 이름이 있으면 카드도(길드 보스 순위 rank를 함께) ·
+--  빈 글로 찾으면 찾기를 거두고 추천 길드로 돌아간다. 카드도 없고 토막이 든 길드도 없으면 「그런 이름의 길드가 없다」
 local function find(s, name: any)
-	s.gfound = nil
+	s.gfound, s.gquery = nil, nil
+	if name == "" then
+		return true, nil
+	end
 	local low = lowerName(name)
-	if not low or name == "" then
+	if not low or low == "" then
 		return false, WHY.notFound
 	elseif tooSoon(s) then
 		return false, WHY.busy
@@ -130669,17 +131005,37 @@ local function find(s, name: any)
 	local ok, v = read("n_" .. low, true)
 	if not ok then
 		return false, WHY.fail
-	elseif typeof(v) ~= "table" or typeof(v.g) ~= "string" then
+	end
+	if typeof(v) == "table" and typeof(v.g) == "string" then
+		local got, doc = fetch(v.g, true)
+		if not got then
+			return false, WHY.fail
+		elseif doc then
+			local m = doc.members[doc.master]
+			local rank = false
+			if Guild.rankMap then
+				local ran, map = pcall(Guild.rankMap)
+				rank = (ran and typeof(map) == "table" and map[doc.id]) or false
+			end
+			s.gfound = { gid = doc.id, name = doc.name, master = if m then m.n else "", n = Sim.count(doc), max = RULE.max, notice = doc.notice or "", rank = rank }
+		end
+	end
+	-- 토막이 든 길드들(목록에서)
+	local some = false
+	local list = dirLoad()
+	if list then
+		local at = now()
+		for _, e in list do
+			if at - e.at <= DIR.live and nameHas(e.n, low) then
+				some = true
+				break
+			end
+		end
+	end
+	if not s.gfound and not some then
 		return false, WHY.notFound
 	end
-	local got, doc = fetch(v.g, true)
-	if not got then
-		return false, WHY.fail
-	elseif not doc then
-		return false, WHY.notFound
-	end
-	local m = doc.members[doc.master]
-	s.gfound = { gid = doc.id, name = doc.name, master = if m then m.n else "", n = Sim.count(doc), max = RULE.max, notice = doc.notice or "" }
+	s.gquery = low
 	return true, nil
 end
 local function apply(s, gid: any)
@@ -130706,6 +131062,8 @@ local function apply(s, gid: any)
 		return false, WHY.full
 	end
 	local key, card, at = keyOf(s), cardOf(s), now()
+	local pok, pv = pcall(Hero.power, h) -- 신청할 때의 전투력(버프는 빼고 — 랭킹과 같은 셈)
+	local power = if pok and typeof(pv) == "number" then math.max(0, math.floor(pv)) else 0
 	local wrote, done, why = update("a_" .. gid, function(old)
 		local a = liveApps(cleanApps(old), at)
 		local n = 0
@@ -130715,7 +131073,7 @@ local function apply(s, gid: any)
 		if not a.list[key] and n >= (RULE.applyMax or 30) then
 			return nil, false, WHY.appsFull
 		end
-		a.list[key] = { u = s.player.UserId, n = card.n, c = card.c, l = card.l, at = at }
+		a.list[key] = { u = s.player.UserId, n = card.n, c = card.c, l = card.l, p = power, at = at } -- p = 전투력(받는 쪽이 직업 · 레벨과 함께 본다 — 2026-11-30)
 		return a, true
 	end)
 	if not wrote then
@@ -131054,10 +131412,17 @@ Guild.raw = {
 	hooks = function()
 		return hooks
 	end,
+	-- (시험이 쓴다) 길드 찾기의 목록을 다음에 다시 읽게 한다 · 목록의 열쇠
+	dirDrop = function()
+		dir.list, dir.at = nil, -1e9
+	end,
+	dirKey = DIR_KEY,
 }
 
 -- (시험이 쓴다) 기억해 둔 것을 비운다
 function Guild.reset()
+	dir.list, dir.at = nil, -1e9
+	table.clear(dirBusy)
 	table.clear(cache)
 	table.clear(asks)
 	table.clear(mem)
@@ -131510,6 +131875,27 @@ function War.finish(s, total: number): number
 	end) -- (the player may have left · the number with commas, not 만 · 억: the server always writes Korean and an English screen cannot translate those units)
 	return dps
 end
+
+-- 길드 찾기의 줄 · 찾은 길드의 카드에 적는 길드 보스 순위(2026-11-30 — 디스코드 「길드 추천」의 의견: "길드도 검색했을때 길드원 수나 보스전 랭킹 순위같은거 뜨면"):
+--  [길드 번호] = 순위 — 이번 주의 판에서 점수가 있는 길드의 차례(아직 기록한 길드가 없으면 지난주의 판 · 위 War.rankRows와 같은 규칙). 판은 boardOf가 refresh초 기억한다(따로 읽지 않는다)
+function War.rankMap()
+	local function of(week: number)
+		local out, n = {}, 0
+		for _, r in boardOf(week, D.rank.show) or {} do
+			if r.score > 0 then
+				n += 1
+				out[r.key] = n
+			end
+		end
+		return out, n
+	end
+	local map, n = of(weekNow())
+	if n == 0 then
+		map = of(weekNow() - 1)
+	end
+	return map
+end
+Guild.rankMap = War.rankMap -- (modules/guild.luau가 부른다 — 그쪽은 이 모듈을 부르지 못한다: 서로 물린다)
 
 function War.start(h)
 	hooks = h
@@ -137200,7 +137586,7 @@ local function onPetPick(player, dropId: number, slot: any)
 		return
 	end
 	local q = Cash.PET[petId]
-	local suck = q and not q.free and (q.suck or PETRULE.suck) -- 로벅스 펫 · 상자 펫은 빨아들인다(2026-10-22) · 드문 상자 펫은 제 것(맵 전체 — 2026-11-07 ride.js의 suck)
+	local suck = q and (not q.free or q.vac == true) and (q.suck or PETRULE.suck) -- (vac = 팔지 않는 펫이지만 빨아들인다: 겨울 패스 프리미엄의 펫 — 2026-11-30) -- 로벅스 펫 · 상자 펫은 빨아들인다(2026-10-22) · 드문 상자 펫은 제 것(맵 전체 — 2026-11-07 ride.js의 suck)
 	local every = if suck then suck.every else PETRULE.every
 	s.petT[k] = World.now + every * 0.8 -- 화면이 every초마다 보낸다(조금 일찍 와도 받는다 — 프레임의 어긋남)
 	pickupDrop(s, dropId, if suck and suck.reach then suck.reach else PETRULE.reach + PETRULE.slack) -- 로벅스 펫은 더 먼 것까지(10-22 「범위 더크게」)
@@ -137886,8 +138272,10 @@ local function achCheck(s)
 	end
 end
 
--- 출석: "view" = 판(오늘 처음 들어와 칸이 찼으면 fresh — 화면이 창을 한 번 띄운다) · "claim" = 받지 않은 칸을 앞에서부터 모두
-local function onAttend(player, action: string)
+-- 출석: "view" = 판(오늘 처음 들어와 칸이 찼으면 fresh — 화면이 창을 한 번 띄운다) · "claim", 칸 = 그 칸 하나만 받는다
+--  (2026-11-30 사용자: "출석체크나, 패스나 아이템을 한번에 받는게 아니라 내가 받고싶은것만 눌러서 받을수 있어야해" — 그 전: 받지 않은 칸을 앞에서부터 모두).
+--  돌려주는 것 { view, got = 받은 칸 수(0 · 1), why = 못 받은 까닭("none" = 받을 수 없는 칸 · 그 밖 = 가방이 찼다) }
+local function onAttend(player, action: string, k: any)
 	local s = sessions[player]
 	if not s or not s.hero or not s.acct then
 		return nil
@@ -137895,12 +138283,12 @@ local function onAttend(player, action: string)
 	local now = os.time()
 	local att = s.acct.att
 	if action == "claim" then
-		local got, why = Attend.claim(att, s.hero)
-		if got > 0 then
+		local ok, why = Attend.claim(att, s.hero, k)
+		if ok then
 			s.dirty = true
 			sendBag(s) -- 가방 · 달돈 · 달가루 · 메뉴의 점
 		end
-		return { view = Attend.view(att, now), got = got, why = why }
+		return { view = Attend.view(att, now), got = if ok then 1 else 0, why = why }
 	end
 	local fresh = s.attFresh == true
 	s.attFresh = nil
@@ -140809,8 +141197,7 @@ function World.stepSession(s, dt: number)
 					level = h.level,
 					job = h.job,
 					awaken = awakeId ~= nil and (h.skills[awakeId] or 0) >= 1,
-					friends = require(lune.sim.friend).count(h.friends or {}),
-					guild = h.guild ~= nil,
+					guild = h.guild ~= nil, -- (친구 수는 2026-11-30에 뺐다 — 여정의 「친구 사귀기」 미션 삭제)
 					region = sc and sc.region,
 				}))
 			end
@@ -141450,11 +141837,11 @@ local function onCash(player, a: any, b: any)
 		view.ok, view.why, view.riding = ok == true, why, s.riding == true
 		return view
 	elseif a == "pass" then
-		-- 달빛 패스: 받을 수 있는 보상을 모두 보관함에(물약은 이 캐릭터의 레벨의 것)
+		-- 달빛 패스: 고른 칸(b)의 보상 하나를 보관함에(물약은 이 캐릭터의 레벨의 것) — 2026-11-30 골라 받기(그 전: 받을 수 있는 보상을 모두)
 		if not s.hero then
 			return { ok = false, why = "캐릭터로 들어간 뒤에 받는다" }
 		end
-		local got = Cash.passClaim(s.acct, now, s.hero.level, s.hero.level)
+		local got = Cash.passClaim(s.acct, now, s.hero.level, s.hero.level, b)
 		if got > 0 then
 			s.dirty = true
 			saveSoon(s)
@@ -141918,15 +142305,9 @@ function World.start()
 		local function why(code: string?): string
 			return if code == "off" or code == nil then WW.off else if code == Bag.FULL or code == "full" then WW.full else code
 		end
-		if action == "collect" then
-			local coin, bad, kind = Winter.collect(wn, s.acct, h, now, band)
-			if coin then
-				ok, msg = true, Format.fill(if kind then WW.collectBonus else WW.collectGot, { n = coin })
-				Analytics.custom(s, "WinterCollect", coin, tostring(wn.col.n))
-			else
-				msg = if bad == "today" then WW.collectDone elseif bad == "week" then WW.collectWeekFull elseif bad == "all" then WW.collectFull else why(bad)
-			end
-		elseif action == "hunt" then
+		-- (「collect」 = 눈꽃 모으기는 2026-11-30에 뺐다 — 사용자 "눈꽃 모으기는 삭제해  눈치우기랑 그 기반으로 사냥버프 충전하는것만 살려")
+		-- 골라 받기(2026-11-30 사용자 "한번에 받는게 아니라 내가 받고싶은것만 눌러서 받을수 있어야해"): 버닝 · 여정 · 패스의 받기는 a = 받을 칸(없거나 꼴이 다르면 받지 않는다 — 모두 받는 길은 없다)
+		if action == "hunt" then
 			local coin, bad, opened = Winter.huntClaim(wn, s.acct, h, now, band)
 			if coin then
 				ok, msg = true, Format.fill(WW.huntGot, { n = coin })
@@ -141952,24 +142333,38 @@ function World.start()
 			-- (2026-11-27 사용자 "버닝캐릭터는 신규캐릭터만가능하고, 캐릭터 생성할때 버닝지정하겠냐고 물어보는방식": 있는 캐릭터를 이 창에서 정하던 길을 닫았다 — 만들 때만(Chars "create"의 넷째))
 			ok, msg = false, WW.burnNewOnly
 		elseif action == "burnTake" then
-			local n, bad, got = Winter.burnClaim(wn, s.acct, h, s.cid, now, band)
+			-- a = 받을 칸의 레벨(골라 받기 — 2026-11-30)
+			local n, bad, got = 0, "pick", {}
+			if typeof(a) == "number" and a == math.floor(a) and a >= 1 and a <= 1000 then
+				n, bad, got = Winter.burnClaim(wn, s.acct, h, s.cid, now, band, a)
+			end
 			ok, titles, cash = n > 0, got, n > 0
-			msg = if n > 0 and not bad then nil elseif bad == "not" then WW.burnNot elseif bad == "low" then WW.burnLow else why(bad)
+			msg = if n > 0 and not bad then nil elseif bad == "pick" then WW.pickBad elseif bad == "not" then WW.burnNot elseif bad == "low" then WW.burnLow else why(bad)
 			if n > 0 then
 				Analytics.custom(s, "WinterBurnTake", n, tostring(h.level))
 			end
 		elseif action == "journey" then
-			-- 눈꽃 여정(2026-11-27): 다 한 미션 · 장 보상을 앞에서부터 모두
-			local n, bad, got = Winter.journeyClaim(wn, s.acct, h, now, band)
+			-- 눈꽃 여정(2026-11-27): a = "m:<미션>" 그 미션 하나 · "c:<장>" 그 장의 보상(골라 받기 — 2026-11-30 · 그 전: 앞에서부터 모두)
+			local n, bad, got = 0, "bad", {}
+			if typeof(a) == "string" then
+				n, bad, got = Winter.journeyClaim(wn, s.acct, h, now, band, a)
+			end
 			ok, titles, cash = n > 0, got, n > 0
-			msg = if n > 0 and not bad then nil elseif bad == "none" then WW.journeyNone else why(bad)
+			msg = if n > 0 and not bad then nil elseif bad == "none" then WW.journeyNone elseif bad == "bad" then WW.pickBad else why(bad)
 			if n > 0 then
 				Analytics.custom(s, "WinterJourneyTake", n, "")
 			end
 		elseif action == "pass" then
-			local n, bad, got = Winter.passClaim(wn, s.acct, h, now, band)
+			-- a = "free:<단계>" · "paid:<단계>" 그 칸 하나(골라 받기 — 2026-11-30 · 그 전: 두 줄을 앞에서부터 모두)
+			local n, bad, got = 0, "bad", {}
+			if typeof(a) == "string" and #a <= 12 then
+				local line, k = string.match(a, "^(%a+):(%d+)$")
+				if line then
+					n, bad, got = Winter.passClaim(wn, s.acct, h, now, band, { line = line, step = tonumber(k) })
+				end
+			end
 			ok, titles, cash = n > 0, got, n > 0
-			msg = if n > 0 and not bad then nil elseif bad == "none" then WW.passNone else why(bad)
+			msg = if n > 0 and not bad then nil elseif bad == "none" then WW.passNone elseif bad == "lock" then WW.passLock elseif bad == "bad" then WW.pickBad else why(bad)
 			if n > 0 then
 				Analytics.custom(s, "WinterPass", n, tostring(Winter.passStep(wn)))
 			end
@@ -152670,8 +153065,8 @@ function Boot.start()
 				end
 			end)
 		end,
-		attendDo = function(action: string)
-			local ok, res = pcall(Net.Invoke, "Attend", action)
+		attendDo = function(action: string, k: number?) -- k = 받을 칸(claim — 2026-11-30 골라 받기)
+			local ok, res = pcall(Net.Invoke, "Attend", action, k)
 			if not ok or not res then
 				return nil
 			end
@@ -165341,7 +165736,7 @@ end
 -- 로벅스 펫인가(빨아들인다 — 2026-10-22). 쿠폰 펫 · 모르는 것은 아니다
 function RideView.sucks(id: any): boolean
 	local q = PET[id]
-	return q ~= nil and not q.free and RIDE.pet.suck ~= nil
+	return q ~= nil and (not q.free or q.vac == true) and RIDE.pet.suck ~= nil -- (vac = 팔지 않는 펫이지만 빨아들인다 — 겨울 패스 프리미엄의 펫 · 2026-11-30)
 end
 RideView.MOUNT = MOUNT
 -- Draw order on the hero layer (2026-11-24 night - the user: "탈것들 지금 대시나 이런거 되게 이상하게 이미지가 잘려 라이딩 전체가 어떤 그림범위여야하는데 ...
@@ -169918,6 +170313,11 @@ local function build()
 			t = table.clone(t)
 			t.x = VIEW_W - t.x - t.w
 		end
+		if t.act == "page" then
+			-- 「페이지」 단추는 스킬 칸의 무리와 같은 구석으로 모인다(큰 화면 — Layout.touchRect의 side · 왼손 배치면 왼쪽 · 2026-11-30)
+			t = table.clone(t)
+			t.side = if Touch.style == "left" then "left" else "right"
+		end
 		if t.kind == "pad" then
 			makePad(t)
 		elseif t.slot then
@@ -172753,8 +173153,10 @@ end
 MODULES['Client/lune/ui/attendWindow'] = function(script, game, require, task, os, typeof, Vector2, Random, Color3, UDim2, Enum, Instance, warn, print, workspace, tick)
 -- 출석 창 — 메뉴 → 「출석」 · 그날 처음 들어오면 한 번 뜬다(2026-10-15 · 사용자: "출석보상, 업적 만들어야합니다" — 판 · 보상은 제 제안).
 --  모양은 공방 시험 탭의 js/lune/ui/paint.js(paintAttend)와 같다: 머리글(「10월 출석 12/28」 · 「자정에 하루」) · 칸 7 x 4(날 · 보상 그림 · 수 · 큰 칸 ★ · 받은 칸 「받음」) ·
---   받을 것 한 줄(받을 칸들을 더한 것 — 칸을 누르면 그 칸의 것) · 안내와 「받기」.
---  받는 것은 서버가 한다(ctx.attendDo → Attend "claim"). 셈은 shared/lune/sim/attend.luau. 화면 오른쪽의 옆 판(ui/windows.luau).
+--   받을 것 한 줄(받을 칸들을 더한 것 — 받을 칸이 아닌 칸을 누르면 그 칸의 것) · 안내 한 줄.
+--  골라 받기(2026-11-30 사용자: "출석체크나, 패스나 아이템을 한번에 받는게 아니라 내가 받고싶은것만 눌러서 받을수 있어야해"): 받을 칸(찼고 아직 받지 않은 칸)은 빛나고 날 대신 「받기」가 적힌다 —
+--   그 칸을 누르면 그 칸만 받는다. 한꺼번에 받는 「받기」 단추는 없앴다. 가방이 차서 못 받은 칸은 그대로 남는다(그 달 안에 다시 누른다).
+--  받는 것은 서버가 한다(ctx.attendDo → Attend "claim", 칸). 셈은 shared/lune/sim/attend.luau. 화면 오른쪽의 옆 판(ui/windows.luau).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local lune = ReplicatedStorage.shared.lune
 local Attend = require(lune.sim.attend)
@@ -172785,10 +173187,29 @@ function AttendWindow.cell(r, level: number): (string, string)
 	return icon, Format.short(n)
 end
 
+-- 받은 칸의 모음 { [칸] = true } · 받을 칸들(찼고 아직 받지 않은 칸 — 작은 것부터). v.p = 서버가 준 받은 칸의 목록
+function AttendWindow.taken(v): { [number]: boolean }
+	local set = {}
+	for _, k in v.p or {} do
+		set[k] = true
+	end
+	return set
+end
+function AttendWindow.open(v): { number }
+	local set, out = AttendWindow.taken(v), {}
+	for k = 1, v.n do
+		if not set[k] then
+			table.insert(out, k)
+		end
+	end
+	return out
+end
+
 -- 받을 것 한 줄: 이름표 · 보여 줄 칸 · 받을 칸들을 말하는가(공방의 attendLabel과 같다)
 function AttendWindow.label(v, sel: number?): (string, number, boolean)
-	local ready = v.n - v.got
-	local show = sel or (if ready > 0 then v.got + 1 else math.min(v.days, v.n + 1))
+	local open = AttendWindow.open(v)
+	local ready = #open
+	local show = sel or (if ready > 0 then open[1] else math.min(v.days, v.n + 1))
 	local label = if sel then Format.fill(W.day, { n = show }) elseif ready > 0 then Format.fill(W.ready, { n = ready }) elseif v.n < v.days then W.next else W.none
 	return label, show, ready > 0 and sel == nil
 end
@@ -172796,7 +173217,7 @@ end
 -- 받을 칸들을 더한 꾸러미
 function AttendWindow.sum(v)
 	local out = {}
-	for k = v.got + 1, v.n do
+	for _, k in AttendWindow.open(v) do
 		for key, n in D.rewards[k] do
 			out[key] = (out[key] or 0) + n
 		end
@@ -172808,6 +173229,25 @@ function AttendWindow.build(body: Frame, ctx, w: number, _h: number)
 	local view = {}
 	local sel: number? = nil
 	local note, noteTone = nil, nil
+	local waiting = false -- 서버의 답을 기다리는 중(그동안의 누름은 버린다)
+	-- 그 칸을 받는다(받을 칸을 눌렀다)
+	local function take(k: number)
+		if waiting then
+			return
+		end
+		waiting = true
+		local res = ctx.attendDo("claim", k)
+		waiting = false
+		if res and res.view then
+			if (res.got or 0) > 0 then
+				note, noteTone = W.got, C.green
+			elseif res.why and res.why ~= "none" then
+				note, noteTone = W.full, C.red -- 가방이 찼다: 그 칸은 그대로 남는다
+			end
+			sel = nil
+		end
+		view.refresh()
+	end
 	local head = Ui.text(body, "", 0, 2, w, { color = C.gold })
 	Ui.text(body, W.reset, 0, 2, w, { align = "right", color = C.dim })
 	local cells = {}
@@ -172816,15 +173256,19 @@ function AttendWindow.build(body: Frame, ctx, w: number, _h: number)
 		local c = {}
 		c.slot = Ui.slot(body, col * (S.cell + S.gap), S.top + row * (S.cell + S.gap), S.cell)
 		c.slot.frame.Name = "Day" .. k
-		c.day = Ui.text(c.slot.frame, tostring(k), 3, 2, S.cell - 6, { color = C.dim })
+		c.day = Ui.text(c.slot.frame, tostring(k), 3, 2, S.cell - 6, { color = C.dim }) -- 날 · 받을 칸이면 「받기」
 		if table.find(D.big, k) then
-			Ui.smallIcon(c.slot.frame, "star", S.cell - 14, 1)
+			c.star = Ui.smallIcon(c.slot.frame, "star", S.cell - 14, 1) -- (받을 칸인 동안은 숨긴다 — 「받기」 글이 그 자리까지 쓴다)
 		end
 		c.pic = Ui.pic(c.slot.frame, nil, math.floor((S.cell - 24) / 2), 11)
 		c.num = Ui.text(c.slot.frame, "", 3, S.cell - 12, S.cell - 6, { align = "right", outline = true })
 		c.taken = Ui.text(c.slot.frame, W.taken, 0, math.floor((S.cell - Ui.M.small) / 2) + 3, S.cell, { align = "center", color = C.green })
 		Ui.hit(c.slot.frame).Activated:Connect(function()
-			sel = if sel == k then nil else k -- 칸을 누르면 그 칸의 보상이 아래에(한 번 더 누르면 받을 것으로)
+			if c.ready then
+				take(k) -- 받을 칸: 누르면 그 칸만 받는다(2026-11-30 골라 받기)
+				return
+			end
+			sel = if sel == k then nil else k -- 그 밖의 칸을 누르면 그 칸의 보상이 아래에(한 번 더 누르면 받을 것으로)
 			view.refresh()
 		end)
 		cells[k] = c
@@ -172834,20 +173278,7 @@ function AttendWindow.build(body: Frame, ctx, w: number, _h: number)
 	local label = Ui.text(body, "", 0, y + 2, w, { color = C.dim })
 	local gift = Ui.text(body, "", 0, y + 2, w, { color = C.gold })
 	local by = y + S.rowH
-	local noteText = Ui.text(body, W.note, 0, by + math.floor((Ui.M.button - Ui.M.small) / 2), w - S.btnW - 8, { color = C.dim })
-	local take = Ui.button(body, W.take, w - S.btnW, by, S.btnW, function()
-		local res = ctx.attendDo("claim")
-		if res and res.view then
-			if res.why then
-				note, noteTone = Format.fill(W.full, { n = res.view.n - res.view.got }), C.red
-			elseif (res.got or 0) > 0 then
-				note, noteTone = W.got, C.green
-			end
-			sel = nil
-		end
-		view.refresh()
-	end, { main = true })
-	take.frame.Name = "Take"
+	local noteText = Ui.text(body, W.note, 0, by + math.floor((Ui.M.button - Ui.M.small) / 2), w, { color = C.dim }) -- (그 전 이 줄의 오른쪽: 한꺼번에 받는 「받기」 단추)
 
 	function view.refresh()
 		local v = ctx.attend()
@@ -172855,14 +173286,25 @@ function AttendWindow.build(body: Frame, ctx, w: number, _h: number)
 		local level = if me then me.level else 1
 		if not v then
 			head:set("")
-			take:setEnabled(false)
+			for _, c in cells do
+				c.ready = false
+			end
 			return
 		end
 		head:set(Format.fill(W.head, { month = v.month, n = v.n, days = v.days }))
+		local set = AttendWindow.taken(v)
+		local readyN = 0
 		for k, c in cells do
-			local taken, ready = k <= v.got, k > v.got and k <= v.n
+			local taken = set[k] == true
+			local ready = not taken and k <= v.n
+			c.ready = ready
+			readyN += if ready then 1 else 0
 			c.slot:setOn(ready or sel == k)
+			c.day:set(if ready then W.take else tostring(k))
 			c.day:color(if ready then C.accent else C.dim)
+			if c.star then
+				c.star.Visible = not ready
+			end
 			c.taken:show(taken)
 			c.pic.Visible = not taken
 			c.num:show(not taken)
@@ -172879,10 +173321,8 @@ function AttendWindow.build(body: Frame, ctx, w: number, _h: number)
 		gift.label:SetMaxWidth(math.max(10, w - lw - 8), 1) -- 한 줄로(둘째 인자를 빼면 줄 수가 풀려 아래 줄로 넘쳤다 — 2026-10-18 검토)
 		gift:move(lw + 8, y + 2)
 		gift:set(if hot then Gift.text(AttendWindow.sum(v), W) else Gift.text(D.rewards[show] or {}, W))
-		noteText:set(note or W.note)
-		noteText:color(noteTone or C.dim)
-		local ready = v.n - v.got
-		take:setEnabled(ready > 0)
+		noteText:set(note or (if readyN > 0 then W.pick else W.note))
+		noteText:color(noteTone or (if readyN > 0 then C.accent else C.dim))
 	end
 	if ctx.attendFetch then
 		ctx.attendFetch() -- 열 때 서버의 지금 판을 받아 온다(받으면 다시 그린다)
@@ -175859,29 +176299,32 @@ function CashWindow.build(body: Frame, ctx, w: number, h: number, arg: any, grid
 				table.insert(cell.tick, t)
 			end
 			Ui.hit(edge).Activated:Connect(function()
-				passSel = if passSel == i then nil else i
+				-- 골라 받기(2026-11-30 사용자: "출석체크나, 패스나 아이템을 한번에 받는게 아니라 내가 받고싶은것만 눌러서 받을수 있어야해"):
+				--  받을 칸(금빛 테 · 칸 번호 대신 「받기」)을 누르면 그 칸의 보상만 보관함으로 — 그 전: 아래 오른쪽의 「보상 받기」 단추가 받을 수 있는 것을 모두
+				if cell.ready then
+					if waiting then
+						return
+					end
+					waiting = true
+					local res = ctx.cashDo("pass", i)
+					waiting = false
+					note, noteTone = nil, nil
+					if res and res.ok then
+						note, noteTone = Format.fill(PW.gotOne, { n = i }), C.green
+					elseif res and res.why then
+						note, noteTone = res.why, C.red
+					end
+					passSel = nil
+					view.refresh()
+					return
+				end
+				passSel = if passSel == i then nil else i -- 그 밖의 칸: 그 칸의 보상이 아래에
 				view.refresh()
 			end)
 			passRow.cells[i] = cell
 		end
 		local dy = S.passGridY + 3 * (S.passCellH + S.passGap) + 2
-		passRow.detail = Ui.text(passBox, "", 0, dy + 6, w - S.btnW - 8, { color = C.dim })
-		passRow.claim = Ui.button(passBox, PW.claim, w - S.btnW, dy, S.btnW, function()
-			if waiting then
-				return
-			end
-			waiting = true
-			local res = ctx.cashDo("pass")
-			waiting = false
-			note, noteTone = nil, nil
-			if res and res.ok then
-				note, noteTone = Format.fill(PW.got, { n = res.got or 0 }), C.green
-			elseif res and res.why then
-				note, noteTone = res.why, C.red
-			end
-			view.refresh()
-		end, { main = true, h = 22 })
-		passRow.claim.frame.Name = "PassClaim"
+		passRow.detail = Ui.text(passBox, "", 0, dy + 6, w, { color = C.dim }) -- (그 전 이 줄의 오른쪽: 한꺼번에 받는 「보상 받기」 단추)
 	end
 
 	Ui.line(body, 0, fy - 5, w)
@@ -176306,7 +176749,9 @@ function CashWindow.build(body: Frame, ctx, w: number, h: number, arg: any, grid
 				local cu = passRow.cells[i]
 				cu.edge.BackgroundColor3 = if c.ready then C.gold elseif passSel == c.step then C.accent elseif c.open then C.accentDark else C.line
 				cu.fill.BackgroundColor3 = if c.open then C.panelHot else C.panel2
-				cu.num:color(if c.open then C.text else C.off)
+				cu.ready = c.ready -- (누르면 받는 칸 — 위 Activated)
+				cu.num:set(if c.ready then PW.take else tostring(c.step)) -- 받을 칸 = 칸 번호 대신 「받기」
+				cu.num:color(if c.ready then C.gold elseif c.open then C.text else C.off)
 				Ui.setWorldIcon(cu.icon, if c.paid[1] == "potion" and potion then potion.icon else PD.kinds[c.paid[1]].icon)
 				cu.icon.ImageTransparency = if c.gotP then 0.6 else 0 -- 받은 칸 = 흐리게
 				for _, t in cu.tick do
@@ -176314,9 +176759,9 @@ function CashWindow.build(body: Frame, ctx, w: number, h: number, arg: any, grid
 				end
 			end
 			local sel = passSel and cells[passSel]
-			passRow.detail:set(if sel then CashWindow.passCellText(sel) else PD.lines[1])
-			passRow.detail:color(if sel then C.text else C.dim)
-			passRow.claim:setEnabled((pv.ready or 0) > 0)
+			local hasReady = (pv.ready or 0) > 0
+			passRow.detail:set(if sel then CashWindow.passCellText(sel) elseif hasReady then PW.pick else PD.lines[1])
+			passRow.detail:color(if sel then C.text elseif hasReady then C.gold else C.dim)
 		end
 		all:setEnabled(n > 0)
 		-- 뽑기 제한 계정의 선물하기(2026-11-11): 아래 줄에 까닭(빨강) — 「선물이 안 된다고 떠야지」
@@ -180308,6 +180753,7 @@ local Lang = require(lune.lang)
 local Ui = require(script.Parent.ui)
 local WarTabs = require(script.Parent.guildWarTabs) -- 탭 「보스」 「스킬」 「직급」(2026-11-24 저녁 — 길드 보스 · 랭킹 · 스킬 · 직급)
 local WAR = require(lune.data["guildwar.generated"])
+local CLASSES = require(lune.data["classes.generated"]) -- 받은 가입 신청의 직업 이름(2026-11-30)
 
 local C = Ui.COLOR
 local G = UI.guild
@@ -180337,6 +180783,31 @@ local NONE = { hint = 20, ask = 54, askBtn = 84, cost = 122, make = 138, find = 
 -- 길드 찾기 · 가입 신청(2026-11-25 사용자 "길드이름도 닉네임처럼 중복확인을 누르고 통과되면 만들수있게" · "메이플처럼 길드가입하지않은 유저가 길드에 신청을 넣고 그걸 길드장이 수락하면 길드가입이 되는 형식"): 줄 하나(172) · 제목 · 이름 칸과 「찾기」(186 ~) · 찾은 길드(이름 + 「가입 신청」 · 길드장과 길드원 수)
 --  신청 중이면 이름 칸 대신 「○○에 가입 신청 중」 · 「신청 취소」. 다솜 앞의 「길드 만들기」 줄 = 이름 칸 · 「중복 확인」 · 「길드 만들기」(만들기는 확인을 통과한 이름일 때만)
 GuildWindow.NONE = NONE
+-- 추천 길드 · 찾은 길드의 목록(2026-11-30 — 디스코드 「길드 추천」의 의견: "추천 길드같은 시스템을 만들어서 어떤 이름의 길드들이 있는지 더 많이 알 수 있게" · "길드원 수나 보스전 랭킹 순위같은거 뜨면" → 사용자 "이 스크린샷 의견 반영해주고"):
+--  길드가 없을 때 안내 두 줄 아래의 빈 띠에 — 제목 한 줄 + 줄들(스크롤). 띠의 위 = 안내 아래(52) · 다시 가입까지 남은 시간이 적혀 있으면 그 아래(82) · 받은 초대가 있으면 그 단추 아래(114)
+--  · 띠의 아래 = 「길드 찾기」의 줄 위(168) · 다솜 앞이면 「길드 만들기」의 값 줄 위(118). 두 줄도 못 들어가면 그리지 않는다(다솜 앞에서 초대를 받고 있을 때).
+--  줄 = 길드 이름(NAME) · 길드원 수(COUNT) · 길드 보스 순위(RANK) · 「신청」(BTN — 신청한 길드는 「신청함」 · 가득 찬 길드는 「가득」) [자리 · 폭은 제가 정한 것]
+local LIST = { top = 52, topRejoin = 82, topAsk = 114, bottom = NONE.find - 4, bottomClerk = NONE.cost - 4, head = 13, name = { 0, 118 }, count = { 120, 36 }, rank = { 158, 70 }, btn = 62, min = 2 }
+GuildWindow.LIST = LIST
+-- 받은 가입 신청의 줄(2026-11-30 — 같은 글: "프로필같은 것도 넣어서 길드 가입 신청이 왔을때 직업군이나 레벨같은 걸 알 수 있으면"): 두 줄 — 「신청」 Lv · 이름 + 수락 · 거절 / 그 아래 직업 · 전투력
+local APP_ROW = 30
+GuildWindow.APP_ROW = APP_ROW
+-- 그 띠에 들어가는 줄 수와 자리: 위 y · 보이는 줄 수(min보다 적으면 0)
+function GuildWindow.listBand(clerk: boolean, asked: boolean, waiting: boolean): (number, number)
+	local top = if asked then LIST.topAsk elseif waiting then LIST.topRejoin else LIST.top
+	local bottom = if clerk then LIST.bottomClerk else LIST.bottom
+	local rows = math.floor((bottom - (top + LIST.head)) / ROW)
+	return top, if rows >= LIST.min then rows else 0
+end
+-- 받은 신청의 둘째 줄: 「직업 · 전투력 12,345」(전투력을 모르는 옛 신청은 직업만)
+function GuildWindow.appInfo(class: any, power: any): string
+	local c = CLASSES.classes[class]
+	local name = Lang.t((c and c.name) or tostring(class))
+	if typeof(power) ~= "number" or power <= 0 then
+		return name
+	end
+	return GuildWindow.fill(WORDS.appInfo, { "c", "p" }, { name, Format.comma(power) })
+end
 -- 직급의 이름 칸(「직급」 탭 · 길드장 — 한 번만 짓는다): 직급의 줄 아래(ui/guildWarTabs.luau의 gradeTab과 같은 자리)
 local GRADE_FIELD = { x = 0, y = WAR.layout.top + 14 + WAR.layout.gradeRows * WAR.layout.row + 4, w = 92, h = 20 }
 GuildWindow.GRADE_FIELD = GRADE_FIELD
@@ -180390,6 +180861,7 @@ function GuildWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 	local editing = false -- 공지를 고치는 중
 	local armed = { key = "", at = -99 } -- 「한 번 더」: 어느 단추를 언제 눌렀나
 	local sentAt = {} -- [사람 번호] = 초대를 보낸 때
+	local listScroll: any, listPos = nil, 0 -- 추천 길드의 목록(다시 지어도 넘겨 보던 자리를 지킨다 — 열려 있는 동안 20초마다 다시 받는다)
 	-- 늘 있는 것: 직급 이름 칸(「직급」 탭 · 길드장) · 이름 칸 · 공지 칸 · 까닭 줄
 	local findBox = Ui.field(body, 0, NONE.find + 14, w - 64, BTN, WORDS.findName) -- 길드 찾기(2026-11-25)
 	findBox.Parent.Visible = false
@@ -180447,6 +180919,40 @@ function GuildWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 				act("decline")
 			end).frame.Name = "Decline"
 		end
+		-- 추천 길드 · 찾은 길드(위 LIST — 2026-11-30)
+		local waiting = typeof(got.rejoin) == "number" and got.rejoin > 0
+		local top, rowsN = GuildWindow.listBand(clerk, got.ask ~= nil and got.ask ~= false, waiting)
+		local gl = got.list
+		listScroll = nil
+		if rowsN > 0 and typeof(gl) == "table" and typeof(gl.rows) == "table" then
+			Ui.text(p, if gl.found then WORDS.listFound else WORDS.listHead, 0, top, w, { color = C.accent })
+			if #gl.rows == 0 then
+				Ui.text(p, WORDS.listEmpty, 0, top + LIST.head + 3, w, { color = C.dim })
+			else
+				local scroll = Ui.scroll(p, 0, top + LIST.head, w, rowsN * ROW, #gl.rows * ROW, 3)
+				scroll.Name = "GuildList"
+				listScroll = scroll
+				pcall(function()
+					scroll.CanvasPosition = Vector2.new(0, math.min(listPos, math.max(0, (#gl.rows - rowsN) * ROW)))
+				end)
+				local mine = got.apply and got.apply.gid
+				for i, r in gl.rows do
+					local y = (i - 1) * ROW
+					local full = r.n >= r.max
+					Ui.text(scroll, tostring(r.name), LIST.name[1], y + 3, LIST.name[2], { raw = true, color = if r.gid == mine then C.gold else C.text })
+					Ui.text(scroll, GuildWindow.fill(WORDS.listCount, { "n", "max" }, { r.n, r.max }), LIST.count[1], y + 3, LIST.count[2], { raw = true, align = "right", color = if full then C.red else C.dim })
+					if r.rank then
+						Ui.text(scroll, GuildWindow.fill(WORDS.listRank, { "r" }, { r.rank }), LIST.rank[1], y + 3, LIST.rank[2], { raw = true, align = "right", color = if r.rank <= 3 then C.gold else C.dim })
+					end
+					local text = if r.gid == mine then WORDS.listApplied elseif full then WORDS.listFull else WORDS.listApply
+					local b = Ui.button(scroll, text, w - 5 - LIST.btn, y, LIST.btn, function()
+						act("apply", r.gid)
+					end, { h = ROW - 2, font = "small", main = r.gid ~= mine and not full })
+					b.frame.Name = "ListApply" .. i
+					b:setEnabled(r.gid ~= mine and not full and not waiting)
+				end
+			end
+		end
 		makeBtn = nil
 		if clerk then
 			local cost = string.gsub(string.gsub(WORDS.clerkMakeCost, "{n}", Format.comma(RULE.cost)), "{lv}", tostring(RULE.from))
@@ -180483,10 +180989,7 @@ function GuildWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 			return
 		end
 		Ui.button(p, WORDS.find, w - 58, fy + 14, 58, function()
-			local name = findBox.Text
-			if name ~= "" then
-				act("find", name)
-			end
+			act("find", findBox.Text) -- (빈 칸으로 누르면 찾기를 거두고 추천 길드로 돌아간다 — 2026-11-30 · 이름의 한 토막만 적어도 된다)
 		end, { font = "small" }).frame.Name = "Find"
 		local f = got.found
 		if f then
@@ -180494,6 +180997,9 @@ function GuildWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 			Ui.text(p, tostring(f.name), 0, ry + 2, w - 96, { font = "body", color = C.gold, raw = true })
 			local line = GuildWindow.fill(WORDS.card, { "m", "n", "max" }, { f.master, f.n, f.max })
 			Ui.text(p, line, 0, ry + 18, w - 96, { color = C.dim, raw = true })
+			if f.rank then -- 길드 보스 순위(2026-11-30 — 이번 주의 판에 든 길드만)
+				Ui.text(p, GuildWindow.fill(WORDS.cardRank, { "r" }, { f.rank }), 0, ry + 31, w - 96, { color = C.gold, raw = true })
+			end
 			local can = typeof(got.rejoin) ~= "number" or got.rejoin <= 0
 			local ab = Ui.button(p, WORDS.apply, w - 90, ry, 90, function()
 				act("apply", f.gid)
@@ -180562,13 +181068,14 @@ function GuildWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 	local function invites(p: Frame, got)
 		local who = got.who or {}
 		local apps = got.apps or {}
-		local scroll = Ui.scroll(p, 0, Y.list, w, LIST_H, (#apps + #who) * ROW, 3)
+		local scroll = Ui.scroll(p, 0, Y.list, w, LIST_H, #apps * APP_ROW + #who * ROW, 3)
 		scroll.Name = "Who"
 		-- 받은 가입 신청(2026-11-25 사용자 "길드이름도 닉네임처럼 중복확인을 누르고 통과되면 만들수있게" · "메이플처럼 길드가입하지않은 유저가 길드에 신청을 넣고 그걸 길드장이 수락하면 길드가입이 되는 형식"): 「신청」 표 · Lv · 이름 · 수락 · 거절
 		for i, a in apps do
-			local y = (i - 1) * ROW
-			Ui.text(scroll, WORDS.appTag, 0, y + 3, 30, { color = Ui.GUILD_TINT })
+			local y = (i - 1) * APP_ROW
+			Ui.text(scroll, WORDS.appTag, 0, y + 3, 30, { color = C.green or C.accent }) -- (그 전의 Ui.GUILD_TINT는 11-25 이름표 롤백 때 없어진 칸이라 색이 비어 있었다 — 2026-11-30)
 			Ui.text(scroll, GuildWindow.line(a.level, a.name), 32, y + 3, w - 32 - 100, { raw = true })
+			Ui.text(scroll, GuildWindow.appInfo(a.class, a.power), 32, y + 16, w - 32 - 8, { raw = true, color = C.dim }) -- 직업 · 전투력(2026-11-30 — 누굴 받을지 고르게)
 			Ui.button(scroll, WORDS.approve, w - 5 - 96, y, 46, function()
 				act("approve", a.key)
 			end, { h = ROW - 2, font = "small", main = true }).frame.Name = "Approve" .. i
@@ -180578,7 +181085,7 @@ function GuildWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 		end
 		for i0, o in who do
 			local i = i0
-			local y = (#apps + i0 - 1) * ROW
+			local y = #apps * APP_ROW + (i0 - 1) * ROW
 			Ui.text(scroll, GuildWindow.line(o.level, o.name), 0, y + 3, w - 70, { raw = true })
 			local sent = sentAt[o.id] ~= nil and os.clock() - sentAt[o.id] < SURE
 			local b = Ui.button(scroll, if sent then WORDS.sent else WORDS.invite, w - 5 - 56, y, 56, function()
@@ -180715,6 +181222,12 @@ function GuildWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 	end
 	local function redraw()
 		drawn = basis()
+		if listScroll then
+			pcall(function()
+				listPos = listScroll.CanvasPosition.Y -- (추천 길드의 목록을 넘겨 보던 자리 — 다시 지은 뒤 none()이 되돌린다)
+			end)
+			listScroll = nil
+		end
 		if holder then
 			holder:Destroy()
 		end
@@ -188878,7 +189391,10 @@ MODULES['Client/lune/ui/winterWindow'] = function(script, game, require, task, o
 --   위 = 그림 띠(밤하늘 · 달 · 내리는 눈 · 눈 덮인 땅 위의 이벤트 펫 · 큰 제목 · 끝나는 날과 D-n · 가진 눈꽃) / 탭 다섯 / 탭마다 보상의 그림이 있는 칸:
 --   여정 = 왼쪽 장 다섯 · 오른쪽 고른 장의 보상 그림(움직이는 펫 · 탈것)과 미션 / 버닝 = Lv.10 ~ 150의 길 위에 보상 마디 / 모으기 = 눈꽃 마흔 칸 · 눈 치우기 칸 · 버프 넷 /
 --   상점 = 그림 칸 넷씩 / 패스 = 옆으로 미는 서른 단계(무료 · 프리미엄 두 줄)와 이번 주 미션.
---  셈과 받기는 서버가 한다(sim/winter.luau — 화면은 서버가 준 판 ctx.winter()를 그린다). 단추 이름(시험 202)은 그대로.
+--  셈과 받기는 서버가 한다(sim/winter.luau — 화면은 서버가 준 판 ctx.winter()를 그린다).
+--  2026-11-30 사용자 "눈꽃 모으기는 삭제해  눈치우기랑 그 기반으로 사냥버프 충전하는것만 살려" · "한번에 받는게 아니라 내가 받고싶은것만 눌러서 받을수 있어야해":
+--   「모으기」 탭 → 「치우기」(눈 치우기 칸 하나 + 사냥 버프) · 여정 · 버닝 · 패스의 큰 「받기」 단추를 없애고 받을 수 있는 칸(미션 줄 · 버닝의 마디 · 패스의 칸)을 눌러 그것 하나만 받는다
+--   (누르는 칸의 이름: 미션 줄 Mission_<id>의 Take · 장 보상 단추 ChapterTake · 버닝 BurnCell_<레벨> · 패스 PassCell_<줄>_<단계> — 시험 202)
 --  펫 · 탈것의 그림은 Sprite로 장을 넘긴다(BindToRenderStep — 창이 닫히면 view.destroy가 푼다)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -188900,6 +189416,7 @@ local TABS = { "journey", "burn", "snow", "shop", "pass" } -- (2026-11-27 「여
 WinterWindow.TABS = TABS
 WinterWindow.tab = "journey" -- 고른 탭(창을 닫았다 열어도 남는다)
 WinterWindow.chapter = nil -- 여정에서 고른 장(없으면 아직 다 받지 않은 첫 장)
+WinterWindow.burnSel = nil -- 버닝에서 눌러 본 마디의 레벨(아래 칸에 그 보상의 글 — 없으면 다음 보상)
 local BIND = "LuneWinterWindow"
 
 -- 눈꽃 여정의 목록 치수(시험 202): 미션 한 줄
@@ -188931,32 +189448,6 @@ end
 -- 그 단계의 보상의 글(줄 = "free" · "paid")
 function WinterWindow.stepText(line: string, step: number): string
 	return Winter.giftText(D.pass[line][step])
-end
-
--- 눈꽃 모으기의 다음 덤의 글(n = 지금까지 모은 수)
-function WinterWindow.nextBonus(n: number): string
-	local Cc = D.collect
-	if n >= Cc.total then
-		return ""
-	end
-	local at = (math.floor(n / Cc.every) + 1) * Cc.every
-	if at >= Cc.total then
-		local coin, m = Cc.coin, 0
-		for _, r in Cc.last do
-			if r.k == "coin" then
-				coin += r.n
-			elseif r.k == "item" then
-				m = r.n
-			end
-		end
-		return Format.fill(W.collectLast, { n = Cc.total, coin = coin, m = m })
-	end
-	return Format.fill(W.collectNext, { n = at, coin = Cc.coin + Cc.bonus })
-end
-
--- 모을 수 없는 까닭의 글
-function WinterWindow.collectWhy(why: string?): string
-	return if why == "today" then W.collectDone elseif why == "week" then W.collectWeekFull elseif why == "all" then W.collectFull else ""
 end
 
 -- 눈꽃 상점: 이 계정 · 캐릭터가 그것을 가졌나(화면의 것으로 — 서버가 다시 본다) → 가졌다(또는 한도를 채웠다) · 산 수 · 한도
@@ -188994,7 +189485,7 @@ local function partOf(r, level: number?): (string?, number?)
 end
 -- 보상들 가운데 가장 앞에 내세울 것(펫 · 탈것 > 물건 > 달가루 > 눈꽃)
 local function leadPart(list)
-	local rank = { pet = 1, mount = 1, item = 2, box = 2, gear = 3, dust = 4, potion = 5, coin = 6, title = 7 }
+	local rank = { pet = 1, mount = 1, gear = 2, item = 3, box = 3, dust = 4, potion = 5, coin = 6, title = 7 } -- (장비가 물건보다 앞 — 2026-11-30 사용자 "장비도 주고": 버닝의 마디에 장비 그림이 보인다)
 	local best, br = nil, 99
 	for _, r in list do
 		local k = rank[r.k] or 9
@@ -189184,12 +189675,25 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 				end
 			end)
 		end
+		-- (2026-11-30: 모두 받는 「받기」 단추를 없앴다 — 다 한 미션의 줄을 눌러 그것 하나만 · 그 장의 미션을 모두 받았으면 여기에 「장 보상 받기」)
 		local by = #J.chapters * G.chip + 4
-		local take = Ui.button(f, if (jr.ready or 0) > 0 then Format.fill(W.takeN, { n = jr.ready }) else W.journeyTake, 0, by, G.listW, function()
-			act("journey")
-		end, { main = true })
-		take.frame.Name = "JourneyTake"
-		take:setEnabled((jr.ready or 0) > 0)
+		do
+			local chS = J.chapters[sel]
+			local allGot = true -- 그 장의 미션을 모두 받았나(서버 sim/winter.luau chapterAll과 같은 셈)
+			for _, m in chS.missions do
+				if WinterWindow.missionState(v, m.id) ~= "got" then
+					allGot = false
+				end
+			end
+			if allGot and not table.find(jr.gift, chS.id) then
+				local gift = Ui.button(f, W.chapterTake, 0, by, G.listW, function()
+					act("journey", "c:" .. chS.id)
+				end, { main = true })
+				gift.frame.Name = "ChapterTake"
+			else
+				Ui.text(f, W.pickHint, 0, by + 2, G.listW, { color = if (jr.ready or 0) > 0 then C.accent else C.off, lines = 2, line = 11 })
+			end
+		end
 		-- 오른쪽 위: 고른 장의 보상 그림
 		local ch = J.chapters[sel]
 		local rx = G.listW + 8
@@ -189235,13 +189739,23 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 			if st == "wait" then
 				Ui.box(mark, 1, 1, 5, 5, hex(L.chip))
 			end
-			local rwid = rewards(row, m.give, cw - 4, 1, true, st == "got")
-			Ui.text(row, m.name, 18, 5, cw - 18 - rwid - 8, { color = if st == "got" then C.off elseif st == "done" then C.accent else C.text })
+			-- 다 한 미션: 줄을 누르면 그것 하나만 받는다(오른쪽 끝에 「받기」)
+			local takeW = if st == "done" then 34 else 0
+			local rwid = rewards(row, m.give, cw - 4 - takeW, 1, true, st == "got")
+			Ui.text(row, m.name, 18, 5, cw - 18 - rwid - 8 - takeW, { color = if st == "got" then C.off elseif st == "done" then C.accent else C.text })
+			if st == "done" then
+				Ui.text(row, W.take, cw - takeW - 2, 5, takeW, { align = "right", color = C.accent })
+				local hit = Ui.hit(row)
+				hit.Name = "Take"
+				hit.Activated:Connect(function()
+					act("journey", "m:" .. m.id)
+				end)
+			end
 		end
 	end
 
 	-- ---------- 달빛 버닝 ----------
-	--  위 = 지금의 상태(내 버닝 캐릭터 · 아니면 새 캐릭터를 만들 때 정한다) + 「받기」 / 가운데 = Lv.10 ~ 150의 길(지금 레벨까지 불빛) · 보상 마디(그림 · 레벨) / 아래 = 다음 보상의 글
+	--  위 = 지금의 상태(내 버닝 캐릭터 · 아니면 새 캐릭터를 만들 때 정한다) / 가운데 = Lv.10 ~ 150의 길(지금 레벨까지 불빛) · 보상 마디 열다섯(그림 · 레벨 — 누르면 아래에 그 보상의 글 · 받을 수 있는 마디면 그것 하나를 받는다: 2026-11-30) / 아래 = 눌러 본(없으면 다음) 보상의 글
 	local function buildBurn(f: Frame, v, me)
 		local B = D.burn
 		local level = (me and me.level) or 1
@@ -189263,12 +189777,9 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 		local status = if not v.burn then W.burnNewOnly elseif mine then Format.fill(W.burnMine, { name = v.burnName or v.name or "", lv = level }) else Format.fill(W.burnOther, { name = v.burnName or "" })
 		Ui.text(top, status, 8, 22, w - 16 - S.btnW - 8, { color = if mine then hex(L.burn) else C.text })
 		Ui.text(top, Format.fill(W.burnHead, { to = B.to }), 8, 37, w - 16 - S.btnW - 8, { color = C.dim })
-		if mine then
-			local take = Ui.button(top, if ready > 0 then Format.fill(W.takeN, { n = ready }) else W.take, w - S.btnW - 6, 16, S.btnW, function()
-				act("burnTake")
-			end, { h = 22, main = true })
-			take.frame.Name = "BurnTake"
-			take:setEnabled(ready > 0)
+		-- (2026-11-30: 모두 받는 「받기」 단추를 없앴다 — 길 위의 받을 수 있는 마디를 눌러 그것 하나만)
+		if mine and ready > 0 then
+			Ui.text(top, Format.fill(W.readyN, { n = ready }), w - S.btnW - 6, 5, S.btnW, { align = "right", color = C.accent })
 		end
 		-- 길
 		local x0, x1, ly = 22, w - 22, 108
@@ -189279,8 +189790,7 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 		if mine then
 			Ui.box(f, x0, ly, px(level) - x0, 4, hex(L.burn))
 		end
-		Ui.text(f, Format.fill(W.burnLv, { n = B.from }), x0 - 14, ly + 10, 30, { align = "center", color = C.off })
-		local nextR = nil
+		local nextR, selR = nil, nil
 		for i, r in B.rewards do
 			local got = table.find(v.burnGot, r.lv) ~= nil
 			local can = mine and level >= r.lv and not got
@@ -189288,6 +189798,26 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 				nextR = r
 			end
 			local nx = px(r.lv)
+			if WinterWindow.burnSel == r.lv then
+				selR = r
+			end
+			-- 마디 하나의 누르는 칸(그림 + 마디 + 레벨): 받을 수 있으면 금빛 바탕 · 누르면 그것 하나를 받는다 / 아니면 아래 칸에 그 보상의 글
+			local cellF = Ui.box(f, nx - 13, ly - 28, 26, 50, hex(if can then L.chipHot elseif WinterWindow.burnSel == r.lv then L.chip else L.night))
+			cellF.Name = "BurnCell_" .. r.lv
+			cellF.BackgroundTransparency = if can or WinterWindow.burnSel == r.lv then 0 else 1
+			if can then
+				Ui.box(cellF, 0, 0, 26, 1, hex(L.gold))
+				Ui.box(cellF, 0, 49, 26, 1, hex(L.gold))
+			end
+			local hit = Ui.hit(cellF)
+			hit.Activated:Connect(function()
+				WinterWindow.burnSel = r.lv
+				if can then
+					act("burnTake", r.lv)
+				else
+					view.refresh()
+				end
+			end)
 			local node = Ui.box(f, nx - 5, ly - 3, 10, 10, if got then C.green elseif can then hex(L.burn) else C.line)
 			node.Name = "Burn_" .. r.lv
 			Ui.box(node, 2, 2, 6, 6, if got then C.green elseif can then hex(L.gold) else hex(L.chip))
@@ -189302,46 +189832,29 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 			end
 			Ui.text(f, tostring(r.lv), nx - 15, ly + 10, 30, { align = "center", color = if got then C.green elseif can then hex(L.burn) else C.dim })
 		end
-		local nr = nextR or B.rewards[#B.rewards]
+		if mine and ready > 0 then
+			Ui.text(f, W.pickHint, 0, ly + 28, w, { align = "center", color = C.accent })
+		end
+		local nr = selR or nextR or B.rewards[#B.rewards]
 		local nb = card(f, 0, BH - 46, w, 46)
-		Ui.text(nb, Format.fill(W.burnNext, { n = nr.lv }), 8, 5, 140, { color = hex(L.gold) })
+		Ui.text(nb, if selR then Format.fill(W.burnLv, { n = nr.lv }) else Format.fill(W.burnNext, { n = nr.lv }), 8, 5, 140, { color = hex(L.gold) })
 		Ui.text(nb, Winter.giftText(nr.give), 8, 19, w - 16, { color = C.text, lines = 2, line = 12 })
 	end
 
-	-- ---------- 눈꽃 모으기 · 눈 치우기 · 사냥 버프 ----------
+	-- ---------- 눈 치우기 · 사냥 버프(눈꽃 모으기의 칸은 2026-11-30에 뺐다 — 눈 치우기가 창의 폭을 다 쓴다) ----------
 	local function buildSnow(f: Frame, v)
-		local Cc, H = D.collect, D.hunt
-		local cw = math.floor((w - 8) / 2)
-		local ch = 128
-		-- 모으기: 눈꽃 마흔 칸(모은 것은 얼음빛 · 덤의 칸은 금빛 테두리 · 마지막 칸은 금빛)
-		local a = card(f, 0, 0, cw, ch)
-		Ui.text(a, W.collectHead, 8, 5, cw - 16, { font = "body", color = hex(L.gold) })
-		Ui.text(a, Format.fill(W.collectWeek, { n = v.col.w, max = Cc.perWeek }) .. " · " .. Format.fill(W.collectAll, { n = v.col.n, max = Cc.total }), 8, 8, cw - 16, { align = "right", color = C.dim })
-		Ui.text(a, Format.fill(W.collectLine, { n = Cc.coin }), 8, 21, cw - 16, { color = C.text, lines = 2, line = 11 }) -- (두 줄까지 — 영문이 한 줄에 들지 않았다)
-		local cols, cell = 10, 13
-		local gx = math.floor((cw - cols * cell) / 2)
-		for i = 1, Cc.total do
-			local cx, cy = gx + ((i - 1) % cols) * cell, 45 + math.floor((i - 1) / cols) * cell
-			local have = i <= v.col.n
-			local bonus = i % Cc.every == 0
-			local b = Ui.box(a, cx, cy, cell - 2, cell - 2, if bonus or i == Cc.total then hex(L.gold) else C.line)
-			Ui.box(b, 1, 1, cell - 4, cell - 4, if have then hex(L.snow.mid) else hex(L.chip))
-		end
-		Ui.text(a, if v.col.can then WinterWindow.nextBonus(v.col.n) else WinterWindow.collectWhy(v.col.why), 8, ch - 19, cw - S.btnW - 20, { color = C.dim, lines = 2, line = 11 })
-		local col = Ui.button(a, W.collect, cw - S.btnW - 8, ch - 24, S.btnW, function()
-			act("collect")
-		end, { main = true, h = 20 })
-		col.frame.Name = "Collect"
-		col:setEnabled(v.col.can == true)
+		local H = D.hunt
+		local cw = w
+		local ch = 104
 		-- 치우기
 		local stepIn = v.hunt.kills - math.min(H.steps - 1, math.floor(v.hunt.kills / H.perStep)) * H.perStep -- 지금 단계 안에서 잡은 수(다 채우면 그 단계의 끝)
-		local b = card(f, cw + 8, 0, cw, ch)
-		Ui.text(b, W.huntHead, 8, 5, cw - 16, { font = "body", color = hex(L.gold) })
-		Ui.text(b, Format.fill(W.huntStep, { n = v.hunt.got, max = H.steps }), 8, 21, cw - 16, { color = C.dim })
-		Ui.text(b, Format.fill(W.huntLine, { n = H.perStep, coin = H.coin }), 8, 40, cw - 16, { color = C.text, lines = 2, line = 12 })
-		local bar = Ui.bar(b, 8, 72, cw - 16, 8, if v.hunt.ready > 0 then C.green else C.accent, C.panel2)
+		local b = card(f, 0, 0, cw, ch)
+		Ui.text(b, W.huntHead, 8, 5, 200, { font = "body", color = hex(L.gold) })
+		Ui.text(b, Format.fill(W.huntStep, { n = v.hunt.got, max = H.steps }), cw - 128, 8, 120, { align = "right", color = C.dim })
+		Ui.text(b, Format.fill(W.huntLine, { n = H.perStep, coin = H.coin }), 8, 26, cw - 16, { color = C.text, lines = 2, line = 12 })
+		local bar = Ui.bar(b, 8, 56, cw - 16, 8, if v.hunt.ready > 0 then C.green else C.accent, C.panel2)
 		bar:set(math.clamp(stepIn / H.perStep, 0, 1))
-		Ui.text(b, Format.fill(W.huntCount, { n = stepIn, max = H.perStep }), 8, 84, cw - 16, { align = "right", color = C.dim })
+		Ui.text(b, Format.fill(W.huntCount, { n = stepIn, max = H.perStep }), 8, 68, cw - 16, { align = "right", color = C.dim })
 		local hunt = Ui.button(b, W.hunt, cw - S.btnW - 8, ch - 24, S.btnW, function()
 			act("hunt")
 		end, { main = true, h = 20 })
@@ -189439,13 +189952,11 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 			Ui.text(top, Format.fill(W.passPts, { n = inStep, max = P.per }), 134, 21, 70, { color = C.dim })
 		end
 		Ui.text(top, Format.fill(W.passWeek, { n = p.wp, max = P.weekCap }), 200, 7, 110, { color = C.dim })
-		local free = math.max(0, step - p.free)
-		local paid = if p.prem then math.max(0, step - p.paid) else 0
-		local take = Ui.button(top, if free + paid > 0 then Format.fill(W.takeN, { n = free + paid }) else W.take, w - S.btnW - 6, 9, S.btnW, function()
-			act("pass")
-		end, { main = true, h = 22 })
-		take.frame.Name = "PassTake"
-		take:setEnabled(free + paid > 0)
+		-- 그 줄의 그 단계를 받았나(앞에서부터 이어 받은 수 + 띄엄띄엄 받은 단계 — 서버 sim/winter.luau Winter.passGot과 같은 셈)
+		local function gotOf(line: string, k: number): boolean
+			return k <= p[line] or table.find(p[line .. "X"] or {}, k) ~= nil
+		end
+		-- (2026-11-30: 모두 받는 「받기」 단추를 없앴다 — 닿은 단계의 칸을 눌러 그것 하나만)
 		if asking == "premium" then
 			local cash = ctx.cash and ctx.cash()
 			askRow(f, Format.fill(W.premiumAsk, { n = P.premium.luna, have = Format.short((cash and cash.luna) or 0) }), W.premiumYes, W.premiumNo, 44, function()
@@ -189454,7 +189965,7 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 		elseif p.prem then
 			Ui.text(top, W.premiumOwn, 200, 22, 110, { color = C.green })
 		else
-			local buy = Ui.button(top, Format.fill(W.premiumBuy, { n = P.premium.luna }), w - S.btnW * 2 - 12, 9, S.btnW, function()
+			local buy = Ui.button(top, Format.fill(W.premiumBuy, { n = P.premium.luna }), w - S.btnW - 6, 9, S.btnW, function()
 				asking = "premium"
 				view.refresh()
 			end, { h = 22 })
@@ -189484,10 +189995,17 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 			Ui.text(track, tostring(k), x, 0, colW - 4, { align = "center", color = if reached then C.accent else C.dim })
 			for li, line in { "free", "paid" } do
 				local y = 14 + (li - 1) * rowH
-				local gotIt = if line == "free" then k <= p.free else k <= p.paid
+				local gotIt = gotOf(line, k)
 				local lock = line == "paid" and not p.prem
 				local big = table.find(P.big, k) ~= nil
 				local cell = Ui.box(track, x, y, colW - 4, rowH - 4, if reached and not gotIt and not lock then C.accent elseif big then hex(L.gold) else C.line)
+				cell.Name = "PassCell_" .. line .. "_" .. k
+				if reached and not gotIt and not lock then -- 받을 수 있는 칸(민트 테두리): 누르면 그것 하나만 받는다
+					local hit = Ui.hit(cell)
+					hit.Activated:Connect(function()
+						act("pass", line .. ":" .. k)
+					end)
+				end
 				local inner = Ui.box(cell, 1, 1, colW - 6, rowH - 6, hex(if big then L.chipHot else L.chip))
 				local lead = leadPart(P[line][k])
 				local icon = lead and partOf(lead)
@@ -189554,11 +190072,11 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 		local cash = ctx.cash and ctx.cash()
 		local level = me and me.level
 		local titles = me and me.titles and #me.titles
-		if holder and drawn.v == v and drawn.tab == WinterWindow.tab and drawn.ask == asking and drawn.have == have and drawn.level == level and drawn.cash == cash and drawn.titles == titles and drawn.chapter == WinterWindow.chapter then
+		if holder and drawn.v == v and drawn.tab == WinterWindow.tab and drawn.ask == asking and drawn.have == have and drawn.level == level and drawn.cash == cash and drawn.titles == titles and drawn.chapter == WinterWindow.chapter and drawn.sel == WinterWindow.burnSel then
 			return -- 바뀐 것이 없다
 		end
 		local keep = if scroller and drawn.tab == WinterWindow.tab then scroller.CanvasPosition else nil
-		drawn = { v = v, tab = WinterWindow.tab, ask = asking, have = have, level = level, cash = cash, titles = titles, chapter = WinterWindow.chapter }
+		drawn = { v = v, tab = WinterWindow.tab, ask = asking, have = have, level = level, cash = cash, titles = titles, chapter = WinterWindow.chapter, sel = WinterWindow.burnSel }
 		scroller = nil
 		for _, it in pageSprites do
 			it.sp:destroy()
@@ -190254,3040 +190772,534 @@ end
 return WeaponFx
 
 end
-runTest('19_lune_kit', function()
--- 「달의 계승자」 — 1차의 온오프 사출기 · 핵심 장치 · 패시브(shared/lune/sim/kit.luau · room.luau의 kitAfter). 공방 js/lune/design/combat.js의 KIT1.
---  사용자 2026-10-08: "스킬중에 지금 온오프, 차지 이런거 구현 안된건가요" · "지금 옮기던 작업을 하다가 만거죠?" — 사냥기 · 보스기 · 이동기만 옮기고 멈춰 있던 것을 마저 옮겼다.
---  방(Room)에 졸개 둘을 세워 놓고 기술의 한 타를 직접 넣어 본다(서버를 거치는 것 — 켜고 끄기 · 모은 시간 — 은 13_lune_world.luau).
-local N = req("ReplicatedStorage/shared/lune/config/numbers")
-local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
-COMBAT.rules.critChance = 0 -- 치명타는 따로 본다(22_lune_passives.luau의 치명타 검사) — 이 파일은 치명타 없이 피해를 그대로 잰다
-local CLASSES = req("ReplicatedStorage/shared/lune/data/classes.generated")
+runTest('135_lune_region5', function()
+-- 「달의 계승자」 — 5지역 윤슬 호수 · 제5편 「달이 고이는 곳」(2026-11-07 — 공방 design/world.js의 r5 · questplay.js의 PLAY5 · cine.js의 r5_* · maps.js의 r5t ~ r5s · city.js의 별고래).
+--  사용자: "현재 가장 레벨높은 사냥터 이후로 신지역을 출시하고 … 신지역에서는 다음 사냥터와 메인 마을도 있어야하고, 비행선, 배 말고 새로운 재미있는 그 마을 컨셉에 맞는 새로운 이동수단으로 이동하게 해줘"
+--   · "현재 메인스토리와 자연스럽게 이야기가 이어져야해"
+local D = req("ReplicatedStorage/shared/lune/data/quests.generated")
 local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-local Room = req("ReplicatedStorage/shared/lune/sim/room")
-local Kit = req("ReplicatedStorage/shared/lune/sim/kit")
-local RULES = COMBAT.rules
-local KIT = COMBAT.kit
-local FLOOR = CLASSES.skillRule.floor
+local CITY = req("ReplicatedStorage/shared/lune/data/city.generated")
+local CINE = req("ReplicatedStorage/shared/lune/data/cine.generated")
+local WM = req("ReplicatedStorage/shared/lune/data/worldmap.generated")
 
-local X, Y = 300, 176
-
-local function near(a, b, tol, msg)
-	expect(math.abs(a - b) <= tol * math.max(1, math.abs(b)), ("%s (기대 %s, 실제 %s)"):format(msg, tostring(b), tostring(a)))
+local Q = {}
+for _, def in D.list do
+	Q[def.id] = def
 end
+-- 아직 열지 않은 지역(2026-11-10 사용자 "일단 신지역은 아직 막아둬" — 공방 world.js CLOSED_REGIONS): 닫혀 있으면 ①의 「할 수 있다」 · ⑥의 「호수의 의뢰가 나온다」 대신 닫힌 것을 본다(⑦). 열면 원래대로
+local CLOSED = WM.regions.r5 ~= nil and WM.regions.r5.closed == true
 
--- 방 하나와 그 직업의 캐릭터(Lv.20), 내 앞에 세운 졸개 둘(쓰러지지 않게 체력을 넉넉히). skills = 배운 스킬 { [이름표] = 레벨 }
-local function arena(class: string, skills, seed: number?)
-	local room = Room.new("hunt", SCENES.scenes.hunt, Random.new(seed or 7))
-	local h = Hero.new(1, class)
-	h.level = 20
-	for id, lv in skills or {} do
-		h.skills[id] = lv
-	end
-	Hero.recalc(h)
-	h.hp = h.maxHp
-	h.x, h.y = X, Y
-	for i, mob in room.mobs do
-		mob.state, mob.t = "idle", 0
-		mob.a, mob.b = 0, 2000
-		mob.y = Y
-		mob.x = 1500 + i * 30 -- 멀리 치워 둔다
-		mob.hp, mob.maxHp = 1e12, 1e12
-	end
-	local a, b = room.mobs[1], room.mobs[2]
-	a.x, b.x = X + 20, X + 90
-	return room, h, a, b
-end
-
--- 그 기술의 n째 타를 넣는다. 맞은 졸개는 조금 밀리고 멈칫한다 — 같은 자리에서 거듭 쳐 보려고 넣은 뒤에 제자리로 돌려놓는다
-local function strike(room, h, id: string, n: number, opts)
-	local def = COMBAT.skills[id]
-	local keep = {}
-	for i, mob in room.mobs do
-		keep[i] = mob.x
-	end
-	local out = room:skillHit(h, def.hits[n], h.x, h.y, 1, 1, nil, def.type, id, opts)
-	for i, mob in room.mobs do
-		mob.x = keep[i]
-		if mob.state == "hit" then
-			mob.state, mob.t = "idle", 0
-		end
-	end
-	return out
-end
-
-local function procs(out, kind: string)
-	local list = {}
-	for _, e in out.hits do
-		if e.proc == kind then
-			table.insert(list, e)
-		end
-	end
-	return list
-end
-
-local function mains(out)
-	local list = {}
-	for _, e in out.hits do
-		if not e.proc then
-			table.insert(list, e)
-		end
-	end
-	return list
-end
-
--- ---- 1) 자료 ----
-for _, class in CLASSES.order do
-	local k = KIT[class]
-	expect(k ~= nil and #k.skills == 2, "직업마다 장치가 있다 " .. class)
-	for _, id in k.skills do
-		expect(COMBAT.skills[id] ~= nil and COMBAT.skills[id].who == class and Kit.follows(id), "따라붙는 기술 " .. id)
-	end
-	for _, role in { "toggle", "core", "passive" } do
-		local id = k[role].id
-		local info = Kit.skill(id)
-		expect(info ~= nil and info.who == class and info.role == role, ("%s의 %s = %s"):format(class, role, id))
-		local found = false
-		for _, sk in CLASSES.classes[class].skills do
-			if sk.id == id then
-				found = sk.type == role and sk.max == info.max
-			end
-		end
-		expect(found, "설계의 1차 스킬 목록에 같은 갈래 · 같은 마스터 레벨로 있다 " .. id)
-		eq(#COMBAT.kitEffects[id], info.max, "레벨마다의 효과 글 " .. id)
-		for lv, text in COMBAT.kitEffects[id] do
-			expect(typeof(text) == "string" and #text > 0, ("효과 글 %s Lv.%d"):format(id, lv))
-		end
-		expect(COMBAT.kitEffects[id][1] ~= COMBAT.kitEffects[id][info.max], "레벨 1과 마스터의 효과가 다르다 " .. id)
-	end
-end
-eq(Kit.skill("ax_slam"), nil, "주력기는 장치가 아니다")
-eq(Kit.skill(7), nil, "이름표가 글이 아니면 없다")
-expect(not Kit.follows("ax_dash") and not Kit.follows("no_such"), "이동기에는 따라붙지 않는다")
-for _, c in COMBAT.kitCheck.charge do
-	near(Kit.chargeBonus(c[1], c[2]), c[3], 1e-6, ("힘 모으기의 단계마다 피해 Lv.%d"):format(c[1]))
-end
-
--- ---- 2) 배우지 않았으면 아무것도 따라 나가지 않는다 ----
-for _, class in CLASSES.order do
-	local room, h, a = arena(class, nil)
-	local id = KIT[class].skills[2]
-	for _ = 1, 30 do
-		local out = strike(room, h, id, 1, nil)
-		for _, e in out.hits do
-			expect(e.proc == nil and e.crit == nil and e.mark == nil, "배우지 않은 장치는 없다 " .. class)
-		end
-		expect(out.kit == nil and out.heal == nil and out.crystals == nil, "장치의 일도 없다 " .. class)
-	end
-	eq(#room.crystals, 0, "수정도 없다 " .. class)
-	eq(h.kit.heat, 0, "열기도 없다 " .. class)
-	eq(Kit.toggle(h), nil, "배우지 않은 사출기는 켜지지 않는다 " .. class)
-	expect(not h.kit.on and not Kit.firing(h), "꺼져 있다 " .. class)
-	eq(Kit.attack(h), 1, "공격력 그대로 " .. class)
-	eq(Kit.maxHp(h), 1, "체력 그대로 " .. class)
-	eq(Kit.dodge(h), 0, "회피 없음 " .. class)
-	eq(Kit.cut(h, true), 1, "받는 피해 그대로 " .. class)
-	local run, jump = Kit.move(h)
-	expect(run == 1 and jump == 1, "걸음 그대로 " .. class)
-	expect(a.marks == nil, "표식 없음 " .. class)
-end
-
--- ---- 3) 액시온: 메아리 도끼 · 힘 모으기 · 묵직한 몸 ----
-do
-	local tg = KIT.axion.toggle
-	local room, h, a = arena("axion", { ax_echo = 10 })
-	eq(Kit.toggle(h), true, "배운 사출기를 켠다")
-	expect(Kit.firing(h) and Kit.isToggle(h, "ax_echo") and not Kit.isToggle(h, "rv_star"), "켜졌다")
-	-- 메아리 도끼(2026-10-28 리마스터 — 고르심 「다 모은 한 방에만」): 끝까지 모아 친 한 방이 맞은 적마다 하나 · 그 타 피해의 share배(1). 모으지 않은 타 · 덜 모은 타에는 없다
-	local levels = Kit.chargeLevels(h)
-	local fullOpts = { mul = 1, reach = 0, level = levels }
-	for _ = 1, 6 do
-		eq(#procs(strike(room, h, "ax_combo", 1, nil), "echo"), 0, "모으지 않은 타에는 떨어지지 않는다")
-	end
-	eq(#procs(strike(room, h, "ax_combo", 1, { mul = 1, reach = 0, level = levels - 1 }), "echo"), 0, "덜 모은 타에도 떨어지지 않는다")
-	for _ = 1, 5 do
-		local out = strike(room, h, "ax_combo", 1, fullOpts)
-		local main, list = mains(out), procs(out, "echo")
-		eq(#main, 1, "모아 친 한 방은 한 숫자")
-		eq(#list, 1, "끝까지 모아 친 한 방에 하나")
-		if #list == 1 and #main == 1 then
-			eq(list[1].mob, a.id, "그 적에게 떨어진다")
-			eq(list[1].dmg, math.max(1, math.floor(main[1].dmg * tg.share + 0.5)), "그 타 피해만큼(share 1)")
-			expect(list[1].sy < a.y - 30 and math.abs(list[1].sx - a.x) <= 4, "머리 위에서 떨어진다(맞고 조금 밀린 그 자리)")
-		end
-	end
-	eq(Kit.toggle(h), false, "끈다")
-	for _ = 1, 3 do
-		eq(#procs(strike(room, h, "ax_combo", 1, fullOpts), "echo"), 0, "꺼 두면 나가지 않는다")
-	end
-	-- 레벨 1이면 그 타의 FLOOR배(스킬 레벨의 세기)
-	local room1, h1 = arena("axion", { ax_echo = 1 })
-	Kit.toggle(h1)
-	local out1 = strike(room1, h1, "ax_combo", 1, fullOpts)
-	local e1 = procs(out1, "echo")[1]
-	expect(e1 ~= nil and e1.dmg == math.max(1, math.floor(mains(out1)[1].dmg * tg.share * FLOOR + 0.5)), "레벨 1의 메아리 도끼는 그 타의 FLOOR배")
-	-- 메아리 도끼로 쓰러뜨려도 잡은 것이다(경험치 · 떨어지는 것) — 흩어짐 없이 재어 그 타 · 도끼의 피해를 정해 둔다(도끼가 그 타의 0.2배라 흩어짐 ±10%면 갈리지 않는다)
-	local spread = COMBAT.rules.spread
-	COMBAT.rules.spread = 0
-	local roomK, hK, aK = arena("axion", { ax_echo = 10 })
-	Kit.toggle(hK)
-	local xp0 = hK.xp + hK.level * 1e9
-	local probe = strike(roomK, hK, "ax_combo", 1, fullOpts)
-	aK.hp = math.floor(mains(probe)[1].dmg * (1 + tg.share / 2)) -- 제 타로는 안 쓰러지고 메아리 도끼(그 타의 share배)로 쓰러지게
-	local outK = strike(roomK, hK, "ax_combo", 1, fullOpts)
-	COMBAT.rules.spread = spread
-	expect(outK ~= nil and #outK.kills == 1 and outK.kills[1].mob == aK.id and #procs(outK, "echo") == 1, "메아리 도끼가 쓰러뜨린 것도 잡은 것으로 친다")
-	expect(hK.xp + hK.level * 1e9 > xp0, "경험치를 받는다")
-
-	-- 힘 모으기
-	local core = KIT.axion.core
-	local hc = Hero.new(2, "axion")
-	local lv0, m0, r0 = Kit.charge(hc, "ax_slam", 5)
-	expect(lv0 == 0 and m0 == 1 and r0 == 0 and Kit.chargeTime(hc, "ax_slam") == 0, "배우지 않았으면 모이지 않는다")
-	hc.skills.ax_charge = 10
-	eq(Kit.chargeTime(hc, "ax_slam"), core.per.ax_slam * core.levels, "대지 강타를 끝까지 모으는 시간")
-	eq(Kit.chargeTime(hc, "ax_combo"), core.per.ax_combo * core.levels, "도끼 내려찍기를 끝까지 모으는 시간")
-	eq(Kit.chargeTime(hc, "ax_dash"), 0, "돌진은 모을 수 없다")
-	-- 모은 한 방 = 모으지 않은 한 방 x (쓰는 시간 + 단계 x per) ÷ 쓰는 시간 x (1 + 단계 x bonus) — 끝까지 모으면 초당 피해가 1 + 단계 x bonus배(2026-10-28 사용자 "시간을 생각해서 dps 계산을해서")
-	local function timeOf(id)
-		local t = 0
-		for _, sg in COMBAT.skills[id].segs do
-			t += sg.time
-		end
-		return t
-	end
-	local per, T = core.per.ax_slam, timeOf("ax_slam")
-	for _, c in { { 0, 0 }, { per - 0.01, 0 }, { per, 1 }, { per * 2 - 0.01, 1 }, { per * 2, 2 }, { 9, 2 }, { -1, 0 } } do
-		local lv, mul, reach = Kit.charge(hc, "ax_slam", c[1])
-		eq(lv, c[2], ("대지 강타를 %.2f초 모으면 %d단계"):format(c[1], c[2]))
-		near(mul, (1 + c[2] * core.bonus[2]) * (T + c[2] * per) / T, 1e-9, "모은 시간만큼 · 단계마다 초당 피해 +12%(마스터)")
-		near(mul * T / (T + c[2] * per), 1 + c[2] * core.bonus[2], 1e-9, "그 단계로 치면 초당 피해가 1 + 단계 x bonus배")
-		eq(reach, c[2] * core.reach, "단계마다 닿는 거리 +10")
-	end
-	eq((Kit.charge(hc, "ax_combo", core.per.ax_combo)), 1, "도끼 내려찍기는 per초에 한 단계")
-	expect(core.per.ax_slam < core.per.ax_combo, "사냥기(대지 강타)가 보스기(도끼 내려찍기)보다 빨리 모인다")
-	hc.skills.ax_charge = 1
-	near(select(2, Kit.charge(hc, "ax_slam", per * 2)), (1 + 2 * core.bonus[1]) * (T + 2 * per) / T, 1e-9, "레벨 1이면 단계마다 초당 피해 +8%")
-	-- 끝까지 모은 한 방이 그 시간 동안 톡톡 친 것보다 세다(어느 레벨이든)
-	for _, lv in { 1, 5, 10 } do
-		hc.skills.ax_charge = lv
-		for _, id in { "ax_slam", "ax_combo" } do
-			local n, mul = Kit.charge(hc, id, 9)
-			local t = timeOf(id)
-			expect(n == 2 and mul / (t + n * core.per[id]) > 1.1 / t, ("끝까지 모은 %s의 초당 피해가 톡톡 친 것의 1.1배를 넘는다 Lv.%d"):format(id, lv))
-		end
-	end
-	hc.skills.ax_charge = 1
-	-- 모아 친 타: 피해가 그 배수만큼, 닿는 거리가 그만큼 는다(같은 씨앗의 방 둘로 견준다 — 흩어짐이 같다)
-	local roomA, hA, aA = arena("axion", { ax_charge = 10 }, 11)
-	local roomB, hB, aB = arena("axion", { ax_charge = 10 }, 11)
-	local _, mul2, reach2 = Kit.charge(hA, "ax_slam", 0.6)
-	local plain = strike(roomA, hA, "ax_slam", 1, nil)
-	local charged = strike(roomB, hB, "ax_slam", 1, { mul = mul2, reach = reach2 })
-	-- 피해는 정수로 반올림된다: 비율의 허용 = 두 타의 반올림 몫(0.5씩)만큼(2026-10-28 — 방어구의 공격력이 붙어 보통 타가 57(실제 57.4) · 모아 친 타 121이 되어 0.01을 넘었다)
-	near(charged.hits[1].dmg / plain.hits[1].dmg, mul2, math.max(0.01, (1 + mul2) * 0.5 / plain.hits[1].dmg), "끝까지 모아 치면 피해가 그 배수만큼")
-	expect(charged.hits[1].big == true, "모아 친 타는 센 타로 뜬다")
-	local slamBox = COMBAT.skills.ax_slam.hits[1].box
-	aA.x, aB.x = X + slamBox[2] + 12, X + slamBox[2] + 12 -- 보통은 닿지 않는 자리(졸개의 몸 반폭 6을 넘어서)
-	eq(#strike(roomA, hA, "ax_slam", 1, nil).hits, 0, "모으지 않으면 닿지 않는다")
-	eq(#strike(roomB, hB, "ax_slam", 1, { mul = mul2, reach = reach2 }).hits, 1, "모으면 20도트 더 닿는다")
-
-	-- 묵직한 몸: 최대 체력 +20%(마스터) — 올릴 때마다 는다
-	local hg = Hero.new(3, "axion")
-	hg.level, hg.sp = 20, 10
-	Hero.recalc(hg)
-	local base = N.hpOf("axion", 20, 0)
-	eq(hg.maxHp, base, "배우기 전의 체력")
-	expect(Hero.skillUp(hg, "ax_grit"), "묵직한 몸을 올린다")
-	eq(hg.maxHp, math.floor(base * (1 + KIT.axion.passive.hp / 100 * FLOOR) + 0.5), "레벨 1에 +8%")
-	for _ = 2, 10 do
-		Hero.skillUp(hg, "ax_grit")
-	end
-	eq(hg.maxHp, math.floor(base * (1 + KIT.axion.passive.hp / 100) + 0.5), "마스터에 +20%")
-	local backG = Hero.unpack(3, Hero.pack(hg))
-	eq(backG.maxHp, hg.maxHp, "다시 들어와도 그 체력이다")
-end
-
--- ---- 4) 리븐: 표식 · 그림자 표창 · 날랜 몸 ----
-do
-	local core, tg, pas = KIT.riven.core, KIT.riven.toggle, KIT.riven.passive
-	local room, h, a, b = arena("riven", { rv_mark = 10 })
-	b.x = 1400 -- 혼자 세운다
-	local first = strike(room, h, "rv_double", 1, nil)
-	expect(#first.hits == 1 and first.hits[1].mark == core.time and first.hits[1].crit == nil, "베기에 맞으면 표식 8초(처음 맞을 때는 표식이 없었다)")
-	expect(a.marks ~= nil and a.marks[h.id] == room.time + core.time, "졸개에 표식이 남는다")
-	-- 표식이 있는 적에게 치명타 30%: 피해 1.5배
-	--  크리티컬은 줄(숫자 하나)마다 따로 굴린다(타수 나누기 — 2026-10-14) — 줄마다 센다
-	local crits, n = 0, 0
-	for _ = 1, 600 do
-		local e = strike(room, h, "rv_double", 1, nil).hits[1]
-		for i in e.lines or { e.dmg } do
-			n += 1
-			if (e.crits and e.crits[i]) or (not e.crits and e.crit) then
-				crits += 1
-			end
-		end
-		if e.crit then
-			expect(e.big == true, "치명타는 센 타로 뜬다")
-		end
-	end
-	expect(crits > n * 0.22 and crits < n * 0.38, ("표식이 있는 적에게 치명타 30%% — %d / %d"):format(crits, n))
-	-- 치명타의 피해: 같은 씨앗으로 견준다(표식이 없는 방과)
-	room.time += core.time + 1
-	local e2 = strike(room, h, "rv_double", 1, nil).hits[1]
-	expect(e2.crit == nil and e2.mark == core.time, "표식이 풀린 뒤에는 치명타가 없다(다시 남는다)")
-	-- 표식은 쓰러지면 지워진다
-	a.hp = 1
-	local dead = strike(room, h, "rv_double", 1, nil)
-	expect(#dead.kills == 1 and a.marks == nil, "쓰러진 졸개의 표식은 지워진다")
-
-	-- 그림자 표창: 40% 확률로, 가까운 다른 적에게(없으면 그 적에게) — 그 타 피해의 45%, 표식을 남긴다
-	local roomS, hS, aS, bS = arena("riven", { rv_star = 10, rv_mark = 10 })
-	Kit.toggle(hS)
-	bS.x = X + 120 -- 베기에는 안 맞고 표창은 닿는 자리
-	local stars, toOther = 0, 0
-	for _ = 1, n do
-		aS.marks, bS.marks = nil, nil
-		local out = strike(roomS, hS, "rv_double", 1, nil)
-		local list = procs(out, "star")
-		expect(#list <= 1, "한 타에 표창은 하나까지")
-		if #list == 1 then
-			stars += 1
-			if list[1].mob == bS.id then
-				toOther += 1
-			end
-			eq(list[1].dmg, math.max(1, math.floor(mains(out)[1].dmg * tg.share + 0.5)), "그 타 피해의 45%")
-			expect(list[1].mark == core.time and bS.marks ~= nil, "표창이 표식을 남긴다")
-		end
-	end
-	expect(stars > n * 0.32 and stars < n * 0.48, ("표창이 날아갈 확률 40%% — %d / %d"):format(stars, n))
-	eq(toOther, stars, "가까운 다른 적에게 날아간다")
-	bS.x = 1400
-	local self1 = nil
-	for _ = 1, 60 do
-		local list = procs(strike(roomS, hS, "rv_double", 1, nil), "star")
-		if #list == 1 then
-			self1 = list[1]
-			break
-		end
-	end
-	expect(self1 ~= nil and self1.mob == aS.id, "다른 적이 없으면 그 적에게 날아간다")
-
-	-- 날랜 몸: 걸음 +10% · 뛰는 힘 +5% · 회피 10%
-	local hn = Hero.new(4, "riven")
-	hn.skills.rv_nimble = 10
-	local run, jump = Kit.move(hn)
-	near(run, 1 + pas.run / 100, 1e-9, "걸음 +10%")
-	near(jump, 1 + pas.jump / 100, 1e-9, "뛰는 힘 +5%")
-	near(Kit.dodge(hn), pas.dodge / 100, 1e-9, "회피 10%")
-	local view = Hero.view(hn)
-	near(view.run, 1 + pas.run / 100, 1e-9, "화면에 걸음의 배수가 간다")
-	near(view.jump, 1 + pas.jump / 100, 1e-9, "화면에 뛰는 힘의 배수가 간다")
-	local roomN = Room.new("hunt", SCENES.scenes.hunt, Random.new(5))
-	local dodged, hurt = 0, 0
-	for _ = 1, 1000 do
-		hn.invuln, hn.hp, hn.alive = 0, hn.maxHp, true
-		local events = {}
-		roomN:hurtHero(events, hn, roomN.mobs[1], 1)
-		if events[1].type == "dodge" then
-			dodged += 1
-			expect(hn.hp == hn.maxHp and hn.invuln > 0, "피하면 체력이 그대로이고, 잠깐은 다시 맞지 않는다")
+-- ① 메인 열둘: 4편의 끝(「봉인의 문」 r4m9) 뒤에 이어 열린다 · 한 줄 · 모두 할 수 있다 · 일곱째까지 Lv.150 안 · 여덟째부터(물안개 숲 · 등롱 사당 · 달빛 버드나무 · 심연 · 용의 무덤 — 2026-11-11 · 다시 놓기 저녁)는 Lv.150~160 안
+for i = 1, 12 do
+	local q = Q["r5m" .. i]
+	expect(q ~= nil, "메인 r5m" .. i .. "가 있다")
+	if q then
+		if CLOSED then
+			expect(q.kind == "main" and not q.playable, q.id .. ": 닫힌 지역 — 받지 못하는 메인")
 		else
-			hurt += 1
+			expect(q.kind == "main" and q.playable, q.id .. ": 할 수 있는 메인")
 		end
-	end
-	expect(dodged > 60 and dodged < 140 and dodged + hurt == 1000, ("열 번에 한 번 피한다 — %d / 1000"):format(dodged))
-end
-
--- ---- 5) 리퍼: 사신 게이지 · 사신화 · 혼불 · 생기 흡수 ----
-do
-	local core, tg, pas = KIT.reaper.core, KIT.reaper.toggle, KIT.reaper.passive
-	local Buffs = req("ReplicatedStorage/shared/lune/sim/buffs")
-	local G = core.gauge
-	-- 사신 게이지(2026-10-31 사용자: "게이지 직업으로 설계하자 메이플 루미너스 처럼 사신화가 1차부터 있고 사신 게이지가 있어 …"):
-	--  낫 기술이 맞으면 hit · 쓰러뜨리면 kill(차수의 배수 — 전직할수록 빨리) · 가득하면 멈춘다 · 공격력은 오르지 않는다 · 저절로 줄지 않는다
-	--  (2026-11-09 낮의 「1초에 5씩 · 차수마다 가득」은 되돌렸다 — 사용자 "사신화 가동률을 롤백하고 사신화 스펙을 조정해")
-	local room, h, a, b0 = arena("reaper", { rp_soul = 10 })
-	b0.x = 1430
-	h.job = 1
-	local out = strike(room, h, "rp_hook", 2, nil)
-	near(h.kit.gauge, G.hit * G.job[1], 1e-6, "맞히면 +hit(1차)")
-	expect(out.kit == true, "화면에 알린다")
-	a.state, a.t, a.hp = "idle", 0, 1
-	local g0 = h.kit.gauge
-	strike(room, h, "rp_hook", 2, nil)
-	near(h.kit.gauge, g0 + (G.hit + G.kill) * G.job[1], 1e-6, "쓰러뜨리면 +kill이 더")
-	h.job = 4
-	a.state, a.t, a.hp = "idle", 0, 1e12
-	local g1 = h.kit.gauge
-	strike(room, h, "rp_hook", 2, nil)
-	near(h.kit.gauge - g1, G.hit * G.job[4], 1e-6, "4차는 그 배수만큼 빨리 찬다")
-	expect(G.job[1] < G.job[2] and G.job[2] < G.job[3] and G.job[3] < G.job[4], "전직할수록 빨리")
-	eq(Kit.gaugeMax(h), G.max, "가득은 하나(" .. G.max .. ")")
-	h.kit.gauge = G.max - 0.5
-	strike(room, h, "rp_hook", 2, nil)
-	eq(h.kit.gauge, G.max, "가득하면 멈춘다")
-	eq(Kit.view(h).gauge, G.max, "화면에 게이지가 간다")
-	eq(Kit.view(h).gaugeMax, G.max, "화면에 가득이 간다(발밑 막대 · 퀵슬롯의 빛)")
-	near(Kit.attack(h), 1, 1e-9, "게이지는 공격력을 올리지 않는다(세지는 것은 사신화)")
-	Kit.tick(h, 999)
-	eq(h.kit.gauge, G.max, "저절로 줄지 않는다")
-	-- 사신화: 1차부터 처음부터 준다 · 게이지가 가득할 때만 · 쓰면 게이지가 빈다 · 시간은 차수마다
-	eq(Hero.skillLevel(Hero.new(9, "reaper"), "rp_form"), 1, "사신화는 1차부터(처음부터 준다)")
-	expect(Kit.formReady(h), "가득하면 사신화를 쓸 수 있다")
-	local pow = Buffs.cast(h, "rp_form", 0)
-	expect(pow ~= nil and Kit.formed(h), "사신으로 변한다")
-	eq(h.kit.gauge, 0, "게이지가 빈다")
-	near(h.buffs.rp_form.t, core.form.dur[4], 1e-6, "4차 = " .. core.form.dur[4] .. "초")
-	expect(not Kit.gainGauge(h, "hit"), "사신화 동안에는 차지 않는다")
-	local outF = strike(room, h, "rp_hook", 2, nil)
-	expect(#procs(outF, "shade") >= 1, "사신화: 맞을 때마다 그림자 낫")
-	expect(math.abs(procs(outF, "shade")[1].dmg / mains(outF)[1].dmg - core.form.shade) < 0.05, "그림자 낫 = 그 타 피해의 form.shade(2026-11-09 50% → 15%)")
-	h.buffs.rp_form = nil
-	h.kit.gauge = 50
-	eq(Buffs.cast(h, "rp_form", 0), nil, "게이지가 덜 차면 사신화를 못 쓴다")
-	local h1 = Hero.new(8, "reaper")
-	h1.kit.gauge = G.max
-	Buffs.cast(h1, "rp_form", 0)
-	near(h1.buffs.rp_form.t, core.form.dur[1], 1e-6, "1차 = " .. core.form.dur[1] .. "초")
-	-- 피해에 들어간다(같은 씨앗의 방 둘): 사신화 = 피해 +40%
-	local roomA, hA = arena("reaper", { rp_soul = 10 }, 21)
-	local roomB, hB = arena("reaper", { rp_soul = 10 }, 21)
-	hB.kit.gauge = Kit.gaugeMax(hB)
-	Buffs.cast(hB, "rp_form", 0)
-	near(mains(strike(roomB, hB, "rp_hook", 2, nil))[1].dmg / mains(strike(roomA, hA, "rp_hook", 2, nil))[1].dmg, 1 + COMBAT.buffs.rp_form.fx.dmg, 0.02, "사신화: 피해 +" .. COMBAT.buffs.rp_form.fx.dmg * 100 .. "%(2026-11-09 +40% → +15%)")
-
-	-- 도깨비불: 2초에 한 번, 맞은 적에게 — 초당 피해의 18%(한 번에 0.36초 치)
-	local roomW, hW, aW = arena("reaper", { rp_wisp = 10 })
-	Kit.toggle(hW)
-	local w1 = procs(strike(roomW, hW, "rp_double", 1, nil), "wisp")
-	eq(#w1, 1, "낫질이 맞으면 도깨비불이 난다")
-	eq(w1[1].mob, aW.id, "맞은 적에게")
-	local want = Hero.powerRaw(hW) * N.data.POWER.dps * tg.cd * tg.rate * RULES.dmgScale * (1 + RULES.targetBonus / 100)
-	expect(w1[1].dmg >= want * 0.89 and w1[1].dmg <= want * 1.11, ("도깨비불의 피해 = 전투력 x 초당 피해 x 2초 x 18%% — %d(기대 %.1f)"):format(w1[1].dmg, want))
-	near(tg.mul, N.data.POWER.dps * tg.cd * tg.rate, 1e-3, "내보낸 배수 = 초당 피해 x 2초 x 18%")
-	eq(#procs(strike(roomW, hW, "rp_double", 2, nil), "wisp"), 0, "2초 안에는 다시 나지 않는다")
-	roomW.time += tg.cd - 0.1
-	eq(#procs(strike(roomW, hW, "rp_double", 1, nil), "wisp"), 0, "1.9초")
-	roomW.time += 0.1
-	eq(#procs(strike(roomW, hW, "rp_double", 1, nil), "wisp"), 1, "2초가 지나면 다시 난다")
-
-	-- 생기 흡수(2026-10-31 사용자: "피흡도 처치시 흡혈로 해서 보스전에서는 흡혈효율이 좋지않은데 사냥에서는 흡혈 잘되게"): 맞히기만 해서는 되찾지 않는다 · 쓰러뜨릴 때마다 최대 체력의 kill%
-	local roomD, hD, aD, bD = arena("reaper", { rp_drain = 10 })
-	bD.x = X + 30 -- 둘이 같이 맞는다
-	hD.hp = math.floor(hD.maxHp / 2)
-	local hp0 = hD.hp
-	local outD = strike(roomD, hD, "rp_double", 1, nil)
-	eq(#mains(outD), 2, "둘이 맞는다")
-	eq(outD.heal, nil, "맞히기만 해서는 되찾지 않는다(보스전에서는 흡혈이 거의 없다)")
-	eq(hD.hp, hp0, "체력 그대로")
-	aD.hp, bD.hp = 1, 1 -- 한 대에 쓰러진다
-	local outK = strike(roomD, hD, "rp_double", 1, nil)
-	local healWant = math.max(1, math.floor(hD.maxHp * pas.kill / 100 + 0.5))
-	expect(#outK.kills == 2 and outK.heal == healWant * 2 and hD.hp == hp0 + healWant * 2, ("둘을 쓰러뜨리면 둘만큼 — 한 마리에 최대 체력의 %d%% (%s)"):format(pas.kill, tostring(outK.heal)))
-end
-
--- ---- 6) 무니: 달의 위상 · 수정 조각 · 지키는 마음(2026-11-20 — 땅의 수정(수정 공명)은 없앤다: 사용자 "좀더 단순하게 딜러, 힐러여야해" · 자세한 것은 169) ----
-do
-	local core, tg, pas = KIT.mooni.core, KIT.mooni.toggle, KIT.mooni.passive
-	local room, h, a = arena("mooni", { mn_reson = 10 })
-	a.hp, a.maxHp = 1e9, 1e9
-	h.x = a.x - 14
-	local out1 = strike(room, h, "mn_spin", 1, nil)
-	expect(#mains(out1) >= 1, "대검이 맞는다")
-	eq(#room.crystals, 0, "땅에 수정이 맺히지 않는다")
-	eq(out1.crystals, nil, "수정을 알리지 않는다")
-	eq(h.kit.phase, 1, "대검 기술(1차)이 맞으면 달이 한 칸")
-	strike(room, h, "mn_thrust", 1, nil)
-	eq(h.kit.phase, core.need - 1, "두 번째: 가득")
-	expect(Kit.empower(h, "mob") ~= nil and Kit.empower(h, "boss") ~= nil, "가득 찬 뒤의 대검 기술은 월광 일격")
-	-- 수정 조각: 대검에서 하나(땅의 수정이 없다)
-	local roomT, hT = arena("mooni", { mn_reson = 10, mn_shard = 10 })
-	hT.kit.on = true
-	roomT.mobs[1].hp, roomT.mobs[1].maxHp = 1e9, 1e9
-	hT.x = roomT.mobs[1].x - 14
-	local s1 = procs(strike(roomT, hT, "mn_thrust", 1, nil), "shard")
-	expect(#s1 == 1 and s1[1].sx == hT.x, "조각 하나가 대검에서 날아간다")
-	expect(tg.heal > 0 and tg.healCd > 0, "설계: 달빛 방울")
-
-	-- 지키는 마음: 받는 피해 -5%(수정 곁의 두 배는 없다)
-	local ho = Hero.new(6, "mooni")
-	ho.skills.mn_oath = 10
-	near(Kit.cut(ho, false), 1 - pas.cut / 100, 1e-9, "받는 피해 -5%")
-	eq(Kit.cut(ho, true), Kit.cut(ho, false), "수정 곁의 두 배는 없다")
-	local roomO = Room.new("hunt", SCENES.scenes.hunt, Random.new(5))
-	roomO.mobs[1].lv = 100
-	local plainHero = Hero.new(7, "mooni")
-	for _, x in { ho, plainHero } do
-		x.level = 100
-		Hero.recalc(x)
-		x.hp, x.x, x.y = x.maxHp, X, Y
-	end
-	local function hitOnce(who)
-		who.invuln, who.hp = 0, who.maxHp
-		local events = {}
-		roomO:hurtHero(events, who, roomO.mobs[1], 1)
-		return events[1].dmg
-	end
-	local base = hitOnce(plainHero)
-	near(hitOnce(ho) / base, 1 - pas.cut / 100, 0.03, "맞으면 5% 덜 아프다")
-	expect(not roomO:nearCrystal(ho), "땅의 수정이 없다")
-end
-
--- ---- 7) 살라맨더: 열기 · 불티 · 뜨거운 피 ----
-do
-	local core, tg, pas = KIT.salamander.core, KIT.salamander.toggle, KIT.salamander.passive
-	local room, h, a = arena("salamander", { sl_heat = 10 })
-	-- 연환(2026-11-30 사용자 "서로다른스킬로 쌓아서 터지는 콤보형"): 「직전에 센 기술과 다른」 연환 기술을 맞힐 때만 한 단(gain 20) — 같은 기술을 거듭 맞히면 오르지 않는다.
-	--  50부터 달아오름: 맞힐 때마다 불꽃이 한 번 더(그 타의 20%). (그 전 2026-11-04: 아무 기술이나 맞을 때마다 + gain 34)
-	local each = core.gain
-	local hits = math.ceil(core.max / each) + 1
-	local ids = { "sl_punch", "sl_meteor" }
-	eq(core.chain.step, core.gain, "한 번 = 한 단(gain = chain.step)")
-	eq(Kit.chainSteps(h), 0, "처음은 0단")
-	for i = 1, hits do
-		do
-			-- 직전에 센 기술을 한 번 더: 오르지 않는다(이음만 잇는다)
-			local keepHeat = h.kit.heat
-			if i > 1 then
-				h.kit.heatT = 1
-				strike(room, h, ids[(i - 1) % 2 + 1], 1, nil)
-				expect(h.kit.heat == keepHeat and h.kit.heatT == 0, ("같은 기술을 거듭 맞히면 오르지 않는다 · 이음은 이어진다 %d"):format(i))
-			end
-		end
-		local out = strike(room, h, ids[i % 2 + 1], 1, nil)
-		near(h.kit.heat, math.min(core.max, i * each), 1e-6, ("열기 %d"):format(i))
-		eq(Kit.chainSteps(h), math.min(5, i), ("연환 %d단"):format(i))
-		near(Kit.chainMul(h), 1 + math.min(5, i) * core.chain.dmg * Kit.scale(h, "core"), 1e-9, ("단마다 데미지 +3%%(열기 마스터) — %d단"):format(i))
-		expect(out.kit == true, "열기가 올랐다고 알린다")
-		local flames = procs(out, "flame")
-		if i * each >= core.hot then
-			-- (불덩이 던지기는 곁의 적도 맞는다 — 맞은 적마다 불꽃 하나)
-			expect(#flames == #mains(out) and #flames >= 1 and flames[1].mob == mains(out)[1].mob and flames[1].dmg == math.max(1, math.floor(mains(out)[1].dmg * core.share + 0.5)), ("달아오르면 불꽃이 한 번 더 %d"):format(i))
+		if i <= 7 then
+			expect(q.lv <= 150, q.id .. ": Lv.150 안(Lv.150부터 한 레벨이 아주 길다) — " .. q.lv)
 		else
-			eq(#flames, 0, ("아직 달아오르지 않았다 %d"):format(i))
+			-- (2026-11-30 사용자 "각성기 획득 160을찍어야 얻을수있거든? … 150에 획득할수있게 조정해": 깊은 곳의 메인도 Lv.150에 받는다 — 그 전 156 ~ 160)
+			eq(q.lv, 150, q.id .. ": Lv.150에 받는다(각성 퀘스트까지 레벨을 더 올리지 않는다)")
 		end
-	end
-	expect(Kit.hot(h) and Kit.view(h).hot == true and Kit.view(h).heat == core.max, "달아올랐다")
-	-- 달아오름은 강화판으로 열기를 써도 이어진다(2026-11-07 사용자 "계속 때리고 막타치면 열기 빠지는데 뎀감효과가 깜빡깜빡 거리는거"): 열기가 0이 돼도 꺼지지 않고, 식어서 기준 아래로 내려갈 때만 꺼진다(아래)
-	do
-		local keep = h.kit.heat
-		h.kit.heat = 0
-		expect(Kit.hot(h) and Kit.view(h).hot == true, "강화판으로 열기를 다 써도 달아오름(받는 피해 감소)은 이어진다")
-		h.kit.heat = keep
-	end
-	-- 끊긴다(2026-11-30): cool초(3) 동안 아무것도 맞히지 못하면 한꺼번에 0단 · 달아오름도 풀린다(그 전 2026-11-03: 6초 뒤부터 초마다 15씩 식었다)
-	local changed = Kit.tick(h, core.cool - 0.5)
-	expect(not changed and h.kit.heat == core.max, "끊기는 때 전에는 그대로다")
-	local cut = Kit.tick(h, 0.6)
-	expect(cut and h.kit.heat == 0 and not Kit.hot(h) and h.kit.chainLast == nil, "cool초 동안 못 맞히면 한꺼번에 0단 · 달아오름이 풀린다(알린다)")
-	eq(Kit.chainSteps(h), 0, "끊기면 0단")
-	strike(room, h, "sl_punch", 1, nil)
-	eq(h.kit.heatT, 0, "맞히면 끊기는 때를 다시 센다")
-	a.x = 1400
-	local heat0 = h.kit.heat
-	h.kit.chainLast = nil -- (직전에 센 기술이 없어도)
-	strike(room, h, "sl_punch", 1, nil)
-	eq(h.kit.heat, heat0, "못 맞히면 오르지 않는다")
-	-- 한 판에 한 번: 같은 판(opts)의 둘째 타는 세지 않는다 · 서로 다른 기술 다섯 판이면 가득(여섯째가 용권) · 차수와 상관없다
-	a.x = X + 14
-	local job0 = h.job
-	h.job, h.kit.heat, h.kit.chainLast = 4, 0, nil
-	for i = 1, 5 do
-		local cast = { mul = 1, reach = 0, level = 0 }
-		strike(room, h, ids[i % 2 + 1], 1, cast)
-		strike(room, h, ids[i % 2 + 1], 2, cast)
-		near(h.kit.heat, math.min(core.max, i * core.gain), 1e-6, ("한 판에 한 번 — %d판"):format(i))
-	end
-	eq(h.kit.heat, core.max, "서로 다른 기술 다섯 판이면 가득(여섯째가 용권)")
-	-- 끓는 피(2차 패시브 마스터): 한 번에 gain x 1.3 = 26 → 네 번이면 가득 · 끊기기까지 cool x 1.4 = 4.2초
-	do
-		local P2 = COMBAT.passive.sl_heat2.fx
-		local roomH, hH = arena("salamander", { sl_heat = 10, sl_heat2 = 10 })
-		for i = 1, 4 do
-			strike(roomH, hH, ids[i % 2 + 1], 1, nil)
-			near(hH.kit.heat, math.min(core.max, i * core.gain * (1 + P2.gain)), 1e-6, ("끓는 피 — %d번"):format(i))
-		end
-		eq(hH.kit.heat, core.max, "끓는 피: 네 번이면 가득")
-		Kit.tick(hH, core.cool + 0.1)
-		eq(hH.kit.heat, core.max, "끓는 피: cool초가 지나도 아직 이어진다")
-		Kit.tick(hH, core.cool * P2.slow)
-		eq(hH.kit.heat, 0, "끓는 피: cool x (1 + slow)초 뒤에 끊긴다")
-	end
-	-- 연환에 들지 않는 것(놓인 것 · 따라붙는 것 — id 없이)은 이음만 잇는다 · 열기를 배우지 않았으면 단도 배수도 없다
-	do
-		local _, hN = arena("salamander", { sl_heat = 10 })
-		hN.kit.heat, hN.kit.heatT = 40, 2
-		Kit.gainHeat(hN, nil, nil)
-		expect(hN.kit.heat == 40 and hN.kit.heatT == 0, "id 없이 맞힌 것: 오르지 않고 이음만 잇는다")
-		local _, hZ = arena("salamander", {})
-		hZ.kit.heat = 100
-		expect(Kit.chainSteps(hZ) == 0 and Kit.chainMul(hZ) == 1, "열기를 배우지 않았으면 연환의 단 · 배수가 없다")
-		expect(Kit.chainPair(hN, "sl_punch", "sl_slam") and not Kit.chainPair(hN, "sl_punch", "sl_punch") and not Kit.chainPair(hN, "sl_punch", "sl_roll") and not Kit.chainPair(hZ, "sl_punch", "sl_slam"), "잇기의 짝: 서로 다른 연환 기술끼리 · 열기를 배운 사람만")
-	end
-	-- 폭주 동안은 서버의 열기도 가득한 채 고정(2026-11-03 — 열기 폭발이 서버의 열기를 쓴다)
-	h.buffs.sl_overheat = { t = 20, dur = 20 }
-	h.kit.heat = 10
-	Kit.tick(h, 0.1)
-	eq(h.kit.heat, core.max, "폭주 동안 열기 가득")
-	h.buffs.sl_overheat = nil
-	h.job, h.kit.heat = job0, 0
-
-	-- 강화판(2026-11-04 사용자 "게이지를 가득채우면 불길에 휩싸이면서 사냥기, 보스기 가 강화되고 강화된 스킬들은 퀵슬롯에서 빛나는거야 그리고 그 스킬을 사용하면 열기가 모두 소모되면서
-	--  원래스킬이아니라 더 강력한 스킬이 나가는거라고"): 열기가 가득(폭주면 늘) 찬 채 쓴 사냥기 · 보스기의 판 = Kit.empower — 열기를 모두 쓰고(용광로 심장이면 enhAfter에서) 그 판의 모든 타 x (1 + x[차수] x 열기의 세기 + 패시브의 enh).
-	--  화면이 그리지 않은 판(want false) · 사냥기도 보스기도 아닌 것 · 덜 찬 열기는 강화하지 않는다(열기 그대로). 강화판의 타는 열기를 채우지 않는다(kitAfter의 opts.enh)
-	do
-		local enh = core.enh
-		local roomB, hB, aB, bB = arena("salamander", { sl_heat = 10 })
-		hB.kit.heat = core.max - 1
-		eq(Kit.empower(hB, "boss", nil), nil, "덜 찼으면 강화판이 아니다")
-		eq(hB.kit.heat, core.max - 1, "열기 그대로")
-		hB.kit.heat = core.max
-		eq(Kit.empower(hB, "boss", false), nil, "화면이 강화판으로 그리지 않은 판은 강화하지 않는다")
-		eq(Kit.empower(hB, "attack", nil), nil, "공격기(화룡 승천)는 강화판이 없다")
-		eq(Kit.empower(hB, "nuke", true), nil, "큰 기술(화산권)은 강화판이 없다")
-		eq(hB.kit.heat, core.max, "그동안 열기는 가득한 채")
-		local mul = Kit.empower(hB, "mob", true, "sl_meteor")
-		near(mul or 0, 1 + enh.x[1] * Kit.scale(hB, "core"), 1e-9, "1차 사냥기의 강화판 = 1 + x[1] x 열기의 세기")
-		eq(hB.kit.heat, 0, "열기를 모두 썼다")
-		-- 용권은 그 자신이 새 이음의 첫 기술(2026-11-30): 바로 뒤에 같은 기술을 맞혀도 오르지 않고, 다른 기술이면 오른다
-		eq(hB.kit.chainLast, "sl_meteor", "용권으로 쓴 기술이 직전에 센 기술이 된다")
-		strike(roomB, hB, "sl_meteor", 1, nil)
-		eq(hB.kit.heat, 0, "용권 바로 뒤의 같은 기술: 오르지 않는다")
-		strike(roomB, hB, "sl_punch", 1, nil)
-		eq(hB.kit.heat, core.gain, "용권 뒤의 다른 기술: 한 단")
-		hB.kit.chainLast = nil
-		-- 1차의 판(skillHit의 opts): 같은 타가 그 배수만큼 세고, 열기를 채우지 않는다
-		hB.kit.heat = 0
-		local base = mains(strike(roomB, hB, "sl_punch", 1, nil))[1].dmg
-		local heat1 = hB.kit.heat
-		hB.kit.heat = 0
-		local boosted = mains(strike(roomB, hB, "sl_punch", 1, { mul = mul, reach = 0, level = 0, enh = true }))[1].dmg
-		near(boosted / base, mul, RULES.spread / 50 + 0.02, "강화판의 타 = 보통 타 x 배수")
-		expect(heat1 > 0 and hB.kit.heat == 0, "보통 타는 열기를 채우고 강화판의 타는 채우지 않는다")
-		-- 1차 강화판의 범위(core.enh.first): 불덩이 던지기(2026-11-04 1차 사냥기)는 앞으로 60 더 · 위로 3배 — 보통 판이 못 닿는 자리(앞 180 · 위 40)의 적이 맞는다
-		local far = enh.first.sl_meteor
-		local keepX, keepY, keepB = aB.x, aB.y, bB.x
-		aB.x, aB.y, bB.x = hB.x + 180, hB.y - 40, hB.x + 1200
-		eq(#mains(strike(roomB, hB, "sl_meteor", 1, nil)), 0, "보통 불덩이 던지기는 앞 180 · 위 40에 닿지 않는다")
-		expect(#mains(strike(roomB, hB, "sl_meteor", 1, { mul = 1, reach = far.reach, tall = far.up, level = 0, enh = true })) == 1, "강화판 불덩이 던지기는 닿는다")
-		aB.x, aB.y, bB.x = keepX, keepY, keepB
-		-- 4차 · 패시브(폭열 · 용광로 심장 · 백열 — 다 마스터): 배수 + 셋의 enh · 쓴 뒤 열기 enhAfter
-		local P = COMBAT.passive
-		hB.skills.sl_vent, hB.skills.sl_furnace, hB.skills.sl_sun = 10, 10, 15
-		hB.job = 4
-		Hero.recalc(hB)
-		hB.kit.heat = core.max
-		mul = Kit.empower(hB, "boss", nil)
-		near(mul or 0, 1 + enh.x[4] * Kit.scale(hB, "core") + P.sl_vent.fx.enh + P.sl_furnace.fx.enh + P.sl_sun.fx.enh, 1e-9, "4차의 강화판 = 1 + x[4] x 열기의 세기 + 폭열 + 용광로 심장 + 백열")
-		eq(hB.kit.heat, P.sl_furnace.fx.enhAfter, "용광로 심장: 쓴 뒤 열기 " .. P.sl_furnace.fx.enhAfter .. "에서")
-		-- 폭주: 열기가 가득한 채 — 쓸 때마다 강화판 · 열기는 그대로
-		hB.buffs.sl_overheat = { t = 20, dur = 20, pow = 1 }
-		hB.kit.heat = 10
-		expect(Kit.empower(hB, "mob", nil) ~= nil and Kit.empower(hB, "boss", nil) ~= nil, "폭주 동안은 덜 찼어도 늘 강화판")
-		eq(hB.kit.heat, 10, "폭주 동안은 열기를 쓰지 않는다(Kit.tick이 가득으로 고정한다)")
-		hB.buffs.sl_overheat = nil
-		-- 다른 직업은 강화판이 없다
-		local _, hR = arena("reaper", {})
-		eq(Kit.empower(hR, "boss", true), nil, "리퍼는 강화판이 없다")
-		-- 2~4차의 판(Caster:begin): 가득 찬 채 시작하면 ctx.enh · g.s.enh · 열기를 쓴다 / 화면이 false면 그대로
-		local Caster = req("ReplicatedStorage/shared/lune/sim/caster")
-		local roomC, hC = arena("salamander", { sl_heat = 10, sl_slam = 20 })
-		hC.job = 2
-		hC.kit.heat = core.max
-		local cast = Caster.new(roomC)
-		local ok, _, began = cast:begin(hC, "sl_slam", 1, nil, { hot = false })
-		expect(ok and began == false and hC.kit.heat == core.max, "화면이 그리지 않은 판: 보통으로 · 열기 그대로")
-		cast:drop(hC)
-		ok, _, began = cast:begin(hC, "sl_slam", 1, nil, { hot = true })
-		local act = cast.actors[hC]
-		expect(ok and began == true and act.skill.ctx.enh ~= nil and rawget(act.g.s, "enh") == true and hC.kit.heat == 0, "가득 찬 채 시작한 화염 강타 = 강화판(ctx.enh · g.s.enh) · 열기를 썼다")
-		near(act.skill.ctx.enh, 1 + enh.x[2] * Kit.scale(hC, "core"), 1e-9, "2차의 배수")
-	end
-
-	-- 불티: 주먹이 맞을 때마다 가까운 다른 적(없으면 그 적)에게 — 그 타 피해의 18%
-	local roomE, hE, aE, bE = arena("salamander", { sl_ember = 10 })
-	Kit.toggle(hE)
-	bE.x = X + 120
-	for _ = 1, 20 do
-		local out = strike(roomE, hE, "sl_punch", 1, nil)
-		local list = procs(out, "ember")
-		expect(#list == 1 and list[1].mob == bE.id and list[1].dmg == math.max(1, math.floor(mains(out)[1].dmg * tg.share + 0.5)), "맞을 때마다 불티가 다른 적에게")
-	end
-	bE.x = 1400
-	local alone = procs(strike(roomE, hE, "sl_punch", 1, nil), "ember")
-	expect(#alone == 1 and alone[1].mob == aE.id, "다른 적이 없으면 그 적에게")
-	-- 사출기의 타는 사출기를 다시 부르지 않는다
-	eq(#strike(roomE, hE, "sl_punch", 1, nil).hits, 2, "제 타 하나 + 불티 하나뿐")
-
-	-- 뜨거운 피: 초마다 최대 체력의 regen%(2026-10-23 0.5 → 0.3 — 피흡 너프) · 달아오름 동안 걸음 +10%
-	local hb = Hero.new(8, "salamander")
-	hb.level = 30
-	hb.skills.sl_blood, hb.skills.sl_heat = 10, 10
-	Hero.recalc(hb)
-	hb.hp = math.floor(hb.maxHp / 2)
-	local hp0, healedSum = hb.hp, 0
-	for _ = 1, 100 do
-		local _, healed = Kit.tick(hb, 0.1)
-		healedSum += healed
-	end
-	near(healedSum + hb.kit.regen, hb.maxHp * pas.regen / 100 * 10, 0.05, ("10초에 최대 체력의 %s%%(찬 것 + 아직 1 못 채운 나머지)"):format(tostring(pas.regen * 10)))
-	eq(hb.hp, hp0 + healedSum, "체력이 찬다")
-	hb.hp = hb.maxHp
-	eq(select(2, Kit.tick(hb, 5)), 0, "가득하면 차지 않는다")
-	expect((Kit.move(hb)) == 1, "식어 있으면 걸음 그대로")
-	hb.kit.heat = core.hot
-	near((Kit.move(hb)), 1 + pas.run / 100, 1e-9, "달아오름 동안 걸음 +10%")
-end
-
--- ---- 8) 켜 둔 것은 저장된다 · 퀵슬롯에 놓인다 ----
-do
-	local Quick = req("ReplicatedStorage/shared/lune/ui/quick")
-	for _, class in CLASSES.order do
-		local id = KIT[class].toggle.id
-		local h = Hero.new(9, class)
-		h.level = 10 -- 스킬 포인트를 받은 레벨(받은 것보다 많이 찍힌 저장은 스킬을 되돌린다)
-		expect(not Hero.canSlot(h, id), "배우지 않은 사출기는 칸에 놓지 못한다 " .. class)
-		h.skills[id] = 1
-		expect(Hero.canSlot(h, id), "배운 사출기는 칸에 놓는다 " .. class)
-		expect(not Hero.canSlot(h, KIT[class].core.id) and not Hero.canSlot(h, KIT[class].passive.id), "장치 · 패시브는 칸에 놓지 않는다 " .. class)
-		local placed = Quick.place(h.slots, id, 6)
-		expect(placed ~= nil and Hero.setSlots(h, placed) and h.slots[6] == id, "퀵슬롯에 놓인다 " .. class)
-		eq(Kit.toggle(h), true, "켠다 " .. class)
-		expect(Hero.view(h).kit.on == true and Hero.pack(h).kitOn == true, "켠 것이 화면과 저장에 실린다 " .. class)
-		local back = Hero.unpack(9, Hero.pack(h))
-		expect(back ~= nil and back.kit.on == true and back.slots[6] == id, "다시 들어와도 켜져 있고 칸에 그대로다 " .. class)
-		local saved = Hero.pack(h)
-		saved.skills[id] = nil
-		expect(Hero.unpack(9, saved).kit.on == false, "배우지 않은 사출기는 켜진 채로 되살아나지 않는다 " .. class)
-		for _, other in CLASSES.order do
-			if other ~= class then
-				expect(not Hero.canSlot(h, KIT[other].toggle.id), "다른 직업의 사출기는 놓지 못한다")
-			end
-		end
-	end
-end
-
--- ---- 사출기 강화(2~4차 패시브 — COMBAT.kitUp): 하나 더 · 번지고 튕기고 · 더 자주 더 세게 ----
-do
-	local UP = COMBAT.kitUp
-	-- 그 타의 기록을 갈래로 센다
-	local function count(out, kind)
-		local n, sum, list = 0, 0, {}
-		for _, e in out.hits do
-			if e.proc == kind then
-				n += 1
-				sum += e.dmg
-				table.insert(list, e)
-			end
-		end
-		return n, sum, list
-	end
-	-- 액시온(2026-10-28 리마스터 — 모두 끝까지 모아 친 한 방에만): 무거운 메아리(도끼의 피해 +) · 울리는 메아리(둘레로 번진다) · 만근(한 단계 더 · 더 세게)
-	do
-		local room, h, a, b = arena("axion", { ax_echo = 10, ax_echo2 = 10, ax_echo3 = 10 })
-		h.level = 120
-		h.kit.on = true
-		b.x = a.x + 10 -- 옆에 붙은 졸개(번지는 범위 안 · 내려찍기에도 맞는다)
-		local out = strike(room, h, "ax_combo", 1, { mul = 1, reach = 0, level = Kit.chargeLevels(h) })
-		local n, _, list = count(out, "echo")
-		eq(n, #mains(out), "맞은 적마다 도끼 하나")
-		local mainA, echoA = nil, nil
-		for _, e in out.hits do
-			if not e.proc and e.mob == a.id then
-				mainA = e.dmg
-			end
-		end
-		for _, e in list do
-			if e.mob == a.id then
-				echoA = e.dmg
-			end
-			eq(e.up, 3, "배운 강화를 같이 알린다(무거운 메아리 + 번짐)")
-		end
-		expect(mainA ~= nil and echoA ~= nil, "그 적에게 떨어진다")
-		if mainA and echoA then
-			near(echoA / mainA, KIT.axion.toggle.share * (1 + UP.axion.two.share), 0.02, "무거운 메아리: 도끼의 피해 +50%")
-		end
-		expect((count(out, "splash")) >= 1, "울리는 메아리: 옆의 졸개에게 번진다")
-		-- 만근: 힘 모으기 한 단계 더 · 도끼 더 세게
-		local room2, h2 = arena("axion", { ax_echo = 10, ax_echo4 = 10 })
-		h2.level = 120
-		h2.kit.on = true
-		eq(Kit.chargeLevels(h2), KIT.axion.core.levels + UP.axion.fast.levels, "만근: 힘 모으기 한 단계 더")
-		eq((count(strike(room2, h2, "ax_combo", 1, { mul = 1, reach = 0, level = KIT.axion.core.levels }), "echo")), 0, "만근이면 그 전의 끝 단계로는 모자란다")
-		local out2 = strike(room2, h2, "ax_combo", 1, { mul = 1, reach = 0, level = Kit.chargeLevels(h2) })
-		local m2, e2 = mains(out2)[1], select(3, count(out2, "echo"))[1]
-		expect(m2 ~= nil and e2 ~= nil, "만근: 끝까지 모으면 떨어진다")
-		if m2 and e2 then
-			near(e2.dmg / m2.dmg, KIT.axion.toggle.share * (1 + UP.axion.fast.more), 0.02, "만근: 도끼의 데미지 +30%")
-		end
-	end
-	-- 리븐: 쌍표창 · 되돌아오는 표창 · 피의 표창(확률이 70%까지)
-	do
-		local room, h, a, b = arena("riven", { rv_star = 10, rv_mark = 10, rv_star2 = 10, rv_star3 = 10, rv_star4 = 10 })
-		h.level = 120
-		h.kit.on = true
-		local casts, stars, hops = 0, 0, 0
-		for _ = 1, 300 do
-			local out = strike(room, h, "rv_double", 1)
-			local n, _, list = count(out, "star")
-			if n > 0 then
-				casts += 1
-			end
-			for _, e in list do
-				if e.hop then
-					hops += 1
-				else
-					stars += 1
-				end
-			end
-		end
-		near(casts / 300, UP.riven.fast.chance / 100, 0.12, "피의 표창: 마스터에 70%")
-		near(stars / casts, 2, 0.05, "쌍표창: 나갈 때마다 둘")
-		expect(hops >= casts, "되돌아오는 표창: 튕긴다 " .. hops)
-	end
-	-- 리퍼: 떼혼불(사신 게이지 34마다 하나 더 · 사신화 동안 넷 — 2026-10-31 게이지 직업 · 그 전: 영혼 둘마다) · 붙는 불(초마다 태운다) · 원혼(더 자주)
-	do
-		local room, h, a = arena("reaper", { rp_wisp = 10, rp_soul = 10, rp_wisp2 = 10, rp_wisp3 = 10 })
-		h.level = 120
-		h.kit.on = true
-		h.kit.gauge = 70
-		local out = strike(room, h, "rp_double", 1)
-		local n = count(out, "wisp")
-		eq(n, 3, "떼혼불: 게이지 70이면 세 발")
-		-- 붙는 불: 1 · 2 · 3초 뒤에 한 번씩 더 탄다(방의 한 걸음이 알린다)
-		local burns = 0
-		for _ = 1, 3 * 20 + 4 do
-			for _, e in room:step({}, 1 / 20) do -- 졸개가 덤비지 않게 사람 없이 돌린다(폭탄병은 다가와 터지면 사라진다)
-				if e.type == "kit" then
-					burns += (count(e.result, "burn"))
-				end
-			end
-			a.state = "idle" -- 맞고 멈칫한 것을 풀어 둔다
-		end
-		eq(burns, 3 * UP.reaper.burn.ticks, "붙는 불: 세 발이 저마다 세 번 태운다")
-		local room2, h2 = arena("reaper", { rp_wisp = 10, rp_wisp4 = 10 })
-		h2.level = 120
-		h2.kit.on = true
-		strike(room2, h2, "rp_double", 1)
-		room2.time += 1.05
-		eq((count(strike(room2, h2, "rp_double", 1), "wisp")), 1, "원혼: 1초 뒤에 또 나간다")
-	end
-	-- 무니: 쌍조각 · 꿰뚫는 조각
-	do
-		local room, h, a, b = arena("mooni", { mn_shard = 10, mn_shard2 = 10, mn_shard3 = 10 })
-		h.level = 120
-		h.kit.on = true
-		b.x = a.x + 40 -- 맞은 적 뒤에 선 졸개
-		local out = strike(room, h, "mn_thrust", 1)
-		eq((count(out, "shard")), 2, "쌍조각: 조각 둘")
-		expect((count(out, "pierce")) >= 1, "꿰뚫는 조각: 뒤의 졸개도 맞는다")
-	end
-	-- 살라맨더: 겹불티(달아오름 동안 하나 더) · 옮겨붙는 불티 · 불새(더 세게)
-	do
-		local room, h, a, b = arena("salamander", { sl_ember = 10, sl_heat = 10, sl_ember2 = 10, sl_ember3 = 10 })
-		h.level = 120
-		h.kit.on = true
-		b.x = a.x + 2000 -- 한 마리만 맞게
-		local cold = strike(room, h, "sl_punch", 1)
-		eq((count(cold, "ember")), 1, "식어 있을 때는 불티 하나")
-		h.kit.heat = 100
-		local hot = strike(room, h, "sl_punch", 1)
-		local n, _, list = count(hot, "ember")
-		eq(n, 2, "겹불티: 달아오름 동안 둘")
-		b.x = a.x + 60 -- 옆의 졸개: 옮겨붙는다
-		local hop = 0
-		for _, e in strike(room, h, "sl_punch", 1).hits do
-			if e.proc == "ember" and e.hop then
-				hop += 1
-			end
-		end
-		expect(hop >= 1, "옮겨붙는 불티 " .. hop)
-	end
-end
-
-end)
-runTest('21_lune_cast', function()
--- 「달의 계승자」 — 2~4차의 쓰는 스킬(shared/lune/sim/caster.luau). 공방 js/lune/design/combat.js의 CASTRULE · CAST.
---  사용자 2026-10-08: "작업 이어서 하세요"(2~4차의 남은 스킬). 직업 묶음(shared/lune/kits)의 그 스킬을 서버가 돌린다:
---  재 보기(쓰는 시간 · 몫의 합) · 피해의 크기(붙어 있는 적 한 마리가 다 맞으면 설계의 피해) · 구간의 차례 · 모은 단계 · 바인드 · 넘어뜨리기 · 갈라짐 · 순간이동 · 회복 · 영혼/열기/수정.
-local N = req("ReplicatedStorage/shared/lune/config/numbers")
-local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
-COMBAT.rules.critChance = 0 -- 치명타는 따로 본다(22_lune_passives.luau의 치명타 검사) — 이 파일은 치명타 없이 피해를 그대로 잰다
-local CLASSES = req("ReplicatedStorage/shared/lune/data/classes.generated")
-local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-local Kitset = req("ReplicatedStorage/shared/lune/kitset")
-local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-local Kit = req("ReplicatedStorage/shared/lune/sim/kit")
-local Buffs = req("ReplicatedStorage/shared/lune/sim/buffs")
-local Room = req("ReplicatedStorage/shared/lune/sim/room")
-local Caster = req("ReplicatedStorage/shared/lune/sim/caster")
-local CAST = COMBAT.cast
-local RULES = COMBAT.rules
-local SUB = 1 / 60
-local X, Y = 2000, 176
-
-local function near(a, b, tol, msg)
-	expect(math.abs(a - b) <= tol * math.max(1, math.abs(b)), ("%s (기대 %s, 실제 %s)"):format(msg, tostring(b), tostring(a)))
-end
-
--- 그 직업의 Lv.120 캐릭터(스킬은 직접 넣는다 — 처음 받는 것 말고는 배우지 않았다)
-local function hero(class: string, skills)
-	local h = Hero.new(1, class)
-	h.level = 120
-	h.skills = {}
-	for id, lv in skills or {} do
-		h.skills[id] = lv
-	end
-	Hero.recalc(h)
-	h.hp = h.maxHp
-	h.x, h.y, h.dir = X, Y, 1
-	return h
-end
-
--- 재 볼 때 쓰는 빈 방(졸개 하나)에서 그 스킬을 진짜 피해로 돌린다. 방 · 졸개 · 돌리는 것 · 한 걸음을 돌려준다
-local function dry(h, at: number?)
-	local room, foe = Caster.makeDry(X + (at or 14), Y)
-	local c = Caster.new(room)
-	c.dry = true
-	local function tick()
-		room.time += SUB
-		foe.rend = 0 -- 갈라짐이 얹는 것은 따로 본다
-		c:sub(SUB)
-	end
-	return room, foe, c, tick
-end
-local function drain(c, tick)
-	local guard = 0
-	while (#c.timers > 0 or #c.shots > 0) and guard < 20 do
-		tick()
-		guard += SUB
-	end
-end
-local function total(a): number
-	local sum = 0
-	for _, e in a.out.hits do
-		sum += e.dmg
-	end
-	return sum
-end
-
--- ---- 1) 자료: 설계의 쓰는 스킬마다 있고(소생만 빼고), 묶음에 그 스킬이 있고, 게임에 들어와 있다 ----
-do
-	local kinds = { mob = true, boss = true, attack = true, nuke = true, bind = true, heal = true }
-	local seen = 0
-	for class, c in CLASSES.classes do
-		for _, t in c.tiers do
-			for _, sk in t.skills do
-				if t.job >= 2 and kinds[sk.type] and not COMBAT.skills[sk.id] and not COMBAT.placed[sk.id] then
-					seen += 1
-					local def = CAST[sk.id]
-					expect(def ~= nil, "쓰는 스킬의 자료가 있다 " .. sk.id)
-					if def then
-						eq(def.who, class, "직업 " .. sk.id)
-						eq(def.job, t.job, "차수 " .. sk.id)
-						eq(def.max, sk.max, "마스터 레벨 " .. sk.id)
-						local skill, kit = Kitset.skill(sk.id)
-						expect(skill ~= nil and kit.who == class, "직업 묶음에 그 스킬이 있다 " .. sk.id)
-						expect(skill.instant or #skill.segs > 0, "동작이 있거나 바로 나간다 " .. sk.id)
-						expect(Hero.ready(sk.id), "게임에 들어와 있다(포인트가 찍힌다) " .. sk.id)
-						if sk.cd then
-							eq(def.cd, sk.cd, "다시 쓰기는 스킬 목록의 것 " .. sk.id)
-							near(def.cdTime, sk.cd * 0.2, 1e-6, "다시 쓰기의 20%를 쓰는 시간에 더한다 " .. sk.id)
-						end
+		eq(q.after, if i == 1 or CLOSED then "r4m9" else "r5m" .. (i - 1), q.id .. ": 앞의 메인을 끝내야 열린다(닫혀 있으면 모두 「봉인의 문」 뒤 — 받지는 못한다)")
+		for _, st in q.steps do
+			expect(st.type ~= "boss", q.id .. ": 메인은 보스와 싸우지 않는다")
+			if st.type == "kill" or st.type == "gather" then
+				local scene = SCENES.scenes[q.scene]
+				local has = false
+				for _, m in (scene and scene.mobs) or {} do
+					if m.kind == st.mob then
+						has = true
 					end
 				end
+				expect(has, q.id .. ": 잡을 몬스터 " .. tostring(st.mob) .. "가 그 맵(" .. tostring(q.scene) .. ")에 산다")
 			end
 		end
 	end
-	eq(seen, 50, "2~4차의 쓰는 스킬 50개(2026-11-23 무니의 소생을 뺐다 · 2026-11-20 무니의 수정 심기가 수정 가시 — 쓰는 스킬 — 가 되어 하나 늘었다 · 2026-11-04 살라맨더의 큰 한 방 셋 — 열 방출 · 용광로 주먹 · 작은 태양 — 을 패시브로 · 2026-11-03 살라맨더 화로 · 작은 태양 → 큰 한 방 · 2026-10-30 리븐 월영 비수 — 전에는 설치 연막탄 · 소생까지 · 이동기는 세지 않는다 — 2026-10-24 무니 4차 달빛 낙하 · 리븐 그림자 창 · 천지 가르기(연쇄 순보는 이동기로 빠짐) · 2026-10-25 액시온 월광 균열 · 리퍼 백귀야행 · 살라맨더 화룡 승천 · 리퍼 망자의 손(망령 돌진은 이동기로 빠짐))")
-	expect(not Hero.ready("mn_revive") and CAST.mn_revive == nil, "소생은 없다(2026-11-23 사용자 \"무니 소생 삭제하고\")")
-	-- 차수의 배수: 앞 차수의 1.4배씩 — 2차 1.4 · 3차 1.96 · 4차 2.744(사냥기는 x0.7)
-	near(CAST.ax_rend.rate, N.data.POWER.dps * 1.4, 1e-3, "2차 보스기의 초당 피해")
-	near(CAST.ax_crescent.rate, N.data.POWER.dps * 0.7 * 1.4, 1e-3, "2차 사냥기의 초당 피해")
-	-- (tune = 따로 조정한 배수 — 2026-10-27 회전 내려치기 · 처단 x1.15 · 단죄 · 참수 x1.3: 설계의 사다리는 그것을 나눠 본다)
-	near(CAST.ax_wheel.rate / (CAST.ax_wheel.tune or 1), N.data.POWER.dps * 1.96, 1e-3, "3차 보스기(회전 내려치기 — 2026-10-25 도약 강타가 이동기 「돌격」이 됐다)")
-	near(CAST.ax_execute.rate / (CAST.ax_execute.tune or 1), N.data.POWER.dps * 2.744, 1e-3, "4차 보스기")
-	near(CAST.ax_wheel.tune or 1, 1.15, 1e-6, "회전 내려치기 +15%(2026-10-27 사용자 \"액시온 회전내려치기 조금 상향\")")
-	near(CAST.rp_judge.tune or 1, 1.3, 1e-6, "단죄 +30%(2026-10-27 사용자 \"리퍼 단죄는 좀더 상향\")")
-	expect((CAST.ax_execute.tune or 1) >= (CAST.ax_wheel.tune or 1), "처단도 회전 내려치기만큼은(4차 레벨 1 > 3차 마스터를 지킨다 — 2026-11-06 실제 초당으로 맞춰 1.35)")
-	near(CAST.rp_behead.tune, 1.74, 1e-6, "참수 1.74(2026-11-24: 사신화의 공격 속도가 한기 서림과 겹치지 않게 되어 줄어든 만큼 — 그 전 1.47: 2026-11-10 사용자 \"리퍼 4차 보스기 … 퍼뎀 살짝버프하고 공속 살짝빠르게\" — 단죄 1.3보다 위)")
-	-- 새 차수의 스킬은 레벨 1부터 앞 차수의 같은 갈래 스킬을 마스터한 것보다 세다(사용자 2026-10-08: "당연히 1차 마스터보다 2차 1레벨 스킬이 강해야합니다. 이건 기본이에요")
-	--  같은 시간 동안 넣는 피해로 견준다: 레벨 1 = 앞 차수 마스터의 1.1배 · 마스터 = 1.4배
-	local FLOORC = COMBAT.castRule.floor
-	near(FLOORC, 1.1 / 1.4, 1e-3, "2~4차의 쓰는 스킬은 레벨 1에서 마스터의 78.6%")
-	near(Caster.scale(1, 20), FLOORC, 1e-6, "레벨 1의 세기")
-	near(Caster.scale(20, 20), 1, 1e-6, "마스터의 세기")
-	eq(Caster.scale(0, 20), 0, "배우지 않았으면 0")
-	for class, c in CLASSES.classes do
-		for _, kind in { "mob", "boss" } do
-			local prev = N.data.POWER.dps * (if kind == "mob" then RULES.mobShare else 1) -- 1차를 마스터했을 때 1초에 넣는 피해(전투력의 몇 배)
-			local prevReal = prev -- 따로 조정한 배수(tune)까지 넣은 값 — 「레벨 1 > 앞 차수 마스터」는 이것으로 본다
-			for job = 2, 4 do
-				local found = nil
-				for _, sk in c.tiers[job].skills do
-					if sk.type == kind then
-						found = sk
-					end
-				end
-				expect(found ~= nil and CAST[found.id] ~= nil, ("%s %d차의 %s가 있다"):format(class, job, kind))
-				if found and CAST[found.id] then
-					local real = CAST[found.id].rate
-					local master = real / (CAST[found.id].tune or 1)
-					local first = master * Caster.scale(1, found.max)
-					expect(real * Caster.scale(1, found.max) > prevReal, ("%s %d차 %s 레벨 1(%.3f)이 앞 차수 마스터(%.3f)보다 세다"):format(class, job, found.id, real * Caster.scale(1, found.max), prevReal))
-					near(first / prev, 1.1, 0.002, ("레벨 1 = 앞 차수 마스터의 1.1배 %s"):format(found.id))
-					near(master / prev, 1.4, 0.002, ("마스터 = 앞 차수 마스터의 1.4배 %s"):format(found.id))
-					prev, prevReal = master, real
-				end
-			end
-		end
-	end
-	-- 회전 내려치기(2026-10-25 — 도약 강타 대신 새 3차 보스기): 붙어 있는 적이 세 번 맞는다
-	eq(CAST.ax_wheel.at, nil, "회전 내려치기는 붙어 있는 적으로 잰다")
-	-- 새 차수가 열리면 그 차수의 사냥기 · 보스기가 레벨 1로 생긴다 · 퀵슬롯에 놓을 수 있다
-	local h = Hero.new(2, "axion")
-	while h.level < 30 do
-		Hero.gainXp(h, N.xpNeed(h.level) - h.xp)
-	end
-	eq(h.skills.ax_crescent, nil, "Lv.30이 됐어도 전직하기 전에는 2차 사냥기가 없다")
-	expect(Hero.advance(h, 2), "2차로 전직한다")
-	eq(h.skills.ax_crescent, 1, "Lv.30: 2차 사냥기가 레벨 1로 생긴다")
-	eq(h.skills.ax_rend, 1, "Lv.30: 2차 보스기가 레벨 1로 생긴다")
-	expect(Hero.canSlot(h, "ax_crescent"), "배운 2차 스킬은 퀵슬롯에 놓는다")
-	eq(Hero.canSlot(h, "ax_whirl"), false, "배우지 않은 것은 못 놓는다")
 end
 
--- ---- 2) 재 보기: 스킬마다 쓰는 시간과 몫의 합이 나온다 · 묶음의 코드가 오류 없이 돈다 ----
-do
-	for id, def in CAST do
-		local p = Caster.profile(id, 0)
-		eq(#p.errors, 0, "묶음의 코드가 오류 없이 돈다 " .. id .. (if p.errors[1] then " — " .. p.errors[1] else ""))
-		local skill = Kitset.skill(id)
-		if skill.instant then
-			eq(p.time, def.time or 0, "바로 나가는 스킬은 쓰는 시간이 0(따로 정한 것 — 리븐 섬영 0.4: 2026-10-31 동작이 없는 기술이 되었다 — 은 그 값) " .. id)
+-- ② 맵: 마을 하나 · 사냥터 다섯(한 맵 = 한 몬스터 — 넷째 · 다섯째 2026-11-11) · 이야기 맵
+local want = { r5t = 0, r5a1 = "lotusbud", r5a2 = "starshard", r5a3 = "rippleknight", r5s = 0, r5a4 = "mistcrane", r5a5 = "lurefish", r5b1 = 0, r5b2 = "willowisp", r5c1 = 0 } -- (등롱 사당 · 달빛 버드나무 · 용의 무덤 — 2026-11-11 저녁)
+for id, mob in want do
+	local s = SCENES.scenes[id]
+	expect(s ~= nil, "장면 " .. id)
+	if s then
+		local kinds = {}
+		for _, m in s.mobs or {} do
+			kinds[m.kind] = true
+		end
+		if mob == 0 then
+			expect(next(kinds) == nil, id .. ": 몬스터가 없다")
 		else
-			expect(p.time > 0.2 and p.time < (if def.type == "awaken" then 4 else 3), ("쓰는 시간이 말이 된다 %s %.2f"):format(id, p.time)) -- (각성기는 동작 둘 ~ 셋을 잇는다 — 2026-11-14)
-		end
-		if def.type == "bind" or def.type == "heal" or def.type == "move" then
-			eq(p.measured, 0, "묶기 · 회복 · 이동기(연쇄 순보 — 2026-10-24)는 피해가 없다 " .. id)
-		else
-			expect(p.measured > 0, "붙어 있는 적이 맞는다 " .. id)
-		end
-	end
-	-- 따로 정한 것
-	eq(Caster.profile("mn_burst", 0).w, 10, "공명 폭발: 내 둘레를 직접 치는 타(10)가 기준 — 수정은 덤(2026-10-26)")
-	for _, id in { "sl_vent", "sl_furnace", "sl_sun" } do
-		expect(CAST[id] == nil, id .. ": 큰 한 방은 뺐다 — 열기 폭발을 키우는 패시브(2026-11-04)")
-	end
-	-- 몇 가지는 값을 못 박아 둔다(묶음의 값이 바뀌면 알게)
-	near(Caster.profile("ax_rend", 0).w, 10, 1e-6, "쪼개기: 모아 쪼개는 한 방 10(2026-10-28 액시온 리마스터 — 예전 두 번 6 + 8)")
-	near(Caster.profile("ax_execute", 0).w, 12, 1e-6, "월광 처단: 한 방 12(예전 처단 12 + 다섯 번째마다 40)")
-	near(Caster.profile("rv_kill", 0).w, 36, 1e-6, "암살: 여섯 번 x 3 + 마무리 18")
-	near(Caster.profile("rp_judge", 0).w, 27, 1e-6, "단죄: 9 x 3")
-	near(Caster.profile("mn_divide", 0).w, 40, 1e-6, "월광 대참: 22 + 18")
-	near(Caster.profile("ax_crescent", 0).time, 0.667, 0.03, "초승달 가르기의 쓰는 시간")
-end
-
--- ---- 3) 피해: 붙어 있는 적 한 마리가 다 맞으면 설계의 피해 = 전투력 x rate x (쓰는 시간 + cdTime) x 스킬 레벨의 세기 ----
-do
-	for id, def in CAST do
-		local p = Caster.profile(id, 0)
-		if p.measured <= 0 then
-			continue
-		end
-		local h = hero(def.who, { [id] = def.max })
-		local room, foe, c, tick = dry(h, def.at)
-		local a = c:actor(h)
-		for _ = 1, 10 do
-			h.x, h.y, h.dir = X, Y, 1
-			foe.x, foe.stun, foe.bind, foe.bindImm = X + (def.at or 14), 0, 0, 0
-			c:dryCast(h, id, 0, tick)
-		end
-		drain(c, tick)
-		eq(#c.errors, 0, "오류 없이 돈다 " .. id)
-		-- 사냥기는 일반 몬스터에게 +50% · 보스기는 보스가 아니면 보정이 없다 · 그 밖은 누구에게나 +50%
-		local fit = if def.type == "boss" then 1 else 1 + RULES.targetBonus / 100
-		-- real = 실제 피해에만 곱하는 몫(2026-11-06 — 직업의 장치 때문에 설계보다 더 · 덜 들어가는 기술 · 공방 combat.js CAST)
-		-- mob = 보스가 아닌 적에게 곱하는 수(백귀야행 x4 — 2026-11-09 · 여기의 적은 보스가 아니다)
-		local want = Hero.powerRaw(h) * def.rate * (p.time + def.cdTime) * RULES.dmgScale * fit * 10 * (p.measured / p.w) * (def.real or 1) * (def.mob or 1)
-		near(total(a), want, 0.05, "열 번 쓴 피해의 합 = 설계의 피해 " .. id)
-	end
-	-- 스킬 레벨의 세기: 레벨 1은 마스터의 40%
-	local function sum(lv: number): number
-		local h = hero("reaper", { rp_judge = lv })
-		local _, _, c, tick = dry(h)
-		for _ = 1, 10 do
-			c:dryCast(h, "rp_judge", 0, tick)
-		end
-		drain(c, tick)
-		return total(c:actor(h))
-	end
-	near(sum(1) / sum(20), COMBAT.castRule.floor, 0.04, "레벨 1의 피해는 마스터의 78.6%")
-	-- 진짜 피해로: 「초승달 가르기」 레벨 1이 마스터한 「대지 강타」보다 1초에 더 넣는다(110%)
-	do
-		local a = hero("axion", { ax_crescent = 1, ax_slam = 20 })
-		local _, _, c, tick = dry(a)
-		for _ = 1, 40 do
-			a.x, a.dir = X, 1
-			c:dryCast(a, "ax_crescent", 0, tick)
-		end
-		drain(c, tick)
-		local perSecNew = total(c:actor(a)) / 40 / Caster.profile("ax_crescent", 0).time
-		local slam = COMBAT.skills.ax_slam
-		local room, foe = Caster.makeDry(X + 20, Y)
-		local old = 0
-		for _ = 1, 40 do
-			for _, hit in slam.hits do
-				if not hit.except then
-					foe.x, foe.state = X + 20, "idle"
-					for _, e in room:skillHit(a, hit, X, Y, 1, 1, nil, "mob", nil).hits do
-						old += e.dmg
-					end
-				end
-			end
-		end
-		local time = 0
-		for _, sg in slam.segs do
-			time += sg.time
-		end
-		local perSecOld = old / 40 / time
-		expect(perSecNew > perSecOld, ("초승달 가르기 레벨 1(%.0f/초)이 마스터한 대지 강타(%.0f/초)보다 세다"):format(perSecNew, perSecOld))
-		near(perSecNew / perSecOld, 1.1, 0.04, "앞 차수 마스터의 110%")
-	end
-end
-
--- ---- 4) 구간의 차례: 화면이 구간을 잇고, 서버는 너무 이르지 않은지만 본다 ----
-do
-	local h = hero("riven", { rv_kill = 30 })
-	local room, _, c = dry(h)
-	c.dry = false
-	local function run(t: number)
-		for _ = 1, math.floor(t / SUB + 0.5) do
-			room.time += SUB
-			c:sub(SUB)
-		end
-	end
-	local segs = Kitset.skill("rv_kill").segs
-	local T1 = Caster.segTime("riven", segs[1])
-	eq(c:begin(h, "rv_kill", 2, nil), false, "둘째 구간부터 시작하지 못한다")
-	eq(c:begin(h, "nope", 1, nil), false, "없는 스킬")
-	eq(c:begin(h, "ax_rend", 1, nil), false, "남의 직업의 스킬")
-	expect(c:begin(h, "rv_kill", 1, nil), "첫 구간")
-	expect(c:busy(h), "쓰는 중")
-	eq(c:begin(h, "rv_kill", 1, nil), false, "쓰는 중에는 다시 시작하지 못한다")
-	eq(c:begin(h, "rv_kill", 2, nil), false, "앞 구간이 한창일 때는 잇지 못한다")
-	run(T1 - 0.1)
-	expect(c:begin(h, "rv_kill", 2, nil), "앞 구간이 끝날 즈음에는 이어진다")
-	eq(c:actor(h).skill.i, 2, "둘째 구간")
-	eq(c:begin(h, "rv_kill", 3, nil), false, "없는 구간")
-	-- 알림이 오지 않으면: 구간이 끝나고 조금 기다렸다가 스킬이 끝난다
-	run(Caster.segTime("riven", segs[2]) + 0.1)
-	expect(c:actor(h).skill ~= nil and c:actor(h).skill.done, "구간은 끝났고 다음 알림을 기다린다")
-	eq(c:busy(h), false, "다른 스킬을 시작할 수 있다")
-	run(0.4)
-	eq(c:actor(h).skill, nil, "기다리다 끝난다")
-	-- 막 끝난 구간의 다음 구간이 조금 늦게 와도 받는다
-	expect(c:begin(h, "rv_kill", 1, nil), "다시 첫 구간")
-	run(T1 + 0.35)
-	eq(c:actor(h).skill, nil, "첫 구간이 끝나고 기다리다 끝났다")
-	expect(c:begin(h, "rv_kill", 2, nil), "막 끝난 구간의 다음은 조금 늦어도 받는다")
-	run(1)
-	eq(c:begin(h, "rv_kill", 2, nil), false, "한참 뒤에는 받지 않는다")
-	-- 쓰러지면 끊긴다
-	expect(c:begin(h, "rv_kill", 1, nil), "첫 구간")
-	h.alive = false
-	run(0.1)
-	eq(c:actor(h).skill, nil, "쓰러지면 스킬이 끊긴다")
-	eq(c:begin(h, "rv_kill", 1, nil), false, "쓰러져서는 못 쓴다")
-	-- 방을 나가면 그 사람의 것이 걷힌다
-	h.alive = true
-	local other = hero("riven", { rv_kill = 30 })
-	expect(c:begin(other, "rv_kill", 1, nil), "다른 사람")
-	c:step({ h }, SUB, {})
-	eq(c.actors[other], nil, "방에 없는 사람의 것은 걷힌다")
-end
-
--- ---- 5) 힘 모으기: 모은 단계는 서버가 흐른 시간으로 센다 · 단계마다 피해 + ----
-do
-	local core = COMBAT.kit.axion.core
-	local function charged(held: number, full: boolean): number
-		local h = hero("axion", { ax_crescent = 20, ax_charge = 10, ax_fullmoon = 20 })
-		local room, _, c = dry(h)
-		c.dry = false
-		if full then
-			Buffs.cast(h, "ax_fullmoon", 0)
-		end
-		expect(c:begin(h, "ax_crescent", 1, nil), "모으는 구간")
-		local base = Caster.segTime("axion", Kitset.skill("ax_crescent").segs[1])
-		for _ = 1, math.floor((base + held) / SUB + 0.5) do
-			room.time += SUB
-			c:sub(SUB)
-		end
-		local ok, lv = c:begin(h, "ax_crescent", 2, nil)
-		expect(ok, "모은 뒤의 구간")
-		return lv
-	end
-	local per1 = Kitset.skill("ax_crescent").segs[1].per -- 사냥기의 한 단계(0.2초 — 2026-10-28)
-	eq(charged(0, false), 0, "톡 누르면 모으지 않은 것")
-	eq(charged(per1 + 0.02, false), 1, "한 단계의 시간 = 한 단계")
-	eq(charged(per1 * 2 + 0.02, false), 2, "두 배 = 두 단계")
-	eq(charged(per1 * 2 + 0.12, false), 2, "더 눌러도 두 단계까지")
-	eq(charged(0, true), 2, "만월: 모으지 않아도 끝까지 모은 것으로")
-	-- 힘 모으기를 배우지 않았으면 모이지 않는다
-	local plain = hero("axion", { ax_crescent = 20 })
-	local per, levels = Caster.chargeOf(plain, {})
-	eq(levels, 0, "배우지 않으면 0단계")
-	near(per, COMBAT.castRule.charge, 1e-6, "한 단계가 모이는 시간")
-	-- 모은 한 방: 모은 시간만큼(쓰는 시간 + 단계 x per) ÷ 쓰는 시간 x (1 + 단계 x 그 레벨의 bonus — 마스터 12%) — 2026-10-28 사용자 "시간을 생각해서 dps 계산을해서"
-	local function sum(lv: number): number
-		local h = hero("axion", { ax_crescent = 20, ax_charge = 10 })
-		local _, _, c, tick = dry(h)
-		for _ = 1, 10 do
-			h.x, h.dir = X, 1
-			c:dryCast(h, "ax_crescent", lv, tick)
-		end
-		drain(c, tick)
-		return total(c:actor(h))
-	end
-	local zero = sum(0)
-	local T = Caster.profile("ax_crescent", 0).time
-	for n = 1, 2 do
-		local want = (1 + n * core.bonus[2]) * (T + n * per1) / T
-		near(sum(n) / zero, want, 0.06 * want, ("%d단계: 모은 시간만큼 · 단계마다 초당 피해 +12%%(마스터)"):format(n))
-	end
-	-- 2~4차의 모든 모으는 기술: 끝까지(4단계 — 만근) 모은 한 방의 초당 피해가 톡톡 친 것의 1 + 4 x bonus배
-	local h4 = hero("axion", { ax_charge = 10, ax_charge2 = 10, ax_echo4 = 1 })
-	for _, id in { "ax_crescent", "ax_rend", "ax_whirl", "ax_wheel", "ax_moonfall", "ax_execute" } do
-		h4.skills[id] = 30
-		local s1 = Kitset.skill(id).segs[1]
-		local p = Caster.profile(id, 0)
-		local mul = Kit.chargeMul(h4, 4, p.time, s1.per)
-		near(mul * p.time / (p.time + 4 * s1.per), 1 + 4 * core.bonus[2], 1e-9, "끝까지 모은 초당 피해 = 1 + 4 x bonus배 " .. id)
-		expect(s1.per == (if COMBAT.cast[id].type == "mob" then 0.2 else 0.3), "한 단계: 사냥기 0.2초 · 보스기 0.3초 " .. id)
-		expect(s1.walk ~= nil and s1.walk > 0 and s1.turn == true, "모으는 동안 걷고 돌아본다 " .. id)
-	end
-end
-
--- ---- 6) 졸개에 걸리는 것: 갈라짐(받는 피해 +) · 넘어뜨리기 · 바인드 ----
-do
-	local function arena(seed: number)
-		local room = Room.new("hunt", SCENES.scenes.hunt, Random.new(seed))
-		for i, mob in room.mobs do
-			mob.state, mob.t = "idle", 0
-			mob.a, mob.b = 0, 4000
-			mob.y = 176
-			mob.x = 2000 + i * 30
-			mob.hp, mob.maxHp = 1e12, 1e12
-		end
-		return room, room.mobs[1], room.mobs[2]
-	end
-	-- 갈라짐: 쪼개기에 맞은 적은 5초 동안 누구에게 맞든 20% 더 아프다
-	local a = hero("axion", { ax_rend = 20 })
-	a.x, a.y = 300, 176
-	local room, foe = arena(31)
-	foe.x = 314
-	room.caster.dry = true
-	local function tick()
-		room.time += SUB
-		room.caster:sub(SUB)
-	end
-	room.caster:dryCast(a, "ax_rend", 0, tick)
-	near(foe.rend, 5, 0.1, "쪼개기: 갈라짐 5초")
-	local hit = COMBAT.skills.ax_combo.hits[1]
-	a.skills.ax_combo = 20
-	local function avg(): number
-		local s = 0
-		for _ = 1, 200 do
-			foe.x, foe.state = 314, "idle"
-			for _, e in room:skillHit(a, hit, a.x, a.y, 1, 1, nil, "boss", "ax_combo").hits do
-				s += e.dmg
-			end
-		end
-		return s
-	end
-	foe.rend = 5
-	local torn = avg()
-	foe.rend = 0
-	near(torn / avg(), 1 + COMBAT.castRule.rend, 0.03, "갈라진 적은 20% 더 아프다(1차 기술에도)")
-	foe.rend = 5
-	room:step({}, 6)
-	eq(foe.rend, 0, "5초 뒤에 풀린다")
-
-	-- 지진: 앞의 보통 적을 1.5초 넘어뜨린다 — 그동안 움직이지도 치지도 못한다
-	local q = hero("axion", { ax_quake = 15 })
-	q.x, q.y = 300, 176
-	local room2, foe2, far2 = arena(32)
-	foe2.x = 340
-	room2.caster.dry = true
-	room2.caster:dryCast(q, "ax_quake", 0, function()
-		room2.time += SUB
-		room2.caster:sub(SUB)
-	end)
-	expect(foe2.stun > 1, "지진: 넘어졌다 " .. tostring(foe2.stun))
-	eq(far2.stun or 0, 0, "멀리 있는 적은 넘어지지 않는다")
-	local at = foe2.x
-	foe2.state, foe2.target = "idle", 1
-	local hurt = 0
-	for _ = 1, 20 do
-		for _, e in room2:step({ [1] = q }, 0.05) do
-			if e.type == "hurt" then
-				hurt += 1
-			end
-		end
-	end
-	eq(hurt, 0, "넘어진 동안에는 치지 못한다")
-	near(foe2.x, at, 0.001, "움직이지도 못한다")
-	room2:step({}, 1)
-	eq(foe2.stun, 0, "1.5초 뒤에 일어난다")
-
-	-- 저승 사슬: 둘레의 적을 10초 묶는다 · 풀린 뒤 90초 동안은 다시 묶이지 않는다 · 방의 요약(Snap)에 묶인 시간이 실린다
-	local r = hero("reaper", { rp_chains = 15 })
-	r.x, r.y = 300, 176
-	local room3, foe3, far3 = arena(33)
-	foe3.x = 380
-	local function cast3()
-		room3.caster.dry = true
-		room3.caster:dryCast(r, "rp_chains", 0, function()
-			room3.time += SUB
-			room3.caster:sub(SUB)
-		end)
-		room3.caster.dry = false
-	end
-	cast3()
-	near(foe3.bind, 10, 0.2, "저승 사슬: 10초 묶인다")
-	eq(far3.bind or 0, 0, "멀리 있는 적은 묶이지 않는다")
-	near(foe3.bindImm, 10 + COMBAT.castRule.bindImm, 0.2, "묶인 시간 + 90초 동안 다시 묶이지 않는다")
-	local row = nil
-	for _, s in room3:snapshot() do
-		if s[1] == foe3.id then
-			row = s
-		end
-	end
-	expect(row ~= nil and row[7] > 9, "요약의 일곱째 = 묶인 시간")
-	local at3 = foe3.x
-	foe3.state, foe3.target = "idle", 1
-	local hurt3 = 0
-	for _ = 1, 100 do
-		for _, e in room3:step({ [1] = r }, 0.05) do
-			if e.type == "hurt" then
-				hurt3 += 1
-			end
-		end
-	end
-	eq(hurt3, 0, "묶인 동안에는 치지 못한다")
-	near(foe3.x, at3, 0.001, "움직이지도 못한다")
-	room3:step({}, 5.2)
-	eq(foe3.bind, 0, "10초 뒤에 풀린다")
-	foe3.x = 380
-	cast3()
-	eq(foe3.bind, 0, "풀린 뒤 90초 동안은 다시 묶이지 않는다")
-	room3:step({}, 91)
-	foe3.x, foe3.state = 380, "idle"
-	cast3()
-	near(foe3.bind, 10, 0.2, "그 뒤에는 다시 묶인다")
-	-- 수정 감옥(무니)도 같다
-	local m = hero("mooni", { mn_prison = 15 })
-	m.x, m.y = 300, 176
-	local room4, foe4 = arena(34)
-	foe4.x = 380
-	room4.caster.dry = true
-	room4.caster:dryCast(m, "mn_prison", 0, function()
-		room4.time += SUB
-		room4.caster:sub(SUB)
-	end)
-	near(foe4.bind, 10, 0.2, "수정 감옥: 10초 묶인다")
-	eq(foe4.bindKind, "crystal", "수정에 가둔다")
-end
-
--- ---- 7) 순간이동: 서버도 그 자리로 옮겨 적는다(섬영 — 가까운 적의 뒤 · 2026-10-31 동작이 없는 기술: 누른 순간 옮기고 0.03초 뒤 벤다) ----
-do
-	local room = Room.new("hunt", SCENES.scenes.hunt, Random.new(41))
-	local h = hero("riven", { rv_step = 10 })
-	h.x, h.y = 60, 176 -- 시작 평지(0~14칸) 위: 2026-10-10에 사냥터를 줄이면서 옛 자리(300 · 390)는 다리와 턱이 됐다
-	for i, mob in room.mobs do
-		mob.state, mob.t = "idle", 0
-		mob.a, mob.b, mob.y = 0, 4000, 176
-		mob.x = 2000 + i * 30
-		mob.hp, mob.maxHp = 1e12, 1e12
-	end
-	local foe = room.mobs[1]
-	foe.x = 150
-	room.caster.dry = true
-	local function tickR()
-		room.time += SUB
-		room.caster:sub(SUB)
-	end
-	room.caster:dryCast(h, "rv_step", 0, tickR)
-	for _ = 1, 10 do -- (동작이 없는 기술은 dryCast가 곧바로 돌아온다 — 0.03초 뒤의 베기까지 흘린다)
-		tickR()
-	end
-	near(h.x, foe.x + 18, 6, "섬영: 적의 뒤로 옮겨졌다")
-	eq(h.dir, -1, "적 쪽을 돌아본다")
-	local hits = room.caster:actor(h).out.hits
-	expect(#hits >= 1 and hits[1].mob == foe.id, "옮겨진 자리에서 벤다")
-	-- 적이 없으면 앞으로 100(2026-10-31 — 전에는 80)
-	local lone = hero("riven", { rv_step = 10 })
-	lone.x, lone.y = 300, 176
-	foe.x = 3000
-	room.caster:dryCast(lone, "rv_step", 0, tickR)
-	near(lone.x, 400, 1, "적이 없으면 앞으로 100")
-end
-
--- ---- 8) 회복(달빛 치유): 나와 가까운 파티원의 체력을 되돌린다 ----
-do
-	local def = CAST.mn_heal_g -- (2026-11-20: 달빛 치유 = 「가호」의 얼굴 — 따로 된 이름표 · 레벨은 mn_heal의 것)
-	local function cast(lv: number)
-		local h = Hero.faceSkills(hero("mooni", { mn_heal = lv, mn_shard = 10 }))
-		h.kit.on = false -- 「가호」
-		local near1, far1 = hero("axion"), hero("riven")
-		near1.id, far1.id = 2, 3
-		near1.x, far1.x = X + 100, X + 400
-		h.hp, near1.hp, far1.hp = 1, 1, 1
-		local room, _, c = dry(h)
-		c.dry = false
-		expect(c:begin(h, "mn_heal_g", 1, { h, near1, far1 }), "달빛 치유")
-		local events = {}
-		for _ = 1, 80 do
-			room.time += SUB
-			c:step({ h }, SUB, events)
-		end
-		return h, near1, far1, events
-	end
-	local h, near1, far1, events = cast(10)
-	near(h.hp, 1 + math.floor(h.maxHp * def.heal.hp + 0.5), 1e-6, "나: 최대 체력의 30%(마스터)")
-	near(near1.hp, 1 + math.floor(near1.maxHp * def.heal.hp + 0.5), 1e-6, "가까운 파티원도")
-	eq(far1.hp, 1, "멀리 있는 파티원은 닿지 않는다")
-	local n = 0
-	for _, e in events do
-		if e.type == "healed" then
-			n += 1
-			expect(e.amount > 0 and e.by == h.id, "누가 얼마나 채웠는지 알린다")
-		end
-	end
-	eq(n, 2, "체력이 찬 사람마다 알린다")
-	local low = cast(1)
-	near(low.hp, 1 + math.floor(low.maxHp * def.heal.hp * CLASSES.skillRule.floor + 0.5), 1e-6, "레벨 1: 그 70%(1레벨의 세기 — skillRule.floor)")
-	-- 가득 차 있으면 넘치지 않는다
-	local full = Hero.faceSkills(hero("mooni", { mn_heal = 10, mn_shard = 10 }))
-	full.kit.on = false
-	local room, _, c, tick = dry(full)
-	c:dryCast(full, "mn_heal_g", 0, tick)
-	eq(full.hp, full.maxHp, "넘치지 않는다")
-	eq(#c.events, 0, "채운 것이 없으면 알리지 않는다")
-	expect(room ~= nil, "방")
-end
-
--- ---- 9) 직업의 장치와 맞물린다: 영혼(리퍼) · 열기(살라맨더) · 수정(무니) · 표식(리븐) · 사출기 ----
-do
-	-- 영혼 수확: 맞히면 사신 게이지가 크게 찬다(2026-10-31 게이지 직업 — 그 전: 영혼 1)
-	local r = hero("reaper", { rp_reap = 10, rp_soul = 10 })
-	r.job = 2
-	local _, _, c, tick = dry(r)
-	c:dryCast(r, "rp_reap", 0, tick)
-	local GA = COMBAT.kit.reaper.core.gauge
-	local want = GA.reap * GA.job[2]
-	expect(math.abs((r.kit.gauge or 0) - want) < 1e-6, ("영혼 수확: 사신 게이지 +%.1f(%s)"):format(want, tostring(r.kit.gauge)))
-	expect(c:actor(r).out.kit, "장치의 모습이 바뀌었다고 알린다")
-	-- 참수: 사신화 중이면 타마다 그림자 낫이 한 번 더(2026-10-31 — 그 전: 영혼을 하나씩 태워) · 사신화의 그림자 낫(맞을 때마다)도 붙는다
-	local b = hero("reaper", { rp_behead = 30, rp_soul = 10 })
-	local _, _, cb, tickB = dry(b)
-	cb:dryCast(b, "rp_behead", 0, tickB)
-	drain(cb, tickB)
-	local plain = #cb:actor(b).out.hits
-	eq(plain, 3, "참수: 세 번")
-	req("ReplicatedStorage/shared/lune/sim/buffs").give(b, "rp_form", 1, b.x, b.y)
-	cb:dryCast(b, "rp_behead", 0, tickB)
-	drain(cb, tickB)
-	local extra = #cb:actor(b).out.hits - plain
-	expect(extra >= 9, ("사신화: 세 번 + 타마다 참수의 그림자 낫 + 맞을 때마다 그림자 낫(%d)"):format(extra))
-
-	-- (큰 한 방 셋의 검사는 뺐다 — 2026-11-04 살라맨더 리마스터 둘째 판: 열기 폭발은 19_lune_kit)
-
-	-- 공명 폭발(2026-10-26 고침 — 사용자 "무니 3차 만들어봐"): 내 둘레를 직접 친다(10 — 맞으면 수정이 맺힌다) + 맺혀 있는 수정마다 터진다(6) — 수정은 깨지지 않는다
-	local m = hero("mooni", { mn_burst = 20, mn_reson = 10 })
-	local room, foe, cm, tickM = dry(m)
-	local p = Caster.profile("mn_burst", 0)
-	local function burstOnce(): number
-		local before = cm:actor(m).out
-		local n0 = #before.hits
-		cm:dryCast(m, "mn_burst", 0, tickM)
-		local out = cm:actor(m).out
-		local sum = 0
-		for i, e in out.hits do
-			if e.mob == foe.id and (out ~= before or i > n0) then -- (이번에 쓴 것만)
-				sum += e.dmg
-			end
-		end
-		return sum
-	end
-	local design = Hero.powerRaw(m) * CAST.mn_burst.rate * p.time * RULES.dmgScale * 1.5 -- (사냥기가 졸개에게 +50%)
-	near(burstOnce(), design, 0.12, "수정이 없어도 설계의 피해(100%) — 내 둘레를 직접 친다")
-	-- (2026-11-20: 땅의 수정이 없다 — 공명 폭발은 내 둘레를 직접 치는 것뿐)
-	eq(#room.crystals, 0, "땅의 수정이 없다")
-
-	-- 표식(리븐): 표식을 남기는 타만 남긴다 · 암살의 마무리는 표식을 태우고 그만큼 세다 · 연막 순보는 표식을 터뜨린다
-	local v = hero("riven", { rv_kill = 30, rv_step = 10, rv_mark = 10 })
-	local roomV, foeV, cv, tickV = dry(v)
-	cv:dryCast(v, "rv_kill", 0, tickV)
-	local hits = cv:actor(v).out.hits
-	eq(#hits, 7, "암살: 여섯 번 + 마무리")
-	expect(foeV.marks == nil or (foeV.marks[v.id] or 0) <= roomV.time, "마무리가 표식을 태웠다")
-	local marked = 0
-	for i = 1, 6 do
-		if hits[i].mark then
-			marked += 1
-		end
-	end
-	eq(marked, 3, "여섯 번 가운데 세 번이 표식을 남긴다")
-	-- 섬영(전에는 연막 순보): 표식이 있으면 터뜨린다(타가 하나 더)
-	roomV:mark(v, foeV, { hits = { { mob = foeV.id } } })
-	local before = #cv:actor(v).out.hits
-	v.x, v.dir = X, 1
-	cv:dryCast(v, "rv_step", 0, tickV)
-	drain(cv, tickV) -- (동작이 없는 기술 — 0.03초 뒤의 베기까지)
-	eq(#cv:actor(v).out.hits - before, 2, "베는 타 + 표식이 터지는 타")
-	expect(foeV.marks[v.id] == nil, "표식이 사라졌다")
-	roomV.time += 20
-	before = #cv:actor(v).out.hits
-	v.x, v.dir, foeV.x = X, 1, X + 14
-	cv:dryCast(v, "rv_step", 0, tickV)
-	drain(cv, tickV)
-	eq(#cv:actor(v).out.hits - before, 1, "표식이 없으면 베는 타만")
-
-	-- 사출기: 2~4차의 도끼질에도 메아리 도끼가 따라 나간다 — 1차와 같은 셈(2026-10-28 리마스터: 끝까지 모아 친 한 방에만)
-	local e = hero("axion", { ax_rend = 20, ax_echo = 10, ax_charge = 10 })
-	e.kit.on = true
-	local _, _, ce, tickE = dry(e)
-	local function echoesOf(lv: number): number
-		local before = #ce:actor(e).out.hits
-		ce:dryCast(e, "ax_rend", lv, tickE)
-		drain(ce, tickE)
-		local n, hits = 0, ce:actor(e).out.hits
-		for i = before + 1, #hits do
-			if hits[i].proc == "echo" then
+			local n = 0
+			for _ in kinds do
 				n += 1
 			end
+			expect(n == 1 and kinds[mob], id .. ": 몬스터는 " .. mob .. " 한 종류")
 		end
-		return n
 	end
-	eq(echoesOf(0), 0, "모으지 않은 쪼개기에는 없다")
-	eq(echoesOf(Kit.chargeLevels(e) - 1), 0, "덜 모은 쪼개기에도 없다")
-	eq(echoesOf(Kit.chargeLevels(e)), 1, "끝까지 모아 친 쪼개기에 하나(붙어 있는 적 하나)")
-	-- 열기: 2~4차의 주먹에도 오른다
-	local s = hero("salamander", { sl_blast = 20, sl_heat = 10 })
-	local _, _, cs, tickS = dry(s)
-	cs:dryCast(s, "sl_blast", 0, tickS)
-	drain(cs, tickS)
-	local hc = COMBAT.kit.salamander.core
-	near(s.kit.heat, hc.gain, 1e-6, "작열권 두 타 = 한 판: 열기 + gain 한 번(2026-11-04 사용자 \"게이지도 3타정도 치면 4번째 공격이 강화공격으로\" — 그 전: 타마다)")
-	expect(Kit.level(s, "core") > 0, "열기를 배웠다")
+end
+expect(SCENES.homes and SCENES.homes.r5t ~= nil, "물별 마을은 귀환 · 쓰러졌을 때의 마을(HOMES)")
+
+-- ③ 별고래: 만월성 옛 근위대 숙소 ↔ 물별 마을 · 「봉인의 문」을 마친 뒤 · 갑판 장면이 있다 · 고래지기가 두 곳에
+local out, home
+for _, r in CITY.voyage.routes do
+	if r.id == "r4ch_r5t" then
+		out = r
+	elseif r.id == "r5t_r4ch" then
+		home = r
+	end
+end
+expect(out and out.kind == "whale" and out.from == "r4ch" and out.to == "r5t" and out.need == "r4m9", "별고래: 옛 근위대 숙소 → 물별 마을(r4m9 뒤)")
+expect(home and home.kind == "whale" and home.from == "r5t" and home.to == "r4ch", "별고래: 물별 마을 → 옛 근위대 숙소")
+expect(SCENES.scenes.whale_out ~= nil and SCENES.scenes.whale_home ~= nil, "별고래의 등(갑판 장면) 둘")
+for _, sid in { "r4ch", "r5t" } do
+	local found = false
+	for _, n in SCENES.scenes[sid].npcs or {} do
+		if n.id == "whalekeeper" then
+			found = true
+		end
+	end
+	expect(found, sid .. ": 고래지기 단비가 선다")
 end
 
--- ---- 10) 누르고 있는 스킬: 오래 누를수록 타가 는다 ----
-do
-	local function hits(hold: number): number
-		local h = hero("riven", { rv_flurry = 20 })
-		local _, _, c, tick = dry(h)
-		c:dryCast(h, "rv_flurry", 0, tick, hold)
-		return #c:actor(h).out.hits
-	end
-	local short, long = hits(0), hits(2)
-	expect(short >= 2 and short <= 3, "난도질: 톡 누르면 두세 타 " .. short)
-	expect(long >= 15 and long <= 17, "난도질: 2초 누르면 1초에 8타쯤 " .. long)
+-- ④ 장면: 사제의 약속 · 도착 · 다섯 집안 · 석상 · 달샘의 용 · 끝(물음으로 닫는다)
+local C = {}
+for _, c in CINE.list or CINE.cines or {} do
+	C[c.id] = c
+end
+for _, id in { "r5_promise", "r5_arrive", "r5_five", "r5_statue", "r5_spring", "r5_end" } do
+	expect(C[id] ~= nil, "장면 " .. id)
 end
 
--- (「때까지」 구간이 있는 스킬의 다시 쓰기 시간 검사 — 도약 강타가 2026-10-25 이동기 「돌격」이 되어 그런 구간이 있는 스킬이 없다. 셈은 caster.luau에 그대로 있다)
-
--- ---- 달빛 낙하(무니 4차 — 2026-10-24 사용자 "스킬 이펙트만 순차적으로 떨어지는거고 데미지는 스킬 실행하는시점에 동시판정들어가야한다" → "쿨타임 12초고 전맵에 닿아야하는거야") ----
---  쓰는 순간(첫 걸음) 맵의 모든 적(멀리 · 뒤 · 다른 층)이 맞고, 레이저가 차례로 떨어지는 동안에는 더 맞지 않는다
-do
-	local h = hero("mooni", { mn_fall = 10 })
-	local room, first, c, tick = dry(h)
-	room.mobs = {}
-	local SPOT = { { 14, 0 }, { 60, 0 }, { 110, 0 }, { 195, 0 }, { -30, 0 }, { 230, 0 }, { -60, 0 }, { 900, 0 }, { -700, 0 }, { 80, -96 }, { 2500, -200 } }
-	for i, d in SPOT do
-		local m = table.clone(first)
-		m.id, m.x, m.homeX, m.goal, m.y = i, X + d[1], X + d[1], X + d[1], Y + d[2]
-		room.mobs[i] = m
+-- ⑤ 월드맵: 윤슬 호수 탭과 마을 · 사냥터 셋
+local reg = WM.regions.r5
+expect(reg ~= nil, "월드맵에 윤슬 호수")
+if reg then
+	local ids = {}
+	for _, n in reg.nodes do
+		ids[n.id] = true
 	end
-	expect(c:begin(h, "mn_fall", 1, nil) == true, "달빛 낙하를 쓴다")
-	tick()
-	local a = c:actor(h)
-	local now = {}
-	for _, e in a.out.hits do
-		now[e.mob] = true
+	for _, id in { "r5t", "r5a1", "r5a2", "r5a3", "r5s", "r5a4", "r5a5", "r5b1", "r5b2", "r5c1" } do
+		expect(ids[id], "월드맵 마디 " .. id)
 	end
-	for i, d in SPOT do
-		expect(now[i] == true, ("쓰는 순간 맞는다 — 내 앞 %d도트 · 높이 %d의 적"):format(d[1], d[2]))
-	end
-	local n0 = #a.out.hits
-	for _ = 1, 150 do
-		tick()
-	end
-	drain(c, tick)
-	eq(#a.out.hits, n0, "레이저가 떨어지는 동안에는 더 맞지 않는다(판정은 쓰는 순간 한 번)")
-	eq(COMBAT.cast.mn_fall.cd, 12, "다시 쓰기 12초")
 end
 
--- ---- 수정 산맥을 20까지 찍어 둔 캐릭터(2026-10-24 마스터 20 → 10): 불러오면 10이 되고 넘친 10포인트는 4차 포인트로 돌아온다(다른 스킬은 그대로) ----
+-- ⑥ 기도 탑(모든 지역의 사냥터에서 뽑는 일일 의뢰): 별고래를 탈 수 없는 사람(4편 「봉인의 문」을 끝내지 않음)에게는 호수의 의뢰가 나오지 않는다(2026-11-07)
 do
-	local fresh = Hero.new(1, "mooni")
-	fresh.level, fresh.job = 150, 4
-	Hero.recalc(fresh)
-	local earned = Hero.spLeft(fresh, 4) -- Lv.150이 4차에서 받는 포인트
-	local arc = math.min(30, earned - 20 - 10) -- 수정 산맥 20 + 만월 베기 arc가 받은 포인트 안 · 달빛 낙하 10을 찍을 자리를 남긴다
-	local function saved(rangeLv: number)
-		local h = Hero.new(1, "mooni")
-		h.level, h.job = 150, 4
-		Hero.recalc(h)
-		local data = Hero.pack(h)
-		data.skills.mn_range, data.skills.mn_arc = rangeLv, arc
-		return Hero.unpack(1, data)
-	end
-	expect(arc >= 1, ("Lv.150의 4차 포인트 %d — 만월 베기 %d"):format(earned, arc))
-	local old, now = saved(20), saved(10)
-	eq(old.skills.mn_range, 10, "수정 산맥 20 → 불러오면 10(새 마스터)")
-	eq(old.skills.mn_arc, arc, "다른 스킬은 그대로(만월 베기)")
-	eq(Hero.spLeft(old, 4), Hero.spLeft(now, 4), ("넘친 10포인트가 4차 포인트로 남는다(%d)"):format(Hero.spLeft(old, 4)))
-	eq(Hero.spLeft(old, 4), earned - 10 - (arc - 1), "남은 4차 포인트 = 받은 것 − 수정 산맥 10 − 만월 베기(처음부터 받은 1레벨은 빼고)")
-	expect(Hero.spLeft(old, 4) >= 10, "달빛 낙하를 마스터(10)할 포인트가 있다")
-	eq(Caster.scale(old.skills.mn_range, CAST.mn_range.max), 1, "수정 산맥 10 = 새 마스터라 세기는 전과 같은 100%")
-end
-
--- ---- 리븐(2026-10-24 사용자 "연쇄순보는 쿨타임 5초 이동기로 재설계 … 그림자분신 … 마스터레벨을 10 … 사냥기는 새로 설계해서 넣어 … 월식 … 10 … 큰 창이 휘둘러지고 화면이 잘리는듯한 모션 … 광역기 12초짜리 전맵") ----
-do
-	local tiers = CLASSES.classes.riven.tiers
-	local function maxOf(id: string): number?
-		for _, t in tiers do
-			for _, sk in t.skills do
-				if sk.id == id then
-					return sk.max
-				end
-			end
+	local Daily = req("ReplicatedStorage/shared/lune/sim/daily")
+	local DD = req("ReplicatedStorage/shared/lune/data/daily.generated")
+	local lake = { lotusbud = true, starshard = true, rippleknight = true, mistcrane = true, lurefish = true, willowisp = true, lotustoad = true, lakeserpent = true, lanternturtle = true } -- (두루미 · 아귀 2026-11-11 · 버들 정령 저녁 · 두꺼비 · 이무기 · 거북 2026-11-13)
+	local needs = 0
+	for _, q in DD.boards.tower.pool do
+		if lake[q.mob] then
+			eq(q.need, "r4m9", "기도 탑의 풀: 호수의 사냥터는 「봉인의 문」을 끝내야 — " .. q.mob)
+			needs += 1
+		elseif string.sub(q.scene or "", 1, 2) == "r6" then -- (2026-11-27 6지역을 열었다: 백석 도성은 가람의 배(5편 마지막 메인 「해가 지지 않는 도성」을 끝내야 — 공방 city.js r5t_r6t need)로만 간다)
+			eq(q.need, "r5m15", "기도 탑의 풀: 백석 도성의 사냥터는 「해가 지지 않는 도성」을 끝내야 — " .. q.mob)
+		else
+			eq(q.need, nil, "기도 탑의 풀: 걸어서 · 배로 가는 사냥터에는 조건이 없다 — " .. q.mob)
 		end
-		return nil
 	end
-	eq(maxOf("rv_clone"), 10, "그림자 분신 마스터 10")
-	eq(maxOf("rv_eclipse"), 10, "월식 마스터 10")
-	eq(maxOf("rv_chain"), 5, "연쇄 순보 마스터 5")
-	eq(maxOf("rv_lance"), 20, "그림자 창(새 3차 사냥기) 마스터 20")
-	eq(maxOf("rv_cleave"), 10, "천지 가르기 마스터 10")
-	eq(CAST.rv_chain.type, "move", "연쇄 순보 = 이동기")
-	eq(CAST.rv_chain.cd, 5, "연쇄 순보 다시 쓰기 5초")
-	eq(CAST.rv_cleave.cd, 12, "천지 가르기 다시 쓰기 12초")
-	-- 연쇄 순보: 피해 없이 앞으로 세 번 순간이동 — 레벨 1에서 모두 120 · 마스터에서 180도트
-	for _, case in { { 1, 60 }, { 5, 90 } } do -- (120 · 180 → 60 · 90 — 2026-10-25 사용자 "전체적으로 이동기 너무 길어")
-		local h = hero("riven", { rv_chain = case[1] })
-		local room, foe, c, tick = dry(h)
-		foe.x = X + 3000
-		local x0 = h.x
-		c:dryCast(h, "rv_chain", 0, tick)
-		drain(c, tick)
-		near(h.x - x0, case[2], 1, ("연쇄 순보 Lv.%d: 앞으로 %d도트"):format(case[1], case[2]))
-		eq(#c:actor(h).out.hits, 0, "연쇄 순보는 피해가 없다")
-	end
-	-- 섬광 연참(2026-10-30 리븐 리마스터 — 전에는 그림자 창): 앞 150도트 안 · 같은 층의 적 다섯까지 사이를 순간이동하며 벤다(표식이 있는 적부터) · 끝난 자리에 선다
-	do
-		local h = hero("riven", { rv_lance = 20, rv_mark = 10 })
-		local room, first, c, tick = dry(h)
-		room.mobs = {}
-		for i, d in { { 30, 0 }, { 120, 0 }, { 180, 0 }, { 100, -80 }, { -40, 0 }, { 60, 0 }, { 90, 0 }, { 140, 0 } } do
-			local m = table.clone(first)
-			m.id, m.x, m.homeX, m.goal, m.y = i, X + d[1], X + d[1], X + d[1], Y + d[2]
-			room.mobs[i] = m
-		end
-		room:mark(h, room.mobs[8], { hits = {} }) -- 표식이 있는 적(앞 140)이 먼저
-		c:dryCast(h, "rv_lance", 0, tick)
-		drain(c, tick)
-		local hit, order = {}, {}
-		for _, e in c:actor(h).out.hits do
-			if not hit[e.mob] then
-				table.insert(order, e.mob)
-			end
-			hit[e.mob] = true
-		end
+	eq(needs, if CLOSED then 0 else 9, if CLOSED then "닫힌 지역: 기도 탑의 풀에 호수의 사냥터가 없다" else "기도 탑의 풀에 호수의 사냥터 아홉(연잎 늪 · 이무기 굴 · 이끼 여울 2026-11-13)")
+	local function lakeTasks(book)
 		local n = 0
-		for _ in hit do
-			n += 1
-		end
-		eq(n, 5, "섬광 연참: 다섯 마리까지")
-		eq(order[1], 8, "섬광 연참: 표식이 있는 적부터")
-		expect(hit[1] and hit[6] and hit[7] and hit[2], "섬광 연참: 그다음 가까운 차례(앞 30 · 60 · 90 · 120)")
-		expect(not hit[3], "섬광 연참: 다섯이 넘으면 먼 것(앞 180)은 안 맞는다")
-		expect(not hit[4], "섬광 연참: 다른 층(80도트 위)은 안 맞는다")
-		expect(not hit[5], "섬광 연참: 뒤의 적은 안 맞는다")
-		expect(math.abs(h.x - room.mobs[2].x) <= 30, ("섬광 연참: 마지막 적 곁에 선다(나 %.0f · 적 %.0f)"):format(h.x, room.mobs[2].x))
-	end
-	-- 월영 비수(2026-10-30 — 전에는 연막탄): 처음 = 꽂기(다시 쓰기를 지운다 · 피해 없음) → 다시 = 비수 자리로 순간이동하며 길의 적을 벤다 · 다시 쓰기 그대로
-	do
-		local h = hero("riven", { rv_smoke = 10, rv_mark = 10 })
-		local room, first, c, tick = dry(h)
-		room.mobs = {}
-		local m = table.clone(first)
-		m.id, m.x, m.homeX, m.goal, m.y = 1, X + 60, X + 60, X + 60, Y
-		room.mobs[1] = m
-		local x0 = h.x
-		h.cds.rv_smoke = room.time + 10
-		c:dryCast(h, "rv_smoke", 0, tick)
-		for _ = 1, 30 do -- (drain은 쓰지 않는다 — 꽂힌 비수(날아가는 것과 같은 꼴 · 10초)가 사라질 때까지 돌린다)
-			tick()
-		end
-		eq(h.cds.rv_smoke, nil, "월영 비수: 꽂은 동안은 다시 쓰기가 돌지 않는다")
-		eq(#c:actor(h).out.hits, 0, "월영 비수: 꽂기는 피해가 없다")
-		h.x = X + 120 -- 적을 건너 앞으로 갔다
-		c:actor(h).out = { hits = {}, kills = {} }
-		h.cds.rv_smoke = room.time + 10
-		c:dryCast(h, "rv_smoke", 0, tick)
-		drain(c, tick)
-		near(h.x, x0, 1, "월영 비수: 다시 누르면 비수 자리로 돌아온다")
-		local cut = false
-		for _, e in c:actor(h).out.hits do
-			if e.mob == 1 then
-				cut = true
-			end
-		end
-		expect(cut, "월영 비수: 돌아오는 길의 적을 벤다")
-		expect(h.cds.rv_smoke ~= nil, "월영 비수: 돌아온 뒤부터 다시 쓰기가 돈다")
-	end
-	-- 천지 가르기: 가르는 순간 맵의 모든 적(멀리 · 뒤 · 다른 층)이 한꺼번에
-	do
-		local h = hero("riven", { rv_cleave = 10 })
-		local room, first, c, tick = dry(h)
-		room.mobs = {}
-		local SPOT = { { 14, 0 }, { 300, 0 }, { -500, 0 }, { 60, -120 }, { 2500, -200 } }
-		for i, d in SPOT do
-			local m = table.clone(first)
-			m.id, m.x, m.homeX, m.goal, m.y = i, X + d[1], X + d[1], X + d[1], Y + d[2]
-			room.mobs[i] = m
-		end
-		c:dryCast(h, "rv_cleave", 0, tick)
-		drain(c, tick)
-		local hit, n = {}, 0
-		for _, e in c:actor(h).out.hits do
-			if not hit[e.mob] then
-				n += 1
-			end
-			hit[e.mob] = true
-		end
-		eq(n, #SPOT, "천지 가르기: 맵의 모든 적이 맞는다")
-		near(h.x, X, 1, "천지 가르기: 좌우로 내달린 뒤 처음 자리로 돌아온다(2026-10-24 다시 만듦)")
-	end
-end
-
--- ---- 4차 광역기 셋(2026-10-25 사용자 "무니, 리븐 광역기 만든것처럼 엑시온, 리퍼, 살라맨더 4차 스킬포인트 조정해서 그 빈포인트로 투자하는 완전 멋진 광역기만들자") ----
---  큰 기술(달빛 기둥 · 사신 강림 · 화염 질주) 마스터 20 → 10 · 새 광역기 마스터 10 · 다시 쓰기 12초 · 쓰는 순간 맵의 모든 적(멀리 · 뒤 · 다른 층)이 한 번씩
-for _, case in { { "axion", "ax_crack", "ax_pillars", "월광 균열" }, { "reaper", "rp_parade", "rp_advent", "백귀야행" }, { "salamander", "sl_wyrm", "sl_dragon", "파공권" } } do -- (화룡 승천 → 파공권: 2026-11-30)
-	local cls, id, low, name = case[1], case[2], case[3], case[4]
-	local function maxOf(sid: string): number?
-		for _, t in CLASSES.classes[cls].tiers do
-			for _, sk in t.skills do
-				if sk.id == sid then
-					return sk.max
-				end
-			end
-		end
-		return nil
-	end
-	eq(maxOf(low), 10, name .. ": 줄인 큰 기술 " .. low .. " 마스터 10")
-	eq(maxOf(id), 10, name .. " 마스터 10")
-	eq(CAST[id].cd, 12, name .. " 다시 쓰기 12초")
-	local h = hero(cls, { [id] = 10 })
-	local room, first, c, tick = dry(h)
-	room.mobs = {}
-	local SPOT = { { 14, 0 }, { 300, 0 }, { -500, 0 }, { 60, -120 }, { 2500, -200 } }
-	for i, d in SPOT do
-		local m = table.clone(first)
-		m.id, m.x, m.homeX, m.goal, m.y = i, X + d[1], X + d[1], X + d[1], Y + d[2]
-		room.mobs[i] = m
-	end
-	c:dryCast(h, id, 0, tick)
-	drain(c, tick)
-	local hit, n, lines = {}, 0, 0
-	for _, e in c:actor(h).out.hits do
-		if not hit[e.mob] then
-			n += 1
-		end
-		hit[e.mob] = true
-		lines += 1
-	end
-	eq(n, #SPOT, name .. ": 맵의 모든 적이 맞는다(멀리 · 뒤 · 다른 층)")
-end
-
--- ---- 살라맨더 리마스터 1단계(2026-11-30 사용자 "이제 게임에옮기자" — 공방 kits/salamander.js의 새 모습을 옮김) ----
---  화산권 = 불주먹 아홉(0.095초마다 · 몫 1씩) + 내리꽂기(1.16초 · 몫 13) — 그 전: 솟는 주먹 8 + 0.3초 뒤 터짐 14(합 22는 같다)
---  파공권(그 전 화룡 승천) = 주먹 자국이 박히는 때(주먹 4째 장 + 0.1초)에 맵의 모든 적이 한꺼번에 — 그 전: 4째 장에 바로
---  염왕권 = 누를 때마다 주먹 하나씩 세 번(셋째는 용이 무는 때 0.23초 뒤)
-do
-	local function run(id: string, at: number)
-		local h = hero("salamander", { [id] = 10 })
-		local room, _, c, tick = dry(h, at)
-		local t0, times = room.time, {}
-		local function tick2()
-			tick()
-			while #times < #c:actor(h).out.hits do
-				table.insert(times, room.time - t0)
-			end
-		end
-		c:dryCast(h, id, 0, tick2)
-		local guard = 0
-		while (#c.timers > 0 or #c.shots > 0) and guard < 20 do
-			tick2()
-			guard += SUB
-		end
-		return times, c:actor(h).out.hits
-	end
-	do
-		local times, hits = run("sl_dragon", 70)
-		local early = 0
-		for _, t in times do
-			early += if t < 1.1 then 1 else 0
-		end
-		eq(early, 9, "화산권: 내리꽂기 전까지 불주먹 아홉 타")
-		near(times[1] or 0, 0.2, 0.03, "화산권: 첫 주먹 0.2초(0.15 + 날아오는 0.05)")
-		near((times[9] or 0) - (times[1] or 0), 8 * 0.095, 0.03, "화산권: 주먹 아홉이 0.095초마다")
-		near(times[10] or 0, 1.16, 0.03, "화산권: 내리꽂기 1.16초")
-		expect(#times > 11, "화산권: 터진 자리가 불탄다(내리꽂은 때부터 0.5초마다) " .. #times)
-		local small, last = nil, hits[10]
-		for i = 1, 9 do
-			if hits[i] and not hits[i].crit then
-				small = hits[i]
-				break
-			end
-		end
-		if small and last and not last.crit then -- (크리티컬이 아닌 타끼리 — 피해의 흩어짐만큼 넉넉히)
-			near(last.dmg / small.dmg, 13, 0.25, "화산권: 내리꽂기의 몫 13 = 주먹 하나(1)의 열세 배")
-		end
-	end
-	do
-		local times, hits = run("sl_wyrm", 300)
-		eq(#hits, 1, "파공권: 멀리 있는 적(300도트)도 한 번 맞는다")
-		near(times[1] or 0, 4 / 16 + 0.1, 0.04, "파공권: 주먹 자국이 박히는 때(4째 장 0.25초 + 0.1초)에 맞는다 — 그 전: 4째 장에 바로")
-	end
-	do
-		local _, hits = run("sl_king", 14)
-		eq(#hits, 3, "염왕권: 주먹 셋 = 세 타(셋째에 날아가던 빈 주먹은 없다)")
-	end
-end
-
--- ---- 리퍼 3차(2026-10-25 사용자 "리퍼도 망령돌진 일반 이동기로 변경하고 사냥기 추가하자 리븐작업한것처럼") ----
---  망령 돌진 = 이동기(마스터 5 · 다시 쓰기 5초 · 피해 없음 · 레벨 1 120 → 마스터 180도트) · 새 사냥기 망자의 손(마스터 20 · 앞 130도트 · 제 층만) · 망령 소환 15 → 10
-do
-	local function maxOf(id: string): number?
-		for _, t in CLASSES.classes.reaper.tiers do
-			for _, sk in t.skills do
-				if sk.id == id then
-					return sk.max
-				end
-			end
-		end
-		return nil
-	end
-	eq(maxOf("rp_drag"), 5, "망령 돌진 마스터 5")
-	eq(maxOf("rp_hands"), 20, "망자의 손(새 3차 사냥기) 마스터 20")
-	eq(maxOf("rp_ghost"), 10, "망령 소환 마스터 10")
-	eq(CAST.rp_drag.type, "move", "망령 돌진 = 이동기")
-	eq(CAST.rp_drag.cd, 5, "망령 돌진 다시 쓰기 5초")
-	for _, case in { { 1, 60 }, { 5, 90 } } do -- (120 · 180 → 60 · 90 — 2026-10-25 사용자 "전체적으로 이동기 너무 길어")
-		local h = hero("reaper", { rp_drag = case[1] })
-		local room, foe, c, tick = dry(h)
-		foe.x = X + 3000
-		local x0 = h.x
-		c:dryCast(h, "rp_drag", 0, tick)
-		drain(c, tick)
-		near(h.x - x0, case[2], 1, ("망령 돌진 Lv.%d: 앞으로 %d도트"):format(case[1], case[2]))
-		eq(#c:actor(h).out.hits, 0, "망령 돌진은 피해가 없다")
-	end
-	-- 그림자 흡혈(2026-11-03 사용자 "던져서 붙잡고끌러온다는 개념이 강한구조야" — 사슬낫): 한 번 친다 — 양옆 196도트 · 위 64도트까지 · 12마리까지(다른 기술은 한 타에 8마리) ·
-	--  맞은 적은 리퍼 곁으로 끌려온다. 앞 · 뒤 240 · 위 90은 안 맞는다
-	local h = hero("reaper", { rp_hands = 20 })
-	local room, first, c, tick = dry(h)
-	room.mobs = {}
-	for i, d in { { 30, 0 }, { 120, 0 }, { 185, 0 }, { 240, 0 }, { -150, 0 }, { 70, -48 }, { 70, -90 }, { -240, 0 } } do
-		local m = table.clone(first)
-		m.id, m.x, m.homeX, m.goal, m.y = i, X + d[1], X + d[1], X + d[1], Y + d[2]
-		m.a, m.b = X - 400, X + 400
-		room.mobs[i] = m
-	end
-	c:dryCast(h, "rp_hands", 0, tick)
-	drain(c, tick)
-	local hit = {}
-	for _, e in c:actor(h).out.hits do
-		hit[e.mob] = true
-	end
-	expect(hit[1] and hit[2] and hit[3], "그림자 흡혈: 앞 30 · 120 · 185도트의 적")
-	expect(hit[5], "그림자 흡혈: 뒤 150도트의 적도 맞는다(양옆으로 펼쳐진다)")
-	expect(hit[6], "그림자 흡혈: 위 48도트의 적도 맞는다")
-	expect(not hit[4] and not hit[8], "그림자 흡혈: 앞 · 뒤 240도트의 적은 안 맞는다")
-	expect(not hit[7], "그림자 흡혈: 위 90도트의 적은 안 맞는다")
-	expect(math.abs(room.mobs[3].x - X) <= 20, ("그림자 흡혈: 앞 185도트의 적이 리퍼 곁으로 끌려왔다(%.0f)"):format(room.mobs[3].x - X))
-	expect(math.abs(room.mobs[5].x - X) <= 20, ("그림자 흡혈: 뒤 150도트의 적도 리퍼 곁으로 끌려왔다(%.0f)"):format(room.mobs[5].x - X))
-	local n = 0
-	for _, e in c:actor(h).out.hits do
-		if e.mob == 1 then
-			n += 1
-		end
-	end
-	eq(n, 1, "그림자 흡혈: 한 번 친다(단타)")
-	-- 12마리까지(한 타에 8마리라는 보통의 제한보다 많다): 맞는 곳 안에 열넷을 세우면 가까운 열둘이 맞는다
-	room.mobs = {}
-	for i = 1, 14 do
-		local m = table.clone(first)
-		local d = 10 + i * 13
-		m.id, m.x, m.homeX, m.goal, m.y = i, X + d, X + d, X + d, Y
-		room.mobs[i] = m
-	end
-	c:actor(h).out = { hits = {}, kills = {} }
-	c:dryCast(h, "rp_hands", 0, tick)
-	drain(c, tick)
-	local seen = {}
-	for _, e in c:actor(h).out.hits do
-		seen[e.mob] = true
-	end
-	local got = 0
-	for _ in seen do
-		got += 1
-	end
-	eq(got, 12, "그림자 흡혈: 12마리까지 맞는다")
-end
-
--- ---- 살라맨더 · 액시온(2026-10-25 사용자 "샐래맨더도 불꽃돌진 일반이동기로 쿨타임달고 보스기 추가 · 불덩이 던지기 선딜 줄이고 · 4차 화염해일 점프해서 쓸수있게 ·
---      액시온도 도약강타 일반 이동기로 바꾸고 앞으로 돌진하는스킬로 바꾸고 쿨타임달고 보스기 새로 만들어 · 몰아치기는 범위늘리고 키다운하는동안 점프 대쉬 할수있게해 이속도 원래이속으로") ----
-do
-	local function maxOf(cls: string, id: string): number?
-		for _, t in CLASSES.classes[cls].tiers do
-			for _, sk in t.skills do
-				if sk.id == id then
-					return sk.max
-				end
-			end
-		end
-		return nil
-	end
-	for _, c in { { "salamander", "sl_rush", 5 }, { "salamander", "sl_blast", 20 }, { "salamander", "sl_tough", 5 }, { "axion", "ax_leap", 5 }, { "axion", "ax_wheel", 20 }, { "axion", "ax_pulse", 10 } } do
-		eq(maxOf(c[1], c[2]), c[3], ("%s 마스터 %d"):format(c[2], c[3]))
-	end
-	for _, id in { "sl_rush", "ax_leap" } do
-		eq(CAST[id].type, "move", id .. " = 이동기")
-		eq(CAST[id].cd, 5, id .. " 다시 쓰기 5초")
-		for _, case in { { 1, 60 }, { 5, 90 } } do -- (120 · 180 → 60 · 90 — 2026-10-25 사용자 "전체적으로 이동기 너무 길어")
-			local h = hero(if id == "sl_rush" then "salamander" else "axion", { [id] = case[1] })
-			local room, foe, c, tick = dry(h)
-			foe.x = X + 3000
-			local x0 = h.x
-			c:dryCast(h, id, 0, tick)
-			drain(c, tick)
-			near(h.x - x0, case[2], 1, ("%s Lv.%d: 앞으로 %d도트"):format(id, case[1], case[2]))
-			eq(#c:actor(h).out.hits, 0, id .. "는 피해가 없다")
-		end
-	end
-	-- 새 보스기: 붙어 있는 적에게 작열권 두 번 · 천근 내려치기 한 방(2026-10-28 액시온 리마스터 — 예전 회전 내려치기 세 번)
-	for _, case in { { "salamander", "sl_blast", 2 }, { "axion", "ax_wheel", 1 } } do
-		local h = hero(case[1], { [case[2]] = 20 })
-		local _, _, c, tick = dry(h)
-		c:dryCast(h, case[2], 0, tick)
-		drain(c, tick)
-		local n = 0
-		for _, e in c:actor(h).out.hits do
-			if not e.proc then
-				n += 1
-			end
-		end
-		expect(n >= case[3], ("%s: 붙어 있는 적이 %d번 넘게 맞는다(%d — 타수 나누기 포함)"):format(case[2], case[3], n))
-	end
-	-- 화염 해일: 공중(땅 40도트 위)에서 쓰면 그 높이에서 나간다(2026-10-25 사용자 "점프한 위치에서 해일이 나가야지") — 그 높이의 적이 맞는다 · 쓰는 동안 떠 있다.
-	--  2026-11-04 2차 사냥기로 옮기며 다른 직업의 2차 사냥기에 맞췄다(사용자 "2차 사냥기 화염해일의 범위가 너무 넓잖아 … 평균 2차 사냥기 밸류에 맞춰야지"): 양쪽 90점씩 · 위 30 · 아래 10 —
-	--   60 · 80도트 옆(같은 높이)은 맞고, 140도트 옆 · 40 아래 땅 · 40 위는 맞지 않는다
-	do
-		local h = hero("salamander", { sl_tide = 20 }) -- (2026-11-04 2차 사냥기 — 마스터 20)
-		local room, first, c, tick = dry(h)
-		h.y = Y - 40
-		room.mobs = {}
-		for i, d in { { 60, -40 }, { 80, -40 }, { 60, 0 }, { 140, -40 }, { 60, -80 } } do
-			local m = table.clone(first)
-			m.id, m.x, m.homeX, m.goal, m.y = i, X + d[1], X + d[1], X + d[1], Y + d[2]
-			room.mobs[i] = m
-		end
-		c:dryCast(h, "sl_tide", 0, tick)
-		drain(c, tick)
-		local hit = {}
-		for _, e in c:actor(h).out.hits do
-			hit[e.mob] = true
-		end
-		expect(hit[1] and hit[2], "화염 해일: 공중에서 쓰면 그 높이(40도트 위)의 적이 맞는다")
-		expect(not hit[3] and not hit[4] and not hit[5], "화염 해일: 40 아래 땅(그 높이에서 나간다) · 140도트 옆 · 40 위의 적은 맞지 않는다")
-		expect(Kitset.skill("sl_tide").segs[1].float == true, "쓰는 동안 그 자리에 떠 있다(float)")
-		-- 선딜(2026-10-27 사용자 "샐래맨더 4차 화염해일 선딜 좀 줄이자"): 해일이 나가는 장(7)까지 0.39초 → 0.2초 아래
-		local s1 = Kitset.skill("sl_tide").segs[1]
-		local pre = (7 - (s1.from or 0)) / s1.fps
-		expect(pre <= 0.25, ("화염 해일: 선딜 %.2f초(0.25초 아래 — 처음 0.39초)"):format(pre))
-		-- 후딜(2026-10-27 사용자 "4차 사냥기도 마찬가지"): 해일이 나간 장(7)부터 끝까지 0.3초 안
-		local tsegs = Kitset.skill("sl_tide").segs
-		local post = (tsegs[1].to - 7) / tsegs[1].fps
-		for i = 2, #tsegs do
-			post += (tsegs[i].to - tsegs[i].from + 1) / tsegs[i].fps
-		end
-		expect(post <= 0.42, ("화염 해일: 후딜 %.2f초(0.42초 안)"):format(post))
-		-- 한 번 쓰는 시간(2026-10-28 사용자 "공속이 너무 빨라졌어 원래 이전보다는 빨라야하는게 맞는데 지금은 너무빨라"): 처음 1.0초보다 빠르고 · 0.45초보다는 느리게
-		local total = 0
-		for _, sg in tsegs do
-			total += (sg.to - (sg.from or 0) + 1) / sg.fps
-		end
-		expect(total > 0.55 and total < 0.8, ("화염 해일: 한 번 %.2f초(0.55 ~ 0.8초 — 처음 1.0초 · 너무 빨랐던 0.45초 사이)"):format(total))
-	end
-	-- 불덩이 던지기(2026-10-27 사용자 "곡사로 던지는게아니라 메이플스토리에 플레임 위자드처럼 직사로 던지고 던지고 던지고 받고받고받고 …"): 셋이 손 높이로 곧게 나갔다가 손으로 돌아온다.
-	--  2026-11-04 1차 사냥기로 옮겼다(사용자 "1차 사냥기를 불덩이 던지기") — 1차의 판정은 상자(COMBAT.skills · 서버 world.luau): 불덩이마다 한 번(셋) · 앞 148까지 · 위 20까지(땅에서 40 위의 적은 맞지 않는다) · 200 너머는 닿지 않는다
-	do
-		local def = COMBAT.skills.sl_meteor
-		expect(def ~= nil and def.job == 1 and def.type == "mob" and COMBAT.cast.sl_meteor == nil, "불덩이 던지기 = 1차 사냥기(쓰는 스킬이 아니다)")
-		eq(#def.hits, 3, "불덩이 던지기: 불덩이마다 한 번(셋)")
-		for _, hit in def.hits do
-			expect(hit.box[2] >= 120 and hit.box[2] < 200 and hit.box[3] < 40, "불덩이 던지기: 앞 120 · 140쯤까지 · 200은 닿지 않고 · 40 위는 닿지 않는다")
-		end
-		expect(def.hits[3].mul > def.hits[1].mul, "셋째(마무리)가 조금 세다")
-		-- 후딜(2026-10-27 사용자 "3차 불덩이 날릴때 날리고 후 경직이 너무심해"): 셋째를 던진 뒤 0.2초 안에 풀린다(불덩이는 그 뒤에 돌아와 잡힌다)
-		local segs = Kitset.skill("sl_meteor").segs
-		local after = 0
-		for i, sg in segs do
-			if i == 3 then
-				after += (sg.to - 12 + 1) / sg.fps -- 셋째의 던지는 장(12)부터
-			elseif i > 3 then
-				after += (sg.to - sg.from + 1) / sg.fps
-			end
-		end
-		expect(after <= 0.2, ("불덩이 던지기: 셋째를 던진 뒤 %.2f초에 풀린다(0.2초 안)"):format(after))
-		expect(def.time <= 0.65, ("불덩이 던지기: 한 번 %.2f초(던지기 셋 + 짧게 거두기)"):format(def.time))
-		-- 화염 광선(2026-11-04 4차 사냥기 — 쓰는 스킬): 화면 끝까지(앞 300도트의 적도 맞는다)
-		expect(COMBAT.cast.sl_beam ~= nil and COMBAT.cast.sl_beam.job == 4 and COMBAT.skills.sl_beam == nil, "화염 광선 = 4차 사냥기(쓰는 스킬)")
-		local hb = hero("salamander", { sl_beam = 30 })
-		local roomB, firstB, cb, tickB = dry(hb)
-		roomB.mobs = {}
-		for i, d in { { 60, 0 }, { 300, 0 }, { 420, 0 }, { 150, 26 }, { 150, 56 } } do
-			local m = table.clone(firstB)
-			m.id, m.x, m.homeX, m.goal, m.y = i, X + d[1], X + d[1], X + d[1], Y + d[2]
-			roomB.mobs[i] = m
-		end
-		cb:dryCast(hb, "sl_beam", 0, tickB)
-		drain(cb, tickB)
-		local hitB = {}
-		for _, e in cb:actor(hb).out.hits do
-			hitB[e.mob] = true
-		end
-		expect(hitB[1] and hitB[2] and not hitB[3], "화염 광선: 앞 60 · 300도트의 적이 맞고 420도트는 닿지 않는다(364까지)")
-		expect(hitB[4] and not hitB[5], "화염 광선: 발밑 26 아래의 적도 맞고(아래로 34까지 — 2026-11-04 사용자 \"하단판정이 더 후하게\") 56 아래는 맞지 않는다")
-	end
-	-- 몰아치기: 범위 ±56(전에는 ±40) — 앞 50도트의 적도 맞는다
-	do
-		local h = hero("axion", { ax_whirl = 20 })
-		local room, first, c, tick = dry(h, 50)
-		c:dryCast(h, "ax_whirl", 0, tick, 0.6)
-		drain(c, tick)
-		expect(#c:actor(h).out.hits > 0, "몰아치기: 앞 50도트의 적이 맞는다")
-	end
-end
-
-
-do -- 살라맨더의 가득 찬 열기 — 불꽃 갓(2026-11-04 사용자 "좀더 멋지고 간략하게 수정하고 캐쉬 무기의 색깔에 영향받게해줘"): 머리 자리를 따라 · 캐시 무기의 색 · 왼쪽을 보면 뒤집힌다 · 쓰러짐 · 탈것 위에서는 없다
-	local SALA = req("ReplicatedStorage/shared/lune/kits/salamander")
-	local HEADS = req("ReplicatedStorage/shared/lune/data/salaHeads.generated")
-	local function crest(o)
-		local rects, cur = {}, nil
-		local ctx = {}
-		function ctx:style(c)
-			cur = c
-		end
-		function ctx:rect(x, y, w, hh)
-			table.insert(rects, { x = x, y = y, w = w, c = cur })
-		end
-		local g = { s = { fullOn = o.full ~= false }, pose = o.pose or { clip = "idle", f = 0 }, wskin = o.wskin, riding = o.riding or false, hero = { scale = 1 }, x = 100, y = 100, dir = o.dir or 1, clock = 0, tone = {}, has = function()
-			return false
-		end }
-		SALA.drawBack(ctx, g)
-		return rects
-	end
-	local right, left = crest({}), crest({ dir = -1 })
-	expect(#right > 40, "불꽃 갓: 가득 차면 머리 위에 그린다 " .. #right)
-	local top, minX = math.huge, math.huge
-	for _, r in right do
-		top, minX = math.min(top, r.y), math.min(minX, r.x)
-	end
-	local hx, hy = HEADS.idle[1][1], HEADS.idle[1][2]
-	-- (2026-11-30 리마스터: 이 직업은 0.9배로 그린다 — kits/salamander.luau의 SIZE · 불꽃 갓의 자리도 발밑에서 0.9배)
-	local function sz(v: number): number
-		return math.floor(v * SALA.size + 0.5)
-	end
-	eq(SALA.size, 0.9, "살라맨더: 그리는 크기 0.9(2026-11-30)")
-	eq(top, 100 + sz(hy - 9), "불꽃 갓: 가면 위 9점에서 솟는다(대기 첫 장 — 0.9배)")
-	eq(minX, 100 + sz(hx - 2), "불꽃 갓: 가면 왼쪽 2점 뒤부터(0.9배)")
-	local mirror = {}
-	for _, r in left do
-		mirror[(2 * 100 - r.x - 1) .. "," .. r.y .. "," .. r.c] = true
-	end
-	local same = 0
-	for _, r in right do
-		same += if mirror[r.x .. "," .. r.y .. "," .. r.c] then 1 else 0
-	end
-	eq(same, #right, "불꽃 갓: 왼쪽을 보면 발밑에서 뒤집힌다")
-	local PINK = { [0xc9281f] = true, [0xf2561d] = true, [0xffc23d] = true, [0xfff3a6] = true } -- (2026-11-30 분홍 → 불색 — 이름 PINK는 그대로)
-	local GOLD = { [0x6b4210] = true, [0xb8801e] = true, [0xf2c040] = true, [0xfff2a8] = true }
-	local okPink, okGold, gold = 0, 0, crest({ wskin = "wskin_gold" })
-	for _, r in right do
-		okPink += if PINK[r.c] then 1 else 0
-	end
-	for _, r in gold do
-		okGold += if GOLD[r.c] then 1 else 0
-	end
-	eq(okPink, #right, "불꽃 갓: 캐시 무기가 없으면 직업의 불색(2026-11-30 — 그 전 분홍)")
-	eq(SALA.tone, "fire", "살라맨더: 직업 색 = 불색(2026-11-30)")
-	eq(okGold, #gold, "불꽃 갓: 황금 무기를 장착하면 황금의 네 색")
-	local run = crest({ pose = { clip = "run", f = 2 } })
-	local runTop = math.huge
-	for _, r in run do
-		runTop = math.min(runTop, r.y)
-	end
-	eq(runTop, 100 + sz(HEADS.run[3][2] - 9), "불꽃 갓: 달리기의 장마다 머리를 따라간다(0.9배)")
-	eq(#crest({ pose = { clip = "death", f = 3 } }), 0, "불꽃 갓: 쓰러지는 동안은 없다")
-	eq(#crest({ riding = true }), 0, "불꽃 갓: 탈것 위에서는 없다")
-	eq(#crest({ full = false }), 0, "불꽃 갓: 가득 차지 않으면 없다")
-end
-
-do -- 살라맨더 리마스터의 그림(2026-11-30): 모든 기술 · 몸을 감는 불띠 · 연환 칸의 「그리는 길」을 가짜 화면으로 한 번씩 돌린다 — 화면 쪽은 진짜 게임에서만 돌아 여기서 오류를 미리 본다
-	--  (보통판 · 강화판 · 캐시 무기) 오류 없이 돌고 · 무엇이든 찍고 · 트는 그림(pfx_sl_*)이 모두 캐릭터 그림판에 있다
-	local SALA = req("ReplicatedStorage/shared/lune/kits/salamander")
-	local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
-	local function world(enh: boolean, heat: number, wskin: string?)
-		local out = { rects = 0, byColor = {}, plays = {}, alpha = {}, pics = {} }
-		local afters, adds, shots = {}, {}, {}
-		local cur = 0
-		local ctx = {}
-		function ctx:style(c)
-			cur = c
-		end
-		function ctx:alpha(_a) end
-		function ctx:rect(_x, _y, _w, _h)
-			out.rects += 1
-			out.byColor[cur] = (out.byColor[cur] or 0) + 1
-		end
-		out.ctx = ctx
-		local noop = function() end
-		local fx = setmetatable({ add = function(_life, fn, _o)
-			table.insert(adds, fn)
-		end }, { __index = function()
-			return noop
-		end })
-		local seed = 7
-		local mob = { x = 160, y = 100, h = 16, boss = true }
-		local g = setmetatable({
-			x = 100, y = 100, dir = 1, clock = 1.23, held = 1, ground = true, toggle = false, riding = false, wskin = wskin, fx = fx, authority = false,
-			tone = { d = 1, n = 2, l = 3, w = 4 },
-			s = { heat = heat, enh = enh, lastHit = 0, emberAt = 0, aura = 0, step = 0, fullOn = heat >= 100, enhAt = -9, links = 0 },
-			hero = { scale = 1, vx = 0 }, pose = { clip = "idle", f = 0 }, cam = { x = -92, y = -38 },
-			fwd = function(d)
-				return 100 + d
-			end,
-			rnd = function()
-				seed = (seed * 16807) % 2147483647
-				return seed / 2147483647
-			end,
-			sk = function()
-				return 10
-			end,
-			has = function()
-				return false
-			end,
-			after = function(_d, fn)
-				table.insert(afters, fn)
-			end,
-			play = function(who, clip, _x, _y, _dir, o)
-				out.plays[who] = clip
-				out.alpha[who] = o and o.alpha
-			end,
-			spriteOf = function(who)
-				table.insert(out.pics, who)
-			end,
-			shot = function(o)
-				table.insert(shots, o)
-				return o
-			end,
-			mobs = function()
-				return { mob }
-			end,
-		}, { __index = function()
-			return noop
-		end })
-		out.g = g
-		function out.flush()
-			local guard = 0
-			while (#afters > 0 or #adds > 0 or #shots > 0) and guard < 500 do
-				guard += 1
-				if #afters > 0 then
-					table.remove(afters, 1)()
-				elseif #adds > 0 then
-					local fn = table.remove(adds, 1)
-					for i = 0, 20 do
-						fn(ctx, math.min(0.999, i / 20))
-					end
-				else
-					local o = table.remove(shots, 1)
-					local p = table.clone(o)
-					p.t, p.life, p.k = 0.1, o.life or 1, 0.3
-					if type(o.update) == "function" then
-						o.update(p)
-					end
-					if type(o.draw) == "function" then
-						o.draw(ctx, p)
-					end
-					if o.every then
-						o.every[2](p)
-					end
-					if type(o.finish) == "function" then
-						o.finish(p)
-					end
-				end
-			end
-		end
-		return out
-	end
-	for _, case in { { false, 60 }, { true, 100, "wskin_gold" } } do
-		local w = world(case[1], case[2], case[3])
-		local label = if case[1] then "강화판" else "보통판"
-		local ok, err = pcall(function()
-			for _, sk in SALA.skills do
-				if string.sub(sk.id, 1, 3) == "sl_" then
-					if sk.cast then
-						sk.cast(w.g)
-					end
-					for _, s in sk.segs or {} do
-						if s.start then
-							s.start(w.g)
-						end
-						for _, fn in s.ev or {} do
-							fn(w.g)
-						end
-						if s.every then
-							s.every[2](w.g)
-						end
-					end
-					w.flush()
-				end
-			end
-			w.g.s.heat, w.g.s.links = case[2], 0
-			SALA.tick(w.g, 0.016) -- (단이 올랐다 — 불띠 끝의 불티 · 5단이면 포효)
-			eq(w.g.s.links, math.floor(case[2] / 20), "연환(" .. label .. "): 열기 " .. case[2] .. " = " .. math.floor(case[2] / 20) .. "단")
-			SALA.empower(w.g)
-			w.g.s.heat = case[2]
-			SALA.drawBack(w.ctx, w.g)
-			SALA.draw(w.ctx, w.g)
-			w.flush()
-		end)
-		expect(ok, "살라맨더 리마스터(" .. label .. "): 모든 기술의 그림이 오류 없이 돈다 " .. tostring(err))
-		expect(w.rects > 500, "살라맨더 리마스터(" .. label .. "): 그림을 찍는다 " .. w.rects)
-		local want = if case[1]
-			then { "pfx_sl_coilslam2", "pfx_sl_headburst2", "pfx_sl_claw2", "pfx_sl_firebarrage", "pfx_sl_fistprint", "pfx_sl_headroar", "pfx_sl_headbite" }
-			else { "pfx_sl_coilslam", "pfx_sl_headburst", "pfx_sl_claw", "pfx_sl_firebarrage", "pfx_sl_fistprint", "pfx_sl_headroar_s", "pfx_sl_headbite_m" }
-		for _, who in want do
-			expect(w.plays[who] ~= nil, "살라맨더 리마스터(" .. label .. "): 그림 " .. who .. "을 튼다")
-		end
-		for who, clip in w.plays do
-			expect(CHARS.chars[who] ~= nil and CHARS.chars[who].clips[clip] ~= nil, "살라맨더 리마스터: 트는 그림 " .. who .. "이 캐릭터 그림판에 있다")
-		end
-		eq(w.alpha[if case[1] then "pfx_sl_headroar" else "pfx_sl_headroar_s"], 0.85, "염왕권(" .. label .. "): 용 머리는 옅게(85%)")
-		if case[1] then -- 열기 100(5단) · 황금 무기: 띠 끝에 황금 용 머리 · 칸 다섯이 모두 찬다
-			eq(w.pics[#w.pics], "pfx_sl_minihead_gold", "연환 5단: 띠 끝의 용 머리는 캐시 무기의 색 그림")
-			expect(CHARS.chars.pfx_sl_minihead_gold ~= nil and CHARS.chars.pfx_sl_minihead ~= nil, "연환: 용 머리 그림이 캐릭터 그림판에 있다")
-		else
-			eq(#w.pics, 0, "연환 3단: 아직 용 머리가 없다")
-		end
-	end
-	do -- 연환 칸 다섯: 열기 20마다 한 칸(빈 칸 = 0x393e46)
-		for _, case in { { 0, 5 }, { 19, 5 }, { 20, 4 }, { 60, 2 }, { 99, 1 }, { 100, 0 } } do
-			local w = world(false, case[1])
-			SALA.draw(w.ctx, w.g)
-			eq(w.byColor[0x393e46] or 0, case[2], "연환 칸: 열기 " .. case[1] .. "이면 빈 칸 " .. case[2])
-		end
-		local w = world(false, 100)
-		w.g.sk = function()
-			return 0
-		end
-		SALA.draw(w.ctx, w.g)
-		eq(w.byColor[0x393e46] or 0, 0, "연환 칸: 열기를 배우지 않았으면 그리지 않는다")
-	end
-end
-
--- ---- 잇기(살라맨더의 연환 — 2026-11-30 사용자 "서로다른스킬로 쌓아서 터지는 콤보형" · 공방 kits/salamander.js의 cancel): 기술의 타가 모두 나간 뒤 다른 연환 기술을 누르면 거두는 동작을 건너뛴다 ----
-do
-	local h = hero("salamander", { sl_heat = 10, sl_slam = 20, sl_blast = 20, sl_beam = 30 })
-	local _, _, c, tick = dry(h, 14)
-	expect(c:begin(h, "sl_blast", 1, nil), "작열권을 쓴다")
-	local a = c.actors[h]
-	eq(Caster.hitsOut(a.skill.s, a.skill.i, a.skill.t), false, "타가 나가기 전이다")
-	eq(c:canCut(h, "sl_beam"), false, "타가 나가기 전에는 잇지 못한다")
-	eq(c:begin(h, "sl_beam", 1, nil), false, "타가 나가기 전: 다른 기술을 받지 않는다")
-	local guard = 0
-	while a.skill and a.skill.id == "sl_blast" and not Caster.hitsOut(a.skill.s, a.skill.i, a.skill.t) and guard < 3 do
-		tick()
-		guard += SUB
-	end
-	expect(a.skill ~= nil and a.skill.id == "sl_blast" and c:busy(h), "타가 다 나갔고 아직 거두는 동작 중이다(다른 직업이면 못 쓴다)")
-	local used = a.skill.t
-	expect(used < Caster.profile("sl_blast", 0).time * 0.6, ("작열권의 타는 동작의 앞쪽에서 나간다(%.2f초)"):format(used))
-	eq(c:canCut(h, "sl_blast"), false, "같은 기술로는 잇지 못한다")
-	eq(c:canCut(h, "sl_rush"), false, "연환에 들지 않는 기술(이동기)로는 잇지 못한다")
-	expect(c:canCut(h, "sl_beam"), "다른 연환 기술로는 잇는다")
-	eq(c:begin(h, "sl_blast", 1, nil), false, "같은 기술은 받지 않는다(거두는 동작이 끝나야)")
-	expect(c:begin(h, "sl_beam", 1, nil), "거두는 동작을 건너뛰고 화염 광선으로 넘어간다")
-	eq(a.skill.id, "sl_beam", "지금 쓰는 것은 화염 광선")
-	eq(#c.errors, 0, "오류 없이 돈다(잇기)")
-	-- 열기를 배우지 않았으면 잇지 못한다 · 다른 직업은 잇기가 없다
-	local h2 = hero("salamander", { sl_blast = 20, sl_beam = 30 })
-	local _, _, c2, tick2 = dry(h2, 14)
-	expect(c2:begin(h2, "sl_blast", 1, nil), "작열권(열기를 배우지 않은 사람)")
-	for _ = 1, 30 do
-		tick2()
-	end
-	expect(c2:busy(h2) and not c2:canCut(h2, "sl_beam"), "열기를 배우지 않았으면 잇지 못한다")
-	local h3 = hero("riven", { rv_kill = 20 })
-	local _, _, c3 = dry(h3, 14)
-	expect(c3:begin(h3, "rv_kill", 1, nil) and not c3:canCut(h3, "rv_kill"), "다른 직업은 잇기가 없다")
-	-- 구간의 타가 나간 때(Caster.hitsOut): 타가 있는 구간 = 마지막 타의 장 · 누르고 있는 구간 = 가장 짧은 시간 · 타가 없는 구간 = 첫 구간이 아닐 때
-	eq(Caster.hitsOut({ evs = { { 6 } }, fps = 20 }, 1, 0.29), false, "마지막 타의 장 전")
-	eq(Caster.hitsOut({ evs = { { 6 } }, fps = 20 }, 1, 0.31), true, "마지막 타의 장 뒤")
-	eq(Caster.hitsOut({ evs = { { 6 } }, fps = 20 }, 1, 0.2, 0.15), true, "서버는 화면의 시계가 앞선 몫(0.15초)을 봐준다")
-	eq(Caster.hitsOut({ evs = {}, hold = true, min = 0.4 }, 1, 0.3), false, "누르고 있는 구간: 가장 짧은 시간 전")
-	eq(Caster.hitsOut({ evs = {}, hold = true, min = 0.4 }, 1, 0.4), true, "누르고 있는 구간: 가장 짧은 시간 뒤")
-	eq(Caster.hitsOut({ evs = {} }, 1, 5), false, "타가 없는 첫 구간은 잇지 못한다")
-	eq(Caster.hitsOut({ evs = {} }, 2, 0), true, "타가 없는 뒤 구간(거두는 동작)은 바로 잇는다")
-end
-
-end)
-runTest('22_lune_passives', function()
--- 「달의 계승자」 — 2~4차의 패시브 37개(shared/lune/sim/passives.luau). 공방 js/lune/design/combat.js의 PASSIVE.
---  사용자 2026-10-08: "작업 이어서 하세요"(남은 2~4차). 패시브마다 그 효과가 실제로 듣는지 본다 — 찍히는데 효과가 없는 것이 없게.
-local N = req("ReplicatedStorage/shared/lune/config/numbers")
-local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
-COMBAT.rules.critChance = 0 -- 치명타는 따로 본다(22_lune_passives.luau의 치명타 검사) — 이 파일은 치명타 없이 피해를 그대로 잰다
-local CLASSES = req("ReplicatedStorage/shared/lune/data/classes.generated")
-local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-local Kit = req("ReplicatedStorage/shared/lune/sim/kit")
-local Buffs = req("ReplicatedStorage/shared/lune/sim/buffs")
-local Passives = req("ReplicatedStorage/shared/lune/sim/passives")
-local Room = req("ReplicatedStorage/shared/lune/sim/room")
-local Caster = req("ReplicatedStorage/shared/lune/sim/caster")
-local PASS = COMBAT.passive
-local RULES = COMBAT.rules
-local FLOOR = CLASSES.skillRule.floor
-local SUB = 1 / 60
-local X, Y = 2000, 176
-
-local function near(a, b, tol, msg)
-	expect(math.abs(a - b) <= tol * math.max(1, math.abs(b)), ("%s (기대 %s, 실제 %s)"):format(msg, tostring(b), tostring(a)))
-end
-
-local function hero(class: string, skills)
-	local h = Hero.new(1, class)
-	h.level = 120
-	h.skills = {}
-	for id, lv in skills or {} do
-		h.skills[id] = lv
-	end
-	Hero.recalc(h)
-	h.hp = h.maxHp
-	h.x, h.y, h.dir = X, Y, 1
-	return h
-end
-local function arena(seed: number, h)
-	local room = Room.new("hunt", SCENES.scenes.hunt, Random.new(seed))
-	for i, mob in room.mobs do
-		mob.state, mob.t = "idle", 0
-		mob.a, mob.b = 0, 9000
-		mob.y = h.y
-		mob.x = 6000 + i * 30
-		mob.hp, mob.maxHp = 1e12, 1e12
-	end
-	return room, room.mobs[1], room.mobs[2]
-end
--- 1차 기술의 한 타를 여러 번 쳐서 그 적이 받은 피해의 합(제 타만 — 따라붙는 것은 뺀다)
-local function swing(room, h, foe, id: string, n: number?, opts): number
-	local hit = COMBAT.skills[id].hits[1]
-	local sum = 0
-	for _ = 1, n or 200 do
-		foe.x, foe.state = h.x + 20, "idle"
-		for _, e in room:skillHit(h, hit, h.x, h.y, 1, 1, nil, COMBAT.skills[id].type, id, opts).hits do
-			if e.mob == foe.id and not e.proc then
-				sum += e.dmg
-			end
-		end
-	end
-	return sum
-end
-
--- ---- 1) 자료: 2~4차의 패시브마다 수치가 있고(사출기 강화는 KITUP), 게임에 들어와 있다 ----
-do
-	local up = {}
-	for _, k in COMBAT.kitUp do
-		for _, def in k do
-			up[def.id] = true
-		end
-	end
-	local seen = 0
-	for class, c in CLASSES.classes do
-		for _, t in c.tiers do
-			for _, sk in t.skills do
-				if t.job >= 2 and sk.type == "passive" and not up[sk.id] then
-					seen += 1
-					local def = PASS[sk.id]
-					expect(def ~= nil, "패시브의 수치가 있다 " .. sk.id)
-					if def then
-						eq(def.who, class, "직업 " .. sk.id)
-						eq(def.job, t.job, "차수 " .. sk.id)
-						eq(def.max, sk.max, "마스터 레벨 " .. sk.id)
-						expect(next(def.fx) ~= nil, "효과가 있다 " .. sk.id)
-						expect(Hero.ready(sk.id), "게임에 들어와 있다(포인트가 찍힌다) " .. sk.id)
-						local texts = COMBAT.kitEffects[sk.id]
-						expect(texts ~= nil and #texts == sk.max and #texts[1] > 0, "레벨마다의 효과 글이 있다 " .. sk.id)
-					end
-				end
-			end
-		end
-	end
-	eq(seen, 42, "2~4차의 패시브 42개(2026-11-04 살라맨더의 큰 한 방 셋 → 열기 폭발을 키우는 폭열 · 용광로 심장 · 백열 · 2026-10-31 리퍼 4차 「사신 각성」 · 2026-11-01 리퍼 3차 「깊은 흡수」 → 「넋 베기」 · 「죽음의 가호」(파티 버프) → 「사신의 낫날」)")
-	-- 남은 것은 둘뿐이다
-	local left = {}
-	for class, c in CLASSES.classes do
-		for _, t in c.tiers do
-			for _, sk in t.skills do
-				if not Hero.ready(sk.id) then
-					left[sk.id] = true
-				end
-			end
-		end
-	end
-	local n = 0
-	for _ in left do
-		n += 1
-	end
-	eq(n, 1, "아직 준비 중인 스킬은 용사의 의지 하나(상태 이상이 생길 때를 위해 미리 넣어 둔 것)")
-	expect(left.c_will, "용사의 의지")
-	-- 세기: 레벨 1에서 40% → 마스터 100% · 배우지 않았으면 0 · 남의 직업의 것은 0
-	local h = hero("axion", { ax_mastery = 1 })
-	near(Passives.scale(h, "ax_mastery"), FLOOR, 1e-6, "레벨 1의 세기")
-	h.skills.ax_mastery = 10
-	near(Passives.scale(h, "ax_mastery"), 1, 1e-6, "마스터의 세기")
-	eq(Passives.scale(h, "ax_expert"), 0, "배우지 않았으면 0")
-	h.skills.rv_mastery = 10
-	eq(Passives.scale(h, "rv_mastery"), 0, "남의 직업의 패시브는 듣지 않는다")
-	eq(Passives.atk(hero("axion")), 1, "패시브가 없으면 그대로")
-end
-
--- ---- 2) 공격력 · 최종 피해 · 옛 사냥기: 주는 피해가 그만큼 는다 ----
-do
-	for class, ids in { axion = { "ax_mastery", "ax_expert", "ax_crush" }, riven = { "rv_mastery", "rv_expert", "rv_intent" }, reaper = { "rp_mastery", "rp_expert", "rp_touch" }, mooni = { "mn_mastery", "mn_expert", "mn_astral" }, salamander = { "sl_mastery", "sl_expert", "sl_reign" } } do
-		local mastery, expert, final = PASS[ids[1]].fx, PASS[ids[2]].fx, PASS[ids[3]].fx
-		-- 숙련 · 달인 = 최종 피해 +(예전의 숙련도 — 사용자 2026-10-08) · 공격력 +
-		near(Passives.atk(hero(class, { [ids[1]] = 10 })), (1 + mastery.atk) * (1 + mastery.final), 1e-6, "숙련: 최종 피해 + · 공격력 + " .. class)
-		near(Passives.atk(hero(class, { [ids[1]] = 1 })), (1 + mastery.atk * FLOOR) * (1 + mastery.final * FLOOR), 1e-6, "숙련 레벨 1: 그 40% " .. class)
-		near(Passives.atk(hero(class, { [ids[1]] = 10, [ids[2]] = 10, [ids[3]] = 10 })), (1 + mastery.atk + expert.atk) * (1 + mastery.final + expert.final + final.final), 1e-6, "숙련 + 달인 + 4차의 최종 피해 " .. class)
-		expect(expert.critMul > 0, "달인: 치명타 피해 + " .. class)
-		-- 옛 사냥기의 피해 +
-		local h = hero(class, { [ids[3]] = 10 })
-		local foe = { x = h.x + 10, hp = 50, maxHp = 100 }
-		for _, sid in final.skills do
-			expect(COMBAT.cast[sid] ~= nil, "피해를 올려 주는 스킬이 게임에 있다 " .. sid)
-			near(Passives.vs(h, foe, { skill = sid, now = 0 }), 1 + final.boost, 1e-6, "옛 사냥기의 피해 + " .. sid)
-		end
-		eq(Passives.vs(h, foe, { skill = "nope", now = 0 }), 1, "다른 스킬에는 붙지 않는다 " .. class)
-	end
-	-- 방에서: 숙련을 마스터하면 1차 기술의 피해가 그만큼 는다
-	local plain = hero("mooni")
-	local skilled = hero("mooni", { mn_expert = 10 })
-	local room, foe = arena(51, plain)
-	near(swing(room, skilled, foe, "mn_thrust") / swing(room, plain, foe, "mn_thrust"), (1 + PASS.mn_expert.fx.atk) * (1 + PASS.mn_expert.fx.final), 0.02, "대검 달인: 달빛 찌르기의 피해 x1.04 x1.04")
-	-- 2~4차의 스킬에도 듣는다(옛 사냥기 +30% x 최종 피해 +10%)
-	local function cast(skills): number
-		local h = hero("axion", skills)
-		local dry, _ = Caster.makeDry(X + 14, Y)
-		local c = Caster.new(dry)
-		c.dry = true
-		for _ = 1, 10 do
-			h.x, h.dir = X, 1
-			c:dryCast(h, "ax_crescent", 0, function()
-				dry.time += SUB
-				c:sub(SUB)
-			end)
-		end
-		for _ = 1, 120 do
-			dry.time += SUB
-			c:sub(SUB)
-		end
-		local sum = 0
-		for _, e in c:actor(h).out.hits do
-			sum += e.dmg
-		end
-		return sum
-	end
-	local crush = PASS.ax_crush.fx
-	near(cast({ ax_crescent = 20, ax_crush = 10 }) / cast({ ax_crescent = 20 }), (1 + crush.final) * (1 + crush.boost), 0.04, "분쇄: 초승달 가르기의 피해 x1.1 x1.3")
-end
-
--- ---- 3) 그 적에게만 붙는 것: 넘어진 적 · 체력이 많은/적은 적 · 먼 거리 · 모은 단계 · 이어 맞히기 ----
-do
-	-- 도끼 숙련: 넘어졌거나 묶인 적에게 +20%
-	local a = hero("axion", { ax_mastery = 10 })
-	local m = { x = a.x + 10, hp = 50, maxHp = 100, stun = 0, bind = 0 }
-	eq(Passives.vs(a, m, { now = 0 }), 1, "멀쩡한 적에게는 붙지 않는다")
-	m.stun = 1
-	near(Passives.vs(a, m, { now = 0 }), 1 + PASS.ax_mastery.fx.stunned, 1e-6, "넘어진 적에게 +20%")
-	m.stun, m.bind = 0, 5
-	near(Passives.vs(a, m, { now = 0 }), 1 + PASS.ax_mastery.fx.stunned, 1e-6, "묶인 적에게도")
-	-- 무게 싣기: 체력이 70% 넘게 남은 적에게 +15% · 모은 단계마다 +5%
-	local w = hero("axion", { ax_weight = 10 })
-	local fx = PASS.ax_weight.fx
-	local full = { x = w.x + 10, hp = 100, maxHp = 100 }
-	near(Passives.vs(w, full, { now = 0 }), 1 + fx.healthy, 1e-6, "체력이 많이 남은 적에게 +15%")
-	full.hp = 60
-	eq(Passives.vs(w, full, { now = 0 }), 1, "70% 아래면 붙지 않는다")
-	near(Passives.vs(w, full, { now = 0, charge = 2 }), 1 + fx.perCharge * 2, 1e-6, "모은 단계마다 +5%")
-	-- 죽음의 손길: 체력이 30% 아래인 적에게 +20%
-	local r = hero("reaper", { rp_touch = 10 })
-	local low = { x = r.x + 10, hp = 20, maxHp = 100 }
-	near(Passives.vs(r, low, { now = 0 }), 1 + PASS.rp_touch.fx.low, 1e-6, "체력이 30% 아래인 적에게 +20%")
-	low.hp = 40
-	eq(Passives.vs(r, low, { now = 0 }), 1, "30% 넘으면 붙지 않는다")
-	-- 대검 숙련: 40도트보다 멀리서 맞히면 +15%
-	local mo = hero("mooni", { mn_mastery = 10 })
-	local farM = { x = mo.x + 60, hp = 50, maxHp = 100 }
-	near(Passives.vs(mo, farM, { now = 0 }), 1 + PASS.mn_mastery.fx.far, 1e-6, "대검 끝에 맞으면 +15%")
-	farM.x = mo.x + 20
-	eq(Passives.vs(mo, farM, { now = 0 }), 1, "가까이에서는 붙지 않는다")
-	-- 수확의 계약(2026-10-31 — 그 전: 피의 계약 · 잃은 체력만큼 공격력 + · 사용자 "체력적으면 공증은 빼"): 체력과 상관없이 공격력은 그대로 · 사신 게이지가 더 빨리 찬다
-	local p = hero("reaper", { rp_pact = 10, rp_soul = 10 })
-	p.hp = 1
-	eq(Passives.atk(p), 1, "체력이 적어도 공격력은 그대로")
-	local q = hero("reaper", { rp_soul = 10 })
-	Kit.gainGauge(p, "hit")
-	Kit.gainGauge(q, "hit")
-	near(p.kit.gauge / q.kit.gauge, 1 + PASS.rp_pact.fx.gauge, 1e-6, "수확의 계약: 게이지 +20%")
-	-- 주먹 숙련: 2초 안에 이어 맞힐 때마다 +4%(세 번까지) · 몰아붙이기: 같은 적을 이어 때릴 때마다 +3%(다섯 번까지)
-	local s = hero("salamander", { sl_mastery = 10, sl_press = 10 })
-	local sf, pf = PASS.sl_mastery.fx, PASS.sl_press.fx
-	local one, two = { x = s.x + 10, hp = 50, maxHp = 100 }, { x = s.x + 12, hp = 50, maxHp = 100 }
-	eq(Passives.vs(s, one, { now = 0 }), 1, "처음에는 겹친 것이 없다")
-	Passives.onHit(s, one, 0)
-	near(Passives.vs(s, one, { now = 0.1 }), (1 + sf.streak) * (1 + pf.press), 1e-6, "한 번 맞힌 뒤")
-	for i = 1, 6 do
-		Passives.onHit(s, one, i * 0.2)
-	end
-	near(Passives.vs(s, one, { now = 1.3 }), (1 + sf.streak * sf.streakMax) * (1 + pf.press * pf.pressMax), 1e-6, "끝까지 겹쳤다(세 번 · 다섯 번)")
-	near(Passives.vs(s, two, { now = 1.3 }), 1 + sf.streak * sf.streakMax, 1e-6, "다른 적에게는 이어 맞힌 것만")
-	Passives.onHit(s, two, 1.4)
-	near(Passives.vs(s, one, { now = 1.5 }), 1 + sf.streak * sf.streakMax, 1e-6, "다른 적을 때리면 그 적의 것은 풀린다")
-	eq(Passives.vs(s, one, { now = 9 }), 1, "쉬면 모두 풀린다")
-	-- 방에서: 주먹을 이어 맞히면 피해가 오른다
-	local fresh = hero("salamander", { sl_mastery = 10 })
-	local room, foe = arena(52, fresh)
-	local hit = COMBAT.skills.sl_punch.hits[1]
-	local first, later = 0, 0
-	for round = 1, 60 do
-		fresh.pass.streak, fresh.pass.streakAt = 0, -1e9
-		for i = 1, 5 do
-			foe.x, foe.state = fresh.x + 20, "idle"
-			room.time += 0.3
-			local d = room:skillHit(fresh, hit, fresh.x, fresh.y, 1, 1, nil, "boss", "sl_punch").hits[1].dmg
-			if i == 1 then
-				first += d
-			elseif i == 5 then
-				later += d
-			end
-		end
-	end
-	near(later / first, (1 + sf.atk + 0) / (1 + sf.atk) * (1 + sf.streak * 3), 0.03, "다섯 번째 주먹은 첫 주먹보다 12% 세다")
-end
-
--- ---- 4) 받는 피해: 굳센 자세 · 달궈진 몸 · 흘리기 · 재점화 ----
-do
-	local a = hero("axion", { ax_stance = 10 })
-	local fx = PASS.ax_stance.fx
-	near(Passives.cut(a, false), 1 - fx.cut, 1e-6, "굳센 자세: 받는 피해 -8%")
-	near(Passives.cut(a, true), 1 - fx.cutCast, 1e-6, "기술을 쓰는 동안에는 -20%")
-	local s = hero("salamander", { sl_tough = 5, sl_heat = 10 }) -- (달궈진 몸 마스터 10 → 5 — 2026-10-25)
-	eq(Passives.cut(s, false), 1, "달아오르지 않았으면 그대로")
-	s.kit.heat = 80
-	near(Passives.cut(s, false), 1 - PASS.sl_tough.fx.cutHot, 1e-6, "달궈진 몸: 달아오름 동안 -20%")
-	-- 방에서: 기술을 쓰는 동안 덜 아프다
-	local room, mob = arena(53, a)
-	mob.lv = 130 -- 센 졸개로 잰다(약한 졸개의 한 방은 숫자가 작아 반올림에 묻힌다)
-	local function taken(acting: boolean): number
-		local sum = 0
-		for _ = 1, 50 do
-			a.hp, a.invuln = a.maxHp, 0
-			a.actUntil = if acting then room.time + 5 else nil
-			local events = {}
-			room:hurtHero(events, a, mob, 1)
-			sum += events[1].dmg
-		end
-		return sum
-	end
-	local base = taken(false)
-	near(taken(true) / base, (1 - fx.cutCast) / (1 - fx.cut), 0.02, "기술을 쓰는 동안에는 더 줄어든다")
-	near(base / (function()
-		local plain = hero("axion")
-		local sum = 0
-		for _ = 1, 50 do
-			plain.hp, plain.invuln = plain.maxHp, 0
-			local events = {}
-			room:hurtHero(events, plain, mob, 1)
-			sum += events[1].dmg
-		end
-		return sum
-	end)(), 1 - fx.cut, 0.02, "굳센 자세가 없을 때보다 8% 덜 아프다")
-	-- 흘리기: 회피 +10%p · 피하면 다음 베기가 반드시 치명타
-	local r = hero("riven", { rv_feint = 10, rv_mark = 10 })
-	near(Passives.dodge(r), PASS.rv_feint.fx.dodge / 100, 1e-6, "흘리기: 회피 +10%p")
-	local _, _, sure = Passives.crit(r)
-	eq(sure, false, "피하기 전")
-	Passives.dodged(r)
-	_, _, sure = Passives.crit(r)
-	expect(sure, "피하면 다음 베기가 반드시 치명타")
-	local room2, foe2 = arena(54, r)
-	foe2.x = r.x + 14
-	local out = room2:skillHit(r, COMBAT.skills.rv_double.hits[1], r.x, r.y, 1, 1, nil, "boss", "rv_double")
-	expect(out.hits[1].crit, "표식이 없어도 치명타가 난다")
-	_, _, sure = Passives.crit(r)
-	eq(sure, false, "한 번 쓰면 사라진다")
-	local dodges = 0
-	for _ = 1, 4000 do
-		r.hp, r.invuln = r.maxHp, 0
-		local events = {}
-		room2:hurtHero(events, r, foe2, 1)
-		if events[1] and events[1].type == "dodge" then
-			dodges += 1
-		end
-	end
-	near(dodges / 4000, 0.1, 0.2, "열 번에 한 번쯤 피한다")
-	-- 재점화: 쓰러질 피해를 받으면 열기를 모두 태워 최대 체력의 30%로 버틴다(300초에 한 번)
-	local k = hero("salamander", { sl_rekindle = 10, sl_heat = 10 })
-	local room3, mob3 = arena(55, k)
-	k.kit.heat, k.hp, k.invuln = 70, 1, 0
-	local events = {}
-	room3:hurtHero(events, k, mob3, 1000)
-	expect(k.alive, "재점화: 쓰러질 피해를 버틴다")
-	near(k.hp, math.floor(k.maxHp * PASS.sl_rekindle.fx.rekindle + 0.5), 1e-6, "최대 체력의 30%로")
-	eq(k.kit.heat, 0, "열기를 모두 태웠다")
-	-- 버틴 뒤 무적(2026-11-10 사용자 "살라맨더 재점화 하고 바로죽는게 문제야 1초라도 무적이 들어가야해"): guard초(1.5) — 그동안 맞아도 그대로
-	expect((PASS.sl_rekindle.fx.guard or 0) >= 1, "재점화 뒤 무적 1초 넘게")
-	near(k.invuln, PASS.sl_rekindle.fx.guard, 1e-6, "버틴 뒤 무적 = guard초")
-	local hpKept = k.hp
-	room3:hurtHero({}, k, mob3, 1000)
-	expect(k.alive and k.hp == hpKept, "무적인 동안 맞아도 그대로(바로 쓰러지지 않는다)")
-	k.invuln = 0
-	local told = nil
-	for _, e in events do
-		if e.type == "rekindle" then
-			told = e
-		end
-	end
-	expect(told ~= nil and told.hero == k.id and told.x == k.x and told.y == k.y, "재점화: 방에 알린다(그 자리 — 화면이 분홍 불기둥을 띄운다 · 2026-11-03)")
-	k.hp, k.invuln = 1, 0
-	room3:hurtHero({}, k, mob3, 1000)
-	eq(k.alive, false, "300초 안에는 다시 버티지 못한다")
-	local again = hero("salamander", { sl_rekindle = 10 })
-	again.hp, again.invuln = 1, 0
-	room3.time += 400
-	room3:hurtHero({}, again, mob3, 1000)
-	expect(again.alive, "다른 사람은 제 것으로 버틴다")
-end
-
--- ---- 5) 리븐: 표식 치명타(확률 · 피해) · 깊은 표식(셋까지) · 표식 공명(전에는 스미는 독) · 쌍영 ----
-do
-	-- 치명타(사용자 2026-10-08: "치명타 확률과 치명타 터지는건 만들겁니다"): 모든 직업의 기술 타가 기본 5%로, 1.5배
-	local core = COMBAT.kit.riven.core
-	local BASE, MUL = 5, 1.5
-	eq(COMBAT.rules.critChance, 0, "이 파일은 치명타를 꺼 두고 잰다(여기서만 켠다)")
-	COMBAT.rules.critChance = BASE
-	eq(COMBAT.rules.critMul, MUL, "치명타의 피해 = 1.5배")
-	local chance, mul, sure = Passives.crit(hero("axion"), false)
-	eq(chance, BASE, "기본 치명타 확률 5%")
-	eq(mul, MUL, "기본 치명타 피해 1.5배")
-	eq(sure, false, "반드시 치명타는 흘리기뿐")
-	chance, mul = Passives.crit(hero("axion", { ax_expert = 10 }), false)
-	near(mul, MUL + PASS.ax_expert.fx.critMul, 1e-6, "도끼 달인: 치명타 피해 +20%p")
-	chance = Passives.crit(hero("riven", { rv_mastery = 10 }), false)
-	near(chance, BASE + PASS.rv_mastery.fx.crit, 1e-6, "창 숙련: 치명타 확률 +10%p(표식이 없어도)")
-	chance, mul = Passives.crit(hero("riven", { rv_mark = 10, rv_back = 10 }), true)
-	near(chance, BASE + core.crit, 1e-6, "표식이 있는 적에게 치명타 확률 +30%p")
-	eq(mul, MUL, "그림자 일격(2026-10-30 — 전에는 급소): 순간이동하지 않았으면 치명타 피해 그대로")
-	-- 그림자 일격: 순간이동한 뒤 linkTime초(caster g.teleport가 h.pass.link에 적는다) 동안 치명타 피해 +
-	local linked = hero("riven", { rv_mark = 10, rv_back = 10 })
-	linked.pass.link = 10 + PASS.rv_back.fx.linkTime
-	chance, mul = Passives.crit(linked, false, 10)
-	near(mul, MUL + PASS.rv_back.fx.linkCritMul, 1e-6, "그림자 일격: 순간이동한 뒤 1초 안이면 치명타 피해 +30%p(표식이 없어도)")
-	chance, mul = Passives.crit(linked, false, 10 + PASS.rv_back.fx.linkTime + 0.01)
-	eq(mul, MUL, "그림자 일격: 1초가 지나면 그대로")
-	chance, mul = Passives.crit(hero("riven", { rv_mark = 10, rv_back = 10 }), false)
-	eq(chance, BASE, "표식이 없으면 기본 확률")
-	eq(mul, MUL, "그림자 일격은 연계(순간이동한 뒤)에만")
-	chance = Passives.crit(hero("axion", { rv_mastery = 10 }), false)
-	eq(chance, BASE, "남의 직업의 패시브는 듣지 않는다")
-	-- 방에서: 치명타가 그 확률로 터지고 그 배수로 들어간다(marked = 표식을 달아 두고 친다)
-	--  타수 나누기(2026-10-14)부터 크리티컬은 줄마다 따로 굴린다 — 줄(숫자 하나)마다 센다(사용자: "모든타수가 별개로 크리티컬 확률이 적용되는겁니다")
-	local function crits(class: string, id: string, skills, marked: boolean): (number, number)
-		local h = hero(class, skills)
-		local room, foe = arena(56, h)
-		local hit = COMBAT.skills[id].hits[1]
-		local n, sumCrit, sumPlain, plain, all = 0, 0, 0, 0, 0
-		for _ = 1, 2000 do
-			foe.x, foe.state = h.x + 20, "idle"
-			foe.marks = if marked then { [h.id] = room.time + 5 } else nil
-			local e = room:skillHit(h, hit, h.x, h.y, 1, 1, nil, COMBAT.skills[id].type, id).hits[1]
-			local lines = e.lines or { e.dmg }
-			for i, d in lines do
-				all += 1
-				local crit = if e.crits then e.crits[i] == true else e.crit == true
-				if crit then
+		for day = 0, 20 do
+			local h = { level = 150, quests = book, daily = {} }
+			local st = Daily.sync(h, "tower", day * 86400 + 3600 * 12)
+			for _, t in (st and st.tasks) or {} do
+				if lake[t.mob] then
 					n += 1
-					sumCrit += d
-					expect(e.big and e.crit, "크리티컬이 든 타는 센 타 · crit으로 온다(화면은 크리티컬인 줄만 밝은 색)")
-				else
-					plain += 1
-					sumPlain += d
 				end
-			end
-		end
-		return n / all, (sumCrit / math.max(1, n)) / (sumPlain / math.max(1, plain))
-	end
-	local rateA, mulA = crits("axion", "ax_combo", { ax_combo = 20 }, false)
-	near(rateA, BASE / 100, 0.25, "액시온: 치명타 5%쯤")
-	near(mulA, MUL, 0.03, "치명타 = 1.5배")
-	local rateE, mulE = crits("mooni", "mn_thrust", { mn_thrust = 20, mn_expert = 10 }, false)
-	near(rateE, BASE / 100, 0.25, "무니: 치명타 5%쯤")
-	near(mulE, MUL + PASS.mn_expert.fx.critMul, 0.03, "대검 달인: 치명타 = 1.7배")
-	local rate0, mul0 = crits("riven", "rv_double", { rv_mark = 10, rv_double = 20 }, true)
-	local rate1, mul1 = crits("riven", "rv_double", { rv_mark = 10, rv_double = 20, rv_mastery = 10, rv_back = 10 }, true)
-	near(rate0, (BASE + core.crit) / 100, 0.08, "표식이 있는 적에게 35%")
-	near(rate1, (BASE + core.crit + PASS.rv_mastery.fx.crit) / 100, 0.08, "창 숙련까지 45%")
-	near(mul0, MUL, 0.03, "치명타 = 1.5배")
-	near(mul1, MUL, 0.03, "순간이동하지 않은 1차 보스기의 치명타 = 1.5배(그림자 일격은 연계에만 — 2026-10-30)")
-	-- 2~4차의 스킬도 같은 확률로 터진다
-	do
-		local h = hero("reaper", { rp_judge = 20 })
-		local dry = Caster.makeDry(X + 14, Y)
-		local c = Caster.new(dry)
-		c.dry = true
-		for _ = 1, 400 do
-			c:dryCast(h, "rp_judge", 0, function()
-				dry.time += SUB
-				c:sub(SUB)
-			end)
-		end
-		for _ = 1, 60 do
-			dry.time += SUB
-			c:sub(SUB)
-		end
-		local n, total = 0, 0
-		for _, e in c:actor(h).out.hits do
-			total += 1
-			if e.crit then
-				n += 1
-			end
-		end
-		eq(total, 1200, "단죄 400번 = 1200타")
-		near(n / total, BASE / 100, 0.35, "2~4차의 스킬도 치명타 5%쯤")
-	end
-	COMBAT.rules.critChance = 0
-	-- 깊은 표식: 셋까지 겹친다
-	local h = hero("riven", { rv_mark = 10, rv_double = 20 })
-	local room, foe = arena(57, h)
-	local function mark(): number
-		local out = { hits = { { mob = foe.id } } }
-		room:mark(h, foe, out)
-		return out.hits[1].markN
-	end
-	eq(mark(), 1, "표식 하나")
-	eq(mark(), 1, "깊은 표식을 배우지 않으면 겹치지 않는다")
-	h.skills.rv_mark2 = 10
-	eq(mark(), 2, "깊은 표식: 둘")
-	eq(mark(), 3, "셋")
-	eq(mark(), 3, "셋까지")
-	eq(room:marksOf(h, foe), 3, "그 졸개의 표식 셋")
-	room.time += 20
-	eq(room:marksOf(h, foe), 0, "시간이 지나면 사라진다")
-	eq(mark(), 1, "다시 하나부터")
-	-- 2~4차의 스킬이 표식의 수를 읽는다: 암살의 마무리는 표식 수만큼 세다
-	local function finisher(n: number): number
-		local v = hero("riven", { rv_kill = 30, rv_mark = 10, rv_mark2 = 10 })
-		local dry, dummy = Caster.makeDry(X + 14, Y)
-		local c = Caster.new(dry)
-		c.dry = true
-		local a = c:actor(v)
-		local sum = 0
-		for _ = 1, 30 do
-			v.x, v.dir = X, 1
-			dummy.marks, dummy.markN = nil, nil
-			a.out.hits = {}
-			-- 마무리 직전에 표식을 n개로 맞춰 둔다
-			c:begin(v, "rv_kill", 1, nil)
-			for _ = 1, 40 do
-				dry.time += SUB
-				c:sub(SUB)
-			end
-			dummy.marks = if n > 0 then { [v.id] = dry.time + 5 } else nil
-			dummy.markN = if n > 0 then { [v.id] = n } else nil
-			a.out.hits = {}
-			expect(c:begin(v, "rv_kill", 2, nil), "마무리")
-			for _ = 1, 60 do
-				dry.time += SUB
-				c:sub(SUB)
-			end
-			for _, e in a.out.hits do
-				if not e.crit then
-					sum += e.dmg
-				else
-					sum += e.dmg / COMBAT.rules.critMul
-				end
-			end
-			eq(room ~= nil and (dummy.marks == nil or dummy.marks[v.id] == nil), true, "마무리가 표식을 태웠다")
-		end
-		return sum
-	end
-	-- (2026-11-26 표식 다섯: 표식 하나의 세기 per(0.8) — 셋이면 18 → 18 + 3 x 0.8 x 8 = 37.2 · combat.generated kit.riven.core)
-	local RVC = req("ReplicatedStorage/shared/lune/data/combat.generated").kit.riven.core
-	near(finisher(3) / finisher(0), (18 + 3 * RVC.per * 8) / 18, 0.06, "암살의 마무리: 표식 셋이면 18 → 37.2(표식 하나 0.8)")
-	-- 다섯이면 그 전(셋 = 18 + 24 = 42)보다 세다: 18 + 5 x 0.8 x 1.25 x 8 = 58
-	local f0, f5 = finisher(0), finisher(5)
-	near(f5 / f0, (18 + 5 * RVC.per * RVC.five * 8) / 18, 0.06, "암살의 마무리: 표식 다섯이면 18 → 58")
-	expect(f5 / f0 > (18 + 3 * 8) / 18, "표식 다섯은 그 전의 셋(42)보다 세다")
-	-- (스미는 독 — 표식이 있는 적에게 초마다 독 — 은 2026-10-30 리븐 리마스터에서 「표식 공명」이 되었다: 독은 없다 · 공명은 묶음 kits/riven.luau의 burst — 시험 111)
-	expect(PASS.rv_venom.fx.venom == nil and PASS.rv_venom.fx.reson > 0 and PASS.rv_venom.fx.resonShare > 0, "표식 공명: 독이 아니라 둘레의 표식이 함께 터진다")
-	do
-		local v = hero("riven", { rv_mark = 10, rv_venom = 10, rv_mark2 = 10 })
-		local room2, foe2 = arena(58, v)
-		foe2.marks, foe2.markN = { [v.id] = room2.time + 99 }, { [v.id] = 3 }
-		local quiet = 0
-		for _ = 1, 60 do
-			for _, e in room2:step({ [v.id] = v }, 0.05) do
-				if e.type == "kit" then
-					quiet += 1
-				end
-			end
-			foe2.state = "idle"
-		end
-		eq(quiet, 0, "표식이 있어도 독은 들지 않는다")
-	end
-	-- 쌍영: 둘째 분신 — 분신의 몫이 1.5배
-	local c1 = hero("riven", { rv_clone = 15 })
-	local c2 = hero("riven", { rv_clone = 15, rv_clone2 = 10 })
-	Buffs.cast(c1, "rv_clone", 0)
-	Buffs.cast(c2, "rv_clone", 0)
-	local s1, s2 = Buffs.echo(c1), Buffs.echo(c2)
-	near(s2 / s1, 1 + PASS.rv_clone2.fx.clones, 1e-6, "쌍영: 따라 베는 몫이 1.5배")
-end
-
--- ---- 6) 액시온: 깊은 호흡(3단계) · 충격파 · 넘치는 힘 ----
-do
-	local a = hero("axion", { ax_charge = 10 })
-	eq(Kit.chargeLevels(a), 2, "힘 모으기 2단계")
-	local lv = Kit.charge(a, "ax_slam", 5)
-	eq(lv, 2, "오래 눌러도 2단계")
-	a.skills.ax_charge2 = 10
-	eq(Kit.chargeLevels(a), 3, "깊은 호흡: 3단계")
-	lv = Kit.charge(a, "ax_slam", 5)
-	eq(lv, 3, "3단계까지 모인다")
-	near(Kit.chargeTime(a, "ax_slam"), COMBAT.kit.axion.core.per.ax_slam * 3, 1e-6, "끝까지 모으는 시간도 는다")
-	local _, levels = Caster.chargeOf(a, {})
-	eq(levels, 3, "2~4차의 모으는 스킬도 3단계")
-	-- 넘치는 힘: 끝까지 모은 강타를 맞히면 3초 동안 다음 강타가 2단계에서 시작
-	local s = hero("axion", { ax_charge = 10, ax_charge3 = 10, ax_slam = 20 })
-	local room, foe = arena(59, s)
-	foe.x = s.x + 20
-	local level, mul, reach = Kit.charge(s, "ax_slam", 5)
-	eq(level, 2, "끝까지 모았다")
-	room:skillHit(s, COMBAT.skills.ax_slam.hits[1], s.x, s.y, 1, 1, nil, "mob", "ax_slam", { mul = mul, reach = reach, level = level })
-	near(s.pass.surge, room.time + PASS.ax_charge3.fx.surge, 1e-6, "넘치는 힘이 켜졌다(3초)")
-	local half = hero("axion", { ax_charge = 10, ax_charge3 = 10, ax_slam = 20 })
-	room:skillHit(half, COMBAT.skills.ax_slam.hits[1], half.x, half.y, 1, 1, nil, "mob", "ax_slam", { mul = 1.5, reach = 10, level = 1 })
-	expect(half.pass.surge < room.time, "끝까지 모으지 않은 강타로는 켜지지 않는다")
-	local m2, r2 = Kit.chargeAt(s, 2, "ax_slam")
-	near(m2, mul, 1e-6, "그 단계의 피해 배수")
-	near(r2, reach, 1e-6, "그 단계의 더 닿는 거리")
-end
-
--- ---- 7) 리퍼: 낫 숙련 · 사신의 그릇 · 사신 각성(사신화의 시간 · 다시 쓰기 없음) · 깊은 흡수 · 망령 군단 ----
-do
-	local r = hero("reaper", { rp_mastery = 10, rp_soul = 10 })
-	near(Passives.reach(r), 1 + PASS.rp_mastery.fx.reach, 1e-6, "낫 숙련: 닿는 거리 +10%")
-	local FORM = COMBAT.kit.reaper.core.form
-	r.job = 4
-	near(Kit.formTime(r), FORM.dur[4], 1e-6, "사신화 4차 = " .. FORM.dur[4] .. "초")
-	r.skills.rp_soul2 = 10
-	near(Kit.formTime(r), FORM.dur[4] + PASS.rp_soul2.fx.formTime, 1e-6, "사신의 그릇: +3초")
-	r.skills.rp_awaken = 15
-	near(Kit.formTime(r), FORM.dur[4] + PASS.rp_soul2.fx.formTime + PASS.rp_awaken.fx.formTime, 1e-6, "사신 각성: +5초")
-	expect(not Kit.noCd(r, "attack"), "사신화가 아니면 다시 쓰기가 있다")
-	req("ReplicatedStorage/shared/lune/sim/buffs").give(r, "rp_form", 1, r.x, r.y)
-	expect(Kit.noCd(r, "attack") and Kit.noCd(r, "mob"), "사신 각성: 사신화 동안 공격기 · 사냥기의 다시 쓰기가 없다(광역 난사 — 어디서나 2026-11-10)")
-	expect(Kit.noCd(r, "attack"), "보스 방에서도 다시 쓰기가 없다(2026-11-10 — 11-09의 「사냥터에서만」을 거뒀다)")
-	expect(not Kit.noCd(r, "nuke") and not Kit.noCd(r, "bind"), "큰 기술 · 바인드는 그대로")
-	r.skills.rp_awaken = nil
-	expect(not Kit.noCd(r, "attack"), "사신 각성이 없으면 다시 쓰기가 있다")
-	-- 닿는 거리: 보통은 닿지 않는 자리의 적이 맞는다
-	local plain = hero("reaper", { rp_double = 20 })
-	local long = hero("reaper", { rp_double = 20, rp_mastery = 10 })
-	local room, foe = arena(60, plain)
-	local hit = COMBAT.skills.rp_double.hits[1]
-	foe.x = plain.x + hit.box[2] + 9
-	eq(#room:skillHit(plain, hit, plain.x, plain.y, 1, 1, nil, "mob", "rp_double").hits, 0, "보통 때는 닿지 않는 거리")
-	foe.state = "idle"
-	eq(#room:skillHit(long, hit, long.x, long.y, 1, 1, nil, "mob", "rp_double").hits, 1, "낫 숙련을 배우면 닿는다")
-	-- 깊은 흡수: 되찾는 체력 + · 사신화 중이면 그 배(2026-10-31 — 생기 흡수는 쓰러뜨릴 때: 한 대에 쓰러지는 적으로 잰다)
-	local function drained(skills, formed: boolean): number
-		local h = hero("reaper", skills)
-		if formed then
-			req("ReplicatedStorage/shared/lune/sim/buffs").give(h, "rp_form", 1, h.x, h.y)
-		end
-		h.hp = 1
-		local rm, f = arena(61, h)
-		f.x = h.x + 20
-		f.hp = 1
-		local out = rm:skillHit(h, hit, h.x, h.y, 1, 1, nil, "mob", "rp_double")
-		return out.heal or 0
-	end
-	local base = drained({ rp_double = 20, rp_drain = 10 }, false)
-	expect(base > 0, "생기 흡수")
-	near(drained({ rp_double = 20, rp_drain = 10, rp_soul = 10 }, true) / base, 1, 0.01, "사신화 중이어도 같다(깊은 흡수를 뺐다 — 2026-11-01)")
-	expect(PASS.rp_drain2 == nil, "깊은 흡수는 없다(딜 패시브 「넋 베기」가 되었다)")
-	-- 사신의 낫날(3차 — 2026-11-01): 사신화 동안만 최종 데미지 +
-	local e = hero("reaper", { rp_soul = 10, rp_edge = 10 })
-	local e0 = Passives.atk(e)
-	req("ReplicatedStorage/shared/lune/sim/buffs").give(e, "rp_form", 1, e.x, e.y)
-	near(Passives.atk(e) / e0, 1 + PASS.rp_edge.fx.formFinal, 1e-6, "사신의 낫날: 사신화 동안 최종 데미지 +" .. PASS.rp_edge.fx.formFinal * 100 .. "%(2026-11-09 +25% → +10%)")
-	-- 넋 베기(3차 — 2026-11-01): 크리티컬 확률 · 크리티컬 데미지 +
-	local c0, m0 = Passives.crit(hero("reaper", {}))
-	local c1, m1 = Passives.crit(hero("reaper", { rp_cleave = 10 }))
-	near(c1 - c0, PASS.rp_cleave.fx.crit, 1e-6, "넋 베기: 크리티컬 확률 +10%")
-	near(m1 - m0, PASS.rp_cleave.fx.critMul, 1e-6, "넋 베기: 크리티컬 데미지 +15%")
-	-- 망령 군단: 망령을 셋까지 부린다
-	local g = hero("reaper", { rp_ghost = 15, rp_soul = 10 })
-	local room2 = arena(62, g)
-	local function ghosts(): number
-		local n = 0
-		for _, p in room2.placed or {} do
-			if p.owner == g and p.skill == "rp_ghost" then
-				n += 1
 			end
 		end
 		return n
 	end
-	for _ = 1, 3 do
-		room2:place(g, "rp_ghost", 1, { hits = {}, kills = {} })
+	eq(lakeTasks({}), 0, "Lv.150 · 4편을 끝내지 않음: 스무하루 동안 호수의 의뢰가 하나도 없다")
+	local done = {}
+	for _, def in D.list do
+		if def.region == "r4" or def.region == "r1" or def.region == "r2" or def.region == "r3" then
+			done[def.id] = { done = true, c = {} }
+		end
 	end
-	eq(ghosts(), 1, "망령은 하나만 둔다")
-	g.skills.rp_ghost2 = 10
-	for _ = 1, 4 do
-		room2:place(g, "rp_ghost", 1, { hits = {}, kills = {} })
+	done.r4m9 = { done = true, c = {} }
+	if CLOSED then
+		eq(lakeTasks(done), 0, "닫힌 지역: 4편을 끝내도 호수의 의뢰가 나오지 않는다")
+	else
+		expect(lakeTasks(done) > 0, "Lv.150 · 4편을 끝냄: 호수의 의뢰가 나온다")
 	end
-	eq(ghosts(), 3, "망령 군단: 셋까지")
 end
 
--- ---- 8) 무니: 차오르는 달(월광 일격 +) · 달빛 칼날 · 수호령 각성(2026-11-20 — 수정 군락(땅의 수정 넷)은 차오르는 달이 되었다) ----
+-- ⑦ 닫힌 지역(2026-11-10 사용자 "일단 신지역은 아직 막아둬"): 별고래는 관리자만 태운다 · 돌아오는 별고래는 열려 있다 · 월드맵의 탭과 만월성의 출구에 없다 · 제5편을 받지 못한다
+if CLOSED then
+	local Voyage = req("ReplicatedStorage/shared/lune/sim/voyage")
+	local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
+	local WMU = req("ReplicatedStorage/shared/lune/ui/worldmap")
+	local out = Voyage.route("r4ch", "whalekeeper")
+	local home = Voyage.route("r5t", "whalekeeper")
+	local book = { r4m9 = { done = true, c = {} } }
+	expect(out ~= nil and typeof(out.closed) == "string" and out.closed ~= "", "가는 별고래: 닫혔다(시몬의 말이 있다)")
+	expect(not Voyage.open(book, out), "「봉인의 문」을 끝내도 태우지 않는다")
+	expect(Voyage.open(book, out, true), "관리자는 탄다(시험)")
+	expect(home ~= nil and Voyage.open({}, home) and not home.closed, "돌아오는 별고래는 열려 있다(물별 마을에 있는 관리자)")
+	for _, rid in WMU.arted() do
+		expect(rid ~= "r5", "월드맵의 탭에 윤슬 호수가 없다")
+	end
+	for _, ex in WMU.exits("r4") do
+		expect(ex.to ~= "r5", "만월성의 지도에 윤슬 호수로 가는 출구가 없다")
+	end
+	eq(Quests.state(book, 150, "r5m1"), "locked", "4편을 끝낸 Lv.150: 제5편 첫 메인을 받지 못한다")
+end
+
+-- 2026-11-12(사용자 "메인퀘 초승달마을에서 안받아지는데"): 제5편의 첫 메인은 초승달 마을의 촌장(보름 영감 — 「봉인의 문」을 돌려받은 사람)이 준다.
+--  「주민은 제 지역의 퀘스트만」(Quests.givesIn)에 걸려 받을 수 없었다 → 지역이 넘어가는 메인(앞 메인이 다른 지역)은 주는 사람이 선 곳이면 어디서든
 do
-	local m = hero("mooni", { mn_reson = 10 })
-	local room, foe = arena(63, m)
-	local CORE = COMBAT.kit.mooni.core
-	m.kit.phase = CORE.need - 1
-	local plain = Kit.empower(m, "boss")
-	near(plain, 1 + CORE.moon / 100, 1e-6, "월광 일격의 배수(장치 마스터)")
-	m.skills.mn_grove = 10
-	near(Kit.empower(m, "boss"), 1 + CORE.moon / 100 * (1 + PASS.mn_grove.fx.moonUp), 1e-6, "차오르는 달: 월광 일격 +")
-	eq(#room.crystals, 0, "땅의 수정은 없다")
-	-- 달빛 칼날: 대검이 맞은 횟수가 다섯 번째일 때마다 둘레로 번진다 — 그 타 피해의 50%
-	local e = hero("mooni", { mn_thrust = 20, mn_edge = 10 })
-	local room2, foe2, side = arena(64, e)
-	local hit = COMBAT.skills.mn_thrust.hits[1]
-	local edges, sumEdge, sumHit = 0, 0, 0
-	for i = 1, 50 do
-		foe2.x, foe2.state = e.x + 30, "idle"
-		side.x, side.state = e.x + 30 + 20, "idle"
-		for _, x in room2:skillHit(e, hit, e.x, e.y, 1, 1, nil, "boss", "mn_thrust").hits do
-			if x.proc == "edge" then
-				edges += 1
-				sumEdge += x.dmg
-			elseif x.mob == foe2.id then
-				sumHit += x.dmg
+	local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
+	local first = Quests.def("r5m1")
+	expect(first ~= nil and first.giver == "elder" and first.after == "r4m9", "제5편의 첫 메인 = 촌장(elder)이 · 「봉인의 문」 다음")
+	local town = nil -- 촌장이 선 곳(초승달 마을의 촌장의 집 — 1지역)
+	for key, sc in SCENES.scenes do
+		for _, n in sc.npcs or {} do
+			if n.id == "elder" then
+				town = sc
 			end
 		end
 	end
-	expect(edges >= 30 and edges <= 44, "번지는 타가 다섯 번째마다(둘이 맞으면 두 번에 한 번 꼴) " .. edges)
-	expect(sumEdge > 0 and sumHit > 0, "피해가 있다")
-	expect(foe ~= nil, "방")
-	-- 수호령 각성: 수호령 둘
-	local gm = hero("mooni", { mn_guard = 15, mn_reson = 10 })
-	local room3 = arena(65, gm)
-	local function guards(): number
-		local n = 0
-		for _, p in room3.placed or {} do
-			if p.owner == gm and p.skill == "mn_guard" then
-				n += 1
-			end
+	expect(town ~= nil and town.region == "r1", "촌장은 1지역(초승달 마을)에 선다")
+	town = town or SCENES.scenes.town
+	expect(Quests.givesIn(first, town.region, town.also), "초승달 마을(1지역)에서도 제5편의 첫 메인을 준다")
+	-- 「봉인의 문」까지 끝낸 Lv.150 캐릭터: 초승달 마을의 촌장에게 「!」(받을 것)
+	local book = {}
+	for _, def in D.list do
+		if def.kind == "main" and def.region ~= "r5" and def.playable then
+			book[def.id] = { done = true }
 		end
-		return n
 	end
-	room3:place(gm, "mn_guard", 1, { hits = {}, kills = {} })
-	room3:place(gm, "mn_guard", 1, { hits = {}, kills = {} })
-	eq(guards(), 1, "수호령은 하나만 둔다")
-	gm.skills.mn_guard2 = 10
-	room3:place(gm, "mn_guard", 1, { hits = {}, kills = {} })
-	room3:place(gm, "mn_guard", 1, { hits = {}, kills = {} })
-	eq(guards(), 2, "수호령 각성: 둘까지")
+	local at = Quests.atNpc(book, 150, "elder", town.region, town.also)
+	expect(table.find(at.offer, "r5m1") ~= nil, "촌장에게 제5편의 첫 메인이 「받을 것」으로 뜬다")
+	local second = Quests.def("r5m2")
+	expect(not Quests.givesIn(second, town.region, town.also), "제5편의 둘째 메인부터는 윤슬 호수에서만(지역 안의 것)")
 end
 
--- ---- 9) 살라맨더: 끓는 피(열기) · 꺼지지 않는 불 ----
+-- 모든 지역: 받을 수 있는 퀘스트는 주는 사람이 선 곳 어딘가에서 실제로 준다(2026-11-12 — 제5편의 첫 메인 · 윤슬 호수의 지역 없음(r[1-4]) 두 가지를 이것으로 잡는다)
 do
-	local core = COMBAT.kit.salamander.core
-	local s = hero("salamander", { sl_heat = 10 })
-	Kit.gainHeat(s, nil, "sl_punch") -- (연환 — 2026-11-30: 직전에 센 기술과 다른 연환 기술을 맞힐 때 한 단)
-	near(s.kit.heat, core.gain, 1e-6, "다른 기술을 맞히면 열기 + gain(한 단)")
-	eq(Kit.hotAt(s), core.hot, "달아오름 기준 50")
-	local b = hero("salamander", { sl_heat = 10, sl_heat2 = 10 })
-	local fx = PASS.sl_heat2.fx
-	Kit.gainHeat(b, nil, "sl_punch")
-	near(b.kit.heat, core.gain * (1 + fx.gain), 1e-6, "끓는 피: 열기가 30% 빨리 오른다")
-	eq(Kit.hotAt(b), 40, "달아오름 기준이 40으로 낮아진다")
-	b.kit.heat = 45
-	expect(Kit.hot(b), "45면 달아올랐다")
-	s.kit.heat = 45
-	eq(Kit.hot(s), false, "끓는 피가 없으면 아직이다")
-	-- 더 오래 이어진다(연환 — 2026-11-30: 못 맞힌 채 cool초가 지나면 한꺼번에 끊긴다 · 끓는 피면 그 slow만큼 더 버틴다 — 그 전: 40% 천천히 식었다)
-	local function lasts(h): number
-		h.kit.heat, h.kit.heatT = 80, 0
-		local t = 0
-		while h.kit.heat > 0 and t < 20 do
-			Kit.tick(h, 0.05)
-			t += 0.05
+	local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
+	local bad = {}
+	local n = 0
+	for _, def in D.list do
+		if def.playable and not def.auto and typeof(def.giver) == "string" and def.kind ~= "job" then
+			n += 1
+			local ok = false
+			for _, sc in SCENES.scenes do
+				for _, npc in sc.npcs or {} do
+					if npc.id == def.giver and Quests.givesIn(def, sc.region, sc.also) then
+						ok = true
+					end
+				end
+			end
+			if not ok then
+				table.insert(bad, def.id .. "(" .. def.giver .. ")")
+			end
 		end
-		return t
 	end
-	near(lasts(b) / lasts(s), 1 + fx.slow, 0.03, "끓는 피: 끊기기까지 40% 더 버틴다")
-	-- 꺼지지 않는 불: 폭주 중에 쓰러뜨리면 폭주가 늘어난다(1초씩 · 10초까지)
-	local o = hero("salamander", { sl_overheat = 20, sl_embers = 10, sl_punch = 20 })
-	local room, foe = arena(66, o)
-	Buffs.cast(o, "sl_overheat", 0)
-	local before = o.buffs.sl_overheat.t
-	local hit = COMBAT.skills.sl_punch.hits[1]
-	local function kill()
-		foe.x, foe.state, foe.hp = o.x + 20, "idle", 1
-		return room:skillHit(o, hit, o.x, o.y, 1, 1, nil, "boss", "sl_punch")
+	expect(n > 100, "받을 수 있는 퀘스트를 모두 봤다(" .. n .. ")")
+	eq(table.concat(bad, ", "), "", "주는 사람에게서 받을 수 없는 퀘스트가 없다")
+	for _, key in { "r5t", "r5a1", "r5s", "r5c1" } do
+		eq(SCENES.scenes[key].region, "r5", "윤슬 호수의 맵은 지역 r5: " .. key)
 	end
-	local out = kill()
-	near(o.buffs.sl_overheat.t - before, PASS.sl_embers.fx.extend, 1e-6, "쓰러뜨리면 폭주 +1초")
-	expect(out.buffs, "걸린 버프가 바뀌었다고 알린다")
-	for _ = 1, 20 do
-		kill()
-	end
-	near(o.buffs.sl_overheat.t - before, PASS.sl_embers.fx.extendMax, 1e-6, "10초까지 늘어난다")
-	local keep = Passives.get(o, "keep")
-	eq(keep.keep, 50, "폭주가 끝나면 열기 50에서 시작한다(server world.luau의 tick이 넣는다)")
 end
+
+end)
+runTest('78_lune_bulk_pet', function()
+-- 「달의 계승자」 — 여러 개 분해 · 더 똑똑한 펫 · 로벅스 펫의 빨아들이기(2026-10-22).
+--  사용자: "장비 분해를 한번에 여러개 할수있게 해달라, 펫이 너무 멍청해서 조금이라도 높은턱이 있으면 멍청하게 못줍는다 펫 지능 상향해라
+--   로벅스 펫은 자석범위로 빨아들이는 형태로 한다 원래이미 펫을 가지고 있는사람들도 패치 적용되면 똑같이 적용 되어야한다 누락되면안된다"
+--  보는 것: ① Bag.dismantleMany(달가루 = 하나씩 분해한 것의 합 · 겹친 것 · 없는 것은 건너뜀 · 하나도 없으면 안 됨 · 너무 많으면 안 됨) ② 서버(Item "dismantleMany" · 업적의 수)
+--   ③ 쿠폰 펫도: 두 칸 턱 위 · 떠 있는 발판 위의 것을 주우러 올라간다 ④ 로벅스 펫: 오르지 못하는 높은 곳도 둘레 원 안이면 빨아들인다 · 쿠폰 펫은 아니다
+--   ⑤ 로벅스 펫은 펫의 종류로 정해진다(이미 가진 사람의 계정에 따로 적는 것이 없다) ⑥ 펫이 막힌 칸 안에 들어가지 않는다
+local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
+local Items = req("ReplicatedStorage/shared/lune/sim/items")
+local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
+local RIDE = req("ReplicatedStorage/shared/lune/data/ride.generated")
+local Physics = req("ReplicatedStorage/shared/lune/sim/physics")
+local P = RIDE.pet
+
+-- ① 여러 개 분해의 셈
+do
+	local h = Hero.new(7801, "riven")
+	local ids, want = {}, 0
+	for i = 1, 5 do
+		local it = Items.make(if i == 1 then "weapon" else "hat", 1, 2, if i == 1 then "riven" else nil)
+		expect(Bag.add(h, it), "장비를 가방에 넣는다 " .. i)
+		table.insert(ids, it.id)
+		if i <= 3 then
+			want += Items.dismantle(it)
+		end
+	end
+	local dust0 = h.dust
+	local got, why, n = Bag.dismantleMany(h, { ids[1], ids[2], ids[3], ids[2], 999999 })
+	eq(n, 3, "셋을 분해했다(겹친 것 · 없는 것은 건너뛴다) — " .. tostring(why))
+	eq(got, want, "받은 달가루 = 하나씩 분해한 것의 합")
+	eq(h.dust, dust0 + want, "달가루가 늘었다")
+	local left = 0
+	for _, it in h.gear do
+		if it then
+			left += 1
+		end
+	end
+	eq(left, 2, "가방에 둘이 남았다")
+	local g2, w2 = Bag.dismantleMany(h, { 999999 })
+	expect(g2 == nil and w2 ~= nil, "가방에 없는 것만이면 안 된다")
+	expect(Bag.dismantleMany(h, "x") == nil, "목록이 아니면 안 된다")
+	local many = {}
+	for i = 1, Bag.BULK_MAX + 1 do
+		many[i] = i
+	end
+	expect(Bag.dismantleMany(h, many) == nil, "한 번에 " .. Bag.BULK_MAX .. "개 넘게는 안 된다")
+end
+
+-- ③ ~ ⑥ 펫
+local last = {}
+MOCK("Client/lune/sprite", {
+	new = function(_, id)
+		local s = { char = { id = id }, label = { Visible = true } }
+		function s.set(_, clip, _, x, y, dir)
+			last = { clip = clip, x = x, y = y, dir = dir }
+		end
+		function s.destroy() end
+		return s
+	end,
+	frameAt = function()
+		return 1
+	end,
+})
+local RideView = req("Client/lune/rideView")
+-- 시험 맵(칸 16점, 땅의 윗면 176): 두 칸 턱(x 320~447 · 윗면 144 — 32 위) · 떠 있는 얇은 발판(x 544~607 · 윗면 144) · 높은 기둥(x 800~831 · 윗면 112 — 64 위, 펫이 오르지 못하게 넓은 바닥 없이)
+local W, H = 70, 14
+local grid = {}
+for ty = 0, H - 1 do
+	grid[ty] = {}
+	for tx = 0, W - 1 do
+		grid[ty][tx] = if ty >= 11 or tx <= 1 or tx >= W - 2 then "#" else "."
+	end
+end
+for ty = 9, 10 do
+	for tx = 20, 27 do
+		grid[ty][tx] = "#"
+	end
+end
+for tx = 34, 37 do
+	grid[9][tx] = "="
+end
+for ty = 7, 10 do
+	for tx = 50, 51 do
+		grid[ty][tx] = "#"
+	end
+end
+local rows = {}
+for ty = 0, H - 1 do
+	local r = {}
+	for tx = 0, W - 1 do
+		r[tx + 1] = grid[ty][tx]
+	end
+	rows[ty + 1] = table.concat(r)
+end
+local scene = { w = W, h = H, rows = rows, spawn = { x = 100, y = 176 } }
+local GROUND = 176
+local now, DT = 0, 1 / 60
+local inWall = false
+local function run(rv, sec, x, drops, onPick)
+	for _ = 1, math.floor(sec / DT + 0.5) do
+		now += DT
+		rv:update(now, DT, x, GROUND, 1, false, false, false, drops, onPick)
+		local b = rv.body
+		if b and Physics.solidBox(scene, b.x, b.y) then
+			inWall = true
+		end
+	end
+end
+local function fresh(id: string, x: number)
+	local rv = RideView.new({}, 1, scene)
+	rv:setPet(id)
+	rv:update(now, DT, x, GROUND, 1, false, false, false, nil, nil)
+	return rv
+end
+local function picker()
+	local got = {}
+	return got, function(id)
+		got[id] = true
+	end
+end
+
+-- ⑤ 어느 펫이 빨아들이나: 펫의 종류로 정해진다
+for _, q in RIDE.pets do
+	-- (vac = 팔지 않는 펫이지만 빨아들인다: 겨울 패스 프리미엄의 펫 — 2026-11-30 사용자 "프리미엄패스에서 주는것만 달토끼급 성능")
+	eq(RideView.sucks(q.id), not q.free or q.vac == true, q.id .. (if q.free and not q.vac then ": 쿠폰 · 이벤트 펫은 달려가서 줍는다" else ": 로벅스 펫 · 프리미엄 패스의 펫은 빨아들인다"))
+	if q.free == "event" then
+		eq(q.vac == true, q.id == "pet_fox_snow", q.id .. ": 이벤트 펫 가운데 빨아들이는 것은 겨울 패스 프리미엄의 펫 하나뿐")
+	end
+end
+expect(P.climb > 24 and P.hop > 0 and P.suck and P.suck.r > P.magnet, "새 수치(climb · hop · suck)")
+
+-- ③ 쿠폰 펫(아기 재까마귀)도 두 칸 턱 위의 것을 주우러 올라간다
+do
+	local rv = fresh("pet_crow", 280)
+	run(rv, 1, 280)
+	local got, onPick = picker()
+	run(rv, 5, 280, { [1] = { x = 336, y = 144 } }, onPick)
+	expect(got[1], "쿠폰 펫: 두 칸(32점) 턱 위의 것을 올라가서 줍는다")
+end
+do
+	local rv = fresh("pet_crow", 560)
+	run(rv, 1, 560)
+	local got, onPick = picker()
+	run(rv, 5, 560, { [2] = { x = 580, y = 144 } }, onPick)
+	expect(got[2], "쿠폰 펫: 떠 있는 발판 위의 것을 밑에서 뛰어올라 줍는다")
+end
+-- ④ 로벅스 펫: 오르지 못하는 높은 기둥 위의 것도 둘레 원 안이면 빨아들인다
+do
+	local rv = fresh("pet_silver", 870)
+	run(rv, 1.5, 870)
+	local px = rv.body.x
+	local got, onPick = picker()
+	local drops = { [3] = { x = 815, y = 112 } }
+	local dx, dy = 815 - px, (112 - 4) - (rv.body.y - 6)
+	local dist = math.sqrt(dx * dx + dy * dy)
+	run(rv, 1, 870, drops, onPick)
+	if dist <= P.suck.r then
+		expect(got[3], ("로벅스 펫: 64점 위 기둥 꼭대기의 것도 원(%d점) 안이면 빨아들인다 — 거리 %.0f"):format(P.suck.r, dist))
+	else
+		expect(false, ("(시험 맵의 자리가 원 밖이다 — 거리 %.0f)"):format(dist))
+	end
+	-- 같은 자리에서 쿠폰 펫은 빨아들이지 않는다(올라가지도 못한다)
+	local rv2 = fresh("pet_crow", 870)
+	run(rv2, 1.5, 870)
+	local got2, onPick2 = picker()
+	run(rv2, 2, 870, { [4] = { x = 815, y = 112 } }, onPick2)
+	expect(not got2[4], "쿠폰 펫은 기둥 꼭대기의 것을 빨아들이지 않는다")
+	-- 로벅스 펫은 자주(suck.every초마다) — 둘레의 셋을 1초 안에
+	local rv3 = fresh("pet_lantern", 300)
+	run(rv3, 1, 300)
+	local bx = rv3.body.x
+	local got3, onPick3 = picker()
+	run(rv3, 1, 300, { [5] = { x = bx + 30, y = GROUND }, [6] = { x = bx - 30, y = GROUND }, [7] = { x = bx + 50, y = GROUND } }, onPick3)
+	expect(got3[5] and got3[6] and got3[7], "로벅스 펫: 둘레의 셋을 1초 안에 빨아들인다")
+	-- 10-22 사용자 "로벅스 펫 빨아들이기 범위 더크게": 원 suck.r(160) — 펫에게서 140점 떨어진 것도 빨아들인다 · 쿠폰 펫은 아니다
+	expect(P.suck.r >= 160 and P.suck.reach >= P.suck.r + P.behind, "범위 160 이상 · 서버가 받는 거리 = 펫이 영웅 뒤에 있어도 원 끝까지")
+	local got4, onPick4 = picker()
+	run(rv3, 1, 300, { [8] = { x = rv3.body.x + 140, y = GROUND } }, onPick4)
+	expect(got4[8], "로벅스 펫: 140점 떨어진 것도 빨아들인다")
+	local rv4 = fresh("pet_crow", 300)
+	run(rv4, 1, 300)
+	local got5, onPick5 = picker()
+	run(rv4, 0.05, 300, { [9] = { x = rv4.body.x + 140, y = GROUND } }, onPick5)
+	expect(not got5[9], "쿠폰 펫은 140점 떨어진 것을 그 자리에서 빨아들이지 않는다")
+end
+expect(not inWall, "⑥ 펫이 막힌 칸 안에 들어가지 않았다")
+
+-- ② 서버: Item "dismantleMany" · 업적의 수 · 로벅스 펫의 줍기 간격
+local handlers, sent = {}, {}
+MOCK("ReplicatedStorage/shared/lune/net/net", {
+	FireClient = function(name, player, ...)
+		table.insert(sent, { name = name, player = player, args = { ... } })
+	end,
+	OnServer = function(name, fn)
+		handlers[name] = fn
+	end,
+})
+local function signal()
+	return { Connect = function() end }
+end
+SERVICE("Players", { PlayerAdded = signal(), PlayerRemoving = signal(), GetPlayers = function() return {} end })
+SERVICE("RunService", { Heartbeat = signal() })
+SERVICE("MessagingService", { PublishAsync = function() end, SubscribeAsync = function() end })
+SERVICE("TextService", { FilterStringAsync = function(_, text) return { GetNonChatStringForBroadcastAsync = function() return text end } end })
+local disk, names = {}, {}
+MOCK("ServerScriptService/server/lune/modules/store", {
+	lock = function() return true end,
+	unlock = function() end,
+	loadAccount = function(id) return disk[id] end,
+	saveAccount = function(id, data) disk[id] = data; return true end,
+	loadOld = function() return nil end,
+	nameOwner = function(key) return names[key] end,
+	claimName = function(key, id) names[key] = id; return true end,
+	freeName = function(key) names[key] = nil end,
+	rankSet = function() end,
+	rankRaise = function() end, rankRemove = function() end, rankTop = function() return {} end,
+	rankInfoSet = function() end, rankInfoGet = function() return nil end, rankInfoRemove = function() end,
+	isOffline = function() return false end,
+	marketRead = function() return true, nil end,
+	marketUpdate = function(_, fn) return true, nil, nil, fn(nil) end,
+})
+local World = req("ServerScriptService/server/lune/modules/world")
+World.start()
+local p = { UserId = 7810, Name = "분해시험", DisplayName = "분해시험", attrs = {}, SetAttribute = function(self, k, v) self.attrs[k] = v end, Kick = function() end }
+handlers.Ready(p)
+local made = handlers.Chars(p, "create", "분해시험", "riven")
+handlers.Chars(p, "enter", made.id)
+local s = World.session(p)
+do
+	local h = s.hero
+	local ids = {}
+	for i = 1, 4 do
+		local it = Items.make("hat", 1, 2, nil)
+		Bag.add(h, it)
+		table.insert(ids, it.id)
+	end
+	local dust0, ach0 = h.dust, (s.acct.ach.c.dismantle or 0)
+	table.clear(sent)
+	handlers.Item(p, "dismantleMany", ids)
+	local done = nil
+	for _, f in sent do
+		if f.name == "ItemDone" and f.player == p then
+			done = f.args[1]
+		end
+	end
+	expect(done and done.ok and done.action == "dismantleMany" and done.result == h.dust - dust0, "서버가 한꺼번에 분해하고 받은 달가루를 알린다")
+	eq((s.acct.ach.c.dismantle or 0) - ach0, 4, "업적 「장비 분해」는 분해한 수만큼 오른다")
+	for _, id in ids do
+		local it = Bag.find(h, id)
+		expect(it == nil, "분해한 장비는 가방에 없다")
+	end
+end
+-- 서버: 로벅스 펫이 빨아들인 먼 것(영웅에게서 200점)도 받는다 · 쿠폰 펫은 128점 넘게는 받지 않는다(10-22 「범위 더크게」)
+do
+	local room = World.room(s.scene)
+	local function far(id, petId)
+		s.acct.bm.pets[petId] = true
+		s.acct.bm.petsOut, s.acct.bm.petOut = { petId }, petId -- (꺼내 둔 펫들 — 2026-10-30)
+		s.petT = nil
+		room.drops[id] = { id = id, kind = "money", amount = 1, x = s.hero.x + 200, y = s.hero.y, owner = s.hero.id, born = room.time }
+		handlers.PetPick(p, id)
+		return room.drops[id] == nil
+	end
+	expect(far(990001, "pet_silver"), "서버: 로벅스 펫은 영웅에게서 200점 떨어진 것도 받는다")
+	expect(not far(990002, "pet_crow"), "서버: 쿠폰 펫은 200점 떨어진 것을 받지 않는다")
+	-- 펫 셋(2026-10-30): 둘째 칸(slot)의 펫으로 줍는다 · 펫마다 간격을 따로 센다(첫째가 막 주웠어도 둘째는 바로 줍는다) · 그 칸의 펫의 종류로 거리를 본다
+	s.acct.bm.pets.pet_silver, s.acct.bm.pets.pet_crow = true, true
+	s.acct.bm.petsOut, s.acct.bm.petOut = { "pet_crow", "pet_silver" }, "pet_crow"
+	s.petT = nil
+	local function drop(id, dx)
+		room.drops[id] = { id = id, kind = "money", amount = 1, x = s.hero.x + dx, y = s.hero.y, owner = s.hero.id, born = room.time }
+	end
+	drop(990003, 20)
+	handlers.PetPick(p, 990003, 1)
+	expect(room.drops[990003] == nil, "서버: 첫째 펫(쿠폰 펫)이 가까운 것을 줍는다")
+	drop(990004, 200)
+	handlers.PetPick(p, 990004, 2)
+	expect(room.drops[990004] == nil, "서버: 바로 이어 둘째 펫(로벅스 펫)이 먼 것을 줍는다 — 펫마다 간격 · 그 펫의 거리")
+	drop(990005, 20)
+	handlers.PetPick(p, 990005, 1)
+	expect(room.drops[990005] ~= nil, "서버: 첫째 펫은 아직 간격 안(곧바로 또 줍지 못한다)")
+	drop(990006, 20)
+	handlers.PetPick(p, 990006, 3)
+	expect(room.drops[990006] ~= nil, "서버: 꺼내 두지 않은 셋째 칸은 줍지 못한다")
+end
+World.removePlayer(p)
 
 end)
 finish()

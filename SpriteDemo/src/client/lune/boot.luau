@@ -4508,8 +4508,8 @@ function Boot.start()
 				end
 			end)
 		end,
-		attendDo = function(action: string)
-			local ok, res = pcall(Net.Invoke, "Attend", action)
+		attendDo = function(action: string, k: number?) -- k = 받을 칸(claim — 2026-11-30 골라 받기)
+			local ok, res = pcall(Net.Invoke, "Attend", action, k)
 			if not ok or not res then
 				return nil
 			end

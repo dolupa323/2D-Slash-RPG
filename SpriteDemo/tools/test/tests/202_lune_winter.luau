@@ -98,7 +98,22 @@ do
 		prev = r.lv
 		check(r.give, "버닝 Lv." .. r.lv)
 	end
-	check(D.collect.last, "모으기의 마지막")
+	expect(D.collect == nil and Winter.collect == nil and Winter.canCollect == nil, "눈꽃 모으기는 없다(2026-11-30 사용자 \"눈꽃 모으기는 삭제해\")")
+	-- 달빛 버닝의 보상(2026-11-30 사용자 "버닝보상이 너무 부실해 장비도 주고 , 더 촘촘히"): Lv.10 ~ 150 · 10레벨마다 열다섯 칸 · 140까지는 칸마다 그 레벨의 별 붙은 장비 한 벌
+	eq(#D.burn.rewards, 15, "버닝 보상 열다섯 칸")
+	for i, r in D.burn.rewards do
+		eq(r.lv, i * 10, "버닝 보상은 10레벨마다 " .. i)
+		local gear = nil
+		for _, q in r.give do
+			if q.k == "gear" then
+				gear = q
+			end
+		end
+		if r.lv <= 140 then
+			expect(gear ~= nil and gear.stage == r.lv and (gear.star or 0) >= 3 and table.find(Items.data.STAGES, gear.stage) ~= nil, ("Lv.%d: 그 레벨의 별 붙은 장비 한 벌"):format(r.lv))
+		end
+		expect(#r.give <= 4, ("Lv.%d: 보상은 넷까지(아래 칸의 글 두 줄에 든다)"):format(r.lv))
+	end
 	eq(#D.pass.free, D.pass.steps, "패스의 무료 줄 서른 칸")
 	eq(#D.pass.paid, D.pass.steps, "패스의 프리미엄 줄 서른 칸")
 	for k = 1, D.pass.steps do
@@ -223,24 +238,38 @@ do
 	eq(select(2, Winter.burnClaim(t2, a2, h2, c2, now)), "not", "버닝 캐릭터가 아니면 받지 못한다")
 	Winter.burnPick(t2, c2, 1, now)
 	eq(select(2, Winter.burnClaim(t2, a2, h2, c2, now)), "low", "아직 그 레벨이 아니다")
-	eq(Winter.burnReady(t2, c2, 29, now), 0, "Lv.29: 받을 것 없음")
+	eq(Winter.burnReady(t2, c2, 9, now), 0, "Lv.9: 받을 것 없음")
 	Hero.setLevel(h2, 60)
-	eq(Winter.burnReady(t2, c2, 60, now), 2, "Lv.60: 받을 것 둘(30 · 60)")
+	eq(Winter.burnReady(t2, c2, 60, now), 6, "Lv.60: 받을 것 여섯(10 ~ 60)")
+	-- 골라 받기(2026-11-30 사용자 "한번에 받는게 아니라 내가 받고싶은것만 눌러서 받을수 있어야해"): Lv.60의 칸 하나만
 	local gear0, dust0 = Bag.used(h2, "gear"), h2.dust
-	local n, why, titles = Winter.burnClaim(t2, a2, h2, c2, now, 60)
-	expect(n == 2 and why == nil and #titles == 0, ("둘을 받는다(%s %s)"):format(tostring(n), tostring(why)))
-	eq(Bag.used(h2, "gear"), gear0 + 2 * #Items.data.KIT.slots, "장비 두 벌이 가방에")
-	eq(h2.dust, dust0 + 100 + 300, "달가루")
-	eq(Bag.count(h2, "bm_exp"), 3, "경험치 쿠폰 3")
-	eq(Bag.count(h2, Items.potionFor(60).id), 100, "물약 100병")
-	eq(select(1, Winter.burnClaim(t2, a2, h2, c2, now, 60)), 0, "두 번 받지 못한다")
+	local n, why, titles = Winter.burnClaim(t2, a2, h2, c2, now, 60, 60)
+	expect(n == 1 and why == nil and #titles == 0, ("Lv.60의 칸 하나를 받는다(%s %s)"):format(tostring(n), tostring(why)))
+	eq(Bag.used(h2, "gear"), gear0 + #Items.data.KIT.slots, "장비 한 벌이 가방에")
+	local starred = 0
+	for _, it in h2.gear do
+		if typeof(it) == "table" and it.stage == 60 and it.star == 7 and it.nt == true and Items.bound(it) then
+			starred += 1
+		end
+	end
+	eq(starred, #Items.data.KIT.slots, "버닝 장비: 60제 · 7성 · 교환 불가(경매장에 올리지 못한다)")
+	eq(h2.dust, dust0 + 500, "달가루 500")
+	expect(Bag.count(h2, "bm_exp") == 3 and Bag.count(h2, "bm_drop") == 2, "경험치 쿠폰 3 · 드롭률 쿠폰 2")
+	expect(t2.burnGot[60] == true and not t2.burnGot[30] and not t2.burnGot[10], "그 칸만 받았다(앞의 칸은 그대로 남는다)")
+	eq(Winter.burnReady(t2, c2, 60, now), 5, "남은 것 다섯")
+	eq(select(1, Winter.burnClaim(t2, a2, h2, c2, now, 60, 60)), 0, "두 번 받지 못한다")
+	eq(select(2, Winter.burnClaim(t2, a2, h2, c2, now, 60, 70)), "low", "아직 닿지 않은 칸은 받지 못한다")
+	eq(select(2, Winter.burnClaim(t2, a2, h2, c2, now, 60, 65)), "low", "없는 칸")
+	n = Winter.burnClaim(t2, a2, h2, c2, now, 60, 30)
+	expect(n == 1 and t2.burnGot[30] == true and Bag.count(h2, Items.potionFor(60).id) == 100, "Lv.30의 칸: 물약 100병")
+	expect(Winter.partText({ k = "gear", stage = 60, star = 7 }) ~= Winter.partText({ k = "gear", stage = 60 }) and string.find(Winter.partText({ k = "gear", stage = 60, star = 7 }), "7", 1, true) ~= nil, "장비의 글에 별이 든다")
 	-- 가방이 차면 주지 않는다(장비 칸)
 	Hero.setLevel(h2, 100)
 	while Bag.free(h2, "gear") >= #Items.data.KIT.slots do
 		Bag.add(h2, Items.make("hat", 1, Items.data.NORMAL))
 	end
 	local d1 = h2.dust
-	n, why = Winter.burnClaim(t2, a2, h2, c2, now, 100)
+	n, why = Winter.burnClaim(t2, a2, h2, c2, now, 100, 100)
 	expect(n == 0 and why ~= nil, "장비 칸이 모자라면 받지 못한다")
 	eq(h2.dust, d1, "하나도 주지 않았다")
 	expect(not t2.burnGot[100], "받은 것으로 적지 않는다")
@@ -265,43 +294,8 @@ do
 	eq(select(2, Winter.burnClaim(a3.wn, a3, h3, c3, END + 1, 150)), "off", "이벤트가 끝나면 받지 못한다")
 end
 
--- ---- ④ 눈꽃 모으기 ----
+-- ---- ④ 눈꽃 모으기 ---- (2026-11-30에 뺐다 — 사용자 "눈꽃 모으기는 삭제해  눈치우기랑 그 기반으로 사냥버프 충전하는것만 살려". 그 눈꽃 · 경험치 쿠폰은 눈 치우기로: 아래 ⑤)
 do
-	local acct, h, cid = account("riven")
-	local t = acct.wn
-	eq(select(2, Winter.canCollect(t, FROM - 5)), "off", "이벤트 전")
-	local now = FROM + 3600
-	local coin, why, kind = Winter.collect(t, acct, h, now, 1)
-	expect(coin == D.collect.coin and why == nil and kind == nil, "첫 모으기: 눈꽃 30")
-	eq(Bag.count(h, COIN), D.collect.coin, "눈꽃이 가방에")
-	eq(Bag.count(h, "bm_exp"), 1, "경험치 쿠폰 하나")
-	eq(select(2, Winter.collect(t, acct, h, now + 100, 1)), "today", "하루 한 번")
-	-- 한 주에 다섯 번(목 ~ 월) · 다섯째에 덤
-	for d = 1, 4 do
-		coin, why, kind = Winter.collect(t, acct, h, now + d * DAY, 1)
-		expect(coin ~= nil, ("%d째 날"):format(d + 1))
-	end
-	expect(coin == D.collect.coin + D.collect.bonus and kind == "bonus", "다섯째: 덤 눈꽃 150")
-	eq(t.col.w, 5, "이번 주 다섯 번")
-	eq(select(2, Winter.collect(t, acct, h, now + 5 * DAY, 1)), "week", "이번 주는 다 모았다")
-	eq(select(2, Winter.collect(t, acct, h, now + 6 * DAY, 1)), "week", "수요일에도 안 된다")
-	coin = Winter.collect(t, acct, h, now + 7 * DAY, 1)
-	expect(coin == D.collect.coin and t.col.w == 1 and t.col.n == 6, "목요일에 다시(주가 바뀌었다)")
-	eq(t.pass.c.collect, 1, "패스의 미션도 주가 바뀌면 새로 센다")
-	-- 마지막(40번째): 큰 덤
-	t.col.n, t.col.w, t.col.last = D.collect.total - 1, 0, -1
-	local y0 = Bag.count(h, "yunseul")
-	coin, why, kind = Winter.collect(t, acct, h, now + 8 * DAY, 1)
-	expect(kind == "last" and coin == D.collect.coin + 500, ("마흔째: 눈꽃 %s"):format(tostring(coin)))
-	eq(Bag.count(h, "yunseul"), y0 + 5, "윤슬 조각 5")
-	eq(select(2, Winter.collect(t, acct, h, now + 9 * DAY, 1)), "all", "모두 마쳤다")
-	-- 가방이 차면 주지 않는다
-	local a2, h2 = account("axion")
-	for i = 1, Bag.size(h2) do
-		h2.etc[i] = { item = "etc_candy", n = 1 }
-	end
-	local full = { Winter.collect(a2.wn, a2, h2, now, 1) }
-	expect(full[1] == nil and full[2] ~= nil and a2.wn.col.n == 0, "가방이 차면 모으지 못한다(수도 그대로)")
 end
 
 -- ---- ⑤ 눈 치우기 · 사냥 버프 ----
@@ -320,15 +314,16 @@ do
 	eq(t.hunt.kills, D.hunt.steps * D.hunt.perStep, "한 주의 상한 1,000마리")
 	eq(Winter.huntReady(t, now), 5, "다섯 번")
 	local coin, why, opened = Winter.huntClaim(t, acct, h, now, 1)
-	expect(coin == 5 * D.hunt.coin and why == nil, "눈꽃 400")
-	eq(Bag.count(h, COIN), 400, "가방에")
+	expect(coin == 5 * D.hunt.coin and coin == 750 and why == nil, "눈꽃 750(한 번 150 — 2026-11-30 눈꽃 모으기의 몫을 옮겼다)")
+	eq(Bag.count(h, COIN), 750, "가방에")
+	eq(Bag.count(h, "bm_exp"), 5, "한 번마다 경험치 쿠폰 하나")
 	expect(#opened == 1 and opened[1].xp == 5, "누적 5번: 사냥 경험치 +5%가 열렸다")
 	eq(select(2, Winter.huntClaim(t, acct, h, now, 1)), "week", "이번 주는 다 치웠다")
 	-- 다음 주
 	Winter.killed(t, 1000, now + 7 * DAY)
 	eq(t.hunt.kills, 1000, "주가 바뀌면 새로 센다")
 	coin, why, opened = Winter.huntClaim(t, acct, h, now + 7 * DAY, 1)
-	expect(coin == 400 and #opened == 1 and opened[1].dust == 10, "누적 10번: 달가루 +10%")
+	expect(coin == 750 and #opened == 1 and opened[1].dust == 10, "누적 10번: 달가루 +10%")
 	eq(t.hunt.all, 10, "누적")
 	-- 버프의 값
 	local b = Winter.buffAt(0)
@@ -458,18 +453,32 @@ do
 	eq(Winter.count(t, "rift", 5, now), 100, "토벌 5번")
 	eq(Winter.count(t, "dungeon", 5, now), 100, "던전 5번")
 	eq(Winter.count(t, "boss", 1, now), 100, "주간 보스")
-	eq(Winter.count(t, "kill", 500, now), 50, "몬스터 500")
+	eq(Winter.count(t, "kill", 500, now), 100, "몬스터 500(2026-11-30 50 → 100점 — 눈꽃 모으기 미션의 50점을 옮겼다)")
 	eq(Winter.count(t, "kill", 500, now), 50, "몬스터 1,000")
-	eq(t.pass.pts, 550, "550점")
-	eq(Winter.count(t, "kill", 1000, now), 50, "몬스터 2,000: 100점 가운데 주의 상한까지 50점")
+	eq(t.pass.pts, 600, "600점")
 	eq(t.pass.wp, P.weekCap, "이번 주 600점(상한)")
-	eq(Winter.count(t, "collect", 5, now), 0, "상한 뒤에는 오르지 않는다")
+	eq(Winter.count(t, "kill", 1000, now), 0, "몬스터 2,000: 상한 뒤에는 오르지 않는다")
+	eq(Winter.count(t, "collect", 5, now), 0, "없는 미션(눈꽃 모으기)은 점수가 없다")
 	eq(Winter.passStep(t), 6, "6단계")
 	-- 받기: 무료 줄만
 	local free, paid = Winter.passReady(t, now)
 	expect(free == 6 and paid == 0, "무료 6칸 · 프리미엄은 사야 한다")
-	local n, why = Winter.passClaim(t, acct, h, now, 1)
-	expect(n == 6 and why == nil, ("여섯 칸(%s %s)"):format(tostring(n), tostring(why)))
+	-- 골라 받기(2026-11-30): 5단계의 무료 칸 하나만 → 앞의 칸은 남는다
+	local n, why = Winter.passClaim(t, acct, h, now, 1, { line = "free", step = 5 })
+	expect(n == 1 and why == nil and Winter.passGot(t, "free", 5) and not Winter.passGot(t, "free", 1) and t.pass.free == 0, "5단계의 무료 칸 하나만 받았다")
+	eq(Bag.count(h, COIN), 200, "5단계 눈꽃 200")
+	free, paid = Winter.passReady(t, now)
+	expect(free == 5 and paid == 0, "무료 다섯 칸이 남았다")
+	eq(select(2, Winter.passClaim(t, acct, h, now, 1, { line = "free", step = 5 })), "none", "받은 칸은 다시 받지 못한다")
+	eq(select(2, Winter.passClaim(t, acct, h, now, 1, { line = "free", step = 7 })), "none", "닿지 않은 단계")
+	eq(select(2, Winter.passClaim(t, acct, h, now, 1, { line = "paid", step = 1 })), "lock", "프리미엄 줄은 사야 받는다")
+	eq(select(2, Winter.passClaim(t, acct, h, now, 1, { line = "gold", step = 1 })), "bad", "없는 줄")
+	eq(select(2, Winter.passClaim(t, acct, h, now, 1, "free:1")), "bad", "꼴이 다른 것")
+	n = Winter.passClaim(t, acct, h, now, 1, { line = "free", step = 1 })
+	expect(n == 1 and t.pass.free == 1 and Winter.passGot(t, "free", 5), "1단계를 받으면 앞에서부터 이어 받은 수가 1")
+	-- 남은 것 모두(번호 없이 — 시험의 길)
+	n, why = Winter.passClaim(t, acct, h, now, 1)
+	expect(n == 4 and why == nil and t.pass.free == 6 and next(t.pass.fx) == nil, ("남은 네 칸(%s %s)"):format(tostring(n), tostring(why)))
 	eq(Bag.count(h, COIN), 50 + 200, "3단계 눈꽃 50 + 5단계 눈꽃 200")
 	eq(Bag.count(h, "bm_exp"), 1, "4단계 경험치 쿠폰")
 	eq(select(2, Winter.passClaim(t, acct, h, now, 1)), "none", "받을 것이 없다")
@@ -505,9 +514,9 @@ do
 	-- 받을 것의 수(노란 점)
 	local a2, _, c2 = account("mooni")
 	eq(Winter.ready(a2.wn, c2, 1, FROM - 1), 0, "이벤트 전: 0")
-	eq(Winter.ready(a2.wn, c2, 1, now), 1, "처음: 모으기 하나")
+	eq(Winter.ready(a2.wn, c2, 1, now), 0, "처음: 받을 것이 없다(눈꽃 모으기는 뺐다)")
 	Winter.killed(a2.wn, 400, now)
-	eq(Winter.ready(a2.wn, c2, 1, now), 3, "모으기 1 + 치우기 2")
+	eq(Winter.ready(a2.wn, c2, 1, now), 2, "치우기 2")
 end
 
 -- ---- ⑧ 저장 ----
@@ -517,7 +526,6 @@ do
 	local now = FROM + 3600
 	Winter.burnPick(t, cid, 1, now)
 	t.burnGot[30] = true
-	Winter.collect(t, acct, h, now, 1)
 	Winter.killed(t, 450, now)
 	Winter.huntClaim(t, acct, h, now, 1)
 	Bag.give(h, COIN, 500)
@@ -529,21 +537,35 @@ do
 	local b = Account.unpack(saved)
 	local u = b.wn
 	expect(u.burn == cid and u.burnGot[30] == true and u.burnGot[60] == nil, "버닝")
-	expect(u.col.n == 1 and u.col.w == 1 and u.col.last == Winter.dayOf(now), "모으기")
+	expect(u.col == nil, "눈꽃 모으기의 칸은 없다")
 	expect(u.hunt.kills == 450 and u.hunt.got == 2 and u.hunt.all == 2, "치우기")
 	expect(u.shop.yunseul ~= nil and u.shop.yunseul.n == 1, "상점의 산 수")
-	expect(u.pass.pts == 150 and u.pass.wp == 150 and u.pass.c.daily == 7 and u.pass.c.collect == 1 and u.pass.prem == true, "패스")
+	expect(u.pass.pts == 150 and u.pass.wp == 150 and u.pass.c.daily == 7 and u.pass.c.collect == nil and u.pass.prem == true, "패스")
 	-- 이상한 저장
 	saved.wn.pass.pts = 99999
 	saved.wn.pass.free = 30
-	saved.wn.col.n = -3
+	saved.wn.col = { n = 3, wk = 1, w = 1, last = 5 } -- (옛 저장에 남은 눈꽃 모으기의 칸 — 읽지 않고 버린다)
+	saved.wn.jr = { done = { "friend", "lv10" }, got = { "friend" }, gift = {}, seen = {} } -- (옛 저장에 남은 「친구 사귀기」 — 버린다)
 	saved.wn.burn = "x"
 	u = Account.unpack(saved).wn
-	expect(u.pass.pts == 0 and u.pass.free == 0 and u.col.n == 0 and u.burn == false, "꼴이 이상한 칸은 새 판의 값")
+	expect(u.pass.pts == 0 and u.pass.free == 0 and u.col == nil and u.burn == false, "꼴이 이상한 칸은 새 판의 값 · 옛 눈꽃 모으기의 칸은 버린다")
+	expect(u.jr.done.friend == nil and u.jr.got.friend == nil and u.jr.done.lv10 == true, "옛 저장의 「친구 사귀기」는 버리고 남은 미션은 그대로")
+	-- 띄엄띄엄 받은 단계(골라 받기)가 저장된다
+	do
+		local a9, h9 = account("axion")
+		a9.wn.pass.pts = 500
+		Winter.passClaim(a9.wn, a9, h9, now, 1, { line = "free", step = 4 })
+		local u9 = Account.unpack(Account.pack(a9)).wn
+		expect(Winter.passGot(u9, "free", 4) and not Winter.passGot(u9, "free", 3) and u9.pass.free == 0, "패스: 띄엄띄엄 받은 단계가 저장된다")
+		local bad = Account.pack(a9)
+		bad.wn.pass.fx = { 4, 99, "x", -1 }
+		u9 = Account.unpack(bad).wn
+		expect(Winter.passGot(u9, "free", 4) and not Winter.passGot(u9, "free", 99), "패스: 닿지 않은 단계 · 이상한 값은 버린다")
+	end
 	saved.wn = { id = "winter25", pass = { pts = 300 } }
 	eq(Account.unpack(saved).wn.pass.pts, 0, "다른 겨울의 기록 = 새 판")
 	saved.wn = nil
-	eq(Account.unpack(saved).wn.col.n, 0, "옛 저장 = 새 판")
+	eq(Account.unpack(saved).wn.pass.pts, 0, "옛 저장 = 새 판")
 end
 
 -- ---- ⑨ 서버의 흐름 ----
@@ -604,8 +626,10 @@ do
 	-- 이벤트 전: 판만(on = false) · 아무것도 되지 않는다
 	local r = handlers.Winter(player, "view", false)
 	expect(r and r.view.on == false, "이벤트 전: 꺼져 있다")
-	r = handlers.Winter(player, "collect", false)
-	expect(r.ok == false and r.msg == D.words.off, "이벤트 전에는 모으지 못한다")
+	r = handlers.Winter(player, "hunt", false)
+	expect(r.ok == false and r.msg == D.words.off, "이벤트 전에는 치우지 못한다")
+	r = handlers.Winter(player, "collect")
+	expect(r.ok == false, "눈꽃 모으기는 없다(2026-11-30)")
 	r = handlers.Winter(player, "burn", false)
 	expect(r.ok == false and s.acct.wn.burn == false, "이벤트 전에는 버닝 캐릭터를 정하지 못한다")
 	expect(s.hero.burn == nil and s.hero.wnXp == nil, "이벤트 전: 덤이 없다")
@@ -614,7 +638,7 @@ do
 	now = FROM + 600
 	table.clear(sent)
 	r = handlers.Winter(player, "view", false)
-	expect(r.view.on == true and r.view.col.can == true and r.view.burn == false and r.view.name == "눈꽃시험", "이벤트 동안: 켜졌다 · 모을 수 있다")
+	expect(r.view.on == true and r.view.col == nil and r.view.burn == false and r.view.name == "눈꽃시험", "이벤트 동안: 켜졌다 · 모을 수 있다")
 	-- 버닝 캐릭터는 새 캐릭터를 만들 때만(2026-11-27 사용자 "버닝캐릭터는 신규캐릭터만가능하고, 캐릭터 생성할때 버닝지정하겠냐고 물어보는방식"):
 	--  창의 "burn"은 거절 · 고르는 판에 burnAsk(이벤트 동안 · 아직 없을 때) · 만들 때 넷째 값 true → 그 새 캐릭터가 버닝(계정에 하나)
 	r = handlers.Winter(player, "burn", false)
@@ -635,20 +659,16 @@ do
 	expect(made3 and made3.ok == true and made3.burn == false and s.acct.wn.burn == made2.id, "둘째는 버닝이 되지 않는다(계정에 하나)")
 	handlers.Chars(player, "enter", made2.id)
 	s = World.session(player)
-	r = handlers.Winter(player, "collect", false)
-	expect(r.ok == true and r.view.col.n == 1 and r.view.col.can == false, ("모았다(%s)"):format(tostring(r.msg)))
-	eq(Bag.count(s.hero, COIN), D.collect.coin, "눈꽃이 가방에")
-	r = handlers.Winter(player, "collect", false)
-	expect(r.ok == false and r.msg == D.words.collectDone, "오늘은 모았다")
 	-- 버닝 캐릭터로 들어왔다 → 영웅에 표가 붙는다 · 내 상태에 burnOn
 	r = handlers.Winter(player, "view", false)
 	expect(r.view.burnMine == true and r.view.burnName == "눈꽃버닝", "버닝 캐릭터로 들어왔다")
 	expect(s.hero.burn ~= nil and s.hero.burn.to == 150, "영웅에 버닝의 표")
 	World.tick(11)
-	expect(lastSelf() ~= nil and lastSelf().burnOn == true, "내 상태에 버닝 중")
 	r = handlers.Winter(player, "burn", false)
 	expect(r.ok == false and r.msg == D.words.burnNewOnly and s.acct.wn.burn == made2.id, "창에서는 바꾸지 못한다")
 	r = handlers.Winter(player, "burnTake", false)
+	expect(r.ok == false and r.msg == D.words.pickBad, "받을 칸을 주지 않으면 받지 않는다(모두 받는 길은 없다 — 2026-11-30)")
+	r = handlers.Winter(player, "burnTake", 10)
 	expect(r.ok == false and r.msg == D.words.burnLow, "아직 그 레벨이 아니다")
 	-- 치우기: 아직
 	r = handlers.Winter(player, "hunt", false)
@@ -656,7 +676,8 @@ do
 	s.acct.wn.hunt.kills, s.acct.wn.hunt.wk = 400, WS.weekOf(now)
 	r = handlers.Winter(player, "hunt", false)
 	expect(r.ok == true and r.view.hunt.got == 2, "두 번 치웠다")
-	eq(Bag.count(s.hero, COIN), D.collect.coin + 2 * D.hunt.coin, "눈꽃 +160")
+	expect(lastSelf() ~= nil and lastSelf().burnOn == true, "내 상태에 버닝 중(받은 뒤에 온 내 상태 — 2026-11-30: 그 전에는 눈꽃 모으기의 답 뒤에 봤다)")
+	eq(Bag.count(s.hero, COIN), 2 * D.hunt.coin, "눈꽃 +300")
 	-- 상점
 	r = handlers.Winter(player, "buy", "potion")
 	expect(r.ok == true, "물약을 샀다")
@@ -667,9 +688,13 @@ do
 	expect(r.ok == true and r.cash ~= nil and table.find(r.cash.mounts, "mount_boar_frost") ~= nil, "탈것을 샀다 — 계정의 판이 같이 온다")
 	-- 패스: 미션 → 받기
 	WS.count(s.acct.wn, "daily", 7)
-	r = handlers.Winter(player, "pass", false)
+	r = handlers.Winter(player, "pass")
+	expect(r.ok == false and r.msg == D.words.pickBad, "패스: 받을 칸을 주지 않으면 받지 않는다")
+	r = handlers.Winter(player, "pass", "paid:1")
+	expect(r.ok == false and r.msg == D.words.passLock, "패스: 프리미엄 줄은 사야 받는다")
+	r = handlers.Winter(player, "pass", "free:1")
 	expect(r.ok == true and r.view.pass.free == 1 and r.view.pass.step == 1, "1단계의 무료 칸")
-	r = handlers.Winter(player, "pass", false)
+	r = handlers.Winter(player, "pass", "free:1")
 	expect(r.ok == false and r.msg == D.words.passNone, "받을 것이 없다")
 	-- 프리미엄: 루나가 모자라면 안 된다 · 사면 루나가 빠지고 기록에 남는다
 	r = handlers.Winter(player, "premium", false)
@@ -689,7 +714,7 @@ do
 	expect(math.abs((s.hero.wnXp or 0) - D.pass.premium.xp / 100) < 1e-9, "프리미엄의 사냥 경험치 +10%가 붙는다")
 	r = handlers.Winter(player, "premium", false)
 	expect(r.ok == false and s.acct.bm.luna == 2000 - D.pass.premium.luna, "두 번 사지 못한다(루나 그대로)")
-	r = handlers.Winter(player, "pass", false)
+	r = handlers.Winter(player, "pass", "paid:1")
 	expect(r.ok == true and r.view.pass.paid == 1, "프리미엄 줄의 1단계")
 	-- 내 상태의 받을 것
 	expect(lastSelf() ~= nil and lastSelf().wnReady == 0, "다 받았다 — 받을 것 0")
@@ -709,17 +734,19 @@ do
 		end
 	end
 	eq(told, 1, "여정: 다 한 미션은 한 번 알린다")
-	expect(lastSelf() ~= nil and lastSelf().wnReady == 1, "여정: 받을 것 1")
+	expect(lastSelf() ~= nil and lastSelf().wnReady == 2, "여정: 받을 것 2(여정의 미션 하나 + 버닝 Lv.10의 칸 — 2026-11-30 버닝 보상이 Lv.10부터)")
 	local coin0 = Bag.count(s.hero, COIN)
 	r = handlers.Winter(player, "journey", false)
+	expect(r.ok == false and r.msg == D.words.pickBad, "여정: 받을 미션을 주지 않으면 받지 않는다")
+	r = handlers.Winter(player, "journey", "m:lv10")
 	expect(r.ok == true and table.find(r.view.jr.got, "lv10") ~= nil, ("여정: 받았다(%s)"):format(tostring(r.msg)))
 	eq(Bag.count(s.hero, COIN) - coin0, 50, "여정: 눈꽃 50")
-	r = handlers.Winter(player, "journey", false)
+	r = handlers.Winter(player, "journey", "m:lv10")
 	expect(r.ok == false and r.msg == D.words.journeyNone, "여정: 받을 것이 없다")
 	-- 친구가 생기면 10초 안에(일일 의뢰 · 던전 · 토벌 · 보스는 그 자리에서 — sim은 아래 ⑪)
 	s.hero.friends = { ["99"] = { name = "벗", class = "axion", level = 5, at = now } }
 	World.tick(11)
-	expect(s.acct.wn.jr.done.friend == true, "여정: 친구가 생겼다")
+	expect(s.acct.wn.jr.done.friend == nil, "여정: 「친구 사귀기」 미션은 없다(2026-11-30 사용자 \"친구 못사귈수도있잖아\")")
 	s.hero.friends = {}
 	expect(s.acct.wn.jr.done.job2 == nil, "여정: 2차 전직은 아직")
 	-- 이벤트가 끝났다: 10초마다의 손질이 덤을 지운다
@@ -727,8 +754,8 @@ do
 	World.tick(11)
 	World.tick(11)
 	expect(s.hero.burn == nil and s.hero.wnXp == nil, "이벤트가 끝나면 서버가 덤을 지운다")
-	r = handlers.Winter(player, "collect", false)
-	expect(r.ok == false and r.view.on == false, "끝난 뒤에는 모으지 못한다")
+	r = handlers.Winter(player, "hunt", false)
+	expect(r.ok == false and r.view.on == false, "끝난 뒤에는 치우지 못한다")
 	Winter.clock = os.time
 	WS.clock = os.time
 end
@@ -737,6 +764,7 @@ end
 do
 	local texts, buttons, tabs, bars, scrolls, groups = {}, {}, {}, {}, {}, {}
 	local tagSamples, bubbleSamples = {}, {} -- (눈꽃 상점의 이름표 · 말풍선 칸 — 2026-11-28)
+	local hits = {} -- 누르는 칸들(Ui.hit — 부모의 이름으로 찾는다: 아래 hitOn)
 	local function frame(name)
 		local f = { Name = name, Visible = true, ZIndex = 1 }
 		function f:Destroy()
@@ -797,7 +825,7 @@ do
 		box = function(parent) local f = frame("Box"); f.parent = parent; return f end, -- (부모를 안다 — 2026-11-28 카드 안의 글 · 단추가 탭을 바꾼 뒤에도 살아 있는 것으로 잡혔다)
 		line = function() return frame("Line") end,
 		smallIcon = function() return frame("Icon") end,
-		hit = function() return { Activated = sigW() } end,
+		hit = function(parent) local hh = { parent = parent, Activated = sigW() }; table.insert(hits, hh); return hh end, -- (누르는 칸 — 2026-11-30 골라 받기: 미션 줄 · 버닝의 마디 · 패스의 칸)
 		hasPic = function(name) return KIT.parts.pics.icons[name] ~= nil end,
 		pic = function() return frame("Pic") end,
 		-- (2026-11-28 눈꽃 상점의 이름표 칸: 내 이름을 그 테두리로)
@@ -854,7 +882,7 @@ do
 			if p.gone then
 				return false
 			end
-			p = p.parent
+			p = p.parent or p.Parent -- (Parent = 패스의 옆으로 미는 길처럼 Instance.new로 만든 것 — 2026-11-30: 그 안의 누르는 칸이 지워진 뒤에도 살아 있는 것으로 잡혔다)
 		end
 		return true
 	end
@@ -897,6 +925,16 @@ do
 			end
 		end
 	end
+	-- 그 이름의 칸에 붙은 누르는 것(살아 있는 것 — 없으면 nil)
+	local function hitOn(name)
+		local out = nil
+		for _, hh in hits do
+			if alive(hh) and type(hh.parent) == "table" and hh.parent.Name == name then
+				out = hh
+			end
+		end
+		return out
+	end
 	local function button(name)
 		local out = nil
 		for _, b in buttons do
@@ -936,7 +974,7 @@ do
 		-- (2026-11-28 다시 그린 창: 왼쪽에 장 다섯 · 오른쪽 목록은 고른 장의 미션만 — 처음에는 아직 받지 않은 첫 장)
 		eq(scrolls[#scrolls].contentH, #J.chapters[1].missions * JR.row, code .. ": 여정의 목록(1장의 미션)")
 		expect(#J.chapters * L.journey.chip + 4 + 26 <= L.bodyH, code .. ": 장 다섯과 「받기」가 속에 든다")
-		expect(button("JourneyTake") ~= nil and button("JourneyTake").enabled == false, code .. ": 받을 것이 없으면 꺼져 있다")
+		expect(button("JourneyTake") == nil and button("ChapterTake") == nil, code .. ": 모두 받는 단추는 없다 · 장 보상 단추는 아직 없다")
 		for i, ch in J.chapters do
 			for k, m in ch.missions do
 				if i <= 2 then
@@ -953,9 +991,22 @@ do
 		state.view = viewOf(acct, cid, now)
 		view.refresh()
 		fits(code .. " 여정(1장 받음 · 2장 다 함 · 3~5장 하나씩)")
-		expect(button("JourneyTake").enabled == true, code .. ": 받을 것이 있으면 켜진다")
-		button("JourneyTake").click()
-		eq(state.did, "journey", code .. ": 서버에 journey를 보낸다")
+		-- 골라 받기(2026-11-30): 고른 장(2장 — 다 했고 아직 받지 않았다)의 미션 줄을 누르면 그 미션 하나만
+		expect(hitOn("Mission_dg1") ~= nil and hitOn("Mission_dg2") ~= nil, code .. ": 다 한 미션의 줄이 눌린다")
+		state.res = nil
+		hitOn("Mission_dg2").Activated:Fire()
+		expect(state.did == "journey" and state.arg == "m:dg2", code .. ": 서버에 그 미션(m:dg2)만 보낸다")
+		expect(button("ChapterTake") == nil, code .. ": 미션을 다 받기 전에는 장 보상 단추가 없다")
+		for _, m in J.chapters[2].missions do
+			acct.wn.jr.got[m.id] = true
+		end
+		state.view = viewOf(acct, cid, now)
+		view.refresh()
+		fits(code .. " 여정(2장의 미션을 모두 받음 — 장 보상 받기)")
+		expect(hitOn("Mission_dg1") == nil, code .. ": 받은 미션의 줄은 눌리지 않는다")
+		expect(button("ChapterTake") ~= nil, code .. ": 미션을 모두 받으면 「장 보상 받기」가 나온다")
+		button("ChapterTake").click()
+		expect(state.did == "journey" and state.arg == "c:c2", code .. ": 서버에 그 장(c:c2)의 보상을 보낸다")
 		-- 달빛 버닝: 버닝 캐릭터가 없다 → 「새 캐릭터를 만들 때 정한다」(정하기 단추는 없다 — 2026-11-27)
 		tabs[2].click()
 		fits(code .. " 버닝(없음)")
@@ -964,8 +1015,20 @@ do
 		state.view = viewOf(acct, cid, now)
 		view.refresh()
 		fits(code .. " 버닝(내 캐릭터)", true)
-		local take = button("BurnTake")
-		expect(take ~= nil and take.enabled == true, code .. ": Lv.30 — 받기가 켜진다")
+		expect(button("BurnTake") == nil, code .. ": 모두 받는 단추는 없다(2026-11-30)")
+		expect(hitOn("BurnCell_10") ~= nil and hitOn("BurnCell_30") ~= nil and hitOn("BurnCell_150") ~= nil, code .. ": 마디 열다섯이 눌린다")
+		state.did, state.res = nil, nil
+		hitOn("BurnCell_30").Activated:Fire()
+		expect(state.did == "burnTake" and state.arg == 30, code .. ": 받을 수 있는 마디(Lv.30)를 누르면 그것 하나만 보낸다")
+		state.did = nil
+		hitOn("BurnCell_40").Activated:Fire()
+		expect(state.did == nil and WW.burnSel == 40, code .. ": 아직인 마디는 서버에 보내지 않고 아래에 그 보상의 글을 보인다")
+		for _, r in D.burn.rewards do
+			WW.burnSel = r.lv
+			view.refresh()
+			fits(code .. " 버닝(마디 Lv." .. r.lv .. "의 글)", true)
+		end
+		WW.burnSel = nil
 		local a2, _, c2 = account("axion")
 		-- 다른 캐릭터가 버닝 캐릭터
 		Winter.burnPick(a2.wn, 77, 1, now)
@@ -981,36 +1044,25 @@ do
 		state.me = { level = 150, titles = {} }
 		view.refresh()
 		fits(code .. " 버닝(다 받음)", true)
-		expect(button("BurnTake").enabled == false, code .. ": 다 받으면 꺼진다")
-		-- 눈꽃 모으기
+		state.did = nil
+		hitOn("BurnCell_150").Activated:Fire()
+		expect(state.did == nil, code .. ": 다 받은 마디는 눌러도 서버에 보내지 않는다")
+		WW.burnSel = nil
+		-- 눈 치우기(눈꽃 모으기의 칸은 2026-11-30에 뺐다)
 		state.me = { level = 30, titles = {} }
 		tabs[3].click()
-		fits(code .. " 모으기(처음)")
-		local col = button("Collect")
-		expect(col ~= nil and col.enabled == true, code .. ": 「모으기」가 켜져 있다")
+		fits(code .. " 치우기(처음)")
+		expect(button("Collect") == nil, code .. ": 「모으기」 단추는 없다")
 		expect(button("Hunt").enabled == false, code .. ": 「치우기」는 아직")
-		Winter.collect(acct.wn, acct, h, now, 1)
-		state.res = { ok = true, msg = Lang.t(D.words.collectGot), view = viewOf(acct, cid, now) }
-		col.click()
-		eq(state.did, "collect", code .. ": 서버에 collect를 보낸다")
-		fits(code .. " 모으기(오늘은 모았다)")
-		expect(button("Collect").enabled == false, code .. ": 모은 뒤에는 꺼진다")
 		-- 가장 긴 수: 마흔 번 다 · 치우기 다 · 누적 40
-		acct.wn.col.n, acct.wn.col.w = D.collect.total, D.collect.perWeek
+		-- 가장 긴 수: 치우기 다 · 누적 38
 		acct.wn.hunt.kills, acct.wn.hunt.got, acct.wn.hunt.all, acct.wn.hunt.wk = 1000, 3, 38, Winter.weekOf(now)
 		state.view = viewOf(acct, cid, now)
 		view.refresh()
-		fits(code .. " 모으기(가장 긴 수)")
+		fits(code .. " 치우기(가장 긴 수)")
 		expect(button("Hunt").enabled == true, code .. ": 받을 「치우기」가 있다")
 		button("Hunt").click()
 		eq(state.did, "hunt", code .. ": 서버에 hunt를 보낸다")
-		for n = 0, D.collect.total do
-			local text = WW.nextBonus(n)
-			expect(pixelText.Measure(text, "small") <= w - S.btnW - 8, ("%s: 다음 덤의 글이 든다(%d번 모음)"):format(code, n))
-		end
-		for _, why in { "today", "week", "all" } do
-			expect(pixelText.Measure(WW.collectWhy(why), "small") <= w - S.btnW - 8, code .. ": 못 모으는 까닭의 글이 든다 " .. why)
-		end
 		-- 눈꽃 상점
 		tabs[4].click()
 		fits(code .. " 상점(눈꽃 0)")
@@ -1046,7 +1098,7 @@ do
 		state.view = viewOf(acct, cid, now)
 		tabs[5].click()
 		fits(code .. " 패스(처음)")
-		expect(button("PassTake").enabled == false, code .. ": 받을 것이 없으면 꺼져 있다")
+		expect(button("PassTake") == nil and hitOn("PassCell_free_1") == nil, code .. ": 모두 받는 단추는 없다 · 닿은 단계가 없으면 눌리는 칸도 없다")
 		local prem = button("Premium")
 		expect(prem ~= nil, code .. ": 프리미엄의 값 단추")
 		prem.click()
@@ -1066,9 +1118,21 @@ do
 		state.res = nil
 		view.refresh()
 		fits(code .. " 패스(12단계 · 프리미엄)")
-		expect(button("PassTake").enabled == true and button("Premium") == nil, code .. ": 받기가 켜진다 · 프리미엄 단추는 없다")
-		button("PassTake").click()
-		eq(state.did, "pass", code .. ": 서버에 pass를 보낸다")
+		expect(button("PassTake") == nil and button("Premium") == nil, code .. ": 모두 받는 단추 · 프리미엄 단추는 없다")
+		-- 골라 받기(2026-11-30): 닿았고 아직 받지 않은 칸만 눌린다 — 누르면 그 칸 하나만
+		expect(hitOn("PassCell_free_3") == nil and hitOn("PassCell_free_4") ~= nil and hitOn("PassCell_free_12") ~= nil and hitOn("PassCell_free_13") == nil, code .. ": 무료 줄 — 받은 3단계까지 · 닿지 않은 13단계는 눌리지 않는다")
+		expect(hitOn("PassCell_paid_1") ~= nil and hitOn("PassCell_paid_12") ~= nil, code .. ": 프리미엄 줄 — 닿은 단계가 모두 눌린다")
+		state.did = nil
+		hitOn("PassCell_free_5").Activated:Fire()
+		expect(state.did == "pass" and state.arg == "free:5", code .. ": 서버에 그 칸(free:5)만 보낸다")
+		hitOn("PassCell_paid_12").Activated:Fire()
+		expect(state.did == "pass" and state.arg == "paid:12", code .. ": 프리미엄 줄의 그 칸(paid:12)")
+		-- 띄엄띄엄 받은 칸(7단계)은 다시 눌리지 않는다
+		acct.wn.pass.fx[7] = true
+		state.view = viewOf(acct, cid, now)
+		view.refresh()
+		expect(hitOn("PassCell_free_7") == nil and hitOn("PassCell_free_6") ~= nil, code .. ": 골라 받은 7단계는 받은 칸 · 그 앞의 6단계는 그대로 받을 수 있다")
+		acct.wn.pass.fx[7] = nil
 		-- 서른 단계를 다 오름
 		acct.wn.pass.pts, acct.wn.pass.free, acct.wn.pass.paid = D.pass.steps * D.pass.per, 30, 30
 		state.view = viewOf(acct, cid, now)
@@ -1090,9 +1154,9 @@ do
 		state.view = Winter.view(acct.wn, acct, cid, FROM - 100)
 		view.refresh()
 		fits(code .. " 이벤트 전")
-		expect(button("PassTake") == nil, code .. ": 이벤트가 아니면 속이 없다")
+		expect(button("Hunt") == nil and hitOn("PassCell_free_1") == nil, code .. ": 이벤트가 아니면 속이 없다")
 		-- 서버의 글(요청의 답 · 알림)
-		for _, key in { "off", "full", "burnDone", "burnHave", "burnNot", "burnLow", "burnNewOnly", "journeyNone", "collectDone", "collectWeekFull", "collectFull", "huntWeekFull", "once", "dayFull", "weekFull", "soldOut", "passNone", "premiumGot", "premiumOwn", "lunaShort" } do
+		for _, key in { "off", "full", "burnDone", "burnHave", "burnNot", "burnLow", "burnNewOnly", "journeyNone", "pickBad", "passLock", "huntWeekFull", "once", "dayFull", "weekFull", "soldOut", "passNone", "premiumGot", "premiumOwn", "lunaShort" } do
 			local text = D.words[key]
 			expect(pixelText.Measure(text, "small") <= w, ("%s: 결과 줄의 글이 든다 %s(%d / %d)"):format(code, key, pixelText.Measure(text, "small"), w))
 			expect(not (code == "en" and Lang.hasHangul(Lang.t(text))), code .. ": 영문이 있다 " .. key)
@@ -1100,7 +1164,7 @@ do
 		local Format = req("ReplicatedStorage/shared/lune/ui/format")
 		for _, text in {
 			Format.fill(D.words.short, { have = 99999, n = 1500 }), Format.fill(D.words.huntNot, { n = 200 }), Format.fill(D.words.burnHigh, { n = 148 }),
-			Format.fill(D.words.collectBonus, { n = 180 }), Format.fill(D.words.huntGot, { n = 400 }), Format.fill(D.words.dustJackpot, { n = Format.short(1234000) }),
+			Format.fill(D.words.huntGot, { n = 750 }), Format.fill(D.words.dustJackpot, { n = Format.short(1234000) }),
 			Format.fill(D.words.bought, { what = Winter.what(Winter.item("mount"), 1) }), Format.fill(D.words.bought, { what = Winter.what(Winter.item("scroll"), 1) }),
 		} do
 			expect(pixelText.Measure(text, "small") <= w, ("%s: 결과 줄의 글이 든다 「%s」"):format(code, Lang.t(text)))
@@ -1176,12 +1240,12 @@ do
 	old = Winter.journeyTick(t, 500, { level = 121, job = 4, awaken = true }, now)
 	expect(#old == 0 and not t.jr.done.lv10 and not t.jr.done.job4 and not t.jr.done.awaken, "여정: 높은 캐릭터의 레벨업으로는 낮은 미션이 채워지지 않는다")
 	Winter.journeyTick(t, cid, { level = 1, job = 1 }, now)
-	got = Winter.journeyTick(t, cid, { level = 35, job = 3, friends = 1, guild = true, region = "r6" }, now)
+	got = Winter.journeyTick(t, cid, { level = 35, job = 3, friends = 1, --[[ (친구 수는 이제 보지 않는다) ]] guild = true, region = "r6" }, now)
 	local names = {}
 	for _, m in got do
 		names[m.id] = true
 	end
-	expect(names.lv10 and names.job2 and names.job3 and not names.job4 and names.friend and names.guild and names.r6, "여정: 새 캐릭터가 오르며 밟는다(Lv.10 · 2 · 3차 · 친구 · 길드 · 새 지역)")
+	expect(names.lv10 and names.job2 and names.job3 and not names.job4 and not names.friend and names.guild and names.r6, "여정: 새 캐릭터가 오르며 밟는다(Lv.10 · 2 · 3차 · 길드 · 새 지역 — 「친구 사귀기」는 없다)")
 	got = Winter.journeyTick(t, cid, { level = 150, job = 4, awaken = true }, now)
 	names = {}
 	for _, m in got do
@@ -1193,9 +1257,24 @@ do
 	expect(ready > 0, "여정: 받을 것 " .. ready)
 	eq(Winter.ready(t, cid, 1, now) >= ready, true, "여정: 이벤트의 받을 것에 든다")
 	acct.bm = acct.bm or Cash.new()
-	local n, why, titles = Winter.journeyClaim(t, acct, h, now, 1)
-	expect(n > 0 and (why == nil or why == "full"), ("여정: 받았다 %d(%s)"):format(n, tostring(why)))
-	expect(t.jr.got.lv10 and t.jr.got.daily1 and t.jr.got.job2 and t.jr.got.rf1 and t.jr.got.friend and t.jr.gift.c1, "여정: 1장의 미션을 모두 받고 장 보상까지")
+	-- 골라 받기(2026-11-30): 그 미션 하나만 · 장 보상은 그 장의 미션을 모두 받은 뒤에
+	local n, why, titles = Winter.journeyClaim(t, acct, h, now, 1, "m:daily1")
+	expect(n == 1 and why == nil and t.jr.got.daily1 and not t.jr.got.lv10, "여정: 고른 미션(일일 의뢰) 하나만 받았다")
+	eq(select(2, Winter.journeyClaim(t, acct, h, now, 1, "m:daily1")), "none", "여정: 받은 미션은 다시 받지 못한다")
+	eq(select(2, Winter.journeyClaim(t, acct, h, now, 1, "m:dg2")), "none", "여정: 아직 하지 않은 미션")
+	eq(select(2, Winter.journeyClaim(t, acct, h, now, 1, "m:friend")), "bad", "여정: 없는 미션(친구 사귀기)")
+	eq(select(2, Winter.journeyClaim(t, acct, h, now, 1, 7)), "bad", "여정: 꼴이 다른 것")
+	eq(select(2, Winter.journeyClaim(t, acct, h, now, 1, "c:c1")), "none", "여정: 미션이 남은 장의 보상은 받지 못한다")
+	for _, id in { "lv10", "job2", "rf1" } do
+		eq(select(1, Winter.journeyClaim(t, acct, h, now, 1, "m:" .. id)), 1, "여정: 1장의 미션 " .. id)
+	end
+	n, why, titles = Winter.journeyClaim(t, acct, h, now, 1, "c:c1")
+	expect(n == 1 and why == nil and t.jr.gift.c1, "여정: 1장의 미션을 모두 받은 뒤 장 보상")
+	expect(table.find(titles, "snowstep") ~= nil and acct.bm.pets.pet_star_snow == true, "여정: 1장 보상 = 칭호 「눈꽃 여행자」 · 펫 「아기 눈꽃별」")
+	-- 남은 것 모두(번호 없이 — 시험의 길)
+	n, why = Winter.journeyClaim(t, acct, h, now, 1)
+	expect(n > 0 and (why == nil or why == "full"), ("여정: 남은 것을 받았다 %d(%s)"):format(n, tostring(why)))
+	expect(t.jr.got.lv10 and t.jr.got.daily1 and t.jr.got.job2 and t.jr.got.rf1 and t.jr.gift.c1, "여정: 1장의 미션 넷과 장 보상까지")
 	expect(table.find(titles, "snowstep") ~= nil and acct.bm.pets.pet_star_snow == true, "여정: 1장 보상 = 칭호 「눈꽃 여행자」 · 펫 「아기 눈꽃별」")
 	expect(not t.jr.gift.c2, "여정: 2장은 미션이 남았다(던전 dg2 · 토벌 rf3 · 그림자 사수)")
 	eq(Winter.journeyReady(t, now), 0, "여정: 다 받았다")

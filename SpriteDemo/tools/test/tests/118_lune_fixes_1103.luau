@@ -134,7 +134,9 @@ do
 	expect(not find(v.daily, "attend").done, "출석 전")
 	-- 출석하고 받는다 → 체크
 	Attend.checkIn(acct.att, NOW)
-	acct.att.got = acct.att.n
+	for k = 1, acct.att.n do -- (받은 칸 — 2026-11-30 골라 받기: 칸마다 적는다 · 그 전 got = n)
+		acct.att.p[k] = true
+	end
 	expect(Schedule.view(h, acct, NOW).daily[1].done, "출석하고 받으면 체크")
 	-- Lv.35 · 던전 퀘스트 끝 · 오늘의 의뢰 둘 다 냈다 · 던전 끝 · 토벌 두 번
 	h.level = 35

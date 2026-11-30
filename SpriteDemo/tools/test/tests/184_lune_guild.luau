@@ -506,3 +506,145 @@ do
 	expect(back.gapply and back.gapply.g == card.gid and back.gapply.n == "신청길드", "apply: the application is saved with the character")
 	Guild.noGap = false
 end
+
+-- 길드 찾기의 목록 「추천 길드」 · 이름의 토막으로 찾기 · 길드 보스 순위 · 신청자 프로필(2026-11-30 — 디스코드 「길드 추천」의 의견 → 사용자 "이 스크린샷 의견 반영해주고")
+do
+	local Guild = req("ServerScriptService/server/lune/modules/guild")
+	local War = req("ServerScriptService/server/lune/modules/guildWar")
+	local GW = req("ReplicatedStorage/shared/lune/sim/guildWar")
+	Guild.noGap = true
+	local DIR = RULE.dir
+	expect(typeof(DIR) == "table" and DIR.show >= 5 and DIR.live > DIR.keep, "list: the rule numbers are exported")
+	local pf, f = join(18406, "구경하는이", "salamander")
+	f.hero.level = 40
+	-- ① 길드가 없는 사람의 창에 지금 있는 길드들이 줄로 온다(이름 · 길드원 수 · 정원 · 보스 순위)
+	local v = handlers.Guild(pf, "view").view
+	expect(v.list and typeof(v.list.rows) == "table" and v.list.found == false, "list: a player without a guild gets the list")
+	local row = nil
+	for _, r in (v.list and v.list.rows) or {} do
+		if r.name == "신청길드" then
+			row = r
+		end
+	end
+	expect(row ~= nil and row.n == 2 and row.max == RULE.max and row.rank == false, "list: the guild made above is listed with its member count - " .. tostring(row and row.n))
+	local stored = Guild.memory[Guild.raw.dirKey]
+	expect(stored and stored.list and row and stored.list[row.gid] and stored.list[row.gid].n == "신청길드" and stored.list[row.gid].c == 2, "list: one document holds a line per guild")
+	-- 같은 사람 · 같은 때에는 차례가 같다(볼 때마다 줄이 뛰지 않는다)
+	local v2 = handlers.Guild(pf, "view").view
+	local same = #v2.list.rows == #v.list.rows
+	for i, r in v.list.rows do
+		same = same and v2.list.rows[i] and v2.list.rows[i].gid == r.gid
+	end
+	expect(same, "list: the order is stable between two views")
+	-- ② 이름의 토막으로 찾기 · 딱 맞는 이름이면 카드도 · 빈 글이면 추천으로 돌아간다
+	local part = handlers.Guild(pf, "find", "신청")
+	expect(part.ok and part.view.list.found == true and part.view.found == false, "find: a part of the name filters the list (no exact card) - " .. tostring(part.why))
+	local all = #part.view.list.rows >= 1
+	for _, r in part.view.list.rows do
+		all = all and string.find(r.name, "신청", 1, true) ~= nil
+	end
+	expect(all, "find: every listed guild contains the part")
+	local exact = handlers.Guild(pf, "find", "신청길드")
+	expect(exact.ok and exact.view.found and exact.view.found.name == "신청길드" and exact.view.found.rank == false and exact.view.list.found == true, "find: the exact name also gives the card")
+	local cleared = handlers.Guild(pf, "find", "")
+	expect(cleared.ok and cleared.view.found == false and cleared.view.list.found == false, "find: an empty text goes back to the recommended list")
+	local nf = handlers.Guild(pf, "find", "없는토막zz")
+	expect(not nf.ok and nf.why == WHY.notFound and nf.view.list.found == false, "find: nothing contains it")
+	-- ③ 길드 보스 순위: 이번 주의 판에 든 길드의 줄 · 카드에 순위
+	War.reset()
+	local week = GW.weekOf(War.clock())
+	War.memRank[week] = { other_1 = 900, [row.gid] = 500 }
+	local ranked = handlers.Guild(pf, "view").view
+	local rr = nil
+	for _, r in ranked.list.rows do
+		if r.gid == row.gid then
+			rr = r
+		end
+	end
+	expect(rr ~= nil and rr.rank == 2, "rank: the list row shows the guild boss rank - " .. tostring(rr and rr.rank))
+	expect(handlers.Guild(pf, "find", "신청길드").view.found.rank == 2, "rank: the found card shows it too")
+	handlers.Guild(pf, "find", "")
+	War.reset()
+	-- ④ 신청자 프로필: 줄에서 바로 신청 → 받는 쪽이 직업 · 레벨 · 전투력을 본다 · 전투력이 없는 옛 신청도 깨지지 않는다
+	local pm, m = join(18411, "프로필길드장", "mooni")
+	m.hero.level, m.hero.money = 40, 5000000
+	atClerk(pm, m)
+	handlers.Guild(pm, "check", "프로필길드")
+	expect(handlers.Guild(pm, "create", "프로필길드").ok, "profile: a guild to apply to")
+	expect(handlers.Guild(pm, "view").view.list == nil, "list: a player in a guild does not get the list")
+	local pgid = m.hero.guild
+	local ap = handlers.Guild(pf, "apply", pgid)
+	expect(ap.ok and f.hero.gapply and f.hero.gapply.g == pgid, "profile: applied from the list - " .. tostring(ap.why))
+	local mem = Guild.memory["a_" .. pgid]
+	local mine = nil
+	for _, e in mem.list do
+		if e.n == f.name then
+			mine = e
+		end
+	end
+	expect(mine ~= nil and mine.c == "salamander" and mine.l == 40 and typeof(mine.p) == "number" and mine.p > 0, "profile: class, level and power are stored with the application")
+	mem.list["old_1"] = { u = 1, n = "옛신청", c = "riven", l = 33, at = mine.at } -- (전투력이 없던 때의 신청)
+	local seen = handlers.Guild(pm, "view").view
+	local got1, got2 = nil, nil
+	for _, e in seen.apps or {} do
+		if e.name == f.name then
+			got1 = e
+		elseif e.name == "옛신청" then
+			got2 = e
+		end
+	end
+	expect(got1 ~= nil and got1.class == "salamander" and got1.level == 40 and typeof(got1.power) == "number" and got1.power > 0, "profile: the master sees class, level and power")
+	expect(got2 ~= nil and got2.class == "riven" and got2.level == 33 and got2.power == false, "profile: an old application without power still shows (power = false)")
+	local applied = handlers.Guild(pf, "view").view
+	expect(applied.apply and applied.apply.gid == pgid, "profile: the applicant's view names the guild applied to (the list marks that row)")
+	expect(handlers.Guild(pf, "unapply").ok, "profile: withdrawn")
+	-- ⑤ 차례 · 쉬는 길드 · 줄 수: 자리가 남은 길드가 먼저 · live초 동안 아무도 보지 않은 길드는 뺀다 · show줄까지
+	stored = Guild.memory[Guild.raw.dirKey] -- (줄을 적을 때마다 문서가 새 표로 바뀐다 — 지금의 것을 다시 잡는다)
+	local base = stored.list[row.gid].at
+	stored.list.full_1 = { n = "가득찬길드", c = RULE.max, m = "길드장", at = base }
+	stored.list.dead_1 = { n = "쉬는길드", c = 3, m = "길드장", at = base - DIR.live - 100 }
+	for i = 1, DIR.show + 6 do
+		stored.list["open_" .. i] = { n = "열린길드" .. i, c = 1 + i % 5, m = "길드장", at = base }
+	end
+	Guild.raw.dirDrop()
+	local big = handlers.Guild(pf, "view").view.list.rows
+	eq(#big, DIR.show, "order: at most show rows")
+	local fullSeen, deadSeen = false, false
+	for _, r in big do
+		fullSeen = fullSeen or r.n >= r.max
+		deadSeen = deadSeen or r.gid == "dead_1"
+	end
+	expect(not fullSeen, "order: open guilds fill the list before a full one")
+	expect(not deadSeen, "order: a guild nobody has seen for live seconds is not listed")
+	local partRows = handlers.Guild(pf, "find", "가득").view.list.rows
+	expect(#partRows == 1 and partRows[1].gid == "full_1" and partRows[1].n == RULE.max, "order: a full guild can still be found by name")
+	handlers.Guild(pf, "find", "")
+	-- 다른 사람은 다른 차례(섞는 수가 사람마다 다르다) — 줄의 모음은 같아도 차례가 달라질 수 있다: 적어도 한 사람은 첫 줄이 다르다
+	local firsts = {}
+	for _, uid in { 18406, 18407, 18408, 18409 } do
+		local px = if uid == 18406 then pf else (join(uid, "구경" .. uid, "axion"))
+		World.session(px).hero.level = 40
+		firsts[handlers.Guild(px, "view").view.list.rows[1].gid] = true
+	end
+	local kinds = 0
+	for _ in firsts do
+		kinds += 1
+	end
+	expect(kinds >= 2, "order: different players see a different first row")
+	for i = 1, DIR.show + 6 do
+		stored.list["open_" .. i] = nil
+	end
+	stored.list.full_1, stored.list.dead_1 = nil, nil
+	Guild.raw.dirDrop()
+	-- ⑥ 해체하면 줄이 지워진다
+	local pg, g = join(18410, "혼자길드장", "reaper")
+	g.hero.level, g.hero.money = 40, 5000000
+	atClerk(pg, g)
+	handlers.Guild(pg, "check", "잠깐길드")
+	expect(handlers.Guild(pg, "create", "잠깐길드").ok, "disband: made")
+	local gid = g.hero.guild
+	expect(Guild.memory[Guild.raw.dirKey].list[gid] ~= nil and Guild.memory[Guild.raw.dirKey].list[gid].c == 1, "disband: listed after making")
+	expect(handlers.Guild(pg, "leave").ok and g.hero.guild == nil, "disband: the lone master leaves")
+	expect(Guild.memory[Guild.raw.dirKey].list[gid] == nil, "disband: the line is removed")
+	Guild.noGap = false
+end

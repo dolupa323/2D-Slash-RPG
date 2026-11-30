@@ -1158,7 +1158,7 @@ local salamander = {
 	--  자리 = 머리 위(2026-11-25 사용자 "리퍼 사신화나, 살라맨더 게이지들 머리 위로 올리자 무니처럼" — Common.GAUGE_UP)
 	draw = function(ctx, g)
 		coil(ctx, g, true)
-		if g.sk("sl_heat") <= 0 then
+		if g.sk("sl_heat") <= 0 or g.riding then -- (탈것을 탄 동안은 그리지 않는다 — 2026-11-30 사용자 "머리위에 게이지 있는직업들 라이딩타면 왜 게이지만 그대로있냐": 몸은 안장 위로 올라가 작아지는데 게이지만 서 있을 때의 자리에 남았다)
 			return
 		end
 		local x, y, n = R(g.x) - 9, R(g.y) - Common.GAUGE_UP, steps(g)

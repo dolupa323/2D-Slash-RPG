@@ -920,29 +920,32 @@ function CashWindow.build(body: Frame, ctx, w: number, h: number, arg: any, grid
 				table.insert(cell.tick, t)
 			end
 			Ui.hit(edge).Activated:Connect(function()
-				passSel = if passSel == i then nil else i
+				-- 골라 받기(2026-11-30 사용자: "출석체크나, 패스나 아이템을 한번에 받는게 아니라 내가 받고싶은것만 눌러서 받을수 있어야해"):
+				--  받을 칸(금빛 테 · 칸 번호 대신 「받기」)을 누르면 그 칸의 보상만 보관함으로 — 그 전: 아래 오른쪽의 「보상 받기」 단추가 받을 수 있는 것을 모두
+				if cell.ready then
+					if waiting then
+						return
+					end
+					waiting = true
+					local res = ctx.cashDo("pass", i)
+					waiting = false
+					note, noteTone = nil, nil
+					if res and res.ok then
+						note, noteTone = Format.fill(PW.gotOne, { n = i }), C.green
+					elseif res and res.why then
+						note, noteTone = res.why, C.red
+					end
+					passSel = nil
+					view.refresh()
+					return
+				end
+				passSel = if passSel == i then nil else i -- 그 밖의 칸: 그 칸의 보상이 아래에
 				view.refresh()
 			end)
 			passRow.cells[i] = cell
 		end
 		local dy = S.passGridY + 3 * (S.passCellH + S.passGap) + 2
-		passRow.detail = Ui.text(passBox, "", 0, dy + 6, w - S.btnW - 8, { color = C.dim })
-		passRow.claim = Ui.button(passBox, PW.claim, w - S.btnW, dy, S.btnW, function()
-			if waiting then
-				return
-			end
-			waiting = true
-			local res = ctx.cashDo("pass")
-			waiting = false
-			note, noteTone = nil, nil
-			if res and res.ok then
-				note, noteTone = Format.fill(PW.got, { n = res.got or 0 }), C.green
-			elseif res and res.why then
-				note, noteTone = res.why, C.red
-			end
-			view.refresh()
-		end, { main = true, h = 22 })
-		passRow.claim.frame.Name = "PassClaim"
+		passRow.detail = Ui.text(passBox, "", 0, dy + 6, w, { color = C.dim }) -- (그 전 이 줄의 오른쪽: 한꺼번에 받는 「보상 받기」 단추)
 	end
 
 	Ui.line(body, 0, fy - 5, w)
@@ -1367,7 +1370,9 @@ function CashWindow.build(body: Frame, ctx, w: number, h: number, arg: any, grid
 				local cu = passRow.cells[i]
 				cu.edge.BackgroundColor3 = if c.ready then C.gold elseif passSel == c.step then C.accent elseif c.open then C.accentDark else C.line
 				cu.fill.BackgroundColor3 = if c.open then C.panelHot else C.panel2
-				cu.num:color(if c.open then C.text else C.off)
+				cu.ready = c.ready -- (누르면 받는 칸 — 위 Activated)
+				cu.num:set(if c.ready then PW.take else tostring(c.step)) -- 받을 칸 = 칸 번호 대신 「받기」
+				cu.num:color(if c.ready then C.gold elseif c.open then C.text else C.off)
 				Ui.setWorldIcon(cu.icon, if c.paid[1] == "potion" and potion then potion.icon else PD.kinds[c.paid[1]].icon)
 				cu.icon.ImageTransparency = if c.gotP then 0.6 else 0 -- 받은 칸 = 흐리게
 				for _, t in cu.tick do
@@ -1375,9 +1380,9 @@ function CashWindow.build(body: Frame, ctx, w: number, h: number, arg: any, grid
 				end
 			end
 			local sel = passSel and cells[passSel]
-			passRow.detail:set(if sel then CashWindow.passCellText(sel) else PD.lines[1])
-			passRow.detail:color(if sel then C.text else C.dim)
-			passRow.claim:setEnabled((pv.ready or 0) > 0)
+			local hasReady = (pv.ready or 0) > 0
+			passRow.detail:set(if sel then CashWindow.passCellText(sel) elseif hasReady then PW.pick else PD.lines[1])
+			passRow.detail:color(if sel then C.text elseif hasReady then C.gold else C.dim)
 		end
 		all:setEnabled(n > 0)
 		-- 뽑기 제한 계정의 선물하기(2026-11-11): 아래 줄에 까닭(빨강) — 「선물이 안 된다고 떠야지」

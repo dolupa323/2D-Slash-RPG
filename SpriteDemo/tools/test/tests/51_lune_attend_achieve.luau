@@ -56,17 +56,30 @@ expect(Attend.checkIn(t, KST_1016_0000), "다음 날 또 한 칸")
 eq(t.n, 2, "두 칸 — 이어서 오지 않아도 쌓인다")
 eq(Attend.ready(t), 2, "받을 칸 둘")
 local v = Attend.view(t, KST_1016_0000)
-expect(v.month == 10 and v.n == 2 and v.got == 0 and v.today == true and v.days == 28, "판의 모습")
+expect(v.month == 10 and v.n == 2 and #v.p == 0 and v.ready == 2 and v.today == true and v.days == 28, "판의 모습")
 
--- 받기: 앞에서부터 · 보상은 누른 캐릭터에게
+-- 골라 받기(2026-11-30 사용자: "출석체크나, 패스나 아이템을 한번에 받는게 아니라 내가 받고싶은것만 눌러서 받을수 있어야해"): 고른 칸 하나만 · 보상은 누른 캐릭터에게
 local h = Hero.new(1, "riven")
 local money0, dust0 = h.money, h.dust
-local got, why = Attend.claim(t, h)
-eq(got, 2, "두 칸을 받는다")
-eq(why, nil, "막힘 없음")
+local got, why = Attend.claim(t, h, 2)
+expect(got == true and why == nil, "2일만 받는다(1일은 건너뛴다)")
+eq(h.money, money0, "1일의 달돈은 아직 받지 않았다")
+expect(Attend.taken(t, 2) and not Attend.taken(t, 1), "받은 칸 = 2일뿐")
+eq(Attend.ready(t), 1, "받을 칸 하나(1일)")
+got, why = Attend.claim(t, h, 2)
+expect(got == false and why == "none", "받은 칸은 다시 받지 못한다")
+for _, bad in { 0, 3, 29, 1.5, "1", -1 } do
+	got, why = Attend.claim(t, h, bad)
+	expect(got == false and why == "none", "아직 차지 않은 칸 · 이상한 번호는 받지 못한다 " .. tostring(bad))
+end
+got, why = Attend.claim(t, h, nil)
+expect(got == false and why == "none", "칸을 말하지 않으면 받지 못한다(한꺼번에 받기는 없다)")
+got, why = Attend.claim(t, h, 1)
+expect(got == true and why == nil, "나중에 1일도 받는다")
 eq(h.money, money0 + (ATT.rewards[1].money or 0), "1일 = 달돈")
-eq(t.got, 2, "받은 칸 둘")
 eq(Attend.ready(t), 0, "받을 것 없음")
+local v2 = Attend.view(t, KST_1016_0000)
+expect(#v2.p == 2 and v2.p[1] == 1 and v2.p[2] == 2 and v2.ready == 0, "화면에 보내는 받은 칸의 목록")
 
 -- 28칸에서 멈춘다 · 달이 바뀌면 새 판(받지 않은 칸은 사라진다)
 for d = 2, 40 do
@@ -79,30 +92,45 @@ for d = 0, 16 do
 end
 eq(t2.m, 202610, "10월의 판")
 eq(t2.n, 17, "10월 15일 ~ 31일 = 17칸")
+expect(Attend.claim(t2, Hero.new(3, "riven"), 5), "10월의 5일을 받아 둔다(달이 바뀌면 지워지는지 보려고)")
 expect(Attend.checkIn(t2, KST_1101_0000), "11월 1일")
 eq(t2.m, 202611, "새 판")
 eq(t2.n, 1, "새 판의 첫 칸")
-eq(t2.got, 0, "받은 칸도 새로")
+expect(next(t2.p) == nil and Attend.ready(t2) == 1, "받은 칸도 새로(지난달에 받지 않은 칸은 사라진다)")
 eq(t2.total, 18, "지금까지 출석한 날은 그대로 쌓인다")
 
--- 가방이 차면 거기서 멈추고 남겨 둔다
+-- 가방이 차면 그 칸은 받지 못하고 그대로 남는다(다른 칸은 받는다)
 local h2 = Hero.new(2, "axion")
 local t3 = Attend.new()
-t3.m, t3.n, t3.got, t3.last = 202610, 3, 0, Attend.dayOf(KST_1015_0000)
+t3.m, t3.n, t3.last = 202610, 3, Attend.dayOf(KST_1015_0000)
 for i = 1, Bag.size(h2) do
 	h2.use[i] = { item = "potion4", n = 200 } -- 소비 탭을 다 채운다
 end
-got, why = Attend.claim(t3, h2)
-eq(got, 1, "1일(달돈)은 받고 2일(물약)에서 멈춘다")
-expect(why ~= nil, "가방이 찬 까닭")
-eq(t3.got, 1, "남은 칸은 그대로(다시 받는다)")
+got, why = Attend.claim(t3, h2, 2)
+expect(got == false and why ~= nil and why ~= "none", "2일(물약)은 가방이 차서 받지 못한다 — 까닭")
+expect(not Attend.taken(t3, 2) and Attend.can(t3, 2), "그 칸은 그대로 남는다(다시 누른다)")
+got, why = Attend.claim(t3, h2, 1)
+expect(got == true, "1일(달돈)은 받는다")
+eq(Attend.ready(t3), 2, "남은 칸 둘")
 
 -- 저장
+expect(Attend.claim(t2, h, 1), "새 판의 1일을 받아 둔다(저장을 보려고)")
 local packed = Attend.pack(t2)
 local back = Attend.unpack(packed)
-expect(back.m == t2.m and back.n == t2.n and back.got == t2.got and back.last == t2.last and back.total == t2.total, "저장한 대로")
-local junk = Attend.unpack({ m = "x", n = 99, got = -1 })
-expect(junk.n == 0 and junk.got == 0 and junk.m == 0, "이상한 꼴은 새 판")
+expect(back.m == t2.m and back.n == t2.n and back.last == t2.last and back.total == t2.total, "저장한 대로")
+for k = 1, ATT.days do
+	eq(Attend.taken(back, k), Attend.taken(t2, k), "받은 칸도 저장한 대로 " .. k)
+end
+-- 옛 기록(2026-11-30 전 — got = 앞에서 받은 수): 1 ~ got 칸을 받은 것으로 읽는다 · 받지 않은 칸은 그대로 받을 수 있다
+local old = Attend.unpack({ m = 202610, n = 12, got = 9, last = 5, total = 30 })
+eq(old.n, 12, "옛 기록: 찬 칸 그대로")
+for k = 1, 12 do
+	eq(Attend.taken(old, k), k <= 9, "옛 기록: 앞의 아홉 칸을 받았다 " .. k)
+end
+eq(Attend.ready(old), 3, "옛 기록: 받을 칸 셋")
+expect(Attend.pack(old).got == nil and #Attend.pack(old).p == 9, "다시 저장하면 새 꼴(받은 칸의 목록)")
+local junk = Attend.unpack({ m = "x", n = 99, got = -1, p = { 1, "x", 50 } })
+expect(junk.n == 0 and Attend.ready(junk) == 0 and next(junk.p) == nil and junk.m == 0, "이상한 꼴은 새 판")
 eq(Attend.unpack(nil).n, 0, "없으면 새 판")
 
 -- 보상 글
@@ -357,13 +385,20 @@ local s = World.session(p)
 eq(s.acct.att.n, 1, "들어오면 오늘의 칸이 찬다")
 local r = handlers.Attend(p, "view")
 expect(r and r.fresh == true, "오늘 처음 — 창을 한 번 띄운다")
-expect(r.view.n == 1 and r.view.got == 0, "판의 모습")
+expect(r.view.n == 1 and #r.view.p == 0 and r.view.ready == 1, "판의 모습")
 r = handlers.Attend(p, "view")
 eq(r.fresh, false, "두 번째로 물을 때는 띄우지 않는다")
 local m0 = s.hero.money
 r = handlers.Attend(p, "claim")
+expect(r.got == 0 and r.why == "none" and s.hero.money == m0, "칸을 말하지 않으면 받지 못한다(2026-11-30 골라 받기)")
+r = handlers.Attend(p, "claim", 2)
+expect(r.got == 0 and r.why == "none", "아직 차지 않은 칸은 받지 못한다")
+r = handlers.Attend(p, "claim", 1)
 eq(r.got, 1, "1일을 받는다")
 eq(s.hero.money, m0 + (ATT.rewards[1].money or 0), "보상은 들어온 캐릭터에게")
+expect(#r.view.p == 1 and r.view.ready == 0, "받은 뒤의 판")
+r = handlers.Attend(p, "claim", 1)
+expect(r.got == 0 and s.hero.money == m0 + (ATT.rewards[1].money or 0), "같은 칸을 두 번 받지 못한다")
 -- 업적: 셈이 오르면 1초 시계가 알린다(띠)
 table.clear(sent)
 s.acct.ach.c.kill = 100

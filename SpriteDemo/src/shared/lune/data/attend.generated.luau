@@ -34,5 +34,5 @@ return {
 		{ dust = 30 },
 		{ dust = 120, money = 3000 },
 	},
-	words = { title = "출석", head = "{month}월 출석 {n}/{days}", reset = "자정에 하루", take = "받기", taken = "받음", today = "오늘", day = "{n}일", ready = "받을 칸 {n}", next = "다음 칸", none = "받을 것 없음", full = "가방이 차서 {n}칸은 남겨 둡니다", got = "출석 보상을 받았습니다", note = "28칸 — 며칠 빠져도 다 채웁니다", money = "달돈 {n}", dust = "달가루 {n}", potion = "물약 {n}병", scroll = "귀환 주문서 {n}장" },
+	words = { title = "출석", head = "{month}월 출석 {n}/{days}", reset = "자정에 하루", take = "받기", taken = "받음", today = "오늘", day = "{n}일", ready = "받을 칸 {n}", next = "다음 칸", none = "받을 것 없음", full = "가방이 차서 받지 못했습니다", pick = "빛나는 칸을 눌러 받습니다", got = "출석 보상을 받았습니다", note = "28칸 — 며칠 빠져도 다 채웁니다", money = "달돈 {n}", dust = "달가루 {n}", potion = "물약 {n}병", scroll = "귀환 주문서 {n}장" },
 }

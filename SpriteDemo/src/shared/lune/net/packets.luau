@@ -72,7 +72,7 @@ local packets = {
 	--  돌려주는 값 { ok, why, reward = { xp, money, dust, all, name }, view = sim/daily.luau의 view }
 	Daily = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any, t.any }, RateLimit = { PerSecond = 4, Burst = 8 } },
 	-- 출석(2026-10-15): "view" = 판 { view, fresh(오늘 처음 들어와 칸이 찼다 — 창을 한 번 띄운다) } · "claim" = 받지 않은 칸을 모두 받는다 { view, got, why }
-	Attend = { Kind = "Function", Direction = "ClientToServer", Args = { t.string }, RateLimit = { PerSecond = 2, Burst = 4 } },
+	Attend = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any }, RateLimit = { PerSecond = 4, Burst = 8 } }, -- 둘째 = 받을 칸(claim — 2026-11-30 골라 받기: 칸을 하나씩 누르므로 빈도를 1초에 둘 → 넷으로)
 	-- 겨울 이벤트 「눈꽃 달밤」(2026-11-24 — sim/winter.luau): "view" · "collect"(눈꽃 모으기) · "hunt"(눈 치우기) · "buy" 물건(눈꽃 상점) · "burn"(지금 캐릭터를 버닝 캐릭터로) ·
 	--  "burnTake"(레벨 달성 보상) · "pass"(겨울 패스의 보상) · "premium"(프리미엄 — 루나) → { ok, msg?, view, cash?, big? }
 	Winter = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any }, RateLimit = { PerSecond = 3, Burst = 6 } },

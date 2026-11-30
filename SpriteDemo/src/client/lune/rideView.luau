@@ -40,7 +40,7 @@ end
 -- 로벅스 펫인가(빨아들인다 — 2026-10-22). 쿠폰 펫 · 모르는 것은 아니다
 function RideView.sucks(id: any): boolean
 	local q = PET[id]
-	return q ~= nil and not q.free and RIDE.pet.suck ~= nil
+	return q ~= nil and (not q.free or q.vac == true) and RIDE.pet.suck ~= nil -- (vac = 팔지 않는 펫이지만 빨아들인다 — 겨울 패스 프리미엄의 펫 · 2026-11-30)
 end
 RideView.MOUNT = MOUNT
 -- Draw order on the hero layer (2026-11-24 night - the user: "탈것들 지금 대시나 이런거 되게 이상하게 이미지가 잘려 라이딩 전체가 어떤 그림범위여야하는데 ...

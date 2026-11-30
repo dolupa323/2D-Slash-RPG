@@ -72,3 +72,32 @@ do
 		end
 	end
 end
+
+-- ③ 「페이지」 단추(1/3)는 큰 화면에서도 스킬 칸의 무리 곁에 있다(2026-11-30 사용자 "버튼 넘길수있는 1/3 버튼이 가운데 생기는버그가 있어, 패드류 에서 생기는거같은데"):
+--  설계의 자리는 가운데 줄 바로 왼쪽이라, 쪽을 못 박지 않으면 혼자 왼쪽 구석으로 모여 무리에서 떨어진다 — touch.luau가 side를 넣는다(오른쪽 · 왼손 배치면 왼쪽)
+do
+	local page, near12
+	for _, t in UI.touch do
+		if t.act == "page" then
+			page = t
+		elseif t.slot == 12 then
+			near12 = t
+		end
+	end
+	expect(page ~= nil and near12 ~= nil, "「페이지」 단추와 칸 12가 있다")
+	local k = Layout.touchK(Stage.scalesFor(1366, 1024, true), UI.touch)
+	expect(k < 1, "iPad Pro: 단추가 줄어든다")
+	local gap0 = near12.x - (page.x + page.w) -- 설계의 틈
+	local sx = Layout.touchRect(near12, k, G.VIEW_W, G.VIEW_H)
+	local bare = table.clone(page)
+	local bx, _, bw = Layout.touchRect(bare, k, G.VIEW_W, G.VIEW_H)
+	expect(sx - (bx + bw) > gap0 * 3, "쪽을 못 박지 않으면 무리에서 멀리 떨어진다(고치기 전의 모습)")
+	local fixed = table.clone(page)
+	fixed.side = "right"
+	local px, _, pw = Layout.touchRect(fixed, k, G.VIEW_W, G.VIEW_H)
+	expect(math.abs((sx - (px + pw)) - gap0 * k) < 0.01, "side = right: 칸 12와의 틈이 줄어든 배만큼 그대로다")
+	local lefty = table.clone(page)
+	lefty.x, lefty.side = G.VIEW_W - page.x - page.w, "left"
+	local lx = Layout.touchRect(lefty, k, G.VIEW_W, G.VIEW_H)
+	expect(math.abs(lx - lefty.x * k) < 0.01, "왼손 배치(side = left): 왼쪽 구석으로 모인다")
+end

@@ -19,6 +19,7 @@ local function frame(name)
 	return f
 end
 local texts, buttons, tabs, scrolls, fields, pics, previews = {}, {}, {}, {}, {}, {}, {}
+local boxes = {}
 local function text(_, value, x, y, width, opts)
 	local t = { value = value, x = x, y = y, width = width, shown = true, opts = opts or {}, tint = (opts or {}).color }
 	function t.set(_, v)
@@ -65,6 +66,7 @@ MOCK("Client/lune/ui/ui", {
 	box = function(_, x, y, w, h, color)
 		local f = frame("Box")
 		f.BackgroundColor3 = color
+		table.insert(boxes, f) -- (패스의 칸 「Step<번호>」를 찾는다 — 2026-11-30 골라 받기)
 		return f
 	end,
 	smallIcon = function(_, name)
@@ -457,21 +459,28 @@ end
 if not T.pass then
 	expect(#tabs == #BM.shop.tabs and tabs[#tabs].label ~= "패스", "「패스」 탭이 없다")
 else
-	-- 패스 탭(달빛 패스 — 개발자 상품 · 산 때부터 30일 · 칸 30): 남은 날 · 달빛 · 칸 · 「보상 받기」
+	-- 패스 탭(달빛 패스 — 개발자 상품 · 산 때부터 30일 · 칸 30): 남은 날 · 달빛 · 칸 — 받을 칸을 눌러 그 칸만 받는다(2026-11-30 골라 받기 · 그 전: 「보상 받기」 단추가 모두)
 	view.pass = { active = false, ended = false, left = 0, pts = 0, today = 0, reached = 0, p = {}, ready = 0 }
 	tabs[T.pass].click()
 	eq(scrolls[1].Visible, false, "패스 탭에는 상품 목록이 없다")
 	expect(textOf(BM.pass.words.off) ~= nil, "산 적이 없으면 「사면 30일 동안 달빛이 쌓인다」")
-	local buyPass, claim
+	local buyPass
 	for _, b in buttons do
 		if b.frame.Name == "PassBuy" then
 			buyPass = b
-		elseif b.frame.Name == "PassClaim" then
-			claim = b
 		end
+		expect(b.frame.Name ~= "PassClaim", "한꺼번에 받는 「보상 받기」 단추는 없다")
+	end
+	local function stepBox(i: number)
+		for _, f in boxes do
+			if f.Name == "Step" .. i then
+				return f
+			end
+		end
+		return nil
 	end
 	expect(buyPass and buyPass.enabled and buyPass.label == W.buy, "번호가 있으면 「구매」")
-	expect(claim and not claim.enabled, "받을 칸이 없으면 「보상 받기」 꺼짐")
+	expect(stepBox(1) ~= nil and stepBox(30) ~= nil, "칸 서른의 틀")
 	view.pass = { active = true, ended = false, left = 18, pts = 125, today = 8, reached = 12, p = { 1, 2, 3 }, ready = 9 }
 	cv.refresh()
 	expect(textOf("패스 18일 남음") ~= nil, "남은 날")
@@ -481,9 +490,23 @@ else
 	local cells = CashWindow.passCells(view.pass)
 	eq(#cells, 30, "칸 서른")
 	expect(cells[4].ready and not cells[3].ready and not cells[13].ready, "연 칸(4~12)만 · 받은 칸(1~3)은 아니다 · 13칸은 아직")
-	expect(claim.enabled, "받을 칸이 있으면 「보상 받기」")
-	claim.click()
-	eq(calls[#calls][1], "pass", "서버에 패스 보상을 묻는다")
+	expect(textOf(BM.pass.words.pick) ~= nil, "받을 칸이 있으면 「금빛 칸을 눌러 보관함으로 받습니다」")
+	local takeN = 0
+	for _, t in texts do
+		if t.value == BM.pass.words.take and t.shown then
+			takeN += 1
+		end
+	end
+	eq(takeN, 9, "받을 칸 아홉에 칸 번호 대신 「받기」")
+	local before = #calls
+	stepBox(20).click()
+	stepBox(2).click()
+	eq(#calls, before, "받을 칸이 아닌 칸(아직인 칸 · 받은 칸)을 눌러서는 서버에 묻지 않는다")
+	stepBox(2).click()
+	stepBox(20).click()
+	stepBox(7).click()
+	expect(calls[#calls][1] == "pass" and calls[#calls][2] == 7, "받을 칸을 누르면 그 칸의 번호로 서버에 묻는다")
+	eq(#calls, before + 1, "한 번만 묻는다")
 	eq(CashWindow.passCellText(cells[10]), "10칸 — 달돈 주머니 1", "칸의 보상 글")
 	view.pass = { active = false, ended = true, left = 0, pts = 300, today = 0, reached = 30, p = {}, ready = 30 }
 	cv.refresh()

@@ -15,6 +15,7 @@ local Lang = require(lune.lang)
 local Ui = require(script.Parent.ui)
 local WarTabs = require(script.Parent.guildWarTabs) -- 탭 「보스」 「스킬」 「직급」(2026-11-24 저녁 — 길드 보스 · 랭킹 · 스킬 · 직급)
 local WAR = require(lune.data["guildwar.generated"])
+local CLASSES = require(lune.data["classes.generated"]) -- 받은 가입 신청의 직업 이름(2026-11-30)
 
 local C = Ui.COLOR
 local G = UI.guild
@@ -44,6 +45,31 @@ local NONE = { hint = 20, ask = 54, askBtn = 84, cost = 122, make = 138, find = 
 -- 길드 찾기 · 가입 신청(2026-11-25 사용자 "길드이름도 닉네임처럼 중복확인을 누르고 통과되면 만들수있게" · "메이플처럼 길드가입하지않은 유저가 길드에 신청을 넣고 그걸 길드장이 수락하면 길드가입이 되는 형식"): 줄 하나(172) · 제목 · 이름 칸과 「찾기」(186 ~) · 찾은 길드(이름 + 「가입 신청」 · 길드장과 길드원 수)
 --  신청 중이면 이름 칸 대신 「○○에 가입 신청 중」 · 「신청 취소」. 다솜 앞의 「길드 만들기」 줄 = 이름 칸 · 「중복 확인」 · 「길드 만들기」(만들기는 확인을 통과한 이름일 때만)
 GuildWindow.NONE = NONE
+-- 추천 길드 · 찾은 길드의 목록(2026-11-30 — 디스코드 「길드 추천」의 의견: "추천 길드같은 시스템을 만들어서 어떤 이름의 길드들이 있는지 더 많이 알 수 있게" · "길드원 수나 보스전 랭킹 순위같은거 뜨면" → 사용자 "이 스크린샷 의견 반영해주고"):
+--  길드가 없을 때 안내 두 줄 아래의 빈 띠에 — 제목 한 줄 + 줄들(스크롤). 띠의 위 = 안내 아래(52) · 다시 가입까지 남은 시간이 적혀 있으면 그 아래(82) · 받은 초대가 있으면 그 단추 아래(114)
+--  · 띠의 아래 = 「길드 찾기」의 줄 위(168) · 다솜 앞이면 「길드 만들기」의 값 줄 위(118). 두 줄도 못 들어가면 그리지 않는다(다솜 앞에서 초대를 받고 있을 때).
+--  줄 = 길드 이름(NAME) · 길드원 수(COUNT) · 길드 보스 순위(RANK) · 「신청」(BTN — 신청한 길드는 「신청함」 · 가득 찬 길드는 「가득」) [자리 · 폭은 제가 정한 것]
+local LIST = { top = 52, topRejoin = 82, topAsk = 114, bottom = NONE.find - 4, bottomClerk = NONE.cost - 4, head = 13, name = { 0, 118 }, count = { 120, 36 }, rank = { 158, 70 }, btn = 62, min = 2 }
+GuildWindow.LIST = LIST
+-- 받은 가입 신청의 줄(2026-11-30 — 같은 글: "프로필같은 것도 넣어서 길드 가입 신청이 왔을때 직업군이나 레벨같은 걸 알 수 있으면"): 두 줄 — 「신청」 Lv · 이름 + 수락 · 거절 / 그 아래 직업 · 전투력
+local APP_ROW = 30
+GuildWindow.APP_ROW = APP_ROW
+-- 그 띠에 들어가는 줄 수와 자리: 위 y · 보이는 줄 수(min보다 적으면 0)
+function GuildWindow.listBand(clerk: boolean, asked: boolean, waiting: boolean): (number, number)
+	local top = if asked then LIST.topAsk elseif waiting then LIST.topRejoin else LIST.top
+	local bottom = if clerk then LIST.bottomClerk else LIST.bottom
+	local rows = math.floor((bottom - (top + LIST.head)) / ROW)
+	return top, if rows >= LIST.min then rows else 0
+end
+-- 받은 신청의 둘째 줄: 「직업 · 전투력 12,345」(전투력을 모르는 옛 신청은 직업만)
+function GuildWindow.appInfo(class: any, power: any): string
+	local c = CLASSES.classes[class]
+	local name = Lang.t((c and c.name) or tostring(class))
+	if typeof(power) ~= "number" or power <= 0 then
+		return name
+	end
+	return GuildWindow.fill(WORDS.appInfo, { "c", "p" }, { name, Format.comma(power) })
+end
 -- 직급의 이름 칸(「직급」 탭 · 길드장 — 한 번만 짓는다): 직급의 줄 아래(ui/guildWarTabs.luau의 gradeTab과 같은 자리)
 local GRADE_FIELD = { x = 0, y = WAR.layout.top + 14 + WAR.layout.gradeRows * WAR.layout.row + 4, w = 92, h = 20 }
 GuildWindow.GRADE_FIELD = GRADE_FIELD
@@ -97,6 +123,7 @@ function GuildWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 	local editing = false -- 공지를 고치는 중
 	local armed = { key = "", at = -99 } -- 「한 번 더」: 어느 단추를 언제 눌렀나
 	local sentAt = {} -- [사람 번호] = 초대를 보낸 때
+	local listScroll: any, listPos = nil, 0 -- 추천 길드의 목록(다시 지어도 넘겨 보던 자리를 지킨다 — 열려 있는 동안 20초마다 다시 받는다)
 	-- 늘 있는 것: 직급 이름 칸(「직급」 탭 · 길드장) · 이름 칸 · 공지 칸 · 까닭 줄
 	local findBox = Ui.field(body, 0, NONE.find + 14, w - 64, BTN, WORDS.findName) -- 길드 찾기(2026-11-25)
 	findBox.Parent.Visible = false
@@ -154,6 +181,40 @@ function GuildWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 				act("decline")
 			end).frame.Name = "Decline"
 		end
+		-- 추천 길드 · 찾은 길드(위 LIST — 2026-11-30)
+		local waiting = typeof(got.rejoin) == "number" and got.rejoin > 0
+		local top, rowsN = GuildWindow.listBand(clerk, got.ask ~= nil and got.ask ~= false, waiting)
+		local gl = got.list
+		listScroll = nil
+		if rowsN > 0 and typeof(gl) == "table" and typeof(gl.rows) == "table" then
+			Ui.text(p, if gl.found then WORDS.listFound else WORDS.listHead, 0, top, w, { color = C.accent })
+			if #gl.rows == 0 then
+				Ui.text(p, WORDS.listEmpty, 0, top + LIST.head + 3, w, { color = C.dim })
+			else
+				local scroll = Ui.scroll(p, 0, top + LIST.head, w, rowsN * ROW, #gl.rows * ROW, 3)
+				scroll.Name = "GuildList"
+				listScroll = scroll
+				pcall(function()
+					scroll.CanvasPosition = Vector2.new(0, math.min(listPos, math.max(0, (#gl.rows - rowsN) * ROW)))
+				end)
+				local mine = got.apply and got.apply.gid
+				for i, r in gl.rows do
+					local y = (i - 1) * ROW
+					local full = r.n >= r.max
+					Ui.text(scroll, tostring(r.name), LIST.name[1], y + 3, LIST.name[2], { raw = true, color = if r.gid == mine then C.gold else C.text })
+					Ui.text(scroll, GuildWindow.fill(WORDS.listCount, { "n", "max" }, { r.n, r.max }), LIST.count[1], y + 3, LIST.count[2], { raw = true, align = "right", color = if full then C.red else C.dim })
+					if r.rank then
+						Ui.text(scroll, GuildWindow.fill(WORDS.listRank, { "r" }, { r.rank }), LIST.rank[1], y + 3, LIST.rank[2], { raw = true, align = "right", color = if r.rank <= 3 then C.gold else C.dim })
+					end
+					local text = if r.gid == mine then WORDS.listApplied elseif full then WORDS.listFull else WORDS.listApply
+					local b = Ui.button(scroll, text, w - 5 - LIST.btn, y, LIST.btn, function()
+						act("apply", r.gid)
+					end, { h = ROW - 2, font = "small", main = r.gid ~= mine and not full })
+					b.frame.Name = "ListApply" .. i
+					b:setEnabled(r.gid ~= mine and not full and not waiting)
+				end
+			end
+		end
 		makeBtn = nil
 		if clerk then
 			local cost = string.gsub(string.gsub(WORDS.clerkMakeCost, "{n}", Format.comma(RULE.cost)), "{lv}", tostring(RULE.from))
@@ -190,10 +251,7 @@ function GuildWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 			return
 		end
 		Ui.button(p, WORDS.find, w - 58, fy + 14, 58, function()
-			local name = findBox.Text
-			if name ~= "" then
-				act("find", name)
-			end
+			act("find", findBox.Text) -- (빈 칸으로 누르면 찾기를 거두고 추천 길드로 돌아간다 — 2026-11-30 · 이름의 한 토막만 적어도 된다)
 		end, { font = "small" }).frame.Name = "Find"
 		local f = got.found
 		if f then
@@ -201,6 +259,9 @@ function GuildWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 			Ui.text(p, tostring(f.name), 0, ry + 2, w - 96, { font = "body", color = C.gold, raw = true })
 			local line = GuildWindow.fill(WORDS.card, { "m", "n", "max" }, { f.master, f.n, f.max })
 			Ui.text(p, line, 0, ry + 18, w - 96, { color = C.dim, raw = true })
+			if f.rank then -- 길드 보스 순위(2026-11-30 — 이번 주의 판에 든 길드만)
+				Ui.text(p, GuildWindow.fill(WORDS.cardRank, { "r" }, { f.rank }), 0, ry + 31, w - 96, { color = C.gold, raw = true })
+			end
 			local can = typeof(got.rejoin) ~= "number" or got.rejoin <= 0
 			local ab = Ui.button(p, WORDS.apply, w - 90, ry, 90, function()
 				act("apply", f.gid)
@@ -269,13 +330,14 @@ function GuildWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 	local function invites(p: Frame, got)
 		local who = got.who or {}
 		local apps = got.apps or {}
-		local scroll = Ui.scroll(p, 0, Y.list, w, LIST_H, (#apps + #who) * ROW, 3)
+		local scroll = Ui.scroll(p, 0, Y.list, w, LIST_H, #apps * APP_ROW + #who * ROW, 3)
 		scroll.Name = "Who"
 		-- 받은 가입 신청(2026-11-25 사용자 "길드이름도 닉네임처럼 중복확인을 누르고 통과되면 만들수있게" · "메이플처럼 길드가입하지않은 유저가 길드에 신청을 넣고 그걸 길드장이 수락하면 길드가입이 되는 형식"): 「신청」 표 · Lv · 이름 · 수락 · 거절
 		for i, a in apps do
-			local y = (i - 1) * ROW
-			Ui.text(scroll, WORDS.appTag, 0, y + 3, 30, { color = Ui.GUILD_TINT })
+			local y = (i - 1) * APP_ROW
+			Ui.text(scroll, WORDS.appTag, 0, y + 3, 30, { color = C.green or C.accent }) -- (그 전의 Ui.GUILD_TINT는 11-25 이름표 롤백 때 없어진 칸이라 색이 비어 있었다 — 2026-11-30)
 			Ui.text(scroll, GuildWindow.line(a.level, a.name), 32, y + 3, w - 32 - 100, { raw = true })
+			Ui.text(scroll, GuildWindow.appInfo(a.class, a.power), 32, y + 16, w - 32 - 8, { raw = true, color = C.dim }) -- 직업 · 전투력(2026-11-30 — 누굴 받을지 고르게)
 			Ui.button(scroll, WORDS.approve, w - 5 - 96, y, 46, function()
 				act("approve", a.key)
 			end, { h = ROW - 2, font = "small", main = true }).frame.Name = "Approve" .. i
@@ -285,7 +347,7 @@ function GuildWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 		end
 		for i0, o in who do
 			local i = i0
-			local y = (#apps + i0 - 1) * ROW
+			local y = #apps * APP_ROW + (i0 - 1) * ROW
 			Ui.text(scroll, GuildWindow.line(o.level, o.name), 0, y + 3, w - 70, { raw = true })
 			local sent = sentAt[o.id] ~= nil and os.clock() - sentAt[o.id] < SURE
 			local b = Ui.button(scroll, if sent then WORDS.sent else WORDS.invite, w - 5 - 56, y, 56, function()
@@ -422,6 +484,12 @@ function GuildWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 	end
 	local function redraw()
 		drawn = basis()
+		if listScroll then
+			pcall(function()
+				listPos = listScroll.CanvasPosition.Y -- (추천 길드의 목록을 넘겨 보던 자리 — 다시 지은 뒤 none()이 되돌린다)
+			end)
+			listScroll = nil
+		end
 		if holder then
 			holder:Destroy()
 		end

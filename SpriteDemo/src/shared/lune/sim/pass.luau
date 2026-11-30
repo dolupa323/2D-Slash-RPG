@@ -90,9 +90,24 @@ function Pass.itemOf(kind: string, potionId: string, band: number): string
 	return ("bm_%s_%d"):format(kind, band)
 end
 
--- 받을 수 있는 것을 모두 받았다고 적는다 → 줄 아이템 { { id, n } } (보관함에 넣는 것은 부른 쪽 — sim/cash.luau)
-function Pass.claim(ps, potionId: string, band: number)
+-- 그 칸을 받을 수 있는가(연 칸이고 아직 받지 않았다 — 패스가 끝난 뒤에도)
+function Pass.can(ps, step: any): boolean
+	return whole(step, 1, Pass.reached(ps)) and ps.p[step] ~= true
+end
+
+-- 받았다고 적는다 → 줄 아이템 { { id, n } } (보관함에 넣는 것은 부른 쪽 — sim/cash.luau).
+--  step = 그 칸 하나만(2026-11-30 사용자: "출석체크나, 패스나 아이템을 한번에 받는게 아니라 내가 받고싶은것만 눌러서 받을수 있어야해" — 받을 수 없는 칸이면 빈 목록) ·
+--  step이 없으면 받을 수 있는 것을 모두(다시 살 때 — sim/cash.luau: 새 30일로 넘어가기 전에 받지 않은 것을 잃지 않게 보관함으로)
+function Pass.claim(ps, potionId: string, band: number, step: any)
 	local gifts = {}
+	if step ~= nil then
+		if Pass.can(ps, step) then
+			local pd = D.paid[step]
+			ps.p[step] = true
+			table.insert(gifts, { id = Pass.itemOf(pd[1], potionId, band), n = pd[2] })
+		end
+		return gifts
+	end
 	for _, r in Pass.ready(ps) do
 		ps.p[r.step] = true
 		table.insert(gifts, { id = Pass.itemOf(r.kind, potionId, band), n = r.n })

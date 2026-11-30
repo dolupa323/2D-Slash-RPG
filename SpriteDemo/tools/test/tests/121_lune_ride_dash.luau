@@ -11,7 +11,8 @@ local CLASSES = req("ReplicatedStorage/shared/lune/data/classes.generated")
 
 -- ① 탈것 표
 local WANT = { mount_wolf = true, mount_deer = true, mount_boar = true, mount_golem = true, mount_golem_gold = true, mount_deer_gold = true, mount_deer_silver = true, mount_deer_bronze = true }
-local NONE = { mount_wolf_hw = true, mount_book = true, mount_boar_frost = true, mount_wolf_snow = true, mount_deer_ice = true } -- (겨울 이벤트의 탈것 셋 — 2026-11-24: 할로윈 늑대와 같은 급)
+local NONE = { mount_wolf_hw = true, mount_book = true } -- (겨울 이벤트의 탈것은 2026-11-30부터 탄 채 대쉬가 있다 — 사용자 "크리스마스 아이템들 탈것 왜 대쉬하면 풀려?" · 그 전 11-24: 할로윈 늑대와 같은 급이라 없었다)
+local WINTER_DASH = { "mount_boar_frost", "mount_wolf_snow", "mount_deer_ice", "mount_deer_snow", "mount_wolf_aurora" }
 local seen = 0
 for _, m in RIDE.mounts do
 	if WANT[m.id] then
@@ -172,3 +173,14 @@ expect(t5 ~= nil, "랭킹 보상 실버 사슴도 탄 채 대쉬")
 -- 기술(직업의 대쉬)을 보내면 전처럼 내린다 — 대쉬가 없는 탈것일 때 화면이 그렇게 한다
 handlers.Skill(p1, "rv_dash", 1, s1.hero.x, s1.hero.y, 1)
 expect(s1.riding == false, "기술을 보내면 내린다(전과 같다)")
+
+-- 겨울 이벤트의 탈것 다섯: 탄 채 대쉬가 있다(2026-11-30 사용자 "크리스마스 아이템들 탈것 왜 대쉬하면 풀려?" — 로벅스 탈것과 같은 수)
+for _, id in WINTER_DASH do
+	local m
+	for _, q in RIDE.mounts do
+		if q.id == id then
+			m = q
+		end
+	end
+	expect(m ~= nil and typeof(m.dash) == "table" and m.dash.speed > 0 and m.dash.dist > 0 and m.dash.cd > 0, id .. ": 겨울 탈것 — 탄 채 대쉬가 있다")
+end
