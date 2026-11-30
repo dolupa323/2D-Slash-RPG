@@ -1598,6 +1598,11 @@
                       (새 이펙트 pixelfx lune/rp-guillotine → pfx_rp_guillotine · 셋째 큰 것 pfx_rp_guillotine2 — 0.07초에 떨어져 꽂히고 · 곧은 금 · 위에서부터 스러지며 조각 · 넋 둘이 솟는다). 꽂히는 자리 = 앞 36 · 118 · 76점(판정 앞 160 안).
                       때 · 몫 · 판정은 그대로(0.21 · 0.43 · 0.64초에 8씩 · 사신화 중 추가타 8). 보기판: C:\YJS\Roblox\dino-workshopssetpack\lune\dev\REAPER_CASTER_BEHEAD_1130.png. 그 전 키트 = reaper_before_1130eaper_soul_v2.js.txt.
                       판정을 받으면 이중 낫질 · 낫 걸기 · 급습을 같은 말투로 바꾼다. 보지 못한 것: 손맛 · 사신화 중의 모습 · 망령이 참수를 따라 내리긋는 모습.
+                  · **바로잡음(같은 날 맨 끝)** 말씀: "아니 지금 방향성이 잘못됬어 메이플로치면 다크나이트란 직업에 가까워" — 위 「마법사형」(하늘에서 낫날을 떨어뜨리는 참수)은 제가 잘못 읽은 것이다.
+                    참수를 그 전(앞으로 세 번 내리긋는 3연격 · 납작한 초승달)으로 되돌렸다(공방 키트 = 2판 그대로 — reaper_soul_v2.js.txt · 마법사형은 reaper_caster_v3.js.txt로 남김 · 떨어지는 낫날 그림 pfx_rp_guillotine은 쓰지 않는다).
+                    본 것(유튜브 OGBl4LuYxZk 다크나이트 4차 스킬 28장 · a6rVTYuHayE 궁그닐 24장 — 사냥 화면이라 다른 효과가 섞여 또렷하지 않다): 무기로 제 몸 바로 앞을 친다(짧은 거리의 검붉은 찌르기 다발 · 맞은 자리의 터짐) ·
+                    몸 바로 앞에 솟는 검은 창 기둥 · 머리 위에 떠 있는 검은 동료(비홀더)가 같이 친다 · 몸 둘레의 기운(버프).
+                    다음: 다크나이트에 맞춘 대응표(비홀더 = 망령 · 새크리파이스 = 사신화 · 궁그닐 = 참수 …)를 사용자에게 보이고 판정을 받은 뒤 만든다.
                   · 원본: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\reaper_before_1130\ (reaper.js.txt · build_lune_pfx.py.txt · pfxchars.json.txt)
           ● S555 **살라맨더 리마스터(S552 + S554)를 게임에 — 2026-11-30 · 1단계(모습 + 기술 꼴) · 2단계(연환 · 잇기 · 용권) 끝 · 커밋 · 퍼블리시해야 적용된다 · Play 안 함** — 사용자 "이제 게임에옮기자"
                   · 2단계 — 연환(사용자 "서로다른스킬로 쌓아서 터지는 콤보형"): 서버 sim/kit.luau — Kit.gainHeat(그 판 · 그 기술 · 용권인가): 「직전에 센 기술(h.kit.chainLast)과 다른」 연환 기술(core.chain.ids 열)을
