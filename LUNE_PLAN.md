@@ -1624,6 +1624,13 @@
                          1 날개 달린 눈알(32x26점) · 2 두건 쓴 눈(33x30) · 3 초승달 뿔 눈(22x32). 공방에는 1번을 0.6배로(같은 그림 · 같은 비율) — 고른 것은 제가 정한 것. 저마다 따로 도는 길 · 따라 베기는 5판 그대로.
                          판정 전이라 키트의 art에 넣지 않았다(게임 내보내기에 실리지 않게). 날개짓 · 깜빡임의 동작은 아직 없다(디자인을 고른 뒤 anim 스크립트로).
                     보기판: C:\YJS\Roblox\dino-workshopssetpack\lune\dev\REAPER_EYE_1201.png(시안 셋과 옮긴 것 · 공방 캡처 셋). 키트 = reaper_before_1130eaper_dk_v6.js.txt. 캡처에는 망령이 하나만 보였다(셋을 부른 모습은 보지 못했다).
+                  · **이펙트를 고르는 법을 바로잡음(2026-12-01)** 말씀: "그리고 왜 코디셀이랑 픽셀볼트는 아예안쓰네?" · "왜 니맘대로해?" — 리퍼의 새 이펙트를 모두 pixelfx 빈 파일에 제가 지어낸 꼴로 찍었고 Codixel · Pixelbolt는 열지도 않았다.
+                    이제: 이펙트마다 세 도구(pixelfx · Pixelbolt · Codixel)의 이미 있는 효과에서 가까운 것을 뽑아 나란히 보이고 → 사용자가 고르고 → 그것을 그 도구에서 리퍼 색으로 다듬는다. 말씀하지 않은 것은 붙이지 않는다.
+                    후보 판: C:\YJS\Roblox\dino-workshopssetpack\lune\dev\REAPER_FX_CANDIDATES_1201.png — 공방 VFX 모음(assetpack/lune/fx/gallery · 174개)에서 열아홉:
+                      A 사신화의 어둠 = r2_cloak(Codixel 그림자 망토) · pf_spirit_flame(pixelfx 혼불) · cx_power(Codixel 투기 분출) · pb_fire_buff(Pixelbolt 불의 기운) · pb_swirl(Pixelbolt 마력 소용돌이) · cx_aura(Codixel 상승 기류) · r2_mode_flare(Codixel 전환의 불꽃)
+                      B 참수의 위에서 아래로 긋는 자국 = cx_triple(Codixel 세 줄 참격) · pf_claw(pixelfx 할퀴기 세 줄) · pf_flurry(pixelfx 단검 난무) · cy_moonfall(Codixel 초승달 낙하) · cx_rising(Codixel 올려 베기) · pb_meteor(Pixelbolt 운석)
+                      C 사신 기술의 낫 자국 = cy_reap(Codixel 큰 낫 휩쓸기) · cx_cross(Codixel 십자 베기) · cx_crescent(Codixel 초승달 베기) · pf_double_slash(pixelfx 두 번 베기) · pb_water_whip(Pixelbolt 물 채찍) · mx_wolf_fang(Codex + 2dimg2motion + Codixel 늑대 송곳니 참격)
+                    (색은 모음에 든 그대로 — 고른 뒤 리퍼 색으로.) 사용자의 고름을 기다린다. 제가 찍은 임의의 이펙트(pfx_rp_*)는 공방 키트에 그대로 있고 게임 내보내기에서는 빠진다.
                   · 원본: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\reaper_before_1130\ (reaper.js.txt · build_lune_pfx.py.txt · pfxchars.json.txt)
           ● S555 **살라맨더 리마스터(S552 + S554)를 게임에 — 2026-11-30 · 1단계(모습 + 기술 꼴) · 2단계(연환 · 잇기 · 용권) 끝 · 커밋 · 퍼블리시해야 적용된다 · Play 안 함** — 사용자 "이제 게임에옮기자"
                   · 2단계 — 연환(사용자 "서로다른스킬로 쌓아서 터지는 콤보형"): 서버 sim/kit.luau — Kit.gainHeat(그 판 · 그 기술 · 용권인가): 「직전에 센 기술(h.kit.chainLast)과 다른」 연환 기술(core.chain.ids 열)을
