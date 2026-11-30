@@ -1612,6 +1612,11 @@
                       ③ 사신화의 검은 영혼 · 사신 기술의 겹사선은 2판 그대로.
                     보기판: C:\YJS\Roblox\dino-workshopssetpack\lune\dev\REAPER_DK_BEHEAD_1130.png (망령 둘을 부르고 참수 — 공방 캡처 여섯 장). 키트 = reaper_before_1130eaper_dk_v4.js.txt. 판정 전 그림 일곱(pending.json).
                     아직: 사신 강림(큰 사신이 나타나 베는 것으로) · 1 ~ 3차 기술의 검붉은 다듬기 · 게임에 옮기기(망령의 박자 · 자리는 서버 Room:roam). 보지 못한 것: 손맛 · 사신화 중의 참수 · 셋째 타의 큰 사신이 또렷한지(캡처에서 잘려 보였다).
+                  · **5판(같은 날 · 공방만)** 말씀: "망령을 눈만있는 비홀더처럼 별개로 만들고, 셋이 따닥따닥 붙어있는게아니라 별개로 돌아야지 지금 계단식으로 다같이 서있으면어떡하자는거야 참수이펙트는 훨씬 얇게 위에서 아래로 사신화 이펙트는 가시같은거 없애고".
+                      ① 망령 = 리퍼의 실루엣이 아닌 따로 된 것: 칠흑의 둥근 넋(자홍 테 · 꼬리 셋)에 분홍 눈 둘뿐(drawEye) · 줄지어 서지 않고 저마다 제 길(빠르기 1.7 · -1.2 · 2.4 · 가로 30 · 44 · 22 · 높이 24 · 34 · 16)로 리퍼 둘레를 따로 돈다 · 따라 베기는 그대로.
+                      ② 참수: 앞으로 뻗던 굵은 다발 → 적의 머리 위에서 발밑으로 긋는 가는 줄 셋(pixelfx lune/rp-thrustdown → pfx_rp_thrustd — 굵기 6 · 길이 78 · 타마다 자리 앞 34 · 112 · 72) · 셋째 타는 다섯 줄(pfx_rp_thrustd2). 4판의 굵은 다발(pfx_rp_thrust)은 쓰지 않는다.
+                      ③ 사신화의 검은 영혼: 가시처럼 솟던 불길의 혀를 모두 뺐다 — 큰 사신(자홍 테) + 발밑의 낮은 칠흑 안개만(「가시」를 불길의 혀로 읽었다 — 큰 사신이 치켜든 낫의 줄무늬를 말씀하신 것이면 다시 고친다).
+                    보기판: C:\YJS\Roblox\dino-workshopssetpack\lune\dev\REAPER_DK2_1130.png. 키트 = reaper_before_1130eaper_dk_v5.js.txt. 판정 전 그림은 모두 pending.json(게임 내보내기에서 빠진다).
                   · 원본: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\reaper_before_1130\ (reaper.js.txt · build_lune_pfx.py.txt · pfxchars.json.txt)
           ● S555 **살라맨더 리마스터(S552 + S554)를 게임에 — 2026-11-30 · 1단계(모습 + 기술 꼴) · 2단계(연환 · 잇기 · 용권) 끝 · 커밋 · 퍼블리시해야 적용된다 · Play 안 함** — 사용자 "이제 게임에옮기자"
                   · 2단계 — 연환(사용자 "서로다른스킬로 쌓아서 터지는 콤보형"): 서버 sim/kit.luau — Kit.gainHeat(그 판 · 그 기술 · 용권인가): 「직전에 센 기술(h.kit.chainLast)과 다른」 연환 기술(core.chain.ids 열)을
