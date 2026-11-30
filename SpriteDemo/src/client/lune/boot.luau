@@ -999,6 +999,28 @@ local function jobCall()
 	end
 end
 
+-- 잇기(살라맨더의 연환 — 2026-11-30 · 공방 luneTab.js tryStart의 kit.cancel · 서버 sim/caster.luau Caster:canCut · world.luau의 out과 같은 셈):
+--  쓰는 중인 기술의 이 구간의 타가 모두 나갔고 누른 것이 그 기술과 다른 연환 기술인가 — 그러면 거두는 동작을 건너뛰고 바로 넘어간다
+local function chainCut(id: string): boolean
+	local cur, a = state.skill, state.actor
+	local run = a and a.skill
+	if not cur or not run or run.def.id ~= cur.id or not KitSim.chainPair(kitHero(), cur.id, id) then
+		return false
+	end
+	return Caster.hitsOut(run.s, run.i, run.t)
+end
+-- 잇는다: 그 순간의 몸을 잔상으로 남기고(손에서 불티 — 묶음의 onCancel) 쓰던 기술을 치운다. 새 기술은 부른 쪽이 바로 시작한다
+local function doCut()
+	local a = state.actor
+	a.x, a.y, a.dir = state.body.x, state.body.y, state.dir
+	a.g.ghost()
+	if a.kit and a.kit.onCancel then
+		a.kit.onCancel(a.g)
+	end
+	state.skill = nil
+	clearPips()
+end
+
 local function trySkill(id: string, action: string?)
 	if skillsLocked() then
 		return
@@ -1073,7 +1095,8 @@ local function trySkill(id: string, action: string?)
 		end
 		local kdef = Kitset.skill(id)
 		local cur = state.skill
-		if cur and not kdef.instant then
+		local cut = cur ~= nil and not kdef.instant and chainCut(id) -- (살라맨더의 잇기 — 위 chainCut)
+		if cur and not kdef.instant and not cut then
 			-- 같은 키를 한 번 더: 이어 누르는 구간이 나간다(암살의 마무리 · 염왕권 …)
 			if cur.kit and cur.id == id then
 				cur.pressed = true
@@ -1108,6 +1131,9 @@ local function trySkill(id: string, action: string?)
 		if castDef.cd > 0 and not state.noCd(castDef.type) then -- (사신 각성 — 서버 world.luau Kit.noCd와 같다)
 			state.cds[id] = state.clock + castDef.cd
 		end
+		if cut then
+			doCut()
+		end
 		startKit(id, 1, 0)
 		state.skill.action = action
 		return
@@ -1120,7 +1146,8 @@ local function trySkill(id: string, action: string?)
 		return -- 탄 채 대쉬(내리지 않는다 — 위 state.rideDashTry)
 	end
 	local sk = state.skill
-	if sk then
+	local cut = sk ~= nil and def.type ~= "move" and chainCut(id) -- (살라맨더의 잇기 — 위 chainCut)
+	if sk and not cut then
 		if sk.kit then
 			-- 자유 구간(몰아치기 — 2026-10-25)에서 대쉬: 돌던 채로 대쉬만큼 미끄러진다(대쉬의 빠르기 · 거리 · 다시 쓰기 그대로 — 서버의 이동 몫 초당 300점 안)
 			if sk.s and sk.s.free and def.type == "move" and not sk.imp and (state.cds[id] or 0) <= state.clock then
@@ -1140,6 +1167,9 @@ local function trySkill(id: string, action: string?)
 	end
 	if (state.cds[id] or 0) > state.clock then
 		return
+	end
+	if cut then
+		doCut()
 	end
 	startSeg(id, 1)
 	state.skill.action = action

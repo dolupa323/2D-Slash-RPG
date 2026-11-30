@@ -457,6 +457,7 @@ RAID_SECS = nil
 RAID_SWAP = nil
 RAID_SKIP = nil
 RAID_FSPAM = nil
+RAID_NOCUT = nil
 RAID_FILL = nil
 SKILL_DPS = false
 LANG_SWEEP = false; SWEEP_MISSING = {}; SWEEP_TEST = ""
@@ -25243,13 +25244,13 @@ return {
 			name = "살라맨더",
 			weapon = "불주먹",
 			tone = "fire",
-			role = "붙어서 몰아치는 연타 · 열기를 올려 폭주한다",
+			role = "붙어서 몰아치는 연타 · 서로 다른 기술을 이어 용권으로 터뜨린다",
 			old = "불의 용사",
 			skills = {
 				{ id = "sl_meteor", name = "불덩이 던지기", ["type"] = "mob", max = 20, text = "불덩이 셋을 앞으로 곧게 잇달아 던진다 — 날아갔다가 손으로 되돌아오며, 그 길의 적을 꿰뚫어 태운다." },
 				{ id = "sl_punch", name = "불주먹 연타", ["type"] = "boss", max = 20, text = "주먹 두 방. 둘째가 멀리 민다. 맞힐 때마다 열기 +." },
 				{ id = "sl_roll", name = "불꽃 구르기", ["type"] = "move", max = 5, text = "폭발하듯 튀어 나가는 빠른 대쉬 — 거리는 중간. 이동만 한다." },
-				{ id = "sl_heat", name = "열기", ["type"] = "core", max = 10, text = "기술을 맞힐 때마다 열기가 오르고 쉬면 식는다. 50부터 달아오름. 세 번이면 가득 차, 다음 사냥기 · 보스기가 열기를 모두 쓴 강화판으로 나간다." },
+				{ id = "sl_heat", name = "열기", ["type"] = "core", max = 10, text = "직전과 다른 공격 기술을 맞힐 때마다 열기가 오르고(다섯 번이면 가득), 3초 동안 못 맞히면 끊긴다. 50부터 달아오름. 가득 차면 다음 사냥기 · 보스기가 열기를 모두 쓴 용권(강화판)으로 나간다." },
 				{ id = "sl_blood", name = "뜨거운 피", ["type"] = "passive", max = 10, text = "체력이 조금씩 찬다. 달아오름 동안 걸음 +." },
 				{ id = "sl_ember", name = "불티", ["type"] = "toggle", max = 10, text = "켜 두면 주먹이 맞을 때마다 불티가 튀어 가까운 적에게 날아간다." },
 			},
@@ -25261,7 +25262,7 @@ return {
 						{ id = "sl_meteor", name = "불덩이 던지기", ["type"] = "mob", max = 20, text = "불덩이 셋을 앞으로 곧게 잇달아 던진다 — 날아갔다가 손으로 되돌아오며, 그 길의 적을 꿰뚫어 태운다." },
 						{ id = "sl_punch", name = "불주먹 연타", ["type"] = "boss", max = 20, text = "주먹 두 방. 둘째가 멀리 민다. 맞힐 때마다 열기 +." },
 						{ id = "sl_roll", name = "불꽃 구르기", ["type"] = "move", max = 5, text = "폭발하듯 튀어 나가는 빠른 대쉬 — 거리는 중간. 이동만 한다." },
-						{ id = "sl_heat", name = "열기", ["type"] = "core", max = 10, text = "기술을 맞힐 때마다 열기가 오르고 쉬면 식는다. 50부터 달아오름. 세 번이면 가득 차, 다음 사냥기 · 보스기가 열기를 모두 쓴 강화판으로 나간다." },
+						{ id = "sl_heat", name = "열기", ["type"] = "core", max = 10, text = "직전과 다른 공격 기술을 맞힐 때마다 열기가 오르고(다섯 번이면 가득), 3초 동안 못 맞히면 끊긴다. 50부터 달아오름. 가득 차면 다음 사냥기 · 보스기가 열기를 모두 쓴 용권(강화판)으로 나간다." },
 						{ id = "sl_blood", name = "뜨거운 피", ["type"] = "passive", max = 10, text = "체력이 조금씩 찬다. 달아오름 동안 걸음 +.", needs = "sl_heat" },
 						{ id = "sl_ember", name = "불티", ["type"] = "toggle", max = 10, text = "켜 두면 주먹이 맞을 때마다 불티가 튀어 가까운 적에게 날아간다.", needs = "sl_heat" },
 					},
@@ -25289,7 +25290,7 @@ return {
 						{ id = "sl_furnace", name = "용광로 심장", ["type"] = "passive", max = 10, text = "강화판의 데미지가 오르고, 강화판을 쓴 뒤에도 열기가 조금 남아 다시 빨리 찬다.", needs = "sl_vent" },
 						{ id = "sl_warm", name = "불씨 나눔", ["type"] = "party", max = 10, text = "60초 동안 나와 가까운 파티원의 공격 속도 +. 끝나기 전에 다시 건다.", dur = 60 },
 						{ id = "sl_cross", name = "맞불", ["type"] = "guard", max = 5, text = "3초 동안 피해를 받지 않고, 그동안 맞을 때마다 불주먹으로 되받아친다. 다시 쓰기 120초.", dur = 3, cd = 120 },
-						{ id = "sl_heat2", name = "끓는 피", ["type"] = "passive", max = 10, text = "열기가 더 빨리 오르고 천천히 식는다. 달아오름 기준이 40으로 낮아진다.", needs = "sl_heat" },
+						{ id = "sl_heat2", name = "끓는 피", ["type"] = "passive", max = 10, text = "열기가 더 빨리 오르고(네 번이면 가득) 더 오래 이어진다. 달아오름 기준이 40으로 낮아진다.", needs = "sl_heat" },
 						{ id = "sl_press", name = "몰아붙이기", ["type"] = "passive", max = 10, text = "같은 적을 계속 때리면 그 적에게 데미지가 점점 오른다(다섯 번까지 겹친다)." },
 						{ id = "sl_ember3", name = "옮겨붙는 불티", ["type"] = "passive", max = 10, text = "불티가 맞힌 적에서 옆의 적으로 한 번 옮겨붙는다.", needs = "sl_ember2" },
 					},
@@ -29561,10 +29562,10 @@ return {
 			toggle = { id = "sl_ember", share = 0.18, range = 150 },
 			core = {
 				id = "sl_heat",
-				gain = 34,
+				gain = 20,
 				max = 100,
 				hot = 50,
-				cool = 6,
+				cool = 3,
 				decay = 15,
 				share = 0.2,
 				enh = {
@@ -29572,6 +29573,12 @@ return {
 					first = {
 						sl_meteor = { reach = 60, up = 3 },
 					},
+				},
+				chain = {
+					step = 20,
+					dmg = 0.03,
+					reset = true,
+					ids = { "sl_beam", "sl_punch", "sl_slam", "sl_blast", "sl_meteor", "sl_barrage", "sl_tide", "sl_king", "sl_wyrm", "sl_dragon" },
 				},
 			},
 			passive = { id = "sl_blood", regen = 0.3, run = 10 },
@@ -29608,7 +29615,7 @@ return {
 		mn_reson = { "검: 대검 기술 3번째마다 월광 일격 +84%", "검: 대검 기술 3번째마다 월광 일격 +88%", "검: 대검 기술 3번째마다 월광 일격 +92%", "검: 대검 기술 3번째마다 월광 일격 +96%", "검: 대검 기술 3번째마다 월광 일격 +100%", "검: 대검 기술 3번째마다 월광 일격 +104%", "검: 대검 기술 3번째마다 월광 일격 +108%", "검: 대검 기술 3번째마다 월광 일격 +112%", "검: 대검 기술 3번째마다 월광 일격 +116%", "검: 대검 기술 3번째마다 월광 일격 +120%" },
 		mn_oath = { "받는 피해 -3.5%", "받는 피해 -3.7%", "받는 피해 -3.8%", "받는 피해 -4%", "받는 피해 -4.2%", "받는 피해 -4.3%", "받는 피해 -4.5%", "받는 피해 -4.7%", "받는 피해 -4.8%", "받는 피해 -5%" },
 		sl_ember = { "주먹이 맞을 때마다 불티 — 그 타 피해의 12.6%", "주먹이 맞을 때마다 불티 — 그 타 피해의 13.2%", "주먹이 맞을 때마다 불티 — 그 타 피해의 13.8%", "주먹이 맞을 때마다 불티 — 그 타 피해의 14.4%", "주먹이 맞을 때마다 불티 — 그 타 피해의 15%", "주먹이 맞을 때마다 불티 — 그 타 피해의 15.6%", "주먹이 맞을 때마다 불티 — 그 타 피해의 16.2%", "주먹이 맞을 때마다 불티 — 그 타 피해의 16.8%", "주먹이 맞을 때마다 불티 — 그 타 피해의 17.4%", "주먹이 맞을 때마다 불티 — 그 타 피해의 18%" },
-		sl_heat = { "기술 한 번에 열기 +34(3번이면 가득) · 달아오름 불꽃 14% · 강화판 데미지 +14%", "기술 한 번에 열기 +34(3번이면 가득) · 달아오름 불꽃 14.7% · 강화판 데미지 +14.7%", "기술 한 번에 열기 +34(3번이면 가득) · 달아오름 불꽃 15.3% · 강화판 데미지 +15.3%", "기술 한 번에 열기 +34(3번이면 가득) · 달아오름 불꽃 16% · 강화판 데미지 +16%", "기술 한 번에 열기 +34(3번이면 가득) · 달아오름 불꽃 16.7% · 강화판 데미지 +16.7%", "기술 한 번에 열기 +34(3번이면 가득) · 달아오름 불꽃 17.3% · 강화판 데미지 +17.3%", "기술 한 번에 열기 +34(3번이면 가득) · 달아오름 불꽃 18% · 강화판 데미지 +18%", "기술 한 번에 열기 +34(3번이면 가득) · 달아오름 불꽃 18.7% · 강화판 데미지 +18.7%", "기술 한 번에 열기 +34(3번이면 가득) · 달아오름 불꽃 19.3% · 강화판 데미지 +19.3%", "기술 한 번에 열기 +34(3번이면 가득) · 달아오름 불꽃 20% · 강화판 데미지 +20%" },
+		sl_heat = { "다른 기술을 이어 맞힐 때마다 열기 +20(5번이면 가득) · 한 단마다 데미지 +2.1% · 달아오름 불꽃 14% · 용권 데미지 +14%", "다른 기술을 이어 맞힐 때마다 열기 +20(5번이면 가득) · 한 단마다 데미지 +2.2% · 달아오름 불꽃 14.7% · 용권 데미지 +14.7%", "다른 기술을 이어 맞힐 때마다 열기 +20(5번이면 가득) · 한 단마다 데미지 +2.3% · 달아오름 불꽃 15.3% · 용권 데미지 +15.3%", "다른 기술을 이어 맞힐 때마다 열기 +20(5번이면 가득) · 한 단마다 데미지 +2.4% · 달아오름 불꽃 16% · 용권 데미지 +16%", "다른 기술을 이어 맞힐 때마다 열기 +20(5번이면 가득) · 한 단마다 데미지 +2.5% · 달아오름 불꽃 16.7% · 용권 데미지 +16.7%", "다른 기술을 이어 맞힐 때마다 열기 +20(5번이면 가득) · 한 단마다 데미지 +2.6% · 달아오름 불꽃 17.3% · 용권 데미지 +17.3%", "다른 기술을 이어 맞힐 때마다 열기 +20(5번이면 가득) · 한 단마다 데미지 +2.7% · 달아오름 불꽃 18% · 용권 데미지 +18%", "다른 기술을 이어 맞힐 때마다 열기 +20(5번이면 가득) · 한 단마다 데미지 +2.8% · 달아오름 불꽃 18.7% · 용권 데미지 +18.7%", "다른 기술을 이어 맞힐 때마다 열기 +20(5번이면 가득) · 한 단마다 데미지 +2.9% · 달아오름 불꽃 19.3% · 용권 데미지 +19.3%", "다른 기술을 이어 맞힐 때마다 열기 +20(5번이면 가득) · 한 단마다 데미지 +3% · 달아오름 불꽃 20% · 용권 데미지 +20%" },
 		sl_blood = { "초마다 최대 체력의 0.2%를 되찾는다 · 달아오름 동안 걸음 +7%", "초마다 최대 체력의 0.2%를 되찾는다 · 달아오름 동안 걸음 +7.3%", "초마다 최대 체력의 0.2%를 되찾는다 · 달아오름 동안 걸음 +7.7%", "초마다 최대 체력의 0.2%를 되찾는다 · 달아오름 동안 걸음 +8%", "초마다 최대 체력의 0.2%를 되찾는다 · 달아오름 동안 걸음 +8.3%", "초마다 최대 체력의 0.3%를 되찾는다 · 달아오름 동안 걸음 +8.7%", "초마다 최대 체력의 0.3%를 되찾는다 · 달아오름 동안 걸음 +9%", "초마다 최대 체력의 0.3%를 되찾는다 · 달아오름 동안 걸음 +9.3%", "초마다 최대 체력의 0.3%를 되찾는다 · 달아오름 동안 걸음 +9.7%", "초마다 최대 체력의 0.3%를 되찾는다 · 달아오름 동안 걸음 +10%" },
 		ax_slam = { "3번에 나눠 모두 143%의 피해 · 범위 밖으로 번진 타 43% · 쓰는 시간 0.9초", "3번에 나눠 모두 147%의 피해 · 범위 밖으로 번진 타 44% · 쓰는 시간 0.9초", "3번에 나눠 모두 150%의 피해 · 범위 밖으로 번진 타 45% · 쓰는 시간 0.9초", "3번에 나눠 모두 153%의 피해 · 범위 밖으로 번진 타 46% · 쓰는 시간 0.9초", "3번에 나눠 모두 156%의 피해 · 범위 밖으로 번진 타 47% · 쓰는 시간 0.9초", "3번에 나눠 모두 160%의 피해 · 범위 밖으로 번진 타 48% · 쓰는 시간 0.9초", "3번에 나눠 모두 163%의 피해 · 범위 밖으로 번진 타 49% · 쓰는 시간 0.9초", "3번에 나눠 모두 166%의 피해 · 범위 밖으로 번진 타 50% · 쓰는 시간 0.9초", "3번에 나눠 모두 169%의 피해 · 범위 밖으로 번진 타 51% · 쓰는 시간 0.9초", "3번에 나눠 모두 173%의 피해 · 범위 밖으로 번진 타 52% · 쓰는 시간 0.9초", "3번에 나눠 모두 176%의 피해 · 범위 밖으로 번진 타 53% · 쓰는 시간 0.9초", "3번에 나눠 모두 179%의 피해 · 범위 밖으로 번진 타 54% · 쓰는 시간 0.9초", "3번에 나눠 모두 182%의 피해 · 범위 밖으로 번진 타 55% · 쓰는 시간 0.9초", "3번에 나눠 모두 186%의 피해 · 범위 밖으로 번진 타 56% · 쓰는 시간 0.9초", "3번에 나눠 모두 189%의 피해 · 범위 밖으로 번진 타 57% · 쓰는 시간 0.9초", "3번에 나눠 모두 192%의 피해 · 범위 밖으로 번진 타 58% · 쓰는 시간 0.9초", "3번에 나눠 모두 195%의 피해 · 범위 밖으로 번진 타 59% · 쓰는 시간 0.9초", "3번에 나눠 모두 198%의 피해 · 범위 밖으로 번진 타 60% · 쓰는 시간 0.9초", "3번에 나눠 모두 202%의 피해 · 범위 밖으로 번진 타 61% · 쓰는 시간 0.9초", "3번에 나눠 모두 205%의 피해 · 범위 밖으로 번진 타 61% · 쓰는 시간 0.9초" },
 		ax_combo = { "3번에 나눠 모두 157%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 160%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 164%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 167%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 171%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 174%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 178%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 182%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 185%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 189%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 192%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 196%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 199%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 203%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 206%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 210%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 213%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 217%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 220%의 피해 · 쓰는 시간 0.7초", "3번에 나눠 모두 224%의 피해 · 쓰는 시간 0.7초" },
@@ -30167,7 +30174,7 @@ return {
 		sl_slam = { who = "salamander", job = 3, ["type"] = "mob", max = 20, cd = 0, rate = 4.6648, cdTime = 0 },
 		sl_barrage = { who = "salamander", job = 3, ["type"] = "boss", max = 20, cd = 0, rate = 6.664, cdTime = 0, real = 0.56 },
 		sl_beam = { who = "salamander", job = 4, ["type"] = "mob", max = 30, cd = 0, rate = 6.5307, cdTime = 0 },
-		sl_king = { who = "salamander", job = 4, ["type"] = "boss", max = 30, cd = 0, rate = 12.9681, cdTime = 0, tune = 1.39 },
+		sl_king = { who = "salamander", job = 4, ["type"] = "boss", max = 30, cd = 0, rate = 12.1285, cdTime = 0, tune = 1.3 },
 		sl_dragon = { who = "salamander", job = 4, ["type"] = "nuke", max = 10, cd = 60, rate = 39.9307, cdTime = 12, tune = 4.28 },
 		sl_wyrm = { who = "salamander", job = 4, ["type"] = "attack", max = 10, cd = 12, rate = 6.5307, cdTime = 2.4 },
 		sl_origin = { who = "salamander", job = 5, ["type"] = "awaken", max = 1, cd = 60, rate = 28.9218, cdTime = 12, tune = 1.24, guard = 4.4 },
@@ -44938,6 +44945,10 @@ return {
 		["살라맨더 불덩이 던지기 — 작은 용 머리(lava)"] = "Salamander chain — small dragon head (lava)",
 		["살라맨더 불덩이 던지기 — 작은 용 머리(frost)"] = "Salamander chain — small dragon head (frost)",
 		["살라맨더 불덩이 던지기 — 작은 용 머리(shadow)"] = "Salamander chain — small dragon head (shadow)",
+		["붙어서 몰아치는 연타 · 서로 다른 기술을 이어 용권으로 터뜨린다"] = "Close-range flurry · chain different skills, then burst with a Dragon Fist",
+		["직전과 다른 공격 기술을 맞힐 때마다 열기가 오르고(다섯 번이면 가득), #초 동안 못 맞히면 끊긴다. #부터 달아오름. 가득 차면 다음 사냥기 · 보스기가 열기를 모두 쓴 용권(강화판)으로 나간다."] = "Heat builds each time you land an attack skill different from the last one (five fill it); # s without a hit breaks the chain. From # you are Heated. When full, your next Mobbing or Bossing Skill comes out as a Dragon Fist (Empowered), spending all Heat.",
+		["열기가 더 빨리 오르고(네 번이면 가득) 더 오래 이어진다. 달아오름 기준이 #으로 낮아진다."] = "Heat builds faster (four fill it) and the chain lasts longer. Heated threshold lowered to #.",
+		["다른 기술을 이어 맞힐 때마다 열기 +#(#번이면 가득) · 한 단마다 데미지 +#% · 달아오름 불꽃 #% · 용권 데미지 +#%"] = "Heat +# per different skill landed (full after #) · DMG +#% per step · Heated flame #% · Dragon Fist DMG +#%",
 	},
 }
 
@@ -94811,7 +94822,10 @@ MODULES['ReplicatedStorage/shared/lune/kits/salamander'] = function(script, game
 --  화염 광선의 광선(시트의 그림 waveproj)은 sprite를 단 날아가는 것 — 화면은 cast.luau의 g.shot이 그 그림을 띄운다(2026-11-04 4차로 옮기며: 그 전 1차일 때는 COMBAT.skills의 shots가 그렸다).
 --  리마스터 1단계(2026-11-30 사용자 "이제 게임에옮기자" — 공방 kits/salamander.js의 11-29 ~ 11-30 판 가운데 「모습」만): 직업 색 분홍 → 불색(fire) · 그리는 크기 0.9(size) ·
 --   기술의 그림(용 머리 · 바다뱀 · 발톱 · 불주먹 연타 · 화면의 주먹 자국 — 공방 pixelfx 그림 pfx_sl_* → g.play) · 화산권 = 불주먹 연타 · 화룡 승천 → 파공권 ·
---   열기 막대 → 연환 칸 다섯(열기 20마다 한 칸) + 몸을 감는 불의 용(coil). 열기가 오르고 식는 규칙 · 강화판은 그대로다(연환의 규칙 CHAIN · 잇기 · 용권은 2단계 — 서버와 함께)
+--   열기 막대 → 연환 칸 다섯(열기 20마다 한 칸) + 몸을 감는 불의 용(coil).
+--  리마스터 2단계(같은 날 — 연환 · 잇기 · 용권): 규칙은 서버가 센다(sim/kit.luau Kit.gainHeat · Kit.tick · Kit.empower — 「직전에 센 기술과 다른」 연환 기술을 맞힐 때만 한 단 · 3초 못 맞히면 0단 ·
+--   단마다 데미지 +3% · 다섯 단이면 사냥기 · 보스기가 용권). 화면이 하는 것: 받은 열기를 칸 · 불의 용으로 그린다 · 잇기(boot.luau chainCut — 타가 다 나간 뒤 다른 연환 기술을 누르면 거두기를 건너뛴다 ·
+--   onCancel = 손에서 불티) · 용권의 첫 타의 장에서 주먹에서 불의 용(enhStrike = dragonFist — cast.luau가 부른다)
 local Fx = require(script.Parent.Parent.fx)
 local Common = require(script.Parent.common)
 local Origin = require(script.Parent.origin) -- 각성기의 뼈대(2026-11-14)
@@ -94851,9 +94865,14 @@ end
 -- 그리는 크기(2026-11-30 사용자 "샐래맨더 캐릭터크기가 좀 커 좀줄이자" · "같은디자인, 같은비율로 줄여야지 지금처럼 새로그리는게아니라"): 그림은 그대로 두고 0.9배로 그린다
 --  (client/lune/cast.luau의 Cast:look이 묶음의 size를 곱한다 — 불꽃 갓 · 몸을 감는 불띠도 같은 배)
 local SIZE = 0.9
--- 연환의 단(0 ~ 5): 열기 20마다 한 단 — 1단계에서는 지금의 열기를 다섯 칸으로 보여 주기만 한다(공방의 CHAIN.step)
+-- 연환의 단(0 ~ 5): 열기 step(20)마다 한 단(설계 자료의 core.chain.step — 서버 sim/kit.luau Kit.chainSteps와 같다)
 local function steps(g): number
-	return min(5, floor((g.s.heat or 0) / 20))
+	return min(5, floor((g.s.heat or 0) / HEAT.chain.step))
+end
+-- 용권: 강화판의 첫 타의 장에서 주먹에서 불의 용이 뛰쳐나가 앞으로 쏟아진다(그림 pfx_sl_dragon — 그림만 · 피해는 강화판의 곱이 맡는다 · 공방 kits/salamander.js의 dragonFist)
+local function dragonFist(g)
+	g.play("pfx_sl_dragon", "play", g.fwd(14), g.y - 11, g.dir, {})
+	g.shake(2, 0.14)
 end
 -- 별 모양 섬광(강화판의 큰 타 — 흰 심이 잦아들며 분홍으로)
 local function flash(g, x: number, y: number, r: number, life: number?)
@@ -95845,6 +95864,11 @@ local salamander = {
 		return 1 + (if hot(g) then 0.15 else 0) + (if g.has("sl_overheat") then 0.3 else 0) + (if g.has("c_hero") then 0.05 else 0)
 	end,
 	hot = hot,
+	enhStrike = dragonFist, -- 용권의 첫 타의 장(cast.luau가 그 판에 한 번 부른다)
+	-- 잇는 순간(boot.luau doCut — 잔상은 그쪽이 남긴다): 손에서 불티 셋
+	onCancel = function(g)
+		g.fx.shards(g.fwd(8), g.y - 10, 3, g.tone, flameWith({ dir = g.dir, spread = 0.5, speed = 60, life = 0.3 }))
+	end,
 	-- 강화판을 쓸 수 있는가(열기를 배웠고 가득 · 폭주 — 화면의 미리 셈: 진짜는 서버 sim/kit.luau Kit.empower) — 사냥기 · 보스기의 퀵슬롯 칸이 빛난다(boot.luau → hud.luau · touch.luau)
 	ready = function(g)
 		return g.sk("sl_heat") > 0 and full(g)
@@ -102592,6 +102616,30 @@ function Caster:busy(hero): boolean
 	return sk ~= nil and not sk.done and sk.t < sk.need - EARLY
 end
 
+-- 잇기(살라맨더의 연환 — 2026-11-30 · 공방 kits/salamander.js의 cancel): 그 구간(s · i번째 · 그 구간에서 t초 흐름)의 타가 모두 나갔는가.
+--  타가 있는 구간 = 마지막 타의 장을 지났다 · 누르고 있는 구간 = 가장 짧은 시간 뒤 · 타가 없는 구간 = 첫 구간이 아니면(거두는 동작). early = 화면의 시계가 앞선 몫(서버만 준다)
+function Caster.hitsOut(s, i: number, t: number, early: number?): boolean
+	local last = -1
+	for _, e in s.evs or {} do
+		if e[1] > last then
+			last = e[1]
+		end
+	end
+	t += early or 0
+	if last >= 0 then
+		return (s.from or 0) + floor(t * (s.fps or 14)) >= last
+	elseif s.hold then
+		return t >= (s.min or 0.15)
+	end
+	return i > 1
+end
+-- 그 사람이 쓰는 중인 기술을 id로 이을 수 있는가(연환의 짝이고 이 구간의 타가 모두 나갔다)
+function Caster:canCut(hero, id: string): boolean
+	local a = self.actors[hero]
+	local sk = a and a.skill
+	return sk ~= nil and not sk.done and Kit.chainPair(hero, sk.id, id) and Caster.hitsOut(sk.s, sk.i, sk.t, EARLY)
+end
+
 -- 그 사람이 스킬의 동작을 하는 중인가(굳센 자세 — 그동안은 받는 피해가 더 준다)
 function Caster:acting(hero): boolean
 	local a = self.actors[hero]
@@ -102649,6 +102697,14 @@ local function endSkill(self, a)
 	end
 end
 
+-- 쓰던 기술을 닫는다(살라맨더의 잇기 — 1차 기술로 넘어갈 때 server world.luau가 부른다 · 아직 안 터진 장은 마저 터진다)
+function Caster:cut(hero)
+	local a = self.actors[hero]
+	if a and a.skill then
+		endSkill(self, a)
+	end
+end
+
 -- 그 스킬의 그 구간이 시작됐다(화면이 알렸다). 받았으면 true와 모은 단계.
 --  첫 구간: 앞 스킬이 (거의) 끝났을 때만. 이어지는 구간: 바로 앞 구간이 제 시간을 (거의) 다 썼을 때만 — 누르고 있는 구간은 가장 짧은 시간, 조건을 기다리는 구간은 언제든.
 --  info = 그 밖에 넘기는 것 { fallen = 쓰러져 있는 파티원들(소생이 일으킨다) }
@@ -102677,7 +102733,7 @@ function Caster:begin(hero, id: string, seg: number, mates, info): (boolean, num
 	if seg == 1 then
 		if cur then
 			local charged = cur.i > 1 and cur.def.segs[cur.i - 1].charge and cur.def.segs[cur.i + 1] == nil and not cur.done -- 모아 친 한 방(마지막 구간)
-			if self:busy(hero) and not (charged and cur.t >= cur.need - CHAIN_CHARGED) then
+			if self:busy(hero) and not (charged and cur.t >= cur.need - CHAIN_CHARGED) and not self:canCut(hero, id) then -- (canCut = 살라맨더의 잇기: 타가 다 나간 뒤의 거두기를 건너뛴다 — 아직 안 터진 장은 아래 endSkill이 마저 터뜨린다)
 				return false, nil
 			end
 			endSkill(self, a)
@@ -102697,7 +102753,7 @@ function Caster:begin(hero, id: string, seg: number, mates, info): (boolean, num
 		ctx.fallen = info and info.fallen
 		-- 살라맨더의 강화판(2026-11-04 — 열기가 가득 찬 채 쓴 사냥기 · 보스기): 열기를 모두 쓰고 그 판의 모든 타가 ctx.enh배(Kit.empower · info.hot = 화면이 강화판으로 그렸는가).
 		--  묶음(kits/salamander.luau)은 g.s.enh를 보고 그 기술의 더 큰 모습으로(범위도) 친다
-		ctx.enh = Kit.empower(hero, ctx.kind, info and info.hot)
+		ctx.enh = Kit.empower(hero, ctx.kind, info and info.hot, id)
 		rawset(a.g.s, "enh", ctx.enh ~= nil)
 		-- 무니의 달무리(2026-11-21 — sim/kit.luau Kit.haloSpend): 달무리가 가득 찬 채 쓴 달빛 치유 = 만월의 치유(아래 g.heal — 치유량 + · 닿는 아군에게 받는 피해 −)
 		local bubbles = if self.probe then 0 else Kit.haloSpend(hero, id) -- (쓴 버블의 수 — 2026-11-23: 하나라도 있으면 모두 쓴다)
@@ -108832,12 +108888,41 @@ function Kit.chargeAt(h, level: number, skillId: string): (number, number)
 	return Kit.chargeMul(h, level, firstTime(skillId), per), level * (core.reach or 0)
 end
 
+-- ---------- 살라맨더의 연환(2026-11-29 사용자 "연계콤보 좋다" · 2026-11-30 "서로다른스킬로 쌓아서 터지는 콤보형" — 공방 design/combat.js KIT1.salamander.core.chain) ----------
+-- 연환에 드는 기술인가(chain.ids — 공격 기술 열)
+local CHAIN_ID = {}
+for _, id in KIT.salamander.core.chain.ids do
+	CHAIN_ID[id] = true
+end
+-- 연환의 단(0 ~ 5 — 열기 step마다 한 단). 살라맨더가 아니면 0
+function Kit.chainSteps(h): number
+	if h.class ~= "salamander" or not h.kit or Kit.level(h, "core") < 1 then -- (열기를 배운 사람만 — Kit.gainHeat와 같다)
+		return 0
+	end
+	local core = KIT.salamander.core
+	return math.floor(math.min(core.max, h.kit.heat or 0) / core.chain.step)
+end
+-- 연환의 데미지 배수: 단마다 +chain.dmg x 열기의 세기(스킬 레벨 — 마스터면 단마다 3% · 다섯 단 +15% · 스킬 창의 글과 같은 셈) — 피해의 셈(sim/passives.luau Passives.atk)이 곱한다
+function Kit.chainMul(h): number
+	return if h.class == "salamander" then 1 + Kit.chainSteps(h) * KIT.salamander.core.chain.dmg * Kit.scale(h, "core") else 1
+end
+-- 잇기: 그 사람이 from을 쓰다가 to로 넘어갈 수 있는 짝인가(둘 다 연환의 기술이고 서로 다르다 · 열기를 배운 살라맨더) — 타가 모두 나갔는지는 부르는 쪽이 본다(sim/caster.luau Caster.hitsOut)
+function Kit.chainPair(h, from: any, to: any): boolean
+	return h.class == "salamander" and from ~= to and CHAIN_ID[from] == true and CHAIN_ID[to] == true and Kit.level(h, "core") >= 1
+end
+
 -- ---------- 맞혔을 때 · 쓰러뜨렸을 때(방이 부른다) ----------
--- 주먹이 맞았다: 열기가 오른다(살라맨더). 맞힌 뒤에 달아올라 있는지를 돌려준다.
---  cast = 그 판(2026-11-04 사용자 "게이지도 3타정도 치면 4번째 공격이 강화공격으로"): 한 판에 한 번만 오른다 — 세 판이면 가득(gain 34 · 차수 배수는 뺐다). 없으면(시험 · 놓인 것) 부를 때마다
-function Kit.gainHeat(h, cast): boolean
+-- 주먹이 맞았다(살라맨더): 이음이 이어지고(끊기는 때를 다시 센다), 「직전에 센 기술과 다른」 연환 기술이면 열기가 한 단(gain 20 · 끓는 피 +30%) 오른다. 맞힌 뒤에 달아올라 있는지를 돌려준다.
+--  cast = 그 판(한 판에 한 번만 센다) · id = 그 기술 · enh = 용권(강화판)의 타인가 — 용권의 타는 채우지 않는다(이음만 잇는다 · 용권은 Kit.empower가 새 이음의 첫 기술로 적는다).
+--  id가 없으면(놓인 것 · 따라붙는 것) 이음만 잇는다. 같은 기술을 거듭 맞히면 오르지 않는다(그 전 2026-11-04: 아무 기술이나 한 판에 +34 · 세 판이면 가득)
+function Kit.gainHeat(h, cast, id: any, enh: boolean?): boolean
 	if h.class ~= "salamander" or Kit.level(h, "core") < 1 then
 		return false
+	end
+	local core, k = KIT.salamander.core, h.kit
+	k.heatT = 0 -- 맞혔다: 이음은 이어진다
+	if enh or not CHAIN_ID[id] then
+		return Kit.hot(h)
 	end
 	if cast then
 		if cast.heated then
@@ -108845,10 +108930,12 @@ function Kit.gainHeat(h, cast): boolean
 		end
 		cast.heated = true
 	end
-	local core, k = KIT.salamander.core, h.kit
-	local fx, s = pass(h, "sl_heat2") -- 끓는 피: 더 빨리 오른다
+	if k.chainLast == id then
+		return Kit.hot(h) -- 직전에 센 기술과 같다: 오르지 않는다
+	end
+	k.chainLast = id
+	local fx, s = pass(h, "sl_heat2") -- 끓는 피: 더 빨리 오른다(네 번이면 가득)
 	k.heat = math.min(core.max, k.heat + core.gain * (1 + (if fx then fx.gain * s else 0)))
-	k.heatT = 0
 	return Kit.hot(h)
 end
 
@@ -108943,7 +109030,8 @@ end
 --  열기가 모두 소모되면서 원래스킬이아니라 더 강력한 스킬이 나가는거라고") — 수치는 공방 combat.js의 KIT1.salamander.core.enh · 패시브 폭열 · 용광로 심장 · 백열(PASSIVE의 enh · enhAfter) ----------
 -- 그 판(첫 구간)을 강화판으로 쓰는가: 열기가 가득(폭주면 늘) 찬 채 쓴 사냥기 · 보스기면 열기를 모두 쓰고(용광로 심장이면 enhAfter에서 다시 · 폭주는 그대로) 그 판의 모든 타에 곱할 배수를 돌려준다
 --  (1 + enh.x[차수] x 열기의 세기 + 패시브의 enh — 아니면 nil). want = 화면이 그 판을 강화판으로 그렸는가: false면 강화하지 않고 열기는 그대로 남는다 · nil이면 서버가 혼자 정한다(시퀀스 · 잴 때)
-function Kit.empower(h, kind: string?, want: boolean?): number?
+--  id = 그 기술(2026-11-30 연환: 용권은 그 자신이 새 이음의 첫 기술 — 바로 뒤에 같은 기술을 맞혀도 단이 오르지 않는다)
+function Kit.empower(h, kind: string?, want: boolean?, id: any): number?
 	if h.class == "mooni" then
 		-- 월광 일격(달의 위상 — 위 Kit.phaseHit): 달이 다 찬 채(need - 1칸) 쓴 대검 기술. 달은 여기서 비우지 않는다(맞았을 때 비운다). 「가호」의 기술 · 장치를 배우기 전은 아니다
 		local core = KIT.mooni.core
@@ -108982,6 +109070,7 @@ function Kit.empower(h, kind: string?, want: boolean?): number?
 	if not over then
 		k.heat, k.heatT = math.min(core.max, after), 0
 	end
+	k.chainLast = id
 	return 1 + core.enh.x[math.clamp(h.job or 1, 1, #core.enh.x)] * Kit.scale(h, "core") + more
 end
 
@@ -108998,18 +109087,13 @@ function Kit.tick(h, dt: number): (boolean, number)
 				k.heat, changed = core.max, true
 			end
 			k.heatT = 0
-		elseif k.heat > 0 then
+		elseif k.heat > 0 or k.chainLast ~= nil or k.hotOn then
+			-- 연환이 끊긴다(2026-11-30): cool초(3 · 끓는 피면 그 slow만큼 더 — 4.2초) 동안 아무것도 맞히지 못하면 한꺼번에 0단 · 달아오름도 꺼진다(그 전: 6초 뒤부터 초마다 15씩 식었다)
 			k.heatT += dt
-			if k.heatT > core.cool then
-				local before = k.heat
-				local fx, s = pass(h, "sl_heat2") -- 끓는 피: 천천히 식는다
-				local wasHot = Kit.hot(h)
-				k.heat = math.max(0, k.heat - core.decay * (1 - (if fx then fx.slow * s else 0)) * math.min(dt, k.heatT - core.cool)) -- cool초를 넘긴 만큼만 식는다
-				if k.heat < Kit.hotAt(h) then
-					k.hotOn = false -- 식어서 기준 아래로: 달아오름이 꺼진다(강화판으로 열기를 쓴 것으로는 꺼지지 않는다)
-				end
-				-- 화면의 숫자(5 단위) · 달아오름이 바뀔 때만 알린다
-				changed = math.floor(before / 5) ~= math.floor(k.heat / 5) or wasHot ~= Kit.hot(h)
+			local fx, s = pass(h, "sl_heat2")
+			if k.heatT > core.cool * (1 + (if fx then fx.slow * s else 0)) then
+				changed = k.heat > 0 or k.hotOn == true
+				k.heat, k.chainLast, k.hotOn = 0, nil, false
 			end
 		end
 		-- 뜨거운 피: 초마다 최대 체력의 regen%
@@ -112124,6 +112208,7 @@ function Passives.atk(h): number
 	if pact > 0 and h.maxHp > 0 then
 		mul *= 1 + pact * math.clamp(1 - h.hp / h.maxHp, 0, 1)
 	end
+	mul *= Kit.chainMul(h) -- 살라맨더의 연환: 단마다 +3%(다섯 단 +15% — 2026-11-30 · sim/kit.luau Kit.chainMul)
 	return mul
 end
 
@@ -116729,7 +116814,7 @@ function Room:kitAfter(hero, landed, x: number, y: number, sweep, power: number,
 		-- 열기가 오르고, 달아올라 있으면 맞은 적마다 불꽃이 한 번 더.
 		--  강화판(2026-11-04 — 열기가 가득 찬 채 쓴 사냥기 · 보스기: 그 판을 시작할 때 열기를 모두 썼다 · sim/kit.luau Kit.empower · opts.enh)의 타는 열기를 채우지 않는다
 		out.kit = true
-		local hot = if opts and opts.enh then Kit.hot(hero) else Kit.gainHeat(hero, opts and opts.cast) -- (cast = 그 판 — 열기는 한 판에 한 번)
+		local hot = Kit.gainHeat(hero, opts and opts.cast, opts and opts.id, opts ~= nil and opts.enh == true) -- (cast = 그 판 — 한 판에 한 번 · id = 그 기술: 직전에 센 기술과 다를 때만 한 단 · enh = 용권의 타는 이음만 잇는다 — 2026-11-30 연환)
 		if hot then
 			local share = kit.core.share * Kit.scale(hero, "core")
 			for _, l in landed do
@@ -136820,7 +136905,10 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 				return
 			end
 			if s.skill and now < s.skill.free - 0.1 and not (require(lune.kitset).skill(id) or {}).anytime then
-				return -- 1차의 기술을 쓰는 중이다(다른 동작 중에도 쓰는 것 — 리븐의 섬영 — 은 받는다: 2026-10-31)
+				-- 잇기(살라맨더의 연환 — 2026-11-30): 1차 기술의 타가 모두 나간 뒤(out)면 거두는 동작을 건너뛰고 받는다
+				if not (Kit.chainPair(hero, s.skill.id, id) and now >= (s.skill.out or s.skill.free) - 0.1) then
+					return -- 1차의 기술을 쓰는 중이다(다른 동작 중에도 쓰는 것 — 리븐의 섬영 — 은 받는다: 2026-10-31)
+				end
 			end
 		end
 		local was = hero.dir
@@ -136834,6 +136922,9 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 			hero.dir = was
 			hero.x, hero.y, s.moveBudget = ox, oy, ob
 			return
+		end
+		if seg == 1 and s.skill and s.skill.free > now then
+			s.skill.free = now -- (잇기로 받았다: 1차 기술은 여기서 끝난 것으로 적는다)
 		end
 		-- 이 스킬이 몸을 옮긴다(순간이동 · 돌진) — 잠깐은 멀리 간 자리 보고도 받는다(onMove). 몸을 옮기는 스킬만이다(2026-10-18 검토 — Caster.MOVERS:
 		--  서버가 그 스킬을 돌리며 g.move · g.teleport를 부른 적이 있는 것. 처음 쓰는 때는 그 순간에 hero.warpMark가 선다)
@@ -136860,8 +136951,12 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 	if not s or not def or not s.hero or not s.hero.alive or def.who ~= s.hero.class or Hero.skillLevel(s.hero, id) < 1 then
 		return
 	end
+	local cutKit = false -- 잇기(살라맨더의 연환 — 2026-11-30): 2~4차 기술의 타가 모두 나간 뒤면 그 거두기를 건너뛰고 이 1차 기술을 받는다(아래에서 그 기술을 닫는다)
 	if roomOf(s.scene).caster:busy(s.hero) then
-		return -- 2~4차의 스킬을 쓰는 중이다(뒤 구간도 — 2026-10-18 검토: 전에는 첫 구간만 보아 겹쳐 쓸 수 있었다)
+		cutKit = seg == 1 and roomOf(s.scene).caster:canCut(s.hero, id)
+		if not cutKit then
+			return -- 2~4차의 스킬을 쓰는 중이다(뒤 구간도 — 2026-10-18 검토: 전에는 첫 구간만 보아 겹쳐 쓸 수 있었다)
+		end
 	end
 	local haste = Buffs.haste(s.hero) -- 공격 속도 버프: 동작과 타격이 그만큼 빨라진다(이동기는 그대로)
 	if def.type == "move" then
@@ -136881,14 +136976,19 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 	if seg == 1 then
 		-- 앞 기술이 아직 안 끝났다(0.35초 앞까지는 받는다 — 시각은 앞 기술이 끝난 때로 적으니 빨라지지 않는다. 2026-11-03 액시온 제보: 끝까지 모아 친 뒤 키를 누른 채 이어 쓰면
 		--  다음 판의 알림이 네트워크가 흔들려 0.1초 넘게 빨리 닿을 때 그 판을 통째로 버려, 화면은 모아 친 그림을 그렸지만 피해가 없었다 — 전에는 0.1초)
-		if last and now < last.free - 0.35 then
+		-- 잇기(살라맨더의 연환 — 2026-11-30): 앞 1차 기술의 타가 모두 나간 뒤(out)면 거두는 동작을 건너뛴다 — 시각도 지금으로 적는다
+		local cut = last ~= nil and last.free > now and Kit.chainPair(s.hero, last.id, id) and now >= (last.out or last.free) - 0.1
+		if last and now < last.free - 0.35 and not cut then
 			return
 		end
-		if last and last.free > now then
+		if last and last.free > now and not cut then
 			start = last.free
 		end
 		if def.cd > 0 and s.cds and s.cds[id] and now < s.cds[id] then
 			return
+		end
+		if cutKit then
+			roomOf(s.scene).caster:cut(s.hero) -- 쓰던 2~4차 기술을 닫는다(아직 안 터진 장은 마저 터진다)
 		end
 	elseif segDef.next or prev.charge then
 		-- 한 번 더 눌러 잇는 구간(next) · 힘을 모으는 구간(charge)의 다음 구간: 바로 앞 구간이어야 한다.
@@ -136936,7 +137036,7 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 	local hero = s.hero
 	-- 살라맨더의 강화판(2026-11-04 — 열기가 가득 찬 채 쓴 1차의 사냥기 · 보스기): 열기를 모두 쓰고 그 판의 모든 타가 그 배수만큼 세다(sim/kit.luau Kit.empower — 그 판의 타는 열기를 채우지 않는다)
 	--  강화판의 범위(design/combat.js의 core.enh.first — 화염 광선: 앞으로 182 더 · 위로 3배). charged는 그 판에 하나다(살라맨더의 열기는 한 판에 한 번 오른다 — room.luau kitAfter의 cast)
-	local enh = if seg == 1 then Kit.empower(hero, def.type, if typeof(hot) == "boolean" then hot else nil) else nil
+	local enh = if seg == 1 then Kit.empower(hero, def.type, if typeof(hot) == "boolean" then hot else nil, id) else nil
 	if enh then
 		local far = COMBAT.kit.salamander.core.enh.first[id]
 		charged = { mul = enh, reach = if far then far.reach else 0, tall = if far then far.up else 1, level = 0, enh = true }
@@ -136957,7 +137057,7 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 		table.insert(segs, i)
 		free += def.segs[i].time / haste
 	end
-	s.skill = { id = id, seg = segs[#segs], at = start, free = free }
+	s.skill = { id = id, seg = segs[#segs], at = start, free = free, out = start } -- out = 이 구간들의 마지막 타가 나가는 때(아래에서 적는다 — 살라맨더의 잇기가 본다)
 	hero.actUntil = roomOf(s.scene).time + (free - now) -- 기술의 동작을 하는 동안(굳센 자세: 그동안은 받는 피해가 더 준다)
 	if def.cd > 0 then
 		s.cds = s.cds or {}
@@ -137010,6 +137110,7 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 	for _, index in segs do
 		for _, hit in hits do
 			if hit.seg == index then
+				s.skill.out = math.max(s.skill.out, now + (startAt + hit.at) / haste)
 				table.insert(pending, {
 					at = now + (startAt + hit.at) / haste,
 					fn = function()
@@ -149060,6 +149161,28 @@ local function jobCall()
 	end
 end
 
+-- 잇기(살라맨더의 연환 — 2026-11-30 · 공방 luneTab.js tryStart의 kit.cancel · 서버 sim/caster.luau Caster:canCut · world.luau의 out과 같은 셈):
+--  쓰는 중인 기술의 이 구간의 타가 모두 나갔고 누른 것이 그 기술과 다른 연환 기술인가 — 그러면 거두는 동작을 건너뛰고 바로 넘어간다
+local function chainCut(id: string): boolean
+	local cur, a = state.skill, state.actor
+	local run = a and a.skill
+	if not cur or not run or run.def.id ~= cur.id or not KitSim.chainPair(kitHero(), cur.id, id) then
+		return false
+	end
+	return Caster.hitsOut(run.s, run.i, run.t)
+end
+-- 잇는다: 그 순간의 몸을 잔상으로 남기고(손에서 불티 — 묶음의 onCancel) 쓰던 기술을 치운다. 새 기술은 부른 쪽이 바로 시작한다
+local function doCut()
+	local a = state.actor
+	a.x, a.y, a.dir = state.body.x, state.body.y, state.dir
+	a.g.ghost()
+	if a.kit and a.kit.onCancel then
+		a.kit.onCancel(a.g)
+	end
+	state.skill = nil
+	clearPips()
+end
+
 local function trySkill(id: string, action: string?)
 	if skillsLocked() then
 		return
@@ -149134,7 +149257,8 @@ local function trySkill(id: string, action: string?)
 		end
 		local kdef = Kitset.skill(id)
 		local cur = state.skill
-		if cur and not kdef.instant then
+		local cut = cur ~= nil and not kdef.instant and chainCut(id) -- (살라맨더의 잇기 — 위 chainCut)
+		if cur and not kdef.instant and not cut then
 			-- 같은 키를 한 번 더: 이어 누르는 구간이 나간다(암살의 마무리 · 염왕권 …)
 			if cur.kit and cur.id == id then
 				cur.pressed = true
@@ -149169,6 +149293,9 @@ local function trySkill(id: string, action: string?)
 		if castDef.cd > 0 and not state.noCd(castDef.type) then -- (사신 각성 — 서버 world.luau Kit.noCd와 같다)
 			state.cds[id] = state.clock + castDef.cd
 		end
+		if cut then
+			doCut()
+		end
 		startKit(id, 1, 0)
 		state.skill.action = action
 		return
@@ -149181,7 +149308,8 @@ local function trySkill(id: string, action: string?)
 		return -- 탄 채 대쉬(내리지 않는다 — 위 state.rideDashTry)
 	end
 	local sk = state.skill
-	if sk then
+	local cut = sk ~= nil and def.type ~= "move" and chainCut(id) -- (살라맨더의 잇기 — 위 chainCut)
+	if sk and not cut then
 		if sk.kit then
 			-- 자유 구간(몰아치기 — 2026-10-25)에서 대쉬: 돌던 채로 대쉬만큼 미끄러진다(대쉬의 빠르기 · 거리 · 다시 쓰기 그대로 — 서버의 이동 몫 초당 300점 안)
 			if sk.s and sk.s.free and def.type == "move" and not sk.imp and (state.cds[id] or 0) <= state.clock then
@@ -149201,6 +149329,9 @@ local function trySkill(id: string, action: string?)
 	end
 	if (state.cds[id] or 0) > state.clock then
 		return
+	end
+	if cut then
+		doCut()
 	end
 	startSeg(id, 1)
 	state.skill.action = action
@@ -155839,6 +155970,15 @@ local function runKit(a, fn, id: string?)
 	end
 end
 
+-- 용권(살라맨더의 강화판 — 2026-11-30 연환): 그 판의 첫 타의 장에서 한 번, 묶음의 enhStrike(주먹에서 뛰쳐나가는 불의 용)를 낸다.
+--  공방은 첫 타가 「맞는」 순간이지만 화면은 맞았는지를 모른다 — 첫 타의 장에서 낸다(제가 정한 것)
+local function enhStrike(a)
+	if a.g.s.enh and not a.enhStruck and a.kit and a.kit.enhStrike then
+		a.enhStruck = true
+		a.kit.enhStrike(a.g)
+	end
+end
+
 -- ---------- 사람 ----------
 local function makeG(self, a)
 	-- art = Aseprite로 그린 그림(점 자료) · authority = 판정을 정하는 쪽인가(화면은 아니다 — 서버가 정한 값을 받아 그린다)
@@ -156262,6 +156402,7 @@ function Cast:start(a, id: string, seg: number, lv: number?, hot: boolean?)
 				if not prev.fired[e[1]] then
 					prev.fired[e[1]] = true
 					runKit(a, e[2], def.id)
+					enhStrike(a)
 				end
 			end
 		end
@@ -156276,6 +156417,7 @@ function Cast:start(a, id: string, seg: number, lv: number?, hot: boolean?)
 	-- 살라맨더의 강화판(2026-11-04): 그 판의 첫 구간에서 정한다 — 묶음은 g.s.enh를 보고 그 기술의 더 큰 모습으로 그리고 · empower = 열기를 모두 쓰는 그림
 	if seg == 1 and a.kit and a.kit.empower then
 		a.g.s.enh = hot == true
+		a.enhStruck = false -- (용권의 용 — 그 판의 첫 타의 장에서 한 번: 아래 enhStrike)
 		if hot then
 			a.kit.empower(a.g)
 		end
@@ -156650,6 +156792,7 @@ function Cast:update(dt: number)
 				if f >= e[1] and not sk.fired[e[1]] then
 					sk.fired[e[1]] = true
 					runKit(a, e[2], sk.def.id)
+					enhStrike(a)
 				end
 			end
 			if s.every then
@@ -190595,16 +190738,32 @@ end
 do
 	local core, tg, pas = KIT.salamander.core, KIT.salamander.toggle, KIT.salamander.passive
 	local room, h, a = arena("salamander", { sl_heat = 10 })
-	-- 판을 나누지 않고 친 타(opts 없이)는 맞을 때마다 열기 + gain(2026-11-04 — 게임의 판은 한 번: 아래), 50부터 달아오름: 맞힐 때마다 불꽃이 한 번 더(그 타의 20%)
+	-- 연환(2026-11-30 사용자 "서로다른스킬로 쌓아서 터지는 콤보형"): 「직전에 센 기술과 다른」 연환 기술을 맞힐 때만 한 단(gain 20) — 같은 기술을 거듭 맞히면 오르지 않는다.
+	--  50부터 달아오름: 맞힐 때마다 불꽃이 한 번 더(그 타의 20%). (그 전 2026-11-04: 아무 기술이나 맞을 때마다 + gain 34)
 	local each = core.gain
 	local hits = math.ceil(core.max / each) + 1
+	local ids = { "sl_punch", "sl_meteor" }
+	eq(core.chain.step, core.gain, "한 번 = 한 단(gain = chain.step)")
+	eq(Kit.chainSteps(h), 0, "처음은 0단")
 	for i = 1, hits do
-		local out = strike(room, h, "sl_punch", 1, nil)
+		do
+			-- 직전에 센 기술을 한 번 더: 오르지 않는다(이음만 잇는다)
+			local keepHeat = h.kit.heat
+			if i > 1 then
+				h.kit.heatT = 1
+				strike(room, h, ids[(i - 1) % 2 + 1], 1, nil)
+				expect(h.kit.heat == keepHeat and h.kit.heatT == 0, ("같은 기술을 거듭 맞히면 오르지 않는다 · 이음은 이어진다 %d"):format(i))
+			end
+		end
+		local out = strike(room, h, ids[i % 2 + 1], 1, nil)
 		near(h.kit.heat, math.min(core.max, i * each), 1e-6, ("열기 %d"):format(i))
+		eq(Kit.chainSteps(h), math.min(5, i), ("연환 %d단"):format(i))
+		near(Kit.chainMul(h), 1 + math.min(5, i) * core.chain.dmg * Kit.scale(h, "core"), 1e-9, ("단마다 데미지 +3%%(열기 마스터) — %d단"):format(i))
 		expect(out.kit == true, "열기가 올랐다고 알린다")
 		local flames = procs(out, "flame")
 		if i * each >= core.hot then
-			expect(#flames == 1 and flames[1].mob == a.id and flames[1].dmg == math.max(1, math.floor(mains(out)[1].dmg * core.share + 0.5)), ("달아오르면 불꽃이 한 번 더 %d"):format(i))
+			-- (불덩이 던지기는 곁의 적도 맞는다 — 맞은 적마다 불꽃 하나)
+			expect(#flames == #mains(out) and #flames >= 1 and flames[1].mob == mains(out)[1].mob and flames[1].dmg == math.max(1, math.floor(mains(out)[1].dmg * core.share + 0.5)), ("달아오르면 불꽃이 한 번 더 %d"):format(i))
 		else
 			eq(#flames, 0, ("아직 달아오르지 않았다 %d"):format(i))
 		end
@@ -190617,35 +190776,55 @@ do
 		expect(Kit.hot(h) and Kit.view(h).hot == true, "강화판으로 열기를 다 써도 달아오름(받는 피해 감소)은 이어진다")
 		h.kit.heat = keep
 	end
-	-- cool초(6) 동안 못 맞히면 초마다 decay(15)씩 식는다(2026-11-03 — 그 전 3초 · 25)
+	-- 끊긴다(2026-11-30): cool초(3) 동안 아무것도 맞히지 못하면 한꺼번에 0단 · 달아오름도 풀린다(그 전 2026-11-03: 6초 뒤부터 초마다 15씩 식었다)
 	local changed = Kit.tick(h, core.cool - 0.5)
-	expect(not changed and h.kit.heat == core.max, "식기 시작하는 때 전에는 식지 않는다")
-	Kit.tick(h, 0.5)
-	Kit.tick(h, 1)
-	near(h.kit.heat, core.max - core.decay, 1e-6, "그 뒤로는 초마다 decay씩 식는다")
-	local flipped = false
-	for _ = 1, 100 do
-		local c = Kit.tick(h, 0.1)
-		flipped = flipped or (c and not Kit.hot(h))
-	end
-	expect(flipped and h.kit.heat == 0, "식으면 달아오름이 풀린다(풀릴 때 알린다)")
+	expect(not changed and h.kit.heat == core.max, "끊기는 때 전에는 그대로다")
+	local cut = Kit.tick(h, 0.6)
+	expect(cut and h.kit.heat == 0 and not Kit.hot(h) and h.kit.chainLast == nil, "cool초 동안 못 맞히면 한꺼번에 0단 · 달아오름이 풀린다(알린다)")
+	eq(Kit.chainSteps(h), 0, "끊기면 0단")
 	strike(room, h, "sl_punch", 1, nil)
-	eq(h.kit.heatT, 0, "맞히면 식는 시간을 다시 센다")
+	eq(h.kit.heatT, 0, "맞히면 끊기는 때를 다시 센다")
 	a.x = 1400
 	local heat0 = h.kit.heat
+	h.kit.chainLast = nil -- (직전에 센 기술이 없어도)
 	strike(room, h, "sl_punch", 1, nil)
 	eq(h.kit.heat, heat0, "못 맞히면 오르지 않는다")
-	-- 한 판에 한 번(2026-11-04 사용자 "게이지도 3타정도 치면 4번째 공격이 강화공격으로"): 같은 판(opts)의 둘째 타는 열기를 채우지 않는다 · 세 판이면 가득 · 차수와 상관없다
+	-- 한 판에 한 번: 같은 판(opts)의 둘째 타는 세지 않는다 · 서로 다른 기술 다섯 판이면 가득(여섯째가 용권) · 차수와 상관없다
 	a.x = X + 14
 	local job0 = h.job
-	h.job, h.kit.heat = 4, 0
-	for i = 1, 3 do
+	h.job, h.kit.heat, h.kit.chainLast = 4, 0, nil
+	for i = 1, 5 do
 		local cast = { mul = 1, reach = 0, level = 0 }
-		strike(room, h, "sl_punch", 1, cast)
-		strike(room, h, "sl_punch", 2, cast)
+		strike(room, h, ids[i % 2 + 1], 1, cast)
+		strike(room, h, ids[i % 2 + 1], 2, cast)
 		near(h.kit.heat, math.min(core.max, i * core.gain), 1e-6, ("한 판에 한 번 — %d판"):format(i))
 	end
-	eq(h.kit.heat, core.max, "세 판이면 가득(넷째가 강화판)")
+	eq(h.kit.heat, core.max, "서로 다른 기술 다섯 판이면 가득(여섯째가 용권)")
+	-- 끓는 피(2차 패시브 마스터): 한 번에 gain x 1.3 = 26 → 네 번이면 가득 · 끊기기까지 cool x 1.4 = 4.2초
+	do
+		local P2 = COMBAT.passive.sl_heat2.fx
+		local roomH, hH = arena("salamander", { sl_heat = 10, sl_heat2 = 10 })
+		for i = 1, 4 do
+			strike(roomH, hH, ids[i % 2 + 1], 1, nil)
+			near(hH.kit.heat, math.min(core.max, i * core.gain * (1 + P2.gain)), 1e-6, ("끓는 피 — %d번"):format(i))
+		end
+		eq(hH.kit.heat, core.max, "끓는 피: 네 번이면 가득")
+		Kit.tick(hH, core.cool + 0.1)
+		eq(hH.kit.heat, core.max, "끓는 피: cool초가 지나도 아직 이어진다")
+		Kit.tick(hH, core.cool * P2.slow)
+		eq(hH.kit.heat, 0, "끓는 피: cool x (1 + slow)초 뒤에 끊긴다")
+	end
+	-- 연환에 들지 않는 것(놓인 것 · 따라붙는 것 — id 없이)은 이음만 잇는다 · 열기를 배우지 않았으면 단도 배수도 없다
+	do
+		local _, hN = arena("salamander", { sl_heat = 10 })
+		hN.kit.heat, hN.kit.heatT = 40, 2
+		Kit.gainHeat(hN, nil, nil)
+		expect(hN.kit.heat == 40 and hN.kit.heatT == 0, "id 없이 맞힌 것: 오르지 않고 이음만 잇는다")
+		local _, hZ = arena("salamander", {})
+		hZ.kit.heat = 100
+		expect(Kit.chainSteps(hZ) == 0 and Kit.chainMul(hZ) == 1, "열기를 배우지 않았으면 연환의 단 · 배수가 없다")
+		expect(Kit.chainPair(hN, "sl_punch", "sl_slam") and not Kit.chainPair(hN, "sl_punch", "sl_punch") and not Kit.chainPair(hN, "sl_punch", "sl_roll") and not Kit.chainPair(hZ, "sl_punch", "sl_slam"), "잇기의 짝: 서로 다른 연환 기술끼리 · 열기를 배운 사람만")
+	end
 	-- 폭주 동안은 서버의 열기도 가득한 채 고정(2026-11-03 — 열기 폭발이 서버의 열기를 쓴다)
 	h.buffs.sl_overheat = { t = 20, dur = 20 }
 	h.kit.heat = 10
@@ -190668,9 +190847,16 @@ do
 		eq(Kit.empower(hB, "attack", nil), nil, "공격기(화룡 승천)는 강화판이 없다")
 		eq(Kit.empower(hB, "nuke", true), nil, "큰 기술(화산권)은 강화판이 없다")
 		eq(hB.kit.heat, core.max, "그동안 열기는 가득한 채")
-		local mul = Kit.empower(hB, "mob", true)
+		local mul = Kit.empower(hB, "mob", true, "sl_meteor")
 		near(mul or 0, 1 + enh.x[1] * Kit.scale(hB, "core"), 1e-9, "1차 사냥기의 강화판 = 1 + x[1] x 열기의 세기")
 		eq(hB.kit.heat, 0, "열기를 모두 썼다")
+		-- 용권은 그 자신이 새 이음의 첫 기술(2026-11-30): 바로 뒤에 같은 기술을 맞혀도 오르지 않고, 다른 기술이면 오른다
+		eq(hB.kit.chainLast, "sl_meteor", "용권으로 쓴 기술이 직전에 센 기술이 된다")
+		strike(roomB, hB, "sl_meteor", 1, nil)
+		eq(hB.kit.heat, 0, "용권 바로 뒤의 같은 기술: 오르지 않는다")
+		strike(roomB, hB, "sl_punch", 1, nil)
+		eq(hB.kit.heat, core.gain, "용권 뒤의 다른 기술: 한 단")
+		hB.kit.chainLast = nil
 		-- 1차의 판(skillHit의 opts): 같은 타가 그 배수만큼 세고, 열기를 채우지 않는다
 		hB.kit.heat = 0
 		local base = mains(strike(roomB, hB, "sl_punch", 1, nil))[1].dmg
@@ -192326,6 +192512,781 @@ do -- 살라맨더 리마스터의 그림(2026-11-30): 모든 기술 · 몸을 �
 		SALA.draw(w.ctx, w.g)
 		eq(w.byColor[0x393e46] or 0, 0, "연환 칸: 열기를 배우지 않았으면 그리지 않는다")
 	end
+end
+
+-- ---- 잇기(살라맨더의 연환 — 2026-11-30 사용자 "서로다른스킬로 쌓아서 터지는 콤보형" · 공방 kits/salamander.js의 cancel): 기술의 타가 모두 나간 뒤 다른 연환 기술을 누르면 거두는 동작을 건너뛴다 ----
+do
+	local h = hero("salamander", { sl_heat = 10, sl_slam = 20, sl_blast = 20, sl_beam = 30 })
+	local _, _, c, tick = dry(h, 14)
+	expect(c:begin(h, "sl_blast", 1, nil), "작열권을 쓴다")
+	local a = c.actors[h]
+	eq(Caster.hitsOut(a.skill.s, a.skill.i, a.skill.t), false, "타가 나가기 전이다")
+	eq(c:canCut(h, "sl_beam"), false, "타가 나가기 전에는 잇지 못한다")
+	eq(c:begin(h, "sl_beam", 1, nil), false, "타가 나가기 전: 다른 기술을 받지 않는다")
+	local guard = 0
+	while a.skill and a.skill.id == "sl_blast" and not Caster.hitsOut(a.skill.s, a.skill.i, a.skill.t) and guard < 3 do
+		tick()
+		guard += SUB
+	end
+	expect(a.skill ~= nil and a.skill.id == "sl_blast" and c:busy(h), "타가 다 나갔고 아직 거두는 동작 중이다(다른 직업이면 못 쓴다)")
+	local used = a.skill.t
+	expect(used < Caster.profile("sl_blast", 0).time * 0.6, ("작열권의 타는 동작의 앞쪽에서 나간다(%.2f초)"):format(used))
+	eq(c:canCut(h, "sl_blast"), false, "같은 기술로는 잇지 못한다")
+	eq(c:canCut(h, "sl_rush"), false, "연환에 들지 않는 기술(이동기)로는 잇지 못한다")
+	expect(c:canCut(h, "sl_beam"), "다른 연환 기술로는 잇는다")
+	eq(c:begin(h, "sl_blast", 1, nil), false, "같은 기술은 받지 않는다(거두는 동작이 끝나야)")
+	expect(c:begin(h, "sl_beam", 1, nil), "거두는 동작을 건너뛰고 화염 광선으로 넘어간다")
+	eq(a.skill.id, "sl_beam", "지금 쓰는 것은 화염 광선")
+	eq(#c.errors, 0, "오류 없이 돈다(잇기)")
+	-- 열기를 배우지 않았으면 잇지 못한다 · 다른 직업은 잇기가 없다
+	local h2 = hero("salamander", { sl_blast = 20, sl_beam = 30 })
+	local _, _, c2, tick2 = dry(h2, 14)
+	expect(c2:begin(h2, "sl_blast", 1, nil), "작열권(열기를 배우지 않은 사람)")
+	for _ = 1, 30 do
+		tick2()
+	end
+	expect(c2:busy(h2) and not c2:canCut(h2, "sl_beam"), "열기를 배우지 않았으면 잇지 못한다")
+	local h3 = hero("riven", { rv_kill = 20 })
+	local _, _, c3 = dry(h3, 14)
+	expect(c3:begin(h3, "rv_kill", 1, nil) and not c3:canCut(h3, "rv_kill"), "다른 직업은 잇기가 없다")
+	-- 구간의 타가 나간 때(Caster.hitsOut): 타가 있는 구간 = 마지막 타의 장 · 누르고 있는 구간 = 가장 짧은 시간 · 타가 없는 구간 = 첫 구간이 아닐 때
+	eq(Caster.hitsOut({ evs = { { 6 } }, fps = 20 }, 1, 0.29), false, "마지막 타의 장 전")
+	eq(Caster.hitsOut({ evs = { { 6 } }, fps = 20 }, 1, 0.31), true, "마지막 타의 장 뒤")
+	eq(Caster.hitsOut({ evs = { { 6 } }, fps = 20 }, 1, 0.2, 0.15), true, "서버는 화면의 시계가 앞선 몫(0.15초)을 봐준다")
+	eq(Caster.hitsOut({ evs = {}, hold = true, min = 0.4 }, 1, 0.3), false, "누르고 있는 구간: 가장 짧은 시간 전")
+	eq(Caster.hitsOut({ evs = {}, hold = true, min = 0.4 }, 1, 0.4), true, "누르고 있는 구간: 가장 짧은 시간 뒤")
+	eq(Caster.hitsOut({ evs = {} }, 1, 5), false, "타가 없는 첫 구간은 잇지 못한다")
+	eq(Caster.hitsOut({ evs = {} }, 2, 0), true, "타가 없는 뒤 구간(거두는 동작)은 바로 잇는다")
+end
+
+end)
+runTest('22_lune_passives', function()
+-- 「달의 계승자」 — 2~4차의 패시브 37개(shared/lune/sim/passives.luau). 공방 js/lune/design/combat.js의 PASSIVE.
+--  사용자 2026-10-08: "작업 이어서 하세요"(남은 2~4차). 패시브마다 그 효과가 실제로 듣는지 본다 — 찍히는데 효과가 없는 것이 없게.
+local N = req("ReplicatedStorage/shared/lune/config/numbers")
+local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
+COMBAT.rules.critChance = 0 -- 치명타는 따로 본다(22_lune_passives.luau의 치명타 검사) — 이 파일은 치명타 없이 피해를 그대로 잰다
+local CLASSES = req("ReplicatedStorage/shared/lune/data/classes.generated")
+local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
+local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
+local Kit = req("ReplicatedStorage/shared/lune/sim/kit")
+local Buffs = req("ReplicatedStorage/shared/lune/sim/buffs")
+local Passives = req("ReplicatedStorage/shared/lune/sim/passives")
+local Room = req("ReplicatedStorage/shared/lune/sim/room")
+local Caster = req("ReplicatedStorage/shared/lune/sim/caster")
+local PASS = COMBAT.passive
+local RULES = COMBAT.rules
+local FLOOR = CLASSES.skillRule.floor
+local SUB = 1 / 60
+local X, Y = 2000, 176
+
+local function near(a, b, tol, msg)
+	expect(math.abs(a - b) <= tol * math.max(1, math.abs(b)), ("%s (기대 %s, 실제 %s)"):format(msg, tostring(b), tostring(a)))
+end
+
+local function hero(class: string, skills)
+	local h = Hero.new(1, class)
+	h.level = 120
+	h.skills = {}
+	for id, lv in skills or {} do
+		h.skills[id] = lv
+	end
+	Hero.recalc(h)
+	h.hp = h.maxHp
+	h.x, h.y, h.dir = X, Y, 1
+	return h
+end
+local function arena(seed: number, h)
+	local room = Room.new("hunt", SCENES.scenes.hunt, Random.new(seed))
+	for i, mob in room.mobs do
+		mob.state, mob.t = "idle", 0
+		mob.a, mob.b = 0, 9000
+		mob.y = h.y
+		mob.x = 6000 + i * 30
+		mob.hp, mob.maxHp = 1e12, 1e12
+	end
+	return room, room.mobs[1], room.mobs[2]
+end
+-- 1차 기술의 한 타를 여러 번 쳐서 그 적이 받은 피해의 합(제 타만 — 따라붙는 것은 뺀다)
+local function swing(room, h, foe, id: string, n: number?, opts): number
+	local hit = COMBAT.skills[id].hits[1]
+	local sum = 0
+	for _ = 1, n or 200 do
+		foe.x, foe.state = h.x + 20, "idle"
+		for _, e in room:skillHit(h, hit, h.x, h.y, 1, 1, nil, COMBAT.skills[id].type, id, opts).hits do
+			if e.mob == foe.id and not e.proc then
+				sum += e.dmg
+			end
+		end
+	end
+	return sum
+end
+
+-- ---- 1) 자료: 2~4차의 패시브마다 수치가 있고(사출기 강화는 KITUP), 게임에 들어와 있다 ----
+do
+	local up = {}
+	for _, k in COMBAT.kitUp do
+		for _, def in k do
+			up[def.id] = true
+		end
+	end
+	local seen = 0
+	for class, c in CLASSES.classes do
+		for _, t in c.tiers do
+			for _, sk in t.skills do
+				if t.job >= 2 and sk.type == "passive" and not up[sk.id] then
+					seen += 1
+					local def = PASS[sk.id]
+					expect(def ~= nil, "패시브의 수치가 있다 " .. sk.id)
+					if def then
+						eq(def.who, class, "직업 " .. sk.id)
+						eq(def.job, t.job, "차수 " .. sk.id)
+						eq(def.max, sk.max, "마스터 레벨 " .. sk.id)
+						expect(next(def.fx) ~= nil, "효과가 있다 " .. sk.id)
+						expect(Hero.ready(sk.id), "게임에 들어와 있다(포인트가 찍힌다) " .. sk.id)
+						local texts = COMBAT.kitEffects[sk.id]
+						expect(texts ~= nil and #texts == sk.max and #texts[1] > 0, "레벨마다의 효과 글이 있다 " .. sk.id)
+					end
+				end
+			end
+		end
+	end
+	eq(seen, 42, "2~4차의 패시브 42개(2026-11-04 살라맨더의 큰 한 방 셋 → 열기 폭발을 키우는 폭열 · 용광로 심장 · 백열 · 2026-10-31 리퍼 4차 「사신 각성」 · 2026-11-01 리퍼 3차 「깊은 흡수」 → 「넋 베기」 · 「죽음의 가호」(파티 버프) → 「사신의 낫날」)")
+	-- 남은 것은 둘뿐이다
+	local left = {}
+	for class, c in CLASSES.classes do
+		for _, t in c.tiers do
+			for _, sk in t.skills do
+				if not Hero.ready(sk.id) then
+					left[sk.id] = true
+				end
+			end
+		end
+	end
+	local n = 0
+	for _ in left do
+		n += 1
+	end
+	eq(n, 1, "아직 준비 중인 스킬은 용사의 의지 하나(상태 이상이 생길 때를 위해 미리 넣어 둔 것)")
+	expect(left.c_will, "용사의 의지")
+	-- 세기: 레벨 1에서 40% → 마스터 100% · 배우지 않았으면 0 · 남의 직업의 것은 0
+	local h = hero("axion", { ax_mastery = 1 })
+	near(Passives.scale(h, "ax_mastery"), FLOOR, 1e-6, "레벨 1의 세기")
+	h.skills.ax_mastery = 10
+	near(Passives.scale(h, "ax_mastery"), 1, 1e-6, "마스터의 세기")
+	eq(Passives.scale(h, "ax_expert"), 0, "배우지 않았으면 0")
+	h.skills.rv_mastery = 10
+	eq(Passives.scale(h, "rv_mastery"), 0, "남의 직업의 패시브는 듣지 않는다")
+	eq(Passives.atk(hero("axion")), 1, "패시브가 없으면 그대로")
+end
+
+-- ---- 2) 공격력 · 최종 피해 · 옛 사냥기: 주는 피해가 그만큼 는다 ----
+do
+	for class, ids in { axion = { "ax_mastery", "ax_expert", "ax_crush" }, riven = { "rv_mastery", "rv_expert", "rv_intent" }, reaper = { "rp_mastery", "rp_expert", "rp_touch" }, mooni = { "mn_mastery", "mn_expert", "mn_astral" }, salamander = { "sl_mastery", "sl_expert", "sl_reign" } } do
+		local mastery, expert, final = PASS[ids[1]].fx, PASS[ids[2]].fx, PASS[ids[3]].fx
+		-- 숙련 · 달인 = 최종 피해 +(예전의 숙련도 — 사용자 2026-10-08) · 공격력 +
+		near(Passives.atk(hero(class, { [ids[1]] = 10 })), (1 + mastery.atk) * (1 + mastery.final), 1e-6, "숙련: 최종 피해 + · 공격력 + " .. class)
+		near(Passives.atk(hero(class, { [ids[1]] = 1 })), (1 + mastery.atk * FLOOR) * (1 + mastery.final * FLOOR), 1e-6, "숙련 레벨 1: 그 40% " .. class)
+		near(Passives.atk(hero(class, { [ids[1]] = 10, [ids[2]] = 10, [ids[3]] = 10 })), (1 + mastery.atk + expert.atk) * (1 + mastery.final + expert.final + final.final), 1e-6, "숙련 + 달인 + 4차의 최종 피해 " .. class)
+		expect(expert.critMul > 0, "달인: 치명타 피해 + " .. class)
+		-- 옛 사냥기의 피해 +
+		local h = hero(class, { [ids[3]] = 10 })
+		local foe = { x = h.x + 10, hp = 50, maxHp = 100 }
+		for _, sid in final.skills do
+			expect(COMBAT.cast[sid] ~= nil, "피해를 올려 주는 스킬이 게임에 있다 " .. sid)
+			near(Passives.vs(h, foe, { skill = sid, now = 0 }), 1 + final.boost, 1e-6, "옛 사냥기의 피해 + " .. sid)
+		end
+		eq(Passives.vs(h, foe, { skill = "nope", now = 0 }), 1, "다른 스킬에는 붙지 않는다 " .. class)
+	end
+	-- 방에서: 숙련을 마스터하면 1차 기술의 피해가 그만큼 는다
+	local plain = hero("mooni")
+	local skilled = hero("mooni", { mn_expert = 10 })
+	local room, foe = arena(51, plain)
+	near(swing(room, skilled, foe, "mn_thrust") / swing(room, plain, foe, "mn_thrust"), (1 + PASS.mn_expert.fx.atk) * (1 + PASS.mn_expert.fx.final), 0.02, "대검 달인: 달빛 찌르기의 피해 x1.04 x1.04")
+	-- 2~4차의 스킬에도 듣는다(옛 사냥기 +30% x 최종 피해 +10%)
+	local function cast(skills): number
+		local h = hero("axion", skills)
+		local dry, _ = Caster.makeDry(X + 14, Y)
+		local c = Caster.new(dry)
+		c.dry = true
+		for _ = 1, 10 do
+			h.x, h.dir = X, 1
+			c:dryCast(h, "ax_crescent", 0, function()
+				dry.time += SUB
+				c:sub(SUB)
+			end)
+		end
+		for _ = 1, 120 do
+			dry.time += SUB
+			c:sub(SUB)
+		end
+		local sum = 0
+		for _, e in c:actor(h).out.hits do
+			sum += e.dmg
+		end
+		return sum
+	end
+	local crush = PASS.ax_crush.fx
+	near(cast({ ax_crescent = 20, ax_crush = 10 }) / cast({ ax_crescent = 20 }), (1 + crush.final) * (1 + crush.boost), 0.04, "분쇄: 초승달 가르기의 피해 x1.1 x1.3")
+end
+
+-- ---- 3) 그 적에게만 붙는 것: 넘어진 적 · 체력이 많은/적은 적 · 먼 거리 · 모은 단계 · 이어 맞히기 ----
+do
+	-- 도끼 숙련: 넘어졌거나 묶인 적에게 +20%
+	local a = hero("axion", { ax_mastery = 10 })
+	local m = { x = a.x + 10, hp = 50, maxHp = 100, stun = 0, bind = 0 }
+	eq(Passives.vs(a, m, { now = 0 }), 1, "멀쩡한 적에게는 붙지 않는다")
+	m.stun = 1
+	near(Passives.vs(a, m, { now = 0 }), 1 + PASS.ax_mastery.fx.stunned, 1e-6, "넘어진 적에게 +20%")
+	m.stun, m.bind = 0, 5
+	near(Passives.vs(a, m, { now = 0 }), 1 + PASS.ax_mastery.fx.stunned, 1e-6, "묶인 적에게도")
+	-- 무게 싣기: 체력이 70% 넘게 남은 적에게 +15% · 모은 단계마다 +5%
+	local w = hero("axion", { ax_weight = 10 })
+	local fx = PASS.ax_weight.fx
+	local full = { x = w.x + 10, hp = 100, maxHp = 100 }
+	near(Passives.vs(w, full, { now = 0 }), 1 + fx.healthy, 1e-6, "체력이 많이 남은 적에게 +15%")
+	full.hp = 60
+	eq(Passives.vs(w, full, { now = 0 }), 1, "70% 아래면 붙지 않는다")
+	near(Passives.vs(w, full, { now = 0, charge = 2 }), 1 + fx.perCharge * 2, 1e-6, "모은 단계마다 +5%")
+	-- 죽음의 손길: 체력이 30% 아래인 적에게 +20%
+	local r = hero("reaper", { rp_touch = 10 })
+	local low = { x = r.x + 10, hp = 20, maxHp = 100 }
+	near(Passives.vs(r, low, { now = 0 }), 1 + PASS.rp_touch.fx.low, 1e-6, "체력이 30% 아래인 적에게 +20%")
+	low.hp = 40
+	eq(Passives.vs(r, low, { now = 0 }), 1, "30% 넘으면 붙지 않는다")
+	-- 대검 숙련: 40도트보다 멀리서 맞히면 +15%
+	local mo = hero("mooni", { mn_mastery = 10 })
+	local farM = { x = mo.x + 60, hp = 50, maxHp = 100 }
+	near(Passives.vs(mo, farM, { now = 0 }), 1 + PASS.mn_mastery.fx.far, 1e-6, "대검 끝에 맞으면 +15%")
+	farM.x = mo.x + 20
+	eq(Passives.vs(mo, farM, { now = 0 }), 1, "가까이에서는 붙지 않는다")
+	-- 수확의 계약(2026-10-31 — 그 전: 피의 계약 · 잃은 체력만큼 공격력 + · 사용자 "체력적으면 공증은 빼"): 체력과 상관없이 공격력은 그대로 · 사신 게이지가 더 빨리 찬다
+	local p = hero("reaper", { rp_pact = 10, rp_soul = 10 })
+	p.hp = 1
+	eq(Passives.atk(p), 1, "체력이 적어도 공격력은 그대로")
+	local q = hero("reaper", { rp_soul = 10 })
+	Kit.gainGauge(p, "hit")
+	Kit.gainGauge(q, "hit")
+	near(p.kit.gauge / q.kit.gauge, 1 + PASS.rp_pact.fx.gauge, 1e-6, "수확의 계약: 게이지 +20%")
+	-- 주먹 숙련: 2초 안에 이어 맞힐 때마다 +4%(세 번까지) · 몰아붙이기: 같은 적을 이어 때릴 때마다 +3%(다섯 번까지)
+	local s = hero("salamander", { sl_mastery = 10, sl_press = 10 })
+	local sf, pf = PASS.sl_mastery.fx, PASS.sl_press.fx
+	local one, two = { x = s.x + 10, hp = 50, maxHp = 100 }, { x = s.x + 12, hp = 50, maxHp = 100 }
+	eq(Passives.vs(s, one, { now = 0 }), 1, "처음에는 겹친 것이 없다")
+	Passives.onHit(s, one, 0)
+	near(Passives.vs(s, one, { now = 0.1 }), (1 + sf.streak) * (1 + pf.press), 1e-6, "한 번 맞힌 뒤")
+	for i = 1, 6 do
+		Passives.onHit(s, one, i * 0.2)
+	end
+	near(Passives.vs(s, one, { now = 1.3 }), (1 + sf.streak * sf.streakMax) * (1 + pf.press * pf.pressMax), 1e-6, "끝까지 겹쳤다(세 번 · 다섯 번)")
+	near(Passives.vs(s, two, { now = 1.3 }), 1 + sf.streak * sf.streakMax, 1e-6, "다른 적에게는 이어 맞힌 것만")
+	Passives.onHit(s, two, 1.4)
+	near(Passives.vs(s, one, { now = 1.5 }), 1 + sf.streak * sf.streakMax, 1e-6, "다른 적을 때리면 그 적의 것은 풀린다")
+	eq(Passives.vs(s, one, { now = 9 }), 1, "쉬면 모두 풀린다")
+	-- 방에서: 주먹을 이어 맞히면 피해가 오른다
+	local fresh = hero("salamander", { sl_mastery = 10 })
+	local room, foe = arena(52, fresh)
+	local hit = COMBAT.skills.sl_punch.hits[1]
+	local first, later = 0, 0
+	for round = 1, 60 do
+		fresh.pass.streak, fresh.pass.streakAt = 0, -1e9
+		for i = 1, 5 do
+			foe.x, foe.state = fresh.x + 20, "idle"
+			room.time += 0.3
+			local d = room:skillHit(fresh, hit, fresh.x, fresh.y, 1, 1, nil, "boss", "sl_punch").hits[1].dmg
+			if i == 1 then
+				first += d
+			elseif i == 5 then
+				later += d
+			end
+		end
+	end
+	near(later / first, (1 + sf.atk + 0) / (1 + sf.atk) * (1 + sf.streak * 3), 0.03, "다섯 번째 주먹은 첫 주먹보다 12% 세다")
+end
+
+-- ---- 4) 받는 피해: 굳센 자세 · 달궈진 몸 · 흘리기 · 재점화 ----
+do
+	local a = hero("axion", { ax_stance = 10 })
+	local fx = PASS.ax_stance.fx
+	near(Passives.cut(a, false), 1 - fx.cut, 1e-6, "굳센 자세: 받는 피해 -8%")
+	near(Passives.cut(a, true), 1 - fx.cutCast, 1e-6, "기술을 쓰는 동안에는 -20%")
+	local s = hero("salamander", { sl_tough = 5, sl_heat = 10 }) -- (달궈진 몸 마스터 10 → 5 — 2026-10-25)
+	eq(Passives.cut(s, false), 1, "달아오르지 않았으면 그대로")
+	s.kit.heat = 80
+	near(Passives.cut(s, false), 1 - PASS.sl_tough.fx.cutHot, 1e-6, "달궈진 몸: 달아오름 동안 -20%")
+	-- 방에서: 기술을 쓰는 동안 덜 아프다
+	local room, mob = arena(53, a)
+	mob.lv = 130 -- 센 졸개로 잰다(약한 졸개의 한 방은 숫자가 작아 반올림에 묻힌다)
+	local function taken(acting: boolean): number
+		local sum = 0
+		for _ = 1, 50 do
+			a.hp, a.invuln = a.maxHp, 0
+			a.actUntil = if acting then room.time + 5 else nil
+			local events = {}
+			room:hurtHero(events, a, mob, 1)
+			sum += events[1].dmg
+		end
+		return sum
+	end
+	local base = taken(false)
+	near(taken(true) / base, (1 - fx.cutCast) / (1 - fx.cut), 0.02, "기술을 쓰는 동안에는 더 줄어든다")
+	near(base / (function()
+		local plain = hero("axion")
+		local sum = 0
+		for _ = 1, 50 do
+			plain.hp, plain.invuln = plain.maxHp, 0
+			local events = {}
+			room:hurtHero(events, plain, mob, 1)
+			sum += events[1].dmg
+		end
+		return sum
+	end)(), 1 - fx.cut, 0.02, "굳센 자세가 없을 때보다 8% 덜 아프다")
+	-- 흘리기: 회피 +10%p · 피하면 다음 베기가 반드시 치명타
+	local r = hero("riven", { rv_feint = 10, rv_mark = 10 })
+	near(Passives.dodge(r), PASS.rv_feint.fx.dodge / 100, 1e-6, "흘리기: 회피 +10%p")
+	local _, _, sure = Passives.crit(r)
+	eq(sure, false, "피하기 전")
+	Passives.dodged(r)
+	_, _, sure = Passives.crit(r)
+	expect(sure, "피하면 다음 베기가 반드시 치명타")
+	local room2, foe2 = arena(54, r)
+	foe2.x = r.x + 14
+	local out = room2:skillHit(r, COMBAT.skills.rv_double.hits[1], r.x, r.y, 1, 1, nil, "boss", "rv_double")
+	expect(out.hits[1].crit, "표식이 없어도 치명타가 난다")
+	_, _, sure = Passives.crit(r)
+	eq(sure, false, "한 번 쓰면 사라진다")
+	local dodges = 0
+	for _ = 1, 4000 do
+		r.hp, r.invuln = r.maxHp, 0
+		local events = {}
+		room2:hurtHero(events, r, foe2, 1)
+		if events[1] and events[1].type == "dodge" then
+			dodges += 1
+		end
+	end
+	near(dodges / 4000, 0.1, 0.2, "열 번에 한 번쯤 피한다")
+	-- 재점화: 쓰러질 피해를 받으면 열기를 모두 태워 최대 체력의 30%로 버틴다(300초에 한 번)
+	local k = hero("salamander", { sl_rekindle = 10, sl_heat = 10 })
+	local room3, mob3 = arena(55, k)
+	k.kit.heat, k.hp, k.invuln = 70, 1, 0
+	local events = {}
+	room3:hurtHero(events, k, mob3, 1000)
+	expect(k.alive, "재점화: 쓰러질 피해를 버틴다")
+	near(k.hp, math.floor(k.maxHp * PASS.sl_rekindle.fx.rekindle + 0.5), 1e-6, "최대 체력의 30%로")
+	eq(k.kit.heat, 0, "열기를 모두 태웠다")
+	-- 버틴 뒤 무적(2026-11-10 사용자 "살라맨더 재점화 하고 바로죽는게 문제야 1초라도 무적이 들어가야해"): guard초(1.5) — 그동안 맞아도 그대로
+	expect((PASS.sl_rekindle.fx.guard or 0) >= 1, "재점화 뒤 무적 1초 넘게")
+	near(k.invuln, PASS.sl_rekindle.fx.guard, 1e-6, "버틴 뒤 무적 = guard초")
+	local hpKept = k.hp
+	room3:hurtHero({}, k, mob3, 1000)
+	expect(k.alive and k.hp == hpKept, "무적인 동안 맞아도 그대로(바로 쓰러지지 않는다)")
+	k.invuln = 0
+	local told = nil
+	for _, e in events do
+		if e.type == "rekindle" then
+			told = e
+		end
+	end
+	expect(told ~= nil and told.hero == k.id and told.x == k.x and told.y == k.y, "재점화: 방에 알린다(그 자리 — 화면이 분홍 불기둥을 띄운다 · 2026-11-03)")
+	k.hp, k.invuln = 1, 0
+	room3:hurtHero({}, k, mob3, 1000)
+	eq(k.alive, false, "300초 안에는 다시 버티지 못한다")
+	local again = hero("salamander", { sl_rekindle = 10 })
+	again.hp, again.invuln = 1, 0
+	room3.time += 400
+	room3:hurtHero({}, again, mob3, 1000)
+	expect(again.alive, "다른 사람은 제 것으로 버틴다")
+end
+
+-- ---- 5) 리븐: 표식 치명타(확률 · 피해) · 깊은 표식(셋까지) · 표식 공명(전에는 스미는 독) · 쌍영 ----
+do
+	-- 치명타(사용자 2026-10-08: "치명타 확률과 치명타 터지는건 만들겁니다"): 모든 직업의 기술 타가 기본 5%로, 1.5배
+	local core = COMBAT.kit.riven.core
+	local BASE, MUL = 5, 1.5
+	eq(COMBAT.rules.critChance, 0, "이 파일은 치명타를 꺼 두고 잰다(여기서만 켠다)")
+	COMBAT.rules.critChance = BASE
+	eq(COMBAT.rules.critMul, MUL, "치명타의 피해 = 1.5배")
+	local chance, mul, sure = Passives.crit(hero("axion"), false)
+	eq(chance, BASE, "기본 치명타 확률 5%")
+	eq(mul, MUL, "기본 치명타 피해 1.5배")
+	eq(sure, false, "반드시 치명타는 흘리기뿐")
+	chance, mul = Passives.crit(hero("axion", { ax_expert = 10 }), false)
+	near(mul, MUL + PASS.ax_expert.fx.critMul, 1e-6, "도끼 달인: 치명타 피해 +20%p")
+	chance = Passives.crit(hero("riven", { rv_mastery = 10 }), false)
+	near(chance, BASE + PASS.rv_mastery.fx.crit, 1e-6, "창 숙련: 치명타 확률 +10%p(표식이 없어도)")
+	chance, mul = Passives.crit(hero("riven", { rv_mark = 10, rv_back = 10 }), true)
+	near(chance, BASE + core.crit, 1e-6, "표식이 있는 적에게 치명타 확률 +30%p")
+	eq(mul, MUL, "그림자 일격(2026-10-30 — 전에는 급소): 순간이동하지 않았으면 치명타 피해 그대로")
+	-- 그림자 일격: 순간이동한 뒤 linkTime초(caster g.teleport가 h.pass.link에 적는다) 동안 치명타 피해 +
+	local linked = hero("riven", { rv_mark = 10, rv_back = 10 })
+	linked.pass.link = 10 + PASS.rv_back.fx.linkTime
+	chance, mul = Passives.crit(linked, false, 10)
+	near(mul, MUL + PASS.rv_back.fx.linkCritMul, 1e-6, "그림자 일격: 순간이동한 뒤 1초 안이면 치명타 피해 +30%p(표식이 없어도)")
+	chance, mul = Passives.crit(linked, false, 10 + PASS.rv_back.fx.linkTime + 0.01)
+	eq(mul, MUL, "그림자 일격: 1초가 지나면 그대로")
+	chance, mul = Passives.crit(hero("riven", { rv_mark = 10, rv_back = 10 }), false)
+	eq(chance, BASE, "표식이 없으면 기본 확률")
+	eq(mul, MUL, "그림자 일격은 연계(순간이동한 뒤)에만")
+	chance = Passives.crit(hero("axion", { rv_mastery = 10 }), false)
+	eq(chance, BASE, "남의 직업의 패시브는 듣지 않는다")
+	-- 방에서: 치명타가 그 확률로 터지고 그 배수로 들어간다(marked = 표식을 달아 두고 친다)
+	--  타수 나누기(2026-10-14)부터 크리티컬은 줄마다 따로 굴린다 — 줄(숫자 하나)마다 센다(사용자: "모든타수가 별개로 크리티컬 확률이 적용되는겁니다")
+	local function crits(class: string, id: string, skills, marked: boolean): (number, number)
+		local h = hero(class, skills)
+		local room, foe = arena(56, h)
+		local hit = COMBAT.skills[id].hits[1]
+		local n, sumCrit, sumPlain, plain, all = 0, 0, 0, 0, 0
+		for _ = 1, 2000 do
+			foe.x, foe.state = h.x + 20, "idle"
+			foe.marks = if marked then { [h.id] = room.time + 5 } else nil
+			local e = room:skillHit(h, hit, h.x, h.y, 1, 1, nil, COMBAT.skills[id].type, id).hits[1]
+			local lines = e.lines or { e.dmg }
+			for i, d in lines do
+				all += 1
+				local crit = if e.crits then e.crits[i] == true else e.crit == true
+				if crit then
+					n += 1
+					sumCrit += d
+					expect(e.big and e.crit, "크리티컬이 든 타는 센 타 · crit으로 온다(화면은 크리티컬인 줄만 밝은 색)")
+				else
+					plain += 1
+					sumPlain += d
+				end
+			end
+		end
+		return n / all, (sumCrit / math.max(1, n)) / (sumPlain / math.max(1, plain))
+	end
+	local rateA, mulA = crits("axion", "ax_combo", { ax_combo = 20 }, false)
+	near(rateA, BASE / 100, 0.25, "액시온: 치명타 5%쯤")
+	near(mulA, MUL, 0.03, "치명타 = 1.5배")
+	local rateE, mulE = crits("mooni", "mn_thrust", { mn_thrust = 20, mn_expert = 10 }, false)
+	near(rateE, BASE / 100, 0.25, "무니: 치명타 5%쯤")
+	near(mulE, MUL + PASS.mn_expert.fx.critMul, 0.03, "대검 달인: 치명타 = 1.7배")
+	local rate0, mul0 = crits("riven", "rv_double", { rv_mark = 10, rv_double = 20 }, true)
+	local rate1, mul1 = crits("riven", "rv_double", { rv_mark = 10, rv_double = 20, rv_mastery = 10, rv_back = 10 }, true)
+	near(rate0, (BASE + core.crit) / 100, 0.08, "표식이 있는 적에게 35%")
+	near(rate1, (BASE + core.crit + PASS.rv_mastery.fx.crit) / 100, 0.08, "창 숙련까지 45%")
+	near(mul0, MUL, 0.03, "치명타 = 1.5배")
+	near(mul1, MUL, 0.03, "순간이동하지 않은 1차 보스기의 치명타 = 1.5배(그림자 일격은 연계에만 — 2026-10-30)")
+	-- 2~4차의 스킬도 같은 확률로 터진다
+	do
+		local h = hero("reaper", { rp_judge = 20 })
+		local dry = Caster.makeDry(X + 14, Y)
+		local c = Caster.new(dry)
+		c.dry = true
+		for _ = 1, 400 do
+			c:dryCast(h, "rp_judge", 0, function()
+				dry.time += SUB
+				c:sub(SUB)
+			end)
+		end
+		for _ = 1, 60 do
+			dry.time += SUB
+			c:sub(SUB)
+		end
+		local n, total = 0, 0
+		for _, e in c:actor(h).out.hits do
+			total += 1
+			if e.crit then
+				n += 1
+			end
+		end
+		eq(total, 1200, "단죄 400번 = 1200타")
+		near(n / total, BASE / 100, 0.35, "2~4차의 스킬도 치명타 5%쯤")
+	end
+	COMBAT.rules.critChance = 0
+	-- 깊은 표식: 셋까지 겹친다
+	local h = hero("riven", { rv_mark = 10, rv_double = 20 })
+	local room, foe = arena(57, h)
+	local function mark(): number
+		local out = { hits = { { mob = foe.id } } }
+		room:mark(h, foe, out)
+		return out.hits[1].markN
+	end
+	eq(mark(), 1, "표식 하나")
+	eq(mark(), 1, "깊은 표식을 배우지 않으면 겹치지 않는다")
+	h.skills.rv_mark2 = 10
+	eq(mark(), 2, "깊은 표식: 둘")
+	eq(mark(), 3, "셋")
+	eq(mark(), 3, "셋까지")
+	eq(room:marksOf(h, foe), 3, "그 졸개의 표식 셋")
+	room.time += 20
+	eq(room:marksOf(h, foe), 0, "시간이 지나면 사라진다")
+	eq(mark(), 1, "다시 하나부터")
+	-- 2~4차의 스킬이 표식의 수를 읽는다: 암살의 마무리는 표식 수만큼 세다
+	local function finisher(n: number): number
+		local v = hero("riven", { rv_kill = 30, rv_mark = 10, rv_mark2 = 10 })
+		local dry, dummy = Caster.makeDry(X + 14, Y)
+		local c = Caster.new(dry)
+		c.dry = true
+		local a = c:actor(v)
+		local sum = 0
+		for _ = 1, 30 do
+			v.x, v.dir = X, 1
+			dummy.marks, dummy.markN = nil, nil
+			a.out.hits = {}
+			-- 마무리 직전에 표식을 n개로 맞춰 둔다
+			c:begin(v, "rv_kill", 1, nil)
+			for _ = 1, 40 do
+				dry.time += SUB
+				c:sub(SUB)
+			end
+			dummy.marks = if n > 0 then { [v.id] = dry.time + 5 } else nil
+			dummy.markN = if n > 0 then { [v.id] = n } else nil
+			a.out.hits = {}
+			expect(c:begin(v, "rv_kill", 2, nil), "마무리")
+			for _ = 1, 60 do
+				dry.time += SUB
+				c:sub(SUB)
+			end
+			for _, e in a.out.hits do
+				if not e.crit then
+					sum += e.dmg
+				else
+					sum += e.dmg / COMBAT.rules.critMul
+				end
+			end
+			eq(room ~= nil and (dummy.marks == nil or dummy.marks[v.id] == nil), true, "마무리가 표식을 태웠다")
+		end
+		return sum
+	end
+	-- (2026-11-26 표식 다섯: 표식 하나의 세기 per(0.8) — 셋이면 18 → 18 + 3 x 0.8 x 8 = 37.2 · combat.generated kit.riven.core)
+	local RVC = req("ReplicatedStorage/shared/lune/data/combat.generated").kit.riven.core
+	near(finisher(3) / finisher(0), (18 + 3 * RVC.per * 8) / 18, 0.06, "암살의 마무리: 표식 셋이면 18 → 37.2(표식 하나 0.8)")
+	-- 다섯이면 그 전(셋 = 18 + 24 = 42)보다 세다: 18 + 5 x 0.8 x 1.25 x 8 = 58
+	local f0, f5 = finisher(0), finisher(5)
+	near(f5 / f0, (18 + 5 * RVC.per * RVC.five * 8) / 18, 0.06, "암살의 마무리: 표식 다섯이면 18 → 58")
+	expect(f5 / f0 > (18 + 3 * 8) / 18, "표식 다섯은 그 전의 셋(42)보다 세다")
+	-- (스미는 독 — 표식이 있는 적에게 초마다 독 — 은 2026-10-30 리븐 리마스터에서 「표식 공명」이 되었다: 독은 없다 · 공명은 묶음 kits/riven.luau의 burst — 시험 111)
+	expect(PASS.rv_venom.fx.venom == nil and PASS.rv_venom.fx.reson > 0 and PASS.rv_venom.fx.resonShare > 0, "표식 공명: 독이 아니라 둘레의 표식이 함께 터진다")
+	do
+		local v = hero("riven", { rv_mark = 10, rv_venom = 10, rv_mark2 = 10 })
+		local room2, foe2 = arena(58, v)
+		foe2.marks, foe2.markN = { [v.id] = room2.time + 99 }, { [v.id] = 3 }
+		local quiet = 0
+		for _ = 1, 60 do
+			for _, e in room2:step({ [v.id] = v }, 0.05) do
+				if e.type == "kit" then
+					quiet += 1
+				end
+			end
+			foe2.state = "idle"
+		end
+		eq(quiet, 0, "표식이 있어도 독은 들지 않는다")
+	end
+	-- 쌍영: 둘째 분신 — 분신의 몫이 1.5배
+	local c1 = hero("riven", { rv_clone = 15 })
+	local c2 = hero("riven", { rv_clone = 15, rv_clone2 = 10 })
+	Buffs.cast(c1, "rv_clone", 0)
+	Buffs.cast(c2, "rv_clone", 0)
+	local s1, s2 = Buffs.echo(c1), Buffs.echo(c2)
+	near(s2 / s1, 1 + PASS.rv_clone2.fx.clones, 1e-6, "쌍영: 따라 베는 몫이 1.5배")
+end
+
+-- ---- 6) 액시온: 깊은 호흡(3단계) · 충격파 · 넘치는 힘 ----
+do
+	local a = hero("axion", { ax_charge = 10 })
+	eq(Kit.chargeLevels(a), 2, "힘 모으기 2단계")
+	local lv = Kit.charge(a, "ax_slam", 5)
+	eq(lv, 2, "오래 눌러도 2단계")
+	a.skills.ax_charge2 = 10
+	eq(Kit.chargeLevels(a), 3, "깊은 호흡: 3단계")
+	lv = Kit.charge(a, "ax_slam", 5)
+	eq(lv, 3, "3단계까지 모인다")
+	near(Kit.chargeTime(a, "ax_slam"), COMBAT.kit.axion.core.per.ax_slam * 3, 1e-6, "끝까지 모으는 시간도 는다")
+	local _, levels = Caster.chargeOf(a, {})
+	eq(levels, 3, "2~4차의 모으는 스킬도 3단계")
+	-- 넘치는 힘: 끝까지 모은 강타를 맞히면 3초 동안 다음 강타가 2단계에서 시작
+	local s = hero("axion", { ax_charge = 10, ax_charge3 = 10, ax_slam = 20 })
+	local room, foe = arena(59, s)
+	foe.x = s.x + 20
+	local level, mul, reach = Kit.charge(s, "ax_slam", 5)
+	eq(level, 2, "끝까지 모았다")
+	room:skillHit(s, COMBAT.skills.ax_slam.hits[1], s.x, s.y, 1, 1, nil, "mob", "ax_slam", { mul = mul, reach = reach, level = level })
+	near(s.pass.surge, room.time + PASS.ax_charge3.fx.surge, 1e-6, "넘치는 힘이 켜졌다(3초)")
+	local half = hero("axion", { ax_charge = 10, ax_charge3 = 10, ax_slam = 20 })
+	room:skillHit(half, COMBAT.skills.ax_slam.hits[1], half.x, half.y, 1, 1, nil, "mob", "ax_slam", { mul = 1.5, reach = 10, level = 1 })
+	expect(half.pass.surge < room.time, "끝까지 모으지 않은 강타로는 켜지지 않는다")
+	local m2, r2 = Kit.chargeAt(s, 2, "ax_slam")
+	near(m2, mul, 1e-6, "그 단계의 피해 배수")
+	near(r2, reach, 1e-6, "그 단계의 더 닿는 거리")
+end
+
+-- ---- 7) 리퍼: 낫 숙련 · 사신의 그릇 · 사신 각성(사신화의 시간 · 다시 쓰기 없음) · 깊은 흡수 · 망령 군단 ----
+do
+	local r = hero("reaper", { rp_mastery = 10, rp_soul = 10 })
+	near(Passives.reach(r), 1 + PASS.rp_mastery.fx.reach, 1e-6, "낫 숙련: 닿는 거리 +10%")
+	local FORM = COMBAT.kit.reaper.core.form
+	r.job = 4
+	near(Kit.formTime(r), FORM.dur[4], 1e-6, "사신화 4차 = " .. FORM.dur[4] .. "초")
+	r.skills.rp_soul2 = 10
+	near(Kit.formTime(r), FORM.dur[4] + PASS.rp_soul2.fx.formTime, 1e-6, "사신의 그릇: +3초")
+	r.skills.rp_awaken = 15
+	near(Kit.formTime(r), FORM.dur[4] + PASS.rp_soul2.fx.formTime + PASS.rp_awaken.fx.formTime, 1e-6, "사신 각성: +5초")
+	expect(not Kit.noCd(r, "attack"), "사신화가 아니면 다시 쓰기가 있다")
+	req("ReplicatedStorage/shared/lune/sim/buffs").give(r, "rp_form", 1, r.x, r.y)
+	expect(Kit.noCd(r, "attack") and Kit.noCd(r, "mob"), "사신 각성: 사신화 동안 공격기 · 사냥기의 다시 쓰기가 없다(광역 난사 — 어디서나 2026-11-10)")
+	expect(Kit.noCd(r, "attack"), "보스 방에서도 다시 쓰기가 없다(2026-11-10 — 11-09의 「사냥터에서만」을 거뒀다)")
+	expect(not Kit.noCd(r, "nuke") and not Kit.noCd(r, "bind"), "큰 기술 · 바인드는 그대로")
+	r.skills.rp_awaken = nil
+	expect(not Kit.noCd(r, "attack"), "사신 각성이 없으면 다시 쓰기가 있다")
+	-- 닿는 거리: 보통은 닿지 않는 자리의 적이 맞는다
+	local plain = hero("reaper", { rp_double = 20 })
+	local long = hero("reaper", { rp_double = 20, rp_mastery = 10 })
+	local room, foe = arena(60, plain)
+	local hit = COMBAT.skills.rp_double.hits[1]
+	foe.x = plain.x + hit.box[2] + 9
+	eq(#room:skillHit(plain, hit, plain.x, plain.y, 1, 1, nil, "mob", "rp_double").hits, 0, "보통 때는 닿지 않는 거리")
+	foe.state = "idle"
+	eq(#room:skillHit(long, hit, long.x, long.y, 1, 1, nil, "mob", "rp_double").hits, 1, "낫 숙련을 배우면 닿는다")
+	-- 깊은 흡수: 되찾는 체력 + · 사신화 중이면 그 배(2026-10-31 — 생기 흡수는 쓰러뜨릴 때: 한 대에 쓰러지는 적으로 잰다)
+	local function drained(skills, formed: boolean): number
+		local h = hero("reaper", skills)
+		if formed then
+			req("ReplicatedStorage/shared/lune/sim/buffs").give(h, "rp_form", 1, h.x, h.y)
+		end
+		h.hp = 1
+		local rm, f = arena(61, h)
+		f.x = h.x + 20
+		f.hp = 1
+		local out = rm:skillHit(h, hit, h.x, h.y, 1, 1, nil, "mob", "rp_double")
+		return out.heal or 0
+	end
+	local base = drained({ rp_double = 20, rp_drain = 10 }, false)
+	expect(base > 0, "생기 흡수")
+	near(drained({ rp_double = 20, rp_drain = 10, rp_soul = 10 }, true) / base, 1, 0.01, "사신화 중이어도 같다(깊은 흡수를 뺐다 — 2026-11-01)")
+	expect(PASS.rp_drain2 == nil, "깊은 흡수는 없다(딜 패시브 「넋 베기」가 되었다)")
+	-- 사신의 낫날(3차 — 2026-11-01): 사신화 동안만 최종 데미지 +
+	local e = hero("reaper", { rp_soul = 10, rp_edge = 10 })
+	local e0 = Passives.atk(e)
+	req("ReplicatedStorage/shared/lune/sim/buffs").give(e, "rp_form", 1, e.x, e.y)
+	near(Passives.atk(e) / e0, 1 + PASS.rp_edge.fx.formFinal, 1e-6, "사신의 낫날: 사신화 동안 최종 데미지 +" .. PASS.rp_edge.fx.formFinal * 100 .. "%(2026-11-09 +25% → +10%)")
+	-- 넋 베기(3차 — 2026-11-01): 크리티컬 확률 · 크리티컬 데미지 +
+	local c0, m0 = Passives.crit(hero("reaper", {}))
+	local c1, m1 = Passives.crit(hero("reaper", { rp_cleave = 10 }))
+	near(c1 - c0, PASS.rp_cleave.fx.crit, 1e-6, "넋 베기: 크리티컬 확률 +10%")
+	near(m1 - m0, PASS.rp_cleave.fx.critMul, 1e-6, "넋 베기: 크리티컬 데미지 +15%")
+	-- 망령 군단: 망령을 셋까지 부린다
+	local g = hero("reaper", { rp_ghost = 15, rp_soul = 10 })
+	local room2 = arena(62, g)
+	local function ghosts(): number
+		local n = 0
+		for _, p in room2.placed or {} do
+			if p.owner == g and p.skill == "rp_ghost" then
+				n += 1
+			end
+		end
+		return n
+	end
+	for _ = 1, 3 do
+		room2:place(g, "rp_ghost", 1, { hits = {}, kills = {} })
+	end
+	eq(ghosts(), 1, "망령은 하나만 둔다")
+	g.skills.rp_ghost2 = 10
+	for _ = 1, 4 do
+		room2:place(g, "rp_ghost", 1, { hits = {}, kills = {} })
+	end
+	eq(ghosts(), 3, "망령 군단: 셋까지")
+end
+
+-- ---- 8) 무니: 차오르는 달(월광 일격 +) · 달빛 칼날 · 수호령 각성(2026-11-20 — 수정 군락(땅의 수정 넷)은 차오르는 달이 되었다) ----
+do
+	local m = hero("mooni", { mn_reson = 10 })
+	local room, foe = arena(63, m)
+	local CORE = COMBAT.kit.mooni.core
+	m.kit.phase = CORE.need - 1
+	local plain = Kit.empower(m, "boss")
+	near(plain, 1 + CORE.moon / 100, 1e-6, "월광 일격의 배수(장치 마스터)")
+	m.skills.mn_grove = 10
+	near(Kit.empower(m, "boss"), 1 + CORE.moon / 100 * (1 + PASS.mn_grove.fx.moonUp), 1e-6, "차오르는 달: 월광 일격 +")
+	eq(#room.crystals, 0, "땅의 수정은 없다")
+	-- 달빛 칼날: 대검이 맞은 횟수가 다섯 번째일 때마다 둘레로 번진다 — 그 타 피해의 50%
+	local e = hero("mooni", { mn_thrust = 20, mn_edge = 10 })
+	local room2, foe2, side = arena(64, e)
+	local hit = COMBAT.skills.mn_thrust.hits[1]
+	local edges, sumEdge, sumHit = 0, 0, 0
+	for i = 1, 50 do
+		foe2.x, foe2.state = e.x + 30, "idle"
+		side.x, side.state = e.x + 30 + 20, "idle"
+		for _, x in room2:skillHit(e, hit, e.x, e.y, 1, 1, nil, "boss", "mn_thrust").hits do
+			if x.proc == "edge" then
+				edges += 1
+				sumEdge += x.dmg
+			elseif x.mob == foe2.id then
+				sumHit += x.dmg
+			end
+		end
+	end
+	expect(edges >= 30 and edges <= 44, "번지는 타가 다섯 번째마다(둘이 맞으면 두 번에 한 번 꼴) " .. edges)
+	expect(sumEdge > 0 and sumHit > 0, "피해가 있다")
+	expect(foe ~= nil, "방")
+	-- 수호령 각성: 수호령 둘
+	local gm = hero("mooni", { mn_guard = 15, mn_reson = 10 })
+	local room3 = arena(65, gm)
+	local function guards(): number
+		local n = 0
+		for _, p in room3.placed or {} do
+			if p.owner == gm and p.skill == "mn_guard" then
+				n += 1
+			end
+		end
+		return n
+	end
+	room3:place(gm, "mn_guard", 1, { hits = {}, kills = {} })
+	room3:place(gm, "mn_guard", 1, { hits = {}, kills = {} })
+	eq(guards(), 1, "수호령은 하나만 둔다")
+	gm.skills.mn_guard2 = 10
+	room3:place(gm, "mn_guard", 1, { hits = {}, kills = {} })
+	room3:place(gm, "mn_guard", 1, { hits = {}, kills = {} })
+	eq(guards(), 2, "수호령 각성: 둘까지")
+end
+
+-- ---- 9) 살라맨더: 끓는 피(열기) · 꺼지지 않는 불 ----
+do
+	local core = COMBAT.kit.salamander.core
+	local s = hero("salamander", { sl_heat = 10 })
+	Kit.gainHeat(s, nil, "sl_punch") -- (연환 — 2026-11-30: 직전에 센 기술과 다른 연환 기술을 맞힐 때 한 단)
+	near(s.kit.heat, core.gain, 1e-6, "다른 기술을 맞히면 열기 + gain(한 단)")
+	eq(Kit.hotAt(s), core.hot, "달아오름 기준 50")
+	local b = hero("salamander", { sl_heat = 10, sl_heat2 = 10 })
+	local fx = PASS.sl_heat2.fx
+	Kit.gainHeat(b, nil, "sl_punch")
+	near(b.kit.heat, core.gain * (1 + fx.gain), 1e-6, "끓는 피: 열기가 30% 빨리 오른다")
+	eq(Kit.hotAt(b), 40, "달아오름 기준이 40으로 낮아진다")
+	b.kit.heat = 45
+	expect(Kit.hot(b), "45면 달아올랐다")
+	s.kit.heat = 45
+	eq(Kit.hot(s), false, "끓는 피가 없으면 아직이다")
+	-- 더 오래 이어진다(연환 — 2026-11-30: 못 맞힌 채 cool초가 지나면 한꺼번에 끊긴다 · 끓는 피면 그 slow만큼 더 버틴다 — 그 전: 40% 천천히 식었다)
+	local function lasts(h): number
+		h.kit.heat, h.kit.heatT = 80, 0
+		local t = 0
+		while h.kit.heat > 0 and t < 20 do
+			Kit.tick(h, 0.05)
+			t += 0.05
+		end
+		return t
+	end
+	near(lasts(b) / lasts(s), 1 + fx.slow, 0.03, "끓는 피: 끊기기까지 40% 더 버틴다")
+	-- 꺼지지 않는 불: 폭주 중에 쓰러뜨리면 폭주가 늘어난다(1초씩 · 10초까지)
+	local o = hero("salamander", { sl_overheat = 20, sl_embers = 10, sl_punch = 20 })
+	local room, foe = arena(66, o)
+	Buffs.cast(o, "sl_overheat", 0)
+	local before = o.buffs.sl_overheat.t
+	local hit = COMBAT.skills.sl_punch.hits[1]
+	local function kill()
+		foe.x, foe.state, foe.hp = o.x + 20, "idle", 1
+		return room:skillHit(o, hit, o.x, o.y, 1, 1, nil, "boss", "sl_punch")
+	end
+	local out = kill()
+	near(o.buffs.sl_overheat.t - before, PASS.sl_embers.fx.extend, 1e-6, "쓰러뜨리면 폭주 +1초")
+	expect(out.buffs, "걸린 버프가 바뀌었다고 알린다")
+	for _ = 1, 20 do
+		kill()
+	end
+	near(o.buffs.sl_overheat.t - before, PASS.sl_embers.fx.extendMax, 1e-6, "10초까지 늘어난다")
+	local keep = Passives.get(o, "keep")
+	eq(keep.keep, 50, "폭주가 끝나면 열기 50에서 시작한다(server world.luau의 tick이 넣는다)")
 end
 
 end)

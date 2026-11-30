@@ -13,7 +13,10 @@
 --  화염 광선의 광선(시트의 그림 waveproj)은 sprite를 단 날아가는 것 — 화면은 cast.luau의 g.shot이 그 그림을 띄운다(2026-11-04 4차로 옮기며: 그 전 1차일 때는 COMBAT.skills의 shots가 그렸다).
 --  리마스터 1단계(2026-11-30 사용자 "이제 게임에옮기자" — 공방 kits/salamander.js의 11-29 ~ 11-30 판 가운데 「모습」만): 직업 색 분홍 → 불색(fire) · 그리는 크기 0.9(size) ·
 --   기술의 그림(용 머리 · 바다뱀 · 발톱 · 불주먹 연타 · 화면의 주먹 자국 — 공방 pixelfx 그림 pfx_sl_* → g.play) · 화산권 = 불주먹 연타 · 화룡 승천 → 파공권 ·
---   열기 막대 → 연환 칸 다섯(열기 20마다 한 칸) + 몸을 감는 불의 용(coil). 열기가 오르고 식는 규칙 · 강화판은 그대로다(연환의 규칙 CHAIN · 잇기 · 용권은 2단계 — 서버와 함께)
+--   열기 막대 → 연환 칸 다섯(열기 20마다 한 칸) + 몸을 감는 불의 용(coil).
+--  리마스터 2단계(같은 날 — 연환 · 잇기 · 용권): 규칙은 서버가 센다(sim/kit.luau Kit.gainHeat · Kit.tick · Kit.empower — 「직전에 센 기술과 다른」 연환 기술을 맞힐 때만 한 단 · 3초 못 맞히면 0단 ·
+--   단마다 데미지 +3% · 다섯 단이면 사냥기 · 보스기가 용권). 화면이 하는 것: 받은 열기를 칸 · 불의 용으로 그린다 · 잇기(boot.luau chainCut — 타가 다 나간 뒤 다른 연환 기술을 누르면 거두기를 건너뛴다 ·
+--   onCancel = 손에서 불티) · 용권의 첫 타의 장에서 주먹에서 불의 용(enhStrike = dragonFist — cast.luau가 부른다)
 local Fx = require(script.Parent.Parent.fx)
 local Common = require(script.Parent.common)
 local Origin = require(script.Parent.origin) -- 각성기의 뼈대(2026-11-14)
@@ -53,9 +56,14 @@ end
 -- 그리는 크기(2026-11-30 사용자 "샐래맨더 캐릭터크기가 좀 커 좀줄이자" · "같은디자인, 같은비율로 줄여야지 지금처럼 새로그리는게아니라"): 그림은 그대로 두고 0.9배로 그린다
 --  (client/lune/cast.luau의 Cast:look이 묶음의 size를 곱한다 — 불꽃 갓 · 몸을 감는 불띠도 같은 배)
 local SIZE = 0.9
--- 연환의 단(0 ~ 5): 열기 20마다 한 단 — 1단계에서는 지금의 열기를 다섯 칸으로 보여 주기만 한다(공방의 CHAIN.step)
+-- 연환의 단(0 ~ 5): 열기 step(20)마다 한 단(설계 자료의 core.chain.step — 서버 sim/kit.luau Kit.chainSteps와 같다)
 local function steps(g): number
-	return min(5, floor((g.s.heat or 0) / 20))
+	return min(5, floor((g.s.heat or 0) / HEAT.chain.step))
+end
+-- 용권: 강화판의 첫 타의 장에서 주먹에서 불의 용이 뛰쳐나가 앞으로 쏟아진다(그림 pfx_sl_dragon — 그림만 · 피해는 강화판의 곱이 맡는다 · 공방 kits/salamander.js의 dragonFist)
+local function dragonFist(g)
+	g.play("pfx_sl_dragon", "play", g.fwd(14), g.y - 11, g.dir, {})
+	g.shake(2, 0.14)
 end
 -- 별 모양 섬광(강화판의 큰 타 — 흰 심이 잦아들며 분홍으로)
 local function flash(g, x: number, y: number, r: number, life: number?)
@@ -1047,6 +1055,11 @@ local salamander = {
 		return 1 + (if hot(g) then 0.15 else 0) + (if g.has("sl_overheat") then 0.3 else 0) + (if g.has("c_hero") then 0.05 else 0)
 	end,
 	hot = hot,
+	enhStrike = dragonFist, -- 용권의 첫 타의 장(cast.luau가 그 판에 한 번 부른다)
+	-- 잇는 순간(boot.luau doCut — 잔상은 그쪽이 남긴다): 손에서 불티 셋
+	onCancel = function(g)
+		g.fx.shards(g.fwd(8), g.y - 10, 3, g.tone, flameWith({ dir = g.dir, spread = 0.5, speed = 60, life = 0.3 }))
+	end,
 	-- 강화판을 쓸 수 있는가(열기를 배웠고 가득 · 폭주 — 화면의 미리 셈: 진짜는 서버 sim/kit.luau Kit.empower) — 사냥기 · 보스기의 퀵슬롯 칸이 빛난다(boot.luau → hud.luau · touch.luau)
 	ready = function(g)
 		return g.sk("sl_heat") > 0 and full(g)

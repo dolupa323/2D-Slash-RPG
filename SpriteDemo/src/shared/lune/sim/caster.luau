@@ -816,6 +816,30 @@ function Caster:busy(hero): boolean
 	return sk ~= nil and not sk.done and sk.t < sk.need - EARLY
 end
 
+-- 잇기(살라맨더의 연환 — 2026-11-30 · 공방 kits/salamander.js의 cancel): 그 구간(s · i번째 · 그 구간에서 t초 흐름)의 타가 모두 나갔는가.
+--  타가 있는 구간 = 마지막 타의 장을 지났다 · 누르고 있는 구간 = 가장 짧은 시간 뒤 · 타가 없는 구간 = 첫 구간이 아니면(거두는 동작). early = 화면의 시계가 앞선 몫(서버만 준다)
+function Caster.hitsOut(s, i: number, t: number, early: number?): boolean
+	local last = -1
+	for _, e in s.evs or {} do
+		if e[1] > last then
+			last = e[1]
+		end
+	end
+	t += early or 0
+	if last >= 0 then
+		return (s.from or 0) + floor(t * (s.fps or 14)) >= last
+	elseif s.hold then
+		return t >= (s.min or 0.15)
+	end
+	return i > 1
+end
+-- 그 사람이 쓰는 중인 기술을 id로 이을 수 있는가(연환의 짝이고 이 구간의 타가 모두 나갔다)
+function Caster:canCut(hero, id: string): boolean
+	local a = self.actors[hero]
+	local sk = a and a.skill
+	return sk ~= nil and not sk.done and Kit.chainPair(hero, sk.id, id) and Caster.hitsOut(sk.s, sk.i, sk.t, EARLY)
+end
+
 -- 그 사람이 스킬의 동작을 하는 중인가(굳센 자세 — 그동안은 받는 피해가 더 준다)
 function Caster:acting(hero): boolean
 	local a = self.actors[hero]
@@ -873,6 +897,14 @@ local function endSkill(self, a)
 	end
 end
 
+-- 쓰던 기술을 닫는다(살라맨더의 잇기 — 1차 기술로 넘어갈 때 server world.luau가 부른다 · 아직 안 터진 장은 마저 터진다)
+function Caster:cut(hero)
+	local a = self.actors[hero]
+	if a and a.skill then
+		endSkill(self, a)
+	end
+end
+
 -- 그 스킬의 그 구간이 시작됐다(화면이 알렸다). 받았으면 true와 모은 단계.
 --  첫 구간: 앞 스킬이 (거의) 끝났을 때만. 이어지는 구간: 바로 앞 구간이 제 시간을 (거의) 다 썼을 때만 — 누르고 있는 구간은 가장 짧은 시간, 조건을 기다리는 구간은 언제든.
 --  info = 그 밖에 넘기는 것 { fallen = 쓰러져 있는 파티원들(소생이 일으킨다) }
@@ -901,7 +933,7 @@ function Caster:begin(hero, id: string, seg: number, mates, info): (boolean, num
 	if seg == 1 then
 		if cur then
 			local charged = cur.i > 1 and cur.def.segs[cur.i - 1].charge and cur.def.segs[cur.i + 1] == nil and not cur.done -- 모아 친 한 방(마지막 구간)
-			if self:busy(hero) and not (charged and cur.t >= cur.need - CHAIN_CHARGED) then
+			if self:busy(hero) and not (charged and cur.t >= cur.need - CHAIN_CHARGED) and not self:canCut(hero, id) then -- (canCut = 살라맨더의 잇기: 타가 다 나간 뒤의 거두기를 건너뛴다 — 아직 안 터진 장은 아래 endSkill이 마저 터뜨린다)
 				return false, nil
 			end
 			endSkill(self, a)
@@ -921,7 +953,7 @@ function Caster:begin(hero, id: string, seg: number, mates, info): (boolean, num
 		ctx.fallen = info and info.fallen
 		-- 살라맨더의 강화판(2026-11-04 — 열기가 가득 찬 채 쓴 사냥기 · 보스기): 열기를 모두 쓰고 그 판의 모든 타가 ctx.enh배(Kit.empower · info.hot = 화면이 강화판으로 그렸는가).
 		--  묶음(kits/salamander.luau)은 g.s.enh를 보고 그 기술의 더 큰 모습으로(범위도) 친다
-		ctx.enh = Kit.empower(hero, ctx.kind, info and info.hot)
+		ctx.enh = Kit.empower(hero, ctx.kind, info and info.hot, id)
 		rawset(a.g.s, "enh", ctx.enh ~= nil)
 		-- 무니의 달무리(2026-11-21 — sim/kit.luau Kit.haloSpend): 달무리가 가득 찬 채 쓴 달빛 치유 = 만월의 치유(아래 g.heal — 치유량 + · 닿는 아군에게 받는 피해 −)
 		local bubbles = if self.probe then 0 else Kit.haloSpend(hero, id) -- (쓴 버블의 수 — 2026-11-23: 하나라도 있으면 모두 쓴다)

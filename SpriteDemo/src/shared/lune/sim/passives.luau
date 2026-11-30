@@ -126,6 +126,7 @@ function Passives.atk(h): number
 	if pact > 0 and h.maxHp > 0 then
 		mul *= 1 + pact * math.clamp(1 - h.hp / h.maxHp, 0, 1)
 	end
+	mul *= Kit.chainMul(h) -- 살라맨더의 연환: 단마다 +3%(다섯 단 +15% — 2026-11-30 · sim/kit.luau Kit.chainMul)
 	return mul
 end
 

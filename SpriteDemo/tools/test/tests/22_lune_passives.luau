@@ -682,27 +682,29 @@ end
 do
 	local core = COMBAT.kit.salamander.core
 	local s = hero("salamander", { sl_heat = 10 })
-	Kit.gainHeat(s)
-	near(s.kit.heat, core.gain, 1e-6, "맞히면 열기 +10")
+	Kit.gainHeat(s, nil, "sl_punch") -- (연환 — 2026-11-30: 직전에 센 기술과 다른 연환 기술을 맞힐 때 한 단)
+	near(s.kit.heat, core.gain, 1e-6, "다른 기술을 맞히면 열기 + gain(한 단)")
 	eq(Kit.hotAt(s), core.hot, "달아오름 기준 50")
 	local b = hero("salamander", { sl_heat = 10, sl_heat2 = 10 })
 	local fx = PASS.sl_heat2.fx
-	Kit.gainHeat(b)
+	Kit.gainHeat(b, nil, "sl_punch")
 	near(b.kit.heat, core.gain * (1 + fx.gain), 1e-6, "끓는 피: 열기가 30% 빨리 오른다")
 	eq(Kit.hotAt(b), 40, "달아오름 기준이 40으로 낮아진다")
 	b.kit.heat = 45
 	expect(Kit.hot(b), "45면 달아올랐다")
 	s.kit.heat = 45
 	eq(Kit.hot(s), false, "끓는 피가 없으면 아직이다")
-	-- 천천히 식는다
-	local function cooled(h): number
+	-- 더 오래 이어진다(연환 — 2026-11-30: 못 맞힌 채 cool초가 지나면 한꺼번에 끊긴다 · 끓는 피면 그 slow만큼 더 버틴다 — 그 전: 40% 천천히 식었다)
+	local function lasts(h): number
 		h.kit.heat, h.kit.heatT = 80, 0
-		for _ = 1, 200 do -- 10초(식기 시작 6초 — 2026-11-03 리마스터 · 그 전 3초)
+		local t = 0
+		while h.kit.heat > 0 and t < 20 do
 			Kit.tick(h, 0.05)
+			t += 0.05
 		end
-		return 80 - h.kit.heat
+		return t
 	end
-	near(cooled(b) / cooled(s), 1 - fx.slow, 0.02, "40% 천천히 식는다")
+	near(lasts(b) / lasts(s), 1 + fx.slow, 0.03, "끓는 피: 끊기기까지 40% 더 버틴다")
 	-- 꺼지지 않는 불: 폭주 중에 쓰러뜨리면 폭주가 늘어난다(1초씩 · 10초까지)
 	local o = hero("salamander", { sl_overheat = 20, sl_embers = 10, sl_punch = 20 })
 	local room, foe = arena(66, o)

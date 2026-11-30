@@ -2561,7 +2561,7 @@ function Room:kitAfter(hero, landed, x: number, y: number, sweep, power: number,
 		-- 열기가 오르고, 달아올라 있으면 맞은 적마다 불꽃이 한 번 더.
 		--  강화판(2026-11-04 — 열기가 가득 찬 채 쓴 사냥기 · 보스기: 그 판을 시작할 때 열기를 모두 썼다 · sim/kit.luau Kit.empower · opts.enh)의 타는 열기를 채우지 않는다
 		out.kit = true
-		local hot = if opts and opts.enh then Kit.hot(hero) else Kit.gainHeat(hero, opts and opts.cast) -- (cast = 그 판 — 열기는 한 판에 한 번)
+		local hot = Kit.gainHeat(hero, opts and opts.cast, opts and opts.id, opts ~= nil and opts.enh == true) -- (cast = 그 판 — 한 판에 한 번 · id = 그 기술: 직전에 센 기술과 다를 때만 한 단 · enh = 용권의 타는 이음만 잇는다 — 2026-11-30 연환)
 		if hot then
 			local share = kit.core.share * Kit.scale(hero, "core")
 			for _, l in landed do

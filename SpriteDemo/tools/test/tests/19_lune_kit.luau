@@ -481,16 +481,32 @@ end
 do
 	local core, tg, pas = KIT.salamander.core, KIT.salamander.toggle, KIT.salamander.passive
 	local room, h, a = arena("salamander", { sl_heat = 10 })
-	-- 판을 나누지 않고 친 타(opts 없이)는 맞을 때마다 열기 + gain(2026-11-04 — 게임의 판은 한 번: 아래), 50부터 달아오름: 맞힐 때마다 불꽃이 한 번 더(그 타의 20%)
+	-- 연환(2026-11-30 사용자 "서로다른스킬로 쌓아서 터지는 콤보형"): 「직전에 센 기술과 다른」 연환 기술을 맞힐 때만 한 단(gain 20) — 같은 기술을 거듭 맞히면 오르지 않는다.
+	--  50부터 달아오름: 맞힐 때마다 불꽃이 한 번 더(그 타의 20%). (그 전 2026-11-04: 아무 기술이나 맞을 때마다 + gain 34)
 	local each = core.gain
 	local hits = math.ceil(core.max / each) + 1
+	local ids = { "sl_punch", "sl_meteor" }
+	eq(core.chain.step, core.gain, "한 번 = 한 단(gain = chain.step)")
+	eq(Kit.chainSteps(h), 0, "처음은 0단")
 	for i = 1, hits do
-		local out = strike(room, h, "sl_punch", 1, nil)
+		do
+			-- 직전에 센 기술을 한 번 더: 오르지 않는다(이음만 잇는다)
+			local keepHeat = h.kit.heat
+			if i > 1 then
+				h.kit.heatT = 1
+				strike(room, h, ids[(i - 1) % 2 + 1], 1, nil)
+				expect(h.kit.heat == keepHeat and h.kit.heatT == 0, ("같은 기술을 거듭 맞히면 오르지 않는다 · 이음은 이어진다 %d"):format(i))
+			end
+		end
+		local out = strike(room, h, ids[i % 2 + 1], 1, nil)
 		near(h.kit.heat, math.min(core.max, i * each), 1e-6, ("열기 %d"):format(i))
+		eq(Kit.chainSteps(h), math.min(5, i), ("연환 %d단"):format(i))
+		near(Kit.chainMul(h), 1 + math.min(5, i) * core.chain.dmg * Kit.scale(h, "core"), 1e-9, ("단마다 데미지 +3%%(열기 마스터) — %d단"):format(i))
 		expect(out.kit == true, "열기가 올랐다고 알린다")
 		local flames = procs(out, "flame")
 		if i * each >= core.hot then
-			expect(#flames == 1 and flames[1].mob == a.id and flames[1].dmg == math.max(1, math.floor(mains(out)[1].dmg * core.share + 0.5)), ("달아오르면 불꽃이 한 번 더 %d"):format(i))
+			-- (불덩이 던지기는 곁의 적도 맞는다 — 맞은 적마다 불꽃 하나)
+			expect(#flames == #mains(out) and #flames >= 1 and flames[1].mob == mains(out)[1].mob and flames[1].dmg == math.max(1, math.floor(mains(out)[1].dmg * core.share + 0.5)), ("달아오르면 불꽃이 한 번 더 %d"):format(i))
 		else
 			eq(#flames, 0, ("아직 달아오르지 않았다 %d"):format(i))
 		end
@@ -503,35 +519,55 @@ do
 		expect(Kit.hot(h) and Kit.view(h).hot == true, "강화판으로 열기를 다 써도 달아오름(받는 피해 감소)은 이어진다")
 		h.kit.heat = keep
 	end
-	-- cool초(6) 동안 못 맞히면 초마다 decay(15)씩 식는다(2026-11-03 — 그 전 3초 · 25)
+	-- 끊긴다(2026-11-30): cool초(3) 동안 아무것도 맞히지 못하면 한꺼번에 0단 · 달아오름도 풀린다(그 전 2026-11-03: 6초 뒤부터 초마다 15씩 식었다)
 	local changed = Kit.tick(h, core.cool - 0.5)
-	expect(not changed and h.kit.heat == core.max, "식기 시작하는 때 전에는 식지 않는다")
-	Kit.tick(h, 0.5)
-	Kit.tick(h, 1)
-	near(h.kit.heat, core.max - core.decay, 1e-6, "그 뒤로는 초마다 decay씩 식는다")
-	local flipped = false
-	for _ = 1, 100 do
-		local c = Kit.tick(h, 0.1)
-		flipped = flipped or (c and not Kit.hot(h))
-	end
-	expect(flipped and h.kit.heat == 0, "식으면 달아오름이 풀린다(풀릴 때 알린다)")
+	expect(not changed and h.kit.heat == core.max, "끊기는 때 전에는 그대로다")
+	local cut = Kit.tick(h, 0.6)
+	expect(cut and h.kit.heat == 0 and not Kit.hot(h) and h.kit.chainLast == nil, "cool초 동안 못 맞히면 한꺼번에 0단 · 달아오름이 풀린다(알린다)")
+	eq(Kit.chainSteps(h), 0, "끊기면 0단")
 	strike(room, h, "sl_punch", 1, nil)
-	eq(h.kit.heatT, 0, "맞히면 식는 시간을 다시 센다")
+	eq(h.kit.heatT, 0, "맞히면 끊기는 때를 다시 센다")
 	a.x = 1400
 	local heat0 = h.kit.heat
+	h.kit.chainLast = nil -- (직전에 센 기술이 없어도)
 	strike(room, h, "sl_punch", 1, nil)
 	eq(h.kit.heat, heat0, "못 맞히면 오르지 않는다")
-	-- 한 판에 한 번(2026-11-04 사용자 "게이지도 3타정도 치면 4번째 공격이 강화공격으로"): 같은 판(opts)의 둘째 타는 열기를 채우지 않는다 · 세 판이면 가득 · 차수와 상관없다
+	-- 한 판에 한 번: 같은 판(opts)의 둘째 타는 세지 않는다 · 서로 다른 기술 다섯 판이면 가득(여섯째가 용권) · 차수와 상관없다
 	a.x = X + 14
 	local job0 = h.job
-	h.job, h.kit.heat = 4, 0
-	for i = 1, 3 do
+	h.job, h.kit.heat, h.kit.chainLast = 4, 0, nil
+	for i = 1, 5 do
 		local cast = { mul = 1, reach = 0, level = 0 }
-		strike(room, h, "sl_punch", 1, cast)
-		strike(room, h, "sl_punch", 2, cast)
+		strike(room, h, ids[i % 2 + 1], 1, cast)
+		strike(room, h, ids[i % 2 + 1], 2, cast)
 		near(h.kit.heat, math.min(core.max, i * core.gain), 1e-6, ("한 판에 한 번 — %d판"):format(i))
 	end
-	eq(h.kit.heat, core.max, "세 판이면 가득(넷째가 강화판)")
+	eq(h.kit.heat, core.max, "서로 다른 기술 다섯 판이면 가득(여섯째가 용권)")
+	-- 끓는 피(2차 패시브 마스터): 한 번에 gain x 1.3 = 26 → 네 번이면 가득 · 끊기기까지 cool x 1.4 = 4.2초
+	do
+		local P2 = COMBAT.passive.sl_heat2.fx
+		local roomH, hH = arena("salamander", { sl_heat = 10, sl_heat2 = 10 })
+		for i = 1, 4 do
+			strike(roomH, hH, ids[i % 2 + 1], 1, nil)
+			near(hH.kit.heat, math.min(core.max, i * core.gain * (1 + P2.gain)), 1e-6, ("끓는 피 — %d번"):format(i))
+		end
+		eq(hH.kit.heat, core.max, "끓는 피: 네 번이면 가득")
+		Kit.tick(hH, core.cool + 0.1)
+		eq(hH.kit.heat, core.max, "끓는 피: cool초가 지나도 아직 이어진다")
+		Kit.tick(hH, core.cool * P2.slow)
+		eq(hH.kit.heat, 0, "끓는 피: cool x (1 + slow)초 뒤에 끊긴다")
+	end
+	-- 연환에 들지 않는 것(놓인 것 · 따라붙는 것 — id 없이)은 이음만 잇는다 · 열기를 배우지 않았으면 단도 배수도 없다
+	do
+		local _, hN = arena("salamander", { sl_heat = 10 })
+		hN.kit.heat, hN.kit.heatT = 40, 2
+		Kit.gainHeat(hN, nil, nil)
+		expect(hN.kit.heat == 40 and hN.kit.heatT == 0, "id 없이 맞힌 것: 오르지 않고 이음만 잇는다")
+		local _, hZ = arena("salamander", {})
+		hZ.kit.heat = 100
+		expect(Kit.chainSteps(hZ) == 0 and Kit.chainMul(hZ) == 1, "열기를 배우지 않았으면 연환의 단 · 배수가 없다")
+		expect(Kit.chainPair(hN, "sl_punch", "sl_slam") and not Kit.chainPair(hN, "sl_punch", "sl_punch") and not Kit.chainPair(hN, "sl_punch", "sl_roll") and not Kit.chainPair(hZ, "sl_punch", "sl_slam"), "잇기의 짝: 서로 다른 연환 기술끼리 · 열기를 배운 사람만")
+	end
 	-- 폭주 동안은 서버의 열기도 가득한 채 고정(2026-11-03 — 열기 폭발이 서버의 열기를 쓴다)
 	h.buffs.sl_overheat = { t = 20, dur = 20 }
 	h.kit.heat = 10
@@ -554,9 +590,16 @@ do
 		eq(Kit.empower(hB, "attack", nil), nil, "공격기(화룡 승천)는 강화판이 없다")
 		eq(Kit.empower(hB, "nuke", true), nil, "큰 기술(화산권)은 강화판이 없다")
 		eq(hB.kit.heat, core.max, "그동안 열기는 가득한 채")
-		local mul = Kit.empower(hB, "mob", true)
+		local mul = Kit.empower(hB, "mob", true, "sl_meteor")
 		near(mul or 0, 1 + enh.x[1] * Kit.scale(hB, "core"), 1e-9, "1차 사냥기의 강화판 = 1 + x[1] x 열기의 세기")
 		eq(hB.kit.heat, 0, "열기를 모두 썼다")
+		-- 용권은 그 자신이 새 이음의 첫 기술(2026-11-30): 바로 뒤에 같은 기술을 맞혀도 오르지 않고, 다른 기술이면 오른다
+		eq(hB.kit.chainLast, "sl_meteor", "용권으로 쓴 기술이 직전에 센 기술이 된다")
+		strike(roomB, hB, "sl_meteor", 1, nil)
+		eq(hB.kit.heat, 0, "용권 바로 뒤의 같은 기술: 오르지 않는다")
+		strike(roomB, hB, "sl_punch", 1, nil)
+		eq(hB.kit.heat, core.gain, "용권 뒤의 다른 기술: 한 단")
+		hB.kit.chainLast = nil
 		-- 1차의 판(skillHit의 opts): 같은 타가 그 배수만큼 세고, 열기를 채우지 않는다
 		hB.kit.heat = 0
 		local base = mains(strike(roomB, hB, "sl_punch", 1, nil))[1].dmg

@@ -2468,7 +2468,10 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 				return
 			end
 			if s.skill and now < s.skill.free - 0.1 and not (require(lune.kitset).skill(id) or {}).anytime then
-				return -- 1차의 기술을 쓰는 중이다(다른 동작 중에도 쓰는 것 — 리븐의 섬영 — 은 받는다: 2026-10-31)
+				-- 잇기(살라맨더의 연환 — 2026-11-30): 1차 기술의 타가 모두 나간 뒤(out)면 거두는 동작을 건너뛰고 받는다
+				if not (Kit.chainPair(hero, s.skill.id, id) and now >= (s.skill.out or s.skill.free) - 0.1) then
+					return -- 1차의 기술을 쓰는 중이다(다른 동작 중에도 쓰는 것 — 리븐의 섬영 — 은 받는다: 2026-10-31)
+				end
 			end
 		end
 		local was = hero.dir
@@ -2482,6 +2485,9 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 			hero.dir = was
 			hero.x, hero.y, s.moveBudget = ox, oy, ob
 			return
+		end
+		if seg == 1 and s.skill and s.skill.free > now then
+			s.skill.free = now -- (잇기로 받았다: 1차 기술은 여기서 끝난 것으로 적는다)
 		end
 		-- 이 스킬이 몸을 옮긴다(순간이동 · 돌진) — 잠깐은 멀리 간 자리 보고도 받는다(onMove). 몸을 옮기는 스킬만이다(2026-10-18 검토 — Caster.MOVERS:
 		--  서버가 그 스킬을 돌리며 g.move · g.teleport를 부른 적이 있는 것. 처음 쓰는 때는 그 순간에 hero.warpMark가 선다)
@@ -2508,8 +2514,12 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 	if not s or not def or not s.hero or not s.hero.alive or def.who ~= s.hero.class or Hero.skillLevel(s.hero, id) < 1 then
 		return
 	end
+	local cutKit = false -- 잇기(살라맨더의 연환 — 2026-11-30): 2~4차 기술의 타가 모두 나간 뒤면 그 거두기를 건너뛰고 이 1차 기술을 받는다(아래에서 그 기술을 닫는다)
 	if roomOf(s.scene).caster:busy(s.hero) then
-		return -- 2~4차의 스킬을 쓰는 중이다(뒤 구간도 — 2026-10-18 검토: 전에는 첫 구간만 보아 겹쳐 쓸 수 있었다)
+		cutKit = seg == 1 and roomOf(s.scene).caster:canCut(s.hero, id)
+		if not cutKit then
+			return -- 2~4차의 스킬을 쓰는 중이다(뒤 구간도 — 2026-10-18 검토: 전에는 첫 구간만 보아 겹쳐 쓸 수 있었다)
+		end
 	end
 	local haste = Buffs.haste(s.hero) -- 공격 속도 버프: 동작과 타격이 그만큼 빨라진다(이동기는 그대로)
 	if def.type == "move" then
@@ -2529,14 +2539,19 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 	if seg == 1 then
 		-- 앞 기술이 아직 안 끝났다(0.35초 앞까지는 받는다 — 시각은 앞 기술이 끝난 때로 적으니 빨라지지 않는다. 2026-11-03 액시온 제보: 끝까지 모아 친 뒤 키를 누른 채 이어 쓰면
 		--  다음 판의 알림이 네트워크가 흔들려 0.1초 넘게 빨리 닿을 때 그 판을 통째로 버려, 화면은 모아 친 그림을 그렸지만 피해가 없었다 — 전에는 0.1초)
-		if last and now < last.free - 0.35 then
+		-- 잇기(살라맨더의 연환 — 2026-11-30): 앞 1차 기술의 타가 모두 나간 뒤(out)면 거두는 동작을 건너뛴다 — 시각도 지금으로 적는다
+		local cut = last ~= nil and last.free > now and Kit.chainPair(s.hero, last.id, id) and now >= (last.out or last.free) - 0.1
+		if last and now < last.free - 0.35 and not cut then
 			return
 		end
-		if last and last.free > now then
+		if last and last.free > now and not cut then
 			start = last.free
 		end
 		if def.cd > 0 and s.cds and s.cds[id] and now < s.cds[id] then
 			return
+		end
+		if cutKit then
+			roomOf(s.scene).caster:cut(s.hero) -- 쓰던 2~4차 기술을 닫는다(아직 안 터진 장은 마저 터진다)
 		end
 	elseif segDef.next or prev.charge then
 		-- 한 번 더 눌러 잇는 구간(next) · 힘을 모으는 구간(charge)의 다음 구간: 바로 앞 구간이어야 한다.
@@ -2584,7 +2599,7 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 	local hero = s.hero
 	-- 살라맨더의 강화판(2026-11-04 — 열기가 가득 찬 채 쓴 1차의 사냥기 · 보스기): 열기를 모두 쓰고 그 판의 모든 타가 그 배수만큼 세다(sim/kit.luau Kit.empower — 그 판의 타는 열기를 채우지 않는다)
 	--  강화판의 범위(design/combat.js의 core.enh.first — 화염 광선: 앞으로 182 더 · 위로 3배). charged는 그 판에 하나다(살라맨더의 열기는 한 판에 한 번 오른다 — room.luau kitAfter의 cast)
-	local enh = if seg == 1 then Kit.empower(hero, def.type, if typeof(hot) == "boolean" then hot else nil) else nil
+	local enh = if seg == 1 then Kit.empower(hero, def.type, if typeof(hot) == "boolean" then hot else nil, id) else nil
 	if enh then
 		local far = COMBAT.kit.salamander.core.enh.first[id]
 		charged = { mul = enh, reach = if far then far.reach else 0, tall = if far then far.up else 1, level = 0, enh = true }
@@ -2605,7 +2620,7 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 		table.insert(segs, i)
 		free += def.segs[i].time / haste
 	end
-	s.skill = { id = id, seg = segs[#segs], at = start, free = free }
+	s.skill = { id = id, seg = segs[#segs], at = start, free = free, out = start } -- out = 이 구간들의 마지막 타가 나가는 때(아래에서 적는다 — 살라맨더의 잇기가 본다)
 	hero.actUntil = roomOf(s.scene).time + (free - now) -- 기술의 동작을 하는 동안(굳센 자세: 그동안은 받는 피해가 더 준다)
 	if def.cd > 0 then
 		s.cds = s.cds or {}
@@ -2658,6 +2673,7 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 	for _, index in segs do
 		for _, hit in hits do
 			if hit.seg == index then
+				s.skill.out = math.max(s.skill.out, now + (startAt + hit.at) / haste)
 				table.insert(pending, {
 					at = now + (startAt + hit.at) / haste,
 					fn = function()

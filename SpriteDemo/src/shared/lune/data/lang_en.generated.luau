@@ -7543,5 +7543,9 @@ return {
 		["살라맨더 불덩이 던지기 — 작은 용 머리(lava)"] = "Salamander chain — small dragon head (lava)",
 		["살라맨더 불덩이 던지기 — 작은 용 머리(frost)"] = "Salamander chain — small dragon head (frost)",
 		["살라맨더 불덩이 던지기 — 작은 용 머리(shadow)"] = "Salamander chain — small dragon head (shadow)",
+		["붙어서 몰아치는 연타 · 서로 다른 기술을 이어 용권으로 터뜨린다"] = "Close-range flurry · chain different skills, then burst with a Dragon Fist",
+		["직전과 다른 공격 기술을 맞힐 때마다 열기가 오르고(다섯 번이면 가득), #초 동안 못 맞히면 끊긴다. #부터 달아오름. 가득 차면 다음 사냥기 · 보스기가 열기를 모두 쓴 용권(강화판)으로 나간다."] = "Heat builds each time you land an attack skill different from the last one (five fill it); # s without a hit breaks the chain. From # you are Heated. When full, your next Mobbing or Bossing Skill comes out as a Dragon Fist (Empowered), spending all Heat.",
+		["열기가 더 빨리 오르고(네 번이면 가득) 더 오래 이어진다. 달아오름 기준이 #으로 낮아진다."] = "Heat builds faster (four fill it) and the chain lasts longer. Heated threshold lowered to #.",
+		["다른 기술을 이어 맞힐 때마다 열기 +#(#번이면 가득) · 한 단마다 데미지 +#% · 달아오름 불꽃 #% · 용권 데미지 +#%"] = "Heat +# per different skill landed (full after #) · DMG +#% per step · Heated flame #% · Dragon Fist DMG +#%",
 	},
 }

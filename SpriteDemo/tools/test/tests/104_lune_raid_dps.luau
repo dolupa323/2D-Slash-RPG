@@ -238,6 +238,26 @@ local function kitOf(h)
 	for _, list in { plan.buffs, plan.places, plan.firsts, plan.attacks } do
 		table.sort(list)
 	end
+	-- 살라맨더의 연환(2026-11-30 — 「직전에 센 기술과 다른」 기술을 맞혀야 단이 오른다): 보스기와 번갈아 쓸 짝 기술 하나 —
+	--  연환의 기술 가운데 배웠고 다시 쓰기가 없는 2~4차의 것 · 잇기로 줄어든 시간(마지막 구간의 타가 나간 때까지)으로 쳐서 초당 몫(rate x 쓰는 시간 x real / 줄어든 시간)이 가장 큰 것
+	if h.class == "salamander" and plan.filler then
+		local best = -1
+		for _, id in COMBAT.kit.salamander.core.chain.ids do
+			local def = COMBAT.cast[id]
+			if def and id ~= plan.filler and (h.skills[id] or 0) >= 1 and def.cd == 0 then
+				local prof, segs = Caster.profile(id, 0), Kitset.skill(id).segs
+				local lastS, lastEv = segs[#segs], -1
+				for _, e in lastS.evs or {} do
+					lastEv = math.max(lastEv, e[1])
+				end
+				local tail = if lastEv >= 0 then math.max(0, Caster.segTime(h.class, lastS) - (lastEv - (lastS.from or 0)) / (lastS.fps or 14)) else 0
+				local score = def.rate * prof.time * (def.real or 1) / math.max(0.1, prof.time - tail)
+				if score > best then
+					best, plan.partner = score, id
+				end
+			end
+		end
+	end
 	return plan
 end
 
@@ -640,7 +660,21 @@ function Hand:pick(now: number): string?
 			return id
 		end
 	end
+	if h.class == "salamander" and self.plan.partner then
+		-- 연환: 가득(폭주)하면 보스기를 용권으로 · 아니면 직전에 센 기술이 보스기일 때만 짝 기술(보스기 → 짝 → 보스기 → …)
+		local full = h.kit.heat >= COMBAT.kit.salamander.core.max or (h.buffs and h.buffs.sl_overheat ~= nil)
+		if not full and h.kit.chainLast == self.plan.filler then
+			return self.plan.partner
+		end
+	end
 	return self.plan.filler
+end
+-- 다음에 쓸 것을 미리 본다(살라맨더의 잇기 — 고른 것은 그 기술이 끝나거나 이을 때 그대로 쓴다: pick은 다시 쓰기의 때를 적으므로 한 번만 부른다)
+function Hand:peek(now: number): string?
+	if self.peeked == nil then
+		self.peeked = self:pick(now)
+	end
+	return self.peeked
 end
 -- 한 걸음: 하던 것을 잇거나, 끝났으면 다음 것을 시작한다
 function Hand:step(m, room, now: number)
@@ -670,6 +704,11 @@ function Hand:step(m, room, now: number)
 			else
 				self.act = nil
 			end
+		elseif not RAID_NOCUT and h.class == "salamander" and not Kitset.skill(act.id).segs[sk.i + 1] and Caster.hitsOut(sk.s, sk.i, sk.t) and Kit.chainPair(h, act.id, self:peek(now)) then
+			-- 살라맨더의 잇기(2026-11-30 — 화면 boot.luau chainCut과 같은 셈 · 서버가 받아 주는 EARLY는 쓰지 않는다): 마지막 구간의 타가 모두 나갔고 다음에 쓸 것이 다른 연환 기술이면
+			--  거두는 동작을 건너뛰고 바로 넘어간다(LUNE_RAID_NOCUT=1이면 잇지 않는다 — 잇기의 몫을 따로 잴 때)
+			self.act = nil
+			self.cuts = (self.cuts or 0) + 1
 		else
 			local seg = sk.s
 			act.charge = if seg.charge then sk.i else nil
@@ -707,7 +746,8 @@ function Hand:step(m, room, now: number)
 	if self:swap(now) then
 		return
 	end
-	local id = self:pick(now)
+	local id = self.peeked or self:pick(now)
+	self.peeked = nil
 	if not id then
 		return
 	end

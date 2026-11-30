@@ -139,6 +139,15 @@ local function runKit(a, fn, id: string?)
 	end
 end
 
+-- 용권(살라맨더의 강화판 — 2026-11-30 연환): 그 판의 첫 타의 장에서 한 번, 묶음의 enhStrike(주먹에서 뛰쳐나가는 불의 용)를 낸다.
+--  공방은 첫 타가 「맞는」 순간이지만 화면은 맞았는지를 모른다 — 첫 타의 장에서 낸다(제가 정한 것)
+local function enhStrike(a)
+	if a.g.s.enh and not a.enhStruck and a.kit and a.kit.enhStrike then
+		a.enhStruck = true
+		a.kit.enhStrike(a.g)
+	end
+end
+
 -- ---------- 사람 ----------
 local function makeG(self, a)
 	-- art = Aseprite로 그린 그림(점 자료) · authority = 판정을 정하는 쪽인가(화면은 아니다 — 서버가 정한 값을 받아 그린다)
@@ -562,6 +571,7 @@ function Cast:start(a, id: string, seg: number, lv: number?, hot: boolean?)
 				if not prev.fired[e[1]] then
 					prev.fired[e[1]] = true
 					runKit(a, e[2], def.id)
+					enhStrike(a)
 				end
 			end
 		end
@@ -576,6 +586,7 @@ function Cast:start(a, id: string, seg: number, lv: number?, hot: boolean?)
 	-- 살라맨더의 강화판(2026-11-04): 그 판의 첫 구간에서 정한다 — 묶음은 g.s.enh를 보고 그 기술의 더 큰 모습으로 그리고 · empower = 열기를 모두 쓰는 그림
 	if seg == 1 and a.kit and a.kit.empower then
 		a.g.s.enh = hot == true
+		a.enhStruck = false -- (용권의 용 — 그 판의 첫 타의 장에서 한 번: 아래 enhStrike)
 		if hot then
 			a.kit.empower(a.g)
 		end
@@ -950,6 +961,7 @@ function Cast:update(dt: number)
 				if f >= e[1] and not sk.fired[e[1]] then
 					sk.fired[e[1]] = true
 					runKit(a, e[2], sk.def.id)
+					enhStrike(a)
 				end
 			end
 			if s.every then

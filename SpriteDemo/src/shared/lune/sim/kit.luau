@@ -400,12 +400,41 @@ function Kit.chargeAt(h, level: number, skillId: string): (number, number)
 	return Kit.chargeMul(h, level, firstTime(skillId), per), level * (core.reach or 0)
 end
 
+-- ---------- 살라맨더의 연환(2026-11-29 사용자 "연계콤보 좋다" · 2026-11-30 "서로다른스킬로 쌓아서 터지는 콤보형" — 공방 design/combat.js KIT1.salamander.core.chain) ----------
+-- 연환에 드는 기술인가(chain.ids — 공격 기술 열)
+local CHAIN_ID = {}
+for _, id in KIT.salamander.core.chain.ids do
+	CHAIN_ID[id] = true
+end
+-- 연환의 단(0 ~ 5 — 열기 step마다 한 단). 살라맨더가 아니면 0
+function Kit.chainSteps(h): number
+	if h.class ~= "salamander" or not h.kit or Kit.level(h, "core") < 1 then -- (열기를 배운 사람만 — Kit.gainHeat와 같다)
+		return 0
+	end
+	local core = KIT.salamander.core
+	return math.floor(math.min(core.max, h.kit.heat or 0) / core.chain.step)
+end
+-- 연환의 데미지 배수: 단마다 +chain.dmg x 열기의 세기(스킬 레벨 — 마스터면 단마다 3% · 다섯 단 +15% · 스킬 창의 글과 같은 셈) — 피해의 셈(sim/passives.luau Passives.atk)이 곱한다
+function Kit.chainMul(h): number
+	return if h.class == "salamander" then 1 + Kit.chainSteps(h) * KIT.salamander.core.chain.dmg * Kit.scale(h, "core") else 1
+end
+-- 잇기: 그 사람이 from을 쓰다가 to로 넘어갈 수 있는 짝인가(둘 다 연환의 기술이고 서로 다르다 · 열기를 배운 살라맨더) — 타가 모두 나갔는지는 부르는 쪽이 본다(sim/caster.luau Caster.hitsOut)
+function Kit.chainPair(h, from: any, to: any): boolean
+	return h.class == "salamander" and from ~= to and CHAIN_ID[from] == true and CHAIN_ID[to] == true and Kit.level(h, "core") >= 1
+end
+
 -- ---------- 맞혔을 때 · 쓰러뜨렸을 때(방이 부른다) ----------
--- 주먹이 맞았다: 열기가 오른다(살라맨더). 맞힌 뒤에 달아올라 있는지를 돌려준다.
---  cast = 그 판(2026-11-04 사용자 "게이지도 3타정도 치면 4번째 공격이 강화공격으로"): 한 판에 한 번만 오른다 — 세 판이면 가득(gain 34 · 차수 배수는 뺐다). 없으면(시험 · 놓인 것) 부를 때마다
-function Kit.gainHeat(h, cast): boolean
+-- 주먹이 맞았다(살라맨더): 이음이 이어지고(끊기는 때를 다시 센다), 「직전에 센 기술과 다른」 연환 기술이면 열기가 한 단(gain 20 · 끓는 피 +30%) 오른다. 맞힌 뒤에 달아올라 있는지를 돌려준다.
+--  cast = 그 판(한 판에 한 번만 센다) · id = 그 기술 · enh = 용권(강화판)의 타인가 — 용권의 타는 채우지 않는다(이음만 잇는다 · 용권은 Kit.empower가 새 이음의 첫 기술로 적는다).
+--  id가 없으면(놓인 것 · 따라붙는 것) 이음만 잇는다. 같은 기술을 거듭 맞히면 오르지 않는다(그 전 2026-11-04: 아무 기술이나 한 판에 +34 · 세 판이면 가득)
+function Kit.gainHeat(h, cast, id: any, enh: boolean?): boolean
 	if h.class ~= "salamander" or Kit.level(h, "core") < 1 then
 		return false
+	end
+	local core, k = KIT.salamander.core, h.kit
+	k.heatT = 0 -- 맞혔다: 이음은 이어진다
+	if enh or not CHAIN_ID[id] then
+		return Kit.hot(h)
 	end
 	if cast then
 		if cast.heated then
@@ -413,10 +442,12 @@ function Kit.gainHeat(h, cast): boolean
 		end
 		cast.heated = true
 	end
-	local core, k = KIT.salamander.core, h.kit
-	local fx, s = pass(h, "sl_heat2") -- 끓는 피: 더 빨리 오른다
+	if k.chainLast == id then
+		return Kit.hot(h) -- 직전에 센 기술과 같다: 오르지 않는다
+	end
+	k.chainLast = id
+	local fx, s = pass(h, "sl_heat2") -- 끓는 피: 더 빨리 오른다(네 번이면 가득)
 	k.heat = math.min(core.max, k.heat + core.gain * (1 + (if fx then fx.gain * s else 0)))
-	k.heatT = 0
 	return Kit.hot(h)
 end
 
@@ -511,7 +542,8 @@ end
 --  열기가 모두 소모되면서 원래스킬이아니라 더 강력한 스킬이 나가는거라고") — 수치는 공방 combat.js의 KIT1.salamander.core.enh · 패시브 폭열 · 용광로 심장 · 백열(PASSIVE의 enh · enhAfter) ----------
 -- 그 판(첫 구간)을 강화판으로 쓰는가: 열기가 가득(폭주면 늘) 찬 채 쓴 사냥기 · 보스기면 열기를 모두 쓰고(용광로 심장이면 enhAfter에서 다시 · 폭주는 그대로) 그 판의 모든 타에 곱할 배수를 돌려준다
 --  (1 + enh.x[차수] x 열기의 세기 + 패시브의 enh — 아니면 nil). want = 화면이 그 판을 강화판으로 그렸는가: false면 강화하지 않고 열기는 그대로 남는다 · nil이면 서버가 혼자 정한다(시퀀스 · 잴 때)
-function Kit.empower(h, kind: string?, want: boolean?): number?
+--  id = 그 기술(2026-11-30 연환: 용권은 그 자신이 새 이음의 첫 기술 — 바로 뒤에 같은 기술을 맞혀도 단이 오르지 않는다)
+function Kit.empower(h, kind: string?, want: boolean?, id: any): number?
 	if h.class == "mooni" then
 		-- 월광 일격(달의 위상 — 위 Kit.phaseHit): 달이 다 찬 채(need - 1칸) 쓴 대검 기술. 달은 여기서 비우지 않는다(맞았을 때 비운다). 「가호」의 기술 · 장치를 배우기 전은 아니다
 		local core = KIT.mooni.core
@@ -550,6 +582,7 @@ function Kit.empower(h, kind: string?, want: boolean?): number?
 	if not over then
 		k.heat, k.heatT = math.min(core.max, after), 0
 	end
+	k.chainLast = id
 	return 1 + core.enh.x[math.clamp(h.job or 1, 1, #core.enh.x)] * Kit.scale(h, "core") + more
 end
 
@@ -566,18 +599,13 @@ function Kit.tick(h, dt: number): (boolean, number)
 				k.heat, changed = core.max, true
 			end
 			k.heatT = 0
-		elseif k.heat > 0 then
+		elseif k.heat > 0 or k.chainLast ~= nil or k.hotOn then
+			-- 연환이 끊긴다(2026-11-30): cool초(3 · 끓는 피면 그 slow만큼 더 — 4.2초) 동안 아무것도 맞히지 못하면 한꺼번에 0단 · 달아오름도 꺼진다(그 전: 6초 뒤부터 초마다 15씩 식었다)
 			k.heatT += dt
-			if k.heatT > core.cool then
-				local before = k.heat
-				local fx, s = pass(h, "sl_heat2") -- 끓는 피: 천천히 식는다
-				local wasHot = Kit.hot(h)
-				k.heat = math.max(0, k.heat - core.decay * (1 - (if fx then fx.slow * s else 0)) * math.min(dt, k.heatT - core.cool)) -- cool초를 넘긴 만큼만 식는다
-				if k.heat < Kit.hotAt(h) then
-					k.hotOn = false -- 식어서 기준 아래로: 달아오름이 꺼진다(강화판으로 열기를 쓴 것으로는 꺼지지 않는다)
-				end
-				-- 화면의 숫자(5 단위) · 달아오름이 바뀔 때만 알린다
-				changed = math.floor(before / 5) ~= math.floor(k.heat / 5) or wasHot ~= Kit.hot(h)
+			local fx, s = pass(h, "sl_heat2")
+			if k.heatT > core.cool * (1 + (if fx then fx.slow * s else 0)) then
+				changed = k.heat > 0 or k.hotOn == true
+				k.heat, k.chainLast, k.hotOn = 0, nil, false
 			end
 		end
 		-- 뜨거운 피: 초마다 최대 체력의 regen%

@@ -1403,3 +1403,48 @@ do -- 살라맨더 리마스터의 그림(2026-11-30): 모든 기술 · 몸을 �
 		eq(w.byColor[0x393e46] or 0, 0, "연환 칸: 열기를 배우지 않았으면 그리지 않는다")
 	end
 end
+
+-- ---- 잇기(살라맨더의 연환 — 2026-11-30 사용자 "서로다른스킬로 쌓아서 터지는 콤보형" · 공방 kits/salamander.js의 cancel): 기술의 타가 모두 나간 뒤 다른 연환 기술을 누르면 거두는 동작을 건너뛴다 ----
+do
+	local h = hero("salamander", { sl_heat = 10, sl_slam = 20, sl_blast = 20, sl_beam = 30 })
+	local _, _, c, tick = dry(h, 14)
+	expect(c:begin(h, "sl_blast", 1, nil), "작열권을 쓴다")
+	local a = c.actors[h]
+	eq(Caster.hitsOut(a.skill.s, a.skill.i, a.skill.t), false, "타가 나가기 전이다")
+	eq(c:canCut(h, "sl_beam"), false, "타가 나가기 전에는 잇지 못한다")
+	eq(c:begin(h, "sl_beam", 1, nil), false, "타가 나가기 전: 다른 기술을 받지 않는다")
+	local guard = 0
+	while a.skill and a.skill.id == "sl_blast" and not Caster.hitsOut(a.skill.s, a.skill.i, a.skill.t) and guard < 3 do
+		tick()
+		guard += SUB
+	end
+	expect(a.skill ~= nil and a.skill.id == "sl_blast" and c:busy(h), "타가 다 나갔고 아직 거두는 동작 중이다(다른 직업이면 못 쓴다)")
+	local used = a.skill.t
+	expect(used < Caster.profile("sl_blast", 0).time * 0.6, ("작열권의 타는 동작의 앞쪽에서 나간다(%.2f초)"):format(used))
+	eq(c:canCut(h, "sl_blast"), false, "같은 기술로는 잇지 못한다")
+	eq(c:canCut(h, "sl_rush"), false, "연환에 들지 않는 기술(이동기)로는 잇지 못한다")
+	expect(c:canCut(h, "sl_beam"), "다른 연환 기술로는 잇는다")
+	eq(c:begin(h, "sl_blast", 1, nil), false, "같은 기술은 받지 않는다(거두는 동작이 끝나야)")
+	expect(c:begin(h, "sl_beam", 1, nil), "거두는 동작을 건너뛰고 화염 광선으로 넘어간다")
+	eq(a.skill.id, "sl_beam", "지금 쓰는 것은 화염 광선")
+	eq(#c.errors, 0, "오류 없이 돈다(잇기)")
+	-- 열기를 배우지 않았으면 잇지 못한다 · 다른 직업은 잇기가 없다
+	local h2 = hero("salamander", { sl_blast = 20, sl_beam = 30 })
+	local _, _, c2, tick2 = dry(h2, 14)
+	expect(c2:begin(h2, "sl_blast", 1, nil), "작열권(열기를 배우지 않은 사람)")
+	for _ = 1, 30 do
+		tick2()
+	end
+	expect(c2:busy(h2) and not c2:canCut(h2, "sl_beam"), "열기를 배우지 않았으면 잇지 못한다")
+	local h3 = hero("riven", { rv_kill = 20 })
+	local _, _, c3 = dry(h3, 14)
+	expect(c3:begin(h3, "rv_kill", 1, nil) and not c3:canCut(h3, "rv_kill"), "다른 직업은 잇기가 없다")
+	-- 구간의 타가 나간 때(Caster.hitsOut): 타가 있는 구간 = 마지막 타의 장 · 누르고 있는 구간 = 가장 짧은 시간 · 타가 없는 구간 = 첫 구간이 아닐 때
+	eq(Caster.hitsOut({ evs = { { 6 } }, fps = 20 }, 1, 0.29), false, "마지막 타의 장 전")
+	eq(Caster.hitsOut({ evs = { { 6 } }, fps = 20 }, 1, 0.31), true, "마지막 타의 장 뒤")
+	eq(Caster.hitsOut({ evs = { { 6 } }, fps = 20 }, 1, 0.2, 0.15), true, "서버는 화면의 시계가 앞선 몫(0.15초)을 봐준다")
+	eq(Caster.hitsOut({ evs = {}, hold = true, min = 0.4 }, 1, 0.3), false, "누르고 있는 구간: 가장 짧은 시간 전")
+	eq(Caster.hitsOut({ evs = {}, hold = true, min = 0.4 }, 1, 0.4), true, "누르고 있는 구간: 가장 짧은 시간 뒤")
+	eq(Caster.hitsOut({ evs = {} }, 1, 5), false, "타가 없는 첫 구간은 잇지 못한다")
+	eq(Caster.hitsOut({ evs = {} }, 2, 0), true, "타가 없는 뒤 구간(거두는 동작)은 바로 잇는다")
+end
