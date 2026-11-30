@@ -50,10 +50,15 @@ local function mine(room, h)
 	return out
 end
 -- dt초 동안 돌리며 소환수의 타를 모은다: { [스킬] = { n = 타수, mobs = { [졸개 id] = 타수 }, dmg = 합 } }
-local function run(room, h, secs: number)
+local function run(room, h, secs: number, pin: { [number]: number }?)
 	local got = {}
 	for _ = 1, math.floor(secs / SUB) do
 		h.invuln = 5
+		if pin then -- (그 졸개들을 제자리에 세워 둔다 — 걸어 다니면 그림의 네모에 드나든다)
+			for i, x in pin do
+				room.mobs[i].x, room.mobs[i].y, room.mobs[i].state = x, Y, "idle"
+			end
+		end
 		for _, e in room:step({ h }, SUB) do
 			if e.type == "kit" and e.result then
 				for _, hit in e.result.hits do
@@ -167,36 +172,35 @@ end
 do
 	-- 눈: 한 적만(곁에 다른 적이 있어도)
 	local room, h = arena({ rp_soul = 10, rp_form = 10 })
-	room.mobs[1].x, room.mobs[2].x = X + 200, X + 210
 	room:place(h, "rp_form", 1, { hits = {}, kills = {} })
-	local got = run(room, h, 14).rp_form
+	local got = run(room, h, 14, { X + 200, X + 260 }).rp_form -- (둘째 적은 탄의 그림 밖)
 	expect(got ~= nil and got.n >= 5, "두건 쓴 눈이 스스로 찾아가 친다(14초에 다섯 번 넘게 — " .. tostring(got and got.n) .. ")")
 	local kinds = 0
 	for _ in got.mobs do
 		kinds += 1
 	end
-	eq(kinds, 1, "눈빛 탄은 맡은 한 적만")
-	expect(got.n <= math.ceil(14 / COMBAT.placed.rp_form.every) + 1, "치는 사이는 every보다 잦지 않다")
+	eq(kinds, 1, "눈빛 탄: 탄의 그림(33 x 15도트) 밖의 적은 맞지 않는다")
+	expect(got.main <= math.ceil(14 / COMBAT.placed.rp_form.every) + 1, "치는 사이는 every보다 잦지 않다")
 	-- 까마귀: 줄 위의 적 셋을 한 번에
 	local room2, h2 = arena({ rp_soul = 10, rp_wisp2 = 10 })
-	for i = 1, 3 do
-		room2.mobs[i].x = X + 200 + i * 40
-	end
 	room2:place(h2, "rp_wisp2", 1, { hits = {}, kills = {} })
-	local g2 = run(room2, h2, 10).rp_wisp2
+	local g2 = run(room2, h2, 10, { X + 240, X + 280, X + 320 }).rp_wisp2
 	expect(g2 ~= nil and g2.n > g2.main and g2.main >= 3, "관통 찌르기: 한 번에 줄 위의 여러 적(타 " .. tostring(g2 and g2.n) .. " · 번 " .. tostring(g2 and g2.main) .. ")")
 	-- 군주: 둘레 wide 안의 적 둘 · 밖의 적은 맞지 않는다
 	local room3, h3 = arena({ rp_soul = 10, rp_ghost2 = 10 })
-	room3.mobs[1].x, room3.mobs[2].x = X + 200, X + 200 + COMBAT.placed.rp_ghost2.wide - 10
+	local half = COMBAT.placed.rp_ghost2.fxW / 2
 	room3:place(h3, "rp_ghost2", 1, { hits = {}, kills = {} })
-	local g3 = run(room3, h3, 12).rp_ghost2
-	expect(g3 ~= nil and (g3.mobs[room3.mobs[1].id] or 0) >= 2 and (g3.mobs[room3.mobs[2].id] or 0) >= 2, "달빛 기둥: 둘레의 두 적이 함께 맞는다")
+	local g3 = run(room3, h3, 12, { X + 200, X + 200 + half - 10, X + 200 + half + 40 }).rp_ghost2 -- (둘째 = 기둥 그림의 반 폭 안 · 셋째 = 그림 밖)
+	expect(g3 ~= nil and (g3.mobs[room3.mobs[1].id] or 0) >= 2 and (g3.mobs[room3.mobs[2].id] or 0) >= 2, "달빛 기둥: 그림의 네모 안의 두 적이 함께 맞는다")
+	expect((g3.mobs[room3.mobs[3].id] or 0) == 0 or mine(room3, h3).rp_ghost2.tg == room3.mobs[3], "그림 밖의 적은 맞지 않는다(그 적을 맡은 때가 아니면)")
 	-- 기사: 앞 reach 안의 적
 	local room4, h4 = arena({ rp_soul = 10, rp_ghost = 10 })
-	room4.mobs[1].x = X + 200
 	room4:place(h4, "rp_ghost", 1, { hits = {}, kills = {} })
-	local g4 = run(room4, h4, 16).rp_ghost
+	local g4 = run(room4, h4, 16, { X + 200, X + 215 }).rp_ghost -- (둘 다 십자 그림의 네모 안)
 	expect(g4 ~= nil and g4.n >= 4, "망령 기사가 스스로 찾아가 벤다")
+	expect((g4.mobs[room4.mobs[1].id] or 0) >= 2 and (g4.mobs[room4.mobs[2].id] or 0) >= 2, "십자 베기: 그림의 네모 안의 두 적이 함께 맞는다(1인 판정이 아니다)")
+	local K = COMBAT.placed.rp_ghost
+	expect(math.abs(K.fxW * K.fxScale - 87 * 0.75) < 1e-6, "십자 베기의 크기 = 그림 87도트의 0.75배(2026-12-01 0.5 → 0.75)")
 end
 
 -- ⑥ 군주의 호령: 망령 군주가 나와 있는 동안 다른 소환수가 더 자주 친다 · 소환수의 데미지 = 망령 지배 + 망령 숙련
@@ -274,4 +278,15 @@ do
 	expect(math.abs(Passives.atk(h) / base - (1 + per)) < 1e-6, "소환수 하나: +3%")
 	summonAll(room, h)
 	expect(math.abs(Passives.atk(h) / base - (1 + per * 4 + COMBAT.passive.rp_awaken.fx.allSum)) < 1e-6, "넷: +12% + 군단 각성 +10%")
+end
+
+-- ⑩ 소환 스킬 넷은 스킬 시퀀스에 다 들어간다(2026-12-01 사용자 "소환수 소환은 시퀀스에 다 들어가야하고" — sim/sequence.luau: 배운 「바로 놓이는 설치 · 소환」)
+do
+	local Seq = req("ReplicatedStorage/shared/lune/sim/sequence")
+	local _, h = arena(ALL)
+	local cands = Seq.candidates(h, "skill")
+	for _, id in SUMS do
+		expect(Seq.can(h, "skill", id) and table.find(cands, id) ~= nil, id .. ": 스킬 시퀀스에 넣을 수 있다")
+	end
+	expect(Seq.SIZE.skill >= 4, "한 시퀀스에 넷이 다 들어간다")
 end

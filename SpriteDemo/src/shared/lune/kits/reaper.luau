@@ -653,7 +653,7 @@ local function sumStrike(g, m, o)
 	elseif S.atk == "dive" then -- 관통 찌르기: 190점의 곧은 줄 · 그 줄을 따라 지나간다
 		playOf(g, S.fx, S.fxN, S.fxFps, p.x, m.y - 12, face)
 		p.dashV, p.dashT = face * S.line / S.dash, S.dash
-	elseif S.atk == "slash" then -- 십자 베기(0.5배 — 십자의 가운데가 그 적에 온다 · 2026-12-01 사용자 "기사 이펙트 십자 로 바꾸자" — 그 전: 초승달 베기)
+	elseif S.atk == "slash" then -- 십자 베기(fxScale배 — 0.5 → 0.75: 2026-12-01 사용자 "십자베기 크기 좀더 커야" · 십자의 가운데가 그 적에 온다 · 판정 = 이 그림의 네모: 서버 sim/room.luau · 2026-12-01 사용자 "기사 이펙트 십자 로 바꾸자" — 그 전: 초승달 베기)
 		playOf(g, S.fx, S.fxN, S.fxFps, p.x + face * 2, m.y - 12, face, S.fxScale)
 	else -- 달빛 기둥(리퍼의 색 · 그 적의 발밑에서 선다 — 2026-12-01 사용자 "군주 … 달빛기둥 vfx 를 리퍼색으로" · 그 전: 쌍고리 파동)
 		playOf(g, S.fx, S.fxN, S.fxFps, m.x, m.y, 1)

@@ -2209,29 +2209,22 @@ function Room:stepPlaced(heroes, dt: number, events)
 			if self.time >= p.next and (p.dashT or 0) <= 0 and m and alive(m) and math.abs(m.x - p.x) <= def.range and math.abs(m.y - p.y) <= 30 then
 				p.next = self.time + def.every / (Buffs.haste(hero) * Kit.sumHaste(hero, p.skill))
 				local face = if m.x >= p.x then 1 else -1
-				local targets = {}
-				if def.atk == "shot" then
-					targets[1] = m
-				else
-					for _, mob in self.mobs do
-						if alive(mob) then
-							local dx, dy = (mob.x - p.x) * face, math.abs(mob.y - m.y)
-							if def.atk == "dive" then
-								if dx >= -6 and dx <= def.line and dy <= 24 then
-									table.insert(targets, mob)
-								end
-							elseif def.atk == "slash" then
-								if dx >= -8 and dx <= def.reach and dy <= 30 then
-									table.insert(targets, mob)
-								end
-							elseif math.abs(mob.x - m.x) <= def.wide and dy <= 40 then
-								table.insert(targets, mob)
-							end
-						end
+				-- 판정 = 그 공격의 그림이 화면에 놓이는 네모 그대로(2026-12-01 사용자 "크기랑 보이는 이펙트범위랑 똑같아야해" — 공방 combat.js PLACED의 fxW · fxH · fxOx · fxOy · fxScale):
+				--  그림을 놓는 자리 = shot 그 적의 가슴 · dive 소환수의 자리(그 적의 가슴 높이) · slash 소환수의 2도트 앞(그 적의 가슴 높이) · pillar 그 적의 발밑. 적은 가슴(발 위 12도트)이 그 네모 안이면 맞는다
+				local sc = def.fxScale or 1
+				local ax = if def.atk == "shot" or def.atk == "pillar" then m.x else p.x + (if def.atk == "slash" then face * 2 else 0)
+				local ay = if def.atk == "pillar" then m.y else m.y - 12
+				local xa, xb = ax - face * def.fxOx * sc, ax + face * (def.fxW - def.fxOx) * sc
+				local lo, hi = math.min(xa, xb) - 6, math.max(xa, xb) + 6
+				local top, bottom = ay - def.fxOy * sc - 6, ay + (def.fxH - def.fxOy) * sc + 6
+				local targets = { m }
+				for _, mob in self.mobs do
+					if mob ~= m and alive(mob) and mob.x >= lo and mob.x <= hi and mob.y - 12 >= top and mob.y - 12 <= bottom then
+						table.insert(targets, mob)
 					end
-					if def.atk == "dive" then
-						p.dashV, p.dashT = face * def.line / def.dash, def.dash -- 그 줄을 따라 꿰뚫고 지나간다
-					end
+				end
+				if def.atk == "dive" then
+					p.dashV, p.dashT = face * def.line / def.dash, def.dash -- 그 줄을 따라 꿰뚫고 지나간다
 				end
 				local base = power * def.mul * def.every * p.pow * fit * Kit.sumDmg(hero)
 				local focus = if Kit.firing(hero) then Kit.focus(hero) else 1
