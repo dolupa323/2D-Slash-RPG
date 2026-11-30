@@ -1639,6 +1639,11 @@
                          pixelfx = rq_spirit(fire/spirit-flame — 혼불) · rq_claw(melee/claw-swipe — 할퀴는 세 줄)
                          보기판: C:\YJS\Roblox\dino-workshopssetpack\lune\dev\REAPER_FX_NEW_1201.png. 제 눈에 약한 것: rq_soulfire는 검게 나오지 않고 분홍 불이 됐다 · rq_shroud는 거의 움직이지 않는다.
                          이미 있는 것의 후보 판(REAPER_FX_CANDIDATES_1201.png)과 함께 사용자가 고른다 — 고른 것만 공방 키트에 넣는다.
+                  · **재료를 정함(2026-12-01)** 말씀: "일단 햘퀴는 세줄, 낫자국은 빠져 그리고 혼불은 검은색이 진하게 만들고 vfx중에 유성낙하 색바꿔서 써도된다 수축폭발도 색바꿔서 써도되고, 칼바람 회오리도 색바꿔서 써도되고, 그람자촉수, 움켜쥐는손도 써도되고색바꿔서 , 새로 만든건 뭔데?"
+                      뺌: rq_claw · rq_scythe(모음에서도 지움). 혼불 rq_spirit = 칠흑이 진하게(속만 분홍).
+                      색만 리퍼의 색으로 바꾼 것(모음의 원본은 그대로 — 새 이름): rq_meteor(cx_meteor 유성 낙하) · rq_implode(cz_implode 수축 폭발) · rq_tornado(cy_tornado 칼바람 회오리) · rq_tendrils(pf_tendrils 그림자 촉수) · rq_hands(pf_hands 움켜쥐는 손).
+                      「새로 만든 것」의 답: 꼴부터 새로 그린 것은 Codixel의 rq_behead(내려긋는 세 줄) · rq_shroud(누더기 자락) 둘(뺀 rq_scythe까지 셋)뿐 — rq_soulfire · rq_soulswirl(Pixelbolt 프리셋) · rq_spirit(pixelfx 카탈로그)은 있는 것의 색을 바꾼 것이다.
+                      보기판: C:\YJS\Roblox\dino-workshopssetpack\lune\dev\REAPER_FX_SET_1201.png(열 개). 어느 기술에 무엇을 쓸지는 사용자의 답을 받아 정한다 — 아직 공방 키트에 넣지 않았다.
                   · 원본: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\reaper_before_1130\ (reaper.js.txt · build_lune_pfx.py.txt · pfxchars.json.txt)
           ● S555 **살라맨더 리마스터(S552 + S554)를 게임에 — 2026-11-30 · 1단계(모습 + 기술 꼴) · 2단계(연환 · 잇기 · 용권) 끝 · 커밋 · 퍼블리시해야 적용된다 · Play 안 함** — 사용자 "이제 게임에옮기자"
                   · 2단계 — 연환(사용자 "서로다른스킬로 쌓아서 터지는 콤보형"): 서버 sim/kit.luau — Kit.gainHeat(그 판 · 그 기술 · 용권인가): 「직전에 센 기술(h.kit.chainLast)과 다른」 연환 기술(core.chain.ids 열)을
