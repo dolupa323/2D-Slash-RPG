@@ -1631,6 +1631,14 @@
                       B 참수의 위에서 아래로 긋는 자국 = cx_triple(Codixel 세 줄 참격) · pf_claw(pixelfx 할퀴기 세 줄) · pf_flurry(pixelfx 단검 난무) · cy_moonfall(Codixel 초승달 낙하) · cx_rising(Codixel 올려 베기) · pb_meteor(Pixelbolt 운석)
                       C 사신 기술의 낫 자국 = cy_reap(Codixel 큰 낫 휩쓸기) · cx_cross(Codixel 십자 베기) · cx_crescent(Codixel 초승달 베기) · pf_double_slash(pixelfx 두 번 베기) · pb_water_whip(Pixelbolt 물 채찍) · mx_wolf_fang(Codex + 2dimg2motion + Codixel 늑대 송곳니 참격)
                     (색은 모음에 든 그대로 — 고른 뒤 리퍼 색으로.) 사용자의 고름을 기다린다. 제가 찍은 임의의 이펙트(pfx_rp_*)는 공방 키트에 그대로 있고 게임 내보내기에서는 빠진다.
+                  · **고름 · 새 후보(2026-12-01)** 말씀: "망령은 두번째가 좋아 두건쓴 눈 그리고 vfx 를 만들어둔걸 가져다쓰는건 좋은데 새로 만들기도 해야지 리퍼 컨셉에 맞춰서".
+                      ① 망령 = 2번 「두건 쓴 눈」으로 정해짐(공방 키트 FAM.src = fx/reaper_eye/dots_rp_eye2.png · 0.6배) — 동작(둥실 · 깜빡임 · 자락의 나부낌)은 다음.
+                      ② 리퍼 컨셉의 새 이펙트 후보 일곱(검정 + 분홍 · 새 빌드 tools/build_lune_reaper_vfx.mjs → 모음 assetpack/lune/fx/gallery/rq_*.png — 게임에 싣지 않는다):
+                         Codixel = rq_behead(참수 — 위에서 아래로 긋는 가는 세 줄) · rq_scythe(낫 모양의 자국 — 곧은 자루 줄 + 끝에서 꺾이는 날) · rq_shroud(사신화 — 등 뒤의 누더기 자락 둘)
+                         Pixelbolt = rq_soulfire(프리셋 fire-spells의 buff를 리퍼의 색으로) · rq_soulswirl(프리셋 magic-swirl — 넋 소용돌이)
+                         pixelfx = rq_spirit(fire/spirit-flame — 혼불) · rq_claw(melee/claw-swipe — 할퀴는 세 줄)
+                         보기판: C:\YJS\Roblox\dino-workshopssetpack\lune\dev\REAPER_FX_NEW_1201.png. 제 눈에 약한 것: rq_soulfire는 검게 나오지 않고 분홍 불이 됐다 · rq_shroud는 거의 움직이지 않는다.
+                         이미 있는 것의 후보 판(REAPER_FX_CANDIDATES_1201.png)과 함께 사용자가 고른다 — 고른 것만 공방 키트에 넣는다.
                   · 원본: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\reaper_before_1130\ (reaper.js.txt · build_lune_pfx.py.txt · pfxchars.json.txt)
           ● S555 **살라맨더 리마스터(S552 + S554)를 게임에 — 2026-11-30 · 1단계(모습 + 기술 꼴) · 2단계(연환 · 잇기 · 용권) 끝 · 커밋 · 퍼블리시해야 적용된다 · Play 안 함** — 사용자 "이제 게임에옮기자"
                   · 2단계 — 연환(사용자 "서로다른스킬로 쌓아서 터지는 콤보형"): 서버 sim/kit.luau — Kit.gainHeat(그 판 · 그 기술 · 용권인가): 「직전에 센 기술(h.kit.chainLast)과 다른」 연환 기술(core.chain.ids 열)을
