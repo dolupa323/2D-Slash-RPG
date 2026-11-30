@@ -646,17 +646,17 @@ local function sumStrike(g, m, o)
 			end
 		end, draw = function(_ctx, q)
 			if g.spriteOf then
-				g.spriteOf(S.fx, "play", floor(q.t * 12) % 8, R(q.x), R(q.y), q.f)
+				g.spriteOf(S.fx, "play", floor(q.t * S.fxFps) % S.fxN, R(q.x), R(q.y), q.f)
 			end
 		end })
 		return
 	elseif S.atk == "dive" then -- 관통 찌르기: 190점의 곧은 줄 · 그 줄을 따라 지나간다
-		playOf(g, S.fx, 8, 14, p.x, m.y - 12, face)
+		playOf(g, S.fx, S.fxN, S.fxFps, p.x, m.y - 12, face)
 		p.dashV, p.dashT = face * S.line / S.dash, S.dash
-	elseif S.atk == "slash" then -- 초승달 베기(0.5배 — 기사의 키만 하다)
-		playOf(g, S.fx, 8, 14, p.x + face * 2, m.y, face, S.fxScale)
-	else -- 쌍고리 파동: 그 적을 가운데로
-		playOf(g, S.fx, 14, 12, m.x, m.y - 12, 1)
+	elseif S.atk == "slash" then -- 십자 베기(0.5배 — 십자의 가운데가 그 적에 온다 · 2026-12-01 사용자 "기사 이펙트 십자 로 바꾸자" — 그 전: 초승달 베기)
+		playOf(g, S.fx, S.fxN, S.fxFps, p.x + face * 2, m.y - 12, face, S.fxScale)
+	else -- 달빛 기둥(리퍼의 색 · 그 적의 발밑에서 선다 — 2026-12-01 사용자 "군주 … 달빛기둥 vfx 를 리퍼색으로" · 그 전: 쌍고리 파동)
+		playOf(g, S.fx, S.fxN, S.fxFps, m.x, m.y, 1)
 	end
 	if o.land then
 		o.land()

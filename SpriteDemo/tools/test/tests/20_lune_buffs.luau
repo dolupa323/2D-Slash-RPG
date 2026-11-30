@@ -386,10 +386,10 @@ do
 		eq(#room.placed, 1, "같은 소환은 하나만 둔다")
 		near(room.placed[1].x, h.x - h.dir * G.back, 0.01, "등 뒤에서 나온다")
 		a.x = h.x + 30
-		local hits = run(room, h, 3.4, function()
+		local hits = run(room, h, G.every * 2 + 0.2, function()
 			a.x, a.state = h.x + 30, "idle"
 		end)
-		eq(hits, 2, "3.4초에 두 번 친다(1.6초마다)")
+		eq(hits, 2, "every초의 두 배 남짓에 두 번 친다(every초마다 — 2026-12-01 1.6 → 2.6초)")
 		-- 주인에게서 먼 적(앞 130 — 그 전의 닿는 거리 70 밖)에게도 스스로 날아가 벤다
 		local p = room.placed[1]
 		p.x, p.y = h.x, h.y

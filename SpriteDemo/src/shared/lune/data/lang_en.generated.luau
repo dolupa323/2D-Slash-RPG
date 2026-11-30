@@ -7616,5 +7616,7 @@ return {
 		["망령 군주가 있는 동안 다른 소환수의 공격 속도 +#%"] = "Other summons Attack Speed +#% while the Wraith Lord is out",
 		["지목 — 집중"] = "Mark — Focus",
 		["지목 — 산개"] = "Mark — Spread",
+		["망령 기사를 #초 부린다. 스스로 멀리까지 적을 찾아가 대검으로 앞을 십자로 벤다."] = "Summons the Wraith Knight for #s. It seeks foes far and wide on its own and cuts a cross ahead with a greatsword.",
+		["망령 군주를 #초 부린다. 스스로 멀리까지 적을 찾아가 달빛 기둥을 내리꽂아 둘레를 친다."] = "Summons the Wraith Lord for #s. It seeks foes far and wide on its own and brings down a pillar of moonlight on the area.",
 	},
 }

@@ -3,7 +3,7 @@
 --  얘네가 플레이어 주변을떠도는게 아니라 훨씬 넓은영역을 커버하는거야 메이플스토리에 레테라는 직업과 같아" · "소환수 50퍼" · "그냥 게이지 자체를 없애자 그냥 소환하고 공격하고").
 --  보는 것(서버 sim/kit.luau · sim/room.luau · sim/passives.luau · 공방 design/combat.js PLACED · PASSIVE · KIT1.reaper):
 --  ① 게이지 · 사신화가 없다 ② 소환수 넷을 저마다 따로 부른다 · 지속(넋의 그릇) ③ 서로 다른 적을 맡아 흩어진다 ④ 「지목」을 켜 두면 리퍼가 마지막으로 친 적을 모두가 먼저
---  ⑤ 저마다의 공격(눈빛 탄 한 적 · 관통 줄 위 모두 · 초승달 앞 · 쌍고리 둘레) ⑥ 군주의 호령 ⑦ 주인이 쓰러져도 남는다(그동안은 치지 않는다) ⑧ 맵을 옮겨도 따라온다 ⑨ 망령의 맹세 · 군단 각성
+--  ⑤ 저마다의 공격(눈빛 탄 한 적 · 관통 줄 위 모두 · 십자 베기 앞 · 달빛 기둥 둘레) ⑥ 군주의 호령 ⑦ 주인이 쓰러져도 남는다(그동안은 치지 않는다) ⑧ 맵을 옮겨도 따라온다 ⑨ 망령의 맹세 · 군단 각성
 local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
 COMBAT.rules.critChance = 0
 local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
@@ -170,13 +170,13 @@ do
 	room.mobs[1].x, room.mobs[2].x = X + 200, X + 210
 	room:place(h, "rp_form", 1, { hits = {}, kills = {} })
 	local got = run(room, h, 14).rp_form
-	expect(got ~= nil and got.n >= 8, "두건 쓴 눈이 스스로 찾아가 친다(14초에 여덟 번 넘게 — " .. tostring(got and got.n) .. ")")
+	expect(got ~= nil and got.n >= 5, "두건 쓴 눈이 스스로 찾아가 친다(14초에 다섯 번 넘게 — " .. tostring(got and got.n) .. ")")
 	local kinds = 0
 	for _ in got.mobs do
 		kinds += 1
 	end
 	eq(kinds, 1, "눈빛 탄은 맡은 한 적만")
-	expect(got.n <= math.ceil(14 / COMBAT.placed.rp_form.every) + 1, "치는 사이는 every(1.15초)보다 잦지 않다")
+	expect(got.n <= math.ceil(14 / COMBAT.placed.rp_form.every) + 1, "치는 사이는 every보다 잦지 않다")
 	-- 까마귀: 줄 위의 적 셋을 한 번에
 	local room2, h2 = arena({ rp_soul = 10, rp_wisp2 = 10 })
 	for i = 1, 3 do
@@ -190,12 +190,12 @@ do
 	room3.mobs[1].x, room3.mobs[2].x = X + 200, X + 200 + COMBAT.placed.rp_ghost2.wide - 10
 	room3:place(h3, "rp_ghost2", 1, { hits = {}, kills = {} })
 	local g3 = run(room3, h3, 12).rp_ghost2
-	expect(g3 ~= nil and (g3.mobs[room3.mobs[1].id] or 0) >= 2 and (g3.mobs[room3.mobs[2].id] or 0) >= 2, "쌍고리 파동: 둘레의 두 적이 함께 맞는다")
+	expect(g3 ~= nil and (g3.mobs[room3.mobs[1].id] or 0) >= 2 and (g3.mobs[room3.mobs[2].id] or 0) >= 2, "달빛 기둥: 둘레의 두 적이 함께 맞는다")
 	-- 기사: 앞 reach 안의 적
 	local room4, h4 = arena({ rp_soul = 10, rp_ghost = 10 })
 	room4.mobs[1].x = X + 200
 	room4:place(h4, "rp_ghost", 1, { hits = {}, kills = {} })
-	local g4 = run(room4, h4, 12).rp_ghost
+	local g4 = run(room4, h4, 16).rp_ghost
 	expect(g4 ~= nil and g4.n >= 4, "망령 기사가 스스로 찾아가 벤다")
 end
 
