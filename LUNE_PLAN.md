@@ -1747,6 +1747,11 @@
                     ② 화염 광선: 위 · 아래 가장자리에서 뒤로 눕던 불꽃 혀(약 13점마다)와 앞 끝의 비스듬한 혀 둘을 뺐다 — 남은 것: 불색 네 겹 굵은 광선 · 일렁이는 가장자리 · 앞 끝의 곧은 불꽃 하나 · 불티.
                     확인: 시험 탭에서 눌러 찍음(염왕권 한 번 · 세 번 · 화염 광선 · 화산권이 그대로 나오는지) — 공방 dev/SALA_R13_1130.png · dev/sala_r13_gif/. 손맛 · 강화판 · 게임은 보지 못했다.
                     바꾸기 전: 공방 assetpack/lune/dev/sala_r11_before_1130/salamander_r12final.js.txt · luneTab_before_r13.js.txt.
+                  · 열넷째 판(같은 날 — 열셋째 판을 본 사용자: "조금더 찐하게 만들고 3타만 용이 깨무는걸로"):
+                    염왕권의 용 머리 옅기 45% → 65%(공방 kits/salamander.js KING.alpha) · 1타 · 2타 = 물지 않는 머리(새 그림 pfx_sl_headroar · 강화판 큰 머리 pfx_sl_headroar2 —
+                     lune/sl-fireheadburst의 nobite: 입을 벌린 채 튀어나왔다가 0.2초부터 식는다 · 무는 번쩍 · 불꽃 부채 없음) · 3타만 문다(작열권의 큰 머리 pfx_sl_headburst2). 판정 · 몫은 그대로. [65%는 제가 정한 것]
+                    확인: 시험 탭에서 1타를 눌러 찍음 · 2타 · 3타는 기술 표(?lunegrid=4&wide&at=0.85 ~ 1.4)로 봄(누르는 도구로는 3타까지 잇지 못했다) — 공방 dev/SALA_R14_KING_1130.png. 손맛 · 강화판 · 게임은 보지 못했다.
+                    바꾸기 전: 공방 assetpack/lune/dev/sala_r11_before_1130/salamander_r13final.js.txt · sl-fireheadburst_r13.js.txt.
                   · 남은 것(판정 뒤): 게임에 옮김 — 불색(직업 색 · 캐릭터 그림 14장) · 광선 · 불덩이 · 해일의 불꽃(키트 코드) · 염왕권 = 주먹마다 연한 용 머리 하나(effects.luau에 alpha) · 화산권 연타(판정 아홉 + 하나) · 파공권(이름 · 영문 · 금의 그물 조각 — 키트 코드: Fx.poly · 선) · 서버의 연환 · 잇기 → 시험 104로 DPS 다시 맞춤.
           ● S551 **살라맨더 DPS를 정해 주신 차례로 — 2026-11-29** — 공방 design/combat.js 두 수 + 내보낸 자료 · 커밋 · 퍼블리시해야 적용된다
                   · 말씀: "dps 각성기 넣고 순서가 리븐>=살라>리퍼=엑시온>무니 순이여야해".
