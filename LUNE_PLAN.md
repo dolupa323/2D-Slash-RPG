@@ -1588,7 +1588,7 @@
                          모양은 기술을 따른다: 참수 · 단죄 = 내리긋는 긴 자국(pfx_rp_mate2) · 그림자 흡혈 = 「회전 낫」(버려지는 2차 사냥기)을 던진다 · 그 밖 = 겹사선(pfx_rp_mate).
                          몫: 한 번 2.5 · 한 번 따라 벤 뒤 0.8초 쉼 → 쉬지 않고 따라 베면 초당 3.1 = 그 전(1.6초마다 5)과 같다 [제가 정한 것 · 균형은 사용자].
                       ③ 사신 기술의 낫 자국: 기술마다의 칠흑 초승달 둘 + 조각 → 리퍼가 바로 긋는 겹사선 「그림자 낫」(pfx_rp_mate). 사신화의 「맞힐 때마다 그림자 낫(15%)」 · 참수의 추가타는 그 전 그대로(수도 그림도).
-                    보기판: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\REAPER_SOUL_1130.png (사신화 둘 · 망령의 따라 베기 둘 — 공방 캡처). 1판의 키트는 reaper_before_1130eaper_mate_v1.js.txt · 보기판 REAPER_MATE_1130.png.
+                    보기판: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\REAPER_SOUL_1130.png (사신화 둘 · 망령의 따라 베기 둘 — 공방 캡처). 1판의 키트는 reaper_before_1130\reaper_mate_v1.js.txt · 보기판 REAPER_MATE_1130.png.
                     보지 못한 것: 참수 · 그림자 흡혈 때의 망령(내리긋기 · 회전 낫) · 밝은 맵에서의 검은 영혼 · 손맛. 게임은 바꾸지 않았다(망령의 박자는 서버 Room:roam — 판정 뒤에 옮긴다). 판정 전 그림 셋은 assetpack/lune/fx/pfx/pending.json으로 내보내기에서 막았다(tools/export_lune_game.mjs).
                   · **방향(같은 날 더 늦게)** 말씀: "난 약간 낫든 리퍼가 다른게임의 어둠+영혼수확 마법사 포지션이였으면하거든 제자리에서 멋진스킬로 화력을뿜는".
                     제 읽기(말씀이 아니다): 낫은 지팡이처럼 든다 · 근접 기술(이중 낫질 · 낫 걸기 · 급습 · 참수)을 제자리 시전으로 · 시전 자세 = skill(뜬 채 낫을 치켜든다) · 사거리를 늘리는 대신 쓰는 동안 제자리 · 넋이 낫으로 빨려 드는 것이 보이게.
@@ -1596,7 +1596,7 @@
                     본 것: 메이플 루미너스 소개 영상(유튜브 TeOD2KXeRTo — 37장): 어둠 상태의 주력기는 제자리에서 앞쪽 넓은 자리에 검보라 덩어리를 터뜨린다 · 한 대상기는 대상 자리에 기둥이 솟는다 · 설치기는 한 자리를 계속 친다.
                     **첫 본보기 — 참수(공방만)**: 그 전 = 앞으로 낫을 세 번 내리긋는 근접 3연격. 이제 = 제자리에서 낫을 치켜들고 앞쪽 적들의 머리 위에 칠흑의 낫날(줄무늬 쐐기 · 비스듬한 날 끝만 진분홍) 셋을 차례로 떨어뜨린다
                       (새 이펙트 pixelfx lune/rp-guillotine → pfx_rp_guillotine · 셋째 큰 것 pfx_rp_guillotine2 — 0.07초에 떨어져 꽂히고 · 곧은 금 · 위에서부터 스러지며 조각 · 넋 둘이 솟는다). 꽂히는 자리 = 앞 36 · 118 · 76점(판정 앞 160 안).
-                      때 · 몫 · 판정은 그대로(0.21 · 0.43 · 0.64초에 8씩 · 사신화 중 추가타 8). 보기판: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\REAPER_CASTER_BEHEAD_1130.png. 그 전 키트 = reaper_before_1130eaper_soul_v2.js.txt.
+                      때 · 몫 · 판정은 그대로(0.21 · 0.43 · 0.64초에 8씩 · 사신화 중 추가타 8). 보기판: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\REAPER_CASTER_BEHEAD_1130.png. 그 전 키트 = reaper_before_1130\reaper_soul_v2.js.txt.
                       판정을 받으면 이중 낫질 · 낫 걸기 · 급습을 같은 말투로 바꾼다. 보지 못한 것: 손맛 · 사신화 중의 모습 · 망령이 참수를 따라 내리긋는 모습.
                   · **바로잡음(같은 날 맨 끝)** 말씀: "아니 지금 방향성이 잘못됬어 메이플로치면 다크나이트란 직업에 가까워" — 위 「마법사형」(하늘에서 낫날을 떨어뜨리는 참수)은 제가 잘못 읽은 것이다.
                     참수를 그 전(앞으로 세 번 내리긋는 3연격 · 납작한 초승달)으로 되돌렸다(공방 키트 = 2판 그대로 — reaper_soul_v2.js.txt · 마법사형은 reaper_caster_v3.js.txt로 남김 · 떨어지는 낫날 그림 pfx_rp_guillotine은 쓰지 않는다).
@@ -1610,20 +1610,20 @@
                       ② 망령 소환 = 비홀더식: 스스로 떠돌지 않는다(11-01의 「자율적으로 돌아다니면서」를 이 말씀이 바꿨다) — 리퍼의 등 뒤 위(뒤 20 + 순번 x 13 · 위 16 + 순번 x 7)에 줄지어 떠서 따라온다 ·
                          리퍼의 낫 기술이 맞으면 그 적에게 날아가(잔상) 따라 벤 뒤 제자리로 돌아온다. 몫(한 번 2.5 · 0.8초 쉼)과 기술마다의 모양(내리긋기 · 회전 낫 · 겹사선)은 2판 그대로.
                       ③ 사신화의 검은 영혼 · 사신 기술의 겹사선은 2판 그대로.
-                    보기판: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\REAPER_DK_BEHEAD_1130.png (망령 둘을 부르고 참수 — 공방 캡처 여섯 장). 키트 = reaper_before_1130eaper_dk_v4.js.txt. 판정 전 그림 일곱(pending.json).
+                    보기판: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\REAPER_DK_BEHEAD_1130.png (망령 둘을 부르고 참수 — 공방 캡처 여섯 장). 키트 = reaper_before_1130\reaper_dk_v4.js.txt. 판정 전 그림 일곱(pending.json).
                     아직: 사신 강림(큰 사신이 나타나 베는 것으로) · 1 ~ 3차 기술의 검붉은 다듬기 · 게임에 옮기기(망령의 박자 · 자리는 서버 Room:roam). 보지 못한 것: 손맛 · 사신화 중의 참수 · 셋째 타의 큰 사신이 또렷한지(캡처에서 잘려 보였다).
                   · **5판(같은 날 · 공방만)** 말씀: "망령을 눈만있는 비홀더처럼 별개로 만들고, 셋이 따닥따닥 붙어있는게아니라 별개로 돌아야지 지금 계단식으로 다같이 서있으면어떡하자는거야 참수이펙트는 훨씬 얇게 위에서 아래로 사신화 이펙트는 가시같은거 없애고".
                       ① 망령 = 리퍼의 실루엣이 아닌 따로 된 것: 칠흑의 둥근 넋(자홍 테 · 꼬리 셋)에 분홍 눈 둘뿐(drawEye) · 줄지어 서지 않고 저마다 제 길(빠르기 1.7 · -1.2 · 2.4 · 가로 30 · 44 · 22 · 높이 24 · 34 · 16)로 리퍼 둘레를 따로 돈다 · 따라 베기는 그대로.
                       ② 참수: 앞으로 뻗던 굵은 다발 → 적의 머리 위에서 발밑으로 긋는 가는 줄 셋(pixelfx lune/rp-thrustdown → pfx_rp_thrustd — 굵기 6 · 길이 78 · 타마다 자리 앞 34 · 112 · 72) · 셋째 타는 다섯 줄(pfx_rp_thrustd2). 4판의 굵은 다발(pfx_rp_thrust)은 쓰지 않는다.
                       ③ 사신화의 검은 영혼: 가시처럼 솟던 불길의 혀를 모두 뺐다 — 큰 사신(자홍 테) + 발밑의 낮은 칠흑 안개만(「가시」를 불길의 혀로 읽었다 — 큰 사신이 치켜든 낫의 줄무늬를 말씀하신 것이면 다시 고친다).
-                    보기판: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\REAPER_DK2_1130.png. 키트 = reaper_before_1130eaper_dk_v5.js.txt. 판정 전 그림은 모두 pending.json(게임 내보내기에서 빠진다).
+                    보기판: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\REAPER_DK2_1130.png. 키트 = reaper_before_1130\reaper_dk_v5.js.txt. 판정 전 그림은 모두 pending.json(게임 내보내기에서 빠진다).
                   · **6판(2026-12-01 새벽 · 공방만)** 말씀: "아니 사신화 아래에 둥그런건 뭐야 아니 비홀더느낌으로하라니까 또 왜이러냐 왜이렇게 만드는거야 지금 우리 작업했던방식대로 하는것도아니고 임의로찍었네".
                     잘못: 5판의 망령(둥근 넋 + 눈 둘)과 사신화 발밑의 안개를 제가 코드로 임의로 찍었다 — 새 그림은 「Codex 시안 → 점으로 옮기기」가 우리 방식이다(겨울 펫의 길 bm/ride/winter).
                       ① 사신화: 발밑의 둥근 안개를 뺐다 — 자홍 테의 큰 사신만.
                       ② 망령: Codex 시안 한 장에 셋(공방 assetpack/lune/fx/reaper_eye/rp_eye.png · 요청 글 prompt_rp_eye.txt — 리퍼의 색 · 「눈 하나뿐인 떠다니는 동료」) → build_winter_ride.py로 옮김(dots_rp_eye1 ~ 3.png · compare_rp_eye.png):
                          1 날개 달린 눈알(32x26점) · 2 두건 쓴 눈(33x30) · 3 초승달 뿔 눈(22x32). 공방에는 1번을 0.6배로(같은 그림 · 같은 비율) — 고른 것은 제가 정한 것. 저마다 따로 도는 길 · 따라 베기는 5판 그대로.
                          판정 전이라 키트의 art에 넣지 않았다(게임 내보내기에 실리지 않게). 날개짓 · 깜빡임의 동작은 아직 없다(디자인을 고른 뒤 anim 스크립트로).
-                    보기판: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\REAPER_EYE_1201.png(시안 셋과 옮긴 것 · 공방 캡처 셋). 키트 = reaper_before_1130eaper_dk_v6.js.txt. 캡처에는 망령이 하나만 보였다(셋을 부른 모습은 보지 못했다).
+                    보기판: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\REAPER_EYE_1201.png(시안 셋과 옮긴 것 · 공방 캡처 셋). 키트 = reaper_before_1130\reaper_dk_v6.js.txt. 캡처에는 망령이 하나만 보였다(셋을 부른 모습은 보지 못했다).
                   · **이펙트를 고르는 법을 바로잡음(2026-12-01)** 말씀: "그리고 왜 코디셀이랑 픽셀볼트는 아예안쓰네?" · "왜 니맘대로해?" — 리퍼의 새 이펙트를 모두 pixelfx 빈 파일에 제가 지어낸 꼴로 찍었고 Codixel · Pixelbolt는 열지도 않았다.
                     이제: 이펙트마다 세 도구(pixelfx · Pixelbolt · Codixel)의 이미 있는 효과에서 가까운 것을 뽑아 나란히 보이고 → 사용자가 고르고 → 그것을 그 도구에서 리퍼 색으로 다듬는다. 말씀하지 않은 것은 붙이지 않는다.
                     후보 판: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\REAPER_FX_CANDIDATES_1201.png — 공방 VFX 모음(assetpack/lune/fx/gallery · 174개)에서 열아홉:
@@ -1648,7 +1648,7 @@
                       참수 = rq_behead(타마다 자리 앞 18 · 96 · 56에 내려긋는 세 줄 — pfx_rp_thrustd는 쓰지 않는다) · 급습 = rq_meteor(내리찍는 자리 — 그 전의 고리 · 초승달 · 조각을 뺌) · 영혼 수확 = rq_implode(끌어당길 때 셋째 장부터 — 베는 때에 터진다) ·
                       회전 낫 = rq_tornado(0.5배가 나갔다 돌아온다 — 그 전의 도는 반달 · 둥근 테를 뺌 · 판정 · 길은 그대로) · 저승 사슬 = rq_hands(묶인 적마다) · 사신화 = rq_spirit(등 뒤에서 되풀이 · 큰 사신은 그대로).
                       「또는」으로 냈던 둘은 제가 정했다(수축 폭발 = 영혼 수확 · 움켜쥐는 손 = 저승 사슬). 그림자 촉수는 쓰지 않았다(그림자 흡혈은 그대로). 수 · 판정은 하나도 바꾸지 않았다.
-                    보기판: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\REAPER_APPLIED_1201.png(공방 캡처 여섯). 키트 = reaper_before_1130eaper_dk_v8.js.txt.
+                    보기판: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\REAPER_APPLIED_1201.png(공방 캡처 여섯). 키트 = reaper_before_1130\reaper_dk_v8.js.txt.
                     캡처에서 본 것: 참수의 세 줄 · 회전 낫의 회오리는 보였다 / 급습의 유성은 찍지 못했다(때가 어긋남 — 보지 못했다) / 사신화의 검은 혼불은 검은 큰 사신에 겹쳐 거의 안 보인다 / 영혼 수확의 수축 폭발은 크다(152x145 그대로) / 저승 사슬은 묶인 적마다 손이 솟아 적이 많으면 화면을 덮는다.
                   · **정체성이 정해짐(2026-12-01 — 사용자의 말 그대로)**: "사신화 자체를 삭제하고 공격해서 게이지를 채우고 그 게이지를 소모해서 망령을 소환하는거지 전직 차수가 올라갈수록 강한 소환수를 소환할수있는거지 그래서 총 4차까지 완료하면
                     4마리의 소환수를 소환할수있는거야 근데 게이지를 채우면서 소환해야하니까 레이드 시작에선 약하다가 점점점 소환수를 다뽑으면 그때부터 강한거지".
@@ -5587,7 +5587,7 @@
                쫓기는 동안 물약을 못 마심(Hero.drink → 「날파리가 달라붙어 물약을 마실 수 없다」 · h.flyLock). 체력 1 — 누구의 타에나 쓰러지고 경험치 · 물건 · 퀘스트 숫자 · 업적 · 영혼 · 매크로 확인의 처치를 주지 않는다. 쓰러뜨렸거나 맵을 떠나면 사라진다.
                남이 잡아 줘도 계속 잠수면 10초 뒤 또. 화면 가운데 알림 「날파리가 날아든다! / 잠수 중에는 물약을 마실 수 없다 — 날파리를 잡자」(Net "Fly"). 한 사냥터에 날파리 자리 4(목록 끝 — 졸개 번호 그대로).
                게임: sim/room.luau(Room.huntRoom · flyOf · sendFly · stepFly · hurtHero · strike · 모습의 열셋째 = 높이) · server world.luau(World.acted · World.flyIfIdle — 지역 이름 한도 200이라 World의 함수로) · client mobsView(높이를 이어 그림) · boot(알림) · 관리 「전투」 탭 「날파리 — 지금 부르기」.
-               그림: tools/build_lune_afkfly.mjs(손으로 찍은 14x11점 — 회청색 몸 · 분홍 겹눈 · 날갯짓 넷 · 찌르기 셋) → monsters/afkchars.json · 사용자 폴더 C:\YJS\Roblox\Assets\character\luna\monstersfkfly\. chars_4 · mask_4 다시 올림(rbxassetid://110816008202278 · 70988637990206).
+               그림: tools/build_lune_afkfly.mjs(손으로 찍은 14x11점 — 회청색 몸 · 분홍 겹눈 · 날갯짓 넷 · 찌르기 셋) → monsters/afkchars.json · 사용자 폴더 C:\YJS\Roblox\Assets\character\luna\monsters\afkfly\. chars_4 · mask_4 다시 올림(rbxassetid://110816008202278 · 70988637990206).
                시험 탭: 같은 셈(120초 동안 자판 · 마우스가 없으면 · ?lunedemo=afkfly = 곁에 바로 · 탭에는 쓰러짐이 없어 체력 1이 되면 날아감). 시험 107 새(49) · 12 · 13 · 23 · 24 · 30 통과(날파리 자리만큼 졸개 수 검사 고침) · 42(튜토리얼의 꿈은 날파리 자리를 두지 않게 고친 뒤) · 16 · 17 · 20 · 21 · 22 · 29 · 33 · 43 · 55 · 61 · 75 · 86 · 91 · 98 · 103 · 105 · 106 통과. Play 안 함.
           ✔ S259 **방어구 · 장신구에 공격력 · 흑수정 마안 공격력 2 — 2026-10-28 (사용자: "흑수정 마안에 공격력 2 도 붙이고 스타포스할때 같이올라가게 / 다른 장비들도 공격력 기본옵션으로 붙이고 스타포스할때 같이올라가게")**
                numbers.js SPEC: 방어구 공격력 = 0.5 + 레벨 / 40(Lv.70 = 2 · Lv.100 = 3 · Lv.150 = 4) · 장신구 = 그 절반(적어도 1) · 성능을 곱하고 적어도 1 · 별은 다른 옵션과 같은 %(1~15성 6% · 16성부터 12%) — 수는 제가 정한 것.
