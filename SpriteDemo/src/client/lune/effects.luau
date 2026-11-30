@@ -32,6 +32,9 @@ local GHOST, STREAK = COMBAT.fx.dash.ghost, COMBAT.fx.dash.streak
 Effects.TONE = {}
 for name, t in COMBAT.fx.tones do
 	Effects.TONE[name] = { n = Color3.fromRGB(t.n[1], t.n[2], t.n[3]), l = Color3.fromRGB(t.l[1], t.l[2], t.l[3]) }
+	if Effects.BIG[name] == nil then
+		Effects.BIG[name] = Effects.TONE[name].l -- 새 직업 색(fire — 2026-11-30 살라맨더 분홍 → 불색): 크리티컬 숫자 = 그 색의 밝은 색(전에는 mint · pink만 있어 색이 없었다)
+	end
 end
 
 -- layer = 게임 세계의 맨 위 층 · textLayer = 글씨의 층(화면 틀 — overlay) · heroLayer = 캐릭터들의 층(잔상은 캐릭터 뒤에 깔린다)
@@ -103,6 +106,7 @@ end
 -- 캐릭터 판의 동작 하나를 그 동작의 빠르기로 튼다(보스 패턴의 이펙트 그림 — shared/lune/bossfx.luau). 공방 시험 탭의 fx.sprite와 같은 셈
 --  opts: delay 늦게(음수면 그만큼 이미 흐른 데서) · back 몸들의 뒤(캐릭터들의 층 맨 아래) · loop 돌려 트는 시간(초 — 없으면 한 번 튼다) · vx 가는 빠르기(점/초) · drop · dropT 처음에 위에서 내려오는 점 · 초
 --        lo · hi 그 밖에서는 보이지 않는다(방의 벽) · fade 끝에서 사라지는 몫(0~1)
+--        alpha 비치는 정도(0~1 — 없으면 또렷하다 · 2026-11-30 살라맨더 염왕권의 연한 용 머리: 사용자 "훨씬 용머리가 연하게 출력되고")
 --        hold = { 장(0부터), 초 } 그 장에 그만큼 머문 뒤 이어서 튼다(2026-11-14 잠든 첫 용의 박힌 수정 — 6초 남았다 부서진다)
 function Effects:play(who: string, clip: string, x: number, y: number, dir: number, opts)
 	opts = opts or {}
@@ -133,7 +137,11 @@ function Effects:play(who: string, clip: string, x: number, y: number, dir: numb
 		lo = opts.lo,
 		hi = opts.hi,
 		fade = opts.fade or 0,
+		alpha = opts.alpha,
 	}
+	if opts.alpha then
+		sprite.label.ImageTransparency = 1 - opts.alpha
+	end
 	table.insert(self.sprites, rec)
 	return rec -- (일찍 끝내려면 rec.t = rec.life — 2026-10-28 불씨 도둑 두목의 바닥 불씨: 주우면 사라진다)
 end
@@ -450,7 +458,7 @@ function Effects:update(now: number, dt: number)
 				sp.sprite:set(sp.clip, if sp.loop then f % n + 1 else math.min(n, f + 1), x, y, sp.dir)
 				if sp.fade and sp.fade > 0 then
 					local k = sp.t / sp.life
-					sp.sprite.label.ImageTransparency = if k > 1 - sp.fade then 1 - math.max(0, (1 - k) / sp.fade) else 0
+					sp.sprite.label.ImageTransparency = 1 - (sp.alpha or 1) * (if k > 1 - sp.fade then math.max(0, (1 - k) / sp.fade) else 1)
 				end
 			end
 		end

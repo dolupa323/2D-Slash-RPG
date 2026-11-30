@@ -332,7 +332,7 @@ return {
 		salamander = {
 			name = "살라맨더",
 			weapon = "불주먹",
-			tone = "pink",
+			tone = "fire",
 			role = "붙어서 몰아치는 연타 · 열기를 올려 폭주한다",
 			old = "불의 용사",
 			skills = {
@@ -389,12 +389,12 @@ return {
 					lv = 100,
 					skills = {
 						{ id = "sl_beam", name = "화염 광선", ["type"] = "mob", max = 30, text = "주먹 높이로 화면 끝까지 닿는 긴 광선을 쏴 한 줄의 적을 모두 꿰뚫는다.", replaces = "sl_slam" },
-						{ id = "sl_king", name = "염왕권", ["type"] = "boss", max = 30, text = "누를 때마다 좌우 주먹이 번갈아 나가고 주먹 모양 불길이 앞으로 날아간다. 셋째 타에 터진다.", replaces = "sl_barrage" },
+						{ id = "sl_king", name = "염왕권", ["type"] = "boss", max = 30, text = "누를 때마다 좌우 주먹이 번갈아 나가고 주먹 끝에서 불의 용이 튀어나온다. 셋째 타에 용이 물며 크게 터진다.", replaces = "sl_barrage" },
 						{ id = "sl_ember4", name = "불새", ["type"] = "passive", max = 10, text = "불티가 세모 날개의 불새가 되어 날아가고 데미지 +.", needs = "sl_ember3" },
 						{ id = "sl_overheat", name = "폭주", ["type"] = "burst", max = 20, text = "20초 동안 열기가 100으로 고정되어 사냥기 · 보스기가 늘 강화판으로 나가며 최종 데미지 +. 다시 쓰기 120초.", needs = "sl_heat2", dur = 20, cd = 120 },
 						{ id = "sl_sun", name = "백열", ["type"] = "passive", max = 15, text = "강화판의 데미지가 크게 오른다.", needs = "sl_furnace" },
-						{ id = "sl_dragon", name = "화산권", ["type"] = "nuke", max = 10, text = "땅을 내려쳐 앞에 거대한 불주먹을 솟구치게 한다 — 솟을 때 띄우고 꼭대기에서 크게 터진다. 터진 자리는 4초 동안 불탄다. 다시 쓰기 60초.", cd = 60 },
-						{ id = "sl_wyrm", name = "화룡 승천", ["type"] = "attack", max = 10, text = "주먹에서 불꽃 용이 뛰쳐나와 화면을 휘감아 날다 하늘로 솟구친다. 맵의 모든 적이 그 순간 한꺼번에 맞는다. 다시 쓰기 12초.", cd = 12 },
+						{ id = "sl_dragon", name = "화산권", ["type"] = "nuke", max = 10, text = "앞의 한 자리를 큰 불주먹으로 다다다다 아홉 번 두들기고, 두 주먹을 위에서 내리꽂아 터뜨린다. 터진 자리는 4초 동안 불탄다. 다시 쓰기 60초.", cd = 60 },
+						{ id = "sl_wyrm", name = "파공권", ["type"] = "attack", max = 10, text = "허공에 불주먹을 내질러 화면에 주먹 자국을 박는다. 금이 번지며 화면이 깨지고, 맵의 모든 적이 그 순간 한꺼번에 맞는다. 다시 쓰기 12초.", cd = 12 },
 						{ id = "sl_expert", name = "주먹 달인", ["type"] = "passive", max = 10, text = "최종 데미지 +, 공격력 +, 크리티컬 데미지 +.", needs = "sl_mastery" },
 						{ id = "sl_embers", name = "꺼지지 않는 불", ["type"] = "passive", max = 10, text = "폭주가 끝나도 열기가 50에서 시작한다. 폭주 중 적을 쓰러뜨리면 폭주 시간이 늘어난다.", needs = "sl_overheat" },
 						{ id = "sl_rekindle", name = "재점화", ["type"] = "passive", max = 10, text = "쓰러질 피해를 받으면 열기를 모두 태워 체력 30%로 버틴다(300초에 한 번).", needs = "sl_heat" },

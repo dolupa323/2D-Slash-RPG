@@ -26,6 +26,14 @@ local Ui = require(script.Parent.ui.ui)
 local C = Ui.COLOR
 local TXT = T.text
 local WHITE, GRAY, OFF, MINT, PINK = C.text, C.dim, C.off, C.accent, C.pink
+-- 직업 색이 mint · pink가 아닌 직업(살라맨더 fire — 2026-11-30 분홍 → 불색)의 이름 색: 그 직업 색(combat.generated fx.tones의 n · 전에는 분홍이 아니면 모두 민트였다)
+local function toneColor(name: string): Color3
+	if name == "pink" then
+		return PINK
+	end
+	local t = name ~= "mint" and COMBAT.fx.tones[name]
+	return if t then Color3.fromRGB(t.n[1], t.n[2], t.n[3]) else MINT
+end
 local GROUND = T.ground
 local CLOUD_SPEED = 2.2 -- 구름이 흘러가는 빠르기(도트/초)
 local DUST = 18 -- 떠오르는 달가루의 수
@@ -653,7 +661,7 @@ function Title.run(select, io)
 		local function show()
 			local slot = slots[chosen]
 			local c = slot.class
-			head:color(if c.tone == "pink" then PINK else MINT)
+			head:color(toneColor(c.tone))
 			head:set(c.name)
 			weapon:set(c.weapon)
 			role:set(c.role)

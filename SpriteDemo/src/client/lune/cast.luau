@@ -42,6 +42,7 @@ function Cast.new(view, scene, effects, mobs)
 	self.sx, self.sy = 0, 0 -- 이번 장의 흔들림(장면이 맵 틀을 이만큼 민다)
 	self.own = nil -- 나
 	self.sprites, self.spriteN = {}, 0 -- 몸의 실루엣을 덧그리는 그림들(장마다 쓴 만큼만 보인다)
+	self.pics, self.picN = {}, 0 -- 아무 그림판의 그림을 색 그대로 덧그리는 그림들(g.spriteOf — 장마다 쓴 만큼만 보인다 · 2026-11-30)
 	-- 화면 반전(시험 탭은 한두 장 색을 뒤집는다 — 게임은 뒤집지 못해 흰빛으로 번쩍인다)
 	local flash = Instance.new("Frame")
 	flash.Name = "Flash"
@@ -391,7 +392,7 @@ local function makeG(self, a)
 	function g.ghost(color)
 		local p = a.pose
 		if p and self.effects then
-			self.effects:ghost(a.who, p.clip, p.f + 1, a.x, a.y, a.dir, Color3.fromRGB(bit32.rshift(color or a.tone.n, 16), bit32.band(bit32.rshift(color or a.tone.n, 8), 255), bit32.band(color or a.tone.n, 255)))
+			self.effects:ghost(a.who, p.clip, p.f + 1, a.x, a.y, a.dir, Color3.fromRGB(bit32.rshift(color or a.tone.n, 16), bit32.band(bit32.rshift(color or a.tone.n, 8), 255), bit32.band(color or a.tone.n, 255)), a.kit and a.kit.size) -- (size = 줄여 그리는 직업 — 잔상도 그 크기)
 		end
 	end
 	-- 잔상을 아무 자리에(리븐의 잔영 베기 — 2026-10-30): 그 동작의 f째 장(0부터)을 (x, y)에 한 색으로 남긴다(잔상처럼 옅어진다)
@@ -422,6 +423,26 @@ local function makeG(self, a)
 		end
 		local c = (o and o.color) or a.tone.n
 		sp.label.ImageColor3 = Color3.fromRGB(bit32.rshift(c, 16), bit32.band(bit32.rshift(c, 8), 255), bit32.band(c, 255))
+		sp.label.ImageTransparency = 1 - ((o and o.alpha) or 1)
+		sp:set(clip, f + 1, x, y, dir, o and o.scale)
+	end
+	-- 아무 그림판(who)의 그 동작의 f째 장(0부터)을 색 그대로 (x, y)에 그린다 — 그리는 동안(draw · drawBack)에만 부른다: 그 장면에 부르지 않으면 보이지 않는다.
+	--  (2026-11-30 살라맨더의 연환: 몸을 감는 불띠 끝의 작은 용 머리 pfx_sl_minihead — 공방 luneTab.js의 g.spriteOf) o = { z(층 — 없으면 그 사람 몸의 바로 앞) · alpha · scale }
+	function g.spriteOf(who: string, clip: string, f: number, x: number, y: number, dir: number, o)
+		if not Sprite.has(who) then
+			return -- 그 그림판이 없다(아직 싣지 않은 그림)
+		end
+		self.picN += 1
+		local sp = self.pics[self.picN]
+		if not sp or sp.who ~= who then
+			if sp then
+				sp:destroy()
+			end
+			sp = Sprite.new(self.view.heroLayer, who, 1)
+			sp.label.Name = "Pic"
+			self.pics[self.picN] = sp
+		end
+		sp.label.ZIndex = (o and o.z) or ((a.bodyZ or 2) + 1)
 		sp.label.ImageTransparency = 1 - ((o and o.alpha) or 1)
 		sp:set(clip, f + 1, x, y, dir, o and o.scale)
 	end
@@ -476,7 +497,9 @@ end
 function Cast:look(a, body, clip: string, frame: number, x: number, y: number, dir: number, fade: number?)
 	local kit, g = a.kit, a.g
 	-- rideSize = 탄 동안 줄여 그리는 배(boot — rideView가 돌려준 것) · grow = 힘을 모은 단계마다 커지는 몫(액시온 — 2026-10-28 리마스터 · 그리기만)
-	local sc = (a.scale or 1) * (a.rideSize or 1) * (1 + (if kit and kit.grow then kit.grow * (a.charge or 0) else 0))
+	-- size = 그 직업을 그리는 크기(살라맨더 0.9 — 2026-11-30 사용자 "샐래맨더 캐릭터크기가 좀 커 좀줄이자" · "같은디자인, 같은비율로 줄여야지": 그림은 그대로 두고 작게 그린다 · 그리기만)
+	local sc = (a.scale or 1) * (a.rideSize or 1) * (1 + (if kit and kit.grow then kit.grow * (a.charge or 0) else 0)) * ((kit and kit.size) or 1)
+	a.bodyZ = body.label.ZIndex -- (g.spriteOf가 몸의 바로 앞에 놓는다)
 	local alpha = max(fade or 0, 1 - (a.alpha or 1))
 	body:set(clip, frame, x, y, dir, sc)
 	body.label.ImageTransparency = alpha
@@ -920,7 +943,7 @@ function Cast:update(dt: number)
 		local sk = a.skill
 		if sk then
 			local s = sk.s
-			local haste = if s.charge then 1 else (a.haste or 1) -- 공격 속도 버프: 동작 · 타격 시점 · 되풀이 타격 간격이 빨라진다(힘 모으기 구간은 그대로)
+			local haste = if s.charge or s.fixed then 1 else (a.haste or 1) -- (fixed = 그림의 때에 맞춘 구간 — 살라맨더 화산권 2026-11-30) 공격 속도 버프: 동작 · 타격 시점 · 되풀이 타격 간격이 빨라진다(힘 모으기 구간은 그대로)
 			sk.t += dt * haste
 			local f = (s.from or 0) + floor(sk.t * (s.fps or 14))
 			for _, e in s.evs do
@@ -1039,6 +1062,7 @@ function Cast:draw()
 	back:begin(cx, cy)
 	front:begin(cx, cy)
 	self.spriteN = 0
+	self.picN = 0
 	self.flash.Visible = self.invertT > 0
 	local own = self.own
 	-- 큰 기술 · 극딜: 배경을 어둡게 눌러 네온이 도드라지게
@@ -1130,6 +1154,9 @@ function Cast:draw()
 	end
 	for i = self.spriteN + 1, #self.sprites do
 		self.sprites[i].label.Visible = false
+	end
+	for i = self.picN + 1, #self.pics do
+		self.pics[i].label.Visible = false
 	end
 	back:present()
 	front:present()

@@ -867,7 +867,7 @@ end
 
 -- ---- 4차 광역기 셋(2026-10-25 사용자 "무니, 리븐 광역기 만든것처럼 엑시온, 리퍼, 살라맨더 4차 스킬포인트 조정해서 그 빈포인트로 투자하는 완전 멋진 광역기만들자") ----
 --  큰 기술(달빛 기둥 · 사신 강림 · 화염 질주) 마스터 20 → 10 · 새 광역기 마스터 10 · 다시 쓰기 12초 · 쓰는 순간 맵의 모든 적(멀리 · 뒤 · 다른 층)이 한 번씩
-for _, case in { { "axion", "ax_crack", "ax_pillars", "월광 균열" }, { "reaper", "rp_parade", "rp_advent", "백귀야행" }, { "salamander", "sl_wyrm", "sl_dragon", "화룡 승천" } } do
+for _, case in { { "axion", "ax_crack", "ax_pillars", "월광 균열" }, { "reaper", "rp_parade", "rp_advent", "백귀야행" }, { "salamander", "sl_wyrm", "sl_dragon", "파공권" } } do -- (화룡 승천 → 파공권: 2026-11-30)
 	local cls, id, low, name = case[1], case[2], case[3], case[4]
 	local function maxOf(sid: string): number?
 		for _, t in CLASSES.classes[cls].tiers do
@@ -902,6 +902,62 @@ for _, case in { { "axion", "ax_crack", "ax_pillars", "월광 균열" }, { "reap
 		lines += 1
 	end
 	eq(n, #SPOT, name .. ": 맵의 모든 적이 맞는다(멀리 · 뒤 · 다른 층)")
+end
+
+-- ---- 살라맨더 리마스터 1단계(2026-11-30 사용자 "이제 게임에옮기자" — 공방 kits/salamander.js의 새 모습을 옮김) ----
+--  화산권 = 불주먹 아홉(0.095초마다 · 몫 1씩) + 내리꽂기(1.16초 · 몫 13) — 그 전: 솟는 주먹 8 + 0.3초 뒤 터짐 14(합 22는 같다)
+--  파공권(그 전 화룡 승천) = 주먹 자국이 박히는 때(주먹 4째 장 + 0.1초)에 맵의 모든 적이 한꺼번에 — 그 전: 4째 장에 바로
+--  염왕권 = 누를 때마다 주먹 하나씩 세 번(셋째는 용이 무는 때 0.23초 뒤)
+do
+	local function run(id: string, at: number)
+		local h = hero("salamander", { [id] = 10 })
+		local room, _, c, tick = dry(h, at)
+		local t0, times = room.time, {}
+		local function tick2()
+			tick()
+			while #times < #c:actor(h).out.hits do
+				table.insert(times, room.time - t0)
+			end
+		end
+		c:dryCast(h, id, 0, tick2)
+		local guard = 0
+		while (#c.timers > 0 or #c.shots > 0) and guard < 20 do
+			tick2()
+			guard += SUB
+		end
+		return times, c:actor(h).out.hits
+	end
+	do
+		local times, hits = run("sl_dragon", 70)
+		local early = 0
+		for _, t in times do
+			early += if t < 1.1 then 1 else 0
+		end
+		eq(early, 9, "화산권: 내리꽂기 전까지 불주먹 아홉 타")
+		near(times[1] or 0, 0.2, 0.03, "화산권: 첫 주먹 0.2초(0.15 + 날아오는 0.05)")
+		near((times[9] or 0) - (times[1] or 0), 8 * 0.095, 0.03, "화산권: 주먹 아홉이 0.095초마다")
+		near(times[10] or 0, 1.16, 0.03, "화산권: 내리꽂기 1.16초")
+		expect(#times > 11, "화산권: 터진 자리가 불탄다(내리꽂은 때부터 0.5초마다) " .. #times)
+		local small, last = nil, hits[10]
+		for i = 1, 9 do
+			if hits[i] and not hits[i].crit then
+				small = hits[i]
+				break
+			end
+		end
+		if small and last and not last.crit then -- (크리티컬이 아닌 타끼리 — 피해의 흩어짐만큼 넉넉히)
+			near(last.dmg / small.dmg, 13, 0.25, "화산권: 내리꽂기의 몫 13 = 주먹 하나(1)의 열세 배")
+		end
+	end
+	do
+		local times, hits = run("sl_wyrm", 300)
+		eq(#hits, 1, "파공권: 멀리 있는 적(300도트)도 한 번 맞는다")
+		near(times[1] or 0, 4 / 16 + 0.1, 0.04, "파공권: 주먹 자국이 박히는 때(4째 장 0.25초 + 0.1초)에 맞는다 — 그 전: 4째 장에 바로")
+	end
+	do
+		local _, hits = run("sl_king", 14)
+		eq(#hits, 3, "염왕권: 주먹 셋 = 세 타(셋째에 날아가던 빈 주먹은 없다)")
+	end
 end
 
 -- ---- 리퍼 3차(2026-10-25 사용자 "리퍼도 망령돌진 일반 이동기로 변경하고 사냥기 추가하자 리븐작업한것처럼") ----
@@ -1146,8 +1202,13 @@ do -- 살라맨더의 가득 찬 열기 — 불꽃 갓(2026-11-04 사용자 "좀
 		top, minX = math.min(top, r.y), math.min(minX, r.x)
 	end
 	local hx, hy = HEADS.idle[1][1], HEADS.idle[1][2]
-	eq(top, 100 + hy - 9, "불꽃 갓: 가면 위 9점에서 솟는다(대기 첫 장)")
-	eq(minX, 100 + hx - 2, "불꽃 갓: 가면 왼쪽 2점 뒤부터")
+	-- (2026-11-30 리마스터: 이 직업은 0.9배로 그린다 — kits/salamander.luau의 SIZE · 불꽃 갓의 자리도 발밑에서 0.9배)
+	local function sz(v: number): number
+		return math.floor(v * SALA.size + 0.5)
+	end
+	eq(SALA.size, 0.9, "살라맨더: 그리는 크기 0.9(2026-11-30)")
+	eq(top, 100 + sz(hy - 9), "불꽃 갓: 가면 위 9점에서 솟는다(대기 첫 장 — 0.9배)")
+	eq(minX, 100 + sz(hx - 2), "불꽃 갓: 가면 왼쪽 2점 뒤부터(0.9배)")
 	local mirror = {}
 	for _, r in left do
 		mirror[(2 * 100 - r.x - 1) .. "," .. r.y .. "," .. r.c] = true
@@ -1157,7 +1218,7 @@ do -- 살라맨더의 가득 찬 열기 — 불꽃 갓(2026-11-04 사용자 "좀
 		same += if mirror[r.x .. "," .. r.y .. "," .. r.c] then 1 else 0
 	end
 	eq(same, #right, "불꽃 갓: 왼쪽을 보면 발밑에서 뒤집힌다")
-	local PINK = { [0xb11fa5] = true, [0xff3e9f] = true, [0xff7ea2] = true, [0xffd6e6] = true }
+	local PINK = { [0xc9281f] = true, [0xf2561d] = true, [0xffc23d] = true, [0xfff3a6] = true } -- (2026-11-30 분홍 → 불색 — 이름 PINK는 그대로)
 	local GOLD = { [0x6b4210] = true, [0xb8801e] = true, [0xf2c040] = true, [0xfff2a8] = true }
 	local okPink, okGold, gold = 0, 0, crest({ wskin = "wskin_gold" })
 	for _, r in right do
@@ -1166,15 +1227,179 @@ do -- 살라맨더의 가득 찬 열기 — 불꽃 갓(2026-11-04 사용자 "좀
 	for _, r in gold do
 		okGold += if GOLD[r.c] then 1 else 0
 	end
-	eq(okPink, #right, "불꽃 갓: 캐시 무기가 없으면 직업의 분홍")
+	eq(okPink, #right, "불꽃 갓: 캐시 무기가 없으면 직업의 불색(2026-11-30 — 그 전 분홍)")
+	eq(SALA.tone, "fire", "살라맨더: 직업 색 = 불색(2026-11-30)")
 	eq(okGold, #gold, "불꽃 갓: 황금 무기를 장착하면 황금의 네 색")
 	local run = crest({ pose = { clip = "run", f = 2 } })
 	local runTop = math.huge
 	for _, r in run do
 		runTop = math.min(runTop, r.y)
 	end
-	eq(runTop, 100 + HEADS.run[3][2] - 9, "불꽃 갓: 달리기의 장마다 머리를 따라간다")
+	eq(runTop, 100 + sz(HEADS.run[3][2] - 9), "불꽃 갓: 달리기의 장마다 머리를 따라간다(0.9배)")
 	eq(#crest({ pose = { clip = "death", f = 3 } }), 0, "불꽃 갓: 쓰러지는 동안은 없다")
 	eq(#crest({ riding = true }), 0, "불꽃 갓: 탈것 위에서는 없다")
 	eq(#crest({ full = false }), 0, "불꽃 갓: 가득 차지 않으면 없다")
+end
+
+do -- 살라맨더 리마스터의 그림(2026-11-30): 모든 기술 · 몸을 감는 불띠 · 연환 칸의 「그리는 길」을 가짜 화면으로 한 번씩 돌린다 — 화면 쪽은 진짜 게임에서만 돌아 여기서 오류를 미리 본다
+	--  (보통판 · 강화판 · 캐시 무기) 오류 없이 돌고 · 무엇이든 찍고 · 트는 그림(pfx_sl_*)이 모두 캐릭터 그림판에 있다
+	local SALA = req("ReplicatedStorage/shared/lune/kits/salamander")
+	local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
+	local function world(enh: boolean, heat: number, wskin: string?)
+		local out = { rects = 0, byColor = {}, plays = {}, alpha = {}, pics = {} }
+		local afters, adds, shots = {}, {}, {}
+		local cur = 0
+		local ctx = {}
+		function ctx:style(c)
+			cur = c
+		end
+		function ctx:alpha(_a) end
+		function ctx:rect(_x, _y, _w, _h)
+			out.rects += 1
+			out.byColor[cur] = (out.byColor[cur] or 0) + 1
+		end
+		out.ctx = ctx
+		local noop = function() end
+		local fx = setmetatable({ add = function(_life, fn, _o)
+			table.insert(adds, fn)
+		end }, { __index = function()
+			return noop
+		end })
+		local seed = 7
+		local mob = { x = 160, y = 100, h = 16, boss = true }
+		local g = setmetatable({
+			x = 100, y = 100, dir = 1, clock = 1.23, held = 1, ground = true, toggle = false, riding = false, wskin = wskin, fx = fx, authority = false,
+			tone = { d = 1, n = 2, l = 3, w = 4 },
+			s = { heat = heat, enh = enh, lastHit = 0, emberAt = 0, aura = 0, step = 0, fullOn = heat >= 100, enhAt = -9, links = 0 },
+			hero = { scale = 1, vx = 0 }, pose = { clip = "idle", f = 0 }, cam = { x = -92, y = -38 },
+			fwd = function(d)
+				return 100 + d
+			end,
+			rnd = function()
+				seed = (seed * 16807) % 2147483647
+				return seed / 2147483647
+			end,
+			sk = function()
+				return 10
+			end,
+			has = function()
+				return false
+			end,
+			after = function(_d, fn)
+				table.insert(afters, fn)
+			end,
+			play = function(who, clip, _x, _y, _dir, o)
+				out.plays[who] = clip
+				out.alpha[who] = o and o.alpha
+			end,
+			spriteOf = function(who)
+				table.insert(out.pics, who)
+			end,
+			shot = function(o)
+				table.insert(shots, o)
+				return o
+			end,
+			mobs = function()
+				return { mob }
+			end,
+		}, { __index = function()
+			return noop
+		end })
+		out.g = g
+		function out.flush()
+			local guard = 0
+			while (#afters > 0 or #adds > 0 or #shots > 0) and guard < 500 do
+				guard += 1
+				if #afters > 0 then
+					table.remove(afters, 1)()
+				elseif #adds > 0 then
+					local fn = table.remove(adds, 1)
+					for i = 0, 20 do
+						fn(ctx, math.min(0.999, i / 20))
+					end
+				else
+					local o = table.remove(shots, 1)
+					local p = table.clone(o)
+					p.t, p.life, p.k = 0.1, o.life or 1, 0.3
+					if type(o.update) == "function" then
+						o.update(p)
+					end
+					if type(o.draw) == "function" then
+						o.draw(ctx, p)
+					end
+					if o.every then
+						o.every[2](p)
+					end
+					if type(o.finish) == "function" then
+						o.finish(p)
+					end
+				end
+			end
+		end
+		return out
+	end
+	for _, case in { { false, 60 }, { true, 100, "wskin_gold" } } do
+		local w = world(case[1], case[2], case[3])
+		local label = if case[1] then "강화판" else "보통판"
+		local ok, err = pcall(function()
+			for _, sk in SALA.skills do
+				if string.sub(sk.id, 1, 3) == "sl_" then
+					if sk.cast then
+						sk.cast(w.g)
+					end
+					for _, s in sk.segs or {} do
+						if s.start then
+							s.start(w.g)
+						end
+						for _, fn in s.ev or {} do
+							fn(w.g)
+						end
+						if s.every then
+							s.every[2](w.g)
+						end
+					end
+					w.flush()
+				end
+			end
+			w.g.s.heat, w.g.s.links = case[2], 0
+			SALA.tick(w.g, 0.016) -- (단이 올랐다 — 불띠 끝의 불티 · 5단이면 포효)
+			eq(w.g.s.links, math.floor(case[2] / 20), "연환(" .. label .. "): 열기 " .. case[2] .. " = " .. math.floor(case[2] / 20) .. "단")
+			SALA.empower(w.g)
+			w.g.s.heat = case[2]
+			SALA.drawBack(w.ctx, w.g)
+			SALA.draw(w.ctx, w.g)
+			w.flush()
+		end)
+		expect(ok, "살라맨더 리마스터(" .. label .. "): 모든 기술의 그림이 오류 없이 돈다 " .. tostring(err))
+		expect(w.rects > 500, "살라맨더 리마스터(" .. label .. "): 그림을 찍는다 " .. w.rects)
+		local want = if case[1]
+			then { "pfx_sl_coilslam2", "pfx_sl_headburst2", "pfx_sl_claw2", "pfx_sl_firebarrage", "pfx_sl_fistprint", "pfx_sl_headroar", "pfx_sl_headbite" }
+			else { "pfx_sl_coilslam", "pfx_sl_headburst", "pfx_sl_claw", "pfx_sl_firebarrage", "pfx_sl_fistprint", "pfx_sl_headroar_s", "pfx_sl_headbite_m" }
+		for _, who in want do
+			expect(w.plays[who] ~= nil, "살라맨더 리마스터(" .. label .. "): 그림 " .. who .. "을 튼다")
+		end
+		for who, clip in w.plays do
+			expect(CHARS.chars[who] ~= nil and CHARS.chars[who].clips[clip] ~= nil, "살라맨더 리마스터: 트는 그림 " .. who .. "이 캐릭터 그림판에 있다")
+		end
+		eq(w.alpha[if case[1] then "pfx_sl_headroar" else "pfx_sl_headroar_s"], 0.85, "염왕권(" .. label .. "): 용 머리는 옅게(85%)")
+		if case[1] then -- 열기 100(5단) · 황금 무기: 띠 끝에 황금 용 머리 · 칸 다섯이 모두 찬다
+			eq(w.pics[#w.pics], "pfx_sl_minihead_gold", "연환 5단: 띠 끝의 용 머리는 캐시 무기의 색 그림")
+			expect(CHARS.chars.pfx_sl_minihead_gold ~= nil and CHARS.chars.pfx_sl_minihead ~= nil, "연환: 용 머리 그림이 캐릭터 그림판에 있다")
+		else
+			eq(#w.pics, 0, "연환 3단: 아직 용 머리가 없다")
+		end
+	end
+	do -- 연환 칸 다섯: 열기 20마다 한 칸(빈 칸 = 0x393e46)
+		for _, case in { { 0, 5 }, { 19, 5 }, { 20, 4 }, { 60, 2 }, { 99, 1 }, { 100, 0 } } do
+			local w = world(false, case[1])
+			SALA.draw(w.ctx, w.g)
+			eq(w.byColor[0x393e46] or 0, case[2], "연환 칸: 열기 " .. case[1] .. "이면 빈 칸 " .. case[2])
+		end
+		local w = world(false, 100)
+		w.g.sk = function()
+			return 0
+		end
+		SALA.draw(w.ctx, w.g)
+		eq(w.byColor[0x393e46] or 0, 0, "연환 칸: 열기를 배우지 않았으면 그리지 않는다")
+	end
 end

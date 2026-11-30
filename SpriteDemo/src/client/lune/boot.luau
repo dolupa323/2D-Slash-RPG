@@ -853,7 +853,7 @@ end
 local function stepKit()
 	local sk = state.skill
 	local s, body, a = sk.s, state.body, state.actor
-	sk.t += STEP * (if s.charge then 1 else state.haste) -- 공격 속도 버프: 동작이 그만큼 빨라진다(힘 모으기 구간은 그대로)
+	sk.t += STEP * (if s.charge or s.fixed then 1 else state.haste) -- (fixed = 그림의 때에 맞춘 구간 — 살라맨더 화산권 2026-11-30) 공격 속도 버프: 동작이 그만큼 빨라진다(힘 모으기 구간은 그대로)
 	a.x, a.y, a.dir, a.ground, a.vx, a.vy = body.x, body.y, state.dir, body.ground, body.vx or 0, body.vy or 0
 	local down = sk.action ~= nil and Input.held(sk.action)
 	local done

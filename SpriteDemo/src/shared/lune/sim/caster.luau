@@ -555,6 +555,7 @@ local function makeG(self, a)
 	end
 	g.shake, g.stop, g.invert, g.dim, g.ghost, g.sprite, g.call, g.split = NOOP, NOOP, NOOP, NOOP, NOOP, NOOP, NOOP, NOOP -- split = 화면 가르기(화면만 — 2026-10-24)
 	g.play, g.breakScreen = NOOP, NOOP -- 각성기의 큰 그림 · 화면 깨기(화면만 — 2026-11-15)
+	g.spriteOf = NOOP -- 아무 그림판의 그림을 덧그린다(화면만 — 2026-11-30 살라맨더 불띠의 용 머리)
 	-- (g.revive — 무니의 소생 — 은 뺐다: 2026-11-23 사용자 "무니 소생 삭제하고")
 	function g.after(d: number, fn)
 		table.insert(self.timers, { t = d, fn = fn, a = a, ctx = a.ctx })
@@ -1029,7 +1030,7 @@ function Caster:sub(h: number)
 			end
 			continue
 		end
-		local haste = if s.charge then 1 else Buffs.haste(hero) -- 공격 속도 버프: 동작 · 타격 시점 · 되풀이 타격 간격이 빨라진다(힘 모으기 구간은 그대로)
+		local haste = if s.charge or s.fixed then 1 else Buffs.haste(hero) -- (fixed = 그림의 때에 맞춘 구간 — 살라맨더 화산권 2026-11-30) 공격 속도 버프: 동작 · 타격 시점 · 되풀이 타격 간격이 빨라진다(힘 모으기 구간은 그대로)
 		sk.t += h * haste
 		local f = (s.from or 0) + floor(sk.t * (s.fps or 14))
 		for _, e in s.evs do

@@ -11,12 +11,15 @@
 --  열기의 수치(오르는 양 · 식는 빠르기 · 달아오름의 기준)는 설계 자료(COMBAT.kit.salamander.core — design/combat.js의 KIT1)를 쓴다.
 --  옮기며 바뀐 것: end → finish · until → till · { ...flame, … } → flameWith · 함수 선언의 끌어올림 → 아래 도우미의 이름을 먼저(tongue · pillar).
 --  화염 광선의 광선(시트의 그림 waveproj)은 sprite를 단 날아가는 것 — 화면은 cast.luau의 g.shot이 그 그림을 띄운다(2026-11-04 4차로 옮기며: 그 전 1차일 때는 COMBAT.skills의 shots가 그렸다).
+--  리마스터 1단계(2026-11-30 사용자 "이제 게임에옮기자" — 공방 kits/salamander.js의 11-29 ~ 11-30 판 가운데 「모습」만): 직업 색 분홍 → 불색(fire) · 그리는 크기 0.9(size) ·
+--   기술의 그림(용 머리 · 바다뱀 · 발톱 · 불주먹 연타 · 화면의 주먹 자국 — 공방 pixelfx 그림 pfx_sl_* → g.play) · 화산권 = 불주먹 연타 · 화룡 승천 → 파공권 ·
+--   열기 막대 → 연환 칸 다섯(열기 20마다 한 칸) + 몸을 감는 불의 용(coil). 열기가 오르고 식는 규칙 · 강화판은 그대로다(연환의 규칙 CHAIN · 잇기 · 용권은 2단계 — 서버와 함께)
 local Fx = require(script.Parent.Parent.fx)
 local Common = require(script.Parent.common)
 local Origin = require(script.Parent.origin) -- 각성기의 뼈대(2026-11-14)
 local COMBAT = require(script.Parent.Parent.data["combat.generated"])
 local poly, disc, starPts, drawFist, drawBird = Fx.poly, Fx.disc, Fx.starPts, Fx.drawFist, Fx.drawBird
-local line = Fx.line -- 화룡 승천의 뿔(2026-10-24)
+local line = Fx.line -- 난타의 발톱 자국 · 파공권의 금(2026-11-30 — 그 전: 화룡 승천의 뿔 2026-10-24)
 local dash, buff, flame = Common.dash, Common.buff, Common.flame
 local floor, sin, cos, min, max, abs, sqrt = math.floor, math.sin, math.cos, math.min, math.max, math.abs, math.sqrt
 local function R(v: number): number
@@ -46,6 +49,13 @@ end
 -- 가득 찼는가(사냥기 · 보스기가 강화판으로 나간다 — 폭주 동안은 늘 가득)
 local function full(g): boolean
 	return g.s.heat >= HEAT.max or g.has("sl_overheat")
+end
+-- 그리는 크기(2026-11-30 사용자 "샐래맨더 캐릭터크기가 좀 커 좀줄이자" · "같은디자인, 같은비율로 줄여야지 지금처럼 새로그리는게아니라"): 그림은 그대로 두고 0.9배로 그린다
+--  (client/lune/cast.luau의 Cast:look이 묶음의 size를 곱한다 — 불꽃 갓 · 몸을 감는 불띠도 같은 배)
+local SIZE = 0.9
+-- 연환의 단(0 ~ 5): 열기 20마다 한 단 — 1단계에서는 지금의 열기를 다섯 칸으로 보여 주기만 한다(공방의 CHAIN.step)
+local function steps(g): number
+	return min(5, floor((g.s.heat or 0) / 20))
 end
 -- 별 모양 섬광(강화판의 큰 타 — 흰 심이 잦아들며 분홍으로)
 local function flash(g, x: number, y: number, r: number, life: number?)
@@ -92,15 +102,53 @@ local function ember(g, x: number, y: number, t, hop: boolean?, side: number?, o
 	})
 end
 
-local function fist(g, dmg: number) -- 앞으로 날아가는 각진 주먹 모양 불길(강화판: 1.5배 · 꼬리 불티)
+-- 주먹을 내지르는 순간 손앞에 휘는 초승달 자국(0.09초 — 빠르기를 보여 준다 · 2026-11-29 리마스터): 밝은 테 + 흰 안쪽
+local function smear(g, x: number, y: number, dir: number, r: number?)
+	local tone, r0 = g.tone, r or 10
+	g.fx.add(0.09, function(ctx, k)
+		local rr, th = r0 * (0.8 + 0.4 * k), max(1, R(3 * (1 - k)))
+		local out, inn = {}, {}
+		for i = 0, 8 do
+			local a = (-70 + i * 17.5) * 0.01745
+			table.insert(out, { x + dir * cos(a) * rr, y + sin(a) * rr })
+			table.insert(inn, 1, { x + dir * cos(a) * (rr - th - 1), y + sin(a) * (rr - th - 1) * 0.8 })
+		end
+		for _, q in inn do
+			table.insert(out, q)
+		end
+		poly(ctx, out, if k < 0.5 then tone.w else tone.l)
+	end)
+end
+-- 난타의 주먹마다 찍히는 용의 발톱 자국(2026-11-30): 위 뒤에서 아래 앞으로 그은 짧은 줄 셋(흰 → 밝은 색 → 사라짐 · 0.14초) · k = 크기 배수
+local function clawMark(g, x: number, y: number, dir: number, k: number?)
+	local tone, s = g.tone, k or 1
+	g.fx.add(0.14, function(ctx, q)
+		local len = 9 * s * min(1, q / 0.3 + 0.4)
+		for i = -1, 1 do
+			local ox, oy = i * 3 * s, -i
+			line(ctx, x + dir * (ox - len * 0.4), y + oy - len * 0.5, x + dir * (ox + len * 0.4), y + oy + len * 0.5, if q < 0.4 then tone.w elseif q < 0.7 then tone.l else tone.n, if s > 1.2 then 2 else 1)
+		end
+	end)
+end
+-- 염왕권의 주먹(2026-11-30 — 공방 kits/salamander.js의 열셋째 ~ 열여섯째 판을 옮긴 것):
+--  사용자 "훨씬 용머리가 연하게 출력되고 지금처럼 순차적으로 용머리가 나오는게아니라 작열권처럼 주먹치는모션끝에 연한 용이펙트 나오는식이야 개별입력으로 1타, 2타 , 3타 가 있는형식인거지" ·
+--  "조금더 찐하게 만들고 3타만 용이 깨무는걸로" · "깨무는게 너무 빨라서 깨무는게 안보여 조금더 이펙트 찐하게하고 3타 깨무는게 잘보이게 조금조절해" · "크기좀 줄여 염왕권이펙트크기":
+--  누를 때마다 주먹 하나 — 손앞의 초승달 자국(smear) + 주먹이 뻗는 끝(내 앞 KING.at점)에 옅은(KING.alpha) 용 머리 하나. 1 · 2타 = 물지 않는 작은 머리(pfx_sl_headroar_s · 1타는 조금 위 · 2타는 조금 아래) ·
+--  3타 = 느리게 무는 가운데 머리(pfx_sl_headbite_m — 판정도 무는 때 KING.bite초에) · 강화판은 한 단계씩 큰 머리(pfx_sl_headroar · pfx_sl_headbite). at · at3 = { 보통, 강화판 }의 내 앞 자리.
+--  판정(앞으로 날아가는 상자)은 그림 없이 그대로 — 빠르기 270 → 420점/초 · 0.55 → 0.35초(닿는 거리는 약 147점 그대로: 2026-11-10 사용자 "살라 4차 보스기 가로 사거리 조금더 길어져야한다"). 수는 공방과 같다
+local FIST = { speed = 420, life = 0.35 }
+local KING = { at = { 18, 26 }, at3 = { 30, 40 }, alpha = 0.85, bite = 0.23 }
+local function kingHead(g, enh: boolean, dy: number?, bite: boolean?)
+	local at = if bite then KING.at3 else KING.at
+	g.play(if bite then (if enh then "pfx_sl_headbite" else "pfx_sl_headbite_m") else (if enh then "pfx_sl_headroar" else "pfx_sl_headroar_s"), "play", g.fwd(at[if enh then 2 else 1]), g.y - 9 + (dy or 0), g.dir, { alpha = KING.alpha })
+end
+local function fist(g, dmg: number, alt: boolean?)
 	local dir, tone, enh = g.dir, g.tone, g.s.enh == true
-	-- 날아가는 거리 0.42 → 0.55초 = 113 → 149점(2026-11-10 사용자 "살라 4차 보스기 가로 사거리 조금더 길어져야한다" · 제가 정한 것)
-	g.shot({ x = g.fwd(14), y = g.y - 9, vx = dir * 270, life = 0.55, w = if enh then 20 else 14, h = if enh then 24 else 18, dmg = dmg, o = { kb = 60 }, draw = function(ctx, p)
-		drawFist(ctx, p.x, p.y, if enh then 9 else 6, dir, tone)
-	end, every = if enh then { 0.04, function(p)
-		g.fx.shards(p.x - dir * 8, p.y, 1, tone, flameWith({ speed = 16 }))
-	end } else nil, finish = function(p)
-		g.fx.pop(p.x, p.y, tone, { r = if enh then 9 else 6 })
+	local y = g.y - 9
+	smear(g, g.fwd(10), y, dir, if enh then 13 else 10)
+	kingHead(g, enh, if alt then 1 else -1)
+	g.shot({ x = g.fwd(14), y = y, vx = dir * FIST.speed, life = FIST.life, w = if enh then 20 else 14, h = if enh then 24 else 18, dmg = dmg, o = { kb = 60 }, finish = function(p)
+		g.fx.shards(p.x, p.y, 3, tone, flameWith({ speed = 40, life = 0.3 }))
 	end })
 end
 
@@ -118,11 +166,14 @@ local TIDE = {
 }
 -- 굵은 광선(4차 화염 광선 — 2026-11-04 사용자 "4차 레이저 두께가 두꺼워져야하고" · 공방 kits/salamander.js의 thickBeam과 같다): 시트의 광선(waveproj · 16점)을 이 직업의 네 겹으로 두께 th까지 감싼다 —
 --  손에서 끝까지 0.06초에 뻗고 · 위아래 가장자리가 일렁이다가 · 끝 무렵 가늘어지며 사라진다
+--  2026-11-30(사용자 "화염 광선도 마찬가지 광선디자인은그대로여야해 색감이랑 불꽃형태만 넣는거야" · "화염광선에 레이져 옆으로 뾰족한효과 제거하고"): 색 = 불색 네 겹 · 가장자리를 두 물결로 거칠게(그 전: 고른 물결 하나 · 마디 14 → 22) ·
+--   뻗는 동안 앞 끝에 곧은 불꽃 하나(흰 심). 옆으로 눕는 불꽃 혀는 없다
 local BEAM_LAYERS = { { 1, "d" }, { 0.74, "n" }, { 0.46, "l" }, { 0.18, "w" } }
 local function thickBeam(g, x: number, y: number, dir: number, len: number, th: number, life: number?)
-	local tone, N, life0 = g.tone, 14, life or 0.42
+	local tone, N, life0 = g.tone, 22, life or 0.42
 	g.fx.add(life0, function(ctx, k)
 		local reach, thin, t = len * min(1, k / 0.15), if k < 0.6 then 1 else 1 - (k - 0.6) / 0.4, k * life0
+		local H = th * thin
 		for _, layer in BEAM_LAYERS do
 			local h = th * layer[1] * thin
 			if h >= 1 then
@@ -130,8 +181,10 @@ local function thickBeam(g, x: number, y: number, dir: number, len: number, th: 
 				for i = 0, N do
 					local u = i / N
 					local taper = if u < 0.08 then 0.4 + 0.6 * u / 0.08 else 1
-					table.insert(top, { x + dir * reach * u, y - (h / 2) * taper * (0.8 + 0.2 * sin(t * 40 + i * 1.7)) })
-					table.insert(bot, 1, { x + dir * reach * u, y + (h / 2) * taper * (0.8 + 0.2 * sin(t * 36 + i * 2.3)) })
+					local w1 = 0.78 + 0.12 * sin(t * 40 + i * 1.7) + 0.1 * sin(t * 63 + i * 3.9)
+					local w2 = 0.78 + 0.12 * sin(t * 36 + i * 2.3) + 0.1 * sin(t * 57 + i * 4.4)
+					table.insert(top, { x + dir * reach * u, y - (h / 2) * taper * w1 })
+					table.insert(bot, 1, { x + dir * reach * u, y + (h / 2) * taper * w2 })
 				end
 				for _, q in bot do
 					table.insert(top, q)
@@ -139,8 +192,15 @@ local function thickBeam(g, x: number, y: number, dir: number, len: number, th: 
 				poly(ctx, top, tone[layer[2]])
 			end
 		end
+		if k < 0.3 and H >= 2 then -- 앞 끝의 불꽃 머리(뻗는 동안)
+			local fx, fl = x + dir * reach, 1 - k / 0.3
+			tongue(ctx, fx - dir * 2, y, H * 0.55, H * fl, tone, { ang = if dir > 0 then 0 else 180, sway = sin(t * 40) * 2, core = true })
+			disc(ctx, fx, y, max(1, R(H * 0.3 * fl)), tone.w)
+		end
 	end)
 end
+-- 불덩이의 뒤로 찢기는 불꽃 혀 셋: { 기운 각(도), 길이의 몫 }
+local ORB_TONGUES = { { -28, 0.6 }, { 28, 0.6 }, { 0, 1 } }
 local function meteorOrb(g, dmg: number?)
 	local dir, tone, enh = g.dir, g.tone, g.s.enh == true -- 강화판: 큰 불덩이 · 꼬리 불꽃 · 140 → 200점 · 맞는 크기 16 x 16 → 30 x 60 · 돌아서는 끝에서 불기둥
 	local r, reach = if enh then 7 else 5, if enh then ORB.enh else ORB.reach
@@ -171,14 +231,20 @@ local function meteorOrb(g, dmg: number?)
 				end
 			end
 		end,
+		-- 2026-11-30(사용자 "불덩이 던지기는 원래 디자인에서 불화염구를 던지는기술에서 색감만 다르게 불꽃처럼하는거고"): 둥근 불덩이 그대로 — 검붉은 테 · 뒤(나아가는 반대쪽)로 찢기는 불꽃 혀 셋
+		--  (가운데가 길고 일렁인다 · 강화판은 더 길다) · 심이 앞으로 조금 쏠린다. 공방 kits/salamander.js의 meteorOrb와 같다
 		draw = function(ctx, p)
-			if enh then -- 꼬리 불꽃: 나아가는 쪽의 반대로
-				tongue(ctx, p.x, p.y, 8, 13, tone, { ang = if dir * (if (p.k or 0) < 0.5 then 1 else -1) > 0 then 172 else 8, core = false })
+			local face = dir * (if (p.k or 0) < 0.5 then 1 else -1)
+			local fl, back = 0.75 + 0.25 * sin(p.t * 40), if face > 0 then 180 else 0
+			for _, q in ORB_TONGUES do
+				local da, m = q[1], q[2]
+				tongue(ctx, p.x - face * (r - 2), p.y, r * (if da ~= 0 then 1.2 else 1.6), r * (if enh then 3.4 else 2.6) * m * (if da ~= 0 then 1 - 0.3 * fl else fl), tone, { ang = back + da, sway = sin(p.t * 34 + da) * 1.5, core = false })
 			end
+			disc(ctx, p.x, p.y, r + 1, tone.d)
 			disc(ctx, p.x, p.y, r, tone.n)
-			disc(ctx, p.x, p.y, r - 2, tone.l)
+			disc(ctx, p.x + face, p.y - 1, r - 2, tone.l)
 			ctx:style(tone.w)
-			ctx:rect(R(p.x) - 1, R(p.y) - 1, if enh then 3 else 2, if enh then 3 else 2)
+			ctx:rect(R(p.x + face) - 1, R(p.y) - 1, if enh then 3 else 2, if enh then 3 else 2)
 		end,
 		finish = function(_p) -- 받기: 손에서 작게 번쩍
 			g.fx.ring(hand(), g.y - ORB.up, 1, 7, tone, { squash = 1, back = false, life = 0.12 })
@@ -233,17 +299,6 @@ function pillar(g, x: number, y: number, w: number, h: number, o)
 		tongue(ctx, x, y, w * (0.7 + 0.3 * grow), h * grow, tone, { sway = sin(t * 22 + seed) * w * 0.3, core = k < 0.55 })
 	end, { delay = delay })
 end
--- 연기: 불이 지나간 자리에서 피어오르는 어두운 덩이
-local function smoke(g, x: number, y: number, n: number?, delay: number?)
-	for i = 0, (n or 3) - 1 do
-		local dx, r, vx, up = (g.rnd() - 0.5) * 14, 3 + g.rnd() * 3, (g.rnd() - 0.5) * 16, 26 + g.rnd() * 20
-		g.fx.add(0.7 + g.rnd() * 0.3, function(ctx, k)
-			ctx:alpha(0.5 * (1 - k))
-			disc(ctx, x + dx + vx * k, y - 4 - up * k, max(1, R(r * (0.6 + k * 0.8))), if i % 2 == 1 then 0x393e46 else 0x515864)
-			ctx:alpha(1)
-		end, { delay = (delay or 0) + i * 0.05, back = true })
-	end
-end
 -- 화염 강타 — 모으기: 머리 위에서 불티가 모여들며 불덩이가 자란다(불덩이 둘레로 불꽃 혀가 돈다)
 local function gather(g, dur: number)
 	local tone, grow = g.tone, if g.s.enh then 11 else 7 -- 강화판: 불덩이가 더 크게 자란다
@@ -267,48 +322,18 @@ local function gather(g, dur: number)
 		end
 	end })
 end
--- 화염 강타 — 내리침: 한가운데서 부채꼴로 터지는 불꽃 다발과 흰 섬광 · 땅을 훑는 불의 쐐기 · 양옆으로 차례로 솟는 불기둥(달아오름이면 더 많고 높다) · 연기 · 그을린 자국
---  3차 사냥기(2026-11-04 사용자 "스킬을 재배치해서 밸류랑 스킬퍼뎀을좀 재조정하자 … 3차 사냥기를 화염강타" — 그 전 2차): 보통 판도 넓게 — 불기둥 여섯 쌍(달아오름이면 일곱) · 양옆 78(94) → 130(151) · 위 44 → 56
---  강화판(2026-11-04 — "강화공격 사냥기 적용될때 사냥범위가 엄청나야하고" · 같은 날 "y축을 과도하게 길게 늘이지마"): 불기둥 일곱 쌍(양옆 190 · 위 96 — 불기둥이 그 끝 · 그 높이까지 선다) · 불꽃 다발 아홉 · 큰 섬광
+-- 화염 강타 — 내리침(3차 사냥기 — 2026-11-04 사용자 "… 3차 사냥기를 화염강타"): 양옆 130(달아오름 151 · 강화판 190) · 위 56(강화판 96) — 범위 · 몫은 그대로.
+--  2026-11-30 리마스터(사용자 "화염강타는 이대로 합격"): 부채꼴 불꽃 혀 · 별 섬광 · 땅을 훑는 쐐기 · 양옆 불기둥 · 연기 → 땅을 휘감는 바다뱀 그림 하나(pfx_sl_coilslam — 내려친 자리에서 튀어나와
+--   양옆의 납작한 타원을 한 바퀴 넘게 돌고 앞에서 문다 · 강화판은 큰 것 pfx_sl_coilslam2) + 불티 + 그을린 자국. 공방 kits/salamander.js의 slam과 같다
 local SCORCH = { -17, -6, 4, 13, 22 }
 local function slam(g)
 	local x, y, tone, enh = g.x, g.y, g.tone, g.s.enh == true
 	local big = hot(g) or enh
 	local n = if enh or big then 7 else 6
 	local step = if enh then 27 else 21
-	local reach, up = if enh then 190 else n * step + 4, if enh then 1.6 else 1.15
-	g.fx.add(0.42, function(ctx, k)
-		local grow = if k < 0.2 then k / 0.2 else 1 - (k - 0.2) / 0.8
-		for i = 0, (if enh then 8 else 6) do
-			tongue(ctx, x, y, if enh then 15 else 13, (if big then 48 else 38) * up * grow * (if i % 2 == 1 then 0.75 else 1), tone, { ang = if enh then 18 + i * 18 else 24 + i * 22, sway = sin(k * 20 + i) * 2, core = k < 0.5 })
-		end
-		if k < 0.3 then
-			poly(ctx, starPts(x, y - 8, (if enh then 50 else 30) * (1 - k * 2), k * 2), tone.w)
-		end
-	end)
-	g.fx.add(0.3, function(ctx, k)
-		local r = reach * (1 - (1 - k) * (1 - k))
-		ctx:alpha(1 - k)
-		for _, sd in { -1, 1 } do
-			poly(ctx, { { x, y }, { x + sd * r, y }, { x + sd * r * 0.7, y - 7 * (1 - k) } }, tone.l)
-			poly(ctx, { { x, y }, { x + sd * r * 0.8, y }, { x + sd * r * 0.5, y - 3 } }, tone.w)
-		end
-		ctx:alpha(1)
-	end)
-	for i = 1, n do
-		for _, sd in { -1, 1 } do
-			local px = x + sd * i * step
-			pillar(g, px, y, (if enh then 18 else 15) - i, if enh then 88 - i * 6 else (if big then 64 else 54) - i * 5, { delay = i * (if enh then 0.04 else 0.045), seed = i * sd })
-			g.after(i * 0.05, function()
-				g.fx.shards(px, y - 10, 2, tone, flame)
-			end)
-			g.after(i * 0.05 + 0.3, function()
-				smoke(g, px, y - 6, 2)
-			end)
-		end
-	end
-	g.fx.shards(x, y - 6, if enh then 34 else 24, tone, flameWith({ speed = if enh then 220 else 180, up = 100 }))
-	smoke(g, x, y - 10, 5, 0.25)
+	local reach = if enh then 190 else n * step + 4
+	g.play(if enh then "pfx_sl_coilslam2" else "pfx_sl_coilslam", "play", x, y, g.dir, {})
+	g.fx.shards(x, y - 6, if enh then 14 else 10, tone, flameWith({ speed = if enh then 200 else 160, up = 100 }))
 	g.fx.add(1.2, function(ctx, k)
 		ctx:alpha(0.45 * (1 - k))
 		ctx:style(0x12161c)
@@ -327,169 +352,304 @@ local function slam(g)
 	g.shake(1, 0.12)
 end
 -- 화산권(4차 극딜기 sl_dragon · 다시 쓰기 60초) — 2026-10-26 다시 지음(사용자 "살라맨더 4차 60초쿨 극딜기 … 돌진하는 매커니즘을 좀 빼고 스킬설계를 다시해봐"):
---  전에는 「화염 질주」 — 310도트를 돌진하며 불길을 남기고 끝에서 터졌다(쓰면 몸이 멀리 가 버려 보스 앞에서 쓰기 어려웠다).
---  이제는 제자리에서: 땅을 내려치면(slam) 앞의 땅이 갈라지며 달아오르고 → 거대한 불주먹이 땅에서 솟구쳐 적을 띄운다(한 번) → 꼭대기에서 크게 터진다(한 번) → 그 자리가 4초 동안 불탄다.
---  솟는 주먹은 살라맨더의 주먹 모양(drawFist)을 위로 세운 것 · 둘레의 불꽃 혀와 불기둥 · 연기는 이 직업의 것. 이름 · 모양 · 숫자는 제가 정한 것
-local VOLCANO_AT, VOLCANO_W = 70, 150 -- 솟는 자리(내 앞 몇 도트) · 터지고 불타는 너비
-local function upFist(ctx, x: number, y: number, s: number, tone) -- 위로 치켜든 주먹(앞에서 본 모습): 팔목 · 어두운 테 · 손가락 마디 넷(밝은 윗면 · 사이의 금) · 가로지르는 엄지 · 반짝임. (x, y) = 주먹의 가운데
-	poly(ctx, { { x - s * 0.55, y + s * 0.6 }, { x + s * 0.55, y + s * 0.6 }, { x + s * 0.8, y + s * 2.6 }, { x - s * 0.8, y + s * 2.6 } }, tone.d) -- 팔목
-	poly(ctx, { { x - s * 0.45, y + s * 0.6 }, { x + s * 0.2, y + s * 0.6 }, { x + s * 0.3, y + s * 2.6 }, { x - s * 0.6, y + s * 2.6 } }, tone.n)
-	local function box(x0: number, y0: number, x1: number, y1: number, c, cut: number)
-		poly(ctx, { { x0 + cut, y0 }, { x1 - cut, y0 }, { x1, y0 + cut }, { x1, y1 - cut }, { x1 - cut, y1 }, { x0 + cut, y1 }, { x0, y1 - cut }, { x0, y0 + cut } }, c)
-	end
-	box(x - s - 1, y - s * 0.85 - 1, x + s + 1, y + s * 0.85 + 1, tone.d, s * 0.35) -- 어두운 테
-	box(x - s, y - s * 0.85, x + s, y + s * 0.85, tone.n, s * 0.3) -- 주먹
-	local fw = s * 0.5
-	for i = 0, 3 do -- 손가락 마디 넷: 밝은 윗면 · 사이의 어두운 금
-		local fx0 = x - s + i * fw
-		box(fx0 + 1, y - s * 0.8, fx0 + fw - 1, y - s * 0.15, tone.l, 1)
-		if i > 0 then
-			line(ctx, fx0, y - s * 0.85, fx0, y + s * 0.05, tone.d, 1)
-		end
-	end
-	box(x - s * 0.95, y + s * 0.12, x + s * 0.35, y + s * 0.5, tone.l, 1) -- 엄지(앞을 가로지른다)
-	line(ctx, x - s * 0.95, y + s * 0.52, x + s * 0.35, y + s * 0.52, tone.d, 1)
-	ctx:style(tone.w)
-	ctx:rect(R(x - s * 0.8), R(y - s * 0.72), 2, 1) -- 반짝임
-end
-local function volcanoCrack(g) -- 쓰기 시작: 앞의 땅이 갈라지며 붉게 달아오른다(솟을 자리를 미리 알린다)
+--  전에는 「화염 질주」(310도트 돌진) → 10-26 제자리: 앞의 땅이 갈라지고 거대한 불주먹이 솟구쳐 띄운다(8) → 꼭대기에서 터진다(14) → 4초 불탄다.
+--  2026-11-30(사용자 "화산권 좀 연타형식으로 불꽃주먹이 나와서 다다다다 치는 메이플 은월의 파쇄연권 스킬처럼"): 내 앞 VOLCANO_AT점의 한 자리를 큰 불주먹 아홉이 여러 각도에서 0.095초마다 친다
+--   (punch를 빠르게 되풀이하는 동안) → 두 주먹이 위에서 내리꽂혀(slam) 터진다 → 4초 불탄다. 그림 = 공방 pixelfx lune/sl-firebarrage 하나(pfx_sl_firebarrage — 51장 1.7초 · 때는 그 그림의 것과 같다).
+--   몫: 그 전의 8 + 14 = 22를 주먹 아홉 x 1 + 마지막 13으로 나눴다(합이 같다). 공방 kits/salamander.js의 barrage와 같다 — 다른 점 하나: 게임은 멈칫(stop) 동안 내 화면의 때만 서고 그림(g.play)은 흐른다 →
+--   아홉 주먹의 멈칫(공방 0.03초씩)을 빼 그림과 타가 어긋나지 않게 했다(마지막 내리꽂기의 멈칫은 그대로 · 제가 정한 것)
+local VOLCANO_AT, VOLCANO_W = 70, 150 -- 치는 자리(내 앞 몇 도트) · 맞고 불타는 너비(그 전과 같다)
+local BARRAGE = { t0 = 0.15, gap = 0.095, fly = 0.05, n = 9, slam = 1.16, w = 1, last = 13 }
+local function barrage(g)
 	local cx, y, tone = g.fwd(VOLCANO_AT), g.y, g.tone
-	g.fx.add(0.55, function(ctx, k)
-		local w = VOLCANO_W / 2 * min(1, k * 2.5)
-		for i = -6, 6 do
-			local x0 = cx + i * w / 6
-			local x1 = cx + (i + 1) * w / 6
-			if i < 6 then
-				line(ctx, x0, y + (if i % 2 == 0 then 0 else 1), x1, y + (if i % 2 == 0 then 1 else 0), if k > 0.6 and i % 2 == 0 then tone.w else tone.l, 1)
-			end
-		end
-		for i = -3, 3 do
-			tongue(ctx, cx + i * w / 3, y, 5, (4 + 5 * abs(sin(k * 14 + i))) * min(1, k * 2), tone, { core = false })
-		end
-	end, { back = true })
-end
-local function volcano(g) -- 내려친 순간: 솟는 불주먹(한 번) → 꼭대기에서 터짐(한 번) → 불타는 땅
-	local cx, y, tone = g.fwd(VOLCANO_AT), g.y, g.tone
-	g.shake(4, 0.2)
-	g.fx.add(0.2, function(ctx, k)
-		poly(ctx, starPts(cx, y - 4, 34 * (1 - k * 0.6), k * 2), if k < 0.5 then tone.w else tone.l)
-	end)
-	g.fx.add(0.42, function(ctx, k) -- 땅에서 솟구치는 거대한 불주먹 + 감싸는 불꽃 혀
-		local rise = if k < 0.55 then 1 - (1 - k / 0.55) ^ 2 else 1
-		local fy = y - 10 - 56 * rise
-		for i = -2, 2 do
-			tongue(ctx, cx + i * 9, y, 14 - abs(i) * 2, (66 - abs(i) * 14) * rise, tone, { sway = sin(k * 24 + i) * 3, core = i == 0 })
-		end
-		upFist(ctx, cx, fy, 13, tone)
-	end)
-	g.fx.shards(cx, y - 10, 18, tone, flameWith({ speed = 120, up = 220 }))
-	g.hitAt(cx, y, VOLCANO_W / 2 - 5, 100, 8, { lift = 280, stop = 0.06 }) -- 솟구침: 띄운다
-	g.after(0.3, function() -- 꼭대기에서 터진다: 큰 섬광 · 양옆으로 차례로 솟는 불기둥 · 불티 · 연기
-		local top = y - 66
-		g.invert(0.08)
-		g.shake(8, 0.4)
-		g.fx.add(0.3, function(ctx, k)
-			poly(ctx, starPts(cx, top, 64 * (1 - k * 0.7), k), if k < 0.4 then tone.w else tone.l)
+	g.dim(0.4, 1.9)
+	g.play("pfx_sl_firebarrage", "play", cx, y, g.dir, {})
+	for i = 0, BARRAGE.n - 1 do -- 다다다다
+		g.after(BARRAGE.t0 + i * BARRAGE.gap + BARRAGE.fly, function()
+			g.hitAt(cx, y, VOLCANO_W / 2 - 5, 100, BARRAGE.w, { kb = 8 })
+			g.shake(1, 0.05)
 		end)
-		for i = -4, 4 do
-			pillar(g, cx + i * 18, y, 16 - abs(i), 74 - abs(i) * 11, { delay = abs(i) * 0.04, life = 0.7, seed = i })
-		end
-		g.fx.shards(cx, top, 34, tone, flameWith({ speed = 240, up = 80 }))
-		smoke(g, cx, y - 20, 8, 0.25)
-		g.hitAt(cx, y, VOLCANO_W / 2, 90, 14, { kb = 120, stop = 0.1 }) -- 터짐
-		fireZone(g, cx, y, VOLCANO_W, 4) -- 터진 자리가 4초 동안 불탄다
+	end
+	g.after(BARRAGE.slam, function() -- 두 주먹이 내리꽂힌다: 터짐 · 4초 불타는 땅
+		g.invert(0.06)
+		g.shake(7, 0.35)
+		g.fx.shards(cx, y - 10, 10, tone, flameWith({ speed = 140, up = 200 }))
+		g.hitAt(cx, y, VOLCANO_W / 2, 90, BARRAGE.last, { kb = 120, lift = 180, stop = 0.1 })
+		fireZone(g, cx, y, VOLCANO_W, 4)
 	end)
 end
 
--- 화룡 승천(4차 광역기 · 다시 쓰기 12초 · 맵 전체 — 2026-10-24 사용자 "무니, 리븐 광역기 만든것처럼 엑시온, 리퍼, 살라맨더 4차 스킬포인트 조정해서 그 빈포인트로 투자하는 완전 멋진 광역기만들자"):
---  주먹을 내지르면(punch 4장) 불꽃 용이 주먹에서 뛰쳐나와 화면을 휘감아 난다 — 앞으로 화면 끝까지 → 위로 감아 돌아 뒤쪽 끝까지 → 하늘로 솟구친다(1.2초).
---  몸 = 마디 스물넷(머리에서 꼬리로 작아지는 불덩이 · 어두운 테 · 밝은 등 · 등 가시) · 머리 = 큰 불덩이 + 벌린 턱 · 뿔 둘 · 흰 눈 · 지나간 자리에 불티.
---  용의 머리가 지나가는 차례로 적마다 불꽃이 터진다. 판정은 쓰는 순간 한 번: 맵의 모든 적. 이름 · 모양 · 길은 제가 정한 것(화염 질주의 돌진 · 불새와 겹치지 않게 「하늘을 나는 용」으로)
-local WYRM_T, WYRM_SEG = 1.2, 24
-local WYRM_PATH = { { 10, -14 }, { 150, -40 }, { 300, -24 }, { 340, -84 }, { 180, -104 }, { -80, -76 }, { -290, -96 }, { -270, -170 }, { -90, -230 }, { 10, -340 } } -- (앞 · 위) 도트 — 앞 = 주먹 쪽
-local function wyrmAt(x0: number, y0: number, dir: number, u: number)
-	local n = #WYRM_PATH - 1
-	local f = math.clamp(u, 0, 1) * n
-	local i = math.min(n - 1, floor(f))
-	local t = f - i
-	local p0, p1, p2, p3 = WYRM_PATH[max(1, i)], WYRM_PATH[i + 1], WYRM_PATH[i + 2], WYRM_PATH[math.min(n + 1, i + 3)]
-	local function cr(a: number, b: number, c: number, d: number): number -- 캣멀롬 곡선(점을 지나는 부드러운 길)
-		return 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t)
-	end
-	return x0 + dir * cr(p0[1], p1[1], p2[1], p3[1]), y0 + cr(p0[2], p1[2], p2[2], p3[2])
+-- 파공권(그 전 「화룡 승천」 · sl_wyrm — 4차 광역기 · 다시 쓰기 12초 · 맵 전체 — 2026-10-24 사용자 "무니, 리븐 광역기 만든것처럼 엑시온, 리퍼, 살라맨더 4차 스킬포인트 조정해서 그 빈포인트로 투자하는 완전 멋진 광역기만들자"):
+--  그 전(10-24 ~): 주먹에서 불꽃 용이 뛰쳐나와 화면을 휘감아 날다 하늘로 솟구쳤다(코드로 그린 용 · 판정은 쓰는 순간).
+--  2026-11-30(사용자 "화룡승천은 좀더 화려하게 스킬이름도 다르게하고 화면에 주먹자국 팡 나면서 화면깨지고 광역기 이런느낌으로" ·
+--   "파공권깨지는게 왜 네모로 갈려서 깨지는거야 깨지는 자국이랑 동일해야지 그리고 주먹 자국 퀄리티도 너무낮고"): 이름 「파공권」 — 주먹을 내지르면 큰 불주먹이 화면 가운데(보는 쪽으로 PAGONG.dx)에 「팡」
+--   (그림 pfx_sl_fistprint) · PAGONG.hit초에 맵의 모든 적이 맞는다(멈칫) → 자국에서 화면 끝까지 금이 번지고 → PAGONG.brk초에 금의 그물 그대로 조각나 바깥으로 튀고 · 돌고 · 떨어진다 ·
+--   적마다 불기둥 · 화면이 주황으로 한 번 달아오른다. 금이 곧 조각의 가장자리다: 그물 = 자국 둘레에서 화면 밖까지 뻗는 꺾인 줄 PAGONG.n개 + 그 줄들을 잇는 둘레 금 둘 →
+--   그물의 칸(줄 사이 x 띠 셋 + 가운데)이 그대로 조각 = 어둡게 물든 유리(금이 번지는 동안 화면 전체를 덮던 어둠)의 조각. 화면 그림 자체를 오려 옮기지는 않는다(로블록스는 네모로만 오릴 수 있다).
+--  공방 kits/salamander.js의 pagong · pagongNet을 줄마다 옮긴 것. 판정의 몫(12)은 그 전과 같고 때만 쓰는 순간 → 0.1초 뒤. 옮기며 더한 것: 화면 밖으로 뻗는 금 · 조각은 화면 안의 부분만 찍는다(lineIn · clipPoly —
+--   점을 하나씩 찍는 그림판이 화면 밖을 헛돌지 않게) · 그물은 처음 그릴 때 만든다(서버는 그리지 않으니 만들지 않는다)
+--  띠의 번호: 공방은 0부터(가운데 -1) · 여기는 1부터(가운데 0)
+local PAGONG = { hit = 0.1, brk = 0.56, dx = 36, dy = -14, n = 10, rings = { { 46, 34 }, { 92, 70 }, { 176, 136 } }, far = 520, tint = 0.5, glass = 0x10131a, life = 0.95 }
+local VW, VH = Origin.VW, Origin.VH
+local function hyp(x: number, y: number): number
+	return sqrt(x * x + y * y)
 end
-local function drawWyrm(ctx, x0: number, y0: number, dir: number, u: number, tone)
-	for j = WYRM_SEG, 1, -1 do
-		local uj = u - j * 0.011
-		if uj > 0 then
-			local x, y = wyrmAt(x0, y0, dir, uj)
-			local r = max(2, floor(7 - j * 0.22))
-			disc(ctx, x, y, r + 1, tone.d)
-			disc(ctx, x, y, r, tone.n)
-			disc(ctx, x, y - 1, max(1, r - 2), tone.l)
-			if j % 3 == 0 then -- 등 가시
-				poly(ctx, { { x - 2, y - r }, { x + 2, y - r }, { x, y - r - 4 } }, tone.l)
+-- 선의 화면 안 부분(t0 ~ t1)을 한 변씩 좁힌다
+local function clipT(p: number, q: number, t0: number, t1: number): (boolean, number, number)
+	if p == 0 then
+		return q >= 0, t0, t1
+	end
+	local r = q / p
+	if p < 0 then
+		if r > t1 then
+			return false, t0, t1
+		end
+		return true, max(t0, r), t1
+	end
+	if r < t0 then
+		return false, t0, t1
+	end
+	return true, t0, min(t1, r)
+end
+-- 선을 네모(box = { 왼쪽, 위, 오른쪽, 아래 }) 안의 부분만 긋는다
+local function lineIn(ctx, ax: number, ay: number, bx: number, by: number, c: number, th: number, box)
+	local dx, dy = bx - ax, by - ay
+	local ok, t0, t1 = clipT(-dx, ax - box[1], 0, 1)
+	if ok then
+		ok, t0, t1 = clipT(dx, box[3] - ax, t0, t1)
+	end
+	if ok then
+		ok, t0, t1 = clipT(-dy, ay - box[2], t0, t1)
+	end
+	if ok then
+		ok, t0, t1 = clipT(dy, box[4] - ay, t0, t1)
+	end
+	if ok then
+		line(ctx, ax + dx * t0, ay + dy * t0, ax + dx * t1, ay + dy * t1, c, th)
+	end
+end
+-- 다각형을 네모 안의 부분만 남긴다(한 변씩 잘라 낸다): { 축(1 가로 · 2 세로), box의 몇째, 안쪽의 부호 }
+local CLIP = { { 1, 1, 1 }, { 1, 3, -1 }, { 2, 2, 1 }, { 2, 4, -1 } }
+local function clipPoly(pts, box)
+	local out = pts
+	for _, e in CLIP do
+		local inp, ax, bound, sg = out, e[1], box[e[2]], e[3]
+		out = {}
+		local n = #inp
+		for i = 1, n do
+			local a, b = inp[i], inp[i % n + 1]
+			local da, db = sg * (a[ax] - bound), sg * (b[ax] - bound)
+			if da >= 0 then
+				table.insert(out, a)
+			end
+			if (da >= 0) ~= (db >= 0) then
+				local t = da / (da - db)
+				table.insert(out, { a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t })
 			end
 		end
 	end
-	local hx, hy = wyrmAt(x0, y0, dir, u)
-	local nx = wyrmAt(x0, y0, dir, min(1, u + 0.01))
-	local f = if nx >= hx then 1 else -1 -- 머리는 나아가는 쪽을 본다
-	disc(ctx, hx, hy, 9, tone.d)
-	disc(ctx, hx, hy, 8, tone.n)
-	disc(ctx, hx - f, hy - 2, 5, tone.l)
-	poly(ctx, { { hx + f * 4, hy - 3 }, { hx + f * 15, hy - 6 }, { hx + f * 6, hy } }, tone.n) -- 벌린 턱(위)
-	poly(ctx, { { hx + f * 4, hy + 2 }, { hx + f * 13, hy + 6 }, { hx + f * 5, hy + 5 } }, tone.d) -- 벌린 턱(아래)
-	line(ctx, hx - f * 2, hy - 7, hx - f * 9, hy - 15, tone.l, 2) -- 뿔
-	line(ctx, hx + f, hy - 8, hx - f * 4, hy - 17, tone.l, 2)
-	disc(ctx, hx + f * 2, hy - 3, 1, tone.w) -- 눈
-	disc(ctx, hx + f * 17, hy - 2, 3, tone.l) -- 입김
-	disc(ctx, hx + f * 21, hy - 3, 2, tone.w)
+	return out
 end
-local function wyrm(g)
-	local x0, y0, dir, tone = g.fwd(10), g.y - 14, g.dir, g.tone
-	g.shake(3, 0.3)
-	local embers = {}
-	for i = 1, 44 do
-		embers[i] = { u = g.rnd(), dx = (g.rnd() - 0.5) * 10, dy = (g.rnd() - 0.5) * 10, c = if g.rnd() < 0.5 then tone.l else tone.n }
+-- 금의 그물: node[i][b] = 줄 i의 마디(b 1 자국 둘레 · 2 · 3 둘레 금 · 4 화면 밖) · mid[i][b] = 마디 사이의 꺾인 점 · rmid[i][b] = 둘레 금(b 1 ~ 3)에서 줄 i와 i + 1 사이의 꺾인 점
+--  cells = 조각: 가운데(자국 · b 0) + 줄 사이 x 띠 셋(b 1 ~ 3). pts = 꼭짓점(금을 따라) · cx, cy = 도는 가운데 · dx, dy = 튀는 쪽 · v 빠르기 · w 도는 빠르기 · dly 늦게 · glint 빛 줄
+local function pagongNet(g, px: number, py: number)
+	local n = PAGONG.n
+	local node, mid, rmid, ang = {}, {}, {}, {}
+	for i = 1, n do
+		ang[i] = ((i - 1) / n) * math.pi * 2 + 0.25 + (g.rnd() - 0.5) * 0.3
 	end
-	local life = WYRM_T + 0.5
-	g.fx.add(life, function(ctx, k)
-		local t = k * life
-		for _, e in embers do -- 지나간 자리의 불티(위로 떠오르며 꺼진다)
-			local age = t - e.u * WYRM_T
-			if age > 0 and age < 0.45 then
-				local ex, ey = wyrmAt(x0, y0, dir, e.u)
-				ctx:alpha(1 - age / 0.45)
-				ctx:style(e.c)
-				ctx:rect(R(ex + e.dx), R(ey + e.dy - age * 30), 2, 2)
-			end
+	for i = 1, n do
+		local a, row = ang[i], {}
+		for b, ring in PAGONG.rings do
+			local k = if b > 1 then 0.85 + g.rnd() * 0.3 else 1
+			local da = if b > 1 then (g.rnd() - 0.5) * 0.12 else 0
+			row[b] = { px + cos(a + da) * ring[1] * k, py + sin(a + da) * ring[2] * k }
 		end
-		ctx:alpha(if t < WYRM_T then 1 else max(0, (life - t) / 0.5))
-		drawWyrm(ctx, x0, y0, dir, t / WYRM_T, tone)
+		row[4] = { px + cos(a) * PAGONG.far, py + sin(a) * PAGONG.far }
+		node[i] = row
+		local ms = {}
+		for b = 1, 3 do
+			local p0, p1 = row[b], row[b + 1]
+			local len = hyp(p1[1] - p0[1], p1[2] - p0[2])
+			if len == 0 then
+				len = 1
+			end
+			local off = (g.rnd() - 0.5) * min(22, len * 0.22)
+			local u = 0.35 + g.rnd() * 0.3
+			ms[b] = { p0[1] + (p1[1] - p0[1]) * u - (p1[2] - p0[2]) / len * off, p0[2] + (p1[2] - p0[2]) * u + (p1[1] - p0[1]) / len * off }
+		end
+		mid[i] = ms
+	end
+	for i = 1, n do
+		local j = i % n + 1
+		local rs = {}
+		for b = 1, 3 do
+			local p0, p1 = node[i][b], node[j][b]
+			local mx, my = (p0[1] + p1[1]) / 2, (p0[2] + p1[2]) / 2
+			local k = if b > 1 then 0.86 + g.rnd() * 0.22 else 1.04
+			rs[b] = { px + (mx - px) * k, py + (my - py) * k }
+		end
+		rmid[i] = rs
+	end
+	local centre = {}
+	for i = 1, n do
+		table.insert(centre, node[i][1])
+		table.insert(centre, rmid[i][1])
+	end
+	local cells = { { b = 0, pts = centre } }
+	for i = 1, n do
+		local j = i % n + 1
+		for b = 1, 3 do
+			local pts = { node[i][b], mid[i][b], node[i][b + 1] }
+			if b < 3 then
+				table.insert(pts, rmid[i][b + 1])
+			end
+			table.insert(pts, node[j][b + 1])
+			table.insert(pts, mid[j][b])
+			table.insert(pts, node[j][b])
+			table.insert(pts, rmid[i][b])
+			table.insert(cells, { b = b, pts = pts })
+		end
+	end
+	for _, c in cells do
+		local sx, sy = 0, 0
+		for _, p in c.pts do
+			sx += p[1]
+			sy += p[2]
+		end
+		local cx, cy = sx / #c.pts, sy / #c.pts
+		if c.b == 3 then -- (맨 바깥 띠는 화면 밖까지 뻗어 있다 — 보이는 쪽에서 돈다)
+			local d = hyp(cx - px, cy - py)
+			if d == 0 then
+				d = 1
+			end
+			cx, cy = px + (cx - px) / d * 230, py + (cy - py) / d * 230
+		end
+		c.cx, c.cy = cx, cy
+		local dx, dy = cx - px, cy - py
+		local r = hyp(dx, dy)
+		if r == 0 then
+			r = 1
+		end
+		local band = c.b - 1 -- (공방의 띠 번호 — 가운데 -1 · 띠 0 ~ 2)
+		c.dx = if band < 0 then 0 else dx / r
+		c.dy = if band < 0 then 0 else dy / r
+		c.v = if band < 0 then 0 else (150 + g.rnd() * 90) * (1.15 - 0.22 * band)
+		c.w = (g.rnd() - 0.5) * (if band < 0 then 1.2 else 5.5 - 1.3 * band)
+		c.dly = if band < 0 then 0 else 0.02 + 0.035 * band
+		c.glint = g.rnd()
+	end
+	return { node = node, mid = mid, rmid = rmid, cells = cells }
+end
+local function pagong(g)
+	local cam, dir, tone, n = Origin.camOf(g), g.dir, g.tone, PAGONG.n
+	local px, py = cam.x + VW / 2 + dir * PAGONG.dx, cam.y + VH / 2 + PAGONG.dy
+	local net
+	local function netOf()
+		if not net then
+			net = pagongNet(g, px, py)
+		end
+		return net
+	end
+	local function viewBox() -- 지금의 화면(조금 넉넉히)
+		local c = Origin.camOf(g)
+		return { c.x - 4, c.y - 4, c.x + VW + 4, c.y + VH + 4 }
+	end
+	local function seg(ctx, box, a, b, hotNow: boolean, far: boolean) -- 금 한 토막: 검은 틈(3점) 위에 달아오른 속(1점)
+		lineIn(ctx, a[1], a[2], b[1], b[2], 0x2a0d0a, 3, box)
+		lineIn(ctx, a[1], a[2], b[1], b[2], if hotNow then tone.w elseif far then tone.n else tone.l, 1, box)
+	end
+	-- ① 어둡게 물드는 유리(쓰는 순간부터 깨질 때까지 화면 전체) + 금의 그물(팡 뒤 0.2초에 화면 끝까지 번진다 — 줄이 둘레 금에 닿으면 그 둘레 금이 켜진다)
+	g.fx.add(PAGONG.brk, function(ctx, k)
+		local t, c0 = k * PAGONG.brk, Origin.camOf(g)
+		ctx:alpha(PAGONG.tint * min(1, t / PAGONG.hit))
+		ctx:style(PAGONG.glass)
+		ctx:rect(R(c0.x) - 8, R(c0.y) - 8, VW + 16, VH + 16)
 		ctx:alpha(1)
-	end)
-	-- 판정은 여기 한 번: 맵의 모든 적 — 불꽃은 용의 머리가 그 적에게 가장 가까이 지나가는 때에
-	for _, m in g.mobs() do
-		g.hurt(m, 12, { stop = 0.08 })
-		local mx, my = m.x, m.y - (m.h or 16) / 2
-		local best, bu = math.huge, 0
-		for s = 0, 60 do
-			local px, py = wyrmAt(x0, y0, dir, s / 60)
-			local d = (px - mx) ^ 2 + ((py - my) * 0.5) ^ 2
-			if d < best then
-				best, bu = d, s / 60
+		if t >= PAGONG.hit then
+			local web, box = netOf(), viewBox()
+			local grow, hotNow = min(1, (t - PAGONG.hit) / 0.2) * 3, t - PAGONG.hit < 0.07 -- grow = 금의 앞 끝이 지난 띠(0 ~ 3)
+			for i = 1, n do
+				for b = 1, 3 do
+					local u = math.clamp(grow - (b - 1), 0, 1)
+					if u <= 0 then
+						break
+					end
+					local A, M, B = web.node[i][b], web.mid[i][b], web.node[i][b + 1]
+					if u < 0.5 then
+						seg(ctx, box, A, { A[1] + (M[1] - A[1]) * u * 2, A[2] + (M[2] - A[2]) * u * 2 }, hotNow, b > 1)
+					else
+						seg(ctx, box, A, M, hotNow, b > 1)
+						seg(ctx, box, M, { M[1] + (B[1] - M[1]) * (u * 2 - 1), M[2] + (B[2] - M[2]) * (u * 2 - 1) }, hotNow, b > 1)
+					end
+				end
+				for b = 2, 3 do
+					if grow >= b - 1 then
+						local j = i % n + 1
+						seg(ctx, box, web.node[i][b], web.rmid[i][b], hotNow, true)
+						seg(ctx, box, web.rmid[i][b], web.node[j][b], hotNow, true)
+					end
+				end
 			end
 		end
-		g.after(bu * WYRM_T, function()
-			g.fx.pop(mx, my, tone, { r = 9, life = 0.2 })
-			g.fx.shards(mx, my, 7, tone, flame)
-			g.fx.ring(mx, my + (m.h or 16) / 2, 3, 18, tone, { squash = 0.35, life = 0.3 })
+	end)
+	g.play("pfx_sl_fistprint", "play", px, py, dir, {})
+	g.after(PAGONG.hit, function() -- 팡: 맵의 모든 적이 한꺼번에 맞는다(멈칫 · 흔들림)
+		g.stop(0.07)
+		g.shake(5, 0.25)
+		for _, m in g.mobs() do
+			g.hurt(m, 12, { stop = 0.08 })
+		end
+	end)
+	g.after(PAGONG.brk, function() -- 깨진다: 그물의 칸이 그대로 조각 — 자국에서 바깥으로 튀며 돌고 떨어진다(가까운 띠부터) · 적마다 불기둥 · 화면이 주황으로 한 번 달아오른다
+		g.shake(8, 0.4)
+		g.invert(0.04)
+		g.fx.add(PAGONG.life, function(ctx, k)
+			local t, web, box = k * PAGONG.life, netOf(), viewBox()
+			for _, c in web.cells do
+				local u = max(0, t - c.dly)
+				local a = max(0, 1 - max(0, u - 0.35) / 0.5)
+				if a > 0 then
+					local ox, oy, rot = c.dx * c.v * u, c.dy * c.v * u + 0.5 * 560 * u * u, c.w * u
+					local cs, sn, sc = cos(rot), sin(rot), 1 - 0.3 * min(1, u / 0.7)
+					local pts = {}
+					for i, p in c.pts do
+						local lx, ly = (p[1] - c.cx) * sc, (p[2] - c.cy) * sc
+						pts[i] = { c.cx + ox + lx * cs - ly * sn, c.cy + oy + lx * sn + ly * cs }
+					end
+					local shown = clipPoly(pts, box)
+					if #shown >= 3 then -- 어두운 유리 조각
+						ctx:alpha(min(1, PAGONG.tint * 1.5) * a)
+						poly(ctx, shown, PAGONG.glass)
+					end
+					ctx:alpha(a)
+					local edge = if u < 0.08 then tone.w elseif u < 0.3 then tone.l else tone.n
+					for i = 1, #pts do -- 달아오른 가장자리(= 금)
+						local p0, p1 = pts[i], pts[i % #pts + 1]
+						if not (c.b == 3 and hyp(p0[1] - p1[1], p0[2] - p1[2]) > 300) then
+							lineIn(ctx, p0[1], p0[2], p1[1], p1[2], edge, 1, box)
+						end
+					end
+					if c.glint > 0.45 and #pts > 4 then -- 유리의 빛 줄
+						local p0, p1 = pts[2], pts[#pts - 1]
+						lineIn(ctx, p0[1] * 0.7 + p1[1] * 0.3, p0[2] * 0.7 + p1[2] * 0.3, p0[1] * 0.3 + p1[1] * 0.7, p0[2] * 0.3 + p1[2] * 0.7, 0xffffff, 1, box)
+					end
+				end
+			end
+			ctx:alpha(1)
 		end)
-	end
-	g.after(WYRM_T * 0.78, function() -- 하늘로 솟구친다
-		g.invert(0.05)
-		g.shake(5, 0.3)
+		local c2 = Origin.camOf(g)
+		g.fx.add(0.3, function(ctx, k)
+			ctx:alpha(0.25 * (1 - k))
+			ctx:style(tone.n)
+			ctx:rect(R(c2.x), R(c2.y), VW, VH)
+			ctx:alpha(1)
+		end, { back = true })
+		g.fx.shards(px, py, 14, tone, flameWith({ speed = 220, up = 60 }))
+		for _, m in g.mobs() do
+			local mx, my = m.x, m.y
+			pillar(g, mx, my, 16, 40 + (if m.boss then 30 else 0), { life = 0.5, seed = mx })
+			g.fx.shards(mx, my - (m.h or 16) / 2, 6, tone, flame)
+		end
 	end)
 end
 
@@ -609,26 +769,16 @@ local function fireRush(g)
 		g.fx.shards(g.x, g.y - 8, 6, tone, flame)
 	end)
 end
--- 작열권(2차 보스기 — 2026-10-25 사용자 "샐래맨더도 불꽃돌진 일반이동기로 쿨타임달고 보스기 추가 … 액시온도 도약강타 일반 이동기로 바꾸고 앞으로 돌진하는스킬로 바꾸고 쿨타임달고 보스기 새로 만들어"): 주먹을 크게 내질러(punch 6장) 앞의 적에 박고(한 번) · 0.12초 뒤 그 자리에서 불꽃이 X자로 터진다(한 번 더). 이름 · 모양 · 숫자는 제가 정한 것
---  강화판(2026-11-04): 1.5배의 불주먹 · X에 十까지 겹친 불꽃(여덟 갈래) · 별 모양 섬광 · 터지는 둘레 24 → 34
+-- 작열권(2차 보스기 — 2026-10-25 사용자 "샐래맨더도 불꽃돌진 일반이동기로 쿨타임달고 보스기 추가 … 액시온도 도약강타 일반 이동기로 바꾸고 앞으로 돌진하는스킬로 바꾸고 쿨타임달고 보스기 새로 만들어"): 주먹을 크게 내질러(punch 6장) 앞의 적에 박고(한 번) · 0.12초 뒤 그 자리에서 한 번 더.
+--  2026-11-30 리마스터(사용자 "작열권,난타 합격"): 코드의 불주먹 · X자(十자) 불꽃 · 고리 · 별 섬광 → 맞는 자리에서 튀어나와 무는 용 머리 그림 하나(pfx_sl_headburst — 박혀 드는 불줄기 → 용 머리가 튀어나와 물고 번쩍 →
+--   덩이로 부서진다 · 강화판은 큰 머리 pfx_sl_headburst2). 판정 · 몫 · 강화판의 범위(터지는 둘레 24 → 34)는 그대로. 공방 kits/salamander.js의 blast와 같다
 local function blast(g)
 	local enh = g.s.enh == true
 	local x, y, dir, tone = g.fwd(if enh then 30 else 26), g.y - 9, g.dir, g.tone
-	g.fx.add(0.18, function(ctx, k) -- 앞으로 뻗는 큰 불주먹
-		ctx:alpha(1 - k * 0.6)
-		drawFist(ctx, x - dir * 8 + dir * 10 * k, y, if enh then 9 else 6, dir, tone)
-		ctx:alpha(1)
-	end)
+	g.play(if enh then "pfx_sl_headburst2" else "pfx_sl_headburst", "play", x, y, dir, {})
 	g.hit(0, if enh then 52 else 44, if enh then 34 else 28, 4, 4, { kb = 20, stop = 0.05 })
 	g.after(0.12, function()
-		for _, a in (if enh then { 45, -45, 0, 90 } else { 45, -45 }) do
-			g.fx.cut(x, y, if enh then (if a % 90 ~= 0 then 50 else 40) else 34, a, tone, { th = if enh then 7 else 5, life = 0.25 })
-		end
-		g.fx.ring(x, y, 3, 22, tone, { squash = 1, back = false, life = 0.25 })
-		if enh then
-			flash(g, x, y, 30)
-		end
-		g.fx.shards(x, y, if enh then 18 else 10, tone, flameWith({ speed = if enh then 160 else 120 }))
+		g.fx.shards(x, y, if enh then 8 else 5, tone, flameWith({ speed = if enh then 160 else 120 }))
 		g.hitAt(x, g.y, if enh then 34 else 24, if enh then 40 else 30, 6, { kb = 80, stop = 0.06 })
 		g.shake(1, 0.1)
 	end)
@@ -655,35 +805,22 @@ local more = {
 		{ clip = "wave", from = 14, to = 17, fps = 48 }, -- 자세를 곧 거둔다 — 불덩이는 그 뒤에 돌아와 손에 잡힌다. 후딜(셋째를 던진 뒤) 0.58 → 0.17초(2026-10-27 사용자 "3차 불덩이 날릴때 날리고 후 경직이 너무심해")
 	} },
 	{ id = "sl_barrage", key = "D", shot = 0.8, holdFor = 2, segs = {
-		{ clip = "punch", from = 0, to = 12, loopFrom = 6, fps = 36, hold = true, max = 3, min = 0.4, every = { 0.08, function(g) -- 앞에 겹쳐 찍히는 주먹 자국들
+		{ clip = "punch", from = 0, to = 12, loopFrom = 6, fps = 36, hold = true, max = 3, min = 0.4, every = { 0.08, function(g) -- 앞에 겹쳐 찍히는 용의 발톱 자국들(2026-11-30 — 그 전: 작은 고리 · 강화판 불주먹)
 			if g.held < 0.16 then
 				return
 			end
 			local x, y, dir, tone = g.fwd(20 + g.rnd() * 18), g.y - 4 - g.rnd() * 15, g.dir, g.tone
-			if g.s.enh then -- 강화판: 불주먹이 찍힌다
-				g.fx.add(0.12, function(ctx, k)
-					ctx:alpha(1 - k)
-					drawFist(ctx, x, y, 4, dir, tone)
-					ctx:alpha(1)
-				end)
+			clawMark(g, x, y, dir, if g.s.enh then 1.4 else 1)
+			if g.s.enh then
 				g.fx.shards(x, y, 2, tone, flameWith({ dir = dir, spread = 0.6 }))
-			else
-				g.fx.ring(x, y, 1, 6, tone, { squash = 1, back = false, life = 0.12 })
 			end
 			g.hit(0, 44, 26, 4, 2, {})
 		end } },
-		{ clip = "punch", from = 11, fps = 18, ev = { [12] = function(g) -- 마무리: 큰 꽃 모양 폭발 — 그때의 열기만큼 세다(강화판은 열기 가득의 세기 · 열두 갈래 · 별 모양 섬광 · 더 넓게)
+		{ clip = "punch", from = 11, fps = 18, ev = { [12] = function(g) -- 마무리: 용의 발톱 세 줄 + 불꽃 결정 가시(pfx_sl_claw · 강화판 pfx_sl_claw2 — 2026-11-30 · 그 전: 꽃 모양 불꽃 갈래 · 고리 · 별 섬광) — 그때의 열기만큼 세다(강화판은 열기 가득의 세기 · 더 넓게)
 			local enh = g.s.enh == true
 			local h, x, y = if enh then 100 else g.s.heat, g.fwd(if enh then 34 else 28), g.y - 9
-			for i = 0, (if enh then 11 else 7) do
-				local a = i * (if enh then 30 else 45)
-				g.fx.cut(x + cos(a * 0.01745) * 12, y - sin(a * 0.01745) * 12, (if enh then 30 else 22) + h * 0.12, a, g.tone, { th = if enh then 6 else 5, life = 0.3 })
-			end
-			if enh then
-				flash(g, x, y, 40, 0.26)
-			end
-			g.fx.ring(x, y, 4, 30, g.tone, { squash = 1, back = false })
-			g.fx.shards(x, y, if enh then 24 else 14, g.tone, flameWith({ speed = 160 }))
+			g.play(if enh then "pfx_sl_claw2" else "pfx_sl_claw", "play", x, y, g.dir, {})
+			g.fx.shards(x, y, if enh then 10 else 6, g.tone, flameWith({ speed = 160 }))
 			g.hit(0, if enh then 74 else 60, if enh then 54 else 44, 4, R(10 + h / 8), { kb = 160, stop = 0.08 }) -- 열기만큼: h / 5 → h / 8(2026-10-27 사용자 "살라 난타 조금 너프하자" — 열기 100이면 30 → 22.5)
 			g.shake(1, 0.12)
 		end } },
@@ -726,39 +863,40 @@ local more = {
 						end
 					end
 				end },
+				-- 2026-11-30(사용자 "화염해일도 마찬가지 색감, 불꽃형태만 들어가는거야"): 계단처럼 솟았다 꺼지는 세모 T.n개(높이 · 사이 · 밑변 · 앞으로 기운 끝 그대로)를
+				--  하나하나 같은 자리 · 같은 높이의 불꽃 혀(검붉은 테 · 주홍 · 금빛 · 짝수는 흰 심 — 끝이 일렁인다)로 그린다 · 끝 0.12초에 잦아든다. 판정 · 범위는 그대로
 				draw = function(ctx, p)
-					local by = p.y + off
-					for i = 0, T.n - 1 do
-						local h, x = (T.tri - i * T.tri / (T.n + 1)) * (0.7 + 0.3 * sin(p.t * 22 + i)), p.x - s * i * T.gap
-						poly(ctx, { { x - T.hw, by }, { x + s * 3, by - h }, { x + T.hw, by } }, if i % 2 == 1 then tone.n else tone.l)
+					local by, fade = p.y + off, min(1, (p.life - p.t) / 0.12)
+					for i = T.n - 1, 0, -1 do
+						local h, x = (T.tri - i * T.tri / (T.n + 1)) * (0.7 + 0.3 * sin(p.t * 22 + i)) * fade, p.x - s * i * T.gap
+						tongue(ctx, x, by, T.hw * 2.1, h, tone, { ang = 90 - s * 10, sway = s * (2 + sin(p.t * 30 + i * 1.7) * 1.5), core = i % 2 == 0 })
 					end
 				end,
 			})
 		end
 	end } }, { clip = "wave", from = 9, to = 17, fps = 32, float = true } } }, -- 해일을 보낸 뒤 자세를 거둔다 — 선딜 0.22초 · 후딜 0.39초 · 한 번 0.61초(10-27 0.45초 → 10-28 사용자 "공속이 너무 빨라졌어 원래 이전보다는 빨라야하는게 맞는데 지금은 너무빨라" — 처음 1.0초보다는 빠르게 · 공방 kits/salamander.js와 같다)
-	{ id = "sl_king", key = "F", shot = 0.95, segs = { -- 누를 때마다 좌우 주먹: 첫 주먹 → 둘째 주먹 → 셋째에 겹 폭발
+	{ id = "sl_king", key = "F", shot = 0.95, segs = { -- 누를 때마다 좌우 주먹: 첫 주먹 → 둘째 주먹 → 셋째에 용이 문다(위 fist · kingHead — 2026-11-30)
 		{ clip = "punch", from = 0, to = 9, fps = 26, ev = { [6] = function(g)
 			fist(g, 9)
 		end } },
 		{ clip = "punch", from = 10, fps = 24, needPress = true, ev = { [12] = function(g)
-			fist(g, 9)
+			fist(g, 9, true)
 		end } },
 		{ clip = "punch", from = 0, to = 9, fps = 22, needPress = true, ev = { [6] = function(g)
-			-- 셋째 폭발: 앞 60 → 70 · 둘레 44 → 62(강화판 56 → 76) — 앞 16 ~ 104 → 8 ~ 132점(2026-11-10 사용자 "살라 4차 보스기 가로 사거리 조금더 길어져야한다" · 붙어 선 적도 맞게 가까운 쪽도 덮는다 · 이펙트도 그만큼 · 제가 정한 것)
-			local x, y, gy, enh = g.fwd(70), g.y - 9, g.y, g.s.enh == true
-			fist(g, 0)
-			g.after(0.16, function()
-				g.fx.ring(x, y, 4, 48, g.tone, { squash = 1, back = false })
-				g.fx.ring(x, y, 2, 32, g.tone, { squash = 1, back = false, delay = 0.06 })
-				if enh then -- 강화판: 별 모양 섬광 · 양옆 72까지 불기둥(터지는 둘레 62 → 76)
-					flash(g, x, y, 60, 0.26)
+			-- 셋째: 주먹 끝에 느리게 무는 용 머리 하나(앞 KING.at3점 — 무는 때 KING.bite초에 판정 · 그 전: 큰 불주먹이 날아가고 0.16초 뒤 겹 고리 폭발)
+			--  판정: 앞 70 · 둘레 62(강화판 76) — 앞 8 ~ 132점(2026-11-10 사용자 "살라 4차 보스기 가로 사거리 조금더 길어져야한다" 그대로 · 붙어 선 적도 맞는다)
+			local x, y, gy, enh, dir = g.fwd(70), g.y - 9, g.y, g.s.enh == true, g.dir
+			smear(g, g.fwd(10), y, dir, 14)
+			kingHead(g, enh, 0, true)
+			g.after(KING.bite, function()
+				if enh then -- 강화판: 양옆 72까지 불기둥(터지는 둘레 62 → 76)
 					for i = -3, 3 do
 						pillar(g, x + i * 24, gy, 14 - abs(i), 52 - abs(i) * 8, { delay = 0.03 * abs(i), life = 0.5, seed = i })
 					end
 				end
-				g.fx.shards(x, y, if enh then 34 else 24, g.tone, flameWith({ speed = 210 }))
+				g.fx.shards(x, y, if enh then 10 else 6, g.tone, flameWith({ speed = 210 }))
 				g.hitAt(x, gy, if enh then 76 else 62, if enh then 60 else 50, 16, { kb = 150, stop = 0.08 })
-				g.shake(1, 0.12)
+				g.shake(2, 0.14)
 			end)
 		end } },
 	} },
@@ -769,14 +907,10 @@ local more = {
 		g.fx.aura(g.x, g.y, g.tone, { r = 22, h = 40 })
 		g.fx.shards(g.x, g.y - 8, 20, g.tone, flameWith({ speed = 130, up = 100 }))
 	end },
-	{ id = "sl_wyrm", key = "B", shot = 0.9, segs = { { clip = "punch", fps = 16, start = function(g) -- 화룡 승천(위 wyrm)
-		g.dim(0.5, 1.6)
-	end, ev = { [4] = wyrm } } } },
-	{ id = "sl_dragon", key = "G", ground = true, shot = 0.75, segs = { -- 화산권(위 volcano — 돌진 없이 제자리에서)
-		{ clip = "slam", from = 5, fps = 20, start = function(g) -- (화염 강타와 같은 장 — 내려치기까지 0.3초)
-			g.dim(0.4, 1.3)
-			volcanoCrack(g)
-		end, ev = { [11] = volcano } },
+	{ id = "sl_wyrm", key = "B", shot = 0.9, segs = { { clip = "punch", fps = 16, ev = { [4] = pagong } } } }, -- 파공권(그 전 화룡 승천 — 위 pagong · 어둠은 pagong이 유리로 그린다)
+	{ id = "sl_dragon", key = "G", ground = true, shot = 0.75, segs = { -- 화산권(위 barrage — 제자리에서 주먹을 빠르게 되풀이하다(BARRAGE.slam - 0.2초) 내리친다(slam 7 → 11장 = 0.2초 — 두 주먹이 꽂히는 때))
+		{ clip = "punch", from = 0, to = 12, loopFrom = 6, fps = 30, loop = true, dur = BARRAGE.slam - 0.2, fixed = true, start = barrage }, -- fixed = 공격 속도를 타지 않는다: 타격의 때(g.after)와 그림(pfx_sl_firebarrage)이 제 빠르기로 흐르므로 몸도 그 길이만큼 묶인다(공속이 높아도 내리꽂기 전에 다른 기술로 넘어가지 못한다 — 2026-11-30 제가 정한 것)
+		{ clip = "slam", from = 7, fps = 20, fixed = true },
 	} },
 	{ id = "sl_ember", key = "T" }, -- 사출기: 켜고 끈다(판정은 아래 onHit)
 	dash("sl_roll", "dash", 3, 430, 73),
@@ -801,7 +935,7 @@ end
 --  그 전(같은 날): pixelfx로 만든 휘날리는 불(fxart의 sl_fullheat — 35 x 37 · 18장) — 크고 어수선했다. 공방 kits/salamander.js와 같다(모양 · 크기 · 빠르기는 제가 정한 것)
 local HEADS = require(script.Parent.Parent.data["salaHeads.generated"])
 local DYE = require(script.Parent.Parent.data["dye.generated"])
-local CREST = { dx = -2, dy = -9, fps = 10, pink = { 0xb11fa5, 0xff3e9f, 0xff7ea2, 0xffd6e6 }, frames = {
+local CREST = { dx = -2, dy = -9, fps = 10, pink = { 0xc9281f, 0xf2561d, 0xffc23d, 0xfff3a6 }, frames = { -- (기본 = 불색 — 2026-11-30 분홍에서 바꿈 · 이름 pink는 그대로)
 	{ ".o.........", ".mo....o...", ".mlo...mo..", "omlmo.oml.o", "mllmmomllom", "mlcllmlclml", "mlccllcccll", ".lcccccccl." },
 	{ "......o....", ".o....mo...", ".mo...mlo..", "omlo.omll.o", "mlmmomllmom", "mlclmllclml", "mlccllcccll", ".lcccccccl." },
 	{ "..o........", ".om.....o..", ".mlo...om..", "omll.omlo.o", "mllmomlmmom", "mlclmllclml", "mlccllcccll", ".lcccccccl." },
@@ -819,13 +953,86 @@ local function crestRamp(g)
 	end
 	return CREST.pink
 end
+-- 캐시 무기의 색을 따르는 것(2026-11-30 사용자 "캐시무기에따라 주먹 불색깔, 게이지 찼을때 머리위불꽃, 둘레띠, 용표시가 캐시무기에 따라 변동되게하자"):
+--  주먹의 불(캐릭터 그림의 무기 점) · 머리 위 불꽃 갓 · 몸을 감는 띠 · 연환 칸(위 crestRamp)에 더해 띠 끝의 용 머리 — 게임은 그림을 화면에서 칠할 수 없어 캐시 무기마다 미리 칠한 그림 pfx_sl_minihead_<무기>를 쓴다
+local function headOf(g): string
+	local id = g.wskin
+	if id then
+		for _, q in DYE.skins do
+			if q.id == id then
+				return "pfx_sl_minihead_" .. string.sub(id, 7) -- (wskin_gold → gold)
+			end
+		end
+	end
+	return "pfx_sl_minihead"
+end
+-- 몸을 휘감는 불의 용(연환 — 2026-11-29 ~ 11-30 리마스터 · 공방 kits/salamander.js의 coil): 꼬리는 발밑 뒤쪽에서 시작해 몸을 감아 오르고, 다섯 단의 끝(머리)은 늘 가슴 높이의 「앞」.
+--  rx · ry = 감는 둘레(옆 · 앞뒤) · h = 발밑에서 머리까지(얼굴 · 머리 위 칸을 가리지 않게 가슴까지) · turns = 감긴 바퀴 · n = 마디 수 · wob = 꿈틀거림(라디안).
+--  단(steps — 열기 20마다)만큼 길어진다 · 몸 뒤로 도는 반은 drawBack · 앞의 반은 draw · 5단이면 끝에 작은 용 머리 그림(g.spriteOf — 턱을 딱딱 문다) · 그 전에는 앞 끝이 하얗게 탄다.
+--  탈것 위 · 쓰러지는 동안은 없다. 1단계: 내 화면의 내 열기로만 그린다(남의 열기는 서버가 알리지 않는다)
+local COIL = { rx = 11, ry = 3, h = 9, turns = 1.25, n = 36, wob = 0.18 }
+local function coilAt(g, u: number): (number, number, number) -- u = 1(머리)이 보는 쪽 앞에 온다 · 셋째 = 앞(0 이상) · 뒤
+	local k = ((g.hero and g.hero.scale) or 1) * SIZE
+	local a = (if g.dir > 0 then 0 else math.pi) - (1 - u) * COIL.turns * 6.2832 + COIL.wob * sin(g.clock * 5 - u * 7)
+	return g.x + cos(a) * COIL.rx * k, g.y - 3 - u * COIL.h * k + sin(a) * COIL.ry, sin(a)
+end
+local function coil(ctx, g, front: boolean)
+	local n, pose = steps(g), g.pose
+	if n <= 0 or g.riding or (pose and pose.clip == "death") then
+		return
+	end
+	local r, top = crestRamp(g), R(COIL.n * n / 5)
+	for i = 0, top do
+		local x, y, depth = coilAt(g, i / COIL.n)
+		if (depth >= 0) == front then
+			local w = 1 + R(i / max(1, top)) -- 꼬리(발밑)는 가늘고 머리 쪽으로 굵다
+			local px, py = R(x - w / 2), R(y - w / 2)
+			ctx:style(if front then r[2] else r[1])
+			ctx:rect(px, py, w, w)
+			if w > 1 then
+				ctx:style(if front then r[3] else r[2])
+				ctx:rect(px, py, w - 1, 1)
+			end
+			if i % 6 == 3 and w > 1 then -- 등의 불꽃 가시
+				ctx:style(if front then r[3] else r[2])
+				ctx:rect(R(x), py - 2, 1, 2)
+			end
+		end
+	end
+	local hx, hy = coilAt(g, top / COIL.n)
+	if n < 5 then -- 아직 머리가 없다: 앞 끝이 하얗게 탄다
+		if front then
+			ctx:style(r[4])
+			ctx:rect(R(hx) - 1, R(hy) - 1, 2, 2)
+		end
+		return
+	end
+	if front and g.spriteOf then -- 5단: 머리(늘 앞에) — 보는 쪽으로 턱을 벌린다
+		g.spriteOf(headOf(g), "play", floor(g.clock * 12) % 6, R(hx), R(hy) - 2, g.dir)
+	end
+end
+-- 한 단 올랐다: 용의 앞 끝에서 불티가 튄다 · 5단이 되는 순간: 머리가 포효한다(흰 섬광 · 살짝 흔들림)
+local function linkUp(g)
+	local n = steps(g)
+	local x, y = coilAt(g, n / 5)
+	local r, dir = crestRamp(g), g.dir
+	local tone = { d = r[1], n = r[2], l = r[3], w = r[4] }
+	g.fx.shards(x, y, if n >= 5 then 12 else 4, tone, flameWith({ speed = if n >= 5 then 90 else 50, up = 70, life = 0.45 }))
+	if n >= 5 then
+		g.fx.add(0.18, function(ctx, k)
+			poly(ctx, starPts(x + dir * 4, y - 2, 14 * (1 - k * 0.6), k), if k < 0.4 then tone.w else tone.l)
+		end)
+		g.shake(1, 0.1)
+	end
+end
 
 local salamander = {
-	tone = "pink",
+	size = SIZE, -- 그리는 크기(위 SIZE)
+	tone = "fire", -- 2026-11-30 분홍 → 불색(사용자 "샐래맨더의 색을 전체적으로 불색으로바꿔")
 	toggle = "sl_ember",
 	icons = { c_hero = "moon", sl_ember = "star", sl_tempo = "haste", sl_warm = "up", sl_cross = "shield", sl_overheat = "flame" },
 	init = function(g)
-		g.s = { heat = 0, lastHit = -9, emberAt = -9, aura = 0, step = 0, fullOn = false, enh = false, enhAt = -9 }
+		g.s = { heat = 0, lastHit = -9, emberAt = -9, aura = 0, step = 0, fullOn = false, enh = false, enhAt = -9, links = 0 } -- links = 지난번의 연환 단(화면 — 오르는 순간을 안다)
 	end,
 	haste = function(g)
 		return 1 + (if g.has("sl_tempo") then 0.25 else 0) + (if g.has("sl_warm") then 0.1 else 0)
@@ -877,14 +1084,18 @@ local salamander = {
 		elseif g.authority and g.clock - g.s.lastHit > HEAT.cool then -- 식는 것은 서버가 셈한다(화면은 받은 값을 그린다)
 			g.s.heat = max(0, g.s.heat - HEAT.decay * (if g.sk("sl_heat2") > 0 then 0.6 else 1) * dt)
 		end
-		-- 가득 찼다(사냥기 · 보스기가 강화판으로 나간다): 머리에서 불티가 한 번 확(그 뒤로는 drawBack의 불꽃 갓 — 같은 색)
+		-- 가득 찼다(사냥기 · 보스기가 강화판으로 나간다): 그 뒤로는 drawBack의 불꽃 갓(머리에서 확 튀던 불티는 아래 5단의 포효가 맡는다 — 2026-11-30)
 		if full(g) and not g.s.fullOn and g.sk("sl_heat") > 0 then
 			g.s.fullOn = true
-			local r = crestRamp(g)
-			g.fx.shards(g.x, g.y - 18, 8, { d = r[1], n = r[2], l = r[3], w = r[4] }, flameWith({ speed = 70, up = 90 }))
 		elseif not full(g) then
 			g.s.fullOn = false
 		end
+		-- 연환의 단이 올랐다(화면만 — 위 linkUp): 열기를 배운 사람만 · 서버는 그리지 않는다
+		local links = if g.sk("sl_heat") > 0 then steps(g) else 0
+		if links > (g.s.links or 0) and not g.authority then
+			linkUp(g)
+		end
+		g.s.links = links
 		if g.has("sl_overheat") then -- 폭주: 몸 둘레에 계속 타오르는 불, 발자국마다 불
 			g.s.aura += dt
 			if g.s.aura > 0.06 then
@@ -900,24 +1111,25 @@ local salamander = {
 			end
 		end
 	end,
-	drawBack = function(ctx, g) -- 가득 찬 열기: 머리 위의 불꽃 갓(위 CREST) · 맞불: 몸을 두른 불꽃 고리
+	drawBack = function(ctx, g) -- 가득 찬 열기: 머리 위의 불꽃 갓(위 CREST) · 연환의 불의 용 — 몸 뒤로 도는 반(앞의 반은 draw) · 맞불: 몸을 두른 불꽃 고리
 		local pose = g.pose
 		local head = g.s.fullOn and pose and pose.clip ~= "death" and not g.riding and HEADS[pose.clip] and HEADS[pose.clip][(pose.f or 0) + 1] -- (쓰러지는 동안 · 탈것 위에서는 없다)
 		if head then
 			local F = CREST.frames[floor(g.clock * CREST.fps) % #CREST.frames + 1]
-			local r, k, x0, y0, flip = crestRamp(g), (g.hero and g.hero.scale) or 1, R(g.x), R(g.y), g.dir < 0 -- k = 몸의 크기(거신 — 몸처럼 발밑에서 커진다)
+			local r, k, x0, y0, flip = crestRamp(g), ((g.hero and g.hero.scale) or 1) * SIZE, R(g.x), R(g.y), g.dir < 0 -- k = 몸의 크기(거신 — 몸처럼 발밑에서 커진다 · 이 직업은 0.9배로 그린다)
 			local sz = math.max(1, R(k))
 			for j, row in F do
 				for i = 1, #row do
 					local c = CREST_IDX[string.sub(row, i, i)]
 					if c then
-						local dx, dy = (head[1] + CREST.dx + i - 1) * k, (head[2] + CREST.dy + j - 1) * k
+						local dx, dy = R((head[1] + CREST.dx + i - 1) * k), R((head[2] + CREST.dy + j - 1) * k) -- (먼저 반올림한다 — 줄여 그려도 왼쪽을 볼 때 점 그대로 뒤집힌다)
 						ctx:style(r[c])
-						ctx:rect(R(if flip then x0 - dx - sz else x0 + dx), R(y0 + dy), sz, sz)
+						ctx:rect(if flip then x0 - dx - sz else x0 + dx, y0 + dy, sz, sz)
 					end
 				end
 			end
 		end
+		coil(ctx, g, false)
 		if g.has("sl_cross") then
 			for i = 0, 11 do
 				local a = g.clock * 5 + i * 0.5236
@@ -927,19 +1139,23 @@ local salamander = {
 			end
 		end
 	end,
-	draw = function(ctx, g) -- 열기 막대(발밑의 이름표 바로 아래 — 핵심 장치): 눈금을 넘으면 달아오름(깜빡) · 가득이면 하얗게 깜빡(사냥기 · 보스기가 강화판으로 나간다). 열기를 배운 내 캐릭터에만 보인다
+	-- 연환의 불의 용(앞의 반) + 머리 위의 연환 칸 다섯(3점씩 · 사이 1점 — 열기 20마다 한 칸): 다섯 칸이 차면 하얗게 깜빡인다(사냥기 · 보스기가 강화판으로 나간다). 열기를 배운 내 캐릭터에만 보인다
+	--  2026-11-30 리마스터(공방 kits/salamander.js의 draw): 그 전의 열기 막대(18점 · 달아오름 눈금)를 칸 다섯으로 · 색은 캐시 무기를 따른다(crestRamp — 없으면 불색).
+	--  달아오름(1단계에 남아 있는 규칙)은 찬 칸이 밝은 색으로 깜빡여 보인다(그 전: 막대가 깜빡 + 눈금 · 제가 정한 것)
+	--  자리 = 머리 위(2026-11-25 사용자 "리퍼 사신화나, 살라맨더 게이지들 머리 위로 올리자 무니처럼" — Common.GAUGE_UP)
+	draw = function(ctx, g)
+		coil(ctx, g, true)
 		if g.sk("sl_heat") <= 0 then
 			return
 		end
-		-- 발밑에서 Common.GAUGE_DOWN만큼 아래: 이름표(발밑 2~9점)에 가리지 않는다(사용자 2026-10-11: "캐릭터 아래에 게이지 보여주는 스킬들이 … 닉네임이랑 겹쳐서 가려버리는 문제")
-		local x, y, w = R(g.x) - 9, R(g.y) - Common.GAUGE_UP, R((18 * g.s.heat) / 100) -- 머리 위(2026-11-25 사용자 "리퍼 사신화나, 살라맨더 게이지들 머리 위로 올리자 무니처럼" — 그 전: 발밑 이름표 아래 Common.gaugeDown · 칭호를 달았으면 칭호 줄 밑)
+		local x, y, n = R(g.x) - 9, R(g.y) - Common.GAUGE_UP, steps(g)
+		local blink, cr, warm = floor(g.clock * 10) % 2 == 1, crestRamp(g), hot(g)
 		ctx:style(0x12161c)
-		ctx:rect(x - 1, y - 1, 20, 4)
-		local blink = floor(g.clock * 10) % 2 == 1
-		ctx:style(if g.s.heat >= HEAT.max then (if blink then 0xffffff else g.tone.l) elseif hot(g) then (if blink then g.tone.l else g.tone.n) else g.tone.n)
-		ctx:rect(x, y, w, 2)
-		ctx:style(0xeef6f6)
-		ctx:rect(x + R(18 * hotAt(g) / 100), y - 1, 1, 4)
+		ctx:rect(x - 1, y - 1, 21, 4)
+		for i = 0, 4 do
+			ctx:style(if i >= n then 0x393e46 elseif n >= 5 then (if blink then 0xffffff else cr[3]) elseif warm and blink then cr[3] else cr[2])
+			ctx:rect(x + i * 4, y, 3, 2)
+		end
 	end,
 	-- 서버가 정해 화면에 알리는 것(g.call)
 	calls = {

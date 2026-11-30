@@ -20,6 +20,14 @@ local Ui = require(script.Parent.ui.ui)
 local C = Ui.COLOR
 local INK = Color3.fromRGB(18, 22, 28)
 local WHITE, GRAY, MINT, PINK = C.text, C.dim, C.accent, C.pink
+-- 직업 색이 mint · pink가 아닌 직업(살라맨더 fire — 2026-11-30 분홍 → 불색)의 이름 색: 그 직업 색(combat.generated fx.tones의 n · 전에는 분홍이 아니면 모두 민트였다)
+local function toneColor(name: string): Color3
+	if name == "pink" then
+		return PINK
+	end
+	local t = name ~= "mint" and COMBAT.fx.tones[name]
+	return if t then Color3.fromRGB(t.n[1], t.n[2], t.n[3]) else MINT
+end
 
 local GROUND_Y = 124 -- 영웅들이 서는 높이(게임의 도트)
 local GAP = 70 -- 영웅 사이의 간격(게임의 도트 — 이름이 겹치지 않을 만큼)
@@ -104,7 +112,7 @@ function Chooser.run(): string
 	local function show()
 		local slot = slots[picked]
 		local c = slot.class
-		head:color(if c.tone == "pink" then PINK else MINT)
+		head:color(toneColor(c.tone))
 		head:set(c.weapon) -- 무기만 적는다 — 처음에는 아무 이야기도 들려주지 않는다(사용자 2026-10-08: "처음에는 아무 스토리도 모르다가 그냥 캐릭터 키우다가")
 		role:set(c.role)
 		for i, s in slots do

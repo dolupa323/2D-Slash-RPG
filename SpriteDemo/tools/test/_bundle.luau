@@ -6908,7 +6908,7 @@ end
 MODULES['ReplicatedStorage/shared/lune/data/assets.generated'] = function(script, game, require, task, os, typeof, Vector2, Random, Color3, UDim2, Enum, Instance, warn, print, workspace, tick)
 -- 자동 생성 파일 — 직접 고치지 말 것(dino-workshop/tools/export_lune_game.mjs).
 -- 그림 파일 이름 → 로블록스 에셋 id. 비어 있으면 아직 올리지 않았거나 그림이 바뀐 것이다(tools/write_lune_ids.mjs).
-return { ["chars_1.png"] = "rbxassetid://92565582020446", ["chars_2.png"] = "rbxassetid://86733952479289", ["chars_3.png"] = "rbxassetid://96713867636108", ["chars_4.png"] = "rbxassetid://90142685597427", ["chars_5.png"] = "rbxassetid://110299765174242", ["chars_6.png"] = "rbxassetid://100903950822705", ["chars_7.png"] = "rbxassetid://121704139723400", ["chars_8.png"] = "rbxassetid://133458347359809", ["chars_9.png"] = "rbxassetid://88773090274289", ["chars_10.png"] = "rbxassetid://90428848464803", ["chars_11.png"] = "rbxassetid://82192615768615", ["chars_12.png"] = "rbxassetid://98073627170667", ["chars_13.png"] = "rbxassetid://134465581779616", ["chars_14.png"] = "rbxassetid://113409227545876", ["chars_15.png"] = "rbxassetid://117910129666559", ["chars_16.png"] = "rbxassetid://121028076953229", ["chars_17.png"] = "rbxassetid://108086638918446", ["chars_18.png"] = "rbxassetid://102576503226295", ["chars_19.png"] = "rbxassetid://116967356673619", ["chars_20.png"] = "rbxassetid://108889196006485", ["chars_21.png"] = "rbxassetid://124562144438450", ["chars_mask_1.png"] = "rbxassetid://131885161768181", ["chars_mask_2.png"] = "rbxassetid://89409530746166", ["chars_mask_3.png"] = "rbxassetid://130175727652362", ["chars_mask_4.png"] = "rbxassetid://84595328232117", ["chars_mask_5.png"] = "rbxassetid://111091905829009", ["chars_mask_6.png"] = "rbxassetid://89075017829880", ["chars_mask_7.png"] = "rbxassetid://121036976240384", ["chars_mask_8.png"] = "rbxassetid://111017958133378", ["chars_mask_9.png"] = "rbxassetid://118618228410250", ["chars_mask_10.png"] = "rbxassetid://138866072487744", ["chars_mask_11.png"] = "rbxassetid://95364162051427", ["chars_mask_12.png"] = "rbxassetid://70406243785015", ["chars_mask_13.png"] = "rbxassetid://139453084609315", ["chars_mask_14.png"] = "rbxassetid://136477744244752", ["chars_mask_15.png"] = "rbxassetid://86471864971905", ["chars_mask_16.png"] = "rbxassetid://135604533248860", ["chars_mask_17.png"] = "rbxassetid://140696185501010", ["chars_mask_18.png"] = "rbxassetid://119281009072515", ["chars_mask_19.png"] = "rbxassetid://105333765329590", ["chars_mask_20.png"] = "rbxassetid://82799188061583", ["chars_mask_21.png"] = "rbxassetid://102537683535928", ["dye_body.png"] = "rbxassetid://126303075793520", ["dye_p_gold.png"] = "rbxassetid://122636230015764", ["dye_p_flame.png"] = "rbxassetid://138149309758410", ["dye_p_violet.png"] = "rbxassetid://116120429452626", ["dye_p_sky.png"] = "rbxassetid://97534338773961", ["dye_p_leaf.png"] = "rbxassetid://131404737998457", ["dye_p_silver.png"] = "rbxassetid://102349697155716", ["wskin_gold.png"] = "rbxassetid://114683929538234", ["wskin_lava.png"] = "rbxassetid://78332321988529", ["wskin_frost.png"] = "rbxassetid://129059285201579", ["wskin_shadow.png"] = "rbxassetid://132951204326350", ["sky.png"] = "rbxassetid://132220205436830", ["far.png"] = "rbxassetid://70389067240845", ["near_hunt.png"] = "rbxassetid://72094974796206", ["ground_hunt_1.png"] = "rbxassetid://124122137516265", ["props_hunt.png"] = "rbxassetid://123638305907560", ["near_town.png"] = "rbxassetid://135098639271756", ["ground_town_1.png"] = "rbxassetid://125524698830662", ["props_town.png"] = "rbxassetid://140704131356752", ["villagers.png"] = "rbxassetid://127600579557893", ["back_in_dojo.png"] = "rbxassetid://123526558736053", ["back_in_storage.png"] = "rbxassetid://136086571022108", ["back_in_store.png"] = "rbxassetid://104786944273081", ["back_in_elder.png"] = "rbxassetid://108350436672963", ["back_in_forge.png"] = "rbxassetid://74669737693063", ["back_in_hall.png"] = "rbxassetid://85771386359338", ["back_in_shrine.png"] = "rbxassetid://113277212188271", ["back_in_cellar.png"] = "rbxassetid://128001628966145", ["ground_r1a1_1.png"] = "rbxassetid://83422870736818", ["props_r1a1.png"] = "rbxassetid://124049677372987", ["ground_dream_1.png"] = "rbxassetid://86568380381663", ["ground_r1af_1.png"] = "rbxassetid://103216651480847", ["ground_r1a3_1.png"] = "rbxassetid://124425202970650", ["ground_r1a4_1.png"] = "rbxassetid://119900898562100", ["far_r1b1.png"] = "rbxassetid://135605898532339", ["near_r1b1.png"] = "rbxassetid://100112472273007", ["ground_r1b1_1.png"] = "rbxassetid://131538873933480", ["ground_r1b2_1.png"] = "rbxassetid://125436913697859", ["props_r1b2.png"] = "rbxassetid://95917677105921", ["ground_r1bv_1.png"] = "rbxassetid://136234171407413", ["far_r1b3.png"] = "rbxassetid://118137839897783", ["near_r1b3.png"] = "rbxassetid://78384160036601", ["ground_r1b3_1.png"] = "rbxassetid://128714839542604", ["far_r1cc.png"] = "rbxassetid://126898606308718", ["near_r1cc.png"] = "rbxassetid://111427056380401", ["ground_r1cc_1.png"] = "rbxassetid://140563003927168", ["wall_r1c1.png"] = "rbxassetid://97274081468167", ["ground_r1c1_1.png"] = "rbxassetid://135881037967181", ["ground_r1c2_1.png"] = "rbxassetid://105408422281804", ["ground_r1c3_1.png"] = "rbxassetid://135881037967181", ["far_r2a1.png"] = "rbxassetid://71001089643339", ["near_r2a1.png"] = "rbxassetid://108372695232877", ["ground_r2a1_1.png"] = "rbxassetid://97783772162382", ["props_r2a1.png"] = "rbxassetid://70810097220170", ["ground_r2a2_1.png"] = "rbxassetid://127167083533193", ["ground_r2af_1.png"] = "rbxassetid://119700029947186", ["ground_r2a3_1.png"] = "rbxassetid://96467128886126", ["ground_r2a4_1.png"] = "rbxassetid://91945530040703", ["far_r2b1.png"] = "rbxassetid://105088993635856", ["near_r2b1.png"] = "rbxassetid://129053830092616", ["ground_r2b1_1.png"] = "rbxassetid://85390131222251", ["ground_r2b2_1.png"] = "rbxassetid://76022564274420", ["ground_r2b3_1.png"] = "rbxassetid://129600416411291", ["ground_r2bs_1.png"] = "rbxassetid://74893044822636", ["ground_r2b4_1.png"] = "rbxassetid://132464048359953", ["ground_r2c1_1.png"] = "rbxassetid://128991620683760", ["props_r2c1.png"] = "rbxassetid://105448190402763", ["wall_r2c2.png"] = "rbxassetid://103202435470997", ["ground_r2c2_1.png"] = "rbxassetid://73281231351055", ["ground_r2c3_1.png"] = "rbxassetid://132180829815320", ["far_ct.png"] = "rbxassetid://97327830237568", ["near_ct.png"] = "rbxassetid://123959722179055", ["ground_ct_1.png"] = "rbxassetid://76598854780556", ["ground_ct_2.png"] = "rbxassetid://75898659253993", ["ground_ct_3.png"] = "rbxassetid://122444051043555", ["props_ct.png"] = "rbxassetid://103403912887244", ["ladder.png"] = "rbxassetid://97882390366255", ["far_port.png"] = "rbxassetid://123435927909095", ["near_port.png"] = "rbxassetid://109231585638799", ["ground_port_1.png"] = "rbxassetid://96286569225918", ["ground_port_2.png"] = "rbxassetid://93446056838006", ["props_port.png"] = "rbxassetid://138192797520301", ["wall_r3a1.png"] = "rbxassetid://129110072342137", ["ground_r3a1_1.png"] = "rbxassetid://87088338783793", ["ground_r3a2_1.png"] = "rbxassetid://110586607494872", ["ground_r3ah_1.png"] = "rbxassetid://104190957152391", ["ground_r3a3_1.png"] = "rbxassetid://121121631436780", ["ground_r3a4_1.png"] = "rbxassetid://78659249870034", ["ground_r3b1_1.png"] = "rbxassetid://128556194381664", ["ground_r3b2_1.png"] = "rbxassetid://72136610127139", ["wall_r3t.png"] = "rbxassetid://83371466762190", ["ground_r3t_1.png"] = "rbxassetid://109803440895253", ["ground_r3c1_1.png"] = "rbxassetid://107949167237091", ["ground_r3c2_1.png"] = "rbxassetid://90516991888429", ["ground_r3cs_1.png"] = "rbxassetid://71960457769945", ["ground_r3c3_1.png"] = "rbxassetid://135669932767298", ["far_r3d1.png"] = "rbxassetid://114699110116551", ["near_r3d1.png"] = "rbxassetid://137859042761236", ["ground_r3d1_1.png"] = "rbxassetid://131514299450626", ["props_r3d1.png"] = "rbxassetid://91939124611523", ["ground_r3d2_1.png"] = "rbxassetid://94076994673843", ["ground_r3d3_1.png"] = "rbxassetid://89817150928070", ["far_r4a1.png"] = "rbxassetid://98546761697916", ["near_r4a1.png"] = "rbxassetid://86561589617474", ["ground_r4a1_1.png"] = "rbxassetid://108280608888790", ["props_r4a1.png"] = "rbxassetid://115407373327585", ["ground_r4a2_1.png"] = "rbxassetid://85486681117642", ["ground_r4a3_1.png"] = "rbxassetid://96575068202180", ["ground_r4a4_1.png"] = "rbxassetid://136066894609962", ["wall_r4b1.png"] = "rbxassetid://98532234413640", ["ground_r4b1_1.png"] = "rbxassetid://88887931673327", ["ground_r4b2_1.png"] = "rbxassetid://79877230107216", ["wall_r4b3.png"] = "rbxassetid://107012347372334", ["ground_r4b3_1.png"] = "rbxassetid://83501151151882", ["ground_r4bh_1.png"] = "rbxassetid://102429194534326", ["ground_r4b4_1.png"] = "rbxassetid://106845009391566", ["wall_r4c1.png"] = "rbxassetid://71375264584180", ["ground_r4c1_1.png"] = "rbxassetid://91599845869889", ["wall_r4c2.png"] = "rbxassetid://88127748464340", ["ground_r4c2_1.png"] = "rbxassetid://129647369434522", ["props_r4c2.png"] = "rbxassetid://129993122727636", ["ground_r4ch_1.png"] = "rbxassetid://124784973350172", ["ground_r4c3_1.png"] = "rbxassetid://123743019321609", ["wall_r4d1.png"] = "rbxassetid://123616397829506", ["ground_r4d1_1.png"] = "rbxassetid://72127690724163", ["ground_r4d2_1.png"] = "rbxassetid://131406388678943", ["far_seat.png"] = "rbxassetid://120679010601692", ["near_seat.png"] = "rbxassetid://100563375056858", ["ground_seat_1.png"] = "rbxassetid://95415409535077", ["props_seat.png"] = "rbxassetid://119293609470834", ["ground_sea1_1.png"] = "rbxassetid://116609311030052", ["ground_sea2_1.png"] = "rbxassetid://93028389629730", ["ground_r3b3_1.png"] = "rbxassetid://103749580294335", ["ground_r3b5_1.png"] = "rbxassetid://96138875389062", ["ground_r3b4_1.png"] = "rbxassetid://122662700242947", ["ground_r4d3_1.png"] = "rbxassetid://80335588821204", ["ground_r4e1_1.png"] = "rbxassetid://71537759534162", ["wall_sea5.png"] = "rbxassetid://121989276042041", ["ground_sea5_1.png"] = "rbxassetid://120770918735711", ["ground_sea6_1.png"] = "rbxassetid://82216607848324", ["ground_r1c4_1.png"] = "rbxassetid://98020574553503", ["ground_r2b5_1.png"] = "rbxassetid://105288065839384", ["ground_wkbox_1.png"] = "rbxassetid://91338045795001", ["ground_wkbox_archer_1.png"] = "rbxassetid://76783003928708", ["ground_wkbox_knight_1.png"] = "rbxassetid://86674566769428", ["ground_wkbox_thief_1.png"] = "rbxassetid://107497770886334", ["ground_wkbox_warden_1.png"] = "rbxassetid://125429445548286", ["ground_wkbox_bell_1.png"] = "rbxassetid://116309926664175", ["ground_wkbox_lava_1.png"] = "rbxassetid://89526117578602", ["ground_r2c4_1.png"] = "rbxassetid://115753437369109", ["ground_r2c5_1.png"] = "rbxassetid://80549291242645", ["ground_r3d4_1.png"] = "rbxassetid://118468232445975", ["ground_r3d5_1.png"] = "rbxassetid://100717555626942", ["ground_r3d6_1.png"] = "rbxassetid://120057668342899", ["ground_r3d7_1.png"] = "rbxassetid://89481600072984", ["ground_r4d4_1.png"] = "rbxassetid://117778839393938", ["ground_sea8_1.png"] = "rbxassetid://100524578086246", ["ground_r4es_1.png"] = "rbxassetid://125574607301148", ["sky_r5t.png"] = "rbxassetid://115094931307777", ["far_r5t.png"] = "rbxassetid://87176302845580", ["near_r5t.png"] = "rbxassetid://107173119210909", ["ground_r5t_1.png"] = "rbxassetid://72343598896697", ["ground_r5t_2.png"] = "rbxassetid://134915391029217", ["props_r5t.png"] = "rbxassetid://72468770780762", ["ground_r5a1_1.png"] = "rbxassetid://104164531855746", ["props_r5a1.png"] = "rbxassetid://137538794575459", ["ground_r5a2_1.png"] = "rbxassetid://134258329528328", ["ground_r5a3_1.png"] = "rbxassetid://138584641470840", ["ground_r5s_1.png"] = "rbxassetid://103515071406086", ["sky_r5b1.png"] = "rbxassetid://87697309527214", ["far_r5b1.png"] = "rbxassetid://114827264150815", ["near_r5b1.png"] = "rbxassetid://121509956508831", ["ground_r5b1_1.png"] = "rbxassetid://80843145668570", ["props_r5b1.png"] = "rbxassetid://116985178699182", ["wall_r5b2.png"] = "rbxassetid://117974200114249", ["ground_r5b2_1.png"] = "rbxassetid://135789367554139", ["sky_r5c1.png"] = "rbxassetid://75179065632782", ["far_r5c1.png"] = "rbxassetid://131778910913423", ["near_r5c1.png"] = "rbxassetid://123549444582364", ["ground_r5c1_1.png"] = "rbxassetid://100837127853989", ["ground_r5c2_1.png"] = "rbxassetid://95795447202239", ["sky_r6t.png"] = "rbxassetid://88713782722808", ["far_r6t.png"] = "rbxassetid://80708526280522", ["near_r6t.png"] = "rbxassetid://128648491074129", ["ground_r6t_1.png"] = "rbxassetid://96203260688789", ["ground_r6t_2.png"] = "rbxassetid://129471345296459", ["ground_r6t_3.png"] = "rbxassetid://72088853396273", ["props_r6t.png"] = "rbxassetid://118057575570867", ["sky_r6a1.png"] = "rbxassetid://114015334008007", ["far_r6a1.png"] = "rbxassetid://124333681312095", ["near_r6a1.png"] = "rbxassetid://136111136359156", ["ground_r6a1_1.png"] = "rbxassetid://76628997477531", ["ground_r6a2_1.png"] = "rbxassetid://103115459704253", ["ground_r6b1_1.png"] = "rbxassetid://118452130259893", ["ground_r6a3_1.png"] = "rbxassetid://132817610945664", ["ground_r6a4_1.png"] = "rbxassetid://126741872953085", ["ground_r6c1_1.png"] = "rbxassetid://138698270231891", ["ground_r6a5_1.png"] = "rbxassetid://81860623263569", ["ground_r6p_1.png"] = "rbxassetid://127992760045470", ["props_r6p.png"] = "rbxassetid://135878478821970", ["ground_r6st_1.png"] = "rbxassetid://135090130191142", ["sky_r6q1.png"] = "rbxassetid://88713782722808", ["far_r6q1.png"] = "rbxassetid://95646304108147", ["near_r6q1.png"] = "rbxassetid://103313202283228", ["ground_r6q1_1.png"] = "rbxassetid://82610004869265", ["ground_r6q2_1.png"] = "rbxassetid://130487348662724", ["ground_r6q3_1.png"] = "rbxassetid://125423185467045", ["ground_r6q4_1.png"] = "rbxassetid://100800453543450", ["ground_r6g1_1.png"] = "rbxassetid://123949144519710", ["ground_r6g2_1.png"] = "rbxassetid://137946647763735", ["ground_r6g3_1.png"] = "rbxassetid://111364312950466", ["ground_r6a6_1.png"] = "rbxassetid://76628997477531", ["wall_r6w1.png"] = "rbxassetid://87549579191898", ["ground_r6w1_1.png"] = "rbxassetid://129095480387554", ["ground_r6w2_1.png"] = "rbxassetid://137203874395095", ["ground_r6w3_1.png"] = "rbxassetid://128608573876114", ["ground_r6w0_1.png"] = "rbxassetid://118939417239048", ["sky_r7t.png"] = "rbxassetid://136638008876878", ["far_r7t.png"] = "rbxassetid://101097164115721", ["near_r7t.png"] = "rbxassetid://92035178340165", ["ground_r7t_1.png"] = "rbxassetid://117922430485946", ["ground_r7t_2.png"] = "rbxassetid://79790504363579", ["props_r7t.png"] = "rbxassetid://86444020267765", ["wall_r7a1.png"] = "rbxassetid://95997094554370", ["ground_r7a1_1.png"] = "rbxassetid://111303562266563", ["ground_r7a2_1.png"] = "rbxassetid://90682085533519", ["ground_r7a3_1.png"] = "rbxassetid://90183720259273", ["ground_r7av_1.png"] = "rbxassetid://79222029198065", ["wall_r7b1.png"] = "rbxassetid://126739031941436", ["ground_r7b1_1.png"] = "rbxassetid://82766062024006", ["ground_r7b2_1.png"] = "rbxassetid://87309854832658", ["ground_r7b3_1.png"] = "rbxassetid://85425405958304", ["ground_r7bv_1.png"] = "rbxassetid://75718229128832", ["ground_r7bl_1.png"] = "rbxassetid://98680507742307", ["ground_r7c0_1.png"] = "rbxassetid://82376442378781", ["ground_r7c1_1.png"] = "rbxassetid://71798359168834", ["ground_r7c2_1.png"] = "rbxassetid://118080836605248", ["ground_r7ck_1.png"] = "rbxassetid://97821175220258", ["wall_r7d1.png"] = "rbxassetid://118756623702794", ["ground_r7d1_1.png"] = "rbxassetid://71384676504970", ["sky_r7d2.png"] = "rbxassetid://96500338615786", ["far_r7d2.png"] = "rbxassetid://102811343395672", ["near_r7d2.png"] = "rbxassetid://117995477701969", ["ground_r7d2_1.png"] = "rbxassetid://73530282662645", ["ground_r7d3_1.png"] = "rbxassetid://134956070393478", ["ground_r7d4_1.png"] = "rbxassetid://137634869891572", ["ground_r5a4_1.png"] = "rbxassetid://139407789223371", ["ground_r5a5_1.png"] = "rbxassetid://131021935148380", ["ground_r5a6_1.png"] = "rbxassetid://81392000467660", ["ground_r5a8_1.png"] = "rbxassetid://108557592109217", ["ground_r5a7_1.png"] = "rbxassetid://109757841632236", ["ground_r1bl_1.png"] = "rbxassetid://102105250491349", ["ground_r2bl_1.png"] = "rbxassetid://94977117622940", ["ground_r2cl_1.png"] = "rbxassetid://120682725194519", ["ground_r3al_1.png"] = "rbxassetid://84627906941424", ["ground_r3cl_1.png"] = "rbxassetid://81455567612452", ["ground_r4bl_1.png"] = "rbxassetid://103887471752415", ["ground_r4bm_1.png"] = "rbxassetid://116986872706531", ["ground_r4cm_1.png"] = "rbxassetid://124896963552012", ["ground_r4dm_1.png"] = "rbxassetid://92856917737887", ["ground_r5fd_1.png"] = "rbxassetid://106988142771032", ["ground_wkbox_first_1.png"] = "rbxassetid://132230459344069", ["ground_wkbox_wyrm_1.png"] = "rbxassetid://91401129071569", ["ground_r4cl_1.png"] = "rbxassetid://133911299211715", ["ground_r4dl_1.png"] = "rbxassetid://78653230925094", ["ground_r1bh_1.png"] = "rbxassetid://115812173236187", ["ground_r2ah_1.png"] = "rbxassetid://118410034190596", ["ground_r2bh_1.png"] = "rbxassetid://132009986769568", ["ground_r3bh_1.png"] = "rbxassetid://88949438100971", ["ground_r4ah_1.png"] = "rbxassetid://92032601099726", ["ground_r4dh_1.png"] = "rbxassetid://139731007351262", ["ground_sea3_1.png"] = "rbxassetid://73022952797720", ["ground_seaf_1.png"] = "rbxassetid://136179698367792", ["ground_sea4_1.png"] = "rbxassetid://133488858131653", ["ground_sea7_1.png"] = "rbxassetid://124740971075210", ["ground_dg1_1.png"] = "rbxassetid://102570354131734", ["ground_dg2_1.png"] = "rbxassetid://101634884884276", ["back_ct_store.png"] = "rbxassetid://126366947246540", ["back_ct_smith.png"] = "rbxassetid://136337303330969", ["back_ct_storage.png"] = "rbxassetid://134573437628573", ["back_ct_auction.png"] = "rbxassetid://111002919148565", ["back_ct_office.png"] = "rbxassetid://130229467844565", ["back_ct_harbor.png"] = "rbxassetid://96974337406579", ["back_ct_inn.png"] = "rbxassetid://110896398622871", ["back_ct_fisher.png"] = "rbxassetid://128557373754841", ["back_ct_stable.png"] = "rbxassetid://110252516764726", ["back_ct_spice.png"] = "rbxassetid://117260792010676", ["back_ct_guardpost.png"] = "rbxassetid://77243987648482", ["back_ct_musician.png"] = "rbxassetid://117717247885748", ["back_ct_flower.png"] = "rbxassetid://111657630555738", ["back_ct_oldhouse.png"] = "rbxassetid://98177958007897", ["back_ct_scribe.png"] = "rbxassetid://91218960586498", ["back_ct_maid.png"] = "rbxassetid://129403102377941", ["back_ct_castle.png"] = "rbxassetid://131842355562662", ["back_ct_terrace.png"] = "rbxassetid://82185564261733", ["vista_ct_terrace.png"] = "rbxassetid://72001134778535", ["back_ct_tower.png"] = "rbxassetid://111423026181041", ["back_r5_hut.png"] = "rbxassetid://114987848254757", ["sea_ship_out.png"] = "rbxassetid://80754181448263", ["ship_ship_out.png"] = "rbxassetid://92462106500365", ["sea_ship_home.png"] = "rbxassetid://126176094324469", ["ship_ship_home.png"] = "rbxassetid://102557987604449", ["sea_ship_sea_out.png"] = "rbxassetid://126176094324469", ["ship_ship_sea_out.png"] = "rbxassetid://102557987604449", ["sea_ship_sea_home.png"] = "rbxassetid://126176094324469", ["ship_ship_sea_home.png"] = "rbxassetid://102557987604449", ["sea_air_out.png"] = "rbxassetid://112775081132374", ["ship_air_out.png"] = "rbxassetid://108949678734397", ["sea_air_home.png"] = "rbxassetid://112775081132374", ["ship_air_home.png"] = "rbxassetid://108949678734397", ["sea_whale_out.png"] = "rbxassetid://130891657693390", ["ship_whale_out.png"] = "rbxassetid://121703751250679", ["sea_canal_out.png"] = "rbxassetid://126176094324469", ["ship_canal_out.png"] = "rbxassetid://102557987604449", ["sea_canal_home.png"] = "rbxassetid://126176094324469", ["ship_canal_home.png"] = "rbxassetid://102557987604449", ["sea_air_clock.png"] = "rbxassetid://112775081132374", ["ship_air_clock.png"] = "rbxassetid://108949678734397", ["sea_air_capital.png"] = "rbxassetid://112775081132374", ["ship_air_capital.png"] = "rbxassetid://108949678734397", ["sea_whale_home.png"] = "rbxassetid://140687238273307", ["ship_whale_home.png"] = "rbxassetid://83495591793026", ["back_ct_guild.png"] = "rbxassetid://72475772917295", ["props_ct_guild.png"] = "rbxassetid://120814372999055", ["back_in_gboss.png"] = "rbxassetid://94505774173047", ["worldmap_r1.png"] = "rbxassetid://102843140318075", ["worldmap_city.png"] = "rbxassetid://122109754685398", ["worldmap_r2.png"] = "rbxassetid://100140236436154", ["worldmap_sea.png"] = "rbxassetid://92576107471427", ["worldmap_r3.png"] = "rbxassetid://139284205415304", ["worldmap_r4.png"] = "rbxassetid://140105596121121", ["worldmap_r5.png"] = "rbxassetid://124153921567943", ["worldmap_r6.png"] = "rbxassetid://140177311731814", ["worldmap_world.png"] = "rbxassetid://79564863596796", ["ui_kit.png"] = "rbxassetid://84630187581385", ["font_small_1.png"] = "rbxassetid://105450659975716", ["font_small_2.png"] = "rbxassetid://107436252829336", ["font_small_o_1.png"] = "rbxassetid://97414893618224", ["font_small_o_2.png"] = "rbxassetid://103679168006398", ["font_body_o_1.png"] = "rbxassetid://111645782980424", ["font_body_o_2.png"] = "rbxassetid://83949705319808", ["font_body_o_3.png"] = "rbxassetid://122937040402111", ["portal.png"] = "rbxassetid://73946472428073", ["title_sky.png"] = "rbxassetid://127573656029589", ["title_clouds.png"] = "rbxassetid://89882326454014", ["title_ridge.png"] = "rbxassetid://129071355183212", ["title_logo.png"] = "rbxassetid://114259324331432", ["title_logo_en.png"] = "rbxassetid://137720983643436", ["cine_mural_axion.png"] = "rbxassetid://75681092154576", ["cine_mural_riven.png"] = "rbxassetid://99331828874405", ["cine_mural_reaper.png"] = "rbxassetid://76473369861673", ["cine_mural_mooni.png"] = "rbxassetid://112784522891949", ["cine_mural_salamander.png"] = "rbxassetid://106361966737710", ["shop_bg.png"] = "rbxassetid://108894476720705" }
+return { ["chars_1.png"] = "rbxassetid://92565582020446", ["chars_2.png"] = "rbxassetid://86733952479289", ["chars_3.png"] = "rbxassetid://96713867636108", ["chars_4.png"] = "rbxassetid://90142685597427", ["chars_5.png"] = "rbxassetid://110299765174242", ["chars_6.png"] = "rbxassetid://100903950822705", ["chars_7.png"] = "rbxassetid://121704139723400", ["chars_8.png"] = "rbxassetid://88413234873773", ["chars_9.png"] = "rbxassetid://120579888084899", ["chars_10.png"] = "rbxassetid://103555243740866", ["chars_11.png"] = "rbxassetid://82315526467342", ["chars_12.png"] = "rbxassetid://139375058608311", ["chars_13.png"] = "rbxassetid://80739136257665", ["chars_14.png"] = "rbxassetid://71092936037422", ["chars_15.png"] = "rbxassetid://78326669516181", ["chars_16.png"] = "rbxassetid://129475628960732", ["chars_17.png"] = "rbxassetid://132432299111212", ["chars_18.png"] = "rbxassetid://71458001350353", ["chars_19.png"] = "rbxassetid://103185672399751", ["chars_20.png"] = "rbxassetid://129015004412447", ["chars_21.png"] = "rbxassetid://118428122991238", ["chars_22.png"] = "rbxassetid://78578257331246", ["chars_23.png"] = "rbxassetid://110221478674532", ["chars_24.png"] = "rbxassetid://130404849372467", ["chars_mask_1.png"] = "rbxassetid://131885161768181", ["chars_mask_2.png"] = "rbxassetid://89409530746166", ["chars_mask_3.png"] = "rbxassetid://130175727652362", ["chars_mask_4.png"] = "rbxassetid://84595328232117", ["chars_mask_5.png"] = "rbxassetid://111091905829009", ["chars_mask_6.png"] = "rbxassetid://89075017829880", ["chars_mask_7.png"] = "rbxassetid://121036976240384", ["chars_mask_8.png"] = "rbxassetid://112257356032934", ["chars_mask_9.png"] = "rbxassetid://85673666730289", ["chars_mask_10.png"] = "rbxassetid://108473625526480", ["chars_mask_11.png"] = "rbxassetid://121929470845084", ["chars_mask_12.png"] = "rbxassetid://71979184147455", ["chars_mask_13.png"] = "rbxassetid://70762747131492", ["chars_mask_14.png"] = "rbxassetid://137864327946972", ["chars_mask_15.png"] = "rbxassetid://109472394691423", ["chars_mask_16.png"] = "rbxassetid://117379032489870", ["chars_mask_17.png"] = "rbxassetid://105306979695770", ["chars_mask_18.png"] = "rbxassetid://85814555916249", ["chars_mask_19.png"] = "rbxassetid://104028198913411", ["chars_mask_20.png"] = "rbxassetid://95782054611153", ["chars_mask_21.png"] = "rbxassetid://125258529678650", ["chars_mask_22.png"] = "rbxassetid://94642227601610", ["chars_mask_23.png"] = "rbxassetid://106701041299060", ["chars_mask_24.png"] = "rbxassetid://75475363740592", ["dye_body.png"] = "rbxassetid://77700738834861", ["dye_p_gold.png"] = "rbxassetid://104331930224723", ["dye_p_flame.png"] = "rbxassetid://133813992545868", ["dye_p_violet.png"] = "rbxassetid://85054134703645", ["dye_p_sky.png"] = "rbxassetid://123435859425254", ["dye_p_leaf.png"] = "rbxassetid://116124995294016", ["dye_p_silver.png"] = "rbxassetid://128974600024165", ["wskin_gold.png"] = "rbxassetid://127344703585737", ["wskin_lava.png"] = "rbxassetid://74898215727531", ["wskin_frost.png"] = "rbxassetid://115042416980545", ["wskin_shadow.png"] = "rbxassetid://89807695979579", ["sky.png"] = "rbxassetid://132220205436830", ["far.png"] = "rbxassetid://70389067240845", ["near_hunt.png"] = "rbxassetid://72094974796206", ["ground_hunt_1.png"] = "rbxassetid://124122137516265", ["props_hunt.png"] = "rbxassetid://123638305907560", ["near_town.png"] = "rbxassetid://135098639271756", ["ground_town_1.png"] = "rbxassetid://125524698830662", ["props_town.png"] = "rbxassetid://140704131356752", ["villagers.png"] = "rbxassetid://127600579557893", ["back_in_dojo.png"] = "rbxassetid://123526558736053", ["back_in_storage.png"] = "rbxassetid://136086571022108", ["back_in_store.png"] = "rbxassetid://104786944273081", ["back_in_elder.png"] = "rbxassetid://108350436672963", ["back_in_forge.png"] = "rbxassetid://74669737693063", ["back_in_hall.png"] = "rbxassetid://85771386359338", ["back_in_shrine.png"] = "rbxassetid://113277212188271", ["back_in_cellar.png"] = "rbxassetid://128001628966145", ["ground_r1a1_1.png"] = "rbxassetid://83422870736818", ["props_r1a1.png"] = "rbxassetid://124049677372987", ["ground_dream_1.png"] = "rbxassetid://86568380381663", ["ground_r1af_1.png"] = "rbxassetid://103216651480847", ["ground_r1a3_1.png"] = "rbxassetid://124425202970650", ["ground_r1a4_1.png"] = "rbxassetid://119900898562100", ["far_r1b1.png"] = "rbxassetid://135605898532339", ["near_r1b1.png"] = "rbxassetid://100112472273007", ["ground_r1b1_1.png"] = "rbxassetid://131538873933480", ["ground_r1b2_1.png"] = "rbxassetid://125436913697859", ["props_r1b2.png"] = "rbxassetid://95917677105921", ["ground_r1bv_1.png"] = "rbxassetid://136234171407413", ["far_r1b3.png"] = "rbxassetid://118137839897783", ["near_r1b3.png"] = "rbxassetid://78384160036601", ["ground_r1b3_1.png"] = "rbxassetid://128714839542604", ["far_r1cc.png"] = "rbxassetid://126898606308718", ["near_r1cc.png"] = "rbxassetid://111427056380401", ["ground_r1cc_1.png"] = "rbxassetid://140563003927168", ["wall_r1c1.png"] = "rbxassetid://97274081468167", ["ground_r1c1_1.png"] = "rbxassetid://135881037967181", ["ground_r1c2_1.png"] = "rbxassetid://105408422281804", ["ground_r1c3_1.png"] = "rbxassetid://135881037967181", ["far_r2a1.png"] = "rbxassetid://71001089643339", ["near_r2a1.png"] = "rbxassetid://108372695232877", ["ground_r2a1_1.png"] = "rbxassetid://97783772162382", ["props_r2a1.png"] = "rbxassetid://70810097220170", ["ground_r2a2_1.png"] = "rbxassetid://127167083533193", ["ground_r2af_1.png"] = "rbxassetid://119700029947186", ["ground_r2a3_1.png"] = "rbxassetid://96467128886126", ["ground_r2a4_1.png"] = "rbxassetid://91945530040703", ["far_r2b1.png"] = "rbxassetid://105088993635856", ["near_r2b1.png"] = "rbxassetid://129053830092616", ["ground_r2b1_1.png"] = "rbxassetid://85390131222251", ["ground_r2b2_1.png"] = "rbxassetid://76022564274420", ["ground_r2b3_1.png"] = "rbxassetid://129600416411291", ["ground_r2bs_1.png"] = "rbxassetid://74893044822636", ["ground_r2b4_1.png"] = "rbxassetid://132464048359953", ["ground_r2c1_1.png"] = "rbxassetid://128991620683760", ["props_r2c1.png"] = "rbxassetid://105448190402763", ["wall_r2c2.png"] = "rbxassetid://103202435470997", ["ground_r2c2_1.png"] = "rbxassetid://73281231351055", ["ground_r2c3_1.png"] = "rbxassetid://132180829815320", ["far_ct.png"] = "rbxassetid://97327830237568", ["near_ct.png"] = "rbxassetid://123959722179055", ["ground_ct_1.png"] = "rbxassetid://76598854780556", ["ground_ct_2.png"] = "rbxassetid://75898659253993", ["ground_ct_3.png"] = "rbxassetid://122444051043555", ["props_ct.png"] = "rbxassetid://103403912887244", ["ladder.png"] = "rbxassetid://97882390366255", ["far_port.png"] = "rbxassetid://123435927909095", ["near_port.png"] = "rbxassetid://109231585638799", ["ground_port_1.png"] = "rbxassetid://96286569225918", ["ground_port_2.png"] = "rbxassetid://93446056838006", ["props_port.png"] = "rbxassetid://138192797520301", ["wall_r3a1.png"] = "rbxassetid://129110072342137", ["ground_r3a1_1.png"] = "rbxassetid://87088338783793", ["ground_r3a2_1.png"] = "rbxassetid://110586607494872", ["ground_r3ah_1.png"] = "rbxassetid://104190957152391", ["ground_r3a3_1.png"] = "rbxassetid://121121631436780", ["ground_r3a4_1.png"] = "rbxassetid://78659249870034", ["ground_r3b1_1.png"] = "rbxassetid://128556194381664", ["ground_r3b2_1.png"] = "rbxassetid://72136610127139", ["wall_r3t.png"] = "rbxassetid://83371466762190", ["ground_r3t_1.png"] = "rbxassetid://109803440895253", ["ground_r3c1_1.png"] = "rbxassetid://107949167237091", ["ground_r3c2_1.png"] = "rbxassetid://90516991888429", ["ground_r3cs_1.png"] = "rbxassetid://71960457769945", ["ground_r3c3_1.png"] = "rbxassetid://135669932767298", ["far_r3d1.png"] = "rbxassetid://114699110116551", ["near_r3d1.png"] = "rbxassetid://137859042761236", ["ground_r3d1_1.png"] = "rbxassetid://131514299450626", ["props_r3d1.png"] = "rbxassetid://91939124611523", ["ground_r3d2_1.png"] = "rbxassetid://94076994673843", ["ground_r3d3_1.png"] = "rbxassetid://89817150928070", ["far_r4a1.png"] = "rbxassetid://98546761697916", ["near_r4a1.png"] = "rbxassetid://86561589617474", ["ground_r4a1_1.png"] = "rbxassetid://108280608888790", ["props_r4a1.png"] = "rbxassetid://115407373327585", ["ground_r4a2_1.png"] = "rbxassetid://85486681117642", ["ground_r4a3_1.png"] = "rbxassetid://96575068202180", ["ground_r4a4_1.png"] = "rbxassetid://136066894609962", ["wall_r4b1.png"] = "rbxassetid://98532234413640", ["ground_r4b1_1.png"] = "rbxassetid://88887931673327", ["ground_r4b2_1.png"] = "rbxassetid://79877230107216", ["wall_r4b3.png"] = "rbxassetid://107012347372334", ["ground_r4b3_1.png"] = "rbxassetid://83501151151882", ["ground_r4bh_1.png"] = "rbxassetid://102429194534326", ["ground_r4b4_1.png"] = "rbxassetid://106845009391566", ["wall_r4c1.png"] = "rbxassetid://71375264584180", ["ground_r4c1_1.png"] = "rbxassetid://91599845869889", ["wall_r4c2.png"] = "rbxassetid://88127748464340", ["ground_r4c2_1.png"] = "rbxassetid://129647369434522", ["props_r4c2.png"] = "rbxassetid://129993122727636", ["ground_r4ch_1.png"] = "rbxassetid://124784973350172", ["ground_r4c3_1.png"] = "rbxassetid://123743019321609", ["wall_r4d1.png"] = "rbxassetid://123616397829506", ["ground_r4d1_1.png"] = "rbxassetid://72127690724163", ["ground_r4d2_1.png"] = "rbxassetid://131406388678943", ["far_seat.png"] = "rbxassetid://120679010601692", ["near_seat.png"] = "rbxassetid://100563375056858", ["ground_seat_1.png"] = "rbxassetid://95415409535077", ["props_seat.png"] = "rbxassetid://119293609470834", ["ground_sea1_1.png"] = "rbxassetid://116609311030052", ["ground_sea2_1.png"] = "rbxassetid://93028389629730", ["ground_r3b3_1.png"] = "rbxassetid://103749580294335", ["ground_r3b5_1.png"] = "rbxassetid://96138875389062", ["ground_r3b4_1.png"] = "rbxassetid://122662700242947", ["ground_r4d3_1.png"] = "rbxassetid://80335588821204", ["ground_r4e1_1.png"] = "rbxassetid://71537759534162", ["wall_sea5.png"] = "rbxassetid://121989276042041", ["ground_sea5_1.png"] = "rbxassetid://120770918735711", ["ground_sea6_1.png"] = "rbxassetid://82216607848324", ["ground_r1c4_1.png"] = "rbxassetid://98020574553503", ["ground_r2b5_1.png"] = "rbxassetid://105288065839384", ["ground_wkbox_1.png"] = "rbxassetid://91338045795001", ["ground_wkbox_archer_1.png"] = "rbxassetid://76783003928708", ["ground_wkbox_knight_1.png"] = "rbxassetid://86674566769428", ["ground_wkbox_thief_1.png"] = "rbxassetid://107497770886334", ["ground_wkbox_warden_1.png"] = "rbxassetid://125429445548286", ["ground_wkbox_bell_1.png"] = "rbxassetid://116309926664175", ["ground_wkbox_lava_1.png"] = "rbxassetid://89526117578602", ["ground_r2c4_1.png"] = "rbxassetid://115753437369109", ["ground_r2c5_1.png"] = "rbxassetid://80549291242645", ["ground_r3d4_1.png"] = "rbxassetid://118468232445975", ["ground_r3d5_1.png"] = "rbxassetid://100717555626942", ["ground_r3d6_1.png"] = "rbxassetid://120057668342899", ["ground_r3d7_1.png"] = "rbxassetid://89481600072984", ["ground_r4d4_1.png"] = "rbxassetid://117778839393938", ["ground_sea8_1.png"] = "rbxassetid://100524578086246", ["ground_r4es_1.png"] = "rbxassetid://125574607301148", ["sky_r5t.png"] = "rbxassetid://115094931307777", ["far_r5t.png"] = "rbxassetid://87176302845580", ["near_r5t.png"] = "rbxassetid://107173119210909", ["ground_r5t_1.png"] = "rbxassetid://72343598896697", ["ground_r5t_2.png"] = "rbxassetid://134915391029217", ["props_r5t.png"] = "rbxassetid://72468770780762", ["ground_r5a1_1.png"] = "rbxassetid://104164531855746", ["props_r5a1.png"] = "rbxassetid://137538794575459", ["ground_r5a2_1.png"] = "rbxassetid://134258329528328", ["ground_r5a3_1.png"] = "rbxassetid://138584641470840", ["ground_r5s_1.png"] = "rbxassetid://103515071406086", ["sky_r5b1.png"] = "rbxassetid://87697309527214", ["far_r5b1.png"] = "rbxassetid://114827264150815", ["near_r5b1.png"] = "rbxassetid://121509956508831", ["ground_r5b1_1.png"] = "rbxassetid://80843145668570", ["props_r5b1.png"] = "rbxassetid://116985178699182", ["wall_r5b2.png"] = "rbxassetid://117974200114249", ["ground_r5b2_1.png"] = "rbxassetid://135789367554139", ["sky_r5c1.png"] = "rbxassetid://75179065632782", ["far_r5c1.png"] = "rbxassetid://131778910913423", ["near_r5c1.png"] = "rbxassetid://123549444582364", ["ground_r5c1_1.png"] = "rbxassetid://100837127853989", ["ground_r5c2_1.png"] = "rbxassetid://95795447202239", ["sky_r6t.png"] = "rbxassetid://88713782722808", ["far_r6t.png"] = "rbxassetid://80708526280522", ["near_r6t.png"] = "rbxassetid://128648491074129", ["ground_r6t_1.png"] = "rbxassetid://96203260688789", ["ground_r6t_2.png"] = "rbxassetid://129471345296459", ["ground_r6t_3.png"] = "rbxassetid://72088853396273", ["props_r6t.png"] = "rbxassetid://118057575570867", ["sky_r6a1.png"] = "rbxassetid://114015334008007", ["far_r6a1.png"] = "rbxassetid://124333681312095", ["near_r6a1.png"] = "rbxassetid://136111136359156", ["ground_r6a1_1.png"] = "rbxassetid://76628997477531", ["ground_r6a2_1.png"] = "rbxassetid://103115459704253", ["ground_r6b1_1.png"] = "rbxassetid://118452130259893", ["ground_r6a3_1.png"] = "rbxassetid://132817610945664", ["ground_r6a4_1.png"] = "rbxassetid://126741872953085", ["ground_r6c1_1.png"] = "rbxassetid://138698270231891", ["ground_r6a5_1.png"] = "rbxassetid://81860623263569", ["ground_r6p_1.png"] = "rbxassetid://127992760045470", ["props_r6p.png"] = "rbxassetid://135878478821970", ["ground_r6st_1.png"] = "rbxassetid://135090130191142", ["sky_r6q1.png"] = "rbxassetid://88713782722808", ["far_r6q1.png"] = "rbxassetid://95646304108147", ["near_r6q1.png"] = "rbxassetid://103313202283228", ["ground_r6q1_1.png"] = "rbxassetid://82610004869265", ["ground_r6q2_1.png"] = "rbxassetid://130487348662724", ["ground_r6q3_1.png"] = "rbxassetid://125423185467045", ["ground_r6q4_1.png"] = "rbxassetid://100800453543450", ["ground_r6g1_1.png"] = "rbxassetid://123949144519710", ["ground_r6g2_1.png"] = "rbxassetid://137946647763735", ["ground_r6g3_1.png"] = "rbxassetid://111364312950466", ["ground_r6a6_1.png"] = "rbxassetid://76628997477531", ["wall_r6w1.png"] = "rbxassetid://87549579191898", ["ground_r6w1_1.png"] = "rbxassetid://129095480387554", ["ground_r6w2_1.png"] = "rbxassetid://137203874395095", ["ground_r6w3_1.png"] = "rbxassetid://128608573876114", ["ground_r6w0_1.png"] = "rbxassetid://118939417239048", ["sky_r7t.png"] = "rbxassetid://136638008876878", ["far_r7t.png"] = "rbxassetid://101097164115721", ["near_r7t.png"] = "rbxassetid://92035178340165", ["ground_r7t_1.png"] = "rbxassetid://117922430485946", ["ground_r7t_2.png"] = "rbxassetid://79790504363579", ["props_r7t.png"] = "rbxassetid://86444020267765", ["wall_r7a1.png"] = "rbxassetid://95997094554370", ["ground_r7a1_1.png"] = "rbxassetid://111303562266563", ["ground_r7a2_1.png"] = "rbxassetid://90682085533519", ["ground_r7a3_1.png"] = "rbxassetid://90183720259273", ["ground_r7av_1.png"] = "rbxassetid://79222029198065", ["wall_r7b1.png"] = "rbxassetid://126739031941436", ["ground_r7b1_1.png"] = "rbxassetid://82766062024006", ["ground_r7b2_1.png"] = "rbxassetid://87309854832658", ["ground_r7b3_1.png"] = "rbxassetid://85425405958304", ["ground_r7bv_1.png"] = "rbxassetid://75718229128832", ["ground_r7bl_1.png"] = "rbxassetid://98680507742307", ["ground_r7c0_1.png"] = "rbxassetid://82376442378781", ["ground_r7c1_1.png"] = "rbxassetid://71798359168834", ["ground_r7c2_1.png"] = "rbxassetid://118080836605248", ["ground_r7ck_1.png"] = "rbxassetid://97821175220258", ["wall_r7d1.png"] = "rbxassetid://118756623702794", ["ground_r7d1_1.png"] = "rbxassetid://71384676504970", ["sky_r7d2.png"] = "rbxassetid://96500338615786", ["far_r7d2.png"] = "rbxassetid://102811343395672", ["near_r7d2.png"] = "rbxassetid://117995477701969", ["ground_r7d2_1.png"] = "rbxassetid://73530282662645", ["ground_r7d3_1.png"] = "rbxassetid://134956070393478", ["ground_r7d4_1.png"] = "rbxassetid://137634869891572", ["ground_r5a4_1.png"] = "rbxassetid://139407789223371", ["ground_r5a5_1.png"] = "rbxassetid://131021935148380", ["ground_r5a6_1.png"] = "rbxassetid://81392000467660", ["ground_r5a8_1.png"] = "rbxassetid://108557592109217", ["ground_r5a7_1.png"] = "rbxassetid://109757841632236", ["ground_r1bl_1.png"] = "rbxassetid://102105250491349", ["ground_r2bl_1.png"] = "rbxassetid://94977117622940", ["ground_r2cl_1.png"] = "rbxassetid://120682725194519", ["ground_r3al_1.png"] = "rbxassetid://84627906941424", ["ground_r3cl_1.png"] = "rbxassetid://81455567612452", ["ground_r4bl_1.png"] = "rbxassetid://103887471752415", ["ground_r4bm_1.png"] = "rbxassetid://116986872706531", ["ground_r4cm_1.png"] = "rbxassetid://124896963552012", ["ground_r4dm_1.png"] = "rbxassetid://92856917737887", ["ground_r5fd_1.png"] = "rbxassetid://106988142771032", ["ground_wkbox_first_1.png"] = "rbxassetid://132230459344069", ["ground_wkbox_wyrm_1.png"] = "rbxassetid://91401129071569", ["ground_r4cl_1.png"] = "rbxassetid://133911299211715", ["ground_r4dl_1.png"] = "rbxassetid://78653230925094", ["ground_r1bh_1.png"] = "rbxassetid://115812173236187", ["ground_r2ah_1.png"] = "rbxassetid://118410034190596", ["ground_r2bh_1.png"] = "rbxassetid://132009986769568", ["ground_r3bh_1.png"] = "rbxassetid://88949438100971", ["ground_r4ah_1.png"] = "rbxassetid://92032601099726", ["ground_r4dh_1.png"] = "rbxassetid://139731007351262", ["ground_sea3_1.png"] = "rbxassetid://73022952797720", ["ground_seaf_1.png"] = "rbxassetid://136179698367792", ["ground_sea4_1.png"] = "rbxassetid://133488858131653", ["ground_sea7_1.png"] = "rbxassetid://124740971075210", ["ground_dg1_1.png"] = "rbxassetid://102570354131734", ["ground_dg2_1.png"] = "rbxassetid://101634884884276", ["back_ct_store.png"] = "rbxassetid://126366947246540", ["back_ct_smith.png"] = "rbxassetid://136337303330969", ["back_ct_storage.png"] = "rbxassetid://134573437628573", ["back_ct_auction.png"] = "rbxassetid://111002919148565", ["back_ct_office.png"] = "rbxassetid://130229467844565", ["back_ct_harbor.png"] = "rbxassetid://96974337406579", ["back_ct_inn.png"] = "rbxassetid://110896398622871", ["back_ct_fisher.png"] = "rbxassetid://128557373754841", ["back_ct_stable.png"] = "rbxassetid://110252516764726", ["back_ct_spice.png"] = "rbxassetid://117260792010676", ["back_ct_guardpost.png"] = "rbxassetid://77243987648482", ["back_ct_musician.png"] = "rbxassetid://117717247885748", ["back_ct_flower.png"] = "rbxassetid://111657630555738", ["back_ct_oldhouse.png"] = "rbxassetid://98177958007897", ["back_ct_scribe.png"] = "rbxassetid://91218960586498", ["back_ct_maid.png"] = "rbxassetid://129403102377941", ["back_ct_castle.png"] = "rbxassetid://131842355562662", ["back_ct_terrace.png"] = "rbxassetid://82185564261733", ["vista_ct_terrace.png"] = "rbxassetid://72001134778535", ["back_ct_tower.png"] = "rbxassetid://111423026181041", ["back_r5_hut.png"] = "rbxassetid://114987848254757", ["sea_ship_out.png"] = "rbxassetid://80754181448263", ["ship_ship_out.png"] = "rbxassetid://92462106500365", ["sea_ship_home.png"] = "rbxassetid://126176094324469", ["ship_ship_home.png"] = "rbxassetid://102557987604449", ["sea_ship_sea_out.png"] = "rbxassetid://126176094324469", ["ship_ship_sea_out.png"] = "rbxassetid://102557987604449", ["sea_ship_sea_home.png"] = "rbxassetid://126176094324469", ["ship_ship_sea_home.png"] = "rbxassetid://102557987604449", ["sea_air_out.png"] = "rbxassetid://112775081132374", ["ship_air_out.png"] = "rbxassetid://108949678734397", ["sea_air_home.png"] = "rbxassetid://112775081132374", ["ship_air_home.png"] = "rbxassetid://108949678734397", ["sea_whale_out.png"] = "rbxassetid://130891657693390", ["ship_whale_out.png"] = "rbxassetid://121703751250679", ["sea_canal_out.png"] = "rbxassetid://126176094324469", ["ship_canal_out.png"] = "rbxassetid://102557987604449", ["sea_canal_home.png"] = "rbxassetid://126176094324469", ["ship_canal_home.png"] = "rbxassetid://102557987604449", ["sea_air_clock.png"] = "rbxassetid://112775081132374", ["ship_air_clock.png"] = "rbxassetid://108949678734397", ["sea_air_capital.png"] = "rbxassetid://112775081132374", ["ship_air_capital.png"] = "rbxassetid://108949678734397", ["sea_whale_home.png"] = "rbxassetid://140687238273307", ["ship_whale_home.png"] = "rbxassetid://83495591793026", ["back_ct_guild.png"] = "rbxassetid://72475772917295", ["props_ct_guild.png"] = "rbxassetid://120814372999055", ["back_in_gboss.png"] = "rbxassetid://94505774173047", ["worldmap_r1.png"] = "rbxassetid://102843140318075", ["worldmap_city.png"] = "rbxassetid://122109754685398", ["worldmap_r2.png"] = "rbxassetid://100140236436154", ["worldmap_sea.png"] = "rbxassetid://92576107471427", ["worldmap_r3.png"] = "rbxassetid://139284205415304", ["worldmap_r4.png"] = "rbxassetid://140105596121121", ["worldmap_r5.png"] = "rbxassetid://124153921567943", ["worldmap_r6.png"] = "rbxassetid://140177311731814", ["worldmap_world.png"] = "rbxassetid://79564863596796", ["ui_kit.png"] = "rbxassetid://84630187581385", ["font_small_1.png"] = "rbxassetid://105450659975716", ["font_small_2.png"] = "rbxassetid://107436252829336", ["font_small_o_1.png"] = "rbxassetid://97414893618224", ["font_small_o_2.png"] = "rbxassetid://103679168006398", ["font_body_o_1.png"] = "rbxassetid://111645782980424", ["font_body_o_2.png"] = "rbxassetid://83949705319808", ["font_body_o_3.png"] = "rbxassetid://122937040402111", ["portal.png"] = "rbxassetid://73946472428073", ["title_sky.png"] = "rbxassetid://127573656029589", ["title_clouds.png"] = "rbxassetid://89882326454014", ["title_ridge.png"] = "rbxassetid://129071355183212", ["title_logo.png"] = "rbxassetid://114259324331432", ["title_logo_en.png"] = "rbxassetid://137720983643436", ["cine_mural_axion.png"] = "rbxassetid://75681092154576", ["cine_mural_riven.png"] = "rbxassetid://99331828874405", ["cine_mural_reaper.png"] = "rbxassetid://76473369861673", ["cine_mural_mooni.png"] = "rbxassetid://112784522891949", ["cine_mural_salamander.png"] = "rbxassetid://106361966737710", ["shop_bg.png"] = "rbxassetid://108894476720705" }
 
 end
 MODULES['ReplicatedStorage/shared/lune/data/attend.generated'] = function(script, game, require, task, os, typeof, Vector2, Random, Color3, UDim2, Enum, Instance, warn, print, workspace, tick)
@@ -7837,8 +7837,8 @@ MODULES['ReplicatedStorage/shared/lune/data/chars.generated'] = function(script,
 -- 캐릭터와 졸개의 동작. 장 하나 = { 판 번호, x, y, w, h, dx, dy } — 판(pages)에서 x · y · w · h를 잘라, 칸(fw x fh)의 (dx, dy)에 놓는다. masks = 같은 자리의 흰 실루엣 판(색을 입혀 잔상을 그린다).
 -- 칸의 (ox, oy)가 발 가운데다. 그림은 오른쪽을 본다 — 왼쪽을 볼 때는 뒤집는다. 빈 장은 false.
 return {
-	pages = { "chars_1.png", "chars_2.png", "chars_3.png", "chars_4.png", "chars_5.png", "chars_6.png", "chars_7.png", "chars_8.png", "chars_9.png", "chars_10.png", "chars_11.png", "chars_12.png", "chars_13.png", "chars_14.png", "chars_15.png", "chars_16.png", "chars_17.png", "chars_18.png", "chars_19.png", "chars_20.png", "chars_21.png" },
-	masks = { "chars_mask_1.png", "chars_mask_2.png", "chars_mask_3.png", "chars_mask_4.png", "chars_mask_5.png", "chars_mask_6.png", "chars_mask_7.png", "chars_mask_8.png", "chars_mask_9.png", "chars_mask_10.png", "chars_mask_11.png", "chars_mask_12.png", "chars_mask_13.png", "chars_mask_14.png", "chars_mask_15.png", "chars_mask_16.png", "chars_mask_17.png", "chars_mask_18.png", "chars_mask_19.png", "chars_mask_20.png", "chars_mask_21.png" },
+	pages = { "chars_1.png", "chars_2.png", "chars_3.png", "chars_4.png", "chars_5.png", "chars_6.png", "chars_7.png", "chars_8.png", "chars_9.png", "chars_10.png", "chars_11.png", "chars_12.png", "chars_13.png", "chars_14.png", "chars_15.png", "chars_16.png", "chars_17.png", "chars_18.png", "chars_19.png", "chars_20.png", "chars_21.png", "chars_22.png", "chars_23.png", "chars_24.png" },
+	masks = { "chars_mask_1.png", "chars_mask_2.png", "chars_mask_3.png", "chars_mask_4.png", "chars_mask_5.png", "chars_mask_6.png", "chars_mask_7.png", "chars_mask_8.png", "chars_mask_9.png", "chars_mask_10.png", "chars_mask_11.png", "chars_mask_12.png", "chars_mask_13.png", "chars_mask_14.png", "chars_mask_15.png", "chars_mask_16.png", "chars_mask_17.png", "chars_mask_18.png", "chars_mask_19.png", "chars_mask_20.png", "chars_mask_21.png", "chars_mask_22.png", "chars_mask_23.png", "chars_mask_24.png" },
 	chars = {
 		axion = {
 			name = "리틀 액시온",
@@ -7850,164 +7850,164 @@ return {
 				idle = {
 					fps = 10,
 					frames = {
-						{ 11, 555, 427, 24, 20, 56, 60, 471, 454 },
-						{ 11, 435, 337, 24, 21, 56, 59, 424, 409 },
-						{ 11, 461, 337, 24, 21, 56, 59, 450, 409 },
-						{ 11, 581, 427, 24, 20, 56, 60, 497, 454 },
-						{ 11, 607, 427, 24, 20, 56, 60, 523, 454 },
-						{ 11, 633, 427, 24, 20, 56, 61, 549, 454 },
-						{ 11, 659, 427, 24, 20, 56, 60, 575, 454 },
+						{ 11, 675, 427, 24, 20, 56, 60, 623, 455 },
+						{ 11, 435, 337, 24, 21, 56, 59, 424, 410 },
+						{ 11, 461, 337, 24, 21, 56, 59, 450, 410 },
+						{ 11, 701, 427, 24, 20, 56, 60, 649, 455 },
+						{ 11, 727, 427, 24, 20, 56, 60, 675, 455 },
+						{ 11, 753, 427, 24, 20, 56, 61, 701, 455 },
+						{ 11, 779, 427, 24, 20, 56, 60, 727, 455 },
 					},
 				},
 				run = {
 					fps = 10,
 					frames = {
-						{ 11, 766, 772, 27, 16, 55, 64, 243, 619 },
-						{ 11, 565, 513, 27, 19, 55, 61, 94, 498 },
-						{ 11, 594, 513, 27, 19, 55, 60, 123, 498 },
-						{ 11, 623, 513, 27, 19, 55, 61, 152, 498 },
-						{ 11, 795, 772, 26, 16, 56, 64, 272, 619 },
-						{ 11, 971, 513, 26, 19, 56, 61, 500, 498 },
-						{ 11, 2, 534, 26, 19, 56, 60, 528, 498 },
-						{ 11, 980, 405, 26, 20, 56, 60, 978, 432 },
+						{ 11, 766, 774, 27, 16, 55, 64, 302, 620 },
+						{ 11, 599, 514, 27, 19, 55, 61, 278, 499 },
+						{ 11, 628, 514, 27, 19, 55, 60, 307, 499 },
+						{ 11, 657, 514, 27, 19, 55, 61, 336, 499 },
+						{ 11, 795, 774, 26, 16, 56, 64, 331, 620 },
+						{ 11, 2, 535, 26, 19, 56, 61, 684, 499 },
+						{ 11, 30, 535, 26, 19, 56, 60, 712, 499 },
+						{ 11, 94, 427, 26, 20, 56, 60, 126, 455 },
 					},
 				},
 				jump = {
 					fps = 10,
 					frames = {
-						{ 11, 30, 337, 25, 21, 56, 59, 316, 409 },
-						{ 11, 57, 337, 25, 21, 56, 59, 343, 409 },
-						{ 11, 84, 337, 25, 21, 56, 59, 370, 409 },
-						{ 11, 111, 337, 25, 21, 56, 59, 397, 409 },
+						{ 11, 30, 337, 25, 21, 56, 59, 316, 410 },
+						{ 11, 57, 337, 25, 21, 56, 59, 343, 410 },
+						{ 11, 84, 337, 25, 21, 56, 59, 370, 410 },
+						{ 11, 111, 337, 25, 21, 56, 59, 397, 410 },
 					},
 				},
 				fall = {
 					fps = 10,
 					frames = {
-						{ 11, 30, 534, 26, 19, 55, 60, 556, 498 },
-						{ 11, 58, 534, 26, 19, 55, 60, 584, 498 },
-						{ 11, 86, 534, 26, 19, 55, 60, 612, 498 },
-						{ 11, 114, 534, 26, 19, 55, 60, 640, 498 },
+						{ 11, 58, 535, 26, 19, 55, 60, 740, 499 },
+						{ 11, 86, 535, 26, 19, 55, 60, 768, 499 },
+						{ 11, 114, 535, 26, 19, 55, 60, 796, 499 },
+						{ 11, 142, 535, 26, 19, 55, 60, 824, 499 },
 					},
 				},
 				hurt = {
 					fps = 10,
 					frames = {
-						{ 11, 685, 427, 24, 20, 56, 60, 601, 454 },
-						{ 11, 670, 534, 24, 19, 56, 61, 84, 519 },
-						{ 11, 711, 427, 24, 20, 56, 60, 627, 454 },
+						{ 11, 805, 427, 24, 20, 56, 60, 753, 455 },
+						{ 11, 698, 535, 24, 19, 56, 61, 252, 520 },
+						{ 11, 831, 427, 24, 20, 56, 60, 779, 455 },
 					},
 				},
 				death = {
 					fps = 12,
 					frames = {
-						{ 11, 487, 337, 24, 21, 56, 59, 476, 409 },
-						{ 11, 513, 337, 24, 21, 56, 59, 502, 409 },
-						{ 11, 737, 427, 24, 20, 56, 60, 653, 454 },
-						{ 11, 696, 534, 24, 19, 56, 61, 110, 519 },
-						{ 11, 722, 534, 24, 19, 56, 61, 136, 519 },
-						{ 11, 748, 534, 24, 19, 56, 61, 162, 519 },
-						{ 11, 774, 534, 24, 19, 56, 61, 188, 519 },
-						{ 11, 774, 534, 24, 19, 56, 61, 188, 519 },
-						{ 11, 800, 534, 24, 19, 56, 61, 214, 519 },
-						{ 11, 826, 534, 24, 19, 56, 61, 240, 519 },
-						{ 11, 887, 174, 29, 22, 54, 58, 687, 361 },
+						{ 11, 487, 337, 24, 21, 56, 59, 476, 410 },
+						{ 11, 513, 337, 24, 21, 56, 59, 502, 410 },
+						{ 11, 857, 427, 24, 20, 56, 60, 805, 455 },
+						{ 11, 724, 535, 24, 19, 56, 61, 278, 520 },
+						{ 11, 750, 535, 24, 19, 56, 61, 304, 520 },
+						{ 11, 776, 535, 24, 19, 56, 61, 330, 520 },
+						{ 11, 802, 535, 24, 19, 56, 61, 356, 520 },
+						{ 11, 802, 535, 24, 19, 56, 61, 356, 520 },
+						{ 11, 828, 535, 24, 19, 56, 61, 382, 520 },
+						{ 11, 854, 535, 24, 19, 56, 61, 408, 520 },
+						{ 11, 965, 174, 29, 22, 54, 58, 789, 361 },
 						{ 11, 141, 52, 31, 23, 53, 57, 36, 361 },
 						{ 11, 73, 52, 32, 23, 52, 57, 2, 361 },
 						{ 10, 486, 881, 33, 24, 52, 56, 843, 307 },
 						{ 10, 342, 881, 34, 24, 51, 56, 807, 307 },
-						{ 11, 891, 383, 35, 20, 51, 60, 434, 432 },
-						{ 11, 957, 997, 1, 1, 55, 79, 298, 653 },
+						{ 11, 2, 405, 35, 20, 51, 60, 601, 433 },
+						{ 11, 957, 999, 1, 1, 55, 79, 363, 654 },
 						false,
 					},
 				},
 				atk1 = {
 					fps = 10,
 					frames = {
-						{ 11, 562, 534, 25, 19, 55, 61, 30, 519 },
-						{ 11, 302, 637, 26, 18, 54, 62, 729, 540 },
-						{ 11, 933, 617, 28, 18, 53, 62, 699, 540 },
-						{ 11, 104, 471, 68, 19, 44, 61, 58, 476 },
-						{ 11, 955, 677, 58, 17, 47, 63, 210, 580 },
-						{ 11, 850, 576, 54, 18, 47, 62, 713, 519 },
-						{ 11, 554, 471, 52, 19, 46, 61, 445, 476 },
-						{ 11, 869, 471, 48, 19, 48, 61, 652, 476 },
-						{ 11, 484, 383, 40, 20, 55, 60, 392, 432 },
-						{ 11, 711, 427, 24, 20, 56, 60, 627, 454 },
+						{ 11, 590, 535, 25, 19, 55, 61, 198, 520 },
+						{ 11, 392, 638, 26, 18, 54, 62, 916, 541 },
+						{ 11, 2, 638, 28, 18, 53, 62, 886, 541 },
+						{ 11, 138, 471, 68, 19, 44, 61, 218, 477 },
+						{ 11, 63, 698, 58, 17, 47, 63, 404, 581 },
+						{ 11, 870, 577, 54, 18, 47, 62, 881, 520 },
+						{ 11, 588, 471, 52, 19, 46, 61, 605, 477 },
+						{ 11, 903, 471, 48, 19, 48, 61, 812, 477 },
+						{ 11, 592, 383, 40, 20, 55, 60, 559, 433 },
+						{ 11, 831, 427, 24, 20, 56, 60, 779, 455 },
 					},
 				},
 				atk3 = {
 					fps = 10,
 					frames = {
-						{ 11, 562, 534, 25, 19, 55, 61, 30, 519 },
-						{ 11, 302, 637, 26, 18, 54, 62, 729, 540 },
-						{ 11, 933, 617, 28, 18, 53, 62, 699, 540 },
-						{ 11, 174, 471, 68, 19, 44, 61, 128, 476 },
-						{ 11, 2, 696, 58, 17, 47, 63, 270, 580 },
-						{ 11, 850, 576, 54, 18, 47, 62, 713, 519 },
-						{ 11, 554, 471, 52, 19, 46, 61, 445, 476 },
-						{ 11, 869, 471, 48, 19, 48, 61, 652, 476 },
-						{ 11, 110, 383, 49, 20, 46, 60, 297, 432 },
+						{ 11, 590, 535, 25, 19, 55, 61, 198, 520 },
+						{ 11, 392, 638, 26, 18, 54, 62, 916, 541 },
+						{ 11, 2, 638, 28, 18, 53, 62, 886, 541 },
+						{ 11, 208, 471, 68, 19, 44, 61, 288, 477 },
+						{ 11, 123, 698, 58, 17, 47, 63, 464, 581 },
+						{ 11, 870, 577, 54, 18, 47, 62, 881, 520 },
+						{ 11, 588, 471, 52, 19, 46, 61, 605, 477 },
+						{ 11, 903, 471, 48, 19, 48, 61, 812, 477 },
+						{ 11, 218, 383, 49, 20, 46, 60, 464, 433 },
 						{ 10, 200, 983, 63, 23, 52, 57, 200, 336 },
 						{ 10, 2, 983, 64, 23, 50, 57, 2, 336 },
 						{ 10, 68, 983, 64, 23, 49, 57, 68, 336 },
 						{ 10, 265, 983, 63, 23, 49, 57, 265, 336 },
 						{ 10, 134, 983, 64, 23, 48, 57, 134, 336 },
-						{ 11, 616, 102, 59, 22, 46, 58, 358, 361 },
+						{ 11, 708, 102, 59, 22, 46, 58, 460, 361 },
 						{ 9, 69, 260, 61, 38, 50, 42, 754, 123 },
 						{ 9, 254, 260, 49, 38, 60, 42, 876, 123 },
 						{ 9, 585, 340, 49, 37, 60, 43, 65, 171 },
 						{ 9, 744, 606, 49, 34, 61, 46, 591, 171 },
 						{ 9, 961, 785, 52, 33, 58, 47, 837, 171 },
-						{ 11, 969, 471, 43, 19, 57, 61, 702, 476 },
-						{ 11, 589, 534, 25, 19, 55, 61, 57, 519 },
-						{ 11, 711, 427, 24, 20, 56, 60, 627, 454 },
+						{ 11, 2, 493, 43, 19, 57, 61, 862, 477 },
+						{ 11, 617, 535, 25, 19, 55, 61, 225, 520 },
+						{ 11, 831, 427, 24, 20, 56, 60, 779, 455 },
 					},
 				},
 				smash = {
 					fps = 10,
 					frames = {
-						{ 11, 852, 534, 24, 19, 55, 61, 266, 519 },
-						{ 11, 43, 617, 34, 18, 47, 62, 133, 540 },
-						{ 11, 678, 715, 34, 17, 49, 63, 698, 580 },
-						{ 11, 638, 772, 33, 16, 49, 64, 115, 619 },
-						{ 11, 557, 492, 36, 19, 45, 61, 920, 476 },
-						{ 11, 397, 383, 42, 20, 38, 60, 348, 432 },
-						{ 11, 488, 268, 44, 21, 36, 59, 58, 409 },
+						{ 11, 880, 535, 24, 19, 55, 61, 434, 520 },
+						{ 11, 125, 618, 34, 18, 47, 62, 320, 541 },
+						{ 11, 802, 717, 34, 17, 49, 63, 892, 581 },
+						{ 11, 638, 774, 33, 16, 49, 64, 174, 620 },
+						{ 11, 602, 493, 36, 19, 45, 61, 86, 499 },
+						{ 11, 505, 383, 42, 20, 38, 60, 515, 433 },
+						{ 11, 488, 268, 44, 21, 36, 59, 58, 410 },
 						{ 9, 269, 2, 73, 43, 50, 37, 196, 123 },
 						{ 9, 932, 2, 58, 42, 60, 38, 350, 123 },
 						{ 9, 496, 134, 58, 40, 60, 40, 523, 123 },
 						{ 9, 195, 260, 57, 38, 61, 42, 817, 123 },
 						{ 9, 522, 340, 61, 37, 57, 43, 2, 171 },
 						{ 9, 614, 418, 64, 36, 54, 44, 215, 171 },
-						{ 11, 346, 245, 62, 21, 55, 59, 457, 386 },
-						{ 11, 711, 427, 24, 20, 56, 60, 627, 454 },
+						{ 11, 346, 245, 62, 21, 55, 59, 491, 386 },
+						{ 11, 831, 427, 24, 20, 56, 60, 779, 455 },
 					},
 				},
 				dash = {
 					fps = 10,
 					frames = {
-						{ 11, 652, 513, 27, 19, 55, 61, 181, 498 },
-						{ 11, 681, 513, 27, 19, 55, 61, 210, 498 },
-						{ 11, 710, 513, 27, 19, 55, 61, 239, 498 },
-						{ 11, 505, 513, 28, 19, 54, 61, 64, 498 },
-						{ 11, 739, 513, 27, 19, 55, 61, 268, 498 },
-						{ 11, 768, 513, 27, 19, 55, 61, 297, 498 },
-						{ 11, 797, 513, 27, 19, 55, 61, 326, 498 },
-						{ 11, 826, 513, 27, 19, 55, 61, 355, 498 },
-						{ 11, 855, 513, 27, 19, 55, 61, 384, 498 },
-						{ 11, 884, 513, 27, 19, 55, 61, 413, 498 },
-						{ 11, 913, 513, 27, 19, 55, 61, 442, 498 },
-						{ 11, 942, 513, 27, 19, 55, 61, 471, 498 },
+						{ 11, 686, 514, 27, 19, 55, 61, 365, 499 },
+						{ 11, 715, 514, 27, 19, 55, 61, 394, 499 },
+						{ 11, 744, 514, 27, 19, 55, 61, 423, 499 },
+						{ 11, 539, 514, 28, 19, 54, 61, 248, 499 },
+						{ 11, 773, 514, 27, 19, 55, 61, 452, 499 },
+						{ 11, 802, 514, 27, 19, 55, 61, 481, 499 },
+						{ 11, 831, 514, 27, 19, 55, 61, 510, 499 },
+						{ 11, 860, 514, 27, 19, 55, 61, 539, 499 },
+						{ 11, 889, 514, 27, 19, 55, 61, 568, 499 },
+						{ 11, 918, 514, 27, 19, 55, 61, 597, 499 },
+						{ 11, 947, 514, 27, 19, 55, 61, 626, 499 },
+						{ 11, 976, 514, 27, 19, 55, 61, 655, 499 },
 					},
 				},
 				climb = {
 					fps = 8,
 					frames = {
-						{ 11, 701, 449, 16, 20, 66, 60, 40, 476 },
-						{ 11, 701, 449, 16, 20, 66, 60, 40, 476 },
-						{ 11, 663, 449, 17, 20, 65, 60, 2, 476 },
-						{ 11, 663, 449, 17, 20, 65, 60, 2, 476 },
+						{ 11, 826, 449, 16, 20, 66, 60, 200, 477 },
+						{ 11, 826, 449, 16, 20, 66, 60, 200, 477 },
+						{ 11, 788, 449, 17, 20, 65, 60, 162, 477 },
+						{ 11, 788, 449, 17, 20, 65, 60, 162, 477 },
 					},
 				},
 			},
@@ -8022,98 +8022,98 @@ return {
 				idle = {
 					fps = 10,
 					frames = {
-						{ 11, 195, 513, 29, 19, 56, 61, 958, 476 },
-						{ 11, 485, 405, 29, 20, 56, 60, 575, 432 },
-						{ 11, 516, 405, 29, 20, 56, 60, 606, 432 },
-						{ 11, 226, 513, 29, 19, 56, 61, 989, 476 },
-						{ 11, 952, 715, 29, 17, 56, 63, 939, 580 },
-						{ 11, 344, 617, 29, 18, 56, 62, 265, 540 },
-						{ 11, 195, 513, 29, 19, 56, 61, 958, 476 },
+						{ 11, 229, 514, 29, 19, 56, 61, 124, 499 },
+						{ 11, 594, 405, 29, 20, 56, 60, 742, 433 },
+						{ 11, 625, 405, 29, 20, 56, 60, 773, 433 },
+						{ 11, 260, 514, 29, 19, 56, 61, 155, 499 },
+						{ 11, 68, 736, 29, 17, 56, 63, 137, 601 },
+						{ 11, 426, 618, 29, 18, 56, 62, 452, 541 },
+						{ 11, 229, 514, 29, 19, 56, 61, 124, 499 },
 					},
 				},
 				run = {
 					fps = 10,
 					frames = {
-						{ 11, 176, 825, 29, 14, 53, 66, 35, 637 },
-						{ 11, 248, 617, 30, 18, 53, 62, 169, 540 },
-						{ 11, 280, 617, 30, 18, 53, 61, 201, 540 },
-						{ 11, 312, 617, 30, 18, 53, 62, 233, 540 },
-						{ 11, 207, 825, 29, 14, 54, 66, 66, 637 },
-						{ 11, 375, 617, 29, 18, 54, 62, 296, 540 },
-						{ 11, 406, 617, 29, 18, 54, 61, 327, 540 },
-						{ 11, 437, 617, 29, 18, 54, 62, 358, 540 },
+						{ 11, 217, 827, 29, 14, 53, 66, 102, 638 },
+						{ 11, 330, 618, 30, 18, 53, 62, 356, 541 },
+						{ 11, 362, 618, 30, 18, 53, 61, 388, 541 },
+						{ 11, 394, 618, 30, 18, 53, 62, 420, 541 },
+						{ 11, 248, 827, 29, 14, 54, 66, 133, 638 },
+						{ 11, 457, 618, 29, 18, 54, 62, 483, 541 },
+						{ 11, 488, 618, 29, 18, 54, 61, 514, 541 },
+						{ 11, 519, 618, 29, 18, 54, 62, 545, 541 },
 					},
 				},
 				jump = {
 					fps = 10,
 					frames = {
-						{ 11, 546, 314, 29, 21, 55, 59, 170, 409 },
-						{ 11, 547, 405, 29, 20, 55, 59, 637, 432 },
-						{ 11, 578, 405, 29, 20, 55, 59, 668, 432 },
-						{ 11, 577, 314, 29, 21, 55, 59, 201, 409 },
+						{ 11, 546, 314, 29, 21, 55, 59, 170, 410 },
+						{ 11, 656, 405, 29, 20, 55, 59, 804, 433 },
+						{ 11, 687, 405, 29, 20, 55, 59, 835, 433 },
+						{ 11, 577, 314, 29, 21, 55, 59, 201, 410 },
 					},
 				},
 				fall = {
 					fps = 10,
 					frames = {
-						{ 11, 468, 617, 29, 18, 55, 62, 389, 540 },
-						{ 11, 499, 617, 29, 18, 55, 62, 420, 540 },
-						{ 11, 530, 617, 29, 18, 55, 62, 451, 540 },
-						{ 11, 561, 617, 29, 18, 55, 62, 482, 540 },
+						{ 11, 550, 618, 29, 18, 55, 62, 576, 541 },
+						{ 11, 581, 618, 29, 18, 55, 62, 607, 541 },
+						{ 11, 612, 618, 29, 18, 55, 62, 638, 541 },
+						{ 11, 643, 618, 29, 18, 55, 62, 669, 541 },
 					},
 				},
 				hurt = {
 					fps = 10,
 					frames = {
-						{ 11, 983, 715, 29, 17, 55, 63, 970, 580 },
-						{ 11, 195, 513, 29, 19, 56, 61, 958, 476 },
+						{ 11, 99, 736, 29, 17, 55, 63, 168, 601 },
+						{ 11, 229, 514, 29, 19, 56, 61, 124, 499 },
 					},
 				},
 				death = {
 					fps = 12,
 					frames = {
-						{ 11, 195, 513, 29, 19, 56, 61, 958, 476 },
-						{ 11, 609, 405, 29, 20, 56, 60, 699, 432 },
-						{ 11, 640, 405, 29, 20, 56, 59, 730, 432 },
-						{ 11, 671, 405, 29, 20, 57, 58, 761, 432 },
-						{ 11, 702, 405, 29, 20, 57, 58, 792, 432 },
-						{ 11, 733, 405, 29, 20, 57, 57, 823, 432 },
-						{ 11, 764, 405, 29, 20, 57, 57, 854, 432 },
-						{ 11, 795, 405, 29, 20, 57, 56, 885, 432 },
-						{ 11, 257, 513, 29, 19, 57, 56, 2, 498 },
-						{ 11, 2, 734, 28, 17, 58, 55, 2, 600 },
-						{ 11, 212, 734, 27, 17, 59, 54, 62, 600 },
-						{ 11, 241, 734, 27, 17, 59, 53, 91, 600 },
-						{ 11, 270, 734, 27, 17, 59, 52, 120, 600 },
-						{ 11, 980, 772, 19, 16, 58, 52, 401, 619 },
-						{ 11, 1001, 772, 18, 16, 59, 51, 422, 619 },
-						{ 11, 455, 808, 18, 15, 59, 50, 857, 619 },
-						{ 11, 957, 997, 1, 1, 59, 63, 298, 653 },
+						{ 11, 229, 514, 29, 19, 56, 61, 124, 499 },
+						{ 11, 718, 405, 29, 20, 56, 60, 866, 433 },
+						{ 11, 749, 405, 29, 20, 56, 59, 897, 433 },
+						{ 11, 780, 405, 29, 20, 57, 58, 928, 433 },
+						{ 11, 811, 405, 29, 20, 57, 58, 959, 433 },
+						{ 11, 842, 405, 29, 20, 57, 57, 990, 433 },
+						{ 11, 873, 405, 29, 20, 57, 57, 2, 455 },
+						{ 11, 904, 405, 29, 20, 57, 56, 33, 455 },
+						{ 11, 291, 514, 29, 19, 57, 56, 186, 499 },
+						{ 11, 130, 736, 28, 17, 58, 55, 199, 601 },
+						{ 11, 340, 736, 27, 17, 59, 54, 259, 601 },
+						{ 11, 369, 736, 27, 17, 59, 53, 288, 601 },
+						{ 11, 398, 736, 27, 17, 59, 52, 317, 601 },
+						{ 11, 25, 792, 19, 16, 58, 52, 507, 620 },
+						{ 11, 46, 792, 18, 16, 59, 51, 528, 620 },
+						{ 11, 494, 810, 18, 15, 59, 50, 920, 620 },
+						{ 11, 957, 999, 1, 1, 59, 63, 363, 654 },
 					},
 				},
 				slash = {
 					fps = 10,
 					frames = {
-						{ 11, 592, 617, 29, 18, 55, 62, 513, 540 },
-						{ 11, 673, 772, 29, 16, 54, 64, 150, 619 },
-						{ 11, 978, 790, 32, 15, 52, 65, 513, 619 },
-						{ 11, 76, 825, 32, 14, 51, 66, 948, 619 },
-						{ 11, 110, 825, 31, 14, 52, 66, 982, 619 },
+						{ 11, 674, 618, 29, 18, 55, 62, 700, 541 },
+						{ 11, 673, 774, 29, 16, 54, 64, 209, 620 },
+						{ 11, 50, 810, 32, 15, 52, 65, 619, 620 },
+						{ 11, 117, 827, 32, 14, 51, 66, 2, 638 },
+						{ 11, 151, 827, 31, 14, 52, 66, 36, 638 },
 						{ 10, 395, 983, 61, 23, 51, 57, 395, 336 },
-						{ 11, 236, 696, 52, 17, 53, 63, 390, 580 },
-						{ 11, 750, 696, 47, 17, 54, 63, 600, 580 },
-						{ 11, 244, 597, 43, 18, 55, 62, 2, 540 },
-						{ 11, 728, 597, 40, 18, 56, 62, 91, 540 },
-						{ 11, 394, 492, 39, 19, 56, 61, 879, 476 },
+						{ 11, 357, 698, 52, 17, 53, 63, 584, 581 },
+						{ 11, 871, 698, 47, 17, 54, 63, 794, 581 },
+						{ 11, 299, 598, 43, 18, 55, 62, 189, 541 },
+						{ 11, 783, 598, 40, 18, 56, 62, 278, 541 },
+						{ 11, 439, 493, 39, 19, 56, 61, 45, 499 },
 					},
 				},
 				dslash = {
 					fps = 10,
 					frames = {
-						{ 11, 592, 617, 29, 18, 55, 62, 513, 540 },
-						{ 11, 704, 772, 29, 16, 54, 64, 181, 619 },
-						{ 11, 36, 808, 30, 15, 53, 65, 547, 619 },
-						{ 11, 143, 825, 31, 14, 52, 66, 2, 637 },
+						{ 11, 674, 618, 29, 18, 55, 62, 700, 541 },
+						{ 11, 704, 774, 29, 16, 54, 64, 240, 620 },
+						{ 11, 118, 810, 30, 15, 53, 65, 653, 620 },
+						{ 11, 184, 827, 31, 14, 52, 66, 69, 638 },
 						{ 10, 330, 983, 63, 23, 52, 57, 330, 336 },
 						{ 10, 638, 983, 53, 23, 61, 57, 638, 336 },
 						{ 10, 693, 983, 52, 23, 61, 57, 693, 336 },
@@ -8121,70 +8121,70 @@ return {
 						{ 10, 581, 983, 55, 23, 56, 57, 581, 336 },
 						{ 10, 894, 802, 56, 24, 54, 56, 749, 307 },
 						{ 10, 458, 983, 61, 23, 51, 57, 458, 336 },
-						{ 11, 906, 576, 54, 18, 53, 62, 769, 519 },
-						{ 11, 344, 696, 49, 17, 54, 63, 498, 580 },
-						{ 11, 57, 597, 45, 18, 55, 62, 825, 519 },
-						{ 11, 289, 597, 42, 18, 56, 62, 47, 540 },
-						{ 11, 224, 492, 41, 19, 56, 61, 836, 476 },
+						{ 11, 926, 577, 54, 18, 53, 62, 937, 520 },
+						{ 11, 465, 698, 49, 17, 54, 63, 692, 581 },
+						{ 11, 112, 598, 45, 18, 55, 62, 2, 541 },
+						{ 11, 344, 598, 42, 18, 56, 62, 234, 541 },
+						{ 11, 269, 493, 41, 19, 56, 61, 2, 499 },
 					},
 				},
 				dash = {
 					fps = 10,
 					frames = {
-						{ 11, 623, 617, 29, 18, 55, 62, 544, 540 },
-						{ 11, 654, 617, 29, 18, 55, 62, 575, 540 },
-						{ 11, 685, 617, 29, 18, 55, 62, 606, 540 },
-						{ 11, 716, 617, 29, 18, 55, 62, 637, 540 },
-						{ 11, 747, 617, 29, 18, 55, 62, 668, 540 },
+						{ 11, 705, 618, 29, 18, 55, 62, 731, 541 },
+						{ 11, 736, 618, 29, 18, 55, 62, 762, 541 },
+						{ 11, 767, 618, 29, 18, 55, 62, 793, 541 },
+						{ 11, 798, 618, 29, 18, 55, 62, 824, 541 },
+						{ 11, 829, 618, 29, 18, 55, 62, 855, 541 },
 					},
 				},
 				smokeout = {
 					fps = 10,
 					frames = {
-						{ 11, 195, 513, 29, 19, 56, 61, 958, 476 },
-						{ 11, 826, 405, 29, 20, 56, 60, 916, 432 },
-						{ 11, 857, 405, 29, 20, 56, 60, 947, 432 },
-						{ 11, 386, 734, 26, 17, 59, 63, 207, 600 },
-						{ 11, 104, 597, 45, 18, 50, 62, 872, 519 },
-						{ 11, 716, 471, 49, 19, 50, 61, 499, 476 },
-						{ 11, 747, 360, 52, 20, 48, 60, 135, 432 },
-						{ 11, 2, 268, 54, 21, 47, 59, 875, 386 },
-						{ 11, 590, 245, 56, 21, 46, 59, 701, 386 },
-						{ 11, 410, 245, 58, 21, 45, 59, 521, 386 },
-						{ 11, 430, 102, 60, 22, 44, 58, 172, 361 },
-						{ 11, 201, 126, 45, 22, 52, 58, 467, 361 },
+						{ 11, 229, 514, 29, 19, 56, 61, 124, 499 },
+						{ 11, 935, 405, 29, 20, 56, 60, 64, 455 },
+						{ 11, 966, 405, 29, 20, 56, 60, 95, 455 },
+						{ 11, 514, 736, 26, 17, 59, 63, 404, 601 },
+						{ 11, 159, 598, 45, 18, 50, 62, 49, 541 },
+						{ 11, 750, 471, 49, 19, 50, 61, 659, 477 },
+						{ 11, 849, 360, 52, 20, 48, 60, 302, 433 },
+						{ 11, 2, 268, 54, 21, 47, 59, 909, 386 },
+						{ 11, 590, 245, 56, 21, 46, 59, 735, 386 },
+						{ 11, 410, 245, 58, 21, 45, 59, 555, 386 },
+						{ 11, 522, 102, 60, 22, 44, 58, 274, 361 },
+						{ 11, 303, 126, 45, 22, 52, 58, 569, 361 },
 						{ 11, 169, 27, 38, 23, 51, 57, 842, 336 },
 					},
 				},
 				smokein = {
 					fps = 10,
 					frames = {
-						{ 11, 104, 597, 45, 18, 50, 62, 872, 519 },
-						{ 11, 767, 471, 49, 19, 50, 61, 550, 476 },
-						{ 11, 801, 360, 52, 20, 48, 60, 189, 432 },
-						{ 11, 58, 268, 54, 21, 47, 59, 931, 386 },
-						{ 11, 648, 245, 56, 21, 46, 59, 759, 386 },
-						{ 11, 470, 245, 58, 21, 45, 59, 581, 386 },
-						{ 11, 492, 102, 60, 22, 44, 58, 234, 361 },
-						{ 11, 248, 126, 45, 22, 52, 58, 514, 361 },
+						{ 11, 159, 598, 45, 18, 50, 62, 49, 541 },
+						{ 11, 801, 471, 49, 19, 50, 61, 710, 477 },
+						{ 11, 903, 360, 52, 20, 48, 60, 356, 433 },
+						{ 11, 58, 268, 54, 21, 47, 59, 965, 386 },
+						{ 11, 648, 245, 56, 21, 46, 59, 793, 386 },
+						{ 11, 470, 245, 58, 21, 45, 59, 615, 386 },
+						{ 11, 584, 102, 60, 22, 44, 58, 336, 361 },
+						{ 11, 350, 126, 45, 22, 52, 58, 616, 361 },
 						{ 11, 209, 27, 38, 23, 51, 57, 882, 336 },
 					},
 				},
 				special = {
 					fps = 10,
 					frames = {
-						{ 11, 195, 513, 29, 19, 56, 61, 958, 476 },
-						{ 11, 826, 405, 29, 20, 56, 60, 916, 432 },
-						{ 11, 857, 405, 29, 20, 56, 60, 947, 432 },
-						{ 11, 386, 734, 26, 17, 59, 63, 207, 600 },
-						{ 11, 151, 597, 45, 18, 49, 62, 919, 519 },
-						{ 11, 818, 471, 49, 19, 45, 61, 601, 476 },
-						{ 11, 855, 360, 52, 20, 44, 60, 243, 432 },
-						{ 11, 114, 268, 54, 21, 43, 59, 2, 409 },
-						{ 11, 706, 245, 56, 21, 42, 59, 817, 386 },
-						{ 11, 530, 245, 58, 21, 41, 59, 641, 386 },
-						{ 11, 554, 102, 60, 22, 40, 58, 296, 361 },
-						{ 11, 295, 126, 45, 22, 47, 58, 561, 361 },
+						{ 11, 229, 514, 29, 19, 56, 61, 124, 499 },
+						{ 11, 935, 405, 29, 20, 56, 60, 64, 455 },
+						{ 11, 966, 405, 29, 20, 56, 60, 95, 455 },
+						{ 11, 514, 736, 26, 17, 59, 63, 404, 601 },
+						{ 11, 206, 598, 45, 18, 49, 62, 96, 541 },
+						{ 11, 852, 471, 49, 19, 45, 61, 761, 477 },
+						{ 11, 957, 360, 52, 20, 44, 60, 410, 433 },
+						{ 11, 114, 268, 54, 21, 43, 59, 2, 410 },
+						{ 11, 706, 245, 56, 21, 42, 59, 851, 386 },
+						{ 11, 530, 245, 58, 21, 41, 59, 675, 386 },
+						{ 11, 646, 102, 60, 22, 40, 58, 398, 361 },
+						{ 11, 397, 126, 45, 22, 47, 58, 663, 361 },
 						{ 11, 249, 27, 38, 23, 55, 57, 922, 336 },
 						false,
 						{ 10, 747, 983, 47, 23, 73, 57, 747, 336 },
@@ -8194,11 +8194,11 @@ return {
 						{ 10, 478, 330, 90, 29, 22, 51, 867, 244 },
 						{ 10, 570, 330, 90, 29, 20, 51, 2, 276 },
 						{ 10, 552, 234, 85, 30, 24, 50, 318, 244 },
-						{ 11, 400, 360, 80, 20, 26, 60, 940, 409 },
+						{ 11, 502, 360, 80, 20, 26, 60, 87, 433 },
 						{ 10, 652, 720, 109, 25, 28, 55, 390, 307 },
-						{ 11, 907, 222, 109, 21, 29, 59, 268, 386 },
-						{ 11, 336, 576, 104, 18, 30, 62, 607, 519 },
-						{ 11, 735, 772, 29, 16, 103, 64, 212, 619 },
+						{ 11, 907, 222, 109, 21, 29, 59, 302, 386 },
+						{ 11, 356, 577, 104, 18, 30, 62, 775, 520 },
+						{ 11, 735, 774, 29, 16, 103, 64, 271, 620 },
 						{ 10, 21, 486, 125, 28, 5, 52, 409, 276 },
 						{ 10, 352, 547, 121, 27, 8, 53, 2, 307 },
 						{ 10, 148, 486, 118, 28, 10, 52, 536, 276 },
@@ -8206,29 +8206,29 @@ return {
 						{ 10, 353, 234, 101, 30, 11, 50, 119, 244 },
 						{ 10, 456, 234, 94, 30, 13, 50, 222, 244 },
 						{ 10, 2, 36, 89, 31, 14, 49, 202, 210 },
-						{ 11, 315, 360, 83, 20, 17, 60, 855, 409 },
-						{ 11, 289, 597, 42, 18, 56, 62, 47, 540 },
-						{ 11, 92, 492, 42, 19, 55, 61, 792, 476 },
+						{ 11, 417, 360, 83, 20, 17, 60, 2, 433 },
+						{ 11, 344, 598, 42, 18, 56, 62, 234, 541 },
+						{ 11, 137, 493, 42, 19, 55, 61, 952, 477 },
 					},
 				},
 				cast = {
 					fps = 10,
 					frames = {
-						{ 11, 288, 513, 29, 19, 54, 61, 33, 498 },
-						{ 11, 928, 383, 34, 20, 51, 60, 471, 432 },
-						{ 11, 964, 383, 34, 20, 50, 60, 507, 432 },
+						{ 11, 322, 514, 29, 19, 54, 61, 217, 499 },
+						{ 11, 39, 405, 34, 20, 51, 60, 638, 433 },
+						{ 11, 75, 405, 34, 20, 50, 60, 674, 433 },
 						{ 10, 137, 720, 23, 26, 57, 54, 365, 307 },
 						{ 10, 653, 775, 29, 25, 56, 55, 534, 307 },
-						{ 11, 344, 617, 29, 18, 56, 62, 265, 540 },
+						{ 11, 426, 618, 29, 18, 56, 62, 452, 541 },
 					},
 				},
 				climb = {
 					fps = 8,
 					frames = {
-						{ 11, 221, 576, 15, 19, 66, 61, 573, 519 },
-						{ 11, 221, 576, 15, 19, 66, 61, 573, 519 },
-						{ 11, 238, 576, 15, 19, 64, 61, 590, 519 },
-						{ 11, 238, 576, 15, 19, 64, 61, 590, 519 },
+						{ 11, 241, 577, 15, 19, 66, 61, 741, 520 },
+						{ 11, 241, 577, 15, 19, 66, 61, 741, 520 },
+						{ 11, 258, 577, 15, 19, 64, 61, 758, 520 },
+						{ 11, 258, 577, 15, 19, 64, 61, 758, 520 },
 					},
 				},
 			},
@@ -8243,86 +8243,86 @@ return {
 				idle = {
 					fps = 10,
 					frames = {
-						{ 11, 930, 534, 22, 19, 56, 61, 318, 519 },
-						{ 11, 27, 449, 22, 20, 56, 60, 804, 454 },
-						{ 11, 51, 449, 22, 20, 56, 60, 828, 454 },
-						{ 11, 954, 534, 22, 19, 56, 61, 342, 519 },
-						{ 11, 153, 657, 22, 18, 56, 62, 484, 560 },
-						{ 11, 177, 657, 22, 18, 56, 62, 508, 560 },
-						{ 11, 201, 657, 22, 18, 56, 62, 532, 560 },
-						{ 11, 225, 657, 22, 18, 56, 62, 556, 560 },
-						{ 11, 978, 534, 22, 19, 56, 61, 366, 519 },
+						{ 11, 958, 535, 22, 19, 56, 61, 486, 520 },
+						{ 11, 152, 449, 22, 20, 56, 60, 956, 455 },
+						{ 11, 176, 449, 22, 20, 56, 60, 980, 455 },
+						{ 11, 982, 535, 22, 19, 56, 61, 510, 520 },
+						{ 11, 257, 658, 22, 18, 56, 62, 680, 561 },
+						{ 11, 281, 658, 22, 18, 56, 62, 704, 561 },
+						{ 11, 305, 658, 22, 18, 56, 62, 728, 561 },
+						{ 11, 329, 658, 22, 18, 56, 62, 752, 561 },
+						{ 11, 2, 556, 22, 19, 56, 61, 534, 520 },
 					},
 				},
 				run = {
 					fps = 10,
 					frames = {
-						{ 11, 249, 657, 22, 18, 57, 62, 580, 560 },
-						{ 11, 2, 555, 22, 19, 57, 61, 390, 519 },
-						{ 11, 26, 555, 22, 19, 57, 60, 414, 519 },
-						{ 11, 50, 555, 22, 19, 57, 61, 438, 519 },
-						{ 11, 273, 657, 22, 18, 56, 62, 604, 560 },
-						{ 11, 74, 555, 22, 19, 56, 61, 462, 519 },
-						{ 11, 98, 555, 22, 19, 56, 60, 486, 519 },
-						{ 11, 122, 555, 22, 19, 56, 61, 510, 519 },
+						{ 11, 353, 658, 22, 18, 57, 62, 776, 561 },
+						{ 11, 26, 556, 22, 19, 57, 61, 558, 520 },
+						{ 11, 50, 556, 22, 19, 57, 60, 582, 520 },
+						{ 11, 74, 556, 22, 19, 57, 61, 606, 520 },
+						{ 11, 377, 658, 22, 18, 56, 62, 800, 561 },
+						{ 11, 98, 556, 22, 19, 56, 61, 630, 520 },
+						{ 11, 122, 556, 22, 19, 56, 60, 654, 520 },
+						{ 11, 146, 556, 22, 19, 56, 61, 678, 520 },
 					},
 				},
 				jump = {
 					fps = 10,
 					frames = {
-						{ 11, 75, 449, 22, 20, 58, 60, 852, 454 },
-						{ 11, 99, 449, 22, 20, 58, 60, 876, 454 },
-						{ 11, 123, 449, 22, 20, 58, 60, 900, 454 },
-						{ 11, 147, 449, 22, 20, 58, 60, 924, 454 },
+						{ 11, 200, 449, 22, 20, 58, 60, 2, 477 },
+						{ 11, 224, 449, 22, 20, 58, 60, 26, 477 },
+						{ 11, 248, 449, 22, 20, 58, 60, 50, 477 },
+						{ 11, 272, 449, 22, 20, 58, 60, 74, 477 },
 					},
 				},
 				fall = {
 					fps = 10,
 					frames = {
-						{ 11, 867, 427, 23, 20, 56, 60, 679, 454 },
-						{ 11, 892, 427, 23, 20, 56, 60, 704, 454 },
-						{ 11, 917, 427, 23, 20, 56, 60, 729, 454 },
-						{ 11, 942, 427, 23, 20, 56, 60, 754, 454 },
+						{ 11, 987, 427, 23, 20, 56, 60, 831, 455 },
+						{ 11, 2, 449, 23, 20, 56, 60, 856, 455 },
+						{ 11, 27, 449, 23, 20, 56, 60, 881, 455 },
+						{ 11, 52, 449, 23, 20, 56, 60, 906, 455 },
 					},
 				},
 				hurt = {
 					fps = 10,
 					frames = {
-						{ 11, 930, 534, 22, 19, 56, 61, 318, 519 },
-						{ 11, 297, 657, 22, 18, 56, 62, 628, 560 },
-						{ 11, 321, 657, 22, 18, 56, 62, 652, 560 },
+						{ 11, 958, 535, 22, 19, 56, 61, 486, 520 },
+						{ 11, 401, 658, 22, 18, 56, 62, 824, 561 },
+						{ 11, 425, 658, 22, 18, 56, 62, 848, 561 },
 					},
 				},
 				death = {
 					fps = 12,
 					frames = {
-						{ 11, 345, 657, 22, 18, 59, 62, 676, 560 },
-						{ 11, 957, 772, 21, 16, 58, 64, 378, 619 },
-						{ 11, 257, 808, 21, 15, 58, 65, 768, 619 },
-						{ 11, 257, 808, 21, 15, 58, 65, 768, 619 },
-						{ 11, 299, 734, 27, 17, 55, 63, 149, 600 },
-						{ 11, 68, 808, 29, 15, 54, 62, 579, 619 },
-						{ 11, 853, 715, 31, 17, 53, 60, 873, 580 },
-						{ 11, 886, 715, 31, 17, 53, 59, 906, 580 },
-						{ 11, 714, 715, 33, 17, 52, 58, 734, 580 },
-						{ 11, 819, 715, 32, 17, 52, 57, 839, 580 },
-						{ 11, 749, 715, 33, 17, 51, 56, 769, 580 },
-						{ 11, 784, 715, 33, 17, 51, 55, 804, 580 },
-						{ 11, 326, 886, 32, 12, 51, 54, 894, 637 },
-						{ 11, 360, 886, 32, 12, 51, 53, 928, 637 },
-						{ 11, 231, 900, 6, 12, 58, 52, 962, 637 },
-						{ 11, 960, 997, 1, 1, 63, 51, 301, 653 },
+						{ 11, 449, 658, 22, 18, 59, 62, 872, 561 },
+						{ 11, 981, 774, 21, 16, 58, 64, 461, 620 },
+						{ 11, 339, 810, 21, 15, 58, 65, 874, 620 },
+						{ 11, 339, 810, 21, 15, 58, 65, 874, 620 },
+						{ 11, 427, 736, 27, 17, 55, 63, 346, 601 },
+						{ 11, 150, 810, 29, 15, 54, 62, 685, 620 },
+						{ 11, 977, 717, 31, 17, 53, 60, 71, 601 },
+						{ 11, 2, 736, 31, 17, 53, 59, 104, 601 },
+						{ 11, 838, 717, 33, 17, 52, 58, 928, 581 },
+						{ 11, 943, 717, 32, 17, 52, 57, 37, 601 },
+						{ 11, 873, 717, 33, 17, 51, 56, 963, 581 },
+						{ 11, 908, 717, 33, 17, 51, 55, 2, 601 },
+						{ 11, 326, 888, 32, 12, 51, 54, 965, 638 },
+						{ 11, 360, 888, 32, 12, 51, 53, 2, 654 },
+						{ 11, 231, 902, 6, 12, 58, 52, 36, 654 },
+						{ 11, 960, 999, 1, 1, 63, 51, 366, 654 },
 						false,
 					},
 				},
 				slash = {
 					fps = 10,
 					frames = {
-						{ 11, 28, 657, 23, 18, 55, 62, 359, 560 },
-						{ 11, 414, 734, 26, 17, 53, 63, 235, 600 },
-						{ 11, 99, 808, 27, 15, 52, 65, 610, 619 },
-						{ 11, 238, 825, 28, 14, 51, 66, 97, 637 },
-						{ 11, 525, 856, 29, 13, 50, 67, 485, 637 },
+						{ 11, 132, 658, 23, 18, 55, 62, 555, 561 },
+						{ 11, 542, 736, 26, 17, 53, 63, 432, 601 },
+						{ 11, 181, 810, 27, 15, 52, 65, 716, 620 },
+						{ 11, 279, 827, 28, 14, 51, 66, 164, 638 },
+						{ 11, 525, 858, 29, 13, 50, 67, 554, 638 },
 						{ 10, 568, 486, 52, 28, 53, 52, 656, 276 },
 						{ 10, 231, 393, 45, 29, 61, 51, 94, 276 },
 						{ 10, 747, 234, 49, 30, 58, 50, 513, 244 },
@@ -8333,15 +8333,15 @@ return {
 				dslash = {
 					fps = 10,
 					frames = {
-						{ 11, 53, 657, 23, 18, 55, 62, 384, 560 },
-						{ 11, 442, 734, 26, 17, 53, 63, 263, 600 },
-						{ 11, 128, 808, 27, 15, 52, 65, 639, 619 },
-						{ 11, 59, 772, 54, 16, 51, 64, 59, 619 },
-						{ 11, 863, 753, 57, 16, 49, 64, 940, 600 },
-						{ 11, 2, 772, 55, 16, 48, 64, 2, 619 },
-						{ 11, 290, 696, 52, 17, 49, 63, 444, 580 },
-						{ 11, 395, 696, 49, 17, 50, 63, 549, 580 },
-						{ 11, 799, 696, 47, 17, 49, 63, 649, 580 },
+						{ 11, 157, 658, 23, 18, 55, 62, 580, 561 },
+						{ 11, 570, 736, 26, 17, 53, 63, 460, 601 },
+						{ 11, 210, 810, 27, 15, 52, 65, 745, 620 },
+						{ 11, 59, 774, 54, 16, 51, 64, 118, 620 },
+						{ 11, 863, 755, 57, 16, 49, 64, 2, 620 },
+						{ 11, 2, 774, 55, 16, 48, 64, 61, 620 },
+						{ 11, 411, 698, 52, 17, 49, 63, 638, 581 },
+						{ 11, 516, 698, 49, 17, 50, 63, 743, 581 },
+						{ 11, 920, 698, 47, 17, 49, 63, 843, 581 },
 						{ 10, 622, 486, 52, 28, 53, 52, 710, 276 },
 						{ 10, 278, 393, 45, 29, 61, 51, 141, 276 },
 						{ 10, 798, 234, 49, 30, 58, 50, 564, 244 },
@@ -8351,34 +8351,34 @@ return {
 				dash = {
 					fps = 10,
 					frames = {
-						{ 11, 914, 637, 24, 18, 56, 62, 307, 560 },
-						{ 11, 369, 657, 22, 18, 56, 62, 700, 560 },
-						{ 11, 330, 637, 26, 18, 55, 62, 757, 540 },
-						{ 11, 806, 637, 25, 18, 54, 62, 226, 560 },
-						{ 11, 393, 657, 22, 18, 56, 62, 724, 560 },
-						{ 11, 417, 657, 22, 18, 56, 62, 748, 560 },
-						{ 11, 833, 637, 25, 18, 56, 62, 253, 560 },
-						{ 11, 940, 637, 24, 18, 56, 62, 333, 560 },
-						{ 11, 441, 657, 22, 18, 56, 62, 772, 560 },
-						{ 11, 465, 657, 22, 18, 56, 62, 796, 560 },
-						{ 11, 489, 657, 22, 18, 56, 62, 820, 560 },
-						{ 11, 513, 657, 22, 18, 56, 62, 844, 560 },
+						{ 11, 2, 658, 24, 18, 56, 62, 503, 561 },
+						{ 11, 473, 658, 22, 18, 56, 62, 896, 561 },
+						{ 11, 420, 638, 26, 18, 55, 62, 944, 541 },
+						{ 11, 896, 638, 25, 18, 54, 62, 422, 561 },
+						{ 11, 497, 658, 22, 18, 56, 62, 920, 561 },
+						{ 11, 521, 658, 22, 18, 56, 62, 944, 561 },
+						{ 11, 923, 638, 25, 18, 56, 62, 449, 561 },
+						{ 11, 28, 658, 24, 18, 56, 62, 529, 561 },
+						{ 11, 545, 658, 22, 18, 56, 62, 968, 561 },
+						{ 11, 569, 658, 22, 18, 56, 62, 992, 561 },
+						{ 11, 593, 658, 22, 18, 56, 62, 2, 581 },
+						{ 11, 617, 658, 22, 18, 56, 62, 26, 581 },
 					},
 				},
 				sink = {
 					fps = 10,
 					frames = {
-						{ 11, 171, 449, 22, 20, 56, 60, 948, 454 },
-						{ 11, 591, 337, 22, 21, 56, 60, 528, 409 },
-						{ 11, 366, 427, 25, 20, 56, 61, 282, 454 },
-						{ 11, 860, 637, 25, 18, 56, 62, 280, 560 },
-						{ 11, 78, 657, 23, 18, 56, 63, 409, 560 },
-						{ 11, 907, 772, 23, 16, 56, 64, 328, 619 },
-						{ 11, 157, 808, 23, 15, 56, 65, 668, 619 },
-						{ 11, 182, 808, 23, 15, 56, 65, 693, 619 },
-						{ 11, 207, 808, 23, 15, 56, 65, 718, 619 },
-						{ 11, 232, 808, 23, 15, 56, 65, 743, 619 },
-						{ 11, 232, 808, 23, 15, 56, 65, 743, 619 },
+						{ 11, 296, 449, 22, 20, 56, 60, 98, 477 },
+						{ 11, 591, 337, 22, 21, 56, 60, 528, 410 },
+						{ 11, 486, 427, 25, 20, 56, 61, 434, 455 },
+						{ 11, 950, 638, 25, 18, 56, 62, 476, 561 },
+						{ 11, 182, 658, 23, 18, 56, 63, 605, 561 },
+						{ 11, 907, 774, 23, 16, 56, 64, 387, 620 },
+						{ 11, 239, 810, 23, 15, 56, 65, 774, 620 },
+						{ 11, 264, 810, 23, 15, 56, 65, 799, 620 },
+						{ 11, 289, 810, 23, 15, 56, 65, 824, 620 },
+						{ 11, 314, 810, 23, 15, 56, 65, 849, 620 },
+						{ 11, 314, 810, 23, 15, 56, 65, 849, 620 },
 						{ 10, 755, 201, 14, 31, 66, 48, 461, 210 },
 						{ 10, 540, 2, 17, 32, 63, 45, 183, 210 },
 						{ 8, 727, 705, 16, 50, 64, 27, 735, 68 },
@@ -8393,16 +8393,16 @@ return {
 				drop = {
 					fps = 10,
 					frames = {
-						{ 11, 923, 997, 3, 3, 71, 48, 283, 653 },
+						{ 11, 923, 999, 3, 3, 71, 48, 348, 654 },
 						false,
-						{ 11, 230, 997, 11, 6, 67, 48, 270, 653 },
+						{ 11, 230, 999, 11, 6, 67, 48, 335, 654 },
 						false,
-						{ 11, 230, 997, 11, 6, 67, 48, 270, 653 },
-						{ 11, 923, 997, 3, 3, 71, 48, 283, 653 },
-						{ 11, 923, 997, 3, 3, 71, 48, 283, 653 },
-						{ 11, 947, 997, 3, 2, 71, 48, 288, 653 },
-						{ 11, 952, 997, 3, 1, 71, 48, 293, 653 },
-						{ 11, 963, 997, 1, 1, 72, 48, 304, 653 },
+						{ 11, 230, 999, 11, 6, 67, 48, 335, 654 },
+						{ 11, 923, 999, 3, 3, 71, 48, 348, 654 },
+						{ 11, 923, 999, 3, 3, 71, 48, 348, 654 },
+						{ 11, 947, 999, 3, 2, 71, 48, 353, 654 },
+						{ 11, 952, 999, 3, 1, 71, 48, 358, 654 },
+						{ 11, 963, 999, 1, 1, 72, 48, 369, 654 },
 						false,
 						false,
 						{ 8, 567, 858, 32, 46, 64, 14, 2, 123 },
@@ -8415,16 +8415,16 @@ return {
 						{ 8, 481, 258, 32, 58, 53, 22, 364, 2 },
 						{ 8, 408, 906, 32, 45, 53, 35, 36, 123 },
 						{ 9, 349, 494, 22, 36, 56, 44, 386, 171 },
-						{ 11, 930, 534, 22, 19, 56, 61, 318, 519 },
+						{ 11, 958, 535, 22, 19, 56, 61, 486, 520 },
 					},
 				},
 				skill = {
 					fps = 10,
 					frames = {
-						{ 11, 930, 534, 22, 19, 56, 61, 318, 519 },
-						{ 11, 103, 657, 23, 18, 55, 62, 434, 560 },
-						{ 11, 967, 427, 23, 20, 56, 60, 779, 454 },
-						{ 11, 427, 198, 23, 22, 56, 58, 718, 361 },
+						{ 11, 958, 535, 22, 19, 56, 61, 486, 520 },
+						{ 11, 207, 658, 23, 18, 55, 62, 630, 561 },
+						{ 11, 77, 449, 23, 20, 56, 60, 931, 455 },
+						{ 11, 520, 198, 23, 22, 56, 58, 820, 361 },
 						{ 10, 754, 692, 29, 26, 52, 54, 334, 307 },
 						{ 10, 267, 168, 34, 31, 47, 49, 335, 210 },
 						{ 9, 776, 340, 41, 37, 41, 43, 116, 171 },
@@ -8455,10 +8455,10 @@ return {
 				climb = {
 					fps = 8,
 					frames = {
-						{ 11, 355, 555, 18, 19, 62, 61, 534, 519 },
-						{ 11, 355, 555, 18, 19, 62, 61, 534, 519 },
-						{ 11, 202, 576, 17, 19, 62, 61, 554, 519 },
-						{ 11, 202, 576, 17, 19, 62, 61, 554, 519 },
+						{ 11, 379, 556, 18, 19, 62, 61, 702, 520 },
+						{ 11, 379, 556, 18, 19, 62, 61, 702, 520 },
+						{ 11, 222, 577, 17, 19, 62, 61, 722, 520 },
+						{ 11, 222, 577, 17, 19, 62, 61, 722, 520 },
 					},
 				},
 			},
@@ -8473,65 +8473,65 @@ return {
 				idle = {
 					fps = 10,
 					frames = {
-						{ 11, 2, 427, 26, 20, 59, 61, 2, 454 },
-						{ 11, 852, 314, 26, 21, 59, 60, 232, 409 },
-						{ 11, 880, 314, 26, 21, 59, 60, 260, 409 },
-						{ 11, 30, 427, 26, 20, 59, 61, 30, 454 },
-						{ 11, 142, 534, 26, 19, 59, 62, 668, 498 },
-						{ 11, 358, 637, 26, 18, 59, 63, 785, 540 },
-						{ 11, 170, 534, 26, 19, 59, 62, 696, 498 },
-						{ 11, 2, 427, 26, 20, 59, 61, 2, 454 },
+						{ 11, 122, 427, 26, 20, 59, 61, 154, 455 },
+						{ 11, 852, 314, 26, 21, 59, 60, 232, 410 },
+						{ 11, 880, 314, 26, 21, 59, 60, 260, 410 },
+						{ 11, 150, 427, 26, 20, 59, 61, 182, 455 },
+						{ 11, 170, 535, 26, 19, 59, 62, 852, 499 },
+						{ 11, 448, 638, 26, 18, 59, 63, 972, 541 },
+						{ 11, 198, 535, 26, 19, 59, 62, 880, 499 },
+						{ 11, 122, 427, 26, 20, 59, 61, 154, 455 },
 					},
 				},
 				run = {
 					fps = 10,
 					frames = {
-						{ 11, 470, 734, 26, 17, 59, 64, 291, 600 },
-						{ 11, 58, 427, 26, 20, 59, 61, 58, 454 },
-						{ 11, 86, 427, 26, 20, 59, 60, 86, 454 },
-						{ 11, 114, 427, 26, 20, 59, 61, 114, 454 },
-						{ 11, 386, 637, 26, 18, 58, 63, 813, 540 },
-						{ 11, 142, 427, 26, 20, 58, 61, 142, 454 },
-						{ 11, 170, 427, 26, 20, 58, 60, 170, 454 },
-						{ 11, 198, 427, 26, 20, 58, 61, 198, 454 },
+						{ 11, 598, 736, 26, 17, 59, 64, 488, 601 },
+						{ 11, 178, 427, 26, 20, 59, 61, 210, 455 },
+						{ 11, 206, 427, 26, 20, 59, 60, 238, 455 },
+						{ 11, 234, 427, 26, 20, 59, 61, 266, 455 },
+						{ 11, 476, 638, 26, 18, 58, 63, 2, 561 },
+						{ 11, 262, 427, 26, 20, 58, 61, 294, 455 },
+						{ 11, 290, 427, 26, 20, 58, 60, 322, 455 },
+						{ 11, 318, 427, 26, 20, 58, 61, 350, 455 },
 					},
 				},
 				jump = {
 					fps = 10,
 					frames = {
-						{ 11, 393, 427, 25, 20, 58, 61, 309, 454 },
-						{ 11, 420, 427, 25, 20, 58, 61, 336, 454 },
-						{ 11, 447, 427, 25, 20, 58, 61, 363, 454 },
-						{ 11, 474, 427, 25, 20, 58, 61, 390, 454 },
-						{ 11, 501, 427, 25, 20, 58, 61, 417, 454 },
-						{ 11, 528, 427, 25, 20, 58, 61, 444, 454 },
+						{ 11, 513, 427, 25, 20, 58, 61, 461, 455 },
+						{ 11, 540, 427, 25, 20, 58, 61, 488, 455 },
+						{ 11, 567, 427, 25, 20, 58, 61, 515, 455 },
+						{ 11, 594, 427, 25, 20, 58, 61, 542, 455 },
+						{ 11, 621, 427, 25, 20, 58, 61, 569, 455 },
+						{ 11, 648, 427, 25, 20, 58, 61, 596, 455 },
 					},
 				},
 				fall = {
 					fps = 10,
 					frames = {
-						{ 11, 198, 534, 26, 19, 58, 62, 724, 498 },
-						{ 11, 226, 534, 26, 19, 58, 62, 752, 498 },
-						{ 11, 254, 534, 26, 19, 58, 62, 780, 498 },
-						{ 11, 282, 534, 26, 19, 58, 62, 808, 498 },
-						{ 11, 310, 534, 26, 19, 58, 62, 836, 498 },
-						{ 11, 338, 534, 26, 19, 58, 62, 864, 498 },
+						{ 11, 226, 535, 26, 19, 58, 62, 908, 499 },
+						{ 11, 254, 535, 26, 19, 58, 62, 936, 499 },
+						{ 11, 282, 535, 26, 19, 58, 62, 964, 499 },
+						{ 11, 310, 535, 26, 19, 58, 62, 992, 499 },
+						{ 11, 338, 535, 26, 19, 58, 62, 2, 520 },
+						{ 11, 366, 535, 26, 19, 58, 62, 30, 520 },
 					},
 				},
 				hurt = {
 					fps = 10,
 					frames = {
-						{ 11, 2, 427, 26, 20, 59, 61, 2, 454 },
-						{ 11, 366, 534, 26, 19, 59, 62, 892, 498 },
-						{ 11, 394, 534, 26, 19, 59, 62, 920, 498 },
+						{ 11, 122, 427, 26, 20, 59, 61, 154, 455 },
+						{ 11, 394, 535, 26, 19, 59, 62, 58, 520 },
+						{ 11, 422, 535, 26, 19, 59, 62, 86, 520 },
 					},
 				},
 				death = {
 					fps = 12,
 					frames = {
-						{ 11, 226, 427, 26, 20, 58, 61, 226, 454 },
-						{ 11, 422, 534, 26, 19, 60, 62, 948, 498 },
-						{ 11, 128, 657, 23, 18, 61, 63, 459, 560 },
+						{ 11, 346, 427, 26, 20, 58, 61, 378, 455 },
+						{ 11, 450, 535, 26, 19, 60, 62, 114, 520 },
+						{ 11, 232, 658, 23, 18, 61, 63, 655, 561 },
 						{ 10, 760, 907, 19, 24, 61, 57, 938, 307 },
 						{ 10, 814, 424, 31, 29, 55, 52, 281, 276 },
 						{ 10, 638, 298, 25, 30, 58, 51, 774, 244 },
@@ -8542,73 +8542,73 @@ return {
 						{ 9, 354, 379, 25, 37, 57, 43, 188, 171 },
 						{ 9, 951, 678, 28, 34, 56, 47, 677, 171 },
 						{ 9, 366, 855, 29, 33, 55, 48, 935, 171 },
-						{ 11, 896, 291, 30, 21, 55, 60, 138, 409 },
-						{ 11, 791, 174, 30, 22, 54, 59, 655, 361 },
+						{ 11, 896, 291, 30, 21, 55, 60, 138, 410 },
+						{ 11, 869, 174, 30, 22, 54, 59, 757, 361 },
 						{ 11, 564, 52, 29, 23, 55, 58, 69, 361 },
 						{ 10, 786, 881, 29, 24, 55, 57, 878, 307 },
 						{ 10, 684, 775, 29, 25, 55, 56, 565, 307 },
-						{ 11, 684, 337, 18, 21, 66, 60, 552, 409 },
-						{ 11, 414, 753, 10, 17, 66, 64, 587, 600 },
-						{ 11, 426, 753, 10, 17, 66, 64, 599, 600 },
-						{ 11, 438, 753, 10, 17, 66, 64, 611, 600 },
-						{ 11, 450, 753, 10, 17, 66, 64, 623, 600 },
-						{ 11, 450, 753, 10, 17, 66, 64, 623, 600 },
-						{ 11, 450, 753, 10, 17, 66, 64, 623, 600 },
-						{ 11, 450, 753, 10, 17, 66, 64, 623, 600 },
-						{ 11, 450, 753, 10, 17, 66, 64, 623, 600 },
-						{ 11, 450, 753, 10, 17, 66, 64, 623, 600 },
-						{ 11, 450, 753, 10, 17, 66, 64, 623, 600 },
+						{ 11, 825, 337, 18, 21, 66, 60, 693, 410 },
+						{ 11, 414, 755, 10, 17, 66, 64, 655, 601 },
+						{ 11, 426, 755, 10, 17, 66, 64, 667, 601 },
+						{ 11, 438, 755, 10, 17, 66, 64, 679, 601 },
+						{ 11, 450, 755, 10, 17, 66, 64, 691, 601 },
+						{ 11, 450, 755, 10, 17, 66, 64, 691, 601 },
+						{ 11, 450, 755, 10, 17, 66, 64, 691, 601 },
+						{ 11, 450, 755, 10, 17, 66, 64, 691, 601 },
+						{ 11, 450, 755, 10, 17, 66, 64, 691, 601 },
+						{ 11, 450, 755, 10, 17, 66, 64, 691, 601 },
+						{ 11, 450, 755, 10, 17, 66, 64, 691, 601 },
 					},
 				},
 				thrust = {
 					fps = 10,
 					frames = {
-						{ 11, 450, 534, 26, 19, 58, 62, 976, 498 },
-						{ 11, 414, 637, 26, 18, 57, 63, 841, 540 },
-						{ 11, 442, 637, 26, 18, 56, 63, 869, 540 },
-						{ 11, 470, 637, 26, 18, 55, 63, 897, 540 },
-						{ 11, 498, 637, 26, 18, 54, 63, 925, 540 },
-						{ 11, 526, 637, 26, 18, 54, 63, 953, 540 },
-						{ 11, 894, 677, 59, 17, 61, 64, 149, 580 },
-						{ 11, 802, 753, 59, 16, 62, 65, 879, 600 },
-						{ 11, 740, 753, 60, 16, 62, 65, 817, 600 },
-						{ 11, 830, 677, 62, 17, 62, 65, 85, 580 },
-						{ 11, 436, 471, 59, 19, 63, 64, 327, 476 },
-						{ 11, 62, 696, 58, 17, 64, 64, 330, 580 },
-						{ 11, 765, 677, 63, 17, 60, 64, 20, 580 },
-						{ 11, 554, 637, 26, 18, 59, 63, 981, 540 },
+						{ 11, 478, 535, 26, 19, 58, 62, 142, 520 },
+						{ 11, 504, 638, 26, 18, 57, 63, 30, 561 },
+						{ 11, 532, 638, 26, 18, 56, 63, 58, 561 },
+						{ 11, 560, 638, 26, 18, 55, 63, 86, 561 },
+						{ 11, 588, 638, 26, 18, 54, 63, 114, 561 },
+						{ 11, 616, 638, 26, 18, 54, 63, 142, 561 },
+						{ 11, 2, 698, 59, 17, 61, 64, 343, 581 },
+						{ 11, 802, 755, 59, 16, 62, 65, 947, 601 },
+						{ 11, 740, 755, 60, 16, 62, 65, 885, 601 },
+						{ 11, 940, 678, 62, 17, 62, 65, 279, 581 },
+						{ 11, 470, 471, 59, 19, 63, 64, 487, 477 },
+						{ 11, 183, 698, 58, 17, 64, 64, 524, 581 },
+						{ 11, 875, 678, 63, 17, 60, 64, 214, 581 },
+						{ 11, 644, 638, 26, 18, 59, 63, 170, 561 },
 					},
 				},
 				spin = {
 					fps = 10,
 					frames = {
-						{ 11, 450, 534, 26, 19, 58, 62, 976, 498 },
-						{ 11, 414, 637, 26, 18, 57, 63, 841, 540 },
-						{ 11, 442, 637, 26, 18, 56, 63, 869, 540 },
-						{ 11, 470, 637, 26, 18, 55, 63, 897, 540 },
-						{ 11, 498, 637, 26, 18, 54, 63, 925, 540 },
-						{ 11, 526, 637, 26, 18, 54, 63, 953, 540 },
-						{ 11, 681, 841, 69, 13, 40, 68, 414, 637 },
-						{ 11, 601, 808, 69, 14, 40, 67, 877, 619 },
-						{ 11, 740, 790, 69, 15, 40, 66, 442, 619 },
-						{ 11, 244, 471, 64, 19, 41, 63, 198, 476 },
-						{ 11, 310, 471, 61, 19, 43, 63, 264, 476 },
-						{ 11, 497, 471, 55, 19, 45, 62, 388, 476 },
-						{ 11, 692, 360, 53, 20, 46, 61, 80, 432 },
+						{ 11, 478, 535, 26, 19, 58, 62, 142, 520 },
+						{ 11, 504, 638, 26, 18, 57, 63, 30, 561 },
+						{ 11, 532, 638, 26, 18, 56, 63, 58, 561 },
+						{ 11, 560, 638, 26, 18, 55, 63, 86, 561 },
+						{ 11, 588, 638, 26, 18, 54, 63, 114, 561 },
+						{ 11, 616, 638, 26, 18, 54, 63, 142, 561 },
+						{ 11, 681, 843, 69, 13, 40, 68, 483, 638 },
+						{ 11, 640, 810, 69, 14, 40, 67, 940, 620 },
+						{ 11, 804, 792, 69, 15, 40, 66, 548, 620 },
+						{ 11, 278, 471, 64, 19, 41, 63, 358, 477 },
+						{ 11, 344, 471, 61, 19, 43, 63, 424, 477 },
+						{ 11, 531, 471, 55, 19, 45, 62, 548, 477 },
+						{ 11, 794, 360, 53, 20, 46, 61, 247, 433 },
 					},
 				},
 				smash = {
 					fps = 10,
 					frames = {
-						{ 11, 450, 534, 26, 19, 58, 62, 976, 498 },
-						{ 11, 582, 637, 26, 18, 57, 63, 2, 560 },
-						{ 11, 610, 637, 26, 18, 56, 63, 30, 560 },
-						{ 11, 638, 637, 26, 18, 55, 63, 58, 560 },
-						{ 11, 666, 637, 26, 18, 54, 63, 86, 560 },
-						{ 11, 498, 734, 26, 17, 54, 64, 319, 600 },
-						{ 11, 823, 772, 26, 16, 54, 65, 300, 619 },
-						{ 11, 694, 637, 26, 18, 54, 63, 114, 560 },
-						{ 11, 478, 534, 26, 19, 54, 62, 2, 519 },
+						{ 11, 478, 535, 26, 19, 58, 62, 142, 520 },
+						{ 11, 672, 638, 26, 18, 57, 63, 198, 561 },
+						{ 11, 700, 638, 26, 18, 56, 63, 226, 561 },
+						{ 11, 728, 638, 26, 18, 55, 63, 254, 561 },
+						{ 11, 756, 638, 26, 18, 54, 63, 282, 561 },
+						{ 11, 626, 736, 26, 17, 54, 64, 516, 601 },
+						{ 11, 823, 774, 26, 16, 54, 65, 359, 620 },
+						{ 11, 784, 638, 26, 18, 54, 63, 310, 561 },
+						{ 11, 506, 535, 26, 19, 54, 62, 170, 520 },
 						{ 9, 947, 177, 27, 39, 51, 42, 725, 123 },
 						{ 9, 632, 134, 27, 40, 51, 41, 583, 123 },
 						{ 8, 465, 858, 53, 46, 53, 35, 968, 68 },
@@ -8616,15 +8616,15 @@ return {
 						{ 9, 941, 91, 53, 41, 53, 40, 468, 123 },
 						{ 9, 820, 177, 41, 39, 63, 42, 682, 123 },
 						{ 9, 493, 260, 43, 38, 61, 43, 927, 123 },
-						{ 11, 153, 126, 46, 22, 59, 59, 419, 361 },
+						{ 11, 255, 126, 46, 22, 59, 59, 521, 361 },
 					},
 				},
 				special = {
 					fps = 10,
 					frames = {
-						{ 11, 2, 427, 26, 20, 59, 61, 2, 454 },
-						{ 11, 878, 534, 24, 19, 61, 62, 292, 519 },
-						{ 11, 583, 657, 20, 18, 65, 63, 868, 560 },
+						{ 11, 122, 427, 26, 20, 59, 61, 154, 455 },
+						{ 11, 906, 535, 24, 19, 61, 62, 460, 520 },
+						{ 11, 687, 658, 20, 18, 65, 63, 50, 581 },
 						{ 10, 612, 635, 14, 27, 65, 54, 275, 307 },
 						{ 10, 336, 547, 14, 28, 65, 53, 997, 276 },
 						{ 9, 853, 2, 77, 42, 31, 45, 271, 123 },
@@ -8635,26 +8635,26 @@ return {
 						{ 10, 2, 234, 115, 30, 14, 56, 711, 210 },
 						{ 10, 119, 234, 115, 30, 14, 56, 828, 210 },
 						{ 10, 236, 234, 115, 30, 14, 56, 2, 244 },
-						{ 11, 103, 360, 113, 20, 15, 61, 740, 409 },
-						{ 11, 482, 360, 76, 20, 32, 61, 2, 432 },
-						{ 11, 37, 405, 30, 20, 59, 61, 543, 432 },
-						{ 11, 2, 427, 26, 20, 59, 61, 2, 454 },
-						{ 11, 2, 427, 26, 20, 59, 61, 2, 454 },
+						{ 11, 205, 360, 113, 20, 15, 61, 843, 410 },
+						{ 11, 584, 360, 76, 20, 32, 61, 169, 433 },
+						{ 11, 146, 405, 30, 20, 59, 61, 710, 433 },
+						{ 11, 122, 427, 26, 20, 59, 61, 154, 455 },
+						{ 11, 122, 427, 26, 20, 59, 61, 154, 455 },
 					},
 				},
 				heal = {
 					fps = 10,
 					frames = {
-						{ 11, 2, 427, 26, 20, 59, 61, 2, 454 },
-						{ 11, 852, 314, 26, 21, 59, 60, 232, 409 },
-						{ 11, 880, 314, 26, 21, 59, 60, 260, 409 },
-						{ 11, 908, 314, 26, 21, 59, 61, 288, 409 },
-						{ 11, 254, 427, 26, 20, 59, 62, 254, 454 },
-						{ 11, 722, 637, 26, 18, 59, 63, 142, 560 },
-						{ 11, 750, 637, 26, 18, 59, 64, 170, 560 },
-						{ 11, 778, 637, 26, 18, 59, 64, 198, 560 },
-						{ 11, 526, 734, 26, 17, 59, 64, 347, 600 },
-						{ 11, 554, 734, 26, 17, 59, 64, 375, 600 },
+						{ 11, 122, 427, 26, 20, 59, 61, 154, 455 },
+						{ 11, 852, 314, 26, 21, 59, 60, 232, 410 },
+						{ 11, 880, 314, 26, 21, 59, 60, 260, 410 },
+						{ 11, 908, 314, 26, 21, 59, 61, 288, 410 },
+						{ 11, 374, 427, 26, 20, 59, 62, 406, 455 },
+						{ 11, 812, 638, 26, 18, 59, 63, 338, 561 },
+						{ 11, 840, 638, 26, 18, 59, 64, 366, 561 },
+						{ 11, 868, 638, 26, 18, 59, 64, 394, 561 },
+						{ 11, 654, 736, 26, 17, 59, 64, 544, 601 },
+						{ 11, 682, 736, 26, 17, 59, 64, 572, 601 },
 						{ 10, 186, 907, 27, 24, 58, 57, 909, 307 },
 						{ 10, 555, 775, 31, 25, 58, 56, 501, 307 },
 						{ 10, 525, 692, 31, 26, 58, 55, 301, 307 },
@@ -8668,10 +8668,10 @@ return {
 				climb = {
 					fps = 8,
 					frames = {
-						{ 11, 383, 449, 18, 20, 62, 61, 972, 454 },
-						{ 11, 383, 449, 18, 20, 62, 61, 972, 454 },
-						{ 11, 682, 449, 17, 20, 62, 61, 21, 476 },
-						{ 11, 682, 449, 17, 20, 62, 61, 21, 476 },
+						{ 11, 508, 449, 18, 20, 62, 61, 122, 477 },
+						{ 11, 508, 449, 18, 20, 62, 61, 122, 477 },
+						{ 11, 807, 449, 17, 20, 62, 61, 181, 477 },
+						{ 11, 807, 449, 17, 20, 62, 61, 181, 477 },
 					},
 				},
 			},
@@ -8686,101 +8686,101 @@ return {
 				idle = {
 					fps = 10,
 					frames = {
-						{ 11, 452, 198, 16, 22, 65, 58, 743, 361 },
-						{ 11, 479, 77, 16, 23, 65, 57, 100, 361 },
-						{ 11, 497, 77, 16, 23, 65, 57, 118, 361 },
-						{ 11, 470, 198, 16, 22, 65, 58, 761, 361 },
-						{ 11, 488, 198, 16, 22, 65, 58, 779, 361 },
-						{ 11, 840, 337, 16, 21, 65, 59, 668, 409 },
-						{ 11, 858, 337, 16, 21, 65, 59, 686, 409 },
-						{ 11, 452, 198, 16, 22, 65, 58, 743, 361 },
+						{ 11, 584, 198, 16, 22, 64, 58, 884, 361 },
+						{ 11, 746, 198, 15, 22, 65, 58, 974, 361 },
+						{ 11, 563, 77, 16, 23, 64, 57, 184, 361 },
+						{ 11, 581, 77, 16, 23, 64, 57, 202, 361 },
+						{ 11, 602, 198, 16, 22, 64, 58, 902, 361 },
+						{ 11, 620, 198, 16, 22, 64, 58, 920, 361 },
+						{ 11, 925, 337, 16, 21, 64, 59, 753, 410 },
+						{ 11, 763, 198, 15, 22, 65, 58, 991, 361 },
 					},
 				},
 				run = {
 					fps = 10,
 					frames = {
-						{ 11, 392, 808, 19, 15, 62, 65, 836, 619 },
-						{ 11, 855, 734, 19, 17, 62, 63, 524, 600 },
-						{ 11, 876, 734, 19, 17, 62, 62, 545, 600 },
-						{ 11, 897, 734, 19, 17, 62, 63, 566, 600 },
-						{ 11, 326, 808, 20, 15, 62, 65, 814, 619 },
-						{ 11, 789, 734, 20, 17, 62, 63, 458, 600 },
-						{ 11, 811, 734, 20, 17, 62, 62, 480, 600 },
-						{ 11, 833, 734, 20, 17, 62, 63, 502, 600 },
+						{ 11, 2, 792, 21, 16, 61, 64, 484, 620 },
+						{ 11, 687, 337, 21, 21, 61, 59, 624, 410 },
+						{ 11, 710, 337, 21, 21, 61, 58, 647, 410 },
+						{ 11, 733, 337, 21, 21, 61, 59, 670, 410 },
+						{ 11, 957, 774, 22, 16, 62, 64, 437, 620 },
+						{ 11, 615, 337, 22, 21, 62, 59, 552, 410 },
+						{ 11, 639, 337, 22, 21, 62, 58, 576, 410 },
+						{ 11, 663, 337, 22, 21, 62, 59, 600, 410 },
 					},
 				},
 				jump = {
 					fps = 10,
 					frames = {
-						{ 11, 764, 337, 17, 21, 64, 59, 592, 409 },
-						{ 11, 783, 337, 17, 21, 64, 59, 611, 409 },
-						{ 11, 802, 337, 17, 21, 64, 59, 630, 409 },
-						{ 11, 821, 337, 17, 21, 64, 59, 649, 409 },
+						{ 11, 460, 77, 19, 23, 63, 57, 100, 361 },
+						{ 11, 481, 77, 19, 23, 63, 57, 121, 361 },
+						{ 11, 502, 77, 19, 23, 63, 57, 142, 361 },
+						{ 11, 523, 77, 19, 23, 63, 57, 163, 361 },
 					},
 				},
 				fall = {
 					fps = 10,
 					frames = {
-						{ 11, 605, 657, 19, 18, 63, 62, 890, 560 },
-						{ 11, 626, 657, 19, 18, 63, 62, 911, 560 },
-						{ 11, 647, 657, 19, 18, 63, 62, 932, 560 },
-						{ 11, 668, 657, 19, 18, 63, 62, 953, 560 },
+						{ 11, 731, 658, 19, 18, 63, 62, 94, 581 },
+						{ 11, 752, 658, 19, 18, 63, 62, 115, 581 },
+						{ 11, 773, 658, 19, 18, 63, 62, 136, 581 },
+						{ 11, 794, 658, 19, 18, 63, 62, 157, 581 },
 					},
 				},
 				hurt = {
 					fps = 10,
 					frames = {
-						{ 11, 506, 198, 16, 22, 65, 58, 797, 361 },
-						{ 11, 524, 198, 16, 22, 65, 58, 815, 361 },
-						{ 11, 452, 198, 16, 22, 65, 58, 743, 361 },
+						{ 11, 943, 337, 16, 21, 64, 59, 771, 410 },
+						{ 11, 961, 337, 16, 21, 64, 59, 789, 410 },
+						{ 11, 584, 198, 16, 22, 64, 58, 884, 361 },
 					},
 				},
 				death = {
 					fps = 12,
 					frames = {
-						{ 11, 452, 198, 16, 22, 65, 58, 743, 361 },
-						{ 11, 876, 337, 16, 21, 65, 59, 704, 409 },
-						{ 11, 894, 337, 16, 21, 65, 59, 722, 409 },
-						{ 11, 704, 337, 18, 21, 64, 59, 572, 409 },
-						{ 11, 704, 337, 18, 21, 64, 59, 572, 409 },
-						{ 11, 403, 449, 18, 20, 64, 60, 992, 454 },
-						{ 11, 291, 825, 20, 14, 64, 66, 127, 637 },
-						{ 11, 50, 914, 21, 11, 64, 69, 201, 653 },
-						{ 11, 713, 914, 21, 10, 64, 70, 224, 653 },
-						{ 11, 50, 914, 21, 11, 64, 69, 201, 653 },
-						{ 11, 50, 914, 21, 11, 64, 69, 201, 653 },
-						{ 11, 50, 914, 21, 11, 64, 69, 201, 653 },
-						{ 11, 50, 914, 21, 11, 64, 69, 201, 653 },
-						{ 11, 50, 914, 21, 11, 64, 69, 201, 653 },
-						{ 11, 736, 914, 21, 10, 64, 70, 247, 653 },
-						{ 11, 768, 900, 23, 11, 63, 69, 176, 653 },
+						{ 11, 638, 198, 16, 22, 65, 58, 938, 361 },
+						{ 11, 979, 337, 16, 21, 65, 59, 807, 410 },
+						{ 11, 997, 337, 16, 21, 65, 59, 825, 410 },
+						{ 11, 845, 337, 18, 21, 64, 59, 713, 410 },
+						{ 11, 865, 337, 18, 21, 64, 59, 733, 410 },
+						{ 11, 528, 449, 18, 20, 64, 60, 142, 477 },
+						{ 11, 332, 827, 20, 14, 64, 66, 194, 638 },
+						{ 11, 50, 916, 21, 11, 64, 69, 243, 654 },
+						{ 11, 736, 916, 21, 10, 64, 70, 289, 654 },
+						{ 11, 50, 916, 21, 11, 64, 69, 243, 654 },
+						{ 11, 73, 916, 21, 11, 64, 69, 266, 654 },
+						{ 11, 50, 916, 21, 11, 64, 69, 243, 654 },
+						{ 11, 73, 916, 21, 11, 64, 69, 266, 654 },
+						{ 11, 50, 916, 21, 11, 64, 69, 243, 654 },
+						{ 11, 759, 916, 21, 10, 64, 70, 312, 654 },
+						{ 11, 768, 902, 23, 11, 63, 69, 218, 654 },
 						{ 10, 44, 266, 39, 30, 54, 50, 662, 244 },
 						{ 10, 685, 135, 40, 31, 54, 49, 293, 210 },
 						{ 9, 291, 820, 42, 33, 53, 47, 891, 171 },
 						{ 10, 866, 486, 43, 28, 52, 45, 810, 276 },
 						{ 10, 911, 486, 43, 28, 52, 44, 855, 276 },
 						{ 10, 464, 577, 34, 27, 58, 44, 163, 307 },
-						{ 11, 966, 997, 1, 1, 76, 46, 307, 653 },
+						{ 11, 966, 999, 1, 1, 76, 46, 372, 654 },
 					},
 				},
 				punch = {
 					fps = 10,
 					frames = {
-						{ 11, 515, 77, 16, 23, 65, 57, 136, 361 },
-						{ 11, 542, 198, 16, 22, 65, 58, 833, 361 },
-						{ 11, 689, 657, 18, 18, 63, 62, 974, 560 },
-						{ 11, 462, 825, 18, 14, 63, 66, 170, 637 },
-						{ 11, 732, 856, 18, 13, 63, 67, 516, 637 },
-						{ 11, 482, 825, 18, 14, 63, 66, 190, 637 },
+						{ 11, 599, 77, 16, 23, 65, 57, 220, 361 },
+						{ 11, 565, 198, 17, 22, 64, 58, 865, 361 },
+						{ 11, 709, 658, 20, 18, 61, 62, 72, 581 },
+						{ 11, 398, 827, 19, 14, 62, 66, 216, 638 },
+						{ 11, 711, 858, 20, 13, 61, 67, 585, 638 },
+						{ 11, 419, 827, 19, 14, 62, 66, 237, 638 },
 						{ 10, 956, 486, 43, 28, 59, 52, 900, 276 },
 						{ 10, 372, 393, 44, 29, 59, 51, 235, 276 },
 						{ 10, 849, 234, 45, 30, 59, 50, 615, 244 },
 						{ 10, 325, 393, 45, 29, 59, 51, 188, 276 },
 						{ 10, 728, 486, 44, 28, 59, 52, 764, 276 },
 						{ 10, 352, 577, 36, 27, 60, 53, 125, 307 },
-						{ 11, 2, 492, 43, 19, 62, 61, 747, 476 },
-						{ 11, 198, 597, 44, 18, 61, 62, 966, 519 },
-						{ 11, 342, 126, 45, 22, 60, 58, 608, 361 },
+						{ 11, 47, 493, 43, 19, 62, 61, 907, 477 },
+						{ 11, 253, 598, 44, 18, 61, 62, 143, 541 },
+						{ 11, 444, 126, 45, 22, 60, 58, 710, 361 },
 						{ 11, 190, 2, 44, 23, 61, 57, 796, 336 },
 						{ 11, 729, 27, 37, 23, 62, 57, 962, 336 },
 					},
@@ -8788,7 +8788,7 @@ return {
 				slam = {
 					fps = 10,
 					frames = {
-						{ 11, 515, 77, 16, 23, 65, 57, 136, 361 },
+						{ 11, 599, 77, 16, 23, 65, 57, 220, 361 },
 						{ 10, 435, 802, 19, 25, 62, 55, 596, 307 },
 						{ 10, 781, 907, 19, 24, 62, 56, 959, 307 },
 						{ 10, 372, 2, 19, 32, 62, 48, 162, 210 },
@@ -8803,42 +8803,42 @@ return {
 						{ 8, 667, 906, 124, 44, 11, 36, 70, 123 },
 						{ 9, 2, 750, 128, 33, 7, 47, 707, 171 },
 						{ 10, 593, 802, 130, 24, 6, 56, 617, 307 },
-						{ 11, 516, 222, 131, 21, 5, 59, 2, 386 },
-						{ 11, 649, 222, 131, 21, 5, 59, 135, 386 },
-						{ 11, 203, 245, 76, 21, 5, 59, 379, 386 },
-						{ 11, 515, 77, 16, 23, 65, 57, 136, 361 },
+						{ 11, 516, 222, 131, 21, 5, 59, 36, 386 },
+						{ 11, 649, 222, 131, 21, 5, 59, 169, 386 },
+						{ 11, 203, 245, 76, 21, 5, 59, 413, 386 },
+						{ 11, 599, 77, 16, 23, 65, 57, 220, 361 },
 					},
 				},
 				wave = {
 					fps = 10,
 					frames = {
-						{ 11, 533, 77, 16, 23, 65, 57, 154, 361 },
-						{ 11, 560, 198, 16, 22, 65, 58, 851, 361 },
-						{ 11, 949, 657, 16, 18, 65, 62, 994, 560 },
-						{ 11, 782, 825, 17, 14, 64, 66, 230, 637 },
-						{ 11, 42, 871, 17, 13, 64, 67, 536, 637 },
-						{ 11, 502, 825, 18, 14, 63, 66, 210, 637 },
-						{ 11, 502, 825, 18, 14, 63, 66, 210, 637 },
+						{ 11, 617, 77, 16, 23, 65, 57, 238, 361 },
+						{ 11, 656, 198, 16, 22, 65, 58, 956, 361 },
+						{ 11, 42, 678, 16, 18, 65, 62, 178, 581 },
+						{ 11, 825, 827, 17, 14, 64, 66, 299, 638 },
+						{ 11, 42, 873, 17, 13, 64, 67, 607, 638 },
+						{ 11, 545, 827, 18, 14, 63, 66, 279, 638 },
+						{ 11, 545, 827, 18, 14, 63, 66, 279, 638 },
 						{ 10, 519, 168, 33, 31, 59, 58, 371, 210 },
 						{ 9, 690, 532, 35, 35, 59, 56, 410, 171 },
 						{ 9, 591, 456, 36, 36, 59, 55, 281, 171 },
 						{ 9, 629, 456, 36, 36, 59, 55, 319, 171 },
-						{ 11, 729, 291, 32, 21, 59, 62, 104, 409 },
-						{ 11, 932, 772, 23, 16, 60, 64, 353, 619 },
-						{ 11, 280, 808, 21, 15, 62, 65, 791, 619 },
-						{ 11, 357, 825, 19, 14, 64, 66, 149, 637 },
-						{ 11, 967, 657, 16, 18, 65, 62, 2, 580 },
-						{ 11, 542, 198, 16, 22, 65, 58, 833, 361 },
-						{ 11, 515, 77, 16, 23, 65, 57, 136, 361 },
+						{ 11, 729, 291, 32, 21, 59, 62, 104, 410 },
+						{ 11, 932, 774, 23, 16, 60, 64, 412, 620 },
+						{ 11, 362, 810, 21, 15, 62, 65, 897, 620 },
+						{ 11, 440, 827, 19, 14, 64, 66, 258, 638 },
+						{ 11, 60, 678, 16, 18, 65, 62, 196, 581 },
+						{ 11, 545, 198, 18, 22, 63, 58, 845, 361 },
+						{ 11, 635, 77, 16, 23, 65, 57, 256, 361 },
 					},
 				},
 				dash = {
 					fps = 10,
 					frames = {
-						{ 11, 582, 734, 26, 17, 56, 63, 403, 600 },
-						{ 11, 328, 734, 27, 17, 59, 63, 178, 600 },
-						{ 11, 32, 734, 28, 17, 57, 63, 32, 600 },
-						{ 11, 610, 734, 25, 17, 56, 63, 431, 600 },
+						{ 11, 710, 736, 26, 17, 56, 63, 600, 601 },
+						{ 11, 456, 736, 27, 17, 59, 63, 375, 601 },
+						{ 11, 160, 736, 28, 17, 57, 63, 229, 601 },
+						{ 11, 738, 736, 25, 17, 56, 63, 628, 601 },
 					},
 				},
 				waveproj = {
@@ -8846,21 +8846,21 @@ return {
 					fw = 182,
 					fh = 16,
 					frames = {
-						{ 11, 472, 753, 180, 16, 0, 0, 635, 600 },
-						{ 11, 239, 900, 172, 11, 8, 4, 2, 653 },
-						{ 11, 673, 871, 173, 12, 9, 3, 555, 637 },
-						{ 11, 516, 841, 163, 13, 19, 2, 249, 637 },
-						{ 11, 848, 871, 162, 12, 20, 2, 730, 637 },
-						{ 11, 969, 997, 1, 1, 166, 2, 310, 653 },
+						{ 11, 472, 755, 180, 16, 0, 0, 703, 601 },
+						{ 11, 239, 902, 172, 11, 8, 4, 44, 654 },
+						{ 11, 673, 873, 173, 12, 9, 3, 626, 638 },
+						{ 11, 516, 843, 163, 13, 19, 2, 318, 638 },
+						{ 11, 848, 873, 162, 12, 20, 2, 801, 638 },
+						{ 11, 969, 999, 1, 1, 166, 2, 375, 654 },
 					},
 				},
 				climb = {
 					fps = 8,
 					frames = {
-						{ 11, 650, 198, 15, 22, 66, 59, 869, 361 },
-						{ 11, 650, 198, 15, 22, 66, 59, 869, 361 },
-						{ 11, 667, 198, 15, 22, 64, 59, 886, 361 },
-						{ 11, 667, 198, 15, 22, 64, 59, 886, 361 },
+						{ 11, 780, 198, 15, 22, 66, 59, 2, 386 },
+						{ 11, 780, 198, 15, 22, 66, 59, 2, 386 },
+						{ 11, 797, 198, 15, 22, 64, 59, 19, 386 },
+						{ 11, 797, 198, 15, 22, 64, 59, 19, 386 },
 					},
 				},
 			},
@@ -8875,35 +8875,35 @@ return {
 				idle = {
 					fps = 10,
 					frames = {
-						{ 11, 819, 886, 18, 12, 32, 36 },
-						{ 11, 752, 856, 18, 13, 32, 35 },
-						{ 11, 839, 886, 18, 12, 32, 36 },
-						{ 11, 819, 886, 18, 12, 32, 36 },
-						{ 11, 115, 914, 18, 11, 32, 37 },
-						{ 11, 73, 914, 19, 11, 32, 37 },
-						{ 11, 115, 914, 18, 11, 32, 37 },
-						{ 11, 819, 886, 18, 12, 32, 36 },
+						{ 11, 819, 888, 18, 12, 32, 36 },
+						{ 11, 754, 858, 18, 13, 32, 35 },
+						{ 11, 839, 888, 18, 12, 32, 36 },
+						{ 11, 819, 888, 18, 12, 32, 36 },
+						{ 11, 138, 916, 18, 11, 32, 37 },
+						{ 11, 96, 916, 19, 11, 32, 37 },
+						{ 11, 138, 916, 18, 11, 32, 37 },
+						{ 11, 819, 888, 18, 12, 32, 36 },
 					},
 				},
 				run = {
 					fps = 10,
 					frames = {
-						{ 11, 826, 914, 18, 10, 32, 38 },
-						{ 11, 859, 886, 18, 12, 31, 36 },
-						{ 11, 879, 886, 18, 12, 32, 35 },
-						{ 11, 899, 886, 18, 12, 32, 36 },
-						{ 11, 846, 914, 18, 10, 31, 38 },
-						{ 11, 919, 886, 18, 12, 31, 36 },
-						{ 11, 939, 886, 18, 12, 31, 35 },
-						{ 11, 959, 886, 18, 12, 31, 36 },
+						{ 11, 849, 916, 18, 10, 32, 38 },
+						{ 11, 859, 888, 18, 12, 31, 36 },
+						{ 11, 879, 888, 18, 12, 32, 35 },
+						{ 11, 899, 888, 18, 12, 32, 36 },
+						{ 11, 869, 916, 18, 10, 31, 38 },
+						{ 11, 919, 888, 18, 12, 31, 36 },
+						{ 11, 939, 888, 18, 12, 31, 35 },
+						{ 11, 959, 888, 18, 12, 31, 36 },
 					},
 				},
 				hit = {
 					fps = 10,
 					frames = {
-						{ 11, 979, 886, 18, 12, 32, 36 },
-						{ 11, 772, 856, 18, 13, 33, 35 },
-						{ 11, 819, 886, 18, 12, 32, 36 },
+						{ 11, 979, 888, 18, 12, 32, 36 },
+						{ 11, 774, 858, 18, 13, 33, 35 },
+						{ 11, 819, 888, 18, 12, 32, 36 },
 					},
 				},
 				spawn = {
@@ -8912,49 +8912,49 @@ return {
 						{ 9, 727, 532, 34, 35, 25, 13 },
 						{ 10, 874, 664, 36, 26, 24, 22 },
 						{ 10, 757, 855, 38, 24, 23, 24 },
-						{ 11, 526, 383, 40, 20, 22, 28 },
-						{ 11, 333, 597, 42, 18, 21, 30 },
-						{ 11, 377, 597, 42, 18, 21, 30 },
-						{ 11, 160, 715, 35, 17, 20, 31 },
-						{ 11, 918, 734, 19, 17, 32, 31 },
+						{ 11, 634, 383, 40, 20, 22, 28 },
+						{ 11, 388, 598, 42, 18, 21, 30 },
+						{ 11, 432, 598, 42, 18, 21, 30 },
+						{ 11, 284, 717, 35, 17, 20, 31 },
+						{ 11, 917, 736, 19, 17, 32, 31 },
 					},
 				},
 				death = {
 					fps = 12,
 					frames = {
-						{ 11, 999, 886, 18, 12, 33, 36 },
-						{ 11, 792, 856, 18, 13, 33, 35 },
-						{ 11, 135, 914, 18, 11, 33, 37 },
-						{ 11, 135, 914, 18, 11, 33, 37 },
-						{ 11, 866, 914, 18, 10, 33, 38 },
-						{ 11, 94, 914, 19, 11, 32, 37 },
-						{ 11, 651, 969, 19, 8, 33, 40 },
-						{ 11, 817, 988, 19, 7, 33, 41 },
-						{ 11, 672, 969, 19, 8, 33, 40 },
-						{ 11, 838, 988, 19, 7, 33, 41 },
-						{ 11, 859, 988, 19, 7, 33, 41 },
-						{ 11, 859, 988, 19, 7, 33, 41 },
-						{ 11, 401, 938, 19, 9, 33, 39 },
-						{ 11, 759, 914, 21, 10, 32, 38 },
-						{ 11, 793, 900, 23, 11, 31, 37 },
-						{ 11, 690, 900, 24, 11, 30, 37 },
-						{ 11, 868, 900, 22, 11, 30, 37 },
+						{ 11, 999, 888, 18, 12, 33, 36 },
+						{ 11, 794, 858, 18, 13, 33, 35 },
+						{ 11, 158, 916, 18, 11, 33, 37 },
+						{ 11, 158, 916, 18, 11, 33, 37 },
+						{ 11, 889, 916, 18, 10, 33, 38 },
+						{ 11, 117, 916, 19, 11, 32, 37 },
+						{ 11, 651, 971, 19, 8, 33, 40 },
+						{ 11, 817, 990, 19, 7, 33, 41 },
+						{ 11, 672, 971, 19, 8, 33, 40 },
+						{ 11, 838, 990, 19, 7, 33, 41 },
+						{ 11, 859, 990, 19, 7, 33, 41 },
+						{ 11, 859, 990, 19, 7, 33, 41 },
+						{ 11, 401, 940, 19, 9, 33, 39 },
+						{ 11, 782, 916, 21, 10, 32, 38 },
+						{ 11, 793, 902, 23, 11, 31, 37 },
+						{ 11, 690, 902, 24, 11, 30, 37 },
+						{ 11, 868, 902, 22, 11, 30, 37 },
 						false,
 					},
 				},
 				atk = {
 					fps = 10,
 					frames = {
-						{ 11, 155, 914, 18, 11, 31, 37 },
-						{ 11, 886, 914, 18, 10, 30, 38 },
-						{ 11, 886, 914, 18, 10, 30, 38 },
-						{ 11, 819, 927, 47, 9, 26, 39 },
-						{ 11, 135, 938, 38, 9, 35, 39 },
-						{ 11, 94, 938, 39, 9, 35, 39 },
-						{ 11, 916, 927, 45, 9, 30, 39 },
-						{ 11, 868, 927, 46, 9, 29, 39 },
-						{ 11, 782, 914, 21, 10, 30, 38 },
-						{ 11, 155, 914, 18, 11, 31, 37 },
+						{ 11, 178, 916, 18, 11, 31, 37 },
+						{ 11, 909, 916, 18, 10, 30, 38 },
+						{ 11, 909, 916, 18, 10, 30, 38 },
+						{ 11, 819, 929, 47, 9, 26, 39 },
+						{ 11, 135, 940, 38, 9, 35, 39 },
+						{ 11, 94, 940, 39, 9, 35, 39 },
+						{ 11, 916, 929, 45, 9, 30, 39 },
+						{ 11, 868, 929, 46, 9, 29, 39 },
+						{ 11, 805, 916, 21, 10, 30, 38 },
+						{ 11, 178, 916, 18, 11, 31, 37 },
 					},
 				},
 			},
@@ -8969,35 +8969,35 @@ return {
 				idle = {
 					fps = 10,
 					frames = {
-						{ 11, 42, 900, 16, 12, 32, 36 },
-						{ 11, 61, 871, 16, 13, 32, 35 },
-						{ 11, 79, 871, 16, 13, 32, 35 },
-						{ 11, 60, 900, 16, 12, 32, 36 },
-						{ 11, 42, 900, 16, 12, 32, 36 },
-						{ 11, 175, 914, 16, 11, 32, 37 },
-						{ 11, 193, 914, 16, 11, 32, 37 },
-						{ 11, 42, 900, 16, 12, 32, 36 },
+						{ 11, 42, 902, 16, 12, 32, 36 },
+						{ 11, 61, 873, 16, 13, 32, 35 },
+						{ 11, 79, 873, 16, 13, 32, 35 },
+						{ 11, 60, 902, 16, 12, 32, 36 },
+						{ 11, 42, 902, 16, 12, 32, 36 },
+						{ 11, 198, 916, 16, 11, 32, 37 },
+						{ 11, 216, 916, 16, 11, 32, 37 },
+						{ 11, 42, 902, 16, 12, 32, 36 },
 					},
 				},
 				run = {
 					fps = 10,
 					frames = {
-						{ 11, 559, 938, 15, 9, 32, 39 },
-						{ 11, 132, 900, 15, 12, 32, 36 },
-						{ 11, 149, 900, 15, 12, 32, 35 },
-						{ 11, 265, 914, 15, 11, 32, 37 },
-						{ 11, 505, 938, 16, 9, 32, 39 },
-						{ 11, 78, 900, 16, 12, 32, 36 },
-						{ 11, 96, 900, 16, 12, 32, 35 },
-						{ 11, 211, 914, 16, 11, 32, 37 },
+						{ 11, 559, 940, 15, 9, 32, 39 },
+						{ 11, 132, 902, 15, 12, 32, 36 },
+						{ 11, 149, 902, 15, 12, 32, 35 },
+						{ 11, 288, 916, 15, 11, 32, 37 },
+						{ 11, 505, 940, 16, 9, 32, 39 },
+						{ 11, 78, 902, 16, 12, 32, 36 },
+						{ 11, 96, 902, 16, 12, 32, 35 },
+						{ 11, 234, 916, 16, 11, 32, 37 },
 					},
 				},
 				hit = {
 					fps = 10,
 					frames = {
-						{ 11, 114, 900, 16, 12, 32, 36 },
-						{ 11, 97, 871, 15, 13, 33, 35 },
-						{ 11, 42, 900, 16, 12, 32, 36 },
+						{ 11, 114, 902, 16, 12, 32, 36 },
+						{ 11, 97, 873, 15, 13, 33, 35 },
+						{ 11, 42, 902, 16, 12, 32, 36 },
 					},
 				},
 				spawn = {
@@ -9006,50 +9006,50 @@ return {
 						{ 9, 727, 532, 34, 35, 25, 13 },
 						{ 10, 2, 881, 36, 24, 24, 24 },
 						{ 10, 797, 855, 38, 24, 23, 24 },
-						{ 11, 568, 383, 40, 20, 22, 28 },
-						{ 11, 421, 597, 42, 18, 21, 30 },
-						{ 11, 465, 597, 42, 18, 21, 30 },
-						{ 11, 197, 715, 35, 17, 20, 31 },
-						{ 11, 939, 734, 19, 17, 32, 31 },
+						{ 11, 676, 383, 40, 20, 22, 28 },
+						{ 11, 476, 598, 42, 18, 21, 30 },
+						{ 11, 520, 598, 42, 18, 21, 30 },
+						{ 11, 321, 717, 35, 17, 20, 31 },
+						{ 11, 938, 736, 19, 17, 32, 31 },
 					},
 				},
 				death = {
 					fps = 12,
 					frames = {
-						{ 11, 114, 871, 15, 13, 32, 35 },
-						{ 11, 166, 900, 15, 12, 32, 36 },
-						{ 11, 282, 914, 15, 11, 32, 37 },
-						{ 11, 906, 914, 18, 10, 32, 38 },
-						{ 11, 714, 969, 18, 8, 32, 40 },
-						{ 11, 159, 997, 18, 6, 32, 42 },
-						{ 11, 880, 988, 18, 7, 32, 41 },
-						{ 11, 159, 997, 18, 6, 32, 42 },
-						{ 11, 179, 997, 18, 6, 32, 42 },
-						{ 11, 640, 856, 22, 13, 29, 36 },
-						{ 11, 614, 856, 24, 13, 28, 35 },
-						{ 11, 484, 886, 24, 12, 29, 34 },
-						{ 11, 716, 900, 24, 11, 30, 33 },
-						{ 11, 818, 900, 23, 11, 30, 32 },
-						{ 11, 963, 914, 3, 10, 49, 32 },
+						{ 11, 114, 873, 15, 13, 32, 35 },
+						{ 11, 166, 902, 15, 12, 32, 36 },
+						{ 11, 305, 916, 15, 11, 32, 37 },
+						{ 11, 929, 916, 18, 10, 32, 38 },
+						{ 11, 714, 971, 18, 8, 32, 40 },
+						{ 11, 159, 999, 18, 6, 32, 42 },
+						{ 11, 880, 990, 18, 7, 32, 41 },
+						{ 11, 159, 999, 18, 6, 32, 42 },
+						{ 11, 179, 999, 18, 6, 32, 42 },
+						{ 11, 640, 858, 22, 13, 29, 36 },
+						{ 11, 614, 858, 24, 13, 28, 35 },
+						{ 11, 484, 888, 24, 12, 29, 34 },
+						{ 11, 716, 902, 24, 11, 30, 33 },
+						{ 11, 818, 902, 23, 11, 30, 32 },
+						{ 11, 986, 916, 3, 10, 49, 32 },
 						false,
 					},
 				},
 				atk = {
 					fps = 10,
 					frames = {
-						{ 11, 79, 871, 16, 13, 32, 35 },
-						{ 11, 60, 900, 16, 12, 32, 36 },
-						{ 11, 42, 900, 16, 12, 32, 36 },
-						{ 11, 229, 914, 16, 11, 32, 37 },
-						{ 11, 247, 914, 16, 11, 32, 37 },
-						{ 11, 2, 900, 18, 12, 31, 36 },
+						{ 11, 79, 873, 16, 13, 32, 35 },
+						{ 11, 60, 902, 16, 12, 32, 36 },
+						{ 11, 42, 902, 16, 12, 32, 36 },
+						{ 11, 252, 916, 16, 11, 32, 37 },
+						{ 11, 270, 916, 16, 11, 32, 37 },
+						{ 11, 2, 902, 18, 12, 31, 36 },
 						{ 9, 556, 134, 40, 40, 20, 21 },
 						{ 9, 53, 820, 48, 33, 14, 18 },
 						{ 10, 308, 135, 47, 31, 16, 17 },
 						{ 9, 311, 925, 48, 32, 16, 16 },
 						{ 9, 2, 820, 49, 33, 16, 15 },
 						{ 9, 335, 820, 40, 33, 25, 15 },
-						{ 11, 252, 997, 3, 6, 51, 34 },
+						{ 11, 252, 999, 3, 6, 51, 34 },
 						false,
 					},
 				},
@@ -9065,34 +9065,34 @@ return {
 				idle = {
 					fps = 10,
 					frames = {
-						{ 11, 378, 825, 19, 14, 29, 34 },
-						{ 11, 413, 808, 19, 15, 29, 33 },
-						{ 11, 434, 808, 19, 15, 29, 33 },
-						{ 11, 399, 825, 19, 14, 29, 34 },
-						{ 11, 378, 825, 19, 14, 29, 34 },
-						{ 11, 711, 856, 19, 13, 29, 35 },
-						{ 11, 378, 825, 19, 14, 29, 34 },
+						{ 11, 461, 827, 19, 14, 29, 34 },
+						{ 11, 452, 810, 19, 15, 29, 33 },
+						{ 11, 473, 810, 19, 15, 29, 33 },
+						{ 11, 482, 827, 19, 14, 29, 34 },
+						{ 11, 461, 827, 19, 14, 29, 34 },
+						{ 11, 733, 858, 19, 13, 29, 35 },
+						{ 11, 461, 827, 19, 14, 29, 34 },
 					},
 				},
 				run = {
 					fps = 10,
 					frames = {
-						{ 11, 777, 886, 19, 12, 30, 36 },
-						{ 11, 522, 825, 18, 14, 31, 34 },
-						{ 11, 542, 825, 18, 14, 31, 33 },
-						{ 11, 562, 825, 18, 14, 31, 34 },
-						{ 11, 798, 886, 19, 12, 30, 36 },
-						{ 11, 582, 825, 18, 14, 31, 34 },
-						{ 11, 602, 825, 18, 14, 31, 33 },
-						{ 11, 622, 825, 18, 14, 31, 34 },
+						{ 11, 777, 888, 19, 12, 30, 36 },
+						{ 11, 565, 827, 18, 14, 31, 34 },
+						{ 11, 585, 827, 18, 14, 31, 33 },
+						{ 11, 605, 827, 18, 14, 31, 34 },
+						{ 11, 798, 888, 19, 12, 30, 36 },
+						{ 11, 625, 827, 18, 14, 31, 34 },
+						{ 11, 645, 827, 18, 14, 31, 33 },
+						{ 11, 665, 827, 18, 14, 31, 34 },
 					},
 				},
 				hit = {
 					fps = 10,
 					frames = {
-						{ 11, 420, 825, 19, 14, 29, 34 },
-						{ 11, 554, 808, 16, 15, 30, 33 },
-						{ 11, 378, 825, 19, 14, 29, 34 },
+						{ 11, 503, 827, 19, 14, 29, 34 },
+						{ 11, 593, 810, 16, 15, 30, 33 },
+						{ 11, 461, 827, 19, 14, 29, 34 },
 					},
 				},
 				spawn = {
@@ -9100,46 +9100,46 @@ return {
 					frames = {
 						{ 9, 727, 532, 34, 35, 24, 13 },
 						{ 10, 336, 775, 36, 25, 23, 23 },
-						{ 11, 610, 383, 40, 20, 21, 28 },
-						{ 11, 509, 597, 42, 18, 20, 30 },
-						{ 11, 553, 597, 42, 18, 20, 30 },
-						{ 11, 234, 715, 35, 17, 19, 31 },
-						{ 11, 766, 734, 21, 17, 29, 31 },
-						{ 11, 378, 825, 19, 14, 29, 34 },
+						{ 11, 718, 383, 40, 20, 21, 28 },
+						{ 11, 564, 598, 42, 18, 20, 30 },
+						{ 11, 608, 598, 42, 18, 20, 30 },
+						{ 11, 358, 717, 35, 17, 19, 31 },
+						{ 11, 894, 736, 21, 17, 29, 31 },
+						{ 11, 461, 827, 19, 14, 29, 34 },
 					},
 				},
 				death = {
 					fps = 12,
 					frames = {
-						{ 11, 535, 808, 17, 15, 30, 33 },
-						{ 11, 801, 825, 17, 14, 30, 34 },
-						{ 11, 820, 825, 17, 14, 30, 34 },
-						{ 11, 313, 825, 20, 14, 29, 34 },
-						{ 11, 422, 938, 19, 9, 30, 39 },
-						{ 11, 693, 969, 19, 8, 30, 40 },
-						{ 11, 422, 938, 19, 9, 30, 39 },
-						{ 11, 443, 938, 19, 9, 30, 39 },
-						{ 11, 556, 856, 27, 13, 27, 36 },
-						{ 11, 585, 856, 27, 13, 27, 35 },
-						{ 11, 427, 886, 27, 12, 27, 34 },
-						{ 11, 633, 900, 28, 11, 26, 33 },
-						{ 11, 567, 914, 24, 10, 26, 33 },
-						{ 11, 257, 997, 3, 6, 26, 36 },
+						{ 11, 574, 810, 17, 15, 30, 33 },
+						{ 11, 844, 827, 17, 14, 30, 34 },
+						{ 11, 863, 827, 17, 14, 30, 34 },
+						{ 11, 354, 827, 20, 14, 29, 34 },
+						{ 11, 422, 940, 19, 9, 30, 39 },
+						{ 11, 693, 971, 19, 8, 30, 40 },
+						{ 11, 422, 940, 19, 9, 30, 39 },
+						{ 11, 443, 940, 19, 9, 30, 39 },
+						{ 11, 556, 858, 27, 13, 27, 36 },
+						{ 11, 585, 858, 27, 13, 27, 35 },
+						{ 11, 427, 888, 27, 12, 27, 34 },
+						{ 11, 633, 902, 28, 11, 26, 33 },
+						{ 11, 590, 916, 24, 10, 26, 33 },
+						{ 11, 257, 999, 3, 6, 26, 36 },
 						false,
 					},
 				},
 				atk = {
 					fps = 10,
 					frames = {
-						{ 11, 839, 825, 16, 14, 31, 34 },
-						{ 11, 857, 825, 16, 14, 34, 34 },
-						{ 11, 812, 856, 18, 13, 33, 35 },
-						{ 11, 832, 856, 18, 13, 33, 35 },
-						{ 11, 832, 856, 18, 13, 33, 35 },
-						{ 11, 125, 150, 38, 22, 26, 29 },
+						{ 11, 882, 827, 16, 14, 31, 34 },
+						{ 11, 900, 827, 16, 14, 34, 34 },
+						{ 11, 814, 858, 18, 13, 33, 35 },
+						{ 11, 834, 858, 18, 13, 33, 35 },
+						{ 11, 834, 858, 18, 13, 33, 35 },
+						{ 11, 208, 150, 38, 22, 26, 29 },
 						{ 10, 388, 855, 39, 24, 26, 28 },
 						{ 10, 429, 855, 39, 24, 26, 28 },
-						{ 11, 963, 617, 28, 18, 29, 32 },
+						{ 11, 32, 638, 28, 18, 29, 32 },
 					},
 				},
 			},
@@ -9154,35 +9154,35 @@ return {
 				idle = {
 					fps = 10,
 					frames = {
-						{ 11, 892, 900, 22, 11, 32, 37 },
-						{ 11, 561, 886, 22, 12, 32, 36 },
-						{ 11, 585, 886, 22, 12, 32, 36 },
-						{ 11, 916, 900, 22, 11, 32, 37 },
-						{ 11, 892, 900, 22, 11, 32, 37 },
-						{ 11, 593, 914, 22, 10, 32, 38 },
-						{ 11, 617, 914, 22, 10, 32, 38 },
-						{ 11, 892, 900, 22, 11, 32, 37 },
+						{ 11, 892, 902, 22, 11, 32, 37 },
+						{ 11, 561, 888, 22, 12, 32, 36 },
+						{ 11, 585, 888, 22, 12, 32, 36 },
+						{ 11, 916, 902, 22, 11, 32, 37 },
+						{ 11, 892, 902, 22, 11, 32, 37 },
+						{ 11, 616, 916, 22, 10, 32, 38 },
+						{ 11, 640, 916, 22, 10, 32, 38 },
+						{ 11, 892, 902, 22, 11, 32, 37 },
 					},
 				},
 				run = {
 					fps = 10,
 					frames = {
-						{ 11, 722, 988, 22, 7, 33, 41 },
-						{ 11, 609, 886, 22, 12, 33, 36 },
-						{ 11, 633, 886, 22, 12, 33, 35 },
-						{ 11, 657, 886, 22, 12, 33, 36 },
-						{ 11, 746, 988, 22, 7, 32, 41 },
-						{ 11, 681, 886, 22, 12, 32, 36 },
-						{ 11, 705, 886, 22, 12, 32, 35 },
-						{ 11, 729, 886, 22, 12, 32, 36 },
+						{ 11, 722, 990, 22, 7, 33, 41 },
+						{ 11, 609, 888, 22, 12, 33, 36 },
+						{ 11, 633, 888, 22, 12, 33, 35 },
+						{ 11, 657, 888, 22, 12, 33, 36 },
+						{ 11, 746, 990, 22, 7, 32, 41 },
+						{ 11, 681, 888, 22, 12, 32, 36 },
+						{ 11, 705, 888, 22, 12, 32, 35 },
+						{ 11, 729, 888, 22, 12, 32, 36 },
 					},
 				},
 				hit = {
 					fps = 10,
 					frames = {
-						{ 11, 940, 900, 22, 11, 32, 37 },
-						{ 11, 964, 900, 22, 11, 32, 37 },
-						{ 11, 892, 900, 22, 11, 32, 37 },
+						{ 11, 940, 902, 22, 11, 32, 37 },
+						{ 11, 964, 902, 22, 11, 32, 37 },
+						{ 11, 892, 902, 22, 11, 32, 37 },
 					},
 				},
 				spawn = {
@@ -9191,46 +9191,46 @@ return {
 						{ 9, 727, 532, 34, 35, 25, 13 },
 						{ 10, 40, 881, 36, 24, 24, 24 },
 						{ 10, 837, 855, 38, 24, 23, 24 },
-						{ 11, 652, 383, 40, 20, 22, 28 },
-						{ 11, 597, 597, 42, 18, 21, 30 },
-						{ 11, 641, 597, 42, 18, 21, 30 },
-						{ 11, 271, 715, 35, 17, 20, 31 },
-						{ 11, 742, 734, 22, 17, 32, 31 },
+						{ 11, 760, 383, 40, 20, 22, 28 },
+						{ 11, 652, 598, 42, 18, 21, 30 },
+						{ 11, 696, 598, 42, 18, 21, 30 },
+						{ 11, 395, 717, 35, 17, 20, 31 },
+						{ 11, 870, 736, 22, 17, 32, 31 },
 					},
 				},
 				death = {
 					fps = 12,
 					frames = {
-						{ 11, 753, 886, 22, 12, 33, 36 },
-						{ 11, 988, 900, 22, 11, 33, 37 },
-						{ 11, 2, 914, 22, 11, 33, 37 },
-						{ 11, 26, 914, 22, 11, 34, 37 },
-						{ 11, 641, 914, 22, 10, 34, 38 },
-						{ 11, 109, 997, 23, 6, 34, 42 },
-						{ 11, 776, 997, 24, 5, 34, 43 },
-						{ 11, 109, 997, 23, 6, 34, 42 },
-						{ 11, 134, 997, 23, 6, 34, 42 },
-						{ 11, 303, 808, 21, 15, 30, 33 },
-						{ 11, 268, 825, 21, 14, 30, 33 },
-						{ 11, 664, 856, 22, 13, 29, 32 },
-						{ 11, 843, 900, 23, 11, 28, 32 },
-						{ 11, 770, 988, 22, 7, 29, 35 },
-						{ 11, 957, 997, 1, 1, 30, 40 },
+						{ 11, 753, 888, 22, 12, 33, 36 },
+						{ 11, 988, 902, 22, 11, 33, 37 },
+						{ 11, 2, 916, 22, 11, 33, 37 },
+						{ 11, 26, 916, 22, 11, 34, 37 },
+						{ 11, 664, 916, 22, 10, 34, 38 },
+						{ 11, 109, 999, 23, 6, 34, 42 },
+						{ 11, 776, 999, 24, 5, 34, 43 },
+						{ 11, 109, 999, 23, 6, 34, 42 },
+						{ 11, 134, 999, 23, 6, 34, 42 },
+						{ 11, 385, 810, 21, 15, 30, 33 },
+						{ 11, 309, 827, 21, 14, 30, 33 },
+						{ 11, 664, 858, 22, 13, 29, 32 },
+						{ 11, 843, 902, 23, 11, 28, 32 },
+						{ 11, 770, 990, 22, 7, 29, 35 },
+						{ 11, 957, 999, 1, 1, 30, 40 },
 						false,
 					},
 				},
 				atk = {
 					fps = 10,
 					frames = {
-						{ 11, 330, 938, 22, 9, 31, 39 },
-						{ 11, 603, 969, 22, 8, 26, 40 },
-						{ 11, 627, 969, 22, 8, 25, 40 },
+						{ 11, 330, 940, 22, 9, 31, 39 },
+						{ 11, 603, 971, 22, 8, 26, 40 },
+						{ 11, 627, 971, 22, 8, 25, 40 },
 						{ 9, 397, 532, 42, 35, 34, 27 },
 						{ 9, 246, 820, 43, 33, 34, 28 },
 						{ 9, 200, 820, 44, 33, 33, 28 },
 						{ 10, 796, 983, 45, 23, 32, 33 },
-						{ 11, 116, 174, 35, 22, 32, 33 },
-						{ 11, 892, 900, 22, 11, 32, 37 },
+						{ 11, 194, 174, 35, 22, 32, 33 },
+						{ 11, 892, 902, 22, 11, 32, 37 },
 					},
 				},
 			},
@@ -9245,42 +9245,42 @@ return {
 				idle = {
 					fps = 6,
 					frames = {
-						{ 11, 308, 715, 35, 17, 3, 4 },
-						{ 11, 308, 715, 35, 17, 3, 4 },
-						{ 11, 342, 772, 35, 16, 3, 5 },
-						{ 11, 379, 772, 35, 16, 3, 5 },
-						{ 11, 345, 715, 35, 17, 3, 4 },
-						{ 11, 382, 715, 35, 17, 3, 4 },
-						{ 11, 416, 772, 35, 16, 3, 5 },
-						{ 11, 342, 772, 35, 16, 3, 5 },
+						{ 11, 432, 717, 35, 17, 3, 4 },
+						{ 11, 432, 717, 35, 17, 3, 4 },
+						{ 11, 342, 774, 35, 16, 3, 5 },
+						{ 11, 379, 774, 35, 16, 3, 5 },
+						{ 11, 469, 717, 35, 17, 3, 4 },
+						{ 11, 506, 717, 35, 17, 3, 4 },
+						{ 11, 416, 774, 35, 16, 3, 5 },
+						{ 11, 342, 774, 35, 16, 3, 5 },
 					},
 				},
 				run = {
 					fps = 14,
 					frames = {
-						{ 11, 419, 715, 35, 17, 3, 4 },
-						{ 11, 453, 772, 35, 16, 3, 5 },
-						{ 11, 456, 715, 35, 17, 3, 4 },
-						{ 11, 493, 715, 35, 17, 3, 4 },
-						{ 11, 490, 772, 35, 16, 3, 5 },
-						{ 11, 530, 715, 35, 17, 3, 4 },
+						{ 11, 543, 717, 35, 17, 3, 4 },
+						{ 11, 453, 774, 35, 16, 3, 5 },
+						{ 11, 580, 717, 35, 17, 3, 4 },
+						{ 11, 617, 717, 35, 17, 3, 4 },
+						{ 11, 490, 774, 35, 16, 3, 5 },
+						{ 11, 654, 717, 35, 17, 3, 4 },
 					},
 				},
 				atk = {
 					fps = 14,
 					frames = {
-						{ 11, 308, 715, 35, 17, 3, 4 },
-						{ 11, 567, 715, 35, 17, 2, 4 },
-						{ 11, 527, 772, 35, 16, 1, 5 },
-						{ 11, 564, 772, 35, 16, 1, 5 },
-						{ 11, 604, 715, 35, 17, 3, 4 },
-						{ 11, 83, 715, 37, 17, 7, 4 },
-						{ 11, 225, 772, 38, 16, 10, 3 },
-						{ 11, 43, 715, 38, 17, 11, 4 },
-						{ 11, 304, 772, 36, 16, 10, 5 },
-						{ 11, 641, 715, 35, 17, 8, 4 },
-						{ 11, 601, 772, 35, 16, 6, 5 },
-						{ 11, 308, 715, 35, 17, 4, 4 },
+						{ 11, 432, 717, 35, 17, 3, 4 },
+						{ 11, 691, 717, 35, 17, 2, 4 },
+						{ 11, 527, 774, 35, 16, 1, 5 },
+						{ 11, 564, 774, 35, 16, 1, 5 },
+						{ 11, 728, 717, 35, 17, 3, 4 },
+						{ 11, 207, 717, 37, 17, 7, 4 },
+						{ 11, 225, 774, 38, 16, 10, 3 },
+						{ 11, 167, 717, 38, 17, 11, 4 },
+						{ 11, 304, 774, 36, 16, 10, 5 },
+						{ 11, 765, 717, 35, 17, 8, 4 },
+						{ 11, 601, 774, 35, 16, 6, 5 },
+						{ 11, 432, 717, 35, 17, 4, 4 },
 					},
 				},
 			},
@@ -9295,11 +9295,11 @@ return {
 				idle = {
 					fps = 12,
 					frames = {
-						{ 11, 568, 126, 41, 22, 3, 5 },
+						{ 11, 670, 126, 41, 22, 3, 5 },
 						{ 11, 895, 268, 41, 21, 3, 6 },
 						{ 11, 938, 268, 41, 21, 3, 6 },
 						{ 11, 981, 268, 41, 21, 3, 6 },
-						{ 11, 611, 126, 41, 22, 3, 5 },
+						{ 11, 713, 126, 41, 22, 3, 5 },
 						{ 11, 597, 2, 42, 23, 2, 4 },
 						{ 10, 474, 829, 43, 24, 1, 3 },
 						{ 10, 382, 829, 44, 24, 1, 3 },
@@ -9307,33 +9307,33 @@ return {
 						{ 10, 49, 748, 45, 25, 0, 2 },
 						{ 10, 789, 829, 42, 24, 3, 3 },
 						{ 11, 2, 291, 41, 21, 4, 6 },
-						{ 11, 654, 126, 41, 22, 4, 5 },
-						{ 11, 954, 126, 39, 22, 4, 5 },
-						{ 11, 765, 150, 37, 22, 4, 4 },
+						{ 11, 756, 126, 41, 22, 4, 5 },
+						{ 11, 44, 150, 39, 22, 4, 5 },
+						{ 11, 848, 150, 37, 22, 4, 4 },
 						{ 11, 129, 291, 38, 21, 4, 5 },
-						{ 11, 165, 150, 38, 22, 4, 4 },
+						{ 11, 248, 150, 38, 22, 4, 4 },
 						{ 11, 289, 27, 38, 23, 4, 3 },
-						{ 11, 205, 150, 38, 22, 4, 4 },
+						{ 11, 288, 150, 38, 22, 4, 4 },
 						{ 11, 329, 27, 38, 23, 4, 4 },
-						{ 11, 2, 150, 39, 22, 4, 5 },
-						{ 11, 697, 126, 41, 22, 3, 5 },
+						{ 11, 85, 150, 39, 22, 4, 5 },
+						{ 11, 799, 126, 41, 22, 3, 5 },
 						{ 11, 763, 268, 42, 21, 2, 6 },
 						{ 11, 807, 268, 42, 21, 2, 6 },
 						{ 11, 851, 268, 42, 21, 2, 6 },
-						{ 11, 740, 126, 41, 22, 3, 5 },
-						{ 11, 783, 126, 41, 22, 3, 5 },
-						{ 11, 826, 126, 41, 22, 3, 5 },
+						{ 11, 842, 126, 41, 22, 3, 5 },
+						{ 11, 885, 126, 41, 22, 3, 5 },
+						{ 11, 928, 126, 41, 22, 3, 5 },
 					},
 				},
 				run = {
 					fps = 12,
 					frames = {
 						{ 11, 2, 27, 40, 23, 4, 6 },
-						{ 11, 912, 126, 40, 22, 4, 6 },
+						{ 11, 2, 150, 40, 22, 4, 6 },
 						{ 11, 685, 2, 41, 23, 3, 5 },
 						{ 10, 877, 829, 41, 24, 3, 4 },
 						{ 10, 920, 829, 41, 24, 3, 4 },
-						{ 11, 869, 126, 41, 22, 3, 5 },
+						{ 11, 971, 126, 41, 22, 3, 5 },
 						{ 10, 963, 829, 41, 24, 3, 5 },
 						{ 10, 519, 829, 43, 24, 2, 5 },
 						{ 10, 564, 829, 43, 24, 2, 4 },
@@ -9358,7 +9358,7 @@ return {
 					fps = 16,
 					frames = {
 						{ 11, 45, 291, 41, 21, 3, 5 },
-						{ 11, 480, 126, 42, 22, 3, 4 },
+						{ 11, 582, 126, 42, 22, 3, 4 },
 						{ 11, 417, 2, 43, 23, 2, 3 },
 						{ 10, 744, 829, 43, 24, 2, 2 },
 						{ 10, 194, 829, 45, 24, 1, 2 },
@@ -9367,21 +9367,21 @@ return {
 						{ 10, 378, 664, 45, 26, 1, 0 },
 						{ 10, 660, 664, 42, 26, 3, 0 },
 						{ 10, 78, 881, 36, 24, 6, 2 },
-						{ 11, 227, 174, 34, 22, 6, 4 },
-						{ 11, 896, 492, 32, 19, 6, 7 },
-						{ 11, 79, 617, 32, 18, 6, 8 },
-						{ 11, 113, 617, 32, 18, 6, 8 },
-						{ 11, 147, 617, 32, 18, 6, 8 },
-						{ 11, 930, 492, 32, 19, 6, 7 },
-						{ 11, 964, 492, 32, 19, 6, 7 },
-						{ 11, 2, 405, 33, 20, 6, 6 },
+						{ 11, 305, 174, 34, 22, 6, 4 },
+						{ 11, 941, 493, 32, 19, 6, 7 },
+						{ 11, 161, 618, 32, 18, 6, 8 },
+						{ 11, 195, 618, 32, 18, 6, 8 },
+						{ 11, 229, 618, 32, 18, 6, 8 },
+						{ 11, 975, 493, 32, 19, 6, 7 },
+						{ 11, 2, 514, 32, 19, 6, 7 },
+						{ 11, 111, 405, 33, 20, 6, 6 },
 						{ 11, 441, 291, 34, 21, 6, 5 },
 						{ 11, 404, 291, 35, 21, 6, 5 },
-						{ 11, 245, 150, 38, 22, 5, 4 },
+						{ 11, 328, 150, 38, 22, 5, 4 },
 						{ 11, 44, 27, 40, 23, 4, 3 },
 						{ 11, 236, 2, 44, 23, 2, 3 },
-						{ 11, 435, 126, 43, 22, 2, 4 },
-						{ 11, 524, 126, 42, 22, 3, 4 },
+						{ 11, 537, 126, 43, 22, 2, 4 },
+						{ 11, 626, 126, 42, 22, 3, 4 },
 					},
 				},
 			},
@@ -9396,36 +9396,36 @@ return {
 				idle = {
 					fps = 6,
 					frames = {
-						{ 11, 446, 696, 49, 17, 4, 7 },
-						{ 11, 608, 471, 52, 19, 3, 6 },
+						{ 11, 567, 698, 49, 17, 4, 7 },
+						{ 11, 642, 471, 52, 19, 3, 6 },
 						{ 11, 226, 268, 51, 21, 3, 6 },
 						{ 10, 962, 266, 33, 30, 12, 5 },
 						{ 10, 2, 298, 33, 30, 12, 5 },
 						{ 10, 240, 517, 36, 28, 11, 5 },
 						{ 11, 534, 268, 44, 21, 7, 6 },
-						{ 11, 650, 696, 48, 17, 5, 6 },
-						{ 11, 909, 360, 52, 20, 3, 4 },
-						{ 11, 887, 102, 49, 22, 4, 2 },
+						{ 11, 771, 698, 48, 17, 5, 6 },
+						{ 11, 2, 383, 52, 20, 3, 4 },
+						{ 11, 2, 126, 49, 22, 4, 2 },
 						{ 10, 472, 748, 44, 25, 7, 0 },
 						{ 10, 610, 748, 43, 25, 7, 0 },
 						{ 11, 279, 268, 51, 21, 3, 4 },
-						{ 11, 115, 772, 53, 16, 2, 8 },
-						{ 11, 616, 576, 57, 18, 0, 7 },
-						{ 11, 677, 102, 51, 22, 3, 6 },
+						{ 11, 115, 774, 53, 16, 2, 8 },
+						{ 11, 636, 577, 57, 18, 0, 7 },
+						{ 11, 769, 102, 51, 22, 3, 6 },
 						{ 10, 414, 424, 35, 29, 11, 5 },
 						{ 10, 37, 298, 33, 30, 12, 5 },
 						{ 10, 231, 577, 39, 27, 9, 5 },
-						{ 11, 305, 383, 44, 20, 7, 6 },
-						{ 11, 497, 696, 49, 17, 4, 7 },
-						{ 11, 963, 360, 52, 20, 3, 4 },
-						{ 11, 53, 126, 48, 22, 5, 2 },
+						{ 11, 413, 383, 44, 20, 7, 6 },
+						{ 11, 618, 698, 49, 17, 4, 7 },
+						{ 11, 56, 383, 52, 20, 3, 4 },
+						{ 11, 155, 126, 48, 22, 5, 2 },
 						{ 10, 2, 829, 46, 24, 6, 1 },
 						{ 10, 655, 748, 43, 25, 7, 0 },
 						{ 10, 50, 829, 46, 24, 6, 1 },
-						{ 11, 962, 576, 53, 18, 2, 6 },
-						{ 11, 122, 696, 55, 17, 1, 7 },
-						{ 11, 734, 576, 56, 18, 1, 7 },
-						{ 11, 783, 102, 50, 22, 4, 6 },
+						{ 11, 2, 598, 53, 18, 2, 6 },
+						{ 11, 243, 698, 55, 17, 1, 7 },
+						{ 11, 754, 577, 56, 18, 1, 7 },
+						{ 11, 875, 102, 50, 22, 4, 6 },
 						{ 10, 599, 424, 34, 29, 12, 5 },
 						{ 10, 72, 298, 33, 30, 12, 5 },
 						{ 10, 451, 424, 35, 29, 11, 5 },
@@ -9436,36 +9436,36 @@ return {
 				run = {
 					fps = 12,
 					frames = {
-						{ 11, 446, 696, 49, 17, 4, 7 },
-						{ 11, 608, 471, 52, 19, 3, 6 },
+						{ 11, 567, 698, 49, 17, 4, 7 },
+						{ 11, 642, 471, 52, 19, 3, 6 },
 						{ 11, 226, 268, 51, 21, 3, 6 },
 						{ 10, 962, 266, 33, 30, 12, 5 },
 						{ 10, 2, 298, 33, 30, 12, 5 },
 						{ 10, 240, 517, 36, 28, 11, 5 },
 						{ 11, 534, 268, 44, 21, 7, 6 },
-						{ 11, 650, 696, 48, 17, 5, 6 },
-						{ 11, 909, 360, 52, 20, 3, 4 },
-						{ 11, 887, 102, 49, 22, 4, 2 },
+						{ 11, 771, 698, 48, 17, 5, 6 },
+						{ 11, 2, 383, 52, 20, 3, 4 },
+						{ 11, 2, 126, 49, 22, 4, 2 },
 						{ 10, 472, 748, 44, 25, 7, 0 },
 						{ 10, 610, 748, 43, 25, 7, 0 },
 						{ 11, 279, 268, 51, 21, 3, 4 },
-						{ 11, 115, 772, 53, 16, 2, 8 },
-						{ 11, 616, 576, 57, 18, 0, 7 },
-						{ 11, 677, 102, 51, 22, 3, 6 },
+						{ 11, 115, 774, 53, 16, 2, 8 },
+						{ 11, 636, 577, 57, 18, 0, 7 },
+						{ 11, 769, 102, 51, 22, 3, 6 },
 						{ 10, 414, 424, 35, 29, 11, 5 },
 						{ 10, 37, 298, 33, 30, 12, 5 },
 						{ 10, 231, 577, 39, 27, 9, 5 },
-						{ 11, 305, 383, 44, 20, 7, 6 },
-						{ 11, 497, 696, 49, 17, 4, 7 },
-						{ 11, 963, 360, 52, 20, 3, 4 },
-						{ 11, 53, 126, 48, 22, 5, 2 },
+						{ 11, 413, 383, 44, 20, 7, 6 },
+						{ 11, 618, 698, 49, 17, 4, 7 },
+						{ 11, 56, 383, 52, 20, 3, 4 },
+						{ 11, 155, 126, 48, 22, 5, 2 },
 						{ 10, 2, 829, 46, 24, 6, 1 },
 						{ 10, 655, 748, 43, 25, 7, 0 },
 						{ 10, 50, 829, 46, 24, 6, 1 },
-						{ 11, 962, 576, 53, 18, 2, 6 },
-						{ 11, 122, 696, 55, 17, 1, 7 },
-						{ 11, 734, 576, 56, 18, 1, 7 },
-						{ 11, 783, 102, 50, 22, 4, 6 },
+						{ 11, 2, 598, 53, 18, 2, 6 },
+						{ 11, 243, 698, 55, 17, 1, 7 },
+						{ 11, 754, 577, 56, 18, 1, 7 },
+						{ 11, 875, 102, 50, 22, 4, 6 },
 						{ 10, 599, 424, 34, 29, 12, 5 },
 						{ 10, 72, 298, 33, 30, 12, 5 },
 						{ 10, 451, 424, 35, 29, 11, 5 },
@@ -9476,36 +9476,36 @@ return {
 				atk = {
 					fps = 24,
 					frames = {
-						{ 11, 446, 696, 49, 17, 4, 7 },
-						{ 11, 608, 471, 52, 19, 3, 6 },
+						{ 11, 567, 698, 49, 17, 4, 7 },
+						{ 11, 642, 471, 52, 19, 3, 6 },
 						{ 11, 226, 268, 51, 21, 3, 6 },
 						{ 10, 962, 266, 33, 30, 12, 5 },
 						{ 10, 2, 298, 33, 30, 12, 5 },
 						{ 10, 240, 517, 36, 28, 11, 5 },
 						{ 11, 534, 268, 44, 21, 7, 6 },
-						{ 11, 650, 696, 48, 17, 5, 6 },
-						{ 11, 909, 360, 52, 20, 3, 4 },
-						{ 11, 887, 102, 49, 22, 4, 2 },
+						{ 11, 771, 698, 48, 17, 5, 6 },
+						{ 11, 2, 383, 52, 20, 3, 4 },
+						{ 11, 2, 126, 49, 22, 4, 2 },
 						{ 10, 472, 748, 44, 25, 7, 0 },
 						{ 10, 610, 748, 43, 25, 7, 0 },
 						{ 11, 279, 268, 51, 21, 3, 4 },
-						{ 11, 115, 772, 53, 16, 2, 8 },
-						{ 11, 616, 576, 57, 18, 0, 7 },
-						{ 11, 677, 102, 51, 22, 3, 6 },
+						{ 11, 115, 774, 53, 16, 2, 8 },
+						{ 11, 636, 577, 57, 18, 0, 7 },
+						{ 11, 769, 102, 51, 22, 3, 6 },
 						{ 10, 414, 424, 35, 29, 11, 5 },
 						{ 10, 37, 298, 33, 30, 12, 5 },
 						{ 10, 231, 577, 39, 27, 9, 5 },
-						{ 11, 305, 383, 44, 20, 7, 6 },
-						{ 11, 497, 696, 49, 17, 4, 7 },
-						{ 11, 963, 360, 52, 20, 3, 4 },
-						{ 11, 53, 126, 48, 22, 5, 2 },
+						{ 11, 413, 383, 44, 20, 7, 6 },
+						{ 11, 618, 698, 49, 17, 4, 7 },
+						{ 11, 56, 383, 52, 20, 3, 4 },
+						{ 11, 155, 126, 48, 22, 5, 2 },
 						{ 10, 2, 829, 46, 24, 6, 1 },
 						{ 10, 655, 748, 43, 25, 7, 0 },
 						{ 10, 50, 829, 46, 24, 6, 1 },
-						{ 11, 962, 576, 53, 18, 2, 6 },
-						{ 11, 122, 696, 55, 17, 1, 7 },
-						{ 11, 734, 576, 56, 18, 1, 7 },
-						{ 11, 783, 102, 50, 22, 4, 6 },
+						{ 11, 2, 598, 53, 18, 2, 6 },
+						{ 11, 243, 698, 55, 17, 1, 7 },
+						{ 11, 754, 577, 56, 18, 1, 7 },
+						{ 11, 875, 102, 50, 22, 4, 6 },
 						{ 10, 599, 424, 34, 29, 12, 5 },
 						{ 10, 72, 298, 33, 30, 12, 5 },
 						{ 10, 451, 424, 35, 29, 11, 5 },
@@ -9629,7 +9629,7 @@ return {
 					ox = 6,
 					oy = 7,
 					frames = {
-						{ 11, 875, 825, 12, 14, 0, 0 },
+						{ 11, 918, 827, 12, 14, 0, 0 },
 					},
 				},
 			},
@@ -9687,15 +9687,15 @@ return {
 					ox = 13,
 					oy = 40,
 					frames = {
-						{ 11, 215, 997, 13, 6, 7, 34 },
-						{ 11, 926, 914, 17, 10, 5, 30 },
-						{ 11, 441, 825, 19, 14, 4, 26 },
-						{ 11, 688, 856, 21, 13, 3, 27 },
+						{ 11, 215, 999, 13, 6, 7, 34 },
+						{ 11, 949, 916, 17, 10, 5, 30 },
+						{ 11, 524, 827, 19, 14, 4, 26 },
+						{ 11, 688, 858, 21, 13, 3, 27 },
 						{ 9, 324, 494, 23, 36, 2, 4 },
 						{ 9, 252, 300, 21, 38, 3, 2 },
 						{ 9, 820, 379, 17, 37, 5, 3 },
 						{ 9, 574, 494, 13, 36, 7, 4 },
-						{ 11, 684, 198, 11, 22, 8, 4 },
+						{ 11, 814, 198, 11, 22, 8, 4 },
 					},
 				},
 			},
@@ -9710,40 +9710,40 @@ return {
 				idle = {
 					fps = 6,
 					frames = {
-						{ 11, 195, 449, 22, 20, 5, 3 },
-						{ 11, 195, 449, 22, 20, 5, 3 },
-						{ 11, 146, 555, 22, 19, 5, 4 },
-						{ 11, 146, 555, 22, 19, 5, 4 },
-						{ 11, 195, 449, 22, 20, 5, 3 },
-						{ 11, 219, 449, 22, 20, 5, 3 },
-						{ 11, 146, 555, 22, 19, 5, 4 },
-						{ 11, 146, 555, 22, 19, 5, 4 },
+						{ 11, 320, 449, 22, 20, 5, 3 },
+						{ 11, 320, 449, 22, 20, 5, 3 },
+						{ 11, 170, 556, 22, 19, 5, 4 },
+						{ 11, 170, 556, 22, 19, 5, 4 },
+						{ 11, 320, 449, 22, 20, 5, 3 },
+						{ 11, 344, 449, 22, 20, 5, 3 },
+						{ 11, 170, 556, 22, 19, 5, 4 },
+						{ 11, 170, 556, 22, 19, 5, 4 },
 					},
 				},
 				run = {
 					fps = 9,
 					frames = {
-						{ 11, 243, 449, 22, 20, 5, 3 },
-						{ 11, 170, 555, 22, 19, 5, 4 },
-						{ 11, 195, 449, 22, 20, 5, 3 },
-						{ 11, 267, 449, 22, 20, 5, 3 },
-						{ 11, 194, 555, 22, 19, 5, 4 },
-						{ 11, 195, 449, 22, 20, 5, 3 },
+						{ 11, 368, 449, 22, 20, 5, 3 },
+						{ 11, 194, 556, 22, 19, 5, 4 },
+						{ 11, 320, 449, 22, 20, 5, 3 },
+						{ 11, 392, 449, 22, 20, 5, 3 },
+						{ 11, 218, 556, 22, 19, 5, 4 },
+						{ 11, 320, 449, 22, 20, 5, 3 },
 					},
 				},
 				atk = {
 					fps = 12,
 					frames = {
-						{ 11, 195, 449, 22, 20, 5, 3 },
-						{ 11, 291, 449, 22, 20, 5, 3 },
-						{ 11, 218, 555, 22, 19, 4, 4 },
-						{ 11, 242, 555, 22, 19, 4, 4 },
-						{ 11, 315, 449, 22, 20, 6, 3 },
-						{ 11, 763, 427, 24, 20, 9, 3 },
-						{ 11, 950, 405, 28, 20, 9, 3 },
-						{ 11, 888, 405, 29, 20, 8, 3 },
-						{ 11, 146, 555, 22, 19, 6, 4 },
-						{ 11, 195, 449, 22, 20, 5, 3 },
+						{ 11, 320, 449, 22, 20, 5, 3 },
+						{ 11, 416, 449, 22, 20, 5, 3 },
+						{ 11, 242, 556, 22, 19, 4, 4 },
+						{ 11, 266, 556, 22, 19, 4, 4 },
+						{ 11, 440, 449, 22, 20, 6, 3 },
+						{ 11, 883, 427, 24, 20, 9, 3 },
+						{ 11, 64, 427, 28, 20, 9, 3 },
+						{ 11, 2, 427, 29, 20, 8, 3 },
+						{ 11, 170, 556, 22, 19, 6, 4 },
+						{ 11, 320, 449, 22, 20, 5, 3 },
 					},
 				},
 			},
@@ -9807,38 +9807,38 @@ return {
 				idle = {
 					fps = 6,
 					frames = {
-						{ 11, 789, 427, 24, 20, 8, 9 },
-						{ 11, 815, 427, 24, 20, 8, 9 },
-						{ 11, 904, 534, 24, 19, 8, 10 },
-						{ 11, 904, 534, 24, 19, 8, 10 },
-						{ 11, 789, 427, 24, 20, 8, 9 },
-						{ 11, 841, 427, 24, 20, 8, 9 },
-						{ 11, 904, 534, 24, 19, 8, 10 },
-						{ 11, 904, 534, 24, 19, 8, 10 },
+						{ 11, 909, 427, 24, 20, 8, 9 },
+						{ 11, 935, 427, 24, 20, 8, 9 },
+						{ 11, 932, 535, 24, 19, 8, 10 },
+						{ 11, 932, 535, 24, 19, 8, 10 },
+						{ 11, 909, 427, 24, 20, 8, 9 },
+						{ 11, 961, 427, 24, 20, 8, 9 },
+						{ 11, 932, 535, 24, 19, 8, 10 },
+						{ 11, 932, 535, 24, 19, 8, 10 },
 					},
 				},
 				run = {
 					fps = 12,
 					frames = {
-						{ 11, 904, 534, 24, 19, 8, 10 },
-						{ 11, 789, 427, 24, 20, 8, 8 },
-						{ 11, 815, 427, 24, 20, 8, 6 },
-						{ 11, 815, 427, 24, 20, 8, 6 },
-						{ 11, 789, 427, 24, 20, 8, 8 },
-						{ 11, 904, 534, 24, 19, 8, 10 },
+						{ 11, 932, 535, 24, 19, 8, 10 },
+						{ 11, 909, 427, 24, 20, 8, 8 },
+						{ 11, 935, 427, 24, 20, 8, 6 },
+						{ 11, 935, 427, 24, 20, 8, 6 },
+						{ 11, 909, 427, 24, 20, 8, 8 },
+						{ 11, 932, 535, 24, 19, 8, 10 },
 					},
 				},
 				atk = {
 					fps = 12,
 					frames = {
-						{ 11, 789, 427, 24, 20, 8, 9 },
-						{ 11, 815, 427, 24, 20, 7, 9 },
-						{ 11, 151, 198, 26, 22, 8, 7 },
-						{ 11, 179, 198, 26, 22, 6, 7 },
+						{ 11, 909, 427, 24, 20, 8, 9 },
+						{ 11, 935, 427, 24, 20, 7, 9 },
+						{ 11, 244, 198, 26, 22, 8, 7 },
+						{ 11, 272, 198, 26, 22, 6, 7 },
 						{ 10, 126, 907, 28, 24, 7, 5 },
 						{ 10, 156, 907, 28, 24, 5, 5 },
 						{ 10, 690, 692, 30, 26, 6, 3 },
-						{ 11, 290, 555, 21, 19, 9, 9 },
+						{ 11, 314, 556, 21, 19, 9, 9 },
 						{ 10, 715, 775, 27, 25, 6, 6 },
 						{ 10, 558, 692, 31, 26, 4, 4 },
 						{ 10, 308, 606, 31, 27, 4, 5 },
@@ -9857,39 +9857,39 @@ return {
 				idle = {
 					fps = 6,
 					frames = {
-						{ 11, 993, 617, 28, 18, 5, 6 },
-						{ 11, 2, 637, 28, 18, 5, 6 },
-						{ 11, 32, 637, 28, 18, 5, 6 },
-						{ 11, 62, 637, 28, 18, 5, 6 },
-						{ 11, 993, 617, 28, 18, 5, 6 },
-						{ 11, 92, 637, 28, 18, 5, 6 },
-						{ 11, 122, 637, 28, 18, 5, 6 },
-						{ 11, 152, 637, 28, 18, 5, 6 },
+						{ 11, 62, 638, 28, 18, 5, 6 },
+						{ 11, 92, 638, 28, 18, 5, 6 },
+						{ 11, 122, 638, 28, 18, 5, 6 },
+						{ 11, 152, 638, 28, 18, 5, 6 },
+						{ 11, 62, 638, 28, 18, 5, 6 },
+						{ 11, 182, 638, 28, 18, 5, 6 },
+						{ 11, 212, 638, 28, 18, 5, 6 },
+						{ 11, 242, 638, 28, 18, 5, 6 },
 					},
 				},
 				run = {
 					fps = 12,
 					frames = {
-						{ 11, 62, 734, 28, 17, 5, 7 },
-						{ 11, 182, 637, 28, 18, 5, 5 },
-						{ 11, 92, 734, 28, 17, 5, 3 },
-						{ 11, 122, 734, 28, 17, 5, 3 },
-						{ 11, 32, 637, 28, 18, 5, 5 },
-						{ 11, 152, 734, 28, 17, 5, 7 },
+						{ 11, 190, 736, 28, 17, 5, 7 },
+						{ 11, 272, 638, 28, 18, 5, 5 },
+						{ 11, 220, 736, 28, 17, 5, 3 },
+						{ 11, 250, 736, 28, 17, 5, 3 },
+						{ 11, 122, 638, 28, 18, 5, 5 },
+						{ 11, 280, 736, 28, 17, 5, 7 },
 					},
 				},
 				atk = {
 					fps = 14,
 					frames = {
-						{ 11, 993, 617, 28, 18, 5, 6 },
-						{ 11, 212, 637, 28, 18, 5, 6 },
-						{ 11, 242, 637, 28, 18, 3, 6 },
-						{ 11, 535, 513, 28, 19, 3, 5 },
-						{ 11, 919, 715, 31, 17, 9, 7 },
-						{ 11, 272, 637, 28, 18, 9, 6 },
-						{ 11, 32, 637, 28, 18, 7, 6 },
-						{ 11, 993, 617, 28, 18, 6, 6 },
-						{ 11, 993, 617, 28, 18, 5, 6 },
+						{ 11, 62, 638, 28, 18, 5, 6 },
+						{ 11, 302, 638, 28, 18, 5, 6 },
+						{ 11, 332, 638, 28, 18, 3, 6 },
+						{ 11, 569, 514, 28, 19, 3, 5 },
+						{ 11, 35, 736, 31, 17, 9, 7 },
+						{ 11, 362, 638, 28, 18, 9, 6 },
+						{ 11, 122, 638, 28, 18, 7, 6 },
+						{ 11, 62, 638, 28, 18, 6, 6 },
+						{ 11, 62, 638, 28, 18, 5, 6 },
 					},
 				},
 			},
@@ -9904,40 +9904,40 @@ return {
 				idle = {
 					fps = 6,
 					frames = {
-						{ 11, 263, 174, 34, 22, 6, 5 },
-						{ 11, 299, 174, 34, 22, 6, 5 },
+						{ 11, 341, 174, 34, 22, 6, 5 },
+						{ 11, 377, 174, 34, 22, 6, 5 },
 						{ 11, 477, 291, 34, 21, 6, 6 },
 						{ 11, 513, 291, 34, 21, 6, 6 },
-						{ 11, 263, 174, 34, 22, 6, 5 },
-						{ 11, 335, 174, 34, 22, 6, 5 },
-						{ 11, 371, 174, 34, 22, 6, 5 },
-						{ 11, 407, 174, 34, 22, 6, 5 },
+						{ 11, 341, 174, 34, 22, 6, 5 },
+						{ 11, 413, 174, 34, 22, 6, 5 },
+						{ 11, 449, 174, 34, 22, 6, 5 },
+						{ 11, 485, 174, 34, 22, 6, 5 },
 					},
 				},
 				run = {
 					fps = 12,
 					frames = {
-						{ 11, 587, 174, 33, 22, 7, 5 },
+						{ 11, 665, 174, 33, 22, 7, 5 },
 						{ 11, 549, 291, 34, 21, 6, 6 },
-						{ 11, 2, 174, 36, 22, 4, 5 },
-						{ 11, 40, 174, 36, 22, 4, 5 },
+						{ 11, 80, 174, 36, 22, 4, 5 },
+						{ 11, 118, 174, 36, 22, 4, 5 },
 						{ 11, 585, 291, 34, 21, 6, 6 },
-						{ 11, 622, 174, 33, 22, 7, 5 },
+						{ 11, 700, 174, 33, 22, 7, 5 },
 					},
 				},
 				atk = {
 					fps = 14,
 					frames = {
-						{ 11, 263, 174, 34, 22, 6, 5 },
-						{ 11, 443, 174, 34, 22, 5, 5 },
+						{ 11, 341, 174, 34, 22, 6, 5 },
+						{ 11, 521, 174, 34, 22, 5, 5 },
 						{ 11, 621, 291, 34, 21, 4, 6 },
 						{ 11, 657, 291, 34, 21, 4, 6 },
-						{ 11, 78, 174, 36, 22, 6, 5 },
+						{ 11, 156, 174, 36, 22, 6, 5 },
 						{ 11, 86, 27, 40, 23, 11, 4 },
 						{ 11, 128, 27, 39, 23, 13, 4 },
 						{ 11, 693, 291, 34, 21, 12, 6 },
-						{ 11, 657, 174, 33, 22, 10, 5 },
-						{ 11, 263, 174, 34, 22, 7, 5 },
+						{ 11, 735, 174, 33, 22, 10, 5 },
+						{ 11, 341, 174, 34, 22, 7, 5 },
 					},
 				},
 			},
@@ -10000,44 +10000,44 @@ return {
 				idle = {
 					fps = 6,
 					frames = {
-						{ 11, 595, 492, 36, 19, 5, 9 },
-						{ 11, 633, 492, 36, 19, 5, 9 },
-						{ 11, 671, 492, 36, 19, 5, 9 },
-						{ 11, 709, 492, 36, 19, 5, 9 },
-						{ 11, 747, 492, 36, 19, 5, 9 },
-						{ 11, 785, 492, 36, 19, 5, 9 },
-						{ 11, 633, 492, 36, 19, 5, 9 },
-						{ 11, 595, 492, 36, 19, 5, 9 },
+						{ 11, 640, 493, 36, 19, 5, 9 },
+						{ 11, 678, 493, 36, 19, 5, 9 },
+						{ 11, 716, 493, 36, 19, 5, 9 },
+						{ 11, 754, 493, 36, 19, 5, 9 },
+						{ 11, 792, 493, 36, 19, 5, 9 },
+						{ 11, 830, 493, 36, 19, 5, 9 },
+						{ 11, 678, 493, 36, 19, 5, 9 },
+						{ 11, 640, 493, 36, 19, 5, 9 },
 					},
 				},
 				run = {
 					fps = 6,
 					frames = {
-						{ 11, 595, 492, 36, 19, 5, 9 },
-						{ 11, 633, 492, 36, 19, 5, 9 },
-						{ 11, 671, 492, 36, 19, 5, 9 },
-						{ 11, 709, 492, 36, 19, 5, 9 },
-						{ 11, 747, 492, 36, 19, 5, 9 },
-						{ 11, 785, 492, 36, 19, 5, 9 },
-						{ 11, 633, 492, 36, 19, 5, 9 },
-						{ 11, 595, 492, 36, 19, 5, 9 },
+						{ 11, 640, 493, 36, 19, 5, 9 },
+						{ 11, 678, 493, 36, 19, 5, 9 },
+						{ 11, 716, 493, 36, 19, 5, 9 },
+						{ 11, 754, 493, 36, 19, 5, 9 },
+						{ 11, 792, 493, 36, 19, 5, 9 },
+						{ 11, 830, 493, 36, 19, 5, 9 },
+						{ 11, 678, 493, 36, 19, 5, 9 },
+						{ 11, 640, 493, 36, 19, 5, 9 },
 					},
 				},
 				atk = {
 					fps = 14,
 					frames = {
-						{ 11, 595, 492, 36, 19, 5, 9 },
-						{ 11, 122, 715, 36, 17, 5, 11 },
-						{ 11, 2, 825, 36, 14, 5, 14 },
-						{ 11, 497, 914, 36, 10, 5, 18 },
-						{ 11, 175, 938, 36, 9, 5, 19 },
-						{ 11, 563, 900, 36, 11, 6, 17 },
-						{ 11, 2, 997, 36, 6, 4, 22 },
+						{ 11, 640, 493, 36, 19, 5, 9 },
+						{ 11, 246, 717, 36, 17, 5, 11 },
+						{ 11, 43, 827, 36, 14, 5, 14 },
+						{ 11, 520, 916, 36, 10, 5, 18 },
+						{ 11, 175, 940, 36, 9, 5, 19 },
+						{ 11, 563, 902, 36, 11, 6, 17 },
+						{ 11, 2, 999, 36, 6, 4, 22 },
 						{ 11, 885, 27, 36, 23, 6, 5 },
 						{ 11, 88, 291, 39, 21, 7, 7 },
-						{ 11, 310, 492, 40, 19, 7, 9 },
-						{ 11, 823, 492, 36, 19, 6, 9 },
-						{ 11, 595, 492, 36, 19, 5, 9 },
+						{ 11, 355, 493, 40, 19, 7, 9 },
+						{ 11, 868, 493, 36, 19, 6, 9 },
+						{ 11, 640, 493, 36, 19, 5, 9 },
 					},
 				},
 			},
@@ -10114,8 +10114,8 @@ return {
 					fps = 8,
 					frames = {
 						{ 11, 830, 291, 31, 21, 8, 13 },
-						{ 11, 692, 174, 31, 22, 8, 12 },
-						{ 11, 725, 174, 31, 22, 8, 12 },
+						{ 11, 770, 174, 31, 22, 8, 12 },
+						{ 11, 803, 174, 31, 22, 8, 12 },
 						{ 11, 863, 291, 31, 21, 8, 13 },
 						{ 11, 98, 314, 30, 21, 8, 13 },
 						{ 11, 928, 291, 30, 21, 8, 13 },
@@ -10147,38 +10147,38 @@ return {
 				idle = {
 					fps = 6,
 					frames = {
-						{ 11, 966, 637, 24, 18, 3, 7 },
-						{ 11, 992, 637, 24, 18, 3, 7 },
-						{ 11, 664, 734, 24, 17, 3, 8 },
-						{ 11, 690, 734, 24, 17, 3, 8 },
-						{ 11, 966, 637, 24, 18, 3, 7 },
-						{ 11, 2, 657, 24, 18, 3, 7 },
-						{ 11, 716, 734, 24, 17, 3, 8 },
-						{ 11, 716, 734, 24, 17, 3, 8 },
+						{ 11, 54, 658, 24, 18, 3, 7 },
+						{ 11, 80, 658, 24, 18, 3, 7 },
+						{ 11, 792, 736, 24, 17, 3, 8 },
+						{ 11, 818, 736, 24, 17, 3, 8 },
+						{ 11, 54, 658, 24, 18, 3, 7 },
+						{ 11, 106, 658, 24, 18, 3, 7 },
+						{ 11, 844, 736, 24, 17, 3, 8 },
+						{ 11, 844, 736, 24, 17, 3, 8 },
 					},
 				},
 				run = {
 					fps = 12,
 					frames = {
-						{ 11, 716, 734, 24, 17, 3, 8 },
-						{ 11, 887, 637, 25, 18, 2, 5 },
-						{ 11, 616, 534, 25, 19, 2, 2 },
-						{ 11, 643, 534, 25, 19, 2, 2 },
-						{ 11, 887, 637, 25, 18, 2, 5 },
-						{ 11, 182, 734, 28, 17, 1, 8 },
+						{ 11, 844, 736, 24, 17, 3, 8 },
+						{ 11, 977, 638, 25, 18, 2, 5 },
+						{ 11, 644, 535, 25, 19, 2, 2 },
+						{ 11, 671, 535, 25, 19, 2, 2 },
+						{ 11, 977, 638, 25, 18, 2, 5 },
+						{ 11, 310, 736, 28, 17, 1, 8 },
 					},
 				},
 				atk = {
 					fps = 12,
 					frames = {
-						{ 11, 966, 637, 24, 18, 3, 7 },
-						{ 11, 664, 734, 24, 17, 3, 8 },
-						{ 11, 282, 427, 26, 20, 2, 5 },
-						{ 11, 310, 427, 26, 20, 2, 5 },
-						{ 11, 637, 734, 25, 17, 4, 8 },
-						{ 11, 637, 734, 25, 17, 4, 8 },
-						{ 11, 966, 637, 24, 18, 3, 7 },
-						{ 11, 966, 637, 24, 18, 3, 7 },
+						{ 11, 54, 658, 24, 18, 3, 7 },
+						{ 11, 792, 736, 24, 17, 3, 8 },
+						{ 11, 402, 427, 26, 20, 2, 5 },
+						{ 11, 430, 427, 26, 20, 2, 5 },
+						{ 11, 765, 736, 25, 17, 4, 8 },
+						{ 11, 765, 736, 25, 17, 4, 8 },
+						{ 11, 54, 658, 24, 18, 3, 7 },
+						{ 11, 54, 658, 24, 18, 3, 7 },
 					},
 				},
 				shot = {
@@ -10188,8 +10188,8 @@ return {
 					ox = 5,
 					oy = 3,
 					frames = {
-						{ 11, 914, 997, 7, 3, 3, 2 },
-						{ 11, 903, 997, 9, 3, 2, 2 },
+						{ 11, 914, 999, 7, 3, 3, 2 },
+						{ 11, 903, 999, 9, 3, 2, 2 },
 					},
 				},
 			},
@@ -10204,39 +10204,39 @@ return {
 				idle = {
 					fps = 6,
 					frames = {
-						{ 11, 69, 405, 30, 20, 3, 6 },
-						{ 11, 101, 405, 30, 20, 3, 6 },
-						{ 11, 35, 513, 30, 19, 3, 7 },
-						{ 11, 67, 513, 30, 19, 3, 7 },
-						{ 11, 69, 405, 30, 20, 3, 6 },
-						{ 11, 133, 405, 30, 20, 3, 6 },
-						{ 11, 67, 513, 30, 19, 3, 7 },
-						{ 11, 67, 513, 30, 19, 3, 7 },
+						{ 11, 178, 405, 30, 20, 3, 6 },
+						{ 11, 210, 405, 30, 20, 3, 6 },
+						{ 11, 69, 514, 30, 19, 3, 7 },
+						{ 11, 101, 514, 30, 19, 3, 7 },
+						{ 11, 178, 405, 30, 20, 3, 6 },
+						{ 11, 242, 405, 30, 20, 3, 6 },
+						{ 11, 101, 514, 30, 19, 3, 7 },
+						{ 11, 101, 514, 30, 19, 3, 7 },
 					},
 				},
 				run = {
 					fps = 12,
 					frames = {
-						{ 11, 165, 405, 30, 20, 4, 6 },
-						{ 11, 99, 513, 30, 19, 4, 7 },
-						{ 11, 101, 405, 30, 20, 3, 6 },
-						{ 11, 197, 405, 30, 20, 2, 6 },
-						{ 11, 131, 513, 30, 19, 3, 7 },
-						{ 11, 229, 405, 30, 20, 3, 6 },
+						{ 11, 274, 405, 30, 20, 4, 6 },
+						{ 11, 133, 514, 30, 19, 4, 7 },
+						{ 11, 210, 405, 30, 20, 3, 6 },
+						{ 11, 306, 405, 30, 20, 2, 6 },
+						{ 11, 165, 514, 30, 19, 3, 7 },
+						{ 11, 338, 405, 30, 20, 3, 6 },
 					},
 				},
 				atk = {
 					fps = 12,
 					frames = {
-						{ 11, 69, 405, 30, 20, 3, 6 },
-						{ 11, 163, 513, 30, 19, 2, 7 },
-						{ 11, 261, 405, 30, 20, 1, 6 },
-						{ 11, 293, 405, 30, 20, 1, 6 },
-						{ 11, 325, 405, 30, 20, 6, 6 },
-						{ 11, 435, 492, 39, 19, 9, 7 },
-						{ 11, 476, 492, 39, 19, 9, 7 },
-						{ 11, 69, 405, 30, 20, 6, 6 },
-						{ 11, 69, 405, 30, 20, 3, 6 },
+						{ 11, 178, 405, 30, 20, 3, 6 },
+						{ 11, 197, 514, 30, 19, 2, 7 },
+						{ 11, 370, 405, 30, 20, 1, 6 },
+						{ 11, 402, 405, 30, 20, 1, 6 },
+						{ 11, 434, 405, 30, 20, 6, 6 },
+						{ 11, 480, 493, 39, 19, 9, 7 },
+						{ 11, 521, 493, 39, 19, 9, 7 },
+						{ 11, 178, 405, 30, 20, 6, 6 },
+						{ 11, 178, 405, 30, 20, 3, 6 },
 					},
 				},
 			},
@@ -10293,15 +10293,15 @@ return {
 					ox = 13,
 					oy = 20,
 					frames = {
-						{ 11, 992, 427, 23, 20, 2, 8 },
-						{ 11, 375, 555, 18, 19, 6, 11 },
-						{ 11, 572, 808, 13, 15, 6, 13 },
-						{ 11, 750, 969, 9, 8, 9, 16 },
+						{ 11, 102, 449, 23, 20, 2, 8 },
+						{ 11, 399, 556, 18, 19, 6, 11 },
+						{ 11, 611, 810, 13, 15, 6, 13 },
+						{ 11, 750, 971, 9, 8, 9, 16 },
 						{ 10, 456, 802, 19, 25, 4, 5 },
 						{ 10, 802, 907, 17, 24, 5, 5 },
-						{ 11, 306, 576, 13, 19, 7, 6 },
-						{ 11, 401, 753, 11, 17, 8, 2 },
-						{ 11, 332, 914, 5, 11, 11, 1 },
+						{ 11, 326, 577, 13, 19, 7, 6 },
+						{ 11, 401, 755, 11, 17, 8, 2 },
+						{ 11, 355, 916, 5, 11, 11, 1 },
 					},
 				},
 			},
@@ -10361,15 +10361,15 @@ return {
 					ox = 13,
 					oy = 30,
 					frames = {
-						{ 11, 928, 997, 17, 2, 4, 28 },
-						{ 11, 849, 997, 18, 4, 4, 26 },
-						{ 11, 485, 938, 18, 9, 4, 21 },
-						{ 11, 348, 808, 20, 15, 2, 15 },
+						{ 11, 928, 999, 17, 2, 4, 28 },
+						{ 11, 849, 999, 18, 4, 4, 26 },
+						{ 11, 485, 940, 18, 9, 4, 21 },
+						{ 11, 408, 810, 20, 15, 2, 15 },
 						{ 10, 191, 802, 23, 25, 2, 5 },
 						{ 10, 437, 720, 22, 26, 2, 4 },
-						{ 11, 266, 555, 22, 19, 2, 11 },
-						{ 11, 22, 900, 18, 12, 4, 18 },
-						{ 11, 802, 997, 17, 5, 4, 25 },
+						{ 11, 290, 556, 22, 19, 2, 11 },
+						{ 11, 22, 902, 18, 12, 4, 18 },
+						{ 11, 802, 999, 17, 5, 4, 25 },
 					},
 				},
 			},
@@ -10386,22 +10386,22 @@ return {
 					frames = {
 						{ 11, 162, 314, 30, 21, 8, 12 },
 						{ 11, 194, 314, 30, 21, 8, 12 },
-						{ 11, 357, 405, 30, 20, 8, 13 },
-						{ 11, 389, 405, 30, 20, 8, 13 },
+						{ 11, 466, 405, 30, 20, 8, 13 },
+						{ 11, 498, 405, 30, 20, 8, 13 },
 						{ 11, 162, 314, 30, 21, 8, 12 },
 						{ 11, 226, 314, 30, 21, 8, 12 },
-						{ 11, 357, 405, 30, 20, 8, 13 },
-						{ 11, 357, 405, 30, 20, 8, 13 },
+						{ 11, 466, 405, 30, 20, 8, 13 },
+						{ 11, 466, 405, 30, 20, 8, 13 },
 					},
 				},
 				run = {
 					fps = 12,
 					frames = {
 						{ 11, 258, 314, 30, 21, 8, 12 },
-						{ 11, 421, 405, 30, 20, 8, 13 },
+						{ 11, 530, 405, 30, 20, 8, 13 },
 						{ 11, 290, 314, 30, 21, 8, 12 },
 						{ 11, 322, 314, 30, 21, 8, 12 },
-						{ 11, 453, 405, 30, 20, 8, 13 },
+						{ 11, 562, 405, 30, 20, 8, 13 },
 						{ 11, 354, 314, 30, 21, 8, 12 },
 					},
 				},
@@ -10409,7 +10409,7 @@ return {
 					fps = 12,
 					frames = {
 						{ 11, 162, 314, 30, 21, 8, 12 },
-						{ 11, 357, 405, 30, 20, 8, 13 },
+						{ 11, 466, 405, 30, 20, 8, 13 },
 						{ 11, 763, 291, 32, 21, 7, 12 },
 						{ 10, 411, 775, 34, 25, 6, 8 },
 						{ 10, 334, 424, 38, 29, 4, 4 },
@@ -10477,8 +10477,8 @@ return {
 					frames = {
 						{ 10, 940, 775, 25, 25, 3, 3 },
 						{ 10, 967, 775, 25, 25, 3, 3 },
-						{ 11, 313, 555, 19, 19, 6, 6 },
-						{ 11, 576, 938, 9, 9, 11, 11 },
+						{ 11, 337, 556, 19, 19, 6, 6 },
+						{ 11, 576, 940, 9, 9, 11, 11 },
 						{ 10, 95, 635, 27, 27, 2, 2 },
 						{ 10, 283, 455, 29, 29, 1, 1 },
 						{ 10, 314, 455, 29, 29, 1, 1 },
@@ -10591,8 +10591,8 @@ return {
 						{ 10, 124, 635, 27, 27, 2, 2 },
 						{ 10, 153, 635, 27, 27, 2, 2 },
 						{ 11, 339, 77, 23, 23, 4, 4 },
-						{ 11, 382, 753, 17, 17, 7, 7 },
-						{ 11, 615, 337, 21, 21, 5, 5 },
+						{ 11, 382, 755, 17, 17, 7, 7 },
+						{ 11, 756, 337, 21, 21, 5, 5 },
 						{ 11, 364, 77, 23, 23, 4, 4 },
 						{ 10, 904, 692, 27, 26, 2, 3 },
 						{ 10, 469, 455, 28, 29, 1, 1 },
@@ -10657,39 +10657,39 @@ return {
 				idle = {
 					fps = 6,
 					frames = {
-						{ 11, 319, 513, 29, 19, 3, 4 },
-						{ 11, 350, 513, 29, 19, 3, 4 },
-						{ 11, 778, 617, 29, 18, 3, 5 },
-						{ 11, 809, 617, 29, 18, 3, 5 },
-						{ 11, 381, 513, 29, 19, 3, 4 },
-						{ 11, 412, 513, 29, 19, 3, 4 },
-						{ 11, 778, 617, 29, 18, 3, 5 },
-						{ 11, 778, 617, 29, 18, 3, 5 },
+						{ 11, 353, 514, 29, 19, 3, 4 },
+						{ 11, 384, 514, 29, 19, 3, 4 },
+						{ 11, 860, 618, 29, 18, 3, 5 },
+						{ 11, 891, 618, 29, 18, 3, 5 },
+						{ 11, 415, 514, 29, 19, 3, 4 },
+						{ 11, 446, 514, 29, 19, 3, 4 },
+						{ 11, 860, 618, 29, 18, 3, 5 },
+						{ 11, 860, 618, 29, 18, 3, 5 },
 					},
 				},
 				run = {
 					fps = 14,
 					frames = {
-						{ 11, 443, 513, 29, 19, 3, 4 },
-						{ 11, 840, 617, 29, 18, 3, 5 },
-						{ 11, 319, 513, 29, 19, 3, 4 },
-						{ 11, 474, 513, 29, 19, 3, 4 },
-						{ 11, 871, 617, 29, 18, 3, 5 },
-						{ 11, 319, 513, 29, 19, 3, 4 },
+						{ 11, 477, 514, 29, 19, 3, 4 },
+						{ 11, 922, 618, 29, 18, 3, 5 },
+						{ 11, 353, 514, 29, 19, 3, 4 },
+						{ 11, 508, 514, 29, 19, 3, 4 },
+						{ 11, 953, 618, 29, 18, 3, 5 },
+						{ 11, 353, 514, 29, 19, 3, 4 },
 					},
 				},
 				atk = {
 					fps = 12,
 					frames = {
-						{ 11, 319, 513, 29, 19, 3, 4 },
-						{ 11, 778, 617, 29, 18, 2, 5 },
-						{ 11, 809, 617, 29, 18, 1, 5 },
-						{ 11, 474, 513, 29, 19, 5, 2 },
-						{ 11, 861, 492, 33, 19, 9, 2 },
-						{ 11, 181, 617, 32, 18, 9, 5 },
-						{ 11, 319, 513, 29, 19, 7, 4 },
-						{ 11, 319, 513, 29, 19, 5, 4 },
-						{ 11, 319, 513, 29, 19, 3, 4 },
+						{ 11, 353, 514, 29, 19, 3, 4 },
+						{ 11, 860, 618, 29, 18, 2, 5 },
+						{ 11, 891, 618, 29, 18, 1, 5 },
+						{ 11, 508, 514, 29, 19, 5, 2 },
+						{ 11, 906, 493, 33, 19, 9, 2 },
+						{ 11, 263, 618, 32, 18, 9, 5 },
+						{ 11, 353, 514, 29, 19, 7, 4 },
+						{ 11, 353, 514, 29, 19, 5, 4 },
+						{ 11, 353, 514, 29, 19, 3, 4 },
 					},
 				},
 			},
@@ -11033,8 +11033,8 @@ return {
 					ox = 7,
 					oy = 4,
 					frames = {
-						{ 11, 821, 997, 12, 5, 1, 2 },
-						{ 11, 835, 997, 12, 5, 1, 2 },
+						{ 11, 821, 999, 12, 5, 1, 2 },
+						{ 11, 835, 999, 12, 5, 1, 2 },
 					},
 				},
 			},
@@ -11193,9 +11193,9 @@ return {
 						{ 8, 893, 809, 13, 47, 5, 1 },
 						{ 8, 839, 858, 13, 46, 5, 2 },
 						{ 9, 858, 714, 19, 34, 2, 14 },
-						{ 11, 362, 449, 19, 20, 2, 28 },
-						{ 11, 2, 449, 23, 20, 0, 28 },
-						{ 11, 334, 555, 19, 19, 2, 29 },
+						{ 11, 487, 449, 19, 20, 2, 28 },
+						{ 11, 127, 449, 23, 20, 0, 28 },
+						{ 11, 358, 556, 19, 19, 2, 29 },
 					},
 				},
 			},
@@ -11210,41 +11210,41 @@ return {
 				idle = {
 					fps = 5,
 					frames = {
-						{ 11, 918, 174, 29, 22, 8, 11 },
-						{ 11, 949, 174, 29, 22, 8, 11 },
+						{ 11, 2, 198, 29, 22, 8, 11 },
+						{ 11, 33, 198, 29, 22, 8, 11 },
 						{ 11, 595, 52, 29, 23, 8, 10 },
 						{ 11, 626, 52, 29, 23, 8, 10 },
-						{ 11, 918, 174, 29, 22, 8, 11 },
-						{ 11, 980, 174, 29, 22, 8, 11 },
+						{ 11, 2, 198, 29, 22, 8, 11 },
+						{ 11, 64, 198, 29, 22, 8, 11 },
 						{ 11, 608, 314, 29, 21, 8, 12 },
-						{ 11, 918, 174, 29, 22, 8, 11 },
+						{ 11, 2, 198, 29, 22, 8, 11 },
 					},
 				},
 				run = {
 					fps = 6,
 					frames = {
-						{ 11, 918, 174, 29, 22, 8, 11 },
-						{ 11, 949, 174, 29, 22, 8, 11 },
+						{ 11, 2, 198, 29, 22, 8, 11 },
+						{ 11, 33, 198, 29, 22, 8, 11 },
 						{ 11, 595, 52, 29, 23, 8, 10 },
 						{ 11, 626, 52, 29, 23, 8, 10 },
-						{ 11, 918, 174, 29, 22, 8, 11 },
-						{ 11, 980, 174, 29, 22, 8, 11 },
+						{ 11, 2, 198, 29, 22, 8, 11 },
+						{ 11, 64, 198, 29, 22, 8, 11 },
 						{ 11, 608, 314, 29, 21, 8, 12 },
-						{ 11, 918, 174, 29, 22, 8, 11 },
+						{ 11, 2, 198, 29, 22, 8, 11 },
 					},
 				},
 				atk = {
 					fps = 12,
 					frames = {
-						{ 11, 918, 174, 29, 22, 8, 11 },
+						{ 11, 2, 198, 29, 22, 8, 11 },
 						{ 11, 608, 314, 29, 21, 8, 12 },
-						{ 11, 919, 405, 29, 20, 8, 13 },
+						{ 11, 33, 427, 29, 20, 8, 13 },
 						{ 10, 848, 881, 29, 24, 8, 9 },
 						{ 10, 162, 517, 37, 28, 5, 5 },
 						{ 10, 640, 135, 43, 31, 2, 2 },
 						{ 10, 455, 135, 45, 31, 1, 2 },
 						{ 11, 608, 314, 29, 21, 8, 12 },
-						{ 11, 918, 174, 29, 22, 8, 11 },
+						{ 11, 2, 198, 29, 22, 8, 11 },
 					},
 				},
 			},
@@ -11259,40 +11259,40 @@ return {
 				idle = {
 					fps = 5,
 					frames = {
-						{ 11, 319, 198, 25, 22, 2, 9 },
+						{ 11, 412, 198, 25, 22, 2, 9 },
 						{ 11, 205, 77, 25, 23, 2, 8 },
 						{ 11, 232, 77, 25, 23, 2, 8 },
-						{ 11, 346, 198, 25, 22, 2, 9 },
-						{ 11, 373, 198, 25, 22, 2, 9 },
+						{ 11, 439, 198, 25, 22, 2, 9 },
+						{ 11, 466, 198, 25, 22, 2, 9 },
 						{ 11, 259, 77, 25, 23, 2, 8 },
 						{ 11, 286, 77, 25, 23, 2, 8 },
-						{ 11, 400, 198, 25, 22, 2, 9 },
+						{ 11, 493, 198, 25, 22, 2, 9 },
 					},
 				},
 				run = {
 					fps = 6,
 					frames = {
-						{ 11, 319, 198, 25, 22, 2, 9 },
+						{ 11, 412, 198, 25, 22, 2, 9 },
 						{ 11, 205, 77, 25, 23, 2, 8 },
 						{ 11, 232, 77, 25, 23, 2, 8 },
-						{ 11, 346, 198, 25, 22, 2, 9 },
-						{ 11, 373, 198, 25, 22, 2, 9 },
+						{ 11, 439, 198, 25, 22, 2, 9 },
+						{ 11, 466, 198, 25, 22, 2, 9 },
 						{ 11, 259, 77, 25, 23, 2, 8 },
 						{ 11, 286, 77, 25, 23, 2, 8 },
-						{ 11, 400, 198, 25, 22, 2, 9 },
+						{ 11, 493, 198, 25, 22, 2, 9 },
 					},
 				},
 				atk = {
 					fps = 12,
 					frames = {
-						{ 11, 319, 198, 25, 22, 2, 9 },
+						{ 11, 412, 198, 25, 22, 2, 9 },
 						{ 11, 138, 337, 25, 21, 2, 10 },
 						{ 11, 165, 337, 25, 21, 2, 10 },
 						{ 10, 127, 547, 25, 28, 2, 3 },
 						{ 10, 519, 907, 25, 24, 2, 7 },
 						{ 11, 205, 77, 25, 23, 2, 8 },
-						{ 11, 319, 198, 25, 22, 2, 9 },
-						{ 11, 319, 198, 25, 22, 2, 9 },
+						{ 11, 412, 198, 25, 22, 2, 9 },
+						{ 11, 412, 198, 25, 22, 2, 9 },
 					},
 				},
 				shot = {
@@ -11302,8 +11302,8 @@ return {
 					ox = 6,
 					oy = 3,
 					frames = {
-						{ 11, 875, 997, 12, 3, 0, 2 },
-						{ 11, 889, 997, 12, 3, 0, 2 },
+						{ 11, 875, 999, 12, 3, 0, 2 },
+						{ 11, 889, 999, 12, 3, 0, 2 },
 					},
 				},
 			},
@@ -11497,7 +11497,7 @@ return {
 						{ 10, 376, 455, 29, 29, 1, 1 },
 						{ 10, 182, 635, 27, 27, 2, 2 },
 						{ 10, 164, 802, 25, 25, 3, 3 },
-						{ 11, 638, 337, 21, 21, 5, 5 },
+						{ 11, 779, 337, 21, 21, 5, 5 },
 						{ 10, 407, 455, 29, 29, 1, 1 },
 						{ 10, 211, 635, 27, 27, 2, 2 },
 						{ 10, 438, 455, 29, 29, 1, 1 },
@@ -11558,12 +11558,12 @@ return {
 					ox = 0,
 					oy = 8,
 					frames = {
-						{ 11, 869, 997, 4, 4, 0, 7 },
-						{ 11, 378, 938, 21, 9, 0, 4 },
-						{ 11, 882, 790, 46, 15, 0, 1 },
-						{ 11, 930, 790, 46, 15, 0, 1 },
-						{ 11, 963, 927, 45, 9, 0, 4 },
-						{ 11, 49, 938, 43, 9, 0, 4 },
+						{ 11, 869, 999, 4, 4, 0, 7 },
+						{ 11, 378, 940, 21, 9, 0, 4 },
+						{ 11, 946, 792, 46, 15, 0, 1 },
+						{ 11, 2, 810, 46, 15, 0, 1 },
+						{ 11, 963, 929, 45, 9, 0, 4 },
+						{ 11, 49, 940, 43, 9, 0, 4 },
 					},
 				},
 			},
@@ -11751,13 +11751,13 @@ return {
 					fps = 14,
 					frames = {
 						{ 11, 386, 314, 30, 21, 5, 5 },
-						{ 11, 823, 174, 30, 22, 4, 4 },
+						{ 11, 901, 174, 30, 22, 4, 4 },
 						{ 11, 404, 52, 30, 23, 3, 3 },
 						{ 10, 621, 775, 30, 25, 3, 1 },
-						{ 11, 537, 657, 21, 18, 9, 7 },
-						{ 11, 560, 657, 21, 18, 9, 7 },
-						{ 11, 339, 449, 21, 20, 7, 6 },
-						{ 11, 661, 337, 21, 21, 6, 5 },
+						{ 11, 641, 658, 21, 18, 9, 7 },
+						{ 11, 664, 658, 21, 18, 9, 7 },
+						{ 11, 464, 449, 21, 20, 7, 6 },
+						{ 11, 802, 337, 21, 21, 6, 5 },
 						{ 11, 386, 314, 30, 21, 5, 5 },
 					},
 				},
@@ -11773,39 +11773,39 @@ return {
 				idle = {
 					fps = 6,
 					frames = {
-						{ 11, 285, 150, 38, 22, 2, 3 },
-						{ 11, 325, 150, 38, 22, 2, 3 },
-						{ 11, 365, 150, 38, 22, 2, 3 },
-						{ 11, 405, 150, 38, 22, 2, 3 },
-						{ 11, 285, 150, 38, 22, 2, 3 },
-						{ 11, 445, 150, 38, 22, 2, 3 },
-						{ 11, 485, 150, 38, 22, 2, 3 },
-						{ 11, 405, 150, 38, 22, 2, 3 },
+						{ 11, 368, 150, 38, 22, 2, 3 },
+						{ 11, 408, 150, 38, 22, 2, 3 },
+						{ 11, 448, 150, 38, 22, 2, 3 },
+						{ 11, 488, 150, 38, 22, 2, 3 },
+						{ 11, 368, 150, 38, 22, 2, 3 },
+						{ 11, 528, 150, 38, 22, 2, 3 },
+						{ 11, 568, 150, 38, 22, 2, 3 },
+						{ 11, 488, 150, 38, 22, 2, 3 },
 					},
 				},
 				run = {
 					fps = 8,
 					frames = {
-						{ 11, 525, 150, 38, 22, 2, 3 },
-						{ 11, 43, 150, 39, 22, 2, 3 },
-						{ 11, 565, 150, 38, 22, 4, 3 },
-						{ 11, 84, 150, 39, 22, 3, 3 },
-						{ 11, 605, 150, 38, 22, 2, 3 },
-						{ 11, 804, 150, 37, 22, 2, 3 },
+						{ 11, 608, 150, 38, 22, 2, 3 },
+						{ 11, 126, 150, 39, 22, 2, 3 },
+						{ 11, 648, 150, 38, 22, 4, 3 },
+						{ 11, 167, 150, 39, 22, 3, 3 },
+						{ 11, 688, 150, 38, 22, 2, 3 },
+						{ 11, 887, 150, 37, 22, 2, 3 },
 					},
 				},
 				atk = {
 					fps = 14,
 					frames = {
-						{ 11, 285, 150, 38, 22, 2, 3 },
+						{ 11, 368, 150, 38, 22, 2, 3 },
 						{ 11, 169, 291, 38, 21, 2, 4 },
-						{ 11, 694, 383, 38, 20, 2, 5 },
-						{ 11, 517, 492, 38, 19, 2, 6 },
+						{ 11, 802, 383, 38, 20, 2, 5 },
+						{ 11, 562, 493, 38, 19, 2, 6 },
 						{ 11, 369, 27, 38, 23, 5, 2 },
-						{ 11, 645, 150, 38, 22, 5, 3 },
-						{ 11, 734, 383, 38, 20, 4, 5 },
+						{ 11, 728, 150, 38, 22, 5, 3 },
+						{ 11, 842, 383, 38, 20, 4, 5 },
 						{ 11, 169, 291, 38, 21, 3, 4 },
-						{ 11, 285, 150, 38, 22, 2, 3 },
+						{ 11, 368, 150, 38, 22, 2, 3 },
 					},
 				},
 			},
@@ -11946,8 +11946,8 @@ return {
 						{ 10, 608, 577, 34, 27, 3, 6 },
 						{ 10, 671, 424, 34, 29, 2, 4 },
 						{ 10, 339, 168, 34, 31, 2, 2 },
-						{ 11, 479, 174, 34, 22, 6, 11 },
-						{ 11, 479, 174, 34, 22, 6, 11 },
+						{ 11, 557, 174, 34, 22, 6, 11 },
+						{ 11, 557, 174, 34, 22, 6, 11 },
 						{ 10, 414, 881, 34, 24, 5, 9 },
 						{ 10, 454, 692, 34, 26, 4, 7 },
 						{ 10, 483, 775, 34, 25, 3, 8 },
@@ -11965,12 +11965,12 @@ return {
 				idle = {
 					fps = 6,
 					frames = {
-						{ 11, 551, 77, 16, 23, 5, 10 },
-						{ 11, 569, 77, 16, 23, 5, 10 },
+						{ 11, 653, 77, 16, 23, 5, 10 },
+						{ 11, 671, 77, 16, 23, 5, 10 },
 						{ 10, 821, 907, 16, 24, 5, 9 },
 						{ 10, 594, 635, 16, 27, 5, 6 },
 						{ 10, 839, 907, 16, 24, 5, 9 },
-						{ 11, 587, 77, 16, 23, 5, 10 },
+						{ 11, 689, 77, 16, 23, 5, 10 },
 						{ 10, 540, 802, 16, 25, 5, 8 },
 						{ 10, 616, 720, 16, 26, 5, 7 },
 					},
@@ -11978,10 +11978,10 @@ return {
 				run = {
 					fps = 10,
 					frames = {
-						{ 11, 578, 198, 16, 22, 5, 11 },
+						{ 11, 674, 198, 16, 22, 5, 11 },
 						{ 10, 857, 907, 16, 24, 5, 7 },
 						{ 10, 558, 802, 16, 25, 5, 4 },
-						{ 11, 605, 77, 16, 23, 5, 6 },
+						{ 11, 707, 77, 16, 23, 5, 6 },
 						{ 10, 875, 907, 16, 24, 5, 7 },
 						{ 10, 893, 907, 16, 24, 5, 9 },
 					},
@@ -11989,15 +11989,15 @@ return {
 				atk = {
 					fps = 12,
 					frames = {
-						{ 11, 623, 77, 16, 23, 5, 10 },
-						{ 11, 641, 77, 16, 23, 4, 10 },
-						{ 11, 596, 198, 16, 22, 3, 11 },
-						{ 11, 596, 198, 16, 22, 3, 11 },
+						{ 11, 725, 77, 16, 23, 5, 10 },
+						{ 11, 743, 77, 16, 23, 4, 10 },
+						{ 11, 692, 198, 16, 22, 3, 11 },
+						{ 11, 692, 198, 16, 22, 3, 11 },
 						{ 11, 438, 77, 20, 23, 6, 8 },
 						{ 10, 546, 907, 25, 24, 9, 7 },
 						{ 11, 313, 77, 24, 23, 10, 10 },
 						{ 11, 177, 77, 26, 23, 8, 10 },
-						{ 11, 2, 198, 28, 22, 6, 11 },
+						{ 11, 95, 198, 28, 22, 6, 11 },
 						{ 11, 436, 52, 30, 23, 5, 10 },
 					},
 				},
@@ -12199,33 +12199,33 @@ return {
 				idle = {
 					fps = 6,
 					frames = {
-						{ 11, 515, 174, 34, 22, 6, 9 },
-						{ 11, 153, 174, 35, 22, 6, 9 },
+						{ 11, 593, 174, 34, 22, 6, 9 },
+						{ 11, 231, 174, 35, 22, 6, 9 },
 						{ 11, 960, 27, 34, 23, 6, 8 },
-						{ 11, 190, 174, 35, 22, 6, 9 },
-						{ 11, 551, 174, 34, 22, 6, 9 },
+						{ 11, 268, 174, 35, 22, 6, 9 },
+						{ 11, 629, 174, 34, 22, 6, 9 },
 						{ 11, 38, 52, 33, 23, 6, 8 },
 					},
 				},
 				run = {
 					fps = 10,
 					frames = {
-						{ 11, 515, 174, 34, 22, 6, 9 },
-						{ 11, 153, 174, 35, 22, 6, 9 },
+						{ 11, 593, 174, 34, 22, 6, 9 },
+						{ 11, 231, 174, 35, 22, 6, 9 },
 						{ 11, 960, 27, 34, 23, 6, 8 },
-						{ 11, 190, 174, 35, 22, 6, 9 },
-						{ 11, 551, 174, 34, 22, 6, 9 },
+						{ 11, 268, 174, 35, 22, 6, 9 },
+						{ 11, 629, 174, 34, 22, 6, 9 },
 						{ 11, 38, 52, 33, 23, 6, 8 },
 					},
 				},
 				atk = {
 					fps = 20,
 					frames = {
-						{ 11, 515, 174, 34, 22, 6, 9 },
-						{ 11, 153, 174, 35, 22, 6, 9 },
+						{ 11, 593, 174, 34, 22, 6, 9 },
+						{ 11, 231, 174, 35, 22, 6, 9 },
 						{ 11, 960, 27, 34, 23, 6, 8 },
-						{ 11, 190, 174, 35, 22, 6, 9 },
-						{ 11, 551, 174, 34, 22, 6, 9 },
+						{ 11, 268, 174, 35, 22, 6, 9 },
+						{ 11, 629, 174, 34, 22, 6, 9 },
 						{ 11, 38, 52, 33, 23, 6, 8 },
 					},
 				},
@@ -12256,8 +12256,8 @@ return {
 					frames = {
 						{ 11, 273, 52, 31, 23, 3, 3 },
 						{ 10, 556, 881, 31, 24, 3, 0 },
-						{ 11, 758, 174, 31, 22, 3, 0 },
-						{ 11, 758, 174, 31, 22, 3, 0 },
+						{ 11, 836, 174, 31, 22, 3, 0 },
+						{ 11, 836, 174, 31, 22, 3, 0 },
 						{ 10, 556, 881, 31, 24, 3, 0 },
 						{ 11, 273, 52, 31, 23, 3, 3 },
 					},
@@ -12472,39 +12472,39 @@ return {
 				idle = {
 					fps = 6,
 					frames = {
-						{ 11, 737, 449, 15, 20, 6, 9 },
-						{ 11, 737, 449, 15, 20, 6, 9 },
-						{ 11, 255, 576, 15, 19, 6, 10 },
-						{ 11, 255, 576, 15, 19, 6, 10 },
-						{ 11, 737, 449, 15, 20, 6, 9 },
-						{ 11, 754, 449, 15, 20, 6, 9 },
-						{ 11, 255, 576, 15, 19, 6, 10 },
-						{ 11, 255, 576, 15, 19, 6, 10 },
+						{ 11, 862, 449, 15, 20, 6, 9 },
+						{ 11, 862, 449, 15, 20, 6, 9 },
+						{ 11, 275, 577, 15, 19, 6, 10 },
+						{ 11, 275, 577, 15, 19, 6, 10 },
+						{ 11, 862, 449, 15, 20, 6, 9 },
+						{ 11, 879, 449, 15, 20, 6, 9 },
+						{ 11, 275, 577, 15, 19, 6, 10 },
+						{ 11, 275, 577, 15, 19, 6, 10 },
 					},
 				},
 				run = {
 					fps = 12,
 					frames = {
-						{ 11, 255, 576, 15, 19, 6, 10 },
-						{ 11, 737, 449, 15, 20, 6, 8 },
-						{ 11, 737, 449, 15, 20, 6, 6 },
-						{ 11, 737, 449, 15, 20, 6, 6 },
-						{ 11, 737, 449, 15, 20, 6, 8 },
-						{ 11, 255, 576, 15, 19, 6, 10 },
+						{ 11, 275, 577, 15, 19, 6, 10 },
+						{ 11, 862, 449, 15, 20, 6, 8 },
+						{ 11, 862, 449, 15, 20, 6, 6 },
+						{ 11, 862, 449, 15, 20, 6, 6 },
+						{ 11, 862, 449, 15, 20, 6, 8 },
+						{ 11, 275, 577, 15, 19, 6, 10 },
 					},
 				},
 				atk = {
 					fps = 14,
 					frames = {
-						{ 11, 737, 449, 15, 20, 6, 9 },
-						{ 11, 255, 576, 15, 19, 5, 10 },
-						{ 11, 255, 576, 15, 19, 4, 10 },
-						{ 11, 771, 449, 15, 20, 9, 9 },
-						{ 11, 719, 449, 16, 20, 13, 9 },
-						{ 11, 771, 449, 15, 20, 13, 9 },
-						{ 11, 737, 449, 15, 20, 10, 9 },
-						{ 11, 737, 449, 15, 20, 8, 9 },
-						{ 11, 737, 449, 15, 20, 6, 9 },
+						{ 11, 862, 449, 15, 20, 6, 9 },
+						{ 11, 275, 577, 15, 19, 5, 10 },
+						{ 11, 275, 577, 15, 19, 4, 10 },
+						{ 11, 896, 449, 15, 20, 9, 9 },
+						{ 11, 844, 449, 16, 20, 13, 9 },
+						{ 11, 896, 449, 15, 20, 13, 9 },
+						{ 11, 862, 449, 15, 20, 10, 9 },
+						{ 11, 862, 449, 15, 20, 8, 9 },
+						{ 11, 862, 449, 15, 20, 6, 9 },
 					},
 				},
 			},
@@ -12614,12 +12614,12 @@ return {
 				idle = {
 					fps = 6,
 					frames = {
-						{ 11, 207, 198, 26, 22, 6, 9 },
-						{ 11, 207, 198, 26, 22, 6, 9 },
+						{ 11, 300, 198, 26, 22, 6, 9 },
+						{ 11, 300, 198, 26, 22, 6, 9 },
 						{ 11, 936, 314, 26, 21, 6, 10 },
 						{ 11, 936, 314, 26, 21, 6, 10 },
-						{ 11, 207, 198, 26, 22, 6, 9 },
-						{ 11, 235, 198, 26, 22, 6, 9 },
+						{ 11, 300, 198, 26, 22, 6, 9 },
+						{ 11, 328, 198, 26, 22, 6, 9 },
 						{ 11, 936, 314, 26, 21, 6, 10 },
 						{ 11, 936, 314, 26, 21, 6, 10 },
 					},
@@ -12627,9 +12627,9 @@ return {
 				run = {
 					fps = 8,
 					frames = {
-						{ 11, 207, 198, 26, 22, 6, 9 },
-						{ 11, 263, 198, 26, 22, 6, 9 },
-						{ 11, 291, 198, 26, 22, 7, 9 },
+						{ 11, 300, 198, 26, 22, 6, 9 },
+						{ 11, 356, 198, 26, 22, 6, 9 },
+						{ 11, 384, 198, 26, 22, 7, 9 },
 						{ 11, 964, 314, 26, 21, 7, 10 },
 						{ 11, 992, 314, 26, 21, 6, 10 },
 						{ 11, 936, 314, 26, 21, 6, 10 },
@@ -12638,15 +12638,15 @@ return {
 				atk = {
 					fps = 14,
 					frames = {
-						{ 11, 207, 198, 26, 22, 6, 9 },
+						{ 11, 300, 198, 26, 22, 6, 9 },
 						{ 11, 936, 314, 26, 21, 5, 10 },
 						{ 11, 936, 314, 26, 21, 4, 10 },
-						{ 11, 263, 198, 26, 22, 8, 9 },
-						{ 11, 291, 198, 26, 22, 13, 9 },
-						{ 11, 263, 198, 26, 22, 12, 9 },
-						{ 11, 207, 198, 26, 22, 10, 9 },
-						{ 11, 207, 198, 26, 22, 8, 9 },
-						{ 11, 207, 198, 26, 22, 6, 9 },
+						{ 11, 356, 198, 26, 22, 8, 9 },
+						{ 11, 384, 198, 26, 22, 13, 9 },
+						{ 11, 356, 198, 26, 22, 12, 9 },
+						{ 11, 300, 198, 26, 22, 10, 9 },
+						{ 11, 300, 198, 26, 22, 8, 9 },
+						{ 11, 300, 198, 26, 22, 6, 9 },
 					},
 				},
 			},
@@ -13226,22 +13226,22 @@ return {
 					frames = {
 						{ 11, 905, 52, 28, 23, 6, 9 },
 						{ 11, 905, 52, 28, 23, 6, 9 },
-						{ 11, 32, 198, 28, 22, 6, 10 },
-						{ 11, 32, 198, 28, 22, 6, 10 },
+						{ 11, 125, 198, 28, 22, 6, 10 },
+						{ 11, 125, 198, 28, 22, 6, 10 },
 						{ 11, 905, 52, 28, 23, 6, 9 },
 						{ 11, 935, 52, 28, 23, 6, 9 },
-						{ 11, 32, 198, 28, 22, 6, 10 },
-						{ 11, 32, 198, 28, 22, 6, 10 },
+						{ 11, 125, 198, 28, 22, 6, 10 },
+						{ 11, 125, 198, 28, 22, 6, 10 },
 					},
 				},
 				run = {
 					fps = 12,
 					frames = {
 						{ 11, 965, 52, 28, 23, 6, 9 },
-						{ 11, 62, 198, 28, 22, 6, 10 },
+						{ 11, 155, 198, 28, 22, 6, 10 },
 						{ 11, 468, 52, 30, 23, 4, 9 },
 						{ 11, 500, 52, 30, 23, 4, 9 },
-						{ 11, 92, 198, 28, 22, 6, 10 },
+						{ 11, 185, 198, 28, 22, 6, 10 },
 						{ 11, 2, 77, 28, 23, 6, 9 },
 					},
 				},
@@ -13249,8 +13249,8 @@ return {
 					fps = 14,
 					frames = {
 						{ 11, 905, 52, 28, 23, 6, 9 },
-						{ 11, 32, 198, 28, 22, 5, 10 },
-						{ 11, 32, 198, 28, 22, 4, 10 },
+						{ 11, 125, 198, 28, 22, 5, 10 },
+						{ 11, 125, 198, 28, 22, 4, 10 },
 						{ 11, 812, 52, 29, 23, 8, 9 },
 						{ 11, 843, 52, 29, 23, 12, 9 },
 						{ 11, 812, 52, 29, 23, 12, 9 },
@@ -13410,39 +13410,39 @@ return {
 				idle = {
 					fps = 6,
 					frames = {
-						{ 11, 854, 597, 39, 18, 6, 9 },
-						{ 11, 854, 597, 39, 18, 6, 9 },
-						{ 11, 937, 696, 39, 17, 6, 10 },
-						{ 11, 937, 696, 39, 17, 6, 10 },
-						{ 11, 854, 597, 39, 18, 6, 9 },
-						{ 11, 854, 597, 39, 18, 6, 9 },
-						{ 11, 937, 696, 39, 17, 6, 10 },
-						{ 11, 937, 696, 39, 17, 6, 10 },
+						{ 11, 909, 598, 39, 18, 6, 9 },
+						{ 11, 909, 598, 39, 18, 6, 9 },
+						{ 11, 44, 717, 39, 17, 6, 10 },
+						{ 11, 44, 717, 39, 17, 6, 10 },
+						{ 11, 909, 598, 39, 18, 6, 9 },
+						{ 11, 909, 598, 39, 18, 6, 9 },
+						{ 11, 44, 717, 39, 17, 6, 10 },
+						{ 11, 44, 717, 39, 17, 6, 10 },
 					},
 				},
 				run = {
 					fps = 12,
 					frames = {
-						{ 11, 895, 597, 39, 18, 6, 9 },
-						{ 11, 978, 696, 39, 17, 6, 10 },
-						{ 11, 936, 597, 39, 18, 6, 9 },
-						{ 11, 977, 597, 39, 18, 6, 9 },
-						{ 11, 2, 715, 39, 17, 6, 10 },
-						{ 11, 2, 617, 39, 18, 6, 9 },
+						{ 11, 950, 598, 39, 18, 6, 9 },
+						{ 11, 85, 717, 39, 17, 6, 10 },
+						{ 11, 2, 618, 39, 18, 6, 9 },
+						{ 11, 43, 618, 39, 18, 6, 9 },
+						{ 11, 126, 717, 39, 17, 6, 10 },
+						{ 11, 84, 618, 39, 18, 6, 9 },
 					},
 				},
 				atk = {
 					fps = 14,
 					frames = {
-						{ 11, 854, 597, 39, 18, 6, 9 },
-						{ 11, 937, 696, 39, 17, 5, 10 },
-						{ 11, 937, 696, 39, 17, 4, 10 },
-						{ 11, 770, 597, 40, 18, 8, 9 },
-						{ 11, 812, 597, 40, 18, 12, 9 },
-						{ 11, 770, 597, 40, 18, 12, 9 },
-						{ 11, 854, 597, 39, 18, 10, 9 },
-						{ 11, 854, 597, 39, 18, 8, 9 },
-						{ 11, 854, 597, 39, 18, 6, 9 },
+						{ 11, 909, 598, 39, 18, 6, 9 },
+						{ 11, 44, 717, 39, 17, 5, 10 },
+						{ 11, 44, 717, 39, 17, 4, 10 },
+						{ 11, 825, 598, 40, 18, 8, 9 },
+						{ 11, 867, 598, 40, 18, 12, 9 },
+						{ 11, 825, 598, 40, 18, 12, 9 },
+						{ 11, 909, 598, 39, 18, 10, 9 },
+						{ 11, 909, 598, 39, 18, 8, 9 },
+						{ 11, 909, 598, 39, 18, 6, 9 },
 					},
 				},
 			},
@@ -13756,27 +13756,27 @@ return {
 				idle = {
 					fps = 24,
 					frames = {
-						{ 11, 316, 914, 14, 11, 2, 2 },
-						{ 11, 734, 969, 14, 8, 2, 5 },
-						{ 11, 199, 997, 14, 6, 2, 7 },
-						{ 11, 734, 969, 14, 8, 2, 5 },
+						{ 11, 339, 916, 14, 11, 2, 2 },
+						{ 11, 734, 971, 14, 8, 2, 5 },
+						{ 11, 199, 999, 14, 6, 2, 7 },
+						{ 11, 734, 971, 14, 8, 2, 5 },
 					},
 				},
 				run = {
 					fps = 24,
 					frames = {
-						{ 11, 316, 914, 14, 11, 2, 2 },
-						{ 11, 734, 969, 14, 8, 2, 5 },
-						{ 11, 199, 997, 14, 6, 2, 7 },
-						{ 11, 734, 969, 14, 8, 2, 5 },
+						{ 11, 339, 916, 14, 11, 2, 2 },
+						{ 11, 734, 971, 14, 8, 2, 5 },
+						{ 11, 199, 999, 14, 6, 2, 7 },
+						{ 11, 734, 971, 14, 8, 2, 5 },
 					},
 				},
 				atk = {
 					fps = 10,
 					frames = {
-						{ 11, 316, 914, 14, 11, 1, 1 },
-						{ 11, 734, 969, 14, 8, 4, 6 },
-						{ 11, 199, 997, 14, 6, 3, 7 },
+						{ 11, 339, 916, 14, 11, 1, 1 },
+						{ 11, 734, 971, 14, 8, 4, 6 },
+						{ 11, 199, 999, 14, 6, 3, 7 },
 					},
 				},
 			},
@@ -13791,8 +13791,8 @@ return {
 				idle = {
 					fps = 6,
 					frames = {
-						{ 11, 945, 914, 16, 10, 0, 1 },
-						{ 11, 523, 938, 16, 9, 0, 2 },
+						{ 11, 968, 916, 16, 10, 0, 1 },
+						{ 11, 523, 940, 16, 9, 0, 2 },
 					},
 				},
 			},
@@ -13807,8 +13807,8 @@ return {
 				idle = {
 					fps = 4,
 					frames = {
-						{ 11, 851, 772, 26, 16, 0, 0 },
-						{ 11, 879, 772, 26, 16, 0, 0 },
+						{ 11, 851, 774, 26, 16, 0, 0 },
+						{ 11, 879, 774, 26, 16, 0, 0 },
 					},
 				},
 			},
@@ -13823,15 +13823,15 @@ return {
 				idle = {
 					fps = 8,
 					frames = {
-						{ 11, 889, 825, 11, 14, 1, 0 },
-						{ 11, 146, 871, 11, 13, 1, 1 },
+						{ 11, 932, 827, 11, 14, 1, 0 },
+						{ 11, 146, 873, 11, 13, 1, 1 },
 					},
 				},
 				run = {
 					fps = 8,
 					frames = {
-						{ 11, 889, 825, 11, 14, 1, 0 },
-						{ 11, 146, 871, 11, 13, 1, 1 },
+						{ 11, 932, 827, 11, 14, 1, 0 },
+						{ 11, 146, 873, 11, 13, 1, 1 },
 					},
 				},
 			},
@@ -13846,15 +13846,15 @@ return {
 				idle = {
 					fps = 4,
 					frames = {
-						{ 11, 335, 825, 20, 14, 0, 1 },
-						{ 11, 370, 808, 20, 15, 0, 0 },
+						{ 11, 376, 827, 20, 14, 0, 1 },
+						{ 11, 430, 810, 20, 15, 0, 0 },
 					},
 				},
 				run = {
 					fps = 4,
 					frames = {
-						{ 11, 335, 825, 20, 14, 0, 1 },
-						{ 11, 370, 808, 20, 15, 0, 0 },
+						{ 11, 376, 827, 20, 14, 0, 1 },
+						{ 11, 430, 810, 20, 15, 0, 0 },
 					},
 				},
 			},
@@ -13869,15 +13869,15 @@ return {
 				idle = {
 					fps = 6,
 					frames = {
-						{ 11, 2, 790, 17, 16, 1, 1 },
-						{ 11, 21, 790, 17, 16, 1, 1 },
+						{ 11, 66, 792, 17, 16, 1, 1 },
+						{ 11, 85, 792, 17, 16, 1, 1 },
 					},
 				},
 				run = {
 					fps = 6,
 					frames = {
-						{ 11, 2, 790, 17, 16, 1, 1 },
-						{ 11, 21, 790, 17, 16, 1, 1 },
+						{ 11, 66, 792, 17, 16, 1, 1 },
+						{ 11, 85, 792, 17, 16, 1, 1 },
 					},
 				},
 			},
@@ -13892,22 +13892,22 @@ return {
 				idle = {
 					fps = 3,
 					frames = {
-						{ 11, 709, 657, 18, 18, 1, 0 },
-						{ 11, 729, 657, 18, 18, 1, 0 },
+						{ 11, 815, 658, 18, 18, 1, 0 },
+						{ 11, 835, 658, 18, 18, 1, 0 },
 					},
 				},
 				run = {
 					fps = 3,
 					frames = {
-						{ 11, 709, 657, 18, 18, 1, 0 },
-						{ 11, 729, 657, 18, 18, 1, 0 },
+						{ 11, 815, 658, 18, 18, 1, 0 },
+						{ 11, 835, 658, 18, 18, 1, 0 },
 					},
 				},
 				atk = {
 					fps = 3,
 					frames = {
-						{ 11, 709, 657, 18, 18, 1, 0 },
-						{ 11, 729, 657, 18, 18, 1, 0 },
+						{ 11, 815, 658, 18, 18, 1, 0 },
+						{ 11, 835, 658, 18, 18, 1, 0 },
 					},
 				},
 			},
@@ -13973,10 +13973,10 @@ return {
 				idle = {
 					fps = 3,
 					frames = {
-						{ 11, 338, 427, 26, 20, 3, 6 },
-						{ 11, 506, 534, 26, 19, 3, 7 },
-						{ 11, 534, 534, 26, 19, 3, 7 },
-						{ 11, 506, 534, 26, 19, 3, 7 },
+						{ 11, 458, 427, 26, 20, 3, 6 },
+						{ 11, 534, 535, 26, 19, 3, 7 },
+						{ 11, 562, 535, 26, 19, 3, 7 },
+						{ 11, 534, 535, 26, 19, 3, 7 },
 					},
 				},
 			},
@@ -14020,10 +14020,10 @@ return {
 				idle_front = {
 					fps = 4,
 					frames = {
-						{ 11, 395, 555, 18, 19, 25, 9 },
-						{ 11, 415, 555, 18, 19, 25, 9 },
-						{ 11, 415, 555, 18, 19, 25, 9 },
-						{ 11, 395, 555, 18, 19, 25, 9 },
+						{ 11, 419, 556, 18, 19, 25, 9 },
+						{ 11, 439, 556, 18, 19, 25, 9 },
+						{ 11, 439, 556, 18, 19, 25, 9 },
+						{ 11, 419, 556, 18, 19, 25, 9 },
 					},
 				},
 				run = {
@@ -14040,12 +14040,12 @@ return {
 				run_front = {
 					fps = 12,
 					frames = {
-						{ 11, 642, 825, 18, 14, 21, 8 },
-						{ 11, 423, 449, 18, 20, 21, 8 },
-						{ 11, 443, 449, 18, 20, 21, 8 },
-						{ 11, 749, 657, 18, 18, 21, 8 },
-						{ 11, 463, 449, 18, 20, 21, 8 },
-						{ 11, 852, 856, 18, 13, 21, 8 },
+						{ 11, 685, 827, 18, 14, 21, 8 },
+						{ 11, 548, 449, 18, 20, 21, 8 },
+						{ 11, 568, 449, 18, 20, 21, 8 },
+						{ 11, 855, 658, 18, 18, 21, 8 },
+						{ 11, 588, 449, 18, 20, 21, 8 },
+						{ 11, 854, 858, 18, 13, 21, 8 },
 					},
 				},
 				jump = {
@@ -14057,7 +14057,7 @@ return {
 				jump_front = {
 					fps = 8,
 					frames = {
-						{ 11, 642, 825, 18, 14, 21, 8 },
+						{ 11, 685, 827, 18, 14, 21, 8 },
 					},
 				},
 			},
@@ -14082,10 +14082,10 @@ return {
 				idle_front = {
 					fps = 4,
 					frames = {
-						{ 11, 960, 734, 18, 17, 18, 22 },
-						{ 11, 980, 734, 18, 17, 18, 22 },
-						{ 11, 980, 734, 18, 17, 18, 22 },
-						{ 11, 960, 734, 18, 17, 18, 22 },
+						{ 11, 959, 736, 18, 17, 18, 22 },
+						{ 11, 979, 736, 18, 17, 18, 22 },
+						{ 11, 979, 736, 18, 17, 18, 22 },
+						{ 11, 959, 736, 18, 17, 18, 22 },
 					},
 				},
 				run = {
@@ -14102,12 +14102,12 @@ return {
 				run_front = {
 					fps = 12,
 					frames = {
-						{ 11, 872, 856, 18, 13, 18, 20 },
-						{ 11, 435, 555, 18, 19, 18, 20 },
-						{ 11, 769, 657, 18, 18, 18, 20 },
-						{ 11, 1000, 734, 18, 17, 18, 20 },
-						{ 11, 455, 555, 18, 19, 18, 20 },
-						{ 11, 475, 555, 18, 19, 18, 20 },
+						{ 11, 874, 858, 18, 13, 18, 20 },
+						{ 11, 459, 556, 18, 19, 18, 20 },
+						{ 11, 875, 658, 18, 18, 18, 20 },
+						{ 11, 999, 736, 18, 17, 18, 20 },
+						{ 11, 479, 556, 18, 19, 18, 20 },
+						{ 11, 499, 556, 18, 19, 18, 20 },
 					},
 				},
 				jump = {
@@ -14119,7 +14119,7 @@ return {
 				jump_front = {
 					fps = 8,
 					frames = {
-						{ 11, 872, 856, 18, 13, 18, 20 },
+						{ 11, 874, 858, 18, 13, 18, 20 },
 					},
 				},
 			},
@@ -14136,25 +14136,25 @@ return {
 					fps = 4,
 					frames = {
 						{ 11, 768, 27, 37, 23, 11, 2 },
-						{ 11, 843, 150, 37, 22, 11, 3 },
-						{ 11, 843, 150, 37, 22, 11, 3 },
+						{ 11, 926, 150, 37, 22, 11, 3 },
+						{ 11, 926, 150, 37, 22, 11, 3 },
 						{ 11, 768, 27, 37, 23, 11, 2 },
 					},
 				},
 				idle_front = {
 					fps = 4,
 					frames = {
-						{ 11, 495, 555, 18, 19, 18, 6 },
-						{ 11, 515, 555, 18, 19, 18, 6 },
-						{ 11, 515, 555, 18, 19, 18, 6 },
-						{ 11, 495, 555, 18, 19, 18, 6 },
+						{ 11, 519, 556, 18, 19, 18, 6 },
+						{ 11, 539, 556, 18, 19, 18, 6 },
+						{ 11, 539, 556, 18, 19, 18, 6 },
+						{ 11, 519, 556, 18, 19, 18, 6 },
 					},
 				},
 				run = {
 					fps = 12,
 					frames = {
-						{ 11, 161, 383, 46, 20, 0, 3 },
-						{ 11, 774, 383, 37, 20, 9, 5 },
+						{ 11, 269, 383, 46, 20, 0, 3 },
+						{ 11, 882, 383, 37, 20, 9, 5 },
 						{ 11, 249, 291, 37, 21, 9, 4 },
 						{ 11, 409, 27, 38, 23, 7, 0 },
 						{ 11, 857, 2, 41, 23, 4, 2 },
@@ -14164,24 +14164,24 @@ return {
 				run_front = {
 					fps = 12,
 					frames = {
-						{ 11, 662, 825, 18, 14, 12, 6 },
-						{ 11, 2, 753, 18, 17, 12, 6 },
-						{ 11, 535, 555, 18, 19, 12, 6 },
-						{ 11, 555, 555, 18, 19, 12, 4 },
-						{ 11, 575, 555, 18, 19, 12, 6 },
-						{ 11, 475, 808, 18, 15, 12, 6 },
+						{ 11, 705, 827, 18, 14, 12, 6 },
+						{ 11, 2, 755, 18, 17, 12, 6 },
+						{ 11, 559, 556, 18, 19, 12, 6 },
+						{ 11, 579, 556, 18, 19, 12, 4 },
+						{ 11, 599, 556, 18, 19, 12, 6 },
+						{ 11, 514, 810, 18, 15, 12, 6 },
 					},
 				},
 				jump = {
 					fps = 8,
 					frames = {
-						{ 11, 161, 383, 46, 20, 0, 3 },
+						{ 11, 269, 383, 46, 20, 0, 3 },
 					},
 				},
 				jump_front = {
 					fps = 8,
 					frames = {
-						{ 11, 662, 825, 18, 14, 12, 6 },
+						{ 11, 705, 827, 18, 14, 12, 6 },
 					},
 				},
 			},
@@ -14527,14 +14527,14 @@ return {
 				idle_front = {
 					fps = 8,
 					frames = {
-						{ 11, 183, 900, 15, 12, 56, 40 },
-						{ 11, 183, 900, 15, 12, 56, 40 },
-						{ 11, 183, 900, 15, 12, 56, 40 },
-						{ 11, 183, 900, 15, 12, 56, 40 },
-						{ 11, 183, 900, 15, 12, 56, 40 },
-						{ 11, 183, 900, 15, 12, 56, 40 },
-						{ 11, 183, 900, 15, 12, 56, 40 },
-						{ 11, 183, 900, 15, 12, 56, 40 },
+						{ 11, 183, 902, 15, 12, 56, 40 },
+						{ 11, 183, 902, 15, 12, 56, 40 },
+						{ 11, 183, 902, 15, 12, 56, 40 },
+						{ 11, 183, 902, 15, 12, 56, 40 },
+						{ 11, 183, 902, 15, 12, 56, 40 },
+						{ 11, 183, 902, 15, 12, 56, 40 },
+						{ 11, 183, 902, 15, 12, 56, 40 },
+						{ 11, 183, 902, 15, 12, 56, 40 },
 					},
 				},
 				run = {
@@ -14551,12 +14551,12 @@ return {
 				run_front = {
 					fps = 10,
 					frames = {
-						{ 11, 183, 900, 15, 12, 56, 40 },
-						{ 11, 183, 900, 15, 12, 56, 40 },
-						{ 11, 183, 900, 15, 12, 56, 40 },
-						{ 11, 183, 900, 15, 12, 56, 40 },
-						{ 11, 183, 900, 15, 12, 56, 40 },
-						{ 11, 183, 900, 15, 12, 56, 40 },
+						{ 11, 183, 902, 15, 12, 56, 40 },
+						{ 11, 183, 902, 15, 12, 56, 40 },
+						{ 11, 183, 902, 15, 12, 56, 40 },
+						{ 11, 183, 902, 15, 12, 56, 40 },
+						{ 11, 183, 902, 15, 12, 56, 40 },
+						{ 11, 183, 902, 15, 12, 56, 40 },
 					},
 				},
 				jump = {
@@ -14573,12 +14573,12 @@ return {
 				jump_front = {
 					fps = 10,
 					frames = {
-						{ 11, 183, 900, 15, 12, 56, 40 },
-						{ 11, 183, 900, 15, 12, 56, 40 },
-						{ 11, 183, 900, 15, 12, 56, 40 },
-						{ 11, 183, 900, 15, 12, 56, 40 },
-						{ 11, 183, 900, 15, 12, 56, 40 },
-						{ 11, 183, 900, 15, 12, 56, 40 },
+						{ 11, 183, 902, 15, 12, 56, 40 },
+						{ 11, 183, 902, 15, 12, 56, 40 },
+						{ 11, 183, 902, 15, 12, 56, 40 },
+						{ 11, 183, 902, 15, 12, 56, 40 },
+						{ 11, 183, 902, 15, 12, 56, 40 },
+						{ 11, 183, 902, 15, 12, 56, 40 },
 					},
 				},
 			},
@@ -14607,14 +14607,14 @@ return {
 				idle_front = {
 					fps = 8,
 					frames = {
-						{ 11, 788, 449, 15, 20, 45, 11 },
-						{ 11, 272, 576, 15, 19, 45, 11 },
-						{ 11, 289, 576, 15, 19, 45, 11 },
-						{ 11, 912, 337, 15, 21, 45, 11 },
-						{ 11, 929, 337, 15, 21, 45, 11 },
-						{ 11, 946, 337, 15, 21, 45, 11 },
-						{ 11, 963, 337, 15, 21, 45, 11 },
-						{ 11, 980, 337, 15, 21, 45, 11 },
+						{ 11, 913, 449, 15, 20, 45, 11 },
+						{ 11, 292, 577, 15, 19, 45, 11 },
+						{ 11, 309, 577, 15, 19, 45, 11 },
+						{ 11, 2, 360, 15, 21, 45, 11 },
+						{ 11, 19, 360, 15, 21, 45, 11 },
+						{ 11, 36, 360, 15, 21, 45, 11 },
+						{ 11, 53, 360, 15, 21, 45, 11 },
+						{ 11, 70, 360, 15, 21, 45, 11 },
 					},
 				},
 				run = {
@@ -14631,12 +14631,12 @@ return {
 				run_front = {
 					fps = 10,
 					frames = {
-						{ 11, 997, 337, 15, 21, 45, 11 },
-						{ 11, 2, 360, 15, 21, 45, 11 },
-						{ 11, 19, 360, 15, 21, 45, 11 },
-						{ 11, 36, 360, 15, 21, 45, 11 },
-						{ 11, 53, 360, 15, 21, 45, 11 },
-						{ 11, 70, 360, 15, 21, 45, 11 },
+						{ 11, 87, 360, 15, 21, 45, 11 },
+						{ 11, 104, 360, 15, 21, 45, 11 },
+						{ 11, 121, 360, 15, 21, 45, 11 },
+						{ 11, 138, 360, 15, 21, 45, 11 },
+						{ 11, 155, 360, 15, 21, 45, 11 },
+						{ 11, 172, 360, 15, 21, 45, 11 },
 					},
 				},
 				jump = {
@@ -14653,12 +14653,12 @@ return {
 				jump_front = {
 					fps = 10,
 					frames = {
-						{ 11, 997, 337, 15, 21, 45, 11 },
-						{ 11, 2, 360, 15, 21, 45, 11 },
-						{ 11, 19, 360, 15, 21, 45, 11 },
-						{ 11, 36, 360, 15, 21, 45, 11 },
-						{ 11, 53, 360, 15, 21, 45, 11 },
-						{ 11, 70, 360, 15, 21, 45, 11 },
+						{ 11, 87, 360, 15, 21, 45, 11 },
+						{ 11, 104, 360, 15, 21, 45, 11 },
+						{ 11, 121, 360, 15, 21, 45, 11 },
+						{ 11, 138, 360, 15, 21, 45, 11 },
+						{ 11, 155, 360, 15, 21, 45, 11 },
+						{ 11, 172, 360, 15, 21, 45, 11 },
 					},
 				},
 			},
@@ -14767,14 +14767,14 @@ return {
 				idle_front = {
 					fps = 8,
 					frames = {
-						{ 11, 731, 77, 15, 23, 35, 14 },
-						{ 11, 731, 77, 15, 23, 35, 14 },
-						{ 11, 731, 77, 15, 23, 35, 14 },
-						{ 11, 731, 77, 15, 23, 35, 14 },
-						{ 11, 731, 77, 15, 23, 35, 14 },
-						{ 11, 731, 77, 15, 23, 35, 14 },
-						{ 11, 731, 77, 15, 23, 35, 14 },
-						{ 11, 731, 77, 15, 23, 35, 14 },
+						{ 11, 833, 77, 15, 23, 35, 14 },
+						{ 11, 833, 77, 15, 23, 35, 14 },
+						{ 11, 833, 77, 15, 23, 35, 14 },
+						{ 11, 833, 77, 15, 23, 35, 14 },
+						{ 11, 833, 77, 15, 23, 35, 14 },
+						{ 11, 833, 77, 15, 23, 35, 14 },
+						{ 11, 833, 77, 15, 23, 35, 14 },
+						{ 11, 833, 77, 15, 23, 35, 14 },
 					},
 				},
 				run = {
@@ -14791,12 +14791,12 @@ return {
 				run_front = {
 					fps = 10,
 					frames = {
-						{ 11, 731, 77, 15, 23, 35, 14 },
-						{ 11, 731, 77, 15, 23, 35, 14 },
-						{ 11, 731, 77, 15, 23, 35, 14 },
-						{ 11, 731, 77, 15, 23, 35, 14 },
-						{ 11, 731, 77, 15, 23, 35, 14 },
-						{ 11, 731, 77, 15, 23, 35, 14 },
+						{ 11, 833, 77, 15, 23, 35, 14 },
+						{ 11, 833, 77, 15, 23, 35, 14 },
+						{ 11, 833, 77, 15, 23, 35, 14 },
+						{ 11, 833, 77, 15, 23, 35, 14 },
+						{ 11, 833, 77, 15, 23, 35, 14 },
+						{ 11, 833, 77, 15, 23, 35, 14 },
 					},
 				},
 				jump = {
@@ -14813,12 +14813,12 @@ return {
 				jump_front = {
 					fps = 10,
 					frames = {
-						{ 11, 731, 77, 15, 23, 35, 14 },
-						{ 11, 731, 77, 15, 23, 35, 14 },
-						{ 11, 731, 77, 15, 23, 35, 14 },
-						{ 11, 731, 77, 15, 23, 35, 14 },
-						{ 11, 731, 77, 15, 23, 35, 14 },
-						{ 11, 731, 77, 15, 23, 35, 14 },
+						{ 11, 833, 77, 15, 23, 35, 14 },
+						{ 11, 833, 77, 15, 23, 35, 14 },
+						{ 11, 833, 77, 15, 23, 35, 14 },
+						{ 11, 833, 77, 15, 23, 35, 14 },
+						{ 11, 833, 77, 15, 23, 35, 14 },
+						{ 11, 833, 77, 15, 23, 35, 14 },
 					},
 				},
 			},
@@ -14847,14 +14847,14 @@ return {
 				idle_front = {
 					fps = 8,
 					frames = {
-						{ 11, 985, 657, 15, 18, 62, 23 },
-						{ 11, 985, 657, 15, 18, 62, 23 },
-						{ 11, 200, 900, 15, 12, 62, 23 },
-						{ 11, 200, 900, 15, 12, 62, 23 },
-						{ 11, 985, 657, 15, 18, 62, 23 },
-						{ 11, 985, 657, 15, 18, 62, 23 },
-						{ 11, 985, 657, 15, 18, 62, 23 },
-						{ 11, 985, 657, 15, 18, 62, 23 },
+						{ 11, 78, 678, 15, 18, 62, 23 },
+						{ 11, 78, 678, 15, 18, 62, 23 },
+						{ 11, 200, 902, 15, 12, 62, 23 },
+						{ 11, 200, 902, 15, 12, 62, 23 },
+						{ 11, 78, 678, 15, 18, 62, 23 },
+						{ 11, 78, 678, 15, 18, 62, 23 },
+						{ 11, 78, 678, 15, 18, 62, 23 },
+						{ 11, 78, 678, 15, 18, 62, 23 },
 					},
 				},
 				run = {
@@ -14871,12 +14871,12 @@ return {
 				run_front = {
 					fps = 10,
 					frames = {
-						{ 11, 985, 657, 15, 18, 62, 23 },
-						{ 11, 200, 900, 15, 12, 62, 23 },
-						{ 11, 985, 657, 15, 18, 62, 23 },
-						{ 11, 985, 657, 15, 18, 62, 23 },
-						{ 11, 200, 900, 15, 12, 62, 23 },
-						{ 11, 985, 657, 15, 18, 62, 23 },
+						{ 11, 78, 678, 15, 18, 62, 23 },
+						{ 11, 200, 902, 15, 12, 62, 23 },
+						{ 11, 78, 678, 15, 18, 62, 23 },
+						{ 11, 78, 678, 15, 18, 62, 23 },
+						{ 11, 200, 902, 15, 12, 62, 23 },
+						{ 11, 78, 678, 15, 18, 62, 23 },
 					},
 				},
 				jump = {
@@ -14893,12 +14893,12 @@ return {
 				jump_front = {
 					fps = 10,
 					frames = {
-						{ 11, 985, 657, 15, 18, 62, 23 },
-						{ 11, 200, 900, 15, 12, 62, 23 },
-						{ 11, 985, 657, 15, 18, 62, 23 },
-						{ 11, 985, 657, 15, 18, 62, 23 },
-						{ 11, 200, 900, 15, 12, 62, 23 },
-						{ 11, 985, 657, 15, 18, 62, 23 },
+						{ 11, 78, 678, 15, 18, 62, 23 },
+						{ 11, 200, 902, 15, 12, 62, 23 },
+						{ 11, 78, 678, 15, 18, 62, 23 },
+						{ 11, 78, 678, 15, 18, 62, 23 },
+						{ 11, 200, 902, 15, 12, 62, 23 },
+						{ 11, 78, 678, 15, 18, 62, 23 },
 					},
 				},
 			},
@@ -14927,14 +14927,14 @@ return {
 				idle_front = {
 					fps = 8,
 					frames = {
-						{ 11, 805, 449, 15, 20, 59, 18 },
-						{ 11, 822, 449, 15, 20, 59, 18 },
-						{ 11, 839, 449, 15, 20, 59, 18 },
-						{ 11, 822, 449, 15, 20, 59, 18 },
-						{ 11, 805, 449, 15, 20, 59, 18 },
-						{ 11, 856, 449, 15, 20, 59, 18 },
-						{ 11, 873, 449, 15, 20, 59, 18 },
-						{ 11, 856, 449, 15, 20, 59, 18 },
+						{ 11, 930, 449, 15, 20, 59, 18 },
+						{ 11, 947, 449, 15, 20, 59, 18 },
+						{ 11, 964, 449, 15, 20, 59, 18 },
+						{ 11, 947, 449, 15, 20, 59, 18 },
+						{ 11, 930, 449, 15, 20, 59, 18 },
+						{ 11, 981, 449, 15, 20, 59, 18 },
+						{ 11, 998, 449, 15, 20, 59, 18 },
+						{ 11, 981, 449, 15, 20, 59, 18 },
 					},
 				},
 				run = {
@@ -14951,12 +14951,12 @@ return {
 				run_front = {
 					fps = 10,
 					frames = {
-						{ 11, 805, 449, 15, 20, 59, 18 },
-						{ 11, 890, 449, 15, 20, 59, 18 },
-						{ 11, 890, 449, 15, 20, 59, 18 },
-						{ 11, 805, 449, 15, 20, 59, 18 },
-						{ 11, 907, 449, 15, 20, 59, 18 },
-						{ 11, 907, 449, 15, 20, 59, 18 },
+						{ 11, 930, 449, 15, 20, 59, 18 },
+						{ 11, 2, 471, 15, 20, 59, 18 },
+						{ 11, 2, 471, 15, 20, 59, 18 },
+						{ 11, 930, 449, 15, 20, 59, 18 },
+						{ 11, 19, 471, 15, 20, 59, 18 },
+						{ 11, 19, 471, 15, 20, 59, 18 },
 					},
 				},
 				jump = {
@@ -14973,12 +14973,12 @@ return {
 				jump_front = {
 					fps = 10,
 					frames = {
-						{ 11, 805, 449, 15, 20, 59, 18 },
-						{ 11, 890, 449, 15, 20, 59, 18 },
-						{ 11, 890, 449, 15, 20, 59, 18 },
-						{ 11, 805, 449, 15, 20, 59, 18 },
-						{ 11, 907, 449, 15, 20, 59, 18 },
-						{ 11, 907, 449, 15, 20, 59, 18 },
+						{ 11, 930, 449, 15, 20, 59, 18 },
+						{ 11, 2, 471, 15, 20, 59, 18 },
+						{ 11, 2, 471, 15, 20, 59, 18 },
+						{ 11, 930, 449, 15, 20, 59, 18 },
+						{ 11, 19, 471, 15, 20, 59, 18 },
+						{ 11, 19, 471, 15, 20, 59, 18 },
 					},
 				},
 			},
@@ -15007,14 +15007,14 @@ return {
 				idle_front = {
 					fps = 8,
 					frames = {
-						{ 11, 321, 576, 13, 19, 54, 48 },
-						{ 11, 321, 576, 13, 19, 54, 48 },
-						{ 11, 321, 576, 13, 19, 54, 48 },
-						{ 11, 321, 576, 13, 19, 54, 48 },
-						{ 11, 321, 576, 13, 19, 54, 48 },
-						{ 11, 321, 576, 13, 19, 54, 48 },
-						{ 11, 321, 576, 13, 19, 54, 48 },
-						{ 11, 321, 576, 13, 19, 54, 48 },
+						{ 11, 341, 577, 13, 19, 54, 48 },
+						{ 11, 341, 577, 13, 19, 54, 48 },
+						{ 11, 341, 577, 13, 19, 54, 48 },
+						{ 11, 341, 577, 13, 19, 54, 48 },
+						{ 11, 341, 577, 13, 19, 54, 48 },
+						{ 11, 341, 577, 13, 19, 54, 48 },
+						{ 11, 341, 577, 13, 19, 54, 48 },
+						{ 11, 341, 577, 13, 19, 54, 48 },
 					},
 				},
 				run = {
@@ -15031,12 +15031,12 @@ return {
 				run_front = {
 					fps = 10,
 					frames = {
-						{ 11, 321, 576, 13, 19, 54, 48 },
-						{ 11, 321, 576, 13, 19, 54, 48 },
-						{ 11, 321, 576, 13, 19, 54, 48 },
-						{ 11, 321, 576, 13, 19, 54, 48 },
-						{ 11, 321, 576, 13, 19, 54, 48 },
-						{ 11, 321, 576, 13, 19, 54, 48 },
+						{ 11, 341, 577, 13, 19, 54, 48 },
+						{ 11, 341, 577, 13, 19, 54, 48 },
+						{ 11, 341, 577, 13, 19, 54, 48 },
+						{ 11, 341, 577, 13, 19, 54, 48 },
+						{ 11, 341, 577, 13, 19, 54, 48 },
+						{ 11, 341, 577, 13, 19, 54, 48 },
 					},
 				},
 				jump = {
@@ -15053,12 +15053,12 @@ return {
 				jump_front = {
 					fps = 10,
 					frames = {
-						{ 11, 321, 576, 13, 19, 54, 48 },
-						{ 11, 321, 576, 13, 19, 54, 48 },
-						{ 11, 321, 576, 13, 19, 54, 48 },
-						{ 11, 321, 576, 13, 19, 54, 48 },
-						{ 11, 321, 576, 13, 19, 54, 48 },
-						{ 11, 321, 576, 13, 19, 54, 48 },
+						{ 11, 341, 577, 13, 19, 54, 48 },
+						{ 11, 341, 577, 13, 19, 54, 48 },
+						{ 11, 341, 577, 13, 19, 54, 48 },
+						{ 11, 341, 577, 13, 19, 54, 48 },
+						{ 11, 341, 577, 13, 19, 54, 48 },
+						{ 11, 341, 577, 13, 19, 54, 48 },
 					},
 				},
 			},
@@ -15146,8 +15146,8 @@ return {
 						{ 11, 449, 27, 38, 23, 1, 2 },
 						{ 11, 489, 27, 38, 23, 1, 2 },
 						{ 11, 529, 27, 38, 23, 1, 2 },
-						{ 11, 685, 150, 38, 22, 1, 3 },
-						{ 11, 725, 150, 38, 22, 1, 3 },
+						{ 11, 768, 150, 38, 22, 1, 3 },
+						{ 11, 808, 150, 38, 22, 1, 3 },
 						{ 11, 569, 27, 38, 23, 1, 2 },
 						{ 11, 609, 27, 38, 23, 1, 2 },
 						{ 11, 569, 27, 38, 23, 1, 2 },
@@ -15281,14 +15281,14 @@ return {
 				idle = {
 					fps = 6,
 					frames = {
-						{ 11, 993, 617, 28, 18, 5, 6 },
-						{ 11, 2, 637, 28, 18, 5, 6 },
-						{ 11, 32, 637, 28, 18, 5, 6 },
-						{ 11, 62, 637, 28, 18, 5, 6 },
-						{ 11, 993, 617, 28, 18, 5, 6 },
-						{ 11, 92, 637, 28, 18, 5, 6 },
-						{ 11, 122, 637, 28, 18, 5, 6 },
-						{ 11, 152, 637, 28, 18, 5, 6 },
+						{ 11, 62, 638, 28, 18, 5, 6 },
+						{ 11, 92, 638, 28, 18, 5, 6 },
+						{ 11, 122, 638, 28, 18, 5, 6 },
+						{ 11, 152, 638, 28, 18, 5, 6 },
+						{ 11, 62, 638, 28, 18, 5, 6 },
+						{ 11, 182, 638, 28, 18, 5, 6 },
+						{ 11, 212, 638, 28, 18, 5, 6 },
+						{ 11, 242, 638, 28, 18, 5, 6 },
 					},
 				},
 			},
@@ -15304,14 +15304,14 @@ return {
 				idle = {
 					fps = 6,
 					frames = {
-						{ 11, 659, 77, 16, 23, 3, 6 },
-						{ 11, 460, 77, 17, 23, 3, 6 },
-						{ 11, 614, 198, 16, 22, 3, 7 },
-						{ 11, 632, 198, 16, 22, 3, 7 },
-						{ 11, 677, 77, 16, 23, 3, 6 },
-						{ 11, 695, 77, 16, 23, 3, 6 },
-						{ 11, 713, 77, 16, 23, 3, 6 },
-						{ 11, 659, 77, 16, 23, 3, 6 },
+						{ 11, 761, 77, 16, 23, 3, 6 },
+						{ 11, 544, 77, 17, 23, 3, 6 },
+						{ 11, 710, 198, 16, 22, 3, 7 },
+						{ 11, 728, 198, 16, 22, 3, 7 },
+						{ 11, 779, 77, 16, 23, 3, 6 },
+						{ 11, 797, 77, 16, 23, 3, 6 },
+						{ 11, 815, 77, 16, 23, 3, 6 },
+						{ 11, 761, 77, 16, 23, 3, 6 },
 					},
 				},
 			},
@@ -15371,36 +15371,36 @@ return {
 				idle = {
 					fps = 6,
 					frames = {
-						{ 11, 548, 696, 49, 17, 4, 7 },
-						{ 11, 662, 471, 52, 19, 3, 6 },
+						{ 11, 669, 698, 49, 17, 4, 7 },
+						{ 11, 696, 471, 52, 19, 3, 6 },
 						{ 11, 332, 268, 51, 21, 3, 6 },
 						{ 10, 142, 298, 33, 30, 12, 5 },
 						{ 10, 177, 298, 33, 30, 12, 5 },
 						{ 10, 278, 517, 36, 28, 11, 5 },
 						{ 11, 626, 268, 44, 21, 7, 6 },
-						{ 11, 700, 696, 48, 17, 5, 6 },
-						{ 11, 2, 383, 52, 20, 3, 4 },
-						{ 11, 938, 102, 49, 22, 4, 2 },
+						{ 11, 821, 698, 48, 17, 5, 6 },
+						{ 11, 110, 383, 52, 20, 3, 4 },
+						{ 11, 53, 126, 49, 22, 4, 2 },
 						{ 10, 518, 748, 44, 25, 7, 0 },
 						{ 10, 745, 748, 43, 25, 7, 0 },
 						{ 11, 385, 268, 51, 21, 3, 4 },
-						{ 11, 170, 772, 53, 16, 2, 8 },
-						{ 11, 675, 576, 57, 18, 0, 7 },
-						{ 11, 730, 102, 51, 22, 3, 6 },
+						{ 11, 170, 774, 53, 16, 2, 8 },
+						{ 11, 695, 577, 57, 18, 0, 7 },
+						{ 11, 822, 102, 51, 22, 3, 6 },
 						{ 10, 525, 424, 35, 29, 11, 5 },
 						{ 10, 212, 298, 33, 30, 12, 5 },
 						{ 10, 272, 577, 39, 27, 9, 5 },
-						{ 11, 351, 383, 44, 20, 7, 6 },
-						{ 11, 599, 696, 49, 17, 4, 7 },
-						{ 11, 56, 383, 52, 20, 3, 4 },
-						{ 11, 103, 126, 48, 22, 5, 2 },
+						{ 11, 459, 383, 44, 20, 7, 6 },
+						{ 11, 720, 698, 49, 17, 4, 7 },
+						{ 11, 164, 383, 52, 20, 3, 4 },
+						{ 11, 205, 126, 48, 22, 5, 2 },
 						{ 10, 98, 829, 46, 24, 6, 1 },
 						{ 10, 790, 748, 43, 25, 7, 0 },
 						{ 10, 146, 829, 46, 24, 6, 1 },
-						{ 11, 2, 597, 53, 18, 2, 6 },
-						{ 11, 179, 696, 55, 17, 1, 7 },
-						{ 11, 792, 576, 56, 18, 1, 7 },
-						{ 11, 835, 102, 50, 22, 4, 6 },
+						{ 11, 57, 598, 53, 18, 2, 6 },
+						{ 11, 300, 698, 55, 17, 1, 7 },
+						{ 11, 812, 577, 56, 18, 1, 7 },
+						{ 11, 927, 102, 50, 22, 4, 6 },
 						{ 10, 707, 424, 34, 29, 12, 5 },
 						{ 10, 247, 298, 33, 30, 12, 5 },
 						{ 10, 562, 424, 35, 29, 11, 5 },
@@ -15488,10 +15488,10 @@ return {
 				idle_front = {
 					fps = 4,
 					frames = {
-						{ 11, 22, 753, 18, 17, 18, 22 },
-						{ 11, 42, 753, 18, 17, 18, 22 },
-						{ 11, 42, 753, 18, 17, 18, 22 },
-						{ 11, 22, 753, 18, 17, 18, 22 },
+						{ 11, 22, 755, 18, 17, 18, 22 },
+						{ 11, 42, 755, 18, 17, 18, 22 },
+						{ 11, 42, 755, 18, 17, 18, 22 },
+						{ 11, 22, 755, 18, 17, 18, 22 },
 					},
 				},
 				run = {
@@ -15508,12 +15508,12 @@ return {
 				run_front = {
 					fps = 12,
 					frames = {
-						{ 11, 892, 856, 18, 13, 18, 20 },
-						{ 11, 595, 555, 18, 19, 18, 20 },
-						{ 11, 789, 657, 18, 18, 18, 20 },
-						{ 11, 62, 753, 18, 17, 18, 20 },
-						{ 11, 615, 555, 18, 19, 18, 20 },
-						{ 11, 635, 555, 18, 19, 18, 20 },
+						{ 11, 894, 858, 18, 13, 18, 20 },
+						{ 11, 619, 556, 18, 19, 18, 20 },
+						{ 11, 895, 658, 18, 18, 18, 20 },
+						{ 11, 62, 755, 18, 17, 18, 20 },
+						{ 11, 639, 556, 18, 19, 18, 20 },
+						{ 11, 659, 556, 18, 19, 18, 20 },
 					},
 				},
 				jump = {
@@ -15525,7 +15525,7 @@ return {
 				jump_front = {
 					fps = 8,
 					frames = {
-						{ 11, 892, 856, 18, 13, 18, 20 },
+						{ 11, 894, 858, 18, 13, 18, 20 },
 					},
 				},
 			},
@@ -15550,10 +15550,10 @@ return {
 				idle_front = {
 					fps = 4,
 					frames = {
-						{ 11, 82, 753, 18, 17, 18, 22 },
-						{ 11, 102, 753, 18, 17, 18, 22 },
-						{ 11, 102, 753, 18, 17, 18, 22 },
-						{ 11, 82, 753, 18, 17, 18, 22 },
+						{ 11, 82, 755, 18, 17, 18, 22 },
+						{ 11, 102, 755, 18, 17, 18, 22 },
+						{ 11, 102, 755, 18, 17, 18, 22 },
+						{ 11, 82, 755, 18, 17, 18, 22 },
 					},
 				},
 				run = {
@@ -15570,12 +15570,12 @@ return {
 				run_front = {
 					fps = 12,
 					frames = {
-						{ 11, 912, 856, 18, 13, 18, 20 },
-						{ 11, 655, 555, 18, 19, 18, 20 },
-						{ 11, 809, 657, 18, 18, 18, 20 },
-						{ 11, 122, 753, 18, 17, 18, 20 },
-						{ 11, 675, 555, 18, 19, 18, 20 },
-						{ 11, 695, 555, 18, 19, 18, 20 },
+						{ 11, 914, 858, 18, 13, 18, 20 },
+						{ 11, 679, 556, 18, 19, 18, 20 },
+						{ 11, 915, 658, 18, 18, 18, 20 },
+						{ 11, 122, 755, 18, 17, 18, 20 },
+						{ 11, 699, 556, 18, 19, 18, 20 },
+						{ 11, 719, 556, 18, 19, 18, 20 },
 					},
 				},
 				jump = {
@@ -15587,7 +15587,7 @@ return {
 				jump_front = {
 					fps = 8,
 					frames = {
-						{ 11, 912, 856, 18, 13, 18, 20 },
+						{ 11, 914, 858, 18, 13, 18, 20 },
 					},
 				},
 			},
@@ -15612,10 +15612,10 @@ return {
 				idle_front = {
 					fps = 4,
 					frames = {
-						{ 11, 142, 753, 18, 17, 18, 22 },
-						{ 11, 162, 753, 18, 17, 18, 22 },
-						{ 11, 162, 753, 18, 17, 18, 22 },
-						{ 11, 142, 753, 18, 17, 18, 22 },
+						{ 11, 142, 755, 18, 17, 18, 22 },
+						{ 11, 162, 755, 18, 17, 18, 22 },
+						{ 11, 162, 755, 18, 17, 18, 22 },
+						{ 11, 142, 755, 18, 17, 18, 22 },
 					},
 				},
 				run = {
@@ -15632,12 +15632,12 @@ return {
 				run_front = {
 					fps = 12,
 					frames = {
-						{ 11, 932, 856, 18, 13, 18, 20 },
-						{ 11, 715, 555, 18, 19, 18, 20 },
-						{ 11, 829, 657, 18, 18, 18, 20 },
-						{ 11, 182, 753, 18, 17, 18, 20 },
-						{ 11, 735, 555, 18, 19, 18, 20 },
-						{ 11, 755, 555, 18, 19, 18, 20 },
+						{ 11, 934, 858, 18, 13, 18, 20 },
+						{ 11, 739, 556, 18, 19, 18, 20 },
+						{ 11, 935, 658, 18, 18, 18, 20 },
+						{ 11, 182, 755, 18, 17, 18, 20 },
+						{ 11, 759, 556, 18, 19, 18, 20 },
+						{ 11, 779, 556, 18, 19, 18, 20 },
 					},
 				},
 				jump = {
@@ -15649,7 +15649,7 @@ return {
 				jump_front = {
 					fps = 8,
 					frames = {
-						{ 11, 932, 856, 18, 13, 18, 20 },
+						{ 11, 934, 858, 18, 13, 18, 20 },
 					},
 				},
 			},
@@ -15674,10 +15674,10 @@ return {
 				idle_front = {
 					fps = 4,
 					frames = {
-						{ 11, 775, 555, 18, 19, 25, 9 },
-						{ 11, 795, 555, 18, 19, 25, 9 },
-						{ 11, 795, 555, 18, 19, 25, 9 },
-						{ 11, 775, 555, 18, 19, 25, 9 },
+						{ 11, 799, 556, 18, 19, 25, 9 },
+						{ 11, 819, 556, 18, 19, 25, 9 },
+						{ 11, 819, 556, 18, 19, 25, 9 },
+						{ 11, 799, 556, 18, 19, 25, 9 },
 					},
 				},
 				run = {
@@ -15694,12 +15694,12 @@ return {
 				run_front = {
 					fps = 12,
 					frames = {
-						{ 11, 682, 825, 18, 14, 21, 8 },
-						{ 11, 483, 449, 18, 20, 21, 8 },
-						{ 11, 503, 449, 18, 20, 21, 8 },
-						{ 11, 849, 657, 18, 18, 21, 8 },
-						{ 11, 523, 449, 18, 20, 21, 8 },
-						{ 11, 952, 856, 18, 13, 21, 8 },
+						{ 11, 725, 827, 18, 14, 21, 8 },
+						{ 11, 608, 449, 18, 20, 21, 8 },
+						{ 11, 628, 449, 18, 20, 21, 8 },
+						{ 11, 955, 658, 18, 18, 21, 8 },
+						{ 11, 648, 449, 18, 20, 21, 8 },
+						{ 11, 954, 858, 18, 13, 21, 8 },
 					},
 				},
 				jump = {
@@ -15711,7 +15711,7 @@ return {
 				jump_front = {
 					fps = 8,
 					frames = {
-						{ 11, 682, 825, 18, 14, 21, 8 },
+						{ 11, 725, 827, 18, 14, 21, 8 },
 					},
 				},
 			},
@@ -15736,10 +15736,10 @@ return {
 				idle_front = {
 					fps = 4,
 					frames = {
-						{ 11, 815, 555, 18, 19, 25, 9 },
-						{ 11, 835, 555, 18, 19, 25, 9 },
-						{ 11, 835, 555, 18, 19, 25, 9 },
-						{ 11, 815, 555, 18, 19, 25, 9 },
+						{ 11, 839, 556, 18, 19, 25, 9 },
+						{ 11, 859, 556, 18, 19, 25, 9 },
+						{ 11, 859, 556, 18, 19, 25, 9 },
+						{ 11, 839, 556, 18, 19, 25, 9 },
 					},
 				},
 				run = {
@@ -15756,12 +15756,12 @@ return {
 				run_front = {
 					fps = 12,
 					frames = {
-						{ 11, 702, 825, 18, 14, 21, 8 },
-						{ 11, 543, 449, 18, 20, 21, 8 },
-						{ 11, 563, 449, 18, 20, 21, 8 },
-						{ 11, 869, 657, 18, 18, 21, 8 },
-						{ 11, 583, 449, 18, 20, 21, 8 },
-						{ 11, 972, 856, 18, 13, 21, 8 },
+						{ 11, 745, 827, 18, 14, 21, 8 },
+						{ 11, 668, 449, 18, 20, 21, 8 },
+						{ 11, 688, 449, 18, 20, 21, 8 },
+						{ 11, 975, 658, 18, 18, 21, 8 },
+						{ 11, 708, 449, 18, 20, 21, 8 },
+						{ 11, 974, 858, 18, 13, 21, 8 },
 					},
 				},
 				jump = {
@@ -15773,7 +15773,7 @@ return {
 				jump_front = {
 					fps = 8,
 					frames = {
-						{ 11, 702, 825, 18, 14, 21, 8 },
+						{ 11, 745, 827, 18, 14, 21, 8 },
 					},
 				},
 			},
@@ -15798,10 +15798,10 @@ return {
 				idle_front = {
 					fps = 4,
 					frames = {
-						{ 11, 202, 753, 18, 17, 18, 22 },
-						{ 11, 222, 753, 18, 17, 18, 22 },
-						{ 11, 222, 753, 18, 17, 18, 22 },
-						{ 11, 202, 753, 18, 17, 18, 22 },
+						{ 11, 202, 755, 18, 17, 18, 22 },
+						{ 11, 222, 755, 18, 17, 18, 22 },
+						{ 11, 222, 755, 18, 17, 18, 22 },
+						{ 11, 202, 755, 18, 17, 18, 22 },
 					},
 				},
 				run = {
@@ -15818,12 +15818,12 @@ return {
 				run_front = {
 					fps = 12,
 					frames = {
-						{ 11, 992, 856, 18, 13, 18, 20 },
-						{ 11, 855, 555, 18, 19, 18, 20 },
-						{ 11, 889, 657, 18, 18, 18, 20 },
-						{ 11, 242, 753, 18, 17, 18, 20 },
-						{ 11, 875, 555, 18, 19, 18, 20 },
-						{ 11, 895, 555, 18, 19, 18, 20 },
+						{ 11, 994, 858, 18, 13, 18, 20 },
+						{ 11, 879, 556, 18, 19, 18, 20 },
+						{ 11, 995, 658, 18, 18, 18, 20 },
+						{ 11, 242, 755, 18, 17, 18, 20 },
+						{ 11, 899, 556, 18, 19, 18, 20 },
+						{ 11, 919, 556, 18, 19, 18, 20 },
 					},
 				},
 				jump = {
@@ -15835,7 +15835,7 @@ return {
 				jump_front = {
 					fps = 8,
 					frames = {
-						{ 11, 992, 856, 18, 13, 18, 20 },
+						{ 11, 994, 858, 18, 13, 18, 20 },
 					},
 				},
 			},
@@ -15852,25 +15852,25 @@ return {
 					fps = 4,
 					frames = {
 						{ 11, 807, 27, 37, 23, 11, 2 },
-						{ 11, 882, 150, 37, 22, 11, 3 },
-						{ 11, 882, 150, 37, 22, 11, 3 },
+						{ 11, 965, 150, 37, 22, 11, 3 },
+						{ 11, 965, 150, 37, 22, 11, 3 },
 						{ 11, 807, 27, 37, 23, 11, 2 },
 					},
 				},
 				idle_front = {
 					fps = 4,
 					frames = {
-						{ 11, 915, 555, 18, 19, 18, 6 },
-						{ 11, 935, 555, 18, 19, 18, 6 },
-						{ 11, 935, 555, 18, 19, 18, 6 },
-						{ 11, 915, 555, 18, 19, 18, 6 },
+						{ 11, 939, 556, 18, 19, 18, 6 },
+						{ 11, 959, 556, 18, 19, 18, 6 },
+						{ 11, 959, 556, 18, 19, 18, 6 },
+						{ 11, 939, 556, 18, 19, 18, 6 },
 					},
 				},
 				run = {
 					fps = 12,
 					frames = {
-						{ 11, 209, 383, 46, 20, 0, 3 },
-						{ 11, 813, 383, 37, 20, 9, 5 },
+						{ 11, 317, 383, 46, 20, 0, 3 },
+						{ 11, 921, 383, 37, 20, 9, 5 },
 						{ 11, 288, 291, 37, 21, 9, 4 },
 						{ 11, 649, 27, 38, 23, 7, 0 },
 						{ 11, 900, 2, 41, 23, 4, 2 },
@@ -15880,24 +15880,24 @@ return {
 				run_front = {
 					fps = 12,
 					frames = {
-						{ 11, 722, 825, 18, 14, 12, 6 },
-						{ 11, 262, 753, 18, 17, 12, 6 },
-						{ 11, 955, 555, 18, 19, 12, 6 },
-						{ 11, 975, 555, 18, 19, 12, 4 },
-						{ 11, 995, 555, 18, 19, 12, 6 },
-						{ 11, 495, 808, 18, 15, 12, 6 },
+						{ 11, 765, 827, 18, 14, 12, 6 },
+						{ 11, 262, 755, 18, 17, 12, 6 },
+						{ 11, 979, 556, 18, 19, 12, 6 },
+						{ 11, 999, 556, 18, 19, 12, 4 },
+						{ 11, 2, 577, 18, 19, 12, 6 },
+						{ 11, 534, 810, 18, 15, 12, 6 },
 					},
 				},
 				jump = {
 					fps = 8,
 					frames = {
-						{ 11, 209, 383, 46, 20, 0, 3 },
+						{ 11, 317, 383, 46, 20, 0, 3 },
 					},
 				},
 				jump_front = {
 					fps = 8,
 					frames = {
-						{ 11, 722, 825, 18, 14, 12, 6 },
+						{ 11, 765, 827, 18, 14, 12, 6 },
 					},
 				},
 			},
@@ -15922,10 +15922,10 @@ return {
 				idle_front = {
 					fps = 4,
 					frames = {
-						{ 11, 2, 576, 18, 19, 25, 9 },
-						{ 11, 22, 576, 18, 19, 25, 9 },
-						{ 11, 22, 576, 18, 19, 25, 9 },
-						{ 11, 2, 576, 18, 19, 25, 9 },
+						{ 11, 22, 577, 18, 19, 25, 9 },
+						{ 11, 42, 577, 18, 19, 25, 9 },
+						{ 11, 42, 577, 18, 19, 25, 9 },
+						{ 11, 22, 577, 18, 19, 25, 9 },
 					},
 				},
 				run = {
@@ -15942,12 +15942,12 @@ return {
 				run_front = {
 					fps = 12,
 					frames = {
-						{ 11, 742, 825, 18, 14, 21, 8 },
-						{ 11, 603, 449, 18, 20, 21, 8 },
-						{ 11, 623, 449, 18, 20, 21, 8 },
-						{ 11, 909, 657, 18, 18, 21, 8 },
-						{ 11, 643, 449, 18, 20, 21, 8 },
-						{ 11, 2, 871, 18, 13, 21, 8 },
+						{ 11, 785, 827, 18, 14, 21, 8 },
+						{ 11, 728, 449, 18, 20, 21, 8 },
+						{ 11, 748, 449, 18, 20, 21, 8 },
+						{ 11, 2, 678, 18, 18, 21, 8 },
+						{ 11, 768, 449, 18, 20, 21, 8 },
+						{ 11, 2, 873, 18, 13, 21, 8 },
 					},
 				},
 				jump = {
@@ -15959,7 +15959,7 @@ return {
 				jump_front = {
 					fps = 8,
 					frames = {
-						{ 11, 742, 825, 18, 14, 21, 8 },
+						{ 11, 785, 827, 18, 14, 21, 8 },
 					},
 				},
 			},
@@ -15984,10 +15984,10 @@ return {
 				idle_front = {
 					fps = 4,
 					frames = {
-						{ 11, 282, 753, 18, 17, 18, 22 },
-						{ 11, 302, 753, 18, 17, 18, 22 },
-						{ 11, 302, 753, 18, 17, 18, 22 },
-						{ 11, 282, 753, 18, 17, 18, 22 },
+						{ 11, 282, 755, 18, 17, 18, 22 },
+						{ 11, 302, 755, 18, 17, 18, 22 },
+						{ 11, 302, 755, 18, 17, 18, 22 },
+						{ 11, 282, 755, 18, 17, 18, 22 },
 					},
 				},
 				run = {
@@ -16004,12 +16004,12 @@ return {
 				run_front = {
 					fps = 12,
 					frames = {
-						{ 11, 22, 871, 18, 13, 18, 20 },
-						{ 11, 42, 576, 18, 19, 18, 20 },
-						{ 11, 929, 657, 18, 18, 18, 20 },
-						{ 11, 322, 753, 18, 17, 18, 20 },
-						{ 11, 62, 576, 18, 19, 18, 20 },
-						{ 11, 82, 576, 18, 19, 18, 20 },
+						{ 11, 22, 873, 18, 13, 18, 20 },
+						{ 11, 62, 577, 18, 19, 18, 20 },
+						{ 11, 22, 678, 18, 18, 18, 20 },
+						{ 11, 322, 755, 18, 17, 18, 20 },
+						{ 11, 82, 577, 18, 19, 18, 20 },
+						{ 11, 102, 577, 18, 19, 18, 20 },
 					},
 				},
 				jump = {
@@ -16021,7 +16021,7 @@ return {
 				jump_front = {
 					fps = 8,
 					frames = {
-						{ 11, 22, 871, 18, 13, 18, 20 },
+						{ 11, 22, 873, 18, 13, 18, 20 },
 					},
 				},
 			},
@@ -16038,25 +16038,25 @@ return {
 					fps = 4,
 					frames = {
 						{ 11, 846, 27, 37, 23, 11, 2 },
-						{ 11, 921, 150, 37, 22, 11, 3 },
-						{ 11, 921, 150, 37, 22, 11, 3 },
+						{ 11, 2, 174, 37, 22, 11, 3 },
+						{ 11, 2, 174, 37, 22, 11, 3 },
 						{ 11, 846, 27, 37, 23, 11, 2 },
 					},
 				},
 				idle_front = {
 					fps = 4,
 					frames = {
-						{ 11, 102, 576, 18, 19, 18, 6 },
-						{ 11, 122, 576, 18, 19, 18, 6 },
-						{ 11, 122, 576, 18, 19, 18, 6 },
-						{ 11, 102, 576, 18, 19, 18, 6 },
+						{ 11, 122, 577, 18, 19, 18, 6 },
+						{ 11, 142, 577, 18, 19, 18, 6 },
+						{ 11, 142, 577, 18, 19, 18, 6 },
+						{ 11, 122, 577, 18, 19, 18, 6 },
 					},
 				},
 				run = {
 					fps = 12,
 					frames = {
-						{ 11, 257, 383, 46, 20, 0, 3 },
-						{ 11, 852, 383, 37, 20, 9, 5 },
+						{ 11, 365, 383, 46, 20, 0, 3 },
+						{ 11, 960, 383, 37, 20, 9, 5 },
 						{ 11, 327, 291, 37, 21, 9, 4 },
 						{ 11, 689, 27, 38, 23, 7, 0 },
 						{ 11, 943, 2, 41, 23, 4, 2 },
@@ -16066,24 +16066,24 @@ return {
 				run_front = {
 					fps = 12,
 					frames = {
-						{ 11, 762, 825, 18, 14, 12, 6 },
-						{ 11, 342, 753, 18, 17, 12, 6 },
-						{ 11, 142, 576, 18, 19, 12, 6 },
-						{ 11, 162, 576, 18, 19, 12, 4 },
-						{ 11, 182, 576, 18, 19, 12, 6 },
-						{ 11, 515, 808, 18, 15, 12, 6 },
+						{ 11, 805, 827, 18, 14, 12, 6 },
+						{ 11, 342, 755, 18, 17, 12, 6 },
+						{ 11, 162, 577, 18, 19, 12, 6 },
+						{ 11, 182, 577, 18, 19, 12, 4 },
+						{ 11, 202, 577, 18, 19, 12, 6 },
+						{ 11, 554, 810, 18, 15, 12, 6 },
 					},
 				},
 				jump = {
 					fps = 8,
 					frames = {
-						{ 11, 257, 383, 46, 20, 0, 3 },
+						{ 11, 365, 383, 46, 20, 0, 3 },
 					},
 				},
 				jump_front = {
 					fps = 8,
 					frames = {
-						{ 11, 762, 825, 18, 14, 12, 6 },
+						{ 11, 805, 827, 18, 14, 12, 6 },
 					},
 				},
 			},
@@ -16368,7 +16368,7 @@ return {
 					ox = 47,
 					oy = 75,
 					frames = {
-						{ 11, 185, 102, 81, 22, 7, 56 },
+						{ 11, 277, 102, 81, 22, 7, 56 },
 						{ 8, 271, 318, 81, 56, 6, 22 },
 						{ 6, 429, 587, 94, 78, 0, 0 },
 						{ 7, 542, 861, 91, 67, 2, 9 },
@@ -16383,12 +16383,12 @@ return {
 					ox = 64,
 					oy = 36,
 					frames = {
-						{ 11, 919, 471, 48, 19, 34, 17 },
-						{ 11, 2, 471, 100, 19, 15, 17 },
+						{ 11, 953, 471, 48, 19, 34, 17 },
+						{ 11, 36, 471, 100, 19, 15, 17 },
 						{ 9, 839, 379, 132, 36, 1, 0 },
 						{ 11, 782, 222, 123, 21, 0, 15 },
 						{ 10, 763, 720, 97, 25, 14, 11 },
-						{ 11, 2, 886, 72, 12, 27, 24 },
+						{ 11, 2, 888, 72, 12, 27, 24 },
 					},
 				},
 				fx_pillar = {
@@ -16414,7 +16414,7 @@ return {
 					ox = 21,
 					oy = 51,
 					frames = {
-						{ 11, 136, 492, 42, 19, 0, 32 },
+						{ 11, 181, 493, 42, 19, 0, 32 },
 						{ 9, 551, 456, 38, 36, 2, 15 },
 						{ 8, 855, 652, 42, 51, 0, 0 },
 						{ 10, 588, 775, 31, 25, 6, 26 },
@@ -16442,8 +16442,8 @@ return {
 					oy = 26,
 					frames = {
 						{ 10, 785, 692, 28, 26, 2, 0 },
-						{ 11, 122, 198, 27, 22, 2, 4 },
-						{ 11, 2, 808, 32, 15, 0, 11 },
+						{ 11, 215, 198, 27, 22, 2, 4 },
+						{ 11, 84, 810, 32, 15, 0, 11 },
 						{ 10, 815, 692, 28, 26, 2, 0 },
 					},
 				},
@@ -16456,8 +16456,8 @@ return {
 					frames = {
 						{ 11, 281, 245, 63, 21, 1, 11 },
 						{ 9, 2, 925, 64, 32, 1, 0 },
-						{ 11, 560, 360, 67, 20, 0, 12 },
-						{ 11, 672, 808, 56, 14, 5, 18 },
+						{ 11, 662, 360, 67, 20, 0, 12 },
+						{ 11, 711, 810, 56, 14, 5, 18 },
 					},
 				},
 				fx_roar = {
@@ -16467,7 +16467,7 @@ return {
 					ox = 61,
 					oy = 114,
 					frames = {
-						{ 11, 748, 77, 93, 22, 14, 92 },
+						{ 11, 850, 77, 93, 22, 14, 92 },
 						{ 6, 361, 258, 103, 81, 10, 33 },
 						{ 3, 304, 386, 121, 114, 0, 0 },
 						{ 3, 2, 502, 119, 110, 1, 4 },
@@ -16672,7 +16672,7 @@ return {
 					frames = {
 						{ 10, 381, 692, 35, 26, 1, 0 },
 						{ 10, 305, 881, 35, 24, 0, 2 },
-						{ 11, 40, 825, 34, 14, 2, 12 },
+						{ 11, 81, 827, 34, 14, 2, 12 },
 						{ 11, 2, 52, 34, 23, 1, 3 },
 					},
 				},
@@ -16683,10 +16683,10 @@ return {
 					ox = 23,
 					oy = 24,
 					frames = {
-						{ 11, 445, 856, 39, 13, 3, 11 },
+						{ 11, 445, 858, 39, 13, 3, 11 },
 						{ 10, 335, 829, 45, 24, 0, 0 },
 						{ 11, 143, 2, 45, 23, 0, 1 },
-						{ 11, 265, 772, 37, 16, 5, 8 },
+						{ 11, 265, 774, 37, 16, 5, 8 },
 					},
 				},
 				fx_lantern = {
@@ -16696,7 +16696,7 @@ return {
 					ox = 33,
 					oy = 58,
 					frames = {
-						{ 11, 40, 790, 17, 16, 25, 26 },
+						{ 11, 104, 792, 17, 16, 25, 26 },
 						{ 9, 863, 177, 40, 39, 13, 14 },
 						{ 8, 664, 258, 63, 57, 2, 1 },
 						{ 8, 2, 433, 65, 54, 0, 0 },
@@ -16732,7 +16732,7 @@ return {
 						{ 8, 88, 953, 69, 44, 1, 12 },
 						{ 8, 532, 652, 69, 51, 1, 0 },
 						{ 9, 546, 418, 66, 36, 3, 15 },
-						{ 11, 413, 900, 54, 11, 9, 40 },
+						{ 11, 413, 902, 54, 11, 9, 40 },
 					},
 				},
 				fx_roar = {
@@ -17041,10 +17041,10 @@ return {
 					ox = 32,
 					oy = 9,
 					frames = {
-						{ 11, 516, 927, 62, 9, 0, 0 },
-						{ 11, 644, 927, 58, 9, 2, 0 },
-						{ 11, 704, 927, 57, 9, 6, 0 },
-						{ 11, 580, 927, 62, 9, 1, 0 },
+						{ 11, 516, 929, 62, 9, 0, 0 },
+						{ 11, 644, 929, 58, 9, 2, 0 },
+						{ 11, 704, 929, 57, 9, 6, 0 },
+						{ 11, 580, 929, 62, 9, 1, 0 },
 					},
 				},
 				fx_muzzle = {
@@ -17054,10 +17054,10 @@ return {
 					ox = 17,
 					oy = 29,
 					frames = {
-						{ 11, 918, 988, 7, 7, 13, 17 },
+						{ 11, 918, 990, 7, 7, 13, 17 },
 						{ 10, 521, 881, 33, 24, 0, 0 },
-						{ 11, 805, 914, 19, 10, 9, 11 },
-						{ 11, 243, 997, 7, 6, 14, 15 },
+						{ 11, 828, 916, 19, 10, 9, 11 },
+						{ 11, 243, 999, 7, 6, 14, 15 },
 					},
 				},
 				fx_rain = {
@@ -17072,7 +17072,7 @@ return {
 						{ 9, 298, 494, 24, 36, 2, 96 },
 						{ 8, 601, 858, 32, 46, 0, 85 },
 						{ 9, 598, 134, 32, 40, 0, 91 },
-						{ 11, 794, 988, 21, 7, 5, 124 },
+						{ 11, 794, 990, 21, 7, 5, 124 },
 					},
 				},
 				fx_trap = {
@@ -17082,12 +17082,12 @@ return {
 					ox = 16,
 					oy = 53,
 					frames = {
-						{ 11, 354, 938, 22, 9, 7, 44 },
-						{ 11, 536, 886, 23, 12, 3, 41 },
+						{ 11, 354, 940, 22, 9, 7, 44 },
+						{ 11, 536, 888, 23, 12, 3, 41 },
 						{ 8, 442, 489, 31, 53, 0, 0 },
 						{ 8, 475, 489, 31, 53, 1, 0 },
 						{ 8, 626, 705, 31, 50, 1, 3 },
-						{ 11, 665, 914, 22, 10, 4, 43 },
+						{ 11, 688, 916, 22, 10, 4, 43 },
 					},
 				},
 				fx_pierce = {
@@ -17097,10 +17097,10 @@ return {
 					ox = 45,
 					oy = 22,
 					frames = {
-						{ 11, 843, 77, 90, 22, 0, 0 },
-						{ 11, 94, 102, 89, 22, 2, 0 },
-						{ 11, 268, 102, 80, 22, 10, 0 },
 						{ 11, 2, 102, 90, 22, 0, 0 },
+						{ 11, 186, 102, 89, 22, 2, 0 },
+						{ 11, 360, 102, 80, 22, 10, 0 },
+						{ 11, 94, 102, 90, 22, 0, 0 },
 					},
 				},
 				fx_blast = {
@@ -17110,7 +17110,7 @@ return {
 					ox = 23,
 					oy = 55,
 					frames = {
-						{ 11, 1002, 657, 15, 18, 16, 33 },
+						{ 11, 95, 678, 15, 18, 16, 33 },
 						{ 8, 365, 433, 45, 54, 0, 0 },
 						{ 9, 45, 134, 37, 41, 6, 12 },
 						{ 11, 414, 77, 22, 23, 13, 26 },
@@ -17123,7 +17123,7 @@ return {
 					ox = 54,
 					oy = 101,
 					frames = {
-						{ 11, 339, 914, 102, 10, 3, 91 },
+						{ 11, 362, 916, 102, 10, 3, 91 },
 						{ 8, 877, 544, 104, 52, 2, 49 },
 						{ 3, 2, 823, 106, 101, 2, 0 },
 						{ 5, 246, 931, 108, 85, 0, 16 },
@@ -17140,10 +17140,10 @@ return {
 					ox = 21,
 					oy = 24,
 					frames = {
-						{ 11, 464, 938, 19, 9, 12, 16 },
+						{ 11, 464, 940, 19, 9, 12, 16 },
 						{ 10, 346, 855, 40, 24, 0, 1 },
 						{ 10, 297, 775, 37, 25, 1, 0 },
-						{ 11, 394, 886, 31, 12, 5, 13 },
+						{ 11, 394, 888, 31, 12, 5, 13 },
 					},
 				},
 				fx_land = {
@@ -17153,10 +17153,10 @@ return {
 					ox = 21,
 					oy = 21,
 					frames = {
-						{ 11, 984, 988, 37, 6, 2, 15 },
+						{ 11, 984, 990, 37, 6, 2, 15 },
 						{ 11, 718, 268, 43, 21, 0, 0 },
-						{ 11, 247, 886, 42, 12, 0, 9 },
-						{ 11, 40, 997, 33, 6, 4, 15 },
+						{ 11, 247, 888, 42, 12, 0, 9 },
+						{ 11, 40, 999, 33, 6, 4, 15 },
 					},
 				},
 			},
@@ -17469,12 +17469,12 @@ return {
 					ox = 12,
 					oy = 83,
 					frames = {
-						{ 11, 694, 677, 69, 17, 16, 30 },
+						{ 11, 804, 678, 69, 17, 16, 30 },
 						{ 10, 723, 2, 97, 31, 8, 13 },
 						{ 7, 517, 581, 117, 68, 0, 6 },
 						{ 8, 246, 652, 107, 51, 4, 0 },
 						{ 9, 210, 418, 85, 36, 16, 4 },
-						{ 11, 2, 126, 49, 22, 37, 16 },
+						{ 11, 104, 126, 49, 22, 37, 16 },
 					},
 				},
 				fx_cleave = {
@@ -17527,10 +17527,10 @@ return {
 					ox = 21,
 					oy = 25,
 					frames = {
-						{ 11, 352, 492, 40, 19, 1, 6 },
+						{ 11, 397, 493, 40, 19, 1, 6 },
 						{ 11, 641, 2, 42, 23, 0, 2 },
 						{ 10, 174, 775, 41, 25, 1, 0 },
-						{ 11, 267, 492, 41, 19, 0, 6 },
+						{ 11, 312, 493, 41, 19, 0, 6 },
 					},
 				},
 				fx_blade = {
@@ -17566,10 +17566,10 @@ return {
 					ox = 24,
 					oy = 43,
 					frames = {
-						{ 11, 131, 871, 13, 13, 17, 11 },
+						{ 11, 131, 873, 13, 13, 17, 11 },
 						{ 9, 349, 532, 46, 35, 2, 0 },
-						{ 11, 389, 126, 44, 22, 0, 6 },
-						{ 11, 217, 900, 12, 12, 18, 12 },
+						{ 11, 491, 126, 44, 22, 0, 6 },
+						{ 11, 217, 902, 12, 12, 18, 12 },
 					},
 				},
 				fx_page = {
@@ -17594,7 +17594,7 @@ return {
 					ox = 13,
 					oy = 103,
 					frames = {
-						{ 11, 541, 938, 16, 9, 5, 94 },
+						{ 11, 541, 940, 16, 9, 5, 94 },
 						{ 9, 28, 300, 24, 38, 1, 65 },
 						{ 3, 241, 614, 26, 103, 0, 0 },
 						{ 3, 269, 614, 26, 103, 0, 0 },
@@ -17641,10 +17641,10 @@ return {
 					ox = 21,
 					oy = 24,
 					frames = {
-						{ 11, 672, 988, 23, 7, 10, 17 },
-						{ 11, 441, 383, 41, 20, 0, 4 },
+						{ 11, 672, 990, 23, 7, 10, 17 },
+						{ 11, 549, 383, 41, 20, 0, 4 },
 						{ 10, 303, 855, 41, 24, 1, 0 },
-						{ 11, 456, 886, 26, 12, 8, 12 },
+						{ 11, 456, 888, 26, 12, 8, 12 },
 					},
 				},
 				fx_land = {
@@ -17654,10 +17654,10 @@ return {
 					ox = 22,
 					oy = 17,
 					frames = {
-						{ 11, 75, 997, 32, 6, 7, 11 },
-						{ 11, 848, 696, 45, 17, 0, 0 },
-						{ 11, 518, 900, 43, 11, 1, 6 },
-						{ 11, 570, 969, 31, 8, 7, 9 },
+						{ 11, 75, 999, 32, 6, 7, 11 },
+						{ 11, 969, 698, 45, 17, 0, 0 },
+						{ 11, 518, 902, 43, 11, 1, 6 },
+						{ 11, 570, 971, 31, 8, 7, 9 },
 					},
 				},
 			},
@@ -18073,8 +18073,8 @@ return {
 						{ 9, 864, 219, 71, 38, 8, 8 },
 						{ 8, 117, 858, 95, 46, 0, 0 },
 						{ 9, 677, 785, 82, 33, 10, 13 },
-						{ 11, 629, 360, 61, 20, 17, 26 },
-						{ 11, 601, 900, 30, 11, 30, 35 },
+						{ 11, 731, 360, 61, 20, 17, 26 },
+						{ 11, 601, 902, 30, 11, 30, 35 },
 					},
 				},
 				fx_spin = {
@@ -18099,7 +18099,7 @@ return {
 					ox = 21,
 					oy = 64,
 					frames = {
-						{ 11, 299, 914, 15, 11, 14, 55 },
+						{ 11, 322, 916, 15, 11, 14, 55 },
 						{ 10, 230, 168, 35, 31, 4, 35 },
 						{ 8, 438, 258, 41, 58, 0, 6 },
 						{ 8, 627, 2, 40, 64, 1, 0 },
@@ -18114,7 +18114,7 @@ return {
 					ox = 31,
 					oy = 44,
 					frames = {
-						{ 11, 587, 808, 12, 15, 24, 29 },
+						{ 11, 626, 810, 12, 15, 24, 29 },
 						{ 10, 862, 720, 62, 25, 0, 19 },
 						{ 8, 159, 953, 62, 44, 0, 0 },
 						{ 9, 617, 606, 62, 34, 0, 10 },
@@ -18153,10 +18153,10 @@ return {
 					ox = 9,
 					oy = 26,
 					frames = {
-						{ 11, 724, 337, 18, 21, 0, 5 },
-						{ 11, 87, 360, 14, 21, 2, 5 },
+						{ 11, 885, 337, 18, 21, 0, 5 },
+						{ 11, 189, 360, 14, 21, 2, 5 },
 						{ 10, 634, 720, 16, 26, 1, 0 },
-						{ 11, 744, 337, 18, 21, 0, 5 },
+						{ 11, 905, 337, 18, 21, 0, 5 },
 					},
 				},
 				fx_bigjar = {
@@ -18198,10 +18198,10 @@ return {
 					ox = 26,
 					oy = 27,
 					frames = {
-						{ 11, 697, 988, 23, 7, 12, 20 },
+						{ 11, 697, 990, 23, 7, 12, 20 },
 						{ 10, 2, 577, 48, 27, 4, 0 },
 						{ 11, 438, 268, 48, 21, 0, 6 },
-						{ 11, 535, 914, 30, 10, 12, 17 },
+						{ 11, 558, 916, 30, 10, 12, 17 },
 					},
 				},
 				fx_land = {
@@ -18211,10 +18211,10 @@ return {
 					ox = 27,
 					oy = 47,
 					frames = {
-						{ 11, 960, 150, 37, 22, 9, 25 },
+						{ 11, 41, 174, 37, 22, 9, 25 },
 						{ 8, 108, 809, 53, 47, 0, 0 },
 						{ 9, 906, 785, 53, 33, 0, 14 },
-						{ 11, 215, 617, 31, 18, 12, 29 },
+						{ 11, 297, 618, 31, 18, 12, 29 },
 					},
 				},
 			},
@@ -18474,12 +18474,12 @@ return {
 					ox = 47,
 					oy = 46,
 					frames = {
-						{ 11, 516, 988, 85, 7, 4, 39 },
-						{ 11, 516, 677, 90, 17, 2, 29 },
+						{ 11, 516, 990, 85, 7, 4, 39 },
+						{ 11, 626, 678, 90, 17, 2, 29 },
 						{ 8, 214, 858, 93, 46, 0, 0 },
 						{ 8, 309, 858, 93, 46, 1, 0 },
-						{ 11, 573, 790, 90, 15, 2, 31 },
-						{ 11, 654, 753, 84, 16, 2, 30 },
+						{ 11, 637, 792, 90, 15, 2, 31 },
+						{ 11, 654, 755, 84, 16, 2, 30 },
 					},
 				},
 				fx_spout = {
@@ -18489,12 +18489,12 @@ return {
 					ox = 14,
 					oy = 96,
 					frames = {
-						{ 11, 304, 938, 24, 9, 2, 87 },
+						{ 11, 304, 940, 24, 9, 2, 87 },
 						{ 10, 573, 907, 24, 24, 1, 72 },
 						{ 4, 129, 908, 27, 96, 0, 0 },
 						{ 6, 284, 746, 23, 76, 2, 20 },
 						{ 9, 28, 890, 24, 33, 2, 63 },
-						{ 11, 510, 886, 24, 12, 2, 84 },
+						{ 11, 510, 888, 24, 12, 2, 84 },
 					},
 				},
 				fx_roar = {
@@ -18504,14 +18504,14 @@ return {
 					ox = 50,
 					oy = 91,
 					frames = {
-						{ 11, 398, 856, 45, 13, 27, 78 },
-						{ 11, 373, 471, 61, 19, 20, 72 },
+						{ 11, 398, 858, 45, 13, 27, 78 },
+						{ 11, 407, 471, 61, 19, 20, 72 },
 						{ 5, 117, 843, 96, 86, 2, 5 },
 						{ 5, 273, 386, 98, 91, 0, 0 },
 						{ 5, 117, 843, 96, 86, 2, 5 },
 						{ 5, 273, 386, 98, 91, 0, 0 },
 						{ 8, 908, 68, 96, 61, 2, 30 },
-						{ 11, 608, 677, 84, 17, 6, 74 },
+						{ 11, 718, 678, 84, 17, 6, 74 },
 					},
 				},
 				fx_jump = {
@@ -18521,10 +18521,10 @@ return {
 					ox = 23,
 					oy = 31,
 					frames = {
-						{ 11, 900, 988, 16, 7, 15, 24 },
+						{ 11, 900, 990, 16, 7, 15, 24 },
 						{ 10, 549, 135, 44, 31, 0, 0 },
 						{ 10, 564, 748, 44, 25, 1, 6 },
-						{ 11, 291, 886, 33, 12, 6, 19 },
+						{ 11, 291, 888, 33, 12, 6, 19 },
 					},
 				},
 				fx_land = {
@@ -18534,10 +18534,10 @@ return {
 					ox = 24,
 					oy = 45,
 					frames = {
-						{ 11, 663, 900, 25, 11, 11, 34 },
+						{ 11, 663, 902, 25, 11, 11, 34 },
 						{ 8, 276, 906, 47, 45, 0, 0 },
 						{ 9, 636, 340, 48, 37, 0, 8 },
-						{ 11, 213, 938, 35, 9, 6, 36 },
+						{ 11, 213, 940, 35, 9, 6, 36 },
 					},
 				},
 			},
@@ -18826,7 +18826,7 @@ return {
 						{ 8, 887, 906, 88, 44, 1, 0 },
 						{ 9, 181, 2, 86, 43, 0, 1 },
 						{ 10, 815, 802, 77, 24, 4, 20 },
-						{ 11, 516, 969, 52, 8, 18, 36 },
+						{ 11, 516, 971, 52, 8, 18, 36 },
 					},
 				},
 				fx_alarm = {
@@ -18836,7 +18836,7 @@ return {
 					ox = 20,
 					oy = 150,
 					frames = {
-						{ 11, 357, 734, 27, 17, 7, 133 },
+						{ 11, 485, 736, 27, 17, 7, 133 },
 						{ 11, 209, 291, 38, 21, 1, 129 },
 						{ 9, 819, 340, 36, 37, 2, 113 },
 						{ 2, 569, 2, 39, 150, 0, 0 },
@@ -18851,7 +18851,7 @@ return {
 					ox = 62,
 					oy = 70,
 					frames = {
-						{ 11, 180, 492, 42, 19, 41, 51 },
+						{ 11, 225, 493, 42, 19, 41, 51 },
 						{ 9, 434, 134, 60, 40, 32, 30 },
 						{ 7, 267, 295, 123, 70, 0, 0 },
 						{ 7, 525, 792, 116, 67, 4, 3 },
@@ -19215,12 +19215,12 @@ return {
 					ox = 32,
 					oy = 20,
 					frames = {
-						{ 11, 486, 856, 37, 13, 22, 11 },
-						{ 11, 922, 753, 56, 16, 17, 7 },
-						{ 11, 218, 360, 95, 20, 0, 3 },
+						{ 11, 486, 858, 37, 13, 22, 11 },
+						{ 11, 922, 755, 56, 16, 17, 7 },
+						{ 11, 320, 360, 95, 20, 0, 3 },
 						{ 10, 738, 958, 95, 23, 1, 0 },
-						{ 11, 442, 576, 93, 18, 1, 5 },
-						{ 11, 665, 790, 73, 15, 2, 8 },
+						{ 11, 462, 577, 93, 18, 1, 5 },
+						{ 11, 729, 792, 73, 15, 2, 8 },
 					},
 				},
 				fx_fireball = {
@@ -19232,10 +19232,10 @@ return {
 					frames = {
 						{ 9, 799, 260, 30, 38, 11, 85 },
 						{ 9, 705, 456, 33, 36, 9, 87 },
-						{ 11, 47, 492, 43, 19, 3, 104 },
+						{ 11, 92, 493, 43, 19, 3, 104 },
 						{ 3, 2, 261, 51, 123, 0, 0 },
 						{ 6, 597, 667, 47, 77, 3, 46 },
-						{ 11, 895, 696, 40, 17, 5, 106 },
+						{ 11, 2, 717, 40, 17, 5, 106 },
 					},
 				},
 				fx_bite = {
@@ -19260,12 +19260,12 @@ return {
 					ox = 43,
 					oy = 23,
 					frames = {
-						{ 11, 689, 914, 22, 10, 51, 13 },
-						{ 11, 2, 513, 31, 19, 22, 4 },
+						{ 11, 712, 916, 22, 10, 51, 13 },
+						{ 11, 36, 514, 31, 19, 22, 4 },
 						{ 10, 835, 958, 79, 23, 4, 0 },
-						{ 11, 350, 102, 78, 22, 0, 1 },
-						{ 11, 763, 927, 54, 9, 13, 14 },
-						{ 11, 2, 938, 45, 9, 21, 14 },
+						{ 11, 442, 102, 78, 22, 0, 1 },
+						{ 11, 763, 929, 54, 9, 13, 14 },
+						{ 11, 2, 940, 45, 9, 21, 14 },
 					},
 				},
 				fx_gust = {
@@ -19605,12 +19605,12 @@ return {
 					ox = 19,
 					oy = 43,
 					frames = {
-						{ 11, 362, 753, 18, 17, 6, 26 },
+						{ 11, 362, 755, 18, 17, 6, 26 },
 						{ 10, 513, 486, 53, 28, 8, 15 },
 						{ 8, 752, 953, 92, 43, 1, 0 },
 						{ 9, 297, 418, 85, 36, 0, 7 },
 						{ 10, 926, 720, 53, 25, 8, 18 },
-						{ 11, 954, 808, 39, 14, 5, 29 },
+						{ 11, 2, 827, 39, 14, 5, 29 },
 					},
 				},
 				fx_wing = {
@@ -19620,12 +19620,12 @@ return {
 					ox = 48,
 					oy = 41,
 					frames = {
-						{ 11, 902, 617, 29, 18, 33, 23 },
+						{ 11, 984, 618, 29, 18, 33, 23 },
 						{ 10, 845, 635, 67, 26, 13, 15 },
 						{ 9, 141, 47, 99, 41, 0, 0 },
 						{ 10, 93, 36, 89, 31, 4, 10 },
-						{ 11, 811, 790, 69, 15, 10, 26 },
-						{ 11, 443, 914, 52, 10, 21, 31 },
+						{ 11, 875, 792, 69, 15, 10, 26 },
+						{ 11, 466, 916, 52, 10, 21, 31 },
 					},
 				},
 				fx_crystal = {
@@ -19640,7 +19640,7 @@ return {
 						{ 8, 579, 705, 45, 50, 2, 43 },
 						{ 5, 274, 291, 50, 93, 0, 0 },
 						{ 7, 714, 2, 40, 72, 5, 21 },
-						{ 11, 685, 597, 41, 18, 5, 75 },
+						{ 11, 740, 598, 41, 18, 5, 75 },
 					},
 				},
 				fx_pillar = {
@@ -19650,12 +19650,12 @@ return {
 					ox = 23,
 					oy = 151,
 					frames = {
-						{ 11, 250, 938, 25, 9, 11, 142 },
+						{ 11, 250, 940, 25, 9, 11, 142 },
 						{ 8, 729, 258, 42, 57, 2, 94 },
 						{ 2, 522, 2, 45, 151, 0, 0 },
 						{ 5, 2, 386, 45, 92, 1, 59 },
 						{ 8, 563, 809, 41, 47, 3, 104 },
-						{ 11, 277, 938, 25, 9, 11, 142 },
+						{ 11, 277, 940, 25, 9, 11, 142 },
 					},
 				},
 				fx_moonfall = {
@@ -19670,7 +19670,7 @@ return {
 						{ 2, 41, 2, 51, 170, 0, 0 },
 						{ 8, 319, 489, 51, 53, 1, 117 },
 						{ 3, 978, 132, 43, 124, 4, 46 },
-						{ 11, 469, 900, 47, 11, 1, 159 },
+						{ 11, 469, 902, 47, 11, 1, 159 },
 					},
 				},
 				fx_seal = {
@@ -19906,10 +19906,10 @@ return {
 						{ 7, 485, 722, 73, 68, 160, 79 },
 						{ 7, 485, 722, 73, 68, 160, 79 },
 						{ 7, 485, 722, 73, 68, 160, 79 },
-						{ 11, 462, 753, 3, 17, 230, 130 },
-						{ 11, 462, 753, 3, 17, 230, 130 },
-						{ 11, 462, 753, 3, 17, 230, 130 },
-						{ 11, 462, 753, 3, 17, 230, 130 },
+						{ 11, 462, 755, 3, 17, 230, 130 },
+						{ 11, 462, 755, 3, 17, 230, 130 },
+						{ 11, 462, 755, 3, 17, 230, 130 },
+						{ 11, 462, 755, 3, 17, 230, 130 },
 					},
 				},
 				spawn2 = {
@@ -20134,10 +20134,10 @@ return {
 						{ 7, 560, 722, 73, 68, 0, 79 },
 						{ 7, 560, 722, 73, 68, 0, 79 },
 						{ 7, 560, 722, 73, 68, 0, 79 },
-						{ 11, 467, 753, 3, 17, 0, 130 },
-						{ 11, 467, 753, 3, 17, 0, 130 },
-						{ 11, 467, 753, 3, 17, 0, 130 },
-						{ 11, 467, 753, 3, 17, 0, 130 },
+						{ 11, 467, 755, 3, 17, 0, 130 },
+						{ 11, 467, 755, 3, 17, 0, 130 },
+						{ 11, 467, 755, 3, 17, 0, 130 },
+						{ 11, 467, 755, 3, 17, 0, 130 },
 					},
 				},
 				spawn3 = {
@@ -20501,7 +20501,7 @@ return {
 					oy = 56,
 					frames = {
 						{ 10, 779, 424, 33, 29, 25, 31 },
-						{ 11, 855, 174, 30, 22, 19, 38 },
+						{ 11, 933, 174, 30, 22, 19, 38 },
 						{ 10, 2, 517, 41, 28, 14, 32 },
 						{ 9, 254, 925, 55, 32, 8, 28 },
 						{ 9, 835, 785, 69, 33, 1, 26 },
@@ -20554,7 +20554,7 @@ return {
 						{ 1, 868, 833, 54, 172, 2, 3 },
 						{ 1, 924, 833, 42, 172, 0, 3 },
 						{ 2, 2, 2, 30, 171, 11, 4 },
-						{ 11, 742, 900, 24, 11, 12, 164 },
+						{ 11, 742, 902, 24, 11, 12, 164 },
 					},
 				},
 				fx_erupt = {
@@ -20632,9 +20632,9 @@ return {
 					ox = 57,
 					oy = 42,
 					frames = {
-						{ 11, 927, 988, 55, 6, 39, 37 },
-						{ 11, 603, 988, 67, 7, 32, 36 },
-						{ 11, 537, 576, 77, 18, 29, 27 },
+						{ 11, 927, 990, 55, 6, 39, 37 },
+						{ 11, 603, 990, 67, 7, 32, 36 },
+						{ 11, 557, 577, 77, 18, 29, 27 },
 						{ 10, 759, 635, 84, 26, 28, 19 },
 						{ 9, 132, 750, 117, 33, 0, 12 },
 						{ 10, 604, 2, 117, 31, 0, 12 },
@@ -20671,20 +20671,20 @@ return {
 					ox = 256,
 					oy = 11,
 					frames = {
-						{ 11, 262, 997, 512, 5, 0, 9 },
+						{ 11, 262, 999, 512, 5, 0, 9 },
 						{ 11, 2, 222, 512, 21, 0, 1 },
 						{ 10, 2, 933, 512, 23, 0, 0 },
 						{ 10, 2, 958, 512, 23, 0, 0 },
-						{ 11, 2, 677, 512, 17, 0, 3 },
-						{ 11, 59, 790, 512, 15, 0, 4 },
-						{ 11, 2, 841, 512, 13, 0, 5 },
-						{ 11, 159, 871, 512, 12, 0, 4 },
-						{ 11, 2, 927, 512, 9, 0, 6 },
-						{ 11, 2, 949, 512, 8, 0, 6 },
-						{ 11, 2, 959, 512, 8, 0, 6 },
-						{ 11, 2, 969, 512, 8, 0, 5 },
-						{ 11, 2, 979, 512, 7, 0, 6 },
-						{ 11, 2, 988, 512, 7, 0, 6 },
+						{ 11, 112, 678, 512, 17, 0, 3 },
+						{ 11, 123, 792, 512, 15, 0, 4 },
+						{ 11, 2, 843, 512, 13, 0, 5 },
+						{ 11, 159, 873, 512, 12, 0, 4 },
+						{ 11, 2, 929, 512, 9, 0, 6 },
+						{ 11, 2, 951, 512, 8, 0, 6 },
+						{ 11, 2, 961, 512, 8, 0, 6 },
+						{ 11, 2, 971, 512, 8, 0, 5 },
+						{ 11, 2, 981, 512, 7, 0, 6 },
+						{ 11, 2, 990, 512, 7, 0, 6 },
 					},
 				},
 				fx_wave = {
@@ -20694,15 +20694,15 @@ return {
 					ox = 29,
 					oy = 12,
 					frames = {
-						{ 11, 811, 841, 56, 13, 0, 1 },
-						{ 11, 752, 841, 57, 13, 0, 1 },
-						{ 11, 230, 856, 54, 13, 3, 1 },
-						{ 11, 286, 856, 54, 13, 3, 1 },
-						{ 11, 342, 856, 54, 13, 3, 1 },
-						{ 11, 730, 808, 54, 14, 3, 0 },
-						{ 11, 786, 808, 54, 14, 3, 0 },
-						{ 11, 842, 808, 54, 14, 3, 0 },
-						{ 11, 898, 808, 54, 14, 3, 0 },
+						{ 11, 811, 843, 56, 13, 0, 1 },
+						{ 11, 752, 843, 57, 13, 0, 1 },
+						{ 11, 230, 858, 54, 13, 3, 1 },
+						{ 11, 286, 858, 54, 13, 3, 1 },
+						{ 11, 342, 858, 54, 13, 3, 1 },
+						{ 11, 769, 810, 54, 14, 3, 0 },
+						{ 11, 825, 810, 54, 14, 3, 0 },
+						{ 11, 881, 810, 54, 14, 3, 0 },
+						{ 11, 937, 810, 54, 14, 3, 0 },
 						false,
 					},
 				},
@@ -20713,15 +20713,15 @@ return {
 					ox = 28,
 					oy = 11,
 					frames = {
-						{ 11, 76, 886, 55, 12, 0, 1 },
-						{ 11, 133, 886, 55, 12, 0, 1 },
-						{ 11, 190, 886, 55, 12, 0, 1 },
-						{ 11, 869, 841, 55, 13, 0, 0 },
-						{ 11, 926, 841, 55, 13, 0, 0 },
-						{ 11, 2, 856, 55, 13, 0, 0 },
-						{ 11, 59, 856, 55, 13, 0, 0 },
-						{ 11, 116, 856, 55, 13, 0, 0 },
-						{ 11, 173, 856, 55, 13, 0, 0 },
+						{ 11, 76, 888, 55, 12, 0, 1 },
+						{ 11, 133, 888, 55, 12, 0, 1 },
+						{ 11, 190, 888, 55, 12, 0, 1 },
+						{ 11, 869, 843, 55, 13, 0, 0 },
+						{ 11, 926, 843, 55, 13, 0, 0 },
+						{ 11, 2, 858, 55, 13, 0, 0 },
+						{ 11, 59, 858, 55, 13, 0, 0 },
+						{ 11, 116, 858, 55, 13, 0, 0 },
+						{ 11, 173, 858, 55, 13, 0, 0 },
 						false,
 					},
 				},
@@ -20768,54 +20768,6 @@ return {
 				},
 			},
 		},
-		pfx_sl_rekindle = {
-			name = "살라맨더 재점화",
-			fw = 143,
-			fh = 174,
-			ox = 72,
-			oy = 160,
-			clips = {
-				play = {
-					fps = 12,
-					frames = {
-						{ 21, 378, 185, 47, 16, 42, 150 },
-						{ 21, 553, 164, 53, 19, 42, 150 },
-						{ 21, 2, 137, 55, 25, 42, 146 },
-						{ 21, 539, 39, 55, 31, 42, 143 },
-						{ 19, 448, 85, 59, 80, 42, 94 },
-						{ 18, 754, 2, 55, 113, 42, 61 },
-						{ 17, 506, 836, 71, 118, 38, 56 },
-						{ 17, 144, 836, 92, 120, 29, 54 },
-						{ 17, 2, 710, 111, 124, 22, 50 },
-						{ 17, 264, 579, 121, 129, 14, 45 },
-						{ 17, 427, 442, 126, 134, 14, 40 },
-						{ 17, 737, 154, 131, 139, 12, 35 },
-						{ 17, 405, 302, 121, 137, 8, 37 },
-						{ 17, 2, 154, 124, 146, 5, 28 },
-						{ 17, 805, 2, 126, 146, 3, 28 },
-						{ 17, 181, 2, 128, 149, 2, 25 },
-						{ 17, 321, 154, 132, 143, 0, 31 },
-						{ 16, 337, 500, 132, 156, 2, 18 },
-						{ 16, 571, 658, 131, 152, 5, 22 },
-						{ 17, 671, 2, 132, 147, 5, 27 },
-						{ 16, 731, 337, 130, 158, 5, 16 },
-						{ 16, 449, 658, 120, 153, 6, 21 },
-						{ 16, 136, 170, 120, 165, 6, 9 },
-						{ 16, 471, 500, 114, 156, 8, 18 },
-						{ 16, 840, 170, 106, 163, 16, 11 },
-						{ 16, 83, 337, 98, 160, 24, 14 },
-						{ 16, 2, 337, 79, 161, 42, 13 },
-						{ 16, 948, 170, 66, 163, 42, 11 },
-						{ 16, 258, 170, 55, 165, 42, 9 },
-						{ 15, 590, 722, 65, 167, 42, 7 },
-						{ 15, 533, 722, 55, 169, 42, 5 },
-						{ 15, 476, 722, 55, 171, 42, 3 },
-						{ 15, 419, 722, 55, 172, 42, 2 },
-						{ 15, 362, 722, 55, 174, 42, 0 },
-					},
-				},
-			},
-		},
 		pfx_rv_timestop = {
 			name = "리븐 각성 — 시간 정지",
 			fw = 152,
@@ -20826,42 +20778,42 @@ return {
 				play = {
 					fps = 10,
 					frames = {
-						{ 21, 346, 39, 57, 32, 48, 25 },
-						{ 20, 843, 337, 58, 58, 47, 11 },
-						{ 20, 809, 270, 62, 62, 45, 9 },
-						{ 20, 408, 625, 52, 52, 50, 14 },
-						{ 20, 462, 625, 52, 52, 50, 14 },
-						{ 20, 516, 625, 52, 52, 50, 14 },
-						{ 20, 180, 625, 56, 52, 50, 14 },
-						{ 20, 62, 625, 57, 52, 50, 14 },
-						{ 20, 296, 625, 55, 52, 50, 14 },
-						{ 20, 121, 625, 57, 52, 50, 14 },
-						{ 20, 297, 400, 60, 56, 50, 14 },
-						{ 20, 274, 337, 52, 59, 50, 14 },
-						{ 20, 2, 400, 52, 57, 50, 14 },
-						{ 20, 2, 516, 52, 53, 50, 14 },
-						{ 20, 2, 459, 52, 55, 50, 14 },
-						{ 20, 570, 625, 52, 52, 50, 14 },
-						{ 20, 624, 625, 52, 52, 50, 14 },
-						{ 20, 2, 625, 58, 52, 44, 14 },
-						{ 20, 678, 625, 52, 52, 50, 14 },
-						{ 20, 732, 625, 52, 52, 50, 14 },
-						{ 20, 732, 625, 52, 52, 50, 14 },
-						{ 20, 732, 625, 52, 52, 50, 14 },
-						{ 20, 786, 625, 52, 52, 50, 14 },
-						{ 20, 840, 625, 52, 52, 50, 14 },
-						{ 20, 894, 625, 52, 52, 50, 14 },
-						{ 20, 620, 270, 62, 63, 44, 6 },
-						{ 19, 402, 2, 80, 81, 36, 1 },
-						{ 18, 496, 893, 104, 82, 23, 2 },
-						{ 19, 871, 248, 129, 76, 12, 8 },
-						{ 19, 434, 248, 145, 78, 4, 6 },
-						{ 18, 755, 805, 152, 84, 0, 0 },
-						{ 19, 2, 85, 152, 80, 0, 5 },
-						{ 19, 156, 85, 152, 80, 0, 5 },
-						{ 21, 137, 247, 152, 6, 0, 79 },
-						{ 21, 291, 247, 143, 5, 9, 80 },
-						{ 21, 436, 247, 101, 5, 48, 80 },
+						{ 24, 2, 480, 57, 32, 48, 25 },
+						{ 23, 336, 522, 58, 58, 47, 11 },
+						{ 23, 658, 334, 62, 62, 45, 9 },
+						{ 23, 289, 916, 52, 52, 50, 14 },
+						{ 23, 343, 916, 52, 52, 50, 14 },
+						{ 23, 397, 916, 52, 52, 50, 14 },
+						{ 23, 61, 916, 56, 52, 50, 14 },
+						{ 23, 912, 862, 57, 52, 50, 14 },
+						{ 23, 177, 916, 55, 52, 50, 14 },
+						{ 23, 2, 916, 57, 52, 50, 14 },
+						{ 23, 492, 582, 60, 56, 50, 14 },
+						{ 23, 365, 461, 52, 59, 50, 14 },
+						{ 23, 813, 522, 52, 57, 50, 14 },
+						{ 23, 167, 753, 52, 53, 50, 14 },
+						{ 23, 312, 640, 52, 55, 50, 14 },
+						{ 23, 451, 916, 52, 52, 50, 14 },
+						{ 23, 505, 916, 52, 52, 50, 14 },
+						{ 23, 852, 862, 58, 52, 44, 14 },
+						{ 23, 559, 916, 52, 52, 50, 14 },
+						{ 23, 613, 916, 52, 52, 50, 14 },
+						{ 23, 613, 916, 52, 52, 50, 14 },
+						{ 23, 613, 916, 52, 52, 50, 14 },
+						{ 23, 667, 916, 52, 52, 50, 14 },
+						{ 23, 721, 916, 52, 52, 50, 14 },
+						{ 23, 775, 916, 52, 52, 50, 14 },
+						{ 23, 782, 269, 62, 63, 44, 6 },
+						{ 21, 792, 252, 80, 81, 36, 1 },
+						{ 21, 2, 2, 104, 82, 23, 2 },
+						{ 21, 711, 659, 129, 76, 12, 8 },
+						{ 21, 867, 579, 145, 78, 4, 6 },
+						{ 20, 697, 628, 152, 84, 0, 0 },
+						{ 21, 452, 335, 152, 80, 0, 5 },
+						{ 21, 606, 335, 152, 80, 0, 5 },
+						{ 24, 491, 706, 152, 6, 0, 79 },
+						{ 24, 684, 706, 143, 5, 9, 80 },
+						{ 24, 829, 706, 101, 5, 48, 80 },
 						false,
 					},
 				},
@@ -20878,24 +20830,24 @@ return {
 					fps = 30,
 					frames = {
 						false,
-						{ 20, 150, 733, 21, 48, 162, 28 },
-						{ 20, 102, 733, 22, 48, 161, 28 },
-						{ 20, 126, 733, 22, 48, 161, 28 },
-						{ 20, 75, 733, 25, 48, 158, 28 },
-						{ 20, 42, 733, 31, 48, 149, 28 },
-						{ 20, 2, 733, 38, 48, 133, 28 },
-						{ 20, 941, 679, 46, 48, 112, 28 },
-						{ 20, 884, 679, 55, 48, 84, 28 },
-						{ 20, 817, 679, 65, 48, 50, 28 },
-						{ 20, 737, 679, 78, 48, 9, 28 },
-						{ 20, 513, 400, 22, 56, 0, 20 },
-						{ 20, 313, 679, 22, 49, 0, 27 },
-						{ 20, 403, 829, 16, 43, 4, 25 },
-						{ 20, 110, 516, 19, 53, 7, 17 },
-						{ 20, 784, 270, 23, 63, 9, 8 },
-						{ 19, 894, 328, 28, 73, 10, 0 },
-						{ 19, 860, 328, 32, 74, 12, 1 },
-						{ 20, 621, 918, 33, 39, 17, 35 },
+						{ 24, 696, 53, 21, 48, 162, 28 },
+						{ 24, 648, 53, 22, 48, 161, 28 },
+						{ 24, 672, 53, 22, 48, 161, 28 },
+						{ 24, 621, 53, 25, 48, 158, 28 },
+						{ 24, 588, 53, 31, 48, 149, 28 },
+						{ 24, 548, 53, 38, 48, 133, 28 },
+						{ 24, 500, 53, 46, 48, 112, 28 },
+						{ 24, 393, 53, 55, 48, 84, 28 },
+						{ 24, 326, 53, 65, 48, 50, 28 },
+						{ 24, 246, 53, 78, 48, 9, 28 },
+						{ 23, 708, 582, 22, 56, 0, 20 },
+						{ 24, 495, 2, 22, 49, 0, 27 },
+						{ 24, 998, 151, 16, 43, 4, 25 },
+						{ 23, 329, 753, 19, 53, 7, 17 },
+						{ 23, 946, 269, 23, 63, 9, 8 },
+						{ 21, 286, 893, 28, 73, 10, 0 },
+						{ 21, 870, 817, 32, 74, 12, 1 },
+						{ 24, 2, 326, 33, 39, 17, 35 },
 						false,
 					},
 				},
@@ -20911,21 +20863,21 @@ return {
 				play = {
 					fps = 30,
 					frames = {
-						{ 21, 446, 185, 16, 16, 28, 22 },
-						{ 21, 310, 137, 24, 24, 24, 18 },
-						{ 20, 641, 960, 37, 36, 17, 12 },
-						{ 20, 332, 733, 50, 46, 9, 5 },
-						{ 20, 89, 679, 60, 51, 5, 3 },
-						{ 20, 696, 459, 63, 53, 3, 1 },
-						{ 20, 808, 400, 67, 55, 1, 1 },
-						{ 20, 156, 400, 69, 56, 0, 0 },
-						{ 20, 227, 400, 68, 56, 1, 0 },
-						{ 20, 737, 400, 69, 55, 0, 1 },
-						{ 20, 626, 459, 68, 53, 1, 2 },
-						{ 20, 238, 625, 56, 52, 8, 3 },
-						{ 20, 903, 337, 58, 58, 7, 0 },
-						{ 20, 778, 337, 63, 58, 4, 1 },
-						{ 20, 2, 337, 63, 61, 3, 0 },
+						{ 24, 524, 645, 16, 16, 28, 22 },
+						{ 24, 450, 575, 24, 24, 24, 18 },
+						{ 24, 827, 367, 37, 36, 17, 12 },
+						{ 24, 136, 103, 50, 46, 9, 5 },
+						{ 23, 166, 970, 60, 51, 5, 3 },
+						{ 23, 745, 697, 63, 53, 3, 1 },
+						{ 23, 73, 640, 67, 55, 1, 1 },
+						{ 23, 351, 582, 69, 56, 0, 0 },
+						{ 23, 422, 582, 68, 56, 1, 0 },
+						{ 23, 2, 640, 69, 55, 0, 1 },
+						{ 23, 675, 697, 68, 53, 1, 2 },
+						{ 23, 119, 916, 56, 52, 8, 3 },
+						{ 23, 396, 522, 58, 58, 7, 0 },
+						{ 23, 271, 522, 63, 58, 4, 1 },
+						{ 23, 2, 398, 63, 61, 3, 0 },
 					},
 				},
 			},
@@ -20940,21 +20892,603 @@ return {
 				play = {
 					fps = 30,
 					frames = {
-						{ 21, 390, 137, 22, 22, 32, 27 },
-						{ 21, 157, 76, 31, 30, 28, 23 },
-						{ 20, 467, 733, 51, 45, 19, 15 },
-						{ 20, 169, 337, 70, 60, 10, 7 },
-						{ 19, 852, 622, 78, 68, 6, 3 },
-						{ 19, 2, 406, 83, 72, 4, 1 },
-						{ 19, 337, 328, 86, 75, 3, 0 },
-						{ 19, 2, 328, 89, 76, 1, 0 },
-						{ 19, 581, 248, 90, 77, 1, 0 },
-						{ 19, 93, 328, 89, 76, 0, 0 },
-						{ 19, 247, 328, 88, 75, 1, 1 },
-						{ 19, 906, 692, 76, 67, 5, 2 },
-						{ 19, 826, 406, 81, 70, 2, 1 },
-						{ 19, 924, 328, 84, 72, 1, 1 },
-						{ 19, 425, 328, 61, 75, 23, 1 },
+						{ 24, 580, 575, 22, 22, 32, 27 },
+						{ 24, 900, 480, 31, 30, 28, 23 },
+						{ 24, 271, 103, 51, 45, 19, 15 },
+						{ 23, 451, 398, 70, 60, 10, 7 },
+						{ 22, 426, 288, 78, 68, 6, 3 },
+						{ 21, 686, 893, 83, 72, 4, 1 },
+						{ 21, 438, 739, 86, 75, 3, 0 },
+						{ 21, 842, 659, 89, 76, 1, 0 },
+						{ 21, 273, 659, 90, 77, 1, 0 },
+						{ 21, 933, 659, 89, 76, 0, 0 },
+						{ 21, 348, 739, 88, 75, 1, 1 },
+						{ 22, 662, 427, 76, 67, 5, 2 },
+						{ 22, 2, 75, 81, 70, 2, 1 },
+						{ 21, 600, 893, 84, 72, 1, 1 },
+						{ 21, 526, 739, 61, 75, 23, 1 },
+					},
+				},
+			},
+		},
+		pfx_sl_dragon = {
+			name = "살라맨더 용권 — 용 머리가 주먹에서 돌진한다(다섯째 판)",
+			fw = 307,
+			fh = 68,
+			ox = 30,
+			oy = 37,
+			clips = {
+				play = {
+					fps = 30,
+					frames = {
+						{ 24, 545, 624, 19, 18, 33, 27 },
+						{ 23, 142, 640, 55, 55, 0, 6 },
+						{ 23, 869, 461, 132, 58, 24, 4 },
+						{ 23, 459, 334, 197, 62, 22, 4 },
+						{ 23, 237, 334, 220, 62, 33, 2 },
+						{ 23, 2, 334, 233, 62, 35, 2 },
+						{ 23, 2, 269, 241, 63, 30, 3 },
+						{ 23, 270, 69, 265, 65, 30, 2 },
+						{ 22, 288, 427, 266, 67, 31, 1 },
+						{ 23, 2, 69, 266, 65, 34, 0 },
+						{ 23, 67, 398, 280, 60, 24, 1 },
+						{ 23, 556, 398, 286, 59, 21, 1 },
+						{ 23, 2, 582, 252, 56, 19, 2 },
+						{ 23, 800, 753, 212, 52, 59, 4 },
+						{ 23, 395, 970, 180, 50, 91, 6 },
+						{ 23, 653, 970, 156, 49, 115, 7 },
+						{ 23, 811, 970, 140, 49, 131, 7 },
+						{ 24, 2, 53, 124, 48, 147, 8 },
+						{ 24, 128, 53, 116, 48, 155, 8 },
+					},
+				},
+			},
+		},
+		pfx_sl_headburst = {
+			name = "살라맨더 작열권 — 맞는 자리에서 튀어나와 무는 용 머리",
+			fw = 115,
+			fh = 63,
+			ox = 50,
+			oy = 36,
+			clips = {
+				play = {
+					fps = 30,
+					frames = {
+						{ 24, 383, 693, 41, 11, 0, 31 },
+						{ 24, 426, 693, 32, 11, 15, 31 },
+						{ 24, 742, 326, 48, 38, 25, 16 },
+						{ 24, 115, 443, 49, 35, 24, 14 },
+						{ 24, 2, 367, 71, 37, 24, 14 },
+						{ 24, 790, 284, 78, 40, 22, 14 },
+						{ 24, 123, 151, 82, 44, 22, 13 },
+						{ 24, 2, 2, 86, 49, 22, 10 },
+						{ 23, 911, 640, 88, 54, 23, 7 },
+						{ 23, 490, 522, 92, 57, 23, 6 },
+						{ 24, 166, 443, 49, 35, 24, 14 },
+						{ 24, 459, 546, 28, 27, 36, 9 },
+						{ 24, 933, 480, 30, 30, 35, 6 },
+						{ 24, 195, 480, 32, 32, 34, 3 },
+						{ 24, 322, 443, 34, 34, 33, 0 },
+					},
+				},
+			},
+		},
+		pfx_sl_headburst2 = {
+			name = "살라맨더 작열권(강화판) — 큰 용 머리",
+			fw = 167,
+			fh = 87,
+			ox = 69,
+			oy = 46,
+			clips = {
+				play = {
+					fps = 30,
+					frames = {
+						{ 24, 282, 645, 60, 16, 0, 38 },
+						{ 24, 406, 645, 48, 16, 18, 38 },
+						{ 23, 661, 522, 74, 57, 29, 15 },
+						{ 23, 698, 862, 75, 52, 28, 13 },
+						{ 23, 2, 522, 111, 58, 26, 11 },
+						{ 23, 553, 269, 119, 63, 25, 11 },
+						{ 22, 641, 564, 126, 66, 25, 11 },
+						{ 21, 537, 817, 132, 74, 25, 7 },
+						{ 21, 655, 252, 135, 81, 26, 2 },
+						{ 20, 829, 275, 140, 87, 27, 0 },
+						{ 23, 89, 970, 75, 51, 28, 14 },
+						{ 24, 649, 241, 40, 41, 49, 12 },
+						{ 24, 373, 103, 46, 45, 46, 8 },
+						{ 24, 450, 53, 48, 48, 45, 5 },
+						{ 23, 341, 970, 52, 51, 43, 2 },
+					},
+				},
+			},
+		},
+		pfx_sl_coilslam = {
+			name = "살라맨더 화염 강타 — 땅을 휘감는 바다뱀",
+			fw = 321,
+			fh = 75,
+			ox = 168,
+			oy = 51,
+			clips = {
+				play = {
+					fps = 30,
+					frames = {
+						{ 24, 364, 326, 60, 38, 139, 30 },
+						{ 23, 245, 269, 181, 63, 140, 11 },
+						{ 22, 648, 147, 221, 69, 88, 5 },
+						{ 23, 382, 136, 312, 64, 0, 8 },
+						{ 22, 356, 564, 283, 66, 28, 7 },
+						{ 22, 2, 427, 284, 67, 25, 8 },
+						{ 23, 312, 2, 272, 65, 24, 9 },
+						{ 23, 2, 203, 262, 64, 23, 10 },
+						{ 23, 266, 203, 260, 64, 22, 10 },
+						{ 23, 537, 69, 259, 65, 27, 10 },
+						{ 23, 696, 136, 267, 64, 18, 10 },
+						{ 23, 586, 2, 268, 65, 16, 9 },
+						{ 22, 386, 147, 260, 69, 23, 6 },
+						{ 22, 2, 2, 259, 71, 22, 3 },
+						{ 21, 285, 817, 250, 74, 29, 0 },
+						{ 24, 360, 197, 248, 42, 28, 33 },
+						{ 24, 430, 443, 212, 33, 51, 42 },
+					},
+				},
+			},
+		},
+		pfx_sl_coilslam2 = {
+			name = "살라맨더 화염 강타(강화판) — 큰 바다뱀",
+			fw = 459,
+			fh = 101,
+			ox = 230,
+			oy = 63,
+			clips = {
+				play = {
+					fps = 30,
+					frames = {
+						{ 24, 788, 53, 60, 47, 201, 42 },
+						{ 20, 677, 541, 257, 85, 202, 9 },
+						{ 19, 387, 772, 317, 93, 117, 0 },
+						{ 21, 214, 2, 437, 81, 0, 11 },
+						{ 20, 547, 185, 408, 87, 28, 12 },
+						{ 20, 2, 185, 405, 88, 25, 13 },
+						{ 20, 2, 541, 385, 85, 24, 13 },
+						{ 20, 376, 715, 364, 83, 26, 14 },
+						{ 20, 560, 885, 359, 82, 26, 15 },
+						{ 20, 196, 885, 362, 82, 29, 15 },
+						{ 21, 2, 169, 368, 81, 22, 15 },
+						{ 21, 372, 169, 368, 81, 20, 15 },
+						{ 21, 2, 579, 363, 78, 24, 18 },
+						{ 21, 2, 252, 363, 81, 23, 15 },
+						{ 20, 2, 800, 356, 83, 28, 12 },
+						{ 23, 461, 640, 354, 54, 27, 41 },
+						{ 24, 360, 284, 307, 40, 61, 55 },
+					},
+				},
+			},
+		},
+		pfx_sl_minihead = {
+			name = "살라맨더 불덩이 던지기 — 작은 용 머리",
+			fw = 25,
+			fh = 19,
+			ox = 1,
+			oy = 11,
+			clips = {
+				play = {
+					fps = 12,
+					frames = {
+						{ 24, 882, 603, 24, 19, 1, 0 },
+						{ 24, 639, 603, 25, 19, 0, 0 },
+						{ 24, 383, 624, 25, 18, 0, 0 },
+						{ 24, 757, 624, 25, 17, 0, 1 },
+						{ 24, 784, 624, 25, 17, 0, 1 },
+						{ 24, 29, 645, 24, 17, 1, 1 },
+					},
+				},
+			},
+		},
+		pfx_sl_claw = {
+			name = "살라맨더 난타 마무리 — 용의 발톱",
+			fw = 74,
+			fh = 61,
+			ox = 37,
+			oy = 33,
+			clips = {
+				play = {
+					fps = 30,
+					frames = {
+						{ 24, 55, 575, 39, 26, 21, 20 },
+						{ 24, 719, 53, 67, 47, 0, 3 },
+						{ 23, 195, 522, 74, 58, 0, 0 },
+						{ 23, 2, 461, 74, 59, 0, 0 },
+						{ 23, 78, 461, 74, 59, 0, 0 },
+						{ 23, 154, 461, 74, 59, 0, 0 },
+						{ 23, 230, 461, 74, 59, 0, 0 },
+						{ 23, 221, 753, 52, 53, 22, 0 },
+						{ 24, 538, 575, 22, 23, 26, 24 },
+						{ 24, 806, 514, 26, 28, 24, 22 },
+						{ 24, 263, 480, 31, 32, 22, 21 },
+						{ 24, 967, 326, 35, 38, 20, 19 },
+						{ 24, 912, 151, 41, 43, 17, 18 },
+						{ 24, 842, 326, 43, 38, 14, 17 },
+					},
+				},
+			},
+		},
+		pfx_sl_claw2 = {
+			name = "살라맨더 난타 마무리(강화판) — 큰 용의 발톱",
+			fw = 104,
+			fh = 83,
+			ox = 52,
+			oy = 47,
+			clips = {
+				play = {
+					fps = 30,
+					frames = {
+						{ 24, 720, 367, 54, 36, 29, 29 },
+						{ 22, 888, 564, 94, 66, 0, 5 },
+						{ 21, 108, 2, 104, 82, 0, 0 },
+						{ 20, 613, 800, 104, 83, 0, 0 },
+						{ 20, 719, 800, 104, 83, 0, 0 },
+						{ 20, 825, 800, 104, 83, 0, 0 },
+						{ 20, 2, 885, 104, 83, 0, 0 },
+						{ 21, 795, 817, 73, 74, 31, 0 },
+						{ 24, 567, 480, 30, 31, 37, 34 },
+						{ 24, 928, 326, 37, 38, 34, 31 },
+						{ 24, 375, 151, 43, 44, 31, 29 },
+						{ 23, 883, 916, 50, 52, 28, 26 },
+						{ 23, 306, 461, 57, 59, 24, 24 },
+						{ 23, 810, 697, 59, 53, 20, 21 },
+					},
+				},
+			},
+		},
+		pfx_sl_firebarrage = {
+			name = "살라맨더 화산권 — 불주먹 연타",
+			fw = 324,
+			fh = 260,
+			ox = 180,
+			oy = 222,
+			clips = {
+				play = {
+					fps = 30,
+					frames = {
+						{ 19, 2, 673, 147, 97, 90, 142 },
+						{ 23, 852, 582, 87, 55, 139, 162 },
+						{ 24, 2, 443, 55, 35, 157, 169 },
+						{ 24, 848, 480, 50, 30, 155, 169 },
+						{ 24, 49, 514, 54, 29, 153, 177 },
+						{ 23, 2, 808, 202, 52, 0, 158 },
+						{ 23, 210, 697, 201, 53, 2, 158 },
+						{ 23, 822, 334, 188, 61, 18, 157 },
+						{ 20, 637, 453, 168, 86, 35, 136 },
+						{ 20, 181, 628, 170, 85, 53, 143 },
+						{ 21, 563, 659, 146, 76, 73, 150 },
+						{ 21, 656, 579, 209, 78, 9, 151 },
+						{ 20, 494, 628, 201, 84, 22, 147 },
+						{ 20, 2, 628, 177, 85, 38, 149 },
+						{ 19, 2, 869, 163, 92, 54, 148 },
+						{ 19, 536, 466, 155, 102, 71, 147 },
+						{ 14, 748, 661, 224, 189, 0, 58 },
+						{ 16, 315, 707, 190, 164, 37, 91 },
+						{ 17, 311, 2, 186, 162, 44, 98 },
+						{ 18, 803, 842, 200, 121, 19, 108 },
+						{ 19, 188, 354, 158, 109, 64, 120 },
+						{ 19, 697, 571, 154, 99, 72, 132 },
+						{ 19, 330, 240, 214, 111, 15, 122 },
+						{ 19, 653, 354, 188, 106, 44, 133 },
+						{ 19, 2, 354, 184, 110, 57, 138 },
+						{ 14, 582, 661, 164, 194, 72, 59 },
+						{ 15, 2, 2, 142, 183, 90, 77 },
+						{ 16, 671, 361, 121, 169, 108, 86 },
+						{ 18, 2, 297, 216, 138, 13, 97 },
+						{ 18, 467, 575, 209, 130, 28, 108 },
+						{ 18, 301, 711, 194, 125, 44, 119 },
+						{ 12, 281, 2, 181, 241, 61, 12 },
+						{ 12, 2, 2, 166, 260, 80, 0 },
+						{ 12, 464, 2, 129, 235, 99, 0 },
+						{ 12, 170, 2, 109, 244, 118, 0 },
+						{ 14, 433, 661, 147, 212, 107, 45 },
+						{ 16, 362, 361, 136, 176, 114, 76 },
+						{ 18, 136, 152, 172, 141, 100, 107 },
+						{ 19, 2, 240, 194, 112, 82, 134 },
+						{ 19, 693, 466, 227, 101, 67, 137 },
+						{ 20, 360, 800, 251, 83, 54, 143 },
+						{ 21, 307, 498, 266, 79, 47, 147 },
+						{ 21, 316, 893, 282, 72, 39, 154 },
+						{ 21, 2, 893, 282, 73, 39, 153 },
+						{ 21, 2, 817, 281, 74, 40, 152 },
+						{ 21, 65, 739, 281, 75, 40, 151 },
+						{ 21, 367, 579, 287, 78, 37, 151 },
+						{ 21, 367, 252, 286, 81, 37, 151 },
+						{ 20, 389, 541, 286, 85, 37, 151 },
+						{ 20, 376, 275, 285, 87, 37, 153 },
+						{ 19, 325, 869, 285, 90, 37, 154 },
+					},
+				},
+			},
+		},
+		pfx_sl_fistprint = {
+			name = "살라맨더 파공권 — 화면의 주먹 자국",
+			fw = 223,
+			fh = 163,
+			ox = 111,
+			oy = 68,
+			clips = {
+				play = {
+					fps = 30,
+					frames = {
+						{ 23, 871, 697, 56, 53, 6, 110 },
+						{ 20, 284, 2, 93, 90, 10, 70 },
+						{ 19, 289, 571, 101, 100, 17, 55 },
+						{ 18, 305, 575, 160, 131, 33, 0 },
+						{ 18, 305, 575, 160, 131, 33, 0 },
+						{ 20, 618, 94, 108, 89, 57, 22 },
+						{ 19, 277, 466, 131, 103, 44, 18 },
+						{ 19, 754, 124, 139, 114, 40, 15 },
+						{ 18, 497, 711, 146, 125, 36, 12 },
+						{ 18, 2, 437, 151, 136, 34, 10 },
+						{ 18, 158, 2, 159, 147, 32, 9 },
+						{ 17, 226, 328, 169, 156, 27, 7 },
+						{ 17, 666, 641, 180, 150, 21, 7 },
+						{ 17, 449, 486, 193, 153, 15, 6 },
+						{ 17, 269, 167, 206, 158, 8, 5 },
+						{ 17, 450, 641, 214, 150, 4, 7 },
+						{ 17, 2, 328, 222, 156, 0, 7 },
+						{ 18, 482, 297, 209, 136, 14, 7 },
+					},
+				},
+			},
+		},
+		pfx_sl_headroar = {
+			name = "살라맨더 염왕권 1 · 2타 — 물지 않는 용 머리",
+			fw = 73,
+			fh = 48,
+			ox = 50,
+			oy = 30,
+			clips = {
+				play = {
+					fps = 30,
+					frames = {
+						{ 24, 383, 693, 41, 11, 0, 25 },
+						{ 24, 426, 693, 32, 11, 15, 25 },
+						{ 24, 742, 326, 48, 38, 25, 10 },
+						{ 24, 589, 326, 49, 38, 24, 8 },
+						{ 24, 640, 326, 49, 38, 24, 8 },
+						{ 24, 483, 326, 51, 38, 22, 8 },
+						{ 24, 536, 326, 51, 38, 22, 8 },
+						{ 24, 75, 367, 50, 37, 23, 9 },
+						{ 24, 127, 367, 50, 37, 23, 9 },
+						{ 24, 691, 326, 49, 38, 24, 8 },
+						{ 24, 96, 575, 26, 26, 37, 4 },
+						{ 24, 965, 480, 30, 30, 35, 0 },
+					},
+				},
+			},
+		},
+		pfx_sl_headbite = {
+			name = "살라맨더 염왕권 3타 — 큰 용 머리의 느린 물기",
+			fw = 165,
+			fh = 85,
+			ox = 69,
+			oy = 45,
+			clips = {
+				play = {
+					fps = 30,
+					frames = {
+						{ 24, 282, 645, 60, 16, 0, 37 },
+						{ 24, 406, 645, 48, 16, 18, 37 },
+						{ 23, 737, 522, 74, 57, 28, 14 },
+						{ 23, 584, 522, 75, 57, 26, 12 },
+						{ 23, 924, 398, 77, 59, 23, 10 },
+						{ 23, 844, 398, 78, 59, 21, 10 },
+						{ 23, 115, 522, 78, 58, 21, 11 },
+						{ 22, 556, 427, 104, 67, 30, 10 },
+						{ 22, 393, 2, 114, 71, 28, 9 },
+						{ 21, 671, 817, 122, 74, 27, 8 },
+						{ 21, 141, 659, 130, 78, 25, 7 },
+						{ 21, 2, 659, 137, 78, 24, 3 },
+						{ 20, 353, 628, 139, 85, 26, 0 },
+						{ 23, 775, 862, 75, 52, 28, 12 },
+						{ 23, 577, 970, 74, 50, 29, 14 },
+						{ 24, 174, 2, 72, 49, 31, 15 },
+						{ 24, 248, 2, 72, 49, 31, 15 },
+						{ 24, 322, 2, 72, 49, 31, 15 },
+						{ 24, 928, 197, 42, 42, 48, 10 },
+						{ 24, 421, 103, 46, 45, 46, 7 },
+						{ 24, 396, 2, 48, 49, 45, 3 },
+						{ 23, 829, 916, 52, 52, 43, 0 },
+						false,
+						false,
+					},
+				},
+			},
+		},
+		pfx_sl_headroar_s = {
+			name = "살라맨더 염왕권 1 · 2타 — 물지 않는 작은 용 머리",
+			fw = 40,
+			fh = 31,
+			ox = 28,
+			oy = 22,
+			clips = {
+				play = {
+					fps = 30,
+					frames = {
+						{ 24, 645, 706, 19, 6, 0, 19 },
+						{ 24, 666, 706, 16, 6, 9, 19 },
+						{ 24, 833, 575, 25, 20, 15, 11 },
+						{ 24, 666, 603, 25, 19, 15, 10 },
+						{ 24, 693, 603, 25, 19, 15, 10 },
+						{ 24, 720, 603, 25, 19, 15, 10 },
+						{ 24, 747, 603, 25, 19, 15, 10 },
+						{ 24, 410, 624, 25, 18, 15, 11 },
+						{ 24, 860, 575, 24, 20, 16, 9 },
+						{ 24, 512, 575, 24, 23, 16, 6 },
+						{ 24, 183, 664, 12, 13, 22, 2 },
+						{ 24, 978, 645, 14, 14, 21, 0 },
+					},
+				},
+			},
+		},
+		pfx_sl_headbite_m = {
+			name = "살라맨더 염왕권 3타 — 가운데 용 머리의 느린 물기",
+			fw = 114,
+			fh = 64,
+			ox = 50,
+			oy = 36,
+			clips = {
+				play = {
+					fps = 30,
+					frames = {
+						{ 24, 383, 693, 41, 11, 0, 31 },
+						{ 24, 426, 693, 32, 11, 15, 31 },
+						{ 24, 792, 326, 48, 38, 24, 16 },
+						{ 24, 589, 326, 49, 38, 23, 14 },
+						{ 24, 640, 326, 49, 38, 22, 14 },
+						{ 24, 483, 326, 51, 38, 19, 14 },
+						{ 24, 536, 326, 51, 38, 19, 14 },
+						{ 24, 207, 151, 67, 44, 26, 14 },
+						{ 24, 2, 103, 75, 46, 23, 14 },
+						{ 24, 90, 2, 82, 49, 21, 13 },
+						{ 23, 586, 697, 87, 53, 20, 11 },
+						{ 23, 605, 862, 91, 52, 20, 8 },
+						{ 23, 256, 582, 93, 56, 21, 6 },
+						{ 24, 217, 443, 51, 34, 22, 15 },
+						{ 24, 270, 443, 50, 34, 23, 15 },
+						{ 24, 644, 443, 47, 33, 26, 16 },
+						{ 24, 693, 443, 47, 33, 26, 16 },
+						{ 24, 776, 367, 49, 36, 24, 13 },
+						{ 24, 489, 546, 28, 27, 36, 9 },
+						{ 24, 599, 480, 30, 31, 35, 5 },
+						{ 24, 229, 480, 32, 32, 34, 3 },
+						{ 24, 358, 443, 34, 34, 33, 0 },
+						false,
+						false,
+					},
+				},
+			},
+		},
+		pfx_sl_minihead_gold = {
+			name = "살라맨더 불덩이 던지기 — 작은 용 머리(gold)",
+			fw = 25,
+			fh = 19,
+			ox = 1,
+			oy = 11,
+			clips = {
+				play = {
+					fps = 12,
+					frames = {
+						{ 24, 908, 603, 24, 19, 1, 0 },
+						{ 24, 774, 603, 25, 19, 0, 0 },
+						{ 24, 437, 624, 25, 18, 0, 0 },
+						{ 24, 811, 624, 25, 17, 0, 1 },
+						{ 24, 838, 624, 25, 17, 0, 1 },
+						{ 24, 55, 645, 24, 17, 1, 1 },
+					},
+				},
+			},
+		},
+		pfx_sl_minihead_lava = {
+			name = "살라맨더 불덩이 던지기 — 작은 용 머리(lava)",
+			fw = 25,
+			fh = 19,
+			ox = 1,
+			oy = 11,
+			clips = {
+				play = {
+					fps = 12,
+					frames = {
+						{ 24, 934, 603, 24, 19, 1, 0 },
+						{ 24, 801, 603, 25, 19, 0, 0 },
+						{ 24, 464, 624, 25, 18, 0, 0 },
+						{ 24, 865, 624, 25, 17, 0, 1 },
+						{ 24, 892, 624, 25, 17, 0, 1 },
+						{ 24, 81, 645, 24, 17, 1, 1 },
+					},
+				},
+			},
+		},
+		pfx_sl_minihead_frost = {
+			name = "살라맨더 불덩이 던지기 — 작은 용 머리(frost)",
+			fw = 25,
+			fh = 19,
+			ox = 1,
+			oy = 11,
+			clips = {
+				play = {
+					fps = 12,
+					frames = {
+						{ 24, 960, 603, 24, 19, 1, 0 },
+						{ 24, 828, 603, 25, 19, 0, 0 },
+						{ 24, 491, 624, 25, 18, 0, 0 },
+						{ 24, 919, 624, 25, 17, 0, 1 },
+						{ 24, 946, 624, 25, 17, 0, 1 },
+						{ 24, 107, 645, 24, 17, 1, 1 },
+					},
+				},
+			},
+		},
+		pfx_sl_minihead_shadow = {
+			name = "살라맨더 불덩이 던지기 — 작은 용 머리(shadow)",
+			fw = 25,
+			fh = 19,
+			ox = 1,
+			oy = 11,
+			clips = {
+				play = {
+					fps = 12,
+					frames = {
+						{ 24, 986, 603, 24, 19, 1, 0 },
+						{ 24, 855, 603, 25, 19, 0, 0 },
+						{ 24, 518, 624, 25, 18, 0, 0 },
+						{ 24, 973, 624, 25, 17, 0, 1 },
+						{ 24, 2, 645, 25, 17, 0, 1 },
+						{ 24, 133, 645, 24, 17, 1, 1 },
+					},
+				},
+			},
+		},
+		pfx_sl_rekindle = {
+			name = "살라맨더 재점화",
+			fw = 143,
+			fh = 174,
+			ox = 72,
+			oy = 160,
+			clips = {
+				play = {
+					fps = 12,
+					frames = {
+						{ 24, 456, 645, 47, 16, 42, 150 },
+						{ 24, 553, 603, 53, 19, 42, 150 },
+						{ 24, 142, 575, 55, 25, 42, 146 },
+						{ 24, 296, 480, 55, 31, 42, 143 },
+						{ 21, 898, 335, 59, 80, 42, 94 },
+						{ 19, 895, 124, 55, 113, 42, 61 },
+						{ 19, 716, 2, 71, 118, 38, 56 },
+						{ 19, 354, 2, 92, 120, 29, 54 },
+						{ 18, 2, 842, 111, 124, 22, 50 },
+						{ 18, 2, 711, 121, 129, 14, 45 },
+						{ 18, 852, 437, 126, 134, 14, 40 },
+						{ 18, 592, 152, 131, 139, 12, 35 },
+						{ 18, 359, 297, 121, 137, 8, 37 },
+						{ 18, 581, 2, 124, 146, 5, 28 },
+						{ 18, 453, 2, 126, 146, 3, 28 },
+						{ 17, 582, 794, 128, 149, 2, 25 },
+						{ 18, 2, 152, 132, 143, 0, 31 },
+						{ 17, 397, 328, 132, 156, 2, 18 },
+						{ 17, 766, 486, 131, 152, 5, 22 },
+						{ 18, 319, 2, 132, 147, 5, 27 },
+						{ 17, 477, 167, 130, 158, 5, 16 },
+						{ 17, 644, 486, 120, 153, 6, 21 },
+						{ 16, 136, 707, 120, 165, 6, 9 },
+						{ 17, 531, 328, 114, 156, 8, 18 },
+						{ 17, 135, 2, 106, 163, 16, 11 },
+						{ 17, 580, 2, 98, 160, 24, 14 },
+						{ 17, 499, 2, 79, 161, 42, 13 },
+						{ 17, 243, 2, 66, 163, 42, 11 },
+						{ 16, 258, 707, 55, 165, 42, 9 },
+						{ 16, 851, 361, 65, 167, 42, 7 },
+						{ 16, 794, 361, 55, 169, 42, 5 },
+						{ 16, 614, 361, 55, 171, 42, 3 },
+						{ 16, 557, 361, 55, 172, 42, 2 },
+						{ 16, 500, 361, 55, 174, 42, 0 },
 					},
 				},
 			},
@@ -20969,7 +21503,7 @@ return {
 				idle = {
 					fps = 1,
 					frames = {
-						{ 21, 500, 137, 28, 21, 0, 0 },
+						{ 24, 690, 575, 28, 21, 0, 0 },
 					},
 				},
 			},
@@ -20984,7 +21518,7 @@ return {
 				idle = {
 					fps = 1,
 					frames = {
-						{ 21, 990, 164, 28, 18, 0, 0 },
+						{ 24, 353, 624, 28, 18, 0, 0 },
 					},
 				},
 			},
@@ -20999,7 +21533,7 @@ return {
 				idle = {
 					fps = 1,
 					frames = {
-						{ 21, 481, 185, 26, 15, 0, 0 },
+						{ 24, 559, 645, 26, 15, 0, 0 },
 					},
 				},
 			},
@@ -21014,7 +21548,7 @@ return {
 				idle = {
 					fps = 1,
 					frames = {
-						{ 21, 643, 137, 24, 20, 0, 0 },
+						{ 24, 886, 575, 24, 20, 0, 0 },
 					},
 				},
 			},
@@ -21029,7 +21563,7 @@ return {
 				idle = {
 					fps = 1,
 					frames = {
-						{ 21, 608, 164, 29, 19, 0, 0 },
+						{ 24, 608, 603, 29, 19, 0, 0 },
 					},
 				},
 			},
@@ -21044,7 +21578,7 @@ return {
 				idle = {
 					fps = 1,
 					frames = {
-						{ 21, 639, 164, 22, 19, 0, 0 },
+						{ 24, 2, 624, 22, 19, 0, 0 },
 					},
 				},
 			},
@@ -21059,7 +21593,7 @@ return {
 				idle = {
 					fps = 1,
 					frames = {
-						{ 21, 615, 137, 26, 20, 0, 0 },
+						{ 24, 805, 575, 26, 20, 0, 0 },
 					},
 				},
 			},
@@ -21074,7 +21608,7 @@ return {
 				idle = {
 					fps = 1,
 					frames = {
-						{ 21, 414, 137, 16, 22, 0, 0 },
+						{ 24, 604, 575, 16, 22, 0, 0 },
 					},
 				},
 			},
@@ -21089,7 +21623,7 @@ return {
 				idle = {
 					fps = 1,
 					frames = {
-						{ 21, 66, 205, 19, 13, 0, 1 },
+						{ 24, 162, 664, 19, 13, 0, 1 },
 					},
 				},
 			},
@@ -21104,14 +21638,14 @@ return {
 				idle = {
 					fps = 8,
 					frames = {
-						{ 21, 87, 205, 9, 13, 1, 2 },
-						{ 21, 98, 205, 9, 13, 1, 2 },
-						{ 21, 109, 205, 9, 13, 1, 2 },
-						{ 21, 120, 205, 9, 13, 1, 2 },
-						{ 21, 131, 205, 9, 13, 1, 2 },
-						{ 21, 142, 205, 9, 13, 1, 2 },
-						{ 21, 153, 205, 9, 13, 1, 2 },
-						{ 21, 142, 205, 9, 13, 1, 2 },
+						{ 24, 197, 664, 9, 13, 1, 2 },
+						{ 24, 208, 664, 9, 13, 1, 2 },
+						{ 24, 219, 664, 9, 13, 1, 2 },
+						{ 24, 230, 664, 9, 13, 1, 2 },
+						{ 24, 241, 664, 9, 13, 1, 2 },
+						{ 24, 252, 664, 9, 13, 1, 2 },
+						{ 24, 263, 664, 9, 13, 1, 2 },
+						{ 24, 252, 664, 9, 13, 1, 2 },
 					},
 				},
 			},
@@ -21126,12 +21660,12 @@ return {
 				idle = {
 					fps = 12,
 					frames = {
-						{ 21, 900, 185, 30, 13, 4, 1 },
-						{ 21, 932, 185, 30, 13, 4, 1 },
-						{ 21, 964, 185, 30, 13, 4, 1 },
-						{ 21, 867, 185, 31, 14, 3, 0 },
-						{ 21, 2, 205, 30, 13, 4, 1 },
-						{ 21, 34, 205, 30, 13, 4, 1 },
+						{ 24, 2, 664, 30, 13, 4, 1 },
+						{ 24, 34, 664, 30, 13, 4, 1 },
+						{ 24, 66, 664, 30, 13, 4, 1 },
+						{ 24, 945, 645, 31, 14, 3, 0 },
+						{ 24, 98, 664, 30, 13, 4, 1 },
+						{ 24, 130, 664, 30, 13, 4, 1 },
 					},
 				},
 			},
@@ -21146,18 +21680,18 @@ return {
 				idle = {
 					fps = 6,
 					frames = {
-						{ 21, 538, 234, 25, 9, 12, 0 },
-						{ 21, 591, 234, 23, 9, 12, 0 },
-						{ 21, 708, 234, 19, 9, 13, 0 },
-						{ 21, 640, 234, 21, 9, 14, 0 },
-						{ 21, 616, 234, 22, 9, 13, 0 },
-						{ 21, 686, 234, 20, 9, 13, 0 },
-						{ 21, 663, 234, 21, 9, 13, 0 },
-						{ 21, 565, 234, 24, 9, 12, 0 },
-						{ 21, 480, 234, 27, 9, 11, 0 },
-						{ 21, 509, 234, 27, 9, 12, 0 },
-						{ 21, 417, 234, 30, 9, 10, 0 },
-						{ 21, 449, 234, 29, 9, 10, 0 },
+						{ 24, 898, 693, 25, 9, 12, 0 },
+						{ 24, 951, 693, 23, 9, 12, 0 },
+						{ 24, 47, 706, 19, 9, 13, 0 },
+						{ 24, 1000, 693, 21, 9, 14, 0 },
+						{ 24, 976, 693, 22, 9, 13, 0 },
+						{ 24, 25, 706, 20, 9, 13, 0 },
+						{ 24, 2, 706, 21, 9, 13, 0 },
+						{ 24, 925, 693, 24, 9, 12, 0 },
+						{ 24, 840, 693, 27, 9, 11, 0 },
+						{ 24, 869, 693, 27, 9, 12, 0 },
+						{ 24, 777, 693, 30, 9, 10, 0 },
+						{ 24, 809, 693, 29, 9, 10, 0 },
 					},
 				},
 			},
@@ -21172,16 +21706,16 @@ return {
 				idle = {
 					fps = 12,
 					frames = {
-						{ 21, 821, 247, 5, 3, 11, 2 },
-						{ 21, 793, 247, 8, 3, 9, 2 },
-						{ 21, 781, 247, 10, 3, 8, 2 },
-						{ 21, 767, 247, 12, 3, 7, 2 },
-						{ 21, 578, 247, 14, 5, 6, 1 },
-						{ 21, 560, 247, 16, 5, 5, 1 },
-						{ 21, 539, 247, 19, 5, 4, 1 },
-						{ 21, 957, 234, 22, 7, 2, 0 },
-						{ 21, 931, 234, 24, 7, 1, 0 },
-						{ 21, 903, 234, 26, 7, 0, 0 },
+						{ 24, 199, 717, 5, 3, 11, 2 },
+						{ 24, 171, 717, 8, 3, 9, 2 },
+						{ 24, 159, 717, 10, 3, 8, 2 },
+						{ 24, 145, 717, 12, 3, 7, 2 },
+						{ 24, 971, 706, 14, 5, 6, 1 },
+						{ 24, 953, 706, 16, 5, 5, 1 },
+						{ 24, 932, 706, 19, 5, 4, 1 },
+						{ 24, 296, 706, 22, 7, 2, 0 },
+						{ 24, 270, 706, 24, 7, 1, 0 },
+						{ 24, 242, 706, 26, 7, 0, 0 },
 					},
 				},
 			},
@@ -21196,22 +21730,22 @@ return {
 				idle = {
 					fps = 5,
 					frames = {
-						{ 21, 164, 205, 96, 12, 0, 2 },
-						{ 21, 588, 220, 86, 12, 0, 2 },
-						{ 21, 262, 205, 96, 12, 0, 2 },
-						{ 21, 360, 205, 96, 12, 0, 2 },
-						{ 21, 458, 205, 96, 12, 0, 2 },
-						{ 21, 556, 205, 96, 12, 0, 2 },
-						{ 21, 654, 205, 96, 12, 0, 2 },
-						{ 21, 492, 220, 94, 12, 1, 2 },
-						{ 21, 752, 205, 96, 12, 0, 2 },
-						{ 21, 2, 234, 96, 11, 0, 3 },
-						{ 21, 850, 205, 96, 12, 0, 2 },
-						{ 21, 2, 220, 96, 12, 0, 2 },
-						{ 21, 100, 220, 96, 12, 0, 2 },
-						{ 21, 198, 220, 96, 12, 0, 2 },
-						{ 21, 296, 220, 96, 12, 0, 2 },
-						{ 21, 394, 220, 96, 12, 0, 2 },
+						{ 24, 274, 664, 96, 12, 0, 2 },
+						{ 24, 686, 679, 86, 12, 0, 2 },
+						{ 24, 372, 664, 96, 12, 0, 2 },
+						{ 24, 470, 664, 96, 12, 0, 2 },
+						{ 24, 568, 664, 96, 12, 0, 2 },
+						{ 24, 666, 664, 96, 12, 0, 2 },
+						{ 24, 764, 664, 96, 12, 0, 2 },
+						{ 24, 590, 679, 94, 12, 1, 2 },
+						{ 24, 862, 664, 96, 12, 0, 2 },
+						{ 24, 285, 693, 96, 11, 0, 3 },
+						{ 24, 2, 679, 96, 12, 0, 2 },
+						{ 24, 100, 679, 96, 12, 0, 2 },
+						{ 24, 198, 679, 96, 12, 0, 2 },
+						{ 24, 296, 679, 96, 12, 0, 2 },
+						{ 24, 394, 679, 96, 12, 0, 2 },
+						{ 24, 492, 679, 96, 12, 0, 2 },
 					},
 				},
 			},
@@ -21226,22 +21760,22 @@ return {
 				idle = {
 					fps = 8,
 					frames = {
-						{ 21, 856, 39, 14, 31, 0, 2 },
-						{ 21, 599, 137, 14, 21, 0, 12 },
-						{ 21, 432, 137, 15, 22, 0, 11 },
-						{ 21, 372, 137, 16, 23, 0, 10 },
-						{ 21, 336, 137, 16, 24, 0, 9 },
-						{ 21, 59, 137, 16, 25, 0, 8 },
-						{ 21, 976, 108, 16, 26, 0, 7 },
-						{ 21, 459, 108, 16, 27, 0, 6 },
-						{ 21, 477, 108, 16, 27, 0, 6 },
-						{ 21, 938, 76, 16, 28, 0, 5 },
-						{ 21, 390, 76, 16, 29, 0, 4 },
-						{ 21, 219, 76, 16, 30, 0, 3 },
-						{ 21, 838, 39, 16, 31, 0, 2 },
-						{ 21, 408, 76, 16, 29, 0, 4 },
-						{ 21, 426, 76, 15, 29, 1, 4 },
-						{ 21, 354, 137, 16, 24, 0, 9 },
+						{ 24, 677, 480, 14, 31, 0, 2 },
+						{ 24, 789, 575, 14, 21, 0, 12 },
+						{ 24, 622, 575, 15, 22, 0, 11 },
+						{ 24, 562, 575, 16, 23, 0, 10 },
+						{ 24, 476, 575, 16, 24, 0, 9 },
+						{ 24, 199, 575, 16, 25, 0, 8 },
+						{ 24, 124, 575, 16, 26, 0, 7 },
+						{ 24, 519, 546, 16, 27, 0, 6 },
+						{ 24, 537, 546, 16, 27, 0, 6 },
+						{ 24, 834, 514, 16, 28, 0, 5 },
+						{ 24, 258, 514, 16, 29, 0, 4 },
+						{ 24, 31, 514, 16, 30, 0, 3 },
+						{ 24, 659, 480, 16, 31, 0, 2 },
+						{ 24, 276, 514, 16, 29, 0, 4 },
+						{ 24, 294, 514, 15, 29, 1, 4 },
+						{ 24, 494, 575, 16, 24, 0, 9 },
 					},
 				},
 			},
@@ -21256,10 +21790,10 @@ return {
 				idle = {
 					fps = 10,
 					frames = {
-						{ 21, 803, 247, 7, 3, 0, 2 },
-						{ 21, 740, 247, 7, 4, 0, 1 },
-						{ 21, 812, 247, 7, 3, 0, 0 },
-						{ 21, 740, 247, 7, 4, 0, 1 },
+						{ 24, 181, 717, 7, 3, 0, 2 },
+						{ 24, 118, 717, 7, 4, 0, 1 },
+						{ 24, 190, 717, 7, 3, 0, 0 },
+						{ 24, 118, 717, 7, 4, 0, 1 },
 					},
 				},
 			},
@@ -21274,16 +21808,16 @@ return {
 				idle = {
 					fps = 10,
 					frames = {
-						{ 21, 379, 234, 7, 10, 1, 2 },
-						{ 21, 753, 234, 7, 9, 1, 3 },
-						{ 21, 762, 234, 7, 9, 1, 3 },
-						{ 21, 771, 234, 7, 9, 1, 3 },
-						{ 21, 388, 234, 7, 10, 1, 2 },
-						{ 21, 780, 234, 7, 9, 1, 3 },
-						{ 21, 789, 234, 7, 9, 1, 3 },
-						{ 21, 798, 234, 7, 9, 1, 3 },
-						{ 21, 807, 234, 7, 9, 1, 3 },
-						{ 21, 816, 234, 7, 9, 1, 3 },
+						{ 24, 739, 693, 7, 10, 1, 2 },
+						{ 24, 92, 706, 7, 9, 1, 3 },
+						{ 24, 101, 706, 7, 9, 1, 3 },
+						{ 24, 110, 706, 7, 9, 1, 3 },
+						{ 24, 748, 693, 7, 10, 1, 2 },
+						{ 24, 119, 706, 7, 9, 1, 3 },
+						{ 24, 128, 706, 7, 9, 1, 3 },
+						{ 24, 137, 706, 7, 9, 1, 3 },
+						{ 24, 146, 706, 7, 9, 1, 3 },
+						{ 24, 155, 706, 7, 9, 1, 3 },
 					},
 				},
 			},
@@ -21298,22 +21832,22 @@ return {
 				idle = {
 					fps = 8,
 					frames = {
-						{ 21, 890, 247, 1, 1, 3, 3 },
-						{ 21, 981, 234, 7, 7, 0, 0 },
-						{ 21, 990, 234, 7, 7, 0, 0 },
-						{ 21, 999, 234, 7, 7, 0, 0 },
-						{ 21, 1008, 234, 7, 7, 0, 0 },
-						{ 21, 2, 247, 7, 7, 0, 0 },
-						{ 21, 11, 247, 7, 7, 0, 0 },
-						{ 21, 20, 247, 7, 7, 0, 0 },
-						{ 21, 29, 247, 7, 7, 0, 0 },
-						{ 21, 38, 247, 7, 7, 0, 0 },
-						{ 21, 890, 247, 1, 1, 3, 3 },
-						{ 21, 890, 247, 1, 1, 3, 3 },
-						{ 21, 890, 247, 1, 1, 3, 3 },
-						{ 21, 890, 247, 1, 1, 3, 3 },
-						{ 21, 890, 247, 1, 1, 3, 3 },
-						{ 21, 890, 247, 1, 1, 3, 3 },
+						{ 24, 268, 717, 1, 1, 3, 3 },
+						{ 24, 320, 706, 7, 7, 0, 0 },
+						{ 24, 329, 706, 7, 7, 0, 0 },
+						{ 24, 338, 706, 7, 7, 0, 0 },
+						{ 24, 347, 706, 7, 7, 0, 0 },
+						{ 24, 356, 706, 7, 7, 0, 0 },
+						{ 24, 365, 706, 7, 7, 0, 0 },
+						{ 24, 374, 706, 7, 7, 0, 0 },
+						{ 24, 383, 706, 7, 7, 0, 0 },
+						{ 24, 392, 706, 7, 7, 0, 0 },
+						{ 24, 268, 717, 1, 1, 3, 3 },
+						{ 24, 268, 717, 1, 1, 3, 3 },
+						{ 24, 268, 717, 1, 1, 3, 3 },
+						{ 24, 268, 717, 1, 1, 3, 3 },
+						{ 24, 268, 717, 1, 1, 3, 3 },
+						{ 24, 268, 717, 1, 1, 3, 3 },
 					},
 				},
 			},
@@ -21328,22 +21862,22 @@ return {
 				idle = {
 					fps = 8,
 					frames = {
-						{ 21, 893, 247, 1, 1, 3, 3 },
-						{ 21, 47, 247, 7, 7, 0, 0 },
-						{ 21, 56, 247, 7, 7, 0, 0 },
-						{ 21, 65, 247, 7, 7, 0, 0 },
-						{ 21, 74, 247, 7, 7, 0, 0 },
-						{ 21, 83, 247, 7, 7, 0, 0 },
-						{ 21, 92, 247, 7, 7, 0, 0 },
-						{ 21, 101, 247, 7, 7, 0, 0 },
-						{ 21, 110, 247, 7, 7, 0, 0 },
-						{ 21, 119, 247, 7, 7, 0, 0 },
-						{ 21, 893, 247, 1, 1, 3, 3 },
-						{ 21, 893, 247, 1, 1, 3, 3 },
-						{ 21, 893, 247, 1, 1, 3, 3 },
-						{ 21, 893, 247, 1, 1, 3, 3 },
-						{ 21, 893, 247, 1, 1, 3, 3 },
-						{ 21, 893, 247, 1, 1, 3, 3 },
+						{ 24, 271, 717, 1, 1, 3, 3 },
+						{ 24, 401, 706, 7, 7, 0, 0 },
+						{ 24, 410, 706, 7, 7, 0, 0 },
+						{ 24, 419, 706, 7, 7, 0, 0 },
+						{ 24, 428, 706, 7, 7, 0, 0 },
+						{ 24, 437, 706, 7, 7, 0, 0 },
+						{ 24, 446, 706, 7, 7, 0, 0 },
+						{ 24, 455, 706, 7, 7, 0, 0 },
+						{ 24, 464, 706, 7, 7, 0, 0 },
+						{ 24, 473, 706, 7, 7, 0, 0 },
+						{ 24, 271, 717, 1, 1, 3, 3 },
+						{ 24, 271, 717, 1, 1, 3, 3 },
+						{ 24, 271, 717, 1, 1, 3, 3 },
+						{ 24, 271, 717, 1, 1, 3, 3 },
+						{ 24, 271, 717, 1, 1, 3, 3 },
+						{ 24, 271, 717, 1, 1, 3, 3 },
 					},
 				},
 			},
@@ -21358,18 +21892,18 @@ return {
 				idle = {
 					fps = 10,
 					frames = {
-						{ 21, 896, 247, 1, 1, 3, 3 },
-						{ 21, 639, 247, 5, 5, 1, 1 },
-						{ 21, 639, 247, 5, 5, 1, 1 },
-						{ 21, 128, 247, 7, 7, 0, 0 },
-						{ 21, 128, 247, 7, 7, 0, 0 },
-						{ 21, 128, 247, 7, 7, 0, 0 },
-						{ 21, 639, 247, 5, 5, 1, 1 },
-						{ 21, 828, 247, 3, 3, 2, 2 },
-						{ 21, 896, 247, 1, 1, 3, 3 },
-						{ 21, 896, 247, 1, 1, 3, 3 },
-						{ 21, 896, 247, 1, 1, 3, 3 },
-						{ 21, 896, 247, 1, 1, 3, 3 },
+						{ 24, 274, 717, 1, 1, 3, 3 },
+						{ 24, 17, 717, 5, 5, 1, 1 },
+						{ 24, 17, 717, 5, 5, 1, 1 },
+						{ 24, 482, 706, 7, 7, 0, 0 },
+						{ 24, 482, 706, 7, 7, 0, 0 },
+						{ 24, 482, 706, 7, 7, 0, 0 },
+						{ 24, 17, 717, 5, 5, 1, 1 },
+						{ 24, 206, 717, 3, 3, 2, 2 },
+						{ 24, 274, 717, 1, 1, 3, 3 },
+						{ 24, 274, 717, 1, 1, 3, 3 },
+						{ 24, 274, 717, 1, 1, 3, 3 },
+						{ 24, 274, 717, 1, 1, 3, 3 },
 					},
 				},
 			},
@@ -21384,12 +21918,12 @@ return {
 				idle = {
 					fps = 10,
 					frames = {
-						{ 21, 833, 247, 3, 3, 0, 0 },
-						{ 21, 833, 247, 3, 3, 0, 0 },
-						{ 21, 899, 247, 1, 1, 1, 1 },
-						{ 21, 899, 247, 1, 1, 1, 1 },
-						{ 21, 902, 247, 1, 1, 1, 1 },
-						{ 21, 902, 247, 1, 1, 1, 1 },
+						{ 24, 211, 717, 3, 3, 0, 0 },
+						{ 24, 211, 717, 3, 3, 0, 0 },
+						{ 24, 277, 717, 1, 1, 1, 1 },
+						{ 24, 277, 717, 1, 1, 1, 1 },
+						{ 24, 280, 717, 1, 1, 1, 1 },
+						{ 24, 280, 717, 1, 1, 1, 1 },
 					},
 				},
 			},
@@ -21404,14 +21938,14 @@ return {
 				idle = {
 					fps = 8,
 					frames = {
-						{ 21, 2, 185, 17, 18, 1, 0 },
-						{ 21, 21, 185, 17, 18, 1, 0 },
-						{ 21, 2, 185, 17, 18, 1, 0 },
-						{ 21, 40, 185, 17, 18, 1, 0 },
-						{ 21, 21, 185, 17, 18, 1, 0 },
-						{ 21, 427, 185, 17, 16, 1, 2 },
-						{ 21, 2, 185, 17, 18, 1, 0 },
-						{ 21, 21, 185, 17, 18, 1, 0 },
+						{ 24, 566, 624, 17, 18, 1, 0 },
+						{ 24, 585, 624, 17, 18, 1, 0 },
+						{ 24, 566, 624, 17, 18, 1, 0 },
+						{ 24, 604, 624, 17, 18, 1, 0 },
+						{ 24, 585, 624, 17, 18, 1, 0 },
+						{ 24, 505, 645, 17, 16, 1, 2 },
+						{ 24, 566, 624, 17, 18, 1, 0 },
+						{ 24, 585, 624, 17, 18, 1, 0 },
 					},
 				},
 			},
@@ -21426,10 +21960,10 @@ return {
 				idle = {
 					fps = 16,
 					frames = {
-						{ 21, 397, 234, 3, 10, 0, 0 },
-						{ 21, 402, 234, 3, 10, 0, 0 },
-						{ 21, 407, 234, 3, 10, 0, 0 },
-						{ 21, 412, 234, 3, 10, 0, 0 },
+						{ 24, 757, 693, 3, 10, 0, 0 },
+						{ 24, 762, 693, 3, 10, 0, 0 },
+						{ 24, 767, 693, 3, 10, 0, 0 },
+						{ 24, 772, 693, 3, 10, 0, 0 },
 					},
 				},
 			},
@@ -21444,21 +21978,21 @@ return {
 				idle = {
 					fps = 14,
 					frames = {
-						{ 21, 594, 247, 13, 5, 22, 26 },
-						{ 21, 729, 234, 10, 9, 23, 24 },
-						{ 21, 530, 137, 21, 21, 18, 18 },
-						{ 21, 711, 39, 31, 31, 13, 13 },
-						{ 20, 680, 960, 37, 36, 10, 10 },
-						{ 20, 59, 960, 39, 38, 9, 9 },
-						{ 20, 69, 874, 43, 42, 6, 8 },
-						{ 20, 225, 733, 48, 47, 4, 7 },
-						{ 20, 151, 679, 55, 51, 0, 5 },
-						{ 20, 353, 625, 53, 52, 2, 4 },
-						{ 20, 303, 459, 53, 54, 0, 1 },
-						{ 20, 359, 400, 52, 56, 4, 0 },
-						{ 20, 934, 400, 54, 55, 1, 1 },
-						{ 20, 614, 733, 33, 45, 23, 7 },
-						{ 21, 905, 247, 1, 1, 55, 53 },
+						{ 24, 987, 706, 13, 5, 22, 26 },
+						{ 24, 68, 706, 10, 9, 23, 24 },
+						{ 24, 720, 575, 21, 21, 18, 18 },
+						{ 24, 468, 480, 31, 31, 13, 13 },
+						{ 24, 866, 367, 37, 36, 10, 10 },
+						{ 24, 887, 326, 39, 38, 9, 9 },
+						{ 24, 883, 197, 43, 42, 6, 8 },
+						{ 24, 902, 53, 48, 47, 4, 7 },
+						{ 23, 228, 970, 55, 51, 0, 5 },
+						{ 23, 234, 916, 53, 52, 2, 4 },
+						{ 23, 60, 697, 53, 54, 0, 1 },
+						{ 23, 554, 582, 52, 56, 4, 0 },
+						{ 23, 256, 640, 54, 55, 1, 1 },
+						{ 24, 514, 103, 33, 45, 23, 7 },
+						{ 24, 283, 717, 1, 1, 55, 53 },
 						false,
 					},
 				},
@@ -21474,21 +22008,21 @@ return {
 				idle = {
 					fps = 14,
 					frames = {
-						{ 21, 609, 247, 13, 5, 22, 26 },
-						{ 21, 100, 234, 9, 11, 24, 23 },
-						{ 21, 553, 137, 21, 21, 18, 18 },
-						{ 21, 744, 39, 31, 31, 13, 13 },
-						{ 20, 719, 960, 37, 36, 10, 11 },
-						{ 20, 539, 918, 39, 39, 9, 9 },
-						{ 20, 360, 829, 41, 43, 8, 8 },
-						{ 20, 264, 679, 47, 49, 5, 6 },
-						{ 20, 817, 459, 53, 53, 2, 3 },
-						{ 20, 872, 459, 53, 53, 0, 2 },
-						{ 20, 358, 459, 51, 54, 3, 1 },
-						{ 20, 245, 459, 56, 54, 0, 1 },
-						{ 21, 293, 76, 50, 29, 6, 0 },
-						{ 21, 923, 108, 51, 26, 5, 0 },
-						{ 21, 902, 247, 1, 1, 48, 7 },
+						{ 24, 1002, 706, 13, 5, 22, 26 },
+						{ 24, 460, 693, 9, 11, 24, 23 },
+						{ 24, 743, 575, 21, 21, 18, 18 },
+						{ 24, 501, 480, 31, 31, 13, 13 },
+						{ 24, 905, 367, 37, 36, 10, 11 },
+						{ 24, 928, 284, 39, 39, 9, 9 },
+						{ 24, 955, 151, 41, 43, 8, 8 },
+						{ 24, 446, 2, 47, 49, 5, 6 },
+						{ 23, 2, 753, 53, 53, 2, 3 },
+						{ 23, 57, 753, 53, 53, 0, 2 },
+						{ 23, 115, 697, 51, 54, 3, 1 },
+						{ 23, 2, 697, 56, 54, 0, 1 },
+						{ 24, 161, 514, 50, 29, 6, 0 },
+						{ 24, 2, 575, 51, 26, 5, 0 },
+						{ 24, 280, 717, 1, 1, 48, 7 },
 						false,
 					},
 				},
@@ -21504,21 +22038,21 @@ return {
 				idle = {
 					fps = 14,
 					frames = {
-						{ 21, 624, 247, 13, 5, 22, 26 },
-						{ 21, 741, 234, 10, 9, 24, 24 },
-						{ 21, 576, 137, 21, 21, 18, 18 },
-						{ 21, 777, 39, 31, 31, 13, 13 },
-						{ 20, 100, 960, 37, 37, 10, 10 },
-						{ 20, 580, 918, 39, 39, 9, 9 },
-						{ 20, 717, 874, 42, 41, 8, 9 },
-						{ 20, 173, 733, 50, 47, 4, 7 },
-						{ 20, 208, 679, 54, 51, 2, 5 },
-						{ 20, 927, 459, 53, 53, 1, 3 },
-						{ 20, 877, 400, 55, 55, 1, 1 },
-						{ 20, 761, 459, 54, 53, 1, 3 },
-						{ 21, 237, 76, 54, 29, 2, 2 },
-						{ 21, 405, 39, 54, 32, 0, 0 },
-						{ 21, 889, 234, 12, 8, 44, 2 },
+						{ 24, 2, 717, 13, 5, 22, 26 },
+						{ 24, 80, 706, 10, 9, 24, 24 },
+						{ 24, 766, 575, 21, 21, 18, 18 },
+						{ 24, 534, 480, 31, 31, 13, 13 },
+						{ 24, 179, 367, 37, 37, 10, 10 },
+						{ 24, 969, 284, 39, 39, 9, 9 },
+						{ 24, 605, 241, 42, 41, 8, 9 },
+						{ 24, 850, 53, 50, 47, 4, 7 },
+						{ 23, 285, 970, 54, 51, 2, 5 },
+						{ 23, 112, 753, 53, 53, 1, 3 },
+						{ 23, 199, 640, 55, 55, 1, 1 },
+						{ 23, 929, 697, 54, 53, 1, 3 },
+						{ 24, 105, 514, 54, 29, 2, 2 },
+						{ 24, 61, 480, 54, 32, 0, 0 },
+						{ 24, 228, 706, 12, 8, 44, 2 },
 						false,
 					},
 				},
@@ -21534,10 +22068,10 @@ return {
 				idle = {
 					fps = 3,
 					frames = {
-						{ 21, 908, 247, 1, 1, 0, 1 },
-						{ 21, 911, 247, 1, 1, 0, 1 },
-						{ 21, 914, 247, 1, 1, 0, 1 },
-						{ 21, 917, 247, 1, 1, 0, 1 },
+						{ 24, 286, 717, 1, 1, 0, 1 },
+						{ 24, 289, 717, 1, 1, 0, 1 },
+						{ 24, 292, 717, 1, 1, 0, 1 },
+						{ 24, 295, 717, 1, 1, 0, 1 },
 					},
 				},
 			},
@@ -21552,12 +22086,12 @@ return {
 				idle = {
 					fps = 4,
 					frames = {
-						{ 21, 838, 247, 3, 3, 0, 0 },
-						{ 21, 843, 247, 3, 3, 0, 0 },
-						{ 21, 848, 247, 3, 3, 0, 0 },
-						{ 21, 848, 247, 3, 3, 0, 0 },
-						{ 21, 843, 247, 3, 3, 0, 0 },
-						{ 21, 838, 247, 3, 3, 0, 0 },
+						{ 24, 216, 717, 3, 3, 0, 0 },
+						{ 24, 221, 717, 3, 3, 0, 0 },
+						{ 24, 226, 717, 3, 3, 0, 0 },
+						{ 24, 226, 717, 3, 3, 0, 0 },
+						{ 24, 221, 717, 3, 3, 0, 0 },
+						{ 24, 216, 717, 3, 3, 0, 0 },
 					},
 				},
 			},
@@ -21572,10 +22106,10 @@ return {
 				idle = {
 					fps = 2,
 					frames = {
-						{ 21, 749, 247, 4, 4, 0, 0 },
-						{ 21, 755, 247, 4, 4, 0, 0 },
-						{ 21, 761, 247, 4, 4, 0, 0 },
-						{ 21, 755, 247, 4, 4, 0, 0 },
+						{ 24, 127, 717, 4, 4, 0, 0 },
+						{ 24, 133, 717, 4, 4, 0, 0 },
+						{ 24, 139, 717, 4, 4, 0, 0 },
+						{ 24, 133, 717, 4, 4, 0, 0 },
 					},
 				},
 			},
@@ -21590,12 +22124,12 @@ return {
 				idle = {
 					fps = 3,
 					frames = {
-						{ 21, 449, 137, 15, 22, 0, 0 },
-						{ 21, 466, 137, 15, 22, 0, 0 },
-						{ 21, 449, 137, 15, 22, 0, 0 },
-						{ 21, 466, 137, 15, 22, 0, 0 },
-						{ 21, 483, 137, 15, 22, 0, 0 },
-						{ 21, 466, 137, 15, 22, 0, 0 },
+						{ 24, 639, 575, 15, 22, 0, 0 },
+						{ 24, 656, 575, 15, 22, 0, 0 },
+						{ 24, 639, 575, 15, 22, 0, 0 },
+						{ 24, 656, 575, 15, 22, 0, 0 },
+						{ 24, 673, 575, 15, 22, 0, 0 },
+						{ 24, 656, 575, 15, 22, 0, 0 },
 					},
 				},
 			},
@@ -21610,10 +22144,10 @@ return {
 				idle = {
 					fps = 3,
 					frames = {
-						{ 18, 168, 716, 61, 87, 0, 0 },
-						{ 18, 231, 716, 61, 87, 0, 0 },
-						{ 18, 294, 716, 61, 87, 0, 0 },
-						{ 18, 357, 716, 61, 87, 0, 0 },
+						{ 20, 2, 364, 61, 87, 0, 0 },
+						{ 20, 65, 364, 61, 87, 0, 0 },
+						{ 20, 128, 364, 61, 87, 0, 0 },
+						{ 20, 191, 364, 61, 87, 0, 0 },
 					},
 				},
 			},
@@ -21628,10 +22162,10 @@ return {
 				idle = {
 					fps = 6,
 					frames = {
-						{ 21, 360, 2, 117, 35, 1, 0 },
-						{ 21, 479, 2, 117, 35, 1, 0 },
-						{ 21, 717, 2, 114, 35, 4, 0 },
-						{ 21, 598, 2, 117, 35, 1, 0 },
+						{ 24, 360, 406, 117, 35, 1, 0 },
+						{ 24, 479, 406, 117, 35, 1, 0 },
+						{ 24, 717, 406, 114, 35, 4, 0 },
+						{ 24, 598, 406, 117, 35, 1, 0 },
 					},
 				},
 			},
@@ -21646,40 +22180,40 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 18, 90, 335, 94, 97, 108, 66 },
-						{ 18, 387, 436, 223, 93, 110, 62 },
-						{ 18, 2, 2, 326, 114, 122, 62 },
-						{ 18, 330, 2, 214, 114, 202, 62 },
-						{ 18, 277, 230, 124, 103, 228, 74 },
-						{ 20, 387, 270, 123, 63, 229, 115 },
-						{ 20, 453, 459, 171, 53, 181, 127 },
-						{ 20, 696, 203, 249, 65, 133, 116 },
-						{ 20, 386, 203, 308, 65, 92, 117 },
-						{ 19, 2, 830, 352, 66, 59, 116 },
-						{ 20, 401, 136, 385, 65, 41, 117 },
-						{ 20, 2, 69, 411, 65, 30, 117 },
-						{ 19, 2, 898, 431, 65, 15, 117 },
-						{ 20, 2, 2, 427, 65, 0, 117 },
-						{ 20, 431, 2, 420, 65, 14, 117 },
-						{ 19, 435, 898, 428, 65, 14, 117 },
-						{ 19, 475, 830, 440, 65, 7, 117 },
-						{ 20, 2, 136, 397, 65, 14, 117 },
-						{ 20, 415, 69, 398, 65, 14, 117 },
-						{ 20, 2, 203, 382, 65, 30, 117 },
-						{ 19, 2, 551, 382, 69, 29, 113 },
-						{ 19, 329, 406, 385, 70, 29, 112 },
-						{ 19, 2, 167, 390, 79, 30, 103 },
-						{ 19, 2, 2, 398, 81, 27, 101 },
-						{ 19, 509, 85, 410, 79, 21, 103 },
-						{ 18, 602, 893, 419, 81, 16, 101 },
-						{ 19, 2, 248, 430, 78, 10, 104 },
-						{ 19, 450, 480, 438, 69, 6, 113 },
-						{ 19, 2, 480, 446, 69, 1, 113 },
-						{ 19, 2, 622, 424, 68, 8, 113 },
-						{ 19, 428, 622, 422, 68, 9, 113 },
-						{ 19, 59, 692, 422, 67, 9, 114 },
-						{ 19, 483, 692, 421, 67, 10, 114 },
-						{ 19, 2, 762, 408, 66, 10, 115 },
+						{ 19, 151, 673, 94, 97, 108, 66 },
+						{ 19, 706, 772, 223, 93, 110, 62 },
+						{ 19, 2, 124, 326, 114, 122, 62 },
+						{ 19, 330, 124, 214, 114, 202, 62 },
+						{ 19, 410, 466, 124, 103, 228, 74 },
+						{ 23, 428, 269, 123, 63, 229, 115 },
+						{ 23, 413, 697, 171, 53, 181, 127 },
+						{ 23, 2, 136, 249, 65, 133, 116 },
+						{ 23, 2, 2, 308, 65, 92, 117 },
+						{ 22, 2, 564, 352, 66, 59, 116 },
+						{ 22, 2, 900, 385, 65, 41, 117 },
+						{ 22, 424, 766, 411, 65, 30, 117 },
+						{ 22, 444, 632, 431, 65, 15, 117 },
+						{ 22, 432, 699, 427, 65, 0, 117 },
+						{ 22, 2, 766, 420, 65, 14, 117 },
+						{ 22, 2, 699, 428, 65, 14, 117 },
+						{ 22, 2, 632, 440, 65, 7, 117 },
+						{ 22, 402, 833, 397, 65, 14, 117 },
+						{ 22, 2, 833, 398, 65, 14, 117 },
+						{ 22, 389, 900, 382, 65, 30, 117 },
+						{ 22, 2, 147, 382, 69, 29, 113 },
+						{ 22, 509, 2, 385, 70, 29, 112 },
+						{ 21, 414, 417, 390, 79, 30, 103 },
+						{ 21, 423, 86, 398, 81, 27, 101 },
+						{ 21, 2, 417, 410, 79, 21, 103 },
+						{ 21, 2, 86, 419, 81, 16, 101 },
+						{ 21, 575, 498, 430, 78, 10, 104 },
+						{ 22, 533, 75, 438, 69, 6, 113 },
+						{ 22, 85, 75, 446, 69, 1, 113 },
+						{ 22, 452, 218, 424, 68, 8, 113 },
+						{ 22, 2, 288, 422, 68, 9, 113 },
+						{ 22, 2, 358, 422, 67, 9, 114 },
+						{ 22, 426, 358, 421, 67, 10, 114 },
+						{ 22, 2, 496, 408, 66, 10, 115 },
 					},
 				},
 			},
@@ -21696,17 +22230,17 @@ return {
 					frames = {
 						false,
 						false,
-						{ 19, 199, 406, 128, 71, 285, 109 },
-						{ 19, 673, 248, 196, 76, 239, 96 },
-						{ 18, 770, 436, 244, 90, 204, 77 },
-						{ 18, 2, 230, 273, 103, 175, 60 },
-						{ 18, 403, 230, 285, 100, 146, 47 },
-						{ 18, 2, 118, 316, 110, 123, 34 },
-						{ 17, 238, 836, 266, 118, 178, 24 },
-						{ 17, 200, 710, 281, 123, 167, 18 },
-						{ 17, 2, 579, 260, 129, 159, 12 },
-						{ 17, 734, 302, 270, 135, 152, 7 },
-						{ 17, 2, 302, 262, 138, 161, 4 },
+						{ 22, 263, 2, 128, 71, 285, 109 },
+						{ 21, 365, 659, 196, 76, 239, 96 },
+						{ 19, 612, 869, 244, 90, 204, 77 },
+						{ 19, 2, 466, 273, 103, 175, 60 },
+						{ 19, 2, 571, 285, 100, 146, 47 },
+						{ 19, 546, 240, 316, 110, 123, 34 },
+						{ 19, 448, 2, 266, 118, 178, 24 },
+						{ 18, 200, 842, 281, 123, 167, 18 },
+						{ 18, 678, 575, 260, 129, 159, 12 },
+						{ 18, 155, 437, 270, 135, 152, 7 },
+						{ 18, 725, 152, 262, 138, 161, 4 },
 						false,
 					},
 				},
@@ -21722,11 +22256,11 @@ return {
 				play = {
 					fps = 14,
 					frames = {
-						{ 20, 150, 960, 202, 36, 16, 10 },
-						{ 21, 77, 137, 168, 24, 47, 16 },
-						{ 21, 111, 234, 113, 10, 100, 23 },
-						{ 21, 646, 247, 92, 4, 122, 26 },
-						{ 21, 853, 247, 35, 1, 162, 28 },
+						{ 24, 229, 367, 202, 36, 16, 10 },
+						{ 24, 217, 575, 168, 24, 47, 16 },
+						{ 24, 471, 693, 113, 10, 100, 23 },
+						{ 24, 24, 717, 92, 4, 122, 26 },
+						{ 24, 231, 717, 35, 1, 162, 28 },
 					},
 				},
 			},
@@ -21741,18 +22275,18 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 21, 193, 185, 121, 16, 164, 146 },
-						{ 21, 443, 76, 448, 28, 0, 140 },
-						{ 18, 420, 716, 448, 86, 0, 109 },
-						{ 18, 2, 805, 448, 86, 0, 109 },
-						{ 20, 328, 337, 448, 58, 0, 124 },
-						{ 20, 131, 516, 448, 52, 0, 133 },
-						{ 19, 492, 551, 448, 68, 0, 125 },
-						{ 19, 484, 2, 448, 80, 0, 119 },
-						{ 18, 375, 533, 448, 89, 0, 114 },
-						{ 18, 274, 335, 436, 95, 0, 111 },
-						{ 18, 690, 230, 303, 99, 91, 109 },
-						{ 19, 394, 167, 303, 79, 90, 119 },
+						{ 24, 159, 645, 121, 16, 164, 146 },
+						{ 24, 311, 514, 448, 28, 0, 140 },
+						{ 20, 254, 364, 448, 86, 0, 109 },
+						{ 20, 2, 453, 448, 86, 0, 109 },
+						{ 23, 419, 461, 448, 58, 0, 124 },
+						{ 23, 350, 753, 448, 52, 0, 133 },
+						{ 22, 2, 218, 448, 68, 0, 125 },
+						{ 21, 2, 335, 448, 80, 0, 119 },
+						{ 20, 470, 2, 448, 89, 0, 114 },
+						{ 19, 335, 673, 436, 95, 0, 111 },
+						{ 19, 392, 571, 303, 99, 91, 109 },
+						{ 21, 2, 498, 303, 79, 90, 119 },
 					},
 				},
 			},
@@ -21767,17 +22301,17 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 16, 2, 500, 333, 156, 11, 26 },
-						{ 15, 329, 2, 427, 178, 11, 4 },
-						{ 14, 449, 836, 437, 182, 11, 0 },
-						{ 14, 433, 437, 448, 182, 0, 0 },
-						{ 14, 2, 652, 447, 182, 1, 0 },
-						{ 14, 451, 652, 447, 182, 1, 0 },
-						{ 14, 2, 836, 445, 182, 3, 0 },
-						{ 16, 2, 2, 445, 166, 3, 11 },
-						{ 16, 2, 658, 445, 153, 3, 11 },
-						{ 16, 2, 813, 446, 151, 2, 11 },
-						{ 17, 128, 154, 191, 145, 2, 17 },
+						{ 17, 609, 167, 333, 156, 11, 26 },
+						{ 15, 329, 555, 427, 178, 11, 4 },
+						{ 15, 449, 371, 437, 182, 11, 0 },
+						{ 15, 146, 2, 448, 182, 0, 0 },
+						{ 15, 2, 187, 447, 182, 1, 0 },
+						{ 15, 451, 187, 447, 182, 1, 0 },
+						{ 15, 2, 371, 445, 182, 3, 0 },
+						{ 16, 2, 539, 445, 166, 3, 11 },
+						{ 17, 2, 486, 445, 153, 3, 11 },
+						{ 17, 2, 641, 446, 151, 2, 11 },
+						{ 18, 707, 2, 191, 145, 2, 17 },
 						false,
 						false,
 						false,
@@ -21795,15 +22329,15 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 21, 731, 220, 281, 11, 50, 75 },
-						{ 21, 509, 185, 356, 14, 50, 72 },
-						{ 21, 2, 164, 356, 19, 50, 67 },
-						{ 21, 2, 108, 356, 27, 50, 59 },
-						{ 21, 2, 2, 356, 35, 50, 51 },
-						{ 20, 2, 918, 356, 40, 50, 46 },
-						{ 20, 421, 829, 356, 42, 50, 44 },
-						{ 20, 2, 829, 356, 43, 50, 43 },
-						{ 20, 2, 783, 356, 44, 50, 42 },
+						{ 24, 2, 693, 281, 11, 50, 75 },
+						{ 24, 587, 645, 356, 14, 50, 72 },
+						{ 24, 2, 603, 356, 19, 50, 67 },
+						{ 24, 2, 546, 356, 27, 50, 59 },
+						{ 24, 2, 406, 356, 35, 50, 51 },
+						{ 24, 2, 284, 356, 40, 50, 46 },
+						{ 24, 2, 197, 356, 42, 50, 44 },
+						{ 24, 554, 151, 356, 43, 50, 43 },
+						{ 24, 572, 103, 356, 44, 50, 42 },
 					},
 				},
 			},
@@ -21818,17 +22352,17 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 15, 2, 183, 356, 178, 50, 0 },
-						{ 15, 360, 183, 356, 178, 50, 0 },
-						{ 15, 2, 363, 356, 178, 50, 0 },
-						{ 15, 360, 363, 356, 178, 50, 0 },
-						{ 15, 2, 543, 360, 177, 49, 0 },
-						{ 15, 2, 722, 358, 176, 53, 0 },
-						{ 15, 364, 543, 362, 176, 49, 0 },
-						{ 19, 412, 762, 366, 66, 47, 94 },
-						{ 19, 488, 328, 370, 74, 46, 90 },
-						{ 18, 34, 893, 372, 83, 45, 86 },
-						{ 18, 598, 625, 372, 87, 45, 83 },
+						{ 15, 2, 736, 356, 178, 50, 0 },
+						{ 15, 360, 736, 356, 178, 50, 0 },
+						{ 16, 2, 2, 356, 178, 50, 0 },
+						{ 16, 360, 2, 356, 178, 50, 0 },
+						{ 16, 2, 182, 360, 177, 49, 0 },
+						{ 16, 2, 361, 358, 176, 53, 0 },
+						{ 16, 364, 182, 362, 176, 49, 0 },
+						{ 22, 412, 496, 366, 66, 47, 94 },
+						{ 21, 589, 739, 370, 74, 46, 90 },
+						{ 20, 2, 715, 372, 83, 45, 86 },
+						{ 20, 2, 275, 372, 87, 45, 83 },
 						false,
 						false,
 						false,
@@ -21846,15 +22380,15 @@ return {
 				play = {
 					fps = 14,
 					frames = {
-						{ 20, 537, 400, 118, 55, 48, 36 },
-						{ 20, 598, 874, 117, 41, 49, 43 },
-						{ 19, 356, 830, 117, 66, 53, 30 },
-						{ 21, 139, 39, 35, 33, 117, 42 },
-						{ 21, 58, 39, 34, 34, 118, 39 },
-						{ 21, 503, 39, 34, 32, 117, 37 },
-						{ 21, 676, 39, 33, 31, 117, 35 },
-						{ 21, 190, 76, 27, 30, 117, 34 },
-						{ 21, 810, 39, 26, 31, 117, 32 },
+						{ 23, 732, 582, 118, 55, 48, 36 },
+						{ 24, 486, 241, 117, 41, 49, 43 },
+						{ 22, 769, 564, 117, 66, 53, 30 },
+						{ 24, 787, 443, 35, 33, 117, 42 },
+						{ 24, 394, 443, 34, 34, 118, 39 },
+						{ 24, 159, 480, 34, 32, 117, 37 },
+						{ 24, 433, 480, 33, 31, 117, 35 },
+						{ 24, 2, 514, 27, 30, 117, 34 },
+						{ 24, 631, 480, 26, 31, 117, 32 },
 					},
 				},
 			},
@@ -21869,33 +22403,33 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 19, 310, 85, 136, 80, 167, 168 },
-						{ 17, 2, 442, 222, 135, 114, 113 },
-						{ 15, 2, 2, 325, 179, 62, 69 },
-						{ 14, 2, 2, 430, 217, 9, 31 },
-						{ 12, 435, 702, 430, 231, 9, 5 },
-						{ 13, 2, 2, 430, 231, 9, 5 },
-						{ 13, 2, 468, 429, 231, 10, 5 },
-						{ 13, 434, 2, 430, 231, 9, 5 },
-						{ 12, 435, 2, 431, 231, 9, 5 },
-						{ 12, 2, 236, 431, 231, 9, 5 },
-						{ 12, 435, 236, 431, 231, 9, 5 },
-						{ 12, 2, 469, 431, 231, 9, 5 },
-						{ 12, 2, 2, 431, 232, 9, 5 },
-						{ 12, 435, 469, 431, 231, 9, 5 },
-						{ 12, 2, 702, 431, 231, 9, 5 },
+						{ 21, 760, 335, 136, 80, 167, 168 },
+						{ 18, 427, 437, 222, 135, 114, 113 },
+						{ 15, 2, 555, 325, 179, 62, 69 },
+						{ 14, 2, 226, 430, 217, 9, 31 },
+						{ 13, 435, 2, 430, 231, 9, 5 },
 						{ 13, 2, 235, 430, 231, 9, 5 },
-						{ 13, 433, 468, 430, 230, 9, 5 },
+						{ 13, 2, 701, 429, 231, 10, 5 },
 						{ 13, 434, 235, 430, 231, 9, 5 },
-						{ 14, 2, 437, 429, 213, 10, 24 },
-						{ 14, 431, 221, 430, 213, 9, 24 },
-						{ 14, 434, 2, 430, 216, 10, 20 },
-						{ 13, 433, 701, 429, 220, 10, 16 },
-						{ 13, 2, 701, 429, 222, 10, 15 },
-						{ 14, 2, 221, 427, 214, 11, 14 },
-						{ 16, 667, 2, 140, 166, 190, 28 },
-						{ 16, 809, 2, 142, 165, 188, 29 },
-						{ 17, 555, 442, 119, 134, 207, 61 },
+						{ 12, 435, 264, 431, 231, 9, 5 },
+						{ 12, 2, 498, 431, 231, 9, 5 },
+						{ 12, 435, 498, 431, 231, 9, 5 },
+						{ 12, 2, 731, 431, 231, 9, 5 },
+						{ 12, 2, 264, 431, 232, 9, 5 },
+						{ 12, 435, 731, 431, 231, 9, 5 },
+						{ 13, 2, 2, 431, 231, 9, 5 },
+						{ 13, 2, 468, 430, 231, 9, 5 },
+						{ 13, 433, 701, 430, 230, 9, 5 },
+						{ 13, 434, 468, 430, 231, 9, 5 },
+						{ 14, 2, 661, 429, 213, 10, 24 },
+						{ 14, 431, 445, 430, 213, 9, 24 },
+						{ 14, 434, 226, 430, 216, 10, 20 },
+						{ 14, 433, 2, 429, 220, 10, 16 },
+						{ 14, 2, 2, 429, 222, 10, 15 },
+						{ 14, 2, 445, 427, 214, 11, 14 },
+						{ 16, 667, 539, 140, 166, 190, 28 },
+						{ 16, 809, 539, 142, 165, 188, 29 },
+						{ 18, 2, 575, 119, 134, 207, 61 },
 						false,
 					},
 				},
@@ -21911,19 +22445,19 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 20, 354, 960, 157, 36, 50, 1 },
-						{ 20, 354, 960, 157, 36, 50, 45 },
-						{ 17, 776, 579, 157, 124, 50, 1 },
-						{ 18, 2, 716, 164, 87, 46, 45 },
-						{ 17, 676, 442, 180, 133, 38, 1 },
-						{ 17, 226, 442, 199, 134, 26, 1 },
-						{ 17, 528, 302, 204, 136, 26, 1 },
-						{ 18, 2, 533, 174, 90, 26, 45 },
-						{ 20, 408, 679, 184, 48, 21, 89 },
-						{ 21, 2, 76, 153, 30, 13, 105 },
-						{ 21, 176, 39, 168, 32, 6, 105 },
-						{ 21, 671, 164, 178, 18, 1, 119 },
-						{ 21, 928, 164, 60, 18, 69, 119 },
+						{ 24, 433, 367, 157, 36, 50, 1 },
+						{ 24, 433, 367, 157, 36, 50, 45 },
+						{ 18, 858, 711, 157, 124, 50, 1 },
+						{ 20, 663, 275, 164, 87, 46, 45 },
+						{ 18, 123, 575, 180, 133, 38, 1 },
+						{ 18, 651, 437, 199, 134, 26, 1 },
+						{ 18, 693, 297, 204, 136, 26, 1 },
+						{ 20, 2, 2, 174, 90, 26, 45 },
+						{ 24, 590, 2, 184, 48, 21, 89 },
+						{ 24, 693, 480, 153, 30, 13, 105 },
+						{ 24, 824, 443, 168, 32, 6, 105 },
+						{ 24, 34, 624, 178, 18, 1, 119 },
+						{ 24, 291, 624, 60, 18, 69, 119 },
 						false,
 					},
 				},
@@ -21939,15 +22473,15 @@ return {
 				play = {
 					fps = 14,
 					frames = {
-						{ 20, 948, 625, 45, 52, 49, 35 },
-						{ 18, 186, 335, 86, 97, 33, 14 },
-						{ 17, 606, 710, 107, 122, 24, 2 },
-						{ 18, 320, 118, 97, 109, 28, 8 },
-						{ 18, 178, 533, 104, 90, 19, 16 },
-						{ 18, 625, 118, 120, 104, 11, 9 },
-						{ 18, 811, 2, 130, 112, 6, 5 },
-						{ 17, 579, 836, 136, 116, 3, 3 },
-						{ 17, 2, 836, 140, 120, 1, 1 },
+						{ 23, 935, 916, 45, 52, 49, 35 },
+						{ 19, 247, 673, 86, 97, 33, 14 },
+						{ 18, 606, 842, 107, 122, 24, 2 },
+						{ 19, 348, 354, 97, 109, 28, 8 },
+						{ 20, 178, 2, 104, 90, 19, 16 },
+						{ 19, 843, 354, 120, 104, 11, 9 },
+						{ 19, 198, 240, 130, 112, 6, 5 },
+						{ 19, 789, 2, 136, 116, 3, 3 },
+						{ 19, 212, 2, 140, 120, 1, 1 },
 					},
 				},
 			},
@@ -21962,17 +22496,17 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 20, 47, 679, 40, 52, 13, 16 },
-						{ 20, 408, 733, 57, 45, 5, 25 },
-						{ 20, 2, 874, 65, 42, 1, 28 },
-						{ 20, 513, 960, 65, 36, 1, 33 },
-						{ 20, 275, 733, 55, 46, 6, 22 },
-						{ 20, 56, 459, 48, 55, 9, 12 },
-						{ 20, 947, 203, 44, 65, 11, 1 },
-						{ 21, 596, 39, 40, 31, 13, 12 },
-						{ 21, 638, 39, 36, 31, 15, 1 },
-						{ 21, 825, 234, 32, 8, 17, 12 },
-						{ 21, 859, 234, 28, 8, 19, 1 },
+						{ 23, 47, 970, 40, 52, 13, 16 },
+						{ 24, 212, 103, 57, 45, 5, 25 },
+						{ 24, 816, 197, 65, 42, 1, 28 },
+						{ 24, 592, 367, 65, 36, 1, 33 },
+						{ 24, 79, 103, 55, 46, 6, 22 },
+						{ 23, 366, 640, 48, 55, 9, 12 },
+						{ 23, 253, 136, 44, 65, 11, 1 },
+						{ 24, 353, 480, 40, 31, 13, 12 },
+						{ 24, 395, 480, 36, 31, 15, 1 },
+						{ 24, 164, 706, 32, 8, 17, 12 },
+						{ 24, 198, 706, 28, 8, 19, 1 },
 					},
 				},
 			},
@@ -21987,18 +22521,18 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 21, 893, 76, 43, 28, 12, 77 },
-						{ 20, 2, 679, 43, 52, 12, 53 },
-						{ 19, 154, 406, 43, 72, 12, 33 },
-						{ 18, 747, 118, 43, 104, 12, 1 },
-						{ 18, 612, 436, 66, 92, 1, 13 },
-						{ 19, 87, 406, 65, 72, 1, 33 },
-						{ 20, 2, 270, 43, 65, 12, 40 },
-						{ 20, 106, 459, 43, 55, 12, 50 },
-						{ 20, 569, 733, 43, 45, 12, 60 },
-						{ 20, 2, 960, 55, 38, 6, 67 },
-						{ 21, 94, 39, 43, 33, 12, 72 },
-						{ 21, 345, 76, 43, 29, 12, 77 },
+						{ 24, 761, 514, 43, 28, 12, 77 },
+						{ 23, 2, 970, 43, 52, 12, 53 },
+						{ 21, 838, 893, 43, 72, 12, 33 },
+						{ 19, 965, 354, 43, 104, 12, 1 },
+						{ 19, 167, 869, 66, 92, 1, 13 },
+						{ 21, 771, 893, 65, 72, 1, 33 },
+						{ 23, 299, 136, 43, 65, 12, 40 },
+						{ 23, 416, 640, 43, 55, 12, 50 },
+						{ 24, 469, 103, 43, 45, 12, 60 },
+						{ 24, 426, 326, 55, 38, 6, 67 },
+						{ 24, 742, 443, 43, 33, 12, 72 },
+						{ 24, 213, 514, 43, 29, 12, 77 },
 					},
 				},
 			},
@@ -22013,12 +22547,12 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 21, 574, 108, 75, 26, 3, 1 },
-						{ 21, 651, 108, 67, 26, 1, 1 },
-						{ 21, 789, 108, 65, 26, 3, 1 },
-						{ 21, 495, 108, 77, 26, 1, 1 },
-						{ 21, 856, 108, 65, 26, 3, 1 },
-						{ 21, 720, 108, 67, 26, 1, 1 },
+						{ 24, 634, 546, 75, 26, 3, 1 },
+						{ 24, 711, 546, 67, 26, 1, 1 },
+						{ 24, 849, 546, 65, 26, 3, 1 },
+						{ 24, 555, 546, 77, 26, 1, 1 },
+						{ 24, 916, 546, 65, 26, 3, 1 },
+						{ 24, 780, 546, 67, 26, 1, 1 },
 					},
 				},
 			},
@@ -22033,19 +22567,19 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 18, 2, 893, 30, 84, 1, 1 },
-						{ 17, 115, 710, 83, 124, 12, 1 },
-						{ 16, 707, 170, 131, 163, 23, 1 },
-						{ 16, 2, 170, 132, 165, 33, 1 },
-						{ 16, 519, 170, 186, 163, 30, 1 },
-						{ 16, 315, 170, 202, 163, 25, 1 },
-						{ 16, 449, 2, 216, 166, 22, 1 },
-						{ 17, 387, 579, 174, 128, 67, 41 },
-						{ 18, 452, 805, 183, 86, 62, 80 },
-						{ 21, 360, 164, 191, 19, 59, 146 },
-						{ 21, 59, 185, 132, 17, 121, 147 },
-						{ 21, 226, 234, 103, 10, 118, 154 },
-						{ 21, 331, 234, 46, 10, 178, 154 },
+						{ 20, 939, 628, 30, 84, 1, 1 },
+						{ 18, 115, 842, 83, 124, 12, 1 },
+						{ 17, 2, 2, 131, 163, 23, 1 },
+						{ 16, 2, 707, 132, 165, 33, 1 },
+						{ 16, 711, 707, 186, 163, 30, 1 },
+						{ 16, 507, 707, 202, 163, 25, 1 },
+						{ 16, 449, 539, 216, 166, 22, 1 },
+						{ 18, 125, 711, 174, 128, 67, 41 },
+						{ 20, 452, 453, 183, 86, 62, 80 },
+						{ 24, 360, 603, 191, 19, 59, 146 },
+						{ 24, 623, 624, 132, 17, 121, 147 },
+						{ 24, 586, 693, 103, 10, 118, 154 },
+						{ 24, 691, 693, 46, 10, 178, 154 },
 					},
 				},
 			},
@@ -22060,15 +22594,15 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 20, 520, 733, 47, 45, 52, 56 },
-						{ 18, 284, 533, 89, 90, 31, 31 },
-						{ 17, 483, 710, 121, 122, 15, 15 },
-						{ 17, 266, 302, 137, 138, 7, 7 },
-						{ 17, 364, 2, 149, 148, 1, 2 },
-						{ 16, 450, 813, 149, 150, 1, 1 },
-						{ 17, 515, 2, 147, 148, 2, 2 },
-						{ 17, 455, 154, 139, 140, 6, 6 },
-						{ 17, 596, 154, 139, 140, 6, 6 },
+						{ 24, 324, 103, 47, 45, 52, 56 },
+						{ 20, 379, 2, 89, 90, 31, 31 },
+						{ 18, 483, 842, 121, 122, 15, 15 },
+						{ 18, 220, 297, 137, 138, 7, 7 },
+						{ 17, 765, 794, 149, 148, 1, 2 },
+						{ 17, 848, 641, 149, 150, 1, 1 },
+						{ 18, 2, 2, 147, 148, 2, 2 },
+						{ 18, 310, 152, 139, 140, 6, 6 },
+						{ 18, 451, 152, 139, 140, 6, 6 },
 					},
 				},
 			},
@@ -22083,18 +22617,18 @@ return {
 				play = {
 					fps = 14,
 					frames = {
-						{ 17, 668, 2, 1, 148, 26, 1 },
-						{ 16, 696, 337, 33, 159, 10, 1 },
-						{ 16, 873, 813, 127, 150, 4, 1 },
-						{ 16, 183, 337, 146, 159, 1, 1 },
-						{ 16, 743, 813, 128, 150, 25, 1 },
-						{ 16, 585, 337, 109, 159, 60, 1 },
-						{ 16, 331, 337, 131, 159, 54, 1 },
-						{ 16, 601, 813, 140, 150, 51, 1 },
-						{ 16, 464, 337, 119, 159, 75, 1 },
-						{ 17, 2, 2, 89, 150, 80, 1 },
-						{ 17, 311, 2, 51, 149, 77, 1 },
-						{ 17, 664, 2, 2, 148, 101, 1 },
+						{ 18, 155, 2, 1, 148, 26, 1 },
+						{ 17, 234, 167, 33, 159, 10, 1 },
+						{ 17, 274, 794, 127, 150, 4, 1 },
+						{ 17, 680, 2, 146, 159, 1, 1 },
+						{ 17, 144, 794, 128, 150, 25, 1 },
+						{ 17, 123, 167, 109, 159, 60, 1 },
+						{ 17, 828, 2, 131, 159, 54, 1 },
+						{ 17, 2, 794, 140, 150, 51, 1 },
+						{ 17, 2, 167, 119, 159, 75, 1 },
+						{ 17, 403, 794, 89, 150, 80, 1 },
+						{ 17, 712, 794, 51, 149, 77, 1 },
+						{ 18, 151, 2, 2, 148, 101, 1 },
 					},
 				},
 			},
@@ -22109,20 +22643,20 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 21, 663, 164, 6, 19, 24, 48 },
-						{ 20, 139, 960, 9, 37, 21, 30 },
-						{ 20, 649, 733, 21, 45, 16, 20 },
-						{ 20, 385, 679, 21, 49, 16, 16 },
-						{ 20, 337, 679, 22, 49, 16, 16 },
-						{ 20, 481, 783, 48, 44, 1, 21 },
-						{ 20, 617, 783, 34, 44, 15, 21 },
-						{ 20, 653, 783, 34, 44, 15, 21 },
-						{ 20, 580, 783, 35, 44, 14, 21 },
-						{ 20, 384, 733, 22, 46, 14, 19 },
-						{ 20, 411, 459, 40, 54, 13, 11 },
-						{ 20, 963, 337, 32, 58, 13, 7 },
-						{ 20, 241, 337, 31, 60, 12, 6 },
-						{ 20, 47, 270, 36, 65, 5, 1 },
+						{ 24, 26, 624, 6, 19, 24, 48 },
+						{ 24, 218, 367, 9, 37, 21, 30 },
+						{ 24, 549, 103, 21, 45, 16, 20 },
+						{ 24, 567, 2, 21, 49, 16, 16 },
+						{ 24, 519, 2, 22, 49, 16, 16 },
+						{ 24, 276, 151, 48, 44, 1, 21 },
+						{ 24, 457, 151, 34, 44, 15, 21 },
+						{ 24, 493, 151, 34, 44, 15, 21 },
+						{ 24, 420, 151, 35, 44, 14, 21 },
+						{ 24, 188, 103, 22, 46, 14, 19 },
+						{ 23, 168, 697, 40, 54, 13, 11 },
+						{ 23, 456, 522, 32, 58, 13, 7 },
+						{ 23, 523, 398, 31, 60, 12, 6 },
+						{ 23, 344, 136, 36, 65, 5, 1 },
 						false,
 						false,
 					},
@@ -22139,18 +22673,18 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 21, 663, 164, 6, 19, 54, 48 },
-						{ 20, 761, 874, 15, 41, 46, 24 },
-						{ 20, 361, 679, 22, 49, 45, 17 },
-						{ 20, 56, 516, 52, 53, 29, 16 },
-						{ 20, 657, 400, 78, 55, 15, 16 },
-						{ 20, 151, 459, 92, 54, 9, 18 },
-						{ 20, 67, 337, 100, 60, 5, 13 },
-						{ 19, 386, 551, 104, 69, 3, 4 },
-						{ 20, 512, 270, 106, 63, 2, 11 },
-						{ 19, 716, 406, 108, 70, 1, 4 },
-						{ 20, 350, 270, 35, 64, 39, 1 },
-						{ 20, 689, 783, 23, 44, 38, 22 },
+						{ 24, 26, 624, 6, 19, 54, 48 },
+						{ 24, 691, 241, 15, 41, 46, 24 },
+						{ 24, 543, 2, 22, 49, 45, 17 },
+						{ 23, 275, 753, 52, 53, 29, 16 },
+						{ 23, 941, 582, 78, 55, 15, 16 },
+						{ 23, 817, 640, 92, 54, 9, 18 },
+						{ 23, 349, 398, 100, 60, 5, 13 },
+						{ 22, 871, 147, 104, 69, 3, 4 },
+						{ 23, 674, 269, 106, 63, 2, 11 },
+						{ 22, 896, 2, 108, 70, 1, 4 },
+						{ 23, 793, 203, 35, 64, 39, 1 },
+						{ 24, 529, 151, 23, 44, 38, 22 },
 						false,
 						false,
 					},
@@ -22167,15 +22701,15 @@ return {
 				play = {
 					fps = 14,
 					frames = {
-						{ 21, 833, 2, 89, 35, 7, 46 },
-						{ 20, 594, 679, 141, 48, 1, 39 },
-						{ 17, 563, 579, 211, 124, 1, 1 },
-						{ 17, 803, 710, 208, 120, 2, 3 },
-						{ 18, 546, 2, 206, 114, 2, 6 },
-						{ 18, 419, 118, 204, 108, 2, 9 },
-						{ 18, 712, 335, 196, 95, 4, 16 },
-						{ 18, 2, 436, 193, 95, 7, 16 },
-						{ 18, 197, 436, 188, 95, 12, 16 },
+						{ 24, 833, 406, 89, 35, 7, 46 },
+						{ 24, 776, 2, 141, 48, 1, 39 },
+						{ 18, 645, 711, 211, 124, 1, 1 },
+						{ 19, 2, 2, 208, 120, 2, 3 },
+						{ 19, 546, 124, 206, 114, 2, 6 },
+						{ 19, 447, 354, 204, 108, 2, 9 },
+						{ 19, 773, 673, 196, 95, 4, 16 },
+						{ 19, 2, 772, 193, 95, 7, 16 },
+						{ 19, 197, 772, 188, 95, 12, 16 },
 						false,
 					},
 				},
@@ -22191,17 +22725,17 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 21, 676, 220, 53, 12, 34, 35 },
-						{ 21, 360, 108, 97, 27, 12, 18 },
-						{ 20, 114, 874, 119, 41, 1, 4 },
-						{ 20, 779, 829, 119, 42, 1, 3 },
-						{ 20, 235, 874, 119, 41, 1, 4 },
-						{ 20, 356, 874, 119, 41, 1, 4 },
-						{ 20, 360, 783, 119, 44, 1, 1 },
-						{ 20, 477, 874, 119, 41, 1, 4 },
-						{ 20, 360, 918, 119, 40, 1, 5 },
-						{ 20, 900, 829, 83, 42, 19, 3 },
-						{ 21, 851, 164, 75, 18, 23, 28 },
+						{ 24, 774, 679, 53, 12, 34, 35 },
+						{ 24, 360, 546, 97, 27, 12, 18 },
+						{ 24, 2, 241, 119, 41, 1, 4 },
+						{ 24, 610, 197, 119, 42, 1, 3 },
+						{ 24, 123, 241, 119, 41, 1, 4 },
+						{ 24, 244, 241, 119, 41, 1, 4 },
+						{ 24, 2, 151, 119, 44, 1, 1 },
+						{ 24, 365, 241, 119, 41, 1, 4 },
+						{ 24, 669, 284, 119, 40, 1, 5 },
+						{ 24, 731, 197, 83, 42, 19, 3 },
+						{ 24, 214, 624, 75, 18, 23, 28 },
 					},
 				},
 			},
@@ -22216,14 +22750,14 @@ return {
 				play = {
 					fps = 10,
 					frames = {
-						{ 20, 56, 400, 48, 57, 1, 7 },
-						{ 20, 873, 270, 48, 62, 1, 2 },
-						{ 20, 106, 400, 48, 57, 1, 7 },
-						{ 20, 684, 270, 48, 63, 1, 1 },
-						{ 20, 413, 400, 48, 56, 1, 8 },
-						{ 20, 734, 270, 48, 63, 1, 1 },
-						{ 20, 463, 400, 48, 56, 1, 8 },
-						{ 20, 923, 270, 48, 62, 1, 2 },
+						{ 23, 867, 522, 48, 57, 1, 7 },
+						{ 23, 722, 334, 48, 62, 1, 2 },
+						{ 23, 917, 522, 48, 57, 1, 7 },
+						{ 23, 846, 269, 48, 63, 1, 1 },
+						{ 23, 608, 582, 48, 56, 1, 8 },
+						{ 23, 896, 269, 48, 63, 1, 1 },
+						{ 23, 658, 582, 48, 56, 1, 8 },
+						{ 23, 772, 334, 48, 62, 1, 2 },
 					},
 				},
 			},
@@ -22238,14 +22772,14 @@ return {
 				play = {
 					fps = 8,
 					frames = {
-						{ 20, 581, 516, 199, 52, 1, 1 },
-						{ 20, 782, 516, 199, 52, 1, 1 },
-						{ 20, 2, 571, 199, 52, 1, 1 },
-						{ 20, 203, 571, 199, 52, 1, 1 },
-						{ 20, 404, 571, 199, 52, 1, 1 },
-						{ 20, 605, 571, 199, 52, 1, 1 },
-						{ 20, 806, 571, 199, 52, 1, 1 },
-						{ 20, 656, 918, 199, 38, 1, 15 },
+						{ 23, 206, 808, 199, 52, 1, 1 },
+						{ 23, 407, 808, 199, 52, 1, 1 },
+						{ 23, 608, 808, 199, 52, 1, 1 },
+						{ 23, 809, 808, 199, 52, 1, 1 },
+						{ 23, 2, 862, 199, 52, 1, 1 },
+						{ 23, 203, 862, 199, 52, 1, 1 },
+						{ 23, 404, 862, 199, 52, 1, 1 },
+						{ 24, 37, 326, 199, 38, 1, 15 },
 					},
 				},
 			},
@@ -22260,16 +22794,16 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 20, 758, 960, 29, 36, 17, 21 },
-						{ 19, 184, 328, 61, 76, 1, 1 },
-						{ 19, 932, 622, 55, 68, 4, 5 },
-						{ 20, 85, 270, 51, 64, 6, 7 },
-						{ 20, 138, 270, 51, 64, 6, 7 },
-						{ 20, 191, 270, 51, 64, 6, 7 },
-						{ 20, 244, 270, 51, 64, 6, 7 },
-						{ 20, 297, 270, 51, 64, 6, 7 },
-						{ 20, 297, 270, 51, 64, 6, 7 },
-						{ 19, 2, 692, 55, 68, 4, 5 },
+						{ 24, 944, 367, 29, 36, 17, 21 },
+						{ 21, 2, 739, 61, 76, 1, 1 },
+						{ 22, 506, 288, 55, 68, 4, 5 },
+						{ 23, 528, 203, 51, 64, 6, 7 },
+						{ 23, 581, 203, 51, 64, 6, 7 },
+						{ 23, 634, 203, 51, 64, 6, 7 },
+						{ 23, 687, 203, 51, 64, 6, 7 },
+						{ 23, 740, 203, 51, 64, 6, 7 },
+						{ 23, 740, 203, 51, 64, 6, 7 },
+						{ 22, 563, 288, 55, 68, 4, 5 },
 					},
 				},
 			},
@@ -22284,17 +22818,17 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 21, 316, 185, 60, 16, 1, 89 },
-						{ 21, 247, 137, 61, 24, 1, 80 },
-						{ 21, 2, 39, 54, 35, 2, 68 },
-						{ 21, 924, 2, 58, 35, 1, 56 },
-						{ 20, 857, 918, 61, 38, 1, 45 },
-						{ 20, 920, 918, 61, 38, 2, 35 },
-						{ 20, 580, 960, 59, 36, 4, 26 },
-						{ 20, 481, 918, 56, 39, 6, 11 },
-						{ 20, 531, 783, 47, 44, 13, 1 },
-						{ 21, 461, 39, 40, 32, 18, 7 },
-						{ 21, 464, 185, 15, 16, 24, 15 },
+						{ 24, 344, 645, 60, 16, 1, 89 },
+						{ 24, 387, 575, 61, 24, 1, 80 },
+						{ 24, 59, 443, 54, 35, 2, 68 },
+						{ 24, 924, 406, 58, 35, 1, 56 },
+						{ 24, 238, 326, 61, 38, 1, 45 },
+						{ 24, 301, 326, 61, 38, 2, 35 },
+						{ 24, 659, 367, 59, 36, 4, 26 },
+						{ 24, 870, 284, 56, 39, 6, 11 },
+						{ 24, 326, 151, 47, 44, 13, 1 },
+						{ 24, 117, 480, 40, 32, 18, 7 },
+						{ 24, 542, 645, 15, 16, 24, 15 },
 					},
 				},
 			},
@@ -22309,18 +22843,18 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 17, 715, 710, 86, 122, 35, 0 },
-						{ 17, 93, 2, 86, 150, 35, 18 },
-						{ 18, 2, 335, 86, 99, 35, 117 },
-						{ 18, 680, 436, 88, 91, 35, 115 },
-						{ 18, 637, 805, 116, 86, 21, 115 },
-						{ 18, 460, 625, 136, 88, 11, 115 },
-						{ 18, 160, 625, 148, 89, 5, 115 },
-						{ 18, 825, 533, 156, 89, 1, 115 },
-						{ 18, 310, 625, 148, 89, 5, 115 },
-						{ 18, 2, 625, 156, 89, 1, 115 },
-						{ 18, 909, 805, 86, 84, 35, 116 },
-						{ 18, 408, 893, 86, 83, 35, 117 },
+						{ 18, 715, 842, 86, 122, 35, 0 },
+						{ 17, 494, 794, 86, 150, 35, 18 },
+						{ 19, 853, 571, 86, 99, 35, 117 },
+						{ 19, 235, 869, 88, 91, 35, 115 },
+						{ 20, 807, 453, 116, 86, 21, 115 },
+						{ 20, 409, 185, 136, 88, 11, 115 },
+						{ 20, 318, 94, 148, 89, 5, 115 },
+						{ 20, 2, 94, 156, 89, 1, 115 },
+						{ 20, 468, 94, 148, 89, 5, 115 },
+						{ 20, 160, 94, 156, 89, 1, 115 },
+						{ 20, 851, 628, 86, 84, 35, 116 },
+						{ 20, 108, 885, 86, 83, 35, 117 },
 					},
 				},
 			},
@@ -24708,7 +25242,7 @@ return {
 		salamander = {
 			name = "살라맨더",
 			weapon = "불주먹",
-			tone = "pink",
+			tone = "fire",
 			role = "붙어서 몰아치는 연타 · 열기를 올려 폭주한다",
 			old = "불의 용사",
 			skills = {
@@ -24765,12 +25299,12 @@ return {
 					lv = 100,
 					skills = {
 						{ id = "sl_beam", name = "화염 광선", ["type"] = "mob", max = 30, text = "주먹 높이로 화면 끝까지 닿는 긴 광선을 쏴 한 줄의 적을 모두 꿰뚫는다.", replaces = "sl_slam" },
-						{ id = "sl_king", name = "염왕권", ["type"] = "boss", max = 30, text = "누를 때마다 좌우 주먹이 번갈아 나가고 주먹 모양 불길이 앞으로 날아간다. 셋째 타에 터진다.", replaces = "sl_barrage" },
+						{ id = "sl_king", name = "염왕권", ["type"] = "boss", max = 30, text = "누를 때마다 좌우 주먹이 번갈아 나가고 주먹 끝에서 불의 용이 튀어나온다. 셋째 타에 용이 물며 크게 터진다.", replaces = "sl_barrage" },
 						{ id = "sl_ember4", name = "불새", ["type"] = "passive", max = 10, text = "불티가 세모 날개의 불새가 되어 날아가고 데미지 +.", needs = "sl_ember3" },
 						{ id = "sl_overheat", name = "폭주", ["type"] = "burst", max = 20, text = "20초 동안 열기가 100으로 고정되어 사냥기 · 보스기가 늘 강화판으로 나가며 최종 데미지 +. 다시 쓰기 120초.", needs = "sl_heat2", dur = 20, cd = 120 },
 						{ id = "sl_sun", name = "백열", ["type"] = "passive", max = 15, text = "강화판의 데미지가 크게 오른다.", needs = "sl_furnace" },
-						{ id = "sl_dragon", name = "화산권", ["type"] = "nuke", max = 10, text = "땅을 내려쳐 앞에 거대한 불주먹을 솟구치게 한다 — 솟을 때 띄우고 꼭대기에서 크게 터진다. 터진 자리는 4초 동안 불탄다. 다시 쓰기 60초.", cd = 60 },
-						{ id = "sl_wyrm", name = "화룡 승천", ["type"] = "attack", max = 10, text = "주먹에서 불꽃 용이 뛰쳐나와 화면을 휘감아 날다 하늘로 솟구친다. 맵의 모든 적이 그 순간 한꺼번에 맞는다. 다시 쓰기 12초.", cd = 12 },
+						{ id = "sl_dragon", name = "화산권", ["type"] = "nuke", max = 10, text = "앞의 한 자리를 큰 불주먹으로 다다다다 아홉 번 두들기고, 두 주먹을 위에서 내리꽂아 터뜨린다. 터진 자리는 4초 동안 불탄다. 다시 쓰기 60초.", cd = 60 },
+						{ id = "sl_wyrm", name = "파공권", ["type"] = "attack", max = 10, text = "허공에 불주먹을 내질러 화면에 주먹 자국을 박는다. 금이 번지며 화면이 깨지고, 맵의 모든 적이 그 순간 한꺼번에 맞는다. 다시 쓰기 12초.", cd = 12 },
 						{ id = "sl_expert", name = "주먹 달인", ["type"] = "passive", max = 10, text = "최종 데미지 +, 공격력 +, 크리티컬 데미지 +.", needs = "sl_mastery" },
 						{ id = "sl_embers", name = "꺼지지 않는 불", ["type"] = "passive", max = 10, text = "폭주가 끝나도 열기가 50에서 시작한다. 폭주 중 적을 쓰러뜨리면 폭주 시간이 늘어난다.", needs = "sl_overheat" },
 						{ id = "sl_rekindle", name = "재점화", ["type"] = "passive", max = 10, text = "쓰러질 피해를 받으면 열기를 모두 태워 체력 30%로 버틴다(300초에 한 번).", needs = "sl_heat" },
@@ -29998,6 +30532,12 @@ return {
 				w = { 255, 255, 255 },
 				d = { 177, 31, 165 },
 			},
+			fire = {
+				n = { 242, 86, 29 },
+				l = { 255, 194, 61 },
+				w = { 255, 255, 255 },
+				d = { 201, 40, 31 },
+			},
 		},
 		dash = {
 			ghost = { every = 0.035, life = 0.24, alpha = 0.55 },
@@ -31216,129 +31756,129 @@ return {
 	},
 	skinMax = 20,
 	spots = {
-		["471,454"] = { 8, 1, 9, 2, 3, 3, 10, 3, 4, 4, 8, 4, 3, 5, 8, 5, 3, 6, 1, 7, 6, 7, 3, 8, 2, 9, 7, 9, 5, 10, 6, 11 },
-		["424,409"] = { 8, 1, 9, 2, 3, 3, 10, 3, 4, 4, 8, 4, 3, 5, 8, 5, 3, 6, 1, 7, 6, 7, 3, 8, 2, 9, 7, 9, 5, 10, 6, 11 },
-		["450,409"] = { 8, 1, 9, 2, 3, 3, 10, 3, 4, 4, 8, 4, 3, 5, 8, 5, 3, 6, 1, 7, 6, 7, 3, 8, 2, 9, 7, 9, 5, 10, 6, 11 },
-		["497,454"] = { 8, 1, 8, 2, 3, 3, 10, 3, 3, 4, 8, 4, 4, 5, 8, 5, 4, 6, 1, 7, 6, 7, 4, 8, 2, 9, 7, 9, 6, 10, 6, 11 },
-		["523,454"] = { 8, 1, 9, 2, 3, 3, 10, 3, 4, 4, 8, 4, 3, 5, 8, 5, 3, 6, 1, 7, 6, 7, 3, 8, 2, 9, 7, 9, 5, 10, 6, 11 },
-		["549,454"] = { 8, 1, 9, 2, 3, 3, 10, 3, 4, 4, 8, 4, 3, 5, 8, 5, 3, 6, 1, 7, 6, 7, 3, 8, 2, 9, 7, 9, 5, 10, 6, 11 },
-		["575,454"] = { 8, 1, 9, 2, 3, 3, 10, 3, 4, 4, 8, 4, 3, 5, 8, 5, 3, 6, 1, 7, 6, 7, 3, 8, 2, 9, 7, 9, 5, 10, 6, 11 },
-		["243,619"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 4, 5, 1, 6, 6, 6, 1, 7, 6, 7, 5, 8, 4, 9, 5, 10 },
-		["94,498"] = { 8, 0, 8, 1, 2, 2, 9, 2, 4, 3, 9, 3, 4, 4, 11, 4, 4, 5, 1, 6, 6, 6, 1, 7, 7, 7, 6, 8, 5, 9, 6, 10 },
-		["123,498"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 4, 5, 1, 6, 6, 6, 1, 7, 6, 7, 5, 8, 4, 9, 5, 10 },
-		["152,498"] = { 8, 0, 8, 1, 2, 2, 8, 2, 2, 3, 7, 3, 2, 4, 7, 4, 1, 5, 6, 5, 3, 6, 9, 6, 3, 7, 7, 7, 6, 8, 5, 9 },
-		["272,619"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 4, 5, 1, 6, 6, 6, 1, 7, 6, 7, 5, 8, 4, 9, 5, 10 },
-		["500,498"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 4, 5, 1, 6, 6, 6, 2, 7, 7, 7, 6, 8, 5, 9, 6, 10 },
-		["528,498"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 2, 5, 7, 5, 5, 6, 1, 7, 6, 7, 5, 8, 4, 9, 5, 10 },
-		["978,432"] = { 8, 0, 8, 1, 2, 2, 8, 2, 2, 3, 7, 3, 2, 4, 7, 4, 1, 5, 6, 5, 4, 6, 1, 7, 6, 7, 4, 8, 3, 9, 8, 9 },
-		["316,409"] = { 8, 1, 8, 2, 2, 3, 9, 3, 2, 4, 7, 4, 2, 5, 7, 5, 3, 6, 1, 7, 6, 7, 3, 8, 7, 8, 6, 9, 5, 10, 6, 11 },
-		["343,409"] = { 8, 1, 8, 2, 2, 3, 9, 3, 2, 4, 7, 4, 2, 5, 7, 5, 3, 6, 1, 7, 6, 7, 3, 8, 7, 8, 6, 9, 5, 10, 6, 11 },
-		["370,409"] = { 8, 1, 8, 2, 2, 3, 9, 3, 2, 4, 7, 4, 2, 5, 7, 5, 3, 6, 1, 7, 6, 7, 3, 8, 7, 8, 6, 9, 5, 10, 6, 11 },
-		["397,409"] = { 8, 1, 8, 2, 2, 3, 9, 3, 2, 4, 7, 4, 2, 5, 7, 5, 3, 6, 1, 7, 6, 7, 3, 8, 7, 8, 6, 9, 5, 10, 6, 11 },
-		["556,498"] = { 8, 0, 7, 1, 1, 2, 7, 2, 1, 3, 5, 3, 0, 4, 4, 4, 11, 4, 3, 5, 11, 5, 4, 6, 10, 6, 3, 7, 2, 8, 6, 8 },
-		["584,498"] = { 8, 0, 7, 1, 0, 2, 6, 2, 10, 2, 4, 3, 8, 3, 2, 4, 6, 4, 0, 5, 4, 5, 1, 6, 5, 6, 2, 7, 6, 7, 5, 8 },
-		["612,498"] = { 8, 0, 7, 1, 0, 2, 6, 2, 10, 2, 3, 3, 7, 3, 1, 4, 5, 4, 11, 4, 3, 5, 7, 5, 3, 6, 7, 6, 4, 7, 3, 8 },
-		["640,498"] = { 8, 0, 7, 1, 0, 2, 7, 2, 0, 3, 4, 3, 9, 3, 3, 4, 7, 4, 1, 5, 6, 5, 2, 6, 6, 6, 1, 7, 5, 7, 3, 8 },
-		["84,519"] = { 8, 0, 8, 1, 3, 2, 0, 3, 5, 3, 9, 3, 4, 4, 8, 4, 4, 5, 1, 6, 6, 6, 3, 7, 2, 8, 6, 8, 6, 9, 6, 10 },
-		["627,454"] = { 8, 1, 9, 2, 3, 3, 10, 3, 4, 4, 8, 4, 3, 5, 8, 5, 3, 6, 1, 7, 6, 7, 3, 8, 2, 9, 7, 9, 5, 10, 6, 11 },
-		["476,409"] = { 8, 2, 9, 3, 2, 4, 9, 4, 3, 5, 8, 5, 2, 6, 7, 6, 3, 7, 1, 8, 5, 8, 3, 9, 2, 10, 7, 10, 5, 11, 6, 12 },
-		["502,409"] = { 8, 2, 8, 3, 2, 4, 9, 4, 3, 5, 8, 5, 4, 6, 8, 6, 4, 7, 1, 8, 6, 8, 4, 9, 2, 10, 7, 10, 6, 11, 6, 12 },
-		["653,454"] = { 8, 0, 8, 1, 3, 2, 9, 2, 4, 3, 9, 3, 3, 4, 8, 4, 3, 5, 1, 6, 5, 6, 3, 7, 2, 8, 6, 8, 5, 9, 5, 10 },
-		["110,519"] = { 8, 0, 8, 1, 2, 2, 9, 2, 4, 3, 8, 3, 3, 4, 8, 4, 3, 5, 1, 6, 6, 6, 3, 7, 2, 8, 7, 8, 5, 9, 6, 10 },
-		["136,519"] = { 8, 0, 8, 1, 2, 2, 8, 2, 3, 3, 8, 3, 3, 4, 8, 4, 3, 5, 1, 6, 6, 6, 3, 7, 2, 8, 6, 8, 5, 9, 6, 10 },
-		["162,519"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 3, 5, 1, 6, 6, 6, 2, 7, 7, 7, 6, 8, 5, 9, 6, 10 },
-		["188,519"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 3, 5, 1, 6, 6, 6, 2, 7, 7, 7, 6, 8, 5, 9, 6, 10 },
-		["30,519"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 4, 5, 1, 6, 6, 6, 2, 7, 7, 7, 6, 8, 5, 9, 6, 10 },
-		["729,540"] = { 8, 0, 8, 1, 2, 2, 9, 2, 4, 3, 9, 3, 4, 4, 11, 4, 4, 5, 1, 6, 6, 6, 1, 7, 7, 7, 6, 8, 5, 9, 6, 10 },
-		["699,540"] = { 8, 0, 8, 1, 2, 2, 9, 2, 4, 3, 9, 3, 4, 4, 11, 4, 4, 5, 1, 6, 6, 6, 1, 7, 7, 7, 6, 8, 5, 9, 6, 10 },
-		["58,476"] = { 35, 2, 35, 5, 58, 6, 43, 8, 45, 9, 27, 10, 11, 11, 60, 11, 46, 12, 32, 13, 21, 14, 10, 15, 59, 15, 51, 16, 43, 17, 38, 18 },
-		["210,580"] = { 46, 1, 9, 3, 10, 4, 9, 5, 5, 6, 1, 7, 12, 7, 52, 8, 2, 10, 2, 11, 5, 12, 6, 13, 15, 14, 33, 15, 17, 16, 32, 16 },
-		["713,519"] = { 7, 3, 6, 4, 49, 4, 8, 5, 2, 6, 10, 6, 7, 7, 4, 8, 5, 9, 4, 10, 5, 11, 5, 12, 49, 13, 39, 15, 12, 17, 30, 17 },
-		["445,476"] = { 48, 7, 7, 8, 11, 8, 4, 9, 9, 9, 13, 9, 5, 10, 10, 10, 4, 11, 9, 11, 5, 12, 11, 12, 49, 15, 26, 17, 12, 18, 37, 18 },
-		["652,476"] = { 7, 10, 7, 11, 4, 12, 11, 12, 6, 13, 0, 14, 5, 14, 9, 14, 2, 15, 6, 15, 11, 15, 5, 16, 9, 16, 4, 17, 9, 17, 23, 18 },
-		["392,432"] = { 4, 4, 4, 5, 0, 6, 7, 6, 2, 7, 7, 7, 3, 8, 0, 9, 5, 9, 1, 10, 6, 10, 4, 11, 2, 12, 7, 12, 6, 13, 39, 17 },
-		["128,476"] = { 35, 2, 35, 5, 58, 6, 43, 8, 45, 9, 27, 10, 11, 11, 60, 11, 46, 12, 32, 13, 21, 14, 10, 15, 59, 15, 51, 16, 43, 17, 38, 18 },
-		["270,580"] = { 46, 1, 9, 3, 10, 4, 9, 5, 5, 6, 1, 7, 12, 7, 52, 8, 2, 10, 2, 11, 5, 12, 6, 13, 15, 14, 33, 15, 17, 16, 32, 16 },
-		["297,432"] = { 3, 10, 2, 11, 2, 12, 8, 12, 8, 13, 6, 14, 2, 15, 8, 15, 0, 16, 6, 16, 12, 16, 5, 17, 11, 17, 5, 18, 3, 19, 9, 19 },
+		["623,455"] = { 8, 1, 9, 2, 3, 3, 10, 3, 4, 4, 8, 4, 3, 5, 8, 5, 3, 6, 1, 7, 6, 7, 3, 8, 2, 9, 7, 9, 5, 10, 6, 11 },
+		["424,410"] = { 8, 1, 9, 2, 3, 3, 10, 3, 4, 4, 8, 4, 3, 5, 8, 5, 3, 6, 1, 7, 6, 7, 3, 8, 2, 9, 7, 9, 5, 10, 6, 11 },
+		["450,410"] = { 8, 1, 9, 2, 3, 3, 10, 3, 4, 4, 8, 4, 3, 5, 8, 5, 3, 6, 1, 7, 6, 7, 3, 8, 2, 9, 7, 9, 5, 10, 6, 11 },
+		["649,455"] = { 8, 1, 8, 2, 3, 3, 10, 3, 3, 4, 8, 4, 4, 5, 8, 5, 4, 6, 1, 7, 6, 7, 4, 8, 2, 9, 7, 9, 6, 10, 6, 11 },
+		["675,455"] = { 8, 1, 9, 2, 3, 3, 10, 3, 4, 4, 8, 4, 3, 5, 8, 5, 3, 6, 1, 7, 6, 7, 3, 8, 2, 9, 7, 9, 5, 10, 6, 11 },
+		["701,455"] = { 8, 1, 9, 2, 3, 3, 10, 3, 4, 4, 8, 4, 3, 5, 8, 5, 3, 6, 1, 7, 6, 7, 3, 8, 2, 9, 7, 9, 5, 10, 6, 11 },
+		["727,455"] = { 8, 1, 9, 2, 3, 3, 10, 3, 4, 4, 8, 4, 3, 5, 8, 5, 3, 6, 1, 7, 6, 7, 3, 8, 2, 9, 7, 9, 5, 10, 6, 11 },
+		["302,620"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 4, 5, 1, 6, 6, 6, 1, 7, 6, 7, 5, 8, 4, 9, 5, 10 },
+		["278,499"] = { 8, 0, 8, 1, 2, 2, 9, 2, 4, 3, 9, 3, 4, 4, 11, 4, 4, 5, 1, 6, 6, 6, 1, 7, 7, 7, 6, 8, 5, 9, 6, 10 },
+		["307,499"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 4, 5, 1, 6, 6, 6, 1, 7, 6, 7, 5, 8, 4, 9, 5, 10 },
+		["336,499"] = { 8, 0, 8, 1, 2, 2, 8, 2, 2, 3, 7, 3, 2, 4, 7, 4, 1, 5, 6, 5, 3, 6, 9, 6, 3, 7, 7, 7, 6, 8, 5, 9 },
+		["331,620"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 4, 5, 1, 6, 6, 6, 1, 7, 6, 7, 5, 8, 4, 9, 5, 10 },
+		["684,499"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 4, 5, 1, 6, 6, 6, 2, 7, 7, 7, 6, 8, 5, 9, 6, 10 },
+		["712,499"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 2, 5, 7, 5, 5, 6, 1, 7, 6, 7, 5, 8, 4, 9, 5, 10 },
+		["126,455"] = { 8, 0, 8, 1, 2, 2, 8, 2, 2, 3, 7, 3, 2, 4, 7, 4, 1, 5, 6, 5, 4, 6, 1, 7, 6, 7, 4, 8, 3, 9, 8, 9 },
+		["316,410"] = { 8, 1, 8, 2, 2, 3, 9, 3, 2, 4, 7, 4, 2, 5, 7, 5, 3, 6, 1, 7, 6, 7, 3, 8, 7, 8, 6, 9, 5, 10, 6, 11 },
+		["343,410"] = { 8, 1, 8, 2, 2, 3, 9, 3, 2, 4, 7, 4, 2, 5, 7, 5, 3, 6, 1, 7, 6, 7, 3, 8, 7, 8, 6, 9, 5, 10, 6, 11 },
+		["370,410"] = { 8, 1, 8, 2, 2, 3, 9, 3, 2, 4, 7, 4, 2, 5, 7, 5, 3, 6, 1, 7, 6, 7, 3, 8, 7, 8, 6, 9, 5, 10, 6, 11 },
+		["397,410"] = { 8, 1, 8, 2, 2, 3, 9, 3, 2, 4, 7, 4, 2, 5, 7, 5, 3, 6, 1, 7, 6, 7, 3, 8, 7, 8, 6, 9, 5, 10, 6, 11 },
+		["740,499"] = { 8, 0, 7, 1, 1, 2, 7, 2, 1, 3, 5, 3, 0, 4, 4, 4, 11, 4, 3, 5, 11, 5, 4, 6, 10, 6, 3, 7, 2, 8, 6, 8 },
+		["768,499"] = { 8, 0, 7, 1, 0, 2, 6, 2, 10, 2, 4, 3, 8, 3, 2, 4, 6, 4, 0, 5, 4, 5, 1, 6, 5, 6, 2, 7, 6, 7, 5, 8 },
+		["796,499"] = { 8, 0, 7, 1, 0, 2, 6, 2, 10, 2, 3, 3, 7, 3, 1, 4, 5, 4, 11, 4, 3, 5, 7, 5, 3, 6, 7, 6, 4, 7, 3, 8 },
+		["824,499"] = { 8, 0, 7, 1, 0, 2, 7, 2, 0, 3, 4, 3, 9, 3, 3, 4, 7, 4, 1, 5, 6, 5, 2, 6, 6, 6, 1, 7, 5, 7, 3, 8 },
+		["252,520"] = { 8, 0, 8, 1, 3, 2, 0, 3, 5, 3, 9, 3, 4, 4, 8, 4, 4, 5, 1, 6, 6, 6, 3, 7, 2, 8, 6, 8, 6, 9, 6, 10 },
+		["779,455"] = { 8, 1, 9, 2, 3, 3, 10, 3, 4, 4, 8, 4, 3, 5, 8, 5, 3, 6, 1, 7, 6, 7, 3, 8, 2, 9, 7, 9, 5, 10, 6, 11 },
+		["476,410"] = { 8, 2, 9, 3, 2, 4, 9, 4, 3, 5, 8, 5, 2, 6, 7, 6, 3, 7, 1, 8, 5, 8, 3, 9, 2, 10, 7, 10, 5, 11, 6, 12 },
+		["502,410"] = { 8, 2, 8, 3, 2, 4, 9, 4, 3, 5, 8, 5, 4, 6, 8, 6, 4, 7, 1, 8, 6, 8, 4, 9, 2, 10, 7, 10, 6, 11, 6, 12 },
+		["805,455"] = { 8, 0, 8, 1, 3, 2, 9, 2, 4, 3, 9, 3, 3, 4, 8, 4, 3, 5, 1, 6, 5, 6, 3, 7, 2, 8, 6, 8, 5, 9, 5, 10 },
+		["278,520"] = { 8, 0, 8, 1, 2, 2, 9, 2, 4, 3, 8, 3, 3, 4, 8, 4, 3, 5, 1, 6, 6, 6, 3, 7, 2, 8, 7, 8, 5, 9, 6, 10 },
+		["304,520"] = { 8, 0, 8, 1, 2, 2, 8, 2, 3, 3, 8, 3, 3, 4, 8, 4, 3, 5, 1, 6, 6, 6, 3, 7, 2, 8, 6, 8, 5, 9, 6, 10 },
+		["330,520"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 3, 5, 1, 6, 6, 6, 2, 7, 7, 7, 6, 8, 5, 9, 6, 10 },
+		["356,520"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 3, 5, 1, 6, 6, 6, 2, 7, 7, 7, 6, 8, 5, 9, 6, 10 },
+		["198,520"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 4, 5, 1, 6, 6, 6, 2, 7, 7, 7, 6, 8, 5, 9, 6, 10 },
+		["916,541"] = { 8, 0, 8, 1, 2, 2, 9, 2, 4, 3, 9, 3, 4, 4, 11, 4, 4, 5, 1, 6, 6, 6, 1, 7, 7, 7, 6, 8, 5, 9, 6, 10 },
+		["886,541"] = { 8, 0, 8, 1, 2, 2, 9, 2, 4, 3, 9, 3, 4, 4, 11, 4, 4, 5, 1, 6, 6, 6, 1, 7, 7, 7, 6, 8, 5, 9, 6, 10 },
+		["218,477"] = { 35, 2, 35, 5, 58, 6, 43, 8, 45, 9, 27, 10, 11, 11, 60, 11, 46, 12, 32, 13, 21, 14, 10, 15, 59, 15, 51, 16, 43, 17, 38, 18 },
+		["404,581"] = { 46, 1, 9, 3, 10, 4, 9, 5, 5, 6, 1, 7, 12, 7, 52, 8, 2, 10, 2, 11, 5, 12, 6, 13, 15, 14, 33, 15, 17, 16, 32, 16 },
+		["881,520"] = { 7, 3, 6, 4, 49, 4, 8, 5, 2, 6, 10, 6, 7, 7, 4, 8, 5, 9, 4, 10, 5, 11, 5, 12, 49, 13, 39, 15, 12, 17, 30, 17 },
+		["605,477"] = { 48, 7, 7, 8, 11, 8, 4, 9, 9, 9, 13, 9, 5, 10, 10, 10, 4, 11, 9, 11, 5, 12, 11, 12, 49, 15, 26, 17, 12, 18, 37, 18 },
+		["812,477"] = { 7, 10, 7, 11, 4, 12, 11, 12, 6, 13, 0, 14, 5, 14, 9, 14, 2, 15, 6, 15, 11, 15, 5, 16, 9, 16, 4, 17, 9, 17, 23, 18 },
+		["559,433"] = { 4, 4, 4, 5, 0, 6, 7, 6, 2, 7, 7, 7, 3, 8, 0, 9, 5, 9, 1, 10, 6, 10, 4, 11, 2, 12, 7, 12, 6, 13, 39, 17 },
+		["288,477"] = { 35, 2, 35, 5, 58, 6, 43, 8, 45, 9, 27, 10, 11, 11, 60, 11, 46, 12, 32, 13, 21, 14, 10, 15, 59, 15, 51, 16, 43, 17, 38, 18 },
+		["464,581"] = { 46, 1, 9, 3, 10, 4, 9, 5, 5, 6, 1, 7, 12, 7, 52, 8, 2, 10, 2, 11, 5, 12, 6, 13, 15, 14, 33, 15, 17, 16, 32, 16 },
+		["464,433"] = { 3, 10, 2, 11, 2, 12, 8, 12, 8, 13, 6, 14, 2, 15, 8, 15, 0, 16, 6, 16, 12, 16, 5, 17, 11, 17, 5, 18, 3, 19, 9, 19 },
 		["200,336"] = { 40, 2, 30, 4, 39, 5, 43, 6, 43, 7, 49, 8, 58, 9, 14, 11, 44, 12, 38, 14, 26, 16, 41, 17, 10, 19, 17, 20, 20, 21, 22, 22 },
 		["2,336"] = { 48, 3, 7, 9, 9, 10, 6, 11, 1, 12, 12, 12, 5, 13, 3, 14, 7, 15, 2, 17, 5, 18, 6, 19, 18, 20, 18, 21, 38, 21, 17, 22 },
 		["68,336"] = { 50, 2, 62, 10, 10, 11, 6, 12, 3, 13, 12, 13, 7, 14, 2, 15, 4, 16, 5, 17, 3, 18, 50, 18, 11, 19, 7, 20, 52, 20, 41, 21 },
 		["265,336"] = { 61, 8, 8, 12, 7, 13, 4, 14, 11, 14, 7, 15, 0, 16, 7, 16, 0, 17, 7, 17, 5, 18, 36, 18, 9, 19, 3, 20, 42, 20, 42, 21 },
 		["134,336"] = { 4, 12, 2, 13, 8, 13, 4, 14, 10, 14, 5, 15, 11, 15, 4, 16, 10, 16, 3, 17, 9, 17, 7, 18, 6, 19, 5, 20, 3, 21, 4, 22 },
-		["358,361"] = { 8, 9, 7, 10, 5, 11, 2, 12, 10, 12, 5, 13, 14, 13, 7, 14, 15, 14, 4, 15, 15, 15, 8, 16, 16, 16, 13, 17, 10, 18, 10, 19 },
+		["460,361"] = { 8, 9, 7, 10, 5, 11, 2, 12, 10, 12, 5, 13, 14, 13, 7, 14, 15, 14, 4, 15, 15, 15, 8, 16, 16, 16, 13, 17, 10, 18, 10, 19 },
 		["754,123"] = { 28, 3, 34, 5, 29, 7, 18, 9, 45, 10, 31, 12, 16, 14, 17, 16, 39, 18, 46, 20, 55, 22, 40, 25, 55, 27, 48, 30, 44, 33, 45, 36 },
 		["876,123"] = { 26, 1, 25, 4, 31, 9, 35, 19, 30, 23, 36, 25, 36, 27, 32, 29, 27, 31, 32, 32, 33, 33, 31, 34, 46, 34, 38, 35, 34, 36, 33, 37 },
 		["65,171"] = { 26, 2, 34, 8, 34, 20, 43, 23, 46, 25, 33, 27, 32, 29, 36, 30, 40, 31, 39, 32, 34, 33, 46, 33, 36, 34, 30, 35, 41, 35, 37, 36 },
 		["591,171"] = { 36, 6, 35, 21, 31, 23, 33, 24, 31, 25, 33, 26, 34, 27, 31, 28, 38, 28, 34, 29, 28, 30, 35, 30, 30, 31, 37, 31, 33, 32, 47, 32 },
 		["837,171"] = { 41, 21, 22, 23, 20, 25, 24, 25, 25, 26, 24, 27, 29, 27, 24, 28, 29, 28, 24, 29, 29, 29, 24, 30, 21, 31, 25, 31, 21, 32, 25, 32 },
-		["702,476"] = { 22, 9, 23, 10, 22, 11, 22, 12, 21, 13, 26, 13, 21, 14, 25, 14, 29, 14, 24, 15, 28, 15, 24, 16, 28, 16, 24, 17, 20, 18, 24, 18 },
-		["57,519"] = { 4, 2, 4, 3, 9, 3, 6, 4, 1, 5, 5, 5, 1, 6, 6, 6, 2, 7, 7, 7, 5, 8, 2, 9, 7, 9, 5, 10, 3, 11, 8, 11 },
-		["266,519"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 2, 5, 7, 5, 5, 6, 2, 7, 7, 7, 6, 8, 5, 9, 6, 10 },
-		["133,540"] = { 4, 7, 7, 7, 10, 7, 2, 8, 5, 8, 8, 8, 11, 8, 14, 8, 5, 9, 8, 9, 11, 9, 4, 10, 7, 10, 11, 10, 5, 11, 10, 11 },
-		["698,580"] = { 5, 5, 2, 6, 7, 6, 2, 7, 7, 7, 12, 7, 5, 8, 10, 8, 3, 9, 8, 9, 7, 10, 6, 11, 3, 12, 12, 12, 9, 13, 9, 14 },
-		["115,619"] = { 6, 5, 4, 6, 9, 6, 5, 7, 10, 7, 5, 8, 10, 8, 3, 9, 8, 9, 3, 10, 8, 10, 7, 11, 6, 12, 5, 13, 11, 13, 4, 15 },
-		["920,476"] = { 7, 7, 35, 7, 11, 8, 3, 9, 12, 9, 6, 10, 15, 10, 11, 11, 4, 12, 13, 12, 8, 13, 19, 13, 15, 14, 13, 15, 10, 16, 11, 17 },
-		["348,432"] = { 16, 3, 23, 4, 23, 5, 19, 6, 10, 7, 4, 8, 20, 8, 14, 9, 10, 10, 26, 10, 21, 11, 17, 12, 12, 13, 13, 14, 17, 15, 14, 17 },
-		["58,409"] = { 28, 2, 26, 4, 0, 6, 23, 6, 16, 7, 9, 8, 43, 8, 22, 9, 19, 10, 16, 11, 12, 12, 9, 13, 28, 13, 27, 14, 16, 16, 15, 18 },
+		["862,477"] = { 22, 9, 23, 10, 22, 11, 22, 12, 21, 13, 26, 13, 21, 14, 25, 14, 29, 14, 24, 15, 28, 15, 24, 16, 28, 16, 24, 17, 20, 18, 24, 18 },
+		["225,520"] = { 4, 2, 4, 3, 9, 3, 6, 4, 1, 5, 5, 5, 1, 6, 6, 6, 2, 7, 7, 7, 5, 8, 2, 9, 7, 9, 5, 10, 3, 11, 8, 11 },
+		["434,520"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 2, 5, 7, 5, 5, 6, 2, 7, 7, 7, 6, 8, 5, 9, 6, 10 },
+		["320,541"] = { 4, 7, 7, 7, 10, 7, 2, 8, 5, 8, 8, 8, 11, 8, 14, 8, 5, 9, 8, 9, 11, 9, 4, 10, 7, 10, 11, 10, 5, 11, 10, 11 },
+		["892,581"] = { 5, 5, 2, 6, 7, 6, 2, 7, 7, 7, 12, 7, 5, 8, 10, 8, 3, 9, 8, 9, 7, 10, 6, 11, 3, 12, 12, 12, 9, 13, 9, 14 },
+		["174,620"] = { 6, 5, 4, 6, 9, 6, 5, 7, 10, 7, 5, 8, 10, 8, 3, 9, 8, 9, 3, 10, 8, 10, 7, 11, 6, 12, 5, 13, 11, 13, 4, 15 },
+		["86,499"] = { 7, 7, 35, 7, 11, 8, 3, 9, 12, 9, 6, 10, 15, 10, 11, 11, 4, 12, 13, 12, 8, 13, 19, 13, 15, 14, 13, 15, 10, 16, 11, 17 },
+		["515,433"] = { 16, 3, 23, 4, 23, 5, 19, 6, 10, 7, 4, 8, 20, 8, 14, 9, 10, 10, 26, 10, 21, 11, 17, 12, 12, 13, 13, 14, 17, 15, 14, 17 },
+		["58,410"] = { 28, 2, 26, 4, 0, 6, 23, 6, 16, 7, 9, 8, 43, 8, 22, 9, 19, 10, 16, 11, 12, 12, 9, 13, 28, 13, 27, 14, 16, 16, 15, 18 },
 		["196,123"] = { 44, 4, 44, 7, 55, 9, 57, 11, 58, 13, 58, 15, 11, 18, 46, 20, 38, 23, 59, 25, 42, 28, 59, 30, 3, 33, 52, 35, 37, 38, 42, 41 },
 		["350,123"] = { 14, 3, 49, 5, 43, 10, 41, 13, 51, 17, 50, 20, 41, 25, 44, 28, 42, 31, 55, 33, 34, 35, 32, 37, 54, 37, 30, 39, 30, 40, 32, 41 },
 		["523,123"] = { 18, 3, 50, 11, 46, 13, 47, 16, 34, 23, 35, 27, 42, 29, 35, 31, 33, 33, 37, 34, 36, 35, 57, 35, 42, 36, 38, 37, 36, 38, 36, 39 },
 		["817,123"] = { 21, 2, 51, 12, 54, 15, 35, 24, 36, 26, 32, 28, 33, 29, 36, 30, 38, 31, 36, 32, 33, 33, 54, 33, 33, 34, 31, 35, 43, 35, 37, 36 },
 		["2,171"] = { 27, 1, 57, 15, 41, 26, 24, 28, 24, 29, 25, 30, 25, 31, 22, 32, 26, 32, 60, 32, 25, 33, 22, 34, 26, 34, 23, 35, 21, 36, 25, 36 },
 		["215,171"] = { 62, 14, 22, 27, 23, 28, 23, 29, 24, 30, 27, 30, 24, 31, 27, 31, 29, 31, 25, 32, 28, 32, 25, 33, 28, 33, 25, 34, 19, 35, 25, 35 },
-		["457,386"] = { 9, 3, 9, 4, 8, 5, 3, 6, 0, 7, 5, 7, 0, 8, 5, 8, 2, 9, 7, 9, 4, 10, 2, 11, 7, 11, 5, 12, 3, 13, 8, 13 },
-		["181,498"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 4, 5, 1, 6, 6, 6, 1, 7, 6, 7, 5, 8, 4, 9, 5, 10 },
-		["210,498"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 4, 5, 1, 6, 6, 6, 1, 7, 6, 7, 5, 8, 4, 9, 5, 10 },
-		["239,498"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 4, 5, 1, 6, 6, 6, 1, 7, 6, 7, 5, 8, 4, 9, 5, 10 },
-		["64,498"] = { 9, 0, 9, 1, 3, 2, 10, 2, 4, 3, 9, 3, 4, 4, 9, 4, 5, 5, 2, 6, 7, 6, 2, 7, 7, 7, 6, 8, 5, 9, 6, 10 },
-		["268,498"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 4, 5, 1, 6, 6, 6, 1, 7, 6, 7, 5, 8, 4, 9, 5, 10 },
-		["297,498"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 4, 5, 1, 6, 6, 6, 1, 7, 6, 7, 5, 8, 4, 9, 5, 10 },
-		["326,498"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 4, 5, 1, 6, 6, 6, 1, 7, 6, 7, 5, 8, 4, 9, 5, 10 },
-		["355,498"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 4, 5, 1, 6, 6, 6, 1, 7, 6, 7, 5, 8, 4, 9, 5, 10 },
-		["384,498"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 4, 5, 1, 6, 6, 6, 1, 7, 6, 7, 5, 8, 4, 9, 5, 10 },
-		["413,498"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 4, 5, 1, 6, 6, 6, 1, 7, 6, 7, 5, 8, 4, 9, 5, 10 },
-		["442,498"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 4, 5, 1, 6, 6, 6, 1, 7, 6, 7, 5, 8, 4, 9, 5, 10 },
-		["471,498"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 4, 5, 1, 6, 6, 6, 1, 7, 6, 7, 5, 8, 4, 9, 5, 10 },
-		["40,476"] = { 12, 13, 11, 14, 12, 14, 13, 14, 11, 15, 12, 15, 13, 15, 15, 15, 11, 16, 13, 16, 14, 16, 15, 16, 12, 17, 13, 17, 14, 17, 13, 18 },
-		["2,476"] = { 13, 13, 12, 14, 13, 14, 14, 14, 12, 15, 13, 15, 14, 15, 16, 15, 12, 16, 14, 16, 15, 16, 16, 16, 13, 17, 14, 17, 15, 17, 14, 18 },
-		["958,476"] = { 25, 5, 27, 5, 28, 5, 24, 6, 25, 6, 27, 6, 23, 7, 25, 7, 3, 16, 5, 16, 1, 17, 3, 17, 4, 17, 0, 18, 1, 18, 3, 18 },
-		["575,432"] = { 25, 6, 27, 6, 28, 6, 24, 7, 25, 7, 27, 7, 23, 8, 25, 8, 3, 17, 5, 17, 1, 18, 3, 18, 4, 18, 0, 19, 1, 19, 3, 19 },
-		["606,432"] = { 25, 5, 27, 5, 28, 5, 24, 6, 25, 6, 27, 6, 23, 7, 25, 7, 3, 16, 5, 16, 1, 17, 3, 17, 4, 17, 0, 18, 1, 18, 3, 18 },
-		["989,476"] = { 25, 4, 27, 4, 28, 4, 24, 5, 25, 5, 27, 5, 23, 6, 25, 6, 3, 15, 5, 15, 1, 16, 3, 16, 4, 16, 0, 17, 1, 17, 3, 17 },
-		["939,580"] = { 25, 3, 27, 3, 28, 3, 24, 4, 25, 4, 27, 4, 23, 5, 25, 5, 3, 14, 5, 14, 1, 15, 3, 15, 4, 15, 0, 16, 1, 16, 3, 16 },
-		["265,540"] = { 25, 4, 27, 4, 28, 4, 24, 5, 25, 5, 27, 5, 23, 6, 25, 6, 3, 15, 5, 15, 1, 16, 3, 16, 4, 16, 0, 17, 1, 17, 3, 17 },
-		["35,637"] = { 25, 0, 26, 0, 28, 0, 23, 1, 24, 1, 26, 1, 27, 1, 3, 11, 5, 11, 1, 12, 2, 12, 4, 12, 5, 12, 0, 13, 2, 13, 3, 13 },
-		["169,540"] = { 28, 3, 3, 14, 4, 14, 5, 14, 1, 15, 2, 15, 3, 15, 4, 15, 5, 15, 0, 16, 1, 16, 2, 16, 3, 16 },
-		["201,540"] = { 28, 3, 3, 14, 4, 14, 5, 14, 1, 15, 2, 15, 3, 15, 4, 15, 5, 15, 0, 16, 1, 16, 2, 16, 3, 16 },
-		["233,540"] = { 28, 3, 3, 14, 4, 14, 5, 14, 1, 15, 2, 15, 3, 15, 4, 15, 5, 15, 0, 16, 1, 16, 2, 16, 3, 16 },
-		["66,637"] = { 25, 0, 26, 0, 28, 0, 23, 1, 24, 1, 26, 1, 25, 2, 3, 11, 5, 11, 1, 12, 2, 12, 4, 12, 5, 12, 0, 13, 2, 13, 3, 13 },
-		["296,540"] = { 28, 3, 27, 4, 3, 14, 4, 14, 5, 14, 1, 15, 2, 15, 3, 15, 4, 15, 5, 15, 0, 16, 1, 16, 2, 16, 3, 16 },
-		["327,540"] = { 28, 3, 27, 4, 3, 14, 4, 14, 5, 14, 1, 15, 2, 15, 3, 15, 4, 15, 5, 15, 0, 16, 1, 16, 2, 16, 3, 16 },
-		["358,540"] = { 28, 3, 27, 4, 3, 14, 4, 14, 5, 14, 1, 15, 2, 15, 3, 15, 4, 15, 5, 15, 0, 16, 1, 16, 2, 16, 3, 16 },
-		["170,409"] = { 25, 5, 26, 5, 28, 5, 25, 6, 26, 6, 27, 6, 3, 16, 4, 16, 5, 16, 1, 17, 3, 17, 4, 17, 5, 17, 0, 18, 2, 18, 3, 18 },
-		["637,432"] = { 25, 5, 26, 5, 28, 5, 25, 6, 26, 6, 27, 6, 3, 16, 4, 16, 5, 16, 1, 17, 3, 17, 4, 17, 5, 17, 0, 18, 2, 18, 3, 18 },
-		["668,432"] = { 25, 5, 26, 5, 28, 5, 25, 6, 26, 6, 27, 6, 3, 16, 4, 16, 5, 16, 1, 17, 3, 17, 4, 17, 5, 17, 0, 18, 2, 18, 3, 18 },
-		["201,409"] = { 25, 5, 26, 5, 28, 5, 25, 6, 26, 6, 27, 6, 3, 16, 4, 16, 5, 16, 1, 17, 3, 17, 4, 17, 5, 17, 0, 18, 2, 18, 3, 18 },
-		["389,540"] = { 27, 0, 28, 0, 23, 1, 25, 1, 25, 2, 3, 11, 4, 11, 5, 11, 1, 12, 2, 12, 3, 12, 4, 12, 0, 13, 1, 13, 2, 13, 3, 13 },
-		["420,540"] = { 27, 0, 28, 0, 23, 1, 25, 1, 25, 2, 3, 11, 4, 11, 5, 11, 1, 12, 2, 12, 3, 12, 4, 12, 0, 13, 1, 13, 2, 13, 3, 13 },
-		["451,540"] = { 27, 0, 28, 0, 23, 1, 25, 1, 25, 2, 3, 11, 4, 11, 5, 11, 1, 12, 2, 12, 3, 12, 4, 12, 0, 13, 1, 13, 2, 13, 3, 13 },
-		["482,540"] = { 27, 0, 28, 0, 23, 1, 25, 1, 25, 2, 3, 11, 4, 11, 5, 11, 1, 12, 2, 12, 3, 12, 4, 12, 0, 13, 1, 13, 2, 13, 3, 13 },
-		["699,432"] = { 25, 5, 27, 5, 28, 5, 24, 6, 25, 6, 27, 6, 23, 7, 25, 7, 3, 16, 5, 16, 1, 17, 3, 17, 4, 17, 0, 18, 1, 18, 3, 18 },
-		["730,432"] = { 25, 5, 27, 5, 28, 5, 24, 6, 25, 6, 27, 6, 23, 7, 25, 7, 3, 16, 5, 16, 1, 17, 3, 17, 4, 17, 0, 18, 1, 18, 3, 18 },
-		["513,540"] = { 25, 4, 27, 4, 28, 4, 24, 5, 26, 5, 27, 5, 24, 6, 3, 15, 4, 15, 1, 16, 2, 16, 3, 16, 5, 16, 0, 17, 1, 17, 3, 17 },
-		["150,619"] = { 26, 2, 27, 2, 28, 2, 26, 3, 27, 3, 3, 13, 4, 13, 5, 13, 2, 14, 3, 14, 4, 14, 5, 14, 0, 15, 1, 15, 2, 15, 3, 15 },
-		["513,619"] = { 3, 10, 5, 10, 1, 11, 3, 11, 4, 11, 6, 11, 27, 11, 29, 11, 30, 11, 0, 12, 2, 12, 4, 12, 5, 12, 28, 12, 30, 12, 28, 13 },
-		["948,619"] = { 3, 7, 5, 7, 6, 7, 2, 8, 4, 8, 5, 8, 0, 9, 1, 9, 3, 9, 4, 9, 27, 11, 28, 11, 30, 11, 28, 12, 29, 12, 28, 13 },
-		["982,619"] = { 0, 0, 2, 0, 3, 0, 1, 1, 3, 1, 4, 1, 5, 1, 3, 2, 4, 2, 6, 2, 4, 3, 5, 3, 27, 12, 28, 12, 27, 13, 29, 13 },
+		["491,386"] = { 9, 3, 9, 4, 8, 5, 3, 6, 0, 7, 5, 7, 0, 8, 5, 8, 2, 9, 7, 9, 4, 10, 2, 11, 7, 11, 5, 12, 3, 13, 8, 13 },
+		["365,499"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 4, 5, 1, 6, 6, 6, 1, 7, 6, 7, 5, 8, 4, 9, 5, 10 },
+		["394,499"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 4, 5, 1, 6, 6, 6, 1, 7, 6, 7, 5, 8, 4, 9, 5, 10 },
+		["423,499"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 4, 5, 1, 6, 6, 6, 1, 7, 6, 7, 5, 8, 4, 9, 5, 10 },
+		["248,499"] = { 9, 0, 9, 1, 3, 2, 10, 2, 4, 3, 9, 3, 4, 4, 9, 4, 5, 5, 2, 6, 7, 6, 2, 7, 7, 7, 6, 8, 5, 9, 6, 10 },
+		["452,499"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 4, 5, 1, 6, 6, 6, 1, 7, 6, 7, 5, 8, 4, 9, 5, 10 },
+		["481,499"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 4, 5, 1, 6, 6, 6, 1, 7, 6, 7, 5, 8, 4, 9, 5, 10 },
+		["510,499"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 4, 5, 1, 6, 6, 6, 1, 7, 6, 7, 5, 8, 4, 9, 5, 10 },
+		["539,499"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 4, 5, 1, 6, 6, 6, 1, 7, 6, 7, 5, 8, 4, 9, 5, 10 },
+		["568,499"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 4, 5, 1, 6, 6, 6, 1, 7, 6, 7, 5, 8, 4, 9, 5, 10 },
+		["597,499"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 4, 5, 1, 6, 6, 6, 1, 7, 6, 7, 5, 8, 4, 9, 5, 10 },
+		["626,499"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 4, 5, 1, 6, 6, 6, 1, 7, 6, 7, 5, 8, 4, 9, 5, 10 },
+		["655,499"] = { 8, 0, 8, 1, 2, 2, 9, 2, 3, 3, 8, 3, 3, 4, 8, 4, 4, 5, 1, 6, 6, 6, 1, 7, 6, 7, 5, 8, 4, 9, 5, 10 },
+		["200,477"] = { 12, 13, 11, 14, 12, 14, 13, 14, 11, 15, 12, 15, 13, 15, 15, 15, 11, 16, 13, 16, 14, 16, 15, 16, 12, 17, 13, 17, 14, 17, 13, 18 },
+		["162,477"] = { 13, 13, 12, 14, 13, 14, 14, 14, 12, 15, 13, 15, 14, 15, 16, 15, 12, 16, 14, 16, 15, 16, 16, 16, 13, 17, 14, 17, 15, 17, 14, 18 },
+		["124,499"] = { 25, 5, 27, 5, 28, 5, 24, 6, 25, 6, 27, 6, 23, 7, 25, 7, 3, 16, 5, 16, 1, 17, 3, 17, 4, 17, 0, 18, 1, 18, 3, 18 },
+		["742,433"] = { 25, 6, 27, 6, 28, 6, 24, 7, 25, 7, 27, 7, 23, 8, 25, 8, 3, 17, 5, 17, 1, 18, 3, 18, 4, 18, 0, 19, 1, 19, 3, 19 },
+		["773,433"] = { 25, 5, 27, 5, 28, 5, 24, 6, 25, 6, 27, 6, 23, 7, 25, 7, 3, 16, 5, 16, 1, 17, 3, 17, 4, 17, 0, 18, 1, 18, 3, 18 },
+		["155,499"] = { 25, 4, 27, 4, 28, 4, 24, 5, 25, 5, 27, 5, 23, 6, 25, 6, 3, 15, 5, 15, 1, 16, 3, 16, 4, 16, 0, 17, 1, 17, 3, 17 },
+		["137,601"] = { 25, 3, 27, 3, 28, 3, 24, 4, 25, 4, 27, 4, 23, 5, 25, 5, 3, 14, 5, 14, 1, 15, 3, 15, 4, 15, 0, 16, 1, 16, 3, 16 },
+		["452,541"] = { 25, 4, 27, 4, 28, 4, 24, 5, 25, 5, 27, 5, 23, 6, 25, 6, 3, 15, 5, 15, 1, 16, 3, 16, 4, 16, 0, 17, 1, 17, 3, 17 },
+		["102,638"] = { 25, 0, 26, 0, 28, 0, 23, 1, 24, 1, 26, 1, 27, 1, 3, 11, 5, 11, 1, 12, 2, 12, 4, 12, 5, 12, 0, 13, 2, 13, 3, 13 },
+		["356,541"] = { 28, 3, 3, 14, 4, 14, 5, 14, 1, 15, 2, 15, 3, 15, 4, 15, 5, 15, 0, 16, 1, 16, 2, 16, 3, 16 },
+		["388,541"] = { 28, 3, 3, 14, 4, 14, 5, 14, 1, 15, 2, 15, 3, 15, 4, 15, 5, 15, 0, 16, 1, 16, 2, 16, 3, 16 },
+		["420,541"] = { 28, 3, 3, 14, 4, 14, 5, 14, 1, 15, 2, 15, 3, 15, 4, 15, 5, 15, 0, 16, 1, 16, 2, 16, 3, 16 },
+		["133,638"] = { 25, 0, 26, 0, 28, 0, 23, 1, 24, 1, 26, 1, 25, 2, 3, 11, 5, 11, 1, 12, 2, 12, 4, 12, 5, 12, 0, 13, 2, 13, 3, 13 },
+		["483,541"] = { 28, 3, 27, 4, 3, 14, 4, 14, 5, 14, 1, 15, 2, 15, 3, 15, 4, 15, 5, 15, 0, 16, 1, 16, 2, 16, 3, 16 },
+		["514,541"] = { 28, 3, 27, 4, 3, 14, 4, 14, 5, 14, 1, 15, 2, 15, 3, 15, 4, 15, 5, 15, 0, 16, 1, 16, 2, 16, 3, 16 },
+		["545,541"] = { 28, 3, 27, 4, 3, 14, 4, 14, 5, 14, 1, 15, 2, 15, 3, 15, 4, 15, 5, 15, 0, 16, 1, 16, 2, 16, 3, 16 },
+		["170,410"] = { 25, 5, 26, 5, 28, 5, 25, 6, 26, 6, 27, 6, 3, 16, 4, 16, 5, 16, 1, 17, 3, 17, 4, 17, 5, 17, 0, 18, 2, 18, 3, 18 },
+		["804,433"] = { 25, 5, 26, 5, 28, 5, 25, 6, 26, 6, 27, 6, 3, 16, 4, 16, 5, 16, 1, 17, 3, 17, 4, 17, 5, 17, 0, 18, 2, 18, 3, 18 },
+		["835,433"] = { 25, 5, 26, 5, 28, 5, 25, 6, 26, 6, 27, 6, 3, 16, 4, 16, 5, 16, 1, 17, 3, 17, 4, 17, 5, 17, 0, 18, 2, 18, 3, 18 },
+		["201,410"] = { 25, 5, 26, 5, 28, 5, 25, 6, 26, 6, 27, 6, 3, 16, 4, 16, 5, 16, 1, 17, 3, 17, 4, 17, 5, 17, 0, 18, 2, 18, 3, 18 },
+		["576,541"] = { 27, 0, 28, 0, 23, 1, 25, 1, 25, 2, 3, 11, 4, 11, 5, 11, 1, 12, 2, 12, 3, 12, 4, 12, 0, 13, 1, 13, 2, 13, 3, 13 },
+		["607,541"] = { 27, 0, 28, 0, 23, 1, 25, 1, 25, 2, 3, 11, 4, 11, 5, 11, 1, 12, 2, 12, 3, 12, 4, 12, 0, 13, 1, 13, 2, 13, 3, 13 },
+		["638,541"] = { 27, 0, 28, 0, 23, 1, 25, 1, 25, 2, 3, 11, 4, 11, 5, 11, 1, 12, 2, 12, 3, 12, 4, 12, 0, 13, 1, 13, 2, 13, 3, 13 },
+		["669,541"] = { 27, 0, 28, 0, 23, 1, 25, 1, 25, 2, 3, 11, 4, 11, 5, 11, 1, 12, 2, 12, 3, 12, 4, 12, 0, 13, 1, 13, 2, 13, 3, 13 },
+		["866,433"] = { 25, 5, 27, 5, 28, 5, 24, 6, 25, 6, 27, 6, 23, 7, 25, 7, 3, 16, 5, 16, 1, 17, 3, 17, 4, 17, 0, 18, 1, 18, 3, 18 },
+		["897,433"] = { 25, 5, 27, 5, 28, 5, 24, 6, 25, 6, 27, 6, 23, 7, 25, 7, 3, 16, 5, 16, 1, 17, 3, 17, 4, 17, 0, 18, 1, 18, 3, 18 },
+		["700,541"] = { 25, 4, 27, 4, 28, 4, 24, 5, 26, 5, 27, 5, 24, 6, 3, 15, 4, 15, 1, 16, 2, 16, 3, 16, 5, 16, 0, 17, 1, 17, 3, 17 },
+		["209,620"] = { 26, 2, 27, 2, 28, 2, 26, 3, 27, 3, 3, 13, 4, 13, 5, 13, 2, 14, 3, 14, 4, 14, 5, 14, 0, 15, 1, 15, 2, 15, 3, 15 },
+		["619,620"] = { 3, 10, 5, 10, 1, 11, 3, 11, 4, 11, 6, 11, 27, 11, 29, 11, 30, 11, 0, 12, 2, 12, 4, 12, 5, 12, 28, 12, 30, 12, 28, 13 },
+		["2,638"] = { 3, 7, 5, 7, 6, 7, 2, 8, 4, 8, 5, 8, 0, 9, 1, 9, 3, 9, 4, 9, 27, 11, 28, 11, 30, 11, 28, 12, 29, 12, 28, 13 },
+		["36,638"] = { 0, 0, 2, 0, 3, 0, 1, 1, 3, 1, 4, 1, 5, 1, 3, 2, 4, 2, 6, 2, 4, 3, 5, 3, 27, 12, 28, 12, 27, 13, 29, 13 },
 		["395,336"] = { 28, 4, 37, 7, 46, 9, 45, 11, 57, 12, 31, 14, 33, 15, 32, 16, 24, 17, 11, 18, 52, 18, 35, 19, 20, 20, 6, 21, 47, 21, 35, 22 },
-		["390,580"] = { 28, 0, 23, 1, 42, 2, 49, 5, 50, 8, 3, 11, 47, 11, 12, 12, 1, 13, 36, 13, 22, 14, 14, 15, 37, 15, 10, 16, 22, 16, 28, 16 },
-		["600,580"] = { 24, 1, 41, 3, 40, 5, 46, 9, 3, 11, 46, 11, 4, 12, 44, 12, 0, 13, 21, 13, 32, 14, 23, 15, 4, 16, 8, 16, 22, 16, 32, 16 },
-		["2,540"] = { 26, 2, 25, 3, 27, 3, 38, 6, 42, 12, 5, 13, 42, 13, 3, 14, 40, 14, 0, 15, 2, 15, 3, 16, 29, 16, 16, 17, 18, 17, 29, 17 },
-		["91,540"] = { 26, 4, 28, 4, 24, 5, 26, 5, 23, 6, 25, 6, 38, 14, 4, 15, 38, 15, 1, 16, 3, 16, 5, 16, 0, 17, 2, 17, 14, 17, 26, 17 },
-		["879,476"] = { 25, 5, 27, 5, 23, 6, 24, 6, 26, 6, 23, 7, 24, 7, 3, 16, 5, 16, 1, 17, 2, 17, 4, 17, 0, 18, 1, 18, 3, 18, 25, 18 },
-		["181,619"] = { 26, 2, 27, 2, 28, 2, 26, 3, 27, 3, 3, 13, 4, 13, 5, 13, 2, 14, 3, 14, 4, 14, 5, 14, 0, 15, 1, 15, 2, 15, 3, 15 },
-		["547,619"] = { 26, 1, 28, 1, 3, 12, 4, 12, 5, 12, 1, 13, 2, 13, 3, 13, 4, 13, 5, 13, 0, 14, 1, 14, 2, 14, 3, 14 },
-		["2,637"] = { 25, 0, 26, 0, 27, 0, 27, 1, 3, 11, 4, 11, 5, 11, 1, 12, 2, 12, 3, 12, 4, 12, 5, 12, 0, 13, 1, 13, 2, 13, 3, 13 },
+		["584,581"] = { 28, 0, 23, 1, 42, 2, 49, 5, 50, 8, 3, 11, 47, 11, 12, 12, 1, 13, 36, 13, 22, 14, 14, 15, 37, 15, 10, 16, 22, 16, 28, 16 },
+		["794,581"] = { 24, 1, 41, 3, 40, 5, 46, 9, 3, 11, 46, 11, 4, 12, 44, 12, 0, 13, 21, 13, 32, 14, 23, 15, 4, 16, 8, 16, 22, 16, 32, 16 },
+		["189,541"] = { 26, 2, 25, 3, 27, 3, 38, 6, 42, 12, 5, 13, 42, 13, 3, 14, 40, 14, 0, 15, 2, 15, 3, 16, 29, 16, 16, 17, 18, 17, 29, 17 },
+		["278,541"] = { 26, 4, 28, 4, 24, 5, 26, 5, 23, 6, 25, 6, 38, 14, 4, 15, 38, 15, 1, 16, 3, 16, 5, 16, 0, 17, 2, 17, 14, 17, 26, 17 },
+		["45,499"] = { 25, 5, 27, 5, 23, 6, 24, 6, 26, 6, 23, 7, 24, 7, 3, 16, 5, 16, 1, 17, 2, 17, 4, 17, 0, 18, 1, 18, 3, 18, 25, 18 },
+		["240,620"] = { 26, 2, 27, 2, 28, 2, 26, 3, 27, 3, 3, 13, 4, 13, 5, 13, 2, 14, 3, 14, 4, 14, 5, 14, 0, 15, 1, 15, 2, 15, 3, 15 },
+		["653,620"] = { 26, 1, 28, 1, 3, 12, 4, 12, 5, 12, 1, 13, 2, 13, 3, 13, 4, 13, 5, 13, 0, 14, 1, 14, 2, 14, 3, 14 },
+		["69,638"] = { 25, 0, 26, 0, 27, 0, 27, 1, 3, 11, 4, 11, 5, 11, 1, 12, 2, 12, 3, 12, 4, 12, 5, 12, 0, 13, 1, 13, 2, 13, 3, 13 },
 		["330,336"] = { 37, 2, 34, 4, 51, 5, 42, 7, 56, 8, 45, 10, 37, 12, 54, 13, 36, 15, 44, 16, 48, 17, 50, 18, 48, 19, 44, 20, 36, 21, 28, 22 },
 		["638,336"] = { 37, 2, 39, 4, 23, 7, 24, 8, 47, 11, 52, 12, 37, 17, 36, 18, 21, 19, 43, 19, 34, 20, 7, 21, 22, 21, 33, 21, 3, 22, 33, 22 },
 		["693,336"] = { 37, 1, 37, 3, 26, 5, 24, 6, 23, 7, 49, 9, 49, 11, 38, 17, 41, 18, 37, 19, 26, 20, 39, 20, 3, 21, 27, 21, 37, 21, 3, 22 },
@@ -31346,44 +31886,44 @@ return {
 		["581,336"] = { 5, 4, 1, 6, 8, 6, 7, 7, 5, 8, 34, 9, 0, 11, 2, 12, 47, 15, 33, 17, 33, 18, 32, 19, 28, 20, 4, 21, 30, 21, 27, 22 },
 		["749,307"] = { 6, 5, 5, 6, 3, 7, 8, 7, 3, 8, 2, 9, 3, 10, 1, 13, 0, 15, 36, 17, 2, 19, 2, 21, 31, 21, 27, 22, 5, 23, 27, 23 },
 		["458,336"] = { 28, 4, 34, 7, 44, 9, 42, 11, 54, 12, 29, 14, 30, 15, 29, 16, 22, 17, 9, 18, 50, 18, 34, 19, 19, 20, 5, 21, 47, 21, 35, 22 },
-		["769,519"] = { 27, 1, 43, 1, 40, 3, 50, 6, 52, 9, 51, 11, 48, 12, 5, 13, 46, 13, 10, 14, 8, 15, 34, 15, 22, 16, 8, 17, 15, 17, 26, 17 },
-		["498,580"] = { 24, 1, 41, 3, 40, 5, 48, 9, 3, 11, 48, 11, 4, 12, 46, 12, 0, 13, 21, 13, 22, 14, 7, 15, 30, 15, 4, 16, 8, 16, 22, 16 },
-		["825,519"] = { 26, 2, 25, 3, 27, 3, 38, 6, 44, 12, 5, 13, 44, 13, 3, 14, 42, 14, 0, 15, 2, 15, 29, 15, 19, 16, 30, 16, 3, 17, 18, 17 },
-		["47,540"] = { 26, 4, 28, 4, 24, 5, 26, 5, 23, 6, 25, 6, 40, 14, 4, 15, 40, 15, 1, 16, 3, 16, 5, 16, 26, 16, 0, 17, 2, 17, 14, 17 },
-		["836,476"] = { 25, 5, 27, 5, 23, 6, 25, 6, 26, 6, 23, 7, 25, 7, 3, 16, 4, 16, 40, 16, 2, 17, 4, 17, 5, 17, 0, 18, 2, 18, 13, 18 },
-		["544,540"] = { 26, 3, 27, 3, 28, 3, 26, 4, 27, 4, 4, 14, 5, 14, 1, 15, 2, 15, 3, 15, 4, 15, 5, 15, 0, 16, 1, 16, 2, 16, 3, 16 },
-		["575,540"] = { 26, 3, 27, 3, 28, 3, 26, 4, 27, 4, 3, 14, 4, 14, 5, 14, 2, 15, 3, 15, 4, 15, 5, 15, 0, 16, 1, 16, 2, 16, 3, 16 },
-		["606,540"] = { 26, 3, 27, 3, 28, 3, 26, 4, 27, 4, 3, 14, 4, 14, 5, 14, 2, 15, 3, 15, 4, 15, 5, 15, 0, 16, 1, 16, 2, 16, 3, 16 },
-		["637,540"] = { 26, 3, 27, 3, 28, 3, 26, 4, 27, 4, 3, 14, 4, 14, 1, 15, 2, 15, 3, 15, 4, 15, 5, 15, 0, 16, 1, 16, 2, 16, 3, 16 },
-		["668,540"] = { 26, 3, 27, 3, 28, 3, 26, 4, 27, 4, 3, 14, 1, 15, 2, 15, 3, 15, 4, 15, 5, 15, 0, 16, 1, 16, 2, 16, 3, 16 },
-		["916,432"] = { 25, 6, 27, 6, 28, 6, 24, 7, 25, 7, 27, 7, 23, 8, 25, 8, 3, 17, 5, 17, 1, 18, 3, 18, 4, 18, 0, 19, 1, 19, 3, 19 },
-		["947,432"] = { 25, 5, 27, 5, 28, 5, 24, 6, 25, 6, 27, 6, 23, 7, 25, 7, 3, 16, 5, 16, 1, 17, 3, 17, 4, 17, 0, 18, 1, 18, 3, 18 },
-		["207,600"] = { 23, 5, 21, 6, 24, 6, 13, 12, 13, 13, 8, 14, 12, 14, 16, 14, 8, 15, 12, 15, 15, 15, 0, 16, 6, 16, 10, 16, 13, 16, 17, 16 },
-		["872,519"] = { 26, 1, 25, 3, 12, 5, 23, 6, 31, 7, 11, 9, 13, 10, 12, 11, 9, 12, 3, 13, 35, 13, 28, 14, 19, 15, 9, 16, 41, 16, 29, 17 },
-		["499,476"] = { 24, 1, 9, 3, 8, 4, 8, 5, 33, 5, 9, 7, 20, 8, 32, 12, 33, 13, 33, 14, 32, 15, 13, 16, 1, 17, 33, 17, 6, 18, 39, 18 },
-		["135,432"] = { 18, 1, 28, 2, 19, 3, 20, 4, 15, 5, 14, 6, 18, 8, 43, 12, 37, 14, 42, 15, 39, 16, 39, 17, 12, 18, 48, 18, 11, 19, 40, 19 },
-		["875,386"] = { 17, 1, 16, 2, 14, 3, 37, 3, 36, 4, 21, 5, 20, 6, 43, 10, 6, 13, 6, 14, 41, 16, 42, 18, 12, 19, 1, 20, 38, 20, 44, 20 },
-		["701,386"] = { 16, 0, 15, 1, 38, 1, 15, 2, 39, 2, 37, 3, 21, 4, 11, 6, 47, 12, 47, 13, 44, 17, 1, 19, 46, 19, 9, 20, 44, 20, 54, 20 },
-		["521,386"] = { 16, 0, 40, 0, 15, 1, 40, 1, 14, 2, 21, 3, 21, 4, 49, 11, 49, 12, 45, 16, 46, 17, 48, 19, 1, 20, 10, 20, 48, 20, 57, 20 },
-		["172,361"] = { 36, 0, 15, 1, 42, 1, 14, 2, 15, 2, 21, 4, 7, 12, 51, 12, 47, 17, 0, 21, 9, 21, 10, 21, 50, 21, 51, 21, 59, 21 },
-		["467,361"] = { 35, 0, 6, 1, 12, 3, 40, 16, 0, 21, 44, 21 },
+		["937,520"] = { 27, 1, 43, 1, 40, 3, 50, 6, 52, 9, 51, 11, 48, 12, 5, 13, 46, 13, 10, 14, 8, 15, 34, 15, 22, 16, 8, 17, 15, 17, 26, 17 },
+		["692,581"] = { 24, 1, 41, 3, 40, 5, 48, 9, 3, 11, 48, 11, 4, 12, 46, 12, 0, 13, 21, 13, 22, 14, 7, 15, 30, 15, 4, 16, 8, 16, 22, 16 },
+		["2,541"] = { 26, 2, 25, 3, 27, 3, 38, 6, 44, 12, 5, 13, 44, 13, 3, 14, 42, 14, 0, 15, 2, 15, 29, 15, 19, 16, 30, 16, 3, 17, 18, 17 },
+		["234,541"] = { 26, 4, 28, 4, 24, 5, 26, 5, 23, 6, 25, 6, 40, 14, 4, 15, 40, 15, 1, 16, 3, 16, 5, 16, 26, 16, 0, 17, 2, 17, 14, 17 },
+		["2,499"] = { 25, 5, 27, 5, 23, 6, 25, 6, 26, 6, 23, 7, 25, 7, 3, 16, 4, 16, 40, 16, 2, 17, 4, 17, 5, 17, 0, 18, 2, 18, 13, 18 },
+		["731,541"] = { 26, 3, 27, 3, 28, 3, 26, 4, 27, 4, 4, 14, 5, 14, 1, 15, 2, 15, 3, 15, 4, 15, 5, 15, 0, 16, 1, 16, 2, 16, 3, 16 },
+		["762,541"] = { 26, 3, 27, 3, 28, 3, 26, 4, 27, 4, 3, 14, 4, 14, 5, 14, 2, 15, 3, 15, 4, 15, 5, 15, 0, 16, 1, 16, 2, 16, 3, 16 },
+		["793,541"] = { 26, 3, 27, 3, 28, 3, 26, 4, 27, 4, 3, 14, 4, 14, 5, 14, 2, 15, 3, 15, 4, 15, 5, 15, 0, 16, 1, 16, 2, 16, 3, 16 },
+		["824,541"] = { 26, 3, 27, 3, 28, 3, 26, 4, 27, 4, 3, 14, 4, 14, 1, 15, 2, 15, 3, 15, 4, 15, 5, 15, 0, 16, 1, 16, 2, 16, 3, 16 },
+		["855,541"] = { 26, 3, 27, 3, 28, 3, 26, 4, 27, 4, 3, 14, 1, 15, 2, 15, 3, 15, 4, 15, 5, 15, 0, 16, 1, 16, 2, 16, 3, 16 },
+		["64,455"] = { 25, 6, 27, 6, 28, 6, 24, 7, 25, 7, 27, 7, 23, 8, 25, 8, 3, 17, 5, 17, 1, 18, 3, 18, 4, 18, 0, 19, 1, 19, 3, 19 },
+		["95,455"] = { 25, 5, 27, 5, 28, 5, 24, 6, 25, 6, 27, 6, 23, 7, 25, 7, 3, 16, 5, 16, 1, 17, 3, 17, 4, 17, 0, 18, 1, 18, 3, 18 },
+		["404,601"] = { 23, 5, 21, 6, 24, 6, 13, 12, 13, 13, 8, 14, 12, 14, 16, 14, 8, 15, 12, 15, 15, 15, 0, 16, 6, 16, 10, 16, 13, 16, 17, 16 },
+		["49,541"] = { 26, 1, 25, 3, 12, 5, 23, 6, 31, 7, 11, 9, 13, 10, 12, 11, 9, 12, 3, 13, 35, 13, 28, 14, 19, 15, 9, 16, 41, 16, 29, 17 },
+		["659,477"] = { 24, 1, 9, 3, 8, 4, 8, 5, 33, 5, 9, 7, 20, 8, 32, 12, 33, 13, 33, 14, 32, 15, 13, 16, 1, 17, 33, 17, 6, 18, 39, 18 },
+		["302,433"] = { 18, 1, 28, 2, 19, 3, 20, 4, 15, 5, 14, 6, 18, 8, 43, 12, 37, 14, 42, 15, 39, 16, 39, 17, 12, 18, 48, 18, 11, 19, 40, 19 },
+		["909,386"] = { 17, 1, 16, 2, 14, 3, 37, 3, 36, 4, 21, 5, 20, 6, 43, 10, 6, 13, 6, 14, 41, 16, 42, 18, 12, 19, 1, 20, 38, 20, 44, 20 },
+		["735,386"] = { 16, 0, 15, 1, 38, 1, 15, 2, 39, 2, 37, 3, 21, 4, 11, 6, 47, 12, 47, 13, 44, 17, 1, 19, 46, 19, 9, 20, 44, 20, 54, 20 },
+		["555,386"] = { 16, 0, 40, 0, 15, 1, 40, 1, 14, 2, 21, 3, 21, 4, 49, 11, 49, 12, 45, 16, 46, 17, 48, 19, 1, 20, 10, 20, 48, 20, 57, 20 },
+		["274,361"] = { 36, 0, 15, 1, 42, 1, 14, 2, 15, 2, 21, 4, 7, 12, 51, 12, 47, 17, 0, 21, 9, 21, 10, 21, 50, 21, 51, 21, 59, 21 },
+		["569,361"] = { 35, 0, 6, 1, 12, 3, 40, 16, 0, 21, 44, 21 },
 		["842,336"] = { 37, 0, 0, 22 },
-		["550,476"] = { 24, 1, 10, 3, 10, 4, 10, 5, 10, 6, 11, 7, 17, 8, 5, 12, 30, 13, 31, 14, 30, 15, 12, 16, 1, 17, 32, 17, 6, 18, 39, 18 },
-		["189,432"] = { 18, 1, 29, 2, 33, 3, 32, 4, 20, 5, 19, 6, 31, 7, 7, 12, 6, 14, 39, 15, 39, 16, 38, 17, 10, 18, 46, 18, 10, 19, 40, 19 },
-		["931,386"] = { 17, 1, 31, 2, 17, 3, 15, 4, 14, 5, 19, 6, 19, 7, 33, 8, 45, 12, 5, 14, 41, 16, 11, 18, 2, 19, 43, 19, 11, 20, 44, 20 },
-		["759,386"] = { 32, 0, 33, 1, 15, 2, 13, 3, 20, 4, 35, 7, 34, 8, 34, 9, 7, 12, 48, 13, 14, 18, 9, 19, 14, 19, 1, 20, 12, 20, 47, 20 },
-		["581,386"] = { 16, 0, 15, 1, 41, 1, 20, 4, 37, 7, 35, 8, 38, 8, 36, 9, 49, 12, 46, 17, 16, 18, 14, 19, 48, 19, 10, 20, 13, 20, 49, 20 },
-		["234,361"] = { 15, 1, 14, 2, 37, 8, 39, 8, 35, 9, 38, 9, 35, 10, 7, 12, 47, 17, 17, 19, 14, 20, 17, 20, 9, 21, 12, 21, 15, 21, 51, 21 },
-		["514,361"] = { 35, 0, 12, 3, 30, 8, 32, 8, 28, 9, 30, 9, 27, 10, 29, 10, 40, 16, 8, 19, 5, 20, 7, 20, 9, 20, 4, 21, 6, 21, 44, 21 },
+		["710,477"] = { 24, 1, 10, 3, 10, 4, 10, 5, 10, 6, 11, 7, 17, 8, 5, 12, 30, 13, 31, 14, 30, 15, 12, 16, 1, 17, 32, 17, 6, 18, 39, 18 },
+		["356,433"] = { 18, 1, 29, 2, 33, 3, 32, 4, 20, 5, 19, 6, 31, 7, 7, 12, 6, 14, 39, 15, 39, 16, 38, 17, 10, 18, 46, 18, 10, 19, 40, 19 },
+		["965,386"] = { 17, 1, 31, 2, 17, 3, 15, 4, 14, 5, 19, 6, 19, 7, 33, 8, 45, 12, 5, 14, 41, 16, 11, 18, 2, 19, 43, 19, 11, 20, 44, 20 },
+		["793,386"] = { 32, 0, 33, 1, 15, 2, 13, 3, 20, 4, 35, 7, 34, 8, 34, 9, 7, 12, 48, 13, 14, 18, 9, 19, 14, 19, 1, 20, 12, 20, 47, 20 },
+		["615,386"] = { 16, 0, 15, 1, 41, 1, 20, 4, 37, 7, 35, 8, 38, 8, 36, 9, 49, 12, 46, 17, 16, 18, 14, 19, 48, 19, 10, 20, 13, 20, 49, 20 },
+		["336,361"] = { 15, 1, 14, 2, 37, 8, 39, 8, 35, 9, 38, 9, 35, 10, 7, 12, 47, 17, 17, 19, 14, 20, 17, 20, 9, 21, 12, 21, 15, 21, 51, 21 },
+		["616,361"] = { 35, 0, 12, 3, 30, 8, 32, 8, 28, 9, 30, 9, 27, 10, 29, 10, 40, 16, 8, 19, 5, 20, 7, 20, 9, 20, 4, 21, 6, 21, 44, 21 },
 		["882,336"] = { 37, 0, 31, 9, 33, 9, 28, 10, 30, 10, 31, 10, 28, 11, 30, 11, 8, 20, 10, 20, 7, 21, 8, 21, 10, 21, 0, 22, 6, 22, 8, 22 },
-		["919,519"] = { 26, 1, 26, 3, 16, 5, 25, 6, 33, 7, 5, 9, 10, 10, 12, 11, 9, 12, 3, 13, 35, 13, 27, 14, 19, 15, 9, 16, 41, 16, 29, 17 },
-		["601,476"] = { 31, 1, 15, 3, 15, 4, 15, 5, 40, 5, 28, 7, 37, 8, 17, 12, 37, 13, 36, 14, 17, 15, 13, 16, 3, 17, 34, 17, 6, 18, 39, 18 },
-		["243,432"] = { 24, 1, 33, 2, 35, 3, 34, 4, 31, 5, 33, 6, 32, 8, 46, 12, 14, 14, 38, 15, 38, 16, 37, 17, 13, 18, 48, 18, 14, 19, 45, 19 },
-		["2,409"] = { 22, 1, 21, 2, 17, 3, 40, 3, 39, 4, 33, 5, 42, 6, 9, 10, 8, 13, 8, 14, 13, 16, 43, 18, 41, 19, 1, 20, 14, 20, 50, 20 },
-		["817,386"] = { 23, 0, 17, 1, 40, 1, 18, 2, 42, 2, 18, 3, 35, 4, 44, 6, 48, 12, 8, 13, 12, 17, 9, 19, 54, 19, 9, 20, 44, 20, 54, 20 },
-		["641,386"] = { 23, 0, 42, 0, 17, 1, 42, 1, 42, 2, 36, 3, 37, 4, 8, 11, 8, 12, 12, 16, 12, 17, 48, 19, 8, 20, 10, 20, 48, 20, 57, 20 },
-		["296,361"] = { 23, 0, 17, 1, 44, 1, 44, 2, 45, 2, 38, 4, 8, 12, 52, 12, 12, 17, 0, 21, 8, 21, 9, 21, 49, 21, 50, 21, 59, 21 },
-		["561,361"] = { 9, 0, 38, 1, 32, 3, 4, 16, 0, 21, 44, 21 },
+		["96,541"] = { 26, 1, 26, 3, 16, 5, 25, 6, 33, 7, 5, 9, 10, 10, 12, 11, 9, 12, 3, 13, 35, 13, 27, 14, 19, 15, 9, 16, 41, 16, 29, 17 },
+		["761,477"] = { 31, 1, 15, 3, 15, 4, 15, 5, 40, 5, 28, 7, 37, 8, 17, 12, 37, 13, 36, 14, 17, 15, 13, 16, 3, 17, 34, 17, 6, 18, 39, 18 },
+		["410,433"] = { 24, 1, 33, 2, 35, 3, 34, 4, 31, 5, 33, 6, 32, 8, 46, 12, 14, 14, 38, 15, 38, 16, 37, 17, 13, 18, 48, 18, 14, 19, 45, 19 },
+		["2,410"] = { 22, 1, 21, 2, 17, 3, 40, 3, 39, 4, 33, 5, 42, 6, 9, 10, 8, 13, 8, 14, 13, 16, 43, 18, 41, 19, 1, 20, 14, 20, 50, 20 },
+		["851,386"] = { 23, 0, 17, 1, 40, 1, 18, 2, 42, 2, 18, 3, 35, 4, 44, 6, 48, 12, 8, 13, 12, 17, 9, 19, 54, 19, 9, 20, 44, 20, 54, 20 },
+		["675,386"] = { 23, 0, 42, 0, 17, 1, 42, 1, 42, 2, 36, 3, 37, 4, 8, 11, 8, 12, 12, 16, 12, 17, 48, 19, 8, 20, 10, 20, 48, 20, 57, 20 },
+		["398,361"] = { 23, 0, 17, 1, 44, 1, 44, 2, 45, 2, 38, 4, 8, 12, 52, 12, 12, 17, 0, 21, 8, 21, 9, 21, 49, 21, 50, 21, 59, 21 },
+		["663,361"] = { 9, 0, 38, 1, 32, 3, 4, 16, 0, 21, 44, 21 },
 		["922,336"] = { 0, 0, 37, 22 },
 		["747,336"] = { 24, 2, 35, 3, 30, 5, 23, 7, 35, 8, 29, 10, 41, 11, 35, 13, 30, 15, 38, 16, 0, 18, 40, 18, 8, 20, 36, 20, 30, 21, 22, 22 },
 		["232,307"] = { 8, 1, 7, 2, 5, 4, 12, 5, 11, 7, 8, 10, 7, 13, 6, 14, 6, 15, 6, 16, 11, 16, 18, 17, 15, 22, 2, 24, 14, 25, 2, 26 },
@@ -31392,11 +31932,11 @@ return {
 		["867,244"] = { 23, 9, 19, 12, 18, 14, 15, 16, 1, 18, 6, 19, 14, 20, 3, 22, 3, 23, 5, 24, 3, 25, 27, 25, 22, 26, 15, 27, 6, 28, 30, 28 },
 		["2,276"] = { 16, 9, 87, 10, 16, 11, 17, 12, 0, 18, 4, 19, 7, 20, 11, 22, 21, 23, 23, 24, 25, 25, 11, 26, 13, 27, 18, 28, 24, 28, 30, 28 },
 		["318,244"] = { 82, 11, 3, 14, 10, 14, 6, 15, 4, 17, 3, 22, 3, 23, 7, 24, 9, 25, 10, 26, 24, 26, 25, 27, 27, 28, 22, 29, 25, 29, 29, 29 },
-		["940,409"] = { 79, 0, 7, 5, 3, 6, 2, 7, 3, 8, 2, 13, 2, 14, 1, 15, 7, 16, 9, 16, 9, 17, 8, 18, 26, 18, 24, 19, 26, 19, 28, 19 },
+		["87,433"] = { 79, 0, 7, 5, 3, 6, 2, 7, 3, 8, 2, 13, 2, 14, 1, 15, 7, 16, 9, 16, 9, 17, 8, 18, 26, 18, 24, 19, 26, 19, 28, 19 },
 		["390,307"] = { 90, 4, 96, 7, 101, 9, 100, 11, 104, 12, 106, 13, 93, 15, 101, 16, 94, 18, 100, 19, 100, 20, 96, 21, 89, 22, 78, 23, 102, 23, 90, 24 },
-		["268,386"] = { 92, 1, 99, 3, 98, 4, 3, 7, 107, 10, 103, 11, 106, 13, 87, 15, 85, 16, 0, 17, 102, 17, 97, 18, 78, 19, 78, 20, 83, 20, 89, 20 },
-		["607,519"] = { 91, 1, 93, 2, 100, 2, 100, 4, 101, 9, 99, 11, 95, 12, 103, 12, 79, 14, 93, 14, 77, 15, 95, 15, 76, 16, 75, 17, 78, 17, 82, 17 },
-		["212,619"] = { 21, 0, 21, 1, 25, 2, 26, 3, 26, 9, 26, 10, 26, 11, 28, 11, 19, 12, 21, 12, 19, 13, 1, 14, 4, 14, 0, 15, 2, 15, 4, 15 },
+		["302,386"] = { 92, 1, 99, 3, 98, 4, 3, 7, 107, 10, 103, 11, 106, 13, 87, 15, 85, 16, 0, 17, 102, 17, 97, 18, 78, 19, 78, 20, 83, 20, 89, 20 },
+		["775,520"] = { 91, 1, 93, 2, 100, 2, 100, 4, 101, 9, 99, 11, 95, 12, 103, 12, 79, 14, 93, 14, 77, 15, 95, 15, 76, 16, 75, 17, 78, 17, 82, 17 },
+		["271,620"] = { 21, 0, 21, 1, 25, 2, 26, 3, 26, 9, 26, 10, 26, 11, 28, 11, 19, 12, 21, 12, 19, 13, 1, 14, 4, 14, 0, 15, 2, 15, 4, 15 },
 		["409,276"] = { 18, 3, 18, 6, 17, 8, 9, 10, 18, 11, 8, 13, 16, 14, 6, 16, 15, 17, 10, 19, 9, 21, 11, 23, 22, 24, 29, 25, 32, 26, 28, 27 },
 		["2,307"] = { 9, 1, 14, 2, 8, 4, 13, 5, 8, 7, 11, 11, 0, 13, 0, 14, 0, 15, 4, 16, 11, 16, 0, 17, 4, 22, 5, 24, 5, 25, 17, 26 },
 		["536,276"] = { 12, 0, 9, 1, 8, 2, 9, 3, 11, 4, 10, 6, 15, 11, 11, 12, 15, 12, 3, 13, 0, 14, 14, 14, 12, 15, 0, 16, 0, 17, 117, 25 },
@@ -31404,88 +31944,88 @@ return {
 		["119,244"] = { 70, 10, 83, 13, 78, 16, 78, 18, 91, 19, 66, 21, 68, 22, 65, 23, 58, 24, 46, 25, 88, 25, 72, 26, 58, 27, 45, 28, 87, 28, 74, 29 },
 		["222,244"] = { 3, 11, 80, 13, 66, 14, 81, 17, 89, 20, 93, 22, 52, 24, 43, 25, 78, 25, 43, 26, 80, 26, 74, 27, 54, 28, 47, 29, 54, 29, 66, 29 },
 		["202,210"] = { 68, 14, 80, 17, 81, 18, 88, 22, 88, 24, 85, 25, 43, 26, 85, 26, 40, 27, 61, 27, 62, 28, 47, 29, 71, 29, 44, 30, 48, 30, 62, 30 },
-		["855,409"] = { 63, 4, 66, 4, 65, 5, 76, 7, 81, 14, 42, 15, 82, 15, 41, 16, 43, 16, 82, 16, 40, 17, 67, 17, 57, 18, 67, 18, 41, 19, 56, 19 },
-		["792,476"] = { 26, 5, 28, 5, 24, 6, 26, 6, 28, 6, 24, 7, 26, 7, 4, 16, 6, 16, 2, 17, 4, 17, 5, 17, 26, 17, 1, 18, 3, 18, 14, 18 },
-		["33,498"] = { 25, 5, 27, 5, 28, 5, 24, 6, 26, 6, 27, 6, 24, 7, 3, 16, 4, 16, 1, 17, 2, 17, 3, 17, 5, 17, 0, 18, 1, 18, 3, 18 },
-		["471,432"] = { 32, 9, 33, 10, 32, 11, 6, 12, 30, 12, 2, 13, 5, 13, 29, 13, 0, 14, 4, 14, 28, 14, 1, 15, 4, 15, 0, 16, 3, 16, 2, 18 },
-		["507,432"] = { 4, 5, 4, 6, 2, 7, 7, 7, 5, 8, 3, 9, 2, 10, 1, 11, 1, 12, 1, 13, 1, 14, 32, 14, 30, 15, 28, 16, 27, 17, 28, 18 },
+		["2,433"] = { 63, 4, 66, 4, 65, 5, 76, 7, 81, 14, 42, 15, 82, 15, 41, 16, 43, 16, 82, 16, 40, 17, 67, 17, 57, 18, 67, 18, 41, 19, 56, 19 },
+		["952,477"] = { 26, 5, 28, 5, 24, 6, 26, 6, 28, 6, 24, 7, 26, 7, 4, 16, 6, 16, 2, 17, 4, 17, 5, 17, 26, 17, 1, 18, 3, 18, 14, 18 },
+		["217,499"] = { 25, 5, 27, 5, 28, 5, 24, 6, 26, 6, 27, 6, 24, 7, 3, 16, 4, 16, 1, 17, 2, 17, 3, 17, 5, 17, 0, 18, 1, 18, 3, 18 },
+		["638,433"] = { 32, 9, 33, 10, 32, 11, 6, 12, 30, 12, 2, 13, 5, 13, 29, 13, 0, 14, 4, 14, 28, 14, 1, 15, 4, 15, 0, 16, 3, 16, 2, 18 },
+		["674,433"] = { 4, 5, 4, 6, 2, 7, 7, 7, 5, 8, 3, 9, 2, 10, 1, 11, 1, 12, 1, 13, 1, 14, 32, 14, 30, 15, 28, 16, 27, 17, 28, 18 },
 		["365,307"] = { 10, 0, 6, 1, 13, 1, 6, 2, 13, 2, 3, 3, 10, 3, 18, 3, 11, 4, 19, 4, 16, 5, 16, 6, 18, 7, 3, 23, 4, 24, 5, 25 },
 		["534,307"] = { 19, 0, 20, 2, 23, 3, 24, 4, 25, 5, 25, 6, 26, 7, 26, 8, 25, 9, 25, 10, 25, 11, 25, 12, 2, 22, 1, 23, 0, 24, 5, 24 },
-		["573,519"] = { 11, 6, 12, 6, 11, 7, 10, 8, 9, 9, 8, 10, 7, 11, 6, 12, 5, 13, 4, 14, 3, 15, 2, 16, 1, 17 },
-		["590,519"] = { 13, 6, 14, 6, 13, 7, 12, 8, 11, 9, 10, 10, 9, 11, 8, 12, 7, 13, 6, 14, 5, 15, 4, 16, 3, 17 },
-		["318,519"] = { 7, 0, 6, 1, 3, 2, 7, 2, 3, 3, 6, 3, 3, 4, 9, 4, 4, 5, 0, 6, 0, 7, 3, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
-		["804,454"] = { 7, 0, 6, 1, 3, 2, 7, 2, 3, 3, 6, 3, 3, 4, 9, 4, 4, 5, 0, 6, 0, 7, 3, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
-		["828,454"] = { 7, 0, 6, 1, 3, 2, 7, 2, 3, 3, 6, 3, 3, 4, 9, 4, 4, 5, 0, 6, 0, 7, 3, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
-		["342,519"] = { 7, 0, 6, 1, 3, 2, 7, 2, 3, 3, 6, 3, 3, 4, 9, 4, 4, 5, 0, 6, 0, 7, 3, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
-		["484,560"] = { 7, 0, 6, 1, 3, 2, 7, 2, 3, 3, 6, 3, 3, 4, 9, 4, 4, 5, 0, 6, 0, 7, 3, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
-		["508,560"] = { 7, 0, 6, 1, 3, 2, 7, 2, 3, 3, 6, 3, 3, 4, 9, 4, 4, 5, 0, 6, 0, 7, 3, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
-		["532,560"] = { 7, 0, 6, 1, 3, 2, 7, 2, 3, 3, 6, 3, 3, 4, 9, 4, 4, 5, 0, 6, 0, 7, 3, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
-		["556,560"] = { 7, 0, 6, 1, 3, 2, 7, 2, 3, 3, 6, 3, 3, 4, 9, 4, 4, 5, 0, 6, 0, 7, 3, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
-		["366,519"] = { 7, 0, 6, 1, 3, 2, 7, 2, 3, 3, 6, 3, 3, 4, 9, 4, 4, 5, 0, 6, 0, 7, 3, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
-		["580,560"] = { 7, 0, 5, 1, 8, 1, 5, 2, 2, 3, 5, 3, 1, 4, 5, 4, 3, 5, 1, 6, 0, 7, 3, 7, 3, 8, 2, 9, 1, 10, 3, 11 },
-		["390,519"] = { 7, 0, 5, 1, 8, 1, 6, 2, 2, 3, 5, 3, 2, 4, 5, 4, 4, 5, 0, 6, 0, 7, 3, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
-		["414,519"] = { 7, 0, 5, 1, 8, 1, 6, 2, 2, 3, 5, 3, 2, 4, 5, 4, 4, 5, 0, 6, 0, 7, 3, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
-		["438,519"] = { 7, 0, 5, 1, 8, 1, 5, 2, 2, 3, 5, 3, 1, 4, 5, 4, 3, 5, 0, 6, 3, 6, 2, 7, 2, 8, 1, 9, 0, 10, 2, 11 },
-		["604,560"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
-		["462,519"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
-		["486,519"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
-		["510,519"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
-		["852,454"] = { 7, 0, 5, 1, 8, 1, 5, 2, 2, 3, 5, 3, 1, 4, 5, 4, 3, 5, 1, 6, 0, 7, 3, 7, 3, 8, 2, 9, 1, 10, 3, 11 },
-		["876,454"] = { 7, 0, 5, 1, 8, 1, 5, 2, 2, 3, 5, 3, 1, 4, 5, 4, 3, 5, 1, 6, 0, 7, 3, 7, 3, 8, 2, 9, 1, 10, 3, 11 },
-		["900,454"] = { 7, 0, 5, 1, 8, 1, 5, 2, 2, 3, 5, 3, 1, 4, 5, 4, 3, 5, 1, 6, 0, 7, 3, 7, 3, 8, 2, 9, 1, 10, 3, 11 },
-		["924,454"] = { 7, 0, 5, 1, 8, 1, 5, 2, 2, 3, 5, 3, 1, 4, 5, 4, 3, 5, 1, 6, 0, 7, 3, 7, 3, 8, 2, 9, 1, 10, 3, 11 },
-		["679,454"] = { 7, 0, 5, 1, 8, 1, 6, 2, 2, 3, 6, 3, 1, 4, 5, 4, 2, 5, 9, 5, 2, 6, 2, 7, 1, 8, 1, 9, 0, 10, 2, 11 },
-		["704,454"] = { 7, 0, 5, 1, 8, 1, 6, 2, 2, 3, 6, 3, 1, 4, 5, 4, 2, 5, 9, 5, 2, 6, 2, 7, 1, 8, 1, 9, 0, 10, 2, 11 },
-		["729,454"] = { 7, 0, 5, 1, 8, 1, 6, 2, 2, 3, 6, 3, 1, 4, 5, 4, 2, 5, 9, 5, 2, 6, 2, 7, 1, 8, 1, 9, 0, 10, 2, 11 },
-		["754,454"] = { 7, 0, 5, 1, 8, 1, 6, 2, 2, 3, 6, 3, 1, 4, 5, 4, 2, 5, 9, 5, 2, 6, 2, 7, 1, 8, 1, 9, 0, 10, 2, 11 },
-		["652,560"] = { 7, 0, 6, 1, 4, 2, 7, 2, 5, 3, 1, 4, 4, 4, 2, 5, 8, 5, 2, 6, 1, 7, 0, 8, 0, 9, 3, 9, 2, 10, 3, 11 },
-		["676,560"] = { 7, 0, 4, 1, 7, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 4, 5, 2, 6, 1, 7, 0, 8, 3, 8, 3, 9, 2, 10, 3, 11 },
-		["378,619"] = { 6, 0, 3, 1, 7, 1, 4, 2, 7, 2, 2, 3, 6, 3, 2, 4, 8, 4, 2, 5, 1, 6, 0, 7, 3, 7, 2, 8, 2, 9, 2, 10 },
-		["359,560"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
-		["235,600"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
-		["610,619"] = { 6, 0, 3, 1, 6, 1, 4, 2, 7, 2, 2, 3, 5, 3, 1, 4, 8, 4, 2, 5, 1, 6, 0, 7, 3, 7, 3, 8, 2, 9, 3, 10 },
-		["97,637"] = { 6, 0, 3, 1, 6, 1, 3, 2, 7, 2, 2, 3, 5, 3, 2, 4, 8, 4, 2, 5, 1, 6, 0, 7, 0, 8, 3, 8, 2, 9, 3, 10 },
-		["485,637"] = { 6, 0, 3, 1, 6, 1, 3, 2, 7, 2, 2, 3, 5, 3, 2, 4, 8, 4, 2, 5, 1, 6, 0, 7, 0, 8, 3, 8, 2, 9, 3, 10 },
+		["741,520"] = { 11, 6, 12, 6, 11, 7, 10, 8, 9, 9, 8, 10, 7, 11, 6, 12, 5, 13, 4, 14, 3, 15, 2, 16, 1, 17 },
+		["758,520"] = { 13, 6, 14, 6, 13, 7, 12, 8, 11, 9, 10, 10, 9, 11, 8, 12, 7, 13, 6, 14, 5, 15, 4, 16, 3, 17 },
+		["486,520"] = { 7, 0, 6, 1, 3, 2, 7, 2, 3, 3, 6, 3, 3, 4, 9, 4, 4, 5, 0, 6, 0, 7, 3, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
+		["956,455"] = { 7, 0, 6, 1, 3, 2, 7, 2, 3, 3, 6, 3, 3, 4, 9, 4, 4, 5, 0, 6, 0, 7, 3, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
+		["980,455"] = { 7, 0, 6, 1, 3, 2, 7, 2, 3, 3, 6, 3, 3, 4, 9, 4, 4, 5, 0, 6, 0, 7, 3, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
+		["510,520"] = { 7, 0, 6, 1, 3, 2, 7, 2, 3, 3, 6, 3, 3, 4, 9, 4, 4, 5, 0, 6, 0, 7, 3, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
+		["680,561"] = { 7, 0, 6, 1, 3, 2, 7, 2, 3, 3, 6, 3, 3, 4, 9, 4, 4, 5, 0, 6, 0, 7, 3, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
+		["704,561"] = { 7, 0, 6, 1, 3, 2, 7, 2, 3, 3, 6, 3, 3, 4, 9, 4, 4, 5, 0, 6, 0, 7, 3, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
+		["728,561"] = { 7, 0, 6, 1, 3, 2, 7, 2, 3, 3, 6, 3, 3, 4, 9, 4, 4, 5, 0, 6, 0, 7, 3, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
+		["752,561"] = { 7, 0, 6, 1, 3, 2, 7, 2, 3, 3, 6, 3, 3, 4, 9, 4, 4, 5, 0, 6, 0, 7, 3, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
+		["534,520"] = { 7, 0, 6, 1, 3, 2, 7, 2, 3, 3, 6, 3, 3, 4, 9, 4, 4, 5, 0, 6, 0, 7, 3, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
+		["776,561"] = { 7, 0, 5, 1, 8, 1, 5, 2, 2, 3, 5, 3, 1, 4, 5, 4, 3, 5, 1, 6, 0, 7, 3, 7, 3, 8, 2, 9, 1, 10, 3, 11 },
+		["558,520"] = { 7, 0, 5, 1, 8, 1, 6, 2, 2, 3, 5, 3, 2, 4, 5, 4, 4, 5, 0, 6, 0, 7, 3, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
+		["582,520"] = { 7, 0, 5, 1, 8, 1, 6, 2, 2, 3, 5, 3, 2, 4, 5, 4, 4, 5, 0, 6, 0, 7, 3, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
+		["606,520"] = { 7, 0, 5, 1, 8, 1, 5, 2, 2, 3, 5, 3, 1, 4, 5, 4, 3, 5, 0, 6, 3, 6, 2, 7, 2, 8, 1, 9, 0, 10, 2, 11 },
+		["800,561"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
+		["630,520"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
+		["654,520"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
+		["678,520"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
+		["2,477"] = { 7, 0, 5, 1, 8, 1, 5, 2, 2, 3, 5, 3, 1, 4, 5, 4, 3, 5, 1, 6, 0, 7, 3, 7, 3, 8, 2, 9, 1, 10, 3, 11 },
+		["26,477"] = { 7, 0, 5, 1, 8, 1, 5, 2, 2, 3, 5, 3, 1, 4, 5, 4, 3, 5, 1, 6, 0, 7, 3, 7, 3, 8, 2, 9, 1, 10, 3, 11 },
+		["50,477"] = { 7, 0, 5, 1, 8, 1, 5, 2, 2, 3, 5, 3, 1, 4, 5, 4, 3, 5, 1, 6, 0, 7, 3, 7, 3, 8, 2, 9, 1, 10, 3, 11 },
+		["74,477"] = { 7, 0, 5, 1, 8, 1, 5, 2, 2, 3, 5, 3, 1, 4, 5, 4, 3, 5, 1, 6, 0, 7, 3, 7, 3, 8, 2, 9, 1, 10, 3, 11 },
+		["831,455"] = { 7, 0, 5, 1, 8, 1, 6, 2, 2, 3, 6, 3, 1, 4, 5, 4, 2, 5, 9, 5, 2, 6, 2, 7, 1, 8, 1, 9, 0, 10, 2, 11 },
+		["856,455"] = { 7, 0, 5, 1, 8, 1, 6, 2, 2, 3, 6, 3, 1, 4, 5, 4, 2, 5, 9, 5, 2, 6, 2, 7, 1, 8, 1, 9, 0, 10, 2, 11 },
+		["881,455"] = { 7, 0, 5, 1, 8, 1, 6, 2, 2, 3, 6, 3, 1, 4, 5, 4, 2, 5, 9, 5, 2, 6, 2, 7, 1, 8, 1, 9, 0, 10, 2, 11 },
+		["906,455"] = { 7, 0, 5, 1, 8, 1, 6, 2, 2, 3, 6, 3, 1, 4, 5, 4, 2, 5, 9, 5, 2, 6, 2, 7, 1, 8, 1, 9, 0, 10, 2, 11 },
+		["848,561"] = { 7, 0, 6, 1, 4, 2, 7, 2, 5, 3, 1, 4, 4, 4, 2, 5, 8, 5, 2, 6, 1, 7, 0, 8, 0, 9, 3, 9, 2, 10, 3, 11 },
+		["872,561"] = { 7, 0, 4, 1, 7, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 4, 5, 2, 6, 1, 7, 0, 8, 3, 8, 3, 9, 2, 10, 3, 11 },
+		["461,620"] = { 6, 0, 3, 1, 7, 1, 4, 2, 7, 2, 2, 3, 6, 3, 2, 4, 8, 4, 2, 5, 1, 6, 0, 7, 3, 7, 2, 8, 2, 9, 2, 10 },
+		["555,561"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
+		["432,601"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
+		["716,620"] = { 6, 0, 3, 1, 6, 1, 4, 2, 7, 2, 2, 3, 5, 3, 1, 4, 8, 4, 2, 5, 1, 6, 0, 7, 3, 7, 3, 8, 2, 9, 3, 10 },
+		["164,638"] = { 6, 0, 3, 1, 6, 1, 3, 2, 7, 2, 2, 3, 5, 3, 2, 4, 8, 4, 2, 5, 1, 6, 0, 7, 0, 8, 3, 8, 2, 9, 3, 10 },
+		["554,638"] = { 6, 0, 3, 1, 6, 1, 3, 2, 7, 2, 2, 3, 5, 3, 2, 4, 8, 4, 2, 5, 1, 6, 0, 7, 0, 8, 3, 8, 2, 9, 3, 10 },
 		["656,276"] = { 22, 3, 24, 5, 37, 6, 15, 8, 20, 9, 24, 10, 30, 11, 41, 12, 40, 14, 41, 17, 7, 20, 36, 22, 14, 24, 18, 25, 20, 26, 26, 27 },
 		["94,276"] = { 13, 1, 9, 3, 19, 3, 17, 4, 17, 5, 4, 8, 34, 8, 32, 9, 7, 10, 6, 11, 0, 13, 1, 15, 44, 23, 40, 25, 13, 27, 16, 28 },
 		["513,244"] = { 14, 1, 15, 2, 11, 4, 31, 7, 7, 10, 4, 11, 9, 11, 4, 12, 9, 12, 4, 13, 1, 14, 0, 15, 1, 16, 40, 17, 47, 24, 23, 29 },
 		["405,244"] = { 14, 1, 7, 12, 5, 13, 3, 14, 7, 14, 4, 15, 9, 15, 4, 16, 2, 17, 9, 17, 3, 18, 3, 19, 3, 20, 3, 21, 3, 22, 4, 23 },
 		["703,244"] = { 6, 11, 4, 12, 8, 12, 5, 13, 2, 14, 6, 14, 1, 15, 5, 15, 3, 16, 0, 17, 3, 17, 3, 18, 3, 19, 2, 20, 2, 21, 4, 22 },
-		["384,560"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
-		["263,600"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
-		["639,619"] = { 6, 0, 3, 1, 6, 1, 3, 2, 7, 2, 2, 3, 5, 3, 2, 4, 8, 4, 2, 5, 1, 6, 0, 7, 0, 8, 3, 8, 2, 9, 3, 10 },
-		["59,619"] = { 6, 4, 26, 5, 31, 6, 31, 7, 15, 8, 48, 8, 36, 9, 11, 10, 45, 10, 20, 11, 5, 12, 43, 12, 37, 13, 27, 14, 8, 15, 37, 15 },
-		["940,600"] = { 6, 1, 4, 3, 7, 4, 4, 5, 37, 6, 38, 7, 1, 9, 2, 10, 1, 11, 54, 11, 53, 12, 53, 13, 18, 14, 9, 15, 20, 15, 40, 15 },
-		["2,619"] = { 5, 1, 5, 2, 7, 3, 5, 4, 1, 5, 0, 6, 0, 7, 43, 7, 0, 9, 1, 10, 2, 11, 53, 12, 52, 13, 18, 14, 16, 15, 40, 15 },
-		["444,580"] = { 5, 2, 4, 3, 3, 4, 2, 5, 7, 5, 2, 6, 1, 7, 0, 8, 1, 9, 1, 10, 0, 11, 0, 12, 4, 12, 38, 15, 14, 16, 49, 16 },
-		["549,580"] = { 4, 2, 3, 3, 2, 4, 5, 4, 3, 5, 8, 5, 2, 6, 0, 7, 0, 8, 1, 9, 1, 10, 1, 11, 0, 12, 3, 12, 11, 16, 47, 16 },
-		["649,580"] = { 6, 2, 5, 3, 8, 3, 7, 4, 4, 5, 7, 5, 3, 6, 6, 6, 4, 7, 3, 8, 4, 9, 3, 10, 2, 11, 2, 12, 5, 12, 35, 16 },
+		["580,561"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
+		["460,601"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
+		["745,620"] = { 6, 0, 3, 1, 6, 1, 3, 2, 7, 2, 2, 3, 5, 3, 2, 4, 8, 4, 2, 5, 1, 6, 0, 7, 0, 8, 3, 8, 2, 9, 3, 10 },
+		["118,620"] = { 6, 4, 26, 5, 31, 6, 31, 7, 15, 8, 48, 8, 36, 9, 11, 10, 45, 10, 20, 11, 5, 12, 43, 12, 37, 13, 27, 14, 8, 15, 37, 15 },
+		["2,620"] = { 6, 1, 4, 3, 7, 4, 4, 5, 37, 6, 38, 7, 1, 9, 2, 10, 1, 11, 54, 11, 53, 12, 53, 13, 18, 14, 9, 15, 20, 15, 40, 15 },
+		["61,620"] = { 5, 1, 5, 2, 7, 3, 5, 4, 1, 5, 0, 6, 0, 7, 43, 7, 0, 9, 1, 10, 2, 11, 53, 12, 52, 13, 18, 14, 16, 15, 40, 15 },
+		["638,581"] = { 5, 2, 4, 3, 3, 4, 2, 5, 7, 5, 2, 6, 1, 7, 0, 8, 1, 9, 1, 10, 0, 11, 0, 12, 4, 12, 38, 15, 14, 16, 49, 16 },
+		["743,581"] = { 4, 2, 3, 3, 2, 4, 5, 4, 3, 5, 8, 5, 2, 6, 0, 7, 0, 8, 1, 9, 1, 10, 1, 11, 0, 12, 3, 12, 11, 16, 47, 16 },
+		["843,581"] = { 6, 2, 5, 3, 8, 3, 7, 4, 4, 5, 7, 5, 3, 6, 6, 6, 4, 7, 3, 8, 4, 9, 3, 10, 2, 11, 2, 12, 5, 12, 35, 16 },
 		["710,276"] = { 22, 3, 24, 5, 37, 6, 15, 8, 20, 9, 24, 10, 30, 11, 41, 12, 40, 14, 41, 17, 7, 20, 36, 22, 14, 24, 18, 25, 20, 26, 26, 27 },
 		["141,276"] = { 13, 1, 9, 3, 19, 3, 17, 4, 17, 5, 4, 8, 34, 8, 32, 9, 7, 10, 6, 11, 0, 13, 1, 15, 44, 23, 40, 25, 13, 27, 16, 28 },
 		["564,244"] = { 14, 1, 15, 2, 11, 4, 31, 7, 8, 10, 5, 11, 10, 11, 5, 12, 0, 13, 5, 13, 2, 14, 0, 15, 1, 16, 40, 17, 47, 24, 23, 29 },
 		["459,244"] = { 14, 1, 7, 12, 5, 13, 3, 14, 7, 14, 4, 15, 9, 15, 4, 16, 2, 17, 9, 17, 3, 18, 3, 19, 3, 20, 3, 21, 3, 22, 4, 23 },
-		["307,560"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
-		["700,560"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
-		["757,540"] = { 8, 0, 6, 1, 9, 1, 7, 2, 4, 3, 7, 3, 3, 4, 6, 4, 4, 5, 10, 5, 4, 6, 3, 7, 3, 8, 3, 9, 2, 10, 4, 11 },
-		["226,560"] = { 9, 0, 7, 1, 10, 1, 8, 2, 5, 3, 8, 3, 4, 4, 7, 4, 5, 5, 11, 5, 5, 6, 4, 7, 4, 8, 4, 9, 3, 10, 5, 11 },
-		["724,560"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
-		["748,560"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
-		["253,560"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
-		["333,560"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
-		["772,560"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
-		["796,560"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
-		["820,560"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
-		["844,560"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
-		["948,454"] = { 7, 0, 6, 1, 3, 2, 7, 2, 3, 3, 6, 3, 3, 4, 9, 4, 4, 5, 0, 6, 0, 7, 3, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
-		["528,409"] = { 8, 0, 7, 1, 5, 2, 2, 3, 6, 3, 3, 4, 1, 5, 8, 5, 2, 6, 2, 7, 2, 8, 2, 9, 2, 10, 4, 11, 4, 19, 5, 20 },
-		["282,454"] = { 8, 0, 8, 1, 8, 2, 6, 3, 4, 4, 3, 5, 2, 6, 3, 7, 0, 9, 1, 10, 4, 17, 9, 17, 5, 18, 10, 18, 6, 19, 22, 19 },
-		["280,560"] = { 8, 0, 8, 1, 8, 2, 6, 3, 4, 4, 3, 5, 2, 6, 3, 7, 0, 9, 1, 10, 21, 11, 7, 13, 7, 15, 20, 16, 9, 17, 22, 17 },
-		["409,560"] = { 8, 0, 3, 2, 8, 2, 7, 3, 5, 4, 8, 5, 3, 6, 1, 8, 2, 9, 9, 10, 4, 11, 7, 12, 21, 12, 10, 13, 10, 14, 19, 17 },
-		["328,619"] = { 8, 0, 3, 2, 2, 3, 1, 4, 9, 4, 9, 5, 1, 7, 1, 8, 21, 8, 10, 9, 3, 10, 7, 11, 12, 11, 10, 12, 20, 12, 19, 13 },
-		["668,619"] = { 8, 0, 7, 1, 5, 2, 3, 3, 7, 3, 4, 4, 3, 5, 21, 5, 3, 6, 1, 7, 20, 7, 2, 8, 0, 9, 13, 9, 1, 10, 2, 11 },
-		["693,619"] = { 8, 0, 7, 1, 5, 2, 2, 3, 6, 3, 3, 4, 21, 4, 4, 5, 21, 5, 3, 6, 1, 7, 13, 7, 2, 8, 1, 9, 1, 10, 3, 11 },
-		["718,619"] = { 7, 0, 6, 1, 4, 2, 7, 2, 4, 3, 1, 4, 4, 4, 21, 4, 4, 5, 0, 6, 3, 6, 2, 7, 2, 8, 1, 9, 1, 10, 3, 11 },
-		["743,619"] = { 7, 0, 6, 1, 3, 2, 7, 2, 3, 3, 6, 3, 3, 4, 9, 4, 4, 5, 0, 6, 0, 7, 3, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
+		["503,561"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
+		["896,561"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
+		["944,541"] = { 8, 0, 6, 1, 9, 1, 7, 2, 4, 3, 7, 3, 3, 4, 6, 4, 4, 5, 10, 5, 4, 6, 3, 7, 3, 8, 3, 9, 2, 10, 4, 11 },
+		["422,561"] = { 9, 0, 7, 1, 10, 1, 8, 2, 5, 3, 8, 3, 4, 4, 7, 4, 5, 5, 11, 5, 5, 6, 4, 7, 4, 8, 4, 9, 3, 10, 5, 11 },
+		["920,561"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
+		["944,561"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
+		["449,561"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
+		["529,561"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
+		["968,561"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
+		["992,561"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
+		["2,581"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
+		["26,581"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
+		["98,477"] = { 7, 0, 6, 1, 3, 2, 7, 2, 3, 3, 6, 3, 3, 4, 9, 4, 4, 5, 0, 6, 0, 7, 3, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
+		["528,410"] = { 8, 0, 7, 1, 5, 2, 2, 3, 6, 3, 3, 4, 1, 5, 8, 5, 2, 6, 2, 7, 2, 8, 2, 9, 2, 10, 4, 11, 4, 19, 5, 20 },
+		["434,455"] = { 8, 0, 8, 1, 8, 2, 6, 3, 4, 4, 3, 5, 2, 6, 3, 7, 0, 9, 1, 10, 4, 17, 9, 17, 5, 18, 10, 18, 6, 19, 22, 19 },
+		["476,561"] = { 8, 0, 8, 1, 8, 2, 6, 3, 4, 4, 3, 5, 2, 6, 3, 7, 0, 9, 1, 10, 21, 11, 7, 13, 7, 15, 20, 16, 9, 17, 22, 17 },
+		["605,561"] = { 8, 0, 3, 2, 8, 2, 7, 3, 5, 4, 8, 5, 3, 6, 1, 8, 2, 9, 9, 10, 4, 11, 7, 12, 21, 12, 10, 13, 10, 14, 19, 17 },
+		["387,620"] = { 8, 0, 3, 2, 2, 3, 1, 4, 9, 4, 9, 5, 1, 7, 1, 8, 21, 8, 10, 9, 3, 10, 7, 11, 12, 11, 10, 12, 20, 12, 19, 13 },
+		["774,620"] = { 8, 0, 7, 1, 5, 2, 3, 3, 7, 3, 4, 4, 3, 5, 21, 5, 3, 6, 1, 7, 20, 7, 2, 8, 0, 9, 13, 9, 1, 10, 2, 11 },
+		["799,620"] = { 8, 0, 7, 1, 5, 2, 2, 3, 6, 3, 3, 4, 21, 4, 4, 5, 21, 5, 3, 6, 1, 7, 13, 7, 2, 8, 1, 9, 1, 10, 3, 11 },
+		["824,620"] = { 7, 0, 6, 1, 4, 2, 7, 2, 4, 3, 1, 4, 4, 4, 21, 4, 4, 5, 0, 6, 3, 6, 2, 7, 2, 8, 1, 9, 1, 10, 3, 11 },
+		["849,620"] = { 7, 0, 6, 1, 3, 2, 7, 2, 3, 3, 6, 3, 3, 4, 9, 4, 4, 5, 0, 6, 0, 7, 3, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
 		["2,123"] = { 23, 25, 24, 26, 27, 26, 26, 27, 24, 28, 27, 28, 26, 29, 29, 29, 27, 30, 30, 30, 31, 31, 30, 32, 30, 33, 30, 34, 29, 35, 28, 36 },
 		["818,68"] = { 24, 25, 25, 26, 24, 27, 27, 27, 25, 28, 28, 28, 25, 29, 30, 29, 24, 30, 31, 30, 32, 31, 31, 32, 31, 33, 30, 34, 30, 35, 29, 36 },
 		["2,2"] = { 4, 37, 8, 40, 1, 43, 2, 45, 5, 47, 15, 49, 13, 51, 43, 52, 11, 54, 17, 55, 19, 56, 22, 57, 26, 58, 31, 59, 39, 60, 26, 62 },
@@ -31496,9 +32036,9 @@ return {
 		["364,2"] = { 1, 27, 11, 41, 9, 42, 7, 43, 10, 43, 7, 44, 4, 45, 8, 45, 5, 46, 12, 46, 6, 47, 6, 48, 5, 49, 5, 50, 4, 51, 6, 52 },
 		["36,123"] = { 9, 27, 0, 28, 10, 28, 7, 29, 11, 29, 7, 30, 4, 31, 8, 31, 6, 32, 3, 33, 3, 34, 6, 34, 6, 35, 5, 36, 4, 37, 6, 38 },
 		["386,171"] = { 6, 17, 4, 18, 7, 18, 5, 19, 8, 19, 5, 20, 1, 21, 5, 21, 3, 22, 0, 23, 3, 23, 3, 24, 2, 25, 2, 26, 1, 27, 3, 28 },
-		["434,560"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
-		["779,454"] = { 7, 3, 5, 4, 8, 4, 6, 5, 3, 6, 6, 6, 2, 7, 5, 7, 3, 8, 9, 8, 3, 9, 2, 10, 2, 11, 2, 12, 1, 13, 3, 14 },
-		["718,361"] = { 7, 6, 5, 7, 8, 7, 6, 8, 3, 9, 6, 9, 2, 10, 5, 10, 3, 11, 9, 11, 3, 12, 2, 13, 2, 14, 2, 15, 1, 16, 3, 17 },
+		["630,561"] = { 7, 0, 5, 1, 8, 1, 6, 2, 3, 3, 6, 3, 2, 4, 5, 4, 3, 5, 9, 5, 3, 6, 2, 7, 2, 8, 2, 9, 1, 10, 3, 11 },
+		["931,455"] = { 7, 3, 5, 4, 8, 4, 6, 5, 3, 6, 6, 6, 2, 7, 5, 7, 3, 8, 9, 8, 3, 9, 2, 10, 2, 11, 2, 12, 1, 13, 3, 14 },
+		["820,361"] = { 7, 6, 5, 7, 8, 7, 6, 8, 3, 9, 6, 9, 2, 10, 5, 10, 3, 11, 9, 11, 3, 12, 2, 13, 2, 14, 2, 15, 1, 16, 3, 17 },
 		["334,307"] = { 0, 6, 12, 11, 10, 12, 8, 13, 11, 13, 8, 14, 13, 14, 8, 15, 5, 16, 12, 16, 6, 17, 6, 18, 5, 19, 5, 20, 5, 21, 7, 22 },
 		["335,210"] = { 2, 4, 2, 6, 17, 17, 15, 18, 13, 19, 17, 19, 14, 20, 10, 21, 14, 21, 12, 22, 9, 23, 9, 24, 9, 25, 9, 26, 9, 27, 11, 28 },
 		["116,171"] = { 6, 4, 1, 6, 2, 7, 0, 9, 3, 10, 24, 22, 23, 23, 22, 24, 20, 25, 17, 26, 16, 27, 24, 27, 16, 29, 17, 30, 18, 31, 17, 33 },
@@ -31524,39 +32064,39 @@ return {
 		["628,2"] = { 13, 37, 11, 38, 14, 38, 12, 39, 9, 40, 12, 40, 8, 41, 11, 41, 9, 42, 15, 42, 9, 43, 8, 44, 8, 45, 8, 46, 7, 47, 9, 48 },
 		["478,2"] = { 14, 38, 13, 39, 10, 40, 14, 40, 10, 41, 13, 41, 10, 42, 16, 42, 11, 43, 7, 44, 7, 45, 10, 45, 9, 46, 9, 47, 8, 48, 10, 49 },
 		["118,210"] = { 14, 13, 13, 14, 10, 15, 14, 15, 10, 16, 13, 16, 10, 17, 16, 17, 11, 18, 7, 19, 7, 20, 10, 20, 9, 21, 9, 22, 8, 23, 10, 24 },
-		["534,519"] = { 2, 2, 3, 2, 1, 3, 2, 3, 0, 4, 1, 4, 2, 4, 0, 5, 1, 5, 2, 5, 0, 6, 1, 6, 0, 7, 1, 7, 1, 8, 2, 8 },
-		["554,519"] = { 2, 2, 3, 2, 1, 3, 2, 3, 0, 4, 1, 4, 2, 4, 0, 5, 1, 5, 2, 5, 0, 6, 1, 6, 0, 7, 1, 7, 1, 8, 2, 8 },
-		["2,454"] = { 19, 10, 4, 12, 7, 12, 1, 13, 5, 13, 20, 13, 3, 14, 6, 14, 1, 15, 4, 15, 1, 16, 4, 16, 2, 17, 6, 17, 3, 18, 7, 18 },
-		["232,409"] = { 19, 10, 4, 12, 7, 12, 1, 13, 4, 13, 20, 13, 2, 14, 6, 14, 0, 15, 4, 15, 19, 15, 4, 16, 1, 17, 5, 17, 2, 18, 6, 18 },
-		["260,409"] = { 18, 9, 19, 10, 5, 11, 20, 11, 2, 12, 5, 12, 20, 12, 2, 13, 20, 13, 2, 14, 5, 14, 3, 15, 1, 16, 5, 16, 3, 17, 6, 17 },
-		["30,454"] = { 18, 9, 19, 10, 6, 11, 20, 11, 2, 12, 5, 12, 0, 13, 3, 13, 19, 13, 1, 14, 5, 14, 3, 15, 1, 16, 4, 16, 3, 17, 6, 17 },
-		["668,498"] = { 19, 9, 3, 11, 7, 11, 0, 12, 3, 12, 19, 12, 1, 13, 4, 13, 20, 13, 2, 14, 5, 14, 4, 15, 2, 16, 5, 16, 4, 17, 7, 17 },
-		["785,540"] = { 19, 9, 5, 11, 19, 11, 2, 12, 5, 12, 0, 13, 3, 13, 19, 13, 1, 14, 5, 14, 1, 15, 5, 15, 2, 16, 6, 16, 3, 17, 7, 17 },
-		["696,498"] = { 19, 10, 5, 12, 0, 13, 3, 13, 19, 13, 1, 14, 5, 14, 0, 15, 3, 15, 19, 15, 4, 16, 7, 16, 4, 17, 7, 17, 4, 18, 8, 18 },
-		["291,600"] = { 19, 8, 19, 9, 4, 10, 20, 10, 1, 11, 19, 11, 0, 12, 2, 12, 20, 12, 1, 13, 3, 13, 3, 14, 2, 15, 4, 15, 3, 16, 5, 16 },
-		["58,454"] = { 19, 10, 3, 12, 19, 12, 1, 13, 3, 13, 20, 13, 2, 14, 20, 14, 1, 15, 3, 15, 3, 16, 2, 17, 4, 17, 4, 18, 6, 18, 8, 18 },
-		["86,454"] = { 19, 10, 3, 12, 20, 12, 2, 13, 20, 13, 2, 14, 20, 14, 1, 15, 1, 16, 3, 16, 1, 17, 4, 17, 6, 17, 4, 18, 6, 18, 8, 18 },
-		["114,454"] = { 18, 9, 18, 10, 3, 11, 0, 12, 2, 12, 0, 13, 2, 13, 20, 13, 2, 14, 1, 15, 3, 15, 2, 16, 4, 16, 2, 17, 4, 17, 6, 17 },
-		["813,540"] = { 19, 10, 4, 11, 0, 12, 2, 12, 20, 12, 1, 13, 4, 13, 0, 14, 3, 14, 1, 15, 4, 15, 2, 16, 5, 16, 3, 17, 6, 17, 8, 17 },
-		["142,454"] = { 3, 12, 20, 12, 2, 13, 4, 13, 1, 14, 4, 14, 0, 15, 3, 15, 1, 16, 4, 16, 1, 17, 4, 17, 7, 17, 3, 18, 6, 18, 8, 18 },
-		["170,454"] = { 3, 12, 0, 13, 3, 13, 20, 13, 2, 14, 20, 14, 2, 15, 5, 15, 2, 16, 5, 16, 1, 17, 4, 17, 7, 17, 2, 18, 5, 18, 8, 18 },
-		["198,454"] = { 19, 11, 4, 12, 1, 13, 4, 13, 0, 14, 3, 14, 0, 15, 2, 15, 1, 16, 3, 16, 1, 17, 4, 17, 6, 17, 3, 18, 6, 18, 8, 18 },
-		["309,454"] = { 19, 10, 5, 12, 20, 12, 4, 13, 0, 14, 2, 14, 20, 14, 2, 15, 4, 15, 2, 16, 1, 17, 3, 17, 2, 18, 5, 18, 3, 19, 6, 19 },
-		["336,454"] = { 19, 10, 5, 12, 2, 13, 20, 13, 2, 14, 4, 14, 1, 15, 4, 15, 1, 16, 4, 16, 2, 17, 4, 17, 2, 18, 5, 18, 3, 19, 6, 19 },
-		["363,454"] = { 19, 10, 20, 12, 4, 13, 0, 14, 3, 14, 0, 15, 3, 15, 0, 16, 2, 16, 5, 16, 2, 17, 5, 17, 3, 18, 5, 18, 3, 19, 6, 19 },
-		["390,454"] = { 19, 10, 20, 12, 4, 13, 1, 14, 4, 14, 0, 15, 3, 15, 6, 15, 3, 16, 6, 16, 3, 17, 6, 17, 3, 18, 6, 18, 3, 19, 6, 19 },
-		["417,454"] = { 19, 10, 20, 12, 4, 13, 0, 14, 3, 14, 0, 15, 3, 15, 0, 16, 2, 16, 5, 16, 2, 17, 5, 17, 3, 18, 5, 18, 3, 19, 6, 19 },
-		["444,454"] = { 19, 10, 5, 12, 2, 13, 20, 13, 2, 14, 20, 14, 1, 15, 4, 15, 2, 16, 5, 16, 2, 17, 5, 17, 3, 18, 6, 18, 3, 19, 6, 19 },
-		["724,498"] = { 2, 4, 1, 5, 4, 5, 1, 6, 4, 6, 1, 7, 3, 7, 1, 8, 3, 8, 2, 9, 0, 10, 3, 10, 3, 11, 4, 12, 21, 14, 20, 16 },
-		["752,498"] = { 2, 4, 1, 5, 4, 5, 1, 6, 4, 6, 2, 7, 0, 8, 3, 8, 1, 9, 0, 10, 2, 10, 2, 11, 3, 12, 21, 12, 21, 14, 20, 16 },
-		["780,498"] = { 2, 4, 1, 5, 4, 5, 1, 6, 4, 6, 2, 7, 0, 8, 3, 8, 1, 9, 0, 10, 2, 10, 2, 11, 3, 12, 21, 12, 21, 14, 20, 16 },
-		["808,498"] = { 2, 4, 1, 5, 4, 5, 1, 6, 4, 6, 2, 7, 0, 8, 3, 8, 1, 9, 0, 10, 2, 10, 2, 11, 3, 12, 21, 12, 21, 14, 20, 16 },
-		["836,498"] = { 2, 4, 1, 5, 4, 5, 1, 6, 4, 6, 2, 7, 0, 8, 3, 8, 1, 9, 0, 10, 2, 10, 2, 11, 3, 12, 21, 12, 21, 14, 20, 16 },
-		["864,498"] = { 2, 4, 1, 5, 4, 5, 1, 6, 4, 6, 2, 7, 0, 8, 3, 8, 1, 9, 0, 10, 2, 10, 2, 11, 3, 12, 21, 12, 21, 14, 20, 16 },
-		["920,498"] = { 18, 9, 3, 11, 7, 11, 20, 11, 3, 12, 6, 12, 0, 13, 4, 13, 19, 13, 2, 14, 6, 14, 2, 15, 6, 15, 3, 16, 2, 17, 6, 17 },
-		["226,454"] = { 19, 11, 6, 12, 0, 13, 3, 13, 7, 13, 1, 14, 5, 14, 0, 15, 3, 15, 7, 15, 4, 16, 7, 16, 4, 17, 7, 17, 4, 18, 8, 18 },
-		["948,498"] = { 18, 8, 3, 10, 7, 10, 20, 10, 3, 11, 6, 11, 0, 12, 4, 12, 19, 12, 2, 13, 6, 13, 2, 14, 6, 14, 3, 15, 2, 16, 6, 16 },
-		["459,560"] = { 15, 4, 15, 5, 15, 6, 18, 6, 17, 7, 17, 8, 3, 10, 6, 10, 4, 11, 1, 12, 5, 12, 2, 13, 5, 13, 3, 14, 3, 15, 4, 16 },
+		["702,520"] = { 2, 2, 3, 2, 1, 3, 2, 3, 0, 4, 1, 4, 2, 4, 0, 5, 1, 5, 2, 5, 0, 6, 1, 6, 0, 7, 1, 7, 1, 8, 2, 8 },
+		["722,520"] = { 2, 2, 3, 2, 1, 3, 2, 3, 0, 4, 1, 4, 2, 4, 0, 5, 1, 5, 2, 5, 0, 6, 1, 6, 0, 7, 1, 7, 1, 8, 2, 8 },
+		["154,455"] = { 19, 10, 4, 12, 7, 12, 1, 13, 5, 13, 20, 13, 3, 14, 6, 14, 1, 15, 4, 15, 1, 16, 4, 16, 2, 17, 6, 17, 3, 18, 7, 18 },
+		["232,410"] = { 19, 10, 4, 12, 7, 12, 1, 13, 4, 13, 20, 13, 2, 14, 6, 14, 0, 15, 4, 15, 19, 15, 4, 16, 1, 17, 5, 17, 2, 18, 6, 18 },
+		["260,410"] = { 18, 9, 19, 10, 5, 11, 20, 11, 2, 12, 5, 12, 20, 12, 2, 13, 20, 13, 2, 14, 5, 14, 3, 15, 1, 16, 5, 16, 3, 17, 6, 17 },
+		["182,455"] = { 18, 9, 19, 10, 6, 11, 20, 11, 2, 12, 5, 12, 0, 13, 3, 13, 19, 13, 1, 14, 5, 14, 3, 15, 1, 16, 4, 16, 3, 17, 6, 17 },
+		["852,499"] = { 19, 9, 3, 11, 7, 11, 0, 12, 3, 12, 19, 12, 1, 13, 4, 13, 20, 13, 2, 14, 5, 14, 4, 15, 2, 16, 5, 16, 4, 17, 7, 17 },
+		["972,541"] = { 19, 9, 5, 11, 19, 11, 2, 12, 5, 12, 0, 13, 3, 13, 19, 13, 1, 14, 5, 14, 1, 15, 5, 15, 2, 16, 6, 16, 3, 17, 7, 17 },
+		["880,499"] = { 19, 10, 5, 12, 0, 13, 3, 13, 19, 13, 1, 14, 5, 14, 0, 15, 3, 15, 19, 15, 4, 16, 7, 16, 4, 17, 7, 17, 4, 18, 8, 18 },
+		["488,601"] = { 19, 8, 19, 9, 4, 10, 20, 10, 1, 11, 19, 11, 0, 12, 2, 12, 20, 12, 1, 13, 3, 13, 3, 14, 2, 15, 4, 15, 3, 16, 5, 16 },
+		["210,455"] = { 19, 10, 3, 12, 19, 12, 1, 13, 3, 13, 20, 13, 2, 14, 20, 14, 1, 15, 3, 15, 3, 16, 2, 17, 4, 17, 4, 18, 6, 18, 8, 18 },
+		["238,455"] = { 19, 10, 3, 12, 20, 12, 2, 13, 20, 13, 2, 14, 20, 14, 1, 15, 1, 16, 3, 16, 1, 17, 4, 17, 6, 17, 4, 18, 6, 18, 8, 18 },
+		["266,455"] = { 18, 9, 18, 10, 3, 11, 0, 12, 2, 12, 0, 13, 2, 13, 20, 13, 2, 14, 1, 15, 3, 15, 2, 16, 4, 16, 2, 17, 4, 17, 6, 17 },
+		["2,561"] = { 19, 10, 4, 11, 0, 12, 2, 12, 20, 12, 1, 13, 4, 13, 0, 14, 3, 14, 1, 15, 4, 15, 2, 16, 5, 16, 3, 17, 6, 17, 8, 17 },
+		["294,455"] = { 3, 12, 20, 12, 2, 13, 4, 13, 1, 14, 4, 14, 0, 15, 3, 15, 1, 16, 4, 16, 1, 17, 4, 17, 7, 17, 3, 18, 6, 18, 8, 18 },
+		["322,455"] = { 3, 12, 0, 13, 3, 13, 20, 13, 2, 14, 20, 14, 2, 15, 5, 15, 2, 16, 5, 16, 1, 17, 4, 17, 7, 17, 2, 18, 5, 18, 8, 18 },
+		["350,455"] = { 19, 11, 4, 12, 1, 13, 4, 13, 0, 14, 3, 14, 0, 15, 2, 15, 1, 16, 3, 16, 1, 17, 4, 17, 6, 17, 3, 18, 6, 18, 8, 18 },
+		["461,455"] = { 19, 10, 5, 12, 20, 12, 4, 13, 0, 14, 2, 14, 20, 14, 2, 15, 4, 15, 2, 16, 1, 17, 3, 17, 2, 18, 5, 18, 3, 19, 6, 19 },
+		["488,455"] = { 19, 10, 5, 12, 2, 13, 20, 13, 2, 14, 4, 14, 1, 15, 4, 15, 1, 16, 4, 16, 2, 17, 4, 17, 2, 18, 5, 18, 3, 19, 6, 19 },
+		["515,455"] = { 19, 10, 20, 12, 4, 13, 0, 14, 3, 14, 0, 15, 3, 15, 0, 16, 2, 16, 5, 16, 2, 17, 5, 17, 3, 18, 5, 18, 3, 19, 6, 19 },
+		["542,455"] = { 19, 10, 20, 12, 4, 13, 1, 14, 4, 14, 0, 15, 3, 15, 6, 15, 3, 16, 6, 16, 3, 17, 6, 17, 3, 18, 6, 18, 3, 19, 6, 19 },
+		["569,455"] = { 19, 10, 20, 12, 4, 13, 0, 14, 3, 14, 0, 15, 3, 15, 0, 16, 2, 16, 5, 16, 2, 17, 5, 17, 3, 18, 5, 18, 3, 19, 6, 19 },
+		["596,455"] = { 19, 10, 5, 12, 2, 13, 20, 13, 2, 14, 20, 14, 1, 15, 4, 15, 2, 16, 5, 16, 2, 17, 5, 17, 3, 18, 6, 18, 3, 19, 6, 19 },
+		["908,499"] = { 2, 4, 1, 5, 4, 5, 1, 6, 4, 6, 1, 7, 3, 7, 1, 8, 3, 8, 2, 9, 0, 10, 3, 10, 3, 11, 4, 12, 21, 14, 20, 16 },
+		["936,499"] = { 2, 4, 1, 5, 4, 5, 1, 6, 4, 6, 2, 7, 0, 8, 3, 8, 1, 9, 0, 10, 2, 10, 2, 11, 3, 12, 21, 12, 21, 14, 20, 16 },
+		["964,499"] = { 2, 4, 1, 5, 4, 5, 1, 6, 4, 6, 2, 7, 0, 8, 3, 8, 1, 9, 0, 10, 2, 10, 2, 11, 3, 12, 21, 12, 21, 14, 20, 16 },
+		["992,499"] = { 2, 4, 1, 5, 4, 5, 1, 6, 4, 6, 2, 7, 0, 8, 3, 8, 1, 9, 0, 10, 2, 10, 2, 11, 3, 12, 21, 12, 21, 14, 20, 16 },
+		["2,520"] = { 2, 4, 1, 5, 4, 5, 1, 6, 4, 6, 2, 7, 0, 8, 3, 8, 1, 9, 0, 10, 2, 10, 2, 11, 3, 12, 21, 12, 21, 14, 20, 16 },
+		["30,520"] = { 2, 4, 1, 5, 4, 5, 1, 6, 4, 6, 2, 7, 0, 8, 3, 8, 1, 9, 0, 10, 2, 10, 2, 11, 3, 12, 21, 12, 21, 14, 20, 16 },
+		["86,520"] = { 18, 9, 3, 11, 7, 11, 20, 11, 3, 12, 6, 12, 0, 13, 4, 13, 19, 13, 2, 14, 6, 14, 2, 15, 6, 15, 3, 16, 2, 17, 6, 17 },
+		["378,455"] = { 19, 11, 6, 12, 0, 13, 3, 13, 7, 13, 1, 14, 5, 14, 0, 15, 3, 15, 7, 15, 4, 16, 7, 16, 4, 17, 7, 17, 4, 18, 8, 18 },
+		["114,520"] = { 18, 8, 3, 10, 7, 10, 20, 10, 3, 11, 6, 11, 0, 12, 4, 12, 19, 12, 2, 13, 6, 13, 2, 14, 6, 14, 3, 15, 2, 16, 6, 16 },
+		["655,561"] = { 15, 4, 15, 5, 15, 6, 18, 6, 17, 7, 17, 8, 3, 10, 6, 10, 4, 11, 1, 12, 5, 12, 2, 13, 5, 13, 3, 14, 3, 15, 4, 16 },
 		["938,307"] = { 13, 3, 15, 4, 13, 5, 12, 6, 16, 6, 12, 7, 16, 7, 13, 8, 13, 9, 12, 10, 13, 11, 3, 15, 6, 16, 5, 17, 3, 18, 4, 19 },
 		["281,276"] = { 3, 1, 12, 2, 11, 3, 6, 4, 0, 5, 23, 5, 18, 6, 11, 7, 6, 8, 29, 8, 25, 9, 23, 10, 27, 11, 22, 13, 21, 15, 24, 17 },
 		["774,244"] = { 11, 1, 19, 2, 6, 4, 4, 5, 3, 6, 23, 6, 21, 7, 19, 8, 17, 9, 14, 10, 9, 11, 5, 12, 5, 13, 15, 14, 3, 16, 15, 18 },
@@ -31567,45 +32107,45 @@ return {
 		["188,171"] = { 10, 6, 12, 7, 14, 8, 14, 9, 16, 10, 13, 12, 14, 13, 16, 14, 17, 15, 12, 17, 13, 18, 15, 19, 17, 20, 18, 21, 14, 23, 16, 24 },
 		["677,171"] = { 11, 6, 12, 8, 13, 10, 12, 12, 12, 14, 11, 16, 16, 17, 15, 19, 14, 21, 13, 23, 17, 24, 14, 26, 13, 28, 13, 30, 17, 31, 14, 33 },
 		["935,171"] = { 6, 0, 5, 2, 13, 22, 12, 23, 17, 23, 17, 24, 15, 25, 13, 26, 15, 27, 14, 28, 19, 28, 18, 29, 16, 30, 14, 31, 13, 32, 18, 32 },
-		["138,409"] = { 16, 9, 16, 10, 14, 11, 13, 12, 12, 13, 18, 13, 15, 14, 14, 15, 13, 16, 18, 16, 15, 17, 13, 18, 18, 18, 16, 19, 13, 20, 18, 20 },
-		["655,361"] = { 17, 10, 17, 11, 16, 12, 16, 13, 14, 14, 19, 14, 16, 15, 15, 16, 14, 17, 19, 17, 16, 18, 14, 19, 19, 19, 17, 20, 14, 21, 19, 21 },
+		["138,410"] = { 16, 9, 16, 10, 14, 11, 13, 12, 12, 13, 18, 13, 15, 14, 14, 15, 13, 16, 18, 16, 15, 17, 13, 18, 18, 18, 16, 19, 13, 20, 18, 20 },
+		["757,361"] = { 17, 10, 17, 11, 16, 12, 16, 13, 14, 14, 19, 14, 16, 15, 15, 16, 14, 17, 19, 17, 16, 18, 14, 19, 19, 19, 17, 20, 14, 21, 19, 21 },
 		["69,361"] = { 16, 11, 17, 12, 16, 13, 15, 14, 13, 15, 18, 15, 15, 16, 14, 17, 13, 18, 18, 18, 15, 19, 13, 20, 18, 20, 16, 21, 13, 22, 18, 22 },
 		["878,307"] = { 12, 13, 12, 14, 16, 14, 15, 15, 13, 16, 18, 16, 15, 17, 14, 18, 13, 19, 18, 19, 15, 20, 13, 21, 18, 21, 16, 22, 13, 23, 18, 23 },
 		["565,307"] = { 16, 13, 16, 14, 15, 15, 14, 16, 18, 16, 16, 17, 14, 18, 13, 19, 18, 19, 17, 20, 15, 21, 13, 22, 17, 22, 15, 23, 13, 24, 18, 24 },
-		["552,409"] = { 5, 9, 5, 10, 4, 11, 3, 12, 7, 12, 5, 13, 3, 14, 2, 15, 7, 15, 6, 16, 4, 17, 2, 18, 6, 18, 4, 19, 2, 20, 7, 20 },
-		["587,600"] = { 5, 5, 5, 6, 4, 7, 3, 8, 7, 8, 5, 9, 3, 10, 2, 11, 7, 11, 6, 12, 4, 13, 2, 14, 6, 14, 4, 15, 2, 16, 7, 16 },
-		["599,600"] = { 5, 5, 5, 6, 4, 7, 3, 8, 7, 8, 5, 9, 3, 10, 2, 11, 7, 11, 6, 12, 4, 13, 2, 14, 6, 14, 4, 15, 2, 16, 7, 16 },
-		["611,600"] = { 5, 5, 5, 6, 4, 7, 3, 8, 7, 8, 5, 9, 3, 10, 2, 11, 7, 11, 6, 12, 4, 13, 2, 14, 6, 14, 4, 15, 2, 16, 7, 16 },
-		["623,600"] = { 5, 5, 5, 6, 4, 7, 3, 8, 7, 8, 5, 9, 3, 10, 2, 11, 7, 11, 6, 12, 4, 13, 2, 14, 6, 14, 4, 15, 2, 16, 7, 16 },
-		["976,498"] = { 19, 10, 4, 12, 7, 12, 1, 13, 5, 13, 20, 13, 3, 14, 6, 14, 1, 15, 4, 15, 1, 16, 4, 16, 2, 17, 6, 17, 3, 18, 7, 18 },
-		["841,540"] = { 19, 10, 6, 11, 19, 11, 2, 12, 6, 12, 20, 12, 3, 13, 6, 13, 20, 13, 2, 14, 6, 14, 2, 15, 6, 15, 4, 16, 2, 17, 6, 17 },
-		["869,540"] = { 10, 10, 6, 11, 20, 11, 3, 12, 7, 12, 1, 13, 5, 13, 10, 13, 1, 14, 5, 14, 1, 15, 5, 15, 1, 16, 5, 16, 3, 17, 7, 17 },
-		["897,540"] = { 11, 10, 6, 11, 0, 12, 4, 12, 9, 12, 3, 13, 7, 13, 13, 13, 3, 14, 8, 14, 2, 15, 7, 15, 1, 16, 5, 16, 3, 17, 7, 17 },
-		["925,540"] = { 11, 10, 5, 11, 10, 11, 2, 12, 7, 12, 11, 12, 4, 13, 8, 13, 2, 14, 6, 14, 2, 15, 6, 15, 2, 16, 6, 16, 3, 17, 7, 17 },
-		["953,540"] = { 11, 9, 5, 10, 9, 10, 1, 11, 6, 11, 11, 11, 3, 12, 8, 12, 1, 13, 6, 13, 10, 13, 5, 14, 1, 15, 6, 15, 2, 16, 7, 16 },
-		["149,580"] = { 34, 4, 27, 5, 21, 6, 53, 6, 47, 7, 33, 8, 26, 9, 20, 10, 52, 10, 44, 11, 30, 12, 23, 13, 54, 13, 47, 14, 42, 15, 32, 16 },
-		["879,600"] = { 34, 3, 27, 4, 58, 4, 52, 5, 45, 6, 31, 7, 23, 8, 55, 8, 19, 10, 50, 10, 43, 11, 28, 12, 19, 13, 51, 13, 44, 14, 33, 15 },
-		["817,600"] = { 34, 3, 26, 4, 56, 4, 49, 5, 35, 6, 26, 7, 56, 7, 44, 8, 24, 10, 21, 11, 51, 11, 35, 12, 24, 13, 55, 13, 47, 14, 39, 15 },
-		["85,580"] = { 37, 6, 46, 6, 33, 7, 42, 7, 29, 8, 38, 8, 26, 9, 35, 9, 44, 9, 32, 10, 42, 10, 30, 11, 39, 11, 29, 12, 39, 12, 30, 13 },
-		["327,476"] = { 34, 7, 21, 8, 30, 8, 39, 8, 27, 9, 36, 9, 23, 10, 32, 10, 41, 10, 29, 11, 38, 11, 26, 12, 36, 12, 26, 13, 35, 13, 26, 14 },
-		["330,580"] = { 26, 7, 15, 8, 24, 8, 33, 8, 21, 9, 30, 9, 16, 10, 25, 10, 13, 11, 22, 11, 31, 11, 19, 12, 28, 12, 18, 13, 27, 13, 18, 14 },
-		["20,580"] = { 21, 7, 25, 7, 19, 8, 23, 8, 27, 8, 21, 9, 25, 9, 17, 10, 21, 10, 26, 10, 19, 11, 24, 11, 19, 12, 23, 12, 20, 13, 24, 13 },
-		["981,540"] = { 19, 9, 3, 11, 6, 11, 20, 11, 3, 12, 6, 12, 20, 12, 3, 13, 18, 13, 1, 14, 4, 14, 19, 14, 4, 15, 2, 16, 5, 16, 5, 17 },
-		["414,637"] = { 25, 2, 16, 3, 64, 3, 50, 4, 22, 5, 5, 6, 57, 6, 42, 7, 10, 8, 63, 8, 43, 9, 14, 10, 52, 10, 26, 11, 63, 11, 43, 12 },
-		["877,619"] = { 25, 3, 16, 4, 64, 4, 50, 5, 22, 6, 5, 7, 57, 7, 42, 8, 10, 9, 63, 9, 43, 10, 14, 11, 52, 11, 26, 12, 63, 12, 43, 13 },
-		["442,619"] = { 25, 4, 16, 5, 64, 5, 50, 6, 22, 7, 5, 8, 57, 8, 42, 9, 10, 10, 63, 10, 43, 11, 14, 12, 52, 12, 26, 13, 63, 13, 43, 14 },
-		["198,476"] = { 44, 6, 2, 8, 27, 9, 26, 10, 19, 11, 61, 11, 20, 12, 5, 13, 21, 13, 10, 14, 24, 14, 15, 15, 57, 15, 18, 16, 62, 16, 38, 18 },
-		["264,476"] = { 44, 6, 24, 9, 22, 10, 13, 11, 24, 11, 9, 12, 21, 12, 2, 13, 19, 13, 59, 13, 19, 14, 10, 15, 21, 15, 11, 16, 41, 16, 16, 17 },
-		["388,476"] = { 38, 8, 8, 11, 16, 12, 11, 13, 15, 13, 1, 14, 15, 14, 0, 15, 14, 15, 19, 15, 16, 16, 43, 16, 14, 17, 19, 17, 13, 18, 18, 18 },
-		["80,432"] = { 52, 10, 15, 13, 31, 13, 14, 14, 18, 14, 14, 15, 18, 15, 13, 16, 16, 16, 13, 17, 17, 17, 12, 18, 16, 18, 20, 18, 15, 19, 19, 19 },
-		["2,560"] = { 19, 10, 6, 11, 19, 11, 2, 12, 6, 12, 20, 12, 3, 13, 6, 13, 1, 14, 4, 14, 12, 14, 3, 15, 12, 15, 4, 16, 2, 17, 6, 17 },
-		["30,560"] = { 10, 10, 6, 11, 20, 11, 3, 12, 7, 12, 1, 13, 5, 13, 0, 14, 4, 14, 13, 14, 4, 15, 13, 15, 4, 16, 11, 16, 3, 17, 7, 17 },
-		["58,560"] = { 11, 10, 6, 11, 0, 12, 4, 12, 9, 12, 3, 13, 7, 13, 2, 14, 6, 14, 14, 14, 4, 15, 12, 15, 4, 16, 8, 16, 3, 17, 7, 17 },
-		["86,560"] = { 11, 10, 5, 11, 10, 11, 2, 12, 7, 12, 11, 12, 4, 13, 8, 13, 2, 14, 6, 14, 2, 15, 6, 15, 2, 16, 6, 16, 3, 17, 7, 17 },
-		["319,600"] = { 11, 8, 5, 9, 9, 9, 1, 10, 6, 10, 11, 10, 3, 11, 8, 11, 1, 12, 6, 12, 10, 12, 5, 13, 1, 14, 6, 14, 2, 15, 7, 15 },
-		["300,619"] = { 4, 6, 9, 6, 4, 7, 9, 7, 1, 8, 6, 8, 10, 8, 2, 9, 7, 9, 0, 10, 4, 10, 9, 10, 2, 11, 7, 11, 3, 12, 8, 12 },
-		["114,560"] = { 4, 7, 9, 7, 6, 8, 11, 8, 3, 9, 8, 9, 0, 10, 5, 10, 10, 10, 2, 11, 8, 11, 0, 12, 5, 12, 10, 12, 7, 13, 9, 14 },
-		["2,519"] = { 4, 7, 9, 7, 5, 8, 11, 8, 4, 9, 9, 9, 0, 10, 5, 10, 11, 10, 3, 11, 8, 11, 0, 12, 5, 12, 11, 12, 7, 13, 9, 14 },
+		["693,410"] = { 5, 9, 5, 10, 4, 11, 3, 12, 7, 12, 5, 13, 3, 14, 2, 15, 7, 15, 6, 16, 4, 17, 2, 18, 6, 18, 4, 19, 2, 20, 7, 20 },
+		["655,601"] = { 5, 5, 5, 6, 4, 7, 3, 8, 7, 8, 5, 9, 3, 10, 2, 11, 7, 11, 6, 12, 4, 13, 2, 14, 6, 14, 4, 15, 2, 16, 7, 16 },
+		["667,601"] = { 5, 5, 5, 6, 4, 7, 3, 8, 7, 8, 5, 9, 3, 10, 2, 11, 7, 11, 6, 12, 4, 13, 2, 14, 6, 14, 4, 15, 2, 16, 7, 16 },
+		["679,601"] = { 5, 5, 5, 6, 4, 7, 3, 8, 7, 8, 5, 9, 3, 10, 2, 11, 7, 11, 6, 12, 4, 13, 2, 14, 6, 14, 4, 15, 2, 16, 7, 16 },
+		["691,601"] = { 5, 5, 5, 6, 4, 7, 3, 8, 7, 8, 5, 9, 3, 10, 2, 11, 7, 11, 6, 12, 4, 13, 2, 14, 6, 14, 4, 15, 2, 16, 7, 16 },
+		["142,520"] = { 19, 10, 4, 12, 7, 12, 1, 13, 5, 13, 20, 13, 3, 14, 6, 14, 1, 15, 4, 15, 1, 16, 4, 16, 2, 17, 6, 17, 3, 18, 7, 18 },
+		["30,561"] = { 19, 10, 6, 11, 19, 11, 2, 12, 6, 12, 20, 12, 3, 13, 6, 13, 20, 13, 2, 14, 6, 14, 2, 15, 6, 15, 4, 16, 2, 17, 6, 17 },
+		["58,561"] = { 10, 10, 6, 11, 20, 11, 3, 12, 7, 12, 1, 13, 5, 13, 10, 13, 1, 14, 5, 14, 1, 15, 5, 15, 1, 16, 5, 16, 3, 17, 7, 17 },
+		["86,561"] = { 11, 10, 6, 11, 0, 12, 4, 12, 9, 12, 3, 13, 7, 13, 13, 13, 3, 14, 8, 14, 2, 15, 7, 15, 1, 16, 5, 16, 3, 17, 7, 17 },
+		["114,561"] = { 11, 10, 5, 11, 10, 11, 2, 12, 7, 12, 11, 12, 4, 13, 8, 13, 2, 14, 6, 14, 2, 15, 6, 15, 2, 16, 6, 16, 3, 17, 7, 17 },
+		["142,561"] = { 11, 9, 5, 10, 9, 10, 1, 11, 6, 11, 11, 11, 3, 12, 8, 12, 1, 13, 6, 13, 10, 13, 5, 14, 1, 15, 6, 15, 2, 16, 7, 16 },
+		["343,581"] = { 34, 4, 27, 5, 21, 6, 53, 6, 47, 7, 33, 8, 26, 9, 20, 10, 52, 10, 44, 11, 30, 12, 23, 13, 54, 13, 47, 14, 42, 15, 32, 16 },
+		["947,601"] = { 34, 3, 27, 4, 58, 4, 52, 5, 45, 6, 31, 7, 23, 8, 55, 8, 19, 10, 50, 10, 43, 11, 28, 12, 19, 13, 51, 13, 44, 14, 33, 15 },
+		["885,601"] = { 34, 3, 26, 4, 56, 4, 49, 5, 35, 6, 26, 7, 56, 7, 44, 8, 24, 10, 21, 11, 51, 11, 35, 12, 24, 13, 55, 13, 47, 14, 39, 15 },
+		["279,581"] = { 37, 6, 46, 6, 33, 7, 42, 7, 29, 8, 38, 8, 26, 9, 35, 9, 44, 9, 32, 10, 42, 10, 30, 11, 39, 11, 29, 12, 39, 12, 30, 13 },
+		["487,477"] = { 34, 7, 21, 8, 30, 8, 39, 8, 27, 9, 36, 9, 23, 10, 32, 10, 41, 10, 29, 11, 38, 11, 26, 12, 36, 12, 26, 13, 35, 13, 26, 14 },
+		["524,581"] = { 26, 7, 15, 8, 24, 8, 33, 8, 21, 9, 30, 9, 16, 10, 25, 10, 13, 11, 22, 11, 31, 11, 19, 12, 28, 12, 18, 13, 27, 13, 18, 14 },
+		["214,581"] = { 21, 7, 25, 7, 19, 8, 23, 8, 27, 8, 21, 9, 25, 9, 17, 10, 21, 10, 26, 10, 19, 11, 24, 11, 19, 12, 23, 12, 20, 13, 24, 13 },
+		["170,561"] = { 19, 9, 3, 11, 6, 11, 20, 11, 3, 12, 6, 12, 20, 12, 3, 13, 18, 13, 1, 14, 4, 14, 19, 14, 4, 15, 2, 16, 5, 16, 5, 17 },
+		["483,638"] = { 25, 2, 16, 3, 64, 3, 50, 4, 22, 5, 5, 6, 57, 6, 42, 7, 10, 8, 63, 8, 43, 9, 14, 10, 52, 10, 26, 11, 63, 11, 43, 12 },
+		["940,620"] = { 25, 3, 16, 4, 64, 4, 50, 5, 22, 6, 5, 7, 57, 7, 42, 8, 10, 9, 63, 9, 43, 10, 14, 11, 52, 11, 26, 12, 63, 12, 43, 13 },
+		["548,620"] = { 25, 4, 16, 5, 64, 5, 50, 6, 22, 7, 5, 8, 57, 8, 42, 9, 10, 10, 63, 10, 43, 11, 14, 12, 52, 12, 26, 13, 63, 13, 43, 14 },
+		["358,477"] = { 44, 6, 2, 8, 27, 9, 26, 10, 19, 11, 61, 11, 20, 12, 5, 13, 21, 13, 10, 14, 24, 14, 15, 15, 57, 15, 18, 16, 62, 16, 38, 18 },
+		["424,477"] = { 44, 6, 24, 9, 22, 10, 13, 11, 24, 11, 9, 12, 21, 12, 2, 13, 19, 13, 59, 13, 19, 14, 10, 15, 21, 15, 11, 16, 41, 16, 16, 17 },
+		["548,477"] = { 38, 8, 8, 11, 16, 12, 11, 13, 15, 13, 1, 14, 15, 14, 0, 15, 14, 15, 19, 15, 16, 16, 43, 16, 14, 17, 19, 17, 13, 18, 18, 18 },
+		["247,433"] = { 52, 10, 15, 13, 31, 13, 14, 14, 18, 14, 14, 15, 18, 15, 13, 16, 16, 16, 13, 17, 17, 17, 12, 18, 16, 18, 20, 18, 15, 19, 19, 19 },
+		["198,561"] = { 19, 10, 6, 11, 19, 11, 2, 12, 6, 12, 20, 12, 3, 13, 6, 13, 1, 14, 4, 14, 12, 14, 3, 15, 12, 15, 4, 16, 2, 17, 6, 17 },
+		["226,561"] = { 10, 10, 6, 11, 20, 11, 3, 12, 7, 12, 1, 13, 5, 13, 0, 14, 4, 14, 13, 14, 4, 15, 13, 15, 4, 16, 11, 16, 3, 17, 7, 17 },
+		["254,561"] = { 11, 10, 6, 11, 0, 12, 4, 12, 9, 12, 3, 13, 7, 13, 2, 14, 6, 14, 14, 14, 4, 15, 12, 15, 4, 16, 8, 16, 3, 17, 7, 17 },
+		["282,561"] = { 11, 10, 5, 11, 10, 11, 2, 12, 7, 12, 11, 12, 4, 13, 8, 13, 2, 14, 6, 14, 2, 15, 6, 15, 2, 16, 6, 16, 3, 17, 7, 17 },
+		["516,601"] = { 11, 8, 5, 9, 9, 9, 1, 10, 6, 10, 11, 10, 3, 11, 8, 11, 1, 12, 6, 12, 10, 12, 5, 13, 1, 14, 6, 14, 2, 15, 7, 15 },
+		["359,620"] = { 4, 6, 9, 6, 4, 7, 9, 7, 1, 8, 6, 8, 10, 8, 2, 9, 7, 9, 0, 10, 4, 10, 9, 10, 2, 11, 7, 11, 3, 12, 8, 12 },
+		["310,561"] = { 4, 7, 9, 7, 6, 8, 11, 8, 3, 9, 8, 9, 0, 10, 5, 10, 10, 10, 2, 11, 8, 11, 0, 12, 5, 12, 10, 12, 7, 13, 9, 14 },
+		["170,520"] = { 4, 7, 9, 7, 5, 8, 11, 8, 4, 9, 9, 9, 0, 10, 5, 10, 11, 10, 3, 11, 8, 11, 0, 12, 5, 12, 11, 12, 7, 13, 9, 14 },
 		["725,123"] = { 11, 1, 13, 3, 9, 5, 17, 6, 6, 8, 9, 9, 12, 10, 14, 11, 15, 12, 15, 13, 15, 14, 17, 15, 1, 17, 2, 19, 4, 22, 3, 27 },
 		["583,123"] = { 12, 0, 14, 1, 15, 2, 14, 3, 16, 4, 11, 6, 14, 7, 16, 8, 15, 9, 15, 10, 15, 11, 16, 12, 17, 13, 19, 14, 17, 16, 2, 30 },
 		["968,68"] = { 28, 2, 32, 4, 27, 6, 36, 8, 31, 12, 36, 15, 41, 18, 45, 21, 49, 24, 39, 28, 40, 31, 39, 34, 50, 36, 46, 39, 38, 42, 48, 44 },
@@ -31613,9 +32153,9 @@ return {
 		["468,123"] = { 37, 3, 38, 16, 47, 19, 47, 29, 44, 33, 38, 34, 51, 34, 44, 35, 36, 36, 49, 36, 41, 37, 33, 38, 45, 38, 37, 39, 50, 39, 44, 40 },
 		["682,123"] = { 29, 14, 40, 18, 24, 31, 29, 32, 37, 32, 28, 33, 36, 33, 24, 34, 33, 34, 21, 35, 29, 35, 38, 35, 26, 36, 35, 36, 26, 37, 34, 37 },
 		["927,123"] = { 34, 15, 42, 17, 17, 31, 20, 31, 16, 32, 19, 32, 23, 32, 18, 33, 21, 33, 24, 33, 20, 34, 23, 34, 18, 35, 21, 35, 18, 36, 21, 36 },
-		["419,361"] = { 45, 2, 17, 14, 3, 15, 18, 15, 1, 16, 4, 16, 19, 16, 1, 17, 5, 17, 20, 17, 3, 18, 18, 18, 3, 19, 2, 20, 5, 20, 5, 21 },
-		["292,519"] = { 17, 7, 17, 8, 15, 9, 18, 9, 16, 10, 19, 10, 5, 11, 2, 12, 17, 12, 2, 13, 0, 14, 3, 14, 2, 15, 2, 16, 4, 16, 4, 17 },
-		["868,560"] = { 13, 3, 13, 4, 14, 4, 13, 5, 14, 5, 13, 6, 14, 6, 16, 6, 13, 7, 15, 7, 16, 7, 13, 8, 14, 8, 12, 9, 13, 9, 13, 10 },
+		["521,361"] = { 45, 2, 17, 14, 3, 15, 18, 15, 1, 16, 4, 16, 19, 16, 1, 17, 5, 17, 20, 17, 3, 18, 18, 18, 3, 19, 2, 20, 5, 20, 5, 21 },
+		["460,520"] = { 17, 7, 17, 8, 15, 9, 18, 9, 16, 10, 19, 10, 5, 11, 2, 12, 17, 12, 2, 13, 0, 14, 3, 14, 2, 15, 2, 16, 4, 16, 4, 17 },
+		["50,581"] = { 13, 3, 13, 4, 14, 4, 13, 5, 14, 5, 13, 6, 14, 6, 16, 6, 13, 7, 15, 7, 16, 7, 13, 8, 14, 8, 12, 9, 13, 9, 13, 10 },
 		["275,307"] = { 9, 6, 5, 8, 6, 9, 7, 10, 9, 11, 10, 12, 11, 13, 5, 15, 7, 16, 8, 17, 9, 18, 10, 19, 12, 20, 6, 22, 7, 23, 9, 24 },
 		["997,276"] = { 9, 6, 5, 8, 6, 9, 7, 10, 9, 11, 10, 12, 11, 13, 5, 15, 7, 16, 8, 17, 9, 18, 10, 19, 12, 20, 6, 22, 7, 23, 9, 24 },
 		["271,123"] = { 39, 2, 47, 4, 46, 7, 48, 10, 37, 16, 33, 24, 33, 28, 26, 30, 50, 31, 59, 32, 69, 33, 68, 34, 57, 35, 51, 36, 38, 38, 50, 39 },
@@ -31626,16 +32166,16 @@ return {
 		["711,210"] = { 21, 5, 33, 8, 94, 10, 90, 12, 24, 14, 78, 15, 85, 16, 90, 17, 92, 18, 91, 19, 77, 20, 56, 21, 32, 22, 12, 23, 104, 23, 82, 24 },
 		["828,210"] = { 24, 5, 86, 8, 106, 10, 104, 12, 36, 14, 89, 15, 96, 16, 100, 17, 95, 18, 87, 19, 71, 20, 43, 21, 25, 22, 5, 23, 95, 23, 73, 24 },
 		["2,244"] = { 23, 5, 92, 8, 22, 11, 107, 12, 37, 14, 84, 15, 89, 16, 85, 17, 76, 18, 50, 19, 35, 20, 17, 21, 2, 22, 100, 22, 83, 23, 71, 24 },
-		["740,409"] = { 86, 4, 33, 7, 22, 9, 63, 10, 84, 11, 80, 12, 49, 13, 27, 14, 107, 14, 80, 15, 38, 16, 4, 17, 83, 17, 38, 18, 111, 18, 79, 19 },
-		["2,432"] = { 30, 12, 25, 13, 60, 13, 32, 14, 21, 15, 33, 15, 21, 16, 33, 16, 14, 17, 30, 17, 1, 18, 24, 18, 53, 18, 10, 19, 26, 19, 58, 19 },
-		["543,432"] = { 18, 11, 5, 12, 20, 12, 4, 13, 20, 13, 3, 14, 20, 14, 3, 15, 19, 15, 4, 16, 3, 17, 7, 17, 4, 18, 26, 18, 3, 19, 27, 19 },
-		["288,409"] = { 19, 9, 4, 11, 19, 11, 2, 12, 6, 12, 1, 13, 5, 13, 1, 14, 1, 15, 5, 15, 4, 16, 3, 17, 7, 17, 18, 18, 18, 19, 18, 20 },
-		["254,454"] = { 19, 10, 6, 11, 1, 12, 7, 12, 24, 12, 5, 13, 23, 13, 3, 14, 25, 14, 20, 15, 1, 16, 19, 16, 2, 17, 8, 17, 7, 18, 7, 19 },
-		["142,560"] = { 21, 9, 21, 10, 5, 11, 20, 11, 3, 12, 19, 12, 2, 13, 6, 13, 18, 13, 1, 14, 5, 14, 2, 15, 6, 15, 4, 16, 2, 17, 6, 17 },
-		["170,560"] = { 18, 9, 5, 10, 20, 10, 4, 11, 19, 11, 3, 12, 10, 12, 0, 13, 5, 13, 17, 13, 4, 14, 16, 14, 4, 15, 4, 16, 10, 16, 10, 17 },
-		["198,560"] = { 18, 9, 5, 10, 19, 10, 2, 11, 6, 11, 0, 12, 4, 12, 19, 12, 2, 13, 6, 13, 2, 14, 15, 14, 3, 15, 13, 15, 5, 16, 10, 17 },
-		["347,600"] = { 8, 8, 8, 9, 4, 10, 7, 10, 0, 11, 4, 11, 7, 11, 1, 12, 5, 12, 20, 12, 2, 13, 6, 13, 2, 14, 5, 14, 4, 15, 4, 16 },
-		["375,600"] = { 7, 7, 18, 8, 18, 9, 5, 10, 19, 10, 2, 11, 6, 11, 0, 12, 3, 12, 17, 12, 1, 13, 5, 13, 1, 14, 5, 14, 4, 15, 4, 16 },
+		["843,410"] = { 86, 4, 33, 7, 22, 9, 63, 10, 84, 11, 80, 12, 49, 13, 27, 14, 107, 14, 80, 15, 38, 16, 4, 17, 83, 17, 38, 18, 111, 18, 79, 19 },
+		["169,433"] = { 30, 12, 25, 13, 60, 13, 32, 14, 21, 15, 33, 15, 21, 16, 33, 16, 14, 17, 30, 17, 1, 18, 24, 18, 53, 18, 10, 19, 26, 19, 58, 19 },
+		["710,433"] = { 18, 11, 5, 12, 20, 12, 4, 13, 20, 13, 3, 14, 20, 14, 3, 15, 19, 15, 4, 16, 3, 17, 7, 17, 4, 18, 26, 18, 3, 19, 27, 19 },
+		["288,410"] = { 19, 9, 4, 11, 19, 11, 2, 12, 6, 12, 1, 13, 5, 13, 1, 14, 1, 15, 5, 15, 4, 16, 3, 17, 7, 17, 18, 18, 18, 19, 18, 20 },
+		["406,455"] = { 19, 10, 6, 11, 1, 12, 7, 12, 24, 12, 5, 13, 23, 13, 3, 14, 25, 14, 20, 15, 1, 16, 19, 16, 2, 17, 8, 17, 7, 18, 7, 19 },
+		["338,561"] = { 21, 9, 21, 10, 5, 11, 20, 11, 3, 12, 19, 12, 2, 13, 6, 13, 18, 13, 1, 14, 5, 14, 2, 15, 6, 15, 4, 16, 2, 17, 6, 17 },
+		["366,561"] = { 18, 9, 5, 10, 20, 10, 4, 11, 19, 11, 3, 12, 10, 12, 0, 13, 5, 13, 17, 13, 4, 14, 16, 14, 4, 15, 4, 16, 10, 16, 10, 17 },
+		["394,561"] = { 18, 9, 5, 10, 19, 10, 2, 11, 6, 11, 0, 12, 4, 12, 19, 12, 2, 13, 6, 13, 2, 14, 15, 14, 3, 15, 13, 15, 5, 16, 10, 17 },
+		["544,601"] = { 8, 8, 8, 9, 4, 10, 7, 10, 0, 11, 4, 11, 7, 11, 1, 12, 5, 12, 20, 12, 2, 13, 6, 13, 2, 14, 5, 14, 4, 15, 4, 16 },
+		["572,601"] = { 7, 7, 18, 8, 18, 9, 5, 10, 19, 10, 2, 11, 6, 11, 0, 12, 3, 12, 17, 12, 1, 13, 5, 13, 1, 14, 5, 14, 4, 15, 4, 16 },
 		["909,307"] = { 2, 1, 5, 2, 3, 3, 0, 4, 21, 4, 5, 5, 3, 6, 5, 7, 8, 14, 6, 15, 5, 16, 5, 17, 7, 18, 3, 20, 25, 20, 24, 22 },
 		["501,307"] = { 4, 1, 1, 3, 1, 4, 2, 5, 4, 6, 4, 10, 4, 12, 20, 13, 26, 14, 24, 15, 8, 16, 3, 17, 3, 18, 6, 19, 23, 20, 22, 22 },
 		["301,307"] = { 4, 1, 0, 3, 1, 4, 1, 5, 3, 6, 4, 10, 3, 12, 24, 13, 27, 14, 30, 15, 29, 16, 27, 17, 27, 18, 3, 20, 6, 21, 22, 22 },
@@ -31644,108 +32184,70 @@ return {
 		["314,276"] = { 5, 1, 2, 3, 3, 4, 4, 5, 22, 6, 3, 10, 3, 12, 25, 13, 24, 15, 30, 16, 23, 19, 23, 21, 4, 23, 5, 24, 7, 25, 8, 27 },
 		["741,244"] = { 5, 1, 24, 2, 25, 3, 0, 5, 3, 6, 4, 8, 3, 11, 7, 12, 28, 13, 24, 15, 26, 17, 20, 20, 20, 22, 1, 24, 5, 25, 8, 27 },
 		["406,210"] = { 4, 1, 0, 3, 0, 4, 0, 5, 2, 6, 6, 9, 27, 11, 6, 13, 28, 14, 25, 16, 28, 18, 25, 21, 1, 24, 5, 25, 2, 27, 3, 29 },
-		["972,454"] = { 1, 14, 3, 14, 0, 15, 1, 15, 3, 15, 4, 15, 0, 16, 2, 16, 3, 16, 5, 16, 1, 17, 2, 17, 4, 17, 5, 17, 2, 18, 4, 18 },
-		["21,476"] = { 1, 14, 3, 14, 0, 15, 1, 15, 3, 15, 4, 15, 0, 16, 2, 16, 3, 16, 5, 16, 1, 17, 2, 17, 4, 17, 5, 17, 2, 18, 4, 18 },
-		["743,361"] = { 4, 1, 10, 1, 5, 2, 10, 2, 14, 2, 5, 3, 9, 3, 12, 3, 3, 4, 6, 4, 11, 4, 4, 5, 14, 5, 2, 7, 5, 7, 5, 8 },
-		["100,361"] = { 4, 1, 14, 1, 8, 2, 11, 2, 5, 3, 9, 3, 12, 3, 4, 4, 9, 4, 15, 4, 14, 5, 2, 7, 3, 8, 5, 9, 2, 13, 3, 14 },
-		["118,361"] = { 4, 1, 14, 1, 8, 2, 14, 2, 5, 3, 10, 3, 14, 3, 5, 4, 10, 4, 4, 5, 2, 6, 4, 7, 4, 8, 3, 11, 3, 12, 3, 13 },
-		["761,361"] = { 4, 1, 14, 1, 8, 2, 14, 2, 5, 3, 9, 3, 14, 3, 4, 4, 10, 4, 15, 4, 2, 6, 3, 7, 3, 8, 4, 9, 4, 10, 3, 12 },
-		["779,361"] = { 4, 1, 10, 1, 8, 2, 11, 2, 4, 3, 9, 3, 12, 3, 3, 4, 9, 4, 14, 4, 5, 5, 2, 7, 5, 7, 5, 8, 4, 11, 2, 13 },
-		["668,409"] = { 4, 1, 10, 1, 5, 2, 10, 2, 4, 3, 8, 3, 11, 3, 15, 3, 5, 4, 10, 4, 15, 4, 14, 5, 3, 7, 3, 8, 4, 9, 2, 10 },
-		["686,409"] = { 4, 1, 10, 1, 5, 2, 10, 2, 3, 3, 6, 3, 10, 3, 14, 3, 3, 4, 6, 4, 11, 4, 4, 5, 2, 6, 3, 7, 3, 8, 5, 9 },
-		["836,619"] = { 8, 1, 14, 1, 9, 2, 12, 2, 15, 2, 9, 3, 12, 3, 15, 3, 18, 3, 9, 4, 14, 4, 9, 5, 8, 6, 7, 7, 7, 8, 9, 8 },
-		["524,600"] = { 8, 1, 14, 1, 9, 2, 12, 2, 15, 2, 9, 3, 12, 3, 15, 3, 18, 3, 9, 4, 14, 4, 9, 5, 8, 6, 7, 7, 7, 8, 9, 8 },
-		["545,600"] = { 8, 1, 14, 1, 9, 2, 12, 2, 15, 2, 9, 3, 12, 3, 15, 3, 18, 3, 9, 4, 14, 4, 9, 5, 8, 6, 7, 7, 7, 8, 9, 8 },
-		["566,600"] = { 8, 1, 14, 1, 9, 2, 12, 2, 15, 2, 9, 3, 12, 3, 15, 3, 18, 3, 9, 4, 14, 4, 9, 5, 8, 6, 7, 7, 7, 8, 9, 8 },
-		["814,619"] = { 8, 1, 14, 1, 9, 2, 14, 2, 18, 2, 9, 3, 13, 3, 16, 3, 7, 4, 10, 4, 15, 4, 8, 5, 18, 5, 6, 7, 9, 7, 9, 8 },
-		["458,600"] = { 8, 1, 14, 1, 9, 2, 14, 2, 18, 2, 9, 3, 13, 3, 16, 3, 7, 4, 10, 4, 15, 4, 8, 5, 18, 5, 6, 7, 9, 7, 9, 8 },
-		["480,600"] = { 8, 1, 14, 1, 9, 2, 14, 2, 18, 2, 9, 3, 13, 3, 16, 3, 7, 4, 10, 4, 15, 4, 8, 5, 18, 5, 6, 7, 9, 7, 9, 8 },
-		["502,600"] = { 8, 1, 14, 1, 9, 2, 14, 2, 18, 2, 9, 3, 13, 3, 16, 3, 7, 4, 10, 4, 15, 4, 8, 5, 18, 5, 6, 7, 9, 7, 9, 8 },
-		["592,409"] = { 6, 1, 12, 1, 7, 2, 10, 2, 13, 2, 7, 3, 10, 3, 13, 3, 16, 3, 7, 4, 12, 4, 7, 5, 6, 6, 5, 7, 5, 8, 7, 8 },
-		["611,409"] = { 6, 1, 12, 1, 7, 2, 10, 2, 13, 2, 7, 3, 10, 3, 13, 3, 16, 3, 7, 4, 12, 4, 7, 5, 6, 6, 5, 7, 5, 8, 7, 8 },
-		["630,409"] = { 6, 1, 12, 1, 7, 2, 10, 2, 13, 2, 7, 3, 10, 3, 13, 3, 16, 3, 7, 4, 12, 4, 7, 5, 6, 6, 5, 7, 5, 8, 7, 8 },
-		["649,409"] = { 6, 1, 12, 1, 7, 2, 10, 2, 13, 2, 7, 3, 10, 3, 13, 3, 16, 3, 7, 4, 12, 4, 7, 5, 6, 6, 5, 7, 5, 8, 7, 8 },
-		["890,560"] = { 7, 1, 13, 1, 8, 2, 13, 2, 17, 2, 8, 3, 12, 3, 15, 3, 6, 4, 9, 4, 14, 4, 7, 5, 17, 5, 5, 7, 8, 7, 8, 8 },
-		["911,560"] = { 7, 1, 13, 1, 8, 2, 13, 2, 17, 2, 8, 3, 12, 3, 15, 3, 6, 4, 9, 4, 14, 4, 7, 5, 17, 5, 5, 7, 8, 7, 8, 8 },
-		["932,560"] = { 7, 1, 13, 1, 8, 2, 13, 2, 17, 2, 8, 3, 12, 3, 15, 3, 6, 4, 9, 4, 14, 4, 7, 5, 17, 5, 5, 7, 8, 7, 8, 8 },
-		["953,560"] = { 7, 1, 13, 1, 8, 2, 13, 2, 17, 2, 8, 3, 12, 3, 15, 3, 6, 4, 9, 4, 14, 4, 7, 5, 17, 5, 5, 7, 8, 7, 8, 8 },
-		["815,361"] = { 2, 1, 8, 1, 3, 2, 8, 2, 12, 2, 3, 3, 7, 3, 10, 3, 1, 4, 4, 4, 9, 4, 2, 5, 12, 5, 0, 7, 3, 7, 3, 8 },
-		["704,409"] = { 4, 1, 10, 1, 5, 2, 10, 2, 14, 2, 5, 3, 9, 3, 12, 3, 3, 4, 6, 4, 11, 4, 4, 5, 14, 5, 2, 7, 5, 7, 5, 8 },
-		["722,409"] = { 4, 1, 10, 1, 5, 2, 10, 2, 14, 2, 5, 3, 9, 3, 12, 3, 3, 4, 6, 4, 11, 4, 4, 5, 14, 5, 2, 7, 5, 7, 5, 8 },
-		["572,409"] = { 6, 1, 12, 1, 7, 2, 12, 2, 16, 2, 7, 3, 11, 3, 14, 3, 5, 4, 8, 4, 13, 4, 6, 5, 16, 5, 4, 7, 7, 7, 7, 8 },
-		["992,454"] = { 6, 1, 12, 1, 7, 2, 12, 2, 16, 2, 7, 3, 11, 3, 14, 3, 5, 4, 8, 4, 13, 4, 6, 5, 16, 5, 4, 7, 7, 7, 7, 8 },
-		["127,637"] = { 8, 1, 14, 1, 9, 2, 14, 2, 18, 2, 9, 3, 13, 3, 16, 3, 7, 4, 10, 4, 15, 4, 8, 5, 18, 5, 6, 7, 9, 7, 9, 8 },
-		["201,653"] = { 9, 1, 15, 1, 10, 2, 15, 2, 19, 2, 10, 3, 14, 3, 17, 3, 8, 4, 11, 4, 16, 4, 9, 5, 19, 5, 7, 7, 10, 7, 10, 8 },
-		["224,653"] = { 9, 1, 15, 1, 10, 2, 15, 2, 8, 3, 11, 3, 15, 3, 19, 3, 8, 4, 11, 4, 16, 4, 9, 5, 7, 6, 8, 7, 8, 8, 11, 8 },
-		["247,653"] = { 10, 1, 8, 2, 17, 2, 10, 3, 20, 3, 11, 4, 3, 5, 12, 5, 4, 6, 13, 6, 4, 7, 13, 7, 4, 8, 14, 8, 4, 9, 14, 9 },
-		["176,653"] = { 13, 1, 12, 2, 6, 3, 18, 3, 11, 4, 22, 4, 14, 5, 5, 6, 17, 6, 8, 7, 20, 7, 10, 8, 1, 9, 13, 9, 3, 10, 15, 10 },
-		["662,244"] = { 16, 4, 24, 8, 10, 12, 9, 14, 29, 15, 15, 17, 21, 18, 22, 19, 23, 20, 13, 22, 22, 23, 24, 24, 26, 25, 28, 26, 31, 27, 16, 29 },
-		["293,210"] = { 15, 3, 13, 6, 14, 9, 22, 11, 18, 13, 7, 15, 18, 16, 15, 17, 17, 18, 7, 20, 22, 21, 29, 22, 27, 23, 27, 24, 22, 25, 37, 26 },
-		["891,171"] = { 16, 1, 26, 4, 19, 8, 16, 10, 15, 12, 8, 14, 32, 15, 33, 17, 1, 19, 8, 20, 22, 21, 7, 22, 6, 23, 2, 25, 3, 26, 39, 27 },
-		["810,276"] = { 16, 1, 18, 1, 25, 4, 18, 10, 9, 14, 32, 16, 0, 19, 23, 19, 23, 20, 42, 20, 23, 21, 36, 22, 4, 24, 4, 25, 4, 26, 40, 26 },
-		["855,276"] = { 17, 0, 17, 1, 16, 2, 24, 4, 17, 10, 17, 11, 10, 15, 23, 19, 24, 19, 24, 20, 42, 20, 7, 22, 5, 24, 6, 24, 6, 25, 40, 27 },
-		["163,307"] = { 11, 0, 18, 3, 11, 9, 18, 19, 0, 24, 33, 26 },
-		["307,653"] = { 0, 0 },
-		["136,361"] = { 4, 1, 10, 1, 5, 2, 10, 2, 14, 2, 5, 3, 9, 3, 12, 3, 3, 4, 6, 4, 11, 4, 4, 5, 14, 5, 2, 7, 5, 7, 5, 8 },
-		["833,361"] = { 4, 1, 10, 1, 5, 2, 10, 2, 14, 2, 5, 3, 9, 3, 12, 3, 3, 4, 6, 4, 11, 4, 4, 5, 14, 5, 2, 7, 5, 7, 5, 8 },
-		["974,560"] = { 6, 1, 12, 1, 7, 2, 12, 2, 16, 2, 7, 3, 11, 3, 14, 3, 5, 4, 8, 4, 13, 4, 6, 5, 16, 5, 4, 7, 7, 7, 7, 8 },
-		["170,637"] = { 6, 1, 12, 1, 7, 2, 12, 2, 16, 2, 7, 3, 11, 3, 14, 3, 5, 4, 8, 4, 13, 4, 6, 5, 16, 5, 4, 7, 7, 7, 7, 8 },
-		["516,637"] = { 6, 1, 12, 1, 7, 2, 12, 2, 16, 2, 7, 3, 11, 3, 14, 3, 5, 4, 8, 4, 13, 4, 6, 5, 16, 5, 4, 7, 7, 7, 7, 8 },
-		["190,637"] = { 6, 1, 12, 1, 7, 2, 12, 2, 16, 2, 7, 3, 11, 3, 14, 3, 5, 4, 8, 4, 13, 4, 6, 5, 16, 5, 4, 7, 7, 7, 7, 8 },
-		["900,276"] = { 32, 2, 38, 4, 31, 6, 19, 8, 30, 9, 22, 11, 38, 12, 31, 14, 42, 15, 26, 17, 10, 19, 39, 20, 34, 22, 32, 24, 18, 26, 19, 27 },
-		["235,276"] = { 29, 1, 27, 3, 32, 4, 34, 5, 36, 6, 33, 7, 31, 8, 24, 9, 22, 10, 38, 11, 17, 15, 17, 17, 43, 20, 37, 22, 36, 24, 30, 27 },
-		["615,244"] = { 27, 1, 25, 3, 38, 5, 22, 6, 21, 7, 31, 8, 21, 10, 21, 12, 12, 15, 12, 16, 21, 16, 12, 18, 11, 20, 44, 20, 43, 21, 33, 28 },
-		["188,276"] = { 25, 1, 37, 4, 19, 7, 20, 10, 11, 14, 11, 15, 17, 15, 12, 16, 18, 16, 11, 17, 21, 17, 37, 18, 11, 19, 9, 20, 39, 20, 12, 22 },
-		["764,276"] = { 24, 1, 29, 8, 16, 12, 17, 13, 13, 14, 17, 14, 11, 15, 16, 15, 19, 15, 12, 16, 18, 16, 37, 16, 9, 18, 9, 19, 12, 19, 12, 21 },
-		["125,307"] = { 15, 11, 16, 12, 10, 13, 14, 13, 17, 13, 10, 14, 14, 14, 17, 14, 20, 14, 11, 15, 17, 15, 35, 15, 9, 17, 9, 18, 11, 18, 11, 19 },
-		["747,476"] = { 22, 2, 40, 3, 7, 6, 34, 7, 4, 9, 10, 10, 14, 11, 11, 12, 1, 13, 33, 13, 22, 14, 12, 15, 3, 16, 35, 16, 28, 17, 22, 18 },
-		["966,519"] = { 12, 1, 8, 2, 8, 3, 8, 4, 39, 4, 39, 6, 7, 8, 6, 12, 24, 13, 9, 14, 3, 15, 21, 15, 2, 16, 22, 16, 8, 17, 26, 17 },
-		["608,361"] = { 14, 1, 14, 2, 10, 3, 17, 3, 11, 4, 9, 5, 8, 6, 40, 7, 39, 11, 44, 12, 2, 15, 2, 17, 8, 20, 35, 20, 21, 21, 36, 21 },
-		["796,336"] = { 12, 1, 8, 2, 14, 2, 8, 3, 14, 3, 19, 3, 10, 4, 18, 4, 6, 6, 8, 7, 9, 8, 43, 14, 1, 16, 19, 21, 7, 22, 32, 22 },
-		["962,336"] = { 7, 1, 13, 1, 11, 2, 14, 2, 7, 3, 12, 3, 15, 3, 6, 4, 12, 4, 17, 4, 8, 5, 5, 7, 8, 7, 8, 8, 17, 21, 30, 22 },
-		["596,307"] = { 11, 3, 12, 4, 7, 5, 12, 5, 17, 5, 8, 6, 12, 6, 15, 6, 7, 7, 12, 7, 17, 7, 8, 8, 6, 9, 7, 10, 6, 11, 8, 12 },
-		["959,307"] = { 13, 0, 3, 2, 8, 3, 8, 4, 1, 6, 11, 7, 0, 8, 12, 8, 7, 9, 12, 9, 17, 9, 9, 10, 17, 10, 17, 11, 6, 13, 7, 14 },
-		["162,210"] = { 9, 1, 7, 3, 8, 4, 7, 5, 4, 6, 1, 7, 9, 7, 6, 8, 0, 10, 7, 12, 11, 19, 13, 20, 12, 21, 8, 22, 8, 23, 6, 26 },
-		["439,210"] = { 5, 2, 7, 3, 8, 4, 0, 6, 1, 7, 2, 8, 3, 9, 3, 10, 10, 10, 4, 12, 13, 19, 15, 20, 13, 21, 9, 22, 9, 23, 7, 26 },
-		["801,244"] = { 6, 1, 6, 2, 1, 3, 9, 3, 4, 4, 12, 4, 8, 5, 3, 6, 3, 7, 7, 11, 15, 17, 19, 18, 15, 19, 11, 20, 10, 21, 8, 24 },
-		["846,244"] = { 0, 4, 3, 5, 8, 6, 6, 7, 2, 8, 9, 8, 6, 9, 4, 10, 4, 11, 11, 16, 8, 18, 7, 19, 15, 19, 12, 20, 17, 21, 6, 24 },
-		["347,276"] = { 7, 1, 10, 2, 4, 4, 11, 4, 7, 5, 3, 6, 11, 6, 11, 7, 3, 9, 2, 11, 8, 17, 7, 18, 15, 18, 10, 19, 18, 20, 7, 23 },
-		["369,276"] = { 7, 0, 2, 2, 1, 3, 10, 3, 8, 4, 6, 5, 4, 6, 2, 7, 10, 7, 9, 8, 4, 10, 17, 16, 7, 18, 18, 18, 18, 19, 8, 22 },
-		["824,244"] = { 3, 1, 6, 2, 7, 3, 6, 4, 4, 5, 2, 6, 0, 7, 11, 7, 8, 8, 7, 9, 8, 10, 5, 12, 9, 18, 13, 19, 14, 20, 8, 23 },
-		["853,68"] = { 52, 16, 47, 24, 21, 30, 33, 32, 23, 34, 83, 35, 50, 37, 14, 39, 24, 40, 20, 41, 111, 41, 82, 42, 44, 43, 3, 44, 89, 44, 63, 45 },
-		["70,123"] = { 60, 23, 62, 28, 24, 30, 20, 32, 39, 33, 39, 34, 40, 35, 15, 36, 8, 37, 7, 38, 4, 39, 112, 39, 96, 40, 65, 41, 44, 42, 45, 43 },
-		["707,171"] = { 18, 14, 66, 15, 72, 16, 72, 17, 96, 18, 61, 21, 42, 23, 16, 25, 65, 26, 125, 27, 108, 28, 80, 29, 6, 30, 2, 31, 88, 31, 55, 32 },
-		["617,307"] = { 111, 4, 17, 7, 57, 8, 64, 9, 98, 9, 63, 11, 49, 13, 41, 14, 16, 16, 47, 18, 75, 19, 1, 20, 81, 20, 40, 21, 44, 22, 69, 23 },
-		["2,386"] = { 113, 1, 68, 3, 70, 4, 69, 5, 65, 6, 72, 6, 66, 7, 64, 8, 42, 10, 16, 11, 65, 12, 47, 15, 82, 16, 1, 18, 1, 20, 71, 20 },
-		["135,386"] = { 16, 2, 64, 4, 74, 4, 69, 5, 63, 6, 68, 6, 72, 6, 64, 7, 69, 7, 75, 7, 62, 9, 64, 10, 64, 11, 112, 14, 0, 19, 53, 20 },
-		["379,386"] = { 64, 1, 70, 1, 64, 2, 69, 2, 74, 2, 65, 3, 69, 3, 72, 3, 63, 4, 66, 4, 71, 4, 64, 5, 62, 6, 63, 7, 63, 8, 65, 9 },
-		["154,361"] = { 4, 1, 10, 1, 5, 2, 10, 2, 14, 2, 5, 3, 9, 3, 12, 3, 3, 4, 6, 4, 11, 4, 4, 5, 14, 5, 2, 7, 5, 7, 5, 8 },
-		["851,361"] = { 4, 1, 10, 1, 5, 2, 10, 2, 4, 3, 8, 3, 11, 3, 15, 3, 5, 4, 10, 4, 15, 4, 14, 5, 3, 7, 3, 8, 5, 9, 6, 18 },
-		["994,560"] = { 8, 1, 4, 2, 10, 2, 4, 3, 9, 3, 14, 3, 5, 4, 11, 4, 5, 5, 2, 7, 3, 8, 3, 13, 3, 14, 3, 15, 5, 16, 7, 17 },
-		["230,637"] = { 9, 1, 6, 2, 15, 2, 9, 3, 15, 3, 7, 4, 16, 4, 4, 6, 6, 7, 4, 9, 3, 10, 8, 10, 4, 11, 9, 11, 8, 12, 7, 13 },
-		["536,637"] = { 9, 1, 9, 2, 5, 3, 12, 3, 5, 4, 15, 4, 4, 6, 7, 7, 4, 8, 0, 9, 6, 9, 1, 10, 6, 10, 1, 11, 10, 11, 8, 12 },
-		["210,637"] = { 11, 1, 12, 2, 11, 3, 6, 4, 17, 4, 4, 7, 1, 8, 8, 8, 4, 9, 11, 9, 5, 10, 0, 11, 7, 11, 1, 12, 12, 12, 9, 13 },
-		["371,210"] = { 25, 4, 29, 7, 25, 9, 15, 10, 10, 11, 27, 11, 12, 12, 11, 13, 25, 14, 25, 15, 26, 16, 30, 17, 29, 19, 27, 21, 29, 24, 27, 29 },
-		["410,171"] = { 27, 2, 28, 8, 16, 10, 31, 10, 18, 11, 32, 11, 18, 12, 30, 12, 21, 13, 28, 14, 12, 16, 28, 20, 28, 22, 33, 23, 26, 25, 27, 32 },
-		["281,171"] = { 27, 1, 26, 9, 11, 10, 26, 10, 12, 11, 18, 11, 11, 12, 17, 12, 27, 12, 17, 13, 10, 15, 12, 16, 30, 22, 29, 24, 25, 26, 35, 27 },
-		["319,171"] = { 26, 7, 30, 8, 29, 9, 18, 10, 13, 11, 18, 11, 13, 12, 18, 12, 10, 13, 17, 13, 9, 15, 10, 16, 11, 17, 24, 25, 25, 26, 35, 27 },
-		["104,409"] = { 29, 1, 11, 3, 18, 3, 13, 4, 17, 4, 11, 5, 15, 5, 18, 5, 21, 5, 12, 6, 18, 6, 9, 8, 9, 9, 12, 9, 12, 10, 24, 19 },
-		["353,619"] = { 10, 1, 16, 1, 11, 2, 14, 2, 17, 2, 11, 3, 14, 3, 17, 3, 20, 3, 11, 4, 16, 4, 11, 5, 10, 6, 9, 7, 9, 8, 11, 8 },
-		["791,619"] = { 8, 1, 14, 1, 9, 2, 12, 2, 15, 2, 9, 3, 12, 3, 15, 3, 18, 3, 9, 4, 14, 4, 9, 5, 8, 6, 7, 7, 7, 8, 9, 8 },
-		["149,637"] = { 5, 1, 11, 1, 6, 2, 11, 2, 15, 2, 6, 3, 10, 3, 13, 3, 4, 4, 7, 4, 12, 4, 5, 5, 15, 5, 3, 7, 6, 7, 6, 8 },
-		["2,580"] = { 4, 1, 10, 1, 5, 2, 10, 2, 14, 2, 5, 3, 9, 3, 12, 3, 3, 4, 6, 4, 11, 4, 4, 5, 14, 5, 2, 7, 5, 7, 5, 8 },
-		["403,600"] = { 19, 1, 16, 2, 13, 3, 19, 3, 13, 4, 21, 4, 14, 6, 13, 8, 10, 10, 5, 13, 12, 13, 22, 14, 16, 15, 0, 16, 17, 16, 23, 16 },
-		["178,600"] = { 16, 1, 12, 2, 17, 2, 13, 3, 18, 3, 12, 4, 21, 4, 11, 6, 10, 8, 4, 10, 1, 13, 22, 13, 10, 15, 3, 16, 11, 16, 16, 16 },
-		["32,600"] = { 18, 1, 14, 2, 19, 2, 15, 3, 20, 3, 13, 4, 23, 4, 13, 6, 14, 7, 14, 9, 21, 13, 2, 14, 3, 15, 1, 16, 10, 16, 22, 16 },
-		["431,600"] = { 14, 1, 14, 2, 18, 2, 13, 3, 18, 3, 21, 3, 14, 4, 20, 4, 12, 6, 12, 7, 13, 8, 15, 9, 6, 13, 17, 13, 0, 16, 22, 16 },
-		["635,600"] = { 28, 3, 50, 6, 123, 6, 17, 7, 89, 7, 162, 7, 55, 8, 127, 8, 20, 9, 92, 9, 165, 9, 58, 10, 130, 10, 24, 11, 97, 11, 169, 11 },
-		["2,653"] = { 15, 1, 130, 1, 154, 1, 46, 2, 132, 2, 152, 2, 49, 3, 145, 3, 149, 4, 74, 6, 168, 6, 74, 7, 101, 7, 171, 7, 100, 8, 75, 9 },
-		["555,637"] = { 54, 1, 154, 1, 52, 2, 152, 2, 16, 3, 51, 3, 132, 3, 9, 4, 131, 4, 76, 7, 0, 8, 85, 8, 33, 9, 85, 9, 172, 9, 170, 10 },
-		["249,637"] = { 147, 0, 146, 1, 31, 2, 45, 2, 146, 2, 1, 3, 32, 3, 1, 4, 124, 5, 93, 6, 94, 7, 23, 10, 66, 10, 162, 10, 76, 11, 162, 11 },
-		["730,637"] = { 145, 0, 146, 0, 146, 1, 31, 2, 45, 2, 0, 3, 124, 5, 93, 6, 65, 10, 75, 11, 161, 11 },
-		["310,653"] = { 0, 0 },
-		["869,361"] = { 6, 1, 6, 2, 4, 3, 11, 3, 6, 4, 2, 5, 8, 5, 2, 6, 8, 6, 2, 7, 8, 7, 3, 8, 9, 8, 4, 9, 11, 9, 7, 10 },
-		["886,361"] = { 8, 1, 8, 2, 6, 3, 13, 3, 8, 4, 4, 5, 10, 5, 4, 6, 10, 6, 4, 7, 10, 7, 5, 8, 11, 8, 6, 9, 13, 9, 9, 10 },
+		["122,477"] = { 1, 14, 3, 14, 0, 15, 1, 15, 3, 15, 4, 15, 0, 16, 2, 16, 3, 16, 5, 16, 1, 17, 2, 17, 4, 17, 5, 17, 2, 18, 4, 18 },
+		["181,477"] = { 1, 14, 3, 14, 0, 15, 1, 15, 3, 15, 4, 15, 0, 16, 2, 16, 3, 16, 5, 16, 1, 17, 2, 17, 4, 17, 5, 17, 2, 18, 4, 18 },
+		["884,361"] = { 2, 13, 1, 14, 2, 14, 3, 14, 0, 15, 1, 15, 1, 16 },
+		["974,361"] = { 0, 13, 2, 13, 0, 14, 1, 14, 2, 14, 0, 15, 0, 16 },
+		["184,361"] = { 2, 13, 1, 14, 2, 14, 3, 14, 0, 15, 1, 15, 1, 16 },
+		["202,361"] = { 1, 13, 3, 13, 1, 14, 2, 14, 3, 14, 1, 15, 1, 16 },
+		["902,361"] = { 2, 13, 1, 14, 2, 14, 3, 14, 0, 15, 1, 15, 1, 16 },
+		["920,361"] = { 1, 12, 3, 12, 1, 13, 2, 13, 3, 13, 1, 14, 1, 15 },
+		["753,410"] = { 2, 13, 1, 14, 2, 14, 3, 14, 0, 15, 1, 15, 1, 16 },
+		["991,361"] = { 0, 13, 2, 13, 0, 14, 1, 14, 2, 14, 0, 15, 0, 16 },
+		["484,620"] = { 7, 10, 6, 11, 7, 11, 8, 11, 5, 12, 6, 12, 6, 13 },
+		["624,410"] = { 6, 9, 8, 9, 6, 10, 7, 10, 8, 10, 6, 11, 6, 12 },
+		["647,410"] = { 7, 9, 6, 10, 7, 10, 8, 10, 5, 11, 6, 11, 6, 12 },
+		["670,410"] = { 6, 9, 8, 9, 6, 10, 7, 10, 8, 10, 6, 11, 6, 12 },
+		["437,620"] = { 6, 10, 5, 11, 6, 11, 7, 11, 4, 12, 5, 12, 5, 13 },
+		["552,410"] = { 5, 9, 7, 9, 5, 10, 6, 10, 7, 10, 5, 11, 5, 12 },
+		["576,410"] = { 6, 9, 5, 10, 6, 10, 7, 10, 4, 11, 5, 11, 5, 12 },
+		["600,410"] = { 5, 9, 7, 9, 5, 10, 6, 10, 7, 10, 5, 11, 5, 12 },
+		["100,361"] = { 4, 14, 3, 15, 4, 15, 5, 15, 2, 16, 3, 16, 3, 17 },
+		["121,361"] = { 3, 14, 5, 14, 3, 15, 4, 15, 5, 15, 3, 16, 3, 17 },
+		["142,361"] = { 4, 14, 3, 15, 4, 15, 5, 15, 2, 16, 3, 16, 3, 17 },
+		["163,361"] = { 3, 14, 5, 14, 3, 15, 4, 15, 5, 15, 3, 16, 3, 17 },
+		["94,581"] = { 3, 8, 2, 9, 3, 9, 4, 9, 1, 10, 2, 10, 2, 11 },
+		["115,581"] = { 2, 8, 4, 8, 2, 9, 3, 9, 4, 9, 2, 10, 2, 11 },
+		["136,581"] = { 3, 8, 2, 9, 3, 9, 4, 9, 1, 10, 2, 10, 2, 11 },
+		["157,581"] = { 2, 8, 4, 8, 2, 9, 3, 9, 4, 9, 2, 10, 2, 11 },
+		["789,410"] = { 2, 13, 4, 13, 2, 14, 3, 14, 4, 14, 2, 15, 2, 16 },
+		["938,361"] = { 2, 13, 1, 14, 2, 14, 3, 14, 0, 15, 1, 15, 1, 16 },
+		["807,410"] = { 1, 12, 3, 12, 1, 13, 2, 13, 3, 13, 1, 14, 1, 15 },
+		["825,410"] = { 2, 13, 1, 14, 2, 14, 3, 14, 0, 15, 1, 15, 1, 16 },
+		["713,410"] = { 2, 14, 4, 14, 2, 15, 3, 15, 4, 15, 2, 16, 2, 17 },
+		["733,410"] = { 3, 14, 2, 15, 3, 15, 4, 15, 1, 16, 2, 16, 2, 17 },
+		["142,477"] = { 2, 14, 4, 14, 2, 15, 3, 15, 4, 15, 2, 16, 2, 17 },
+		["194,638"] = { 2, 7, 1, 8, 2, 8, 3, 8, 0, 9, 1, 9, 1, 10 },
+		["243,654"] = { 1, 7, 3, 7, 1, 8, 2, 8, 3, 8, 1, 9, 1, 10 },
+		["266,654"] = { 2, 7, 1, 8, 2, 8, 3, 8, 0, 9, 1, 9, 1, 10 },
+		["220,361"] = { 2, 13, 1, 14, 2, 14, 3, 14, 0, 15, 1, 15, 1, 16 },
+		["865,361"] = { 0, 11, 2, 11, 0, 12, 1, 12, 2, 12, 0, 13, 0, 14 },
+		["72,581"] = { 2, 8, 1, 9, 2, 9, 3, 9, 0, 10, 1, 10, 1, 11 },
+		["216,638"] = { 0, 5, 2, 5, 0, 6, 1, 6, 2, 6, 0, 7, 0, 8 },
+		["585,638"] = { 2, 4, 1, 5, 2, 5, 3, 5, 0, 6, 1, 6, 1, 7 },
+		["237,638"] = { 0, 4, 2, 4, 0, 5, 1, 5, 2, 5, 0, 6, 0, 7 },
+		["143,541"] = { 1, 8, 3, 8, 1, 9, 2, 9, 3, 9, 1, 10, 1, 11 },
+		["710,361"] = { 5, 11, 4, 12, 5, 12, 6, 12, 3, 13, 4, 13, 4, 14 },
+		["796,336"] = { 5, 13, 7, 13, 5, 14, 6, 14, 7, 14, 5, 15, 5, 16 },
+		["962,336"] = { 5, 13, 4, 14, 5, 14, 6, 14, 3, 15, 4, 15, 4, 16 },
+		["596,307"] = { 4, 14, 6, 14, 4, 15, 5, 15, 6, 15, 4, 16, 4, 17 },
+		["959,307"] = { 5, 6, 4, 7, 5, 7, 6, 7, 3, 8, 4, 8, 4, 9 },
+		["70,123"] = { 56, 39, 55, 40, 56, 40, 57, 40, 54, 41, 55, 41, 55, 42 },
+		["707,171"] = { 59, 29, 61, 29, 59, 30, 60, 30, 61, 30, 59, 31, 59, 32 },
+		["617,307"] = { 61, 20, 60, 21, 61, 21, 62, 21, 59, 22, 60, 22, 60, 23 },
+		["36,386"] = { 61, 17, 63, 17, 61, 18, 62, 18, 63, 18, 61, 19, 61, 20 },
+		["169,386"] = { 62, 17, 61, 18, 62, 18, 63, 18, 60, 19, 61, 19, 61, 20 },
+		["413,386"] = { 61, 15, 63, 15, 61, 16, 62, 16, 63, 16, 61, 17, 61, 18 },
+		["238,361"] = { 3, 14, 2, 15, 3, 15, 4, 15, 1, 16, 2, 16, 2, 17 },
+		["956,361"] = { 3, 15, 5, 15, 3, 16, 4, 16, 5, 16, 3, 17, 3, 18 },
+		["258,638"] = { 14, 11, 15, 11, 12, 12, 13, 12, 13, 13 },
+		["196,581"] = { 0, 12, 2, 12, 0, 13, 1, 13, 2, 13, 0, 14, 0, 15 },
+		["845,361"] = { 2, 11, 1, 12, 2, 12, 3, 12, 0, 13, 1, 13, 1, 14 },
+		["256,361"] = { 1, 13, 3, 13, 1, 14, 2, 14, 3, 14, 1, 15, 1, 16 },
+		["600,601"] = { 10, 9, 9, 10, 10, 10, 11, 10, 8, 11, 9, 11, 9, 12 },
+		["375,601"] = { 6, 9, 8, 9, 6, 10, 7, 10, 8, 10, 6, 11, 6, 12 },
+		["229,601"] = { 9, 9, 8, 10, 9, 10, 10, 10, 7, 11, 8, 11, 8, 12 },
+		["628,601"] = { 9, 9, 11, 9, 9, 10, 10, 10, 11, 10, 9, 11, 9, 12 },
 	},
 	point = {
 		{ id = "gold", name = "금빛", page = "dye_p_gold.png" },
@@ -44414,6 +44916,28 @@ return {
 		[" · 같은 몫 %d%%(%d번)%s"] = " · same gap {1}% of {2}{3}",
 		[" · %d프레임"] = " · {1} fps",
 		["같은 주기 %d%% · %d번%s"] = "same gap {1}% of {2}{3}",
+		["파공권"] = "Voidbreaker Fist",
+		["허공에 불주먹을 내질러 화면에 주먹 자국을 박는다. 금이 번지며 화면이 깨지고, 맵의 모든 적이 그 순간 한꺼번에 맞는다. 다시 쓰기 #초."] = "Punches the air with a fist of fire and stamps a fist print on the screen. Cracks spread, the screen shatters, and every enemy on the map is hit at that moment. Cooldown # s.",
+		["앞의 한 자리를 큰 불주먹으로 다다다다 아홉 번 두들기고, 두 주먹을 위에서 내리꽂아 터뜨린다. 터진 자리는 #초 동안 불탄다. 다시 쓰기 #초."] = "Hammers one spot ahead nine times with huge fists of fire, then slams both fists down for an explosion. The ground burns for # s. Cooldown # s.",
+		["누를 때마다 좌우 주먹이 번갈아 나가고 주먹 끝에서 불의 용이 튀어나온다. 셋째 타에 용이 물며 크게 터진다."] = "Each press throws the other fist and a fire dragon bursts from it. On the third hit the dragon bites and explodes.",
+		["살라맨더 용권 — 용 머리가 주먹에서 돌진한다(다섯째 판)"] = "Salamander Dragon Fist — dragon charge",
+		["살라맨더 화염 강타 — 땅을 휘감는 바다뱀"] = "Salamander Flame Slam — coiling dragon",
+		["살라맨더 화염 강타(강화판) — 큰 바다뱀"] = "Salamander Flame Slam (empowered) — big dragon",
+		["살라맨더 작열권 — 맞는 자리에서 튀어나와 무는 용 머리"] = "Salamander Scorch Fist — biting dragon head",
+		["살라맨더 작열권(강화판) — 큰 용 머리"] = "Salamander Scorch Fist (empowered) — big dragon head",
+		["살라맨더 난타 마무리 — 용의 발톱"] = "Salamander Barrage finisher — dragon claws",
+		["살라맨더 난타 마무리(강화판) — 큰 용의 발톱"] = "Salamander Barrage finisher (empowered) — big dragon claws",
+		["살라맨더 화산권 — 불주먹 연타"] = "Salamander Volcano Fist — fire fist barrage",
+		["살라맨더 파공권 — 화면의 주먹 자국"] = "Salamander Voidbreaker Fist — fist print",
+		["살라맨더 염왕권 # · #타 — 물지 않는 용 머리"] = "Salamander Flame King Fist hits # · # — roaring dragon head",
+		["살라맨더 염왕권 # · #타 — 물지 않는 작은 용 머리"] = "Salamander Flame King Fist hits # · # — small roaring dragon head",
+		["살라맨더 염왕권 #타 — 큰 용 머리의 느린 물기"] = "Salamander Flame King Fist hit # — big dragon bite",
+		["살라맨더 염왕권 #타 — 가운데 용 머리의 느린 물기"] = "Salamander Flame King Fist hit # — dragon bite",
+		["살라맨더 불덩이 던지기 — 작은 용 머리"] = "Salamander chain — small dragon head",
+		["살라맨더 불덩이 던지기 — 작은 용 머리(gold)"] = "Salamander chain — small dragon head (gold)",
+		["살라맨더 불덩이 던지기 — 작은 용 머리(lava)"] = "Salamander chain — small dragon head (lava)",
+		["살라맨더 불덩이 던지기 — 작은 용 머리(frost)"] = "Salamander chain — small dragon head (frost)",
+		["살라맨더 불덩이 던지기 — 작은 용 머리(shadow)"] = "Salamander chain — small dragon head (shadow)",
 	},
 }
 
@@ -50028,8 +50552,8 @@ return {
 
 end
 MODULES['ReplicatedStorage/shared/lune/data/salaHeads.generated'] = function(script, game, require, task, os, typeof, Vector2, Random, Color3, UDim2, Enum, Instance, warn, print, workspace, tick)
--- 살라맨더의 머리 자리(tools/build_lune_sala_look.py가 쓴다 — 고치지 말 것): HEADS[동작][장(0부터)] = [가면 왼쪽 위의 x, y] — 발밑 기준점에서(오른쪽을 볼 때)
-return { idle = { { -1, -18 }, { -1, -19 }, { -1, -19 }, { -1, -18 }, { -1, -18 }, { -1, -17 }, { -1, -17 }, { -1, -18 } }, run = { { 0, -11 }, { 0, -13 }, { 0, -14 }, { 0, -13 }, { 0, -11 }, { 0, -13 }, { 0, -14 }, { 0, -13 } }, jump = { { 0, -17 }, { 0, -17 }, { 0, -17 }, { 0, -17 } }, fall = { { 0, -14 }, { 0, -14 }, { 0, -14 }, { 0, -14 } }, hurt = { { -3, -18 }, { -3, -18 }, { -1, -18 } }, death = { { -1, -18 }, { -1, -17 }, { -1, -17 }, { 0, -17 }, { 0, -17 }, { 0, -16 }, { 2, -10 }, { 3, -7 }, { 3, -6 }, { 3, -7 }, { 3, -7 }, { 3, -7 }, { 3, -7 }, { 3, -7 }, { 3, -7 }, { 3, -7 }, { 3, -7 }, { 3, -7 }, { 3, -7 }, { 3, -7 }, { 3, -7 }, { 3, -7 }, { 3, -7 } }, punch = { { -1, -19 }, { -1, -18 }, { -1, -14 }, { -1, -10 }, { -1, -9 }, { -1, -10 }, { 0, -11 }, { 0, -12 }, { 0, -13 }, { 0, -12 }, { 0, -12 }, { 0, -12 }, { 0, -12 }, { -1, -14 }, { -1, -18 }, { -1, -19 }, { -1, -19 } }, slam = { { -1, -19 }, { -1, -18 }, { -1, -14 }, { -1, -10 }, { -1, -9 }, { -1, -10 }, { -1, -10 }, { -1, -10 }, { -1, -10 }, { -1, -10 }, { -1, -10 }, { -1, -14 }, { -1, -15 }, { -1, -14 }, { -1, -14 }, { -1, -14 }, { -1, -14 }, { -1, -17 }, { -1, -19 } }, wave = { { -1, -19 }, { -1, -18 }, { -1, -14 }, { -1, -10 }, { -1, -9 }, { -1, -10 }, { -1, -10 }, { -1, -10 }, { 0, -11 }, { 0, -12 }, { 0, -12 }, { 0, -12 }, { 0, -12 }, { 0, -11 }, { -1, -10 }, { -1, -14 }, { -1, -18 }, { -1, -19 } }, dash = { { 0, -13 }, { 0, -13 }, { 0, -13 }, { 0, -13 } }, climb = { { -3, -17 }, { -3, -17 }, { -3, -17 }, { -3, -17 } } }
+-- 살라맨더의 머리 자리(공방 tools/build_lune_sala_body.py --apply가 js/lune/kits/salamanderHeads.js에 쓰고 · 그것을 그대로 옮긴 것 — 고치지 말 것): HEADS[동작][장(0부터)] = [가면 왼쪽 위의 x, y] — 발밑 기준점에서(오른쪽을 볼 때)
+return { idle = { { -2, -18 }, { -2, -18 }, { -2, -19 }, { -2, -19 }, { -2, -18 }, { -2, -18 }, { -2, -17 }, { -2, -18 } }, run = { { 1, -12 }, { 1, -17 }, { 1, -18 }, { 1, -17 }, { 2, -12 }, { 2, -17 }, { 2, -18 }, { 2, -17 } }, jump = { { 1, -19 }, { 1, -19 }, { 1, -19 }, { 1, -19 } }, fall = { { 0, -14 }, { 0, -14 }, { 0, -14 }, { 0, -14 } }, hurt = { { -4, -17 }, { -4, -17 }, { -2, -18 } }, death = { { -1, -18 }, { -1, -17 }, { -1, -17 }, { 0, -17 }, { 0, -17 }, { 0, -16 }, { 2, -10 }, { 3, -7 }, { 3, -6 }, { 3, -7 }, { 3, -7 }, { 3, -7 }, { 3, -7 }, { 3, -7 }, { 3, -7 }, { 3, -7 }, { 3, -7 }, { 3, -7 }, { 3, -7 }, { 3, -7 }, { 3, -7 }, { 3, -7 }, { 3, -7 } }, punch = { { -1, -19 }, { -1, -18 }, { -1, -14 }, { -1, -10 }, { -1, -9 }, { -1, -10 }, { 0, -11 }, { 0, -12 }, { 0, -13 }, { 0, -12 }, { 0, -12 }, { 0, -12 }, { 0, -12 }, { -1, -14 }, { -1, -18 }, { -1, -19 }, { -1, -19 } }, slam = { { -1, -19 }, { -1, -18 }, { -1, -14 }, { -1, -10 }, { -1, -9 }, { -1, -10 }, { -1, -10 }, { -1, -10 }, { -1, -10 }, { -1, -10 }, { -1, -10 }, { -1, -14 }, { -1, -15 }, { -1, -14 }, { -1, -14 }, { -1, -14 }, { -1, -14 }, { -1, -17 }, { -1, -19 } }, wave = { { -1, -19 }, { -1, -18 }, { -1, -14 }, { -1, -10 }, { -1, -9 }, { -1, -10 }, { -1, -10 }, { -1, -10 }, { 0, -11 }, { 0, -12 }, { 0, -12 }, { 0, -12 }, { 0, -12 }, { 0, -11 }, { -1, -10 }, { -1, -14 }, { -1, -18 }, { -1, -19 } }, dash = { { 0, -13 }, { 0, -13 }, { 0, -13 }, { 0, -13 } }, climb = { { -3, -17 }, { -3, -17 }, { -3, -17 }, { -3, -17 } } }
 
 end
 MODULES['ReplicatedStorage/shared/lune/data/scenes.generated'] = function(script, game, require, task, os, typeof, Vector2, Random, Color3, UDim2, Enum, Instance, warn, print, workspace, tick)
@@ -94285,12 +94809,15 @@ MODULES['ReplicatedStorage/shared/lune/kits/salamander'] = function(script, game
 --  열기의 수치(오르는 양 · 식는 빠르기 · 달아오름의 기준)는 설계 자료(COMBAT.kit.salamander.core — design/combat.js의 KIT1)를 쓴다.
 --  옮기며 바뀐 것: end → finish · until → till · { ...flame, … } → flameWith · 함수 선언의 끌어올림 → 아래 도우미의 이름을 먼저(tongue · pillar).
 --  화염 광선의 광선(시트의 그림 waveproj)은 sprite를 단 날아가는 것 — 화면은 cast.luau의 g.shot이 그 그림을 띄운다(2026-11-04 4차로 옮기며: 그 전 1차일 때는 COMBAT.skills의 shots가 그렸다).
+--  리마스터 1단계(2026-11-30 사용자 "이제 게임에옮기자" — 공방 kits/salamander.js의 11-29 ~ 11-30 판 가운데 「모습」만): 직업 색 분홍 → 불색(fire) · 그리는 크기 0.9(size) ·
+--   기술의 그림(용 머리 · 바다뱀 · 발톱 · 불주먹 연타 · 화면의 주먹 자국 — 공방 pixelfx 그림 pfx_sl_* → g.play) · 화산권 = 불주먹 연타 · 화룡 승천 → 파공권 ·
+--   열기 막대 → 연환 칸 다섯(열기 20마다 한 칸) + 몸을 감는 불의 용(coil). 열기가 오르고 식는 규칙 · 강화판은 그대로다(연환의 규칙 CHAIN · 잇기 · 용권은 2단계 — 서버와 함께)
 local Fx = require(script.Parent.Parent.fx)
 local Common = require(script.Parent.common)
 local Origin = require(script.Parent.origin) -- 각성기의 뼈대(2026-11-14)
 local COMBAT = require(script.Parent.Parent.data["combat.generated"])
 local poly, disc, starPts, drawFist, drawBird = Fx.poly, Fx.disc, Fx.starPts, Fx.drawFist, Fx.drawBird
-local line = Fx.line -- 화룡 승천의 뿔(2026-10-24)
+local line = Fx.line -- 난타의 발톱 자국 · 파공권의 금(2026-11-30 — 그 전: 화룡 승천의 뿔 2026-10-24)
 local dash, buff, flame = Common.dash, Common.buff, Common.flame
 local floor, sin, cos, min, max, abs, sqrt = math.floor, math.sin, math.cos, math.min, math.max, math.abs, math.sqrt
 local function R(v: number): number
@@ -94320,6 +94847,13 @@ end
 -- 가득 찼는가(사냥기 · 보스기가 강화판으로 나간다 — 폭주 동안은 늘 가득)
 local function full(g): boolean
 	return g.s.heat >= HEAT.max or g.has("sl_overheat")
+end
+-- 그리는 크기(2026-11-30 사용자 "샐래맨더 캐릭터크기가 좀 커 좀줄이자" · "같은디자인, 같은비율로 줄여야지 지금처럼 새로그리는게아니라"): 그림은 그대로 두고 0.9배로 그린다
+--  (client/lune/cast.luau의 Cast:look이 묶음의 size를 곱한다 — 불꽃 갓 · 몸을 감는 불띠도 같은 배)
+local SIZE = 0.9
+-- 연환의 단(0 ~ 5): 열기 20마다 한 단 — 1단계에서는 지금의 열기를 다섯 칸으로 보여 주기만 한다(공방의 CHAIN.step)
+local function steps(g): number
+	return min(5, floor((g.s.heat or 0) / 20))
 end
 -- 별 모양 섬광(강화판의 큰 타 — 흰 심이 잦아들며 분홍으로)
 local function flash(g, x: number, y: number, r: number, life: number?)
@@ -94366,15 +94900,53 @@ local function ember(g, x: number, y: number, t, hop: boolean?, side: number?, o
 	})
 end
 
-local function fist(g, dmg: number) -- 앞으로 날아가는 각진 주먹 모양 불길(강화판: 1.5배 · 꼬리 불티)
+-- 주먹을 내지르는 순간 손앞에 휘는 초승달 자국(0.09초 — 빠르기를 보여 준다 · 2026-11-29 리마스터): 밝은 테 + 흰 안쪽
+local function smear(g, x: number, y: number, dir: number, r: number?)
+	local tone, r0 = g.tone, r or 10
+	g.fx.add(0.09, function(ctx, k)
+		local rr, th = r0 * (0.8 + 0.4 * k), max(1, R(3 * (1 - k)))
+		local out, inn = {}, {}
+		for i = 0, 8 do
+			local a = (-70 + i * 17.5) * 0.01745
+			table.insert(out, { x + dir * cos(a) * rr, y + sin(a) * rr })
+			table.insert(inn, 1, { x + dir * cos(a) * (rr - th - 1), y + sin(a) * (rr - th - 1) * 0.8 })
+		end
+		for _, q in inn do
+			table.insert(out, q)
+		end
+		poly(ctx, out, if k < 0.5 then tone.w else tone.l)
+	end)
+end
+-- 난타의 주먹마다 찍히는 용의 발톱 자국(2026-11-30): 위 뒤에서 아래 앞으로 그은 짧은 줄 셋(흰 → 밝은 색 → 사라짐 · 0.14초) · k = 크기 배수
+local function clawMark(g, x: number, y: number, dir: number, k: number?)
+	local tone, s = g.tone, k or 1
+	g.fx.add(0.14, function(ctx, q)
+		local len = 9 * s * min(1, q / 0.3 + 0.4)
+		for i = -1, 1 do
+			local ox, oy = i * 3 * s, -i
+			line(ctx, x + dir * (ox - len * 0.4), y + oy - len * 0.5, x + dir * (ox + len * 0.4), y + oy + len * 0.5, if q < 0.4 then tone.w elseif q < 0.7 then tone.l else tone.n, if s > 1.2 then 2 else 1)
+		end
+	end)
+end
+-- 염왕권의 주먹(2026-11-30 — 공방 kits/salamander.js의 열셋째 ~ 열여섯째 판을 옮긴 것):
+--  사용자 "훨씬 용머리가 연하게 출력되고 지금처럼 순차적으로 용머리가 나오는게아니라 작열권처럼 주먹치는모션끝에 연한 용이펙트 나오는식이야 개별입력으로 1타, 2타 , 3타 가 있는형식인거지" ·
+--  "조금더 찐하게 만들고 3타만 용이 깨무는걸로" · "깨무는게 너무 빨라서 깨무는게 안보여 조금더 이펙트 찐하게하고 3타 깨무는게 잘보이게 조금조절해" · "크기좀 줄여 염왕권이펙트크기":
+--  누를 때마다 주먹 하나 — 손앞의 초승달 자국(smear) + 주먹이 뻗는 끝(내 앞 KING.at점)에 옅은(KING.alpha) 용 머리 하나. 1 · 2타 = 물지 않는 작은 머리(pfx_sl_headroar_s · 1타는 조금 위 · 2타는 조금 아래) ·
+--  3타 = 느리게 무는 가운데 머리(pfx_sl_headbite_m — 판정도 무는 때 KING.bite초에) · 강화판은 한 단계씩 큰 머리(pfx_sl_headroar · pfx_sl_headbite). at · at3 = { 보통, 강화판 }의 내 앞 자리.
+--  판정(앞으로 날아가는 상자)은 그림 없이 그대로 — 빠르기 270 → 420점/초 · 0.55 → 0.35초(닿는 거리는 약 147점 그대로: 2026-11-10 사용자 "살라 4차 보스기 가로 사거리 조금더 길어져야한다"). 수는 공방과 같다
+local FIST = { speed = 420, life = 0.35 }
+local KING = { at = { 18, 26 }, at3 = { 30, 40 }, alpha = 0.85, bite = 0.23 }
+local function kingHead(g, enh: boolean, dy: number?, bite: boolean?)
+	local at = if bite then KING.at3 else KING.at
+	g.play(if bite then (if enh then "pfx_sl_headbite" else "pfx_sl_headbite_m") else (if enh then "pfx_sl_headroar" else "pfx_sl_headroar_s"), "play", g.fwd(at[if enh then 2 else 1]), g.y - 9 + (dy or 0), g.dir, { alpha = KING.alpha })
+end
+local function fist(g, dmg: number, alt: boolean?)
 	local dir, tone, enh = g.dir, g.tone, g.s.enh == true
-	-- 날아가는 거리 0.42 → 0.55초 = 113 → 149점(2026-11-10 사용자 "살라 4차 보스기 가로 사거리 조금더 길어져야한다" · 제가 정한 것)
-	g.shot({ x = g.fwd(14), y = g.y - 9, vx = dir * 270, life = 0.55, w = if enh then 20 else 14, h = if enh then 24 else 18, dmg = dmg, o = { kb = 60 }, draw = function(ctx, p)
-		drawFist(ctx, p.x, p.y, if enh then 9 else 6, dir, tone)
-	end, every = if enh then { 0.04, function(p)
-		g.fx.shards(p.x - dir * 8, p.y, 1, tone, flameWith({ speed = 16 }))
-	end } else nil, finish = function(p)
-		g.fx.pop(p.x, p.y, tone, { r = if enh then 9 else 6 })
+	local y = g.y - 9
+	smear(g, g.fwd(10), y, dir, if enh then 13 else 10)
+	kingHead(g, enh, if alt then 1 else -1)
+	g.shot({ x = g.fwd(14), y = y, vx = dir * FIST.speed, life = FIST.life, w = if enh then 20 else 14, h = if enh then 24 else 18, dmg = dmg, o = { kb = 60 }, finish = function(p)
+		g.fx.shards(p.x, p.y, 3, tone, flameWith({ speed = 40, life = 0.3 }))
 	end })
 end
 
@@ -94392,11 +94964,14 @@ local TIDE = {
 }
 -- 굵은 광선(4차 화염 광선 — 2026-11-04 사용자 "4차 레이저 두께가 두꺼워져야하고" · 공방 kits/salamander.js의 thickBeam과 같다): 시트의 광선(waveproj · 16점)을 이 직업의 네 겹으로 두께 th까지 감싼다 —
 --  손에서 끝까지 0.06초에 뻗고 · 위아래 가장자리가 일렁이다가 · 끝 무렵 가늘어지며 사라진다
+--  2026-11-30(사용자 "화염 광선도 마찬가지 광선디자인은그대로여야해 색감이랑 불꽃형태만 넣는거야" · "화염광선에 레이져 옆으로 뾰족한효과 제거하고"): 색 = 불색 네 겹 · 가장자리를 두 물결로 거칠게(그 전: 고른 물결 하나 · 마디 14 → 22) ·
+--   뻗는 동안 앞 끝에 곧은 불꽃 하나(흰 심). 옆으로 눕는 불꽃 혀는 없다
 local BEAM_LAYERS = { { 1, "d" }, { 0.74, "n" }, { 0.46, "l" }, { 0.18, "w" } }
 local function thickBeam(g, x: number, y: number, dir: number, len: number, th: number, life: number?)
-	local tone, N, life0 = g.tone, 14, life or 0.42
+	local tone, N, life0 = g.tone, 22, life or 0.42
 	g.fx.add(life0, function(ctx, k)
 		local reach, thin, t = len * min(1, k / 0.15), if k < 0.6 then 1 else 1 - (k - 0.6) / 0.4, k * life0
+		local H = th * thin
 		for _, layer in BEAM_LAYERS do
 			local h = th * layer[1] * thin
 			if h >= 1 then
@@ -94404,8 +94979,10 @@ local function thickBeam(g, x: number, y: number, dir: number, len: number, th: 
 				for i = 0, N do
 					local u = i / N
 					local taper = if u < 0.08 then 0.4 + 0.6 * u / 0.08 else 1
-					table.insert(top, { x + dir * reach * u, y - (h / 2) * taper * (0.8 + 0.2 * sin(t * 40 + i * 1.7)) })
-					table.insert(bot, 1, { x + dir * reach * u, y + (h / 2) * taper * (0.8 + 0.2 * sin(t * 36 + i * 2.3)) })
+					local w1 = 0.78 + 0.12 * sin(t * 40 + i * 1.7) + 0.1 * sin(t * 63 + i * 3.9)
+					local w2 = 0.78 + 0.12 * sin(t * 36 + i * 2.3) + 0.1 * sin(t * 57 + i * 4.4)
+					table.insert(top, { x + dir * reach * u, y - (h / 2) * taper * w1 })
+					table.insert(bot, 1, { x + dir * reach * u, y + (h / 2) * taper * w2 })
 				end
 				for _, q in bot do
 					table.insert(top, q)
@@ -94413,8 +94990,15 @@ local function thickBeam(g, x: number, y: number, dir: number, len: number, th: 
 				poly(ctx, top, tone[layer[2]])
 			end
 		end
+		if k < 0.3 and H >= 2 then -- 앞 끝의 불꽃 머리(뻗는 동안)
+			local fx, fl = x + dir * reach, 1 - k / 0.3
+			tongue(ctx, fx - dir * 2, y, H * 0.55, H * fl, tone, { ang = if dir > 0 then 0 else 180, sway = sin(t * 40) * 2, core = true })
+			disc(ctx, fx, y, max(1, R(H * 0.3 * fl)), tone.w)
+		end
 	end)
 end
+-- 불덩이의 뒤로 찢기는 불꽃 혀 셋: { 기운 각(도), 길이의 몫 }
+local ORB_TONGUES = { { -28, 0.6 }, { 28, 0.6 }, { 0, 1 } }
 local function meteorOrb(g, dmg: number?)
 	local dir, tone, enh = g.dir, g.tone, g.s.enh == true -- 강화판: 큰 불덩이 · 꼬리 불꽃 · 140 → 200점 · 맞는 크기 16 x 16 → 30 x 60 · 돌아서는 끝에서 불기둥
 	local r, reach = if enh then 7 else 5, if enh then ORB.enh else ORB.reach
@@ -94445,14 +95029,20 @@ local function meteorOrb(g, dmg: number?)
 				end
 			end
 		end,
+		-- 2026-11-30(사용자 "불덩이 던지기는 원래 디자인에서 불화염구를 던지는기술에서 색감만 다르게 불꽃처럼하는거고"): 둥근 불덩이 그대로 — 검붉은 테 · 뒤(나아가는 반대쪽)로 찢기는 불꽃 혀 셋
+		--  (가운데가 길고 일렁인다 · 강화판은 더 길다) · 심이 앞으로 조금 쏠린다. 공방 kits/salamander.js의 meteorOrb와 같다
 		draw = function(ctx, p)
-			if enh then -- 꼬리 불꽃: 나아가는 쪽의 반대로
-				tongue(ctx, p.x, p.y, 8, 13, tone, { ang = if dir * (if (p.k or 0) < 0.5 then 1 else -1) > 0 then 172 else 8, core = false })
+			local face = dir * (if (p.k or 0) < 0.5 then 1 else -1)
+			local fl, back = 0.75 + 0.25 * sin(p.t * 40), if face > 0 then 180 else 0
+			for _, q in ORB_TONGUES do
+				local da, m = q[1], q[2]
+				tongue(ctx, p.x - face * (r - 2), p.y, r * (if da ~= 0 then 1.2 else 1.6), r * (if enh then 3.4 else 2.6) * m * (if da ~= 0 then 1 - 0.3 * fl else fl), tone, { ang = back + da, sway = sin(p.t * 34 + da) * 1.5, core = false })
 			end
+			disc(ctx, p.x, p.y, r + 1, tone.d)
 			disc(ctx, p.x, p.y, r, tone.n)
-			disc(ctx, p.x, p.y, r - 2, tone.l)
+			disc(ctx, p.x + face, p.y - 1, r - 2, tone.l)
 			ctx:style(tone.w)
-			ctx:rect(R(p.x) - 1, R(p.y) - 1, if enh then 3 else 2, if enh then 3 else 2)
+			ctx:rect(R(p.x + face) - 1, R(p.y) - 1, if enh then 3 else 2, if enh then 3 else 2)
 		end,
 		finish = function(_p) -- 받기: 손에서 작게 번쩍
 			g.fx.ring(hand(), g.y - ORB.up, 1, 7, tone, { squash = 1, back = false, life = 0.12 })
@@ -94507,17 +95097,6 @@ function pillar(g, x: number, y: number, w: number, h: number, o)
 		tongue(ctx, x, y, w * (0.7 + 0.3 * grow), h * grow, tone, { sway = sin(t * 22 + seed) * w * 0.3, core = k < 0.55 })
 	end, { delay = delay })
 end
--- 연기: 불이 지나간 자리에서 피어오르는 어두운 덩이
-local function smoke(g, x: number, y: number, n: number?, delay: number?)
-	for i = 0, (n or 3) - 1 do
-		local dx, r, vx, up = (g.rnd() - 0.5) * 14, 3 + g.rnd() * 3, (g.rnd() - 0.5) * 16, 26 + g.rnd() * 20
-		g.fx.add(0.7 + g.rnd() * 0.3, function(ctx, k)
-			ctx:alpha(0.5 * (1 - k))
-			disc(ctx, x + dx + vx * k, y - 4 - up * k, max(1, R(r * (0.6 + k * 0.8))), if i % 2 == 1 then 0x393e46 else 0x515864)
-			ctx:alpha(1)
-		end, { delay = (delay or 0) + i * 0.05, back = true })
-	end
-end
 -- 화염 강타 — 모으기: 머리 위에서 불티가 모여들며 불덩이가 자란다(불덩이 둘레로 불꽃 혀가 돈다)
 local function gather(g, dur: number)
 	local tone, grow = g.tone, if g.s.enh then 11 else 7 -- 강화판: 불덩이가 더 크게 자란다
@@ -94541,48 +95120,18 @@ local function gather(g, dur: number)
 		end
 	end })
 end
--- 화염 강타 — 내리침: 한가운데서 부채꼴로 터지는 불꽃 다발과 흰 섬광 · 땅을 훑는 불의 쐐기 · 양옆으로 차례로 솟는 불기둥(달아오름이면 더 많고 높다) · 연기 · 그을린 자국
---  3차 사냥기(2026-11-04 사용자 "스킬을 재배치해서 밸류랑 스킬퍼뎀을좀 재조정하자 … 3차 사냥기를 화염강타" — 그 전 2차): 보통 판도 넓게 — 불기둥 여섯 쌍(달아오름이면 일곱) · 양옆 78(94) → 130(151) · 위 44 → 56
---  강화판(2026-11-04 — "강화공격 사냥기 적용될때 사냥범위가 엄청나야하고" · 같은 날 "y축을 과도하게 길게 늘이지마"): 불기둥 일곱 쌍(양옆 190 · 위 96 — 불기둥이 그 끝 · 그 높이까지 선다) · 불꽃 다발 아홉 · 큰 섬광
+-- 화염 강타 — 내리침(3차 사냥기 — 2026-11-04 사용자 "… 3차 사냥기를 화염강타"): 양옆 130(달아오름 151 · 강화판 190) · 위 56(강화판 96) — 범위 · 몫은 그대로.
+--  2026-11-30 리마스터(사용자 "화염강타는 이대로 합격"): 부채꼴 불꽃 혀 · 별 섬광 · 땅을 훑는 쐐기 · 양옆 불기둥 · 연기 → 땅을 휘감는 바다뱀 그림 하나(pfx_sl_coilslam — 내려친 자리에서 튀어나와
+--   양옆의 납작한 타원을 한 바퀴 넘게 돌고 앞에서 문다 · 강화판은 큰 것 pfx_sl_coilslam2) + 불티 + 그을린 자국. 공방 kits/salamander.js의 slam과 같다
 local SCORCH = { -17, -6, 4, 13, 22 }
 local function slam(g)
 	local x, y, tone, enh = g.x, g.y, g.tone, g.s.enh == true
 	local big = hot(g) or enh
 	local n = if enh or big then 7 else 6
 	local step = if enh then 27 else 21
-	local reach, up = if enh then 190 else n * step + 4, if enh then 1.6 else 1.15
-	g.fx.add(0.42, function(ctx, k)
-		local grow = if k < 0.2 then k / 0.2 else 1 - (k - 0.2) / 0.8
-		for i = 0, (if enh then 8 else 6) do
-			tongue(ctx, x, y, if enh then 15 else 13, (if big then 48 else 38) * up * grow * (if i % 2 == 1 then 0.75 else 1), tone, { ang = if enh then 18 + i * 18 else 24 + i * 22, sway = sin(k * 20 + i) * 2, core = k < 0.5 })
-		end
-		if k < 0.3 then
-			poly(ctx, starPts(x, y - 8, (if enh then 50 else 30) * (1 - k * 2), k * 2), tone.w)
-		end
-	end)
-	g.fx.add(0.3, function(ctx, k)
-		local r = reach * (1 - (1 - k) * (1 - k))
-		ctx:alpha(1 - k)
-		for _, sd in { -1, 1 } do
-			poly(ctx, { { x, y }, { x + sd * r, y }, { x + sd * r * 0.7, y - 7 * (1 - k) } }, tone.l)
-			poly(ctx, { { x, y }, { x + sd * r * 0.8, y }, { x + sd * r * 0.5, y - 3 } }, tone.w)
-		end
-		ctx:alpha(1)
-	end)
-	for i = 1, n do
-		for _, sd in { -1, 1 } do
-			local px = x + sd * i * step
-			pillar(g, px, y, (if enh then 18 else 15) - i, if enh then 88 - i * 6 else (if big then 64 else 54) - i * 5, { delay = i * (if enh then 0.04 else 0.045), seed = i * sd })
-			g.after(i * 0.05, function()
-				g.fx.shards(px, y - 10, 2, tone, flame)
-			end)
-			g.after(i * 0.05 + 0.3, function()
-				smoke(g, px, y - 6, 2)
-			end)
-		end
-	end
-	g.fx.shards(x, y - 6, if enh then 34 else 24, tone, flameWith({ speed = if enh then 220 else 180, up = 100 }))
-	smoke(g, x, y - 10, 5, 0.25)
+	local reach = if enh then 190 else n * step + 4
+	g.play(if enh then "pfx_sl_coilslam2" else "pfx_sl_coilslam", "play", x, y, g.dir, {})
+	g.fx.shards(x, y - 6, if enh then 14 else 10, tone, flameWith({ speed = if enh then 200 else 160, up = 100 }))
 	g.fx.add(1.2, function(ctx, k)
 		ctx:alpha(0.45 * (1 - k))
 		ctx:style(0x12161c)
@@ -94601,169 +95150,304 @@ local function slam(g)
 	g.shake(1, 0.12)
 end
 -- 화산권(4차 극딜기 sl_dragon · 다시 쓰기 60초) — 2026-10-26 다시 지음(사용자 "살라맨더 4차 60초쿨 극딜기 … 돌진하는 매커니즘을 좀 빼고 스킬설계를 다시해봐"):
---  전에는 「화염 질주」 — 310도트를 돌진하며 불길을 남기고 끝에서 터졌다(쓰면 몸이 멀리 가 버려 보스 앞에서 쓰기 어려웠다).
---  이제는 제자리에서: 땅을 내려치면(slam) 앞의 땅이 갈라지며 달아오르고 → 거대한 불주먹이 땅에서 솟구쳐 적을 띄운다(한 번) → 꼭대기에서 크게 터진다(한 번) → 그 자리가 4초 동안 불탄다.
---  솟는 주먹은 살라맨더의 주먹 모양(drawFist)을 위로 세운 것 · 둘레의 불꽃 혀와 불기둥 · 연기는 이 직업의 것. 이름 · 모양 · 숫자는 제가 정한 것
-local VOLCANO_AT, VOLCANO_W = 70, 150 -- 솟는 자리(내 앞 몇 도트) · 터지고 불타는 너비
-local function upFist(ctx, x: number, y: number, s: number, tone) -- 위로 치켜든 주먹(앞에서 본 모습): 팔목 · 어두운 테 · 손가락 마디 넷(밝은 윗면 · 사이의 금) · 가로지르는 엄지 · 반짝임. (x, y) = 주먹의 가운데
-	poly(ctx, { { x - s * 0.55, y + s * 0.6 }, { x + s * 0.55, y + s * 0.6 }, { x + s * 0.8, y + s * 2.6 }, { x - s * 0.8, y + s * 2.6 } }, tone.d) -- 팔목
-	poly(ctx, { { x - s * 0.45, y + s * 0.6 }, { x + s * 0.2, y + s * 0.6 }, { x + s * 0.3, y + s * 2.6 }, { x - s * 0.6, y + s * 2.6 } }, tone.n)
-	local function box(x0: number, y0: number, x1: number, y1: number, c, cut: number)
-		poly(ctx, { { x0 + cut, y0 }, { x1 - cut, y0 }, { x1, y0 + cut }, { x1, y1 - cut }, { x1 - cut, y1 }, { x0 + cut, y1 }, { x0, y1 - cut }, { x0, y0 + cut } }, c)
-	end
-	box(x - s - 1, y - s * 0.85 - 1, x + s + 1, y + s * 0.85 + 1, tone.d, s * 0.35) -- 어두운 테
-	box(x - s, y - s * 0.85, x + s, y + s * 0.85, tone.n, s * 0.3) -- 주먹
-	local fw = s * 0.5
-	for i = 0, 3 do -- 손가락 마디 넷: 밝은 윗면 · 사이의 어두운 금
-		local fx0 = x - s + i * fw
-		box(fx0 + 1, y - s * 0.8, fx0 + fw - 1, y - s * 0.15, tone.l, 1)
-		if i > 0 then
-			line(ctx, fx0, y - s * 0.85, fx0, y + s * 0.05, tone.d, 1)
-		end
-	end
-	box(x - s * 0.95, y + s * 0.12, x + s * 0.35, y + s * 0.5, tone.l, 1) -- 엄지(앞을 가로지른다)
-	line(ctx, x - s * 0.95, y + s * 0.52, x + s * 0.35, y + s * 0.52, tone.d, 1)
-	ctx:style(tone.w)
-	ctx:rect(R(x - s * 0.8), R(y - s * 0.72), 2, 1) -- 반짝임
-end
-local function volcanoCrack(g) -- 쓰기 시작: 앞의 땅이 갈라지며 붉게 달아오른다(솟을 자리를 미리 알린다)
+--  전에는 「화염 질주」(310도트 돌진) → 10-26 제자리: 앞의 땅이 갈라지고 거대한 불주먹이 솟구쳐 띄운다(8) → 꼭대기에서 터진다(14) → 4초 불탄다.
+--  2026-11-30(사용자 "화산권 좀 연타형식으로 불꽃주먹이 나와서 다다다다 치는 메이플 은월의 파쇄연권 스킬처럼"): 내 앞 VOLCANO_AT점의 한 자리를 큰 불주먹 아홉이 여러 각도에서 0.095초마다 친다
+--   (punch를 빠르게 되풀이하는 동안) → 두 주먹이 위에서 내리꽂혀(slam) 터진다 → 4초 불탄다. 그림 = 공방 pixelfx lune/sl-firebarrage 하나(pfx_sl_firebarrage — 51장 1.7초 · 때는 그 그림의 것과 같다).
+--   몫: 그 전의 8 + 14 = 22를 주먹 아홉 x 1 + 마지막 13으로 나눴다(합이 같다). 공방 kits/salamander.js의 barrage와 같다 — 다른 점 하나: 게임은 멈칫(stop) 동안 내 화면의 때만 서고 그림(g.play)은 흐른다 →
+--   아홉 주먹의 멈칫(공방 0.03초씩)을 빼 그림과 타가 어긋나지 않게 했다(마지막 내리꽂기의 멈칫은 그대로 · 제가 정한 것)
+local VOLCANO_AT, VOLCANO_W = 70, 150 -- 치는 자리(내 앞 몇 도트) · 맞고 불타는 너비(그 전과 같다)
+local BARRAGE = { t0 = 0.15, gap = 0.095, fly = 0.05, n = 9, slam = 1.16, w = 1, last = 13 }
+local function barrage(g)
 	local cx, y, tone = g.fwd(VOLCANO_AT), g.y, g.tone
-	g.fx.add(0.55, function(ctx, k)
-		local w = VOLCANO_W / 2 * min(1, k * 2.5)
-		for i = -6, 6 do
-			local x0 = cx + i * w / 6
-			local x1 = cx + (i + 1) * w / 6
-			if i < 6 then
-				line(ctx, x0, y + (if i % 2 == 0 then 0 else 1), x1, y + (if i % 2 == 0 then 1 else 0), if k > 0.6 and i % 2 == 0 then tone.w else tone.l, 1)
-			end
-		end
-		for i = -3, 3 do
-			tongue(ctx, cx + i * w / 3, y, 5, (4 + 5 * abs(sin(k * 14 + i))) * min(1, k * 2), tone, { core = false })
-		end
-	end, { back = true })
-end
-local function volcano(g) -- 내려친 순간: 솟는 불주먹(한 번) → 꼭대기에서 터짐(한 번) → 불타는 땅
-	local cx, y, tone = g.fwd(VOLCANO_AT), g.y, g.tone
-	g.shake(4, 0.2)
-	g.fx.add(0.2, function(ctx, k)
-		poly(ctx, starPts(cx, y - 4, 34 * (1 - k * 0.6), k * 2), if k < 0.5 then tone.w else tone.l)
-	end)
-	g.fx.add(0.42, function(ctx, k) -- 땅에서 솟구치는 거대한 불주먹 + 감싸는 불꽃 혀
-		local rise = if k < 0.55 then 1 - (1 - k / 0.55) ^ 2 else 1
-		local fy = y - 10 - 56 * rise
-		for i = -2, 2 do
-			tongue(ctx, cx + i * 9, y, 14 - abs(i) * 2, (66 - abs(i) * 14) * rise, tone, { sway = sin(k * 24 + i) * 3, core = i == 0 })
-		end
-		upFist(ctx, cx, fy, 13, tone)
-	end)
-	g.fx.shards(cx, y - 10, 18, tone, flameWith({ speed = 120, up = 220 }))
-	g.hitAt(cx, y, VOLCANO_W / 2 - 5, 100, 8, { lift = 280, stop = 0.06 }) -- 솟구침: 띄운다
-	g.after(0.3, function() -- 꼭대기에서 터진다: 큰 섬광 · 양옆으로 차례로 솟는 불기둥 · 불티 · 연기
-		local top = y - 66
-		g.invert(0.08)
-		g.shake(8, 0.4)
-		g.fx.add(0.3, function(ctx, k)
-			poly(ctx, starPts(cx, top, 64 * (1 - k * 0.7), k), if k < 0.4 then tone.w else tone.l)
+	g.dim(0.4, 1.9)
+	g.play("pfx_sl_firebarrage", "play", cx, y, g.dir, {})
+	for i = 0, BARRAGE.n - 1 do -- 다다다다
+		g.after(BARRAGE.t0 + i * BARRAGE.gap + BARRAGE.fly, function()
+			g.hitAt(cx, y, VOLCANO_W / 2 - 5, 100, BARRAGE.w, { kb = 8 })
+			g.shake(1, 0.05)
 		end)
-		for i = -4, 4 do
-			pillar(g, cx + i * 18, y, 16 - abs(i), 74 - abs(i) * 11, { delay = abs(i) * 0.04, life = 0.7, seed = i })
-		end
-		g.fx.shards(cx, top, 34, tone, flameWith({ speed = 240, up = 80 }))
-		smoke(g, cx, y - 20, 8, 0.25)
-		g.hitAt(cx, y, VOLCANO_W / 2, 90, 14, { kb = 120, stop = 0.1 }) -- 터짐
-		fireZone(g, cx, y, VOLCANO_W, 4) -- 터진 자리가 4초 동안 불탄다
+	end
+	g.after(BARRAGE.slam, function() -- 두 주먹이 내리꽂힌다: 터짐 · 4초 불타는 땅
+		g.invert(0.06)
+		g.shake(7, 0.35)
+		g.fx.shards(cx, y - 10, 10, tone, flameWith({ speed = 140, up = 200 }))
+		g.hitAt(cx, y, VOLCANO_W / 2, 90, BARRAGE.last, { kb = 120, lift = 180, stop = 0.1 })
+		fireZone(g, cx, y, VOLCANO_W, 4)
 	end)
 end
 
--- 화룡 승천(4차 광역기 · 다시 쓰기 12초 · 맵 전체 — 2026-10-24 사용자 "무니, 리븐 광역기 만든것처럼 엑시온, 리퍼, 살라맨더 4차 스킬포인트 조정해서 그 빈포인트로 투자하는 완전 멋진 광역기만들자"):
---  주먹을 내지르면(punch 4장) 불꽃 용이 주먹에서 뛰쳐나와 화면을 휘감아 난다 — 앞으로 화면 끝까지 → 위로 감아 돌아 뒤쪽 끝까지 → 하늘로 솟구친다(1.2초).
---  몸 = 마디 스물넷(머리에서 꼬리로 작아지는 불덩이 · 어두운 테 · 밝은 등 · 등 가시) · 머리 = 큰 불덩이 + 벌린 턱 · 뿔 둘 · 흰 눈 · 지나간 자리에 불티.
---  용의 머리가 지나가는 차례로 적마다 불꽃이 터진다. 판정은 쓰는 순간 한 번: 맵의 모든 적. 이름 · 모양 · 길은 제가 정한 것(화염 질주의 돌진 · 불새와 겹치지 않게 「하늘을 나는 용」으로)
-local WYRM_T, WYRM_SEG = 1.2, 24
-local WYRM_PATH = { { 10, -14 }, { 150, -40 }, { 300, -24 }, { 340, -84 }, { 180, -104 }, { -80, -76 }, { -290, -96 }, { -270, -170 }, { -90, -230 }, { 10, -340 } } -- (앞 · 위) 도트 — 앞 = 주먹 쪽
-local function wyrmAt(x0: number, y0: number, dir: number, u: number)
-	local n = #WYRM_PATH - 1
-	local f = math.clamp(u, 0, 1) * n
-	local i = math.min(n - 1, floor(f))
-	local t = f - i
-	local p0, p1, p2, p3 = WYRM_PATH[max(1, i)], WYRM_PATH[i + 1], WYRM_PATH[i + 2], WYRM_PATH[math.min(n + 1, i + 3)]
-	local function cr(a: number, b: number, c: number, d: number): number -- 캣멀롬 곡선(점을 지나는 부드러운 길)
-		return 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t)
-	end
-	return x0 + dir * cr(p0[1], p1[1], p2[1], p3[1]), y0 + cr(p0[2], p1[2], p2[2], p3[2])
+-- 파공권(그 전 「화룡 승천」 · sl_wyrm — 4차 광역기 · 다시 쓰기 12초 · 맵 전체 — 2026-10-24 사용자 "무니, 리븐 광역기 만든것처럼 엑시온, 리퍼, 살라맨더 4차 스킬포인트 조정해서 그 빈포인트로 투자하는 완전 멋진 광역기만들자"):
+--  그 전(10-24 ~): 주먹에서 불꽃 용이 뛰쳐나와 화면을 휘감아 날다 하늘로 솟구쳤다(코드로 그린 용 · 판정은 쓰는 순간).
+--  2026-11-30(사용자 "화룡승천은 좀더 화려하게 스킬이름도 다르게하고 화면에 주먹자국 팡 나면서 화면깨지고 광역기 이런느낌으로" ·
+--   "파공권깨지는게 왜 네모로 갈려서 깨지는거야 깨지는 자국이랑 동일해야지 그리고 주먹 자국 퀄리티도 너무낮고"): 이름 「파공권」 — 주먹을 내지르면 큰 불주먹이 화면 가운데(보는 쪽으로 PAGONG.dx)에 「팡」
+--   (그림 pfx_sl_fistprint) · PAGONG.hit초에 맵의 모든 적이 맞는다(멈칫) → 자국에서 화면 끝까지 금이 번지고 → PAGONG.brk초에 금의 그물 그대로 조각나 바깥으로 튀고 · 돌고 · 떨어진다 ·
+--   적마다 불기둥 · 화면이 주황으로 한 번 달아오른다. 금이 곧 조각의 가장자리다: 그물 = 자국 둘레에서 화면 밖까지 뻗는 꺾인 줄 PAGONG.n개 + 그 줄들을 잇는 둘레 금 둘 →
+--   그물의 칸(줄 사이 x 띠 셋 + 가운데)이 그대로 조각 = 어둡게 물든 유리(금이 번지는 동안 화면 전체를 덮던 어둠)의 조각. 화면 그림 자체를 오려 옮기지는 않는다(로블록스는 네모로만 오릴 수 있다).
+--  공방 kits/salamander.js의 pagong · pagongNet을 줄마다 옮긴 것. 판정의 몫(12)은 그 전과 같고 때만 쓰는 순간 → 0.1초 뒤. 옮기며 더한 것: 화면 밖으로 뻗는 금 · 조각은 화면 안의 부분만 찍는다(lineIn · clipPoly —
+--   점을 하나씩 찍는 그림판이 화면 밖을 헛돌지 않게) · 그물은 처음 그릴 때 만든다(서버는 그리지 않으니 만들지 않는다)
+--  띠의 번호: 공방은 0부터(가운데 -1) · 여기는 1부터(가운데 0)
+local PAGONG = { hit = 0.1, brk = 0.56, dx = 36, dy = -14, n = 10, rings = { { 46, 34 }, { 92, 70 }, { 176, 136 } }, far = 520, tint = 0.5, glass = 0x10131a, life = 0.95 }
+local VW, VH = Origin.VW, Origin.VH
+local function hyp(x: number, y: number): number
+	return sqrt(x * x + y * y)
 end
-local function drawWyrm(ctx, x0: number, y0: number, dir: number, u: number, tone)
-	for j = WYRM_SEG, 1, -1 do
-		local uj = u - j * 0.011
-		if uj > 0 then
-			local x, y = wyrmAt(x0, y0, dir, uj)
-			local r = max(2, floor(7 - j * 0.22))
-			disc(ctx, x, y, r + 1, tone.d)
-			disc(ctx, x, y, r, tone.n)
-			disc(ctx, x, y - 1, max(1, r - 2), tone.l)
-			if j % 3 == 0 then -- 등 가시
-				poly(ctx, { { x - 2, y - r }, { x + 2, y - r }, { x, y - r - 4 } }, tone.l)
+-- 선의 화면 안 부분(t0 ~ t1)을 한 변씩 좁힌다
+local function clipT(p: number, q: number, t0: number, t1: number): (boolean, number, number)
+	if p == 0 then
+		return q >= 0, t0, t1
+	end
+	local r = q / p
+	if p < 0 then
+		if r > t1 then
+			return false, t0, t1
+		end
+		return true, max(t0, r), t1
+	end
+	if r < t0 then
+		return false, t0, t1
+	end
+	return true, t0, min(t1, r)
+end
+-- 선을 네모(box = { 왼쪽, 위, 오른쪽, 아래 }) 안의 부분만 긋는다
+local function lineIn(ctx, ax: number, ay: number, bx: number, by: number, c: number, th: number, box)
+	local dx, dy = bx - ax, by - ay
+	local ok, t0, t1 = clipT(-dx, ax - box[1], 0, 1)
+	if ok then
+		ok, t0, t1 = clipT(dx, box[3] - ax, t0, t1)
+	end
+	if ok then
+		ok, t0, t1 = clipT(-dy, ay - box[2], t0, t1)
+	end
+	if ok then
+		ok, t0, t1 = clipT(dy, box[4] - ay, t0, t1)
+	end
+	if ok then
+		line(ctx, ax + dx * t0, ay + dy * t0, ax + dx * t1, ay + dy * t1, c, th)
+	end
+end
+-- 다각형을 네모 안의 부분만 남긴다(한 변씩 잘라 낸다): { 축(1 가로 · 2 세로), box의 몇째, 안쪽의 부호 }
+local CLIP = { { 1, 1, 1 }, { 1, 3, -1 }, { 2, 2, 1 }, { 2, 4, -1 } }
+local function clipPoly(pts, box)
+	local out = pts
+	for _, e in CLIP do
+		local inp, ax, bound, sg = out, e[1], box[e[2]], e[3]
+		out = {}
+		local n = #inp
+		for i = 1, n do
+			local a, b = inp[i], inp[i % n + 1]
+			local da, db = sg * (a[ax] - bound), sg * (b[ax] - bound)
+			if da >= 0 then
+				table.insert(out, a)
+			end
+			if (da >= 0) ~= (db >= 0) then
+				local t = da / (da - db)
+				table.insert(out, { a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t })
 			end
 		end
 	end
-	local hx, hy = wyrmAt(x0, y0, dir, u)
-	local nx = wyrmAt(x0, y0, dir, min(1, u + 0.01))
-	local f = if nx >= hx then 1 else -1 -- 머리는 나아가는 쪽을 본다
-	disc(ctx, hx, hy, 9, tone.d)
-	disc(ctx, hx, hy, 8, tone.n)
-	disc(ctx, hx - f, hy - 2, 5, tone.l)
-	poly(ctx, { { hx + f * 4, hy - 3 }, { hx + f * 15, hy - 6 }, { hx + f * 6, hy } }, tone.n) -- 벌린 턱(위)
-	poly(ctx, { { hx + f * 4, hy + 2 }, { hx + f * 13, hy + 6 }, { hx + f * 5, hy + 5 } }, tone.d) -- 벌린 턱(아래)
-	line(ctx, hx - f * 2, hy - 7, hx - f * 9, hy - 15, tone.l, 2) -- 뿔
-	line(ctx, hx + f, hy - 8, hx - f * 4, hy - 17, tone.l, 2)
-	disc(ctx, hx + f * 2, hy - 3, 1, tone.w) -- 눈
-	disc(ctx, hx + f * 17, hy - 2, 3, tone.l) -- 입김
-	disc(ctx, hx + f * 21, hy - 3, 2, tone.w)
+	return out
 end
-local function wyrm(g)
-	local x0, y0, dir, tone = g.fwd(10), g.y - 14, g.dir, g.tone
-	g.shake(3, 0.3)
-	local embers = {}
-	for i = 1, 44 do
-		embers[i] = { u = g.rnd(), dx = (g.rnd() - 0.5) * 10, dy = (g.rnd() - 0.5) * 10, c = if g.rnd() < 0.5 then tone.l else tone.n }
+-- 금의 그물: node[i][b] = 줄 i의 마디(b 1 자국 둘레 · 2 · 3 둘레 금 · 4 화면 밖) · mid[i][b] = 마디 사이의 꺾인 점 · rmid[i][b] = 둘레 금(b 1 ~ 3)에서 줄 i와 i + 1 사이의 꺾인 점
+--  cells = 조각: 가운데(자국 · b 0) + 줄 사이 x 띠 셋(b 1 ~ 3). pts = 꼭짓점(금을 따라) · cx, cy = 도는 가운데 · dx, dy = 튀는 쪽 · v 빠르기 · w 도는 빠르기 · dly 늦게 · glint 빛 줄
+local function pagongNet(g, px: number, py: number)
+	local n = PAGONG.n
+	local node, mid, rmid, ang = {}, {}, {}, {}
+	for i = 1, n do
+		ang[i] = ((i - 1) / n) * math.pi * 2 + 0.25 + (g.rnd() - 0.5) * 0.3
 	end
-	local life = WYRM_T + 0.5
-	g.fx.add(life, function(ctx, k)
-		local t = k * life
-		for _, e in embers do -- 지나간 자리의 불티(위로 떠오르며 꺼진다)
-			local age = t - e.u * WYRM_T
-			if age > 0 and age < 0.45 then
-				local ex, ey = wyrmAt(x0, y0, dir, e.u)
-				ctx:alpha(1 - age / 0.45)
-				ctx:style(e.c)
-				ctx:rect(R(ex + e.dx), R(ey + e.dy - age * 30), 2, 2)
-			end
+	for i = 1, n do
+		local a, row = ang[i], {}
+		for b, ring in PAGONG.rings do
+			local k = if b > 1 then 0.85 + g.rnd() * 0.3 else 1
+			local da = if b > 1 then (g.rnd() - 0.5) * 0.12 else 0
+			row[b] = { px + cos(a + da) * ring[1] * k, py + sin(a + da) * ring[2] * k }
 		end
-		ctx:alpha(if t < WYRM_T then 1 else max(0, (life - t) / 0.5))
-		drawWyrm(ctx, x0, y0, dir, t / WYRM_T, tone)
+		row[4] = { px + cos(a) * PAGONG.far, py + sin(a) * PAGONG.far }
+		node[i] = row
+		local ms = {}
+		for b = 1, 3 do
+			local p0, p1 = row[b], row[b + 1]
+			local len = hyp(p1[1] - p0[1], p1[2] - p0[2])
+			if len == 0 then
+				len = 1
+			end
+			local off = (g.rnd() - 0.5) * min(22, len * 0.22)
+			local u = 0.35 + g.rnd() * 0.3
+			ms[b] = { p0[1] + (p1[1] - p0[1]) * u - (p1[2] - p0[2]) / len * off, p0[2] + (p1[2] - p0[2]) * u + (p1[1] - p0[1]) / len * off }
+		end
+		mid[i] = ms
+	end
+	for i = 1, n do
+		local j = i % n + 1
+		local rs = {}
+		for b = 1, 3 do
+			local p0, p1 = node[i][b], node[j][b]
+			local mx, my = (p0[1] + p1[1]) / 2, (p0[2] + p1[2]) / 2
+			local k = if b > 1 then 0.86 + g.rnd() * 0.22 else 1.04
+			rs[b] = { px + (mx - px) * k, py + (my - py) * k }
+		end
+		rmid[i] = rs
+	end
+	local centre = {}
+	for i = 1, n do
+		table.insert(centre, node[i][1])
+		table.insert(centre, rmid[i][1])
+	end
+	local cells = { { b = 0, pts = centre } }
+	for i = 1, n do
+		local j = i % n + 1
+		for b = 1, 3 do
+			local pts = { node[i][b], mid[i][b], node[i][b + 1] }
+			if b < 3 then
+				table.insert(pts, rmid[i][b + 1])
+			end
+			table.insert(pts, node[j][b + 1])
+			table.insert(pts, mid[j][b])
+			table.insert(pts, node[j][b])
+			table.insert(pts, rmid[i][b])
+			table.insert(cells, { b = b, pts = pts })
+		end
+	end
+	for _, c in cells do
+		local sx, sy = 0, 0
+		for _, p in c.pts do
+			sx += p[1]
+			sy += p[2]
+		end
+		local cx, cy = sx / #c.pts, sy / #c.pts
+		if c.b == 3 then -- (맨 바깥 띠는 화면 밖까지 뻗어 있다 — 보이는 쪽에서 돈다)
+			local d = hyp(cx - px, cy - py)
+			if d == 0 then
+				d = 1
+			end
+			cx, cy = px + (cx - px) / d * 230, py + (cy - py) / d * 230
+		end
+		c.cx, c.cy = cx, cy
+		local dx, dy = cx - px, cy - py
+		local r = hyp(dx, dy)
+		if r == 0 then
+			r = 1
+		end
+		local band = c.b - 1 -- (공방의 띠 번호 — 가운데 -1 · 띠 0 ~ 2)
+		c.dx = if band < 0 then 0 else dx / r
+		c.dy = if band < 0 then 0 else dy / r
+		c.v = if band < 0 then 0 else (150 + g.rnd() * 90) * (1.15 - 0.22 * band)
+		c.w = (g.rnd() - 0.5) * (if band < 0 then 1.2 else 5.5 - 1.3 * band)
+		c.dly = if band < 0 then 0 else 0.02 + 0.035 * band
+		c.glint = g.rnd()
+	end
+	return { node = node, mid = mid, rmid = rmid, cells = cells }
+end
+local function pagong(g)
+	local cam, dir, tone, n = Origin.camOf(g), g.dir, g.tone, PAGONG.n
+	local px, py = cam.x + VW / 2 + dir * PAGONG.dx, cam.y + VH / 2 + PAGONG.dy
+	local net
+	local function netOf()
+		if not net then
+			net = pagongNet(g, px, py)
+		end
+		return net
+	end
+	local function viewBox() -- 지금의 화면(조금 넉넉히)
+		local c = Origin.camOf(g)
+		return { c.x - 4, c.y - 4, c.x + VW + 4, c.y + VH + 4 }
+	end
+	local function seg(ctx, box, a, b, hotNow: boolean, far: boolean) -- 금 한 토막: 검은 틈(3점) 위에 달아오른 속(1점)
+		lineIn(ctx, a[1], a[2], b[1], b[2], 0x2a0d0a, 3, box)
+		lineIn(ctx, a[1], a[2], b[1], b[2], if hotNow then tone.w elseif far then tone.n else tone.l, 1, box)
+	end
+	-- ① 어둡게 물드는 유리(쓰는 순간부터 깨질 때까지 화면 전체) + 금의 그물(팡 뒤 0.2초에 화면 끝까지 번진다 — 줄이 둘레 금에 닿으면 그 둘레 금이 켜진다)
+	g.fx.add(PAGONG.brk, function(ctx, k)
+		local t, c0 = k * PAGONG.brk, Origin.camOf(g)
+		ctx:alpha(PAGONG.tint * min(1, t / PAGONG.hit))
+		ctx:style(PAGONG.glass)
+		ctx:rect(R(c0.x) - 8, R(c0.y) - 8, VW + 16, VH + 16)
 		ctx:alpha(1)
-	end)
-	-- 판정은 여기 한 번: 맵의 모든 적 — 불꽃은 용의 머리가 그 적에게 가장 가까이 지나가는 때에
-	for _, m in g.mobs() do
-		g.hurt(m, 12, { stop = 0.08 })
-		local mx, my = m.x, m.y - (m.h or 16) / 2
-		local best, bu = math.huge, 0
-		for s = 0, 60 do
-			local px, py = wyrmAt(x0, y0, dir, s / 60)
-			local d = (px - mx) ^ 2 + ((py - my) * 0.5) ^ 2
-			if d < best then
-				best, bu = d, s / 60
+		if t >= PAGONG.hit then
+			local web, box = netOf(), viewBox()
+			local grow, hotNow = min(1, (t - PAGONG.hit) / 0.2) * 3, t - PAGONG.hit < 0.07 -- grow = 금의 앞 끝이 지난 띠(0 ~ 3)
+			for i = 1, n do
+				for b = 1, 3 do
+					local u = math.clamp(grow - (b - 1), 0, 1)
+					if u <= 0 then
+						break
+					end
+					local A, M, B = web.node[i][b], web.mid[i][b], web.node[i][b + 1]
+					if u < 0.5 then
+						seg(ctx, box, A, { A[1] + (M[1] - A[1]) * u * 2, A[2] + (M[2] - A[2]) * u * 2 }, hotNow, b > 1)
+					else
+						seg(ctx, box, A, M, hotNow, b > 1)
+						seg(ctx, box, M, { M[1] + (B[1] - M[1]) * (u * 2 - 1), M[2] + (B[2] - M[2]) * (u * 2 - 1) }, hotNow, b > 1)
+					end
+				end
+				for b = 2, 3 do
+					if grow >= b - 1 then
+						local j = i % n + 1
+						seg(ctx, box, web.node[i][b], web.rmid[i][b], hotNow, true)
+						seg(ctx, box, web.rmid[i][b], web.node[j][b], hotNow, true)
+					end
+				end
 			end
 		end
-		g.after(bu * WYRM_T, function()
-			g.fx.pop(mx, my, tone, { r = 9, life = 0.2 })
-			g.fx.shards(mx, my, 7, tone, flame)
-			g.fx.ring(mx, my + (m.h or 16) / 2, 3, 18, tone, { squash = 0.35, life = 0.3 })
+	end)
+	g.play("pfx_sl_fistprint", "play", px, py, dir, {})
+	g.after(PAGONG.hit, function() -- 팡: 맵의 모든 적이 한꺼번에 맞는다(멈칫 · 흔들림)
+		g.stop(0.07)
+		g.shake(5, 0.25)
+		for _, m in g.mobs() do
+			g.hurt(m, 12, { stop = 0.08 })
+		end
+	end)
+	g.after(PAGONG.brk, function() -- 깨진다: 그물의 칸이 그대로 조각 — 자국에서 바깥으로 튀며 돌고 떨어진다(가까운 띠부터) · 적마다 불기둥 · 화면이 주황으로 한 번 달아오른다
+		g.shake(8, 0.4)
+		g.invert(0.04)
+		g.fx.add(PAGONG.life, function(ctx, k)
+			local t, web, box = k * PAGONG.life, netOf(), viewBox()
+			for _, c in web.cells do
+				local u = max(0, t - c.dly)
+				local a = max(0, 1 - max(0, u - 0.35) / 0.5)
+				if a > 0 then
+					local ox, oy, rot = c.dx * c.v * u, c.dy * c.v * u + 0.5 * 560 * u * u, c.w * u
+					local cs, sn, sc = cos(rot), sin(rot), 1 - 0.3 * min(1, u / 0.7)
+					local pts = {}
+					for i, p in c.pts do
+						local lx, ly = (p[1] - c.cx) * sc, (p[2] - c.cy) * sc
+						pts[i] = { c.cx + ox + lx * cs - ly * sn, c.cy + oy + lx * sn + ly * cs }
+					end
+					local shown = clipPoly(pts, box)
+					if #shown >= 3 then -- 어두운 유리 조각
+						ctx:alpha(min(1, PAGONG.tint * 1.5) * a)
+						poly(ctx, shown, PAGONG.glass)
+					end
+					ctx:alpha(a)
+					local edge = if u < 0.08 then tone.w elseif u < 0.3 then tone.l else tone.n
+					for i = 1, #pts do -- 달아오른 가장자리(= 금)
+						local p0, p1 = pts[i], pts[i % #pts + 1]
+						if not (c.b == 3 and hyp(p0[1] - p1[1], p0[2] - p1[2]) > 300) then
+							lineIn(ctx, p0[1], p0[2], p1[1], p1[2], edge, 1, box)
+						end
+					end
+					if c.glint > 0.45 and #pts > 4 then -- 유리의 빛 줄
+						local p0, p1 = pts[2], pts[#pts - 1]
+						lineIn(ctx, p0[1] * 0.7 + p1[1] * 0.3, p0[2] * 0.7 + p1[2] * 0.3, p0[1] * 0.3 + p1[1] * 0.7, p0[2] * 0.3 + p1[2] * 0.7, 0xffffff, 1, box)
+					end
+				end
+			end
+			ctx:alpha(1)
 		end)
-	end
-	g.after(WYRM_T * 0.78, function() -- 하늘로 솟구친다
-		g.invert(0.05)
-		g.shake(5, 0.3)
+		local c2 = Origin.camOf(g)
+		g.fx.add(0.3, function(ctx, k)
+			ctx:alpha(0.25 * (1 - k))
+			ctx:style(tone.n)
+			ctx:rect(R(c2.x), R(c2.y), VW, VH)
+			ctx:alpha(1)
+		end, { back = true })
+		g.fx.shards(px, py, 14, tone, flameWith({ speed = 220, up = 60 }))
+		for _, m in g.mobs() do
+			local mx, my = m.x, m.y
+			pillar(g, mx, my, 16, 40 + (if m.boss then 30 else 0), { life = 0.5, seed = mx })
+			g.fx.shards(mx, my - (m.h or 16) / 2, 6, tone, flame)
+		end
 	end)
 end
 
@@ -94883,26 +95567,16 @@ local function fireRush(g)
 		g.fx.shards(g.x, g.y - 8, 6, tone, flame)
 	end)
 end
--- 작열권(2차 보스기 — 2026-10-25 사용자 "샐래맨더도 불꽃돌진 일반이동기로 쿨타임달고 보스기 추가 … 액시온도 도약강타 일반 이동기로 바꾸고 앞으로 돌진하는스킬로 바꾸고 쿨타임달고 보스기 새로 만들어"): 주먹을 크게 내질러(punch 6장) 앞의 적에 박고(한 번) · 0.12초 뒤 그 자리에서 불꽃이 X자로 터진다(한 번 더). 이름 · 모양 · 숫자는 제가 정한 것
---  강화판(2026-11-04): 1.5배의 불주먹 · X에 十까지 겹친 불꽃(여덟 갈래) · 별 모양 섬광 · 터지는 둘레 24 → 34
+-- 작열권(2차 보스기 — 2026-10-25 사용자 "샐래맨더도 불꽃돌진 일반이동기로 쿨타임달고 보스기 추가 … 액시온도 도약강타 일반 이동기로 바꾸고 앞으로 돌진하는스킬로 바꾸고 쿨타임달고 보스기 새로 만들어"): 주먹을 크게 내질러(punch 6장) 앞의 적에 박고(한 번) · 0.12초 뒤 그 자리에서 한 번 더.
+--  2026-11-30 리마스터(사용자 "작열권,난타 합격"): 코드의 불주먹 · X자(十자) 불꽃 · 고리 · 별 섬광 → 맞는 자리에서 튀어나와 무는 용 머리 그림 하나(pfx_sl_headburst — 박혀 드는 불줄기 → 용 머리가 튀어나와 물고 번쩍 →
+--   덩이로 부서진다 · 강화판은 큰 머리 pfx_sl_headburst2). 판정 · 몫 · 강화판의 범위(터지는 둘레 24 → 34)는 그대로. 공방 kits/salamander.js의 blast와 같다
 local function blast(g)
 	local enh = g.s.enh == true
 	local x, y, dir, tone = g.fwd(if enh then 30 else 26), g.y - 9, g.dir, g.tone
-	g.fx.add(0.18, function(ctx, k) -- 앞으로 뻗는 큰 불주먹
-		ctx:alpha(1 - k * 0.6)
-		drawFist(ctx, x - dir * 8 + dir * 10 * k, y, if enh then 9 else 6, dir, tone)
-		ctx:alpha(1)
-	end)
+	g.play(if enh then "pfx_sl_headburst2" else "pfx_sl_headburst", "play", x, y, dir, {})
 	g.hit(0, if enh then 52 else 44, if enh then 34 else 28, 4, 4, { kb = 20, stop = 0.05 })
 	g.after(0.12, function()
-		for _, a in (if enh then { 45, -45, 0, 90 } else { 45, -45 }) do
-			g.fx.cut(x, y, if enh then (if a % 90 ~= 0 then 50 else 40) else 34, a, tone, { th = if enh then 7 else 5, life = 0.25 })
-		end
-		g.fx.ring(x, y, 3, 22, tone, { squash = 1, back = false, life = 0.25 })
-		if enh then
-			flash(g, x, y, 30)
-		end
-		g.fx.shards(x, y, if enh then 18 else 10, tone, flameWith({ speed = if enh then 160 else 120 }))
+		g.fx.shards(x, y, if enh then 8 else 5, tone, flameWith({ speed = if enh then 160 else 120 }))
 		g.hitAt(x, g.y, if enh then 34 else 24, if enh then 40 else 30, 6, { kb = 80, stop = 0.06 })
 		g.shake(1, 0.1)
 	end)
@@ -94929,35 +95603,22 @@ local more = {
 		{ clip = "wave", from = 14, to = 17, fps = 48 }, -- 자세를 곧 거둔다 — 불덩이는 그 뒤에 돌아와 손에 잡힌다. 후딜(셋째를 던진 뒤) 0.58 → 0.17초(2026-10-27 사용자 "3차 불덩이 날릴때 날리고 후 경직이 너무심해")
 	} },
 	{ id = "sl_barrage", key = "D", shot = 0.8, holdFor = 2, segs = {
-		{ clip = "punch", from = 0, to = 12, loopFrom = 6, fps = 36, hold = true, max = 3, min = 0.4, every = { 0.08, function(g) -- 앞에 겹쳐 찍히는 주먹 자국들
+		{ clip = "punch", from = 0, to = 12, loopFrom = 6, fps = 36, hold = true, max = 3, min = 0.4, every = { 0.08, function(g) -- 앞에 겹쳐 찍히는 용의 발톱 자국들(2026-11-30 — 그 전: 작은 고리 · 강화판 불주먹)
 			if g.held < 0.16 then
 				return
 			end
 			local x, y, dir, tone = g.fwd(20 + g.rnd() * 18), g.y - 4 - g.rnd() * 15, g.dir, g.tone
-			if g.s.enh then -- 강화판: 불주먹이 찍힌다
-				g.fx.add(0.12, function(ctx, k)
-					ctx:alpha(1 - k)
-					drawFist(ctx, x, y, 4, dir, tone)
-					ctx:alpha(1)
-				end)
+			clawMark(g, x, y, dir, if g.s.enh then 1.4 else 1)
+			if g.s.enh then
 				g.fx.shards(x, y, 2, tone, flameWith({ dir = dir, spread = 0.6 }))
-			else
-				g.fx.ring(x, y, 1, 6, tone, { squash = 1, back = false, life = 0.12 })
 			end
 			g.hit(0, 44, 26, 4, 2, {})
 		end } },
-		{ clip = "punch", from = 11, fps = 18, ev = { [12] = function(g) -- 마무리: 큰 꽃 모양 폭발 — 그때의 열기만큼 세다(강화판은 열기 가득의 세기 · 열두 갈래 · 별 모양 섬광 · 더 넓게)
+		{ clip = "punch", from = 11, fps = 18, ev = { [12] = function(g) -- 마무리: 용의 발톱 세 줄 + 불꽃 결정 가시(pfx_sl_claw · 강화판 pfx_sl_claw2 — 2026-11-30 · 그 전: 꽃 모양 불꽃 갈래 · 고리 · 별 섬광) — 그때의 열기만큼 세다(강화판은 열기 가득의 세기 · 더 넓게)
 			local enh = g.s.enh == true
 			local h, x, y = if enh then 100 else g.s.heat, g.fwd(if enh then 34 else 28), g.y - 9
-			for i = 0, (if enh then 11 else 7) do
-				local a = i * (if enh then 30 else 45)
-				g.fx.cut(x + cos(a * 0.01745) * 12, y - sin(a * 0.01745) * 12, (if enh then 30 else 22) + h * 0.12, a, g.tone, { th = if enh then 6 else 5, life = 0.3 })
-			end
-			if enh then
-				flash(g, x, y, 40, 0.26)
-			end
-			g.fx.ring(x, y, 4, 30, g.tone, { squash = 1, back = false })
-			g.fx.shards(x, y, if enh then 24 else 14, g.tone, flameWith({ speed = 160 }))
+			g.play(if enh then "pfx_sl_claw2" else "pfx_sl_claw", "play", x, y, g.dir, {})
+			g.fx.shards(x, y, if enh then 10 else 6, g.tone, flameWith({ speed = 160 }))
 			g.hit(0, if enh then 74 else 60, if enh then 54 else 44, 4, R(10 + h / 8), { kb = 160, stop = 0.08 }) -- 열기만큼: h / 5 → h / 8(2026-10-27 사용자 "살라 난타 조금 너프하자" — 열기 100이면 30 → 22.5)
 			g.shake(1, 0.12)
 		end } },
@@ -95000,39 +95661,40 @@ local more = {
 						end
 					end
 				end },
+				-- 2026-11-30(사용자 "화염해일도 마찬가지 색감, 불꽃형태만 들어가는거야"): 계단처럼 솟았다 꺼지는 세모 T.n개(높이 · 사이 · 밑변 · 앞으로 기운 끝 그대로)를
+				--  하나하나 같은 자리 · 같은 높이의 불꽃 혀(검붉은 테 · 주홍 · 금빛 · 짝수는 흰 심 — 끝이 일렁인다)로 그린다 · 끝 0.12초에 잦아든다. 판정 · 범위는 그대로
 				draw = function(ctx, p)
-					local by = p.y + off
-					for i = 0, T.n - 1 do
-						local h, x = (T.tri - i * T.tri / (T.n + 1)) * (0.7 + 0.3 * sin(p.t * 22 + i)), p.x - s * i * T.gap
-						poly(ctx, { { x - T.hw, by }, { x + s * 3, by - h }, { x + T.hw, by } }, if i % 2 == 1 then tone.n else tone.l)
+					local by, fade = p.y + off, min(1, (p.life - p.t) / 0.12)
+					for i = T.n - 1, 0, -1 do
+						local h, x = (T.tri - i * T.tri / (T.n + 1)) * (0.7 + 0.3 * sin(p.t * 22 + i)) * fade, p.x - s * i * T.gap
+						tongue(ctx, x, by, T.hw * 2.1, h, tone, { ang = 90 - s * 10, sway = s * (2 + sin(p.t * 30 + i * 1.7) * 1.5), core = i % 2 == 0 })
 					end
 				end,
 			})
 		end
 	end } }, { clip = "wave", from = 9, to = 17, fps = 32, float = true } } }, -- 해일을 보낸 뒤 자세를 거둔다 — 선딜 0.22초 · 후딜 0.39초 · 한 번 0.61초(10-27 0.45초 → 10-28 사용자 "공속이 너무 빨라졌어 원래 이전보다는 빨라야하는게 맞는데 지금은 너무빨라" — 처음 1.0초보다는 빠르게 · 공방 kits/salamander.js와 같다)
-	{ id = "sl_king", key = "F", shot = 0.95, segs = { -- 누를 때마다 좌우 주먹: 첫 주먹 → 둘째 주먹 → 셋째에 겹 폭발
+	{ id = "sl_king", key = "F", shot = 0.95, segs = { -- 누를 때마다 좌우 주먹: 첫 주먹 → 둘째 주먹 → 셋째에 용이 문다(위 fist · kingHead — 2026-11-30)
 		{ clip = "punch", from = 0, to = 9, fps = 26, ev = { [6] = function(g)
 			fist(g, 9)
 		end } },
 		{ clip = "punch", from = 10, fps = 24, needPress = true, ev = { [12] = function(g)
-			fist(g, 9)
+			fist(g, 9, true)
 		end } },
 		{ clip = "punch", from = 0, to = 9, fps = 22, needPress = true, ev = { [6] = function(g)
-			-- 셋째 폭발: 앞 60 → 70 · 둘레 44 → 62(강화판 56 → 76) — 앞 16 ~ 104 → 8 ~ 132점(2026-11-10 사용자 "살라 4차 보스기 가로 사거리 조금더 길어져야한다" · 붙어 선 적도 맞게 가까운 쪽도 덮는다 · 이펙트도 그만큼 · 제가 정한 것)
-			local x, y, gy, enh = g.fwd(70), g.y - 9, g.y, g.s.enh == true
-			fist(g, 0)
-			g.after(0.16, function()
-				g.fx.ring(x, y, 4, 48, g.tone, { squash = 1, back = false })
-				g.fx.ring(x, y, 2, 32, g.tone, { squash = 1, back = false, delay = 0.06 })
-				if enh then -- 강화판: 별 모양 섬광 · 양옆 72까지 불기둥(터지는 둘레 62 → 76)
-					flash(g, x, y, 60, 0.26)
+			-- 셋째: 주먹 끝에 느리게 무는 용 머리 하나(앞 KING.at3점 — 무는 때 KING.bite초에 판정 · 그 전: 큰 불주먹이 날아가고 0.16초 뒤 겹 고리 폭발)
+			--  판정: 앞 70 · 둘레 62(강화판 76) — 앞 8 ~ 132점(2026-11-10 사용자 "살라 4차 보스기 가로 사거리 조금더 길어져야한다" 그대로 · 붙어 선 적도 맞는다)
+			local x, y, gy, enh, dir = g.fwd(70), g.y - 9, g.y, g.s.enh == true, g.dir
+			smear(g, g.fwd(10), y, dir, 14)
+			kingHead(g, enh, 0, true)
+			g.after(KING.bite, function()
+				if enh then -- 강화판: 양옆 72까지 불기둥(터지는 둘레 62 → 76)
 					for i = -3, 3 do
 						pillar(g, x + i * 24, gy, 14 - abs(i), 52 - abs(i) * 8, { delay = 0.03 * abs(i), life = 0.5, seed = i })
 					end
 				end
-				g.fx.shards(x, y, if enh then 34 else 24, g.tone, flameWith({ speed = 210 }))
+				g.fx.shards(x, y, if enh then 10 else 6, g.tone, flameWith({ speed = 210 }))
 				g.hitAt(x, gy, if enh then 76 else 62, if enh then 60 else 50, 16, { kb = 150, stop = 0.08 })
-				g.shake(1, 0.12)
+				g.shake(2, 0.14)
 			end)
 		end } },
 	} },
@@ -95043,14 +95705,10 @@ local more = {
 		g.fx.aura(g.x, g.y, g.tone, { r = 22, h = 40 })
 		g.fx.shards(g.x, g.y - 8, 20, g.tone, flameWith({ speed = 130, up = 100 }))
 	end },
-	{ id = "sl_wyrm", key = "B", shot = 0.9, segs = { { clip = "punch", fps = 16, start = function(g) -- 화룡 승천(위 wyrm)
-		g.dim(0.5, 1.6)
-	end, ev = { [4] = wyrm } } } },
-	{ id = "sl_dragon", key = "G", ground = true, shot = 0.75, segs = { -- 화산권(위 volcano — 돌진 없이 제자리에서)
-		{ clip = "slam", from = 5, fps = 20, start = function(g) -- (화염 강타와 같은 장 — 내려치기까지 0.3초)
-			g.dim(0.4, 1.3)
-			volcanoCrack(g)
-		end, ev = { [11] = volcano } },
+	{ id = "sl_wyrm", key = "B", shot = 0.9, segs = { { clip = "punch", fps = 16, ev = { [4] = pagong } } } }, -- 파공권(그 전 화룡 승천 — 위 pagong · 어둠은 pagong이 유리로 그린다)
+	{ id = "sl_dragon", key = "G", ground = true, shot = 0.75, segs = { -- 화산권(위 barrage — 제자리에서 주먹을 빠르게 되풀이하다(BARRAGE.slam - 0.2초) 내리친다(slam 7 → 11장 = 0.2초 — 두 주먹이 꽂히는 때))
+		{ clip = "punch", from = 0, to = 12, loopFrom = 6, fps = 30, loop = true, dur = BARRAGE.slam - 0.2, fixed = true, start = barrage }, -- fixed = 공격 속도를 타지 않는다: 타격의 때(g.after)와 그림(pfx_sl_firebarrage)이 제 빠르기로 흐르므로 몸도 그 길이만큼 묶인다(공속이 높아도 내리꽂기 전에 다른 기술로 넘어가지 못한다 — 2026-11-30 제가 정한 것)
+		{ clip = "slam", from = 7, fps = 20, fixed = true },
 	} },
 	{ id = "sl_ember", key = "T" }, -- 사출기: 켜고 끈다(판정은 아래 onHit)
 	dash("sl_roll", "dash", 3, 430, 73),
@@ -95075,7 +95733,7 @@ end
 --  그 전(같은 날): pixelfx로 만든 휘날리는 불(fxart의 sl_fullheat — 35 x 37 · 18장) — 크고 어수선했다. 공방 kits/salamander.js와 같다(모양 · 크기 · 빠르기는 제가 정한 것)
 local HEADS = require(script.Parent.Parent.data["salaHeads.generated"])
 local DYE = require(script.Parent.Parent.data["dye.generated"])
-local CREST = { dx = -2, dy = -9, fps = 10, pink = { 0xb11fa5, 0xff3e9f, 0xff7ea2, 0xffd6e6 }, frames = {
+local CREST = { dx = -2, dy = -9, fps = 10, pink = { 0xc9281f, 0xf2561d, 0xffc23d, 0xfff3a6 }, frames = { -- (기본 = 불색 — 2026-11-30 분홍에서 바꿈 · 이름 pink는 그대로)
 	{ ".o.........", ".mo....o...", ".mlo...mo..", "omlmo.oml.o", "mllmmomllom", "mlcllmlclml", "mlccllcccll", ".lcccccccl." },
 	{ "......o....", ".o....mo...", ".mo...mlo..", "omlo.omll.o", "mlmmomllmom", "mlclmllclml", "mlccllcccll", ".lcccccccl." },
 	{ "..o........", ".om.....o..", ".mlo...om..", "omll.omlo.o", "mllmomlmmom", "mlclmllclml", "mlccllcccll", ".lcccccccl." },
@@ -95093,13 +95751,86 @@ local function crestRamp(g)
 	end
 	return CREST.pink
 end
+-- 캐시 무기의 색을 따르는 것(2026-11-30 사용자 "캐시무기에따라 주먹 불색깔, 게이지 찼을때 머리위불꽃, 둘레띠, 용표시가 캐시무기에 따라 변동되게하자"):
+--  주먹의 불(캐릭터 그림의 무기 점) · 머리 위 불꽃 갓 · 몸을 감는 띠 · 연환 칸(위 crestRamp)에 더해 띠 끝의 용 머리 — 게임은 그림을 화면에서 칠할 수 없어 캐시 무기마다 미리 칠한 그림 pfx_sl_minihead_<무기>를 쓴다
+local function headOf(g): string
+	local id = g.wskin
+	if id then
+		for _, q in DYE.skins do
+			if q.id == id then
+				return "pfx_sl_minihead_" .. string.sub(id, 7) -- (wskin_gold → gold)
+			end
+		end
+	end
+	return "pfx_sl_minihead"
+end
+-- 몸을 휘감는 불의 용(연환 — 2026-11-29 ~ 11-30 리마스터 · 공방 kits/salamander.js의 coil): 꼬리는 발밑 뒤쪽에서 시작해 몸을 감아 오르고, 다섯 단의 끝(머리)은 늘 가슴 높이의 「앞」.
+--  rx · ry = 감는 둘레(옆 · 앞뒤) · h = 발밑에서 머리까지(얼굴 · 머리 위 칸을 가리지 않게 가슴까지) · turns = 감긴 바퀴 · n = 마디 수 · wob = 꿈틀거림(라디안).
+--  단(steps — 열기 20마다)만큼 길어진다 · 몸 뒤로 도는 반은 drawBack · 앞의 반은 draw · 5단이면 끝에 작은 용 머리 그림(g.spriteOf — 턱을 딱딱 문다) · 그 전에는 앞 끝이 하얗게 탄다.
+--  탈것 위 · 쓰러지는 동안은 없다. 1단계: 내 화면의 내 열기로만 그린다(남의 열기는 서버가 알리지 않는다)
+local COIL = { rx = 11, ry = 3, h = 9, turns = 1.25, n = 36, wob = 0.18 }
+local function coilAt(g, u: number): (number, number, number) -- u = 1(머리)이 보는 쪽 앞에 온다 · 셋째 = 앞(0 이상) · 뒤
+	local k = ((g.hero and g.hero.scale) or 1) * SIZE
+	local a = (if g.dir > 0 then 0 else math.pi) - (1 - u) * COIL.turns * 6.2832 + COIL.wob * sin(g.clock * 5 - u * 7)
+	return g.x + cos(a) * COIL.rx * k, g.y - 3 - u * COIL.h * k + sin(a) * COIL.ry, sin(a)
+end
+local function coil(ctx, g, front: boolean)
+	local n, pose = steps(g), g.pose
+	if n <= 0 or g.riding or (pose and pose.clip == "death") then
+		return
+	end
+	local r, top = crestRamp(g), R(COIL.n * n / 5)
+	for i = 0, top do
+		local x, y, depth = coilAt(g, i / COIL.n)
+		if (depth >= 0) == front then
+			local w = 1 + R(i / max(1, top)) -- 꼬리(발밑)는 가늘고 머리 쪽으로 굵다
+			local px, py = R(x - w / 2), R(y - w / 2)
+			ctx:style(if front then r[2] else r[1])
+			ctx:rect(px, py, w, w)
+			if w > 1 then
+				ctx:style(if front then r[3] else r[2])
+				ctx:rect(px, py, w - 1, 1)
+			end
+			if i % 6 == 3 and w > 1 then -- 등의 불꽃 가시
+				ctx:style(if front then r[3] else r[2])
+				ctx:rect(R(x), py - 2, 1, 2)
+			end
+		end
+	end
+	local hx, hy = coilAt(g, top / COIL.n)
+	if n < 5 then -- 아직 머리가 없다: 앞 끝이 하얗게 탄다
+		if front then
+			ctx:style(r[4])
+			ctx:rect(R(hx) - 1, R(hy) - 1, 2, 2)
+		end
+		return
+	end
+	if front and g.spriteOf then -- 5단: 머리(늘 앞에) — 보는 쪽으로 턱을 벌린다
+		g.spriteOf(headOf(g), "play", floor(g.clock * 12) % 6, R(hx), R(hy) - 2, g.dir)
+	end
+end
+-- 한 단 올랐다: 용의 앞 끝에서 불티가 튄다 · 5단이 되는 순간: 머리가 포효한다(흰 섬광 · 살짝 흔들림)
+local function linkUp(g)
+	local n = steps(g)
+	local x, y = coilAt(g, n / 5)
+	local r, dir = crestRamp(g), g.dir
+	local tone = { d = r[1], n = r[2], l = r[3], w = r[4] }
+	g.fx.shards(x, y, if n >= 5 then 12 else 4, tone, flameWith({ speed = if n >= 5 then 90 else 50, up = 70, life = 0.45 }))
+	if n >= 5 then
+		g.fx.add(0.18, function(ctx, k)
+			poly(ctx, starPts(x + dir * 4, y - 2, 14 * (1 - k * 0.6), k), if k < 0.4 then tone.w else tone.l)
+		end)
+		g.shake(1, 0.1)
+	end
+end
 
 local salamander = {
-	tone = "pink",
+	size = SIZE, -- 그리는 크기(위 SIZE)
+	tone = "fire", -- 2026-11-30 분홍 → 불색(사용자 "샐래맨더의 색을 전체적으로 불색으로바꿔")
 	toggle = "sl_ember",
 	icons = { c_hero = "moon", sl_ember = "star", sl_tempo = "haste", sl_warm = "up", sl_cross = "shield", sl_overheat = "flame" },
 	init = function(g)
-		g.s = { heat = 0, lastHit = -9, emberAt = -9, aura = 0, step = 0, fullOn = false, enh = false, enhAt = -9 }
+		g.s = { heat = 0, lastHit = -9, emberAt = -9, aura = 0, step = 0, fullOn = false, enh = false, enhAt = -9, links = 0 } -- links = 지난번의 연환 단(화면 — 오르는 순간을 안다)
 	end,
 	haste = function(g)
 		return 1 + (if g.has("sl_tempo") then 0.25 else 0) + (if g.has("sl_warm") then 0.1 else 0)
@@ -95151,14 +95882,18 @@ local salamander = {
 		elseif g.authority and g.clock - g.s.lastHit > HEAT.cool then -- 식는 것은 서버가 셈한다(화면은 받은 값을 그린다)
 			g.s.heat = max(0, g.s.heat - HEAT.decay * (if g.sk("sl_heat2") > 0 then 0.6 else 1) * dt)
 		end
-		-- 가득 찼다(사냥기 · 보스기가 강화판으로 나간다): 머리에서 불티가 한 번 확(그 뒤로는 drawBack의 불꽃 갓 — 같은 색)
+		-- 가득 찼다(사냥기 · 보스기가 강화판으로 나간다): 그 뒤로는 drawBack의 불꽃 갓(머리에서 확 튀던 불티는 아래 5단의 포효가 맡는다 — 2026-11-30)
 		if full(g) and not g.s.fullOn and g.sk("sl_heat") > 0 then
 			g.s.fullOn = true
-			local r = crestRamp(g)
-			g.fx.shards(g.x, g.y - 18, 8, { d = r[1], n = r[2], l = r[3], w = r[4] }, flameWith({ speed = 70, up = 90 }))
 		elseif not full(g) then
 			g.s.fullOn = false
 		end
+		-- 연환의 단이 올랐다(화면만 — 위 linkUp): 열기를 배운 사람만 · 서버는 그리지 않는다
+		local links = if g.sk("sl_heat") > 0 then steps(g) else 0
+		if links > (g.s.links or 0) and not g.authority then
+			linkUp(g)
+		end
+		g.s.links = links
 		if g.has("sl_overheat") then -- 폭주: 몸 둘레에 계속 타오르는 불, 발자국마다 불
 			g.s.aura += dt
 			if g.s.aura > 0.06 then
@@ -95174,24 +95909,25 @@ local salamander = {
 			end
 		end
 	end,
-	drawBack = function(ctx, g) -- 가득 찬 열기: 머리 위의 불꽃 갓(위 CREST) · 맞불: 몸을 두른 불꽃 고리
+	drawBack = function(ctx, g) -- 가득 찬 열기: 머리 위의 불꽃 갓(위 CREST) · 연환의 불의 용 — 몸 뒤로 도는 반(앞의 반은 draw) · 맞불: 몸을 두른 불꽃 고리
 		local pose = g.pose
 		local head = g.s.fullOn and pose and pose.clip ~= "death" and not g.riding and HEADS[pose.clip] and HEADS[pose.clip][(pose.f or 0) + 1] -- (쓰러지는 동안 · 탈것 위에서는 없다)
 		if head then
 			local F = CREST.frames[floor(g.clock * CREST.fps) % #CREST.frames + 1]
-			local r, k, x0, y0, flip = crestRamp(g), (g.hero and g.hero.scale) or 1, R(g.x), R(g.y), g.dir < 0 -- k = 몸의 크기(거신 — 몸처럼 발밑에서 커진다)
+			local r, k, x0, y0, flip = crestRamp(g), ((g.hero and g.hero.scale) or 1) * SIZE, R(g.x), R(g.y), g.dir < 0 -- k = 몸의 크기(거신 — 몸처럼 발밑에서 커진다 · 이 직업은 0.9배로 그린다)
 			local sz = math.max(1, R(k))
 			for j, row in F do
 				for i = 1, #row do
 					local c = CREST_IDX[string.sub(row, i, i)]
 					if c then
-						local dx, dy = (head[1] + CREST.dx + i - 1) * k, (head[2] + CREST.dy + j - 1) * k
+						local dx, dy = R((head[1] + CREST.dx + i - 1) * k), R((head[2] + CREST.dy + j - 1) * k) -- (먼저 반올림한다 — 줄여 그려도 왼쪽을 볼 때 점 그대로 뒤집힌다)
 						ctx:style(r[c])
-						ctx:rect(R(if flip then x0 - dx - sz else x0 + dx), R(y0 + dy), sz, sz)
+						ctx:rect(if flip then x0 - dx - sz else x0 + dx, y0 + dy, sz, sz)
 					end
 				end
 			end
 		end
+		coil(ctx, g, false)
 		if g.has("sl_cross") then
 			for i = 0, 11 do
 				local a = g.clock * 5 + i * 0.5236
@@ -95201,19 +95937,23 @@ local salamander = {
 			end
 		end
 	end,
-	draw = function(ctx, g) -- 열기 막대(발밑의 이름표 바로 아래 — 핵심 장치): 눈금을 넘으면 달아오름(깜빡) · 가득이면 하얗게 깜빡(사냥기 · 보스기가 강화판으로 나간다). 열기를 배운 내 캐릭터에만 보인다
+	-- 연환의 불의 용(앞의 반) + 머리 위의 연환 칸 다섯(3점씩 · 사이 1점 — 열기 20마다 한 칸): 다섯 칸이 차면 하얗게 깜빡인다(사냥기 · 보스기가 강화판으로 나간다). 열기를 배운 내 캐릭터에만 보인다
+	--  2026-11-30 리마스터(공방 kits/salamander.js의 draw): 그 전의 열기 막대(18점 · 달아오름 눈금)를 칸 다섯으로 · 색은 캐시 무기를 따른다(crestRamp — 없으면 불색).
+	--  달아오름(1단계에 남아 있는 규칙)은 찬 칸이 밝은 색으로 깜빡여 보인다(그 전: 막대가 깜빡 + 눈금 · 제가 정한 것)
+	--  자리 = 머리 위(2026-11-25 사용자 "리퍼 사신화나, 살라맨더 게이지들 머리 위로 올리자 무니처럼" — Common.GAUGE_UP)
+	draw = function(ctx, g)
+		coil(ctx, g, true)
 		if g.sk("sl_heat") <= 0 then
 			return
 		end
-		-- 발밑에서 Common.GAUGE_DOWN만큼 아래: 이름표(발밑 2~9점)에 가리지 않는다(사용자 2026-10-11: "캐릭터 아래에 게이지 보여주는 스킬들이 … 닉네임이랑 겹쳐서 가려버리는 문제")
-		local x, y, w = R(g.x) - 9, R(g.y) - Common.GAUGE_UP, R((18 * g.s.heat) / 100) -- 머리 위(2026-11-25 사용자 "리퍼 사신화나, 살라맨더 게이지들 머리 위로 올리자 무니처럼" — 그 전: 발밑 이름표 아래 Common.gaugeDown · 칭호를 달았으면 칭호 줄 밑)
+		local x, y, n = R(g.x) - 9, R(g.y) - Common.GAUGE_UP, steps(g)
+		local blink, cr, warm = floor(g.clock * 10) % 2 == 1, crestRamp(g), hot(g)
 		ctx:style(0x12161c)
-		ctx:rect(x - 1, y - 1, 20, 4)
-		local blink = floor(g.clock * 10) % 2 == 1
-		ctx:style(if g.s.heat >= HEAT.max then (if blink then 0xffffff else g.tone.l) elseif hot(g) then (if blink then g.tone.l else g.tone.n) else g.tone.n)
-		ctx:rect(x, y, w, 2)
-		ctx:style(0xeef6f6)
-		ctx:rect(x + R(18 * hotAt(g) / 100), y - 1, 1, 4)
+		ctx:rect(x - 1, y - 1, 21, 4)
+		for i = 0, 4 do
+			ctx:style(if i >= n then 0x393e46 elseif n >= 5 then (if blink then 0xffffff else cr[3]) elseif warm and blink then cr[3] else cr[2])
+			ctx:rect(x + i * 4, y, 3, 2)
+		end
 	end,
 	-- 서버가 정해 화면에 알리는 것(g.call)
 	calls = {
@@ -101591,6 +102331,7 @@ local function makeG(self, a)
 	end
 	g.shake, g.stop, g.invert, g.dim, g.ghost, g.sprite, g.call, g.split = NOOP, NOOP, NOOP, NOOP, NOOP, NOOP, NOOP, NOOP -- split = 화면 가르기(화면만 — 2026-10-24)
 	g.play, g.breakScreen = NOOP, NOOP -- 각성기의 큰 그림 · 화면 깨기(화면만 — 2026-11-15)
+	g.spriteOf = NOOP -- 아무 그림판의 그림을 덧그린다(화면만 — 2026-11-30 살라맨더 불띠의 용 머리)
 	-- (g.revive — 무니의 소생 — 은 뺐다: 2026-11-23 사용자 "무니 소생 삭제하고")
 	function g.after(d: number, fn)
 		table.insert(self.timers, { t = d, fn = fn, a = a, ctx = a.ctx })
@@ -102065,7 +102806,7 @@ function Caster:sub(h: number)
 			end
 			continue
 		end
-		local haste = if s.charge then 1 else Buffs.haste(hero) -- 공격 속도 버프: 동작 · 타격 시점 · 되풀이 타격 간격이 빨라진다(힘 모으기 구간은 그대로)
+		local haste = if s.charge or s.fixed then 1 else Buffs.haste(hero) -- (fixed = 그림의 때에 맞춘 구간 — 살라맨더 화산권 2026-11-30) 공격 속도 버프: 동작 · 타격 시점 · 되풀이 타격 간격이 빨라진다(힘 모으기 구간은 그대로)
 		sk.t += h * haste
 		local f = (s.from or 0) + floor(sk.t * (s.fps or 14))
 		for _, e in s.evs do
@@ -148173,7 +148914,7 @@ end
 local function stepKit()
 	local sk = state.skill
 	local s, body, a = sk.s, state.body, state.actor
-	sk.t += STEP * (if s.charge then 1 else state.haste) -- 공격 속도 버프: 동작이 그만큼 빨라진다(힘 모으기 구간은 그대로)
+	sk.t += STEP * (if s.charge or s.fixed then 1 else state.haste) -- (fixed = 그림의 때에 맞춘 구간 — 살라맨더 화산권 2026-11-30) 공격 속도 버프: 동작이 그만큼 빨라진다(힘 모으기 구간은 그대로)
 	a.x, a.y, a.dir, a.ground, a.vx, a.vy = body.x, body.y, state.dir, body.ground, body.vx or 0, body.vy or 0
 	local down = sk.action ~= nil and Input.held(sk.action)
 	local done
@@ -155001,6 +155742,7 @@ function Cast.new(view, scene, effects, mobs)
 	self.sx, self.sy = 0, 0 -- 이번 장의 흔들림(장면이 맵 틀을 이만큼 민다)
 	self.own = nil -- 나
 	self.sprites, self.spriteN = {}, 0 -- 몸의 실루엣을 덧그리는 그림들(장마다 쓴 만큼만 보인다)
+	self.pics, self.picN = {}, 0 -- 아무 그림판의 그림을 색 그대로 덧그리는 그림들(g.spriteOf — 장마다 쓴 만큼만 보인다 · 2026-11-30)
 	-- 화면 반전(시험 탭은 한두 장 색을 뒤집는다 — 게임은 뒤집지 못해 흰빛으로 번쩍인다)
 	local flash = Instance.new("Frame")
 	flash.Name = "Flash"
@@ -155350,7 +156092,7 @@ local function makeG(self, a)
 	function g.ghost(color)
 		local p = a.pose
 		if p and self.effects then
-			self.effects:ghost(a.who, p.clip, p.f + 1, a.x, a.y, a.dir, Color3.fromRGB(bit32.rshift(color or a.tone.n, 16), bit32.band(bit32.rshift(color or a.tone.n, 8), 255), bit32.band(color or a.tone.n, 255)))
+			self.effects:ghost(a.who, p.clip, p.f + 1, a.x, a.y, a.dir, Color3.fromRGB(bit32.rshift(color or a.tone.n, 16), bit32.band(bit32.rshift(color or a.tone.n, 8), 255), bit32.band(color or a.tone.n, 255)), a.kit and a.kit.size) -- (size = 줄여 그리는 직업 — 잔상도 그 크기)
 		end
 	end
 	-- 잔상을 아무 자리에(리븐의 잔영 베기 — 2026-10-30): 그 동작의 f째 장(0부터)을 (x, y)에 한 색으로 남긴다(잔상처럼 옅어진다)
@@ -155381,6 +156123,26 @@ local function makeG(self, a)
 		end
 		local c = (o and o.color) or a.tone.n
 		sp.label.ImageColor3 = Color3.fromRGB(bit32.rshift(c, 16), bit32.band(bit32.rshift(c, 8), 255), bit32.band(c, 255))
+		sp.label.ImageTransparency = 1 - ((o and o.alpha) or 1)
+		sp:set(clip, f + 1, x, y, dir, o and o.scale)
+	end
+	-- 아무 그림판(who)의 그 동작의 f째 장(0부터)을 색 그대로 (x, y)에 그린다 — 그리는 동안(draw · drawBack)에만 부른다: 그 장면에 부르지 않으면 보이지 않는다.
+	--  (2026-11-30 살라맨더의 연환: 몸을 감는 불띠 끝의 작은 용 머리 pfx_sl_minihead — 공방 luneTab.js의 g.spriteOf) o = { z(층 — 없으면 그 사람 몸의 바로 앞) · alpha · scale }
+	function g.spriteOf(who: string, clip: string, f: number, x: number, y: number, dir: number, o)
+		if not Sprite.has(who) then
+			return -- 그 그림판이 없다(아직 싣지 않은 그림)
+		end
+		self.picN += 1
+		local sp = self.pics[self.picN]
+		if not sp or sp.who ~= who then
+			if sp then
+				sp:destroy()
+			end
+			sp = Sprite.new(self.view.heroLayer, who, 1)
+			sp.label.Name = "Pic"
+			self.pics[self.picN] = sp
+		end
+		sp.label.ZIndex = (o and o.z) or ((a.bodyZ or 2) + 1)
 		sp.label.ImageTransparency = 1 - ((o and o.alpha) or 1)
 		sp:set(clip, f + 1, x, y, dir, o and o.scale)
 	end
@@ -155435,7 +156197,9 @@ end
 function Cast:look(a, body, clip: string, frame: number, x: number, y: number, dir: number, fade: number?)
 	local kit, g = a.kit, a.g
 	-- rideSize = 탄 동안 줄여 그리는 배(boot — rideView가 돌려준 것) · grow = 힘을 모은 단계마다 커지는 몫(액시온 — 2026-10-28 리마스터 · 그리기만)
-	local sc = (a.scale or 1) * (a.rideSize or 1) * (1 + (if kit and kit.grow then kit.grow * (a.charge or 0) else 0))
+	-- size = 그 직업을 그리는 크기(살라맨더 0.9 — 2026-11-30 사용자 "샐래맨더 캐릭터크기가 좀 커 좀줄이자" · "같은디자인, 같은비율로 줄여야지": 그림은 그대로 두고 작게 그린다 · 그리기만)
+	local sc = (a.scale or 1) * (a.rideSize or 1) * (1 + (if kit and kit.grow then kit.grow * (a.charge or 0) else 0)) * ((kit and kit.size) or 1)
+	a.bodyZ = body.label.ZIndex -- (g.spriteOf가 몸의 바로 앞에 놓는다)
 	local alpha = max(fade or 0, 1 - (a.alpha or 1))
 	body:set(clip, frame, x, y, dir, sc)
 	body.label.ImageTransparency = alpha
@@ -155879,7 +156643,7 @@ function Cast:update(dt: number)
 		local sk = a.skill
 		if sk then
 			local s = sk.s
-			local haste = if s.charge then 1 else (a.haste or 1) -- 공격 속도 버프: 동작 · 타격 시점 · 되풀이 타격 간격이 빨라진다(힘 모으기 구간은 그대로)
+			local haste = if s.charge or s.fixed then 1 else (a.haste or 1) -- (fixed = 그림의 때에 맞춘 구간 — 살라맨더 화산권 2026-11-30) 공격 속도 버프: 동작 · 타격 시점 · 되풀이 타격 간격이 빨라진다(힘 모으기 구간은 그대로)
 			sk.t += dt * haste
 			local f = (s.from or 0) + floor(sk.t * (s.fps or 14))
 			for _, e in s.evs do
@@ -155998,6 +156762,7 @@ function Cast:draw()
 	back:begin(cx, cy)
 	front:begin(cx, cy)
 	self.spriteN = 0
+	self.picN = 0
 	self.flash.Visible = self.invertT > 0
 	local own = self.own
 	-- 큰 기술 · 극딜: 배경을 어둡게 눌러 네온이 도드라지게
@@ -156089,6 +156854,9 @@ function Cast:draw()
 	end
 	for i = self.spriteN + 1, #self.sprites do
 		self.sprites[i].label.Visible = false
+	end
+	for i = self.picN + 1, #self.pics do
+		self.pics[i].label.Visible = false
 	end
 	back:present()
 	front:present()
@@ -157302,6 +158070,14 @@ local Ui = require(script.Parent.ui.ui)
 local C = Ui.COLOR
 local INK = Color3.fromRGB(18, 22, 28)
 local WHITE, GRAY, MINT, PINK = C.text, C.dim, C.accent, C.pink
+-- 직업 색이 mint · pink가 아닌 직업(살라맨더 fire — 2026-11-30 분홍 → 불색)의 이름 색: 그 직업 색(combat.generated fx.tones의 n · 전에는 분홍이 아니면 모두 민트였다)
+local function toneColor(name: string): Color3
+	if name == "pink" then
+		return PINK
+	end
+	local t = name ~= "mint" and COMBAT.fx.tones[name]
+	return if t then Color3.fromRGB(t.n[1], t.n[2], t.n[3]) else MINT
+end
 
 local GROUND_Y = 124 -- 영웅들이 서는 높이(게임의 도트)
 local GAP = 70 -- 영웅 사이의 간격(게임의 도트 — 이름이 겹치지 않을 만큼)
@@ -157386,7 +158162,7 @@ function Chooser.run(): string
 	local function show()
 		local slot = slots[picked]
 		local c = slot.class
-		head:color(if c.tone == "pink" then PINK else MINT)
+		head:color(toneColor(c.tone))
 		head:set(c.weapon) -- 무기만 적는다 — 처음에는 아무 이야기도 들려주지 않는다(사용자 2026-10-08: "처음에는 아무 스토리도 모르다가 그냥 캐릭터 키우다가")
 		role:set(c.role)
 		for i, s in slots do
@@ -158569,6 +159345,9 @@ local GHOST, STREAK = COMBAT.fx.dash.ghost, COMBAT.fx.dash.streak
 Effects.TONE = {}
 for name, t in COMBAT.fx.tones do
 	Effects.TONE[name] = { n = Color3.fromRGB(t.n[1], t.n[2], t.n[3]), l = Color3.fromRGB(t.l[1], t.l[2], t.l[3]) }
+	if Effects.BIG[name] == nil then
+		Effects.BIG[name] = Effects.TONE[name].l -- 새 직업 색(fire — 2026-11-30 살라맨더 분홍 → 불색): 크리티컬 숫자 = 그 색의 밝은 색(전에는 mint · pink만 있어 색이 없었다)
+	end
 end
 
 -- layer = 게임 세계의 맨 위 층 · textLayer = 글씨의 층(화면 틀 — overlay) · heroLayer = 캐릭터들의 층(잔상은 캐릭터 뒤에 깔린다)
@@ -158640,6 +159419,7 @@ end
 -- 캐릭터 판의 동작 하나를 그 동작의 빠르기로 튼다(보스 패턴의 이펙트 그림 — shared/lune/bossfx.luau). 공방 시험 탭의 fx.sprite와 같은 셈
 --  opts: delay 늦게(음수면 그만큼 이미 흐른 데서) · back 몸들의 뒤(캐릭터들의 층 맨 아래) · loop 돌려 트는 시간(초 — 없으면 한 번 튼다) · vx 가는 빠르기(점/초) · drop · dropT 처음에 위에서 내려오는 점 · 초
 --        lo · hi 그 밖에서는 보이지 않는다(방의 벽) · fade 끝에서 사라지는 몫(0~1)
+--        alpha 비치는 정도(0~1 — 없으면 또렷하다 · 2026-11-30 살라맨더 염왕권의 연한 용 머리: 사용자 "훨씬 용머리가 연하게 출력되고")
 --        hold = { 장(0부터), 초 } 그 장에 그만큼 머문 뒤 이어서 튼다(2026-11-14 잠든 첫 용의 박힌 수정 — 6초 남았다 부서진다)
 function Effects:play(who: string, clip: string, x: number, y: number, dir: number, opts)
 	opts = opts or {}
@@ -158670,7 +159450,11 @@ function Effects:play(who: string, clip: string, x: number, y: number, dir: numb
 		lo = opts.lo,
 		hi = opts.hi,
 		fade = opts.fade or 0,
+		alpha = opts.alpha,
 	}
+	if opts.alpha then
+		sprite.label.ImageTransparency = 1 - opts.alpha
+	end
 	table.insert(self.sprites, rec)
 	return rec -- (일찍 끝내려면 rec.t = rec.life — 2026-10-28 불씨 도둑 두목의 바닥 불씨: 주우면 사라진다)
 end
@@ -158987,7 +159771,7 @@ function Effects:update(now: number, dt: number)
 				sp.sprite:set(sp.clip, if sp.loop then f % n + 1 else math.min(n, f + 1), x, y, sp.dir)
 				if sp.fade and sp.fade > 0 then
 					local k = sp.t / sp.life
-					sp.sprite.label.ImageTransparency = if k > 1 - sp.fade then 1 - math.max(0, (1 - k) / sp.fade) else 0
+					sp.sprite.label.ImageTransparency = 1 - (sp.alpha or 1) * (if k > 1 - sp.fade then math.max(0, (1 - k) / sp.fade) else 1)
 				end
 			end
 		end
@@ -167364,6 +168148,14 @@ local Ui = require(script.Parent.ui.ui)
 local C = Ui.COLOR
 local TXT = T.text
 local WHITE, GRAY, OFF, MINT, PINK = C.text, C.dim, C.off, C.accent, C.pink
+-- 직업 색이 mint · pink가 아닌 직업(살라맨더 fire — 2026-11-30 분홍 → 불색)의 이름 색: 그 직업 색(combat.generated fx.tones의 n · 전에는 분홍이 아니면 모두 민트였다)
+local function toneColor(name: string): Color3
+	if name == "pink" then
+		return PINK
+	end
+	local t = name ~= "mint" and COMBAT.fx.tones[name]
+	return if t then Color3.fromRGB(t.n[1], t.n[2], t.n[3]) else MINT
+end
 local GROUND = T.ground
 local CLOUD_SPEED = 2.2 -- 구름이 흘러가는 빠르기(도트/초)
 local DUST = 18 -- 떠오르는 달가루의 수
@@ -167991,7 +168783,7 @@ function Title.run(select, io)
 		local function show()
 			local slot = slots[chosen]
 			local c = slot.class
-			head:color(if c.tone == "pink" then PINK else MINT)
+			head:color(toneColor(c.tone))
 			head:set(c.name)
 			weapon:set(c.weapon)
 			role:set(c.role)
@@ -189319,2208 +190111,2221 @@ end
 return WeaponFx
 
 end
-runTest('140_lune_macro_log', function()
--- 「달의 계승자」 — 매크로의 행동 로그 분석(2026-11-09 사용자: "다른 상용화게임들이 매크로 방지책으로 사용하는 알고리즘같은게 있을거아니야 로그나")
---  shared/lune/sim/macro.luau의 Macro.act · Macro.cell · Macro.logScore(공방 design/macro.js의 log):
---   ① 자기 유사도(NCSOFT NDSS 2016) ② 같은 고리(NetEase NGUARD) ③ 같은 길(Mitterhofer 2009) — 합친 점수는 매크로 확인을 일찍 띄우는 데에만(날파리 · 벌에는 쓰지 않는다)
---  보는 것: 녹화 · 재생 매크로 = 「의심 높음」 · 보통 사람(섞인 행동 · 돌아다님 · 흔들리는 간격) = 로그로는 의심하지 않는다 · 한자리에서 한 키만 = 「의심 높음」까지는 아니다
-local Macro = req("ReplicatedStorage/shared/lune/sim/macro")
-local D = Macro.DATA
-local LG = D.log
-local T0 = 1000000
-
-expect(LG ~= nil and LG.level.mid < LG.level.high, "설계의 log(문턱 둘)")
-
-local function cellX(i: number): number
-	return i * LG.cell + 10
-end
--- secs초를 0.05초 걸음으로: plan(t, rng) = 그 걸음에 할 일 { act = kind?, cell = 칸 번호?, kill = true? }
-local function run(secs: number, seed: number, plan)
-	local st = Macro.new(T0, nil)
-	local rng = Random.new(seed)
-	local t = 0
-	while t < secs do
-		local now = T0 + math.floor(t)
-		local e = plan(t, rng)
-		if e then
-			if e.act then
-				Macro.act(st, e.act, t, now)
-				if string.sub(e.act, 1, 2) == "s:" then
-					Macro.onSkill(st, string.sub(e.act, 3), t)
-				end
-			end
-			if e.cell then
-				Macro.onMove(st, cellX(e.cell), 176, now)
-				Macro.cell(st, cellX(e.cell), 176, t, now)
-			end
-			if e.kill then
-				Macro.onKill(st, now)
-			end
-		end
-		t += 0.05
-	end
-	return st, T0 + math.floor(secs)
-end
-
--- ① 녹화 · 재생 매크로: 같은 다섯 행동을 0.8초마다(±0.02초 — 서버가 받는 때의 흔들림) · 같은 여섯 칸의 길을 0.67초마다 · 3초마다 처치
-do
-	local LOOP = { "s:axe", "s:spin", "pick", "s:axe", "s:slam" }
-	local ROUTE = { 1, 2, 3, 4, 3, 2 }
-	local nextAct, nextMove, nextKill, ia, im = 0, 0, 0, 0, 0
-	local st, now = run(20 * 60, 7, function(t, rng)
-		local e = nil
-		if t >= nextAct then
-			ia = ia % #LOOP + 1
-			e = { act = LOOP[ia] }
-			nextAct = t + 0.8 + rng:NextNumber(-0.02, 0.02)
-		end
-		if t >= nextMove then
-			im = im % #ROUTE + 1
-			e = e or {}
-			e.cell = ROUTE[im]
-			nextMove = t + 0.67 + rng:NextNumber(-0.02, 0.02)
-		end
-		if t >= nextKill then
-			e = e or {}
-			e.kill = true
-			nextKill = t + 3
-		end
-		return e
-	end)
-	local r = Macro.logScore(st, now)
-	expect(r ~= nil, "매크로: 점수가 있다")
-	if r then
-		print(("[MACROLOG] 매크로: 점수 %.2f · 1분 되풀이 %s · 고리 %s · 길 %s"):format(r.score,
-			if r.sim then ("%.3f(±%.3f)"):format(r.sim.mean, r.sim.sd) else "-",
-			if r.loop then ("%.0f%% ±%.1f%% %d바퀴(길이 %d)"):format(r.loop.cover * 100, r.loop.cv * 100, r.loop.laps, r.loop.len) else "-",
-			if r.route then ("%.0f%% ±%.1f%% %d바퀴(길이 %d)"):format(r.route.cover * 100, r.route.cv * 100, r.route.laps, r.route.len) else "-"))
-		expect(r.score >= LG.level.high, ("매크로: 합친 점수 %.2f ≥ %.2f(의심 높음)"):format(r.score, LG.level.high))
-		expect(r.loop ~= nil and r.loop.score > 0.8, "매크로: 같은 고리를 같은 시간에 돈다")
-		expect(r.route ~= nil and r.route.score > 0.8, "매크로: 같은 길을 같은 시간에 돈다")
-		expect(r.sim ~= nil and r.sim.mean > 0.98, "매크로: 1분마다 같은 비율")
-	end
-	eq(Macro.level(st, now), "low", "매크로: 행동 로그가 높아도 확인은 잦아지지 않는다(2026-11-17 사용자 \"정확히 매크로 쓴사람한테만 그 제재가 들어가야하는건데\" — 확인이 잦아지는 것은 확정으로만 · 행동 로그는 관리 창의 차례에만)")
-	expect(Macro.level(st, now, true) ~= "high", "날파리의 셈(noLong)에는 로그를 쓰지 않는다")
-	-- every초 동안은 앞의 셈을 그대로
-	local again = Macro.logScore(st, now + LG.every - 1)
-	expect(again == r, "every초 안에는 다시 셈하지 않는다")
-end
-
--- ② 보통 사람: 스킬 셋 · 줍기 · 물약을 섞어 0.4 ~ 1.8초마다 · 열 칸 사이를 0.3 ~ 2초마다 이리저리 · 2 ~ 5초마다 처치
-do
-	local KINDS = { "s:axe", "s:axe", "s:axe", "s:spin", "s:spin", "s:slam", "pick", "pick", "potion" }
-	local nextAct, nextMove, nextKill, at = 0, 0, 0, 5
-	local st, now = run(20 * 60, 11, function(t, rng)
-		local e = nil
-		if t >= nextAct then
-			e = { act = KINDS[rng:NextInteger(1, #KINDS)] }
-			nextAct = t + rng:NextNumber(0.4, 1.8)
-		end
-		if t >= nextMove then
-			at = math.clamp(at + (if rng:NextNumber() < 0.5 then -1 else 1) * rng:NextInteger(1, 2), 0, 9)
-			e = e or {}
-			e.cell = at
-			nextMove = t + rng:NextNumber(0.3, 2)
-		end
-		if t >= nextKill then
-			e = e or {}
-			e.kill = true
-			nextKill = t + rng:NextNumber(2, 5)
-		end
-		return e
-	end)
-	local r = Macro.logScore(st, now)
-	if r then
-		print(("[MACROLOG] 사람: 점수 %.2f · 1분 되풀이 %s · 고리 %s · 길 %s"):format(r.score,
-			if r.sim then ("%.3f(±%.3f)"):format(r.sim.mean, r.sim.sd) else "-",
-			if r.loop then ("%.0f%% ±%.1f%%"):format(r.loop.cover * 100, r.loop.cv * 100) else "-",
-			if r.route then ("%.0f%% ±%.1f%%"):format(r.route.cover * 100, r.route.cv * 100) else "-"))
-	end
-	expect(r == nil or r.score < LG.level.mid, ("사람: 로그로는 의심하지 않는다(점수 %.2f < %.2f)"):format(r and r.score or 0, LG.level.mid))
-end
-
--- ③ 한자리에서 한 키만(사람 — 0.6 ~ 1.0초마다 · 움직이지 않는다): 1분은 비슷하지만 고리(서로 다른 행동 셋)도 길도 없다 → 「의심 높음」까지는 아니다
-do
-	local nextAct, nextKill, moved = 0, 0, false
-	local st, now = run(20 * 60, 23, function(t, rng)
-		local e = nil
-		if t >= nextAct then
-			e = { act = "s:axe" }
-			nextAct = t + rng:NextNumber(0.6, 1.0)
-		end
-		if not moved then
-			moved = true
-			e = e or {}
-			e.cell = 3
-		end
-		if t >= nextKill then
-			e = e or {}
-			e.kill = true
-			nextKill = t + rng:NextNumber(2, 4)
-		end
-		return e
-	end)
-	local r = Macro.logScore(st, now)
-	if r then
-		print(("[MACROLOG] 한 키만: 점수 %.2f · 1분 되풀이 %s"):format(r.score, if r.sim then ("%.3f(±%.3f)"):format(r.sim.mean, r.sim.sd) else "-"))
-	end
-	expect(r == nil or r.score < LG.level.high, ("한 키만: 로그로는 「의심 높음」까지 가지 않는다(점수 %.2f < %.2f)"):format(r and r.score or 0, LG.level.high))
-	expect(r == nil or r.loop == nil or r.loop.score == 0, "한 키만: 같은 고리는 없다(서로 다른 행동 셋 이상만 고리)")
-end
-
--- ④ 행동이 없으면 점수도 없다 · 10분이 안 되면 1분 되풀이는 아직 보지 않는다
-do
-	local st = Macro.new(T0, nil)
-	eq(Macro.logScore(st, T0 + 60), nil, "행동이 없으면 nil")
-	for i = 0, 5 * 60 do
-		Macro.act(st, "s:axe", i, T0 + i)
-		if i % 3 == 0 then
-			Macro.onKill(st, T0 + i)
-		end
-	end
-	local r = Macro.logScore(st, T0 + 5 * 60 + 1)
-	expect(r ~= nil and r.sim == nil, "사냥한 1분이 minuteMin개 안 되면 1분 되풀이는 아직(nil)")
-end
-
--- ⑤ 계정마다의 매크로 기록 · 종합 점수 · 경고(2026-11-09 사용자: "계정마다 종속된 로그기록이랑 점수를 내가 계속 볼수있어야해 초기화되는게아니라 … 미끼 … 비율로 따져서 점수하고 …
---  심각한 유저의 경우 채팅창에 경고 주고 개선되는지도 파악할수있어야해") — sim/macro.luau Macro.minute · baitResult · total · warnDue · warnEffect · recordView · pack/unpack
-do
-	local RC = D.record
-	expect(RC ~= nil and RC.grade.watch < RC.grade.problem and RC.grade.problem < RC.grade.severe, "설계의 record(등급 셋)")
-	local DAY0 = os.time({ year = 2026, month = 11, day = 1, hour = 3 }) -- (KST 정오쯤)
-	-- 매크로처럼: 이레 동안 날마다 3시간 · 로그 점수 0.9 · 룬의 저주를 두고 · 미끼를 모두 놓친다 · 확인을 놓친다
-	local st = Macro.new(DAY0, nil)
-	for day = 0, 6 do
-		local base = DAY0 + day * 86400
-		for i = 0, 179 do
-			Macro.minute(st, base + i * 60, 0.9, 1.0, "hunt", { loop = { seq = "s:ax_slam|pick|hop", lap = 4, laps = 40, cv = 1, cover = 99 } })
-		end
-		Macro.endEp(st)
-		for _ = 1, 3 do
-			Macro.baitResult(st, false, base + 3600)
-		end
-		Macro.note(st, "ci", 1, base + 7200)
-		Macro.note(st, "cf", 1, base + 7260)
-		-- 키를 한 프레임도 안 되게 누른다(프로그램 — 2026-11-13 손의 기록). 행동 · 룬만으로는 하루 73(문제)까지: 2026-11-13부터 행동의 무게 0.45(사람도 되풀이해 사냥한다)
-		Macro.note(st, "kt", 400, base + 7300)
-		Macro.note(st, "kz", 380, base + 7300)
-		Macro.note(st, "it", 400, base + 7300) -- 누르는 간격도 같다(2026-11-17: 한 프레임 키만으로는 점수에 들지 않는다 — 같은 주기 · 고른 빠르기가 함께여야)
-		Macro.note(st, "ir", 396, base + 7300)
-	end
-	local now = DAY0 + 6 * 86400 + 4 * 3600
-	local t = Macro.total(st.saved, now)
-	print(("[MACROLOG] 매크로의 계정: 종합 %d(%s) · 행동 %.2f · 미끼 %.2f · 확인 %.2f · 룬 %.2f"):format(t.score, t.grade, t.parts.behave, t.parts.bait, t.parts.check, t.parts.rune))
-	eq(t.grade, "severe", "매크로처럼 쓴 계정 = 심각")
-	expect(t.parts.bait == 1 and t.baitN == 21 and t.baitMiss == 21, "미끼 21번을 모두 놓쳤다 → 미끼 점수 1(비율)")
-	eq(#st.saved.eps, 7, "날마다 한 구간(의심 구간 — 언제 · 어디서 · 어떻게)")
-	local e1 = st.saved.eps[1]
-	expect(e1.t0 == DAY0 and e1.t1 == DAY0 + 179 * 60 and e1.map == "hunt" and e1.peak == 90 and e1.how and e1.how.loop.seq == "s:ax_slam|pick|hop", "구간: 처음 · 끝 · 맵 · 최고 점수 · 되풀이한 고리")
-	local d0 = st.saved.days[Macro.dayKey(DAY0)]
-	expect(d0 and d0.m == 180 and math.abs(d0.ls - 162) < 0.01 and d0.rc == 180 and d0.bm == 3 and d0.ci == 1 and d0.cf == 1, "그날의 합(사냥 180분 · 로그 합 · 룬을 두고 180분 · 미끼 놓침 3 · 확인 받음/놓침)")
-	-- 계정에 남는다(저장 → 다시 읽기)
-	local back = Macro.unpack(Macro.pack(st.saved))
-	local t2 = Macro.total(back, now)
-	expect(t2.score == t.score and #back.eps == 7 and back.br == st.saved.br, "저장했다 다시 읽어도 같은 기록 · 같은 점수(초기화되지 않는다)")
-	-- 경고: 심각 · 그날 사냥 30분 넘게 · 하루에 한 번
-	st.total = t
-	-- 2026-11-16: 벌(자동 경고 · 의심 높음)은 확정(문제가 떠 있는데도 기계처럼 눌렀다)이 둘일 때만 — 통계만으로는 「심각」이어도 없다
-	expect(not Macro.warnDue(st, now) and Macro.level(st, now) ~= "high", "심각이어도 확정이 없으면 자동 경고 · 의심 높음이 없다")
-	st.saved.sure = { { t = now - 7200, k = "miss", n = 48, span = 40, why = "period", it = 45, ir = 45, f = 167 }, { t = now - 3600, k = "miss", n = 48, span = 40, why = "period", it = 45, ir = 45, f = 167 } }
-	t = Macro.total(st.saved, now)
-	st.total = t
-	expect(Macro.warnDue(st, now), "심각 · 확정 둘 · 그날 사냥 → 경고할 때")
-	Macro.warned(st, now, "auto")
-	expect(not Macro.warnDue(st, now + 3600), "경고한 뒤 하루 안에는 다시 하지 않는다")
-	eq(Macro.level(st, now), "high", "심각한 계정 = 매크로 확인을 「의심 높음」만큼 자주")
-	eq(Macro.level(st, now, true), "low", "날파리의 셈(noLong)에는 종합 점수를 쓰지 않는다")
-	-- 개선되었나: 경고 뒤 이레는 사람처럼(로그 점수 0.05 · 미끼를 모두 줍는다 · 룬을 푼다)
-	for day = 1, 7 do
-		local base = now + day * 86400
-		for i = 0, 59 do
-			Macro.minute(st, base + i * 60, 0.05, 0, "hunt", nil)
-		end
-		for _ = 1, 3 do
-			Macro.baitResult(st, true, base + 1800)
-		end
-	end
-	local later = now + 8 * 86400
-	local before, after = Macro.warnEffect(st.saved, now, later)
-	print(("[MACROLOG] 경고 전 이레 평균 %s → 뒤 이레 평균 %s"):format(tostring(before and math.floor(before)), tostring(after and math.floor(after))))
-	expect(before ~= nil and after ~= nil and before >= RC.grade.severe and after < RC.grade.watch, "경고 전은 심각 · 뒤는 정상(나아졌다)")
-	local v = Macro.recordView(st.saved, later)
-	expect(v.score < RC.grade.watch and #v.days >= 7 and #v.eps >= 1 and #v.warns == 1 and v.warns[1].before ~= nil and v.warns[1].after ~= nil, "관리 창의 기록: 지금 점수 · 날마다 · 구간 · 경고(전 · 뒤)")
-	-- 보통 사람의 계정(로그 0.05 · 미끼를 거의 줍는다 · 확인 통과)
-	local hs = Macro.new(DAY0, nil)
-	for day = 0, 6 do
-		local base = DAY0 + day * 86400
-		for i = 0, 119 do
-			Macro.minute(hs, base + i * 60, 0.05, if i < 10 then 0.5 else 0, "hunt", nil)
-		end
-		Macro.baitResult(hs, true, base + 600)
-		Macro.baitResult(hs, day ~= 3, base + 1200)
-		Macro.note(hs, "ci", 1, base + 3000)
-		Macro.note(hs, "cp", 1, base + 3030)
-	end
-	local ht = Macro.total(hs.saved, now)
-	print(("[MACROLOG] 사람의 계정: 종합 %d(%s)"):format(ht.score, ht.grade))
-	eq(ht.grade, "none", "보통 사람의 계정 = 정상")
-	eq(#hs.saved.eps, 0, "보통 사람에게는 의심 구간이 없다")
-	-- 미끼가 need개보다 적으면 비율을 보지 않는다
-	local fs = Macro.new(DAY0, nil)
-	for _ = 1, D.record.parts.bait.need - 1 do
-		Macro.baitResult(fs, false, DAY0)
-	end
-	eq(Macro.total(fs.saved, DAY0).parts.bait, 0, "미끼가 적으면(need개 미만) 비율을 보지 않는다")
-	expect(#Macro.unpack({ br = "0101abc11" }).br == 6, "꼴이 틀린 기록은 버린다")
-end
-
-end)
-runTest('154_lune_macro_jail', function()
--- 「달의 계승자」 — 매크로 감옥(2026-11-11 사용자: "매크로 점수 너무 높으면 사냥 정지 아무것도 없는 검정방에 가둬버려 처음엔 5분가두고 그다음에 또 높으면 10분가두고").
---  공방 design/macro.js의 jail · sim/macro.luau(jailDue · jailStart · pack) · server macroGuard.luau(Guard.jail · jailWant) · world.luau(World.jailStep · 들어올 때 · 귀환 주문서)
---  보는 것: ① 셈 — 점수 80 아래 · 사냥 10분 아래 · 문제가 떠 있으면 가두지 않는다 / 1번째 5분 · 2번째 10분 · 3번째도 10분 / 저장했다 읽어도 같다
---   ② 서버 — 심각 + 사냥 10분 → 검정 방(그 사람 혼자) · 화면에 알림 · 귀환 주문서가 쓰이지 않는다(줄지 않는다) · 시간이 다 되면 잡혀 온 자리로
---   ③ 두 번째는 10분 · 관리자 「풀기」로 바로 나온다 · 갇힌 채 나갔다 들어오면 검정 방에서 시작한다
-local Macro = req("ReplicatedStorage/shared/lune/sim/macro")
-local D = Macro.DATA
-local J = D.jail
-eq(J.time[1], 300, "1번째 감옥 = 5분(사용자의 숫자)")
-eq(J.time[2], 600, "2번째 감옥 = 10분(사용자의 숫자)")
-
--- ⓪ 증거(2026-11-14 사용자 "지금 매크로가 아니라 애먼사람만 정지시키고있는데?"): 별똥별을 줍지 않고 룬을 풀지 않는 보통 사람 = 80점 「심각」이지만
---  증거(확인을 놓친 채 사냥 · 한 프레임도 안 되는 키 누름)가 없으면 감옥 · 의심 높음 · 자동 경고가 없다. 확인을 놓친 채 사냥을 이었으면 있다
-do
-	local now = 10 * 86400
-	local st = Macro.new(now - 3600, nil)
-	st.saved.days[Macro.dayKey(now)] = { m = 60, rc = 60, tt = 1000, ts = 950 } -- (2026-11-16: 미끼 0.15 — 룬 + 폰의 같은 점 터치 하나로 「심각」 · 손의 넷 가운데 하나만으로는 증거가 아니다)
-	st.saved.br = string.rep("0", 20)
-	local t = Macro.total(st.saved, now)
-	expect(t.score >= J.min and t.grade == "severe", ("별똥별 · 룬 · 같은 점 터치만으로 %d점(심각)"):format(t.score))
-	eq(t.proof, false, "증거 없음")
-	st.total = t
-	st.jailHunt = J.hunt
-	expect(not Macro.jailDue(st, now), "증거가 없으면 가두지 않는다")
-	expect(Macro.level(st, now) ~= "high", "증거가 없으면 의심 높음이 아니다(확인은 중간까지)")
-	expect(not Macro.warnDue(st, now), "증거가 없으면 자동 경고도 없다")
-	-- 확인이 떠 있는데도 사냥을 이어 간 놓침 셋(넷 가운데)
-	st.saved.days[Macro.dayKey(now)].ci = 4
-	st.saved.days[Macro.dayKey(now)].cf = 3
-	eq(Macro.total(st.saved, now).proof, false, "확인을 놓친 몫 · 손의 통계만으로는 증거가 아니다(2026-11-16 — 확정만)")
-	st.saved.sure = { { t = now - 3600, k = "miss", n = 48, span = 40, why = "period", it = 45, ir = 45, f = 167 } } -- (1초에 1.2번 · 간격 45개가 모두 같다 · 60프레임 = 손으로는 못 낸다 — 2026-11-30 Macro.sureHard)
-	eq(Macro.total(st.saved, now).proof, false, "확정 한 번으로는 아직")
-	table.insert(st.saved.sure, { t = now - 60, k = "pass", n = 60, span = 50, why = "period", it = 57, ir = 57, f = 167 })
-	local t2 = Macro.total(st.saved, now)
-	eq(t2.proof, true, "확정 둘(문제가 떠 있는데도 기계처럼 눌렀다) = 증거")
-	st.total = t2
-	expect(Macro.jailDue(st, now), "증거가 있고 80점 넘으면 가둔다")
-	eq(Macro.level(st, now), "high", "증거가 있는 심각 = 의심 높음")
-	-- 사람 확인(2026-11-19 사용자: "리퍼 이사람 계속 깜빵 정지당하는데 어떻게 정상플레이가 가능하게할수있는지" — 관리자가 지정): 확정이 둘이어도 감옥 · 자동 경고 · 잦은 확인이 없다
-	do
-		st.saved.jail.n = 3
-		Macro.trust(st, true)
-		local tt = Macro.total(st.saved, now)
-		expect(tt.trust == true and tt.human == true and tt.proof == false, "사람 확인: 사람으로 본다 · 증거로 치지 않는다")
-		local keep = st.total
-		st.total = tt
-		expect(not Macro.jailDue(st, now) and not Macro.warnDue(st, now), "사람 확인: 가두지 않는다 · 자동 경고도 없다")
-		eq(Macro.level(st, now), "low", "사람 확인: 매크로 확인은 누구나처럼(낮음)")
-		eq(st.saved.jail.n, 0, "사람 확인: 감옥에 간 횟수를 지운다")
-		local back = Macro.unpack(Macro.pack(st.saved))
-		expect(back.trust == true and Macro.recordView(back, now).trust == true, "사람 확인은 계정에 남는다 · 관리 창의 기록에 보인다")
-		Macro.trust(st, false)
-		expect(Macro.total(st.saved, now).proof == true and Macro.unpack(Macro.pack(st.saved)).trust == nil, "거두면 전과 같다")
-		st.total = keep
-	end
-end
-
--- ① 셈
-do
-	local st = Macro.new(0, nil)
-	-- 2026-11-19: 가두는 것은 점수가 아니라 확정(proof)으로만 정한다 — 점수가 100이어도 확정이 없으면 가두지 않고, 확정이 있으면 점수와 상관없이 가둔다
-	st.total = { score = 100, proof = false }
-	st.jailHunt = J.hunt
-	expect(not Macro.jailDue(st, 100), "점수가 100이어도 확정이 없으면 가두지 않는다")
-	st.total = { score = 100 }
-	expect(not Macro.jailDue(st, 100), "확정의 칸이 없어도(옛 꼴) 가두지 않는다")
-	st.total = { score = 0, proof = true }
-	st.jailHunt = J.hunt - 1
-	expect(not Macro.jailDue(st, 100), "사냥한 1분이 " .. J.hunt .. "분 아래면 가두지 않는다")
-	Macro.jailMinute(st)
-	expect(Macro.jailDue(st, 100), "확정 · 사냥 " .. J.hunt .. "분 → 가둔다(점수와 상관없이)")
-	st.check = { token = 1 }
-	expect(not Macro.jailDue(st, 100), "매크로 확인이 떠 있으면 그 문제가 끝난 뒤에")
-	st.check = nil
-	local sec, n = Macro.jailStart(st, 100, { k = "hunt", x = 50, y = 60, cid = 3 })
-	eq(sec, 300, "1번째 = 300초")
-	eq(n, 1, "횟수 1")
-	expect(Macro.jailed(st, 399) and not Macro.jailed(st, 400), "300초 동안 갇힌다")
-	eq(Macro.jailLeft(st, 250), 150, "남은 시간")
-	eq(st.jailHunt, 0, "사냥한 1분을 0부터 다시 센다")
-	expect(not Macro.jailDue(st, 200), "갇혀 있는 동안은 또 가두지 않는다")
-	-- 저장 → 읽기
-	local back = Macro.unpack(Macro.pack(st.saved))
-	eq(back.jail.n, 1, "저장: 횟수")
-	eq(back.jail.untilT, 400, "저장: 언제까지")
-	expect(back.jail.from and back.jail.from.k == "hunt" and back.jail.from.x == 50 and back.jail.from.cid == 3, "저장: 잡혀 온 자리 · 캐릭터")
-	eq(#back.jail.log, 1, "저장: 기록")
-	expect(Macro.jailedRaw(Macro.pack(st.saved), 300), "저장된 계정 자료만으로도 갇혀 있는지 안다(들어올 때)")
-	expect(not Macro.jailedRaw(Macro.pack(st.saved), 400), "시간이 지났으면 아니다")
-	Macro.jailFree(st)
-	st.jailHunt = J.hunt
-	eq((Macro.jailStart(st, 1000, nil)), 600, "2번째 = 600초")
-	Macro.jailFree(st)
-	eq((Macro.jailStart(st, 2000, nil)), 600, "3번째도 600초(마지막 것)")
-	eq(Macro.unpack(nil).jail.n, 0, "새 계정은 0번")
-	expect(Macro.pack(Macro.newSaved()).jail == nil, "갇힌 적이 없으면 저장하지 않는다")
-end
-
--- ①-2 사람으로 본다(2026-11-12 사용자: "사람다운 신호가 사람이라고 판단되면 감옥에 넣지않기로 하자"):
---  Ryuville의 꼴 — 행동 평균 0.64 · 창 밖 2번 · 미끼 34/40 · 확인 41번 모두 통과 · 룬의 저주 속 2분 → 종합 80(심각)이었지만 사람으로 보아 감옥 · 자동 경고 없음
---  2026-11-13(사용자 "일반 유저를 매크로라고 낙인을 찍는경우가 많고" · "창내림 세는것도 의미가 없고"): 행동의 무게 0.7 → 0.45 · 창 밖은 점수에서 뺐다 → 종합 45(주의)
-do
-	local now = 1700000000
-	local saved = Macro.newSaved()
-	local key = Macro.dayKey(now)
-	saved.days[key] = { m = 549, ls = 0.64 * 549, bl = 2, ci = 41, cp = 41, cf = 0, rc = 2, bg = 34, bm = 6 }
-	saved.br = string.rep("1", 34) .. string.rep("0", 6)
-	local t = Macro.total(saved, now)
-	eq(t.score, 45, "Ryuville의 꼴: 종합 45(주의 — 행동만으로는 감옥 80에 닿지 않는다 · 창 밖은 점수에 없다)")
-	expect(t.human == true, "미끼 85% · 확인 41번 모두 · 룬 0 · 손 0 → 사람으로 본다")
-	local st = Macro.new(now, saved)
-	st.total, st.jailHunt = t, J.hunt
-	expect(not Macro.jailDue(st, now), "사람으로 보면 감옥에 넣지 않는다")
-	expect(not Macro.warnDue(st, now), "자동 경고도 보내지 않는다")
-	expect(Macro.recordView(saved, now).human == true, "관리 창의 기록에 「사람으로 봄」")
-	-- 하나라도 어긋나면 사람으로 보지 않는다
-	saved.days[key].cf = 1
-	t = Macro.total(saved, now)
-	expect(not t.human, "확인을 한 번 놓쳤다 → 사람으로 보지 않는다")
-	st.total = t
-	eq(Macro.jailDue(st, now), t.score >= J.min, "그때는 점수대로(" .. t.score .. ")")
-	saved.days[key].cf, saved.days[key].bl = 0, 5
-	expect(Macro.total(saved, now).human, "창 밖 입력 5번이어도 사람으로 본다(2026-11-13 — 창 밖은 뺐다)")
-	eq(Macro.total(saved, now).score, 45, "창 밖 입력은 점수에도 없다")
-	saved.days[key].kt, saved.days[key].kz = 400, 330
-	expect(Macro.total(saved, now).human, "한 프레임 키만 80% 넘는다(누르는 때는 사람) → 그것만으로는 사람으로 본다(2026-11-17 — 기기에서도 나온다)")
-	saved.days[key].it, saved.days[key].ir = 400, 396
-	expect(not Macro.total(saved, now).human, "같은 주기까지 기계다 → 사람으로 보지 않는다(2026-11-13 손의 기록)")
-	saved.days[key].kt, saved.days[key].kz, saved.days[key].it, saved.days[key].ir = nil, nil, nil, nil
-	saved.days[key].bl = 2
-	saved.br = string.rep("1", 20) .. string.rep("0", 20)
-	expect(not Macro.total(saved, now).human, "미끼를 절반만 주웠다 → 사람으로 보지 않는다")
-end
-
--- ② 서버
-local handlers, sent = {}, {}
-MOCK("ReplicatedStorage/shared/lune/net/net", {
-	FireClient = function(name, player, ...)
-		table.insert(sent, { name = name, player = player, args = { ... } })
-	end,
-	OnServer = function(name, fn)
-		handlers[name] = fn
-	end,
-})
-local function signal()
-	return { Connect = function() end }
-end
-SERVICE("Players", { PlayerAdded = signal(), PlayerRemoving = signal(), GetPlayers = function() return {} end })
-SERVICE("RunService", { Heartbeat = signal() })
-SERVICE("MessagingService", { PublishAsync = function() end, SubscribeAsync = function() end })
-SERVICE("TextService", { FilterStringAsync = function(_, text) return { GetNonChatStringForBroadcastAsync = function() return text end } end })
-local disk, names = {}, {}
-MOCK("ServerScriptService/server/lune/modules/store", {
-	lock = function() return true end,
-	unlock = function() end,
-	loadAccount = function(id) return disk[id] end,
-	saveAccount = function(id, data) disk[id] = data; return true end,
-	loadOld = function() return nil end,
-	nameOwner = function(key) return names[key] end,
-	claimName = function(key, id) names[key] = id; return true end,
-	freeName = function(key) names[key] = nil end,
-	rankSet = function() end,
-	rankRaise = function() end, rankRemove = function() end, rankTop = function() return {} end,
-	rankInfoSet = function() end, rankInfoGet = function() return nil end, rankInfoRemove = function() end,
-	isOffline = function() return false end,
-	marketRead = function() return true, nil end,
-	marketUpdate = function(_, fn) return true, nil, nil, fn(nil) end,
-})
--- (서버의 모듈이 보는 시계 = 시험 틀의 가짜 시계: tools/test/mock.luau의 osMock.time)
-local function serverNow()
-	return 1700000000 + math.floor(clock.now)
-end
-local World = req("ServerScriptService/server/lune/modules/world")
-local Guard = req("ServerScriptService/server/lune/modules/macroGuard")
-local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
-local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-local sc = SCENES.scenes[J.scene]
-expect(sc ~= nil and sc.jail and sc.inst == "solo", "검정 방이 게임에 있다(그 사람 혼자)")
-eq(#sc.portals + #sc.mobs + #(sc.npcs or {}) + #sc.layers, 0, "문 · 몬스터 · 주민 · 그림이 없다")
-eq(sc.sky, "#000000", "검정")
-expect(not Guard.huntScene(J.scene), "검정 방은 사냥 맵이 아니다")
-
-World.start()
-local p = { UserId = 8540, Name = "감옥시험", DisplayName = "감옥시험", attrs = {}, SetAttribute = function(self, k, v) self.attrs[k] = v end, Kick = function() end }
-handlers.Ready(p)
-local made = handlers.Chars(p, "create", "감옥시험", "axion")
-handlers.Chars(p, "enter", made.id)
-World.jump(p, "hunt")
-local s = World.session(p)
-s.hero.tut.done = true
-World.tick(1.1)
-expect(s.macro ~= nil, "매크로 셈이 시작했다")
-
--- 심각(종합 85 — 오늘 확인을 잡으면서 놓친 것 4번 · 키를 한 프레임도 안 되게 400번)인 사람이 사냥 맵에서 사냥 중 · 사냥한 1분이 10분 찼다
---  (2026-11-13 전에는 「창 밖 입력 5번」으로 80이었다 — 창 밖은 점수에서 뺐다)
-local function readyToJail()
-	local now = serverNow()
-	Macro.note(s.macro, "ci", 4, now)
-	Macro.note(s.macro, "cf", 4, now)
-	Macro.note(s.macro, "kt", 400, now)
-	Macro.note(s.macro, "kz", 400, now)
-	s.macro.saved.sure = { { t = now - 120, k = "miss", n = 48, span = 40, why = "period", it = 45, ir = 45, f = 167 }, { t = now - 60, k = "miss", n = 48, span = 40, why = "period", it = 45, ir = 45, f = 167 } } -- (2026-11-16: 증거 = 확정 둘)
-	for i = 1, 8 do
-		Macro.onKill(s.macro, now)
-	end
-	s.macro.jailHunt = J.hunt
-	s.macroMin = nil -- (1분마다의 셈을 이번 1초에 — 시험의 시계)
-	s.loading = nil -- (화면이 장면을 다 열었다)
-end
-local function lastView()
-	local v = nil
-	for _, f in sent do
-		if f.name == "MacroView" and f.player == p then
-			v = f.args[1]
-		end
-	end
-	return v
-end
-readyToJail()
-local hx, hy = s.hero.x, s.hero.y
-table.clear(sent)
-World.tick(1.1)
-expect(Macro.total(s.macro.saved, serverNow()).score >= J.min, "종합 점수가 " .. J.min .. " 넘는다")
-eq(SCENES.base(s.scene) or s.scene, J.scene, "검정 방으로 옮겨졌다")
-expect(s.scene ~= J.scene and string.find(s.scene, "#", 1, true) ~= nil, "그 사람만의 방(" .. tostring(s.scene) .. ")")
-local v = lastView()
-expect(v and v.jailNew == 5 and v.jail >= 299, "화면: 「5분 동안 사냥이 정지됩니다」 · 남은 시간")
-eq(s.macro.saved.jail.n, 1, "횟수 1")
-
--- 귀환 주문서가 쓰이지 않는다(주문서도 줄지 않는다)
-Bag.give(s.hero, "scroll_return", 1)
-table.clear(sent)
-handlers.Potion(p, "scroll_return")
-local why = nil
-for _, f in sent do
-	if f.name == "ItemDone" and f.player == p then
-		why = f.args[1].why
-	end
-end
-eq(why, J.words.scroll, "귀환 주문서: 「사냥 정지 중에는 쓸 수 없다」")
-eq(Bag.count(s.hero, "scroll_return"), 1, "주문서는 그대로")
-eq(SCENES.base(s.scene) or s.scene, J.scene, "그대로 검정 방")
-
--- 시간이 다 됐다 → 잡혀 온 자리로
-s.macro.saved.jail.untilT = serverNow() - 1
-s.loading = nil
-table.clear(sent)
-World.tick(1.1)
-eq(s.scene, "hunt", "잡혀 온 사냥 맵으로 돌아왔다")
-expect(math.abs(s.hero.x - hx) <= 16, "잡혀 온 자리 언저리(" .. hx .. " → " .. s.hero.x .. ")")
-v = lastView()
-expect(v and v.jailOut == true and v.jail == 0, "화면: 「사냥 정지가 끝났습니다」 · 띠를 닫는다")
-expect(s.macro.saved.jail.from == nil, "잡혀 온 자리는 한 번만 쓴다")
-
--- ③ 두 번째 = 10분 · 관리자 「풀기」
-readyToJail()
-table.clear(sent)
-World.tick(1.1)
-eq(SCENES.base(s.scene) or s.scene, J.scene, "두 번째도 검정 방")
-v = lastView()
-expect(v and v.jailNew == 10, "두 번째는 10분")
-Guard.clear(s)
-s.loading = nil
-World.tick(1.1)
-eq(s.scene, "hunt", "관리자가 풀면 바로 나온다")
-eq(s.macro.saved.jail.n, 2, "횟수는 그대로 2")
-
--- 갇힌 채 나갔다 들어오면 검정 방에서 시작한다
-readyToJail()
-World.tick(1.1)
-eq(SCENES.base(s.scene) or s.scene, J.scene, "세 번째 감옥")
-World.removePlayer(p)
-expect(disk[p.UserId] ~= nil, "계정을 저장했다")
-handlers.Ready(p)
-handlers.Chars(p, "enter", made.id)
-local s2 = World.session(p)
-eq(SCENES.base(s2.scene) or s2.scene, J.scene, "다시 들어와도 검정 방에서 시작한다")
-s2.loading = nil
-World.tick(1.1)
-eq(SCENES.base(s2.scene) or s2.scene, J.scene, "시간이 남아 있으면 그대로")
-s2.macro.saved.jail.untilT = serverNow() - 1
-World.tick(1.1)
-eq(s2.scene, "hunt", "끝나면 잡혀 온 자리로(같은 캐릭터)")
-World.removePlayer(p)
-
-end)
-runTest('160_lune_macro_precise', function()
--- 「달의 계승자」 — 매크로를 정확하게(2026-11-13 사용자: "매크로 방지 그림이 정해진 패턴으로 나와서 … 10분 나와버리면 9분 매크로 돌리고 게임 나갔다가 들어와서 다시 9분" ·
---  "룬한번 사람이 까버리고 가호 받은상태에서 15분 매크로 돌려버리고 15분 끝나기전에 게임 껐다가 다시들어와서" · "지금 창내림 세는것도 의미가 없고" ·
---  "지금 거의 무슨 무고밴이 더많아 일반 유저를 매크로라고 낙인을 찍는경우가 많고 진짜 매크로는 잡지도못하고").
---  sim/macro.luau(dueOf · hs · fail의 cf/ca · inputNote · total) · client inputStat.luau · sim/rune.luau(owes · place) · server runeGuard.luau(사람 시계 · 길 밖의 별똥별)
---  보는 것: ① 확인의 때 — 지수 분포(floor ~ cap) · 「n분까지는 안전」이 없다 ② 사냥한 초는 쉬어도 · 다시 들어와도 이어진다 · 확인이 뜨면 0
---   ③ 놓침: 떠 있는 동안 잡았으면 cf(점수) · 자리를 비웠으면 ca(점수 밖) ④ 무게: 행동만으로는 45 · 창 밖은 0 · 손의 기록(키 · 터치)
---   ⑤ 화면의 손의 기록(한 프레임 · 느린 화면 · 같은 점 · 바로 앞의 것은 빼고) ⑥ 별똥별은 다니지 않던 자리에 · 없으면 「길 위」(주워도 사람의 증거가 아니다)
---   ⑦ 룬의 사람 시계(계정에 남는다 — 다시 들어와도 · 채널을 옮겨도 15분이면 그 맵에 바로 룬)
-local Macro = req("ReplicatedStorage/shared/lune/sim/macro")
-local Rune = req("ReplicatedStorage/shared/lune/sim/rune")
-local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-local D = Macro.DATA
-local RC = D.record
-local fired = {}
-MOCK("ReplicatedStorage/shared/lune/net/net", { FireClient = function(name, player, v) table.insert(fired, { name = name, player = player, v = v }) end, OnServer = function() end })
-
-local function hunt(st, t0, sec, every)
-	local t = t0
-	while t < t0 + sec do
-		Macro.onKill(st, t)
-		t += every
-	end
-	return t
-end
-
--- ① 확인의 때
-do
-	for _, lv in { "low", "mid", "high" } do
-		local w = D.wait[lv]
-		eq(Macro.dueOf(lv, 0), w.floor, lv .. ": u = 0 → floor")
-		expect(math.abs(Macro.dueOf(lv, 1) - w.cap) < 1e-6, lv .. ": u = 1 → cap")
-		local prev = -1
-		for i = 0, 20 do
-			local d = Macro.dueOf(lv, i / 20)
-			expect(d >= prev, lv .. ": u가 크면 늦다")
-			prev = d
-		end
-	end
-	expect(Macro.dueOf("low", 0.5) < Macro.dueOf("low", 0.5) + 1 and Macro.dueOf("high", 0.5) < Macro.dueOf("mid", 0.5) and Macro.dueOf("mid", 0.5) < Macro.dueOf("low", 0.5), "의심이 높으면 같은 차례의 때가 이르다")
-	-- 「n분까지는 안전」이 없다: 의심 낮음에서 floor(5분) 뒤 첫 2분 안에 뜰 몫이 10% 넘는다(전에는 15분 전에는 0%)
-	local rng = Random.new(7)
-	local early, sum, N = 0, 0, 4000
-	for _ = 1, N do
-		local d = Macro.dueOf("low", rng:NextNumber())
-		sum += d
-		if d < D.wait.low.floor + 120 then
-			early += 1
-		end
-	end
-	print(("[MACRO] 의심 낮음의 확인: 평균 %.1f분 · 5 ~ 7분 사이 %.1f%%"):format(sum / N / 60, early / N * 100))
-	expect(early / N > 0.1, "의심 낮음: 15 ~ 17분 사이에도 10% 넘게 뜬다(정해진 때가 없다)")
-	expect(sum / N > 20 * 60 and sum / N < 30 * 60, "의심 낮음의 평균은 약 25분(2026-11-13 낮 사용자 \"너무 자주뜬다\" — 전에는 사실상 15 ~ 25분)")
-	-- 지난 확인 뒤 적어도: 낮음 15분 · 중간 10분 · 높음 5분(2026-11-13 낮)
-	expect(D.wait.low.floor >= 900 and D.wait.mid.floor >= 600 and D.wait.high.floor >= 300, "확인과 확인 사이 적어도 15 · 10 · 5분")
-end
-
--- ② 사냥한 초: 쉬어도 · 다시 들어와도 이어진다 · 확인이 뜨면 0
-do
-	local st = Macro.new(0, nil)
-	local t = hunt(st, 0, 540, 6) -- 9분
-	local h1 = st.saved.hs
-	expect(h1 >= 530 and h1 <= 540, "9분 사냥 = 사냥한 초 약 540(" .. h1 .. ")")
-	-- 나갔다 20분 뒤 들어온다(이어 사냥도 아니다 — 15분 넘게 쉬었다)
-	local back = Macro.new(t + 1200, Macro.unpack(Macro.pack(st.saved)))
-	expect(not back.relogged, "20분 쉬었다 = 이어 사냥은 아니다")
-	eq(back.saved.hs, h1, "그래도 사냥한 초는 그대로(계정에 남는다)")
-	local dr = 0.3
-	back.saved.dr = dr
-	local t2 = hunt(back, t + 1200, 540, 6)
-	expect(back.saved.hs >= 2 * 530, "또 9분 → 18분(" .. back.saved.hs .. ")")
-	local due = Macro.dueOf(Macro.level(back, t2), dr)
-	eq(Macro.tick(back, t2, { hunt = true }, function() return dr end) == "issue", back.saved.hs >= due, "때를 넘었으면 확인(9분 하고 쉬기를 되풀이해도 쌓인다)")
-	-- 확인이 뜨면 0 · 새로 뽑는다
-	Macro.issue(back, t2, function(n) return n end)
-	eq(back.saved.hs, 0, "확인이 뜨면 사냥한 초 0")
-	eq(back.saved.dr, nil, "다음 차례는 새로 뽑는다")
-	-- 처치 사이가 huntGap초 넘으면 더하지 않는다
-	local s3 = Macro.new(0, nil)
-	Macro.onKill(s3, 0)
-	Macro.onKill(s3, D.huntGap + 5)
-	eq(s3.saved.hs, 0, "처치 사이가 1분 넘으면(쉼) 더하지 않는다")
-	local bad = Macro.unpack({ hs = -5, dr = 3 })
-	expect(bad.hs == 0 and bad.dr == nil, "꼴이 틀린 것은 버린다")
-end
-
--- ③ 놓침: 잡으면서 무시 = cf · 자리 비움 = ca
-do
-	local now = 1700000000
-	local st = Macro.new(now, nil)
-	Macro.issue(st, now, function(n) return n end)
-	Macro.fail(st, now + 61)
-	local d = st.saved.days[Macro.dayKey(now)]
-	expect((d.ca or 0) == 1 and (d.cf or 0) == 0, "떠 있는 동안 잡지 않았다 = 자리를 비웠다(ca — 점수에 넣지 않는다)")
-	st.saved.stopped = false
-	Macro.issue(st, now + 100, function(n) return n end)
-	for i = 1, RC.activeKills + 3 do
-		Macro.onKill(st, now + 100 + i * 5)
-	end
-	Macro.fail(st, now + 161)
-	expect((d.cf or 0) == 0 and (d.ca or 0) == 2, "떠 있는 동안의 처치만으로는 cf가 아니다(2026-11-16 — 그동안은 스킬을 받지 않는다: 켜 둔 사출기 · 남은 피해의 처치다)")
-	st.saved.stopped = false
-	Macro.issue(st, now + 200, function(n) return n end)
-	expect(Macro.during(st, { n = 48, span = 40, it = 45, ir = 45, tt = 0, ts = 0, kt = 48, kz = 0, f = 167 }, now + 245), "문제가 떠 있는데도 한 단추를 같은 주기로 48번(1초에 1.2번 · 모두 같다)")
-	Macro.fail(st, now + 261)
-	expect((d.cf or 0) == 1, "떠 있는 동안 기계처럼 눌렀다 = 잡으면서 무시했다(cf)")
-	-- 자리 비움만 여러 번이면 확인 항목은 0
-	local s2 = Macro.newSaved()
-	s2.days[Macro.dayKey(now)] = { ci = 6, ca = 6, cf = 0, m = 60 }
-	eq(Macro.total(s2, now).parts.check, 0, "자리를 비워 놓친 것은 확인 항목에 넣지 않는다")
-	-- 세 번 틀린 것은 대답을 한 것 = cf
-	local s4 = Macro.new(now, nil)
-	local v = Macro.issue(s4, now, function(n) return n end)
-	local wrong = {}
-	for i, c in v.cells do
-		if not table.find(v.top, c.kind) and #wrong < 3 then
-			table.insert(wrong, i)
-		end
-	end
-	for _ = 1, D.tries do
-		Macro.answer(s4, v.token, wrong, now + 1)
-	end
-	eq(s4.saved.days[Macro.dayKey(now)].ca or 0, 1, "세 번 틀림이라도 그동안 사냥하지 않았으면 ca(2026-11-14 사용자 — 애먼 사람이 걸린다 — 전에는 cf)")
-	eq(s4.saved.days[Macro.dayKey(now)].cf or 0, 0, "cf(확인 점수 · 사다리)에 들지 않는다")
-end
-
--- ④ 무게
-do
-	local now = 1700000000
-	local key = Macro.dayKey(now)
-	local s = Macro.newSaved()
-	s.days[key] = { m = 600, ls = 600 } -- 행동 로그 점수 평균 1(되풀이하는 사냥 — 사람도 높다)
-	local t = Macro.total(s, now)
-	eq(t.score, 45, "행동만으로는 45(주의) — 감옥(80)에 닿지 않는다")
-	s.days[key].bl = 50
-	eq(Macro.total(s, now).score, 45, "창 밖 입력은 점수에 없다")
-	-- 손의 기록
-	local st = Macro.new(now, s)
-	expect(not Macro.inputNote(st, { kt = 10, kz = 11, tt = 0, ts = 0 }, now), "kz > kt는 버린다")
-	expect(not Macro.inputNote(st, { kt = 1.5, kz = 0, tt = 0, ts = 0 }, now), "정수가 아니면 버린다")
-	expect(not Macro.inputNote(st, { kt = D.input.max + 1, kz = 0, tt = 0, ts = 0 }, now), "너무 크면 버린다")
-	expect(not Macro.inputNote(st, "x", now), "표가 아니면 버린다")
-	expect(Macro.inputNote(st, { kt = 200, kz = 2, tt = 0, ts = 0 }, now), "바른 꼴은 받는다")
-	eq(Macro.total(s, now).parts.input, 0, "누른 수가 need보다 적으면 보지 않는다")
-	Macro.inputNote(st, { kt = 200, kz = 2, tt = 0, ts = 0 }, now)
-	eq(Macro.total(s, now).parts.input, 0, "사람처럼(한 프레임 1%) = 0")
-	local sk = Macro.newSaved() -- (날마다의 칸은 더해진다 — 새 계정으로)
-	sk.days[key] = { m = 600, ls = 600 }
-	Macro.inputNote(Macro.new(now, sk), { kt = 400, kz = 396, tt = 0, ts = 0 }, now)
-	local ti0 = Macro.total(sk, now)
-	expect(ti0.parts.holdRaw > 0.9 and ti0.parts.hold == 0 and ti0.parts.input == 0, ("한 프레임 키만(누르는 때의 증거 없음) = 참고일 뿐 점수에 없다(2026-11-17 — 그대로의 값 %.2f)"):format(ti0.parts.holdRaw))
-	eq(ti0.score, 45, "행동만의 점수")
-	sk.days[key].it, sk.days[key].ir = 400, 396
-	local ti = Macro.total(sk, now)
-	expect(ti.parts.input > 0.9 and ti.parts.hold > 0.9, ("같은 주기도 기계면 누름 길이도 든다 = 손 항목 1에 가깝다(%.2f)"):format(ti.parts.input))
-	expect(ti.score >= 80, "행동 + 손 = 감옥의 선(" .. ti.score .. ")")
-	-- 터치
-	local s5 = Macro.newSaved()
-	local st5 = Macro.new(now, s5)
-	Macro.inputNote(st5, { kt = 0, kz = 0, tt = 400, ts = 80 }, now)
-	eq(Macro.total(s5, now).parts.input, 0, "같은 점 20% = 손가락(0)")
-	local s6 = Macro.newSaved()
-	Macro.inputNote(Macro.new(now, s6), { kt = 0, kz = 0, tt = 400, ts = 390 }, now)
-	expect(Macro.total(s6, now).parts.input > 0.9, "같은 점을 거의 늘 = 오토 클리커")
-	-- 사람으로 봄: 손 항목이 있으면 아니다
-	local sh = Macro.newSaved()
-	sh.days[key] = { m = 300, ls = 300, ci = 5, cp = 5, cf = 0, bg = 12, bm = 0 }
-	sh.br = string.rep("1", 12)
-	expect(Macro.total(sh, now).human, "미끼 · 확인 · 룬 · 손이 깨끗하면 사람")
-	sh.days[key].kt, sh.days[key].kz = 400, 380
-	expect(Macro.total(sh, now).human, "한 프레임 키만으로는 여전히 사람(2026-11-17)")
-	sh.days[key].it, sh.days[key].ir = 400, 396
-	expect(not Macro.total(sh, now).human, "손 항목이 있으면 사람으로 보지 않는다")
-	local view = Macro.recordView(sh, now)
-	expect(view.parts.input > 0 and view.days[1].kt == 400 and view.days[1].kz == 380, "관리 창의 기록에 손 항목 · 날마다 키의 수")
-end
-
--- ⑤ 화면의 손의 기록(client inputStat.luau)
-do
-	SERVICE("UserInputService", { InputBegan = { Connect = function() end }, InputEnded = { Connect = function() end }, GetFocusedTextBox = function() return nil end })
-	local IS = req("Client/lune/inputStat")
-	local c = IS.new()
-	IS.keyDown(c, "Z", 1.0)
-	IS.keyUp(c, "Z", 1.0004) -- 같은 프레임(0.4ms)
-	IS.keyDown(c, "X", 2.0)
-	IS.keyUp(c, "X", 2.09) -- 사람(90ms)
-	IS.keyDown(c, "C", 3.0)
-	IS.keyUp(c, "C", 3.0001, true) -- 화면이 느린 때 — 세지 않는다
-	IS.keyUp(c, "V", 4.0) -- 누른 적 없는 뗌 — 세지 않는다
-	local out = IS.take(c)
-	expect(out and out.kt == 2 and out.kz == 1, "누른 수 2 · 한 프레임 1(느린 화면 · 짝 없는 뗌은 뺀다)")
-	eq(IS.take(c), nil, "꺼낸 뒤 0 — 없으면 보내지 않는다")
-	-- 터치: 같은 점(바로 앞의 것은 빼고)
-	local c2 = IS.new()
-	IS.touch(c2, 100.2, 200.4)
-	IS.touch(c2, 100.4, 200.1) -- 바로 앞과 같은 점 — 세지 않는다(사람도 잇달아 같은 곳을 누른다)
-	IS.touch(c2, 300, 50)
-	IS.touch(c2, 100, 200) -- 앞앞과 같은 점 = 되풀이
-	local o2 = IS.take(c2)
-	expect(o2 and o2.tt == 4 and o2.ts == 1, "터치 4 · 같은 점 1(" .. tostring(o2 and o2.ts) .. ")")
-	-- 오토 클리커: 두 점을 번갈아
-	local c3 = IS.new()
-	for i = 1, 100 do
-		IS.touch(c3, if i % 2 == 0 then 500 else 520, 300)
-	end
-	local o3 = IS.take(c3)
-	expect(o3.ts >= 95, "두 점을 번갈아 누르는 오토 클리커 = 거의 모두 같은 점(" .. o3.ts .. ")")
-end
-
--- ⑥ 별똥별: 다니지 않던 자리에
-do
-	local RG = req("ServerScriptService/server/lune/modules/runeGuard")
-	local M = Rune.DATA.bait.route.margin
-	local room = { onFloor = function(_, x) return math.clamp(x, 0, 800) end } -- (0 ~ 800점의 층)
-	local now = 1700000000
-	local st = Macro.new(now, nil)
-	for x = 200, 300, 8 do
-		Macro.onMove(st, x, 160, now - 10)
-	end
-	local a, b = Macro.rangeX(st, now, 300, 160)
-	expect(a and b and a <= 200 and b >= 300 and a >= 160 and b <= 352, ("서 본 가로 범위(%s ~ %s)"):format(tostring(a), tostring(b)))
-	local hero = { x = 250, y = 160 }
-	for _ = 1, 50 do
-		local x, route = RG.offRoute(room, st, hero, now)
-		expect(x ~= nil and route == false, "자리가 있다")
-		if x then
-			expect((x <= a - M or x >= b + M) and x >= 0 and x <= 800 and math.abs(x - hero.x) <= Rune.DATA.bait.route.far, ("다니지 않던 자리 · 같은 층 · 곁(%d)"):format(x))
-		end
-	end
-	-- 층 전체를 다녔다 → 자리가 없다(길 위로 — 곁에 떨어뜨리고 주워도 사람의 증거가 아니다)
-	local st2 = Macro.new(now, nil)
-	for x = 0, 800, 16 do
-		Macro.onMove(st2, x, 160, now - 10)
-	end
-	local x2 = RG.offRoute(room, st2, hero, now)
-	eq(x2, nil, "층 전체를 다니면 다니지 않던 자리가 없다")
-	-- 오래전에 다닌 칸은 보지 않는다
-	local a3 = Macro.rangeX(st2, now + 1000, 300, 160)
-	eq(a3, nil, "route.sec초보다 오래된 칸은 보지 않는다")
-	-- 다른 층의 칸은 보지 않는다
-	local st3 = Macro.new(now, nil)
-	Macro.onMove(st3, 600, 400, now - 5)
-	eq(Macro.rangeX(st3, now, 300, 160), nil, "다른 층의 칸은 보지 않는다")
-	-- 길 위의 것을 주우면 br2만(사람의 증거 bg · br에는 넣지 않는다)
-	local ms = Macro.new(now, nil)
-	Macro.baitRoute(ms, now)
-	local d = ms.saved.days[Macro.dayKey(now)]
-	expect(d.br2 == 1 and (d.bg or 0) == 0 and ms.saved.br == "", "길 위 미끼를 주웠다 = br2만")
-end
-
--- ⑦ 룬의 사람 시계(2026-11-16: 룬은 사람마다 자기 룬 — 맵의 룬 · 가호는 없다. 자세한 것은 시험 136 ⑦)
-do
-	local R = Rune.DATA.rune
-	eq(R.own, 900, "룬을 푼 뒤 15분 사냥하면 내 룬")
-	local p = Rune.newPlayer()
-	p.h = R.own - 1
-	expect(not Rune.due(p), "15분이 되기 전에는 아니다")
-	p.h = R.own
-	expect(Rune.due(p), "15분 = 내 룬이 나올 때")
-	Rune.place(p, "r1a3", 10, 20)
-	expect(p.mine and p.mine.x == 10 and p.mine.key == "r1a3", "내 룬이 놓였다")
-	local arrows = Rune.start(p, 100, "r1a3", 10, 20, function() return 1 end)
-	eq(Rune.answer(p, arrows, 101), "done", "해방")
-	eq(p.h, 0, "해방하면 그 사람의 시계 0")
-	-- 서버: 계정에 남고(다시 들어와도 · 채널을 옮겨도) 15분이면 새 맵에 바로
-	local RG = req("ServerScriptService/server/lune/modules/runeGuard")
-	RG.bind({ roomOf = function() return nil end })
-	local function now0()
-		return 1700000000 + math.floor(clock.now)
-	end
-	local saved = Macro.newSaved()
-	saved.rn = { c = 0, b = 0, h = R.own - 20, v = 2 } -- (지난 접속에서 룬을 푼 뒤 14분 40초 사냥했다)
-	local hero = Hero.new(91, "axion")
-	hero.level = 30
-	local s = { player = { UserId = 91 }, scene = "r1a3#c4", hero = hero, macro = Macro.new(now0(), saved) } -- (새 채널 — 그 맵에는 아직 아무도 사냥하지 않았다)
-	local placed = false
-	for _ = 1, 40 do
-		table.insert(s.macro.kills, now0())
-		clock.now += 1
-		RG.tick(s, s.scene)
-		for _, f in fired do
-			if f.name == "RuneMap" and f.player == s.player and typeof(f.v) == "table" and f.v.rune then
-				placed = true
-			end
-		end
-	end
-	expect(placed, "다시 들어와 새 채널에서 20초 더 사냥하자 그 맵에 바로 내 룬")
-	expect(s.macro.saved.rn.h >= R.own, "룬을 푼 뒤 사냥한 초가 계정에 남는다(" .. tostring(s.macro.saved.rn.h) .. ")")
-	-- 쿨도 계정에서 읽는다
-	local saved2 = Macro.newSaved()
-	saved2.rn = { c = now0() + 600, b = 0, h = 0, v = 2 }
-	local s2 = { player = { UserId = 92 }, scene = "r1a3", hero = Hero.new(92, "axion"), macro = Macro.new(now0(), saved2) }
-	RG.tick(s2, s2.scene)
-	eq(s2.rune.cdUntil, saved2.rn.c, "다시 들어와도 룬의 쿨이 그대로(전에는 접속마다 0)")
-	local packed = Macro.unpack(Macro.pack(saved2))
-	expect(packed.rn and packed.rn.c == saved2.rn.c and packed.rn.v == 2, "저장했다 읽어도 같다")
-	expect(Macro.unpack({ rn = { c = "x", g = -1 } }).rn.c == 0, "꼴이 틀린 값은 0")
-end
-
-end)
-runTest('167_lune_macro_hand', function()
--- 「달의 계승자」 — 손의 분석(2026-11-16 사용자: "미끼는 그냥 지표일뿐 별 변별력이없어 … 버튼을 입력하는 주기, 어디를 누르는지, 사냥 패턴에대한 것이라던지
---  이런 고정 프로그램과 사람의 차이를 분석하는게 주 매커니즘이 되어야해 지금은 매크로 탐지 로직이 제대로 동작하고있지않아").
---  client inputStat.luau(같은 주기 · 누름 길이 · 고른 빠르기 · 같은 점) · sim/macro.luau(inputNote · scoreOf · proof) · 공방 design/macro.js input · proof
---  보는 것: ① 화면의 셈 — 프레임 눈금(60fps)에 맞춘 가짜 입력을 흘려: 고정 주기 프로그램 · 주기를 흩는 오토 클리커 · 사람 흉내(간격 · 길이가 어긋나고 쉰다)
---   ② 서버의 셈 — 그 값이 날마다의 칸 · 항목 · 종합 점수로 ③ 증거 = 손의 넷 가운데 둘 ④ 미끼만으로는 15 ⑤ 옛 화면(새 칸 없음)도 받는다 ⑥ 느린 화면에서는 주기를 보지 않는다
---  (사람 흉내의 숫자는 출처의 값 — 간격 표준편차 20ms 넘게(신영진 2012 · 마인크래프트 안티치트) · 누름 길이 사분위 범위 36ms(Irdeto 2023) — 실제 우리 게임 사람의 값이 아니다)
-SERVICE("UserInputService", { InputBegan = { Connect = function() end }, InputEnded = { Connect = function() end }, GetFocusedTextBox = function() return nil end })
-local Macro = req("ReplicatedStorage/shared/lune/sim/macro")
-local IS = req("Client/lune/inputStat")
-local D = Macro.DATA
-local IN = D.input
-
--- 정해진 씨앗의 난수(시험이 늘 같게)
-local seed = 12345
-local function rnd(): number
-	seed = (seed * 1103515245 + 12345) % 2147483648
-	return seed / 2147483648
-end
-local function gauss(): number
-	return math.sqrt(-2 * math.log(math.max(1e-9, rnd()))) * math.cos(2 * math.pi * rnd())
-end
-local FRAME = 1 / 60
-local TOL = FRAME * IN.tol
-local function snap(t: number): number -- 로블록스는 입력을 프레임마다 알린다
-	return math.ceil(t / FRAME) * FRAME
-end
-
--- 한 단추를 minutes분 동안 누른다: gap() = 다음 누름까지(초) · hold() = 누르고 있는 시간(초) · 키(touch = nil) 또는 터치({ x, y, jitter })
---  → 분마다의 보낼 것들
-local function run(minutes: number, gap: () -> number, hold: () -> number, touch: any?, tol: number?)
-	local c = IS.new()
-	local outs = {}
-	local t = 0
-	for m = 1, minutes do
-		local stop = m * 60
-		while t < stop do
-			local t0, t1 = snap(t), snap(t + hold())
-			if touch then
-				local id = IS.touch(c, touch.x + (if touch.jitter then gauss() * touch.jitter else 0), touch.y + (if touch.jitter then gauss() * touch.jitter else 0), t0, tol)
-				IS.touchUp(c, id, t0, t1, false, tol)
-			else
-				IS.keyDown(c, "Z", t0, tol)
-				IS.keyUp(c, "Z", t1, false, tol)
-			end
-			t += gap()
-		end
-		table.insert(outs, IS.take(c) or false)
-	end
-	return outs
-end
-local function sum(outs)
-	local s = { kt = 0, kz = 0, tt = 0, ts = 0, tz = 0, it = 0, ir = 0, ht = 0, hr = 0, sn = 0, svMin = math.huge, svMax = 0, top = 0 }
-	for _, o in outs do
-		if o then
-			for _, f in { "kt", "kz", "tt", "ts", "tz", "it", "ir", "ht", "hr" } do
-				s[f] += o[f]
-			end
-			s.top = math.max(s.top, o.top)
-			if o.sv then
-				s.sn += 1
-				s.svMin, s.svMax = math.min(s.svMin, o.sv), math.max(s.svMax, o.sv)
-			end
-		end
-	end
-	return s
-end
--- 그 분들을 서버에 보낸 뒤의 종합
-local function total(outs)
-	local now = 1700000000
-	local saved = Macro.newSaved()
-	local st = Macro.new(now, saved)
-	for _, o in outs do
-		if o then
-			expect(Macro.inputNote(st, o, now), "화면이 보낸 꼴을 서버가 받는다")
-		end
-	end
-	return Macro.total(saved, now), saved
-end
-
--- ① 고정 주기 프로그램(PC — 110ms마다 · 40ms 누름): 같은 주기 · 같은 누름 길이 · 고른 빠르기 모두 가득
-do
-	local outs = run(40, function() return 0.110 end, function() return 0.040 end, nil, TOL)
-	local s = sum(outs)
-	expect(s.ir / s.it > 0.98, ("고정 주기: 앞 간격과 같은 몫 %.3f"):format(s.ir / s.it))
-	expect(s.hr / s.ht > 0.98, ("고정 주기: 앞의 누름 길이와 같은 몫 %.3f"):format(s.hr / s.ht))
-	expect(s.sn >= 30 and s.svMax <= 10, ("고정 주기: 분마다 누른 수의 흔들림 1%% 아래(%d분 · 가장 큰 값 %d)"):format(s.sn, s.svMax))
-	local t = total(outs)
-	expect(t.parts.period > 0.9 and t.parts.hold > 0.9 and t.parts.steady > 0.9 and t.parts.spot == 0, ("고정 주기: 주기 %.2f · 길이 %.2f · 빠르기 %.2f"):format(t.parts.period, t.parts.hold, t.parts.steady))
-	expect(t.proof == false and t.grade == "severe", ("고정 주기: 심각 — 그래도 통계만으로는 증거(벌)가 아니다(%d)"):format(t.score))
-	print(("[HAND] 고정 주기(110ms · 40ms 누름): 같은 주기 %.1f%% · 같은 누름 길이 %.1f%% · 분마다 흔들림 %.1f ~ %.1f%% · 종합 %d"):format(s.ir / s.it * 100, s.hr / s.ht * 100, s.svMin / 10, s.svMax / 10, t.score))
-	expect(not t.human, "사람으로 보지 않는다")
-end
-
--- ② 주기를 흩는 오토 클리커(폰 — 80 ~ 160ms 아무렇게나 · 30 ~ 60ms 누름 · 정해 둔 한 점은 아니고 두 점을 번갈아): 주기는 사람처럼 보여도 고른 빠르기 + 같은 점
-do
-	local c = IS.new()
-	local outs = {}
-	local t = 0
-	local i = 0
-	for m = 1, 40 do
-		while t < m * 60 do
-			i += 1
-			local t0, t1 = snap(t), snap(t + 0.030 + rnd() * 0.030)
-			local id = IS.touch(c, if i % 2 == 0 then 500 else 620, 300, t0, TOL)
-			IS.touchUp(c, id, t0, t1, false, TOL)
-			t += 0.080 + rnd() * 0.080
-		end
-		table.insert(outs, IS.take(c) or false)
-	end
-	local s = sum(outs)
-	expect(s.ir / s.it < 0.9, ("흩는 클리커: 앞 간격과 같은 몫은 낮다(%.3f)"):format(s.ir / s.it))
-	expect(s.ts / s.tt > 0.95, ("흩는 클리커: 같은 점 %.3f"):format(s.ts / s.tt))
-	expect(s.sn >= 30 and s.svMax <= 20, ("흩는 클리커: 분마다 누른 수의 흔들림 2%% 아래(가장 큰 값 %d)"):format(s.svMax))
-	local tt = total(outs)
-	expect(tt.parts.period == 0 and tt.parts.steady > 0.5 and tt.parts.spot > 0.9, ("흩는 클리커: 주기 %.2f · 빠르기 %.2f · 같은 점 %.2f"):format(tt.parts.period, tt.parts.steady, tt.parts.spot))
-	expect(tt.proof == false and tt.grade == "severe", "흩는 클리커: 고른 빠르기 + 같은 점 = 심각(의심) — 증거는 확정으로만")
-	print(("[HAND] 흩는 클리커(80 ~ 160ms · 두 점): 같은 주기 %.1f%% · 같은 누름 길이 %.1f%% · 분마다 흔들림 %.1f ~ %.1f%% · 같은 점 %.1f%% · 종합 %d"):format(s.ir / s.it * 100, s.hr / s.ht * 100, s.svMin / 10, s.svMax / 10, s.ts / s.tt * 100, tt.score))
-end
-
--- ③ 사람 흉내(폰 — 한 단추를 빠르게 두드린다: 간격 160ms에 표준편차 22ms · 박자가 분마다 조금씩 달라지고 · 가끔 쉰다 · 누름 90ms에 표준편차 27ms · 닿는 점이 8점씩 흔들린다)
-do
-	local tempo = 0.160
-	local n = 0
-	local outs = run(40, function()
-		n += 1
-		if n % 400 == 0 then
-			tempo = math.clamp(tempo * (1 + gauss() * 0.06), 0.13, 0.22) -- 박자가 달라진다
-		end
-		if rnd() < 0.004 then
-			return 1.5 + rnd() * 6 -- 쉰다(걷는다 · 줍는다 · 본다)
-		end
-		return math.max(0.07, tempo + gauss() * 0.022)
-	end, function()
-		return math.max(0.03, 0.090 + gauss() * 0.027)
-	end, { x = 500, y = 300, jitter = 8 }, TOL)
-	local s = sum(outs)
-	expect(s.it > 3000, "사람 흉내: 견준 간격이 넉넉하다(" .. s.it .. ")")
-	expect(s.ir / s.it < 0.8, ("사람 흉내: 앞 간격과 같은 몫 %.3f"):format(s.ir / s.it))
-	expect(s.hr / s.ht < 0.8, ("사람 흉내: 앞의 누름 길이와 같은 몫 %.3f"):format(s.hr / s.ht))
-	expect(s.ts / s.tt < 0.5, ("사람 흉내: 같은 점 %.3f"):format(s.ts / s.tt))
-	expect(s.sn == 0 or s.svMin >= 30, ("사람 흉내: 분마다 누른 수가 흔들린다(가장 작은 값 %s)"):format(tostring(s.svMin)))
-	local t = total(outs)
-	eq(t.parts.input, 0, "사람 흉내: 손의 넷이 모두 0")
-	print(("[HAND] 사람 흉내(160ms ± 22ms · 90ms ± 27ms 누름 · 8점 흔들림): 같은 주기 %.1f%% · 같은 누름 길이 %.1f%% · 흔들림을 본 분 %d(가장 작은 값 %s) · 같은 점 %.1f%% · 종합 %d"):format(s.ir / s.it * 100, s.hr / s.ht * 100, s.sn, if s.sn > 0 then tostring(s.svMin / 10) .. "%" else "-", s.ts / s.tt * 100, t.score))
-	eq(t.score, 0, "사람 흉내: 종합 0")
-	expect(t.proof == false, "증거 없음")
-end
-
--- ④ 증거 = 손의 넷 가운데 둘(하나만으로는 아니다) · 미끼만으로는 15
-do
-	local now = 1700000000
-	local key = Macro.dayKey(now)
-	local s1 = Macro.newSaved()
-	s1.days[key] = { m = 300, tt = 60000, ts = 57000 } -- 같은 점만(폰 게임을 PC 에뮬레이터의 키 맞춤으로 하는 사람도 이렇다)
-	local t1 = Macro.total(s1, now)
-	expect(t1.parts.spot == 1 and t1.score == 70 and t1.grade == "problem", ("같은 점 하나 = 70 「문제」(%d)"):format(t1.score))
-	eq(t1.proof, false, "하나만으로는 증거가 아니다")
-	s1.days[key].sn, s1.days[key].ss = 100, 80 -- + 고른 빠르기
-	local t2 = Macro.total(s1, now)
-	expect(t2.parts.steady == 1 and t2.score == 91 and t2.grade == "severe", ("둘 = 91 「심각」(%d)"):format(t2.score))
-	eq(t2.proof, false, "손의 통계 둘로도 증거가 아니다(확정만 — 2026-11-16 저녁)")
-	-- 미끼: 40개를 모두 놓쳐도 15(주의에도 닿지 않는다) — 2026-11-16 사용자 "미끼는 그냥 지표일뿐"
-	local s3 = Macro.newSaved()
-	s3.br = string.rep("0", 40)
-	s3.days[key] = { m = 300, bm = 40 }
-	local t3 = Macro.total(s3, now)
-	expect(t3.parts.bait == 1 and t3.score == 15 and t3.grade == "none", ("미끼만 = 15(%d)"):format(t3.score))
-	-- 그때의 「구름이」(미끼 37/40 놓침 · 같은 점 96%): 88 「심각」 → 75 「문제」
-	local s4 = Macro.newSaved()
-	s4.br = string.rep("0", 37) .. "111"
-	s4.days[key] = { m = 145, tt = 65474, ts = 62855, ci = 38, cp = 37 }
-	local t4 = Macro.total(s4, now)
-	expect(t4.score == 75 and t4.grade == "problem" and t4.proof == false, ("미끼 + 같은 점 = 75 「문제」 · 증거 없음(%d)"):format(t4.score))
-	-- 관리 창의 기록
-	local view = Macro.recordView(s1, now)
-	expect(view.parts.spot == 100 and view.parts.steady == 100 and view.parts.period == 0 and view.parts.hold == 0, "기록에 손의 넷")
-	expect(view.days[1].sn == 100 and view.days[1].ss == 80, "날마다 줄에 고른 빠르기를 본 분 · 가득 찬 분")
-end
-
--- ⑤ 서버가 받는 꼴: 옛 화면(새 칸 없음) · 틀린 꼴 · 가장 빠른 분은 큰 것만 남는다
-do
-	local now = 1700000000
-	local saved = Macro.newSaved()
-	local st = Macro.new(now, saved)
-	expect(Macro.inputNote(st, { kt = 100, kz = 0, tt = 0, ts = 0 }, now), "옛 화면의 꼴도 받는다")
-	expect(not Macro.inputNote(st, { kt = 100, kz = 0, tt = 0, ts = 0, it = 10, ir = 11 }, now), "ir > it는 버린다")
-	expect(not Macro.inputNote(st, { kt = 100, kz = 0, tt = 0, ts = 0, ht = 10, hr = 11 }, now), "hr > ht는 버린다")
-	expect(not Macro.inputNote(st, { kt = 0, kz = 0, tt = 10, ts = 0, tz = 11 }, now), "tz > tt는 버린다")
-	expect(not Macro.inputNote(st, { kt = 100, kz = 0, tt = 0, ts = 0, sv = 1001 }, now), "sv는 0 ~ 1000")
-	expect(not Macro.inputNote(st, { kt = 100, kz = 0, tt = 0, ts = 0, sv = 1.5 }, now), "sv는 정수")
-	expect(Macro.inputNote(st, { kt = 100, kz = 0, tt = 0, ts = 0, top = 300, sv = 5 }, now), "새 꼴")
-	expect(Macro.inputNote(st, { kt = 100, kz = 0, tt = 0, ts = 0, top = 200, sv = 40 }, now), "새 꼴 둘째")
-	local d = saved.days[Macro.dayKey(now)]
-	eq(d.pk, 300, "가장 빠른 분은 큰 것만")
-	eq(d.sn, 2, "고른 빠르기를 본 분 2")
-	eq(d.ss, 1, "흔들림 0.5% = 1 · 4% = 0")
-	eq(d.kt, 300, "누른 수는 더한다")
-	local back = Macro.unpack(Macro.pack(saved))
-	eq(back.days[Macro.dayKey(now)].pk, 300, "계정에 남는다")
-end
-
--- ⑥ 느린 화면(견줄 폭 없음 = 한 프레임이 frameMax초 넘는다): 주기 · 누름 길이는 세지 않는다 · 고른 빠르기는 센다
-do
-	local outs = run(15, function() return 0.110 end, function() return 0.040 end, nil, nil)
-	local s = sum(outs)
-	eq(s.it, 0, "느린 화면: 간격을 견주지 않는다")
-	eq(s.ht, 0, "느린 화면: 누름 길이를 견주지 않는다")
-	expect(s.sn >= 5 and s.svMax <= 10, "느린 화면: 고른 빠르기는 본다(" .. s.sn .. "분)")
-	expect(s.top >= 500, "한 단추를 1분에 누른 수(" .. s.top .. ")")
-	-- 폰의 한 프레임도 안 된 터치: 화면이 고울 때만 센다
-	local c = IS.new()
-	local id = IS.touch(c, 100, 100, 1.0, TOL)
-	IS.touchUp(c, id, 1.0, 1.0005, false, TOL)
-	local id2 = IS.touch(c, 300, 100, 2.0, nil)
-	IS.touchUp(c, id2, 2.0, 2.0005, false, nil)
-	local id3 = IS.touch(c, 500, 100, 3.0, TOL)
-	IS.touchUp(c, id3, 3.0, 3.09, false, TOL)
-	local o = IS.take(c)
-	expect(o and o.tt == 3 and o.tz == 1, "터치 3 · 한 프레임 1(느린 화면의 것 · 사람의 90ms는 뺀다)")
-end
-
--- ⑦ 여러 단추: 단추마다 따로 견준다(사람이 걷는 키를 섞어 눌러도 프로그램의 단추는 고르다)
-do
-	local c = IS.new()
-	local t = 0
-	local outs = {}
-	for m = 1, 15 do
-		while t < m * 60 do
-			IS.keyDown(c, "Z", snap(t), TOL) -- 프로그램: 120ms마다
-			IS.keyUp(c, "Z", snap(t + 0.05), false, TOL)
-			if rnd() < 0.2 then -- 사람: 가끔 걷는 키
-				local a = t + rnd() * 0.1
-				IS.keyDown(c, "Left", snap(a), TOL)
-				IS.keyUp(c, "Left", snap(a + 0.2 + rnd() * 0.8), false, TOL)
-			end
-			t += 0.120
-		end
-		table.insert(outs, IS.take(c) or false)
-	end
-	local s = sum(outs)
-	expect(s.ir / s.it > 0.9, ("섞어 눌러도 프로그램의 단추는 같은 주기(%.3f)"):format(s.ir / s.it))
-	expect(s.sn >= 5 and s.svMax <= 10, "섞어 눌러도 그 단추의 빠르기는 고르다")
-end
-
--- ⑧ 확정(2026-11-16 사용자: "그러면 매크로만 잡을수있는 정확한 설계로 바꿔야하는거 아닌가?" — design/macro.js confirm · Macro.during):
---  「매크로 확인」 문제가 떠 있는데도 한 단추를 기계처럼 계속 눌렀다 → 그 문제가 닫힐 때 계정에 적힌다 · 두 번이면 증거(벌)
-do
-	local CF = D.confirm
-	-- 화면: 문제가 떠 있는 동안의 손을 문제마다 따로 센다
-	local c = IS.new()
-	IS.checkBegin(c, "tok1")
-	for i = 1, 6 do -- 사람: 그림 여섯 칸을 여기저기 누른다
-		local id = IS.touch(c, 200 + i * 47, 150 + (i % 3) * 44, i * 1.3, TOL)
-		IS.touchUp(c, id, i * 1.3, i * 1.3 + 0.09, false, TOL)
-	end
-	eq(IS.checkReport(c), nil, "사람이 문제를 푸는 손은 보내지 않는다")
-	IS.checkEnd(c)
-	IS.checkBegin(c, "tok2")
-	local t = 100
-	local rep = nil
-	while t < 125 and not rep do -- 오토 클리커: 한 점을 150ms마다
-		local t0 = snap(t)
-		local id = IS.touch(c, 500, 300, t0, TOL) -- (한 점만 누르는 클리커 — 날마다의 「같은 점」은 바로 앞을 빼서 0%지만 여기서는 센다)
-		IS.touchUp(c, id, t0, snap(t + 0.04), false, TOL)
-		rep = IS.checkReport(c)
-		t += 0.150
-	end
-	expect(rep ~= nil and rep.n >= CF.presses and rep.span >= CF.span, "한 단추를 " .. CF.presses .. "번 · " .. CF.span .. "초 넘게 누르면 보낸다")
-	expect(rep and rep.tt >= CF.pairs and rep.ts / rep.tt >= CF.spot, ("그 단추의 터치는 같은 점(%s/%s)"):format(tostring(rep and rep.ts), tostring(rep and rep.tt)))
-	eq(IS.checkReport(c), nil, "문제 하나에 한 번만 보낸다")
-	-- 서버: 판정
-	local now = 1700000000
-	local st = Macro.new(now, nil)
-	local key = Macro.dayKey(now)
-	Macro.issue(st, now, function(n) return n end)
-	expect(not Macro.during(st, rep, now + 5), "문제가 떠 있던 시간보다 긴 것은 받지 않는다")
-	st.check.told = nil
-	-- 2026-11-17 사용자: "정확히 매크로 쓴사람한테만 그 제재가 들어가야하는건데" — 확정은 손으로는 낼 수 없는 것만(1초에 fast번 넘게 · 1초에 slow번 아래의 같은 주기).
-	--  이 오토 클리커(150ms마다 = 1초에 6.7번 · 같은 점)는 빠른 연타 · 에뮬레이터의 사람도 낼 수 있다 → 「기계 의심」으로 적기만
-	expect(not Macro.during(st, rep, now + 30) and st.check.machine == nil and st.check.soft ~= nil and st.check.soft.why == "period", "1초에 6.7번의 같은 주기 = 기계 의심(확정이 아니다)")
-	expect(not Macro.during(st, rep, now + 31), "문제 하나에 한 번")
-	local n1, wait1 = Macro.fail(st, now + 61)
-	expect((st.saved.days[key].cf or 0) == 0 and st.saved.days[key].ca == 1 and #st.saved.sure == 1 and st.saved.sure[1].k == "miss" and st.saved.sure[1].why == "period" and not Macro.sureHard(st.saved.sure[1]),
-		"놓쳤다: 기계 의심 1(기록만) · 사다리에 세지 않는다(자리 비움 ca)")
-	eq(wait1, 0, "보상 멈춤은 0초(다시 확인하면 바로 풀린다)")
-	-- 화면이 느려 간격을 못 견줘도(it = 0) 같은 점은 의심으로 적힌다(에뮬레이터의 키 맞춤으로 하는 사람은 늘 같은 점)
-	do
-		local sx = Macro.new(now, nil)
-		Macro.issue(sx, now, function(n) return n end)
-		expect(not Macro.during(sx, { n = rep.n, span = rep.span, it = 0, ir = 0, tt = rep.tt, ts = rep.ts, kt = 0, kz = 0 }, now + 30) and sx.check.soft.why == "spot", "느린 화면: 같은 점 = 기계 의심(확정이 아니다)")
-	end
-	local t1 = Macro.total(st.saved, now + 62)
-	expect(t1.proof == false and t1.sure == 0 and t1.sureSoft == 1, "기계 의심은 증거가 아니다")
-	st.total = t1
-	eq(Macro.level(st, now + 62), "low", "기계 의심만으로는 확인도 잦아지지 않는다")
-	-- 포유의 것 그대로(20초에 194번 · 같은 주기 = 1초에 9.7번): 기계 의심
-	expect(not Macro.sureHard({ n = 194, span = 20, why = "period" }), "1초에 9.7번의 같은 주기는 확정으로 세지 않는다(빠른 연타로도 나올 수 있다)")
-	-- 2026-11-30 사용자: "좀더 느슨하게 확실한 매크로만 매크로로 규정되게 … 사람에게 오인제재가 들어가서는 안된다" — 「느린 같은 주기」는 1초에 1.25번 아래 · 견준 간격 30개 넘게 · 같은 몫 98% · 55프레임보다 고울 때만
-	expect(not Macro.sureHard({ n = 78, span = 20, why = "period" }) and not Macro.sureHard({ n = 51, span = 20, why = "period" }), "Unfetched(1초에 3.9번) · Lostsoul(1초에 2.55번)의 옛 기록은 확정이 아니다(박자가 고른 손으로도 나온다)")
-	expect(not Macro.sureHard({ n = 60, span = 40, why = "period" }), "견준 수 · 프레임이 없는 옛 「느린 같은 주기」는 세지 않는다")
-	expect(Macro.sureHard({ n = 48, span = 40, why = "period", it = 45, ir = 45, f = 167 }), "1초에 1.2번 · 45개가 모두 같다 · 60프레임 = 확정")
-	expect(not Macro.sureHard({ n = 48, span = 40, why = "period", it = 45, ir = 43, f = 167 }), "같은 몫 95% = 확정이 아니다")
-	expect(not Macro.sureHard({ n = 48, span = 40, why = "period", it = 45, ir = 45, f = 222 }), "45프레임(느린 화면) = 확정이 아니다")
-	expect(not Macro.sureHard({ n = 48, span = 40, why = "period", it = 45, ir = 45 }), "프레임을 보내지 않은 옛 화면 = 확정이 아니다")
-	expect(not Macro.sureHard({ n = 48, span = 40, why = "period", it = 20, ir = 20, f = 167 }), "견준 간격이 30개 아래 = 확정이 아니다")
-	expect(not Macro.sureHard({ n = 60, span = 40, why = "period", it = 57, ir = 57, f = 167 }), "1초에 1.5번 = 확정이 아니다(1.25번 아래만)")
-	-- 확정 ①: 느린 같은 주기(1초에 1.2번 — 손의 흔들림이 견주는 폭을 넘는 빠르기인데도 간격이 모두 같다) · 손으로 풀었어도 적힌다
-	st.saved.stopped = false
-	Macro.issue(st, now + 600, function(n) return n end)
-	expect(Macro.during(st, { n = 48, span = 40, it = 45, ir = 45, tt = 0, ts = 0, kt = 48, kz = 0, f = 167 }, now + 645) and st.check.machine.why == "period" and st.check.machine.it == 45 and st.check.machine.f == 167, "1초에 1.2번 · 45개가 모두 같다 · 60프레임 = 확정")
-	local picks = {}
-	for i in st.check.answer do
-		table.insert(picks, i)
-	end
-	eq(Macro.answer(st, st.check.token, picks, now + 650), "pass", "문제는 풀었다")
-	expect(#st.saved.sure == 2 and st.saved.sure[2].k == "pass" and Macro.sureHard(st.saved.sure[2]), "풀었어도 확정 1")
-	local t1b = Macro.total(st.saved, now + 651)
-	expect(t1b.proof == false and t1b.sure == 1, "한 번으로는 증거가 아니다")
-	st.total = t1b
-	eq(Macro.level(st, now + 651), "mid", "확정 한 번 = 확인을 조금 자주(중간)")
-	st.jailHunt = D.jail.hunt
-	expect(not Macro.jailDue(st, now + 651), "확정 한 번으로는 가두지 않는다")
-	-- 확정 ②: 손으로 못 내는 빠르기(1미리의 것 그대로 — 20초에 1,281번 = 1초에 64번)
-	Macro.issue(st, now + 1200, function(n) return n end)
-	expect(Macro.during(st, { n = 1281, span = 20, it = 1200, ir = 1164, tt = 0, ts = 0, kt = 1281, kz = 1255 }, now + 1225) and st.check.machine.why == "fast", "1초에 64번 = 확정(빠르기)")
-	local _, wait2 = Macro.fail(st, now + 1261)
-	expect(st.saved.days[key].cf == 1 and #st.saved.sure == 3 and st.saved.sure[3].k == "miss" and st.saved.sure[3].why == "fast", "놓쳤다: 확정 2 · 잡으면서 무시(cf)")
-	eq(wait2, D.stop[1], "사다리의 첫 칸")
-	local t2 = Macro.total(st.saved, now + 1262)
-	expect(t2.proof == true and t2.sure == 2 and t2.sureSoft == 1 and t2.score >= 90 and t2.grade == "severe", ("확정 둘 = 증거 · 심각(%d)"):format(t2.score))
-	expect(not t2.human, "확정이 둘이면 사람으로 보지 않는다")
-	st.total = t2
-	eq(Macro.level(st, now + 1262), "high", "확정 둘 = 의심 높음")
-	st.saved.stopped = false
-	expect(Macro.jailDue(st, now + 1262), "확정 둘 → 감옥")
-	-- 사람: 문제가 떠 있는 동안 많이 눌렀어도 손 같으면 기록만
-	local s2 = Macro.new(now, nil)
-	Macro.issue(s2, now, function(n) return n end)
-	expect(not Macro.during(s2, { n = 60, span = 30, it = 50, ir = 26, tt = 60, ts = 5, kt = 0, kz = 0 }, now + 35), "당황해 연타한 사람(간격 · 점이 흔들린다)은 확정이 아니다")
-	eq(s2.saved.days[key].cn, 1, "기록에만 남는다(cn)")
-	for _ = 1, 8 do
-		Macro.onKill(s2, now + 40) -- 켜 둔 사출기 · 남은 피해가 잡았다
-	end
-	Macro.fail(s2, now + 61)
-	expect((s2.saved.days[key].cf or 0) == 0 and s2.saved.days[key].ca == 1 and #s2.saved.sure == 0, "문제가 떠 있는 동안의 처치만으로는 벌이 없다(자리 비움)")
-	-- 한 프레임 키만으로는 확정이 아니다(사용자 2026-11-17: "리퍼는 사람인데 그럼 억울한건데?" — 리퍼: 확인 중에 한 단추를 20초에 72번 · 한 프레임 키, 간격은 사람처럼 흔들렸다)
-	do
-		local sr = Macro.new(now, nil)
-		Macro.issue(sr, now, function(n) return n end)
-		expect(not Macro.during(sr, { n = 72, span = 20, it = 70, ir = 20, tt = 0, ts = 0, kt = 72, kz = 60 }, now + 25), "한 프레임 키 83% · 간격은 흔들린다 → 확정이 아니다")
-		eq(sr.saved.days[key].cn, 1, "기록에만 남는다(cn)")
-		Macro.fail(sr, now + 61)
-		expect(#sr.saved.sure == 1 and sr.saved.sure[1].why == "zero" and not Macro.sureHard(sr.saved.sure[1]) and (sr.saved.days[key].cf or 0) == 0, "기계 의심으로 적히기만 한다(확정이 아니다)")
-		-- 전에 「한 프레임 키」로 적힌 확정 넷은 세지 않는다 · 같은 주기의 것은 센다
-		local old = Macro.newSaved()
-		old.sure = {}
-		for i = 1, 4 do
-			table.insert(old.sure, { t = now - i * 3600, k = "miss", n = 72, span = 20, why = "zero" })
-		end
-		local n, zero, last, softLast = Macro.sureCount(old, now)
-		expect(n == 0 and zero == 4 and last == nil and softLast.why == "zero", "옛 「한 프레임 키」 확정 넷 = 센 수 0 · 기계 의심 4")
-		local to = Macro.total(old, now)
-		expect(to.proof == false and to.sure == 0 and to.sureSoft == 4, "증거가 아니다 — 감옥 · 경고 없음")
-		local vo = Macro.recordView(old, now)
-		expect(vo.sure.n == 0 and vo.sure.soft == 4 and vo.sure.last == nil and vo.sure.softLast.why == "zero", "관리 창의 기록: 확정 0 · 기계 의심 4")
-		table.insert(old.sure, { t = now - 60, k = "miss", n = 1281, span = 20, why = "period" }) -- (1미리의 옛 기록 — 1초에 64번)
-		local n2, zero2, last2 = Macro.sureCount(old, now)
-		expect(n2 == 1 and zero2 == 4 and last2.n == 1281, "옛 기록이어도 손으로 못 내는 빠르기는 센다")
-	end
-	-- 리퍼의 11-17 기록 그대로(사람): 같은 주기 29%(30667번) · 누름 길이 89%(30983번) · 한 프레임 키 79% · 고른 빠르기 4/69분 → 누름 길이는 참고일 뿐 점수에 없다
-	do
-		local sv = Macro.newSaved()
-		sv.days[key] = { m = 191, kt = 31000, kz = 24490, it = 30667, ir = 8893, ht = 30983, hr = 27575, sn = 69, ss = 4 }
-		local t = Macro.total(sv, now)
-		expect(t.parts.holdRaw > 0.9 and t.parts.hold == 0 and t.parts.period == 0 and t.parts.steady == 0, ("리퍼: 누름 길이 그대로 %.2f · 점수에 든 것 %.2f"):format(t.parts.holdRaw, t.parts.hold))
-		expect(t.score < D.record.grade.watch, ("리퍼: 손만으로는 「주의」도 아니다(%d)"):format(t.score))
-		local v = Macro.recordView(sv, now)
-		expect(v.parts.holdRaw >= 90 and v.parts.hold == 0, "관리 창: 누름 길이는 그대로 보이고(참고) 점수의 것은 0")
-	end
-	-- 1미리의 11-17 기록 그대로(프로그램): 같은 주기 97%(250790번) · 누름 길이 100% · 한 프레임 키 98% · 고른 빠르기 10/32분 → 그대로 심각
-	do
-		local sv = Macro.newSaved()
-		sv.days[key] = { m = 107, kt = 251000, kz = 245980, it = 250790, ir = 243266, ht = 250994, hr = 250994, sn = 32, ss = 10 }
-		local t = Macro.total(sv, now)
-		expect(t.parts.period > 0.8 and t.parts.hold > 0.9 and t.parts.steady > 0.5, ("1미리: 주기 %.2f · 길이 %.2f · 빠르기 %.2f"):format(t.parts.period, t.parts.hold, t.parts.steady))
-		expect(t.grade == "severe", ("1미리: 심각(%d)"):format(t.score))
-	end
-	-- 판정(2026-11-19 사용자: "관리에서 보면 계속 97 심각 이런식으로 뜬단말이야 … 이걸로 인해 제재가 되는건지 아무것도 직관적으로 보이지도않고"): 계정마다 낱말 하나 · 제재는 점수가 아니라 이것으로만
-	do
-		local function acct(sure, trust)
-			local sv = Macro.newSaved()
-			sv.days[key] = { m = 600, ls = 600, rc = 600, kt = 31000, kz = 30000, it = 30000, ir = 29700, ht = 30000, hr = 29700, sn = 60, ss = 60 } -- (통계는 모두 가득 — 참고 점수 100에 가깝다)
-			sv.sure = sure
-			sv.trust = trust
-			return Macro.total(sv, now), sv
-		end
-		local hard = { t = now - 60, k = "miss", n = 1281, span = 20, why = "fast" }
-		local softE = { t = now - 60, k = "miss", n = 194, span = 20, why = "period" }
-		local t0 = acct({})
-		expect(t0.score >= 90 and t0.verdict == "none" and t0.proof == false, ("참고 점수가 %d여도 확정이 없으면 판정은 「정상」 — 제재 없음"):format(t0.score))
-		local st0 = Macro.new(now, nil)
-		st0.total, st0.jailHunt = t0, 999
-		expect(not Macro.jailDue(st0, now) and not Macro.warnDue(st0, now) and Macro.level(st0, now) == "low", "점수만으로는 감옥 · 자동 경고 · 잦은 확인이 없다")
-		eq(acct({ softE }).verdict, "soft", "기계 의심")
-		eq(acct({ hard }).verdict, "watch", "확정 1회")
-		local t2 = acct({ hard, hard })
-		eq(t2.verdict, "sanction", "제재 중")
-		eq(acct({ hard, hard }, true).verdict, "trust", "사람 확인이 먼저다")
-		-- 순위판의 수: 판정의 차례 x 1000 + 참고 점수 — 제재 중인 계정이 참고 점수 100의 정상 계정보다 위
-		expect(Macro.boardValue(t2) > Macro.boardValue(t0) and Macro.boardValue(acct({ hard })) > Macro.boardValue(acct({ softE })) and Macro.boardValue(acct({ softE })) > Macro.boardValue(t0), "순위판: 제재 중 → 확정 1회 → 기계 의심 → 그 밖")
-		local rk, sc = Macro.boardRead(Macro.boardValue(t2))
-		expect(rk == 3 and sc == t2.score, "순위판의 수에서 차례 · 점수를 되읽는다")
-		local r0, s0 = Macro.boardRead(97)
-		expect(r0 == 0 and s0 == 97, "옛 판이 적은 수(97)는 점수만 — 판정은 곁의 정보에 없으므로 「옛 기록」")
-		expect(Macro.recordView(select(2, acct({ hard, hard })), now).verdict == "sanction", "관리 창의 기록에 판정")
-	end
-	-- 틀린 꼴 · 모자란 것
-	local s3 = Macro.new(now, nil)
-	Macro.issue(s3, now, function(n) return n end)
-	expect(not Macro.during(s3, { n = CF.presses - 1, span = 30, it = 30, ir = 30, tt = 0, ts = 0, kt = 0, kz = 0 }, now + 40), "누른 수가 모자라다")
-	s3.check.told = nil
-	expect(not Macro.during(s3, { n = 60, span = 30, it = 30, ir = 31, tt = 0, ts = 0, kt = 0, kz = 0 }, now + 40), "ir > it는 버린다")
-	-- 계정에 남는다 · 7일이 지나면 세지 않는다
-	local back = Macro.unpack(Macro.pack(st.saved))
-	eq(#back.sure, 3, "확정 · 기계 의심은 계정에 남는다")
-	eq(Macro.sureCount(back, now + 1262 + CF.days * 86400 + 10), 0, "지난 " .. CF.days .. "일의 것만 센다")
-	local view = Macro.recordView(st.saved, now + 1262)
-	expect(view.sure.n == 2 and view.sure.soft == 1 and view.sure.need == CF.need and view.sure.last.why == "fast", "관리 창의 기록에 확정 · 기계 의심")
-end
-
-end)
-runTest('30_lune_admin', function()
--- 「달의 계승자」 — 관리자(어드민)의 시험용 명령: 관리자만 쓸 수 있는가 · 값을 서버가 다시 보는가 · 저장되지 않는가.
---  사용자 2026-10-11: "저만 쓸수있는 어드민용 탭 … 경험치 배율증가, 레벨 조정, 아이템발급 등등 … 누군가 해킹같은거해서 사용도 못해야하고 오직 어드민만 사용할수있어야합니다."
---  지키는 것(server/lune/modules/admin.luau · world.luau의 onAdmin): 관리자인지는 서버가 계정 번호로만 가린다 · 명령이 올 때마다 다시 가린다 · 값의 범위와 꼴을 다시 본다.
+runTest('19_lune_kit', function()
+-- 「달의 계승자」 — 1차의 온오프 사출기 · 핵심 장치 · 패시브(shared/lune/sim/kit.luau · room.luau의 kitAfter). 공방 js/lune/design/combat.js의 KIT1.
+--  사용자 2026-10-08: "스킬중에 지금 온오프, 차지 이런거 구현 안된건가요" · "지금 옮기던 작업을 하다가 만거죠?" — 사냥기 · 보스기 · 이동기만 옮기고 멈춰 있던 것을 마저 옮겼다.
+--  방(Room)에 졸개 둘을 세워 놓고 기술의 한 타를 직접 넣어 본다(서버를 거치는 것 — 켜고 끄기 · 모은 시간 — 은 13_lune_world.luau).
 local N = req("ReplicatedStorage/shared/lune/config/numbers")
+local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
+COMBAT.rules.critChance = 0 -- 치명타는 따로 본다(22_lune_passives.luau의 치명타 검사) — 이 파일은 치명타 없이 피해를 그대로 잰다
 local CLASSES = req("ReplicatedStorage/shared/lune/data/classes.generated")
-
-local handlers = {}
-local sent = {} -- 서버가 보낸 것들 { name, player }
-MOCK("ReplicatedStorage/shared/lune/net/net", {
-	FireClient = function(name, player)
-		table.insert(sent, { name = name, player = player })
-	end,
-	OnServer = function(name, fn)
-		handlers[name] = fn
-	end,
-})
-local function signal()
-	return { Connect = function() end }
-end
-SERVICE("Players", { PlayerAdded = signal(), PlayerRemoving = signal(), GetPlayers = function() return {} end })
-SERVICE("RunService", { Heartbeat = signal() })
-SERVICE("TextService", { FilterStringAsync = function(_, text) return { GetNonChatStringForBroadcastAsync = function() return text end } end })
-local disk, book = {}, {}
-local rankDisk, rankInfo = {}, {}
-local marketBoards = {} -- 경매장의 장부(가짜 저장소)
-local bmGifts = {} -- 달빛 상점의 선물 상자(가짜 저장소 — 계정 번호 → 목록)
-MOCK("ServerScriptService/server/lune/modules/store", {
-	loadAccount = function(id) return disk[id] end,
-	saveAccount = function(id, data) disk[id] = data; return true end,
-	loadOld = function() return nil end,
-	nameOwner = function(key) return book[key] end,
-	claimName = function(key, id) book[key] = id; return true end,
-	freeName = function(key) book[key] = nil end,
-	rankSet = function(board, key, score) rankDisk[board] = rankDisk[board] or {}; rankDisk[board][key] = score end,
-	rankRaise = function(board, key, score) local d = rankDisk[board]; if d and d[key] and d[key] < score then d[key] = score end end,
-	rankRemove = function(board, key) if rankDisk[board] then rankDisk[board][key] = nil end end,
-	rankTop = function() return {} end,
-	rankWalk = function(board) -- (2026-11-13 「모든 계정」 — 판 전체를 높은 차례로 · 끝까지 읽었다)
-		local rows = {}
-		for k, v in rankDisk[board] or {} do
-			table.insert(rows, { key = k, score = v })
-		end
-		table.sort(rows, function(a, b) if a.score ~= b.score then return a.score > b.score end return a.key < b.key end)
-		return rows, true
-	end,
-	rankInfoSet = function(key, info) rankInfo[key] = info end,
-	rankInfoGet = function(key) return rankInfo[key] end,
-	rankInfoRemove = function(key) rankInfo[key] = nil end,
-	isOffline = function() return false end,
-	-- 달빛 상점의 선물 상자(관리 창 「뽑기 보상」의 겹침 보상이 여기에 들어간다 — 2026-11-10 · 자세한 것은 116_lune_cash_gift.luau)
-	bmGiftAdd = function(uid, g) bmGifts[uid] = bmGifts[uid] or {}; table.insert(bmGifts[uid], g); return true end,
-	bmGiftList = function(uid) return true, bmGifts[uid] or {} end,
-	bmGiftRemove = function(uid, rids) local keep = {}; for _, g in bmGifts[uid] or {} do if not rids[g.rid] then table.insert(keep, g) end end; bmGifts[uid] = keep; return true end,
-	-- 경매장의 장부(관리 창의 「경매장 시험」이 쓴다 — 자세한 것은 41_lune_market.luau)
-	marketRead = function(key) return true, marketBoards[key] end,
-	marketUpdate = function(key, fn)
-		local new, x, y = fn(marketBoards[key])
-		if new ~= nil then
-			marketBoards[key] = new
-		end
-		return true, x, y, marketBoards[key]
-	end,
-})
-local World = req("ServerScriptService/server/lune/modules/world")
-local Admin = req("ServerScriptService/server/lune/modules/admin")
+local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
 local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
-local Items = req("ReplicatedStorage/shared/lune/sim/items")
-local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
-World.start()
+local Room = req("ReplicatedStorage/shared/lune/sim/room")
+local Kit = req("ReplicatedStorage/shared/lune/sim/kit")
+local RULES = COMBAT.rules
+local KIT = COMBAT.kit
+local FLOOR = CLASSES.skillRule.floor
 
-local OWNER = 10311679477 -- 게임의 주인(dolupa95)
-local function person(t)
-	t.attrs = {}
-	t.SetAttribute = function(self, key, value) self.attrs[key] = value end
-	return t
-end
-local function enter(userId: number, name: string, class: string)
-	local p = person({ UserId = userId, Name = name })
-	handlers.Ready(p)
-	local made = handlers.Chars(p, "create", name, class)
-	local got = handlers.Chars(p, "enter", made.id)
-	return p, World.session(p), got
+local X, Y = 300, 176
+
+local function near(a, b, tol, msg)
+	expect(math.abs(a - b) <= tol * math.max(1, math.abs(b)), ("%s (기대 %s, 실제 %s)"):format(msg, tostring(b), tostring(a)))
 end
 
--- ---- 1) 누가 관리자인가 ----
-expect(Admin.is({ UserId = OWNER }) == true, "게임의 주인은 관리자다")
-for _, who in { { UserId = 3001 }, { UserId = OWNER + 1 }, { UserId = 0 }, { UserId = -OWNER }, { UserId = tostring(OWNER) }, {}, { UserId = OWNER + 0.5 } } do
-	expect(Admin.is(who) == false, "다른 계정 번호는 관리자가 아니다 " .. tostring(who.UserId))
+-- 방 하나와 그 직업의 캐릭터(Lv.20), 내 앞에 세운 졸개 둘(쓰러지지 않게 체력을 넉넉히). skills = 배운 스킬 { [이름표] = 레벨 }
+local function arena(class: string, skills, seed: number?)
+	local room = Room.new("hunt", SCENES.scenes.hunt, Random.new(seed or 7))
+	local h = Hero.new(1, class)
+	h.level = 20
+	for id, lv in skills or {} do
+		h.skills[id] = lv
+	end
+	Hero.recalc(h)
+	h.hp = h.maxHp
+	h.x, h.y = X, Y
+	for i, mob in room.mobs do
+		mob.state, mob.t = "idle", 0
+		mob.a, mob.b = 0, 2000
+		mob.y = Y
+		mob.x = 1500 + i * 30 -- 멀리 치워 둔다
+		mob.hp, mob.maxHp = 1e12, 1e12
+	end
+	local a, b = room.mobs[1], room.mobs[2]
+	a.x, b.x = X + 20, X + 90
+	return room, h, a, b
 end
-expect(Admin.is(nil) == false and Admin.is("dolupa95") == false and Admin.is(OWNER) == false, "계정이 아닌 것은 관리자가 아니다")
-expect(handlers.Admin ~= nil, "관리자 명령을 듣는 곳이 있다")
 
--- ---- 2) 관리자가 아닌 사람: 어떤 명령도 듣지 않는다(대답도 없다) — 아무것도 바뀌지 않는다 ----
-local pUser, sUser, gotUser = enter(3001, "해본다3001", "axion")
-expect(gotUser.self.admin == nil, "관리자가 아닌 사람의 상태에는 admin 칸이 없다(관리 창을 여는 단추가 보이지 않는다)")
-local hu = sUser.hero
-local function snap(hero, session)
-	local bag = 0
-	for i = 1, Bag.size(hero) do
-		if hero.gear[i] then
-			bag += 1
+-- 그 기술의 n째 타를 넣는다. 맞은 졸개는 조금 밀리고 멈칫한다 — 같은 자리에서 거듭 쳐 보려고 넣은 뒤에 제자리로 돌려놓는다
+local function strike(room, h, id: string, n: number, opts)
+	local def = COMBAT.skills[id]
+	local keep = {}
+	for i, mob in room.mobs do
+		keep[i] = mob.x
+	end
+	local out = room:skillHit(h, def.hits[n], h.x, h.y, 1, 1, nil, def.type, id, opts)
+	for i, mob in room.mobs do
+		mob.x = keep[i]
+		if mob.state == "hit" then
+			mob.state, mob.t = "idle", 0
 		end
 	end
-	return table.concat({ hero.level, hero.xp, hero.job, hero.ap, hero.sp, hero.money, hero.dust, hero.hp, hero.maxHp, bag, Hero.potions(hero), tostring(hero.xpBoost), tostring(hero.dmgBoost), tostring(hero.god), session.scene }, "|")
-end
-local before = snap(hu, sUser)
-local tries = {
-	{ "xp", 100 }, { "dmg", 100 }, { "god", true }, { "heal" }, { "level", 150 }, { "level", 30 }, { "job", 2 }, { "skills", "max" }, { "skills", "reset" }, { "stats", "reset" },
-	{ "money", 100000000 }, { "dust", 1000000 }, { "gear", 30, 5, 5 }, { "goods", "potion1", 999 }, { "quests", "fill" }, { "goto", "r1c3" }, { "awaken" }, { "없는 일" },
-}
-for _, t in tries do
-	table.clear(sent)
-	local got = handlers.Admin(pUser, t[1], t[2], t[3], t[4])
-	eq(got, nil, "관리자가 아니면 대답이 없다 — " .. t[1])
-	eq(snap(hu, sUser), before, "관리자가 아니면 아무것도 바뀌지 않는다 — " .. t[1])
-	eq(#sent, 0, "관리자가 아니면 아무것도 보내지 않는다 — " .. t[1])
+	return out
 end
 
--- ---- 3) 관리자: 내 상태에 admin 칸이 온다 ----
-local pAdmin, sAdmin, gotAdmin = enter(OWNER, "해본다9477", "axion")
-expect(typeof(gotAdmin.self.admin) == "table" and gotAdmin.self.admin.xp == 1 and gotAdmin.self.admin.dmg == 1 and gotAdmin.self.admin.god == false, "관리자의 상태에는 admin 칸이 있다")
-local h = sAdmin.hero
-local function ask(what, a, b, c)
-	return handlers.Admin(pAdmin, what, a, b, c)
-end
-local function refused(what, a, b, c, note)
-	local was = h.level .. "|" .. h.job .. "|" .. h.money .. "|" .. h.dust .. "|" .. sAdmin.scene
-	local got = ask(what, a, b, c)
-	expect(typeof(got) == "table" and got.ok == false and typeof(got.msg) == "string" and got.msg ~= "", "거절한다(까닭과 함께) — " .. note)
-	eq(h.level .. "|" .. h.job .. "|" .. h.money .. "|" .. h.dust .. "|" .. sAdmin.scene, was, "거절하면 바뀌지 않는다 — " .. note)
+local function procs(out, kind: string)
+	local list = {}
+	for _, e in out.hits do
+		if e.proc == kind then
+			table.insert(list, e)
+		end
+	end
+	return list
 end
 
--- 레벨: 올리고 내린다 — 능력치 · 스킬의 점수가 그 레벨의 것으로 다시 주어진다
-local r = ask("level", 30)
-expect(r.ok and h.level == 30 and h.xp == 0 and h.job == 1, "Lv.30으로(차수는 그대로 1차)")
-eq(h.ap, N.apAt(30), "능력치 점수는 그 레벨까지 받은 만큼(찍지 않은 채로)")
-eq(h.hp, h.maxHp, "체력이 다 찬다")
-expect(h.quests.job2 == nil and Quests.state(h.quests, h.level, "job2") == "open", "Lv.30의 1차는 전직 퀘스트를 받을 수 있다(저절로 받지는 않는다 — 사제에게 가서 받는다)")
-ask("level", 5)
-expect(h.level == 5 and h.ap == N.apAt(5), "Lv.5로 내린다")
-for _, bad in { 0, N.LEVEL_CAP + 1, 1.5, -3, 0 / 0, math.huge, "30", true } do -- (만렙 200 — 2026-11-05: 관리 창도 200까지)
-	refused("level", bad, nil, nil, "레벨 " .. tostring(bad))
+local function mains(out)
+	local list = {}
+	for _, e in out.hits do
+		if not e.proc then
+			table.insert(list, e)
+		end
+	end
+	return list
 end
--- 차수: 그 레벨이 되어야 한다
-refused("job", 2, nil, nil, "Lv.5에 2차")
-ask("level", 60)
-r = ask("job", 3)
-expect(r.ok and h.job == 3, "Lv.60에 3차로")
-r = ask("job", 1)
-expect(r.ok and h.job == 1 and h.level == 60, "차수를 내린다(레벨은 그대로)")
-for _, bad in { 0, 5, 2.5, "2" } do
-	refused("job", bad, nil, nil, "차수 " .. tostring(bad))
-end
--- 스킬 · 능력치
-ask("job", 2)
-ask("skills", "max")
-local maxed = 0
-for _, tier in CLASSES.classes.axion.tiers do
-	if tier.job <= 2 then
-		for _, sk in tier.skills do
-			if Hero.ready(sk.id) then
-				expect(h.skills[sk.id] == sk.max, "모두 마스터 " .. sk.id)
-				maxed += 1
+
+-- ---- 1) 자료 ----
+for _, class in CLASSES.order do
+	local k = KIT[class]
+	expect(k ~= nil and #k.skills == 2, "직업마다 장치가 있다 " .. class)
+	for _, id in k.skills do
+		expect(COMBAT.skills[id] ~= nil and COMBAT.skills[id].who == class and Kit.follows(id), "따라붙는 기술 " .. id)
+	end
+	for _, role in { "toggle", "core", "passive" } do
+		local id = k[role].id
+		local info = Kit.skill(id)
+		expect(info ~= nil and info.who == class and info.role == role, ("%s의 %s = %s"):format(class, role, id))
+		local found = false
+		for _, sk in CLASSES.classes[class].skills do
+			if sk.id == id then
+				found = sk.type == role and sk.max == info.max
 			end
 		end
+		expect(found, "설계의 1차 스킬 목록에 같은 갈래 · 같은 마스터 레벨로 있다 " .. id)
+		eq(#COMBAT.kitEffects[id], info.max, "레벨마다의 효과 글 " .. id)
+		for lv, text in COMBAT.kitEffects[id] do
+			expect(typeof(text) == "string" and #text > 0, ("효과 글 %s Lv.%d"):format(id, lv))
+		end
+		expect(COMBAT.kitEffects[id][1] ~= COMBAT.kitEffects[id][info.max], "레벨 1과 마스터의 효과가 다르다 " .. id)
 	end
 end
-expect(maxed >= 6, "1 · 2차의 스킬을 봤다")
-ask("skills", "reset")
-local spent = 0
-for _, lv in h.skills do
-	spent += lv
+eq(Kit.skill("ax_slam"), nil, "주력기는 장치가 아니다")
+eq(Kit.skill(7), nil, "이름표가 글이 아니면 없다")
+expect(not Kit.follows("ax_dash") and not Kit.follows("no_such"), "이동기에는 따라붙지 않는다")
+for _, c in COMBAT.kitCheck.charge do
+	near(Kit.chargeBonus(c[1], c[2]), c[3], 1e-6, ("힘 모으기의 단계마다 피해 Lv.%d"):format(c[1]))
 end
-expect(spent <= 12, ("스킬을 되돌리면 차수가 주는 레벨 1만 남는다(%d)"):format(spent))
-handlers.StatAuto(pAdmin)
-expect(h.ap == 0, "능력치를 찍었다")
-ask("stats", "reset")
-eq(h.ap, N.apAt(60), "능력치를 되돌리면 점수를 모두 돌려받는다")
--- 경험치 배율: 표에 있는 값만 · 받는 경험치에 그대로 곱한다
-refused("xp", 3, nil, nil, "표에 없는 배율")
-refused("xp", 1000, nil, nil, "큰 배율")
-ask("level", 10)
-ask("xp", 10)
-eq(h.xpBoost, 10, "경험치 x10")
-Hero.gainXp(h, 7)
-eq(h.xp, 70, "받는 경험치가 열 배")
-ask("xp", 1)
-eq(h.xpBoost, nil, "x1이면 끈다")
--- 피해 배율: 피해의 셈에만 — 보이는 전투력은 그대로
-local shown, raw = Hero.power(h), Hero.powerRaw(h)
-ask("dmg", 20)
-expect(math.abs(Hero.powerRaw(h) - raw * 20) < 0.001 and Hero.power(h) == shown, "피해 x20 — 보이는 전투력과 순위는 그대로")
-refused("dmg", 7, nil, nil, "표에 없는 피해 배율")
-ask("dmg", 1)
--- 무적 · 체력
-ask("god", true)
-eq(Hero.hurt(h, 99999), 0, "무적이면 맞지 않는다")
-ask("god", false)
-h.invuln = 0 -- 맵에 들어선 뒤의 보호 시간을 지운다
-expect(Hero.hurt(h, 10) > 0, "끄면 다시 맞는다")
-h.invuln = 0
-Hero.hurt(h, 999999)
-expect(not h.alive, "쓰러뜨려 본다")
-r = ask("heal")
-expect(r.ok and h.alive and h.hp == h.maxHp, "체력 채우기는 쓰러진 캐릭터도 일으킨다")
--- 달돈 · 달가루
-local m0, d0 = h.money, h.dust
-ask("money", 1000000)
-ask("dust", 10000)
-expect(h.money == m0 + 1000000 and h.dust == d0 + 10000, "달돈과 달가루")
-for _, bad in { 0, -5, 100000001, 2.5, "100" } do
-	refused("money", bad, nil, nil, "달돈 " .. tostring(bad))
-end
-refused("dust", 1000001, nil, nil, "달가루가 너무 많다")
--- 장비 한 벌: 단계 · 성능 · 별의 범위
-local used = Bag.used(h, "gear")
-r = ask("gear", 30, 5, 5)
-expect(r.ok and Bag.used(h, "gear") == used + #Items.data.GEAR, "Lv.30 장비 다섯 부위가 가방에 들어온다")
-local found = 0
-for i = 1, Bag.size(h) do
-	local it = h.gear[i]
-	if it and it.stage == 30 and it.q == 5 and it.star == 5 then
-		found += 1
+
+-- ---- 2) 배우지 않았으면 아무것도 따라 나가지 않는다 ----
+for _, class in CLASSES.order do
+	local room, h, a = arena(class, nil)
+	local id = KIT[class].skills[2]
+	for _ = 1, 30 do
+		local out = strike(room, h, id, 1, nil)
+		for _, e in out.hits do
+			expect(e.proc == nil and e.crit == nil and e.mark == nil, "배우지 않은 장치는 없다 " .. class)
+		end
+		expect(out.kit == nil and out.heal == nil and out.crystals == nil, "장치의 일도 없다 " .. class)
 	end
+	eq(#room.crystals, 0, "수정도 없다 " .. class)
+	eq(h.kit.heat, 0, "열기도 없다 " .. class)
+	eq(Kit.toggle(h), nil, "배우지 않은 사출기는 켜지지 않는다 " .. class)
+	expect(not h.kit.on and not Kit.firing(h), "꺼져 있다 " .. class)
+	eq(Kit.attack(h), 1, "공격력 그대로 " .. class)
+	eq(Kit.maxHp(h), 1, "체력 그대로 " .. class)
+	eq(Kit.dodge(h), 0, "회피 없음 " .. class)
+	eq(Kit.cut(h, true), 1, "받는 피해 그대로 " .. class)
+	local run, jump = Kit.move(h)
+	expect(run == 1 and jump == 1, "걸음 그대로 " .. class)
+	expect(a.marks == nil, "표식 없음 " .. class)
 end
-eq(found, #Items.data.GEAR, "그 단계 · 성능 · 별이다")
-refused("gear", 31, 3, 0, "없는 단계")
-refused("gear", 30, 6, 0, "없는 성능")
-refused("gear", 30, 3, Items.starCap(30) + 1, "그 단계의 상한을 넘는 별")
-refused("gear", 30, 3, -1, "음수의 별")
-for _ = 1, 20 do
-	ask("gear", 1, 1, 0)
-end
-refused("gear", 1, 1, 0, "가방이 가득 차면")
--- 소비 · 기타 아이템
-local p0 = Bag.count(h, "potion1")
-r = ask("goods", "potion1", 50)
-expect(r.ok and Bag.count(h, "potion1") == p0 + 50, "물약 50병")
-refused("goods", "없는아이템", 1, nil, "없는 아이템")
-refused("goods", "potion1", 1000, nil, "너무 많은 수")
-refused("goods", "potion1", 0, nil, "0개")
-refused("goods", 12345, 1, nil, "이름표가 글이 아니다")
--- 맵 이동
-r = ask("goto", "r1b2")
-expect(r.ok and sAdmin.scene == "r1b2", "굽잇길로 옮긴다")
-refused("goto", "없는맵", nil, nil, "없는 맵")
-refused("goto", 123, nil, nil, "맵의 이름표가 글이 아니다")
--- 퀘스트의 할 일 채우기
-ask("level", 30)
-expect(h.job == 1 and h.quests.job2 == nil and Quests.state(h.quests, h.level, "job2") == "open", "차수를 내린 뒤 Lv.30이 되면 전직 퀘스트를 다시 받을 수 있다")
-expect(Quests.accept(h.quests, h.level, "job2"), "전직 퀘스트를 받아 둔다")
-r = ask("quests", "fill")
-expect(r.ok and Quests.state(h.quests, h.level, "job2") == "ready", "하는 중인 전직 퀘스트의 할 일이 찬다(돌려주러 간다)")
-refused("quests", "모두 끝내기", nil, nil, "모르는 일")
-refused("없는 일", nil, nil, nil, "모르는 명령")
 
--- ---- 4) 시험용 값은 저장되지 않는다 ----
-ask("xp", 50)
-ask("dmg", 100)
-ask("god", true)
-local packed = Hero.pack(h)
-expect(packed.xpBoost == nil and packed.dmgBoost == nil and packed.god == nil and packed.admin == nil, "배율 · 무적은 저장하지 않는다")
-local back = Hero.unpack(OWNER, packed)
-expect(back ~= nil and back.xpBoost == nil and back.dmgBoost == nil and back.god == nil, "다시 들어오면 꺼져 있다")
-
--- ---- 5) 관리자의 명령이 다른 사람에게 새지 않는다 ----
-eq(snap(hu, sUser), before, "관리자가 무엇을 해도 다른 사람은 그대로다")
-
--- ---- 6) 관리 창을 화면 없이 돌려 본다(client/lune/ui/adminWindow.luau): 네 탭의 단추를 모두 눌러 서버까지 — 관리자면 모두 대답이 오고, 관리자가 아니면 하나도 듣지 않는다 ----
+-- ---- 3) 액시온: 메아리 도끼 · 힘 모으기 · 묵직한 몸 ----
 do
-	local pixelText = req("Client/ui/pixelText")
-	local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
-	pixelText.Register("small", KIT.font.small, {})
-	pixelText.Register("body", KIT.font.body, {})
-	local buttons = {} -- 지금 그려진 단추들 { text, w, font, click }
-	local texts = {} -- 지금 그려진 글들 { text, x, y, width, lines }(2026-11-16 — 매크로 기록의 글이 창 안에 드는가)
-	local tabClicks = {} -- 탭의 이름 → 눌렀을 때
-	local status = nil -- 아래 줄의 글
-	local function frame(name: string?)
-		local f = { Name = name or "Frame" }
-		function f:Destroy()
-			self.destroyed = true
-			if self.Name == "Page" then
-				table.clear(buttons)
-				table.clear(texts)
-			end
-		end
-		return f
+	local tg = KIT.axion.toggle
+	local room, h, a = arena("axion", { ax_echo = 10 })
+	eq(Kit.toggle(h), true, "배운 사출기를 켠다")
+	expect(Kit.firing(h) and Kit.isToggle(h, "ax_echo") and not Kit.isToggle(h, "rv_star"), "켜졌다")
+	-- 메아리 도끼(2026-10-28 리마스터 — 고르심 「다 모은 한 방에만」): 끝까지 모아 친 한 방이 맞은 적마다 하나 · 그 타 피해의 share배(1). 모으지 않은 타 · 덜 모은 타에는 없다
+	local levels = Kit.chargeLevels(h)
+	local fullOpts = { mul = 1, reach = 0, level = levels }
+	for _ = 1, 6 do
+		eq(#procs(strike(room, h, "ax_combo", 1, nil), "echo"), 0, "모으지 않은 타에는 떨어지지 않는다")
 	end
-	local any = setmetatable({}, { __index = function() return "c" end })
-	MOCK("Client/lune/ui/ui", {
-		COLOR = any,
-		measure = function(text: string, font: string?) return (pixelText.Measure(text, font or "small")) end,
-		group = function(_, _, _, _, _, name) return frame(name) end,
-		line = function() return frame("Line") end,
-		tab = function(_, text, _, _, onClick)
-			tabClicks[text] = onClick
-			local t = { width = 30 }
-			function t.setOn() end
-			return t
-		end,
-		text = function(_, text, x, y, width, opts)
-			table.insert(texts, { text = text, x = x, y = y, width = width, lines = (opts and opts.lines) or 1 })
-			local item = { value = text, width = width, label = { Frame = frame("Text") } }
-			function item.set(_, v) item.value = v end
-			function item.color() end
-			function item.show() end
-			if status == nil and text == "관리자에게만 보이는 창이다" then
-				status = item
-			end
-			return item
-		end,
-		field = function() -- 글을 적는 칸(확성기 — 2026-10-21)
-			local f = frame("Field")
-			f.Text = ""
-			f.FocusLost = { Connect = function() end }
-			function f:GetPropertyChangedSignal() return { Connect = function() end } end -- (정지 탭이 적은 닉네임을 기억한다 — 2026-10-26)
-			return f
-		end,
-		button = function(_, text, x, y, w, onClick, opts)
-			local font = if opts and opts.font then opts.font elseif opts and opts.h and opts.h < 26 then "small" else "body"
-			local entry = { text = text, x = x, y = y, w = w, font = font, click = onClick }
-			table.insert(buttons, entry)
-			return { frame = frame("Button"), setText = function(_, v) entry.text = v end }
-		end,
-	})
-	local refreshed = 0
-	MOCK("Client/modules/ui/pixelText", { RefreshAll = function() refreshed += 1 end }) -- 언어를 바꾸면 그려 둔 글을 다시 그린다(viewOpts.applyLang)
-	local AdminWindow = req("Client/lune/ui/adminWindow")
-	local w, hgt = AdminWindow.size()
-	expect(w + 36 <= 768 and hgt + 64 <= 432, "관리 창이 스마트폰의 화면 틀(768x432)에 들어간다")
-	-- 이동 탭의 맵 묶음: 게임의 모든 장면이 한 번씩
-	local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-	local places, count = {}, 0
-	for _, g in AdminWindow.places() do
-		for _, at in g.list do
-			expect(SCENES.scenes[at.key] ~= nil and places[at.key] == nil, "이동 탭의 맵 " .. at.key)
-			places[at.key] = true
-			count += 1
+	eq(#procs(strike(room, h, "ax_combo", 1, { mul = 1, reach = 0, level = levels - 1 }), "echo"), 0, "덜 모은 타에도 떨어지지 않는다")
+	for _ = 1, 5 do
+		local out = strike(room, h, "ax_combo", 1, fullOpts)
+		local main, list = mains(out), procs(out, "echo")
+		eq(#main, 1, "모아 친 한 방은 한 숫자")
+		eq(#list, 1, "끝까지 모아 친 한 방에 하나")
+		if #list == 1 and #main == 1 then
+			eq(list[1].mob, a.id, "그 적에게 떨어진다")
+			eq(list[1].dmg, math.max(1, math.floor(main[1].dmg * tg.share + 0.5)), "그 타 피해만큼(share 1)")
+			expect(list[1].sy < a.y - 30 and math.abs(list[1].sx - a.x) <= 4, "머리 위에서 떨어진다(맞고 조금 밀린 그 자리)")
 		end
 	end
-	local total = 0
-	for _ in SCENES.scenes do
-		total += 1
+	eq(Kit.toggle(h), false, "끈다")
+	for _ = 1, 3 do
+		eq(#procs(strike(room, h, "ax_combo", 1, fullOpts), "echo"), 0, "꺼 두면 나가지 않는다")
 	end
-	eq(count, total, "모든 장면으로 옮겨 갈 수 있다")
-	for _, g in AdminWindow.goods() do
-		expect(Items.goods(g.id) ~= nil and g.n >= 1 and g.n <= 999, "받을 수 있는 아이템 " .. g.id)
-	end
+	-- 레벨 1이면 그 타의 FLOOR배(스킬 레벨의 세기)
+	local room1, h1 = arena("axion", { ax_echo = 1 })
+	Kit.toggle(h1)
+	local out1 = strike(room1, h1, "ax_combo", 1, fullOpts)
+	local e1 = procs(out1, "echo")[1]
+	expect(e1 ~= nil and e1.dmg == math.max(1, math.floor(mains(out1)[1].dmg * tg.share * FLOOR + 0.5)), "레벨 1의 메아리 도끼는 그 타의 FLOOR배")
+	-- 메아리 도끼로 쓰러뜨려도 잡은 것이다(경험치 · 떨어지는 것) — 흩어짐 없이 재어 그 타 · 도끼의 피해를 정해 둔다(도끼가 그 타의 0.2배라 흩어짐 ±10%면 갈리지 않는다)
+	local spread = COMBAT.rules.spread
+	COMBAT.rules.spread = 0
+	local roomK, hK, aK = arena("axion", { ax_echo = 10 })
+	Kit.toggle(hK)
+	local xp0 = hK.xp + hK.level * 1e9
+	local probe = strike(roomK, hK, "ax_combo", 1, fullOpts)
+	aK.hp = math.floor(mains(probe)[1].dmg * (1 + tg.share / 2)) -- 제 타로는 안 쓰러지고 메아리 도끼(그 타의 share배)로 쓰러지게
+	local outK = strike(roomK, hK, "ax_combo", 1, fullOpts)
+	COMBAT.rules.spread = spread
+	expect(outK ~= nil and #outK.kills == 1 and outK.kills[1].mob == aK.id and #procs(outK, "echo") == 1, "메아리 도끼가 쓰러뜨린 것도 잡은 것으로 친다")
+	expect(hK.xp + hK.level * 1e9 > xp0, "경험치를 받는다")
 
-	local shown, showCalls = 75, 0 -- 「보스 크기」 미리보기(화면 쪽만 — 서버에 묻지 않는다)
-	local function run(player, expectAnswer: boolean)
-		local calls, answered = 0, 0
-		local ctx = {
-			bossShow = function(v: number?)
-				if v then
-					shown = v
-					showCalls += 1
-				end
-				return shown
-			end,
-			me = function()
-				local sess = World.session(player)
-				return { level = sess.hero.level, job = sess.hero.job, admin = if expectAnswer then { xp = 1, dmg = 1, god = false } else nil }
-			end,
-			admin = function(what, a, b, c)
-				calls += 1
-				local got = handlers.Admin(player, what, a, b, c)
-				if got ~= nil then
-					answered += 1
-					expect(typeof(got.msg) == "string" and got.msg ~= "", "서버의 대답에 글이 있다 — " .. tostring(what))
-				end
-				return got
-			end,
-		}
-		table.clear(buttons)
-		status = nil
-		local view = AdminWindow.build(frame("Body"), ctx, w, hgt)
-		for _, t in AdminWindow.TABS do
-			tabClicks[t.name]()
-			-- 단추의 글이 단추 안에 들어간다 · 단추가 창 밖으로 나가지 않는다
-			for _, b in buttons do
-				expect(pixelText.Measure(b.text, b.font) <= b.w - 6, ("단추의 글이 단추에 들어간다 「%s」(%d / %d)"):format(b.text, pixelText.Measure(b.text, b.font), b.w - 6))
-				expect(b.x >= 0 and b.x + b.w <= w, ("단추가 창 안이다 「%s」(%d ~ %d)"):format(b.text, b.x, b.x + b.w))
-				expect(b.y >= 0 and b.y + 22 <= hgt - 52, ("단추가 창의 속 안이다(위아래) 「%s」(%d)"):format(b.text, b.y))
-			end
-			-- 그려진 단추를 차례로 모두 누른다(누르면 다시 그려지는 단추도 있어 이름으로 다시 찾는다)
-			local names = {}
-			for _, b in buttons do
-				table.insert(names, b.text)
-			end
-			expect(#names >= (if t.id == "acct" or t.id == "macro" then 1 else 3), "탭에 단추가 있다 " .. t.name) -- (계정 탭은 쿠폰 기록 지우기 하나 — 2026-10-21 · 매크로 탭은 목록을 받기 전에는 「새로 고침」 하나 — 2026-10-23)
-			for _, name in names do
-				for _, b in buttons do
-					if b.text == name then
-						b.click()
-						break
-					end
-				end
-			end
+	-- 힘 모으기
+	local core = KIT.axion.core
+	local hc = Hero.new(2, "axion")
+	local lv0, m0, r0 = Kit.charge(hc, "ax_slam", 5)
+	expect(lv0 == 0 and m0 == 1 and r0 == 0 and Kit.chargeTime(hc, "ax_slam") == 0, "배우지 않았으면 모이지 않는다")
+	hc.skills.ax_charge = 10
+	eq(Kit.chargeTime(hc, "ax_slam"), core.per.ax_slam * core.levels, "대지 강타를 끝까지 모으는 시간")
+	eq(Kit.chargeTime(hc, "ax_combo"), core.per.ax_combo * core.levels, "도끼 내려찍기를 끝까지 모으는 시간")
+	eq(Kit.chargeTime(hc, "ax_dash"), 0, "돌진은 모을 수 없다")
+	-- 모은 한 방 = 모으지 않은 한 방 x (쓰는 시간 + 단계 x per) ÷ 쓰는 시간 x (1 + 단계 x bonus) — 끝까지 모으면 초당 피해가 1 + 단계 x bonus배(2026-10-28 사용자 "시간을 생각해서 dps 계산을해서")
+	local function timeOf(id)
+		local t = 0
+		for _, sg in COMBAT.skills[id].segs do
+			t += sg.time
 		end
-		view.destroy()
-		return calls, answered
+		return t
 	end
-	-- the "DPS" tab (2026-11-25 - guild boss records as a balance gauge: 208_lune_dps_log.luau): it is one of the tabs built and pressed above; its two tables fit the window
-	do
-		local has = false
-		for _, t in AdminWindow.TABS do
-			has = has or t.id == "dps"
-		end
-		expect(has, "the admin window has the DPS tab")
-		for _, cols in { AdminWindow.DPS_COL, AdminWindow.DPS_COL2 } do
-			local x = 0
-			for _, c in cols do
-				eq(c[1], x, "DPS tab: the columns follow each other without a gap or an overlap")
-				x += c[2]
-			end
-			expect(x <= AdminWindow.W, ("DPS tab: the columns fit the window (%d of %d)"):format(x, AdminWindow.W))
-		end
-		-- the 「보스 DPS」 tab (2026-11-29 - raid boss records: 214_lune_boss_log.luau)
-		local hasBoss = false
-		for _, t in AdminWindow.TABS do
-			hasBoss = hasBoss or t.id == "boss"
-		end
-		expect(hasBoss, "the admin window has the boss DPS tab")
-		for _, cols in { AdminWindow.BOSS_SUM, AdminWindow.BOSS_COL } do
-			local x = 0
-			for _, c in cols do
-				eq(c[1], x, "boss tab: the columns follow each other without a gap or an overlap")
-				x += c[2]
-			end
-			expect(x <= AdminWindow.W, ("boss tab: the columns fit the window (%d of %d)"):format(x, AdminWindow.W))
-		end
-		eq(AdminWindow.skillName("etc"), "그 밖", "boss tab: damage outside a skill = 「그 밖」")
-		local CL = req("ReplicatedStorage/shared/lune/data/classes.generated")
-		local sk = CL.classes.riven.tiers[1].skills[1]
-		eq(AdminWindow.skillName(sk.id), sk.name, "boss tab: a skill id shows the skill's name")
+	local per, T = core.per.ax_slam, timeOf("ax_slam")
+	for _, c in { { 0, 0 }, { per - 0.01, 0 }, { per, 1 }, { per * 2 - 0.01, 1 }, { per * 2, 2 }, { 9, 2 }, { -1, 0 } } do
+		local lv, mul, reach = Kit.charge(hc, "ax_slam", c[1])
+		eq(lv, c[2], ("대지 강타를 %.2f초 모으면 %d단계"):format(c[1], c[2]))
+		near(mul, (1 + c[2] * core.bonus[2]) * (T + c[2] * per) / T, 1e-9, "모은 시간만큼 · 단계마다 초당 피해 +12%(마스터)")
+		near(mul * T / (T + c[2] * per), 1 + c[2] * core.bonus[2], 1e-9, "그 단계로 치면 초당 피해가 1 + 단계 x bonus배")
+		eq(reach, c[2] * core.reach, "단계마다 닿는 거리 +10")
 	end
-	-- 언어 단추(2026-10-27 사용자: "관리탭에서 영문, 한글 바꿀수있게"): 아래 줄 오른쪽 · 누르면 한국어 ↔ English · 게임 설정의 「언어」와 같은 값을 계정에 저장
-	do
-		local Lang = req("ReplicatedStorage/shared/lune/lang")
-		local ViewOpts = req("Client/lune/viewOpts")
-		Lang.set("ko")
-		ViewOpts.lang = "auto"
-		local saves = 0
-		table.clear(buttons)
-		local view = AdminWindow.build(frame("Body"), { me = function() return nil end, admin = function() return nil end, saveSound = function() saves += 1 end }, w, hgt)
-		local lang = nil
-		for _, b in buttons do
-			if b.text == "English" then
-				lang = b
-			end
-		end
-		expect(lang ~= nil and lang.x + lang.w == w and lang.y >= hgt - 20, "아래 줄 오른쪽에 「English」 단추")
-		if lang then
-			expect(pixelText.Measure("English", lang.font) <= lang.w - 6 and pixelText.Measure("한국어", lang.font) <= lang.w - 6, "언어 단추의 글이 단추에 들어간다")
-			lang.click()
-			expect(ViewOpts.lang == "en" and Lang.code == "en" and saves == 1 and refreshed >= 1, "누르면 영문 · 계정에 저장 · 그려 둔 글을 다시 그린다")
-			eq(lang.text, "한국어", "영문일 때 단추는 「한국어」")
-			lang.click()
-			expect(ViewOpts.lang == "ko" and Lang.code == "ko" and saves == 2, "다시 누르면 한국어")
-			eq(lang.text, "English", "한국어일 때 단추는 「English」")
-		end
-		view.destroy()
-		-- 영문일 때 탭 줄(이름 + 사이 16)이 창 폭에 들어간다
-		Lang.set("en")
-		local total = 0
-		for i, t in AdminWindow.TABS do
-			total += pixelText.Measure(Lang.t(t.name), "small") + (if i > 1 then 16 else 0)
-		end
-		expect(total <= w, ("영문 탭 줄이 창 폭에 들어간다(%d / %d)"):format(total, w))
-		Lang.set("ko")
-		ViewOpts.lang = "auto"
-	end
-	-- 「보스 DPS」 탭(2026-11-29 — 레이드 보스 기록 · 214_lune_boss_log.luau): 서버가 기록을 보냈을 때 — 요약 · 직업(한 쪽 가득) 모두
-	--  한국어 · 영문에서 글이 칸에 들어가고(영문 = 그리는 때 옮긴 글) · 글과 단추가 창의 속(위아래) 안에 든다 · 오류 없이
-	do
-		local Lang = req("ReplicatedStorage/shared/lune/lang")
-		local BossLog = req("ReplicatedStorage/shared/lune/sim/bossLog")
-		local Weekly = req("ReplicatedStorage/shared/lune/sim/weekly")
-		local CL = req("ReplicatedStorage/shared/lune/data/classes.generated")
-		local function skills(class: string)
-			local list = {}
-			for _, t in CL.classes[class].tiers do
-				for _, sk in t.skills do
-					table.insert(list, sk)
-				end
-			end
-			table.sort(list, function(a, b) -- (이름이 가장 긴 것 — 영문으로 옮긴 뒤의 폭)
-				return pixelText.Measure(Lang.t(a.name), "small") > pixelText.Measure(Lang.t(b.name), "small")
-			end)
-			return list
-		end
-		local function data(class: string?)
-			local sum, top = {}, {}
-			for _, id in CL.order do
-				sum[id] = { n = 3000, avg = 98765432, top = 123456789, pw = 9876543, per = 12.3 }
-				top[id] = { skills(id)[1].id, 0.987 }
-			end
-			local rows, sk = {}, {}
-			if class then
-				for i = 1, BossLog.PER do
-					table.insert(rows, { c = class, lv = 200, pw = 9876543, ws = 25, as = 100, aw = 1, d = 123456789, n = 4, s = 1199, dt = 9, p = if i == 2 then 1 else nil, t = 1 })
-				end
-				for i, s in skills(class) do
-					if i <= 6 then
-						table.insert(sk, { s.id, 0.333 })
-					end
-				end
-			end
-			-- 쓰러뜨린 패턴(2026-11-29): 패턴 이름이 가장 긴 보스의 긴 이름 셋(영문으로 옮긴 폭)
-			local COMBAT30 = req("ReplicatedStorage/shared/lune/data/combat.generated")
-			local bestBoss, bestW, bestDp = Weekly.DATA.bosses[1].id, -1, {}
-			for _, wb in Weekly.DATA.bosses do
-				local pats = table.clone((COMBAT30.mobs[wb.id] and COMBAT30.mobs[wb.id].story and COMBAT30.mobs[wb.id].story.patterns) or {})
-				table.sort(pats, function(x, y2)
-					return pixelText.Measure(Lang.t(x.name or ""), "small") > pixelText.Measure(Lang.t(y2.name or ""), "small")
-				end)
-				local wsum, dp = 0, {}
-				for i = 1, math.min(3, #pats) do
-					wsum += pixelText.Measure(Lang.t(pats[i].name or ""), "small")
-					dp[pats[i].id] = 99999 - i
-				end
-				if wsum > bestW then
-					bestBoss, bestW, bestDp = wb.id, wsum, dp
-				end
-			end
-			local run = BossLog.runView({ tr = 99999, cl = 99999, fl = 99999, gu = 99999, pr = 99999, cs = 1199 * 99999, best = 1199, dt = 999999, np = { ["1"] = 9999, ["2"] = 9999, ["3"] = 9999, ["4"] = 9999 }, cc = { riven = 9999, reaper = 9999, axion = 9999, salamander = 9999, mooni = 9999 }, dp = bestDp })
-			return { ok = true, msg = "ok", boss = { back = 0, boss = bestBoss, mode = "normal", class = class, run = run, sum = sum, top = top, rows = rows, pages = 99, page = 99, sk = sk } }
-		end
-		for _, code in { "ko", "en" } do
-			Lang.set(code)
-			pixelText.SetTranslator(if code == "en" then Lang.t else nil) -- (게임처럼 재는 때 옮긴다: 단추의 폭 · 보스 줄의 줄바꿈이 영문으로 정해진다)
-			local asked = {}
-			table.clear(buttons)
-			local view = AdminWindow.build(frame("Body"), { me = function() return nil end, saveSound = function() end, admin = function(what, _, b)
-				table.insert(asked, what)
-				if what == "boss" then
-					local class = string.match(tostring(b), "|([%w_]*)$")
-					return data(if class ~= "" then class else nil)
-				elseif what == "stat" then
-					-- 「DPS」 탭의 「인구」 · 「레벨 시간」(2026-11-29 — sim/statLog.luau): 가장 긴 숫자
-					local Stat = req("ReplicatedStorage/shared/lune/sim/statLog")
-					local rows = {}
-					for _, id in CL.order do
-						local cells = {}
-						for i = 1, #Stat.BANDS do
-							cells[i] = if b == "lvt" then { n = if i == 2 then 3 else 99999, min = 12345.6 } else 99999
-						end
-						rows[id] = { cells = cells, total = if b == "lvt" then { n = 999999, min = 99.94 } else 599994 }
-					end
-					return { ok = true, msg = "ok", stat = { back = 0, view = b, rows = rows } }
-				end
-				return { ok = true, msg = "ok" }
-			end }, w, hgt)
-			for _, view2 in { "summary", "riven", "salamander", "act", "lvt" } do
-				if view2 == "summary" then
-					tabClicks["보스 DPS"]()
-				elseif view2 == "act" or view2 == "lvt" then
-					tabClicks["DPS"]()
-					local pressed = false
-					for _, bt in buttons do
-						if bt.text == (if view2 == "act" then "인구" else "레벨 시간") then
-							bt.click()
-							pressed = true
-							break
-						end
-					end
-					expect(pressed, ("DPS tab (%s): the view button %s"):format(code, view2))
-				else
-					local pressed = false
-					for _, bt in buttons do
-						if bt.text == CL.classes[view2].name then
-							bt.click()
-							pressed = true
-							break
-						end
-					end
-					expect(pressed, ("boss tab (%s): the class button %s"):format(code, view2))
-				end
-				expect(asked[#asked] == (if view2 == "act" or view2 == "lvt" then "stat" else "boss"), ("boss tab (%s · %s): asked the server"):format(code, view2))
-				local n = 0
-				for _, t in texts do
-					n += 1
-					local shown = if code == "en" then Lang.t(t.text) else t.text
-					local wide = pixelText.Measure(t.text, "small")
-					expect(wide <= t.width * (t.lines or 1), ("boss tab (%s · %s): 「%s」 fits its box (%d / %d)"):format(code, view2, shown, wide, t.width * (t.lines or 1)))
-					expect(t.y >= 0 and t.y + 12 * (t.lines or 1) <= hgt - 52, ("boss tab (%s · %s): 「%s」 inside the page (y %d)"):format(code, view2, shown, t.y))
-				end
-				expect(n >= 20, ("boss tab (%s · %s): the page was drawn (%d texts)"):format(code, view2, n))
-				for _, bt in buttons do
-					local shown = if code == "en" then Lang.t(bt.text) else bt.text
-					expect(bt.x >= 0 and bt.x + bt.w <= w and bt.y >= 0 and bt.y + 22 <= hgt - 52, ("boss tab (%s · %s): button 「%s」 inside the page"):format(code, view2, shown))
-					expect(pixelText.Measure(bt.text, bt.font) <= bt.w - 6, ("boss tab (%s · %s): 「%s」 fits its button (%d / %d)"):format(code, view2, shown, pixelText.Measure(bt.text, bt.font), bt.w - 6))
-				end
-			end
-			view.destroy()
-		end
-		pixelText.SetTranslator(nil)
-		Lang.set("ko")
-	end
-	-- 매크로 탭의 계정 기록 · 위험 순위(2026-11-09 사용자 "계정마다 종속된 로그기록이랑 점수를 내가 계속 볼수있어야해"): 서버가 보낸 기록을 그린다 —
-	--  오류 없이 · 단추가 창 안 · 「경고」는 접속 중인 사람에게만 · 위험 순위의 줄을 누르면 그 사람의 기록
-	do
-		local now = os.time()
-		local rec = { name = "시험꾼", uid = 7, online = true, score = 85, grade = "severe", parts = { behave = 62, bait = 80, check = 50, rune = 30, blind = 0, period = 100, steady = 100, hold = 100, spot = 100 }, bait = { 2, 10 },
-			proof = false, human = true, trust = true, -- (trust = 사람 확인: 단추가 「확인 거두기」(더 길다) — 2026-11-19)
-			verdict = "sanction", stopped = true, jail = { n = 12, left = 3599 }, -- (판정의 가장 긴 꼴: 제재 중 · 감옥 60분 남음 · 사냥 보상 멈춤 · 갇힘 12번 — 2026-11-19)
-			sure = { n = 20, need = 2, last = { t = now, k = "miss", n = 5000, span = 62, why = "period", it = 5000, ir = 5000, f = 167 } }, -- (확정 줄의 가장 긴 꼴 — 2026-11-16 · 까닭 「너무 빠름」 = 손으로 못 내는 빠르기 2026-11-17)
-			days = { { key = "20261109", m = 120, ls = 62, rc = 40, ci = 2, cp = 1, cf = 1, bl = 0, bg = 1, bm = 4, score = 85 }, { key = "20261108", m = 300, ls = 70, rc = 0, ci = 5, cp = 2, cf = 3, bl = 2, bg = 0, bm = 9, score = 95 },
-				-- (2026-11-16 손의 분석 — 숫자가 가장 긴 날들: 하루 1440분 · 1분에 5000번)
-				{ key = "20261107", m = 1440, ls = 100, rc = 1440, ci = 120, cp = 100, cf = 20, bl = 0, bg = 100, bm = 140, rl = 20, ca = 20, br2 = 100, score = 100, kt = 720000, kz = 720000, tt = 720000, ts = 720000, tz = 720000, it = 720000, ir = 720000, ht = 720000, hr = 720000, sn = 1440, ss = 1440, pk = 5000 },
-				{ key = "20261106", m = 1440, ls = 100, rc = 1440, ci = 120, cp = 100, cf = 20, bl = 0, bg = 100, bm = 140, rl = 20, ca = 20, br2 = 100, score = 100, kt = 720000, kz = 720000, tt = 720000, ts = 720000, tz = 720000, it = 720000, ir = 720000, ht = 720000, hr = 720000, sn = 1440, ss = 1440, pk = 5000 },
-				{ key = "20261105", m = 1440, ls = 100, rc = 1440, ci = 120, cp = 100, cf = 20, bl = 0, bg = 100, bm = 140, rl = 20, ca = 20, br2 = 100, score = 100, kt = 720000, kz = 720000, tt = 720000, ts = 720000, tz = 720000, it = 720000, ir = 720000, ht = 720000, hr = 720000, sn = 1440, ss = 1440, pk = 5000 },
-				{ key = "20261104", m = 10, ls = 0, score = 0 }, { key = "20261103", m = 10, ls = 0, score = 0 } },
-			eps = { { t0 = now - 3600, t1 = now - 600, map = "hunt", peak = 96, how = { loop = { seq = "s:ax_slam|pick|s:ax_slam|hop|potion", lap = 4, laps = 48, cv = 1, cover = 100 }, route = { n = 6, lap = 4.2, laps = 26, cv = 0, cover = 98 }, sim = 99 } },
-				{ t0 = now - 90000, t1 = now - 86000, map = "nope", peak = 60 } },
-			warns = { { t = now - 86400, s = 85, by = "auto", before = 80, after = 12 }, { t = now - 600, s = 90, by = "admin" } } }
-		local asked = {}
-		table.clear(buttons)
-		local view = AdminWindow.build(frame("Body"), { me = function() return nil end, saveSound = function() end, admin = function(what)
-			table.insert(asked, what)
-			if what == "macroFind" or what == "macroWarn" then
-				return { ok = true, msg = "ok", record = rec }
-			elseif what == "macroTop" then
-				return { ok = true, msg = "ok", top = { { uid = 7, name = "시험꾼", score = 85, v = "sanction", at = now }, { uid = 8, name = "둘째", score = 40, v = "old", at = now } } } -- (v = 판정 — 2026-11-19)
-			end
-			return { ok = true, msg = "ok", rows = {}, log = {} }
-		end }, w, hgt)
-		tabClicks["매크로"]()
-		local function press(text: string): boolean
-			for _, b in buttons do
-				if b.text == text then
-					b.click()
-					return true
-				end
-			end
-			return false
-		end
-		local function inside(what: string)
-			for _, b in buttons do
-				expect(b.x >= 0 and b.x + b.w <= w and b.y >= 0 and b.y + 22 <= hgt - 52, ("%s: 단추가 창 안이다 「%s」"):format(what, b.text))
-				expect(pixelText.Measure(b.text, b.font) <= b.w - 6, ("%s: 단추의 글이 단추에 들어간다 「%s」"):format(what, b.text))
-			end
-		end
-		expect(press("기록"), "매크로 탭: 「기록」 단추")
-		expect(table.find(asked, "macroFind") ~= nil, "「기록」 = 서버에 그 계정의 기록을 묻는다")
-		inside("계정 기록")
-		-- 기록의 글이 창 안에 든다(2026-11-16 — 손의 분석을 더하며 아래 칸을 셋으로 나눴다): 줄마다의 폭 · 맨 아래 줄의 높이
-		local function fits(what: string)
-			local days = 0
-			for _, tx in texts do
-				local n = 0
-				for part in string.gmatch(tx.text, "[^\n]+") do
-					n += 1
-					local wid = pixelText.Measure(part, "small")
-					local wrap = if string.find(tx.text, "\n", 1, true) then 1 else tx.lines -- (줄을 나누지 않은 글은 폭에서 저절로 줄이 바뀐다 — 줄 수만큼)
-					expect(wid <= tx.width * wrap, ("%s: 글이 폭에 든다(%d > %d) 「%s」"):format(what, wid, tx.width * wrap, part))
-				end
-				expect(n <= tx.lines, ("%s: 줄 수(%d > %d) 「%s」"):format(what, n, tx.lines, tx.text))
-				expect(tx.y + 14 * tx.lines <= hgt - 52, ("%s: 글이 창의 속 안이다(아래 %d > %d) 「%s」"):format(what, tx.y + 14 * tx.lines, hgt - 52, tx.text))
-				if string.find(tx.text, "^%d%d%-%d%d · ") then
-					days += 1
-				end
-			end
-			return days
-		end
-		expect(fits("기록 · 날마다") >= 4, "날마다: 적어도 4일이 보인다")
-		expect(press("손의 기록"), "기록의 아래 칸 「손의 기록」")
-		inside("기록 · 손의 기록")
-		expect(fits("기록 · 손의 기록") >= 3, "손의 기록: 적어도 3일이 보인다")
-		local seen = false
-		for _, tx in texts do
-			seen = seen or string.find(tx.text, "가장 빠른 분 5000번", 1, true) ~= nil
-		end
-		expect(seen, "손의 기록: 한 단추를 1분에 가장 많이 누른 수")
-		expect(press("구간 · 경고"), "기록의 아래 칸 「구간 · 경고」")
-		inside("기록 · 구간 · 경고")
-		fits("기록 · 구간 · 경고")
-		expect(press("날마다"), "기록의 아래 칸 「날마다」로 돌아온다")
-		expect(press("경고"), "기록에는 「경고」 단추")
-		expect(table.find(asked, "macroAct") ~= nil, "「경고」 = 서버에 바로 하는 조치(macroAct — 2026-11-12: 어느 서버에 있든)")
-		rec.online = false
-		expect(press("기록"), "다시 「기록」")
-		local has = {}
-		for _, b in buttons do
-			has[b.text] = true
-		end
-		-- 2026-11-12(사용자 "모든유저를 확인하고 즉시 경고메시지보내고 … 깜빵에 바로 … 날파리 … 룬의 저주 … 풀어줄수있는기능"): 접속하지 않은 사람에게도(다음에 들어올 때)
-		for _, want in { "경고", "감옥 10분", "풀기", "날파리", "저주 풀기", "쿠폰 +1", "정지" } do
-			expect(has[want], "접속하지 않은 사람의 기록에도 「" .. want .. "」")
-		end
-		expect(press("모든 계정"), "「모든 계정」 단추(2026-11-12 — 「위험 순위」가 이름을 바꿨다: 접속하지 않은 사람도)")
-		inside("모든 계정")
-		local row = nil
-		for _, b in buttons do
-			if string.find(b.text, "시험꾼", 1, true) then
-				row = b
-			end
-		end
-		expect(row ~= nil, "모든 계정에 그 사람의 줄")
-		if row then
-			local before = #asked
-			row.click()
-			expect(asked[before + 1] == "macroFind", "줄을 누르면 그 사람의 기록")
-		end
-		expect(press("이 서버"), "「이 서버」로 돌아간다")
-		view.destroy()
-	end
-	-- 관리자: 누른 만큼 서버가 대답한다
-	local calls, answered = run(pAdmin, true)
-	expect(showCalls == #AdminWindow.BOSS_SHOW and shown == AdminWindow.BOSS_SHOW[#AdminWindow.BOSS_SHOW], ("「보스 크기」의 단추마다 그림의 크기를 바꾼다(%d번 · 마지막 %d%%)"):format(showCalls, shown))
-	expect(calls >= 40 and answered == calls, ("관리자가 누른 단추는 모두 서버가 대답한다(%d번 가운데 %d번)"):format(calls, answered))
-	-- 「뽑기 보상」 탭(2026-11-10): 닉네임을 비우고 누르면 나에게 — 선물 상자에 "dupfix:<상자>:<횟수>"가 횟수 단추마다 하나씩
-	local fixSent = 0
-	for _, g in bmGifts[pAdmin.UserId] or {} do
-		if string.match(g.k, "^dupfix:[%w_]+:%d+$") and g.from == "운영자" then
-			fixSent += 1
+	eq((Kit.charge(hc, "ax_combo", core.per.ax_combo)), 1, "도끼 내려찍기는 per초에 한 단계")
+	expect(core.per.ax_slam < core.per.ax_combo, "사냥기(대지 강타)가 보스기(도끼 내려찍기)보다 빨리 모인다")
+	hc.skills.ax_charge = 1
+	near(select(2, Kit.charge(hc, "ax_slam", per * 2)), (1 + 2 * core.bonus[1]) * (T + 2 * per) / T, 1e-9, "레벨 1이면 단계마다 초당 피해 +8%")
+	-- 끝까지 모은 한 방이 그 시간 동안 톡톡 친 것보다 세다(어느 레벨이든)
+	for _, lv in { 1, 5, 10 } do
+		hc.skills.ax_charge = lv
+		for _, id in { "ax_slam", "ax_combo" } do
+			local n, mul = Kit.charge(hc, id, 9)
+			local t = timeOf(id)
+			expect(n == 2 and mul / (t + n * core.per[id]) > 1.1 / t, ("끝까지 모은 %s의 초당 피해가 톡톡 친 것의 1.1배를 넘는다 Lv.%d"):format(id, lv))
 		end
 	end
-	eq(fixSent, #AdminWindow.FIX_N, "「뽑기 보상」의 횟수 단추마다 선물 상자에 겹침 보상")
-	-- 영문(관리 창의 언어 단추 — 2026-10-27): 글을 영문으로 바꿔 재고 그리는 게임과 같이 — 모든 탭의 단추 글이 단추에, 단추가 창 안에 든다
-	do
-		local Lang = req("ReplicatedStorage/shared/lune/lang")
-		Lang.set("en")
-		pixelText.SetTranslator(Lang.t)
-		local c2, a2 = run(pAdmin, true)
-		expect(c2 >= 40 and a2 == c2, ("영문으로도 단추가 모두 서버까지 간다(%d번 가운데 %d번)"):format(c2, a2))
-		pixelText.SetTranslator(nil)
-		Lang.set("ko")
+	hc.skills.ax_charge = 1
+	-- 모아 친 타: 피해가 그 배수만큼, 닿는 거리가 그만큼 는다(같은 씨앗의 방 둘로 견준다 — 흩어짐이 같다)
+	local roomA, hA, aA = arena("axion", { ax_charge = 10 }, 11)
+	local roomB, hB, aB = arena("axion", { ax_charge = 10 }, 11)
+	local _, mul2, reach2 = Kit.charge(hA, "ax_slam", 0.6)
+	local plain = strike(roomA, hA, "ax_slam", 1, nil)
+	local charged = strike(roomB, hB, "ax_slam", 1, { mul = mul2, reach = reach2 })
+	-- 피해는 정수로 반올림된다: 비율의 허용 = 두 타의 반올림 몫(0.5씩)만큼(2026-10-28 — 방어구의 공격력이 붙어 보통 타가 57(실제 57.4) · 모아 친 타 121이 되어 0.01을 넘었다)
+	near(charged.hits[1].dmg / plain.hits[1].dmg, mul2, math.max(0.01, (1 + mul2) * 0.5 / plain.hits[1].dmg), "끝까지 모아 치면 피해가 그 배수만큼")
+	expect(charged.hits[1].big == true, "모아 친 타는 센 타로 뜬다")
+	local slamBox = COMBAT.skills.ax_slam.hits[1].box
+	aA.x, aB.x = X + slamBox[2] + 12, X + slamBox[2] + 12 -- 보통은 닿지 않는 자리(졸개의 몸 반폭 6을 넘어서)
+	eq(#strike(roomA, hA, "ax_slam", 1, nil).hits, 0, "모으지 않으면 닿지 않는다")
+	eq(#strike(roomB, hB, "ax_slam", 1, { mul = mul2, reach = reach2 }).hits, 1, "모으면 20도트 더 닿는다")
+
+	-- 묵직한 몸: 최대 체력 +20%(마스터) — 올릴 때마다 는다
+	local hg = Hero.new(3, "axion")
+	hg.level, hg.sp = 20, 10
+	Hero.recalc(hg)
+	local base = N.hpOf("axion", 20, 0)
+	eq(hg.maxHp, base, "배우기 전의 체력")
+	expect(Hero.skillUp(hg, "ax_grit"), "묵직한 몸을 올린다")
+	eq(hg.maxHp, math.floor(base * (1 + KIT.axion.passive.hp / 100 * FLOOR) + 0.5), "레벨 1에 +8%")
+	for _ = 2, 10 do
+		Hero.skillUp(hg, "ax_grit")
 	end
-	-- 관리자가 아닌 사람이 이 창을 억지로 띄워 모든 단추를 눌러도: 서버는 하나도 듣지 않고, 그 사람은 그대로다
-	local was = snap(hu, sUser)
-	calls, answered = run(pUser, false)
-	expect(calls >= 40 and answered == 0, ("관리자가 아닌 사람이 누른 단추는 하나도 듣지 않는다(%d번 가운데 %d번)"):format(calls, answered))
-	eq(snap(hu, sUser), was, "그 사람은 그대로다")
-	expect(status ~= nil and status.value:find("관리자가 아니다", 1, true) ~= nil, "창에는 「서버가 듣지 않았다」고 뜬다")
+	eq(hg.maxHp, math.floor(base * (1 + KIT.axion.passive.hp / 100) + 0.5), "마스터에 +20%")
+	local backG = Hero.unpack(3, Hero.pack(hg))
+	eq(backG.maxHp, hg.maxHp, "다시 들어와도 그 체력이다")
 end
 
--- ---- 7) 관리 이동 뒤에 문을 지난다(2026-10-11 — 사용자: "어드민 기능으로 이동후에 포탈이용 불가능합니다. 똑바로 만드세요") ----
+-- ---- 4) 리븐: 표식 · 그림자 표창 · 날랜 몸 ----
 do
-	local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-	local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
-	ask("heal")
-	ask("god", false)
-	-- (가) 옮긴 직후: 옮겨지기 전에 떠난 늦은 자리 보고(옛 장면의 자리)가 뒤따라 와도 받지 않는다 — 새 장면의 시작 자리에 그대로 서 있다
-	expect(ask("goto", "hunt").ok, "달그림자 사냥터로 옮긴다")
-	local hunt = SCENES.scenes.hunt
-	expect(sAdmin.scene == "hunt" and h.x == hunt.spawn.x and h.y == hunt.spawn.y, "그 장면의 시작 자리에 선다")
-	expect(h.invuln >= 10, "화면이 열릴 때까지(막을 치고 그림을 불러온다) 피해를 받지 않는다 " .. h.invuln)
-	handlers.Move(pAdmin, hunt.spawn.x + 400, hunt.spawn.y, 1)
-	expect(h.x == hunt.spawn.x and h.y == hunt.spawn.y, "늦은 보고를 새 장면의 자리로 믿지 않는다")
-	expect(h.invuln >= 10, "늦은 보고는 화면이 열린 것으로 치지 않는다")
-	-- (나) 화면이 열렸다: 시작 자리에서의 첫 보고부터 받고, 거기서부터 보통의 들어선 뒤 보호를 센다
-	handlers.Move(pAdmin, hunt.spawn.x + 2, hunt.spawn.y, 1)
-	eq(h.x, hunt.spawn.x + 2, "도착한 자리의 보고를 받는다")
-	eq(h.invuln, COMBAT.rules.arrive, "화면이 열린 때부터 들어선 뒤의 보호")
-	handlers.Move(pAdmin, hunt.spawn.x + 60, hunt.spawn.y, 1)
-	eq(h.x, hunt.spawn.x + 60, "그 뒤로는 걷는 대로 받는다")
-	-- 문으로 옮겼을 때도 화면이 열릴 때까지 보호한다(첫 기술이 와도 열린 것으로 친다)
-	expect(ask("goto", "r1a1").ok, "마을 어귀로")
-	expect(h.invuln >= 10, "옮긴 뒤의 긴 보호")
-	-- (2026-11-19 검토: 옮긴 직후 — LOAD_STALE 2초 안 — 에 온 기술은 옮겨지기 전에 떠난 것일 수 있다: 그것으로는 긴 보호를 끝내지 않는다. 조금 지난 뒤의 기술은 그 전처럼)
-	handlers.Skill(pAdmin, "ax_slam", 1, h.x, h.y, 1)
-	expect(h.invuln >= 10, "옮긴 직후에 온 기술은 긴 보호를 끝내지 않는다 " .. h.invuln)
-	World.now += 2.5
-	sAdmin.skill = nil
-	handlers.Skill(pAdmin, "ax_slam", 1, h.x, h.y, 1)
-	expect(h.invuln <= COMBAT.rules.arrive, "조금 뒤에 기술을 쓰면(화면이 열렸다) 긴 보호가 끝난다 " .. h.invuln)
-	-- (다) 모든 장면: 관리로 옮긴 뒤 걸어서(한 번의 보고에 가로 60점 · 세로 120점까지) 문마다 가서 지난다
-	local count = 0
-	for key, sc in SCENES.scenes do
-		for _, portal in sc.portals do
-			local r = ask("goto", key)
-			expect(r ~= nil and r.ok and SCENES.base(sAdmin.scene) == key, "옮긴다 " .. key) -- (파티마다 따로 들어가는 장면이면 그 방 — r1c4#번호 · 2026-10-21)
-			local here = sAdmin.scene
-			handlers.Move(pAdmin, sc.spawn.x, sc.spawn.y, 1) -- 화면이 열렸다(도착 보고)
-			local guard = 0
-			while (math.abs(h.x - portal.x) > 1 or math.abs(h.y - portal.y) > 1) and guard < 400 do
-				guard += 1
-				sAdmin.trust = true -- (시간을 흘리지 않고 걷는다 — 이동 몫을 셈하지 않게)
-				handlers.Move(pAdmin, h.x + math.clamp(portal.x - h.x, -60, 60), h.y + math.clamp(portal.y - h.y, -120, 120), 1)
+	local core, tg, pas = KIT.riven.core, KIT.riven.toggle, KIT.riven.passive
+	local room, h, a, b = arena("riven", { rv_mark = 10 })
+	b.x = 1400 -- 혼자 세운다
+	local first = strike(room, h, "rv_double", 1, nil)
+	expect(#first.hits == 1 and first.hits[1].mark == core.time and first.hits[1].crit == nil, "베기에 맞으면 표식 8초(처음 맞을 때는 표식이 없었다)")
+	expect(a.marks ~= nil and a.marks[h.id] == room.time + core.time, "졸개에 표식이 남는다")
+	-- 표식이 있는 적에게 치명타 30%: 피해 1.5배
+	--  크리티컬은 줄(숫자 하나)마다 따로 굴린다(타수 나누기 — 2026-10-14) — 줄마다 센다
+	local crits, n = 0, 0
+	for _ = 1, 600 do
+		local e = strike(room, h, "rv_double", 1, nil).hits[1]
+		for i in e.lines or { e.dmg } do
+			n += 1
+			if (e.crits and e.crits[i]) or (not e.crits and e.crit) then
+				crits += 1
 			end
-			expect(math.abs(h.x - portal.x) <= 1 and math.abs(h.y - portal.y) <= 1, ("%s: 문 %s 앞까지 걸어간다(%d, %d)"):format(key, portal.to, h.x, h.y))
-			-- 퀘스트를 받아야 열리는 문(need — 달의 사당 안의 「사당 지하」): 받기 전에는 지나가지 못하고, 받은 뒤에는 지난다
-			if portal.need then
-				-- need = 퀘스트의 이름표 하나 또는 여럿(그 가운데 하나라도 받으면 열린다)
-				local needs = if typeof(portal.need) == "table" then portal.need else { portal.need }
-				local kept = {}
-				for _, id in needs do
-					kept[id] = h.quests[id]
-					h.quests[id] = nil
-				end
-				expect(handlers.Travel(pAdmin, portal.to) == nil and sAdmin.scene == here, ("%s: 퀘스트 %s를 받기 전에는 문 %s을 지나가지 못한다"):format(key, table.concat(needs, " · "), portal.to))
-				for _, id in needs do
-					h.quests[id] = kept[id]
-				end
-				h.quests[needs[#needs]] = kept[needs[#needs]] or { done = false, c = {} } -- 마지막 것 하나만 받아도 열린다
-			end
-			if portal.done then
-				-- done = 그 퀘스트를 끝내야 열리는 문(초승달 마을의 작은 나루 — 「불타는 마을」): 받기만 해서는 안 열리고, 끝내면 열린다
-				h.quests[portal.done] = nil
-				expect(handlers.Travel(pAdmin, portal.to) == nil and sAdmin.scene == here, ("%s: 퀘스트 %s가 없으면 문 %s을 지나가지 못한다"):format(key, portal.done, portal.to))
-				h.quests[portal.done] = { done = false, c = {} }
-				expect(handlers.Travel(pAdmin, portal.to) == nil and sAdmin.scene == here, ("%s: 퀘스트 %s를 받기만 해서는 문 %s이 열리지 않는다"):format(key, portal.done, portal.to))
-				h.quests[portal.done] = { done = true, c = {} }
-			end
-			local Tut = req("ReplicatedStorage/shared/lune/sim/tutorial")
-			if key == Tut.SCENE then
-				-- 꿈(튜토리얼 — 2026-10-14)의 빛나는 문: 미션을 다 하기 전에는 열리지 않고, 마지막 미션(나가기)의 차례에 지나가면 꿈을 마친다
-				h.tut = Tut.new()
-				expect(handlers.Travel(pAdmin, portal.to) == nil and sAdmin.scene == here, "꿈의 문은 첫 미션 때는 열리지 않는다")
-				h.tut.step = Tut.TOTAL
-			end
-			local trip = handlers.Travel(pAdmin, portal.to)
-			if portal.dungeon or portal.weekly then
-				-- 던전의 문(2026-10-21 — 수정 거울숲) · 보스의 문(2026-10-24 — 주간 보스): 맵을 옮기지 않는다(앞에서 ↑ = 던전 · 보스 창 · 들어가기는 Rift · Week "enter")
-				expect(trip == nil and sAdmin.scene == here, ("%s: 던전 · 보스의 문 %s으로는 걸어 들어가지 못한다"):format(key, portal.to))
-				continue
-			end
-			-- (개인 연무장의 나가는 문 @home = 마지막으로 들른 마을 — 2026-10-26)
-			local want = if portal.to == "@home" then (if h.home and SCENES.homes[h.home] then h.home else SCENES.start) else portal.to
-			expect(trip ~= nil and SCENES.base(trip.scene) == want and sAdmin.scene == trip.scene, ("%s: 관리로 옮긴 뒤 문 %s을 지난다"):format(key, portal.to))
-			if key == Tut.SCENE then
-				expect(h.tut.done, "꿈의 문을 지나면 튜토리얼이 끝난다")
-			end
-			count += 1
+		end
+		if e.crit then
+			expect(e.big == true, "치명타는 센 타로 뜬다")
 		end
 	end
-	expect(count > 150, "모든 장면의 모든 문을 지나 봤다 " .. count)
-	-- (라) 쓰러졌을 때의 「체력 채우기」: 서버가 일으키고, 화면에도 일어났다고 알린다(이것이 없으면 화면은 쓰러진 채 남아 움직이지도 문을 지나지도 못한다)
-	h.alive, h.hp = false, 0
-	refused("goto", "town", nil, nil, "쓰러져 있으면 옮기지 못한다")
-	table.clear(sent)
-	local r = ask("heal")
-	expect(r.ok and h.alive and h.hp == h.maxHp, "쓰러졌어도 일으켜 체력을 채운다")
-	local raised = false
-	for _, e in sent do
-		raised = raised or (e.name == "Raise" and e.player == pAdmin)
+	expect(crits > n * 0.22 and crits < n * 0.38, ("표식이 있는 적에게 치명타 30%% — %d / %d"):format(crits, n))
+	-- 치명타의 피해: 같은 씨앗으로 견준다(표식이 없는 방과)
+	room.time += core.time + 1
+	local e2 = strike(room, h, "rv_double", 1, nil).hits[1]
+	expect(e2.crit == nil and e2.mark == core.time, "표식이 풀린 뒤에는 치명타가 없다(다시 남는다)")
+	-- 표식은 쓰러지면 지워진다
+	a.hp = 1
+	local dead = strike(room, h, "rv_double", 1, nil)
+	expect(#dead.kills == 1 and a.marks == nil, "쓰러진 졸개의 표식은 지워진다")
+
+	-- 그림자 표창: 40% 확률로, 가까운 다른 적에게(없으면 그 적에게) — 그 타 피해의 45%, 표식을 남긴다
+	local roomS, hS, aS, bS = arena("riven", { rv_star = 10, rv_mark = 10 })
+	Kit.toggle(hS)
+	bS.x = X + 120 -- 베기에는 안 맞고 표창은 닿는 자리
+	local stars, toOther = 0, 0
+	for _ = 1, n do
+		aS.marks, bS.marks = nil, nil
+		local out = strike(roomS, hS, "rv_double", 1, nil)
+		local list = procs(out, "star")
+		expect(#list <= 1, "한 타에 표창은 하나까지")
+		if #list == 1 then
+			stars += 1
+			if list[1].mob == bS.id then
+				toOther += 1
+			end
+			eq(list[1].dmg, math.max(1, math.floor(mains(out)[1].dmg * tg.share + 0.5)), "그 타 피해의 45%")
+			expect(list[1].mark == core.time and bS.marks ~= nil, "표창이 표식을 남긴다")
+		end
 	end
-	expect(raised, "화면에 일어났다고 알린다(Raise)")
-	expect(ask("goto", "town").ok and sAdmin.scene == "town", "일어난 뒤에는 옮길 수 있다")
+	expect(stars > n * 0.32 and stars < n * 0.48, ("표창이 날아갈 확률 40%% — %d / %d"):format(stars, n))
+	eq(toOther, stars, "가까운 다른 적에게 날아간다")
+	bS.x = 1400
+	local self1 = nil
+	for _ = 1, 60 do
+		local list = procs(strike(roomS, hS, "rv_double", 1, nil), "star")
+		if #list == 1 then
+			self1 = list[1]
+			break
+		end
+	end
+	expect(self1 ~= nil and self1.mob == aS.id, "다른 적이 없으면 그 적에게 날아간다")
+
+	-- 날랜 몸: 걸음 +10% · 뛰는 힘 +5% · 회피 10%
+	local hn = Hero.new(4, "riven")
+	hn.skills.rv_nimble = 10
+	local run, jump = Kit.move(hn)
+	near(run, 1 + pas.run / 100, 1e-9, "걸음 +10%")
+	near(jump, 1 + pas.jump / 100, 1e-9, "뛰는 힘 +5%")
+	near(Kit.dodge(hn), pas.dodge / 100, 1e-9, "회피 10%")
+	local view = Hero.view(hn)
+	near(view.run, 1 + pas.run / 100, 1e-9, "화면에 걸음의 배수가 간다")
+	near(view.jump, 1 + pas.jump / 100, 1e-9, "화면에 뛰는 힘의 배수가 간다")
+	local roomN = Room.new("hunt", SCENES.scenes.hunt, Random.new(5))
+	local dodged, hurt = 0, 0
+	for _ = 1, 1000 do
+		hn.invuln, hn.hp, hn.alive = 0, hn.maxHp, true
+		local events = {}
+		roomN:hurtHero(events, hn, roomN.mobs[1], 1)
+		if events[1].type == "dodge" then
+			dodged += 1
+			expect(hn.hp == hn.maxHp and hn.invuln > 0, "피하면 체력이 그대로이고, 잠깐은 다시 맞지 않는다")
+		else
+			hurt += 1
+		end
+	end
+	expect(dodged > 60 and dodged < 140 and dodged + hurt == 1000, ("열 번에 한 번 피한다 — %d / 1000"):format(dodged))
 end
 
--- ---- 순위 사슴 넣어 보기 · 빼기(2026-10-26 사용자: "1위는 금은동 다주고 … 그리고 나도 볼수있어야지") — 관리자의 계정에만 ----
+-- ---- 5) 리퍼: 사신 게이지 · 사신화 · 혼불 · 생기 흡수 ----
 do
-	local c = sAdmin.acct.bm
-	local r = handlers.Admin(pAdmin, "rankMounts", "give")
-	expect(r and r.ok, "순위 사슴 「셋 받기」")
-	expect(c.mounts.mount_deer_gold and c.mounts.mount_deer_silver and c.mounts.mount_deer_bronze, "백금 · 실버 · 동색 사슴이 관리자의 계정에 들어왔다")
-	c.mount = "mount_deer_silver"
-	r = handlers.Admin(pAdmin, "rankMounts", "take")
-	expect(r and r.ok, "순위 사슴 「빼기」")
-	expect(not c.mounts.mount_deer_gold and not c.mounts.mount_deer_silver and not c.mounts.mount_deer_bronze, "셋 다 빠졌다")
-	expect(c.mount == false or c.mount == nil, "고른 탈것이 순위 사슴이었으면 고르지 않은 것으로")
-	expect(handlers.Admin(pAdmin, "rankMounts", "모름").ok == false, "모르는 일은 하지 않는다")
+	local core, tg, pas = KIT.reaper.core, KIT.reaper.toggle, KIT.reaper.passive
+	local Buffs = req("ReplicatedStorage/shared/lune/sim/buffs")
+	local G = core.gauge
+	-- 사신 게이지(2026-10-31 사용자: "게이지 직업으로 설계하자 메이플 루미너스 처럼 사신화가 1차부터 있고 사신 게이지가 있어 …"):
+	--  낫 기술이 맞으면 hit · 쓰러뜨리면 kill(차수의 배수 — 전직할수록 빨리) · 가득하면 멈춘다 · 공격력은 오르지 않는다 · 저절로 줄지 않는다
+	--  (2026-11-09 낮의 「1초에 5씩 · 차수마다 가득」은 되돌렸다 — 사용자 "사신화 가동률을 롤백하고 사신화 스펙을 조정해")
+	local room, h, a, b0 = arena("reaper", { rp_soul = 10 })
+	b0.x = 1430
+	h.job = 1
+	local out = strike(room, h, "rp_hook", 2, nil)
+	near(h.kit.gauge, G.hit * G.job[1], 1e-6, "맞히면 +hit(1차)")
+	expect(out.kit == true, "화면에 알린다")
+	a.state, a.t, a.hp = "idle", 0, 1
+	local g0 = h.kit.gauge
+	strike(room, h, "rp_hook", 2, nil)
+	near(h.kit.gauge, g0 + (G.hit + G.kill) * G.job[1], 1e-6, "쓰러뜨리면 +kill이 더")
+	h.job = 4
+	a.state, a.t, a.hp = "idle", 0, 1e12
+	local g1 = h.kit.gauge
+	strike(room, h, "rp_hook", 2, nil)
+	near(h.kit.gauge - g1, G.hit * G.job[4], 1e-6, "4차는 그 배수만큼 빨리 찬다")
+	expect(G.job[1] < G.job[2] and G.job[2] < G.job[3] and G.job[3] < G.job[4], "전직할수록 빨리")
+	eq(Kit.gaugeMax(h), G.max, "가득은 하나(" .. G.max .. ")")
+	h.kit.gauge = G.max - 0.5
+	strike(room, h, "rp_hook", 2, nil)
+	eq(h.kit.gauge, G.max, "가득하면 멈춘다")
+	eq(Kit.view(h).gauge, G.max, "화면에 게이지가 간다")
+	eq(Kit.view(h).gaugeMax, G.max, "화면에 가득이 간다(발밑 막대 · 퀵슬롯의 빛)")
+	near(Kit.attack(h), 1, 1e-9, "게이지는 공격력을 올리지 않는다(세지는 것은 사신화)")
+	Kit.tick(h, 999)
+	eq(h.kit.gauge, G.max, "저절로 줄지 않는다")
+	-- 사신화: 1차부터 처음부터 준다 · 게이지가 가득할 때만 · 쓰면 게이지가 빈다 · 시간은 차수마다
+	eq(Hero.skillLevel(Hero.new(9, "reaper"), "rp_form"), 1, "사신화는 1차부터(처음부터 준다)")
+	expect(Kit.formReady(h), "가득하면 사신화를 쓸 수 있다")
+	local pow = Buffs.cast(h, "rp_form", 0)
+	expect(pow ~= nil and Kit.formed(h), "사신으로 변한다")
+	eq(h.kit.gauge, 0, "게이지가 빈다")
+	near(h.buffs.rp_form.t, core.form.dur[4], 1e-6, "4차 = " .. core.form.dur[4] .. "초")
+	expect(not Kit.gainGauge(h, "hit"), "사신화 동안에는 차지 않는다")
+	local outF = strike(room, h, "rp_hook", 2, nil)
+	expect(#procs(outF, "shade") >= 1, "사신화: 맞을 때마다 그림자 낫")
+	expect(math.abs(procs(outF, "shade")[1].dmg / mains(outF)[1].dmg - core.form.shade) < 0.05, "그림자 낫 = 그 타 피해의 form.shade(2026-11-09 50% → 15%)")
+	h.buffs.rp_form = nil
+	h.kit.gauge = 50
+	eq(Buffs.cast(h, "rp_form", 0), nil, "게이지가 덜 차면 사신화를 못 쓴다")
+	local h1 = Hero.new(8, "reaper")
+	h1.kit.gauge = G.max
+	Buffs.cast(h1, "rp_form", 0)
+	near(h1.buffs.rp_form.t, core.form.dur[1], 1e-6, "1차 = " .. core.form.dur[1] .. "초")
+	-- 피해에 들어간다(같은 씨앗의 방 둘): 사신화 = 피해 +40%
+	local roomA, hA = arena("reaper", { rp_soul = 10 }, 21)
+	local roomB, hB = arena("reaper", { rp_soul = 10 }, 21)
+	hB.kit.gauge = Kit.gaugeMax(hB)
+	Buffs.cast(hB, "rp_form", 0)
+	near(mains(strike(roomB, hB, "rp_hook", 2, nil))[1].dmg / mains(strike(roomA, hA, "rp_hook", 2, nil))[1].dmg, 1 + COMBAT.buffs.rp_form.fx.dmg, 0.02, "사신화: 피해 +" .. COMBAT.buffs.rp_form.fx.dmg * 100 .. "%(2026-11-09 +40% → +15%)")
+
+	-- 도깨비불: 2초에 한 번, 맞은 적에게 — 초당 피해의 18%(한 번에 0.36초 치)
+	local roomW, hW, aW = arena("reaper", { rp_wisp = 10 })
+	Kit.toggle(hW)
+	local w1 = procs(strike(roomW, hW, "rp_double", 1, nil), "wisp")
+	eq(#w1, 1, "낫질이 맞으면 도깨비불이 난다")
+	eq(w1[1].mob, aW.id, "맞은 적에게")
+	local want = Hero.powerRaw(hW) * N.data.POWER.dps * tg.cd * tg.rate * RULES.dmgScale * (1 + RULES.targetBonus / 100)
+	expect(w1[1].dmg >= want * 0.89 and w1[1].dmg <= want * 1.11, ("도깨비불의 피해 = 전투력 x 초당 피해 x 2초 x 18%% — %d(기대 %.1f)"):format(w1[1].dmg, want))
+	near(tg.mul, N.data.POWER.dps * tg.cd * tg.rate, 1e-3, "내보낸 배수 = 초당 피해 x 2초 x 18%")
+	eq(#procs(strike(roomW, hW, "rp_double", 2, nil), "wisp"), 0, "2초 안에는 다시 나지 않는다")
+	roomW.time += tg.cd - 0.1
+	eq(#procs(strike(roomW, hW, "rp_double", 1, nil), "wisp"), 0, "1.9초")
+	roomW.time += 0.1
+	eq(#procs(strike(roomW, hW, "rp_double", 1, nil), "wisp"), 1, "2초가 지나면 다시 난다")
+
+	-- 생기 흡수(2026-10-31 사용자: "피흡도 처치시 흡혈로 해서 보스전에서는 흡혈효율이 좋지않은데 사냥에서는 흡혈 잘되게"): 맞히기만 해서는 되찾지 않는다 · 쓰러뜨릴 때마다 최대 체력의 kill%
+	local roomD, hD, aD, bD = arena("reaper", { rp_drain = 10 })
+	bD.x = X + 30 -- 둘이 같이 맞는다
+	hD.hp = math.floor(hD.maxHp / 2)
+	local hp0 = hD.hp
+	local outD = strike(roomD, hD, "rp_double", 1, nil)
+	eq(#mains(outD), 2, "둘이 맞는다")
+	eq(outD.heal, nil, "맞히기만 해서는 되찾지 않는다(보스전에서는 흡혈이 거의 없다)")
+	eq(hD.hp, hp0, "체력 그대로")
+	aD.hp, bD.hp = 1, 1 -- 한 대에 쓰러진다
+	local outK = strike(roomD, hD, "rp_double", 1, nil)
+	local healWant = math.max(1, math.floor(hD.maxHp * pas.kill / 100 + 0.5))
+	expect(#outK.kills == 2 and outK.heal == healWant * 2 and hD.hp == hp0 + healWant * 2, ("둘을 쓰러뜨리면 둘만큼 — 한 마리에 최대 체력의 %d%% (%s)"):format(pas.kill, tostring(outK.heal)))
 end
--- ---- 각성기 배우기(2026-11-15 사용자 "각성퀘스트를 어떻게 마친것으로하는데?") — 관리 창 「성장 → 각성기 → 퀘스트 끝내고 배우기」 ----
+
+-- ---- 6) 무니: 달의 위상 · 수정 조각 · 지키는 마음(2026-11-20 — 땅의 수정(수정 공명)은 없앤다: 사용자 "좀더 단순하게 딜러, 힐러여야해" · 자세한 것은 169) ----
 do
-	local Aw = req("ReplicatedStorage/shared/lune/sim/awaken")
+	local core, tg, pas = KIT.mooni.core, KIT.mooni.toggle, KIT.mooni.passive
+	local room, h, a = arena("mooni", { mn_reson = 10 })
+	a.hp, a.maxHp = 1e9, 1e9
+	h.x = a.x - 14
+	local out1 = strike(room, h, "mn_spin", 1, nil)
+	expect(#mains(out1) >= 1, "대검이 맞는다")
+	eq(#room.crystals, 0, "땅에 수정이 맺히지 않는다")
+	eq(out1.crystals, nil, "수정을 알리지 않는다")
+	eq(h.kit.phase, 1, "대검 기술(1차)이 맞으면 달이 한 칸")
+	strike(room, h, "mn_thrust", 1, nil)
+	eq(h.kit.phase, core.need - 1, "두 번째: 가득")
+	expect(Kit.empower(h, "mob") ~= nil and Kit.empower(h, "boss") ~= nil, "가득 찬 뒤의 대검 기술은 월광 일격")
+	-- 수정 조각: 대검에서 하나(땅의 수정이 없다)
+	local roomT, hT = arena("mooni", { mn_reson = 10, mn_shard = 10 })
+	hT.kit.on = true
+	roomT.mobs[1].hp, roomT.mobs[1].maxHp = 1e9, 1e9
+	hT.x = roomT.mobs[1].x - 14
+	local s1 = procs(strike(roomT, hT, "mn_thrust", 1, nil), "shard")
+	expect(#s1 == 1 and s1[1].sx == hT.x, "조각 하나가 대검에서 날아간다")
+	expect(tg.heal > 0 and tg.healCd > 0, "설계: 달빛 방울")
+
+	-- 지키는 마음: 받는 피해 -5%(수정 곁의 두 배는 없다)
+	local ho = Hero.new(6, "mooni")
+	ho.skills.mn_oath = 10
+	near(Kit.cut(ho, false), 1 - pas.cut / 100, 1e-9, "받는 피해 -5%")
+	eq(Kit.cut(ho, true), Kit.cut(ho, false), "수정 곁의 두 배는 없다")
+	local roomO = Room.new("hunt", SCENES.scenes.hunt, Random.new(5))
+	roomO.mobs[1].lv = 100
+	local plainHero = Hero.new(7, "mooni")
+	for _, x in { ho, plainHero } do
+		x.level = 100
+		Hero.recalc(x)
+		x.hp, x.x, x.y = x.maxHp, X, Y
+	end
+	local function hitOnce(who)
+		who.invuln, who.hp = 0, who.maxHp
+		local events = {}
+		roomO:hurtHero(events, who, roomO.mobs[1], 1)
+		return events[1].dmg
+	end
+	local base = hitOnce(plainHero)
+	near(hitOnce(ho) / base, 1 - pas.cut / 100, 0.03, "맞으면 5% 덜 아프다")
+	expect(not roomO:nearCrystal(ho), "땅의 수정이 없다")
+end
+
+-- ---- 7) 살라맨더: 열기 · 불티 · 뜨거운 피 ----
+do
+	local core, tg, pas = KIT.salamander.core, KIT.salamander.toggle, KIT.salamander.passive
+	local room, h, a = arena("salamander", { sl_heat = 10 })
+	-- 판을 나누지 않고 친 타(opts 없이)는 맞을 때마다 열기 + gain(2026-11-04 — 게임의 판은 한 번: 아래), 50부터 달아오름: 맞힐 때마다 불꽃이 한 번 더(그 타의 20%)
+	local each = core.gain
+	local hits = math.ceil(core.max / each) + 1
+	for i = 1, hits do
+		local out = strike(room, h, "sl_punch", 1, nil)
+		near(h.kit.heat, math.min(core.max, i * each), 1e-6, ("열기 %d"):format(i))
+		expect(out.kit == true, "열기가 올랐다고 알린다")
+		local flames = procs(out, "flame")
+		if i * each >= core.hot then
+			expect(#flames == 1 and flames[1].mob == a.id and flames[1].dmg == math.max(1, math.floor(mains(out)[1].dmg * core.share + 0.5)), ("달아오르면 불꽃이 한 번 더 %d"):format(i))
+		else
+			eq(#flames, 0, ("아직 달아오르지 않았다 %d"):format(i))
+		end
+	end
+	expect(Kit.hot(h) and Kit.view(h).hot == true and Kit.view(h).heat == core.max, "달아올랐다")
+	-- 달아오름은 강화판으로 열기를 써도 이어진다(2026-11-07 사용자 "계속 때리고 막타치면 열기 빠지는데 뎀감효과가 깜빡깜빡 거리는거"): 열기가 0이 돼도 꺼지지 않고, 식어서 기준 아래로 내려갈 때만 꺼진다(아래)
+	do
+		local keep = h.kit.heat
+		h.kit.heat = 0
+		expect(Kit.hot(h) and Kit.view(h).hot == true, "강화판으로 열기를 다 써도 달아오름(받는 피해 감소)은 이어진다")
+		h.kit.heat = keep
+	end
+	-- cool초(6) 동안 못 맞히면 초마다 decay(15)씩 식는다(2026-11-03 — 그 전 3초 · 25)
+	local changed = Kit.tick(h, core.cool - 0.5)
+	expect(not changed and h.kit.heat == core.max, "식기 시작하는 때 전에는 식지 않는다")
+	Kit.tick(h, 0.5)
+	Kit.tick(h, 1)
+	near(h.kit.heat, core.max - core.decay, 1e-6, "그 뒤로는 초마다 decay씩 식는다")
+	local flipped = false
+	for _ = 1, 100 do
+		local c = Kit.tick(h, 0.1)
+		flipped = flipped or (c and not Kit.hot(h))
+	end
+	expect(flipped and h.kit.heat == 0, "식으면 달아오름이 풀린다(풀릴 때 알린다)")
+	strike(room, h, "sl_punch", 1, nil)
+	eq(h.kit.heatT, 0, "맞히면 식는 시간을 다시 센다")
+	a.x = 1400
+	local heat0 = h.kit.heat
+	strike(room, h, "sl_punch", 1, nil)
+	eq(h.kit.heat, heat0, "못 맞히면 오르지 않는다")
+	-- 한 판에 한 번(2026-11-04 사용자 "게이지도 3타정도 치면 4번째 공격이 강화공격으로"): 같은 판(opts)의 둘째 타는 열기를 채우지 않는다 · 세 판이면 가득 · 차수와 상관없다
+	a.x = X + 14
+	local job0 = h.job
+	h.job, h.kit.heat = 4, 0
+	for i = 1, 3 do
+		local cast = { mul = 1, reach = 0, level = 0 }
+		strike(room, h, "sl_punch", 1, cast)
+		strike(room, h, "sl_punch", 2, cast)
+		near(h.kit.heat, math.min(core.max, i * core.gain), 1e-6, ("한 판에 한 번 — %d판"):format(i))
+	end
+	eq(h.kit.heat, core.max, "세 판이면 가득(넷째가 강화판)")
+	-- 폭주 동안은 서버의 열기도 가득한 채 고정(2026-11-03 — 열기 폭발이 서버의 열기를 쓴다)
+	h.buffs.sl_overheat = { t = 20, dur = 20 }
+	h.kit.heat = 10
+	Kit.tick(h, 0.1)
+	eq(h.kit.heat, core.max, "폭주 동안 열기 가득")
+	h.buffs.sl_overheat = nil
+	h.job, h.kit.heat = job0, 0
+
+	-- 강화판(2026-11-04 사용자 "게이지를 가득채우면 불길에 휩싸이면서 사냥기, 보스기 가 강화되고 강화된 스킬들은 퀵슬롯에서 빛나는거야 그리고 그 스킬을 사용하면 열기가 모두 소모되면서
+	--  원래스킬이아니라 더 강력한 스킬이 나가는거라고"): 열기가 가득(폭주면 늘) 찬 채 쓴 사냥기 · 보스기의 판 = Kit.empower — 열기를 모두 쓰고(용광로 심장이면 enhAfter에서) 그 판의 모든 타 x (1 + x[차수] x 열기의 세기 + 패시브의 enh).
+	--  화면이 그리지 않은 판(want false) · 사냥기도 보스기도 아닌 것 · 덜 찬 열기는 강화하지 않는다(열기 그대로). 강화판의 타는 열기를 채우지 않는다(kitAfter의 opts.enh)
+	do
+		local enh = core.enh
+		local roomB, hB, aB, bB = arena("salamander", { sl_heat = 10 })
+		hB.kit.heat = core.max - 1
+		eq(Kit.empower(hB, "boss", nil), nil, "덜 찼으면 강화판이 아니다")
+		eq(hB.kit.heat, core.max - 1, "열기 그대로")
+		hB.kit.heat = core.max
+		eq(Kit.empower(hB, "boss", false), nil, "화면이 강화판으로 그리지 않은 판은 강화하지 않는다")
+		eq(Kit.empower(hB, "attack", nil), nil, "공격기(화룡 승천)는 강화판이 없다")
+		eq(Kit.empower(hB, "nuke", true), nil, "큰 기술(화산권)은 강화판이 없다")
+		eq(hB.kit.heat, core.max, "그동안 열기는 가득한 채")
+		local mul = Kit.empower(hB, "mob", true)
+		near(mul or 0, 1 + enh.x[1] * Kit.scale(hB, "core"), 1e-9, "1차 사냥기의 강화판 = 1 + x[1] x 열기의 세기")
+		eq(hB.kit.heat, 0, "열기를 모두 썼다")
+		-- 1차의 판(skillHit의 opts): 같은 타가 그 배수만큼 세고, 열기를 채우지 않는다
+		hB.kit.heat = 0
+		local base = mains(strike(roomB, hB, "sl_punch", 1, nil))[1].dmg
+		local heat1 = hB.kit.heat
+		hB.kit.heat = 0
+		local boosted = mains(strike(roomB, hB, "sl_punch", 1, { mul = mul, reach = 0, level = 0, enh = true }))[1].dmg
+		near(boosted / base, mul, RULES.spread / 50 + 0.02, "강화판의 타 = 보통 타 x 배수")
+		expect(heat1 > 0 and hB.kit.heat == 0, "보통 타는 열기를 채우고 강화판의 타는 채우지 않는다")
+		-- 1차 강화판의 범위(core.enh.first): 불덩이 던지기(2026-11-04 1차 사냥기)는 앞으로 60 더 · 위로 3배 — 보통 판이 못 닿는 자리(앞 180 · 위 40)의 적이 맞는다
+		local far = enh.first.sl_meteor
+		local keepX, keepY, keepB = aB.x, aB.y, bB.x
+		aB.x, aB.y, bB.x = hB.x + 180, hB.y - 40, hB.x + 1200
+		eq(#mains(strike(roomB, hB, "sl_meteor", 1, nil)), 0, "보통 불덩이 던지기는 앞 180 · 위 40에 닿지 않는다")
+		expect(#mains(strike(roomB, hB, "sl_meteor", 1, { mul = 1, reach = far.reach, tall = far.up, level = 0, enh = true })) == 1, "강화판 불덩이 던지기는 닿는다")
+		aB.x, aB.y, bB.x = keepX, keepY, keepB
+		-- 4차 · 패시브(폭열 · 용광로 심장 · 백열 — 다 마스터): 배수 + 셋의 enh · 쓴 뒤 열기 enhAfter
+		local P = COMBAT.passive
+		hB.skills.sl_vent, hB.skills.sl_furnace, hB.skills.sl_sun = 10, 10, 15
+		hB.job = 4
+		Hero.recalc(hB)
+		hB.kit.heat = core.max
+		mul = Kit.empower(hB, "boss", nil)
+		near(mul or 0, 1 + enh.x[4] * Kit.scale(hB, "core") + P.sl_vent.fx.enh + P.sl_furnace.fx.enh + P.sl_sun.fx.enh, 1e-9, "4차의 강화판 = 1 + x[4] x 열기의 세기 + 폭열 + 용광로 심장 + 백열")
+		eq(hB.kit.heat, P.sl_furnace.fx.enhAfter, "용광로 심장: 쓴 뒤 열기 " .. P.sl_furnace.fx.enhAfter .. "에서")
+		-- 폭주: 열기가 가득한 채 — 쓸 때마다 강화판 · 열기는 그대로
+		hB.buffs.sl_overheat = { t = 20, dur = 20, pow = 1 }
+		hB.kit.heat = 10
+		expect(Kit.empower(hB, "mob", nil) ~= nil and Kit.empower(hB, "boss", nil) ~= nil, "폭주 동안은 덜 찼어도 늘 강화판")
+		eq(hB.kit.heat, 10, "폭주 동안은 열기를 쓰지 않는다(Kit.tick이 가득으로 고정한다)")
+		hB.buffs.sl_overheat = nil
+		-- 다른 직업은 강화판이 없다
+		local _, hR = arena("reaper", {})
+		eq(Kit.empower(hR, "boss", true), nil, "리퍼는 강화판이 없다")
+		-- 2~4차의 판(Caster:begin): 가득 찬 채 시작하면 ctx.enh · g.s.enh · 열기를 쓴다 / 화면이 false면 그대로
+		local Caster = req("ReplicatedStorage/shared/lune/sim/caster")
+		local roomC, hC = arena("salamander", { sl_heat = 10, sl_slam = 20 })
+		hC.job = 2
+		hC.kit.heat = core.max
+		local cast = Caster.new(roomC)
+		local ok, _, began = cast:begin(hC, "sl_slam", 1, nil, { hot = false })
+		expect(ok and began == false and hC.kit.heat == core.max, "화면이 그리지 않은 판: 보통으로 · 열기 그대로")
+		cast:drop(hC)
+		ok, _, began = cast:begin(hC, "sl_slam", 1, nil, { hot = true })
+		local act = cast.actors[hC]
+		expect(ok and began == true and act.skill.ctx.enh ~= nil and rawget(act.g.s, "enh") == true and hC.kit.heat == 0, "가득 찬 채 시작한 화염 강타 = 강화판(ctx.enh · g.s.enh) · 열기를 썼다")
+		near(act.skill.ctx.enh, 1 + enh.x[2] * Kit.scale(hC, "core"), 1e-9, "2차의 배수")
+	end
+
+	-- 불티: 주먹이 맞을 때마다 가까운 다른 적(없으면 그 적)에게 — 그 타 피해의 18%
+	local roomE, hE, aE, bE = arena("salamander", { sl_ember = 10 })
+	Kit.toggle(hE)
+	bE.x = X + 120
+	for _ = 1, 20 do
+		local out = strike(roomE, hE, "sl_punch", 1, nil)
+		local list = procs(out, "ember")
+		expect(#list == 1 and list[1].mob == bE.id and list[1].dmg == math.max(1, math.floor(mains(out)[1].dmg * tg.share + 0.5)), "맞을 때마다 불티가 다른 적에게")
+	end
+	bE.x = 1400
+	local alone = procs(strike(roomE, hE, "sl_punch", 1, nil), "ember")
+	expect(#alone == 1 and alone[1].mob == aE.id, "다른 적이 없으면 그 적에게")
+	-- 사출기의 타는 사출기를 다시 부르지 않는다
+	eq(#strike(roomE, hE, "sl_punch", 1, nil).hits, 2, "제 타 하나 + 불티 하나뿐")
+
+	-- 뜨거운 피: 초마다 최대 체력의 regen%(2026-10-23 0.5 → 0.3 — 피흡 너프) · 달아오름 동안 걸음 +10%
+	local hb = Hero.new(8, "salamander")
+	hb.level = 30
+	hb.skills.sl_blood, hb.skills.sl_heat = 10, 10
+	Hero.recalc(hb)
+	hb.hp = math.floor(hb.maxHp / 2)
+	local hp0, healedSum = hb.hp, 0
+	for _ = 1, 100 do
+		local _, healed = Kit.tick(hb, 0.1)
+		healedSum += healed
+	end
+	near(healedSum + hb.kit.regen, hb.maxHp * pas.regen / 100 * 10, 0.05, ("10초에 최대 체력의 %s%%(찬 것 + 아직 1 못 채운 나머지)"):format(tostring(pas.regen * 10)))
+	eq(hb.hp, hp0 + healedSum, "체력이 찬다")
+	hb.hp = hb.maxHp
+	eq(select(2, Kit.tick(hb, 5)), 0, "가득하면 차지 않는다")
+	expect((Kit.move(hb)) == 1, "식어 있으면 걸음 그대로")
+	hb.kit.heat = core.hot
+	near((Kit.move(hb)), 1 + pas.run / 100, 1e-9, "달아오름 동안 걸음 +10%")
+end
+
+-- ---- 8) 켜 둔 것은 저장된다 · 퀵슬롯에 놓인다 ----
+do
 	local Quick = req("ReplicatedStorage/shared/lune/ui/quick")
-	expect(ask("level", 30).ok, "(Lv.30에서 시작)")
-	local id = Aw.idOf(h.class)
-	h.quests[Aw.QUEST] = nil
-	h.skills[id] = nil
-	for _, slots in { h.slots, h.tslots } do
-		local i = Quick.find(slots, id)
-		if i then
-			slots[i] = false
+	for _, class in CLASSES.order do
+		local id = KIT[class].toggle.id
+		local h = Hero.new(9, class)
+		h.level = 10 -- 스킬 포인트를 받은 레벨(받은 것보다 많이 찍힌 저장은 스킬을 되돌린다)
+		expect(not Hero.canSlot(h, id), "배우지 않은 사출기는 칸에 놓지 못한다 " .. class)
+		h.skills[id] = 1
+		expect(Hero.canSlot(h, id), "배운 사출기는 칸에 놓는다 " .. class)
+		expect(not Hero.canSlot(h, KIT[class].core.id) and not Hero.canSlot(h, KIT[class].passive.id), "장치 · 패시브는 칸에 놓지 않는다 " .. class)
+		local placed = Quick.place(h.slots, id, 6)
+		expect(placed ~= nil and Hero.setSlots(h, placed) and h.slots[6] == id, "퀵슬롯에 놓인다 " .. class)
+		eq(Kit.toggle(h), true, "켠다 " .. class)
+		expect(Hero.view(h).kit.on == true and Hero.pack(h).kitOn == true, "켠 것이 화면과 저장에 실린다 " .. class)
+		local back = Hero.unpack(9, Hero.pack(h))
+		expect(back ~= nil and back.kit.on == true and back.slots[6] == id, "다시 들어와도 켜져 있고 칸에 그대로다 " .. class)
+		local saved = Hero.pack(h)
+		saved.skills[id] = nil
+		expect(Hero.unpack(9, saved).kit.on == false, "배우지 않은 사출기는 켜진 채로 되살아나지 않는다 " .. class)
+		for _, other in CLASSES.order do
+			if other ~= class then
+				expect(not Hero.canSlot(h, KIT[other].toggle.id), "다른 직업의 사출기는 놓지 못한다")
+			end
 		end
 	end
-	table.clear(sent)
-	local r = ask("awaken")
-	expect(r and r.ok and typeof(r.msg) == "string" and string.find(r.msg, "계승의 시련", 1, true) ~= nil, "각성 퀘스트를 끝낸 것으로 했다고 알린다")
-	expect(h.quests[Aw.QUEST] and h.quests[Aw.QUEST].done, "각성 퀘스트(계승의 시련)를 끝낸 것으로")
-	local q = req("ReplicatedStorage/shared/lune/sim/quests").def(Aw.QUEST)
-	expect(q.after and h.quests[q.after] and h.quests[q.after].done, "그 앞의 메인(끝 소절)도 끝낸 것으로")
-	expect(h.level >= Aw.LV and h.job == 4, "레벨 150 · 4차로")
-	eq(h.skills[id], 1, "각성기를 배웠다")
-	expect(Quick.find(h.slots, id) ~= nil, "PC 퀵슬롯의 빈 칸에 놓였다")
-	expect(Quick.find(h.tslots, id) ~= nil, "폰의 칸에도 놓였다")
-	local selfSent = false
-	for _, e in sent do
-		if e.name == "Self" and e.player == pAdmin then
-			selfSent = true
+end
+
+-- ---- 사출기 강화(2~4차 패시브 — COMBAT.kitUp): 하나 더 · 번지고 튕기고 · 더 자주 더 세게 ----
+do
+	local UP = COMBAT.kitUp
+	-- 그 타의 기록을 갈래로 센다
+	local function count(out, kind)
+		local n, sum, list = 0, 0, {}
+		for _, e in out.hits do
+			if e.proc == kind then
+				n += 1
+				sum += e.dmg
+				table.insert(list, e)
+			end
+		end
+		return n, sum, list
+	end
+	-- 액시온(2026-10-28 리마스터 — 모두 끝까지 모아 친 한 방에만): 무거운 메아리(도끼의 피해 +) · 울리는 메아리(둘레로 번진다) · 만근(한 단계 더 · 더 세게)
+	do
+		local room, h, a, b = arena("axion", { ax_echo = 10, ax_echo2 = 10, ax_echo3 = 10 })
+		h.level = 120
+		h.kit.on = true
+		b.x = a.x + 10 -- 옆에 붙은 졸개(번지는 범위 안 · 내려찍기에도 맞는다)
+		local out = strike(room, h, "ax_combo", 1, { mul = 1, reach = 0, level = Kit.chargeLevels(h) })
+		local n, _, list = count(out, "echo")
+		eq(n, #mains(out), "맞은 적마다 도끼 하나")
+		local mainA, echoA = nil, nil
+		for _, e in out.hits do
+			if not e.proc and e.mob == a.id then
+				mainA = e.dmg
+			end
+		end
+		for _, e in list do
+			if e.mob == a.id then
+				echoA = e.dmg
+			end
+			eq(e.up, 3, "배운 강화를 같이 알린다(무거운 메아리 + 번짐)")
+		end
+		expect(mainA ~= nil and echoA ~= nil, "그 적에게 떨어진다")
+		if mainA and echoA then
+			near(echoA / mainA, KIT.axion.toggle.share * (1 + UP.axion.two.share), 0.02, "무거운 메아리: 도끼의 피해 +50%")
+		end
+		expect((count(out, "splash")) >= 1, "울리는 메아리: 옆의 졸개에게 번진다")
+		-- 만근: 힘 모으기 한 단계 더 · 도끼 더 세게
+		local room2, h2 = arena("axion", { ax_echo = 10, ax_echo4 = 10 })
+		h2.level = 120
+		h2.kit.on = true
+		eq(Kit.chargeLevels(h2), KIT.axion.core.levels + UP.axion.fast.levels, "만근: 힘 모으기 한 단계 더")
+		eq((count(strike(room2, h2, "ax_combo", 1, { mul = 1, reach = 0, level = KIT.axion.core.levels }), "echo")), 0, "만근이면 그 전의 끝 단계로는 모자란다")
+		local out2 = strike(room2, h2, "ax_combo", 1, { mul = 1, reach = 0, level = Kit.chargeLevels(h2) })
+		local m2, e2 = mains(out2)[1], select(3, count(out2, "echo"))[1]
+		expect(m2 ~= nil and e2 ~= nil, "만근: 끝까지 모으면 떨어진다")
+		if m2 and e2 then
+			near(e2.dmg / m2.dmg, KIT.axion.toggle.share * (1 + UP.axion.fast.more), 0.02, "만근: 도끼의 데미지 +30%")
 		end
 	end
-	expect(selfSent, "화면에 내 상태(칸)를 보낸다")
+	-- 리븐: 쌍표창 · 되돌아오는 표창 · 피의 표창(확률이 70%까지)
+	do
+		local room, h, a, b = arena("riven", { rv_star = 10, rv_mark = 10, rv_star2 = 10, rv_star3 = 10, rv_star4 = 10 })
+		h.level = 120
+		h.kit.on = true
+		local casts, stars, hops = 0, 0, 0
+		for _ = 1, 300 do
+			local out = strike(room, h, "rv_double", 1)
+			local n, _, list = count(out, "star")
+			if n > 0 then
+				casts += 1
+			end
+			for _, e in list do
+				if e.hop then
+					hops += 1
+				else
+					stars += 1
+				end
+			end
+		end
+		near(casts / 300, UP.riven.fast.chance / 100, 0.12, "피의 표창: 마스터에 70%")
+		near(stars / casts, 2, 0.05, "쌍표창: 나갈 때마다 둘")
+		expect(hops >= casts, "되돌아오는 표창: 튕긴다 " .. hops)
+	end
+	-- 리퍼: 떼혼불(사신 게이지 34마다 하나 더 · 사신화 동안 넷 — 2026-10-31 게이지 직업 · 그 전: 영혼 둘마다) · 붙는 불(초마다 태운다) · 원혼(더 자주)
+	do
+		local room, h, a = arena("reaper", { rp_wisp = 10, rp_soul = 10, rp_wisp2 = 10, rp_wisp3 = 10 })
+		h.level = 120
+		h.kit.on = true
+		h.kit.gauge = 70
+		local out = strike(room, h, "rp_double", 1)
+		local n = count(out, "wisp")
+		eq(n, 3, "떼혼불: 게이지 70이면 세 발")
+		-- 붙는 불: 1 · 2 · 3초 뒤에 한 번씩 더 탄다(방의 한 걸음이 알린다)
+		local burns = 0
+		for _ = 1, 3 * 20 + 4 do
+			for _, e in room:step({}, 1 / 20) do -- 졸개가 덤비지 않게 사람 없이 돌린다(폭탄병은 다가와 터지면 사라진다)
+				if e.type == "kit" then
+					burns += (count(e.result, "burn"))
+				end
+			end
+			a.state = "idle" -- 맞고 멈칫한 것을 풀어 둔다
+		end
+		eq(burns, 3 * UP.reaper.burn.ticks, "붙는 불: 세 발이 저마다 세 번 태운다")
+		local room2, h2 = arena("reaper", { rp_wisp = 10, rp_wisp4 = 10 })
+		h2.level = 120
+		h2.kit.on = true
+		strike(room2, h2, "rp_double", 1)
+		room2.time += 1.05
+		eq((count(strike(room2, h2, "rp_double", 1), "wisp")), 1, "원혼: 1초 뒤에 또 나간다")
+	end
+	-- 무니: 쌍조각 · 꿰뚫는 조각
+	do
+		local room, h, a, b = arena("mooni", { mn_shard = 10, mn_shard2 = 10, mn_shard3 = 10 })
+		h.level = 120
+		h.kit.on = true
+		b.x = a.x + 40 -- 맞은 적 뒤에 선 졸개
+		local out = strike(room, h, "mn_thrust", 1)
+		eq((count(out, "shard")), 2, "쌍조각: 조각 둘")
+		expect((count(out, "pierce")) >= 1, "꿰뚫는 조각: 뒤의 졸개도 맞는다")
+	end
+	-- 살라맨더: 겹불티(달아오름 동안 하나 더) · 옮겨붙는 불티 · 불새(더 세게)
+	do
+		local room, h, a, b = arena("salamander", { sl_ember = 10, sl_heat = 10, sl_ember2 = 10, sl_ember3 = 10 })
+		h.level = 120
+		h.kit.on = true
+		b.x = a.x + 2000 -- 한 마리만 맞게
+		local cold = strike(room, h, "sl_punch", 1)
+		eq((count(cold, "ember")), 1, "식어 있을 때는 불티 하나")
+		h.kit.heat = 100
+		local hot = strike(room, h, "sl_punch", 1)
+		local n, _, list = count(hot, "ember")
+		eq(n, 2, "겹불티: 달아오름 동안 둘")
+		b.x = a.x + 60 -- 옆의 졸개: 옮겨붙는다
+		local hop = 0
+		for _, e in strike(room, h, "sl_punch", 1).hits do
+			if e.proc == "ember" and e.hop then
+				hop += 1
+			end
+		end
+		expect(hop >= 1, "옮겨붙는 불티 " .. hop)
+	end
+end
+
+end)
+runTest('21_lune_cast', function()
+-- 「달의 계승자」 — 2~4차의 쓰는 스킬(shared/lune/sim/caster.luau). 공방 js/lune/design/combat.js의 CASTRULE · CAST.
+--  사용자 2026-10-08: "작업 이어서 하세요"(2~4차의 남은 스킬). 직업 묶음(shared/lune/kits)의 그 스킬을 서버가 돌린다:
+--  재 보기(쓰는 시간 · 몫의 합) · 피해의 크기(붙어 있는 적 한 마리가 다 맞으면 설계의 피해) · 구간의 차례 · 모은 단계 · 바인드 · 넘어뜨리기 · 갈라짐 · 순간이동 · 회복 · 영혼/열기/수정.
+local N = req("ReplicatedStorage/shared/lune/config/numbers")
+local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
+COMBAT.rules.critChance = 0 -- 치명타는 따로 본다(22_lune_passives.luau의 치명타 검사) — 이 파일은 치명타 없이 피해를 그대로 잰다
+local CLASSES = req("ReplicatedStorage/shared/lune/data/classes.generated")
+local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
+local Kitset = req("ReplicatedStorage/shared/lune/kitset")
+local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
+local Kit = req("ReplicatedStorage/shared/lune/sim/kit")
+local Buffs = req("ReplicatedStorage/shared/lune/sim/buffs")
+local Room = req("ReplicatedStorage/shared/lune/sim/room")
+local Caster = req("ReplicatedStorage/shared/lune/sim/caster")
+local CAST = COMBAT.cast
+local RULES = COMBAT.rules
+local SUB = 1 / 60
+local X, Y = 2000, 176
+
+local function near(a, b, tol, msg)
+	expect(math.abs(a - b) <= tol * math.max(1, math.abs(b)), ("%s (기대 %s, 실제 %s)"):format(msg, tostring(b), tostring(a)))
+end
+
+-- 그 직업의 Lv.120 캐릭터(스킬은 직접 넣는다 — 처음 받는 것 말고는 배우지 않았다)
+local function hero(class: string, skills)
+	local h = Hero.new(1, class)
+	h.level = 120
+	h.skills = {}
+	for id, lv in skills or {} do
+		h.skills[id] = lv
+	end
+	Hero.recalc(h)
+	h.hp = h.maxHp
+	h.x, h.y, h.dir = X, Y, 1
+	return h
+end
+
+-- 재 볼 때 쓰는 빈 방(졸개 하나)에서 그 스킬을 진짜 피해로 돌린다. 방 · 졸개 · 돌리는 것 · 한 걸음을 돌려준다
+local function dry(h, at: number?)
+	local room, foe = Caster.makeDry(X + (at or 14), Y)
+	local c = Caster.new(room)
+	c.dry = true
+	local function tick()
+		room.time += SUB
+		foe.rend = 0 -- 갈라짐이 얹는 것은 따로 본다
+		c:sub(SUB)
+	end
+	return room, foe, c, tick
+end
+local function drain(c, tick)
+	local guard = 0
+	while (#c.timers > 0 or #c.shots > 0) and guard < 20 do
+		tick()
+		guard += SUB
+	end
+end
+local function total(a): number
+	local sum = 0
+	for _, e in a.out.hits do
+		sum += e.dmg
+	end
+	return sum
+end
+
+-- ---- 1) 자료: 설계의 쓰는 스킬마다 있고(소생만 빼고), 묶음에 그 스킬이 있고, 게임에 들어와 있다 ----
+do
+	local kinds = { mob = true, boss = true, attack = true, nuke = true, bind = true, heal = true }
+	local seen = 0
+	for class, c in CLASSES.classes do
+		for _, t in c.tiers do
+			for _, sk in t.skills do
+				if t.job >= 2 and kinds[sk.type] and not COMBAT.skills[sk.id] and not COMBAT.placed[sk.id] then
+					seen += 1
+					local def = CAST[sk.id]
+					expect(def ~= nil, "쓰는 스킬의 자료가 있다 " .. sk.id)
+					if def then
+						eq(def.who, class, "직업 " .. sk.id)
+						eq(def.job, t.job, "차수 " .. sk.id)
+						eq(def.max, sk.max, "마스터 레벨 " .. sk.id)
+						local skill, kit = Kitset.skill(sk.id)
+						expect(skill ~= nil and kit.who == class, "직업 묶음에 그 스킬이 있다 " .. sk.id)
+						expect(skill.instant or #skill.segs > 0, "동작이 있거나 바로 나간다 " .. sk.id)
+						expect(Hero.ready(sk.id), "게임에 들어와 있다(포인트가 찍힌다) " .. sk.id)
+						if sk.cd then
+							eq(def.cd, sk.cd, "다시 쓰기는 스킬 목록의 것 " .. sk.id)
+							near(def.cdTime, sk.cd * 0.2, 1e-6, "다시 쓰기의 20%를 쓰는 시간에 더한다 " .. sk.id)
+						end
+					end
+				end
+			end
+		end
+	end
+	eq(seen, 50, "2~4차의 쓰는 스킬 50개(2026-11-23 무니의 소생을 뺐다 · 2026-11-20 무니의 수정 심기가 수정 가시 — 쓰는 스킬 — 가 되어 하나 늘었다 · 2026-11-04 살라맨더의 큰 한 방 셋 — 열 방출 · 용광로 주먹 · 작은 태양 — 을 패시브로 · 2026-11-03 살라맨더 화로 · 작은 태양 → 큰 한 방 · 2026-10-30 리븐 월영 비수 — 전에는 설치 연막탄 · 소생까지 · 이동기는 세지 않는다 — 2026-10-24 무니 4차 달빛 낙하 · 리븐 그림자 창 · 천지 가르기(연쇄 순보는 이동기로 빠짐) · 2026-10-25 액시온 월광 균열 · 리퍼 백귀야행 · 살라맨더 화룡 승천 · 리퍼 망자의 손(망령 돌진은 이동기로 빠짐))")
+	expect(not Hero.ready("mn_revive") and CAST.mn_revive == nil, "소생은 없다(2026-11-23 사용자 \"무니 소생 삭제하고\")")
+	-- 차수의 배수: 앞 차수의 1.4배씩 — 2차 1.4 · 3차 1.96 · 4차 2.744(사냥기는 x0.7)
+	near(CAST.ax_rend.rate, N.data.POWER.dps * 1.4, 1e-3, "2차 보스기의 초당 피해")
+	near(CAST.ax_crescent.rate, N.data.POWER.dps * 0.7 * 1.4, 1e-3, "2차 사냥기의 초당 피해")
+	-- (tune = 따로 조정한 배수 — 2026-10-27 회전 내려치기 · 처단 x1.15 · 단죄 · 참수 x1.3: 설계의 사다리는 그것을 나눠 본다)
+	near(CAST.ax_wheel.rate / (CAST.ax_wheel.tune or 1), N.data.POWER.dps * 1.96, 1e-3, "3차 보스기(회전 내려치기 — 2026-10-25 도약 강타가 이동기 「돌격」이 됐다)")
+	near(CAST.ax_execute.rate / (CAST.ax_execute.tune or 1), N.data.POWER.dps * 2.744, 1e-3, "4차 보스기")
+	near(CAST.ax_wheel.tune or 1, 1.15, 1e-6, "회전 내려치기 +15%(2026-10-27 사용자 \"액시온 회전내려치기 조금 상향\")")
+	near(CAST.rp_judge.tune or 1, 1.3, 1e-6, "단죄 +30%(2026-10-27 사용자 \"리퍼 단죄는 좀더 상향\")")
+	expect((CAST.ax_execute.tune or 1) >= (CAST.ax_wheel.tune or 1), "처단도 회전 내려치기만큼은(4차 레벨 1 > 3차 마스터를 지킨다 — 2026-11-06 실제 초당으로 맞춰 1.35)")
+	near(CAST.rp_behead.tune, 1.74, 1e-6, "참수 1.74(2026-11-24: 사신화의 공격 속도가 한기 서림과 겹치지 않게 되어 줄어든 만큼 — 그 전 1.47: 2026-11-10 사용자 \"리퍼 4차 보스기 … 퍼뎀 살짝버프하고 공속 살짝빠르게\" — 단죄 1.3보다 위)")
+	-- 새 차수의 스킬은 레벨 1부터 앞 차수의 같은 갈래 스킬을 마스터한 것보다 세다(사용자 2026-10-08: "당연히 1차 마스터보다 2차 1레벨 스킬이 강해야합니다. 이건 기본이에요")
+	--  같은 시간 동안 넣는 피해로 견준다: 레벨 1 = 앞 차수 마스터의 1.1배 · 마스터 = 1.4배
+	local FLOORC = COMBAT.castRule.floor
+	near(FLOORC, 1.1 / 1.4, 1e-3, "2~4차의 쓰는 스킬은 레벨 1에서 마스터의 78.6%")
+	near(Caster.scale(1, 20), FLOORC, 1e-6, "레벨 1의 세기")
+	near(Caster.scale(20, 20), 1, 1e-6, "마스터의 세기")
+	eq(Caster.scale(0, 20), 0, "배우지 않았으면 0")
+	for class, c in CLASSES.classes do
+		for _, kind in { "mob", "boss" } do
+			local prev = N.data.POWER.dps * (if kind == "mob" then RULES.mobShare else 1) -- 1차를 마스터했을 때 1초에 넣는 피해(전투력의 몇 배)
+			local prevReal = prev -- 따로 조정한 배수(tune)까지 넣은 값 — 「레벨 1 > 앞 차수 마스터」는 이것으로 본다
+			for job = 2, 4 do
+				local found = nil
+				for _, sk in c.tiers[job].skills do
+					if sk.type == kind then
+						found = sk
+					end
+				end
+				expect(found ~= nil and CAST[found.id] ~= nil, ("%s %d차의 %s가 있다"):format(class, job, kind))
+				if found and CAST[found.id] then
+					local real = CAST[found.id].rate
+					local master = real / (CAST[found.id].tune or 1)
+					local first = master * Caster.scale(1, found.max)
+					expect(real * Caster.scale(1, found.max) > prevReal, ("%s %d차 %s 레벨 1(%.3f)이 앞 차수 마스터(%.3f)보다 세다"):format(class, job, found.id, real * Caster.scale(1, found.max), prevReal))
+					near(first / prev, 1.1, 0.002, ("레벨 1 = 앞 차수 마스터의 1.1배 %s"):format(found.id))
+					near(master / prev, 1.4, 0.002, ("마스터 = 앞 차수 마스터의 1.4배 %s"):format(found.id))
+					prev, prevReal = master, real
+				end
+			end
+		end
+	end
+	-- 회전 내려치기(2026-10-25 — 도약 강타 대신 새 3차 보스기): 붙어 있는 적이 세 번 맞는다
+	eq(CAST.ax_wheel.at, nil, "회전 내려치기는 붙어 있는 적으로 잰다")
+	-- 새 차수가 열리면 그 차수의 사냥기 · 보스기가 레벨 1로 생긴다 · 퀵슬롯에 놓을 수 있다
+	local h = Hero.new(2, "axion")
+	while h.level < 30 do
+		Hero.gainXp(h, N.xpNeed(h.level) - h.xp)
+	end
+	eq(h.skills.ax_crescent, nil, "Lv.30이 됐어도 전직하기 전에는 2차 사냥기가 없다")
+	expect(Hero.advance(h, 2), "2차로 전직한다")
+	eq(h.skills.ax_crescent, 1, "Lv.30: 2차 사냥기가 레벨 1로 생긴다")
+	eq(h.skills.ax_rend, 1, "Lv.30: 2차 보스기가 레벨 1로 생긴다")
+	expect(Hero.canSlot(h, "ax_crescent"), "배운 2차 스킬은 퀵슬롯에 놓는다")
+	eq(Hero.canSlot(h, "ax_whirl"), false, "배우지 않은 것은 못 놓는다")
+end
+
+-- ---- 2) 재 보기: 스킬마다 쓰는 시간과 몫의 합이 나온다 · 묶음의 코드가 오류 없이 돈다 ----
+do
+	for id, def in CAST do
+		local p = Caster.profile(id, 0)
+		eq(#p.errors, 0, "묶음의 코드가 오류 없이 돈다 " .. id .. (if p.errors[1] then " — " .. p.errors[1] else ""))
+		local skill = Kitset.skill(id)
+		if skill.instant then
+			eq(p.time, def.time or 0, "바로 나가는 스킬은 쓰는 시간이 0(따로 정한 것 — 리븐 섬영 0.4: 2026-10-31 동작이 없는 기술이 되었다 — 은 그 값) " .. id)
+		else
+			expect(p.time > 0.2 and p.time < (if def.type == "awaken" then 4 else 3), ("쓰는 시간이 말이 된다 %s %.2f"):format(id, p.time)) -- (각성기는 동작 둘 ~ 셋을 잇는다 — 2026-11-14)
+		end
+		if def.type == "bind" or def.type == "heal" or def.type == "move" then
+			eq(p.measured, 0, "묶기 · 회복 · 이동기(연쇄 순보 — 2026-10-24)는 피해가 없다 " .. id)
+		else
+			expect(p.measured > 0, "붙어 있는 적이 맞는다 " .. id)
+		end
+	end
+	-- 따로 정한 것
+	eq(Caster.profile("mn_burst", 0).w, 10, "공명 폭발: 내 둘레를 직접 치는 타(10)가 기준 — 수정은 덤(2026-10-26)")
+	for _, id in { "sl_vent", "sl_furnace", "sl_sun" } do
+		expect(CAST[id] == nil, id .. ": 큰 한 방은 뺐다 — 열기 폭발을 키우는 패시브(2026-11-04)")
+	end
+	-- 몇 가지는 값을 못 박아 둔다(묶음의 값이 바뀌면 알게)
+	near(Caster.profile("ax_rend", 0).w, 10, 1e-6, "쪼개기: 모아 쪼개는 한 방 10(2026-10-28 액시온 리마스터 — 예전 두 번 6 + 8)")
+	near(Caster.profile("ax_execute", 0).w, 12, 1e-6, "월광 처단: 한 방 12(예전 처단 12 + 다섯 번째마다 40)")
+	near(Caster.profile("rv_kill", 0).w, 36, 1e-6, "암살: 여섯 번 x 3 + 마무리 18")
+	near(Caster.profile("rp_judge", 0).w, 27, 1e-6, "단죄: 9 x 3")
+	near(Caster.profile("mn_divide", 0).w, 40, 1e-6, "월광 대참: 22 + 18")
+	near(Caster.profile("ax_crescent", 0).time, 0.667, 0.03, "초승달 가르기의 쓰는 시간")
+end
+
+-- ---- 3) 피해: 붙어 있는 적 한 마리가 다 맞으면 설계의 피해 = 전투력 x rate x (쓰는 시간 + cdTime) x 스킬 레벨의 세기 ----
+do
+	for id, def in CAST do
+		local p = Caster.profile(id, 0)
+		if p.measured <= 0 then
+			continue
+		end
+		local h = hero(def.who, { [id] = def.max })
+		local room, foe, c, tick = dry(h, def.at)
+		local a = c:actor(h)
+		for _ = 1, 10 do
+			h.x, h.y, h.dir = X, Y, 1
+			foe.x, foe.stun, foe.bind, foe.bindImm = X + (def.at or 14), 0, 0, 0
+			c:dryCast(h, id, 0, tick)
+		end
+		drain(c, tick)
+		eq(#c.errors, 0, "오류 없이 돈다 " .. id)
+		-- 사냥기는 일반 몬스터에게 +50% · 보스기는 보스가 아니면 보정이 없다 · 그 밖은 누구에게나 +50%
+		local fit = if def.type == "boss" then 1 else 1 + RULES.targetBonus / 100
+		-- real = 실제 피해에만 곱하는 몫(2026-11-06 — 직업의 장치 때문에 설계보다 더 · 덜 들어가는 기술 · 공방 combat.js CAST)
+		-- mob = 보스가 아닌 적에게 곱하는 수(백귀야행 x4 — 2026-11-09 · 여기의 적은 보스가 아니다)
+		local want = Hero.powerRaw(h) * def.rate * (p.time + def.cdTime) * RULES.dmgScale * fit * 10 * (p.measured / p.w) * (def.real or 1) * (def.mob or 1)
+		near(total(a), want, 0.05, "열 번 쓴 피해의 합 = 설계의 피해 " .. id)
+	end
+	-- 스킬 레벨의 세기: 레벨 1은 마스터의 40%
+	local function sum(lv: number): number
+		local h = hero("reaper", { rp_judge = lv })
+		local _, _, c, tick = dry(h)
+		for _ = 1, 10 do
+			c:dryCast(h, "rp_judge", 0, tick)
+		end
+		drain(c, tick)
+		return total(c:actor(h))
+	end
+	near(sum(1) / sum(20), COMBAT.castRule.floor, 0.04, "레벨 1의 피해는 마스터의 78.6%")
+	-- 진짜 피해로: 「초승달 가르기」 레벨 1이 마스터한 「대지 강타」보다 1초에 더 넣는다(110%)
+	do
+		local a = hero("axion", { ax_crescent = 1, ax_slam = 20 })
+		local _, _, c, tick = dry(a)
+		for _ = 1, 40 do
+			a.x, a.dir = X, 1
+			c:dryCast(a, "ax_crescent", 0, tick)
+		end
+		drain(c, tick)
+		local perSecNew = total(c:actor(a)) / 40 / Caster.profile("ax_crescent", 0).time
+		local slam = COMBAT.skills.ax_slam
+		local room, foe = Caster.makeDry(X + 20, Y)
+		local old = 0
+		for _ = 1, 40 do
+			for _, hit in slam.hits do
+				if not hit.except then
+					foe.x, foe.state = X + 20, "idle"
+					for _, e in room:skillHit(a, hit, X, Y, 1, 1, nil, "mob", nil).hits do
+						old += e.dmg
+					end
+				end
+			end
+		end
+		local time = 0
+		for _, sg in slam.segs do
+			time += sg.time
+		end
+		local perSecOld = old / 40 / time
+		expect(perSecNew > perSecOld, ("초승달 가르기 레벨 1(%.0f/초)이 마스터한 대지 강타(%.0f/초)보다 세다"):format(perSecNew, perSecOld))
+		near(perSecNew / perSecOld, 1.1, 0.04, "앞 차수 마스터의 110%")
+	end
+end
+
+-- ---- 4) 구간의 차례: 화면이 구간을 잇고, 서버는 너무 이르지 않은지만 본다 ----
+do
+	local h = hero("riven", { rv_kill = 30 })
+	local room, _, c = dry(h)
+	c.dry = false
+	local function run(t: number)
+		for _ = 1, math.floor(t / SUB + 0.5) do
+			room.time += SUB
+			c:sub(SUB)
+		end
+	end
+	local segs = Kitset.skill("rv_kill").segs
+	local T1 = Caster.segTime("riven", segs[1])
+	eq(c:begin(h, "rv_kill", 2, nil), false, "둘째 구간부터 시작하지 못한다")
+	eq(c:begin(h, "nope", 1, nil), false, "없는 스킬")
+	eq(c:begin(h, "ax_rend", 1, nil), false, "남의 직업의 스킬")
+	expect(c:begin(h, "rv_kill", 1, nil), "첫 구간")
+	expect(c:busy(h), "쓰는 중")
+	eq(c:begin(h, "rv_kill", 1, nil), false, "쓰는 중에는 다시 시작하지 못한다")
+	eq(c:begin(h, "rv_kill", 2, nil), false, "앞 구간이 한창일 때는 잇지 못한다")
+	run(T1 - 0.1)
+	expect(c:begin(h, "rv_kill", 2, nil), "앞 구간이 끝날 즈음에는 이어진다")
+	eq(c:actor(h).skill.i, 2, "둘째 구간")
+	eq(c:begin(h, "rv_kill", 3, nil), false, "없는 구간")
+	-- 알림이 오지 않으면: 구간이 끝나고 조금 기다렸다가 스킬이 끝난다
+	run(Caster.segTime("riven", segs[2]) + 0.1)
+	expect(c:actor(h).skill ~= nil and c:actor(h).skill.done, "구간은 끝났고 다음 알림을 기다린다")
+	eq(c:busy(h), false, "다른 스킬을 시작할 수 있다")
+	run(0.4)
+	eq(c:actor(h).skill, nil, "기다리다 끝난다")
+	-- 막 끝난 구간의 다음 구간이 조금 늦게 와도 받는다
+	expect(c:begin(h, "rv_kill", 1, nil), "다시 첫 구간")
+	run(T1 + 0.35)
+	eq(c:actor(h).skill, nil, "첫 구간이 끝나고 기다리다 끝났다")
+	expect(c:begin(h, "rv_kill", 2, nil), "막 끝난 구간의 다음은 조금 늦어도 받는다")
+	run(1)
+	eq(c:begin(h, "rv_kill", 2, nil), false, "한참 뒤에는 받지 않는다")
+	-- 쓰러지면 끊긴다
+	expect(c:begin(h, "rv_kill", 1, nil), "첫 구간")
+	h.alive = false
+	run(0.1)
+	eq(c:actor(h).skill, nil, "쓰러지면 스킬이 끊긴다")
+	eq(c:begin(h, "rv_kill", 1, nil), false, "쓰러져서는 못 쓴다")
+	-- 방을 나가면 그 사람의 것이 걷힌다
+	h.alive = true
+	local other = hero("riven", { rv_kill = 30 })
+	expect(c:begin(other, "rv_kill", 1, nil), "다른 사람")
+	c:step({ h }, SUB, {})
+	eq(c.actors[other], nil, "방에 없는 사람의 것은 걷힌다")
+end
+
+-- ---- 5) 힘 모으기: 모은 단계는 서버가 흐른 시간으로 센다 · 단계마다 피해 + ----
+do
+	local core = COMBAT.kit.axion.core
+	local function charged(held: number, full: boolean): number
+		local h = hero("axion", { ax_crescent = 20, ax_charge = 10, ax_fullmoon = 20 })
+		local room, _, c = dry(h)
+		c.dry = false
+		if full then
+			Buffs.cast(h, "ax_fullmoon", 0)
+		end
+		expect(c:begin(h, "ax_crescent", 1, nil), "모으는 구간")
+		local base = Caster.segTime("axion", Kitset.skill("ax_crescent").segs[1])
+		for _ = 1, math.floor((base + held) / SUB + 0.5) do
+			room.time += SUB
+			c:sub(SUB)
+		end
+		local ok, lv = c:begin(h, "ax_crescent", 2, nil)
+		expect(ok, "모은 뒤의 구간")
+		return lv
+	end
+	local per1 = Kitset.skill("ax_crescent").segs[1].per -- 사냥기의 한 단계(0.2초 — 2026-10-28)
+	eq(charged(0, false), 0, "톡 누르면 모으지 않은 것")
+	eq(charged(per1 + 0.02, false), 1, "한 단계의 시간 = 한 단계")
+	eq(charged(per1 * 2 + 0.02, false), 2, "두 배 = 두 단계")
+	eq(charged(per1 * 2 + 0.12, false), 2, "더 눌러도 두 단계까지")
+	eq(charged(0, true), 2, "만월: 모으지 않아도 끝까지 모은 것으로")
+	-- 힘 모으기를 배우지 않았으면 모이지 않는다
+	local plain = hero("axion", { ax_crescent = 20 })
+	local per, levels = Caster.chargeOf(plain, {})
+	eq(levels, 0, "배우지 않으면 0단계")
+	near(per, COMBAT.castRule.charge, 1e-6, "한 단계가 모이는 시간")
+	-- 모은 한 방: 모은 시간만큼(쓰는 시간 + 단계 x per) ÷ 쓰는 시간 x (1 + 단계 x 그 레벨의 bonus — 마스터 12%) — 2026-10-28 사용자 "시간을 생각해서 dps 계산을해서"
+	local function sum(lv: number): number
+		local h = hero("axion", { ax_crescent = 20, ax_charge = 10 })
+		local _, _, c, tick = dry(h)
+		for _ = 1, 10 do
+			h.x, h.dir = X, 1
+			c:dryCast(h, "ax_crescent", lv, tick)
+		end
+		drain(c, tick)
+		return total(c:actor(h))
+	end
+	local zero = sum(0)
+	local T = Caster.profile("ax_crescent", 0).time
+	for n = 1, 2 do
+		local want = (1 + n * core.bonus[2]) * (T + n * per1) / T
+		near(sum(n) / zero, want, 0.06 * want, ("%d단계: 모은 시간만큼 · 단계마다 초당 피해 +12%%(마스터)"):format(n))
+	end
+	-- 2~4차의 모든 모으는 기술: 끝까지(4단계 — 만근) 모은 한 방의 초당 피해가 톡톡 친 것의 1 + 4 x bonus배
+	local h4 = hero("axion", { ax_charge = 10, ax_charge2 = 10, ax_echo4 = 1 })
+	for _, id in { "ax_crescent", "ax_rend", "ax_whirl", "ax_wheel", "ax_moonfall", "ax_execute" } do
+		h4.skills[id] = 30
+		local s1 = Kitset.skill(id).segs[1]
+		local p = Caster.profile(id, 0)
+		local mul = Kit.chargeMul(h4, 4, p.time, s1.per)
+		near(mul * p.time / (p.time + 4 * s1.per), 1 + 4 * core.bonus[2], 1e-9, "끝까지 모은 초당 피해 = 1 + 4 x bonus배 " .. id)
+		expect(s1.per == (if COMBAT.cast[id].type == "mob" then 0.2 else 0.3), "한 단계: 사냥기 0.2초 · 보스기 0.3초 " .. id)
+		expect(s1.walk ~= nil and s1.walk > 0 and s1.turn == true, "모으는 동안 걷고 돌아본다 " .. id)
+	end
+end
+
+-- ---- 6) 졸개에 걸리는 것: 갈라짐(받는 피해 +) · 넘어뜨리기 · 바인드 ----
+do
+	local function arena(seed: number)
+		local room = Room.new("hunt", SCENES.scenes.hunt, Random.new(seed))
+		for i, mob in room.mobs do
+			mob.state, mob.t = "idle", 0
+			mob.a, mob.b = 0, 4000
+			mob.y = 176
+			mob.x = 2000 + i * 30
+			mob.hp, mob.maxHp = 1e12, 1e12
+		end
+		return room, room.mobs[1], room.mobs[2]
+	end
+	-- 갈라짐: 쪼개기에 맞은 적은 5초 동안 누구에게 맞든 20% 더 아프다
+	local a = hero("axion", { ax_rend = 20 })
+	a.x, a.y = 300, 176
+	local room, foe = arena(31)
+	foe.x = 314
+	room.caster.dry = true
+	local function tick()
+		room.time += SUB
+		room.caster:sub(SUB)
+	end
+	room.caster:dryCast(a, "ax_rend", 0, tick)
+	near(foe.rend, 5, 0.1, "쪼개기: 갈라짐 5초")
+	local hit = COMBAT.skills.ax_combo.hits[1]
+	a.skills.ax_combo = 20
+	local function avg(): number
+		local s = 0
+		for _ = 1, 200 do
+			foe.x, foe.state = 314, "idle"
+			for _, e in room:skillHit(a, hit, a.x, a.y, 1, 1, nil, "boss", "ax_combo").hits do
+				s += e.dmg
+			end
+		end
+		return s
+	end
+	foe.rend = 5
+	local torn = avg()
+	foe.rend = 0
+	near(torn / avg(), 1 + COMBAT.castRule.rend, 0.03, "갈라진 적은 20% 더 아프다(1차 기술에도)")
+	foe.rend = 5
+	room:step({}, 6)
+	eq(foe.rend, 0, "5초 뒤에 풀린다")
+
+	-- 지진: 앞의 보통 적을 1.5초 넘어뜨린다 — 그동안 움직이지도 치지도 못한다
+	local q = hero("axion", { ax_quake = 15 })
+	q.x, q.y = 300, 176
+	local room2, foe2, far2 = arena(32)
+	foe2.x = 340
+	room2.caster.dry = true
+	room2.caster:dryCast(q, "ax_quake", 0, function()
+		room2.time += SUB
+		room2.caster:sub(SUB)
+	end)
+	expect(foe2.stun > 1, "지진: 넘어졌다 " .. tostring(foe2.stun))
+	eq(far2.stun or 0, 0, "멀리 있는 적은 넘어지지 않는다")
+	local at = foe2.x
+	foe2.state, foe2.target = "idle", 1
+	local hurt = 0
+	for _ = 1, 20 do
+		for _, e in room2:step({ [1] = q }, 0.05) do
+			if e.type == "hurt" then
+				hurt += 1
+			end
+		end
+	end
+	eq(hurt, 0, "넘어진 동안에는 치지 못한다")
+	near(foe2.x, at, 0.001, "움직이지도 못한다")
+	room2:step({}, 1)
+	eq(foe2.stun, 0, "1.5초 뒤에 일어난다")
+
+	-- 저승 사슬: 둘레의 적을 10초 묶는다 · 풀린 뒤 90초 동안은 다시 묶이지 않는다 · 방의 요약(Snap)에 묶인 시간이 실린다
+	local r = hero("reaper", { rp_chains = 15 })
+	r.x, r.y = 300, 176
+	local room3, foe3, far3 = arena(33)
+	foe3.x = 380
+	local function cast3()
+		room3.caster.dry = true
+		room3.caster:dryCast(r, "rp_chains", 0, function()
+			room3.time += SUB
+			room3.caster:sub(SUB)
+		end)
+		room3.caster.dry = false
+	end
+	cast3()
+	near(foe3.bind, 10, 0.2, "저승 사슬: 10초 묶인다")
+	eq(far3.bind or 0, 0, "멀리 있는 적은 묶이지 않는다")
+	near(foe3.bindImm, 10 + COMBAT.castRule.bindImm, 0.2, "묶인 시간 + 90초 동안 다시 묶이지 않는다")
+	local row = nil
+	for _, s in room3:snapshot() do
+		if s[1] == foe3.id then
+			row = s
+		end
+	end
+	expect(row ~= nil and row[7] > 9, "요약의 일곱째 = 묶인 시간")
+	local at3 = foe3.x
+	foe3.state, foe3.target = "idle", 1
+	local hurt3 = 0
+	for _ = 1, 100 do
+		for _, e in room3:step({ [1] = r }, 0.05) do
+			if e.type == "hurt" then
+				hurt3 += 1
+			end
+		end
+	end
+	eq(hurt3, 0, "묶인 동안에는 치지 못한다")
+	near(foe3.x, at3, 0.001, "움직이지도 못한다")
+	room3:step({}, 5.2)
+	eq(foe3.bind, 0, "10초 뒤에 풀린다")
+	foe3.x = 380
+	cast3()
+	eq(foe3.bind, 0, "풀린 뒤 90초 동안은 다시 묶이지 않는다")
+	room3:step({}, 91)
+	foe3.x, foe3.state = 380, "idle"
+	cast3()
+	near(foe3.bind, 10, 0.2, "그 뒤에는 다시 묶인다")
+	-- 수정 감옥(무니)도 같다
+	local m = hero("mooni", { mn_prison = 15 })
+	m.x, m.y = 300, 176
+	local room4, foe4 = arena(34)
+	foe4.x = 380
+	room4.caster.dry = true
+	room4.caster:dryCast(m, "mn_prison", 0, function()
+		room4.time += SUB
+		room4.caster:sub(SUB)
+	end)
+	near(foe4.bind, 10, 0.2, "수정 감옥: 10초 묶인다")
+	eq(foe4.bindKind, "crystal", "수정에 가둔다")
+end
+
+-- ---- 7) 순간이동: 서버도 그 자리로 옮겨 적는다(섬영 — 가까운 적의 뒤 · 2026-10-31 동작이 없는 기술: 누른 순간 옮기고 0.03초 뒤 벤다) ----
+do
+	local room = Room.new("hunt", SCENES.scenes.hunt, Random.new(41))
+	local h = hero("riven", { rv_step = 10 })
+	h.x, h.y = 60, 176 -- 시작 평지(0~14칸) 위: 2026-10-10에 사냥터를 줄이면서 옛 자리(300 · 390)는 다리와 턱이 됐다
+	for i, mob in room.mobs do
+		mob.state, mob.t = "idle", 0
+		mob.a, mob.b, mob.y = 0, 4000, 176
+		mob.x = 2000 + i * 30
+		mob.hp, mob.maxHp = 1e12, 1e12
+	end
+	local foe = room.mobs[1]
+	foe.x = 150
+	room.caster.dry = true
+	local function tickR()
+		room.time += SUB
+		room.caster:sub(SUB)
+	end
+	room.caster:dryCast(h, "rv_step", 0, tickR)
+	for _ = 1, 10 do -- (동작이 없는 기술은 dryCast가 곧바로 돌아온다 — 0.03초 뒤의 베기까지 흘린다)
+		tickR()
+	end
+	near(h.x, foe.x + 18, 6, "섬영: 적의 뒤로 옮겨졌다")
+	eq(h.dir, -1, "적 쪽을 돌아본다")
+	local hits = room.caster:actor(h).out.hits
+	expect(#hits >= 1 and hits[1].mob == foe.id, "옮겨진 자리에서 벤다")
+	-- 적이 없으면 앞으로 100(2026-10-31 — 전에는 80)
+	local lone = hero("riven", { rv_step = 10 })
+	lone.x, lone.y = 300, 176
+	foe.x = 3000
+	room.caster:dryCast(lone, "rv_step", 0, tickR)
+	near(lone.x, 400, 1, "적이 없으면 앞으로 100")
+end
+
+-- ---- 8) 회복(달빛 치유): 나와 가까운 파티원의 체력을 되돌린다 ----
+do
+	local def = CAST.mn_heal_g -- (2026-11-20: 달빛 치유 = 「가호」의 얼굴 — 따로 된 이름표 · 레벨은 mn_heal의 것)
+	local function cast(lv: number)
+		local h = Hero.faceSkills(hero("mooni", { mn_heal = lv, mn_shard = 10 }))
+		h.kit.on = false -- 「가호」
+		local near1, far1 = hero("axion"), hero("riven")
+		near1.id, far1.id = 2, 3
+		near1.x, far1.x = X + 100, X + 400
+		h.hp, near1.hp, far1.hp = 1, 1, 1
+		local room, _, c = dry(h)
+		c.dry = false
+		expect(c:begin(h, "mn_heal_g", 1, { h, near1, far1 }), "달빛 치유")
+		local events = {}
+		for _ = 1, 80 do
+			room.time += SUB
+			c:step({ h }, SUB, events)
+		end
+		return h, near1, far1, events
+	end
+	local h, near1, far1, events = cast(10)
+	near(h.hp, 1 + math.floor(h.maxHp * def.heal.hp + 0.5), 1e-6, "나: 최대 체력의 30%(마스터)")
+	near(near1.hp, 1 + math.floor(near1.maxHp * def.heal.hp + 0.5), 1e-6, "가까운 파티원도")
+	eq(far1.hp, 1, "멀리 있는 파티원은 닿지 않는다")
 	local n = 0
-	ask("awaken")
-	for _, what in h.slots do
-		if what == id then
+	for _, e in events do
+		if e.type == "healed" then
+			n += 1
+			expect(e.amount > 0 and e.by == h.id, "누가 얼마나 채웠는지 알린다")
+		end
+	end
+	eq(n, 2, "체력이 찬 사람마다 알린다")
+	local low = cast(1)
+	near(low.hp, 1 + math.floor(low.maxHp * def.heal.hp * CLASSES.skillRule.floor + 0.5), 1e-6, "레벨 1: 그 70%(1레벨의 세기 — skillRule.floor)")
+	-- 가득 차 있으면 넘치지 않는다
+	local full = Hero.faceSkills(hero("mooni", { mn_heal = 10, mn_shard = 10 }))
+	full.kit.on = false
+	local room, _, c, tick = dry(full)
+	c:dryCast(full, "mn_heal_g", 0, tick)
+	eq(full.hp, full.maxHp, "넘치지 않는다")
+	eq(#c.events, 0, "채운 것이 없으면 알리지 않는다")
+	expect(room ~= nil, "방")
+end
+
+-- ---- 9) 직업의 장치와 맞물린다: 영혼(리퍼) · 열기(살라맨더) · 수정(무니) · 표식(리븐) · 사출기 ----
+do
+	-- 영혼 수확: 맞히면 사신 게이지가 크게 찬다(2026-10-31 게이지 직업 — 그 전: 영혼 1)
+	local r = hero("reaper", { rp_reap = 10, rp_soul = 10 })
+	r.job = 2
+	local _, _, c, tick = dry(r)
+	c:dryCast(r, "rp_reap", 0, tick)
+	local GA = COMBAT.kit.reaper.core.gauge
+	local want = GA.reap * GA.job[2]
+	expect(math.abs((r.kit.gauge or 0) - want) < 1e-6, ("영혼 수확: 사신 게이지 +%.1f(%s)"):format(want, tostring(r.kit.gauge)))
+	expect(c:actor(r).out.kit, "장치의 모습이 바뀌었다고 알린다")
+	-- 참수: 사신화 중이면 타마다 그림자 낫이 한 번 더(2026-10-31 — 그 전: 영혼을 하나씩 태워) · 사신화의 그림자 낫(맞을 때마다)도 붙는다
+	local b = hero("reaper", { rp_behead = 30, rp_soul = 10 })
+	local _, _, cb, tickB = dry(b)
+	cb:dryCast(b, "rp_behead", 0, tickB)
+	drain(cb, tickB)
+	local plain = #cb:actor(b).out.hits
+	eq(plain, 3, "참수: 세 번")
+	req("ReplicatedStorage/shared/lune/sim/buffs").give(b, "rp_form", 1, b.x, b.y)
+	cb:dryCast(b, "rp_behead", 0, tickB)
+	drain(cb, tickB)
+	local extra = #cb:actor(b).out.hits - plain
+	expect(extra >= 9, ("사신화: 세 번 + 타마다 참수의 그림자 낫 + 맞을 때마다 그림자 낫(%d)"):format(extra))
+
+	-- (큰 한 방 셋의 검사는 뺐다 — 2026-11-04 살라맨더 리마스터 둘째 판: 열기 폭발은 19_lune_kit)
+
+	-- 공명 폭발(2026-10-26 고침 — 사용자 "무니 3차 만들어봐"): 내 둘레를 직접 친다(10 — 맞으면 수정이 맺힌다) + 맺혀 있는 수정마다 터진다(6) — 수정은 깨지지 않는다
+	local m = hero("mooni", { mn_burst = 20, mn_reson = 10 })
+	local room, foe, cm, tickM = dry(m)
+	local p = Caster.profile("mn_burst", 0)
+	local function burstOnce(): number
+		local before = cm:actor(m).out
+		local n0 = #before.hits
+		cm:dryCast(m, "mn_burst", 0, tickM)
+		local out = cm:actor(m).out
+		local sum = 0
+		for i, e in out.hits do
+			if e.mob == foe.id and (out ~= before or i > n0) then -- (이번에 쓴 것만)
+				sum += e.dmg
+			end
+		end
+		return sum
+	end
+	local design = Hero.powerRaw(m) * CAST.mn_burst.rate * p.time * RULES.dmgScale * 1.5 -- (사냥기가 졸개에게 +50%)
+	near(burstOnce(), design, 0.12, "수정이 없어도 설계의 피해(100%) — 내 둘레를 직접 친다")
+	-- (2026-11-20: 땅의 수정이 없다 — 공명 폭발은 내 둘레를 직접 치는 것뿐)
+	eq(#room.crystals, 0, "땅의 수정이 없다")
+
+	-- 표식(리븐): 표식을 남기는 타만 남긴다 · 암살의 마무리는 표식을 태우고 그만큼 세다 · 연막 순보는 표식을 터뜨린다
+	local v = hero("riven", { rv_kill = 30, rv_step = 10, rv_mark = 10 })
+	local roomV, foeV, cv, tickV = dry(v)
+	cv:dryCast(v, "rv_kill", 0, tickV)
+	local hits = cv:actor(v).out.hits
+	eq(#hits, 7, "암살: 여섯 번 + 마무리")
+	expect(foeV.marks == nil or (foeV.marks[v.id] or 0) <= roomV.time, "마무리가 표식을 태웠다")
+	local marked = 0
+	for i = 1, 6 do
+		if hits[i].mark then
+			marked += 1
+		end
+	end
+	eq(marked, 3, "여섯 번 가운데 세 번이 표식을 남긴다")
+	-- 섬영(전에는 연막 순보): 표식이 있으면 터뜨린다(타가 하나 더)
+	roomV:mark(v, foeV, { hits = { { mob = foeV.id } } })
+	local before = #cv:actor(v).out.hits
+	v.x, v.dir = X, 1
+	cv:dryCast(v, "rv_step", 0, tickV)
+	drain(cv, tickV) -- (동작이 없는 기술 — 0.03초 뒤의 베기까지)
+	eq(#cv:actor(v).out.hits - before, 2, "베는 타 + 표식이 터지는 타")
+	expect(foeV.marks[v.id] == nil, "표식이 사라졌다")
+	roomV.time += 20
+	before = #cv:actor(v).out.hits
+	v.x, v.dir, foeV.x = X, 1, X + 14
+	cv:dryCast(v, "rv_step", 0, tickV)
+	drain(cv, tickV)
+	eq(#cv:actor(v).out.hits - before, 1, "표식이 없으면 베는 타만")
+
+	-- 사출기: 2~4차의 도끼질에도 메아리 도끼가 따라 나간다 — 1차와 같은 셈(2026-10-28 리마스터: 끝까지 모아 친 한 방에만)
+	local e = hero("axion", { ax_rend = 20, ax_echo = 10, ax_charge = 10 })
+	e.kit.on = true
+	local _, _, ce, tickE = dry(e)
+	local function echoesOf(lv: number): number
+		local before = #ce:actor(e).out.hits
+		ce:dryCast(e, "ax_rend", lv, tickE)
+		drain(ce, tickE)
+		local n, hits = 0, ce:actor(e).out.hits
+		for i = before + 1, #hits do
+			if hits[i].proc == "echo" then
+				n += 1
+			end
+		end
+		return n
+	end
+	eq(echoesOf(0), 0, "모으지 않은 쪼개기에는 없다")
+	eq(echoesOf(Kit.chargeLevels(e) - 1), 0, "덜 모은 쪼개기에도 없다")
+	eq(echoesOf(Kit.chargeLevels(e)), 1, "끝까지 모아 친 쪼개기에 하나(붙어 있는 적 하나)")
+	-- 열기: 2~4차의 주먹에도 오른다
+	local s = hero("salamander", { sl_blast = 20, sl_heat = 10 })
+	local _, _, cs, tickS = dry(s)
+	cs:dryCast(s, "sl_blast", 0, tickS)
+	drain(cs, tickS)
+	local hc = COMBAT.kit.salamander.core
+	near(s.kit.heat, hc.gain, 1e-6, "작열권 두 타 = 한 판: 열기 + gain 한 번(2026-11-04 사용자 \"게이지도 3타정도 치면 4번째 공격이 강화공격으로\" — 그 전: 타마다)")
+	expect(Kit.level(s, "core") > 0, "열기를 배웠다")
+end
+
+-- ---- 10) 누르고 있는 스킬: 오래 누를수록 타가 는다 ----
+do
+	local function hits(hold: number): number
+		local h = hero("riven", { rv_flurry = 20 })
+		local _, _, c, tick = dry(h)
+		c:dryCast(h, "rv_flurry", 0, tick, hold)
+		return #c:actor(h).out.hits
+	end
+	local short, long = hits(0), hits(2)
+	expect(short >= 2 and short <= 3, "난도질: 톡 누르면 두세 타 " .. short)
+	expect(long >= 15 and long <= 17, "난도질: 2초 누르면 1초에 8타쯤 " .. long)
+end
+
+-- (「때까지」 구간이 있는 스킬의 다시 쓰기 시간 검사 — 도약 강타가 2026-10-25 이동기 「돌격」이 되어 그런 구간이 있는 스킬이 없다. 셈은 caster.luau에 그대로 있다)
+
+-- ---- 달빛 낙하(무니 4차 — 2026-10-24 사용자 "스킬 이펙트만 순차적으로 떨어지는거고 데미지는 스킬 실행하는시점에 동시판정들어가야한다" → "쿨타임 12초고 전맵에 닿아야하는거야") ----
+--  쓰는 순간(첫 걸음) 맵의 모든 적(멀리 · 뒤 · 다른 층)이 맞고, 레이저가 차례로 떨어지는 동안에는 더 맞지 않는다
+do
+	local h = hero("mooni", { mn_fall = 10 })
+	local room, first, c, tick = dry(h)
+	room.mobs = {}
+	local SPOT = { { 14, 0 }, { 60, 0 }, { 110, 0 }, { 195, 0 }, { -30, 0 }, { 230, 0 }, { -60, 0 }, { 900, 0 }, { -700, 0 }, { 80, -96 }, { 2500, -200 } }
+	for i, d in SPOT do
+		local m = table.clone(first)
+		m.id, m.x, m.homeX, m.goal, m.y = i, X + d[1], X + d[1], X + d[1], Y + d[2]
+		room.mobs[i] = m
+	end
+	expect(c:begin(h, "mn_fall", 1, nil) == true, "달빛 낙하를 쓴다")
+	tick()
+	local a = c:actor(h)
+	local now = {}
+	for _, e in a.out.hits do
+		now[e.mob] = true
+	end
+	for i, d in SPOT do
+		expect(now[i] == true, ("쓰는 순간 맞는다 — 내 앞 %d도트 · 높이 %d의 적"):format(d[1], d[2]))
+	end
+	local n0 = #a.out.hits
+	for _ = 1, 150 do
+		tick()
+	end
+	drain(c, tick)
+	eq(#a.out.hits, n0, "레이저가 떨어지는 동안에는 더 맞지 않는다(판정은 쓰는 순간 한 번)")
+	eq(COMBAT.cast.mn_fall.cd, 12, "다시 쓰기 12초")
+end
+
+-- ---- 수정 산맥을 20까지 찍어 둔 캐릭터(2026-10-24 마스터 20 → 10): 불러오면 10이 되고 넘친 10포인트는 4차 포인트로 돌아온다(다른 스킬은 그대로) ----
+do
+	local fresh = Hero.new(1, "mooni")
+	fresh.level, fresh.job = 150, 4
+	Hero.recalc(fresh)
+	local earned = Hero.spLeft(fresh, 4) -- Lv.150이 4차에서 받는 포인트
+	local arc = math.min(30, earned - 20 - 10) -- 수정 산맥 20 + 만월 베기 arc가 받은 포인트 안 · 달빛 낙하 10을 찍을 자리를 남긴다
+	local function saved(rangeLv: number)
+		local h = Hero.new(1, "mooni")
+		h.level, h.job = 150, 4
+		Hero.recalc(h)
+		local data = Hero.pack(h)
+		data.skills.mn_range, data.skills.mn_arc = rangeLv, arc
+		return Hero.unpack(1, data)
+	end
+	expect(arc >= 1, ("Lv.150의 4차 포인트 %d — 만월 베기 %d"):format(earned, arc))
+	local old, now = saved(20), saved(10)
+	eq(old.skills.mn_range, 10, "수정 산맥 20 → 불러오면 10(새 마스터)")
+	eq(old.skills.mn_arc, arc, "다른 스킬은 그대로(만월 베기)")
+	eq(Hero.spLeft(old, 4), Hero.spLeft(now, 4), ("넘친 10포인트가 4차 포인트로 남는다(%d)"):format(Hero.spLeft(old, 4)))
+	eq(Hero.spLeft(old, 4), earned - 10 - (arc - 1), "남은 4차 포인트 = 받은 것 − 수정 산맥 10 − 만월 베기(처음부터 받은 1레벨은 빼고)")
+	expect(Hero.spLeft(old, 4) >= 10, "달빛 낙하를 마스터(10)할 포인트가 있다")
+	eq(Caster.scale(old.skills.mn_range, CAST.mn_range.max), 1, "수정 산맥 10 = 새 마스터라 세기는 전과 같은 100%")
+end
+
+-- ---- 리븐(2026-10-24 사용자 "연쇄순보는 쿨타임 5초 이동기로 재설계 … 그림자분신 … 마스터레벨을 10 … 사냥기는 새로 설계해서 넣어 … 월식 … 10 … 큰 창이 휘둘러지고 화면이 잘리는듯한 모션 … 광역기 12초짜리 전맵") ----
+do
+	local tiers = CLASSES.classes.riven.tiers
+	local function maxOf(id: string): number?
+		for _, t in tiers do
+			for _, sk in t.skills do
+				if sk.id == id then
+					return sk.max
+				end
+			end
+		end
+		return nil
+	end
+	eq(maxOf("rv_clone"), 10, "그림자 분신 마스터 10")
+	eq(maxOf("rv_eclipse"), 10, "월식 마스터 10")
+	eq(maxOf("rv_chain"), 5, "연쇄 순보 마스터 5")
+	eq(maxOf("rv_lance"), 20, "그림자 창(새 3차 사냥기) 마스터 20")
+	eq(maxOf("rv_cleave"), 10, "천지 가르기 마스터 10")
+	eq(CAST.rv_chain.type, "move", "연쇄 순보 = 이동기")
+	eq(CAST.rv_chain.cd, 5, "연쇄 순보 다시 쓰기 5초")
+	eq(CAST.rv_cleave.cd, 12, "천지 가르기 다시 쓰기 12초")
+	-- 연쇄 순보: 피해 없이 앞으로 세 번 순간이동 — 레벨 1에서 모두 120 · 마스터에서 180도트
+	for _, case in { { 1, 60 }, { 5, 90 } } do -- (120 · 180 → 60 · 90 — 2026-10-25 사용자 "전체적으로 이동기 너무 길어")
+		local h = hero("riven", { rv_chain = case[1] })
+		local room, foe, c, tick = dry(h)
+		foe.x = X + 3000
+		local x0 = h.x
+		c:dryCast(h, "rv_chain", 0, tick)
+		drain(c, tick)
+		near(h.x - x0, case[2], 1, ("연쇄 순보 Lv.%d: 앞으로 %d도트"):format(case[1], case[2]))
+		eq(#c:actor(h).out.hits, 0, "연쇄 순보는 피해가 없다")
+	end
+	-- 섬광 연참(2026-10-30 리븐 리마스터 — 전에는 그림자 창): 앞 150도트 안 · 같은 층의 적 다섯까지 사이를 순간이동하며 벤다(표식이 있는 적부터) · 끝난 자리에 선다
+	do
+		local h = hero("riven", { rv_lance = 20, rv_mark = 10 })
+		local room, first, c, tick = dry(h)
+		room.mobs = {}
+		for i, d in { { 30, 0 }, { 120, 0 }, { 180, 0 }, { 100, -80 }, { -40, 0 }, { 60, 0 }, { 90, 0 }, { 140, 0 } } do
+			local m = table.clone(first)
+			m.id, m.x, m.homeX, m.goal, m.y = i, X + d[1], X + d[1], X + d[1], Y + d[2]
+			room.mobs[i] = m
+		end
+		room:mark(h, room.mobs[8], { hits = {} }) -- 표식이 있는 적(앞 140)이 먼저
+		c:dryCast(h, "rv_lance", 0, tick)
+		drain(c, tick)
+		local hit, order = {}, {}
+		for _, e in c:actor(h).out.hits do
+			if not hit[e.mob] then
+				table.insert(order, e.mob)
+			end
+			hit[e.mob] = true
+		end
+		local n = 0
+		for _ in hit do
+			n += 1
+		end
+		eq(n, 5, "섬광 연참: 다섯 마리까지")
+		eq(order[1], 8, "섬광 연참: 표식이 있는 적부터")
+		expect(hit[1] and hit[6] and hit[7] and hit[2], "섬광 연참: 그다음 가까운 차례(앞 30 · 60 · 90 · 120)")
+		expect(not hit[3], "섬광 연참: 다섯이 넘으면 먼 것(앞 180)은 안 맞는다")
+		expect(not hit[4], "섬광 연참: 다른 층(80도트 위)은 안 맞는다")
+		expect(not hit[5], "섬광 연참: 뒤의 적은 안 맞는다")
+		expect(math.abs(h.x - room.mobs[2].x) <= 30, ("섬광 연참: 마지막 적 곁에 선다(나 %.0f · 적 %.0f)"):format(h.x, room.mobs[2].x))
+	end
+	-- 월영 비수(2026-10-30 — 전에는 연막탄): 처음 = 꽂기(다시 쓰기를 지운다 · 피해 없음) → 다시 = 비수 자리로 순간이동하며 길의 적을 벤다 · 다시 쓰기 그대로
+	do
+		local h = hero("riven", { rv_smoke = 10, rv_mark = 10 })
+		local room, first, c, tick = dry(h)
+		room.mobs = {}
+		local m = table.clone(first)
+		m.id, m.x, m.homeX, m.goal, m.y = 1, X + 60, X + 60, X + 60, Y
+		room.mobs[1] = m
+		local x0 = h.x
+		h.cds.rv_smoke = room.time + 10
+		c:dryCast(h, "rv_smoke", 0, tick)
+		for _ = 1, 30 do -- (drain은 쓰지 않는다 — 꽂힌 비수(날아가는 것과 같은 꼴 · 10초)가 사라질 때까지 돌린다)
+			tick()
+		end
+		eq(h.cds.rv_smoke, nil, "월영 비수: 꽂은 동안은 다시 쓰기가 돌지 않는다")
+		eq(#c:actor(h).out.hits, 0, "월영 비수: 꽂기는 피해가 없다")
+		h.x = X + 120 -- 적을 건너 앞으로 갔다
+		c:actor(h).out = { hits = {}, kills = {} }
+		h.cds.rv_smoke = room.time + 10
+		c:dryCast(h, "rv_smoke", 0, tick)
+		drain(c, tick)
+		near(h.x, x0, 1, "월영 비수: 다시 누르면 비수 자리로 돌아온다")
+		local cut = false
+		for _, e in c:actor(h).out.hits do
+			if e.mob == 1 then
+				cut = true
+			end
+		end
+		expect(cut, "월영 비수: 돌아오는 길의 적을 벤다")
+		expect(h.cds.rv_smoke ~= nil, "월영 비수: 돌아온 뒤부터 다시 쓰기가 돈다")
+	end
+	-- 천지 가르기: 가르는 순간 맵의 모든 적(멀리 · 뒤 · 다른 층)이 한꺼번에
+	do
+		local h = hero("riven", { rv_cleave = 10 })
+		local room, first, c, tick = dry(h)
+		room.mobs = {}
+		local SPOT = { { 14, 0 }, { 300, 0 }, { -500, 0 }, { 60, -120 }, { 2500, -200 } }
+		for i, d in SPOT do
+			local m = table.clone(first)
+			m.id, m.x, m.homeX, m.goal, m.y = i, X + d[1], X + d[1], X + d[1], Y + d[2]
+			room.mobs[i] = m
+		end
+		c:dryCast(h, "rv_cleave", 0, tick)
+		drain(c, tick)
+		local hit, n = {}, 0
+		for _, e in c:actor(h).out.hits do
+			if not hit[e.mob] then
+				n += 1
+			end
+			hit[e.mob] = true
+		end
+		eq(n, #SPOT, "천지 가르기: 맵의 모든 적이 맞는다")
+		near(h.x, X, 1, "천지 가르기: 좌우로 내달린 뒤 처음 자리로 돌아온다(2026-10-24 다시 만듦)")
+	end
+end
+
+-- ---- 4차 광역기 셋(2026-10-25 사용자 "무니, 리븐 광역기 만든것처럼 엑시온, 리퍼, 살라맨더 4차 스킬포인트 조정해서 그 빈포인트로 투자하는 완전 멋진 광역기만들자") ----
+--  큰 기술(달빛 기둥 · 사신 강림 · 화염 질주) 마스터 20 → 10 · 새 광역기 마스터 10 · 다시 쓰기 12초 · 쓰는 순간 맵의 모든 적(멀리 · 뒤 · 다른 층)이 한 번씩
+for _, case in { { "axion", "ax_crack", "ax_pillars", "월광 균열" }, { "reaper", "rp_parade", "rp_advent", "백귀야행" }, { "salamander", "sl_wyrm", "sl_dragon", "파공권" } } do -- (화룡 승천 → 파공권: 2026-11-30)
+	local cls, id, low, name = case[1], case[2], case[3], case[4]
+	local function maxOf(sid: string): number?
+		for _, t in CLASSES.classes[cls].tiers do
+			for _, sk in t.skills do
+				if sk.id == sid then
+					return sk.max
+				end
+			end
+		end
+		return nil
+	end
+	eq(maxOf(low), 10, name .. ": 줄인 큰 기술 " .. low .. " 마스터 10")
+	eq(maxOf(id), 10, name .. " 마스터 10")
+	eq(CAST[id].cd, 12, name .. " 다시 쓰기 12초")
+	local h = hero(cls, { [id] = 10 })
+	local room, first, c, tick = dry(h)
+	room.mobs = {}
+	local SPOT = { { 14, 0 }, { 300, 0 }, { -500, 0 }, { 60, -120 }, { 2500, -200 } }
+	for i, d in SPOT do
+		local m = table.clone(first)
+		m.id, m.x, m.homeX, m.goal, m.y = i, X + d[1], X + d[1], X + d[1], Y + d[2]
+		room.mobs[i] = m
+	end
+	c:dryCast(h, id, 0, tick)
+	drain(c, tick)
+	local hit, n, lines = {}, 0, 0
+	for _, e in c:actor(h).out.hits do
+		if not hit[e.mob] then
+			n += 1
+		end
+		hit[e.mob] = true
+		lines += 1
+	end
+	eq(n, #SPOT, name .. ": 맵의 모든 적이 맞는다(멀리 · 뒤 · 다른 층)")
+end
+
+-- ---- 살라맨더 리마스터 1단계(2026-11-30 사용자 "이제 게임에옮기자" — 공방 kits/salamander.js의 새 모습을 옮김) ----
+--  화산권 = 불주먹 아홉(0.095초마다 · 몫 1씩) + 내리꽂기(1.16초 · 몫 13) — 그 전: 솟는 주먹 8 + 0.3초 뒤 터짐 14(합 22는 같다)
+--  파공권(그 전 화룡 승천) = 주먹 자국이 박히는 때(주먹 4째 장 + 0.1초)에 맵의 모든 적이 한꺼번에 — 그 전: 4째 장에 바로
+--  염왕권 = 누를 때마다 주먹 하나씩 세 번(셋째는 용이 무는 때 0.23초 뒤)
+do
+	local function run(id: string, at: number)
+		local h = hero("salamander", { [id] = 10 })
+		local room, _, c, tick = dry(h, at)
+		local t0, times = room.time, {}
+		local function tick2()
+			tick()
+			while #times < #c:actor(h).out.hits do
+				table.insert(times, room.time - t0)
+			end
+		end
+		c:dryCast(h, id, 0, tick2)
+		local guard = 0
+		while (#c.timers > 0 or #c.shots > 0) and guard < 20 do
+			tick2()
+			guard += SUB
+		end
+		return times, c:actor(h).out.hits
+	end
+	do
+		local times, hits = run("sl_dragon", 70)
+		local early = 0
+		for _, t in times do
+			early += if t < 1.1 then 1 else 0
+		end
+		eq(early, 9, "화산권: 내리꽂기 전까지 불주먹 아홉 타")
+		near(times[1] or 0, 0.2, 0.03, "화산권: 첫 주먹 0.2초(0.15 + 날아오는 0.05)")
+		near((times[9] or 0) - (times[1] or 0), 8 * 0.095, 0.03, "화산권: 주먹 아홉이 0.095초마다")
+		near(times[10] or 0, 1.16, 0.03, "화산권: 내리꽂기 1.16초")
+		expect(#times > 11, "화산권: 터진 자리가 불탄다(내리꽂은 때부터 0.5초마다) " .. #times)
+		local small, last = nil, hits[10]
+		for i = 1, 9 do
+			if hits[i] and not hits[i].crit then
+				small = hits[i]
+				break
+			end
+		end
+		if small and last and not last.crit then -- (크리티컬이 아닌 타끼리 — 피해의 흩어짐만큼 넉넉히)
+			near(last.dmg / small.dmg, 13, 0.25, "화산권: 내리꽂기의 몫 13 = 주먹 하나(1)의 열세 배")
+		end
+	end
+	do
+		local times, hits = run("sl_wyrm", 300)
+		eq(#hits, 1, "파공권: 멀리 있는 적(300도트)도 한 번 맞는다")
+		near(times[1] or 0, 4 / 16 + 0.1, 0.04, "파공권: 주먹 자국이 박히는 때(4째 장 0.25초 + 0.1초)에 맞는다 — 그 전: 4째 장에 바로")
+	end
+	do
+		local _, hits = run("sl_king", 14)
+		eq(#hits, 3, "염왕권: 주먹 셋 = 세 타(셋째에 날아가던 빈 주먹은 없다)")
+	end
+end
+
+-- ---- 리퍼 3차(2026-10-25 사용자 "리퍼도 망령돌진 일반 이동기로 변경하고 사냥기 추가하자 리븐작업한것처럼") ----
+--  망령 돌진 = 이동기(마스터 5 · 다시 쓰기 5초 · 피해 없음 · 레벨 1 120 → 마스터 180도트) · 새 사냥기 망자의 손(마스터 20 · 앞 130도트 · 제 층만) · 망령 소환 15 → 10
+do
+	local function maxOf(id: string): number?
+		for _, t in CLASSES.classes.reaper.tiers do
+			for _, sk in t.skills do
+				if sk.id == id then
+					return sk.max
+				end
+			end
+		end
+		return nil
+	end
+	eq(maxOf("rp_drag"), 5, "망령 돌진 마스터 5")
+	eq(maxOf("rp_hands"), 20, "망자의 손(새 3차 사냥기) 마스터 20")
+	eq(maxOf("rp_ghost"), 10, "망령 소환 마스터 10")
+	eq(CAST.rp_drag.type, "move", "망령 돌진 = 이동기")
+	eq(CAST.rp_drag.cd, 5, "망령 돌진 다시 쓰기 5초")
+	for _, case in { { 1, 60 }, { 5, 90 } } do -- (120 · 180 → 60 · 90 — 2026-10-25 사용자 "전체적으로 이동기 너무 길어")
+		local h = hero("reaper", { rp_drag = case[1] })
+		local room, foe, c, tick = dry(h)
+		foe.x = X + 3000
+		local x0 = h.x
+		c:dryCast(h, "rp_drag", 0, tick)
+		drain(c, tick)
+		near(h.x - x0, case[2], 1, ("망령 돌진 Lv.%d: 앞으로 %d도트"):format(case[1], case[2]))
+		eq(#c:actor(h).out.hits, 0, "망령 돌진은 피해가 없다")
+	end
+	-- 그림자 흡혈(2026-11-03 사용자 "던져서 붙잡고끌러온다는 개념이 강한구조야" — 사슬낫): 한 번 친다 — 양옆 196도트 · 위 64도트까지 · 12마리까지(다른 기술은 한 타에 8마리) ·
+	--  맞은 적은 리퍼 곁으로 끌려온다. 앞 · 뒤 240 · 위 90은 안 맞는다
+	local h = hero("reaper", { rp_hands = 20 })
+	local room, first, c, tick = dry(h)
+	room.mobs = {}
+	for i, d in { { 30, 0 }, { 120, 0 }, { 185, 0 }, { 240, 0 }, { -150, 0 }, { 70, -48 }, { 70, -90 }, { -240, 0 } } do
+		local m = table.clone(first)
+		m.id, m.x, m.homeX, m.goal, m.y = i, X + d[1], X + d[1], X + d[1], Y + d[2]
+		m.a, m.b = X - 400, X + 400
+		room.mobs[i] = m
+	end
+	c:dryCast(h, "rp_hands", 0, tick)
+	drain(c, tick)
+	local hit = {}
+	for _, e in c:actor(h).out.hits do
+		hit[e.mob] = true
+	end
+	expect(hit[1] and hit[2] and hit[3], "그림자 흡혈: 앞 30 · 120 · 185도트의 적")
+	expect(hit[5], "그림자 흡혈: 뒤 150도트의 적도 맞는다(양옆으로 펼쳐진다)")
+	expect(hit[6], "그림자 흡혈: 위 48도트의 적도 맞는다")
+	expect(not hit[4] and not hit[8], "그림자 흡혈: 앞 · 뒤 240도트의 적은 안 맞는다")
+	expect(not hit[7], "그림자 흡혈: 위 90도트의 적은 안 맞는다")
+	expect(math.abs(room.mobs[3].x - X) <= 20, ("그림자 흡혈: 앞 185도트의 적이 리퍼 곁으로 끌려왔다(%.0f)"):format(room.mobs[3].x - X))
+	expect(math.abs(room.mobs[5].x - X) <= 20, ("그림자 흡혈: 뒤 150도트의 적도 리퍼 곁으로 끌려왔다(%.0f)"):format(room.mobs[5].x - X))
+	local n = 0
+	for _, e in c:actor(h).out.hits do
+		if e.mob == 1 then
 			n += 1
 		end
 	end
-	eq(n, 1, "또 눌러도 칸에 하나만")
-end
--- ---- 「모든 계정」은 모든 계정을 쪽마다(2026-11-13 사용자 "관리 탭에서 모든계정 누르면 왜 모든계정이 안나오고 11명만나와?") ----
---  전에는 종합 30 넘는 계정만 순위판에 적고(record.board.min) 50줄만 읽었다 — 이제 모든 계정을 적고(min 0) · 쪽마다 12줄
-do
-	local MD = req("ReplicatedStorage/shared/lune/data/macro.generated")
-	eq(MD.record.board.min, 0, "모든 계정을 적는다(종합 0점도)")
-	rankDisk.macro = {}
-	for i = 1, 30 do
-		rankDisk.macro[tostring(900000 + i)] = i % 7 -- (0점인 계정도 있다)
-		rankInfo["macro_" .. (900000 + i)] = { name = "계정" .. i, at = 1 }
+	eq(n, 1, "그림자 흡혈: 한 번 친다(단타)")
+	-- 12마리까지(한 타에 8마리라는 보통의 제한보다 많다): 맞는 곳 안에 열넷을 세우면 가까운 열둘이 맞는다
+	room.mobs = {}
+	for i = 1, 14 do
+		local m = table.clone(first)
+		local d = 10 + i * 13
+		m.id, m.x, m.homeX, m.goal, m.y = i, X + d, X + d, X + d, Y
+		room.mobs[i] = m
 	end
-	local r1 = handlers.Admin(pAdmin, "macroTop", 1)
-	expect(r1 and r1.ok, "모든 계정 1쪽")
-	eq(r1.total, 30, "30명 모두(0점도)")
-	eq(r1.pages, 3, "12명씩 3쪽")
-	eq(#r1.top, 12, "1쪽에 12줄")
-	expect(r1.top[1].score >= r1.top[12].score, "높은 차례")
-	local r3 = handlers.Admin(pAdmin, "macroTop", 3)
-	eq(#r3.top, 6, "3쪽에 6줄")
-	eq(r3.top[1].i, 25, "3쪽의 첫 줄은 25번째")
-	expect(string.find(r3.top[6].name, "계정", 1, true) ~= nil, "줄마다 이름")
-	local zero = 0
-	for _, r in r3.top do
-		if r.score == 0 then
-			zero += 1
+	c:actor(h).out = { hits = {}, kills = {} }
+	c:dryCast(h, "rp_hands", 0, tick)
+	drain(c, tick)
+	local seen = {}
+	for _, e in c:actor(h).out.hits do
+		seen[e.mob] = true
+	end
+	local got = 0
+	for _ in seen do
+		got += 1
+	end
+	eq(got, 12, "그림자 흡혈: 12마리까지 맞는다")
+end
+
+-- ---- 살라맨더 · 액시온(2026-10-25 사용자 "샐래맨더도 불꽃돌진 일반이동기로 쿨타임달고 보스기 추가 · 불덩이 던지기 선딜 줄이고 · 4차 화염해일 점프해서 쓸수있게 ·
+--      액시온도 도약강타 일반 이동기로 바꾸고 앞으로 돌진하는스킬로 바꾸고 쿨타임달고 보스기 새로 만들어 · 몰아치기는 범위늘리고 키다운하는동안 점프 대쉬 할수있게해 이속도 원래이속으로") ----
+do
+	local function maxOf(cls: string, id: string): number?
+		for _, t in CLASSES.classes[cls].tiers do
+			for _, sk in t.skills do
+				if sk.id == id then
+					return sk.max
+				end
+			end
+		end
+		return nil
+	end
+	for _, c in { { "salamander", "sl_rush", 5 }, { "salamander", "sl_blast", 20 }, { "salamander", "sl_tough", 5 }, { "axion", "ax_leap", 5 }, { "axion", "ax_wheel", 20 }, { "axion", "ax_pulse", 10 } } do
+		eq(maxOf(c[1], c[2]), c[3], ("%s 마스터 %d"):format(c[2], c[3]))
+	end
+	for _, id in { "sl_rush", "ax_leap" } do
+		eq(CAST[id].type, "move", id .. " = 이동기")
+		eq(CAST[id].cd, 5, id .. " 다시 쓰기 5초")
+		for _, case in { { 1, 60 }, { 5, 90 } } do -- (120 · 180 → 60 · 90 — 2026-10-25 사용자 "전체적으로 이동기 너무 길어")
+			local h = hero(if id == "sl_rush" then "salamander" else "axion", { [id] = case[1] })
+			local room, foe, c, tick = dry(h)
+			foe.x = X + 3000
+			local x0 = h.x
+			c:dryCast(h, id, 0, tick)
+			drain(c, tick)
+			near(h.x - x0, case[2], 1, ("%s Lv.%d: 앞으로 %d도트"):format(id, case[1], case[2]))
+			eq(#c:actor(h).out.hits, 0, id .. "는 피해가 없다")
 		end
 	end
-	expect(zero > 0, "0점인 계정도 나온다")
-	rankDisk.macro = {}
+	-- 새 보스기: 붙어 있는 적에게 작열권 두 번 · 천근 내려치기 한 방(2026-10-28 액시온 리마스터 — 예전 회전 내려치기 세 번)
+	for _, case in { { "salamander", "sl_blast", 2 }, { "axion", "ax_wheel", 1 } } do
+		local h = hero(case[1], { [case[2]] = 20 })
+		local _, _, c, tick = dry(h)
+		c:dryCast(h, case[2], 0, tick)
+		drain(c, tick)
+		local n = 0
+		for _, e in c:actor(h).out.hits do
+			if not e.proc then
+				n += 1
+			end
+		end
+		expect(n >= case[3], ("%s: 붙어 있는 적이 %d번 넘게 맞는다(%d — 타수 나누기 포함)"):format(case[2], case[3], n))
+	end
+	-- 화염 해일: 공중(땅 40도트 위)에서 쓰면 그 높이에서 나간다(2026-10-25 사용자 "점프한 위치에서 해일이 나가야지") — 그 높이의 적이 맞는다 · 쓰는 동안 떠 있다.
+	--  2026-11-04 2차 사냥기로 옮기며 다른 직업의 2차 사냥기에 맞췄다(사용자 "2차 사냥기 화염해일의 범위가 너무 넓잖아 … 평균 2차 사냥기 밸류에 맞춰야지"): 양쪽 90점씩 · 위 30 · 아래 10 —
+	--   60 · 80도트 옆(같은 높이)은 맞고, 140도트 옆 · 40 아래 땅 · 40 위는 맞지 않는다
+	do
+		local h = hero("salamander", { sl_tide = 20 }) -- (2026-11-04 2차 사냥기 — 마스터 20)
+		local room, first, c, tick = dry(h)
+		h.y = Y - 40
+		room.mobs = {}
+		for i, d in { { 60, -40 }, { 80, -40 }, { 60, 0 }, { 140, -40 }, { 60, -80 } } do
+			local m = table.clone(first)
+			m.id, m.x, m.homeX, m.goal, m.y = i, X + d[1], X + d[1], X + d[1], Y + d[2]
+			room.mobs[i] = m
+		end
+		c:dryCast(h, "sl_tide", 0, tick)
+		drain(c, tick)
+		local hit = {}
+		for _, e in c:actor(h).out.hits do
+			hit[e.mob] = true
+		end
+		expect(hit[1] and hit[2], "화염 해일: 공중에서 쓰면 그 높이(40도트 위)의 적이 맞는다")
+		expect(not hit[3] and not hit[4] and not hit[5], "화염 해일: 40 아래 땅(그 높이에서 나간다) · 140도트 옆 · 40 위의 적은 맞지 않는다")
+		expect(Kitset.skill("sl_tide").segs[1].float == true, "쓰는 동안 그 자리에 떠 있다(float)")
+		-- 선딜(2026-10-27 사용자 "샐래맨더 4차 화염해일 선딜 좀 줄이자"): 해일이 나가는 장(7)까지 0.39초 → 0.2초 아래
+		local s1 = Kitset.skill("sl_tide").segs[1]
+		local pre = (7 - (s1.from or 0)) / s1.fps
+		expect(pre <= 0.25, ("화염 해일: 선딜 %.2f초(0.25초 아래 — 처음 0.39초)"):format(pre))
+		-- 후딜(2026-10-27 사용자 "4차 사냥기도 마찬가지"): 해일이 나간 장(7)부터 끝까지 0.3초 안
+		local tsegs = Kitset.skill("sl_tide").segs
+		local post = (tsegs[1].to - 7) / tsegs[1].fps
+		for i = 2, #tsegs do
+			post += (tsegs[i].to - tsegs[i].from + 1) / tsegs[i].fps
+		end
+		expect(post <= 0.42, ("화염 해일: 후딜 %.2f초(0.42초 안)"):format(post))
+		-- 한 번 쓰는 시간(2026-10-28 사용자 "공속이 너무 빨라졌어 원래 이전보다는 빨라야하는게 맞는데 지금은 너무빨라"): 처음 1.0초보다 빠르고 · 0.45초보다는 느리게
+		local total = 0
+		for _, sg in tsegs do
+			total += (sg.to - (sg.from or 0) + 1) / sg.fps
+		end
+		expect(total > 0.55 and total < 0.8, ("화염 해일: 한 번 %.2f초(0.55 ~ 0.8초 — 처음 1.0초 · 너무 빨랐던 0.45초 사이)"):format(total))
+	end
+	-- 불덩이 던지기(2026-10-27 사용자 "곡사로 던지는게아니라 메이플스토리에 플레임 위자드처럼 직사로 던지고 던지고 던지고 받고받고받고 …"): 셋이 손 높이로 곧게 나갔다가 손으로 돌아온다.
+	--  2026-11-04 1차 사냥기로 옮겼다(사용자 "1차 사냥기를 불덩이 던지기") — 1차의 판정은 상자(COMBAT.skills · 서버 world.luau): 불덩이마다 한 번(셋) · 앞 148까지 · 위 20까지(땅에서 40 위의 적은 맞지 않는다) · 200 너머는 닿지 않는다
+	do
+		local def = COMBAT.skills.sl_meteor
+		expect(def ~= nil and def.job == 1 and def.type == "mob" and COMBAT.cast.sl_meteor == nil, "불덩이 던지기 = 1차 사냥기(쓰는 스킬이 아니다)")
+		eq(#def.hits, 3, "불덩이 던지기: 불덩이마다 한 번(셋)")
+		for _, hit in def.hits do
+			expect(hit.box[2] >= 120 and hit.box[2] < 200 and hit.box[3] < 40, "불덩이 던지기: 앞 120 · 140쯤까지 · 200은 닿지 않고 · 40 위는 닿지 않는다")
+		end
+		expect(def.hits[3].mul > def.hits[1].mul, "셋째(마무리)가 조금 세다")
+		-- 후딜(2026-10-27 사용자 "3차 불덩이 날릴때 날리고 후 경직이 너무심해"): 셋째를 던진 뒤 0.2초 안에 풀린다(불덩이는 그 뒤에 돌아와 잡힌다)
+		local segs = Kitset.skill("sl_meteor").segs
+		local after = 0
+		for i, sg in segs do
+			if i == 3 then
+				after += (sg.to - 12 + 1) / sg.fps -- 셋째의 던지는 장(12)부터
+			elseif i > 3 then
+				after += (sg.to - sg.from + 1) / sg.fps
+			end
+		end
+		expect(after <= 0.2, ("불덩이 던지기: 셋째를 던진 뒤 %.2f초에 풀린다(0.2초 안)"):format(after))
+		expect(def.time <= 0.65, ("불덩이 던지기: 한 번 %.2f초(던지기 셋 + 짧게 거두기)"):format(def.time))
+		-- 화염 광선(2026-11-04 4차 사냥기 — 쓰는 스킬): 화면 끝까지(앞 300도트의 적도 맞는다)
+		expect(COMBAT.cast.sl_beam ~= nil and COMBAT.cast.sl_beam.job == 4 and COMBAT.skills.sl_beam == nil, "화염 광선 = 4차 사냥기(쓰는 스킬)")
+		local hb = hero("salamander", { sl_beam = 30 })
+		local roomB, firstB, cb, tickB = dry(hb)
+		roomB.mobs = {}
+		for i, d in { { 60, 0 }, { 300, 0 }, { 420, 0 }, { 150, 26 }, { 150, 56 } } do
+			local m = table.clone(firstB)
+			m.id, m.x, m.homeX, m.goal, m.y = i, X + d[1], X + d[1], X + d[1], Y + d[2]
+			roomB.mobs[i] = m
+		end
+		cb:dryCast(hb, "sl_beam", 0, tickB)
+		drain(cb, tickB)
+		local hitB = {}
+		for _, e in cb:actor(hb).out.hits do
+			hitB[e.mob] = true
+		end
+		expect(hitB[1] and hitB[2] and not hitB[3], "화염 광선: 앞 60 · 300도트의 적이 맞고 420도트는 닿지 않는다(364까지)")
+		expect(hitB[4] and not hitB[5], "화염 광선: 발밑 26 아래의 적도 맞고(아래로 34까지 — 2026-11-04 사용자 \"하단판정이 더 후하게\") 56 아래는 맞지 않는다")
+	end
+	-- 몰아치기: 범위 ±56(전에는 ±40) — 앞 50도트의 적도 맞는다
+	do
+		local h = hero("axion", { ax_whirl = 20 })
+		local room, first, c, tick = dry(h, 50)
+		c:dryCast(h, "ax_whirl", 0, tick, 0.6)
+		drain(c, tick)
+		expect(#c:actor(h).out.hits > 0, "몰아치기: 앞 50도트의 적이 맞는다")
+	end
+end
+
+
+do -- 살라맨더의 가득 찬 열기 — 불꽃 갓(2026-11-04 사용자 "좀더 멋지고 간략하게 수정하고 캐쉬 무기의 색깔에 영향받게해줘"): 머리 자리를 따라 · 캐시 무기의 색 · 왼쪽을 보면 뒤집힌다 · 쓰러짐 · 탈것 위에서는 없다
+	local SALA = req("ReplicatedStorage/shared/lune/kits/salamander")
+	local HEADS = req("ReplicatedStorage/shared/lune/data/salaHeads.generated")
+	local function crest(o)
+		local rects, cur = {}, nil
+		local ctx = {}
+		function ctx:style(c)
+			cur = c
+		end
+		function ctx:rect(x, y, w, hh)
+			table.insert(rects, { x = x, y = y, w = w, c = cur })
+		end
+		local g = { s = { fullOn = o.full ~= false }, pose = o.pose or { clip = "idle", f = 0 }, wskin = o.wskin, riding = o.riding or false, hero = { scale = 1 }, x = 100, y = 100, dir = o.dir or 1, clock = 0, tone = {}, has = function()
+			return false
+		end }
+		SALA.drawBack(ctx, g)
+		return rects
+	end
+	local right, left = crest({}), crest({ dir = -1 })
+	expect(#right > 40, "불꽃 갓: 가득 차면 머리 위에 그린다 " .. #right)
+	local top, minX = math.huge, math.huge
+	for _, r in right do
+		top, minX = math.min(top, r.y), math.min(minX, r.x)
+	end
+	local hx, hy = HEADS.idle[1][1], HEADS.idle[1][2]
+	-- (2026-11-30 리마스터: 이 직업은 0.9배로 그린다 — kits/salamander.luau의 SIZE · 불꽃 갓의 자리도 발밑에서 0.9배)
+	local function sz(v: number): number
+		return math.floor(v * SALA.size + 0.5)
+	end
+	eq(SALA.size, 0.9, "살라맨더: 그리는 크기 0.9(2026-11-30)")
+	eq(top, 100 + sz(hy - 9), "불꽃 갓: 가면 위 9점에서 솟는다(대기 첫 장 — 0.9배)")
+	eq(minX, 100 + sz(hx - 2), "불꽃 갓: 가면 왼쪽 2점 뒤부터(0.9배)")
+	local mirror = {}
+	for _, r in left do
+		mirror[(2 * 100 - r.x - 1) .. "," .. r.y .. "," .. r.c] = true
+	end
+	local same = 0
+	for _, r in right do
+		same += if mirror[r.x .. "," .. r.y .. "," .. r.c] then 1 else 0
+	end
+	eq(same, #right, "불꽃 갓: 왼쪽을 보면 발밑에서 뒤집힌다")
+	local PINK = { [0xc9281f] = true, [0xf2561d] = true, [0xffc23d] = true, [0xfff3a6] = true } -- (2026-11-30 분홍 → 불색 — 이름 PINK는 그대로)
+	local GOLD = { [0x6b4210] = true, [0xb8801e] = true, [0xf2c040] = true, [0xfff2a8] = true }
+	local okPink, okGold, gold = 0, 0, crest({ wskin = "wskin_gold" })
+	for _, r in right do
+		okPink += if PINK[r.c] then 1 else 0
+	end
+	for _, r in gold do
+		okGold += if GOLD[r.c] then 1 else 0
+	end
+	eq(okPink, #right, "불꽃 갓: 캐시 무기가 없으면 직업의 불색(2026-11-30 — 그 전 분홍)")
+	eq(SALA.tone, "fire", "살라맨더: 직업 색 = 불색(2026-11-30)")
+	eq(okGold, #gold, "불꽃 갓: 황금 무기를 장착하면 황금의 네 색")
+	local run = crest({ pose = { clip = "run", f = 2 } })
+	local runTop = math.huge
+	for _, r in run do
+		runTop = math.min(runTop, r.y)
+	end
+	eq(runTop, 100 + sz(HEADS.run[3][2] - 9), "불꽃 갓: 달리기의 장마다 머리를 따라간다(0.9배)")
+	eq(#crest({ pose = { clip = "death", f = 3 } }), 0, "불꽃 갓: 쓰러지는 동안은 없다")
+	eq(#crest({ riding = true }), 0, "불꽃 갓: 탈것 위에서는 없다")
+	eq(#crest({ full = false }), 0, "불꽃 갓: 가득 차지 않으면 없다")
+end
+
+do -- 살라맨더 리마스터의 그림(2026-11-30): 모든 기술 · 몸을 감는 불띠 · 연환 칸의 「그리는 길」을 가짜 화면으로 한 번씩 돌린다 — 화면 쪽은 진짜 게임에서만 돌아 여기서 오류를 미리 본다
+	--  (보통판 · 강화판 · 캐시 무기) 오류 없이 돌고 · 무엇이든 찍고 · 트는 그림(pfx_sl_*)이 모두 캐릭터 그림판에 있다
+	local SALA = req("ReplicatedStorage/shared/lune/kits/salamander")
+	local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
+	local function world(enh: boolean, heat: number, wskin: string?)
+		local out = { rects = 0, byColor = {}, plays = {}, alpha = {}, pics = {} }
+		local afters, adds, shots = {}, {}, {}
+		local cur = 0
+		local ctx = {}
+		function ctx:style(c)
+			cur = c
+		end
+		function ctx:alpha(_a) end
+		function ctx:rect(_x, _y, _w, _h)
+			out.rects += 1
+			out.byColor[cur] = (out.byColor[cur] or 0) + 1
+		end
+		out.ctx = ctx
+		local noop = function() end
+		local fx = setmetatable({ add = function(_life, fn, _o)
+			table.insert(adds, fn)
+		end }, { __index = function()
+			return noop
+		end })
+		local seed = 7
+		local mob = { x = 160, y = 100, h = 16, boss = true }
+		local g = setmetatable({
+			x = 100, y = 100, dir = 1, clock = 1.23, held = 1, ground = true, toggle = false, riding = false, wskin = wskin, fx = fx, authority = false,
+			tone = { d = 1, n = 2, l = 3, w = 4 },
+			s = { heat = heat, enh = enh, lastHit = 0, emberAt = 0, aura = 0, step = 0, fullOn = heat >= 100, enhAt = -9, links = 0 },
+			hero = { scale = 1, vx = 0 }, pose = { clip = "idle", f = 0 }, cam = { x = -92, y = -38 },
+			fwd = function(d)
+				return 100 + d
+			end,
+			rnd = function()
+				seed = (seed * 16807) % 2147483647
+				return seed / 2147483647
+			end,
+			sk = function()
+				return 10
+			end,
+			has = function()
+				return false
+			end,
+			after = function(_d, fn)
+				table.insert(afters, fn)
+			end,
+			play = function(who, clip, _x, _y, _dir, o)
+				out.plays[who] = clip
+				out.alpha[who] = o and o.alpha
+			end,
+			spriteOf = function(who)
+				table.insert(out.pics, who)
+			end,
+			shot = function(o)
+				table.insert(shots, o)
+				return o
+			end,
+			mobs = function()
+				return { mob }
+			end,
+		}, { __index = function()
+			return noop
+		end })
+		out.g = g
+		function out.flush()
+			local guard = 0
+			while (#afters > 0 or #adds > 0 or #shots > 0) and guard < 500 do
+				guard += 1
+				if #afters > 0 then
+					table.remove(afters, 1)()
+				elseif #adds > 0 then
+					local fn = table.remove(adds, 1)
+					for i = 0, 20 do
+						fn(ctx, math.min(0.999, i / 20))
+					end
+				else
+					local o = table.remove(shots, 1)
+					local p = table.clone(o)
+					p.t, p.life, p.k = 0.1, o.life or 1, 0.3
+					if type(o.update) == "function" then
+						o.update(p)
+					end
+					if type(o.draw) == "function" then
+						o.draw(ctx, p)
+					end
+					if o.every then
+						o.every[2](p)
+					end
+					if type(o.finish) == "function" then
+						o.finish(p)
+					end
+				end
+			end
+		end
+		return out
+	end
+	for _, case in { { false, 60 }, { true, 100, "wskin_gold" } } do
+		local w = world(case[1], case[2], case[3])
+		local label = if case[1] then "강화판" else "보통판"
+		local ok, err = pcall(function()
+			for _, sk in SALA.skills do
+				if string.sub(sk.id, 1, 3) == "sl_" then
+					if sk.cast then
+						sk.cast(w.g)
+					end
+					for _, s in sk.segs or {} do
+						if s.start then
+							s.start(w.g)
+						end
+						for _, fn in s.ev or {} do
+							fn(w.g)
+						end
+						if s.every then
+							s.every[2](w.g)
+						end
+					end
+					w.flush()
+				end
+			end
+			w.g.s.heat, w.g.s.links = case[2], 0
+			SALA.tick(w.g, 0.016) -- (단이 올랐다 — 불띠 끝의 불티 · 5단이면 포효)
+			eq(w.g.s.links, math.floor(case[2] / 20), "연환(" .. label .. "): 열기 " .. case[2] .. " = " .. math.floor(case[2] / 20) .. "단")
+			SALA.empower(w.g)
+			w.g.s.heat = case[2]
+			SALA.drawBack(w.ctx, w.g)
+			SALA.draw(w.ctx, w.g)
+			w.flush()
+		end)
+		expect(ok, "살라맨더 리마스터(" .. label .. "): 모든 기술의 그림이 오류 없이 돈다 " .. tostring(err))
+		expect(w.rects > 500, "살라맨더 리마스터(" .. label .. "): 그림을 찍는다 " .. w.rects)
+		local want = if case[1]
+			then { "pfx_sl_coilslam2", "pfx_sl_headburst2", "pfx_sl_claw2", "pfx_sl_firebarrage", "pfx_sl_fistprint", "pfx_sl_headroar", "pfx_sl_headbite" }
+			else { "pfx_sl_coilslam", "pfx_sl_headburst", "pfx_sl_claw", "pfx_sl_firebarrage", "pfx_sl_fistprint", "pfx_sl_headroar_s", "pfx_sl_headbite_m" }
+		for _, who in want do
+			expect(w.plays[who] ~= nil, "살라맨더 리마스터(" .. label .. "): 그림 " .. who .. "을 튼다")
+		end
+		for who, clip in w.plays do
+			expect(CHARS.chars[who] ~= nil and CHARS.chars[who].clips[clip] ~= nil, "살라맨더 리마스터: 트는 그림 " .. who .. "이 캐릭터 그림판에 있다")
+		end
+		eq(w.alpha[if case[1] then "pfx_sl_headroar" else "pfx_sl_headroar_s"], 0.85, "염왕권(" .. label .. "): 용 머리는 옅게(85%)")
+		if case[1] then -- 열기 100(5단) · 황금 무기: 띠 끝에 황금 용 머리 · 칸 다섯이 모두 찬다
+			eq(w.pics[#w.pics], "pfx_sl_minihead_gold", "연환 5단: 띠 끝의 용 머리는 캐시 무기의 색 그림")
+			expect(CHARS.chars.pfx_sl_minihead_gold ~= nil and CHARS.chars.pfx_sl_minihead ~= nil, "연환: 용 머리 그림이 캐릭터 그림판에 있다")
+		else
+			eq(#w.pics, 0, "연환 3단: 아직 용 머리가 없다")
+		end
+	end
+	do -- 연환 칸 다섯: 열기 20마다 한 칸(빈 칸 = 0x393e46)
+		for _, case in { { 0, 5 }, { 19, 5 }, { 20, 4 }, { 60, 2 }, { 99, 1 }, { 100, 0 } } do
+			local w = world(false, case[1])
+			SALA.draw(w.ctx, w.g)
+			eq(w.byColor[0x393e46] or 0, case[2], "연환 칸: 열기 " .. case[1] .. "이면 빈 칸 " .. case[2])
+		end
+		local w = world(false, 100)
+		w.g.sk = function()
+			return 0
+		end
+		SALA.draw(w.ctx, w.g)
+		eq(w.byColor[0x393e46] or 0, 0, "연환 칸: 열기를 배우지 않았으면 그리지 않는다")
+	end
 end
 
 end)
