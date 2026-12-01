@@ -7623,7 +7623,7 @@ function World.start()
 			local done, res = CashServer.winterPremium(s)
 			wn = s.acct.wn -- (저장하지 못해 되돌렸으면 새 표다)
 			ok, cash = done == true, true
-			msg = if ok then WW.premiumGot else tostring(res)
+			msg = if ok then Format.fill(WW.premiumGot, { name = (Winter.PASSES[wn.passN or 1] or {}).name or "" }) else tostring(res)
 			if ok then
 				Analytics.custom(s, "WinterPremium", res, "luna")
 			end

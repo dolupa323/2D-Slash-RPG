@@ -112,8 +112,11 @@ end
 function EventTab.keyDates()
 	local seen, list = {}, {}
 	for _, e in D.list do
-		for _, sp in e.spans do
-			for _, day in { sp.from, sp.to } do
+		for i, sp in e.spans do
+			-- (2026-12-01 밤 2: 다음 기간이 바로 이어 시작하면 이 기간의 끝 날은 넣지 않는다 — 다음 기간의 첫날이 그 경계를 보인다 · 첫눈 축제의 끝 12-30 = 오로라 새해의 첫날 12-31 앞)
+			local nx = e.spans[i + 1]
+			local joined = nx ~= nil and e.faces ~= nil and e.faces[i + 1] ~= nil and EventTab.dayAt(nx.from) == EventTab.dayAt(sp.to) + 1
+			for _, day in if joined then { sp.from } else { sp.from, sp.to } do
 				local k = day[1] * 10000 + day[2] * 100 + day[3]
 				if not seen[k] then
 					seen[k] = true
@@ -126,6 +129,19 @@ function EventTab.keyDates()
 		return x.k < y.k
 	end)
 	return list
+end
+
+-- 배너의 얼굴(2026-12-01 밤 2 — 「첫눈 축제」 · 「오로라 새해」가 다른 이벤트처럼): 지금의 기간(st.span · 빈 날이면 st.next)의 faces를 이벤트 위에 덮는다
+--  → { name, line, tone, pets } (faces가 없거나 그 기간의 것이 없으면 이벤트의 것)
+function EventTab.face(st)
+	local e = st.def
+	local fc = e.faces and e.faces[st.span or st.next or 0]
+	return {
+		name = (fc and fc.name) or e.name,
+		line = (fc and fc.line) or e.line,
+		tone = (fc and fc.tone) or e.tone,
+		pets = (fc and fc.pets) or e.pets,
+	}
 end
 
 -- 그 이름표의 이벤트

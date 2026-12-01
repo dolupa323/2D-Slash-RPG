@@ -67,7 +67,7 @@ local function moon(parent: Instance, mx: number, my: number, r: number)
 end
 
 -- 판을 만든다: parent 안의 (x, y)에 w x h.
---  opt = { ground = 눈 덮인 땅의 윗줄(판 안의 y · 없으면 h - 14) · sky = 하늘의 띠(없으면 look.sky) · moon = { x, y, r } | false(없으면 오른쪽 위 끝) ·
+--  opt = { ground = 눈 덮인 땅의 윗줄(판 안의 y · 없으면 h - 14) · sky = 하늘의 띠(없으면 look.sky) · aurora = 오로라의 띠들(없으면 없다) · moon = { x, y, r } | false(없으면 오른쪽 위 끝) ·
 --          flakes = 내리는 눈의 수(없으면 look의 수를 폭에 맞춰) · dot = 펫 한 점의 창 점(없으면 look.head.dot) · name = 틀의 이름 }
 --  돌려주는 것: scene = { frame · ground · ratio · stand(id, cx) · row(ids, x, gap) · rowWidth(ids, gap) · step(t) }
 function WinterScene.new(parent: Instance, x: number, y: number, w: number, h: number, opt)
@@ -84,6 +84,27 @@ function WinterScene.new(parent: Instance, x: number, y: number, w: number, h: n
 		local y1 = if i == #sky then g else math.floor((b[2] + b[3]) * g / BASE_G + 0.5)
 		if y1 > y0 then
 			Ui.box(frame, 0, y0, w, y1 - y0, hex(b[1]))
+		end
+	end
+	-- 오로라(2026-12-01 밤 2 — 「오로라 새해」의 하늘): 띠마다 물결치는 윗줄에서 아래로 드리운 커튼 —
+	--  [y 윗줄 · amp 흔들림 · period 물결의 폭 · top 밝은 윗단의 두께 · drop 드리운 길이 · 색 · fade 윗단의 옅음 · fadeDrop 드리운 것의 옅음 · from 시작하는 x] · step점마다 한 줄
+	for _, a in opt.aurora or {} do
+		local step = 4
+		local x0 = math.floor((a.from or 0) * w / BASE_W / step) * step -- (from · to = 띠가 걸린 x — 제목 · 이름 뒤와 달 앞에는 걸지 않는다)
+		local x1 = math.min(w, math.floor((a.to or BASE_W) * w / BASE_W))
+		for x = x0, x1 - 1, step do
+			local k = math.clamp(math.min(x - x0, x1 - x) / 48, 0.15, 1) -- (양 끝 48점은 가늘고 옅게 — 뚝 끊겨 보이지 않게)
+			local ay = math.floor((a.y + a.amp * math.sin((x / a.period) * math.pi * 2)) * g / BASE_G + 0.5)
+			local cw = math.min(step, x1 - x)
+			local drop = math.floor(a.drop * k * (0.75 + 0.25 * math.sin(x / a.period * math.pi * 5 + 1)) + 0.5) -- (커튼의 길이가 조금씩 다르다)
+			if drop > 0 then
+				local low = Ui.box(frame, x, ay + a.top, cw, drop, hex(a.color))
+				low.BackgroundTransparency = 1 - (1 - a.fadeDrop) * k
+				low.Name = "Aurora"
+			end
+			local top = Ui.box(frame, x, ay, cw, a.top, hex(a.color))
+			top.BackgroundTransparency = 1 - (1 - a.fade) * k
+			top.Name = "Aurora"
 		end
 	end
 	-- 별

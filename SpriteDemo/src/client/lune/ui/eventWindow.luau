@@ -87,16 +87,17 @@ function EventWindow.build(body: Frame, ctx, w: number, h: number)
 
 	local function banner(parent: Frame, st, y: number)
 		local e = st.def
-		local tone = D.tones[e.tone] or D.tones.night
+		local face = EventTab.face(st) -- (지금 기간의 이름 · 설명 · 하늘 · 펫 — 2026-12-01 밤 2)
+		local tone = D.tones[face.tone] or D.tones.night
 		local f = Ui.group(parent, 0, y, w, S.h, "Banner_" .. e.id)
 		-- 판: 테두리 한 점 · 그림 판(밤하늘 · 별 · 달 · 내리는 눈 · 눈 덮인 땅)
 		Ui.box(f, 0, 0, w, S.h, hex(tone.edge))
-		local scene = WinterScene.new(f, 1, 1, w - 2, S.h - 2, { ground = S.h - 2 - S.ground, sky = tone.sky, moon = S.moon, flakes = D.flakes, dot = S.dot, name = "Scene" })
+		local scene = WinterScene.new(f, 1, 1, w - 2, S.h - 2, { ground = S.h - 2 - S.ground, sky = tone.sky, aurora = tone.aurora, moon = S.moon, flakes = D.flakes, dot = S.dot, name = "Scene" })
 		table.insert(scenes, scene)
 		-- 오른쪽 그림 칸: 펫 · 도장 판
-		if e.art == "pets" and e.pets then
+		if e.art == "pets" and face.pets then
 			local gap = 4
-			scene.row(e.pets, S.art - 1 + math.floor((S.artW - scene.rowWidth(e.pets, gap)) / 2), gap)
+			scene.row(face.pets, S.art - 1 + math.floor((S.artW - scene.rowWidth(face.pets, gap)) / 2), gap)
 		elseif e.art == "stamps" then
 			stamps(f)
 		end
@@ -106,12 +107,14 @@ function EventWindow.build(body: Frame, ctx, w: number, h: number)
 		end
 		local stateText = EventWindow.stateText(st)
 		local nameW = S.art - S.tx - 4 -- (오른쪽 그림 칸의 왼쪽까지)
-		Ui.text(f, e.name, S.tx + 1, S.nameY + 1, nameW, { font = "title", color = hex(LOOK.titleShade) })
-		Ui.text(f, e.name, S.tx, S.nameY, nameW, { font = "title", color = hex(LOOK.title) })
+		Ui.text(f, face.name, S.tx + 1, S.nameY + 1, nameW, { font = "title", color = hex(LOOK.titleShade) })
+		Ui.text(f, face.name, S.tx, S.nameY, nameW, { font = "title", color = hex(LOOK.title) })
 		Ui.text(f, stateText, w - S.stateW - 12, S.nameY + 3, S.stateW, { align = "right", color = C.accent, outline = true }) -- (오른쪽 끝 12점 = 노란 점의 자리)
-		Ui.text(f, e.line, S.tx, S.lineY, w - S.tx - 8, { color = hex(LOOK.sub), outline = true })
-		for k, sp in e.spans do
-			Ui.text(f, EventWindow.spanText(sp), S.tx, S.spanY + (k - 1) * S.spanLine, S.art - S.tx - 4, { color = if st.span == k then C.text else C.dim, outline = true })
+		Ui.text(f, face.line, S.tx, S.lineY, w - S.tx - 8, { color = hex(LOOK.sub), outline = true })
+		-- 기간: 지금의 것과 그다음 하나만(2026-12-01 밤 2 — 겨울 이벤트의 기간이 셋(첫눈 축제 · 오로라 새해 · 눈꽃 상점만)이 되어 셋째 줄이 눈 덮인 땅에 닿았다 · 지난 기간은 뺀다)
+		local k0 = math.max(1, st.span or st.next or 1)
+		for k = k0, math.min(#e.spans, k0 + 1) do
+			Ui.text(f, EventWindow.spanText(e.spans[k]), S.tx, S.spanY + (k - k0) * S.spanLine, S.art - S.tx - 4, { color = if st.span == k then C.text else C.dim, outline = true })
 		end
 		local function open()
 			if ctx.eventOpen then

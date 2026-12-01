@@ -90,7 +90,7 @@ do
 			expect(tonumber(k) ~= nil and tonumber(k) <= MD.cal.n, "달력의 큰 칸은 14 안")
 		end
 	end
-	expect(Titles.def("winterkeeper") ~= nil and Titles.def("winterpeak") ~= nil, "새 칭호 둘이 있다")
+	expect(Titles.def("winterkeeper") ~= nil and Titles.def("winterpeak") ~= nil and Titles.def("aurorakeeper") ~= nil and Titles.def("aurorapeak") ~= nil and Titles.def("firstfest") ~= nil, "축제마다 끝의 칭호가 있다(첫눈: 도장지기 · 첫눈의 별 · 주인공 / 오로라: 도장지기 · 새해의 빛)")
 	-- 공짜 보상은 교환할 수 없는 것(경매장에 올릴 수 없는 것)만 — 눈꽃 · 쿠폰 · 윤슬 조각 · 상자 · 칭호(사용자 11-25 「기본」)
 	local function each(fn)
 		fn(MD.stamp)
@@ -186,7 +186,7 @@ do
 	eq(More.stampCount(wn.mo, 1), 3, "1차의 도장 셋")
 	local titles
 	ok, titles = Winter.moreClaim(wn, acct, h, "stamps", 3, wk(3), 1)
-	expect(ok == true and table.find(titles, "winterkeeper") ~= nil and table.find(Titles.owned(h), "winterkeeper") ~= nil, "한 차수의 도장 셋 = 칭호 「겨울을 난 자」")
+	expect(ok == true and table.find(titles, "winterkeeper") ~= nil and table.find(Titles.owned(h), "winterkeeper") ~= nil, "첫눈 축제의 도장 셋 = 칭호 「첫눈의 도장지기」")
 	ok, bad = Winter.moreClaim(wn, acct, h, "stamps", 3, wk(3), 1)
 	expect(ok == nil and bad == "got", "도장 보상은 한 번")
 	ok, bad = Winter.moreClaim(wn, acct, h, "stamps", 4, wk(3), 1)
@@ -203,7 +203,7 @@ do
 	expect(ok == true, "1차에서 닿고 안 받은 도장 보상(2개)은 2차에서도 받는다")
 	wn.mo.st[5], wn.mo.st[6], wn.mo.st[7] = true, true, true
 	ok, titles = Winter.moreClaim(wn, acct, h, "stamps", 3, wk(7), 1)
-	expect(ok == true and #titles == 0, "2차의 도장 셋 — 칭호는 이미 있어 보상만")
+	expect(ok == true and #titles == 1 and titles[1] == "aurorakeeper", "오로라 새해의 도장 셋 = 그 축제의 칭호 「오로라의 도장지기」(2026-12-01 밤 2 — 축제마다 끝의 칭호가 다르다)")
 	do
 		local back0 = Winter.unpack(Winter.pack(wn))
 		expect(back0.mo.sg[102] == true and back0.mo.sg[103] == true and back0.mo.sg[203] == true and back0.mo.sg[104] == nil, "받은 도장 보상(차수 x 100 + 개수)이 저장된다")
@@ -275,14 +275,19 @@ do
 	wn.mo.st[2] = true
 	local titles
 	ok, titles = Winter.moreClaim(wn, acct, h, "rank", "t5", now, 1)
-	expect(ok == true and table.find(titles, "winterpeak") ~= nil, "맨 위 등급(1,200 + 도장 둘 600 = 1,800) = 칭호 「달밤의 정점」")
+	expect(ok == true and table.find(titles, "winterpeak") ~= nil, "첫눈 등급의 맨 위(1,200 + 도장 둘 600 = 1,800) = 칭호 「첫눈의 별」")
 	-- 2차의 등급: 2차의 패스 · 도장으로 따로 · 1차에서 넘고 안 받은 등급은 2차에서도 받는다
 	eq(More.points(wn, 2), MD.rank.journey, "2차의 점수는 새로(받은 여정 미션만)")
 	ok, bad = Winter.moreClaim(wn, acct, h, "rank", "u1", wk(5), 1)
 	expect(ok == nil and bad == "not", "2차의 점수가 모자라면 2차의 등급을 받지 못한다")
 	expect(Winter.moreClaim(wn, acct, h, "rank", "t2", wk(5), 1) == true, "1차에서 넘고 안 받은 등급(t2)은 2차에서도 받는다")
 	wn.p[2].pts = 600
-	expect(Winter.moreClaim(wn, acct, h, "rank", "u2", wk(5), 1) == true, "2차의 패스 600점 = 2차의 함박눈")
+	expect(Winter.moreClaim(wn, acct, h, "rank", "u2", wk(5), 1) == true, "오로라 패스 600점 = 오로라 등급 「여명」")
+	wn.p[2].pts = 1200
+	wn.mo.st[5], wn.mo.st[6] = true, true
+	ok, titles = Winter.moreClaim(wn, acct, h, "rank", "u5", wk(6), 1)
+	expect(ok == true and table.find(titles, "aurorapeak") ~= nil and table.find(titles, "winterpeak") == nil, "오로라 등급의 맨 위 = 그 축제의 칭호 「새해의 빛」(첫눈의 것과 다르다 — 2026-12-01 밤 2)")
+	expect(More.tiersOf(1)[5].name ~= More.tiersOf(2)[5].name and More.tiersOf(1)[1].name ~= More.tiersOf(2)[1].name, "등급의 이름도 축제마다 다르다")
 	-- 달력
 	local mo = wn.mo
 	expect(More.dayTick(mo, now), "날이 바뀌면 달력 한 칸")

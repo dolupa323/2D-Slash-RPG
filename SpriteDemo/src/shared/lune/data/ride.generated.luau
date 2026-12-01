@@ -31,7 +31,7 @@ return {
 		},
 		{ id = "pet_bat_hw", name = "아기 호박박쥐", free = "event", line = "달빛 할로윈의 펫 — 떨어진 것을 대신 줍는다" },
 		{ id = "pet_puff_snow", name = "아기 물범", free = "event", line = "눈꽃 달밤의 펫 — 떨어진 것을 대신 줍는다" },
-		{ id = "pet_fox_snow", name = "꼬마 눈사람", free = "event", line = "1차 겨울 패스 프리미엄의 펫 — 둘레에 떨어진 것을 빨아들인다", vac = true },
+		{ id = "pet_fox_snow", name = "꼬마 눈사람", free = "event", line = "첫눈 패스 프리미엄 18단계의 펫 — 둘레에 떨어진 것을 빨아들인다", vac = true },
 		{ id = "pet_star_snow", name = "아기 북극곰", free = "event", line = "눈꽃 여정 1장의 펫 — 떨어진 것을 대신 줍는다" },
 		{ id = "pet_bud_snow", name = "아기 흰올빼미", free = "event", line = "눈꽃 여정 3장의 펫 — 떨어진 것을 대신 줍는다" },
 		{ id = "pet_bat_snow", name = "깜짝 선물상자", free = "event", line = "눈꽃 달밤의 펫 — 떨어진 것을 대신 줍는다" },
@@ -260,7 +260,7 @@ return {
 			id = "mount_wolf_snow",
 			name = "배미끄럼 펭귄",
 			free = "event",
-			line = "1차 겨울 패스 프리미엄의 탈것 — 로벅스 탈것과 같은 빠르기 · 탄 채 대쉬",
+			line = "첫눈 패스 프리미엄 20단계의 탈것 — 로벅스 탈것과 같은 빠르기 · 탄 채 대쉬",
 			dash = { speed = 360, dist = 120, cd = 0.8, every = 0.075, life = 0.36, alpha = 0.45 },
 			seat = { dx = -6, dy = -21 },
 			bob = {

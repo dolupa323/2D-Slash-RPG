@@ -141,19 +141,40 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 	end
 
 	-- ---------- 그림 띠(밤하늘 · 달 · 내리는 눈 · 눈 덮인 땅 — 이벤트 창의 배너 · 카운트다운 창과 같은 판 ui/winterScene.luau) ----------
-	local head = Ui.group(body, 0, 0, w, K.h, "Head")
-	head.ClipsDescendants = true
-	local scene = WinterScene.new(head, 0, 0, w, K.h, { ground = K.ground, dot = K.dot })
-	-- 제목 · 기간 · 가진 눈꽃
-	Ui.text(head, W.title, 15, K.titleY + 1, 170, { font = "title", color = hex(L.titleShade) })
-	Ui.text(head, W.title, 14, K.titleY, 170, { font = "title", color = hex(L.title) })
-	local endText = Format.fill(W.till, { m = D.to[2], d = D.to[3] })
-	local subText = Ui.text(head, endText, 14, K.subY, 170, { color = hex(L.sub) })
-	local purseBack = Ui.box(head, 12, K.purseY - 2, 96, 18, hex(L.titleShade))
-	purseBack.BackgroundTransparency = 0.35
-	Ui.smallIcon(head, D.coin.id, 13, K.purseY - 2)
-	local purse = Ui.text(head, "", 33, K.purseY + 2, 72, { color = hex(L.purse) })
-	scene.row(L.parade, L.paradeX, L.paradeGap * scene.ratio) -- 띠에 서는 펫(장 보상 · 상점 · 패스의 것 — 사이는 펫의 점으로 paradeGap)
+	-- (2026-12-01 밤 2 — 사용자 "아예이름이달라서 다른이벤트처럼 느껴져야하는거야": 띠의 제목 · 끝나는 날 · 하늘 · 펫이 지금의 축제(첫눈 축제 · 오로라 새해)를 따른다.
+	--  축제가 바뀌면(창을 연 채 날이 넘어가도) 띠를 다시 그린다 — headPart)
+	local headRoot = Ui.group(body, 0, 0, w, K.h, "Head")
+	headRoot.ClipsDescendants = true
+	local head: Frame = nil :: any -- (축제가 바뀌면 이 속 틀을 지우고 새로)
+	local scene, subText, purseBack, purse, endText
+	local headPart = 0
+	local function drawHead(n: number)
+		headPart = n
+		if head then
+			head:Destroy()
+		end
+		head = Ui.group(headRoot, 0, 0, w, K.h, "Part" .. n)
+		local PD = (D.pass.phases and D.pass.phases[n]) or {}
+		local PL = PD.look or {}
+		scene = WinterScene.new(head, 0, 0, w, K.h, { ground = K.ground, dot = K.dot, sky = PL.sky, aurora = PL.aurora })
+		-- 제목(그 축제의 이름) · 그 축제가 끝나는 날 · 가진 눈꽃
+		local title = PD.fest or W.title
+		Ui.text(head, title, 15, K.titleY + 1, 170, { font = "title", color = hex(L.titleShade) })
+		Ui.text(head, title, 14, K.titleY, 170, { font = "title", color = hex(L.title) })
+		WinterWindow.headTitle = title -- (시험 202가 읽는다)
+		local to = PD.to or D.to
+		endText = Format.fill(W.till, { m = to[2], d = to[3] })
+		subText = Ui.text(head, endText, 14, K.subY, 170, { color = hex(L.sub) })
+		purseBack = Ui.box(head, 12, K.purseY - 2, 96, 18, hex(L.titleShade))
+		purseBack.BackgroundTransparency = 0.35
+		Ui.smallIcon(head, D.coin.id, 13, K.purseY - 2)
+		purse = Ui.text(head, "", 33, K.purseY + 2, 72, { color = hex(L.purse) })
+		scene.row(PL.parade or L.parade, L.paradeX, L.paradeGap * scene.ratio) -- 띠에 서는 펫(그 축제의 것 — 사이는 펫의 점으로 paradeGap)
+	end
+	WinterWindow.headPart = function()
+		return headPart
+	end
+	drawHead(Winter.phaseOf(Winter.clock()))
 
 	-- ---------- 탭 줄 · 결과 줄 ----------
 	local tabs = {}
@@ -522,15 +543,16 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 			local hd = card(list, 0, 0, cw, HEAD)
 			local def = D.pass.phases and D.pass.phases[ph]
 			local span = if def then ("%d/%d ~ %d/%d"):format(def.from[2], def.from[3], def.to[2], def.to[3]) else ""
-			Ui.text(hd, Format.fill(MW.phase, { n = ph, a = span, b = "" }), 8, 5, cw - 100, { font = "body", color = hex(L.gold) })
+			Ui.text(hd, Format.fill(MW.phase, { name = (def and def.fest) or "", a = span }), 8, 5, cw - 100, { font = "body", color = hex(L.gold) })
 			if cur > 1 then
-				local sw = Ui.button(hd, if old then MW.phaseBack else Format.fill(MW.phaseOld, { n = cur - 1 }), cw - 88, 4, 80, function()
+				local sw = Ui.button(hd, if old then MW.phaseBack else MW.phaseOld, cw - 88, 4, 80, function()
 					WinterWindow.phase = if old then nil else cur - 1
 					view.refresh()
 				end, { h = 18, font = "small" })
 				sw.frame.Name = "MorePhase"
 			end
-			Ui.text(hd, if old then Format.fill(MW.phaseOldLine, { n = ph, m = D.to[2], d = D.to[3] }) else Format.fill(MW.endNote, { m = D.to[2], d = D.to[3] }), 8, 24, cw - 16, small)
+			local nextDef = D.pass.phases and D.pass.phases[ph + 1]
+			Ui.text(hd, if old then Format.fill(MW.phaseOldLine, { name = (def and def.fest) or "", m = D.to[2], d = D.to[3] }) elseif nextDef then Format.fill(MW.endNote, { next = nextDef.fest, m = D.to[2], d = D.to[3] }) else Format.fill(MW.endLast, { m = D.to[2], d = D.to[3] }), 8, 24, cw - 16, small)
 		end
 		-- ① 이번 주의 테마
 		local a = card(list, 0, HEAD + GAP, cw, H1, mv.ready > 0)
@@ -598,7 +620,8 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 		y += H3 + GAP
 		local d = card(list, 0, y, cw, H4)
 		local rank = More.rankOf(pv.pts, ph)
-		Ui.text(d, if rank then Format.fill(MW.rank, { name = rank.name, n = pv.pts }) else Format.fill(MW.rankNone, { n = pv.pts }), 8, 5, cw - 16, { font = "body", color = hex(L.gold) })
+		local phDef = D.pass.phases and D.pass.phases[ph] or {}
+		Ui.text(d, if rank then Format.fill(MW.rank, { part = phDef.rank or "", name = rank.name, n = pv.pts }) else Format.fill(MW.rankNone, { part = phDef.rank or "", n = pv.pts }), 8, 5, cw - 16, { font = "body", color = hex(L.gold) })
 		Ui.text(d, Format.fill(MW.rankLine, { a = MD.rank.stamp, b = MD.rank.journey }), 8, 22, cw - 16, small)
 		local tiers = More.tiersOf(ph)
 		local tw = math.floor((cw - 16 - 4 * 4) / #tiers)
@@ -614,7 +637,7 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 		-- ⑤ 눈꽃 달력
 		y += H4 + GAP
 		local e = card(list, 0, y, cw, H5)
-		Ui.text(e, Format.fill(MW.cal, { n = pv.cal, max = MD.cal.n }), 8, 5, cw - 130, { font = "body", color = hex(L.gold) })
+		Ui.text(e, Format.fill(MW.cal, { part = phDef.cal or "", n = pv.cal, max = MD.cal.n }), 8, 5, cw - 130, { font = "body", color = hex(L.gold) })
 		Ui.text(e, MW.calLine, 8, 22, cw - 130, small)
 		local cb = Ui.bar(e, 8, 38, cw - 130, 6, C.accent, C.panel2)
 		cb:set(math.clamp(pv.cal / MD.cal.n, 0, 1))
@@ -706,7 +729,7 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 			local span = if PH.from then ("%d/%d ~ %d/%d"):format(PH.from[2], PH.from[3], PH.to[2], PH.to[3]) else ""
 			Ui.text(f, Format.fill(W.passPhase, { name = PH.name or P.name, a = span }), 2, 0, w - 96, { color = hex(L.gold) })
 			if curN > 1 then
-				local sw = Ui.button(f, if oldPass then W.passBack else Format.fill(W.passOld, { n = curN - 1 }), w - 84, -2, 84, function()
+				local sw = Ui.button(f, if oldPass then W.passBack else W.passOld, w - 84, -2, 84, function()
 					WinterWindow.phase = if oldPass then nil else curN - 1
 					view.refresh()
 				end, { h = 16, font = "small" })
@@ -728,7 +751,7 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 		-- (2026-11-30: 모두 받는 「받기」 단추를 없앴다 — 닿은 단계의 칸을 눌러 그것 하나만)
 		if asking == "premium" then
 			local cash = ctx.cash and ctx.cash()
-			askRow(f, Format.fill(W.premiumAsk, { n = PH.premium.luna, have = Format.short((cash and cash.luna) or 0) }), W.premiumYes, W.premiumNo, 44 + HD, function()
+			askRow(f, Format.fill(W.premiumAsk, { name = PH.name or "", n = PH.premium.luna, have = Format.short((cash and cash.luna) or 0) }), W.premiumYes, W.premiumNo, 44 + HD, function()
 				act("premium")
 			end)
 		elseif p.prem then
@@ -833,10 +856,20 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 		for id, t in tabs do
 			t:setOn(id == WinterWindow.tab)
 		end
+		if v and v.passNow and v.passNow ~= headPart then
+			drawHead(v.passNow) -- 축제가 바뀌었다(관리자의 미리 보기 날짜 · 창을 연 채 날이 넘어감)
+		end
 		purse:set(Format.short(have))
 		purseBack.Size = UDim2.fromOffset(28 + (purse:size()), 18) -- (가진 눈꽃의 판 = 그림 + 글의 폭)
 		if v and v.left then
-			subText:set(endText .. " · " .. Format.fill(W.dLeft, { n = math.ceil(v.left / 86400) }))
+			-- D-n = 그 축제가 끝나는 날까지(2026-12-01 밤 2 — 그 전: 이벤트 전체의 끝)
+			local left = v.left
+			local PD = D.pass.phases and D.pass.phases[headPart]
+			if PD then
+				local _, b = Winter.phaseSpan(headPart)
+				left = math.max(0, v.left - (Winter.END - b)) -- (v.left = 이벤트의 끝까지 — 그 축제의 끝까지로)
+			end
+			subText:set(endText .. " · " .. Format.fill(W.dLeft, { n = math.ceil(left / 86400) }))
 		end
 		noteText:set(note or "")
 		noteText:color(noteTone or C.dim)

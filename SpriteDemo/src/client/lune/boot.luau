@@ -5615,9 +5615,11 @@ function Boot.start()
 			local Winter = require(lune.sim.winter)
 			if Winter.on() then
 				local WW, WD = Winter.WORDS, Winter.DATA
-				local sub = Format.fill(WW.bannerSub, { from = Format.fill(WW.date, { m = WD.from[2], d = WD.from[3] }), to = Format.fill(WW.date, { m = WD.to[2], d = WD.to[3] }) })
-				pcall(Guide.banner, WW.banner, sub, 8)
-				Chat.note(("[%s] %s"):format(WW.banner, sub))
+				-- (2026-12-01 밤 2: 지금 축제 — 「첫눈 축제」 12/3 ~ 12/30 · 「오로라 새해」 12/31 ~ 1/27 — 의 이름 · 기간 · 패스)
+				local PD = WD.pass.phases and WD.pass.phases[Winter.phaseOf(Winter.clock())] or { fest = WW.banner, from = WD.from, to = WD.to, name = "" }
+				local sub = Format.fill(WW.bannerSub, { from = Format.fill(WW.date, { m = PD.from[2], d = PD.from[3] }), to = Format.fill(WW.date, { m = PD.to[2], d = PD.to[3] }), pass = PD.name })
+				pcall(Guide.banner, PD.fest, sub, 8)
+				Chat.note(("[%s] %s"):format(PD.fest, sub))
 			end
 			state.eventTold = true
 			return true

@@ -83,7 +83,19 @@ do
 	s = EventTab.state(cd, at(2026, 12, 3))
 	expect(s ~= nil and s.span == 2 and s.left == 28, "12월 3일 0시: 보상 받기 · 28일 남음")
 	s = EventTab.state(wn, at(2026, 12, 3))
-	expect(s ~= nil and s.span == 1 and s.left == 55, "12월 3일 0시: 겨울 이벤트 · 55일 남음")
+	expect(s ~= nil and s.span == 1 and s.left == 27, "12월 3일 0시: 겨울 이벤트의 첫 기간 「첫눈 축제」 · 27일 남음(2026-12-01 밤 2: 기간 = 첫눈 축제 · 오로라 새해 · 눈꽃 상점만)")
+	expect(s ~= nil and EventTab.face(s).name == "첫눈 축제" and EventTab.face(s).tone == "snow", "12월 3일: 배너의 이름 = 「첫눈 축제」")
+	do
+		local s2 = EventTab.state(wn, at(2026, 12, 31, 1))
+		expect(s2 ~= nil and s2.span == 2 and s2.left == 27 and EventTab.face(s2).name == "오로라 새해" and EventTab.face(s2).tone == "aurora" and EventTab.DATA.tones.aurora.aurora ~= nil, "12월 31일: 배너 = 「오로라 새해」 · 오로라의 하늘 · 27일 남음")
+		local days = EventTab.keyDates()
+		local has30, has31 = false, false
+		for _, d in days do
+			has30 = has30 or (d[2] == 12 and d[3] == 30)
+			has31 = has31 or (d[2] == 12 and d[3] == 31)
+		end
+		expect(has31 and not has30, "관리자 날짜: 오로라 새해의 첫날 12-31은 있고 바로 앞의 끝 날 12-30은 뺐다")
+	end
 	eq(#EventTab.list(at(2026, 12, 3)), 2, "12월 3일: 배너 둘")
 	s = EventTab.state(cd, at(2026, 12, 31, 23))
 	expect(s ~= nil and s.span == 2 and s.left == 0, "12월 31일 밤: 보상 받기 · 오늘까지")
@@ -92,7 +104,7 @@ do
 	s = EventTab.state(wn, at(2027, 1, 27, 23))
 	expect(s ~= nil and s.left == 0, "1월 27일 밤: 겨울 이벤트 · 오늘까지")
 	s = EventTab.state(wn, at(2027, 1, 28))
-	expect(s ~= nil and s.span == 2, "1월 28일: 겨울 이벤트의 배너 = 「눈꽃 상점만」(2026-12-01 — 끝난 뒤 나흘)")
+	expect(s ~= nil and s.span == 3 and EventTab.face(s).name == wn.name, "1월 28일: 겨울 이벤트의 배너 = 「눈꽃 상점만」(2026-12-01 — 끝난 뒤 나흘 · 2026-12-01 밤 2: 셋째 기간 · 이름은 「눈꽃 달밤」)")
 	eq(EventTab.state(wn, at(2027, 2, 1)), nil, "2월 1일: 겨울 이벤트의 배너가 사라진다")
 	eq(#EventTab.list(at(2027, 2, 1)), 0, "2월 1일: 열린 이벤트 없음")
 	-- 크리스마스(2026-11-28): 12월 24일 0시 ~ 26일 끝 · 그 사흘은 배너 셋
@@ -286,6 +298,22 @@ do
 		eq(#bs, 2, code .. ": 12월 3일 — 배너 둘")
 		eq(h2, 2 * S.h + S.gap + S.foot, code .. ": 배너 둘의 높이")
 		eq(bs[2].y, S.h + S.gap, code .. ": 둘째 배너의 자리")
+		-- (2026-12-01 밤 2) 겨울 배너의 글: 이름 = 「첫눈 축제」 · 기간은 지금 것과 다음 것 둘만 · 모든 글이 눈 덮인 땅 위에
+		do
+			local named, spanLines, low = false, 0, 0
+			for _, t in texts do
+				if t.parent == bs[2] and t.shown then
+					named = named or t.value == "첫눈 축제"
+					if t.y >= S.spanY then
+						spanLines += 1
+						low = math.max(low, t.y + 10)
+					end
+				end
+			end
+			expect(named, code .. ": 12월 3일 — 겨울 배너의 이름 = 「첫눈 축제」")
+			eq(spanLines, 2, code .. ": 겨울 배너의 기간 줄 = 지금(첫눈 축제) · 다음(오로라 새해) 둘")
+			expect(low <= S.h - S.ground, ("%s: 기간 줄이 눈 덮인 땅 위에 든다(%d / %d)"):format(code, low, S.h - S.ground))
+		end
 		fits(code .. " 12월 3일")
 		eq(#buttons, 2, code .. ": 「참여하기」 둘")
 		expect(pics[1] ~= nil and pics[1].name == "ticket_star17" and pics[2] ~= nil and pics[2].name == "etc_snow", code .. ": 배너의 그림")
