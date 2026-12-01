@@ -174,14 +174,60 @@ local function imeKey(key: Enum.KeyCode): boolean
 end
 
 -- 키보드로 누른 것을 뗀다(only가 있으면 그 키로 누른 것만 — 폰 단추로 누른 것은 건드리지 않는다)
+local tapLeft: { [string]: number } = {} -- 한 번 누름으로만 친 것(남은 장면 수 — 아래 「한글 상태로 본다」)
 local function dropKeys(only: ((Enum.KeyCode) -> boolean)?)
 	for action in byKey do
 		local key = Input.BIND[action]
 		if not only or (key ~= nil and only(key)) then
 			byKey[action] = nil
 			held[action] = nil
+			tapLeft[action] = nil
 		end
 	end
+end
+
+-- ---- 한글 상태로 본다(2026-12-02 사용자: "한글채팅을치고나서 키보드입력이맛이가바려" → "막혼자서 움직이고 스킬나가고") ----
+--  10-31의 고침(아래 ③ ④)은 「모르는 글쇠」 소식이 와야 글자 키를 뗐다 — 한글 상태의 글자 키는 누름만 영문 키로 오고 뗌은 아무 소식 없이 사라질 수 있어
+--  (DevForum 2025-09-30 「Microsoft Korean input shows extra English key character at the beginning」) 그 키가 눌린 채로 남아 WASD 이동 · 스킬이 저절로 이어졌다.
+--  그래서 글 칸(채팅 · 이름 · 경매 …)에 한글을 친 뒤 · 모르는 글쇠가 온 뒤를 「한글 상태」로 본다: 그동안 글자 키(A ~ Z)는 한 번 누름으로만 친다(TAP_FRAMES 장면 뒤 저절로 뗀다 —
+--  눌린 채로 남지 않는다 · 길게 누르기 = 차징 · WASD로 걷기는 되지 않는다) + 「한글 입력 상태」 알림. 같은 글자 키의 누름과 뗌이 둘 다 오면 영문으로 돌아온 것 — 보통으로 돌아간다.
+--  Space · 방향키 · Ctrl · Shift는 이 버그를 타지 않아 그대로다. 실제 한글 상태의 소식은 이 컴퓨터에서 재현되지 않아 확인하지 못했다(시험 73은 소식을 흉내 낸다)
+Input.imeSuspect = false
+Input.TAP_FRAMES = 2
+local cleanWait: { [any]: boolean } = {} -- 한글 상태로 보는 동안 누름이 온 글자 키 — 그 키의 뗌이 오면 영문으로 돌아왔다
+local imeShown = -math.huge
+local function letterKey(key: Enum.KeyCode): boolean
+	return IME_KEYS[key] == true and key ~= Enum.KeyCode.Space
+end
+local function setSuspect()
+	if not Input.imeSuspect then
+		Input.imeSuspect = true
+		dropKeys(letterKey)
+	end
+	table.clear(cleanWait)
+end
+-- 글 칸에 한글을 쳤다: 한글 상태로 보고 알림(1분에 한 번)
+function Input.suspectIme(now: number?)
+	setSuspect()
+	local t = now or os.clock()
+	if t - imeShown >= Input.IME_GAP then
+		imeShown = t
+		if Input.onIme then
+			Input.onIme()
+		end
+	end
+end
+-- 한글(완성형 · 자모)이 든 글인가
+function Input.hasHangul(text: string): boolean
+	local ok, found = pcall(function()
+		for _, c in utf8.codes(text) do
+			if (c >= 0xAC00 and c <= 0xD7A3) or (c >= 0x3131 and c <= 0x318E) or (c >= 0x1100 and c <= 0x11FF) then
+				return true
+			end
+		end
+		return false
+	end)
+	return ok and found == true
 end
 
 -- 채팅의 적는 칸에 글을 치는 중인가(boot가 chat.luau의 Chat.focused · 수량 창을 넣는다). 우리 채팅 창(2026-11-06)의 칸은 GetFocusedTextBox로도 보이지만,
@@ -209,9 +255,19 @@ function Input.init()
 			Input.imeAt = os.clock() -- 무슨 키인지 모르는 글쇠(한글 입력 상태로 보인다 — 아래 Input.poll)
 			imeFresh = 2
 			dropKeys(imeKey) -- 한글 상태에서 글자를 또 눌렀다 — 앞서 글자 · Space로 누른 것은 뗀 소식이 사라졌을 수 있다(2026-10-31)
+			setSuspect() -- (2026-12-02 — 그 뒤의 글자 키는 한 번 누름으로만)
 			return
 		end
 		local action = actionOf(input.KeyCode)
+		if Input.imeSuspect and letterKey(input.KeyCode) then
+			cleanWait[input.KeyCode] = true -- 이 키의 뗌이 오면 영문으로 돌아왔다
+			if action then
+				Input.press(action)
+				byKey[action] = true
+				tapLeft[action] = Input.TAP_FRAMES -- 한 번 누름으로만(뗌 소식이 사라져도 눌린 채로 남지 않는다)
+			end
+			return
+		end
 		if action then
 			Input.press(action)
 			byKey[action] = true
@@ -225,6 +281,10 @@ function Input.init()
 			dropKeys(imeKey) -- 한글 입력기가 뗀 소식을 「모르는 글쇠」로 바꿔 보냈다 — 어느 키인지 모르니 글자 · Space로 누른 것을 모두 뗀다(2026-10-31)
 			return
 		end
+		if Input.imeSuspect and cleanWait[input.KeyCode] then
+			Input.imeSuspect = false -- 같은 글자 키의 누름과 뗌이 둘 다 왔다 = 영문으로 돌아왔다(2026-12-02)
+			table.clear(cleanWait)
+		end
 		local action = actionOf(input.KeyCode)
 		if action then
 			Input.release(action)
@@ -236,7 +296,36 @@ function Input.init()
 		table.clear(held)
 		table.clear(pressed)
 		table.clear(byKey)
+		table.clear(tapLeft)
 	end)
+	-- 글 칸(채팅 · 이름 · 경매 …)에 한글을 쳤으면 칸을 떠날 때 한글 상태로 본다(2026-12-02) — 보내며 칸을 비우는 채팅도 치는 동안 본 글로 안다
+	local focused = UserInputService.TextBoxFocused
+	local released = UserInputService.TextBoxFocusReleased
+	if focused and released then
+		local watch: RBXScriptConnection? = nil
+		local sawHangul = false
+		focused:Connect(function(box: TextBox)
+			sawHangul = Input.hasHangul(box.Text)
+			if watch then
+				watch:Disconnect()
+			end
+			watch = box:GetPropertyChangedSignal("Text"):Connect(function()
+				if not sawHangul and Input.hasHangul(box.Text) then
+					sawHangul = true
+				end
+			end)
+		end)
+		released:Connect(function(box: TextBox)
+			if watch then
+				watch:Disconnect()
+				watch = nil
+			end
+			if sawHangul or Input.hasHangul(box.Text) then
+				sawHangul = false
+				Input.suspectIme()
+			end
+		end)
+	end
 	-- 장면마다 키의 지금 상태로 맞춘다(게임의 장면 LuneFrame — 카메라 바로 앞 — 보다 먼저)
 	RunService:BindToRenderStep("LuneInputPoll", Enum.RenderPriority.Input.Value, function()
 		Input.poll(os.clock())
@@ -262,7 +351,6 @@ Input.onIme = nil :: (() -> ())?
 Input.IME_WORDS = { head = "한글 입력 상태", line = "글자 키가 먹지 않으면 한/영 키를 눌러 영문으로 바꿔 주세요" } -- 큰 알림의 제목 · 아랫줄(제가 정한 글)
 Input.imeAt = nil :: number?
 local imeMiss: { number } = {}
-local imeShown = -math.huge
 Input.IME_GAP, Input.IME_WINDOW, Input.IME_COUNT = 60, 3, 2
 -- 알아내기(자동 검사가 바꿔 끼운다)
 Input.isDown = function(key: Enum.KeyCode): boolean
@@ -278,6 +366,18 @@ function Input.poll(now: number)
 		wasBlocked = blocked
 		dropKeys(nil) -- 채팅 · 메뉴를 열거나 닫는 장면: 키보드로 누르고 있던 것을 모두 뗀다(눌린 채로 남은 키가 채팅 뒤로 이어지지 않게)
 	end
+	-- 한 번 누름으로만 친 것을 뗀다(한글 상태로 보는 동안의 글자 키 — 2026-12-02)
+	for action, n in tapLeft do
+		if n <= 1 then
+			tapLeft[action] = nil
+			if byKey[action] then
+				byKey[action] = nil
+				held[action] = nil
+			end
+		else
+			tapLeft[action] = n - 1
+		end
+	end
 	local fresh = imeFresh > 0
 	imeFresh = math.max(imeFresh - 1, 0)
 	local anyDown = false
@@ -288,6 +388,9 @@ function Input.poll(now: number)
 			if fresh and not wasDown[action] and not held[action] and not blocked then
 				Input.press(action)
 				byKey[action] = true
+				if Input.imeSuspect and letterKey(key) then
+					tapLeft[action] = Input.TAP_FRAMES -- (한글 상태: 한 번 누름으로만 — IsKeyDown도 눌린 채로 남을 수 있다)
+				end
 			end
 		elseif byKey[action] then
 			byKey[action] = nil

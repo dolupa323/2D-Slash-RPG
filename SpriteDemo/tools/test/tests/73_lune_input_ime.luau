@@ -17,12 +17,15 @@ local function signal()
 	return sig
 end
 local began, ended, unfocus = signal(), signal(), signal()
+local boxIn, boxOut = signal(), signal() -- 글 칸에 들어가고 떠난다(2026-12-02)
 local down = {} -- 지금 눌린 키(IsKeyDown이 보는 것)
 local steps = {}
 SERVICE("UserInputService", {
 	InputBegan = began,
 	InputEnded = ended,
 	WindowFocusReleased = unfocus,
+	TextBoxFocused = boxIn,
+	TextBoxFocusReleased = boxOut,
 	IsKeyDown = function(_, key) return down[key] == true end,
 	GetFocusedTextBox = function() return nil end,
 })
@@ -237,3 +240,109 @@ end
 expect(not phantom, "IsKeyDown이 혼자 깜빡여도 스킬 · 걷기를 누르지 않는다")
 down[Q], down[LEFT] = nil, nil
 frame()
+
+-- ⑬ 한글 상태로 본다(2026-12-02 사용자: "한글채팅을치고나서 키보드입력이맛이가바려" → "막혼자서 움직이고 스킬나가고")
+--  글 칸에 한글을 치고 떠나면 → 알림 · 그 뒤의 글자 키는 한 번 누름으로만(뗌 소식이 사라져도 눌린 채로 남지 않는다) → 같은 글자 키의 누름 · 뗌이 둘 다 오면 보통으로
+do
+	expect(Input.hasHangul("안녕") and Input.hasHangul("ㅋㅋ") and not Input.hasHangul("hello 123"), "한글이 든 글을 알아본다")
+	local shownNow = 0
+	Input.onIme = function()
+		shownNow += 1
+	end
+	frame(61) -- (앞의 알림에서 1분이 지났다)
+	local W = Input.BIND["slot:2"] -- (글자 키 Q)
+	-- (앞의 ⑪에서 모르는 글쇠가 와 한글 상태로 보고 있다 — 영문으로 한 번 눌렀다 떼어 보통으로)
+	down[W] = true
+	began:Fire(key(W))
+	frame()
+	down[W] = nil
+	ended:Fire(key(W))
+	frame()
+	-- 영문 글은 한글 상태로 보지 않는다
+	local box = { Text = "", sig = signal() }
+	function box:GetPropertyChangedSignal()
+		return self.sig
+	end
+	boxIn:Fire(box)
+	box.Text = "hello"
+	box.sig:Fire()
+	boxOut:Fire(box)
+	expect(not Input.imeSuspect and shownNow == 0, "영문 채팅 뒤에는 그대로")
+	-- 한글 글: 보내며 칸을 비워도 치는 동안 본 글로 안다
+	boxIn:Fire(box)
+	box.Text = "안녕하세요"
+	box.sig:Fire()
+	box.Text = ""
+	box.sig:Fire()
+	boxOut:Fire(box)
+	expect(Input.imeSuspect, "한글 채팅을 보내고 칸을 떠나면 한글 상태로 본다")
+	eq(shownNow, 1, "「한글 입력 상태」 알림을 띄운다")
+	-- 한글 상태: 글자 키는 누름만 오고 뗌은 사라진다 · IsKeyDown도 눌린 채
+	down[W] = true
+	began:Fire(key(W))
+	frame()
+	expect(Input.take("slot:2"), "글자 키를 누르면 한 번은 먹는다(스킬 한 번)")
+	local stuck = false
+	for _ = 1, 30 do
+		frame()
+		stuck = stuck or Input.held("slot:2") or Input.take("slot:2")
+	end
+	expect(not stuck, "뗌 소식이 사라지고 IsKeyDown이 눌린 채여도 스킬이 저절로 계속 나가지 않는다")
+	-- WASD 이동(글자 키 D)도 혼자 걷지 않는다
+	Input.bind("right", Enum.KeyCode.D)
+	local D = Enum.KeyCode.D
+	down[D] = true
+	began:Fire(key(D))
+	frame()
+	local walked = 0
+	for _ = 1, 30 do
+		frame()
+		if Input.axis() ~= 0 then
+			walked += 1
+		end
+	end
+	eq(walked, 0, "WASD의 D가 눌린 채로 남아도 혼자 걷지 않는다")
+	-- Space · 방향키는 그대로
+	Input.bind("jump", Enum.KeyCode.Space)
+	down[Enum.KeyCode.Space] = true
+	began:Fire(key(Enum.KeyCode.Space))
+	frame()
+	frame()
+	frame()
+	expect(Input.held("jump"), "Space는 한글 상태에서도 누르고 있는 대로")
+	down[Enum.KeyCode.Space] = nil
+	ended:Fire(key(Enum.KeyCode.Space))
+	frame()
+	-- 영문으로 돌아왔다: 같은 글자 키의 누름 · 뗌이 둘 다 온다
+	down[W], down[D] = nil, nil
+	frame()
+	down[D] = true
+	began:Fire(key(D))
+	frame()
+	down[D] = nil
+	ended:Fire(key(D))
+	frame()
+	expect(not Input.imeSuspect, "같은 글자 키의 누름과 뗌이 둘 다 오면 보통으로 돌아간다")
+	down[D] = true
+	began:Fire(key(D))
+	for _ = 1, 10 do
+		frame()
+	end
+	expect(Input.held("right") and Input.axis() == 1, "영문에서는 D를 누르고 있으면 계속 걷는다")
+	down[D] = nil
+	ended:Fire(key(D))
+	frame()
+	expect(not Input.held("right"), "떼면 선다")
+	-- 모르는 글쇠가 와도 한글 상태로 본다
+	began:Fire(key(unknown))
+	frame()
+	expect(Input.imeSuspect, "모르는 글쇠가 오면 한글 상태로 본다")
+	down[D] = true
+	began:Fire(key(D))
+	frame()
+	down[D] = nil
+	ended:Fire(key(D))
+	frame()
+	expect(not Input.imeSuspect, "(영문으로 돌아온다)")
+	Input.bind("right", Enum.KeyCode.Right)
+end
