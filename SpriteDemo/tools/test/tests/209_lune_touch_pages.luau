@@ -11,7 +11,7 @@ local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
 local UI = req("ReplicatedStorage/shared/lune/data/ui.generated")
 
 -- ---- (1) shared ----
-eq(Quick.PAGES, 3, "three pages (the design's QUICK.pages)")
+eq(Quick.PAGES, 2, "two pages (the design's QUICK.pages - 2026-12-01, the user: \"3칸까지있는데 그정도는 필요없고 2칸이면충분해\"; it was 3)")
 local base = table.create(Quick.N, false)
 base[2], base[3], base[13], base[14] = "a1", "a2", "act_jump", "act_interact"
 local page = table.create(Quick.N, false)
@@ -69,10 +69,12 @@ expect(not Hero.setPage(h, 2, unknown), "an unknown skill is refused")
 local twice = table.clone(list)
 twice[9] = skills[1]
 expect(not Hero.setPage(h, 2, twice), "the same skill twice on one page is refused")
--- the same skill may be on page 1 and on page 3
+-- the same skill may be on page 1 and on page 2 (then page 2 goes back to what the checks below expect)
 local l3 = table.create(Quick.N, false)
 l3[2] = h.tslots[2] or skills[3]
-expect(Hero.setPage(h, 3, l3), "page 3 may hold a skill page 1 also has")
+expect(Hero.setPage(h, 2, l3), "page 2 may hold a skill page 1 also has")
+expect(not Hero.setPage(h, 3, l3), "page 3 does not exist any more")
+expect(Hero.setPage(h, 2, list), "page 2 back to the list above")
 -- page 1 still works through the same function
 local p1 = table.clone(h.tslots)
 expect(Hero.setPage(h, 1, p1) and Hero.setPage(h, nil, p1), "page 1 (or no page) = the old phone layout")
@@ -87,11 +89,39 @@ eq(Quick.merge(h.tslots, h.tpages[1])[6], "act_jump", "page 2 shows jump on 6")
 -- saved and read back (with potions: Hero.maxSkills learns more than the character's skill points, and the loader rightly gives such skills back as points)
 local potions = table.create(Quick.N, false)
 potions[2], potions[3], potions[8] = "potion1", "potion2", "potion3"
-expect(Hero.setPage(h, 3, potions), "page 3 holds potions")
+local page2Was = table.clone(h.tpages[1])
+expect(Hero.setPage(h, 2, potions), "page 2 holds potions")
 local back = Hero.unpack(h.id, Hero.pack(h))
 for _, k in { 2, 3, 8 } do
-	eq(back.tpages[2][k], potions[k], ("saved: page 3 slot %d"):format(k))
+	eq(back.tpages[1][k], potions[k], ("saved: page 2 slot %d"):format(k))
 end
+-- a save from when there were three pages (2026-12-01): what sat on the removed page 3 moves to free buttons of the pages that are left - nothing is on two buttons, nothing valid is dropped
+do
+	local raw = Hero.pack(h)
+	local third = table.create(Quick.N, false)
+	third[2], third[5], third[9] = "potion4", "potion2", "nope_thing" -- (potion2 is already on page 2 - it stays where it is · nope_thing is not a thing - dropped)
+	raw.tpages[2] = third
+	local got = Hero.unpack(h.id, raw)
+	eq(#got.tpages, Quick.PAGES - 1, "an old three-page save reads as two pages")
+	local function count(what)
+		local n = 0
+		for _, l in Hero.slotLists(got) do
+			for k = 1, Quick.N do
+				if l[k] == what and l ~= got.slots then
+					n += 1
+				end
+			end
+		end
+		return n
+	end
+	eq(count("potion4"), 1, "page 3's potion4 moved onto a free phone button")
+	eq(count("nope_thing"), 0, "an unknown thing on the removed page is dropped")
+	eq(count("potion2"), 1, "potion2 was already on page 2 - still once")
+	for _, k in { 2, 3, 8 } do
+		eq(got.tpages[1][k], potions[k], ("page 2 slot %d kept its own thing"):format(k))
+	end
+end
+h.tpages[1] = page2Was
 h.tpages[1] = table.create(Quick.N, false) -- (page 2 held over-learned skills - compare the rest)
 back = Hero.unpack(h.id, Hero.pack(h))
 for i = 1, Quick.PAGES - 1 do

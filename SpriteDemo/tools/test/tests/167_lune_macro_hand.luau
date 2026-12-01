@@ -6,6 +6,11 @@
 --  (사람 흉내의 숫자는 출처의 값 — 간격 표준편차 20ms 넘게(신영진 2012 · 마인크래프트 안티치트) · 누름 길이 사분위 범위 36ms(Irdeto 2023) — 실제 우리 게임 사람의 값이 아니다)
 SERVICE("UserInputService", { InputBegan = { Connect = function() end }, InputEnded = { Connect = function() end }, GetFocusedTextBox = function() return nil end })
 local Macro = req("ReplicatedStorage/shared/lune/sim/macro")
+-- (2026-12-01 사용자 "이제 매크로 임의판단 자동제재는 하지마": 게임의 설계는 자동 제재를 모두 껐다(design/macro.js auto — 그 모습은 시험 218). 이 시험은 그 셈 자체가 맞는지를 보므로 켜 놓고 본다 — 끝에서 되돌린다)
+local AUTO_WAS = table.clone(Macro.DATA.auto or {})
+for k in Macro.DATA.auto or {} do
+	Macro.DATA.auto[k] = true
+end
 local IS = req("Client/lune/inputStat")
 local D = Macro.DATA
 local IN = D.input
@@ -426,4 +431,9 @@ do
 	eq(Macro.sureCount(back, now + 1262 + CF.days * 86400 + 10), 0, "지난 " .. CF.days .. "일의 것만 센다")
 	local view = Macro.recordView(st.saved, now + 1262)
 	expect(view.sure.n == 2 and view.sure.soft == 1 and view.sure.need == CF.need and view.sure.last.why == "fast", "관리 창의 기록에 확정 · 기계 의심")
+end
+
+-- (자동 제재의 스위치를 설계의 값으로 되돌린다)
+for k, v in AUTO_WAS do
+	Macro.DATA.auto[k] = v
 end

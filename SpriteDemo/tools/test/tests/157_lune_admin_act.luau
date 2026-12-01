@@ -179,6 +179,18 @@ expect(fly == nil or fly.state == "dead", "다시 오지 않는다")
 act("조치받는이", "fly")
 r = act("조치받는이", "unjail")
 expect(r and r.ok and sT.adminFlyUntil == nil, "「풀기」도 날파리를 거둔다")
+-- 제재 풀기(2026-12-01 사용자: "관리탭에서 매크로 사용자의 제재를 내가 풀어줄수있는 기능이필요하고"): 한 번에 — 보상 멈춤 · 감옥 · 날파리 · 룬의 저주
+do
+	local RuneSim = req("ReplicatedStorage/shared/lune/sim/rune")
+	local RGm = req("ServerScriptService/server/lune/modules/runeGuard")
+	local RD = RuneSim.DATA.rune
+	RGm.stage(sT)
+	sT.rune.h = RD.own + RD.curse.after + RD.curse.every
+	local nowT = 1700000000 + math.floor(clock.now)
+	sT.macro.saved.stopped, sT.macro.saved.stopUntil = true, nowT + 21600
+	r = act("조치받는이", "unjail")
+	expect(r and r.ok and RGm.stage(sT) == 0 and not Macro.stopped(sT.macro) and not Macro.jailed(sT.macro, nowT), "제재 풀기: 보상 멈춤 · 감옥 · 룬의 저주가 한 번에 풀린다 — " .. tostring(r and r.msg))
+end
 local c0 = Bag.count(sT.hero, "bm_exp")
 r = act("조치받는이", "coupon", 3)
 expect(r and r.ok, "경험치 쿠폰 — " .. tostring(r and r.msg))

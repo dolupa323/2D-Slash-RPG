@@ -972,7 +972,7 @@ return {
 	quick = {
 		n = 14,
 		cols = 7,
-		pages = 3,
+		pages = 2,
 		keys = { "LeftControl", "Q", "A", "LeftShift", "W", "S", "E", "D", "R", "F", "One", "Two", "X", "Three" },
 		rows = {
 			{ 1, 2, 3, 4, 5, 6, 13 },

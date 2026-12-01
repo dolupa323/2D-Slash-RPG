@@ -43,6 +43,7 @@ local function unpackJail(raw: any)
 	if typeof(raw) == "table" then
 		j.n = if typeof(raw.n) == "number" then math.max(0, math.floor(raw.n)) else 0
 		j.untilT = if typeof(raw.untilT) == "number" then raw.untilT else 0
+		j.by = if raw.by == "admin" or raw.by == "auto" then raw.by else nil -- 누가 걸었나(2026-12-01)
 		local f = raw.from
 		if typeof(f) == "table" and typeof(f.k) == "string" and typeof(f.x) == "number" and typeof(f.y) == "number" then
 			j.from = { k = f.k, x = f.x, y = f.y, cid = if typeof(f.cid) == "number" then f.cid else nil }
@@ -127,7 +128,7 @@ function Macro.pack(m)
 	local j = m.jail
 	return { fails = table.clone(m.fails), stopped = m.stopped or nil, stopUntil = if m.stopUntil > 0 then m.stopUntil else nil, pending = m.pending or nil,
 		days = if next(m.days or {}) ~= nil then m.days else nil, eps = if m.eps and #m.eps > 0 then m.eps else nil, br = if m.br and m.br ~= "" then m.br else nil, warns = if m.warns and #m.warns > 0 then m.warns else nil,
-		jail = if j and (j.n > 0 or j.untilT > 0) then { n = j.n, untilT = if j.untilT > 0 then j.untilT else nil, from = j.from, log = if #j.log > 0 then j.log else nil } else nil,
+		jail = if j and (j.n > 0 or j.untilT > 0) then { n = j.n, untilT = if j.untilT > 0 then j.untilT else nil, by = if j.untilT > 0 then j.by else nil, from = j.from, log = if #j.log > 0 then j.log else nil } else nil,
 		run = m.run, relogs = if m.relogs and #m.relogs > 0 then m.relogs else nil, hs = if (m.hs or 0) > 0 then math.floor(m.hs) else nil, dr = m.dr, rn = m.rn, sure = if m.sure and #m.sure > 0 then m.sure else nil, trust = if m.trust then true else nil }
 end
 
@@ -536,6 +537,12 @@ end
 Macro.HAND = { "period", "steady", "hold", "spot" } -- 손의 분석 넷(2026-11-16)
 -- 증거가 있는가(2026-11-14 사용자: "지금 매크로가 아니라 애먼사람만 정지시키고있는데?" — 유저 글 "매크로가 너무 많이 뜹니다 무슨 3분에 한번씩 떠요 매크로 하고 잠깐 자리 비우면 6시간 정지에요" — 공방 design/macro.js의 proof): 확인이 떠 있는데도 사냥을 이어 간 놓침 · 한 프레임도 안 되는 키 누름.
 --  벌(감옥 · 의심 높음 · 자동 경고)은 이것이 있을 때만 — 별똥별 · 룬 · 되풀이 사냥 · 다시 접속만으로는 확인을 「중간」으로 앞당기는 데까지
+-- 자동 제재의 스위치(2026-12-01 사용자: "이제 매크로 임의판단 자동제재는 하지마" — 공방 design/macro.js의 auto): false인 것은 게임이 스스로 걸지 않는다.
+--  jail 자동 감옥(jailDue) · warn 자동 경고(warnDue) · ladder 놓침의 대기 사다리(fail · retryIn) · often 확정에 따른 잦은 확인(level). 표가 없으면(옛 설계) 모두 켠 것으로 본다
+local AUTO = D.auto or {}
+function Macro.auto(what: string): boolean
+	return AUTO[what] ~= false
+end
 function Macro.proof(t): boolean
 	if t and t.trust then
 		return false -- 사람 확인(관리자가 지정): 어떤 자동 제재도 없다(아래 Macro.trust)
@@ -718,6 +725,9 @@ function Macro.warnEffect(saved, t: number, now: number): (number?, number?)
 end
 -- 경고할 때인가: 심각 · 그날 사냥 minHunt분 넘게 · 마지막 경고에서 every초 지남
 function Macro.warnDue(st, now: number): boolean
+	if not Macro.auto("warn") then
+		return false -- (자동 경고 없음 — 2026-12-01)
+	end
 	local t = st.total
 	if not t or t.proof ~= true or t.human then -- (2026-11-19: 점수 · 등급을 보지 않는다 — 확정(Macro.proof)만. 사람 확인이면 없다)
 		return false
@@ -871,8 +881,8 @@ function Macro.level(st, now: number, noLong: boolean?): string
 	--  「매크로 확인」이 잦아지는 것도 제재다 → 「확정」(손으로는 낼 수 없는 것 — Macro.sureHard)으로만: need번 = 높음 · watch번 = 중간 · 그 밖에는 모두 낮음.
 	--  전에는 스킬 간격이 고르다(키를 누르고 있는 사람) · 한자리 사냥 · 종합 점수 「문제」 · 행동 로그 · 한 시간에 다시 접속 3번 · 별똥별을 줍지 않음이 저마다 「중간」이었다 — 보통 사람도 걸린다.
 	--  통계(종합 점수 · 손의 넷 · 행동 로그)는 관리 창의 차례와 사용자의 판단에만 쓴다. noLong = 날파리의 셈(계정의 것을 쓰지 않는다 — 늘 낮음)
-	if st.saved and st.saved.trust then
-		return "low" -- 사람 확인(관리자가 지정)
+	if (st.saved and st.saved.trust) or not Macro.auto("often") then
+		return "low" -- 사람 확인(관리자가 지정) · 자동 제재 없음(2026-12-01 — 확정이 있어도 확인이 잦아지지 않는다)
 	end
 	local sure = if not noLong and st.total then st.total.sure or 0 else 0
 	if CF and sure >= CF.need then
@@ -1088,7 +1098,7 @@ function Macro.fail(st, now: number, answered: boolean?): (number, number)
 	end
 	m.fails = keep
 	Macro.note(st, if active then "cf" else "ca", 1, now) -- (계정의 기록 — 2026-11-09 · 2026-11-13 자리 비움은 ca · 2026-11-14 세 번 틀림도 사냥을 잇지 않았으면 ca)
-	local wait = if active then D.stop[math.min(#keep, #D.stop)] else 0
+	local wait = if active and Macro.auto("ladder") then D.stop[math.min(#keep, #D.stop)] else 0 -- (2026-12-01 자동 제재 없음: 사다리의 대기가 없다 — 곧바로 다시 확인)
 	m.stopped, m.stopUntil, m.pending = true, now + wait, false
 	return #keep, wait
 end
@@ -1157,6 +1167,9 @@ function Macro.pending(st): boolean
 end
 -- 보상 멈춤에서 「다시 확인」을 누를 수 있나 · 몇 초 뒤에
 function Macro.retryIn(st, now: number): number
+	if not Macro.auto("ladder") then
+		return 0 -- (자동 제재 없음 — 전에 걸린 사다리의 대기도 곧바로 다시 확인할 수 있다: 2026-12-01)
+	end
 	return math.max(0, st.saved.stopUntil - now)
 end
 
@@ -1199,6 +1212,9 @@ function Macro.jailMinute(st)
 end
 -- 가둘 때인가: 종합 점수 ≥ min · 사냥한 1분이 hunt분 · 갇혀 있지 않다 · 매크로 확인이 떠 있지 않다
 function Macro.jailDue(st, now: number): boolean
+	if not Macro.auto("jail") then
+		return false -- (자동 감옥 없음 — 2026-12-01 · 관리자의 「감옥」은 Guard.jail이 바로 건다)
+	end
 	local t = st.total
 	return t ~= nil and t.proof == true and not t.human and (st.jailHunt or 0) >= JL.hunt and not Macro.jailed(st, now) and not Macro.pending(st) -- (2026-11-19: 점수를 보지 않는다 — 확정(Macro.proof)만. 사람 확인이면 넣지 않는다)
 end
@@ -1212,6 +1228,7 @@ function Macro.jailStart(st, now: number, from, sec0: number?): (number, number)
 	j.n += 1
 	local sec = sec0 or Macro.jailTime(j.n) -- (sec0 = 관리자가 정한 길이 — 2026-11-12 관리 창의 「감옥 10분 · 60분」)
 	j.untilT = now + sec
+	j.by = if sec0 then "admin" else "auto" -- 누가 걸었나(2026-12-01 — 자동 감옥을 끈 뒤 남아 있던 자동의 것은 접속할 때 푼다: 아래 Macro.autoFree)
 	j.from = from
 	table.insert(j.log, { t = now, s = if st.total then st.total.score else 0, sec = sec })
 	while #j.log > JL.keep do
@@ -1223,6 +1240,15 @@ end
 -- 시간이 다 됐다 · 관리자가 풀었다: 잡혀 온 자리를 돌려준다(한 번만 — 꺼낸 뒤에는 nil)
 function Macro.jailFree(st)
 	jailOf(st).untilT = 0
+end
+-- 자동 감옥을 끈 뒤(Macro.auto("jail") = false) 접속했을 때: 게임이 스스로 건 감옥이 남아 있으면 푼다 → 풀었는가. 관리자가 건 것(by = "admin")은 그대로(그 전에 건 것은 누가 걸었는지 적혀 있지 않아 함께 풀린다)
+function Macro.autoFree(st, now: number): boolean
+	local j = jailOf(st)
+	if Macro.auto("jail") or (j.untilT or 0) <= now or j.by == "admin" then
+		return false
+	end
+	j.untilT = 0
+	return true
 end
 function Macro.jailTakeFrom(st)
 	local j = jailOf(st)

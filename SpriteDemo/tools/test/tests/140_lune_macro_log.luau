@@ -3,6 +3,11 @@
 --   ① 자기 유사도(NCSOFT NDSS 2016) ② 같은 고리(NetEase NGUARD) ③ 같은 길(Mitterhofer 2009) — 합친 점수는 매크로 확인을 일찍 띄우는 데에만(날파리 · 벌에는 쓰지 않는다)
 --  보는 것: 녹화 · 재생 매크로 = 「의심 높음」 · 보통 사람(섞인 행동 · 돌아다님 · 흔들리는 간격) = 로그로는 의심하지 않는다 · 한자리에서 한 키만 = 「의심 높음」까지는 아니다
 local Macro = req("ReplicatedStorage/shared/lune/sim/macro")
+-- (2026-12-01 사용자 "이제 매크로 임의판단 자동제재는 하지마": 게임의 설계는 자동 제재를 모두 껐다(design/macro.js auto — 그 모습은 시험 218). 이 시험은 그 셈 자체가 맞는지를 보므로 켜 놓고 본다 — 끝에서 되돌린다)
+local AUTO_WAS = table.clone(Macro.DATA.auto or {})
+for k in Macro.DATA.auto or {} do
+	Macro.DATA.auto[k] = true
+end
 local D = Macro.DATA
 local LG = D.log
 local T0 = 1000000
@@ -250,4 +255,9 @@ do
 	end
 	eq(Macro.total(fs.saved, DAY0).parts.bait, 0, "미끼가 적으면(need개 미만) 비율을 보지 않는다")
 	expect(#Macro.unpack({ br = "0101abc11" }).br == 6, "꼴이 틀린 기록은 버린다")
+end
+
+-- (자동 제재의 스위치를 설계의 값으로 되돌린다)
+for k, v in AUTO_WAS do
+	Macro.DATA.auto[k] = v
 end

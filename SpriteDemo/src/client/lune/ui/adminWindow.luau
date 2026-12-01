@@ -487,7 +487,8 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 				return VD[v] or "-"
 			end
 			local function vColor(v: any)
-				return if v == "sanction" then C.red elseif v == "watch" or v == "soft" then C.gold elseif v == "trust" then C.green else C.text
+				-- (2026-12-01 자동 제재 없음: 확정이 몇 번이든 금색 — 빨강은 지금 걸려 있는 것(감옥 · 보상 멈춤)에만 쓴다)
+				return if v == "sanction" or v == "watch" or v == "soft" then C.gold elseif v == "trust" then C.green else C.text
 			end
 			local WHAT = { issue = "문제를 받음", pass = "통과", wrong = "틀림", fail = "놓침", force = "관리자가 보냄", clear = "관리자가 풂", warn = "경고", jail = "감옥", unjail = "감옥에서 나옴", trust = "사람 확인", untrust = "확인 거두기" } -- (감옥 — 2026-11-11 · 사람 확인 — 2026-11-19)
 			local function refresh()
@@ -570,7 +571,8 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 					if typeof(r.jail) == "table" and (r.jail.n or 0) > 0 then
 						table.insert(now, ("갇힘 %d번"):format(r.jail.n)) -- (감옥에 간 횟수 — 다음 감옥의 길이에 남는다 · 「사람 확인」을 누르면 0)
 					end
-					line(("%s · %s · %s%s"):format(tostring(r.name), vName(v), if r.online then "이 서버에 있다" else "저장된 기록", if #now > 0 then " · " .. table.concat(now, " · ") else ""), vColor(v))
+					local held = (typeof(r.jail) == "table" and (r.jail.left or 0) > 0) or r.stopped == true -- 지금 걸려 있는 것(감옥 · 보상 멈춤)이 있으면 첫 줄이 빨강 — 「제재 풀기」로 푼다
+					line(("%s · %s · %s%s"):format(tostring(r.name), vName(v), if r.online then "이 서버에 있다" else "저장된 기록", if #now > 0 then " · " .. table.concat(now, " · ") else ""), if held then C.red else vColor(v))
 					line(Format.fill(VW[v] or VW.none, { n = if v == "soft" then su.soft or 0 else su.n or 0 }), vColor(v))
 					local WHY = { fast = "너무 빠름", period = "같은 주기", spot = "같은 점", zero = "한 프레임 키" }
 					local e = if (su.n or 0) > 0 then su.last else su.softLast
@@ -592,8 +594,8 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 				--  어느 서버에 있든 · 접속하지 않았어도(다음에 들어올 때) — server world.luau onAdmin "macroAct" · adminCmd.luau. 정지는 정지 탭과 같은 길(바로 모든 서버에서 내보낸다)
 				do
 					local acts = {
-						{ "경고", "warn" }, { "감옥 10분", "jail", 10 }, { "감옥 60분", "jail", 60 }, { "풀기", "unjail" }, { "날파리", "fly" }, { "날파리 거두기", "unfly" }, -- (거두기 — 2026-11-12)
-						{ "저주 풀기", "uncurse" }, { "쿠폰 +1", "coupon", 1 }, { "쿠폰 +10", "coupon", 10 }, { "이름 변경권", "rename", 1 }, { "정지", "ban" }, -- (이름 변경권 = 이름 바꾸기 주문서 하나 — 2026-11-14)
+						{ "경고", "warn" }, { "감옥 10분", "jail", 10 }, { "감옥 60분", "jail", 60 }, { "제재 풀기", "unjail" } --[[ 보상 멈춤 · 감옥 · 날파리 · 룬의 저주를 한 번에(2026-12-01 — 그 전 이름 「풀기」) ]], { "날파리", "fly" }, { "날파리 거두기", "unfly" }, -- (거두기 — 2026-11-12)
+						{ "저주 풀기", "uncurse" }, { "쿠폰 +1", "coupon", 1 }, { "쿠폰 +10", "coupon", 10 }, { "이름 변경권", "rename", 1 }, { "정지", "ban" }, { "정지 풀기", "unban" }, -- (이름 변경권 = 이름 바꾸기 주문서 하나 — 2026-11-14)
 						if r.trust then { "확인 거두기", "untrust" } else { "사람 확인", "trust" }, -- (사람 확인 = 이 계정을 사람으로 지정: 감옥 · 자동 경고 · 잦은 확인에서 뺀다 — 2026-11-19)
 					}
 					local bx, by = 0, y + 2
@@ -724,7 +726,7 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 				local PER = 12
 				local pages = math.max(1, math.ceil(#macroAll / PER))
 				macroAllPage = math.clamp(macroAllPage, 1, pages)
-				line(("모든 서버의 접속자 %d명 · 제재 중인 사람부터 · %d / %d쪽"):format(#macroAll, macroAllPage, pages), C.dim)
+				line(("모든 서버의 접속자 %d명 · 확정이 많은 사람부터 · %d / %d쪽"):format(#macroAll, macroAllPage, pages), C.dim)
 				-- 판(2026-11-13 사용자 "라이브버전에서 사냥시간제한 있는버전인지 없는버전인지 어떻게알아?"): 이 서버의 판 · 사냥 시간 제한 · 가장 새 판보다 옛 판인 서버에 있는 사람 수
 				do
 					local top, old = macroAllInfo.pv or 0, 0
@@ -756,7 +758,7 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 						table.insert(tags, ("옛 판 %d"):format(r.pv)) -- (그 서버는 다시 시작하기 전까지 옛 코드 — 2026-11-13)
 					end
 					local text = ("%d. %s Lv.%d · %s · 참고 %d · %s · 채널 %d%s"):format(i, name, r.l or 0, vName(r.v), r.s or 0, AdminWindow.mapName(r.m), r.ch or 1, if #tags > 0 then " · " .. table.concat(tags, " · ") else "")
-					Ui.button(p, text, 0, y, w, function() openRec(name) end, { h = 16, font = "small", main = r.v == "sanction" }).frame.Name = "Do_macroAllRow" .. i
+					Ui.button(p, text, 0, y, w, function() openRec(name) end, { h = 16, font = "small", main = (r.j or 0) > 0 }).frame.Name = "Do_macroAllRow" .. i
 					y += 18
 				end
 				if #macroAll == 0 then
@@ -777,14 +779,14 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 				--  2026-11-13 사용자 "모든계정 누르면 왜 모든계정이 안나오고 11명만나와?": 전에는 종합 30 넘는 50명만 — 이제 모든 계정 · 쪽마다 서버에 묻는다(macroTop = 그 쪽의 줄)
 				--  줄 = 순서 · 이름 · 종합(등급) · 마지막으로 적은 때 · 접속 중 · 사람으로 봄 — 누르면 그 계정의 기록(접속하지 않았어도 저장된 것 · 위에 바로 하는 조치 단추)
 				local pages = macroTopInfo.pages
-				line(("모든 계정 %d명%s · 제재 중인 계정부터 · %d / %d쪽%s"):format(macroTopInfo.total, if macroTopInfo.more then " 넘게" else "", macroTopPage, pages, if macroTopInfo.more then "+" else ""), C.dim)
+				line(("모든 계정 %d명%s · 확정이 많은 계정부터 · %d / %d쪽%s"):format(macroTopInfo.total, if macroTopInfo.more then " 넘게" else "", macroTopPage, pages, if macroTopInfo.more then "+" else ""), C.dim)
 				for k, r in macroTop do
 					local i = r.i or k
 					local name = tostring(r.name)
 					local tags = {}
 					table.insert(tags, if r.on then "접속 중" else ("마지막 %s"):format(md(r.at)))
 					-- 「옛 기록」 = 이 규칙 전에 적힌 점수(그 계정이 다시 접속하면 새로 적힌다 — 눌러서 기록을 열면 지금의 규칙으로 다시 낸 판정이 나온다)
-					Ui.button(p, ("%d. %s · %s · 참고 %d · %s"):format(i, name, vName(r.v), r.score or 0, table.concat(tags, " · ")), 0, y, w, function() openRec(name) end, { h = 16, font = "small", main = r.v == "sanction" }).frame.Name = "Do_macroTopRow" .. i
+					Ui.button(p, ("%d. %s · %s · 참고 %d · %s"):format(i, name, vName(r.v), r.score or 0, table.concat(tags, " · ")), 0, y, w, function() openRec(name) end, { h = 16, font = "small" }).frame.Name = "Do_macroTopRow" .. i
 					y += 18
 				end
 				if #macroTop == 0 then
@@ -802,7 +804,7 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 				if not macroGot then
 					refresh()
 				else
-					line("이 서버의 사람 · 제재 중인 사람부터 — 빨강 = 제재 중 · 감옥 · 금색 = 확정 1회 · 기계 의심", C.dim)
+					line("이 서버의 사람 · 확정이 많은 사람부터 — 빨강 = 지금 감옥 · 금색 = 확정 · 기계 의심(자동 제재 없음)", C.dim)
 					local shown = 0
 					for _, r in macroGot.rows or {} do
 						if shown >= 4 then

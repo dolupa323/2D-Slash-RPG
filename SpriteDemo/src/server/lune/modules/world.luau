@@ -4969,8 +4969,8 @@ local function onAdmin(player, what: string, a: any, b: any, c: any)
 		if not uid then
 			return no(shown)
 		end
-		if b == "ban" then
-			return require(script.Parent.ban).run(player, a, "ban")
+		if b == "ban" or b == "unban" then -- (unban = 정지 풀기 — 2026-12-01: 기록의 조치 줄에서도 푼다 · 정지 탭의 「풀기」와 같은 길)
+			return require(script.Parent.ban).run(player, a, b)
 		elseif b == "coupon" or b == "rename" then
 			-- 쿠폰 = 경험치 쿠폰 · rename = 이름 바꾸기 주문서(2026-11-14 사용자: "내가 LaNu 한테 닉네임 변경권을 보내주면되는거잖아") — 같은 선물 상자 길(그 닉네임의 캐릭터가 받는다)
 			local n = if wholeIn(c, 1, 99) then c else 1
@@ -6063,9 +6063,11 @@ function World.adminApply(s, k: string, a: any): (boolean, string)
 		local sec = Guard.jail(s, s.scene, if min then min * 60 else nil)
 		return sec ~= nil, if sec then ("감옥 %d분"):format(math.ceil(sec / 60)) else "감옥에 넣지 못했다"
 	elseif k == "unjail" then
+		-- 제재 풀기(2026-12-01 사용자: "관리탭에서 매크로 사용자의 제재를 내가 풀어줄수있는 기능이필요하고" — 한 번에: 보상 멈춤 · 감옥 · 날파리 · 룬의 저주. 정지는 「정지 풀기」)
 		Guard.clear(s)
 		s.adminFlyUntil, h.flyAway = nil, true -- (관리자가 붙인 날파리도 거둔다 — 2026-11-12)
-		return true, "보상 멈춤 · 감옥 · 날파리를 풀었다"
+		require(script.Parent.runeGuard).uncurse(s)
+		return true, "제재를 풀었다 — 보상 멈춤 · 감옥 · 날파리 · 룬의 저주"
 	elseif k == "fly" then
 		s.adminFlyUntil, s.flyNext = World.now + 300, 0
 		local sent = World.flyIfMacro(s)

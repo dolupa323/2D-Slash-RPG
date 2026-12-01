@@ -11,6 +11,9 @@ local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
 local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
 local Items = req("ReplicatedStorage/shared/lune/sim/items")
 local AFK = COMBAT.afk
+-- (2026-12-01 사용자 "이제 매크로 임의판단 자동제재는 하지마": 스스로 오는 날파리는 설계에서 껐다(afk.js when.stopped = false — 시험 218). 이 시험은 날파리의 셈 자체를 보므로 켜 놓고 본다 — 끝에서 되돌린다)
+local STOPPED_WAS = AFK.when.stopped
+AFK.when.stopped = true
 local DT = 1 / 20
 
 eq(AFK.kind, "afkfly", "날파리의 종류")
@@ -350,3 +353,5 @@ do
 	eq(room6:flyOf(s6.hero.id), nil, "통과한 뒤에는 다시 오지 않는다")
 	World.removePlayer(p6)
 end
+
+AFK.when.stopped = STOPPED_WAS

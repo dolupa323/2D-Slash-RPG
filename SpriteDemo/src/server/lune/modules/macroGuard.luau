@@ -83,6 +83,9 @@ end
 function Guard.start(s)
 	local acct = s.acct
 	s.macro = Macro.new(os.time(), if acct then acct.macro else nil)
+	if Macro.autoFree(s.macro, os.time()) then -- 자동 감옥을 끈 뒤(2026-12-01): 게임이 스스로 걸어 둔 감옥이 남아 있으면 푼다(다음 1초에 World.jailStep이 잡혀 온 자리로)
+		s.dirty = true
+	end
 	if acct then
 		acct.macro = s.macro.saved -- 같은 것을 가리킨다(저장하면 그대로 남는다)
 	end

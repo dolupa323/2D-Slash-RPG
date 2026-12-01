@@ -4366,7 +4366,7 @@ return {
 	afk = {
 		kind = "afkfly",
 		when = {
-			stopped = true,
+			stopped = false,
 			kills = 30,
 			levels = {  },
 		},

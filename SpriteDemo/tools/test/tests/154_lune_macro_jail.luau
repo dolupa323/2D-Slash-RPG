@@ -4,6 +4,11 @@
 --   ② 서버 — 심각 + 사냥 10분 → 검정 방(그 사람 혼자) · 화면에 알림 · 귀환 주문서가 쓰이지 않는다(줄지 않는다) · 시간이 다 되면 잡혀 온 자리로
 --   ③ 두 번째는 10분 · 관리자 「풀기」로 바로 나온다 · 갇힌 채 나갔다 들어오면 검정 방에서 시작한다
 local Macro = req("ReplicatedStorage/shared/lune/sim/macro")
+-- (2026-12-01 사용자 "이제 매크로 임의판단 자동제재는 하지마": 게임의 설계는 자동 제재를 모두 껐다(design/macro.js auto — 그 모습은 시험 218). 이 시험은 그 셈 자체가 맞는지를 보므로 켜 놓고 본다 — 끝에서 되돌린다)
+local AUTO_WAS = table.clone(Macro.DATA.auto or {})
+for k in Macro.DATA.auto or {} do
+	Macro.DATA.auto[k] = true
+end
 local D = Macro.DATA
 local J = D.jail
 eq(J.time[1], 300, "1번째 감옥 = 5분(사용자의 숫자)")
@@ -282,3 +287,8 @@ s2.macro.saved.jail.untilT = serverNow() - 1
 World.tick(1.1)
 eq(s2.scene, "hunt", "끝나면 잡혀 온 자리로(같은 캐릭터)")
 World.removePlayer(p)
+
+-- (자동 제재의 스위치를 설계의 값으로 되돌린다)
+for k, v in AUTO_WAS do
+	Macro.DATA.auto[k] = v
+end

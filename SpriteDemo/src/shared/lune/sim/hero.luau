@@ -1016,6 +1016,33 @@ function Hero.slotLists(h): { any }
 	return out
 end
 
+-- 폰 단추의 빈 자리에 하나를 놓는다(2026-12-01 — 쪽 수가 줄어 없어진 쪽의 것을 옮길 때): 이미 어느 쪽에 있으면 그대로 · 마지막 쪽부터 1쪽까지 첫 빈 단추에 → 놓였는가
+function Hero.foldSlot(h, what: string): boolean
+	if Quick.act(what) ~= nil then
+		return false
+	end
+	if Quick.find(h.tslots or {}, what) then
+		return true
+	end
+	for _, page in h.tpages or {} do
+		if Quick.find(page, what) then
+			return true
+		end
+	end
+	for p = Quick.PAGES, 1, -1 do
+		local list = table.clone(if p == 1 then h.tslots else (h.tpages and h.tpages[p - 1]) or table.create(Quick.N, false))
+		for _, j in Quick.TOUCH do
+			if not list[j] and Quick.act(h.tslots[j]) == nil then
+				list[j] = what
+				if Hero.setPage(h, p, list) then
+					return true
+				end
+				break
+			end
+		end
+	end
+	return false
+end
 -- 폰 단추의 쪽 하나를 바꾼다(2026-11-25): page 1 = tslots(Hero.setSlots와 같다) · 2부터 = tpages[page - 1](점프 · 상호작용은 놓지 못한다 — 1쪽의 것이 그대로 보인다)
 function Hero.setPage(h, page: any, list: any): boolean
 	if page == nil or page == 1 then
@@ -1328,6 +1355,18 @@ function Hero.unpack(id: any, data: any)
 			local got = data.tpages[p - 1]
 			if got ~= nil then
 				Hero.setPage(h, p, salvage(Quick.renew(got, myPotion)))
+			end
+		end
+		-- 쪽 수가 줄어 없어진 쪽(2026-12-01 사용자 "3칸까지있는데 그정도는 필요없고 2칸이면충분해" — 3 → 2쪽)에 놓여 있던 것: 남은 쪽의 빈 단추로 옮긴다
+		--  (이미 어느 쪽에 있으면 그대로 · 마지막 쪽부터 채운다 · 빈 단추가 없으면 뺀다 — 스킬 · 아이템은 그대로고 단추의 배치만 빠진다)
+		for p = Quick.PAGES + 1, Quick.PAGES + 4 do
+			local got = salvage(Quick.renew(data.tpages[p - 1], myPotion))
+			if typeof(got) == "table" then
+				for k = 1, Quick.N do
+					if got[k] then
+						Hero.foldSlot(h, got[k])
+					end
+				end
 			end
 		end
 	end

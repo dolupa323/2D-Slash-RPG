@@ -4,6 +4,11 @@
 --   ② 방(sim/room.luau) — 보상이 멈춘 사람은 경험치 0 · 퀘스트 처치 수 없음 · 떨어지는 것의 주인이 아니다 · 문제가 떠 있는 동안 맞지 않는다(Hero.hurt)
 --   ③ 서버(modules/macroGuard.luau · world.luau) — 사냥 맵에서 쉬지 않고 잡으면 문제가 온다 · 대답으로 통과 · 놓치면 보상 멈춤(계정에 남는다) · 관리자 「보내기 · 풀기」
 local Macro = req("ReplicatedStorage/shared/lune/sim/macro")
+-- (2026-12-01 사용자 "이제 매크로 임의판단 자동제재는 하지마": 게임의 설계는 자동 제재를 모두 껐다(design/macro.js auto — 그 모습은 시험 218). 이 시험은 그 셈 자체가 맞는지를 보므로 켜 놓고 본다 — 끝에서 되돌린다)
+local AUTO_WAS = table.clone(Macro.DATA.auto or {})
+for k in Macro.DATA.auto or {} do
+	Macro.DATA.auto[k] = true
+end
 local D = Macro.DATA
 local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
 
@@ -420,4 +425,9 @@ do
 	expect(b.hero.xp > xb0 or b.hero.level > 60, "잠수한 파티원도 경험치는 그대로 나눠 받는다")
 	World.removePlayer(pa)
 	World.removePlayer(pb)
+end
+
+-- (자동 제재의 스위치를 설계의 값으로 되돌린다)
+for k, v in AUTO_WAS do
+	Macro.DATA.auto[k] = v
 end
