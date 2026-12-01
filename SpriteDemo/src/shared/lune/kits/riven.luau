@@ -624,11 +624,17 @@ local skills = {
 		g.s.from = g.x
 		g.move(600, 0.14)
 		g.after(0.14, function()
-			local mid, len = (g.s.from + g.x) / 2, abs(g.x - g.s.from) + 40
+			-- (2026-12-01 밤 점검) 서버는 몸을 직접 옮기지 않고 화면의 자리 보고(0.1초마다)만 안다 — 보고가 늦으면 지나온 길이 0 ~ 60점으로 셈해져,
+			--  화면은 104점을 벤 것으로 그리는데 앞쪽의 몬스터가 맞지 않았다 → 내달린 거리(600 x 0.14 = 84점)에 못 미치면 그 거리로 셈한다
+			local to = g.x
+			if abs(to - g.s.from) < 84 then
+				to = g.s.from + g.dir * 84
+			end
+			local mid, len = (g.s.from + to) / 2, abs(to - g.s.from) + 40
 			g.fx.cut(mid, g.y - 10, len, 0, g.tone, { th = 5, life = 0.24 })
 			g.fx.cut(mid, g.y - 12, len * 0.7, g.dir * 6, g.tone, { th = 2, life = 0.18, delay = 0.03 })
 			g.fx.streaks(mid, g.y - 2, 8, -g.dir, g.tone, { w = len })
-			g.fx.shards(g.x, g.y - 10, 4, g.tone, { kind = "tri", speed = 70, dir = g.dir })
+			g.fx.shards(to, g.y - 10, 4, g.tone, { kind = "tri", speed = 70, dir = g.dir })
 			g.hitAt(mid, g.y, len / 2, 34, 4, { mark = true, stop = 0.03 })
 		end)
 	end } } },

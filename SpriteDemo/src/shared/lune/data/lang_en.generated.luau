@@ -7837,5 +7837,6 @@ return {
 		["손을 대 봐. 네 솜씨도 볼 겸."] = "Touch it. I want to see what you can do.",
 		["달샘의 오른쪽 끝이야."] = "It's at the right end of Moonspring.",
 		["하루 한 번 「거울 호수」에 들 수 있다."] = "You may enter 'Mirror Lake' once a day.",
+		["마을에서 눈덩이 {n}번 던지기"] = "Throw {1} snowballs in town",
 	},
 }

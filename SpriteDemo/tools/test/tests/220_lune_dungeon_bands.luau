@@ -12,14 +12,16 @@ local DG = Rift.DUNGEON
 local SW = DG.swarm
 
 -- ① 열셋 · 구간이 이어진다
-eq(#DG.tiers, 13, "던전 열셋(Lv.30 ~ 160)")
+eq(#DG.tiers, 13, "던전 열셋(Lv.30 ~ 200)")
 eq(DG.tiers[1].lv, 30, "첫 던전은 Lv.30부터")
-eq(DG.tiers[#DG.tiers].lvMax, 160, "마지막 던전은 Lv.160까지")
+eq(DG.tiers[#DG.tiers].lvMax, N.LEVEL_CAP, "마지막 던전은 레벨 상한(200)까지 — Lv.160을 넘은 사람도 하루 한 번 들어갈 던전이 있다(2026-12-01 밤 점검: 겨울 이벤트의 「던전 n번」)")
 for i = 2, #DG.tiers do
 	eq(DG.tiers[i].lv, DG.tiers[i - 1].lvMax, ("구간이 이어진다: %s → %s"):format(DG.tiers[i - 1].id, DG.tiers[i].id))
-	eq(DG.tiers[i].lvMax - DG.tiers[i].lv, 10, DG.tiers[i].id .. " = 10레벨 구간")
+	if i < #DG.tiers then
+		eq(DG.tiers[i].lvMax - DG.tiers[i].lv, 10, DG.tiers[i].id .. " = 10레벨 구간")
+	end
 end
-for lv = 30, 160 do
+for lv = 30, N.LEVEL_CAP do
 	local n = 0
 	for _, t in DG.tiers do
 		if lv >= t.lv and lv <= t.lvMax then
@@ -199,7 +201,7 @@ do
 	eq(rows(95), "dg7", "Lv.95")
 	eq(rows(155), "dg13", "Lv.155")
 	eq(rows(125, "dg9"), "dg9,dg10", "오늘 끝낸 던전은 구간을 벗어나도 적는다")
-	eq(rows(170), "", "Lv.160을 넘으면 던전의 줄이 없다")
+	eq(rows(170), "dg13", "Lv.160을 넘어도 마지막 던전의 줄이 있다")
 end
 
 -- 던전 창의 글(client ui/dungeonWindow.luau — 속의 폭 UI.layout.dungeon.w): 이름은 한 줄(폭 - 80) · 설명은 textLines줄 안에 — 한국어 · 영어 모두

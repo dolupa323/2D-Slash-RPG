@@ -376,6 +376,12 @@ function Hero.skillUp(h, id: string): boolean
 	end
 	h.skills[id] = Hero.skillLevel(h, id) + 1
 	h.sp -= 1
+	-- 무니의 「달빛 전환」을 처음 배운 순간에는 켜 둔다 = 「검」(딜러)으로 시작한다(2026-12-01 밤 점검 — 제가 정한 것):
+	--  그 전: 배우면 꺼진 채라 그 순간 「가호」(힐러)가 되었다 — 「추천대로 찍기」만 한 새 무니는 Lv.22쯤에 대검 사냥기가 60% 세기의 빛의 공격으로, 보스기가 치유로 바뀌어 사냥이 느려졌다.
+	--  한 번 눌러 끄면 그대로 「가호」(저장된다) — 전환 자체는 그대로다
+	if h.class == "mooni" and h.skills[id] == 1 and Kit.isToggle(h, id) then
+		h.kit.on = true
+	end
 	if Kit.skill(id) then
 		Hero.recalc(h) -- 패시브가 최대 체력을 바꾼다(묵직한 몸)
 	end

@@ -53,6 +53,12 @@ function SnowFight.on(s, what: any, dir: any, deps)
 	local d = if dir == -1 then -1 else 1
 	s.snowThrowAt = now
 	s.snowBalls = n - 1
+	-- 주간 테마의 「눈덩이 n번 던지기」(2026-12-01 밤 점검 — 그 전: 「맞히기」를 맞힌 때에 셌다. 눈덩이의 표적은 같은 방의 다른 사람뿐이라 혼자서는 0에서 움직이지 않았다)
+	if s.acct then
+		s.acct.wn = s.acct.wn or Winter.new()
+		Winter.More.count(s.acct.wn.mo, "snow", 1, at) -- (at = 이벤트의 시계 — now는 던진 간격을 재는 시계다)
+		s.dirty = true
+	end
 	local hx, hy = Snow.hand(h.x, h.y, d)
 	local targets, byId = {}, {}
 	for _, t in deps.sessions do
@@ -90,7 +96,7 @@ function SnowFight.on(s, what: any, dir: any, deps)
 		if s.acct then
 			s.acct.wn = s.acct.wn or Winter.new()
 			local count, reached = Snow.count(s.acct.wn)
-			Winter.More.count(s.acct.wn.mo, "snow", 1, at) -- 주간 테마의 「눈싸움에서 맞히기」(2026-12-01)
+			-- (주간 테마의 수는 던질 때 센다 — 위)
 			s.dirty = true
 			deps.fire("SnowHave", s.player, have(s), count)
 			if reached then

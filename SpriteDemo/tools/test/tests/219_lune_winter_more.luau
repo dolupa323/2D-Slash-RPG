@@ -333,7 +333,7 @@ do
 		end
 	end
 	expect(scoreSeen, "점수가 바뀌면 그 판의 사람에게 알린다(SnowMatch)")
-	eq(a.acct.wn.mo.c.snow, MT.minHits, "맞힌 수가 주간 테마의 「눈싸움에서 맞히기」에도 적힌다")
+	expect((a.acct.wn.mo.c.snow or 0) >= MT.minHits, ("던진 수가 주간 테마의 「눈덩이 n번 던지기」에 적힌다(%s — 2026-12-01 밤: 맞히기 → 던지기)"):format(tostring(a.acct.wn.mo.c.snow)))
 	-- 끝: 이긴 팀의 다섯 번 넘게 맞힌 사람 = win · 한 번도 못 맞힌 사람은 눈꽃이 없다
 	table.clear(fired)
 	at = T + MT.len + 5

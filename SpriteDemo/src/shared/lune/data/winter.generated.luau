@@ -824,7 +824,7 @@ return {
 					name = "탐험 주간",
 					bonus = { dust = 10 },
 					missions = {
-						{ what = "dungeon", n = 7 },
+						{ what = "dungeon", n = 5 },
 						{ what = "rift", n = 7 },
 						{ what = "kill", n = 2000 },
 					},
@@ -834,7 +834,7 @@ return {
 					name = "보스 주간",
 					bonus = { boss = 5 },
 					missions = {
-						{ what = "boss", n = 2 },
+						{ what = "boss", n = 1 },
 						{ what = "dungeon", n = 5 },
 						{ what = "daily", n = 7 },
 					},
@@ -865,7 +865,7 @@ return {
 					bonus = { dust = 20 },
 					missions = {
 						{ what = "rift", n = 10 },
-						{ what = "dungeon", n = 7 },
+						{ what = "dungeon", n = 5 },
 						{ what = "kill", n = 3000 },
 					},
 				},
@@ -875,7 +875,7 @@ return {
 					bonus = { boss = 5 },
 					missions = {
 						{ what = "snow", n = 50 },
-						{ what = "boss", n = 2 },
+						{ what = "boss", n = 1 },
 						{ what = "daily", n = 7 },
 					},
 				},
@@ -924,10 +924,10 @@ return {
 				weeks = {
 					{ "r1", "r5" },
 					{ "r2", "r6" },
-					{ "r3", "r7" },
+					{ "r3", "r6" },
 					{ "r4", "r5" },
 					{ "r1", "r6" },
-					{ "r2", "r7" },
+					{ "r2", "r5" },
 					{ "r3", "r4" },
 					{  },
 				},
@@ -1036,7 +1036,7 @@ return {
 				bonus = "이번 주의 덤 — {what}",
 				bonusSnow = "눈꽃 {n}배",
 				left = "{d}일 {h}시간 뒤 다음 주",
-				mission = { kill = "내 레벨의 몬스터 {n}마리", daily = "일일 의뢰 {n}개", dungeon = "던전 {n}번", rift = "수정 틈 토벌 {n}번", boss = "주간 보스 {n}번", snow = "마을 눈싸움에서 {n}번 맞히기", day = "{n}일 접속" },
+				mission = { kill = "내 레벨의 몬스터 {n}마리", daily = "일일 의뢰 {n}개", dungeon = "던전 {n}번", rift = "수정 틈 토벌 {n}번", boss = "주간 보스 {n}번", snow = "마을에서 눈덩이 {n}번 던지기", day = "{n}일 접속" },
 				stampTake = "도장 받기",
 				stampGot = "도장을 받았다",
 				stampNot = "이번 주의 미션 셋을 다 해야 한다",

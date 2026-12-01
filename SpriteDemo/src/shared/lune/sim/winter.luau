@@ -953,12 +953,26 @@ end
 --  사용자: "겨울이벤트 보상도 어느정도 플레이했을때 어떤보스를깼을때, 어떤던전을 깼을때 이 게임을 자연스럽게 알아가면서 보상을획득해서 재미를붙여야해"
 --  계정에 한 번씩 · 이벤트 동안 한 일만 센다. 다 한 미션은 창의 「받기」로(앞에서부터 받을 수 있는 것을 모두) · 한 장의 미션을 모두 받으면 그 장의 보상도.
 -- 그 일이 미션을 채우는가(k = 미션의 종류 · id = 그 토벌 · 던전 · 보스 · 지역 · mode = 보스의 난이도 · from → to = 레벨 · 차수가 오른 폭)
+local DUNGEON_ORDER = nil
+local function dungeonOrder(id: any): number
+	if not DUNGEON_ORDER then
+		DUNGEON_ORDER = {}
+		for i, t in require(script.Parent.Parent.data["city.generated"]).dungeon.tiers do
+			DUNGEON_ORDER[t.id] = i
+		end
+	end
+	return DUNGEON_ORDER[id] or 0
+end
 local function fits(m, k: string, id: any, mode: any, from: number?, to: number?): boolean
 	if m.k ~= k then
 		return false
 	elseif k == "level" or k == "job" then
 		return from ~= nil and to ~= nil and from < m.n and to >= m.n
-	elseif k == "rift" or k == "dungeon" or k == "visit" then
+	elseif k == "dungeon" then
+		-- 그 던전 · 그보다 높은 구간의 던전(2026-12-01 밤 점검: 버닝 캐릭터는 레벨업마다 2레벨이라 Lv.30 ~ 40의 「수정 거울숲」 구간을 한 시간 안에 지나친다 —
+		--  지나치면 그 캐릭터로는 다시 들어갈 수 없어 2장의 보상이 막혔다. 구간을 넘겨 버린 사람은 다음 던전을 끝내면 앞 던전의 미션도 찬다)
+		return id == m.id2 or (dungeonOrder(id) > 0 and dungeonOrder(m.id2) > 0 and dungeonOrder(id) > dungeonOrder(m.id2))
+	elseif k == "rift" or k == "visit" then
 		return id == m.id2
 	elseif k == "boss" then
 		return id == m.id2 and (m.mode == nil or m.mode == mode)

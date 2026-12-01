@@ -38,6 +38,15 @@ def bundle():
         parts.append('PLAY_XP = %g' % float(os.environ.get('LUNE_PLAY_XP', '1')))
     except ValueError:
         parts.append('PLAY_XP = 1')
+    # LUNE_PLAY150=axion,riven: tests/221_lune_play150.luau - a virtual BURNING character played from creation to LUNE_PLAY150_TO (default 150) through every region (unset = that test only checks its setup)
+    #   LUNE_PLAY150_XP=10: experience multiplier for that run (shortens the grind so the run fits in minutes; flow, not pacing, is what it checks) · LUNE_PLAY150_SECS=420: wall-clock budget per class
+    p150 = os.environ.get('LUNE_PLAY150', '')
+    parts.append('PLAY150 = ' + ('"' + ''.join(c for c in p150 if c.isalnum() or c == ',') + '"' if p150 else 'nil'))
+    parts.append('PLAY150_TO = %d' % int(os.environ.get('LUNE_PLAY150_TO', '150')))
+    parts.append('PLAY150_XP = %g' % float(os.environ.get('LUNE_PLAY150_XP', '10')))
+    parts.append('PLAY150_SECS = %g' % float(os.environ.get('LUNE_PLAY150_SECS', '420')))
+    parts.append('PLAY150_LOG = %s' % ('true' if os.environ.get('LUNE_PLAY150_LOG') else 'false'))
+    parts.append('PLAY150_DEBUG = %s' % ('true' if os.environ.get('LUNE_PLAY150_DEBUG') else 'false'))
     # LUNE_PLAY_NODODGE=1: the virtual player does NOT dodge story-boss attacks (it stands and hits) - measures whether the bosses can be beaten without dodging
     parts.append('PLAY_NODODGE = %s' % ('true' if os.environ.get('LUNE_PLAY_NODODGE') else 'false'))
     # LUNE_RAID=1: tests/104_lune_raid_dps.luau measures the 4-player max DPS against the weekly boss for real (about 2 minutes); unset = it only checks the recorded numbers against the boss HP

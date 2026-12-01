@@ -692,7 +692,7 @@ return {
 				kind = "dungeon",
 				name = "거울 호수",
 				lv = 150,
-				lvMax = 160,
+				lvMax = 200,
 				mobLv = 155,
 				base = "dg13",
 				door = { scene = "r5s", x = 536 },
