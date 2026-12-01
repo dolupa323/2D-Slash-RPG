@@ -431,3 +431,37 @@ end
 for k, v in AUTO_WAS do
 	Macro.DATA.auto[k] = v
 end
+
+-- 매크로 확인 문제를 없앤 설계(2026-12-01 밤 S571 — 사용자 "매크로방지 그림뜨는거 그런것도걍 없애자" · design/macro.js auto.quiz = false):
+--  관리자가 보내도 · 때가 되어도 문제가 화면에 가지 않는다 · 남아 있던 「보상 멈춤」 · 문제는 접속할 때 풀린다
+do
+	eq(Macro.DATA.auto.quiz, false, "설계: 매크로 확인 문제 꺼짐")
+	local pq = { UserId = 8513, Name = "문제없음", DisplayName = "문제없음", attrs = {}, SetAttribute = function(self, k, v) self.attrs[k] = v end, Kick = function() end }
+	handlers.Ready(pq)
+	local mq = handlers.Chars(pq, "create", "문제없음", "axion")
+	handlers.Chars(pq, "enter", mq.id)
+	World.jump(pq, "hunt")
+	local sq = World.session(pq)
+	World.tick(1.1)
+	expect(sq.macro ~= nil, "매크로 기록은 그대로 시작한다(관리 창)")
+	Guard.force(sq)
+	sq.macro.saved.hs = 10 ^ 6 -- (쉬지 않고 오래 잡았다 — 켜져 있으면 문제가 올 때)
+	table.clear(sent)
+	for _ = 1, 3 do
+		World.tick(1.1)
+	end
+	local got = false
+	for _, f in sent do
+		if f.name == "MacroView" and f.player == pq and f.args[1].check then
+			got = true
+		end
+	end
+	expect(not got and not Macro.pending(sq.macro), "관리자가 보내도 · 때가 되어도 문제가 오지 않는다")
+	expect(not sq.hero.inCheck and not sq.hero.noReward, "맞지 않는 · 보상 없는 표시가 없다")
+	-- 그 전에 걸린 보상 멈춤 · 떠 있던 문제가 계정에 남아 있었다 → 다시 시작하면 풀린다
+	sq.macro.saved.stopped, sq.macro.saved.pending = true, true
+	Guard.start(sq)
+	expect(not Macro.stopped(sq.macro) and not Macro.pending(sq.macro), "남아 있던 보상 멈춤 · 문제는 접속할 때 풀린다")
+	expect(not sq.hero.noReward, "보상이 다시 나온다")
+	World.removePlayer(pq)
+end

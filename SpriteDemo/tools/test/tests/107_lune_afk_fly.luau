@@ -13,6 +13,9 @@ local Items = req("ReplicatedStorage/shared/lune/sim/items")
 local AFK = COMBAT.afk
 -- (2026-12-01 사용자 "이제 매크로 임의판단 자동제재는 하지마": 스스로 오는 날파리는 설계에서 껐다(afk.js when.stopped = false — 시험 218). 이 시험은 날파리의 셈 자체를 보므로 켜 놓고 본다 — 끝에서 되돌린다)
 local STOPPED_WAS = AFK.when.stopped
+local QUIZ_DATA = req("ReplicatedStorage/shared/lune/sim/macro").DATA.auto -- (매크로 확인 문제도 설계에서 껐다 — 2026-12-01 밤 S571 · 시험 85 끝. 이 시험은 문제가 떠 있는 동안을 보므로 켜 놓고 본다 — 끝에서 되돌린다)
+local QUIZ_WAS = QUIZ_DATA.quiz
+QUIZ_DATA.quiz = true
 AFK.when.stopped = true
 local DT = 1 / 20
 
@@ -355,3 +358,4 @@ do
 end
 
 AFK.when.stopped = STOPPED_WAS
+QUIZ_DATA.quiz = QUIZ_WAS

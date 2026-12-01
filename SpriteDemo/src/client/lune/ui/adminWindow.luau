@@ -15,6 +15,7 @@ local Lang = require(lune.lang)
 local Format = require(lune.ui.format)
 local Ui = require(script.Parent.ui)
 local MACRO = require(lune.data["macro.generated"]) -- 매크로 탭의 등급 이름 · 문턱(2026-11-09)
+local MACRO_QUIZ = not (MACRO.auto and MACRO.auto.quiz == false) -- 매크로 확인 문제가 켜져 있나(2026-12-01 밤 S571 — 꺼져 있으면 「보내기」를 숨긴다)
 local ViewOpts = require(script.Parent.Parent.viewOpts)
 local CLASSES = require(lune.data["classes.generated"]) -- 「DPS」 탭의 직업 이름(2026-11-25)
 
@@ -816,7 +817,9 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 						Ui.text(p, text, 0, y + 6, w - 148, { color = if (r.jail or 0) > 0 then C.red else vColor(r.verdict) })
 						local name = tostring(r.name)
 						Ui.button(p, "기록", w - 146, y, 46, function() openRec(name) end, { h = 22, font = "small" }).frame.Name = "Do_macroRec" .. shown
-						Ui.button(p, "보내기", w - 96, y, 46, function() ask("macroSend", r.uid, nil, nil, function() refresh() end) end, { h = 22, font = "small" }).frame.Name = "Do_macroSend" .. shown
+						if MACRO_QUIZ then -- (매크로 확인 문제를 없앤 동안은 「보내기」가 없다 — 2026-12-01 밤 S571 · 설계 auto.quiz)
+							Ui.button(p, "보내기", w - 96, y, 46, function() ask("macroSend", r.uid, nil, nil, function() refresh() end) end, { h = 22, font = "small" }).frame.Name = "Do_macroSend" .. shown
+						end
 						Ui.button(p, "풀기", w - 46, y, 46, function() ask("macroClear", r.uid, nil, nil, function() refresh() end) end, { h = 22, font = "small" }).frame.Name = "Do_macroClear" .. shown
 						y += 26
 						-- (행동 로그의 까닭 줄은 2026-11-19에 뺐다 — 제재와 무관한 수가 줄마다 붙어 무엇이 걸리는지 가렸다. 구간은 그 계정의 기록 「구간 · 경고」에 있다)

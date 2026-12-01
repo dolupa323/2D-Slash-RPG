@@ -83,6 +83,10 @@ end
 function Guard.start(s)
 	local acct = s.acct
 	s.macro = Macro.new(os.time(), if acct then acct.macro else nil)
+	if not Macro.auto("quiz") and (Macro.stopped(s.macro) or Macro.pending(s.macro)) then -- 문제를 없앤 뒤(2026-12-01 밤 S571 — 설계 auto.quiz): 남아 있던 문제 · 「사냥 보상 멈춤」을 푼다
+		Macro.clear(s.macro)
+		s.dirty = true
+	end
 	if Macro.autoFree(s.macro, os.time()) then -- 자동 감옥을 끈 뒤(2026-12-01): 게임이 스스로 걸어 둔 감옥이 남아 있으면 푼다(다음 1초에 World.jailStep이 잡혀 온 자리로)
 		s.dirty = true
 	end
@@ -189,7 +193,7 @@ function Guard.tick(s, key: string?)
 	local what = Macro.tick(st, now, { hunt = Guard.huntScene(key), rift = scT ~= nil and scT.rift ~= nil and scT.rift ~= false and not scT.dungeon }, function() -- (rift = 균열의 방: 사냥 맵은 아니지만 쉬는 곳도 아니다 — 2026-11-19 검토 ④)
 		return rng:NextNumber()
 	end)
-	if what == "issue" then
+	if what == "issue" and Macro.auto("quiz") then -- (문제가 꺼져 있으면 내지 않는다 — 2026-12-01 밤 S571 사용자 "매크로방지 그림뜨는거 … 걍 없애자")
 		st.asked = nil -- 서버가 낸 문제(스스로 청한 것이 아니다)
 		Macro.issue(st, now, function(n)
 			return rng:NextInteger(1, n)
@@ -240,7 +244,7 @@ function Guard.onRemote(s, action: string, a: any, b: any)
 		--  보상이 멈춘 사람이 문제를 청하고 → 세 번 틀리고 → 다시 청하기를 되풀이하면 토벌에서 내내 맞지 않을 수 있었다)
 		local sc = SCENES.scenes[SCENES.base(s.scene) or s.scene]
 		local danger = sc ~= nil and (sc.rift or sc.dungeon or (sc.bosses ~= nil and #sc.bosses > 0)) or false
-		if not danger and Macro.stopped(st) and not Macro.pending(st) and Macro.retryIn(st, now) <= 0 then
+		if Macro.auto("quiz") and not danger and Macro.stopped(st) and not Macro.pending(st) and Macro.retryIn(st, now) <= 0 then
 			st.asked = true
 			Macro.issue(st, now, function(n)
 				return rng:NextInteger(1, n)
@@ -313,7 +317,7 @@ end
 
 -- 관리자
 function Guard.force(s)
-	if s.macro then
+	if s.macro and Macro.auto("quiz") then -- (문제가 꺼져 있으면 관리자도 보내지 않는다 — S571)
 		Macro.forceNow(s.macro)
 		note(s, "force")
 	end

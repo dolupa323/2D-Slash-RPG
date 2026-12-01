@@ -9,7 +9,7 @@ local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
 local D = Macro.DATA
 
 -- ①
-for _, k in { "jail", "warn", "ladder", "often" } do
+for _, k in { "jail", "warn", "ladder", "often", "quiz" } do -- (quiz = 매크로 확인 문제 — 2026-12-01 밤 S571 사용자 "매크로방지 그림뜨는거 그런것도걍 없애자" · 서버 쪽은 시험 85 끝)
 	eq(D.auto[k], false, "설계: 자동 " .. k .. " 꺼짐")
 	eq(Macro.auto(k), false, "셈: 자동 " .. k .. " 꺼짐")
 end
