@@ -320,10 +320,10 @@ function Title.run(select, io)
 			if kdim.Parent then
 				kdim:Destroy()
 			end
+			busy = false -- (먼저 푼다 — ask는 busy인 동안 아무것도 보내지 않는다: 2026-12-01 밤까지 고른 타입이 서버에 가지 않아 들어올 때마다 다시 물었다)
 			if chosenType then
 				ask("keytype", chosenType, nil)
 			end
-			busy = false
 		sel.keyType = chosenType or sel.keyType -- (다시 묻지 않게 — 서버도 적었다)
 		return true
 	end

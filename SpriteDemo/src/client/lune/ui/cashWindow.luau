@@ -825,7 +825,9 @@ function CashWindow.build(body: Frame, ctx, w: number, h: number, arg: any, grid
 			end
 			local g = Items.goods(id)
 			local ry = 22 + (i - 1) * ROW
-			local ic = Ui.worldIcon(tip, g and g.icon or nil, 6, ry, 18)
+			local ic = Ui.pic(tip, nil, 6, ry) -- (작은 그림 18점 그대로 — Ui.worldIcon은 게임 세계의 배율(18 x 2.5점쯤)로 키워 판 밖으로 넘쳤다: 2026-12-01 밤 사용자 "아이콘 다 넘쳤잖아")
+			Ui.setWorldIcon(ic, g and g.icon or nil)
+			ic.Size = UDim2.fromOffset(18, 18)
 			ic.ZIndex = 41
 			Ui.text(tip, ((g and g.name) or id) .. " ×" .. tostring(e[2]), 30, ry + 3, TW - 36, { z = 41 })
 		end

@@ -184,6 +184,12 @@ do
 	expect(selfMsg ~= nil and selfMsg.keyType == "arrow", "내 상태가 다시 온다")
 	handlers.KeyType(player, "mouse")
 	eq(s.acct.keyType, "arrow", "모르는 타입은 무시한다")
+	-- 나갔다가 다시 들어오면 고른 타입이 남아 있다(2026-12-01 밤 사용자 "왜 게임을 들어갈때마다 조작타입을 선택해야해?") — 고르기 화면의 표가 다시 묻지 않는다
+	World.removePlayer(player)
+	local again = handlers.Ready(player)
+	local selView = again and (again.select or again)
+	expect(disk[player.UserId] and disk[player.UserId].keyType == "arrow", ("나갈 때 저장된 계정에 조작 타입이 있다(%s)"):format(tostring(disk[player.UserId] and disk[player.UserId].keyType)))
+	expect(selView and selView.keyType == "arrow", ("다시 들어온 고르기 화면의 표: 고른 타입(%s) — 다시 묻지 않는다"):format(tostring(selView and selView.keyType)))
 	local _ = first
 end
 
