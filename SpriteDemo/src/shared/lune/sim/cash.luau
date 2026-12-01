@@ -357,7 +357,13 @@ function Cash.bought(c, key: string, now: number): number
 	elseif p.limit.per == "active" then
 		return if Pass.active(c.pass, now) then 1 else 0 -- 달빛 패스: 지금 패스가 있나(끝난 뒤에 다시 산다)
 	end
-	return c.once[key] or 0
+	return c.once[Cash.onceKey(key)] or 0
+end
+-- 계정에 한 번(per all)의 산 수를 적는 이름: 판(limit.round — 2판부터)이 바뀌면 새로 센다(그 전 판의 기록은 남는다 — 2026-12-01 밤 첫걸음 묶음 2판)
+function Cash.onceKey(key: string): string
+	local p = PRODUCT[key]
+	local r = p and p.limit and p.limit.round
+	return if typeof(r) == "number" and r > 1 then key .. "#" .. r else key
 end
 
 -- 주머니 · 상자의 레벨대: 계정에서 가장 높은 캐릭터 레벨을 레벨대로 내린다(1~9 → 1)
@@ -518,10 +524,14 @@ local function giveProduct(acct, key: string, now: number, baseChars: number?, l
 		openBox(c, key)
 	elseif key == "charx" then
 		c.slots = math.min(c.slots + 1, D.rules.charCap - (baseChars or 6))
-	elseif key == "starter" then
+	elseif key == "starter" then -- 첫걸음 묶음 2판(2026-12-01 밤 — 공방 bm.js의 what · 따로 사면 540 루나어치)
 		addBox(c, "bm_bagx", 1)
+		addBox(c, "bm_storex", 1)
+		addBox(c, "bm_exp", 2)
+		addBox(c, "bm_drop", 1)
 		addBox(c, "bm_money_" .. band, 1)
-		addBox(c, "bm_dust_" .. band, 1)
+		addBox(c, "bm_dust_" .. band, 2)
+		addBox(c, "yunseul", 2)
 	elseif PET[key] then
 		c.pets[key] = true -- 펫: 산 계정에 바로(꺼내 둔 것이 없으면 바로 꺼낸다)
 		Cash.petAuto(c, key)
@@ -551,7 +561,7 @@ local function giveProduct(acct, key: string, now: number, baseChars: number?, l
 			end
 			c.wc[key] = (c.wc[key] or 0) + 1
 		else
-			c.once[key] = (c.once[key] or 0) + 1
+			c.once[Cash.onceKey(key)] = (c.once[Cash.onceKey(key)] or 0) + 1
 		end
 	end
 	return true
@@ -1261,7 +1271,8 @@ function Cash.unpack(data: any, baseChars: number?)
 	for _, field in { "wc", "once" } do
 		if typeof(data[field]) == "table" then
 			for k, n in data[field] do
-				if PRODUCT[k] and whole(n, 0, 1e6) then
+				local base = if typeof(k) == "string" then (string.match(k, "^([%w_]+)#%d+$") or k) else k -- (판이 붙은 이름 「starter#2」 — 2026-12-01 밤 Cash.onceKey)
+				if PRODUCT[base] and whole(n, 0, 1e6) then
 					c[field][k] = n
 				end
 			end

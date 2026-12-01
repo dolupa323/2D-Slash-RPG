@@ -102,7 +102,7 @@ function Guild.txCreate(old, id: string, name: string, key: string, card, at: nu
 		return nil, false, W.taken
 	end
 	local doc = { v = 1, id = id, name = name, master = key, made = at, notice = "", house = false, members = {}, log = {} }
-	doc.members[key] = { n = card.n, c = card.c, l = card.l, r = "master", j = at }
+	doc.members[key] = { n = card.n, c = card.c, l = card.l, r = "master", j = at, s = at }
 	note(doc, at, "made", card.n)
 	return doc, true, nil
 end
@@ -120,7 +120,7 @@ function Guild.txJoin(old, key: string, card, by: string, at: number)
 		return nil, false, W.full
 	end
 	doc = copy(doc)
-	doc.members[key] = { n = card.n, c = card.c, l = card.l, r = "member", j = at }
+	doc.members[key] = { n = card.n, c = card.c, l = card.l, r = "member", j = at, s = at }
 	note(doc, at, "join", card.n)
 	return doc, true, nil
 end
@@ -221,14 +221,22 @@ function Guild.txHouse(old, by: string, at: number)
 end
 
 -- 내 카드(이름 · 레벨)를 지금의 것으로(바뀌었을 때만 쓴다)
-function Guild.txCard(old, key: string, card)
+-- seen = 지금(마지막 접속 — 2026-12-01 밤 유저 의견 "길드원 최근 접속 시각"): 적어 둔 것보다 Guild.SEEN_GAP초 넘게 지났을 때만 새로 적는다(접속 중인 사람이 5분마다 쓰지 않게)
+Guild.SEEN_GAP = 600
+function Guild.seenStale(m, seen: number?): boolean
+	return seen ~= nil and seen - (tonumber(m.s) or 0) >= Guild.SEEN_GAP
+end
+function Guild.txCard(old, key: string, card, seen: number?)
 	local doc = Guild.clean(old)
 	local m = doc and doc.members[key]
-	if not m or (m.n == card.n and m.c == card.c and m.l == card.l) then
+	if not m or (m.n == card.n and m.c == card.c and m.l == card.l and not Guild.seenStale(m, seen)) then
 		return nil, true, nil
 	end
 	doc = copy(doc)
 	doc.members[key].n, doc.members[key].c, doc.members[key].l = card.n, card.c, card.l
+	if seen then
+		doc.members[key].s = seen
+	end
 	return doc, true, nil
 end
 
@@ -237,7 +245,7 @@ end
 function Guild.view(doc, key: string, online)
 	local list = {}
 	for k, m in doc.members do
-		table.insert(list, { key = k, name = m.n, class = m.c, level = m.l, role = m.r, joined = m.j or 0, here = online ~= nil and online[k] == true })
+		table.insert(list, { key = k, name = m.n, class = m.c, level = m.l, role = m.r, joined = m.j or 0, seen = tonumber(m.s) or 0, here = online ~= nil and online[k] == true }) -- seen = 마지막 접속(초 — 0 = 모름: 이 고침 전에 들어와 아직 접속하지 않았다)
 	end
 	table.sort(list, function(a, b)
 		if RANK_OF[a.role] ~= RANK_OF[b.role] then

@@ -358,7 +358,12 @@ local function makeButton(t)
 	local size = px(rw)
 	local frame = Instance.new("Frame")
 	frame.Name = "T" .. t.no
-	frame.Position = UDim2.fromOffset(px(rx), px(ry))
+	-- Roblox 기본 단추 무리(왼쪽 위 — 로고 · 메뉴 · 채팅 · 마이크) 밑에 놓이는 단추는 그 오른쪽으로 민다(2026-12-01 밤 유저 제보 「모바일 채팅 ui」: 「채팅」 단추가 가려졌다 — Stage.insetLeft · insetTop)
+	local bx, by = px(rx), px(ry)
+	if by < Stage.insetTop and bx < Stage.insetLeft then
+		bx = Stage.insetLeft + 4
+	end
+	frame.Position = UDim2.fromOffset(bx, by)
 	frame.Size = UDim2.fromOffset(px(rw), px(rh))
 	frame.BackgroundColor3 = C.ink
 	frame.BackgroundTransparency = 0.4

@@ -34,6 +34,16 @@ GuildWindow.tab = "members"
 GuildWindow.NAME_W = 150 -- 「Lv.150 이름」의 폭
 GuildWindow.ROLE_W = 56 -- 직위의 폭
 GuildWindow.HERE_W = 60 -- 「접속 중」의 폭(영문 Online now)
+-- 마지막 접속의 글(2026-12-01 밤): 1시간 아래 = 「n분 전」(1분 아래도 1분) · 하루 아래 = 「n시간 전」 · 그 위 = 「n일 전」
+function GuildWindow.seenText(ago: number): string
+	ago = math.max(0, ago)
+	if ago < 3600 then
+		return Format.fill(WORDS.seenMin, { n = math.max(1, math.floor(ago / 60)) })
+	elseif ago < 86400 then
+		return Format.fill(WORDS.seenHour, { n = math.floor(ago / 3600) })
+	end
+	return Format.fill(WORDS.seenDay, { n = math.floor(ago / 86400) })
+end
 
 -- 위에서부터의 자리. 공지 = 제목 한 줄(18) + 글 두 줄(32 ~ 58) → 탭은 62부터(시험 185가 겹치지 않는지 잰다)
 local LIST_Y = 80
@@ -285,6 +295,8 @@ function GuildWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 			Ui.text(scroll, GuildWindow.line(m.level, m.name), GuildWindow.ROLE_W + 4, y + 3, GuildWindow.NAME_W, { raw = true, color = if m.key == g.me then C.accent else C.text })
 			if m.here then
 				Ui.text(scroll, WORDS.here, w - 5 - GuildWindow.HERE_W, y + 3, GuildWindow.HERE_W, { align = "right", color = C.green or C.accent })
+			elseif (m.seen or 0) > 0 then -- 마지막 접속(2026-12-01 밤 유저 의견 "길드원 최근 접속 시각같은 것도 추가해서 길드 관리하기 편하게"): 「3분 전」 · 「5시간 전」 · 「2일 전」
+				Ui.text(scroll, GuildWindow.seenText(os.time() - m.seen), w - 5 - GuildWindow.HERE_W, y + 3, GuildWindow.HERE_W, { align = "right", color = C.dim })
 			end
 			local hit = Ui.group(scroll, 0, y, w - 5, ROW, "Row" .. i)
 			Ui.hit(hit).Activated:Connect(function()

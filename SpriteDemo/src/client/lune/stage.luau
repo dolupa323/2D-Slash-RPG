@@ -22,6 +22,7 @@ Stage.uiScale = 1 -- 화면 틀의 배율(화면 픽셀 / 화면 틀의 한 점)
 Stage.ratio = 1 -- 게임 도트 하나가 화면 틀의 몇 점인가(1080p에서 2.5)
 Stage.uiW, Stage.uiH = UI.grid.w, UI.grid.h -- 지금 화면 틀의 격자
 Stage.REF_W, Stage.REF_H = UI.grid.w, UI.grid.h -- 자리를 적을 때의 기준 격자(960x540)
+Stage.insetLeft = 0 -- 화면 왼쪽 위의 Roblox 기본 단추 무리(로고 · 메뉴 · 채팅 · 마이크)가 끝나는 오른쪽 끝(화면 틀의 점 — GuiService.TopbarInset · 2026-12-01 밤 유저 제보 「모바일 채팅 ui」: 폰의 「채팅」 단추가 그 밑에 가려졌다)
 Stage.insetTop = 0 -- 화면 왼쪽 위의 Roblox 기본 단추(메뉴 · 채팅)가 가리는 높이(화면 틀의 점) — 왼쪽 위에 붙는 것은 이만큼 내려 놓는다
 
 local resized = {} -- 격자가 바뀌었을 때 부를 것들
@@ -144,6 +145,12 @@ function Stage.init()
 		end)
 		local insetWas = Stage.insetTop
 		Stage.insetTop = if okInset then math.max(0, math.ceil((inset.Y - top) / us)) else 0
+		local okBar, bar = pcall(function()
+			return GuiService.TopbarInset
+		end)
+		local leftWas = Stage.insetLeft
+		Stage.insetLeft = if okBar and bar then math.max(0, math.ceil((bar.Min.X - math.floor((real.X - hw) / 2)) / us)) else 0
+		changed = changed or Stage.insetLeft ~= leftWas
 		changed = changed or Stage.insetTop ~= insetWas -- (배율이 같아도 창의 높이가 바뀌어 Roblox 단추 띠가 덮는 높이가 바뀌면 다시 놓는다 — 달빛 상점의 윗줄: 2026-11-10)
 		if changed then
 			for _, fn in resized do

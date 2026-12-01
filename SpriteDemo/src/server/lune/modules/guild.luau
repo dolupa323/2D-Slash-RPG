@@ -1174,10 +1174,10 @@ function Guild.tick(s)
 					if s.hero.gname ~= doc.name then
 						setTag(s, doc)
 					end
-					local card = cardOf(s)
-					if m.n ~= card.n or m.l ~= card.l or m.c ~= card.c then
+					local card, seen = cardOf(s), now()
+					if m.n ~= card.n or m.l ~= card.l or m.c ~= card.c or Sim.seenStale(m, seen) then -- (마지막 접속도 — 2026-12-01 밤 · SEEN_GAP초마다)
 						local wrote, _, _, new = update("g_" .. id, function(old)
-							return Sim.txCard(old, key, card)
+							return Sim.txCard(old, key, card, seen)
 						end)
 						if wrote then
 							remember(id, new)

@@ -7957,5 +7957,12 @@ return {
 		["화상 #초 — 초마다 공격력의 #%"] = "Burn # s — #% of your attack every second",
 		["용권 데미지 +#% · 용권을 쓴 뒤 #초 동안 데미지 +#%"] = "Dragon Fist DMG +#% · DMG +#% for # s after a Dragon Fist",
 		["연환 {n}단"] = "Chain step {1}",
+		["계정에 한 번 — # 루나어치를 # 루나에"] = "Once per account — # Luna of items for # Luna",
+		["리틀 리틀 액시온"] = "Little Little Axion",
+		["리틀 리틀 리븐"] = "Little Little Riven",
+		["리틀 리틀 리퍼"] = "Little Little Reaper",
+		["리틀 리틀 무니"] = "Little Little Mooni",
+		["리틀 살라맨더"] = "Little Salamander",
+		["산 것은 「보관함」에 들어온다"] = "Purchases go to your Storage Box",
 	},
 }

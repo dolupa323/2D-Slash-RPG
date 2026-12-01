@@ -650,6 +650,9 @@ function CashWindow.build(body: Frame, ctx, w: number, h: number, arg: any, grid
 	-- 수 고르기(2026-11-06): pick = { buy = 상품 }(1개 · 5개 · 10개 — 선물하기면 고른 묶음으로 닉네임 칸) · { box = 보관함의 줄, id, n, icon, name }(나눠 받기 — takeN개)
 	local pick, takeN = nil, 1
 	local textW = w - S.textX - S.sideW - 8
+	-- 지금 루나(2026-12-01 밤 사용자 "달빛상점에서 루나 얼마나 가지고있는지 너무 안보여 좀 가시성 좋게"): 루나 그림 + 금색 큰 숫자(본문 글꼴) · 그 옆에 작게 안내 — 그 전: 흐린 한 줄 「루나 n — 산 것은 …」
+	local lunaPic = Ui.pic(body, (BM.luna and BM.luna.icon) or "bm_luna", 0, -4)
+	local lunaNum = Ui.text(body, "", 26, 1, 120, { font = "body", color = C.gold, outline = true })
 	local head = Ui.text(body, W.head, 0, 2, w - S.giftW - 8, { color = C.dim })
 	local giftBtn = Ui.button(body, W.giftMode, w - S.giftW, 0, S.giftW, function()
 		giftMode = not giftMode
@@ -1159,7 +1162,17 @@ function CashWindow.build(body: Frame, ctx, w: number, h: number, arg: any, grid
 		for _, b in { minus, plus, maxB, takeGo } do
 			b.frame.Visible = false
 		end
-		head:set(if giftMode then W.giftHead else Format.fill(W.head, { n = Format.comma((v and v.luna) or 0) })) -- (지금 루나 — 2026-11-11)
+		lunaPic.Visible = not giftMode
+		lunaNum:show(not giftMode)
+		if giftMode then
+			head:move(0, 2)
+			head:set(W.giftHead)
+		else
+			lunaNum:set(Format.fill(W.price, { n = Format.comma((v and v.luna) or 0) })) -- 「12,345 루나」
+			local nw = lunaNum:size()
+			head:move(26 + nw + 8, 3)
+			head:set(W.headHint or "")
+		end
 		giftBtn:setText(if giftMode then W.giftBack else W.giftMode)
 		giftBtn:setMain(giftMode)
 		giftBox.Visible = form

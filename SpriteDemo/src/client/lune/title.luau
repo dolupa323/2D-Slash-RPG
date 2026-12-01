@@ -289,6 +289,44 @@ function Title.run(select, io)
 		holder.ZIndex = 41
 		return Ui.panel(holder, 0, 0, w, h), dim
 	end
+	-- 조작 타입 고르기 판(2026-11-24 저녁 — 공방 design/ui.js의 KEYTYPE): 계정이 아직 고르지 않았고 키보드로 하는 사람이면 두 장 가운데 하나를 고르게 한다 → 서버가 계정에 적는다
+	--  (2026-12-01 밤 사용자 "wasd 이동 구현 하나도안되있고" — 그 전에는 새 캐릭터를 만든 직후에만 물어, 11-24 전에 만든 계정은 묻지도 않고 방향키 타입이었다: 이제 캐릭터를 골라 들어갈 때도 한 번 묻는다)
+	local function askKeyType(b, sel): boolean
+		if not (sel and sel.keyType == false and UserInputService.KeyboardEnabled and not Stage.touchLike()) then
+			return false
+		end
+			busy = true -- (고르는 동안 「만들기」가 다시 눌리지 않게)
+			local KT = require(ReplicatedStorage.shared.lune.data["ui.generated"]).keyType
+			local A = KT.ask
+			local kpanel, kdim = modal(b, A.w, A.h)
+			local chosenType: string? = nil
+			Ui.text(kpanel, KT.words.title, 0, 10, A.w, { font = "body", align = "center", color = C.gold })
+			for i, q in KT.list do
+				local cx = math.floor((A.w - A.cardW * #KT.list - 8 * (#KT.list - 1)) / 2) + (i - 1) * (A.cardW + 8)
+				local card = Ui.panel(kpanel, cx, 32, A.cardW, A.cardH)
+				card.Name = "KeyType_" .. q.id
+				Ui.text(card, q.name, 0, 8, A.cardW, { font = "body", align = "center", color = C.accent })
+				for k, line in q.lines do
+					Ui.text(card, line, 8, 26 + (k - 1) * 14, A.cardW - 16, { align = "center" })
+				end
+				Ui.button(card, KT.words.pick, math.floor((A.cardW - 120) / 2), A.cardH - 30, 120, function()
+					chosenType = chosenType or q.id
+				end, { h = 24, main = true }).frame.Name = "Pick"
+			end
+			Ui.text(kpanel, KT.words.hint, 0, A.h - 22, A.w, { align = "center", color = GRAY })
+			while not chosenType and kdim.Parent do
+				task.wait(0.05)
+			end
+			if kdim.Parent then
+				kdim:Destroy()
+			end
+			if chosenType then
+				ask("keytype", chosenType, nil)
+			end
+			busy = false
+		sel.keyType = chosenType or sel.keyType -- (다시 묻지 않게 — 서버도 적었다)
+		return true
+	end
 
 	-- ---------- 캐릭터 고르기 ----------
 	local picked = 1
@@ -472,6 +510,11 @@ function Title.run(select, io)
 			if c.name == "" then
 				openName(c)
 				return
+			end
+			if view and askKeyType(b, view) then -- (조작 타입을 아직 고르지 않은 계정 — 2026-12-01 밤)
+				if result then
+					return
+				end
 			end
 			status:color(GRAY)
 			status:set(TXT.wait)
@@ -774,37 +817,7 @@ function Title.run(select, io)
 			end
 			-- 조작 타입 고르기(2026-11-24 저녁 — 공방 design/ui.js의 KEYTYPE · 사용자 "처음에 선택할수있게해줘 wasd 가 익숙한 키타입, 방향키가 익숙한 키타입 나누어서"):
 			--  이 계정이 아직 고르지 않았고 키보드로 하는 사람이면(폰은 단추라 묻지 않는다) 두 장 가운데 하나를 고르게 한다 → 서버가 계정에 적는다. 닫는 단추는 없다(하나는 골라야 한다)
-			if res.select and res.select.keyType == false and UserInputService.KeyboardEnabled and not Stage.touchLike() then
-				busy = true -- (고르는 동안 「만들기」가 다시 눌리지 않게)
-				local KT = require(ReplicatedStorage.shared.lune.data["ui.generated"]).keyType
-				local A = KT.ask
-				local kpanel, kdim = modal(b, A.w, A.h)
-				local chosenType: string? = nil
-				Ui.text(kpanel, KT.words.title, 0, 10, A.w, { font = "body", align = "center", color = C.gold })
-				for i, q in KT.list do
-					local cx = math.floor((A.w - A.cardW * #KT.list - 8 * (#KT.list - 1)) / 2) + (i - 1) * (A.cardW + 8)
-					local card = Ui.panel(kpanel, cx, 32, A.cardW, A.cardH)
-					card.Name = "KeyType_" .. q.id
-					Ui.text(card, q.name, 0, 8, A.cardW, { font = "body", align = "center", color = C.accent })
-					for k, line in q.lines do
-						Ui.text(card, line, 8, 26 + (k - 1) * 14, A.cardW - 16, { align = "center" })
-					end
-					Ui.button(card, KT.words.pick, math.floor((A.cardW - 120) / 2), A.cardH - 30, 120, function()
-						chosenType = chosenType or q.id
-					end, { h = 24, main = true }).frame.Name = "Pick"
-				end
-				Ui.text(kpanel, KT.words.hint, 0, A.h - 22, A.w, { align = "center", color = GRAY })
-				while not chosenType and kdim.Parent do
-					task.wait(0.05)
-				end
-				if kdim.Parent then
-					kdim:Destroy()
-				end
-				if chosenType then
-					ask("keytype", chosenType, nil)
-				end
-				busy = false
-			end
+			askKeyType(b, res.select)
 			-- 만든 캐릭터로 바로 들어간다
 			view = res.select
 			local entered = ask("enter", res.id, nil)

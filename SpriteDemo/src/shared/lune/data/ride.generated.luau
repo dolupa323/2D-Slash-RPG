@@ -40,7 +40,7 @@ return {
 		{ id = "pet_xm_ginger", name = "진저브레드 쿠키", free = "event", line = "눈꽃 상점의 펫 — 떨어진 것을 대신 줍는다" },
 		{
 			id = "pet_mini_axion",
-			name = "미니 액시온",
+			name = "리틀 리틀 액시온",
 			box = "winterpetbox",
 			line = "유니크 펫 — 맵 전체의 떨어진 것을 빨아들인다",
 			rare = true,
@@ -48,7 +48,7 @@ return {
 		},
 		{
 			id = "pet_mini_riven",
-			name = "미니 리븐",
+			name = "리틀 리틀 리븐",
 			box = "winterpetbox",
 			line = "유니크 펫 — 맵 전체의 떨어진 것을 빨아들인다",
 			rare = true,
@@ -56,7 +56,7 @@ return {
 		},
 		{
 			id = "pet_mini_reaper",
-			name = "미니 리퍼",
+			name = "리틀 리틀 리퍼",
 			box = "winterpetbox",
 			line = "유니크 펫 — 맵 전체의 떨어진 것을 빨아들인다",
 			rare = true,
@@ -64,7 +64,7 @@ return {
 		},
 		{
 			id = "pet_mini_mooni",
-			name = "미니 무니",
+			name = "리틀 리틀 무니",
 			box = "winterpetbox",
 			line = "유니크 펫 — 맵 전체의 떨어진 것을 빨아들인다",
 			rare = true,
@@ -72,7 +72,7 @@ return {
 		},
 		{
 			id = "pet_mini_sala",
-			name = "미니 살라맨더",
+			name = "리틀 살라맨더",
 			box = "winterpetbox",
 			line = "유니크 펫 — 맵 전체의 떨어진 것을 빨아들인다",
 			rare = true,

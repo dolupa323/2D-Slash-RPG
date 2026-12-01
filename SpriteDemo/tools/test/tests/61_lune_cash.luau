@@ -86,8 +86,19 @@ do
 		end
 	end
 end
--- 계정에 한 번(첫걸음 묶음)
+-- 계정에 한 번(첫걸음 묶음) — 2판(2026-12-01 밤 사용자 "이미 샀던사람도 살수있게 샀던 횟수 초기화"): 1판을 산 기록(once.starter)이 있어도 2판은 산다
+acct.bm.once.starter = 1
+expect(Cash.canBuy(acct, "starter", NOW, 0, Account.MAX), "1판을 산 계정도 2판은 산다")
+local boxBefore = #acct.bm.box
 expect(Cash.grant(acct, "starter", "s1", NOW, Account.MAX), "첫걸음 묶음")
+do
+	local got = {}
+	for _, e in acct.bm.box do
+		got[e.id] = (got[e.id] or 0) + e.n
+	end
+	expect((got.bm_bagx or 0) >= 1 and (got.bm_storex or 0) >= 1 and (got.bm_exp or 0) >= 2 and (got.bm_drop or 0) >= 1 and (got.yunseul or 0) >= 2, "2판의 구성: 가방 · 창고 확장권 · 경험치 쿠폰 2 · 드롭률 쿠폰 · 윤슬 조각 2")
+	expect(#acct.bm.box > boxBefore, "보관함에 들어왔다")
+end
 expect(not Cash.canBuy(acct, "starter", NOW, 0, Account.MAX), "첫걸음 묶음은 계정에 한 번")
 -- 준비 중(번호 · 그림이 없는 것)은 주지 않는다
 expect(not Cash.grant(acct, "mount", "m1", NOW, Account.MAX), "탈것은 아직 준비 중(그림)")
@@ -209,7 +220,8 @@ expect(back, "계정을 다시 읽는다")
 eq(back.bm.store, acct.bm.store, "창고 확장")
 eq(#back.bm.rec, #acct.bm.rec, "처리한 결제 번호")
 eq(back.bm.wc.money, nil, "제한 없는 상품은 주간 수를 세지 않는다")
-eq(back.bm.once.starter, 1, "계정에 한 번")
+eq(back.bm.once["starter#2"], 1, "계정에 한 번(2판의 수 — 저장했다 읽어도)")
+eq(back.bm.once.starter, 1, "1판의 기록도 남는다")
 eq(#back.bm.box, 1, "보관함(쿠폰 하나)")
 local hb = Hero.unpack(1, back.chars[1].hero)
 eq(hb.bagPaid, h2.bagPaid, "가방 확장")

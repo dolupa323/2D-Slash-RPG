@@ -79,6 +79,7 @@ end
 
 -- 땅에 떨어진 장비의 귀퉁이 표시(게임 세계의 그림 — client/lune/effects.luau가 쓴다): 보통이면 nil
 local TIER = { "tier0", "tier1", nil, "tier3", "tier4" }
+ItemCell.TRI = 6 -- 칸의 등급 귀퉁이 한 변(점 — 땅의 부품 tier와 같은 6 · 2026-12-01 밤)
 function ItemCell.tier(it): string?
 	return TIER[it.q]
 end
@@ -140,6 +141,19 @@ function ItemCell.new(parent: Instance, x: number, y: number, onClick: (any) -> 
 		b.ZIndex = 7
 	end
 	lockMark.Visible = false
+	-- 등급 귀퉁이(2026-12-01 밤 — 유저 의견 "맵에 드롭된 아이템에는 왼쪽 위에 삼각형 … 가방에서는 안 보이니까"): 땅에 떨어진 장비(ItemCell.tier — 부품 tier0 ~ 4)와 같은 자리 · 같은 색의
+	--  왼쪽 위 직각 삼각형(한 변 TRI점 · 어두운 테 한 점) — 보통(q 3)이면 없다 · 묶음 · 펫 · 탈것에는 없다
+	local tri = Ui.group(outer, 1, 1, ItemCell.TRI + 1, ItemCell.TRI + 1, "Tier")
+	tri.ZIndex = 6
+	local triRows = {}
+	for r = 0, ItemCell.TRI - 1 do
+		local edge = Ui.box(tri, 0, r, ItemCell.TRI - r + 1, 1, C.ink)
+		edge.ZIndex = 6
+		local fill = Ui.box(tri, 0, r, ItemCell.TRI - r, 1, C.text)
+		fill.ZIndex = 7
+		triRows[r + 1] = fill
+	end
+	tri.Visible = false
 	local veil = Ui.box(outer, 1, 1, S - 2, S - 2, C.ink, 0.45) -- 아직 열리지 않은 칸
 	veil.Name = "Locked"
 	veil.ZIndex = 5
@@ -177,6 +191,14 @@ function ItemCell.new(parent: Instance, x: number, y: number, onClick: (any) -> 
 		slot:setOn(opts.selected == true or opts.hot == true)
 		veil.Visible = opts.locked == true
 		lockMark.Visible = it ~= nil and it.lock == true -- (아이템 잠금 — opts.locked는 「아직 열리지 않은 칸」)
+		local q = it and not it.item and not it.ride and it.q or nil
+		local col = q and q ~= 3 and ItemCell.QUALITY[q] or nil
+		tri.Visible = col ~= nil
+		if col then
+			for _, f in triRows do
+				f.BackgroundColor3 = col
+			end
+		end
 	end
 	cell:set(nil)
 	return cell

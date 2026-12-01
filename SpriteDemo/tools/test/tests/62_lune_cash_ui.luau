@@ -31,6 +31,9 @@ local function text(_, value, x, y, width, opts)
 	function t.move(_, nx, ny)
 		t.x, t.y = nx, ny
 	end
+	function t.size(_) -- (달빛 상점의 큰 루나 숫자 뒤에 안내를 놓는다 — 2026-12-01 밤)
+		return #tostring(t.value) * 6, 12
+	end
 	function t.show(_, on)
 		t.shown = on
 	end
@@ -227,7 +230,7 @@ for i, t in BM.shop.tabs do
 	T[t[1]] = i
 end
 expect(tabs[1].on, "처음은 편의 탭")
-expect(textOf(Format.fill(W.head, { n = "0" })) ~= nil, "안내 한 줄 = 지금 루나(2026-11-11 — 처음 0)")
+expect(textOf(Format.fill(W.price, { n = "0" })) ~= nil and textOf(W.headHint) ~= nil, "지금 루나 = 금색 큰 숫자 「0 루나」 + 그 옆의 안내(2026-12-01 밤 — 그 전: 흐린 한 줄)")
 expect(textOf("3") ~= nil, "보관함 옆에 받을 것의 수(경험치 쿠폰 2 + 주머니 1)")
 -- 편의 탭: 첫 줄 = 첫걸음 묶음
 local rows = CashWindow.rows(view, 1)
@@ -453,7 +456,7 @@ do
 	end
 	view.giftLock = nil
 	gm.click()
-	expect(gm.label == W.giftMode and textOf(Format.fill(W.head, { n = Format.comma(view.luna or 0) })) ~= nil, "다시 누르면 「구매」로")
+	expect(gm.label == W.giftMode and textOf(Format.fill(W.price, { n = Format.comma(view.luna or 0) })) ~= nil, "다시 누르면 「구매」로(지금 루나가 다시 보인다)")
 end
 -- 패스 탭: 2026-10-21 사용자 "달빛패스 일딴 비활성화해" — 탭이 없다(다시 켜면 아래가 돈다)
 if not T.pass then
