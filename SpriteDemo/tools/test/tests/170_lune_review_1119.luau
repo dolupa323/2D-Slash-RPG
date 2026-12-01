@@ -343,6 +343,9 @@ end
 
 -- ---- ⑥ 매크로 「다시 확인」 ----
 do
+	local AUTO = req("ReplicatedStorage/shared/lune/sim/macro").DATA.auto -- (매크로 확인 문제는 설계에서 껐다 — 2026-12-01 밤 S571 · 이 칸은 「다시 확인」의 셈을 보므로 켜 놓고 본다 — 끝에서 되돌린다)
+	local QUIZ_WAS = AUTO.quiz
+	AUTO.quiz = true
 	World.jump(p, "town")
 	s.loading = nil
 	World.tick(1.1) -- (매크로 확인은 서버의 1초 걸음에서 시작한다)
@@ -380,6 +383,7 @@ do
 		eq(s.hero.invuln, 0, "스스로 청한 문제를 놓치면 3초 보호가 없다(되풀이해 내내 맞지 않는 길)")
 	end
 	st.saved.stopped, st.saved.stopUntil, st.check = false, 0, nil
+	AUTO.quiz = QUIZ_WAS
 end
 
 -- ---- ⑤ 보상이 멈춘 사람이 깎은 몫 ----

@@ -702,14 +702,26 @@ local function play(class: string, goalLevel: number, budget: number)
 	end
 	local function accept(def, giver, label: string): boolean
 		if goNpc(def, giver) then
+			-- 받아 둔 퀘스트가 가득(Quests.MAX_ACTIVE)이면 이 검사가 끝낼 수 없어 미뤄 둔 것(파티 보스 · 막힌 일)을 그만둔다 — 사람도 그렇게 자리를 비운다
+			--  (2026-12-01 밤 최종 점검: 그 전에는 그런 퀘스트가 열 칸을 차지해 Lv.59부터 새 퀘스트를 하나도 받지 못했다 — 게임이 아니라 이 검사의 가상 플레이어의 일)
+			if #Quests.active(h.quests) >= Quests.MAX_ACTIVE then
+				for _, id in Quests.active(h.quests) do
+					if skip[id] and #Quests.active(h.quests) >= Quests.MAX_ACTIVE then
+						handlers.Quest(p, "drop", id)
+						stat.dropped = (stat.dropped or 0) + 1
+					end
+				end
+			end
 			local res = handlers.Quest(p, "accept", def.id)
 			if h.quests[def.id] then
 				note(("%s「%s」 받음"):format(label, def.name))
 			else
 				skip[def.id] = true
 				local n = npcAt(SCENES.base(s.scene) or s.scene, giver)
-				block(("%s「%s」(Lv.%d)을 받지 못했다 — 대답 %s · 상태 %s · 주는 사람 %s까지 %s점 · 지금 %s"):format(label, def.name, def.lv or 0, tostring(typeof(res) == "table" and (res.msg or res.why) or res),
-					tostring(Quests.state(h.quests, h.level, def.id)), tostring(giver), tostring(n and math.floor(math.abs(n.x - h.x) + math.abs(n.y - h.y))), nameOf(s.scene)))
+				local sc = SCENES.scenes[SCENES.base(s.scene) or s.scene]
+				block(("%s「%s」(Lv.%d)을 받지 못했다 — 대답 %s · 상태 %s · 주는 사람 %s까지 %s점 · 지금 %s · 받아 둔 퀘스트 %d/%d · 이 지역에서 주나 %s"):format(label, def.name, def.lv or 0, tostring(typeof(res) == "table" and (res.msg or res.why) or res),
+					tostring(Quests.state(h.quests, h.level, def.id)), tostring(giver), tostring(n and math.floor(math.abs(n.x - h.x) + math.abs(n.y - h.y))), nameOf(s.scene),
+					#Quests.active(h.quests), Quests.MAX_ACTIVE, tostring(sc ~= nil and Quests.givesIn(def, sc.region, sc.also))) .. (if #Quests.active(h.quests) >= Quests.MAX_ACTIVE then " · 받아 둔 것 " .. table.concat(Quests.active(h.quests), ",") else "")) -- (받아 둔 수 · 지역 — 2026-12-01 밤 최종 점검: 서버는 까닭을 돌려주지 않는다)
 			end
 		else
 			skip[def.id] = true
@@ -1025,6 +1037,7 @@ for _, class in string.split(PLAY150, ",") do
 			print(("[P150] %s 「달빛 전환」을 배운 Lv.%d에 저절로 「가호」(힐러) 모드가 되었다 — 이 검사는 눌러서 「검」으로 켜고 계속했다"):format(class, stat.graceAt))
 		end
 		print(("[P150] %s Lv.%d에 닿은 때: 게임 시간 %s · 그때까지 잡은 수 %s · 끝까지 %s"):format(class, PLAY150_TO, if stat.reachedAt then clock(stat.reachedAt) else "못 닿음", tostring(stat.reachedKills), clock(stat.time)))
+		print(("[P150] %s 끝낼 수 없어 그만둔 퀘스트(받아 둔 칸이 가득 찼을 때): %d개"):format(class, stat.dropped or 0))
 		expect(stat.level >= PLAY150_TO, ("%s: Lv.%d까지 간다(지금 Lv.%d · 게임 시간 %s · 실제 %.0f초)"):format(class, PLAY150_TO, stat.level, clock(stat.time), stat.wall))
 	end
 end

@@ -363,6 +363,7 @@ do
 		title = function() end,
 		give = function(s, n)
 			gave[s.player.UserId] = (gave[s.player.UserId] or 0) + n
+			return true -- (가방에 들어갔다 — 2026-12-01 밤: 못 받으면 false)
 		end,
 	}
 	local function throw(s)
@@ -425,4 +426,16 @@ do
 	expect(not More.matchTake(mo, at, MT.daily), "하루의 수를 넘으면 받지 못한다")
 	expect(More.matchTake(mo, at + DAY, MT.daily), "다음 날은 다시")
 	Winter.clock = os.time
+end
+
+-- 달력의 큰 칸(2026-12-01 밤 최종 점검 — 자료의 열쇠가 글 "7" · "14"라 More.calGift가 수로 찾지 못해 늘 달돈 30을 줬다): 두 차수 모두 7 · 14일째는 자료의 큰 보상
+do
+	for p, big in (if MD.cal.big[1] == nil then { MD.cal.big } else MD.cal.big) do
+		for key, want in big do
+			local got = More.calGift(tonumber(key) :: number, p)
+			expect(got == want, ("달력 %d차 %s일째 = 큰 보상(달돈 %d개가 아니다)"):format(p, tostring(key), MD.cal.each[1].n))
+		end
+		local plain = More.calGift(1, p)
+		expect(plain == MD.cal.each, ("달력 %d차 1일째 = 보통 칸"):format(p))
+	end
 end

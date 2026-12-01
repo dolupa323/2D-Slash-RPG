@@ -192,8 +192,12 @@ function SnowFight.tick(deps, at: number)
 						p.acct.wn = p.acct.wn or Winter.new()
 						if Winter.More.matchTake(p.acct.wn.mo, at, MT.daily) then
 							local n = if won == 0 then MT.draw elseif m.team[uid] == won then MT.win else MT.lose
-							deps.give(p, n)
-							text = if won == 0 then Format.fill(MW.draw, { a = a, b = b, n = n }) else Format.fill(MW.win, { team = MW.teams[won], a = a, b = b, n = n })
+							if not deps.give(p, n) then
+								p.acct.wn.mo.sn -= 1 -- 가방이 차서 못 받았다: 하루의 수에서 되돌린다(2026-12-01 밤 최종 점검)
+								text = Winter.DATA.words.full
+							else
+								text = if won == 0 then Format.fill(MW.draw, { a = a, b = b, n = n }) else Format.fill(MW.win, { team = MW.teams[won], a = a, b = b, n = n })
+							end
 						else
 							text = Format.fill(MW.capped, { a = a, b = b })
 						end

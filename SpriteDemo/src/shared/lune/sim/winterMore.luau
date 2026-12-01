@@ -316,7 +316,7 @@ end
 -- 달력의 그 칸의 보상(p = 차수)
 function More.calGift(k: number, p: number?)
 	local big = CALBIG[math.min(p or 1, #CALBIG)]
-	return big[k] or M.cal.each
+	return big[k] or big[tostring(k)] or M.cal.each -- (자료의 열쇠는 글 "7" · "14" — 2026-12-01 밤 최종 점검: 수로만 찾아 7 · 14일째에도 늘 달돈 30이었다)
 end
 local function merge(into, list)
 	for _, r in list do

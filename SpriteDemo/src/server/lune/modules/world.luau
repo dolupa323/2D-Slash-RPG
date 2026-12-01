@@ -2186,9 +2186,14 @@ local function applyResult(cur, key: string, result)
 						-- 이번 주의 눈꽃 사냥터(2026-12-01 — sim/winterMore.luau More.zoneKill): 그 주의 지역에서 내 레벨의 몬스터 → 몇 마리마다 눈꽃
 						local zsc = SCENES.scenes[SCENES.base(key) or key]
 						local zc = Winter.More.zoneKill(gs.acct.wn.mo, zsc and zsc.region, Winter.nowOf(gs.acct.wn) or Winter.clock())
-						if zc > 0 and Bag.give(gs.hero, Winter.DATA.coin.id, zc) then
-							sendBag(gs)
-							fire("Megaphone", gs.player, Format.fill(Winter.More.WORDS.zoneGot, { n = zc }))
+						if zc > 0 then
+							if Bag.give(gs.hero, Winter.DATA.coin.id, zc) then
+								sendBag(gs)
+								fire("Megaphone", gs.player, Format.fill(Winter.More.WORDS.zoneGot, { n = zc }))
+							else
+								gs.acct.wn.mo.zg -= zc -- 가방이 차서 못 받았다: 이번 주의 한도에서 빼지 않는다(2026-12-01 밤 최종 점검 — 그 전에는 한도만 쓰고 눈꽃은 사라졌다)
+								fire("Megaphone", gs.player, Winter.DATA.words.full)
+							end
 						end
 						gs.dirty = true
 						if Winter.ready(gs.acct.wn, gs.cid, gs.hero.level) ~= before then
@@ -7435,7 +7440,9 @@ function World.start()
 				if Bag.give(t.hero, require(lune.sim.winter).DATA.coin.id, n) then
 					sendBag(t)
 					saveSoon(t)
+					return true
 				end
+				return false -- (가방이 찼다 — snowFight.luau가 그 판을 하루의 수에서 되돌린다)
 			end,
 			title = function(t, id: string)
 				if require(lune.sim.titles).give(t.hero, id) then
