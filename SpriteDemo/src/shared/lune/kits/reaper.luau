@@ -25,7 +25,7 @@ local function R(v: number): number
 end
 
 
-local DARK = { w = 0x232931, l = 0x12161c, n = 0xb11fa5, d = 0x12161c }
+local DARK = { w = 0x232931, l = 0x12161c, n = 0x7a1650, d = 0x12161c } -- (n 0xb11fa5 → 0x7a1650 — 2026-12-01 밤 소환수의 색에 맞춰 한 단계 어둡게)
 
 -- (2026-12-01 혼불 wisp · wisps는 걷었다 — 사출기의 자리는 「지목」)
 local function advent(g)
@@ -212,7 +212,7 @@ local RP = {
 local BITE = { { 218, 0, 13, 14, 6, 8 }, { 232, 0, 34, 32, 18, 18 }, { 267, 0, 29, 24, 15, 14 } }
 local REAP = { from = 176, to = 16, life = 0.5, rise = 0.1, sweep = 0.34, hitAt = 0.18, high = 21, reach = 196, up = 64, down = 32, pull = 800, targets = 12 }
 -- 피 줄기(넋 거두기 — 처치): 리퍼의 색 한 벌
-local BLOOD = { w = 0xffffff, l = 0xff7ea2, n = 0xff3e9f, d = 0xb11fa5 }
+local BLOOD = { w = 0xffffff, l = 0xff3e9f, n = 0xb11fa5, d = 0x7a1650 } -- (2026-12-01 밤 소환수의 색에 맞춰 한 단계 어둡게 — 그 전 ff7ea2 · ff3e9f · b11fa5)
 -- 장 하나를 기준점 (x, y)에 찍는다 · flip = 기준점에서 좌우로 뒤집는다(왼쪽의 날)
 local function blitF(ctx, img, f, x: number, y: number, flip: boolean, alpha: number?)
 	if img then
@@ -955,7 +955,7 @@ for _, s in Common.commons do
 end
 
 local reaper = {
-	tone = "pink",
+	tone = "reaper", -- (2026-12-01 밤 pink → reaper: 소환수의 공격 그림과 같은 한 벌 — 공방 fx.js TONE.reaper · 직업의 색은 pink 그대로)
 	toggle = "rp_wisp",
 	icons = { c_hero = "moon", rp_wisp = "flame", rp_chill = "haste", rp_fade = "shield" },
 	init = function(g)
