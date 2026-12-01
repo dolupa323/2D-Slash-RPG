@@ -475,6 +475,8 @@ return {
 			{ id = "wintercross", name = "겨울을 건넌 자", color = "#9FD8FF", rule = "event", class = false, boss = false, line = "2026년 겨울 패스의 서른 단계에 오른 사람" },
 			{ id = "snowstyle", name = "겨울 멋쟁이", color = "#CFE8FF", rule = "event", class = false, boss = false, line = "눈꽃 상점에서 산 겨울의 칭호" },
 			{ id = "snowlord", name = "눈꽃 달밤의 주인", color = "#FFE39A", rule = "event", class = false, boss = false, line = "2026년 겨울 패스의 마흔 단계를 모두 오른 사람" },
+			{ id = "winterkeeper", name = "겨울을 난 자", color = "#BFE6FF", rule = "event", class = false, boss = false, line = "2026년 겨울의 주간 도장 여섯을 모은 사람" },
+			{ id = "winterpeak", name = "달밤의 정점", color = "#FFE39A", rule = "event", class = false, boss = false, line = "2026년 겨울 등급 「달밤」에 오른 사람" },
 			{ id = "snowfight", name = "눈싸움 대장", color = "#E8F4FF", rule = "event", class = false, boss = false, line = "마을 눈싸움에서 눈덩이를 100번 맞힌 사람" },
 			{ id = "merryxmas", name = "메리 크리스마스", color = "#FF9A9A", rule = "event", class = false, boss = false, line = "2026년 크리스마스에 산타의 선물을 받은 사람" },
 			{ id = "snowstep", name = "눈꽃 여행자", color = "#D8F0FF", rule = "event", class = false, boss = false, line = "눈꽃 여정 1장 「첫 발자국」을 마친 사람" },

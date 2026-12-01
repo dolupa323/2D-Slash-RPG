@@ -22,6 +22,25 @@ function Snow.place(sceneKey: any): boolean
 end
 
 -- 지금 눈싸움을 할 수 있는가(겨울 이벤트 동안 · 마을). at = 그 계정의 지금(관리자의 미리 보기면 옮긴 시계)
+-- 대형마을의 「눈싸움 한 판」(2026-12-01 사용자: "대형마을에서 눈싸움하는거 만들고" — 공방 design/winter.js snowball.match): 그 맵인가 · 지금 한 판 중인가(→ 판의 번호 · 남은 초)
+local MT = D.match
+Snow.MATCH = MT
+function Snow.matchScene(sceneKey: any): boolean
+	if not MT or typeof(sceneKey) ~= "string" then
+		return false
+	end
+	return table.find(MT.scenes, SCENES.base(sceneKey) or sceneKey) ~= nil
+end
+function Snow.matchAt(now: number): (number?, number?)
+	if not MT then
+		return nil, nil
+	end
+	local t = now % MT.every
+	if t < MT.len then
+		return math.floor(now / MT.every), MT.len - t
+	end
+	return nil, nil
+end
 function Snow.on(sceneKey: any, at: number?): boolean
 	return Snow.place(sceneKey) and require(script.Parent.winter).on(at)
 end

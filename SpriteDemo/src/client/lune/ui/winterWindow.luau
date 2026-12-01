@@ -25,7 +25,7 @@ local D = Winter.DATA
 local W = Winter.WORDS
 local S = D.layout
 local L = D.look
-local TABS = { "journey", "burn", "snow", "shop", "pass" } -- (2026-11-27 「여정」을 맨 앞에 — 처음 여는 사람이 할 일부터 본다)
+local TABS = { "journey", "burn", "snow", "shop", "pass", "more" } -- (2026-12-01 「매주」 = 겨울 내내 — 맨 끝에) -- (2026-11-27 「여정」을 맨 앞에 — 처음 여는 사람이 할 일부터 본다)
 WinterWindow.TABS = TABS
 WinterWindow.tab = "journey" -- 고른 탭(창을 닫았다 열어도 남는다)
 WinterWindow.chapter = nil -- 여정에서 고른 장(없으면 아직 다 받지 않은 첫 장)
@@ -487,6 +487,117 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 		Ui.text(f, Format.fill(W.bossLine, { a = D.boss.normal, b = D.boss.hard }), 0, BH - 12, w, { color = C.dim })
 	end
 
+	-- ---------- 매주(2026-12-01 사용자 "가~바 전부 만들어" — 겨울 내내: sim/winterMore.luau · 설계 design/winter.js more) ----------
+	--  밀어 보는 칸 다섯: ① 이번 주의 테마(덤 · 미션 셋 · 눈꽃 사냥터 · 「도장 받기」) ② 도장 보상 셋 ③ 모두 함께 눈사람(모든 서버의 합 · 단계 다섯) ④ 겨울 등급(점수 · 등급 다섯) ⑤ 눈꽃 달력
+	--  (누르는 칸의 이름: MoreStamp · MoreStamps_<개수> · MoreSnow_<단계> · MoreRank_<id> · MoreCal — 시험 219)
+	local function buildMore(f: Frame, v)
+		local More = Winter.More
+		local MD, MW = More.DATA, More.WORDS
+		local mv = v.more
+		if not mv then
+			return
+		end
+		local function has(list, k): boolean
+			return table.find(list or {}, k) ~= nil
+		end
+		local th = MD.themes[math.clamp(mv.n, 1, #MD.themes)]
+		local H1, H2, H3, H4, H5, GAP = 132, 46, 72, 62, 50, 6
+		local list = Ui.scroll(f, 0, 0, w, BH, H1 + H2 + H3 + H4 + H5 + GAP * 4, S.scrollW)
+		scroller = list
+		local cw = w - S.scrollW - 3
+		local small = { color = C.dim, font = "small" }
+		-- ① 이번 주의 테마
+		local a = card(list, 0, 0, cw, H1, mv.ready > 0)
+		Ui.text(a, Format.fill(MW.head, { n = mv.n, name = th.name }), 8, 5, 190, { font = "body", color = hex(L.gold) })
+		Ui.text(a, Format.fill(MW.stamps, { n = mv.stamps, max = #MD.themes }), cw - 128, 8, 120, { align = "right", color = C.dim })
+		Ui.text(a, Format.fill(MW.bonus, { what = if th.bonus.snow then Format.fill(MW.bonusSnow, { n = th.bonus.snow }) else Winter.buffText(th.bonus) }), 8, 24, cw - 16, { color = C.accent })
+		local allDone = true
+		for i, m in th.missions do
+			local have = math.min(m.n, mv.c[m.what] or 0)
+			local done = have >= m.n
+			allDone = allDone and done
+			local y = 26 + i * 14
+			Ui.text(a, Format.fill(MW.mission[m.what], { n = m.n }), 8, y, cw - 100, { color = if done then C.green else C.text })
+			Ui.text(a, ("%d / %d"):format(have, m.n), cw - 92, y, 84, { align = "right", color = if done then C.green else C.dim })
+		end
+		local zone = MD.zone
+		local names = {}
+		for _, r in zone.weeks[math.clamp(mv.n, 1, #zone.weeks)] or {} do
+			table.insert(names, zone.names[r] or r)
+		end
+		Ui.text(a, Format.fill(MW.zone, { where = if #names > 0 then table.concat(names, " · ") else MW.zoneAll, per = zone.per, coin = zone.coin * (th.bonus.snow or 1), n = mv.zg, cap = zone.cap }), 8, 84, cw - 16, { color = C.dim, lines = 2, line = 12 })
+		local stamp = Ui.button(a, if mv.stamped then MW.stampDone else MW.stampTake, cw - 108, H1 - 24, 100, function()
+			act("stamp")
+		end, { main = true, h = 20 })
+		stamp.frame.Name = "MoreStamp"
+		stamp:setEnabled(allDone and not mv.stamped)
+		-- ② 도장 보상
+		local y = H1 + GAP
+		local b = card(list, 0, y, cw, H2)
+		local bw = math.floor((cw - 16 - 2 * 6) / #MD.stamps)
+		for i, g in MD.stamps do
+			local x = 8 + (i - 1) * (bw + 6)
+			local got = has(mv.sg, g.at)
+			Ui.text(b, Format.fill(MW.stampsAt, { n = g.at }), x, 5, bw, { color = if mv.stamps >= g.at then C.text else C.dim })
+			rewards(b, g.give, x + 44, 0, false, got)
+			local bt = Ui.button(b, if got then MW.got else MW.take, x, H2 - 22, bw, function()
+				act("stamps", g.at)
+			end, { h = 18, font = "small", main = not got and mv.stamps >= g.at })
+			bt.frame.Name = "MoreStamps_" .. g.at
+			bt:setEnabled(not got and mv.stamps >= g.at)
+		end
+		-- ③ 모두 함께 눈사람
+		y += H2 + GAP
+		local c = card(list, 0, y, cw, H3)
+		local goals = MD.snowman.goals
+		local stage = More.snowStage(mv.total)
+		local nextGoal = goals[math.min(#goals, stage + 1)]
+		Ui.text(c, Format.fill(MW.snowman, { n = mv.total, max = nextGoal }), 8, 5, cw - 16, { font = "body", color = hex(L.gold) })
+		Ui.text(c, MW.snowmanLine, 8, 22, cw - 16, small)
+		local bar = Ui.bar(c, 8, 36, cw - 16, 6, C.accent, C.panel2)
+		bar:set(math.clamp(mv.total / nextGoal, 0, 1))
+		local sw = math.floor((cw - 16 - 4 * 4) / #goals)
+		for i = 1, #goals do
+			local got = has(mv.sm, i)
+			local can = not got and mv.total >= goals[i]
+			local bt = Ui.button(c, if got then MW.got else Format.fill(MW.snowmanStage, { n = i }), 8 + (i - 1) * (sw + 4), H3 - 24, sw, function()
+				act("snowman", i)
+			end, { h = 18, font = "small", main = can })
+			bt.frame.Name = "MoreSnow_" .. i
+			bt:setEnabled(can)
+		end
+		-- ④ 겨울 등급
+		y += H3 + GAP
+		local d = card(list, 0, y, cw, H4)
+		local rank = More.rankOf(mv.pts)
+		Ui.text(d, if rank then Format.fill(MW.rank, { name = rank.name, n = mv.pts }) else Format.fill(MW.rankNone, { n = mv.pts }), 8, 5, cw - 16, { font = "body", color = hex(L.gold) })
+		Ui.text(d, Format.fill(MW.rankLine, { a = MD.rank.stamp, b = MD.rank.journey }), 8, 22, cw - 16, small)
+		local tiers = MD.rank.tiers
+		local tw = math.floor((cw - 16 - 4 * 4) / #tiers)
+		for i, r in tiers do
+			local got = has(mv.rk, r.id)
+			local can = not got and mv.pts >= r.at
+			local bt = Ui.button(d, if got then MW.got else r.name, 8 + (i - 1) * (tw + 4), H4 - 24, tw, function()
+				act("rank", r.id)
+			end, { h = 18, font = "small", main = can })
+			bt.frame.Name = "MoreRank_" .. r.id
+			bt:setEnabled(can)
+		end
+		-- ⑤ 눈꽃 달력
+		y += H4 + GAP
+		local e = card(list, 0, y, cw, H5)
+		Ui.text(e, Format.fill(MW.cal, { n = mv.cal, max = MD.cal.n }), 8, 5, cw - 130, { font = "body", color = hex(L.gold) })
+		Ui.text(e, MW.calLine, 8, 22, cw - 130, small)
+		local cb = Ui.bar(e, 8, 38, cw - 130, 6, C.accent, C.panel2)
+		cb:set(math.clamp(mv.cal / MD.cal.n, 0, 1))
+		local left = mv.cal - mv.cg
+		local cal = Ui.button(e, Format.fill(MW.calTake, { n = left }), cw - 112, H5 - 26, 104, function()
+			act("cal")
+		end, { main = left > 0, h = 20 })
+		cal.frame.Name = "MoreCal"
+		cal:setEnabled(left > 0)
+	end
+
 	-- ---------- 눈꽃 상점 ----------
 	--  칸 넷씩: 그림(펫 · 탈것은 움직이는 그림) · 이름 · 값(눈꽃) · 한도 · 「구매」
 	local function buildShop(f: Frame, v, me, have: number)
@@ -704,11 +815,19 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 		if not v then
 			return
 		elseif not v.on then
-			Ui.text(f, W.off, 0, 40, w, { align = "center", color = C.dim })
+			-- 끝난 뒤 며칠은 눈꽃 상점만 연다(2026-12-01 마무리 — sim/winterMore.luau More.shopOpen): 상점 탭은 그대로 · 그 밖의 탭에는 그 날짜를 알린다
+			if v.more and v.more.shop and WinterWindow.tab == "shop" then
+				buildShop(f, v, me, have)
+				return
+			end
+			local sd = if v.more and v.more.shop then os.date("!*t", v.more.shopEnd - 1 + D.tz * 3600) else nil
+			Ui.text(f, if sd then Format.fill(Winter.More.WORDS.shopOnly, { m = sd.month, d = sd.day }) else W.off, 0, 40, w, { align = "center", color = C.dim })
 			return
 		end
 		if WinterWindow.tab == "journey" then
 			buildJourney(f, v)
+		elseif WinterWindow.tab == "more" then
+			buildMore(f, v)
 		elseif WinterWindow.tab == "burn" then
 			buildBurn(f, v, me)
 		elseif WinterWindow.tab == "snow" then

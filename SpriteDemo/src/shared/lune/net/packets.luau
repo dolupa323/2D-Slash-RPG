@@ -146,6 +146,7 @@ local packets = {
 	Fireworks = { Kind = "Event", Direction = "ServerToClient", Doc = "마을의 축포 상자에서 불꽃이 솟는다: 장면, 상자의 발밑 x, y, 씨앗(모두가 같은 모양 — 2026-11-10)" },
 	SnowFly = { Kind = "Event", Direction = "ServerToClient", Doc = "마을 눈싸움(2026-11-28): 누군가 눈덩이를 던졌다 — 장면, 던진 사람의 번호, 손의 x, y, 보는 쪽(던진 사람에게는 보내지 않는다 — 제 화면이 먼저 그린다)" },
 	SnowHit = { Kind = "Event", Direction = "ServerToClient", Doc = "마을 눈싸움: 눈덩이가 맞았다 — 장면, 맞은 사람의 번호, 맞은 자리 x, y, 피해, 던진 사람의 번호(같은 맵 모두에게 — 흰 눈가루 · 숫자 · 그 눈덩이를 거둔다)" },
+	SnowMatch = { Kind = "Event", Direction = "ServerToClient", Doc = "대형마을의 눈싸움 한 판(2026-12-01): 내 머리 위에 띄울 글(든 팀 · 점수), 팀(1 청 · 2 백)" },
 	SnowHave = { Kind = "Event", Direction = "ServerToClient", Doc = "마을 눈싸움: 내가 든 눈덩이의 수(뭉치거나 던진 뒤 · 맵을 옮기면 0) · 이번에 맞힌 누적 수(칭호까지 — 없으면 nil)" },
 	Act = { Kind = "Event", Direction = "ServerToClient", Doc = "다른 사람이 기술을 쓴다: 누구, 기술, 구간, x, y, 보는 쪽, 모은 단계(힘 모으기 — 없으면 0), 살라맨더의 강화판인가, 사출기의 모습(0 안 배움 · 1 켬 · 2 끔 — 무니의 모드, 2026-11-19)" },
 	PartyInfo = { Kind = "Event", Direction = "ServerToClient", Doc = "내 파티 { leader, members = { { id, name, class, level, hp, maxHp, scene } … } } — 파티가 없으면 members가 비어 있다" },

@@ -19,6 +19,7 @@ local Items = require(script.Parent.items)
 local Bag = require(script.Parent.bag)
 local Titles = require(script.Parent.titles)
 local Format = require(script.Parent.Parent.ui.format)
+local More = require(script.Parent.winterMore) -- 겨울 내내(2026-12-01 — 주간 테마 · 눈꽃 사냥터 · 모두 함께 눈사람 · 겨울 등급 · 눈꽃 달력 · 마무리)
 
 local Winter = {}
 Winter.DATA = D
@@ -64,6 +65,8 @@ end
 function Winter.weekOf(now: number): number
 	return math.floor(Winter.dayOf(now) / 7)
 end
+More.setup(Winter.FROM, Winter.END, Winter.weekOf, Winter.dayOf)
+Winter.More = More
 -- 다음 주가 시작하는 때(목요일 0시 — 세계 표준시의 초)
 function Winter.nextWeek(now: number): number
 	return (Winter.weekOf(now) + 1) * 7 * 86400 - D.tz * 3600
@@ -85,6 +88,7 @@ function Winter.new()
 		jr = { done = {}, got = {}, gift = {}, seen = {} }, -- 눈꽃 여정(2026-11-27): 다 한 미션 · 받은 미션 · 받은 장 보상 · 캐릭터마다 이벤트에서 처음 본 { l = 레벨 · j = 차수 · a = 각성기 }
 		snow = 0, -- 마을 눈싸움에서 맞힌 수(2026-11-28 — sim/snowball.luau · 칭호 「눈싸움 대장」)
 		xm = { got = {} }, -- 크리스마스의 받은 선물(2026-11-28 — sim/xmas.luau)
+		mo = More.new(), -- 겨울 내내(2026-12-01 — sim/winterMore.luau)
 	}
 end
 
@@ -177,6 +181,7 @@ function Winter.pack(t)
 		jr = { done = idList(t.jr.done, MISSION), got = idList(t.jr.got, MISSION), gift = idList(t.jr.gift, CHAPTER), seen = seen },
 		snow = t.snow or 0, -- 마을 눈싸움에서 맞힌 수(2026-11-28 — sim/snowball.luau)
 		xm = require(script.Parent.xmas).pack(t.xm), -- 크리스마스의 받은 선물(2026-11-28 — sim/xmas.luau)
+		mo = More.pack(t.mo), -- 겨울 내내(2026-12-01 — sim/winterMore.luau)
 	}
 end
 
@@ -194,6 +199,7 @@ function Winter.unpack(v: any)
 	t.burn = if whole(v.burn, 1, 1e9) then v.burn else false
 	t.snow = if whole(v.snow, 0, 1e7) then v.snow else 0 -- 마을 눈싸움에서 맞힌 수(2026-11-28)
 	t.xm = require(script.Parent.xmas).unpack(v.xm) -- 크리스마스의 받은 선물(2026-11-28)
+	t.mo = More.unpack(v.mo) -- 겨울 내내(2026-12-01)
 	if typeof(v.burnGot) == "table" then
 		for _, lv in v.burnGot do
 			for _, r in D.burn.rewards do
@@ -560,7 +566,7 @@ function Winter.huntClaim(t, acct, h, at: number?, band: number?): (number?, str
 	if k <= 0 then
 		return nil, if t.hunt.got >= D.hunt.steps then "week" else "none", opened
 	end
-	local coin = k * D.hunt.coin
+	local coin = k * D.hunt.coin * More.snowMul(now) -- (끝 주 = 눈꽃 2배 — 2026-12-01 주간 테마)
 	local list = { { k = "coin", n = coin } }
 	if D.hunt.item then -- 한 번마다 경험치 쿠폰(2026-11-30 — 뺀 눈꽃 모으기가 주던 것을 옮겼다)
 		table.insert(list, { k = "item", id = D.hunt.item.id, n = D.hunt.item.n * k })
@@ -600,10 +606,12 @@ function Winter.apply(t, h, cid: any, at: number?)
 		return
 	end
 	local b = Winter.buffAt(t.hunt.all)
-	local xp = b.xp + (if t.pass.prem then D.pass.premium.xp else 0)
+	local tb = More.bonus(at or Winter.clock()) -- 주간 테마의 덤(2026-12-01 — 그 주 동안만)
+	local xp = b.xp + (if t.pass.prem then D.pass.premium.xp else 0) + (tb.xp or 0)
+	local dust, boss = b.dust + (tb.dust or 0), b.boss + (tb.boss or 0)
 	h.wnXp = if xp > 0 then xp / 100 else nil
-	h.wnDust = if b.dust > 0 then 1 + b.dust / 100 else nil
-	h.wnBoss = if b.boss > 0 then 1 + b.boss / 100 else nil
+	h.wnDust = if dust > 0 then 1 + dust / 100 else nil
+	h.wnBoss = if boss > 0 then 1 + boss / 100 else nil
 	h.burn = Winter.burnOf(t, cid, at)
 end
 
@@ -613,7 +621,7 @@ function Winter.bossGoods(mode: string, at: number?)
 	if not Winter.on(at) or not n then
 		return {}
 	end
-	return { { id = D.coin.id, n = n, pile = D.boss.pile } }
+	return { { id = D.coin.id, n = n * More.snowMul(at or Winter.clock()), pile = D.boss.pile } } -- (끝 주 = 눈꽃 2배 — 2026-12-01)
 end
 
 -- ---------- 관리자의 「이벤트 물품 모두 받기」(2026-11-28 사용자: "이벤트로 얻어지는 모든건 내가 어드민기능으로 그냥 획득해볼수 있어야해 그래야 테스트를하니까") ----------
@@ -783,7 +791,7 @@ function Winter.buy(t, acct, h, id: any, at: number?, band: number?, r: number?)
 	local W = D.words
 	local now = at or Winter.clock()
 	local item = Winter.item(id)
-	if not Winter.on(now) then
+	if not Winter.on(now) and not More.shopOpen(now) then -- (끝난 뒤 며칠은 눈꽃 상점만 연다 — 2026-12-01 마무리)
 		return nil, W.off
 	elseif not item then
 		return nil, W.off
@@ -862,6 +870,7 @@ function Winter.count(t, what: string, n: number, at: number?): number
 		return 0
 	end
 	roll(t, now)
+	More.count(t.mo, what, n, now) -- 주간 테마의 미션(2026-12-01)
 	local p = t.pass
 	p.c[what] = math.min(1e7, (p.c[what] or 0) + n)
 	local sum = Winter.weekPoints(p.c)
@@ -1123,7 +1132,23 @@ function Winter.ready(t, cid: any, level: number?, at: number?): number
 		return 0
 	end
 	local free, paid = Winter.passReady(t, now)
-	return Winter.huntReady(t, now) + free + paid + Winter.burnReady(t, cid, level or 1, now) + Winter.journeyReady(t, now)
+	return Winter.huntReady(t, now) + free + paid + Winter.burnReady(t, cid, level or 1, now) + Winter.journeyReady(t, now) + More.ready(t.mo, t, now, More.total)
+end
+
+-- 겨울 내내의 받기(2026-12-01 — sim/winterMore.luau More.claim): action = "stamp" · "stamps" · "snowman" · "rank" · "cal" · a = 그것의 값 → (true, 새 칭호들) / (nil, 까닭)
+function Winter.moreClaim(t, acct, h, action: string, a: any, at: number?, band: number?): (boolean?, any)
+	at = at or Winter.nowOf(t)
+	local now = at or Winter.clock()
+	local list, commit, bad = More.claim(t.mo, t, action, a, now, More.total)
+	if not list or not commit then
+		return nil, bad or "not"
+	end
+	local ok, why, titles = Winter.give(acct, h, list, band)
+	if not ok then
+		return nil, why or "full"
+	end
+	commit()
+	return true, titles or {}
 end
 
 function Winter.view(t, acct, cid: any, at: number?)
@@ -1173,6 +1198,7 @@ function Winter.view(t, acct, cid: any, at: number?)
 		shop = shop,
 		pass = { c = c, wp = t.pass.wp, pts = t.pass.pts, step = Winter.passStep(t), free = t.pass.free, paid = t.pass.paid, freeX = numList(t.pass.fx), paidX = numList(t.pass.px), prem = t.pass.prem }, -- (freeX · paidX = 띄엄띄엄 받은 단계 — 골라 받기 2026-11-30)
 		jr = { done = idList(t.jr.done, MISSION), got = idList(t.jr.got, MISSION), gift = idList(t.jr.gift, CHAPTER), ready = Winter.journeyReady(t, now) }, -- 눈꽃 여정(2026-11-27)
+		more = More.view(t.mo, t, now, More.total), -- 겨울 내내(2026-12-01)
 		next = Winter.nextWeek(now),
 		left = math.max(0, Winter.END - now), -- 끝나는 날까지 남은 초(창의 그림 띠 「D-n」 — 2026-11-28 · 관리자의 미리 보기 날짜를 따른다)
 	}

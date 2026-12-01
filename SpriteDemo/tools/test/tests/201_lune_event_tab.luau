@@ -91,8 +91,10 @@ do
 	eq(#EventTab.list(at(2027, 1, 1)), 1, "1월 1일: 배너 하나(겨울 이벤트)")
 	s = EventTab.state(wn, at(2027, 1, 27, 23))
 	expect(s ~= nil and s.left == 0, "1월 27일 밤: 겨울 이벤트 · 오늘까지")
-	eq(EventTab.state(wn, at(2027, 1, 28)), nil, "1월 28일: 겨울 이벤트의 배너가 사라진다")
-	eq(#EventTab.list(at(2027, 1, 28)), 0, "1월 28일: 열린 이벤트 없음")
+	s = EventTab.state(wn, at(2027, 1, 28))
+	expect(s ~= nil and s.span == 2, "1월 28일: 겨울 이벤트의 배너 = 「눈꽃 상점만」(2026-12-01 — 끝난 뒤 나흘)")
+	eq(EventTab.state(wn, at(2027, 2, 1)), nil, "2월 1일: 겨울 이벤트의 배너가 사라진다")
+	eq(#EventTab.list(at(2027, 2, 1)), 0, "2월 1일: 열린 이벤트 없음")
 	-- 크리스마스(2026-11-28): 12월 24일 0시 ~ 26일 끝 · 그 사흘은 배너 셋
 	local xm = EventTab.find("xmas")
 	expect(xm ~= nil and xm.win == "xmas", "크리스마스 배너 → 크리스마스 창")
@@ -377,8 +379,8 @@ do
 		eq(#banners(), 1, code .. ": 1월 10일 — 배너 하나")
 		eq(banners()[1].Name, "Banner_winter", code .. ": 그 배너 = 겨울 이벤트")
 		fits(code .. " 1월 10일")
-		build(at(2027, 1, 28, 12))
-		eq(#banners(), 0, code .. ": 1월 28일 — 배너 없음")
+		build(at(2027, 2, 1, 12))
+		eq(#banners(), 0, code .. ": 2월 1일 — 배너 없음")
 		-- 다시 그리기: 앞의 것을 지우고 새로
 		local view = build(at(2026, 12, 3, 0))
 		local before = #banners()

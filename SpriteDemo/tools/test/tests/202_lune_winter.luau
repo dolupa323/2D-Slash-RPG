@@ -7,6 +7,15 @@ local RIDE = req("ReplicatedStorage/shared/lune/data/ride.generated")
 local BM = req("ReplicatedStorage/shared/lune/data/bm.generated") -- (뽑기 상자의 pool — 이벤트 꾸밈이 섞이지 않는가: 2026-11-28)
 local N = req("ReplicatedStorage/shared/lune/config/numbers")
 local Winter = req("ReplicatedStorage/shared/lune/sim/winter")
+-- (2026-12-01 「겨울 내내」(sim/winterMore.luau — 주간 테마의 덤 · 받을 것의 수)는 시험 219가 본다. 이 시험은 그 전부터 있던 셈을 보므로 주간 테마의 덤을 비우고 「겨울 내내」의 받을 것을 0으로 둔다 — 끝에서 되돌린다)
+local MORE_WAS = { ready = Winter.More.ready, bonus = {} }
+for i, th in Winter.More.DATA.themes do
+	MORE_WAS.bonus[i] = th.bonus
+	th.bonus = {}
+end
+Winter.More.ready = function()
+	return 0
+end
 local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
 local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
 local Items = req("ReplicatedStorage/shared/lune/sim/items")
@@ -964,9 +973,25 @@ do
 		state.res = nil
 		WW.tab = "journey"
 		local view = WW.build(frame("Body"), ctx, w, hgt)
-		eq(#tabs, 5, code .. ": 탭 다섯(여정 · 버닝 · 모으기 · 상점 · 패스)")
+		eq(#tabs, 6, code .. ": 탭 여섯(여정 · 버닝 · 치우기 · 상점 · 패스 · 매주 — 2026-12-01 「매주」를 맨 끝에 더했다)")
 		local last = tabs[#tabs]
 		expect(last.x + last.width <= w - 66, ("%s: 탭 줄이 가진 눈꽃의 자리와 겹치지 않는다(%d / %d)"):format(code, last.x + last.width, w - 66))
+		-- 매주(2026-12-01 — 겨울 내내 · sim/winterMore.luau): 맨 끝 탭 · 글이 칸을 넘지 않는다 · 누르는 칸이 있다 → 다시 여정으로(아래의 검사는 여정에서 시작한다)
+		tabs[6].click()
+		fits(code .. " 매주(처음)")
+		for _, name in { "MoreStamp", "MoreStamps_4", "MoreStamps_6", "MoreStamps_8", "MoreSnow_1", "MoreSnow_5", "MoreRank_t1", "MoreRank_t5", "MoreCal" } do
+			expect(button(name) ~= nil, code .. ": 매주의 칸 " .. name)
+		end
+		acct.wn.mo.cal, acct.wn.mo.st[1], acct.wn.pass.pts = 9, true, 2600
+		state.view = viewOf(acct, cid, now)
+		view.refresh()
+		fits(code .. " 매주(달력 아홉 칸 · 도장 하나 · 등급 함박눈)")
+		state.did = nil
+		button("MoreCal").click()
+		expect(state.did == "cal", code .. ": 「달력 받기」 → 서버에 cal")
+		acct.wn.mo.cal, acct.wn.mo.st[1], acct.wn.pass.pts = 0, nil, 0
+		state.view = viewOf(acct, cid, now)
+		tabs[1].click()
 		-- 눈꽃 여정(2026-11-27): 처음 · 다 한 것 · 받은 것 · 장 보상까지
 		fits(code .. " 여정(처음)")
 		local J = Winter.JOURNEY
@@ -1313,4 +1338,10 @@ do
 		end
 	end
 	Lang.set("ko")
+end
+
+-- (「겨울 내내」를 되돌린다)
+Winter.More.ready = MORE_WAS.ready
+for i, th in Winter.More.DATA.themes do
+	th.bonus = MORE_WAS.bonus[i]
 end

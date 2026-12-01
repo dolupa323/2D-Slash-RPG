@@ -86,9 +86,11 @@ function SnowFight.on(s, what: any, dir: any, deps)
 			deps.sendSelf(t) -- (체력 띠 — 몬스터에게 맞은 때와 같은 길)
 		end
 		deps.toRoom(scene, "SnowHit", scene, id, bx, by, D.dmg, s.player.UserId)
+		SnowFight.matchHit(s, t, at, deps) -- 대형마을의 눈싸움 한 판(2026-12-01)
 		if s.acct then
 			s.acct.wn = s.acct.wn or Winter.new()
 			local count, reached = Snow.count(s.acct.wn)
+			Winter.More.count(s.acct.wn.mo, "snow", 1, at) -- 주간 테마의 「눈싸움에서 맞히기」(2026-12-01)
 			s.dirty = true
 			deps.fire("SnowHave", s.player, have(s), count)
 			if reached then
@@ -100,6 +102,101 @@ function SnowFight.on(s, what: any, dir: any, deps)
 		land() -- (시험: 기다리지 않는다)
 	else
 		task.delay(tt, land)
+	end
+end
+
+-- ---------- 대형마을의 「눈싸움 한 판」(2026-12-01 사용자: "대형마을에서 눈싸움하는거 만들고" — 셈 sim/snowball.luau Snow.matchAt · 설계 design/winter.js snowball.match) ----------
+--  방(장면의 이름 — 채널마다)마다의 판: { id = 판의 번호 · score = { 청, 백 } · team = { [사람] = 1 | 2 } · size = { 청의 수, 백의 수 } · hits = { [사람] = 맞힌 수 } · sess = { [사람] = 세션 } }
+SnowFight.matches = {}
+local Format = require(lune.ui.format)
+local function matchOf(scene: any, at: number)
+	if not Snow.matchScene(scene) or not Winter.on(at) then
+		return nil
+	end
+	local id = Snow.matchAt(at)
+	if not id then
+		return nil
+	end
+	local m = SnowFight.matches[scene]
+	if not m or m.id ~= id then
+		m = { id = id, score = { 0, 0 }, team = {}, size = { 0, 0 }, hits = {}, sess = {} }
+		SnowFight.matches[scene] = m
+	end
+	return m
+end
+local function teamOf(m, s, deps): number
+	local uid = s.player.UserId
+	local t = m.team[uid]
+	if not t then
+		t = if m.size[1] <= m.size[2] then 1 else 2
+		m.team[uid], m.sess[uid] = t, s
+		m.size[t] += 1
+		local MW = Snow.MATCH.words
+		deps.fire("SnowMatch", s.player, Format.fill(MW.join, { team = MW.teams[t] }), t)
+	end
+	return t
+end
+-- s가 t를 맞혔다: 한 판 중인 방이면 두 사람을 팀에 넣고(처음이면) 다른 팀일 때 점수
+function SnowFight.matchHit(s, t, at: number, deps)
+	local m = matchOf(s.scene, at)
+	if not m then
+		return
+	end
+	local a, b = teamOf(m, s, deps), teamOf(m, t, deps)
+	if a == b then
+		return
+	end
+	local uid = s.player.UserId
+	m.score[a] += 1
+	m.hits[uid] = (m.hits[uid] or 0) + 1
+	local text = Format.fill(Snow.MATCH.words.score, { a = m.score[1], b = m.score[2] })
+	for id, p in m.sess do
+		if p.scene == s.scene and p.player then
+			deps.fire("SnowMatch", p.player, text, m.team[id])
+		end
+	end
+end
+-- 서버가 몇 초마다 부른다: 한 판이 시작한 큰 마을의 사람에게 한 번 알리고 · 끝난 판을 셈한다(눈꽃 — deps.give(세션, 수))
+function SnowFight.tick(deps, at: number)
+	local MT = Snow.MATCH
+	if not MT then
+		return
+	end
+	local id = if Winter.on(at) then Snow.matchAt(at) else nil
+	if id then
+		for _, s in deps.sessions do
+			if s.hero and s.player and s.snowMatchSeen ~= id and Snow.matchScene(s.scene) and Snow.on(s.scene, at) then
+				s.snowMatchSeen = id
+				deps.fire("Megaphone", s.player, MT.words.start)
+			end
+		end
+	end
+	for scene, m in SnowFight.matches do
+		if m.id ~= id then
+			SnowFight.matches[scene] = nil
+			local a, b = m.score[1], m.score[2]
+			local won = if a > b then 1 elseif b > a then 2 else 0
+			for uid, p in m.sess do
+				if p.player and deps.sessions[p.player] == p and p.hero and p.acct then
+					local MW = MT.words
+					local text
+					if (m.hits[uid] or 0) < MT.minHits then
+						text = Format.fill(MW.few, { a = a, b = b, n = MT.minHits })
+					else
+						p.acct.wn = p.acct.wn or Winter.new()
+						if Winter.More.matchTake(p.acct.wn.mo, at, MT.daily) then
+							local n = if won == 0 then MT.draw elseif m.team[uid] == won then MT.win else MT.lose
+							deps.give(p, n)
+							text = if won == 0 then Format.fill(MW.draw, { a = a, b = b, n = n }) else Format.fill(MW.win, { team = MW.teams[won], a = a, b = b, n = n })
+						else
+							text = Format.fill(MW.capped, { a = a, b = b })
+						end
+						p.dirty = true
+					end
+					deps.fire("Megaphone", p.player, text)
+				end
+			end
+		end
 	end
 end
 

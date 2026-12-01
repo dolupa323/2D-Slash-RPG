@@ -82,6 +82,13 @@ function SnowFight.init(net, getState, Effects)
 			SnowFight.have = math.clamp(math.floor(n), 0, Snow.DATA.max)
 		end
 	end)
+	-- 대형마을의 눈싸움 한 판(2026-12-01 — 서버 modules/snowFight.luau): 든 팀 · 점수를 내 머리 위에 띄운다(청 = 하늘빛 · 백 = 흰빛)
+	net.OnClient("SnowMatch", function(text: any, team: any)
+		local state = getState()
+		if typeof(text) == "string" and state.fx and state.body then
+			state.fx:float(text, state.body.x, state.body.y - 52, if team == 2 then Color3.fromRGB(255, 255, 255) else Color3.fromRGB(126, 190, 236), 1.6)
+		end
+	end)
 	net.OnClient("SnowFly", function(key: any, uid: any, x: any, y: any, dir: any)
 		local state = getState()
 		if uid == me or key ~= state.sceneKey or not state.fx or typeof(x) ~= "number" or typeof(y) ~= "number" then

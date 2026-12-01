@@ -2178,6 +2178,13 @@ local function applyResult(cur, key: string, result)
 						local Winter = require(lune.sim.winter)
 						local before = Winter.ready(gs.acct.wn, gs.cid, gs.hero.level)
 						Winter.killed(gs.acct.wn, 1)
+						-- 이번 주의 눈꽃 사냥터(2026-12-01 — sim/winterMore.luau More.zoneKill): 그 주의 지역에서 내 레벨의 몬스터 → 몇 마리마다 눈꽃
+						local zsc = SCENES.scenes[SCENES.base(key) or key]
+						local zc = Winter.More.zoneKill(gs.acct.wn.mo, zsc and zsc.region, Winter.nowOf(gs.acct.wn) or Winter.clock())
+						if zc > 0 and Bag.give(gs.hero, Winter.DATA.coin.id, zc) then
+							sendBag(gs)
+							fire("Megaphone", gs.player, Format.fill(Winter.More.WORDS.zoneGot, { n = zc }))
+						end
 						gs.dirty = true
 						if Winter.ready(gs.acct.wn, gs.cid, gs.hero.level) ~= before then
 							sendSelf(gs) -- 받을 것이 생겼다(메뉴 · 배너의 노란 점)
@@ -6395,6 +6402,18 @@ function World.stepSession(s, dt: number)
 				local h = s.hero
 				local awakeId = require(lune.sim.awaken).idOf(h.class)
 				local sc = SCENES.scenes[(string.match(s.scene or "", "^[^#]+")) or ""]
+				do -- 겨울 내내(2026-12-01): 날이 바뀌었으면 달력 한 칸 · 모두 함께 눈사람의 합을 맞춘다 · 대형마을의 눈싸움 한 판
+					local WinterT = require(lune.sim.winter)
+					local wnow = WinterT.nowOf(s.acct.wn) or WinterT.clock()
+					if WinterT.More.dayTick(s.acct.wn.mo, wnow) then
+						s.dirty = true
+						sendSelf(s)
+					end
+					require(script.Parent.snowTogether).tick()
+					if World.snowDeps then
+						require(script.Parent.snowFight).tick(World.snowDeps(), WinterT.clock())
+					end
+				end
 				World.winterJourney(s, require(lune.sim.winter).journeyTick(s.acct.wn, s.cid, {
 					level = h.level,
 					job = h.job,
@@ -7398,11 +7417,21 @@ function World.start()
 		if not s or not s.hero then
 			return
 		end
-		require(script.Parent.snowFight).on(s, what, dir, {
+		require(script.Parent.snowFight).on(s, what, dir, World.snowDeps())
+	end)
+	-- (눈싸움의 일을 맡길 것들 — 던질 때 · 한 판의 틱(위 10초 틱)이 같이 쓴다: 2026-12-01)
+	World.snowDeps = function()
+		return {
 			sessions = sessions,
 			toRoom = toRoom,
 			fire = fire,
 			sendSelf = sendSelf,
+			give = function(t, n: number) -- 눈싸움 한 판의 눈꽃
+				if Bag.give(t.hero, require(lune.sim.winter).DATA.coin.id, n) then
+					sendBag(t)
+					saveSoon(t)
+				end
+			end,
 			title = function(t, id: string)
 				if require(lune.sim.titles).give(t.hero, id) then
 					fire("TitleGot", t.player, { id })
@@ -7410,8 +7439,8 @@ function World.start()
 					saveSoon(t)
 				end
 			end,
-		})
-	end)
+		}
+	end
 	Net.OnServer("Firework", function(player)
 		local s = sessions[player]
 		local sc = s and s.hero and SCENES.scenes[s.scene]
@@ -7522,8 +7551,10 @@ function World.start()
 		-- (「collect」 = 눈꽃 모으기는 2026-11-30에 뺐다 — 사용자 "눈꽃 모으기는 삭제해  눈치우기랑 그 기반으로 사냥버프 충전하는것만 살려")
 		-- 골라 받기(2026-11-30 사용자 "한번에 받는게 아니라 내가 받고싶은것만 눌러서 받을수 있어야해"): 버닝 · 여정 · 패스의 받기는 a = 받을 칸(없거나 꼴이 다르면 받지 않는다 — 모두 받는 길은 없다)
 		if action == "hunt" then
+			local allWas = wn.hunt.all
 			local coin, bad, opened = Winter.huntClaim(wn, s.acct, h, now, band)
 			if coin then
+				require(script.Parent.snowTogether).add(wn.hunt.all - allWas) -- 모두 함께 눈사람(2026-12-01): 받은 「치우기」의 수를 모든 서버의 합에
 				ok, msg = true, Format.fill(WW.huntGot, { n = coin })
 				Analytics.custom(s, "WinterHunt", coin, tostring(wn.hunt.all))
 				for _, b in opened do
@@ -7589,6 +7620,18 @@ function World.start()
 			msg = if ok then WW.premiumGot else tostring(res)
 			if ok then
 				Analytics.custom(s, "WinterPremium", res, "luna")
+			end
+		end
+		if action == "stamp" or action == "stamps" or action == "snowman" or action == "rank" or action == "cal" then
+			-- 겨울 내내의 받기(2026-12-01 — sim/winterMore.luau): 이번 주의 도장 · 도장 보상(a = 개수) · 눈사람 단계(a) · 등급(a = id) · 달력
+			local done, res = Winter.moreClaim(wn, s.acct, h, action, a, now, band)
+			local MW = Winter.More.WORDS
+			if done then
+				ok, titles = true, res
+				msg = if action == "stamp" then MW.stampGot elseif action == "cal" then MW.calGot else nil
+				Analytics.custom(s, "WinterMore", 1, action)
+			else
+				msg = if res == "not" then (if action == "stamp" then MW.stampNot else MW.notYet) elseif res == "got" then MW.got else why(res)
 			end
 		end
 		if ok then

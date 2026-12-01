@@ -259,6 +259,26 @@ return {
 			dmg = 1,
 			titleAt = 100,
 			title = "snowfight",
+			match = {
+				scenes = { "ct", "r6t" },
+				every = 1800,
+				len = 300,
+				minHits = 5,
+				win = 80,
+				lose = 40,
+				draw = 60,
+				daily = 3,
+				words = {
+					teams = { "청팀", "백팀" },
+					start = "눈싸움 한 판 시작! 5분 동안 눈을 주워 다른 팀을 맞히세요",
+					join = "{team}에 들었다",
+					score = "청 {a} : 백 {b}",
+					win = "눈싸움 한 판 — {team} 승리 {a} : {b} · 눈꽃 +{n}",
+					draw = "눈싸움 한 판 — 비김 {a} : {b} · 눈꽃 +{n}",
+					few = "눈싸움 한 판 — 청 {a} : 백 {b} · {n}번 넘게 맞혀야 눈꽃을 받는다",
+					capped = "눈싸움 한 판 — 청 {a} : 백 {b} · 오늘의 보상은 다 받았다",
+				},
+			},
 		},
 		pass = {
 			steps = 40,
@@ -787,6 +807,262 @@ return {
 				},
 			},
 		},
+		more = {
+			themes = {
+				{
+					id = "w1",
+					name = "첫눈 주간",
+					bonus = { xp = 5 },
+					missions = {
+						{ what = "kill", n = 3000 },
+						{ what = "daily", n = 5 },
+						{ what = "day", n = 3 },
+					},
+				},
+				{
+					id = "w2",
+					name = "탐험 주간",
+					bonus = { dust = 10 },
+					missions = {
+						{ what = "dungeon", n = 7 },
+						{ what = "rift", n = 7 },
+						{ what = "kill", n = 2000 },
+					},
+				},
+				{
+					id = "w3",
+					name = "보스 주간",
+					bonus = { boss = 5 },
+					missions = {
+						{ what = "boss", n = 2 },
+						{ what = "dungeon", n = 5 },
+						{ what = "daily", n = 7 },
+					},
+				},
+				{
+					id = "w4",
+					name = "크리스마스 주간",
+					bonus = { xp = 5 },
+					missions = {
+						{ what = "snow", n = 30 },
+						{ what = "daily", n = 5 },
+						{ what = "kill", n = 2000 },
+					},
+				},
+				{
+					id = "w5",
+					name = "새해 주간",
+					bonus = { xp = 10 },
+					missions = {
+						{ what = "kill", n = 2027 },
+						{ what = "boss", n = 1 },
+						{ what = "day", n = 4 },
+					},
+				},
+				{
+					id = "w6",
+					name = "달가루 주간",
+					bonus = { dust = 20 },
+					missions = {
+						{ what = "rift", n = 10 },
+						{ what = "dungeon", n = 7 },
+						{ what = "kill", n = 3000 },
+					},
+				},
+				{
+					id = "w7",
+					name = "함께 주간",
+					bonus = { boss = 5 },
+					missions = {
+						{ what = "snow", n = 50 },
+						{ what = "boss", n = 2 },
+						{ what = "daily", n = 7 },
+					},
+				},
+				{
+					id = "w8",
+					name = "피날레 주간",
+					bonus = { snow = 2 },
+					missions = {
+						{ what = "kill", n = 3000 },
+						{ what = "boss", n = 2 },
+						{ what = "daily", n = 7 },
+					},
+				},
+			},
+			stamp = {
+				{ k = "coin", n = 200 },
+				{ k = "item", id = "bm_exp", n = 1 },
+			},
+			stamps = {
+				{
+					at = 4,
+					give = {
+						{ k = "coin", n = 300 },
+						{ k = "item", id = "yunseul", n = 2 },
+					},
+				},
+				{
+					at = 6,
+					give = {
+						{ k = "title", id = "winterkeeper" },
+						{ k = "item", id = "yunseul", n = 3 },
+					},
+				},
+				{
+					at = 8,
+					give = {
+						{ k = "coin", n = 1000 },
+						{ k = "item", id = "bm_drop", n = 5 },
+					},
+				},
+			},
+			zone = {
+				per = 25,
+				coin = 5,
+				cap = 300,
+				weeks = {
+					{ "r1", "r5" },
+					{ "r2", "r6" },
+					{ "r3", "r7" },
+					{ "r4", "r5" },
+					{ "r1", "r6" },
+					{ "r2", "r7" },
+					{ "r3", "r4" },
+					{  },
+				},
+				names = { r1 = "초승 고개", r2 = "수정 숲", r3 = "땅속 화롯골", r4 = "만월성", r5 = "윤슬 호수", r6 = "백석 도성", r7 = "태엽 고원" },
+			},
+			snowman = {
+				key = "snowman_winter26",
+				goals = { 500, 1500, 3000, 5000, 8000 },
+				gifts = {
+					{
+						{ k = "coin", n = 100 },
+					},
+					{
+						{ k = "coin", n = 150 },
+						{ k = "item", id = "bm_exp", n = 1 },
+					},
+					{
+						{ k = "coin", n = 200 },
+						{ k = "item", id = "yunseul", n = 1 },
+					},
+					{
+						{ k = "coin", n = 300 },
+						{ k = "item", id = "bm_exp", n = 2 },
+					},
+					{
+						{ k = "coin", n = 500 },
+						{ k = "item", id = "yunseul", n = 2 },
+					},
+				},
+			},
+			rank = {
+				stamp = 300,
+				journey = 150,
+				tiers = {
+					{
+						id = "t1",
+						name = "첫눈",
+						at = 1000,
+						give = {
+							{ k = "coin", n = 100 },
+						},
+					},
+					{
+						id = "t2",
+						name = "함박눈",
+						at = 2500,
+						give = {
+							{ k = "coin", n = 200 },
+							{ k = "item", id = "bm_exp", n = 2 },
+						},
+					},
+					{
+						id = "t3",
+						name = "눈보라",
+						at = 4500,
+						give = {
+							{ k = "coin", n = 300 },
+							{ k = "item", id = "yunseul", n = 2 },
+						},
+					},
+					{
+						id = "t4",
+						name = "설원",
+						at = 6500,
+						give = {
+							{ k = "coin", n = 400 },
+							{ k = "box", id = "dustBox", n = 3 },
+						},
+					},
+					{
+						id = "t5",
+						name = "달밤",
+						at = 8500,
+						give = {
+							{ k = "title", id = "winterpeak" },
+							{ k = "item", id = "yunseul", n = 5 },
+						},
+					},
+				},
+			},
+			cal = {
+				n = 28,
+				each = {
+					{ k = "coin", n = 30 },
+				},
+				big = {
+					["7"] = {
+						{ k = "item", id = "bm_exp", n = 3 },
+					},
+					["14"] = {
+						{ k = "item", id = "yunseul", n = 2 },
+					},
+					["21"] = {
+						{ k = "box", id = "dustBox", n = 3 },
+					},
+					["28"] = {
+						{ k = "coin", n = 500 },
+						{ k = "item", id = "bm_drop", n = 3 },
+					},
+				},
+			},
+			finale = { shopDays = 4 },
+			words = {
+				tab = "매주",
+				head = "{n}주차 · {name}",
+				bonus = "이번 주의 덤 — {what}",
+				bonusSnow = "눈꽃 {n}배",
+				left = "{d}일 {h}시간 뒤 다음 주",
+				mission = { kill = "내 레벨의 몬스터 {n}마리", daily = "일일 의뢰 {n}개", dungeon = "던전 {n}번", rift = "수정 틈 토벌 {n}번", boss = "주간 보스 {n}번", snow = "마을 눈싸움에서 {n}번 맞히기", day = "{n}일 접속" },
+				stampTake = "도장 받기",
+				stampGot = "도장을 받았다",
+				stampNot = "이번 주의 미션 셋을 다 해야 한다",
+				stampDone = "이번 주 도장 완료",
+				stamps = "주간 도장 {n} / {max}",
+				stampsAt = "도장 {n}개",
+				take = "받기",
+				got = "받음",
+				notYet = "아직 받을 수 없다",
+				zone = "눈꽃 사냥터 — {where} · 내 레벨의 몬스터 {per}마리마다 눈꽃 {coin}({n}/{cap})",
+				zoneAll = "모든 지역",
+				zoneGot = "눈꽃 사냥터 — 눈꽃 +{n}",
+				snowman = "모두 함께 눈사람 — {n} / {max}",
+				snowmanLine = "모든 서버의 「눈 치우기」가 모여 눈사람이 자란다 · 단계마다 모두에게 선물",
+				snowmanStage = "{n}단계",
+				rank = "겨울 등급 — {name} · {n}점",
+				rankNone = "겨울 등급 — 아직 없음 · {n}점",
+				rankLine = "패스의 점수 + 도장 x {a} + 여정 미션 x {b}",
+				rankAt = "{name} {n}점",
+				cal = "눈꽃 달력 — {n} / {max}칸",
+				calLine = "이벤트 동안 접속한 날마다 한 칸",
+				calTake = "달력 받기 {n}",
+				calGot = "달력의 선물을 받았다",
+				shopOnly = "이벤트가 끝났다 — 눈꽃 상점은 {m}월 {d}일까지 연다",
+			},
+		},
 		titles = {
 			{ id = "burnmoon" },
 			{ id = "burnfull" },
@@ -794,6 +1070,8 @@ return {
 			{ id = "wintercross" },
 			{ id = "snowstyle" },
 			{ id = "snowlord" },
+			{ id = "winterkeeper" },
+			{ id = "winterpeak" },
 			{ id = "snowfight" },
 			{ id = "merryxmas" },
 			{ id = "snowstep" },
@@ -884,7 +1162,7 @@ return {
 			chapterGot = "장 보상을 받았다",
 			burnName = "달빛 버닝",
 			burnNext = "다음 보상 · Lv.{n}",
-			tabs = { journey = "여정", burn = "버닝", snow = "치우기", shop = "상점", pass = "패스" },
+			tabs = { journey = "여정", more = "매주", burn = "버닝", snow = "치우기", shop = "상점", pass = "패스" },
 			journeyHead = "눈꽃 여정 — 게임을 밟아 가며 받는 보상",
 			journeyHint = "이벤트 동안 한 것만 센다 · 계정에 한 번씩",
 			chapter = "{n}장 「{name}」 · Lv.{range}",
@@ -1092,6 +1370,11 @@ return {
 						name = "기간",
 						from = { 2026, 12, 3 },
 						to = { 2027, 1, 27 },
+					},
+					{
+						name = "눈꽃 상점만",
+						from = { 2027, 1, 28 },
+						to = { 2027, 1, 31 },
 					},
 				},
 			},
