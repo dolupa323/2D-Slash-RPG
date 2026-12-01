@@ -55,6 +55,42 @@ for _, id in { "pet_fox", "pet_jelly" } do
 	expect(by[id] ~= nil and by[id].rare, "드문 펫 " .. id)
 	expect(by[id].pct < by.pet_silver.pct, id .. "의 확률이 흔한 펫보다 낮다")
 end
+-- 겨울 펫 상자(2026-12-01 사용자: "겨울펫뽑기상자 별도로 만들어서 유니크에다가 우리캐릭터들 5종을 미니로만들어서 귀엽게 펫으로만들어줘 나머지 꽝들도 토끼성능으로 맞추고, 새로운 디자인들로 몇개넣고"):
+--  따로 있는 상자 · 유니크 = 우리 캐릭터 다섯의 미니(맵 전체를 빨아들인다 — 윤슬 여우와 같은 수) · 흔한 넷 = 새 펫(달토끼와 같은 성능: 팔지 않는 펫의 표시가 없고 제 빨아들이기도 없다 = 로벅스 펫의 기본) · 합 100
+do
+	local wb = Gacha.box("winterpetbox")
+	expect(wb ~= nil and wb.kind == "pet", "겨울 펫 상자가 있다")
+	local wall = Gacha.odds("winterpetbox", {})
+	expect(math.abs(sum(wall) - 100) < 1e-6, "겨울 펫 상자의 확률 합 = 100%")
+	local wby, rideBy = {}, {}
+	for _, e in wall do
+		wby[e.id] = e
+	end
+	for _, q in RIDE.pets do
+		rideBy[q.id] = q
+	end
+	local fox, rabbit = rideBy.pet_fox, rideBy.pet_silver
+	local uniq = 0
+	for _, id in { "pet_mini_axion", "pet_mini_riven", "pet_mini_reaper", "pet_mini_mooni", "pet_mini_sala" } do
+		local q = rideBy[id]
+		expect(wby[id] ~= nil and wby[id].rare, "유니크 = 미니 캐릭터 " .. id)
+		uniq += wby[id].pct
+		expect(q ~= nil and q.box == "winterpetbox" and q.suck ~= nil and q.suck.r == fox.suck.r and q.suck.reach == fox.suck.reach and q.suck.every == fox.suck.every, id .. ": 윤슬 여우와 같은 성능(맵 전체)")
+	end
+	expect(math.abs(uniq - 10) < 1e-6, "유니크 다섯의 합 10%(윤슬 펫 상자의 유니크 합과 같다)")
+	for _, id in { "pet_wb_bung", "pet_wb_kitten", "pet_wb_yeti", "pet_wb_leopard" } do
+		local q = rideBy[id]
+		expect(wby[id] ~= nil and not wby[id].rare and wby[id].pct > wby.pet_mini_axion.pct, "흔한 펫 " .. id)
+		expect(q ~= nil and q.box == "winterpetbox" and q.suck == rabbit.suck and q.free == rabbit.free and q.vac == rabbit.vac, id .. ": 달토끼와 같은 성능(제 빨아들이기 · 팔지 않는 펫의 표시가 달토끼와 같다)")
+	end
+	for _, e in all do
+		expect(wby[e.id] == nil, "윤슬 펫 상자의 펫은 겨울 펫 상자에 없다 " .. e.id)
+	end
+	local a2 = Account.new()
+	local okW, whyW = Cash.canBuy(a2, "winterpetbox", NOW, 0, Account.MAX)
+	expect(okW, "겨울 펫 상자를 살 수 있다 — " .. tostring(whyW))
+	expect(Cash.grant(a2, "winterpetbox", "wb1", NOW, Account.MAX) and wby[a2.bm.lastBox.got] ~= nil and a2.bm.pets[a2.bm.lastBox.got] == true, "열면 겨울 펫 하나가 계정에 들어온다")
+end
 local mall = Gacha.odds("mountbox", {})
 expect(math.abs(sum(mall) - 100) < 1e-6, "탈것 상자의 확률 합 = 100%")
 local mby = {}
