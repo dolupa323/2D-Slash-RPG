@@ -42,9 +42,9 @@ local function sign(v: number, zero: number): number
 	return if v > 0 then 1 elseif v < 0 then -1 else zero
 end
 
--- 달아오름의 기준(끓는 피를 배우면 40)
-local function hotAt(g): number
-	return if g.sk("sl_heat2") > 0 then 40 else HEAT.hot
+-- 달아오름의 기준 = 연환 3단(2026-12-01 밤 S574 — 끓는 피가 기준을 낮추던 것을 뺐다)
+local function hotAt(_g): number
+	return HEAT.hot
 end
 local function hot(g): boolean
 	return g.s.heat >= hotAt(g) or g.s.hotOn == true or g.has("sl_overheat") -- (hotOn = 서버의 달아오름 — 열기를 써도 이어진다 · 2026-11-07)

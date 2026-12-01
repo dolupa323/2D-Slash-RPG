@@ -667,16 +667,22 @@ do
 	local s = hero("salamander", { sl_heat = 10 })
 	Kit.gainHeat(s, nil, "sl_punch") -- (연환 — 2026-11-30: 직전에 센 기술과 다른 연환 기술을 맞힐 때 한 단)
 	near(s.kit.heat, core.gain, 1e-6, "다른 기술을 맞히면 열기 + gain(한 단)")
-	eq(Kit.hotAt(s), core.hot, "달아오름 기준 50")
+	eq(Kit.hotAt(s), 60, "달아오름 기준 = 연환 3단(열기 60 — 2026-12-01 밤 S574)")
 	local b = hero("salamander", { sl_heat = 10, sl_heat2 = 10 })
 	local fx = PASS.sl_heat2.fx
 	Kit.gainHeat(b, nil, "sl_punch")
-	near(b.kit.heat, core.gain * (1 + fx.gain), 1e-6, "끓는 피: 열기가 30% 빨리 오른다")
-	eq(Kit.hotAt(b), 40, "달아오름 기준이 40으로 낮아진다")
-	b.kit.heat = 45
-	expect(Kit.hot(b), "45면 달아올랐다")
-	s.kit.heat = 45
-	eq(Kit.hot(s), false, "끓는 피가 없으면 아직이다")
+	near(b.kit.heat, core.gain, 1e-6, "끓는 피: 빨리 쌓지 않는다(한 번에 한 단 — 사용자 2026-12-01 밤)")
+	eq(Kit.hotAt(b), 60, "끓는 피도 달아오름 기준은 3단")
+	b.kit.heat, b.kit.hotOn = 40, false
+	eq(Kit.hot(b), false, "2단이면 아직이다")
+	b.kit.heat = 60
+	expect(Kit.hot(b), "3단이면 달아올랐다")
+	local plain = hero("salamander", { sl_heat = 10 })
+	plain.kit.heat = 60
+	Kit.hot(plain)
+	near(Passives.atk(b) / Passives.atk(plain), 1 + fx.hotFinal, 1e-6, "끓는 피: 달아오름 동안 최종 데미지 +" .. fx.hotFinal * 100 .. "%")
+	s.kit.heat, s.kit.hotOn = 40, false
+	eq(Kit.hot(s), false, "끓는 피가 없어도 2단이면 아직이다")
 	-- 더 오래 이어진다(연환 — 2026-11-30: 못 맞힌 채 cool초가 지나면 한꺼번에 끊긴다 · 끓는 피면 그 slow만큼 더 버틴다 — 그 전: 40% 천천히 식었다)
 	local function lasts(h): number
 		h.kit.heat, h.kit.heatT = 80, 0
@@ -687,24 +693,41 @@ do
 		end
 		return t
 	end
-	near(lasts(b) / lasts(s), 1 + fx.slow, 0.03, "끓는 피: 끊기기까지 40% 더 버틴다")
-	-- 꺼지지 않는 불: 폭주 중에 쓰러뜨리면 폭주가 늘어난다(1초씩 · 10초까지)
+	near(lasts(b) / lasts(s), 1 + fx.slow, 0.03, "끓는 피: 끊기기까지 " .. fx.slow * 100 .. "% 더 버틴다")
+	-- 꺼지지 않는 불(2026-12-01 밤 S574 사용자 "때릴때 몬스터, 보스몬스터한테 화상효과 뭍히는 패시브로"): 맞은 적에게 화상 burnT초 → 1초마다 그 적에게 「burn」 타 · 다시 맞히면 새로 · 겹치지 않는다
+	--  폭주(7초 · 데미지 + 추가 데미지 + 보스 공격 시 데미지): 추가 데미지는 장비의 데미지 %와 더해진다 · 보스 데미지는 보스에게만
 	local o = hero("salamander", { sl_overheat = 20, sl_embers = 10, sl_punch = 20 })
 	local room, foe = arena(66, o)
-	Buffs.cast(o, "sl_overheat", 0)
-	local before = o.buffs.sl_overheat.t
 	local hit = COMBAT.skills.sl_punch.hits[1]
-	local function kill()
-		foe.x, foe.state, foe.hp = o.x + 20, "idle", 1
-		return room:skillHit(o, hit, o.x, o.y, 1, 1, nil, "boss", "sl_punch")
+	foe.x, foe.state, foe.hp, foe.maxHp = o.x + 20, "idle", 1e9, 1e9
+	room:skillHit(o, hit, o.x, o.y, 1, 1, nil, "boss", "sl_punch")
+	local bf = PASS.sl_embers.fx
+	expect(foe.burn ~= nil and math.abs(foe.burn[o.id] - (room.time + bf.burnT)) < 1e-6, "맞으면 화상 " .. bf.burnT .. "초")
+	local burns, dealt = 0, 0
+	for _ = 1, 50 do
+		local ev = room:step({ [o.id] = o }, 0.1)
+		for _, e in ev do
+			if e.type == "kit" and e.result then
+				for _, hh in e.result.hits do
+					if hh.proc == "burn" then
+						burns += 1
+						dealt += hh.dmg
+					end
+				end
+			end
+		end
 	end
-	local out = kill()
-	near(o.buffs.sl_overheat.t - before, PASS.sl_embers.fx.extend, 1e-6, "쓰러뜨리면 폭주 +1초")
-	expect(out.buffs, "걸린 버프가 바뀌었다고 알린다")
-	for _ = 1, 20 do
-		kill()
-	end
-	near(o.buffs.sl_overheat.t - before, PASS.sl_embers.fx.extendMax, 1e-6, "10초까지 늘어난다")
-	local keep = Passives.get(o, "keep")
-	eq(keep.keep, 50, "폭주가 끝나면 열기 50에서 시작한다(server world.luau의 tick이 넣는다)")
+	expect(burns >= bf.burnT - 1 and burns <= bf.burnT + 1, ("화상은 1초마다 — %d초 동안 %d번"):format(bf.burnT, burns))
+	expect(dealt > 0, "화상이 피해를 넣는다")
+	expect(foe.burn == nil or (foe.burn[o.id] or 0) < room.time, "때가 지나면 화상이 꺼진다")
+	-- 폭주: 7초 · 추가 데미지(장비의 데미지 %와 더한다) · 보스에게만 보스 데미지
+	local OB = COMBAT.buffs.sl_overheat.fx
+	local d0 = Buffs.dmg(o)
+	Buffs.cast(o, "sl_overheat", 0)
+	eq(COMBAT.skills.sl_overheat and COMBAT.skills.sl_overheat.dur or o.buffs.sl_overheat.dur, 7, "폭주 7초")
+	near(Buffs.dmg(o) / d0, (1 + OB.more) * (1 + OB.dmg), 1e-6, "폭주: (1 + 추가 데미지) x (1 + 데미지)")
+	near(Buffs.boss(o), 1 + OB.boss, 1e-6, "폭주: 보스 공격 시 데미지")
+	local bossMob = { def = { boss = true }, hp = 1, maxHp = 1, x = 0, y = 0 }
+	local normal = { def = {}, hp = 1, maxHp = 1, x = 0, y = 0 }
+	near(Passives.vs(o, bossMob, { now = 0 }) / Passives.vs(o, normal, { now = 0 }), 1 + OB.boss, 1e-6, "보스 데미지는 보스에게만")
 end

@@ -6473,10 +6473,8 @@ function World.stepSession(s, dt: number)
 		if #ended > 0 then
 			-- 폭주가 끝나면 가득 고정이던 열기가 다 타 버린다(0) · 꺼지지 않는 불(살라맨더 4차)이면 50에서 시작한다(2026-11-03 리마스터 — 서버가 폭주 동안 열기를 가득으로 고정하고 열기 폭발이 그 열기를 쓴다)
 			if table.find(ended, "sl_overheat") and s.hero.pass then
-				local keep = Passives.get(s.hero, "keep")
-				s.hero.kit.heat = if keep then keep.keep else 0
+				s.hero.kit.heat = 0 -- (꺼지지 않는 불의 「끝나도 50」은 뺐다 — 2026-12-01 밤 S574: 화상 패시브)
 				s.hero.kit.heatT = 0
-				s.hero.pass.extended = 0
 			end
 			sendSelf(s)
 			sendBuffs(s)

@@ -183,9 +183,8 @@ function Kit.focus(h): number
 	local def = KIT.reaper.toggle
 	return 1 + (def.focus or 0) * Kit.scale(h, "toggle")
 end
-function Kit.hotAt(h): number
-	local fx = pass(h, "sl_heat2")
-	return if fx then fx.hot else KIT.salamander.core.hot
+function Kit.hotAt(_h): number
+	return KIT.salamander.core.hot -- 연환 3단(2026-12-01 밤 S574 — 끓는 피가 기준을 낮추던 것을 뺐다)
 end
 
 -- 그 스킬이 어느 직업의 어느 갈래인가({ who, role("toggle" · "core" · "passive"), max } — 장치가 아니면 nil)
@@ -474,8 +473,7 @@ function Kit.gainHeat(h, cast, id: any, enh: boolean?): boolean
 		return Kit.hot(h) -- 직전에 센 기술과 같다: 오르지 않는다
 	end
 	k.chainLast = id
-	local fx, s = pass(h, "sl_heat2") -- 끓는 피: 더 빨리 오른다(네 번이면 가득)
-	k.heat = math.min(core.max, k.heat + core.gain * (1 + (if fx then fx.gain * s else 0)))
+	k.heat = math.min(core.max, k.heat + core.gain) -- (한 단 = 열기 20 · 끓는 피가 빨리 쌓던 것은 뺐다 — 2026-12-01 밤 S574 사용자 "끓는 피는 연환이 더 빨리쌓이는효과는 있어서는안된다")
 	return Kit.hot(h)
 end
 
@@ -597,18 +595,21 @@ function Kit.empower(h, kind: string?, want: boolean?, id: any): number?
 	if k.heat < core.max and not over then
 		return nil
 	end
-	local more, after = 0, 0
+	local more = 0
 	for id, def in PASS do
-		if def.who == h.class and (def.fx.enh or def.fx.enhAfter) then
+		if def.who == h.class and def.fx.enh then
 			local fx, s = pass(h, id)
 			if fx then
 				more += (fx.enh or 0) * s
-				after += (fx.enhAfter or 0) * s
 			end
 		end
 	end
 	if not over then
-		k.heat, k.heatT = math.min(core.max, after), 0
+		k.heat, k.heatT = 0, 0 -- 다섯 단을 모두 쓴다(그 전: 용광로 심장이면 열기 14 ~ 20이 남았다)
+	end
+	local ff = pass(h, "sl_furnace") -- 용광로 심장의 잔열(2026-12-01 밤 S574): 용권을 쓴 뒤 after초 — 데미지 +(Passives.atk가 본다)
+	if ff and ff.after then
+		k.afterT = ff.after
 	end
 	k.chainLast = id
 	return 1 + core.enh.x[math.clamp(h.job or 1, 1, #core.enh.x)] * Kit.scale(h, "core") + more
@@ -621,6 +622,9 @@ function Kit.tick(h, dt: number): (boolean, number)
 	local changed, healed = false, 0
 	if h.class == "salamander" then
 		local core = KIT.salamander.core
+		if (k.afterT or 0) > 0 then -- 용광로 심장의 잔열이 줄어든다(2026-12-01 밤 S574 — Kit.empower가 건다 · Passives.atk가 본다)
+			k.afterT = math.max(0, k.afterT - dt)
+		end
 		if h.buffs and h.buffs.sl_overheat then
 			-- 폭주: 열기가 가득한 채 고정(2026-11-03 — 그 전에는 화면만 가득으로 그리고 서버는 식혔다. 이제 강화판이 서버의 열기를 본다)
 			if k.heat < core.max then

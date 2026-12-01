@@ -212,6 +212,7 @@ function MobsView:apply(list, now: number)
 				m.bind = row[7] or 0
 			end
 			m.stun = row[8] or 0
+			m.burn = row[14] or 0 -- 화상의 남은 초(살라맨더 꺼지지 않는 불 — 2026-12-01 밤 S574)
 		end
 	end
 end

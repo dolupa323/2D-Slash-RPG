@@ -1562,6 +1562,29 @@ function Room:step(heroes, dt: number)
 			end
 		end
 	end
+	-- 화상(살라맨더 꺼지지 않는 불 — 2026-12-01 밤 S574): 1초마다 그 사람이 묻힌 화상이 남은 적에게 — 초당 power x POWER.dps x burn x 세기(스미는 독과 같은 셈)
+	for _, hero in heroes do
+		if hero.class == "salamander" and hero.alive and hero.pass then
+			local fx, s = Passives.get(hero, "burn")
+			if fx and self.time >= (hero.pass.burnAt or 0) then
+				hero.pass.burnAt = self.time + 1
+				local result = nil
+				local power = Hero.powerRaw(hero) * Kit.attack(hero) * Buffs.dmg(hero) * Passives.atk(hero)
+				for _, mob in self.mobs do
+					local until0 = mob.burn and mob.burn[hero.id]
+					if until0 and until0 >= self.time and mob.state ~= "dead" and mob.state ~= "gone" and mob.state ~= "spawn" then
+						result = result or { hits = {}, kills = {} }
+						self:proc(hero, mob, power * N.data.POWER.dps * fx.burn * s * RULES.dmgScale * (1 + RULES.targetBonus / 100), "burn", mob.x, mob.y - 12, self.matesOf and self.matesOf(hero), result)
+					elseif until0 and until0 < self.time then
+						mob.burn[hero.id] = nil
+					end
+				end
+				if result then
+					table.insert(events, { type = "kit", hero = hero.id, result = result })
+				end
+			end
+		end
+	end
 	-- 달 수정: 때가 되면 사라진다
 	for i = #self.crystals, 1, -1 do
 		local c = self.crystals[i]
@@ -1879,6 +1902,14 @@ function Room:strike(hero, mob, dmg: number, fromX: number, mates, out, extra, l
 		end
 	end
 	local dead = self:damageMob(mob, dmg, fromX, hero.id)
+	-- 꺼지지 않는 불(살라맨더 4차 — 2026-12-01 밤 S574 사용자 "때릴때 몬스터, 보스몬스터한테 화상효과 뭍히는 패시브로"): 맞은 적에게 화상 burnT초(다시 맞히면 새로 · 사람마다 하나 · 겹치지 않는다)
+	if not dead and hero.class == "salamander" and not (extra and extra.proc == "burn") then
+		local bf = Passives.get(hero, "burn")
+		if bf then
+			mob.burn = mob.burn or {}
+			mob.burn[hero.id] = self.time + bf.burnT
+		end
+	end
 	local entry = { mob = mob.id, dmg = dmg, hp = mob.hp, dead = dead }
 	if extra then
 		for k, v in extra do
@@ -1894,6 +1925,7 @@ function Room:strike(hero, mob, dmg: number, fromX: number, mates, out, extra, l
 	table.insert(out.hits, entry)
 	if dead then
 		mob.marks = nil
+		mob.burn = nil -- (화상도 — 다시 나오면 없다)
 		local hitBy = mob.hitBy or {}
 		mob.hitBy = nil -- 다시 나오면 새로 센다
 		-- 잠수 방지 날파리(2026-10-28): 아무것도 주지 않는다(경험치 · 물건 · 퀘스트와 일일 의뢰의 숫자 · 업적 · 영혼 · 매크로 확인의 처치 수)
@@ -1903,18 +1935,7 @@ function Room:strike(hero, mob, dmg: number, fromX: number, mates, out, extra, l
 		end
 		-- 리퍼: 생기 흡수 · 사신 게이지(Room:reaperKill — 2026-10-31 게이지 직업)
 		self:reaperKill(hero, mob, dmg, mates, out, extra)
-		-- 꺼지지 않는 불(살라맨더 4차): 폭주 중에 쓰러뜨리면 폭주가 늘어난다
-		local burst = hero.buffs.sl_overheat
-		if burst and hero.pass then
-			local fx = Passives.get(hero, "extend")
-			if fx and hero.pass.extended < fx.extendMax then
-				local add = math.min(fx.extend, fx.extendMax - hero.pass.extended)
-				burst.t += add
-				burst.dur += add
-				hero.pass.extended += add
-				out.buffs = true
-			end
-		end
+		-- (꺼지지 않는 불의 「폭주 중 처치로 폭주 연장」은 뺐다 — 2026-12-01 밤 S574: 화상 패시브가 되었다)
 		-- 저승문 곁에서 쓰러진 적은 사신 게이지를 더 채운다(그 수만큼의 처치 — 2026-10-31: 그 전 영혼)
 		for _, p in self.placed or {} do
 			if p.owner == hero and p.def.souls and math.abs(p.x - mob.x) <= p.def.near then
@@ -3136,6 +3157,16 @@ function Room:snapshot()
 		-- 아홉째 = 스토리 보스가 지금 하는 패턴의 차례(없으면 0): 화면이 예고와 이펙트를 그린다
 		-- 열째 = 겨눈 자리(도약이 내려앉을 데 · 불씨가 떨어질 데 — 없으면 0) · 열한째 = 연속기의 차례(0이면 연속기가 아니다) · 열두째 = 지금 패턴이 그 연속기의 quick배로 빠른가(1 — 연속기의 둘째부터)
 		list[i] = { mob.id, math.floor(mob.x * 10 + 0.5) / 10, mob.dir, mob.state, math.floor(mob.t * 100 + 0.5) / 100, mob.hp, math.floor((mob.bind or 0) * 10 + 0.5) / 10, math.floor((mob.stun or 0) * 10 + 0.5) / 10, mob.pat or 0, math.floor((mob.aim or 0) + 0.5), mob.chainPat or 0, if (mob.quick or 1) ~= 1 then 1 else 0 }
+		if mob.burn then -- 열넷째 = 화상의 남은 초(살라맨더 꺼지지 않는 불 — 2026-12-01 밤 S574 · 없으면 비운다)
+			local left = 0
+			for _, u in mob.burn do
+				left = math.max(left, u - self.time)
+			end
+			if left > 0 then
+				list[i][13] = list[i][13] or false
+				list[i][14] = math.floor(left * 10 + 0.5) / 10
+			end
+		end
 		if mob.afk or mob.y0 then
 			list[i][13] = math.floor(mob.y * 10 + 0.5) / 10 -- 열셋째 = 높이(잠수 방지 날파리는 하늘을 난다 · 그림자 흡혈에 다른 높이로 끌려간 졸개 — 다른 몬스터는 제 발판의 높이 그대로라 보내지 않는다)
 		end

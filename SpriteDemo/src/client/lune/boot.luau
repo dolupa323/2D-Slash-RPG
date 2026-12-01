@@ -2459,7 +2459,8 @@ paintBuffs = function()
 	end
 	-- 열기(살라맨더): 발밑의 막대(직업 묶음이 그린다)는 이름표에 가려 잘 보이지 않는다 — 버프 자리에 값을 같이 적는다(달아오르면 노랑)
 	if state.who == "salamander" and me.kit.heat > 0 then
-		table.insert(list, { pic = "skill_" .. k.core.id, text = tostring(me.kit.heat), hot = me.kit.hot, tip = { kind = "sub", title = nameOf(k.core.id), tag = "", lines = { Format.fill(BUFFTIP.heat, { n = me.kit.heat }), effectOf(k.core.id) } } })
+		local steps = math.floor(math.min(100, me.kit.heat) / 20) -- 연환의 단(열기 20 = 한 단 — 2026-12-01 밤 S574: 버프 줄에 열기 숫자 대신 「n단」)
+		table.insert(list, { pic = "skill_" .. k.core.id, text = steps .. "/5", hot = me.kit.hot, tip = { kind = "sub", title = nameOf(k.core.id), tag = "", lines = { Format.fill(BUFFTIP.heat, { n = steps }), effectOf(k.core.id) } } })
 	end
 	-- 재점화(살라맨더 — 2026-11-03 사용자 "재점화가 써지고 나서 재사용 쿨 알수가 없어서 버프처럼 위에 보여야하고"): 버틴 뒤 다시 버틸 수 있을 때까지 그 스킬 그림 · 남은 시간
 	local rk = (me.rekindle or 0) - (state.now - (state.buffAt or state.now))

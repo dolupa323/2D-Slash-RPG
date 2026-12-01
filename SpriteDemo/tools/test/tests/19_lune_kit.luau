@@ -9,6 +9,7 @@ local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
 local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
 local Room = req("ReplicatedStorage/shared/lune/sim/room")
 local Kit = req("ReplicatedStorage/shared/lune/sim/kit")
+local Passives = req("ReplicatedStorage/shared/lune/sim/passives") -- (용광로 심장의 잔열 — 2026-12-01 밤 S574)
 local RULES = COMBAT.rules
 local KIT = COMBAT.kit
 local FLOOR = CLASSES.skillRule.floor
@@ -486,15 +487,15 @@ do
 		near(h.kit.heat, math.min(core.max, i * core.gain), 1e-6, ("한 판에 한 번 — %d판"):format(i))
 	end
 	eq(h.kit.heat, core.max, "서로 다른 기술 다섯 판이면 가득(여섯째가 용권)")
-	-- 끓는 피(2차 패시브 마스터): 한 번에 gain x 1.3 = 26 → 네 번이면 가득 · 끊기기까지 cool x 1.4 = 4.2초
+	-- 끓는 피(3차 패시브 마스터 — 2026-12-01 밤 S574): 쌓이는 빠르기는 그대로(한 번에 gain · 다섯 번이면 가득 — 사용자 "끓는 피는 연환이 더 빨리쌓이는효과는 있어서는안된다") · 끊기기까지 cool x (1 + slow)
 	do
 		local P2 = COMBAT.passive.sl_heat2.fx
 		local roomH, hH = arena("salamander", { sl_heat = 10, sl_heat2 = 10 })
-		for i = 1, 4 do
+		for i = 1, 5 do
 			strike(roomH, hH, ids[i % 2 + 1], 1, nil)
-			near(hH.kit.heat, math.min(core.max, i * core.gain * (1 + P2.gain)), 1e-6, ("끓는 피 — %d번"):format(i))
+			near(hH.kit.heat, math.min(core.max, i * core.gain), 1e-6, ("끓는 피 — %d번(빨리 쌓지 않는다)"):format(i))
 		end
-		eq(hH.kit.heat, core.max, "끓는 피: 네 번이면 가득")
+		eq(hH.kit.heat, core.max, "끓는 피여도 다섯 번이면 가득")
 		Kit.tick(hH, core.cool + 0.1)
 		eq(hH.kit.heat, core.max, "끓는 피: cool초가 지나도 아직 이어진다")
 		Kit.tick(hH, core.cool * P2.slow)
@@ -558,7 +559,7 @@ do
 		eq(#mains(strike(roomB, hB, "sl_meteor", 1, nil)), 0, "보통 불덩이 던지기는 앞 180 · 위 40에 닿지 않는다")
 		expect(#mains(strike(roomB, hB, "sl_meteor", 1, { mul = 1, reach = far.reach, tall = far.up, level = 0, enh = true })) == 1, "강화판 불덩이 던지기는 닿는다")
 		aB.x, aB.y, bB.x = keepX, keepY, keepB
-		-- 4차 · 패시브(폭열 · 용광로 심장 · 백열 — 다 마스터): 배수 + 셋의 enh · 쓴 뒤 열기 enhAfter
+		-- 4차 · 패시브(폭열 · 용광로 심장 · 백열 — 다 마스터): 배수 + 셋의 enh · 쓴 뒤 연환 0 · 용광로 심장의 잔열(after초)
 		local P = COMBAT.passive
 		hB.skills.sl_vent, hB.skills.sl_furnace, hB.skills.sl_sun = 10, 10, 15
 		hB.job = 4
@@ -566,7 +567,12 @@ do
 		hB.kit.heat = core.max
 		mul = Kit.empower(hB, "boss", nil)
 		near(mul or 0, 1 + enh.x[4] * Kit.scale(hB, "core") + P.sl_vent.fx.enh + P.sl_furnace.fx.enh + P.sl_sun.fx.enh, 1e-9, "4차의 강화판 = 1 + x[4] x 열기의 세기 + 폭열 + 용광로 심장 + 백열")
-		eq(hB.kit.heat, P.sl_furnace.fx.enhAfter, "용광로 심장: 쓴 뒤 열기 " .. P.sl_furnace.fx.enhAfter .. "에서")
+		eq(hB.kit.heat, 0, "용권은 다섯 단을 모두 쓴다(용광로 심장도 — 2026-12-01 밤 S574 · 그 전: 열기 14 ~ 20이 남았다)")
+		eq(hB.kit.afterT, P.sl_furnace.fx.after, "용광로 심장: 용권을 쓴 뒤 잔열 " .. P.sl_furnace.fx.after .. "초")
+		local atk0 = Passives.atk(hB)
+		Kit.tick(hB, P.sl_furnace.fx.after + 0.1)
+		eq(hB.kit.afterT, 0, "잔열이 다 줄었다")
+		near(atk0 / Passives.atk(hB), 1 + P.sl_furnace.fx.afterDmg, 1e-6, "잔열 동안 데미지 +" .. P.sl_furnace.fx.afterDmg * 100 .. "%")
 		-- 폭주: 열기가 가득한 채 — 쓸 때마다 강화판 · 열기는 그대로
 		hB.buffs.sl_overheat = { t = 20, dur = 20, pow = 1 }
 		hB.kit.heat = 10

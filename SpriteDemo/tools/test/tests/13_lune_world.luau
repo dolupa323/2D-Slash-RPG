@@ -1812,7 +1812,7 @@ do
 	expect(math.abs(held / tap - mul4) < 0.15 * mul4, ("넘치는 힘: 두 단계만 더 모아도 4단계의 피해 (%.2f, 기대 %.2f)"):format(held / tap, mul4))
 	expect(hp.pass.surge < room.time, "넘치는 힘으로 끝까지 간 한 방은 넘치는 힘을 다시 켜지 않는다")
 	hp.skills.ax_charge2, hp.skills.ax_echo4 = nil, nil
-	-- 꺼지지 않는 불(살라맨더): 폭주가 끝나면 열기가 50에서 시작한다
+	-- 폭주가 끝나면 연환이 0단(2026-12-01 밤 S574 — 꺼지지 않는 불의 「끝나도 50」은 뺐다: 화상 패시브)
 	World.guest = function()
 		return "salamander", 120
 	end
@@ -1827,7 +1827,7 @@ do
 	hs.kit.heat = 0
 	run(0.5)
 	eq(Buffs.has(hs, "sl_overheat"), false, "폭주가 끝났다")
-	eq(hs.kit.heat, COMBAT.passive.sl_embers.fx.keep, "꺼지지 않는 불: 열기 50이 남는다")
+	eq(hs.kit.heat, 0, "폭주가 끝나면 연환 0단")
 	World.removePlayer(pp)
 	World.removePlayer(ps)
 end

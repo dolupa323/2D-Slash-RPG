@@ -626,7 +626,7 @@ return {
 		on = "켜 둠",
 		onLine = "키를 다시 누르면 꺼진다",
 		mode = { sword = "검", grace = "가호", swordTag = "검 — 딜러", graceTag = "가호 — 힐러", swordLine = "키를 누르면 「가호」(힐러)로 바뀐다", graceLine = "키를 누르면 「검」(딜러)으로 바뀐다", graceFx = "대검이 맞으면 가장 다친 아군의 체력을 되돌린다 · 달빛 치유 · 수호령 · 달빛 낙하가 치유가 된다", toSword = "검 — 딜러", toGrace = "가호 — 힐러" },
-		heat = "지금 열기 {n}",
+		heat = "연환 {n}단",
 		focus = { on = "지목 — 집중", off = "지목 — 산개" },
 		gauge = "사신 게이지 {n}/{max}",
 		gaugeFull = "가득 — 사신화를 쓸 수 있다",

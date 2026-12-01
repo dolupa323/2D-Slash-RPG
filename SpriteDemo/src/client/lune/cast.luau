@@ -80,6 +80,7 @@ function Cast:syncMobs(dt: number)
 		m.bind = max(0, (m.bind or 0) - dt)
 		m.bindImm = max(0, (m.bindImm or 0) - dt)
 		m.stun = max(0, (m.stun or 0) - dt)
+		m.burn = max(0, (m.burn or 0) - dt)
 		m.rend = max(0, (m.rend or 0) - dt)
 		m.cracks = m.cracks or 0
 		if m.mark > 0 then
@@ -89,7 +90,30 @@ function Cast:syncMobs(dt: number)
 			end
 		end
 		if m.dead >= 0 then
-			m.cracks, m.bind, m.rend, m.stun = 0, 0, 0, 0
+			m.cracks, m.bind, m.rend, m.stun, m.burn = 0, 0, 0, 0, 0
+		end
+	end
+end
+
+-- 화상(살라맨더 꺼지지 않는 불 — 2026-12-01 밤 S574 · 사용자가 고른 후보 2 「피어오르는 불티」 = 공방 VFX 모음 sb_burn_embers와 같은 점 · 색 · 1초에 12장):
+--  몸 둘레에서 불티 열둘이 차례로 솟아 흰 → 노랑 → 주황 → 빨강으로 식으며 흩어진다 · 발밑의 짧은 그을음. (x, y) = 발밑 · sc = 보스면 2
+local BURN_AT = { { -13, -4 }, { 12, -10 }, { -6, -18 }, { 9, -24 }, { -11, -28 }, { 3, -6 }, { 0, -32 }, { -3, -12 }, { 14, -20 }, { -14, -16 }, { 6, -14 }, { -8, -8 } }
+local BURN_COL = { 0xffffff, 0xffc23d, 0xffc23d, 0xf2561d, 0xf2561d, 0xc9281f } -- (불색 — 공방 fx.js TONE.fire)
+local function drawBurn(c, x: number, y: number, sc: number, clock: number)
+	local f = floor(clock * 12) % 8
+	c:style(0x232931)
+	c:rect(x - 11 * sc, y - sc, 23 * sc, sc)
+	for i, p in BURN_AT do
+		local g = (f + (i - 1) * 3) % 8
+		if g <= 5 then
+			local xx, yy = p[1] + R(sin((g + i - 1) * 1.3) * 1.5), p[2] - g * 2
+			local s = if g < 3 then 1 else 0
+			c:style(BURN_COL[g + 1])
+			c:rect(x + (xx - s) * sc, y + (yy - s) * sc, (2 * s + 1) * sc, (2 * s + 1) * sc)
+			if g < 4 then
+				c:style(if g < 2 then 0xf2561d else 0xc9281f)
+				c:rect(x + xx * sc, y + (yy + 2) * sc, sc, (if g < 2 then 3 else 2) * sc)
+			end
 		end
 	end
 end
@@ -1154,6 +1178,9 @@ function Cast:draw()
 			if m.bind > 0 and kit.drawBind then
 				kit.drawBind(front, own.g, m, sc, true) -- 앞쪽 반
 			end
+		end
+		if (m.burn or 0) > 0 then
+			drawBurn(front, mx, R(m.y - m.h), sc, self.clock)
 		end
 		if m.stun > 0 then
 			front:style(0xeef6f6)

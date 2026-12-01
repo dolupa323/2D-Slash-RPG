@@ -164,11 +164,27 @@ end
 
 -- 주는 피해의 배수
 function Buffs.dmg(h): number
-	local mul = 1 + Items.exOf(h, "dmg") / 100 -- (장비 추가 옵션의 데미지 % — 2026-11-07 · 화면의 「데미지」 줄에도 든다)
+	local base = 1 + Items.exOf(h, "dmg") / 100 -- (장비 추가 옵션의 데미지 % — 2026-11-07 · 화면의 「데미지」 줄에도 든다)
+	local mul = 1
 	for id, b in h.buffs do
 		local fx = BUFF[id].fx
 		if fx.dmg and works(h, b, fx) then
 			mul *= 1 + fx.dmg * b.pow
+		end
+		if fx.more and works(h, b, fx) then
+			base += fx.more * b.pow -- 추가 데미지(폭주 — 2026-12-01 밤 S574): 장비의 데미지 %와 더해진다
+		end
+	end
+	return base * mul
+end
+
+-- 보스 공격 시 데미지의 배수(폭주 — 2026-12-01 밤 S574): 보스 · 보스처럼 맞는 것(연무장의 인형 · 수호목)에게만(sim/passives.luau Passives.vs)
+function Buffs.boss(h): number
+	local mul = 1
+	for id, b in h.buffs do
+		local fx = BUFF[id].fx
+		if fx.boss and works(h, b, fx) then
+			mul *= 1 + fx.boss * b.pow
 		end
 	end
 	return mul

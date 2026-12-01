@@ -124,6 +124,16 @@ function Passives.atk(h): number
 		mul *= 1 + pact * math.clamp(1 - h.hp / h.maxHp, 0, 1)
 	end
 	mul *= Kit.chainMul(h) -- 살라맨더의 연환: 단마다 +3%(다섯 단 +15% — 2026-11-30 · sim/kit.luau Kit.chainMul)
+	if h.class == "salamander" then -- (2026-12-01 밤 S574)
+		local hb, s1 = Passives.get(h, "hotFinal") -- 끓는 피: 달아오름 동안 최종 데미지 +
+		if hb and Kit.hot(h) then
+			mul *= 1 + hb.hotFinal * s1
+		end
+		local fb, s2 = Passives.get(h, "afterDmg") -- 용광로 심장의 잔열: 용권을 쓴 뒤 after초 동안 데미지 +
+		if fb and h.kit and (h.kit.afterT or 0) > 0 then
+			mul *= 1 + fb.afterDmg * s2
+		end
+	end
 	return mul
 end
 
@@ -134,6 +144,9 @@ function Passives.vs(h, mob, info): number
 		return 1
 	end
 	local mul = 1
+	if mob.def and (mob.def.boss or (info and info.hpAs)) then -- 보스 공격 시 데미지(폭주 — 2026-12-01 밤 S574 · 연무장의 인형 · 수호목도 보스처럼)
+		mul *= Buffs.boss(h)
+	end
 	local hp = if info and info.hpAs then mob.maxHp * info.hpAs else mob.hp -- (연무장의 인형 = 체력 51%로 본다 — 2026-11-25 · caster.luau의 말)
 	if class.stunned and ((mob.stun or 0) > 0 or (mob.bind or 0) > 0) then
 		mul *= 1 + sum(h, "stunned")
