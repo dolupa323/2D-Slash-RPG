@@ -211,7 +211,7 @@ do
 		return table.find(list, id) ~= nil
 	end
 	for _, def in D.list do
-		expect(def.region == string.sub(def.id, 1, 2) or def.kind == "job" or (def.city and (def.region == false or def.region == "r1" or def.region == "r2" or (string.match(def.id, "^wq") ~= nil and (def.region == "r3" or def.region == "r4" or def.region == "r5")))), "퀘스트의 지역 " .. def.id) -- 2편의 퀘스트: 도시(false) · 반달 나루(r2) · 주간 보스의 퀘스트(wq — 주는 사람이 선 지역)
+		expect(def.region == string.sub(def.id, 1, 2) or def.kind == "job" or (def.city and (def.region == false or def.region == "r1" or def.region == "r2" or ((string.match(def.id, "^wq") ~= nil or string.match(def.id, "^dq") ~= nil) and (def.region == "r3" or def.region == "r4" or def.region == "r5")))), "퀘스트의 지역 " .. def.id) -- 2편의 퀘스트: 도시(false) · 반달 나루(r2) · 주간 보스의 퀘스트(wq — 주는 사람이 선 지역) · 던전의 문 퀘스트(dq — 같은 꼴 · 2026-12-01 Lv.50 ~ 160의 열하나)
 	end
 	for key, scene in SCENES.scenes do
 		expect(scene.region == false or scene.region == "r1" or scene.region == "r2" or scene.region == "r3" or scene.region == "r4" or scene.region == "r5" or scene.region == "r6" or scene.region == "r7", "장면의 지역 " .. key) -- (r7 — 태엽 고원 2026-11-21) -- (r6 — 백석 도성 2026-11-14) -- (r5 — 윤슬 호수: 2026-11-12 전에는 지역 없음으로 내보내져 호수 주민이 퀘스트를 주지 못했다)

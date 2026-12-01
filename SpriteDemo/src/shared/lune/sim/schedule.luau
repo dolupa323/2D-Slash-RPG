@@ -78,10 +78,21 @@ function Schedule.view(h, acct, now: number)
 		table.insert(daily, { id = "rift", name = W.rift, text = if locked then Format.fill(W.low, { a = need }) elseif used >= D.perDay then W.done else Format.fill(W.today, { a = used, b = D.perDay }), done = not locked and used >= D.perDay, locked = locked })
 	end
 	-- 던전마다: 오늘 끝냈나(문은 그 퀘스트를 끝내야 열린다 · 레벨 구간)
+	--  (2026-12-01 던전이 열셋(Lv.30 ~ 160)이 되었다 — 모두 적으면 줄이 열셋이라, 지금 레벨의 구간 것 · 오늘 끝낸 것만 적는다. 첫 구간에 닿기 전(Lv.30 아래)에는 첫 던전 하나를 「잠김」으로)
+	local inBand = false
 	for _, t in CITY.dungeon.tiers do
+		if h.level >= t.lv and h.level <= t.lvMax then
+			inBand = true
+		end
+	end
+	for i, t in CITY.dungeon.tiers do
 		local q = h.quests and h.quests[t.quest]
 		local open = q ~= nil and q.done == true
 		local finished = ((h.rift or {}).dungeon or {})[t.id] == today
+		local mine = h.level >= t.lv and h.level <= t.lvMax
+		if not (mine or finished or (not inBand and i == 1 and h.level < t.lv)) then
+			continue
+		end
 		local text, locked
 		if finished then
 			text, locked = W.done, false

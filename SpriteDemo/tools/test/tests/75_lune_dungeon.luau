@@ -17,7 +17,7 @@ local UI = req("ReplicatedStorage/shared/lune/data/ui.generated")
 local DG = Rift.DUNGEON
 
 -- ① 자료
-eq(#DG.tiers, 2, "던전 둘(30~40 수정 거울숲 · 40~50 검은 거울숲 — 2026-10-24)")
+eq(#DG.tiers, 13, "던전 열셋(30~40 수정 거울숲 · 40~50 검은 거울숲 — 2026-10-24 · 50 ~ 160의 열하나 — 2026-12-01: 시험 220)")
 -- 둘째 던전(2026-10-24): 금서고(r2bh)의 문 · 한결의 큰 「!!」 · 그 구간 사냥터 넷이 몰려온다 · 나가는 문은 금서고로
 do
 	local t2 = Rift.tier("dg2")
