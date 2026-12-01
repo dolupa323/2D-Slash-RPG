@@ -494,11 +494,16 @@ function Title.run(select, io)
 				return
 			end
 			local named = c.name ~= ""
-			local panel, dim = modal(b, 380, if named then 186 else 132)
+			-- 달빛 버닝 캐릭터면 한 번 더 알린다(2026-12-01 밤 사용자 "경고도띄우고" — 지우면 다시 버닝으로 만들 수 있지만 받은 버닝 보상은 다시 받지 못한다 · 서버 world.luau의 delete)
+			local burnH = if c.burn then 40 else 0
+			local panel, dim = modal(b, 380, (if named then 186 else 132) + burnH)
 			Ui.text(panel, TXT.removeTitle, 16, 14, 348, { font = "body", color = PINK })
 			Ui.text(panel, ("%s  ·  Lv.%d %s"):format(if named then c.name else "이름 없음", c.level, CLASSES.classes[c.class].name), 16, 38, 348, { color = WHITE })
 			Ui.text(panel, TXT.removeWarn, 16, 56, 348, { lines = 2, line = 12, color = GRAY })
-			local y = 86
+			if c.burn then
+				Ui.text(panel, TXT.removeBurn, 16, 84, 348, { lines = 3, line = 12, color = PINK })
+			end
+			local y = 86 + burnH
 			local box: TextBox? = nil
 			local doButton
 			if named then

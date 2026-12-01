@@ -53,9 +53,16 @@ do
 	end
 	eq(MD.themes[8].bonus.snow, 2, "끝 주 = 눈꽃 2배")
 	local last = 0
-	for _, g in MD.stamps do
-		expect(g.at > last and g.at <= 8 and #g.give >= 1, "도장 보상의 개수는 커진다 · 여덟 안")
-		last = g.at
+	-- (2026-12-01 밤 — 차수: 1차 = 1 ~ 4주차 · 2차 = 5 ~ 8주차. 모은 도장의 보상 · 등급 · 달력은 차수마다 따로)
+	eq(MD.phaseWeeks, 4, "한 차수 = 네 주")
+	eq(More.PHASES, 2, "차수 둘")
+	eq(#MD.stamps, 2, "도장 보상: 차수마다")
+	for p, list in MD.stamps do
+		last = 0
+		for _, g in list do
+			expect(g.at > last and g.at <= MD.phaseWeeks and #g.give >= 1, ("%d차: 도장 보상의 개수는 커진다 · 네 주 안"):format(p))
+			last = g.at
+		end
 	end
 	eq(#MD.snowman.gifts, #MD.snowman.goals, "눈사람: 단계마다 선물")
 	last = 0
@@ -64,30 +71,47 @@ do
 		last = g
 	end
 	last = 0
-	for _, r in MD.rank.tiers do
-		expect(r.at > last and #r.give >= 1, "등급의 문턱은 커진다 " .. r.id)
-		last = r.at
+	local rankIds = {}
+	for p, list in MD.rank.tiers do
+		last = 0
+		for _, r in list do
+			expect(r.at > last and #r.give >= 1, "등급의 문턱은 커진다 " .. r.id)
+			expect(rankIds[r.id] == nil, "등급의 이름표는 차수끼리 겹치지 않는다 " .. r.id)
+			rankIds[r.id] = p
+			last = r.at
+		end
+		-- 그 차수의 3주차에 시작해 두 주를 다 하면 맨 위 등급에 닿는다(패스 600 x 2 + 도장 둘 — 사용자 "3주차에 시작하면 끝에닿지못한다는건 … 설계가 잘못된거야 … 겨울등급도 마찬가지")
+		expect(last <= 2 * Winter.DATA.pass.weekCap + 2 * MD.rank.stamp, ("%d차: 맨 위 등급 %d점 ≤ 두 주의 패스 + 도장 둘"):format(p, last))
 	end
-	expect(MD.cal.n == 28 and #MD.cal.each >= 1, "달력 28칸")
-	for k in MD.cal.big do
-		expect(tonumber(k) ~= nil and tonumber(k) <= MD.cal.n, "달력의 큰 칸은 28 안")
+	expect(MD.cal.n == 14 and #MD.cal.each >= 1, "달력: 차수마다 14칸(네 주 28일의 절반 — 그 차수의 3주차에 시작해도 날마다 오면 끝까지)")
+	eq(#MD.cal.big, 2, "달력의 큰 칸: 차수마다")
+	for _, big in MD.cal.big do
+		for k in big do
+			expect(tonumber(k) ~= nil and tonumber(k) <= MD.cal.n, "달력의 큰 칸은 14 안")
+		end
 	end
 	expect(Titles.def("winterkeeper") ~= nil and Titles.def("winterpeak") ~= nil, "새 칭호 둘이 있다")
 	-- 공짜 보상은 교환할 수 없는 것(경매장에 올릴 수 없는 것)만 — 눈꽃 · 쿠폰 · 윤슬 조각 · 상자 · 칭호(사용자 11-25 「기본」)
 	local function each(fn)
 		fn(MD.stamp)
-		for _, g in MD.stamps do
-			fn(g.give)
+		for _, list in MD.stamps do
+			for _, g in list do
+				fn(g.give)
+			end
 		end
 		for _, g in MD.snowman.gifts do
 			fn(g)
 		end
-		for _, r in MD.rank.tiers do
-			fn(r.give)
+		for _, list in MD.rank.tiers do
+			for _, r in list do
+				fn(r.give)
+			end
 		end
 		fn(MD.cal.each)
-		for _, g in MD.cal.big do
-			fn(g)
+		for _, big in MD.cal.big do
+			for _, g in big do
+				fn(g)
+			end
 		end
 	end
 	each(function(list)
@@ -154,18 +178,36 @@ do
 	-- 다음 주: 수가 새로
 	expect(not More.stampReady(wn.mo, wk(2)) and (wn.mo.c.kill or 0) == 0 and More.stampCount(wn.mo) == 1, "다음 주에는 미션의 수가 새로 · 도장은 남는다")
 	-- 도장 보상
-	ok, bad = Winter.moreClaim(wn, acct, h, "stamps", 4, wk(2), 1)
+	ok, bad = Winter.moreClaim(wn, acct, h, "stamps", 2, wk(2), 1)
 	expect(ok == nil and bad == "not", "도장이 모자라면 도장 보상을 받지 못한다")
-	for n = 2, 6 do
+	for n = 2, 3 do
 		wn.mo.st[n] = true
 	end
+	eq(More.stampCount(wn.mo, 1), 3, "1차의 도장 셋")
 	local titles
-	ok, titles = Winter.moreClaim(wn, acct, h, "stamps", 6, wk(7), 1)
-	expect(ok == true and table.find(titles, "winterkeeper") ~= nil and table.find(Titles.owned(h), "winterkeeper") ~= nil, "도장 여섯 = 칭호 「겨울을 난 자」")
-	ok, bad = Winter.moreClaim(wn, acct, h, "stamps", 6, wk(7), 1)
+	ok, titles = Winter.moreClaim(wn, acct, h, "stamps", 3, wk(3), 1)
+	expect(ok == true and table.find(titles, "winterkeeper") ~= nil and table.find(Titles.owned(h), "winterkeeper") ~= nil, "한 차수의 도장 셋 = 칭호 「겨울을 난 자」")
+	ok, bad = Winter.moreClaim(wn, acct, h, "stamps", 3, wk(3), 1)
 	expect(ok == nil and bad == "got", "도장 보상은 한 번")
-	ok, bad = Winter.moreClaim(wn, acct, h, "stamps", 8, wk(7), 1)
-	expect(ok == nil and bad == "not", "도장 여덟의 보상은 아직")
+	ok, bad = Winter.moreClaim(wn, acct, h, "stamps", 4, wk(3), 1)
+	expect(ok == nil and bad == "not", "도장 넷의 보상은 아직")
+	-- 2차: 새로 센다 · 1차에서 닿고 안 받은 것은 { p = 1 }로 받는다 · 아직 오지 않은 차수는 안 된다
+	ok, bad = Winter.moreClaim(wn, acct, h, "stamps", { p = 2, v = 2 }, wk(3), 1)
+	expect(ok == nil and bad == "not", "1차 동안에는 2차의 것을 받지 못한다")
+	eq(More.phaseNo(wk(4)), 1, "넷째 주 = 1차")
+	eq(More.phaseNo(wk(5)), 2, "다섯째 주 = 2차")
+	eq(More.stampCount(wn.mo, 2), 0, "2차의 도장은 새로 센다")
+	ok, bad = Winter.moreClaim(wn, acct, h, "stamps", 2, wk(5), 1)
+	expect(ok == nil and bad == "not", "2차에서는 2차의 도장으로 센다(1차의 셋은 치지 않는다)")
+	ok = Winter.moreClaim(wn, acct, h, "stamps", { p = 1, v = 2 }, wk(5), 1)
+	expect(ok == true, "1차에서 닿고 안 받은 도장 보상(2개)은 2차에서도 받는다")
+	wn.mo.st[5], wn.mo.st[6], wn.mo.st[7] = true, true, true
+	ok, titles = Winter.moreClaim(wn, acct, h, "stamps", 3, wk(7), 1)
+	expect(ok == true and #titles == 0, "2차의 도장 셋 — 칭호는 이미 있어 보상만")
+	do
+		local back0 = Winter.unpack(Winter.pack(wn))
+		expect(back0.mo.sg[102] == true and back0.mo.sg[103] == true and back0.mo.sg[203] == true and back0.mo.sg[104] == nil, "받은 도장 보상(차수 x 100 + 개수)이 저장된다")
+	end
 	ok, bad = Winter.moreClaim(wn, acct, h, "stamp", nil, END + 60, 1)
 	expect(ok == nil and bad == "off", "이벤트가 끝나면 받지 못한다")
 end
@@ -217,20 +259,30 @@ do
 	ok, bad = Winter.moreClaim(wn, acct, h, "snowman", 3, now, 1)
 	expect(ok == nil and bad == "not", "아직 넘지 않은 단계")
 	-- 등급
-	eq(More.points(wn), 0, "처음 점수 0")
-	wn.pass.pts = 700
+	eq(More.points(wn, 1), 0, "처음 점수 0")
+	wn.p[1].pts = 300
 	wn.mo.st[1] = true
-	eq(More.points(wn), 700 + MD.rank.stamp, "점수 = 패스 + 도장")
+	eq(More.points(wn, 1), 300 + MD.rank.stamp, "점수 = 그 차수의 패스 + 그 차수의 도장")
 	wn.jr.got.any = true
-	eq(More.points(wn), 700 + MD.rank.stamp + MD.rank.journey, "… + 받은 여정 미션")
-	eq(More.rankOf(More.points(wn)).id, "t1", "첫 등급")
+	eq(More.points(wn, 1), 300 + MD.rank.stamp + MD.rank.journey, "… + 받은 여정 미션")
+	eq(More.rankOf(More.points(wn, 1), 1).id, "t2", "1차의 등급(650점 = 함박눈)")
 	expect(Winter.moreClaim(wn, acct, h, "rank", "t1", now, 1) == true, "넘은 등급의 보상")
-	ok, bad = Winter.moreClaim(wn, acct, h, "rank", "t2", now, 1)
+	ok, bad = Winter.moreClaim(wn, acct, h, "rank", "t3", now, 1)
 	expect(ok == nil and bad == "not", "아직 넘지 않은 등급")
-	wn.pass.pts = 9000
+	ok, bad = Winter.moreClaim(wn, acct, h, "rank", "u1", now, 1)
+	expect(ok == nil and bad == "not", "1차 동안에는 2차의 등급을 받지 못한다")
+	wn.p[1].pts = 1200
+	wn.mo.st[2] = true
 	local titles
 	ok, titles = Winter.moreClaim(wn, acct, h, "rank", "t5", now, 1)
-	expect(ok == true and table.find(titles, "winterpeak") ~= nil, "맨 위 등급 = 칭호 「달밤의 정점」")
+	expect(ok == true and table.find(titles, "winterpeak") ~= nil, "맨 위 등급(1,200 + 도장 둘 600 = 1,800) = 칭호 「달밤의 정점」")
+	-- 2차의 등급: 2차의 패스 · 도장으로 따로 · 1차에서 넘고 안 받은 등급은 2차에서도 받는다
+	eq(More.points(wn, 2), MD.rank.journey, "2차의 점수는 새로(받은 여정 미션만)")
+	ok, bad = Winter.moreClaim(wn, acct, h, "rank", "u1", wk(5), 1)
+	expect(ok == nil and bad == "not", "2차의 점수가 모자라면 2차의 등급을 받지 못한다")
+	expect(Winter.moreClaim(wn, acct, h, "rank", "t2", wk(5), 1) == true, "1차에서 넘고 안 받은 등급(t2)은 2차에서도 받는다")
+	wn.p[2].pts = 600
+	expect(Winter.moreClaim(wn, acct, h, "rank", "u2", wk(5), 1) == true, "2차의 패스 600점 = 2차의 함박눈")
 	-- 달력
 	local mo = wn.mo
 	expect(More.dayTick(mo, now), "날이 바뀌면 달력 한 칸")
@@ -238,17 +290,29 @@ do
 	for d = 1, 40 do
 		More.dayTick(mo, math.min(END - 60, now + d * DAY))
 	end
-	eq(mo.cal, MD.cal.n, "달력은 28칸까지")
+	eq(mo.cal[1], MD.cal.n, "1차의 달력은 14칸까지")
+	eq(mo.cal[2], MD.cal.n, "2차의 달력도 14칸까지(다섯째 주부터 2차의 칸이 찬다)")
 	local c0 = Bag.count(h, COIN)
-	expect(Winter.moreClaim(wn, acct, h, "cal", nil, END - 60, 1) == true and mo.cg == mo.cal, "달력의 선물을 모두 받는다")
+	expect(Winter.moreClaim(wn, acct, h, "cal", nil, END - 60, 1) == true and mo.cg[2] == mo.cal[2] and mo.cg[1] == 0, "지금 차수(2차)의 달력을 받는다 · 1차의 것은 그대로")
 	expect(Bag.count(h, COIN) > c0, "눈꽃이 들어왔다")
 	ok, bad = Winter.moreClaim(wn, acct, h, "cal", nil, END - 60, 1)
 	expect(ok == nil and bad == "not", "받을 칸이 없으면 받지 못한다")
+	expect(Winter.moreClaim(wn, acct, h, "cal", { p = 1 }, END - 60, 1) == true and mo.cg[1] == mo.cal[1], "1차의 달력은 { p = 1 }로 2차에서도 받는다")
 	-- ⑨ 저장 · ⑩ 받을 것 · 판
 	local back = Winter.unpack(Winter.pack(wn))
-	expect(back.mo.st[1] == true and back.mo.sm[2] == true and back.mo.rk.t5 == true and back.mo.cal == mo.cal and back.mo.cg == mo.cg, "저장했다 읽어도 같다")
+	expect(back.mo.st[1] == true and back.mo.sm[2] == true and back.mo.rk.t5 == true and back.mo.rk.u2 == true and back.mo.cal[1] == mo.cal[1] and back.mo.cal[2] == mo.cal[2] and back.mo.cg[1] == mo.cg[1] and back.mo.cg[2] == mo.cg[2], "저장했다 읽어도 같다")
 	local v = Winter.view(wn, acct, 1, wk(2))
-	expect(v.more ~= nil and v.more.n == 2 and v.more.cal == mo.cal and v.more.total == More.total and v.more.pts == More.points(wn), "화면에 보내는 판")
+	expect(v.more ~= nil and v.more.n == 2 and v.more.phase == 1 and v.more.cal == mo.cal[1] and v.more.total == More.total and v.more.pts == More.points(wn, 1), "화면에 보내는 판(지금 차수의 것)")
+	expect(#v.more.phases == 2 and v.more.phases[2].cal == mo.cal[2] and v.more.phases[1].stamps == More.stampCount(mo, 1), "판에 차수마다의 것")
+	local v5 = Winter.view(wn, acct, 1, wk(6))
+	expect(v5.more.phase == 2 and v5.more.pts == More.points(wn, 2), "2차에는 2차의 것이 지금 것")
+	-- 옛 저장(차수가 없던 때 — 달력이 수 하나)은 1차의 것으로 읽는다
+	do
+		local old = More.pack(mo)
+		old.cal, old.cg = 9, 4
+		local u = More.unpack(old)
+		expect(u.cal[1] == 9 and u.cg[1] == 4 and u.cal[2] == 0, "옛 저장의 달력은 1차의 칸으로")
+	end
 	local fresh = account()
 	eq(More.ready(fresh.wn.mo, fresh.wn, wk(1), 0), 0, "새 계정: 받을 것 0")
 	More.dayTick(fresh.wn.mo, wk(1))

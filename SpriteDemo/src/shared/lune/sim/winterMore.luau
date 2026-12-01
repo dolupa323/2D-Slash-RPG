@@ -7,6 +7,9 @@
 --    zk = 눈꽃 사냥터에서 그 주에 잡은 수(per마리마다 0으로) · zg = 그 주에 사냥터에서 받은 눈꽃 · sm = 받은 눈사람 단계 { [단계] = true } · rk = 받은 등급 { [id] = true },
 --    cal = 달력의 칸(접속한 날) · cg = 받은 칸 · day = 마지막으로 센 날
 --  }
+--  차수(2026-12-01 밤 사용자 "1차 패스, 2차패스 나눠서 … 겨울등급도 마찬가지,출석체크도 마찬가지"): 1차 = 1 ~ phaseWeeks주차 · 2차 = 그 뒤. 차수마다 따로인 것 =
+--    모은 도장의 보상(sg의 이름표 = 차수 x 100 + 개수) · 겨울 등급(rk — 등급의 id가 차수마다 다르다) · 눈꽃 달력(cal · cg = { [차수] = 수 }).
+--    지난 차수에서 닿은 것은 이벤트가 끝날 때까지 받는다(claim의 a = { p = 차수, v = 값 } — 없으면 지금 차수). 주간 도장은 그 주 안에만.
 --  sim/winter.luau가 부른다(이 파일은 winter.luau를 부르지 않는다 — 기간 · 주의 셈은 More.setup으로 받는다). 보상은 표로 돌려주고 winter.luau의 Winter.give가 준다.
 local D = require(script.Parent.Parent.data["winter.generated"]).event
 local M = D.more
@@ -59,8 +62,28 @@ end
 
 local KINDS = { "kill", "daily", "dungeon", "rift", "boss", "snow", "day" }
 More.KINDS = KINDS
+-- 차수의 자료(옛 자료 — 차수가 없던 꼴 — 도 한 차수로 읽는다)
+local PW = M.phaseWeeks or #M.themes
+local PHASES = math.max(1, math.ceil(#M.themes / PW))
+local STAMPS = if M.stamps[1] and M.stamps[1].at ~= nil then { M.stamps } else M.stamps
+local TIERS = if M.rank.tiers[1] and M.rank.tiers[1].id ~= nil then { M.rank.tiers } else M.rank.tiers
+local CALBIG = if M.cal.big[1] == nil then { M.cal.big } else M.cal.big
+More.PHASES = PHASES
+function More.phaseOfWeek(n: number): number
+	return math.clamp(math.ceil(n / PW), 1, PHASES)
+end
+function More.stampsOf(p: number)
+	return STAMPS[math.min(p, #STAMPS)]
+end
+function More.tiersOf(p: number)
+	return TIERS[math.min(p, #TIERS)]
+end
 function More.new()
-	return { wk = -1, c = {}, st = {}, sg = {}, zk = 0, zg = 0, sm = {}, rk = {}, cal = 0, cg = 0, day = -1, sd = -1, sn = 0 } -- sd · sn = 눈싸움 한 판의 보상을 받은 날 · 그날의 수
+	local cal, cg = {}, {}
+	for i = 1, PHASES do
+		cal[i], cg[i] = 0, 0
+	end
+	return { wk = -1, c = {}, st = {}, sg = {}, zk = 0, zg = 0, sm = {}, rk = {}, cal = cal, cg = cg, day = -1, sd = -1, sn = 0 } -- sd · sn = 눈싸움 한 판의 보상을 받은 날 · 그날의 수
 end
 local function keys(set): { any }
 	local out = {}
@@ -79,11 +102,20 @@ function More.pack(t)
 			c[k] = t.c[k]
 		end
 	end
-	return { wk = t.wk, c = c, st = keys(t.st), sg = keys(t.sg), zk = t.zk, zg = t.zg, sm = keys(t.sm), rk = keys(t.rk), cal = t.cal, cg = t.cg, day = t.day, sd = t.sd, sn = t.sn }
+	return { wk = t.wk, c = c, st = keys(t.st), sg = keys(t.sg), zk = t.zk, zg = t.zg, sm = keys(t.sm), rk = keys(t.rk), cal = table.clone(t.cal), cg = table.clone(t.cg), day = t.day, sd = t.sd, sn = t.sn }
 end
-local RANK = {}
-for _, r in M.rank.tiers do
-	RANK[r.id] = r
+local RANK, RANK_PHASE = {}, {}
+for p, list in TIERS do
+	for _, r in list do
+		RANK[r.id], RANK_PHASE[r.id] = r, p
+	end
+end
+-- 모은 도장 보상의 이름표(차수 x 100 + 개수) → 그 보상
+local STAMP_GIFT = {}
+for p, list in STAMPS do
+	for _, g in list do
+		STAMP_GIFT[p * 100 + g.at] = g
+	end
 end
 function More.unpack(v: any)
 	local t = More.new()
@@ -113,7 +145,7 @@ function More.unpack(v: any)
 		return whole(k, 1, #M.themes)
 	end)
 	t.sg = set(v.sg, function(k)
-		return whole(k, 1, #M.themes)
+		return STAMP_GIFT[k] ~= nil
 	end)
 	t.sm = set(v.sm, function(k)
 		return whole(k, 1, #M.snowman.goals)
@@ -123,8 +155,12 @@ function More.unpack(v: any)
 	end)
 	t.zk = if whole(v.zk, 0, 1e6) then v.zk else 0
 	t.zg = if whole(v.zg, 0, 1e6) then v.zg else 0
-	t.cal = if whole(v.cal, 0, M.cal.n) then v.cal else 0
-	t.cg = if whole(v.cg, 0, t.cal) then v.cg else 0
+	for i = 1, PHASES do -- (차수마다 — 차수가 없던 때의 저장(수 하나)은 1차의 것으로 읽는다)
+		local c0 = if typeof(v.cal) == "table" then v.cal[i] elseif i == 1 then v.cal else nil
+		local g0 = if typeof(v.cg) == "table" then v.cg[i] elseif i == 1 then v.cg else nil
+		t.cal[i] = if whole(c0, 0, M.cal.n) then c0 else 0
+		t.cg[i] = if whole(g0, 0, t.cal[i]) then g0 else 0
+	end
 	t.day = if whole(v.day, -1, 1e7) then v.day else -1
 	t.sd = if whole(v.sd, -1, 1e7) then v.sd else -1
 	t.sn = if whole(v.sn, 0, 1000) then v.sn else 0
@@ -146,8 +182,23 @@ local function count(set): number
 	end
 	return n
 end
-function More.stampCount(t): number
-	return count(t.st)
+-- 지금의 차수(이벤트 동안이 아니면 nil)
+function More.phaseNo(now: number): number?
+	local n = More.weekNo(now)
+	return if n then More.phaseOfWeek(n) else nil
+end
+-- 모은 도장의 수(p = 그 차수의 것만 — 없으면 모두)
+function More.stampCount(t, p: number?): number
+	if not p then
+		return count(t.st)
+	end
+	local n = 0
+	for wk in t.st do
+		if More.phaseOfWeek(wk) == p then
+			n += 1
+		end
+	end
+	return n
 end
 -- 그 주의 미션을 다 했는가
 local function themeDone(t, th): boolean
@@ -189,7 +240,8 @@ function More.dayTick(t, now: number): boolean
 	end
 	t.day = d
 	t.c.day = (t.c.day or 0) + 1
-	t.cal = math.min(M.cal.n, t.cal + 1)
+	local p = More.phaseNo(now) or 1
+	t.cal[p] = math.min(M.cal.n, t.cal[p] + 1) -- 그 차수의 달력
 	return true
 end
 -- 이번 주의 눈꽃 사냥터: 그 지역에서 내 레벨의 몬스터를 하나 잡았다 → 지금 줄 눈꽃(없으면 0)
@@ -231,18 +283,20 @@ function More.matchTake(t, now: number, cap: number): boolean
 	t.sn += 1
 	return true
 end
--- 겨울 등급의 점수: 겨울 패스의 점수 + 주간 도장 · 받은 여정 미션(wn = 계정의 겨울 표)
-function More.points(wn): number
+-- 겨울 등급의 점수(차수마다): 그 차수의 패스 점수 + 그 차수의 주간 도장 · 받은 여정 미션(wn = 계정의 겨울 표 — wn.p = 장마다의 패스 기록: sim/winter.luau)
+function More.points(wn, p: number?): number
+	p = p or 1
 	local jr = 0
 	for _ in (wn.jr and wn.jr.got) or {} do
 		jr += 1
 	end
-	return ((wn.pass and wn.pass.pts) or 0) + M.rank.stamp * count(wn.mo.st) + M.rank.journey * jr
+	local rec = (wn.p and wn.p[p]) or (if p == 1 then wn.pass else nil)
+	return ((rec and rec.pts) or 0) + M.rank.stamp * More.stampCount(wn.mo, p) + M.rank.journey * jr
 end
--- 지금의 등급(없으면 nil)
-function More.rankOf(pts: number)
+-- 그 점수의 등급(그 차수의 것 — 없으면 nil)
+function More.rankOf(pts: number, p: number?)
 	local best = nil
-	for _, r in M.rank.tiers do
+	for _, r in More.tiersOf(p or 1) do
 		if pts >= r.at then
 			best = r
 		end
@@ -259,9 +313,10 @@ function More.snowStage(total: number): number
 	end
 	return n
 end
--- 달력의 그 칸의 보상
-function More.calGift(k: number)
-	return M.cal.big[k] or M.cal.each
+-- 달력의 그 칸의 보상(p = 차수)
+function More.calGift(k: number, p: number?)
+	local big = CALBIG[math.min(p or 1, #CALBIG)]
+	return big[k] or M.cal.each
 end
 local function merge(into, list)
 	for _, r in list do
@@ -286,6 +341,15 @@ function More.claim(t, wn, action: string, a: any, now: number, total: number)
 		return nil, nil, "off"
 	end
 	roll(t, now)
+	-- 차수: a = { p = 차수, v = 값 }이면 그 차수의 것(지난 차수에서 닿은 것 — 지금 차수까지만) · 아니면 지금 차수
+	local cur = More.phaseNo(now) or 1
+	local p = cur
+	if typeof(a) == "table" then
+		p, a = a.p, a.v
+		if not whole(p, 1, cur) then
+			return nil, nil, "not"
+		end
+	end
 	if action == "stamp" then
 		local _, n = More.theme(now)
 		if not n or t.st[n] then
@@ -297,15 +361,16 @@ function More.claim(t, wn, action: string, a: any, now: number, total: number)
 			t.st[n] = true
 		end, nil
 	elseif action == "stamps" then
-		for _, g in M.stamps do
+		for _, g in More.stampsOf(p) do
 			if g.at == a then
-				if t.sg[g.at] then
+				local key = p * 100 + g.at
+				if t.sg[key] then
 					return nil, nil, "got"
-				elseif count(t.st) < g.at then
+				elseif More.stampCount(t, p) < g.at then
 					return nil, nil, "not"
 				end
 				return table.clone(g.give), function()
-					t.sg[g.at] = true
+					t.sg[key] = true
 				end, nil
 			end
 		end
@@ -323,27 +388,27 @@ function More.claim(t, wn, action: string, a: any, now: number, total: number)
 		end, nil
 	elseif action == "rank" then
 		local r = if typeof(a) == "string" then RANK[a] else nil
-		if not r then
+		if not r or RANK_PHASE[r.id] > cur then
 			return nil, nil, "not"
 		elseif t.rk[r.id] then
 			return nil, nil, "got"
-		elseif More.points(wn) < r.at then
+		elseif More.points(wn, RANK_PHASE[r.id]) < r.at then
 			return nil, nil, "not"
 		end
 		return table.clone(r.give), function()
 			t.rk[r.id] = true
 		end, nil
 	elseif action == "cal" then
-		if t.cg >= t.cal then
+		if t.cg[p] >= t.cal[p] then
 			return nil, nil, "not"
 		end
 		local list = {}
-		for k = t.cg + 1, t.cal do
-			merge(list, More.calGift(k))
+		for k = t.cg[p] + 1, t.cal[p] do
+			merge(list, More.calGift(k, p))
 		end
-		local upTo = t.cal
+		local upTo = t.cal[p]
 		return list, function()
-			t.cg = upTo
+			t.cg[p] = upTo
 		end, nil
 	end
 	return nil, nil, "not"
@@ -354,24 +419,32 @@ function More.ready(t, wn, now: number, total: number): number
 		return 0
 	end
 	local n = if More.stampReady(t, now) then 1 else 0
-	local have = count(t.st)
-	for _, g in M.stamps do
-		if have >= g.at and not t.sg[g.at] then
-			n += 1
-		end
-	end
 	for i, g in M.snowman.goals do
 		if total >= g and not t.sm[i] then
 			n += 1
 		end
 	end
-	local pts = More.points(wn)
-	for _, r in M.rank.tiers do
+	for p = 1, More.phaseNo(now) or 1 do -- 지금 차수 + 지난 차수의 아직 받지 않은 것
+		n += More.phaseReady(t, wn, p)
+	end
+	return n
+end
+-- 그 차수에서 받을 수 있는 것의 수(모은 도장의 보상 · 등급 · 달력)
+function More.phaseReady(t, wn, p: number): number
+	local n = 0
+	local have = More.stampCount(t, p)
+	for _, g in More.stampsOf(p) do
+		if have >= g.at and not t.sg[p * 100 + g.at] then
+			n += 1
+		end
+	end
+	local pts = More.points(wn, p)
+	for _, r in More.tiersOf(p) do
 		if pts >= r.at and not t.rk[r.id] then
 			n += 1
 		end
 	end
-	if t.cal > t.cg then
+	if t.cal[p] > t.cg[p] then
 		n += 1
 	end
 	return n
@@ -386,9 +459,29 @@ function More.view(t, wn, now: number, total: number)
 	for _, k in KINDS do
 		c[k] = t.c[k] or 0
 	end
+	-- 차수마다의 것(phases[차수] = { stamps = 그 차수의 도장 수 · sg = 받은 도장 보상의 개수들 · rk = 받은 등급의 id들 · pts = 점수 · cal · cg = 달력의 칸 · 받은 칸 · ready })
+	local cur = if n then More.phaseOfWeek(n) else PHASES
+	local phases = {}
+	for p = 1, PHASES do
+		local sg, rk = {}, {}
+		for _, g in More.stampsOf(p) do
+			if t.sg[p * 100 + g.at] then
+				table.insert(sg, g.at)
+			end
+		end
+		for _, r in More.tiersOf(p) do
+			if t.rk[r.id] then
+				table.insert(rk, r.id)
+			end
+		end
+		phases[p] = { stamps = More.stampCount(t, p), sg = sg, rk = rk, pts = More.points(wn, p), cal = t.cal[p], cg = t.cg[p], ready = if p <= cur then More.phaseReady(t, wn, p) else 0 }
+	end
+	local now_ = phases[cur]
 	return {
-		n = n or 0, c = c, stamped = n ~= nil and t.st[n] == true, stamps = count(t.st), sg = keys(t.sg), zg = t.zg, sm = keys(t.sm), total = total,
-		rk = keys(t.rk), pts = More.points(wn), cal = t.cal, cg = t.cg, ready = More.ready(t, wn, now, total), shop = More.shopOpen(now), shopEnd = More.shopEnd(),
+		n = n or 0, c = c, stamped = n ~= nil and t.st[n] == true, zg = t.zg, sm = keys(t.sm), total = total,
+		phase = cur, phases = phases, -- 지금의 차수 · 차수마다의 것(2026-12-01 밤)
+		stamps = now_.stamps, sg = now_.sg, rk = now_.rk, pts = now_.pts, cal = now_.cal, cg = now_.cg, -- (지금 차수의 것 — 그 전의 이름 그대로)
+		ready = More.ready(t, wn, now, total), shop = More.shopOpen(now), shopEnd = More.shopEnd(), stop = END,
 	}
 end
 

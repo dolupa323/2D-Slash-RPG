@@ -12,6 +12,7 @@ local ASSETS = require(lune.data["assets.generated"])
 local UI = require(lune.data["ui.generated"])
 local SCENES = require(lune.data["scenes.generated"])
 local PORTAL = require(lune.data["portal.generated"])
+local Pick = require(lune.ui.pick) -- ↑가 닿는 거리 · 겹칠 때 가장 가까운 것(2026-12-01)
 local Stage = require(script.Parent.stage)
 local Canvas = require(script.Parent.canvas)
 local Kit = require(script.Parent.ui.kit)
@@ -423,13 +424,14 @@ end
 
 -- 주인공 가까이에 있는 주민(없으면 nil)
 function SceneView:npcNear(x: number, y: number)
-	local best, bestD = nil, 30
+	local R = Pick.REACH.npc
+	local best, bestD = nil, R.x
 	for _, npc in self.npcs do
 		local d = math.abs(npc.def.x - x)
 		-- 명예의 전당의 비석(순위가 새겨진 면 face가 있는 것)만 말을 걸지 않는다(순위는 비석에 새겨져 있다 — hallStones.luau).
 		--  2026-10-25 사용자 "일일기도탑 상호작용안되는데?": 전에는 그림 없는 자리(stone)를 모두 빼서 기도 탑 · 초승달 마을의 의뢰 게시판 · 사당 지하의 낡은 비석도 ↑가 듣지 않았다
 		local carved = npc.def.stone and typeof(npc.def.face) == "table"
-		if d < bestD and math.abs(npc.def.y - y) < 24 and not carved then
+		if d < bestD and math.abs(npc.def.y - y) < R.y and not carved then
 			best, bestD = npc.def, d
 		end
 	end
@@ -438,23 +440,16 @@ end
 
 -- 주인공 가까이에 있는 문(없으면 nil)
 function SceneView:portalNear(x: number, y: number)
-	for _, p in self.scene.portals do
-		-- 문 가운데에서 26도트 안(서버는 28까지 받는다). 맵 끝의 문은 벽에 붙어 서서도 들어갈 수 있어야 한다 — 16으로 두었더니 벽까지 달려간 뒤에는 들어가지 못했다
-		if math.abs(p.x - x) < 26 and math.abs(p.y - y) < 4 and self:portalOpen(p) then
-			return p
-		end
-	end
-	return nil
+	-- 문 가운데에서 26도트 안(서버는 28까지 받는다 — Pick.REACH.gate). 맵 끝의 문은 벽에 붙어 서서도 들어갈 수 있어야 한다 — 16으로 두었더니 벽까지 달려간 뒤에는 들어가지 못했다
+	--  닿는 열린 문이 둘이면 가까운 쪽(2026-12-01 — 그 전: 목록의 앞 문. 식어 가는 불길의 문 둘(48점 간격)은 겹치는 4점에서 「벽화의 방」이 먼저 잡혔다)
+	return Pick.near("gate", self.scene.portals, x, y, function(p)
+		return self:portalOpen(p)
+	end)
 end
 
 -- 주인공 가까이에 있는 간이 포탈(없으면 nil) — 앞에서 ↑를 누르면 같은 맵의 짝으로(boot.luau → 서버 Hop)
 function SceneView:warpNear(x: number, y: number)
-	for _, w in self.scene.warps or {} do
-		if math.abs(w.x - x) < 16 and math.abs(w.y - y) < 24 then
-			return w
-		end
-	end
-	return nil
+	return Pick.near("warp", self.scene.warps, x, y)
 end
 
 function SceneView:destroy()

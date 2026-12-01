@@ -963,13 +963,22 @@ end
 state.drawShards = drawShards
 
 -- 가까이에 있는 자리(없으면 nil)
+local Pick = require(lune.ui.pick) -- ↑가 닿는 거리 · 겹칠 때 가장 가까운 것(2026-12-01)
 local function nearSpot(x: number, y: number)
-	for _, sp in state.spots do
-		if math.abs(sp.x - x) <= Quests.USE_REACH.x and math.abs(sp.y - y) <= Quests.USE_REACH.y then
-			return sp
-		end
+	return Pick.near("spot", state.spots, x, y) -- (닿는 거리 = Quests.USE_REACH와 같은 수 — 가까운 쪽)
+end
+-- ↑가 잡을 것(2026-12-01 사용자 "비율 잘수정해야지" — shared ui/pick.luau): 닿는 간이 포탈 · 문 · 퀘스트의 자리(숨은 이야기) · 주민 가운데 가장 가까운 것의 가지.
+--  그 전: 그 차례로 먼저 닿는 것 — 문 곁 27점의 순위 석상은 석상만 잡히는 폭이 16 ~ 21점이었고, 간이 포탈 곁 13점의 「물가의 별꽃」은 꽃 앞에서 ↑를 누르면 맵 건너편으로 옮겨졌다.
+--  calm = 문 · 간이 포탈을 막 지나온 동안(그동안은 간이 포탈과 여느 문을 세지 않는다 — 던전 · 보스의 문은 센다: 아래 ↑의 셈과 같다)
+local function upNearest(x: number, y: number, calm: boolean): string?
+	if not state.view then
+		return nil
 	end
-	return nil
+	local gate = state.view:portalNear(x, y)
+	if gate and calm and not gate.dungeon and not gate.weekly then
+		gate = nil
+	end
+	return Pick.first(x, { warp = if calm then nil else state.view:warpNear(x, y), gate = gate, spot = nearSpot(x, y), npc = state.view:npcNear(x, y) })
 end
 
 -- 새 캐릭터는 첫 퀘스트 「첫 기술」을 끝내야(사제에게 말을 걸어야) 기술을 쓴다 — 그때 스킬 칸이 생긴다
@@ -1079,7 +1088,7 @@ local function trySkill(id: string, action: string?)
 			end
 			return
 		end
-		state.cds[id] = state.clock + math.max(Buffs.data[id].cd, 0.5)
+		state.cds[id] = state.clock + math.max(Buffs.cdOf(kitHero(), id), 0.5) -- (레벨에 따라 줄어드는 다시 쓰기 — 용사의 의지 · 서버 Buffs.cast와 같은 셈: 2026-12-01)
 		local a = state.actor
 		a.x, a.y, a.dir = state.body.x, state.body.y, state.dir
 		state.cast:instant(a, id)
@@ -1354,7 +1363,8 @@ local function step()
 	end
 	-- 문 · 간이 포탈을 막 지나왔으면 portalCalm까지 다시 지나지 않는다(넘어오자마자 되돌아가지 않게 — 2026-11-09 · 1초는 제가 정한 것 · goScene · Warp가 세운다)
 	local calm = os.clock() < (state.portalCalm or 0)
-	local hop = wantUp and not calm and state.view:warpNear(body.x, body.y)
+	local first = if wantUp then upNearest(body.x, body.y, calm) else nil -- 닿는 것들 가운데 가장 가까운 것의 가지(2026-12-01 — 위 upNearest)
+	local hop = wantUp and not calm and first == "warp" and state.view:warpNear(body.x, body.y)
 	if hop then
 		-- 간이 포탈: 서버가 같은 맵의 짝 자리로 옮기고 Warp로 알린다(막 없이 바로). 옮겨지기 전에 ↑를 거듭 누른 것은 보내지 않는다(0.6초 —
 		--  2026-10-21 퍼블리시한 게임의 오류 보고: 'Hop' 요청이 빈도 제한(초당 2번)을 넘어 버려졌다)
@@ -1377,7 +1387,7 @@ local function step()
 			end)
 			return
 		end
-		local portal = state.view:portalNear(body.x, body.y)
+		local portal = if first == "gate" then state.view:portalNear(body.x, body.y) else nil -- (더 가까운 자리 · 주민이 있으면 문은 잡지 않는다 — 2026-12-01)
 		if portal and calm and not portal.dungeon and not portal.weekly then
 			portal = nil -- (막 지나온 문 — 위 portalCalm)
 		end
@@ -1439,7 +1449,7 @@ local function step()
 			return
 		end
 		-- 퀘스트의 자리 앞이면(샘 · 깃발): 서버에 알린다 — 숫자가 오르면 그 자리의 표시가 사라진다
-		local spot = nearSpot(body.x, body.y)
+		local spot = if first == "npc" then nil else nearSpot(body.x, body.y) -- (주민이 더 가까우면 그 주민에게 — 2026-12-01)
 		if spot and spot.story then
 			-- 숨은 이야기: 서버가 그 앞인지 보고 적어 둔다 → 대화창에 글을 띄운다(2026-10-16)
 			local st = Bond.story(spot.story)
@@ -1464,7 +1474,7 @@ local function step()
 			return
 		end
 		-- 닫힌 던전의 문 앞(그 퀘스트를 끝내기 전 — 2026-10-21): 「수정 문이 굳게 닫혀 있다」와 누구에게 들으면 되는지
-		for _, p in scene.portals do
+		for _, p in if first == "npc" then {} else scene.portals do -- (닫힌 문의 알림보다 닿는 주민이 먼저 — 2026-12-01: 그 전에는 닫힌 던전 · 보스의 문 40점 안의 주민에게 말을 걸 수 없었다)
 			if p.weekly and math.abs(p.x - body.x) <= 40 and math.abs(p.y - body.y) <= 40 and not Quests.portalOpen(state.quests, p) then
 				-- 공개하지 않는 보스의 문(2026-11-19 사용자: "용암거인 이후로 개발한 수문,종지기, 묵은용, 첫용 등은 공개되어서는 안되고" — 보스의 dev): 관리자가 아니면 아무 말도 띄우지 않는다(문이 있다는 것도 알리지 않는다)
 				local wb = require(lune.sim.weekly).boss(p.weekly)
@@ -2022,7 +2032,8 @@ local function draw(dt: number)
 	require(script.Parent.rankStatues).update()
 	-- 스마트폰의 상호작용 단추가 지금 할 일: 떨어진 물건 → 문 → 주민의 차례로 가까운 것
 	if Touch.on then
-		Touch.setAct(if state.dead then nil elseif require(script.Parent.runeView).ready(body.x, body.y) then "rune" elseif state.fx and state.fx:dropNear(body.x, body.y, RULES.pickup, state.myId) then "pickup" elseif require(script.Parent.boxView).near(body.x, body.y) then "chest" elseif state.view:portalNear(body.x, body.y) or state.view:warpNear(body.x, body.y) then "portal" elseif nearSpot(body.x, body.y) or require(script.Parent.runeView).near(body.x, body.y) then "spot" elseif state.view:npcNear(body.x, body.y) then "npc" elseif SCENES.scenes[state.sceneKey].vista and SCENES.scenes[state.sceneKey].vista.x and math.abs(body.x - SCENES.scenes[state.sceneKey].vista.x) <= 40 then "vista" elseif require(script.Parent.snowFight).can(state.sceneKey) then "snow" else nil) -- (snow = 마을 눈싸움의 「눈 줍기」 — 곁에 아무것도 없을 때 · 2026-11-28)
+		local upKind = upNearest(body.x, body.y, false) -- (↑가 잡을 것과 같은 셈 — 가장 가까운 것: 2026-12-01)
+		Touch.setAct(if state.dead then nil elseif require(script.Parent.runeView).ready(body.x, body.y) then "rune" elseif state.fx and state.fx:dropNear(body.x, body.y, RULES.pickup, state.myId) then "pickup" elseif require(script.Parent.boxView).near(body.x, body.y) then "chest" elseif upKind == "gate" or upKind == "warp" then "portal" elseif upKind == "spot" or require(script.Parent.runeView).near(body.x, body.y) then "spot" elseif upKind == "npc" then "npc" elseif SCENES.scenes[state.sceneKey].vista and SCENES.scenes[state.sceneKey].vista.x and math.abs(body.x - SCENES.scenes[state.sceneKey].vista.x) <= 40 then "vista" elseif require(script.Parent.snowFight).can(state.sceneKey) then "snow" else nil) -- (snow = 마을 눈싸움의 「눈 줍기」 — 곁에 아무것도 없을 때 · 2026-11-28)
 	end
 	state.mobs:update(if held then state.holdNow else state.now) -- 멈칫하는 동안은 몬스터의 그림도 멈춘 순간 그대로(하얗게 번쩍인 채)
 	require(script.Parent.boxView).update(state.now, dt, body) -- 보상의 방의 상자(2026-10-28)
@@ -2134,8 +2145,9 @@ local function draw(dt: number)
 	end
 	for id, def in Buffs.data do
 		if def.cd > 0 and def.cast ~= "seg" and (def.who == "all" or def.who == state.who) and not faced[id] then
-			Hud.setCooldown(id, (state.cds[id] or 0) - state.clock, def.cd)
-			Touch.setCooldown(id, (state.cds[id] or 0) - state.clock, def.cd)
+			local total = Buffs.cdOf(kitHero(), id)
+			Hud.setCooldown(id, (state.cds[id] or 0) - state.clock, total)
+			Touch.setCooldown(id, (state.cds[id] or 0) - state.clock, total)
 		end
 	end
 	for id, def in COMBAT.cast do

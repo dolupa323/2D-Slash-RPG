@@ -838,7 +838,7 @@ return {
 			city = true,
 			big = false,
 			steps = {
-				{ ["type"] = "use", mob = false, only = false, name = "별꽃 꺾기", n = 1, pct = 100, icon = false, item = false, spot = "starflower", place = "물가의 별꽃", act = "별꽃 꺾기", x = 405, y = 176, up = 22, at = "r2a3", npc = false },
+				{ ["type"] = "use", mob = false, only = false, name = "별꽃 꺾기", n = 1, pct = 100, icon = false, item = false, spot = "starflower", place = "물가의 별꽃", act = "별꽃 꺾기", x = 410, y = 176, up = 22, at = "r2a3", npc = false },
 			},
 			offer = { "별꽃이 다 팔렸어요…", "연못 물가에만 피거든요.", "딱 한 송이만 꺾어다 줄래요?" },
 			wait = { "빛나는 연못의 물가예요!" },

@@ -242,7 +242,7 @@ local function openChooser()
 	local K = Layout.TOUCHCHOOSER
 	local nameLines = if require(game:GetService("ReplicatedStorage").shared.lune.lang).code == "en" then 3 else 2 -- 영문의 이름은 세 줄까지(2026-11-24)
 	local m = Layout.touchChooserFit(#list, Stage.uiH, Stage.insetTop, UI.touch, Stage.ratio, nameLines) -- 칸 단추(왼쪽 아래의 상호작용 …)를 덮지 않게 그 위에서 끝난다(2026-10-21)
-	local cols, cell, gap, pad0 = K.cols, K.cell, K.gap, K.pad
+	local cols, cell, pad0 = K.cols, K.cell, K.pad
 	local w, h = m.w, m.h
 	local holder = Stage.place(Stage.ui, "TouchChooser", "tl", K.x, K.top, w, h)
 	holder.ZIndex = 170
@@ -262,7 +262,7 @@ local function openChooser()
 	scroll.ZIndex = 2
 	for i, item in list do
 		local col, row = (i - 1) % cols, math.floor((i - 1) / cols)
-		local x, y = pad0 + col * (cell + gap), row * m.rowH
+		local x, y = pad0 + col * m.step, row * m.rowH -- (m.step · m.nameW = 이름의 폭에 맞춘 칸의 간격 — 2026-12-01: 그 전 cell + gap · 이름 50점)
 		local slot = Ui.slot(scroll, x, y, cell)
 		slot.frame.ZIndex = 2
 		local now = selected and state.slots[selected] == item.what
@@ -275,7 +275,7 @@ local function openChooser()
 			pic.ZIndex = 2
 		end
 		local placed = Quick.find(state.slots, item.what) ~= nil
-		Ui.text(scroll, item.name, x - 3, y + cell + 2, cell + 6, { align = "center", color = if placed then C.accent else C.text, outline = true, lines = nameLines }) -- 이미 어느 단추에 놓여 있는 것은 민트 · 긴 이름(「목도리 달토끼」)은 두 줄
+		Ui.text(scroll, item.name, x - math.floor((m.nameW - cell) / 2), y + cell + 2, m.nameW, { align = "center", color = if placed then C.accent else C.text, outline = true, lines = nameLines }) -- 이미 어느 단추에 놓여 있는 것은 민트 · 긴 이름(「목도리 달토끼」)은 두 줄
 		local hit = Ui.hit(slot.frame)
 		hit.Activated:Connect(function()
 			if selected then

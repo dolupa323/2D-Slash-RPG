@@ -28,6 +28,11 @@ local pixelText = req("Client/ui/pixelText")
 pixelText.Register("small", KIT.font.small, {})
 pixelText.Register("body", KIT.font.body, {})
 local D = WN.event
+-- (2026-12-01 밤 — 겨울 패스가 두 장(1차 · 2차)이 되었다: 아래의 옛 검사들은 1차의 것을 본다 — D.pass.free · paid · big · premium을 1차의 것으로 붙여 둔다. 두 장의 검사는 맨 아래)
+do
+	local P1 = D.pass.phases[1]
+	D.pass.free, D.pass.paid, D.pass.big, D.pass.premium = P1.free, P1.paid, P1.big, P1.premium
+end
 local DAY = 86400
 local FROM, END = Winter.FROM, Winter.END
 local COIN = D.coin.id
@@ -129,7 +134,17 @@ do
 		check(D.pass.free[k], "무료 " .. k)
 		check(D.pass.paid[k], "프리미엄 " .. k)
 	end
-	expect(D.pass.free[30][1].k == "title" and D.pass.paid[30][1].id == "ticket_star17", "서른째 칸: 칭호 · 140제 17성 확정 강화권")
+	expect(D.pass.phases[2].free[10][1].k == "title" and D.pass.phases[2].paid[10][1].id == "ticket_star17", "2차의 열째 칸(옛 서른째 칸): 칭호 · 140제 17성 확정 강화권")
+	for n, ph in D.pass.phases do
+		eq(#ph.free, D.pass.steps, ("%d차: 무료 줄 스무 칸"):format(n))
+		eq(#ph.paid, D.pass.steps, ("%d차: 프리미엄 줄 스무 칸"):format(n))
+		for k = 1, D.pass.steps do
+			check(ph.free[k], ("%d차 무료 %d"):format(n, k))
+			check(ph.paid[k], ("%d차 프리미엄 %d"):format(n, k))
+		end
+		expect(ph.premium.luna > 0 and ph.premium.xp > 0, ("%d차: 프리미엄의 값 · 덤"):format(n))
+	end
+	expect(D.pass.phases[1].premium.id ~= D.pass.phases[2].premium.id, "프리미엄의 구매 기록 이름표는 장마다 다르다")
 	-- 패스의 수: 미션의 합이 주의 상한을 채울 수 있다 · 이벤트 안에 다 오를 수 있다
 	local sum = 0
 	local whats = {}
@@ -140,7 +155,7 @@ do
 	end
 	expect(sum >= D.pass.weekCap, ("미션의 합 %d ≥ 주의 상한 %d"):format(sum, D.pass.weekCap))
 	local weeks = math.ceil(D.pass.steps * D.pass.per / D.pass.weekCap)
-	expect(weeks <= 8, ("패스를 다 오르는 데 %d주 ≤ 여덟 주"):format(weeks))
+	expect(weeks <= 2, ("패스 한 장을 다 오르는 데 %d주 ≤ 두 주(네 주짜리 장의 3주차에 시작해도 끝까지 — 2026-12-01 밤 사용자 \"3주차에 시작하면 끝에닿지못한다는건 패스 설계가 잘못된거야\")"):format(weeks))
 	expect(D.pass.premium.luna > 0 and D.pass.premium.xp > 0, "프리미엄의 값 · 덤")
 	-- 상점
 	local ids = {}
@@ -468,28 +483,29 @@ do
 	eq(t.pass.wp, P.weekCap, "이번 주 600점(상한)")
 	eq(Winter.count(t, "kill", 1000, now), 0, "몬스터 2,000: 상한 뒤에는 오르지 않는다")
 	eq(Winter.count(t, "collect", 5, now), 0, "없는 미션(눈꽃 모으기)은 점수가 없다")
-	eq(Winter.passStep(t), 6, "6단계")
+	eq(Winter.passStep(t), 10, "10단계(한 단계 60점 — 2026-12-01 밤: 한 장 20단계 x 60점)")
 	-- 받기: 무료 줄만
 	local free, paid = Winter.passReady(t, now)
-	expect(free == 6 and paid == 0, "무료 6칸 · 프리미엄은 사야 한다")
+	expect(free == 10 and paid == 0, "무료 10칸 · 프리미엄은 사야 한다")
 	-- 골라 받기(2026-11-30): 5단계의 무료 칸 하나만 → 앞의 칸은 남는다
 	local n, why = Winter.passClaim(t, acct, h, now, 1, { line = "free", step = 5 })
 	expect(n == 1 and why == nil and Winter.passGot(t, "free", 5) and not Winter.passGot(t, "free", 1) and t.pass.free == 0, "5단계의 무료 칸 하나만 받았다")
 	eq(Bag.count(h, COIN), 200, "5단계 눈꽃 200")
 	free, paid = Winter.passReady(t, now)
-	expect(free == 5 and paid == 0, "무료 다섯 칸이 남았다")
+	expect(free == 9 and paid == 0, "무료 아홉 칸이 남았다")
 	eq(select(2, Winter.passClaim(t, acct, h, now, 1, { line = "free", step = 5 })), "none", "받은 칸은 다시 받지 못한다")
-	eq(select(2, Winter.passClaim(t, acct, h, now, 1, { line = "free", step = 7 })), "none", "닿지 않은 단계")
+	eq(select(2, Winter.passClaim(t, acct, h, now, 1, { line = "free", step = 11 })), "none", "닿지 않은 단계")
 	eq(select(2, Winter.passClaim(t, acct, h, now, 1, { line = "paid", step = 1 })), "lock", "프리미엄 줄은 사야 받는다")
 	eq(select(2, Winter.passClaim(t, acct, h, now, 1, { line = "gold", step = 1 })), "bad", "없는 줄")
 	eq(select(2, Winter.passClaim(t, acct, h, now, 1, "free:1")), "bad", "꼴이 다른 것")
+	eq(select(2, Winter.passClaim(t, acct, h, now, 1, { line = "free", step = 1, pass = 2 })), "bad", "아직 오지 않은 장(2차)의 칸은 받지 못한다")
 	n = Winter.passClaim(t, acct, h, now, 1, { line = "free", step = 1 })
 	expect(n == 1 and t.pass.free == 1 and Winter.passGot(t, "free", 5), "1단계를 받으면 앞에서부터 이어 받은 수가 1")
 	-- 남은 것 모두(번호 없이 — 시험의 길)
 	n, why = Winter.passClaim(t, acct, h, now, 1)
-	expect(n == 4 and why == nil and t.pass.free == 6 and next(t.pass.fx) == nil, ("남은 네 칸(%s %s)"):format(tostring(n), tostring(why)))
-	eq(Bag.count(h, COIN), 50 + 200, "3단계 눈꽃 50 + 5단계 눈꽃 200")
-	eq(Bag.count(h, "bm_exp"), 1, "4단계 경험치 쿠폰")
+	expect(n == 8 and why == nil and t.pass.free == 10 and next(t.pass.fx) == nil, ("남은 여덟 칸(%s %s)"):format(tostring(n), tostring(why)))
+	eq(Bag.count(h, COIN), 50 + 50 + 200, "3 · 8단계 눈꽃 50씩 + 5단계 눈꽃 200")
+	eq(Bag.count(h, "bm_exp"), 2, "4 · 9단계 경험치 쿠폰")
 	eq(select(2, Winter.passClaim(t, acct, h, now, 1)), "none", "받을 것이 없다")
 	-- 프리미엄: 지나온 단계의 것도
 	eq(select(2, Winter.canPremium(t, FROM - 1)), "off", "이벤트 전에는 사지 못한다")
@@ -497,28 +513,62 @@ do
 	t.pass.prem = true
 	eq(select(2, Winter.canPremium(t, now)), "have", "두 번 사지 못한다")
 	free, paid = Winter.passReady(t, now)
-	expect(free == 0 and paid == 6, "프리미엄 6칸")
+	expect(free == 0 and paid == 10, "프리미엄 10칸")
 	n = Winter.passClaim(t, acct, h, now, 1)
-	eq(n, 6, "프리미엄 여섯 칸")
-	eq(Bag.count(h, "bm_exp"), 1 + 2 + 5, "프리미엄 4단계 2 + 5단계 5")
+	eq(n, 10, "프리미엄 열 칸")
+	eq(Bag.count(h, "bm_exp"), 2 + 2 + 5 + 2, "프리미엄 4 · 9단계 2씩 + 5단계 5")
+	expect(acct.bm.pets.pet_fox_snow == true, "1차 프리미엄 10단계 = 한정 펫")
 	-- 다음 주: 미션이 새로 · 점수는 쌓인다
 	eq(Winter.count(t, "daily", 7, now + 7 * DAY), 150, "다음 주의 일일 의뢰")
 	eq(t.pass.pts, 750, "쌓인다")
 	eq(t.pass.c.rift or 0, 0, "지난 주의 미션 수는 지워졌다")
-	-- 끝까지: 서른 단계 · 칭호 · 한정 펫 · 탈것 · 강화권
+	-- 1차의 끝까지: 스무 단계 · 탈것
 	t.pass.pts = P.steps * P.per
-	eq(Winter.count(t, "rift", 5, now + 7 * DAY), 0, "서른 단계 뒤에는 오르지 않는다")
+	eq(Winter.count(t, "rift", 5, now + 7 * DAY), 0, "스무 단계 뒤에는 오르지 않는다")
 	eq(t.pass.pts, P.steps * P.per, "점수의 상한")
 	local titles
 	n, why, titles = Winter.passClaim(t, acct, h, now + 7 * DAY, 150)
-	expect(n == (P.steps - 6) * 2 and why == nil, ("남은 칸을 모두(%s %s)"):format(tostring(n), tostring(why)))
-	expect(#titles == 2 and table.find(titles, "wintercross") and table.find(titles, "snowlord") and h.titles.wintercross and h.titles.snowlord, "칭호 「겨울을 건넌 자」(30) · 「눈꽃 달밤의 주인」(40)")
-	expect(acct.bm.pets.pet_fox_snow == true and acct.bm.mounts.mount_wolf_snow == true, "한정 펫 · 탈것")
-	-- 35 · 40단계의 꾸밈(2026-11-28 마흔 단계): 계정에 · 낀 것이 없으면 바로 낀다
-	expect(acct.bm.bubbles.bub_aurora == true and acct.bm.ntags.ntag_aurora == true and acct.bm.dskins.dsk_blizzard == true, "오로라 말풍선(무료 35) · 오로라 이름표(프리미엄 35) · 눈보라 데미지 스킨(프리미엄 40)")
-	expect(acct.bm.bubble == "bub_aurora" and acct.bm.ntag == "ntag_aurora", "낀 것이 없었으면 바로 낀다")
-	eq(Bag.count(h, "ticket_star17"), 1, "140제 17성 확정 강화권")
-	eq(Bag.count(h, "bm_dust_150"), 1 + 2 + 5 + 5 + 2, "달가루 상자(무료 10 · 25단계 + 프리미엄의 차례 칸 다섯(2 · 7 · 12 · 17 · 22) + 25단계 + 마흔 단계로 늘어난 차례 칸 둘(32 · 37)) — 받는 계정의 레벨대")
+	expect(n == (P.steps - 10) * 2 and why == nil, ("남은 칸을 모두(%s %s)"):format(tostring(n), tostring(why)))
+	expect(#titles == 0 and acct.bm.mounts.mount_wolf_snow == true, "1차에는 칭호가 없다 · 20단계 = 한정 탈것")
+	-- ---- 2차(2026-12-01 밤): 다섯째 주부터 새 장 — 점수 · 프리미엄이 따로 · 1차에서 닿고 안 받은 칸은 이벤트 끝까지 받는다 ----
+	local a3, h3 = account("axion")
+	local t3 = a3.wn
+	Winter.count(t3, "daily", 7, now) -- 1차: 150점 = 2단계
+	eq(Winter.passStep(t3), 2, "1차 2단계")
+	local now2 = FROM + 28 * DAY + 3600
+	eq(Winter.phaseOf(now), 1, "넷째 주까지 = 1차")
+	eq(Winter.phaseOf(now2), 2, "다섯째 주부터 = 2차")
+	eq(Winter.count(t3, "daily", 7, now2), 150, "2차의 첫 주: 미션이 새로")
+	expect(t3.passN == 2 and t3.pass == t3.p[2] and t3.pass.pts == 150 and t3.p[1].pts == 150, "2차의 점수는 따로 쌓인다(1차의 것은 그대로)")
+	free, paid = Winter.passReady(t3, now2)
+	eq(free, 2 + 2, "받을 수 있는 칸 = 2차의 2칸 + 1차에서 닿고 안 받은 2칸")
+	n = Winter.passClaim(t3, a3, h3, now2, 1, { line = "free", step = 1, pass = 1 })
+	expect(n == 1 and Winter.passGot(t3, "free", 1) == false and t3.p[1].free == 1, "지난 장(1차)의 닿은 칸을 2차에서 받는다 · 지금 장의 기록은 그대로")
+	eq(select(2, Winter.passClaim(t3, a3, h3, now2, 1, { line = "free", step = 3, pass = 1 })), "none", "지난 장에서 닿지 않은 칸은 받지 못한다")
+	t3.p[1].prem = true
+	eq(Winter.canPremium(t3, now2), true, "1차 프리미엄을 샀어도 2차 프리미엄은 따로 산다")
+	eq(Winter.premiumOf(t3, now2).id, D.pass.phases[2].premium.id, "지금 파는 것 = 2차의 프리미엄")
+	eq(select(2, Winter.passClaim(t3, a3, h3, now2, 1, { line = "paid", step = 1 })), "lock", "2차의 프리미엄 줄은 2차 프리미엄을 사야 받는다")
+	t3.pass.prem = true
+	t3.pass.pts = P.steps * P.per
+	n, why, titles = Winter.passClaim(t3, a3, h3, now2, 150)
+	expect(n == P.steps * 2 and why == nil, ("2차의 마흔 칸(%s %s)"):format(tostring(n), tostring(why)))
+	expect(#titles == 2 and table.find(titles, "wintercross") and table.find(titles, "snowlord") and h3.titles.wintercross and h3.titles.snowlord, "2차 무료 10 · 20단계 = 칭호 「겨울을 건넌 자」 · 「눈꽃 달밤의 주인」")
+	expect(a3.bm.bubbles.bub_aurora == true and a3.bm.ntags.ntag_aurora == true and a3.bm.dskins.dsk_blizzard == true, "2차: 오로라 말풍선(무료 15) · 오로라 이름표(프리미엄 15) · 눈보라 데미지 스킨(프리미엄 20)")
+	expect(a3.bm.bubble == "bub_aurora" and a3.bm.ntag == "ntag_aurora", "낀 것이 없었으면 바로 낀다")
+	eq(Bag.count(h3, "ticket_star17"), 1, "2차 프리미엄 10단계 = 140제 17성 확정 강화권")
+	expect(Bag.count(h3, "bm_dust_150") >= 2 + 5, "2차의 달가루 상자(무료 5단계 2 · 프리미엄 5단계 5 + 차례 칸)")
+	-- 저장했다 읽어도 두 장이 그대로
+	do
+		local u = Winter.unpack(Winter.pack(t3))
+		expect(u.p[1].pts == 150 and u.p[1].free == 1 and u.p[1].prem == true and u.p[2].pts == P.steps * P.per and u.p[2].prem == true and u.p[2].free == P.steps, "두 장의 기록이 저장되고 읽힌다")
+	end
+	-- 화면에 보내는 판: 장마다
+	do
+		local v3 = Winter.view(t3, a3, 0, now2)
+		expect(v3.passNow == 2 and #v3.passes == 2 and v3.pass == v3.passes[2] and v3.passes[1].over == true and v3.passes[2].live == true, "보기: 지금의 장 = 2차 · 1차는 끝난 장")
+		eq(v3.passes[1].step, 2, "보기: 1차에서 닿은 단계")
+	end
 	eq(select(2, Winter.passClaim(t, acct, h, END + 1, 150)), "off", "이벤트가 끝나면 받지 못한다")
 	-- 받을 것의 수(노란 점)
 	local a2, _, c2 = account("mooni")
@@ -702,7 +752,7 @@ do
 	r = handlers.Winter(player, "pass", "paid:1")
 	expect(r.ok == false and r.msg == D.words.passLock, "패스: 프리미엄 줄은 사야 받는다")
 	r = handlers.Winter(player, "pass", "free:1")
-	expect(r.ok == true and r.view.pass.free == 1 and r.view.pass.step == 1, "1단계의 무료 칸")
+	expect(r.ok == true and r.view.pass.free == 1 and r.view.pass.step == 2, "1단계의 무료 칸(일일 의뢰 7개 = 150점 = 2단계 — 한 단계 60점)")
 	r = handlers.Winter(player, "pass", "free:1")
 	expect(r.ok == false and r.msg == D.words.passNone, "받을 것이 없다")
 	-- 프리미엄: 루나가 모자라면 안 된다 · 사면 루나가 빠지고 기록에 남는다
@@ -725,6 +775,12 @@ do
 	expect(r.ok == false and s.acct.bm.luna == 2000 - D.pass.premium.luna, "두 번 사지 못한다(루나 그대로)")
 	r = handlers.Winter(player, "pass", "paid:1")
 	expect(r.ok == true and r.view.pass.paid == 1, "프리미엄 줄의 1단계")
+	r = handlers.Winter(player, "pass", "1:free:2") -- (장을 적어 보내도 된다 — "<장>:free:<단계>" · 2026-12-01 밤)
+	expect(r.ok == true and r.view.pass.free == 2, "장을 적은 받기(1:free:2)")
+	r = handlers.Winter(player, "pass", "2:free:1")
+	expect(r.ok == false, "아직 오지 않은 장(2차)의 칸은 받지 못한다")
+	r = handlers.Winter(player, "pass", "paid:2")
+	expect(r.ok == true and r.view.pass.paid == 2 and r.view.passNow == 1 and #r.view.passes == 2, "프리미엄 줄의 2단계 · 보기에 장마다의 것")
 	-- 내 상태의 받을 것
 	expect(lastSelf() ~= nil and lastSelf().wnReady == 0, "다 받았다 — 받을 것 0")
 	-- 눈꽃 여정(2026-11-27): 10초마다 레벨을 본다 — 이벤트에서 처음 본 레벨(1)에서 10에 오르면 「Lv.10에 오르기」 · 알림 · 받기
@@ -979,17 +1035,44 @@ do
 		-- 매주(2026-12-01 — 겨울 내내 · sim/winterMore.luau): 맨 끝 탭 · 글이 칸을 넘지 않는다 · 누르는 칸이 있다 → 다시 여정으로(아래의 검사는 여정에서 시작한다)
 		tabs[6].click()
 		fits(code .. " 매주(처음)")
-		for _, name in { "MoreStamp", "MoreStamps_4", "MoreStamps_6", "MoreStamps_8", "MoreSnow_1", "MoreSnow_5", "MoreRank_t1", "MoreRank_t5", "MoreCal" } do
+		for _, name in { "MoreStamp", "MoreStamps_2", "MoreStamps_3", "MoreStamps_4", "MoreSnow_1", "MoreSnow_5", "MoreRank_t1", "MoreRank_t5", "MoreCal" } do
 			expect(button(name) ~= nil, code .. ": 매주의 칸 " .. name)
 		end
-		acct.wn.mo.cal, acct.wn.mo.st[1], acct.wn.pass.pts = 9, true, 2600
+		acct.wn.mo.cal[1], acct.wn.mo.st[1], acct.wn.pass.pts = 9, true, 400 -- (등급: 400 + 도장 300 = 700 = 함박눈)
 		state.view = viewOf(acct, cid, now)
 		view.refresh()
 		fits(code .. " 매주(달력 아홉 칸 · 도장 하나 · 등급 함박눈)")
 		state.did = nil
 		button("MoreCal").click()
 		expect(state.did == "cal", code .. ": 「달력 받기」 → 서버에 cal")
-		acct.wn.mo.cal, acct.wn.mo.st[1], acct.wn.pass.pts = 0, nil, 0
+		-- 차수(2026-12-01 밤): 1차에는 「지난 차수 보기」가 없다 · 2차에서는 「1차 보기」로 1차에서 닿은 것을 받는다(받기에 { p = 1 }이 붙는다) · 글이 칸에 든다
+		expect(button("MorePhase") == nil, code .. ": 1차에는 지난 차수 보기 단추가 없다")
+		do
+			local now2 = FROM + 28 * DAY + 3600
+			acct.wn.mo.cal[2] = 3
+			state.view = viewOf(acct, cid, now2)
+			view.refresh()
+			fits(code .. " 매주(2차)")
+			expect(button("MoreRank_u1") ~= nil and button("MoreRank_t1") == nil, code .. ": 2차의 등급 칸")
+			expect(button("MorePhase") ~= nil, code .. ": 2차에는 「1차 보기」 단추")
+			button("MorePhase").click()
+			eq(WW.phase, 1, code .. ": 「1차 보기」 → 1차를 본다")
+			fits(code .. " 매주(2차에서 1차 보기)")
+			expect(button("MoreRank_t1") ~= nil, code .. ": 1차의 등급 칸")
+			state.did, state.arg = nil, nil
+			button("MoreCal").click()
+			expect(state.did == "cal" and typeof(state.arg) == "table" and state.arg.p == 1, code .. ": 지난 차수의 달력 받기 → 서버에 cal · { p = 1 }")
+			tabs[5].click()
+			fits(code .. " 패스(2차에서 1차 보기)")
+			expect(button("PassPhase") ~= nil and button("Premium") == nil, code .. ": 끝난 장에는 프리미엄을 팔지 않는다")
+			button("PassPhase").click()
+			eq(WW.phase, nil, code .. ": 「지금 장으로」")
+			fits(code .. " 패스(2차)")
+			expect(button("Premium") ~= nil, code .. ": 지금 장(2차)의 프리미엄 단추")
+			tabs[6].click()
+			acct.wn.mo.cal[2] = 0
+		end
+		acct.wn.mo.cal[1], acct.wn.mo.st[1], acct.wn.pass.pts = 0, nil, 0
 		state.view = viewOf(acct, cid, now)
 		tabs[1].click()
 		-- 눈꽃 여정(2026-11-27): 처음 · 다 한 것 · 받은 것 · 장 보상까지
@@ -1138,7 +1221,7 @@ do
 		for _, m in D.pass.missions do
 			acct.wn.pass.c[m.what] = math.max(acct.wn.pass.c[m.what] or 0, m.n)
 		end
-		acct.wn.pass.pts, acct.wn.pass.wp, acct.wn.pass.free, acct.wn.pass.paid, acct.wn.pass.prem = 1260, 600, 3, 0, true
+		acct.wn.pass.pts, acct.wn.pass.wp, acct.wn.pass.free, acct.wn.pass.paid, acct.wn.pass.prem = 740, 600, 3, 0, true -- (740점 = 12단계 — 한 단계 60점)
 		state.view = viewOf(acct, cid, now)
 		state.res = nil
 		view.refresh()

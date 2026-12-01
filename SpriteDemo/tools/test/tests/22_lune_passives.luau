@@ -104,8 +104,8 @@ do
 	for _ in left do
 		n += 1
 	end
-	eq(n, 1, "아직 준비 중인 스킬은 용사의 의지 하나(상태 이상이 생길 때를 위해 미리 넣어 둔 것)")
-	expect(left.c_will, "용사의 의지")
+	eq(n, 0, "아직 준비 중인 스킬은 없다(2026-12-01 밤 용사의 의지를 넣었다 — 그 전: 그것 하나)")
+	expect(Hero.ready("c_will"), "용사의 의지가 게임에 있다")
 	-- 세기: 레벨 1에서 40% → 마스터 100% · 배우지 않았으면 0 · 남의 직업의 것은 0
 	local h = hero("axion", { ax_mastery = 1 })
 	near(Passives.scale(h, "ax_mastery"), FLOOR, 1e-6, "레벨 1의 세기")

@@ -728,6 +728,16 @@ do
 			expect(Hero2.ready(sk.id), ("1차 스킬은 모두 게임에 있다 %s %s"):format(class, sk.id))
 		end
 	end
+	-- (2026-12-01 밤: 용사의 의지를 넣어 이제 모든 스킬이 게임에 있다 — 「게임에 없는 스킬」의 셈(찍히지 않는다 · 저장된 것을 돌려받는다)은 남겨 두어야 하므로
+	--  아래 세 묶음 동안만 용사의 의지를 「아직 없는 것」으로 돌려놓고 본다: READY는 COMBAT.ready 그 표다)
+	for class, c in CL.classes do
+		for _, t in c.tiers do
+			for _, sk in t.skills do
+				expect(Hero2.ready(sk.id), ("모든 스킬이 게임에 들어왔다 %s %s"):format(class, sk.id))
+			end
+		end
+	end
+	CB.ready.c_will = nil
 	-- 아직 없는 스킬: 차수가 열리고 포인트가 있어도 찍히지 않는다 · 포인트도 줄지 않는다
 	for class, c in CL.classes do
 		local h = Hero2.new(81, class)
@@ -798,6 +808,7 @@ do
 			eq(Hero2.spLeft(back, 4), left, "그 포인트는 돌려받는다")
 		end
 	end
+	CB.ready.c_will = true -- (돌려놓는다)
 end
 
 -- ---- 스킬 포인트는 그 차수에 드는 만큼만 받는다(2026-10-11 — 사용자: "스킬 전부 마스터했는데 왜 1차에 남는 스킬포인트가 12 가있는건지?") ----

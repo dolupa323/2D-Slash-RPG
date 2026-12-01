@@ -16,6 +16,7 @@
 --  숫자는 모두 제가 정한 것(밸런스는 사용자 몫)
 local Hero = require(script.Parent.hero)
 local Awaken = require(script.Parent.awaken)
+local Buffs = require(script.Parent.buffs) -- (용사의 의지가 걸린 동안은 회복 금지가 걸리지 않는다 — 2026-12-01)
 
 local Seal = {}
 Seal.CALL_END = 0.9 -- 예고의 마지막 몇 초에 숨을 뿜는 그림으로(state "moon" — 그 앞은 "mooncall": 날개를 펴고 달을 부르는 그림)
@@ -76,7 +77,9 @@ local function pulseStart(room, mob, heroes, events)
 	for _, h in heroes do
 		if alive(h) then
 			p.veins[h.id] = h
-			h.healBan, h.healBanWhy = P.time + 1, g.words.banned
+			if not Buffs.immune(h) then -- (용사의 의지 — 핏줄은 붙지만 그 3초 동안은 회복이 된다: 아래 맥박이 끝나고 다시 건다)
+				h.healBan, h.healBanWhy = P.time + 1, g.words.banned
+			end
 			table.insert(who, h.id)
 		end
 	end
@@ -135,7 +138,10 @@ local function pulseTick(room, mob, heroes, dt: number, events): boolean
 			p.veins[id] = nil
 			unlatch(h)
 		else
-			h.healBan = math.max(h.healBan or 0, 0.5) -- (끝날 때까지 — 날파리의 물약 막힘처럼 방이 다시 건다)
+			if not Buffs.immune(h) then -- (용사의 의지가 걸린 동안은 다시 걸지 않는다 — 끝나면 핏줄이 남아 있는 한 다시 걸린다 · 2026-12-01)
+				h.healBan = math.max(h.healBan or 0, 0.5) -- (끝날 때까지 — 날파리의 물약 막힘처럼 방이 다시 건다)
+				h.healBanWhy = h.healBanWhy or G(mob).words.banned
+			end
 		end
 	end
 	-- 달빛 줄기: 하나씩 · 예고(warn) → 빛기둥(lit)

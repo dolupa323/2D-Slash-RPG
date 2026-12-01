@@ -9305,8 +9305,8 @@ local M = {
 				pond = { x = 35, y = 891, w = 32, h = 11 },
 			},
 			back = {
-				{ id = "cavemouth", x = 456, y = 161 },
-				{ id = "gate", x = 504, y = 161 },
+				{ id = "cavemouth", x = 454, y = 161 },
+				{ id = "gate", x = 512, y = 161 },
 				{ id = "gate", x = 32, y = 177 },
 				{ id = "catwalk1", x = 224, y = 148 },
 				{ id = "catwalk2", x = 264, y = 116 },
@@ -9320,8 +9320,8 @@ local M = {
 			spawn = { x = 48, y = 176 },
 			portals = {
 				{ x = 32, y = 176, to = "r3c1", label = "화로 둘레길로", h = 60 },
-				{ x = 504, y = 160, to = "r3cs", label = "벽화의 방으로", h = 60 },
-				{ x = 456, y = 160, to = "r3cl", label = "용암 못으로", h = 50 },
+				{ x = 512, y = 160, to = "r3cs", label = "벽화의 방으로", h = 60 },
+				{ x = 454, y = 160, to = "r3cl", label = "용암 못으로", h = 50 },
 			},
 			warps = {
 				{ id = "warp1", x = 88, y = 176, at = "warp2", label = "오른쪽 끝으로" },

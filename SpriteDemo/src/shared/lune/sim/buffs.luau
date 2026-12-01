@@ -43,6 +43,64 @@ function Buffs.init(h)
 	h.buffs, h.cds, h.buffN = {}, {}, 0
 end
 
+-- 그 스킬 레벨에서의 다시 쓰기(초): 마스터 = 설계의 cd · 한 레벨 낮을 때마다 + fx.cdStep(용사의 의지 — 2026-12-01 · 공방 combat.js buffCd와 같은 셈). 서버와 화면이 같이 쓴다
+function Buffs.cdOf(h, id: any): number
+	local def = if typeof(id) == "string" then BUFF[id] else nil
+	if not def then
+		return 0
+	end
+	local step = def.fx.cdStep or 0
+	if step <= 0 or def.cd <= 0 then
+		return def.cd
+	end
+	local lv = math.max(1, (h and h.skills and h.skills[id]) or 1)
+	return def.cd + step * math.max(0, def.max - lv)
+end
+
+-- ---------- 상태 이상(2026-12-01 — 용사의 의지 c_will: 사용자 "의지 스킬추가해서 쓸수있도록 상태이상해제") ----------
+--  캐릭터에 걸리는 상태 이상의 칸들: { 칸 = 풀린 값 }. 지금은 「회복 금지」(검은 심장의 잔재 「검은 맥박」의 핏줄 — sim/sealgim.luau) 하나다.
+--   몬스터가 캐릭터에게 거는 기절 · 묶임 · 둔화 · 화상 · 중독이 생기면 여기에 그 칸을 더한다(거는 쪽은 Buffs.immune을 먼저 본다).
+--  풀지 않는 것(벌칙 · 운영의 것): 쓰러진 뒤의 약해짐 weak(부적으로 푼다) · 룬의 저주 curse · 매크로 확인 inCheck · 보상 멈춤 rewardStop · 검정 방 · 날파리의 물약 막힘
+Buffs.AILS = { healBan = 0 }
+Buffs.AIL_NOTE = { "healBanWhy" } -- 그 상태 이상에 딸린 글(같이 지운다)
+
+-- 상태 이상에 걸려 있는가(화면 · 검사가 본다)
+function Buffs.ailing(h): boolean
+	for k in Buffs.AILS do
+		if (tonumber(h[k]) or 0) > 0 then
+			return true
+		end
+	end
+	return false
+end
+
+-- 걸려 있는 상태 이상을 모두 푼다. 푼 수를 돌려준다
+function Buffs.cleanse(h): number
+	local n = 0
+	for k, off in Buffs.AILS do
+		if (tonumber(h[k]) or 0) > 0 then
+			n += 1
+		end
+		if h[k] ~= nil then
+			h[k] = off
+		end
+	end
+	for _, k in Buffs.AIL_NOTE do
+		h[k] = nil
+	end
+	return n
+end
+
+-- 지금 상태 이상에 걸리지 않는가(용사의 의지가 걸려 있는 동안 — fx.cleanse인 버프). 상태 이상을 거는 쪽이 먼저 본다
+function Buffs.immune(h): boolean
+	for id, b in h.buffs or {} do
+		if b.t > 0 and BUFF[id] and BUFF[id].fx.cleanse then
+			return true
+		end
+	end
+	return false
+end
+
 -- 버프마다 따로 정한 조건 · 시간 · 건 뒤의 일(리퍼의 사신화 — sim/kit.luau가 넣는다: { can(h) · dur(h) · cast(h) })
 Buffs.hooks = Buffs.hooks or {}
 
@@ -66,10 +124,13 @@ function Buffs.cast(h, id: string, now: number): number?
 	end
 	local def = BUFF[id]
 	if def.cd > 0 then
-		h.cds[id] = now + def.cd
+		h.cds[id] = now + Buffs.cdOf(h, id) -- (레벨에 따라 줄어드는 다시 쓰기 — 용사의 의지 · 그 밖의 버프는 설계의 cd 그대로)
 	end
 	local pow = scaleOf(h.skills[id], def.max)
 	Buffs.give(h, id, pow, h.x, h.y)
+	if def.fx.cleanse then
+		Buffs.cleanse(h) -- 용사의 의지: 걸려 있는 상태 이상을 모두 푼다(걸려 있는 동안은 Buffs.immune)
+	end
 	if hook and hook.cast then
 		hook.cast(h)
 	end

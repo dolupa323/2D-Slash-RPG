@@ -61,8 +61,10 @@ Common.commons = {
 		key = "7",
 		instant = true,
 		shot = 0.2,
-		cast = function(g)
+		cast = function(g) -- 용사의 의지(2026-12-01 게임에 넣음): 흰 기운 + 몸에서 퍼지는 흰 고리(설계 jobs.js의 fx)
+			g.buff("c_will")
 			g.fx.aura(g.x, g.y, WHITE, { r = 14, h = 22 })
+			g.fx.ring(g.x, g.y - 10, 4, 30, WHITE, { squash = 1, back = false, life = 0.35 })
 		end,
 	},
 }

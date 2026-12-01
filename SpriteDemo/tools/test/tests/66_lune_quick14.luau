@@ -60,16 +60,91 @@ for _, p in BM.products or BM.items or BM do
 		names[p.id] = p.name
 	end
 end
-for _, list in { RIDE.pets, RIDE.mounts } do
-	for _, r in list do
-		local name = names[r.id] or ((r.free or r.box) and r.name) -- 쿠폰으로만 받는 펫(까망 동글이 — 상품이 아니다 · 2026-10-21)과 윤슬 상자에서만 나오는 펫 · 탈것(box — 2026-11-07)은 펫 표의 이름
-		expect(name ~= nil, r.id .. ": 상품의 이름이 있다(쿠폰 펫은 펫 표의 이름)")
-		if name then
-			local fit = pixelText.Fit(name, 50, 2)
-			expect((string.gsub(fit, "\n", " ")) == name,("%s 「%s」: 폰 단추 목록의 이름이 두 줄(50점)에 잘리지 않는다 — 「%s」"):format(r.id, name, fit))
+-- 목록의 이름(2026-12-01 사용자 "잘고쳐봐, 영문으로 잘리는건 확인했는지" — 그 전의 검사는 펫 · 탈것의 한국어 이름만, 그것도 화면이 쓰지 않는 본문 글씨로 쟀다:
+--  그래서 화면에서는 드는 「진저브레드 쿠키」 · 「꼬마 산타 펭귄」이 늘 실패로 나왔고, 정작 영문에서 한 낱말이 50점을 넘어 낱말 가운데서 줄이 바뀌던 이름 23개(Shockwav/e · Afterimag/e Cut …)는 보지 못했다).
+--  이제: 목록에 뜰 수 있는 모든 것(점프 · 상호작용 · 소비 아이템 · 다섯 직업의 스킬 · 시퀀스 · 펫 · 탈것)을 화면의 글씨(작은 글씨 + 테두리 small_o) · 화면의 폭(Layout.touchChooserCols의 nameW) ·
+--   화면의 줄 수(한국어 2 · 영문 3)로 — 끝이 「…」로 잘리지 않고 · 낱말이 가운데서 끊기지 않는다. 한국어 · 영문 모두.
+local Layout0 = req("ReplicatedStorage/shared/lune/ui/layout")
+local Lang = req("ReplicatedStorage/shared/lune/lang")
+local CLASSES0 = req("ReplicatedStorage/shared/lune/data/classes.generated")
+local Items0 = req("ReplicatedStorage/shared/lune/sim/items")
+local Seq = req("ReplicatedStorage/shared/lune/sim/sequence")
+local chooserStep, chooserNameW, chooserColsW = Layout0.touchChooserCols()
+expect(chooserStep >= chooserNameW + 2, ("칸의 간격(%d)이 이름의 폭(%d)보다 2점 넘게 넓다 — 옆 칸의 이름과 붙지 않는다"):format(chooserStep, chooserNameW))
+expect((chooserNameW - Layout0.TOUCHCHOOSER.cell) / 2 <= Layout0.TOUCHCHOOSER.pad, "양 끝 칸의 이름이 판의 여백 안에 든다")
+expect(Layout0.TOUCHCHOOSER.x + Layout0.TOUCHCHOOSER.pad * 2 + chooserColsW + Layout0.TOUCHCHOOSER.bar + Layout0.TOUCHCHOOSER.gap <= 384, "판이 화면 틀의 왼쪽 절반 안에 선다(오른쪽의 칸 단추들을 가리지 않는다)")
+local entries = {}
+local function entry(kind: string, id: string, name: any)
+	expect(typeof(name) == "string" and name ~= "", ("%s %s: 목록에 적을 이름이 있다"):format(kind, id))
+	if typeof(name) == "string" and name ~= "" then
+		table.insert(entries, { kind = kind, id = id, name = name })
+	end
+end
+for id, a in Quick.ACTS do
+	entry("act", id, a.name)
+end
+for _, g in Items0.data.GOODS do
+	if g.tab == "use" then
+		entry("소비", g.id, g.short)
+	end
+end
+for who, c in CLASSES0.classes do
+	local seen = {}
+	for _, sk in c.skills or {} do
+		if not seen[sk.id] then
+			seen[sk.id] = true
+			entry("스킬 " .. who, sk.id, sk.name)
+		end
+	end
+	for _, t in c.tiers do
+		for _, sk in t.skills do
+			if not seen[sk.id] then
+				seen[sk.id] = true
+				entry("스킬 " .. who, sk.id, sk.name)
+			end
 		end
 	end
 end
+for _, kind in Seq.KINDS do
+	for k = 1, 9 do
+		entry("시퀀스", Seq.id(kind, k), Seq.name(kind, k))
+	end
+end
+for _, list in { RIDE.pets, RIDE.mounts } do
+	for _, r in list do
+		local name = names[r.id] or ((r.free or r.box) and r.name) -- 쿠폰으로만 받는 펫(까망 동글이 — 상품이 아니다 · 2026-10-21)과 윤슬 상자에서만 나오는 펫 · 탈것(box — 2026-11-07)은 펫 표의 이름
+		entry("펫 · 탈것", r.id, name)
+	end
+end
+expect(#entries > 300, ("목록에 뜰 수 있는 것을 모두 셌다(%d)"):format(#entries))
+for _, code in { "ko", "en" } do
+	Lang.set(code)
+	pixelText.SetTranslator(Lang.t)
+	local lines = if code == "en" then 3 else 2 -- (client/lune/touch.luau의 nameLines)
+	local bad = 0
+	for _, it in entries do
+		local shown = Lang.t(it.name)
+		local fit = pixelText.Fit(it.name, chooserNameW, lines, "small_o")
+		local ok = string.find(fit, "…", 1, true) == nil
+		for word in string.gmatch(shown, "%S+") do
+			ok = ok and (pixelText.Measure(word, "small_o", true)) <= chooserNameW
+		end
+		if code == "en" then
+			ok = ok and not Lang.hasHangul(shown)
+		end
+		if it.kind == "act" then
+			-- 점프 · 상호작용은 칸 안에 글로 적는다(칸의 폭 · 한 줄)
+			ok = ok and (pixelText.Measure(shown, "small_o", true)) <= Layout0.TOUCHCHOOSER.cell
+		end
+		if not ok then
+			bad += 1
+			expect(false, ("%s %s %s 「%s」: 폰 단추 목록의 이름이 %d줄(%d점)에 잘리거나 낱말이 끊긴다 — 「%s」"):format(code, it.kind, it.id, shown, lines, chooserNameW, (string.gsub(fit, "\n", " / "))))
+		end
+	end
+	expect(bad == 0, ("%s: 폰 단추 목록에서 잘리는 이름 %d개(모두 %d개)"):format(code, bad, #entries))
+end
+Lang.set("ko")
+pixelText.SetTranslator(Lang.t)
 local CLASSES = req("ReplicatedStorage/shared/lune/data/classes.generated")
 local Items = req("ReplicatedStorage/shared/lune/sim/items")
 local Layout = req("ReplicatedStorage/shared/lune/ui/layout")
@@ -97,8 +172,10 @@ for who, c in CLASSES.classes do
 	for _ in ids do
 		n += 1
 	end
-	for _, inset in { 0, 40 } do
-		local m = Layout.touchChooserFit(n, 432, inset, UI.touch, 2)
+	for _, inset in { 0, 40, 1000, 1040 } do -- (1000 + = 영문의 세 줄 이름 — 2026-12-01)
+		local nameLines = if inset >= 1000 then 3 else 2
+		inset = inset % 1000
+		local m = Layout.touchChooserFit(n, 432, inset, UI.touch, 2, nameLines)
 		expect(K.top + m.h <= 432 - inset - K.bottom, ("%s: 놓을 것 %d개 — 판의 아래 끝 %d(화면 틀 %d 안)"):format(who, n, inset + K.top + m.h, 432))
 		expect(m.scroll and m.viewH < m.contentH, who .. ": 다 보이지 않는 줄은 밀어서 본다")
 		-- 판이 칸 단추를 덮지 않는다(2026-10-21 — 왼쪽 아래의 칸 14(처음에는 상호작용)도 끌어 옮기는 단추다: 판은 그 위에서 끝난다)

@@ -1293,6 +1293,11 @@ local function onCharsInner(player, action: string, a: any, b: any, burn: any) -
 		if typeof(c.hero) == "table" and typeof(c.hero.guild) == "string" then
 			task.spawn(require(script.Parent.guild).charDeleted, player.UserId, c.id, c.hero.guild) -- 길드에서도 뺀다(2026-11-24)
 		end
+		-- 달빛 버닝 캐릭터를 지우면 버닝의 자리가 빈다(2026-12-01 밤 사용자 "버닝캐릭터를 지우면 다시 버닝캐릭터를 생성할수있는데 수령한 버닝보상을 또받지는못해"):
+		--  새 캐릭터를 다시 「버닝으로」 만들 수 있다 · 이미 받은 레벨 달성 보상(acct.wn.burnGot)은 그대로 남아 다시 받지 못한다. 지우는 창이 그것을 알린다(client title.luau)
+		if acct.wn and acct.wn.burn == c.id then
+			acct.wn.burn = false
+		end
 		Account.remove(acct, c.id)
 		saveAccount(s)
 		-- 명예의 전당에서도 뺀다
@@ -7602,10 +7607,11 @@ function World.start()
 		elseif action == "pass" then
 			-- a = "free:<단계>" · "paid:<단계>" 그 칸 하나(골라 받기 — 2026-11-30 · 그 전: 두 줄을 앞에서부터 모두)
 			local n, bad, got = 0, "bad", {}
-			if typeof(a) == "string" and #a <= 12 then
-				local line, k = string.match(a, "^(%a+):(%d+)$")
+			--  (2026-12-01 밤 — 패스가 두 장: "<장>:free:<단계>"로 지난 장의 닿은 칸도 받는다 · 장이 없으면 지금 장)
+			if typeof(a) == "string" and #a <= 14 then
+				local which, line, k = string.match(a, "^(%d?):?(%a+):(%d+)$")
 				if line then
-					n, bad, got = Winter.passClaim(wn, s.acct, h, now, band, { line = line, step = tonumber(k) })
+					n, bad, got = Winter.passClaim(wn, s.acct, h, now, band, { line = line, step = tonumber(k), pass = if which ~= "" then tonumber(which) else nil })
 				end
 			end
 			ok, titles, cash = n > 0, got, n > 0

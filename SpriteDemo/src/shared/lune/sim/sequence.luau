@@ -116,7 +116,7 @@ function Seq.can(h, kind: string, id: any): boolean
 		if ITEM[id] then
 			return true
 		end
-		return Buffs.instant(id) and Buffs.data[id].who == "all" and Buffs.learned(h, id)
+		return Buffs.instant(id) and Buffs.data[id].who == "all" and not Buffs.data[id].fx.cleanse and Buffs.learned(h, id) -- (cleanse = 용사의 의지: 갱신하는 버프가 아니라 필요한 순간에 쓰는 것 — 버프 시퀀스에 넣지 않는다 · 2026-12-01)
 	end
 	if kind ~= "skill" then
 		return false

@@ -459,14 +459,15 @@ function CashServer.winterPremium(s): (boolean, any)
 	if not ok then
 		return false, if why == "have" then WW.premiumOwn else WW.off
 	end
-	local price = Winter.DATA.pass.premium.luna
+	local prem = Winter.premiumOf(s.acct.wn) -- 지금 장(1차 · 2차)의 프리미엄(2026-12-01 밤 — 장마다 따로 판다)
+	local price = prem.luna
 	if (s.acct.bm.luna or 0) < price then
 		return false, WW.lunaShort
 	end
 	s.lunaBusy, s.lunaSeen = true, os.clock()
 	local before = Cash.pack(s.acct.bm)
 	local wnBefore = Winter.pack(s.acct.wn)
-	Cash.addLuna(s.acct, -price, Winter.PREMIUM_KEY, now)
+	Cash.addLuna(s.acct, -price, prem.id, now)
 	s.acct.wn.pass.prem = true
 	if W.saveNow(s) then
 		s.lunaBusy = false

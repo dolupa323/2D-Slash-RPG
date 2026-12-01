@@ -281,8 +281,8 @@ return {
 			},
 		},
 		pass = {
-			steps = 40,
-			per = 100,
+			steps = 20,
+			per = 60,
 			weekCap = 600,
 			missions = {
 				{ id = "daily", what = "daily", n = 7, pts = 150, name = "일일 의뢰 {n}개" },
@@ -293,252 +293,272 @@ return {
 				{ id = "kill2", what = "kill", n = 1000, pts = 50, name = "내 레벨의 몬스터 {n}마리" },
 				{ id = "kill3", what = "kill", n = 2000, pts = 100, name = "내 레벨의 몬스터 {n}마리" },
 			},
-			free = {
+			phases = {
 				{
-					{ k = "potion", n = 20 },
+					id = "p1",
+					name = "1차 겨울 패스",
+					from = { 2026, 12, 3 },
+					to = { 2026, 12, 30 },
+					free = {
+						{
+							{ k = "potion", n = 20 },
+						},
+						{
+							{ k = "item", id = "scroll_return", n = 3 },
+						},
+						{
+							{ k = "coin", n = 50 },
+						},
+						{
+							{ k = "item", id = "bm_exp", n = 1 },
+						},
+						{
+							{ k = "coin", n = 200 },
+						},
+						{
+							{ k = "potion", n = 20 },
+						},
+						{
+							{ k = "item", id = "scroll_return", n = 3 },
+						},
+						{
+							{ k = "coin", n = 50 },
+						},
+						{
+							{ k = "item", id = "bm_exp", n = 1 },
+						},
+						{
+							{ k = "box", id = "dustBox", n = 1 },
+						},
+						{
+							{ k = "potion", n = 20 },
+						},
+						{
+							{ k = "item", id = "scroll_return", n = 3 },
+						},
+						{
+							{ k = "coin", n = 50 },
+						},
+						{
+							{ k = "item", id = "bm_exp", n = 1 },
+						},
+						{
+							{ k = "item", id = "yunseul", n = 2 },
+						},
+						{
+							{ k = "potion", n = 20 },
+						},
+						{
+							{ k = "item", id = "scroll_return", n = 3 },
+						},
+						{
+							{ k = "coin", n = 50 },
+						},
+						{
+							{ k = "item", id = "bm_exp", n = 1 },
+						},
+						{
+							{ k = "coin", n = 400 },
+						},
+					},
+					paid = {
+						{
+							{ k = "coin", n = 100 },
+						},
+						{
+							{ k = "box", id = "dustBox", n = 1 },
+						},
+						{
+							{ k = "box", id = "moneyBag", n = 1 },
+						},
+						{
+							{ k = "item", id = "bm_exp", n = 2 },
+						},
+						{
+							{ k = "item", id = "bm_exp", n = 5 },
+						},
+						{
+							{ k = "coin", n = 100 },
+						},
+						{
+							{ k = "box", id = "dustBox", n = 1 },
+						},
+						{
+							{ k = "box", id = "moneyBag", n = 1 },
+						},
+						{
+							{ k = "item", id = "bm_exp", n = 2 },
+						},
+						{
+							{ k = "pet", id = "pet_fox_snow" },
+						},
+						{
+							{ k = "coin", n = 100 },
+						},
+						{
+							{ k = "box", id = "dustBox", n = 1 },
+						},
+						{
+							{ k = "box", id = "moneyBag", n = 1 },
+						},
+						{
+							{ k = "item", id = "bm_exp", n = 2 },
+						},
+						{
+							{ k = "item", id = "yunseul", n = 5 },
+						},
+						{
+							{ k = "coin", n = 100 },
+						},
+						{
+							{ k = "box", id = "dustBox", n = 1 },
+						},
+						{
+							{ k = "box", id = "moneyBag", n = 1 },
+						},
+						{
+							{ k = "item", id = "bm_exp", n = 2 },
+						},
+						{
+							{ k = "mount", id = "mount_wolf_snow" },
+						},
+					},
+					big = { 5, 10, 15, 20 },
+					premium = { id = "winterpass", luna = 490, xp = 10 },
 				},
 				{
-					{ k = "item", id = "scroll_return", n = 3 },
-				},
-				{
-					{ k = "coin", n = 50 },
-				},
-				{
-					{ k = "item", id = "bm_exp", n = 1 },
-				},
-				{
-					{ k = "coin", n = 200 },
-				},
-				{
-					{ k = "potion", n = 20 },
-				},
-				{
-					{ k = "item", id = "scroll_return", n = 3 },
-				},
-				{
-					{ k = "coin", n = 50 },
-				},
-				{
-					{ k = "item", id = "bm_exp", n = 1 },
-				},
-				{
-					{ k = "box", id = "dustBox", n = 1 },
-				},
-				{
-					{ k = "potion", n = 20 },
-				},
-				{
-					{ k = "item", id = "scroll_return", n = 3 },
-				},
-				{
-					{ k = "coin", n = 50 },
-				},
-				{
-					{ k = "item", id = "bm_exp", n = 1 },
-				},
-				{
-					{ k = "item", id = "yunseul", n = 2 },
-				},
-				{
-					{ k = "potion", n = 20 },
-				},
-				{
-					{ k = "item", id = "scroll_return", n = 3 },
-				},
-				{
-					{ k = "coin", n = 50 },
-				},
-				{
-					{ k = "item", id = "bm_exp", n = 1 },
-				},
-				{
-					{ k = "coin", n = 400 },
-				},
-				{
-					{ k = "potion", n = 20 },
-				},
-				{
-					{ k = "item", id = "scroll_return", n = 3 },
-				},
-				{
-					{ k = "coin", n = 50 },
-				},
-				{
-					{ k = "item", id = "bm_exp", n = 1 },
-				},
-				{
-					{ k = "box", id = "dustBox", n = 2 },
-				},
-				{
-					{ k = "potion", n = 20 },
-				},
-				{
-					{ k = "item", id = "scroll_return", n = 3 },
-				},
-				{
-					{ k = "coin", n = 50 },
-				},
-				{
-					{ k = "item", id = "bm_exp", n = 1 },
-				},
-				{
-					{ k = "title", id = "wintercross" },
-				},
-				{
-					{ k = "potion", n = 20 },
-				},
-				{
-					{ k = "item", id = "scroll_return", n = 3 },
-				},
-				{
-					{ k = "coin", n = 50 },
-				},
-				{
-					{ k = "item", id = "bm_exp", n = 1 },
-				},
-				{
-					{ k = "bubble", id = "bub_aurora" },
-				},
-				{
-					{ k = "potion", n = 20 },
-				},
-				{
-					{ k = "item", id = "scroll_return", n = 3 },
-				},
-				{
-					{ k = "coin", n = 50 },
-				},
-				{
-					{ k = "item", id = "bm_exp", n = 1 },
-				},
-				{
-					{ k = "title", id = "snowlord" },
+					id = "p2",
+					name = "2차 겨울 패스",
+					from = { 2026, 12, 31 },
+					to = { 2027, 1, 27 },
+					free = {
+						{
+							{ k = "potion", n = 20 },
+						},
+						{
+							{ k = "item", id = "scroll_return", n = 3 },
+						},
+						{
+							{ k = "coin", n = 50 },
+						},
+						{
+							{ k = "item", id = "bm_exp", n = 1 },
+						},
+						{
+							{ k = "box", id = "dustBox", n = 2 },
+						},
+						{
+							{ k = "potion", n = 20 },
+						},
+						{
+							{ k = "item", id = "scroll_return", n = 3 },
+						},
+						{
+							{ k = "coin", n = 50 },
+						},
+						{
+							{ k = "item", id = "bm_exp", n = 1 },
+						},
+						{
+							{ k = "title", id = "wintercross" },
+						},
+						{
+							{ k = "potion", n = 20 },
+						},
+						{
+							{ k = "item", id = "scroll_return", n = 3 },
+						},
+						{
+							{ k = "coin", n = 50 },
+						},
+						{
+							{ k = "item", id = "bm_exp", n = 1 },
+						},
+						{
+							{ k = "bubble", id = "bub_aurora" },
+						},
+						{
+							{ k = "potion", n = 20 },
+						},
+						{
+							{ k = "item", id = "scroll_return", n = 3 },
+						},
+						{
+							{ k = "coin", n = 50 },
+						},
+						{
+							{ k = "item", id = "bm_exp", n = 1 },
+						},
+						{
+							{ k = "title", id = "snowlord" },
+						},
+					},
+					paid = {
+						{
+							{ k = "coin", n = 100 },
+						},
+						{
+							{ k = "box", id = "dustBox", n = 1 },
+						},
+						{
+							{ k = "box", id = "moneyBag", n = 1 },
+						},
+						{
+							{ k = "item", id = "bm_exp", n = 2 },
+						},
+						{
+							{ k = "box", id = "dustBox", n = 5 },
+						},
+						{
+							{ k = "coin", n = 100 },
+						},
+						{
+							{ k = "box", id = "dustBox", n = 1 },
+						},
+						{
+							{ k = "box", id = "moneyBag", n = 1 },
+						},
+						{
+							{ k = "item", id = "bm_exp", n = 2 },
+						},
+						{
+							{ k = "item", id = "ticket_star17", n = 1 },
+						},
+						{
+							{ k = "coin", n = 100 },
+						},
+						{
+							{ k = "box", id = "dustBox", n = 1 },
+						},
+						{
+							{ k = "box", id = "moneyBag", n = 1 },
+						},
+						{
+							{ k = "item", id = "bm_exp", n = 2 },
+						},
+						{
+							{ k = "ntag", id = "ntag_aurora" },
+						},
+						{
+							{ k = "coin", n = 100 },
+						},
+						{
+							{ k = "box", id = "dustBox", n = 1 },
+						},
+						{
+							{ k = "box", id = "moneyBag", n = 1 },
+						},
+						{
+							{ k = "item", id = "bm_exp", n = 2 },
+						},
+						{
+							{ k = "dskin", id = "dsk_blizzard" },
+						},
+					},
+					big = { 5, 10, 15, 20 },
+					premium = { id = "winterpass2", luna = 490, xp = 10 },
 				},
 			},
-			paid = {
-				{
-					{ k = "coin", n = 100 },
-				},
-				{
-					{ k = "box", id = "dustBox", n = 1 },
-				},
-				{
-					{ k = "box", id = "moneyBag", n = 1 },
-				},
-				{
-					{ k = "item", id = "bm_exp", n = 2 },
-				},
-				{
-					{ k = "item", id = "bm_exp", n = 5 },
-				},
-				{
-					{ k = "coin", n = 100 },
-				},
-				{
-					{ k = "box", id = "dustBox", n = 1 },
-				},
-				{
-					{ k = "box", id = "moneyBag", n = 1 },
-				},
-				{
-					{ k = "item", id = "bm_exp", n = 2 },
-				},
-				{
-					{ k = "pet", id = "pet_fox_snow" },
-				},
-				{
-					{ k = "coin", n = 100 },
-				},
-				{
-					{ k = "box", id = "dustBox", n = 1 },
-				},
-				{
-					{ k = "box", id = "moneyBag", n = 1 },
-				},
-				{
-					{ k = "item", id = "bm_exp", n = 2 },
-				},
-				{
-					{ k = "item", id = "yunseul", n = 5 },
-				},
-				{
-					{ k = "coin", n = 100 },
-				},
-				{
-					{ k = "box", id = "dustBox", n = 1 },
-				},
-				{
-					{ k = "box", id = "moneyBag", n = 1 },
-				},
-				{
-					{ k = "item", id = "bm_exp", n = 2 },
-				},
-				{
-					{ k = "mount", id = "mount_wolf_snow" },
-				},
-				{
-					{ k = "coin", n = 100 },
-				},
-				{
-					{ k = "box", id = "dustBox", n = 1 },
-				},
-				{
-					{ k = "box", id = "moneyBag", n = 1 },
-				},
-				{
-					{ k = "item", id = "bm_exp", n = 2 },
-				},
-				{
-					{ k = "box", id = "dustBox", n = 5 },
-				},
-				{
-					{ k = "coin", n = 100 },
-				},
-				{
-					{ k = "box", id = "dustBox", n = 1 },
-				},
-				{
-					{ k = "box", id = "moneyBag", n = 1 },
-				},
-				{
-					{ k = "item", id = "bm_exp", n = 2 },
-				},
-				{
-					{ k = "item", id = "ticket_star17", n = 1 },
-				},
-				{
-					{ k = "coin", n = 100 },
-				},
-				{
-					{ k = "box", id = "dustBox", n = 1 },
-				},
-				{
-					{ k = "box", id = "moneyBag", n = 1 },
-				},
-				{
-					{ k = "item", id = "bm_exp", n = 2 },
-				},
-				{
-					{ k = "ntag", id = "ntag_aurora" },
-				},
-				{
-					{ k = "coin", n = 100 },
-				},
-				{
-					{ k = "box", id = "dustBox", n = 1 },
-				},
-				{
-					{ k = "box", id = "moneyBag", n = 1 },
-				},
-				{
-					{ k = "item", id = "bm_exp", n = 2 },
-				},
-				{
-					{ k = "dskin", id = "dsk_blizzard" },
-				},
-			},
-			big = { 5, 10, 15, 20, 25, 30, 35, 40 },
-			premium = { id = "winterpass", luna = 990, xp = 10 },
 		},
 		journey = {
 			chapters = {
@@ -894,26 +914,52 @@ return {
 				{ k = "coin", n = 200 },
 				{ k = "item", id = "bm_exp", n = 1 },
 			},
+			phaseWeeks = 4,
 			stamps = {
 				{
-					at = 4,
-					give = {
-						{ k = "coin", n = 300 },
-						{ k = "item", id = "yunseul", n = 2 },
+					{
+						at = 2,
+						give = {
+							{ k = "coin", n = 150 },
+							{ k = "item", id = "yunseul", n = 1 },
+						},
+					},
+					{
+						at = 3,
+						give = {
+							{ k = "title", id = "winterkeeper" },
+							{ k = "item", id = "yunseul", n = 1 },
+						},
+					},
+					{
+						at = 4,
+						give = {
+							{ k = "coin", n = 500 },
+							{ k = "item", id = "bm_drop", n = 2 },
+						},
 					},
 				},
 				{
-					at = 6,
-					give = {
-						{ k = "title", id = "winterkeeper" },
-						{ k = "item", id = "yunseul", n = 3 },
+					{
+						at = 2,
+						give = {
+							{ k = "coin", n = 150 },
+							{ k = "item", id = "yunseul", n = 1 },
+						},
 					},
-				},
-				{
-					at = 8,
-					give = {
-						{ k = "coin", n = 1000 },
-						{ k = "item", id = "bm_drop", n = 5 },
+					{
+						at = 3,
+						give = {
+							{ k = "title", id = "winterkeeper" },
+							{ k = "item", id = "yunseul", n = 2 },
+						},
+					},
+					{
+						at = 4,
+						give = {
+							{ k = "coin", n = 500 },
+							{ k = "item", id = "bm_drop", n = 3 },
+						},
 					},
 				},
 			},
@@ -960,72 +1006,124 @@ return {
 			},
 			rank = {
 				stamp = 300,
-				journey = 150,
+				journey = 50,
 				tiers = {
 					{
-						id = "t1",
-						name = "첫눈",
-						at = 1000,
-						give = {
-							{ k = "coin", n = 100 },
+						{
+							id = "t1",
+							name = "첫눈",
+							at = 300,
+							give = {
+								{ k = "coin", n = 50 },
+							},
+						},
+						{
+							id = "t2",
+							name = "함박눈",
+							at = 600,
+							give = {
+								{ k = "coin", n = 100 },
+								{ k = "item", id = "bm_exp", n = 1 },
+							},
+						},
+						{
+							id = "t3",
+							name = "눈보라",
+							at = 1000,
+							give = {
+								{ k = "coin", n = 150 },
+								{ k = "item", id = "yunseul", n = 1 },
+							},
+						},
+						{
+							id = "t4",
+							name = "설원",
+							at = 1400,
+							give = {
+								{ k = "coin", n = 200 },
+								{ k = "box", id = "dustBox", n = 1 },
+							},
+						},
+						{
+							id = "t5",
+							name = "달밤",
+							at = 1800,
+							give = {
+								{ k = "title", id = "winterpeak" },
+								{ k = "item", id = "yunseul", n = 2 },
+							},
 						},
 					},
 					{
-						id = "t2",
-						name = "함박눈",
-						at = 2500,
-						give = {
-							{ k = "coin", n = 200 },
-							{ k = "item", id = "bm_exp", n = 2 },
+						{
+							id = "u1",
+							name = "첫눈",
+							at = 300,
+							give = {
+								{ k = "coin", n = 50 },
+							},
 						},
-					},
-					{
-						id = "t3",
-						name = "눈보라",
-						at = 4500,
-						give = {
-							{ k = "coin", n = 300 },
-							{ k = "item", id = "yunseul", n = 2 },
+						{
+							id = "u2",
+							name = "함박눈",
+							at = 600,
+							give = {
+								{ k = "coin", n = 100 },
+								{ k = "item", id = "bm_exp", n = 1 },
+							},
 						},
-					},
-					{
-						id = "t4",
-						name = "설원",
-						at = 6500,
-						give = {
-							{ k = "coin", n = 400 },
-							{ k = "box", id = "dustBox", n = 3 },
+						{
+							id = "u3",
+							name = "눈보라",
+							at = 1000,
+							give = {
+								{ k = "coin", n = 150 },
+								{ k = "item", id = "yunseul", n = 1 },
+							},
 						},
-					},
-					{
-						id = "t5",
-						name = "달밤",
-						at = 8500,
-						give = {
-							{ k = "title", id = "winterpeak" },
-							{ k = "item", id = "yunseul", n = 5 },
+						{
+							id = "u4",
+							name = "설원",
+							at = 1400,
+							give = {
+								{ k = "coin", n = 200 },
+								{ k = "box", id = "dustBox", n = 2 },
+							},
+						},
+						{
+							id = "u5",
+							name = "달밤",
+							at = 1800,
+							give = {
+								{ k = "title", id = "winterpeak" },
+								{ k = "item", id = "yunseul", n = 3 },
+							},
 						},
 					},
 				},
 			},
 			cal = {
-				n = 28,
+				n = 14,
 				each = {
 					{ k = "coin", n = 30 },
 				},
 				big = {
-					["7"] = {
-						{ k = "item", id = "bm_exp", n = 3 },
+					{
+						["7"] = {
+							{ k = "item", id = "bm_exp", n = 3 },
+						},
+						["14"] = {
+							{ k = "item", id = "yunseul", n = 2 },
+						},
 					},
-					["14"] = {
-						{ k = "item", id = "yunseul", n = 2 },
-					},
-					["21"] = {
-						{ k = "box", id = "dustBox", n = 3 },
-					},
-					["28"] = {
-						{ k = "coin", n = 500 },
-						{ k = "item", id = "bm_drop", n = 3 },
+					{
+						["7"] = {
+							{ k = "box", id = "dustBox", n = 3 },
+						},
+						["14"] = {
+							{ k = "coin", n = 500 },
+							{ k = "item", id = "bm_drop", n = 3 },
+						},
 					},
 				},
 			},
@@ -1054,12 +1152,18 @@ return {
 				snowmanStage = "{n}단계",
 				rank = "겨울 등급 — {name} · {n}점",
 				rankNone = "겨울 등급 — 아직 없음 · {n}점",
-				rankLine = "패스의 점수 + 도장 x {a} + 여정 미션 x {b}",
+				rankLine = "이 차수의 패스 점수 + 도장 x {a} + 여정 미션 x {b}",
 				rankAt = "{name} {n}점",
 				cal = "눈꽃 달력 — {n} / {max}칸",
-				calLine = "이벤트 동안 접속한 날마다 한 칸",
+				calLine = "이 차수에 접속한 날마다 한 칸",
 				calTake = "달력 받기 {n}",
 				calGot = "달력의 선물을 받았다",
+				phase = "{n}차 · {a}",
+				phaseOld = "{n}차 보기",
+				phaseBack = "지금 차수로",
+				phaseOldLine = "{n}차는 끝났다 — 닿은 보상은 {m}월 {d}일까지 받는다",
+				stampNote = "도장은 그 주 안에 받아야 한다 — 목요일 0시에 새 주가 된다",
+				endNote = "도장 보상 · 등급 · 달력은 차수마다 새로 센다 · 모든 받기는 {m}월 {d}일까지",
 				shopOnly = "이벤트가 끝났다 — 눈꽃 상점은 {m}월 {d}일까지 연다",
 			},
 		},
@@ -1258,18 +1362,22 @@ return {
 			passStep = "{n}단계",
 			passPts = "{n}/{max}점",
 			passWeek = "이번 주 {n}/{max}점",
-			passMax = "마흔 단계를 모두 올랐다",
+			passMax = "스무 단계를 모두 올랐다",
+			passPhase = "{name} · {a}",
+			passOld = "{n}차 보기",
+			passBack = "지금 장으로",
+			passOver = "끝난 장",
 			free = "무료",
 			paid = "프리미엄",
 			passLock = "프리미엄을 사면 받는다",
 			premium = "겨울 패스 프리미엄",
-			premiumLine = "프리미엄 줄의 보상 + 사냥 경험치 +{n}%(이벤트 끝까지)",
+			premiumLine = "프리미엄 줄의 보상 + 사냥 경험치 +{n}%(그 장이 끝날 때까지)",
 			premiumBuy = "{n} 루나",
 			premiumOwn = "프리미엄 보유",
-			premiumAsk = "겨울 패스 프리미엄을 {n} 루나로 살까요? (가진 루나 {have})",
+			premiumAsk = "이 장의 프리미엄을 {n} 루나로 살까요? (가진 루나 {have})",
 			premiumYes = "구매",
 			premiumNo = "취소",
-			premiumGot = "겨울 패스 프리미엄을 샀다",
+			premiumGot = "이 장의 프리미엄을 샀다",
 			lunaShort = "루나가 모자란다",
 			missions = "이번 주의 미션",
 			passNone = "받을 보상이 없다",
