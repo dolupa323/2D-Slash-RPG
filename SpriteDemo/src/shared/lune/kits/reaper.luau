@@ -292,45 +292,23 @@ local HARV = {
 	cuts = 8, every = 0.045, fps = 15, cutSpread = 115, cutLow = 12, cutHigh = 72, wisps = 5, wispBack = 40, wispLow = 10, wispHigh = 60, late = 0.15,
 	drift = { 25, 50 }, climb = { 8, 20 }, wispLife = { 0.5, 0.7 }, haze = 0.55,
 }
+-- 대수확 = 중력장(2026-12-01 밤 S567 — 사용자 "4차 사냥스킬 대수확좀 어떻게 바꾸자" → "중력장으로" → "중력장만쓸것"):
+--  그림 = 공방 VFX 모음의 rq_gravity(Codixel · tools/build_lune_reaper_vfx.mjs — 238x91 · 열두 장 · 1초에 16장 · 리퍼의 색): 판정의 테두리에서 세모들이 소용돌이쳐 빨려 들고
+--  칠흑의 핵이 자라 → 다섯째 장(0.31초)에 짓눌러 터지며 납작한 고리가 판정 끝까지 퍼진다. 그 전의 사신 그림자 · 베이는 자국 여덟 · 날리는 연기는 뺐다.
+--  판정은 그대로(좌우 120 · 위 80 · 아래 8 · 15마리 · 한 번) — 때만 0.15 → 0.31초(짓누르는 장). 공방 js/lune/kits/reaper.js harvest와 같다.
+local GRAV = { at = 0.31, n = 12, fps = 16 }
 local function harvest(g)
 	local x, gy, dir = g.x, g.y, g.dir
-	local flip, sx, life = dir < 0, x - dir * HARV.back, HARV.frames * HARV.step
-	g.shot({ x = sx, y = gy, life = life, draw = function(_ctx, p) -- ① 사신 그림자(세 배 · 리퍼 등 뒤): 젖힌다 → 벤다 → 거두며 사라진다
-		local f = min(HARV.frames - 1, floor(p.t / HARV.step))
-		local a = HARV.alpha * max(0, min(1, p.t * 12 + 0.3, if p.t < HARV.fade then 1 else (life - p.t) / (life - HARV.fade)))
-		g.sprite("dslash", f, p.x, p.y, dir, { color = 0x12161c, alpha = a, scale = HARV.shade })
+	g.shot({ x = x, y = gy, life = GRAV.n / GRAV.fps, draw = function(_ctx, q) -- 중력장(리퍼를 가운데로 — 소환수의 공격 그림과 같은 틀 g.spriteOf)
+		if g.spriteOf then
+			g.spriteOf("rq_gravity", "play", min(GRAV.n - 1, floor(q.t * GRAV.fps)), R(q.x), R(q.y), dir)
+		end
 	end })
-	g.after(HARV.hit, function() -- 사신이 베는 순간 한 번 친다 — 리퍼 둘레의 적을 한 번에
+	g.after(GRAV.at, function() -- 짓누르는 순간 한 번 친다 — 리퍼 둘레의 적을 한 번에
 		local hs = g.hit(-HARV.reach, HARV.reach, HARV.up, HARV.down, 18, { stop = 0.08, targets = HARV.targets })
 		g.shake(2, 0.15)
-		for i = 1, min(3, #hs) do
-			harvestFx(g, hs[i], false) -- 맞은 적의 넋이 빨려 든다(셋까지)
-		end
-		local slots = {} -- ② 베이는 자국: 판정을 여덟 칸으로 나눈 자리를 뒤섞은 차례로 — 다다다다
-		for i = 1, HARV.cuts do
-			slots[i] = i - 1
-		end
-		for i = #slots, 2, -1 do
-			local j = floor(g.rnd() * i) + 1
-			slots[i], slots[j] = slots[j], slots[i]
-		end
-		for i, s in slots do
-			local w = 2 * HARV.cutSpread / HARV.cuts
-			local cx, cy = x - HARV.cutSpread + (s + 0.2 + g.rnd() * 0.6) * w, gy - HARV.cutLow - g.rnd() * (HARV.cutHigh - HARV.cutLow)
-			local c, cf = CUT[floor(g.rnd() * #CUT) + 1], g.rnd() < 0.5
-			g.fx.add(#c / HARV.fps, function(ctx, k)
-				blitF(ctx, g.art.rp_harvest5, c[min(#c, floor(k * #c) + 1)], cx, cy, cf, if k < 0.7 then 1 else 1 - (k - 0.7) / 0.3)
-			end, { delay = (i - 1) * HARV.every })
-		end
-	end)
-	g.after(HARV.fade, function() -- ③ 날리는 연기(캐릭터 앞): 사신이 사라지기 시작할 때 그 몸 둘레에서 앞쪽 위로
-		for i = 1, HARV.wisps do
-			local w, wx, wy = WISP[(i - 1) % 3 + 1], sx + (g.rnd() * 2 - 1) * HARV.wispBack, gy - HARV.wispLow - g.rnd() * (HARV.wispHigh - HARV.wispLow)
-			local vx, vy = dir * (HARV.drift[1] + g.rnd() * (HARV.drift[2] - HARV.drift[1])), -(HARV.climb[1] + g.rnd() * (HARV.climb[2] - HARV.climb[1]))
-			local wl = HARV.wispLife[1] + g.rnd() * (HARV.wispLife[2] - HARV.wispLife[1])
-			g.fx.add(wl, function(ctx, k)
-				blitF(ctx, g.art.rp_harvest5, w[if k < 0.25 then 1 elseif k < 0.6 then 2 else 3], wx + vx * k * wl, wy + vy * k * wl, flip, HARV.haze * (if k < 0.15 then k / 0.15 else 1 - (k - 0.15) / 0.85))
-			end, { delay = g.rnd() * HARV.late })
+		for k = 1, min(3, #hs) do
+			harvestFx(g, hs[k], false) -- 맞은 적의 넋이 빨려 든다(셋까지)
 		end
 	end)
 end

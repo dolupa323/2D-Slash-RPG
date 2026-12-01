@@ -223,14 +223,13 @@ do
 	expect(hv and hv.replaces == nil, "대수확은 그림자 흡혈의 칸을 빼앗지 않는다(3차로 모으고 4차로 벤다 — 둘 다 쓴다)")
 end
 
--- ⑧ 대수확의 그림(2026-11-03 사용자 "사신형태 이거아니야 원래 다른스킬들이랑 사신이펙트 다르잖아 그리고 4차 베어내는 이펙트 둥근거 쓰지마" ·
---  그 전 "사신이뒤에서 베는모션을하고 사라지고 베이는 모션이 나오면서 다다다다"): 화면의 그림을 끝까지 돌려 본다 — 사신 = 다른 스킬과 같은 사신 그림자(리퍼의 dslash를 칠흑 0x12161c로) ·
---  크게(두 배 넘게) · 둥근 큰 휘두름(9째 장)은 쓰지 않는다 · 연하게(0.75 아래) · 끝에 사라진다 · 베이는 자국은 캐릭터 앞에 여덟 번 0.045초씩 · 판정의 너비로 퍼진다 ·
---  자국은 손톱 할퀴기 하나(pixelfx로 만든 우리 것 — "손톱효과 만 남기고 다른 이상한 베어내는것처럼 넣은효과는 빼고") · 찍는 장이 모두 그림(fxart rp_harvest5) 안
+-- ⑧ 대수확의 그림(2026-12-01 밤 S567 — 사용자 "4차 사냥스킬 대수확좀 어떻게 바꾸자" → "중력장으로" → "중력장만쓸것"): 그림은 중력장 하나(rq_gravity — 사신 그림자 · 베이는 자국 · 연기 없음) ·
+--  리퍼의 자리에 · 열두 장을 1초에 16장 · 판정은 짓누르는 장(0.31초)에 한 번 · 그림의 폭이 판정의 폭(좌우 120)을 덮는다 · 그림판에 rq_gravity가 있다
 do
-	local FXART = req("ReplicatedStorage/shared/lune/data/fxart.generated")
-	local art = FXART.rp_harvest5
-	expect(art ~= nil, "대수확의 그림(rp_harvest5)이 있다")
+	local CH = req("ReplicatedStorage/shared/lune/data/chars.generated")
+	local gv = CH.chars.rq_gravity
+	expect(gv ~= nil and gv.clips.play and #gv.clips.play.frames == 12, "그림판에 중력장(rq_gravity) 열두 장이 있다")
+	expect(gv and gv.ox >= 110 and gv.fw - gv.ox >= 110, ("중력장의 폭이 판정의 폭을 덮는다(왼쪽 %s · 오른쪽 %s)"):format(gv and gv.ox, gv and (gv.fw - gv.ox)))
 	local kit = Kitset.of("reaper")
 	local ev
 	for _, s in kit.skills do
@@ -238,87 +237,39 @@ do
 			ev = s.segs[1].ev[1]
 		end
 	end
-	local adds, shots, blits, bad, cur, cutX, cutSrc, phase = {}, {}, 0, 0, nil, {}, {}, nil
-	local shade = { n = 0, maxF = -1, minScale = math.huge, maxA = 0, lastA = nil, color = true }
-	local ctx = {}
-	function ctx:blit(_img, sx, sy, w, h, x, _y, _ox, _oy, _flip, _scale, _alpha)
-		blits += 1
-		if sx < 0 or sy < 0 or sx + w > art.w or sy + h > art.h then
-			bad += 1
-		end
-		if cur and cur.kind == "cut" then
-			table.insert(cutX, x)
-			cur.first = cur.first or (sx .. ":" .. sy) -- 그 자국의 첫 장(자국의 가지를 센다)
-		end
-	end
-	local g
-	g = {
-		x = 200, y = 176, dir = 1, rnd = math.random, art = { rp_harvest5 = art }, s = {},
-		fx = { add = function(life, fn, o)
-			table.insert(adds, { life = life, fn = fn, kind = if phase == "hit" then "cut" else "smoke", delay = o and o.delay or 0 }) -- 치는 때(after 0.15)에 놓인 것 = 베이는 자국
-		end },
-		shot = function(o)
-			table.insert(shots, o)
-		end,
-		sprite = function(clip, f, _x, _y, _dir, o)
-			shade.n += 1
-			shade.maxF = math.max(shade.maxF, if clip == "dslash" then f else 99)
-			shade.minScale = math.min(shade.minScale, o.scale or 1)
-			shade.maxA, shade.lastA = math.max(shade.maxA, o.alpha), o.alpha
-			shade.color = shade.color and o.color == 0x12161c
-		end,
-		after = function(t, fn)
-			phase = if t < 0.2 then "hit" else "smoke"
-			fn()
-			phase = nil
-		end,
-		hit = function()
-			return {}
-		end,
+	local shots, sprites, plays, afters, adds = {}, 0, {}, {}, 0
+	local g = {
+		x = 200, y = 176, dir = 1, rnd = math.random, s = {},
+		fx = { add = function() adds += 1 end },
+		shot = function(o) table.insert(shots, o) end,
+		sprite = function() sprites += 1 end,
+		spriteOf = function(who, clip, f, x, y, dir) table.insert(plays, { who = who, clip = clip, f = f, x = x, y = y, dir = dir }) end,
+		after = function(t, fn) table.insert(afters, t); fn() end,
+		hit = function() return {} end,
 		shake = function() end,
 	}
 	local ok, err = pcall(function()
 		ev(g)
 		for _, o in shots do
 			for t = 0, o.life + 1e-6, o.life / 40 do
-				o.draw(ctx, { t = math.min(t, o.life), life = o.life, x = o.x, y = o.y })
-			end
-		end
-		for _, a in adds do
-			cur = a
-			for k = 0, 1.0001, 0.05 do
-				a.fn(ctx, math.min(k, 1))
+				o.draw({}, { t = math.min(t, o.life), life = o.life, x = o.x, y = o.y })
 			end
 		end
 	end)
 	expect(ok, "대수확의 그림이 오류 없이 돈다 " .. tostring(err))
-	local cuts, delays = 0, {}
-	for _, a in adds do
-		if a.kind == "cut" then
-			cuts += 1
-			table.insert(delays, a.delay)
-		end
+	local lo, hi, only = math.huge, -math.huge, true
+	for _, q in plays do
+		only = only and q.who == "rq_gravity" and q.clip == "play" and q.x == 200 and q.y == 176
+		lo, hi = math.min(lo, q.f), math.max(hi, q.f)
 	end
-	table.sort(delays)
-	local lo, hi, kinds = math.huge, -math.huge, 0
-	for _, x in cutX do
-		lo, hi = math.min(lo, x), math.max(hi, x)
-	end
-	for _, a in adds do
-		if a.kind == "cut" and a.first then
-			cutSrc[a.first] = true
-		end
-	end
-	for _ in cutSrc do
-		kinds += 1
-	end
-	expect(shade.n > 0 and shade.color and shade.maxF >= 3 and shade.maxF <= 6, "사신 = 다른 스킬과 같은 칠흑의 dslash · 벤 뒤 거둔다(마지막 장 " .. shade.maxF .. " — 둥근 9째 장은 안 쓴다)")
-	expect(shade.minScale >= 2, "사신 그림자가 크다(" .. shade.minScale .. "배)")
-	expect(shade.maxA > 0 and shade.maxA <= 0.75 and shade.lastA < 1e-6, "사신 그림자는 연하게(" .. shade.maxA .. ") · 끝에 사라진다(" .. tostring(shade.lastA) .. ")")
-	expect(blits > 0 and bad == 0, "찍는 장이 모두 그림 안에 있다(" .. blits .. "번 · 밖 " .. bad .. ")")
-	expect(cuts == 8 and math.abs(delays[8] - delays[1] - 7 * 0.045) < 1e-6, "베이는 자국이 0.045초씩 여덟 번(" .. cuts .. ")")
-	expect(kinds == 1, "베이는 자국은 손톱 할퀴기 하나(" .. kinds .. "가지)")
-	expect(lo <= 200 - 90 and hi >= 200 + 90, "베이는 자국이 판정의 너비로 퍼진다(" .. (lo - 200) .. " ~ " .. (hi - 200) .. ")")
+	expect(#plays > 0 and only, "그리는 것은 리퍼의 자리의 중력장 하나")
+	eq(lo, 0, "첫 장부터")
+	eq(hi, 11, "열두째 장까지")
+	eq(#shots, 1, "그림은 하나")
+	expect(math.abs(shots[1].life - 12 / 16) < 1e-6, "열두 장을 1초에 16장(0.75초)")
+	eq(sprites, 0, "사신 그림자는 없다(중력장만)")
+	eq(adds, 0, "베이는 자국 · 연기는 없다(중력장만)")
+	expect(#afters == 1 and math.abs(afters[1] - 0.31) < 1e-6, "판정은 짓누르는 장(0.31초)에 한 번")
 end
 
 -- ⑨ 끌려온 졸개를 잡으면 떨어지는 것이 발판 위에(2026-11-03 사용자 "3차스킬로 당겨서 처치했을 때 지형 안쪽으로 아이템이 떨어져서 못주워"): 진짜 사냥터 r4c1(조사 때 가장 많던 곳)에서
