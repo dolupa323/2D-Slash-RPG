@@ -145,7 +145,7 @@ function Hand:stand(m, at: number)
 	h.x, h.y, h.dir = m.x - at, m.y, 1
 end
 function Hand:send(id: string, seg: number)
-	handlers.Skill(self.p, id, seg, self.h.x, self.h.y, 1)
+	handlers.Skill(self.p, id, seg, self.h.x, self.h.y, self.h.dir or 1) -- (2026-12-01: 그 순간 캐릭터의 방향 — 전에는 늘 1이라 리븐 암살 연계의 마무리가 허공을 쳤다 · 시험 104와 같은 고침)
 end
 function Hand:instants(m, now: number)
 	local h, plan = self.h, self.plan
