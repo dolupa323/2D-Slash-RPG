@@ -144,6 +144,8 @@ local state = {
 	sprite = nil :: any,
 	me = nil :: any, -- 서버가 알려 준 내 상태
 	myId = nil :: any, -- 내 번호와 이름표에 적는 이름
+	sums = nil :: any, -- 내 소환수의 남은 초(리퍼 — 서버의 Sums { [스킬] = 초 } · sumsAt = 받은 때 — 버프 줄 · 2026-12-01 밤)
+	sumsAt = 0,
 	myName = "",
 	others = nil :: any, -- 같은 맵의 다른 사람들(othersView)
 	party = nil :: any, -- 서버가 알려 준 내 파티 { leader, members }
@@ -2444,6 +2446,17 @@ paintBuffs = function()
 			table.insert(list, { pic = Quick.skillPic(b.id), text = tostring(math.ceil(left)), hot = left < 5, tip = { kind = "sub", title = nameOf(b.id), tag = "", lines = { effectOf(b.id), leftText(left) } } })
 		end
 	end
+	-- 리퍼의 소환수(2026-12-01 밤 S570 — 사용자 "소환수 지속시간이 … 버프창에 보여야해 그래야 언제다시 소환해야하는지알지"): 나와 있는 소환수마다 그 스킬 그림 · 남은 초(1분이 넘어도 초 · 5초 아래면 노랑) ·
+	--  차례 = 1차 눈 → 2차 까마귀 → 3차 기사 → 4차 군주(sim/kit.luau Kit.SUMS) · 남은 초 = 서버가 알린 표(Sums — 부를 때 · 사라질 때 · 맵에 들어올 때)에서 지난 시간을 뺀 것
+	if state.who == "reaper" and state.sums then
+		local gone = state.now - (state.sumsAt or state.now)
+		for _, id in KitSim.SUMS do
+			local left = (state.sums[id] or 0) - gone
+			if left > 0 then
+				table.insert(list, { pic = Quick.skillPic(id), text = tostring(math.ceil(left)), hot = left < 5, --[[ (1분이 넘어도 초로 — 다시 부를 때를 정확히: 제가 정한 것) ]] tip = { kind = "sub", title = nameOf(id), tag = "", lines = { effectOf(id), leftText(left) } } })
+			end
+		end
+	end
 	-- 열기(살라맨더): 발밑의 막대(직업 묶음이 그린다)는 이름표에 가려 잘 보이지 않는다 — 버프 자리에 값을 같이 적는다(달아오르면 노랑)
 	if state.who == "salamander" and me.kit.heat > 0 then
 		table.insert(list, { pic = "skill_" .. k.core.id, text = tostring(me.kit.heat), hot = me.kit.hot, tip = { kind = "sub", title = nameOf(k.core.id), tag = "", lines = { Format.fill(BUFFTIP.heat, { n = me.kit.heat }), effectOf(k.core.id) } } })
@@ -3180,6 +3193,7 @@ local function listen()
 		local a = nil
 		if state.myId ~= nil and id == state.myId then
 			a = state.actor
+			state.sums, state.sumsAt = view, state.now -- 버프 줄에 남은 초(paintBuffs — 2026-12-01 밤 S570)
 		else
 			local o = state.others and state.others.list[id]
 			a = if o then state.cast:actor(id, o.class, false) else nil
