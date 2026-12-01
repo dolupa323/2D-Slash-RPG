@@ -360,6 +360,19 @@ function Cash.bought(c, key: string, now: number): number
 	return c.once[Cash.onceKey(key)] or 0
 end
 -- 계정에 한 번(per all)의 산 수를 적는 이름: 판(limit.round — 2판부터)이 바뀌면 새로 센다(그 전 판의 기록은 남는다 — 2026-12-01 밤 첫걸음 묶음 2판)
+-- 묶음의 구성(2026-12-01 밤 — 상품 자료의 contents): { { id = 보관함의 아이템, n } } · band = 주머니 · 상자의 레벨대(없으면 아이템 이름에 레벨대를 붙이지 않은 그대로 — 화면이 그림 · 이름을 고를 때)
+function Cash.contents(key: string, band: number?): { any }
+	local p = PRODUCT[key]
+	local out = {}
+	for _, e in (p and typeof(p.contents) == "table" and p.contents) or {} do
+		local id, n = e[1], e[2]
+		if id == "money" or id == "dust" then
+			id = "bm_" .. id .. "_" .. tostring(band or 1)
+		end
+		table.insert(out, { id = id, n = n })
+	end
+	return out
+end
 function Cash.onceKey(key: string): string
 	local p = PRODUCT[key]
 	local r = p and p.limit and p.limit.round
@@ -524,14 +537,10 @@ local function giveProduct(acct, key: string, now: number, baseChars: number?, l
 		openBox(c, key)
 	elseif key == "charx" then
 		c.slots = math.min(c.slots + 1, D.rules.charCap - (baseChars or 6))
-	elseif key == "starter" then -- 첫걸음 묶음 2판(2026-12-01 밤 — 공방 bm.js의 what · 따로 사면 540 루나어치)
-		addBox(c, "bm_bagx", 1)
-		addBox(c, "bm_storex", 1)
-		addBox(c, "bm_exp", 2)
-		addBox(c, "bm_drop", 1)
-		addBox(c, "bm_money_" .. band, 1)
-		addBox(c, "bm_dust_" .. band, 2)
-		addBox(c, "yunseul", 2)
+	elseif key == "starter" then -- 첫걸음 묶음 2판(2026-12-01 밤): 상품 자료의 contents 그대로(카드의 설명과 같은 것) · money · dust = 그 계정의 레벨대 주머니 · 상자
+		for _, e in Cash.contents(key, band) do
+			addBox(c, e.id, e.n)
+		end
 	elseif PET[key] then
 		c.pets[key] = true -- 펫: 산 계정에 바로(꺼내 둔 것이 없으면 바로 꺼낸다)
 		Cash.petAuto(c, key)

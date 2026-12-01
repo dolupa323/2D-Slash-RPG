@@ -788,12 +788,56 @@ function CashWindow.build(body: Frame, ctx, w: number, h: number, arg: any, grid
 		end
 	end
 	-- 펫 · 탈것 · 캐시 무기: 그림 · 이름 쪽을 누르면(PC는 올려 두기만 해도) 달빛 상점의 미리보기에 내 캐릭터와 같이(2026-10-21 — 메이플 캐시샵의 미리보기)
+	-- 묶음의 구성(2026-12-01 밤 사용자 "첫걸음 묶음 호버하면 뭐뭐주는지 보여야지"): 상품 자료의 contents가 있는 카드 · 줄에 마우스를 올리면(폰은 톡) 그 곁에 작은 판 —
+	--  「들어 있는 것」 + 줄마다 [그림] 이름 ×수(주머니 · 상자는 그 계정의 레벨대의 것 — 서버가 주는 것과 같다 · sim/cash.luau Cash.contents). 벗어나면 닫힌다
+	local contentsTip: Frame? = nil
+	local contentsBand = BM.bands[1]
+	local function hideContents()
+		if contentsTip then
+			contentsTip:Destroy()
+			contentsTip = nil
+		end
+	end
+	local function showContents(r)
+		hideContents()
+		local p = r.prodId and BY[r.prodId]
+		if not p or typeof(p.contents) ~= "table" or #p.contents == 0 then
+			return
+		end
+		local TW, ROW = 176, 20
+		local th = 24 + #p.contents * ROW + 4
+		local mx, my = w - TW - 14, 0 -- (마우스의 자리를 모르면 오른쪽 위)
+		pcall(function()
+			local mouse = game:GetService("UserInputService"):GetMouseLocation() - game:GetService("GuiService"):GetGuiInset()
+			local bp, sc = body.AbsolutePosition, math.max(0.01, Stage.uiScale)
+			mx, my = (mouse.X - bp.X) / sc, (mouse.Y - bp.Y) / sc
+		end)
+		local x = if mx + 14 + TW <= w then mx + 14 else math.max(0, mx - 14 - TW)
+		local y = math.clamp(my + 6, 0, math.max(0, h - th))
+		local tip = Ui.panel(body, math.floor(x), math.floor(y), TW, th)
+		tip.Name = "Contents"
+		tip.ZIndex = 40
+		Ui.text(tip, W.contentsHead or "", 8, 6, TW - 16, { color = C.gold, z = 41 })
+		for i, e in p.contents do
+			local id = e[1]
+			if id == "money" or id == "dust" then
+				id = "bm_" .. id .. "_" .. tostring(contentsBand)
+			end
+			local g = Items.goods(id)
+			local ry = 22 + (i - 1) * ROW
+			local ic = Ui.worldIcon(tip, g and g.icon or nil, 6, ry, 18)
+			ic.ZIndex = 41
+			Ui.text(tip, ((g and g.name) or id) .. " ×" .. tostring(e[2]), 30, ry + 3, TW - 36, { z = 41 })
+		end
+		contentsTip = tip
+	end
 	local function previewHit(r, holder: Frame)
 		local hit = Ui.hit(holder)
 		local function show()
 			if r.preview and ctx.cashPreview then
 				ctx.cashPreview(r.preview)
 			end
+			showContents(r)
 		end
 		hit.Activated:Connect(show)
 		hit.MouseEnter:Connect(function()
@@ -806,6 +850,7 @@ function CashWindow.build(body: Frame, ctx, w: number, h: number, arg: any, grid
 			if r.stroke then
 				r.stroke.Color = C.line
 			end
+			hideContents()
 		end)
 	end
 	for i = 1, MOST do
@@ -816,7 +861,7 @@ function CashWindow.build(body: Frame, ctx, w: number, h: number, arg: any, grid
 			local cw, ch = grid.cardW, grid.cardH
 			local f = Ui.group(list, ((i - 1) % grid.cols) * (cw + grid.gap), ((i - 1) // grid.cols) * (ch + grid.gap), cw, ch, "Card" .. i)
 			r = { frame = f, card = true }
-			local back = Ui.box(f, 0, 0, cw, ch, C.panel2)
+			local back = Ui.box(f, 1, 1, cw - 2, ch - 2, C.panel2) -- (한 점 안으로 — 테두리(UIStroke Border)는 판의 바깥에 그려져, 목록의 왼쪽 · 위 끝의 카드에서 잘렸다: 2026-12-01 밤 사용자 "달빛상점 ui 위랑 왼쪽에 테두리잘리냐")
 			back.Name = "Back"
 			local stroke = Instance.new("UIStroke")
 			stroke.Color = C.line
@@ -1135,6 +1180,8 @@ function CashWindow.build(body: Frame, ctx, w: number, h: number, arg: any, grid
 
 	function view.refresh()
 		local v = ctx.cash()
+		contentsBand = (v and v.band) or BM.bands[1]
+		hideContents()
 		local key = SHOP.tabs[tab][1]
 		for i, t in tabs do
 			t:setOn(i == tab)
@@ -1287,6 +1334,7 @@ function CashWindow.build(body: Frame, ctx, w: number, h: number, arg: any, grid
 			ru.frame.Visible = r ~= nil
 			ru.act = nil
 			ru.odds.frame.Visible = false -- (확률 보기 — 확률형 상품의 줄만 아래에서 켠다)
+			ru.prodId = if r and not r.box and not r.charge and typeof(r.id) == "string" then r.id else nil -- (묶음의 구성 — 위 showContents)
 			ru.preview = if r and typeof(r.id) == "string" and (string.sub(r.id, 1, 4) == "pet_" or string.sub(r.id, 1, 6) == "mount_" or string.sub(r.id, 1, 6) == "wskin_") then r.id else nil -- (캐시 무기 — 미리보기의 내 캐릭터가 그 무기를 든다 · 2026-11-10 사용자 "캐쉬무기들 미리보기가 되어야하고")
 			if r then
 				Ui.setPic(ru.icon, r.icon)

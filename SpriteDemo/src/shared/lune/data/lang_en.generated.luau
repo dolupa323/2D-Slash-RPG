@@ -7964,5 +7964,6 @@ return {
 		["리틀 리틀 무니"] = "Little Little Mooni",
 		["리틀 살라맨더"] = "Little Salamander",
 		["산 것은 「보관함」에 들어온다"] = "Purchases go to your Storage Box",
+		["들어 있는 것"] = "Contents",
 	},
 }

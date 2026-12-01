@@ -56,6 +56,7 @@ MOCK("Client/lune/ui/ui", {
 		return f
 	end,
 	slot = function() return { frame = frame("Slot"), setOn = function() end } end,
+	panel = function(_, x, y, w, h) local f = frame("Panel") f.x, f.y, f.w, f.h = x, y, w, h return f end, -- (묶음의 구성 판 — 2026-12-01 밤)
 	pic = function(_, name)
 		local f = frame("Pic")
 		f.pic = name
@@ -230,6 +231,20 @@ for i, t in BM.shop.tabs do
 	T[t[1]] = i
 end
 expect(tabs[1].on, "처음은 편의 탭")
+-- 묶음의 구성(2026-12-01 밤 사용자 "첫걸음 묶음 호버하면 뭐뭐주는지 보여야지"): 편의 탭의 첫 줄 = 첫걸음 묶음 — 누르면(마우스를 올려도 같은 일) 곁에 「들어 있는 것」과 아이템 ×수
+do
+	local starter = CashWindow.product("starter")
+	expect(starter and typeof(starter.contents) == "table" and #starter.contents >= 5, "첫걸음 묶음의 구성이 상품 자료에 있다")
+	expect(previews[1] and previews[1].click, "첫 줄의 미리보기 자리")
+	if previews[1] and previews[1].click then
+		previews[1].click()
+		expect(textOf(W.contentsHead) ~= nil, "누르면 「들어 있는 것」 판이 뜬다")
+		local bag = Items.goods("bm_bagx")
+		expect(textOf(bag.name .. " ×1") ~= nil, "줄마다 이름 ×수 — 가방 확장권 ×1")
+		local ys = Items.goods("yunseul")
+		expect(textOf(ys.name .. " ×2") ~= nil, "윤슬 조각 ×2")
+	end
+end
 expect(textOf(Format.fill(W.price, { n = "0" })) ~= nil and textOf(W.headHint) ~= nil, "지금 루나 = 금색 큰 숫자 「0 루나」 + 그 옆의 안내(2026-12-01 밤 — 그 전: 흐린 한 줄)")
 expect(textOf("3") ~= nil, "보관함 옆에 받을 것의 수(경험치 쿠폰 2 + 주머니 1)")
 -- 편의 탭: 첫 줄 = 첫걸음 묶음
