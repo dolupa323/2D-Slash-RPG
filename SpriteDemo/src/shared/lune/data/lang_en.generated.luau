@@ -7917,5 +7917,6 @@ return {
 		["오로라가 일렁이는 밤빛 말풍선(오로라 패스 #단계)"] = "A night bubble with a rippling aurora (Aurora Pass step #)",
 		["눈보라가 이는 얼음빛 숫자 · 크리티컬은 보랏빛 눈보라 · 여덟 갈래 눈꽃(오로라 패스 프리미엄 #단계)"] = "Icy blizzard numbers · violet criticals · an eight-point snowflake (Aurora Pass Premium step #)",
 		["별과 오로라가 걸린 두 겹 이름표(오로라 패스 프리미엄 #단계)"] = "A double-framed tag with a star and aurora (Aurora Pass Premium step #)",
+		["리퍼 둘레에 중력장이 열려 기운을 빨아들인다. 검은 핵이 짓눌려 터지며 리퍼 둘레의 적을 #마리까지 한 번에 벤다."] = "A gravity field opens around you and draws everything in; its black core is crushed and bursts, striking up to # foes around you at once.",
 	},
 }

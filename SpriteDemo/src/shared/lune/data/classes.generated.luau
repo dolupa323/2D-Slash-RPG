@@ -219,7 +219,7 @@ return {
 					job = 4,
 					lv = 100,
 					skills = {
-						{ id = "rp_harvest", name = "대수확", ["type"] = "mob", max = 30, text = "리퍼 등 뒤에 큰 사신 그림자가 나타나 크게 베고 사라진다. 리퍼 둘레의 적을 15마리까지 한 번에 베고, 둘레 곳곳에 손톱 자국이 연달아 터진다." },
+						{ id = "rp_harvest", name = "대수확", ["type"] = "mob", max = 30, text = "리퍼 둘레에 중력장이 열려 기운을 빨아들인다. 검은 핵이 짓눌려 터지며 리퍼 둘레의 적을 15마리까지 한 번에 벤다." },
 						{ id = "rp_behead", name = "참수", ["type"] = "boss", max = 30, text = "낫을 수직으로 세 번 내리긋는다.", replaces = "rp_judge" },
 						{ id = "rp_wisp4", name = "군주의 호령", ["type"] = "passive", max = 10, text = "망령 군주가 나와 있는 동안 다른 소환수의 공격이 빨라진다.", needs = "rp_wisp3" },
 						{ id = "rp_awaken", name = "군단 각성", ["type"] = "passive", max = 15, text = "소환수 넷이 모두 나와 있는 동안 최종 데미지 +.", needs = "rp_ghost2" },

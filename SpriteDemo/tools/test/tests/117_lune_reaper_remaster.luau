@@ -188,7 +188,7 @@ do
 	local room, h = arena({ rp_harvest = 30 })
 	h.job = 4
 	for i, mob in room.mobs do
-		mob.x = if i <= 16 then X + (if i % 2 == 0 then 1 else -1) * (6 + i * 6) else X + 400
+		mob.x = if i <= 16 then X + (if i % 2 == 0 then 1 else -1) * (6 + i * 9) else X + 400 -- (2026-12-01 밤 범위 170: 가장 먼 것이 150)
 	end
 	expect(#room.mobs >= 17, "졸개가 17마리 넘게 있다(시험의 바탕)")
 	expect(room.caster:begin(h, "rp_harvest", 1, nil), "대수확을 쓴다")
@@ -210,7 +210,16 @@ do
 	end
 	expect(front > 0 and back > 0, ("앞(%d) · 등 뒤(%d)의 적이 다 맞는다(리퍼 둘레)"):format(front, back))
 	eq(front + back, 15, "한 번에 15마리까지")
-	eq(far, 0, "양옆 120 밖은 맞지 않는다")
+	do
+		local farHit = 0
+		for i, mob in room.mobs do
+			if i <= 16 and (6 + i * 9) >= 130 and mob.hp < mob.maxHp then -- (놓은 자리로 — 맞은 뒤에는 리퍼 쪽으로 걸어온다)
+				farHit += 1
+			end
+		end
+		expect(farHit > 0, ("넓힌 범위: 130 넘게 떨어진 적도 맞는다(%d)"):format(farHit))
+	end
+	eq(far, 0, "양옆 170 밖은 맞지 않는다(2026-12-01 밤 120 → 170)")
 	local hv
 	local CLASSES = req("ReplicatedStorage/shared/lune/data/classes.generated")
 	for _, t in CLASSES.classes.reaper.tiers do
@@ -229,7 +238,7 @@ do
 	local CH = req("ReplicatedStorage/shared/lune/data/chars.generated")
 	local gv = CH.chars.rq_gravity
 	expect(gv ~= nil and gv.clips.play and #gv.clips.play.frames == 12, "그림판에 중력장(rq_gravity) 열두 장이 있다")
-	expect(gv and gv.ox >= 110 and gv.fw - gv.ox >= 110, ("중력장의 폭이 판정의 폭을 덮는다(왼쪽 %s · 오른쪽 %s)"):format(gv and gv.ox, gv and (gv.fw - gv.ox)))
+	expect(gv and gv.ox >= 160 and gv.fw - gv.ox >= 160, ("중력장의 폭이 판정의 폭을 덮는다(왼쪽 %s · 오른쪽 %s)"):format(gv and gv.ox, gv and (gv.fw - gv.ox)))
 	local kit = Kitset.of("reaper")
 	local ev
 	for _, s in kit.skills do
