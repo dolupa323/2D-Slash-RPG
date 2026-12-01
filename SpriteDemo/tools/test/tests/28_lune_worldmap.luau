@@ -19,7 +19,7 @@ pixelText.Register("small", KIT.font.small, {})
 -- ---- 1) 자료의 꼴 ----
 eq(#D.order, 9, "지역 일곱(2026-11-14 백석 도성 · 2026-11-21 태엽 고원 — 둘 다 닫힌 지역)과 은달 항구 · 물마루 바다")
 eq(table.concat(D.order, " "), "r1 city r2 r3 r4 sea r5 r6 r7", "탭의 차례: 초승 고개 → 은달 항구 → 수정 숲 → 땅속 화롯골 → 만월성 → 물마루 바다 → 윤슬 호수 → 백석 도성 → 태엽 고원")
-expect(D.regions.r7 and D.regions.r7.closed == true, "태엽 고원은 닫힌 지역 — 화면이 탭을 감춘다(world.js CLOSED_REGIONS · 2026-11-21)")
+expect(D.regions.r7 and D.regions.r7.closed == nil, "태엽 고원은 열린 지역(2026-11-21에 닫아 두었다가 2026-12-01 밤 S573에 열었다 — world.js CLOSED_REGIONS)")
 expect(D.regions.r6 and D.regions.r6.closed == nil, "백석 도성은 열린 지역(2026-11-14에 닫아 두었다가 2026-11-27에 열었다 — world.js CLOSED_REGIONS)")
 for _, rid in D.order do
 	local region = D.regions[rid]
@@ -890,7 +890,12 @@ do
 		eq(sideName(), WM.node(res[1].region, res[1].node).name, "찾기: 줄을 누르면 그 장소")
 		expect(view.find("   ") == nil, "찾기: 빈 글이면 줄이 없다")
 		expect(#WM.search("zzzz없는이름") == 0, "찾기: 없는 이름이면 빈 표")
-		hits["tab:" .. WM.region("r1").name]()
+		if hits["tab:" .. WM.region("r1").name] then
+			hits["tab:" .. WM.region("r1").name]()
+		else -- (탭이 다 들어가지 않으면 「세계」와 지금 보는 지역의 탭만 — 2026-12-01 밤 7지역을 열어 지역이 아홉: 한국어도 「세계」에서 지역을 누른다)
+			hits["tab:세계"]()
+			hits["Hit_r1"]()
+		end
 		hits["HitName_r1bh"]()
 		eq(sideName(), "옛 은신처", "지역의 탭으로 돌아와 다시 고른다")
 		-- 그림 위의 이름표(WM.worldPlates): 그림 밖으로 나가지 않고 · 같은 높이의 것끼리 겹치지 않는다(영문의 긴 이름 — 화롯골 110점 · 만월성 100점이 88점 떨어져 있다)

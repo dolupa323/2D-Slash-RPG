@@ -26,8 +26,11 @@ for rid, r in D.regions do
 		closedN += 1
 	end
 end
-expect(closedN >= 1 and closed.r7 == true, "닫힌 지역이 있다(7지역 태엽 고원)")
 expect(closed.r6 == nil, "6지역 백석 도성은 열렸다(2026-11-27)")
+expect(closed.r7 == nil, "7지역 태엽 고원은 열렸다(2026-12-01 밤 S573 사용자 \"시계태엽맵도 공개될거야\")")
+eq(closedN, 0, "지금 닫힌 지역이 없다")
+-- 아래는 닫힌 지역이 있을 때만 본다(다음 지역을 닫힌 채 더하면 world.js CLOSED_REGIONS → 지도 자료의 closed — 그때 아래의 「태엽 고원」 수를 그 지역의 것으로 바꾼다)
+if closedN > 0 then
 
 local shut, shutN, openN = {} :: { [string]: boolean }, 0, 0
 for key, sc in SCENES.scenes do
@@ -353,4 +356,5 @@ do
 	end
 	expect(tab, "지도의 탭에 백석 도성이 있다")
 	expect(not Place.hidden("r6t") and not Place.hidden("r6a5#c2"), "백석 도성의 맵은 파티의 자리로 알린다")
+end
 end

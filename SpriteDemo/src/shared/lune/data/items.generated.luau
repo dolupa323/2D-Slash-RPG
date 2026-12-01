@@ -397,7 +397,7 @@ return {
 		{ id = "charm", npc = "merchant", name = "달빛 부적", from = 10, price = false, perLv = 300, max = 10, item = false, goods = "charm" },
 	},
 	OPEN = { bag = 2, store = 1, forge = 8 },
-	NPCDO = { guildclerk = "guild", firesmith = "coinshop", moonforge = "coinshop", merchant = "shop", smith = "smith", keeper = "store", board = "daily", auctioneer = "auction", clerk = "daily", warden = "rift", citysmith = "smith", citykeeper = "store", capsmith = "smith", capkeeper = "store", capboard = "daily", tower = "daily", lakeboard = "daily" },
+	NPCDO = { guildclerk = "guild", firesmith = "coinshop", moonforge = "coinshop", merchant = "shop", smith = "smith", keeper = "store", board = "daily", auctioneer = "auction", clerk = "daily", warden = "rift", citysmith = "smith", citykeeper = "store", capsmith = "smith", capkeeper = "store", capboard = "daily", clockboard = "daily", tower = "daily", lakeboard = "daily" },
 	MARKET = {
 		fee = 5,
 		deposit = 100,

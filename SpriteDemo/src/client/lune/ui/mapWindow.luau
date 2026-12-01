@@ -29,6 +29,7 @@ local C = Ui.COLOR
 local MapWindow = { wide = true }
 MapWindow.ART_W, MapWindow.ART_H = WM.ART_W, WM.ART_H -- 그림의 크기(화면 틀의 점 — 그림의 한 점이 화면 틀의 한 점)
 MapWindow.FIND_W, MapWindow.TAB_GAP = 96, 12 -- 찾기 칸의 폭 · 탭 사이
+MapWindow.TAB_GAP_TIGHT = 6 -- 탭이 다 들어가지 않을 때 먼저 좁혀 보는 탭 사이(2026-12-01 밤 — 지역 아홉)
 MapWindow.NAVI_ON, MapWindow.NAVI_OFF, MapWindow.NAVI_W = "길찾기", "길찾기 끄기", 66 -- 오른쪽 글 칸의 길찾기 단추(2026-11-19)
 MapWindow.SIDE_W, MapWindow.GAP = WM.SIDE_W, 12 -- 오른쪽 글 칸의 폭 · 그림과의 사이
 MapWindow.TAB_H = 22 -- 탭 줄(그림이 있는 지역이 둘 넘을 때만)
@@ -147,15 +148,21 @@ function MapWindow.build(body: Frame, ctx, w: number, _h: number)
 	end
 	-- 탭 줄(2026-11-19): 「세계」 + 지역마다 하나. 찾기 칸(오른쪽 FIND_W) 앞까지 다 들어가지 않으면(영문 — 이름이 길어 여덟 탭이 700점쯤) 「세계」와 지금 보는 지역 하나만 보인다
 	--  (compact — 다른 지역은 「세계」에서 누른다 · 지금 보는 지역의 탭은 view.draw가 갈아 끼운다). 그 전에는 지역이 여섯이고 찾기 칸이 없어 영문도 들어갔다
-	local tabNeed = worldTab.width + MapWindow.TAB_GAP
-	for _, id in regions do
-		tabNeed += Ui.measure(WM.region(id).name) + MapWindow.TAB_GAP
+	--  (2026-12-01 밤 S573 — 7지역을 열어 지역이 아홉: 한국어 탭 줄이 532점 > 478점이 되었다 → 다 들어가지 않으면 먼저 탭 사이를 12 → TAB_GAP_TIGHT(6)로 좁혀 보고, 그래도 넘으면 compact · 제가 정한 것)
+	local function needAt(gap: number): number
+		local n = worldTab.width + gap
+		for _, id in regions do
+			n += Ui.measure(WM.region(id).name) + gap
+		end
+		return n
 	end
-	local compact = tabNeed > w - MapWindow.FIND_W - MapWindow.TAB_GAP
+	local room = w - MapWindow.FIND_W - MapWindow.TAB_GAP
+	local gap = if needAt(MapWindow.TAB_GAP) <= room then MapWindow.TAB_GAP else MapWindow.TAB_GAP_TIGHT
+	local compact = needAt(gap) > room
 	local curTab = nil -- compact: 지금 보는 지역의 탭
 	MapWindow.tabsEnd = worldTab.width + MapWindow.TAB_GAP
 	if not compact then
-		local tx = worldTab.width + 12
+		local tx = worldTab.width + gap
 		for i, id in regions do
 			tabs[i] = Ui.tab(body, WM.region(id).name, tx, 0, function()
 				if rid ~= id or worldOn then
@@ -166,7 +173,7 @@ function MapWindow.build(body: Frame, ctx, w: number, _h: number)
 				end
 			end)
 			tabs[i].region = id
-			tx += tabs[i].width + 12
+			tx += tabs[i].width + gap
 		end
 		MapWindow.tabsEnd = tx -- (시험이 본다: 탭 줄이 찾기 칸과 겹치지 않는다)
 	end

@@ -126,6 +126,8 @@ do
 			needs += 1
 		elseif string.sub(q.scene or "", 1, 2) == "r6" then -- (2026-11-27 6지역을 열었다: 백석 도성은 가람의 배(5편 마지막 메인 「해가 지지 않는 도성」을 끝내야 — 공방 city.js r5t_r6t need)로만 간다)
 			eq(q.need, "r5m15", "기도 탑의 풀: 백석 도성의 사냥터는 「해가 지지 않는 도성」을 끝내야 — " .. q.mob)
+		elseif string.sub(q.scene or "", 1, 2) == "r7" then -- (2026-12-01 밤 S573 7지역을 열었다: 태엽 고원은 해솔의 비행선(6편 마지막 메인 「궁의 외벽」을 끝내야 — 공방 city.js r6st_r7t의 need))
+			eq(q.need, "r6m10", "기도 탑의 풀: 태엽 고원의 사냥터는 「궁의 외벽」을 끝내야 — " .. q.mob)
 		else
 			eq(q.need, nil, "기도 탑의 풀: 걸어서 · 배로 가는 사냥터에는 조건이 없다 — " .. q.mob)
 		end

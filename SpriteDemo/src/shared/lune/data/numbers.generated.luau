@@ -4,8 +4,8 @@
 return {
 	MAX_LEVEL = 150,
 	LEVEL_CAP = 200,
-	XP_TOP = { first = 155000000, ratio = 1.136 },
-	XP_GAP_TOP = 170,
+	XP_TOP = { first = 155000000, ratio = 1.149 },
+	XP_GAP_TOP = 180,
 	XP_EASE = 0.8,
 	XP_CUT = {
 		{ below = 120, k = 0.75 },

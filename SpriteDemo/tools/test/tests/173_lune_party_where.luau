@@ -234,7 +234,7 @@ end
 do
 	local Place2 = req("ReplicatedStorage/shared/lune/ui/partyPlace")
 	local CITY2 = req("ReplicatedStorage/shared/lune/data/city.generated")
-	expect(Place2.hidden("r7t") and Place2.hidden("r7t#c2"), "닫힌 지역(r7)의 맵은 알리지 않는 자리")
+	expect(not Place2.hidden("r7t") and not Place2.hidden("r7t#c2"), "7지역 태엽 고원을 열었다(2026-12-01 밤 S573): 그 맵도 알린다 — 닫힌 지역이 다시 생기면 world.js CLOSED_REGIONS가 숨긴다")
 	expect(not Place2.hidden(TOWN) and not Place2.hidden("r5t") and not Place2.hidden("r5c1") and not Place2.hidden("r6t"), "열린 지역의 맵은 알린다(물별 마을 · 용의 무덤 · 백석 대광장)")
 	local devN = 0
 	for _, wb in CITY2.weekly.bosses do
@@ -250,7 +250,7 @@ do
 	local ADMIN = 10311679477
 	local pz, z = join(ADMIN, "운영자", "axion", TOWN)
 	World.jump(pb, "r7t") -- (검사만: 그 맵에 세워 본다 — 게임에서는 관리자만 간다)
-	expect(SCENES.base(b.scene) == "r7t", "사냥꾼을 닫힌 지역의 맵에 세웠다")
+	expect(SCENES.base(b.scene) == "r7t", "사냥꾼을 7지역의 맵에 세웠다")
 	table.clear(sent)
 	handlers.Party(pa, "who")
 	handlers.Party(pz, "who")
@@ -265,7 +265,7 @@ do
 			forZ = o
 		end
 	end
-	expect(forA ~= nil and forA.scene == false, "여느 사람에게: 닫힌 지역에 있는 사람의 자리는 가지 않는다")
+	expect(forA ~= nil and typeof(forA.scene) == "string" and SCENES.base(forA.scene) == "r7t", "여느 사람에게도: 열린 7지역에 있는 사람의 자리가 간다(2026-12-01 밤 — 그 전: 닫힌 지역이라 false)")
 	expect(forZ ~= nil and typeof(forZ.scene) == "string" and SCENES.base(forZ.scene) == "r7t", "관리자에게: 그대로 간다")
 	eq(Place2.name(false), "", "자리를 모르면 빈 글")
 	eq(Place2.naviKey(false, TOWN, nil), nil, "자리를 모르면 길찾기 단추가 없다")
@@ -279,7 +279,7 @@ do
 	if info then
 		for _, m in info[1].members do
 			if m.id == 17302 then
-				expect(m.scene == false, "파티의 모습: 닫힌 지역에 있는 파티원의 자리는 가지 않는다")
+				expect(typeof(m.scene) == "string", "파티의 모습: 열린 7지역에 있는 파티원의 자리가 간다(2026-12-01 밤)")
 			end
 		end
 	end
