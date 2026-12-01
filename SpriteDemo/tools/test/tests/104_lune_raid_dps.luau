@@ -207,8 +207,8 @@ local function kitOf(h)
 	local plan = { buffs = {}, places = {}, firsts = {}, attacks = {}, filler = nil, toggle = nil }
 	local bestJob = -1
 	for id, lv in h.skills do
-		if lv < 1 then
-			continue
+		if lv < 1 or (RAID_SKIP and RAID_SKIP[id]) then
+			continue -- (LUNE_RAID_SKIP — the default hand never uses these either: compare a cycle without a skill, 2026-12-01)
 		end
 		local k = kindOf(h, id)
 		if k == "toggle" then
@@ -530,7 +530,10 @@ function Hand:stand(m, at: number)
 	h.x, h.y, h.dir = m.x - at, m.y, 1
 end
 function Hand:send(id: string, seg: number)
-	handlers.Skill(self.p, id, seg, self.h.x, self.h.y, 1)
+	-- the facing the screen would send: the hero's own facing at that moment (stand() turns it to the boss before a skill starts; a later segment keeps what the skill itself
+	--  turned it to). 2026-12-01: this sent a constant 1, so after riven's rv_kill blinked behind the boss the finisher segment was aimed away and always missed
+	--  (the real client sends state.dir - client/lune/boot.luau). LUNE_RAID_DIR1=1 = the old constant, to compare
+	handlers.Skill(self.p, id, seg, self.h.x, self.h.y, if RAID_DIR1 then 1 else (self.h.dir or 1))
 end
 function Hand:count(id: string)
 	self.uses[id] = (self.uses[id] or 0) + 1
@@ -666,6 +669,9 @@ function Hand:pick(now: number): string?
 		if not full and h.kit.chainLast == self.plan.filler then
 			return self.plan.partner
 		end
+	end
+	if RAID_MOONQ and h.class == "mooni" and (h.skills[RAID_MOONQ] or 0) >= 1 and (h.kit.phase or 0) < COMBAT.kit.mooni.core.need - 1 then
+		return RAID_MOONQ -- (LUNE_RAID_MOONQ - 2026-12-01: fill the moon with a quick skill, spend the full moon (the every-third bonus) on the boss skill only)
 	end
 	return self.plan.filler
 end
