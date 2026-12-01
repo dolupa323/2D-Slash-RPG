@@ -310,3 +310,49 @@ do
 	run(room, heroes, 0.2, nil, keep)
 	expect(m.state == "open" and m.seal.pulse == nil and Hero.canHeal(a) and Hero.canHeal(c), "마지막 한 수(심장이 열림)에서 맥박을 거둔다")
 end
+
+-- ---- ⑦ 몸에 붙어 치는 사람(2026-12-02 사용자 "가운데 딱붙어서 때리는데 클리어나오면안되지") ----
+--  그 전: 달빛 숨은 몸에서 30 · 뼈 날개는 20점부터라 몸에 붙으면 아무 패턴도 맞지 않았다 → 둘 다 0부터 + 「수정 가시」(몸 둘레 좌우 110 · 뛰어도 맞는다)
+do
+	local P = {}
+	for _, q in def.story.patterns do
+		P[q.id] = q
+	end
+	expect(P.spike ~= nil and P.spike.zone.from < 0 and P.spike.zone.to > 0 and P.spike.zone.up >= 999, "수정 가시: 몸 양쪽 · 뛰어도 맞는다")
+	expect(P.breath.zone.from <= 0 and P.wing.zone.from <= 0, "달빛 숨 · 뼈 날개가 몸에 붙은 사람도 친다")
+	local room, heroes, m = open(6, { 400, 460, 700 })
+	local list = {}
+	for _, p in heroes do
+		table.insert(list, p)
+	end
+	table.sort(list, function(x, y)
+		return x.id < y.id
+	end)
+	local function hitBy(p, who)
+		for _, h in heroes do
+			h.invuln, h.hp, h.alive = 0, h.maxHp, true
+		end
+		local ev = {}
+		room:bossStrike(m, p, heroes, ev)
+		local got = {}
+		for _, e in ev do
+			if e.hero then
+				got[e.hero] = true
+			end
+		end
+		return got
+	end
+	m.dir = 1
+	list[1].x, list[2].x, list[3].x = m.x - 20, m.x + 20, m.x + 300
+	list[1].y, list[2].y, list[3].y = FLOOR - 40, FLOOR, FLOOR -- 왼쪽 사람은 뛰어 있다
+	local got = hitBy(P.spike)
+	expect(got[list[1].id] and got[list[2].id], "수정 가시: 몸 양쪽에 붙은 사람(뛰어 있어도)을 친다")
+	expect(not got[list[3].id], "수정 가시: 멀리 물러난 사람은 맞지 않는다")
+	list[1].y = FLOOR
+	list[2].x = m.x + 5
+	got = hitBy(P.breath)
+	expect(got[list[2].id], "달빛 숨: 앞쪽으로 몸에 붙은 사람도 맞는다")
+	expect(not got[list[1].id], "달빛 숨: 등 뒤는 그대로 피할 자리")
+	got = hitBy(P.wing)
+	expect(got[list[2].id], "뼈 날개: 앞쪽으로 몸에 붙은 사람도 맞는다")
+end
