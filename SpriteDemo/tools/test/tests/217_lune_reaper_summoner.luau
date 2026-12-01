@@ -290,3 +290,18 @@ do
 	end
 	expect(Seq.SIZE.skill >= 4, "한 시퀀스에 넷이 다 들어간다")
 end
+
+-- ⑪ 소환수의 그림(2026-12-01 사용자 "소환수들 투명도 살짝 높여서 플레이하는데 안거슬리게만들고 기사 공격스프라이트 시트 똑바로 만들던가"):
+--   치는 동작의 장 수(설계 atkN — 없으면 4) = 그 그림의 atk 띠의 장 수(다르면 화면이 없는 장을 그린다) · 서 있기 6장 · 비치는 정도 0.7 · 망령 기사의 치기 = 온몸을 새로 그린 6장
+do
+	local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
+	for _, id in SUMS do
+		local d = COMBAT.placed[id]
+		local ch = CHARS.chars[d.look]
+		expect(ch ~= nil and ch.clips.idle ~= nil and ch.clips.atk ~= nil, id .. ": 그림에 서 있기 · 치기 띠가 있다")
+		eq(#ch.clips.atk.frames, d.atkN or 4, id .. ": 치는 동작의 장 수 = 그림의 장 수")
+		eq(#ch.clips.idle.frames, 6, id .. ": 서 있기 6장")
+		eq(d.alpha, 0.7, id .. ": 비치는 정도 0.7")
+	end
+	eq(COMBAT.placed.rp_ghost.atkN, 6, "망령 기사의 치기 = 6장(0.5초)")
+end

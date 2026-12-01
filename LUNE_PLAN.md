@@ -1777,6 +1777,22 @@
                       DPS(허수아비 기준): 2,407,152(리마스터 전 2,411,578의 -0.18% — 보스 하나라 판정의 넓이는 영향 없음). 여럿을 치는 사냥에서는 그림이 커진 만큼 더 맞는다(재지 않았다).
                       시험 217(89개 — 그림 안의 두 적이 함께 맞는다 · 그림 밖은 맞지 않는다 · 시퀀스). 보지 못한 것: 게임 화면.
                       키트 = reaper_before_1130\reaper_summoner_v9.js.txt (그 전 = reaper_summoner_v8b.js.txt · combat.js_before_fxbox.txt). 보기 C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\REAPER_SUMMON_FX3_1201.png
+                  · **소환수가 비치게 · 망령 기사의 치기를 온몸으로 새로 그림(2026-12-01)** — 사용자 "소환수들 투명도 살짝 높여서 플레이하는데 안거슬리게만들고 기사 공격스프라이트 시트 똑바로 만들던가
+                      아니면 그런 모션이 필요없는 디자인으로 다시뽑아".
+                      비치는 정도: 소환수 넷의 그림 0.95 → 0.7(설계 PLACED의 alpha — 제가 정한 것 · 공격 이펙트는 그대로). 공방 키트 SUMMON.alpha · 게임 키트 S.alpha.
+                      기사의 치기 — 그 전: 서 있는 그림에서 대검의 분홍 날 한 줄만 돌린 4장(검은 날은 몸에 남아 꺾인 분홍 막대기처럼 보였다 · anim_f_knight.py).
+                        이제(제가 고른 길 = 「시트를 똑바로」 — 승인된 생김새를 그대로 두려고): 탈것의 질주와 같은 길 — 서 있는 그림을 10화소 격자로 네 칸에 놓은 안내 그림(katk_guide.png)을 Codex가 고쳐
+                        네 장을 한 그림에 온몸으로 새로 그렸다(katk_codex.png · 처음 것 katk_codex_1.png): 들어 올리기(날이 뒤 위 45도) · 앞으로 베기(날이 앞으로 수평) · 내리긋기 끝(앞 아래 45도) · 올려 베기(앞 위 45도).
+                        → katk.py cut: 그림마다 격자의 줄을 색 경계에 맞춰(Codex의 한 점은 약 9화소 · 고르지 않다 — 주민 그림 npc_grid.py와 같은 길) 점으로 · 색은 서 있는 그림의 색 19가지로
+                        → katk_build.py: 눈을 서 있는 그림의 눈(3x3) 그대로 · 막힌 한두 점 구멍을 메움(5 ~ 7점) · 눈의 자리로 맞춤(장마다 (-2, 0) · (1, 2) · (3, 3) · (0, 1)점 — 젖히고 내지르는 만큼 · 제가 정한 것)
+                        → 띠 rs_knight_idle.png(서 있기 6장 그대로) · rs_knight_atk.png(6칸 = 1 · 2 · 3 · 3 · 4 · 4장 · 1초에 12장 = 0.5초 — 십자 베기 이펙트 0.57초와 같은 길이) · 칸 48x51 → 73x51 · 기준점 (34, 27).
+                        그 전 띠 = rs_knight_idle_v1.png · rs_knight_atk_v1.png. 설계 PLACED.rp_ghost.atkN = 6(없으면 4) — 두 키트가 치는 동작의 길이를 장 수에서 셈한다(sumSw). 서 있기 · 다른 소환수 셋은 그대로.
+                      판: chars_24 · chars_mask_24를 다시 올림. 시험 217(106개 — ⑪ 치는 동작의 장 수 = 그림의 장 수 · 서 있기 6장 · 비치는 정도 0.7) · 147 · 21 · 20 · 12 · 10 통과 · 규칙 검사 통과. 피해의 수는 손대지 않았다(DPS 그대로).
+                      Studio: Rojo 플러그인이 오늘의 고침을 받지 않고 있었다(kits.reaper · combat · chars · assets.generated 넷이 옛 판) → studio_patch.py로 넷을 디스크와 같게 맞춤(길이 · 지문 확인). 사용자가 Rojo를 한 번 끊었다 다시 이어야 뒤의 고침이 들어온다.
+                      공방 시험 탭: ?lunedemo=summons&lunesum=rp_ghost = 그 소환수 하나만(새로 넣음). 확인: 6배 판에서 네 장을 서 있는 그림과 나란히 봄 · 시험 탭 캡처(2배 · 4배)에서 화면 오류 0 · 치는 중의 기사가 다른 자세로 그려지는 것을 봄
+                        (캡처 사이가 80ms라 여섯 칸을 하나하나 보지는 못했다). 보지 못한 것: 게임 화면.
+                      보기 C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\REAPER_KNIGHT_ATK_1201.png · 움직이는 그림 C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\REAPER_KNIGHT_ATK_LOOP_1201.png
+                      키트 = reaper_before_1130\reaper_summoner_v9b.js.txt(고치기 전) · combat.js_before_alpha.txt.
                   · 원본: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\reaper_before_1130\ (reaper.js.txt · build_lune_pfx.py.txt · pfxchars.json.txt)
           ● S555 **살라맨더 리마스터(S552 + S554)를 게임에 — 2026-11-30 · 1단계(모습 + 기술 꼴) · 2단계(연환 · 잇기 · 용권) 끝 · 커밋 · 퍼블리시해야 적용된다 · Play 안 함** — 사용자 "이제 게임에옮기자"
                   · 2단계 — 연환(사용자 "서로다른스킬로 쌓아서 터지는 콤보형"): 서버 sim/kit.luau — Kit.gainHeat(그 판 · 그 기술 · 용권인가): 「직전에 센 기술(h.kit.chainLast)과 다른」 연환 기술(core.chain.ids 열)을

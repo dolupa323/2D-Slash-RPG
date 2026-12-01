@@ -463,7 +463,10 @@ local SUM = {}
 for _, id in SUM_IDS do
 	SUM[id] = COMBAT.placed[id]
 end
-local SUM_SW = 0.34 -- 치는 동작(atk 4장 · 1초에 12장)
+-- 치는 동작의 길이(1초에 12장 · 장 수 = 설계 PLACED의 atkN — 없으면 4장 0.34초 · 망령 기사는 6장 0.5초: 2026-12-01 사용자 "기사 공격스프라이트 시트 똑바로 만들던가" → 온몸을 새로 그린 장)
+local function sumSw(S): number
+	return (S.atkN or 4) / 12 + 0.007
+end
 -- 패시브의 그 값 x 배운 세기(화면의 어림 — 진짜는 서버 sim/kit.luau · 레벨 1에서 0.7 · 마스터에서 1)
 local function passK(g, id: string, key: string): number
 	local def, lv = COMBAT.passive[id], g.sk(id)
@@ -577,12 +580,12 @@ function summonGhost(g, id: string, left: number?)
 		if not g.spriteOf then
 			return
 		end
-		local k = min(1, p.t * 3, (p.life - p.t) * 3)
+		local k = min(1, p.t * 3, (p.life - p.t) * 3) -- (비치는 정도 S.alpha = 설계 PLACED의 것 — 2026-12-01 사용자 "소환수들 투명도 살짝 높여서 플레이하는데 안거슬리게": 0.95 → 0.7)
 		local bob = if p.sw > 0 then 0 else R(sin(g.clock * 2.4 + p.ph) * 1.5) -- (둥실 떠 있다)
 		if p.sw > 0 then
-			g.spriteOf(S.look, "atk", min(3, floor((SUM_SW - p.sw) * 12)), R(p.x), R(p.y) - S.hy, p.face, { scale = S.scale, alpha = 0.95 * k })
+			g.spriteOf(S.look, "atk", min((S.atkN or 4) - 1, floor((sumSw(S) - p.sw) * 12)), R(p.x), R(p.y) - S.hy, p.face, { scale = S.scale, alpha = (S.alpha or 0.95) * k })
 		else
-			g.spriteOf(S.look, "idle", floor(p.t * 8) % 6, R(p.x), R(p.y) - S.hy + bob, p.face, { scale = S.scale, alpha = 0.95 * k })
+			g.spriteOf(S.look, "idle", floor(p.t * 8) % 6, R(p.x), R(p.y) - S.hy + bob, p.face, { scale = S.scale, alpha = (S.alpha or 0.95) * k })
 		end
 	end }))
 end
@@ -620,7 +623,7 @@ local function sumStrike(g, m, o)
 	end
 	p.x += (o.sx - p.x) * 0.6 -- (서버의 자리 쪽으로 — 화면의 소환수가 조금 어긋나 있어도 그 적에게 붙는다)
 	p.y += (o.sy + 12 - p.y) * 0.6
-	p.tg, p.sw = m, SUM_SW
+	p.tg, p.sw = m, sumSw(S)
 	p.face = o.face or (if m.x >= p.x then 1 else -1)
 	local face = p.face
 	if S.atk == "shot" then -- 눈빛 탄: 눈에서 그 적에게 날아가(초당 320점) 닿을 때 숫자
