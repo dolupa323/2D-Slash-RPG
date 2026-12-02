@@ -363,3 +363,25 @@ do
 	expect(bad.ok == false and bad.boss == nil, "a failed read is said, not shown as 'no records'")
 	readFails = false
 end
+
+-- ---- (5) summons are booked under their own skill (2026-12-02 user "소환수 딜비중도 낮은거같고" - before this, every summon hit was "etc" = 「그 밖」 in the admin tab) ----
+do
+	local rp, rs = join("reaper", 150)
+	local room, m = enter(rp, rs, "normal", true)
+	local SUMS = { "rp_form", "rp_wisp2", "rp_ghost", "rp_ghost2" }
+	for _, id in SUMS do
+		cast(rp, rs, m, id)
+		run(0.2)
+	end
+	run(8)
+	local st = room.weekly.stats[tostring(rs.hero.id)]
+	local got = 0
+	for _, id in SUMS do
+		if st and st.sk and (st.sk[id] or 0) > 0 then
+			got += 1
+		end
+	end
+	expect(got >= 3, ("summon damage on the boss is under the summon's skill id (%d of 4 summons hit in 8 s): %s"):format(got, tostring(st and st.sk and st.sk.etc)))
+	expect(st == nil or (st.sk.etc or 0) == 0, "no summon damage left in 「그 밖」")
+	expect(room.noteSkill == nil, "the room's skill note is cleared after the summon hits")
+end

@@ -2266,11 +2266,14 @@ function Room:stepPlaced(heroes, dt: number, events)
 				local base = power * def.mul * def.every * p.pow * fit * Kit.sumDmg(hero)
 				local focus = if Kit.firing(hero) then Kit.focus(hero) else 1
 				local sx, sy = p.x, p.y - 12
+				local noteWas = self.noteSkill -- 보스 기록의 스킬 몫 = 그 소환수의 스킬(2026-12-02 사용자 "소환수 딜비중도 낮은거같고" → 점검: 그 전에는 「그 밖」(etc)으로 셌다 — sim/weekly.luau Weekly.note)
+				self.noteSkill = p.skill
 				for _, mob in targets do
 					result = result or { hits = {}, kills = {} }
 					local roll = 1 + self.rng:NextNumber(-RULES.spread, RULES.spread) / 100
 					self:proc(hero, mob, base * roll * (if mob == hero.kit.mark then focus else 1), "summon", sx, sy, self.matesOf and self.matesOf(hero), result, { sum = p.skill, face = face, main = if mob == m then true else nil })
 				end
+				self.noteSkill = noteWas
 			end
 		end
 		local roamAt = if def.kind == "roam" and not def.atk and self.time >= p.next then self:nearestMob(p.x, p.y, def.range, nil) else nil
@@ -2278,11 +2281,14 @@ function Room:stepPlaced(heroes, dt: number, events)
 			local gap = def.tick or def.every
 			p.next = if def.kind == "roam" then self.time + gap else p.next + gap -- (떠도는 것은 닿는 적이 있을 때만 친다 — 닿자마자 치고 그때부터 다시 센다)
 			local targets = if def.tick then self:mobsInBox(p.x - def.w / 2, p.x + def.w / 2, p.y - def.h, p.y + 6, p.x) elseif roamAt then { roamAt } else { self:nearestMob(p.x, p.y, def.range, nil) }
+			local noteWas = self.noteSkill -- (설치 · 소환 · 장판도 제 스킬의 몫으로 — 2026-12-02 · 위 소환수와 같다)
+			self.noteSkill = p.skill
 			for _, mob in targets do
 				result = result or { hits = {}, kills = {} }
 				local roll = 1 + self.rng:NextNumber(-RULES.spread, RULES.spread) / 100
 				self:proc(hero, mob, power * def.mul * gap * p.pow * fit * roll, if def.tick then "field" else "summon", p.x, p.y - 12, self.matesOf and self.matesOf(hero), result)
 			end
+			self.noteSkill = noteWas
 		end
 		if def.pull then
 			for _, mob in self.mobs do
