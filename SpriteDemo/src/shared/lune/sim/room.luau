@@ -920,6 +920,7 @@ function Room:bossCan(mob, p, dist: number): boolean
 	local ok = not p.only and (not p.mode or p.mode == (self.weeklyMode or "normal")) -- mode = 그 난이도에서만 쓰는 패턴(2026-11-09 용암 거인 하드)
 		and (not p.from or mob.hp <= mob.maxHp * p.from) and (not p.every or self.time - (mob.used[p.id] or -math.huge) >= p.every * tempo)
 		and (not p.reach or dist <= p.reach) and (not p.far or dist >= p.far)
+		and (not p.high or (mob.tgtUp or 0) >= p.high) -- high = 겨눈 사람이 발판 위에(바닥에서 high점 넘게) 서 있을 때만(2026-12-02 성벽 거인 「성벽 돌 던지기」)
 	if ok and mob.lava then
 		ok = LavaGim.can(self, mob, p) -- 페이즈 · 부위 체력의 몫 · 끓는 동안 · 그쪽 팔에 사람이 있는가(용암 거인)
 	end
@@ -1009,10 +1010,13 @@ function Room:bossBegin(mob, i: number, quick: number?, target)
 		local lo, hi = BossPat.bounds(self.scene)
 		local tell = BossPat.tell(p, mob.quick)
 		local own = if mob.lava then LavaGim.spots(self, mob, p, lo, hi) else nil -- 사람마다 · 가장 먼 사람 · 방 곳곳(용암 거인 — 화면에도 그 자리를 보낸다)
+		-- perch(2026-12-02 — 유저 의견 「성벽 거인을 공중 발판에 서서 잡는다」): 겨눈 사람이 선 발판(공중이면 그 아래의 발판 · 바닥)의 높이에서 터진다 · follow = 터지기 follow초 전까지 그 사람을 따라간다(쇠사슬 간수의 등롱 불꽃)
+		local perchY = if p.spots.aim == "perch" then (if target then BossPat.floorBelow(self.scene, target.x, target.y) else mob.y) else nil
+		mob.aimY = perchY
 		for _, sp in own or BossPat.spots(p, mob.aim, lo, hi, mob.x, mob.dir) do
 			-- 사람마다의 자리(용암 거인)는 그 사람의 발판 높이에서 터진다(바닥에서 하늘까지 솟는 기둥 — up 150 넘게 — 은 바닥에서)
-			local y = if sp[3] and p.spots.up < 150 then sp[3] else mob.y
-			table.insert(self.blasts, { mob = mob, x = sp[1], y = y, t = tell + sp[2], def = p.spots, mul = p.mul, pat = p.id })
+			local y = if perchY then perchY elseif sp[3] and p.spots.up < 150 then sp[3] else mob.y
+			table.insert(self.blasts, { mob = mob, x = sp[1], y = y, t = tell + sp[2], def = p.spots, mul = p.mul, pat = p.id, off = sp[1] - mob.aim })
 		end
 		if own then
 			self.gimQ = self.gimQ or {}
@@ -1126,6 +1130,16 @@ function Room:stepBoss(mob, heroes, dt: number, events)
 		if p.leap and mob.t < tell - 0.25 and target and target.alive then
 			mob.aim = target.x -- 도약: 뛰기 0.25초 전까지 겨눈 사람을 따라간다
 		end
+		if p.spots and p.spots.follow and mob.t < tell - p.spots.follow and target and target.alive and self.blasts then
+			-- 따라가는 자리(쇠사슬 간수의 등롱 불꽃 — 2026-12-02): 터지기 follow초 전까지 겨눈 사람의 자리 · 발판 높이로 옮긴다(그 뒤로는 멈춘다 — 그때 비켜서면 피한다)
+			local lo, hi = BossPat.bounds(self.scene)
+			mob.aim, mob.aimY = target.x, BossPat.floorBelow(self.scene, target.x, target.y)
+			for _, b in self.blasts do
+				if b.mob == mob and b.pat == p.id then
+					b.x, b.y = math.clamp(target.x + (b.off or 0), lo + p.spots.r, hi - p.spots.r), mob.aimY
+				end
+			end
+		end
 		if mob.t >= tell then
 			mob.t = 0
 			if p.leap then
@@ -1210,6 +1224,7 @@ function Room:stepBoss(mob, heroes, dt: number, events)
 		return
 	end
 	if mob.rest <= 0 then
+		mob.tgtUp = mob.y - target.y -- 겨눈 사람의 발이 보스의 바닥에서 얼마나 높은가(발판 위 — 패턴의 high · 2026-12-02 유저 의견 「공중 발판에서 서서 잡는다」)
 		local pick, i = self:bossPick(mob, math.abs(dx))
 		if pick then
 			self:bossStart(mob, i, target)
@@ -3166,6 +3181,12 @@ function Room:snapshot()
 				list[i][13] = list[i][13] or false
 				list[i][14] = math.floor(left * 10 + 0.5) / 10
 			end
+		end
+		local cur = if (mob.pat or 0) > 0 and mob.def.story then mob.def.story.patterns[mob.pat] else nil
+		if cur and cur.spots and cur.spots.aim == "perch" and mob.aimY then -- 열다섯째 = 겨눈 발판의 높이(발판 위의 사람을 겨누는 자리 — 2026-12-02 · 그 앞의 칸은 false로 채운다)
+			list[i][13] = list[i][13] or false
+			list[i][14] = list[i][14] or false
+			list[i][15] = math.floor(mob.aimY + 0.5)
 		end
 		if mob.afk or mob.y0 then
 			list[i][13] = math.floor(mob.y * 10 + 0.5) / 10 -- 열셋째 = 높이(잠수 방지 날파리는 하늘을 난다 · 그림자 흡혈에 다른 높이로 끌려간 졸개 — 다른 몬스터는 제 발판의 높이 그대로라 보내지 않는다)

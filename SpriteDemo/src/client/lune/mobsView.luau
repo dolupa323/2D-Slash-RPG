@@ -213,6 +213,7 @@ function MobsView:apply(list, now: number)
 			end
 			m.stun = row[8] or 0
 			m.burn = row[14] or 0 -- 화상의 남은 초(살라맨더 꺼지지 않는 불 — 2026-12-01 밤 S574)
+			m.aimY = row[15] or nil -- 스토리 보스: 겨눈 발판의 높이(발판 위의 사람을 겨누는 자리 — 성벽 돌 던지기 · 등롱 불꽃 2026-12-02)
 		end
 	end
 end

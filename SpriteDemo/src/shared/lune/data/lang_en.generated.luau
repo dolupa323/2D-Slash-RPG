@@ -7993,5 +7993,7 @@ return {
 		["산타를 불렀다 — "] = "Called Santa — ",
 		["스킬 J K L · 대쉬 Q"] = "Skills J K L · Dash Q",
 		["물약 C · 줍기 E"] = "Potion C · Pick up E",
+		["성벽 돌 던지기"] = "Rampart Hurl",
+		["등롱 불꽃"] = "Lantern Flame",
 	},
 }

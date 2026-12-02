@@ -261,6 +261,57 @@ function BossFx.spot(ctx, x: number, y: number, r: number, up: number, k: number
 	BossFx.area(ctx, x - r, x + r, y, min(up, 230), k, nil, mark) -- (mark = 그 보스의 장판 색 — 위 TELL · 2026-11-26)
 end
 
+-- 발판 위의 사람에게 날아가는 것(spots.look — 2026-12-02 유저 의견 「공중 발판에 서서 잡는다」): k = 예고의 몫(0 → 1 — 1에서 표시된 자리가 터진다) · (sx, sy) 떠나는 자리 · (tx, ty) 표시된 자리의 발밑
+--  rock = 성벽 거인의 등에서 뜯은 성벽 돌(앞 55%는 등 위로 들어 올리고 · 뒤 45%에 포물선으로 날아가 k = 1에 떨어진다 — 돌 틈의 분홍 불씨)
+--  flame = 쇠사슬 간수의 등롱 불꽃(등롱에서 떠나 그 사람의 머리 위로 다가가 따라다니다가 끝 15%에 내리꽂힌다 — 분홍 불의 네 단)
+-- 점 그림(글자 = 색 · 점 = 빈 곳 — 2026-12-02 미리 본 것 assetpack/lune/dev/BOSS_PERCH_1202_thrown.png): 돌 13x11(가운데 6, 5) · 불꽃 9x13 두 장(끝이 흔들린다 — 가운데 4, 9)
+local ROCKMAP = { "....kkkkk....", "..kkhhllbkk..", ".khhllllbbbk.", "kkllllbbbbbbk", "klllbbbebbbbk", "kbbbbbepbbbak", "kbbbbeepebbak", ".kbbbbebbbak.", ".kkbbbbbaak..", "...kkaaaakk..", ".....kkkk...." }
+local ROCKC = { k = 0x14151e, a = 0x3a3a47, b = 0x59596a, l = 0x828293, h = 0xb3b2bc, e = 0xe51385, p = 0xfc6ebc } -- (성벽 거인의 색 — design/bosses.js의 팔레트)
+local FLAMEMAP = {
+	{ "....d....", "...dn....", "...dnd...", "..dnnd...", "..dnlnd..", ".dnnlnd..", ".dnllnnd.", "dnnlwlnnd", "dnlwwwlnd", "dnlwwwlnd", ".dnlwlnd.", "..dnnnd..", "...ddd..." },
+	{ "....d....", "....nd...", "...dnd...", "...dnnd..", "..dnlnd..", "..dnlnnd.", ".dnnllnd.", "dnnlwlnnd", "dnlwwwlnd", "dnlwwwlnd", ".dnlwlnd.", "..dnnnd..", "...ddd..." },
+}
+local function dots(ctx, map, x0: number, y0: number, pal)
+	for j, row in map do
+		for i = 1, #row do
+			local c = pal[string.sub(row, i, i)]
+			if c then
+				ctx:style(c)
+				ctx:rect(x0 + i - 1, y0 + j - 1, 1, 1)
+			end
+		end
+	end
+end
+function BossFx.thrown(ctx, look: string, sx: number, sy: number, tx: number, ty: number, k: number)
+	k = math.clamp(k, 0, 1)
+	if look == "rock" then
+		local x, y
+		if k < 0.55 then
+			local q = k / 0.55
+			x, y = sx, sy - 34 * (1 - (1 - q) ^ 2)
+		else
+			local q = (k - 0.55) / 0.45
+			local y0 = sy - 34
+			local peak = math.min(y0, ty) - 40
+			x = sx + (tx - sx) * q
+			y = (1 - q) ^ 2 * y0 + 2 * (1 - q) * q * peak + q ^ 2 * (ty - 5)
+		end
+		dots(ctx, ROCKMAP, R(x) - 6, R(y) - 5, ROCKC)
+	elseif look == "flame" then
+		local hx, hy = tx, ty - 26
+		local x, y
+		if k < 0.85 then
+			local q = 1 - (1 - math.min(1, k / 0.6)) ^ 2
+			x = sx + (hx - sx) * q
+			y = sy + (hy - sy) * q + math.sin(os.clock() * 9) * 2
+		else
+			local q = (k - 0.85) / 0.15
+			x, y = hx, hy + (ty - 6 - hy) * q * q
+		end
+		dots(ctx, FLAMEMAP[floor(os.clock() * 5) % 2 + 1], R(x) - 4, R(y) - 9, T)
+	end
+end
+
 -- ---- 패턴의 이펙트 그림을 튼다(who = 그 보스 — 그림은 그 보스의 동작 묶음에 있다) ----
 -- 불기둥이 솟는다(표시된 자리 하나 — 한 번). def = 그 패턴의 spots
 function BossFx.blast(fx, who: string, x: number, y: number, def, shake: ((number, number) -> ())?)

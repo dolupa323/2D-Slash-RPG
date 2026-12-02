@@ -188,12 +188,24 @@ function BossView:update(dt: number)
 				if p.spots.aim ~= "grid" and S.mark == nil then -- (제 표시가 있는 보스는 불씨가 날아오지 않는다 — 그림자 사수의 조준경 · 타락한 부단장의 떨어지는 종이)
 					fromX, fromY = m.toX - m.dir * 10, y - m.def.body[2] - 16 -- 등의 화로에서 불씨가 날아온다
 				end
-				for _, sp in BossPat.spots(p, m.aim or m.toX, self.roomLo, self.roomHi, m.toX or m.x, m.dir) do -- (from · dir = 폭탄 깔기의 줄 — 보스의 자리와 보는 쪽)
-					local spot = { m = m, who = who, pat = pat, x = sp[1], at = now, T = p.tell + sp[2], def = p.spots, live = true, armed = false }
+				-- perch(2026-12-02): 겨눈 사람이 선 발판의 높이(서버가 보낸 m.aimY) · follow = 터지기 follow초 전까지 그 사람을 따라간다(쇠사슬 간수의 등롱 불꽃)
+				local perch = p.spots.aim == "perch"
+				local base = m.aim or m.toX
+				for _, sp in BossPat.spots(p, base, self.roomLo, self.roomHi, m.toX or m.x, m.dir) do -- (from · dir = 폭탄 깔기의 줄 — 보스의 자리와 보는 쪽)
+					local spot = { m = m, who = who, pat = pat, x = sp[1], y = if perch then (m.aimY or y) else y, off = sp[1] - base, at = now, T = p.tell + sp[2], def = p.spots, live = true, armed = false }
 					table.insert(self.spots, spot)
+					local sx, sy = m.toX - m.dir * 10, y - m.def.body[2] + 10 -- 던지는 것이 떠나는 자리(등의 성벽 · 치켜든 등롱)
 					self.fx.add(spot.T + 0.1, function(ctx)
 						if spot.live then
-							BossFx.spot(ctx, spot.x, y, spot.def.r, spot.def.up, (os.clock() - spot.at) / spot.T, fromX, fromY, S.mark, spot.def.aim == "grid")
+							local k = (os.clock() - spot.at) / spot.T
+							if spot.def.follow and m.state == "tell" and m.pat == pat and k < 1 - spot.def.follow / spot.T then
+								spot.x = math.clamp((m.aim or spot.x) + spot.off, self.roomLo + spot.def.r, self.roomHi - spot.def.r)
+								spot.y = m.aimY or spot.y
+							end
+							BossFx.spot(ctx, spot.x, spot.y, spot.def.r, spot.def.up, k, fromX, fromY, S.mark, spot.def.aim == "grid")
+							if spot.def.look then
+								BossFx.thrown(ctx, spot.def.look, sx, sy, spot.x, spot.y, k)
+							end
 						end
 					end, { back = true })
 				end
@@ -289,7 +301,7 @@ function BossView:update(dt: number)
 		elseif age >= spot.T then
 			spot.live = false
 			table.remove(self.spots, i)
-			BossFx.blast(self.fx, spot.who, spot.x, m.info.y, spot.def, self.shake)
+			BossFx.blast(self.fx, spot.who, spot.x, spot.y or m.info.y, spot.def, self.shake) -- (perch = 겨눈 발판의 높이에서 — 2026-12-02)
 			self:sound(spot.def.sfx)
 		end
 	end

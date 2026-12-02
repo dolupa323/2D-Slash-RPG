@@ -22,6 +22,7 @@ end
 -- 표시된 자리들(spots): { { x, wait } … } — wait = 예고가 끝난 뒤 그 자리가 터지기까지 더 기다리는 시간(초)
 --  aim = 'grid': 방 전체에 gap 간격 — 짝수 자리는 바로, 홀수 자리는 lag초 뒤(두 번에 나눠 터진다. 자리를 바꿔 서서 피한다)
 --  aim = 'hero': 겨눈 사람의 발밑(aim — 방 안으로 당긴다)과 그 좌우 spread 간격으로 n곳 — 하나씩 0.07초 간격으로 떨어진다
+--  aim = 'perch': 'hero'와 같은 자리들 — 다만 바닥이 아니라 겨눈 사람이 선 발판의 높이에서 터진다(높이는 서버가 정해 보낸다 — 2026-12-02 성벽 거인 · 쇠사슬 간수)
 --  aim = 'row': 보스(from)의 앞(dir)으로 start에서 gap 간격으로 n곳 — 가까운 것부터 lag초씩 늦게 터진다(폭탄 깔기 — 불씨 도둑 두목 2026-10-28 · 터진 자리로 건너간다)
 function BossPat.spots(p, aim: number, lo: number, hi: number, from: number?, dir: number?): { { number } }
 	local sp = p.spots
@@ -56,6 +57,19 @@ function BossPat.spots(p, aim: number, lo: number, hi: number, from: number?, di
 		end
 	end
 	return list
+end
+
+-- (x, y) 아래에서 처음 만나는 발판 · 땅의 윗면(도트 — 칸 16점: "=" 발판 · "#" 막힌 칸). 겨눈 사람이 뛰어오른 중이어도 그 사람이 내려설 발판의 높이에서 터지게(spots.aim perch — 2026-12-02)
+function BossPat.floorBelow(scene, x: number, y: number): number
+	local tx = math.floor(x / 16)
+	for ty = math.max(0, math.floor(y / 16)), scene.h - 1 do
+		local row = scene.rows[ty + 1]
+		local c = if row and tx >= 0 and tx < scene.w then string.sub(row, tx + 1, tx + 1) else "#"
+		if c == "#" or c == "=" then
+			return ty * 16
+		end
+	end
+	return scene.h * 16
 end
 
 -- 도약(leap): 뛰어오른 뒤 t초째에 몸이 바닥에서 떠 있는 높이(포물선 — time초에 내려앉는다)
