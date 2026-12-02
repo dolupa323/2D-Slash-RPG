@@ -571,6 +571,7 @@ local function enterScene(key: string, x: number, y: number, room)
 		Chat.note(text)
 	end
 	state.ambient.enter(state.view, scene)
+	require(script.Parent.santaView).enter(state.view, key) -- 산타 레이드(2026-12-02 — 산타가 내려오는 마을이면 그릴 층을 둔다 · 판은 서버의 Santa 패킷)
 	-- 지난 보스 방의 장치 화면(그 방의 보스 · 몬스터 · 장면을 붙들고 있다 — 쓸 때 그 방의 것으로 다시 짓는다 · 2026-11-19)
 	state.lava, state.twin, state.clockView, state.heads, state.seal, state.thief = nil, nil, nil, nil, nil, nil
 	if state.attendLater and not Tutorial.isDream(key) then -- 미뤄 둔 첫날의 출석 창(2026-11-19): 장면이 열리고 3초 뒤 — 그때도 장면 연출 중이면 다음 장면에서
@@ -2215,6 +2216,7 @@ local function draw(dt: number)
 	if state.ambient then
 		state.ambient.update(dt) -- 맵의 움직이는 장식(2026-11-10)
 	end
+	require(script.Parent.santaView).update(dt) -- 산타 레이드(2026-12-02)
 	-- 주민의 혼잣말(2026-10-14 — 머리 위 말풍선은 이것만): 가까이(IDLE.near) 있는 주민이 IDLE.gap초마다 한 줄. 한 번에 한 명 · 대화창이 떠 있으면 쉰다
 	--  장면(퀘스트 연출)이 도는 동안도 쉰다(2026-10-29 제보 — 장의 제목 「제3장 · … / 제4편 · …」 띠 위에 주민의 말풍선이 먼저 보였다)
 	if state.view and not Talk.npc and not Talk.saying() and not CineView.active() then
@@ -3181,6 +3183,13 @@ local function listen()
 	require(script.Parent.snowFight).init(Net, function()
 		return state
 	end, Effects)
+	-- 산타 레이드(2026-12-02 — client/lune/santaView.luau): 산타의 판 · 산타가 던진 눈덩이(던진 사람 -1)면 던지는 자세
+	Net.OnClient("Santa", function(key, snap)
+		require(script.Parent.santaView).snap(key, snap)
+	end)
+	require(script.Parent.snowFight).onSantaThrow = function()
+		require(script.Parent.santaView).threw()
+	end
 	Net.OnClient("Heroes", function(key, list)
 		if key == state.sceneKey and state.others then
 			state.others:apply(list, state.now)

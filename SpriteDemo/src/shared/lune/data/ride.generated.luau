@@ -311,6 +311,24 @@ return {
 			},
 		},
 		{
+			id = "mount_xm_sleigh",
+			name = "루돌프 썰매",
+			free = "event",
+			line = "크리스마스 산타 레이드의 탈것(산타를 다섯 번 쓰러뜨리면) — 로벅스 탈것과 같은 빠르기 · 탄 채 대쉬",
+			dash = { speed = 360, dist = 120, cd = 0.8, every = 0.075, life = 0.36, alpha = 0.45 },
+			seat = { dx = -20, dy = -23 },
+			bob = {
+				idle = { 0, 0, 0, 0, 0, 0, 0, 0 },
+				run = { 0, 0, 0, 0, 0, 0 },
+				jump = { 0, 0, 0, 0, 0, 0 },
+			},
+			bobx = {
+				idle = { 0, 0, 0, 0, 0, 0, 0, 0 },
+				run = { 0, 0, 0, 0, 0, 0 },
+				jump = { 0, 0, 0, 0, 0, 0 },
+			},
+		},
+		{
 			id = "mount_wolf_aurora",
 			name = "오로라 가오리",
 			free = "event",

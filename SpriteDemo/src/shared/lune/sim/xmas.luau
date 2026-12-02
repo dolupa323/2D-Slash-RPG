@@ -80,6 +80,11 @@ function Xmas.view(t, at: number?)
 	at = at or Xmas.nowOf(t)
 	local xm = Xmas.rec(t)
 	local out = { on = Xmas.on(at), left = math.max(0, Xmas.END - at), gifts = {}, ready = 0 }
+	do -- 산타 레이드(2026-12-02 — sim/santa.luau): 오늘 받은 수 · 쓰러뜨린 수 · 썰매
+		local Santa = require(script.Parent.santa)
+		local r = Santa.rec(t)
+		out.raid = { n = if r.d == Santa.day(at) then r.n else 0, d = Santa.DATA.daily, k = r.k, s = Santa.DATA.sleighAt, sl = r.sl }
+	end
 	for _, g in D.gifts do
 		local open, got = Xmas.open(g, at), xm.got[g.id] == true
 		table.insert(out.gifts, { id = g.id, name = g.name, day = g.day, give = g.give, open = open, got = got })

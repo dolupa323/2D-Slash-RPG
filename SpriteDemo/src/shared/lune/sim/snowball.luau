@@ -55,14 +55,14 @@ function Snow.at(x0: number, y0: number, dir: number, t: number): (number, numbe
 	return x0 + dir * D.vx * t, y0 - D.vy * t + D.grav * t * t / 2
 end
 
--- 맞는 사람: targets = { { id, x, y } … }(발 자리 — 던진 사람은 넣지 않는다) → 처음 맞는 사람의 id · 맞는 때(초) · 그 자리 / 아무도 없으면 nil
+-- 맞는 사람: targets = { { id, x, y, w?, h? } … }(발 자리 — 던진 사람은 넣지 않는다) → 처음 맞는 사람의 id · 맞는 때(초) · 그 자리 / 아무도 없으면 nil
 function Snow.hit(x0: number, y0: number, dir: number, targets): (any, number?, number?, number?)
 	local n = math.floor(D.life / Snow.STEP + 0.5)
 	for i = 1, n do
 		local t = i * Snow.STEP
 		local bx, by = Snow.at(x0, y0, dir, t)
 		for _, tg in targets do
-			if math.abs(bx - tg.x) <= D.hitW and by <= tg.y and by >= tg.y - D.hitH then
+			if math.abs(bx - tg.x) <= (tg.w or D.hitW) and by <= tg.y and by >= tg.y - (tg.h or D.hitH) then -- (w · h = 그 표적의 몸 — 산타 레이드의 산타는 크다: 2026-12-02)
 				return tg.id, t, bx, by
 			end
 		end

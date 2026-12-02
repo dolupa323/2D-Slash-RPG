@@ -73,7 +73,7 @@ end
 
 -- 겨울 이벤트의 새 탈것(2026-11-28 사용자 "이벤트 펫이나, 탈것 이런거 색깔칠하기만하는게아니라 아예새로운걸 만들어야지"): id는 그대로인데 그림은 전용 시안의 새 탈것
 --  (눈썰매 · 배미끄럼 펭귄 · 오로라 가오리 — 늑대 · 멧돼지의 질주가 아니다 · 서리 비룡 · 눈꽃 스노보드) — 어깨 표식이 없고, 시안이 커서 도트 그대로의 크기(이무기와 같다)
-local WINTER_NEW = { mount_boar_frost = true, mount_wolf_snow = true, mount_wolf_aurora = true, mount_deer_ice = true, mount_deer_snow = true }
+local WINTER_NEW = { mount_boar_frost = true, mount_wolf_snow = true, mount_wolf_aurora = true, mount_deer_ice = true, mount_deer_snow = true, mount_xm_sleigh = true } -- (루돌프 썰매 2026-12-02 — 겨울의 새 탈것과 같은 도트 그대로)
 -- ⑤ 질주에서 어깨가 서 있는 그림보다 뒤인 늑대 · 멧돼지는 영웅도 뒤로(2026-10-21 사용자 "늑대 탑승위치가 갑자기 앞쪽으로가서 엄청나게 이상함 · 돼지도 같은문제")
 for _, m in RIDE.mounts do
 	local sum = 0

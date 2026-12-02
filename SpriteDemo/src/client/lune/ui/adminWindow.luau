@@ -893,6 +893,10 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 				{ text = "프리미엄 켜기", id = "wnPrem", w = 90, on = function() ask("wnPass", "prem") end },
 				{ text = "마지막 단계로", id = "wnMax", w = 90, on = function() ask("wnPass", "max") end },
 			})
+			-- 산타 레이드(2026-12-02 — sim/santa.luau · server santaRaid.luau): 지금 있는 마을(초승달 마을 · 은달 항구 · 백석 대광장)의 트리 곁에 산타를 바로 부른다(날짜와 상관없이 · 보상은 진짜)
+			y = row(p, y, "산타 레이드", {
+				{ text = "산타 부르기", id = "santaCall", w = 90, on = function() ask("santa") end },
+			})
 			Ui.text(p, "받은 것은 이 계정에 남는다 · 날짜 미리 보기 = 이벤트 창 맨 아래", 0, y, w, { color = C.off })
 			y += 18
 			-- 기간 이벤트의 사탕(2026-10-29 사용자: "나 어드민 호박사탕 지급 탭 만들어주고"): 나에게 · 닉네임에게 — 서버가 이 서버에 있으면 바로 · 다른 서버에 있으면 곧 ·

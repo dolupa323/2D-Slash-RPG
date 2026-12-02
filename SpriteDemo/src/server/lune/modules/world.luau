@@ -4873,6 +4873,9 @@ local function onAdmin(player, what: string, a: any, b: any, c: any)
 	if what == "wnAll" or what == "wnCoin" or what == "wnPass" then
 		return World.winterAdmin(s, what, a, c) -- 이벤트 시험(2026-11-28 — 관리 창 「이벤트」 탭)
 	end
+	if what == "santa" then
+		return require(script.Parent.santaRaid).call(s, World.snowDeps()) -- 산타 레이드를 지금 맵에 부른다(2026-12-02 — 관리 창 「이벤트」 탭)
+	end
 	if what == "evdate" or what == "evreset" then
 		local r = World.eventPreview(s, what, a) -- 이벤트 미리 보기(2026-11-24 밤)
 		sendSelf(s)
@@ -7449,6 +7452,24 @@ function World.start()
 					saveSoon(t)
 				end
 			end,
+			-- 산타 레이드의 선물(2026-12-02): 겨울 이벤트의 보상 꼴 그대로(sim/winter.luau Winter.give — 눈꽃 · 쿠폰 · 상자 · 탈것) → 다 들어갔나
+			giveList = function(t, list)
+				if not t.hero or not t.acct then
+					return false
+				end
+				local ok, _, titles = require(lune.sim.winter).give(t.acct, t.hero, list, Cash.bandOf(Cash.topLevel(t.acct, t.hero.level))) -- (상자 = 계정의 가장 높은 레벨대 — 크리스마스 선물과 같은 셈)
+				if not ok then
+					return false
+				end
+				if titles and #titles > 0 then
+					fire("TitleGot", t.player, titles)
+					markName(t)
+				end
+				sendBag(t)
+				sendSelf(t)
+				saveSoon(t)
+				return true
+			end,
 		}
 	end
 	Net.OnServer("Firework", function(player)
@@ -8595,7 +8616,17 @@ function World.start()
 		task.spawn(World.addPlayer, player)
 	end
 	local saveT = 0
+	local santaT = 0 -- 산타 레이드(2026-12-02 — server santaRaid.luau): 0.2초마다 걷기 · 던지기 · 내려오고 날아가는 때
 	RunService.Heartbeat:Connect(function(dt)
+		santaT += dt
+		if santaT >= 0.2 and World.snowDeps then
+			local d = math.min(santaT, 1)
+			santaT = 0
+			local okS, errS = pcall(require(script.Parent.santaRaid).step, World.snowDeps(), d, require(lune.sim.winter).clock())
+			if not okS then
+				warn("[santa] " .. tostring(errS))
+			end
+		end
 		-- 저장의 때를 먼저 센다(2026-10-18 검토: 틱에서 오류가 나면 그 뒤의 저장 세기까지 건너뛰어, 오류가 이어지면 영영 저장하지 않았다)
 		saveT += dt
 		if saveT >= SAVE_EVERY then

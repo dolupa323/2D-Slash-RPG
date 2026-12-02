@@ -28,8 +28,14 @@ local function hex(h: string): Color3
 	return Color3.fromHex(h)
 end
 
+-- 산타 레이드의 줄(2026-12-02 — sim/santa.luau): 선물 칸 아래 · 언제 어디(두 줄까지) · 어떻게 무엇을(두 줄까지) · 내 수(한 줄)
+--  (한 줄씩이면 넘쳤다 — 시험 213: 한국어 434 / 388 · 영문 602 / 388)
+XmasWindow.RAIDH = 72
+local RW = require(lune.sim.santa).WORDS
+local RD = require(lune.sim.santa).DATA
+
 function XmasWindow.size()
-	return L.w, L.headH + 8 + L.cardH + 8 + Ui.M.button + 4 + Ui.M.small
+	return L.w, L.headH + 8 + L.cardH + 8 + XmasWindow.RAIDH + 8 + Ui.M.button + 4 + Ui.M.small
 end
 
 -- 칸의 상태 글 · 색
@@ -68,8 +74,17 @@ function XmasWindow.build(body: Frame, ctx, w: number, _h: number)
 	Ui.text(headF, W.title, 12, 8, 180, { font = "title", color = hex(LOOK.title) })
 	Ui.text(headF, W.line, 12, 32, textW, { color = hex(LOOK.sub), lines = 2, line = 12 })
 	local dLeft = Ui.text(headF, "", 12 + math.min(titleW, 180) + 8, 14, math.max(40, textW - math.min(titleW, 180) - 8), { color = hex(LOOK.purse) })
+	-- 산타 레이드의 줄(선물 칸 아래)
+	local ry = K.h + 8 + L.cardH + 8
+	local raidEdge = Ui.box(body, 0, ry, w, XmasWindow.RAIDH, C.line)
+	raidEdge.Name = "SantaRaid"
+	Ui.box(raidEdge, 1, 1, w - 2, XmasWindow.RAIDH - 2, hex(LOOK.chip))
+	local sleighName = (string.match(Winter.partText({ k = "mount", id = RD.sleigh }), "「(.-)」")) or RD.sleigh
+	Ui.text(raidEdge, RW.info, 6, 4, w - 12, { color = hex(LOOK.gold), lines = 2, line = 11 })
+	Ui.text(raidEdge, Format.fill(RW.infoSub, { n = RD.minHits, d = RD.daily, s = RD.sleighAt, name = sleighName }), 6, 30, w - 12, { color = C.dim, lines = 2, line = 11 })
+	local raidMine = Ui.text(raidEdge, "", 6, 56, w - 12, { color = C.text })
 	-- 아래 줄: 「받기」 · 결과
-	local by = K.h + 8 + L.cardH + 8
+	local by = ry + XmasWindow.RAIDH + 8
 	local take = Ui.button(body, W.take, w - 90, by, 90, function()
 		if ctx.xmasDo then
 			local res = ctx.xmasDo("claim")
@@ -138,6 +153,9 @@ function XmasWindow.build(body: Frame, ctx, w: number, _h: number)
 			Ui.text(edge, stateText, 0, L.cardH - 14, cw, { align = "center", color = tone })
 		end
 		take:setEnabled(v.ready > 0)
+		if v.raid then
+			raidMine:set(Format.fill(RW.mine, { n = v.raid.n, d = v.raid.d, k = math.min(v.raid.k, v.raid.s), s = v.raid.s }))
+		end
 		noteText:set(note or (if v.on then W.line else W.off))
 		noteText:color(noteTone or C.dim)
 	end

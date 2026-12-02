@@ -68,6 +68,12 @@ function SnowFight.on(s, what: any, dir: any, deps)
 			byId[id] = { s = t, x = t.hero.x, y = t.hero.y }
 		end
 	end
+	-- 산타 레이드(2026-12-02 — server santaRaid.luau): 그 맵에 맞을 수 있는 산타가 있으면 표적에 넣는다(산타의 몸은 크다 — w · h)
+	local SantaRaid = require(script.Parent.santaRaid)
+	local santa = SantaRaid.target(s.scene)
+	if santa then
+		table.insert(targets, santa)
+	end
 	deps.toRoom(s.scene, "SnowFly", s.scene, s.player.UserId, hx, hy, d)
 	deps.fire("SnowHave", s.player, s.snowBalls)
 	local id, tt, bx, by = Snow.hit(hx, hy, d, targets)
@@ -75,6 +81,17 @@ function SnowFight.on(s, what: any, dir: any, deps)
 		return
 	end
 	local scene = s.scene
+	if id == "santa" then
+		local x0 = santa.x
+		if deps.now then
+			SantaRaid.land(s, scene, x0, bx, by, deps)
+		else
+			task.delay(tt, function()
+				SantaRaid.land(s, scene, x0, bx, by, deps)
+			end)
+		end
+		return
+	end
 	local function land()
 		local e = byId[id]
 		local t = e and e.s

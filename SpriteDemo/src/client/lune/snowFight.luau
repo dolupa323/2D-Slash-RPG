@@ -15,6 +15,7 @@ local W = require(lune.data["winter.generated"]).event.words
 local SnowFight = {}
 SnowFight.have = 0 -- 든 눈덩이
 SnowFight.scoopAt, SnowFight.throwAt = -99, -99
+SnowFight.onSantaThrow = nil :: (() -> ())? -- 산타 레이드의 산타가 눈덩이를 던졌다(boot가 santaView.threw에 잇는다 — 2026-12-02)
 local ATTACK = { attack = true, mob = true, boss = true, nuke = true, awaken = true } -- 던지기로 바뀌는 기술의 갈래(설치 · 버프 · 이동기 · 회복은 그대로)
 SnowFight.ATTACK = ATTACK
 
@@ -93,6 +94,9 @@ function SnowFight.init(net, getState, Effects)
 		local state = getState()
 		if uid == me or key ~= state.sceneKey or not state.fx or typeof(x) ~= "number" or typeof(y) ~= "number" then
 			return -- (내가 던진 것은 이미 그렸다)
+		end
+		if uid == -1 and SnowFight.onSantaThrow then
+			SnowFight.onSantaThrow() -- 산타 레이드의 산타가 던졌다(2026-12-02 — 던지는 자세)
 		end
 		state.fx:snowball(x, y, if dir == -1 then -1 else 1, uid)
 	end)
