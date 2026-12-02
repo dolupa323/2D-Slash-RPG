@@ -988,6 +988,34 @@ local function upNearest(x: number, y: number, calm: boolean): string?
 	end
 	return Pick.first(x, { warp = if calm then nil else state.view:warpNear(x, y), gate = gate, spot = nearSpot(x, y), npc = state.view:npcNear(x, y) })
 end
+-- 폰의 상호작용 단추가 지금 할 일(2026-12-03 사용자 "배경에 상호작용하는 퀘스트들있는데 눈덩이때문에 눈덩이우선으로되잖아 … 모바일 생각을해야지"):
+--  단추의 글씨(Touch.setAct)와 누를 때 하는 일(onAct)을 이 하나로 셈한다. 그 전: 글씨는 퀘스트의 자리 · 상자 · 경관 · 룬 곁을 먼저 골랐는데
+--  누르면 「곁에 주민 · 문만 없으면 눈 줍기」라 샘 · 깃발 같은 배경의 퀘스트 자리 앞에서 눈만 뭉쳐졌다. 눈 줍기는 곁에 아무것도 없을 때만
+local function actKind(x: number, y: number): string?
+	if state.dead then
+		return nil
+	elseif require(script.Parent.runeView).ready(x, y) then
+		return "rune"
+	elseif state.fx and state.fx:dropNear(x, y, RULES.pickup, state.myId) then
+		return "pickup"
+	elseif require(script.Parent.boxView).near(x, y) then
+		return "chest"
+	end
+	local upKind = upNearest(x, y, false) -- (↑가 잡을 것과 같은 셈 — 가장 가까운 것: 2026-12-01)
+	local vista = SCENES.scenes[state.sceneKey] and SCENES.scenes[state.sceneKey].vista
+	if upKind == "gate" or upKind == "warp" then
+		return "portal"
+	elseif upKind == "spot" or require(script.Parent.runeView).near(x, y) then
+		return "spot"
+	elseif upKind == "npc" then
+		return "npc"
+	elseif vista and vista.x and math.abs(x - vista.x) <= 40 then
+		return "vista"
+	elseif require(script.Parent.snowFight).can(state.sceneKey) then
+		return "snow" -- 마을 눈싸움의 「눈 줍기」(2026-11-28 — 곁에 아무것도 없을 때)
+	end
+	return nil
+end
 
 -- 새 캐릭터는 첫 퀘스트 「첫 기술」을 끝내야(사제에게 말을 걸어야) 기술을 쓴다 — 그때 스킬 칸이 생긴다
 --  hudOnly = 스킬 칸(화면 아래 줄)을 숨기는가 · 「기술을 배웠다」를 알리는가만 볼 때: 매크로 확인은 빼고 새 캐릭터의 잠금만(2026-11-07 — 매크로 확인이 떠 있는 동안 스킬 칸이 사라졌다가
@@ -1680,7 +1708,7 @@ local function step()
 		if id then
 			Net.FireServer("Pickup", id)
 			state.pickT = 0.15
-		elseif require(script.Parent.snowFight).scoop(state, Net, state.clock) then
+		elseif not (Touch.on and actKind(body.x, body.y) ~= "snow") and require(script.Parent.snowFight).scoop(state, Net, state.clock) then -- (폰: 단추를 누른 채 떨어진 것을 다 주운 뒤에도 퀘스트의 자리 · 주민 곁이면 뭉치지 않는다 — 2026-12-03)
 			state.pickT = 0.1 -- 마을 눈싸움(2026-11-28): 떨어진 것이 없으면 눈을 뭉친다(겨울 이벤트 동안의 마을 · 누르고 있으면 차례로)
 		end
 	end
@@ -2079,8 +2107,7 @@ local function draw(dt: number)
 	require(script.Parent.rankStatues).update()
 	-- 스마트폰의 상호작용 단추가 지금 할 일: 떨어진 물건 → 문 → 주민의 차례로 가까운 것
 	if Touch.on then
-		local upKind = upNearest(body.x, body.y, false) -- (↑가 잡을 것과 같은 셈 — 가장 가까운 것: 2026-12-01)
-		Touch.setAct(if state.dead then nil elseif require(script.Parent.runeView).ready(body.x, body.y) then "rune" elseif state.fx and state.fx:dropNear(body.x, body.y, RULES.pickup, state.myId) then "pickup" elseif require(script.Parent.boxView).near(body.x, body.y) then "chest" elseif upKind == "gate" or upKind == "warp" then "portal" elseif upKind == "spot" or require(script.Parent.runeView).near(body.x, body.y) then "spot" elseif upKind == "npc" then "npc" elseif SCENES.scenes[state.sceneKey].vista and SCENES.scenes[state.sceneKey].vista.x and math.abs(body.x - SCENES.scenes[state.sceneKey].vista.x) <= 40 then "vista" elseif require(script.Parent.snowFight).can(state.sceneKey) then "snow" else nil) -- (snow = 마을 눈싸움의 「눈 줍기」 — 곁에 아무것도 없을 때 · 2026-11-28)
+		Touch.setAct(actKind(body.x, body.y)) -- (누를 때 하는 일과 같은 셈 — 위 actKind · 2026-12-03)
 	end
 	state.mobs:update(if held then state.holdNow else state.now) -- 멈칫하는 동안은 몬스터의 그림도 멈춘 순간 그대로(하얗게 번쩍인 채)
 	require(script.Parent.boxView).update(state.now, dt, body) -- 보상의 방의 상자(2026-10-28)
@@ -6390,14 +6417,11 @@ function Boot.start()
 			if not down then
 				Input.release("pickup")
 				Input.release("up")
-			elseif state.body and require(script.Parent.runeView).ready(state.body.x, state.body.y) then
-				Input.press("up") -- 룬이 1순위(2026-11-12 사용자 "룬 떠있을때 전리품 주워진다고 룬 바로 못하는거 문제있어 무조건 룬이 1순위로 판정들어가야해") — 곁에 떨어진 것이 있어도 해방부터
-			elseif state.fx and state.fx:dropNear(state.body.x, state.body.y, RULES.pickup, state.myId) then
-				Input.press("pickup")
-			elseif state.body and state.view and require(script.Parent.snowFight).can(state.sceneKey) and not state.view:npcNear(state.body.x, state.body.y) and not state.view:portalNear(state.body.x, state.body.y) then
-				Input.press("pickup") -- 마을 눈싸움의 「눈 줍기」(2026-11-28 — 곁에 주민 · 문이 없을 때: 줍기 키와 같은 길)
 			else
-				Input.press("up")
+				-- 단추의 글씨와 같은 셈(위 actKind — 2026-12-03): 룬이 1순위(2026-11-12 사용자 "무조건 룬이 1순위로") → 떨어진 것 → 상자 · 문 · 퀘스트의 자리 · 주민 · 경관 →
+				--  곁에 아무것도 없을 때만 마을 눈싸움의 「눈 줍기」(줍기 키와 같은 길). 그 전에는 주민 · 문만 피해 퀘스트의 자리 앞에서도 눈을 뭉쳤다
+				local kind = if state.body then actKind(state.body.x, state.body.y) else nil
+				Input.press(if kind == "pickup" or kind == "snow" then "pickup" else "up")
 			end
 		end,
 		onChat = function()
