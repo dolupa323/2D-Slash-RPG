@@ -1148,7 +1148,6 @@ local function trySkill(id: string, action: string?)
 		-- 뛰는 중에도 쓰는 것: 사냥기 · 보스기(묶음이 따로 정한 것은 그대로). 땅에서 쓰는 기술은 땅에서만
 		local airOk = if kdef.air ~= nil then kdef.air else (castDef.type == "mob" or castDef.type == "boss")
 		if not state.body.ground and not state.held and (not airOk or kdef.ground) then -- (용암 거인에게 잡혀 공중에 묶인 동안은 땅에서 쓰는 것도 — 2026-11-10)
-			state.lastTry = "air" -- (아래 skillBuf: 살라맨더는 빠르게 내려와 땅에 닿는 장에 나간다)
 			return
 		end
 		if castDef.cd > 0 and not state.noCd(castDef.type) then -- (사신 각성 — 서버 world.luau Kit.noCd와 같다)
@@ -1567,32 +1566,27 @@ local function step()
 	end
 
 	-- 살라맨더의 미리 누르기(2026-12-02 사용자 "살라 사용감이 안좋은 부분들이 있어 캔슬이 깔끔하게 안된다거나 점프후 공격이 매끄럽지못허거나 땅에 발을 붙여야만 쓸수있거나"):
-	--  그 전: 쓰는 중인 기술의 타가 다 나가기 전(잇기가 되기 전)에 누른 키 · 공중에서 누른 땅의 기술(화염 강타 · 화산권 · 파공권 · 천붕권)은 그냥 버려져 — 때를 맞춰 다시 눌러야 했다.
-	--  이제: 막힌 키를 기억해 두었다가(BUF.busy초) 쓸 수 있게 되는 첫 장에 나간다. 공중에서 누른 땅의 기술은 빠르게 내려와(떨어지는 가장 빠른 빠르기) 땅에 닿는 장에 나간다(BUF.air초 안)
-	local BUF = { busy = 0.35, air = 1.0 }
+	--  그 전: 쓰는 중인 기술의 타가 다 나가기 전(잇기가 되기 전)에 누른 키는 그냥 버려져 — 때를 맞춰 다시 눌러야 했다.
+	--  이제: 막힌 키를 기억해 두었다가(BUF초) 쓸 수 있게 되는 첫 장에 나간다.
+	--  (공중의 땅 기술: 처음에는 빠르게 내려와 땅에 닿는 장에 냈다 → 같은 날 사용자 "그냥 공중에서 써지게하면되는거아니야? 왜 떨어뜨려서 실행되게하는거야?" —
+	--   이제 공중에서 그대로 쓴다: 화염 강타 · 화산권은 발밑의 땅을 친다(g.floorY) · 파공권 · 천붕권은 맵 전체라 자리와 상관없다 — kits/salamander.luau)
+	local BUF = 0.35
 	local function pressSkill(id: string, action: string?)
 		state.lastTry = nil
 		trySkill(id, action)
-		if state.who == "salamander" and state.lastTry then
-			state.skillBuf = { id = id, action = action, land = state.lastTry == "air", t = state.clock + (if state.lastTry == "air" then BUF.air else BUF.busy) }
+		if state.who == "salamander" and state.lastTry == "busy" then
+			state.skillBuf = { id = id, action = action, t = state.clock + BUF }
 		end
 		state.lastTry = nil
 	end
 	local buf = state.skillBuf
 	if buf then
-		if state.who ~= "salamander" or state.dead or state.clock > buf.t then
-			state.skillBuf = nil
-		elseif buf.land and not body.ground and not state.held then
-			body.vy = math.max(body.vy or 0, require(lune.config.game).MAX_FALL) -- 내리꽂듯 내려온다
-		else
-			state.skillBuf = nil
+		state.skillBuf = nil
+		if state.who == "salamander" and not state.dead and state.clock <= buf.t then
 			state.lastTry = nil
 			trySkill(buf.id, buf.action)
-			if state.lastTry == "busy" and state.clock <= buf.t then
+			if state.lastTry == "busy" then
 				state.skillBuf = buf -- 아직 잇지 못한다: 남은 시간 동안 다시
-			elseif state.lastTry == "air" then
-				buf.land, buf.t = true, state.clock + BUF.air -- 앞 기술이 끝났는데 공중이다: 내려와 땅에 닿는 장에
-				state.skillBuf = buf
 			end
 			state.lastTry = nil
 		end

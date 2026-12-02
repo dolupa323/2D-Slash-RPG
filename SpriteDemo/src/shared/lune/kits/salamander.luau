@@ -335,7 +335,7 @@ end
 --   양옆의 납작한 타원을 한 바퀴 넘게 돌고 앞에서 문다 · 강화판은 큰 것 pfx_sl_coilslam2) + 불티 + 그을린 자국. 공방 kits/salamander.js의 slam과 같다
 local SCORCH = { -17, -6, 4, 13, 22 }
 local function slam(g)
-	local x, y, tone, enh = g.x, g.y, g.tone, g.s.enh == true
+	local x, y, tone, enh = g.x, g.floorY, g.tone, g.s.enh == true -- (y = 발밑의 땅: 공중에서 써도 그 땅을 내리쳐 터뜨린다 — 2026-12-02)
 	local big = hot(g) or enh
 	local n = if enh or big then 7 else 6
 	local step = if enh then 27 else 21
@@ -368,7 +368,7 @@ end
 local VOLCANO_AT, VOLCANO_W = 70, 150 -- 치는 자리(내 앞 몇 도트) · 맞고 불타는 너비(그 전과 같다)
 local BARRAGE = { t0 = 0.15, gap = 0.095, fly = 0.05, n = 9, slam = 1.16, w = 1, last = 13 }
 local function barrage(g)
-	local cx, y, tone = g.fwd(VOLCANO_AT), g.y, g.tone
+	local cx, y, tone = g.fwd(VOLCANO_AT), g.floorY, g.tone -- (y = 발밑의 땅: 공중에서 써도 그 땅을 두들기고 불태운다 — 2026-12-02)
 	g.dim(0.4, 1.9)
 	g.play("pfx_sl_firebarrage", "play", cx, y, g.dir, {})
 	for i = 0, BARRAGE.n - 1 do -- 다다다다
@@ -752,7 +752,7 @@ local skills = {
 	} } } },
 	-- 화염 강타: 선딜을 줄였다(2026-10-26 사용자 "샐러맨더 2차 사냥기 선딜좀줄이자") — 팔을 든 5째 장부터 초당 20장(전에는 0째 장부터 16장): 내리치기까지 0.69 → 0.30초 · 한 번 0.70초(전 1.19초).
 	--  불덩이를 모으는 그림은 첫 장에서 바로(내리칠 때까지 0.3초). 장 · 빠르기는 제가 정한 것(3차 불덩이 던지기와 같은 법 — S218)
-	{ id = "sl_slam", key = "E", ground = true, shot = 0.45, segs = { { clip = "slam", from = 5, fps = 20, ev = { [5] = function(g)
+	{ id = "sl_slam", key = "E", shot = 0.45, segs = { { clip = "slam", from = 5, fps = 20, ev = { [5] = function(g)
 		gather(g, 6 / 20)
 	end, [11] = slam } } } },
 }
@@ -915,15 +915,15 @@ local more = {
 		g.fx.aura(g.x, g.y, g.tone, { r = 22, h = 40 })
 		g.fx.shards(g.x, g.y - 8, 20, g.tone, flameWith({ speed = 130, up = 100 }))
 	end },
-	{ id = "sl_wyrm", key = "B", shot = 0.9, segs = { { clip = "punch", fps = 16, ev = { [4] = pagong } } } }, -- 파공권(그 전 화룡 승천 — 위 pagong · 어둠은 pagong이 유리로 그린다)
-	{ id = "sl_dragon", key = "G", ground = true, shot = 0.75, segs = { -- 화산권(위 barrage — 제자리에서 주먹을 빠르게 되풀이하다(BARRAGE.slam - 0.2초) 내리친다(slam 7 → 11장 = 0.2초 — 두 주먹이 꽂히는 때))
+	{ id = "sl_wyrm", key = "B", air = true, shot = 0.9, segs = { { clip = "punch", fps = 16, ev = { [4] = pagong } } } }, -- 파공권(그 전 화룡 승천 — 위 pagong · 어둠은 pagong이 유리로 그린다)
+	{ id = "sl_dragon", key = "G", air = true, shot = 0.75, segs = { -- 화산권(위 barrage — 제자리에서 주먹을 빠르게 되풀이하다(BARRAGE.slam - 0.2초) 내리친다(slam 7 → 11장 = 0.2초 — 두 주먹이 꽂히는 때))
 		{ clip = "punch", from = 0, to = 12, loopFrom = 6, fps = 30, loop = true, dur = BARRAGE.slam - 0.2, fixed = true, start = barrage }, -- fixed = 공격 속도를 타지 않는다: 타격의 때(g.after)와 그림(pfx_sl_firebarrage)이 제 빠르기로 흐르므로 몸도 그 길이만큼 묶인다(공속이 높아도 내리꽂기 전에 다른 기술로 넘어가지 못한다 — 2026-11-30 제가 정한 것)
 		{ clip = "slam", from = 7, fps = 20, fixed = true },
 	} },
 	{ id = "sl_ember", key = "T" }, -- 사출기: 켜고 끈다(판정은 아래 onHit)
 	dash("sl_roll", "dash", 3, 430, 73),
 	-- 각성기 천붕권(위 slFist · slOriginErupt — 2026-11-20): 주먹 셋(punch 3 → 7장 · 9 → 13장 · 3 → 7장 — 6 · 12 · 6장에 큰 주먹) → 넷째(slam 7장부터 — 11장에 큰 불 폭풍) · 떠 있는 채로
-	{ id = "sl_origin", key = "L", shot = 2.4, segs = {
+	{ id = "sl_origin", key = "L", air = true, shot = 2.4, segs = {
 		{ clip = "punch", fps = SLO.fps, from = 3, to = 7, float = true, start = slOriginStart, ev = { [6] = slFist(0) } },
 		{ clip = "punch", fps = SLO.fps, from = 9, to = 13, float = true, ev = { [12] = slFist(1) } },
 		{ clip = "punch", fps = SLO.fps, from = 3, to = 7, float = true, ev = { [6] = slFist(2) } },

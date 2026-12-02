@@ -20,6 +20,7 @@ local Physics = require(script.Parent.physics)
 local Lines = require(script.Parent.lines) -- 타수 나누기(한 타를 여러 줄로)
 local Seal = require(script.Parent.sealgim) -- 잠든 첫 용(2026-11-14): 열린 심장에는 각성기만 닿는다 — 맞힌 사람마다 봉인 한 칸
 local LavaGim = require(script.Parent.lavagim) -- 부위가 있는 보스의 겨눌 자리(Gim.aimAt — 2026-11-10)
+local BossPat = require(script.Parent.bosspat) -- 발밑의 땅(floorBelow — g.floorY)
 
 local CAST = COMBAT.cast
 local RULE = COMBAT.castRule
@@ -459,6 +460,14 @@ local function makeG(self, a)
 		end,
 		ground = function()
 			return if self.dry then a.ground else true
+		end,
+		-- 발밑의 땅(몸 아래에서 처음 만나는 땅 · 발판의 윗면): 땅을 치는 기술을 공중에서 써도 그 땅을 친다(2026-12-02 살라맨더 화염 강타 · 화산권 — 화면 cast.luau와 같은 셈)
+		floorY = function()
+			local y = oy()
+			if room.scene then
+				return BossPat.floorBelow(room.scene, ox(), y)
+			end
+			return if self.dry and a.floor then max(y, a.floor) else y
 		end,
 		big = function()
 			return Buffs.big(hero)

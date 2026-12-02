@@ -14,6 +14,7 @@ local Kitset = require(lune.kitset)
 local CHARS = require(lune.data["chars.generated"])
 local COMBAT = require(lune.data["combat.generated"])
 local LavaGim = require(lune.sim.lavagim) -- 부위가 있는 보스의 겨눌 자리(Gim.aimAt — 2026-11-10)
+local BossPat = require(lune.sim.bosspat) -- 발밑의 땅(floorBelow — g.floorY)
 local FxArt = require(script.Parent.fxart)
 local Sprite = require(script.Parent.sprite)
 
@@ -197,6 +198,11 @@ local function makeG(self, a)
 		end,
 		ground = function()
 			return a.ground
+		end,
+		-- 발밑의 땅(서버 sim/caster.luau와 같은 셈): 땅에 서 있으면 몸의 자리 그대로
+		floorY = function()
+			local y = oy()
+			return if self.scene then BossPat.floorBelow(self.scene, ox(), y) else y
 		end,
 		big = function()
 			return if a.scale > 1 then 1.5 else 1

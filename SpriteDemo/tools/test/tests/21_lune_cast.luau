@@ -1259,7 +1259,7 @@ do -- 살라맨더 리마스터의 그림(2026-11-30): 모든 기술 · 몸을 �
 		local seed = 7
 		local mob = { x = 160, y = 100, h = 16, boss = true }
 		local g = setmetatable({
-			x = 100, y = 100, dir = 1, clock = 1.23, held = 1, ground = true, toggle = false, riding = false, wskin = wskin, fx = fx, authority = false,
+			x = 100, y = 100, dir = 1, clock = 1.23, held = 1, ground = true, floorY = 100, toggle = false, riding = false, wskin = wskin, fx = fx, authority = false,
 			tone = { d = 1, n = 2, l = 3, w = 4 },
 			s = { heat = heat, enh = enh, lastHit = 0, emberAt = 0, aura = 0, step = 0, fullOn = heat >= 100, enhAt = -9, links = 0 },
 			hero = { scale = 1, vx = 0 }, pose = { clip = "idle", f = 0 }, cam = { x = -92, y = -38 },
