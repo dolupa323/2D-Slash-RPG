@@ -59,6 +59,10 @@ local layoutKey = "" -- 놓은 화면 틀(바뀌면 다시 놓는다)
 local nameStr, hintStr = "", "" -- 이름표의 이름 · 아래 줄의 안내(폭을 재는 데 쓴다)
 local baseName = "" -- 말을 건 주민의 이름(「@id 」가 붙은 말이 끝나면 이 이름으로 돌아온다)
 local curText = "" -- 지금 말(「@id 」를 뗀 것)
+-- 내 캐릭터의 말(「@hero 」 — 2026-12-02 유저 의견: "플레이어와 NPC의 말 상자가 같기 때문에, 가독성이 떨어지며 스토리 몰입이 힘듭니다"):
+--  이름표를 판의 오른쪽 끝에 · 테두리를 금빛으로 · 대사를 따뜻한 흰빛으로(주민의 말 = 왼쪽 · 민트 테두리 · 흰 대사 그대로) [제가 정한 것]
+local heroLine = false
+Talk.HERO_TEXT = Color3.fromRGB(233, 222, 184) -- (글 색 C.text 6 : 금빛 C.gold 4)
 -- 고르는 말(Talk.menu — 2026-10-18, 메이플스토리의 NPC 대화처럼): 한 주민에게 할 일이 둘 넘게 있으면 줄마다 하나씩 보이고 고른다
 local menuItems: { any }? = nil -- 지금 고르는 줄들 { text, color } — nil이면 고르는 중이 아니다
 local menuPick: ((number) -> ())? = nil
@@ -172,6 +176,11 @@ local function layout()
 	local tW = select(1, titleText:size())
 	local titleW = if tW > 0 then math.min(tW, w - nameW - 60) + 12 else 0
 	local pw, ph, px, py = nameW + 12 + titleW, D.plateH, D.padX - 6, -math.floor(D.plateH / 2)
+	if heroLine then
+		px = w - D.padX + 6 - pw -- (내 캐릭터의 말: 오른쪽 끝)
+	end
+	plateEdge[1].BackgroundColor3 = if heroLine then C.gold else C.accent
+	plateEdge[2].BackgroundColor3 = plateEdge[1].BackgroundColor3
 	plateEdge[1].Position, plateEdge[1].Size = UDim2.fromOffset(px + 1, py), UDim2.fromOffset(pw - 2, ph)
 	plateEdge[2].Position, plateEdge[2].Size = UDim2.fromOffset(px, py + 1), UDim2.fromOffset(pw, ph - 2)
 	plateIn.Position, plateIn.Size = UDim2.fromOffset(px + 1, py + 1), UDim2.fromOffset(pw - 2, ph - 2)
@@ -179,8 +188,8 @@ local function layout()
 	plateEdge[1].Visible, plateEdge[2].Visible, plateIn.Visible = plate, plate, plate
 	nameText:show(plate)
 	titleText:show(plate)
-	nameText:move(D.padX, py + math.floor((ph - M.body) / 2))
-	titleText:move(D.padX + nameW + 12, py + math.floor((ph - M.small) / 2))
+	nameText:move(px + 6, py + math.floor((ph - M.body) / 2))
+	titleText:move(px + 6 + nameW + 12, py + math.floor((ph - M.small) / 2))
 	-- 아래 줄: 「수락 · 거절」 또는 「↑ 다음」
 	local bw, bh = D.button[1], D.button[2]
 	local cy = h - bh - 6
@@ -246,7 +255,7 @@ local function paintText(shown: number)
 			end
 			if seg then
 				item:set(seg.t)
-				item:color(if seg.key then C.accent else C.text)
+				item:color(if seg.key then C.accent elseif heroLine then Talk.HERO_TEXT else C.text)
 				item:move(cx, ty)
 				item:show(true)
 				cx += Ui.measure(seg.t, "body")
@@ -290,6 +299,7 @@ end
 
 local function show()
 	local who, text = Talk.speaker(lines[Talk.index] or "")
+	heroLine = string.match(lines[Talk.index] or "", "^@hero ") ~= nil
 	curText = text
 	nameStr = who or baseName
 	nameText:set(nameStr)

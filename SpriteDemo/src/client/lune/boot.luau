@@ -2414,6 +2414,14 @@ end
 
 -- 버프 자리(오른쪽 위): 켜 둔 사출기(시간 없이 맨 오른쪽) → 걸린 버프(건 차례로 — 그림 아래에 남은 초) → 열기(살라맨더).
 --  장마다 부르지만 글이 바뀔 때(1초에 한 번)만 다시 그린다(Hud.setBuffs)
+-- 버프 칸 아래의 남은 시간(2026-12-02 유저 의견: "분 단위의 효과는 n분으로 표시되지만, 초 단위에서는 그렇지 않습니다 … 단위가 존재하지 않는 스택과 헷갈릴수 있습니다"):
+--  1분이 넘으면 「n분」 · 그 아래는 「n초」(전에는 숫자만 — 살라맨더 연환 「3/5」 · 리퍼의 게이지처럼 수를 세는 칸과 같아 보였다). minute = false면 1분이 넘어도 초(리퍼의 소환수)
+local function buffTime(left: number, minute: boolean?): string
+	if left >= 60 and minute ~= false then
+		return Format.fill(BUFFTIP.min, { m = math.ceil(left / 60) })
+	end
+	return Format.fill(BUFFTIP.sec, { s = math.ceil(left) })
+end
 paintBuffs = function()
 	local me = state.me
 	if not me or not me.kit or not state.who then
@@ -2443,9 +2451,9 @@ paintBuffs = function()
 				pv = (string.gsub(string.gsub(("%.2f"):format(raw), "0+$", ""), "%.$", ""))
 			end
 			local eff = Format.fill(gb.text, { p = pv, n = pow }) -- (cut = 받는 피해 − — 2026-11-21 무니의 만월의 보호)
-			table.insert(list, { pic = gb.icon, text = if left >= 60 and BUFFTIP.min then Format.fill(BUFFTIP.min, { m = math.ceil(left / 60) }) else tostring(math.ceil(left)), hot = left < 5, tip = { kind = "sub", title = gb.name, tag = "", lines = { eff, leftText(left) } } })
+			table.insert(list, { pic = gb.icon, text = buffTime(left), hot = left < 5, tip = { kind = "sub", title = gb.name, tag = "", lines = { eff, leftText(left) } } })
 		elseif left > 0 then
-			table.insert(list, { pic = Quick.skillPic(b.id), text = tostring(math.ceil(left)), hot = left < 5, tip = { kind = "sub", title = nameOf(b.id), tag = "", lines = { effectOf(b.id), leftText(left) } } })
+			table.insert(list, { pic = Quick.skillPic(b.id), text = buffTime(left), hot = left < 5, tip = { kind = "sub", title = nameOf(b.id), tag = "", lines = { effectOf(b.id), leftText(left) } } })
 		end
 	end
 	-- 리퍼의 소환수(2026-12-01 밤 S570 — 사용자 "소환수 지속시간이 … 버프창에 보여야해 그래야 언제다시 소환해야하는지알지"): 나와 있는 소환수마다 그 스킬 그림 · 남은 초(1분이 넘어도 초 · 5초 아래면 노랑) ·
@@ -2455,7 +2463,7 @@ paintBuffs = function()
 		for _, id in KitSim.SUMS do
 			local left = (state.sums[id] or 0) - gone
 			if left > 0 then
-				table.insert(list, { pic = Quick.skillPic(id), text = tostring(math.ceil(left)), hot = left < 5, --[[ (1분이 넘어도 초로 — 다시 부를 때를 정확히: 제가 정한 것) ]] tip = { kind = "sub", title = nameOf(id), tag = "", lines = { effectOf(id), leftText(left) } } })
+				table.insert(list, { pic = Quick.skillPic(id), text = buffTime(left, false), hot = left < 5, --[[ (1분이 넘어도 초로 — 다시 부를 때를 정확히: 제가 정한 것) ]] tip = { kind = "sub", title = nameOf(id), tag = "", lines = { effectOf(id), leftText(left) } } })
 			end
 		end
 	end
@@ -2467,7 +2475,7 @@ paintBuffs = function()
 	-- 재점화(살라맨더 — 2026-11-03 사용자 "재점화가 써지고 나서 재사용 쿨 알수가 없어서 버프처럼 위에 보여야하고"): 버틴 뒤 다시 버틸 수 있을 때까지 그 스킬 그림 · 남은 시간
 	local rk = (me.rekindle or 0) - (state.now - (state.buffAt or state.now))
 	if rk > 0 and BUFFTIP.rekindle then
-		table.insert(list, { pic = "skill_sl_rekindle", text = if rk >= 60 then Format.fill(BUFFTIP.min, { m = math.ceil(rk / 60) }) else tostring(math.ceil(rk)), tip = { kind = "sub", title = nameOf("sl_rekindle"), tag = "", lines = { BUFFTIP.rekindle, leftText(rk) } } })
+		table.insert(list, { pic = "skill_sl_rekindle", text = buffTime(rk), tip = { kind = "sub", title = nameOf("sl_rekindle"), tag = "", lines = { BUFFTIP.rekindle, leftText(rk) } } })
 	end
 	-- 사신 게이지(리퍼 — 2026-10-31 게이지 직업): 버프 자리에 값(가득하면 노랑 — 사신화를 쓸 수 있다)
 	if state.who == "reaper" and me.kit and (me.kit.gauge or 0) > 0 and not state.formOn() then
@@ -2478,12 +2486,12 @@ paintBuffs = function()
 	-- 약해짐(쓰러진 벌칙 — 경험치 · 물건을 덜 얻는다): 해골 그림 · 1분이 넘으면 「N분」, 그 아래는 초(2026-10-18 — 전에는 보이지 않아 왜 덜 얻는지 알 수 없었다)
 	local weak = (state.weakLeft or 0) - (state.now - (state.weakAt or state.now))
 	if weak > 0 and not state.dead then
-		table.insert(list, { pic = "buff_death", text = if weak >= 60 then ("%d분"):format(math.ceil(weak / 60)) else tostring(math.ceil(weak)), tip = { kind = "none", title = BUFFTIP.weak.title, tag = "", lines = { BUFFTIP.weak.text, leftText(weak), BUFFTIP.weak.hint } } })
+		table.insert(list, { pic = "buff_death", text = buffTime(weak), tip = { kind = "none", title = BUFFTIP.weak.title, tag = "", lines = { BUFFTIP.weak.text, leftText(weak), BUFFTIP.weak.hint } } })
 	end
 	-- 경험치 쿠폰(유료 — 2026-10-20): 쿠폰 그림 · 남은 시간(게임 안에 있는 동안만 준다 — 서버의 Hero.tick)
 	local expLeft = (state.expLeft or 0) - (state.now - (state.expAt or state.now))
 	if expLeft > 0 and BUFFTIP.exp then
-		table.insert(list, { pic = "buff_exp", text = if expLeft >= 60 then ("%d분"):format(math.ceil(expLeft / 60)) else tostring(math.ceil(expLeft)), tip = { kind = "none", title = BUFFTIP.exp.title, tag = "", lines = { BUFFTIP.exp.text, leftText(expLeft), BUFFTIP.exp.hint } } })
+		table.insert(list, { pic = "buff_exp", text = buffTime(expLeft), tip = { kind = "none", title = BUFFTIP.exp.title, tag = "", lines = { BUFFTIP.exp.text, leftText(expLeft), BUFFTIP.exp.hint } } })
 	end
 	-- 룬의 힘(2026-11-07 — runeView.luau): 해방한 뒤 경험치 +100% 3분 (가호는 없어졌다 — 2026-11-16: 룬이 사람마다 자기 룬이라 남의 룬의 저주가 없다)
 	do
@@ -2491,7 +2499,7 @@ paintBuffs = function()
 		local RW = require(lune.data["rune.generated"]).rune
 		local power = RV.buffLeft()
 		if power > 0 then
-			table.insert(list, { pic = "buff_exp", text = if power >= 60 then ("%d분"):format(math.ceil(power / 60)) else tostring(math.ceil(power)), tip = { kind = "main", title = RW.words.buffTitle, tag = "", lines = { Format.fill(RW.words.buffTip, { p = math.floor(RW.buff.xp * 100 + 0.5) }), leftText(power) } } })
+			table.insert(list, { pic = "buff_exp", text = buffTime(power), tip = { kind = "main", title = RW.words.buffTitle, tag = "", lines = { Format.fill(RW.words.buffTip, { p = math.floor(RW.buff.xp * 100 + 0.5) }), leftText(power) } } })
 		end
 		-- 룬의 저주(2026-11-10 — 내게 붙어 다닌다: 맵을 옮겨도 · 다시 접속해도 남는다 · 내 룬을 해방하면 풀린다): 해골 그림 · 단계 · 빨갛게
 		local cs = RV.curse()
@@ -2503,7 +2511,7 @@ paintBuffs = function()
 	-- 드롭률 쿠폰(유료 — 2026-10-27): 쿠폰 그림 · 남은 시간(경험치 쿠폰과 같다)
 	local dropLeft = (state.dropLeft or 0) - (state.now - (state.dropAt or state.now))
 	if dropLeft > 0 and BUFFTIP.drop then
-		table.insert(list, { pic = "bm_drop", text = if dropLeft >= 60 then ("%d분"):format(math.ceil(dropLeft / 60)) else tostring(math.ceil(dropLeft)), tip = { kind = "none", title = BUFFTIP.drop.title, tag = "", lines = { BUFFTIP.drop.text, leftText(dropLeft), BUFFTIP.drop.hint } } })
+		table.insert(list, { pic = "bm_drop", text = buffTime(dropLeft), tip = { kind = "none", title = BUFFTIP.drop.title, tag = "", lines = { BUFFTIP.drop.text, leftText(dropLeft), BUFFTIP.drop.hint } } })
 	end
 	-- 영구 게임 패스(2026-10-22 — 경험치 · 드롭률 1.25배 패스): 버프 줄 끝에 그 상품의 그림 · 시간 대신 「영구」 · 설명 = 더하는 몫(%)
 	if me.passes and BUFFTIP.pass then
@@ -3517,11 +3525,46 @@ local function listen()
 			Music.jingle("jobup")
 		end
 	end)
+	-- 새로 들어온 더 좋은 장비(2026-12-02 유저 의견: "기존 장착하고 있던 장비보다 더 좋은 장비가 가방에 들어올경우 닷 뱃지(알림 점)을 표시합니다"):
+	--  가방의 장비 가운데 지금 낀 것보다 좋은 것(칸의 초록 ▲ — BagWindow.better)이 아직 가방 창에서 보지 않은 것이면 가방 단추에 노란 점(가득 찬 탭의 점과 같은 점).
+	--  가방 창을 열면 그때의 것을 모두 본 것으로 적고 점을 끈다(BagWindow.onOpen) · 들어올 때 이미 있던 것도 한 번은 알린다 [제가 정한 것]
+	state.betterSeen = {}
+	state.betterNew = function(bag): boolean
+		local list = bag and bag.gear
+		if not state.me or not list then
+			return false
+		end
+		for i = 1, bag.size or #list do
+			local it = list[i]
+			if it and it.id ~= nil and not state.betterSeen[it.id] and BagWindow.better(state.me, bag, it) then
+				return true
+			end
+		end
+		return false
+	end
+	BagWindow.onOpen = function()
+		local bag = state.bag
+		local list = bag and bag.gear
+		if list and state.me then
+			for i = 1, bag.size or #list do
+				local it = list[i]
+				if it and it.id ~= nil and BagWindow.better(state.me, bag, it) then
+					state.betterSeen[it.id] = true
+				end
+			end
+		end
+		Hud.markMenu("bag", #Bag.fullTabs(bag) > 0)
+		phoneMark()
+	end
 	Net.OnClient("Bag", function(bag)
 		state.bag = bag
 		-- 가방이 가득 찼다(2026-10-18): 가방 단추에 점 · 새로 가득 찬 탭은 획득 알림에 한 줄(들어올 때의 첫 상태는 알리지 않는다)
 		local full, now = Bag.fullTabs(bag), {}
-		Hud.markMenu("bag", #full > 0)
+		if Windows.isOpen("bag") then
+			BagWindow.onOpen() -- (창이 열려 있으면 들어온 것을 바로 본 것으로)
+		else
+			Hud.markMenu("bag", #full > 0 or state.betterNew(bag))
+		end
 		phoneMark()
 		for _, tab in full do
 			now[tab] = true
@@ -3889,7 +3932,8 @@ function Boot.start()
 		for _, tab in fullNow do
 			state.bagFull[tab] = true
 		end
-		Hud.markMenu("bag", #fullNow > 0)
+		state.betterSeen = {} -- (캐릭터가 바뀌었다 — 새로 본다)
+		Hud.markMenu("bag", #fullNow > 0 or state.betterNew(got.bag))
 		phoneMark()
 		state.who = got.self.class
 		state.dead, state.skill, state.party = false, nil, nil

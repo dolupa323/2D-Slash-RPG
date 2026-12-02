@@ -10,7 +10,17 @@ function Boot.start()
 	--  (만들어 두면 화살표 키로 보이지 않는 캐릭터가 같이 걷고, 스마트폰에서는 기본 조이스틱이 뜬다)
 	local Players = game:GetService("Players")
 	Players.CharacterAutoLoads = false
+	-- 로블록스의 Shift Lock(시프트 락)을 끈다(2026-12-02 유저 의견: "Shift가 대쉬기로 기본설정이 되어 있는데, 이는 로블록스의 Shift Lock 기능과 충돌합니다"):
+	--  켜져 있으면 Shift를 누를 때 마우스가 화면 가운데에 잠긴다(3D 캐릭터가 없는 이 게임에서는 쓸 데가 없다). 장소의 StarterPlayer.EnableMouseLockOption(default.project.json)도 끄고, 들어온 사람마다 한 번 더
+	game:GetService("StarterPlayer").EnableMouseLockOption = false
+	local function noLock(player)
+		pcall(function()
+			player.DevEnableMouseLock = false
+		end)
+	end
+	Players.PlayerAdded:Connect(noLock)
 	for _, player in Players:GetPlayers() do
+		noLock(player)
 		if player.Character then
 			player.Character:Destroy()
 		end

@@ -130,7 +130,11 @@ function BagWindow.canPeek(has: boolean, selected: boolean, bulkOn: boolean, det
 	return has and not selected and not bulkOn and (detailOwner == nil or detailOwner == owner) and tabKey ~= "cash" and not dragging and not touch
 end
 
+BagWindow.onOpen = nil :: (() -> ())? -- 창을 열었다(boot — 새로 들어온 더 좋은 장비를 본 것으로 적고 가방 단추의 점을 끈다: 2026-12-02)
 function BagWindow.build(body: Frame, ctx, w: number, _h: number)
+	if BagWindow.onOpen then
+		task.defer(BagWindow.onOpen)
+	end
 	local ui = ctx.ui
 	local S = ItemCell.size()
 	local tab = 1
