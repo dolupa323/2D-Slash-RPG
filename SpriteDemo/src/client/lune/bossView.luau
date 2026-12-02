@@ -36,6 +36,11 @@ function BossView.init(root: Frame)
 	box.Visible = false
 	BossView.box = box
 	BossView.name = Ui.text(box, "", 0, 0, bw, { font = "body", color = C.gold, align = "center", outline = true })
+	-- 보스마다의 틀(2026-12-02 — 유저 의견 「보스마다 체력바 꾸미기」 → 사용자 "체력줄은 다 꾸며"): 체력 줄 뒤에 그 보스의 끝 장식 · 위아래 테(그림 = data/bossbar.generated · 틀이 없는 보스는 그대로)
+	BossView.frame = Stage.image(box, "BossFrame", "", 1, 1)
+	BossView.frame.ZIndex = 0
+	BossView.frame.Visible = false
+	BossView.frameKind = nil
 	BossView.bar = Ui.bar(box, 0, B.barY, bw, B.h, C.hp)
 	BossView.barFx = HpBar.attach(BossView.bar, bw, B.h) -- 닳은 자리가 밝게 남았다 줄어든다 · 번쩍임(사용자 2026-10-13: "몬스터 체력바도  유저 체력바처럼 고도화 되어야합니다.")
 	BossView.hpText = Ui.text(box, "", B.pad, B.barY + math.floor((B.h - M.small) / 2), bw - B.pad * 2, { align = "center", outline = true, z = 6 })
@@ -45,6 +50,40 @@ function BossView.init(root: Frame)
 	-- 데스 카운트(2026-10-27): 같은 줄의 왼쪽 끝에 「데스 카운트 5」(내 것 — 1이 남으면 빨갛게). 그 밖의 방에서는 비어 있다
 	BossView.lives = Ui.text(box, "", 0, Layout.WEEKLY.timeY, bw, { align = "left", color = C.dim, outline = true })
 	BossView.shownName, BossView.shownHp, BossView.shownPat = nil, nil, nil
+end
+
+-- 그 보스의 틀을 체력 줄 뒤에 놓는다(kind = 보스의 그림 이름 — towerlieutenant …). 틀이 없거나 그림을 아직 올리지 않았으면 감춘다(맨 체력 줄)
+--  rec = { x, y, w, h, 칸x, 칸y }: 그림판 안의 자리 · 틀 안에서 체력 줄의 왼쪽 위 — 체력 줄(0, barY)에 그 자리가 오게 놓는다. 폰은 좁은 줄(wTouch)에 맞춘 틀
+function BossView.setFrame(kind: string?)
+	local f = BossView.frame
+	BossView.frameKind = kind
+	if not f then
+		return
+	end
+	local BAR = require(lune.data["bossbar.generated"])
+	local ASSETS = require(lune.data["assets.generated"])
+	local set = kind and BAR.list[kind]
+	local rec = set and (if BossView.layoutTouch then set.touch else set.pc)
+	local img = ASSETS[BAR.sheet] or ""
+	-- 이름 · 패턴의 이름 · 남은 시간 줄이 틀의 위 · 아래 테(top · bot = 체력 줄 밖으로 나온 점)에 겹치지 않게 비킨다(이름 = 본문 글씨 12점 · 체력 줄 위 6점 틈 / 패턴 = 줄 아래 4점 틈)
+	local on = rec ~= nil and img ~= ""
+	local up = if on then math.max(0, (set.top or 0) - 5) else 0
+	local down = if on then math.max(0, (set.bot or 0) - 3) else 0
+	local B = Layout.BOSS
+	BossView.name:move(0, -up)
+	BossView.pat:move(0, B.patY + down)
+	BossView.week:move(0, Layout.WEEKLY.timeY + down)
+	BossView.lives:move(0, Layout.WEEKLY.timeY + down)
+	if not on then
+		f.Visible = false
+		return
+	end
+	f.Image = img
+	f.ImageRectOffset = Vector2.new(rec[1], rec[2])
+	f.ImageRectSize = Vector2.new(rec[3], rec[4])
+	f.Size = UDim2.fromOffset(rec[3], rec[4])
+	f.Position = UDim2.fromOffset(-rec[5], Layout.BOSS.barY - rec[6])
+	f.Visible = true
 end
 
 -- 주간 보스의 방의 상태(서버의 WeekView · 방에 들어설 때의 room.weekly — sim/weekly.luau의 roomView): 남은 시간을 받은 뒤로 흐르게 한다. nil = 주간의 방이 아니다
@@ -353,6 +392,9 @@ function BossView:update(dt: number)
 		if BossView.shownName ~= nameText then
 			BossView.shownName = nameText
 			BossView.name:set(nameText)
+		end
+		if BossView.frameKind ~= shown.def.sprite then
+			BossView.setFrame(shown.def.sprite)
 		end
 		if BossView.shownMob ~= shown then
 			BossView.shownMob = shown -- 다른 보스 · 다시 나타난 보스: 효과 없이 그대로 놓는다

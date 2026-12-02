@@ -417,7 +417,8 @@
   "cine_mural_reaper.png",
   "cine_mural_mooni.png",
   "cine_mural_salamander.png",
-  "shop_bg.png"
+  "shop_bg.png",
+  "bossbar.png"
  ],
  "need": [],
  "hashes": {
@@ -838,6 +839,7 @@
   "cine_mural_reaper.png": "5c4752c4569da49f9439ba437c8cad15",
   "cine_mural_mooni.png": "d751c3384bca93ec68888ddbc1767b7b",
   "cine_mural_salamander.png": "6d12afc9a1b6354774c6dbade743581d",
-  "shop_bg.png": "967296300d765673a6bb7efb12280f73"
+  "shop_bg.png": "967296300d765673a6bb7efb12280f73",
+  "bossbar.png": "6d6d4d555627158bf4cd9018de0ad4d7"
  }
 }
