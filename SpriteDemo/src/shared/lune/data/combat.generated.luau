@@ -169,7 +169,7 @@ return {
 						reach = 120,
 						w = 2,
 						zone = { from = 0, to = 120, up = 60 },
-						wave = { at = 105, speed = 120, range = 250, w = 8, up = 12, fx = "fx_wave" },
+						wave = { at = 105, speed = 120, range = 250, w = 11, cx = 2, up = 22, fx = "fx_wave" },
 						sfx = "boss_slam",
 						fx = {
 							{ clip = "fx_slam", dx = 105 },
@@ -276,7 +276,7 @@ return {
 						far = 125,
 						every = 5,
 						w = 3,
-						wave = { at = 113, speed = 170, range = 460, w = 8, up = 28, dir = "front", look = "shock", fx = "fx_shock" },
+						wave = { at = 113, speed = 170, range = 460, w = 13, cx = 2, up = 18, dir = "front", look = "shock", fx = "fx_shock" },
 						sfx = "boss_shot",
 						fx = {
 							{ clip = "fx_smash", dx = 113 },
@@ -371,7 +371,7 @@ return {
 						from = 0.5,
 						every = 12,
 						w = 2,
-						wave = { at = 113, speed = 170, range = 460, w = 8, up = 28, dir = "front", look = "shock", n = 3, gap = 0.45, fx = "fx_shock" },
+						wave = { at = 113, speed = 170, range = 460, w = 13, cx = 2, up = 18, dir = "front", look = "shock", n = 3, gap = 0.45, fx = "fx_shock" },
 						sfx = "boss_shot",
 						fx = {
 							{ clip = "fx_smash", dx = 113 },
@@ -443,7 +443,7 @@ return {
 						act = 0.5,
 						rest = 0.7,
 						w = 3,
-						wave = { at = 80, speed = 360, range = 620, w = 10, up = 20, fly = 16, drop = 48, dropT = 0.12, dir = "front", fx = "fx_bolt" },
+						wave = { at = 80, speed = 360, range = 620, w = 28, up = 22, fly = 14, drop = 48, dropT = 0.12, dir = "front", fx = "fx_bolt" },
 						sfx = "boss_shot",
 						fx = {
 							{ clip = "fx_muzzle", dx = 84, dy = 48 },
@@ -459,7 +459,7 @@ return {
 						rest = 0.9,
 						every = 5,
 						w = 3,
-						wave = { at = 80, speed = 360, range = 620, w = 10, up = 20, fly = 16, drop = 48, dropT = 0.12, dir = "front", n = 4, gap = 0.62, fx = "fx_bolt" },
+						wave = { at = 80, speed = 360, range = 620, w = 28, up = 22, fly = 14, drop = 48, dropT = 0.12, dir = "front", n = 4, gap = 0.62, fx = "fx_bolt" },
 						sfx = "boss_shot",
 						fx = {
 							{ clip = "fx_muzzle", dx = 84, dy = 48 },
@@ -550,7 +550,7 @@ return {
 						from = 0.5,
 						every = 7,
 						w = 2,
-						wave = { at = 80, speed = 460, range = 700, w = 14, up = 22, fly = 18, drop = 44, dropT = 0.1, dir = "front", fx = "fx_pierce" },
+						wave = { at = 80, speed = 460, range = 700, w = 37, up = 33, fly = 14, drop = 44, dropT = 0.1, dir = "front", fx = "fx_pierce" },
 						sfx = "boss_shot",
 						fx = {
 							{ clip = "fx_blast", dx = 92, dy = 36 },
@@ -567,7 +567,7 @@ return {
 						from = 0.5,
 						every = 7,
 						w = 2,
-						wave = { at = 80, speed = 460, range = 700, w = 14, up = 70, lift = 12, fly = 50, drop = 12, dropT = 0.1, dir = "front", fx = "fx_pierce" },
+						wave = { at = 80, speed = 460, range = 700, w = 37, up = 45, lift = 12, fly = 26, drop = 12, dropT = 0.1, dir = "front", fx = "fx_pierce" },
 						sfx = "boss_shot",
 						fx = {
 							{ clip = "fx_blast", dx = 92, dy = 36 },
@@ -688,7 +688,7 @@ return {
 						every = 9,
 						w = 2,
 						zone = { from = -50, to = 50, up = 70 },
-						wave = { at = 0, speed = 220, range = 480, w = 10, up = 16, fx = "fx_shock" },
+						wave = { at = 0, speed = 220, range = 480, w = 17, cx = 2, up = 21, fx = "fx_shock" },
 						sfx = "boss_roar",
 						fx = {
 							{ clip = "fx_horn", dx = 4, dy = 70 },
@@ -737,7 +737,7 @@ return {
 						tell = 0.9,
 						act = 0.4,
 						rest = 0.6,
-						wave = { at = 90, speed = 300, range = 640, w = 12, up = 18, dir = "front", fx = "fx_blade" },
+						wave = { at = 90, speed = 300, range = 640, w = 13, cx = 3, up = 30, dir = "front", fx = "fx_blade" },
 						sfx = "boss_shot",
 						fx = {
 							{ clip = "fx_launch", dx = 90, dy = 8 },
@@ -752,7 +752,7 @@ return {
 						tell = 0.9,
 						act = 0.4,
 						rest = 0.6,
-						wave = { at = 90, speed = 300, range = 640, w = 12, up = 70, lift = 12, fly = 30, dir = "front", fx = "fx_bladeHigh" },
+						wave = { at = 90, speed = 300, range = 640, w = 21, cx = 4, up = 74, lift = 12, fly = 23, dir = "front", fx = "fx_bladeHigh" },
 						sfx = "boss_shot",
 						fx = {
 							{ clip = "fx_launch", dx = 90, dy = 50 },
@@ -1116,7 +1116,7 @@ return {
 						reach = 100,
 						w = 2,
 						zone = { from = 20, to = 80, up = 50 },
-						wave = { at = 70, speed = 220, range = 420, w = 12, up = 18, dir = "front", fx = "fx_wave" },
+						wave = { at = 70, speed = 220, range = 420, w = 25, cx = -3, up = 34, dir = "front", fx = "fx_wave" },
 						sfx = "boss_swing",
 						fx = {
 							{ clip = "fx_splash", dx = 50 },
@@ -1437,7 +1437,7 @@ return {
 						rest = 1,
 						every = 6,
 						w = 2,
-						wave = { at = 80, speed = 300, range = 700, w = 14, up = 18, dir = "front", fx = "fx_breath" },
+						wave = { at = 80, speed = 300, range = 700, w = 44, cx = 16, up = 17, dir = "front", fx = "fx_breath" },
 						sfx = "boss_shot",
 						fx = {
 							{ clip = "fx_breath", dx = 80, dy = 4 },
@@ -1454,7 +1454,7 @@ return {
 						rest = 1,
 						every = 6,
 						w = 2,
-						wave = { at = 80, speed = 300, range = 700, w = 14, up = 70, lift = 12, fly = 30, dir = "front", fx = "fx_breath" },
+						wave = { at = 80, speed = 300, range = 700, w = 44, cx = 16, up = 45, lift = 12, fly = 28, dir = "front", fx = "fx_breath" },
 						sfx = "boss_shot",
 						fx = {
 							{ clip = "fx_breath", dx = 80, dy = 50 },
@@ -1985,7 +1985,7 @@ return {
 						rest = 0.48,
 						w = 3,
 						zone = { from = 130, to = 260, up = 70 },
-						wave = { at = 260, speed = 200, range = 260, w = 10, up = 16, dir = "front", fx = "fx_wave" },
+						wave = { at = 260, speed = 200, range = 260, w = 20, cx = -1, up = 10, dir = "front", fx = "fx_wave" },
 						sfx = "boss_swing",
 						fx = {
 							{ clip = "fx_slam", dx = 195 },
@@ -2172,7 +2172,7 @@ return {
 						rest = 0.6,
 						w = 2,
 						every = 5,
-						wave = { at = 40, speed = 220, range = 380, w = 10, up = 16, n = 3, gap = 0.8, fx = "fx_wave" },
+						wave = { at = 40, speed = 220, range = 380, w = 20, cx = -1, up = 10, n = 3, gap = 0.8, fx = "fx_wave" },
 						sfx = "boss_slam",
 						fx = {
 							{ clip = "fx_slam", dx = 0 },

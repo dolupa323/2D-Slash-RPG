@@ -1436,7 +1436,8 @@ function Room:step(heroes, dt: number)
 			w.x += w.dir * move
 			w.left -= move
 			for id, h in heroes do
-				if not w.hit[id] and h.alive and math.abs(h.x - w.x) <= w.def.w + HERO_W and w.y - h.y < w.def.up and w.y - h.y >= (w.def.lift or 0) and h.y <= w.y + 4 then -- lift = 발이 이만큼 떠 있어야 맞는다(높은 화살: 서 있으면 머리 위로 지나간다 — 2026-10-27)
+				-- cx = 맞는 자리의 가운데가 그림의 발(w.x)에서 가는 쪽으로 비켜 있는 만큼(2026-12-02 사용자 "맞춰" — w · cx · up · lift = 그림의 또렷한 몸: 시험 230)
+				if not w.hit[id] and h.alive and math.abs(h.x - (w.x + w.dir * (w.def.cx or 0))) <= w.def.w + HERO_W and w.y - h.y < w.def.up and w.y - h.y >= (w.def.lift or 0) and h.y <= w.y + 4 then -- lift = 발이 이만큼 떠 있어야 맞는다(높은 화살: 서 있으면 머리 위로 지나간다 — 2026-10-27)
 					w.hit[id] = true
 					self:hurtHero(events, h, w.mob, w.mul, nil, nil, w.pat)
 				end

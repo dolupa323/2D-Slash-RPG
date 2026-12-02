@@ -1,0 +1,51 @@
+# 보스의 물결 · 화살 그림의 「또렷한 몸」을 잰다 → 시험 230(tests/230_lune_boss_wave_fit.luau)의 CORE 표
+#  (2026-12-02 사용자 "맞춰": 물결 · 화살의 판정 = 그림. 그림을 바꾸면 이것을 다시 돌려 230의 CORE와 공방 design/weekboss.js · bosses.js의 wave(w · cx · up · lift · fly)를 고친다)
+#  또렷한 몸 = 불투명(alpha > 128)하고 밝은(가장 센 빛 > 90 — 옅은 연기 · 그늘은 뺀다) 점들의 5 ~ 95% 범위(흩날리는 몇 점은 뺀다) · 장마다 재어 가장 넓은 것
+#  가로 = 그림의 발(ox)에서 가는 쪽(+) · 세로 = 그림의 발(oy)에서 위로(+) — fly는 더하지 않는다
+#  쓰기: python tools/wave_core.py
+import os, re, sys
+from PIL import Image
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+CHARS = os.path.join(ROOT, "src", "shared", "lune", "data", "chars.generated.luau")
+PAGES = os.path.join(ROOT, "assets", "lune")
+# (보스, 그림) — combat.generated의 story.patterns[].wave.fx
+WANT = [("fallenknight", "fx_shock"), ("fallenknight", "fx_blade"), ("fallenknight", "fx_bladeHigh"), ("shadowarcher", "fx_bolt"), ("shadowarcher", "fx_pierce"),
+        ("sluicekeeper", "fx_wave"), ("towerlieutenant", "fx_wave"), ("lavagiant", "fx_wave"), ("scoutcaptain", "fx_shock"), ("olddragon", "fx_breath")]
+src = open(CHARS, encoding="utf-8").read()
+pages = {}
+def page(n):
+    if n not in pages:
+        pages[n] = Image.open(os.path.join(PAGES, f"chars_{n}.png")).convert("RGBA")
+    return pages[n]
+def clip(kind, fx):
+    i = src.index(f"\n\t\t{kind} = {{")
+    j = src.index(f"\n\t\t\t\t{fx} = {{", i)
+    k = src.index("\n\t\t\t\t},", j)
+    block = src[j:k]
+    num = lambda key: int(re.search(rf"\b{key} = (-?\d+)", block).group(1))
+    frames = [list(map(int, m.group(1).split(", "))) for m in re.finditer(r"\{ (\d+(?:, -?\d+)+) \}", block)]
+    return num("ox"), num("oy"), frames
+def pct(v, q):
+    v = sorted(v)
+    return v[min(len(v) - 1, int(q * len(v)))]
+for kind, fx in WANT:
+    ox, oy, frames = clip(kind, fx)
+    x0 = x1 = h0 = h1 = None
+    for f in frames:
+        pg, sx, sy, sw, sh, dx, dy = f[:7]
+        px = page(pg).crop((sx, sy, sx + sw, sy + sh)).load()
+        xs, hs = [], []
+        for yy in range(sh):
+            for xx in range(sw):
+                r, g, b, a = px[xx, yy]
+                if a > 128 and max(r, g, b) > 90:
+                    xs.append(dx + xx - ox)
+                    hs.append(oy - (dy + yy))
+        if xs:
+            a0, a1, b0, b1 = pct(xs, .05), pct(xs, .95), pct(hs, .05), pct(hs, .95)
+            x0 = a0 if x0 is None else min(x0, a0)
+            x1 = a1 if x1 is None else max(x1, a1)
+            h0 = b0 if h0 is None else min(h0, b0)
+            h1 = b1 if h1 is None else max(h1, b1)
+    print(f'\t["{kind}/{fx}"] = {{ {x0}, {x1}, {h0}, {h1} }},')

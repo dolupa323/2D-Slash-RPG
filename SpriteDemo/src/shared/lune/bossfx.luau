@@ -614,8 +614,9 @@ function BossFx.tell(ctx, x: number, y: number, dir: number, p, k: number, a: nu
 		BossFx.area(ctx, lo, hi, y, min(p.zone.up, 230), k, nil, mark)
 	end
 	if p.wave and p.wave.dir == "front" and not p.zone then -- 검기 · 화살이 날아갈 길(맞는 높이)
-		local x0 = x + dir * p.wave.at
-		local lo, hi = span(x0, x0 + dir * p.wave.range)
+		-- 맞는 몸(가운데 = 떠난 자리 + cx · 너비 ± w)이 지나가는 길 전부(2026-12-02 "맞춰" — 그 전: 떠난 자리 ~ range만, 몸의 너비를 빼고)
+		local c0 = x + dir * (p.wave.at + (p.wave.cx or 0))
+		local lo, hi = span(c0 - dir * (p.wave.w or 0), c0 + dir * (p.wave.range + (p.wave.w or 0)))
 		BossFx.area(ctx, lo, hi, y, p.wave.up, k, BossFx.liftDrawn(p.wave.lift), mark)
 	end
 	if p.hook then -- 낚아채기(불씨 도둑 두목)
