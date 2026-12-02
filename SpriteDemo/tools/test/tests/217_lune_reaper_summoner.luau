@@ -68,6 +68,17 @@ local function run(room, h, secs: number, pin: { [number]: number }?)
 						g.n += 1
 						g.dmg += hit.dmg or hit.amount or 0
 						g.mobs[hit.mob] = (g.mobs[hit.mob] or 0) + 1
+						-- (타수 나누기 — 2026-12-02: 한 타가 몇 줄로 왔는가 · 줄의 합 = 그 타의 피해)
+						local ls = hit.lines or { hit.dmg }
+						local sum = 0
+						for _, d in ls do
+							sum += d
+						end
+						g.lineN = g.lineN or {}
+						g.lineN[#ls] = (g.lineN[#ls] or 0) + 1
+						if sum ~= hit.dmg then
+							g.badSum = (g.badSum or 0) + 1
+						end
 						if hit.main then
 							g.main += 1
 						end
@@ -304,4 +315,23 @@ do
 		eq(d.alpha, 0.7, id .. ": 비치는 정도 0.7")
 	end
 	eq(COMBAT.placed.rp_ghost.atkN, 6, "망령 기사의 치기 = 6장(0.5초)")
+end
+
+-- ⑫ 타수 나누기(2026-12-02 사용자 "리퍼 순수 소환수딜을 타수분할하고 데미지도 올려서 엑시온이랑 비슷한수준까지맞춰"):
+--   소환수의 한 번의 공격 = 설계 lines줄(두건 쓴 눈 3 · 외눈 까마귀 4 · 망령 기사 6 · 망령 군주 8 — 차수의 COMBAT.lines.per) · 줄의 합 = 그 타의 피해(나눠 띄울 뿐) · 크리티컬은 없다(그대로)
+do
+	local want = { rp_form = 3, rp_wisp2 = 4, rp_ghost = 6, rp_ghost2 = 8 }
+	for _, id in SUMS do
+		eq(COMBAT.placed[id].lines, want[id], id .. ": 한 번의 공격 = " .. want[id] .. "줄")
+		local room, h = arena({ rp_soul = 10, [id] = 10 })
+		room:place(h, id, 1, { hits = {}, kills = {} })
+		local g = run(room, h, 12, { X + 200 })[id]
+		expect(g ~= nil and g.n >= 2, id .. "이 친다")
+		local only = g and g.lineN and g.lineN[want[id]] == g.n
+		expect(only == true, id .. ": 모든 타가 " .. want[id] .. "줄로 온다")
+		expect(g ~= nil and (g.badSum or 0) == 0, id .. ": 줄의 합 = 그 타의 피해")
+	end
+	-- 초당 피해(rate)는 x1.05 — 허수아비 기준(시험 104 hard) 엑시온과 같게
+	eq(COMBAT.placed.rp_form.rate, 0.399, "두건 쓴 눈 rate 0.38 → 0.399")
+	eq(COMBAT.placed.rp_ghost2.rate, 1.46, "망령 군주 rate 1.39 → 1.46")
 end

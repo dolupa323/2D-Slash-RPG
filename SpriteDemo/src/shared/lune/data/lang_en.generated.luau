@@ -2087,6 +2087,7 @@ return {
 		["#초마다 초당 피해의 #% · 영혼 #을 태운다"] = "Every #s: #% of DPS · Burns # Souls",
 		["#초마다 초당 피해의 #% · 치유 최대 체력의 #%"] = "Every #s: #% of DPS · Heals #% of Max HP",
 		["#초마다 초당 피해의 #%"] = "Every #s: #% of DPS",
+		["#초마다 초당 피해의 #% (#타)"] = "Every #s: #% of DPS (# hits)",
 		["달빛 도끼가 하나 더 — 첫 도끼 피해의 #%"] = "+1 Moonlight Axe — #% of the first axe's DMG",
 		["떨어진 자리 둘레의 다른 적에게 도끼 피해의 #%"] = "#% of axe DMG to other enemies around the impact",
 		["#번째 타마다 떨어진다 · 도끼의 데미지 +#%"] = "Drops every # hits · Axe DMG +#%",

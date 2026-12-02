@@ -2095,14 +2095,15 @@ end
 
 -- 사출기 · 장치가 따로 넣는 한 타(그 졸개 하나에게). (sx, sy) = 그것이 날아오는 자리(화면이 그린다)
 --  tag = 그 타에 더 붙는 표시(i 몇째 발 · n 한 번에 나간 수 · hop 튕긴 것 · up 배운 강화(화면이 그 모습으로 그린다))
-function Room:proc(hero, mob, dmg: number, kind: string, sx: number, sy: number, mates, out, tag)
+-- lines = 그 타를 몇 줄로 띄우는가(없으면 한 줄 — 소환 리퍼의 소환수: 공방 combat.js PLACED의 lines · 2026-12-02 사용자 "리퍼 순수 소환수딜을 타수분할하고")
+function Room:proc(hero, mob, dmg: number, kind: string, sx: number, sy: number, mates, out, tag, lines: number?)
 	local extra = { proc = kind, sx = math.floor(sx + 0.5), sy = math.floor(sy + 0.5) }
 	if tag then
 		for k, v in tag do
 			extra[k] = v
 		end
 	end
-	self:strike(hero, mob, math.max(1, math.floor(dmg + 0.5)), hero.x, mates, out, extra)
+	self:strike(hero, mob, math.max(1, math.floor(dmg + 0.5)), hero.x, mates, out, extra, lines)
 end
 
 -- 리퍼가 적을 쓰러뜨렸다(2026-10-31 리퍼 리마스터 — 공방 design/combat.js KIT1.reaper):
@@ -2271,7 +2272,7 @@ function Room:stepPlaced(heroes, dt: number, events)
 				for _, mob in targets do
 					result = result or { hits = {}, kills = {} }
 					local roll = 1 + self.rng:NextNumber(-RULES.spread, RULES.spread) / 100
-					self:proc(hero, mob, base * roll * (if mob == hero.kit.mark then focus else 1), "summon", sx, sy, self.matesOf and self.matesOf(hero), result, { sum = p.skill, face = face, main = if mob == m then true else nil })
+					self:proc(hero, mob, base * roll * (if mob == hero.kit.mark then focus else 1), "summon", sx, sy, self.matesOf and self.matesOf(hero), result, { sum = p.skill, face = face, main = if mob == m then true else nil }, def.lines) -- (def.lines = 한 번의 공격을 몇 줄로 — 피해의 합은 그대로)
 				end
 				self.noteSkill = noteWas
 			end
