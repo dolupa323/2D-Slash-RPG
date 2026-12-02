@@ -25,6 +25,7 @@ function Input.bind(action: string, key: Enum.KeyCode)
 end
 
 local defaults: { [string]: Enum.KeyCode } = {}
+local base: { [string]: Enum.KeyCode } = {} -- 방향키 타입의 표(처음 markDefaults 때 — Input.applyType이 여기서 시작한다)
 local captureFn: ((Enum.KeyCode) -> ())? = nil
 
 -- 다음에 누르는 키 하나를 가로챈다(키 설정 창이 쓴다). nil을 주면 그만둔다
@@ -52,7 +53,10 @@ function Input.applyType(def)
 		end)
 		return if ok then k else nil
 	end
-	Input.reset() -- (먼저 처음의 표로 — 앞 타입에서 바꿔 둔 것이 남지 않게)
+	-- (먼저 처음의 표로 — 앞 타입에서 바꿔 둔 것이 남지 않게: 방향키 타입의 표(base) — 2026-12-02 WASD 타입이 줍기 · 창의 키도 옮기면서 Input.reset(지금 타입의 기본)이 아니라 base로)
+	for action, key in (if next(base) then base else defaults) do
+		Input.BIND[action] = key
+	end
 	for action, name in def.move do
 		local k = key(name)
 		if k and Input.BIND[action] ~= nil then
@@ -63,6 +67,13 @@ function Input.applyType(def)
 		local k = key(name)
 		if k then
 			Input.BIND["slot:" .. i] = k
+		end
+	end
+	-- 그 밖의 일(줍기 · 창 — "pickup" · "win:<창>"): 그 타입이 옮긴 것만(2026-12-02 WASD 타입 — 사용자 "퀘스트키 이런것도 다른데 배치")
+	for action, name in (def.keys or {}) do
+		local k = key(name)
+		if k and Input.BIND[action] ~= nil then
+			Input.BIND[action] = k
 		end
 	end
 	Input.markDefaults()
@@ -80,6 +91,9 @@ end
 -- 지금의 표를 "기본"으로 적어 둔다(기술 · 창의 키까지 다 묶은 뒤에 한 번 부른다)
 function Input.markDefaults()
 	defaults = table.clone(Input.BIND)
+	if not next(base) then
+		base = table.clone(Input.BIND) -- (처음 한 번 = 방향키 타입의 표 — 조작 타입을 깔 때 여기서 시작한다)
+	end
 end
 
 function Input.reset()

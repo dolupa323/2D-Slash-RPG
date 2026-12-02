@@ -39,12 +39,26 @@ do
 	end
 	for _, q in KT.list do
 		eq(#q.slots, UI.quick.n, q.id .. ": 퀵슬롯 칸마다 글쇠가 있다")
-		local used = { Space = "뛰기", Z = "줍기", N = "탈것" }
+		local keys = q.keys or {}
+		local used = { Space = "뛰기", N = "탈것" }
+		local pick = keys.pickup or "Z"
+		expect(used[pick] == nil, q.id .. ": 줍기의 글쇠 " .. pick)
+		used[pick] = "줍기"
 		for _, w in UI.windows do
-			if w.key then
-				expect(used[w.key] == nil, ("%s: 창의 키가 겹치지 않는다 %s"):format(q.id, w.key))
-				used[w.key] = "창 " .. w.id
+			local k = keys["win:" .. w.id] or w.key
+			if k then
+				expect(used[k] == nil, ("%s: 창의 키가 겹치지 않는다 %s(%s · %s)"):format(q.id, k, w.id, tostring(used[k])))
+				used[k] = "창 " .. w.id
 			end
+		end
+		for action in keys do
+			local okAction = action == "pickup"
+			for _, w in UI.windows do
+				if action == "win:" .. w.id and w.key then
+					okAction = true
+				end
+			end
+			expect(okAction, q.id .. ": 옮기는 키가 있는 일이다 " .. action)
 		end
 		for action, name in q.move do
 			expect(used[name] == nil, ("%s: %s의 글쇠 %s가 %s와 겹치지 않는다"):format(q.id, action, name, tostring(used[name])))
@@ -58,7 +72,11 @@ do
 		eq(#q.lines, 4, q.id .. ": 고르는 장의 글 넉 줄")
 	end
 	-- WASD 타입: 새 캐릭터의 칸(물약 · 사냥기 · 보스기 · 이동기)이 왼손이 닿는 글쇠
-	expect(wasd.slots[1] == "One" and wasd.slots[2] == "Q" and wasd.slots[3] == "E" and wasd.slots[4] == "LeftShift", "WASD 타입: 물약 1 · 사냥기 Q · 보스기 E · 이동기 Shift")
+	-- 2026-12-02 유저 의견의 추천 배치(사용자 "Wasd 배치는 따른 퀘스트키 이런것도 다른데배치"): 물약 C · 사냥기 J · 보스기 K · 대쉬 Q · L · 귀환 자리 V · 버프 자리 1 2 3 · 줍기 E
+	expect(wasd.slots[1] == "C" and wasd.slots[2] == "J" and wasd.slots[3] == "K" and wasd.slots[4] == "Q" and wasd.slots[6] == "L" and wasd.slots[8] == "V", "WASD 타입: 물약 C · 사냥기 J · 보스기 K · 대쉬 Q · L · V")
+	expect(wasd.slots[9] == "One" and wasd.slots[10] == "Two" and wasd.slots[11] == "Three", "WASD 타입: 칸 9 · 10 · 11 = 1 2 3(주기 버프)")
+	expect(wasd.keys.pickup == "E" and wasd.keys["win:quest"] ~= "J" and wasd.keys["win:skill"] ~= "K" and wasd.keys["win:guild"] ~= "L", "WASD 타입: 줍기 E · 퀘스트 · 스킬 · 길드 창의 키를 옮겼다")
+	expect(next(arrow.keys or {}) == nil, "방향키 타입은 옮기는 키가 없다")
 end
 
 -- ---- ② 화면의 키 표 ----
@@ -77,8 +95,8 @@ do
 	Input.rebind("pickup", Enum.KeyCode.C) -- 바꿔 둔 키
 	Input.applyType(typeOf("wasd"))
 	expect(Input.BIND.left == Enum.KeyCode.A and Input.BIND.right == Enum.KeyCode.D and Input.BIND.up == Enum.KeyCode.W and Input.BIND.down == Enum.KeyCode.S, "WASD 타입: 걷기 · 위 · 아래")
-	expect(Input.BIND["slot:1"] == Enum.KeyCode.One and Input.BIND["slot:3"] == Enum.KeyCode.E and Input.BIND["slot:14"] == Enum.KeyCode.G, "WASD 타입: 퀵슬롯의 글쇠")
-	expect(Input.BIND.jump == Enum.KeyCode.Space and Input.BIND.pickup == Enum.KeyCode.Z and Input.BIND["win:bag"] == Enum.KeyCode.I, "뛰기 · 줍기 · 창의 키는 그대로(바꿔 둔 줍기도 기본으로)")
+	expect(Input.BIND["slot:1"] == Enum.KeyCode.C and Input.BIND["slot:2"] == Enum.KeyCode.J and Input.BIND["slot:3"] == Enum.KeyCode.K and Input.BIND["slot:14"] == Enum.KeyCode.Four, "WASD 타입: 퀵슬롯의 글쇠")
+	expect(Input.BIND.jump == Enum.KeyCode.Space and Input.BIND.pickup == Enum.KeyCode.E and Input.BIND["win:bag"] == Enum.KeyCode.B and Input.BIND["win:quest"] == Enum.KeyCode.X and Input.BIND["win:map"] == Enum.KeyCode.M, "뛰기 그대로 · 줍기 E · 가방 B · 퀘스트 X · 월드맵 M(바꿔 둔 줍기도 그 타입의 기본으로)")
 	eq(next(Input.export()), nil, "타입을 깔면 그것이 기본이다(저장할 것이 없다)")
 	expect(Input.upText() ~= "↑", "WASD 타입: 「위」의 글이 ↑가 아니다(게임에서는 그 글쇠의 이름 W — 시험의 가짜 글쇠에는 이름이 없다)")
 	-- 그 타입에서 키를 바꾸면 그 차이만 저장한다 · 「기본으로」는 그 타입의 기본으로
@@ -92,13 +110,14 @@ do
 	local saved = { ["slot:2"] = "T" } -- (게임의 Input.export()가 주는 꼴 — 시험의 가짜 글쇠에는 이름(Name)이 없어 손으로 적는다)
 	expect(Input.BIND["slot:2"] == Enum.KeyCode.T and Input.BIND.left == Enum.KeyCode.A and changed == 0, "그 타입 위에서 키를 바꿨다")
 	Input.reset()
-	expect(Input.BIND["slot:2"] == Enum.KeyCode.Q and Input.BIND.left == Enum.KeyCode.A, "「기본으로」 = WASD 타입의 기본")
+	expect(Input.BIND["slot:2"] == Enum.KeyCode.J and Input.BIND.left == Enum.KeyCode.A and Input.BIND.pickup == Enum.KeyCode.E, "「기본으로」 = WASD 타입의 기본")
 	-- 저장된 것을 입힌다(다시 들어왔을 때: 타입을 깐 뒤 바꿔 둔 키)
 	Input.import(saved)
 	eq(Input.BIND["slot:2"], Enum.KeyCode.T, "바꿔 둔 키가 타입 위에 입혀진다")
 	-- 방향키 타입으로 되돌린다
 	Input.applyType(typeOf("arrow"))
 	expect(Input.BIND.left == Enum.KeyCode.Left and Input.BIND.up == Enum.KeyCode.Up and Input.BIND["slot:1"] == Enum.KeyCode.LeftControl and Input.BIND["slot:3"] == Enum.KeyCode.A and Input.BIND["slot:2"] == Enum.KeyCode.Q, "방향키 타입으로 되돌아간다")
+	expect(Input.BIND.pickup == Enum.KeyCode.Z and Input.BIND["win:bag"] == Enum.KeyCode.I and Input.BIND["win:quest"] == Enum.KeyCode.J and Input.BIND["win:guild"] == Enum.KeyCode.L, "방향키 타입: 줍기 Z · 창의 키도 되돌아간다")
 	eq(Input.upText(), "↑", "다시 ↑")
 	-- 한 타입 안에서 같은 글쇠를 두 일이 쓰지 않는다(깐 뒤의 표로)
 	for _, id in { "wasd", "arrow" } do

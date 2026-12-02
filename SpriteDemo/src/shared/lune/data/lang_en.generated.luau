@@ -7991,5 +7991,7 @@ return {
 		["산타는 초승달 마을 · 은달 항구 · 백석 대광장에만 내려온다"] = "Santa only lands in Crescent Village · Silvermoon Harbor · White Stone Forum",
 		["이 맵에 이미 산타가 있다"] = "Santa is already on this map",
 		["산타를 불렀다 — "] = "Called Santa — ",
+		["스킬 J K L · 대쉬 Q"] = "Skills J K L · Dash Q",
+		["물약 C · 줍기 E"] = "Potion C · Pick up E",
 	},
 }
