@@ -778,7 +778,12 @@ end
 -- ---------- 기술 ----------
 local function startSeg(id: string, seg: number, lv: number?)
 	local def = COMBAT.skills[id]
-	local sk = { id = id, def = def, seg = seg, t = 0, queued = false, vx = nil :: number?, move = 0, shown = {} }
+	local sk = { id = id, def = def, seg = seg, t = 0, queued = false, vx = nil :: number?, move = 0, shown = {}, air = false, avx = 0 }
+	-- 살라맨더의 1차 기술을 공중에서: 땅에 닿을 때까지 뛰던 기세를 잇는다(2~4차 기술의 avx와 같다 — 평소 달리기 빠르기까지 · 2026-12-02 사용자 "점프후 공격이 매끄럽지못허거나": 그 전에는 공중에서 옆으로 멈춰 곧장 떨어졌다)
+	if state.who == "salamander" and def.type ~= "move" and not state.body.ground then
+		local runCap = require(lune.config.game).RUN * (state.body.run or 1)
+		sk.air, sk.avx = true, math.clamp(state.body.vx or 0, -runCap, runCap)
+	end
 	local hot: any = state.enhOf(id, seg) -- (살라맨더의 강화판 — 서버에 함께 보내고 그 판을 강화판으로 그린다)
 	if seg > 1 and def.segs[seg - 1].charge then
 		hot = lv or 0 -- 모으기 다음 구간: 화면이 센 모은 단계를 보낸다 — 서버가 흐른 시간으로 검사해 흔들림 안이면 이 단계로 판정(보이는 범위 = 맞는 범위 · sim/kit.luau Kit.chargeClaim · 2026-11-11 밤)
@@ -1110,10 +1115,15 @@ local function trySkill(id: string, action: string?)
 		local cut = cur ~= nil and not kdef.instant and chainCut(id) -- (살라맨더의 잇기 — 위 chainCut)
 		if cur and not kdef.instant and not cut then
 			-- 같은 키를 한 번 더: 이어 누르는 구간이 나간다(암살의 마무리 · 염왕권 …)
+			local more = false
 			if cur.kit and cur.id == id then
 				cur.pressed = true
 				cur.action = action or cur.action
+				for i = (cur.seg or 1) + 1, #(cur.kdef.segs or {}) do
+					more = more or cur.kdef.segs[i].needPress == true
+				end
 			end
+			state.lastTry = if more then nil else "busy" -- (아래 skillBuf: 이어 누르는 구간이 없으면 기억해 두었다가 쓸 수 있게 되는 장에 나간다)
 			return
 		end
 		if (state.cds[id] or 0) > state.clock then
@@ -1138,6 +1148,7 @@ local function trySkill(id: string, action: string?)
 		-- 뛰는 중에도 쓰는 것: 사냥기 · 보스기(묶음이 따로 정한 것은 그대로). 땅에서 쓰는 기술은 땅에서만
 		local airOk = if kdef.air ~= nil then kdef.air else (castDef.type == "mob" or castDef.type == "boss")
 		if not state.body.ground and not state.held and (not airOk or kdef.ground) then -- (용암 거인에게 잡혀 공중에 묶인 동안은 땅에서 쓰는 것도 — 2026-11-10)
+			state.lastTry = "air" -- (아래 skillBuf: 살라맨더는 빠르게 내려와 땅에 닿는 장에 나간다)
 			return
 		end
 		if castDef.cd > 0 and not state.noCd(castDef.type) then -- (사신 각성 — 서버 world.luau Kit.noCd와 같다)
@@ -1174,7 +1185,9 @@ local function trySkill(id: string, action: string?)
 		if sk.id == id and nextSeg and nextSeg.next then
 			sk.queued = true
 			sk.action = action or sk.action
+			return
 		end
+		state.lastTry = if def.type == "move" then nil else "busy" -- (아래 skillBuf)
 		return
 	end
 	if (state.cds[id] or 0) > state.clock then
@@ -1553,9 +1566,40 @@ local function step()
 		Talk.close()
 	end
 
+	-- 살라맨더의 미리 누르기(2026-12-02 사용자 "살라 사용감이 안좋은 부분들이 있어 캔슬이 깔끔하게 안된다거나 점프후 공격이 매끄럽지못허거나 땅에 발을 붙여야만 쓸수있거나"):
+	--  그 전: 쓰는 중인 기술의 타가 다 나가기 전(잇기가 되기 전)에 누른 키 · 공중에서 누른 땅의 기술(화염 강타 · 화산권 · 파공권 · 천붕권)은 그냥 버려져 — 때를 맞춰 다시 눌러야 했다.
+	--  이제: 막힌 키를 기억해 두었다가(BUF.busy초) 쓸 수 있게 되는 첫 장에 나간다. 공중에서 누른 땅의 기술은 빠르게 내려와(떨어지는 가장 빠른 빠르기) 땅에 닿는 장에 나간다(BUF.air초 안)
+	local BUF = { busy = 0.35, air = 1.0 }
+	local function pressSkill(id: string, action: string?)
+		state.lastTry = nil
+		trySkill(id, action)
+		if state.who == "salamander" and state.lastTry then
+			state.skillBuf = { id = id, action = action, land = state.lastTry == "air", t = state.clock + (if state.lastTry == "air" then BUF.air else BUF.busy) }
+		end
+		state.lastTry = nil
+	end
+	local buf = state.skillBuf
+	if buf then
+		if state.who ~= "salamander" or state.dead or state.clock > buf.t then
+			state.skillBuf = nil
+		elseif buf.land and not body.ground and not state.held then
+			body.vy = math.max(body.vy or 0, require(lune.config.game).MAX_FALL) -- 내리꽂듯 내려온다
+		else
+			state.skillBuf = nil
+			state.lastTry = nil
+			trySkill(buf.id, buf.action)
+			if state.lastTry == "busy" and state.clock <= buf.t then
+				state.skillBuf = buf -- 아직 잇지 못한다: 남은 시간 동안 다시
+			elseif state.lastTry == "air" then
+				buf.land, buf.t = true, state.clock + BUF.air -- 앞 기술이 끝났는데 공중이다: 내려와 땅에 닿는 장에
+				state.skillBuf = buf
+			end
+			state.lastTry = nil
+		end
+	end
 	for id, def in COMBAT.skills do
 		if def.who == state.who and Input.take("skill:" .. id) then
-			trySkill(id)
+			pressSkill(id)
 		end
 	end
 	-- 퀵슬롯: 그 칸의 키를 누르면 칸에 놓인 것(물약 · 스킬)을 쓴다. 스마트폰의 칸 단추("tslot:")도 같은 길 — 놓인 것만 따로다(state.touchSlots)
@@ -1581,7 +1625,7 @@ local function step()
 				elseif what and state.Seq.of(what) then
 					state.runSeq(what) -- 시퀀스(2026-10-30): 넣어 둔 것을 앞 칸부터 차례대로(아래 「시퀀스를 쓰는 중」)
 				elseif what then
-					trySkill(what, from[1] .. i) -- 그 칸의 키(힘을 모을 때 누르고 있는지 본다)
+					pressSkill(what, from[1] .. i) -- 그 칸의 키(힘을 모을 때 누르고 있는지 본다)
 				end
 			end
 		end
@@ -1693,10 +1737,15 @@ local function step()
 		if mx ~= 0 and sk.def.segs[sk.seg].turn then
 			state.dir = mx -- 돌아볼 수 있는 구간(액시온의 힘 모으기 — 2026-10-28 사용자 "차징중에 느리게 이동 및 방향전환이 가능해야하고")
 		end
+		if sk.air and body.ground then
+			sk.air = false
+		end
 		if moving then
 			input = { mx = 0, vx = sk.vx, float = true, down = false }
 		elseif walk > 0 then
 			input = { mx = mx, speed = walk, down = false }
+		elseif sk.air then
+			input = { mx = 0, vx = sk.avx, down = false } -- (살라맨더 — 위 startSeg)
 		else
 			input = { mx = 0, vx = 0, down = false }
 		end
