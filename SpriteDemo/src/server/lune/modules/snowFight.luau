@@ -62,7 +62,7 @@ function SnowFight.on(s, what: any, dir: any, deps)
 	local hx, hy = Snow.hand(h.x, h.y, d)
 	local targets, byId = {}, {}
 	for _, t in deps.sessions do
-		if t ~= s and t.scene == s.scene and t.hero and t.hero.alive and t.player then
+		if t ~= s and t.scene == s.scene and t.hero and t.hero.alive and t.player and not t.shop then -- (상점 안의 사람은 그 맵에 보이지 않는다 — 2026-12-02 전면 점검)
 			local id = t.player.UserId
 			table.insert(targets, { id = id, x = t.hero.x, y = t.hero.y })
 			byId[id] = { s = t, x = t.hero.x, y = t.hero.y }

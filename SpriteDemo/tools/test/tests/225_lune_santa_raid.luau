@@ -217,6 +217,11 @@ do
 	a.snowBalls, a.snowScene, a.snowThrowAt = 3, a.scene, nil
 	SF.on(a, "throw", -1, deps)
 	eq(st.hp, hp0 - 1, "반대쪽으로 던지면 맞지 않는다")
+	-- 멀리서 던진 눈덩이(2026-12-02 전면 점검 — 그 전: 던질 때의 자리에서 10점 넘게 걸었으면 몸에 닿아도 버렸다)
+	SR.land(a, "ct", st.x - 20, st.x - D.hitW + 2, st.spot.y - 10, deps)
+	eq(st.hp, hp0 - 2, "산타가 20점 걸었어도 눈덩이가 지금 몸에 닿으면 맞는다")
+	SR.land(a, "ct", st.x, st.x - D.hitW - SR.SLACK - 2, st.spot.y - 10, deps)
+	eq(st.hp, hp0 - 2, "눈덩이가 닿은 자리가 몸 밖이면 맞지 않는다")
 	-- 끝까지 맞혀 쓰러뜨린다 → 선물
 	local guard = 0
 	while Santa.open(st) and guard < 500 do
@@ -297,6 +302,13 @@ do
 	cst.throwT = 0.01
 	SR.step(deps, 0.2, Xmas.FROM + 45 * 60 + 60)
 	expect(count(fired, "Hurt", a.player) == 1 and a.hero.hp == 1 and a.hero.alive, "산타가 던진 눈덩이에 맞는다(쓰러지지 않는다)")
+	-- 상점 안의 사람은 맞지 않는다(2026-12-02 전면 점검)
+	table.clear(fired)
+	a.shop = 1
+	cst.throwT = 0.01
+	SR.step(deps, 0.2, Xmas.FROM + 45 * 60 + 60)
+	eq(count(fired, "Hurt", a.player), 0, "상점 안의 사람은 산타의 눈덩이에 맞지 않는다")
+	a.shop = nil
 	_ = st4
 end
 

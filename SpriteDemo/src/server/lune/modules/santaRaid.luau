@@ -19,7 +19,8 @@ SantaRaid.rooms = {} -- [장면] = 산타의 판(sim/santa.luau)
 SantaRaid.done = {} -- [장면] = 이미 끝난 판의 번호(같은 판에 다시 내려오지 않게)
 SantaRaid.told = nil -- 모두에게 「산타가 내려왔다」를 알린 판의 번호
 SantaRaid.rng = Random.new()
-SantaRaid.SLACK = 10 -- 눈덩이가 닿을 때 산타가 처음 자리에서 이만큼(도트)까지 움직였어도 맞는다(걷는 빠르기 26 x 날아가는 때 0.5초 안팎)
+SantaRaid.SLACK = 10 -- 눈덩이가 닿을 때 그 자리가 산타의 지금 몸(가로 hitW)에서 이만큼(도트)까지 벗어나 있어도 맞는다
+--  (2026-12-02 전면 점검 — 그 전: 「던질 때의 산타 자리에서 10점」을 쟀다. 산타는 초당 26점을 걸어서 0.39초 넘게 날아간 눈덩이(멀리서 던진 것)는 몸에 닿아도 늘 버려졌다)
 SantaRaid.SNAP = 2 -- 이 초마다 판을 다시 보낸다(화면의 걷기가 어긋나지 않게)
 local calls = 0
 
@@ -44,7 +45,7 @@ local function throw(deps, st)
 	local hx, hy = Santa.hand(st)
 	local targets, byId = {}, {}
 	for _, t in deps.sessions do
-		if t.scene == st.key and t.hero and t.hero.alive and t.player then
+		if t.scene == st.key and t.hero and t.hero.alive and t.player and not t.shop then -- (상점 안의 사람은 그 맵에 보이지 않는다 — 맞지 않는다)
 			local id = t.player.UserId
 			table.insert(targets, { id = id, x = t.hero.x, y = t.hero.y })
 			byId[id] = { s = t, x = t.hero.x, y = t.hero.y }
@@ -81,11 +82,12 @@ local function throw(deps, st)
 end
 
 -- 쓰러뜨렸다: 맞힌 사람마다 선물(하루 daily번 · minHits번 넘게) · 쓰러뜨린 수가 sleighAt이면 썰매
-local function reward(deps, st, at: number)
+local function reward(deps, st)
 	for _, p in deps.sessions do
 		local uid = p.player and p.player.UserId
 		local n = uid and st.hits[uid]
 		if n and p.hero and p.acct then
+			local at = Winter.clock() + (p.evShift or 0) -- (그 사람의 날짜 — 그 전: 마지막 한 방을 친 사람의 미리 보기 시계로 모두의 하루 횟수를 적었다: 2026-12-02 전면 점검)
 			p.acct.wn = p.acct.wn or Winter.new()
 			local ok, why = Santa.take(p.acct.wn, n, at)
 			local text
@@ -180,7 +182,9 @@ function SantaRaid.step(deps, dt: number, at: number)
 		end
 		if st.ph == "over" then
 			SantaRaid.rooms[key] = nil
-			SantaRaid.done[key] = st.id
+			if not st.forced then -- (관리자가 부른 산타는 판의 번호를 덮어쓰지 않는다 — 덮어쓰면 끝난 판의 산타가 다시 내려왔다: 2026-12-02 전면 점검)
+				SantaRaid.done[key] = st.id
+			end
 		end
 	end
 end
@@ -200,8 +204,8 @@ function SantaRaid.land(s, key: string, x0: number, bx: number, by: number, deps
 	if not Santa.open(st) or not s.player then
 		return
 	end
-	if math.abs(st.x - x0) > SantaRaid.SLACK then
-		return -- 그새 비켰다
+	if math.abs(st.x - bx) > D.hitW + SantaRaid.SLACK then
+		return -- 그새 비켰다(눈덩이가 닿은 자리가 산타의 지금 몸 밖)
 	end
 	local downed = Santa.hit(st, s.player.UserId)
 	deps.toRoom(key, "SnowHit", key, 0, bx, by, 1, s.player.UserId)
@@ -209,7 +213,7 @@ function SantaRaid.land(s, key: string, x0: number, bx: number, by: number, deps
 	st.snapT = 0
 	if downed then
 		deps.toRoom(key, "Megaphone", W.down)
-		reward(deps, st, Winter.clock() + (s.evShift or 0))
+		reward(deps, st)
 	end
 end
 

@@ -7995,5 +7995,7 @@ return {
 		["물약 C · 줍기 E"] = "Potion C · Pick up E",
 		["성벽 돌 던지기"] = "Rampart Hurl",
 		["등롱 불꽃"] = "Lantern Flame",
+		["산타가 {place}의 트리 곁에 내려왔다! 눈을 주워 던져 맞히면 선물을 준다"] = "Santa has landed by the tree in {1}! Scoop up snow and hit him for gifts",
+		["산타가 내려왔다! 눈을 주워 던져 맞히세요"] = "Santa has landed! Scoop up snow and throw it at him",
 	},
 }

@@ -62,6 +62,7 @@ local curText = "" -- 지금 말(「@id 」를 뗀 것)
 -- 내 캐릭터의 말(「@hero 」 — 2026-12-02 유저 의견: "플레이어와 NPC의 말 상자가 같기 때문에, 가독성이 떨어지며 스토리 몰입이 힘듭니다"):
 --  이름표를 판의 오른쪽 끝에 · 테두리를 금빛으로 · 대사를 따뜻한 흰빛으로(주민의 말 = 왼쪽 · 민트 테두리 · 흰 대사 그대로) [제가 정한 것]
 local heroLine = false
+local cineHero = false -- 장면(퀘스트 연출)의 이번 말이 내 캐릭터의 말인가(Talk.cine의 hero — 2026-12-02 전면 점검: 장면 속 내 말에도 오른쪽 금빛 이름표)
 Talk.HERO_TEXT = Color3.fromRGB(233, 222, 184) -- (글 색 C.text 6 : 금빛 C.gold 4)
 -- 고르는 말(Talk.menu — 2026-10-18, 메이플스토리의 NPC 대화처럼): 한 주민에게 할 일이 둘 넘게 있으면 줄마다 하나씩 보이고 고른다
 local menuItems: { any }? = nil -- 지금 고르는 줄들 { text, color } — nil이면 고르는 중이 아니다
@@ -299,7 +300,7 @@ end
 
 local function show()
 	local who, text = Talk.speaker(lines[Talk.index] or "")
-	heroLine = string.match(lines[Talk.index] or "", "^@hero ") ~= nil
+	heroLine = string.match(lines[Talk.index] or "", "^@hero ") ~= nil or (Talk.npc == Talk.CINE and cineHero)
 	curText = text
 	nameStr = who or baseName
 	nameText:set(nameStr)
@@ -351,6 +352,9 @@ end
 -- 말을 시작한다. questName = 이름표 뒤의 퀘스트 이름 · finish = 마지막 말 뒤에 일어날 일 · finishHint = 그 일의 이름(「수락」이면 「수락 · 거절」 단추, 「완료」면 「↑ 완료」)
 --  opts.ask = 묻는 말(마지막 장에 「finishHint」 · 「거절」 단추 — 단추를 눌러야 finish)
 function Talk.start(npc, list: { string }, questName: string?, finish: (() -> ())?, finishHint: string?, opts: { ask: boolean? }?)
+	if npc ~= Talk.CINE then
+		cineHero = false
+	end
 	-- 고르는 말이 떠 있던 중에 다른 말(장면 · 이야기)이 오면 고르는 말을 걷는다 — 남아 있으면 말이 비고 다음 ↑가 옛 고르기를 했다(2026-10-18 검토)
 	if menuItems then
 		menuItems, menuPick = nil, nil
@@ -370,8 +374,8 @@ function Talk.start(npc, list: { string }, questName: string?, finish: (() -> ()
 	show()
 end
 
--- 장면(퀘스트 연출)의 한 말: name = 이름표(nil이면 이름표 없이 — 속마음) · text = 말. text가 nil이면 닫는다. 넘기는 것은 장면이 한다(Talk.cineFull · Talk.cineReveal)
-function Talk.cine(name: string?, text: string?)
+-- 장면(퀘스트 연출)의 한 말: name = 이름표(nil이면 이름표 없이 — 속마음) · text = 말 · hero = 내 캐릭터의 말(오른쪽 금빛 이름표). text가 nil이면 닫는다. 넘기는 것은 장면이 한다(Talk.cineFull · Talk.cineReveal)
+function Talk.cine(name: string?, text: string?, hero: boolean?)
 	if not text then
 		if Talk.npc == Talk.CINE then
 			Talk.close()
@@ -379,7 +383,12 @@ function Talk.cine(name: string?, text: string?)
 		return
 	end
 	Talk.CINE.name = name or ""
+	cineHero = hero == true
 	Talk.start(Talk.CINE, { text }, nil, nil, nil)
+end
+-- 지금 말이 내 캐릭터의 말인가(오른쪽 금빛 이름표 — 시험이 본다)
+function Talk.heroLine(): boolean
+	return heroLine
 end
 function Talk.cineFull(): boolean
 	return full()

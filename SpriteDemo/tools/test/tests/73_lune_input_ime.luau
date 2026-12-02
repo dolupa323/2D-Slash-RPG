@@ -20,7 +20,7 @@ local began, ended, unfocus = signal(), signal(), signal()
 local boxIn, boxOut = signal(), signal() -- 글 칸에 들어가고 떠난다(2026-12-02)
 local down = {} -- 지금 눌린 키(IsKeyDown이 보는 것)
 local steps = {}
-SERVICE("UserInputService", {
+local UIS = {
 	InputBegan = began,
 	InputEnded = ended,
 	WindowFocusReleased = unfocus,
@@ -28,7 +28,8 @@ SERVICE("UserInputService", {
 	TextBoxFocusReleased = boxOut,
 	IsKeyDown = function(_, key) return down[key] == true end,
 	GetFocusedTextBox = function() return nil end,
-})
+}
+SERVICE("UserInputService", UIS)
 SERVICE("RunService", { BindToRenderStep = function(_, name, _priority, fn) steps[name] = fn end })
 SERVICE("GuiService", { MenuIsOpen = false })
 local Input = req("Client/lune/input")
@@ -277,6 +278,19 @@ do
 	boxOut:Fire(box)
 	expect(Input.imeSuspect, "한글 채팅을 보내고 칸을 떠나면 한글 상태로 본다")
 	eq(shownNow, 1, "「한글 입력 상태」 알림을 띄운다")
+	-- 키보드가 없는 폰에서는 알리지 않는다(2026-12-02 전면 점검 — 그 전: 폰에서 한글 채팅마다 1분에 한 번 「한/영 키를 눌러」 알림)
+	do
+		local wasSuspect = Input.imeSuspect
+		UIS.KeyboardEnabled = false
+		Input.imeSuspect = false
+		frame(61)
+		boxIn:Fire(box)
+		box.Text = "ㅋㅋ"
+		box.sig:Fire()
+		boxOut:Fire(box)
+		expect(not Input.imeSuspect and shownNow == 1, "폰(키보드 없음)에서는 한글 채팅 뒤에도 알리지 않는다")
+		UIS.KeyboardEnabled, Input.imeSuspect = nil, wasSuspect
+	end
 	-- 한글 상태: 글자 키는 누름만 오고 뗌은 사라진다 · IsKeyDown도 눌린 채
 	down[W] = true
 	began:Fire(key(W))

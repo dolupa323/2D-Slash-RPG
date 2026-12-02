@@ -60,13 +60,18 @@ function BossPat.spots(p, aim: number, lo: number, hi: number, from: number?, di
 end
 
 -- (x, y) 아래에서 처음 만나는 발판 · 땅의 윗면(도트 — 칸 16점: "=" 발판 · "#" 막힌 칸). 겨눈 사람이 뛰어오른 중이어도 그 사람이 내려설 발판의 높이에서 터지게(spots.aim perch — 2026-12-02)
+--  몸 너비(가운데 ±5점 — physics.luau가 발밑을 보는 너비 그대로)의 칸을 모두 본다: 발판 끝에 몸 가운데가 허공에 걸쳐 서 있어도 그 발판(2026-12-02 전면 점검)
+BossPat.BODY_HALF = 5
 function BossPat.floorBelow(scene, x: number, y: number): number
-	local tx = math.floor(x / 16)
+	local h = BossPat.BODY_HALF
+	local tx0, tx1 = math.floor((x - h) / 16), math.floor((x + h - 1) / 16)
 	for ty = math.max(0, math.floor(y / 16)), scene.h - 1 do
 		local row = scene.rows[ty + 1]
-		local c = if row and tx >= 0 and tx < scene.w then string.sub(row, tx + 1, tx + 1) else "#"
-		if c == "#" or c == "=" then
-			return ty * 16
+		for tx = tx0, tx1 do
+			local c = if row and tx >= 0 and tx < scene.w then string.sub(row, tx + 1, tx + 1) else "#"
+			if c == "#" or c == "=" then
+				return ty * 16
+			end
 		end
 	end
 	return scene.h * 16

@@ -1016,7 +1016,7 @@ function Room:bossBegin(mob, i: number, quick: number?, target)
 		for _, sp in own or BossPat.spots(p, mob.aim, lo, hi, mob.x, mob.dir) do
 			-- 사람마다의 자리(용암 거인)는 그 사람의 발판 높이에서 터진다(바닥에서 하늘까지 솟는 기둥 — up 150 넘게 — 은 바닥에서)
 			local y = if perchY then perchY elseif sp[3] and p.spots.up < 150 then sp[3] else mob.y
-			table.insert(self.blasts, { mob = mob, x = sp[1], y = y, t = tell + sp[2], def = p.spots, mul = p.mul, pat = p.id, off = sp[1] - mob.aim })
+			table.insert(self.blasts, { mob = mob, x = sp[1], y = y, t = tell + sp[2], def = p.spots, mul = p.mul, pat = p.id, off = sp[1] - math.clamp(mob.aim, lo + p.spots.r, hi - p.spots.r) }) -- (off = 겨눈 곳에서 떨어진 만큼 — 벽에 밀린 만큼은 빼서 따라갈 때 머리 위에서 비켜나지 않게: 2026-12-02 전면 점검)
 		end
 		if own then
 			self.gimQ = self.gimQ or {}

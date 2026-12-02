@@ -3096,6 +3096,13 @@ local function listen()
 				state.fx:float(require(lune.sim.winter).WORDS.burnUp, state.body.x, state.body.y - 62, Effects.MINT, 1.8) -- 달빛 버닝의 덤 레벨(2026-11-24 겨울 이벤트)
 			end
 			Music.jingle("victory")
+			-- 레벨이 올라 가방의 장비를 낄 수 있게 되었으면 가방 단추의 노란 점(2026-12-02 전면 점검 — 그 전: 다음에 무언가 주워 Bag이 와야 켜졌다) · 새 레벨(Self)이 온 뒤에 센다
+			task.delay(0.5, function()
+				if state.bag and state.betterNew and not Windows.isOpen("bag") then
+					Hud.markMenu("bag", #Bag.fullTabs(state.bag) > 0 or state.betterNew(state.bag))
+					phoneMark()
+				end
+			end)
 			if e.level >= Daily.FROM then
 				if e.level - e.ups < Daily.FROM then
 					Guide.banner(Daily.WORDS.open, Daily.WORDS.openHint, 6) -- Lv.10: 「일일 의뢰가 열렸다」

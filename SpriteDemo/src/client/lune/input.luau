@@ -336,6 +336,9 @@ function Input.init()
 			end
 			if sawHangul or Input.hasHangul(box.Text) then
 				sawHangul = false
+				if UserInputService.KeyboardEnabled == false then
+					return -- 키보드가 없는 폰: 한/영 키도 · 글자 키의 스킬도 없다 — 알리지 않는다(2026-12-02 전면 점검 — 그 전: 폰에서 한글 채팅마다 1분에 한 번 「한/영 키를 눌러」 알림)
+				end
 				Input.suspectIme()
 			end
 		end)

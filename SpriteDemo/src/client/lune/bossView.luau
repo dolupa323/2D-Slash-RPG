@@ -231,7 +231,7 @@ function BossView:update(dt: number)
 				local perch = p.spots.aim == "perch"
 				local base = m.aim or m.toX
 				for _, sp in BossPat.spots(p, base, self.roomLo, self.roomHi, m.toX or m.x, m.dir) do -- (from · dir = 폭탄 깔기의 줄 — 보스의 자리와 보는 쪽)
-					local spot = { m = m, who = who, pat = pat, x = sp[1], y = if perch then (m.aimY or y) else y, off = sp[1] - base, at = now, T = p.tell + sp[2], def = p.spots, live = true, armed = false }
+					local spot = { m = m, who = who, pat = pat, x = sp[1], y = if perch then (m.aimY or y) else y, off = sp[1] - math.clamp(base, self.roomLo + p.spots.r, self.roomHi - p.spots.r), at = now, T = p.tell + sp[2], def = p.spots, live = true, armed = false }
 					table.insert(self.spots, spot)
 					local sx, sy = m.toX - m.dir * 10, y - m.def.body[2] + 10 -- 던지는 것이 떠나는 자리(등의 성벽 · 치켜든 등롱)
 					self.fx.add(spot.T + 0.1, function(ctx)

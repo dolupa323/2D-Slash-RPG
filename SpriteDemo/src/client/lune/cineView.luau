@@ -427,7 +427,7 @@ function View.update(dt: number)
 	if st.say ~= s.sayObj then
 		s.sayObj = st.say
 		if st.say then
-			Talk.cine(st.say.name, st.say.text)
+			Talk.cine(st.say.name, st.say.text, st.say.who == "hero")
 		else
 			Talk.cine(nil)
 		end

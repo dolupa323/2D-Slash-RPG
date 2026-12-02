@@ -65,6 +65,10 @@ eq(BossPat.floorBelow(scene, PLAT_X, PLAT), PLAT, "발판 위에 선 사람 = �
 eq(BossPat.floorBelow(scene, PLAT_X, PLAT - 30), PLAT, "발판 위로 뛰어오른 사람 = 내려설 발판의 높이")
 eq(BossPat.floorBelow(scene, PLAT_X, FLOOR - 20), FLOOR, "발판 아래에서 뛴 사람 = 바닥")
 eq(BossPat.floorBelow(scene, 400, PLAT), FLOOR, "발판이 없는 곳 = 바닥")
+-- 발판 끝에 몸 가운데가 허공에 걸쳐 선 사람(2026-12-02 전면 점검 — 그 전: 몸 가운데 칸 하나만 봐서 아래 바닥에서 터졌다 · 발판이 up보다 높으면 안 맞았다)
+eq(BossPat.floorBelow(scene, 15 * 16 + 3, PLAT), PLAT, "발판 오른쪽 끝에 걸쳐 선 사람 = 그 발판")
+eq(BossPat.floorBelow(scene, 11 * 16 - 4, PLAT), PLAT, "발판 왼쪽 끝에 걸쳐 선 사람 = 그 발판")
+eq(BossPat.floorBelow(scene, 15 * 16 + 6, PLAT), FLOOR, "몸이 발판에서 다 벗어나면 = 바닥")
 
 -- ---- 자료 ----
 for _, kind in { "towerlieutenant", "scoutcaptain" } do
