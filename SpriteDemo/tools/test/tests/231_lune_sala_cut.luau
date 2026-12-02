@@ -1,0 +1,153 @@
+-- 「달의 계승자」 — 살라맨더의 잇기(캔슬)를 서버의 흐름 그대로(2026-12-02 제보 「지금 살라 매우 심각한 버그!!」:
+--  "살라 불덩이 한발만 쏘고 해일로 캔슬하면 게이지 안차용 · 스킬을 끝가지 안쏘고 캔슬하면 게이지가 안차서 캔슬이 오히려 딜로스가 되어버림").
+--  까닭: 1차 기술(불덩이 던지기 — 세 번 던진다)은 서버가 세 구간을 한꺼번에 예약하고 「모든 구간의 마지막 타」(셋째 불덩이) 뒤에야 잇기를 받았다.
+--   화면(boot.luau chainCut)은 「지금 구간」의 타(첫 불덩이)가 나가면 잇는다 → 첫 불덩이 뒤에 누른 화염 해일은 화면에만 나가고 서버가 버렸다(피해 · 연환 없음).
+--  지금: 서버도 지금 구간으로 본다(world.luau World.cutReady) · 이어 받으면 화면이 그리지 않는 뒤 구간(둘째 · 셋째 불덩이)의 타를 버린다(World.cutRest).
+local TICK = 1 / 30
+local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
+local Kit = req("ReplicatedStorage/shared/lune/sim/kit")
+
+local handlers = {}
+MOCK("ReplicatedStorage/shared/lune/net/net", {
+	FireClient = function() end,
+	OnServer = function(name, fn)
+		handlers[name] = fn
+	end,
+})
+local function signal()
+	return { Connect = function() end }
+end
+SERVICE("Players", { PlayerAdded = signal(), PlayerRemoving = signal(), GetPlayers = function() return {} end })
+SERVICE("RunService", { Heartbeat = signal() })
+SERVICE("MessagingService", { PublishAsync = function() end, SubscribeAsync = function() end })
+SERVICE("TextService", { FilterStringAsync = function(_, text) return { GetNonChatStringForBroadcastAsync = function() return text end } end })
+local disk, names = {}, {}
+MOCK("ServerScriptService/server/lune/modules/store", {
+	lock = function() return true end, unlock = function() end,
+	loadAccount = function(id) return disk[id] end, saveAccount = function(id, data) disk[id] = data; return true end, loadOld = function() return nil end,
+	nameOwner = function(key) return names[key] end, claimName = function(key, id) names[key] = id; return true end, freeName = function(key) names[key] = nil end,
+	rankSet = function() end, rankRaise = function() end, rankRemove = function() end, rankTop = function() return {} end,
+	rankInfoSet = function() end, rankInfoGet = function() return nil end, rankInfoRemove = function() end,
+	isOffline = function() return false end, marketRead = function() return true, nil end, marketUpdate = function(_, fn) return true, nil, nil, fn(nil) end,
+})
+local World = req("ServerScriptService/server/lune/modules/world")
+World.start()
+local function step(n: number)
+	for _ = 1, n do
+		World.tick(TICK)
+	end
+end
+local p = { UserId = 23101, Name = "c23101", DisplayName = "c", attrs = {}, SetAttribute = function(self, k, v) self.attrs[k] = v end, Kick = function() end }
+handlers.Ready(p)
+local made = handlers.Chars(p, "create", "c23101", "salamander")
+handlers.Chars(p, "enter", made.id)
+World.wake(p)
+local s = World.session(p)
+Hero.setLevel(s.hero, 150, Hero.jobAt(150))
+Hero.autoSkill(s.hero)
+World.jump(p, "hunt")
+s.trust, s.stale = true, nil
+step(45)
+local room = World.room(s.scene)
+local target = nil
+for _, m in room.mobs do
+	if not m.away and not m.def.boss and not m.afk then
+		target = m
+		break
+	end
+end
+expect(target ~= nil and (s.hero.skills.sl_meteor or 0) > 0 and (s.hero.skills.sl_tide or 0) > 0 and Kit.level(s.hero, "core") > 0, "사냥터의 졸개 · 불덩이 던지기 · 화염 해일 · 연환을 배웠다")
+for _, m in room.mobs do
+	if m ~= target then
+		m.x = 99999 -- (다른 졸개는 멀리)
+	end
+end
+local function hold()
+	target.state, target.t, target.hp, target.maxHp = "idle", 0, 1e12, 1e12
+	target.x, target.y = s.hero.x + 36, s.hero.y
+end
+hold()
+handlers.Move(p, s.hero.x, s.hero.y, 1)
+step(6)
+-- 불덩이 한 발(첫 구간의 타가 나갈 때까지) → 해일로 잇는다 → 해일의 타가 나가면 → 불덩이 → 해일
+local steps = {}
+for round = 1, 2 do
+	hold()
+	handlers.Skill(p, "sl_meteor", 1, s.hero.x, s.hero.y, 1)
+	local sk = s.skill
+	expect(sk ~= nil and sk.id == "sl_meteor" and sk.parts and sk.parts[1] and sk.parts[1].cutAt ~= nil, round .. "판: 불덩이의 구간마다 이을 수 있는 때를 적는다(parts · 던지는 장)")
+	local firstOut = sk.parts[1].cutAt -- (첫 불덩이를 던진 장 — 화면이 해일로 잇게 해 주는 때)
+	expect(sk.out > firstOut + 0.1, ("불덩이의 마지막 타(%.2f초)는 첫 불덩이를 던진 때(%.2f초)보다 늦다"):format(sk.out - World.now, firstOut - World.now))
+	local guard = 0
+	while World.now < firstOut + 0.02 and guard < 60 do
+		step(1)
+		guard += 1
+	end
+	hold()
+	handlers.Skill(p, "sl_tide", 1, s.hero.x, s.hero.y, 1)
+	expect(room.caster:busy(s.hero), round .. "판: 첫 불덩이 뒤에 누른 화염 해일을 서버가 받는다(그 전: 셋째 불덩이까지 버렸다)")
+	-- 버린 뒤 구간: 둘째 · 셋째 불덩이는 더 나가지 않는다(화면이 그리지 않는다)
+	local before = target.hp
+	guard = 0
+	while not room.caster:canCut(s.hero, "sl_meteor") and guard < 120 do
+		step(1)
+		guard += 1
+	end
+	expect(guard < 120, round .. "판: 화염 해일의 타가 나가 불덩이로 이을 수 있다")
+	table.insert(steps, Kit.chainSteps(s.hero))
+	expect(target.hp < before, round .. "판: 화염 해일이 피해를 넣는다")
+end
+step(15) -- (해일의 파도 · 불덩이는 날아가 닿는 때에 친다 — 이을 수 있는 때보다 늦다)
+eq(Kit.chainSteps(s.hero), 4, ("불덩이 한 발 · 해일을 두 번 번갈아 이으면 연환 4단(그 전: 1에 머물렀다 — 해일을 서버가 버렸다 · 이을 때마다 읽은 단 %s)"):format(table.concat(steps, ",")))
+
+-- 이어 받은 불덩이의 뒤 구간은 버린다: 끝까지 쓰면 세 번 · 첫 불덩이 뒤에 이으면 한 번
+do
+	local function meteorHits(cutAfterFirst: boolean): number
+		World.removePlayer(p)
+		handlers.Ready(p)
+		handlers.Chars(p, "enter", made.id)
+		World.wake(p)
+		s = World.session(p)
+		World.jump(p, "hunt")
+		s.trust, s.stale = true, nil
+		step(45)
+		room = World.room(s.scene)
+		target = nil
+		for _, m in room.mobs do
+			if not m.away and not m.def.boss and not m.afk then
+				target = m
+				break
+			end
+		end
+		for _, m in room.mobs do
+			if m ~= target then
+				m.x = 99999
+			end
+		end
+		hold()
+		s.hero.kit.heat, s.hero.kit.chainLast = 0, nil
+		local n = 0
+		local was = room.strike
+		room.strike = function(self, hero, mob, dmg, ...)
+			if mob == target and self.noteSkill == "sl_meteor" then
+				n += 1
+			end
+			return was(self, hero, mob, dmg, ...)
+		end
+		handlers.Skill(p, "sl_meteor", 1, s.hero.x, s.hero.y, 1)
+		if cutAfterFirst then
+			local firstOut = s.skill.parts[1].cutAt
+			while World.now < firstOut + 0.02 do
+				step(1)
+			end
+			hold()
+			handlers.Skill(p, "sl_tide", 1, s.hero.x, s.hero.y, 1)
+		end
+		step(60)
+		room.strike = was
+		return n
+	end
+	eq(meteorHits(false), 3, "불덩이를 끝까지 쓰면 세 번 맞는다")
+	eq(meteorHits(true), 1, "첫 불덩이 뒤에 해일로 이으면 불덩이는 한 번만 맞는다(화면이 그린 만큼)")
+end
+World.removePlayer(p)

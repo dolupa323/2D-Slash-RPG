@@ -126,7 +126,7 @@ World.now = 0
 local sessions = {} -- [Player] = { player, hero, scene, skill = { id, seg, at }, moved }
 local leaving = {} -- [UserId] = true — 나가며 저장하는 중(World.removePlayer · addPlayer가 기다린다)
 local rooms = {} -- [장면 이름] = Room
-local pending = {} -- 조금 뒤에 풀 판정들 { at, fn }
+local pending = {} -- 조금 뒤에 풀 판정들 { at, fn } · 1차 기술의 타면 cast(그 판 = s.skill) · seg(구간)도
 local ticks = 0
 local acc = 0
 local seed = 20261006
@@ -291,6 +291,60 @@ local function sendBuffs(s)
 end
 
 -- 리퍼의 소환수(2026-12-01): 그 사람의 소환수 표를 방의 모두에게(자기에게도) — 화면이 그 표에 맞춘다(Sums · sim/kit.luau Kit.sumsView)
+-- 잇기의 때(2026-12-02 제보 "살라 불덩이 한발만 쏘고 해일로 캔슬하면 게이지 안차용 … 캔슬이 오히려 딜로스"): 1차 기술은 저절로 이어지는 구간을 한꺼번에 예약한다(sk.parts[구간] = { from · out }).
+--  화면(client boot.luau chainCut → Caster.hitsOut)은 「지금 구간」의 타가 나가면 잇는다 → 서버도 지금 구간으로 본다.
+--  그 전: 모든 구간의 마지막 타(sk.out — 불덩이 셋째)까지 기다려, 첫 불덩이 뒤에 누른 해일은 화면에만 나가고 서버가 버렸다(피해 · 연환 없음) · 화면이 그리지 않은 둘째 · 셋째 불덩이는 서버가 쳤다.
+--  돌려주는 것: 이을 수 있는가 · 지금 구간(타가 없는 구간 = 거두는 동작이면 첫 구간이 아닐 때 — Caster.hitsOut과 같다)
+function World.cutReady(sk, now: number): (boolean, number?)
+	local parts = sk.parts
+	if not parts or next(parts) == nil then
+		return now >= (sk.out or sk.free) - 0.1, nil
+	end
+	local cur, first = nil, math.huge
+	for k, p in parts do
+		first = math.min(first, k) -- (지금 구간을 못 찾으면 — 시계가 조금 앞선 요청 — 첫 구간으로 본다)
+		if p.from <= now and (cur == nil or k > cur) then -- (지금 구간 = 이미 시작한 마지막 구간 — 여유 0.1초는 이을 수 있는 때에만 준다)
+			cur = k
+		end
+	end
+	cur = cur or first
+	local p = parts[cur]
+	local at = p.cutAt or p.out
+	if at then
+		return now >= at - 0.1, cur
+	end
+	return cur > 1, cur
+end
+-- 그 1차 기술의 index째 구간을 이을 수 있게 되는 때(화면의 Caster.hitsOut과 같은 셈): 그 구간의 마지막 장면(ev)을 지났다 —
+--  불덩이 던지기는 「던지는 장」(불덩이가 닿는 때가 아니다 — 서버의 타는 날아가는 시간만큼 늦게 친다) · 타가 없는 구간(거두는 동작)은 첫 구간이 아니면 바로 · 모르면 nil(그 구간의 마지막 타)
+function World.segCutAt(id: string, index: number, from: number, haste: number): number?
+	local ks = require(lune.kitset).skill(id)
+	local seg = ks and ks.segs and ks.segs[index]
+	if not seg then
+		return nil
+	end
+	local last = -1
+	for _, e in seg.evs or {} do
+		if e[1] > last then
+			last = e[1]
+		end
+	end
+	if last >= 0 then
+		return from + math.max(0, last - (seg.from or 0)) / (seg.fps or 14) / math.max(0.1, haste)
+	elseif seg.hold then
+		return from + (seg.min or 0.15) / math.max(0.1, haste)
+	end
+	return if index > 1 then from else nil
+end
+-- 잇기로 끊긴 1차 기술(sk)의 뒤 구간(cur보다 뒤)의 아직 나가지 않은 타를 버린다(화면은 그 구간을 그리지 않는다)
+function World.cutRest(sk, cur: number)
+	for i = #pending, 1, -1 do
+		local job = pending[i]
+		if job.cast == sk and (job.seg or 0) > cur then
+			table.remove(pending, i)
+		end
+	end
+end
 function World.sendSums(s) -- (World의 것으로 둔다 - 이 파일의 맨 바깥 local이 200개에 닿아 있다)
 	if not s.hero or s.hero.class ~= "reaper" or not s.scene then
 		return
@@ -2495,6 +2549,7 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 			return
 		end
 		local now = World.now
+		local cutPart = nil -- 잇기로 받은 1차 기술의 지금 구간(World.cutReady)
 		if seg == 1 then
 			if (hero.cds[id] or 0) > now then
 				return
@@ -2509,9 +2564,11 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 			end
 			if s.skill and now < s.skill.free - 0.1 and not (require(lune.kitset).skill(id) or {}).anytime then
 				-- 잇기(살라맨더의 연환 — 2026-11-30): 1차 기술의 타가 모두 나간 뒤(out)면 거두는 동작을 건너뛰고 받는다
-				if not (Kit.chainPair(hero, s.skill.id, id) and now >= (s.skill.out or s.skill.free) - 0.1) then
+				local ready, part = World.cutReady(s.skill, now)
+				if not (Kit.chainPair(hero, s.skill.id, id) and ready) then
 					return -- 1차의 기술을 쓰는 중이다(다른 동작 중에도 쓰는 것 — 리븐의 섬영 — 은 받는다: 2026-10-31)
 				end
+				cutPart = part
 			end
 		end
 		local was = hero.dir
@@ -2527,6 +2584,9 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 			return
 		end
 		if seg == 1 and s.skill and s.skill.free > now then
+			if cutPart then
+				World.cutRest(s.skill, cutPart) -- (잇기로 받았다: 그 1차 기술의 뒤 구간 — 화면이 그리지 않는 것 — 의 타를 버린다)
+			end
 			s.skill.free = now -- (잇기로 받았다: 1차 기술은 여기서 끝난 것으로 적는다)
 		end
 		-- 이 스킬이 몸을 옮긴다(순간이동 · 돌진) — 잠깐은 멀리 간 자리 보고도 받는다(onMove). 몸을 옮기는 스킬만이다(2026-10-18 검토 — Caster.MOVERS:
@@ -2580,7 +2640,14 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 		-- 앞 기술이 아직 안 끝났다(0.35초 앞까지는 받는다 — 시각은 앞 기술이 끝난 때로 적으니 빨라지지 않는다. 2026-11-03 액시온 제보: 끝까지 모아 친 뒤 키를 누른 채 이어 쓰면
 		--  다음 판의 알림이 네트워크가 흔들려 0.1초 넘게 빨리 닿을 때 그 판을 통째로 버려, 화면은 모아 친 그림을 그렸지만 피해가 없었다 — 전에는 0.1초)
 		-- 잇기(살라맨더의 연환 — 2026-11-30): 앞 1차 기술의 타가 모두 나간 뒤(out)면 거두는 동작을 건너뛴다 — 시각도 지금으로 적는다
-		local cut = last ~= nil and last.free > now and Kit.chainPair(s.hero, last.id, id) and now >= (last.out or last.free) - 0.1
+		local ready, part = false, nil
+		if last ~= nil and last.free > now then
+			ready, part = World.cutReady(last, now)
+		end
+		local cut = last ~= nil and last.free > now and Kit.chainPair(s.hero, last.id, id) and ready
+		if cut and part then
+			World.cutRest(last, part) -- (그 1차 기술의 뒤 구간의 타를 버린다 — 화면은 그 구간을 그리지 않는다)
+		end
 		if last and now < last.free - 0.35 and not cut then
 			return
 		end
@@ -2660,7 +2727,7 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 		table.insert(segs, i)
 		free += def.segs[i].time / haste
 	end
-	s.skill = { id = id, seg = segs[#segs], at = start, free = free, out = start } -- out = 이 구간들의 마지막 타가 나가는 때(아래에서 적는다 — 살라맨더의 잇기가 본다)
+	s.skill = { id = id, seg = segs[#segs], at = start, free = free, out = start, parts = {} } -- out = 이 구간들의 마지막 타가 나가는 때(아래에서 적는다 — 살라맨더의 잇기가 본다) · parts[구간] = { from 시작 · out 그 구간의 마지막 타 }(World.cutReady)
 	hero.actUntil = roomOf(s.scene).time + (free - now) -- 기술의 동작을 하는 동안(굳센 자세: 그동안은 받는 피해가 더 준다)
 	if def.cd > 0 then
 		s.cds = s.cds or {}
@@ -2710,11 +2777,18 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 			hits[i] = h
 		end
 	end
+	local castTok = s.skill
 	for _, index in segs do
+		local part = { from = now + startAt / haste, out = nil }
+		part.cutAt = World.segCutAt(id, index, part.from, haste)
+		castTok.parts[index] = part
 		for _, hit in hits do
 			if hit.seg == index then
 				s.skill.out = math.max(s.skill.out, now + (startAt + hit.at) / haste)
+				part.out = math.max(part.out or 0, now + (startAt + hit.at) / haste)
 				table.insert(pending, {
+					cast = castTok, -- (잇기로 끊기면 World.cutRest가 뒤 구간의 것을 버린다)
+					seg = index,
 					at = now + (startAt + hit.at) / haste,
 					fn = function()
 						local cur = sessions[player]
