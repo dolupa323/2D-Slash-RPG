@@ -1308,9 +1308,30 @@ function Room:gbClock()
 	return g
 end
 
+-- 캐릭터의 h.pass에서 방의 시계로 적은 때(위 Room:step이 방을 옮길 때 민다): 스미는 독 · 화상의 다음 타 · 끓어오름 · 재점화 · 이어 맞힌 때 · 이어 때린 때
+local ROOM_STAMPS = { "venom", "burnAt", "surge", "rekindle", "streakAt", "pressAt" }
 function Room:step(heroes, dt: number)
 	local events = {}
 	self.time += dt
+	-- 캐릭터에 적힌 「방의 시계」 때를 이 방의 시계로 옮긴다(2026-12-02 사용자 "지금 살라 화상대미지안들어간다는데" → 점검):
+	--  방마다 시계(self.time)가 따로 흐른다 — 오래 돈 사냥터(시계 큼)에서 새로 연 보스방(시계 0부터)으로 가면 캐릭터에 남은 「다음 화상 = 사냥터 시계 + 1」을
+	--  새 방의 시계가 따라잡을 때까지 화상(꺼지지 않는 불)이 한 번도 나가지 않았다 · 재점화의 다시 쓰기도 그만큼 길었다(스미는 독은 지금 쓰는 패시브가 없다).
+	--  방이 바뀌면 그 차이만큼 밀어 남은 때를 그대로 둔다(h.pass.at = 마지막으로 돈 방 · clock = 그 방의 그때 시계)
+	for _, hero in heroes do
+		local ps = hero.pass
+		if ps then
+			if ps.at ~= nil and ps.at ~= self then
+				local d = self.time - ps.clock
+				for _, k in ROOM_STAMPS do
+					local v = ps[k]
+					if typeof(v) == "number" and v > -1e8 then
+						ps[k] = v + d
+					end
+				end
+			end
+			ps.at, ps.clock = self, self.time
+		end
+	end
 	-- 길드 보스의 방(scene.gboss): 재는 시계 — 첫 타격부터(또는 들어와 wait초가 지나면) 흐른다 · 끝났는지는 서버(world.luau의 World.gbossStep)가 본다
 	if self.scene and self.scene.gboss then
 		local g = self:gbClock()
@@ -1590,7 +1611,10 @@ function Room:step(heroes, dt: number)
 					local until0 = mob.burn and mob.burn[hero.id]
 					if until0 and until0 >= self.time and mob.state ~= "dead" and mob.state ~= "gone" and mob.state ~= "spawn" then
 						result = result or { hits = {}, kills = {} }
+						local noteWas = self.noteSkill -- 보스 기록의 스킬 몫 = 꺼지지 않는 불(2026-12-02 — 그 전에는 「그 밖」)
+						self.noteSkill = "sl_embers"
 						self:proc(hero, mob, power * N.data.POWER.dps * fx.burn * s * RULES.dmgScale * (1 + RULES.targetBonus / 100), "burn", mob.x, mob.y - 12, self.matesOf and self.matesOf(hero), result)
+						self.noteSkill = noteWas
 					elseif until0 and until0 < self.time then
 						mob.burn[hero.id] = nil
 					end

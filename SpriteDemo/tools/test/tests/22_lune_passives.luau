@@ -720,6 +720,31 @@ do
 	expect(burns >= bf.burnT - 1 and burns <= bf.burnT + 1, ("화상은 1초마다 — %d초 동안 %d번"):format(bf.burnT, burns))
 	expect(dealt > 0, "화상이 피해를 넣는다")
 	expect(foe.burn == nil or (foe.burn[o.id] or 0) < room.time, "때가 지나면 화상이 꺼진다")
+	-- 방을 옮겨도 화상이 나간다(2026-12-02 사용자 "지금 살라 화상대미지안들어간다는데"): 시계가 1000초 흐른 방 → 새로 연 방(시계 0부터 — 보스방처럼).
+	--  그 전: 캐릭터에 남은 「다음 화상 = 옛 방의 시계 + 1」을 새 방의 시계가 따라잡을 때까지 화상이 한 번도 나가지 않았다
+	do
+		local old = arena(67, o)
+		old.time = 1000
+		old:step({ [o.id] = o }, 0.1)
+		o.pass.burnAt = old.time + 1
+		local fresh, foe2 = arena(68, o)
+		foe2.x, foe2.state, foe2.hp, foe2.maxHp = o.x + 20, "idle", 1e9, 1e9
+		fresh:skillHit(o, hit, o.x, o.y, 1, 1, nil, "boss", "sl_punch")
+		local n2 = 0
+		for _ = 1, 30 do
+			for _, e in fresh:step({ [o.id] = o }, 0.1) do
+				if e.type == "kit" and e.result then
+					for _, hh in e.result.hits do
+						if hh.proc == "burn" then
+							n2 += 1
+						end
+					end
+				end
+			end
+		end
+		expect(n2 >= bf.burnT - 1, ("시계가 다른 새 방에서도 화상이 1초마다(3초에 %d번)"):format(n2))
+		expect(o.pass.burnAt <= fresh.time + 1, "캐릭터의 다음 화상 때가 새 방의 시계로 옮겨진다")
+	end
 	-- 폭주: 7초 · 추가 데미지(장비의 데미지 %와 더한다) · 보스에게만 보스 데미지
 	local OB = COMBAT.buffs.sl_overheat.fx
 	local d0 = Buffs.dmg(o)
