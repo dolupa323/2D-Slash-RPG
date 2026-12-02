@@ -1992,10 +1992,11 @@ local function draw(dt: number)
 	-- 이펙트를 돌리는 쪽에 내 모습을 알린다(자리 · 보는 쪽 · 지금의 동작과 장 · 배운 스킬 · 켜 둔 사출기)
 	local cast, me = state.cast, state.actor
 	-- 몸을 그린다 — 버프가 입히는 모습까지(거신의 두 배 · 비치는 몸 · 실루엣 · 윤곽을 따라 도는 빛 · 얹는 색): cast.luau의 look
-	-- 탈것: 탄 동안 영웅은 서기 모습으로 앉는 자리에(사다리 위 · 기술 중 · 쓰러짐 · 맞음에는 탈것을 감추고 제 동작 그대로 — rideView.luau)
+	-- 탈것: 탄 동안 영웅은 서기 모습으로 앉는 자리에(사다리 위 · 기술 중 · 쓰러짐에는 탈것을 감추고 제 동작 그대로 — rideView.luau)
 	local hx, hy = body.x, body.y
 	if state.ride then
-		local hide = body.climb ~= nil or sk ~= nil or state.dead or state.hurtT > 0
+		-- (맞음은 뺐다 — 2026-12-03 플레이어 제보 「쿠폰으로 받은 펫이 공격받으면 사라졌다 생겼다 해요」: 맞을 때마다 0.25초 탈것을 감추고 영웅을 땅에 세워 깜빡여 보였다. 이제 탄 채 맞은 깜빡임만)
+		local hide = body.climb ~= nil or sk ~= nil or state.dead
 		-- 내 펫은 떨어진 것에 닿으면 서버에 알린다(PetPick — 서버가 거리 · 주인을 확인하고 줍는다)
 		local rx, ry, rs = state.ride:update(state.now, dt, body.x, body.y, state.dir, math.abs(body.vx or 0) > 1, not body.ground, hide, state.fx and state.fx.drops, petPick)
 		state.actor.rideSize = rs -- 탄 동안 영웅을 작게(cast.luau의 look이 곱한다 · 내리면 nil)
