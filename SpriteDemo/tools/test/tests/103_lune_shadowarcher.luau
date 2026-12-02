@@ -246,7 +246,7 @@ do
 		local c = canvas()
 		BossFx.tell(c, 400, floorY, -1, p, 0.5, 96, 704, nil, nil, "archer")
 		local band = c.rects[1]
-		expect(#c.rects == 1 and band.y == floorY - p.wave.up and band.y + band.h == floorY - (p.wave.lift or 0) and band.a < 0.3, ("%s: 날아갈 길의 희미한 칠 하나 = 맞는 높이(바닥에서 %d ~ %d)"):format(id, p.wave.lift or 0, p.wave.up))
+		expect(#c.rects == 1 and band.y == floorY - p.wave.up and band.y + band.h == floorY - BossFx.liftDrawn(p.wave.lift) and band.a < 0.3, ("%s: 날아갈 길의 희미한 칠 하나 = 몸이 닿으면 맞는 높이(발 %d ~ %d — 2026-12-02 아래 끝 = lift + 몸 17)"):format(id, p.wave.lift or 0, p.wave.up))
 	end
 	for _, grid in { false, true } do
 		local c = canvas()

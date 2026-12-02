@@ -257,7 +257,7 @@ do
 		BossFx.tell(c, X, floorY, -1, p, 0.5, 112, 704, 100, nil, "knight")
 		local x0 = X - p.wave.at
 		local x1 = math.clamp(x0 - p.wave.range, 112 - 20, 704 + 20)
-		expect(fill(c, math.floor(math.min(x0, x1) + 0.5), math.floor(math.max(x0, x1) + 0.5), floorY - p.wave.up, floorY - (p.wave.lift or 0)), ("%s: 검기의 칠 = 맞는 높이(바닥에서 %d ~ %d)"):format(id, p.wave.lift or 0, p.wave.up))
+		expect(fill(c, math.floor(math.min(x0, x1) + 0.5), math.floor(math.max(x0, x1) + 0.5), floorY - p.wave.up, floorY - BossFx.liftDrawn(p.wave.lift)), ("%s: 검기의 칠 = 몸이 닿으면 맞는 높이(발 %d ~ %d — 2026-12-02 아래 끝 = lift + 몸 17)"):format(id, p.wave.lift or 0, p.wave.up))
 	end
 	do -- 도약: 꽂힐 자리(겨눈 사람에게서 aim만큼 못 미친 몸의 앞)
 		local p = P.leap

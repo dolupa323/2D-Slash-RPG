@@ -1009,7 +1009,7 @@ function Room:bossBegin(mob, i: number, quick: number?, target)
 		self.blasts = self.blasts or {}
 		local lo, hi = BossPat.bounds(self.scene)
 		local tell = BossPat.tell(p, mob.quick)
-		local own = if mob.lava then LavaGim.spots(self, mob, p, lo, hi) else nil -- 사람마다 · 가장 먼 사람 · 방 곳곳(용암 거인 — 화면에도 그 자리를 보낸다)
+		local own = if mob.lava then LavaGim.spots(self, mob, p, lo, hi) else BossPat.pick(p, mob, self.heroes, self.rng, lo, hi) -- 사람마다 · 가장 먼 사람 · 방 곳곳(화면에도 그 자리를 보낸다 — 용암 거인 밖의 보스도: 2026-12-02)
 		-- perch(2026-12-02 — 유저 의견 「성벽 거인을 공중 발판에 서서 잡는다」): 겨눈 사람이 선 발판(공중이면 그 아래의 발판 · 바닥)의 높이에서 터진다 · follow = 터지기 follow초 전까지 그 사람을 따라간다(쇠사슬 간수의 등롱 불꽃)
 		local perchY = if p.spots.aim == "perch" then (if target then BossPat.floorBelow(self.scene, target.x, target.y) else mob.y) else nil
 		mob.aimY = perchY

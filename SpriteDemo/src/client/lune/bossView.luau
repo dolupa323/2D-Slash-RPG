@@ -194,6 +194,43 @@ function BossView.new(mobs, cast, effects, scene, hooks)
 	return self
 end
 
+-- 표시된 자리 하나를 놓는다: 예고하는 동안 기둥(장판)을 그리고(BossFx.spot — 서버의 판정과 같은 x ± r · 발판에서 up) · 때가 되면 update가 터뜨린다
+--  wait = 예고가 끝난 뒤 더 기다리는 시간 · off = 따라가는 자리(follow)가 겨눈 곳에서 떨어진 만큼 · armed = 처음부터 끝까지 가는 것(서버가 고른 자리 — 아래 ownSpots)
+function BossView:addSpot(m, p, pat: number, x: number, y: number, wait: number, off: number?, fromX: number?, fromY: number?, armed: boolean?)
+	local S = m.def.story
+	local spot = { m = m, who = m.sprite.who, pat = pat, x = x, y = y, off = off or 0, at = os.clock(), T = p.tell + (wait or 0), def = p.spots, live = true, armed = armed == true }
+	table.insert(self.spots, spot)
+	local sx, sy = m.toX - m.dir * 10, m.info.y - m.def.body[2] + 10 -- 던지는 것이 떠나는 자리(등의 성벽 · 치켜든 등롱)
+	self.fx.add(spot.T + 0.1, function(ctx)
+		if spot.live then
+			local k = (os.clock() - spot.at) / spot.T
+			if spot.def.follow and m.state == "tell" and m.pat == pat and k < 1 - spot.def.follow / spot.T then
+				spot.x = math.clamp((m.aim or spot.x) + spot.off, self.roomLo + spot.def.r, self.roomHi - spot.def.r)
+				spot.y = m.aimY or spot.y
+			end
+			BossFx.spot(ctx, spot.x, spot.y, spot.def.r, spot.def.up, k, fromX, fromY, S.mark)
+			if spot.def.look then
+				BossFx.thrown(ctx, spot.def.look, sx, sy, spot.x, spot.y, k)
+			end
+		end
+	end, { back = true })
+	return spot
+end
+
+-- 서버가 고른 자리(사람마다 · 가장 먼 사람 · 방 곳곳 — 서버 BossPat.pick · "Gim" k = "spots"): 용암 거인 밖의 보스(2026-12-02 — 그 전에는 장판도 판정도 없었다)
+--  e = { mob = 보스의 번호, pat = 패턴의 차례, list = { { x, 기다림, 발 높이? } } } — 높이는 서버와 같다(up 150 아래면 그 사람의 발 높이 · 하늘까지 솟는 것은 바닥)
+function BossView:ownSpots(e)
+	for _, b in self.list do
+		local m = b.m
+		local p = m.info.id == e.mob and m.def.story.patterns[e.pat or 0]
+		if p and p.spots then
+			for _, s in e.list or {} do
+				self:addSpot(m, p, e.pat, s[1], if s[3] and p.spots.up < 150 then s[3] else m.info.y, s[2] or 0, nil, nil, nil, true)
+			end
+		end
+	end
+end
+
 function BossView:update(dt: number)
 	if BossView.root and BossView.box and Stage.touchLike() ~= BossView.layoutTouch then -- 손가락 단추가 켜졌다 · 꺼졌다: 그 자리 · 폭으로 다시 짓는다
 		local was = BossView.box
@@ -216,9 +253,9 @@ function BossView:update(dt: number)
 			b.x = m.toX
 			self.fx.add(p.tell + (if p.leap then p.leap.time else 0) + 0.5, function(ctx)
 				if m.state == "tell" and m.pat == pat then
-					BossFx.tell(ctx, m.x, y, m.dir, p, math.clamp((m.tNow or 0) / p.tell, 0, 1), b.a, b.b, top, m.aim, S.mark)
+					BossFx.tell(ctx, m.x, y, m.dir, p, math.clamp((m.tNow or 0) / p.tell, 0, 1), b.a, b.b, top, m.aim, S.mark, self.lo, self.hi, m.def.body[1] / 2)
 				elseif p.leap and m.state == "act" and m.pat == pat and (m.tNow or 0) < p.leap.time then
-					BossFx.tell(ctx, b.leapX or m.x, y, b.leapDir or m.dir, p, 1, b.a, b.b, nil, m.aim, S.mark)
+					BossFx.tell(ctx, b.leapX or m.x, y, b.leapDir or m.dir, p, 1, b.a, b.b, nil, m.aim, S.mark, self.lo, self.hi, m.def.body[1] / 2)
 				end
 			end, { back = true })
 			if p.spots then
@@ -231,22 +268,7 @@ function BossView:update(dt: number)
 				local perch = p.spots.aim == "perch"
 				local base = m.aim or m.toX
 				for _, sp in BossPat.spots(p, base, self.roomLo, self.roomHi, m.toX or m.x, m.dir) do -- (from · dir = 폭탄 깔기의 줄 — 보스의 자리와 보는 쪽)
-					local spot = { m = m, who = who, pat = pat, x = sp[1], y = if perch then (m.aimY or y) else y, off = sp[1] - math.clamp(base, self.roomLo + p.spots.r, self.roomHi - p.spots.r), at = now, T = p.tell + sp[2], def = p.spots, live = true, armed = false }
-					table.insert(self.spots, spot)
-					local sx, sy = m.toX - m.dir * 10, y - m.def.body[2] + 10 -- 던지는 것이 떠나는 자리(등의 성벽 · 치켜든 등롱)
-					self.fx.add(spot.T + 0.1, function(ctx)
-						if spot.live then
-							local k = (os.clock() - spot.at) / spot.T
-							if spot.def.follow and m.state == "tell" and m.pat == pat and k < 1 - spot.def.follow / spot.T then
-								spot.x = math.clamp((m.aim or spot.x) + spot.off, self.roomLo + spot.def.r, self.roomHi - spot.def.r)
-								spot.y = m.aimY or spot.y
-							end
-							BossFx.spot(ctx, spot.x, spot.y, spot.def.r, spot.def.up, k, fromX, fromY, S.mark, spot.def.aim == "grid")
-							if spot.def.look then
-								BossFx.thrown(ctx, spot.def.look, sx, sy, spot.x, spot.y, k)
-							end
-						end
-					end, { back = true })
+					self:addSpot(m, p, pat, sp[1], if perch then (m.aimY or y) else y, sp[2], sp[1] - math.clamp(base, self.roomLo + p.spots.r, self.roomHi - p.spots.r), fromX, fromY)
 				end
 			end
 		elseif (m.state == "act" or m.state == "dash") and p and b.state == "tell" then

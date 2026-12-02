@@ -59,6 +59,40 @@ function BossPat.spots(p, aim: number, lo: number, hi: number, from: number?, di
 	return list
 end
 
+-- 사람마다 · 가장 먼 사람 · 방 곳곳의 자리(spots.aim each · far · rand)를 고른다: { { x, 기다림, 그 사람의 발 높이? } } — 화면에도 그대로 보낸다(방 Room:bossBegin의 gimQ "spots")
+--  (2026-12-02 사용자 "보스 공격들 실제판정이랑 보이는경고장판이랑 일치안할텐데" → 점검: 그 전에는 용암 거인(sim/lavagim.luau Gim.spots)만 이 자리를 골랐다 —
+--   종지기 「자명종」 · 묵은 세머리 「뒤 머리의 불덩이」 · 「하늘의 숨」 · 잠든 첫 용 「수정 비」 · 「물기둥」은 몸짓 · 이펙트만 나오고 장판도 판정도 없었다. 셈은 용암 거인의 것과 같다)
+function BossPat.pick(p, mob, heroes, rng, lo: number, hi: number): { { number } }?
+	local sp = p.spots
+	local list = {}
+	if sp.aim == "each" then
+		local n = 0
+		for _, h in heroes or {} do
+			if h.alive then
+				table.insert(list, { math.clamp(h.x, lo + sp.r, hi - sp.r), n * (sp.lag or 0), h.y })
+				n += 1
+			end
+		end
+	elseif sp.aim == "far" then
+		local best, bd = nil, -1
+		for _, h in heroes or {} do
+			if h.alive and math.abs(h.x - mob.x) > bd then
+				best, bd = h, math.abs(h.x - mob.x)
+			end
+		end
+		if best then
+			table.insert(list, { math.clamp(best.x, lo + sp.r, hi - sp.r), 0, best.y })
+		end
+	elseif sp.aim == "rand" then
+		for i = 1, sp.n do
+			table.insert(list, { rng:NextNumber(lo + sp.r, hi - sp.r), if i > sp.n / 2 then (sp.lag or 0) else 0 })
+		end
+	else
+		return nil
+	end
+	return list
+end
+
 -- (x, y) 아래에서 처음 만나는 발판 · 땅의 윗면(도트 — 칸 16점: "=" 발판 · "#" 막힌 칸). 겨눈 사람이 뛰어오른 중이어도 그 사람이 내려설 발판의 높이에서 터지게(spots.aim perch — 2026-12-02)
 --  몸 너비(가운데 ±5점 — physics.luau가 발밑을 보는 너비 그대로)의 칸을 모두 본다: 발판 끝에 몸 가운데가 허공에 걸쳐 서 있어도 그 발판(2026-12-02 전면 점검)
 BossPat.BODY_HALF = 5

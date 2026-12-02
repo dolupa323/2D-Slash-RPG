@@ -582,16 +582,27 @@ function BossFx.fall(t: number, clips, anim): (string?, number, number)
 	return "death", min(#c.frames, floor(t * fps) + 1), if over <= 0 then 1 else max(0, 1 - over / F.fade)
 end
 
+-- 발이 lift점 넘게 떠 있어야 맞는 것(높은 화살 · 높은 검기 · 끓는 숨의 띠)의 장판 아래 끝: 몸(발에서 위로 HERO_H — 서버 sim/room.luau의 판정 몸)이 장판에 닿으면 맞는다로 보이게
+--  (2026-12-02 — 그 전: 아래 끝을 lift에 그려 서 있는 사람의 가슴 · 머리가 장판 안에 보이는데 맞지 않았다. 몸이 닿는 범위 = 발 lift ~ up → 몸 lift + HERO_H ~ up)
+BossFx.HERO_H = 17
+function BossFx.liftDrawn(lift: number?): number
+	return if (lift or 0) > 0 then lift + BossFx.HERO_H else 0
+end
+
 -- 예고를 그린다(상태가 tell인 동안 장마다): (x, y) = 보스의 발밑 가운데(바닥) · dir = 보는 쪽 · p = 패턴 · k = 0 → 1 · a · b = 움직이는 범위(내달리기의 끝) · top = 몸의 높이(머리 위에 느낌표를 띄운다 — nil이면 느낌표 없이)
 --  aim = 겨눈 자리(도약 찍기 — 내려앉아 찍을 자리를 그린다. 뛰기 직전까지 겨눈 사람을 따라온다)
-function BossFx.tell(ctx, x: number, y: number, dir: number, p, k: number, a: number, b: number, top: number?, aim: number?, mark: string?)
-	-- 맞을 자리마다 area 하나(2026-11-09 — 위 area): 도약 찍기 = 내려앉을 자리(겨눈 사람을 따라온다) · 치는 자리 · 낮은 띠 · 날아갈 길 · 갈고리 · 내달리기 — 방 전체(±999)는 방의 둘레까지만
+--  wl · wr = 방의 벽(사람이 설 수 있는 끝 — 없으면 움직이는 범위 ± 20) · hw = 보스 몸의 반 너비(내달리기는 몸이 닿는 곳까지 맞는다)
+function BossFx.tell(ctx, x: number, y: number, dir: number, p, k: number, a: number, b: number, top: number?, aim: number?, mark: string?, wl: number?, wr: number?, hw: number?)
+	-- 맞을 자리마다 area 하나(2026-11-09 — 위 area): 도약 찍기 = 내려앉을 자리(겨눈 사람을 따라온다) · 치는 자리 · 낮은 띠 · 날아갈 길 · 갈고리 · 내달리기 — 방 전체(±999)는 방의 벽까지
+	--  (2026-12-02 사용자 "보스 공격들 실제판정이랑 보이는경고장판이랑 일치안할텐데" — 그 전: 보스가 움직이는 범위 ± 20까지만 칠해서, 벽 곁(방마다 40 ~ 60점)에 선 사람은
+	--   장판 밖으로 보이는데 맞았다 — 「홍수」 · 「큰 단지」 · 「숨」 · 「돌풍」처럼 방 전체를 치는 것. 서버의 판정은 벽까지다)
+	local L, Rr = wl or (a - 20), wr or (b + 20)
 	local function span(u: number, v: number): (number, number)
-		return math.clamp(min(u, v), a - 20, b + 20), math.clamp(max(u, v), a - 20, b + 20)
+		return math.clamp(min(u, v), L, Rr), math.clamp(max(u, v), L, Rr)
 	end
 	if p.band then -- 끓는 숨 · 가로 열선(발이 바닥에서 lo 위)
 		local lo, hi = span(x + dir * p.band.from, x + dir * p.band.to)
-		BossFx.area(ctx, lo, hi, y, if p.band.lines then 230 else p.band.hi, k, p.band.lo or 0, mark)
+		BossFx.area(ctx, lo, hi, y, if p.band.lines then 230 else p.band.hi, k, BossFx.liftDrawn(p.band.lo), mark)
 	end
 	if p.leap and p.zone then
 		local d = if (aim or x) > x then 1 elseif (aim or x) < x then -1 else dir
@@ -605,15 +616,16 @@ function BossFx.tell(ctx, x: number, y: number, dir: number, p, k: number, a: nu
 	if p.wave and p.wave.dir == "front" and not p.zone then -- 검기 · 화살이 날아갈 길(맞는 높이)
 		local x0 = x + dir * p.wave.at
 		local lo, hi = span(x0, x0 + dir * p.wave.range)
-		BossFx.area(ctx, lo, hi, y, p.wave.up, k, p.wave.lift or 0, mark)
+		BossFx.area(ctx, lo, hi, y, p.wave.up, k, BossFx.liftDrawn(p.wave.lift), mark)
 	end
 	if p.hook then -- 낚아채기(불씨 도둑 두목)
 		local x0 = x + dir * (p.hook.at or 0)
 		local lo, hi = span(x0, x0 + dir * p.hook.range)
 		BossFx.area(ctx, lo, hi, y, p.hook.up, k, nil, mark)
 	end
-	if p.dash then -- 내달리기
-		local lo, hi = span(x, if dir > 0 then b else a)
+	if p.dash then -- 내달리기(몸의 반 너비 hw만큼 앞뒤로 더 — 서버는 달리는 몸 ± 반 너비에 닿은 사람을 친다)
+		local h = hw or 0
+		local lo, hi = span(x - dir * h, (if dir > 0 then b else a) + dir * h)
 		BossFx.area(ctx, lo, hi, y, p.dash.up or 26, k, nil, mark)
 	end
 	if p.summon then

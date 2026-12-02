@@ -61,16 +61,16 @@ do
 	local p = { wave = { dir = "front", at = 40, range = 200, up = 60, lift = 20 } }
 	local c = canvas()
 	BossFx.tell(c, X, floorY, 1, p, 0.5, A, B, nil, nil, "archer")
-	one(c, X + 40, X + 240, floorY - 60, floorY - 20, "날아갈 길")
+	one(c, X + 40, X + 240, floorY - 60, floorY - 20 - 17, "날아갈 길(아래 끝 = lift + 몸 17 — 2026-12-02: 몸이 닿으면 맞는다로)")
 end
 -- 낮은 띠 · 가로 열선(발이 바닥에서 lo 위)
 do
 	local c = canvas()
 	BossFx.tell(c, X, floorY, 1, { band = { from = 30, to = 300, lo = 8, hi = 40 } }, 0.5, A, B, nil, nil, "lava")
-	one(c, X + 30, X + 300, floorY - 40, floorY - 8, "낮은 띠", "lava")
+	one(c, X + 30, X + 300, floorY - 40, floorY - 8 - 17, "낮은 띠(lift + 몸 17)", "lava")
 	local c2 = canvas()
 	BossFx.tell(c2, 256, floorY, 1, { band = { from = -999, to = 999, lo = 20, lines = { 58, 106 } } }, 0.5, A, B, nil, nil, "lava")
-	one(c2, A - 20, B + 20, floorY - 230, floorY - 20, "가로 열선", "lava")
+	one(c2, A - 20, B + 20, floorY - 230, floorY - 20 - 17, "가로 열선(lift + 몸 17)", "lava")
 end
 -- 갈고리 · 내달리기
 do

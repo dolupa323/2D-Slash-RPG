@@ -2860,6 +2860,11 @@ local function listen()
 			LV.event(state.lava, e)
 			return
 		end
+		-- 서버가 고른 자리(사람마다 · 가장 먼 사람 · 방 곳곳 — 2026-12-02: 용암 거인 밖의 보스도 · 종지기 자명종 · 묵은 세머리 · 잠든 첫 용): 그 자리에 장판을 그린다
+		if e.k == "spots" then
+			state.boss:ownSpots(e)
+			return
+		end
 		-- 쌍둥이 보스(2026-11-14 「쌍둥이 수문장」 — sim/twingim.luau): 홀로 남은 쪽의 시계 · 일으켜 세우기(twinView.luau)
 		if LG and LG.mod == "twin" then
 			local TW = require(script.Parent.twinView)

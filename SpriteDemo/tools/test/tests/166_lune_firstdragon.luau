@@ -192,7 +192,13 @@ do
 	run(room, heroes, 0.2)
 	expect(room.stays ~= nil and #room.stays == 1, "떨어진 자리에 수정이 박혀 남는다")
 	run(room, heroes, P.rain.spots.stay + 0.2)
-	eq(#room.stays, 0, "6초 뒤 사라진다")
+	local left = 0
+	for _, st in room.stays do
+		if st.x == 600 then
+			left += 1 -- (그동안 첫 용이 새로 쓴 수정 비의 수정은 세지 않는다 — 2026-12-02부터 수정 비가 정말 떨어진다)
+		end
+	end
+	eq(left, 0, "6초 뒤 사라진다")
 end
 
 -- ---- ⑥ 검은 맥박(회복 금지 — 2026-11-27 사용자 "그리고 잔재에 회복금지패턴 재밌게넣어봐 기믹도넣고") ----
