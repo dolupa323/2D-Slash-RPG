@@ -150,4 +150,44 @@ do
 	eq(meteorHits(false), 3, "불덩이를 끝까지 쓰면 세 번 맞는다")
 	eq(meteorHits(true), 1, "첫 불덩이 뒤에 해일로 이으면 불덩이는 한 번만 맞는다(화면이 그린 만큼)")
 end
+
+-- 맵을 옮기면 캐릭터에 적힌 방의 시각(Hero.CLOCK_PASS)이 새 방의 시계로 「한 번」 옮겨진다(2026-12-02 점검):
+--  화상(burnAt)이 목록에 없어 방을 옮기면 화상이 멈췄고, 그날 낮의 첫 고침(Room:step이 한 번 더 옮김)은 world.luau의 place와 겹쳐 두 번 옮겼다(재점화의 다시 쓰기가 맵 이동으로 풀렸다)
+do
+	local Hero2 = req("ReplicatedStorage/shared/lune/sim/hero")
+	World.removePlayer(p)
+	handlers.Ready(p)
+	handlers.Chars(p, "enter", made.id)
+	World.wake(p)
+	s = World.session(p)
+	World.jump(p, "hunt")
+	s.trust, s.stale = true, nil
+	step(10)
+	local old = World.room(s.scene)
+	old.time = 1000 -- (오래 돈 사냥터)
+	for _, k in Hero2.CLOCK_PASS do
+		s.hero.pass[k] = old.time + 5
+	end
+	expect(table.find(Hero2.CLOCK_PASS, "burnAt") ~= nil, "화상의 다음 타(burnAt)가 옮기는 목록에 있다")
+	World.jump(p, "r1a1")
+	local fresh = World.room(s.scene)
+	expect(fresh ~= old, "다른 방으로 옮겼다")
+	local bad = {}
+	for _, k in Hero2.CLOCK_PASS do
+		local left = s.hero.pass[k] - fresh.time
+		if math.abs(left - 5) > 0.05 then
+			table.insert(bad, ("%s %.1f"):format(k, left))
+		end
+	end
+	eq(table.concat(bad, " · "), "", "맵을 옮겨도 남은 때가 그대로다(5초 — 두 번 옮기거나 빠진 것이 없다)")
+	step(3)
+	bad = {}
+	for _, k in Hero2.CLOCK_PASS do
+		local left = s.hero.pass[k] - fresh.time
+		if left > 5.01 or left < 4.5 then
+			table.insert(bad, ("%s %.2f"):format(k, left))
+		end
+	end
+	eq(table.concat(bad, " · "), "", "새 방에서 몇 걸음 돌아도 한 번 더 옮기지 않는다")
+end
 World.removePlayer(p)

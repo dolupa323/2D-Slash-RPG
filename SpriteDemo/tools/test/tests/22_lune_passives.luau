@@ -721,13 +721,14 @@ do
 	expect(dealt > 0, "화상이 피해를 넣는다")
 	expect(foe.burn == nil or (foe.burn[o.id] or 0) < room.time, "때가 지나면 화상이 꺼진다")
 	-- 방을 옮겨도 화상이 나간다(2026-12-02 사용자 "지금 살라 화상대미지안들어간다는데"): 시계가 1000초 흐른 방 → 새로 연 방(시계 0부터 — 보스방처럼).
-	--  그 전: 캐릭터에 남은 「다음 화상 = 옛 방의 시계 + 1」을 새 방의 시계가 따라잡을 때까지 화상이 한 번도 나가지 않았다
+	--  그 전: 캐릭터에 남은 「다음 화상 = 옛 방의 시계 + 1」을 새 방의 시계가 따라잡을 때까지 화상이 한 번도 나가지 않았다(Hero.shiftClock의 목록에 burnAt이 없었다)
 	do
 		local old = arena(67, o)
 		old.time = 1000
 		old:step({ [o.id] = o }, 0.1)
 		o.pass.burnAt = old.time + 1
 		local fresh, foe2 = arena(68, o)
+		Hero.shiftClock(o, fresh.time - old.time) -- (서버 world.luau의 place가 방을 옮길 때 부르는 것 그대로 — 화상의 다음 타 burnAt도 이 목록에 있어야 한다)
 		foe2.x, foe2.state, foe2.hp, foe2.maxHp = o.x + 20, "idle", 1e9, 1e9
 		fresh:skillHit(o, hit, o.x, o.y, 1, 1, nil, "boss", "sl_punch")
 		local n2 = 0

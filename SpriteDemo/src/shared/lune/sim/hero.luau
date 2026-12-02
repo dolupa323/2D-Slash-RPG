@@ -820,7 +820,9 @@ end
 -- 방(맵)마다 시계가 따로다(방의 time은 0에서 시작해 사람이 있을 때만 흐르고, 토벌 방은 들 때마다 새로 짓는다).
 --  캐릭터에 적힌 방의 시각들을 새 방의 시계로 옮긴다 — delta = 새 방의 시각 − 옛 방의 시각(서버 world.luau의 place가 부른다 · 2026-10-18 검토:
 --  옛 방의 시계가 앞서 있으면 리퍼의 도깨비불 · 무니의 수정 조각 · 리븐의 독이 새 방의 시계가 따라잡을 때까지 멈췄고, 거꾸로면 살라맨더의 연속이 끝나지 않았다)
-local CLOCK_PASS = { "streakAt", "pressAt", "surge", "rekindle", "venom", "link" } -- link = 리븐의 연계(그림자 일격 — 2026-10-30)
+local CLOCK_PASS = { "streakAt", "pressAt", "surge", "rekindle", "venom", "link", "burnAt" } -- link = 리븐의 연계(그림자 일격 — 2026-10-30) · burnAt = 살라맨더 화상의 다음 타(2026-12-02 — 12-01 S574에 새로 적으며 여기에 넣지 않아 방을 옮기면 화상이 멈췄다: 사용자 "지금 살라 화상대미지안들어간다는데")
+-- 규칙: h.pass · h에 방의 시계(room.time)로 시각을 적는 것을 새로 만들면 여기(또는 아래)에 넣는다 — 시험 231이 이 목록을 실제 맵 이동으로 확인한다
+Hero.CLOCK_PASS = CLOCK_PASS
 function Hero.shiftClock(h, delta: number)
 	if delta == 0 or delta ~= delta then
 		return
@@ -830,6 +832,9 @@ function Hero.shiftClock(h, delta: number)
 	end
 	if typeof(h.actUntil) == "number" then
 		h.actUntil += delta
+	end
+	if typeof(h.warpMark) == "number" then -- 몸을 옮기는 스킬을 쓴 때(sim/caster.luau — 2026-12-02 점검에서 넣음)
+		h.warpMark += delta
 	end
 	if typeof(h.bossDrainAt) == "number" then -- 리퍼 「생기 흡수」의 보스 몫(2026-11-19 검토: 옮기지 않아 토벌의 둘째 방부터 멈췄다 — 새 방의 시계는 0부터라 옛 시각을 따라잡을 때까지)
 		h.bossDrainAt += delta
