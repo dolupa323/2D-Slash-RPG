@@ -1827,7 +1827,7 @@ return {
 			offer = { "숲 어귀의 그루터기들이 걸어 다녀요.", "수정이 박힌 나무 그루터기예요.", "원래 수정은 숲을 지켜 주는 거였는데…", "열둘만 쓰러뜨려 주세요." },
 			wait = { "이 성문을 나서면 바로 숲길이에요." },
 			done = { "수정이 나무를 먹고 있었어요.", "이런 건 기사단에서도 처음 봐요.", "…그리고 연못에 간 순찰대가 안 돌아와요." },
-			reward = { xp = 606, money = 3500, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
+			reward = { xp = 25208, money = 3500, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
 		},
 		{
 			id = "r2m3",
@@ -1853,7 +1853,7 @@ return {
 			offer = { "순찰대가 사흘째 안 돌아와요.", "마지막으로 간 곳이 빛나는 연못이에요.", "두꺼비들이 반짝이는 걸 물어 가요.", "순찰대 표식을 찾아 주세요." },
 			wait = { "두꺼비가 반짝이는 걸 물어 가요." },
 			done = { "다 우리 순찰대 표식이에요…", "그런데 이 화살 좀 보세요.", "@hero 산골에서 본 갑옷 병사들의 화살이에요.", "속이 빈 갑옷이요? 그게 왜 숲까지…" },
-			reward = { xp = 1235, money = 4300, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
+			reward = { xp = 118591, money = 4300, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
 		},
 		{
 			id = "r2m4",
@@ -1879,7 +1879,7 @@ return {
 			offer = { "순찰대의 발자국을 따라가 봤어요.", "끊긴 순찰로의 수정이 검게 물들었어요.", "검은 수정 봉오리가 길을 막아요.", "열다섯만 걷어 주세요." },
 			wait = { "물든 숲을 지나면 끊긴 순찰로예요." },
 			done = { "순찰대의 발자국이 여기서 끊겼네요.", "검은 수정은 기사단 책에도 없어요.", "순찰로 끝의 초소까지 가 봐야겠어요." },
-			reward = { xp = 2918, money = 5600, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
+			reward = { xp = 58523, money = 5600, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
 		},
 		{
 			id = "r2m5",
@@ -1905,7 +1905,7 @@ return {
 			offer = { "순찰로 끝에 기사단 초소가 있어요.", "고슴도치 떼가 초소를 덮었대요.", "몰아내고 안을 살펴봐 주세요." },
 			wait = { "초소는 끊긴 순찰로 끝에 있어요." },
 			done = { "초소 안에 이 명령서가 있었다고요?", "\"금서고의 옛 기록을 남김없이 태울 것.\"", "왕도의 도장이에요. 왜 왕도가 우리 책을…", "본당으로 가요. 보여 드릴 게 있어요." },
-			reward = { xp = 3959, money = 6100, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
+			reward = { xp = 77068, money = 6100, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
 		},
 		{
 			id = "r2m6",
@@ -1929,7 +1929,7 @@ return {
 			offer = { "기사단 본당 벽에 옛 벽화가 있어요.", "명령서를 들고 같이 봐요." },
 			wait = { "본당의 벽화를 봐 주세요." },
 			done = { "다섯 사람의 얼굴이 거의 다 긁혀 있죠?", "이름 칸도 다 지워졌어요.", "어릴 때부터 원래 그런 줄 알았어요.", "@hero 산골 망루의 그림과 똑같아요.", "…부단장님께 여쭤봐야겠어요." },
-			reward = { xp = 4621, money = 6500, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
+			reward = { xp = 66332, money = 6500, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
 		},
 		{
 			id = "r2m7",
@@ -1956,7 +1956,7 @@ return {
 			offer = { "부단장님께 명령서를 보여 드렸어요.", "…부단장님 얼굴이 하얘지셨어요.", "명령서를 나르던 사수가 능선으로 달아났대요.", "능선 끝의 무너진 아치까지 쫓아가 주세요." },
 			wait = { "본당 옆문이 그림자 능선이에요.", "아치 밑에 무언가 있을 거예요." },
 			done = { "사수는 놓쳤지만 명령서 통이 남았네요.", "「기록은 모두 수정 성당으로」…", "부단장님이 금서고 열쇠를 들고 성당에 가셨대요.", "혼자서요. 왜 혼자…" },
-			reward = { xp = 5398, money = 6900, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
+			reward = { xp = 127132, money = 6900, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
 		},
 		{
 			id = "r2m8",
@@ -1982,7 +1982,7 @@ return {
 			offer = { "부단장님이 기록을 싣고 성당에 들어가셨어요.", "회랑에 향로가 떠다니며 연기를 뿜어요.", "향로를 걷어 내고 길을 터 주세요." },
 			wait = { "성당 앞뜰 너머 수정 회랑이에요." },
 			done = { "회랑의 연기가 걷혔어요.", "종탑 위에서 불빛이… 무언가를 태워요!" },
-			reward = { xp = 6830, money = 7600, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
+			reward = { xp = 344925, money = 7600, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
 		},
 		{
 			id = "r2m9",
@@ -2008,7 +2008,7 @@ return {
 			offer = { "부단장님이 제단에서 기록을 태워요!", "…눈이 검게 물들었어요. 검은 수정이에요.", "한 장이라도 건져 주세요!" },
 			wait = { "종탑 꼭대기 문이 제단 앞이에요.", "부단장님은… 이제 우리를 몰라봐요." },
 			done = { "다섯 사람의 무기가 적혀 있어요.", "도끼 · 창 · 낫 · 대검 · 불…", "…이건 당신이 든 무기잖아요?", "부단장님은 불길 너머로 사라졌어요.", "마지막 줄은 「불 앞에서는 지우지 못했다」.", "땅속 불이라면 동쪽 대륙의 등불 포구래요.", "항구 꼭대기의 비행선이 가요." },
-			reward = { xp = 9878, money = 8700, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
+			reward = { xp = 129111, money = 8700, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
 		},
 		{
 			id = "r2s1",
@@ -2288,7 +2288,7 @@ return {
 			offer = { "@hero 샛별? 여기까지 어떻게 왔어?", "헤헤, 배랑 비행선 짐칸에 숨어 탔어요.", "혼자만 보낼 순 없잖아요!", "「불 앞에서는 지우지 못했다」…", "땅속에 꺼지지 않는 불, 화롯골이 있대요.", "굴 입구의 굴쥐부터 쫓아 주실래요?" },
 			wait = { "포구의 큰 굴로 들어가면 굴 입구예요." },
 			done = { "굴쥐가 줄었어요. 내려갈 만해요.", "아래 야영지에 지상 상인들이 있대요.", "화롯골에서 쫓겨난 사람들이래요." },
-			reward = { xp = 11411, money = 9100, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
+			reward = { xp = 496876, money = 9100, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
 		},
 		{
 			id = "r3m2",
@@ -2312,7 +2312,7 @@ return {
 			offer = { "화롯골이 문을 닫아걸었대요.", "야영지의 소금 장수가 사정을 잘 안대요." },
 			wait = { "젖은 굴을 지나면 상인들의 야영지예요." },
 			done = { "지상 사람이 화롯골의 불씨를 훔쳤다는 거야.", "서른 해 소금을 댔는데 하루아침에 쫓겨났네.", "우리가 안 했다는 걸 보여 줘야 문이 열리지." },
-			reward = { xp = 15244, money = 10000, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
+			reward = { xp = 207236, money = 10000, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
 		},
 		{
 			id = "r3m3",
@@ -2338,7 +2338,7 @@ return {
 			offer = { "불씨는 수레에 실려 나갔을 걸세.", "식은 광산에 바퀴 자국이 남았을 거야.", "코볼트들이 수레 못을 주워 가더군." },
 			wait = { "식은 광산의 곡괭이 코볼트에게서 여덟 개일세." },
 			done = { "그을린 못이라… 불씨 수레가 맞네.", "바퀴 자국이 지상 광산 쪽으로 나 있다고?", "지상 광산은 영주님 것인데…" },
-			reward = { xp = 17516, money = 11000, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
+			reward = { xp = 1519884, money = 11000, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
 		},
 		{
 			id = "r3m4",
@@ -2364,7 +2364,7 @@ return {
 			offer = { "자국을 따라가면 용암 굴이라네.", "불씨 길의 지렁이를 조심하게.", "그 끝에 불의 아이들이 산다더군." },
 			wait = { "뜨거운 굴 다음이 불씨 길이라네." },
 			done = { "쉿. 저 위 굴에 진짜 도둑들이 살아.", "나는 아리야. 화롯골 아이야.", "어른들은 내 말을 안 믿어 줘." },
-			reward = { xp = 28358, money = 12000, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
+			reward = { xp = 226404, money = 12000, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
 		},
 		{
 			id = "r3m5",
@@ -2390,7 +2390,7 @@ return {
 			offer = { "불씨 길 발판 위에 굴 입구가 있어.", "도둑들이 불씨 단지를 거기 쌓아 둬.", "도둑을 혼내 주면 어른들도 믿을 거야." },
 			wait = { "불씨 길의 높은 발판 위 굴 입구야." },
 			done = { "진짜 도둑은 따로 있었구먼.", "불씨를 지상 영주에게 바치고 있었다고?", "미안하네. 어른들을 내가 달래 보겠네.", "나는 아궁, 이 골의 족장일세." },
-			reward = { xp = 34700, money = 13000, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
+			reward = { xp = 1951947, money = 13000, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
 		},
 		{
 			id = "r3m6",
@@ -2416,7 +2416,7 @@ return {
 			offer = { "불씨를 빼앗겨 큰 화로가 식어 가네.", "둘레길에 재 회오리가 날뛰어.", "걷어 주면 화로가 숨을 쉴 걸세." },
 			wait = { "문 앞을 지나 오른쪽이 둘레길이네." },
 			done = { "화로가 숨을 쉬는구먼. 고맙네.", "자네 손의 그 무기… 어디서 났나?", "보여 줄 것이 있네. 따라오게." },
-			reward = { xp = 48387, money = 15000, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
+			reward = { xp = 3407149, money = 15000, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
 		},
 		{
 			id = "r3m7",
@@ -2440,7 +2440,7 @@ return {
 			offer = { "화로 가장 안쪽에 옛 벽화가 있네.", "지상 사람들은 다 지웠지만 우리는 지우지 않았지.", "불 앞에서는 아무도 지우지 못했거든." },
 			wait = { "식어 가는 불길 너머 벽화의 방이네." },
 			done = { "검은 용 앞에 선 다섯 용사일세.", "다섯은 검은 용과 함께 봉인되었지. 오천 년 전에.", "그리고 언젠가 용사를 닮은 아이가 태어난다고…", "@hero …그 아이가 저라고요?", "마지막 그림을 보게. 사람 옷을 입은 용들일세." },
-			reward = { xp = 76233, money = 17000, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
+			reward = { xp = 1928245, money = 17000, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },
 		},
 		{
 			id = "r3m8",
