@@ -229,17 +229,19 @@ local function reapAt(t: number)
 	end
 	return { d = REAP.to, f = RP.shatter, a = max(0, 1 - (t - REAP.sweep) / (REAP.life - REAP.sweep)) }
 end
--- 참수의 초승달(2026-11-10 사용자 "참수 지금 너무 이상하고 … 원래 4차사냥기를 말하는거야 최초에 … 그걸로 이펙트를 하자" — 공방 kits/reaper.js의 beheadFx와 같다):
---  처음(10-11)의 4차 사냥기 대수확 = 납작한 초승달(굵은 것 + 안쪽 가는 것) · 돌아오는 초승달 → 참수의 세 타(i 0 = 앞으로 긋는 초승달 · 1 = 돌아오는 초승달 · 2 = 둘을 겹친 큰 초승달) ·
---  길이는 참수의 판정(앞 60)에 맞춰 줄였다(그 전 150 · 110 · 90). 같은 날 낮의 Codixel 낫날 그림은 쓰지 않는다(사용자 「너무 이상하다」)
+-- 참수의 그림(2026-12-02 사용자 "지금 리퍼 4차 보스기 왜 옛날버전이야?" → "맞는데 등뒤사신은없애고 적용하면된다" — 공방 kits/reaper.js의 참수와 같다):
+--  타마다 적의 머리 위에서 발밑으로 가늘게 내려긋는 세 줄(모음의 rq_behead — 10장 · 1초에 15장) · 자리는 앞 18 · 96 · 56(판정 앞 160 안) · 셋째 타에 아주 약한 흔들림(주력기 — 1).
+--  그 전(11-10 ~ 12-02): 처음 대수확의 납작한 초승달(fx.slash) — 그 코드는 git 4ab3687의 이 자리. 공방의 「둘째 타 뒤 등 뒤의 큰 사신 그림자」는 사용자가 뺐다
+local BEHEAD = { at = { 18, 96, 56 }, n = 10, fps = 15 }
 local function beheadFx(g, i: number)
-	-- 크기 = 처음 대수확 그대로(2026-11-10 사용자 "범위 너무작잖아 엄청 커도된다 원래 사냥기 쓰는것처럼" — 판정도 앞 160 · 위 64)
-	if i == 0 or i == 2 then
-		g.fx.slash(g.fwd(-10), g.y - 2, g.dir, 150, -6, 36, g.tone, { thick = 20, life = 0.34 })
-		g.fx.slash(g.fwd(-10), g.y - 2, g.dir, 110, -4, 30, g.tone, { thick = 8, life = 0.4 })
-	end
-	if i == 1 or i == 2 then
-		g.fx.slash(g.fwd(-6), g.y - 2, g.dir, 90, 30, -6, g.tone, { thick = 10, life = 0.3 })
+	local x, y, dir = g.fwd(BEHEAD.at[i + 1]), g.y, g.dir
+	g.shot({ x = x, y = y, life = BEHEAD.n / BEHEAD.fps, draw = function(_ctx, q)
+		if g.spriteOf then
+			g.spriteOf("rq_behead", "play", min(BEHEAD.n - 1, floor(q.t * BEHEAD.fps)), R(q.x), R(q.y), dir)
+		end
+	end })
+	if i == 2 then
+		g.shake(1, 0.14)
 	end
 end
 -- 맞은 적의 번쩍임(3장 — 0.05초씩)
@@ -841,7 +843,7 @@ do
 		local n = i - 1
 		ev[f] = function(g)
 			local x = g.fwd(24) + (n - 1) * 3
-			beheadFx(g, n) -- 처음의 4차 사냥기(대수확)의 초승달(2026-11-10 — 아래 beheadFx)
+			beheadFx(g, n) -- 내려긋는 세 줄(rq_behead — 위 beheadFx · 2026-12-02)
 			local hs = g.hit(-10, 160, 64, 4, 8, { stop = 0.03 }) -- 판정 = 처음 대수확처럼 뒤 10 ~ 앞 160 · 위 64(2026-11-10 사용자 "범위 너무작잖아 엄청 커도된다 원래 사냥기 쓰는것처럼" — 그 전 앞 46 → 60)
 			if #hs > 0 and g.has("rp_form") then -- 사신화 중이면 타마다 그림자 낫이 한 번 더(2026-10-31 — 그 전: 영혼을 하나씩 태워)
 				g.after(0.12, function()
