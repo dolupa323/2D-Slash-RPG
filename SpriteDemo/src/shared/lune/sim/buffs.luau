@@ -61,7 +61,7 @@ end
 --  캐릭터에 걸리는 상태 이상의 칸들: { 칸 = 풀린 값 }. 지금은 「회복 금지」(검은 심장의 잔재 「검은 맥박」의 핏줄 — sim/sealgim.luau) 하나다.
 --   몬스터가 캐릭터에게 거는 기절 · 묶임 · 둔화 · 화상 · 중독이 생기면 여기에 그 칸을 더한다(거는 쪽은 Buffs.immune을 먼저 본다).
 --  풀지 않는 것(벌칙 · 운영의 것): 쓰러진 뒤의 약해짐 weak(부적으로 푼다) · 룬의 저주 curse · 매크로 확인 inCheck · 보상 멈춤 rewardStop · 검정 방 · 날파리의 물약 막힘
-Buffs.AILS = { healBan = 0 }
+Buffs.AILS = { healBan = 0, frost = 0 } -- frost = 얼어붙음(얼어붙은 검은 발톱의 서리 숨 — 걸음이 느려진다 · sim/frostgim.luau · 2026-12-03)
 Buffs.AIL_NOTE = { "healBanWhy" } -- 그 상태 이상에 딸린 글(같이 지운다)
 
 -- 상태 이상에 걸려 있는가(화면 · 검사가 본다)

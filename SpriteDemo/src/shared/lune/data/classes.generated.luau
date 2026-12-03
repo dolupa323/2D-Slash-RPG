@@ -287,7 +287,7 @@ return {
 						{ id = "mn_ray", name = "월광선", ["type"] = "boss", max = 20, text = "「검」 월광선: 굵은 달빛 줄기가 뻗어 적을 세 번 태운다. 「가호」 치유의 빛줄기: 나와 빛줄기가 지나는 아군 모두의 체력을 되돌린다(다시 쓰기 10초).", replaces = "mn_smash" },
 						{ id = "mn_guard", name = "수정 수호령", ["type"] = "summon", max = 15, text = "수정 수호령을 불러낸다(하나만). 60초 동안 따라다니며 2초마다 「검」이면 적을 쏘고 「가호」면 가장 다친 아군(나도)을 치유한다.", needs = "mn_reson", dur = 60 },
 						{ id = "mn_bless", name = "달의 축복", ["type"] = "party", max = 10, text = "60초 동안 받는 피해 - · 상태 이상 시간 -. 「검」: 나에게만. 「가호」: 같은 맵의 파티원에게도. 끝나기 전에 다시 건다.", dur = 60 },
-						{ id = "mn_wall", name = "수정 방벽", ["type"] = "guard", max = 5, text = "8초 동안 나와 원 안의 파티원이 받는 피해 -. 줄여 준 피해만큼 나에게 보호막이 생긴다. 다시 쓰기 120초.", dur = 8, cd = 120 },
+						{ id = "mn_wall", name = "수정 방벽", ["type"] = "guard", max = 5, text = "8초 동안 나와 원 안의 파티원이 받는 피해 -. 줄인 피해는 내 보호막이 된다(체력의 30%까지). 다시 쓰기 120초.", dur = 8, cd = 120 },
 						{ id = "mn_grove", name = "차오르는 달", ["type"] = "passive", max = 10, text = "월광 일격의 데미지 +.", needs = "mn_reson" },
 						{ id = "mn_shard3", name = "꿰뚫는 조각", ["type"] = "passive", max = 10, text = "「검」: 조각이 적을 꿰뚫고 지나가며 길 위의 적을 모두 친다. 「가호」: 달빛 방울의 치유량 +.", needs = "mn_shard2" },
 						{ id = "mn_edge", name = "달빛 칼날", ["type"] = "passive", max = 10, text = "대검 기술 다섯 번째 타마다 달빛이 한 번 더 넓게 번진다." },

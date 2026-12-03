@@ -26,6 +26,7 @@ local Twin = require(script.Parent.twingim) -- 쌍둥이 보스(2026-11-14 「�
 local Clock = require(script.Parent.clockgim) -- 종지기(2026-11-14): 시계 속에 숨으면 태엽 상자를 부순다
 local Heads = require(script.Parent.headsgim) -- 묵은 용(2026-11-14): 세 머리를 차례로 꺾는다
 local Seal = require(script.Parent.sealgim) -- 잠든 첫 용(2026-11-14): 만월의 숨 · 열린 심장에 각성기로 봉인
+local Frost = require(script.Parent.frostgim) -- 얼어붙은 검은 발톱(2026-12-03): 화톳불 추위 · 얼음 감옥 · 얼어붙음
 -- 그 보스(또는 그 보스의 졸개)의 기믹 모듈: gimmick.mod로 고른다(없으면 불씨 도둑 두목의 것)
 local function gimOf(mob)
 	return if mob.gimMod == "lava" then LavaGim else Gim
@@ -199,7 +200,7 @@ function Room.new(key: string, scene, rng)
 			end
 		end
 		if kind.story.gimmick then
-			(if kind.story.gimmick.mod == "lava" then LavaGim elseif kind.story.gimmick.mod == "twin" then Twin elseif kind.story.gimmick.mod == "clock" then Clock elseif kind.story.gimmick.mod == "heads" then Heads elseif kind.story.gimmick.mod == "seal" then Seal else Gim).init(self, boss) -- 기믹의 자리(폭탄 · 가짜 두목 · 마그마 혹 · 심장 — 처음에는 없다 · 쌍둥이 = 표시만)
+			(if kind.story.gimmick.mod == "lava" then LavaGim elseif kind.story.gimmick.mod == "twin" then Twin elseif kind.story.gimmick.mod == "clock" then Clock elseif kind.story.gimmick.mod == "heads" then Heads elseif kind.story.gimmick.mod == "seal" then Seal elseif kind.story.gimmick.mod == "frost" then Frost else Gim).init(self, boss) -- 기믹의 자리(폭탄 · 가짜 두목 · 마그마 혹 · 심장 — 처음에는 없다 · 쌍둥이 = 표시만)
 		end
 	end
 	-- 잠수 방지 날파리(2026-10-28 사용자: "사냥터에서 잠수방지 몬스터 나오게해 몬스터는 hp1인데 날아다니면서 날파리로 유저를 쫓아와서 계속 툭툭쳐"):
@@ -297,6 +298,9 @@ function Room:hurtHero(events, h, mob, mul: number, kill: boolean?, pierce: bool
 		self:hurtHeroRaw(events, h, mob, mul, kill, pierce)
 		if wasAlive and not h.alive then
 			Weekly.noteDeath(self, Room.causeOf(mob, pat))
+		end
+		if mob.frost then
+			Frost.chill(self, mob, h, pat, events) -- 그 패턴에 chill이 적혀 있으면 얼어붙음(서리 숨 — 2026-12-03)
 		end
 		return
 	end
@@ -1157,6 +1161,9 @@ function Room:stepBoss(mob, heroes, dt: number, events)
 	if mob.seal and Seal.boss(self, mob, heroes, dt, events) then
 		return -- 잠든 첫 용: 만월의 숨 · 열린 심장(sim/sealgim.luau — 2026-11-14)
 	end
+	if mob.frost then
+		Frost.boss(self, mob, heroes, dt, events) -- 얼어붙은 검은 발톱: 화톳불 추위 · 얼음 감옥 · 얼어붙음이 풀림(sim/frostgim.luau — 2026-12-03 · 패턴은 그대로 돈다)
+	end
 	if mob.twin and Twin.boss(self, mob, heroes, dt, events) then
 		return -- 쌍둥이 수문장: 맞부딪히는 물막이 · 한 무릎(sim/twingim.luau — 2026-11-27)
 	end
@@ -1870,6 +1877,10 @@ function Room:damageMob(mob, dmg: number, fromX: number, byId: any): boolean
 		if mob.seal then
 			self.gimQ = self.gimQ or {}
 			Seal.pulseStop(self, mob, self.gimQ) -- (검은 맥박의 핏줄이 남지 않게 — 2026-11-27)
+		end
+		if mob.frost then
+			self.gimQ = self.gimQ or {}
+			Frost.stop(self, mob, self.gimQ) -- (갇힌 사람을 풀고 얼어붙음을 거둔다 — 2026-12-03)
 		end
 		if mob.boss and self.weekly and mob.kind == self.weekly.boss then
 			-- 쌍둥이(2026-11-14): 짝이 살아 있으면 아직 격파가 아니다 — 짝에게 시계가 걸린다(sim/twingim.luau)

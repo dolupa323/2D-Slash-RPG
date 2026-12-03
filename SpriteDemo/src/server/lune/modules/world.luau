@@ -2452,6 +2452,9 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 		if s.hero.inCheck then
 			return
 		end
+		if (s.hero.iced or 0) > 0 then
+			return -- 얼음 감옥에 갇힌 동안은 기술을 받지 않는다(얼어붙은 검은 발톱 — sim/frostgim.luau · 2026-12-03 · 화면도 막는다)
+		end
 		s.hero.inCine = false -- 기술을 쓴다 = 장면을 보는 중이 아니다(장면 동안 맞지 않는 것을 싸움에 쓰지 못하게 — 2026-10-18 검토)
 	end
 	-- 온오프 사출기: 누르면 켜고 끈다(쓰는 동작이 없다 — 켜 두면 주력기가 맞을 때 저절로 나간다. sim/kit.luau)

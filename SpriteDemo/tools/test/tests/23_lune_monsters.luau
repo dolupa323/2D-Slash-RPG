@@ -32,6 +32,8 @@ local PLACE = {
 	r6q1 = { amphorimp = 8 }, r6q2 = { bannercrow = 8 }, r6q3 = { mosslion = 8 }, r6q4 = { hollowbearer = 8 }, r6g1 = { laurelsnake = 8 }, r6g2 = { thornrose = 8 }, r6a6 = { cisternnewt = 8 }, r6w1 = { pipegolem = 8 }, r6w2 = { bronzeowl = 8 }, r6w3 = { caryatid = 8 },
 	-- 7지역 태엽 고원(2026-11-21 — 닫힌 지역 · 한 맵 한 종: 세로 탑 = 열 마리 · 가로 맵 = 여덟 마리)
 	r7a1 = { keymouse = 10 }, r7a2 = { tinbugler = 10 }, r7a3 = { blockgolem = 10 }, r7b1 = { cuckoohouse = 10 }, r7b2 = { moonjack = 10 }, r7b3 = { ragbear = 10 }, r7c1 = { springfrog = 8 }, r7c2 = { paintblob = 8 }, r7d1 = { pendulumwraith = 10 }, r7d2 = { sandkeeper = 8 }, r7d3 = { clockman = 8 },
+	-- 8지역 얼음 산맥(2026-12-03 — 닫힌 지역 · 맵마다 한 종류 여덟)
+	r8a1 = { iciclebat = 8 }, r8a2 = { icecrab = 8 }, r8a3 = { frostbeetle = 8 }, r8b1 = { snowwolf = 8 }, r8b2 = { frostboar = 8 }, r8b3 = { yeti = 8 }, r8c1 = { hollowdigger = 8 }, r8c2 = { icelantern = 8 }, r8d1 = { frozensentry = 8 }, r8d2 = { iceknight = 8 }, r8d3 = { blackicewraith = 8 },
 	r6a1 = { bronzecrab = 8 }, r6a2 = { hollowgladiator = 8 }, r6a3 = { vinesprite = 8 }, r6a4 = { marbleguard = 8 }, r6a5 = { goldlegion = 8 }, -- (6지역 백석 도성 — 2026-11-14 · 닫힌 지역) -- (연잎 늪 · 이무기 굴 — 2026-11-13 · 이끼 여울 — 밤) -- (달빛 버드나무 — 2026-11-11 저녁)
 }
 -- 1지역의 사냥터: 한 맵에 한 종류 · 한 종류는 한 맵(사용자 2026-10-14: "퀘스트에는 등장하지도않는 폭탄병이랑 큰 달버섯이 맵구조의 절반 젠을 담당해버리는겁니다 … 궁병이 중복으로 등장할 이유가없음")
@@ -43,7 +45,7 @@ local BENCH = { shroom = 2, bigshroom = 5, piglet = 12, goat = 15, bat = 16, tor
 -- 7지역(태엽 고원 — 다른 작업이 짓는 중 · 2026-11-21)의 새 몬스터 수: 자리표(PLACE)에서 r7로 시작하는 맵의 종류를 센다 — 그 작업이 표에 제 줄을 넣으면 저절로 맞는다
 local NEW_R7 = 0
 for scene, kinds in PLACE do
-	if string.sub(scene, 1, 2) == "r7" then
+	if string.sub(scene, 1, 2) == "r7" or string.sub(scene, 1, 2) == "r8" then -- (r8 — 얼음 산맥 2026-12-03)
 		for _ in kinds do
 			NEW_R7 += 1
 		end

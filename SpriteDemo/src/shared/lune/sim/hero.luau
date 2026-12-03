@@ -803,6 +803,12 @@ function Hero.tick(h, dt: number): boolean
 	if (h.healBan or 0) > 0 then
 		h.healBan = math.max(0, h.healBan - dt / (1 - Buffs.resist(h))) -- (달의 축복: 상태 이상의 시간 −resist — 그만큼 빨리 풀린다 · 2026-12-03) -- 검은 맥박의 회복 금지(방이 맥박 동안 다시 건다 — 방을 떠나면 스스로 풀린다 · 2026-11-27)
 	end
+	if (h.frost or 0) > 0 then
+		h.frost = math.max(0, h.frost - dt / (1 - Buffs.resist(h))) -- 얼어붙음(얼어붙은 검은 발톱의 서리 숨 — sim/frostgim.luau · 2026-12-03 · 달의 축복이 줄인다)
+	end
+	if (h.iced or 0) > 0 then
+		h.iced = math.max(0, h.iced - dt) -- 얼음 감옥(방이 갇힌 동안 다시 건다 — 방을 떠나면 스스로 풀린다 · 2026-12-03)
+	end
 	-- 쓰러져 있는 동안: 저절로 일어나지 않는다 — 그 자리에 비석이 서고, 마을로 돌아갈지는 그 사람이 정한다(사용자 2026-10-08:
 	--  "죽으면 비석 세우고, 모달띄워서 마을로 갈거냐고 물어보는 딜레이를 넣읍시다"). 그 사이에 파티원이 소생으로 일으켜 줄 수 있다
 	if not h.alive then

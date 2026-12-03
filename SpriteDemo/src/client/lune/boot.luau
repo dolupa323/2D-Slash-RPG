@@ -116,6 +116,7 @@ local Curtain = require(script.Parent.curtain) -- 막: 장면이 바뀔 때 화�
 local AdminWindow = require(script.Parent.ui.adminWindow) -- 관리 창(관리자에게만 메뉴에 보인다 — 명령은 서버가 계정 번호로 다시 가린다)
 
 local STEP = 1 / 60
+local CHILL_WALK = 0.6 -- 얼어붙음(얼어붙은 검은 발톱의 서리 숨)의 걸음 빠르기(2026-12-03 — 제가 정한 것 · 걸음은 화면만 센다)
 local MAX_STEPS = 5 -- 한 화면에 따라잡는 걸음 수(멈칫했다가 순간이동하지 않게)
 local REPORT = 0.1 -- 내 자리를 서버에 알리는 간격(초)
 local RULES = COMBAT.rules
@@ -579,6 +580,10 @@ local function enterScene(key: string, x: number, y: number, room)
 	require(script.Parent.santaView).enter(state.view, key) -- 산타 레이드(2026-12-02 — 산타가 내려오는 마을이면 그릴 층을 둔다 · 판은 서버의 Santa 패킷)
 	-- 지난 보스 방의 장치 화면(그 방의 보스 · 몬스터 · 장면을 붙들고 있다 — 쓸 때 그 방의 것으로 다시 짓는다 · 2026-11-19)
 	state.lava, state.twin, state.clockView, state.heads, state.seal, state.thief = nil, nil, nil, nil, nil, nil
+	if state.frost then
+		require(script.Parent.frostView).stop(state.frost) -- (얼음 감옥의 묶임 · 얼어붙음의 느린 걸음을 거둔다 — 2026-12-03)
+	end
+	state.frost = nil
 	if state.attendLater and not Tutorial.isDream(key) then -- 미뤄 둔 첫날의 출석 창(2026-11-19): 장면이 열리고 3초 뒤 — 그때도 장면 연출 중이면 다음 장면에서
 		task.delay(3, function()
 			if state.attendLater and not Tutorial.isDream(state.sceneKey) and not CineView.active() and not state.dead then
@@ -1048,6 +1053,9 @@ end
 local function skillsLocked(hudOnly: boolean?): boolean
 	if not hudOnly and require(script.Parent.ui.macroWindow).isOpen() then
 		return true -- 매크로 확인 문제가 떠 있는 동안은 스킬을 쓰지 못한다(서버도 받지 않는다 — 2026-10-24)
+	end
+	if state.icedTill and os.clock() < state.icedTill then
+		return true -- 얼음 감옥에 갇힌 동안(얼어붙은 검은 발톱 — frostView · 2026-12-03 · 서버도 받지 않는다)
 	end
 	if Tutorial.isDream(state.sceneKey) then
 		return false -- 꿈(튜토리얼)에서는 첫 사냥기를 써 본다(사제에게 배우기 전이어도)
@@ -1843,6 +1851,13 @@ local function step()
 		state.push.t -= STEP
 		if state.push.t <= 0 then
 			state.push = nil
+		end
+	end
+	if state.chillTill and input.vx == nil then
+		if os.clock() < state.chillTill then
+			input.speed = (input.speed or 1) * CHILL_WALK -- 얼어붙음: 걸음이 느려진다(얼어붙은 검은 발톱의 서리 숨 — frostView · 2026-12-03)
+		else
+			state.chillTill = nil
 		end
 	end
 	local airWas = body.air or 0
@@ -3040,6 +3055,52 @@ local function listen()
 				})
 			end
 			HV.event(state.heads, e)
+			return
+		end
+		-- 얼어붙은 검은 발톱(2026-12-03 — sim/frostgim.luau): 화톳불 추위 · 얼음 감옥 · 얼어붙음(frostView.luau)
+		if LG and LG.mod == "frost" then
+			local FV = require(script.Parent.frostView)
+			if not state.frost or state.frost.bv ~= state.boss then
+				state.frost = FV.new(state.boss, {
+					words = LG.words,
+					fires = LG.cold and LG.cold.fires,
+					me = state.myId,
+					float = function(text: string, x: number, y: number)
+						if text ~= "" then
+							state.fx:float(text, x, y, Effects.MINT, 1.6)
+						end
+					end,
+					people = function()
+						local out = {}
+						if state.body then
+							table.insert(out, { id = state.myId or "me", x = state.body.x, y = state.body.y, me = true })
+						end
+						for id, o in (state.others and state.others.list) or {} do
+							if o.placed and not o.fallen then
+								table.insert(out, { id = id, x = o.x, y = o.y })
+							end
+						end
+						return out
+					end,
+					-- 내가 얼음 감옥에 갇혔다: 그 자리에 묶이고(용암 거인의 움켜쥐기와 같은 held) 기술을 쓰지 못한다(skillsLocked — 서버도 받지 않는다)
+					iced = function(t: number, x: number?, y: number?)
+						if t > 0 and state.body then
+							state.held = { x = x or state.body.x, y = y or state.body.y, till = os.clock() + t }
+							state.icedTill = os.clock() + t
+						else
+							if state.icedTill then
+								state.held = nil
+							end
+							state.icedTill = nil
+						end
+					end,
+					-- 내가 얼어붙었다: 걸음이 느려진다(아래 걸음의 input.speed)
+					chill = function(t: number)
+						state.chillTill = if t > 0 then os.clock() + t else nil
+					end,
+				})
+			end
+			FV.event(state.frost, e)
 			return
 		end
 		-- 잠든 첫 용(2026-11-14 — sim/sealgim.luau): 만월의 숨 · 열린 심장 · 봉인(sealView.luau)
