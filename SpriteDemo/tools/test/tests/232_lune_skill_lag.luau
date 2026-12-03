@@ -166,29 +166,27 @@ do
 end
 World.removePlayer(p)
 
--- ---------- 액시온: 줄 선 「대지 강타」(모으는 구간) → 다음 구간(피해가 모두 든 구간) ----------
+-- ---------- 액시온: 「대지 강타」를 톡톡 이어 친다(폰의 단추를 누르고 있거나 연타 — 모으는 구간 → 내리치는 구간 → 다음 강타가 줄을 선다) ----------
+--  (2026-12-03 사용자 "모바일에서 엑시온 차징은?" — 처음 이 시험은 앞에 줄 세울 다른 1차 기술을 찾다가 없어서(액시온의 나머지는 모으기 · 대쉬) 줄을 서지 않은 강타만 보아, 고침 전 코드로도 통과했다)
 do
 	local p2, s2 = enter(23202, "axion")
 	expect(Hero.skillLevel(s2.hero, "ax_slam") > 0 and COMBAT.skills.ax_slam.segs[1].charge, "액시온의 대지 강타(모으는 구간 → 내리치는 구간)")
-	local other = nil
-	for _, id in sorted(COMBAT.skills) do
-		local d = COMBAT.skills[id]
-		if not other and d.who == "axion" and id ~= "ax_slam" and (d.type == "mob" or d.type == "boss") and (d.cd or 0) == 0 and #d.segs >= 1 and not d.segs[1].charge and Hero.skillLevel(s2.hero, id) > 0 then
-			other = id
-		end
-	end
-	if other then
-		handlers.Skill(p2, other, 1, s2.hero.x, s2.hero.y, 1)
-		local a = s2.skill
-		until_(a.free - 0.3)
-	end
-	local sentAt = World.now
-	handlers.Skill(p2, "ax_slam", 1, s2.hero.x, s2.hero.y, 1)
-	local sl = s2.skill
-	expect(sl ~= nil and sl.id == "ax_slam" and sl.seg == 1, ("대지 강타의 첫 구간을 받았다(늦은 몫 %.2f초)"):format(sl and sl.lead or -1))
 	local prevTime = COMBAT.skills.ax_slam.segs[1].time / Buffs.haste(s2.hero)
-	until_(sentAt + prevTime + 0.02) -- 화면: 톡 친 강타(모으지 않음) — 첫 구간이 끝나자마자 둘째 구간
-	handlers.Skill(p2, "ax_slam", 2, s2.hero.x, s2.hero.y, 1, 0)
-	expect(s2.skill ~= nil and s2.skill.id == "ax_slam" and s2.skill.seg == 2, "줄 선 강타의 내리치는 구간을 받는다(그 전: 앞 구간의 시각이 늦게 적혀 0.15초의 여유를 넘어 버렸다)")
+	local function slam(label: string, early: number)
+		-- 앞 강타의 내리치는 구간이 끝나기 early초 전에 다음 강타가 닿았다(화면은 제 시계로 앞 강타를 끝내고 바로 보냈다 — 폰은 네트워크가 더 흔들린다)
+		if s2.skill and s2.skill.free > World.now then
+			until_(s2.skill.free - early)
+		end
+		local sentAt = World.now
+		handlers.Skill(p2, "ax_slam", 1, s2.hero.x, s2.hero.y, 1)
+		local sl = s2.skill
+		expect(sl ~= nil and sl.id == "ax_slam" and sl.seg == 1, ("%s: 대지 강타의 첫 구간을 받았다(늦은 몫 %.2f초)"):format(label, sl and sl.lead or -1))
+		until_(sentAt + prevTime + 0.02) -- 화면: 톡 친 강타(모으지 않음) — 화면의 첫 구간이 끝나자마자 내리치는 구간
+		handlers.Skill(p2, "ax_slam", 2, s2.hero.x, s2.hero.y, 1, 0)
+		expect(s2.skill ~= nil and s2.skill.id == "ax_slam" and s2.skill.seg == 2, ("%s: 내리치는 구간(피해가 모두 든 구간)을 받는다"):format(label))
+	end
+	slam("첫 강타", 0)
+	slam("줄 선 둘째 강타(0.3초 일찍 닿음)", 0.3) -- (그 전: 첫 구간의 시각이 0.3초 늦게 적혀 내리치는 구간이 0.15초의 여유를 넘어 버려졌다 — 화면에는 강타가 나가고 피해 0)
+	slam("줄 선 셋째 강타(0.2초 일찍)", 0.2)
 	World.removePlayer(p2)
 end
