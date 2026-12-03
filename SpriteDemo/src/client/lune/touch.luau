@@ -144,6 +144,9 @@ end
 -- 칸 단추에 놓인 것을 그린다: 그림 · 남은 수 · 다시 쓰기까지 남은 시간
 local function paintSlot(b)
 	local what = state.slots[b.t.slot]
+	-- 새 캐릭터가 아직 기술을 못 쓰는 동안(첫 퀘스트 「첫 기술」 전 · 매크로 확인 중): 기술 칸 단추를 숨긴다 — PC가 스킬 칸 줄을 숨기는 것과 같이(Hud.setLocked).
+	--  (2026-12-03 점검: 그 전에는 폰의 기술 단추가 그대로 보이고 눌러도 아무 일이 없었다 — 뛰기 · 상호작용 · 물약 칸은 그대로)
+	b.frame.Visible = not (state.locked and what and Quick.act(what) == nil and not Quick.item(what) and not Touch.arranging)
 	-- 점프 · 상호작용(2026-10-21 — 칸 단추에 놓이는 「하는 일」): 그림 대신 글
 	local act = Quick.act(what)
 	b.act:show(act ~= nil)
@@ -329,6 +332,7 @@ function Touch.arrange(on: boolean, slot: number?)
 		closeChooser()
 	end
 	paintAll()
+	paintSlots() -- (배치하는 동안은 잠긴 기술 칸도 보인다 — 위 paintSlot)
 end
 
 -- 화면의 그 자리에 있는 칸 단추(없으면 nil)
@@ -861,6 +865,13 @@ function Touch.showChat(on: boolean)
 	chatPart.hidden = not on
 	if chatPart.button then
 		chatPart.button.Visible = on
+	end
+end
+
+function Touch.setLocked(on: boolean)
+	if state.locked ~= on then
+		state.locked = on
+		paintSlots()
 	end
 end
 

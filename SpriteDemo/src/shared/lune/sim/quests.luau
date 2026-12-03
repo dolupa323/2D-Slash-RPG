@@ -106,6 +106,22 @@ function Q.isReady(book, id: string): boolean
 	return true
 end
 
+-- 던전 문의 퀘스트(「!!」 dq01 ~ — 끝내면 그 던전의 문이 열린다): 그 던전의 레벨 상한(lvMax)을 넘은 캐릭터에게는 띄우지 않는다(2026-12-03 점검 —
+--  그 전: 버닝으로 Lv.46이 된 캐릭터도 「수정 거울숲」(Lv.30 ~ 40)의 퀘스트를 받아 끝내고 「하루 한 번 들 수 있다」는 말을 들은 뒤 문에서 「Lv.40까지」로 막혔다). 이미 받은 것은 그대로 끝낼 수 있다
+local DUNGEON_CAP = nil :: { [string]: number }?
+function Q.dungeonCap(id: any): number?
+	if not DUNGEON_CAP then
+		local caps = {}
+		for _, t in require(script.Parent.Parent.data["city.generated"]).dungeon.tiers do
+			if typeof(t.quest) == "string" and typeof(t.lvMax) == "number" then
+				caps[t.quest] = t.lvMax
+			end
+		end
+		DUNGEON_CAP = caps
+	end
+	return (DUNGEON_CAP :: { [string]: number })[id]
+end
+
 -- 퀘스트의 지금 모습: "done" 끝냄 · "ready" 돌려주면 된다 · "active" 하는 중 · "open" 받을 수 있다 · "locked" 아직 못 받는다
 function Q.state(book, level: number, id: string): string
 	local def, st = byId[id], book[id]
@@ -115,6 +131,8 @@ function Q.state(book, level: number, id: string): string
 		return if st.done then "done" elseif Q.isReady(book, id) then "ready" else "active"
 	elseif not def.playable or level < def.lv then
 		return "locked"
+	elseif Q.dungeonCap(id) and level > (Q.dungeonCap(id) :: number) then
+		return "locked" -- (위 Q.dungeonCap — 그 던전에 더는 들어갈 수 없는 레벨)
 	elseif def.reveal and not require(script.Parent.reveal).open(def.reveal) then
 		return "locked" -- 그 보스가 아직 출현하지 않았다(2026-11-05 — sim/reveal.luau · 용암 거인의 「다시 깨어난 분화구」)
 	elseif def.after and not (book[def.after] and book[def.after].done) then

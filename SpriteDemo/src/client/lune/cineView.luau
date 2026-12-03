@@ -421,7 +421,9 @@ function View.update(dt: number)
 		notePaper.Size, noteShadow.Size = UDim2.fromOffset(CL.noteW, h), UDim2.fromOffset(CL.noteW, h)
 		local hw = Ui.measure("닫기")
 		noteHint:move(CL.noteW - CL.notePad - hw, h + 8)
+		noteKey:set(require(script.Parent.input).upText()) -- (바꾼 위 키 — 2026-12-03 점검)
 		noteKey:move(CL.noteW - CL.notePad - hw - 12, h + 6)
+		noteKey.frame.Visible = noteKey.frame.Visible and not Stage.touchLike() -- (폰에는 위 키가 없다 — 대화창과 같이: 2026-12-03 점검)
 	end
 	-- 말(아래의 대화창)
 	if st.say ~= s.sayObj then

@@ -103,6 +103,7 @@ function ForgeWindow.lines(it, info, bag): { string }
 	local note = if info.first then "첫 강화 — 달가루 없이 반드시 붙는다"
 		elseif info.sure then "두 번 떨어졌다 — 이번은 반드시 붙는다"
 		elseif info.drops then ("실패하면 한 단계 떨어진다%s"):format(if info.boom > 0 then (" · 파괴 %s"):format(pct(info.boom)) else "")
+		elseif info.boom > 0 then ("실패해도 별은 그대로다 · 파괴 %s"):format(pct(info.boom)) -- (★15 → 16 · ★20 → 21: 떨어지지 않는 별이어도 부서질 수 있다 — 2026-12-03 점검: 그 전에는 파괴를 적지 않았다)
 		else "실패해도 별은 그대로다"
 	return {
 		("★%d → ★%d  %s"):format(it.star, it.star + 1, odds),

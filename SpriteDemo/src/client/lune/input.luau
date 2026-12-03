@@ -87,6 +87,12 @@ function Input.upText(): string
 	end
 	return k.Name
 end
+-- 「↑ …」로 시작하는 자료의 글(룬 · 보상 상자 · 불꽃 쏘기)을 지금의 「위」 글쇠로(2026-12-03 점검: WASD 타입이면 W인데 「↑」로 적혀 있었다).
+--  번역(영문)을 먼저 하고 앞의 ↑만 바꾼다 — 「W 불꽃 쏘기」 같은 글은 사전에 없어서
+function Input.upFix(text: string): string
+	local Lang = require(game:GetService("ReplicatedStorage").shared.lune.lang)
+	return (string.gsub(Lang.t(text), "^↑", Input.upText()))
+end
 
 -- 지금의 표를 "기본"으로 적어 둔다(기술 · 창의 키까지 다 묶은 뒤에 한 번 부른다)
 function Input.markDefaults()

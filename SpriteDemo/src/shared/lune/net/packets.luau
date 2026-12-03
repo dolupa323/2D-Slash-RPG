@@ -120,7 +120,7 @@ local packets = {
 	-- 퀘스트 연출(2026-10-15 — shared/lune/cine.luau): "on" = 장면이 시작됐다(그동안 맞지 않는다 — 90초 뒤 저절로 풀린다) · "off" = 끝났다 · "seen" id = 그 장면을 봤다(다시 틀지 않게 캐릭터에 적는다)
 	Cine = { Kind = "Event", Direction = "ClientToServer", Args = { t.string, t.any }, RateLimit = { PerSecond = 4, Burst = 8 } },
 	-- 기술을 쓴다: 기술 id, 몇째 구간, 쓴 자리(x, y), 보는 쪽
-	Skill = { Kind = "Event", Direction = "ClientToServer", Args = { t.string, t.number, t.number, t.number, t.dir, t.any }, RateLimit = { PerSecond = 8, Burst = 10 } }, -- (여섯째 = 화면이 그 판을 살라맨더의 강화판으로 그렸는가 — true · false · 없음, 받는 쪽 world.luau가 boolean만 쓴다 · 2026-11-04)
+	Skill = { Kind = "Event", Direction = "ClientToServer", Args = { t.string, t.number, t.number, t.number, t.dir, t.any }, RateLimit = { PerSecond = 14, Burst = 20 } }, -- (2026-12-03 점검: 8 · 10이면 버프 시퀀스(0.12초마다)와 공격을 같이 쓸 때 넘쳐 서버가 조용히 버렸다 — 화면에는 걸리고 다시 쓰기가 돌았다. 받을지는 서버가 스킬마다 본다) -- (여섯째 = 화면이 그 판을 살라맨더의 강화판으로 그렸는가 — true · false · 없음, 받는 쪽 world.luau가 boolean만 쓴다 · 2026-11-04)
 	-- 떨어진 것을 줍는다(물건 번호)
 	Pickup = { Kind = "Event", Direction = "ClientToServer", Args = { t.number }, RateLimit = { PerSecond = 10, Burst = 15 } },
 	-- 내 펫이 떨어진 것에 닿았다(물건 번호 — 2026-10-20). 서버가 펫을 꺼내 두었는지 · 영웅에게서 가까운지 · 주인을 확인하고 줍는다(펫은 0.3초에 하나)

@@ -128,7 +128,7 @@ function BoxView.update(now: number, dt: number, body: any)
 		text, color = Format.fill(W.boxLeft, { t = math.ceil(cur.left) }), C.dim
 	else
 		local near = body and BoxView.near(body.x, body.y)
-		text, color = W.boxOpen, if near then C.accent else C.text
+		text, color = require(script.Parent.input).upFix(W.boxOpen), if near then C.accent else C.text -- (WASD 타입이면 W — 2026-12-03 점검)
 	end
 	if cur.text ~= text then
 		cur.text = text

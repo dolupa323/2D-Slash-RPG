@@ -216,6 +216,16 @@ function Hud.init()
 		for _, w in UI.windows or {} do
 			names[w.id] = if w.key then w.name .. " (" .. w.key .. ")" else w.name
 		end
+		-- 마우스를 올린 때의 이름: 그 창의 지금 키(2026-12-03 점검 — 그 전: 설계의 기본 키 그대로라 WASD 타입에서 「퀘스트 (J)」였는데 J는 2번 칸이었다)
+		local function sideName(id: string): string
+			for _, w in UI.windows or {} do
+				if w.id == id then
+					local key = require(script.Parent.input).BIND["win:" .. id]
+					return if key then w.name .. " (" .. Format.key(key.Name) .. ")" else w.name
+				end
+			end
+			return names[id] or id
+		end
 		local half = math.floor(SD.gap / 2)
 		for _, id in SD.items do
 			local f = Ui.group(root2, 0, 0, SD.size, SD.size, "Side_" .. id)
@@ -235,6 +245,7 @@ function Hud.init()
 				end
 			end)
 			hit.MouseEnter:Connect(function()
+				tip:set(sideName(id))
 				tip.label.Frame.Visible = not Hud.touch -- (이름은 PC에서만 — 폰은 마우스가 없다)
 			end)
 			hit.MouseLeave:Connect(function()
@@ -1044,6 +1055,7 @@ function Hud.setLocked(on: boolean)
 		Hud.locked = on
 		Hud.skillRoot.Visible = not Hud.touch and not on
 	end
+	require(script.Parent.touch).setLocked(on) -- 폰의 기술 단추도(2026-12-03 점검)
 end
 
 -- 체력 바를 효과의 상태대로 그린다

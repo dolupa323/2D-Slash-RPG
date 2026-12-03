@@ -119,6 +119,11 @@ local STEP = 1 / 60
 local MAX_STEPS = 5 -- 한 화면에 따라잡는 걸음 수(멈칫했다가 순간이동하지 않게)
 local REPORT = 0.1 -- 내 자리를 서버에 알리는 간격(초)
 local RULES = COMBAT.rules
+-- 겨울 이벤트의 시계 = 서버의 시각(2026-12-03 점검: 기기의 시계(os.time)를 써서, 시계가 틀린 폰이나 이벤트가 열리고 닫히는 때에는 화면이 눈싸움을 열린 것으로 보고
+--  눈을 뭉치고 공격 키를 던지기로 바꿨는데 서버는 닫힌 것으로 보고 아무 답도 하지 않았다)
+require(lune.sim.winter).clock = function(): number
+	return math.floor(workspace:GetServerTimeNow())
+end
 local LINES = RULES.lines -- 타수 나누기: 줄이 뜨는 사이(stagger초) · 줄 사이의 높이(rise점) — 공방 design/combat.js의 COMBAT.lines
 local UI_HUD = require(lune.data["ui.generated"]).hud
 local UI_DATA = require(lune.data["ui.generated"]) -- 창의 목록(키 없이 「메뉴」 안에 두는 창 — menu · need)
@@ -950,6 +955,13 @@ local function clearShards()
 	end
 	table.clear(state.shards)
 end
+-- 「위」 글쇠가 바뀌면(키 설정의 조작 타입 · 위 키 — 2026-12-03 점검): 문 · 간이 포탈의 이름표와 퀘스트 자리의 「↑ 살펴보기」를 지금의 키로 다시 적는다
+state.relabelUp = function()
+	if state.view then
+		state.view:relabelUp()
+	end
+	drawSpots()
+end
 local function drawShards()
 	clearShards()
 	if not state.view then
@@ -978,15 +990,17 @@ end
 -- ↑가 잡을 것(2026-12-01 사용자 "비율 잘수정해야지" — shared ui/pick.luau): 닿는 간이 포탈 · 문 · 퀘스트의 자리(숨은 이야기) · 주민 가운데 가장 가까운 것의 가지.
 --  그 전: 그 차례로 먼저 닿는 것 — 문 곁 27점의 순위 석상은 석상만 잡히는 폭이 16 ~ 21점이었고, 간이 포탈 곁 13점의 「물가의 별꽃」은 꽃 앞에서 ↑를 누르면 맵 건너편으로 옮겨졌다.
 --  calm = 문 · 간이 포탈을 막 지나온 동안(그동안은 간이 포탈과 여느 문을 세지 않는다 — 던전 · 보스의 문은 센다: 아래 ↑의 셈과 같다)
-local function upNearest(x: number, y: number, calm: boolean): string?
+local function upNearest(x: number, y: number, calm: boolean): (string?, any)
 	if not state.view then
-		return nil
+		return nil, nil
 	end
 	local gate = state.view:portalNear(x, y)
 	if gate and calm and not gate.dungeon and not gate.weekly then
 		gate = nil
 	end
-	return Pick.first(x, { warp = if calm then nil else state.view:warpNear(x, y), gate = gate, spot = nearSpot(x, y), npc = state.view:npcNear(x, y) })
+	local found = { warp = if calm then nil else state.view:warpNear(x, y), gate = gate, spot = nearSpot(x, y), npc = state.view:npcNear(x, y) }
+	local kind = Pick.first(x, found)
+	return kind, if kind then found[kind] else nil -- (둘째 = 잡을 그것 — 문 · 간이 포탈 · 자리의 「↑ …」 이름표는 이것일 때만 뜬다: 2026-12-03)
 end
 -- 폰의 상호작용 단추가 지금 할 일(2026-12-03 사용자 "배경에 상호작용하는 퀘스트들있는데 눈덩이때문에 눈덩이우선으로되잖아 … 모바일 생각을해야지"):
 --  단추의 글씨(Touch.setAct)와 누를 때 하는 일(onAct)을 이 하나로 셈한다. 그 전: 글씨는 퀘스트의 자리 · 상자 · 경관 · 룬 곁을 먼저 골랐는데
@@ -1073,7 +1087,8 @@ local function trySkill(id: string, action: string?)
 	-- 마을 눈싸움(2026-11-28 — client/lune/snowFight.luau): 눈덩이를 든 채 공격 스킬을 누르면 그 기술 대신 던진다(이동기 · 버프는 그대로)
 	do
 		local SF = require(script.Parent.snowFight)
-		if SF.have > 0 and not state.dead and not state.busy and SF.isAttack(id) and SF.throw(state, Net, state.clock) then
+		-- (무니 「가호」면 같은 키의 얼굴(_g — 버프)로 본다: 2026-12-03 점검 — 그 전에는 칸에 버프 그림이 보이는데 눈덩이가 나가고 버프는 걸리지 않았다)
+		if SF.have > 0 and not state.dead and not state.busy and SF.isAttack(KitSim.face(kitHero(), id)) and SF.throw(state, Net, state.clock) then
 			return
 		end
 	end
@@ -1467,6 +1482,7 @@ local function step()
 		end
 		if portal then
 			-- 서버에 묻는 것과 막을 치는 것을 같이 시작한다(막이 다 덮일 즈음 대답이 와 있다). 서버가 받아 주지 않으면 그 자리에서 막만 다시 걷힌다
+			state.reportMove(body, true) -- (지금 자리를 먼저 — 걷다가 누르면 서버가 옛 자리로 셈해 막만 쳤다 걷혔다: 2026-12-03 점검)
 			local from = state.sceneKey
 			local reply, answered = nil, false
 			task.spawn(function()
@@ -1509,6 +1525,7 @@ local function step()
 			end)
 			return
 		elseif spot then
+			state.reportMove(body, true) -- 지금 자리를 먼저 알린다(2026-12-03 점검: 걷다가 누르면 서버는 0.1초 전의 자리로 셈해 소리 · 글은 나는데 「그 자리 앞이 아니다」가 떴다)
 			Net.FireServer("Quest", "use", spot.quest)
 			Music.sfx("secret4") -- 살펴보기(샘에서 물 뜨기 · 깃발 꺼내기 …)
 			if state.fx then
@@ -1535,8 +1552,16 @@ local function step()
 			if p.dungeon and math.abs(p.x - body.x) <= 40 and math.abs(p.y - body.y) <= 40 and not Quests.portalOpen(state.quests, p) then
 				if state.fx then
 					local DW = require(lune.sim.rift).DUNGEON.words
+					local cap = nil
+					for _, t in require(lune.sim.rift).DUNGEON.tiers do
+						if t.id == p.dungeon then
+							cap = t.lvMax
+						end
+					end
 					state.fx:float(DW.closed, p.x, p.y - 70, Effects.MINT, 1.6)
-					state.fx:float(DW.closedHint, p.x, p.y - 56, Effects.MINT, 2.2)
+					-- 그 던전의 레벨을 넘었으면 「!!」 퀘스트를 찾으라 하지 않고 「Lv.n까지 들어갈 수 있다」(퀘스트는 더 뜨지 않는다 — sim/quests Q.dungeonCap · 2026-12-03 점검)
+					local over = cap ~= nil and state.me ~= nil and state.me.level > cap
+					state.fx:float(if over then Format.fill(DW.high, { b = cap }) else DW.closedHint, p.x, p.y - 56, Effects.MINT, 2.2)
 				end
 				return
 			end
@@ -2166,6 +2191,10 @@ local function draw(dt: number)
 		t.move = true
 		table.insert(tags, t)
 	end
+	-- 「↑ 어디로」 · 「↑ 살펴보기」 이름표는 ↑가 지금 잡을 그것에만(2026-12-03 점검: 그 전에는 문 앞 30 · 40점 · 자리 곁이면 떴는데 ↑는 26 · 4점(문) · 16 · 24점(간이 포탈) 안의
+	--  가장 가까운 것만 잡아, 이름표가 떠 있는데 ↑가 아무 일도 안 하거나 곁의 주민 · 다른 것을 잡았다 — 연못의 간이 포탈과 「물가의 별꽃」)
+	local _, upItem = upNearest(body.x, body.y, false)
+	state.view.upPick = upItem
 	for _, t in state.view:tagList() do
 		table.insert(tags, t)
 	end
@@ -2178,7 +2207,7 @@ local function draw(dt: number)
 	for i, sp in state.spots do
 		local mw, mh = sp.mark.Size.X.Offset, sp.mark.Size.Y.Offset
 		sp.mark.Position = UDim2.fromOffset(math.floor(sp.x - mw / 2 + 0.5), sp.y - sp.up - mh + (if math.floor(state.clock * 2 + i) % 2 == 0 then 0 else 1)) -- up = 그 자리에 놓인 것의 키보다 조금 높게(자료)
-		local near = math.abs(sp.x - body.x) <= Quests.USE_REACH.x and math.abs(sp.y - body.y) <= Quests.USE_REACH.y
+		local near = upItem == sp -- (↑가 지금 잡을 자리일 때만 — 위 upItem · 2026-12-03)
 		if near then
 			table.insert(tags, { x = Overlay.x(sp.x) - math.floor(sp.tag.Width / 2), y = Overlay.y(sp.y - sp.up - mh) - Ui.TAG_H - 2, w = sp.tag.Width, frame = sp.tag.Frame, move = true })
 		else
@@ -4672,6 +4701,7 @@ function Boot.start()
 		saveKeys = function()
 			Net.FireServer("Keys", Input.export())
 			drawKeyHints()
+			state.relabelUp()
 		end,
 		resetKeys = function()
 			Input.reset()
@@ -5407,6 +5437,7 @@ function Boot.start()
 		if state.drawKeyHints then
 			state.drawKeyHints()
 		end
+		state.relabelUp()
 	end
 	Input.import(first.self.keys)
 	state.drawKeyHints = drawKeyHints -- 튜토리얼(꿈)에서 가방 단추를 넣고 뺄 때 다시 그린다
@@ -6397,6 +6428,7 @@ function Boot.start()
 		--  힘을 모을 수 있는 기술(힘 모으기를 배운 액시온의 강타 기술)은 이어 쓰지 않는다 — 누르고 있으면 모인다
 			repeats = function(id: string): boolean
 			-- 2~4차의 사냥기 · 보스기도 이어 쓴다 — 누르고 있는 것(몰아치기 · 난도질 · 난타) · 모으는 것(초승달 가르기) · 이어 누르는 것은 빼고
+			id = KitSim.face(kitHero(), id) -- (무니 「가호」면 실제로 나가는 얼굴로 — 2026-12-03 점검: 그 전에는 누르고 있으면 「가호」의 파티 버프를 0.5초마다 다시 걸었다)
 			local castDef = COMBAT.cast[id]
 			if castDef then
 				if castDef.type ~= "mob" and castDef.type ~= "boss" then
@@ -6711,7 +6743,7 @@ function Boot.start()
 		if markT >= 0.25 then
 			markT = 0
 			debugMarks()
-			Guide.setHint(if Talk.npc then nil elseif state.body and require(script.Parent.runeView).near(state.body.x, state.body.y) then require(lune.data["rune.generated"]).rune.words.hint else state.guide()) -- 말풍선이 떠 있는 동안은 안내를 걷는다 · 룬 곁이면 「↑ 룬 해방」(2026-11-07)
+			Guide.setHint(if Talk.npc then nil elseif state.body and require(script.Parent.runeView).near(state.body.x, state.body.y) then Input.upFix(require(lune.data["rune.generated"]).rune.words.hint) else state.guide()) -- 말풍선이 떠 있는 동안은 안내를 걷는다 · 룬 곁이면 「↑ 룬 해방」(2026-11-07)
 		end
 	end)
 	-- 처음 장면의 그림이 다 불러와지면 막을 걷는다(그때까지 캐릭터는 멈춰 있다)

@@ -295,15 +295,27 @@ end
 --  화면(client boot.luau chainCut → Caster.hitsOut)은 「지금 구간」의 타가 나가면 잇는다 → 서버도 지금 구간으로 본다.
 --  그 전: 모든 구간의 마지막 타(sk.out — 불덩이 셋째)까지 기다려, 첫 불덩이 뒤에 누른 해일은 화면에만 나가고 서버가 버렸다(피해 · 연환 없음) · 화면이 그리지 않은 둘째 · 셋째 불덩이는 서버가 쳤다.
 --  돌려주는 것: 이을 수 있는가 · 지금 구간(타가 없는 구간 = 거두는 동작이면 첫 구간이 아닐 때 — Caster.hitsOut과 같다)
-function World.cutReady(sk, now: number): (boolean, number?)
+-- 서버가 적은 그 1차 기술의 때가 화면보다 늦는 몫(2026-12-03 점검 — 화면 ↔ 서버 맞대기): 화면은 제 시계로 그 기술을 끝내고 바로 다음 기술을 보내는데,
+--  ① 앞 기술이 끝나기 전에 와서 줄을 선 요청은 시각을 앞 기술이 끝난 때로 적는다(lead — 아래 1차 기술 · 0.35초까지) ② 쓰는 도중에 공격 속도가 오르면 화면은 그 순간부터 빨리 돈다(서버의 free는 시작 때의 빠르기).
+--  그 전: 다음 기술(2~4차 · 잇기 · 모으기의 다음 구간)은 0.1 ~ 0.15초만 기다려 줘서 화면에는 스킬이 나가고 다시 쓰기가 도는데 서버가 통째로 버렸다(피해 없음).
+--  이제 그 몫만큼만 더 기다려 준다(0.45초를 넘지 않는다 — 줄을 서도 시각은 앞 기술이 끝난 때라 빨라지지 않는다)
+function World.lag(sk, hero): number
+	local lead = sk.lead or 0
+	local h0 = sk.haste or 1
+	local h1 = if hero then Buffs.haste(hero) else h0
+	local drift = if h1 > h0 then math.max(0, sk.free - (sk.at or sk.free)) * (1 - h0 / h1) else 0 -- (버프가 언제 걸렸는지 몰라 가장 클 때 — 처음부터 그 빠르기였을 때의 몫)
+	return math.clamp(lead + drift, 0, 0.45)
+end
+function World.cutReady(sk, now: number, hero: any?): (boolean, number?)
+	local slack = World.lag(sk, hero) -- (위 World.lag — 서버의 때가 늦은 몫)
 	local parts = sk.parts
 	if not parts or next(parts) == nil then
-		return now >= (sk.out or sk.free) - 0.1, nil
+		return now >= (sk.out or sk.free) - 0.1 - slack, nil
 	end
 	local cur, first = nil, math.huge
 	for k, p in parts do
 		first = math.min(first, k) -- (지금 구간을 못 찾으면 — 시계가 조금 앞선 요청 — 첫 구간으로 본다)
-		if p.from <= now and (cur == nil or k > cur) then -- (지금 구간 = 이미 시작한 마지막 구간 — 여유 0.1초는 이을 수 있는 때에만 준다)
+		if p.from <= now + slack and (cur == nil or k > cur) then -- (지금 구간 = 이미 시작한 마지막 구간 — 여유 0.1초는 이을 수 있는 때에만 준다)
 			cur = k
 		end
 	end
@@ -311,7 +323,7 @@ function World.cutReady(sk, now: number): (boolean, number?)
 	local p = parts[cur]
 	local at = p.cutAt or p.out
 	if at then
-		return now >= at - 0.1, cur
+		return now >= at - 0.1 - slack, cur
 	end
 	return cur > 1, cur
 end
@@ -2551,8 +2563,8 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 		local now = World.now
 		local cutPart = nil -- 잇기로 받은 1차 기술의 지금 구간(World.cutReady)
 		if seg == 1 then
-			if (hero.cds[id] or 0) > now then
-				return
+			if (hero.cds[id] or 0) > now + 0.1 then
+				return -- (다시 쓰기: 0.1초 앞까지는 받는다 — 화면은 누른 때부터 세어 네트워크가 흔들리면 조금 일찍 온다 · 받으면 다음 다시 쓰기는 원래 끝난 때부터 센다(아래) — 2026-12-03 점검)
 			end
 			-- 각성기(2026-11-14 — sim/awaken.luau): 보스와의 싸움에서는 그 싸움에 한 번 · Lv.150부터
 			if castDef.type == "awaken" and (not require(lune.sim.awaken).can(roomOf(s.scene), hero) or hero.level < require(lune.sim.awaken).LV) then
@@ -2562,9 +2574,9 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 			if castDef.type == "awaken" and not require(lune.sim.awaken).OPEN and not Admin.is(s.player) then
 				return
 			end
-			if s.skill and now < s.skill.free - 0.1 and not (require(lune.kitset).skill(id) or {}).anytime then
+			if s.skill and now < s.skill.free - 0.1 - World.lag(s.skill, hero) and not (require(lune.kitset).skill(id) or {}).anytime then -- (World.lag: 서버의 때가 화면보다 늦은 몫 — 2026-12-03)
 				-- 잇기(살라맨더의 연환 — 2026-11-30): 1차 기술의 타가 모두 나간 뒤(out)면 거두는 동작을 건너뛰고 받는다
-				local ready, part = World.cutReady(s.skill, now)
+				local ready, part = World.cutReady(s.skill, now, hero)
 				if not (Kit.chainPair(hero, s.skill.id, id) and ready) then
 					return -- 1차의 기술을 쓰는 중이다(다른 동작 중에도 쓰는 것 — 리븐의 섬영 — 은 받는다: 2026-10-31)
 				end
@@ -2598,7 +2610,7 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 			require(lune.sim.awaken).used(roomOf(key), hero, id, now) -- 각성기: 무적(guard초) · 다시 쓰기 60초 · 보스와의 싸움이면 그 싸움 동안 잠근다(2026-11-14)
 			sendSelf(s)
 		elseif seg == 1 and castDef.cd > 0 and not Kit.noCd(hero, castDef.type) then -- (사신 각성: 리퍼가 사신으로 변해 있는 동안 사냥기 · 공격기의 다시 쓰기가 없다 — 2026-10-31 · 어디서나 2026-11-10)
-			hero.cds[id] = now + castDef.cd
+			hero.cds[id] = math.max(now, hero.cds[id] or 0) + castDef.cd -- (일찍 받았으면 원래 끝난 때부터 — 위 0.1초)
 		end
 		for _, other in inRoom(key) do
 			if other ~= s then
@@ -2642,7 +2654,7 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 		-- 잇기(살라맨더의 연환 — 2026-11-30): 앞 1차 기술의 타가 모두 나간 뒤(out)면 거두는 동작을 건너뛴다 — 시각도 지금으로 적는다
 		local ready, part = false, nil
 		if last ~= nil and last.free > now then
-			ready, part = World.cutReady(last, now)
+			ready, part = World.cutReady(last, now, s.hero)
 		end
 		local cut = last ~= nil and last.free > now and Kit.chainPair(s.hero, last.id, id) and ready
 		if cut and part then
@@ -2654,8 +2666,8 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 		if last and last.free > now and not cut then
 			start = last.free
 		end
-		if def.cd > 0 and s.cds and s.cds[id] and now < s.cds[id] then
-			return
+		if def.cd > 0 and s.cds and s.cds[id] and now < s.cds[id] - 0.1 then
+			return -- (0.1초 앞까지는 받는다 — 위 2~4차와 같이 · 2026-12-03)
 		end
 		if cutKit then
 			roomOf(s.scene).caster:cut(s.hero) -- 쓰던 2~4차 기술을 닫는다(아직 안 터진 장은 마저 터진다)
@@ -2670,7 +2682,7 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 		local hold = if prev.charge then Kit.chargeTime(s.hero, id) else 0
 		local prevTime = prev.time / haste
 		-- 화면은 앞 구간이 끝난 뒤에 다음 구간을 보낸다(boot) — 끝나기 0.15초 전부터 받는다(전에는 next를 앞 구간의 40%부터 받아 연속기를 앞당길 수 있었다)
-		local from = prevTime - 0.15
+		local from = prevTime - 0.15 - (last.lead or 0) -- (앞 구간이 줄을 서서 그 시각(last.at)이 화면보다 늦게 적혔으면 그만큼 더 — World.lag · 2026-12-03 점검: 그 전에는 모으기의 다음 구간(피해가 모두 든 구간)이 버려졌다)
 		-- 끝까지 모으는 시간 뒤 1.0초까지 받는다(전에는 0.4 — 화면의 「전투 호흡」 몫이 한 박자 낡았거나 네트워크가 흔들리면 그보다 늦게 와 버려졌다 · 2026-11-03 · 모은 단계는 끝까지를 넘지 않는다)
 		if elapsed < from or elapsed > prevTime + hold + 1.0 then
 			return
@@ -2727,11 +2739,11 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 		table.insert(segs, i)
 		free += def.segs[i].time / haste
 	end
-	s.skill = { id = id, seg = segs[#segs], at = start, free = free, out = start, parts = {} } -- out = 이 구간들의 마지막 타가 나가는 때(아래에서 적는다 — 살라맨더의 잇기가 본다) · parts[구간] = { from 시작 · out 그 구간의 마지막 타 }(World.cutReady)
+	s.skill = { id = id, seg = segs[#segs], at = start, free = free, out = start, parts = {}, lead = start - now, haste = haste } -- lead · haste = World.lag(2026-12-03) -- out = 이 구간들의 마지막 타가 나가는 때(아래에서 적는다 — 살라맨더의 잇기가 본다) · parts[구간] = { from 시작 · out 그 구간의 마지막 타 }(World.cutReady)
 	hero.actUntil = roomOf(s.scene).time + (free - now) -- 기술의 동작을 하는 동안(굳센 자세: 그동안은 받는 피해가 더 준다)
 	if def.cd > 0 then
 		s.cds = s.cds or {}
-		s.cds[id] = now + def.cd
+		s.cds[id] = math.max(now, s.cds[id] or 0) + def.cd -- (일찍 받았으면 원래 끝난 때부터 — 위 0.1초 · 2026-12-03)
 	end
 	local key = s.scene
 	-- 방의 다른 사람들에게: 이 사람이 이 기술의 이 구간을 쓴다(그 사람들의 화면에서 동작이 나온다)
@@ -2899,11 +2911,19 @@ local OPEN = Items.data.OPEN
 local itemRng = Random.new(seed + 77)
 local function onItem(player, action: string, a: any, b: any, c: any, d: any)
 	local s = sessions[player]
-	if not s or not s.hero or not s.hero.alive then
+	if not s or not s.hero then
+		return
+	end
+	-- 받지 않을 때도 가방을 다시 보낸다(2026-12-03 점검: 가방 · 창고 창은 칸 옮기기를 화면에서 먼저 하고 서버를 기다리지 않는다 —
+	--  쓰러진 채 정리하면 화면만 바뀌고 서버는 옛 차례라, 그 뒤의 「판매」 · 「버리기」 · 「잠금」이 칸 번호로 다른 물건에 닿았다)
+	if not s.hero.alive then
+		fire("ItemDone", player, { action = action, ok = false, why = "쓰러진 채로는 할 수 없다" })
+		sendBag(s)
 		return
 	end
 	if World.lunaHeld(s) then -- 보관함을 저장하는 사이(루나 구매 · 선물 · 꺼내기)에는 아이템의 일을 받지 않는다(2026-11-19 검토 ④ — 잠깐이다 · 까닭을 알린다)
 		fire("ItemDone", player, { action = action, ok = false, why = "앞의 구매를 처리하는 중이다" })
+		sendBag(s)
 		return
 	end
 	local h = s.hero
@@ -3119,9 +3139,7 @@ local function onItem(player, action: string, a: any, b: any, c: any, d: any)
 		Hero.recalc(h) -- 최대 체력(장비 추가 옵션의 최대 체력 % — 2026-11-07)
 	end
 	fire("ItemDone", player, { action = action, ok = ok == true, why = why, result = result })
-	if ok then
-		sendBag(s)
-	end
+	sendBag(s) -- (받지 않았어도 — 화면이 먼저 옮긴 칸을 서버의 차례로 되돌린다: 위 · 2026-12-03)
 end
 
 -- 소비 아이템을 쓴다(퀵슬롯 · 가방의 「사용」). id = 그 아이템의 이름표(안 주면 지금 마실 수 있는 가장 좋은 물약)

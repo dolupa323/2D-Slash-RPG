@@ -104,7 +104,7 @@ function Rune.answer(p, keys: any, now: number): string
 	if not p.mine or p.mine.id ~= t.rune then
 		return "none"
 	end
-	if now > t.deadline then
+	if now > t.deadline + 1 then -- (1초의 여유: 서버의 시각은 초 단위(os.time)라 화면의 막대가 아직 남았는데 「늦었다」가 될 수 있었다 — 2026-12-03 점검)
 		p.retryAt = now + R.retry
 		return "late"
 	end

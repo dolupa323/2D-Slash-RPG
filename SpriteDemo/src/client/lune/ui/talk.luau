@@ -95,6 +95,9 @@ function Talk.init()
 		if menuItems and Stage.touchLike() then
 			return -- (2026-11-19 검토: 폰에서 고르는 말이 떠 있을 때 판을 누르면 지금 골라진 줄이 바로 실행됐다 — 닫을 길이 없었다. 줄을 눌러야 고른다 · 닫는 것은 「닫기」)
 		end
+		if acceptBtn and acceptBtn.frame.Visible and Stage.touchLike() then
+			return -- 폰: 「수락 · 거절」이 떠 있으면 판을 눌러도 수락하지 않는다 — 단추를 눌러야(2026-12-03 점검: 「거절」 곁이나 글을 누르면 수락됐다 · PC의 ↑ · 스페이스는 그대로 수락)
+		end
 		if Talk.npc and Talk.npc ~= Talk.CINE then -- 장면의 말은 장면이 넘긴다(화면 위의 누르는 판 — cineView.luau)
 			Talk.next(Talk.npc)
 		end
@@ -200,6 +203,7 @@ local function layout()
 	acceptBtn.frame.Position = UDim2.fromOffset(dx - 8 - bw, cy)
 	local hw = Ui.measure(hintStr)
 	hintText:move(w - D.padX - hw, cy + 8)
+	hintKey:set(require(script.Parent.Parent.input).upText()) -- (키 설정에서 조작 타입 · 위 키를 바꾸면 다음 말부터 그 키 — 그 전에는 처음 만든 때의 ↑ 그대로였다: 2026-12-03 점검)
 	hintKey:move(w - D.padX - hw - 12, cy + 6)
 	-- 고르는 말의 줄 · 띠 · 누르는 판
 	for r = 1, D.lines do

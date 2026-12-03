@@ -69,8 +69,8 @@ expect(a2 == nil and why2 == "wait", "틀린 뒤 3초 안에는 다시 못 한�
 local a3 = Rune.start(p, now + 4, "A", 105, 160, function()
 	return 2
 end)
-eq(Rune.answer(p, a3, now + 4 + R.time + 1), "late", "시간이 지나면 late")
-local late = now + 4 + R.time + 1 -- (늦은 대답의 때 — 그 뒤 retry초)
+eq(Rune.answer(p, a3, now + 4 + R.time + 2), "late", "시간이 지나면 late(1초의 여유 뒤 — 2026-12-03)")
+local late = now + 4 + R.time + 2 -- (늦은 대답의 때 — 그 뒤 retry초)
 local a4 = Rune.start(p, late + R.retry, "A", 105, 160, function()
 	return 3
 end)

@@ -148,6 +148,9 @@ function SceneView.new(view: Frame, key: string, scene, tagLayer: Frame)
 	self.tagOut = {} -- tagList가 돌려주는 표(장마다 다시 채운다)
 	self.tagRects = {} -- 주민 · 문의 이름표들의 자리 { x, y, w }(화면 틀의 점)
 	local function tag(text: string, wx: number, wy: number, dy: number, color: Color3, portal: any?)
+		if string.sub(text, 1, #"↑") == "↑" then
+			text = require(script.Parent.input).upFix(text) -- (「↑ 불꽃 쏘기」 축포 상자: WASD 타입이면 W — 2026-12-03 점검)
+		end
 		local label = Ui.tag(tagLayer, text, color, 260)
 		table.insert(self.tags, { label = label, wx = wx, wy = wy, dy = dy, portal = portal })
 		return label
@@ -360,12 +363,11 @@ end
 function SceneView:tagList()
 	local out = self.tagOut
 	table.clear(out)
-	local hx, hy = self.heroX or 0, self.heroY or 0
 	for i, r in self.tagRects do
 		local t = self.tags[i]
 		r.frame = t.label.Frame
 		local p = t.portal
-		if p and (not self:portalOpen(p) or math.abs(p.x - hx) > PORTAL.near.x or math.abs(p.y - hy) > PORTAL.near.y) then
+		if p and (not self:portalOpen(p) or self.upPick ~= p) then -- (↑가 지금 잡을 문 · 간이 포탈일 때만 — boot가 upPick을 넣는다 · 2026-12-03 점검: 그 전에는 PORTAL.near 30 · 40점 안이면 떴다)
 			r.frame.Visible = false
 		else
 			table.insert(out, r)
@@ -439,6 +441,16 @@ function SceneView:npcNear(x: number, y: number)
 end
 
 -- 주인공 가까이에 있는 문(없으면 nil)
+-- 문 · 간이 포탈의 이름표를 지금의 「위」 글쇠로 다시 적는다(2026-12-03 점검: 키 설정에서 조작 타입을 바꿔도 맵을 옮길 때까지 「↑」 그대로였다 — boot.luau state.relabelUp)
+function SceneView:relabelUp()
+	local up = require(script.Parent.input).upText()
+	for _, t in self.tags do
+		if t.portal and typeof(t.portal.label) == "string" then
+			t.label:SetText(up .. " " .. t.portal.label)
+		end
+	end
+end
+
 function SceneView:portalNear(x: number, y: number)
 	-- 문 가운데에서 26도트 안(서버는 28까지 받는다 — Pick.REACH.gate). 맵 끝의 문은 벽에 붙어 서서도 들어갈 수 있어야 한다 — 16으로 두었더니 벽까지 달려간 뒤에는 들어가지 못했다
 	--  닿는 열린 문이 둘이면 가까운 쪽(2026-12-01 — 그 전: 목록의 앞 문. 식어 가는 불길의 문 둘(48점 간격)은 겹치는 4점에서 「벽화의 방」이 먼저 잡혔다)

@@ -192,7 +192,7 @@ local function leak(v, seen): string?
 	end
 	return nil
 end
-for _, file in { "achieve", "attend", "title", "bm", "event", "notices", "items" } do -- (daily = 7지역의 게시판이 생겼다 — 아래)
+for _, file in { "achieve", "attend", "title", "bm", "event", "items" } do -- (notices는 뺐다 — 사용자가 디스코드에 쓴 공지 그대로: 12-01 23:03 「새 지역 「태엽 고원」이 열렸습니다.」 · 2026-12-03) -- (daily = 7지역의 게시판이 생겼다 — 아래)
 	local data = req("ReplicatedStorage/shared/lune/data/" .. file .. ".generated")
 	local hit = leak(data, {})
 	expect(hit == nil, ("%s 자료에 7지역의 이름이 없다(%s)"):format(file, tostring(hit)))

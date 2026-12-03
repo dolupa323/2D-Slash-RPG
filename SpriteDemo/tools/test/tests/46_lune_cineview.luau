@@ -65,6 +65,7 @@ end
 local any = setmetatable({}, { __index = function() return Color3.fromRGB(1, 2, 3) end })
 MOCK("Client/lune/stage", {
 	uiW = 960, uiH = 540, ratio = 2.5,
+	touchLike = function() return false end, -- (쪽지의 키 딱지는 폰에서 숨긴다 — cineView 2026-12-03)
 	image = function(parent, name)
 		local f = child(parent, frame(name))
 		f.image = true
@@ -95,6 +96,7 @@ MOCK("Client/lune/ui/ui", {
 	keycap = function(parent)
 		local k = { frame = child(parent, frame("Key")) }
 		function k.move() end
+		function k.set() end -- (키 딱지의 글을 그때의 위 키로 — cineView 2026-12-03)
 		return k
 	end,
 	button = function(parent, text, x, y, w, onClick)

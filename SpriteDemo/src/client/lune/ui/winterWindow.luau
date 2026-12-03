@@ -486,7 +486,8 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 		local b = card(f, 0, 0, cw, ch)
 		Ui.text(b, W.huntHead, 8, 5, 200, { font = "body", color = hex(L.gold) })
 		Ui.text(b, Format.fill(W.huntStep, { n = v.hunt.got, max = H.steps }), cw - 128, 8, 120, { align = "right", color = C.dim })
-		Ui.text(b, Format.fill(W.huntLine, { n = H.perStep, coin = H.coin }), 8, 26, cw - 16, { color = C.text, lines = 2, line = 12 })
+		local snowX = Winter.More.snowMul(Winter.clock()) -- 끝 주 = 눈꽃 2배(받을 때의 셈 sim/winter.luau와 같이 — 2026-12-03 점검: 그 전에는 이 줄과 아래 보스 줄이 늘 기본값이었다)
+		Ui.text(b, Format.fill(W.huntLine, { n = H.perStep, coin = H.coin * snowX }), 8, 26, cw - 16, { color = C.text, lines = 2, line = 12 })
 		local bar = Ui.bar(b, 8, 56, cw - 16, 8, if v.hunt.ready > 0 then C.green else C.accent, C.panel2)
 		bar:set(math.clamp(stepIn / H.perStep, 0, 1))
 		Ui.text(b, Format.fill(W.huntCount, { n = stepIn, max = H.perStep }), 8, 68, cw - 16, { align = "right", color = C.dim })
@@ -506,7 +507,7 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 			Ui.text(c, Format.fill(W.buffAt, { n = bf.at }), 6, 3, bw - 12, { color = if on then C.accent else C.off })
 			Ui.text(c, Winter.buffText(bf), 6, 16, bw - 12, { color = if on then C.text else C.dim })
 		end
-		Ui.text(f, Format.fill(W.bossLine, { a = D.boss.normal, b = D.boss.hard }), 0, BH - 12, w, { color = C.dim })
+		Ui.text(f, Format.fill(W.bossLine, { a = D.boss.normal * snowX, b = D.boss.hard * snowX }), 0, BH - 12, w, { color = C.dim })
 	end
 
 	-- ---------- 매주(2026-12-01 사용자 "가~바 전부 만들어" — 겨울 내내: sim/winterMore.luau · 설계 design/winter.js more) ----------
