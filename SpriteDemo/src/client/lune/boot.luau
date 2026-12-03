@@ -584,6 +584,7 @@ local function enterScene(key: string, x: number, y: number, room)
 		require(script.Parent.frostView).stop(state.frost) -- (얼음 감옥의 묶임 · 얼어붙음의 느린 걸음을 거둔다 — 2026-12-03)
 	end
 	state.frost = nil
+	state.sand = nil -- (모래에 묻힌 검은 꼬리의 장치 화면 — 2026-12-03)
 	if state.attendLater and not Tutorial.isDream(key) then -- 미뤄 둔 첫날의 출석 창(2026-11-19): 장면이 열리고 3초 뒤 — 그때도 장면 연출 중이면 다음 장면에서
 		task.delay(3, function()
 			if state.attendLater and not Tutorial.isDream(state.sceneKey) and not CineView.active() and not state.dead then
@@ -3121,6 +3122,37 @@ local function listen()
 				})
 			end
 			FV.event(state.frost, e)
+			return
+		end
+		-- 모래에 묻힌 검은 꼬리(2026-12-03 — sim/sandgim.luau): 마르는 샘 · 검은 모래 표식(sandView.luau)
+		if LG and LG.mod == "sand" then
+			local SDV = require(script.Parent.sandView)
+			if not state.sand or state.sand.bv ~= state.boss then
+				state.sand = SDV.new(state.boss, {
+					words = LG.words,
+					stones = LG.spring and LG.spring.stones,
+					r = LG.spring and LG.spring.r,
+					me = state.myId,
+					float = function(text: string, x: number, y: number)
+						if text ~= "" then
+							state.fx:float(text, x, y, Effects.GOLD, 1.6)
+						end
+					end,
+					people = function()
+						local out = {}
+						if state.body then
+							table.insert(out, { id = state.myId or "me", x = state.body.x, y = state.body.y, me = true })
+						end
+						for id, o in (state.others and state.others.list) or {} do
+							if o.placed and not o.fallen then
+								table.insert(out, { id = id, x = o.x, y = o.y })
+							end
+						end
+						return out
+					end,
+				})
+			end
+			SDV.event(state.sand, e)
 			return
 		end
 		-- 잠든 첫 용(2026-11-14 — sim/sealgim.luau): 만월의 숨 · 열린 심장 · 봉인(sealView.luau)

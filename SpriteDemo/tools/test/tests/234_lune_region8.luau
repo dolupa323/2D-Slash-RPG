@@ -221,7 +221,7 @@ do
 	local list = {}
 	for _, b in CITY.weekly.bosses or {} do
 		if b.dev then
-			expect(b.id == "blackclaw", "공개 전 보스는 검은 발톱 하나 — " .. tostring(b.id))
+			expect(b.id == "blackclaw" or b.id == "blacktail", "공개 전 보스는 검은 발톱(8지역) · 검은 꼬리(9지역) — " .. tostring(b.id))
 		else
 			table.insert(list, b)
 		end

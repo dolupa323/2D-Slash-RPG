@@ -62,11 +62,15 @@ do
 end
 
 -- ② 문: 9지역의 문은 9지역 안에서만 이어진다 · 다른 지역의 어느 문도 9지역으로 가지 않는다(가는 길은 비행선 하나)
---  (보스의 방 · 보상의 방은 아직 없다 — 보스를 지을 때 더한다)
+--  보스의 방 · 보상의 방(모래에 묻힌 검은 꼬리 — 2026-12-03 S605)도 9지역의 것이다(맵 열여덟에는 세지 않는다) · 보스의 문(weekly)은 장면이 아니라 보스로 간다
+for _, key in { "r9fd", "wkbox_tail" } do
+	expect(SCENES.scenes[key] ~= nil, "보스의 방 " .. key)
+	isR9[key] = true
+end
 for key, scene in SCENES.scenes do
 	for _, p in scene.portals or {} do
 		if p.weekly then
-			expect(not isR9[key], ("9지역에는 아직 보스 문이 없다(%s)"):format(key))
+			expect(not isR9[key] or p.weekly == "blacktail", ("9지역의 보스 문은 검은 꼬리의 것(%s)"):format(key))
 		elseif isR9[key] then
 			expect(isR9[p.to] == true, ("%s의 문 「%s」은 9지역 안으로"):format(key, tostring(p.label)))
 		else
@@ -190,6 +194,9 @@ local function leak(v, seen): string?
 			return nil
 		end
 		seen[v] = true
+		if v.boss == "blacktail" then
+			return nil -- 공개 전 보스(관리자만)의 것: 모래 주화 묶음(검은 모래 알이 나오는 맵 — 서버가 떨어뜨릴 곳을 안다 · 화면의 「나오는 곳」 글에는 맵 이름이 없다) · 모래 꼬리 훈장(S605)
+		end
 		for k, x in v do
 			local hit = leak(k, seen) or leak(x, seen)
 			if hit then
@@ -214,7 +221,7 @@ do
 	local list = {}
 	for _, b in CITY.weekly.bosses or {} do
 		if b.dev then
-			expect(b.id == "blackclaw", "공개 전 보스는 검은 발톱(8지역) — " .. tostring(b.id))
+			expect(b.id == "blackclaw" or b.id == "blacktail", "공개 전 보스는 검은 발톱(8지역) · 검은 꼬리(9지역) — " .. tostring(b.id))
 		else
 			table.insert(list, b)
 		end

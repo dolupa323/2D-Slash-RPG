@@ -26,6 +26,7 @@ local CORE = {
 	["scoutcaptain/fx_shock"] = { -11, 15, -1, 18 },
 	["olddragon/fx_breath"] = { -27, 60, 1, 17 },
 	["blackclaw/fx_avalanche"] = { -43, 37, 2, 41 }, -- (2026-12-03 얼어붙은 검은 발톱의 눈사태)
+	["blacktail/fx_storm"] = { -31, 26, 1, 48 }, -- (2026-12-03 모래에 묻힌 검은 꼬리의 모래 폭풍)
 }
 
 -- ---- ① 자료 ----
