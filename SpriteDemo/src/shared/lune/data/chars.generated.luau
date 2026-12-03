@@ -7140,7 +7140,7 @@ return {
 			fh = 35,
 			ox = 13,
 			oy = 34,
-			size = 0.6,
+			size = 0.4,
 			clips = {
 				idle = {
 					fps = 3,
@@ -7159,7 +7159,7 @@ return {
 			fh = 27,
 			ox = 16,
 			oy = 26,
-			size = 0.6,
+			size = 0.5,
 			clips = {
 				idle = {
 					fps = 3,
@@ -7178,7 +7178,7 @@ return {
 			fh = 32,
 			ox = 14,
 			oy = 31,
-			size = 0.6,
+			size = 0.4,
 			clips = {
 				idle = {
 					fps = 3,
@@ -7677,7 +7677,7 @@ return {
 			fh = 27,
 			ox = 12,
 			oy = 26,
-			size = 0.6,
+			size = 0.5,
 			clips = {
 				idle = {
 					fps = 8,
@@ -8260,7 +8260,7 @@ return {
 			fh = 36,
 			ox = 17,
 			oy = 36,
-			size = 0.45,
+			size = 0.4,
 			clips = {
 				idle = {
 					fps = 6,
@@ -8283,7 +8283,7 @@ return {
 			fh = 39,
 			ox = 22,
 			oy = 37,
-			size = 0.45,
+			size = 0.4,
 			clips = {
 				idle = {
 					fps = 8,
@@ -8306,7 +8306,7 @@ return {
 			fh = 35,
 			ox = 16,
 			oy = 33,
-			size = 0.6,
+			size = 0.4,
 			clips = {
 				idle = {
 					fps = 8,
@@ -8329,7 +8329,7 @@ return {
 			fh = 25,
 			ox = 20,
 			oy = 25,
-			size = 0.6,
+			size = 0.5,
 			clips = {
 				idle = {
 					fps = 6,
@@ -8352,7 +8352,7 @@ return {
 			fh = 38,
 			ox = 16,
 			oy = 38,
-			size = 0.45,
+			size = 0.4,
 			clips = {
 				idle = {
 					fps = 8,
@@ -8375,7 +8375,7 @@ return {
 			fh = 39,
 			ox = 16,
 			oy = 39,
-			size = 0.45,
+			size = 0.4,
 			clips = {
 				idle = {
 					fps = 6,
@@ -8398,7 +8398,7 @@ return {
 			fh = 38,
 			ox = 16,
 			oy = 38,
-			size = 0.45,
+			size = 0.4,
 			clips = {
 				idle = {
 					fps = 6,
@@ -8421,7 +8421,7 @@ return {
 			fh = 37,
 			ox = 14,
 			oy = 37,
-			size = 0.45,
+			size = 0.4,
 			clips = {
 				idle = {
 					fps = 8,
@@ -8444,7 +8444,7 @@ return {
 			fh = 34,
 			ox = 17,
 			oy = 34,
-			size = 0.45,
+			size = 0.4,
 			clips = {
 				idle = {
 					fps = 6,
@@ -8661,7 +8661,7 @@ return {
 			fh = 37,
 			ox = 18,
 			oy = 37,
-			size = 0.45,
+			size = 0.4,
 			clips = {
 				idle = {
 					fps = 8,
@@ -8684,7 +8684,7 @@ return {
 			fh = 34,
 			ox = 17,
 			oy = 34,
-			size = 0.45,
+			size = 0.4,
 			clips = {
 				idle = {
 					fps = 6,
@@ -8707,7 +8707,7 @@ return {
 			fh = 42,
 			ox = 19,
 			oy = 42,
-			size = 0.45,
+			size = 0.4,
 			clips = {
 				idle = {
 					fps = 6,
@@ -8730,7 +8730,7 @@ return {
 			fh = 43,
 			ox = 18,
 			oy = 43,
-			size = 0.45,
+			size = 0.4,
 			clips = {
 				idle = {
 					fps = 6,
@@ -8776,7 +8776,7 @@ return {
 			fh = 30,
 			ox = 11,
 			oy = 29,
-			size = 0.6,
+			size = 0.5,
 			clips = {
 				idle = {
 					fps = 6,
@@ -8799,7 +8799,7 @@ return {
 			fh = 29,
 			ox = 15,
 			oy = 25,
-			size = 0.6,
+			size = 0.5,
 			clips = {
 				idle = {
 					fps = 6,
@@ -8820,7 +8820,7 @@ return {
 			fh = 28,
 			ox = 14,
 			oy = 25,
-			size = 0.6,
+			size = 0.5,
 			clips = {
 				idle = {
 					fps = 6,
@@ -8843,7 +8843,7 @@ return {
 			fh = 35,
 			ox = 28,
 			oy = 24,
-			size = 0.6,
+			size = 0.4,
 			clips = {
 				idle = {
 					fps = 6,
