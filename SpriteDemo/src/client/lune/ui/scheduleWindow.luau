@@ -91,8 +91,9 @@ function ScheduleWindow.build(body: Frame, ctx, w: number, _h: number)
 				Ui.line(list, 0, y - 2, rw)
 			end
 			box(list, 0, y + math.floor((S.rowH - S.box) / 2) - 2, r.done == true, r.locked == true)
-			Ui.text(list, r.name, S.nameX, ty, rw - S.nameX - S.statusW - gw - 10, { color = if r.locked then C.off else C.text })
-			Ui.text(list, r.text, rw - gw - 4 - S.statusW, ty, S.statusW, { align = "right", color = if r.done then C.accent elseif r.locked then C.off else C.gold })
+			-- (take = 받을 보스 퀘스트가 있다 — 2026-12-04 S616: 잠겼어도 이름은 흰 글 · 「퀘스트를 받는다」는 금빛 · 「→」 = 주는 주민 앞)
+			Ui.text(list, r.name, S.nameX, ty, rw - S.nameX - S.statusW - gw - 10, { color = if r.locked and not r.take then C.off else C.text })
+			Ui.text(list, r.text, rw - gw - 4 - S.statusW, ty, S.statusW, { align = "right", color = if r.done then C.accent elseif r.take then C.gold elseif r.locked then C.off else C.gold })
 			-- 바로가기 「→」(2026-11-27): 그 컨텐츠를 하는 곳으로(서버가 옮긴다 · 출석 = 출석 창). 잠긴 줄 · 갈 곳이 없는 줄은 흐림
 			local id = r.id
 			local go = Ui.button(list, W.go, rw - gw, y + math.floor((S.rowH - gh) / 2) - 2, gw, function()

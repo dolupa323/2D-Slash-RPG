@@ -725,7 +725,41 @@ function Q.openSides(book, level: number)
 	return out
 end
 
--- 퀘스트 창의 「시작 가능」(메이플스토리의 퀘스트 창처럼): 지금 받을 수 있는 것(메인 먼저 · 그다음 부탁 — 자료의 차례), 맨 끝에 레벨이 모자란 다음 메인 하나(그 줄은 Q.state가 "locked"다)
+-- 보스 퀘스트(2026-12-04 S616 — 사용자: "신규보스 메인퀘 말고 다른퀘스트 깨야하는거 인식이 너무 어려운데? 표시를하던가"):
+--  주간 보스의 문을 여는 퀘스트 = city.generated weekly.bosses[].quest와 그 이음(chain — 쌍둥이 수문처럼 두 갈래). 자료에서는 「부탁」(side)이라 퀘스트 창에 부탁과 섞였다.
+--  이제 퀘스트 창 「시작 가능」에서 메인 다음 · 부탁 앞에 「보스 · 이름」(붉은 글) · 화면 위의 큰 알림(boot.luau) · 스케줄러 주간 탭의 그 보스 줄 「퀘스트를 받는다」 + 「→」(sim/schedule.luau)
+Q.BOSS_TAG = "보스" -- 퀘스트 창의 이름 앞(「보스 · 얼어붙은 산맥」)
+Q.BOSS_HEAD = "새 보스 퀘스트" -- 화면 위의 큰 알림의 머리
+local bossSet: { [string]: string }? = nil -- [퀘스트] = 보스
+function Q.bossOf(id: any): string?
+	if not bossSet then
+		local set = {}
+		for _, b in require(script.Parent.Parent.data["city.generated"]).weekly.bosses do
+			local q = if b.dev then nil else b.quest -- (퍼블리시하지 않는 보스는 빼고)
+			while typeof(q) == "string" and byId[q] and not set[q] do
+				set[q] = b.id
+				q = byId[q].chain
+			end
+		end
+		bossSet = set
+	end
+	return if typeof(id) == "string" then (bossSet :: any)[id] else nil
+end
+function Q.isBoss(id: any): boolean
+	return Q.bossOf(id) ~= nil
+end
+-- 지금 받을 수 있는 보스 퀘스트들(자료의 차례)
+function Q.openBoss(book, level: number)
+	local out = {}
+	for _, def in Q.openSides(book, level) do
+		if Q.isBoss(def.id) then
+			table.insert(out, def)
+		end
+	end
+	return out
+end
+
+-- 퀘스트 창의 「시작 가능」(메이플스토리의 퀘스트 창처럼): 지금 받을 수 있는 것(전직 · 메인 · 보스 퀘스트 · 부탁 — 각각 자료의 차례), 맨 끝에 레벨이 모자란 다음 메인 하나(그 줄은 Q.state가 "locked"다)
 function Q.listOpen(book, level: number): { string }
 	local out = {}
 	for _, def in Q.openJobs(book, level) do
@@ -736,8 +770,13 @@ function Q.listOpen(book, level: number): { string }
 			table.insert(out, def.id)
 		end
 	end
+	for _, def in Q.openBoss(book, level) do
+		table.insert(out, def.id) -- 보스 퀘스트(2026-12-04 S616 — 부탁 앞으로)
+	end
 	for _, def in Q.openSides(book, level) do
-		table.insert(out, def.id)
+		if not Q.isBoss(def.id) then
+			table.insert(out, def.id)
+		end
 	end
 	local main, why = Q.nextMain(book, level)
 	if main and why == "level" then

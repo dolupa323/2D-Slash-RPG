@@ -6376,6 +6376,30 @@ function Boot.start()
 		end
 		QuestHud.navi = state.navi
 		QuestHud.set(state.quests, state.npcNames, level, Daily.tracked(state.daily))
+		-- 받을 수 있게 된 보스 퀘스트(2026-12-04 S616 — 사용자 "신규보스 메인퀘 말고 다른퀘스트 깨야하는거 인식이 너무 어려운데? 표시를하던가"):
+		--  화면 위의 큰 알림 「새 보스 퀘스트」 — 「「얼어붙은 산맥」 — 백운에게 받는다 · 눈마루 마을」. 접속한 뒤 처음 그릴 때는 받을 수 있는 것 가운데 가장 높은 하나만(여럿이면 알림이 줄줄이 뜨지 않게) ·
+		--  그 뒤로는 새로 받을 수 있게 된 것마다 한 번(레벨이 오르거나 앞의 퀘스트를 끝낸 그 자리에서). 알리미에는 넣지 않는다(2026-10-13 사용자 "퀘스트 ui에 받을수있는 퀘스트 띄우지마세요")
+		if state.quests and state.me and state.npcNames and not Tutorial.isDream(state.sceneKey) then
+			local open = Quests.openBoss(state.quests, level)
+			local first = state.bossSeen == nil
+			state.bossSeen = state.bossSeen or {}
+			local show = {}
+			for _, def in open do
+				if not state.bossSeen[def.id] then
+					state.bossSeen[def.id] = true
+					table.insert(show, def)
+				end
+			end
+			if first and #show > 1 then
+				table.sort(show, function(a, b)
+					return a.lv > b.lv
+				end)
+				show = { show[1] }
+			end
+			for _, def in show do
+				pcall(Guide.banner, Quests.BOSS_HEAD, ("「%s」 — %s"):format(def.name, Quests.giverLine(def, state.npcNames[def.giver] or "주민")), 6)
+			end
+		end
 		drawSpots() -- 맵에 놓인 것 앞에서 ↑를 누르는 퀘스트의 자리
 		drawShards() -- 달조각(2026-10-16)
 		Windows.refresh(state.me)

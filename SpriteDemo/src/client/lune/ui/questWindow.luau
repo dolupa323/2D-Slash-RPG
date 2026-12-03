@@ -270,8 +270,9 @@ function QuestWindow.build(body: Frame, ctx, w: number, _h: number)
 				local def = Quests.def(id)
 				local on = id == selected[tab]
 				local locked = tab == 2 and Quests.state(book, level, id) == "locked"
-				row.name:set(def.name)
-				row.name:color(if locked then C.off elseif def.kind == "side" then C.text else C.gold)
+				local boss = Quests.isBoss(id) -- 보스 퀘스트(2026-12-04 S616): 「보스 · 이름」 · 붉은 글(부탁과 가른다)
+				row.name:set(if boss then ("%s · %s"):format(Quests.BOSS_TAG, def.name) else def.name)
+				row.name:color(if locked then C.off elseif boss then C.red elseif def.kind == "side" then C.text else C.gold)
 				row.lv:set("Lv." .. def.lv)
 				row.lv:color(if locked then C.red else C.dim)
 				row.back.BackgroundTransparency = if on then 0 else 1

@@ -651,6 +651,7 @@ return {
 		done = "완료",
 		claim = "받을 칸 {n}",
 		closed = "퀘스트를 끝내면 열린다",
+		takeQuest = "퀘스트를 받는다",
 		low = "Lv.{a}부터",
 		high = "Lv.{b}까지",
 		hour = "{h}시간 {m}분",

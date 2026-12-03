@@ -8749,5 +8749,7 @@ return {
 		["「{to}」 님에게 보낸 {name}이 아직 받기를 기다린다"] = "The {2} sent to '{1}' is still waiting to be received",
 		["나에게는 선물할 수 없다 — 루나 단추로 산다"] = "You can't gift yourself - buy it with the Luna button",
 		["「{name}」 — {from}님이 보낸 선물 · 이미 있거나 이벤트가 끝나 {n} 루나로 받았다"] = "'{1}' - a gift from {2} · you already had it or the event ended, so you got {3} Luna",
+		["퀘스트를 받는다"] = "Get the quest",
+		["새 보스 퀘스트"] = "New boss quest",
 	},
 }

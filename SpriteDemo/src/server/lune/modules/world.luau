@@ -7631,7 +7631,7 @@ function World.start()
 		if not row or not row.go then
 			return { ok = false, msg = SW.goLock } -- (잠긴 줄 · 없는 줄 — 메이플: 선행 조건을 못 채운 컨텐츠는 이동이 제한된다)
 		end
-		local to, x, y = Sched.target(id)
+		local to, x, y = Sched.targetRow(row) -- (받을 보스 퀘스트가 있는 줄 = 그 주민 앞 — 2026-12-04 S616)
 		if to == "attend" then
 			return { ok = true, attend = true }
 		end

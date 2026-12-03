@@ -12,6 +12,7 @@ local CITY = require(lune.data["city.generated"])
 local Daily = require(script.Parent.daily)
 local Weekly = require(script.Parent.weekly)
 local Attend = require(script.Parent.attend)
+local Quests = require(script.Parent.quests) -- (보스 퀘스트를 받을 수 있는가 · 주는 주민 — 2026-12-04 S616)
 local Format = require(lune.ui.format)
 
 local Schedule = {}
@@ -118,9 +119,16 @@ function Schedule.view(h, acct, now: number)
 		local open = q ~= nil and q.done == true
 		local mode = Weekly.done(h.rift, b.id, now)
 		local need = b.normal and b.normal.need or 1
-		local text, locked
+		local text, locked, take = nil, nil, false
+		-- 보스 퀘스트를 아직 받지 않았다(2026-12-04 S616 — 사용자 "신규보스 메인퀘 말고 다른퀘스트 깨야하는거 인식이 너무 어려운데? 표시를하던가"):
+		--  지금 받을 수 있으면 「퀘스트를 받는다」(금빛) + 「→」 = 그 퀘스트를 주는 주민 앞 · 레벨이 모자라면 「Lv.170부터」(그 퀘스트의 레벨) — 그 전에는 모두 「퀘스트를 끝내면 열린다」뿐이었다
+		local qdef = if q == nil then Quests.def(b.quest) else nil
 		if mode then
 			text, locked = Format.fill(W.beaten, { mode = Weekly.DATA.modes[mode] and Weekly.DATA.modes[mode].name or "" }), false
+		elseif qdef and Quests.state(h.quests or {}, h.level, b.quest) == "open" then
+			text, locked, take = W.takeQuest or W.closed, true, true
+		elseif qdef and h.level < qdef.lv then
+			text, locked = Format.fill(W.low, { a = qdef.lv }), true
 		elseif not open then
 			text, locked = W.closed, true
 		elseif h.level < need then
@@ -128,12 +136,12 @@ function Schedule.view(h, acct, now: number)
 		else
 			text, locked = Format.fill(W.week, { a = 0, b = 1 }), false
 		end
-		table.insert(weekly, { id = "boss:" .. b.id, name = b.name, text = text, done = mode ~= nil, locked = locked, doorQuest = q ~= nil and not q.done and h.level >= need }) -- (보스 퀘스트를 받아 두었으면 그 문 앞으로 — 던전과 같다)
+		table.insert(weekly, { id = "boss:" .. b.id, name = b.name, text = text, done = mode ~= nil, locked = locked, take = take, quest = if take then b.quest else nil, doorQuest = q ~= nil and not q.done and h.level >= need }) -- (보스 퀘스트를 받아 두었으면 그 문 앞으로 — 던전과 같다)
 	end
-	-- 바로가기(2026-11-27): 갈 곳이 있고 잠기지 않은 줄만 「→」가 눌린다(끝낸 줄도 — 메이플처럼 이미 잡은 보스의 문 앞으로도)
+	-- 바로가기(2026-11-27): 갈 곳이 있고 잠기지 않은 줄만 「→」가 눌린다(끝낸 줄도 — 메이플처럼 이미 잡은 보스의 문 앞으로도) · 받을 보스 퀘스트가 있는 줄은 그 주민 앞으로(S616)
 	for _, list in { daily, weekly } do
 		for _, r in list do
-			r.go = (not r.locked or r.doorQuest == true) and Schedule.target(r.id) ~= nil
+			r.go = (not r.locked or r.doorQuest == true or r.take == true) and Schedule.targetRow(r) ~= nil
 		end
 	end
 	local week = Weekly.view(h.rift, now)
@@ -237,6 +245,25 @@ function Schedule.target(id: any): (string?, number?, number?)
 		end
 	end
 	return nil
+end
+
+-- 그 줄의 갈 곳(2026-12-04 S616): 받을 보스 퀘스트가 있는 줄(take) = 그 퀘스트를 주는 주민 앞(Quests.giverScene — 집 안이면 그 집 안) · 아니면 Schedule.target
+function Schedule.targetRow(r): (string?, number?, number?)
+	if typeof(r) ~= "table" then
+		return nil
+	end
+	if r.take and typeof(r.quest) == "string" then
+		local def = Quests.def(r.quest)
+		local scene = def and Quests.giverScene(def)
+		if scene then
+			local x, y = npcSpot(scene, def.giver)
+			if x then
+				return scene, x, y
+			end
+		end
+		return nil
+	end
+	return Schedule.target(r.id)
 end
 
 -- 끝낸 수 · 할 수 있는 수(잠긴 줄은 빼고) — 탭 이름 옆의 「2/5」

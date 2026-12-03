@@ -151,3 +151,54 @@ h.alive = true
 eq(handlers.ScheduleGo(p, 12), nil, "글이 아닌 값은 받지 않는다")
 got = handlers.ScheduleGo(p, "boss:없는보스")
 expect(got and not got.ok, "없는 줄은 못 간다")
+
+-- ③ 받을 보스 퀘스트(2026-12-04 S616 — 사용자 "신규보스 메인퀘 말고 다른퀘스트 깨야하는거 인식이 너무 어려운데? 표시를하던가"):
+--  스케줄러 주간 탭의 그 보스 줄 = 레벨이 모자라면 「Lv.170부터」 · 받을 수 있으면 「퀘스트를 받는다」 + 「→」 = 주는 주민 앞 · 받았으면 예전처럼 문 앞
+--  퀘스트 창 「시작 가능」 = 메인 다음 · 부탁 앞에 보스 퀘스트(sim/quests.luau Q.listOpen · Q.isBoss)
+do
+	local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
+	local claw = Weekly.boss("blackclaw")
+	local q = Quests.def(claw.quest)
+	expect(Quests.isBoss(claw.quest) and Quests.bossOf(claw.quest) == "blackclaw", "얼어붙은 산맥 = 보스 퀘스트")
+	expect(Quests.isBoss("wq08b") and not Quests.isBoss("r8m1") and not Quests.isBoss(nil), "이음 퀘스트(wq08b)도 · 메인은 아니다")
+	local function row(hh)
+		for _, r in Schedule.view(hh, nil, os.time()).weekly do
+			if r.id == "boss:blackclaw" then
+				return r
+			end
+		end
+		return nil
+	end
+	local saveQ, saveLv = h.quests, h.level
+	h.quests = { [q.after] = { done = true, c = {} } }
+	h.level = q.lv - 1
+	local r = row(h)
+	expect(r ~= nil and r.locked and not r.take and not r.go and r.text == ("Lv.%d부터"):format(q.lv), "레벨이 모자라면 「Lv.170부터」(그 퀘스트의 레벨) — " .. tostring(r and r.text))
+	h.level = q.lv
+	r = row(h)
+	expect(r ~= nil and r.take == true and r.text == SW.takeQuest and r.go == true, "받을 수 있으면 「퀘스트를 받는다」 + 「→」 — " .. tostring(r and r.text))
+	local sc, x = Schedule.targetRow(r)
+	eq(sc, Quests.giverScene(q), "「→」 = 그 퀘스트를 주는 주민의 맵")
+	local npcX = nil
+	for _, n in SCENES.scenes[sc].npcs do
+		if n.id == q.giver then
+			npcX = n.x
+		end
+	end
+	expect(npcX ~= nil and x == npcX - 24, "… 그 주민 앞(왼쪽 24점)")
+	at("town")
+	local got = handlers.ScheduleGo(p, "boss:blackclaw")
+	expect(got and got.ok and SCENES.base(s.scene) == sc and math.abs(s.hero.x - x) < 2, "서버가 그 주민 앞으로 옮긴다 — " .. tostring(got and got.msg))
+	local open = Quests.listOpen(h.quests, h.level)
+	local iBoss, iSide = table.find(open, claw.quest), nil
+	for i, id in open do
+		if Quests.def(id).kind == "side" and not Quests.isBoss(id) then
+			iSide = iSide or i
+		end
+	end
+	expect(iBoss ~= nil and (iSide == nil or iBoss < iSide), "퀘스트 창 「시작 가능」: 보스 퀘스트가 부탁보다 앞")
+	h.quests[claw.quest] = { done = false, c = {} }
+	r = row(h)
+	expect(r ~= nil and not r.take and r.text == SW.closed and r.doorQuest == true and r.go == true and Schedule.targetRow(r) == claw.door.scene, "받았으면 예전처럼 「퀘스트를 끝내면 열린다」 + 문 앞으로")
+	h.quests, h.level = saveQ, saveLv
+end
