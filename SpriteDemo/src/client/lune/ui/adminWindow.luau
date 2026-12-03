@@ -374,6 +374,9 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 				{ text = "종지기", id = "wkbell", w = 52, on = function() ask("week", "bellringer") end },
 				{ text = "세머리", id = "wkwyrm", w = 56, on = function() ask("week", "olddragon") end }, -- 2026-11-14 묵은 용 → 2026-11-25 묵은 세머리(관리자만)
 				{ text = "잔재", id = "wkfirst", w = 44, on = function() ask("week", "firstdragon") end }, -- 2026-11-14 잠든 첫 용(용암 거인 뒤 · 관리자만 — 보스 퀘스트를 끝낸 것으로 · Lv.165로 · 용의 무덤의 머리뼈 앞으로)
+				-- 2026-12-03 S611(사용자 "관리자로 보스 테스트를 해볼수가없는데?" — S600 · S605에 보스를 지으며 이 줄에 넣지 않았다): 얼어붙은 검은 발톱(얼음 금고 앞) · 모래에 묻힌 검은 꼬리(꼬리가 잠든 곳)
+				{ text = "발톱", id = "wkclaw", w = 40, on = function() ask("week", "blackclaw") end },
+				{ text = "꼬리", id = "wktail", w = 40, on = function() ask("week", "blacktail") end },
 			})
 			Ui.text(p, "레벨 · 차수를 바꾸면 능력치와 스킬을 다시 찍는다.", 0, y + 4, w, { color = C.off })
 		elseif tab == "item" then

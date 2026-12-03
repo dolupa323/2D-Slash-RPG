@@ -8729,5 +8729,7 @@ return {
 		["…다들 저 산 위 성채로 모여드는구먼."] = "...Everything gathers at that fortress up the mountain.",
 		["…금고가 무너지면 이 산맥이 통째로 얼어붙소."] = "...If the vault falls, this whole range will freeze.",
 		["…봉인석이 다 깨지면 사막이 통째로 꺼지오."] = "...If the seal stone breaks apart, the whole desert will sink.",
+		["발톱"] = "Claw",
+		["꼬리"] = "Tail",
 	},
 }
