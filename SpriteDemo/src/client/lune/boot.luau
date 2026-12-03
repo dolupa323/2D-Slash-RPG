@@ -781,6 +781,17 @@ local function goScene(want: any)
 end
 
 -- ---------- 기술 ----------
+-- 기술을 서버에 보낸다. 탄 채면 화면도 바로 내린다(서버는 Skill을 받으면 내린다 — world.luau · 2026-12-03 사용자 "화면에서도 바로내려야해":
+--  그 전에는 버프 · 온오프 · 놓는 기술을 쓰면 서버만 내려, 화면은 탄 채로 있다가 서버의 Who가 오면 툭 내려졌다 · 공격은 쓰는 동안만 탈것을 숨겼다). 탄 채 대쉬(RideDash)는 Skill이 아니라 내리지 않는다
+local function sendSkill(...)
+	if state.myRide then
+		state.myRide = nil
+		if state.ride then
+			state.ride:setRide(nil)
+		end
+	end
+	Net.FireServer("Skill", ...)
+end
 local function startSeg(id: string, seg: number, lv: number?)
 	local def = COMBAT.skills[id]
 	local sk = { id = id, def = def, seg = seg, t = 0, queued = false, vx = nil :: number?, move = 0, shown = {}, air = false, avx = 0 }
@@ -800,7 +811,7 @@ local function startSeg(id: string, seg: number, lv: number?)
 	-- 첫 구간과, 한 번 더 눌러 잇는 구간 · 힘을 모으는 구간의 다음 구간만 서버에 알린다(저절로 이어지는 구간은 서버가 알아서 잇는다).
 	--  힘을 모으는 구간의 다음 = 키를 뗀 때(또는 끝까지 모인 때) 나간다 — 서버가 그 사이의 시간으로 모은 단계를 셈한다
 	if seg == 1 or def.segs[seg].next or def.segs[seg - 1].charge then
-		Net.FireServer("Skill", id, seg, state.body.x, state.body.y, state.dir, hot)
+		sendSkill(id, seg, state.body.x, state.body.y, state.dir, hot)
 	end
 	if def.type == "move" then
 		sk.vx = state.dir * def.speed
@@ -857,7 +868,7 @@ local function startKit(id: string, seg: number, lv: number?)
 	if seg > 1 and kdef.segs[seg - 1] and kdef.segs[seg - 1].charge then
 		hot = sk.lv or 0 -- 모으기 다음 구간: 화면이 센 모은 단계(서버 caster가 info.claim으로 검사 — sim/kit.luau Kit.chargeClaim · 2026-11-11 밤)
 	end
-	Net.FireServer("Skill", id, seg, body.x, body.y, state.dir, hot)
+	sendSkill(id, seg, body.x, body.y, state.dir, hot)
 	local a = state.actor
 	a.x, a.y, a.dir, a.ground, a.vx, a.vy = body.x, body.y, state.dir, body.ground, body.vx or 0, body.vy or 0
 	state.cast:start(a, id, seg, sk.lv, hot)
@@ -1096,7 +1107,7 @@ local function trySkill(id: string, action: string?)
 	if KitSim.isToggle(kitHero(), id) then
 		if not state.dead and not state.busy and state.clock - (state.toggleAt or -9) > 0.3 then
 			state.toggleAt = state.clock
-			Net.FireServer("Skill", id, 1, state.body.x, state.body.y, state.dir)
+			sendSkill(id, 1, state.body.x, state.body.y, state.dir)
 			-- 화면은 누르는 순간 바꾼다(2026-11-25 사용자 "검, 가호 전환이 너무 딜레이가 심해 바로바로 전환이되어야해 … 가호상태에서 버프쓰고 전환하고 검공격하면 가호공격이 나가버려" —
 			--  그 전: 서버가 돌려준 내 상태(Self)가 올 때까지 옛 모드라 그 사이에 누른 스킬이 옛 얼굴(가호 → 가호 공격)로 나가고 서버는 그것을 버렸다).
 			--  같은 Skill 리모트로 보내므로 서버는 전환을 먼저 받고 다음 스킬을 받는다. 서버의 답이 1.2초 안에 같은 모드로 오지 않으면 서버의 값으로 돌아간다(Self 받는 곳)
@@ -1125,7 +1136,7 @@ local function trySkill(id: string, action: string?)
 		local a = state.actor
 		a.x, a.y, a.dir = state.body.x, state.body.y, state.dir
 		state.cast:instant(a, id)
-		Net.FireServer("Skill", id, 1, state.body.x, state.body.y, state.dir)
+		sendSkill(id, 1, state.body.x, state.body.y, state.dir)
 		return
 	end
 	if Buffs.instant(id) then
@@ -1143,7 +1154,7 @@ local function trySkill(id: string, action: string?)
 		local a = state.actor
 		a.x, a.y, a.dir = state.body.x, state.body.y, state.dir
 		state.cast:instant(a, id)
-		Net.FireServer("Skill", id, 1, state.body.x, state.body.y, state.dir)
+		sendSkill(id, 1, state.body.x, state.body.y, state.dir)
 		return
 	end
 	-- 2~4차의 쓰는 스킬(사냥기 · 보스기 · 공격기 · 큰 기술 · 바인드 · 회복)
@@ -1185,7 +1196,7 @@ local function trySkill(id: string, action: string?)
 			-- 쓰는 동작이 없는 것(버프 · 리퍼의 사신화 같은 것): 다른 동작 중에도 바로 나간다
 			state.cds[id] = state.clock + math.max(castDef.cd, 0.5)
 			state.cast:instant(a, id)
-			Net.FireServer("Skill", id, 1, state.body.x, state.body.y, state.dir)
+			sendSkill(id, 1, state.body.x, state.body.y, state.dir)
 			return
 		end
 		-- 뛰는 중에도 쓰는 것: 사냥기 · 보스기(묶음이 따로 정한 것은 그대로). 땅에서 쓰는 기술은 땅에서만
@@ -2913,8 +2924,12 @@ local function listen()
 		end
 	end)
 	-- 피했다(리븐의 날랜 몸)
-	Net.OnClient("Dodge", function()
+	Net.OnClient("Dodge", function(what)
 		if state.fx then
+			if what == "shield" then
+				state.fx:float("보호막", state.body.x, state.body.y - 30, Effects.MINT, 0.9) -- 수정 방벽의 보호막이 막았다(2026-12-03)
+				return
+			end
 			state.fx:float("회피", state.body.x, state.body.y - 30, Effects.MINT, 0.9)
 			state.blink = RULES.invuln
 		end
@@ -5724,6 +5739,16 @@ function Boot.start()
 				return
 			end
 			state.attend = res.view
+			-- 출석의 우편(2026-12-03 — 지난달 받지 않은 칸을 서버가 가방에 넣었다): 화면 위 알림 · 받은 것 기록
+			local mail = res.mail
+			if typeof(mail) == "table" and typeof(mail.got) == "number" and mail.got > 0 then
+				local AW = require(lune.sim.attend).WORDS
+				local text = Format.fill(AW.mailGot, { n = mail.got })
+				if typeof(mail.left) == "number" and mail.left > 0 then
+					text ..= " · " .. Format.fill(AW.mailLeft, { n = mail.left })
+				end
+				pcall(Guide.banner, AW.title, text, 6)
+			end
 			if res.fresh and (Tutorial.isDream(state.sceneKey) or CineView.active()) then
 				state.attendLater = true -- (서버는 「오늘 처음」을 한 번만 알린다 — 2026-11-19 새 플레이어 조사: 새 캐릭터는 꿈에서 시작해 첫날의 출석 창을 영영 보지 못했다 → 꿈을 나온 뒤 처음 들어선 장면에서 띄운다 · enterScene)
 			end

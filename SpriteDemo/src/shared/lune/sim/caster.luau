@@ -1256,6 +1256,9 @@ function Caster:dryCast(hero, id: string, lv: number, tick, hold: number?): numb
 			over = st >= math.max(s.min or 0.15, math.min(hold or 0, s.max or 3))
 		elseif s.charge then
 			over = st >= segTime(hero.class, s) + (s.per or RULE.charge) * lv + (if lv > 0 then 0.02 else 0)
+			if hero.pass and not self.probe then
+				hero.pass.breathTill = self.room.time + 0.3 -- 깊은 호흡(액시온 — 2026-12-03): 모으는 구간 동안(아래 다음 구간에서 Passives.breathTake)
+			end
 		elseif s.till then
 			over = s.till(a.g) or st >= (s.max or 1.5)
 		else
@@ -1267,8 +1270,14 @@ function Caster:dryCast(hero, id: string, lv: number, tick, hold: number?): numb
 				-- 다음 구간: 모은 단계는 이쪽이 정한다(시간으로 세는 것은 begin의 일이다 — 따로 테스트한다)
 				closeSeg(self, a)
 				local ctx = sk.ctx
-				if s.charge and lv > 0 then
-					ctx = self:context(a, id, lv, ctx.mates)
+				if s.charge then
+					local bm = if self.probe then 1 else Passives.breathTake(hero) -- 깊은 호흡: 모으는 동안 덜 받은 피해만큼 세진다(2026-12-03)
+					if lv > 0 or bm > 1 then
+						ctx = self:context(a, id, lv, ctx.mates)
+						if bm > 1 and typeof(ctx.unit) == "number" then
+							ctx.unit *= bm
+						end
+					end
 				end
 				a.skill = { id = id, def = skill, i = sk.i + 1, s = nextS, t = 0, lv = ctx.lv, fired = {}, acc = 0, ctx = ctx, limit = math.huge, need = segNeed(hero, nextS), done = false, wait = 0 }
 				st = 0

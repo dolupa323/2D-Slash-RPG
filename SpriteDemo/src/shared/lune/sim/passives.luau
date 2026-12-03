@@ -302,4 +302,31 @@ function Passives.rekindle(h, now: number): (number?, number?)
 	return math.max(1, math.floor(h.maxHp * fx.rekindle * s + 0.5)), fx.guard
 end
 
+-- 깊은 호흡(액시온 ax_charge2 — 2026-12-03 사용자 "피해 실제로 넣어야"): 힘을 모으는 동안(h.pass.breathTill — 방의 시각 · 서버의 1차 강타(world.luau)와 2~4차의 모으는 구간(sim/caster.luau)이 적는다)
+--  받는 피해 −breath(스킬 레벨의 세기) · 덜 받은 피해는 h.pass.breathSaved에 쌓인다 → 그 강타가 나갈 때 breathTake = 1 + 덜 받은 피해 / 최대 체력(breathMax까지)을 피해에 곱하고 비운다
+function Passives.breathCut(h, now: number): number
+	if not h.pass or (h.pass.breathTill or -1) < now then
+		return 0
+	end
+	local fx, s = Passives.get(h, "breath")
+	return if fx then fx.breath * s else 0
+end
+function Passives.breathSave(h, saved: number)
+	if h.pass and saved > 0 then
+		h.pass.breathSaved = (h.pass.breathSaved or 0) + saved
+	end
+end
+function Passives.breathTake(h): number
+	if not h.pass then
+		return 1
+	end
+	local saved = h.pass.breathSaved or 0
+	h.pass.breathSaved, h.pass.breathTill = nil, nil
+	local fx, s = Passives.get(h, "breath")
+	if not fx or saved <= 0 then
+		return 1
+	end
+	return 1 + math.min(fx.breathMax * s, saved / math.max(1, h.maxHp or 1))
+end
+
 return Passives

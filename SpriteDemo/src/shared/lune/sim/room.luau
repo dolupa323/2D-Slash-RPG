@@ -328,6 +328,10 @@ function Room:hurtHeroRaw(events, h, mob, mul: number, kill: boolean?, pierce: b
 	end
 	-- 생존기(버티기 · 그림자 숨기 · 저승 걸음 · 맞불): 그동안은 피해를 받지 않는다 — 기믹(트루 데미지)은 그래도 들어온다
 	if Buffs.guard(h) and not true_ then
+		local c = Buffs.counter(h) -- 맞불: 친 적에게 되받아친다(2026-12-03 — 아래 Room:crossCounter)
+		if c > 0 then
+			self:crossCounter(h, mob, c, events)
+		end
 		return
 	end
 	-- 끼고 있는 방어구만큼 덜 아프다. 무니의 지키는 마음은 거기에 더 줄인다(제 수정 곁에서는 두 배). 버프(달의 축복 · 수정 방벽 · 달의 성역)도 줄인다
@@ -348,6 +352,36 @@ function Room:hurtHeroRaw(events, h, mob, mul: number, kill: boolean?, pierce: b
 		else N.rawHit("mob", mob.lv) * (1 - Hero.cut(h, mob.lv) / 100) * mul * Kit.cut(h, self:nearCrystal(h)) * Buffs.cut(h) * Passives.cut(h, casting)
 	if kill then
 		raw = h.hp + h.maxHp -- 즉사: 남은 체력을 넘게
+	end
+	if not true_ and not kill then
+		-- 깊은 호흡(액시온 — 2026-12-03): 힘을 모으는 동안 덜 받고, 덜 받은 만큼 그 강타가 세진다(Passives.breathTake)
+		local bc = Passives.breathCut(h, self.time)
+		if bc > 0 then
+			Passives.breathSave(h, raw * bc)
+			raw *= 1 - bc
+		end
+		-- 수정 방벽(무니 — 2026-12-03 사용자 "피해 실제로 넣어야"): 원 안의 파티원이 방벽으로 덜 받은 피해만큼 방벽을 건 무니에게 보호막(최대 체력의 shield까지 · 방벽이 끝나면 사라진다 — Room:step)
+		local wc, cap = Buffs.wall(h)
+		if wc > 0 and wc < 1 then
+			local giver = self:wallOwner(h)
+			if giver and giver ~= h then
+				local most = giver.maxHp * cap
+				giver.shield = math.min(most, (giver.shield or 0) + raw * wc / (1 - wc))
+			end
+		end
+		-- 보호막이 먼저 막는다
+		if (h.shield or 0) > 0 and raw > 0 then
+			local take = math.min(h.shield, raw)
+			h.shield -= take
+			raw -= take
+			if (h.shieldTold or -1) < self.time then
+				h.shieldTold = self.time + 0.6
+				table.insert(events, { type = "shield", hero = h.id })
+			end
+			if raw <= 0 then
+				return
+			end
+		end
 	end
 	-- 죽음의 가호: 쓰러질 피해를 한 번 버틴다(체력 1로 남는다) — 기믹은 버티지 못한다
 	if not true_ and h.alive and h.invuln <= 0 and raw >= h.hp and Buffs.ward(h) then
@@ -378,6 +412,38 @@ function Room:hurtHeroRaw(events, h, mob, mul: number, kill: boolean?, pierce: b
 			Heads.hurt(mob) -- 그 머리의 공격이 맞았다(드러나지 않는다 — 묵은 세머리 2026-11-27)
 		end
 	end
+end
+
+-- 맞불의 되받아치기(2026-12-03): 친 적에게 초당 피해 x c(한 적에게 0.3초에 한 번 — 여럿에게 둘러싸이면 그 수만큼) · 보스 기록의 몫 = 맞불
+function Room:crossCounter(h, mob, c: number, events)
+	if typeof(mob) ~= "table" or mob.afk or mob.hp == nil or mob.state == "dead" or mob.state == "gone" or mob.state == "spawn" then
+		return
+	end
+	mob.crossAt = mob.crossAt or {}
+	if (mob.crossAt[h.id] or -1) > self.time then
+		return
+	end
+	mob.crossAt[h.id] = self.time + 0.3
+	local power = Hero.powerRaw(h) * Kit.attack(h) * Buffs.dmg(h) * Passives.atk(h)
+	local result = { hits = {}, kills = {} }
+	local noteWas = self.noteSkill
+	self.noteSkill = "sl_cross"
+	self:proc(h, mob, power * N.data.POWER.dps * c * RULES.dmgScale * (1 + RULES.targetBonus / 100), "flame", mob.x, mob.y - 12, self.matesOf and self.matesOf(h), result)
+	self.noteSkill = noteWas
+	table.insert(events, { type = "kit", hero = h.id, result = result })
+end
+-- 그 사람에게 수정 방벽을 걸어 준 무니(같은 방 · 방벽이 걸린 무니 가운데 가장 가까운 — 없으면 nil)
+function Room:wallOwner(h)
+	local best, bestD = nil, math.huge
+	for _, o in self.heroes or {} do
+		if o.class == "mooni" and o.alive and Buffs.wall(o) > 0 then
+			local d = math.abs(o.x - h.x) + math.abs(o.y - h.y)
+			if d < bestD then
+				best, bestD = o, d
+			end
+		end
+	end
+	return best
 end
 
 function Room:stepMob(mob, heroes, dt: number, events)
@@ -1576,6 +1642,12 @@ function Room:step(heroes, dt: number)
 					table.insert(events, { type = "kit", hero = hero.id, result = result })
 				end
 			end
+		end
+	end
+	-- 수정 방벽의 보호막(2026-12-03): 방벽이 끝나면 사라진다
+	for _, hero in heroes do
+		if (hero.shield or 0) > 0 and Buffs.wall(hero) <= 0 then
+			hero.shield = 0
 		end
 	end
 	-- 화상(살라맨더 꺼지지 않는 불 — 2026-12-01 밤 S574): 1초마다 그 사람이 묻힌 화상이 남은 적에게 — 초당 power x POWER.dps x burn x 세기(스미는 독과 같은 셈)

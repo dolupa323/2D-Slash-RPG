@@ -2725,6 +2725,16 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 		sendSelf(s)
 	end
 	charged = charged or { mul = 1, reach = 0, level = 0 }
+	-- 깊은 호흡(액시온 — 2026-12-03): 모으는 구간이 열리면 그동안(방의 시각)을 적고, 그 다음 구간(내리치기)에서 덜 받은 피해만큼 세진다(Passives.breathTake)
+	if prev and prev.charge then
+		local bm = Passives.breathTake(s.hero)
+		if bm > 1 then
+			charged = table.clone(charged)
+			charged.mul *= bm
+		end
+	elseif s.hero.pass then
+		s.hero.pass.breathTill, s.hero.pass.breathSaved = nil, nil -- (다른 기술을 썼다 — 모으던 것은 끝났다)
+	end
 	-- 쓴 자리: 서버가 아는 자리와 크게 다르지 않으면 클라이언트가 말한 자리를 받아 적는다(판정은 맞는 순간의 자리로 한다 · 이동 몫 안에서)
 	skillPlace(s, x, y)
 	hero.dir = dir
@@ -2741,6 +2751,9 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 	end
 	s.skill = { id = id, seg = segs[#segs], at = start, free = free, out = start, parts = {}, lead = start - now, haste = haste } -- lead · haste = World.lag(2026-12-03) -- out = 이 구간들의 마지막 타가 나가는 때(아래에서 적는다 — 살라맨더의 잇기가 본다) · parts[구간] = { from 시작 · out 그 구간의 마지막 타 }(World.cutReady)
 	hero.actUntil = roomOf(s.scene).time + (free - now) -- 기술의 동작을 하는 동안(굳센 자세: 그동안은 받는 피해가 더 준다)
+	if segDef.charge and hero.pass then
+		hero.pass.breathTill = roomOf(s.scene).time + (free - now) + Kit.chargeTime(hero, id) + 1.0 -- 깊은 호흡: 모으는 동안(서버가 다음 구간을 받는 끝까지 — 위 charge의 다음 구간)
+	end
 	if def.cd > 0 then
 		s.cds = s.cds or {}
 		s.cds[id] = math.max(now, s.cds[id] or 0) + def.cd -- (일찍 받았으면 원래 끝난 때부터 — 위 0.1초 · 2026-12-03)
@@ -3601,7 +3614,9 @@ local function onAttend(player, action: string, k: any)
 	end
 	local fresh = s.attFresh == true
 	s.attFresh = nil
-	return { view = Attend.view(att, now), fresh = fresh }
+	local mail = s.attMail -- 출석의 우편으로 방금 받은 것(아래 사람마다의 일 — 화면이 알린다 · 2026-12-03)
+	s.attMail = nil
+	return { view = Attend.view(att, now), fresh = fresh, mail = mail }
 end
 
 -- 2편의 도시 생활(2026-10-16 — sim/bond.luau): "view" · "meet" 사람(처음 인사 — 그 사람 앞: 그 사람의 기능이 열리고 「만나기」가 찬다) ·
@@ -3986,6 +4001,17 @@ local function achTick(s, dt: number)
 		s.dirty = true
 		fire("AttendNew", s.player)
 		sendSelf(s)
+	end
+	-- 출석의 우편(2026-12-03 사용자 "우편으로주고" — sim/attend.luau Attend.mailOut): 지난달의 받지 않은 칸을 이 캐릭터의 가방에. 가방이 차면 30초 뒤에 다시 본다
+	if #(s.acct.att.mail or {}) > 0 and alive and os.time() >= (s.attMailAt or 0) then
+		s.attMailAt = os.time() + 30
+		local got, left = Attend.mailOut(s.acct.att, s.hero)
+		if got > 0 then
+			s.attMail = { got = got, left = left }
+			s.dirty = true
+			sendBag(s)
+			fire("AttendNew", s.player) -- (화면이 판을 다시 묻고 mail을 받아 알린다)
+		end
 	end
 	s.acct.cd = s.acct.cd or require(lune.sim.countdown).new()
 	if require(lune.sim.countdown).checkIn(s.acct.cd) then -- 겨울 카운트다운의 도장(2026-11-24 — 출석과 같은 때 · 계정에 하루 하나)
@@ -6688,6 +6714,11 @@ function World.stepRoom(key, room, dt: number)
 				local s = byId[e.hero]
 				if s then
 					fire("Dodge", s.player)
+				end
+			elseif e.type == "shield" then
+				local s = byId[e.hero]
+				if s then
+					fire("Dodge", s.player, "shield") -- 수정 방벽의 보호막이 막았다(2026-12-03 — 화면이 「보호막」을 띄운다)
 				end
 			elseif e.type == "gim" then
 				toRoom(key, "Gim", e) -- 보스의 기믹(불씨 도둑 두목 — 폭탄 · 단지 · 불씨 · 연막 · 갈고리 — sim/thiefgim.luau · 화면 thiefView.luau)

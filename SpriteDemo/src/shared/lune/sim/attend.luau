@@ -3,7 +3,8 @@
 --  그날 처음 캐릭터로 들어오면(어느 캐릭터든) 칸이 하나 찬다(checkIn).
 --  받기 = 찬 칸 가운데 고른 칸 하나만(claim(t, h, 칸) — 2026-11-30 사용자: "출석체크나, 패스나 아이템을 한번에 받는게 아니라 내가 받고싶은것만 눌러서 받을수 있어야해" ·
 --   그 전: 「받기」 한 번에 받지 않은 칸을 앞에서부터 모두 · 저장은 「앞에서 받은 수 got」 하나였다 — 그 기록은 「1 ~ got 칸을 받았다」로 읽는다). 가방이 차면 그 칸은 그대로 남는다.
---  달이 바뀌면 새 판(받지 않은 칸은 사라진다). 하루 · 달은 한국 시간(세계 표준시 +9)으로 센다 — 일일 의뢰와 같다.
+--  달이 바뀌면 새 판. 받지 않은 칸은 우편 mail에 적어 두고(2026-12-03 사용자 "우편으로주고" — 그 전: 사라졌다) 그 계정으로 들어온 캐릭터의 가방에 넣는다(mailOut — 가방이 차면 남는다).
+--  하루 · 달은 한국 시간(세계 표준시 +9)으로 센다 — 일일 의뢰와 같다.
 local D = require(script.Parent.Parent.data["attend.generated"])
 local Gift = require(script.Parent.gift)
 
@@ -26,8 +27,10 @@ function Attend.monthOf(now: number): number
 	return t.year * 100 + t.month
 end
 
+Attend.MAIL_MAX = 200 -- 우편에 쌓아 두는 칸의 수(일곱 달 남짓 — 넘으면 오래된 것부터 버린다 · 제가 정한 것)
+
 function Attend.new()
-	return { m = 0, n = 0, p = {}, last = -1, total = 0 }
+	return { m = 0, n = 0, p = {}, last = -1, total = 0, mail = {} }
 end
 
 -- 받은 칸의 목록(작은 것부터)
@@ -41,7 +44,7 @@ local function listOf(p): { number }
 end
 
 function Attend.pack(t)
-	return { m = t.m, n = t.n, p = listOf(t.p), last = t.last, total = t.total }
+	return { m = t.m, n = t.n, p = listOf(t.p), last = t.last, total = t.total, mail = if t.mail and #t.mail > 0 then table.clone(t.mail) else nil }
 end
 
 -- 저장된 것(없거나 꼴이 이상하면 새 판). 옛 기록(got = 앞에서 받은 수 — 2026-11-30 전)은 1 ~ got 칸을 받은 것으로 읽는다
@@ -66,6 +69,13 @@ function Attend.unpack(v: any)
 	end
 	t.last = if whole(v.last, -1, 1e7) then v.last else -1
 	t.total = if whole(v.total, 0, 1e6) then v.total else 0
+	if typeof(v.mail) == "table" then
+		for _, k in v.mail do
+			if whole(k, 1, D.days) and #t.mail < Attend.MAIL_MAX then
+				table.insert(t.mail, k)
+			end
+		end
+	end
 	return t
 end
 
@@ -77,6 +87,16 @@ function Attend.checkIn(t, now: number): boolean
 	end
 	local m = Attend.monthOf(now)
 	if t.m ~= m then
+		-- 지난 판의 받지 않은 칸 → 우편(위 — 2026-12-03)
+		t.mail = t.mail or {}
+		for k = 1, t.n do
+			if not t.p[k] then
+				table.insert(t.mail, k)
+			end
+		end
+		while #t.mail > Attend.MAIL_MAX do
+			table.remove(t.mail, 1)
+		end
 		t.m, t.n, t.p = m, 0, {}
 	end
 	t.last = day
@@ -117,6 +137,21 @@ function Attend.claim(t, h, k: any): (boolean, string?)
 	end
 	t.p[k] = true
 	return true, nil
+end
+
+-- 우편의 칸들을 그 캐릭터의 가방에 넣는다(앞에서부터 · 가방이 차면 거기서 멈추고 남긴다) → 받은 칸 수 · 남은 칸 수
+function Attend.mailOut(t, h): (number, number)
+	t.mail = t.mail or {}
+	local got = 0
+	while #t.mail > 0 do
+		local ok = Gift.give(h, D.rewards[t.mail[1]])
+		if not ok then
+			break
+		end
+		table.remove(t.mail, 1)
+		got += 1
+	end
+	return got, #t.mail
 end
 
 -- 화면에 보내는 것: 그 판의 달(월) · 찬 칸 · 받은 칸의 목록(p) · 받을 칸의 수(ready) · 오늘 찼는가

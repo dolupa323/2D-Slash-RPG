@@ -264,6 +264,39 @@ function Buffs.guard(h): boolean
 	return false
 end
 
+-- 맞불(sl_cross — 2026-12-03 사용자 "피해 실제로 넣어야"): 생존기 동안 맞으면 그 적에게 되받아치는 세기(초당 피해의 배수 · 스킬 레벨의 세기를 곱한 것 — 없으면 0)
+function Buffs.counter(h): number
+	local best = 0
+	for id, b in h.buffs do
+		local c = BUFF[id].fx.counter
+		if c then
+			best = math.max(best, c * (b.pow or 1))
+		end
+	end
+	return best
+end
+-- 달의 축복(mn_bless — 2026-12-03): 상태 이상의 시간을 줄이는 몫(0 ~ 0.9)
+function Buffs.resist(h): number
+	local best = 0
+	for id, b in h.buffs do
+		local r = BUFF[id].fx.resist
+		if r then
+			best = math.max(best, r * (b.pow or 1))
+		end
+	end
+	return math.min(0.9, best)
+end
+-- 수정 방벽(mn_wall — 2026-12-03): 이 사람에게 걸린 방벽이 줄이는 몫 · 시전한 사람이 받는 보호막의 한도(최대 체력의 몫 — 없으면 0, 0)
+function Buffs.wall(h): (number, number)
+	for id, b in h.buffs do
+		local fx = BUFF[id].fx
+		if fx.shield and fx.cut and works(h, b, fx) then -- (원 안에 있을 때만 — 위 Buffs.cut과 같이)
+			return fx.cut * (b.pow or 1), fx.shield
+		end
+	end
+	return 0, 0
+end
+
 -- 쓰러질 피해를 버틴다: 그런 버프가 있으면 그것을 쓰고 true
 function Buffs.ward(h): boolean
 	for id in h.buffs do

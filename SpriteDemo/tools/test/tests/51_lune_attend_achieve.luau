@@ -98,6 +98,25 @@ eq(t2.m, 202611, "새 판")
 eq(t2.n, 1, "새 판의 첫 칸")
 expect(next(t2.p) == nil and Attend.ready(t2) == 1, "받은 칸도 새로(지난달에 받지 않은 칸은 사라진다)")
 eq(t2.total, 18, "지금까지 출석한 날은 그대로 쌓인다")
+-- 출석의 우편(2026-12-03 사용자 "우편으로주고"): 지난달의 받지 않은 칸은 우편에 쌓이고, 들어온 캐릭터의 가방에 들어간다(가방이 차면 남는다)
+eq(#t2.mail, 16, "10월에 받지 않은 16칸(17칸 가운데 5일만 받았다)은 우편으로")
+expect(table.find(t2.mail, 5) == nil and table.find(t2.mail, 1) ~= nil and table.find(t2.mail, 17) ~= nil, "받은 5일은 빼고 1 ~ 17일")
+do
+	local full = Hero.new(4, "axion")
+	for i = 1, Bag.size(full) do
+		full.use[i] = { item = "potion4", n = 200 }
+	end
+	local saved = table.clone(t2.mail)
+	local g1, l1 = Attend.mailOut(t2, full)
+	expect(g1 < 16 and l1 == 16 - g1, ("가방이 차면 물약 칸에서 멈추고 남긴다(받음 %d · 남음 %d)"):format(g1, l1))
+	local back2 = Attend.unpack(Attend.pack(t2))
+	eq(#back2.mail, #t2.mail, "남은 우편은 저장된다")
+	local g2, l2 = Attend.mailOut(t2, Hero.new(5, "riven"))
+	eq(g1 + g2, 16, "가방이 빈 캐릭터가 나머지를 받는다")
+	eq(l2, 0, "우편이 비었다")
+	expect(#saved == 16, "처음의 우편 16칸")
+end
+eq(#Attend.unpack({ m = 202611, n = 1, mail = { 1, 2, 99, "x", 3.5 } }).mail, 2, "저장된 우편은 1 ~ 28의 칸만 읽는다")
 
 -- 가방이 차면 그 칸은 받지 못하고 그대로 남는다(다른 칸은 받는다)
 local h2 = Hero.new(2, "axion")

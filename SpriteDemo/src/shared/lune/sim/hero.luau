@@ -801,7 +801,7 @@ function Hero.tick(h, dt: number): boolean
 	h.potionWait = math.max(0, h.potionWait - dt)
 	h.flyLock = math.max(0, (h.flyLock or 0) - dt) -- 날파리가 쫓는 동안의 물약 막힘(방이 매 순간 다시 건다 — 저장하지 않는다)
 	if (h.healBan or 0) > 0 then
-		h.healBan = math.max(0, h.healBan - dt) -- 검은 맥박의 회복 금지(방이 맥박 동안 다시 건다 — 방을 떠나면 스스로 풀린다 · 2026-11-27)
+		h.healBan = math.max(0, h.healBan - dt / (1 - Buffs.resist(h))) -- (달의 축복: 상태 이상의 시간 −resist — 그만큼 빨리 풀린다 · 2026-12-03) -- 검은 맥박의 회복 금지(방이 맥박 동안 다시 건다 — 방을 떠나면 스스로 풀린다 · 2026-11-27)
 	end
 	-- 쓰러져 있는 동안: 저절로 일어나지 않는다 — 그 자리에 비석이 서고, 마을로 돌아갈지는 그 사람이 정한다(사용자 2026-10-08:
 	--  "죽으면 비석 세우고, 모달띄워서 마을로 갈거냐고 물어보는 딜레이를 넣읍시다"). 그 사이에 파티원이 소생으로 일으켜 줄 수 있다
@@ -820,7 +820,7 @@ end
 -- 방(맵)마다 시계가 따로다(방의 time은 0에서 시작해 사람이 있을 때만 흐르고, 토벌 방은 들 때마다 새로 짓는다).
 --  캐릭터에 적힌 방의 시각들을 새 방의 시계로 옮긴다 — delta = 새 방의 시각 − 옛 방의 시각(서버 world.luau의 place가 부른다 · 2026-10-18 검토:
 --  옛 방의 시계가 앞서 있으면 리퍼의 도깨비불 · 무니의 수정 조각 · 리븐의 독이 새 방의 시계가 따라잡을 때까지 멈췄고, 거꾸로면 살라맨더의 연속이 끝나지 않았다)
-local CLOCK_PASS = { "streakAt", "pressAt", "surge", "rekindle", "venom", "link", "burnAt" } -- link = 리븐의 연계(그림자 일격 — 2026-10-30) · burnAt = 살라맨더 화상의 다음 타(2026-12-02 — 12-01 S574에 새로 적으며 여기에 넣지 않아 방을 옮기면 화상이 멈췄다: 사용자 "지금 살라 화상대미지안들어간다는데")
+local CLOCK_PASS = { "streakAt", "pressAt", "surge", "rekindle", "venom", "link", "burnAt", "breathTill" } -- breathTill = 액시온 깊은 호흡의 모으는 동안(2026-12-03) -- link = 리븐의 연계(그림자 일격 — 2026-10-30) · burnAt = 살라맨더 화상의 다음 타(2026-12-02 — 12-01 S574에 새로 적으며 여기에 넣지 않아 방을 옮기면 화상이 멈췄다: 사용자 "지금 살라 화상대미지안들어간다는데")
 -- 규칙: h.pass · h에 방의 시계(room.time)로 시각을 적는 것을 새로 만들면 여기(또는 아래)에 넣는다 — 시험 231이 이 목록을 실제 맵 이동으로 확인한다
 Hero.CLOCK_PASS = CLOCK_PASS
 function Hero.shiftClock(h, delta: number)
