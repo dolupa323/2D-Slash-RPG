@@ -1308,8 +1308,8 @@
   "id": "rbxassetid://130891657693390"
  },
  "props_r5t.png": {
-  "hash": "29243f7b4035af661678561badb907d5",
-  "id": "rbxassetid://72468770780762"
+  "hash": "f45fed02577c652654e2791cfeedc6f4",
+  "id": "rbxassetid://74725830594250"
  },
  "ground_r5a3_1.png": {
   "hash": "1639c0650b6359e71f50d2ef04da2e67",
@@ -1452,8 +1452,8 @@
   "id": "rbxassetid://80708526280522"
  },
  "props_r6t.png": {
-  "hash": "0843096cd8722e15928bdcfbe47561e0",
-  "id": "rbxassetid://118057575570867"
+  "hash": "b1fc8d26f0cbd99a177cbe4ea4839567",
+  "id": "rbxassetid://120353333011119"
  },
  "far_r6a1.png": {
   "hash": "c688a8b1851ae1d35f50f4977d8f527a",
@@ -1732,8 +1732,8 @@
   "id": "rbxassetid://95997094554370"
  },
  "props_r7t.png": {
-  "hash": "3c2f98c91cd277b40fe9acc7bc5f5281",
-  "id": "rbxassetid://86444020267765"
+  "hash": "8e9e120532b0c324c152f7615caf341b",
+  "id": "rbxassetid://124673206894148"
  },
  "ground_r7b3_1.png": {
   "hash": "86e86c03d646f45cc991532bd452e9ea",
@@ -2008,8 +2008,8 @@
   "id": "rbxassetid://94480060190688"
  },
  "props_r8t.png": {
-  "hash": "92d3acf307e68c16c91fe78288fadaba",
-  "id": "rbxassetid://115886301846429"
+  "hash": "a6810509e6479964ecf1f2053c3033cb",
+  "id": "rbxassetid://88252502401370"
  },
  "sky_r8t.png": {
   "hash": "62fecb4608cbbeb0a965363da278d596",
@@ -2276,8 +2276,8 @@
   "id": "rbxassetid://102827516553643"
  },
  "props_r9fd.png": {
-  "hash": "acef83b1bcee3a1576dbdf46632d8e85",
-  "id": "rbxassetid://97330875283406"
+  "hash": "77122188888e3b25a8852da8c22ebbc9",
+  "id": "rbxassetid://82807057324680"
  },
  "near_r9fd.png": {
   "hash": "5303f2b7d13ca4a5b1bcff388afbdd15",
@@ -2302,5 +2302,25 @@
  "worldmap_r9.png": {
   "hash": "058e5b589832402063dac28d4219ce7d",
   "id": "rbxassetid://129923565762434"
+ },
+ "back_r5_fame.png": {
+  "hash": "25a37c8dae7241de5d5fe9797cbc4a52",
+  "id": "rbxassetid://85771386359338"
+ },
+ "back_r7_fame.png": {
+  "hash": "25a37c8dae7241de5d5fe9797cbc4a52",
+  "id": "rbxassetid://85771386359338"
+ },
+ "back_r8_fame.png": {
+  "hash": "25a37c8dae7241de5d5fe9797cbc4a52",
+  "id": "rbxassetid://85771386359338"
+ },
+ "back_r9_fame.png": {
+  "hash": "25a37c8dae7241de5d5fe9797cbc4a52",
+  "id": "rbxassetid://85771386359338"
+ },
+ "back_r6_fame.png": {
+  "hash": "25a37c8dae7241de5d5fe9797cbc4a52",
+  "id": "rbxassetid://85771386359338"
  }
 }

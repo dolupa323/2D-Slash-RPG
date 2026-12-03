@@ -63,7 +63,7 @@ end
 
 -- ② 문: 9지역의 문은 9지역 안에서만 이어진다 · 다른 지역의 어느 문도 9지역으로 가지 않는다(가는 길은 비행선 하나)
 --  보스의 방 · 보상의 방(모래에 묻힌 검은 꼬리 — 2026-12-03 S605)도 9지역의 것이다(맵 열여덟에는 세지 않는다) · 보스의 문(weekly)은 장면이 아니라 보스로 간다
-for _, key in { "r9fd", "wkbox_tail" } do
+for _, key in { "r9fd", "wkbox_tail", "r9_fame" } do -- (r9_fame = 모래샘 마을의 명예의 전당 — 2026-12-04 S617)
 	expect(SCENES.scenes[key] ~= nil, "보스의 방 " .. key)
 	isR9[key] = true
 end
