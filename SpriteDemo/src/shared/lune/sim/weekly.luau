@@ -523,7 +523,14 @@ function Weekly.boxView(room)
 		return nil
 	end
 	local c = room.scene and room.scene.chest or { x = 0, y = 0 }
-	return { boss = bx.boss, mode = bx.mode, opened = bx.opened, left = math.max(0, BOX.stay - bx.t), x = c.x, y = c.y }
+	-- who = 아직 방을 떠나지 않은 받을 사람의 번호(2026-12-03 — 문의 경고가 「방에 남은 파티원」을 센다 · 떠난 사람 = bx.gone)
+	local who = {}
+	for id in bx.who do
+		if not (bx.gone and bx.gone[id]) then
+			table.insert(who, id)
+		end
+	end
+	return { boss = bx.boss, mode = bx.mode, opened = bx.opened, left = math.max(0, BOX.stay - bx.t), x = c.x, y = c.y, who = who }
 end
 
 -- 그 사람이 지금 상자를 열 수 있는가(받을 사람 · 살아 있다 · 상자 곁) — 아니면 까닭
@@ -585,6 +592,21 @@ function Weekly.dropSpan(scene, c): (number, number)
 	return lo * 16 + SPAN_MARGIN, (hi + 1) * 16 - SPAN_MARGIN
 end
 
+-- 상자에 든 소비 아이템의 목록(design/weekboss.js의 pay.goods + 기간 이벤트의 것 — openBox · boxShare가 같이 쓴다)
+--  기간 이벤트의 사탕(2026-10-29 할로윈 — 사용자 "보스 잡아도 사탕좀 많이주고": sim/event.luau의 bossGoods — 켜져 있을 때만 · 보상이 있는 보스만)
+local function boxGoods(p, mode: string)
+	local list = table.clone((p and p.goods) or {})
+	if p then
+		for _, g in require(script.Parent.event).bossGoods(mode) do
+			table.insert(list, g)
+		end
+		for _, g in require(script.Parent.winter).bossGoods(mode) do -- 겨울 이벤트의 눈꽃(2026-11-24 — 이벤트 동안만)
+			table.insert(list, g)
+		end
+	end
+	return list
+end
+
 -- 상자를 연다: 흩뿌릴 것을 방에 떨어뜨리고 그 목록과 이름 붙은 장비(없으면 nil)를 돌려준다. 떨어진 것에는 from(상자의 뚜껑 자리) · delay(튀어나오는 차례)가 붙는다 — 화면이 상자에서 튀어 오르게 그린다
 function Weekly.openBox(room, rng)
 	local bx = room.box
@@ -639,17 +661,7 @@ function Weekly.openBox(room, rng)
 		end
 	end
 	-- 소비 아이템(2026-10-28 사용자 보상 설계 「소비 아이템」 — design/weekboss.js의 pay.goods): pile개씩 덩이로 · 누가 주워도 받을 사람 모두에게(달가루 · 달돈처럼)
-	--  기간 이벤트의 사탕(2026-10-29 할로윈 — 사용자 "보스 잡아도 사탕좀 많이주고": sim/event.luau의 bossGoods — 켜져 있을 때만 · 보상이 있는 보스만)
-	local goodsList = table.clone((p and p.goods) or {})
-	if p then
-		for _, g in require(script.Parent.event).bossGoods(bx.mode) do
-			table.insert(goodsList, g)
-		end
-		for _, g in require(script.Parent.winter).bossGoods(bx.mode) do -- 겨울 이벤트의 눈꽃(2026-11-24 — 이벤트 동안만)
-			table.insert(goodsList, g)
-		end
-	end
-	for _, g in goodsList do
+	for _, g in boxGoods(p, bx.mode) do
 		local def = Items.goods(g.id)
 		if def then
 			local left = if typeof(g.roll) == "table" and #g.roll > 0 then Weekly.rollCount(g.roll, rng) else g.n -- (윤슬 조각 — 상자를 열 때 한 번 굴린다 · 2026-11-07)
@@ -705,6 +717,57 @@ function Weekly.boxLeft(room)
 				out.goods[i].n += d.amount
 			end
 			room.drops[id] = nil
+		end
+	end
+	return out
+end
+
+-- 받을 사람 하나가 방이 끝나기 전에 떠난다(게임을 끈다 · 캐릭터 고르기 · 문 — server World.boxLeave · 2026-12-03 사용자 "보스 보상방에서 상자안까고 로블록스를 종료해버리면?"):
+--  그 사람의 몫 = 달가루 · 달돈 · 소비 아이템(사람마다 같은 합 — 누가 주워도 모두에게 가는 덩이와 같다). 장비는 넣지 않는다(방에 남은 받을 사람들의 것).
+--  상자를 열지 않았으면 상자에 든 만큼(설계의 값 · 굴려 정하는 수는 이 사람 몫으로 한 번 굴린다 — 제가 정한 것) · 열었으면 바닥에 남은 덩이의 합(덩이는 남은 사람들을 위해 그대로 둔다)
+--  돌려주는 것: { dust, money, goods = { { id, n } … } }
+function Weekly.boxShare(room, rng)
+	local out = { dust = 0, money = 0, goods = {} }
+	local bx = room.box
+	if not bx then
+		return out
+	end
+	local goodsAt = {}
+	local function addGoods(id: string, n: number)
+		local i = goodsAt[id]
+		if not i then
+			table.insert(out.goods, { id = id, n = 0 })
+			i = #out.goods
+			goodsAt[id] = i
+		end
+		out.goods[i].n += n
+	end
+	if not bx.opened then
+		local b = Weekly.boss(bx.boss)
+		local p = b and b.pay and b.pay[bx.mode]
+		if not p then
+			return out
+		end
+		out.dust, out.money = p.dust or 0, p.money or 0
+		for _, g in boxGoods(p, bx.mode) do
+			if Items.goods(g.id) then
+				local n = if typeof(g.roll) == "table" and #g.roll > 0 then Weekly.rollCount(g.roll, rng) else (g.n or 0)
+				if n > 0 then
+					addGoods(g.id, n)
+				end
+			end
+		end
+		return out
+	end
+	for _, d in room.drops do
+		if d.party == bx.who and d.share then
+			if d.kind == "dust" then
+				out.dust += d.amount
+			elseif d.kind == "money" then
+				out.money += d.amount
+			elseif d.kind == "goods" then
+				addGoods(d.goods, d.amount)
+			end
 		end
 	end
 	return out

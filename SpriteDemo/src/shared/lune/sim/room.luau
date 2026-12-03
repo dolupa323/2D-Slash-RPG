@@ -3212,8 +3212,9 @@ function Room:pickup(hero, dropId: number, reach: number?)
 		-- 보상의 방의 소비 아이템 덩이(2026-10-28 — design/weekboss.js의 pay.goods): 달가루 · 달돈처럼 누가 주워도 받을 사람 가운데 이 방에 있는 모두에게.
 		--  가방에 다 들어가지 않는 사람은 들어가는 만큼만 받는다 — d.short = { [캐릭터 번호] = 못 받은 수 }(서버가 그 사람에게 알린다) · d.paid = 받은 사람들
 		d.paid, d.short = {}, {}
+		local gone = self.box and self.box.gone or {} -- 방을 떠나며 제 몫을 이미 받은 사람(2026-12-03 — server World.boxLeave: 이 방의 사람 목록이 다음 고리까지 남아 있어도 두 번 받지 않게)
 		for _, h in self.heroes or { [hero.id] = hero } do
-			if d.party and d.party[h.id] then
+			if d.party and d.party[h.id] and not gone[h.id] then
 				local n = math.min(d.amount, Bag.room(h, d.goods))
 				if n > 0 and Bag.give(h, d.goods, n) then
 					table.insert(d.paid, h.id)
@@ -3239,8 +3240,9 @@ function Room:pickup(hero, dropId: number, reach: number?)
 		-- 보상의 방의 달가루 · 달돈 덩이(2026-10-28 사용자 "그냥 파티보상으로 전부 지급되는거야"): 누가 주워도 받을 사람 가운데 이 방에 있는 모두에게 그 몫이 들어간다(줍는 사람 포함 · 쓰러져 있어도).
 		--  d.paid = 받은 사람들의 번호(서버가 그 사람들의 화면에 알린다)
 		d.paid = {}
+		local gone = self.box and self.box.gone or {} -- (떠나며 제 몫을 받은 사람 — 위와 같다)
 		for _, h in self.heroes or { [hero.id] = hero } do
-			if d.party and d.party[h.id] then
+			if d.party and d.party[h.id] and not gone[h.id] then
 				if d.kind == "dust" then
 					h.dust += d.amount
 				else

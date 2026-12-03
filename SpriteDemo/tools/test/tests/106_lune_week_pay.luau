@@ -845,3 +845,172 @@ do
 		expect(minX >= lo and maxX <= hi, ("%s: 모두 벽 안쪽(%d~%d)"):format(bossId, lo, hi))
 	end
 end
+
+-- ⑪ 받을 사람이 방이 끝나기 전에 떠난다(2026-12-03 사용자 "보스 보상방에서 상자안까고 로블록스를 종료해버리면?" — server World.boxLeave):
+--  전에는 방이 닫힐 때 「그때 이 서버에 접속해 있는 받을 사람」에게만 나눠 — 게임을 끈 사람은 상자의 보상을 하나도 받지 못했다(그 주의 격파는 이미 적혔다).
+--  이제는 떠나는 그 자리에서(게임 끄기 · 캐릭터 고르기 · 문 · 서버가 닫힘) 그 사람의 몫 — 남은 받을 사람이 없으면 장비까지 · 있으면 장비는 남은 사람들의 것
+local function holds(t, key: string, want: any, seen: any?): boolean
+	seen = seen or {}
+	if typeof(t) ~= "table" or seen[t] then
+		return false
+	end
+	seen[t] = true
+	for k, v in t do
+		if k == key and v == want then
+			return true
+		end
+		if typeof(v) == "table" and holds(v, key, want, seen) then
+			return true
+		end
+	end
+	return false
+end
+local function pairUp()
+	local pa, a = join(72)
+	local pb, b = join(72)
+	handlers.Party(pa, "invite", pb.UserId)
+	handlers.Party(pb, "accept")
+	a.trust, a.stale = true, nil
+	a.hero.x = B.door.x
+	return pa, a, pb, b
+end
+local function gearDrops(room): number
+	local n = 0
+	for _, d in room.drops do
+		if d.kind == "gear" then
+			n += 1
+		end
+	end
+	return n
+end
+-- ⑪-1 혼자 · 상자를 열지 않고 게임을 끈다(노말): 저장하기 전에 달가루 · 달돈이 들어가고 · 방은 끝난다
+do
+	local p, s = join(52)
+	local h = s.hero
+	local dust0, money0 = h.dust, h.money
+	clear(p, s, "normal")
+	run(BOX.after + 0.2)
+	local key = s.scene
+	expect(Weekly.isBox(key), "보상의 방에 왔다")
+	local room = World.room(key)
+	expect(not room.box.opened, "상자를 열지 않았다")
+	World.removePlayer(p)
+	eq(h.dust - dust0, 2200, "열지 않고 게임을 껐다: 달가루 +2,200(전: 0 — 사라졌다)")
+	eq(h.money - money0, 100000, "달돈 +100,000")
+	expect(holds(disk[p.UserId], "money", money0 + 100000), "저장된 계정에도 달돈이 들어 있다(넣은 뒤에 저장)")
+	expect(room.box.settled, "남은 받을 사람이 없으니 방은 끝났다")
+	run(0.2)
+	expect(not World.hasRoom(key), "아무도 없는 보상의 방은 닫힌다")
+end
+-- ⑪-2 혼자 · 하드 · 열지 않고 게임을 끈다: 장비(마안 — 이 시험에서 반드시)까지
+do
+	local pctH = B.pay.hard.drop.pct
+	B.pay.hard.drop.pct = 100
+	local p, s = join(72)
+	local h = s.hero
+	local dust0 = h.dust
+	clear(p, s, "hard")
+	run(BOX.after + 0.2)
+	World.removePlayer(p)
+	eq(h.dust - dust0, 6400, "하드: 달가루 +6,400")
+	eq(eyes(h), 1, "혼자였으니 장비(흑수정 마안)도 가방에")
+	B.pay.hard.drop.pct = pctH
+end
+-- ⑪-3 파티(하드) · B가 상자를 열지 않은 채 게임을 끈다: B = 달가루 · 달돈의 몫 · 장비는 방에 남은 A의 것 → A가 열고 다 줍는다 · B는 두 번 받지 않는다
+do
+	local pctH = B.pay.hard.drop.pct
+	B.pay.hard.drop.pct = 100
+	local pa, a, pb, b = pairUp()
+	local da, db, mb = a.hero.dust, b.hero.dust, b.hero.money
+	clear(pa, a, "hard", true)
+	run(BOX.after + 0.2)
+	local key = a.scene
+	local room = World.room(key)
+	expect(Weekly.isBox(key) and b.scene == key, "둘 다 보상의 방")
+	World.removePlayer(pb)
+	eq(b.hero.dust - db, 6400, "게임을 끈 B: 달가루 +6,400(상자에 든 만큼)")
+	eq(b.hero.money - mb, 300000, "B: 달돈 +300,000")
+	eq(eyes(b.hero), 0, "B에게 장비는 없다(방에 남은 A의 것)")
+	expect(not room.box.settled and not room.box.opened, "방은 이어진다 · 상자는 닫힌 채")
+	expect(room.box.gone and room.box.gone[b.hero.id], "B는 떠나며 받은 사람으로 적혔다")
+	fired = {}
+	run(0.1)
+	local bv = lastOf(pa, "BoxView")
+	expect(bv ~= nil and table.find(bv[1].who, a.hero.id) ~= nil and table.find(bv[1].who, b.hero.id) == nil, "A의 화면: 방에 남은 받을 사람 = A뿐")
+	open(pa, a)
+	eq(gearDrops(room), 1, "A가 열었다: 장비 하나")
+	pickAll(pa, a, room)
+	eq(a.hero.dust - da, 6400, "A: 주워서 달가루 +6,400")
+	eq(b.hero.dust - db, 6400, "B는 그대로(두 번 받지 않는다)")
+	eq(eyes(a.hero), 1, "장비는 A에게")
+	run(BOX.stay + 0.2)
+	eq(SCENES.base(a.scene), B.door.scene, "머무는 시간이 다 되면 A는 문 앞으로")
+	eq(b.hero.dust - db, 6400, "방이 끝나도 B는 그대로")
+	World.removePlayer(pa)
+	B.pay.hard.drop.pct = pctH
+end
+-- ⑪-4 파티(하드) · 연 뒤 A가 달가루 덩이 몇 개만 줍고 B가 문으로 나간다: B = 그때 남은 몫 → 합이 꼭 6,400 · 그 뒤 A가 나머지를 주워도 B는 그대로 · 장비는 A
+do
+	local pctH = B.pay.hard.drop.pct
+	B.pay.hard.drop.pct = 100
+	local pa, a, pb, b = pairUp()
+	local da, db, mb = a.hero.dust, b.hero.dust, b.hero.money
+	clear(pa, a, "hard", true)
+	run(BOX.after + 0.2)
+	local key = a.scene
+	local room = World.room(key)
+	open(pa, a)
+	local ids = {}
+	for id, d in room.drops do
+		if d.kind == "dust" then
+			table.insert(ids, id)
+		end
+	end
+	table.sort(ids)
+	for i = 1, 2 do
+		local d = room.drops[ids[i]]
+		a.hero.x, a.hero.y = d.x, d.y
+		handlers.Pickup(pa, ids[i])
+	end
+	local mid = b.hero.dust - db
+	expect(mid > 0 and mid < 6400, ("A가 둘을 주웠다: B도 그 몫(%d)"):format(mid))
+	local gate = SCENES.scenes[key].portals[1]
+	b.hero.x, b.hero.y = gate.x, gate.y
+	local t = handlers.Travel(pb, gate.to)
+	expect(t ~= nil and SCENES.base(b.scene) == B.door.scene, "B는 문으로 나갔다")
+	eq(b.hero.dust - db, 6400, "B: 나가는 자리에서 남은 몫까지 — 합 6,400(전: 나간 뒤에 주운 덩이는 받지 못했다)")
+	eq(b.hero.money - mb, 300000, "B: 달돈 합 300,000")
+	eq(eyes(b.hero), 0, "B에게 장비는 없다")
+	pickAll(pa, a, room)
+	eq(a.hero.dust - da, 6400, "A: 합 6,400")
+	eq(b.hero.dust - db, 6400, "A가 나머지를 주워도 B는 그대로")
+	eq(eyes(a.hero), 1, "장비는 방에 남은 A에게")
+	World.removePlayer(pa)
+	World.removePlayer(pb)
+	B.pay.hard.drop.pct = pctH
+end
+-- ⑪-5 혼자 · 캐릭터 고르기로 나간다(열지 않음): 그 캐릭터에게 몫
+do
+	local p, s = join(52)
+	local h = s.hero
+	local dust0 = h.dust
+	clear(p, s, "normal")
+	run(BOX.after + 0.2)
+	local key = s.scene
+	handlers.Chars(p, "leave")
+	eq(h.dust - dust0, 2200, "캐릭터 고르기로 나갔다: 그 캐릭터에게 달가루 +2,200")
+	expect(not World.hasRoom(key) or World.room(key).box.settled, "방은 끝났다")
+	World.removePlayer(p)
+	eq(h.dust - dust0, 2200, "그 뒤 게임을 꺼도 두 번 받지 않는다")
+end
+-- ⑪-6 보상의 방이 남은 채 서버가 닫힌다(World.stop — 업데이트 등): 저장하기 전에 몫을 넣는다(이 파일의 마지막 — 그 뒤로는 서버가 닫힌 상태)
+do
+	local p, s = join(52)
+	local h = s.hero
+	local dust0, money0 = h.dust, h.money
+	clear(p, s, "normal")
+	run(BOX.after + 0.2)
+	World.stop()
+	eq(h.dust - dust0, 2200, "서버가 닫히며: 달가루 +2,200")
+	expect(holds(disk[p.UserId], "money", money0 + 100000), "저장된 계정에도 달돈")
+end

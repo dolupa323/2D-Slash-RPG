@@ -393,10 +393,10 @@ end
 -- 주울 수 있는 거리 안에서 가장 가까운 것의 번호. me = 내 번호(주면 내가 주울 수 있는 것만 — 2026-11-19 새 플레이어 조사: 남이 떨군 것(30초 동안 주인만 줍는다)이 가장 가까우면
 --  줍기가 그것만 되풀이해 청해 조금 먼 내 것을 줍지 못했고, 폰에서는 「줍기」 단추가 떠 있는 동안 곁의 문 · 주민에게 ↑를 보낼 수 없었다)
 -- 내가 주울 수 있는 떨어진 것이 이 방에 몇 개 남았나(보상의 방을 나가기 전의 경고 — 2026-12-03 사용자 "보스전 보상 안 받고 나가면 경고 띄워")
-function Effects:dropsLeft(me: any?): number
+function Effects:dropsLeft(me: any?, kind: string?): number -- kind = 그 갈래만(보상의 방의 문 경고 — "gear" · 2026-12-03)
 	local n = 0
 	for _, d in self.drops do
-		if Effects.mine(d, me, self.now or 0) then
+		if Effects.mine(d, me, self.now or 0) and (kind == nil or d.kind == kind) then
 			n += 1
 		end
 	end

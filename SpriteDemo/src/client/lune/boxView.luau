@@ -46,6 +46,19 @@ end
 function BoxView.opened(): boolean
 	return cur ~= nil and cur.view.opened == true
 end
+-- 방에 남은 다른 받을 사람이 있는가(2026-12-03 — 문의 경고: 그러면 나갈 때 장비는 남은 사람들의 것 · 서버 World.boxLeave).
+--  view.who = 아직 떠나지 않은 받을 사람의 번호 · list = 이 방에 보이는 다른 사람들(Others의 list — 캐릭터 번호가 열쇠)
+function BoxView.mates(me: any, list: any): boolean
+	if not cur or typeof(cur.view.who) ~= "table" or typeof(list) ~= "table" then
+		return false
+	end
+	for _, id in cur.view.who do
+		if id ~= me and list[id] ~= nil then
+			return true
+		end
+	end
+	return false
+end
 
 -- 서버가 상자의 모습을 보냈다(BoxView): 처음 열렸으면 여는 동작 · 빛을 튼다
 function BoxView.set(view: any, now: number)

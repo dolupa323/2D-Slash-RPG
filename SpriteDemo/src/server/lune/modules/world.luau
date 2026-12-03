@@ -452,6 +452,9 @@ local function place(s, key: string, x: number, y: number, pushed: boolean?)
 	if s.gbRun and s.scene and s.scene ~= key and World.gbossFinish and SCENES.base(s.scene) == "in_gboss" then
 		World.gbossFinish(s) -- (2026-11-24) left the guild boss room by any way (scroll, coach, summon, admin move): write the record first
 	end
+	if s.hero and s.scene and s.scene ~= key and rooms[s.scene] and rooms[s.scene].box then
+		World.boxLeave(s, s.scene) -- 보상의 방을 떠난다(문 · 마을 귀환 주문서 · 관리 이동 — 2026-12-03): 그 사람의 몫을 그 자리에서
+	end
 	if s.hero then
 		s.hero.airFree = nil -- (2026-11-19 검토 ②: 보스에게 쥐인 채 방을 떠나면 — 방이 비어 더 돌지 않는다 — 표시가 남아 그 뒤로 공중 검사를 받지 않았다)
 		s.buried = nil
@@ -1046,6 +1049,9 @@ end
 
 local KEEP_TIME = 600 -- 캐릭터 고르기로 나갔다가 이 시간(초) 안에 같은 캐릭터로 다시 들어오면 체력 · 다시 쓰기 · 물약 대기를 이어 간다
 local function leaveWorld(s)
+	if s.hero and s.scene and rooms[s.scene] and rooms[s.scene].box then
+		World.boxLeave(s, s.scene, true) -- 보상의 방에서 캐릭터 고르기로(2026-12-03): 그 캐릭터의 몫을 저장하기 전에 가방에
+	end
 	if s.hero then
 		Analytics.finish(s) -- 모아 둔 달돈의 기록을 보낸다
 		saveAccount(s)
@@ -1096,6 +1102,9 @@ function World.removePlayer(player)
 		pcall(World.gbossFinish, s) -- (2026-11-24) logged out inside the guild boss room: the record so far counts
 	end
 	if s and s.hero and s.scene and rooms[s.scene] then
+		if rooms[s.scene].box then
+			pcall(World.boxLeave, s, s.scene, true) -- 보상의 방에서 게임을 껐다(2026-12-03): 그 사람의 몫을 저장하기 전에 가방에
+		end
 		forgetIn(rooms[s.scene], s.scene, s.hero) -- 나간 사람의 늦게 드는 타를 버린다(Room:forget)
 	end
 	if s and s.hero then
@@ -6103,45 +6112,36 @@ function World.openBoxFor(here, bossId: string, mode: string, who, mul: number?,
 end
 
 -- 보상의 방이 끝난다(머무는 시간이 다 됐다 · 다들 나갔다): 상자를 아무도 열지 않았으면 열어서, 줍지 않은 달가루 · 달돈은 받을 사람 모두에게(사람마다 같은 합) ·
---  줍지 않은 장비는 받을 사람 가운데 가방에 자리가 있는 하나(차례를 섞어)에게. 접속해 있지 않은 사람에게는 주지 못한다(제가 정한 것 — 사용자 "그냥 파티보상으로 전부 지급되는거야")
-function World.boxSettle(room)
+--  줍지 않은 장비는 받을 사람 가운데 가방에 자리가 있는 하나(차례를 섞어)에게(제가 정한 것 — 사용자 "그냥 파티보상으로 전부 지급되는거야").
+--  받을 사람 = 이 서버에 접속해 있는 받을 사람 가운데 아직 제 몫을 받지 않은 사람(bx.gone이 아닌) + opt.extra(지금 떠나는 사람 — World.boxLeave: 이미 접속 목록에서 빠졌을 수 있다).
+--  opt.quiet = 떠나는 사람(extra)에게는 알리지 않는다(게임을 껐다 · 캐릭터 고르기) · opt.all = 아무에게도 알리지 않는다(서버가 닫힌다)
+function World.boxSettle(room, opt: any?)
 	local Weekly = require(lune.sim.weekly)
 	local bx = room.box
 	if not bx or bx.settled then
 		return
 	end
-	bx.settled = true
+	bx.settled, bx.changed = true, true
 	if not bx.opened then
 		Weekly.openBox(room, room.lootRng or room.rng)
 	end
 	local left = Weekly.boxLeft(room)
+	local extra = opt and opt.extra
+	local function hush(s): boolean
+		return opt ~= nil and (opt.all == true or (opt.quiet == true and s == extra))
+	end
 	local takers = {}
 	for id in bx.who do
 		local s = byUser[id]
-		if s and s.hero and s.hero.id == id then
+		if s and s ~= extra and s.hero and s.hero.id == id and not (bx.gone and bx.gone[id]) then
 			table.insert(takers, s)
-			if left.dust > 0 or left.money > 0 or #left.goods > 0 then
-				s.hero.dust += left.dust
-				s.hero.money += left.money
-				-- 줍지 않은 소비 아이템(2026-10-28): 사람마다 가방에 들어가는 만큼 · 못 받은 것은 알린다
-				local got = {}
-				for _, g in left.goods do
-					local n = math.min(g.n, Bag.room(s.hero, g.id))
-					if n > 0 and Bag.give(s.hero, g.id, n) then
-						table.insert(got, { id = g.id, n = n })
-					else
-						n = 0
-					end
-					if n < g.n then
-						fire("WeekPay", s.player, { short = { item = g.id, n = g.n - n } })
-					end
-				end
-				s.dirty = true
-				fire("WeekPay", s.player, { left = true, dust = left.dust, money = left.money, goods = got })
-				sendSelf(s)
-				sendBag(s)
-			end
 		end
+	end
+	if extra and extra.hero and bx.who[extra.hero.id] and not (bx.gone and bx.gone[extra.hero.id]) then
+		table.insert(takers, extra)
+	end
+	for _, s in takers do
+		World.boxPay(s, left, hush(s))
 	end
 	local rng = room.lootRng or room.rng
 	for _, it in left.items do
@@ -6152,12 +6152,80 @@ function World.boxSettle(room)
 		for _, s in takers do
 			if Bag.add(s.hero, it) then
 				s.dirty = true
-				sendBag(s)
-				fire("WeekPay", s.player, { item = it.u, mine = true })
+				if not hush(s) then
+					sendBag(s)
+					fire("WeekPay", s.player, { item = it.u, mine = true })
+				end
 				break
 			end
 		end
 	end
+	bx.gone = bx.gone or {}
+	for _, s in takers do
+		bx.gone[s.hero.id] = true -- (모두 받았다 — 화면의 남은 사람 목록에서도 빠진다)
+	end
+end
+
+-- 그 사람의 몫(share = { dust, money, goods = { { id, n } … } } — Weekly.boxLeft · boxShare)을 넣는다. 가방에 들지 않는 소비 아이템은 넣지 못한다(전과 같다 — 화면에 알린다).
+--  quiet = 알리지 않는다(게임을 끄며 · 캐릭터 고르기로 · 서버가 닫히며 — 넣은 것은 곧 저장된다)
+function World.boxPay(s, share, quiet: boolean?)
+	if share.dust <= 0 and share.money <= 0 and #share.goods == 0 then
+		return
+	end
+	local h = s.hero
+	h.dust += share.dust
+	h.money += share.money
+	-- 줍지 않은 소비 아이템(2026-10-28): 사람마다 가방에 들어가는 만큼 · 못 받은 것은 알린다
+	local got = {}
+	for _, g in share.goods do
+		local n = math.min(g.n, Bag.room(h, g.id))
+		if n > 0 and Bag.give(h, g.id, n) then
+			table.insert(got, { id = g.id, n = n })
+		else
+			n = 0
+		end
+		if n < g.n and not quiet then
+			fire("WeekPay", s.player, { short = { item = g.id, n = g.n - n } })
+		end
+	end
+	s.dirty = true
+	if not quiet then
+		fire("WeekPay", s.player, { left = true, dust = share.dust, money = share.money, goods = got })
+		sendSelf(s)
+		sendBag(s)
+	end
+end
+
+-- 받을 사람이 보상의 방을 떠난다(2026-12-03 사용자 "보스 보상방에서 상자안까고 로블록스를 종료해버리면?"):
+--  전에는 방이 닫힐 때(World.boxSettle) 「그때 이 서버에 접속해 있는 받을 사람」에게만 나눠 — 게임을 끄면(혼자든 파티든) 상자의 보상을 하나도 받지 못했다
+--  (그 주의 격파는 쓰러뜨릴 때 이미 적혀 다시 들어가지도 못한다) · 파티에서 먼저 문으로 나간 사람은 그 뒤에 남은 사람이 주운 덩이를 받지 못했다.
+--  이제는 떠나는 그 자리에서(게임을 끈다 · 캐릭터 고르기 · 문 · 마을 귀환 주문서 · 관리 이동 — 저장하기 전에) 그 사람의 몫을 넣는다:
+--   방에 남은 받을 사람이 없으면 = 방을 끝낸다(boxSettle — 상자를 열지 않았으면 열어서 줍지 않은 것 모두 · 장비까지 이 사람에게)
+--   남은 사람이 있으면 = 달가루 · 달돈 · 소비 아이템의 몫만(Weekly.boxShare) — 장비는 남은 사람들의 것(줍거나 · 방이 닫힐 때 그 가운데 하나에게)
+--  key = 그 방의 이름(떠나는 사람의 s.scene — 아직 바뀌기 전) · quiet = 알리지 않는다(게임을 끄며 · 캐릭터 고르기로)
+function World.boxLeave(s, key: string, quiet: boolean?)
+	local room = rooms[key]
+	local bx = room and room.box
+	local h = s.hero
+	if not bx or bx.settled or not h or not bx.who[h.id] or (bx.gone and bx.gone[h.id]) then
+		return
+	end
+	local others = false
+	for _, o in sessions do
+		if o ~= s and o.hero and o.scene == key and bx.who[o.hero.id] and not (bx.gone and bx.gone[o.hero.id]) then
+			others = true
+			break
+		end
+	end
+	if not others then
+		World.boxSettle(room, { extra = s, quiet = quiet })
+		return
+	end
+	local share = require(lune.sim.weekly).boxShare(room, room.lootRng or room.rng)
+	bx.gone = bx.gone or {}
+	bx.gone[h.id] = true
+	bx.changed = true -- (남은 사람들의 화면: 방에 남은 받을 사람 목록이 바뀌었다)
+	World.boxPay(s, share, quiet)
 end
 
 -- 매크로로 보이는 사람에게 날파리를 보낸다(1초마다 — World.tick · 2026-10-28 사용자 "그냥 뜨는게 아니라 어느정도 매크로라고 판명되면 뜨는걸로하자"). 보냈으면 true
@@ -6867,7 +6935,8 @@ function World.stepRoom(key, room, dt: number)
 				room.box.changed = false
 				toRoom(key, "BoxView", Weekly.boxView(room))
 			end
-			if Weekly.boxDue(room) and not room.box.settled then
+			if Weekly.boxDue(room) and not room.box.out then
+				room.box.out = true -- (한 번만 — 받을 사람이 모두 떠나 먼저 끝난 방(World.boxLeave)이어도 남은 사람은 문 앞으로)
 				World.boxSettle(room)
 				local dscene, dx, dy = World.boxDoor(room.box.boss)
 				for _, s in here do
@@ -8785,6 +8854,12 @@ function World.stop()
 	-- 서버가 닫힌다(Roblox가 기다려 주는 30초 안): 사람마다 따로 · 한꺼번에 저장한다 — 잠금 새로 고침 · 순위판은 건너뛴다
 	--  (2026-10-18 검토: 한 사람씩 차례로 잠금 · 계정 · 순위판을 써서, 사람이 많으면 뒤쪽 사람의 마지막 1분이 저장되지 못할 수 있었다)
 	stopping = true
+	-- 보상의 방이 남은 채 서버가 닫힌다(업데이트 등 — 2026-12-03): 줍지 않은 것을 받을 사람들에게 넣은 뒤 저장한다(전에는 저장만 하고 상자의 보상은 사라졌다)
+	for _, room in rooms do
+		if room.box and not room.box.settled then
+			pcall(World.boxSettle, room, { all = true })
+		end
+	end
 	for _, s in sessions do
 		if (s.hero or s.dirty) and s.loaded and not s.guest then
 			task.spawn(function()

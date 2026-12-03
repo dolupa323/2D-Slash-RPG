@@ -1501,9 +1501,17 @@ local function step()
 		end
 		if portal and BoxView.active() then
 			-- 보상의 방(2026-12-03 사용자 "보스전 보상 안 받고 나가면 경고 띄워"): 상자를 열지 않았거나 내 보상이 바닥에 남았으면 첫 ↑는 경고만 —
-			--  같은 문에서 3초 안에 한 번 더 누르면 나간다(폰에서도 같은 단추 하나로 · 창을 따로 띄우지 않는다: 제가 정한 것)
+			--  같은 문에서 3초 안에 한 번 더 누르면 나간다(폰에서도 같은 단추 하나로 · 창을 따로 띄우지 않는다: 제가 정한 것).
+			--  나가면 내 몫(달가루 · 달돈 · 소비 아이템)은 서버가 그 자리에서 가방에 넣는다(World.boxLeave — 같은 날 뒤에 고침). 잃는 것은
+			--  방에 다른 받을 사람이 남아 있을 때의 장비뿐 → 그때만 boxLeaveMates · 아니면 「가방으로 바로 들어간다」는 안내
 			local WW = require(lune.sim.weekly).DATA.words
-			local why = if not BoxView.opened() then WW.boxLeaveShut elseif state.fx and state.fx:dropsLeft(state.myId) > 0 then WW.boxLeaveLoot else nil
+			local mates = BoxView.mates(state.myId, state.others and state.others.list)
+			local why = nil
+			if not BoxView.opened() then
+				why = if mates then WW.boxLeaveMates else WW.boxLeaveShut
+			elseif state.fx and state.fx:dropsLeft(state.myId) > 0 then
+				why = if mates and state.fx:dropsLeft(state.myId, "gear") > 0 then WW.boxLeaveMates else WW.boxLeaveLoot
+			end
 			if why and not (state.boxLeaveAsk and os.clock() - state.boxLeaveAsk < 3) then
 				state.boxLeaveAsk = os.clock()
 				Guide.toast(why, "bad")

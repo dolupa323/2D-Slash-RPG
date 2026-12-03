@@ -8644,5 +8644,8 @@ return {
 		["@map 신전 아래 계단"] = "Temple Stairs",
 		["@map 은모래 사막"] = "Silver Desert",
 		["@map 활 집안의 옛 우물"] = "Bow Clan Well",
+		["보상 상자를 열지 않았다 — 나가도 가방에 바로 들어간다 · 한 번 더 누르면 나간다"] = "You haven't opened the reward chest — it still goes straight to your bag · press again to leave",
+		["줍지 않은 보상은 나가면 가방에 바로 들어간다 — 한 번 더 누르면 나간다"] = "Rewards left on the floor go straight to your bag — press again to leave",
+		["줍지 않은 장비는 방에 남은 파티원이 받는다 — 한 번 더 누르면 나간다"] = "Gear left on the floor goes to party members still here — press again to leave",
 	},
 }
