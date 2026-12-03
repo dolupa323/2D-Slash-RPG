@@ -21,6 +21,39 @@ local b = Weekly.boss("blackclaw")
 expect(b ~= nil and b.room == "r8fd" and b.quest == "wq12" and b.door.scene == "r8d4" and b.boxRoom == "wkbox_claw", "검은 발톱: 방 얼음 금고 · 보스 퀘스트 · 문은 얼음 금고 앞 · 보상의 방")
 expect(b ~= nil and not b.dev, "공개된 보스(2026-12-03 S606 사용자 \"8,9지역, 보스도 바로 공개여\" — 그 전: release false · 관리자만)")
 expect(b ~= nil and b.normal.need == 170 and b.hard.need == 175, "노말 Lv.170 · 하드 Lv.175")
+-- 윤슬 조각(2026-12-03 S612 사용자 "175보스는 보상을 윤슬조각을 좀 더주자"): 확률은 다른 보스와 같고 수만 노말 2~6 · 하드 3~7(다른 보스는 1~5 그대로)
+do
+	local function rollOf(bb, mode)
+		for _, g in (bb and bb.pay and bb.pay[mode] and bb.pay[mode].goods) or {} do
+			if g.id == "yunseul" then
+				return g.roll
+			end
+		end
+		return nil
+	end
+	local function avg(roll)
+		local rng, sum = Random.new(1203), 0
+		for _ = 1, 20000 do
+			sum += Weekly.rollCount(roll, rng)
+		end
+		return sum / 20000
+	end
+	for _, row in { { "normal", 2, 6, 3.2 }, { "hard", 3, 7, 4.2 } } do
+		local r = rollOf(b, row[1])
+		local w = 0
+		for _, e in r or {} do
+			w += e[2]
+		end
+		expect(r ~= nil and r[1][1] == row[2] and r[#r][1] == row[3] and w == 100, ("윤슬 조각 %s: %d~%d개(확률의 합 100) — %s"):format(row[1], row[2], row[3], tostring(r and (r[1][1] .. "~" .. r[#r][1]))))
+		if r then
+			local a = avg(r)
+			expect(math.abs(a - row[4]) < 0.1, ("윤슬 조각 %s: 평균 %.1f개(굴려 본 것 %.2f)"):format(row[1], row[4], a))
+		end
+	end
+	local lava = Weekly.boss("lavagiant")
+	local lr = rollOf(lava, "normal")
+	expect(lr ~= nil and lr[1][1] == 1 and lr[#lr][1] == 5, "다른 보스(용암 거인)는 1~5개 그대로")
+end
 local fd = Weekly.boss("firstdragon")
 expect(fd ~= nil and b ~= nil and b.normal.hp == fd.normal.hp and b.hard.hp == fd.hard.hp and b.normal.hit == fd.normal.hit and b.hard.hit == fd.hard.hit, "체력 · 세기 배수 = 잔재와 같다(잔재와 같은 급)")
 local door
