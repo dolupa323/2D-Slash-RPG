@@ -296,12 +296,14 @@ function Room:hurtHero(events, h, mob, mul: number, kill: boolean?, pierce: bool
 	if self.weekly and h.alive then
 		-- (보스 기록 — 이 타에 쓰러지면 무엇이 쓰러뜨렸는지 적는다: 아래 끝에서 본다)
 		local wasAlive = true
+		local hp0 = h.hp
 		self:hurtHeroRaw(events, h, mob, mul, kill, pierce)
 		if wasAlive and not h.alive then
 			Weekly.noteDeath(self, Room.causeOf(mob, pat))
 		end
 		if mob.frost then
 			Frost.chill(self, mob, h, pat, events) -- 그 패턴에 chill이 적혀 있으면 얼어붙음(서리 숨 — 2026-12-03)
+			Frost.brandHit(self, mob, h, h.hp < hp0, events) -- 서리 낙인이 붙은 동안 맞으면 낙인이 길어진다(하드 — 2026-12-04 S619)
 		end
 		return
 	end

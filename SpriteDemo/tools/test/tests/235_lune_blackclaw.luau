@@ -136,8 +136,8 @@ expect(medal ~= nil and medal.slot == "medal" and medal.stage == 170, "서리 �
 
 -- ---- 방 ----
 local FLOOR = scene.spawn.y
-local function open(seed: number, xs)
-	local room = Room.new("r8fd#wn" .. seed, scene, Random.new(seed))
+local function open(seed: number, xs, hard: boolean?)
+	local room = Room.new((if hard then "r8fd#wh" else "r8fd#wn") .. seed, scene, Random.new(seed))
 	local heroes = {}
 	for i, x in xs do
 		local p = Hero.new(seed * 10 + i, "riven")
@@ -320,4 +320,94 @@ do
 	q2.frost = 3
 	Hero.tick(q2, 3.1)
 	eq(q2.frost, 0, "얼어붙음은 시간이 지나면 풀린다")
+end
+
+-- ---- ⑤ 서리 낙인(하드만 — 2026-12-04 S619 — 사용자 "175보스는 힐금지 패턴같은거 엄청 살벌하게 넣어라 계속 무니 끼고 패턴다맞으면서 그냥 보스가 깨지잖아") ----
+do
+	local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
+	local B = G.brand
+	expect(B ~= nil and B.hard == true and B.time > 0 and B.add > 0 and B.max >= B.time and B.drain > 0, "서리 낙인: 하드만 · 시간 · 맞으면 길어짐 · 최대 · 빼앗는 몫")
+	local roomN, heroesN, mN = open(6, { 400, 500 })
+	run(roomN, heroesN, 0.1, nil, nil, mN) -- (하드인지는 기믹의 첫 걸음에서 본다)
+	expect(mN ~= nil and mN.frost.brandT == nil, "노말(Lv.170)에는 서리 낙인이 없다")
+	local room, heroes, m = open(7, { 300, 600 }, true)
+	local a, c
+	for _, h in heroes do
+		if h.x == 300 then a = h else c = h end
+	end
+	m.frost.coldT, m.frost.prisonT = 999, 999
+	local keep = { [a.id] = 300, [c.id] = 600 }
+	run(room, heroes, 0.1, nil, keep, m)
+	expect(m ~= nil and m.frost.brandT ~= nil and m.frost.brandT <= B.first and m.frost.brandT > B.first - 1, ("하드: 싸움 %d초 뒤 첫 낙인"):format(B.first))
+	m.frost.brandT = 0.05
+	local ev = {}
+	run(room, heroes, 0.2, ev, keep, m)
+	local tell = find(ev, "brandTell")
+	expect(tell ~= nil and tell.t == B.tell, "발톱이 울부짖는다(예고)")
+	expect(next(m.frost.branded) == nil and Hero.canHeal(a), "예고 동안은 아직 낙인이 없다")
+	ev = {}
+	run(room, heroes, B.tell + 0.1, ev, keep, m)
+	local br = find(ev, "brand")
+	expect(br ~= nil and #br.heroes == 2 and br.t == B.time, "살아 있는 사람마다 낙인(둘)")
+	expect(not Hero.canHeal(a) and not Hero.canHeal(c), "낙인 = 회복을 받지 못한다(Hero.canHeal)")
+	-- 물약도 막힌다(까닭 = 서리 낙인)
+	Bag.give(a, "potion3", 3)
+	a.hp = math.floor(a.maxHp / 2)
+	a.potionWait = 0
+	local got, why = Hero.drink(a, "potion3")
+	expect(got == nil and why == G.words.brandWhy, "물약도 막힌다 — " .. tostring(why))
+	-- 용사의 의지로 지워도 방이 다시 건다
+	Buffs.cleanse(a)
+	run(room, heroes, 0.1, nil, keep, m)
+	expect(not Hero.canHeal(a), "용사의 의지로도 풀리지 않는다(방이 다시 건다)")
+	-- 얼음이 체온을 빼앗는다: beat초마다 최대 체력의 drain몫 · 쓰러뜨리지 않는다
+	a.hp = a.maxHp
+	m.frost.beatT = 0.05
+	ev = {}
+	run(room, heroes, 0.1, ev, keep, m)
+	local took = 0
+	for _, e in ev do
+		if e.type == "hurt" and e.hero == a.id then
+			took += e.dmg
+		end
+	end
+	expect(math.abs(took - math.floor(a.maxHp * B.drain + 0.5)) <= 1, ("beat마다 최대 체력의 %d%% — %d / %d"):format(B.drain * 100, took, a.maxHp))
+	a.hp = 2
+	m.frost.beatT = 0.05
+	-- (run은 체력을 1 아래로 두지 않으니 직접 걸음을 돌린다)
+	for _ = 1, 3 do
+		room:step(heroes, DT)
+	end
+	expect(a.alive and a.hp == 1, "빼앗아도 쓰러뜨리지는 않는다(1이 남는다)")
+	-- 맞으면 길어진다(최대 max)
+	local left = m.frost.branded[a.id]
+	ev = {}
+	Frost.brandHit(room, m, a, false, ev)
+	expect(m.frost.branded[a.id] == left and find(ev, "brandAdd") == nil, "맞지 않았으면(피했다) 그대로")
+	Frost.brandHit(room, m, a, true, ev)
+	local add = find(ev, "brandAdd", a.id)
+	expect(add ~= nil and math.abs(m.frost.branded[a.id] - math.min(B.max, left + B.add)) < 1e-6, ("맞으면 +%d초"):format(B.add))
+	for _ = 1, 20 do
+		Frost.brandHit(room, m, a, true, ev)
+	end
+	expect(math.abs(m.frost.branded[a.id] - B.max) < 1e-6, ("길어져도 최대 %d초"):format(B.max))
+	-- 보스의 패턴이 정말 맞으면(Room:hurtHero) 길어진다
+	c.hp, c.hurtT, c.inv = c.maxHp, 0, 0
+	local before = m.frost.branded[c.id]
+	ev = {}
+	room:hurtHero(ev, c, m, 1, false, false, "swipe")
+	expect(c.hp < c.maxHp and m.frost.branded[c.id] > before, "패턴에 맞은 사람의 낙인이 길어진다(Room:hurtHero)")
+	-- 끝나면 풀린다 · 다음 낙인까지 every초
+	m.frost.branded[a.id], m.frost.branded[c.id] = 0.05, 0.05
+	ev = {}
+	run(room, heroes, 0.2, ev, keep, m)
+	expect(find(ev, "brandOff", a.id) ~= nil and find(ev, "brandOff", c.id) ~= nil and Hero.canHeal(a) and Hero.canHeal(c), "낙인이 끝나면 다시 회복을 받는다")
+	expect(m.frost.brandT ~= nil and math.abs(m.frost.brandT - B.every) < 0.5, ("다음 낙인까지 %d초"):format(B.every))
+	-- 싸움이 끝나면 바로 거둔다
+	m.frost.brandT = 0.05
+	run(room, heroes, B.tell + 0.3, nil, keep, m)
+	expect(not Hero.canHeal(a), "다시 낙인")
+	ev = {}
+	Frost.stop(room, m, ev)
+	expect(Hero.canHeal(a) and Hero.canHeal(c) and next(m.frost.branded) == nil and find(ev, "brandOff") ~= nil, "싸움이 끝나면 낙인을 거둔다")
 end

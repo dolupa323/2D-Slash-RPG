@@ -8751,5 +8751,12 @@ return {
 		["「{name}」 — {from}님이 보낸 선물 · 이미 있거나 이벤트가 끝나 {n} 루나로 받았다"] = "'{1}' - a gift from {2} · you already had it or the event ended, so you got {3} Luna",
 		["퀘스트를 받는다"] = "Get the quest",
 		["새 보스 퀘스트"] = "New boss quest",
+		["발톱이 울부짖는다 — 서리 낙인이 온다!"] = "The Claw howls - the Frost Brand is coming!",
+		["서리 낙인 — 모두 회복을 받지 못한다"] = "Frost Brand - no one can be healed",
+		["서리 낙인! 회복 불가 — 맞으면 길어진다"] = "Frost Brand! No healing - getting hit makes it longer",
+		["낙인이 길어졌다 +{n}초"] = "The brand grew longer +{1}s",
+		["서리 낙인이 풀렸다"] = "The Frost Brand faded",
+		["서리 낙인 — 회복을 받지 못한다"] = "Frost Brand - you cannot be healed",
+		["서리 낙인 {t}초 — 회복 불가 · 맞으면 +4초"] = "Frost Brand {1}s - no healing · a hit adds +4s",
 	},
 }

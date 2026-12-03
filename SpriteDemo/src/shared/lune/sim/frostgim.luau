@@ -30,13 +30,137 @@ function Frost.is(mob): boolean
 	return g ~= nil and g.mod == "frost"
 end
 
+-- 서리 낙인(brand — 하드만 · 2026-12-04 S619 — 사용자 "175보스는 힐금지 패턴같은거 엄청 살벌하게 넣어라 계속 무니 끼고 패턴다맞으면서 그냥 보스가 깨지잖아"):
+--  first초 뒤 · 그 뒤 낙인이 모두 끝나고 every초마다 발톱이 울부짖고(tell초 — 패턴은 그대로 돈다) 살아 있는 사람마다 「서리 낙인」이 time초 붙는다.
+--  낙인이 붙은 동안: 아무 회복도 받지 못한다(h.healBan — 물약 · 치유 기술 · 무니의 회복 · 지속 회복 · 흡혈이 모두 Hero.canHeal을 본다) ·
+--   beat초마다 최대 체력의 drain몫을 얼음이 빼앗는다(쓰러뜨리지는 않는다 — 1이 남는다 · 맞은 것이 아니라 무적 틈을 주지 않는다) ·
+--   보스의 패턴에 맞을 때마다 낙인이 add초 길어진다(최대 max초 — 「맞으면서 버티기」를 막는다). 용사의 의지로도 막지 못한다 [제가 정한 것 — 잔재의 검은 핏줄은 막힌다]
+--  화면에 보내는 것: brandTell(예고 · 초) · brand(붙은 사람들 · 초) · brandAdd(길어짐 · 남은 초) · brandOff(풀림) — 숫자는 모두 제가 정한 것(밸런스는 사용자 몫)
+local function brandOn(room, g): boolean
+	if g.brand == nil then
+		return false
+	elseif g.brand.hard ~= true then
+		return true
+	end
+	-- 하드인가: 주간의 셈(room.weekly.mode) · 없으면 방 이름(<방>#wh번호 · 연습 #wph번호 — sim/weekly.luau Weekly.ofKey와 같은 꼴)
+	if room.weekly ~= nil and room.weekly.mode ~= nil then
+		return room.weekly.mode == "hard"
+	end
+	return typeof(room.key) == "string" and string.match(room.key, "#wp?h%d+$") ~= nil
+end
+
 function Frost.init(room, boss)
 	room.frostBoss = true
 	local g = G(boss)
 	boss.frost = {
 		coldT = g.cold.every, cold = {}, warm = {}, lit = 1, swapT = g.cold.swap, told = false,
 		prisonT = g.prison.first, prison = nil, chilled = {},
+		brandT = nil, brandWait = g.brand ~= nil, brandTell = nil, branded = {}, beatT = 0, -- (brandWait: 하드인지는 첫 걸음에서 본다 — 기믹을 세울 때는 아직 room.weekly가 없다: Room.new가 Weekly.start를 나중에 부른다)
 	}
+end
+
+-- 서리 낙인을 거둔다(그 사람)
+local function unbrand(f, id, h, events, mob)
+	f.branded[id] = nil
+	if h then
+		h.healBan, h.healBanWhy = 0, nil
+	end
+	table.insert(events, { type = "gim", k = "brandOff", mob = mob.id, hero = id })
+end
+
+-- 얼음이 체온을 빼앗는다: 쓰러뜨리지 않는다(1이 남는다) · 무적 틈을 주지 않는다 · 각성기의 무적 · 시험용 무적 · 연출 중에는 빼앗지 않는다(잔재의 맥박과 같다)
+local function chillDrain(h, amount: number): number
+	if not h.alive or h.god or h.inCine or h.inCheck or (h.awakeT or 0) > 0 then
+		return 0
+	end
+	local dmg = math.min(math.max(1, math.floor(amount + 0.5)), h.hp - 1)
+	if dmg <= 0 then
+		return 0
+	end
+	h.hp -= dmg
+	return dmg
+end
+
+-- 서리 낙인의 걸음(Frost.boss가 부른다)
+local function brandTick(room, mob, heroes, dt: number, events)
+	local g, f = G(mob), mob.frost
+	local B = g.brand
+	if f.brandWait then
+		f.brandWait = nil
+		if brandOn(room, g) then
+			f.brandT = B.first
+		end
+	end
+	if not f.brandT then
+		return
+	end
+	if f.brandTell then
+		f.brandTell -= dt
+		if f.brandTell <= 0 then
+			f.brandTell = nil
+			local list = {}
+			for id, h in heroes do
+				if alive(h) then
+					f.branded[id] = B.time
+					h.healBan = math.max(h.healBan or 0, B.time)
+					h.healBanWhy = g.words.brandWhy
+					table.insert(list, id)
+				end
+			end
+			f.beatT = B.beat
+			table.insert(events, { type = "gim", k = "brand", mob = mob.id, heroes = list, t = B.time })
+		end
+	elseif next(f.branded) == nil then
+		f.brandT -= dt
+		if f.brandT <= 0 then
+			f.brandT = B.every
+			f.brandTell = B.tell
+			table.insert(events, { type = "gim", k = "brandTell", mob = mob.id, t = B.tell })
+		end
+	end
+	if next(f.branded) == nil then
+		return
+	end
+	f.beatT -= dt
+	local beat = f.beatT <= 0
+	if beat then
+		f.beatT += B.beat
+	end
+	for id, left in f.branded do
+		local h = heroes[id]
+		if not (h and alive(h)) then
+			unbrand(f, id, h, events, mob)
+		else
+			left -= dt
+			if left <= 0 then
+				unbrand(f, id, h, events, mob)
+			else
+				f.branded[id] = left
+				h.healBan = math.max(h.healBan or 0, left) -- (방이 걸음마다 다시 건다 — 달의 축복으로 빨리 줄어도 낙인이 남은 동안은 막힌다)
+				h.healBanWhy = g.words.brandWhy
+				if beat then
+					local d = chillDrain(h, h.maxHp * B.drain)
+					if d > 0 then
+						table.insert(events, { type = "hurt", hero = h.id, dmg = d, hp = h.hp, from = mob.x, dead = false, soft = true })
+					end
+				end
+			end
+		end
+	end
+end
+
+-- 낙인이 붙은 사람이 패턴에 맞았다(Room:hurtHero가 부른다 — landed = 정말 맞았다): 낙인이 add초 길어진다(최대 max초)
+function Frost.brandHit(room, mob, h, landed: boolean, events)
+	local f = mob.frost
+	local left = f and f.branded[h.id]
+	if not (left and landed and h.alive) then
+		return
+	end
+	local B = G(mob).brand
+	local t = math.min(B.max, left + B.add)
+	f.branded[h.id] = t
+	h.healBan = math.max(h.healBan or 0, t)
+	table.insert(events, { type = "gim", k = "brandAdd", mob = mob.id, hero = h.id, t = t, add = t - left })
 end
 
 -- 켜진 화톳불의 x(방의 왼쪽 끝 · 오른쪽 끝 — 설계의 fires)
@@ -180,6 +304,8 @@ function Frost.boss(room, mob, heroes, dt: number, events): boolean
 			table.insert(events, { type = "gim", k = "thaw", mob = mob.id, hero = id })
 		end
 	end
+	-- ⑥ 서리 낙인(하드만 — 2026-12-04 S619)
+	brandTick(room, mob, heroes, dt, events)
 	return false
 end
 
@@ -216,6 +342,10 @@ function Frost.stop(room, mob, events)
 		f.chilled[id] = nil
 		table.insert(events, { type = "gim", k = "thaw", mob = mob.id, hero = id })
 	end
+	for id in f.branded do
+		unbrand(f, id, room.heroes and room.heroes[id] or nil, events, mob) -- (서리 낙인 — 회복 금지를 바로 푼다 · 2026-12-04 S619)
+	end
+	f.brandTell = nil
 end
 
 return Frost

@@ -4,6 +4,8 @@
 --  · warm · freeze: 녹음(주황 불티) · 얼어붙어 맞음(얼음 조각)
 --  · prison: 갇힌 사람을 얼음 덩이로 덮는다 · 위에 녹는 몫의 띠와 남은 초 · 내가 갇혔으면 ctx.iced(남은 초 · 자리)로 몸을 묶고 기술을 막는다 · rescue · free · shatter
 --  · chill · thaw: 내가 얼어붙었으면 ctx.chill(남은 초)로 걸음을 늦춘다(풀리면 0) · 몸 둘레에 서리 점
+--  · brandTell · brand · brandAdd · brandOff(서리 낙인 — 하드 · 2026-12-04 S619): 예고의 큰 말 · 낙인이 붙은 사람마다 머리 위에 검푸른 낙인(깜빡인다) ·
+--    바 아래 줄 「서리 낙인 n초 — 회복 불가 · 맞으면 +4초」(내 것) · 맞아서 길어지면 「+n초」
 --  말(words)은 설계의 gimmick.words(영문은 lang) — {n} · {max} = 추위 칸 · {t} = 남은 초 · {side} = 켜진 쪽
 local floor, max, min = math.floor, math.max, math.min
 
@@ -30,7 +32,7 @@ end
 -- ctx = { words · fires = { 왼 x, 오른 x } · float(글, x, y) · me = 내 번호 · people() → { { id, x, y, me } … } ·
 --         iced(초, x, y) — 내가 갇혔다(0 = 풀림) · chill(초) — 내가 얼어붙었다(0 = 풀림) }
 function FrostView.new(bv, ctx)
-	local fv = { bv = bv, ctx = ctx, lit = 1, litX = nil, r = 40, floorY = nil, cold = {}, max = 5, prison = nil, chillTill = 0, noted = false }
+	local fv = { bv = bv, ctx = ctx, lit = 1, litX = nil, r = 40, floorY = nil, cold = {}, max = 5, prison = nil, chillTill = 0, noted = false, brand = {} }
 	bv.fx.add(1e9, function(c)
 		local W = fv.ctx.words or {}
 		local now = os.clock()
@@ -141,6 +143,33 @@ function FrostView.new(bv, ctx)
 				end
 			else
 				fv.prison = nil
+			end
+		end
+		-- 서리 낙인(하드 — 2026-12-04 S619): 붙은 사람마다 머리 위(추위 칸 위)에 검푸른 마름모 낙인 · 내 것이면 바 아래 줄에 남은 초
+		for _, p in people do
+			local till = fv.brand[tostring(p.id)]
+			if p.me then
+				till = fv.brand[tostring(fv.ctx.me)] or till
+			end
+			if till and till > now then
+				local bx, by = floor(p.x), floor(p.y) - 54
+				local blink = (now * 3) % 1 < 0.7
+				c:alpha(1)
+				c:style(ICE.k)
+				c:rect(bx - 1, by - 4, 3, 1)
+				c:rect(bx - 2, by - 3, 5, 1)
+				c:rect(bx - 3, by - 2, 7, 3)
+				c:rect(bx - 2, by + 1, 5, 1)
+				c:rect(bx - 1, by + 2, 3, 1)
+				c:style(if blink then ICE.n else ICE.d)
+				c:rect(bx, by - 3, 1, 1)
+				c:rect(bx - 1, by - 2, 3, 3)
+				c:rect(bx, by + 1, 1, 1)
+				c:style(ICE.w)
+				c:rect(bx, by - 1, 1, 1)
+				if p.me and W.brandNote then
+					text = string.gsub(W.brandNote, "{t}", tostring(math.ceil(till - now)))
+				end
 			end
 		end
 		-- 얼어붙음(나): 몸 둘레의 서리 점
@@ -254,6 +283,35 @@ function FrostView.event(fv, e)
 			if fv.ctx.chill then
 				fv.ctx.chill(0)
 			end
+		end
+	elseif k == "brandTell" then
+		-- 서리 낙인의 예고(하드 — 2026-12-04 S619): 발톱이 울부짖는다
+		say(fv, "brandTell", x, y - hOf(m) - 30)
+		if bv.sound then
+			bv:sound("boss_slam")
+		end
+	elseif k == "brand" then
+		local till = os.clock() + (e.t or 12)
+		local mine = false
+		for _, id in e.heroes or {} do
+			fv.brand[tostring(id)] = till
+			mine = mine or isMe(fv, id)
+		end
+		for _, p in (if fv.ctx.people then fv.ctx.people() else {}) do
+			if fv.brand[tostring(p.id)] or (p.me and mine) then
+				bv.fx.shards(p.x, p.y - 30, 8, ICE, { kind = "dot", up = 60, speed = 50 })
+			end
+		end
+		say(fv, if mine then "brandMe" else "brand", x, y - hOf(m) - 30)
+	elseif k == "brandAdd" then
+		fv.brand[tostring(e.hero)] = os.clock() + (e.t or 0)
+		if isMe(fv, e.hero) then
+			say(fv, "brandAdd", x, y - hOf(m) - 30, { n = tostring(math.floor((e.add or 0) + 0.5)) })
+		end
+	elseif k == "brandOff" then
+		fv.brand[tostring(e.hero)] = nil
+		if isMe(fv, e.hero) then
+			say(fv, "brandOff", x, y - hOf(m) - 30)
 		end
 	end
 end
