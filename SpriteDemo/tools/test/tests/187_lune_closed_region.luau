@@ -29,7 +29,8 @@ end
 expect(closed.r6 == nil, "6지역 백석 도성은 열렸다(2026-11-27)")
 expect(closed.r7 == nil, "7지역 태엽 고원은 열렸다(2026-12-01 밤 S573 사용자 \"시계태엽맵도 공개될거야\")")
 expect(closed.r8 == true, "8지역 얼음 산맥은 닫힌 지역(2026-12-03 — 짓는 동안 · 사용자가 확인하고 연다)")
-eq(closedN, 1, "지금 닫힌 지역은 얼음 산맥 하나")
+expect(closed.r9 == true, "9지역 은모래 사막은 닫힌 지역(2026-12-03 — 짓는 동안 · 사용자가 확인하고 연다)")
+eq(closedN, 2, "지금 닫힌 지역은 얼음 산맥 · 은모래 사막 둘")
 -- 아래는 닫힌 지역이 있을 때만 본다(다음 지역을 닫힌 채 더하면 world.js CLOSED_REGIONS → 지도 자료의 closed — 그때 아래의 「태엽 고원」 수를 그 지역의 것으로 바꾼다)
 if closedN > 0 then
 
@@ -42,9 +43,9 @@ for key, sc in SCENES.scenes do
 		openN += 1
 	end
 end
-expect(shutN >= 18, "닫힌 지역의 맵이 열여덟 넘게 있다(얼음 산맥 18장): " .. shutN)
-for _, key in { "r8t", "r8a1", "r8a2", "r8a3", "r8av", "r8b1", "r8b2", "r8b3", "r8bv", "r8bl", "r8c0", "r8c1", "r8c2", "r8ck", "r8d1", "r8d2", "r8d3", "r8d4" } do
-	expect(shut[key] == true, "얼음 산맥의 맵은 닫힌 지역의 것: " .. key)
+expect(shutN >= 36, "닫힌 지역의 맵이 서른여섯 넘게 있다(얼음 산맥 18장 + 은모래 사막 18장): " .. shutN)
+for _, key in { "r8t", "r8a1", "r8a2", "r8a3", "r8av", "r8b1", "r8b2", "r8b3", "r8bv", "r8bl", "r8c0", "r8c1", "r8c2", "r8ck", "r8d1", "r8d2", "r8d3", "r8d4", "r9t", "r9a1", "r9a2", "r9a3", "r9av", "r9b1", "r9b2", "r9b3", "r9bv", "r9bl", "r9c0", "r9c1", "r9c2", "r9ck", "r9d1", "r9d2", "r9d3", "r9d4" } do
+	expect(shut[key] == true, "얼음 산맥 · 은모래 사막의 맵은 닫힌 지역의 것: " .. key)
 end
 for _, key in { "r7t", "r7a1", "r7av", "r7bv", "r7d4" } do
 	expect(SCENES.scenes[key] ~= nil and not shut[key], "태엽 고원의 맵은 열렸다(2026-12-01 밤): " .. key)
@@ -80,7 +81,7 @@ for kind in mobShut do
 		onlyN += 1
 	end
 end
-expect(onlyN >= 11, "닫힌 지역에만 사는 몬스터가 열하나 넘게(얼음 산맥 11종): " .. onlyN)
+expect(onlyN >= 22, "닫힌 지역에만 사는 몬스터가 스물둘 넘게(얼음 산맥 11종 + 은모래 사막 11종): " .. onlyN)
 for _, kind in { "amphorimp", "bannercrow", "mosslion", "hollowbearer", "laurelsnake", "thornrose", "cisternnewt", "pipegolem", "bronzeowl", "caryatid" } do
 	expect(mobOpen[kind] == true and not onlyShut[kind], "백석 도성의 몬스터는 열린 맵에 산다(2026-11-27): " .. kind)
 end
@@ -176,7 +177,7 @@ do
 			expect(not (def.giver and npcShut[def.giver] and not npcOpen[def.giver]), "열린 퀘스트를 닫힌 지역의 주민이 주지 않는다: " .. def.id)
 		end
 	end
-	expect(n >= 16 and sides >= 6, ("닫힌 지역의 퀘스트를 다 봤다(얼음 산맥 메인 10 + 부탁 6): %d · 부탁 %d"):format(n, sides))
+	expect(n >= 32 and sides >= 12, ("닫힌 지역의 퀘스트를 다 봤다(얼음 산맥 · 은모래 사막 메인 10 + 부탁 6씩): %d · 부탁 %d"):format(n, sides))
 	local list = Q.listOpen(book, 200)
 	for _, id in list do
 		local def = Q.def(id)
@@ -276,7 +277,7 @@ do
 			end
 		end
 	end
-	for _, q in { "눈마루", "얼음 굴", "얼음 낚시터", "눈보라", "설인", "도끼 집안", "감독관", "얼음 금고", "Snowcrest", "Ice Cave", "Yeti" } do -- (얼음 산맥 — 2026-12-03 · 그 전: 태엽 고원의 이름들)
+	for _, q in { "눈마루", "얼음 굴", "얼음 낚시터", "눈보라", "설인", "도끼 집안", "감독관", "얼음 금고", "Snowcrest", "Ice Cave", "Yeti", "모래샘", "은모래", "바람 우물", "발굴단", "봉인석", "Sandspring", "Silver Sand", "Antlion" } do -- (얼음 산맥 — 2026-12-03 · 그 전: 태엽 고원의 이름들)
 		ask(q)
 	end
 	expect(asked >= 40, "닫힌 지역의 이름들을 다 찾아 봤다: " .. asked)
