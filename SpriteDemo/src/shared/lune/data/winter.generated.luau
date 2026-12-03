@@ -651,7 +651,7 @@ return {
 							id = "dg1",
 							k = "dungeon",
 							id2 = "dg1",
-							name = "던전 「수정 거울숲」 끝내기",
+							name = "「수정 거울숲」 또는 더 높은 던전 끝내기",
 							give = {
 								{ k = "coin", n = 100 },
 							},
@@ -660,7 +660,7 @@ return {
 							id = "dg2",
 							k = "dungeon",
 							id2 = "dg2",
-							name = "던전 「검은 거울숲」 끝내기",
+							name = "「검은 거울숲」 또는 더 높은 던전 끝내기",
 							give = {
 								{ k = "coin", n = 120 },
 							},

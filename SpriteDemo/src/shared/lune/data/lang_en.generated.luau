@@ -7998,5 +7998,7 @@ return {
 		["등롱 불꽃"] = "Lantern Flame",
 		["산타가 {place}의 트리 곁에 내려왔다! 눈을 주워 던져 맞히면 선물을 준다"] = "Santa has landed by the tree in {1}! Scoop up snow and hit him for gifts",
 		["산타가 내려왔다! 눈을 주워 던져 맞히세요"] = "Santa has landed! Scoop up snow and throw it at him",
+		["「수정 거울숲」 또는 더 높은 던전 끝내기"] = "Clear Crystal Mirrorwood or higher",
+		["「검은 거울숲」 또는 더 높은 던전 끝내기"] = "Clear Black Mirrorwood or higher",
 	},
 }
