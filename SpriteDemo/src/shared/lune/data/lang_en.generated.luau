@@ -8373,5 +8373,7 @@ return {
 		["금고 둘레의 깊은 사냥터의 몬스터"] = "Monsters of the deep hunting grounds around the vault",
 		["금고 둘레의 깊은 사냥터의 몬스터에게서 나온다"] = "Drops from monsters of the deep hunting grounds around the vault",
 		["옛 화로에 발톱 조각과 흑빙 결정을 녹여 벼린 주화. 화심 장비와 바꾼다."] = "A coin forged at the old hearth from Claw Shards and Black Ice Crystals. Trade it for Fireheart gear.",
+		["보상 상자를 열지 않았다 — 나가면 못 받는다 · 한 번 더 누르면 나간다"] = "You haven't opened the reward chest — leave and you lose it · press again to leave",
+		["줍지 않은 보상이 있다 — 한 번 더 누르면 나간다"] = "Rewards are still on the floor — press again to leave",
 	},
 }

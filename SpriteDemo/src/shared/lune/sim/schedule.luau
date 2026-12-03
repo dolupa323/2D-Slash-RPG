@@ -105,7 +105,9 @@ function Schedule.view(h, acct, now: number)
 		else
 			text, locked = Format.fill(W.today, { a = 0, b = 1 }), false
 		end
-		table.insert(daily, { id = "dungeon:" .. t.id, name = t.name, text = text, done = finished, locked = locked })
+		-- 문 퀘스트(dq)를 받아 두었으면 「닫힘」이어도 그 문 앞으로 간다(2026-12-03 사용자 "던전들 스케줄러이동되야하고" — 그 퀘스트는 문 앞에서 끝낸다 · 받은 사람만: 그 지역에 이미 닿았다)
+		local took = q ~= nil and not q.done and h.level >= t.lv and h.level <= t.lvMax
+		table.insert(daily, { id = "dungeon:" .. t.id, name = t.name, text = text, done = finished, locked = locked, doorQuest = took })
 	end
 	-- 주간 보스마다: 이번 주 격파(노말 · 하드 가운데 하나 — 한국 시간 목요일 0시에 다시)
 	for _, b in Weekly.DATA.bosses do
@@ -126,12 +128,12 @@ function Schedule.view(h, acct, now: number)
 		else
 			text, locked = Format.fill(W.week, { a = 0, b = 1 }), false
 		end
-		table.insert(weekly, { id = "boss:" .. b.id, name = b.name, text = text, done = mode ~= nil, locked = locked })
+		table.insert(weekly, { id = "boss:" .. b.id, name = b.name, text = text, done = mode ~= nil, locked = locked, doorQuest = q ~= nil and not q.done and h.level >= need }) -- (보스 퀘스트를 받아 두었으면 그 문 앞으로 — 던전과 같다)
 	end
 	-- 바로가기(2026-11-27): 갈 곳이 있고 잠기지 않은 줄만 「→」가 눌린다(끝낸 줄도 — 메이플처럼 이미 잡은 보스의 문 앞으로도)
 	for _, list in { daily, weekly } do
 		for _, r in list do
-			r.go = not r.locked and Schedule.target(r.id) ~= nil
+			r.go = (not r.locked or r.doorQuest == true) and Schedule.target(r.id) ~= nil
 		end
 	end
 	local week = Weekly.view(h.rift, now)

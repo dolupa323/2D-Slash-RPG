@@ -15,7 +15,15 @@ end
 -- ① 배율
 do
 	local s, us = Stage.scalesFor(1920, 1080, false)
-	expect(s == 5 and us == 2, "PC 1080p: 5배 · 화면 틀 2배(전과 같다)")
+	expect(s == 5 and near(G.VIEW_W * s / us, UI.grid.max.w), ("PC 1080p: 5배 · 화면 틀 = 가장 큰 격자 %d점(2026-12-03 「Pc기준 ui너무크다」 — 전: 2배 · 960점) — %.3f배"):format(UI.grid.max.w, us))
+	s, us = Stage.scalesFor(1600, 900, false)
+	expect(s == 4 and near(G.VIEW_W * s / us, UI.grid.max.w), "PC 900p: 화면 틀 = 가장 큰 격자(전: 768점)")
+	s, us = Stage.scalesFor(2560, 1440, false)
+	expect(s == 6 and us == 2, "PC 1440p: 2배 · 1152점(전과 같다)")
+	s, us = Stage.scalesFor(1366, 768, false)
+	expect(s == 3 and us == 1, "PC 768p 노트북: 1배(전과 같다 — 1보다 작게는 하지 않는다)")
+	s, us = Stage.scalesFor(1920, 1080, true)
+	expect(s == 5 and us == 2, "터치 PC 1080p: 손가락 단추가 작아지지 않게 화면 틀 2배(전과 같다)")
 	s = Stage.scalesFor(1920, 1080, true)
 	expect(s == 5, "터치 PC 1080p: 정수 배율이 꽉 차므로 그대로 5배")
 	local ps, pus = Stage.scalesFor(844, 390, true)

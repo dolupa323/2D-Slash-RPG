@@ -60,12 +60,13 @@ function BoxView.set(view: any, now: number)
 		if fx then
 			local mint, pink = Cast.tone("mint"), Cast.tone("pink")
 			local x, y = view.x, view.y
-			fx.beam(x, y - 20, 34, 90, mint, { life = 1.1, delay = 0.35 })
-			fx.ring(x, y - 2, 6, 70, mint, { squash = 0.3, life = 0.8, delay = 0.35 })
-			fx.ring(x, y - 2, 4, 46, pink, { squash = 0.3, life = 0.6, delay = 0.45 })
-			fx.shards(x, y - 34, 18, mint, { speed = 80, up = 120, kind = "mix", life = 0.9, delay = 0.38 })
-			fx.shards(x, y - 34, 10, pink, { speed = 70, up = 110, kind = "dot", life = 0.8, delay = 0.42 })
-			fx.rise(x, y - 6, 14, mint, { w = 40, speed = 40, life = 1.4, delay = 0.4 })
+			-- 상자 v3(닫힘 28x24점 · 다 열림 30x35점 — 보물의 위 = 바닥에서 약 13 ~ 22점): 빛 · 파편은 보물 자리에서
+			fx.beam(x, y - 12, 20, 70, mint, { life = 1.1, delay = 0.35 })
+			fx.ring(x, y - 2, 4, 48, mint, { squash = 0.3, life = 0.8, delay = 0.35 })
+			fx.ring(x, y - 2, 3, 32, pink, { squash = 0.3, life = 0.6, delay = 0.45 })
+			fx.shards(x, y - 18, 16, mint, { speed = 70, up = 110, kind = "mix", life = 0.9, delay = 0.38 })
+			fx.shards(x, y - 18, 8, pink, { speed = 60, up = 100, kind = "dot", life = 0.8, delay = 0.42 })
+			fx.rise(x, y - 6, 12, mint, { w = 26, speed = 36, life = 1.4, delay = 0.4 })
 		end
 	end
 end
@@ -115,7 +116,7 @@ function BoxView.update(now: number, dt: number, body: any)
 		cur.sparkT -= dt
 		if cur.sparkT <= 0 then
 			cur.sparkT = 1.2
-			cur.cast.fx.pop(v.x - 2 + math.random(-6, 6), v.y - 22 + math.random(-4, 4), Cast.tone("pink"), { r = 3, life = 0.3 })
+			cur.cast.fx.pop(v.x + math.random(-3, 3), v.y - 8 + math.random(-2, 2), Cast.tone("pink"), { r = 2, life = 0.3 })
 		end
 	end
 	-- 머리 위의 줄: 닫힘 = 「↑ 보상 상자」(곁이면 밝게) · 열림 = 남은 초(서버가 보낸 남은 초에서 센다)

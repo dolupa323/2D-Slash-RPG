@@ -1499,6 +1499,18 @@ local function step()
 			Guide.toast("꿈의 미션을 모두 마치면 문이 열린다", "bad")
 			return
 		end
+		if portal and BoxView.active() then
+			-- 보상의 방(2026-12-03 사용자 "보스전 보상 안 받고 나가면 경고 띄워"): 상자를 열지 않았거나 내 보상이 바닥에 남았으면 첫 ↑는 경고만 —
+			--  같은 문에서 3초 안에 한 번 더 누르면 나간다(폰에서도 같은 단추 하나로 · 창을 따로 띄우지 않는다: 제가 정한 것)
+			local WW = require(lune.sim.weekly).DATA.words
+			local why = if not BoxView.opened() then WW.boxLeaveShut elseif state.fx and state.fx:dropsLeft(state.myId) > 0 then WW.boxLeaveLoot else nil
+			if why and not (state.boxLeaveAsk and os.clock() - state.boxLeaveAsk < 3) then
+				state.boxLeaveAsk = os.clock()
+				Guide.toast(why, "bad")
+				return
+			end
+			state.boxLeaveAsk = nil
+		end
 		if portal then
 			-- 서버에 묻는 것과 막을 치는 것을 같이 시작한다(막이 다 덮일 즈음 대답이 와 있다). 서버가 받아 주지 않으면 그 자리에서 막만 다시 걷힌다
 			state.reportMove(body, true) -- (지금 자리를 먼저 — 걷다가 누르면 서버가 옛 자리로 셈해 막만 쳤다 걷혔다: 2026-12-03 점검)

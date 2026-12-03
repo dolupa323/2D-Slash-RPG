@@ -44,6 +44,12 @@ function Stage.scalesFor(w: number, h: number, touch: boolean?): (number, number
 		if touch and s < fitScale * 0.94 then
 			return fitScale, fitScale * G.VIEW_W / UI.grid.w
 		end
+		if not touch then
+			-- PC(2026-12-03 사용자 "Pc기준 ui너무크다"): 화면 틀을 가장 큰 격자(UI.grid.max — 1152 x 648)에 맞춘다 — 1080p = 1.67배(전: 2배 · 960 x 540 — UI가 83%로) ·
+			--  900p = 1.33배(전: 2배 · 768 x 432) · 1440p = 2배(전과 같다) · 4K = 3.33배(전: 4배). 768p 노트북 = 1배(전과 같다 — 1보다 작게는 하지 않는다).
+			--  정수가 아닌 배율이라 글자 점이 1 ~ 2화소로 조금 고르지 않을 수 있다(태블릿 · 폰은 전부터 그렇게 그린다). 터치 PC는 손가락 단추가 작아지지 않게 전과 같다(아래) — 제가 정한 것
+			return s, math.max(1, s * G.VIEW_W / UI.grid.max.w)
+		end
 		return s, Stage.uiScaleFor(s)
 	end
 	local s = math.max(0.5, fitScale)

@@ -92,6 +92,27 @@ at("town")
 local got = handlers.ScheduleGo(p, "boss:" .. boss.id)
 expect(got and not got.ok and got.msg == SW.goLock, "보스 퀘스트를 끝내기 전(잠긴 줄)에는 못 간다")
 eq(SCENES.base(s.scene), "town", "(그대로 마을)")
+-- 보스 퀘스트를 받아 두었다(아직 끝내지 않음) → 그 문 앞으로 간다(퀘스트는 문 앞에서 끝낸다 — 2026-12-03 사용자 "던전들 스케줄러이동되야하고")
+h.quests[boss.quest] = { done = false, c = {} }
+got = handlers.ScheduleGo(p, "boss:" .. boss.id)
+expect(got and got.ok and SCENES.base(s.scene) == boss.door.scene, "보스 퀘스트를 받아 두었으면 「닫힘」이어도 그 문 앞으로 " .. tostring(got and got.msg))
+at("town")
+-- 던전도 같다: 문 퀘스트를 받았으면 그 문 앞 · 받지 않았으면 잠김
+do
+	local CITYD = req("ReplicatedStorage/shared/lune/data/city.generated").dungeon
+	local tier = CITYD.tiers[2]
+	h.level = tier.lv
+	h.quests[tier.quest] = nil
+	got = handlers.ScheduleGo(p, "dungeon:" .. tier.id)
+	expect(got and not got.ok and got.msg == SW.goLock, "던전: 문 퀘스트를 받지 않았으면 잠김 " .. tier.id)
+	h.quests[tier.quest] = { done = false, c = {} }
+	s.goAt = nil
+	got = handlers.ScheduleGo(p, "dungeon:" .. tier.id)
+	expect(got and got.ok and SCENES.base(s.scene) == tier.door.scene, "던전: 문 퀘스트를 받아 두었으면 그 문 앞으로 " .. tostring(got and got.msg))
+	h.quests[tier.quest] = nil
+	h.level = boss.normal.need
+	at("town")
+end
 -- 퀘스트를 끝냈다 → 그 문 앞으로
 h.quests[boss.quest] = { done = true, c = {} }
 got = handlers.ScheduleGo(p, "boss:" .. boss.id)
