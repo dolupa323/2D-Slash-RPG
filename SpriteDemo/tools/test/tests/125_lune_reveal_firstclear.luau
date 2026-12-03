@@ -239,6 +239,39 @@ do
 	expect(f2 ~= nil and f2[1].mode == "hard" and f2[1].boss == "검은 심장의 잔재", "알림에 mode hard(화면은 「하드 검은 심장의 잔재」)")
 	World.firstClear(B, { s1 }, "hard") -- (mode가 없는 보스 = 용암 거인은 난이도를 보지 않는다 — 이미 적힌 사람이라 더 적히지는 않는다)
 end
+-- ⑦ 얼어붙은 검은 발톱 · 모래에 묻힌 검은 꼬리(2026-12-03 S606 공개 · 사용자 "퍼클이벤트도 해야지 칭호랑"): 잔재와 같다 — 하드만 · 모든 서버에서 세 파티까지 ·
+--  그 자리에서 칭호 · 모든 서버에 알림 · 넷째 파티는 아니다(공개 전에는 dev라 세지 않았다)
+do
+	local who = {}
+	for i = 1, 4 do
+		local p, s = join(175)
+		who[i] = { p = p, s = s }
+	end
+	for _, row in { { "blackclaw", "fc_blackclaw", "얼어붙은 검은 발톱" }, { "blacktail", "fc_blacktail", "모래에 묻힌 검은 꼬리" } } do
+		local id, title, name = row[1], row[2], row[3]
+		local Bx = Weekly.boss(id)
+		expect(Bx ~= nil and not Bx.dev, name .. ": 공개된 보스(dev가 아니다 — 최초 격파를 센다)")
+		expect(Bx ~= nil and Bx.first ~= nil and Bx.first.parties == 3 and Bx.first.mode == "hard" and Bx.first.title == title, name .. ": 하드 · 세 파티 · 칭호 " .. title)
+		World.firstClear(Bx, { who[1].s }, "normal")
+		run(0.4)
+		local rec = world["firstClear_" .. id]
+		expect(rec == nil or #rec == 0, name .. ": 노말 격파는 세지 않는다")
+		local sentBefore = #published
+		for i = 1, 4 do
+			World.firstClear(Bx, { who[i].s }, "hard")
+			run(0.4)
+		end
+		rec = world["firstClear_" .. id]
+		expect(rec ~= nil and #rec == 3, name .. ": 하드 격파 세 파티까지 적혔다 — " .. tostring(rec and #rec))
+		for i = 1, 3 do
+			expect(who[i].s.hero.titles and who[i].s.hero.titles[title], ("%s: %d번째 파티 — 그 자리에서 칭호"):format(name, i))
+		end
+		expect(not (who[4].s.hero.titles and who[4].s.hero.titles[title]), name .. ": 넷째 파티는 칭호가 없다")
+		local f = lastOf(who[4].p, "FirstClear")
+		expect(f ~= nil and f[1].n == 3 and f[1].max == 3 and f[1].mode == "hard" and f[1].boss == name, name .. ": 알림 「최초 격파 3/3 — 하드 " .. name .. "」(이 서버의 모두에게)")
+		expect(#published - sentBefore == 3 and published[#published].topic == "LuneFirstClear", name .. ": 다른 서버로도 세 번 보냈다")
+	end
+end
 local _ = Items
 local __ = RS
 local ___ = claims
