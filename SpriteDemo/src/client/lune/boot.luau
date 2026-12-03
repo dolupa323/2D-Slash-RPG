@@ -567,7 +567,7 @@ local function enterScene(key: string, x: number, y: number, room)
 	if state.me then
 		state.body.run, state.body.jump = state.me.run or 1, state.me.jump or 1 -- 걸음 · 뛰는 힘의 배수(패시브)는 장면이 바뀌어도 그대로
 	end
-	state.sprite = Sprite.new(state.view.heroLayer, state.who, RideView.Z.me) -- (my band: mount 1 - hero 2 - mount-back 3 · the dash afterimages are 0 = under my mount - 2026-11-24 night)
+	state.sprite = Sprite.new(state.view.heroLayer, state.who, RideView.Z.me) -- (my band: pets / summons 1 - mount 2 - hero 3 - mount-back 4 · the dash afterimages are 0 = under my band - 2026-11-24 night · 2026-12-04 S613 four levels)
 	-- 기간 이벤트의 날아다니는 장식(2026-10-29 — 사냥터에서만 · 그 기간에만: eventFly.luau)
 	state.eventFly = state.eventFly or require(script.Parent.eventFly)
 	state.eventFly.enter(state.view, scene)

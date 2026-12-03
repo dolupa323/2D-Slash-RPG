@@ -481,7 +481,9 @@ local function makeG(self, a)
 			sp.label.Name = "Pic"
 			self.pics[self.picN] = sp
 		end
-		sp.label.ZIndex = (o and o.z) or ((a.bodyZ or 2) + 1)
+		-- o.back = that person's band bottom, under the mount (2026-12-04 S613 - the Reaper's summons: before, hero + 1 = in front of the whole mount except the
+		--  mount-back strip, so the mount looked cut into a rectangle around the rider - rideView.luau RideView.BACK)
+		sp.label.ZIndex = (o and o.z) or (if o and o.back then (a.bodyZ or 3) - 2 else (a.bodyZ or 2) + 1)
 		sp.label.ImageTransparency = 1 - ((o and o.alpha) or 1)
 		sp:set(clip, f + 1, x, y, dir, o and o.scale)
 	end

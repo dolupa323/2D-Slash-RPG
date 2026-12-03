@@ -48,9 +48,14 @@ RideView.MOUNT = MOUNT
 --  Before: every other player shared mount 3 / hero 4 / mount-back 5, so where two riders overlapped one rider's mount-back strip was drawn over the OTHER rider's hero,
 --   and my own mount sat at 0 - the same level as the dash afterimages (made later = drawn above), so the tinted afterimages covered my mount and only the hero + the
 --   mount-back strip stayed clean.
---  Now: one person = one band of three levels in a row (mount - hero - mount-back); bands never interleave; the afterimages (0) lie under every band.
---   me = 1 - 2 - 3 · other players = 4 - 5 - 6, 7 - 8 - 9, ... (the lowest free band when they enter the map)
-RideView.Z = { ghost = 0, me = 2, other = 5, band = 3 }
+--  Now: one person = one band of levels in a row; bands never interleave; the afterimages (0) lie under every band.
+-- (2026-12-04 S613 - the user, with a screenshot of a Reaper on the Flower Cloud: "탈것 탔을때 플레이어 있는 부분만 네모나게 잘리고 왜 다른부분이 z인덱스가 다른요소들이 우선이냐고 고치라고 17번을말했는데".
+--  Cause: the Reaper's summons (cast.luau g.spriteOf, 70% opaque) were drawn just in front of the hero (hero + 1 = the mount-back level), so they covered the whole mount -
+--   except the mount-back strip around the rider, which shares that level and was drawn above them: a clean rectangle around the player, the rest of the mount darkened.
+--  Now the band has four levels: back (pets, summons - band bottom) - mount - hero - mount-back. The whole mount is drawn over the person's own pets and summons.)
+--   me = 1 - 2 - 3 - 4 · other players = 5 - 6 - 7 - 8, 9 - 10 - 11 - 12, ... (the lowest free band when they enter the map)
+RideView.Z = { ghost = 0, me = 3, other = 7, band = 4 }
+RideView.BACK = 2 -- pets and summons: this many levels under the hero (one under the mount)
 -- the hero level of another player's band (k = 1, 2, ...)
 function RideView.zOther(k: number): number
 	return RideView.Z.other + (math.max(1, k) - 1) * RideView.Z.band
@@ -88,7 +93,7 @@ function RideView:setPet(id: any)
 	end
 	self.petId, self.body = id, nil
 	if id then
-		self.pet = Sprite.new(self.layer, id, self.z - 1)
+		self.pet = Sprite.new(self.layer, id, self.z - RideView.BACK) -- (2026-12-04 S613: one level under the mount - before, the same level as the mount, so a pet made later was drawn over it)
 	end
 end
 

@@ -111,22 +111,27 @@ expect(G.RUN * RIDE.mountSpeed < 300, ("탄 동안의 빠르기 %.0f점/초 — 
 
 -- (2026-11-24 night) draw order: one person = one band (mount - hero - mount-back in a row); bands never interleave; the dash afterimages lie under every band.
 --  The user: "라이딩 전체가 어떤 그림범위여야하는데 ... 캐릭터가 있는 아주 좁은범위만 가만히있고 대쉬가 이상하게 나오고 다 다른 라이딩탄사람이랑 겹치면 이미지가 엄청 이상하게잘려"
+--  (2026-12-04 S613 — "탈것 탔을때 플레이어 있는 부분만 네모나게 잘리고 왜 다른부분이 z인덱스가 다른요소들이 우선이냐고": the Reaper's summons were drawn at hero + 1 and covered
+--   the mount except the mount-back strip → the band gained a fourth, bottom level for that person's pets and summons — the whole mount is drawn over them)
 do
 	local Z = RideView.Z
 	local function bandOf(hero: number)
-		return { hero - 1, hero, hero + 1 } -- (rideView: mount = z - 1 · mount-back = z + 1)
+		return { hero - RideView.BACK, hero - 1, hero, hero + 1 } -- (pets · summons = z - BACK · rideView: mount = z - 1 · mount-back = z + 1)
 	end
 	local bands = { bandOf(Z.me) }
 	for k = 1, 30 do
 		table.insert(bands, bandOf(RideView.zOther(k)))
 	end
-	expect(bands[1][1] > Z.ghost, "my mount is drawn above the dash afterimages (before: the same level - the afterimages covered my mount)")
+	expect(bands[1][1] > Z.ghost, "my pets and summons are drawn above the dash afterimages")
+	for i = 1, #bands do
+		expect(bands[i][1] < bands[i][2], ("band %d: pets · summons (%d) under the mount (%d)"):format(i, bands[i][1], bands[i][2]))
+	end
 	for i = 2, #bands do
-		expect(bands[i][1] > bands[i - 1][3], ("band %d starts above the whole band before it (mount %d > mount-back %d)"):format(i, bands[i][1], bands[i - 1][3]))
+		expect(bands[i][1] > bands[i - 1][4], ("band %d starts above the whole band before it (bottom %d > mount-back %d)"):format(i, bands[i][1], bands[i - 1][4]))
 	end
 	eq(RideView.freeBand({}), 1, "the first other player gets band 1")
 	eq(RideView.freeBand({ [1] = true, [2] = true, [4] = true }), 3, "a new player takes the lowest free band")
-	-- the mount and its back really use z - 1 and z + 1
+	-- the mount, its back and the pet really use z - 1, z + 1 and z - BACK
 	local made = {}
 	local SpriteMock = req("Client/lune/sprite")
 	local keep = SpriteMock.new
@@ -136,7 +141,10 @@ do
 	end
 	local rv = RideView.new({}, RideView.zOther(2), nil)
 	rv:setRide(RIDE.mounts[1].id)
+	rv:setPet(RIDE.pets[1].id)
 	SpriteMock.new = keep
 	eq(made[1], RideView.zOther(2) - 1, "the mount is one level under its rider")
+	eq(made[2], RideView.zOther(2) + 1, "the mount's back is one level above its rider")
+	eq(made[3], RideView.zOther(2) - RideView.BACK, "the pet is under the mount (before: the mount's own level — a pet made later was drawn over the mount)")
 	eq(made[2], RideView.zOther(2) + 1, "the mount's back is one level above its rider")
 end

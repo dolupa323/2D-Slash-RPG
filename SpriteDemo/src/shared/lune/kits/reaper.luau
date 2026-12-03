@@ -563,9 +563,9 @@ function summonGhost(g, id: string, left: number?)
 		local k = min(1, p.t * 3, (p.life - p.t) * 3) -- (비치는 정도 S.alpha = 설계 PLACED의 것 — 2026-12-01 사용자 "소환수들 투명도 살짝 높여서 플레이하는데 안거슬리게": 0.95 → 0.7)
 		local bob = if p.sw > 0 then 0 else R(sin(g.clock * 2.4 + p.ph) * 1.5) -- (둥실 떠 있다)
 		if p.sw > 0 then
-			g.spriteOf(S.look, "atk", min((S.atkN or 4) - 1, floor((sumSw(S) - p.sw) * 12)), R(p.x), R(p.y) - S.hy, p.face, { scale = S.scale, alpha = (S.alpha or 0.95) * k })
+			g.spriteOf(S.look, "atk", min((S.atkN or 4) - 1, floor((sumSw(S) - p.sw) * 12)), R(p.x), R(p.y) - S.hy, p.face, { scale = S.scale, alpha = (S.alpha or 0.95) * k, back = true })
 		else
-			g.spriteOf(S.look, "idle", floor(p.t * 8) % 6, R(p.x), R(p.y) - S.hy + bob, p.face, { scale = S.scale, alpha = (S.alpha or 0.95) * k })
+			g.spriteOf(S.look, "idle", floor(p.t * 8) % 6, R(p.x), R(p.y) - S.hy + bob, p.face, { scale = S.scale, alpha = (S.alpha or 0.95) * k, back = true }) -- (back = 리퍼의 탈것 뒤 — 2026-12-04 S613: 전에는 영웅 바로 앞이라 탈것 위를 덮고 영웅 둘레의 등 띠만 네모로 남았다)
 		end
 	end }))
 end
