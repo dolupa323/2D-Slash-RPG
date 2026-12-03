@@ -741,6 +741,100 @@ function CashServer.giftItem(s, itemId: any, to: any): (boolean, string?, string
 	return true, nil, name
 end
 
+-- 겨울 패스 프리미엄을 선물한다(2026-12-04 S615 — 사용자: "지금 패스 선물하기 안된다는데?" → "겨울패스 프리미엄 말하는거야"):
+--  겨울 창 「겨울 패스」의 「선물하기」 → 닉네임 → 지금 장의 프리미엄 값(루나)을 보내는 사람이 내고 받는 사람의 선물 상자에 "wnprem:<장>"(위 CashServer.gift와 같은 길 —
+--  「보낼 선물」을 적어 저장한 뒤 넣는다 · 못 넣으면 giftTick이 다시). 받는 쪽은 claimGifts가 그 장의 프리미엄을 켠다(sim/winter.luau Winter.giftPremium).
+--  막는 것: 이벤트 밖 · 로블록스 정책(보내는 쪽 · 받는 쪽 — 유료 아이템 거래 제한) · 나에게 · 없는 닉네임 · 루나가 모자람 · 받는 사람이 그 장의 프리미엄을 이미 가짐 ·
+--   같은 선물이 받는 상자에 이미 기다림 · 받는 상자가 가득 · 앞의 선물을 넣는 중 → 보냈는가 · 까닭 · 받는 사람의 닉네임 · 쓴 루나
+function CashServer.winterPremiumGift(s, to: any): (boolean, string?, string?, number?)
+	local Winter = require(lune.sim.winter)
+	local WW = Winter.WORDS
+	if not s.acct or not s.loaded or s.guest then
+		return false, "계정을 읽지 못했다"
+	elseif CashServer.giftLocked(s) then
+		return false, GW.giftPolicy
+	elseif s.acct.bm.giftOut or lunaHeld(s) then
+		return false, GW.giftSending or GW.giftBusy
+	end
+	s.acct.wn = s.acct.wn or Winter.new()
+	local at = Winter.nowOf(s.acct.wn) -- (관리자의 미리 보기 날짜 — 보내는 사람의 것)
+	if not Winter.on(at) then
+		return false, WW.off
+	end
+	local n = Winter.phaseOf(at)
+	local key = Winter.giftKey(n)
+	local price = Winter.PASSES[n].premium.luna
+	local name = if typeof(to) == "string" then string.gsub(string.gsub(to, "^[ \t]+", ""), "[ \t]+$", "") else ""
+	if name == "" or #name > 60 then
+		return false, GW.giftNeedName
+	end
+	local uid = Store.nameOwner(Account.nameKey(name))
+	if uid == false then
+		return false, GW.giftRead
+	elseif typeof(uid) ~= "number" then
+		return false, Format.fill(GW.giftNoName, { name = name })
+	end
+	if uid == s.player.UserId then
+		return false, WW.premiumGiftSelf or GW.giftSelf
+	elseif (s.acct.bm.luna or 0) < price then
+		return false, WW.lunaShort
+	end
+	local acct, failed = giftAccount(uid)
+	if failed then
+		return false, GW.giftRead
+	elseif not acct then
+		return false, Format.fill(GW.giftNoName, { name = name })
+	elseif GIFT.policy == true and acct.bm.lock == true then
+		return false, GW.giftPolicyTo
+	elseif Winter.hasPremium(acct.wn, n) then
+		return false, Format.fill(WW.premiumGiftHave, { to = name, name = Winter.giftName(n) })
+	end
+	local okList, list = Store.bmGiftList(uid)
+	if not okList then
+		return false, GW.giftRead
+	elseif #list >= (GIFT.max or 100) then
+		return false, GW.giftBox
+	end
+	for _, g in list do
+		if g.k == key then
+			return false, Format.fill(WW.premiumGiftWait, { to = name, name = Winter.giftName(n) }) -- (누가 먼저 보낸 같은 프리미엄이 아직 받기를 기다린다 — 두 번 사지 않게)
+		end
+	end
+	if s.lunaBusy or s.acct.bm.giftOut then -- (위의 물음들이 기다리는 사이 — CashServer.gift와 같은 다시 보기)
+		return false, GW.giftSending or GW.giftBusy
+	end
+	s.lunaBusy, s.lunaSeen = true, os.clock()
+	local before = Cash.pack(s.acct.bm)
+	local now = W.now()
+	local paid, spent = Cash.payGiftAs(s.acct, key, price, uid, name, Cash.lunaRid(now, s.player.UserId), now)
+	if not paid then
+		s.lunaBusy = false
+		return false, spent
+	end
+	if not W.saveNow(s) then
+		s.acct.bm = Cash.unpack(before, Account.MAX)
+		s.lunaBusy = false
+		return false, "저장하지 못했다 — 루나는 그대로다(잠시 뒤에 다시)"
+	end
+	s.lunaBusy = false
+	CashServer.deliverGift(s) -- (못 넣었으면 giftTick이 15초 뒤에 다시 — 루나는 이미 냈고 선물은 반드시 간다)
+	return true, nil, name, spent
+end
+
+-- 받은 프리미엄 선물(위): 같은 선물 번호는 한 번 · 그 장의 프리미엄을 켜고, 못 켜면(이미 있다 · 이벤트가 끝났다) 그 값의 루나로 → 넣었는가 · 까닭 · 루나로 받은 수
+local function claimPremium(acct, g, n: number): (boolean, string?, number)
+	local Winter = require(lune.sim.winter)
+	local rid = "g" .. tostring(g.rid)
+	if Cash.granted(acct.bm, rid) then
+		return false, "dup", 0
+	end
+	acct.wn = acct.wn or Winter.new()
+	local res = Winter.giftPremium(acct.wn, n)
+	local luna = if res == "prem" then 0 else (Winter.PASSES[n].premium.luna or 0)
+	Cash.gotGiftAs(acct, g.k, rid, W.now(), luna)
+	return true, nil, luna
+end
+
 -- 받은 선물을 계정에 넣는다(그 계정이 있는 서버 — giftTick이 부른다)
 local function claimGifts(s)
 	local uid = s.player.UserId
@@ -758,12 +852,21 @@ local function claimGifts(s)
 		return
 	end
 	local acct = s.acct
+	local Winter = require(lune.sim.winter)
 	local before, done, got = Cash.pack(acct.bm), {}, {}
+	local wnBefore = if acct.wn then Winter.pack(acct.wn) else nil -- (겨울 패스 프리미엄의 선물이 켠 것도 저장하지 못하면 되돌린다 — 2026-12-04 S615)
+	local wnGot = false
 	local rlocked = typeof(s.policy) == "table" and s.policy.ArePaidRandomItemsRestricted == true
 	for _, g in list do
 		local put, why = nil, "hold" -- (뽑기 제한 계정은 상자 결과물을 받지 않는다 — 상자에 남는다 · 2026-11-11)
 		local pg = Cash.product(g.k)
-		if not (rlocked and (Cash.cosGiftOf(g.k) or Cash.boxGiftOf(g.k) or (pg and pg.random))) then -- (뽑기 상자 · 윤슬 조각 · 상자 결과물)
+		local wnN = Winter.giftOf(g.k)
+		if wnN then
+			local luna
+			put, why, luna = claimPremium(acct, g, wnN) -- (겨울 패스 프리미엄 — 위)
+			g.luna = luna
+			wnGot = wnGot or (put == true and luna == 0)
+		elseif not (rlocked and (Cash.cosGiftOf(g.k) or Cash.boxGiftOf(g.k) or (pg and pg.random))) then -- (뽑기 상자 · 윤슬 조각 · 상자 결과물)
 			put, why = Cash.grant(acct, g.k, "g" .. g.rid, W.now(), Account.MAX, s.hero and s.hero.level)
 		end
 		if put then
@@ -777,6 +880,7 @@ local function claimGifts(s)
 	end
 	if #got > 0 and not saveHeld(s) then
 		acct.bm = Cash.unpack(before, Account.MAX)
+		acct.wn = if wnBefore then Winter.unpack(wnBefore) else nil
 		s.bmGiftNext = os.clock() + 30
 		return
 	end
@@ -784,8 +888,11 @@ local function claimGifts(s)
 		Store.bmGiftRemove(uid, done)
 	end
 	s.bmGiftDone = true
+	if wnGot and s.hero and acct.wn then
+		Winter.apply(acct.wn, s.hero, s.cid) -- 프리미엄의 덤(사냥 경험치)을 바로 붙인다
+	end
 	for _, g in got do
-		W.giftGot(s, g.k, g.from)
+		W.giftGot(s, g.k, g.from, if g.luna and g.luna > 0 then { luna = g.luna } else nil)
 	end
 end
 

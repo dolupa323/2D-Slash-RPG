@@ -753,6 +753,38 @@ function Cash.payGift(acct, key: any, uid: number, to: string, rid: string, now:
 	return true, price
 end
 
+-- 상점 밖의 것을 루나로 선물한다(2026-12-04 S615 — 겨울 패스 프리미엄 "wnprem:<장>" · sim/winter.luau Winter.giftKey): 값은 부르는 쪽이 정한다 ·
+--  보내는 계정에서 빼고 「보낼 선물」(giftOut)을 적는다(위 Cash.payGift와 같은 길 — 서버가 받는 상자에 넣으면 지운다) · 기록에 gift:<열쇠> · -값 · 남은 루나 → true · 쓴 루나 / false · 까닭
+function Cash.payGiftAs(acct, key: string, price: number, uid: number, to: string, rid: string, now: number): (boolean, any)
+	local c = acct.bm
+	price = math.max(0, math.floor(tonumber(price) or 0))
+	if c.giftOut then
+		return false, Cash.WORDS.giftSending or Cash.WORDS.giftBusy
+	elseif price <= 0 then
+		return false, Cash.WORDS.giftCant
+	elseif (c.luna or 0) < price then
+		return false, Cash.WORDS.lunaShort
+	end
+	c.luna -= price
+	c.giftOut = { k = key, uid = uid, to = to, rid = rid, at = now }
+	logBuy(c, rid, "gift:" .. key, now, nil, nil, -price, c.luna)
+	return true, price
+end
+-- 받는 쪽: 그 선물 번호(receiptId = "g" .. 번호)를 한 번만 적는다 · luna > 0 = 그것 대신 루나로 받았다(더하고 기록에 +값 · 남은 루나) → 처음인가(false = 이미 받은 선물)
+function Cash.gotGiftAs(acct, key: string, receiptId: string, now: number, luna: number?): boolean
+	local c = acct.bm
+	if Cash.granted(c, receiptId) then
+		return false
+	end
+	local add = math.max(0, math.floor(tonumber(luna) or 0))
+	if add > 0 then
+		c.luna = math.min(Cash.LUNA_MAX, (c.luna or 0) + add)
+	end
+	Cash.note(c, receiptId)
+	logBuy(c, receiptId, key, now, nil, nil, if add > 0 then add else nil, if add > 0 then c.luna else nil)
+	return true
+end
+
 -- 보관함에서 가방으로(i = 그 줄만 · 없으면 모두 · n = 그 줄에서 몇 개 — 없으면 그 줄을 모두 · 2026-11-06 사용자 "수령을 나눠서 할수있어야해").
 --  가방에 들어가는 만큼만 옮긴다 → 옮긴 수 · 남은 줄 수
 function Cash.take(h, c, i: any?, n: any?): (number, number)

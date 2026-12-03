@@ -1035,6 +1035,40 @@ function Winter.canPremium(t, at: number?): (boolean, string?)
 	return true
 end
 
+-- 프리미엄 선물(2026-12-04 S615 — 사용자: "지금 패스 선물하기 안된다는데?" → "겨울패스 프리미엄 말하는거야"):
+--  보내는 쪽 = 지금 장의 프리미엄만(값 = 그 장의 premium.luna — 보내는 사람의 루나) · 받는 사람의 선물 상자에 열쇠 "wnprem:<장>"(server cash.luau CashServer.winterPremiumGift).
+--  받는 쪽 = 그 장의 프리미엄을 켠다(접속 중이면 바로 · 아니면 다음에 들어올 때). 못 쓰는 때 — 그 장의 프리미엄이 이미 있다 · 이벤트가 끝났다(받기를 할 수 없다) —
+--  는 그 값의 루나로 받는다 [제가 정한 것 — 보낸 사람이 낸 루나가 사라지지 않게]
+function Winter.giftKey(n: number): string
+	return "wnprem:" .. tostring(n)
+end
+function Winter.giftOf(key: any): number?
+	if typeof(key) ~= "string" then
+		return nil
+	end
+	local n = tonumber(string.match(key, "^wnprem:(%d+)$"))
+	return if n and PASSES[n] then n else nil
+end
+-- 그 장의 프리미엄을 가졌는가(표가 없으면 없다 — 이벤트에 한 번도 들어오지 않은 계정)
+function Winter.hasPremium(t: any, n: number): boolean
+	return typeof(t) == "table" and typeof(t.p) == "table" and typeof(t.p[n]) == "table" and t.p[n].prem == true
+end
+-- 받는다 → "prem"(켰다) · "have"(이미 있다) · "off"(이벤트가 끝났다) — 켜지 못한 때는 t를 바꾸지 않는다
+function Winter.giftPremium(t, n: number, at: number?): string
+	if Winter.hasPremium(t, n) then
+		return "have"
+	elseif not Winter.on(at or Winter.nowOf(t)) then
+		return "off"
+	end
+	t.p[n].prem = true
+	return "prem"
+end
+-- 선물의 이름(「첫눈 패스 프리미엄」)
+function Winter.giftName(n: number): string
+	local ph = PASSES[n] or PASSES[1]
+	return Format.fill(D.words.premium or "{name}", { name = ph.name or "" })
+end
+
 -- ---------- ④ 눈꽃 여정(2026-11-27) ----------
 --  사용자: "겨울이벤트 보상도 어느정도 플레이했을때 어떤보스를깼을때, 어떤던전을 깼을때 이 게임을 자연스럽게 알아가면서 보상을획득해서 재미를붙여야해"
 --  계정에 한 번씩 · 이벤트 동안 한 일만 센다. 다 한 미션은 창의 「받기」로(앞에서부터 받을 수 있는 것을 모두) · 한 장의 미션을 모두 받으면 그 장의 보상도.

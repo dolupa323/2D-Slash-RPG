@@ -6262,6 +6262,30 @@ function Boot.start()
 			elseif typeof(gift.from) == "string" then
 				Guide.banner(W.giftGotHead, Format.fill(W.giftGot, { name = nm, from = gift.from }), 5)
 			end
+		elseif require(lune.sim.winter).giftOf(key) and typeof(gift) == "table" then
+			-- 겨울 패스 프리미엄의 선물(2026-12-04 S615 — 겨울 창 「겨울 패스」의 「선물하기」): 보낸 사람 = 「선물을 보냈다」 ·
+			--  받은 사람 = 「선물이 왔다」(그 장의 프리미엄이 켜졌다 — 이미 있었거나 이벤트가 끝났으면 그 값의 루나로) → 겨울 창의 판도 새로 받는다(프리미엄 줄이 열린다)
+			local WinterSim = require(lune.sim.winter)
+			local W = CashWindow.WORDS
+			local nm = WinterSim.giftName(WinterSim.giftOf(key) or 1)
+			if typeof(gift.to) == "string" then
+				Guide.banner(W.giftSentHead, Format.fill(W.giftSent, { name = nm, to = gift.to }), 4)
+			elseif typeof(gift.from) == "string" then
+				if typeof(gift.luna) == "number" and gift.luna > 0 then
+					Guide.banner(W.giftGotHead, Format.fill(WinterSim.WORDS.premiumGiftLuna or W.giftGot, { name = nm, from = gift.from, n = Format.comma(gift.luna) }), 6)
+				else
+					Guide.banner(W.giftGotHead, Format.fill(W.giftGot, { name = nm, from = gift.from }), 5)
+				end
+				task.spawn(function()
+					local ok, res = pcall(Net.Invoke, "Winter", "view", false)
+					if ok and res and res.view then
+						state.wn = res.view
+						if state.me then
+							Windows.refresh(state.me)
+						end
+					end
+				end)
+			end
 		elseif p and typeof(gift) == "table" and (typeof(gift.to) == "string" or typeof(gift.from) == "string") then
 			-- 선물(2026-10-31 — 달빛 상점의 「선물하기」): 보낸 사람 = 「선물을 보냈다」 · 받은 사람 = 「선물이 왔다 — 누가 보낸 무엇」
 			local W = CashWindow.WORDS

@@ -7919,6 +7919,14 @@ function World.start()
 			if ok then
 				Analytics.custom(s, "WinterPremium", res, "luna")
 			end
+		elseif action == "premiumGift" then
+			-- 프리미엄 선물(2026-12-04 S615 — 사용자 "겨울패스 프리미엄 말하는거야"): a = 받는 사람의 닉네임 → 지금 장의 프리미엄을 그 사람에게(cash.luau CashServer.winterPremiumGift)
+			local done, res, to, spent = CashServer.winterPremiumGift(s, a)
+			ok, cash = done == true, true
+			msg = if ok then Format.fill(WW.premiumGiftSent, { to = to or "", name = Winter.giftName(Winter.phaseOf(now)), n = Format.comma(spent or 0) }) else tostring(res)
+			if ok then
+				Analytics.custom(s, "WinterPremiumGift", spent or 0, "luna")
+			end
 		end
 		if action == "stamp" or action == "stamps" or action == "snowman" or action == "rank" or action == "cal" then
 			-- 겨울 내내의 받기(2026-12-01 — sim/winterMore.luau): 이번 주의 도장 · 도장 보상(a = 개수) · 눈사람 단계(a) · 등급(a = id) · 달력
@@ -8400,8 +8408,8 @@ function World.start()
 		giftSent = function(s, key, to)
 			fire("CashGot", s.player, key, { to = to })
 		end,
-		giftGot = function(s, key, from)
-			fire("CashGot", s.player, key, { from = from })
+		giftGot = function(s, key, from, more) -- (more = { luna } — 겨울 패스 프리미엄을 이미 가져 루나로 받았다 · 2026-12-04 S615)
+			fire("CashGot", s.player, key, { from = from, luna = typeof(more) == "table" and more.luna or nil })
 			if (Cash.PET[key] or Cash.MOUNT[key]) and s.scene then
 				sendWho(s.scene)
 			end

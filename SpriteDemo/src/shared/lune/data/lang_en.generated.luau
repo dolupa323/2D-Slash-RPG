@@ -8743,5 +8743,11 @@ return {
 		["새 최고 기록 {n} — 길드 점수에 올렸다"] = "New best record {1} - added to the guild score",
 		["이번 기록 {n} — 이번 주 최고 {m}이 그대로 남는다"] = "This run {1} - your best this week, {2}, stays",
 		["첫 타격부터 {n}초 · 몇 번이든 들어가 최고 기록을 남긴다"] = "{1} s from the first hit · enter again, best counts",
+		["{name} 프리미엄 선물 — {n} 루나 (가진 루나 {have})"] = "Gift {1} Premium - {2} Luna (you have {3})",
+		["「{to}」에게 {name}을 보냈다 — 루나 {n}"] = "Sent {2} to '{1}' - {3} Luna",
+		["「{to}」 님은 {name}이 이미 있다"] = "'{1}' already has {2}",
+		["「{to}」 님에게 보낸 {name}이 아직 받기를 기다린다"] = "The {2} sent to '{1}' is still waiting to be received",
+		["나에게는 선물할 수 없다 — 루나 단추로 산다"] = "You can't gift yourself - buy it with the Luna button",
+		["「{name}」 — {from}님이 보낸 선물 · 이미 있거나 이벤트가 끝나 {n} 루나로 받았다"] = "'{1}' - a gift from {2} · you already had it or the event ended, so you got {3} Luna",
 	},
 }

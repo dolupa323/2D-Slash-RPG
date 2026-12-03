@@ -115,7 +115,8 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 	local view = {}
 	local holder: Frame? = nil
 	local note, noteTone = nil, nil
-	local asking: string? = nil -- "burn" · "premium" — 한 번 묻는 중
+	local asking: string? = nil -- "burn" · "premium" — 한 번 묻는 중 · "gift" = 프리미엄 선물의 닉네임 칸(2026-12-04 S615)
+	local giftTo = "" -- 선물 받을 사람의 닉네임(창을 다시 그려도 적은 것이 남게)
 	local busy = false
 	local drawn = {} -- 지금 그려 둔 것의 바탕(같으면 다시 그리지 않는다 — 내 상태가 올 때마다 지우고 그리면 밀어 둔 목록이 맨 위로 돌아간다)
 	local scroller: ScrollingFrame? = nil -- 지금 탭의 밀어 보는 목록(다시 그릴 때 밀어 둔 자리를 지킨다)
@@ -726,31 +727,89 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 		local step = p.step
 		local inStep = if step >= P.steps then P.per else p.pts - step * P.per
 		local HD = 16
+		-- 「선물하기」(2026-12-04 S615 — 사용자 "지금 패스 선물하기 안된다는데?" → "겨울패스 프리미엄 말하는거야"): 지금 장을 볼 때 윗줄 오른쪽(장이 둘이면 「지난 축제」의 왼쪽) →
+		--  위 칸이 「{장} 프리미엄 선물 — 값 (가진 루나)」 · 닉네임 칸 · 「보내기」 · 「취소」로 바뀐다 → 서버 "premiumGift"(server cash.luau CashServer.winterPremiumGift)
+		local giftW = 56
+		local giftX = if curN > 1 then w - 84 - 4 - giftW else w - giftW
 		do
 			local span = if PH.from then ("%d/%d ~ %d/%d"):format(PH.from[2], PH.from[3], PH.to[2], PH.to[3]) else ""
-			Ui.text(f, Format.fill(W.passPhase, { name = PH.name or P.name, a = span }), 2, 0, w - 96, { color = hex(L.gold) })
+			Ui.text(f, Format.fill(W.passPhase, { name = PH.name or P.name, a = span }), 2, 0, if oldPass then w - 96 else giftX - 8, { color = hex(L.gold) })
 			if curN > 1 then
 				local sw = Ui.button(f, if oldPass then W.passBack else W.passOld, w - 84, -2, 84, function()
 					WinterWindow.phase = if oldPass then nil else curN - 1
+					if asking == "gift" then
+						asking = nil
+					end
 					view.refresh()
 				end, { h = 16, font = "small" })
 				sw.frame.Name = "PassPhase"
 			end
+			if not oldPass then
+				local gb = Ui.button(f, W.premiumGift, giftX, -2, giftW, function()
+					asking = if asking == "gift" then nil else "gift"
+					view.refresh()
+				end, { h = 16, font = "small", main = asking == "gift" })
+				gb.frame.Name = "PremiumGift"
+			end
 		end
 		local top = card(f, 0, HD, w, 40)
-		Ui.text(top, if step >= P.steps then W.passMax else Format.fill(W.passStep, { n = step }), 8, 5, if step >= P.steps then 186 else 110, { font = "body", color = hex(L.gold) }) -- (다 오르면 막대가 없으니 넓게)
-		if step < P.steps then
-			local bar = Ui.bar(top, 8, 24, 120, 6, C.accent, C.panel2)
-			bar:set(math.clamp(inStep / P.per, 0, 1))
-			Ui.text(top, Format.fill(W.passPts, { n = inStep, max = P.per }), 134, 21, 70, { color = C.dim })
+		local function sendGift()
+			if busy then
+				return
+			end
+			if giftTo == "" then
+				note, noteTone = W.premiumGiftNeed, C.red
+				view.refresh()
+				return
+			end
+			busy = true
+			task.spawn(function()
+				local res = ctx.winterDo("premiumGift", giftTo)
+				busy = false
+				if res and res.msg then
+					note, noteTone = res.msg, if res.ok then C.green else C.red
+				end
+				if res and res.ok then
+					asking, giftTo = nil, ""
+				end
+				view.refresh()
+			end)
 		end
-		Ui.text(top, Format.fill(W.passWeek, { n = p.wp, max = P.weekCap }), 200, 7, 110, { color = C.dim })
+		if asking == "gift" and not oldPass then
+			local cash = ctx.cash and ctx.cash()
+			Ui.text(top, Format.fill(W.premiumGiftHead, { name = PH.name or "", n = PH.premium.luna, have = Format.short((cash and cash.luna) or 0) }), 8, 4, w - 16, { color = C.gold })
+			local field = Ui.field(top, 8, 17, w - 8 - 126, 20, W.premiumGiftPh)
+			field.Name = "GiftTo"
+			field.Text = giftTo
+			pcall(function()
+				field:GetPropertyChangedSignal("Text"):Connect(function()
+					giftTo = field.Text
+				end)
+			end)
+			local go = Ui.button(top, W.premiumGiftGo, w - 116, 17, 54, sendGift, { h = 20, main = true })
+			go.frame.Name = "GiftGo"
+			local no = Ui.button(top, W.premiumNo, w - 58, 17, 52, function()
+				asking = nil
+				view.refresh()
+			end, { h = 20 })
+			no.frame.Name = "GiftNo"
+		else
+			Ui.text(top, if step >= P.steps then W.passMax else Format.fill(W.passStep, { n = step }), 8, 5, if step >= P.steps then 186 else 110, { font = "body", color = hex(L.gold) }) -- (다 오르면 막대가 없으니 넓게)
+			if step < P.steps then
+				local bar = Ui.bar(top, 8, 24, 120, 6, C.accent, C.panel2)
+				bar:set(math.clamp(inStep / P.per, 0, 1))
+				Ui.text(top, Format.fill(W.passPts, { n = inStep, max = P.per }), 134, 21, 70, { color = C.dim })
+			end
+			Ui.text(top, Format.fill(W.passWeek, { n = p.wp, max = P.weekCap }), 200, 7, 110, { color = C.dim })
+		end
 		-- 그 줄의 그 단계를 받았나(앞에서부터 이어 받은 수 + 띄엄띄엄 받은 단계 — 서버 sim/winter.luau Winter.passGot과 같은 셈)
 		local function gotOf(line: string, k: number): boolean
 			return k <= p[line] or table.find(p[line .. "X"] or {}, k) ~= nil
 		end
 		-- (2026-11-30: 모두 받는 「받기」 단추를 없앴다 — 닿은 단계의 칸을 눌러 그것 하나만)
-		if asking == "premium" then
+		if asking == "gift" and not oldPass then
+			-- (선물의 닉네임 칸이 위 칸을 쓴다 — 보유 · 구매 단추는 그리지 않는다)
+		elseif asking == "premium" then
 			local cash = ctx.cash and ctx.cash()
 			askRow(f, Format.fill(W.premiumAsk, { name = PH.name or "", n = PH.premium.luna, have = Format.short((cash and cash.luna) or 0) }), W.premiumYes, W.premiumNo, 44 + HD, function()
 				act("premium")

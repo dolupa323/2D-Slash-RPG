@@ -850,6 +850,7 @@ do
 	local texts, buttons, tabs, bars, scrolls, groups = {}, {}, {}, {}, {}, {}
 	local tagSamples, bubbleSamples = {}, {} -- (눈꽃 상점의 이름표 · 말풍선 칸 — 2026-11-28)
 	local hits = {} -- 누르는 칸들(Ui.hit — 부모의 이름으로 찾는다: 아래 hitOn)
+	local fields = {} -- 글 칸(Ui.field — 2026-12-04 S615 프리미엄 선물의 닉네임 칸)
 	local function frame(name)
 		local f = { Name = name, Visible = true, ZIndex = 1 }
 		function f:Destroy()
@@ -921,6 +922,20 @@ do
 			function b.setEnabled(_, on) b.enabled = on end
 			table.insert(buttons, b)
 			return b
+		end,
+		field = function(parent, x, y, fw, fh, ph) -- (프리미엄 선물의 닉네임 칸 — 2026-12-04 S615: type(글) = 사람이 적는다)
+			local f = frame("Field")
+			f.parent, f.x, f.y, f.w, f.h, f.Text, f.ph = parent, x, y, fw, fh, "", ph
+			local sig = sigW()
+			function f:GetPropertyChangedSignal()
+				return sig
+			end
+			function f.type(v)
+				f.Text = v
+				sig:Fire()
+			end
+			table.insert(fields, f)
+			return f
 		end,
 	})
 	-- (2026-11-28 다시 그린 창 — 사용자 "이벤트 ui 너무 구려 지금 이벤트같지가 않아": 그림 띠의 펫 · 장 보상 · 상점의 펫 · 탈것은 Sprite로 서고, 장마다 BindToRenderStep으로 장을 넘긴다 — 가짜로)
@@ -1098,11 +1113,14 @@ do
 			expect(state.did == "cal" and typeof(state.arg) == "table" and state.arg.p == 1, code .. ": 지난 차수의 달력 받기 → 서버에 cal · { p = 1 }")
 			tabs[5].click()
 			fits(code .. " 패스(2차에서 1차 보기)")
-			expect(button("PassPhase") ~= nil and button("Premium") == nil, code .. ": 끝난 장에는 프리미엄을 팔지 않는다")
+			expect(button("PassPhase") ~= nil and button("Premium") == nil and button("PremiumGift") == nil, code .. ": 끝난 장에는 프리미엄을 팔지도 선물하지도 않는다")
 			button("PassPhase").click()
 			eq(WW.phase, nil, code .. ": 「지금 장으로」")
 			fits(code .. " 패스(2차)")
-			expect(button("Premium") ~= nil, code .. ": 지금 장(2차)의 프리미엄 단추")
+			expect(button("Premium") ~= nil and button("PremiumGift") ~= nil, code .. ": 지금 장(2차)의 프리미엄 단추 · 「선물하기」")
+			button("PremiumGift").click()
+			fits(code .. " 패스(2차 · 선물의 닉네임 칸 — 「지난 축제」 단추와 함께)")
+			button("GiftNo").click()
 			tabs[6].click()
 			acct.wn.mo.cal[2] = 0
 		end
@@ -1251,6 +1269,30 @@ do
 		state.res = { ok = false, msg = D.words.lunaShort, view = state.view }
 		button("AskYes").click()
 		eq(state.did, "premium", code .. ": 서버에 premium을 보낸다")
+		-- 프리미엄 선물(2026-12-04 S615 — 사용자 "겨울패스 프리미엄 말하는거야"): 윗줄의 「선물하기」 → 닉네임 칸 · 「보내기」 → 서버에 premiumGift(닉네임)
+		state.res, state.did, state.arg = nil, nil, nil
+		local gb = button("PremiumGift")
+		expect(gb ~= nil, code .. ": 지금 장에 「선물하기」")
+		gb.click()
+		fits(code .. " 패스(선물의 닉네임 칸)")
+		local fld = fields[#fields]
+		expect(fld ~= nil and alive(fld) and fld.Name == "GiftTo" and button("GiftGo") ~= nil and button("GiftNo") ~= nil and button("Premium") == nil, code .. ": 닉네임 칸 · 「보내기」 · 「취소」(값 단추는 숨는다)")
+		expect(not (Lang.code == "en" and Lang.hasHangul(Lang.t(fld.ph))), code .. ": 닉네임 칸의 안내도 영문")
+		button("GiftGo").click()
+		expect(state.did == nil, code .. ": 닉네임이 없으면 보내지 않는다")
+		fld.type("받을이")
+		state.res = { ok = false, msg = "x", view = state.view }
+		button("GiftGo").click()
+		expect(state.did == "premiumGift" and state.arg == "받을이", code .. ": 서버에 premiumGift(닉네임)")
+		expect(button("GiftGo") ~= nil and fields[#fields].Text == "받을이", code .. ": 보내지 못하면 칸이 그대로(적은 닉네임도)")
+		state.res = { ok = true, view = state.view } -- (글 없이 — 가짜 서버의 한국어가 영문 화면 검사에 남지 않게)
+		button("GiftGo").click()
+		expect(button("GiftGo") == nil and button("Premium") ~= nil, code .. ": 보내면 칸이 닫힌다")
+		button("PremiumGift").click()
+		expect(fields[#fields].Text == "", code .. ": 다음에 열면 빈칸")
+		button("GiftNo").click()
+		expect(button("GiftGo") == nil and button("Premium") ~= nil, code .. ": 「취소」로 돌아간다")
+		state.res = nil
 		-- 미션을 다 채운 주 · 12단계 · 프리미엄
 		for _, m in D.pass.missions do
 			acct.wn.pass.c[m.what] = math.max(acct.wn.pass.c[m.what] or 0, m.n)
