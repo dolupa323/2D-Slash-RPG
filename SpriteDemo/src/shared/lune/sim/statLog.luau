@@ -73,6 +73,22 @@ function Stat.addLvt(old: any, adds): any
 	return if any then d else nil
 end
 
+-- (2026-12-04 S614 - any week or all weeks: see sim/dpsLog.luau Dps.FIRST) the first week with these records (S549 started on 2026-11-29)
+Stat.FIRST = 2969
+-- several weeks merged (characters per band add up = character-weeks · level-ups and their seconds add up): view = "act" | "lvt"
+function Stat.merge(view: string, docs: { any }): any
+	local acc = {}
+	for _, d in docs do
+		if typeof(d) == "table" then
+			local new = if view == "lvt" then Stat.addLvt(acc, d) else Stat.addAct(acc, d)
+			if new then
+				acc = new
+			end
+		end
+	end
+	return acc
+end
+
 -- the buffer side: one more active character / one more level-up
 function Stat.bufAct(buf, class: string, level: number)
 	buf[class] = buf[class] or {}

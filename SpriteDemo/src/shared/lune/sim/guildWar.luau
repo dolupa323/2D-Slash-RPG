@@ -170,12 +170,19 @@ function GW.mine(x, key: string, week: number): (boolean, number)
 	return e ~= nil, (e and e.d) or 0
 end
 
--- 들어간다(이번 주의 기회를 쓴다) → 새 문서, 됐는가, 까닭
+-- 들어간다 → 새 문서(nil = 쓸 것이 없다), 됐는가, 까닭
+--  (2026-12-04 S614 — 사용자 "길드 수호목 입장 계속 들어갈수있어야한다고 점수갱신하는거라고 몇번을말했는데": 처음 말(2026-11-24)도 "각각 한번씩 들어가서 최고기록 dps 를 갱신할수 있고".
+--   전에는 이번 주에 줄이 있으면 "done"으로 막았다 → 이제는 몇 번이든 들어간다 · 이번 주의 가장 높은 기록이 그대로 남고(GW.txScore가 더 높을 때만 바꾼다) · 이름만 새로)
 function GW.txEnter(v: any, key: string, name: string, week: number, now: number)
 	local x = GW.clean(v)
 	GW.roll(x, week)
-	if x.boss.s[key] then
-		return nil, false, "done"
+	local had = x.boss.s[key]
+	if had then
+		if had.n == name then
+			return nil, true, nil
+		end
+		had.n = name
+		return x, true, nil
 	end
 	x.boss.s[key] = { d = 0, n = name, at = now }
 	return x, true, nil

@@ -252,6 +252,69 @@ function Boss.runView(doc: any): any
 	}
 end
 
+-- (2026-12-04 S614 - all weeks, not only this week and last: see sim/dpsLog.luau Dps.FIRST) the first week with raid records (S547 started on 2026-11-29)
+Boss.FIRST = 2969
+-- several weeks of one class document merged: rows of each week stay their own (key@week) · the skill damage adds up
+function Boss.mergeDocs(list): any
+	local merged = Dps.merge(list)
+	local sk = {}
+	for _, e in list do
+		local d = if typeof(e) == "table" then e.doc else nil
+		if typeof(d) == "table" and typeof(d.sk) == "table" then
+			for id, n in d.sk do
+				if typeof(id) == "string" and typeof(n) == "number" and n > 0 then
+					sk[id] = (sk[id] or 0) + n
+				end
+			end
+		end
+	end
+	merged.sk = trim(sk)
+	return merged
+end
+-- several weeks of the run document merged (counts and sums add · the fastest clear is the smallest · deaths per pattern add, biggest Boss.CAUSES kept)
+function Boss.mergeRuns(docs: { any }): any
+	local out = {}
+	local function add(k, v)
+		if typeof(v) == "number" then
+			out[k] = (out[k] or 0) + v
+		end
+	end
+	local np, cc, dp = {}, {}, {}
+	for _, d in docs do
+		if typeof(d) == "table" then
+			for _, k in { "tr", "cl", "cs", "dt", "pr", "fl", "gu" } do
+				add(k, d[k])
+			end
+			if typeof(d.best) == "number" and d.best > 0 then
+				out.best = if typeof(out.best) == "number" then math.min(out.best, d.best) else d.best
+			end
+			for _, pair in { { np, d.np }, { cc, d.cc }, { dp, d.dp } } do
+				local into, from = pair[1], pair[2]
+				if typeof(from) == "table" then
+					for k, v in from do
+						if typeof(k) == "string" and typeof(v) == "number" then
+							into[k] = (into[k] or 0) + v
+						end
+					end
+				end
+			end
+		end
+	end
+	local list = {}
+	for cause, n in dp do
+		table.insert(list, { cause, n })
+	end
+	table.sort(list, function(a, b)
+		return if a[2] ~= b[2] then a[2] > b[2] else a[1] < b[1]
+	end)
+	local keep = {}
+	for i = 1, math.min(#list, Boss.CAUSES) do
+		keep[list[i][1]] = list[i][2]
+	end
+	out.np, out.cc, out.dp = np, cc, keep
+	return out
+end
+
 -- seconds → 「m:ss」
 function Boss.clock(secs: number): string
 	local s = math.max(0, math.floor(tonumber(secs) or 0))

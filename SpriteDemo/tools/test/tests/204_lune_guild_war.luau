@@ -1,9 +1,9 @@
 -- [lune] guild boss / guild ranking / guild skills / guild grades (2026-11-24 evening): sim/guildWar.luau + the whole server flow through the GuildWar remote.
---  The user's spec: a dummy-type guild boss (never dies, no patterns), each member enters once a week and sets a DPS record, the sum = the guild score,
+--  The user's spec: a dummy-type guild boss (never dies, no patterns), each member enters (as often as wanted - S614 2026-12-04) and sets a DPS record (the week's best stays), the sum = the guild score,
 --  a ranking over ALL guilds, reset every Thursday, last week's rank gives skill points (1st 40, 2nd 38, 3rd 36 ...), two skills of 20 points each
 --  (damage +15%, crit chance +10% when maxed), members use them as a buff, the master makes grades with permissions (skill use / manage).
---   (1) sim: the week starts Thursday 00:00 KST - points by rank - enter once - record only goes up - weekly roll - settle cuts spent points - skills - grades
---   (2) server: view - enter only from a town, once a week - the tree never falls - 60 s after the first hit the record is written and the player returns
+--   (1) sim: the week starts Thursday 00:00 KST - points by rank - enter again (record kept) - record only goes up - weekly roll - settle cuts spent points - skills - grades
+--   (2) server: view - enter only from a town, again and again (a lower run keeps the best; another guild's record this week blocks) - the tree never falls - 60 s after the first hit the record is written and the player returns
 --   (3) leaving early by another way / logging out inside still writes the record (sum / 60)
 --   (4) two guilds on the board - next week 1st = 40 points, 2nd = 38 - skills up/down by master and managers only - buff strength = points / 20
 --   (5) grades: add / rename / permissions / assign / delete - a grade without "skill" cannot use the buff - only the master edits grades
@@ -84,8 +84,13 @@ do
 	-- enter / record
 	local x, ok = GW.txEnter(nil, "a", "A", 100, 5)
 	expect(ok and x.boss.s.a.d == 0, "entering writes an empty record")
-	local _, ok2, why2 = GW.txEnter(x, "a", "A", 100, 6)
-	expect(not ok2 and why2 == "done", "once a week")
+	-- (2026-12-04 S614 - the user: "길드 수호목 입장 계속 들어갈수있어야한다고 점수갱신하는거라고") again the same week = allowed
+	local same, ok2, why2 = GW.txEnter(x, "a", "A", 100, 6)
+	expect(ok2 and why2 == nil and same == nil, "again the same week: allowed, nothing to write")
+	local z0 = GW.txEnter(nil, "z", "Z", 100, 5)
+	z0 = GW.txScore(z0, "z", 777, 100, 6)
+	local zr, okZ = GW.txEnter(z0, "z", "Z2", 100, 7)
+	expect(okZ and zr.boss.s.z.n == "Z2" and zr.boss.s.z.d == 777, "again with a new name: the name changes, the record stays")
 	local x2, ok3, sum3 = GW.txScore(x, "a", 1234.9, 100, 7)
 	expect(ok3 and x2.boss.s.a.d == 1234 and sum3 == 1234, "the record is written (whole number)")
 	local x3 = GW.txScore(x2, "a", 500, 100, 8)
@@ -289,8 +294,6 @@ do
 	eq(v.mine, 10000, "record = 600,000 / 60 s")
 	eq(v.total, 10000, "the guild score")
 	expect(v.rows[1].key == keyA and v.rows[1].done and v.rows[1].d == 10000 and not v.rows[2].done, "the member list shows who entered and their score")
-	local twice = X(pa, "enter")
-	expect(not twice.ok and twice.why == W.enterDone and a.scene == "ct", "once a week")
 	local noted = false
 	for _, m in sent do
 		if m.name == "ItemDone" and m.player == pa and typeof(m.args[1]) == "table" and typeof(m.args[1].why) == "string" and string.find(m.args[1].why, "10,000", 1, true) ~= nil and m.args[1].action == "gboss" then
@@ -298,6 +301,25 @@ do
 		end
 	end
 	expect(noted, "the player is told the record (the big end-of-run notice: ItemDone action gboss)")
+	-- (2026-12-04 S614) enter again the same week: a lower run keeps the week's best
+	table.clear(sent)
+	local twice = X(pa, "enter")
+	expect(twice.ok and twice.why == W.entered, "enter again the same week: " .. tostring(twice.why))
+	local room2, mob2 = tree(a)
+	expect(mob2 ~= nil, "... a new room with the tree")
+	room2:damageMob(mob2, 60000, mob2.x - 20, a.hero.id)
+	run(D.boss.time + 2)
+	eq(a.scene, "ct", "back after the second run")
+	local v2 = X(pa, "view", true).war
+	expect(v2.mine == 10000 and v2.total == 10000 and v2.joined == 1, "a lower run (1,000) keeps the best record (10,000) - still one member counted")
+	local kept = false
+	for _, m in sent do
+		local why = m.name == "ItemDone" and m.player == pa and typeof(m.args[1]) == "table" and m.args[1].why
+		if typeof(why) == "string" and string.find(why, "1,000", 1, true) and string.find(why, "10,000", 1, true) then
+			kept = true
+		end
+	end
+	expect(kept, "the end notice says this run (1,000) and the best that stays (10,000)")
 end
 
 -- (3) leaving early by another way still writes the record
@@ -477,6 +499,15 @@ do
 	eq(c.scene, "ct", "c is back")
 	expect(c.hero.gbw == GW.weekOf(now0 + shift), "the week is written on the character")
 	expect(Hero.unpack(c.hero.id, Hero.pack(c.hero)).gbw == c.hero.gbw, "... and saved with it")
+	expect(c.hero.gbg ~= nil and Hero.unpack(c.hero.id, Hero.pack(c.hero)).gbg == c.hero.gbg, "the guild of that record is saved too (gbg)")
+	-- (S614) again with the same guild: a better run raises the record
+	run(1)
+	stand(pc, c, clerk.x - 30, clerk.y)
+	expect(X(pc, "enter").ok, "c enters again with guild 2")
+	local room3, mob3 = tree(c)
+	room3:damageMob(mob3, 120000, mob3.x - 20, c.hero.id)
+	run(D.boss.time + 2)
+	eq(X(pc, "view", true).war.mine, 2000, "a better run (2,000) replaces the record (1,000)")
 	local left = G(pc, "leave")
 	expect(left.ok and c.hero.guild == nil, "c leaves (guild 2 is disbanded): " .. tostring(left.why))
 	run(1)
@@ -487,7 +518,7 @@ do
 	expect(inv.ok, "a invites c: " .. tostring(inv.why))
 	expect(G(pc, "accept").ok and c.hero.guild == a.hero.guild, "c joins guild 1")
 	local v = X(pc, "view", true).war
-	expect(v ~= nil and v.entered == true and v.count == 3, "guild 1's board tells c: already entered this week")
+	expect(v ~= nil and v.blocked == true and not v.entered and v.count == 3, "guild 1's board tells c: recorded for another guild this week")
 	local again = X(pc, "enter")
 	expect(not again.ok and again.why == W.enterDone and c.scene == "ct", "c cannot enter again for the new guild in the same week")
 end
@@ -539,6 +570,6 @@ do
 	end
 	expect(told, "... and the player is told")
 	-- the normal way still ends at exactly the limit: the room clock stops counting hits after time seconds
-	expect(D.boss.time == 60 and D.boss.tries == 1, "the limit is 60 seconds, one entry a week")
+	expect(D.boss.time == 60 and D.boss.tries == 0, "the limit is 60 seconds, entries are not limited (S614: tries 0)")
 end
 War.clock = os.time

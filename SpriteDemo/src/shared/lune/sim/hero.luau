@@ -1179,6 +1179,7 @@ function Hero.pack(h)
 		gname = h.gname or false,
 		gout = h.gout, -- 길드를 나오거나 내보내진 때(2026-11-24 밤 — 그 뒤 하루는 다시 가입하지 못한다: server/lune/modules/guild.luau)
 		gbw = h.gbw, -- 길드 보스에 들어간 주(2026-11-24 저녁 — 길드를 옮겨도 한 주에 한 번: server/lune/modules/guildWar.luau)
+		gbg = h.gbg, -- 그 주에 기록을 낸 길드(2026-12-04 S614 — 같은 길드로는 몇 번이든 · 다른 길드로는 그 주에 못 든다: guildWar.luau War.otherGuild)
 		gapply = h.gapply, -- 가입 신청을 넣은 길드 { g = 번호, n = 이름, at }(2026-11-25 — 길드장이 받으면 들어간다: server/lune/modules/guild.luau)
 		friends = if h.friends and next(h.friends) ~= nil then h.friends else nil, -- 친구 목록(2026-11-27 — sim/friend.luau · server/lune/modules/friend.luau)
 	}
@@ -1245,6 +1246,9 @@ function Hero.unpack(id: any, data: any)
 	end
 	if whole(data.gbw, 0, 1e7) then
 		h.gbw = data.gbw
+	end
+	if typeof(data.gbg) == "string" and #data.gbg <= 40 then
+		h.gbg = data.gbg -- (2026-12-04 S614 — 이것이 생기기 전의 저장 = 없음: 지금의 길드로 본다)
 	end
 	h.friends = require(script.Parent.friend).clean(data.friends) -- 친구 목록(2026-11-27 — 이것이 생기기 전의 저장 = 빈 목록)
 	if typeof(data.gout) == "number" and data.gout > 0 and data.gout < 1e11 then

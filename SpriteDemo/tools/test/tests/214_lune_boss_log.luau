@@ -362,6 +362,22 @@ do
 	local bad = handlers.Admin(pAdmin, "boss", 0, "shadowarcher|normal|", 1)
 	expect(bad.ok == false and bad.boss == nil, "a failed read is said, not shown as 'no records'")
 	readFails = false
+	-- (2026-12-04 S614) any week back to the first one, or all weeks merged (-1): run numbers add · the fastest clear is the smallest · rows stay per week · skill damage adds
+	expect(typeof(b.maxBack) == "number" and b.maxBack >= 1, "the reply says how far back the weeks go")
+	table.clear(World.pastLogs)
+	docs[Boss.runName(WEEK - 1, "shadowarcher", "normal")] = { tr = 3, cl = 2, cs = 400, best = 1, dt = 4, fl = 1, np = { ["2"] = 2 }, cc = { riven = 2, mooni = 2 }, dp = { zzfar = 50 } }
+	docs[Boss.docName(WEEK - 1, "shadowarcher", "normal", "riven")] = { rows = { [Rank.charKey(9, 1)] = { c = "riven", lv = 100, pw = 10, ws = 0, as = 0, aw = 0, d = 5, t = 1 } }, sk = { zzskill = 1e12 } }
+	local all = handlers.Admin(pAdmin, "boss", -1, "shadowarcher|normal|riven", 1)
+	expect(all.ok and all.boss.back == -1, "all weeks: back = -1 · " .. tostring(all.msg))
+	eq(all.boss.run.tries, b.run.tries + 3, "all weeks: tries add")
+	eq(all.boss.run.clears, b.run.clears + 2, "all weeks: clears add")
+	eq(all.boss.run.best, 1, "all weeks: the fastest clear of any week")
+	expect(all.boss.run.dp[1] and all.boss.run.dp[1][1] == "zzfar", "all weeks: deaths per pattern add (last week's pattern is the most)")
+	eq(all.boss.sum.riven.n, 2, "all weeks: this week's riven row + last week's")
+	expect(all.boss.sk[1] and all.boss.sk[1][1] == "zzskill", "all weeks: skill damage adds up (last week's huge skill is the biggest share)")
+	expect(string.find(all.msg, "모든 주", 1, true) ~= nil, "the status line says all weeks: " .. tostring(all.msg))
+	local m = Boss.mergeRuns({ { tr = 1, best = 90 }, { tr = 2, best = 60, dp = { a = 1 } }, "x" })
+	expect(m.tr == 3 and m.best == 60 and m.dp.a == 1, "mergeRuns: counts add · smallest best · broken document skipped")
 end
 
 -- ---- (5) summons are booked under their own skill (2026-12-02 user "소환수 딜비중도 낮은거같고" - before this, every summon hit was "etc" = 「그 밖」 in the admin tab) ----

@@ -95,7 +95,7 @@ local function war(role, o)
 		table.insert(rows, { key = "k_" .. i, name = "길드원" .. i, role = "member", grade = 3, gname = "수습", done = false, d = 0 })
 	end
 	return {
-		week = 100, next = 0, total = 1111111110, joined = 3, count = #rows, entered = o.entered == true, mine = if o.entered then 987654321 else 0, rows = rows,
+		week = 100, next = 0, total = 1111111110, joined = 3, count = #rows, entered = o.entered == true, blocked = o.blocked == true, mine = if o.entered then 987654321 else 0, rows = rows,
 		pts = o.pts or 40, rank = o.rank or 1, used = o.used or 25, sk = o.sk or { dmg = 20, crit = 5 },
 		power = o.power or { dmg = { lv = 20, p = 15 }, crit = { lv = 5, p = 2.5 } },
 		grades = grades({ { id = 4, name = "여덟글자직급이름", base = "member", skill = true, manage = role == "manager" }, { id = 5, name = "WWWWWWWW", base = "member", skill = false, manage = false } }),
@@ -254,9 +254,14 @@ for _, code in { "ko", "en" } do
 			enter.click()
 			eq(last()[1], "enter", tag .. ": the second press enters")
 		end
+		-- (2026-12-04 S614 - the user: "길드 수호목 입장 계속 들어갈수있어야한다고 점수갱신하는거라고") after entering the button stays on (enter again - the best record stays)
 		body = draw("boss", war(role, { entered = true }), nil)
 		check(tag .. " boss entered", body)
-		expect(button("BossEnter").enabled == false and hasText(W.enterDone), tag .. ": after entering the button is off and says why")
+		expect(button("BossEnter").enabled == true and not hasText(W.enterDone) and hasText((string.gsub(W.bossTime, "{n}", tostring(D.boss.time)))), tag .. ": after entering the button stays on and says the best record stays")
+		-- only a record for another guild this week turns it off
+		body = draw("boss", war(role, { entered = false, blocked = true }), nil)
+		check(tag .. " boss blocked", body)
+		expect(button("BossEnter").enabled == false and hasText(W.enterDone), tag .. ": recorded for another guild this week - the button is off and says why")
 		town = false
 		body = draw("boss", war(role), nil)
 		check(tag .. " boss out of town", body)
@@ -436,7 +441,8 @@ do
 			table.insert(bad, k)
 		end
 	end
-	for _, t in { (string.gsub(W.gradeFull, "{n}", tostring(D.grades.max))), (string.gsub(W.runDone, "{n}", "1,234,567")), (string.gsub(W.runLeft, "{n}", "42")), (string.gsub(W.runWait, "{n}", tostring(D.boss.time))), (string.gsub(W.runBest, "{n}", "1.2M")), W.runHead } do
+	for _, t in { (string.gsub(W.gradeFull, "{n}", tostring(D.grades.max))), (string.gsub(W.runDone, "{n}", "1,234,567")), (string.gsub(W.runLeft, "{n}", "42")), (string.gsub(W.runWait, "{n}", tostring(D.boss.time))), (string.gsub(W.runBest, "{n}", "1.2M")), W.runHead,
+		(string.gsub(W.runEndSub, "{n}", "12,345")), (string.gsub(string.gsub(W.runEndKeep, "{n}", "1,000"), "{m}", "10,000")), (string.gsub(W.bossTime, "{n}", tostring(D.boss.time))) } do -- (S614: the end notices · the hint)
 		if Lang.hasHangul(Lang.t(t)) then
 			table.insert(bad, t .. " => " .. Lang.t(t))
 		end

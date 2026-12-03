@@ -2,7 +2,7 @@
 --  길드 마스터는 길드 ui 에서 여러가지 직급을 만들수 있어야해 … 각각 길드원이 이번주에 컨텐츠 참여를 했는지, 점수는 몇이 나왔는지 볼수있어야하고
 --  길드 스킬을 허용하는직급, 혀용하지않는직급, 부마스터, 마스터 등등 길드 관리권한이나 이런거 조절할수있는 ui 도 다 있어야하고").
 --  셈 = shared/lune/sim/guildWar.luau · 서버 = server/lune/modules/guildWar.luau(패킷 GuildWar — { ok, why, war = 판, board? }) · 글 · 수 = 공방 js/lune/design/guildwar.js(data/guildwar.generated).
---  판(war — sim/guildWar.luau의 GW.view): total 이번 주 길드 점수 · joined/count 참여한 수 · entered/mine 내가 들어갔는가 · 내 기록 · rows 길드원 줄{ key, name, role, grade, gname, done, d } ·
+--  판(war — sim/guildWar.luau의 GW.view): total 이번 주 길드 점수 · joined/count 참여한 수 · entered/mine 내가 들어갔는가 · 내 기록(이번 주의 가장 높은 것) · blocked 이번 주에 다른 길드의 기록을 냈다(입장이 꺼진다 — 서버가 단다, S614) · rows 길드원 줄{ key, name, role, grade, gname, done, d } ·
 --   pts 이번 주의 포인트 · rank 지난주의 순위 · used 찍은 수 · sk 스킬마다 찍은 수 · power 스킬마다 { lv, p } · grades 직급{ id, name, base, skill, manage } · canSkill · canManage · isMaster
 --  이 탭들은 길드 창의 탭 줄 아래(L.top) ~ 까닭 줄 위(L.bottom)를 쓴다 — 「길드 나가기」 · 「길드 하우스로」는 「길드원」 「초대」 탭에만 있다. [창의 꼴 · 치수는 제가 정한 것]
 --  env = { war 판, board 랭킹의 판, act(action, a, b) 서버에 부탁, refresh() 다시 그린다, sure(key, fn) · label(key, text) 한 번 더 눌러 확인, gradeBox 직급 이름 칸(한 번만 지은 것) }
@@ -100,7 +100,7 @@ function Tabs.boss(p: Frame, ctx, w: number, env)
 	Ui.text(p, if war.entered then Format.fill(W.bossMine, { n = Format.short(war.mine) }) else W.bossNone, 0, y + 32, w, { color = if war.entered then C.accent else C.dim })
 	local town = ctx.inTown == nil or ctx.inTown() == true
 	local inside = ctx.inGuildHouse ~= nil and ctx.inGuildHouse() == true
-	local can = not war.entered and town and not inside
+	local can = not war.blocked and town and not inside -- (2026-12-04 S614: 몇 번이든 들어간다 — 이번 주에 다른 길드의 기록을 냈을 때만 꺼진다)
 	local bw = math.floor((w - 8) / 2)
 	local enter = Ui.button(p, env.label("BossEnter", W.enter), 0, y + 48, bw, function()
 		env.sure("BossEnter", function()
@@ -114,7 +114,7 @@ function Tabs.boss(p: Frame, ctx, w: number, env)
 		env.act("rank", if Tabs.rankLast then "last" else nil)
 		env.refresh()
 	end).frame.Name = "RankOpen"
-	local hint = if war.entered then W.enterDone elseif not can then W.enterTown else Format.fill(W.bossTime, { n = D.boss.time })
+	local hint = if war.blocked then W.enterDone elseif not can then W.enterTown else Format.fill(W.bossTime, { n = D.boss.time })
 	Ui.text(p, hint, 0, y + 48 + Ui.M.button + 3, w, { color = C.dim })
 	-- 길드원마다: 직급 · 이름 · 이번 주 기록(들어가지 않았으면 —)
 	local ly = y + 48 + Ui.M.button + 18

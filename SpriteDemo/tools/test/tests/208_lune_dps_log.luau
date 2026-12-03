@@ -206,6 +206,31 @@ do
 	local bad = handlers.Admin(pAdmin, "dps", 0, "mooni", 1)
 	expect(bad.ok == false and bad.dps == nil, "a failed read is said, not shown as 'no records'")
 	readFails = false
+	-- (2026-12-04 S614 - the user: "보스 dps 무슨 지난주랑 이번주밖에 못봐? 이거 수집해야하는 데이터라고 계속 모아야 밸런스패치를하지")
+	--  any week back to the first one (Dps.FIRST), or all weeks merged (-1) - a character's rows of two weeks stay two rows
+	expect(typeof(d.maxBack) == "number" and d.maxBack >= 1, "the reply says how far back the weeks go (at least last week)")
+	table.clear(World.pastLogs)
+	local k1, k9 = Rank.charKey(5001, 1), Rank.charKey(5009, 1)
+	docs[("dps_%d_mooni"):format(WEEK - 1)] = { rows = {
+		[k1] = { c = "mooni", lv = 140, pw = 1000, ws = 0, as = 0, aw = 0, d = 500000, t = 1 },
+		[k9] = { c = "mooni", lv = 120, pw = 900, ws = 0, as = 0, aw = 0, d = 400000, t = 2 },
+	} }
+	local all = handlers.Admin(pAdmin, "dps", -1, "mooni", 1)
+	expect(all.ok and all.dps.back == -1 and all.dps.maxBack == d.maxBack, "all weeks: back = -1")
+	eq(all.dps.sum.mooni.n, 4, "all weeks: this week's two rows + last week's two")
+	eq(all.dps.sum.mooni.top, 3100000, "all weeks: the top of every week")
+	eq(all.dps.sum.riven.n, 1, "all weeks: riven's one row")
+	expect(string.find(all.msg, "모든 주", 1, true) ~= nil and string.find(all.msg, "~", 1, true) ~= nil, "the status line says all weeks and the dates: " .. tostring(all.msg))
+	local wk1 = handlers.Admin(pAdmin, "dps", 1, "mooni", 1)
+	expect(wk1.dps.back == 1 and wk1.dps.sum.mooni.n == 2 and wk1.dps.sum.mooni.top == 500000, "last week alone: its two rows")
+	expect(string.find(wk1.msg, "지난주 · ", 1, true) ~= nil, "the status line: " .. tostring(wk1.msg))
+	docs[("dps_%d_mooni"):format(WEEK - 1)] = { rows = {} }
+	eq(handlers.Admin(pAdmin, "dps", 1, "mooni", 1).dps.sum.mooni.n, 2, "a past week is read once per server (it does not change any more)")
+	local far = handlers.Admin(pAdmin, "dps", 9999, "mooni", 1)
+	expect(far.ok and far.dps.back == far.dps.maxBack, "a week before the first one = the first one")
+	eq(handlers.Admin(pAdmin, "dps", -5, "mooni", 1).dps.back, 0, "a broken week = this week")
+	local m = Dps.merge({ { week = 10, doc = { rows = { a = { d = 1, pw = 1 } } } }, { week = 11, doc = { rows = { a = { d = 2, pw = 1 }, b = { d = 3, pw = 1 } } } }, { week = 12, doc = "x" } })
+	expect(m.rows["a@10"] ~= nil and m.rows["a@11"] ~= nil and m.rows["b@11"] ~= nil and Dps.summary(m).n == 3, "merge: every week's rows stay their own · a broken document is skipped")
 end
 
 -- (4) the admin window's "DPS" tab is built, pressed and measured with the other tabs in 30_lune_admin.luau (it needs that test's screen parts)

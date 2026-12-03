@@ -846,7 +846,13 @@ do
 		warNow = table.clone(warNow)
 		warNow.entered, warNow.mine = true, 1234
 		view.refresh(me)
-		expect(button("BossEnter") ~= was and button("BossEnter").enabled == false, "들어간 뒤의 판이 오면 「입장」이 꺼진 것으로 다시 그려진다")
+		-- (2026-12-04 S614 — 사용자 "길드 수호목 입장 계속 들어갈수있어야한다고 점수갱신하는거라고": 들어간 뒤에도 「입장」은 켜져 있다 · 이번 주에 다른 길드의 기록을 냈을 때만 꺼진다)
+		expect(button("BossEnter") ~= was and button("BossEnter").enabled == true, "들어간 뒤의 판이 오면 다시 그려지고 「입장」은 켜진 채다(몇 번이든)")
+		local was2 = button("BossEnter")
+		warNow = table.clone(warNow)
+		warNow.entered, warNow.blocked = false, true
+		view.refresh(me)
+		expect(button("BossEnter") ~= was2 and button("BossEnter").enabled == false, "이번 주에 다른 길드의 기록을 냈다는 판이 오면 「입장」이 꺼진다")
 		-- 서버의 대답을 기다리는 동안(2026-11-24 밤 — 사용자: "누르고 한번더 뜨고 아무 피드백이 없으니까 한번더만 계속누르고 … 로딩창을 넣던가 해야될거아니야"):
 		--  창의 속을 덮고 무슨 일을 하는 중인지 적는다 · 대답이 오면 걷는다
 		do

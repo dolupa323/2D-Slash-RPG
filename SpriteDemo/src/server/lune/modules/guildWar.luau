@@ -150,9 +150,7 @@ function War.view(s, fresh: boolean?)
 	local copy = GW.clean(x)
 	GW.roll(copy, week) -- (보여 주기만 — 주가 바뀐 것은 다음에 쓸 때 적힌다)
 	local v = GW.view(copy, doc, key, week, War.clock())
-	if s.hero.gbw == week then
-		v.entered = true -- (다른 길드에서 이미 들어갔다)
-	end
+	v.blocked = War.otherGuild(s, gid, week) -- (이번 주에 다른 길드의 기록을 냈다 — 2026-12-04 S614: 그때만 입장이 꺼진다)
 	return v
 end
 
@@ -201,18 +199,24 @@ local function cleanText(s, text: string): boolean
 	return true
 end
 
+-- 이번 주에 다른 길드의 기록을 냈는가(gbw = 이 캐릭터가 들어간 주 · gbg = 그때의 길드 — 2026-11-24 저녁 "길드를 옮겨도 한 주에 한 번"의 남은 뜻:
+--  한 사람의 힘이 한 주에 두 길드의 점수가 되지 않게). gbg가 없는 옛 저장(S614 전에 들어갔다) = 지금의 길드로 본다 [제가 정한 것 — 막는 쪽보다 들여보내는 쪽]
+function War.otherGuild(s, gid: string, week: number): boolean
+	local h = s.hero
+	return h ~= nil and h.gbw == week and h.gbg ~= nil and h.gbg ~= gid
+end
+
 local ACTIONS = {}
--- 보스의 방에 들어간다(마을에서 · 이번 주에 아직 들어가지 않았을 때 — 들어가는 순간 이번 주의 기회를 쓴다)
+-- 보스의 방에 들어간다(마을에서 — 2026-12-04 S614: 몇 번이든 · 이번 주의 가장 높은 기록이 남는다. 막는 것은 이번 주에 다른 길드의 기록을 낸 캐릭터뿐)
 function ACTIONS.enter(s)
-	local gid, _, x, key = mine(s, true)
+	local gid, _, _, key = mine(s, true)
 	if not gid then
 		return false, W.off
 	elseif not hooks.inTown(s) then
 		return false, W.enterTown
 	end
 	local week = weekNow()
-	local done = GW.mine(x, key, week)
-	if done or s.hero.gbw == week then -- (gbw = 이 캐릭터가 들어간 주 — 길드를 옮겨도 한 주에 한 번)
+	if War.otherGuild(s, gid, week) then
 		return false, W.enterDone
 	end
 	local ok, why = change(gid, function(old)
@@ -223,6 +227,7 @@ function ACTIONS.enter(s)
 	end
 	s.gbRun = { gid = gid, key = key, week = week }
 	s.hero.gbw = week
+	s.hero.gbg = gid
 	s.dirty = true
 	hooks.enterBoss(s)
 	Guild.raw.ping(gid)
@@ -427,16 +432,23 @@ function War.finish(s, total: number): number
 		return 0
 	end
 	local dps = math.max(0, math.floor(total / D.boss.time))
-	local ok, sum = change(run.gid, function(old)
+	local ok, sum, x = change(run.gid, function(old)
 		return GW.txScore(old, run.key, dps, run.week, War.clock())
 	end)
 	if ok and typeof(sum) == "number" then
 		rankSet(run.week, run.gid, sum)
 	end
 	pcall(Guild.raw.ping, run.gid)
+	-- 이번 주의 가장 높은 기록(2026-12-04 S614 — 몇 번이든 들어간다): 이번 판이 그보다 낮으면 「그대로 남는다」고 알린다
+	local best = dps
+	if ok and typeof(x) == "table" then
+		local _, mineD = GW.mine(x, run.key, run.week)
+		best = math.max(dps, mineD)
+	end
+	local why = if best > dps then Format.fill(W.runEndKeep or W.runEndSub, { n = Format.comma(dps), m = Format.comma(best) }) else Format.fill(W.runEndSub, { n = Format.comma(dps) })
 	-- 끝났다는 알림: 화면 위의 큰 알림으로(ItemDone의 action "gboss" — 화면 boot.luau가 Guide.banner로 띄운다 · 2026-11-24 밤)
 	pcall(function()
-		Guild.raw.hooks().fire("ItemDone", s.player, { action = "gboss", ok = true, why = Format.fill(W.runEndSub, { n = Format.comma(dps) }) })
+		Guild.raw.hooks().fire("ItemDone", s.player, { action = "gboss", ok = true, why = why })
 	end) -- (the player may have left · the number with commas, not 만 · 억: the server always writes Korean and an English screen cannot translate those units)
 	return dps
 end

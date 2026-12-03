@@ -218,4 +218,17 @@ do
 	local bad = handlers.Admin(pa, "stat", 0, "lvt")
 	expect(bad and bad.ok == false, "a failed read is said")
 	readFails = false
+	-- (2026-12-04 S614) any week back to the first one, or all weeks merged (-1): characters per band add (character-weeks) · level-ups and their seconds add
+	expect(typeof(got.stat.maxBack) == "number" and got.stat.maxBack >= 1, "the reply says how far back the weeks go")
+	table.clear(World.pastLogs)
+	docs[Stat.actName(WEEK - 1)] = { riven = { [tostring(Stat.band(1))] = 4 } }
+	docs[Stat.lvtName(WEEK - 1)] = { riven = { ["42"] = { 1, 1050 } } }
+	local all = handlers.Admin(pa, "stat", -1, "act")
+	expect(all and all.ok and all.stat.back == -1 and all.stat.rows.riven.cells[Stat.band(1)] == 5, "all weeks: this week's 1 + last week's 4 · " .. tostring(all and all.msg))
+	local allT = handlers.Admin(pa, "stat", -1, "lvt")
+	expect(allT and allT.ok and allT.stat.rows.riven.total.n == 2 and math.abs(allT.stat.rows.riven.total.min - (450 + 1050) / 2 / 60) < 1e-9, "all weeks: level time = all seconds / all level-ups")
+	local wk1 = handlers.Admin(pa, "stat", 1, "act")
+	expect(wk1 and wk1.ok and wk1.stat.rows.riven.total == 4, "last week alone")
+	local m = Stat.merge("act", { { a = { ["1"] = 2 } }, { a = { ["1"] = 3, ["2"] = 1 } }, "x" })
+	expect(m.a["1"] == 5 and m.a["2"] == 1, "merge: bands add · broken document skipped")
 end

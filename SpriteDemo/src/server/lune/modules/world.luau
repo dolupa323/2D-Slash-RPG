@@ -4984,6 +4984,47 @@ function World.winterAdmin(s, what: string, a: any, c: any)
 	return { ok = false, msg = "없는 명령" }
 end
 
+-- 관리 창의 밸런스 기록(「DPS」 · 「보스 DPS」)에서 고르는 주(2026-12-04 S614 — 사용자 "보스 dps 무슨 지난주랑 이번주밖에 못봐? 이거 수집해야하는 데이터라고
+--  계속 모아야 밸런스패치를하지"): 그 전에는 이번 주 · 지난주 둘만 물었다(저장소에는 모든 주가 남아 있다 — 지우는 곳이 없다).
+--  a = 몇 주 전(0 이번 주 · 1 지난주 · … 기록을 모으기 시작한 주 first까지) · -1 = 모든 주(first부터 이번 주까지 합친다) → 주의 목록 · 고른 것(back) · 가장 먼 back
+--  (World의 것으로 둔다 — 이 파일의 맨 바깥 local이 200개에 닿아 있다)
+--  늘 지난주까지는 고를 수 있다(처음 주가 이번 주여도 — 전의 두 단추와 같게)
+function World.logWeeks(a: any, now: number, first: number): ({ number }, number, number)
+	local cur = require(lune.sim.weekly).weekOf(now)
+	local from = math.min(first, cur - 1)
+	local maxBack = cur - from
+	if a == -1 or a == "all" then
+		local list = {}
+		for w = from, cur do
+			table.insert(list, w)
+		end
+		return list, -1, maxBack
+	end
+	local back = math.clamp(math.floor(tonumber(a) or 0), 0, maxBack)
+	return { cur - back }, back, maxBack
+end
+-- 지난 주의 기록은 더 바뀌지 않는다 → 이 서버가 한 번 읽은 것은 다시 읽지 않는다(모든 주를 합칠 때 저장소를 덜 두드린다 · 이번 주의 것은 늘 새로 읽는다)
+World.pastLogs = {} :: { [string]: any }
+function World.logRead(name: string, week: number, reader: () -> any): any
+	local cur = require(lune.sim.weekly).weekOf(os.time())
+	if week < cur and World.pastLogs[name] ~= nil then
+		return World.pastLogs[name]
+	end
+	local doc = reader()
+	if doc ~= nil and week < cur then
+		World.pastLogs[name] = doc
+	end
+	return doc
+end
+-- 고른 주의 말 + 날짜(한국 시각 목요일부터 수요일까지 — 「지난주 · 11-26~12-02」 · 모든 주 = 처음 주의 목요일부터 이번 주의 수요일까지)
+function World.weekWord(back: number, first: number): string
+	local cur = require(lune.sim.weekly).weekOf(os.time())
+	local w1, w2 = if back == -1 then math.min(first, cur - 1) else cur - back, if back == -1 then cur else cur - back
+	local da, db = os.date("!*t", w1 * 7 * 86400) :: any, os.date("!*t", (w2 * 7 + 6) * 86400) :: any
+	local word = if back == -1 then "모든 주" elseif back == 0 then "이번 주" elseif back == 1 then "지난주" else ("%d주 전"):format(back)
+	return ("%s · %02d-%02d~%02d-%02d"):format(word, da.month, da.day, db.month, db.day)
+end
+
 local function onAdmin(player, what: string, a: any, b: any, c: any)
 	if not Admin.is(player) then
 		return nil
@@ -5286,44 +5327,59 @@ local function onAdmin(player, what: string, a: any, b: any, c: any)
 		if not Store.dpsGet then
 			return no("기록을 읽지 못했다")
 		end
-		local back = if a == 1 then 1 else 0
-		local week = require(lune.sim.guildWar).weekOf(os.time()) - back
+		-- (2026-12-04 S614: a = 몇 주 전 · -1 모든 주 — logWeeks)
+		local weeks, back, maxBack = World.logWeeks(a, os.time(), DpsLog.FIRST)
 		local class = if typeof(b) == "string" and CLASSES.classes[b] then b else CLASSES.order[1]
 		local sum, rows, pages, page, total = {}, {}, 1, 1, 0
 		for _, id in CLASSES.order do
-			local doc = Store.dpsGet(week, id)
-			if doc == nil then
-				return no("기록을 읽지 못했다 — 잠시 뒤에 다시")
+			local list = {}
+			for _, wk in weeks do
+				local doc = World.logRead(("dps_%d_%s"):format(wk, id), wk, function()
+					return Store.dpsGet(wk, id)
+				end)
+				if doc == nil then
+					return no("기록을 읽지 못했다 — 잠시 뒤에 다시")
+				end
+				table.insert(list, { week = wk, doc = doc })
 			end
+			local doc = if #list == 1 then list[1].doc else DpsLog.merge(list)
 			sum[id] = DpsLog.summary(doc)
 			total += sum[id].n
 			if id == class then
 				rows, pages, page = DpsLog.page(doc, c)
 			end
 		end
-		return { ok = true, msg = (if back == 1 then "지난주 길드 보스 기록 %d개" else "이번 주 길드 보스 기록 %d개"):format(total), dps = { back = back, class = class, sum = sum, rows = rows, pages = pages, page = page } }
+		return { ok = true, msg = ("%s 길드 보스 기록 %d개"):format(World.weekWord(back, DpsLog.FIRST), total), dps = { back = back, maxBack = maxBack, class = class, sum = sum, rows = rows, pages = pages, page = page } }
 	elseif what == "stat" then
 		-- 밸런스 근거(2026-11-29 — 관리 창 「DPS」 탭의 「인구」 · 「레벨 시간」 · shared sim/statLog.luau): a = 주(0 이번 주 · 1 지난주) · b = "act" | "lvt"
 		local Stat = require(lune.sim.statLog)
 		if not Store.logGet then
 			return no("기록을 읽지 못했다")
 		end
-		local back = if a == 1 then 1 else 0
-		local week = require(lune.sim.weekly).weekOf(os.time()) - back
+		-- (2026-12-04 S614: a = 몇 주 전 · -1 모든 주 — 「인구」는 주마다 센 사람의 합 = 캐릭터 x 주)
+		local weeks, back, maxBack = World.logWeeks(a, os.time(), Stat.FIRST)
 		local view = if b == "lvt" then "lvt" else "act"
-		local doc = Store.logGet(if view == "lvt" then Stat.lvtName(week) else Stat.actName(week))
-		if doc == nil then
-			return no("기록을 읽지 못했다 — 잠시 뒤에 다시")
+		local docs = {}
+		for _, wk in weeks do
+			local name = if view == "lvt" then Stat.lvtName(wk) else Stat.actName(wk)
+			local doc = World.logRead(name, wk, function()
+				return Store.logGet(name)
+			end)
+			if doc == nil then
+				return no("기록을 읽지 못했다 — 잠시 뒤에 다시")
+			end
+			table.insert(docs, doc)
 		end
+		local doc = if #docs == 1 then docs[1] else Stat.merge(view, docs)
 		local rows = if view == "lvt" then Stat.lvtView(doc, CLASSES.order) else Stat.actView(doc, CLASSES.order)
 		local total = 0
 		for _, id in CLASSES.order do
 			total += if view == "lvt" then rows[id].total.n else rows[id].total
 		end
 		local msg = if view == "lvt" then ("레벨업 %d번(%s)") else ("논 캐릭터 %d명(%s)")
-		return { ok = true, msg = msg:format(total, if back == 1 then "지난주" else "이번 주"), stat = { back = back, view = view, rows = rows } }
+		return { ok = true, msg = msg:format(total, World.weekWord(back, Stat.FIRST)), stat = { back = back, maxBack = maxBack, view = view, rows = rows } }
 	elseif what == "boss" then
-		-- 레이드 보스 기록(2026-11-29 — 관리 창 「보스 DPS」 탭 · shared sim/bossLog.luau): a = 주(0 이번 주 · 1 지난주) · b = "보스|난이도|직업"(직업이 비면 요약) · c = 쪽.
+		-- 레이드 보스 기록(2026-11-29 — 관리 창 「보스 DPS」 탭 · shared sim/bossLog.luau): a = 주(0 이번 주 · n 몇 주 전 · -1 모든 주 — S614) · b = "보스|난이도|직업"(직업이 비면 요약) · c = 쪽.
 		--  판의 숫자(도전 · 격파 · 시간 · 쓰러짐 · 인원 · 직업) + 다섯 직업의 요약(가장 큰 스킬의 몫) — 직업을 고르면 그 직업의 줄들(전투력 높은 차례)과 스킬의 몫
 		local BossLog = require(lune.sim.bossLog)
 		local Weekly = require(lune.sim.weekly)
@@ -5331,22 +5387,37 @@ local function onAdmin(player, what: string, a: any, b: any, c: any)
 		if not Store.logGet then
 			return no("기록을 읽지 못했다")
 		end
-		local back = if a == 1 then 1 else 0
-		local week = Weekly.weekOf(os.time()) - back
+		-- (2026-12-04 S614: a = 몇 주 전 · -1 모든 주 — 판의 숫자는 더하고 · 줄은 주마다의 줄 그대로 · 스킬의 몫은 피해를 더해서)
+		local weeks, back, maxBack = World.logWeeks(a, os.time(), BossLog.FIRST)
 		local bs, ms, cs = string.match(if typeof(b) == "string" then b else "", "^([%w_]*)|([%w_]*)|([%w_]*)$")
 		local boss = if bs and Weekly.boss(bs) then bs else Weekly.DATA.bosses[1].id
 		local mode = if ms and table.find(Weekly.MODES, ms) then ms else Weekly.MODES[1]
 		local class = if cs and CLASSES.classes[cs] then cs else nil
-		local run = Store.logGet(BossLog.runName(week, boss, mode))
-		if run == nil then
-			return no("기록을 읽지 못했다 — 잠시 뒤에 다시")
+		local function readName(name: string, wk: number)
+			return World.logRead(name, wk, function()
+				return Store.logGet(name)
+			end)
 		end
-		local sum, top, rows, pages, page, sk = {}, {}, {}, 1, 1, {}
-		for _, id in CLASSES.order do
-			local doc = Store.logGet(BossLog.docName(week, boss, mode, id))
-			if doc == nil then
+		local runs = {}
+		for _, wk in weeks do
+			local one = readName(BossLog.runName(wk, boss, mode), wk)
+			if one == nil then
 				return no("기록을 읽지 못했다 — 잠시 뒤에 다시")
 			end
+			table.insert(runs, one)
+		end
+		local run = if #runs == 1 then runs[1] else BossLog.mergeRuns(runs)
+		local sum, top, rows, pages, page, sk = {}, {}, {}, 1, 1, {}
+		for _, id in CLASSES.order do
+			local list = {}
+			for _, wk in weeks do
+				local one = readName(BossLog.docName(wk, boss, mode, id), wk)
+				if one == nil then
+					return no("기록을 읽지 못했다 — 잠시 뒤에 다시")
+				end
+				table.insert(list, { week = wk, doc = one })
+			end
+			local doc = if #list == 1 then list[1].doc else BossLog.mergeDocs(list)
 			sum[id] = DpsLog.summary(doc)
 			top[id] = BossLog.shares(doc, 1)[1]
 			if id == class then
@@ -5356,7 +5427,7 @@ local function onAdmin(player, what: string, a: any, b: any, c: any)
 		end
 		local rv = BossLog.runView(run)
 		local bname = (Weekly.boss(boss) :: any).name
-		return { ok = true, msg = ("%s · %s · 격파 %d판"):format(bname, if mode == "hard" then "하드" else "노말", rv.clears), boss = { back = back, boss = boss, mode = mode, class = class, run = rv, sum = sum, top = top, rows = rows, pages = pages, page = page, sk = sk } }
+		return { ok = true, msg = ("%s · %s · %s · 격파 %d판"):format(World.weekWord(back, BossLog.FIRST), bname, if mode == "hard" then "하드" else "노말", rv.clears), boss = { back = back, maxBack = maxBack, boss = boss, mode = mode, class = class, run = rv, sum = sum, top = top, rows = rows, pages = pages, page = page, sk = sk } }
 	elseif what == "census" then
 		-- 직업별 인구(2026-11-21): 이 판 이후 접속한 캐릭터의 직업마다의 수(세계 기록 census — World.censusOf)
 		local rec = if Store.censusGet then Store.censusGet() else nil

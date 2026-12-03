@@ -1,7 +1,7 @@
 -- Guild boss records as a balance gauge (2026-11-25) - the user:
 --  "이제 최선의 dps 를 계속 길드보스 허수아비로 치잖아 이걸 다 수집해서 이게 약간 밸런스지표로 삼으면되는거야 이론상 최대 dps 를 유저가 계속 뽑아주는거라서
 --   어떤 스펙에서 어느정도 dps 가 나오는지 정확하게 파악할수있는거지"
---  Every finished guild boss run (60 s on the guardian tree, one run per character per week) writes one row: who it was by spec, and the damage per second.
+--  Every finished guild boss run (60 s on the guardian tree - as many runs as wanted since S614 2026-12-04, the week's best stays) writes one row: who it was by spec, and the damage per second.
 --   row = { c class · lv level · pw power (Hero.power) · ws weapon stars · as armor stars summed · aw 1 = awakening learned · d damage per second · t when (os.time) }
 --  Kept per week (Thursday 00:00 KST - the guild week) and per class, one row per character = that character's best of the week
 --   (server store.luau Store.dpsAdd · world.luau World.dpsLog). Read by the admin window's "DPS" tab (world.luau onAdmin "dps").
@@ -55,6 +55,26 @@ local function clean(doc: any): { any }
 		end
 	end
 	return list
+end
+
+-- (2026-12-04 S614 - the user: "보스 dps 무슨 지난주랑 이번주밖에 못봐? 이거 수집해야하는 데이터라고 계속 모아야 밸런스패치를하지"):
+--  every week's documents are kept in the store (nothing deletes them) - the admin tabs only ever asked for this week and last week.
+--  Now they ask for any week back to the first one, or all weeks merged. FIRST = the first week with records (Thursday-week index - GW.weekOf):
+--  2968 = the week of 2026-11-19 ~ 11-25 (S515 started writing on 11-25)
+Dps.FIRST = 2968
+-- several weeks of one class merged into one document: list = { { week = number, doc = document } … } · a character's row of each week stays its own row
+function Dps.merge(list): any
+	local rows = {}
+	for _, e in list do
+		if typeof(e) == "table" and typeof(e.doc) == "table" and typeof(e.doc.rows) == "table" then
+			for key, r in e.doc.rows do
+				if typeof(r) == "table" then
+					rows[tostring(key) .. "@" .. tostring(e.week)] = r
+				end
+			end
+		end
+	end
+	return { rows = rows }
 end
 
 -- one class's numbers: n rows · avg / top damage per second · pw average power · per = damage per second for one point of power (sum of damage / sum of power)

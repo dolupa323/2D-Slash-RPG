@@ -61,12 +61,27 @@ AdminWindow.BOSS_COL = { { 0, 28 }, { 28, 56 }, { 84, 52 }, { 136, 48 }, { 184, 
 AdminWindow.MODE_NAME = { normal = "노말", hard = "하드" }
 -- 「DPS」 탭의 「인구」 · 「레벨 시간」 표의 칸(2026-11-29 — shared sim/statLog.luau): 직업 · 레벨 구간 여섯 · 합(전체)
 AdminWindow.STAT_COL = { { 0, 68 }, { 68, 58 }, { 126, 58 }, { 184, 58 }, { 242, 58 }, { 300, 58 }, { 358, 58 }, { 416, 64 } }
--- 「DPS」 탭 첫 줄의 단추: 이번 주 · 지난주 · 보기 셋(길드 보스 · 인구 · 레벨 시간). onWeek(주) · onView(보기)
-function AdminWindow.dpsViews(back: number, current: string, onWeek: (number) -> (), onView: (string) -> ())
-	local list = {
-		{ text = "이번 주", id = "dpsWeek0", w = 56, main = back == 0, on = function() onWeek(0) end },
-		{ text = "지난주", id = "dpsWeek1", w = 56, main = back == 1, on = function() onWeek(1) end },
+-- 고른 주의 이름(2026-12-04 S614): 0 이번 주 · 1 지난주 · n 「n주 전」 · -1 모든 주
+function AdminWindow.weekName(back: number): string
+	return if back == -1 then "모든 주" elseif back == 0 then "이번 주" elseif back == 1 then "지난주" else ("%d주 전"):format(back)
+end
+-- 주를 고르는 단추 넷(2026-12-04 S614 — 사용자 "보스 dps 무슨 지난주랑 이번주밖에 못봐? 이거 수집해야하는 데이터라고 계속 모아야 밸런스패치를하지"):
+--  전에는 「이번 주」 · 「지난주」 둘뿐 → 「<」 한 주 앞(기록을 모으기 시작한 주 = 서버가 보낸 maxBack까지) · 가운데 = 고른 주의 이름(누르면 이번 주로) ·
+--  「>」 한 주 뒤(이번 주까지) · 「모든 주」(모은 주를 모두 합친다). 모든 주에서 「<」 = 지난주 · 「>」 = 이번 주. idp = 단추 이름의 앞(dpsWeek · bossWeek)
+function AdminWindow.weekButtons(idp: string, back: number, maxBack: number?, onWeek: (number) -> ())
+	local far = math.max(0, tonumber(maxBack) or 1)
+	local older = if back == -1 then math.min(1, far) else math.min(back + 1, far)
+	local newer = if back == -1 then 0 else math.max(back - 1, 0)
+	return {
+		{ text = "<", id = idp .. "Older", w = 22, on = function() onWeek(older) end },
+		{ text = AdminWindow.weekName(if back == -1 then 0 else back), id = idp .. "Pick", w = 56, main = back >= 0, on = function() onWeek(0) end },
+		{ text = ">", id = idp .. "Newer", w = 22, on = function() onWeek(newer) end },
+		{ text = "모든 주", id = idp .. "All", w = 52, main = back == -1, on = function() onWeek(-1) end },
 	}
+end
+-- 「DPS」 탭 첫 줄의 단추: 주 넷(AdminWindow.weekButtons) · 보기 셋(길드 보스 · 인구 · 레벨 시간). onWeek(주) · onView(보기)
+function AdminWindow.dpsViews(back: number, current: string, onWeek: (number) -> (), onView: (string) -> (), maxBack: number?)
+	local list = AdminWindow.weekButtons("dpsWeek", back, maxBack, onWeek)
 	for _, v in { { "guild", "길드 보스" }, { "act", "인구" }, { "lvt", "레벨 시간" } } do
 		table.insert(list, { text = v[2], id = "dpsView_" .. v[1], w = 40, main = current == v[1], on = function() onView(v[1]) end })
 	end
@@ -261,7 +276,7 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 		end)
 	end
 
-	-- 「DPS」 탭: 길드 보스 기록을 서버에 묻는다(주 0 이번 주 · 1 지난주 · 직업 · 쪽 — 서버 world.luau onAdmin "dps")
+	-- 「DPS」 탭: 길드 보스 기록을 서버에 묻는다(주 0 이번 주 · n 몇 주 전 · -1 모든 주(S614) · 직업 · 쪽 — 서버 world.luau onAdmin "dps")
 	function view.dpsAsk(back: number, class: string?, n: number?)
 		dpsAsked = true
 		ask("dps", back, class, n, function(got)
@@ -965,7 +980,7 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 				else
 					view.statAsk(sg.back, which)
 				end
-			end))
+			end, sg.maxBack))
 			local COL = AdminWindow.STAT_COL
 			local function cells(yy: number, list, colors)
 				for i, text in list do
@@ -1013,7 +1028,7 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 			else
 				Ui.text(p, "그 주(목요일 0시부터)에 한 번이라도 들어온 캐릭터를, 그 주에 처음 들어온 때의 레벨 구간에 한 번 센다. 관리자 · 손님은 빼고.", 0, y, w, { color = C.off, lines = 2 })
 				y += 28
-				Ui.text(p, "직업마다 지금 몇 명이 어느 구간에서 노는지 — 「계정」 탭의 직업별 인구는 만든 캐릭터 모두를 센다.", 0, y, w, { color = C.off, lines = 2 })
+				Ui.text(p, if sg.back == -1 then "「모든 주」 = 주마다 센 수의 합(여러 주에 논 캐릭터는 그 주의 수만큼 센다)." else "직업마다 지금 몇 명이 어느 구간에서 노는지 — 「계정」 탭의 직업별 인구는 만든 캐릭터 모두를 센다.", 0, y, w, { color = C.off, lines = 2 })
 			end
 		elseif tab == "dps" then
 			-- 길드 보스 기록(2026-11-25 사용자: "이제 최선의 dps 를 계속 길드보스 허수아비로 치잖아 이걸 다 수집해서 이게 약간 밸런스지표로 삼으면되는거야 …
@@ -1032,7 +1047,7 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 				else
 					view.statAsk(got.back, which)
 				end
-			end))
+			end, got.maxBack))
 			local cs = {}
 			for _, id in CLASSES.order do
 				table.insert(cs, { text = CLASSES.classes[id].name, id = "dpsClass_" .. id, w = 64, main = got.class == id, on = function() view.dpsAsk(got.back, id, 1) end })
@@ -1073,7 +1088,7 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 			end
 			local py = rowsTop + require(lune.sim.dpsLog).PER * 14 + 2 -- (쪽 줄은 늘 같은 자리 — 그 쪽의 줄 수가 달라도 · 2 x 28 + 84 + 8 + 14 + 112 + 2 = 276: 단추 20까지 296 ≤ 쪽의 높이 308)
 			Ui.text(p, ("%d / %d쪽"):format(got.page, got.pages), 0, py + 5, 80, { color = C.dim })
-			Ui.text(p, "캐릭터마다 그 주의 최고 기록 한 줄", 84, py + 5, w - 124 - 88, { color = C.off })
+			Ui.text(p, if got.back == -1 then "캐릭터마다 주마다의 최고 기록 한 줄" else "캐릭터마다 그 주의 최고 기록 한 줄", 84, py + 5, w - 124 - 88, { color = C.off })
 			Ui.button(p, "이전 쪽", w - 124, py, 60, function()
 				if got.page > 1 then
 					view.dpsAsk(got.back, got.class, got.page - 1)
@@ -1097,10 +1112,9 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 			end
 			local got = bossGot or { back = 0, boss = first, mode = Weekly.MODES[1], class = nil, run = BossLog.runView(nil), sum = {}, top = {}, rows = {}, pages = 1, page = 1, sk = {} }
 			local rv = got.run or BossLog.runView(nil)
-			local top = {
-				{ text = "이번 주", id = "bossWeek0", w = 60, main = got.back == 0, on = function() view.bossAsk(0, got.boss, got.mode, got.class, 1) end },
-				{ text = "지난주", id = "bossWeek1", w = 60, main = got.back == 1, on = function() view.bossAsk(1, got.boss, got.mode, got.class, 1) end },
-			}
+			local top = AdminWindow.weekButtons("bossWeek", got.back, got.maxBack, function(back)
+				view.bossAsk(back, got.boss, got.mode, got.class, 1)
+			end)
 			for _, m in Weekly.MODES do
 				table.insert(top, { text = AdminWindow.MODE_NAME[m] or m, id = "bossMode_" .. m, w = 50, main = got.mode == m, on = function() view.bossAsk(got.back, got.boss, m, got.class, 1) end })
 			end
