@@ -890,12 +890,10 @@ do
 		eq(sideName(), WM.node(res[1].region, res[1].node).name, "찾기: 줄을 누르면 그 장소")
 		expect(view.find("   ") == nil, "찾기: 빈 글이면 줄이 없다")
 		expect(#WM.search("zzzz없는이름") == 0, "찾기: 없는 이름이면 빈 표")
-		if hits["tab:" .. WM.region("r1").name] then
-			hits["tab:" .. WM.region("r1").name]()
-		else -- (탭이 다 들어가지 않으면 「세계」와 지금 보는 지역의 탭만 — 2026-12-01 밤 7지역을 열어 지역이 아홉: 한국어도 「세계」에서 지역을 누른다)
-			hits["tab:세계"]()
-			hits["Hit_r1"]()
-		end
+		-- 「세계」에서 초승 고개를 누른다(2026-12-03 S606 — 지역이 열하나: 한국어 탭 줄도 다 들어가지 않아 「세계」 + 지금 보는 지역의 탭만.
+		--  그 전에는 「초승 고개」 탭을 바로 눌렀다 — hits에 남은 그 이름의 탭은 앞서 초승 고개를 볼 때의 「지금 지역」 탭(누르면 아무 일도 없다)이라 거기에 걸렸다)
+		hits["tab:세계"]()
+		hits["Hit_r1"]()
 		hits["HitName_r1bh"]()
 		eq(sideName(), "옛 은신처", "지역의 탭으로 돌아와 다시 고른다")
 		-- 그림 위의 이름표(WM.worldPlates): 그림 밖으로 나가지 않고 · 같은 높이의 것끼리 겹치지 않는다(영문의 긴 이름 — 화롯골 110점 · 만월성 100점이 88점 떨어져 있다)
@@ -933,7 +931,8 @@ do
 			hits["Hit_r3"]()
 			expect(hits["Hit_" .. D.regions.r3.nodes[1].id] ~= nil, "world art: a zone opens that region's map")
 			D.world, ASSETS2["worldmap_world.png"] = hadWorld, hadImg
-			hits["tab:" .. WM.region("r1").name]()
+			hits["tab:세계"]() -- (지역이 열하나 — 탭 줄이 「세계」 + 지금 지역뿐: 위와 같다 · 2026-12-03 S606)
+			hits["Hit_r1"]()
 			hits["HitName_r1bh"]()
 		end
 	end

@@ -190,7 +190,6 @@ return {
 				ask = "눈마루 마을로 가실래요?",
 				locked = "궁의 외벽 일부터 마치고 오세요. 그때 태워 드릴게요.",
 				soon = "북쪽 비행선은 아직 뜨지 않아요. 뜨는 날이 오면 알려 드릴게요.",
-				closed = "북쪽 비행선은 아직 뜨지 않아요. 뜨는 날이 오면 알려 드릴게요.",
 			},
 			{
 				id = "r8t_r6st",
@@ -217,7 +216,6 @@ return {
 				ask = "모래샘 마을로 가실래요?",
 				locked = "호수의 일부터 마치고 오세요. 그때 태워 드릴게요.",
 				soon = "모래배는 아직 뜨지 않아요. 뜨는 날이 오면 알려 드릴게요.",
-				closed = "모래배는 아직 뜨지 않아요. 뜨는 날이 오면 알려 드릴게요.",
 			},
 			{
 				id = "r9t_r6t",
@@ -1108,7 +1106,6 @@ return {
 				},
 				time = 1200,
 				potionCap = 20,
-				dev = true,
 				first = { parties = 3, title = "fc_blackclaw", mode = "hard" },
 			},
 			{
@@ -1171,7 +1168,6 @@ return {
 				},
 				time = 1200,
 				potionCap = 20,
-				dev = true,
 				first = { parties = 3, title = "fc_blacktail", mode = "hard" },
 			},
 			{

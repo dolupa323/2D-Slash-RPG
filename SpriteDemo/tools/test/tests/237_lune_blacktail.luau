@@ -19,7 +19,7 @@ local DT = 1 / 20
 -- ---- ① 자료 ----
 local b = Weekly.boss("blacktail")
 expect(b ~= nil and b.room == "r9fd" and b.quest == "wq13" and b.door.scene == "r9d4" and b.boxRoom == "wkbox_tail", "검은 꼬리: 방 꺼진 샘의 바닥 · 보스 퀘스트 · 문은 꼬리가 잠든 곳 · 보상의 방")
-expect(b ~= nil and b.dev == true, "닫힌 지역의 보스 — release false(관리자만)")
+expect(b ~= nil and not b.dev, "공개된 보스(2026-12-03 S606 사용자 \"8,9지역, 보스도 바로 공개여\" — 그 전: release false · 관리자만)")
 expect(b ~= nil and b.normal.need == 160 and b.hard.need == 165, "노말 Lv.160 · 하드 Lv.165")
 local lg = Weekly.boss("lavagiant")
 expect(lg ~= nil and b ~= nil and b.normal.hp == lg.normal.hp and b.hard.hp == lg.hard.hp and b.hard.hit == lg.hard.hit and b.hard.tempo == lg.hard.tempo,
@@ -67,7 +67,7 @@ end
 local A = def.story.anim
 expect(A.poses and A.poses.dry and A.poses.dry[1] == "burrow" and A.poses.stagger and A.poses.stagger[1] == "death", "기믹의 자세: 숨음 = 잠행의 끝 장 · 휘청 = 쓰러짐의 첫 장")
 local q = Quests.def("wq13")
-expect(q ~= nil and q.after == "r9m10" and q.giver == "bowguide" and q.playable == false, "보스 퀘스트: 바람솔의 「꺼지는 사막」(메인 끝 뒤) · 닫힌 동안 받을 수 없다")
+expect(q ~= nil and q.after == "r9m10" and q.giver == "bowguide" and q.playable == true, "보스 퀘스트: 바람솔의 「꺼지는 사막」(메인 끝 뒤) · 9지역을 열어 받을 수 있다(S606)")
 local function findId(t, id: string, seen)
 	if typeof(t) ~= "table" or seen[t] then
 		return nil

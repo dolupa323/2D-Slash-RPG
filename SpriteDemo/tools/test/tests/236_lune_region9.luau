@@ -1,7 +1,7 @@
 -- 「달의 계승자」 — 9지역 은모래 사막(2026-12-03 — 공방 design/desertPlan.js · world.js의 r9 · questplay.js의 PLAY9 · maps.js의 r9t ~ r9d4 · LUNE_PLAN S602)
 --  사용자: "165 지역하나 만들고 / 용암거인이랑 동일밸류로" → Lv.160~170(백석 도성과 나란히) · 안 B(모래 폐허)
---   → 지역은 지어져 있고(맵 열여덟 · 몬스터 열하나 · 메인 열 · 사이드 여섯), 여느 사람에게는 보이지도 닿지도 않는다(닫힌 지역 — 공방 world.js CLOSED_REGIONS).
---   8지역(234)과 같은 것을 본다. 보스(모래에 묻힌 검은 꼬리)는 아직 없다 — 생기면 보스의 방 · 보상의 방을 ②에 더한다.
+--   → 지역은 지어져 있고(맵 열여덟 · 몬스터 열하나 · 메인 열 · 사이드 여섯), 처음에는 닫힌 지역(공방 world.js CLOSED_REGIONS)이었다.
+--   2026-12-03 S606 사용자 "탈것들도 수정하고, 8,9지역, 보스도 바로 공개여" → 열었다: 8지역(234)과 같은 것을 본다.
 local D = req("ReplicatedStorage/shared/lune/data/quests.generated")
 local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
 local WM = req("ReplicatedStorage/shared/lune/data/worldmap.generated")
@@ -94,14 +94,14 @@ for _, key in MAPS do
 	end
 end
 
--- ③ 메인 열 · 사이드 여섯: 있다 · 9지역의 것 · 닫힌 지역이라 받지 못한다 · 메인은 보스를 잡지 않는다(이야기 — 사용자 2026-10-24)
+-- ③ 메인 열 · 사이드 여섯: 있다 · 9지역의 것 · 열린 지역이라 받을 수 있다 · 메인은 보스를 잡지 않는다(이야기 — 사용자 2026-10-24)
 local sides = 0
 for i = 1, 10 do
 	local q = Q["r9m" .. i]
 	expect(q ~= nil, "메인 r9m" .. i .. "가 있다")
 	if q then
 		expect(q.kind == "main" and q.region == "r9", q.id .. ": 9지역의 메인")
-		expect(not q.playable, q.id .. ": 닫힌 지역 — 받지 못하는 메인")
+		expect(q.playable, q.id .. ": 열린 지역 — 받을 수 있는 메인(2026-12-03 S606)")
 		expect(q.lv >= 160 and q.lv <= 170, q.id .. ": Lv.160~170 — " .. tostring(q.lv))
 		for _, st in q.steps do
 			if st.type == "kill" then
@@ -114,34 +114,45 @@ end
 for _, def in D.list do
 	if def.region == "r9" and def.kind ~= "main" and string.sub(def.id, 1, 2) ~= "wq" then -- (보스 퀘스트는 보스를 지을 때)
 		sides += 1
-		expect(not def.playable, def.id .. ": 닫힌 지역 — 받지 못하는 퀘스트")
+		expect(def.playable, def.id .. ": 열린 지역 — 받을 수 있는 퀘스트")
 	end
 end
 eq(sides, 6, "9지역의 사이드 여섯")
 eq(Q.r9m1 and Q.r9m1.after, "r5m15", "첫 메인 r9m1은 5편의 끝 뒤(백석 도성과 나란히)")
 
--- ④ 닫힌 지역: 지도의 탭 · 출구에 없다 · 비행선은 관리자만 · 돌아오는 비행선은 열려 있다 · 파티의 자리 표시에서 빠진다
-expect(WM.regions.r9 ~= nil and WM.regions.r9.closed == true, "은모래 사막은 닫힌 지역(지도 자료는 있다 — 관리자가 본다)")
-for _, rid in WMU.arted() do
-	expect(rid ~= "r9", "월드맵의 탭에 은모래 사막이 없다")
-end
-for _, rid in WM.order do
-	if rid ~= "r9" then
-		for _, ex in WMU.exits(rid) do
-			expect(ex.to ~= "r9", rid .. "의 지도에 은모래 사막으로 가는 출구가 없다")
-		end
+-- ④ 9지역을 열었다(2026-12-03 S606 — 그 전: 닫힌 지역): 지도의 탭 · 6지역 지도의 출구 · 「세계」 보기 · 찾기 · 모래배(5편의 끝 뒤) · 파티의 자리
+expect(WM.regions.r9 ~= nil and not WM.regions.r9.closed, "은모래 사막은 열린 지역")
+do
+	local tab, world, exit = false, false, false
+	for _, rid in WMU.arted() do
+		tab = tab or rid == "r9"
 	end
+	for _, rid in WMU.worldRegions() do
+		world = world or rid == "r9"
+	end
+	for _, ex in WMU.exits("r6") do
+		exit = exit or ex.to == "r9"
+	end
+	expect(tab, "월드맵의 탭에 은모래 사막이 있다")
+	expect(world, "「세계」 보기에 은모래 사막의 칸이 있다")
+	expect(exit, "백석 도성의 지도에 은모래 사막으로 가는 출구가 있다(모래배)")
+	local found = false
+	for _, e in WMU.search("모래샘", 50) do
+		found = found or e.region == "r9"
+	end
+	expect(found, "찾기 「모래샘」에 9지역의 것이 나온다")
+	expect(WM.regions.r9.art ~= nil and WM.regions.r9.art.out.r6 ~= nil, "은모래 사막의 지도 그림 · 백석 도성으로 나가는 곳")
 end
 do
 	local out = Voyage.route("r6t", "r9conductor")
 	local home = Voyage.route("r9t", "r9conductor")
 	local book = { r5m15 = { done = true, c = {} } }
 	expect(out ~= nil and out.to == "r9t" and out.need == "r5m15", "가는 모래배: 백석 대광장의 모래울 · 5편의 마지막 메인 뒤")
-	expect(out ~= nil and typeof(out.closed) == "string" and out.closed ~= "", "가는 모래배: 닫혔다(모래울의 말이 있다)")
-	expect(out ~= nil and typeof(out.closed) == "string" and string.find(out.closed, "사막", 1, true) == nil and string.find(out.closed, "모래샘", 1, true) == nil, "닫힌 말에 가는 곳의 이름이 없다")
-	expect(not Voyage.open(book, out), "5편을 끝내도 태우지 않는다")
-	expect(Voyage.open(book, out, true), "관리자는 탄다")
-	expect(home ~= nil and home.to == "r6t" and home.closed == nil and Voyage.open({}, home), "돌아오는 모래배: 열린 6지역으로 가는 길이라 닫혀 있지 않다")
+	expect(out ~= nil and out.closed == nil, "가는 모래배: 닫혀 있지 않다")
+	expect(out ~= nil and typeof(out.locked) == "string" and out.locked ~= "", "아직 못 타는 사람에게 하는 말이 있다(닫혀 있던 때의 말이 아니다)")
+	expect(not Voyage.open({}, out), "5편을 끝내지 않으면 태우지 않는다")
+	expect(Voyage.open(book, out), "5편을 끝내면 태운다")
+	expect(home ~= nil and home.to == "r6t" and home.closed == nil and Voyage.open({}, home), "돌아오는 모래배: 열려 있다")
 	expect(out ~= nil and home ~= nil and out.ship ~= home.ship and out.kind == "sandship" and home.kind == "sandship", "갑판은 제 것 둘(모래배)")
 	local routes = 0
 	for _, r in Voyage.ROUTES do
@@ -155,10 +166,11 @@ do
 	expect(back ~= nil and back.to == "r5t", "대광장의 가람은 그대로 물별 마을로")
 end
 for _, key in MAPS do
-	expect(Place.hidden(key) and Place.hidden(key .. "#c2"), "닫힌 지역의 맵은 알리지 않는 자리 " .. key)
+	expect(not Place.hidden(key), "열린 지역의 맵은 파티에 알리는 자리 " .. key)
 end
 
--- ⑤ 이름이 새지 않는다(관리자가 아닌 사람이 여는 화면의 자료): 업적 · 출석 · 칭호 · 상점 · 이벤트 · 아이템 · 일일 의뢰 · 보스 수첩 · 세계 보기 · 찾기 · 역마차
+-- ⑤ 이름이 새지 않는다(관리자가 아닌 사람이 여는 화면의 자료): 업적 · 출석 · 칭호 · 상점 · 이벤트 · 아이템 · 역마차
+--  (열고 나서 뺀 것: 일일 의뢰 = 9지역의 게시판이 생겼다 · 보스 수첩 = 검은 꼬리가 공개되어 문의 자리가 9지역 · 세계 보기 · 찾기 = 나온다 — 위 ④와 아래)
 local names, ids = {}, {}
 for _, key in MAPS do
 	ids[key] = true
@@ -206,37 +218,31 @@ local function leak(v, seen): string?
 	end
 	return nil
 end
-for _, file in { "daily", "achieve", "attend", "title", "bm", "event", "items" } do
+for _, file in { "achieve", "attend", "title", "bm", "event", "items" } do
 	local data = req("ReplicatedStorage/shared/lune/data/" .. file .. ".generated")
 	local hit = leak(data, {})
 	expect(hit == nil, ("%s 자료에 9지역의 이름이 없다(%s)"):format(file, tostring(hit)))
 end
 do
-	-- 보스 수첩(주간 보스): 공개 전 보스(dev — release false)는 빼고 본다 — 스케줄러(sim/schedule.luau) · 파티 찾기 · 입장이 dev를 관리자에게만 보인다(얼어붙은 검은 발톱 — 2026-12-03)
+	-- 보스 수첩(주간 보스): 공개 전 보스(dev — release false)가 없다(검은 발톱 · 검은 꼬리를 함께 열었다 — 2026-12-03 S606)
 	local CITY = req("ReplicatedStorage/shared/lune/data/city.generated")
-	local open = {}
-	for k, v in CITY.weekly do
-		open[k] = v
-	end
-	local list = {}
+	local tail = false
 	for _, b in CITY.weekly.bosses or {} do
-		if b.dev then
-			expect(b.id == "blackclaw" or b.id == "blacktail", "공개 전 보스는 검은 발톱(8지역) · 검은 꼬리(9지역) — " .. tostring(b.id))
-		else
-			table.insert(list, b)
+		expect(not b.dev, "공개 전 보스가 없다 — " .. tostring(b.id))
+		tail = tail or b.id == "blacktail"
+	end
+	expect(tail, "보스 수첩에 모래에 묻힌 검은 꼬리가 있다")
+	-- 일일 의뢰: 모래샘 마을의 「모래샘 의뢰 게시판」(Lv.160부터 — 공방 daily.js · 닫힌 동안에는 게임 자료에 싣지 않았다)
+	local DAILY = req("ReplicatedStorage/shared/lune/data/daily.generated")
+	local b = DAILY.boards and DAILY.boards.r9
+	expect(b ~= nil and b.scene == "r9t" and b.npc == "sandboard9" and b.from == 160, "일일 의뢰: 모래샘 마을의 게시판(Lv.160부터)")
+	local mobs = 0
+	for _, q in (b and b.pool) or {} do
+		if isR9[q.scene] then
+			mobs += 1
 		end
 	end
-	open.bosses = list
-	local hit = leak(open, {})
-	expect(hit == nil, "보스 수첩(주간 보스)의 자료에 9지역의 이름이 없다(" .. tostring(hit) .. ")")
-end
-for _, rid in WMU.worldRegions() do
-	expect(rid ~= "r9", "「세계」 보기에 은모래 사막의 칸이 없다")
-end
-for _, q in { "은모래", "모래샘", "바람 우물", "협곡", "발굴", "신전", "봉인석", "가오리", "모래울", "바람솔", "desert", "sand", "hyena" } do
-	for _, e in WMU.search(q, 50) do
-		expect(e.region ~= "r9", ("찾기 「%s」에 9지역의 것이 나오지 않는다(%s)"):format(q, tostring(e.text)))
-	end
+	expect(mobs >= 2, "일일 의뢰: 은모래 사막의 사냥터에서 뽑는다 — " .. mobs)
 end
 -- 역마차: 다른 땅의 정류장에서 9지역의 정류장으로 가는 삯이 없다 · 9지역 안에서는 서로 오간다(모래샘 마을 · 바람 우물 · 길잡이의 천막)
 do

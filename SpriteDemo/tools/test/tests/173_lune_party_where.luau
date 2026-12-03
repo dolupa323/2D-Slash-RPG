@@ -235,6 +235,7 @@ do
 	local Place2 = req("ReplicatedStorage/shared/lune/ui/partyPlace")
 	local CITY2 = req("ReplicatedStorage/shared/lune/data/city.generated")
 	expect(not Place2.hidden("r7t") and not Place2.hidden("r7t#c2"), "7지역 태엽 고원을 열었다(2026-12-01 밤 S573): 그 맵도 알린다 — 닫힌 지역이 다시 생기면 world.js CLOSED_REGIONS가 숨긴다")
+	expect(not Place2.hidden("r8t") and not Place2.hidden("r9t#c2") and not Place2.hidden("r8fd") and not Place2.hidden("r9fd"), "8 · 9지역 · 두 보스의 방을 열었다(2026-12-03 S606): 그 맵도 알린다")
 	expect(not Place2.hidden(TOWN) and not Place2.hidden("r5t") and not Place2.hidden("r5c1") and not Place2.hidden("r6t"), "열린 지역의 맵은 알린다(물별 마을 · 용의 무덤 · 백석 대광장)")
 	local devN = 0
 	for _, wb in CITY2.weekly.bosses do
@@ -245,7 +246,7 @@ do
 			expect(not Place2.hidden(wb.room), "공개한 보스의 방은 알린다: " .. wb.id)
 		end
 	end
-	eq(devN, 2, "공개하지 않는 보스는 얼어붙은 검은 발톱 · 모래에 묻힌 검은 꼬리 둘(2026-12-03 S605 검은 꼬리를 더했다 · 2026-12-03 — 닫힌 8지역의 보스 · 그 전 2026-11-26 사용자: 수문장 · 종지기 · 세머리는 퍼블리시하면 바로 · 잔재는 출현 시각(reveal.at)으로 연다)")
+	eq(devN, 0, "공개하지 않는 보스가 없다(2026-12-03 S606 사용자 \"8,9지역, 보스도 바로 공개여\" — 그 전: 얼어붙은 검은 발톱 · 모래에 묻힌 검은 꼬리 둘 · 2026-11-26 사용자: 수문장 · 종지기 · 세머리는 퍼블리시하면 바로)")
 	-- 여느 사람이 보는 목록 · 파티의 모습: 그 자리는 false / 관리자가 보는 목록: 그대로
 	local ADMIN = 10311679477
 	local pz, z = join(ADMIN, "운영자", "axion", TOWN)

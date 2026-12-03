@@ -19,7 +19,7 @@ local DT = 1 / 20
 -- ---- ① 자료 ----
 local b = Weekly.boss("blackclaw")
 expect(b ~= nil and b.room == "r8fd" and b.quest == "wq12" and b.door.scene == "r8d4" and b.boxRoom == "wkbox_claw", "검은 발톱: 방 얼음 금고 · 보스 퀘스트 · 문은 얼음 금고 앞 · 보상의 방")
-expect(b ~= nil and b.dev == true, "닫힌 지역의 보스 — release false(관리자만)")
+expect(b ~= nil and not b.dev, "공개된 보스(2026-12-03 S606 사용자 \"8,9지역, 보스도 바로 공개여\" — 그 전: release false · 관리자만)")
 expect(b ~= nil and b.normal.need == 170 and b.hard.need == 175, "노말 Lv.170 · 하드 Lv.175")
 local fd = Weekly.boss("firstdragon")
 expect(fd ~= nil and b ~= nil and b.normal.hp == fd.normal.hp and b.hard.hp == fd.hard.hp and b.normal.hit == fd.normal.hit and b.hard.hit == fd.hard.hit, "체력 · 세기 배수 = 잔재와 같다(잔재와 같은 급)")
@@ -68,7 +68,7 @@ for _, p in def.story.patterns do
 end
 expect(chill >= 1, "얼어붙음을 거는 패턴(서리 숨)이 있다")
 local q = Quests.def("wq12")
-expect(q ~= nil and q.after == "r8m10" and q.giver == "axehunter" and q.playable == false, "보스 퀘스트: 억새의 「얼어붙은 산맥」(메인 끝 뒤) · 닫힌 동안 받을 수 없다")
+expect(q ~= nil and q.after == "r8m10" and q.giver == "axehunter" and q.playable == true, "보스 퀘스트: 억새의 「얼어붙은 산맥」(메인 끝 뒤) · 8지역을 열어 받을 수 있다(S606)")
 local function findId(t, id: string, seen)
 	if typeof(t) ~= "table" or seen[t] then
 		return nil

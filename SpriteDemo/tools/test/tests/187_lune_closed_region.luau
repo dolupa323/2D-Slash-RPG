@@ -28,10 +28,10 @@ for rid, r in D.regions do
 end
 expect(closed.r6 == nil, "6지역 백석 도성은 열렸다(2026-11-27)")
 expect(closed.r7 == nil, "7지역 태엽 고원은 열렸다(2026-12-01 밤 S573 사용자 \"시계태엽맵도 공개될거야\")")
-expect(closed.r8 == true, "8지역 얼음 산맥은 닫힌 지역(2026-12-03 — 짓는 동안 · 사용자가 확인하고 연다)")
-expect(closed.r9 == true, "9지역 은모래 사막은 닫힌 지역(2026-12-03 — 짓는 동안 · 사용자가 확인하고 연다)")
-eq(closedN, 2, "지금 닫힌 지역은 얼음 산맥 · 은모래 사막 둘")
--- 아래는 닫힌 지역이 있을 때만 본다(다음 지역을 닫힌 채 더하면 world.js CLOSED_REGIONS → 지도 자료의 closed — 그때 아래의 「태엽 고원」 수를 그 지역의 것으로 바꾼다)
+expect(closed.r8 == nil, "8지역 얼음 산맥은 열렸다(2026-12-03 S606 사용자 \"탈것들도 수정하고, 8,9지역, 보스도 바로 공개여\")")
+expect(closed.r9 == nil, "9지역 은모래 사막은 열렸다(2026-12-03 S606 — 같은 말)")
+eq(closedN, 0, "지금 닫힌 지역은 없다(2026-12-03 S606)")
+-- 아래 ①~⑨는 닫힌 지역이 있을 때만 본다(다음 지역을 닫힌 채 더하면 world.js CLOSED_REGIONS → 지도 자료의 closed — 그때 위의 수와 아래의 「닫힌 맵」 목록을 그 지역의 것으로 바꾼다)
 if closedN > 0 then
 
 local shut, shutN, openN = {} :: { [string]: boolean }, 0, 0
@@ -43,10 +43,7 @@ for key, sc in SCENES.scenes do
 		openN += 1
 	end
 end
-expect(shutN >= 36, "닫힌 지역의 맵이 서른여섯 넘게 있다(얼음 산맥 18장 + 은모래 사막 18장): " .. shutN)
-for _, key in { "r8t", "r8a1", "r8a2", "r8a3", "r8av", "r8b1", "r8b2", "r8b3", "r8bv", "r8bl", "r8c0", "r8c1", "r8c2", "r8ck", "r8d1", "r8d2", "r8d3", "r8d4", "r9t", "r9a1", "r9a2", "r9a3", "r9av", "r9b1", "r9b2", "r9b3", "r9bv", "r9bl", "r9c0", "r9c1", "r9c2", "r9ck", "r9d1", "r9d2", "r9d3", "r9d4" } do
-	expect(shut[key] == true, "얼음 산맥 · 은모래 사막의 맵은 닫힌 지역의 것: " .. key)
-end
+expect(shutN >= 1, "닫힌 지역의 맵이 있다: " .. shutN) -- (얼음 산맥 · 은모래 사막이 닫혀 있던 때(12-03): 서른여섯 · 맵 이름을 하나하나 적었다)
 for _, key in { "r7t", "r7a1", "r7av", "r7bv", "r7d4" } do
 	expect(SCENES.scenes[key] ~= nil and not shut[key], "태엽 고원의 맵은 열렸다(2026-12-01 밤): " .. key)
 end
@@ -81,7 +78,7 @@ for kind in mobShut do
 		onlyN += 1
 	end
 end
-expect(onlyN >= 22, "닫힌 지역에만 사는 몬스터가 스물둘 넘게(얼음 산맥 11종 + 은모래 사막 11종): " .. onlyN)
+expect(onlyN >= 1, "닫힌 지역에만 사는 몬스터가 있다: " .. onlyN)
 for _, kind in { "amphorimp", "bannercrow", "mosslion", "hollowbearer", "laurelsnake", "thornrose", "cisternnewt", "pipegolem", "bronzeowl", "caryatid" } do
 	expect(mobOpen[kind] == true and not onlyShut[kind], "백석 도성의 몬스터는 열린 맵에 산다(2026-11-27): " .. kind)
 end
@@ -177,7 +174,7 @@ do
 			expect(not (def.giver and npcShut[def.giver] and not npcOpen[def.giver]), "열린 퀘스트를 닫힌 지역의 주민이 주지 않는다: " .. def.id)
 		end
 	end
-	expect(n >= 32 and sides >= 12, ("닫힌 지역의 퀘스트를 다 봤다(얼음 산맥 · 은모래 사막 메인 10 + 부탁 6씩): %d · 부탁 %d"):format(n, sides))
+	expect(n >= 1, ("닫힌 지역의 퀘스트를 다 봤다: %d · 부탁 %d"):format(n, sides))
 	local list = Q.listOpen(book, 200)
 	for _, id in list do
 		local def = Q.def(id)
@@ -336,6 +333,8 @@ do
 	expect(seen > 500, "자료의 글을 다 훑었다: " .. seen)
 end
 
+end -- (닫힌 지역이 있을 때만 — 위 ①~⑨)
+
 -- ---- ⑩ 6지역 백석 도성은 열렸다(2026-11-27): 가람의 배 · 퀘스트 · 지도 · 파티의 자리 ----
 do
 	local r = nil
@@ -369,4 +368,23 @@ do
 	expect(tab, "지도의 탭에 백석 도성이 있다")
 	expect(not Place.hidden("r6t") and not Place.hidden("r6a5#c2"), "백석 도성의 맵은 파티의 자리로 알린다")
 end
+
+-- ---- ⑪ 「세계」 보기의 대륙 그림: 열린 지역마다 그림 위의 자리가 있다(2026-12-03 S606 — 열한 곳으로 다시 그렸다 · 그 전에는 7지역이 그림 없는 빈 땅 · 이름표가 그림 아래 끝 밖) ----
+do
+	local W = D.world
+	expect(W ~= nil and W.spots ~= nil, "대륙 그림의 자리 자료가 있다")
+	local n = 0
+	for _, rid in D.order do
+		if not closed[rid] and D.regions[rid].nodes and #D.regions[rid].nodes > 0 then
+			n += 1
+			local s = W and W.spots[rid]
+			expect(s ~= nil, "대륙 그림 위에 열린 지역의 자리가 있다: " .. rid)
+			if s and W then
+				local h = W.zone[2]
+				expect(s[1] - W.zone[1] / 2 >= 0 and s[1] + W.zone[1] / 2 <= D.artSize.w + 6 and s[2] - h / 2 >= 0, "누르는 칸이 그림 안에: " .. rid)
+				expect(s[2] - h / 2 + h + 1 + WM.WORLD.plateH - 2 <= D.artSize.h, ("이름표가 그림의 아래 끝 안에: %s (%d)"):format(rid, s[2] - h / 2 + h + 1 + WM.WORLD.plateH - 2))
+			end
+		end
+	end
+	expect(n >= 11, "열린 지역 열한 곳(1~9지역 · 은달 항구 · 물마루 바다): " .. n)
 end

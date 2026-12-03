@@ -8701,5 +8701,8 @@ return {
 		["활 집안"] = "Bow Clan",
 		["우리 집안이 샘을 지키며 지핀 가마요."] = "My clan kept this kiln lit while guarding the spring.",
 		["검은 것을 구워 굳힌다오."] = "It bakes the black things hard.",
+		["봉인석 앞 서기"] = "Stand before the seal stone",
+		["다음 이야기 · 백석 도성 · 은모래 사막"] = "Next story · The White Stone Citadel · Silver Sand Desert",
+		["다음 이야기 · 태엽 고원 · 얼음 산맥"] = "Next story · Clockwork Plateau · Ice Mountains",
 	},
 }

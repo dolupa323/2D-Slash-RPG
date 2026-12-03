@@ -1564,8 +1564,8 @@
   "id": "rbxassetid://140177311731814"
  },
  "worldmap_world.png": {
-  "hash": "0fa5ec9dd9733e089066cc5612cd8e7c",
-  "id": "rbxassetid://79564863596796"
+  "hash": "6abcd3d0ccd8f8f588184fac9fe0a565",
+  "id": "rbxassetid://83542031867796"
  },
  "chars_14.png": {
   "hash": "3e026c028bdc2c840287f117a47c5d8d",
@@ -2294,5 +2294,13 @@
  "ground_r9fd_1.png": {
   "hash": "4ec86a26fbd09bdf370a13310620fceb",
   "id": "rbxassetid://116422184560951"
+ },
+ "worldmap_r8.png": {
+  "hash": "dbce00ec1b6f0994f2492b3928726f9f",
+  "id": "rbxassetid://120634742462263"
+ },
+ "worldmap_r9.png": {
+  "hash": "058e5b589832402063dac28d4219ce7d",
+  "id": "rbxassetid://129923565762434"
  }
 }
