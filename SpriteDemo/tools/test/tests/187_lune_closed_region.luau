@@ -88,8 +88,15 @@ end
 -- ---- ① 문: 열린 맵에서 닫힌 맵으로 이어진 문이 없다 ----
 do
 	local n = 0
+	-- 닫힌 지역 보스의 보상의 방(지역 없음 — 보상의 방은 모두 그렇다): 그 보스를 쓰러뜨린 사람만 들어온다(보스의 방 안에서) → 닫힌 쪽으로 본다(얼어붙은 검은 발톱 wkbox_claw — 2026-12-03)
+	local boxShut = {}
+	for _, wb in CITY.weekly.bosses or {} do
+		if wb.boxRoom and wb.door and shut[wb.door.scene] then
+			boxShut[wb.boxRoom] = true
+		end
+	end
 	for key, sc in SCENES.scenes do
-		if not shut[key] then
+		if not shut[key] and not boxShut[key] then
 			for _, p in sc.portals or {} do
 				local to = p.to and (SCENES.base(p.to) or p.to)
 				n += 1

@@ -62,9 +62,16 @@ do
 end
 
 -- ② 문: 8지역의 문은 8지역 안에서만 이어진다 · 다른 지역의 어느 문도 8지역으로 가지 않는다(가는 길은 비행선 하나)
+--  보스의 방 · 보상의 방(얼어붙은 검은 발톱 — 2026-12-03)도 8지역의 것이다(맵 열여덟에는 세지 않는다) · 보스의 문(weekly)은 장면이 아니라 보스로 간다
+for _, key in { "r8fd", "wkbox_claw" } do
+	expect(SCENES.scenes[key] ~= nil, "보스의 방 " .. key)
+	isR8[key] = true
+end
 for key, scene in SCENES.scenes do
 	for _, p in scene.portals or {} do
-		if isR8[key] then
+		if p.weekly then
+			expect(not isR8[key] or p.weekly == "blackclaw", ("8지역의 보스 문은 검은 발톱의 것(%s)"):format(key))
+		elseif isR8[key] then
 			expect(isR8[p.to] == true, ("%s의 문 「%s」은 8지역 안으로"):format(key, tostring(p.label)))
 		else
 			expect(not isR8[p.to], ("다른 지역의 문이 8지역으로 가지 않는다(%s → %s)"):format(key, tostring(p.to)))
@@ -74,6 +81,9 @@ end
 for _, key in MAPS do
 	local scene = SCENES.scenes[key]
 	for _, p in (scene and scene.portals) or {} do
+		if p.weekly then
+			continue -- (보스의 문 — 보스의 방에서는 끝나면 문 앞으로 돌아온다: 위의 「8지역 안으로」가 본다)
+		end
 		local back = false
 		for _, q in (SCENES.scenes[p.to] and SCENES.scenes[p.to].portals) or {} do
 			if q.to == key then
@@ -102,7 +112,7 @@ for i = 1, 10 do
 	end
 end
 for _, def in D.list do
-	if def.region == "r8" and def.kind ~= "main" then
+	if def.region == "r8" and def.kind ~= "main" and string.sub(def.id, 1, 2) ~= "wq" then -- (wq12 = 보스 퀘스트 — 아래 시험 235가 본다)
 		sides += 1
 		expect(not def.playable, def.id .. ": 닫힌 지역 — 받지 못하는 퀘스트")
 	end
@@ -184,6 +194,9 @@ local function leak(v, seen): string?
 			return nil
 		end
 		seen[v] = true
+		if v.boss == "blackclaw" then
+			return nil -- 공개 전 보스(관리자만)의 것: 서리 주화 묶음(흑빙 결정이 나오는 맵 — 서버가 떨어뜨릴 곳을 안다 · 화면의 「나오는 곳」 글에는 맵 이름이 없다) · 서리 발톱 훈장
+		end
 		for k, x in v do
 			local hit = leak(k, seen) or leak(x, seen)
 			if hit then
@@ -199,8 +212,22 @@ for _, file in { "daily", "achieve", "attend", "title", "bm", "event", "items" }
 	expect(hit == nil, ("%s 자료에 8지역의 이름이 없다(%s)"):format(file, tostring(hit)))
 end
 do
+	-- 보스 수첩(주간 보스): 공개 전 보스(dev — release false)는 빼고 본다 — 스케줄러(sim/schedule.luau) · 파티 찾기 · 입장이 dev를 관리자에게만 보인다(얼어붙은 검은 발톱 — 2026-12-03)
 	local CITY = req("ReplicatedStorage/shared/lune/data/city.generated")
-	local hit = leak(CITY.weekly, {})
+	local open = {}
+	for k, v in CITY.weekly do
+		open[k] = v
+	end
+	local list = {}
+	for _, b in CITY.weekly.bosses or {} do
+		if b.dev then
+			expect(b.id == "blackclaw", "공개 전 보스는 검은 발톱 하나 — " .. tostring(b.id))
+		else
+			table.insert(list, b)
+		end
+	end
+	open.bosses = list
+	local hit = leak(open, {})
 	expect(hit == nil, "보스 수첩(주간 보스)의 자료에 8지역의 이름이 없다(" .. tostring(hit) .. ")")
 end
 for _, rid in WMU.worldRegions() do

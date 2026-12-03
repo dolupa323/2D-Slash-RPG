@@ -1,0 +1,277 @@
+-- 「달의 계승자」 — 얼어붙은 검은 발톱: 8지역 얼음 산맥의 보스(잔재와 같은 급 · 2026-12-03 · 닫아 둔다 = 관리자만)
+--  사용자: "추가지역, 보스,스토리 개발해 … 잔재랑 동급 보스 추가"
+--  보는 것: ① 자료(문 = 얼음 금고 앞 · 메인의 「금고 살피기」 자리와 떨어짐 · 방 · 보스 퀘스트 = 억새의 「얼어붙은 산맥」(메인 끝 뒤) · 관리자만 · 동작 · 보상 · 칭호 · 주화)
+--   ② 꺼져 가는 화톳불: 추위가 쌓이고 · 켜진 화톳불 곁에서 녹고 · 다섯 칸이면 얼어붙어 최대 체력의 60% · 켜진 쪽이 바뀐다
+--   ③ 얼음 감옥: 갇히면 iced · 동료가 곁에 1.5초 서면 풀린다 · 못 풀면 깨지며 80% · 혼자면 가두지 않는다 · 시간이 지나면 저절로 풀린다(방을 떠나도 묶이지 않는다)
+--   ④ 얼어붙음: 서리 숨에 맞으면 걸린다 · 용사의 의지(Buffs.cleanse)로 풀리고 화면에 「풀림」 · 시간이 지나면 풀린다
+local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
+local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
+local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
+local ITEMS = req("ReplicatedStorage/shared/lune/data/items.generated")
+local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
+local Room = req("ReplicatedStorage/shared/lune/sim/room")
+local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
+local Weekly = req("ReplicatedStorage/shared/lune/sim/weekly")
+local Frost = req("ReplicatedStorage/shared/lune/sim/frostgim")
+local Buffs = req("ReplicatedStorage/shared/lune/sim/buffs")
+local DT = 1 / 20
+
+-- ---- ① 자료 ----
+local b = Weekly.boss("blackclaw")
+expect(b ~= nil and b.room == "r8fd" and b.quest == "wq12" and b.door.scene == "r8d4" and b.boxRoom == "wkbox_claw", "검은 발톱: 방 얼음 금고 · 보스 퀘스트 · 문은 얼음 금고 앞 · 보상의 방")
+expect(b ~= nil and b.dev == true, "닫힌 지역의 보스 — release false(관리자만)")
+expect(b ~= nil and b.normal.need == 170 and b.hard.need == 175, "노말 Lv.170 · 하드 Lv.175")
+local fd = Weekly.boss("firstdragon")
+expect(fd ~= nil and b ~= nil and b.normal.hp == fd.normal.hp and b.hard.hp == fd.hard.hp and b.normal.hit == fd.normal.hit and b.hard.hit == fd.hard.hit, "체력 · 세기 배수 = 잔재와 같다(잔재와 같은 급)")
+local door
+for _, p in SCENES.scenes.r8d4.portals do
+	if p.weekly == "blackclaw" then
+		door = p
+	end
+end
+expect(door ~= nil and door.done == "wq12", "얼음 금고 앞의 보스 문")
+do
+	local spot = nil
+	for _, d in req("ReplicatedStorage/shared/lune/data/quests.generated").list do
+		if d.id == "r8m10" then
+			for _, st in d.steps do
+				if st.type == "use" then
+					spot = st
+				end
+			end
+		end
+	end
+	expect(spot ~= nil and door ~= nil and math.abs(spot.x - door.x) >= 48, ("보스 문과 메인 「금고 살피기」 자리는 3칸 넘게 떨어져 있다(↑가 가장 가까운 것을 잡는다) — %s · %s"):format(tostring(spot and spot.x), tostring(door and door.x)))
+end
+local def = COMBAT.mobs.blackclaw
+local G = def.story.gimmick
+expect(G ~= nil and G.mod == "frost" and #G.cold.fires == 2 and G.prison.min == 2, "기믹: 화톳불 둘 · 얼음 감옥(둘부터)")
+expect(def.speed == 0, "걷지 않고 돌아보기만 한다")
+local scene = SCENES.scenes.r8fd
+for _, fx in G.cold.fires do
+	expect(fx > 32 and fx < scene.w * 16 - 32, "화톳불은 방 안 — " .. fx)
+end
+local char = CHARS.chars[def.sprite]
+for _, clip in { "idle", "swipe", "breath", "cast", "slam", "roar", "death" } do
+	expect(char and char.clips[clip] ~= nil, "동작 그림 " .. clip)
+end
+for _, p in def.story.patterns do
+	if p.clip then
+		expect(char and char.clips[p.clip] ~= nil, ("패턴 %s의 동작 %s"):format(p.id, p.clip))
+	end
+end
+local chill = 0
+for _, p in def.story.patterns do
+	if (p.chill or 0) > 0 then
+		chill += 1
+	end
+end
+expect(chill >= 1, "얼어붙음을 거는 패턴(서리 숨)이 있다")
+local q = Quests.def("wq12")
+expect(q ~= nil and q.after == "r8m10" and q.giver == "axehunter" and q.playable == false, "보스 퀘스트: 억새의 「얼어붙은 산맥」(메인 끝 뒤) · 닫힌 동안 받을 수 없다")
+local function findId(t, id: string, seen)
+	if typeof(t) ~= "table" or seen[t] then
+		return nil
+	end
+	seen[t] = true
+	if t.id == id then
+		return t
+	end
+	for _, v in t do
+		local hit = findId(v, id, seen)
+		if hit then
+			return hit
+		end
+	end
+	return nil
+end
+local medal = findId(ITEMS, "claw_medal", {})
+expect(medal ~= nil and medal.slot == "medal" and medal.stage == 170, "서리 발톱 훈장(Lv.170 훈장)")
+
+-- ---- 방 ----
+local FLOOR = scene.spawn.y
+local function open(seed: number, xs)
+	local room = Room.new("r8fd#wn" .. seed, scene, Random.new(seed))
+	local heroes = {}
+	for i, x in xs do
+		local p = Hero.new(seed * 10 + i, "riven")
+		Hero.setLevel(p, 175)
+		p.x, p.y = x, FLOOR
+		heroes[p.id] = p
+	end
+	for _ = 1, 5 do
+		room:step(heroes, DT)
+	end
+	local boss
+	for _, m in room.bosses do
+		if m.kind == "blackclaw" then
+			boss = m
+		end
+	end
+	return room, heroes, boss
+end
+local function run(room, heroes, seconds: number, events, keep, boss)
+	for _ = 1, math.floor(seconds / DT + 0.5) do
+		for _, p in heroes do
+			if keep and keep[p.id] then
+				p.x, p.y = keep[p.id], FLOOR
+			end
+			p.hp = if p.alive then math.max(p.hp, 1) else p.hp
+		end
+		if boss then
+			boss.state, boss.rest = "idle", 99 -- (패턴이 끼어들지 않게 — 기믹만 본다)
+		end
+		for _, e in room:step(heroes, DT) do
+			if events then
+				table.insert(events, e)
+			end
+		end
+	end
+end
+local function find(ev, k: string, hero)
+	for _, e in ev do
+		if e.type == "gim" and e.k == k and (hero == nil or e.hero == hero) then
+			return e
+		end
+	end
+	return nil
+end
+
+-- ---- ② 꺼져 가는 화톳불 ----
+do
+	local room, heroes, m = open(1, { 448 })
+	expect(m ~= nil and m.frost ~= nil, "검은 발톱이 선다(기믹의 셈이 붙었다)")
+	local p
+	for _, h in heroes do
+		p = h
+	end
+	m.frost.prisonT = 999
+	local ev = {}
+	run(room, heroes, 0.2, ev, { [p.id] = 448 }, m)
+	local fire = find(ev, "fire")
+	expect(fire ~= nil and fire.lit == 1 and fire.x == G.cold.fires[1], "처음 켜진 화톳불 = 왼쪽")
+	ev = {}
+	run(room, heroes, G.cold.every + 0.2, ev, { [p.id] = 448 }, m)
+	local cold = find(ev, "cold")
+	expect(cold ~= nil and cold.n[tostring(p.id)] == 1, "불에서 먼 사람은 추위 한 칸")
+	-- 켜진 화톳불 곁에 warm초 → 녹는다
+	ev = {}
+	run(room, heroes, G.cold.warm + 0.3, ev, { [p.id] = G.cold.fires[1] }, m)
+	expect(find(ev, "warm", p.id) ~= nil and (m.frost.cold[p.id] or 0) == 0, "켜진 화톳불 곁에 2초 — 녹았다")
+	-- 꺼진 쪽(오른쪽)에서는 녹지 않는다
+	m.frost.cold[p.id] = 2
+	ev = {}
+	run(room, heroes, G.cold.warm + 0.3, ev, { [p.id] = G.cold.fires[2] }, m)
+	expect(find(ev, "warm", p.id) == nil and (m.frost.cold[p.id] or 0) >= 2, "꺼진 화톳불 곁에서는 녹지 않는다")
+	-- 다섯 칸이면 얼어붙는다(최대 체력의 60% — 트루 데미지)
+	m.frost.cold[p.id] = G.cold.max - 1
+	m.frost.coldT = 0.05
+	p.hp = p.maxHp
+	ev = {}
+	run(room, heroes, 0.2, ev, { [p.id] = 448 }, m)
+	local hurt = 0
+	for _, e in ev do
+		if e.type == "hurt" and e.hero == p.id then
+			hurt += e.dmg
+		end
+	end
+	expect(find(ev, "freeze", p.id) ~= nil, "다섯 칸 — 얼어붙었다")
+	expect(math.abs(hurt - math.floor(p.maxHp * G.cold.dmg)) <= 2, ("얼어붙으면 최대 체력의 60%% — %d / %d"):format(hurt, p.maxHp))
+	-- 켜진 쪽이 바뀐다
+	m.frost.swapT = 0.05
+	ev = {}
+	run(room, heroes, 0.2, ev, { [p.id] = 448 }, m)
+	local f2 = find(ev, "fire")
+	expect(f2 ~= nil and f2.lit == 2 and f2.x == G.cold.fires[2], "켜진 화톳불이 오른쪽으로 바뀐다")
+	expect(Frost.nearFire(G, 2, { x = G.cold.fires[2] + G.cold.r }) and not Frost.nearFire(G, 2, { x = G.cold.fires[2] + G.cold.r + 1 }), "화톳불 곁 = 반폭 r 안")
+end
+
+-- ---- ③ 얼음 감옥 ----
+do
+	-- 풀어 준다
+	local room, heroes, m = open(2, { 300, 600 })
+	local a, c
+	for _, h in heroes do
+		if h.x == 300 then
+			a = h
+		else
+			c = h
+		end
+	end
+	m.frost.coldT, m.frost.prisonT = 999, 0.05
+	local keep = { [a.id] = 300, [c.id] = 600 }
+	local ev = {}
+	run(room, heroes, 0.2, ev, keep, m)
+	local pr = find(ev, "prison")
+	expect(pr ~= nil and pr.t == G.prison.time, "한 사람이 얼음 감옥에 갇힌다")
+	local who = pr and heroes[pr.hero]
+	local other = if who == a then c else a
+	expect(who ~= nil and (who.iced or 0) > 0, "갇힌 사람은 iced(서버는 기술을 받지 않는다)")
+	-- 곁에 서서 녹인다(need초)
+	keep[other.id] = who.x + 10
+	keep[who.id] = who.x
+	ev = {}
+	run(room, heroes, G.prison.need + 0.3, ev, keep, m)
+	expect(find(ev, "free", who.id) ~= nil and (who.iced or 0) == 0, "동료가 곁에 1.5초 — 얼음이 녹았다")
+	expect(find(ev, "rescue", who.id) ~= nil, "녹는 몫이 화면에 간다")
+	-- 못 풀면 깨진다(80%)
+	m.frost.prisonT = 0.05
+	keep[a.id], keep[c.id] = 300, 700
+	ev = {}
+	run(room, heroes, 0.2, ev, keep, m)
+	local pr2 = find(ev, "prison")
+	local who2 = pr2 and heroes[pr2.hero]
+	expect(who2 ~= nil, "다시 갇힌다")
+	if who2 then
+		who2.hp = who2.maxHp
+		ev = {}
+		run(room, heroes, G.prison.time + 0.3, ev, keep, m)
+		local hurt = 0
+		for _, e in ev do
+			if e.type == "hurt" and e.hero == who2.id then
+				hurt += e.dmg
+			end
+		end
+		expect(find(ev, "shatter", who2.id) ~= nil and (who2.iced or 0) == 0, "아무도 오지 않으면 깨진다(풀린다)")
+		expect(math.abs(hurt - math.floor(who2.maxHp * G.prison.dmg)) <= 2, ("깨지면 최대 체력의 80%% — %d / %d"):format(hurt, who2.maxHp))
+	end
+end
+do
+	-- 혼자면 가두지 않는다
+	local room, heroes, m = open(3, { 400 })
+	m.frost.coldT, m.frost.prisonT = 999, 0.05
+	local ev = {}
+	run(room, heroes, 1, ev, nil, m)
+	expect(find(ev, "prison") == nil, "혼자면 얼음 감옥이 없다(풀어 줄 사람이 없다)")
+	-- 방이 다시 걸지 않으면 저절로 풀린다(방을 떠난 사람)
+	local p = Hero.new(99, "riven")
+	p.iced = 3
+	Hero.tick(p, 3.1)
+	eq(p.iced, 0, "얼음 감옥은 방이 다시 걸지 않으면 저절로 풀린다")
+end
+
+-- ---- ④ 얼어붙음 ----
+do
+	local room, heroes, m = open(4, { 500 })
+	local p
+	for _, h in heroes do
+		p = h
+	end
+	m.frost.coldT, m.frost.prisonT = 999, 999
+	local ev = {}
+	Frost.chill(room, m, p, "breath", ev)
+	local ch = find(ev, "chill", p.id)
+	expect(ch ~= nil and (p.frost or 0) > 0, "서리 숨에 맞으면 얼어붙음")
+	expect(Buffs.ailing(p), "얼어붙음은 상태 이상이다(용사의 의지로 푼다)")
+	ev = {}
+	Frost.chill(room, m, p, "swipe", ev)
+	expect(find(ev, "chill", p.id) == nil, "chill이 없는 패턴은 얼리지 않는다")
+	Buffs.cleanse(p)
+	ev = {}
+	run(room, heroes, 0.1, ev, nil, m)
+	expect((p.frost or 0) == 0 and find(ev, "thaw", p.id) ~= nil, "용사의 의지로 풀면 화면에도 「풀림」이 간다")
+	local q2 = Hero.new(98, "riven")
+	q2.frost = 3
+	Hero.tick(q2, 3.1)
+	eq(q2.frost, 0, "얼어붙음은 시간이 지나면 풀린다")
+end

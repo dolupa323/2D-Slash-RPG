@@ -458,6 +458,7 @@ return {
 			{ id = "goldking", name = "황금왕", color = "#FFD447", rule = "goldking", class = false, boss = false, line = "매주 목요일에 정하는 후원 순위 1위 — 1위가 바뀌면 넘어간다" },
 			{ id = "fc_lavagiant", name = "거인을 잠재운 자", color = "#FF3E9F", rule = "firstClear", class = false, boss = "lavagiant", line = "모든 서버에서 가장 먼저 용암 거인을 쓰러뜨린 세 파티" },
 			{ id = "fc_firstdragon", name = "검은 심장의 처단자", color = "#B47CFF", rule = "firstClear", class = false, boss = "firstdragon", line = "모든 서버에서 가장 먼저 하드 검은 심장의 잔재를 쓰러뜨린 세 파티" },
+			{ id = "fc_blackclaw", name = "검은 발톱을 꺾은 자", color = "#6FE3FF", rule = "firstClear", class = false, boss = "blackclaw", line = "모든 서버에서 가장 먼저 하드 얼어붙은 검은 발톱을 쓰러뜨린 세 파티" },
 			{ id = "first_axion", name = "가장 앞선 자", color = "#E8A66A", rule = "classFirst", class = "axion", boss = false, line = "리틀 액시온으로 가장 먼저 Lv.150에 오른 사람" },
 			{ id = "first_riven", name = "가장 앞선 자", color = "#3EF2D0", rule = "classFirst", class = "riven", boss = false, line = "리틀 리븐으로 가장 먼저 Lv.150에 오른 사람" },
 			{ id = "first_reaper", name = "가장 앞선 자", color = "#E07AE8", rule = "classFirst", class = "reaper", boss = false, line = "리틀 리퍼로 가장 먼저 Lv.150에 오른 사람" },
