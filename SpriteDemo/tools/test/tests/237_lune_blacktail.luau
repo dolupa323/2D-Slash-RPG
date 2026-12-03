@@ -67,7 +67,20 @@ end
 local A = def.story.anim
 expect(A.poses and A.poses.dry and A.poses.dry[1] == "burrow" and A.poses.stagger and A.poses.stagger[1] == "death", "기믹의 자세: 숨음 = 잠행의 끝 장 · 휘청 = 쓰러짐의 첫 장")
 local q = Quests.def("wq13")
-expect(q ~= nil and q.after == "r9m10" and q.giver == "bowguide" and q.playable == true, "보스 퀘스트: 바람솔의 「꺼지는 사막」(메인 끝 뒤) · 9지역을 열어 받을 수 있다(S606)")
+expect(q ~= nil and q.after == "r9m1" and q.giver == "oasiselder" and q.lv == 160 and q.playable == true, "보스 퀘스트: 촌장 하랑의 「꺼지는 사막」 — 사막에 닿은 뒤(r9m1) Lv.160부터 = 노말 입장 레벨(2026-12-03 S609 — 그 전: 바람솔 · 메인 끝 r9m10 Lv.170 뒤라 실제 입장이 Lv.170)")
+-- 실제 입장 레벨 = 표의 입장 레벨(2026-12-03 S609 사용자 "보스퀘스트를 따로빼서 입장컷을 맞춰야지"): 첫 메인(r9m1)만 끝낸 책으로 Lv.160에 보스 퀘스트를 받고 노말에 들어간다 · Lv.159은 못 받는다 · 하드는 Lv.165부터
+do
+	local book = { r9m1 = { done = true, c = {} } }
+	eq(Quests.state(book, 159, "wq13"), Quests.state({}, 159, "wq13"), "Lv.159: 보스 퀘스트를 아직 받지 못한다(첫 메인을 끝냈어도)")
+	expect(Quests.state(book, 159, "wq13") ~= "open", "Lv.159에는 「받을 수 있음」이 아니다")
+	eq(Quests.state(book, 160, "wq13"), "open", "Lv.160 · 첫 메인만 끝냄: 보스 퀘스트를 받을 수 있다")
+	local hero = { alive = true, level = 160, quests = { r9m1 = { done = true, c = {} }, wq13 = { done = true, c = {} } }, rift = {} }
+	local bb = Weekly.boss("blacktail")
+	eq(Weekly.canEnter(hero, bb, "normal", os.time()), nil, "모래에 묻힌 검은 꼬리: 보스 퀘스트를 끝낸 Lv.160은 노말에 들어간다")
+	expect(Weekly.canEnter(hero, bb, "hard", os.time()) ~= nil, "Lv.160은 하드에 못 들어간다(하드 Lv.165)")
+	hero.level = 165
+	eq(Weekly.canEnter(hero, bb, "hard", os.time()), nil, "Lv.165은 하드에 들어간다")
+end
 local function findId(t, id: string, seen)
 	if typeof(t) ~= "table" or seen[t] then
 		return nil

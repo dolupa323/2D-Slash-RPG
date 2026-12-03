@@ -68,7 +68,20 @@ for _, p in def.story.patterns do
 end
 expect(chill >= 1, "얼어붙음을 거는 패턴(서리 숨)이 있다")
 local q = Quests.def("wq12")
-expect(q ~= nil and q.after == "r8m10" and q.giver == "axehunter" and q.playable == true, "보스 퀘스트: 억새의 「얼어붙은 산맥」(메인 끝 뒤) · 8지역을 열어 받을 수 있다(S606)")
+expect(q ~= nil and q.after == "r8m1" and q.giver == "snowelder" and q.lv == 170 and q.playable == true, "보스 퀘스트: 촌장 백운의 「얼어붙은 산맥」 — 산맥에 닿은 뒤(r8m1) Lv.170부터 = 노말 입장 레벨(2026-12-03 S609 — 그 전: 억새 · 메인 끝 r8m10 Lv.180 뒤라 실제 입장이 Lv.180)")
+-- 실제 입장 레벨 = 표의 입장 레벨(2026-12-03 S609 사용자 "보스퀘스트를 따로빼서 입장컷을 맞춰야지"): 첫 메인(r8m1)만 끝낸 책으로 Lv.170에 보스 퀘스트를 받고 노말에 들어간다 · Lv.169은 못 받는다 · 하드는 Lv.175부터
+do
+	local book = { r8m1 = { done = true, c = {} } }
+	eq(Quests.state(book, 169, "wq12"), Quests.state({}, 169, "wq12"), "Lv.169: 보스 퀘스트를 아직 받지 못한다(첫 메인을 끝냈어도)")
+	expect(Quests.state(book, 169, "wq12") ~= "open", "Lv.169에는 「받을 수 있음」이 아니다")
+	eq(Quests.state(book, 170, "wq12"), "open", "Lv.170 · 첫 메인만 끝냄: 보스 퀘스트를 받을 수 있다")
+	local hero = { alive = true, level = 170, quests = { r8m1 = { done = true, c = {} }, wq12 = { done = true, c = {} } }, rift = {} }
+	local bb = Weekly.boss("blackclaw")
+	eq(Weekly.canEnter(hero, bb, "normal", os.time()), nil, "얼어붙은 검은 발톱: 보스 퀘스트를 끝낸 Lv.170은 노말에 들어간다")
+	expect(Weekly.canEnter(hero, bb, "hard", os.time()) ~= nil, "Lv.170은 하드에 못 들어간다(하드 Lv.175)")
+	hero.level = 175
+	eq(Weekly.canEnter(hero, bb, "hard", os.time()), nil, "Lv.175은 하드에 들어간다")
+end
 local function findId(t, id: string, seen)
 	if typeof(t) ~= "table" or seen[t] then
 		return nil
