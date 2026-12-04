@@ -190,4 +190,110 @@ do
 	end
 	eq(table.concat(bad, " · "), "", "새 방에서 몇 걸음 돌아도 한 번 더 옮기지 않는다")
 end
+
+-- 연타형 구간의 잇기(2026-12-04 사용자 "지금 살라 난타가 1타에서 캔슬이 안되는데? 지금 살라 연타형식 스킬들이나 몇몇 스킬들이 계속 캔슬에서 문제가 생겨"):
+--  그 전: 잇기는 그 구간의 「모든」 타가 나간 뒤(Caster.hitsOut) — 난타는 누르는 구간의 가장 짧은 시간 0.4초 · 불주먹 연타는 둘째 주먹(0.55초) 뒤에야 이어졌다.
+--  이제(Caster.cutOpen): 난타 = 첫 발톱(0.16초) 뒤 · 불주먹 연타 = 첫 주먹(6째 장 0.27초) 뒤. 그때 끊으면 그 구간의 남은 타는 나가지 않는다(화면 · 서버 모두).
+--  DPS 시험(104 · 131)이 쓰는 hitsOut은 그대로다(타를 다 친 뒤에 잇는 것 — 가장 센 쓰는 법)
+do
+	local Kitset = req("ReplicatedStorage/shared/lune/kitset")
+	local Caster = req("ReplicatedStorage/shared/lune/sim/caster")
+	local punch, barrage = Kitset.skill("sl_punch").segs[1], Kitset.skill("sl_barrage").segs[1]
+	eq(Caster.cutOpen(punch, 1, 0.2), false, "불주먹 연타: 첫 주먹 전에는 잇지 못한다")
+	eq(Caster.cutOpen(punch, 1, 0.3), true, "불주먹 연타: 첫 주먹(0.27초) 뒤에 잇는다")
+	eq(Caster.hitsOut(punch, 1, 0.3), false, "(DPS 시험의 셈 hitsOut은 그대로 — 둘째 주먹 전)")
+	eq(Caster.cutOpen(barrage, 1, 0.15), false, "난타: 첫 발톱 전에는 잇지 못한다")
+	eq(Caster.cutOpen(barrage, 1, 0.17), true, "난타: 첫 발톱(0.16초) 뒤에 잇는다(그 전: 0.4초)")
+	eq(Caster.hitsOut(barrage, 1, 0.17), false, "(hitsOut은 그대로 — 가장 짧게 누르는 0.4초)")
+	eq(Caster.cutOpen(Kitset.skill("sl_slam").segs[1], 1, 0.05), false, "화염 강타: 불을 모으는 장(5째)은 타가 아니다 — 내리치기(11째) 전에는 잇지 못한다(그대로)")
+
+	local function fresh()
+		World.removePlayer(p)
+		handlers.Ready(p)
+		handlers.Chars(p, "enter", made.id)
+		World.wake(p)
+		s = World.session(p)
+		World.jump(p, "hunt")
+		s.trust, s.stale = true, nil
+		step(45)
+		room = World.room(s.scene)
+		target = nil
+		for _, m in room.mobs do
+			if not m.away and not m.def.boss and not m.afk then
+				target = m
+				break
+			end
+		end
+		for _, m in room.mobs do
+			if m ~= target then
+				m.x = 99999
+			end
+		end
+		hold()
+		s.hero.kit.heat, s.hero.kit.chainLast = 0, nil
+	end
+	local function counting(id: string)
+		local n = { v = 0 }
+		local was = room.strike
+		room.strike = function(self, hero, mob, dmg, ...)
+			if mob == target and self.noteSkill == id then
+				n.v += 1
+			end
+			return was(self, hero, mob, dmg, ...)
+		end
+		return n, function()
+			room.strike = was
+		end
+	end
+	-- 불주먹 연타(1차 — 서버가 타를 예약한다): 끝까지 = 두 번 · 첫 주먹 뒤에 해일로 이으면 한 번(둘째 주먹을 World.cutRest가 버린다)
+	local function punchHits(cut: boolean): (number, boolean)
+		fresh()
+		local n, undo = counting("sl_punch")
+		handlers.Skill(p, "sl_punch", 1, s.hero.x, s.hero.y, 1)
+		local took = false
+		if cut then
+			local at = s.skill.parts[1].cutAt
+			while World.now < at + 0.02 do
+				step(1)
+			end
+			hold()
+			handlers.Skill(p, "sl_tide", 1, s.hero.x, s.hero.y, 1)
+			took = room.caster:busy(s.hero)
+		end
+		step(40)
+		undo()
+		return n.v, took
+	end
+	eq((punchHits(false)), 2, "불주먹 연타를 끝까지 쓰면 두 번 맞는다")
+	local one, took = punchHits(true)
+	expect(took, "첫 주먹 뒤에 누른 화염 해일을 서버가 받는다(그 전: 둘째 주먹 뒤에야)")
+	eq(one, 1, "첫 주먹 뒤에 이으면 불주먹은 한 번만 맞는다(화면이 그린 만큼 — 둘째 주먹은 버린다)")
+	-- 난타(3차 — 누르고 있는 구간 · 서버의 Caster): 첫 발톱 뒤에 화염 광선으로 이으면 받고, 발톱은 더 나가지 않는다
+	local function barrageCut(ticks: number): (number, string?, number)
+		fresh()
+		local n, undo = counting("sl_barrage")
+		handlers.Skill(p, "sl_barrage", 1, s.hero.x, s.hero.y, 1)
+		step(ticks)
+		local a = room.caster.actors[s.hero]
+		local t = if a and a.skill then a.skill.t else -1
+		hold()
+		handlers.Skill(p, "sl_beam", 1, s.hero.x, s.hero.y, 1)
+		local now = room.caster.actors[s.hero]
+		local id = now and now.skill and now.skill.id
+		local at = n.v
+		step(30)
+		undo()
+		return at, id, n.v - at + (if id == "sl_beam" then 0 else 99), t
+	end
+	local hits, id, more, t = barrageCut(7)
+	expect(t >= 0.16, ("(난타를 %.2f초 눌렀다 — 첫 발톱 뒤)"):format(t))
+	eq(id, "sl_beam", "난타의 첫 발톱 뒤에 누른 화염 광선을 서버가 받는다(그 전: 0.4초 전에는 버렸다)")
+	expect(hits >= 1, ("끊기 전에 발톱이 들어갔다(%d)"):format(hits))
+	eq(more, 0, "끊은 뒤에는 발톱 · 마무리가 더 나가지 않는다")
+	-- 서버의 시계가 화면보다 늦다(EARLY 0.15초 안): 서버에서는 아직 첫 발톱 전이어도 화면이 그린 첫 발톱은 친다(cutTrim)
+	local early, id2, _, t2 = barrageCut(2)
+	expect(t2 < 0.16, ("(서버의 시계 %.2f초 — 첫 발톱 전)"):format(t2))
+	eq(id2, "sl_beam", "서버의 시계가 조금 늦어도(0.15초 안) 잇기를 받는다")
+	eq(early, 1, "그때 화면이 그린 첫 발톱 한 번은 들어간다(빠지지도 · 더 들어가지도 않는다)")
+end
 World.removePlayer(p)

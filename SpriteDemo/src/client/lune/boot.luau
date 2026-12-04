@@ -1092,7 +1092,7 @@ local function chainCut(id: string): boolean
 	if not cur or not run or run.def.id ~= cur.id or not KitSim.chainPair(kitHero(), cur.id, id) then
 		return false
 	end
-	return Caster.hitsOut(run.s, run.i, run.t)
+	return Caster.cutOpen(run.s, run.i, run.t) -- (연타형 구간은 첫 타 뒤부터 — 난타 · 불주먹 연타: 2026-12-04)
 end
 -- 잇는다: 그 순간의 몸을 잔상으로 남기고(손에서 불티 — 묶음의 onCancel) 쓰던 기술을 치운다. 새 기술은 부른 쪽이 바로 시작한다
 local function doCut()

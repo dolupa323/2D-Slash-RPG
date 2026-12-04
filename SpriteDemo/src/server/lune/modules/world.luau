@@ -341,18 +341,27 @@ function World.segCutAt(id: string, index: number, from: number, haste: number):
 			last = e[1]
 		end
 	end
+	if seg.cutEv then
+		last = seg.cutEv -- (연타형 구간: 첫 타의 장 뒤부터 — 화면 Caster.cutOpen과 같다 · 2026-12-04 불주먹 연타)
+	end
 	if last >= 0 then
 		return from + math.max(0, last - (seg.from or 0)) / (seg.fps or 14) / math.max(0.1, haste)
 	elseif seg.hold then
-		return from + (seg.min or 0.15) / math.max(0.1, haste)
+		return from + (seg.cut or seg.min or 0.15) / math.max(0.1, haste)
 	end
 	return if index > 1 then from else nil
 end
 -- 잇기로 끊긴 1차 기술(sk)의 뒤 구간(cur보다 뒤)의 아직 나가지 않은 타를 버린다(화면은 그 구간을 그리지 않는다)
+--  연타형 구간(cutEv — 2026-12-04 불주먹 연타)이면 지금 구간에서도 그 장 뒤의 타(둘째 주먹)를 버린다 — 화면은 첫 주먹에서 끊어 둘째를 그리지 않는다
+--  (그 장까지의 타는 남긴다: 서버의 시계가 늦어 첫 주먹이 아직 안 나갔어도 친다 · 여유 0.06초)
 function World.cutRest(sk, cur: number)
+	local part = sk.parts and sk.parts[cur]
+	local ks = require(lune.kitset).skill(sk.id)
+	local segDef = ks and ks.segs and ks.segs[cur]
+	local trimAt = if segDef and segDef.cutEv and part and part.cutAt then part.cutAt + 0.06 else math.huge
 	for i = #pending, 1, -1 do
 		local job = pending[i]
-		if job.cast == sk and (job.seg or 0) > cur then
+		if job.cast == sk and ((job.seg or 0) > cur or ((job.seg or 0) == cur and job.at > trimAt)) then
 			table.remove(pending, i)
 		end
 	end

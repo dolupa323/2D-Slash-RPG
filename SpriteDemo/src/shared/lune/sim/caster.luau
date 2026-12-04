@@ -849,11 +849,24 @@ function Caster.hitsOut(s, i: number, t: number, early: number?): boolean
 	end
 	return i > 1
 end
--- 그 사람이 쓰는 중인 기술을 id로 이을 수 있는가(연환의 짝이고 이 구간의 타가 모두 나갔다)
+-- 잇기가 열렸는가(플레이어의 잇기 — 화면 boot.luau chainCut · 서버 canCut · world.luau World.segCutAt이 같이 쓴다):
+--  보통은 위 hitsOut(그 구간의 타가 모두 나갔다)과 같다. 연타형 구간은 첫 타 뒤부터(2026-12-04 사용자 "지금 살라 난타가 1타에서 캔슬이 안되는데? …
+--  연타형식 스킬들이나 몇몇 스킬들이 계속 캔슬에서 문제가 생겨"): cutEv = 이 장을 지나면 · cut = 누르고 있는 구간에서 이 초를 지나면(난타의 첫 발톱).
+--  그때 끊으면 그 구간의 남은 타는 나가지 않는다(화면 · 서버 모두 — 1차 기술은 World.cutRest가 버린다).
+--  DPS 시험(104 · 131)은 hitsOut(타를 다 친 뒤에 잇기 — 가장 센 쓰는 법)을 그대로 쓴다
+function Caster.cutOpen(s, i: number, t: number, early: number?): boolean
+	if s.cutEv then
+		return (s.from or 0) + floor((t + (early or 0)) * (s.fps or 14)) >= s.cutEv
+	elseif s.hold and s.cut then
+		return t + (early or 0) >= s.cut
+	end
+	return Caster.hitsOut(s, i, t, early)
+end
+-- 그 사람이 쓰는 중인 기술을 id로 이을 수 있는가(연환의 짝이고 이 구간의 잇기가 열렸다 — 위 cutOpen)
 function Caster:canCut(hero, id: string): boolean
 	local a = self.actors[hero]
 	local sk = a and a.skill
-	return sk ~= nil and not sk.done and Kit.chainPair(hero, sk.id, id) and Caster.hitsOut(sk.s, sk.i, sk.t, EARLY)
+	return sk ~= nil and not sk.done and Kit.chainPair(hero, sk.id, id) and Caster.cutOpen(sk.s, sk.i, sk.t, EARLY)
 end
 
 -- 그 사람이 스킬의 동작을 하는 중인가(굳센 자세 — 그동안은 받는 피해가 더 준다)
@@ -913,10 +926,31 @@ local function endSkill(self, a)
 	end
 end
 
--- 쓰던 기술을 닫는다(살라맨더의 잇기 — 1차 기술로 넘어갈 때 server world.luau가 부른다 · 아직 안 터진 장은 마저 터진다)
+-- 잇기로 끊기 전에(2026-12-04 — Caster.cutOpen의 연타형 구간): 화면이 그린 만큼만 남긴다
+--  cutEv가 있는 구간: 그 장 뒤의 장은 터뜨리지 않는다(closeSeg가 안 터진 장을 마저 터뜨리므로 — 화면은 그 뒤를 그리지 않았다)
+--  누르고 있는 구간(cut — 난타): 서버의 시계가 아직 첫 타 전이면(화면보다 늦은 몫 · EARLY) 화면이 그린 첫 타를 한 번 친다
+local function cutTrim(self, a)
+	local sk = a.skill
+	if not sk or sk.done then
+		return
+	end
+	local s = sk.s
+	if s.cutEv then
+		for _, e in s.evs do
+			if e[1] > s.cutEv then
+				sk.fired[e[1]] = true
+			end
+		end
+	elseif s.hold and s.cut and s.every and sk.t < s.cut then
+		sk.t = s.cut
+		self:runKit(a, sk.ctx, s.every[2])
+	end
+end
+-- 쓰던 기술을 닫는다(살라맨더의 잇기 — 1차 기술로 넘어갈 때 server world.luau가 부른다 · 아직 안 터진 장은 마저 터진다 — 연타형 구간은 위 cutTrim)
 function Caster:cut(hero)
 	local a = self.actors[hero]
 	if a and a.skill then
+		cutTrim(self, a)
 		endSkill(self, a)
 	end
 end
@@ -949,8 +983,12 @@ function Caster:begin(hero, id: string, seg: number, mates, info): (boolean, num
 	if seg == 1 then
 		if cur then
 			local charged = cur.i > 1 and cur.def.segs[cur.i - 1].charge and cur.def.segs[cur.i + 1] == nil and not cur.done -- 모아 친 한 방(마지막 구간)
-			if self:busy(hero) and not (charged and cur.t >= cur.need - CHAIN_CHARGED) and not self:canCut(hero, id) then -- (canCut = 살라맨더의 잇기: 타가 다 나간 뒤의 거두기를 건너뛴다 — 아직 안 터진 장은 아래 endSkill이 마저 터뜨린다)
+			local busy, chargedEnd = self:busy(hero), charged and cur.t >= cur.need - CHAIN_CHARGED
+			if busy and not chargedEnd and not self:canCut(hero, id) then -- (canCut = 살라맨더의 잇기: 타가 다 나간 뒤의 거두기를 건너뛴다 — 아직 안 터진 장은 아래 endSkill이 마저 터뜨린다)
 				return false, nil
+			end
+			if busy and not chargedEnd then
+				cutTrim(self, a) -- (잇기: 연타형 구간은 화면이 그린 만큼만 — 2026-12-04)
 			end
 			endSkill(self, a)
 		end

@@ -720,7 +720,8 @@ local skills = {
 			end
 		end
 	end } } } },
-	{ id = "sl_punch", key = "A", shot = 0.6, segs = { { clip = "punch", fps = 22, ev = {
+	-- cutEv = 6: 잇기(연환)는 첫 주먹(6째 장) 뒤부터 — 그때 끊으면 둘째 주먹은 나가지 않는다(2026-12-04 사용자 "연타형식 스킬들이 … 캔슬에서 문제" · sim/caster.luau Caster.cutOpen)
+	{ id = "sl_punch", key = "A", shot = 0.6, segs = { { clip = "punch", fps = 22, cutEv = 6, ev = {
 		[6] = function(g)
 			g.fx.shards(g.fwd(22), g.y - 8, 6, g.tone, flameWith({ dir = g.dir, spread = 0.8 }))
 			g.hit(0, 38, 24, 4, 3, { kb = 50 })
@@ -813,7 +814,9 @@ local more = {
 		{ clip = "wave", from = 14, to = 17, fps = 48 }, -- 자세를 곧 거둔다 — 불덩이는 그 뒤에 돌아와 손에 잡힌다. 후딜(셋째를 던진 뒤) 0.58 → 0.17초(2026-10-27 사용자 "3차 불덩이 날릴때 날리고 후 경직이 너무심해")
 	} },
 	{ id = "sl_barrage", key = "D", shot = 0.8, holdFor = 2, segs = {
-		{ clip = "punch", from = 0, to = 12, loopFrom = 6, fps = 36, hold = true, max = 3, min = 0.4, every = { 0.08, function(g) -- 앞에 겹쳐 찍히는 용의 발톱 자국들(2026-11-30 — 그 전: 작은 고리 · 강화판 불주먹)
+		-- cut = 0.16: 잇기(연환)는 첫 발톱(누른 지 0.16초 — 아래 g.held < 0.16이면 치지 않는다) 뒤부터. 그 전: 가장 짧게 누르는 0.4초가 지나야 이어져 1타에서 끊기지 않았다
+		--  (2026-12-04 사용자 "지금 살라 난타가 1타에서 캔슬이 안되는데?" · sim/caster.luau Caster.cutOpen) — 그때 끊으면 나머지 발톱 · 마무리는 나가지 않는다
+		{ clip = "punch", from = 0, to = 12, loopFrom = 6, fps = 36, hold = true, max = 3, min = 0.4, cut = 0.16, every = { 0.08, function(g) -- 앞에 겹쳐 찍히는 용의 발톱 자국들(2026-11-30 — 그 전: 작은 고리 · 강화판 불주먹)
 			if g.held < 0.16 then
 				return
 			end
