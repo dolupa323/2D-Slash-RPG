@@ -2287,6 +2287,19 @@ function Room:place(hero, id: string, pow: number, out)
 	return p
 end
 
+-- 그 사람의 소환수(소환 리퍼 — def.atk)를 거둔다(2026-12-05 사용자 "버프나 리퍼 소환수 이런거 마우스 우클릭으로 … 해제되게"): 끝날 때를 지금으로 당긴다 —
+--  다음 걸음(stepPlaced)이 시간이 다 된 것처럼 거두고 방 사람들에게 알린다(sums). 같은 스킬로 여럿이면(망령 군단) 모두. 거둔 것이 있으면 true
+function Room:dismiss(hero, id: string): boolean
+	local any = false
+	for _, p in self.placed or {} do
+		if p.owner == hero and p.skill == id and p.def and p.def.atk and p.till > self.time then
+			p.till = self.time
+			any = true
+		end
+	end
+	return any
+end
+
 -- 놓인 것들의 한 걸음: 태우고(field의 tick) · 치고(follow의 every) · 끌어당기고 · 열기를 올린다. 때가 됐거나 주인이 방에 없으면 사라진다
 function Room:stepPlaced(heroes, dt: number, events)
 	local here = {}

@@ -8858,5 +8858,6 @@ return {
 		["가진 칭호가 아니다"] = "You don't have that title",
 		["칭호는 #개까지 가질 수 있다"] = "You can hold up to # titles",
 		["빠진 도장은 {date}까지 접속한 날마다 하나씩 찍힙니다"] = "Missed stamps: +1 for each day you log in, until {1}",
+		["오른쪽 클릭 — 해제"] = "Right-click to cancel",
 	},
 }

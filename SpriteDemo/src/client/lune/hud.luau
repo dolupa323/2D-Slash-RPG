@@ -807,6 +807,17 @@ local function stillOver(frame: GuiObject): boolean
 	return at.X >= p.X and at.X < p.X + s.X and at.Y >= p.Y and at.Y < p.Y + s.Y
 end
 
+-- 버프 칸 i를 푼다(그 칸에 off가 있을 때만 — 오른쪽 클릭 · 자동 검사). 풀었으면 true
+function Hud.buffOff(i: number): boolean
+	local b = Hud.buffList and Hud.buffList[i]
+	if b and b.off then
+		Hud.hideBuffTip()
+		b.off()
+		return true
+	end
+	return false
+end
+
 function Hud.setBuffs(list)
 	local key = {}
 	for i, b in list do
@@ -895,6 +906,13 @@ function Hud.setBuffs(list)
 				Hud.showBuffTip(i)
 			end
 		end)
+		-- 오른쪽 클릭 = 그 버프를 푼다(2026-12-05 — 스킬의 버프 · 리퍼의 소환수 · 켜 둔 사출기: 칸의 off · boot의 paintBuffs가 단다). 누를 때의 목록에서 찾는다(칸은 그대로 두고 글만 바꾸므로)
+		local right = (over :: any).MouseButton2Click -- (시험의 가짜 화면에는 없을 수 있다)
+		if right then
+			right:Connect(function()
+				Hud.buffOff(i)
+			end)
+		end
 		Hud.buffs[i] = { frame = frame, label = label, text = b.text }
 	end
 	refreshTip()

@@ -2597,7 +2597,16 @@ paintBuffs = function()
 		table.insert(list, { pic = "skill_" .. k.toggle.id, text = if me.kit.on then M.sword else M.grace, tip = { kind = "sub", title = nameOf(k.toggle.id), tag = if me.kit.on then M.swordTag else M.graceTag,
 			lines = if me.kit.on then { effectOf(k.toggle.id), M.swordLine } else { M.graceFx, M.graceLine } } })
 	elseif me.kit.on then
-		table.insert(list, { pic = "skill_" .. k.toggle.id, text = "", tip = { kind = "sub", title = nameOf(k.toggle.id), tag = BUFFTIP.on, lines = { effectOf(k.toggle.id), BUFFTIP.onLine } } })
+		table.insert(list, { pic = "skill_" .. k.toggle.id, text = "", tip = { kind = "sub", title = nameOf(k.toggle.id), tag = BUFFTIP.on, lines = { effectOf(k.toggle.id), BUFFTIP.onLine } }, off = function()
+			trySkill(k.toggle.id) -- 켜 둔 사출기: 그 키를 누른 것과 같다(끈다)
+		end })
+	end
+	-- 오른쪽 클릭으로 푸는 칸(2026-12-05 사용자 "버프나 리퍼 소환수 이런거 마우스 우클릭으로 우측상단애있는 버프아이콘누르면 해제되게해야해"):
+	--  스킬의 버프 · 리퍼의 소환수 · 켜 둔 사출기(위) — 서버 BuffOff가 푼다. 보스 기믹 · 쿠폰 · 약해짐 · 무니의 모드는 off가 없다
+	local function offBy(id: string)
+		return function()
+			Net.FireServer("BuffOff", id)
+		end
 	end
 	local passed = state.now - (state.buffAt or state.now)
 	for _, b in state.buffs or {} do
@@ -2615,7 +2624,7 @@ paintBuffs = function()
 			local eff = Format.fill(gb.text, { p = pv, n = pow }) -- (cut = 받는 피해 − — 2026-11-21 무니의 만월의 보호)
 			table.insert(list, { pic = gb.icon, text = buffTime(left), hot = left < 5, tip = { kind = "sub", title = gb.name, tag = "", lines = { eff, leftText(left) } } })
 		elseif left > 0 then
-			table.insert(list, { pic = Quick.skillPic(b.id), text = buffTime(left), hot = left < 5, tip = { kind = "sub", title = nameOf(b.id), tag = "", lines = { effectOf(b.id), leftText(left) } } })
+			table.insert(list, { pic = Quick.skillPic(b.id), text = buffTime(left), hot = left < 5, tip = { kind = "sub", title = nameOf(b.id), tag = "", lines = { effectOf(b.id), leftText(left) } }, off = offBy(b.id) })
 		end
 	end
 	-- 리퍼의 소환수(2026-12-01 밤 S570 — 사용자 "소환수 지속시간이 … 버프창에 보여야해 그래야 언제다시 소환해야하는지알지"): 나와 있는 소환수마다 그 스킬 그림 · 남은 초(1분이 넘어도 초 · 5초 아래면 노랑) ·
@@ -2625,7 +2634,7 @@ paintBuffs = function()
 		for _, id in KitSim.SUMS do
 			local left = (state.sums[id] or 0) - gone
 			if left > 0 then
-				table.insert(list, { pic = Quick.skillPic(id), text = buffTime(left, false), hot = left < 5, --[[ (1분이 넘어도 초로 — 다시 부를 때를 정확히: 제가 정한 것) ]] tip = { kind = "sub", title = nameOf(id), tag = "", lines = { effectOf(id), leftText(left) } } })
+				table.insert(list, { pic = Quick.skillPic(id), text = buffTime(left, false), hot = left < 5, --[[ (1분이 넘어도 초로 — 다시 부를 때를 정확히: 제가 정한 것) ]] tip = { kind = "sub", title = nameOf(id), tag = "", lines = { effectOf(id), leftText(left) } }, off = offBy(id) })
 			end
 		end
 	end
@@ -2689,6 +2698,14 @@ paintBuffs = function()
 				end
 				table.insert(lines, BUFFTIP.pass.hint)
 				table.insert(list, { pic = p.icon, text = BUFFTIP.forever, tip = { kind = "none", title = p.name, tag = "", lines = lines } })
+			end
+		end
+	end
+	-- 푸는 칸의 설명 끝에 「오른쪽 클릭 — 해제」(마우스일 때만 — 손가락 화면에는 오른쪽 클릭이 없다)
+	if BUFFTIP.offHint and not Stage.touchLike() then
+		for _, e in list do
+			if e.off and e.tip and e.tip.lines then
+				table.insert(e.tip.lines, BUFFTIP.offHint)
 			end
 		end
 	end

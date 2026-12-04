@@ -125,6 +125,23 @@ expect(Hud.tipAt == 2 and alive("BuffTip") == 1, "칸을 다시 지어도 설명
 button("Over", 2).Activated:Fire({ UserInputType = Enum.UserInputType.Touch })
 expect(Hud.tipAt == nil and alive("BuffTip") == 0, "한 번 더 톡 하면 닫는다")
 lastInput = Enum.UserInputType.MouseMovement
+-- 오른쪽 클릭 = 그 버프를 푼다(2026-12-05 사용자 "버프나 리퍼 소환수 이런거 마우스 우클릭으로 우측상단애있는 버프아이콘누르면 해제되게해야해"):
+--  off가 있는 칸(스킬의 버프 · 리퍼의 소환수 · 켜 둔 사출기 — boot의 paintBuffs)만 · 약해짐 같은 칸은 그대로
+do
+	local offed = {}
+	Hud.setBuffs({ { pic = "skill_ax_breath", text = "10", tip = tipOf("전투 호흡"), off = function() table.insert(offed, "ax_breath") end }, { pic = "buff_death", text = "10분", tip = { kind = "none", title = "약해짐", tag = "", lines = { "쓰러진 벌칙" } } } })
+	button("Over", 1).MouseEnter:Fire()
+	local right = (button("Over", 1) :: any).MouseButton2Click
+	if right and right.Fire then
+		right:Fire()
+	else
+		Hud.buffOff(1)
+	end
+	eq(table.concat(offed, ","), "ax_breath", "스킬 버프의 칸을 오른쪽 클릭하면 푼다")
+	expect(Hud.tipAt == nil, "풀 때 설명은 닫는다")
+	eq(Hud.buffOff(2), false, "off가 없는 칸(약해짐)은 풀리지 않는다")
+	eq(#offed, 1, "약해짐은 그대로")
+end
 
 -- ---- 퀵슬롯: 칸 · 칸의 설명 · 다시 쓰기 ----
 Hud.countOf = function(id) return if id == "potion1" then 0 else 5 end

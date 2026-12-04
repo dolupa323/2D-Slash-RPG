@@ -7598,6 +7598,28 @@ function World.start()
 			sendSelf(s)
 		end
 	end)
+	-- 버프 줄의 칸을 오른쪽 클릭(2026-12-05 사용자 "버프나 리퍼 소환수 이런거 마우스 우클릭으로 우측상단애있는 버프아이콘누르면 해제되게해야해"):
+--  리퍼의 소환수 = 방에서 거둔다(Room:dismiss) · 스킬의 버프 = 남은 시간을 0으로(다음 걸음의 Buffs.tick이 끝난 것으로 거두고 알린다 — 살라맨더 폭주의 열기도 그 길로) ·
+--  보스 기믹의 버프(gim)는 풀지 않는다
+	Net.OnServer("BuffOff", function(player, id)
+		local s = sessions[player]
+		if not s or not s.hero or typeof(id) ~= "string" then
+			return
+		end
+		local h = s.hero
+		if table.find(Kit.SUMS, id) then
+			local room = s.scene and rooms[s.scene]
+			if room then
+				room:dismiss(h, id)
+			end
+			return
+		end
+		local b = h.buffs and h.buffs[id]
+		local def = Buffs.data[id]
+		if b and b.t > 0 and def and not def.gim then
+			b.t = 0
+		end
+	end)
 	Net.OnServer("Title", function(player, id)
 		local s = sessions[player]
 		if s and s.hero and require(lune.sim.titles).wear(s.hero, id) then

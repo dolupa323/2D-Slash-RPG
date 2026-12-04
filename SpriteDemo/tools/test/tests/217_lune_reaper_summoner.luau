@@ -129,6 +129,27 @@ do
 	expect(view.rp_form ~= nil and view.rp_wisp2 ~= nil and view.rp_ghost ~= nil and view.rp_ghost2 ~= nil, "화면에 알리는 표에 넷")
 end
 
+-- ②-1 오른쪽 클릭으로 거둔다(2026-12-05 사용자 "버프나 리퍼 소환수 이런거 마우스 우클릭으로 우측상단애있는 버프아이콘누르면 해제되게해야해"):
+--  Room:dismiss = 그 소환수만 끝날 때를 지금으로 → 다음 걸음에 시간이 다 된 것처럼 거두고 방에 알린다(sums) · 다른 소환수는 그대로
+do
+	local room, h = arena(ALL)
+	summonAll(room, h)
+	eq(room:dismiss(h, "rp_ghost"), true, "망령 기사를 거둔다")
+	local told = false
+	for _, e in room:step({ h }, SUB) do
+		if e.type == "sums" and e.hero == h.id then
+			told = true
+		end
+	end
+	expect(mine(room, h).rp_ghost == nil and (h.kit.sums.rp_ghost or 0) == 0, "다음 걸음에 방에서 사라지고 남은 시간도 지운다")
+	expect(told, "방 사람들에게 알린다(sums)")
+	eq(Kit.sumN(h), 3, "나머지 셋은 그대로")
+	eq(room:dismiss(h, "rp_ghost"), false, "없는 것은 거두지 않는다")
+	local other = Hero.new(2, "reaper")
+	eq(room:dismiss(other, "rp_form"), false, "남의 소환수는 거두지 않는다")
+	eq(Kit.sumN(h), 3, "그대로 셋")
+end
+
 -- ③ 서로 다른 적을 맡아 흩어진다(적 넷 — 넷이 한 적에 몰리지 않는다)
 do
 	local room, h = arena(ALL)
