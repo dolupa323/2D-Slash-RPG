@@ -80,7 +80,7 @@ function WinterWindow.owned(item, me, cash, v): (boolean, number, number?)
 	elseif item.kind == "ntag" then
 		return cash ~= nil and has(cash.ntags, item.ntag), 0, nil
 	elseif item.kind == "title" then
-		return me ~= nil and me.titles ~= nil and table.find(me.titles, item.title) ~= nil, 0, nil
+		return require(lune.sim.titles).hasInView(me, item.title), 0, nil -- (이 계정의 어디에든 — 창고 · 다른 캐릭터: 2026-12-05)
 	elseif item.limit then
 		local n = (v and v.shop and v.shop[item.id]) or 0
 		return n >= item.limit, n, item.limit

@@ -26,6 +26,8 @@ local ItemDetail = require(script.Parent.itemDetail)
 local Windows = require(script.Parent.windows)
 local CountBox = require(script.Parent.countBox) -- 수량 창(2026-10-21)
 local CountPick = require(lune.ui.countPick)
+local Titles = require(lune.sim.titles) -- 창고의 칭호 탭(2026-12-05)
+local TitleList = require(script.Parent.titleList)
 
 local C = Ui.COLOR
 local D = Items.data
@@ -40,7 +42,12 @@ local W = SHOP.w
 local MAX_ROWS = SHOP.rows -- 상점에 놓이는 물건의 줄 수(창의 높이)
 local IC = SHOP.iconS -- 줄의 아이콘 칸(그 안에 18x18 그림)
 local TX = IC + 6 -- 아이콘 칸의 오른쪽 — 이름이 시작하는 자리
-local KEYS = D.BAG.keys -- 탭의 이름표("gear" · "use" · "etc")
+-- 탭의 이름표("gear" · "use" · "etc") + 넷째 "title" — 계정의 창고에 맡긴 칭호(2026-12-05 사용자 "칭호 계정내에서 창고로 교환가능하게하자":
+--  「나」의 titleBox가 이름의 줄로 — ui/titleList.luau · 누르면 상세 판에 「찾기」 · 두 번 누르면 찾는다. 맡기기는 가방 「칭호」 탭의 상세 판 「맡기기」)
+local KEYS = table.clone(D.BAG.keys)
+table.insert(KEYS, "title")
+local STORE_TABS = table.clone(D.BAG.tabs)
+table.insert(STORE_TABS, Titles.WORDS.tab)
 local DOUBLE = 0.4 -- 이 안에 같은 칸을 다시 누르면 두 번 누른 것(초)
 
 local ShopWindow = {}
@@ -167,7 +174,7 @@ local function buildStore(body: Frame, ctx, w: number)
 
 	local tabs = {}
 	local tx = 0
-	for i, name in D.BAG.tabs do
+	for i, name in STORE_TABS do
 		tabs[i] = Ui.tab(body, name, tx, 0, function()
 			if tab ~= i then
 				tab = i
@@ -181,6 +188,24 @@ local function buildStore(body: Frame, ctx, w: number)
 
 	local gridRoot = Ui.scroll(body, 0, STORE.gridY, COLS * S, rowsN * S, rowsN * S, BAR) -- 칸들(늘린 창고는 위아래로 스크롤)
 	gridRoot.Name = "Grid"
+	-- 칭호 탭의 줄(칸들과 같은 자리 — 칭호 탭에서만): 누르면 고른다 · 두 번 누르면 찾는다(가방이 칭호 탭을 보여 준다)
+	local function takeTitle(id: string)
+		ctx.send("Item", "titleOut", id)
+		if ui.bagShow then
+			ui.bagShow("title")
+		end
+	end
+	local titleList = TitleList.new(body, 0, STORE.gridY, COLS * S, rowsN * S, function(id: string, twice: boolean)
+		if twice then
+			takeTitle(id)
+			unselect()
+		else
+			sel = { tab = "title", slot = 0, id = id }
+			ui.detail = "shop"
+		end
+		redraw()
+	end, "Titles")
+	view.titleList = titleList -- (시험이 본다)
 	local cells = {}
 	local function slotAt(at: Vector2): number?
 		if not ItemCell.over(gridRoot, at) then
@@ -369,12 +394,37 @@ local function buildStore(body: Frame, ctx, w: number)
 		view.refresh()
 	end)
 	sort.frame.Name = "Sort"
-	Ui.text(body, WORDS.storeHint, STORE.sortW + 10, fy + 8, w - STORE.sortW - 10, { align = "right", color = C.dim })
+	local hint = Ui.text(body, WORDS.storeHint, STORE.sortW + 10, fy + 8, w - STORE.sortW - 10, { align = "right", color = C.dim }) -- (칭호 탭에서는 숨긴다 — 칭호는 끌지 않는다)
 
 	-- 고른 것의 상세 판(창 옆): 「찾기」 — 묶음은 몇 개를 찾을지 고른다
 	local function detail(bag, me)
 		if ui.detail ~= "shop" then
 			unselect() -- 다른 창에서 골랐다
+		end
+		if sel and sel.tab == "title" then
+			-- 창고의 칭호(2026-12-05): 이름(그 색) · 「칭호」 · 어떻게 받는 칭호인가 · 찾으면 어디로 오나 — 「찾기」
+			local id = sel.id
+			local t = Titles.def(id)
+			if not t or not table.find(me.titleBox or {}, id) then
+				unselect() -- 찾았다
+				ui.detail = nil
+				ItemDetail.hide("shop")
+				return
+			end
+			local TW = Titles.WORDS
+			local spec = { item = nil, noCell = true, buttons = {}, onClose = function()
+				unselect()
+				redraw()
+			end }
+			spec.info = { name = t.name, color = Titles.tint(t, C), sub = TW.kind, rows = {}, notes = { { t.line or "", "text" }, { TW.boxHint, "dim" } } }
+			table.insert(spec.buttons, { text = WORDS.take, main = true, onClick = function()
+				takeTitle(id)
+				unselect()
+				redraw()
+			end })
+			spec.key = table.concat({ "storeTitle", id }, "|")
+			ItemDetail.show("shop", spec)
+			return
 		end
 		local list = if sel then bag.store[sel.tab] else nil
 		local entry = if sel and list then list[sel.slot] else nil
@@ -455,6 +505,19 @@ local function buildStore(body: Frame, ctx, w: number)
 		end
 		for i, button in tabs do
 			button:setOn(i == tab)
+		end
+		local onTitle = key() == "title"
+		gridRoot.Visible = not onTitle
+		titleList:show(onTitle)
+		sort.frame.Visible = not onTitle
+		hint:show(not onTitle)
+		if onTitle then
+			-- 칭호 탭: 맡긴 칭호의 줄 · 위 오른쪽에 맡긴 수
+			local box = me.titleBox or {}
+			count:set(tostring(#box))
+			detail(bag, me)
+			titleList:set(box, nil, if sel and sel.tab == "title" then sel.id else nil, Titles.WORDS.boxEmpty)
+			return
 		end
 		local list = bag.store[key()]
 		-- 늘린 창고: 네 줄을 넘는 만큼 칸을 더 짓고 스크롤 틀의 속을 늘린다(가방 창과 같다)

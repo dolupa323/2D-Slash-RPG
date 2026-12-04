@@ -142,16 +142,20 @@ function ItemDetail.show(owner: string, spec)
 		top += Layout.detailStarsH(starRows)
 	end
 	-- 그림 칸 · 이름 · 갈래 · 닫기
-	local cell = ItemCell.new(panel, K.pad, top, function() end, S)
-	cell:set(spec.item, {})
-	cell.hit.Active = false
-	local nameX = K.pad + S + 8
+	-- (spec.noCell = 그림 칸 없이 — 그림이 없는 칭호(2026-12-05): 이름이 판의 왼쪽부터)
+	local cellW = if spec.noCell then 0 else S
+	if not spec.noCell then
+		local cell = ItemCell.new(panel, K.pad, top, function() end, S)
+		cell:set(spec.item, {})
+		cell.hit.Active = false
+	end
+	local nameX = if spec.noCell then K.pad else K.pad + S + 8
 	-- English (2026-11-24): names and notes run one line longer than Korean ("Shabby Lv.100 Moonlight Gloves (Broken)" = 3 lines) - one more line is allowed;
 	--  the panel height follows the lines actually used (linesOf), so Korean panels do not change.
 	local moreLines = if require(ReplicatedStorage.shared.lune.lang).code == "en" then 1 else 0
-	local name = Ui.text(panel, info.name, nameX, top, Layout.detailNameW(Stage.ratio), { font = "body", lines = K.nameLines + moreLines, line = K.nameLine, color = C[info.tone] or C.text })
+	local name = Ui.text(panel, info.name, nameX, top, Layout.detailNameW(Stage.ratio), { font = "body", lines = K.nameLines + moreLines, line = K.nameLine, color = info.color or C[info.tone] or C.text }) -- (info.color = 제 색 — 칭호: 2026-12-05)
 	local nameLines = linesOf(name, K.nameLine)
-	Ui.text(panel, info.sub, nameX, top + nameLines * K.nameLine + K.subGap, inner - S - 8, { color = C.dim })
+	Ui.text(panel, info.sub, nameX, top + nameLines * K.nameLine + K.subGap, inner - (if spec.noCell then 0 else S + 8), { color = C.dim })
 	Ui.closeButton(panel, K.w - K.pad - 10, K.pad, function()
 		if spec.onClose then
 			spec.onClose()
@@ -159,7 +163,7 @@ function ItemDetail.show(owner: string, spec)
 			ItemDetail.hide(owner)
 		end
 	end).ZIndex = 12
-	local y = top + math.max(S, nameLines * K.nameLine + K.subGap + M.small)
+	local y = top + math.max(cellW, nameLines * K.nameLine + K.subGap + M.small)
 
 	-- 줄: 이름(흐린 글)과 값
 	Ui.line(panel, K.pad, y + math.floor(K.rowTop / 2), inner)

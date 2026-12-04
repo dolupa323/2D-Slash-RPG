@@ -17,6 +17,25 @@ local function valid(entry): boolean
 end
 FirstClear.valid = valid
 
+-- 그 계정(사람 번호)의 캐릭터가 기록에 하나라도 있는가(칭호를 계정 안에서 옮기므로 빼는 것은 계정을 본다 — 2026-12-05).
+--  캐릭터의 열쇠 = "c<사람 번호>_<캐릭터 번호>"(sim/rank.luau Rank.charKey)
+function FirstClear.userIn(list: any, userId: number): boolean
+	if typeof(list) ~= "table" then
+		return false
+	end
+	local head = ("c%d_"):format(userId)
+	for _, entry in list do
+		if valid(entry) then
+			for _, m in entry.members do
+				if string.sub(m.key, 1, #head) == head then
+					return true
+				end
+			end
+		end
+	end
+	return false
+end
+
 -- 그 캐릭터가 든 파티의 차례(1부터 — 없으면 nil)
 function FirstClear.rankOf(list: any, key: string): number?
 	if typeof(list) ~= "table" then

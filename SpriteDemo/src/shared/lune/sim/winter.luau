@@ -799,7 +799,7 @@ function Winter.owned(t, item, h, c, at: number?): (boolean, number, number?)
 	elseif item.kind == "ntag" then
 		return c ~= nil and c.ntags ~= nil and c.ntags[item.ntag] == true, 0, nil
 	elseif item.kind == "title" then
-		return h ~= nil and h.titles ~= nil and h.titles[item.title] == true, 0, nil
+		return h ~= nil and h.titles ~= nil and Titles.has(h, item.title), 0, nil -- (이 계정의 어디에든 — 창고 · 다른 캐릭터: 2026-12-05)
 	elseif item.limit then
 		local n = Winter.boughtIn(t, item, at)
 		return n >= item.limit, n, item.limit

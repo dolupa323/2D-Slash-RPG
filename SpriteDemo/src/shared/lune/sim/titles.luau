@@ -65,11 +65,164 @@ function Titles.unpack(h, list: any, worn: any)
 	h.title = if typeof(worn) == "string" and h.titles[worn] then worn else nil
 end
 
--- 준다: 새로 받았으면 true. 단 칭호가 없을 때만 받은 것을 단다 — 단 것이 있으면 그대로(사용자 2026-10-27: "칭호는 그냥 바꿔끼는거야" — 능력치 창 「바꾸기」로 고른다.
---  전에는 받은 것이 단 것보다 높으면 바꿔 달았다)
-function Titles.give(h, id: string): boolean
-	if not BY[id] or h.titles[id] then
+-- ---------- 계정의 칭호 창고(2026-12-05) ----------
+--  사용자 2026-12-05: "칭호 계정내에서 창고로 교환가능하게하자 … 칭호를 가방에 칭호탭을 만들고 거기에 칭호를 아이템처럼 장착하는식으로 하고 계정내에서 캐릭터들 자유롭게 이동할수있게하자".
+--  h.titles = 이 캐릭터의 가방 「칭호」 탭(전과 같다 — 저장한다) · h.titleBox = 계정의 창고에 맡긴 칭호 { [id] = true } — 계정의 표(acct.titleBox)와 같은 표다(서버가 들어올 때 잇는다 ·
+--  창고의 물건처럼 어느 캐릭터로 들어가든 같은 창고) · h.titleOther = 이 계정의 다른 캐릭터들이 가진 칭호 { [id] = true }(들어올 때 서버가 저장된 캐릭터들에서 센다 · 저장하지 않는다).
+--  한 계정에 같은 칭호는 하나: 어디에든(이 캐릭터 · 창고 · 다른 캐릭터) 있으면 다시 주지 않는다(Titles.give · 이벤트 교환의 「가졌다」).
+--  (그 전에 캐릭터마다 따로 받아 둔 같은 칭호는 그대로 둔다 — 빼앗지 않는다. 그런 칭호는 창고에 하나만 들어간다: 이미 있으면 맡기지 못한다 — 제가 정한 것)
+Titles.MAX = 40 -- 한 캐릭터가 가질 수 있는 칭호(Titles.unpack이 읽는 수와 같다)
+
+-- 이 계정이 그 칭호를 어디에든 가졌는가
+function Titles.has(h, id: any): boolean
+	if typeof(id) ~= "string" or not h then
 		return false
+	end
+	return (h.titles ~= nil and h.titles[id] == true) or (h.titleBox ~= nil and h.titleBox[id] == true) or (h.titleOther ~= nil and h.titleOther[id] == true)
+end
+
+-- 화면의 「나」(서버 view — titles · titleBox · titleOther가 목록)에서 같은 것을 본다(이벤트 상점의 「가졌다」)
+function Titles.hasInView(me: any, id: any): boolean
+	if typeof(me) ~= "table" or typeof(id) ~= "string" then
+		return false
+	end
+	for _, k in { "titles", "titleBox", "titleOther" } do
+		if typeof(me[k]) == "table" and table.find(me[k], id) then
+			return true
+		end
+	end
+	return false
+end
+
+-- 집합 { [id] = true }를 높은 차례의 목록으로(저장 · 화면)
+function Titles.listOf(set: any): { string }
+	local list = {}
+	for id in (if typeof(set) == "table" then set else {}) do
+		if BY[id] then
+			table.insert(list, id)
+		end
+	end
+	table.sort(list, function(a, b)
+		return ORDER[a] < ORDER[b]
+	end)
+	return list
+end
+
+-- 창고의 칭호: 저장 꼴(목록) ↔ 집합. 모르는 칭호는 버린다(Titles.unpack과 같다)
+function Titles.packBox(set: any): { string }
+	return Titles.listOf(set)
+end
+function Titles.unpackBox(list: any): { [string]: boolean }
+	local set = {}
+	if typeof(list) == "table" then
+		for i, id in list do
+			if typeof(i) == "number" and i <= #Titles.LIST and typeof(id) == "string" and BY[id] then
+				set[id] = true
+			end
+		end
+	end
+	return set
+end
+
+-- 이 계정의 다른 캐릭터들(저장된 꼴 — acct.chars의 hero.titles 목록)이 가진 칭호 { [id] = true }. cid = 지금 들어온 캐릭터(빼고 센다)
+function Titles.others(acct: any, cid: any): { [string]: boolean }
+	local set = {}
+	if typeof(acct) ~= "table" or typeof(acct.chars) ~= "table" then
+		return set
+	end
+	for _, c in acct.chars do
+		if c.id ~= cid and typeof(c.hero) == "table" and typeof(c.hero.titles) == "table" then
+			for _, id in c.hero.titles do
+				if typeof(id) == "string" and BY[id] then
+					set[id] = true
+				end
+			end
+		end
+	end
+	return set
+end
+
+-- 맡긴다: 가방 「칭호」 탭의 것을 창고로(달고 있었으면 뗀다). 돌려주는 것: 됐는가 · 안 된 까닭(낱말)
+function Titles.boxIn(h, id: any): (boolean, string?)
+	local W = Titles.WORDS
+	if typeof(id) ~= "string" or not BY[id] or not h.titles or not h.titles[id] then
+		return false, W.notHave
+	end
+	if not h.titleBox then
+		return false, W.notHave -- (창고가 이어지지 않은 캐릭터 — 손님)
+	end
+	if h.titleBox[id] then
+		return false, W.inBox
+	end
+	h.titles[id] = nil
+	h.titleBox[id] = true
+	if h.title == id then
+		h.title = nil
+	end
+	return true, nil
+end
+
+-- 찾는다: 창고의 것을 이 캐릭터의 가방 「칭호」 탭으로(달지 않는다 — 장착은 가방에서)
+function Titles.boxOut(h, id: any): (boolean, string?)
+	local W = Titles.WORDS
+	if typeof(id) ~= "string" or not BY[id] or not h.titleBox or not h.titleBox[id] then
+		return false, W.notHave
+	end
+	if h.titles[id] then
+		return false, W.have
+	end
+	local n = 0
+	for _ in h.titles do
+		n += 1
+	end
+	if n >= Titles.MAX then
+		return false, (string.gsub(W.full, "{n}", tostring(Titles.MAX)))
+	end
+	h.titleBox[id] = nil
+	h.titles[id] = true
+	return true, nil
+end
+
+-- 뺀다(서버의 기록이 빼는 칭호 — 운영자 · 황금왕 · 최초 격파): 이 캐릭터의 것과 창고의 것을. 뺀 것이 있으면 true
+function Titles.revoke(h, id: string): boolean
+	local gone = false
+	if h.titles and h.titles[id] then
+		h.titles[id] = nil
+		gone = true
+	end
+	if h.titleBox and h.titleBox[id] then
+		h.titleBox[id] = nil
+		gone = true
+	end
+	if h.title == id then
+		h.title = nil
+	end
+	return gone
+end
+
+-- 계정의 칭호(운영자 · 황금왕): 그 계정의 캐릭터면 누구나 받는다(전과 같다 — 캐릭터마다 하나씩). 다른 캐릭터가 가졌어도 주고, 이 캐릭터 · 창고에 있을 때만 주지 않는다
+Titles.PER_CHAR = { admin = true, goldking = true }
+
+-- 준다: 새로 받았으면 true. 단 칭호가 없을 때만 받은 것을 단다 — 단 것이 있으면 그대로(사용자 2026-10-27: "칭호는 그냥 바꿔끼는거야" — 능력치 창 「바꾸기」로 고른다.
+--  전에는 받은 것이 단 것보다 높으면 바꿔 달았다). 이 계정이 어디에든 가졌으면(창고 · 다른 캐릭터 — 2026-12-05) 주지 않는다(계정의 칭호는 이 캐릭터 · 창고만 본다)
+function Titles.give(h, id: string): boolean
+	local t = BY[id]
+	if not t then
+		return false
+	end
+	if Titles.PER_CHAR[t.rule] then
+		if h.titles[id] or (h.titleBox ~= nil and h.titleBox[id]) then
+			return false
+		end
+	elseif Titles.has(h, id) then
+		return false
+	end
+	local n = 0
+	for _ in h.titles do
+		n += 1
+	end
+	if n >= Titles.MAX then
+		return false -- (가방 「칭호」 탭이 찼다 — 저장에서 넘치는 것은 사라지므로 받지 않는다)
 	end
 	h.titles[id] = true
 	if not h.title then

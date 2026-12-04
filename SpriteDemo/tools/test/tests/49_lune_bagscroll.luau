@@ -274,7 +274,7 @@ do
 	bag.size = 24
 	local bview = BagWindow.build(frame("Body"), cctx, w, h)
 	bview.refresh()
-	eq(#madeTabs, 4, "가방의 탭은 넷(장비 · 소비 · 기타 · 캐시)")
+	eq(#madeTabs, 5, "가방의 탭은 다섯(장비 · 소비 · 기타 · 캐시 · 칭호 — 칭호는 2026-12-05 · 시험 242)")
 	eq(madeTabs[4].name, BMW.bagTab, "넷째 탭 = 「캐시」")
 	madeTabs[4].click()
 	eq(fetched, 1, "캐시 탭을 처음 열면 가진 펫 · 탈것을 서버에 묻는다")

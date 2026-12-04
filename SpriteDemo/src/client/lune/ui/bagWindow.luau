@@ -31,6 +31,8 @@ local Windows = require(script.Parent.windows)
 local CountBox = require(script.Parent.countBox) -- 수량 창(2026-10-21)
 local CountPick = require(lune.ui.countPick)
 local BMW = require(lune.data["bm.generated"]).shop.words -- 캐시 탭의 글(2026-10-21)
+local Titles = require(lune.sim.titles) -- 칭호 탭(2026-12-05)
+local TitleList = require(script.Parent.titleList)
 
 local C = Ui.COLOR
 local D = Items.data
@@ -42,8 +44,12 @@ local KEYS = table.clone(D.BAG.keys) -- 탭의 이름표("gear" · "use" · "etc
 --  계정이 가진 펫 · 탈것이 칸에 놓인다(가방의 칸을 차지하지 않는다 — 서버의 상점 상태 Cash.view의 pets · mounts). 꺼내 둔 펫 · 타는 탈것은 칸의 오른쪽 아래에 민트 점.
 --  누르면 상세 판에 「꺼내기 · 넣기」 / 「타기 · 내리기」 · 「퀵슬롯」 · 두 번 누르면 바로 · 끌어서 퀵슬롯에 놓으면 그 키로(boot의 state.togglePet · toggleRide)
 table.insert(KEYS, "cash")
+-- 칭호 탭(2026-12-05 사용자 "칭호를 가방에 칭호탭을 만들고 거기에 칭호를 아이템처럼 장착하는식으로 하고 계정내에서 캐릭터들 자유롭게 이동할수있게하자"):
+--  이 캐릭터가 가진 칭호(「나」의 titles)가 이름의 줄로(ui/titleList.luau — 가방의 칸을 차지하지 않는다). 누르면 상세 판에 「장착 · 해제」 · (창고지기 앞) 「맡기기」 · 두 번 누르면 장착 · 해제
+table.insert(KEYS, "title")
 local TABNAMES = table.clone(D.BAG.tabs)
 table.insert(TABNAMES, BMW.bagTab)
+table.insert(TABNAMES, Titles.WORDS.tab)
 local DOUBLE = 0.4 -- 이 안에 같은 칸을 다시 누르면 두 번 누른 것(초)
 local HOLD = 0.3 -- 스마트폰: 칸을 이만큼(초) 누르고 있다가 밀어야 아이템을 끈다(그 전에 밀면 스크롤)
 local BAR = 3 -- 스크롤 막대의 두께(화면 틀의 점 — 칸의 오른쪽 끝에 겹친다)
@@ -306,6 +312,20 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 
 	gridRoot = Ui.scroll(body, 0, GRID_Y, COLS * S, ROWS * S, ROWS * S, BAR) -- 칸들(늘린 가방은 위아래로 스크롤)
 	gridRoot.Name = "Grid"
+	-- 칭호 탭의 줄(칸들과 같은 자리 — 칭호 탭에서만 보인다): 누르면 고른다 · 두 번 누르면 장착 · 해제(서버 Title — 「」이면 뗀다)
+	local titleList = TitleList.new(body, 0, GRID_Y, COLS * S, ROWS * S, function(id: string, twice: boolean)
+		local me = ctx.me()
+		if twice then
+			ctx.send("Title", if me and me.title == id then "" else id)
+			unselect()
+		else
+			sel = { tab = "title", slot = 0, id = id }
+			ask = nil
+			ui.detail = "bag"
+		end
+		redraw()
+	end, "Titles")
+	view.titleList = titleList -- (시험이 본다)
 	local cells = {}
 	-- 화면의 그 자리에 있는 칸(가방의 몇째 칸인가 — 없으면 nil). 끌던 것을 놓을 때 쓴다 — 스크롤 틀 밖(가려진 칸)은 아니다
 	local function slotAt(at: Vector2): number?
@@ -857,6 +877,47 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 			ItemDetail.show("bag", spec)
 			return
 		end
+		if sel and sel.tab == "title" then
+			-- 칭호 탭의 칭호(2026-12-05): 이름(그 색) · 「칭호 · 장착 중」 · 어떻게 받는 칭호인가 · 안내 — 「장착」 · 「해제」 · (창고지기 앞) 「맡기기」
+			local id = sel.id
+			local t = Titles.def(id)
+			if not t or not table.find(me.titles or {}, id) then
+				unselect() -- 맡겼다 · 빠졌다
+				ui.detail = nil
+				ItemDetail.hide("bag")
+				return
+			end
+			local TW = Titles.WORDS
+			local worn = me.title == id
+			local service = ui.service
+			local spec = { item = nil, noCell = true, buttons = {}, onClose = function()
+				unselect()
+				redraw()
+			end }
+			spec.info = {
+				name = t.name,
+				color = Titles.tint(t, C),
+				sub = TW.kind .. (if worn then " · " .. TW.worn else ""),
+				rows = {},
+				notes = { { t.line or "", "text" }, { TW.hint, "dim" } },
+			}
+			table.insert(spec.buttons, { text = if worn then WORDS.unequip else WORDS.equip, main = not worn, onClick = function()
+				ctx.send("Title", if worn then "" else id)
+			end })
+			if service == "store" then
+				table.insert(spec.buttons, { text = WORDS.toStore, onClick = function()
+					ctx.send("Item", "titleIn", id)
+					if ui.storeShow then
+						ui.storeShow("title") -- 창고가 칭호 탭을 보여 준다(맡긴 것이 보이게)
+					end
+					unselect()
+					redraw()
+				end })
+			end
+			spec.key = table.concat({ "title", id, tostring(worn), service or "-" }, "|")
+			ItemDetail.show("bag", spec)
+			return
+		end
 		local entry = if sel then bag[sel.tab][sel.slot] else nil
 		if sel and sel.tab == "gear" and (not entry or entry.id ~= sel.id) then
 			-- 고른 장비가 다른 칸으로 갔으면(정렬 · 옮기기) 따라간다
@@ -1087,6 +1148,22 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 			if button.dot then
 				button.dot.Visible = table.find(full, KEYS[i]) ~= nil -- 가득 찬 탭
 			end
+		end
+		gridRoot.Visible = key() ~= "title"
+		titleList:show(key() == "title")
+		if key() == "title" then
+			-- 칭호 탭(2026-12-05): 가진 칭호의 줄 · 위 오른쪽에 가진 수 / 가질 수 있는 수(정렬 · 늘리기 · 분해 없음)
+			local own = me.titles or {}
+			count:set(("%d / %d"):format(#own, Titles.MAX))
+			detail(bag, me)
+			titleList:set(own, me.title or nil, if sel and sel.tab == "title" then sel.id else nil, Titles.WORDS.empty)
+			grow.frame.Visible = false
+			sort.frame.Visible = false
+			bulkBtn.frame.Visible = false
+			money:set(Format.short(me.money))
+			dust:set(Format.short(bag.dust))
+			essence:set(Format.short(bag.essence))
+			return
 		end
 		if key() == "cash" then
 			-- 캐시 탭: 가진 펫 · 탈것 · 캐시 무기 · 데미지 스킨 · 말풍선 · 이름표 테두리(정렬 · 늘리기 없음). 비었으면 안내

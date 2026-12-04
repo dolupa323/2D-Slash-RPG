@@ -239,6 +239,8 @@ local function selfView(s)
 	view.rekindle = if here and s.hero.pass then math.max(0, s.hero.pass.rekindle - here.time) else 0 -- 재점화가 다시 버틸 수 있을 때까지의 초(살라맨더 — 버프 줄에 · 2026-11-03 사용자 "재사용 쿨 알수가 없어서 버프처럼 위에 보여야하고")
 	view.guild, view.gname = s.hero.guild or false, s.hero.gname or false -- 든 길드(2026-11-24 — 길드 창 · 내 이름표)
 	view.titles, view.title = require(lune.sim.titles).owned(s.hero), s.hero.title or false -- 가진 칭호 · 단 칭호(능력치 창 · 내 이름표 — 2026-10-26)
+	view.titleBox = require(lune.sim.titles).listOf(s.hero.titleBox) -- 창고에 맡긴 칭호 · 이 계정의 다른 캐릭터가 가진 칭호(가방 · 창고의 「칭호」 탭 · 이벤트 상점의 「가졌다」 — 2026-12-05)
+	view.titleOther = require(lune.sim.titles).listOf(s.hero.titleOther)
 	if s.acct then
 		view.attReady = Attend.ready(s.acct.att) -- 받을 출석 칸 · 업적 보상의 수(「메뉴」 단추의 점 — 2026-10-15)
 		if World.evApply then
@@ -1453,6 +1455,10 @@ local function onCharsInner(player, action: string, a: any, b: any, burn: any) -
 		end
 		hero.storeExtra = Account.storeExtra(acct)
 		Bag.loadStore(hero, acct.store) -- 창고는 계정의 것: 어느 캐릭터로 들어가든 같은 창고다
+		-- 칭호 창고(2026-12-05 — sim/titles.luau): 계정의 창고에 맡긴 칭호(같은 표 — 맡기고 찾으면 계정에 바로 적힌다) · 이 계정의 다른 캐릭터들이 가진 칭호(같은 칭호를 다시 주지 않게)
+		acct.titleBox = acct.titleBox or {}
+		hero.titleBox = acct.titleBox
+		hero.titleOther = require(lune.sim.titles).others(acct, c.id)
 		-- 뺀 맵에 남은 저장(반달 나루 — 2026-10-16 밤): 마지막 맵 · 마지막으로 들른 마을을 그 자리를 대신하는 곳으로(scenes의 gone)
 		if hero.last and SCENES.gone[string.match(hero.last, "^(.-)#c?w?p?[nh]?%d+$") or hero.last] then
 			hero.last = SCENES.gone[string.match(hero.last, "^(.-)#c?w?p?[nh]?%d+$") or hero.last]
@@ -3159,6 +3165,24 @@ local function onItem(player, action: string, a: any, b: any, c: any, d: any)
 			end
 		else
 			ok, why = Bag.restore(h, a, b)
+		end
+	elseif action == "titleIn" or action == "titleOut" then
+		-- 칭호 창고(2026-12-05 사용자 "칭호 계정내에서 창고로 교환가능하게하자"): 맡기기(가방 「칭호」 탭 → 창고) · 찾기(창고 → 가방) — a = 칭호의 이름표. 창고처럼 창고지기 앞에서만
+		local Titles = require(lune.sim.titles)
+		if h.level < OPEN.store then
+			why = ("Lv.%d부터 쓴다"):format(OPEN.store)
+		elseif not nearNpc(s, "store") then
+			why = "창고지기 앞이 아니다"
+		elseif action == "titleIn" then
+			ok, why = Titles.boxIn(h, a)
+		else
+			ok, why = Titles.boxOut(h, a)
+		end
+		if ok then
+			s.dirty = true
+			sendSelf(s) -- (칭호는 「나」의 표에 — 가방 · 창고의 칭호 탭)
+			sendWho(s.scene) -- (단 칭호를 맡겼으면 이름표 아래가 비었다 — 방 사람들에게도)
+			saveSoon(s)
 		end
 	elseif action == "storeIn" or action == "storeOut" or action == "storeMove" or action == "storeSort" then
 		-- 창고: 맡기기 · 찾기(탭 · 칸 · 수 · 놓을 칸) · 창고 안에서 옮기기(탭 · 옮길 칸 · 놓을 칸) · 창고의 탭 정렬

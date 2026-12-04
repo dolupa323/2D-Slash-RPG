@@ -451,7 +451,7 @@ return {
 	titles = {
 		ten = 10,
 		capN = 3,
-		words = { label = "칭호", none = "없음", change = "바꾸기", banner = "칭호 획득", got = "「{name}」 칭호를 받았습니다", lostBanner = "칭호 이전", lost = "「{name}」 칭호가 새 주인에게 넘어갔습니다" },
+		words = { label = "칭호", none = "없음", change = "바꾸기", banner = "칭호 획득", got = "「{name}」 칭호를 받았습니다", lostBanner = "칭호 이전", lost = "「{name}」 칭호가 새 주인에게 넘어갔습니다", tab = "칭호", kind = "칭호", worn = "장착 중", empty = "가진 칭호가 없다", boxEmpty = "맡긴 칭호가 없다", hint = "창고지기 앞에서 창고에 맡기면 이 계정의 다른 캐릭터가 찾아 쓸 수 있다", boxHint = "찾으면 이 캐릭터의 가방 「칭호」 탭으로 온다", inBox = "창고에 이미 있는 칭호다", have = "이미 가진 칭호다", full = "칭호는 {n}개까지 가질 수 있다", notHave = "가진 칭호가 아니다" },
 		list = {
 			{ id = "gm", name = "운영자", color = "red", rule = "admin", class = false, boss = false, line = "게임을 만들고 돌보는 사람" },
 			{ id = "max1", name = "최초의 계승자", color = "gold", rule = "first", class = false, boss = false, line = "가장 먼저 Lv.150에 오른 단 한 사람" },

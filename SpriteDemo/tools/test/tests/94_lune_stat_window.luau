@@ -88,28 +88,9 @@ if ok then
 	end
 	expect(has(Titles.def("max1").name), "단 칭호의 이름이 적힌다")
 	expect(buttons["자동으로 찍기"] ~= nil and buttons["자동으로 찍기"].enabled, "「자동으로 찍기」가 있고 눌린다")
-	-- 「바꾸기」(2026-11-19 — 돌려 가기 대신 목록): 누르면 「없음」 + 가진 칭호 모두가 줄로 뜨고, 줄을 누르면 그 칭호를 서버에 보낸다 · 다시 누르면 닫힌다
-	local change = buttons[Titles.WORDS.change]
-	expect(change ~= nil and change.enabled, "칭호 「바꾸기」가 눌린다")
-	if change then
-		local before = #sent
-		local okPick, errPick = pcall(change.click)
-		expect(okPick, "칭호 고르기의 목록을 끝까지 짓는다 — " .. tostring(errPick))
-		eq(#sent, before, "누르기만 해서는 바뀌지 않는다(목록이 뜬다)")
-		expect(hits.Pick0 ~= nil and hits.Pick1 ~= nil and hits.Pick2 ~= nil, "줄 셋: 없음 · 가진 칭호 둘")
-		expect(has(Titles.WORDS.none) and has(Titles.def("max10").name), "목록에 「없음」과 다른 칭호의 이름이 적힌다")
-		hits.Pick2()
-		local last = sent[#sent]
-		expect(last and last[1] == "Title" and last[2] == "max10", "줄을 누르면 그 칭호를 서버에 보낸다")
-		change.click()
-		hits.Pick0()
-		last = sent[#sent]
-		expect(last and last[1] == "Title" and last[2] == "", "「없음」을 누르면 칭호를 뗀다")
-		change.click()
-		local n = #sent
-		change.click() -- (열린 채 다시 누르면 닫는다)
-		eq(#sent, n, "다시 누르면 닫힌다(보내는 것 없음)")
-	end
+	-- 「바꾸기」는 없다(2026-12-05 사용자 "칭호를 가방에 칭호탭을 만들고 거기에 칭호를 아이템처럼 장착하는식으로" — 장착 · 해제는 가방의 「칭호」 탭 · 시험 242)
+	expect(buttons[Titles.WORDS.change] == nil, "능력치 창에 칭호 「바꾸기」 단추가 없다")
+	expect(hits.Pick0 == nil, "칭호를 고르는 목록도 없다")
 	-- 「한 번에 [n]」(2026-11-10): +를 누르면 적은 점수만큼 · 남은 점수보다 크면 남은 만큼
 	local per = perField
 	expect(per ~= nil and per.value == 1, "「한 번에」 칸이 있다(처음 1)")
@@ -126,5 +107,4 @@ if ok then
 	me.titles, me.title = {}, false
 	view.refresh(me)
 	expect(has(Titles.WORDS.none), "칭호가 없으면 「없음」")
-	expect(change and not change.enabled, "칭호가 없으면 「바꾸기」가 꺼진다")
 end

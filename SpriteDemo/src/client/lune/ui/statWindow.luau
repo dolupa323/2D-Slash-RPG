@@ -20,7 +20,6 @@ local MARK = UI.statTip.marks
 local TIPCOLOR = { main = C.gold, sub = C.accent, none = C.dim, hp = C.text }
 
 local StatWindow = {}
-StatWindow.TITLE_PICK = { row = 20, rows = 7 }
 StatWindow.per = 1 -- 「한 번에」 찍는 점수(창을 닫았다 열어도 그대로 — 2026-11-10)
 
 function StatWindow.size(): (number, number)
@@ -165,58 +164,18 @@ function StatWindow.build(body: Frame, ctx, w: number, _h: number)
 	-- 전투력(왼쪽)과 체력(오른쪽)을 한 줄에
 	local power = Ui.text(body, "", 0, y + 10, math.floor(w / 2), { color = C.gold })
 	local hp = Ui.text(body, "", math.floor(w / 2), y + 10, w - math.floor(w / 2), { align = "right" })
-	-- 칭호(2026-10-26 — sim/titles.luau): 「칭호」 · 단 칭호의 이름(그 색 · 없으면 「없음」) · 「바꾸기」 = 없음 → 가진 칭호를 높은 차례로 → 없음. 가진 칭호가 없으면 단추가 꺼진다
+	-- 칭호(2026-10-26 — sim/titles.luau): 「칭호」 · 단 칭호의 이름(그 색 · 없으면 「없음」).
+	--  (2026-12-05 사용자 "지금 능력치탭에서 칭호를 끼는데 칭호를 가방에 칭호탭을 만들고 거기에 칭호를 아이템처럼 장착하는식으로": 「바꾸기」와 그 목록을 뺐다 — 장착 · 해제는 가방의 「칭호」 탭에서.
+	--   이름의 칸은 단추가 있던 자리까지 넓다)
 	local TW = Titles.WORDS
 	local ty = y + 10 + S.titleTop
 	local titleLabel = Ui.text(body, TW.label, 0, ty + math.floor((Ui.M.button - Ui.M.body) / 2), S.tagX - 4, { font = "body", color = C.dim })
-	local titleName = Ui.text(body, "", S.tagX, ty + math.floor((Ui.M.button - Ui.M.body) / 2), w - S.tagX - S.resetW - 6, { font = "body" })
-	-- (2026-11-24 English) a title that does not fit the name box (82 dots from tagX) is written right after the label instead (130 dots):
+	local titleName = Ui.text(body, "", S.tagX, ty + math.floor((Ui.M.button - Ui.M.body) / 2), w - S.tagX, { font = "body" })
+	-- (2026-11-24 English) a title that does not fit the name box (from tagX) is written right after the label instead:
 	--  "Heir Beyond the Full Moon" · "Heir of the Full Moon" · "Pumpkin Harvester" were cut with "…" even in the small font. A title that fits stays where it was.
-	local titleNarrow = w - S.tagX - S.resetW - 6
+	local titleNarrow = w - S.tagX
 	local titleWideX = Ui.measure(TW.label, "body") + 6
-	local titleWide = Ui.text(body, "", titleWideX, ty + math.floor((Ui.M.button - Ui.M.body) / 2), w - titleWideX - S.resetW - 6, { font = "body" })
-	-- (2026-11-19 검토: 「바꾸기」가 누를 때마다 다음 칭호로 돌아갔다 — 칭호가 여섯이면 원하는 것까지 여러 번 눌러야 하고 무엇이 있는지도 보이지 않았다.
-	--  이제 누르면 이름 줄 위에 목록(「없음」 + 가진 칭호 모두 · 지금 단 것에 민트 줄 · PICK.rows줄을 넘으면 스크롤)이 뜨고 고르면 닫힌다. 다시 누르면 닫는다)
-	local PICK = StatWindow.TITLE_PICK
-	local picker: Frame? = nil
-	local function closePicker()
-		if picker then
-			picker:Destroy()
-			picker = nil
-		end
-	end
-	local change = Ui.button(body, TW.change, w - S.resetW, ty, S.resetW, function()
-		if not last then
-			return
-		end
-		if picker then
-			closePicker()
-			return
-		end
-		local list = last.titles or {}
-		local n = #list + 1
-		local pw, ph = w - S.tagX, math.min(n, PICK.rows) * PICK.row + 2
-		local holder = Ui.group(body, S.tagX, ty - ph - 2, pw, ph, "TitlePick")
-		holder.ZIndex = 30
-		Ui.box(holder, 0, 0, pw, ph, C.lineHot)
-		Ui.box(holder, 1, 1, pw - 2, ph - 2, C.ink)
-		local sc = Ui.scroll(holder, 1, 1, pw - 2, ph - 2, n * PICK.row, 3)
-		for i = 0, #list do
-			local id = list[i] -- (0번째 = 없음)
-			local def = if id then Titles.def(id) else nil
-			local row = Ui.group(sc, 0, i * PICK.row, pw - 6, PICK.row, "Pick" .. i)
-			if (id == nil and not last.title) or (id ~= nil and last.title == id) then
-				Ui.box(row, 0, 1, 2, PICK.row - 2, C.accent)
-			end
-			Ui.text(row, if def then def.name else TW.none, 8, math.floor((PICK.row - Ui.M.small) / 2), pw - 20, { color = if def then Titles.tint(def, C) else C.off })
-			Ui.hit(row).Activated:Connect(function()
-				ctx.send("Title", id or "")
-				closePicker()
-			end)
-		end
-		picker = holder
-	end)
-	change.frame.Name = "Do_title"
+	local titleWide = Ui.text(body, "", titleWideX, ty + math.floor((Ui.M.button - Ui.M.body) / 2), w - titleWideX, { font = "body" })
 	titleLabel.label.Frame.Name = "TitleLabel" -- (글 칸은 frame이 없다 — label.Frame. 2026-10-26: titleLabel.frame으로 적어 창을 짓다 멈춰 능력치 창이 비었다)
 
 	local view = {}
@@ -250,7 +209,6 @@ function StatWindow.build(body: Frame, ctx, w: number, _h: number)
 		titleWide:set(if titleLong then titleText else "")
 		titleName:color(if worn then Titles.tint(worn, C) else C.off)
 		titleWide:color(if worn then Titles.tint(worn, C) else C.off)
-		change:setEnabled(me.titles ~= nil and #me.titles > 0)
 		-- 떠 있는 설명은 새 값으로(레벨이 오르면 1점의 값이 달라진다)
 		if tip then
 			local id = tip.id

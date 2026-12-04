@@ -225,7 +225,7 @@ function Event.owned(e, item, h, c, now: number?): (boolean, number, number?)
 	elseif k == "dskin" then
 		return c ~= nil and c.dskins[item.dskin] == true, 0, nil
 	elseif k == "title" then
-		return h ~= nil and h.titles ~= nil and h.titles[item.title] == true, 0, nil
+		return h ~= nil and h.titles ~= nil and require(script.Parent.titles).has(h, item.title), 0, nil -- (이 계정의 어디에든 — 창고 · 다른 캐릭터: 2026-12-05)
 	elseif item.limit then
 		local n = (c and c.ev and c.ev[Event.countKey(e, item, now)]) or 0
 		return n >= item.limit, n, item.limit

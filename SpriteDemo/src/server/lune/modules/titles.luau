@@ -318,33 +318,23 @@ function TitleServer.grant(s, first, eligible: boolean, now: number, admin: bool
 	TitleServer.goldTick(now)
 	local got, lost = {}, {}
 	local goldMine = gold ~= nil and gold.user == s.player.UserId
+	-- (빼는 것은 이 캐릭터의 것과 계정의 창고의 것 — Titles.revoke · 2026-12-05: 칭호를 계정 안에서 옮기므로 창고에 맡겨 둔 것도 뺀다. 다른 캐릭터의 것은 그 캐릭터가 들어올 때 뺀다)
 	for _, t in Titles.LIST do
-		if t.rule == "admin" and not admin and h.titles[t.id] then
-			h.titles[t.id] = nil -- 관리자가 아닌데 가지고 있다: 뺀다
-			if h.title == t.id then
-				h.title = nil
-			end
-			s.dirty = true
+		if t.rule == "admin" and not admin and Titles.revoke(h, t.id) then
+			s.dirty = true -- 관리자가 아닌데 가지고 있다: 뺀다
 		end
-		if t.rule == "goldking" and gold ~= nil and not goldMine and h.titles[t.id] then
-			h.titles[t.id] = nil -- 황금왕이 다른 계정으로 넘어갔다: 뺀다(달고 있었으면 뗀다 — 2026-10-29)
-			if h.title == t.id then
-				h.title = nil
-			end
-			s.dirty = true
+		if t.rule == "goldking" and gold ~= nil and not goldMine and Titles.revoke(h, t.id) then
+			s.dirty = true -- 황금왕이 다른 계정으로 넘어갔다: 뺀다(달고 있었으면 뗀다 — 2026-10-29)
 			table.insert(lost, t.id)
 		end
-		-- 보스의 최초 격파(2026-11-05 — rule firstClear · server modules/firstClear.luau): 세계 기록 firstClear_<boss>에 든 캐릭터만 · 기록을 읽었는데 없으면 뺀다(Studio에서 시험한 것이 남지 않게)
+		-- 보스의 최초 격파(2026-11-05 — rule firstClear · server modules/firstClear.luau): 세계 기록 firstClear_<boss>에 든 캐릭터만 받는다 · 기록을 읽었는데 없으면 뺀다(Studio에서 시험한 것이 남지 않게).
+		--  빼는 것은 계정을 본다(2026-12-05): 이 계정의 캐릭터가 하나라도 기록에 있으면 빼지 않는다 — 기록의 캐릭터가 창고로 옮겨 준 다른 캐릭터에서 빠지지 않게
 		local fcMine = false
 		if t.rule == "firstClear" and t.boss then
 			local list = require(script.Parent.firstClear).get(t.boss)
 			if list ~= nil then
 				fcMine = require(lune.sim.firstClear).rankOf(list, key) ~= nil
-				if not fcMine and h.titles[t.id] then
-					h.titles[t.id] = nil
-					if h.title == t.id then
-						h.title = nil
-					end
+				if not fcMine and not require(lune.sim.firstClear).userIn(list, s.player.UserId) and Titles.revoke(h, t.id) then
 					s.dirty = true
 				end
 			end
