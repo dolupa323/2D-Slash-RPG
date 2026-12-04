@@ -3207,7 +3207,7 @@ function Room.dropView(d, now: number?)
 end
 function Room.dropBase(d)
 	return { id = d.id, kind = d.kind, amount = d.amount, x = d.x, y = d.y, name = d.name, icon = d.icon, item = if d.item then { slot = d.item.slot, stage = d.item.stage, q = d.item.q, star = d.item.star, who = d.item.who, u = d.item.u } else nil,
-		fromX = d.fromX, fromY = d.fromY, delay = d.delay, popT = d.popT, share = d.share, nopet = d.nopet }
+		fromX = d.fromX, fromY = d.fromY, delay = d.delay, popT = d.popT, share = d.share, nopet = d.nopet, rare = d.rare } -- (rare = 드문 것 — 화면이 금빛 기둥을 세운다 · sim/weekly.luau Weekly.isRare · 2026-12-04)
 end
 
 -- 줍는다. 주웠으면 그 물건을, 아니면 nil과 까닭을 돌려준다.

@@ -350,6 +350,11 @@ function Effects:addDrop(d)
 	local rec = self.drops[d.id]
 	rec.owner, rec.who, rec.lock = d.owner, d.who, d.lock
 	rec.freeAt = (self.now or 0) + (if typeof(d.ownLeft) == "number" then d.ownLeft else 0)
+	-- 드문 것(2026-12-04 사용자 "확률낮은 아이템 나올때 이펙트 화려하게 나와야하고" → 후보판에서 "2번" = pixelfx holy/holy-pillar · 금빛 · 그림 pfx_rare_drop):
+	--  보스 상자에서 확률로 나온 장신구 · 쿠폰(서버 sim/weekly.luau Weekly.isRare가 rare를 붙인다)이 땅에 닿는 자리에서 「성스러운 기둥」을 한 번(상자에서 튀어나오면 다 떨어진 뒤 · 물건보다 뒤에)
+	if d.rare then
+		self:play("pfx_rare_drop", "play", d.x, d.y, 1, { delay = if pop then pop.delay + pop.dur else 0 })
+	end
 end
 
 -- 펫이 주웠다: 그것이 (x, y)로 빨려 든다(2026-10-21 사용자 "펫의 줍기판정이 살짝 자석처럼 되어야합니다" — 그림만. 줍는 것은 서버)

@@ -348,3 +348,45 @@ do
 		end
 	end
 end
+
+-- 드문 것의 금빛 기둥(2026-12-04 사용자 "확률낮은 아이템 나올때 이펙트 화려하게 나와야하고" → 후보판에서 "2번" = pixelfx holy/holy-pillar):
+--  보스 상자에서 확률(pct ≤ Weekly.RARE_PCT)로 나온 물건 · 보스 장신구만 rare — 확률 없는 물약 · 귀환 주문서 · 달가루 · 달돈은 아니다 · 화면에 보내는 꼴(Room.dropBase)에 실린다 · 그림 pfx_rare_drop
+do
+	local Room = req("ReplicatedStorage/shared/lune/sim/room")
+	expect(Weekly.isRare({ pct = 3 }) and Weekly.isRare({ pct = Weekly.RARE_PCT }), "확률 3% · 10%는 드문 것")
+	expect(not Weekly.isRare({ pct = 30 }) and not Weekly.isRare({ n = 30 }) and not Weekly.isRare(nil), "30% · 확률 없음은 드문 것이 아니다")
+	local lucky = setmetatable({}, { __index = function(_, k)
+		if k == "NextNumber" then
+			return function(_, a)
+				return a or 0 -- (늘 가장 작은 값 — 확률은 모두 붙는다)
+			end
+		end
+		return function(_, a)
+			return a or 0
+		end
+	end })
+	local got = {}
+	local fake = {
+		scene = SCENES.scenes[Weekly.boxScene("sandwhale")],
+		box = { boss = "sandwhale", mode = "normal", who = { [1] = true }, mul = 1, test = nil },
+		addDrop = function(_, d, x, y)
+			table.insert(got, d)
+			return d
+		end,
+	}
+	Weekly.openBox(fake, lucky)
+	local rare, plain = {}, {}
+	for _, d in got do
+		local key = d.goods or (d.item and d.item.u) or d.kind
+		if d.rare then
+			rare[key] = true
+		else
+			plain[key] = true
+		end
+		eq(Room.dropBase(d).rare, d.rare, "화면에 보내는 꼴에 rare가 실린다 " .. tostring(key))
+	end
+	expect(rare.bm_cos_pet_whalecalf and rare.bm_cos_bub_sandsea and rare.whale_eye, "늙은 모래고래: 펫 쿠폰 · 말풍선 쿠폰 · 눈장식은 드문 것")
+	expect(plain.potion4 and plain.scroll_return and plain.dust and plain.money and not rare.potion4, "물약 · 귀환 주문서 · 달가루 · 달돈은 드문 것이 아니다")
+	local char = CHARS.chars.pfx_rare_drop
+	expect(char ~= nil and char.clips.play ~= nil and #char.clips.play.frames == 40, "금빛 「성스러운 기둥」 그림(40장)")
+end

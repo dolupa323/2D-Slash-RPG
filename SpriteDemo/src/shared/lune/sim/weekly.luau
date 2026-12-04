@@ -603,6 +603,12 @@ local function goodsN(g, rng, mul: number?): number
 	return if typeof(g.roll) == "table" and #g.roll > 0 then Weekly.rollCount(g.roll, rng) else (g.n or 0)
 end
 Weekly.goodsN = goodsN
+-- 드문 것(2026-12-04 사용자 "확률낮은 아이템 나올때 이펙트 화려하게 나와야하고"): 확률(pct)이 RARE_PCT% 이하인 상자의 물건(보스 전리품의 쿠폰 2 ~ 3%) · 보스 장신구(1.5 ~ 10%)는
+--  떨어질 때 rare를 붙인다 → 화면이 땅에 닿는 자리에 금빛 「성스러운 기둥」(client effects.luau · 그림 pfx_rare_drop) · 사냥의 물약 · 귀환 주문서 · 「빼어난」 장비는 아니다(제가 정한 것)
+Weekly.RARE_PCT = 10
+function Weekly.isRare(g): boolean
+	return typeof(g) == "table" and typeof(g.pct) == "number" and g.pct <= Weekly.RARE_PCT
+end
 
 local function boxGoods(p, mode: string)
 	local list = table.clone((p and p.goods) or {})
@@ -677,14 +683,14 @@ function Weekly.openBox(room, rng)
 			local left = goodsN(g, rng, bx.mul) -- (윤슬 조각 — 상자를 열 때 한 번 굴린다 · 2026-11-07 · 보스 전리품의 쿠폰 — 확률로 · 2026-12-04 S625)
 			while left > 0 do
 				local k = math.min(left, math.max(1, g.pile or 1))
-				drop({ kind = "goods", goods = g.id, amount = k, name = def.name, icon = def.icon })
+				drop({ kind = "goods", goods = g.id, amount = k, name = def.name, icon = def.icon, rare = Weekly.isRare(g) or nil }) -- (rare = 드문 것 — 위 Weekly.isRare)
 				left -= k
 			end
 		end
 	end
 	local item = if p then Weekly.roll(b, bx.mode, rng, bx.test, bx.mul) else nil
 	if item then
-		drop({ kind = "gear", item = item, amount = 1 })
+		drop({ kind = "gear", item = item, amount = 1, rare = true }) -- (보스 장신구 — 낮은 확률로만 나온다: 드문 것)
 	end
 	-- 하드의 화심 장비 완제(2026-11-09 — 위 Weekly.rollMore): 받을 사람 가운데 방에 있는 사람들의 직업으로
 	if p and p.more then

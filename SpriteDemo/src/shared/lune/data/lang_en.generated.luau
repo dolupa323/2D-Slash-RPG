@@ -8846,5 +8846,6 @@ return {
 		["< 왼쪽으로"] = "< Move Left",
 		["오른쪽으로 >"] = "Move Right >",
 		["더 옮길 수 없습니다"] = "Can't move any further",
+		["드문 드롭 — 성스러운 기둥"] = "Rare Drop — Holy Pillar",
 	},
 }
