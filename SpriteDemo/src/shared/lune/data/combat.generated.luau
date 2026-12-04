@@ -1727,7 +1727,7 @@ return {
 					words = { left = "왼쪽", right = "오른쪽", fire = "화톳불이 옮겨 붙었다 — {side} 화톳불로!", coldNote = "추위 {n}/{max} — 켜진 화톳불 곁에 2초", warm = "몸이 녹았다", freeze = "추위에 얼어붙었다!", prison = "얼음 감옥 — 갇힌 동료 곁에 서서 녹여라!", prisonIn = "얼음 감옥에 갇혔다!", prisonMe = "얼음 감옥 — 동료가 곁에 서면 녹는다 {t}초", prisonNote = "얼음 감옥 — 곁에 서서 녹여라 {t}초", free = "얼음이 녹았다", shatter = "얼음 감옥이 깨졌다", chill = "얼어붙음 — 걸음이 느려진다", brandTell = "발톱이 울부짖는다 — 서리 낙인이 온다!", brand = "서리 낙인 — 모두 회복을 받지 못한다", brandMe = "서리 낙인! 회복 불가 — 맞으면 길어진다", brandNote = "서리 낙인 {t}초 — 회복 불가 · 맞으면 +4초", brandAdd = "낙인이 길어졌다 +{n}초", brandOff = "서리 낙인이 풀렸다", brandWhy = "서리 낙인 — 회복을 받지 못한다" },
 				},
 				phase = { at = 0.25, name = "발톱의 포효", time = 1.4, push = 80, rage = 0.85, clip = "roar", fx = "fx_roar" },
-				music = "bgm_boss_firstdragon",
+				music = "bgm_boss_claw",
 				week = {
 					normal = { need = 170, lv = 170, hp = 67600, hit = 2.7, tempo = 0.85 },
 					hard = { need = 175, lv = 175, hp = 127500, hit = 3.5, tempo = 0.75 },
@@ -1927,7 +1927,7 @@ return {
 					words = { dry = "샘이 마른다 — 양쪽 물길 돌을 함께 밟아라!", dryNote = "샘이 마른다 — 물길 돌 {n}/{need} · {t}초", wet = "물이 돌아왔다 — 꼬리가 드러났다!", flood = "샘이 말랐다 — 바닥이 꺼진다!", markIn = "검은 모래 표식 — 동료에게서 떨어져라!", markMe = "검은 모래 표식 — 동료에게서 떨어져라 {t}초" },
 				},
 				phase = { at = 0.2, name = "꼬리의 분노", time = 1.4, push = 80, rage = 0.75, clip = "roar", fx = "fx_roar" },
-				music = "bgm_boss_lava",
+				music = "bgm_boss_tail",
 				week = {
 					normal = { need = 160, lv = 160, hp = 9000, hit = 6.35 },
 					hard = { need = 165, lv = 165, hp = 76500, hit = 9, tempo = 0.85 },
@@ -2099,7 +2099,7 @@ return {
 					words = { choke = "숨구멍이 막혔다 — 발판에 올라 숨구멍을 쳐라!", chokeNote = "숨구멍이 막혔다 — 발판에 올라 쳐라 · 검은 모래 {n}% · {t}초", clear = "숨을 토했다 — 휘청!", burst = "검은 물보라!" },
 				},
 				phase = { at = 0.5, name = "고래의 노래", time = 1.4, push = 60, rage = 0.8, clip = "roar", fx = "fx_roar" },
-				music = "bgm_boss_sluice",
+				music = "bgm_boss_whale",
 				week = {
 					normal = { need = 162, lv = 164, hp = 80, hit = 1.3 },
 					hard = nil,
@@ -2256,7 +2256,7 @@ return {
 					words = { carts = "모래 수레꾼이 온다 — 거상에게 닿기 전에 쓰러뜨려라!", fix = "모래 갑옷 {n}겹!", armorNote = "모래 갑옷 {n}겹 — 받는 피해가 줄었다 · {t}초", crack = "거상의 몸에 금이 갔다!", crackNote = "금이 갔다 — 받는 피해가 늘었다 · {t}초" },
 				},
 				phase = { at = 0.5, name = "붉은 표식의 불", time = 1.4, push = 60, rage = 0.8, clip = "roar", fx = "fx_roar" },
-				music = "bgm_boss_olddragon",
+				music = "bgm_boss_colossus",
 				week = {
 					normal = { need = 166, lv = 168, hp = 80, hit = 1.3 },
 					hard = nil,

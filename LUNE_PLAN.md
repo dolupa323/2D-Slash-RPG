@@ -1530,6 +1530,32 @@
                       ㉤ 윤슬 호수의 부탁은 Lv.156 「연잎 우산」을 끝내야 Lv.152 「등에 진 등롱」이 열린다(적힌 차례대로 이어져서) — 레벨 차례로 바꾸려면 규칙 검사의 「부탁의 차례」도 같이 고쳐야 해 그대로 뒀다.
                       ㉥ 사냥터 가운데 퀘스트가 한 번도 보내지 않는 곳: 젖은 굴 · 뜨거운 굴 · 화로 깊은 곳 · 갈라진 비탈 · 분화구 가장자리(3편) · 불탄 거리 · 망대 · 봉인의 회랑 · 틈새 회랑(4편) — 그 맵의 부탁이 닫혀 있거나 없다.
                   · 시험: 175(새) · 57(창고 칸 글) · 54 · 15 · 17 · 56 · 45 · 46 · 27 · 29 · 59 · 06 · 99 · 100 · 168 · 135 · 162 · 163 · 164 통과(146,248개). 전체 검사는 돌리지 않았다(같은 때에 다른 작업이 진행 중).
+          ◐ S626 **2026-12-04 밤 Aether로 소리 — 옛 에셋 팩 BGM 11곡 교체 · 곡이 없던 곳 12곡 · 기술마다 쓸 때의 소리 111개**
+                  · 말씀: "aether 도구사용해서 브금중에 옛날 래거시 소리들있어 에셋사용한소리들 초승달마을 브금같은거 다교체하고 / 브금안들어간소리 넣고 / 스킬효과음같은거 넣고" ·
+                      "초승달 마을브금이런거 로그인창브금 이런거 다 래거시 에셋브금이잖아" · 징글 · 줍기 같은 효과음은 "그냥 둬도되는거야"(Ninja 징글 2 · 효과음 7 · Sonniss 보스 소리 · 데미지 소리는 그대로).
+                  · 연결: Aether API 키 「claude-code」(키 파일은 저장소 밖 C:/Users/tjrwl/.config/aether) · Claude Code에 MCP 서버 aether(모든 폴더). 크레딧 3,187 → 3,030(157: BGM 23 x 2 + 효과음 111 x 1).
+                  · ① 옛 팩 곡 → Aether 곡(이름표는 그대로 — 장면의 배치도 그대로): title 로그인 · 캐릭터 선택(Ninja 「Intro」) · dream 달빛 꿈(Ninja 「Aquatic」) · town 초승달 마을 · 작은 마을(Ninja 「Ascension」) ·
+                      field_a 달그림자 사냥터(AlkaKrab 「Night Ambient 2」) · field_b 고갯길(Ninja 「Manor」) · field_c 옛 망루(Ninja 「Ruins」) · dark 숨은 방 · 굴(Ninja 「The Cave」) ·
+                      lair 보스의 방(AlkaKrab 「Action 5」) · boss_thief · boss_vice · boss_archer(AlkaKrab Action 2 · Vol.3 Action 5 · Action 1). 옛 것은 music.js의 was에 남긴다(파일 · 크기 · 까닭).
+                  · ② 곡이 없던 곳(빌려 쓰던 곳)에 제 곡: bgm_r8 · bgm_r8_town(얼음 산맥 · 눈마루 마을 — 그 앞: 달그림자 사냥터 · 초승달 마을 곡) · bgm_r9 · bgm_r9_town(은모래 사막 · 모래샘 마을 — 같다) ·
+                      bgm_r3(화롯골의 굴 · 광산 r3a* — 그 앞: 굴 곡) · bgm_r4(만월성의 바깥 — 그 앞: 옛 망루 곡) · bgm_seabed(바닷속 · 가라앉은 곳 sea3~7 — 그 앞: 굴 곡) ·
+                      보스 싸움 곡 bgm_boss_claw · _tail · _whale · _colossus(그 앞: 잔재 · 용암 거인 · 쌍둥이 수문장 · 세머리의 곡을 빌려 씀) · bgm_boss_guild(길드 보스의 방 in_gboss — 그 앞: 초승달 마을 곡).
+                      제가 정한 것: 탈것의 갑판은 가는 곳의 곡 — 별고래 whale_* = bgm_r5 · 운하 canal_* = bgm_r6 · 모래배 sand_* = bgm_r9(그 앞: 달그림자 사냥터 곡). 8 · 9지역의 명예의 전당 = 그 마을의 곡.
+                  · ③ 곡 손질(들어 보지 못했다 — 잰 숫자로): 앞뒤의 -50dBFS 아래를 잘랐다. 14곡은 끝 몇 초가 줄어들며 끝나(프롬프트에 「줄어들지 않게」라고 썼는데도) 그대로 되풀이하면 소리가 끊긴다 →
+                      줄어들기 전(곡 평균 -6dB 아래로 내려가기 전)까지만 쓰고 그 마지막 2초를 곡의 처음 2초와 겹쳤다(dream · town · field_a · field_c · dark · boss_archer · bgm_r3 · r4 · seabed · r8 · r8_town · r9 · boss_whale · boss_colossus).
+                      나머지 9곡(title · field_b · lair · boss_thief · boss_vice · bgm_r9_town · boss_claw · boss_tail · boss_guild)은 끝까지 커서 자른 그대로. 길이 130 ~ 150초 · 크기 -11.6 ~ -13.0dB(게임은 곡마다 잰 크기로 같은 목표 -32dB에 맞춘다 — 마을 곡 배수 0.603 → 0.095, 들리는 크기는 같다).
+                  · ④ 기술마다 쓸 때의 소리 sk_<기술> 111개(직업 다섯의 쓰는 기술 — 패시브 · 힘 모으기 · 대쉬 빼고 · 각성기 다섯 · 무니 「가호」의 얼굴 열셋 · 공통 둘):
+                      프롬프트 = 요청표(SOUND_REQUEST_1124.md D)의 설명 + 그 뒤 바뀐 기술은 기술 설명으로 제가 씀. 한 번에 후보 4 ~ 10개 → 소리가 0.04초 안에 시작하는 것 가운데 소리 길이가 요청 길이에 가장 가까운 것(제가 정한 것).
+                      게임: client/lune/boot.luau trySkill의 여섯 길(켜고 끄기 · 바로 놓기 · 버프 · 바로 나가는 것 · 2~4차 · 1차)에서 기술을 쓰기 시작할 때 skillSound(id) = Music.sfx("sk_" .. id) — 내 캐릭터만 · 이어지는 구간에는 없다.
+                      크기: 효과음 기준(-31dB)에 맞춘 뒤 trim — 사냥기 · 보스기 0.5 · 켜고 끄기 0.6 · 버프 · 회복 · 생존 0.7 · 공격기 · 소환 · 설치 · 바인드 0.8 · 큰 기술 · 극딜 0.9 · 각성기 1(제가 정한 것) · 같은 소리 사이 0.12초 · 조용한 꼬리는 틀지 않는다(upto).
+                      때릴 때 · 맞을 때의 소리는 여전히 없다(10-14) — 맞으면 데미지 소리뿐. 점프 소리도 없다(11-24).
+                  · 파일: 원본(후보 모두 · 요청 번호 aether_state.json) = dino-workshop/assetpack/lune/sound_aether · 게임에 올린 것 = SpriteDemo/assets/lune/sound/aether_<곡>.mp3 · sk_<기술>.mp3(git) ·
+                      공방 js/lune/design/aetherSound.js(만든 파일 — AETHER_BGM · SKILL_SFX) → music.js가 합친다. 다른 후보로 바꾸려면 sound_aether의 <키>__<번호>.mp3.
+                  · 올리기: ego-browser로 create.roblox.com(계정 dolupa95) 「애셋 업로드」 30개씩 다섯 번 — 134개 모두 번호(섬광 연참 하나는 「업로드에 실패」 → 다시 올려 됨). 번호 = assetpack/lune/sounds.json.
+                      Studio Edit 모드에서 불러 보기: 133 / 134 불러와짐 · 길이가 파일과 같다. 「보스의 방」(lair) 하나는 25초 안에 불러와지지 않았다 — 다시 보려 했을 때 Studio가 Play 중이라 보지 못했다.
+                  · 백업: dino-workshop/assetpack/lune/dev/sound_aether_1204(music.js · sounds.json · weekboss.js · boot.luau의 그 전).
+                  · 시험: 35(2,608 — Aether 곡 23 · 기술 111의 소리 · 새 배치를 넣음 · 「마을 곡 배수 > 0.5」는 옛 파일의 것이라 바꿈) · 25 · 13 · 240 · 236 · 237 · 33 · 121 · 153 · 170 · 224 · 231 · 82 통과. 공방 검사 통과.
+                  · 보지 못한 것(들을 수 없다): 곡 · 소리가 어울리는가 · 겹쳐 이은 곳이 자연스러운가 · 기술 소리의 크기. Studio: Rojo가 끊겨 boot · music · combat 데이터가 아직 Studio에 없다(S625와 함께 다시 연결 부탁).
           ◐ S625 **2026-12-04 Lv.160대 주간 보스 둘(노말만) — 「늙은 모래고래」 · 「발굴단의 모래 거상」 · 장신구 · 낮은 확률의 꾸밈(펫 둘 · 말풍선 · 이름표)**
                   · 말씀: "160레벨에도 컨텐츠좀 더 쌓자 스토리에 어울리는 보스 만들고 160대에 보스 2마리정도 만들고 노말만 만들고 악세서리같은거 주고 낮은확률로 이쁜 코디아이템같은거주고 귀여운 일반펫이나 … aetherai 사용해봐 … 사운드도 다 어울리는곳에 넣어보고 스프라이트 시트도 뽑아서 자연스럽게 붙여보고" → "진행해".
                   · 설계: 공방 design/desertPlan.js DESERT_BOSSES(9지역 은모래 사막 이야기 — 발굴단이 물길을 돌려 검은 모래가 퍼진다) · weekboss.js의 두 보스 · 보스 퀘스트 wq14 · wq15.

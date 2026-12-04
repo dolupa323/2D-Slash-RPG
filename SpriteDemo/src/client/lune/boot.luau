@@ -799,6 +799,11 @@ local function sendSkill(...)
 	end
 	Net.FireServer("Skill", ...)
 end
+-- 스킬을 쓰는 소리(2026-12-04 사용자 "스킬효과음같은거 넣고" — Aether로 만든 기술마다의 소리 · 공방 js/lune/design/skillSfx.js의 sk_<기술>):
+--  내 캐릭터가 그 기술을 쓰기 시작할 때 한 번(이어지는 구간 · 남의 기술에는 나지 않는다 — 제가 정한 것). 맞을 때의 소리는 그대로 데미지 소리뿐(10-14)
+local function skillSound(id: string)
+	Music.sfx("sk_" .. id)
+end
 local function startSeg(id: string, seg: number, lv: number?)
 	local def = COMBAT.skills[id]
 	local sk = { id = id, def = def, seg = seg, t = 0, queued = false, vx = nil :: number?, move = 0, shown = {}, air = false, avx = 0 }
@@ -1118,6 +1123,7 @@ local function trySkill(id: string, action: string?)
 		if not state.dead and not state.busy and state.clock - (state.toggleAt or -9) > 0.3 then
 			state.toggleAt = state.clock
 			sendSkill(id, 1, state.body.x, state.body.y, state.dir)
+			skillSound(id)
 			-- 화면은 누르는 순간 바꾼다(2026-11-25 사용자 "검, 가호 전환이 너무 딜레이가 심해 바로바로 전환이되어야해 … 가호상태에서 버프쓰고 전환하고 검공격하면 가호공격이 나가버려" —
 			--  그 전: 서버가 돌려준 내 상태(Self)가 올 때까지 옛 모드라 그 사이에 누른 스킬이 옛 얼굴(가호 → 가호 공격)로 나가고 서버는 그것을 버렸다).
 			--  같은 Skill 리모트로 보내므로 서버는 전환을 먼저 받고 다음 스킬을 받는다. 서버의 답이 1.2초 안에 같은 모드로 오지 않으면 서버의 값으로 돌아간다(Self 받는 곳)
@@ -1147,6 +1153,7 @@ local function trySkill(id: string, action: string?)
 		a.x, a.y, a.dir = state.body.x, state.body.y, state.dir
 		state.cast:instant(a, id)
 		sendSkill(id, 1, state.body.x, state.body.y, state.dir)
+		skillSound(id)
 		return
 	end
 	if Buffs.instant(id) then
@@ -1165,6 +1172,7 @@ local function trySkill(id: string, action: string?)
 		a.x, a.y, a.dir = state.body.x, state.body.y, state.dir
 		state.cast:instant(a, id)
 		sendSkill(id, 1, state.body.x, state.body.y, state.dir)
+		skillSound(id)
 		return
 	end
 	-- 2~4차의 쓰는 스킬(사냥기 · 보스기 · 공격기 · 큰 기술 · 바인드 · 회복)
@@ -1207,6 +1215,7 @@ local function trySkill(id: string, action: string?)
 			state.cds[id] = state.clock + math.max(castDef.cd, 0.5)
 			state.cast:instant(a, id)
 			sendSkill(id, 1, state.body.x, state.body.y, state.dir)
+			skillSound(id)
 			return
 		end
 		-- 뛰는 중에도 쓰는 것: 사냥기 · 보스기(묶음이 따로 정한 것은 그대로). 땅에서 쓰는 기술은 땅에서만
@@ -1222,6 +1231,7 @@ local function trySkill(id: string, action: string?)
 		end
 		startKit(id, 1, 0)
 		state.skill.action = action
+		skillSound(id)
 		return
 	end
 	local def = COMBAT.skills[id]
@@ -1261,6 +1271,9 @@ local function trySkill(id: string, action: string?)
 	end
 	startSeg(id, 1)
 	state.skill.action = action
+	if def.type ~= "move" then
+		skillSound(id) -- (대쉬는 직업마다의 대쉬 소리 — startSeg)
+	end
 end
 
 -- 쓰는 중인 기술을 한 걸음 진행한다. 끝났으면 nil이 된다.

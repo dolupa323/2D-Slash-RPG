@@ -127,11 +127,20 @@ do
 	-- 배경 음악의 크기: 2026-10-14 "줄이세요" → "여기서 다시 절반으로"(field_a 1.03 → 0.26) → 2026-10-28 "데미지에비해 나머지소리가 너무작아 다른 마을배경음들도 마찬가지":
 	--  이제 곡마다 잰 크기를 같은 목표(데미지보다 9dB 작게)로 맞춘다 — 조용한 곡(field_a −35dB)은 크게 · 큰 곡(field_b · dark −16dB)은 작게. 그 어느 것도 1을 넘지 않는다
 	--  2026-10-29 "다른 효과음에 비해 브금이 거의안들려" → 목표를 효과음보다 1dB 작게(−32dB): 아주 조용한 곡(field_a −35dB)은 1을 넘는다 — 로블록스의 Sound.Volume은 10까지 받는다(공방 volOf는 4에서 막는다)
-	expect(MUSIC.tracks.field_a.volume > MUSIC.tracks.field_b.volume * 5 and MUSIC.tracks.field_a.volume <= 4, "배경 음악은 곡마다 잰 크기로 맞춘다(조용한 곡을 더 크게)")
+	--  (2026-12-04: 옛 팩 곡 field_a · field_b를 Aether 곡으로 바꿔 둘의 크기가 비슷해졌다 — 「조용한 곡일수록 크게」는 가장 조용한 곡과 가장 큰 곡으로 본다)
+	do
+		local lo, hi = nil, nil
+		for _, t in MUSIC.tracks do
+			lo = if lo == nil or t.volume < lo then t.volume else lo
+			hi = if hi == nil or t.volume > hi then t.volume else hi
+		end
+		expect(lo ~= nil and hi ~= nil and hi > lo and hi <= 4, "배경 음악은 곡마다 잰 크기로 맞춘다(곡마다 배수가 다르다)")
+	end
 	for k, t in MUSIC.tracks do
 		expect(t.volume > 0 and t.volume <= 4, "배경 음악의 크기 " .. k)
 	end
-	expect(MUSIC.tracks.town.volume > 0.5, "마을 곡이 데미지 소리 밑에 묻히지 않는다(효과음보다 1dB 작게)")
+	-- (2026-12-04: 마을 곡을 Aether 곡으로 바꿨다 — 파일이 −27.6dB → −11.6dB로 커서 배수는 0.603 → 0.095. 들리는 크기는 같은 목표(효과음보다 1dB 작게) — 「배수 > 0.5」는 옛 파일의 것)
+	expect(MUSIC.tracks.town.volume > 0.05 and MUSIC.tracks.town.id ~= "", "마을 곡이 있고 크기 배수가 있다(들리는 크기는 다른 곡과 같은 목표)")
 	for k, t in MUSIC.sfx do
 		expect(t.volume > 0 and t.volume <= 1, "효과음의 크기 " .. k)
 	end
@@ -175,9 +184,13 @@ do
 		ct = "bgm_city", ct_inn = "bgm_city", port = "bgm_city", air_out = "bgm_city", ct_guild = "bgm_guild",
 		dg1 = "bgm_dungeon", dg2 = "bgm_dungeon", rf1 = "bgm_dungeon",
 		r2a1 = "bgm_r2", r2b1 = "bgm_r2_dark", r2c1 = "bgm_r2_dark", r2c3 = "bgm_r2_dark", r2af = "town",
-		r3b1 = "bgm_r3_lava", r3c1 = "bgm_r3_lava", r3d1 = "bgm_r3_lava", r3a1 = "dark", r3a3 = "dark",
-		r4c2 = "bgm_r4_in", r4d1 = "bgm_r4_in", r4b3 = "bgm_r4_in", r4a1 = "field_c", r4b1 = "field_c",
-		sea1 = "bgm_sea", seat = "bgm_sea", ship_out = "bgm_sea", sea3 = "dark",
+		-- (2026-12-04 Aether의 새 곡: 화롯골의 굴 · 광산 = bgm_r3 · 만월성의 바깥 = bgm_r4 · 바닷속 = bgm_seabed — 그 앞: 굴 곡 · 옛 망루 곡 · 굴 곡)
+		r3b1 = "bgm_r3_lava", r3c1 = "bgm_r3_lava", r3d1 = "bgm_r3_lava", r3a1 = "bgm_r3", r3a3 = "bgm_r3",
+		r4c2 = "bgm_r4_in", r4d1 = "bgm_r4_in", r4b3 = "bgm_r4_in", r4a1 = "bgm_r4", r4b1 = "bgm_r4",
+		sea1 = "bgm_sea", seat = "bgm_sea", ship_out = "bgm_sea", sea3 = "bgm_seabed", sea6 = "bgm_seabed",
+		-- 8 · 9지역(그 앞: 초승달 마을 곡 · 달그림자 사냥터 곡) · 길드 보스의 방(그 앞: 초승달 마을 곡) · 탈것의 갑판(가는 곳의 곡)
+		r8t = "bgm_r8_town", r8a1 = "bgm_r8", r8_fame = "bgm_r8_town", r9t = "bgm_r9_town", r9a1 = "bgm_r9", r9_fame = "bgm_r9_town", in_gboss = "bgm_boss_guild",
+		sand_south = "bgm_r9", whale_out = "bgm_r5", canal_out = "bgm_r6",
 		r5a1 = "bgm_r5", r5t = "bgm_r5_town", r6a1 = "bgm_r6", r6t = "bgm_r6_town", r7a1 = "bgm_r7", r7t = "bgm_r7_town",
 		town = "town", r1a1 = "field_a", r1b1 = "field_b", r1c1 = "field_c", in_cellar = "dark", dream = "dream", r1c4 = "lair", r2b5 = "lair", r3d5 = "lair",
 	}
@@ -196,6 +209,16 @@ do
 		end
 	end
 	expect(lava >= 1, "용암 거인의 싸움 곡 = bgm_boss_lava")
+	-- 2026-12-04: 다른 보스의 곡을 빌려 쓰던 넷이 제 곡을 갖는다(Aether)
+	local own = {}
+	for _, m in COMBAT.mobs do
+		if m.story and m.story.music then
+			own[m.story.music] = (own[m.story.music] or 0) + 1
+		end
+	end
+	for _, k in { "bgm_boss_claw", "bgm_boss_tail", "bgm_boss_whale", "bgm_boss_colossus" } do
+		expect((own[k] or 0) >= 1 and MUSIC.tracks[k] ~= nil and MUSIC.tracks[k].id ~= "", "보스의 제 싸움 곡 " .. k)
+	end
 	-- 뛰고 내려서는 소리의 셈(Music.moveSound — 화면을 모른다)
 	local function mv(wg, wy, wa, ng, ny, na, jump, drop, takeoff)
 		return Music.moveSound({ ground = wg, y = wy, air = wa }, { ground = ng, y = ny, air = na }, jump, drop, takeoff)
@@ -417,4 +440,48 @@ do
 	expect(packed2.touch == "old" and Account.setSound(Account.new(), packed2), "저장하는 표에 폰 단추 배치가 실리고 서버가 받는다")
 	ViewOpts.import({ music = 1, sfx = 1, on = true })
 	eq(ViewOpts.touch, "new", "저장된 것에 없으면 새 배치")
+end
+
+-- ---- 3d) Aether로 만든 소리(2026-12-04 사용자: "aether 도구사용해서 브금중에 옛날 래거시 소리들 … 초승달마을 브금같은거 다교체하고 / 브금안들어간소리 넣고 / 스킬효과음같은거 넣고") ----
+--  ① 옛 팩 곡 11 + 곡이 없던 곳 12 = 23곡이 올린 번호를 갖는다 ② 직업 다섯의 쓰는 기술(패시브 · 힘 모으기 · 대쉬 빼고)마다 쓸 때의 소리 sk_<기술>
+--  ③ 소리는 짧게(조용한 꼬리는 틀지 않는다 — upto) · 크기 1 아래 · 같은 소리 사이의 틈
+do
+	local MUSIC = req("ReplicatedStorage/shared/lune/data/music.generated")
+	local NEW = { "title", "dream", "town", "field_a", "field_b", "field_c", "dark", "lair", "boss_thief", "boss_vice", "boss_archer",
+		"bgm_r3", "bgm_r4", "bgm_seabed", "bgm_r8", "bgm_r8_town", "bgm_r9", "bgm_r9_town", "bgm_boss_claw", "bgm_boss_tail", "bgm_boss_whale", "bgm_boss_colossus", "bgm_boss_guild" }
+	eq(#NEW, 23, "Aether 곡 스물셋")
+	for _, k in NEW do
+		local t = MUSIC.tracks[k]
+		expect(t ~= nil and string.match(t.id, "^rbxassetid://%d+$") ~= nil and t.volume > 0 and t.volume <= 4, "Aether 곡 " .. k .. ": 올린 번호 · 크기")
+	end
+	local CLASSES = req("ReplicatedStorage/shared/lune/data/classes.generated")
+	local n, seen = 0, {}
+	local function one(s)
+		if s.type ~= "passive" and s.type ~= "core" and s.type ~= "move" and not seen[s.id] then
+			seen[s.id] = true
+			n += 1
+			local d = MUSIC.sfx["sk_" .. s.id]
+			expect(d ~= nil and string.match(d.id, "^rbxassetid://%d+$") ~= nil and d.volume > 0 and d.volume <= 1 and d.gap > 0, "스킬의 소리 sk_" .. s.id .. "(" .. s.name .. "): 올린 번호 · 크기 · 틈")
+			expect(d ~= nil and d.upto ~= nil and d.upto > 0.1 and d.upto <= 3, "스킬의 소리 sk_" .. s.id .. ": 조용한 꼬리는 틀지 않는다(upto)")
+		end
+	end
+	for _, c in CLASSES.classes do
+		for _, tier in c.tiers do
+			for _, s in tier.skills do
+				one(s)
+			end
+		end
+		if c.awaken then
+			one(c.awaken) -- 각성기(5차)
+		end
+		for _, s in c.faces or {} do
+			one(s) -- 무니 「가호」의 얼굴(같은 키의 다른 스킬 <이름표>_g)
+		end
+	end
+	eq(n, 111, "쓰는 기술 111(직업 다섯 · 공통 둘)")
+	-- 효과음이 0칸이면 스킬의 소리도 나지 않는다
+	local was = Music.level.sfx
+	Music.setLevel("sfx", 0)
+	expect(Music.sfx("sk_ax_slam") == false, "효과음 0칸이면 스킬의 소리도 없다")
+	Music.setLevel("sfx", was)
 end
