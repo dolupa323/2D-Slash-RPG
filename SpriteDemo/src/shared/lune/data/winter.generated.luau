@@ -820,34 +820,13 @@ return {
 							},
 						},
 						{
-							id = "remnant",
-							k = "boss",
-							id2 = "firstdragon",
-							name = "레이드 「검은 심장의 잔재」 쓰러뜨리기",
-							give = {
-								{ k = "coin", n = 500 },
-								{ k = "item", id = "yunseul", n = 3 },
-							},
-						},
-						{
 							id = "lavaH",
 							k = "boss",
 							id2 = "lavagiant",
-							mode = "hard",
-							name = "하드 「용암 거인」 쓰러뜨리기",
+							same = "lava",
+							name = "「용암 거인」 쓰러뜨리기(노말 · 하드)",
 							give = {
 								{ k = "coin", n = 500 },
-							},
-						},
-						{
-							id = "remnantH",
-							k = "boss",
-							id2 = "firstdragon",
-							mode = "hard",
-							name = "하드 「검은 심장의 잔재」 쓰러뜨리기",
-							give = {
-								{ k = "coin", n = 800 },
-								{ k = "item", id = "yunseul", n = 5 },
 							},
 						},
 					},

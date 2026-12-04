@@ -1152,6 +1152,15 @@ function Winter.journeyTick(t, cid: any, info, at: number?): { any }
 	if info.region then
 		add(Winter.journeyMark(t, "visit", info.region, nil, nil, nil, at))
 	end
+	-- 조건이 같은 미션(same — 2026-12-04 5장의 「용암 거인」을 노말로 완화: 4장의 「레이드 「용암 거인」」을 이미 했으면 이것도 다 한 것 · 그 전에 잡은 것도 센다)
+	for _, ch in JOURNEY.chapters do
+		for _, m in ch.missions do
+			if m.same and not t.jr.done[m.id] and t.jr.done[m.same] then
+				t.jr.done[m.id] = true
+				table.insert(out, m)
+			end
+		end
+	end
 	return out
 end
 

@@ -8847,5 +8847,6 @@ return {
 		["오른쪽으로 >"] = "Move Right >",
 		["더 옮길 수 없습니다"] = "Can't move any further",
 		["드문 드롭 — 성스러운 기둥"] = "Rare Drop — Holy Pillar",
+		["「용암 거인」 쓰러뜨리기(노말 · 하드)"] = "Defeat 'Lava Giant' (Normal or Hard)",
 	},
 }

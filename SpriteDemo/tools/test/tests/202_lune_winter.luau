@@ -1420,8 +1420,35 @@ do
 	expect(Winter.journeyMark(t, "rift", "rf1", nil, nil, nil, now)[1].id == "rf1", "여정: 토벌 rf1")
 	got = Winter.journeyMark(t, "boss", "lavagiant", "hard", nil, nil, now)
 	expect(#got == 2 and t.jr.done.lava and t.jr.done.lavaH, "여정: 하드 용암 거인 = 「용암 거인」과 「하드 용암 거인」 둘")
+	-- (2026-12-04 사용자 "겨울이벤트 마지막 하드잔재 너무 어려워 하드거인도 너무 어렵고 잔재 빼고, 노말거인으로 미션 완화하자": 5장의 잔재 미션 둘을 뺐다 · 하드 거인 → 노말도 된다)
 	got = Winter.journeyMark(t, "boss", "firstdragon", "normal", nil, nil, now)
-	expect(#got == 1 and t.jr.done.remnant and not t.jr.done.remnantH, "여정: 노멀 잔재 = 하드 미션은 아니다")
+	eq(#got, 0, "여정: 잔재는 더 미션이 아니다(노말)")
+	eq(#Winter.journeyMark(t, "boss", "firstdragon", "hard", nil, nil, now), 0, "여정: 잔재는 더 미션이 아니다(하드)")
+	do
+		local names = {}
+		for _, ch in Winter.DATA.journey.chapters do
+			for _, m in ch.missions do
+				names[m.id] = m
+			end
+		end
+		expect(names.remnant == nil and names.remnantH == nil and names.lavaH ~= nil and names.lavaH.mode == nil, "여정 5장: 잔재 둘이 없고 「용암 거인」은 난이도를 가리지 않는다")
+		-- 노말 용암 거인 하나로 4장 · 5장의 거인 미션이 함께 찬다
+		local a2 = account("riven")
+		local t2 = a2.wn
+		local g2 = Winter.journeyMark(t2, "boss", "lavagiant", "normal", nil, nil, now)
+		expect(#g2 == 2 and t2.jr.done.lava and t2.jr.done.lavaH, "여정: 노말 용암 거인 = 4장 「용암 거인」과 5장 「용암 거인(노말 · 하드)」 둘")
+		-- 바꾸기 전에 4장의 거인만 했던 계정(그때는 5장이 하드였다): 10초마다 보는 것(journeyTick)이 5장의 것도 다 한 것으로 친다(same)
+		local a3 = account("riven")
+		local t3 = a3.wn
+		t3.jr.done.lava = true
+		local g3 = Winter.journeyTick(t3, 900, { level = 1, job = 1 }, now)
+		local hit = false
+		for _, m in g3 do
+			hit = hit or m.id == "lavaH"
+		end
+		expect(hit and t3.jr.done.lavaH, "여정: 전에 4장의 「용암 거인」을 했으면 5장의 것도 다 한 것(알림도 뜬다)")
+		eq(#Winter.journeyTick(t3, 900, { level = 1, job = 1 }, now), 0, "여정: 한 번만")
+	end
 	-- 레벨 · 차수 · 각성기는 이벤트에서 처음 본 것에서 오른 것만
 	local old = Winter.journeyTick(t, 500, { level = 120, job = 4, awaken = true }, now)
 	expect(#old == 0 and t.jr.seen[500].l == 120, "여정: Lv.120 · 4차 · 각성한 캐릭터로 들어오기만 해서는 채워지지 않는다")
