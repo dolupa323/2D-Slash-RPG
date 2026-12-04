@@ -8758,5 +8758,6 @@ return {
 		["서리 낙인이 풀렸다"] = "The Frost Brand faded",
 		["서리 낙인 — 회복을 받지 못한다"] = "Frost Brand - you cannot be healed",
 		["서리 낙인 {t}초 — 회복 불가 · 맞으면 +4초"] = "Frost Brand {1}s - no healing · a hit adds +4s",
+		["서리 낙인 {t}초 — 회복 불가 · 맞으면 +#초"] = "Frost Brand {1}s - no healing · a hit adds +#s",
 	},
 }

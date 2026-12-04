@@ -849,8 +849,10 @@ local more = {
 		local off = (T.up - T.down) / 2
 		g.shake(1, 0.1)
 		g.fx.ring(g.x, gy, 4, 30, tone)
+		local hit = {} -- 한 번 쓴 해일의 두 갈래가 같은 적을 두 번 맞히지 않는다(맞힌 적의 목록을 함께 쓴다 — 2026-12-04 S621: 큰 보스 몸에 붙어 쓰면 왼쪽 · 오른쪽 둘 다 맞아 한 번에 설계 %의 2배가 들었다 → 그것을 real 0.7로 덮어 두었던 것을 걷어냈다)
 		for _, s in { -1, 1 } do
 			g.shot({
+				hitSet = hit,
 				x = g.x + s * 10,
 				y = gy - off,
 				vx = s * T.speed,
