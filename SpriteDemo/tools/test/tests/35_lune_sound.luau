@@ -485,3 +485,25 @@ do
 	expect(Music.sfx("sk_ax_slam") == false, "효과음 0칸이면 스킬의 소리도 없다")
 	Music.setLevel("sfx", was)
 end
+
+-- ---- 3e) 액시온의 모으는 소리(2026-12-05 사용자 "엑시온 차징하는 소리가없고 너무 날렵한소리가 나는데 대형도끼를들고 차징하는직업의 묵직한소리가나야해"):
+--  ① 모으는 동안 ax_charge · 끝까지 모였을 때 ax_charged — 올린 번호 · 크기 1 아래 ② Music.sfx가 그 소리를 돌려주고 Music.stopSfx로 끊는다(키를 떼면)
+--  ③ 액시온의 모으는 기술 여덟의 소리는 「모은 뒤 내려찍을 때」(공방 aetherSound.js의 when)
+do
+	local MUSIC = req("ReplicatedStorage/shared/lune/data/music.generated")
+	for _, k in { "ax_charge", "ax_charged" } do
+		local d = MUSIC.sfx[k]
+		expect(d ~= nil and string.match(d.id, "^rbxassetid://%d+$") ~= nil and d.volume > 0 and d.volume <= 1 and d.gap > 0, "모으기의 소리 " .. k .. ": 올린 번호 · 크기 · 틈")
+	end
+	-- (소리를 실제로 내는 것은 보지 않는다 — 시험의 가짜 Sound에는 Ended가 없다)
+	expect(typeof(Music.stopSfx) == "function" and pcall(Music.stopSfx, nil), "없는 소리를 끊어도 멈추지 않는다")
+	local was = Music.level.sfx
+	Music.setLevel("sfx", 0)
+	local ok0, snd0 = Music.sfx("ax_charge", true)
+	expect(ok0 == false and snd0 == nil, "효과음 0칸이면 모으는 소리도 없다(돌려주는 소리도 없다)")
+	Music.setLevel("sfx", was)
+	-- (③ 「모은 뒤 내려찍을 때」는 화면 boot.luau의 hasCharge · startKit — 화면을 돌리는 시험이 없어 숫자로만: 모으는 기술 여덟에 소리가 있다)
+	for _, id in { "ax_slam", "ax_combo", "ax_crescent", "ax_rend", "ax_whirl", "ax_wheel", "ax_moonfall", "ax_execute" } do
+		expect(MUSIC.sfx["sk_" .. id] ~= nil, "모으는 기술 " .. id .. "의 소리")
+	end
+end

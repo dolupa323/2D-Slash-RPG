@@ -804,8 +804,39 @@ end
 local function skillSound(id: string)
 	Music.sfx("sk_" .. id)
 end
+-- 모으는 구간이 있는 기술인가(액시온 — 2026-12-05 사용자 "엑시온 차징하는 소리가없고 너무 날렵한소리가 나는데 대형도끼를들고 차징하는직업의 묵직한소리가나야해"):
+--  그런 기술의 소리(sk_<기술> — 휘두름 · 부딪침)는 쓰기 시작할 때(도끼를 드는 때)가 아니라 모은 뒤 내려찍는 구간이 시작할 때 난다
+local function hasCharge(segs): boolean
+	for _, sg in segs or {} do
+		if sg.charge then
+			return true
+		end
+	end
+	return false
+end
+-- 모으는 동안의 소리(2026-12-05): 키를 누르고 모으는 동안 「ax_charge」(묵직하게 차오르는 소리) — 떼거나 · 끝까지 모이거나 · 기술이 끊기면 끊는다(step이 장마다 본다).
+--  끝까지 모아 친 한 방에는 「ax_charged」를 더한다(chargedSound)
+local function chargeTick(on: boolean)
+	if on then
+		state.chargeSeen = state.clock
+		if state.chargeSnd == nil then
+			local _, snd = Music.sfx("ax_charge", true)
+			state.chargeSnd = snd or false -- (false = 내지 못했다 — 번호가 없거나 꺼 두었다: 이 모으기 동안 다시 묻지 않는다)
+		end
+	elseif state.chargeSnd ~= nil then
+		Music.stopSfx(state.chargeSnd or nil)
+		state.chargeSnd = nil
+	end
+end
+local function chargedSound()
+	Music.sfx("ax_charged")
+end
 local function startSeg(id: string, seg: number, lv: number?)
 	local def = COMBAT.skills[id]
+	if seg > 1 and def and def.segs[seg - 1] and def.segs[seg - 1].charge then
+		chargeTick(false)
+		skillSound(id) -- 모은 뒤 내려찍는 구간(2026-12-05 — 위 hasCharge)
+	end
 	local sk = { id = id, def = def, seg = seg, t = 0, queued = false, vx = nil :: number?, move = 0, shown = {}, air = false, avx = 0 }
 	-- 살라맨더의 1차 기술을 공중에서: 땅에 닿을 때까지 뛰던 기세를 잇는다(2~4차 기술의 avx와 같다 — 평소 달리기 빠르기까지 · 2026-12-02 사용자 "점프후 공격이 매끄럽지못허거나": 그 전에는 공중에서 옆으로 멈춰 곧장 떨어졌다)
 	if state.who == "salamander" and def.type ~= "move" and not state.body.ground then
@@ -872,6 +903,10 @@ local function startKit(id: string, seg: number, lv: number?)
 	--  "리븐도 순보랑 질풍일섬을 거의 동시에 쓰면 슈퍼점프가 될때가있어": 대쉬가 끝난 순간의 대쉬 빠르기(순보 520 · 살라맨더 대쉬)가 그대로 들어가, 떨어지지 않는(float) 해일 · 질풍 일섬 내내 대쉬처럼 미끄러졌다)
 	local runCap = require(lune.config.game).RUN * (body.run or 1)
 	local sk = if prev and prev.kit and prev.id == id then prev else { kit = true, id = id, kdef = kdef, lv = 0, air = not body.ground, avx = math.clamp(body.vx or 0, -runCap, runCap), action = nil :: any }
+	if seg > 1 and kdef.segs[seg - 1] and kdef.segs[seg - 1].charge then
+		chargeTick(false)
+		skillSound(id) -- 모은 뒤 내려찍는 구간(2026-12-05 — 위 hasCharge)
+	end
 	sk.seg, sk.s, sk.t, sk.pressed, sk.imp = seg, kdef.segs[seg], 0, false, nil
 	sk.lv = lv or sk.lv
 	sk.last = kitLast(sk.s)
@@ -908,10 +943,14 @@ local function stepKit()
 		if lv > sk.lv then
 			sk.lv = lv
 			state.cast:chargeUp(a, lv, lv >= levels and not state.full) -- 끝까지 모였다(만월로 바로 찬 것은 아니다): 살짝 흔들린다
+			if lv >= levels and levels > 0 and not state.full then
+				chargedSound() -- 끝까지 모였다: 묵직한 울림(2026-12-05)
+			end
 		end
 		-- 머리 위의 게이지(2026-10-28): 이 구간의 동작이 끝난 뒤 키를 누르고 있는 동안 모은 만큼 차오른다(만월이면 띄우지 않는다 · 넘치는 힘이면 2단계만큼 찬 채로 시작)
 		a.chargeP = if levels > 0 and not state.full and down and sk.t > base then math.min(1, (sk.t - base + from * per) / (per * levels)) else nil
 		done = sk.t >= base and (not down or sk.lv >= levels)
+		chargeTick(levels > 0 and not state.full and down and not done) -- 모으는 동안의 소리(2026-12-05)
 		if done and from > 0 then
 			state.surgeAt = 0 -- 이 한 방에 썼다(서버도 지운다)
 		end
@@ -1231,7 +1270,9 @@ local function trySkill(id: string, action: string?)
 		end
 		startKit(id, 1, 0)
 		state.skill.action = action
-		skillSound(id)
+		if not hasCharge(kdef.segs) then
+			skillSound(id) -- (모으는 기술은 내려찍을 때 — startKit)
+		end
 		return
 	end
 	local def = COMBAT.skills[id]
@@ -1271,8 +1312,8 @@ local function trySkill(id: string, action: string?)
 	end
 	startSeg(id, 1)
 	state.skill.action = action
-	if def.type ~= "move" then
-		skillSound(id) -- (대쉬는 직업마다의 대쉬 소리 — startSeg)
+	if def.type ~= "move" and not hasCharge(def.segs) then
+		skillSound(id) -- (대쉬는 직업마다의 대쉬 소리 — startSeg · 모으는 기술은 내려찍을 때 — startSeg)
 	end
 end
 
@@ -1327,7 +1368,11 @@ local function stepSkill()
 				if level > (sk.level or 0) then
 					sk.level = level
 					state.cast:chargeUp(a, level, level >= levels)
+					if level >= levels and levels > 0 then
+						chargedSound() -- 끝까지 모였다(2026-12-05)
+					end
 				end
+				chargeTick(true) -- 모으는 동안의 소리(2026-12-05)
 				return
 			end
 			if from > 0 then
@@ -1377,6 +1422,10 @@ local function step()
 	local scene = SCENES.scenes[state.sceneKey]
 	local body = state.body
 	state.clock += STEP
+	-- 모으는 소리가 남았는데 모으기가 끝났다(기술이 끊겼다 · 쓰러졌다 · 맵을 옮겼다): 끊는다(2026-12-05)
+	if state.chargeSnd ~= nil and state.clock - (state.chargeSeen or -9) > 0.1 then
+		chargeTick(false)
+	end
 	state.blink = math.max(0, state.blink - STEP)
 	state.hurtT = math.max(0, state.hurtT - STEP)
 	if state.dead then

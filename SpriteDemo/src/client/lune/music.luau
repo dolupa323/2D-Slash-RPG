@@ -112,7 +112,8 @@ end
 --  같은 소리는 gap초 안에 다시 내지 않는다(연타 · 여럿을 한꺼번에 칠 때 뭉개지지 않게). 돌려주는 것: 소리를 냈는가
 --  whole = upto가 있는 소리도 끝까지 튼다(데미지 소리: 줄마다는 짧게 다다다다, 그 타의 마지막 줄만 끝까지 — 사용자 2026-10-14)
 local sfxAt: { [string]: number } = {}
-function Music.sfx(key: string, whole: boolean?): boolean
+-- 돌려주는 것: 소리를 냈는가 · 그 소리(중간에 끌 때 — Music.stopSfx · 2026-12-05 액시온의 모으는 소리)
+function Music.sfx(key: string, whole: boolean?): (boolean, Sound?)
 	local def = MUSIC.sfx and MUSIC.sfx[key]
 	if not def or gain("sfx") <= 0 then
 		return false
@@ -164,7 +165,27 @@ function Music.sfx(key: string, whole: boolean?): boolean
 		sound:Destroy()
 	end)
 	sound:Play()
-	return true
+	return true, sound
+end
+
+-- 내고 있는 효과음을 끈다(fade초 동안 잦아들고 치운다 — 딸깍 소리가 나지 않게). 이미 끝난 소리면 아무것도 하지 않는다
+--  (2026-12-05 사용자 "엑시온 차징하는 소리가없고" — 모으는 동안의 소리는 키를 떼거나 끝까지 모이면 끊는다)
+function Music.stopSfx(sound: Sound?, fade: number?)
+	if not sound or not sound.Parent then
+		return
+	end
+	local f = fade or 0.12
+	local v0 = sound.Volume
+	task.spawn(function()
+		local t = 0
+		while t < f and sound.Parent do
+			t += task.wait()
+			sound.Volume = v0 * math.max(0, 1 - t / f)
+		end
+		if sound.Parent then
+			sound:Destroy()
+		end
+	end)
 end
 
 -- 체력이 낮을 때의 심장 소리(2026-11-24 — 사용자가 가져온 act_lowhp): 체력이 LOW_HP(25% — 제가 정한 것) 아래이고 살아 있는 동안 되풀이한다.
