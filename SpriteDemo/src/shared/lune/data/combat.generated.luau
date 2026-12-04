@@ -1552,12 +1552,12 @@ return {
 					pillar = { hit = 10, to = 17 },
 					fall = { hold = 0.8, fade = 0.6 },
 					loops = {
-						open = { 1, 16 },
+						open = { 4, 16 },
 					},
-					first = { moon = 12 },
+					first = { moon = 13 },
 					poses = {
-						pulse = { "roar", 7 },
-						choke = { "death", 5 },
+						pulse = { "roar", 12 },
+						choke = { "death", 10 },
 					},
 				},
 				fall = 2.4,
