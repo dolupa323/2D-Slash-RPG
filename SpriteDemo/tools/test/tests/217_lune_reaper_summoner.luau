@@ -332,6 +332,7 @@ do
 		expect(g ~= nil and (g.badSum or 0) == 0, id .. ": 줄의 합 = 그 타의 피해")
 	end
 	-- 초당 피해(rate)는 x1.05 — 허수아비 기준(시험 104 hard) 엑시온과 같게
-	eq(COMBAT.placed.rp_form.rate, 0.399, "두건 쓴 눈 rate 0.38 → 0.399")
-	eq(COMBAT.placed.rp_ghost2.rate, 1.46, "망령 군주 rate 1.39 → 1.46")
+	-- 2026-12-04 S622 사용자 "액시온 그대로두고 나머지를 상향해서 맞춰": 리퍼의 4차 · 각성기 · 소환수 넷 x1.407(허수아비 = 액시온 3,645,071)
+	eq(COMBAT.placed.rp_form.rate, 0.5614, "두건 쓴 눈 rate 0.38 → 0.399 → 0.5614(S622)")
+	eq(COMBAT.placed.rp_ghost2.rate, 2.0542, "망령 군주 rate 1.39 → 1.46 → 2.0542(S622)")
 end
