@@ -8839,5 +8839,9 @@ return {
 		["발굴단의 보물 천막"] = "Dig Team Treasure Tent",
 		["우물로 뛰어들기"] = "Jump into the well",
 		["줄로 내려가기"] = "Climb down the rope",
+		["고래 숨결 눈장식"] = "Whale Breath Eyepiece",
+		["늙은 모래고래가 토해 낸 숨에서 굳은 청록 유리 방울을 깎은 눈장식. 눈에 대면 모래 바다 밑이 일렁이며 비친다."] = "An eyepiece cut from a teal glass drop formed from the Old Sand Whale's breath. Hold it to your eye and the depths of the sand sea shimmer into view.",
+		["붉은 표식 견장"] = "Red Seal Pauldron",
+		["모래 거상의 이마에서 떨어진 붉은 인장 조각을 박은 견장. 메고 있으면 누군가 시키는 소리가 아주 작게 들린다."] = "A pauldron set with a piece of the red seal from the colossus's brow. While you wear it, a faint voice keeps giving orders.",
 	},
 }

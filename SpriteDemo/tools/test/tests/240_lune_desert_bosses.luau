@@ -38,10 +38,10 @@ end
 
 -- ---- ① 자료 ----
 local SPEC = {
-	{ id = "sandwhale", room = "r9wh", box = "wkbox_whale", quest = "wq14", door = "r9av", need = 162, lv = 164, after = "r9m3", giver = "wellkeeper", acc = "whale_ear", slot = "ear",
+	{ id = "sandwhale", room = "r9wh", box = "wkbox_whale", quest = "wq14", door = "r9av", need = 162, lv = 164, after = "r9m3", giver = "wellkeeper", acc = "whale_eye", slot = "eye",
 		pet = "pet_whalecalf", look = "bub_sandsea", lookKind = "bubble", mod = "whale",
 		clips = { "idle", "slam", "spout", "dive", "bite", "breach", "roar", "death" } },
-	{ id = "sandcolossus", room = "r9cp", box = "wkbox_colossus", quest = "wq15", door = "r9c2", need = 166, lv = 168, after = "r9m7", giver = "digworker", acc = "sigil_neck", slot = "neck",
+	{ id = "sandcolossus", room = "r9cp", box = "wkbox_colossus", quest = "wq15", door = "r9c2", need = 166, lv = 168, after = "r9m7", giver = "digworker", acc = "sigil_pauldron", slot = "shoulder",
 		pet = "pet_puppet", look = "ntag_sigil", lookKind = "ntag", mod = "cart",
 		clips = { "idle", "run", "slam", "sweep", "cast", "dig", "dash", "roar", "death" } },
 }
@@ -317,4 +317,34 @@ do
 	end
 	expect(hit2 > 20000 * 0.055 and hit2 < 20000 * 0.065, "드롭률 2배면 6% — " .. hit2 .. " / 20000")
 	eq(Weekly.goodsN({ id = "potion4", n = 30 }, rng, 1), 30, "확률이 없는 것은 늘 그 수")
+end
+
+-- 2026-12-04 사용자 "너무 120제, 140제가 너무 빨리 대체되잖아" · "렙제 제일낮은 부위부터 대체되야지":
+--  새 Lv.160 장신구 둘은 귀걸이 · 목걸이가 아니라, 보스 장신구 가운데 착용 레벨이 가장 낮은 두 부위(눈장식 Lv.70 · 견장 Lv.80)를 바꾼다
+do
+	local best = {}
+	for _, u in ITEMS.UNIQUES do
+		if u.slot ~= "weapon" and u.id ~= "whale_eye" and u.id ~= "sigil_pauldron" and u.id ~= "whale_ear" and u.id ~= "sigil_neck" and not u.roll then
+			best[u.slot] = math.max(best[u.slot] or 0, u.stage)
+		end
+	end
+	local slots = {}
+	for slot, lv in best do
+		table.insert(slots, { slot, lv })
+	end
+	table.sort(slots, function(a, b)
+		return a[2] < b[2]
+	end)
+	local low = {}
+	low[slots[1][1]], low[slots[2][1]] = true, true
+	expect(low.eye and low.shoulder, ("가장 낮은 두 부위 = 눈장식 · 견장(%s %d · %s %d)"):format(slots[1][1], slots[1][2], slots[2][1], slots[2][2]))
+	eq(best.ear, 120, "귀걸이는 수문의 물방울 귀걸이(Lv.120)가 그대로 가장 좋다")
+	eq(best.neck, 140, "목걸이는 세 머리의 송곳니 목걸이(Lv.140)가 그대로 가장 좋다")
+	-- 처음의 귀걸이 · 목걸이는 남아 있지만(이미 받은 것) 어느 보스도 주지 않는다
+	for _, b in Weekly.DATA.bosses do
+		for _, m in { "normal", "hard" } do
+			local p = b.pay and b.pay[m]
+			expect(not (p and p.drop and (p.drop.u == "whale_ear" or p.drop.u == "sigil_neck")), b.id .. " " .. m .. ": 처음의 귀걸이 · 목걸이는 더 나오지 않는다")
+		end
+	end
 end
