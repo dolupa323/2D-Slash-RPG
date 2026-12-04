@@ -1901,7 +1901,7 @@ return {
 					emerge = { hit = 4, to = 17 },
 					fall = { hold = 0.8, fade = 0.6 },
 					poses = {
-						dry = { "burrow", 15 },
+						dry = { "burrow", 16 },
 						stagger = { "death", 1 },
 					},
 				},
@@ -2079,8 +2079,8 @@ return {
 					breach = { hit = 18, to = 27 },
 					fall = { hold = 0.8, fade = 0.6 },
 					poses = {
-						choke = { "spout", 1 },
-						stagger = { "death", 1 },
+						choke = { "spout", 7 },
+						stagger = { "death", 3 },
 					},
 				},
 				fall = 2.4,
