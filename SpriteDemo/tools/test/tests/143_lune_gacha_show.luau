@@ -214,6 +214,9 @@ local function firstOf(list, rare)
 	return nil
 end
 for key, b in BM.boxes do
+	if b.boss then
+		continue -- (2026-12-04 S625: 보스 전리품의 갈래 — 상점 상자가 아니라 뽑기 연출 · 상자 그림이 없다. 쿠폰으로 받는다)
+	end
 	local pool = {}
 	for _, e in b.pool do
 		pool[e[1]] = true

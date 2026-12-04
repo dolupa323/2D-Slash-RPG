@@ -50,6 +50,9 @@ for _, key in MAPS do
 end
 
 -- ② 문: 7지역의 문은 7지역 안에서만 이어진다 · 다른 지역의 어느 문도 7지역으로 가지 않는다(가는 길은 비행선 하나)
+--  (2026-12-04: 태엽 마을의 명예의 전당 r7_fame(S617)도 7지역의 것 — 맵 열여덟에는 세지 않는다 · 9지역 시험 236의 r9_fame과 같게. S617에 이 목록을 고치지 않아 그때부터 실패하던 것)
+isR7.r7_fame = SCENES.scenes.r7_fame ~= nil
+expect(isR7.r7_fame, "명예의 전당 r7_fame")
 for key, scene in SCENES.scenes do
 	for _, p in scene.portals or {} do
 		if isR7[key] then

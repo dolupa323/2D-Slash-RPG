@@ -13,10 +13,17 @@ local BMD = req("ReplicatedStorage/shared/lune/data/bm.generated")
 local NOW = 1_790_000_000
 
 -- (2026-11-28: 꾸밈의 목록에는 이벤트 것(event — 눈꽃 상점 · 겨울 패스 · 크리스마스 선물)도 있다. 상자의 것 = event가 없는 것 · 이벤트 것은 어느 상자의 pool에도 없다)
+--  (2026-12-04 S625: 보스 전리품(boss — 은모래 바다 말풍선 · 붉은 인장 이름표)도 상자 밖의 것 — 보스 전리품의 갈래(bossbubble · bosstag)에만 있다)
 local function boxOnly(list)
 	local n = 0
 	for _, q in list do
-		if not q.event then
+		if q.boss then
+			for _, box in BMD.boxes do
+				for _, pick in box.pool or {} do
+					expect(pick[1] ~= q.id or box.boss == true, "보스 전리품은 뽑기 상자에 없다 " .. q.id)
+				end
+			end
+		elseif not q.event then
 			n += 1
 		else
 			for _, box in BMD.boxes do

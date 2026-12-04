@@ -585,6 +585,7 @@ local function enterScene(key: string, x: number, y: number, room)
 	end
 	state.frost = nil
 	state.sand = nil -- (모래에 묻힌 검은 꼬리의 장치 화면 — 2026-12-03)
+	state.whale, state.cartView = nil, nil -- (늙은 모래고래 · 발굴단의 모래 거상의 장치 화면 — 2026-12-04 S625)
 	if state.attendLater and not Tutorial.isDream(key) then -- 미뤄 둔 첫날의 출석 창(2026-11-19): 장면이 열리고 3초 뒤 — 그때도 장면 연출 중이면 다음 장면에서
 		task.delay(3, function()
 			if state.attendLater and not Tutorial.isDream(state.sceneKey) and not CineView.active() and not state.dead then
@@ -3153,6 +3154,48 @@ local function listen()
 				})
 			end
 			SDV.event(state.sand, e)
+			return
+		end
+		-- 늙은 모래고래 · 발굴단의 모래 거상(2026-12-04 S625 — sim/whalegim.luau · sim/cartgim.luau): 막히는 숨구멍 · 모래 수레꾼(whaleView.luau · cartView.luau)
+		if LG and (LG.mod == "whale" or LG.mod == "cart") then
+			local whale = LG.mod == "whale"
+			local V = require(if whale then script.Parent.whaleView else script.Parent.cartView)
+			local cur = if whale then state.whale else state.cartView
+			if not cur or cur.bv ~= state.boss then
+				cur = V.new(state.boss, {
+					words = LG.words,
+					float = function(text: string, x: number, y: number)
+						if text ~= "" then
+							state.fx:float(text, x, y, Effects.GOLD, 1.6)
+						end
+					end,
+					people = function()
+						local out = {}
+						if state.body then
+							table.insert(out, { id = state.myId or "me", x = state.body.x, y = state.body.y, me = true })
+						end
+						for id, o in (state.others and state.others.list) or {} do
+							if o.placed and not o.fallen then
+								table.insert(out, { id = id, x = o.x, y = o.y })
+							end
+						end
+						return out
+					end,
+					add = function(id)
+						local m = state.mobs and state.mobs.mobs[id]
+						if not m then
+							return nil
+						end
+						return { x = m.x or 0, y = (m.info and m.info.y) or 0, dir = m.dir or 1, alive = m.state ~= "dead" and m.state ~= "gone" }
+					end,
+				})
+				if whale then
+					state.whale = cur
+				else
+					state.cartView = cur
+				end
+			end
+			V.event(cur, e)
 			return
 		end
 		-- 잠든 첫 용(2026-11-14 — sim/sealgim.luau): 만월의 숨 · 열린 심장 · 봉인(sealView.luau)

@@ -83,6 +83,8 @@ return {
 		{ id = "pet_wb_yeti", name = "아기 예티", box = "winterpetbox", line = "겨울 펫 상자의 펫 — 둘레의 떨어진 것을 빨아들인다", rare = false },
 		{ id = "pet_wb_leopard", name = "아기 눈표범", box = "winterpetbox", line = "겨울 펫 상자의 펫 — 둘레의 떨어진 것을 빨아들인다", rare = false },
 		{ id = "pet_xm_penguin", name = "꼬마 산타 펭귄", free = "event", line = "눈꽃 상점의 펫 — 떨어진 것을 대신 줍는다" },
+		{ id = "pet_whalecalf", name = "아기 모래고래", free = "boss", line = "늙은 모래고래의 펫 — 떨어진 것을 대신 줍는다" },
+		{ id = "pet_puppet", name = "꼬마 꼭두각시", free = "boss", line = "발굴단의 모래 거상의 펫 — 떨어진 것을 대신 줍는다" },
 	},
 	mounts = {
 		{

@@ -12,15 +12,23 @@ local c = acct.bm
 local h = Hero.new(1, "riven")
 
 -- ⑥ 상자 다섯의 모든 것에 물건(bm_cos_<이름>)이 있다
-local total = 0
+--  (2026-12-04 S625: 보스 전리품(boss — bosspet · bossbubble · bosstag)도 Gacha.BOXES에 함께 있다(쿠폰을 쓸 때 갈래를 읽는다) — 돈을 낸 뽑기가 아니라 random이 없고 상점 상품이 아니다)
+local total, loot = 0, 0
 for bid, b in Gacha.BOXES do
 	for _, e in b.pool do
 		local def = Items.goods("bm_cos_" .. e[1])
-		expect(def ~= nil and def.kind == "bmCos" and def.box == bid and def.random == true, "물건이 있다: " .. e[1])
-		total += 1
+		if b.boss then
+			expect(def ~= nil and def.kind == "bmCos" and def.box == bid and def.random == false, "보스 전리품의 쿠폰 — 뽑기 제한이 없다: " .. e[1])
+			expect(Cash.product(bid) == nil, "보스 전리품은 상점에서 팔지 않는다: " .. bid)
+			loot += 1
+		else
+			expect(def ~= nil and def.kind == "bmCos" and def.box == bid and def.random == true, "물건이 있다: " .. e[1])
+			total += 1
+		end
 	end
 end
 eq(total, 53, "상자 여섯의 쉰셋(2026-12-01 겨울 펫 상자의 아홉을 더했다 — 그 전 다섯 상자의 마흔넷: 2026-11-13 데미지 스킨 다섯 · 탈것 셋 + 여의주 이무기 · 꽃구름)")
+eq(loot, 4, "보스 전리품 넷(아기 모래고래 · 꼬마 꼭두각시 · 은모래 바다 말풍선 · 붉은 인장 이름표)")
 
 -- 펫 둘(하나 더 받은 것 1)
 c.pets.pet_fox = true

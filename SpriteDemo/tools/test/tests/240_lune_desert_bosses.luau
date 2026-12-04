@@ -1,0 +1,320 @@
+-- 「달의 계승자」 — 9지역 은모래 사막의 보스 둘 더(2026-12-04 S625 · 노말만): 늙은 모래고래 · 발굴단의 모래 거상
+--  사용자: "160레벨에도 컨텐츠좀 더 쌓자 스토리에 어울리는 보스 만들고 160대에 보스 2마리정도 만들고 노말만 만들고 악세서리같은거 주고 낮은확률로 이쁜 코디아이템같은거주고 귀여운 일반펫이나" → "진행해"
+--  보는 것: ① 자료(방 · 문 · 보스 퀘스트 · 노말만 · 입장 레벨 · 보상 = 장신구 · 펫 · 꾸밈의 쿠폰 · 동작 그림 · 기믹의 자세)
+--   ② 막히는 숨구멍(고래): 숨이 막힌다(패턴을 쓰지 않는다) · 바닥의 사람만 검은 모래에 아프다(발판 위는 괜찮다) · 게이지를 다 깎으면 휘청(받는 피해 1.3배) ·
+--      못 깎으면 검은 물보라(최대 체력의 80%) + 고래가 체력 3%를 되찾는다
+--   ③ 모래 수레꾼(거상): 양쪽 끝에서 꼭두각시 둘이 나와 거상에게 걸어간다 · 닿으면 몸을 고친다(체력 · 모래 갑옷 — 받는 피해 0.7배씩 · 둘까지) · 둘 다 쓰러뜨리면 금(받는 피해 1.2배)
+--   ④ 보상의 쿠폰은 확률로(pct x 드롭률 배율) — Weekly.goodsN
+local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
+local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
+local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
+local ITEMS = req("ReplicatedStorage/shared/lune/data/items.generated")
+local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
+local Room = req("ReplicatedStorage/shared/lune/sim/room")
+local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
+local Weekly = req("ReplicatedStorage/shared/lune/sim/weekly")
+local Items = req("ReplicatedStorage/shared/lune/sim/items")
+local Gacha = req("ReplicatedStorage/shared/lune/sim/gacha")
+local Whale = req("ReplicatedStorage/shared/lune/sim/whalegim")
+local Cart = req("ReplicatedStorage/shared/lune/sim/cartgim")
+local DT = 1 / 20
+
+local function findId(t, id: string, seen)
+	if typeof(t) ~= "table" or seen[t] then
+		return nil
+	end
+	seen[t] = true
+	if t.id == id then
+		return t
+	end
+	for _, v in t do
+		local hit = findId(v, id, seen)
+		if hit then
+			return hit
+		end
+	end
+	return nil
+end
+
+-- ---- ① 자료 ----
+local SPEC = {
+	{ id = "sandwhale", room = "r9wh", box = "wkbox_whale", quest = "wq14", door = "r9av", need = 162, lv = 164, after = "r9m3", giver = "wellkeeper", acc = "whale_ear", slot = "ear",
+		pet = "pet_whalecalf", look = "bub_sandsea", lookKind = "bubble", mod = "whale",
+		clips = { "idle", "slam", "spout", "dive", "bite", "breach", "roar", "death" } },
+	{ id = "sandcolossus", room = "r9cp", box = "wkbox_colossus", quest = "wq15", door = "r9c2", need = 166, lv = 168, after = "r9m7", giver = "digworker", acc = "sigil_neck", slot = "neck",
+		pet = "pet_puppet", look = "ntag_sigil", lookKind = "ntag", mod = "cart",
+		clips = { "idle", "run", "slam", "sweep", "cast", "dig", "dash", "roar", "death" } },
+}
+for _, s in SPEC do
+	local b = Weekly.boss(s.id)
+	expect(b ~= nil and b.room == s.room and b.boxRoom == s.box and b.quest == s.quest and b.door.scene == s.door, s.id .. ": 방 · 보상의 방 · 보스 퀘스트 · 문")
+	expect(b ~= nil and not b.dev, s.id .. ": 공개된 보스")
+	expect(b ~= nil and b.normal ~= nil and b.hard == nil, s.id .. ": 노말만(하드 없음 — 사용자 「노말만 만들고」)")
+	expect(b ~= nil and b.normal.need == s.need and b.normal.lv == s.lv, ("%s: 노말 입장 Lv.%d · 보스 Lv.%d"):format(s.id, s.need, s.lv))
+	local door
+	for _, p in SCENES.scenes[s.door].portals do
+		if p.weekly == s.id then
+			door = p
+		end
+	end
+	expect(door ~= nil and door.done == s.quest, s.id .. ": 보스의 문(" .. s.door .. ")")
+	local q = Quests.def(s.quest)
+	expect(q ~= nil and q.after == s.after and q.giver == s.giver and q.lv == s.need and q.playable == true, s.id .. ": 보스 퀘스트 — 그 메인 뒤 · 입장 레벨에(늦게 열리지 않는다)")
+	do
+		local book = { [s.after] = { done = true, c = {} } }
+		eq(Quests.state(book, s.need, s.quest), "open", s.id .. ": 그 메인을 끝낸 입장 레벨에 보스 퀘스트를 받는다")
+		local hero = { alive = true, level = s.need, quests = { [s.after] = { done = true, c = {} }, [s.quest] = { done = true, c = {} } }, rift = {} }
+		eq(Weekly.canEnter(hero, b, "normal", os.time()), nil, s.id .. ": 보스 퀘스트를 끝낸 입장 레벨은 노말에 들어간다")
+		expect(Weekly.canEnter(hero, b, "hard", os.time()) ~= nil, s.id .. ": 하드는 없다")
+	end
+	-- 보상: 장신구(10%) · 펫 · 꾸밈의 쿠폰(확률) — 쿠폰을 쓰면 계정에 들어간다(상자 결과물과 같은 길 — 갈래를 읽는 상자가 있다)
+	local p = b and b.pay and b.pay.normal
+	local acc = findId(ITEMS, s.acc, {})
+	expect(acc ~= nil and acc.slot == s.slot and acc.stage == 160 and p and p.drop and p.drop.u == s.acc and p.drop.pct == 10, s.id .. ": 장신구 " .. s.acc .. "(Lv.160) 10%")
+	local pets, looks = 0, 0
+	for _, g in (p and p.goods) or {} do
+		local def = Items.goods(g.id)
+		if g.pct then
+			expect(def ~= nil and def.kind == "bmCos" and Gacha.box(def.box) ~= nil, s.id .. ": 쿠폰 " .. g.id .. "은 쓰면 계정에 들어간다")
+			if def and def.cos == s.pet then
+				pets += 1
+				expect(Gacha.box(def.box).kind == "pet" and g.pct == 3, s.id .. ": 펫 쿠폰 3%")
+			elseif def and def.cos == s.look then
+				looks += 1
+				expect(Gacha.box(def.box).kind == s.lookKind and g.pct == 2, s.id .. ": 꾸밈 쿠폰 2%")
+			end
+		end
+	end
+	expect(pets == 1 and looks == 1, s.id .. ": 펫 하나 · 꾸밈 하나")
+	-- 늘 받는 것 줄에는 확률의 쿠폰을 적지 않는다(보스 창)
+	local line = Weekly.goodsText(p.goods)
+	expect(not string.find(line, "쿠폰", 1, true) and not string.find(line, Items.goods("bm_cos_" .. s.pet).name, 1, true), s.id .. ": 보스 창의 「늘 받는 것」 줄에 펫 · 꾸밈이 없다 — " .. line)
+	-- 그림
+	local def = COMBAT.mobs[s.id]
+	expect(def ~= nil and def.story.gimmick and def.story.gimmick.mod == s.mod, s.id .. ": 기믹 " .. s.mod)
+	local char = def and CHARS.chars[def.sprite]
+	for _, clip in s.clips do
+		expect(char and char.clips[clip] ~= nil, s.id .. ": 동작 그림 " .. clip)
+	end
+	expect(char and char.clips.idle and #char.clips.idle.frames >= 4, s.id .. ": 대기 = 통째로 그린 네 자세(조각내 옮기지 않는다)")
+	for _, pt in (def and def.story.patterns) or {} do
+		if pt.clip then
+			expect(char and char.clips[pt.clip] ~= nil, ("%s: 패턴 %s의 동작 %s"):format(s.id, pt.id, pt.clip))
+		end
+	end
+end
+local WA = COMBAT.mobs.sandwhale.story.anim
+expect(WA.poses and WA.poses.choke and WA.poses.stagger, "고래: 숨이 막힘 · 휘청의 자세")
+expect(COMBAT.mobs.sandwhale.speed == 0, "고래는 걷지 않는다(솟구쳐 덮치기로만 자리를 옮긴다)")
+
+-- ---- 방 ----
+local function open(roomId: string, kind: string, seed: number, spots)
+	local scene = SCENES.scenes[roomId]
+	local room = Room.new(roomId .. "#wn" .. seed, scene, Random.new(seed))
+	room.weeklyMode = "normal"
+	local heroes = {}
+	for i, at in spots do
+		local p = Hero.new(seed * 10 + i, "riven")
+		Hero.setLevel(p, 168)
+		p.x, p.y = at[1], at[2] or scene.spawn.y
+		heroes[p.id] = p
+	end
+	for _ = 1, 5 do
+		room:step(heroes, DT)
+	end
+	local boss
+	for _, m in room.bosses do
+		if m.kind == kind then
+			boss = m
+		end
+	end
+	if boss then
+		boss.state, boss.t = "idle", 0
+	end
+	return room, heroes, boss, scene
+end
+local function run(room, heroes, seconds: number, events, keep, boss)
+	for _ = 1, math.floor(seconds / DT + 0.5) do
+		for _, p in heroes do
+			if keep and keep[p.id] then
+				p.x, p.y = keep[p.id][1], keep[p.id][2]
+			end
+			p.hp = if p.alive then math.max(p.hp, p.maxHp * 0.95) else p.hp
+		end
+		if boss then
+			boss.rest = 99
+		end
+		for _, e in room:step(heroes, DT) do
+			if events then
+				table.insert(events, e)
+			end
+		end
+	end
+end
+local function find(ev, k: string)
+	for _, e in ev do
+		if e.type == "gim" and e.k == k then
+			return e
+		end
+	end
+	return nil
+end
+local function count(ev, k: string): number
+	local n = 0
+	for _, e in ev do
+		if e.type == "gim" and e.k == k then
+			n += 1
+		end
+	end
+	return n
+end
+local function hurtOf(ev, id): number
+	local n = 0
+	for _, e in ev do
+		if e.type == "hurt" and e.hero == id then
+			n += e.dmg
+		end
+	end
+	return n
+end
+
+-- ---- ② 막히는 숨구멍 ----
+do
+	local sc = SCENES.scenes.r9wh
+	local FLOOR = sc.spawn.y
+	-- 발판(모래 턱 — 12칸 8줄)의 윗면
+	local slabX, slabY = 12 * 16 + 8, 8 * 16
+	local room, heroes, m = open("r9wh", "sandwhale", 1, { { 600 }, { slabX, slabY } })
+	expect(m ~= nil and m.whale ~= nil, "고래가 선다(기믹의 셈이 붙었다)")
+	local floorH, slabH
+	for _, h in heroes do
+		if h.y == slabY then
+			slabH = h
+		else
+			floorH = h
+		end
+	end
+	local C = COMBAT.mobs.sandwhale.story.gimmick.choke
+	m.whale.chokeT = 0.05
+	local keep = { [floorH.id] = { 600, FLOOR }, [slabH.id] = { slabX, slabY } }
+	local ev = {}
+	run(room, heroes, 0.2, ev, keep, m)
+	local ch = find(ev, "choke")
+	expect(ch ~= nil and m.state == "choke" and m.whale.choke ~= nil, "숨이 막힌다(패턴을 쓰지 않는다)")
+	expect(ch ~= nil and ch.need == math.floor(m.maxHp * C.gauge + 0.5), "막힌 숨구멍의 게이지 = 최대 체력의 " .. C.gauge)
+	ev = {}
+	run(room, heroes, 2.0, ev, keep, m)
+	expect(hurtOf(ev, floorH.id) > 0, "바닥의 사람은 검은 모래에 아프다 — " .. hurtOf(ev, floorH.id))
+	eq(hurtOf(ev, slabH.id), 0, "발판(모래 턱) 위의 사람은 괜찮다")
+	expect(find(ev, "gauge") ~= nil, "남은 게이지를 화면에 알린다")
+	-- 게이지를 다 깎는다 → 휘청
+	room:damageMob(m, m.whale.choke.left + 10, slabH.x, slabH.id)
+	ev = {}
+	run(room, heroes, 0.2, ev, keep, m)
+	expect(find(ev, "clear") ~= nil and m.state == "stagger", "게이지를 다 깎으면 숨을 토하며 휘청")
+	local hp0 = m.hp
+	room:damageMob(m, 1000, slabH.x, slabH.id)
+	eq(hp0 - m.hp, math.floor(1000 * C.stagger.mul + 0.5), "휘청 동안 받는 피해 x" .. C.stagger.mul)
+	ev = {}
+	run(room, heroes, C.stagger.time + 0.3, ev, keep, m)
+	expect(find(ev, "back") ~= nil and m.state == "idle", "휘청이 끝나면 다시 싸운다")
+end
+do
+	-- 못 깎는다 → 검은 물보라 + 체력을 되찾는다
+	local room, heroes, m = open("r9wh", "sandwhale", 2, { { 600 } })
+	local C = COMBAT.mobs.sandwhale.story.gimmick.choke
+	local h
+	for _, x in heroes do
+		h = x
+	end
+	m.hp = math.floor(m.maxHp * 0.5)
+	m.whale.chokeT = 0.05
+	local ev = {}
+	run(room, heroes, 0.2, ev, nil, m)
+	expect(m.whale.choke ~= nil, "숨이 막힌다")
+	local before = m.hp
+	ev = {}
+	run(room, heroes, C.time + 0.3, ev, nil, m)
+	local burst = find(ev, "burst")
+	expect(burst ~= nil, "검은 물보라(실패)")
+	local big = 0
+	for _, e in ev do
+		if e.type == "hurt" and e.hero == h.id and e.dmg > big then
+			big = e.dmg
+		end
+	end
+	expect(math.abs(big - h.maxHp * C.fail) <= 2, ("최대 체력의 %d%%(트루) — %d / %d"):format(C.fail * 100, big, h.maxHp))
+	expect(m.hp - before >= math.floor(m.maxHp * C.regain + 0.5) - 1, "고래가 체력 " .. C.regain * 100 .. "%를 되찾는다")
+end
+
+-- ---- ③ 모래 수레꾼 ----
+do
+	local sc = SCENES.scenes.r9cp
+	local FLOOR = sc.spawn.y
+	local room, heroes, m = open("r9cp", "sandcolossus", 3, { { 448 } })
+	expect(m ~= nil and m.cart ~= nil and #m.cart.adds == 2, "거상이 선다 · 꼭두각시 자리 둘")
+	local C = COMBAT.mobs.sandcolossus.story.gimmick.carts
+	local h
+	for _, x in heroes do
+		h = x
+	end
+	m.cart.t = 0.05
+	local keep = { [h.id] = { m.x, FLOOR } }
+	local ev = {}
+	run(room, heroes, 0.2, ev, keep, m)
+	local cs = find(ev, "carts")
+	expect(cs ~= nil and #cs.adds == 2, "모래 수레꾼 둘이 나온다")
+	local a1, a2 = m.cart.adds[1], m.cart.adds[2]
+	expect(math.abs(a1.x - C.from[1]) < 20 and math.abs(a2.x - C.from[2]) < 20 and a1.state == "run", "양쪽 끝에서 걸어온다")
+	-- 닿을 때까지
+	local hp0 = math.floor(m.maxHp * 0.5)
+	m.hp = hp0
+	ev = {}
+	keep[h.id] = { m.x, FLOOR }
+	run(room, heroes, 20, ev, keep, m)
+	eq(count(ev, "fix"), 2, "둘 다 닿아 몸을 고쳤다")
+	expect(#m.cart.armor == 2, "모래 갑옷 두 겹")
+	expect(m.hp > hp0, "체력을 고쳤다")
+	eq(Cart.dmgIn(room, m, 1000), math.floor(1000 * C.armor.mul * C.armor.mul + 0.5), "모래 갑옷 두 겹 = 받는 피해 x" .. C.armor.mul .. " x" .. C.armor.mul)
+end
+do
+	-- 둘 다 쓰러뜨린다 → 금
+	local sc = SCENES.scenes.r9cp
+	local room, heroes, m = open("r9cp", "sandcolossus", 4, { { 448 } })
+	local C = COMBAT.mobs.sandcolossus.story.gimmick.carts
+	local h
+	for _, x in heroes do
+		h = x
+	end
+	m.cart.t = 0.05
+	local keep = { [h.id] = { m.x, sc.spawn.y } }
+	run(room, heroes, 0.2, nil, keep, m)
+	for _, add in m.cart.adds do
+		room:damageMob(add, add.maxHp + 5, add.x, h.id)
+	end
+	local ev = {}
+	run(room, heroes, 1.2, ev, keep, m)
+	expect(find(ev, "crack") ~= nil and m.cart.crack > 0, "모래 수레꾼을 모두 쓰러뜨리면 거상의 몸에 금이 간다")
+	eq(Cart.dmgIn(room, m, 1000), math.floor(1000 * C.crack.mul + 0.5), "금 = 받는 피해 x" .. C.crack.mul)
+	eq(count(ev, "fix"), 0, "쓰러진 꼭두각시는 몸을 고치지 않는다")
+end
+
+-- ---- ④ 쿠폰의 확률 ----
+do
+	local g = { id = "bm_cos_pet_whalecalf", n = 1, pile = 1, pct = 3 }
+	local rng, hit = Random.new(7), 0
+	for _ = 1, 20000 do
+		if Weekly.goodsN(g, rng, 1) > 0 then
+			hit += 1
+		end
+	end
+	expect(hit > 20000 * 0.025 and hit < 20000 * 0.035, "펫 쿠폰 3% — " .. hit .. " / 20000")
+	local hit2 = 0
+	for _ = 1, 20000 do
+		if Weekly.goodsN(g, rng, 2) > 0 then
+			hit2 += 1
+		end
+	end
+	expect(hit2 > 20000 * 0.055 and hit2 < 20000 * 0.065, "드롭률 2배면 6% — " .. hit2 .. " / 20000")
+	eq(Weekly.goodsN({ id = "potion4", n = 30 }, rng, 1), 30, "확률이 없는 것은 늘 그 수")
+end

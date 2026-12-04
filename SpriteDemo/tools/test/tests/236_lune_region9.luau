@@ -63,14 +63,16 @@ end
 
 -- ② 문: 9지역의 문은 9지역 안에서만 이어진다 · 다른 지역의 어느 문도 9지역으로 가지 않는다(가는 길은 비행선 하나)
 --  보스의 방 · 보상의 방(모래에 묻힌 검은 꼬리 — 2026-12-03 S605)도 9지역의 것이다(맵 열여덟에는 세지 않는다) · 보스의 문(weekly)은 장면이 아니라 보스로 간다
-for _, key in { "r9fd", "wkbox_tail", "r9_fame" } do -- (r9_fame = 모래샘 마을의 명예의 전당 — 2026-12-04 S617)
+--  2026-12-04 S625: 9지역의 보스 둘 더(노말만) — 늙은 모래고래(r9wh · wkbox_whale — 문은 바람 우물 r9av) · 발굴단의 모래 거상(r9cp · wkbox_colossus — 문은 큰 발굴터 r9c2)
+local R9BOSS = { blacktail = true, sandwhale = true, sandcolossus = true }
+for _, key in { "r9fd", "wkbox_tail", "r9_fame", "r9wh", "wkbox_whale", "r9cp", "wkbox_colossus" } do -- (r9_fame = 모래샘 마을의 명예의 전당 — 2026-12-04 S617)
 	expect(SCENES.scenes[key] ~= nil, "보스의 방 " .. key)
 	isR9[key] = true
 end
 for key, scene in SCENES.scenes do
 	for _, p in scene.portals or {} do
 		if p.weekly then
-			expect(not isR9[key] or p.weekly == "blacktail", ("9지역의 보스 문은 검은 꼬리의 것(%s)"):format(key))
+			expect(not isR9[key] or R9BOSS[p.weekly] == true, ("9지역의 보스 문은 9지역 보스의 것(%s → %s)"):format(key, tostring(p.weekly)))
 		elseif isR9[key] then
 			expect(isR9[p.to] == true, ("%s의 문 「%s」은 9지역 안으로"):format(key, tostring(p.label)))
 		else

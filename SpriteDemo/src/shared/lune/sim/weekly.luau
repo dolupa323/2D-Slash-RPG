@@ -174,7 +174,7 @@ function Weekly.goodsText(list): string
 		if def and typeof(g.roll) == "table" and #g.roll > 0 then
 			-- 수를 굴리는 것(윤슬 조각 — 2026-11-07): 「윤슬 조각 1~5개」
 			table.insert(parts, Format.fill(W.words.payGoods, { item = def.name, n = ("%d~%d"):format(g.roll[1][1], g.roll[#g.roll][1]) }))
-		elseif def and (g.n or 0) > 0 then
+		elseif def and (g.n or 0) > 0 and typeof(g.pct) ~= "number" then -- (확률로만 나오는 것 — 보스 전리품의 쿠폰 · 2026-12-04 S625 — 은 「늘 받는 것」 줄에 적지 않는다)
 			table.insert(parts, Format.fill(W.words.payGoods, { item = def.name, n = Format.comma(g.n) }))
 		end
 	end
@@ -594,6 +594,16 @@ end
 
 -- 상자에 든 소비 아이템의 목록(design/weekboss.js의 pay.goods + 기간 이벤트의 것 — openBox · boxShare가 같이 쓴다)
 --  기간 이벤트의 사탕(2026-10-29 할로윈 — 사용자 "보스 잡아도 사탕좀 많이주고": sim/event.luau의 bossGoods — 켜져 있을 때만 · 보상이 있는 보스만)
+-- 상자에서 나올 수(2026-12-04 S625): pct가 있으면 먼저 그 확률(% x 파티에서 가장 높은 드롭률)로 굴려 안 나오면 0 — 보스 전리품의 쿠폰(design/weekboss.js pay.<난이도>.goods · bm.js BOSS_LOOT) ·
+--  roll이 있으면 수를 굴린다(윤슬 조각 — 2026-11-07) · 아니면 n
+local function goodsN(g, rng, mul: number?): number
+	if typeof(g.pct) == "number" and rng:NextNumber(0, 100) >= g.pct * (mul or 1) then
+		return 0
+	end
+	return if typeof(g.roll) == "table" and #g.roll > 0 then Weekly.rollCount(g.roll, rng) else (g.n or 0)
+end
+Weekly.goodsN = goodsN
+
 local function boxGoods(p, mode: string)
 	local list = table.clone((p and p.goods) or {})
 	if p then
@@ -664,7 +674,7 @@ function Weekly.openBox(room, rng)
 	for _, g in boxGoods(p, bx.mode) do
 		local def = Items.goods(g.id)
 		if def then
-			local left = if typeof(g.roll) == "table" and #g.roll > 0 then Weekly.rollCount(g.roll, rng) else g.n -- (윤슬 조각 — 상자를 열 때 한 번 굴린다 · 2026-11-07)
+			local left = goodsN(g, rng, bx.mul) -- (윤슬 조각 — 상자를 열 때 한 번 굴린다 · 2026-11-07 · 보스 전리품의 쿠폰 — 확률로 · 2026-12-04 S625)
 			while left > 0 do
 				local k = math.min(left, math.max(1, g.pile or 1))
 				drop({ kind = "goods", goods = g.id, amount = k, name = def.name, icon = def.icon })
@@ -751,7 +761,7 @@ function Weekly.boxShare(room, rng)
 		out.dust, out.money = p.dust or 0, p.money or 0
 		for _, g in boxGoods(p, bx.mode) do
 			if Items.goods(g.id) then
-				local n = if typeof(g.roll) == "table" and #g.roll > 0 then Weekly.rollCount(g.roll, rng) else (g.n or 0)
+				local n = goodsN(g, rng, bx.mul)
 				if n > 0 then
 					addGoods(g.id, n)
 				end
