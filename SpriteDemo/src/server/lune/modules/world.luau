@@ -1364,6 +1364,15 @@ local function onCharsInner(player, action: string, a: any, b: any, burn: any) -
 		c.name = b
 		saveAccount(s)
 		return { ok = true, select = Account.view(acct) }
+	elseif action == "move" then
+		-- 자리 옮기기(2026-12-04 사용자 "캐릭터 선택창에서 캐릭터 배치 위치 바꿀수 있게 해주고"): 고른 캐릭터를 왼쪽(-1) · 오른쪽(+1)의 캐릭터와 바꾼다.
+		--  연달아 옮기는 동안은 저장하지 않고 마지막에서 SAVE_SOON초 뒤 한 번(saveSoon · 고르는 화면에서도 — World.saveDue의 orderSoon)
+		if not Account.move(acct, a, b) then
+			return { ok = false, why = "더 옮길 수 없습니다" }
+		end
+		s.orderSoon = true
+		saveSoon(s)
+		return { ok = true, select = Account.view(acct) }
 	elseif action == "delete" then
 		local c = Account.find(acct, a)
 		if not c then
@@ -8931,7 +8940,8 @@ function World.saveDue()
 	for _, s in sessions do
 		if s.soon and now >= s.soon then
 			s.soon = nil
-			if s.hero and s.loaded and not s.guest and s.dirty then
+			if (s.hero or s.orderSoon) and s.loaded and not s.guest and s.dirty then -- (orderSoon = 고르는 화면에서 캐릭터의 자리를 옮겼다 — 2026-12-04: 캐릭터가 없어도 저장한다)
+				s.orderSoon = nil
 				task.spawn(saveAccount, s)
 			end
 		end

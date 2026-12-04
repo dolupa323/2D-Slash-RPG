@@ -526,6 +526,24 @@ function Account.add(acct, name: string, class: string, hero, now: number?)
 	return c
 end
 
+-- 캐릭터의 자리를 옮긴다(캐릭터 고르기 — 2026-12-04 사용자 "캐릭터 선택창에서 캐릭터 배치 위치 바꿀수 있게 해주고"):
+--  그 캐릭터를 바로 왼쪽(-1) · 오른쪽(+1)의 캐릭터와 바꾼다(고르는 화면은 이 차례대로 놓는다 · 쪽을 넘어가도 같다). 돌려주는 것: 옮겼는가
+function Account.move(acct, id: any, delta: any): boolean
+	if delta ~= 1 and delta ~= -1 then
+		return false
+	end
+	local c, i = Account.find(acct, id)
+	if not c then
+		return false
+	end
+	local j = i + delta
+	if j < 1 or j > #acct.chars then
+		return false
+	end
+	acct.chars[i], acct.chars[j] = acct.chars[j], acct.chars[i]
+	return true
+end
+
 -- 캐릭터를 지운다. 지운 캐릭터를 돌려준다
 function Account.remove(acct, id: any)
 	local c, i = Account.find(acct, id)

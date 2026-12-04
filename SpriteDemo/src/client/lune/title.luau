@@ -402,7 +402,7 @@ function Title.run(select, io)
 
 		local bottom = Stage.place(b, "Bottom", "bc", Stage.REF_W / 2 - 220, Stage.REF_H - 76, 440, 76)
 		local status = Ui.text(bottom, note or "", 0, 0, 440, { align = "center", outline = true, color = PINK })
-		local enterButton, createButton, removeButton
+		local enterButton, createButton, removeButton, moveLeft, moveRight
 		local function refresh()
 			local c = chars[picked]
 			for i, s in slots do
@@ -414,6 +414,9 @@ function Title.run(select, io)
 			enterButton:setText(if c.name == "" then TXT.giveName else TXT.enter)
 			enterButton:setEnabled(picked >= first and picked <= last) -- (고른 캐릭터가 이 쪽에 없으면 — 빈 칸의 쪽 — 들어가기를 끈다 · 2026-11-27)
 			createButton:setEnabled(#chars < max)
+			local here = picked >= first and picked <= last
+			moveLeft:setEnabled(here and picked > 1)
+			moveRight:setEnabled(here and picked < #chars)
 		end
 		local function place()
 			for i, s in slots do
@@ -591,6 +594,35 @@ function Title.run(select, io)
 		createButton.frame.Name = "Create"
 		removeButton = Ui.button(bottom, TXT.remove, 308, 16, 132, openRemove)
 		removeButton.frame.Name = "Remove"
+		-- 자리 옮기기(2026-12-04 사용자 "캐릭터 선택창에서 캐릭터 배치 위치 바꿀수 있게 해주고"): 고른 캐릭터를 왼쪽 · 오른쪽 캐릭터와 바꾼다
+		--  (서버 Chars "move" — 계정의 캐릭터 차례가 바뀐다 · 고른 것은 그 캐릭터를 따라가고, 쪽 끝을 넘으면 그 쪽이 열린다)
+		local function move(delta: number)
+			local c = chars[picked]
+			if busy or not c or picked < first or picked > last then
+				return
+			end
+			local to = picked + delta
+			if to < 1 or to > #chars then
+				return
+			end
+			local res = ask("move", c.id, delta)
+			if res and res.ok and res.select then
+				view = res.select
+				picked = to
+				showSelect(nil)
+			elseif status.label.Frame.Parent then
+				status:color(PINK)
+				status:set(if res then res.why or TXT.failed else TXT.failed)
+			end
+		end
+		moveLeft = Ui.button(bottom, TXT.moveLeft, 96, 48, 120, function()
+			move(-1)
+		end, { h = 22 })
+		moveLeft.frame.Name = "MoveLeft"
+		moveRight = Ui.button(bottom, TXT.moveRight, 224, 48, 120, function()
+			move(1)
+		end, { h = 22 })
+		moveRight.frame.Name = "MoveRight"
 		-- 쪽 넘기기(쪽이 둘 넘을 때만 — 2026-11-27): 「<  2/4  >」 — 넘긴 쪽에 캐릭터가 있으면 그 쪽의 첫 캐릭터를 고른다
 		if pages > 1 then
 			local bar = Stage.place(b, "Pages", "bc", Stage.REF_W / 2 - 70, Stage.REF_H - 104, 140, 22)
