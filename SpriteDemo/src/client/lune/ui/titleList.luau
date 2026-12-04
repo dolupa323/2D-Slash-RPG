@@ -104,6 +104,8 @@ function TitleList.new(parent: Instance, x: number, y: number, w: number, h: num
 		empty:set(if n == 0 then emptyText else "")
 		local inner = math.max(h, n * (K.ROW + K.GAP))
 		frame.CanvasSize = UDim2.fromOffset(0, inner)
+		-- (2026-12-05 사용자 "가방 칭호탭 스크롤이 안되는데?": 틀은 속 = 칸의 높이로 지어 ScrollingEnabled가 꺼진 채였고 여기서 켜지 않았다 — 속이 길면 켠다)
+		frame.ScrollingEnabled = inner > h
 		frame.ScrollBarThickness = if inner > h then BAR else 0
 		list.count = n
 	end

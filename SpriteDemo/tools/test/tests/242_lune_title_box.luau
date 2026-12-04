@@ -391,6 +391,7 @@ MOCK("Client/lune/ui/itemDetail", { show = function(_, spec) shown.spec = spec e
 MOCK("Client/lune/ui/windows", { refresh = function() end })
 local BagWindow = req("Client/lune/ui/bagWindow")
 local ShopWindow = req("Client/lune/ui/shopWindow")
+local TitleListMod = req("Client/lune/ui/titleList")
 local bag = { size = 24, gear = {}, use = {}, etc = {}, equip = {}, store = { gear = {}, use = {}, etc = {} }, storeSize = 24, growCost = false, dust = 0, essence = 0 }
 local my = { level = 100, money = 100, class = "riven", titles = { "max1", "pumpkin" }, title = "pumpkin", titleBox = { "snowstep" }, titleOther = {} }
 local sends = {}
@@ -428,6 +429,22 @@ eq(TL.rows[1].label.text, Titles.def("max1").name, "첫 줄 = 「최초의 계�
 eq(TL.rows[2].label.text, Titles.def("pumpkin").name, "둘째 줄 = 「호박 수확자」")
 expect(TL.rows[2].edge.Visible == true and TL.rows[1].edge.Visible == false, "단 칭호에 민트 줄")
 expect(hasText("2 / " .. Titles.MAX), "위 오른쪽에 가진 수 / 가질 수 있는 수")
+expect(TL.frame.ScrollingEnabled == false, "줄이 칸 안에 들면 스크롤이 없다")
+-- 줄이 칸을 넘으면 밀어 본다(2026-12-05 사용자 "가방 칭호탭 스크롤이 안되는데?" — 그 전: 틀을 지을 때 꺼진 스크롤을 켜지 않았다)
+do
+	local many = {}
+	for i = 1, 12 do
+		table.insert(many, Titles.LIST[i].id)
+	end
+	local keep = my.titles
+	my.titles = many
+	bview.refresh()
+	expect(TL.count == 12 and TL.frame.ScrollingEnabled == true and TL.frame.ScrollBarThickness > 0, "칭호가 칸보다 많으면 스크롤이 켜지고 막대가 보인다")
+	expect(TL.frame.CanvasSize.Y.Offset == 12 * (TitleListMod.ROW + TitleListMod.GAP), "스크롤의 속 = 줄 열둘")
+	my.titles = keep
+	bview.refresh()
+	expect(TL.frame.ScrollingEnabled == false, "다시 줄면 스크롤이 꺼진다")
+end
 -- 누르면 상세 판
 TL.rows[2].hit.Activated.fn()
 bview.refresh()
