@@ -141,7 +141,7 @@ return {
 					lv = 100,
 					skills = {
 						{ id = "rv_phantom", name = "무영 섬", ["type"] = "mob", max = 30, text = "앞으로 번개처럼 내달려 240도트 안의 적을 지나가며 벤다 — 지나간 길에 남은 칼자국이 한꺼번에 터진다. 쓰고 바로 움직일 수 있다.", replaces = "rv_lance" },
-						{ id = "rv_kill", name = "암살 연계", ["type"] = "boss", max = 30, text = "누르면 적의 등 뒤로 순간이동해 여섯 번 찌르고, 한 번 더 누르면 머리 위에서 내리꽂는 마무리. 표식이 가득한 적에게는 마무리가 훨씬 세다.", replaces = "rv_flurry" },
+						{ id = "rv_kill", name = "암살 연계", ["type"] = "boss", max = 30, text = "누르면 앞의 적을 여섯 번 찌르고(닿지 않는 거리면 그 적의 등 뒤로 순간이동해서), 한 번 더 누르면 머리 위에서 내리꽂는 마무리. 표식이 가득한 적에게는 마무리가 훨씬 세다.", replaces = "rv_flurry" },
 						{ id = "rv_star4", name = "잔영 폭발", ["type"] = "passive", max = 10, text = "잔영이 나올 확률 70%. 표식이 있는 적을 벨 때 터지며 데미지 +.", needs = "rv_star3" },
 						{ id = "rv_eclipse", name = "월식", ["type"] = "burst", max = 10, text = "20초 동안 화면이 어두워지고 모든 베기가 표식 2(5까지 겹친다), 최종 데미지 +, 섬영을 다시 쓰기 없이 이어 쓴다. 다시 쓰기 120초.", dur = 20, cd = 120 },
 						{ id = "rv_cleave", name = "천지 가르기", ["type"] = "attack", max = 10, text = "그림자처럼 좌우로 내달리며 화면을 베어 낸다. 맵의 모든 적이 그 순간 한꺼번에 맞고 표식이 남는다. 다시 쓰기 12초.", cd = 12 },

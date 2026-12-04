@@ -425,11 +425,18 @@ local function phantom(g)
 		end)
 	end
 end
--- 암살 연계(4차 보스기 — 2026-10-30 리마스터): 누르면 앞 80 안의 가장 가까운 적의 등 뒤로 순간이동해 돌아서서 여섯 번 찌른다 → 한 번 더 누르면 머리 위에서 떨어지는 잔영과 함께 세로로 내리꽂는다
+-- 암살 연계(4차 보스기 — 2026-10-30 리마스터): 누르면 앞 80 안의 가장 가까운 적을 여섯 번 찌른다 → 한 번 더 누르면 머리 위에서 떨어지는 잔영과 함께 세로로 내리꽂는다.
+--  그 적이 찌르는 거리(앞 KILL_REACH + 그 적의 몸 반폭) 밖일 때만 등 뒤로 순간이동해 돌아선다 — 닿는 거리면 그 자리에서 찌른다
+--  (2026-12-04 사용자 "리븐 4차 보스주력기 계속이동되서 보스전이너무힘들어": 그 전에는 누를 때마다 등 뒤로 옮겨 가 보스의 양옆을 오갔다.
+--   보스는 몸이 넓어(64도트 넘게) 곁에 서 있으면 늘 닿는 거리 → 이제 보스전에서는 옮기지 않는다 · 멀리 있는 졸개에게는 전처럼 등 뒤로 한 번)
+local KILL_REACH = 44 -- 찌르기의 앞 길이(아래 rv_kill 구간 1의 g.hit(0, 44, …)와 같다)
 local function killStart(g)
 	local m = g.nearest(80, { front = true })
+	if not m or abs((m.aimX or m.x) - g.x) <= KILL_REACH + g.bodyHalf(m) then
+		return
+	end
 	local side = g.dir
-	if m and blink(g, m.x + side * (if m.boss then 30 else 16)) then
+	if blink(g, m.x + side * (if m.boss then 30 else 16)) then
 		g.face(-side)
 	end
 end

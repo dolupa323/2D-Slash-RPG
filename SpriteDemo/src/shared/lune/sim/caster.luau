@@ -546,6 +546,11 @@ local function makeG(self, a)
 		end
 		return best
 	end
+	-- 그 몬스터의 맞는 몸의 반폭(sim/room.luau bodyOf와 같은 셈 — 몸이 없으면 병사 6): 「이미 닿는 거리인가」를 묶음이 본다(리븐 암살 연계 — 2026-12-04)
+	function g.bodyHalf(m): number
+		local b = m.def and m.def.body
+		return if b then b[1] / 2 else 6
+	end
 	function g.boss()
 		local best = nil
 		for _, m in room.mobs do

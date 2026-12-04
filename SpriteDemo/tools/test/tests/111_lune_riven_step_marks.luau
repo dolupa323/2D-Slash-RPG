@@ -155,6 +155,27 @@ do
 			expect(foe.hp < 1e12, "무영 섬: 앞의 적이 맞았다")
 		end
 	end
+	-- 암살 연계: 이미 찌르는 거리(앞 44 + 그 적의 몸 반폭) 안이면 순간이동하지 않고 그 자리에서 찌른다(2026-12-04 사용자 "리븐 4차 보스주력기 계속이동되서 보스전이너무힘들어" —
+	--  그 전에는 누를 때마다 등 뒤로 옮겨 가 보스의 양옆을 오갔다). 위의 60도트는 닿지 않는 거리라 전처럼 등 뒤로(한 번)
+	do
+		local room, h, foe = setup(false)
+		h.skills.rv_kill = 20
+		Hero.recalc(h)
+		local hw = foe.def.body and foe.def.body[1] / 2 or 6
+		expect(60 > 44 + hw, ("위의 60도트는 닿지 않는 거리다(닿는 거리 %.0f)"):format(44 + hw))
+		foe.x = X + 30
+		local c = room.caster
+		c:actor(h).out = { hits = {}, kills = {} }
+		for n = 1, 3 do
+			expect(c:begin(h, "rv_kill", 1, nil), "암살 연계 " .. n .. "번째")
+			for _ = 1, 40 do
+				room.time += SUB
+				c:sub(SUB)
+			end
+			expect(h.x == X and h.dir == 1, ("암살 연계 %d번째: 닿는 거리라 그 자리에서 앞을 본 채(나 %.0f · 적 %.0f)"):format(n, h.x, foe.x))
+		end
+		expect(foe.hp < 1e12, "암살 연계: 그 자리에서 찌른 것이 맞았다")
+	end
 end
 
 -- ⑤-2 무영 섬의 거리는 늘 같다(2026-10-31 사용자: "리븐 왜 이동거리가 매번 판정이달라 ? 몬스터가 바로앞에있으면 돌진을 안한다던지 점프하고 쓰면 훨씬 멀리간다던지"):

@@ -8759,5 +8759,6 @@ return {
 		["서리 낙인 — 회복을 받지 못한다"] = "Frost Brand - you cannot be healed",
 		["서리 낙인 {t}초 — 회복 불가 · 맞으면 +4초"] = "Frost Brand {1}s - no healing · a hit adds +4s",
 		["서리 낙인 {t}초 — 회복 불가 · 맞으면 +#초"] = "Frost Brand {1}s - no healing · a hit adds +#s",
+		["누르면 앞의 적을 여섯 번 찌르고(닿지 않는 거리면 그 적의 등 뒤로 순간이동해서), 한 번 더 누르면 머리 위에서 내리꽂는 마무리. 표식이 가득한 적에게는 마무리가 훨씬 세다."] = "Press: stab the enemy ahead six times (teleporting behind it if it is out of reach). Press again: a finisher plunging down from above. Far stronger on an enemy with full Marks.",
 	},
 }
