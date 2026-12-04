@@ -607,7 +607,7 @@ return {
 				anim = {
 					fps = 20,
 					thrust = { hit = 7, to = 19 },
-					cleave = { hit = 11, to = 23 },
+					cleave = { hit = 11, to = 23, swing = 2 },
 					sweep = { hit = 7, to = 18 },
 					horn = { hit = 6, to = 21 },
 					pages = { hit = 12, to = 22 },
@@ -827,9 +827,9 @@ return {
 					upcut = { hit = 7, to = 20 },
 					fall = { hold = 0.8, fade = 0.6 },
 					loops = {
-						roll = { 8, 11 },
+						roll = { 8, 12 },
 						stagger = { 6, 21 },
-						refill = { 1, 16 },
+						refill = { 4, 16 },
 					},
 				},
 				fall = 2.35,
