@@ -711,12 +711,22 @@ Hud.buffList = {}
 Hud.tipAt = nil :: number? -- 설명이 떠 있는 칸의 차례
 local tipFrame: Frame? = nil
 local tipTouch = false -- 손가락으로 연 설명(마우스의 자리로 닫지 않는다)
+-- 폰의 「해제하기」 단추(2026-12-05 — 손가락으로 연 설명의 바로 아래 오른쪽 · 그 칸에 off가 있을 때만): 설명 판은 1초마다 다시 지어지지만(남은 시간)
+--  단추는 다시 짓지 않고 자리만 옮긴다 — 누르는 사이에 다시 지으면 누른 것이 사라진다(2026-11-24 「나」가 올 때마다 다시 짓던 창의 교훈)
+local tipBtn = nil :: { holder: Frame, i: number }?
+local function dropTipBtn()
+	if tipBtn then
+		tipBtn.holder:Destroy()
+		tipBtn = nil
+	end
+end
 
 function Hud.hideBuffTip()
 	if tipFrame then
 		tipFrame:Destroy()
 		tipFrame = nil
 	end
+	dropTipBtn()
 	Hud.tipAt = nil
 end
 
@@ -789,7 +799,7 @@ function Hud.showBuffTip(i: number)
 		return
 	end
 	Hud.tipAt = i
-	local frame = Hud.tipPanel(Hud.buffRoot, b.tip, "BuffTip")
+	local frame, tipH = Hud.tipPanel(Hud.buffRoot, b.tip, "BuffTip")
 	-- 그 그림의 오른쪽 끝에 맞춘다 — 화면 왼쪽 밖으로 나가면 민다
 	local left = UI.hud.buffs.w - i * BUFF_PITCH + 6 + PIC - TIP.w
 	local rootX = (Hud.buffRoot.AbsolutePosition.X - Stage.ui.AbsolutePosition.X) / Stage.uiScale -- (기준 격자 안의 자리 — 넓은 화면의 검은 띠를 빼고)
@@ -798,6 +808,34 @@ function Hud.showBuffTip(i: number)
 	end
 	frame.Position = UDim2.fromOffset(left, TIP_DOWN)
 	tipFrame = frame
+	-- 폰: 손가락으로 연 설명이고 풀 수 있는 칸이면 판 바로 아래 오른쪽에 「해제하기」(같은 칸이면 단추는 그대로 · 자리만)
+	local BT = UI.buffTip
+	if tipTouch and b.off and BT and BT.offBtn then
+		local bw = BT.offBtnW or 64
+		local ax, ay = 0, 0
+		local okAt, d = pcall(function()
+			return Hud.buffRoot.AbsolutePosition - Stage.ui.AbsolutePosition
+		end)
+		if okAt and typeof(d) == "Vector2" then
+			ax, ay = math.floor(d.X / Stage.uiScale + 0.5), math.floor(d.Y / Stage.uiScale + 0.5)
+		end
+		local pos = UDim2.fromOffset(ax + left + TIP.w - bw, ay + TIP_DOWN + tipH + 2)
+		if tipBtn and tipBtn.i == i then
+			tipBtn.holder.Position = pos
+		else
+			dropTipBtn()
+			local holder = Ui.group(Hud.tipLayer(), 0, 0, bw, M.button, "BuffOffBtn")
+			holder.Position = pos
+			holder.ZIndex = 21
+			local btn = Ui.button(holder, BT.offBtn, 0, 0, bw, function()
+				Hud.buffOff(i)
+			end)
+			btn.frame.Name = "Do_buffOff"
+			tipBtn = { holder = holder, i = i }
+		end
+	else
+		dropTipBtn()
+	end
 end
 
 -- 마우스가 아직 그 칸 위에 있나(칸을 다시 지은 뒤 — 새 칸에는 MouseEnter가 오지 않을 수 있다)

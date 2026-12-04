@@ -31,6 +31,7 @@ local function alive(name: string): number
 	end
 	return n
 end
+local madeButtons = {} -- Ui.button으로 지은 단추(폰의 「해제하기」 — 2026-12-05)
 local COLOR = setmetatable({}, { __index = function(_, k) return k end }) -- 색은 이름 그대로(붉은 0을 「red」로 본다)
 local M = { small = 10, body = 12, pic = 18, button = 24, key = 12 }
 local function textItem(parent, text, x, y, w, opts)
@@ -66,6 +67,7 @@ MOCK("Client/lune/ui/ui", {
 	slot = function(parent) local s = { frame = frame("Slot", parent), on = false } function s.setOn(_, on) s.on = on end return s end,
 	bar = function(parent) local b = { frame = frame("Bar", parent), fill = frame("Fill", parent), ratio = 0 } function b.set(_, r) b.ratio = r end return b end,
 	keycap = function(parent, text) local k = { value = text or "", frame = frame("Key", parent) } function k.set(_, v) k.value = v end function k.color() end return k end,
+	button = function(parent, label, x, y, w, fn) local b = { frame = frame("Button", parent), label = label, click = fn } function b.setEnabled() end function b.setText() end table.insert(madeButtons, b) return b end,
 	hit = function(f) return { Activated = { Connect = function(_, fn) f.click = fn end }, MouseEnter = { Connect = function(_, fn) f.enter = fn end }, MouseLeave = { Connect = function(_, fn) f.leave = fn end } } end,
 })
 local lastInput: any = Enum.UserInputType.MouseMovement
@@ -141,6 +143,29 @@ do
 	expect(Hud.tipAt == nil, "풀 때 설명은 닫는다")
 	eq(Hud.buffOff(2), false, "off가 없는 칸(약해짐)은 풀리지 않는다")
 	eq(#offed, 1, "약해짐은 그대로")
+	-- 폰(2026-12-05 — 오른쪽 클릭이 없다): 톡 해서 연 설명의 바로 아래에 「해제하기」 · 1초마다 칸을 다시 지어도 단추는 그대로(누르는 사이에 사라지지 않게)
+	local UIDATA = req("ReplicatedStorage/shared/lune/data/ui.generated")
+	local list = function(t) return { { pic = "skill_ax_breath", text = t, tip = tipOf("전투 호흡"), off = function() table.insert(offed, "ax_breath") end }, { pic = "buff_death", text = "9분", tip = { kind = "none", title = "약해짐", tag = "", lines = { "쓰러진 벌칙" } } } } end
+	lastInput = Enum.UserInputType.Touch
+	Hud.setBuffs(list("9"))
+	button("Over", 1).Activated:Fire({ UserInputType = Enum.UserInputType.Touch })
+	expect(Hud.tipAt == 1 and alive("BuffOffBtn") == 1, "톡 하면 설명과 함께 「해제하기」 단추")
+	local btn = madeButtons[#madeButtons]
+	eq(btn and btn.label, UIDATA.buffTip.offBtn, "단추의 글 = 「해제하기」")
+	local made = #madeButtons
+	Hud.setBuffs(list("8"))
+	expect(Hud.tipAt == 1 and alive("BuffOffBtn") == 1 and #madeButtons == made, "1초 뒤 칸을 다시 지어도 단추는 새로 짓지 않는다(하나)")
+	btn.click()
+	eq(#offed, 2, "「해제하기」를 누르면 푼다")
+	expect(Hud.tipAt == nil and alive("BuffOffBtn") == 0, "풀면 설명과 단추가 닫힌다")
+	button("Over", 2).Activated:Fire({ UserInputType = Enum.UserInputType.Touch })
+	expect(Hud.tipAt == 2 and alive("BuffOffBtn") == 0, "풀 수 없는 칸(약해짐)에는 단추가 없다")
+	button("Over", 2).Activated:Fire({ UserInputType = Enum.UserInputType.Touch })
+	lastInput = Enum.UserInputType.MouseMovement
+	Hud.setBuffs(list("7"))
+	button("Over", 1).MouseEnter:Fire()
+	expect(Hud.tipAt == 1 and alive("BuffOffBtn") == 0, "마우스로 연 설명에는 단추가 없다(오른쪽 클릭)")
+	button("Over", 1).MouseLeave:Fire()
 end
 
 -- ---- 퀵슬롯: 칸 · 칸의 설명 · 다시 쓰기 ----
