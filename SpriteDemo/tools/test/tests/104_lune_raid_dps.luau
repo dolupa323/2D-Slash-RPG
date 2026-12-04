@@ -64,6 +64,7 @@ local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
 local Items = req("ReplicatedStorage/shared/lune/sim/items")
 local Kit = req("ReplicatedStorage/shared/lune/sim/kit")
 local Buffs = req("ReplicatedStorage/shared/lune/sim/buffs")
+local Passives = req("ReplicatedStorage/shared/lune/sim/passives")
 local Caster = req("ReplicatedStorage/shared/lune/sim/caster")
 local Weekly = req("ReplicatedStorage/shared/lune/sim/weekly")
 local Room = req("ReplicatedStorage/shared/lune/sim/room")
@@ -726,7 +727,15 @@ function Hand:step(m, room, now: number)
 				over = sk.t >= want - 1e-6
 			elseif seg.charge then
 				local per, levels = Caster.chargeOf(h, seg) -- (서버와 같은 셈 — 전투 호흡이면 한 단계가 빨리 모인다 · 2026-11-03)
-				over = sk.t >= Caster.segTime(h.class, seg) + per * levels + 0.02
+				-- 화면(client boot.luau stepKit)과 같이 뗀다(2026-12-04 — 전에는 늘 0단계부터 끝까지 기다려 액시온을 낮게 쟀다):
+				--  만월(Buffs.full)이면 모으지 않고 이 구간의 동작이 끝나자마자 · 넘치는 힘(서버 sim/caster.luau의 surge)이면 2단계부터 모은다. LUNE_RAID_FULLWAIT=1 = 옛 손
+				local from = 0
+				local surge = Passives.get(h, "surge")
+				if surge and levels > 0 and not Buffs.full(h) and (h.pass and h.pass.surge or -1e9) > room.time then
+					from = math.min(surge.surgeFrom, levels)
+				end
+				local wait = if RAID_FULLWAIT then per * levels elseif Buffs.full(h) then 0 else per * math.max(0, levels - from)
+				over = sk.t >= Caster.segTime(h.class, seg) + wait + 0.02
 			elseif seg.till then
 				over = true
 			else

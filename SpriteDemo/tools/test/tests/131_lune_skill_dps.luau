@@ -51,6 +51,7 @@ local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
 local Items = req("ReplicatedStorage/shared/lune/sim/items")
 local Kit = req("ReplicatedStorage/shared/lune/sim/kit")
 local Buffs = req("ReplicatedStorage/shared/lune/sim/buffs")
+local Passives = req("ReplicatedStorage/shared/lune/sim/passives")
 local Caster = req("ReplicatedStorage/shared/lune/sim/caster")
 local Weekly = req("ReplicatedStorage/shared/lune/sim/weekly")
 World.start()
@@ -213,7 +214,14 @@ function Hand:step(m, room, now: number)
 				over = sk.t >= want - 1e-6
 			elseif seg.charge then
 				local per, levels = Caster.chargeOf(h, seg)
-				over = sk.t >= Caster.segTime(h.class, seg) + per * levels + 0.02
+				-- 화면(client boot.luau stepKit)과 같이 뗀다(2026-12-04 — 시험 104와 같다): 만월이면 바로 · 넘치는 힘이면 2단계부터. LUNE_RAID_FULLWAIT=1 = 옛 손
+				local from = 0
+				local surge = Passives.get(h, "surge")
+				if surge and levels > 0 and not Buffs.full(h) and (h.pass and h.pass.surge or -1e9) > room.time then
+					from = math.min(surge.surgeFrom, levels)
+				end
+				local wait = if RAID_FULLWAIT then per * levels elseif Buffs.full(h) then 0 else per * math.max(0, levels - from)
+				over = sk.t >= Caster.segTime(h.class, seg) + wait + 0.02
 			elseif seg.till then
 				over = true
 			else

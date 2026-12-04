@@ -82,6 +82,7 @@ def bundle():
     # LUNE_RAID_MOONQ=mn_burst: mooni's default hand fills the moon with this quick skill and spends the full moon on the boss skill only (ordering test, 2026-12-01)
     parts.append('RAID_MOONQ = %s' % (('"%s"' % os.environ['LUNE_RAID_MOONQ']) if os.environ.get('LUNE_RAID_MOONQ') else 'nil'))
     parts.append('RAID_DIR1 = %s' % ('true' if os.environ.get('LUNE_RAID_DIR1') else 'nil'))  # the hand sends facing 1 on every segment (the behaviour before 2026-12-01)
+    parts.append('RAID_FULLWAIT = %s' % ('true' if os.environ.get('LUNE_RAID_FULLWAIT') else 'nil'))  # the hand always waits the whole charge time, even under full moon / surge (the behaviour before 2026-12-04)
     parts.append('RAID_FILL = %s' % (('"%s"' % os.environ['LUNE_RAID_FILL']) if os.environ.get('LUNE_RAID_FILL') else 'nil'))
     # LUNE_SKILLDPS=1: tests/131_lune_skill_dps.luau measures every 사냥기 · 보스기 alone on a boss (Lv.150 · all skills master) — the within-class order checks (2026-11-06)
     parts.append('SKILL_DPS = %s' % ('true' if os.environ.get('LUNE_SKILLDPS') else 'false'))
