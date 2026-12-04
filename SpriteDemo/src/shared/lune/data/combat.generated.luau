@@ -1059,10 +1059,10 @@ return {
 					dash = { hit = 8, to = 11 },
 					fall = { hold = 0.8, fade = 0.6 },
 					loops = {
-						wheel = { 1, 12 },
+						wheel = { 7, 12 },
 					},
 					poses = {
-						reel = { "death", 4 },
+						reel = { "death", 9 },
 					},
 				},
 				fall = 2.5,
