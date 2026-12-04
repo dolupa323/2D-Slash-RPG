@@ -125,11 +125,18 @@ function Countdown.unpack(v: any)
 	return t
 end
 
--- 오늘 처음이면 도장을 찍는다(출석하는 날들에만). 새로 찍혔으면 true
+-- 보충 도장을 받는 계정인가(2026-12-05 — 공방 winter.js countdown.makeUp): 받는 기간 · 도장이 min개 이상 · 아직 여덟 개가 안 된다.
+--  사용자 "카운트다운 출석체크 왜고장난거야? 맨날접속했는데" — 퍼블리시 전에 열린 옛 서버에서 논 날은 도장이 빠졌고 어느 날인지는 기록에 없다
+function Countdown.makeUpOn(t, at: number?): boolean
+	local mk = D.makeUp
+	return typeof(mk) == "table" and Countdown.phase(at or Countdown.nowOf(t)) == "claim" and t.n >= (mk.min or 1) and t.n < D.days
+end
+
+-- 오늘 처음이면 도장을 찍는다(출석하는 날들에만 — 받는 기간에는 보충 도장: 위). 새로 찍혔으면 true
 function Countdown.checkIn(t, at: number?): boolean
 	at = at or Countdown.nowOf(t) -- (관리자의 미리 보기 날짜 — t.shift · 2026-11-24 밤)
 	local now = at or Countdown.clock()
-	if Countdown.phase(now) ~= "count" then
+	if Countdown.phase(now) ~= "count" and not Countdown.makeUpOn(t, now) then
 		return false
 	end
 	local day = Countdown.dayOf(now)
@@ -178,7 +185,7 @@ function Countdown.view(t, at: number?)
 	at = at or Countdown.nowOf(t) -- (관리자의 미리 보기 날짜 — t.shift · 2026-11-24 밤)
 	local now = at or Countdown.clock()
 	local p, d = Countdown.phase(now)
-	return { phase = p, d = d, n = t.n, got = t.got, days = D.days, today = t.last == Countdown.dayOf(now) }
+	return { phase = p, d = d, n = t.n, got = t.got, days = D.days, today = t.last == Countdown.dayOf(now), mk = Countdown.makeUpOn(t, now) or nil } -- (mk = 보충 도장을 받는 계정 — 창의 안내 한 줄)
 end
 
 return Countdown

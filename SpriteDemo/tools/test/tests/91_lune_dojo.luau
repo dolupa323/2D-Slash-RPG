@@ -76,7 +76,7 @@ end
 local dojo = SCENES.scenes.in_dojo
 expect(dojo ~= nil and dojo.dojo == true and dojo.inst == "solo", "연무장 장면(dojo · 한 사람의 방)")
 expect(dojo.rest == true, "쉬는 곳(매크로 확인의 사냥 시간에 들지 않는다)")
-eq(#dojo.mobs, 3, "수련 인형 셋")
+eq(#dojo.mobs, 1, "수련 인형 하나(2026-12-05 사용자 \"dps측정하는곳 허수아비 1개로 줄여 여러개 때려져서 측정이안되잖아\" — 그 전: 셋)")
 local townDoor, cityDoor = doorOf("town", "in_dojo"), doorOf("ct", "in_dojo")
 expect(townDoor ~= nil, "초승달 마을에 연무장 문")
 expect(cityDoor ~= nil, "은달 항구에 연무장 문")
@@ -102,6 +102,7 @@ expect(rb ~= nil and rb.scene ~= ra.scene, ("같은 파티여도 따로 된 방(
 local room = World.room(a.scene)
 run(1.5)
 local dummy = room.mobs[1]
+eq(#room.mobs, 1, "방에 서 있는 인형도 하나 — 여러 마리를 치는 기술도 피해 측정은 하나에만")
 expect(dummy and dummy.kind == "dummy", "수련 인형")
 local x0, xp0, money0, hp0 = dummy.x, a.hero.xp, a.hero.money, a.hero.hp
 a.hero.dmgBoost = 1000

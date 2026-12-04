@@ -20,8 +20,9 @@ local MAX = 120 -- 받는 글의 길이(글자) — 넘는 것은 자른다(말�
 
 local Bubbles = {}
 Bubbles.SHOW = SHOW
--- 그 사람(번호 = UserId)의 발 자리(도트) — 이 맵의 화면에 없으면 nil. boot가 넣어 준다
-Bubbles.where = nil :: ((any) -> (number?, number?))?
+Bubbles.HEAD = HEAD
+-- 그 사람(번호 = UserId)의 몸을 그린 자리(발 · 도트 — 탈것을 탄 동안은 안장 위의 발) · 그 몸의 크기(없으면 1) — 이 맵의 화면에 없으면 nil. boot가 넣어 준다
+Bubbles.where = nil :: ((any) -> (number?, number?, number?))?
 -- 그 사람의 말풍선 꾸밈(이름 — 없으면 nil · 2026-11-07 달빛 상점의 말풍선 상자). boot가 넣어 준다
 Bubbles.skinOf = nil :: ((any) -> string?)?
 local SKIN = {} -- 말풍선 꾸밈의 이름표(bm.generated의 bubbles — 공방 design/bubble.js)
@@ -201,16 +202,16 @@ function Bubbles.place()
 			end
 			continue
 		end
-		local x, y = nil, nil
+		local x, y, k = nil, nil, nil
 		if Bubbles.where then
-			x, y = Bubbles.where(id)
+			x, y, k = Bubbles.where(id)
 		end
 		if not x or not y then
 			b.frame.Visible = false
 			continue
 		end
 		local cx = Overlay.x(x)
-		local bottom = Overlay.y(y - HEAD - B.up)
+		local bottom = Overlay.y(y - HEAD * (k or 1) - B.up) -- (k = 탄 동안 영웅을 그리는 크기 — 2026-12-05)
 		b.frame.Position = UDim2.fromOffset(cx - math.floor(b.w / 2), bottom - b.h - B.tail)
 		b.tail.Position = UDim2.fromOffset(math.floor(b.w / 2) - 4, b.h - 1)
 		if b.spark then -- 드문 꾸밈의 반짝임: 오른쪽 위에서 0.4초 보이고 0.6초 숨는다
@@ -219,6 +220,12 @@ function Bubbles.place()
 		end
 		b.frame.Visible = cx >= 0 and cx <= Stage.uiW
 	end
+end
+
+-- 그 사람의 말풍선 틀의 위 끝(화면 틀의 점 — 없으면 nil · 자동 검사가 본다: 2026-12-05)
+function Bubbles.topOf(id: any): number?
+	local b = list[id]
+	return if b then b.frame.Position.Y.Offset else nil
 end
 
 -- 지금 그 사람의 머리 위에 떠 있는 말(없으면 nil — 자동 검사가 본다)

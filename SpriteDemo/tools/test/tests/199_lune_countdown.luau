@@ -79,9 +79,27 @@ expect(Countdown.checkIn(t, FROM + DAY + 5), "다음 날 또")
 expect(Countdown.checkIn(t, FROM + 4 * DAY + 5), "이틀을 빠져도 쌓인다")
 eq(t.n, 3, "도장 셋")
 eq(Countdown.ready(t, FROM + 4 * DAY + 5), 0, "카운트다운 동안은 받을 것이 없다(메뉴의 점 없음)")
-expect(not Countdown.checkIn(t, OPEN + 5), "겨울 이벤트가 시작한 뒤에는 안 찍힌다")
-eq(t.n, 3, "그대로 셋")
 eq(Countdown.ready(t, OPEN + 5), 3, "받는 기간: 받을 칸 셋")
+-- 보충 도장(2026-12-05 사용자 "카운트다운 출석체크 왜고장난거야? 맨날접속했는데" — 퍼블리시 전에 열린 옛 서버에서 논 날은 찍히지 않았고 어느 날인지는 기록에 없다):
+--  도장이 하나 이상 · 여덟 개가 안 된 계정은 받는 기간 동안 접속한 날마다 하나씩 더 찍힌다
+expect(D.makeUp ~= nil and D.makeUp ~= false, "보충 도장이 켜져 있다(공방 winter.js countdown.makeUp)")
+expect(Countdown.makeUpOn(t, OPEN + 5), "도장 셋인 계정 = 보충 도장을 받는다")
+expect(Countdown.checkIn(t, OPEN + 5), "겨울 이벤트가 시작한 뒤에 들어오면 보충 도장")
+eq(t.n, 4, "넷")
+expect(not Countdown.checkIn(t, OPEN + 3600), "보충 도장도 하루 하나")
+eq(Countdown.ready(t, OPEN + 3600), 4, "받을 칸 넷")
+expect(Countdown.view(t, OPEN + 3600).mk == true, "창에 알린다(보충 도장의 안내 한 줄)")
+for i = 1, 4 do
+	expect(Countdown.checkIn(t, OPEN + i * DAY + 5), "다음 날 또 보충 " .. i)
+end
+eq(t.n, 8, "여덟에서 멈춘다")
+expect(not Countdown.checkIn(t, OPEN + 6 * DAY + 5) and not Countdown.makeUpOn(t, OPEN + 6 * DAY + 5), "여덟이면 더 찍히지 않는다")
+expect(Countdown.view(t, OPEN + 6 * DAY + 5).mk == nil, "여덟이면 안내도 없다")
+local none = Countdown.new()
+expect(not Countdown.checkIn(none, OPEN + 5) and none.n == 0, "카운트다운에 한 번도 오지 않은 계정은 보충 도장이 없다")
+local lateMk = Countdown.new()
+Countdown.checkIn(lateMk, FROM + 100)
+expect(not Countdown.checkIn(lateMk, END + 5) and lateMk.n == 1, "받는 기간이 지나면 보충 도장도 없다")
 -- 여덟 날을 다 온 사람
 local full = Countdown.new()
 for i = 0, 7 do
@@ -258,11 +276,13 @@ do
 	now = OPEN + 30
 	table.clear(sent)
 	World.tick(1.1)
-	eq(s.acct.cd.n, 2, "시작한 뒤에는 더 찍히지 않는다")
+	eq(s.acct.cd.n, 3, "시작한 뒤에는 보충 도장이 하나(2026-12-05 — 접속 중에도 자정이 지나면 · 하루 하나)")
+		World.tick(1.1)
+		eq(s.acct.cd.n, 3, "같은 날 더는 아니다")
 	r = handlers.Countdown(player, "view")
-	expect(r.view.phase == "claim" and r.view.n == 2 and r.view.got == 0, "받는 기간")
+	expect(r.view.phase == "claim" and r.view.n == 3 and r.view.got == 0 and r.view.mk == true, "받는 기간 · 보충 도장의 안내")
 	r = handlers.Countdown(player, "claim")
-	expect(r.got == 2 and r.why == nil and r.title == nil, ("두 칸을 받는다(%s %s)"):format(tostring(r.got), tostring(r.why)))
+	expect(r.got == 3 and r.why == nil and r.title == nil, ("세 칸을 받는다(%s %s)"):format(tostring(r.got), tostring(r.why)))
 	eq(Bag.count(s.hero, "bm_exp"), 2, "경험치 쿠폰 둘이 가방에")
 	eq(Bag.count(s.hero, "bm_dust_" .. Countdown.bandOf(s.hero.level)), 1, "달가루 상자 하나(계정의 가장 높은 레벨대)")
 	selfMsg = nil
@@ -275,7 +295,7 @@ do
 	r = handlers.Countdown(player, "claim")
 	eq(r.got, 0, "두 번 받지 못한다")
 	-- 저장에 남는다
-	expect(Account.pack(s.acct).cd.got == 2, "받은 칸이 저장된다")
+	expect(Account.pack(s.acct).cd.got == 3 and Account.pack(s.acct).cd.n == 3, "받은 칸 · 보충 도장이 저장된다")
 	Countdown.clock = os.time
 	CD.clock = os.time
 end
@@ -439,6 +459,12 @@ do
 			fits(code .. " 받는 기간 " .. n)
 			eq(take.enabled, n > 0, code .. ": 받을 칸이 있으면 「받기」가 켜진다 " .. n)
 		end
+		-- 보충 도장(2026-12-05): 도장이 여덟 개가 안 된 계정 — 안내 한 줄이 「빠진 도장은 12월 31일까지 접속한 날마다 하나씩 찍힙니다」 · 칸에 든다
+		state.view = { phase = "claim", d = 0, n = 6, got = 2, days = 8, today = true, mk = true }
+		view.refresh()
+		fits(code .. " 보충 도장")
+		local mkNote = CW.note(state.view)
+		expect(mkNote ~= CW.note({ phase = "claim" }) and string.find(mkNote, "31", 1, true) ~= nil, code .. ": 보충 도장의 안내(12월 31일까지) — " .. mkNote)
 		-- 「받기」: 서버에 claim을 보낸다 · 답대로 글
 		state.view = { phase = "claim", d = 0, n = 8, got = 0, days = 8, today = false }
 		view.refresh()

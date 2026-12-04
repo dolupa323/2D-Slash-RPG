@@ -40,6 +40,7 @@ return {
 			},
 		},
 		big = { 7, 8 },
+		makeUp = { min = 1 },
 		title = { id = "firstsnow", at = 8 },
 		layout = { w = 360, top = 24, cell = 38, gap = 5, lineY = 8, labelH = 14, giftLines = 3, giftLine = 13, rowGap = 6, btnW = 68 },
 		look = {
@@ -51,7 +52,7 @@ return {
 			barGap = 5,
 			barH = 4,
 		},
-		words = { title = "겨울 카운트다운", head = "겨울 이벤트까지 D-{n}", headOpen = "겨울 이벤트가 시작됐습니다", count = "출석 {n}/{days}", date = "{m}월 {d}일", take = "받기", taken = "완료", day = "{n}번째 출석", ready = "받을 칸 {n}", sum = "모은 보상", all = "모두 받았습니다", dayN = "{n}일째", note = "보상은 {date}부터 받습니다", noteOpen = "{date}까지 받을 수 있습니다", full = "가방이 차서 {n}칸은 남겨 둡니다", got = "카운트다운 보상을 받았습니다", early = "보상은 {date}부터 받을 수 있습니다", late = "받는 기간이 끝났습니다", titleGift = "칭호 「{name}」", banner = "겨울 이벤트까지 D-{n}", bannerSub = "카운트다운 출석 {n}/{days} — 보상은 {date}부터", bannerOpen = "겨울 이벤트 시작!", bannerOpenSub = "카운트다운 보상 {n}칸을 받을 수 있습니다 — 메뉴 「이벤트」", item = "{name} {n}개", dustBox = "달가루 상자", moneyBag = "달돈 주머니" },
+		words = { title = "겨울 카운트다운", head = "겨울 이벤트까지 D-{n}", headOpen = "겨울 이벤트가 시작됐습니다", count = "출석 {n}/{days}", date = "{m}월 {d}일", take = "받기", taken = "완료", day = "{n}번째 출석", ready = "받을 칸 {n}", sum = "모은 보상", all = "모두 받았습니다", dayN = "{n}일째", note = "보상은 {date}부터 받습니다", noteOpen = "{date}까지 받을 수 있습니다", noteMakeUp = "빠진 도장은 {date}까지 접속한 날마다 하나씩 찍힙니다", full = "가방이 차서 {n}칸은 남겨 둡니다", got = "카운트다운 보상을 받았습니다", early = "보상은 {date}부터 받을 수 있습니다", late = "받는 기간이 끝났습니다", titleGift = "칭호 「{name}」", banner = "겨울 이벤트까지 D-{n}", bannerSub = "카운트다운 출석 {n}/{days} — 보상은 {date}부터", bannerOpen = "겨울 이벤트 시작!", bannerOpenSub = "카운트다운 보상 {n}칸을 받을 수 있습니다 — 메뉴 「이벤트」", item = "{name} {n}개", dustBox = "달가루 상자", moneyBag = "달돈 주머니" },
 	},
 	event = {
 		id = "winter26",

@@ -79,6 +79,28 @@ received({ TextSource = { UserId = 2 }, Text = string.rep("가", 200) })
 local long = Bubbles.shown(2)
 expect(long ~= nil and utf8.len(long) == 121, "긴 말은 120글자에서 자른다(…를 붙인다) — " .. tostring(long and utf8.len(long)))
 
+-- 탈것을 탄 사람(2026-12-05 사용자 "라이딩들 타면 탄 캐릭터위치 머리위에 말풍선이떠야지 원래위치에나오는개아니라"): boot의 where가 안장 위의 몸 자리를 준다 —
+--  말풍선은 그 자리에서 머리 높이만큼 위 · 셋째 값(탄 동안의 크기)을 머리 높이에 곱한다. 그 전의 발 자리(y 200)보다 안장(비룡 67점 위 · y 133)만큼 위로
+Bubbles.where = function(id)
+	local q = where[id]
+	if q then
+		return q[1], q[2], q[3]
+	end
+	return nil, nil, nil
+end
+where[2] = { 300, 200 }
+received({ TextSource = { UserId = 2 }, Text = "걸어서" })
+Bubbles.place()
+local walkY = Bubbles.topOf(2)
+where[2] = { 300, 133, 1 }
+Bubbles.place()
+local rideY = Bubbles.topOf(2)
+expect(walkY ~= nil and rideY ~= nil and walkY - rideY == 67, ("탄 사람의 말풍선은 안장 위의 머리 위 — 발 자리보다 67점 위(%s → %s)"):format(tostring(walkY), tostring(rideY)))
+where[2] = { 300, 133, 0.5 }
+Bubbles.place()
+local smallY = Bubbles.topOf(2)
+expect(smallY ~= nil and rideY ~= nil and smallY - rideY == Bubbles.HEAD / 2, "탄 동안 몸이 작으면 머리 높이도 그만큼 낮다")
+
 -- 맵을 바꾸면 모두 거둔다
 Bubbles.hush()
 eq(Bubbles.shown(1), nil, "맵을 바꾸면 내 말풍선도 거둔다")

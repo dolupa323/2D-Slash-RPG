@@ -129,6 +129,9 @@ function CountdownWindow.note(v): string
 	if v.phase == "count" then
 		return Format.fill(W.note, { date = CountdownWindow.dateText(D.open) })
 	end
+	if v.mk and W.noteMakeUp then
+		return Format.fill(W.noteMakeUp, { date = CountdownWindow.dateText(D.claimTo) }) -- 보충 도장(2026-12-05): 도장이 여덟 개가 안 된 계정
+	end
 	return Format.fill(W.noteOpen, { date = CountdownWindow.dateText(D.claimTo) })
 end
 

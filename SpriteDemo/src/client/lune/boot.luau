@@ -2127,6 +2127,7 @@ local function draw(dt: number)
 		end
 	end
 	cast:look(me, state.sprite, poseClip, poseFrame, hx, hy, state.dir, alpha)
+	state.drawX, state.drawY = hx, hy -- 몸을 그린 자리(탄 동안은 안장 위 — 채팅 말풍선이 이 머리 위에 뜬다: 2026-12-05)
 	-- 쓰러지는 동작이 끝나면 몸 대신 비석이 선다
 	local downFor = if state.dead then state.deadT - #char.clips.death.frames / char.clips.death.fps else -1
 	if downFor >= 0 then
@@ -5702,16 +5703,18 @@ function Boot.start()
 		Windows.onMoved = saveUi
 	end
 	-- 채팅 말풍선(2026-10-26): 받은 글을 보낸 사람의 머리 위에(chatBubbles.luau). 자리 = 나는 내 몸 · 다른 사람은 이 맵의 그 사람(없으면 숨긴다)
+	-- 말풍선의 자리 = 몸을 그린 자리(2026-12-05 사용자 "라이딩들 타면 탄 캐릭터위치 머리위에 말풍선이떠야지 원래위치에나오는개아니라" — 그 전: 발 자리라 탈것을 타면
+	--  탈것의 배 · 몸통에 떴다(비룡은 안장이 67점 위). 이제 탄 동안은 안장 위의 영웅 · 셋째 = 탄 동안 영웅을 그리는 크기(머리 높이에 곱한다)
 	ChatBubbles.where = function(id)
 		if id == state.myId then
 			if state.body and state.view then
-				return state.body.x, state.body.y
+				return state.drawX or state.body.x, state.drawY or state.body.y, state.actor and state.actor.rideSize
 			end
 			return nil, nil
 		end
 		local o = state.others and state.others.list[id]
 		if o and o.placed then
-			return o.x, o.y
+			return o.hx or o.x, o.hy or o.y, o.rideSize
 		end
 		return nil, nil
 	end

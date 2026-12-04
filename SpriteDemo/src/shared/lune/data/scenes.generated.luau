@@ -703,23 +703,9 @@ local M = {
 			mobs = {
 				{
 					kind = "dummy",
-					x = 120,
-					y = 176,
-					range = { 120, 120 },
-					lv = 1,
-				},
-				{
-					kind = "dummy",
 					x = 168,
 					y = 176,
 					range = { 168, 168 },
-					lv = 1,
-				},
-				{
-					kind = "dummy",
-					x = 216,
-					y = 176,
-					range = { 216, 216 },
 					lv = 1,
 				},
 			},
