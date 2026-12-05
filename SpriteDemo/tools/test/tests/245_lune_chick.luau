@@ -177,6 +177,77 @@ do
 	expect(got2 and Chick.isChick(acct2, b2) and acct2.wn.burn == b1, "버닝 캐릭터가 있어도 Lv.50 이하면 새 캐릭터가 병아리")
 end
 
+-- ---- ②-3 시작한 지 5일 안(S651 사용자 "레밸은 높아도 시작한지 5일 이내라면 키운캐릭터도 병아리지원받을수있고 이미완료한것도 보상받을수있게") ----
+do
+	local NOW = T0 + 40 * DAY
+	eq(CK.newDays, 5, "시작한 지 5일")
+	-- 캐릭터마다 { 레벨, 며칠 전에 만들었나 }
+	local function account(list)
+		local acct = Account.new()
+		for i, it in list do
+			local h = Hero.new(1, "riven")
+			h.level = it[1]
+			Account.add(acct, "키운" .. i, "riven", Hero.pack(h), if it[2] then NOW - it[2] * DAY else 0)
+		end
+		return acct
+	end
+	local a = account({ { 72, 3 } })
+	local cid = a.chars[1].id
+	expect(Chick.isNew(a, NOW) and Chick.canPick(a, NOW), "3일 전에 시작한 Lv.72 계정 = 키운 캐릭터로 정할 수 있다")
+	eq(Chick.open(a, nil, nil, NOW), "fresh", "그 계정의 새 캐릭터도 받는다(fresh — 레벨 상관없이)")
+	local v = Chick.view(a, cid, 72, NOW)
+	expect(v ~= nil and v.open and v.pick and v.lv == 72 and v.pct == 20 and v.can == 10 and v.name == "키운1",
+		("창의 판 = 「이 캐릭터로 시작」 · 덤 +20%% · 지난 보상 10칸(%s)"):format(if v then tostring(v.can) else "nil"))
+	local h = Hero.new(1, "riven")
+	h.level = 72
+	local ok = Chick.pick(a, h, cid, NOW)
+	expect(ok and Chick.isChick(a, cid) and h.ckXp == 0.2, "정했다: 키운 캐릭터 = 병아리 · 덤 +20%")
+	expect(a.ck.told == true and a.ck.gt == false, "시작 알림은 띄우지 않는다(정한 답이 알린다)")
+	eq(Chick.levelReady(a, cid, 72), 10, "이미 지난 레벨 보상 10칸을 받을 수 있다(Lv.5 ~ 70)")
+	local got = 0
+	for _, r in CK.levels do
+		got += Chick.takeLevel(a, h, cid, r.lv)
+		for i = 1, #h.gear do
+			h.gear[i] = false
+		end
+	end
+	eq(got, 10, "Lv.5 ~ 70 보상을 모두 받았다(Lv.80 이상은 아직)")
+	expect(a.bm.pets[CK.pet] == true, "Lv.10의 펫 「아기 병아리」도")
+	expect(not Chick.canPick(a, NOW) and not Chick.pick(a, h, cid, NOW), "계정에 한 번 — 다시 정하지 못한다")
+	expect(Chick.open(a, nil, nil, NOW) == nil, "정한 뒤 새 캐릭터는 아니다")
+	-- Lv.100을 넘은 캐릭터: 곧 졸업(덤 없음 · 졸업 알림 없음) · 열세 칸 모두
+	local big = account({ { 120, 1 } })
+	local bh = Hero.new(1, "riven")
+	bh.level = 120
+	expect(Chick.pick(big, bh, big.chars[1].id, NOW) and big.ck.gd and big.ck.gt and bh.ckXp == nil, "Lv.120 = 곧 졸업 · 덤 없음 · 졸업 알림도 없음")
+	eq(Chick.levelReady(big, big.chars[1].id, 120), 13, "Lv.120 = 열세 칸 모두 받을 수 있다")
+	-- 5일의 끝
+	expect(Chick.canPick(account({ { 72, 5 } }), NOW), "딱 5일(120시간) = 아직 안")
+	local late = account({ { 72, 5 } })
+	late.chars[1].made -= 1
+	expect(not Chick.canPick(late, NOW) and Chick.open(late, nil, nil, NOW) == nil, "5일하고 1초 = 지났다(Lv.72 = 받지 않는다)")
+	-- 5일이 지났지만 모두 Lv.50 이하 = 새 캐릭터만(S650 그대로) · 키운 캐릭터로는 정하지 못한다
+	local low = account({ { 30, 9 } })
+	expect(Chick.open(low, nil, nil, NOW) == "low" and not Chick.canPick(low, NOW), "9일 된 Lv.30 계정 = 새 캐릭터만")
+	local lv2 = Chick.view(low, low.chars[1].id, 30, NOW)
+	expect(lv2 and lv2.open and not lv2.pick, "그 창 = 「새 캐릭터로 시작」(정하는 단추 없음)")
+	-- 5일 안이고 모두 Lv.50 이하면 둘 다(키운 캐릭터로 · 새 캐릭터로)
+	local both = account({ { 30, 2 } })
+	expect(Chick.open(both, nil, nil, NOW) == "low" and Chick.canPick(both, NOW), "2일 된 Lv.30 계정 = 새 캐릭터도 · 키운 캐릭터도")
+	-- 시작한 때 = 가장 먼저 만든 캐릭터
+	local two = account({ { 72, 1 }, { 20, 8 } })
+	expect(not Chick.isNew(two, NOW), "8일 전에 만든 캐릭터가 있으면 5일이 지났다")
+	expect(not Chick.isNew(account({ { 72 } }), NOW), "만든 때를 모르면(0) 오래된 것으로")
+	-- 남의 캐릭터 · 없는 캐릭터로는 정하지 못한다
+	local other = account({ { 72, 1 } })
+	expect(not Chick.pick(other, bh, 999, NOW) and other.ck == false, "그 계정에 없는 캐릭터로는 정하지 못한다")
+	-- 만들 때(서버의 차례): 5일 안 · Lv.72 계정의 새 캐릭터 = 병아리
+	local mk = account({ { 72, 2 } })
+	local how = Chick.open(mk, nil, nil, NOW)
+	local nc = Account.add(mk, "새로", "riven", Hero.pack(Hero.new(1, "riven")), NOW)
+	expect(how == "fresh" and Chick.made(mk, how, nc.id, NOW) and Chick.isChick(mk, nc.id), "5일 안 · Lv.72 계정이 만든 새 캐릭터 = 병아리")
+end
+
 -- ---- ③ 경험치 덤 ----
 do
 	eq(Chick.xpPct(1), 100, "Lv.1 +100%")
@@ -525,6 +596,48 @@ do
 		road3.Road_5.press()
 		eq(sentLow, 0, code .. ": 시작 전에는 받기를 보내지 않는다")
 		v3.destroy()
+		-- 시작한 지 5일 안(S651): 「이 캐릭터로 시작」 → 한 번 더 묻기 → 정하기 = pick
+		local fa = Account.new()
+		local fh = Hero.new(1, "riven")
+		fh.level = 72
+		local fc = Account.add(fa, "Grown", "riven", Hero.pack(fh), T0 - 2 * DAY)
+		local pv = Chick.view(fa, fc.id, 72, T0)
+		expect(pv ~= nil and pv.pick and pv.can == 10, code .. ": 시작한 지 2일 · Lv.72 = 「이 캐릭터로 시작」의 판")
+		table.clear(texts)
+		table.clear(boxes)
+		table.clear(buttons)
+		local sentPick = {}
+		local v4 = CW.build(frame("Body4"), { chick = function() return pv end, chickDo = function(action, x)
+			table.insert(sentPick, { action, x })
+			return { ok = true, msg = "ok" }
+		end }, w, hh)
+		fits(code .. " 이 캐릭터로 시작")
+		local function btn(nm)
+			local found = nil
+			for _, b in buttons do
+				if b.frame.Name == nm and alive(b.parent) then
+					found = b
+				end
+			end
+			return found
+		end
+		local sawPick = false
+		for _, it in texts do
+			if it.value == Format.fill(Chick.WORDS.pickGifts, { n = 10 }) and alive(it.parent) then
+				sawPick = true
+			end
+		end
+		expect(sawPick, code .. ": 「지난 레벨 보상 10칸도 받는다」")
+		expect(btn("PickBtn") ~= nil, code .. ": 「이 캐릭터로 시작」 단추")
+		btn("PickBtn").click()
+		expect(#sentPick == 0 and btn("PickYes") ~= nil and btn("PickNo") ~= nil, code .. ": 누르면 한 번 더 묻는다(아직 보내지 않는다)")
+		fits(code .. " 묻기")
+		btn("PickNo").click()
+		expect(btn("PickBtn") ~= nil and btn("PickYes") == nil and #sentPick == 0, code .. ": 그만두기 = 처음으로")
+		btn("PickBtn").click()
+		btn("PickYes").click()
+		expect(#sentPick == 1 and sentPick[1][1] == "pick", code .. ": 정하기 = pick")
+		v4.destroy()
 		view.destroy()
 		expect(bound.LuneChickWindow == nil, code .. ": 창을 닫으면 장마다의 일이 멈춘다")
 	end
@@ -573,6 +686,12 @@ do
 		table.clear(groups)
 		EW.build(frame("BodyOpen"), { eventOpen = function() end, eventReady = function() return false end }, w, h)
 		fits(code .. " 「새 캐릭터로 시작」 배너")
+		-- 시작한 지 5일 안 · 키운 캐릭터(S651 — boot.luau가 me.ck.pick으로 짓는 그대로)
+		EventTab.mine.chick = { text = CWD.pickState, lines = { Format.fill(CWD.pickXp, { n = 20 }), Format.fill(CWD.pickGifts, { n = 10 }) } }
+		table.clear(texts)
+		table.clear(groups)
+		EW.build(frame("BodyPick"), { eventOpen = function() end, eventReady = function() return true end }, w, h)
+		fits(code .. " 「이 캐릭터로 시작」 배너")
 		EventTab.mine.chick = nil
 	end
 	EventTab.clock = os.time
@@ -590,6 +709,12 @@ for _, code in { "ko", "en" } do
 		expect(not (code == "en" and Lang.hasHangul(Lang.t(s))), code .. ": 영문 " .. Lang.t(s))
 	end
 	expect(pixelText.Measure(CWD.tag, "small") <= 120, code .. ": 「병아리」 표시")
+	-- 창 아래 칸의 단추(S651 — 높이 24 = 작은 글꼴 · 글 칸 = 폭 - 6)
+	for _, it in { { CWD.pickBtn, 118 }, { CWD.pickYes, 74 }, { CWD.pickNo, 74 } } do
+		local wd = pixelText.Measure(it[1], "small")
+		expect(wd <= it[2], ("%s: 단추의 글이 든다 「%s」(%d / %d)"):format(code, Lang.t(it[1]), wd, it[2]))
+		expect(not (code == "en" and Lang.hasHangul(Lang.t(it[1]))), code .. ": 단추 영문 " .. Lang.t(it[1]))
+	end
 	local wrapped = pixelText.Wrap(CWD.removeChick, 348, "small")
 	expect(select(2, string.gsub(wrapped, "\n", "")) + 1 <= 3, code .. ": 지우기 경고가 세 줄 안에")
 	expect(not (code == "en" and Lang.hasHangul(Lang.t(CWD.removeChick))), code .. ": 지우기 경고 영문")

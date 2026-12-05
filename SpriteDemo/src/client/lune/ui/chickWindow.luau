@@ -5,6 +5,7 @@
 --  아래 = 병아리 출석 일곱 칸(들어온 날마다 한 칸 — 받을 수 있는 칸을 누르면 받는다) · 결과 한 줄. 셈 = shared/lune/sim/chick.luau(받기는 서버가 — ctx.chickDo)
 --  (누르는 칸의 이름: 성장 Road_<레벨> · 출석 Att_<칸> — 시험 245)
 --  S650: 아직 시작하지 않았지만 받을 수 있는 계정(모든 캐릭터가 Lv.50 이하 — 판의 open)에는 「새 캐릭터를 만들면 그 캐릭터가 병아리가 된다」 · 받을 보상만 보인다
+--  S651: 시작한 지 5일 안이면(판의 pick) 아래 칸에 「이 캐릭터로 시작」(PickBtn → 묻기 PickYes · PickNo) — 정하면 지난 레벨의 보상 칸을 눌러 받는다
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local lune = ReplicatedStorage:WaitForChild("shared"):WaitForChild("lune")
@@ -90,6 +91,7 @@ function ChickWindow.build(body: Frame, ctx, w: number, _h: number)
 	local holder: Frame? = nil
 	local note, noteTone = nil, nil
 	local busy = false
+	local asking = false -- 「이 캐릭터로 시작」을 눌러 한 번 더 묻는 중(S651)
 	local drawn: string? = nil
 	local t0 = os.clock()
 
@@ -139,7 +141,8 @@ function ChickWindow.build(body: Frame, ctx, w: number, _h: number)
 	local function build(v)
 		local f = holder :: Frame
 		-- 지금 줄: 누구(병아리 캐릭터) · 받을 것
-		local status = if v.open then W.openStatus -- (아직 시작하지 않았지만 받을 수 있는 계정 — S650)
+		local status = if v.pick then Format.fill(W.pickStatus, { name = v.name or "", lv = v.lv or 1 }) -- (시작한 지 5일 안 — 이 캐릭터로 정할 수 있다 · S651)
+			elseif v.open then W.openStatus -- (아직 시작하지 않았지만 받을 수 있는 계정 — S650)
 			elseif v.mine then Format.fill(W.mine, { name = v.name or "", lv = v.lv or 1 })
 			elseif v.name then Format.fill(W.other, { name = v.name })
 			else W.none
@@ -149,7 +152,9 @@ function ChickWindow.build(body: Frame, ctx, w: number, _h: number)
 		end
 		-- 성장 보상의 길(마디 열셋을 고르게 — 레벨대로 놓으면 앞쪽 다섯이 겹친다)
 		Ui.text(f, W.roadHead, 0, Y.status + 16, 120, { color = hex(L.gold) })
-		if v.open then -- 누가 받나(모든 캐릭터가 Lv.50 이하인 계정 · 한 번)
+		if v.pick then -- 누가 받나(시작한 지 5일 안 · 레벨 상관없이 — S651)
+			Ui.text(f, Format.fill(W.pickRule, { n = D.newDays }), 120, Y.status + 16, w - 120, { align = "right", color = C.dim })
+		elseif v.open then -- 누가 받나(모든 캐릭터가 Lv.50 이하인 계정 · 한 번)
 			Ui.text(f, Format.fill(W.openRule, { lv = D.openMax }), 120, Y.status + 16, w - 120, { align = "right", color = C.dim })
 		end
 		local n = #D.levels
@@ -216,17 +221,46 @@ function ChickWindow.build(body: Frame, ctx, w: number, _h: number)
 			Ui.text(f, tostring(r.lv), nx - 15, ly + 10, 30, { align = "center", color = if st == "got" then C.green elseif st == "take" then hex(L.chick) else C.dim })
 		end
 		-- 아래 칸: 눌러 본 것(없으면 다음 성장 보상)의 글
-		local dk = card(f, 0, Y.detail, w, Y.detailH)
+		local dk = card(f, 0, Y.detail, w, Y.detailH, v.pick)
 		dk.Name = "Detail"
 		local head, give
-		if sel and sel.k == "att" then
+		if v.pick then
+			-- 시작한 지 5일 안(S651): 「이 캐릭터로 시작」(정하기 전에는 늘 이 칸) — 누르면 한 번 더 묻는다(바꾸지 못한다) · 정하면 지난 레벨의 보상 칸을 눌러 받는다
+			if asking then
+				Ui.text(dk, Format.fill(W.pickAsk, { name = v.name or "", lv = v.lv or 1 }), 8, 5, w - 16 - 176, { lines = 2, line = 12, color = C.text })
+				Ui.button(dk, W.pickYes, w - 8 - 166, 8, 80, function()
+					asking = false
+					act("pick", false)
+				end, { h = 24, main = true }).frame.Name = "PickYes"
+				Ui.button(dk, W.pickNo, w - 8 - 80, 8, 80, function()
+					asking = false
+					view.refresh()
+				end, { h = 24 }).frame.Name = "PickNo"
+			else
+				Ui.text(dk, W.pickHead, 8, 4, 140, { color = hex(L.gold) })
+				local ly2 = 17
+				if (v.pct or 0) > 0 then -- (「이 캐릭터로 시작하면」 아래에 「이 캐릭터: …」를 또 쓰지 않게 — 「사냥 경험치 +20% · Lv.99까지」 · 2026-12-05 그려 보고)
+					Ui.text(dk, if v.to then Format.fill(W.xpLine, { n = v.pct, lv = v.to }) else Format.fill(W.xpNow, { n = v.pct }), 8, ly2, w - 16 - 132, { color = C.text })
+					ly2 += 11
+				end
+				if (v.can or 0) > 0 then
+					Ui.text(dk, Format.fill(W.pickGifts, { n = v.can }), 8, ly2, w - 16 - 132, { color = C.text })
+				end
+				Ui.button(dk, W.pickBtn, w - 8 - 124, 8, 124, function()
+					asking = true
+					view.refresh()
+				end, { h = 24, main = true }).frame.Name = "PickBtn"
+			end
+		elseif sel and sel.k == "att" then
 			head, give = Format.fill(W.attDay, { n = sel.v }), D.attend.rewards[sel.v]
 		else
 			local r = selR or nextR or D.levels[#D.levels]
 			head, give = if selR then Format.fill(W.at, { n = r.lv }) else Format.fill(W.next, { n = r.lv }), r.give
 		end
-		Ui.text(dk, head, 8, 5, 140, { color = hex(L.gold) })
-		Ui.text(dk, Winter.giftText(give or {}), 8, 19, w - 16, { color = C.text, lines = 2, line = 12 })
+		if head then
+			Ui.text(dk, head, 8, 5, 140, { color = hex(L.gold) })
+			Ui.text(dk, Winter.giftText(give or {}), 8, 19, w - 16, { color = C.text, lines = 2, line = 12 })
+		end
 		-- 병아리 출석
 		Ui.text(f, W.attHead, 0, Y.attHead, 120, { color = hex(L.gold) })
 		Ui.text(f, if v.today and v.an < D.attend.days then W.attToday else W.attLine, 110, Y.attHead, w - 110, { align = "right", color = C.dim })
@@ -286,7 +320,7 @@ function ChickWindow.build(body: Frame, ctx, w: number, _h: number)
 			local meOpen = typeof(me.ck) == "table" and me.ck.open == true
 			local want = ("%s/%s/%s"):format(tostring(me.level), tostring(ckAn), tostring(meOpen))
 			-- (「새 캐릭터로 시작」이 끝났다 — 레벨이 Lv.50을 넘었다 — 도 다시 받는다 · S650)
-			if ((v.mine and me.level ~= v.lv) or (ckAn ~= nil and ckAn ~= v.an) or (v.open == true) ~= meOpen) and fetchedFor ~= want then
+			if (((v.mine or v.pick) and me.level ~= v.lv) or (ckAn ~= nil and ckAn ~= v.an) or (v.open == true) ~= meOpen) and fetchedFor ~= want then
 				fetchedFor = want
 				ctx.chickFetch()
 			end
@@ -296,6 +330,7 @@ function ChickWindow.build(body: Frame, ctx, w: number, _h: number)
 		local sel = ChickWindow.sel
 		local m = if v
 			then ("%s|%s|%s|%s|%s|%s|%s|%s|%s"):format(tostring(v.mine), tostring(v.lv), table.concat(v.got, ","), tostring(v.an), table.concat(v.ag, ","), tostring(v.today), tostring(v.pct), tostring(v.name), tostring(v.open))
+				.. ("|%s|%s|%s"):format(tostring(v.pick), tostring(v.can), tostring(asking))
 			else "none"
 		m ..= "|" .. (if sel then sel.k .. tostring(sel.v) else "-")
 		if holder and drawn == m then
@@ -313,6 +348,7 @@ function ChickWindow.build(body: Frame, ctx, w: number, _h: number)
 		end
 		-- 띠의 경험치 덤 줄
 		local xpLine = if v.mine and v.pct > 0 then (if v.to then Format.fill(W.xpLine, { n = v.pct, lv = v.to }) else Format.fill(W.xpNow, { n = v.pct })) -- (한 틀로 — 둘을 이으면 영문이 「Until Hunting EXP …」로 잘못 옮겨졌다)
+			elseif v.pick then (if (v.pct or 0) > 0 then Format.fill(W.pickXp, { n = v.pct }) else "") -- (이 캐릭터로 정하면 받을 덤 — S651)
 			elseif v.open then Format.fill(W.openXp, { n = Chick.xpPct(1) }) -- (새 캐릭터가 받을 덤 — S650)
 			elseif v.gd then W.xpDone
 			else ""

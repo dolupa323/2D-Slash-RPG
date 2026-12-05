@@ -2845,7 +2845,26 @@ local function listen()
 		do
 			local EventTab = require(lune.sim.eventTab)
 			local ck = me.ck
-			if typeof(ck) == "table" and ck.open then
+			if typeof(ck) == "table" and ck.open and ck.pick then
+				-- 시작한 지 5일 안의 계정(S651): 「이 캐릭터로 시작」 · 이 캐릭터가 받을 덤 · 지난 레벨 보상 칸 수
+				local Chick = require(lune.sim.chick)
+				local CW, CD = Chick.WORDS, Chick.DATA
+				local lv = me.level or 1
+				local can = 0
+				for _, r in CD.levels do
+					if lv >= r.lv then
+						can += 1
+					end
+				end
+				local lines = {}
+				if Chick.xpPct(lv) > 0 then
+					table.insert(lines, Format.fill(CW.pickXp, { n = Chick.xpPct(lv) }))
+				end
+				if can > 0 then
+					table.insert(lines, Format.fill(CW.pickGifts, { n = can }))
+				end
+				EventTab.mine.chick = { text = CW.pickState, lines = lines }
+			elseif typeof(ck) == "table" and ck.open then
 				-- 아직 시작하지 않았지만 받을 수 있는 계정(모든 캐릭터가 Lv.50 이하 — S650): 「새 캐릭터로 시작」 · 새 캐릭터의 덤 · 규칙
 				local Chick = require(lune.sim.chick)
 				local CW, CD = Chick.WORDS, Chick.DATA

@@ -4,6 +4,9 @@
 --   새 캐릭터를 만들 때 계정에 캐릭터가 없거나 모든 캐릭터가 Lv.openMax 이하면 그 새 캐릭터 = 병아리 캐릭터(계정에 한 번 · 상시 — 날짜로 끝나지 않는다 · Chick.open).
 --   이미 있는 캐릭터는 되지 않는다(만들 때 정한다 — 달빛 버닝도 만들 때 정하니 한 캐릭터가 둘을 함께 받는다). (그 전 S649: acct.next == 1의 첫 캐릭터만)
 --   졸업(Lv.grad) 전에 그 캐릭터를 지우면 다음에 만드는 캐릭터가 병아리가 된다(받은 보상은 그대로 받은 것).
+--   S651 사용자 "레밸은 높아도 시작한지 5일 이내라면 키운캐릭터도 병아리지원받을수있고 이미완료한것도 보상받을수있게":
+--   시작한 지 newDays일 안의 계정은 레벨과 상관없이 받는다 — 새 캐릭터(만들 때 "fresh") · 이미 키운 캐릭터(Chick.pick — 창의 「이 캐릭터로 시작」) ·
+--   지난 레벨의 성장 보상도 모두 받는다(takeLevel은 지금 레벨까지의 칸을 받게 한다).
 --  계정의 표 acct.ck = {
 --    id = 병아리 캐릭터의 번호(acct.chars의 id — 지워서 비었으면 false) · at = 시작한 때(초) · gd = 졸업했다(병아리 캐릭터가 Lv.grad에 닿았다) ·
 --    got = 받은 성장 보상 { [레벨] = true } · an = 출석 칸 수(들어온 날 수 — days까지) · ad = 마지막으로 센 날(한국 시간의 날 번호) · ag = 받은 출석 칸 { [칸] = true } ·
@@ -85,10 +88,32 @@ function Chick.unpack(v: any)
 end
 
 -- ---------- 누가 ----------
--- 다음에 만드는 캐릭터가 병아리가 되는가(만들기 바로 전에 묻는다 — S650):
---  "new" = 계정에 캐릭터가 하나도 없다 · "low" = 모든 캐릭터가 Lv.openMax 이하 · "again" = 졸업 전에 병아리를 지워 자리가 비었다 · nil = 아니다.
+-- 계정이 시작한 때 = 지금 있는 캐릭터 가운데 가장 먼저 만든 캐릭터의 만든 때(c.made · 모르면 0 = 오래됨) — 캐릭터가 없으면 nil (S651)
+function Chick.startedAt(acct): number?
+	local first = nil
+	for _, c in (acct and acct.chars) or {} do
+		local m = if typeof(c.made) == "number" then c.made else 0
+		if first == nil or m < first then
+			first = m
+		end
+	end
+	return first
+end
+-- 시작한 지 newDays일(24시간 × newDays) 안인가(S651 사용자 "레밸은 높아도 시작한지 5일 이내라면 키운캐릭터도")
+function Chick.isNew(acct, now: number?): boolean
+	local s = Chick.startedAt(acct)
+	return s ~= nil and s > 0 and (now or Chick.clock()) - s <= D.newDays * 86400
+end
+-- 이미 키운 캐릭터를 병아리로 정할 수 있는가(창의 「이 캐릭터로 시작」 — S651): 병아리 기록이 없고 시작한 지 newDays일 안(레벨은 상관없다)
+function Chick.canPick(acct, now: number?): boolean
+	return acct ~= nil and typeof(acct.ck) ~= "table" and #(acct.chars or {}) > 0 and Chick.isNew(acct, now)
+end
+
+-- 다음에 만드는 캐릭터가 병아리가 되는가(만들기 바로 전에 묻는다 — S650 · S651):
+--  "new" = 계정에 캐릭터가 하나도 없다 · "low" = 모든 캐릭터가 Lv.openMax 이하 · "fresh" = 시작한 지 newDays일 안(레벨 상관없이) ·
+--  "again" = 졸업 전에 병아리를 지워 자리가 비었다 · nil = 아니다.
 --  기록(acct.ck)이 생긴 계정은 다시 열리지 않는다(계정에 한 번). cid · level = 들어와 있는 캐릭터와 그 지금 레벨(저장된 레벨보다 새것 — 게임 안의 배너)
-function Chick.open(acct, cid: any?, level: number?): string?
+function Chick.open(acct, cid: any?, level: number?, now: number?): string?
 	if not acct then
 		return nil
 	end
@@ -96,22 +121,29 @@ function Chick.open(acct, cid: any?, level: number?): string?
 	if typeof(ck) == "table" then
 		return if ck.id == false and not ck.gd then "again" else nil
 	end
-	local n = 0
+	local n, high = 0, false
 	for _, c in acct.chars or {} do
 		n += 1
 		local lv = if cid ~= nil and c.id == cid and typeof(level) == "number" then level
 			elseif typeof(c.hero) == "table" and typeof(c.hero.level) == "number" then c.hero.level
 			else 1
 		if lv > D.openMax then
-			return nil
+			high = true
 		end
 	end
-	return if n == 0 then "new" else "low"
+	if n == 0 then
+		return "new"
+	elseif not high then
+		return "low"
+	elseif Chick.isNew(acct, now) then
+		return "fresh"
+	end
+	return nil
 end
 -- 캐릭터를 만들었다: how = 만들기 바로 전의 Chick.open → 병아리가 되면 true
---  "new" · "low"면 새 기록 · "again"이면(기록이 있고 자리가 비었다) 이 캐릭터가 이어받는다
+--  "new" · "low" · "fresh"면 새 기록 · "again"이면(기록이 있고 자리가 비었다) 이 캐릭터가 이어받는다
 function Chick.made(acct, how: string?, cid: number, now: number?): boolean
-	if (how == "new" or how == "low") and typeof(acct.ck) ~= "table" then
+	if (how == "new" or how == "low" or how == "fresh") and typeof(acct.ck) ~= "table" then
 		acct.ck = Chick.new(cid, now)
 		return true
 	end
@@ -122,6 +154,27 @@ function Chick.made(acct, how: string?, cid: number, now: number?): boolean
 	end
 	return false
 end
+-- 이미 키운 캐릭터를 병아리로 정한다(창의 「이 캐릭터로 시작」 — S651): 새 기록 · 시작 알림은 띄우지 않는다(정한 답이 알린다) ·
+--  지난 레벨의 성장 보상은 칸을 눌러 모두 받는다(takeLevel이 지금 레벨까지 받게 한다) · Lv.grad 이상이면 곧 졸업(덤 없음 · 졸업 알림도 띄우지 않는다)
+--  → 정했으면 true / false, 까닭("off")
+function Chick.pick(acct, h, cid: any, now: number?): (boolean, string?)
+	local here = false
+	for _, c in (acct and acct.chars) or {} do
+		if c.id == cid then
+			here = true
+		end
+	end
+	if not here or not Chick.canPick(acct, now) then
+		return false, "off"
+	end
+	local ck = Chick.new(cid, now)
+	ck.told = true
+	ck.gt = h.level >= D.grad
+	acct.ck = ck
+	Chick.apply(acct, h, cid)
+	return true, nil
+end
+
 -- 캐릭터를 지웠다: 졸업 전의 병아리 캐릭터면 자리를 비운다
 function Chick.deleted(acct, cid: any)
 	local ck = acct.ck
@@ -305,12 +358,31 @@ end
 -- ---------- 화면 ----------
 -- 창의 판: { mine = 이 캐릭터가 병아리, name = 병아리 캐릭터의 이름(지웠으면 nil), lv = 그 캐릭터의 레벨, gd, pct = 지금의 덤(%), to = 덤이 끝나는 레벨,
 --   got = { 받은 레벨 … }, an = 출석 칸 수, ag = { 받은 칸 … }, today = 오늘을 이미 셌다, ready = 받을 수 있는 수 } · 받지 않는 계정 = nil
---  아직 시작하지 않았지만 받을 수 있는 계정(모든 캐릭터가 Lv.openMax 이하 — S650) = open = true인 빈 판(「새 캐릭터를 만들면 시작」)
+--  아직 시작하지 않았지만 받을 수 있는 계정(모든 캐릭터가 Lv.openMax 이하 — S650 · 시작한 지 newDays일 안 — S651) = open = true인 빈 판(「새 캐릭터를 만들면 시작」)
+--   시작한 지 newDays일 안이면 pick = true(「이 캐릭터로 시작」) · name · lv = 이 캐릭터 · pct = 정하면 받을 덤 · can = 정하면 바로 받을 지난 레벨 보상의 칸 수
 function Chick.view(acct, cid: any, level: number, now: number?)
 	local ck = acct and acct.ck
 	if typeof(ck) ~= "table" then
-		if Chick.open(acct, cid, level) then
-			return { open = true, mine = false, gd = false, pct = 0, got = {}, an = 0, ag = {}, today = false, ready = 0, shown = true }
+		if Chick.open(acct, cid, level, now) then
+			local v = { open = true, mine = false, gd = false, pct = 0, got = {}, an = 0, ag = {}, today = false, ready = 0, shown = true }
+			if Chick.canPick(acct, now) then
+				v.pick = true
+				v.lv = level
+				v.pct = Chick.xpPct(level)
+				v.to = Chick.xpTo(level)
+				v.can = 0
+				for _, c in acct.chars or {} do
+					if c.id == cid then
+						v.name = c.name
+					end
+				end
+				for _, r in D.levels do
+					if level >= r.lv then
+						v.can += 1
+					end
+				end
+			end
+			return v
 		end
 		return nil
 	end

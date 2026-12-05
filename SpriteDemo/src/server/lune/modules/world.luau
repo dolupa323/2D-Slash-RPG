@@ -255,9 +255,15 @@ local function selfView(s)
 		do -- 병아리 지원(2026-12-05 S649 — sim/chick.luau): 받을 것의 수(배너 · 왼쪽 아이콘의 노란 점) · 배너를 보일까 · 배너의 지금(병아리 캐릭터의 레벨 · 덤)
 			local Chick = require(lune.sim.chick)
 			view.ckReady = Chick.ready(s.acct, s.cid, s.hero.level)
+			local how = if Chick.shown(s.acct) then nil else Chick.open(s.acct, s.cid, s.hero.level)
+			local pick = (how == "low" or how == "fresh") and Chick.canPick(s.acct, os.time())
 			view.ck = if Chick.shown(s.acct) then { mine = Chick.isChick(s.acct, s.cid), pct = if Chick.isChick(s.acct, s.cid) and s.hero.ckXp then math.floor(s.hero.ckXp * 100 + 0.5) else 0, gd = s.acct.ck.gd == true, an = s.acct.ck.an }
-				elseif Chick.open(s.acct, s.cid, s.hero.level) == "low" then { open = true } -- (아직 시작하지 않았지만 받을 수 있다: 모든 캐릭터가 Lv.50 이하 — 「새 캐릭터로 시작」 배너 · S650)
+				-- (아직 시작하지 않았지만 받을 수 있다: 모든 캐릭터가 Lv.50 이하 — 「새 캐릭터로 시작」 배너 · S650 / 시작한 지 5일 안 — 「이 캐릭터로 시작」(pick) · S651)
+				elseif how == "low" or how == "fresh" then { open = true, pick = pick or nil }
 				else false
+			if pick then
+				view.ckReady += 1 -- (정할 수 있다 = 할 일이 있다 — 이벤트 아이콘의 노란 점)
+			end
 		end
 		view.achReady = Achieve.ready(s.acct.ach)
 	end
@@ -1344,7 +1350,7 @@ local function onCharsInner(player, action: string, a: any, b: any, burn: any) -
 		end
 		local data = Hero.pack(Hero.new(player.UserId, b))
 		data.bag.store = nil
-		local ckHow = require(lune.sim.chick).open(acct) -- 만들기 바로 전의 계정으로: 이 새 캐릭터가 병아리가 되는가("new" · "low" · "again" · nil)
+		local ckHow = require(lune.sim.chick).open(acct) -- 만들기 바로 전의 계정으로: 이 새 캐릭터가 병아리가 되는가("new" · "low" · "fresh"(시작한 지 5일 안 — S651) · "again" · nil)
 		local c = Account.add(acct, a, b, data, os.time())
 		-- 병아리 지원(2026-12-05 S649 · S650 사용자 "아예 캐릭터가 없는경우랑 레벨 50이하 캐릭터만 가진경우로 좀완화하자"): 캐릭터가 없거나 모두 Lv.50 이하인 계정이 만든 새 캐릭터 = 병아리 캐릭터 ·
 		--  졸업 전에 병아리를 지웠던 계정이면 이 캐릭터가 이어받는다(sim/chick.luau). 아래 달빛 버닝과 따로 정한다 — 둘 다 받을 수 있다(사용자 S650 "병아리 이벤트+달빛버닝이 가능해야해")
@@ -7969,7 +7975,21 @@ function World.start()
 			return if code == "off" then CW.off elseif code == "not" then CW.notMine elseif code == "low" then CW.low elseif code == "wait" then CW.notYet
 				elseif code == "had" then CW.had elseif code == "bad" then CW.bad else CW.full
 		end
-		if action == "take" or action == "att" then
+		if action == "pick" then
+			-- 이미 키운 캐릭터를 병아리로 정한다(2026-12-05 S651 사용자 "레밸은 높아도 시작한지 5일 이내라면 키운캐릭터도 병아리지원받을수있고 이미완료한것도 보상받을수있게"):
+			--  병아리 기록이 없고 계정이 시작한 지 5일 안일 때만(sim/chick.luau Chick.pick) · 지난 레벨의 성장 보상은 창의 칸을 눌러 받는다
+			local picked = Chick.pick(s.acct, h, s.cid, os.time())
+			ok = picked
+			if picked then
+				msg = Format.fill(CW.picked, { n = Chick.levelReady(s.acct, s.cid, h.level) })
+				s.dirty = true
+				saveSoon(s)
+				sendSelf(s)
+				Analytics.custom(s, "ChickStart", 1, "pick")
+			else
+				msg = CW.pickOff
+			end
+		elseif action == "take" or action == "att" then
 			local band = Cash.bandOf(Cash.topLevel(s.acct, h.level))
 			local n, bad, got = 0, "bad", {}
 			if action == "take" then
