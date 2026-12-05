@@ -192,8 +192,9 @@ function Guild.txMaster(old, by: string, target: string, at: number)
 end
 -- 관리자가 길드장을 옮긴다(2026-12-06 S656 사용자: "길드 마스터가 실수로 길드 모르는사람한테 넘겼는데 내가 어드민권한으로 길드마스터 옮겨줄수있게해줘"):
 --  target(그 길드의 길드원)이 길드장 · 지금의 길드장은 길드원으로(넘겨받은 모르는 사람이 부길드장으로 남아 내보내기 · 직위를 하지 못하게 — 제가 정한 것) · 길드의 기록에 「길드장」 한 줄(보통 넘기기와 같은 줄)
+--  oldRole = 지금 길드장이 내려가 받을 직위(S657 — 잘못 옮긴 것을 되돌릴 때 그 사람이 길드장이 되기 전의 직위 · 없으면 길드원)
 --  → 새 문서 | nil, 됐는가, 까닭("gone" · "notMember" · "already")
-function Guild.txAdminMaster(old, target: string, at: number)
+function Guild.txAdminMaster(old, target: string, at: number, oldRole: string?)
 	local doc = Guild.clean(old)
 	if not doc then
 		return nil, false, "gone"
@@ -203,11 +204,52 @@ function Guild.txAdminMaster(old, target: string, at: number)
 		return nil, false, "already"
 	end
 	doc = copy(doc)
-	doc.members[doc.master].r = "member"
+	doc.members[doc.master].r = if oldRole == "officer" then "officer" else "member"
 	doc.members[target].r = "master"
 	doc.master = target
 	note(doc, at, "master", doc.members[target].n)
 	return doc, true, nil
+end
+
+-- 길드 기록으로 본 길드장의 내력(S657 — 관리자의 「되돌리기」): 지금 길드장 바로 전의 길드장 이름 · 지금 길드장이 길드장이 되기 전의 직위
+--  기록 = 「만듦」(만든 사람 = 길드장) · 「들어옴」(길드원) · 「직위」(그 직위) · 「길드장」(그 사람이 길드장) — 50줄까지라 잘렸으면 만든 사람(들어온 때 = 길드를 만든 때)을 전 길드장으로 본다
+--  → 전 길드장의 이름 | nil, 지금 길드장의 전 직위("officer" · "member")
+function Guild.masterHistory(doc): (string?, string)
+	local cur = doc.members[doc.master]
+	local curName = if cur then cur.n else nil
+	local roleOf, before, prev, m = {}, {}, nil, nil
+	for _, e in doc.log or {} do
+		local a = e.a
+		if typeof(a) == "string" then
+			if e.k == "made" then
+				roleOf[a] = "master"
+				m = a
+			elseif e.k == "join" then
+				roleOf[a] = "member"
+			elseif e.k == "role" and (e.b == "officer" or e.b == "member") then
+				roleOf[a] = e.b
+			elseif e.k == "master" then
+				before[a] = roleOf[a]
+				if m and m ~= a then
+					roleOf[m] = "officer" -- (길드장을 넘긴 사람은 부길드장 — txMaster)
+				end
+				roleOf[a] = "master"
+				m = a
+			end
+			if (e.k == "made" or e.k == "master") and a ~= curName then
+				prev = a
+			end
+		end
+	end
+	if not prev then
+		for k, m in doc.members do
+			if k ~= doc.master and m.j == doc.made then
+				prev = m.n -- (기록이 잘렸다: 만든 사람)
+			end
+		end
+	end
+	local was = if curName then before[curName] else nil
+	return prev, if was == "officer" then "officer" else "member"
 end
 
 function Guild.txNotice(old, by: string, text: string, at: number)

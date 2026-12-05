@@ -5252,6 +5252,11 @@ local function onAdmin(player, what: string, a: any, b: any, c: any)
 		--  줄마다의 pv = 그 사람이 있는 서버의 판(World.onlinePush) — 옛 판 서버는 다시 시작하기 전까지 옛 코드를 돌린다
 		return { ok = true, msg = ("접속 %d명%s"):format(#rows, if live then " · 모든 서버" else " · 이 서버만(모든 서버의 목록을 읽지 못했다)"), all = rows, live = live,
 			pv = game.PlaceVersion, hc = SCENES.huntCap ~= nil and SCENES.huntCap.on ~= false }
+	elseif what == "guildMaster" then
+		-- 길드장 옮기기(2026-12-06 S657 사용자: "길드닉 받고 길드장이 될 캐릭터의 닉네임을 받아야지" — 관리 창 「정지」 탭의 「길드장 옮기기」):
+		--  a = 길드 이름 · b = 길드장이 될 캐릭터의 닉네임(비었으면 지금 · 전 길드장만 본다) · c = "back"이면 「되돌리기」(길드 기록의 전 길드장에게) → server guild.luau Guild.adminMaster
+		local ok, msg = require(script.Parent.guild).adminMaster(a, b, c == "back")
+		return { ok = ok, msg = msg }
 	elseif what == "macroAct" then
 		-- 한 사람에게 바로(2026-11-12 사용자: "즉시 경고메시지보내고 … 경험치 쿠폰도 지급할수있어야하고 제재도 즉시할수있어야하고 깜빵에 바로 넣을수도있어야하고 날파리를 날릴수도 있어야해"
 		--  · "룬의 저주 걸려있는사람 내가 풀어줄수있는기능도"): a = 닉네임 · b = 조치(warn · jail · unjail · fly · uncurse · coupon · ban) · c = 값(감옥의 분 · 쿠폰의 수)
@@ -5281,31 +5286,6 @@ local function onAdmin(player, what: string, a: any, b: any, c: any)
 				return no("저장소에 적지 못했다 — 다시 눌러 주세요")
 			end
 			return { ok = true, msg = ("%s: %s — 그 사람의 서버로 보냈다(접속하지 않았으면 다음에 들어올 때)"):format(shown, p.name) }
-		elseif b == "gmaster" then
-			-- 길드장 옮기기(2026-12-06 S656 사용자: "길드 마스터가 실수로 길드 모르는사람한테 넘겼는데 내가 어드민권한으로 길드마스터 옮겨줄수있게해줘"):
-			--  a = 길드장이 될 캐릭터의 닉네임 → 그 캐릭터가 든 길드에서 그 캐릭터가 길드장 · 지금의 길드장은 길드원(server guild.luau Guild.adminMaster — 길드 문서에 바로 쓴다 · 접속하지 않아도 된다)
-			--  그 캐릭터의 길드 = 이 서버에 있으면 지금의 것 · 아니면 저장된 계정의 캐릭터 자료(hero.guild)
-			local want = Account.nameKey(shown)
-			local cid, gid = nil, nil
-			local t = byUser[uid]
-			if t and t.hero and t.cid and t.name and Account.nameKey(t.name) == want then
-				cid, gid = t.cid, t.hero.guild
-			else
-				local raw, failed = require(script.Parent.store).loadAccount(uid)
-				if failed then
-					return no("계정을 읽지 못했다 — 다시 눌러 주세요")
-				end
-				for _, rc in (typeof(raw) == "table" and typeof(raw.chars) == "table" and raw.chars) or {} do
-					if typeof(rc) == "table" and typeof(rc.name) == "string" and Account.nameKey(rc.name) == want and typeof(rc.hero) == "table" then
-						cid, gid = rc.id, rc.hero.guild
-					end
-				end
-			end
-			if not cid then
-				return no(("%s: 그 닉네임의 캐릭터를 찾지 못했다"):format(shown))
-			end
-			local ok, msg = require(script.Parent.guild).adminMaster(uid, cid, gid)
-			return { ok = ok, msg = shown .. ": " .. msg }
 		elseif b == "ban" or b == "unban" then -- (unban = 정지 풀기 — 2026-12-01: 기록의 조치 줄에서도 푼다 · 정지 탭의 「풀기」와 같은 길)
 			return require(script.Parent.ban).run(player, a, b)
 		elseif b == "coupon" or b == "rename" then

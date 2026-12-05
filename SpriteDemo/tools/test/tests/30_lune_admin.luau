@@ -385,6 +385,14 @@ do
 				expect(b.x >= 0 and b.x + b.w <= w, ("단추가 창 안이다 「%s」(%d ~ %d)"):format(b.text, b.x, b.x + b.w))
 				expect(b.y >= 0 and b.y + 22 <= hgt - 52, ("단추가 창의 속 안이다(위아래) 「%s」(%d)"):format(b.text, b.y))
 			end
+			-- 「정지」 탭의 글(2026-12-06 S657 — 아래에 「길드장 옮기기」를 넣었다): 글이 칸에 들어가고 창의 속(위아래) 안이다 — 한국어 · 영문(그리는 때 옮긴 글)
+			if t.id == "ban" then
+				for _, x in texts do
+					local wide = pixelText.Measure(x.text, "small")
+					expect(wide <= x.width * x.lines, ("정지 탭: 「%s」가 칸에 들어간다(%d / %d)"):format(x.text, wide, x.width * x.lines))
+					expect(x.y >= 0 and x.y + 12 * x.lines <= hgt - 52, ("정지 탭: 「%s」가 창의 속 안이다(y %d)"):format(x.text, x.y))
+				end
+			end
 			-- 그려진 단추를 차례로 모두 누른다(누르면 다시 그려지는 단추도 있어 이름으로 다시 찾는다)
 			local names = {}
 			for _, b in buttons do

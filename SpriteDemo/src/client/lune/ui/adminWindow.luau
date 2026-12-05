@@ -196,6 +196,7 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 	local macroTopInfo = { pages = 1, total = 0, more = false } -- 서버가 쪽마다 보낸다(2026-11-13 — 모든 계정: 쪽마다 서버에 묻는다)
 	local macroRecTab = "day" -- 한 계정의 기록의 아래 칸: "day" 날마다 · "hand" 손의 기록 · "ep" 구간 · 경고(2026-11-16)
 	local banName, banGot = "", nil -- 정지 탭: 적은 닉네임 · 서버가 찾아 준 그 사람(계정 번호 · 로블록스 이름)
+	local gmGuild, gmNick, gmMsg = "", "", nil -- 정지 탭 아래 「길드장 옮기기」(2026-12-06 S657): 길드 이름 · 길드장이 될 캐릭터의 닉네임 · 서버의 답 { ok, msg }
 	-- 「DPS」 탭(2026-11-25): 서버가 보낸 것 { back, class, sum, rows, pages, page } · 물어 본 적이 있는가(탭을 처음 열 때 한 번 묻는다)
 	local dpsGot, dpsAsked = nil :: any, false
 	-- 「보스 DPS」 탭(2026-11-29): 서버가 보낸 것 { back, boss, mode, class, run, sum, top, rows, pages, page, sk } · 물어 본 적이 있는가
@@ -620,7 +621,6 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 						{ "저주 풀기", "uncurse" }, { "쿠폰 +1", "coupon", 1 }, { "쿠폰 +10", "coupon", 10 }, { "이름 변경권", "rename", 1 }, { "정지", "ban" }, { "정지 풀기", "unban" }, -- (이름 변경권 = 이름 바꾸기 주문서 하나 — 2026-11-14)
 						if r.trust then { "확인 거두기", "untrust" } else { "사람 확인", "trust" }, -- (사람 확인 = 이 계정을 사람으로 지정: 감옥 · 자동 경고 · 잦은 확인에서 뺀다 — 2026-11-19)
 						{ "드롭 패스", "pass", "drop125" }, { "경험치 패스", "pass", "xp125" }, -- (영구 패스를 계정에 준다 — 로블록스 패스와 같은 효과 · 루나는 그대로 · 2026-12-06)
-						{ "길드장", "gmaster" }, -- (이 닉네임의 캐릭터를 제 길드의 길드장으로 · 지금의 길드장은 길드원 — 2026-12-06 S656 · 「길드장으로」는 62점이라 둘째 줄을 넘어 셋째 줄이 생겨 아래 칸이 줄었다(시험 30) → 44점)
 					}
 					local bx, by = 0, y + 2
 					for i, act in acts do
@@ -904,6 +904,50 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 			Ui.text(p, "로블록스가 같은 사람의 부계정으로 보는 계정도 막는다.", 0, y + 28, w, { color = C.off })
 			Ui.text(p, "IP는 로블록스가 주지 않아 쓰지 않는다.", 0, y + 42, w, { color = C.off })
 			Ui.text(p, "풀기 = 정지를 푼다 · 관리자는 정지할 수 없다.", 0, y + 56, w, { color = C.off })
+			-- 길드장 옮기기(2026-12-06 S657 사용자: "길드닉 받고 길드장이 될 캐릭터의 닉네임을 받아야지"): 길드 이름 + 길드장이 될 캐릭터의 닉네임 → 「길드장 옮기기」
+			--  그 길드의 길드원 가운데 그 닉네임이 길드장 · 지금의 길드장은 길드원(server guild.luau Guild.adminMaster) · 닉네임을 비우고 누르면 지금 · 전 길드장만 본다(바꾸지 않는다)
+			--  (탭 줄이 꽉 차 「길드」 탭을 따로 두지 않고 여기에 — 제가 정한 것)
+			y += 80
+			Ui.line(p, 0, y, w)
+			Ui.text(p, "길드장 옮기기", 0, y + 6, w, { color = C.text })
+			Ui.text(p, "길드 이름", 0, y + 28, 78, { color = C.dim })
+			local gField = Ui.field(p, 82, y + 22, w - 82 - 104, 22, "길드 이름")
+			gField.Name = "GuildMasterGuild"
+			gField.Text = gmGuild
+			gField:GetPropertyChangedSignal("Text"):Connect(function()
+				gmGuild = gField.Text
+			end)
+			local function gmAsk(nick: any, back: any)
+				ask("guildMaster", gField.Text, nick, back, function(got)
+					if alive and typeof(got) == "table" then
+						gmMsg = { ok = got.ok == true, msg = tostring(got.msg or "") }
+						if tab == "ban" then
+							view.draw()
+						end
+					end
+				end)
+			end
+			-- 되돌리기(S657 사용자 "리틀단을 원래 주인한테 돌려줘야하는거고"): 길드 기록의 전 길드장에게 · 지금 길드장은 그 전의 직위로
+			Ui.button(p, "되돌리기", w - 100, y + 22, 100, function()
+				gmAsk(nil, "back")
+			end, { h = 22 }).frame.Name = "Do_guildMasterBack"
+			Ui.text(p, "새 길드장", 0, y + 54, 78, { color = C.dim })
+			local nField = Ui.field(p, 82, y + 48, w - 82 - 104, 22, "길드장이 될 캐릭터의 닉네임")
+			nField.Name = "GuildMasterNick"
+			nField.Text = gmNick
+			nField:GetPropertyChangedSignal("Text"):Connect(function()
+				gmNick = nField.Text
+			end)
+			Ui.button(p, "길드장 옮기기", w - 100, y + 48, 100, function()
+				gmAsk(nField.Text, nil)
+			end, { h = 22, main = true }).frame.Name = "Do_guildMaster"
+			if gmMsg then
+				Ui.text(p, gmMsg.msg, 0, y + 76, w, { color = if gmMsg.ok then C.green else C.red, lines = 2, line = 14 }).label.Frame.Name = "GuildMasterResult"
+			else
+				Ui.text(p, "옮기기 = 그 길드의 길드원이 길드장 · 지금 길드장은 길드원으로.", 0, y + 76, w, { color = C.off })
+				Ui.text(p, "되돌리기 = 길드 기록의 전 길드장에게 · 지금 길드장은 전 직위로.", 0, y + 90, w, { color = C.off })
+				Ui.text(p, "새 길드장을 비우고 옮기기 = 바꾸지 않고 지금 · 전 길드장만 본다.", 0, y + 104, w, { color = C.off })
+			end
 		elseif tab == "event" then
 			-- 겨울 · 크리스마스 시험(2026-11-28 사용자: "이벤트로 얻어지는 모든건 내가 어드민기능으로 그냥 획득해볼수 있어야해 그래야 테스트를하니까"):
 			--  「물품 모두 받기」 = 겨울 이벤트(상점 · 패스 · 여정 · 버닝) · 크리스마스 선물의 탈것 · 펫 · 데미지 스킨 · 말풍선 · 이름표(계정) · 칭호(이 캐릭터) — 서버 World.winterAdmin

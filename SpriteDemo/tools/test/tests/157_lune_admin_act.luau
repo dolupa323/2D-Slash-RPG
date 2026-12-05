@@ -275,34 +275,52 @@ do
 	expect(Cash.passGiven(sR.acct.bm, "drop125") and sR.hero.passDrop == 0.25, "들어오자 드롭률 패스가 붙었다")
 	World.removePlayer(pR)
 end
--- 길드장 옮기기(2026-12-06 S656 사용자: "길드 마스터가 실수로 길드 모르는사람한테 넘겼는데 내가 어드민권한으로 길드마스터 옮겨줄수있게해줘"):
---  기록의 「길드장으로」 = macroAct b "gmaster" · a = 길드장이 될 캐릭터의 닉네임 → 그 캐릭터가 든 길드에서 길드장 · 지금의 길드장은 길드원(접속 중 · 접속하지 않은 사람 모두)
+-- 길드장 옮기기(2026-12-06 S657 사용자: "길드닉 받고 길드장이 될 캐릭터의 닉네임을 받아야지"):
+--  관리 창 「정지」 탭 = World onAdmin "guildMaster" · a = 길드 이름 · b = 길드장이 될 캐릭터의 닉네임 · c = "back"이면 되돌리기
+--  그 길드의 문서에서 그 닉네임을 찾는다(접속 · 그 캐릭터가 든 다른 길드와 상관없다 — S656은 그 캐릭터의 길드를 바꿔 다른 길드의 길드장이 바뀌었다)
 do
 	local GSim = req("ReplicatedStorage/shared/lune/sim/guild")
 	local Rank = req("ReplicatedStorage/shared/lune/sim/rank")
 	local GuildServer = req("ServerScriptService/server/lune/modules/guild")
-	local STRANGER = "c999_1"
+	local STRANGER, OTHER = "c999_1", "c998_1"
 	local TK = Rank.charKey(pT.UserId, sT.cid)
+	local function gm(gname, nick, back)
+		return handlers.Admin(pA, "guildMaster", gname, nick, back)
+	end
+	-- 「시험단」: 모르는이(길드장) · 조치받는이(길드원) / 「옆길드」: 옆사람(길드장) · 조치받는이는 없다
 	local d0 = GSim.txCreate(nil, "gt1", "시험단", STRANGER, GSim.card("모르는이", "riven", 60), 1)
 	GuildServer.memory["g_gt1"] = GSim.txJoin(d0, TK, GSim.card("조치받는이", "axion", 1), STRANGER, 2)
+	GuildServer.memory["n_시험단"] = { g = "gt1" }
+	GuildServer.memory["g_gt2"] = GSim.txCreate(nil, "gt2", "옆길드", OTHER, GSim.card("옆사람", "mooni", 60), 1)
+	GuildServer.memory["n_옆길드"] = { g = "gt2" }
 	sT.hero.guild, sT.hero.gname = "gt1", "시험단"
-	local r = act("조치받는이", "gmaster")
+	local r = gm("옆길드", "조치받는이")
+	expect(r and not r.ok and r.msg == "「옆길드」에 「조치받는이」 길드원이 없다" and GuildServer.memory["g_gt2"].master == OTHER, "다른 길드의 길드원은 그 길드의 길드장이 되지 않는다(옆길드 그대로) — " .. tostring(r and r.msg))
+	r = gm("시험단", "조치받는이")
 	local doc = GuildServer.memory["g_gt1"]
-	expect(r and r.ok and doc.master == TK and doc.members[TK].r == "master" and doc.members[STRANGER].r == "member", "길드장으로: 이 서버의 캐릭터가 길드장 · 넘겨받았던 사람은 길드원 — " .. tostring(r and r.msg))
-	expect(not act("조치받는이", "gmaster").ok, "이미 길드장이면 그대로")
-	expect(not act("없는닉네임", "gmaster").ok, "없는 닉네임")
-	expect(handlers.Admin(pT, "macroAct", "조치받는이", "gmaster") == nil or not handlers.Admin(pT, "macroAct", "조치받는이", "gmaster").ok, "관리자가 아니면 듣지 않는다")
-	-- 접속하지 않은 캐릭터: 저장된 계정의 캐릭터 자료(hero.guild)로 찾는다
+	expect(r and r.ok and doc.master == TK and doc.members[TK].r == "master" and doc.members[STRANGER].r == "member", "길드장 옮기기: 조치받는이가 길드장 · 모르는이는 길드원 — " .. tostring(r and r.msg))
+	expect(GuildServer.memory["g_gt2"].master == OTHER, "옆길드는 그대로")
+	expect(not gm("시험단", "조치받는이").ok, "이미 길드장이면 그대로")
+	expect(not gm("시험단", "없는닉네임").ok, "그 길드에 없는 닉네임")
+	expect(not gm("없는길드", "조치받는이").ok, "없는 길드")
+	local q = gm("시험단", "")
+	expect(q and q.ok and q.msg == "「시험단」 지금 길드장 조치받는이 · 전 길드장(기록) 모르는이" and GuildServer.memory["g_gt1"].master == TK, "닉네임을 비우면 보기만 — " .. tostring(q and q.msg))
+	local notAdmin = handlers.Admin(pT, "guildMaster", "시험단", "모르는이")
+	expect((notAdmin == nil or not notAdmin.ok) and GuildServer.memory["g_gt1"].master == TK, "관리자가 아니면 듣지 않는다")
+	-- 되돌리기: 기록의 전 길드장(모르는이)에게 · 조치받는이는 길드장이 되기 전의 직위(길드원)로
+	r = gm("시험단", nil, "back")
+	doc = GuildServer.memory["g_gt1"]
+	expect(r and r.ok and doc.master == STRANGER and doc.members[STRANGER].r == "master" and doc.members[TK].r == "member", "되돌리기: 모르는이가 다시 길드장 · 조치받는이는 길드원 — " .. tostring(r and r.msg))
+	-- 접속하지 않은 캐릭터도(문서에서 찾는다)
 	local pG, sG = enter(8576, "길드원나감")
 	local GK = Rank.charKey(pG.UserId, sG.cid)
-	GuildServer.memory["g_gt1"] = GSim.txJoin(GuildServer.memory["g_gt1"], GK, GSim.card("길드원나감", "axion", 1), TK, 3)
+	GuildServer.memory["g_gt1"] = GSim.txJoin(GuildServer.memory["g_gt1"], GK, GSim.card("길드원나감", "axion", 1), STRANGER, 3)
 	sG.hero.guild, sG.hero.gname = "gt1", "시험단"
 	World.removePlayer(pG)
-	r = act("길드원나감", "gmaster")
+	r = gm("시험단", "길드원나감")
 	doc = GuildServer.memory["g_gt1"]
-	expect(r and r.ok and doc.master == GK and doc.members[TK].r == "member", "길드장으로: 접속하지 않은 캐릭터도(저장된 자료) — " .. tostring(r and r.msg))
+	expect(r and r.ok and doc.master == GK and doc.members[STRANGER].r == "member", "접속하지 않은 캐릭터도 — " .. tostring(r and r.msg))
 	sT.hero.guild, sT.hero.gname = nil, nil
-	expect(not act("조치받는이", "gmaster").ok, "길드에 든 캐릭터가 아니면 안 된다")
 end
 local _ = sA
 World.removePlayer(pT)

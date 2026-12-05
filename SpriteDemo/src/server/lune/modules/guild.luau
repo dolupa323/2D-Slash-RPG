@@ -1224,26 +1224,73 @@ function Guild.charDeleted(userId: number, cid: number, id: any)
 	end
 end
 
--- 관리자가 길드장을 옮긴다(2026-12-06 S656 — 관리 창 「매크로」 기록의 「길드장으로」 · world.luau onAdmin "macroAct" b = "gmaster"):
---  그 캐릭터(userId · cid)가 든 길드 id의 문서에서 그 캐릭터를 길드장으로(sim/guild.luau txAdminMaster — 지금의 길드장은 길드원) · 저장소에 바로 쓰고 모든 서버에 알린다(그 길드 사람들의 창 · 이름표가 다시 읽는다)
+-- 관리자가 길드장을 옮긴다(2026-12-06 S657 사용자: "길드닉 받고 길드장이 될 캐릭터의 닉네임을 받아야지" — 관리 창 「정지」 탭의 「길드장 옮기기」 · world.luau onAdmin "guildMaster"):
+--  gname = 길드 이름 · nick = 길드장이 될 캐릭터의 닉네임 → 그 길드의 문서에서 그 닉네임의 길드원을 찾아 길드장으로(sim/guild.luau txAdminMaster — 지금의 길드장은 길드원) ·
+--  저장소에 바로 쓰고 모든 서버에 알린다(그 길드 사람들의 창 · 이름표가 다시 읽는다 · 접속하지 않아도 된다). 그 길드의 길드원이 아니면 바꾸지 않는다.
+--  nick이 비었으면 바꾸지 않고 지금 길드장 · 기록의 전 길드장만 알린다(잘못 옮긴 것을 되돌릴 때 — 길드 기록의 「만듦」 · 「길드장」 줄)
+--  (그 전 S656: 닉네임 하나만 받아 그 캐릭터가 든 길드를 찾았다 — 엉뚱한 길드(리틀단)의 길드장이 바뀌었다)
 --  → 됐는가, 관리 창에 보일 글
-function Guild.adminMaster(userId: number, cid: number, id: any): (boolean, string)
-	if typeof(id) ~= "string" then
-		return false, "길드에 든 캐릭터가 아니다"
+--  back = true(「되돌리기」): 닉네임 대신 길드 기록의 전 길드장에게 돌려주고, 지금 길드장은 길드장이 되기 전의 직위로(sim/guild.luau masterHistory — S656의 잘못 옮긴 것을 되돌린다)
+function Guild.adminMaster(gname: any, nick: any, back: any): (boolean, string)
+	local function trim(v: any): any
+		return if typeof(v) == "string" then string.match(v, "^%s*(.-)%s*$") else v -- (앞뒤 빈칸은 무시)
 	end
-	local key = Rank.charKey(userId, cid)
-	local wrote, done, why, doc = update("g_" .. id, function(old)
-		return Sim.txAdminMaster(old, key, os.time())
+	gname, nick = trim(gname), trim(nick)
+	local low = lowerName(gname)
+	if not low or low == "" then
+		return false, "길드 이름을 적어 주세요"
+	end
+	local ok, v = read("n_" .. low, true)
+	if not ok then
+		return false, "저장소를 읽지 못했다 — 다시 눌러 주세요"
+	end
+	local id = if typeof(v) == "table" and typeof(v.g) == "string" then v.g else nil
+	local doc = nil
+	if id then
+		local got, d = fetch(id, true)
+		if not got then
+			return false, "저장소를 읽지 못했다 — 다시 눌러 주세요"
+		end
+		doc = d
+	end
+	if not doc then
+		return false, ("「%s」 길드가 없다"):format(tostring(gname))
+	end
+	local cur = doc.members[doc.master]
+	local curName = if cur then cur.n else "-"
+	local prev, wasRole = Sim.masterHistory(doc)
+	if back == true then
+		if not prev then
+			return false, ("「%s」 기록에 전 길드장이 없다"):format(doc.name)
+		end
+		nick = prev
+	end
+	local want = if typeof(nick) == "string" then Account.nameKey(nick) else ""
+	if want == "" then
+		return true, ("「%s」 지금 길드장 %s · 전 길드장(기록) %s"):format(doc.name, curName, prev or "없음")
+	end
+	local key = nil
+	for k, m in doc.members do
+		if Account.nameKey(m.n) == want then
+			key = k
+		end
+	end
+	if not key then
+		return false, ("「%s」에 「%s」 길드원이 없다"):format(doc.name, tostring(nick))
+	end
+	local oldRole = if back == true then wasRole else "member"
+	local wrote, done, why, new = update("g_" .. id, function(old)
+		return Sim.txAdminMaster(old, key, os.time(), oldRole)
 	end)
 	if not wrote then
 		return false, "저장소에 적지 못했다 — 다시 눌러 주세요"
 	elseif not done then
-		return false, if why == "already" then "이미 그 길드의 길드장이다" elseif why == "notMember" then "그 길드의 길드원이 아니다" else "없는 길드다"
+		return false, if why == "already" then ("이미 「%s」의 길드장이다"):format(doc.name) elseif why == "notMember" then ("「%s」에 「%s」 길드원이 없다"):format(doc.name, tostring(nick)) else ("「%s」 길드가 없다"):format(tostring(gname))
 	end
-	remember(id, doc)
+	remember(id, new)
 	publish(id)
 	ping(id)
-	return true, ("「%s」의 길드장이 됐다(전 길드장은 길드원으로)"):format(doc.name)
+	return true, ("「%s」 길드장 %s → %s(%s: %s)"):format(new.name, curName, new.members[key].n, curName, if oldRole == "officer" then "부길드장" else "길드원")
 end
 
 -- 그 캐릭터가 길드 하우스에 들어가도 되는가(world.luau가 방에 들일 때 다시 본다)
