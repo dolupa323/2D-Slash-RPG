@@ -6,6 +6,7 @@ local CHARS = require(data["chars.generated"])
 local ASSETS = require(data["assets.generated"])
 local DYE = require(data["dye.generated"])
 local Stage = require(script.Parent.stage)
+local Warm = require(script.Parent.warm)
 
 -- 무기 · 로브 색(염색 — 2026-10-22 · 공방 design/dye.js): 영웅의 장에는 염색 판에서의 자리(8 · 9번째 수)가 있다.
 --  로브 = 몸의 점만 흰색으로 담은 판(DYE.body)에 그 색을 입혀 · 무기 = 그 색의 판(DYE.point[].page)을 그대로, 캐릭터 그림의 아이로 겹친다(자리 · 크기 · 보이기를 따른다)
@@ -34,6 +35,32 @@ function Sprite.has(who: string): boolean
 	return CHARS.chars[who] ~= nil
 end
 
+-- 그 캐릭터가 쓰는 판들(모든 동작의 모든 장 — 그림의 에셋 id) · 실루엣(mask)이면 실루엣 판들. 캐릭터마다 한 번 센다
+local pagesOf: { [string]: { string } } = {}
+function Sprite.pagesOf(who: string, mask: boolean?): { string }
+	local key = who .. (if mask then "#m" else "")
+	local got = pagesOf[key]
+	if got then
+		return got
+	end
+	local char = CHARS.chars[who]
+	local files = if mask then CHARS.masks else CHARS.pages
+	local seen, list = {}, {}
+	for _, c in (char and char.clips) or {} do
+		for _, f in c.frames do
+			if f and not seen[f[1]] then
+				seen[f[1]] = true
+				local id = ASSETS[files[f[1]]]
+				if id then
+					table.insert(list, id)
+				end
+			end
+		end
+	end
+	pagesOf[key] = list
+	return list
+end
+
 function Sprite.new(parent: Instance, who: string, z: number?, mask: boolean?)
 	local char = CHARS.chars[who]
 	assert(char, "없는 캐릭터 " .. tostring(who))
@@ -46,6 +73,8 @@ function Sprite.new(parent: Instance, who: string, z: number?, mask: boolean?)
 	self.label.ZIndex = z or 1
 	self.label.Visible = false
 	self.page = 0
+	-- 이 그림이 살아 있는 동안 그 캐릭터의 판을 모두 미리 받아 띄워 둔다(2026-12-05 — 동작이 바뀌어 처음 쓰는 판으로 넘어갈 때 보스가 깜빡였다: warm.luau)
+	Warm.bind(self.label, Sprite.pagesOf(who, mask))
 	return self
 end
 
