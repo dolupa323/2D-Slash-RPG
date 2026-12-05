@@ -2407,7 +2407,7 @@ return {
 						boil2 = { 1, 2 },
 						stagger2 = { 3, 8 },
 						boil3 = { 1, 2 },
-						stagger3 = { 3, 8 },
+						stagger3 = { 2, 8 },
 						under = { 1, 2 },
 					},
 				},
