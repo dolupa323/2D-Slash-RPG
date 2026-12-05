@@ -113,6 +113,7 @@ local HallWindow = require(script.Parent.ui.hallWindow) -- 명예의 전당(순�
 local MapWindow = require(script.Parent.ui.mapWindow) -- 월드맵(지역의 맵들)
 local BossView = require(script.Parent.bossView) -- 스토리 보스: 예고 · 이펙트 · 화면 위의 체력 바
 local Curtain = require(script.Parent.curtain) -- 막: 장면이 바뀔 때 화면을 덮고 그 사이에 새 장면의 그림을 다 불러온다
+local Preload = require(script.Parent.preload) -- 미리 받기: 지금 · 이웃 장면 · 내 직업의 스킬 이펙트 · UI의 그림(2026-12-05)
 local AdminWindow = require(script.Parent.ui.adminWindow) -- 관리 창(관리자에게만 메뉴에 보인다 — 명령은 서버가 계정 번호로 다시 가린다)
 
 local STEP = 1 / 60
@@ -568,6 +569,7 @@ local function enterScene(key: string, x: number, y: number, room)
 		state.body.run, state.body.jump = state.me.run or 1, state.me.jump or 1 -- 걸음 · 뛰는 힘의 배수(패시브)는 장면이 바뀌어도 그대로
 	end
 	state.sprite = Sprite.new(state.view.heroLayer, state.who, RideView.Z.me) -- (my band: pets / summons 1 - mount 2 - hero 3 - mount-back 4 · the dash afterimages are 0 = under my band - 2026-11-24 night · 2026-12-04 S613 four levels)
+	pcall(Preload.kit, state.who) -- 내 직업의 스킬 이펙트 판을 모두 미리 받는다(처음 쓰는 스킬이 비어 보이지 않게 — 2026-12-05)
 	-- 기간 이벤트의 날아다니는 장식(2026-10-29 — 사냥터에서만 · 그 기간에만: eventFly.luau)
 	state.eventFly = state.eventFly or require(script.Parent.eventFly)
 	state.eventFly.enter(state.view, scene)
@@ -753,6 +755,10 @@ local sceneNext: any = nil
 local sceneRunning = false
 local function showLoaded()
 	Curtain.load({ Stage.gui })
+	-- 2026-12-05(사용자 "맵도, 스킬도 모든것들이 이런식으로 최적화하자"): 막이 기다린 그림을 그대로 쥐고(오래 있어도 내려지지 않게) · 문으로 이어진 장면의 그림을 뒤에서 미리 받는다(preload.luau)
+	pcall(function()
+		Preload.scene(state.sceneKey, Curtain.images({ Stage.gui }))
+	end)
 end
 local function goScene(want: any)
 	sceneNext = want
@@ -4218,6 +4224,7 @@ end
 
 function Boot.start()
 	Stage.init()
+	pcall(Preload.ui) -- 글씨 · UI 판 · 보스 체력바 · 월드맵 · 상점 배경 · 컷신의 그림을 시작할 때 받아 늘 쥔다(창을 처음 열 때 비어 보이지 않게 — 2026-12-05)
 	Overlay.init()
 	Input.init()
 	-- 퀵슬롯 · 스마트폰 단추에 놓인 소비 아이템의 숫자 = 가방에 든 그 아이템의 수

@@ -118,4 +118,103 @@ runTest("그림이 생기면 그 캐릭터의 판을 모두 띄운다", function
 	eq(Warm.count(), 0, "다시 치운다")
 end)
 
+-- 미리 받기(2026-12-05 S644 — 사용자 "맵도, 스킬도 모든것들이 이런식으로 최적화하자": client/lune/preload.luau)
+runTest("내 직업의 스킬 이펙트 판 — 직업끼리 모았다", function()
+	local Preload = req("Client/lune/preload")
+	local Warm, Sprite = req("Client/lune/warm"), req("Client/lune/sprite") -- (시험마다 모듈을 새로 부른다 — Preload가 쓰는 것과 같은 것)
+	local most = { axion = 3, riven = 2, reaper = 3, mooni = 4, salamander = 8 }
+	for cls, cap in most do
+		local pages = Preload.kitPages(cls)
+		expect(#pages >= 1 and #pages <= cap, ("%s: 스킬 이펙트 판 %d장(%d장 이하 — 전에는 직업 하나가 2 ~ 9장에 흩어져 있었다)"):format(cls, #pages, cap))
+	end
+	-- 그 직업의 이펙트(이름 머리)는 모두 그 판들 안에 있다
+	local pages = {}
+	for _, id in Preload.kitPages("salamander") do
+		pages[id] = true
+	end
+	for name in CHARS.chars do
+		if string.sub(name, 1, 7) == "pfx_sl_" or string.sub(name, 1, 7) == "or3_sl_" then
+			for _, id in Sprite.pagesOf(name) do
+				expect(pages[id] == true, "살라맨더의 이펙트 " .. name .. "의 판을 미리 받는다")
+			end
+		end
+	end
+	Preload.kit("mooni")
+	eq(#Warm.groupOf("kit"), #Preload.kitPages("mooni"), "kit 무리 = 무니의 이펙트 판")
+	Preload.kit("riven")
+	eq(#Warm.groupOf("kit"), #Preload.kitPages("riven"), "직업이 바뀌면 그 직업의 것으로 바꾼다")
+end)
+
+runTest("장면: 지금 장면을 쥐고 이웃 장면을 미리 받는다", function()
+	local Preload = req("Client/lune/preload")
+	local Warm, Sprite = req("Client/lune/warm"), req("Client/lune/sprite") -- (시험마다 모듈을 새로 부른다 — Preload가 쓰는 것과 같은 것)
+	local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
+	-- 모든 장면: 그림 파일을 하나 이상 찾는다(땅 · 배경) · 이웃은 있는 장면만
+	local withNext, key = 0, nil
+	for k in SCENES.scenes do
+		local pngs = Preload.sceneImages(k)
+		local sc = SCENES.scenes[k]
+		if #(sc.ground or {}) > 0 or #(sc.layers or {}) > 0 then -- (감옥처럼 그림 없는 검은 방은 빼고)
+			expect(#pngs >= 1, k .. ": 장면의 그림 파일을 찾는다")
+		end
+		local near = Preload.neighbors(k)
+		for _, n in near do
+			expect(SCENES.scenes[n] ~= nil and n ~= k, k .. " → " .. n .. ": 이웃은 있는 장면")
+		end
+		if #near > 0 then
+			withNext += 1
+			key = key or k
+		end
+	end
+	expect(withNext > 100, ("문으로 이어진 장면 %d개"):format(withNext))
+	-- 장면이 열렸다: 지금 장면의 그림 = scene 무리 · 이웃의 그림 = next 무리(지금 장면에 있는 것은 빼고 · 한도 안)
+	local cur = Preload.sceneImages(key)
+	Preload.scene(key, cur)
+	eq(#Warm.groupOf("scene"), #cur, "scene 무리 = 막이 기다린 그림")
+	local nxt = Warm.groupOf("next")
+	expect(#nxt >= 1 and #nxt <= Preload.NEXT_PNG + Preload.NEXT_CHARS, ("next 무리 %d장(한도 %d)"):format(#nxt, Preload.NEXT_PNG + Preload.NEXT_CHARS))
+	local inCur = {}
+	for _, id in cur do
+		inCur[id] = true
+	end
+	for _, id in nxt do
+		expect(not inCur[id], "이웃 무리에 지금 장면의 그림은 없다")
+	end
+	-- 다른 장면으로: 앞 장면의 무리를 놓고 새것을 쥔다(놓은 것은 LINGER초 뒤에 치운다)
+	local before = Warm.count()
+	local other = Preload.neighbors(key)[1]
+	Preload.scene(other, (Preload.sceneImages(other)))
+	advance(Warm.LINGER + 5)
+	expect(Warm.count() <= before + 60, "장면을 옮겨도 쥔 판이 쌓이지 않는다")
+end)
+
+runTest("UI의 그림 — 시작할 때 늘 쥔다", function()
+	local Preload = req("Client/lune/preload")
+	local Warm, Sprite = req("Client/lune/warm"), req("Client/lune/sprite") -- (시험마다 모듈을 새로 부른다 — Preload가 쓰는 것과 같은 것)
+	local ui = Preload.uiImages()
+	local want = { "ui_kit.png", "bossbar.png", "shop_bg.png", "font_body_o_1.png", "font_small_1.png" }
+	local has = {}
+	for _, id in ui do
+		has[id] = true
+	end
+	for _, f in want do
+		expect(ASSETS[f] ~= nil and has[ASSETS[f]] == true, "UI 무리에 " .. f)
+	end
+	local maps = 0
+	for f, id in ASSETS do
+		if string.sub(f, 1, 9) == "worldmap_" then
+			maps += 1
+			expect(has[id] == true, "UI 무리에 " .. f)
+		end
+	end
+	expect(maps >= 8, "월드맵 그림 " .. maps .. "장")
+	for f, id in ASSETS do
+		if string.sub(f, 1, 6) == "chars_" or string.sub(f, 1, 7) == "ground_" then
+			expect(not has[id], "UI 무리에 캐릭터 · 땅의 판은 없다: " .. f)
+		end
+	end
+	Preload.ui()
+	eq(#Warm.groupOf("ui"), #ui, "ui 무리")
+end)
+
 finish()

@@ -140,6 +140,22 @@ function Warm.bind(label: any, imgs: { string })
 	end
 end
 
+-- 이름 붙인 무리(지금 장면 · 이웃 장면 · 내 직업의 이펙트 · UI — preload.luau): 새 목록을 쥐고 그 이름의 앞 목록을 놓는다(같은 것은 쥔 채로 — 먼저 쥐고 나중에 놓는다)
+local groups: { [string]: { string } } = {}
+function Warm.group(name: string, imgs: { string })
+	local old = groups[name]
+	groups[name] = imgs
+	Warm.hold(imgs)
+	if old then
+		Warm.release(old)
+	end
+end
+
+-- 그 무리가 지금 쥔 목록(확인용)
+function Warm.groupOf(name: string): { string }
+	return groups[name] or {}
+end
+
 -- 지금 쥔 판의 수(확인용 — 관리 · 시험)
 function Warm.count(): number
 	local n = 0
