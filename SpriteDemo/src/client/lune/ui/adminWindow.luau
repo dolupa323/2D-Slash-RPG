@@ -918,6 +918,12 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 			y = row(p, y, "산타 레이드", {
 				{ text = "산타 부르기", id = "santaCall", w = 90, on = function() ask("santa") end },
 			})
+			-- 병아리 지원(2026-12-05 S649 — sim/chick.luau): 이 캐릭터를 병아리로(새 기록) · 출석 한 칸 · 기록 지우기
+			y = row(p, y, "병아리 지원", {
+				{ text = "병아리로", id = "ckOn", w = 70, on = function() ask("ckOn") end },
+				{ text = "출석 +1", id = "ckDay", w = 60, on = function() ask("ckDay") end },
+				{ text = "기록 지우기", id = "ckOff", w = 80, on = function() ask("ckOff") end },
+			})
 			Ui.text(p, "받은 것은 이 계정에 남는다 · 날짜 미리 보기 = 이벤트 창 맨 아래", 0, y, w, { color = C.off })
 			y += 18
 			-- 기간 이벤트의 사탕(2026-10-29 사용자: "나 어드민 호박사탕 지급 탭 만들어주고"): 나에게 · 닉네임에게 — 서버가 이 서버에 있으면 바로 · 다른 서버에 있으면 곧 ·

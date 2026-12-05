@@ -1219,7 +1219,8 @@ end
 -- 사냥 경험치 배율: 경험치 쿠폰(30분 1.5배)과 영구 게임 패스(h.passXp — 경험치 1.25배 패스 = 0.25)를 더한다(둘 다면 1.75배 — 2026-10-22 제가 정한 것)
 function Cash.expMul(h): number
 	-- (h.wnXp = 겨울 이벤트의 덤 — 눈 치우기의 사냥 버프 + 겨울 패스 프리미엄 · sim/winter.luau의 Winter.apply · 2026-11-24)
-	return 1 + (if (h.expLeft or 0) > 0 then D.rules.exp.mul - 1 else 0) + (h.passXp or 0) + (h.wnXp or 0)
+	-- (h.ckXp = 병아리 지원의 덤 — 병아리 캐릭터의 레벨 구간마다 · sim/chick.luau의 Chick.apply · 2026-12-05)
+	return 1 + (if (h.expLeft or 0) > 0 then D.rules.exp.mul - 1 else 0) + (h.passXp or 0) + (h.wnXp or 0) + (h.ckXp or 0)
 end
 -- 장비 · 재료 · 귀한 물건이 나올 확률의 배율: 드롭률 쿠폰(30분 1.5배 — 2026-10-27)과 영구 게임 패스(h.passDrop — 드롭률 1.25배 패스 = 0.25)를 더한다(둘 다면 1.75배).
 --  달돈 · 달가루 · 퀘스트 물건에는 붙지 않는다(sim/room.luau의 lootFor). 주간 보스의 이름 붙은 장비에는 파티에서 가장 높은 사람의 이 배율이 붙는다(sim/weekly.luau의 roll — 2026-10-27)

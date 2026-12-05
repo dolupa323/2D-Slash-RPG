@@ -52,13 +52,24 @@ function EventTab.state(e, now: number?)
 	return nil
 end
 
--- 지금 보이는 이벤트들(설계의 차례대로)
+-- 그 계정의 배너(personal — 날짜가 아니라 그 계정의 것: 2026-12-05 병아리 지원). 화면(boot)이 내 상태를 받을 때 정한다:
+--  EventTab.mine[이름표] = { text = 오른쪽 위의 지금(「Lv.12 · 졸업 Lv.100」), lines = 기간 줄 자리의 글 { … } } · 없으면 그 배너는 보이지 않는다
+EventTab.mine = {} :: { [string]: any }
+
+-- 지금 보이는 이벤트들(설계의 차례대로) — personal = 그 계정의 것(EventTab.mine에 있을 때만 · { def, personal = mine의 그 줄 })
 function EventTab.list(now: number?): { any }
 	local out = {}
 	for _, e in D.list do
-		local st = EventTab.state(e, now)
-		if st then
-			table.insert(out, st)
+		if e.personal then
+			local m = EventTab.mine[e.id]
+			if m then
+				table.insert(out, { def = e, personal = m })
+			end
+		else
+			local st = EventTab.state(e, now)
+			if st then
+				table.insert(out, st)
+			end
 		end
 	end
 	return out

@@ -1,0 +1,344 @@
+-- 병아리 지원의 셈(공방 js/lune/design/chick.js — 2026-12-05 S649).
+--  사용자: "아예기존 캐릭터가없는 신규유저들에게 병아리지원이벤트 상시적용되는거 설계해서 만들어봐"
+--  누가: 캐릭터를 한 번도 만들지 않은 계정(acct.next == 1)이 처음 만든 캐릭터 = 병아리 캐릭터(계정에 하나 · 상시 — 날짜로 끝나지 않는다).
+--   졸업(Lv.grad) 전에 그 캐릭터를 지우면 다음에 만드는 캐릭터가 병아리가 된다(받은 보상은 그대로 받은 것).
+--  계정의 표 acct.ck = {
+--    id = 병아리 캐릭터의 번호(acct.chars의 id — 지워서 비었으면 false) · at = 시작한 때(초) · gd = 졸업했다(병아리 캐릭터가 Lv.grad에 닿았다) ·
+--    got = 받은 성장 보상 { [레벨] = true } · an = 출석 칸 수(들어온 날 수 — days까지) · ad = 마지막으로 센 날(한국 시간의 날 번호) · ag = 받은 출석 칸 { [칸] = true } ·
+--    told = 시작 알림을 보였다 · gt = 졸업 알림을 보였다
+--  } · 받지 않는 계정 = acct.ck가 false.
+--  보상의 꼴 · 주기 = 겨울 이벤트의 것(sim/winter.luau Winter.give — 교환 불가 장비 · 펫 · 이름표 · 칭호 · 달가루 · 물약 · 물건).
+--  화면을 모르는 셈 — 서버(world.luau) · 창(client ui/chickWindow.luau) · 시험(245)이 같이 쓴다.
+local D = require(script.Parent.Parent.data["chick.generated"])
+local Winter = require(script.Parent.winter)
+
+local Chick = {}
+Chick.DATA = D
+Chick.WORDS = D.words
+Chick.clock = os.time -- (the automatic tests replace it)
+
+local function whole(v: any, lo: number, hi: number): boolean
+	return typeof(v) == "number" and v == math.floor(v) and v >= lo and v <= hi
+end
+
+local LV = {} -- 레벨 → 그 칸
+for _, r in D.levels do
+	LV[r.lv] = r
+end
+Chick.LEVEL = LV
+
+-- 새 기록(병아리 캐릭터 cid로 시작)
+function Chick.new(cid: number, now: number?)
+	return { id = cid, at = now or Chick.clock(), gd = false, got = {}, an = 0, ad = 0, ag = {}, told = false, gt = false }
+end
+
+-- ---------- 저장 ----------
+function Chick.pack(ck: any)
+	if typeof(ck) ~= "table" then
+		return false
+	end
+	local got, ag = {}, {}
+	for _, r in D.levels do
+		if ck.got[r.lv] then
+			table.insert(got, r.lv)
+		end
+	end
+	for k = 1, D.attend.days do
+		if ck.ag[k] then
+			table.insert(ag, k)
+		end
+	end
+	return { id = ck.id, at = ck.at, gd = ck.gd == true, got = got, an = ck.an, ad = ck.ad, ag = ag, told = ck.told == true, gt = ck.gt == true }
+end
+function Chick.unpack(v: any)
+	if typeof(v) ~= "table" then
+		return false -- (없음 · 꼴이 틀림 = 받지 않는 계정 — 이 기능 전의 계정도)
+	end
+	local ck = Chick.new(if whole(v.id, 1, 1e9) then v.id else 0, if typeof(v.at) == "number" then v.at else 0)
+	if v.id == false then
+		ck.id = false
+	elseif not whole(v.id, 1, 1e9) then
+		return false
+	end
+	ck.gd = v.gd == true
+	if typeof(v.got) == "table" then
+		for _, lv in v.got do
+			if LV[lv] then
+				ck.got[lv] = true
+			end
+		end
+	end
+	ck.an = if whole(v.an, 0, D.attend.days) then v.an else 0
+	ck.ad = if whole(v.ad, 0, 1e7) then v.ad else 0
+	if typeof(v.ag) == "table" then
+		for _, k in v.ag do
+			if whole(k, 1, D.attend.days) then
+				ck.ag[k] = true
+			end
+		end
+	end
+	ck.told = v.told == true
+	ck.gt = v.gt == true
+	return ck
+end
+
+-- ---------- 누가 ----------
+-- 캐릭터를 만들기 바로 전(fresh = 그 계정이 캐릭터를 한 번도 만들지 않았다 — acct.next == 1)에 본 것과 새 캐릭터의 번호로: 병아리가 되면 true
+--  fresh면 새 기록 · 기록이 있고 병아리 자리가 비었으면(졸업 전에 지웠다) 이 캐릭터가 이어받는다
+function Chick.made(acct, fresh: boolean, cid: number, now: number?): boolean
+	if fresh then
+		acct.ck = Chick.new(cid, now)
+		return true
+	end
+	local ck = acct.ck
+	if typeof(ck) == "table" and ck.id == false and not ck.gd then
+		ck.id = cid
+		return true
+	end
+	return false
+end
+-- 캐릭터를 지웠다: 졸업 전의 병아리 캐릭터면 자리를 비운다
+function Chick.deleted(acct, cid: any)
+	local ck = acct.ck
+	if typeof(ck) == "table" and ck.id == cid and not ck.gd then
+		ck.id = false
+	end
+end
+-- 그 캐릭터가 병아리 캐릭터인가
+function Chick.isChick(acct, cid: any): boolean
+	local ck = acct and acct.ck
+	return typeof(ck) == "table" and ck.id ~= false and ck.id == cid
+end
+
+-- 그 레벨의 사냥 경험치 덤(%) — 졸업 레벨부터 0
+function Chick.xpPct(level: number): number
+	if level >= D.grad then
+		return 0
+	end
+	for _, b in D.xp do
+		if level <= b.to then
+			return b.pct
+		end
+	end
+	return 0
+end
+-- 그 레벨의 덤이 끝나는 레벨(「Lv.29까지」) — 없으면 nil
+function Chick.xpTo(level: number): number?
+	if level >= D.grad then
+		return nil
+	end
+	for _, b in D.xp do
+		if level <= b.to then
+			return b.to
+		end
+	end
+	return nil
+end
+
+-- 영웅에게 붙이는 덤(저장하지 않는다 — 서버가 들어올 때 · 10초마다 붙인다): h.ckXp = 사냥 경험치의 덤(1.0 = +100% — sim/cash.luau Cash.expMul이 더한다)
+--  병아리 캐릭터가 Lv.grad에 닿으면 졸업(gd)을 적는다 → 졸업했으면 true(이번에 막 졸업했으면 둘째 값 true)
+function Chick.apply(acct, h, cid: any): (boolean, boolean)
+	local ck = acct and acct.ck
+	if not Chick.isChick(acct, cid) then
+		h.ckXp = nil
+		return typeof(ck) == "table" and ck.gd == true, false
+	end
+	local now = false
+	if h.level >= D.grad and not ck.gd then
+		ck.gd = true
+		now = true
+	end
+	local pct = if ck.gd then 0 else Chick.xpPct(h.level)
+	h.ckXp = if pct > 0 then pct / 100 else nil
+	return ck.gd, now
+end
+
+-- ---------- 병아리 출석 ----------
+-- 한국 시간의 날 번호
+function Chick.dayOf(now: number): number
+	return math.floor((now + D.attend.tz * 3600) / 86400)
+end
+-- 들어와 있는 동안 부른다(10초 틱): 오늘을 아직 세지 않았으면 한 칸 → 늘었으면 true
+function Chick.tick(acct, now: number?): boolean
+	local ck = acct and acct.ck
+	if typeof(ck) ~= "table" or ck.an >= D.attend.days then
+		return false
+	end
+	local day = Chick.dayOf(now or Chick.clock())
+	if day <= ck.ad then
+		return false
+	end
+	ck.an += 1
+	ck.ad = day
+	return true
+end
+
+-- ---------- 받을 것 ----------
+function Chick.levelReady(acct, cid: any, level: number): number
+	if not Chick.isChick(acct, cid) then
+		return 0
+	end
+	local n = 0
+	for _, r in D.levels do
+		if level >= r.lv and not acct.ck.got[r.lv] then
+			n += 1
+		end
+	end
+	return n
+end
+function Chick.attReady(acct): number
+	local ck = acct and acct.ck
+	if typeof(ck) ~= "table" then
+		return 0
+	end
+	local n = 0
+	for k = 1, ck.an do
+		if not ck.ag[k] then
+			n += 1
+		end
+	end
+	return n
+end
+-- 지금 받을 수 있는 수(배너 · 왼쪽 아이콘의 노란 점)
+function Chick.ready(acct, cid: any, level: number): number
+	return Chick.levelReady(acct, cid, level) + Chick.attReady(acct)
+end
+-- 모두 받았는가(성장 보상 열셋 · 출석 일곱) — 그러면 배너가 사라진다
+function Chick.allDone(acct): boolean
+	local ck = acct and acct.ck
+	if typeof(ck) ~= "table" then
+		return true
+	end
+	for _, r in D.levels do
+		if not ck.got[r.lv] then
+			return false
+		end
+	end
+	for k = 1, D.attend.days do
+		if not ck.ag[k] then
+			return false
+		end
+	end
+	return true
+end
+-- 이 계정에 병아리 지원의 창 · 배너를 보일까
+function Chick.shown(acct): boolean
+	return typeof(acct and acct.ck) == "table" and not Chick.allDone(acct)
+end
+
+-- 성장 보상 한 칸을 받는다(lv = 그 칸의 레벨) → 받은 수(0 · 1) · 까닭(nil · "off" · "not" · "low" · "had" · "bad" · 가방) · 새 칭호들
+function Chick.takeLevel(acct, h, cid: any, lv: any, band: number?): (number, string?, { string })
+	local titles = {}
+	local ck = acct and acct.ck
+	if typeof(ck) ~= "table" then
+		return 0, "off", titles
+	end
+	local r = LV[lv]
+	if not r then
+		return 0, "bad", titles
+	elseif not Chick.isChick(acct, cid) then
+		return 0, "not", titles
+	elseif ck.got[r.lv] then
+		return 0, "had", titles
+	elseif h.level < r.lv then
+		return 0, "low", titles
+	end
+	local ok, why, got = Winter.give(acct, h, r.give, band)
+	if not ok then
+		return 0, why or "full", titles
+	end
+	ck.got[r.lv] = true
+	for _, id in got or {} do
+		table.insert(titles, id)
+	end
+	return 1, nil, titles
+end
+-- 출석 한 칸을 받는다(k = 칸) → 받은 수 · 까닭("off" · "wait" · "had" · "bad" · 가방) · 새 칭호들
+function Chick.takeAtt(acct, h, k: any, band: number?): (number, string?, { string })
+	local titles = {}
+	local ck = acct and acct.ck
+	if typeof(ck) ~= "table" then
+		return 0, "off", titles
+	elseif not whole(k, 1, D.attend.days) then
+		return 0, "bad", titles
+	elseif ck.ag[k] then
+		return 0, "had", titles
+	elseif k > ck.an then
+		return 0, "wait", titles
+	end
+	local ok, why, got = Winter.give(acct, h, D.attend.rewards[k], band)
+	if not ok then
+		return 0, why or "full", titles
+	end
+	ck.ag[k] = true
+	for _, id in got or {} do
+		table.insert(titles, id)
+	end
+	return 1, nil, titles
+end
+
+-- ---------- 화면 ----------
+-- 창의 판: { mine = 이 캐릭터가 병아리, name = 병아리 캐릭터의 이름(지웠으면 nil), lv = 그 캐릭터의 레벨, gd, pct = 지금의 덤(%), to = 덤이 끝나는 레벨,
+--   got = { 받은 레벨 … }, an = 출석 칸 수, ag = { 받은 칸 … }, today = 오늘을 이미 셌다, ready = 받을 수 있는 수 } · 받지 않는 계정 = nil
+function Chick.view(acct, cid: any, level: number, now: number?)
+	local ck = acct and acct.ck
+	if typeof(ck) ~= "table" then
+		return nil
+	end
+	local name, lv = nil, nil
+	for _, c in acct.chars or {} do
+		if ck.id ~= false and c.id == ck.id then
+			name = c.name
+			lv = if c.id == cid then level else (c.hero and c.hero.level) or 1
+		end
+	end
+	local mine = Chick.isChick(acct, cid)
+	local got, ag = {}, {}
+	for _, r in D.levels do
+		if ck.got[r.lv] then
+			table.insert(got, r.lv)
+		end
+	end
+	for k = 1, D.attend.days do
+		if ck.ag[k] then
+			table.insert(ag, k)
+		end
+	end
+	local at = lv or level
+	return {
+		mine = mine,
+		name = name,
+		lv = lv,
+		gd = ck.gd == true,
+		pct = if mine and not ck.gd then Chick.xpPct(at) else 0,
+		to = if mine and not ck.gd then Chick.xpTo(at) else nil,
+		got = got,
+		an = ck.an,
+		ag = ag,
+		today = ck.ad >= Chick.dayOf(now or Chick.clock()),
+		ready = Chick.ready(acct, cid, level),
+		shown = Chick.shown(acct),
+	}
+end
+
+-- 관리자의 「이벤트 물품 모두 받기」가 함께 주는 것: 펫 · 이름표 · 칭호 { { k, id } … }
+function Chick.allGoods()
+	local out = {}
+	for _, r in D.levels do
+		for _, g in r.give do
+			if g.k == "pet" or g.k == "mount" or g.k == "title" or g.k == "ntag" or g.k == "bubble" or g.k == "dskin" then
+				table.insert(out, g)
+			end
+		end
+	end
+	for _, list in D.attend.rewards do
+		for _, g in list do
+			if g.k == "pet" or g.k == "mount" or g.k == "title" or g.k == "ntag" or g.k == "bubble" or g.k == "dskin" then
+				table.insert(out, g)
+			end
+		end
+	end
+	return out
+end
+
+return Chick

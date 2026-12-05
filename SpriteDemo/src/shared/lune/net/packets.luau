@@ -77,6 +77,7 @@ local packets = {
 	-- 겨울 이벤트 「눈꽃 달밤」(2026-11-24 — sim/winter.luau): "view" · "collect"(눈꽃 모으기) · "hunt"(눈 치우기) · "buy" 물건(눈꽃 상점) · "burn"(지금 캐릭터를 버닝 캐릭터로) ·
 	--  "burnTake"(레벨 달성 보상) · "pass"(겨울 패스의 보상) · "premium"(프리미엄 — 루나) → { ok, msg?, view, cash?, big? }
 	Winter = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any }, RateLimit = { PerSecond = 3, Burst = 6 } },
+	Chick = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any }, RateLimit = { PerSecond = 4, Burst = 8 } }, -- 병아리 지원(2026-12-05 S649 — sim/chick.luau): "view" · "take" 레벨(성장 보상 한 칸) · "att" 칸(출석 한 칸) → { ok, msg?, view, cash? }
 	Xmas = { Kind = "Function", Direction = "ClientToServer", Args = { t.string }, RateLimit = { PerSecond = 2, Burst = 4 } }, -- 크리스마스(2026-11-28 — sim/xmas.luau): "view" · "claim" → { ok, msg?, view, got?, cash? }
 	Countdown = { Kind = "Function", Direction = "ClientToServer", Args = { t.string }, RateLimit = { PerSecond = 2, Burst = 4 } }, -- 겨울 카운트다운: "view" · "claim" → { view, fresh?, got?, why?, title? }(2026-11-24)
 	-- 업적(2026-10-15): "view" = { view = { score, rows = { [id] = { have, need, st } } } } · "claim" id = 그 업적의 보상 · "all" = 받을 것을 모두 { view, got, why }

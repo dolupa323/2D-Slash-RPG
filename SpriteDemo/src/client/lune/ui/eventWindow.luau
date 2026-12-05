@@ -51,6 +51,9 @@ end
 -- 오른쪽 위의 지금: 「출석 · 3일 남음」 · 「출석 · 오늘까지」 · (기간 사이의 빈 날) 「보상 받기까지 D-2」
 function EventWindow.stateText(st): string
 	local e = st.def
+	if st.personal then
+		return st.personal.text or "" -- 그 계정의 배너(병아리 지원 — 2026-12-05): 「Lv.12 · 졸업 Lv.100」
+	end
 	if st.span then
 		local name = e.spans[st.span].name
 		return if st.left <= 0 then Format.fill(W.last, { name = name }) else Format.fill(W.left, { name = name, n = st.left })
@@ -92,7 +95,9 @@ function EventWindow.build(body: Frame, ctx, w: number, h: number)
 		local f = Ui.group(parent, 0, y, w, S.h, "Banner_" .. e.id)
 		-- 판: 테두리 한 점 · 그림 판(밤하늘 · 별 · 달 · 내리는 눈 · 눈 덮인 땅)
 		Ui.box(f, 0, 0, w, S.h, hex(tone.edge))
-		local scene = WinterScene.new(f, 1, 1, w - 2, S.h - 2, { ground = S.h - 2 - S.ground, sky = tone.sky, aurora = tone.aurora, moon = S.moon, flakes = D.flakes, dot = S.dot, name = "Scene" })
+		-- (land · sun · petals · stars = 봄의 판 — 병아리 지원 2026-12-05: 풀밭 · 해 · 날리는 꽃잎 · 별 없음)
+		local scene = WinterScene.new(f, 1, 1, w - 2, S.h - 2, { ground = S.h - 2 - S.ground, sky = tone.sky, aurora = tone.aurora, moon = S.moon, flakes = if tone.petals then tone.petals.n else D.flakes, dot = S.dot, name = "Scene",
+			land = tone.land, sun = tone.sun, flakeColor = tone.petals and tone.petals.color, stars = tone.stars })
 		table.insert(scenes, scene)
 		-- 오른쪽 그림 칸: 펫 · 도장 판
 		if e.art == "pets" and face.pets then
@@ -112,9 +117,18 @@ function EventWindow.build(body: Frame, ctx, w: number, h: number)
 		Ui.text(f, stateText, w - S.stateW - 12, S.nameY + 3, S.stateW, { align = "right", color = C.accent, outline = true }) -- (오른쪽 끝 12점 = 노란 점의 자리)
 		Ui.text(f, face.line, S.tx, S.lineY, w - S.tx - 8, { color = hex(LOOK.sub), outline = true })
 		-- 기간: 지금의 것과 그다음 하나만(2026-12-01 밤 2 — 겨울 이벤트의 기간이 셋(첫눈 축제 · 오로라 새해 · 눈꽃 상점만)이 되어 셋째 줄이 눈 덮인 땅에 닿았다 · 지난 기간은 뺀다)
-		local k0 = math.max(1, st.span or st.next or 1)
-		for k = k0, math.min(#e.spans, k0 + 1) do
-			Ui.text(f, EventWindow.spanText(e.spans[k]), S.tx, S.spanY + (k - k0) * S.spanLine, S.art - S.tx - 4, { color = if st.span == k then C.text else C.dim, outline = true })
+		if st.personal then
+			-- 그 계정의 배너: 기간 대신 그 계정의 줄 둘까지(병아리 지원 — 「사냥 경험치 +100% · Lv.29까지」 · 「Lv.10에 펫 「아기 병아리」」)
+			for k, line in st.personal.lines or {} do
+				if k <= 2 then
+					Ui.text(f, line, S.tx, S.spanY + (k - 1) * S.spanLine, S.art - S.tx - 4, { color = if k == 1 then C.text else C.dim, outline = true })
+				end
+			end
+		else
+			local k0 = math.max(1, st.span or st.next or 1)
+			for k = k0, math.min(#e.spans, k0 + 1) do
+				Ui.text(f, EventWindow.spanText(e.spans[k]), S.tx, S.spanY + (k - k0) * S.spanLine, S.art - S.tx - 4, { color = if st.span == k then C.text else C.dim, outline = true })
+			end
 		end
 		local function open()
 			if ctx.eventOpen then
@@ -186,6 +200,9 @@ function EventWindow.build(body: Frame, ctx, w: number, h: number)
 		local parts = {}
 		for _, st in EventTab.list() do
 			table.insert(parts, ("%s:%s:%s:%s:%s"):format(st.def.id, tostring(st.span), tostring(st.left), tostring(st.wait), tostring(ctx.eventReady ~= nil and ctx.eventReady(st.def.id))))
+			if st.personal then -- (그 계정의 배너 — 글이 바뀌면 다시 짓는다)
+				table.insert(parts, tostring(st.personal.text) .. "/" .. table.concat(st.personal.lines or {}, "/"))
+			end
 		end
 		table.insert(parts, tostring(EventWindow.admin) .. tostring(ctx.eventShift and ctx.eventShift() or nil) .. tostring(os.clock() - armed < 6))
 		local cd = ctx.countdown and ctx.countdown() -- (도장 판 — 서버의 판이 오면 다시 짓는다)

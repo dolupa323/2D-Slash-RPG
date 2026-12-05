@@ -252,6 +252,11 @@ local function selfView(s)
 		view.wnReady = if s.acct.wn then require(lune.sim.winter).ready(s.acct.wn, s.cid, s.hero.level) else 0 -- 겨울 이벤트의 받을 것(이벤트 동안만 — 2026-11-24)
 		view.xmReady = if s.acct.wn then require(lune.sim.xmas).ready(s.acct.wn) else 0 -- 크리스마스의 받을 선물(12-24 ~ 12-26 — 2026-11-28)
 		view.burnOn = s.hero.burn ~= nil -- 지금 캐릭터가 달빛 버닝 중인가(레벨업 알림의 「+1레벨」)
+		do -- 병아리 지원(2026-12-05 S649 — sim/chick.luau): 받을 것의 수(배너 · 왼쪽 아이콘의 노란 점) · 배너를 보일까 · 배너의 지금(병아리 캐릭터의 레벨 · 덤)
+			local Chick = require(lune.sim.chick)
+			view.ckReady = Chick.ready(s.acct, s.cid, s.hero.level)
+			view.ck = if Chick.shown(s.acct) then { mine = Chick.isChick(s.acct, s.cid), pct = if Chick.isChick(s.acct, s.cid) and s.hero.ckXp then math.floor(s.hero.ckXp * 100 + 0.5) else 0, gd = s.acct.ck.gd == true, an = s.acct.ck.an } else false
+		end
 		view.achReady = Achieve.ready(s.acct.ach)
 	end
 	-- 관리자에게만: 관리 창을 여는 단추가 보이고(화면), 지금 켜 둔 시험용 값들을 안다. 관리자가 아니면 이 칸들이 아예 없다
@@ -1337,7 +1342,13 @@ local function onCharsInner(player, action: string, a: any, b: any, burn: any) -
 		end
 		local data = Hero.pack(Hero.new(player.UserId, b))
 		data.bag.store = nil
+		local fresh = acct.next == 1 -- 이 계정이 캐릭터를 한 번도 만들지 않았다(지운 캐릭터도 센다 — 병아리 지원: 2026-12-05)
 		local c = Account.add(acct, a, b, data, os.time())
+		-- 병아리 지원(2026-12-05 S649 사용자 "아예기존 캐릭터가없는 신규유저들에게 병아리지원이벤트 상시적용되는거"): 처음 만든 캐릭터 = 병아리 캐릭터 ·
+		--  졸업 전에 병아리를 지웠던 계정이면 이 캐릭터가 이어받는다(sim/chick.luau)
+		if c and require(lune.sim.chick).made(acct, fresh, c.id, os.time()) then
+			Analytics.custom(s, "ChickStart", 1, if fresh then "new" else "again")
+		end
 		-- 달빛 버닝(2026-11-27 사용자 "버닝캐릭터는 신규캐릭터만가능하고, 캐릭터 생성할때 버닝지정하겠냐고 물어보는방식"): 만들 때 「버닝으로」를 고르면(burn = true)
 		--  겨울 이벤트 동안 · 이 계정에 아직 버닝 캐릭터가 없을 때만 이 새 캐릭터를 버닝 캐릭터로(계정에 하나 · 바꾸지 못한다)
 		local burned = false
@@ -1393,6 +1404,7 @@ local function onCharsInner(player, action: string, a: any, b: any, burn: any) -
 		if acct.wn and acct.wn.burn == c.id then
 			acct.wn.burn = false
 		end
+		require(lune.sim.chick).deleted(acct, c.id) -- 병아리 지원(2026-12-05): 졸업 전의 병아리 캐릭터면 자리가 빈다(다음에 만드는 캐릭터가 이어받는다 · 받은 보상은 그대로)
 		Account.remove(acct, c.id)
 		saveAccount(s)
 		-- 명예의 전당에서도 뺀다
@@ -4985,6 +4997,10 @@ function World.winterAdmin(s, what: string, a: any, c: any)
 			return require(lune.sim.xmas)
 		end)
 		local extra = if okX and typeof(Xmas) == "table" and Xmas.allGoods then Xmas.allGoods() else nil -- (크리스마스 선물 — sim/xmas.luau)
+		extra = extra or {}
+		for _, g in require(lune.sim.chick).allGoods() do -- (병아리 지원의 펫 · 이름표 · 칭호 — 2026-12-05)
+			table.insert(extra, g)
+		end
 		local rides, looks, titles = Winter.grantAll(s.acct, h, extra)
 		s.dirty = true
 		saveSoon(s)
@@ -5085,6 +5101,25 @@ local function onAdmin(player, what: string, a: any, b: any, c: any)
 	end
 	if what == "wnAll" or what == "wnCoin" or what == "wnPass" then
 		return World.winterAdmin(s, what, a, c) -- 이벤트 시험(2026-11-28 — 관리 창 「이벤트」 탭)
+	end
+	if what == "ckOn" or what == "ckDay" or what == "ckOff" then
+		-- 병아리 지원의 시험(2026-12-05 S649 — 관리 창 「이벤트」 탭): ckOn = 이 캐릭터를 병아리 캐릭터로(새 기록 — 받은 것도 처음부터) · ckDay = 출석 한 칸(날짜와 상관없이) · ckOff = 기록을 지운다(받지 않는 계정으로)
+		--  받은 펫 · 이름표 · 칭호 · 물건은 진짜로 남는다
+		local Chick = require(lune.sim.chick)
+		if what == "ckOn" then
+			s.acct.ck = Chick.new(s.cid, os.time())
+		elseif what == "ckDay" then
+			if typeof(s.acct.ck) ~= "table" then
+				return no("병아리 기록이 없다 — 먼저 「병아리로」")
+			end
+			s.acct.ck.an = math.min(Chick.DATA.attend.days, s.acct.ck.an + 1)
+		else
+			s.acct.ck = false
+		end
+		Chick.apply(s.acct, h, s.cid)
+		s.dirty = true
+		saveSoon(s)
+		return done(if what == "ckOn" then "이 캐릭터가 병아리 캐릭터가 됐다(시험)" elseif what == "ckDay" then ("병아리 출석 %d칸"):format(s.acct.ck.an) else "병아리 기록을 지웠다")
 	end
 	if what == "santa" then
 		return require(script.Parent.santaRaid).call(s, World.snowDeps()) -- 산타 레이드를 지금 맵에 부른다(2026-12-02 — 관리 창 「이벤트」 탭)
@@ -6737,6 +6772,32 @@ function World.stepSession(s, dt: number)
 					region = sc and sc.region,
 				}))
 			end
+			do -- 병아리 지원(2026-12-05 S649 — sim/chick.luau): 경험치 덤을 붙이고 · 오늘의 출석 칸을 세고 · 시작 · 졸업 알림을 한 번씩
+				local Chick = require(lune.sim.chick)
+				local ck = s.acct.ck
+				if typeof(ck) == "table" then
+					local CW = Chick.WORDS
+					local wasXp = s.hero.ckXp
+					local _, gradNow = Chick.apply(s.acct, s.hero, s.cid)
+					local counted = Chick.tick(s.acct, os.time())
+					local h = s.hero
+					local awake = typeof(h.tut) ~= "table" or h.tut.done == true -- (꿈 「달빛 꿈」에서 깬 뒤에 알린다 — 꿈의 미션 판과 겹치지 않게)
+					if not ck.told and awake and Chick.isChick(s.acct, s.cid) then
+						ck.told = true
+						fire("Megaphone", s.player, Format.fill(CW.start, { n = Chick.xpPct(h.level), lv = 10, what = require(lune.sim.winter).partText({ k = "pet", id = Chick.DATA.pet }) }))
+						Analytics.custom(s, "ChickTold", 1, tostring(h.level))
+					end
+					if gradNow or (ck.gd and not ck.gt and Chick.isChick(s.acct, s.cid)) then
+						ck.gt = true
+						fire("Megaphone", s.player, Format.fill(CW.gradNote, { lv = Chick.DATA.grad }))
+						Analytics.custom(s, "ChickGrad", 1, tostring(h.level))
+					end
+					if counted or wasXp ~= s.hero.ckXp then
+						s.dirty = true
+						sendSelf(s)
+					end
+				end
+			end
 			local given, full = require(lune.sim.event).giveGifts(s.acct, s.hero, os.time())
 			if #given > 0 then
 				s.dirty = true
@@ -7889,6 +7950,50 @@ function World.start()
 			end
 		end
 		return { ok = ok, msg = msg, view = Xmas.view(wn, now),
+			cash = if ok then Cash.view(s.acct, World.now, s.passes, h.level, CashServer.prices(), CashServer.stocks(), s.hero) else nil }
+	end, World.session))
+	-- 병아리 지원(2026-12-05 S649 — sim/chick.luau · 공방 design/chick.js): "view" = 판 · "take" a = 레벨(성장 보상 한 칸 — 병아리 캐릭터로만) · "att" a = 칸(출석 한 칸 — 어느 캐릭터로든)
+	--  → { ok, msg, view, cash?(펫 · 이름표가 들어 있으면 가진 것) }. 받지 않는 계정이면 view = nil
+	Net.OnServer("Chick", Analytics.wrap("Chick", function(player, action: string, a: any)
+		local s = sessions[player]
+		if not s or not s.hero or not s.acct or not s.cid then
+			return nil
+		end
+		local Chick = require(lune.sim.chick)
+		local CW = Chick.WORDS
+		local h = s.hero
+		local ok, msg, titles = false, nil, {}
+		local function why(code: string?): string
+			return if code == "off" then CW.off elseif code == "not" then CW.notMine elseif code == "low" then CW.low elseif code == "wait" then CW.notYet
+				elseif code == "had" then CW.had elseif code == "bad" then CW.bad else CW.full
+		end
+		if action == "take" or action == "att" then
+			local band = Cash.bandOf(Cash.topLevel(s.acct, h.level))
+			local n, bad, got = 0, "bad", {}
+			if action == "take" then
+				n, bad, got = Chick.takeLevel(s.acct, h, s.cid, a, band)
+			else
+				n, bad, got = Chick.takeAtt(s.acct, h, a, band)
+			end
+			ok, titles = n > 0, got
+			if ok then
+				local give = if action == "take" then (Chick.LEVEL[a] or {}).give else Chick.DATA.attend.rewards[a]
+				msg = Format.fill(CW.got, { what = require(lune.sim.winter).giftText(give or {}) })
+				s.dirty = true
+				saveSoon(s)
+				sendBag(s)
+				if #titles > 0 then
+					fire("TitleGot", s.player, titles)
+					markName(s)
+				end
+				task.defer(sendWho, s.scene) -- (이름표 · 칭호가 남에게도 보이게)
+				sendSelf(s)
+				Analytics.custom(s, if action == "take" then "ChickTake" else "ChickAtt", 1, tostring(a))
+			else
+				msg = why(bad)
+			end
+		end
+		return { ok = ok, msg = msg, view = Chick.view(s.acct, s.cid, h.level, os.time()),
 			cash = if ok then Cash.view(s.acct, World.now, s.passes, h.level, CashServer.prices(), CashServer.stocks(), s.hero) else nil }
 	end, World.session))
 	-- 겨울 이벤트 「눈꽃 달밤」(2026-11-24 — sim/winter.luau · 공방 design/winter.js의 WINTER.event): 이벤트 동안(12월 3일 ~ 1월 27일)만 — 그 밖의 때는 판만 돌려준다(on = false).

@@ -29,7 +29,7 @@ end
 
 -- ① 자료
 do
-	eq(#T.list, 3, "이벤트 셋(겨울 카운트다운 · 눈꽃 달밤 · 크리스마스 — 2026-11-28)")
+	eq(#T.list, 4, "이벤트 넷(겨울 카운트다운 · 눈꽃 달밤 · 크리스마스 — 2026-11-28 · 병아리 지원 — 2026-12-05)")
 	local seen = {}
 	for _, e in T.list do
 		expect(not seen[e.id], "이벤트의 이름표가 겹치지 않는다 " .. e.id)
@@ -37,7 +37,8 @@ do
 		expect(win(e.win) ~= nil, e.id .. ": 누르면 열리는 창이 있다(" .. tostring(e.win) .. ")")
 		expect(T.tones[e.tone] ~= nil, e.id .. ": 배너의 빛깔이 있다")
 		expect(KIT.parts.pics.icons[e.icon] ~= nil, e.id .. ": 배너의 그림이 UI 키트에 있다(" .. tostring(e.icon) .. ")")
-		expect(#e.spans >= 1, e.id .. ": 기간이 하나 이상")
+		-- (personal = 그 계정의 배너 — 날짜가 없다: 병아리 지원 2026-12-05 · 날짜로는 보이지 않는다)
+		expect(e.personal == true or #e.spans >= 1, e.id .. ": 기간이 하나 이상(그 계정의 배너가 아니면)")
 		local prev = nil
 		for k, sp in e.spans do
 			local a, b = EventTab.dayAt(sp.from), EventTab.dayAt(sp.to)

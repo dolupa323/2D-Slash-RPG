@@ -840,6 +840,7 @@ return {
 			{ id = "ntag_snow", name = "눈꽃 이름표", line = "양 끝에 눈꽃이 달린 얼음빛 이름표(눈꽃 상점)", rare = false, fill = "#16243c", border = "#cfe6ff", inner = false, spark = false, over = 2, event = "winter", boss = false },
 			{ id = "ntag_aurora", name = "오로라 이름표", line = "별과 오로라가 걸린 두 겹 이름표(오로라 패스 프리미엄 18단계)", rare = true, fill = "#0f1f2a", border = "#7ff0d0", inner = "#9a6cf0", spark = true, over = 2, event = "winter", boss = false },
 			{ id = "ntag_xmas", name = "크리스마스 이름표", line = "호랑가시나무와 금빛 종을 단 두 겹 이름표(크리스마스 선물)", rare = true, fill = "#2a1012", border = "#7fd18a", inner = "#e04848", spark = true, over = 2, event = "xmas", boss = false },
+			{ id = "ntag_chick", name = "병아리 이름표", line = "양 끝에 노란 병아리가 앉은 이름표(병아리 출석 7일째)", rare = false, fill = "#2a2410", border = "#ffd84a", inner = false, spark = false, over = 2, event = "chick", boss = false },
 			{ id = "ntag_sigil", name = "붉은 인장 이름표", line = "원로원의 붉은 인장이 찍힌 모래빛 두 겹 이름표(발굴단의 모래 거상)", rare = true, fill = "#2a1a14", border = "#e04848", inner = "#cc9c84", spark = true, over = 2, event = false, boss = "sandcolossus" },
 		},
 		words = { kind = "이름표 테두리", hint = "내 이름표가 이 모습이 된다 — 같은 맵의 사람에게도 보인다", tag = "장착 중" },

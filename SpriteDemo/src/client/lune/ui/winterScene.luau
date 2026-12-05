@@ -47,8 +47,9 @@ function WinterScene.world(parent: Instance, x: number, y: number, ww: number, h
 end
 
 -- 달: 가운데 (mx, my) · 반지름 r — 왼쪽 위가 밝은 원과 옅은 무늬(look.moon의 r에 맞춘 무늬를 r에 맞춰 줄인다)
-local function moon(parent: Instance, mx: number, my: number, r: number)
-	local M = L.moon
+local function moon(parent: Instance, mx: number, my: number, r: number, look: any?)
+	local M = look or L.moon -- (look = 해의 빛깔 — 병아리 지원의 봄 판: { light, mid, spots, r? })
+	M = { light = M.light or L.moon.light, mid = M.mid or L.moon.mid, spots = M.spots or {}, r = M.r or L.moon.r }
 	for dy = -r, r do
 		local half = math.floor(math.sqrt(r * r - dy * dy) + 0.5)
 		if half > 0 then
@@ -107,17 +108,19 @@ function WinterScene.new(parent: Instance, x: number, y: number, w: number, h: n
 			top.Name = "Aurora"
 		end
 	end
-	-- 별
-	for _, s in L.stars do
-		local sx, sy = math.floor(s[1] * w / BASE_W), math.floor(s[2] * g / BASE_G)
-		if sy < g - 6 then
-			Ui.box(frame, sx, sy, 1, 1, hex(L.starColor))
+	-- 별(stars = false면 없다 — 봄의 낮 하늘: 병아리 지원 2026-12-05)
+	if opt.stars ~= false then
+		for _, s in L.stars do
+			local sx, sy = math.floor(s[1] * w / BASE_W), math.floor(s[2] * g / BASE_G)
+			if sy < g - 6 then
+				Ui.box(frame, sx, sy, 1, 1, hex(L.starColor))
+			end
 		end
 	end
-	-- 달
+	-- 달(sun = { light, mid, spots } 이면 그 빛깔의 해 — 같은 자리 · 같은 크기)
 	if opt.moon ~= false then
 		local mo = opt.moon or { w - (BASE_W - L.moon.x), L.moon.y, L.moon.r }
-		moon(frame, mo[1], mo[2], mo[3])
+		moon(frame, mo[1], mo[2], mo[3], opt.sun)
 	end
 	-- 내리는 눈(자리 · 빠르기는 차례로 정한다 — 장마다 같다)
 	local flakeRoot = Ui.group(frame, 0, 0, w, g, "Flakes")
@@ -126,7 +129,7 @@ function WinterScene.new(parent: Instance, x: number, y: number, w: number, h: n
 		local n = opt.flakes or math.max(6, math.floor(F.n * w / BASE_W + 0.5))
 		for i = 1, n do
 			local sz = if i % 4 == 0 then 2 else 1
-			local b = Ui.box(flakeRoot, 0, 0, sz, sz, hex(F.color))
+			local b = Ui.box(flakeRoot, 0, 0, sz, sz, hex(opt.flakeColor or F.color)) -- (flakeColor = 날리는 꽃잎의 빛깔 — 봄의 판)
 			b.BackgroundTransparency = if sz == 1 then 0.25 else 0.05
 			local x0 = (i * 97 + 13) % w
 			local y0 = (i * 53 + 7) % g
@@ -135,9 +138,9 @@ function WinterScene.new(parent: Instance, x: number, y: number, w: number, h: n
 			b.Position = UDim2.fromOffset(x0, y0)
 		end
 	end
-	-- 눈 덮인 땅 · 언덕(언덕은 층마다 양쪽 3점씩 좁다)
+	-- 눈 덮인 땅 · 언덕(언덕은 층마다 양쪽 3점씩 좁다 · land = { top, mid, shade } 이면 그 빛깔의 풀밭 — 봄의 판)
 	do
-		local Sn = L.snow
+		local Sn = opt.land or L.snow
 		Ui.box(frame, 0, g, w, h - g, hex(Sn.mid))
 		Ui.box(frame, 0, g, w, 1, hex(Sn.top))
 		Ui.box(frame, 0, h - 3, w, 3, hex(Sn.shade))

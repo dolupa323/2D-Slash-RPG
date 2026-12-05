@@ -2837,12 +2837,34 @@ local function listen()
 		Hud.setLocked(skillsLocked(true)) -- 스킬 칸의 잠금은 내 상태가 올 때마다 맞춘다(레벨이 먼저 오르는 경우에도 풀린다)
 		applyKit(me)
 		Hud.setSelf(me)
-		local mark = (me.attReady or 0) + (me.achReady or 0) + (me.cdReady or 0) + (me.wnReady or 0) + (me.xmReady or 0) > 0 or (state.bond ~= nil and Bond.ready(state.bond)) or noticeUnread() -- 받을 출석 칸 · 업적 보상(2026-10-15) · 호감도 · 모험의 서의 보상(2026-10-16) · 안 읽은 공지(2026-11-14)
+		local mark = (me.attReady or 0) + (me.achReady or 0) + (me.cdReady or 0) + (me.wnReady or 0) + (me.xmReady or 0) + (me.ckReady or 0) > 0 or (state.bond ~= nil and Bond.ready(state.bond)) or noticeUnread() -- 받을 출석 칸 · 업적 보상(2026-10-15) · 호감도 · 모험의 서의 보상(2026-10-16) · 안 읽은 공지(2026-11-14) · 병아리 지원(2026-12-05)
 		Hud.markMenu("more", mark)
 		state.moreMark = mark
 		phoneMark()
+		-- 병아리 지원(2026-12-05 S649 — sim/chick.luau): 그 계정의 배너(이벤트 창 · 왼쪽 위 이벤트 아이콘) — 받는 계정이고 아직 받을 것이 남았을 때만(서버의 me.ck)
+		do
+			local EventTab = require(lune.sim.eventTab)
+			local ck = me.ck
+			if typeof(ck) == "table" then
+				local Chick = require(lune.sim.chick)
+				local CW, CD = Chick.WORDS, Chick.DATA
+				local lines = {}
+				if ck.mine and (ck.pct or 0) > 0 then
+					local to = Chick.xpTo(me.level or 1)
+					table.insert(lines, if to then Format.fill(CW.xpLine, { n = ck.pct, lv = to }) else Format.fill(CW.xpNow, { n = ck.pct }))
+				end
+				if ck.mine and (me.level or 1) < 10 then
+					table.insert(lines, Format.fill(CW.lvGift, { lv = 10, what = require(lune.sim.winter).partText({ k = "pet", id = CD.pet }) })) -- (가장 큰 구멍 Lv.5 → 10 — 다음 목표를 늘 보이게)
+				end
+				table.insert(lines, Format.fill(CW.attCount, { n = ck.an or 0, max = CD.attend.days }))
+				local text = if ck.gd then Format.fill(CW.bannerDone, { n = me.ckReady or 0 }) elseif ck.mine then Format.fill(CW.bannerState, { lv = me.level or 1, max = CD.grad }) else ""
+				EventTab.mine.chick = { text = text, lines = lines }
+			else
+				EventTab.mine.chick = nil
+			end
+		end
 		-- 메인 화면의 「이벤트」 단추(2026-11-26 — hud.luau Hud.setEvent): 열린 이벤트가 있을 때만 · 받을 것(카운트다운 출석 · 겨울 이벤트)이 있으면 노란 점
-		Hud.setEvent(#require(lune.sim.eventTab).list() > 0, (me.cdReady or 0) + (me.wnReady or 0) + (me.xmReady or 0) > 0)
+		Hud.setEvent(#require(lune.sim.eventTab).list() > 0, (me.cdReady or 0) + (me.wnReady or 0) + (me.xmReady or 0) + (me.ckReady or 0) > 0)
 		-- 크리스마스(2026-11-28): 받을 선물이 생기면(그날 처음) 화면 위의 큰 알림 한 번 — 「메리 크리스마스!」 · 「산타의 선물이 도착했다 — 메뉴 「이벤트」 → 「크리스마스」」
 		if (me.xmReady or 0) > 0 and state.xmTold ~= me.xmReady then
 			state.xmTold = me.xmReady
@@ -5022,7 +5044,33 @@ function Boot.start()
 			if not me then
 				return false
 			end
-			return (id == "countdown" and (me.cdReady or 0) > 0) or (id == "winter" and (me.wnReady or 0) > 0) or (id == "xmas" and (me.xmReady or 0) > 0)
+			return (id == "countdown" and (me.cdReady or 0) > 0) or (id == "winter" and (me.wnReady or 0) > 0) or (id == "xmas" and (me.xmReady or 0) > 0) or (id == "chick" and (me.ckReady or 0) > 0)
+		end,
+		-- 병아리 지원(2026-12-05 S649 — ui/chickWindow.luau · sim/chick.luau): 서버가 준 판 · 받기(서버가 정한다)
+		chick = function()
+			return state.ck
+		end,
+		chickFetch = function()
+			task.spawn(function()
+				local ok, res = pcall(Net.Invoke, "Chick", "view", false)
+				if ok and res then
+					state.ck = res.view
+					if state.me then
+						Windows.refresh(state.me)
+					end
+				end
+			end)
+		end,
+		chickDo = function(action: string, a: any)
+			local ok, res = pcall(Net.Invoke, "Chick", action, a)
+			if not ok or not res then
+				return nil
+			end
+			state.ck = res.view
+			if res.cash and res.cash.list then
+				state.cash = res.cash -- 새로 받은 펫 · 이름표
+			end
+			return res
 		end,
 		-- 겨울 이벤트 「눈꽃 달밤」(2026-11-24 — ui/winterWindow.luau): 서버가 준 판 · 하는 일(모으기 · 치우기 · 사기 · 버닝 · 패스 — 서버가 정한다)
 		winter = function()
@@ -5500,6 +5548,7 @@ function Boot.start()
 	end)
 	Windows.register("winter", require(script.Parent.ui.winterWindow)) -- 겨울 이벤트 「눈꽃 달밤」(이벤트 창의 배너로 연다 — 2026-11-24 · 12월 3일부터)
 	Windows.register("xmas", require(script.Parent.ui.xmasWindow)) -- 크리스마스의 선물(이벤트 창의 배너로 연다 — 2026-11-28 · 12월 24일 ~ 26일)
+	Windows.register("chick", require(script.Parent.ui.chickWindow)) -- 병아리 지원(이벤트 창의 배너로 연다 — 2026-12-05 · 병아리 지원을 받는 계정에게만 배너가 있다)
 	Windows.register("event", require(script.Parent.ui.eventWindow)) -- 이벤트(메뉴 「소식」 — 2026-11-24 · 열린 이벤트마다 배너 하나 → 누르면 그 이벤트의 창)
 	Windows.register("notice", require(script.Parent.ui.noticeWindow)) -- 공지(메뉴 → 「공지」 — 2026-11-14: 디스코드 📢공지 채널의 글 그대로)
 	Windows.register("coinshop", require(script.Parent.ui.coinWindow)) -- 숯돌의 화로(2026-11-05 — 보스 주화: 심장핵 + 불씨핵 → 화심 주화 → 화심 세트)

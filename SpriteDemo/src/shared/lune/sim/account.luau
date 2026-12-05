@@ -13,6 +13,7 @@ local Countdown = require(lune.sim.countdown) -- 겨울 카운트다운의 도�
 local Winter = require(lune.sim.winter) -- 겨울 이벤트 「눈꽃 달밤」의 기록(계정의 것 — 2026-11-24)
 local Achieve = require(lune.sim.achieve) -- 업적(계정의 것 — 2026-10-15)
 local Titles = require(lune.sim.titles) -- 칭호 창고(계정의 것 — 2026-12-05)
+local Chick = require(lune.sim.chick) -- 병아리 지원(계정의 것 — 2026-12-05 S649: 캐릭터를 한 번도 만들지 않은 계정의 첫 캐릭터)
 local Macro = require(lune.sim.macro) -- 매크로 확인(놓친 때 · 보상 멈춤 — 계정에 남는다, 2026-10-23)
 local Cash = require(lune.sim.cash) -- 유료 상품(구매 보관함 · 처리한 결제 · 주간 수 · 사서 늘린 칸 — 2026-10-20)
 local NAMES = require(lune.data["names.generated"]) -- 이름의 규칙(공방의 js/lune/design/names.js)
@@ -157,7 +158,7 @@ end
 function Account.new()
 	-- spent = 이 계정이 게임에 쓴 로벅스(명예의 전당의 후원 판) · sound = 소리 설정
 	-- market = 경매장에 맡긴 것(올린 물건 · 아직 찾지 않은 것 — sim/market.luau). 창고처럼 계정의 캐릭터들이 같이 본다
-	return { next = 1, last = false, chars = {}, store = false, storeGot = {}, broken = {}, spent = 0, sound = Account.soundDefault(), market = Market.newBook(), tutDone = false, att = Attend.new(), ach = Achieve.new(), bm = Cash.new(), macro = Macro.newSaved(), menu = false, keys = false, evGift = {}, cd = Countdown.new(), wn = Winter.new(), keyType = false, titleBox = {} } -- (titleBox = 창고에 맡긴 칭호 { [id] = true } — 2026-12-05 · sim/titles.luau) -- (keyType = 조작 타입 "arrow" · "wasd" · 고르지 않았으면 false — 2026-11-24 저녁) -- evGift = 접속 선물을 받은 해 { [선물] = 해 }(2026-11-10 빼빼로 데이 — sim/event.luau) -- menu = 메뉴 단추의 차례(끌어 옮긴 것 — 없으면 처음 차례) · att = 출석(sim/attend.luau) · ach = 업적(sim/achieve.luau) — 계정의 것(2026-10-15) -- tutDone = 이 계정의 캐릭터가 튜토리얼 「달빛 꿈」을 한 번 끝냈다(그 뒤의 새 캐릭터는 건너뛸 수 있다)
+	return { next = 1, last = false, chars = {}, store = false, storeGot = {}, broken = {}, spent = 0, sound = Account.soundDefault(), market = Market.newBook(), tutDone = false, att = Attend.new(), ach = Achieve.new(), bm = Cash.new(), macro = Macro.newSaved(), menu = false, keys = false, evGift = {}, cd = Countdown.new(), wn = Winter.new(), keyType = false, titleBox = {}, ck = false } -- (ck = 병아리 지원의 기록 — false = 받지 않는 계정 · 첫 캐릭터를 만들 때 생긴다: sim/chick.luau · 2026-12-05) -- (titleBox = 창고에 맡긴 칭호 { [id] = true } — 2026-12-05 · sim/titles.luau) -- (keyType = 조작 타입 "arrow" · "wasd" · 고르지 않았으면 false — 2026-11-24 저녁) -- evGift = 접속 선물을 받은 해 { [선물] = 해 }(2026-11-10 빼빼로 데이 — sim/event.luau) -- menu = 메뉴 단추의 차례(끌어 옮긴 것 — 없으면 처음 차례) · att = 출석(sim/attend.luau) · ach = 업적(sim/achieve.luau) — 계정의 것(2026-10-15) -- tutDone = 이 계정의 캐릭터가 튜토리얼 「달빛 꿈」을 한 번 끝냈다(그 뒤의 새 캐릭터는 건너뛸 수 있다)
 end
 
 -- 이름을 견줄 때의 꼴(영문은 소문자로 — Moon과 moon은 같은 이름이다)
@@ -581,7 +582,7 @@ function Account.pack(acct)
 	for _, raw in acct.broken do
 		table.insert(chars, raw)
 	end
-	return { v = Account.VERSION, next = acct.next, last = acct.last, chars = chars, store = acct.store, storeGot = acct.storeGot, spent = acct.spent, sound = acct.sound, market = Market.packBook(acct.market), tutDone = acct.tutDone == true, att = Attend.pack(acct.att), ach = Achieve.pack(acct.ach), bm = Cash.pack(acct.bm), macro = Macro.pack(acct.macro), menu = acct.menu, keys = acct.keys, evGift = acct.evGift, cd = Countdown.pack(acct.cd or Countdown.new()), wn = Winter.pack(acct.wn or Winter.new()), keyType = acct.keyType or false, titleBox = Titles.packBox(acct.titleBox) }
+	return { v = Account.VERSION, next = acct.next, last = acct.last, chars = chars, store = acct.store, storeGot = acct.storeGot, spent = acct.spent, sound = acct.sound, market = Market.packBook(acct.market), tutDone = acct.tutDone == true, att = Attend.pack(acct.att), ach = Achieve.pack(acct.ach), bm = Cash.pack(acct.bm), macro = Macro.pack(acct.macro), menu = acct.menu, keys = acct.keys, evGift = acct.evGift, cd = Countdown.pack(acct.cd or Countdown.new()), wn = Winter.pack(acct.wn or Winter.new()), keyType = acct.keyType or false, titleBox = Titles.packBox(acct.titleBox), ck = Chick.pack(acct.ck) }
 end
 
 function Account.unpack(data: any)
@@ -635,6 +636,7 @@ function Account.unpack(data: any)
 	acct.wn = Winter.unpack(data.wn) -- 겨울 이벤트(2026-11-24 — 없거나 다른 해의 것이면 새 판)
 	acct.keyType = if data.keyType == "arrow" or data.keyType == "wasd" then data.keyType else false -- 조작 타입(2026-11-24 저녁 — 고르지 않은 계정은 false = 방향키 타입)
 	acct.titleBox = Titles.unpackBox(data.titleBox) -- 창고에 맡긴 칭호(2026-12-05 — 그 전의 저장 = 빈 창고)
+	acct.ck = Chick.unpack(data.ck) -- 병아리 지원(2026-12-05 S649 — 그 전의 저장 = false: 이미 캐릭터가 있던 계정은 받지 않는다)
 	acct.ach = Achieve.unpack(data.ach)
 	-- 튜토리얼을 한 번 끝냈는가: 저장된 표시, 또는 튜토리얼이 생기기 전(2026-10-14)의 캐릭터 · 꿈에서 깬 캐릭터가 있다
 	acct.tutDone = data.tutDone == true

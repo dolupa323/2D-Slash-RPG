@@ -471,6 +471,8 @@ return {
 			{ id = "almost", name = "앞설 뻔했던 자", color = "#8E939B", rule = "named", class = false, boss = false, line = "처음으로 Lv.100에 오른 사람 — 순위에는 오르지 못했다" },
 			{ id = "pumpkin", name = "호박 수확자", color = "#FF9A3D", rule = "event", class = false, boss = false, line = "달빛 할로윈에 호박 사탕 100개를 모은 사람" },
 			{ id = "firstsnow", name = "첫눈을 기다린 자", color = "#BFE6FF", rule = "event", class = false, boss = false, line = "2026년 겨울 카운트다운의 여덟 날을 모두 채운 사람" },
+			{ id = "chickgrad", name = "다 자란 병아리", color = "#FFE27A", rule = "event", class = false, boss = false, line = "병아리 지원을 Lv.100까지 마친 사람" },
+			{ id = "chickweek", name = "부지런한 병아리", color = "#FFF1B0", rule = "event", class = false, boss = false, line = "병아리 출석 일곱 칸을 모두 채운 사람" },
 			{ id = "burnmoon", name = "타오르는 달빛", color = "#FF9D5C", rule = "event", class = false, boss = false, line = "달빛 버닝으로 Lv.100에 닿은 사람" },
 			{ id = "burnfull", name = "꺼지지 않는 달빛", color = "#FFD86B", rule = "event", class = false, boss = false, line = "달빛 버닝으로 Lv.150에 닿은 사람" },
 			{ id = "snowpicker", name = "눈꽃 수집가", color = "#BFE6FF", rule = "event", class = false, boss = false, line = "눈꽃 달밤에 눈꽃 300개를 모은 사람" },
