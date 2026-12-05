@@ -282,7 +282,7 @@ return {
 			free = "event",
 			line = "달빛 버닝 Lv.150의 탈것 — 로벅스 탈것과 같은 빠르기 · 탄 채 대쉬",
 			dash = { speed = 360, dist = 120, cd = 0.8, every = 0.075, life = 0.36, alpha = 0.45 },
-			seat = { dx = 12, dy = -35 },
+			seat = { dx = 12, dy = -59 },
 			bob = {
 				idle = { 0, 0, 0, 0, 0, 0, 0, 0 },
 				run = { 0, 0, 0, 0, 0, 0 },
@@ -336,7 +336,7 @@ return {
 			free = "event",
 			line = "눈꽃 여정 4장의 탈것 — 로벅스 탈것과 같은 빠르기 · 탄 채 대쉬",
 			dash = { speed = 360, dist = 120, cd = 0.8, every = 0.075, life = 0.36, alpha = 0.45 },
-			seat = { dx = 15, dy = -24 },
+			seat = { dx = 15, dy = -36 },
 			bob = {
 				idle = { 0, 0, 0, 0, 0, 0, 0, 0 },
 				run = { 0, 0, 0, 0, 0, 0 },
@@ -469,7 +469,7 @@ return {
 			line = "유니크 탈것 — 로벅스 탈것과 같은 빠르기 · 탄 채 대쉬",
 			rare = true,
 			dash = { speed = 360, dist = 120, cd = 0.8, every = 0.075, life = 0.36, alpha = 0.45 },
-			seat = { dx = 1, dy = -44 },
+			seat = { dx = 1, dy = -48 },
 			bob = {
 				idle = { 0, 0, 0, 0, 0, 0, 0, 0 },
 				run = { 0, 0, 0, 0, 0, 0 },
@@ -488,11 +488,11 @@ return {
 			line = "유니크 탈것 — 로벅스 탈것과 같은 빠르기 · 탄 채 대쉬",
 			rare = true,
 			dash = { speed = 360, dist = 120, cd = 0.8, every = 0.075, life = 0.36, alpha = 0.45 },
-			seat = { dx = 4, dy = -23 },
+			seat = { dx = 4, dy = -29 },
 			bob = {
 				idle = { 0, 0, 0, 0, 0, 0, 0, 0 },
-				run = { 0, 0, 0, 0, 0, 0 },
-				jump = { 0, 0, 0, 0, 0, 0 },
+				run = { -1, -1, -1, -1, -1, -1 },
+				jump = { -1, -1, -1, -1, -1, -1 },
 			},
 			bobx = {
 				idle = { 0, 0, 0, 0, 0, 0, 0, 0 },
@@ -507,7 +507,7 @@ return {
 			line = "유니크 탈것 — 로벅스 탈것과 같은 빠르기 · 탄 채 대쉬",
 			rare = true,
 			dash = { speed = 360, dist = 120, cd = 0.8, every = 0.075, life = 0.36, alpha = 0.45 },
-			seat = { dx = 0, dy = -24 },
+			seat = { dx = 0, dy = -27 },
 			bob = {
 				idle = { 0, 0, 0, 0, 0, 0, 0, 0 },
 				run = { 0, 0, 0, 0, 0, 0 },
