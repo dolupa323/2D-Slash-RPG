@@ -6493,7 +6493,7 @@ function World.adminApply(s, k: string, a: any): (boolean, string)
 		CashServer.recheck(s)
 		s.dirty = true
 		saveSoon(s)
-		return true, p.name .. "를 줬다(루나는 그대로)"
+		return true, ("%s를 줬다(루나는 그대로)"):format(p.name)
 	elseif k == "trust" or k == "untrust" then
 		-- 사람 확인(2026-11-19 사용자: "리퍼 이사람 계속 깜빵 정지당하는데 어떻게 정상플레이가 가능하게할수있는지" — sim/macro.luau Macro.trust):
 		--  이 계정을 사람으로 지정한다 → 감옥 · 자동 경고 · 잦은 확인 · 날파리가 없다. 켤 때 보상 멈춤 · 감옥 · 날파리를 풀고 감옥 횟수를 지운다

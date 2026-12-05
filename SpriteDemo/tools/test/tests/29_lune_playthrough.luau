@@ -131,6 +131,7 @@ local function play(class: string, goal, cap: number, gear: boolean?)
 	local h = s.hero
 	local t0 = World.now
 	local stat = { kills = 0, deaths = 0, potions = 0, bought = 0, trips = 0, quests = 0, stuck = 0, levels = {}, log = {}, diedAt = {}, forge = 0, crafted = 0, shopGear = 0, stars = 0 }
+	stat.chick = req("ReplicatedStorage/shared/lune/sim/chick").isChick(s.acct, made.id) == true -- (2026-12-06: 캐릭터가 없는 계정의 첫 캐릭터는 「병아리 지원」 — 사냥 경험치 +100%라 Lv.8까지 퀘스트를 덜 끝낸다 · S649)
 	local gearNext = 1 -- GEAR_AT의 다음 차례
 	local places = {} -- 장면마다: 머문 시간 · 잡은 수 · 마신 물약 · 쓰러진 수(어느 사냥터가 위험한지 본다)
 	local function placeOf(key: string)
@@ -796,5 +797,7 @@ else
 	report(stat)
 	expect(stat.level >= 8, ("Lv.8까지 간다(지금 Lv.%d · %s)"):format(stat.level, clock(stat.time)))
 	expect(stat.stuck == 0, ("막힌 퀘스트가 없다(%d번)"):format(stat.stuck))
-	expect(stat.quests >= 4, ("그동안 퀘스트를 넷 넘게 끝낸다(%d개)"):format(stat.quests))
+	-- (2026-12-06: 새 계정의 첫 캐릭터는 병아리 지원(사냥 경험치 +100% — S649)이라 Lv.8에 더 빨리 닿는다 → 그동안 끝내는 퀘스트는 셋. 병아리가 아니면 전처럼 넷)
+	local need = if stat.chick then 3 else 4
+	expect(stat.quests >= need, ("그동안 퀘스트를 %d개 넘게 끝낸다(%d개 · 병아리 %s)"):format(need, stat.quests, tostring(stat.chick)))
 end
