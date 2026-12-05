@@ -92,6 +92,7 @@ function RideView:setPet(id: any)
 		self.pet = nil
 	end
 	self.petId, self.body = id, nil
+	self.petLastX, self.petAct, self.petNextAct = nil, nil, nil -- (새 펫은 동작을 처음부터 — petClip)
 	if id then
 		self.pet = Sprite.new(self.layer, id, self.z - RideView.BACK) -- (2026-12-04 S613: one level under the mount - before, the same level as the mount, so a pet made later was drawn over it)
 	end
@@ -195,6 +196,66 @@ function RideView:warp(x: number, y: number, dir: number)
 	b.x, b.y, b.vx, b.vy, b.ground, b.air, b.climb = gx, gy, 0, 0, true, 0, nil
 	self.goal, self.windT, self.prog = nil, nil, nil
 	self.warps += 1
+end
+
+-- 펫의 동작(2026-12-06 사용자: "aether 로 리틀시리즈도 귀여운 모션 만들어 idle 도 애교부리는 모션만들고 모션많이만들어"):
+--  그 펫에 run이 있으면 옆으로 움직이는 동안 run · 서 있으면 idle(애교) · 그 밖의 동작(hop · cheer · dance …)이 있으면 서 있는 동안 ACT_EVERY초마다 그 가운데 하나를 한 번.
+--  동작이 idle 하나뿐인 펫은 전과 같다(사용자 10-21 "펫은 idle 제외하고 그냥 움직이기만하면되지" — 그 펫들은 그대로). 초 · 빠르기의 문턱은 제가 정한 것
+local ACT_EVERY = { 4, 8 } -- 서 있는 동안 다음 애교까지(초 — 그 사이에서 고른다)
+local RUN_SPEED = 12 -- 이보다 빠르게(점/초) 옆으로 움직이면 달린다
+local RUN_HOLD = 0.15 -- 멈춘 뒤 이만큼은 달리기를 이어 그린다(한두 장 서는 깜빡임을 막는다)
+local actRng = Random.new()
+local actsOf = setmetatable({}, { __mode = "k" }) -- 그림마다 애교 동작의 이름(차례대로)
+local function petActs(char): { string }
+	local list = actsOf[char]
+	if not list then
+		list = {}
+		for name in char.clips do
+			if name ~= "idle" and name ~= "run" and name ~= "jump" and not string.find(name, "_front", 1, true) then
+				table.insert(list, name)
+			end
+		end
+		table.sort(list)
+		actsOf[char] = list
+	end
+	return list
+end
+function RideView:petClip(now: number, dt: number, char, b): (string, number)
+	local clips = char.clips
+	if not clips then
+		return "idle", Sprite.frameAt(char, "idle", now, false)
+	end
+	local lastX = self.petLastX or b.x
+	self.petLastX = b.x
+	if dt > 0 and math.abs(b.x - lastX) / dt > RUN_SPEED then
+		self.petRunUntil = now + RUN_HOLD
+	end
+	if self.petAct and not clips[self.petAct.clip] then
+		self.petAct = nil -- (애교 도중 펫을 바꿨다 — 그 동작은 새 펫에 없다)
+	end
+	if clips.run and (self.petRunUntil or 0) > now then
+		self.petAct, self.petNextAct = nil, nil -- (달리면 애교를 멈추고 · 다시 선 뒤부터 센다)
+		return "run", Sprite.frameAt(char, "run", now, false)
+	end
+	local acts = petActs(char)
+	if #acts > 0 then
+		local a = self.petAct
+		if a then
+			local c = clips[a.clip]
+			local i = math.floor((now - a.t0) * c.fps)
+			if i < #c.frames then
+				return a.clip, i + 1
+			end
+			self.petAct = nil
+			self.petNextAct = now + actRng:NextNumber(ACT_EVERY[1], ACT_EVERY[2])
+		end
+		self.petNextAct = self.petNextAct or (now + actRng:NextNumber(ACT_EVERY[1], ACT_EVERY[2]))
+		if now >= self.petNextAct then
+			self.petAct = { clip = acts[actRng:NextInteger(1, #acts)], t0 = now }
+			return self.petAct.clip, 1
+		end
+	end
+	return "idle", Sprite.frameAt(char, "idle", now, false)
 end
 
 -- 펫의 한 걸음(1/60초). hero = { x, y, dir, moving, air }
@@ -376,7 +437,8 @@ function RideView:update(now: number, dt: number, x: number, y: number, dir: num
 		-- 펫의 그림 = 서기 하나(사용자 10-21 "펫은 idle 제외하고 그냥 움직이기만하면되지") — 걸어도 · 뛰어도 그 그림이 자리만 옮긴다
 		--  자리 = 영웅이 그려지는 점(반올림) + 영웅과의 간격(반올림): 펫의 자리를 따로 반올림하면 같은 빠르기로 따라와도 영웅(과 화면)에 대해 장마다 한 점씩 떨렸다(2026-10-21)
 		local hx, hy = math.floor(x + 0.5), math.floor(y + 0.5)
-		self.pet:set("idle", Sprite.frameAt(char, "idle", now, false), hx + math.floor(b.x - x + 0.5), hy + math.floor(b.y - y + 0.5), self.pdir)
+		local clip, f = self:petClip(now, dt, char, b)
+		self.pet:set(clip, f, hx + math.floor(b.x - x + 0.5), hy + math.floor(b.y - y + 0.5), self.pdir)
 	end
 	if not self.mount then
 		return nil, nil

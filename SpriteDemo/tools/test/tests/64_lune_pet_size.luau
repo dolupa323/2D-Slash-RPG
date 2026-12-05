@@ -16,7 +16,8 @@ for _, p in RIDE.pets do
 		local px = k * s
 		expect(math.abs(px - math.floor(px + 0.5)) < 1e-9, ("%s: 배율 %d에서 한 점 %.2f화소 — 정수여야"):format(p.id, k, px))
 		expect(math.abs(s - c.size) <= 0.5 / k + 1e-9, ("%s: 배율 %d에서 %.3f배 — 정한 크기 %.2f에서 반 화소 안"):format(p.id, k, s, c.size))
-		local tall = (c.oy - 6) * s -- 그림의 키(oy = 위의 빈 줄 6 + 그림의 키 — 공방 lune_ride_hand.mjs의 pad)
+		local top = c.clips.idle.frames[1][7] -- 서기 첫 장 그림의 윗줄(판 안 — 보통 위의 빈 줄 6 · 리틀 펫은 뛰는 자리를 비워 12~18 — 2026-12-06 S655)
+		local tall = (c.oy - top) * s -- 그림의 키(윗줄 ~ 발밑 oy)
 		expect(tall < HERO, ("%s: 배율 %d에서 키 %.1f점 — 영웅(%d점)보다 작아야"):format(p.id, k, tall, HERO))
 	end
 end
