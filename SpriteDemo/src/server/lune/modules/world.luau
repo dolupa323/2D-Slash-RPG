@@ -253,11 +253,13 @@ local function selfView(s)
 		view.xmReady = if s.acct.wn then require(lune.sim.xmas).ready(s.acct.wn) else 0 -- 크리스마스의 받을 선물(12-24 ~ 12-26 — 2026-11-28)
 		view.burnOn = s.hero.burn ~= nil -- 지금 캐릭터가 달빛 버닝 중인가(레벨업 알림의 「+1레벨」)
 		do -- 병아리 지원(2026-12-05 S649 — sim/chick.luau): 받을 것의 수(배너 · 왼쪽 아이콘의 노란 점) · 배너를 보일까 · 배너의 지금(병아리 캐릭터의 레벨 · 덤)
+			--  배너 · 노란 점은 병아리 캐릭터로 들어와 있을 때만(2026-12-06 S656 사용자 "지금 병아리 기준이 아무것도 안되는 캐릭터가 병아리 적용되는경우가 있고" — 전에는 같은 계정의 다른 캐릭터에도 배너가 떠 출석 칸을 받았다)
 			local Chick = require(lune.sim.chick)
+			local mine = Chick.isChick(s.acct, s.cid)
 			view.ckReady = Chick.ready(s.acct, s.cid, s.hero.level)
-			local how = if Chick.shown(s.acct) then nil else Chick.open(s.acct, s.cid, s.hero.level)
+			local how = if typeof(s.acct.ck) == "table" then nil else Chick.open(s.acct, s.cid, s.hero.level)
 			local pick = (how == "low" or how == "fresh") and Chick.canPick(s.acct, os.time())
-			view.ck = if Chick.shown(s.acct) then { mine = Chick.isChick(s.acct, s.cid), pct = if Chick.isChick(s.acct, s.cid) and s.hero.ckXp then math.floor(s.hero.ckXp * 100 + 0.5) else 0, gd = s.acct.ck.gd == true, an = s.acct.ck.an }
+			view.ck = if mine and Chick.shown(s.acct) then { mine = true, pct = if s.hero.ckXp then math.floor(s.hero.ckXp * 100 + 0.5) else 0, gd = s.acct.ck.gd == true, an = s.acct.ck.an }
 				-- (아직 시작하지 않았지만 받을 수 있다: 모든 캐릭터가 Lv.50 이하 — 「새 캐릭터로 시작」 배너 · S650 / 시작한 지 5일 안 — 「이 캐릭터로 시작」(pick) · S651)
 				elseif how == "low" or how == "fresh" then { open = true, pick = pick or nil }
 				else false
@@ -5279,6 +5281,31 @@ local function onAdmin(player, what: string, a: any, b: any, c: any)
 				return no("저장소에 적지 못했다 — 다시 눌러 주세요")
 			end
 			return { ok = true, msg = ("%s: %s — 그 사람의 서버로 보냈다(접속하지 않았으면 다음에 들어올 때)"):format(shown, p.name) }
+		elseif b == "gmaster" then
+			-- 길드장 옮기기(2026-12-06 S656 사용자: "길드 마스터가 실수로 길드 모르는사람한테 넘겼는데 내가 어드민권한으로 길드마스터 옮겨줄수있게해줘"):
+			--  a = 길드장이 될 캐릭터의 닉네임 → 그 캐릭터가 든 길드에서 그 캐릭터가 길드장 · 지금의 길드장은 길드원(server guild.luau Guild.adminMaster — 길드 문서에 바로 쓴다 · 접속하지 않아도 된다)
+			--  그 캐릭터의 길드 = 이 서버에 있으면 지금의 것 · 아니면 저장된 계정의 캐릭터 자료(hero.guild)
+			local want = Account.nameKey(shown)
+			local cid, gid = nil, nil
+			local t = byUser[uid]
+			if t and t.hero and t.cid and t.name and Account.nameKey(t.name) == want then
+				cid, gid = t.cid, t.hero.guild
+			else
+				local raw, failed = require(script.Parent.store).loadAccount(uid)
+				if failed then
+					return no("계정을 읽지 못했다 — 다시 눌러 주세요")
+				end
+				for _, rc in (typeof(raw) == "table" and typeof(raw.chars) == "table" and raw.chars) or {} do
+					if typeof(rc) == "table" and typeof(rc.name) == "string" and Account.nameKey(rc.name) == want and typeof(rc.hero) == "table" then
+						cid, gid = rc.id, rc.hero.guild
+					end
+				end
+			end
+			if not cid then
+				return no(("%s: 그 닉네임의 캐릭터를 찾지 못했다"):format(shown))
+			end
+			local ok, msg = require(script.Parent.guild).adminMaster(uid, cid, gid)
+			return { ok = ok, msg = shown .. ": " .. msg }
 		elseif b == "ban" or b == "unban" then -- (unban = 정지 풀기 — 2026-12-01: 기록의 조치 줄에서도 푼다 · 정지 탭의 「풀기」와 같은 길)
 			return require(script.Parent.ban).run(player, a, b)
 		elseif b == "coupon" or b == "rename" then
@@ -6836,7 +6863,7 @@ function World.stepSession(s, dt: number)
 					local CW = Chick.WORDS
 					local wasXp = s.hero.ckXp
 					local _, gradNow = Chick.apply(s.acct, s.hero, s.cid)
-					local counted = Chick.tick(s.acct, os.time())
+					local counted = Chick.isChick(s.acct, s.cid) and Chick.tick(s.acct, os.time()) -- (출석 = 병아리 캐릭터로 들어온 날 — 2026-12-06 S656 · 전에는 같은 계정의 어느 캐릭터로든)
 					local h = s.hero
 					local awake = typeof(h.tut) ~= "table" or h.tut.done == true -- (꿈 「달빛 꿈」에서 깬 뒤에 알린다 — 꿈의 미션 판과 겹치지 않게)
 					if not ck.told and awake and Chick.isChick(s.acct, s.cid) then
@@ -8009,7 +8036,7 @@ function World.start()
 		return { ok = ok, msg = msg, view = Xmas.view(wn, now),
 			cash = if ok then Cash.view(s.acct, World.now, s.passes, h.level, CashServer.prices(), CashServer.stocks(), s.hero) else nil }
 	end, World.session))
-	-- 병아리 지원(2026-12-05 S649 — sim/chick.luau · 공방 design/chick.js): "view" = 판 · "take" a = 레벨(성장 보상 한 칸 — 병아리 캐릭터로만) · "att" a = 칸(출석 한 칸 — 어느 캐릭터로든)
+	-- 병아리 지원(2026-12-05 S649 — sim/chick.luau · 공방 design/chick.js): "view" = 판 · "take" a = 레벨(성장 보상 한 칸 — 병아리 캐릭터로만) · "att" a = 칸(출석 한 칸 — 병아리 캐릭터로만 · 2026-12-06 S656)
 	--  → { ok, msg, view, cash?(펫 · 이름표가 들어 있으면 가진 것) }. 받지 않는 계정이면 view = nil
 	Net.OnServer("Chick", Analytics.wrap("Chick", function(player, action: string, a: any)
 		local s = sessions[player]
@@ -8044,7 +8071,7 @@ function World.start()
 			if action == "take" then
 				n, bad, got = Chick.takeLevel(s.acct, h, s.cid, a, band)
 			else
-				n, bad, got = Chick.takeAtt(s.acct, h, a, band)
+				n, bad, got = Chick.takeAtt(s.acct, h, s.cid, a, band)
 			end
 			ok, titles = n > 0, got
 			if ok then

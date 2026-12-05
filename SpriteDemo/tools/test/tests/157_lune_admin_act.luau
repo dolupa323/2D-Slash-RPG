@@ -275,6 +275,35 @@ do
 	expect(Cash.passGiven(sR.acct.bm, "drop125") and sR.hero.passDrop == 0.25, "들어오자 드롭률 패스가 붙었다")
 	World.removePlayer(pR)
 end
+-- 길드장 옮기기(2026-12-06 S656 사용자: "길드 마스터가 실수로 길드 모르는사람한테 넘겼는데 내가 어드민권한으로 길드마스터 옮겨줄수있게해줘"):
+--  기록의 「길드장으로」 = macroAct b "gmaster" · a = 길드장이 될 캐릭터의 닉네임 → 그 캐릭터가 든 길드에서 길드장 · 지금의 길드장은 길드원(접속 중 · 접속하지 않은 사람 모두)
+do
+	local GSim = req("ReplicatedStorage/shared/lune/sim/guild")
+	local Rank = req("ReplicatedStorage/shared/lune/sim/rank")
+	local GuildServer = req("ServerScriptService/server/lune/modules/guild")
+	local STRANGER = "c999_1"
+	local TK = Rank.charKey(pT.UserId, sT.cid)
+	local d0 = GSim.txCreate(nil, "gt1", "시험단", STRANGER, GSim.card("모르는이", "riven", 60), 1)
+	GuildServer.memory["g_gt1"] = GSim.txJoin(d0, TK, GSim.card("조치받는이", "axion", 1), STRANGER, 2)
+	sT.hero.guild, sT.hero.gname = "gt1", "시험단"
+	local r = act("조치받는이", "gmaster")
+	local doc = GuildServer.memory["g_gt1"]
+	expect(r and r.ok and doc.master == TK and doc.members[TK].r == "master" and doc.members[STRANGER].r == "member", "길드장으로: 이 서버의 캐릭터가 길드장 · 넘겨받았던 사람은 길드원 — " .. tostring(r and r.msg))
+	expect(not act("조치받는이", "gmaster").ok, "이미 길드장이면 그대로")
+	expect(not act("없는닉네임", "gmaster").ok, "없는 닉네임")
+	expect(handlers.Admin(pT, "macroAct", "조치받는이", "gmaster") == nil or not handlers.Admin(pT, "macroAct", "조치받는이", "gmaster").ok, "관리자가 아니면 듣지 않는다")
+	-- 접속하지 않은 캐릭터: 저장된 계정의 캐릭터 자료(hero.guild)로 찾는다
+	local pG, sG = enter(8576, "길드원나감")
+	local GK = Rank.charKey(pG.UserId, sG.cid)
+	GuildServer.memory["g_gt1"] = GSim.txJoin(GuildServer.memory["g_gt1"], GK, GSim.card("길드원나감", "axion", 1), TK, 3)
+	sG.hero.guild, sG.hero.gname = "gt1", "시험단"
+	World.removePlayer(pG)
+	r = act("길드원나감", "gmaster")
+	doc = GuildServer.memory["g_gt1"]
+	expect(r and r.ok and doc.master == GK and doc.members[TK].r == "member", "길드장으로: 접속하지 않은 캐릭터도(저장된 자료) — " .. tostring(r and r.msg))
+	sT.hero.guild, sT.hero.gname = nil, nil
+	expect(not act("조치받는이", "gmaster").ok, "길드에 든 캐릭터가 아니면 안 된다")
+end
 local _ = sA
 World.removePlayer(pT)
 World.removePlayer(pO)

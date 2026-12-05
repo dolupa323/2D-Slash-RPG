@@ -96,6 +96,31 @@ do
 	acct.ck.gd = true
 	Chick.deleted(acct, c)
 	expect(acct.ck.id == c, "졸업한 병아리를 지워도 자리가 비지 않는다")
+	-- S656(2026-12-06 사용자 "지금 병아리 기준이 아무것도 안되는 캐릭터가 병아리 적용되는경우가 있고"): 지운 뒤 이어받기도 기준에 맞을 때만
+	--  (전에는 기준과 상관없이 — 병아리를 지운 뒤 남은 캐릭터를 Lv.50 넘게 키운 오래된 계정의 새 캐릭터도 병아리가 됐다)
+	do
+		local inh = Account.new()
+		local p1 = create(inh, "첫병아리")
+		local _, _, keep = create(inh, "남은캐릭")
+		Chick.deleted(inh, p1)
+		Account.remove(inh, p1)
+		inh.chars[1].hero.level = 120 -- (남은 캐릭터를 Lv.120까지 키웠다 · 만든 때 0 = 오래된 계정)
+		expect(keep ~= nil and inh.ck.id == false, "자리가 비었다")
+		local _, gotX, _, howX = create(inh, "기준밖")
+		expect(not gotX and howX == nil and inh.ck.id == false, "남은 캐릭터가 Lv.51 넘고 시작한 지 5일이 지났으면 이어받지 않는다(S656)")
+		for _, ch in inh.chars do
+			ch.made = T0 - 2 * DAY -- (시작한 지 이틀 된 계정이면 레벨이 높아도 이어받는다 — S651의 기준)
+		end
+		eq(Chick.open(inh, nil, nil, T0), "again", "시작한 지 5일 안이면 이어받는다(S656)")
+	end
+	-- 계정 전의 옛 저장을 옮긴 캐릭터 = 만든 때를 모른다(0 · 오래됨) — 전에는 옮긴 때로 적혀 「시작한 지 5일 안」이 오래 키운 캐릭터에도 맞았다(S656)
+	do
+		local oh = Hero.new(1, "riven")
+		oh.level = 90
+		local moved = Account.adopt(Hero.pack(oh), T0)
+		eq(moved.chars[1].made, 0, "옛 저장의 캐릭터는 만든 때 0")
+		expect(not Chick.isNew(moved, T0) and Chick.open(moved, nil, nil, T0) == nil, "그 계정(Lv.90)은 병아리 지원을 받지 않는다(S656)")
+	end
 	-- S650 사용자 "아예 캐릭터가 없는경우랑 레벨 50이하 캐릭터만 가진경우로 좀완화하자":
 	--  이미 캐릭터가 있던 계정(이 기능 전의 저장 — 칸이 없다)이라도 모든 캐릭터가 Lv.50 이하면 새 캐릭터가 병아리
 	local function oldAccount(levels)
@@ -325,11 +350,16 @@ do
 	n, why = Chick.takeLevel(acct, h, a, 10)
 	expect(n == 0 and why == "had", "같은 칸은 한 번")
 	-- 출석
-	n, why = Chick.takeAtt(acct, h, 1)
+	n, why = Chick.takeAtt(acct, h, a, 1)
 	expect(n == 0 and why == "wait", "들어온 날이 없으면 출석 칸을 받지 못한다")
 	acct.ck.an = 7
+	-- S656(2026-12-06 사용자 "지금 병아리 기준이 아무것도 안되는 캐릭터가 병아리 적용되는경우가 있고"): 같은 계정의 다른 캐릭터는 출석 칸을 받지 못한다 · 노란 점도 없다
+	n, why = Chick.takeAtt(acct, h, b, 1)
+	expect(n == 0 and why == "not" and not acct.ck.ag[1], "병아리가 아닌 캐릭터로는 출석 칸도 받지 못한다(S656)")
+	eq(Chick.ready(acct, b, 12), 0, "병아리가 아닌 캐릭터에는 받을 것이 없다(노란 점 · S656)")
+	expect(Chick.ready(acct, a, 12) >= 7, "병아리 캐릭터에는 출석 일곱 칸이 받을 것으로")
 	for k = 1, 7 do
-		n = Chick.takeAtt(acct, h, k)
+		n = Chick.takeAtt(acct, h, a, k)
 		eq(n, 1, ("출석 %d칸을 받았다"):format(k))
 	end
 	expect(acct.bm.ntags[CK.ntag] == true, "7일째 = 이름표 「병아리 이름표」가 계정에")
@@ -482,6 +512,8 @@ local function named(prefix)
 end
 do
 	local CW = req("Client/lune/ui/chickWindow")
+	eq(CW.attState({ ag = {}, an = 3, mine = false }, 1), "wait", "창: 병아리가 아닌 캐릭터에는 출석 칸의 「받기」가 없다(S656)")
+	eq(CW.attState({ ag = {}, an = 3, mine = true }, 1), "take", "창: 병아리 캐릭터는 들어온 날의 칸을 받는다")
 	for _, code in { "ko", "en" } do
 		Lang.set(code)
 		pixelText.SetTranslator(Lang.t)
@@ -497,7 +529,7 @@ do
 			chick = function() return Chick.view(acct, a, h.level, T0) end,
 			chickDo = function(action, x)
 				table.insert(sent, { action, x })
-				local n = if action == "take" then Chick.takeLevel(acct, h, a, x) else Chick.takeAtt(acct, h, x)
+				local n = if action == "take" then Chick.takeLevel(acct, h, a, x) else Chick.takeAtt(acct, h, a, x)
 				return { ok = n > 0, msg = if n > 0 then "ok" else "no" }
 			end,
 		}

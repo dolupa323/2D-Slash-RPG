@@ -1224,6 +1224,28 @@ function Guild.charDeleted(userId: number, cid: number, id: any)
 	end
 end
 
+-- 관리자가 길드장을 옮긴다(2026-12-06 S656 — 관리 창 「매크로」 기록의 「길드장으로」 · world.luau onAdmin "macroAct" b = "gmaster"):
+--  그 캐릭터(userId · cid)가 든 길드 id의 문서에서 그 캐릭터를 길드장으로(sim/guild.luau txAdminMaster — 지금의 길드장은 길드원) · 저장소에 바로 쓰고 모든 서버에 알린다(그 길드 사람들의 창 · 이름표가 다시 읽는다)
+--  → 됐는가, 관리 창에 보일 글
+function Guild.adminMaster(userId: number, cid: number, id: any): (boolean, string)
+	if typeof(id) ~= "string" then
+		return false, "길드에 든 캐릭터가 아니다"
+	end
+	local key = Rank.charKey(userId, cid)
+	local wrote, done, why, doc = update("g_" .. id, function(old)
+		return Sim.txAdminMaster(old, key, os.time())
+	end)
+	if not wrote then
+		return false, "저장소에 적지 못했다 — 다시 눌러 주세요"
+	elseif not done then
+		return false, if why == "already" then "이미 그 길드의 길드장이다" elseif why == "notMember" then "그 길드의 길드원이 아니다" else "없는 길드다"
+	end
+	remember(id, doc)
+	publish(id)
+	ping(id)
+	return true, ("「%s」의 길드장이 됐다(전 길드장은 길드원으로)"):format(doc.name)
+end
+
 -- 그 캐릭터가 길드 하우스에 들어가도 되는가(world.luau가 방에 들일 때 다시 본다)
 function Guild.houseOpen(id: string): boolean
 	local ok, doc = fetch(id)

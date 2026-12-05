@@ -80,7 +80,7 @@ end
 function ChickWindow.attState(v, k: number): string
 	if table.find(v.ag, k) then
 		return "got"
-	elseif k <= v.an then
+	elseif v.mine and k <= v.an then -- (병아리 캐릭터로만 — 2026-12-06 S656 · server Chick.takeAtt도 같다)
 		return "take"
 	end
 	return "wait"

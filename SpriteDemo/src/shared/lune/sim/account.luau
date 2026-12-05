@@ -560,14 +560,14 @@ function Account.remove(acct, id: any)
 end
 
 -- 계정이 생기기 전의 저장(캐릭터 하나 — 이름이 없다)을 계정으로 옮긴다: 그 캐릭터가 첫 캐릭터가 되고, 그 캐릭터의 창고가 계정의 창고가 된다
-function Account.adopt(old: any, now: number?)
+function Account.adopt(old: any, _now: number?)
 	local acct = Account.new()
 	if typeof(old) == "table" and CLASSES.classes[old.class] then
 		if typeof(old.bag) == "table" then
 			acct.store = old.bag.store or false
 			old.bag.store = nil
 		end
-		Account.add(acct, "", old.class, old, now)
+		Account.add(acct, "", old.class, old, 0) -- (만든 때 0 = 오래된 캐릭터: 계정 전의 저장이다 — 옮긴 때(now)로 적으면 병아리 지원의 「시작한 지 5일 안」이 오래 키운 캐릭터에도 맞았다 · 2026-12-06 S656)
 	end
 	return acct
 end

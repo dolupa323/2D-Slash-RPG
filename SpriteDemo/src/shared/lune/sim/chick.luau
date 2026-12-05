@@ -118,8 +118,8 @@ function Chick.open(acct, cid: any?, level: number?, now: number?): string?
 		return nil
 	end
 	local ck = acct.ck
-	if typeof(ck) == "table" then
-		return if ck.id == false and not ck.gd then "again" else nil
+	if typeof(ck) == "table" and not (ck.id == false and not ck.gd) then
+		return nil
 	end
 	local n, high = 0, false
 	for _, c in acct.chars or {} do
@@ -131,11 +131,17 @@ function Chick.open(acct, cid: any?, level: number?, now: number?): string?
 			high = true
 		end
 	end
+	-- 졸업 전에 병아리를 지워 자리가 빈 계정도 같은 기준에 맞을 때만 이어받는다(2026-12-06 S656 사용자 "지금 병아리 기준이 아무것도 안되는 캐릭터가 병아리 적용되는경우가 있고" —
+	--  전에는 기준과 상관없이 이어받아, 병아리를 지운 뒤 다른 캐릭터를 Lv.50 넘게 키운 계정의 새 캐릭터도 병아리가 됐다)
+	local fits = n == 0 or not high or Chick.isNew(acct, now)
+	if typeof(ck) == "table" then
+		return if fits then "again" else nil
+	end
 	if n == 0 then
 		return "new"
 	elseif not high then
 		return "low"
-	elseif Chick.isNew(acct, now) then
+	elseif fits then
 		return "fresh"
 	end
 	return nil
@@ -277,8 +283,11 @@ function Chick.attReady(acct): number
 	end
 	return n
 end
--- 지금 받을 수 있는 수(배너 · 왼쪽 아이콘의 노란 점)
+-- 지금 받을 수 있는 수(배너 · 왼쪽 아이콘의 노란 점) — 병아리 캐릭터로 들어와 있을 때만(같은 계정의 다른 캐릭터는 0 — 2026-12-06 S656)
 function Chick.ready(acct, cid: any, level: number): number
+	if not Chick.isChick(acct, cid) then
+		return 0
+	end
 	return Chick.levelReady(acct, cid, level) + Chick.attReady(acct)
 end
 -- 모두 받았는가(성장 보상 열셋 · 출석 일곱) — 그러면 배너가 사라진다
@@ -331,12 +340,15 @@ function Chick.takeLevel(acct, h, cid: any, lv: any, band: number?): (number, st
 	end
 	return 1, nil, titles
 end
--- 출석 한 칸을 받는다(k = 칸) → 받은 수 · 까닭("off" · "wait" · "had" · "bad" · 가방) · 새 칭호들
-function Chick.takeAtt(acct, h, k: any, band: number?): (number, string?, { string })
+-- 출석 한 칸을 받는다(k = 칸) → 받은 수 · 까닭("off" · "not" · "wait" · "had" · "bad" · 가방) · 새 칭호들
+--  병아리 캐릭터로만(2026-12-06 S656 — 전에는 같은 계정의 어느 캐릭터로든 받아, 기준에 맞지 않는 캐릭터가 병아리 출석 보상을 받았다)
+function Chick.takeAtt(acct, h, cid: any, k: any, band: number?): (number, string?, { string })
 	local titles = {}
 	local ck = acct and acct.ck
 	if typeof(ck) ~= "table" then
 		return 0, "off", titles
+	elseif not Chick.isChick(acct, cid) then
+		return 0, "not", titles
 	elseif not whole(k, 1, D.attend.days) then
 		return 0, "bad", titles
 	elseif ck.ag[k] then

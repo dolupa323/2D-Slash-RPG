@@ -190,6 +190,25 @@ function Guild.txMaster(old, by: string, target: string, at: number)
 	note(doc, at, "master", doc.members[target].n)
 	return doc, true, nil
 end
+-- 관리자가 길드장을 옮긴다(2026-12-06 S656 사용자: "길드 마스터가 실수로 길드 모르는사람한테 넘겼는데 내가 어드민권한으로 길드마스터 옮겨줄수있게해줘"):
+--  target(그 길드의 길드원)이 길드장 · 지금의 길드장은 길드원으로(넘겨받은 모르는 사람이 부길드장으로 남아 내보내기 · 직위를 하지 못하게 — 제가 정한 것) · 길드의 기록에 「길드장」 한 줄(보통 넘기기와 같은 줄)
+--  → 새 문서 | nil, 됐는가, 까닭("gone" · "notMember" · "already")
+function Guild.txAdminMaster(old, target: string, at: number)
+	local doc = Guild.clean(old)
+	if not doc then
+		return nil, false, "gone"
+	elseif not doc.members[target] then
+		return nil, false, "notMember"
+	elseif doc.master == target then
+		return nil, false, "already"
+	end
+	doc = copy(doc)
+	doc.members[doc.master].r = "member"
+	doc.members[target].r = "master"
+	doc.master = target
+	note(doc, at, "master", doc.members[target].n)
+	return doc, true, nil
+end
 
 function Guild.txNotice(old, by: string, text: string, at: number)
 	local doc = Guild.clean(old)
