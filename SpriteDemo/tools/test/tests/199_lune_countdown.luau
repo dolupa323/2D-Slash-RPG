@@ -95,11 +95,47 @@ end
 eq(t.n, 8, "여덟에서 멈춘다")
 expect(not Countdown.checkIn(t, OPEN + 6 * DAY + 5) and not Countdown.makeUpOn(t, OPEN + 6 * DAY + 5), "여덟이면 더 찍히지 않는다")
 expect(Countdown.view(t, OPEN + 6 * DAY + 5).mk == nil, "여덟이면 안내도 없다")
+-- 출석 늘리기(2026-12-06 사용자: "카운트다운 이벤트 출석 기간 늘려주자 … 후발주자들 못받는거 조금 서럽잖아"): 한 번도 오지 않은 계정도 받는 기간(12월 31일까지) 동안 날마다 하나
+eq(D.makeUp.min, 0, "도장이 없는 계정도 보충 도장을 받는다(makeUp.min 0)")
 local none = Countdown.new()
-expect(not Countdown.checkIn(none, OPEN + 5) and none.n == 0, "카운트다운에 한 번도 오지 않은 계정은 보충 도장이 없다")
+expect(Countdown.checkIn(none, OPEN + 5) and none.n == 1, "카운트다운에 한 번도 오지 않은 계정도 12월 3일에 들어오면 도장 하나")
+expect(not Countdown.checkIn(none, OPEN + 3600) and none.n == 1, "하루 하나")
 local lateMk = Countdown.new()
 Countdown.checkIn(lateMk, FROM + 100)
 expect(not Countdown.checkIn(lateMk, END + 5) and lateMk.n == 1, "받는 기간이 지나면 보충 도장도 없다")
+-- 밀린 도장(2026-12-06 사용자: "지금 12월6일이니까 못받은 도장 채워주고" — 공방 winter.js countdown.backPay = 12월 3 ~ 6일):
+--  받는 기간에 처음 들어오면 계정에 한 번 — 그 날들 가운데 오늘 전의 날 수만큼 · 오늘의 도장은 따로 하나 · 여덟에서 멈춘다
+expect(typeof(D.backPay) == "table", "밀린 도장이 켜져 있다")
+local DEC6, DEC7, DEC20 = OPEN + 3 * DAY + 5, OPEN + 4 * DAY + 5, OPEN + 17 * DAY + 5
+local late = Countdown.new()
+eq(Countdown.backPayDays(late, DEC6), 3, "12월 6일에 처음 들어오면 밀린 날 = 3 · 4 · 5일")
+expect(Countdown.checkIn(late, DEC6), "12월 6일: 찍혔다")
+eq(late.n, 4, "밀린 셋 + 오늘 하나 = 넷")
+expect(not Countdown.checkIn(late, DEC6 + 3600) and late.n == 4, "같은 날 다시 들어와도 더 없다")
+expect(Countdown.checkIn(late, DEC7) and late.n == 5, "다음 날은 하나만(밀린 도장은 한 번)")
+eq(Countdown.backPayDays(late, DEC20), 0, "이미 받았다")
+local late7 = Countdown.new()
+Countdown.checkIn(late7, DEC7)
+eq(late7.n, 5, "12월 7일에 처음 = 밀린 넷(3 ~ 6일) + 오늘 하나")
+local late20 = Countdown.new()
+Countdown.checkIn(late20, DEC20)
+eq(late20.n, 5, "12월 20일에 처음이어도 밀린 날은 3 ~ 6일의 넷까지 + 오늘 하나")
+local six = Countdown.new()
+for i = 0, 5 do
+	Countdown.checkIn(six, FROM + i * DAY + 100)
+end
+eq(six.n, 6, "카운트다운에 여섯 날 온 계정")
+expect(Countdown.checkIn(six, DEC6) and six.n == 8, "밀린 셋을 더해도 여덟에서 멈춘다")
+local eight = Countdown.new()
+for i = 0, 7 do
+	Countdown.checkIn(eight, FROM + i * DAY + 100)
+end
+expect(not Countdown.checkIn(eight, DEC6) and eight.n == 8, "여덟인 계정은 그대로")
+local over = Countdown.new()
+expect(not Countdown.checkIn(over, END + 5) and over.n == 0, "받는 기간이 지나면 밀린 도장도 없다")
+local back = Countdown.unpack(Countdown.pack(late))
+expect(back.bp == true and back.n == 5, "밀린 도장을 받았다는 것이 저장된다(두 번 받지 않는다)")
+expect(Countdown.unpack({ id = D.id, n = 2, got = 0, last = -1 }).bp == false, "예전에 저장된 계정은 아직 받지 않은 것")
 -- 여덟 날을 다 온 사람
 local full = Countdown.new()
 for i = 0, 7 do

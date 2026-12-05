@@ -8933,5 +8933,6 @@ return {
 		["%s를 줬다(루나는 그대로)"] = "Gave {1} (Luna unchanged)",
 		["영구 패스가 아니다"] = "Not a permanent pass",
 		["이미 준 패스다"] = "Pass already given",
+		["출석이 {date}까지 늘었습니다 · 접속한 날마다 도장 하나"] = "Check-in until {1} · +1 stamp each day you log in",
 	},
 }

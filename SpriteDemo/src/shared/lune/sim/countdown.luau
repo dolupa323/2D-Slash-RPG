@@ -106,11 +106,11 @@ function Countdown.gift(k: number, band: number?)
 end
 
 function Countdown.new()
-	return { id = D.id, n = 0, got = 0, last = -1 }
+	return { id = D.id, n = 0, got = 0, last = -1, bp = false } -- (bp = 밀린 도장을 이미 받았는가 — 2026-12-06)
 end
 
 function Countdown.pack(t)
-	return { id = t.id, n = t.n, got = t.got, last = t.last }
+	return { id = t.id, n = t.n, got = t.got, last = t.last, bp = t.bp == true }
 end
 
 -- 저장된 것(없거나 · 다른 카운트다운의 것이거나 · 꼴이 이상하면 새 판)
@@ -122,7 +122,21 @@ function Countdown.unpack(v: any)
 	t.n = if whole(v.n, 0, D.days) then v.n else 0
 	t.got = if whole(v.got, 0, t.n) then v.got else 0
 	t.last = if whole(v.last, -1, 1e7) then v.last else -1
+	t.bp = v.bp == true
 	return t
+end
+
+-- 밀린 도장(2026-12-06 — 공방 winter.js countdown.backPay · 사용자 "지금 12월6일이니까 못받은 도장 채워주고"):
+--  도장을 찍을 수 없던 날(backPay.from ~ to) 가운데 오늘 전의 날 수 — 받는 기간에 처음 들어올 때 계정에 한 번(오늘의 도장은 보충 도장이 따로 찍는다)
+function Countdown.backPayDays(t, at: number?): number
+	local bp = D.backPay
+	local now = at or Countdown.nowOf(t)
+	if typeof(bp) ~= "table" or t.bp == true or Countdown.phase(now) ~= "claim" then
+		return 0
+	end
+	local a = Countdown.dayOf(Countdown.at(bp.from))
+	local b = math.min(Countdown.dayOf(Countdown.at(bp.to)), Countdown.dayOf(now) - 1)
+	return math.max(0, b - a + 1)
 end
 
 -- 보충 도장을 받는 계정인가(2026-12-05 — 공방 winter.js countdown.makeUp): 받는 기간 · 도장이 min개 이상 · 아직 여덟 개가 안 된다.
@@ -136,12 +150,22 @@ end
 function Countdown.checkIn(t, at: number?): boolean
 	at = at or Countdown.nowOf(t) -- (관리자의 미리 보기 날짜 — t.shift · 2026-11-24 밤)
 	local now = at or Countdown.clock()
+	-- 밀린 도장 먼저(받는 기간에 처음 들어올 때 계정에 한 번 — 2026-12-06)
+	local back = false
+	if Countdown.phase(now) == "claim" and typeof(D.backPay) == "table" and t.bp ~= true then
+		local k = Countdown.backPayDays(t, now)
+		t.bp = true
+		if k > 0 and t.n < D.days then
+			t.n = math.min(D.days, t.n + k)
+			back = true
+		end
+	end
 	if Countdown.phase(now) ~= "count" and not Countdown.makeUpOn(t, now) then
-		return false
+		return back
 	end
 	local day = Countdown.dayOf(now)
 	if t.last == day or t.n >= D.days then
-		return false
+		return back
 	end
 	t.last = day
 	t.n += 1
