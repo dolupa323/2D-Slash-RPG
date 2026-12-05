@@ -4,6 +4,7 @@
 --  가운데 = 병아리 캐릭터의 지금(누구 · 몇 레벨) / 성장 보상 열세 칸(Lv.5 ~ 100 — 길 위의 마디: 받을 수 있는 칸을 누르면 그것 하나를 받는다 · 아니면 아래 칸에 그 보상의 글)
 --  아래 = 병아리 출석 일곱 칸(들어온 날마다 한 칸 — 받을 수 있는 칸을 누르면 받는다) · 결과 한 줄. 셈 = shared/lune/sim/chick.luau(받기는 서버가 — ctx.chickDo)
 --  (누르는 칸의 이름: 성장 Road_<레벨> · 출석 Att_<칸> — 시험 245)
+--  S650: 아직 시작하지 않았지만 받을 수 있는 계정(모든 캐릭터가 Lv.50 이하 — 판의 open)에는 「새 캐릭터를 만들면 그 캐릭터가 병아리가 된다」 · 받을 보상만 보인다
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local lune = ReplicatedStorage:WaitForChild("shared"):WaitForChild("lune")
@@ -138,15 +139,19 @@ function ChickWindow.build(body: Frame, ctx, w: number, _h: number)
 	local function build(v)
 		local f = holder :: Frame
 		-- 지금 줄: 누구(병아리 캐릭터) · 받을 것
-		local status = if v.mine then Format.fill(W.mine, { name = v.name or "", lv = v.lv or 1 })
+		local status = if v.open then W.openStatus -- (아직 시작하지 않았지만 받을 수 있는 계정 — S650)
+			elseif v.mine then Format.fill(W.mine, { name = v.name or "", lv = v.lv or 1 })
 			elseif v.name then Format.fill(W.other, { name = v.name })
 			else W.none
-		Ui.text(f, status, 0, Y.status, w - 70, { color = if v.mine then hex(L.chick) else C.text })
+		Ui.text(f, status, 0, Y.status, w - 70, { color = if v.mine or v.open then hex(L.chick) else C.text })
 		if v.ready > 0 then
 			Ui.text(f, Format.fill(W.readyN, { n = v.ready }), w - 66, Y.status, 66, { align = "right", color = C.accent })
 		end
 		-- 성장 보상의 길(마디 열셋을 고르게 — 레벨대로 놓으면 앞쪽 다섯이 겹친다)
 		Ui.text(f, W.roadHead, 0, Y.status + 16, 120, { color = hex(L.gold) })
+		if v.open then -- 누가 받나(모든 캐릭터가 Lv.50 이하인 계정 · 한 번)
+			Ui.text(f, Format.fill(W.openRule, { lv = D.openMax }), 120, Y.status + 16, w - 120, { align = "right", color = C.dim })
+		end
 		local n = #D.levels
 		local x0, x1, ly = 18, w - 18, Y.line
 		local step = (x1 - x0) / math.max(1, n - 1)
@@ -277,8 +282,11 @@ function ChickWindow.build(body: Frame, ctx, w: number, _h: number)
 		-- 내 상태(레벨 · 출석 칸 수)가 판과 다르면 서버의 판을 다시 받아 온다(레벨이 오르거나 날이 바뀌었다 — 받으면 다시 그린다)
 		local me = ctx.me and ctx.me()
 		if v and me and ctx.chickFetch then
-			local want = ("%s/%s"):format(tostring(me.level), tostring(typeof(me.ck) == "table" and me.ck.an or v.an))
-			if ((v.mine and me.level ~= v.lv) or (typeof(me.ck) == "table" and me.ck.an ~= v.an)) and fetchedFor ~= want then
+			local ckAn = if typeof(me.ck) == "table" then me.ck.an else nil
+			local meOpen = typeof(me.ck) == "table" and me.ck.open == true
+			local want = ("%s/%s/%s"):format(tostring(me.level), tostring(ckAn), tostring(meOpen))
+			-- (「새 캐릭터로 시작」이 끝났다 — 레벨이 Lv.50을 넘었다 — 도 다시 받는다 · S650)
+			if ((v.mine and me.level ~= v.lv) or (ckAn ~= nil and ckAn ~= v.an) or (v.open == true) ~= meOpen) and fetchedFor ~= want then
 				fetchedFor = want
 				ctx.chickFetch()
 			end
@@ -287,7 +295,7 @@ function ChickWindow.build(body: Frame, ctx, w: number, _h: number)
 		noteText:color(noteTone or C.dim)
 		local sel = ChickWindow.sel
 		local m = if v
-			then ("%s|%s|%s|%s|%s|%s|%s|%s"):format(tostring(v.mine), tostring(v.lv), table.concat(v.got, ","), tostring(v.an), table.concat(v.ag, ","), tostring(v.today), tostring(v.pct), tostring(v.name))
+			then ("%s|%s|%s|%s|%s|%s|%s|%s|%s"):format(tostring(v.mine), tostring(v.lv), table.concat(v.got, ","), tostring(v.an), table.concat(v.ag, ","), tostring(v.today), tostring(v.pct), tostring(v.name), tostring(v.open))
 			else "none"
 		m ..= "|" .. (if sel then sel.k .. tostring(sel.v) else "-")
 		if holder and drawn == m then
@@ -305,6 +313,7 @@ function ChickWindow.build(body: Frame, ctx, w: number, _h: number)
 		end
 		-- 띠의 경험치 덤 줄
 		local xpLine = if v.mine and v.pct > 0 then (if v.to then Format.fill(W.xpLine, { n = v.pct, lv = v.to }) else Format.fill(W.xpNow, { n = v.pct })) -- (한 틀로 — 둘을 이으면 영문이 「Until Hunting EXP …」로 잘못 옮겨졌다)
+			elseif v.open then Format.fill(W.openXp, { n = Chick.xpPct(1) }) -- (새 캐릭터가 받을 덤 — S650)
 			elseif v.gd then W.xpDone
 			else ""
 		xpText:set(xpLine)

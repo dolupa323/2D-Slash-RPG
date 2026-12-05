@@ -1593,7 +1593,7 @@ return {
 				win = "chick",
 				personal = true,
 				name = "병아리 지원",
-				line = "처음 오신 분께 — 사냥 경험치 덤 · 레벨 보상 · 7일 출석",
+				line = "새로 시작하는 분께 — 사냥 경험치 덤 · 레벨 보상 · 7일 출석",
 				tone = "spring",
 				icon = "ride_pet_chick",
 				art = "pets",

@@ -255,7 +255,9 @@ local function selfView(s)
 		do -- 병아리 지원(2026-12-05 S649 — sim/chick.luau): 받을 것의 수(배너 · 왼쪽 아이콘의 노란 점) · 배너를 보일까 · 배너의 지금(병아리 캐릭터의 레벨 · 덤)
 			local Chick = require(lune.sim.chick)
 			view.ckReady = Chick.ready(s.acct, s.cid, s.hero.level)
-			view.ck = if Chick.shown(s.acct) then { mine = Chick.isChick(s.acct, s.cid), pct = if Chick.isChick(s.acct, s.cid) and s.hero.ckXp then math.floor(s.hero.ckXp * 100 + 0.5) else 0, gd = s.acct.ck.gd == true, an = s.acct.ck.an } else false
+			view.ck = if Chick.shown(s.acct) then { mine = Chick.isChick(s.acct, s.cid), pct = if Chick.isChick(s.acct, s.cid) and s.hero.ckXp then math.floor(s.hero.ckXp * 100 + 0.5) else 0, gd = s.acct.ck.gd == true, an = s.acct.ck.an }
+				elseif Chick.open(s.acct, s.cid, s.hero.level) == "low" then { open = true } -- (아직 시작하지 않았지만 받을 수 있다: 모든 캐릭터가 Lv.50 이하 — 「새 캐릭터로 시작」 배너 · S650)
+				else false
 		end
 		view.achReady = Achieve.ready(s.acct.ach)
 	end
@@ -1342,12 +1344,12 @@ local function onCharsInner(player, action: string, a: any, b: any, burn: any) -
 		end
 		local data = Hero.pack(Hero.new(player.UserId, b))
 		data.bag.store = nil
-		local fresh = acct.next == 1 -- 이 계정이 캐릭터를 한 번도 만들지 않았다(지운 캐릭터도 센다 — 병아리 지원: 2026-12-05)
+		local ckHow = require(lune.sim.chick).open(acct) -- 만들기 바로 전의 계정으로: 이 새 캐릭터가 병아리가 되는가("new" · "low" · "again" · nil)
 		local c = Account.add(acct, a, b, data, os.time())
-		-- 병아리 지원(2026-12-05 S649 사용자 "아예기존 캐릭터가없는 신규유저들에게 병아리지원이벤트 상시적용되는거"): 처음 만든 캐릭터 = 병아리 캐릭터 ·
-		--  졸업 전에 병아리를 지웠던 계정이면 이 캐릭터가 이어받는다(sim/chick.luau)
-		if c and require(lune.sim.chick).made(acct, fresh, c.id, os.time()) then
-			Analytics.custom(s, "ChickStart", 1, if fresh then "new" else "again")
+		-- 병아리 지원(2026-12-05 S649 · S650 사용자 "아예 캐릭터가 없는경우랑 레벨 50이하 캐릭터만 가진경우로 좀완화하자"): 캐릭터가 없거나 모두 Lv.50 이하인 계정이 만든 새 캐릭터 = 병아리 캐릭터 ·
+		--  졸업 전에 병아리를 지웠던 계정이면 이 캐릭터가 이어받는다(sim/chick.luau). 아래 달빛 버닝과 따로 정한다 — 둘 다 받을 수 있다(사용자 S650 "병아리 이벤트+달빛버닝이 가능해야해")
+		if c and require(lune.sim.chick).made(acct, ckHow, c.id, os.time()) then
+			Analytics.custom(s, "ChickStart", 1, ckHow)
 		end
 		-- 달빛 버닝(2026-11-27 사용자 "버닝캐릭터는 신규캐릭터만가능하고, 캐릭터 생성할때 버닝지정하겠냐고 물어보는방식"): 만들 때 「버닝으로」를 고르면(burn = true)
 		--  겨울 이벤트 동안 · 이 계정에 아직 버닝 캐릭터가 없을 때만 이 새 캐릭터를 버닝 캐릭터로(계정에 하나 · 바꾸지 못한다)
@@ -5103,7 +5105,7 @@ local function onAdmin(player, what: string, a: any, b: any, c: any)
 		return World.winterAdmin(s, what, a, c) -- 이벤트 시험(2026-11-28 — 관리 창 「이벤트」 탭)
 	end
 	if what == "ckOn" or what == "ckDay" or what == "ckOff" then
-		-- 병아리 지원의 시험(2026-12-05 S649 — 관리 창 「이벤트」 탭): ckOn = 이 캐릭터를 병아리 캐릭터로(새 기록 — 받은 것도 처음부터) · ckDay = 출석 한 칸(날짜와 상관없이) · ckOff = 기록을 지운다(받지 않는 계정으로)
+		-- 병아리 지원의 시험(2026-12-05 S649 — 관리 창 「이벤트」 탭): ckOn = 이 캐릭터를 병아리 캐릭터로(새 기록 — 받은 것도 처음부터) · ckDay = 출석 한 칸(날짜와 상관없이) · ckOff = 기록을 지운다(병아리가 없었던 계정으로 — 모든 캐릭터가 Lv.50 이하면 「새 캐릭터로 시작」 · S650)
 		--  받은 펫 · 이름표 · 칭호 · 물건은 진짜로 남는다
 		local Chick = require(lune.sim.chick)
 		if what == "ckOn" then

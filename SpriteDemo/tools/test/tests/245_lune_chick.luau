@@ -1,6 +1,8 @@
 -- 병아리 지원(2026-12-05 S649 — 공방 js/lune/design/chick.js · sim/chick.luau · client ui/chickWindow.luau · 이벤트 창의 personal 배너).
 --  사용자: "아예기존 캐릭터가없는 신규유저들에게 병아리지원이벤트 상시적용되는거 설계해서 만들어봐"
---  ① 자료 ② 누가(처음 만든 캐릭터 · 지우면 다음 캐릭터 · 졸업 뒤엔 그대로) ③ 경험치 덤 ④ 출석(들어온 날마다) ⑤ 받기 ⑥ 저장 ⑦ 창 ⑧ 이벤트 창의 배너
+--  S650 사용자: "아예 캐릭터가 없는경우랑 레벨 50이하 캐릭터만 가진경우로 좀완화하자 / 그리고 병아리 이벤트+달빛버닝이 가능해야해"
+--  ① 자료 ② 누가(캐릭터가 없거나 모두 Lv.50 이하인 계정의 새 캐릭터 · 지우면 다음 캐릭터 · 계정에 한 번) ②-2 달빛 버닝과 함께 ③ 경험치 덤 ④ 출석(들어온 날마다) ⑤ 받기 ⑥ 저장
+--  ⑦ 창(「새 캐릭터로 시작」도) ⑧ 이벤트 창의 배너 ⑨ 고르기 · 만들기 화면의 글
 local CK = req("ReplicatedStorage/shared/lune/data/chick.generated")
 local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
 local RIDE = req("ReplicatedStorage/shared/lune/data/ride.generated")
@@ -22,13 +24,15 @@ pixelText.Register("body", KIT.font.body, {})
 local DAY = 86400
 local T0 = 1796000000 -- (어느 날 — 날 번호만 쓴다)
 
--- 새 계정에 캐릭터 하나를 만든다(서버 world.luau Chars "create"와 같은 차례: 만들기 전에 next == 1인지 본다) → 계정 · 그 캐릭터의 번호 · 병아리가 됐나
-local function create(acct, name, class)
-	local fresh = acct.next == 1
+-- 계정에 캐릭터 하나를 만든다(서버 world.luau Chars "create"와 같은 차례: 만들기 전에 Chick.open으로 본다) → 그 캐릭터의 번호 · 병아리가 됐나 · 영웅 · open의 답
+--  level = 저장된 레벨(이미 있던 캐릭터를 꾸밀 때)
+local function create(acct, name, class, level)
+	local how = Chick.open(acct)
 	local h = Hero.new(1, class or "riven")
+	h.level = level or 1
 	local c = Account.add(acct, name, class or "riven", Hero.pack(h), 0)
-	local got = Chick.made(acct, fresh, c.id, T0)
-	return c.id, got, h
+	local got = Chick.made(acct, how, c.id, T0)
+	return c.id, got, h, how
 end
 
 -- ---- ① 자료 ----
@@ -92,21 +96,85 @@ do
 	acct.ck.gd = true
 	Chick.deleted(acct, c)
 	expect(acct.ck.id == c, "졸업한 병아리를 지워도 자리가 비지 않는다")
-	-- 이미 캐릭터가 있던 계정(이 기능 전의 저장) = 받지 않는다
-	local old = Account.new()
-	Account.add(old, "옛캐릭터", "riven", Hero.pack(Hero.new(1, "riven")), 0)
-	local saved = Account.pack(old)
-	saved.ck = nil -- (그 전의 저장에는 칸이 없다)
-	local back = Account.unpack(saved)
+	-- S650 사용자 "아예 캐릭터가 없는경우랑 레벨 50이하 캐릭터만 가진경우로 좀완화하자":
+	--  이미 캐릭터가 있던 계정(이 기능 전의 저장 — 칸이 없다)이라도 모든 캐릭터가 Lv.50 이하면 새 캐릭터가 병아리
+	local function oldAccount(levels)
+		local old = Account.new()
+		for i, lv in levels do
+			local h = Hero.new(1, "riven")
+			h.level = lv
+			Account.add(old, "옛" .. i, "riven", Hero.pack(h), 0)
+		end
+		local saved = Account.pack(old)
+		saved.ck = nil -- (그 전의 저장에는 칸이 없다)
+		return Account.unpack(saved)
+	end
+	eq(CK.openMax, 50, "받을 수 있는 계정 = 모든 캐릭터가 Lv.50 이하")
+	local back = oldAccount({ 12, 50 })
+	eq(Chick.open(back), "low", "Lv.12 · Lv.50 캐릭터만 가진 계정 = 받을 수 있다(Lv.50 포함)")
+	expect(Account.view(back).ckNew == true, "만들기 화면에 「이 캐릭터는 병아리 지원을 받습니다」(ckNew)")
 	local d, got4 = create(back, "새캐릭터")
-	expect(back.ck == false and not got4 and not Chick.isChick(back, d), "이미 캐릭터가 있던 계정은 새 캐릭터를 만들어도 받지 않는다")
-	-- 모든 캐릭터를 지운 계정도 받지 않는다(next가 1이 아니다)
+	expect(got4 and Chick.isChick(back, d), "모든 캐릭터가 Lv.50 이하인 계정의 새 캐릭터 = 병아리")
+	for _, c in back.chars do
+		expect(Chick.isChick(back, c.id) == (c.id == d), "이미 있던 캐릭터는 병아리가 되지 않는다 · 새 캐릭터만 " .. c.name)
+	end
+	expect(Chick.open(back) == nil and Account.view(back).ckNew == false, "계정에 한 번 — 다음 새 캐릭터는 아니다")
+	local tags = 0
+	for _, c in Account.view(back).chars do
+		if c.chick then
+			tags += 1
+			eq(c.id, d, "고르기 화면의 「병아리」 표시 = 병아리 캐릭터")
+		end
+	end
+	eq(tags, 1, "고르기 화면의 「병아리」 표시는 하나")
+	local high = oldAccount({ 12, 51 })
+	local e, got6 = create(high, "높은계정")
+	expect(Chick.open(high) == nil and not got6 and not Chick.isChick(high, e) and high.ck == false, "Lv.51 캐릭터가 하나라도 있으면 받지 않는다")
+	expect(Account.view(high).ckNew == false, "그 계정의 만들기 화면에는 알리지 않는다")
+	-- 들어와 있는 캐릭터는 지금 레벨로 본다(저장된 레벨보다 새것)
+	local live = oldAccount({ 40 })
+	local lid = live.chars[1].id
+	eq(Chick.open(live, lid, 40), "low", "Lv.40으로 들어와 있다 = 받을 수 있다")
+	eq(Chick.open(live, lid, 51), nil, "그 캐릭터가 Lv.51이 되면 닫힌다")
+	-- 모든 캐릭터를 지운 계정(병아리 기록이 없다) = 「아예 캐릭터가 없는」 계정
 	local gone = Account.new()
 	local x = create(gone, "곧지움")
 	gone.ck = false
 	Account.remove(gone, x)
-	local _, got5 = create(gone, "다시")
-	expect(not got5, "캐릭터를 지운 적이 있는 계정 = 처음이 아니다")
+	local _, got5, _, how5 = create(gone, "다시")
+	expect(got5 and how5 == "new", "캐릭터가 하나도 없는 계정의 새 캐릭터 = 병아리(지운 적이 있어도)")
+	-- 기록이 있는 계정은 다시 열리지 않는다(지워도 이어받기만 — 받은 것은 그대로)
+	local once = Account.new()
+	local o1 = create(once, "한번")
+	once.ck.gd = true
+	Chick.deleted(once, o1)
+	Account.remove(once, o1)
+	local _, got7 = create(once, "또")
+	expect(not got7 and Chick.open(once) == nil, "졸업한 계정은 캐릭터를 모두 지워도 다시 받지 못한다")
+end
+
+-- ---- ②-2 달빛 버닝과 함께(S650 사용자 "병아리 이벤트+달빛버닝이 가능해야해") ----
+do
+	local at = Winter.FROM + 3 * DAY -- (겨울 이벤트 동안)
+	local acct = Account.new()
+	-- 서버의 만들기와 같은 차례: 병아리(Chick.open → made) 다음에 버닝(Winter.burnPick)
+	local a, got, h = create(acct, "버닝병아리")
+	expect(got and Chick.isChick(acct, a), "새 계정의 첫 캐릭터 = 병아리")
+	expect(Winter.burnPick(acct.wn, a, 1, at) == true, "그 캐릭터를 버닝으로도 정할 수 있다")
+	Winter.apply(acct.wn, h, a, at)
+	Chick.apply(acct, h, a)
+	expect(h.burn ~= nil and h.ckXp == 1, "한 캐릭터에 버닝(레벨업 1+1)과 병아리 덤(+100%)이 함께")
+	expect(Cash.expMul(h) >= 2 - 1e-9, ("사냥 경험치 배율 = 병아리 덤이 들어간다(%.2f배)"):format(Cash.expMul(h)))
+	h.level, h.xp = 10, 0
+	local ups = Hero.gainXp(h, Hero.xpNeed(h))
+	expect(ups == 2 and h.level == 12, ("Lv.10에서 한 레벨 = 버닝으로 두 레벨(%d → Lv.%d)"):format(ups, h.level))
+	-- 이미 버닝 캐릭터가 있는 계정(Lv.50 이하)도 새 캐릭터로 병아리를 받는다(버닝은 아니다)
+	local acct2 = Account.new()
+	local b1 = create(acct2, "버닝먼저")
+	acct2.ck = false -- (병아리 기록이 없는 계정으로)
+	Winter.burnPick(acct2.wn, b1, 1, at)
+	local b2, got2 = create(acct2, "그다음")
+	expect(got2 and Chick.isChick(acct2, b2) and acct2.wn.burn == b1, "버닝 캐릭터가 있어도 Lv.50 이하면 새 캐릭터가 병아리")
 end
 
 -- ---- ③ 경험치 덤 ----
@@ -431,6 +499,32 @@ do
 		table.clear(texts)
 		CW.build(frame("Body2"), ctx2, w, hh)
 		fits(code .. " 다른 캐릭터")
+		-- 아직 시작하지 않은 계정(모든 캐릭터가 Lv.50 이하 — S650): 「새 캐릭터를 만들면 그 캐릭터가 병아리가 된다」
+		local low = Account.new()
+		local l1 = create(low, "Lowbie")
+		low.ck = false
+		expect(Chick.view(low, l1, 51, T0) == nil, code .. ": Lv.51이면 창의 판이 없다")
+		local lv3 = Chick.view(low, l1, 30, T0)
+		expect(lv3 ~= nil and lv3.open == true and lv3.ready == 0, code .. ": Lv.30 계정 = 「새 캐릭터로 시작」의 판")
+		table.clear(texts)
+		table.clear(boxes)
+		local sentLow = 0
+		local v3 = CW.build(frame("Body3"), { chick = function() return lv3 end, chickDo = function() sentLow += 1 return { ok = false } end }, w, hh)
+		fits(code .. " 새 캐릭터로 시작")
+		local saw, sawXp = false, false
+		for _, it in texts do
+			if it.value == Chick.WORDS.openStatus and alive(it.parent) then
+				saw = true
+			end
+			if it.value == Format.fill(Chick.WORDS.openXp, { n = 100 }) then
+				sawXp = true
+			end
+		end
+		expect(saw and sawXp, code .. ": 「새 캐릭터를 만들면 …」 · 「새 캐릭터: 사냥 경험치 +100%」")
+		local road3 = named("Road_")
+		road3.Road_5.press()
+		eq(sentLow, 0, code .. ": 시작 전에는 받기를 보내지 않는다")
+		v3.destroy()
 		view.destroy()
 		expect(bound.LuneChickWindow == nil, code .. ": 창을 닫으면 장마다의 일이 멈춘다")
 	end
@@ -473,9 +567,32 @@ do
 		expect(#sprites >= 1, code .. ": 배너에 병아리가 선다")
 		banner.press()
 		expect(opened ~= nil and opened.win == "chick", code .. ": 누르면 병아리 지원 창")
+		-- 아직 시작하지 않은 계정의 배너(S650 — boot.luau가 me.ck.open으로 짓는 그대로)
+		EventTab.mine.chick = { text = CWD.openState, lines = { Format.fill(CWD.openXp, { n = Chick.xpPct(1) }), Format.fill(CWD.openRule, { lv = CK.openMax }) } }
+		table.clear(texts)
+		table.clear(groups)
+		EW.build(frame("BodyOpen"), { eventOpen = function() end, eventReady = function() return false end }, w, h)
+		fits(code .. " 「새 캐릭터로 시작」 배너")
 		EventTab.mine.chick = nil
 	end
 	EventTab.clock = os.time
+end
+
+-- ---- ⑨ 캐릭터 고르기 · 만들기 화면의 글(S650 — client title.luau: 만들기 화면 제목 아래 300 · 고르기 화면의 표시 · 지우기 경고 348에 세 줄) ----
+for _, code in { "ko", "en" } do
+	Lang.set(code)
+	pixelText.SetTranslator(Lang.t)
+	local CWD = Chick.WORDS
+	local lines = { CWD.createNote, Format.fill(CWD.xpLine, { n = Chick.xpPct(1), lv = Chick.xpTo(1) }), Format.fill(CWD.lvGift, { lv = 10, what = Winter.partText({ k = "pet", id = CK.pet }) }), CWD.createBurn }
+	for _, s in lines do
+		local wd = pixelText.Measure(s, "small")
+		expect(wd <= 300, ("%s: 만들기 화면의 글이 300 안에 「%s」(%d)"):format(code, Lang.t(s), wd))
+		expect(not (code == "en" and Lang.hasHangul(Lang.t(s))), code .. ": 영문 " .. Lang.t(s))
+	end
+	expect(pixelText.Measure(CWD.tag, "small") <= 120, code .. ": 「병아리」 표시")
+	local wrapped = pixelText.Wrap(CWD.removeChick, 348, "small")
+	expect(select(2, string.gsub(wrapped, "\n", "")) + 1 <= 3, code .. ": 지우기 경고가 세 줄 안에")
+	expect(not (code == "en" and Lang.hasHangul(Lang.t(CWD.removeChick))), code .. ": 지우기 경고 영문")
 end
 if not LANG_SWEEP then
 	pixelText.SetTranslator(nil)

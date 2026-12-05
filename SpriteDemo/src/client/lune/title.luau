@@ -364,6 +364,7 @@ function Title.run(select, io)
 		local gap = T.slots.gap
 		local stagger = false
 		local burnWord = require(ReplicatedStorage.shared.lune.sim.winter).WORDS.burnTag -- 달빛 버닝 캐릭터의 표시(2026-11-27)
+		local CKS = require(ReplicatedStorage.shared.lune.sim.chick) -- 병아리 캐릭터의 표시(2026-12-05 S650 — 버닝 표시 아래 · 둘 다일 수 있다)
 		for i = first, last do
 			local c = chars[i]
 			local x = G.VIEW_W / 2 + ((i - first + 1) - (onPage + 1) / 2) * gap
@@ -375,6 +376,9 @@ function Title.run(select, io)
 				slot.sub = Ui.tag(b, ("Lv.%d %s"):format(c.level, CLASSES.classes[c.class].name), GRAY, 130)
 				if c.burn then
 					slot.burn = Ui.tag(b, burnWord, C.gold, 130) -- (겨울 이벤트 동안 — 서버의 Account.view가 준다)
+				end
+				if c.chick then
+					slot.chick = Ui.tag(b, CKS.WORDS.tag, Color3.fromHex(CKS.DATA.look.chick), 130) -- (졸업 전 — 서버의 Account.view가 준다)
 				end
 				local hit = Instance.new("TextButton")
 				hit.Name = "Pick" .. i
@@ -428,6 +432,9 @@ function Title.run(select, io)
 				end
 				if s.burn then
 					s.burn.Frame.Position = UDim2.fromOffset(cx - math.floor(s.burn.Width / 2), gy + 7 + (Ui.TAG_H + 3) * 2 + down)
+				end
+				if s.chick then
+					s.chick.Frame.Position = UDim2.fromOffset(cx - math.floor(s.chick.Width / 2), gy + 7 + (Ui.TAG_H + 3) * (if s.burn then 3 else 2) + down)
 				end
 				if s.hit then
 					local w, h = toUi(gap, 44)
@@ -541,15 +548,20 @@ function Title.run(select, io)
 			end
 			local named = c.name ~= ""
 			-- 달빛 버닝 캐릭터면 한 번 더 알린다(2026-12-01 밤 사용자 "경고도띄우고" — 지우면 다시 버닝으로 만들 수 있지만 받은 버닝 보상은 다시 받지 못한다 · 서버 world.luau의 delete)
+			-- 병아리 캐릭터도 같이 알린다(2026-12-05 S650 — 졸업 전에 지우면 다음에 만드는 캐릭터가 이어받고 받은 보상은 다시 받지 못한다 · sim/chick.luau)
 			local burnH = if c.burn then 40 else 0
-			local panel, dim = modal(b, 380, (if named then 186 else 132) + burnH)
+			local chickH = if c.chick then 40 else 0
+			local panel, dim = modal(b, 380, (if named then 186 else 132) + burnH + chickH)
 			Ui.text(panel, TXT.removeTitle, 16, 14, 348, { font = "body", color = PINK })
 			Ui.text(panel, ("%s  ·  Lv.%d %s"):format(if named then c.name else "이름 없음", c.level, CLASSES.classes[c.class].name), 16, 38, 348, { color = WHITE })
 			Ui.text(panel, TXT.removeWarn, 16, 56, 348, { lines = 2, line = 12, color = GRAY })
 			if c.burn then
 				Ui.text(panel, TXT.removeBurn, 16, 84, 348, { lines = 3, line = 12, color = PINK })
 			end
-			local y = 86 + burnH
+			if c.chick then
+				Ui.text(panel, require(ReplicatedStorage.shared.lune.sim.chick).WORDS.removeChick, 16, 84 + burnH, 348, { lines = 3, line = 12, color = PINK })
+			end
+			local y = 86 + burnH + chickH
 			local box: TextBox? = nil
 			local doButton
 			if named then
@@ -715,6 +727,25 @@ function Title.run(select, io)
 			slots[i] = slot
 		end
 		header(b, TXT.createTitle, TXT.createHint)
+		-- 병아리 지원(2026-12-05 S650 사용자 "아예 캐릭터가 없는경우랑 레벨 50이하 캐릭터만 가진경우로 좀완화하자 / 병아리 이벤트+달빛버닝이 가능해야해"):
+		--  이 계정이 만드는 캐릭터가 병아리가 되면(서버가 준 view.ckNew) 제목 아래에 알린다 — 덤 · Lv.10 펫 · 버닝을 물을 때(겨울 이벤트)는 「버닝으로 만들어도 함께」
+		if view.ckNew then
+			local CKS = require(ReplicatedStorage.shared.lune.sim.chick)
+			local Fmt = require(ReplicatedStorage.shared.lune.ui.format)
+			local CW, CD = CKS.WORDS, CKS.DATA
+			local lines = {
+				Fmt.fill(CW.xpLine, { n = CKS.xpPct(1), lv = CKS.xpTo(1) or CD.grad }),
+				Fmt.fill(CW.lvGift, { lv = 10, what = require(ReplicatedStorage.shared.lune.sim.winter).partText({ k = "pet", id = CD.pet }) }),
+			}
+			if view.burnAsk then
+				table.insert(lines, CW.createBurn)
+			end
+			local nb = Stage.place(b, "ChickNote", "tl", 22, 62, 300, 16 + 14 * #lines)
+			Ui.text(nb, CW.createNote, 0, 0, 300, { outline = true, color = Color3.fromHex(CD.look.chick) })
+			for k, line in lines do
+				Ui.text(nb, line, 0, 2 + 14 * k, 300, { outline = true, color = if view.burnAsk and k == #lines then C.gold else WHITE })
+			end
+		end
 		local W, H = 600, 100
 		local holder = Stage.place(b, "Panel", "bc", Stage.REF_W / 2 - W / 2, Stage.REF_H - H - 8, W, H)
 		local panel = Ui.panel(holder, 0, 0, W, H)

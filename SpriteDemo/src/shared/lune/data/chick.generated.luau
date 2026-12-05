@@ -5,6 +5,7 @@ return {
 	id = "chick",
 	name = "병아리 지원",
 	grad = 100,
+	openMax = 50,
 	xp = {
 		{ to = 29, pct = 100 },
 		{ to = 69, pct = 50 },
@@ -180,5 +181,5 @@ return {
 		foot = 14,
 		parade = { "pet_chick" },
 	},
-	words = { title = "병아리 지원", line = "처음 오신 분의 첫 캐릭터를 Lv.{lv}까지 돕습니다", bannerLine = "처음 오신 분께 — 사냥 경험치 덤 · 레벨 보상 · 7일 출석", xpNow = "사냥 경험치 +{n}%", xpTill = "Lv.{lv}까지", xpLine = "사냥 경험치 +{n}% · Lv.{lv}까지", xpDone = "졸업 — 경험치 덤이 끝났다", mine = "병아리 캐릭터 「{name}」 Lv.{lv}", other = "병아리 캐릭터는 「{name}」 — 그 캐릭터로 들어와야 받는다", none = "병아리 캐릭터를 지웠다 — 다음에 만드는 캐릭터가 병아리가 된다", roadHead = "성장 보상", roadHint = "받을 칸을 누르면 그것만 받는다", next = "다음 보상 · Lv.{n}", at = "Lv.{n}", attHead = "병아리 출석", attLine = "들어온 날마다 한 칸 · 이어서 오지 않아도 된다", attDay = "{n}일째", attToday = "내일 다시 오면 다음 칸", stateGot = "받음", stateTake = "받기", stateWait = "아직", readyN = "받기 {n}", bannerState = "Lv.{lv} · 졸업 Lv.{max}", bannerDone = "졸업 · 받을 것 {n}", got = "받았다 — {what}", full = "가방이 차서 받지 못했다", notMine = "병아리 캐릭터로 들어와야 받는다", low = "아직 그 레벨이 아니다", notYet = "아직 그 날이 아니다", had = "이미 받았다", bad = "받을 수 없는 칸이다", off = "병아리 지원을 받는 계정이 아니다", start = "병아리 지원 시작! 사냥 경험치 +{n}% · Lv.{lv}에 {what}", gradNote = "병아리 졸업! Lv.{lv} — 경험치 덤이 끝났다", lvGift = "Lv.{lv}에 {what}", attCount = "병아리 출석 {n}/{max}" },
+	words = { title = "병아리 지원", line = "새로 시작하는 캐릭터 하나를 Lv.{lv}까지 돕습니다", bannerLine = "새로 시작하는 분께 — 사냥 경험치 덤 · 레벨 보상 · 7일 출석", openState = "새 캐릭터로 시작", openXp = "새 캐릭터: 사냥 경험치 +{n}%", openRule = "캐릭터가 모두 Lv.{lv} 이하일 때", openStatus = "새 캐릭터를 만들면 그 캐릭터가 병아리가 된다", createNote = "이 캐릭터는 「병아리 지원」을 받습니다", createBurn = "달빛 버닝으로 만들어도 함께 받습니다", tag = "병아리", removeChick = "병아리 지원 캐릭터입니다. 지우면 다음에 만드는 캐릭터가 이어받지만, 이미 받은 보상은 다시 받지 못합니다.", xpNow = "사냥 경험치 +{n}%", xpTill = "Lv.{lv}까지", xpLine = "사냥 경험치 +{n}% · Lv.{lv}까지", xpDone = "졸업 — 경험치 덤이 끝났다", mine = "병아리 캐릭터 「{name}」 Lv.{lv}", other = "병아리 캐릭터는 「{name}」 — 그 캐릭터로 들어와야 받는다", none = "병아리 캐릭터를 지웠다 — 다음에 만드는 캐릭터가 병아리가 된다", roadHead = "성장 보상", roadHint = "받을 칸을 누르면 그것만 받는다", next = "다음 보상 · Lv.{n}", at = "Lv.{n}", attHead = "병아리 출석", attLine = "들어온 날마다 한 칸 · 이어서 오지 않아도 된다", attDay = "{n}일째", attToday = "내일 다시 오면 다음 칸", stateGot = "받음", stateTake = "받기", stateWait = "아직", readyN = "받기 {n}", bannerState = "Lv.{lv} · 졸업 Lv.{max}", bannerDone = "졸업 · 받을 것 {n}", got = "받았다 — {what}", full = "가방이 차서 받지 못했다", notMine = "병아리 캐릭터로 들어와야 받는다", low = "아직 그 레벨이 아니다", notYet = "아직 그 날이 아니다", had = "이미 받았다", bad = "받을 수 없는 칸이다", off = "병아리 지원을 받는 계정이 아니다", start = "병아리 지원 시작! 사냥 경험치 +{n}% · Lv.{lv}에 {what}", gradNote = "병아리 졸업! Lv.{lv} — 경험치 덤이 끝났다", lvGift = "Lv.{lv}에 {what}", attCount = "병아리 출석 {n}/{max}" },
 }

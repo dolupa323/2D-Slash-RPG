@@ -13,7 +13,7 @@ local Countdown = require(lune.sim.countdown) -- 겨울 카운트다운의 도�
 local Winter = require(lune.sim.winter) -- 겨울 이벤트 「눈꽃 달밤」의 기록(계정의 것 — 2026-11-24)
 local Achieve = require(lune.sim.achieve) -- 업적(계정의 것 — 2026-10-15)
 local Titles = require(lune.sim.titles) -- 칭호 창고(계정의 것 — 2026-12-05)
-local Chick = require(lune.sim.chick) -- 병아리 지원(계정의 것 — 2026-12-05 S649: 캐릭터를 한 번도 만들지 않은 계정의 첫 캐릭터)
+local Chick = require(lune.sim.chick) -- 병아리 지원(계정의 것 — 2026-12-05 S649 · S650: 캐릭터가 없거나 모두 Lv.50 이하인 계정이 새로 만드는 캐릭터)
 local Macro = require(lune.sim.macro) -- 매크로 확인(놓친 때 · 보상 멈춤 — 계정에 남는다, 2026-10-23)
 local Cash = require(lune.sim.cash) -- 유료 상품(구매 보관함 · 처리한 결제 · 주간 수 · 사서 늘린 칸 — 2026-10-20)
 local NAMES = require(lune.data["names.generated"]) -- 이름의 규칙(공방의 js/lune/design/names.js)
@@ -636,7 +636,7 @@ function Account.unpack(data: any)
 	acct.wn = Winter.unpack(data.wn) -- 겨울 이벤트(2026-11-24 — 없거나 다른 해의 것이면 새 판)
 	acct.keyType = if data.keyType == "arrow" or data.keyType == "wasd" then data.keyType else false -- 조작 타입(2026-11-24 저녁 — 고르지 않은 계정은 false = 방향키 타입)
 	acct.titleBox = Titles.unpackBox(data.titleBox) -- 창고에 맡긴 칭호(2026-12-05 — 그 전의 저장 = 빈 창고)
-	acct.ck = Chick.unpack(data.ck) -- 병아리 지원(2026-12-05 S649 — 그 전의 저장 = false: 이미 캐릭터가 있던 계정은 받지 않는다)
+	acct.ck = Chick.unpack(data.ck) -- 병아리 지원(2026-12-05 S649 — 그 전의 저장 = false: 아직 병아리가 없었다 · 받을 수 있는지는 Chick.open이 캐릭터 레벨로 본다 — S650)
 	acct.ach = Achieve.unpack(data.ach)
 	-- 튜토리얼을 한 번 끝냈는가: 저장된 표시, 또는 튜토리얼이 생기기 전(2026-10-14)의 캐릭터 · 꿈에서 깬 캐릭터가 있다
 	acct.tutDone = data.tutDone == true
@@ -656,11 +656,13 @@ function Account.view(acct)
 	local burnOn = wn ~= nil and Winter.on(Winter.nowOf(wn)) -- 겨울 이벤트 동안(관리자의 날짜 미리 보기 — wn.shift)
 	for _, c in acct.chars do
 		local level = if typeof(c.hero.level) == "number" then c.hero.level else 1
-		table.insert(chars, { id = c.id, name = c.name, class = c.class, level = level, look = c.hero.look, burn = burnOn and wn.burn == c.id or nil }) -- look = 무기 · 로브 색(염색 — 고르는 화면의 그림도 그 색) · burn = 달빛 버닝 캐릭터(2026-11-27 — 이름 아래에 표시)
+		-- chick = 졸업 전의 병아리 캐릭터(2026-12-05 S650 — 이름 아래에 「병아리」)
+		table.insert(chars, { id = c.id, name = c.name, class = c.class, level = level, look = c.hero.look, burn = burnOn and wn.burn == c.id or nil, chick = (Chick.isChick(acct, c.id) and not acct.ck.gd) or nil }) -- look = 무기 · 로브 색(염색 — 고르는 화면의 그림도 그 색) · burn = 달빛 버닝 캐릭터(2026-11-27 — 이름 아래에 표시)
 	end
 	-- burnAsk = 새 캐릭터를 만들 때 「달빛 버닝 캐릭터로 만들까요?」를 묻는다(2026-11-27 사용자 "버닝캐릭터는 신규캐릭터만가능하고, 캐릭터 생성할때 버닝지정하겠냐고 물어보는방식"):
 	--  겨울 이벤트 동안 · 이 계정에 아직 버닝 캐릭터가 없을 때만
-	return { chars = chars, max = Account.maxChars(acct), last = acct.last, sound = acct.sound, menu = acct.menu or nil, keyType = acct.keyType or false, burnAsk = burnOn and wn.burn == false } -- sound = 소리 설정(처음 화면부터 그 크기로 튼다)
+	-- ckNew = 다음에 만드는 캐릭터가 병아리가 된다(2026-12-05 S650 — 만들기 화면에 「이 캐릭터는 병아리 지원을 받습니다」 · 버닝과 함께 받는다)
+	return { chars = chars, max = Account.maxChars(acct), last = acct.last, sound = acct.sound, menu = acct.menu or nil, keyType = acct.keyType or false, burnAsk = burnOn and wn.burn == false, ckNew = Chick.open(acct) ~= nil } -- sound = 소리 설정(처음 화면부터 그 크기로 튼다)
 end
 
 -- 계정이 받은 창고 칸(탭마다 — 2026-10-18): 「창고 칸」 보상을 준 부탁마다 그 보상의 칸 수(quests의 정의를 본다)

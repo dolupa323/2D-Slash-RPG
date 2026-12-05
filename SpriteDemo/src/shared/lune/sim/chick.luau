@@ -1,12 +1,14 @@
 -- 병아리 지원의 셈(공방 js/lune/design/chick.js — 2026-12-05 S649).
 --  사용자: "아예기존 캐릭터가없는 신규유저들에게 병아리지원이벤트 상시적용되는거 설계해서 만들어봐"
---  누가: 캐릭터를 한 번도 만들지 않은 계정(acct.next == 1)이 처음 만든 캐릭터 = 병아리 캐릭터(계정에 하나 · 상시 — 날짜로 끝나지 않는다).
+--  누가(2026-12-05 S650 사용자 "아예 캐릭터가 없는경우랑 레벨 50이하 캐릭터만 가진경우로 좀완화하자 / 그리고 병아리 이벤트+달빛버닝이 가능해야해"):
+--   새 캐릭터를 만들 때 계정에 캐릭터가 없거나 모든 캐릭터가 Lv.openMax 이하면 그 새 캐릭터 = 병아리 캐릭터(계정에 한 번 · 상시 — 날짜로 끝나지 않는다 · Chick.open).
+--   이미 있는 캐릭터는 되지 않는다(만들 때 정한다 — 달빛 버닝도 만들 때 정하니 한 캐릭터가 둘을 함께 받는다). (그 전 S649: acct.next == 1의 첫 캐릭터만)
 --   졸업(Lv.grad) 전에 그 캐릭터를 지우면 다음에 만드는 캐릭터가 병아리가 된다(받은 보상은 그대로 받은 것).
 --  계정의 표 acct.ck = {
 --    id = 병아리 캐릭터의 번호(acct.chars의 id — 지워서 비었으면 false) · at = 시작한 때(초) · gd = 졸업했다(병아리 캐릭터가 Lv.grad에 닿았다) ·
 --    got = 받은 성장 보상 { [레벨] = true } · an = 출석 칸 수(들어온 날 수 — days까지) · ad = 마지막으로 센 날(한국 시간의 날 번호) · ag = 받은 출석 칸 { [칸] = true } ·
 --    told = 시작 알림을 보였다 · gt = 졸업 알림을 보였다
---  } · 받지 않는 계정 = acct.ck가 false.
+--  } · 아직 병아리가 없었던 계정 = acct.ck가 false(그때 받을 수 있는지는 Chick.open이 그 계정의 캐릭터 레벨로 본다).
 --  보상의 꼴 · 주기 = 겨울 이벤트의 것(sim/winter.luau Winter.give — 교환 불가 장비 · 펫 · 이름표 · 칭호 · 달가루 · 물약 · 물건).
 --  화면을 모르는 셈 — 서버(world.luau) · 창(client ui/chickWindow.luau) · 시험(245)이 같이 쓴다.
 local D = require(script.Parent.Parent.data["chick.generated"])
@@ -83,15 +85,38 @@ function Chick.unpack(v: any)
 end
 
 -- ---------- 누가 ----------
--- 캐릭터를 만들기 바로 전(fresh = 그 계정이 캐릭터를 한 번도 만들지 않았다 — acct.next == 1)에 본 것과 새 캐릭터의 번호로: 병아리가 되면 true
---  fresh면 새 기록 · 기록이 있고 병아리 자리가 비었으면(졸업 전에 지웠다) 이 캐릭터가 이어받는다
-function Chick.made(acct, fresh: boolean, cid: number, now: number?): boolean
-	if fresh then
+-- 다음에 만드는 캐릭터가 병아리가 되는가(만들기 바로 전에 묻는다 — S650):
+--  "new" = 계정에 캐릭터가 하나도 없다 · "low" = 모든 캐릭터가 Lv.openMax 이하 · "again" = 졸업 전에 병아리를 지워 자리가 비었다 · nil = 아니다.
+--  기록(acct.ck)이 생긴 계정은 다시 열리지 않는다(계정에 한 번). cid · level = 들어와 있는 캐릭터와 그 지금 레벨(저장된 레벨보다 새것 — 게임 안의 배너)
+function Chick.open(acct, cid: any?, level: number?): string?
+	if not acct then
+		return nil
+	end
+	local ck = acct.ck
+	if typeof(ck) == "table" then
+		return if ck.id == false and not ck.gd then "again" else nil
+	end
+	local n = 0
+	for _, c in acct.chars or {} do
+		n += 1
+		local lv = if cid ~= nil and c.id == cid and typeof(level) == "number" then level
+			elseif typeof(c.hero) == "table" and typeof(c.hero.level) == "number" then c.hero.level
+			else 1
+		if lv > D.openMax then
+			return nil
+		end
+	end
+	return if n == 0 then "new" else "low"
+end
+-- 캐릭터를 만들었다: how = 만들기 바로 전의 Chick.open → 병아리가 되면 true
+--  "new" · "low"면 새 기록 · "again"이면(기록이 있고 자리가 비었다) 이 캐릭터가 이어받는다
+function Chick.made(acct, how: string?, cid: number, now: number?): boolean
+	if (how == "new" or how == "low") and typeof(acct.ck) ~= "table" then
 		acct.ck = Chick.new(cid, now)
 		return true
 	end
 	local ck = acct.ck
-	if typeof(ck) == "table" and ck.id == false and not ck.gd then
+	if how == "again" and typeof(ck) == "table" and ck.id == false and not ck.gd then
 		ck.id = cid
 		return true
 	end
@@ -280,9 +305,13 @@ end
 -- ---------- 화면 ----------
 -- 창의 판: { mine = 이 캐릭터가 병아리, name = 병아리 캐릭터의 이름(지웠으면 nil), lv = 그 캐릭터의 레벨, gd, pct = 지금의 덤(%), to = 덤이 끝나는 레벨,
 --   got = { 받은 레벨 … }, an = 출석 칸 수, ag = { 받은 칸 … }, today = 오늘을 이미 셌다, ready = 받을 수 있는 수 } · 받지 않는 계정 = nil
+--  아직 시작하지 않았지만 받을 수 있는 계정(모든 캐릭터가 Lv.openMax 이하 — S650) = open = true인 빈 판(「새 캐릭터를 만들면 시작」)
 function Chick.view(acct, cid: any, level: number, now: number?)
 	local ck = acct and acct.ck
 	if typeof(ck) ~= "table" then
+		if Chick.open(acct, cid, level) then
+			return { open = true, mine = false, gd = false, pct = 0, got = {}, an = 0, ag = {}, today = false, ready = 0, shown = true }
+		end
 		return nil
 	end
 	local name, lv = nil, nil
