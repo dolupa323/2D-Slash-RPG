@@ -18,7 +18,14 @@ local function signal()
 	return { Connect = function() end }
 end
 local published, subs = {}, {}
-SERVICE("Players", { PlayerAdded = signal(), PlayerRemoving = signal(), GetPlayers = function() return {} end })
+SERVICE("Players", { PlayerAdded = signal(), PlayerRemoving = signal(), GetPlayers = function() return {} end,
+	GetUserIdFromNameAsync = function(_, name) -- (로블록스 아이디 → UserId — 2026-12-06 영구 패스 주기)
+		if name == "robloxname01" then
+			return 8574
+		end
+		error("없는 아이디")
+	end,
+	GetNameFromUserIdAsync = function(_, uid) return "rb" .. tostring(uid) end })
 SERVICE("RunService", { Heartbeat = signal() })
 SERVICE("TextService", { FilterStringAsync = function(_, text) return { GetNonChatStringForBroadcastAsync = function() return text end } end })
 SERVICE("MessagingService", {
@@ -221,6 +228,53 @@ expect(sO2.adminFlyUntil == nil, "오래된 날파리는 버렸다")
 -- 다른 서버에서 「적었다」는 소식이 오면 바로 꺼낸다
 act("나가있는이", "unjail") -- (이 서버에 있다 — 바로)
 expect(not Macro.jailed(sO2.macro, 1700000000 + math.floor(clock.now)), "이 서버에 있으면 바로 풀린다")
+-- ⑤ 영구 패스 주기(2026-12-06 사용자: "이 유저가 드롭률패스를 루나로 살수있는줄알고 루나를 샀는데 저 로블록스아이디로 드롭률패스를 부여할수있어? 루나는 회수안하고 그냥패스지급만"):
+--  로블록스의 게임 패스는 남에게 줄 수 없다 → 계정에 「준 패스」(sim/cash.luau Cash.givePass) — 서버는 산 패스와 똑같이 친다(CashServer.owns) · 루나는 그대로 · 결제의 기록에 admin:<관리자>
+do
+	local Cash = req("ReplicatedStorage/shared/lune/sim/cash")
+	local luna0 = sT.acct.bm.luna or 0
+	table.clear(fired)
+	r = act("조치받는이", "pass", "drop125")
+	expect(r and r.ok, "드롭률 패스 주기(이 서버) — " .. tostring(r and r.msg))
+	expect(Cash.passGiven(sT.acct.bm, "drop125"), "계정에 「준 패스」가 적혔다")
+	eq(sT.hero.passDrop, 0.25, "드롭률 1.25배가 바로 붙었다(산 패스와 같다)")
+	eq(sT.acct.bm.luna or 0, luna0, "루나는 그대로")
+	local got = false
+	for _, f in fired do
+		if f.name == "CashGot" and f.player == pT and f.args[1] == "drop125" then
+			got = true
+		end
+	end
+	expect(got, "그 사람의 화면에 「구매가 적용되었다」")
+	local row = sT.acct.bm.log[#sT.acct.bm.log]
+	expect(row and row.k == "drop125" and row.r == "admin:" .. OWNER and row.d == nil, "결제의 기록에 관리자의 지급 한 줄(루나 변화 없음)")
+	expect(not act("조치받는이", "pass", "drop125").ok, "같은 패스는 두 번 주지 않는다")
+	expect(not act("조치받는이", "pass", "exp").ok and not act("조치받는이", "pass", "zzz").ok, "영구 패스가 아니면 안 된다(쿠폰 · 없는 것)")
+	expect(handlers.Admin(pT, "macroAct", "조치받는이", "pass", "xp125") == nil or not handlers.Admin(pT, "macroAct", "조치받는이", "pass", "xp125").ok, "관리자가 아니면 듣지 않는다")
+	expect(not Cash.passGiven(sT.acct.bm, "xp125"), "(관리자가 아닌 사람이 보낸 것은 적히지 않았다)")
+	-- 저장 · 다시 읽기: 준 패스가 남는다 · 패스가 아닌 열쇠는 버린다
+	local back = Cash.unpack(Cash.pack(sT.acct.bm))
+	expect(Cash.passGiven(back, "drop125"), "저장했다 다시 읽어도 남는다")
+	local bad = Cash.pack(sT.acct.bm)
+	bad.given = { exp = 1, drop125 = "x", xp125 = 5 }
+	local b2 = Cash.unpack(bad)
+	expect(not Cash.passGiven(b2, "exp") and not Cash.passGiven(b2, "drop125") and Cash.passGiven(b2, "xp125"), "다시 읽을 때 패스가 아닌 것 · 때가 숫자가 아닌 것은 버린다")
+	-- 접속하지 않은 계정: 로블록스 아이디로 찾아 조치 상자에 → 들어오면 바로
+	local pR, _, rCid = enter(8574, "루나산이")
+	World.removePlayer(pR)
+	local f1 = handlers.Admin(pA, "macroFind", "robloxname01")
+	expect(f1 and f1.ok and f1.record and f1.record.name == "루나산이", "「기록」에 로블록스 아이디를 적으면 그 계정의 캐릭터 닉네임으로 찾는다 — " .. tostring(f1 and f1.msg))
+	expect(not handlers.Admin(pA, "macroFind", "nobody_here").ok, "닉네임도 로블록스 아이디도 아니면 안 된다")
+	r = act("robloxname01", "pass", "drop125")
+	expect(r and r.ok and #(admq[8574] or {}) == 1 and admq[8574][1].k == "pass:drop125" and admq[8574][1].a == OWNER, "접속하지 않은 사람: 로블록스 아이디로 조치 상자에 — " .. tostring(r and r.msg))
+	handlers.Ready(pR)
+	handlers.Chars(pR, "enter", rCid)
+	local sR = World.session(pR)
+	World.tick(1.1)
+	World.tick(1.1)
+	expect(Cash.passGiven(sR.acct.bm, "drop125") and sR.hero.passDrop == 0.25, "들어오자 드롭률 패스가 붙었다")
+	World.removePlayer(pR)
+end
 local _ = sA
 World.removePlayer(pT)
 World.removePlayer(pO)

@@ -5182,22 +5182,36 @@ local function onAdmin(player, what: string, a: any, b: any, c: any)
 			guard.warn(target, "admin")
 			return { ok = true, msg = (target.name or "") .. "에게 경고를 보냈다", record = guard.record(target) }
 		end
-		local uid, shown = require(script.Parent.ban).find(a)
+		local Ban = require(script.Parent.ban)
+		local uid, shown = Ban.find(a)
+		local byRoblox = false
 		if not uid then
-			return no(shown)
+			-- 게임 닉네임이 아니면 로블록스 아이디로(2026-12-06 — 디스코드 문의의 「로블록스 아이디」) · 기록의 이름은 그 계정의 첫 캐릭터의 닉네임(아래의 조치가 그 이름으로 찾는다)
+			uid, shown = Ban.findRoblox(a)
+			if not uid then
+				return no(shown)
+			end
+			byRoblox = true
 		end
 		local t = byUser[uid]
 		if t and t.hero and t.macro then
-			return { ok = true, msg = (t.name or shown) .. "(이 서버)", record = guard.record(t) }
+			return { ok = true, msg = (t.name or shown) .. "(이 서버)" .. (if byRoblox then (" · 로블록스 아이디 %s"):format(shown) else ""), record = guard.record(t) }
 		end
 		local raw, failed = require(script.Parent.store).loadAccount(uid)
 		if failed then
 			return no("계정을 읽지 못했다 — 다시 눌러 주세요")
 		end
+		if byRoblox then
+			local first = typeof(raw) == "table" and typeof(raw.chars) == "table" and raw.chars[1]
+			if not (typeof(first) == "table" and typeof(first.name) == "string") then
+				return no(("로블록스 아이디 %s — 이 게임의 캐릭터가 없다"):format(shown))
+			end
+			shown = first.name
+		end
 		local Macro = require(lune.sim.macro)
 		local rec = Macro.recordView(Macro.unpack(raw and raw.macro), os.time())
 		rec.name, rec.uid, rec.online = shown, uid, false
-		return { ok = true, msg = shown .. "(접속하지 않았다 · 저장된 기록)", record = rec }
+		return { ok = true, msg = shown .. "(접속하지 않았다 · 저장된 기록)" .. (if byRoblox then (" · 로블록스 아이디 %s"):format(tostring(a)) else ""), record = rec }
 	elseif what == "macroAll" then
 		-- 모든 서버의 접속자(2026-11-12 사용자: "매크로 점수 내가 같은서버인유저밖에 못봐 모든유저를 확인하고 …") — server adminCmd.luau(MemoryStore · 30초마다 서버마다 적는다)
 		--  읽지 못하면(Studio · 장애) 이 서버의 사람만(live = false)
@@ -5242,10 +5256,30 @@ local function onAdmin(player, what: string, a: any, b: any, c: any)
 		--  이 서버에 있으면 바로(World.adminApply) · 아니면 조치 상자에 적고 모든 서버에 알린다(adminCmd.luau — 접속하지 않았으면 다음에 들어올 때) ·
 		--  쿠폰 = 선물 상자(candy와 같은 길) · 정지 = 정지 탭과 같은 길(ban.luau — Roblox BanAsync)
 		local uid, shown = require(script.Parent.ban).find(a)
+		if not uid and b == "pass" then
+			uid, shown = require(script.Parent.ban).findRoblox(a) -- (영구 패스는 계정에 준다 — 로블록스 아이디로도 · 2026-12-06)
+		end
 		if not uid then
 			return no(shown)
 		end
-		if b == "ban" or b == "unban" then -- (unban = 정지 풀기 — 2026-12-01: 기록의 조치 줄에서도 푼다 · 정지 탭의 「풀기」와 같은 길)
+		if b == "pass" then
+			-- 영구 패스 주기(2026-12-06 사용자: "이 유저가 드롭률패스를 루나로 살수있는줄알고 루나를 샀는데 … 드롭률패스를 부여할수있어? 루나는 회수안하고 그냥패스지급만"):
+			--  c = 패스(drop125 · xp125) · 계정에 「준 패스」로 적는다(sim/cash.luau Cash.givePass — 로블록스의 게임 패스는 남에게 줄 수 없다) · 루나는 건드리지 않는다.
+			--  이 서버에 있으면 바로 · 아니면 조치 상자(다른 서버면 곧 · 접속하지 않았으면 다음에 들어올 때)
+			local p = typeof(c) == "string" and Cash.product(c)
+			if not p or p.kind ~= "pass" then
+				return no("모르는 패스다")
+			end
+			local t = byUser[uid]
+			if t and t.hero then
+				local ok, msg = World.adminApply(t, "pass:" .. c, player.UserId)
+				return { ok = ok, msg = shown .. ": " .. msg .. "(이 서버)", record = if t.macro then require(script.Parent.macroGuard).record(t) else nil }
+			end
+			if not require(script.Parent.adminCmd).queue(uid, "pass:" .. c, player.UserId, player.UserId) then
+				return no("저장소에 적지 못했다 — 다시 눌러 주세요")
+			end
+			return { ok = true, msg = ("%s: %s — 그 사람의 서버로 보냈다(접속하지 않았으면 다음에 들어올 때)"):format(shown, p.name) }
+		elseif b == "ban" or b == "unban" then -- (unban = 정지 풀기 — 2026-12-01: 기록의 조치 줄에서도 푼다 · 정지 탭의 「풀기」와 같은 길)
 			return require(script.Parent.ban).run(player, a, b)
 		elseif b == "coupon" or b == "rename" then
 			-- 쿠폰 = 경험치 쿠폰 · rename = 이름 바꾸기 주문서(2026-11-14 사용자: "내가 LaNu 한테 닉네임 변경권을 보내주면되는거잖아") — 같은 선물 상자 길(그 닉네임의 캐릭터가 받는다)
@@ -6445,6 +6479,21 @@ function World.adminApply(s, k: string, a: any): (boolean, string)
 	elseif k == "uncurse" then
 		local had = require(script.Parent.runeGuard).uncurse(s)
 		return true, if had then "룬의 저주를 풀었다" else "룬의 저주가 없었다"
+	elseif string.sub(k, 1, 5) == "pass:" then
+		-- 영구 패스 주기(2026-12-06 — onAdmin "macroAct" b = "pass"): a = 준 관리자의 UserId(결제의 기록에 admin:<번호>) · 효과를 바로 얹고 「구매가 적용되었다」를 보낸다 · 곧 저장
+		local key = string.sub(k, 6)
+		local p = Cash.product(key)
+		if not s.acct or not s.loaded or s.guest then
+			return false, "계정이 열려 있지 않다"
+		end
+		local ok, why = Cash.givePass(s.acct.bm, key, os.time(), if typeof(a) == "number" then a else 0)
+		if not ok then
+			return false, (if p then p.name .. " — " else "") .. tostring(why)
+		end
+		CashServer.recheck(s)
+		s.dirty = true
+		saveSoon(s)
+		return true, p.name .. "를 줬다(루나는 그대로)"
 	elseif k == "trust" or k == "untrust" then
 		-- 사람 확인(2026-11-19 사용자: "리퍼 이사람 계속 깜빵 정지당하는데 어떻게 정상플레이가 가능하게할수있는지" — sim/macro.luau Macro.trust):
 		--  이 계정을 사람으로 지정한다 → 감옥 · 자동 경고 · 잦은 확인 · 날파리가 없다. 켤 때 보상 멈춤 · 감옥 · 날파리를 풀고 감옥 횟수를 지운다

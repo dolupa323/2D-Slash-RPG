@@ -1072,12 +1072,20 @@ end
 CashServer.RECHECK = 30
 function CashServer.owns(s, key: string): boolean
 	local p = Cash.product(key)
-	if not p or p.kind ~= "pass" or not (typeof(p.rid) == "number" and p.rid > 0) then
+	if not p or p.kind ~= "pass" then
 		return false
+	end
+	if not (typeof(p.rid) == "number" and p.rid > 0) then
+		return s ~= nil and s.acct ~= nil and Cash.passGiven(s.acct.bm, key) -- (관리자가 준 패스 — 2026-12-06)
 	end
 	s.passes = s.passes or {}
 	s.passAsked = s.passAsked or {}
 	if s.passes[key] == true then
+		return true
+	end
+	-- 관리자가 준 패스(2026-12-06 — sim/cash.luau Cash.givePass): 로블록스에 묻지 않고 가진 것으로 친다
+	if s.acct and Cash.passGiven(s.acct.bm, key) then
+		s.passes[key] = true
 		return true
 	end
 	local now = os.clock()

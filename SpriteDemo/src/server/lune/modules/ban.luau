@@ -35,6 +35,24 @@ function Ban.find(name: any): (number?, string)
 	return owner, name
 end
 
+-- 로블록스 아이디(사용자 이름)로 찾는다(2026-12-06 — 디스코드 문의에 오는 것은 게임 닉네임이 아니라 로블록스 아이디일 때가 있다) → UserId · 보일 이름 / nil · 까닭
+function Ban.findRoblox(name: any): (number?, string)
+	if typeof(name) ~= "string" then
+		return nil, "아이디를 적어 주세요"
+	end
+	name = trim(name)
+	if name == "" or #name > 60 then
+		return nil, "아이디를 적어 주세요"
+	end
+	local ok, uid = pcall(function()
+		return Players:GetUserIdFromNameAsync(name)
+	end)
+	if not ok or typeof(uid) ~= "number" or uid <= 0 then
+		return nil, ("「%s」 — 게임 닉네임도 로블록스 아이디도 아니다"):format(name)
+	end
+	return uid, name
+end
+
 -- action = "find"(누구인지만) · "ban"(영구 정지) · "unban"(풀기). 돌려주는 것 { ok, msg, uid, roblox }
 function Ban.run(by: any, name: any, action: any)
 	if action ~= "find" and action ~= "ban" and action ~= "unban" then

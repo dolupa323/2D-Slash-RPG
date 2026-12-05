@@ -8921,5 +8921,7 @@ return {
 		["그만두기"] = "Cancel",
 		["병아리 지원 시작! 받을 보상 {n}칸"] = "Chick Support begins! {1} rewards to claim",
 		["이 캐릭터로는 시작할 수 없다"] = "Can't start with this character",
+		["드롭 패스"] = "Drop Pass",
+		["경험치 패스"] = "EXP Pass",
 	},
 }

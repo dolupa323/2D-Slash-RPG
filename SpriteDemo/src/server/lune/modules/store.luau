@@ -1125,7 +1125,7 @@ local function admqClean(old)
 	local list = {}
 	if typeof(old) == "table" then
 		for _, e in old do
-			if typeof(e) == "table" and typeof(e.k) == "string" and ADMQ_KINDS[e.k] and typeof(e.t) == "number" then
+			if typeof(e) == "table" and typeof(e.k) == "string" and (ADMQ_KINDS[e.k] or string.match(e.k, "^pass:[%w_]+$") ~= nil) and typeof(e.t) == "number" then -- (pass:<패스> = 관리자가 주는 영구 패스 — 2026-12-06)
 				table.insert(list, { id = if typeof(e.id) == "string" then e.id else "", k = e.k, a = if typeof(e.a) == "number" then e.a else nil, t = e.t, by = if typeof(e.by) == "number" then e.by else 0 })
 			end
 		end

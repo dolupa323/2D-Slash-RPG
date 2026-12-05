@@ -330,7 +330,7 @@ function Cash.dupfixAuto(c, buy, upTo: number, now: number, dry: boolean?)
 end
 
 function Cash.new()
-	return { box = {}, rec = {}, week = 0, wc = {}, once = {}, slots = 0, store = 0, pass = Pass.new(), pets = {}, mounts = {}, petsOut = {}, petOut = false, mount = false, coupons = {}, wskins = {}, wskin = false, dskins = {}, dskin = false, bubbles = {}, bubble = false, ntags = {}, ntag = false, extra = {}, dupfix = {}, fixGiven = {}, boxReset = 0, log = {}, ev = {}, gift = false, lock = false, rlock = false, luna = 0, giftOut = false } -- (luna · giftOut — 2026-11-11 루나 · rlock = 뽑기 제한 계정 — 상자 결과물의 선물) · coupons = 이 계정이 쓴 쿠폰 { [번호] = 쓴 때 }(2026-10-21) · extra = 더 받은 수(2026-11-10 — Cash.count) · dupfix · log = 아래
+	return { box = {}, rec = {}, week = 0, wc = {}, once = {}, slots = 0, store = 0, pass = Pass.new(), pets = {}, mounts = {}, petsOut = {}, petOut = false, mount = false, coupons = {}, wskins = {}, wskin = false, dskins = {}, dskin = false, bubbles = {}, bubble = false, ntags = {}, ntag = false, extra = {}, dupfix = {}, fixGiven = {}, boxReset = 0, log = {}, ev = {}, gift = false, lock = false, rlock = false, luna = 0, giftOut = false, given = {} } -- (given = 관리자가 준 영구 패스 { [패스] = 준 때 } — 2026-12-06) · (luna · giftOut — 2026-11-11 루나 · rlock = 뽑기 제한 계정 — 상자 결과물의 선물) · coupons = 이 계정이 쓴 쿠폰 { [번호] = 쓴 때 }(2026-10-21) · extra = 더 받은 수(2026-11-10 — Cash.count) · dupfix · log = 아래
 end
 
 function Cash.product(key: any)
@@ -484,6 +484,27 @@ end
 -- 산 것을 준다(결제 하나 = 한 번). 같은 결제 번호를 두 번 받으면 주지 않는다(false, "dup").
 --  준 것: 보관함의 아이템 · 계정의 칸. 구매 창을 띄운 뒤에 한도를 넘었더라도 돈을 받은 것은 반드시 준다(한도는 띄우기 전에 본다).
 -- 이 결제를 이미 주었는가(로블록스가 같은 결제를 다시 보낼 수 있다 — 한정 판매의 수를 두 번 세지 않게 · 2026-10-29)
+-- 관리자가 준 영구 패스(2026-12-06 사용자: "이 유저가 드롭률패스를 루나로 살수있는줄알고 루나를 샀는데 저 로블록스아이디로 드롭률패스를 부여할수있어? 루나는 회수안하고 그냥패스지급만"):
+--  로블록스는 게임 패스를 남에게 줄 길을 열어 두지 않는다(산 사람만 가진다) → 계정에 「준 패스」 { [패스] = 준 때 }를 적고, 서버는 로블록스가 「가졌다」고 할 때와 똑같이 친다(CashServer.owns).
+--  결제의 기록에도 한 줄(r = "admin:<준 관리자의 UserId>" — 돈이 오가지 않은 지급) · 거두지 않는다(한 번 주면 그대로)
+function Cash.passGiven(c, key: string): boolean
+	return typeof(c) == "table" and typeof(c.given) == "table" and typeof(c.given[key]) == "number"
+end
+-- 준다 → 새로 줬는가(이미 있으면 false) · 까닭
+function Cash.givePass(c, key: string, now: number, by: number): (boolean, string?)
+	local p = Cash.product(key)
+	if not p or p.kind ~= "pass" then
+		return false, "영구 패스가 아니다"
+	end
+	if Cash.passGiven(c, key) then
+		return false, "이미 준 패스다"
+	end
+	c.given = if typeof(c.given) == "table" then c.given else {}
+	c.given[key] = math.floor(now)
+	logBuy(c, ("admin:%d"):format(math.floor(by)), key, now)
+	return true
+end
+
 function Cash.granted(c, receiptId: string): boolean
 	for _, r in (c and c.rec) or {} do
 		if r == receiptId then
@@ -1286,7 +1307,7 @@ function Cash.pack(c)
 			fixGiven[k] = n
 		end
 	end
-	return { rlock = c.rlock == true, luna = c.luna or 0, giftOut = if c.giftOut then table.clone(c.giftOut) else false, boxReset = c.boxReset or 0, fixGiven = fixGiven, log = log, dupfix = dupfix, extra = extra, ntags = Cash.ntagList(c.ntags), ntag = c.ntag, bubbles = Cash.bubbleList(c.bubbles), bubble = c.bubble, dskins = dskins, dskin = c.dskin, ev = table.clone(c.ev), box = box, rec = table.clone(c.rec), week = c.week, wc = table.clone(c.wc), once = table.clone(c.once), slots = c.slots, store = c.store, pass = Pass.pack(c.pass), pets = pets, mounts = mounts, petsOut = table.clone(Cash.petsOut(c)), petOut = c.petOut, mount = c.mount, coupons = table.clone(c.coupons), wskins = wskins, wskin = c.wskin, gift = if c.gift then table.clone(c.gift) else false, lock = c.lock == true }
+	return { given = table.clone(c.given or {}), rlock = c.rlock == true, luna = c.luna or 0, giftOut = if c.giftOut then table.clone(c.giftOut) else false, boxReset = c.boxReset or 0, fixGiven = fixGiven, log = log, dupfix = dupfix, extra = extra, ntags = Cash.ntagList(c.ntags), ntag = c.ntag, bubbles = Cash.bubbleList(c.bubbles), bubble = c.bubble, dskins = dskins, dskin = c.dskin, ev = table.clone(c.ev), box = box, rec = table.clone(c.rec), week = c.week, wc = table.clone(c.wc), once = table.clone(c.once), slots = c.slots, store = c.store, pass = Pass.pack(c.pass), pets = pets, mounts = mounts, petsOut = table.clone(Cash.petsOut(c)), petOut = c.petOut, mount = c.mount, coupons = table.clone(c.coupons), wskins = wskins, wskin = c.wskin, gift = if c.gift then table.clone(c.gift) else false, lock = c.lock == true }
 end
 
 -- 꼴이 이상한 것은 버린다(없는 아이템 · 이상한 수). 생기기 전의 저장 = 빈 것
@@ -1398,6 +1419,16 @@ function Cash.unpack(data: any, baseChars: number?)
 	local go = data.giftOut
 	if typeof(go) == "table" and (PRODUCT[go.k] or Cash.cosGiftOf(go.k) or Cash.boxGiftOf(go.k)) and whole(go.uid, 1, 1e15) and typeof(go.to) == "string" and #go.to <= 60 and typeof(go.rid) == "string" and #go.rid <= 80 and whole(go.at, 0, 1e10) then
 		c.giftOut = { k = go.k, uid = go.uid, to = go.to, rid = go.rid, at = go.at }
+	end
+	-- 관리자가 준 영구 패스(2026-12-06): 영구 패스의 열쇠 → 준 때만
+	c.given = {}
+	if typeof(data.given) == "table" then
+		for key, at in data.given do
+			local p = typeof(key) == "string" and PRODUCT[key]
+			if p and p.kind == "pass" and whole(at, 0, 1e10) then
+				c.given[key] = at
+			end
+		end
 	end
 	if typeof(data.coupons) == "table" then
 		local n = 0
