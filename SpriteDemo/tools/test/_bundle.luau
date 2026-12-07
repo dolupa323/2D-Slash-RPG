@@ -7143,7 +7143,28 @@ return {
 			random = false,
 			contents = false,
 		},
-		{ id = "tele", name = "순간이동의 돌", kind = "pass", robux = 299, luna = 299, trade = false, touch = "time", limit = false, stock = false, rid = 0, built = false, icon = "bm_tele", line = "들렀던 마을로 바로 간다", effect = false, of = false, n = 1, random = false, contents = false },
+		{
+			id = "tele",
+			name = "순간이동의 돌(영구)",
+			kind = "pass",
+			robux = 799,
+			luna = 799,
+			trade = false,
+			touch = "time",
+			limit = false,
+			stock = false,
+			rid = 0,
+			built = false,
+			icon = "bm_tele",
+			line = "영구 — 월드맵에서 들른 맵으로 바로 간다",
+			effect = { tele = true },
+			of = false,
+			n = 1,
+			random = false,
+			contents = false,
+		},
+		{ id = "tele7", name = "순간이동의 돌(7일)", kind = "product", robux = 99, luna = 99, trade = true, touch = "time", limit = false, stock = false, rid = 0, built = true, icon = "bm_tele", line = "7일 — 월드맵에서 들른 맵으로 바로 간다", effect = false, of = false, n = 1, random = false, contents = false },
+		{ id = "tele30", name = "순간이동의 돌(30일)", kind = "product", robux = 249, luna = 249, trade = true, touch = "time", limit = false, stock = false, rid = 0, built = true, icon = "bm_tele", line = "30일 — 월드맵에서 들른 맵으로 바로 간다", effect = false, of = false, n = 1, random = false, contents = false },
 		{ id = "bagx", name = "가방 확장권", kind = "product", robux = 49, luna = 49, trade = true, touch = "none", limit = false, stock = false, rid = 3720310769, built = true, icon = "bm_bagx", line = "가방의 세 탭이 4칸씩 는다(캐릭터마다)", effect = false, of = false, n = 1, random = false, contents = false },
 		{ id = "storex", name = "창고 확장권", kind = "product", robux = 49, luna = 49, trade = true, touch = "none", limit = false, stock = false, rid = 3720310876, built = true, icon = "bm_storex", line = "창고가 4칸 는다(계정이 같이 쓴다)", effect = false, of = false, n = 1, random = false, contents = false },
 		{
@@ -7570,6 +7591,8 @@ return {
 		{ id = "bm_cos_bub_sandsea", name = "은모래 바다 말풍선", icon = "bm_bubblebox", kind = "bmCos", box = "bossbubble", cos = "bub_sandsea", boss = true, text = "말풍선 — 쓰면 계정에 들어간다. 있으면 가진 수 +1 · 경매장에서 사고판다." },
 		{ id = "bm_cos_ntag_sigil", name = "붉은 인장 이름표", icon = "bm_ntagbox", kind = "bmCos", box = "bosstag", cos = "ntag_sigil", boss = true, text = "이름표 테두리 — 쓰면 계정에 들어간다. 있으면 가진 수 +1 · 경매장에서 사고판다." },
 		{ id = "bm_drop", name = "드롭률 쿠폰", icon = "bm_drop", kind = "bmDrop", text = "쓰면 30분 동안 드롭률 1.5배(접속 시간만 센다)." },
+		{ id = "bm_tele7", name = "순간이동의 돌(7일)", icon = "bm_tele", kind = "bmTele", amount = 7, text = "쓰면 7일 동안 월드맵에서 들른 맵으로 순간이동한다(모든 캐릭터)." },
+		{ id = "bm_tele30", name = "순간이동의 돌(30일)", icon = "bm_tele", kind = "bmTele", amount = 30, text = "쓰면 30일 동안 월드맵에서 들른 맵으로 순간이동한다(모든 캐릭터)." },
 	},
 	rules = {
 		bagCap = 128,
@@ -7585,6 +7608,11 @@ return {
 		gift = { policy = false, max = 100 },
 		market = { paidPolicy = false },
 		random = { policy = true, spare = 3 },
+		tele = {
+			cap = 365,
+			gap = 3,
+			kinds = { "town", "village", "rest", "hunt", "road", "dead" },
+		},
 	},
 	bands = { 1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150 },
 	boxes = {
@@ -7975,7 +8003,7 @@ return {
 			{ "box", "보관함" },
 		},
 		rows = {
-			conv = { "starter", "xp125", "drop125", "bagx", "storex", "charx", "rename", "exp", "drop", "yunseul", "tele" },
+			conv = { "starter", "xp125", "drop125", "bagx", "storex", "charx", "rename", "exp", "drop", "yunseul", "tele7", "tele30", "tele" },
 			pet = { "petbox", "winterpetbox" },
 			money = { "money", "dust" },
 			look = { "mountbox", "bubblebox", "dmgskin", "tagskin", "mount_wolf", "mount_deer", "mount_boar", "mount_golem", "mount_golem_gold", "wskin_gold", "wskin_lava", "wskin_frost", "wskin_shadow" },
@@ -8017,7 +8045,7 @@ return {
 			resetW = 72,
 		},
 		words = { head = "루나 {n} — 산 것은 「보관함」에 들어온다", headHint = "산 것은 「보관함」에 들어온다", contentsHead = "들어 있는 것", price = "{n} 루나", passPrice = "{n} 루나 · {days}일", buy = "구매", soon = "준비 중", own = "보유", subscribe = "구독", soldOut = "품절", stockLeft = "한정 {max}개 · 남은 {n}개", week = "이번 주 {n}/{max}", once = "산 수 {n}/{max}", trade = "거래 가능", account = "계정", nowMoney = "지금 사면 달돈 {n}(Lv.{band})", nowDust = "지금 사면 달가루 {n}(Lv.{band})", boxMoney = "쓰면 달돈 {n}", boxDust = "쓰면 달가루 {n}", take = "받기", takeAll = "모두 받기", odds = "확률 보기", boxGot = "「{name}」이(가) 나왔다!", boxAll = "모두 보유", boxAllWhy = "이 상자의 것을 모두 가졌다", boxLeft = "남은 {n}가지", randomBlocked = "로블록스 정책으로 이 계정은 확률형 상품을 살 수 없다", boxSpare = "「{box}」 — 가진 것뿐이라 윤슬 조각 {n}개로 바꿔 보관함에 넣었다", oddsBox = "{box}의 확률", oddsBoxHead = "열면 아래 가운데 하나가 나온다(합 100%) — 가진 것이 나오면 같은 것을 하나 더(가진 수가 는다)", oddsBoxRare = "유니크", oddsBoxOwn = "가진 것", qtyHead = "몇 개를 살까 — 지금 루나 {have}", qtyGift = "몇 개를 선물할까 — 지금 루나 {have}", qty = "{n}개", takeHead = "몇 개를 받을까 — 나머지는 보관함에 남는다", takeHave = "보관함에 {n}개", takeMax = "모두", boxEmpty = "보관함이 비었다", boxHint = "받으면 가방의 「소비」 탭으로 간다", asked = "구매 창을 띄웠다 — 결제가 끝나면 보관함에", bought = "「{name}」 — 루나 {n}(남은 {have})", lunaShort = "루나가 모자란다 — 「루나 충전」에서", toCharge = "충전하기", passRobux = "영구 패스는 로벅스로 산다", charge = "충전", chargeAsked = "구매 창을 띄웠다 — 결제가 끝나면 루나가 들어온다", chargedHead = "루나 충전", charged = "루나 {n} — 지금 루나 {have}", packName = "루나 {n}", packText = "루나 {n}이 계정에 들어온다", packPrice = "{n} 로벅스", lunaHint = "루나로 달빛 상점의 모든 상품을 산다", got = "「{name}」 — 보관함에 들어왔다", gotSlot = "캐릭터 칸이 하나 늘었다", gotPass = "달빛 패스 — 오늘부터 30일", gotOwn = "「{name}」 — 계정에 들어왔다", giftMax = "레벨 순위 1위 선물", giftMax2 = "레벨 순위 2위 선물", giftMax3 = "레벨 순위 3위 선물", petOn = "꺼내기", petOff = "넣기", petMore = "더 꺼내기", petLess = "하나 넣기", countTag = "가진 수 {n}", cosOut = "꺼내 팔기", cosHint = "「꺼내 팔기」 = 하나를 경매장의 물건으로", giftItem = "선물하기", giftItemText = "받는 사람이 접속하면 「보관함」에 들어간다", giftItemDone = "「{to}」에게 보냈다", giftItemHave = "가진 수 {n}", giftNoItem = "가방에 없는 물건이다", giftRandomNote = "뽑기 상자는 선물 불가 — 로블록스 정책", giftRandomBox = "이 계정은 로블록스 정책으로 뽑기 상자를 선물할 수 없다", giftRandomBoxTo = "받는 사람의 계정은 로블록스 정책으로 뽑기 상자를 받을 수 없다", giftRandom = "이 계정은 로블록스 정책으로 뽑기 상자의 결과물을 선물할 수 없다", giftRandomTo = "받는 사람의 계정은 로블록스 정책으로 뽑기 상자의 결과물을 받을 수 없다", dupfixHead = "겹침 보상", dupfixGot = "「{box}」 선택 상자 {n}개 — 「보관함」에 들어왔다", dupfixHint = "겹침 보상 {n}번 남음 — 「보상 받기」로 이것을 하나 더", dupfixBtn = "보상 받기", dupfixDone = "하나 더 받았다 — 이제 {n}개", fixItemGot = "「{name}」 {n}개를 더 받았다 — 가방 「캐시」 탭", resetHead = "상자 판매 바로잡기", resetGot = "상자에서 받은 것을 거두고 · 안 연 상자(산 수 + 3)와 선택 상자를 「보관함」에 넣었다", pickTitle = "{box} — 하나 고르기", pickHint = "고른 것 하나를 받는다 · 가진 것이면 하나 더", pickGo = "받기", pickNone = "먼저 하나를 고른다", pickDone = "「{name}」을(를) 받았다", pickOwn = "가진 수 {n}", pickHave = "선택 상자 {n}개", rideOn = "타기", rideOff = "내리기", skinOn = "장착", skinOff = "해제", skinKind = "무기 꾸밈", skinTag = "장착 중", skinHint = "계정의 모든 캐릭터의 무기가 이 모습이 된다 · 능력치는 그대로", dskinKind = "데미지 스킨", dskinHint = "내가 때린 숫자가 이 모습이 된다 — 같은 맵의 사람에게도 보인다", bagTab = "캐시", bagEmpty = "가진 펫 · 탈것이 없다", petKind = "펫", mountKind = "탈것", petOutTag = "꺼내 둠", rideTag = "타는 중", bagHint = "퀵슬롯에 놓으면 그 키로 꺼내고 넣는다", rideHint = "퀵슬롯에 놓으면 그 키로 타고 내린다(N 키도)", taken = "{n}개를 가방에 넣었다", full = "가방에 자리가 없다", renameTitle = "이름 바꾸기", renameText = "새 이름을 적는다 — 규칙은 처음 만들 때와 같다", renameHave = "가진 주문서 {n}장", renamePh = "새 이름", renameGo = "변경", renameDone = "이름이 「{name}」이 되었다", giftMode = "선물하기", giftBack = "구매하기", giftHead = "선물할 상품의 「선물」을 누른다", gift = "선물", giftNo = "선물 불가", giftText = "받는 사람이 접속하면 보관함 · 계정에 들어간다", giftPh = "받는 사람의 닉네임", giftGo = "보내기", giftCancel = "돌아가기", giftAsked = "「{to}」에게 보냈다 — 루나 {n}", giftSentHead = "선물을 보냈다", giftSent = "「{name}」 — 「{to}」에게 보냈다", giftGotHead = "선물이 왔다", giftGot = "「{name}」 — {from}님이 보낸 선물", giftNeedName = "받는 사람의 닉네임을 적어 주세요", giftNoName = "「{name}」 닉네임은 없다", giftSelf = "나에게는 선물할 수 없다 — 「구매」로 산다", giftCant = "이 상품은 선물할 수 없다", giftPolicy = "이 계정은 로블록스 정책으로 유료 상품을 선물할 수 없다", giftPolicyTo = "받는 사람의 계정은 로블록스 정책으로 유료 상품을 받을 수 없다", giftTo = "받는 사람이 받을 수 없다 — {why}", giftBox = "받는 사람에게 아직 받지 않은 선물이 너무 많다", giftBusy = "결제 창이 이미 떠 있다 — 끝난 뒤에 다시", giftSending = "앞의 선물을 보내는 중이다 — 잠시 뒤에 다시", giftRead = "받는 사람의 계정을 읽지 못했다 — 잠시 뒤에 다시" },
-		boxOf = { bmBag = "bagx", bmStore = "storex", bmRename = "rename", bmExp = "exp", bmDrop = "drop", bmDyePoint = "dyepoint", bmDyeRobe = "dyerobe" },
+		boxOf = { bmBag = "bagx", bmStore = "storex", bmRename = "rename", bmExp = "exp", bmDrop = "drop", bmTele = "tele7", bmDyePoint = "dyepoint", bmDyeRobe = "dyerobe" },
 		space = {
 			bg = "shop_bg.png",
 			veil = 0.45,
@@ -39753,6 +39781,8 @@ return {
 		{ id = "bm_cos_bub_sandsea", tab = "use", kind = "bmCos", name = "은모래 바다 말풍선", short = "꾸밈", icon = "bm_bubblebox", stack = 200, sell = 1, text = "말풍선 — 쓰면 계정에 들어간다. 있으면 가진 수 +1 · 경매장에서 사고판다.", lv = false, heal = false, from = false, quest = false, need = false, amount = false, paid = true, dust = false, bound = false, box = "bossbubble", cos = "bub_sandsea", random = false },
 		{ id = "bm_cos_ntag_sigil", tab = "use", kind = "bmCos", name = "붉은 인장 이름표", short = "꾸밈", icon = "bm_ntagbox", stack = 200, sell = 1, text = "이름표 테두리 — 쓰면 계정에 들어간다. 있으면 가진 수 +1 · 경매장에서 사고판다.", lv = false, heal = false, from = false, quest = false, need = false, amount = false, paid = true, dust = false, bound = false, box = "bosstag", cos = "ntag_sigil", random = false },
 		{ id = "bm_drop", tab = "use", kind = "bmDrop", name = "드롭률 쿠폰", short = "드롭쿠폰", icon = "bm_drop", stack = 200, sell = 1, text = "쓰면 30분 동안 드롭률 1.5배(접속 시간만 센다).", lv = false, heal = false, from = false, quest = false, need = false, amount = false, paid = true, dust = false, bound = false, box = false, cos = false, random = false },
+		{ id = "bm_tele7", tab = "use", kind = "bmTele", name = "순간이동의 돌(7일)", short = "순간이동", icon = "bm_tele", stack = 200, sell = 1, text = "쓰면 7일 동안 월드맵에서 들른 맵으로 순간이동한다(모든 캐릭터).", lv = false, heal = false, from = false, quest = false, need = false, amount = 7, paid = true, dust = false, bound = false, box = false, cos = false, random = false },
+		{ id = "bm_tele30", tab = "use", kind = "bmTele", name = "순간이동의 돌(30일)", short = "순간이동", icon = "bm_tele", stack = 200, sell = 1, text = "쓰면 30일 동안 월드맵에서 들른 맵으로 순간이동한다(모든 캐릭터).", lv = false, heal = false, from = false, quest = false, need = false, amount = 30, paid = true, dust = false, bound = false, box = false, cos = false, random = false },
 		{ id = "etc_candy", tab = "etc", kind = "event", name = "호박 사탕", short = "호박 사탕", icon = "etc_candy", stack = 9999, sell = 1, text = "마을의 호박 마녀 할로에게 가져가면 선물로 바꿔 준다(달빛 할로윈 동안).", lv = false, heal = false, from = "달빛 할로윈 동안 사냥터의 몬스터", quest = false, need = false, amount = false, paid = false, dust = false, bound = false, box = false, cos = false, random = false },
 		{ id = "etc_pepero", tab = "etc", kind = "event", name = "빼빼로", short = "빼빼로", icon = "etc_pepero", stack = 9999, sell = 1, text = "못받은 유저들을 위한 빼빼로다.", lv = false, heal = false, from = false, quest = false, need = false, amount = false, paid = false, dust = false, bound = false, box = false, cos = false, random = false },
 		{ id = "etc_snow", tab = "etc", kind = "event", name = "눈꽃", short = "눈꽃", icon = "etc_snow", stack = 9999, sell = 1, text = "겨울 이벤트 「눈꽃 달밤」의 재화. 이벤트 창의 「눈꽃 상점」에서 선물과 바꾼다.", lv = false, heal = false, from = false, quest = false, need = false, amount = false, paid = false, dust = false, bound = false, box = false, cos = false, random = false },
@@ -53791,6 +53821,22 @@ return {
 		["볼빵빵 햄스터"] = "Puffy-Cheek Hamster",
 		["해바라기씨를 꼭 껴안은 볼 빵빵 아기 햄스터"] = "A puffy-cheeked baby hamster hugging a sunflower seed tight",
 		["쿠폰으로 받은 펫 — 둘레의 떨어진 것을 빨아들인다"] = "Pet from a coupon — pulls in drops around it",
+		["순간이동의 돌(영구)"] = "Teleport Stone (Permanent)",
+		["영구 — 월드맵에서 들른 맵으로 바로 간다"] = "Permanent — warp to visited maps",
+		["순간이동의 돌(#일)"] = "Teleport Stone (# days)",
+		["#일 — 월드맵에서 들른 맵으로 바로 간다"] = "# days — warp to visited maps",
+		["쓰면 #일 동안 월드맵에서 들렀던 맵으로 순간이동한다(계정의 모든 캐릭터 · 겹쳐 쓰면 날이 더해진다)."] = "Use: for # days, teleport from the World Map to any map you have visited (all characters on the account · using more adds days).",
+		["순간이동"] = "Teleport",
+		["순간이동의 돌이 없다 — 달빛 상점 「편의」 탭"] = "No Teleport Stone — Moonlight Shop, Utility tab",
+		["지금은 순간이동할 수 없다"] = "You can't teleport right now",
+		["여기에서는 순간이동할 수 없다"] = "You can't teleport from here",
+		["그곳으로는 순간이동할 수 없다"] = "You can't teleport there",
+		["이미 그 맵에 있다"] = "You're already on that map",
+		["한 번 들른 맵으로만 갈 수 있다"] = "Only maps you have visited",
+		["{name}(으)로 순간이동했다"] = "Teleported to {1}",
+		["더 쌓을 수 없다({n}일까지)"] = "Can't stack more (up to {1} days)",
+		["순간이동의 돌 — {n}일 남음"] = "Teleport Stone — {1}d left",
+		["쓰면 #일 동안 월드맵에서 들른 맵으로 순간이동한다(모든 캐릭터)."] = "Use: for # days, teleport from the World Map to maps you have visited (all characters).",
 	},
 }
 
@@ -62855,6 +62901,21 @@ return {
 		["볼빵빵 햄스터"] = "Hámster Cachetón",
 		["해바라기씨를 꼭 껴안은 볼 빵빵 아기 햄스터"] = "Un hámster bebé cachetón que abraza fuerte una semilla de girasol",
 		["쿠폰으로 받은 펫 — 둘레의 떨어진 것을 빨아들인다"] = "Mascota de cupón: atrae el botín a su alrededor",
+		["순간이동의 돌(영구)"] = "Piedra de Teletransporte (Permanente)",
+		["영구 — 월드맵에서 들른 맵으로 바로 간다"] = "Permanente — ve a mapas visitados",
+		["순간이동의 돌(#일)"] = "Piedra de Teletransporte (# días)",
+		["#일 — 월드맵에서 들른 맵으로 바로 간다"] = "# días — ve a mapas visitados",
+		["쓰면 #일 동안 월드맵에서 들른 맵으로 순간이동한다(모든 캐릭터)."] = "Úsala: durante # días, teletranspórtate desde el Mapa del mundo a mapas visitados (todos los personajes).",
+		["순간이동"] = "Viajar",
+		["순간이동의 돌이 없다 — 달빛 상점 「편의」 탭"] = "No tienes Piedra de Teletransporte — Tienda Luz Lunar, pestaña Utilidad",
+		["지금은 순간이동할 수 없다"] = "No puedes teletransportarte ahora",
+		["여기에서는 순간이동할 수 없다"] = "No puedes teletransportarte desde aquí",
+		["그곳으로는 순간이동할 수 없다"] = "No puedes teletransportarte allí",
+		["이미 그 맵에 있다"] = "Ya estás en ese mapa",
+		["한 번 들른 맵으로만 갈 수 있다"] = "Solo mapas que hayas visitado",
+		["{name}(으)로 순간이동했다"] = "Te teletransportaste a {1}",
+		["더 쌓을 수 없다({n}일까지)"] = "No se puede acumular más (hasta {1} días)",
+		["순간이동의 돌 — {n}일 남음"] = "Piedra de Teletransporte — quedan {1} días",
 	},
 }
 
@@ -71919,6 +71980,21 @@ return {
 		["볼빵빵 햄스터"] = "ほっぺ​ハムスター",
 		["해바라기씨를 꼭 껴안은 볼 빵빵 아기 햄스터"] = "ひまわりの​種をぎゅっと​抱えた、​ほっぺぱんぱんの​子ハムスター",
 		["쿠폰으로 받은 펫 — 둘레의 떨어진 것을 빨아들인다"] = "クーポンでもらった​ペット — まわりの​落ちた​物を​吸い​寄せる",
+		["순간이동의 돌(영구)"] = "瞬間移動の​石(永久)",
+		["영구 — 월드맵에서 들른 맵으로 바로 간다"] = "永久 — 訪れた​マップへすぐ​移動",
+		["순간이동의 돌(#일)"] = "瞬間移動の​石(#日)",
+		["#일 — 월드맵에서 들른 맵으로 바로 간다"] = "#日 — 訪れた​マップへすぐ​移動",
+		["쓰면 #일 동안 월드맵에서 들른 맵으로 순간이동한다(모든 캐릭터)."] = "使うと#日間、​ワールドマップから​訪れた​マップへ​瞬間移動できる(全キャラクター)。",
+		["순간이동"] = "瞬間移動",
+		["순간이동의 돌이 없다 — 달빛 상점 「편의」 탭"] = "瞬間移動の​石がない — 月光​ショップ​「便利」​タブ",
+		["지금은 순간이동할 수 없다"] = "今は​瞬間移動できない",
+		["여기에서는 순간이동할 수 없다"] = "ここからは​瞬間移動できない",
+		["그곳으로는 순간이동할 수 없다"] = "そこへは​瞬間移動できない",
+		["이미 그 맵에 있다"] = "すでにその​マップにいる",
+		["한 번 들른 맵으로만 갈 수 있다"] = "訪れた​マップにだけ​行ける",
+		["{name}(으)로 순간이동했다"] = "{1}へ​瞬間移動した",
+		["더 쌓을 수 없다({n}일까지)"] = "これ​以上ためられない({1}日まで)",
+		["순간이동의 돌 — {n}일 남음"] = "瞬間移動の​石 — 残り{1}日",
 	},
 }
 
@@ -80983,6 +81059,21 @@ return {
 		["볼빵빵 햄스터"] = "แฮม​ส​เตอร์​แก้ม​ป่อง",
 		["해바라기씨를 꼭 껴안은 볼 빵빵 아기 햄스터"] = "ลูก​แฮม​ส​เตอร์​แก้ม​ป่อง​ที่​กอด​เมล็ด​ทานตะวัน​ไว้​แน่น",
 		["쿠폰으로 받은 펫 — 둘레의 떨어진 것을 빨아들인다"] = "สัตว์​เลี้ยง​จาก​คูปอง — ดูด​ของ​ดร​อปร​อบ​ตัว",
+		["순간이동의 돌(영구)"] = "หิน​เท​เล​พอร์ต (ถาวร)",
+		["영구 — 월드맵에서 들른 맵으로 바로 간다"] = "ถาวร — ไป​แผนที่​ที่​เคย​ไป​ได้​ทันที",
+		["순간이동의 돌(#일)"] = "หิน​เท​เล​พอร์ต (# วัน)",
+		["#일 — 월드맵에서 들른 맵으로 바로 간다"] = "# วัน — ไป​แผนที่​ที่​เคย​ไป​ได้​ทันที",
+		["쓰면 #일 동안 월드맵에서 들른 맵으로 순간이동한다(모든 캐릭터)."] = "ใช้​แล้ว​เท​เล​พอร์ต​จาก​แผนที่​โลก​ไป​แผนที่​ที่​เคย​ไป​ได้ # วัน (ทุก​ตัว​ละคร)",
+		["순간이동"] = "เท​เล​พอร์ต",
+		["순간이동의 돌이 없다 — 달빛 상점 「편의」 탭"] = "ไม่มี​หิน​เท​เล​พอร์ต — ร้าน​แสงจันทร์ แท็บ​ของใช้",
+		["지금은 순간이동할 수 없다"] = "ตอน​นี้​เท​เล​พอร์ต​ไม่​ได้",
+		["여기에서는 순간이동할 수 없다"] = "เท​เล​พอร์ต​จาก​ที่​นี่​ไม่​ได้",
+		["그곳으로는 순간이동할 수 없다"] = "เท​เล​พอร์ต​ไป​ที่​นั่น​ไม่​ได้",
+		["이미 그 맵에 있다"] = "อยู่​ใน​แผนที่​นั้น​แล้ว",
+		["한 번 들른 맵으로만 갈 수 있다"] = "ไป​ได้​เฉพาะ​แผนที่​ที่​เคย​ไป",
+		["{name}(으)로 순간이동했다"] = "เท​เล​พอร์ต​ไป​ที่ {1} แล้ว",
+		["더 쌓을 수 없다({n}일까지)"] = "สะสม​เพิ่ม​ไม่​ได้ (สูงสุด {1} วัน)",
+		["순간이동의 돌 — {n}일 남음"] = "หิน​เท​เล​พอร์ต — เหลือ {1} วัน",
 	},
 }
 
@@ -159389,6 +159480,7 @@ local packets = {
 	EventTrade = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.string }, RateLimit = { PerSecond = 2, Burst = 4 } }, -- 기간 이벤트의 교환(이벤트 이름표 · 바꿀 것의 이름표) → { ok, msg }(2026-10-29 할로윈 — 서버가 기간 · 주민 곁 · 사탕 · 가방을 다시 본다: sim/event.luau)
 	Channel = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any }, RateLimit = { PerSecond = 2, Burst = 4 } }, -- 채널(2026-11-12 — server World.onChannel): "list" · "go"(채널 번호) → { ok, why, now, counts, count, wait, splits }
 	Coach = { Kind = "Function", Direction = "ClientToServer", Args = { t.string }, RateLimit = { PerSecond = 1, Burst = 3 } }, -- 역마차를 탄다(갈 정류장의 장면 이름) → { ok, msg }(2026-10-26 — 서버가 지금 있는 곳 · 삯 · 달돈을 다시 본다: sim/coach.luau)
+	Tele = { Kind = "Function", Direction = "ClientToServer", Args = { t.string }, RateLimit = { PerSecond = 1, Burst = 3 } }, -- 순간이동의 돌(갈 맵의 장면 이름) → { ok, msg }(2026-12-07 S674 — sim/tele.luau)
 	-- 물건을 다룬다: 하는 일(equip · unequip · dismantle · buy · enhance · transfer · restore · grow · storeIn · storeOut)과 그 대상 둘(번호 · 부위 · 수 등)
 	Item = { Kind = "Event", Direction = "ClientToServer", Args = { t.string, t.any, t.any, t.any, t.any }, RateLimit = { PerSecond = 12, Burst = 20 } }, -- (2026-10-21: 8 · 12 → 12 · 20 — 가방 · 상점에서 빠르게 연달아 누르면 넘쳐 버려졌다 · 일마다 서버가 다시 본다)
 	-- 파티: 하는 일(invite · accept · decline · leave)과 대상(초대할 사람의 번호)
@@ -163598,6 +163690,7 @@ local Bag = require(script.Parent.bag)
 local Pass = require(script.Parent.pass)
 local RIDE = require(lune.data["ride.generated"])
 local Gacha = require(script.Parent.gacha) -- 뽑기 상자(2026-11-07)
+local Tele = require(script.Parent.tele) -- 순간이동의 돌(2026-12-07 S674)
 
 local Cash = {}
 Cash.REC_KEEP = 200
@@ -163905,7 +163998,7 @@ function Cash.dupfixAuto(c, buy, upTo: number, now: number, dry: boolean?)
 end
 
 function Cash.new()
-	return { box = {}, rec = {}, week = 0, wc = {}, once = {}, slots = 0, store = 0, pass = Pass.new(), pets = {}, mounts = {}, petsOut = {}, petOut = false, mount = false, coupons = {}, wskins = {}, wskin = false, dskins = {}, dskin = false, bubbles = {}, bubble = false, ntags = {}, ntag = false, extra = {}, dupfix = {}, fixGiven = {}, boxReset = 0, log = {}, ev = {}, gift = false, lock = false, rlock = false, luna = 0, giftOut = false, given = {} } -- (given = 관리자가 준 영구 패스 { [패스] = 준 때 } — 2026-12-06) · (luna · giftOut — 2026-11-11 루나 · rlock = 뽑기 제한 계정 — 상자 결과물의 선물) · coupons = 이 계정이 쓴 쿠폰 { [번호] = 쓴 때 }(2026-10-21) · extra = 더 받은 수(2026-11-10 — Cash.count) · dupfix · log = 아래
+	return { box = {}, rec = {}, week = 0, wc = {}, once = {}, slots = 0, store = 0, pass = Pass.new(), pets = {}, mounts = {}, petsOut = {}, petOut = false, mount = false, coupons = {}, wskins = {}, wskin = false, dskins = {}, dskin = false, bubbles = {}, bubble = false, ntags = {}, ntag = false, extra = {}, dupfix = {}, fixGiven = {}, boxReset = 0, log = {}, ev = {}, gift = false, lock = false, rlock = false, luna = 0, giftOut = false, given = {}, tele = 0 } -- (given = 관리자가 준 영구 패스 { [패스] = 준 때 } — 2026-12-06) · (luna · giftOut — 2026-11-11 루나 · rlock = 뽑기 제한 계정 — 상자 결과물의 선물) · coupons = 이 계정이 쓴 쿠폰 { [번호] = 쓴 때 }(2026-10-21) · extra = 더 받은 수(2026-11-10 — Cash.count) · dupfix · log = 아래
 end
 
 function Cash.product(key: any)
@@ -164122,7 +164215,7 @@ local function giveProduct(acct, key: string, now: number, baseChars: number?, l
 		addBox(c, "bm_money_" .. band, cnt)
 	elseif base == "dust" then
 		addBox(c, "bm_dust_" .. band, cnt)
-	elseif base == "bagx" or base == "storex" or base == "rename" or base == "exp" or base == "drop" or base == "dyepoint" or base == "dyerobe" then -- (염색약 — 2026-10-22 · 드롭률 쿠폰 — 2026-10-27)
+	elseif base == "bagx" or base == "storex" or base == "rename" or base == "exp" or base == "drop" or base == "dyepoint" or base == "dyerobe" or base == "tele7" or base == "tele30" then -- (염색약 — 2026-10-22 · 드롭률 쿠폰 — 2026-10-27 · 순간이동의 돌 — 2026-12-07)
 		addBox(c, "bm_" .. base, cnt)
 	elseif base == "yunseul" then
 		addBox(c, "yunseul", cnt) -- 윤슬 조각(2026-11-07 — 장비 추가 옵션의 재설정 도구 · 묶음 5 · 10개)
@@ -164475,6 +164568,14 @@ function Cash.use(h, acct, def): (boolean?, string?)
 		end
 		h.dropLeft = (h.dropLeft or 0) + R.drop.add
 		return true, ("장비 · 재료 %s배 — %d분 남음"):format(tostring(R.drop.mul), math.ceil(h.dropLeft / 60))
+	elseif def.kind == "bmTele" then
+		-- 순간이동의 돌(2026-12-07 S674): 계정에 날수(amount)를 더한다 — 실제 날짜로 준다 · 남은 것이 있으면 그 뒤에(365일까지)
+		local now = os.time()
+		local done, why = Tele.add(c, def.amount, now)
+		if not done then
+			return nil, why
+		end
+		return true, (Tele.WORDS.used:gsub("{n}", tostring(Tele.daysLeft(c, now))))
 	elseif def.kind == "bmCos" and Gacha.box(def.box) and typeof(def.cos) == "string" then
 		-- 상자 결과물(2026-11-11 — 경매장에서 산 것 · 내가 꺼낸 것): 계정에 넣는다(가진 것이면 가진 수 +1 · 낀 것 · 꺼낸 펫이 없으면 바로 — 상자에서 나온 것과 같은 셈) · 결제의 기록에도
 		giveBoxItem(c, def.box, def.cos)
@@ -164882,7 +164983,7 @@ function Cash.pack(c)
 			fixGiven[k] = n
 		end
 	end
-	return { given = table.clone(c.given or {}), rlock = c.rlock == true, luna = c.luna or 0, giftOut = if c.giftOut then table.clone(c.giftOut) else false, boxReset = c.boxReset or 0, fixGiven = fixGiven, log = log, dupfix = dupfix, extra = extra, ntags = Cash.ntagList(c.ntags), ntag = c.ntag, bubbles = Cash.bubbleList(c.bubbles), bubble = c.bubble, dskins = dskins, dskin = c.dskin, ev = table.clone(c.ev), box = box, rec = table.clone(c.rec), week = c.week, wc = table.clone(c.wc), once = table.clone(c.once), slots = c.slots, store = c.store, pass = Pass.pack(c.pass), pets = pets, mounts = mounts, petsOut = table.clone(Cash.petsOut(c)), petOut = c.petOut, mount = c.mount, coupons = table.clone(c.coupons), wskins = wskins, wskin = c.wskin, gift = if c.gift then table.clone(c.gift) else false, lock = c.lock == true }
+	return { tele = c.tele or 0, given = table.clone(c.given or {}), rlock = c.rlock == true, luna = c.luna or 0, giftOut = if c.giftOut then table.clone(c.giftOut) else false, boxReset = c.boxReset or 0, fixGiven = fixGiven, log = log, dupfix = dupfix, extra = extra, ntags = Cash.ntagList(c.ntags), ntag = c.ntag, bubbles = Cash.bubbleList(c.bubbles), bubble = c.bubble, dskins = dskins, dskin = c.dskin, ev = table.clone(c.ev), box = box, rec = table.clone(c.rec), week = c.week, wc = table.clone(c.wc), once = table.clone(c.once), slots = c.slots, store = c.store, pass = Pass.pack(c.pass), pets = pets, mounts = mounts, petsOut = table.clone(Cash.petsOut(c)), petOut = c.petOut, mount = c.mount, coupons = table.clone(c.coupons), wskins = wskins, wskin = c.wskin, gift = if c.gift then table.clone(c.gift) else false, lock = c.lock == true }
 end
 
 -- 꼴이 이상한 것은 버린다(없는 아이템 · 이상한 수). 생기기 전의 저장 = 빈 것
@@ -164991,6 +165092,7 @@ function Cash.unpack(data: any, baseChars: number?)
 	c.rlock = data.rlock == true -- (뽑기 제한 계정 — 들어올 때 서버가 적는다 · 남이 상자 결과물을 선물할 때 본다)
 	-- 루나 · 보내는 선물(2026-11-11)
 	c.luna = if whole(data.luna, 0, Cash.LUNA_MAX) then data.luna else 0
+	c.tele = if whole(data.tele, 0, 2 ^ 40) then data.tele else 0 -- 순간이동의 돌이 끝나는 때(2026-12-07 S674)
 	local go = data.giftOut
 	if typeof(go) == "table" and (PRODUCT[go.k] or Cash.cosGiftOf(go.k) or Cash.boxGiftOf(go.k)) and whole(go.uid, 1, 1e15) and typeof(go.to) == "string" and #go.to <= 60 and typeof(go.rid) == "string" and #go.rid <= 80 and whole(go.at, 0, 1e10) then
 		c.giftOut = { k = go.k, uid = go.uid, to = go.to, rid = go.rid, at = go.at }
@@ -165088,7 +165190,7 @@ function Cash.view(acct, now: number, owned: any?, live: number?, prices: any?, 
 	for _, q in LUNA.packs do
 		table.insert(packs, { id = q.id, n = q.n, robux = if typeof(prices) == "table" and typeof(prices[q.id]) == "number" then prices[q.id] else q.robux, ready = Cash.packReady(q) })
 	end
-	return { luna = c.luna or 0, packs = packs, giftOut = if c.giftOut then true else nil, list = list, box = box, band = Cash.bandOf(Cash.topLevel(acct, live)), slots = c.slots, store = c.store, pass = Pass.view(c.pass, now), pets = Cash.ownList(c.pets), mounts = Cash.ownList(c.mounts), petsOut = table.clone(Cash.petsOut(c)), petOut = c.petOut, mount = c.mount, wskins = Cash.skinList(c.wskins), wskin = if hero then Cash.heroWskin(acct, hero) else c.wskin, dskins = Cash.dskinList(c.dskins), dskin = c.dskin, bubbles = Cash.bubbleList(c.bubbles), bubble = c.bubble, ntags = Cash.ntagList(c.ntags), ntag = c.ntag, ev = table.clone(c.ev), extra = table.clone(c.extra or {}), dupfix = table.clone(c.dupfix or {}) } -- extra = 더 받은 수(가방 캐시 탭의 「×n」 — 2026-11-10)
+	return { tele = c.tele or 0, luna = c.luna or 0, packs = packs, giftOut = if c.giftOut then true else nil, list = list, box = box, band = Cash.bandOf(Cash.topLevel(acct, live)), slots = c.slots, store = c.store, pass = Pass.view(c.pass, now), pets = Cash.ownList(c.pets), mounts = Cash.ownList(c.mounts), petsOut = table.clone(Cash.petsOut(c)), petOut = c.petOut, mount = c.mount, wskins = Cash.skinList(c.wskins), wskin = if hero then Cash.heroWskin(acct, hero) else c.wskin, dskins = Cash.dskinList(c.dskins), dskin = c.dskin, bubbles = Cash.bubbleList(c.bubbles), bubble = c.bubble, ntags = Cash.ntagList(c.ntags), ntag = c.ntag, ev = table.clone(c.ev), extra = table.clone(c.extra or {}), dupfix = table.clone(c.dupfix or {}) } -- extra = 더 받은 수(가방 캐시 탭의 「×n」 — 2026-11-10)
 end
 
 -- 확인용(테스트): 상품 표가 아이템 표와 맞는가
@@ -165102,7 +165204,7 @@ function Cash.check(): { string }
 			end
 		end
 	end
-	for _, id in { "bm_bagx", "bm_storex", "bm_rename", "bm_exp", "bm_drop", "bm_dyepoint", "bm_dyerobe" } do
+	for _, id in { "bm_bagx", "bm_storex", "bm_rename", "bm_exp", "bm_drop", "bm_dyepoint", "bm_dyerobe", "bm_tele7", "bm_tele30" } do
 		local g = Items.goods(id)
 		if not g or not g.paid then
 			table.insert(bad, id)
@@ -184160,6 +184262,151 @@ function Stat.minText(m: number?): string
 end
 
 return Stat
+
+end
+MODULES['ReplicatedStorage/shared/lune/sim/tele'] = function(script, game, require, task, os, typeof, Vector2, Random, Color3, UDim2, Enum, Instance, warn, print, workspace, tick)
+-- 순간이동의 돌(2026-12-07 S674 — 사용자 "텔레포트 구현하고 판매하고"): 월드맵(M)에서 고른 맵으로 바로 간다 — 메이플스토리의 하이퍼 텔레포트 록이 월드맵으로 대부분의 맵에 가는 것처럼
+--  (StrategyWiki 「MapleStory/Teleportation」 · 메이플 SEA v242 공지). 갖는 법: 달빛 상점의 「순간이동의 돌(7일 · 30일)」을 가방에서 쓰면 계정에 그 날수(acct.bm.tele = 끝나는 때 · os.time)
+--  · 또는 영구 게임 패스 tele(h.passOwn.tele — 상품 번호를 받으면 연다).
+--  [제가 정한 것] 가는 곳 = 월드맵의 장소 가운데 갈래가 rules.tele.kinds(마을 · 작은 마을 · 쉼터 · 사냥터 · 길 · 막다른 곳)이고, 이 계정이 들렀던 맵(업적의 들른 맵 acct.ach.seen)
+--   · 열린 지역. 오르는 맵(던전) · 보스 · 실내 · 파티마다 드는 방 · 이야기 방으로는 못 간다.
+--  떠나는 곳 = 지역이 있는 맵(바깥 · 실내) 가운데 보스가 없고 · 파티마다 드는 방 · 이야기 방 · 꿈(튜토리얼) · 다른 맵의 방(#)이 아닌 곳. 셈은 화면도 서버도 같다(옮기는 것은 서버 world.luau의 Tele)
+local lune = script.Parent.Parent
+local SCENES = require(lune.data["scenes.generated"])
+local WMD = require(lune.data["worldmap.generated"])
+local BM = require(lune.data["bm.generated"])
+
+local R = BM.rules.tele
+local Tele = {}
+Tele.RULES = R
+Tele.DAY = 86400
+Tele.WORDS = {
+	button = "순간이동",
+	none = "순간이동의 돌이 없다 — 달빛 상점 「편의」 탭",
+	busy = "지금은 순간이동할 수 없다",
+	wait = "잠시 뒤에 다시",
+	here = "여기에서는 순간이동할 수 없다",
+	there = "그곳으로는 순간이동할 수 없다",
+	same = "이미 그 맵에 있다",
+	unseen = "한 번 들른 맵으로만 갈 수 있다",
+	done = "{name}(으)로 순간이동했다",
+	full = "더 쌓을 수 없다({n}일까지)",
+	used = "순간이동의 돌 — {n}일 남음",
+}
+
+local KIND = {}
+for _, k in R.kinds do
+	KIND[k] = true
+end
+
+-- 그 맵의 월드맵 장소(갈래 · 지역) — 장소에 없는 맵이면 nil
+local function nodeOf(key: string)
+	local at = WMD.sceneNode[key]
+	local region = at and WMD.regions[at.region]
+	if not region then
+		return nil, nil
+	end
+	for _, n in region.nodes do
+		if n.id == at.node then
+			return n, region
+		end
+	end
+	return nil, nil
+end
+
+-- 남은 초(기간의 돌 — 영구 패스는 따로)
+function Tele.left(c, now: number): number
+	local t = if typeof(c) == "table" and typeof(c.tele) == "number" then c.tele else 0
+	return math.max(0, t - now)
+end
+
+-- 순간이동을 쓸 수 있나(기간이 남았다 · 영구 패스를 가졌다)
+function Tele.has(c, h, now: number): boolean
+	if typeof(h) == "table" and typeof(h.passOwn) == "table" and h.passOwn.tele == true then
+		return true
+	end
+	return Tele.left(c, now) > 0
+end
+
+-- 기간의 돌을 쓴다: days일을 더한다(남은 것이 있으면 그 뒤에) → 끝나는 때 / nil · 까닭(cap일을 넘는다)
+function Tele.add(c, days: number, now: number): (number?, string?)
+	if typeof(days) ~= "number" or days <= 0 then
+		return nil, Tele.WORDS.there
+	end
+	local from = math.max(if typeof(c.tele) == "number" then c.tele else 0, now)
+	local to = from + days * Tele.DAY
+	if to > now + R.cap * Tele.DAY then
+		return nil, (Tele.WORDS.full:gsub("{n}", tostring(R.cap)))
+	end
+	c.tele = to
+	return to, nil
+end
+
+-- 남은 날(올림 — 「n일 남음」)
+function Tele.daysLeft(c, now: number): number
+	return math.ceil(Tele.left(c, now) / Tele.DAY)
+end
+
+-- 여기에서 떠날 수 있나
+function Tele.from(scene: any): (boolean, string?)
+	if typeof(scene) ~= "string" then
+		return false, Tele.WORDS.here
+	end
+	local sc = SCENES.scenes[scene]
+	if not sc or SCENES.base(scene) ~= scene or scene == "dream" or not sc.region or sc.inst or sc.story or (sc.bosses and #sc.bosses > 0) then
+		return false, Tele.WORDS.here
+	end
+	local n = nodeOf(scene)
+	if n and n.kind == "boss" then
+		return false, Tele.WORDS.here
+	end
+	return true, nil
+end
+
+-- 그 맵이 순간이동으로 갈 수 있는 갈래의 장소인가(들렀는지는 보지 않는다 — 월드맵이 단추를 보일지 정할 때)
+function Tele.place(to: any): boolean
+	if typeof(to) ~= "string" then
+		return false
+	end
+	local sc = SCENES.scenes[to]
+	if not sc or SCENES.base(to) ~= to or sc.inst or sc.story or sc.indoor or not sc.region or not sc.spawn then
+		return false
+	end
+	local n, region = nodeOf(to)
+	return n ~= nil and KIND[n.kind] == true and not region.closed
+end
+
+-- seen(acct.ach.seen — 들른 맵)을 가진 사람이 from에서 to로 갈 수 있나
+function Tele.to(seen: any, from: any, to: any): (boolean, string?)
+	if not Tele.place(to) then
+		return false, Tele.WORDS.there
+	elseif typeof(from) == "string" and (SCENES.base(from) or from) == to then
+		return false, Tele.WORDS.same
+	elseif typeof(seen) ~= "table" or seen[to] ~= true then
+		return false, Tele.WORDS.unseen
+	end
+	return true, nil
+end
+
+-- 월드맵 장소(지역 · 장소의 이름표)의 순간이동 맵 — 갈 수 있는 갈래가 아니면 nil
+function Tele.nodeScene(rid: string, nodeId: string): string?
+	local region = WMD.regions[rid]
+	for _, n in (region and region.nodes) or {} do
+		if n.id == nodeId then
+			local key = n.scenes and n.scenes[1]
+			return if key and Tele.place(key) then key else nil
+		end
+	end
+	return nil
+end
+
+-- 내리는 자리: 그 맵의 시작 자리(역마차와 같다)
+function Tele.spot(scene: string): (number, number)
+	local sc = SCENES.scenes[scene]
+	return sc.spawn.x, sc.spawn.y
+end
+
+return Tele
 
 end
 MODULES['ReplicatedStorage/shared/lune/sim/thiefgim'] = function(script, game, require, task, os, typeof, Vector2, Random, Color3, UDim2, Enum, Instance, warn, print, workspace, tick)
@@ -211705,6 +211952,42 @@ function World.start()
 		Analytics.custom(s, "Coach", fare, to)
 		return { ok = true, msg = Format.fill(W.done, { name = SCENES.scenes[to].name }) }
 	end, World.session))
+	-- 순간이동의 돌(2026-12-07 S674 — sim/tele.luau): 월드맵에서 고른 맵으로. 돌의 기간 · 영구 패스 · 떠나는 곳 · 가는 곳(들른 맵) · 몸의 상태 · 다시 가기까지를 서버가 다시 본다
+	--  (이 파일의 지역 이름이 Luau의 한도(200)에 닿아 여기에 바로 적는다)
+	Net.OnServer("Tele", Analytics.wrap("Tele", function(player, to)
+		local Tele = require(lune.sim.tele)
+		local W = Tele.WORDS
+		local s = sessions[player]
+		if not s or not s.hero or not s.acct then
+			return nil
+		end
+		if typeof(to) ~= "string" or #to > 40 then
+			return nil
+		end
+		local h = s.hero
+		if not h.alive or h.inCheck or h.inCine or s.voyage or s.shop or s.loading then
+			return { ok = false, msg = W.busy }
+		end
+		if not Tele.has(s.acct.bm, h, os.time()) then
+			return { ok = false, msg = W.none }
+		end
+		if s.teleAt and World.now - s.teleAt < Tele.RULES.gap then
+			return { ok = false, msg = W.wait }
+		end
+		local okFrom, whyFrom = Tele.from(s.scene)
+		if not okFrom then
+			return { ok = false, msg = whyFrom }
+		end
+		local okTo, whyTo = Tele.to(s.acct.ach and s.acct.ach.seen, s.scene, to)
+		if not okTo then
+			return { ok = false, msg = whyTo }
+		end
+		s.teleAt = World.now
+		local x, y = Tele.spot(to)
+		moveTo(s, to, x, y)
+		Analytics.custom(s, "Tele", 0, to)
+		return { ok = true, msg = Format.fill(W.done, { name = SCENES.scenes[to].name }) }
+	end, World.session))
 	-- 기간 이벤트의 상점(2026-10-29 — sim/event.luau · 할로윈의 호박 마녀의 상점 창): 기간 · 마녀 곁 · 사탕 · 가진 것 · 한도 · 가방(받을 자리)을 서버가 다시 본다
 	--  (이 파일의 지역 이름이 Luau의 한도(200)에 닿아 여기에 바로 적는다)
 	Net.OnServer("EventTrade", Analytics.wrap("EventTrade", function(player, evId, itemId)
@@ -222580,6 +222863,17 @@ function Boot.start()
 		end,
 		daily = function()
 			return state.daily
+		end,
+		-- 월드맵의 「순간이동」(2026-12-07 S674 — sim/tele.luau): 서버가 돌 · 떠나는 곳 · 가는 곳을 다시 본다 → 갔으면 지도 창을 닫는다 · 못 가면 까닭을 머리 위에
+		teleport = function(key: string)
+			task.spawn(function()
+				local ok, res = pcall(Net.Invoke, "Tele", key)
+				if ok and res and res.ok then
+					Windows.close("map")
+				elseif ok and res and res.msg and state.fx and state.body then
+					state.fx:float(res.msg, state.body.x, state.body.y - 46, Effects.MINT, 1.6)
+				end
+			end)
 		end,
 		-- 명예의 전당의 순위(서버에 묻는다)
 		rank = function()
@@ -254954,6 +255248,7 @@ local UI = require(lune.data["ui.generated"])
 local Ui = require(script.Parent.ui)
 local pixelText = require(script.Parent.Parent.Parent.modules.ui.pixelText) -- 가는 길의 글이 몇 줄인지 잰다(2026-11-24)
 local Kit = require(script.Parent.kit)
+local Tele = require(lune.sim.tele) -- 순간이동의 돌(2026-12-07 S674)
 
 local C = Ui.COLOR
 
@@ -254962,6 +255257,7 @@ MapWindow.ART_W, MapWindow.ART_H = WM.ART_W, WM.ART_H -- 그림의 크기(화면
 MapWindow.FIND_W, MapWindow.TAB_GAP = 96, 12 -- 찾기 칸의 폭 · 탭 사이
 MapWindow.TAB_GAP_TIGHT = 6 -- 탭이 다 들어가지 않을 때 먼저 좁혀 보는 탭 사이(2026-12-01 밤 — 지역 아홉)
 MapWindow.NAVI_ON, MapWindow.NAVI_OFF, MapWindow.NAVI_W = "길찾기", "길찾기 끄기", 66 -- 오른쪽 글 칸의 길찾기 단추(2026-11-19)
+MapWindow.TELE_W = 58 -- 「순간이동」 단추의 폭(길찾기 단추의 왼쪽 · 4점 사이 — 2026-12-07 S674)
 MapWindow.SIDE_W, MapWindow.GAP = WM.SIDE_W, 12 -- 오른쪽 글 칸의 폭 · 그림과의 사이
 MapWindow.TAB_H = 22 -- 탭 줄(그림이 있는 지역이 둘 넘을 때만)
 MapWindow.PIN = WM.PIN -- 표시의 반지름
@@ -255160,6 +255456,20 @@ function MapWindow.build(body: Frame, ctx, w: number, _h: number)
 			naviBtn:setText(if ctx.navi and ctx.navi() == key then MapWindow.NAVI_OFF else MapWindow.NAVI_ON)
 		end
 	end
+	-- 순간이동(2026-12-07 S674 — 사용자 "텔레포트 구현하고 판매하고" · 메이플의 하이퍼 텔레포트 록처럼 월드맵에서): 고른 장소가 순간이동으로 갈 수 있는 갈래(sim/tele.luau Tele.place)이고
+	--  내가 있는 곳이 아니면 길찾기 단추의 왼쪽에. 돌이 없거나 들른 적 없는 맵이면 서버가 까닭을 돌려준다(그 글이 내 머리 위에 뜬다 — 상점의 「편의」 탭을 알려 준다 · 제가 정한 것)
+	local teleKey: string? = nil
+	local teleBtn = Ui.button(side, Tele.WORDS.button, sw - MapWindow.NAVI_W - 4 - MapWindow.TELE_W, 191, MapWindow.TELE_W, function()
+		if teleKey and ctx.teleport then
+			ctx.teleport(teleKey)
+		end
+	end, { h = 16, font = "small", pad = { 4, 4, 8, 8 } })
+	teleBtn.frame.Name = "Tele"
+	teleBtn.frame.Visible = false
+	local function showTele(key: string?)
+		teleKey = key
+		teleBtn.frame.Visible = key ~= nil and ctx.teleport ~= nil
+	end
 	local goalTitle = Ui.text(side, "", 0, 208, sw, { color = C.gold })
 	local route = Ui.text(side, "", 0, 221, sw, { lines = WM.SIDE.routeLines, color = C.text })
 	-- 가는 길의 글(2026-11-24 — 영문): 화면의 말로 바꾼 글이 두 줄(routeLines)을 넘으면 가운데 장소를 「…」로 줄인다 — 도착지는 늘 보인다(셈 worldmap.luau WM.routeFit).
@@ -255285,6 +255595,7 @@ function MapWindow.build(body: Frame, ctx, w: number, _h: number)
 		npcHead:show(info.npcs ~= "")
 		npcs:set(fitNames(info.npcs, WM.SIDE.npcLines, WM.PLACES_MORE)) -- (2026-11-27 — 6지역을 열자 영문 「White Stone Plaza · Under the Arch · …」 넷이 칸을 넘었다: 뒤에서 빼고 「외 n곳」)
 		showNavi(nil)
+		showTele(nil)
 	end
 	local function showSide(id: string)
 		local region = WM.region(rid)
@@ -255304,6 +255615,7 @@ function MapWindow.build(body: Frame, ctx, w: number, _h: number)
 		-- 길찾기 단추: 그 장소가 내가 있는 곳이 아닐 때만
 		local mineR, mineN = WM.nodeOf(ctx.scene())
 		showNavi(if to or (mineR == rid and mineN == id) then nil else WM.naviKey(rid, id))
+		showTele(if to or (mineR == rid and mineN == id) then nil else Tele.nodeScene(rid, id))
 	end
 
 	-- 그림 위의 표시들을 다시 그린다(지역을 바꿨다 · 퀘스트나 내 자리가 바뀌었다 · 다른 장소를 골랐다)
@@ -293738,7 +294050,7 @@ end
 -- ③ 틀마다: 글 자리에 실제 이름 · 숫자 자리에 숫자를 넣어 그리면 그 틀의 영문에 한글이 남지 않는다
 --   (글 자리 둘이 붙어 있거나 빈칸 하나로만 떨어진 틀 「%s%s」 · 「%s %s」과 키 이름 자리 {key:…}는 뺀다 — 이름 둘을 붙여 넣으면 한 낱말이 되어 버린다 · 키 이름은 글자다)
 do
-	local NUMSLOT = { n = true, lv = true, pct = true, max = true, a = true, b = true, cap = true, days = true, fee = true, hi = true, lo = true, hp = true, job = true, level = true, m = true, month = true, need = true, p = true, power = true, price = true, ratio = true, s = true, today = true, left = true }
+	local NUMSLOT = { n = true, lv = true, pct = true, max = true, a = true, b = true, cap = true, days = true, fee = true, hi = true, lo = true, hp = true, job = true, level = true, m = true, month = true, need = true, p = true, power = true, price = true, ratio = true, s = true, today = true, left = true, sec = true } -- (sec: 2026-12-07 S670 윷놀이 — 게임 lang.luau와 같게 · S674에서 맞춤)
 	local SAMPLES = { "초승달 마을", "포자 주머니", "선장", "큰 도끼", "마지막 한 수 내려놓기", "달빛 부적" }
 	for _, w in SAMPLES do
 		expect(D.words[w] ~= nil, "채워 넣을 이름이 사전에 있다 " .. w)
@@ -322670,6 +322982,172 @@ pixelText.SetTranslator(nil)
 toClient = nil
 
 end)
+runTest('249_lune_tele', function()
+-- 「달의 계승자」 — 순간이동의 돌(2026-12-07 S674 — 사용자 "텔레포트 구현하고 판매하고"): 월드맵에서 들렀던 맵으로 바로(sim/tele.luau · 서버 world.luau의 Tele · 월드맵 단추는 시험 28).
+--  보는 것: ① 갈 수 있는 곳 · 떠날 수 있는 곳의 갈래 ② 날수를 더하고 · 쌓는 끝(365일) · 저장에 남는다 ③ 상점의 7일 · 30일 → 보관함 → 가방에서 쓴다
+--   ④ 서버: 돌이 없으면 · 들른 적 없으면 · 다시 가기까지 · 쓰러져 있으면 못 간다 · 가면 그 맵의 시작 자리 · 영구 패스면 돌 없이
+local Tele = req("ReplicatedStorage/shared/lune/sim/tele")
+local Cash = req("ReplicatedStorage/shared/lune/sim/cash")
+local Items = req("ReplicatedStorage/shared/lune/sim/items")
+local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
+local BM = req("ReplicatedStorage/shared/lune/data/bm.generated")
+local W = Tele.WORDS
+local DAY = Tele.DAY
+
+-- ① 갈래
+expect(Tele.place("town"), "마을로 간다")
+expect(Tele.place("hunt"), "사냥터로 간다")
+expect(Tele.place("r1bv"), "쉼터로 간다")
+expect(not Tele.place("r1c1"), "오르는 맵(망루)으로는 못 간다")
+expect(not Tele.place("r1c4"), "보스 방으로는 못 간다")
+expect(not Tele.place("in_cellar"), "이야기 방(지하실)으로는 못 간다")
+expect(not Tele.place("dream"), "꿈(튜토리얼)으로는 못 간다")
+expect(not Tele.place("jail"), "감옥으로는 못 간다")
+expect(not Tele.place("no_such_map"), "없는 맵")
+expect(not Tele.place("hunt#3"), "다른 맵의 방 이름으로는 못 간다")
+local n = 0
+for key, sc in SCENES.scenes do
+	if Tele.place(key) then
+		n += 1
+		expect(sc.spawn ~= nil and not sc.inst and not sc.indoor and not sc.story, "갈 수 있는 곳은 시작 자리가 있는 바깥 맵이다 " .. key)
+	end
+end
+expect(n >= 100, ("순간이동으로 갈 수 있는 맵 %d곳(100곳 넘게)"):format(n))
+expect(Tele.from("town") and Tele.from("hunt") and Tele.from("r1c1"), "마을 · 사냥터 · 오르는 맵에서는 떠난다")
+expect(not Tele.from("dream"), "꿈(튜토리얼)에서는 못 쓴다")
+expect(not Tele.from("jail"), "감옥에서는 못 쓴다")
+expect(not Tele.from("in_cellar"), "이야기 방에서는 못 쓴다")
+expect(not Tele.from("r1c4"), "보스 방에서는 못 쓴다")
+expect(not Tele.from("hunt#3"), "파티마다 드는 방에서는 못 쓴다")
+eq(Tele.nodeScene("r1", "town"), "town", "월드맵 장소 → 그 맵")
+eq(Tele.nodeScene("r1", "r1c"), nil, "오르는 맵의 장소 → 없음")
+local seen = { town = true }
+eq(select(2, Tele.to(seen, "hunt", "r1bv")), W.unseen, "들른 적 없는 맵")
+eq(select(2, Tele.to(seen, "town", "town")), W.same, "이미 그 맵")
+expect(Tele.to(seen, "hunt", "town"), "들른 맵으로는 간다")
+
+-- ② 날수
+local NOW = 1_800_000_000
+local c = Cash.new()
+eq(c.tele, 0, "새 계정은 돌이 없다")
+expect(not Tele.has(c, {}, NOW), "돌이 없으면 못 쓴다")
+expect(Tele.add(c, 7, NOW), "7일을 더한다")
+eq(Tele.left(c, NOW), 7 * DAY, "7일 남음")
+expect(Tele.has(c, {}, NOW + 7 * DAY - 1) and not Tele.has(c, {}, NOW + 7 * DAY), "7일이 지나면 끝")
+Tele.add(c, 30, NOW + DAY)
+eq(Tele.daysLeft(c, NOW + DAY), 36, "남은 6일 뒤에 30일을 더한다")
+Tele.add(c, 30, NOW + 100 * DAY)
+eq(Tele.left(c, NOW + 100 * DAY), 30 * DAY, "끝난 뒤에 쓰면 그날부터 30일")
+local cap = Tele.RULES.cap
+local c2 = Cash.new()
+for _ = 1, 12 do
+	Tele.add(c2, 30, NOW)
+end
+local ok, why = Tele.add(c2, 7, NOW)
+expect(not ok and why == W.full:gsub("{n}", tostring(cap)), ("%d일을 넘게는 쌓지 못한다"):format(cap))
+eq(Tele.daysLeft(c2, NOW), 360, "못 쌓으면 그대로")
+expect(Tele.has(Cash.new(), { passOwn = { tele = true } }, NOW), "영구 패스면 돌 없이 쓴다")
+eq(Cash.unpack(Cash.pack(c)).tele, c.tele, "끝나는 때가 저장에 남는다")
+eq(Cash.unpack({ tele = "x" }).tele, 0, "이상한 저장은 버린다")
+
+-- ③ 상점 → 보관함 → 가방에서 쓴다
+local p7, p30, pp = Cash.product("tele7"), Cash.product("tele30"), Cash.product("tele")
+expect(p7 and p30 and pp, "상품 셋(7일 · 30일 · 영구)")
+expect(Cash.ready(p7) and Cash.ready(p30), "7일 · 30일은 루나로 바로 산다")
+eq(pp.kind, "pass", "영구는 게임 패스")
+expect(pp.effect and pp.effect.tele == true, "영구 패스의 효과 = 순간이동")
+eq(#Cash.check(), 0, "상품 표가 아이템 표와 맞는다")
+for _, d in { 7, 30 } do
+	local g = Items.goods("bm_tele" .. d)
+	expect(g and g.kind == "bmTele" and g.amount == d and g.paid, ("가방의 순간이동의 돌(%d일)"):format(d))
+end
+expect(table.find(BM.shop.rows.conv, "tele7") and table.find(BM.shop.rows.conv, "tele30"), "「편의」 탭에 있다")
+local acct = { bm = Cash.new(), chars = {} }
+local okBuy = Cash.grant(acct, "tele7", "rcpt-tele-1", NOW, 6, 1)
+expect(okBuy, "7일을 샀다")
+local inBox = 0
+for _, e in acct.bm.box do
+	if e.id == "bm_tele7" then
+		inBox += e.n
+	end
+end
+eq(inBox, 1, "보관함에 순간이동의 돌(7일) 하나")
+local okUse, msg = Cash.use({}, acct, Items.goods("bm_tele7"))
+expect(okUse and string.find(msg, "7일 남음", 1, true) ~= nil, "쓰면 7일 — " .. tostring(msg))
+expect(acct.bm.tele > 0 and Tele.left(acct.bm, acct.bm.tele - 7 * DAY) == 7 * DAY, "쓰면 계정에 7일(모듈의 시계 — 시험 틀은 모듈마다 시계를 고정한다)")
+
+-- ④ 서버
+local handlers = {}
+MOCK("ReplicatedStorage/shared/lune/net/net", {
+	FireClient = function() end,
+	OnServer = function(name, fn)
+		handlers[name] = fn
+	end,
+})
+local function signal()
+	return { Connect = function() end }
+end
+SERVICE("Players", { PlayerAdded = signal(), PlayerRemoving = signal(), GetPlayers = function() return {} end })
+SERVICE("RunService", { Heartbeat = signal() })
+SERVICE("TextService", { FilterStringAsync = function(_, text) return { GetNonChatStringForBroadcastAsync = function() return text end } end })
+local disk, book = {}, {}
+MOCK("ServerScriptService/server/lune/modules/store", {
+	loadAccount = function(id) return disk[id] end,
+	saveAccount = function(id, data) disk[id] = data; return true end,
+	loadOld = function() return nil end,
+	nameOwner = function(key) return book[key] end,
+	claimName = function(key, id) book[key] = id; return true end,
+	freeName = function(key) book[key] = nil end,
+	rankSet = function() end,
+	rankRaise = function() end, rankRemove = function() end, rankTop = function() return {} end,
+	rankInfoSet = function() end, rankInfoGet = function() return nil end, rankInfoRemove = function() end,
+	isOffline = function() return false end,
+	marketRead = function() return true, nil end,
+	marketUpdate = function(_, fn) return true, nil, nil, fn(nil) end,
+})
+local World = req("ServerScriptService/server/lune/modules/world")
+World.start()
+local p = { UserId = 9802, Name = "돌손님", DisplayName = "돌손님", attrs = {}, SetAttribute = function(self, k, v) self.attrs[k] = v end, Kick = function() end }
+handlers.Ready(p)
+local made = handlers.Chars(p, "create", "돌손님", "riven")
+handlers.Chars(p, "enter", made.id)
+local s = World.session(p)
+local h = s.hero
+expect(handlers.Tele ~= nil, "서버가 순간이동을 받는다")
+local function at(key)
+	World.jump(p, key)
+	s.loading = nil
+end
+at("hunt")
+at("town")
+local got = handlers.Tele(p, "hunt")
+expect(got and not got.ok and got.msg == W.none, "돌이 없으면 못 간다 — " .. tostring(got and got.msg))
+s.acct.bm.tele = os.time() + 7 * DAY
+got = handlers.Tele(p, "r1bv")
+expect(got and not got.ok and got.msg == W.unseen and SCENES.base(s.scene) == "town", "들른 적 없는 맵(고갯마루 주막)으로는 못 간다")
+got = handlers.Tele(p, "hunt")
+expect(got and got.ok, "들렀던 사냥터로 간다 — " .. tostring(got and got.msg))
+eq(SCENES.base(s.scene), "hunt", "사냥터에 닿았다")
+local sx, sy = Tele.spot("hunt")
+expect(math.abs(h.x - sx) <= 16 and math.abs(h.y - sy) <= 32, "그 맵의 시작 자리에 내린다")
+s.loading = nil
+got = handlers.Tele(p, "town")
+expect(got and not got.ok and got.msg == W.wait, "바로 다시는 못 간다(다시 가기까지 " .. Tele.RULES.gap .. "초)")
+s.teleAt = -100
+h.alive = false
+got = handlers.Tele(p, "town")
+expect(got and not got.ok and got.msg == W.busy and SCENES.base(s.scene) == "hunt", "쓰러져 있으면 못 간다")
+h.alive = true
+got = handlers.Tele(p, "r1c4")
+expect(got and not got.ok and got.msg == W.there, "보스 방으로는 못 간다")
+eq(handlers.Tele(p, 12), nil, "이상한 값은 버린다")
+s.acct.bm.tele = 0
+h.passOwn = { tele = true }
+got = handlers.Tele(p, "town")
+expect(got and got.ok and SCENES.base(s.scene) == "town", "영구 패스면 돌 없이 간다")
+h.passOwn = nil
+
+end)
 runTest('24_lune_mobsview', function()
 -- 「달의 계승자」 — 화면 쪽의 몬스터 그리기를 화면 없이 돌려 본다(mobsView · sprite · effects의 화살과 마법 그림).
 --  화면 모듈은 GUI가 있어야 해서 지금까지 컴파일만 검사했다 — 2026-10-08에 없는 이름 하나가 6만 개의 검사를 지나 Play에서 화면을 멈췄다.
@@ -325328,7 +325806,8 @@ do
 	expect(w + 36 <= 768 and h + 44 + 20 <= 432, "스마트폰의 화면 틀(768x432)에 들어간다")
 	local state = { scene = "town", level = 1, quests = {} }
 	local ctx = { scene = function() return state.scene end, me = function() return { level = state.level } end, quests = function() return state.quests end,
-		navi = function() return state.navi end, setNavi = function(key) state.navi = if state.navi == key then nil else key end } -- (길찾기 — 2026-11-19 · 같은 것을 다시 누르면 끈다)
+		navi = function() return state.navi end, setNavi = function(key) state.navi = if state.navi == key then nil else key end, -- (길찾기 — 2026-11-19 · 같은 것을 다시 누르면 끈다)
+		teleport = function(key) state.tele = key end } -- (순간이동 — 2026-12-07 S674)
 	local view = MapWindow.build(frame("Body"), ctx, w, h)
 	-- 오른쪽 글 칸의 글들: 만든 차례(지역 이름 · 레벨 · 장소 이름 · 갈래 · 포탈 · 몬스터 머리 · 몬스터 · 주민 머리 · 주민 · … · 가는 길의 제목 · 길)
 	local function sideName(): string
@@ -325483,6 +325962,28 @@ do
 			nb.click()
 			eq(state.navi, nil, "다시 누르면 끈다")
 			eq(nb.text, MapWindow.NAVI_ON, "글이 「길찾기」로 돌아온다")
+			-- 순간이동(2026-12-07 S674): 길찾기 단추의 왼쪽 · 순간이동으로 갈 수 있는 갈래의 장소만(내가 있는 곳 · 오르는 맵 · 보스 · 다른 지역으로 나가는 표시는 없다)
+			local tb = nil
+			for _, b in mapButtons do
+				if b.frame.Name == "Tele" then
+					tb = b
+				end
+			end
+			expect(tb ~= nil, "순간이동 단추가 있다")
+			if tb then
+				hits["Hit_r1cc"]()
+				eq(tb.frame.Visible, false, "내가 있는 장소: 순간이동 단추가 없다")
+				hits["Hit_town"]()
+				eq(tb.frame.Visible, true, "다른 장소(초승달 마을): 순간이동 단추")
+				tb.click()
+				eq(state.tele, "town", "누르면 그 맵으로 순간이동을 부른다")
+				hits["Hit_r1c"]()
+				eq(tb.frame.Visible, false, "오르는 맵(망루): 순간이동 단추가 없다")
+				hits["Hit_r1c4"]()
+				eq(tb.frame.Visible, false, "보스: 순간이동 단추가 없다")
+				hits["Hit_out:city"]()
+				eq(tb.frame.Visible, false, "다른 지역으로 나가는 표시: 순간이동 단추가 없다")
+			end
 			hits["HitName_r1bh"]()
 		end
 	end

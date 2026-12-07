@@ -812,7 +812,8 @@ do
 	expect(w + 36 <= 768 and h + 44 + 20 <= 432, "스마트폰의 화면 틀(768x432)에 들어간다")
 	local state = { scene = "town", level = 1, quests = {} }
 	local ctx = { scene = function() return state.scene end, me = function() return { level = state.level } end, quests = function() return state.quests end,
-		navi = function() return state.navi end, setNavi = function(key) state.navi = if state.navi == key then nil else key end } -- (길찾기 — 2026-11-19 · 같은 것을 다시 누르면 끈다)
+		navi = function() return state.navi end, setNavi = function(key) state.navi = if state.navi == key then nil else key end, -- (길찾기 — 2026-11-19 · 같은 것을 다시 누르면 끈다)
+		teleport = function(key) state.tele = key end } -- (순간이동 — 2026-12-07 S674)
 	local view = MapWindow.build(frame("Body"), ctx, w, h)
 	-- 오른쪽 글 칸의 글들: 만든 차례(지역 이름 · 레벨 · 장소 이름 · 갈래 · 포탈 · 몬스터 머리 · 몬스터 · 주민 머리 · 주민 · … · 가는 길의 제목 · 길)
 	local function sideName(): string
@@ -967,6 +968,28 @@ do
 			nb.click()
 			eq(state.navi, nil, "다시 누르면 끈다")
 			eq(nb.text, MapWindow.NAVI_ON, "글이 「길찾기」로 돌아온다")
+			-- 순간이동(2026-12-07 S674): 길찾기 단추의 왼쪽 · 순간이동으로 갈 수 있는 갈래의 장소만(내가 있는 곳 · 오르는 맵 · 보스 · 다른 지역으로 나가는 표시는 없다)
+			local tb = nil
+			for _, b in mapButtons do
+				if b.frame.Name == "Tele" then
+					tb = b
+				end
+			end
+			expect(tb ~= nil, "순간이동 단추가 있다")
+			if tb then
+				hits["Hit_r1cc"]()
+				eq(tb.frame.Visible, false, "내가 있는 장소: 순간이동 단추가 없다")
+				hits["Hit_town"]()
+				eq(tb.frame.Visible, true, "다른 장소(초승달 마을): 순간이동 단추")
+				tb.click()
+				eq(state.tele, "town", "누르면 그 맵으로 순간이동을 부른다")
+				hits["Hit_r1c"]()
+				eq(tb.frame.Visible, false, "오르는 맵(망루): 순간이동 단추가 없다")
+				hits["Hit_r1c4"]()
+				eq(tb.frame.Visible, false, "보스: 순간이동 단추가 없다")
+				hits["Hit_out:city"]()
+				eq(tb.frame.Visible, false, "다른 지역으로 나가는 표시: 순간이동 단추가 없다")
+			end
 			hits["HitName_r1bh"]()
 		end
 	end

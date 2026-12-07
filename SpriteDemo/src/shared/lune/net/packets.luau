@@ -58,6 +58,7 @@ local packets = {
 	EventTrade = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.string }, RateLimit = { PerSecond = 2, Burst = 4 } }, -- 기간 이벤트의 교환(이벤트 이름표 · 바꿀 것의 이름표) → { ok, msg }(2026-10-29 할로윈 — 서버가 기간 · 주민 곁 · 사탕 · 가방을 다시 본다: sim/event.luau)
 	Channel = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any }, RateLimit = { PerSecond = 2, Burst = 4 } }, -- 채널(2026-11-12 — server World.onChannel): "list" · "go"(채널 번호) → { ok, why, now, counts, count, wait, splits }
 	Coach = { Kind = "Function", Direction = "ClientToServer", Args = { t.string }, RateLimit = { PerSecond = 1, Burst = 3 } }, -- 역마차를 탄다(갈 정류장의 장면 이름) → { ok, msg }(2026-10-26 — 서버가 지금 있는 곳 · 삯 · 달돈을 다시 본다: sim/coach.luau)
+	Tele = { Kind = "Function", Direction = "ClientToServer", Args = { t.string }, RateLimit = { PerSecond = 1, Burst = 3 } }, -- 순간이동의 돌(갈 맵의 장면 이름) → { ok, msg }(2026-12-07 S674 — sim/tele.luau)
 	-- 물건을 다룬다: 하는 일(equip · unequip · dismantle · buy · enhance · transfer · restore · grow · storeIn · storeOut)과 그 대상 둘(번호 · 부위 · 수 등)
 	Item = { Kind = "Event", Direction = "ClientToServer", Args = { t.string, t.any, t.any, t.any, t.any }, RateLimit = { PerSecond = 12, Burst = 20 } }, -- (2026-10-21: 8 · 12 → 12 · 20 — 가방 · 상점에서 빠르게 연달아 누르면 넘쳐 버려졌다 · 일마다 서버가 다시 본다)
 	-- 파티: 하는 일(invite · accept · decline · leave)과 대상(초대할 사람의 번호)

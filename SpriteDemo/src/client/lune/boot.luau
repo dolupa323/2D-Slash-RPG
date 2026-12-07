@@ -4865,6 +4865,17 @@ function Boot.start()
 		daily = function()
 			return state.daily
 		end,
+		-- 월드맵의 「순간이동」(2026-12-07 S674 — sim/tele.luau): 서버가 돌 · 떠나는 곳 · 가는 곳을 다시 본다 → 갔으면 지도 창을 닫는다 · 못 가면 까닭을 머리 위에
+		teleport = function(key: string)
+			task.spawn(function()
+				local ok, res = pcall(Net.Invoke, "Tele", key)
+				if ok and res and res.ok then
+					Windows.close("map")
+				elseif ok and res and res.msg and state.fx and state.body then
+					state.fx:float(res.msg, state.body.x, state.body.y - 46, Effects.MINT, 1.6)
+				end
+			end)
+		end,
 		-- 명예의 전당의 순위(서버에 묻는다)
 		rank = function()
 			return Net.Invoke("Rank")

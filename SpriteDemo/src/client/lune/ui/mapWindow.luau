@@ -23,6 +23,7 @@ local UI = require(lune.data["ui.generated"])
 local Ui = require(script.Parent.ui)
 local pixelText = require(script.Parent.Parent.Parent.modules.ui.pixelText) -- 가는 길의 글이 몇 줄인지 잰다(2026-11-24)
 local Kit = require(script.Parent.kit)
+local Tele = require(lune.sim.tele) -- 순간이동의 돌(2026-12-07 S674)
 
 local C = Ui.COLOR
 
@@ -31,6 +32,7 @@ MapWindow.ART_W, MapWindow.ART_H = WM.ART_W, WM.ART_H -- 그림의 크기(화면
 MapWindow.FIND_W, MapWindow.TAB_GAP = 96, 12 -- 찾기 칸의 폭 · 탭 사이
 MapWindow.TAB_GAP_TIGHT = 6 -- 탭이 다 들어가지 않을 때 먼저 좁혀 보는 탭 사이(2026-12-01 밤 — 지역 아홉)
 MapWindow.NAVI_ON, MapWindow.NAVI_OFF, MapWindow.NAVI_W = "길찾기", "길찾기 끄기", 66 -- 오른쪽 글 칸의 길찾기 단추(2026-11-19)
+MapWindow.TELE_W = 58 -- 「순간이동」 단추의 폭(길찾기 단추의 왼쪽 · 4점 사이 — 2026-12-07 S674)
 MapWindow.SIDE_W, MapWindow.GAP = WM.SIDE_W, 12 -- 오른쪽 글 칸의 폭 · 그림과의 사이
 MapWindow.TAB_H = 22 -- 탭 줄(그림이 있는 지역이 둘 넘을 때만)
 MapWindow.PIN = WM.PIN -- 표시의 반지름
@@ -229,6 +231,20 @@ function MapWindow.build(body: Frame, ctx, w: number, _h: number)
 			naviBtn:setText(if ctx.navi and ctx.navi() == key then MapWindow.NAVI_OFF else MapWindow.NAVI_ON)
 		end
 	end
+	-- 순간이동(2026-12-07 S674 — 사용자 "텔레포트 구현하고 판매하고" · 메이플의 하이퍼 텔레포트 록처럼 월드맵에서): 고른 장소가 순간이동으로 갈 수 있는 갈래(sim/tele.luau Tele.place)이고
+	--  내가 있는 곳이 아니면 길찾기 단추의 왼쪽에. 돌이 없거나 들른 적 없는 맵이면 서버가 까닭을 돌려준다(그 글이 내 머리 위에 뜬다 — 상점의 「편의」 탭을 알려 준다 · 제가 정한 것)
+	local teleKey: string? = nil
+	local teleBtn = Ui.button(side, Tele.WORDS.button, sw - MapWindow.NAVI_W - 4 - MapWindow.TELE_W, 191, MapWindow.TELE_W, function()
+		if teleKey and ctx.teleport then
+			ctx.teleport(teleKey)
+		end
+	end, { h = 16, font = "small", pad = { 4, 4, 8, 8 } })
+	teleBtn.frame.Name = "Tele"
+	teleBtn.frame.Visible = false
+	local function showTele(key: string?)
+		teleKey = key
+		teleBtn.frame.Visible = key ~= nil and ctx.teleport ~= nil
+	end
 	local goalTitle = Ui.text(side, "", 0, 208, sw, { color = C.gold })
 	local route = Ui.text(side, "", 0, 221, sw, { lines = WM.SIDE.routeLines, color = C.text })
 	-- 가는 길의 글(2026-11-24 — 영문): 화면의 말로 바꾼 글이 두 줄(routeLines)을 넘으면 가운데 장소를 「…」로 줄인다 — 도착지는 늘 보인다(셈 worldmap.luau WM.routeFit).
@@ -354,6 +370,7 @@ function MapWindow.build(body: Frame, ctx, w: number, _h: number)
 		npcHead:show(info.npcs ~= "")
 		npcs:set(fitNames(info.npcs, WM.SIDE.npcLines, WM.PLACES_MORE)) -- (2026-11-27 — 6지역을 열자 영문 「White Stone Plaza · Under the Arch · …」 넷이 칸을 넘었다: 뒤에서 빼고 「외 n곳」)
 		showNavi(nil)
+		showTele(nil)
 	end
 	local function showSide(id: string)
 		local region = WM.region(rid)
@@ -373,6 +390,7 @@ function MapWindow.build(body: Frame, ctx, w: number, _h: number)
 		-- 길찾기 단추: 그 장소가 내가 있는 곳이 아닐 때만
 		local mineR, mineN = WM.nodeOf(ctx.scene())
 		showNavi(if to or (mineR == rid and mineN == id) then nil else WM.naviKey(rid, id))
+		showTele(if to or (mineR == rid and mineN == id) then nil else Tele.nodeScene(rid, id))
 	end
 
 	-- 그림 위의 표시들을 다시 그린다(지역을 바꿨다 · 퀘스트나 내 자리가 바뀌었다 · 다른 장소를 골랐다)

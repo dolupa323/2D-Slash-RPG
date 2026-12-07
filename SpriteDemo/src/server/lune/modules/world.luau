@@ -9073,6 +9073,42 @@ function World.start()
 		Analytics.custom(s, "Coach", fare, to)
 		return { ok = true, msg = Format.fill(W.done, { name = SCENES.scenes[to].name }) }
 	end, World.session))
+	-- 순간이동의 돌(2026-12-07 S674 — sim/tele.luau): 월드맵에서 고른 맵으로. 돌의 기간 · 영구 패스 · 떠나는 곳 · 가는 곳(들른 맵) · 몸의 상태 · 다시 가기까지를 서버가 다시 본다
+	--  (이 파일의 지역 이름이 Luau의 한도(200)에 닿아 여기에 바로 적는다)
+	Net.OnServer("Tele", Analytics.wrap("Tele", function(player, to)
+		local Tele = require(lune.sim.tele)
+		local W = Tele.WORDS
+		local s = sessions[player]
+		if not s or not s.hero or not s.acct then
+			return nil
+		end
+		if typeof(to) ~= "string" or #to > 40 then
+			return nil
+		end
+		local h = s.hero
+		if not h.alive or h.inCheck or h.inCine or s.voyage or s.shop or s.loading then
+			return { ok = false, msg = W.busy }
+		end
+		if not Tele.has(s.acct.bm, h, os.time()) then
+			return { ok = false, msg = W.none }
+		end
+		if s.teleAt and World.now - s.teleAt < Tele.RULES.gap then
+			return { ok = false, msg = W.wait }
+		end
+		local okFrom, whyFrom = Tele.from(s.scene)
+		if not okFrom then
+			return { ok = false, msg = whyFrom }
+		end
+		local okTo, whyTo = Tele.to(s.acct.ach and s.acct.ach.seen, s.scene, to)
+		if not okTo then
+			return { ok = false, msg = whyTo }
+		end
+		s.teleAt = World.now
+		local x, y = Tele.spot(to)
+		moveTo(s, to, x, y)
+		Analytics.custom(s, "Tele", 0, to)
+		return { ok = true, msg = Format.fill(W.done, { name = SCENES.scenes[to].name }) }
+	end, World.session))
 	-- 기간 이벤트의 상점(2026-10-29 — sim/event.luau · 할로윈의 호박 마녀의 상점 창): 기간 · 마녀 곁 · 사탕 · 가진 것 · 한도 · 가방(받을 자리)을 서버가 다시 본다
 	--  (이 파일의 지역 이름이 Luau의 한도(200)에 닿아 여기에 바로 적는다)
 	Net.OnServer("EventTrade", Analytics.wrap("EventTrade", function(player, evId, itemId)

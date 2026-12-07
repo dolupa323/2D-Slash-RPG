@@ -64,7 +64,7 @@ end
 -- ③ 틀마다: 글 자리에 실제 이름 · 숫자 자리에 숫자를 넣어 그리면 그 틀의 영문에 한글이 남지 않는다
 --   (글 자리 둘이 붙어 있거나 빈칸 하나로만 떨어진 틀 「%s%s」 · 「%s %s」과 키 이름 자리 {key:…}는 뺀다 — 이름 둘을 붙여 넣으면 한 낱말이 되어 버린다 · 키 이름은 글자다)
 do
-	local NUMSLOT = { n = true, lv = true, pct = true, max = true, a = true, b = true, cap = true, days = true, fee = true, hi = true, lo = true, hp = true, job = true, level = true, m = true, month = true, need = true, p = true, power = true, price = true, ratio = true, s = true, today = true, left = true }
+	local NUMSLOT = { n = true, lv = true, pct = true, max = true, a = true, b = true, cap = true, days = true, fee = true, hi = true, lo = true, hp = true, job = true, level = true, m = true, month = true, need = true, p = true, power = true, price = true, ratio = true, s = true, today = true, left = true, sec = true } -- (sec: 2026-12-07 S670 윷놀이 — 게임 lang.luau와 같게 · S674에서 맞춤)
 	local SAMPLES = { "초승달 마을", "포자 주머니", "선장", "큰 도끼", "마지막 한 수 내려놓기", "달빛 부적" }
 	for _, w in SAMPLES do
 		expect(D.words[w] ~= nil, "채워 넣을 이름이 사전에 있다 " .. w)

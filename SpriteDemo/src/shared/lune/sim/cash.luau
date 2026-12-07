@@ -23,6 +23,7 @@ local Bag = require(script.Parent.bag)
 local Pass = require(script.Parent.pass)
 local RIDE = require(lune.data["ride.generated"])
 local Gacha = require(script.Parent.gacha) -- 뽑기 상자(2026-11-07)
+local Tele = require(script.Parent.tele) -- 순간이동의 돌(2026-12-07 S674)
 
 local Cash = {}
 Cash.REC_KEEP = 200
@@ -330,7 +331,7 @@ function Cash.dupfixAuto(c, buy, upTo: number, now: number, dry: boolean?)
 end
 
 function Cash.new()
-	return { box = {}, rec = {}, week = 0, wc = {}, once = {}, slots = 0, store = 0, pass = Pass.new(), pets = {}, mounts = {}, petsOut = {}, petOut = false, mount = false, coupons = {}, wskins = {}, wskin = false, dskins = {}, dskin = false, bubbles = {}, bubble = false, ntags = {}, ntag = false, extra = {}, dupfix = {}, fixGiven = {}, boxReset = 0, log = {}, ev = {}, gift = false, lock = false, rlock = false, luna = 0, giftOut = false, given = {} } -- (given = 관리자가 준 영구 패스 { [패스] = 준 때 } — 2026-12-06) · (luna · giftOut — 2026-11-11 루나 · rlock = 뽑기 제한 계정 — 상자 결과물의 선물) · coupons = 이 계정이 쓴 쿠폰 { [번호] = 쓴 때 }(2026-10-21) · extra = 더 받은 수(2026-11-10 — Cash.count) · dupfix · log = 아래
+	return { box = {}, rec = {}, week = 0, wc = {}, once = {}, slots = 0, store = 0, pass = Pass.new(), pets = {}, mounts = {}, petsOut = {}, petOut = false, mount = false, coupons = {}, wskins = {}, wskin = false, dskins = {}, dskin = false, bubbles = {}, bubble = false, ntags = {}, ntag = false, extra = {}, dupfix = {}, fixGiven = {}, boxReset = 0, log = {}, ev = {}, gift = false, lock = false, rlock = false, luna = 0, giftOut = false, given = {}, tele = 0 } -- (given = 관리자가 준 영구 패스 { [패스] = 준 때 } — 2026-12-06) · (luna · giftOut — 2026-11-11 루나 · rlock = 뽑기 제한 계정 — 상자 결과물의 선물) · coupons = 이 계정이 쓴 쿠폰 { [번호] = 쓴 때 }(2026-10-21) · extra = 더 받은 수(2026-11-10 — Cash.count) · dupfix · log = 아래
 end
 
 function Cash.product(key: any)
@@ -547,7 +548,7 @@ local function giveProduct(acct, key: string, now: number, baseChars: number?, l
 		addBox(c, "bm_money_" .. band, cnt)
 	elseif base == "dust" then
 		addBox(c, "bm_dust_" .. band, cnt)
-	elseif base == "bagx" or base == "storex" or base == "rename" or base == "exp" or base == "drop" or base == "dyepoint" or base == "dyerobe" then -- (염색약 — 2026-10-22 · 드롭률 쿠폰 — 2026-10-27)
+	elseif base == "bagx" or base == "storex" or base == "rename" or base == "exp" or base == "drop" or base == "dyepoint" or base == "dyerobe" or base == "tele7" or base == "tele30" then -- (염색약 — 2026-10-22 · 드롭률 쿠폰 — 2026-10-27 · 순간이동의 돌 — 2026-12-07)
 		addBox(c, "bm_" .. base, cnt)
 	elseif base == "yunseul" then
 		addBox(c, "yunseul", cnt) -- 윤슬 조각(2026-11-07 — 장비 추가 옵션의 재설정 도구 · 묶음 5 · 10개)
@@ -900,6 +901,14 @@ function Cash.use(h, acct, def): (boolean?, string?)
 		end
 		h.dropLeft = (h.dropLeft or 0) + R.drop.add
 		return true, ("장비 · 재료 %s배 — %d분 남음"):format(tostring(R.drop.mul), math.ceil(h.dropLeft / 60))
+	elseif def.kind == "bmTele" then
+		-- 순간이동의 돌(2026-12-07 S674): 계정에 날수(amount)를 더한다 — 실제 날짜로 준다 · 남은 것이 있으면 그 뒤에(365일까지)
+		local now = os.time()
+		local done, why = Tele.add(c, def.amount, now)
+		if not done then
+			return nil, why
+		end
+		return true, (Tele.WORDS.used:gsub("{n}", tostring(Tele.daysLeft(c, now))))
 	elseif def.kind == "bmCos" and Gacha.box(def.box) and typeof(def.cos) == "string" then
 		-- 상자 결과물(2026-11-11 — 경매장에서 산 것 · 내가 꺼낸 것): 계정에 넣는다(가진 것이면 가진 수 +1 · 낀 것 · 꺼낸 펫이 없으면 바로 — 상자에서 나온 것과 같은 셈) · 결제의 기록에도
 		giveBoxItem(c, def.box, def.cos)
@@ -1307,7 +1316,7 @@ function Cash.pack(c)
 			fixGiven[k] = n
 		end
 	end
-	return { given = table.clone(c.given or {}), rlock = c.rlock == true, luna = c.luna or 0, giftOut = if c.giftOut then table.clone(c.giftOut) else false, boxReset = c.boxReset or 0, fixGiven = fixGiven, log = log, dupfix = dupfix, extra = extra, ntags = Cash.ntagList(c.ntags), ntag = c.ntag, bubbles = Cash.bubbleList(c.bubbles), bubble = c.bubble, dskins = dskins, dskin = c.dskin, ev = table.clone(c.ev), box = box, rec = table.clone(c.rec), week = c.week, wc = table.clone(c.wc), once = table.clone(c.once), slots = c.slots, store = c.store, pass = Pass.pack(c.pass), pets = pets, mounts = mounts, petsOut = table.clone(Cash.petsOut(c)), petOut = c.petOut, mount = c.mount, coupons = table.clone(c.coupons), wskins = wskins, wskin = c.wskin, gift = if c.gift then table.clone(c.gift) else false, lock = c.lock == true }
+	return { tele = c.tele or 0, given = table.clone(c.given or {}), rlock = c.rlock == true, luna = c.luna or 0, giftOut = if c.giftOut then table.clone(c.giftOut) else false, boxReset = c.boxReset or 0, fixGiven = fixGiven, log = log, dupfix = dupfix, extra = extra, ntags = Cash.ntagList(c.ntags), ntag = c.ntag, bubbles = Cash.bubbleList(c.bubbles), bubble = c.bubble, dskins = dskins, dskin = c.dskin, ev = table.clone(c.ev), box = box, rec = table.clone(c.rec), week = c.week, wc = table.clone(c.wc), once = table.clone(c.once), slots = c.slots, store = c.store, pass = Pass.pack(c.pass), pets = pets, mounts = mounts, petsOut = table.clone(Cash.petsOut(c)), petOut = c.petOut, mount = c.mount, coupons = table.clone(c.coupons), wskins = wskins, wskin = c.wskin, gift = if c.gift then table.clone(c.gift) else false, lock = c.lock == true }
 end
 
 -- 꼴이 이상한 것은 버린다(없는 아이템 · 이상한 수). 생기기 전의 저장 = 빈 것
@@ -1416,6 +1425,7 @@ function Cash.unpack(data: any, baseChars: number?)
 	c.rlock = data.rlock == true -- (뽑기 제한 계정 — 들어올 때 서버가 적는다 · 남이 상자 결과물을 선물할 때 본다)
 	-- 루나 · 보내는 선물(2026-11-11)
 	c.luna = if whole(data.luna, 0, Cash.LUNA_MAX) then data.luna else 0
+	c.tele = if whole(data.tele, 0, 2 ^ 40) then data.tele else 0 -- 순간이동의 돌이 끝나는 때(2026-12-07 S674)
 	local go = data.giftOut
 	if typeof(go) == "table" and (PRODUCT[go.k] or Cash.cosGiftOf(go.k) or Cash.boxGiftOf(go.k)) and whole(go.uid, 1, 1e15) and typeof(go.to) == "string" and #go.to <= 60 and typeof(go.rid) == "string" and #go.rid <= 80 and whole(go.at, 0, 1e10) then
 		c.giftOut = { k = go.k, uid = go.uid, to = go.to, rid = go.rid, at = go.at }
@@ -1513,7 +1523,7 @@ function Cash.view(acct, now: number, owned: any?, live: number?, prices: any?, 
 	for _, q in LUNA.packs do
 		table.insert(packs, { id = q.id, n = q.n, robux = if typeof(prices) == "table" and typeof(prices[q.id]) == "number" then prices[q.id] else q.robux, ready = Cash.packReady(q) })
 	end
-	return { luna = c.luna or 0, packs = packs, giftOut = if c.giftOut then true else nil, list = list, box = box, band = Cash.bandOf(Cash.topLevel(acct, live)), slots = c.slots, store = c.store, pass = Pass.view(c.pass, now), pets = Cash.ownList(c.pets), mounts = Cash.ownList(c.mounts), petsOut = table.clone(Cash.petsOut(c)), petOut = c.petOut, mount = c.mount, wskins = Cash.skinList(c.wskins), wskin = if hero then Cash.heroWskin(acct, hero) else c.wskin, dskins = Cash.dskinList(c.dskins), dskin = c.dskin, bubbles = Cash.bubbleList(c.bubbles), bubble = c.bubble, ntags = Cash.ntagList(c.ntags), ntag = c.ntag, ev = table.clone(c.ev), extra = table.clone(c.extra or {}), dupfix = table.clone(c.dupfix or {}) } -- extra = 더 받은 수(가방 캐시 탭의 「×n」 — 2026-11-10)
+	return { tele = c.tele or 0, luna = c.luna or 0, packs = packs, giftOut = if c.giftOut then true else nil, list = list, box = box, band = Cash.bandOf(Cash.topLevel(acct, live)), slots = c.slots, store = c.store, pass = Pass.view(c.pass, now), pets = Cash.ownList(c.pets), mounts = Cash.ownList(c.mounts), petsOut = table.clone(Cash.petsOut(c)), petOut = c.petOut, mount = c.mount, wskins = Cash.skinList(c.wskins), wskin = if hero then Cash.heroWskin(acct, hero) else c.wskin, dskins = Cash.dskinList(c.dskins), dskin = c.dskin, bubbles = Cash.bubbleList(c.bubbles), bubble = c.bubble, ntags = Cash.ntagList(c.ntags), ntag = c.ntag, ev = table.clone(c.ev), extra = table.clone(c.extra or {}), dupfix = table.clone(c.dupfix or {}) } -- extra = 더 받은 수(가방 캐시 탭의 「×n」 — 2026-11-10)
 end
 
 -- 확인용(테스트): 상품 표가 아이템 표와 맞는가
@@ -1527,7 +1537,7 @@ function Cash.check(): { string }
 			end
 		end
 	end
-	for _, id in { "bm_bagx", "bm_storex", "bm_rename", "bm_exp", "bm_drop", "bm_dyepoint", "bm_dyerobe" } do
+	for _, id in { "bm_bagx", "bm_storex", "bm_rename", "bm_exp", "bm_drop", "bm_dyepoint", "bm_dyerobe", "bm_tele7", "bm_tele30" } do
 		local g = Items.goods(id)
 		if not g or not g.paid then
 			table.insert(bad, id)
