@@ -32,6 +32,22 @@ FriendWindow.STATE_W = 64 -- 「같은 서버」 · 「접속 안 함」의 폭
 FriendWindow.ADD_W = 84 -- 「친구 신청」 단추의 폭
 FriendWindow.PICK_W = 44 -- 줄 끝의 「수락」 · 「거절」 · 「취소」 단추의 폭
 FriendWindow.SURE = SURE
+-- 화면의 말에 맞춘 폭(2026-12-06 S663 스페인어 — 「Rechazar」 47점 · 「Este servidor」 66점이 칸을 넘어 「…」로 잘렸다):
+--  단추 · 상태 칸은 그 말이 가장 넓은 것이 드는 폭(단추는 글 양옆 3점씩) · 한국어 · 영문은 늘 위의 폭 그대로
+function FriendWindow.pickW(): number
+	local most = 0
+	for _, t in { WORDS.yes, WORDS.no, WORDS.cancel } do
+		most = math.max(most, Ui.measure(t))
+	end
+	return math.max(FriendWindow.PICK_W, most + 8)
+end
+function FriendWindow.stateW(): number
+	local most = 0
+	for _, t in { WORDS.same, WORDS.other, WORDS.offline } do
+		most = math.max(most, Ui.measure(t))
+	end
+	return math.max(FriendWindow.STATE_W, most)
+end
 -- 위에서부터의 자리(시험 211이 겹치지 않는지 잰다)
 local Y = { head = 0, tabs = 26, list = 48 }
 Y.act = Y.list + ROW * ROWS + 4
@@ -129,6 +145,7 @@ function FriendWindow.build(body: Frame, ctx, w: number, _h: number)
 		end
 		local scroll = Ui.scroll(p, 0, Y.list, w, ROW * ROWS, #rows * ROW, 3)
 		local pick = nil
+		local stateW = FriendWindow.stateW()
 		for i, r in rows do
 			local y = (i - 1) * ROW
 			if r.key == selected then
@@ -137,10 +154,10 @@ function FriendWindow.build(body: Frame, ctx, w: number, _h: number)
 			end
 			Ui.text(scroll, FriendWindow.line(r.level, r.name), 2, y + 4, FriendWindow.NAME_W, { raw = true, color = if r.on then C.text else C.dim })
 			if r.on then
-				Ui.text(scroll, FriendWindow.placeName(r.place), FriendWindow.NAME_W + 6, y + 4, w - 5 - FriendWindow.NAME_W - 12 - FriendWindow.STATE_W, { color = C.dim })
+				Ui.text(scroll, FriendWindow.placeName(r.place), FriendWindow.NAME_W + 6, y + 4, w - 5 - FriendWindow.NAME_W - 12 - stateW, { color = C.dim })
 			end
 			local text, color = FriendWindow.state(r)
-			Ui.text(scroll, text, w - 5 - FriendWindow.STATE_W, y + 4, FriendWindow.STATE_W, { align = "right", color = color })
+			Ui.text(scroll, text, w - 5 - stateW, y + 4, stateW, { align = "right", color = color })
 			local hit = Ui.group(scroll, 0, y, w - 5, ROW, "Row" .. i)
 			Ui.hit(hit).Activated:Connect(function()
 				selected = if selected == r.key then nil else r.key
@@ -174,7 +191,7 @@ function FriendWindow.build(body: Frame, ctx, w: number, _h: number)
 			return
 		end
 		local scroll = Ui.scroll(p, 0, Y.list, w, ROW * ROWS, #ins * ROW, 3)
-		local bw = FriendWindow.PICK_W
+		local bw = FriendWindow.pickW()
 		for i, e in ins do
 			local y = (i - 1) * ROW
 			Ui.text(scroll, FriendWindow.line(e.level, e.name), 2, y + 4, w - 5 - bw * 2 - 12, { raw = true })
@@ -197,7 +214,7 @@ function FriendWindow.build(body: Frame, ctx, w: number, _h: number)
 			return
 		end
 		local scroll = Ui.scroll(p, 0, Y.list, w, ROW * ROWS, #outs * ROW, 3)
-		local bw = FriendWindow.PICK_W
+		local bw = FriendWindow.pickW()
 		for i, o in outs do
 			local y = (i - 1) * ROW
 			Ui.text(scroll, o.name, 2, y + 4, FriendWindow.NAME_W, { raw = true })

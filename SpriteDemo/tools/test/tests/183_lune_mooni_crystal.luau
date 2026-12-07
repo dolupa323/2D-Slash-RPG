@@ -329,3 +329,17 @@ do
 	local h3 = Hero.unpack(b.hero.id, d2)
 	expect(Quick.find(h3.slots, "mn_crystal") == nil, "스스로 뺀 뒤의 저장에는 다시 놓지 않는다")
 end
+
+-- ⑩ 화면: 달 수정은 맨 위 그림판에 그린다(2026-12-07 S665 사용자 "무니 수정이 제일 먼저보여야해 지금 다른요소에 가려져서 안보이는경우가있어" —
+--  전에는 back = 캐릭터 · 졸개 · 주민 · 다른 이펙트 뒤의 그림판. client/lune/cast.luau가 p.top을 맨 끝에 fxTop(이름표 · 피해 숫자 층보다 위)에 그린다)
+do
+	local Mooni = req("ReplicatedStorage/shared/lune/kits/mooni")
+	local shot = nil
+	local g = { s = { cr = {} }, tone = {}, fx = { hex = function() end }, shot = function(o)
+		shot = o
+		return o
+	end }
+	Mooni.procs.crystalAdd(g, { id = 7, x = 100, y = 200, life = 60 })
+	expect(shot ~= nil and shot.top == true and not shot.back, "달 수정 = 맨 위 그림판(top) — 뒤의 그림판(back)이 아니다")
+	expect(g.s.cr[1] == shot and shot.id == 7, "세운 수정이 그 수정(id)으로 남는다")
+end

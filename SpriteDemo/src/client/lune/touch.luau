@@ -243,7 +243,7 @@ local function openChooser()
 	local list = opts.choices() -- { { what, name } … } — 물약 · 배운(쓸 수 있는) 스킬 · 가진 펫 · 탈것
 	-- 판은 왼쪽 위 · 화면에 들어가는 만큼만 길어지고 넘치는 줄은 밀어서 본다(2026-10-21 점검 — Layout.touchChooser). 왼쪽 아래의 칸 단추(처음에는 상호작용)는 덮지 않는다(그 위에서 끝난다)
 	local K = Layout.TOUCHCHOOSER
-	local nameLines = if require(game:GetService("ReplicatedStorage").shared.lune.lang).code == "en" then 3 else 2 -- 영문의 이름은 세 줄까지(2026-11-24)
+	local nameLines = if require(game:GetService("ReplicatedStorage").shared.lune.lang).code ~= "ko" then 3 else 2 -- 영문의 이름은 세 줄까지(2026-11-24 · 스페인어 · 태국어도 — 2026-12-06)
 	local m = Layout.touchChooserFit(#list, Stage.uiH, Stage.insetTop, UI.touch, Stage.ratio, nameLines) -- 칸 단추(왼쪽 아래의 상호작용 …)를 덮지 않게 그 위에서 끝난다(2026-10-21)
 	local cols, cell, pad0 = K.cols, K.cell, K.pad
 	local w, h = m.w, m.h

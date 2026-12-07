@@ -15,9 +15,9 @@ function F.short(n: number): string
 		end
 		return s .. unit
 	end
-	-- 영문 화면(2026-10-27 — shared/lune/lang.luau): 만 · 억 대신 K · M · B(천 · 백만 · 십억 — 1.2만 → 12K). 서버는 늘 한국어
+	-- 영문 화면(2026-10-27 — shared/lune/lang.luau): 만 · 억 대신 K · M · B(천 · 백만 · 십억 — 1.2만 → 12K). 서버는 늘 한국어 · 스페인어 · 태국어도(2026-12-06 S663)
 	local lang = script.Parent.Parent:FindFirstChild("lang")
-	if lang and require(lang :: any).code == "en" then
+	if lang and require(lang :: any).code ~= "ko" then
 		if n >= 1e9 then
 			return one(n / 1e9, "B")
 		elseif n >= 1e6 then
@@ -148,14 +148,15 @@ function F.keyShort(name: string): string
 	return out
 end
 
--- 이름표에 적는 이름. 도트 글꼴에 있는 글자(한글 · 영문 · 숫자 · 몇 가지 기호)로만 된 이름은 그대로, 다른 글자가 섞였으면 대신할 이름(로블록스 아이디)을 쓴다.
+-- 이름표에 적는 이름. 도트 글꼴에 있는 글자(한글 · 영문 · 숫자 · 몇 가지 기호 · 일본어 가나와 글꼴에 있는 한자)로만 된 이름은 그대로, 다른 글자가 섞였으면 대신할 이름(로블록스 아이디)을 쓴다.
 --  길면 max글자에서 자른다.
 local OK_EXTRA = { ["·"] = true, ["★"] = true, ["♥"] = true }
 function F.safeName(display: any, fallback: string, max: number?): string
 	local name = if typeof(display) == "string" and #display > 0 then display else fallback
+	local NameChars = require(game:GetService("ReplicatedStorage").shared.lune.sim.nameChars) -- 일본어(가나 · 글꼴에 있는 한자)도 글꼴에 있다(2026-12-07 S666)
 	local ok = pcall(function()
 		for _, code in utf8.codes(name) do
-			local fine = (code >= 32 and code <= 126) or (code >= 0xAC00 and code <= 0xD7A3) or (code >= 0x3131 and code <= 0x3163) or OK_EXTRA[utf8.char(code)]
+			local fine = (code >= 32 and code <= 126) or (code >= 0xAC00 and code <= 0xD7A3) or (code >= 0x3131 and code <= 0x3163) or OK_EXTRA[utf8.char(code)] or NameChars.isJa(code)
 			assert(fine)
 		end
 	end)

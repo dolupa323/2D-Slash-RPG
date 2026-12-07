@@ -24,6 +24,10 @@ do
 	pixelText.ShrinkWhen = function(): boolean
 		return Lang.code ~= "ko"
 	end
+	-- (2026-12-06 S663 태국어) 줄과 줄 사이를 2점 더 — 태국어의 위아래 부호가 윗줄 · 아랫줄 글자에 묻히지 않게(한 줄 글의 높이는 그대로)
+	pixelText.LineExtra = function(): number
+		return if Lang.code == "th" then 2 else 0
+	end
 end
 local Format = require(lune.ui.format)
 local Tags = require(lune.ui.tags)
@@ -807,8 +811,11 @@ local function sendSkill(...)
 end
 -- 스킬을 쓰는 소리(2026-12-04 사용자 "스킬효과음같은거 넣고" — Aether로 만든 기술마다의 소리 · 공방 js/lune/design/skillSfx.js의 sk_<기술>):
 --  내 캐릭터가 그 기술을 쓰기 시작할 때 한 번(이어지는 구간 · 남의 기술에는 나지 않는다 — 제가 정한 것). 맞을 때의 소리는 그대로 데미지 소리뿐(10-14)
+--  제 소리가 없는 이동기는 그 직업의 대쉬 소리로(2026-12-07 S665 — 사용자 "엑시온 스킬사운드 나오는지확인하고": 3차 「돌격」(ax_leap)은 sk_ax_leap가 없어 아무 소리도 나지 않았다 →
+--  1차 대쉬와 같은 act_dash_axion. 리븐 rv_chain · 리퍼 rp_drag · 살라맨더 sl_rush도 제 소리가 없지만 말씀이 액시온뿐이라 그대로 둠)
+local MOVE_DASH_SOUND = { ax_leap = "act_dash_axion" }
 local function skillSound(id: string)
-	Music.sfx("sk_" .. id)
+	Music.sfx(MOVE_DASH_SOUND[id] or ("sk_" .. id))
 end
 -- 모으는 구간이 있는 기술인가(액시온 — 2026-12-05 사용자 "엑시온 차징하는 소리가없고 너무 날렵한소리가 나는데 대형도끼를들고 차징하는직업의 묵직한소리가나야해"):
 --  그런 기술의 소리(sk_<기술> — 휘두름 · 부딪침)는 쓰기 시작할 때(도끼를 드는 때)가 아니라 모은 뒤 내려찍는 구간이 시작할 때 난다

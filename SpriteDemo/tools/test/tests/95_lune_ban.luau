@@ -233,7 +233,21 @@ do
 			end
 		end
 		-- 적고 「정지」를 누른다 → 서버까지 → 다시 그린 탭에 그 사람이 적힌다
-		local field = fields[#fields]
+		--  (정지 칸은 이름 BanInput으로 찾는다 — S656 · S657에 같은 탭 아래에 길드장 칸 둘이 생겨 「마지막 칸」은 길드장이 될 캐릭터의 칸이 됐다 · S666에 고침)
+		local function banField()
+			local got = nil
+			for _, f in fields do
+				if f.Name == "BanInput" then
+					got = f
+				end
+			end
+			return got
+		end
+		local field = banField()
+		expect(field ~= nil, "정지할 사람의 닉네임 칸(BanInput)이 있다")
+		if not field then
+			return
+		end
 		field.type("클라")
 		local before = #bans
 		button("정지").click() -- (가짜 task.spawn은 바로 돈다 — 대답까지 이 안에서 끝난다)
@@ -246,7 +260,7 @@ do
 		end
 		expect(whoShown, "정지한 사람의 계정 번호가 탭에 적힌다")
 		expect(doneShown, "「영구 정지됨」이 적힌다")
-		expect(fields[#fields].Text == "클라", "다시 그려도 적은 닉네임이 남는다")
+		expect(banField() ~= nil and banField().Text == "클라", "다시 그려도 적은 닉네임이 남는다")
 		for _, it in texts do
 			if it.width then
 				expect((pixelText.Measure(it.value, "small")) <= it.width, ("정지한 뒤의 글도 칸에 들어간다 「%s」"):format(it.value))

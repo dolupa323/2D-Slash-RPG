@@ -152,7 +152,8 @@ local function addCrystal(g, x: number, y: number, life: number?)
 		c.dead = true
 	end
 	local tone = g.tone
-	local c = g.shot({ x = x, y = y, life = life or 60, back = true, flash = -9, draw = function(ctx, p)
+	-- top = 맨 위 그림판(2026-12-07 S665 사용자 "무니 수정이 제일 먼저보여야해 지금 다른요소에 가려져서 안보이는경우가있어" — 전에는 back = 캐릭터 · 졸개 · 주민 · 이펙트 뒤)
+	local c = g.shot({ x = x, y = y, life = life or 60, top = true, flash = -9, draw = function(ctx, p)
 		local left = p.life - p.t
 		if left < 3 and floor(p.t * 8) % 2 == 1 then
 			return

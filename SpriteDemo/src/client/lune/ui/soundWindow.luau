@@ -8,6 +8,7 @@ local Layout = require(ReplicatedStorage.shared.lune.ui.layout)
 local Ui = require(script.Parent.ui)
 local Music = require(script.Parent.Parent.music)
 local ViewOpts = require(script.Parent.Parent.viewOpts) -- 화면(다른 사람의 스킬 효과 · 피해 숫자 — 2026-10-18)
+local Lang = require(ReplicatedStorage.shared.lune.lang) -- (태국어 화면이면 언어 안내 자리에 태국 글자 글꼴의 출처 — S663)
 
 local C = Ui.COLOR
 local S = Layout.SOUND
@@ -120,7 +121,7 @@ function SoundWindow.build(body: Frame, ctx, w: number, _h: number)
 	local langs = {}
 	for j, def in G.choices do
 		local id = def[1]
-		langs[id] = Ui.button(body, def[2], (j - 1) * (G.btnW + 8), gy + G.headH, G.btnW, function()
+		langs[id] = Ui.button(body, def[2], (j - 1) * (G.btnW + (G.btnGap or 8)), gy + G.headH, G.btnW, function()
 			if ViewOpts.lang ~= id then
 				ViewOpts.lang = id
 				ViewOpts.applyLang()
@@ -129,7 +130,8 @@ function SoundWindow.build(body: Frame, ctx, w: number, _h: number)
 			end
 		end, { h = S.btn })
 	end
-	Ui.text(body, G.note, 0, gy + G.headH + S.row, w, { color = C.dim })
+	-- (2026-12-06 S663) 태국어 화면에서는 이 자리에 태국 글자 글꼴의 출처(G.credit — 「Plain Pixel」은 CC BY 4.0: 출처를 밝혀야 한다 · 창은 폰 틀에 맞춰 줄을 더할 수 없다)
+	local langNote = Ui.text(body, G.note, 0, gy + G.headH + S.row, w, { color = C.dim })
 	-- 폰 단추 배치(2026-10-28 — 공방 paintSound와 같은 모양): 새 배치 / 예전 배치(상호작용 단추가 조이스틱 바로 옆) · 고르면 바로 단추가 옮겨지고 계정에 저장된다
 	local P = S.touch
 	local py = gy + G.headH + S.row + Ui.M.small + P.gap
@@ -172,6 +174,7 @@ function SoundWindow.build(body: Frame, ctx, w: number, _h: number)
 		for id, b in langs do
 			b:setMain(ViewOpts.lang == id)
 		end
+		langNote:set(if Lang.code == "th" and G.credit then G.credit else G.note)
 		for id, b in layouts do
 			b:setMain(ViewOpts.touch == id)
 		end

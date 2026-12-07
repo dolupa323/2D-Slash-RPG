@@ -17,6 +17,7 @@ local Chick = require(lune.sim.chick) -- 병아리 지원(계정의 것 — 2026
 local Macro = require(lune.sim.macro) -- 매크로 확인(놓친 때 · 보상 멈춤 — 계정에 남는다, 2026-10-23)
 local Cash = require(lune.sim.cash) -- 유료 상품(구매 보관함 · 처리한 결제 · 주간 수 · 사서 늘린 칸 — 2026-10-20)
 local NAMES = require(lune.data["names.generated"]) -- 이름의 규칙(공방의 js/lune/design/names.js)
+local NameChars = require(lune.sim.nameChars) -- 이름에 쓸 수 있는 글자(한글 · 영문 · 숫자 · 일본어 — 2026-12-07 S666)
 local SOUND = require(lune.data["ui.generated"]).layout.sound -- 소리 설정의 칸 수(steps) · 처음 크기(start)
 
 local Account = {}
@@ -46,8 +47,8 @@ function Account.cleanSound(v: any)
 	if (v.fx ~= nil and typeof(v.fx) ~= "boolean") or (v.nums ~= nil and typeof(v.nums) ~= "boolean") or (v.myNums ~= nil and typeof(v.myNums) ~= "boolean") then -- myNums = 내가 때린 피해 숫자(2026-10-30)
 		return nil
 	end
-	-- 언어(2026-10-27): "auto" · "ko" · "en"(없으면 — 그 전의 저장 — "auto" · 그 밖의 값은 받지 않는다)
-	if v.lang ~= nil and v.lang ~= "auto" and v.lang ~= "ko" and v.lang ~= "en" then
+	-- 언어(2026-10-27): "auto" · "ko" · "en" · "es" · "th"(2026-12-06 S663) · "ja"(S664)(없으면 — 그 전의 저장 — "auto" · 그 밖의 값은 받지 않는다)
+	if v.lang ~= nil and v.lang ~= "auto" and v.lang ~= "ko" and v.lang ~= "en" and v.lang ~= "es" and v.lang ~= "th" and v.lang ~= "ja" then
 		return nil
 	end
 	-- 폰 단추 배치(2026-10-28): "new" · "old" · "bar"(바로가기 — 2026-11-13)(없으면 — 그 전의 저장 — "new" · 그 밖의 값은 받지 않는다)
@@ -446,7 +447,7 @@ function Account.nameBanned(name: string, staffOk: boolean?): boolean
 end
 
 -- 이름의 꼴을 본다. 돌려주는 것: 되는가, 안 되는 까닭(화면에 그대로 적는 글)
---  차례: 글인가 → 너무 긴 글이 아닌가 → 쓸 수 있는 글자뿐인가(완성된 한글 · 영문 · 숫자) → 숫자만은 아닌가 → 길이 → 지을 수 없는 말
+--  차례: 글인가 → 너무 긴 글이 아닌가 → 쓸 수 있는 글자뿐인가(완성된 한글 · 영문 · 숫자 · 일본어 — sim/nameChars.luau) → 숫자만은 아닌가 → 길이 → 지을 수 없는 말
 function Account.nameOk(name: any, staffOk: boolean?): (boolean, string?)
 	local TEXT = NAMES.text
 	if typeof(name) ~= "string" or name == "" then
@@ -460,13 +461,14 @@ function Account.nameOk(name: any, staffOk: boolean?): (boolean, string?)
 	end
 	local width, letters = 0, 0
 	for _, code in utf8.codes(name) do
-		if code >= 0xAC00 and code <= 0xD7A3 then
+		local kind = NameChars.kind(code) -- (일본어도 — 2026-12-07 S666: 가나 · 「ー」 · 「々」 · 글꼴에 있는 한자는 한글처럼 2칸)
+		if kind == "ko" or kind == "ja" then
 			width += 2
 			letters += 1
-		elseif (code >= 65 and code <= 90) or (code >= 97 and code <= 122) then
+		elseif kind == "en" then
 			width += 1
 			letters += 1
-		elseif code >= 48 and code <= 57 then
+		elseif kind == "digit" then
 			width += 1
 		else
 			return false, TEXT.chars

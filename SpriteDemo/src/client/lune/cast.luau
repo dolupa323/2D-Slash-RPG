@@ -1107,9 +1107,13 @@ end
 function Cast:draw()
 	local view = self.view
 	local back, front = view.fxBack, view.fxFront
+	local top = view.fxTop -- (맨 위 — p.top인 것만: 무니의 달 수정 · 2026-12-07 S665. 없으면 앞의 것 맨 끝에)
 	local cx, cy = view.camX, view.camY
 	back:begin(cx, cy)
 	front:begin(cx, cy)
+	if top then
+		top:begin(cx, cy)
+	end
 	self.spriteN = 0
 	self.picN = 0
 	self.flash.Visible = self.invertT > 0
@@ -1168,7 +1172,7 @@ function Cast:draw()
 		end
 	end
 	for _, p in self.shots do
-		if not p.back and p.draw then
+		if not p.back and not p.top and p.draw then
 			p.draw(front, p)
 		end
 	end
@@ -1204,6 +1208,12 @@ function Cast:draw()
 		end
 		-- (표식은 리븐 묶음의 drawMarks가 그린다 — 머리 위 민트 초승달 · 2026-10-30. 전에는 여기서 작은 + 셋)
 	end
+	-- 맨 위(p.top — 무니의 달 수정): 캐릭터 · 졸개 · 다른 이펙트 · 맵의 앞 소품 · 이름표에도 가려지지 않게 마지막에(2026-12-07 S665)
+	for _, p in self.shots do
+		if p.top and not p.back and p.draw then
+			p.draw(top or front, p)
+		end
+	end
 	for i = self.spriteN + 1, #self.sprites do
 		self.sprites[i].label.Visible = false
 	end
@@ -1212,6 +1222,9 @@ function Cast:draw()
 	end
 	back:present()
 	front:present()
+	if top then
+		top:present()
+	end
 end
 
 return Cast

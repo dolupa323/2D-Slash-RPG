@@ -205,12 +205,17 @@ local function requireMock(target)
 	-- LUNE_LANG_SWEEP=1(2026-10-27 영문): 도트 글씨가 그리는 글을 모두 영문으로 바꿔 보고, 못 바꾼 글을 모은다(finish가 적는다)
 	if LANG_SWEEP and path == "Client/ui/pixelText" then
 		local Lang = requireMock("ReplicatedStorage/shared/lune/lang")
-		Lang.set("en")
+		Lang.set(SWEEP_LANG) -- (2026-12-06 S663: LUNE_LANG_SWEEP=es · th = that language — words it lacks show in English)
+		result.ShrinkWhen = function() -- (like boot: a one-line body text too wide for its box is drawn with the small font when the screen is not Korean)
+			return true
+		end
 		result.SetTranslator(function(text)
-			Lang.set("en") -- (a test may have switched to Korean - the sweep always reads English)
+			Lang.set(SWEEP_LANG) -- (a test may have switched to Korean - the sweep always reads the sweep's language)
 			local out = Lang.t(text)
 			for k in Lang.missing do
-				SWEEP_MISSING[k] = SWEEP_MISSING[k] or SWEEP_TEST
+				if string.sub(k, 1, 7) ~= "@short " then -- (a long text with no short word is not a missing word - pixelText.Shorten)
+					SWEEP_MISSING[k] = SWEEP_MISSING[k] or SWEEP_TEST
+				end
 			end
 			if Lang.hasHangul(out) and not Lang.missing[text] then -- 반만 바뀐 글(2026-11-16): 틀은 맞았는데 채운 값이 한글로 남았다
 				SWEEP_PART = SWEEP_PART or {}
@@ -282,22 +287,32 @@ function MOCK(path, value)
 	-- (2026-11-24) 창 시험의 가짜 Ui(시험마다 제 것 — 43개)가 적는 글 · 단추의 글도 진짜 글씨 모듈로 칸에 맞춰 본다 — 잘리면 CUT 줄로 나온다.
 	--  그 전: 가짜 Ui는 글씨 모듈을 부르지 않아 창 안의 글이 영문에서 칸을 넘는지 훑기가 보지 못했다. 게임의 Ui.text · Ui.button과 같은 셈(폭 · 줄 수 · 글씨 · 단추는 폭 - 6)
 	if (LANG_SWEEP or CUT_SWEEP) and type(value) == "table" and string.find(path, "lune/ui/ui$") then
+		local function sweepText()
+			local P = requireMock("Client/ui/pixelText")
+			if not rawget(P, "__sweepFonts") then -- (the game's fonts - client/lune/ui/kit.luau registers them at boot; a test that never measured text has not)
+				rawset(P, "__sweepFonts", true)
+				local KIT = requireMock("ReplicatedStorage/shared/lune/data/kit.generated")
+				P.Register("small", KIT.font.small, {})
+				P.Register("body", KIT.font.body, {})
+				for key, meta in KIT.font.more or {} do -- (Spanish · Thai letters - 2026-12-06 S663)
+					P.RegisterMore(key, meta, "")
+				end
+			end
+			return P
+		end
 		local function fit(text, width, lines, font, raw)
 			if type(text) ~= "string" or text == "" or type(width) ~= "number" or raw then
 				return
 			end
 			pcall(function()
-				local P = requireMock("Client/ui/pixelText")
-				if not rawget(P, "__sweepFonts") then -- (the game's fonts - client/lune/ui/kit.luau registers them at boot; a test that never measured text has not)
-					rawset(P, "__sweepFonts", true)
-					local KIT = requireMock("ReplicatedStorage/shared/lune/data/kit.generated")
-					P.Register("small", KIT.font.small, {})
-					P.Register("body", KIT.font.body, {})
-				end
+				local P = sweepText()
 				local f = font or "small"
 				-- (the game draws a one-line body text that is too wide with the small font when the screen is not Korean - pixelText.Shrinks · Ui.text AltFont)
 				if LANG_SWEEP and f == "body" and (lines or 1) == 1 and P.Measure(text, "body") > width then
 					f = "small"
+				end
+				if P.Shorten then -- (the game's labels use the dictionary's short word when a text does not fit its box - pixelText.Shorten · 2026-12-06 S663)
+					text = P.Shorten(text, width, f, nil, lines or 1)
 				end
 				P.Fit(text, width, lines or 1, f)
 			end)
@@ -323,6 +338,20 @@ function MOCK(path, value)
 			end
 		end
 		-- 탭 줄: 탭은 글의 폭만큼 자리를 차지한다(Ui.tab — 작은 글씨) → 한 줄에 놓인 탭들의 글 폭의 합을 모은다(finish가 TABROW 줄로 — 창의 폭과 견주는 것은 사람이)
+		-- (2026-12-06 S663) the fake Ui's measure counts bytes - a window that sizes a button or chooses two lines by the width of its words
+		--  (friendWindow.pickW · menuGrid names) would be judged by the Korean width. On a language sweep it measures the shown words like the game's Ui.measure.
+		if LANG_SWEEP and type(value.measure) == "function" then
+			local measure0 = value.measure
+			value.measure = function(text, font, ...)
+				local ok, wd = pcall(function()
+					return (sweepText().Measure(text, font or "small"))
+				end)
+				if ok and type(wd) == "number" then
+					return wd
+				end
+				return measure0(text, font, ...)
+			end
+		end
 		local tab0 = value.tab
 		if type(tab0) == "function" then
 			value.tab = function(parent, text, x, y, ...)

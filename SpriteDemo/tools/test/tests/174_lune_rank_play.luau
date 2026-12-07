@@ -267,7 +267,29 @@ do
 	local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
 	pixelText.Register("small", KIT.font.small, {})
 	pixelText.Register("body", KIT.font.body, {})
+	pixelText.RegisterMore("small", KIT.font.more.small, "") -- (일본어 · 태국어 · 스페인어 글자)
 	local Lang = req("ReplicatedStorage/shared/lune/lang")
+	-- 직업 칸(이름 오른쪽 · x 134)의 폭을 창이 지은 그대로 읽는다(S666 — 82 → 106점)
+	table.clear(texts)
+	pcall(HallWindow.build, frame("Body3"), ctx, w, h, "level")
+	local classBox = nil
+	for _, it in texts do
+		if it.x == 134 then
+			classBox = it
+			break
+		end
+	end
+	expect(classBox ~= nil, "직업 칸(x 134)이 있다")
+	local classRight = if classBox then classBox.x + classBox.width else 216
+	local CLASSES = req("ReplicatedStorage/shared/lune/data/classes.generated")
+	for _, code in { "ko", "en", "es", "th", "ja" } do
+		Lang.set(code)
+		for _, id in CLASSES.order do
+			local name = if code == "ko" then CLASSES.classes[id].name else Lang.t(CLASSES.classes[id].name)
+			local cw = (pixelText.Measure(name, "small"))
+			expect(classBox ~= nil and cw <= classBox.width, ("%s: 직업 「%s」(폭 %d)가 직업 칸(%d)에 든다"):format(code, name, cw, if classBox then classBox.width else -1))
+		end
+	end
 	for _, code in { "ko", "en" } do
 		Lang.set(code)
 		local tr = function(t)
@@ -283,9 +305,9 @@ do
 			expect(tr("12시간 34분") ~= "12시간 34분" and string.find(tr("12시간 34분"), "12", 1, true) ~= nil and string.find(tr("12시간 34분"), "34", 1, true) ~= nil, "영문: 「12시간 34분」 → " .. tr("12시간 34분"))
 			expect(tr("59분") ~= "59분" and string.find(tr("59분"), "59", 1, true) ~= nil, "영문: 「59분」 → " .. tr("59분"))
 		end
-		-- 값(가장 긴 것 「9999시간 59분」)이 직업 글 오른쪽(216) 밖에 든다
+		-- 값(가장 긴 것 「9999시간 59분」)이 직업 글 오른쪽(classRight — 지금 240) 밖에 든다
 		local vw = (pixelText.Measure(tr("9999시간 59분"), "small"))
-		expect(vw <= w - 216, ("%s: 값 「%s」(폭 %d)가 직업 글 오른쪽에"):format(code, tr("9999시간 59분"), vw))
+		expect(vw <= w - classRight, ("%s: 값 「%s」(폭 %d)가 직업 글 오른쪽에(남은 폭 %d)"):format(code, tr("9999시간 59분"), vw, w - classRight))
 	end
 	Lang.set("ko")
 end

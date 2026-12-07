@@ -84,7 +84,8 @@ function SceneView.new(view: Frame, key: string, scene, tagLayer: Frame)
 	self.heroLayer = Stage.group(world, "Heroes", 50)
 	self.fxLayer = Stage.group(world, "Fx", 55)
 	-- 이펙트의 점 그림판(client/lune/canvas.luau): 뒤의 것은 땅과 주민 사이 · 앞의 것은 캐릭터 위 — 시험 탭이 그리는 차례와 같다
-	self.fxBack, self.fxFront = Canvas.attach(world, 25, 56)
+	--  맨 위의 것(fxTop · 75)은 아래 Top(이름표 · 피해 숫자 · 70)보다도 위 — 무니의 달 수정(2026-12-07 S665 사용자 "무니 수정이 제일 먼저보여야해")
+	self.fxBack, self.fxFront, self.fxTop = Canvas.attach(world, 25, 56, 75)
 	self.shakeX, self.shakeY = 0, 0 -- 화면 흔들림(cast.luau가 장마다 넣는다)
 	local front = Stage.group(world, "Front", 60)
 	self.topLayer = Stage.group(world, "Top", 70) -- 이름표 · 피해 숫자처럼 모든 것 위에 뜨는 것

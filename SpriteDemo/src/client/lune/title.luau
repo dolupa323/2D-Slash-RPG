@@ -114,7 +114,7 @@ function Title.run(select, io)
 	ridge.ZIndex = 5
 	local actors = Stage.group(root, "Actors", 6)
 	-- 제목 글씨: 영문 화면이면 영문 그림(2026-10-27 — 「Heir of the Moon」 · 공방 tools/build_lune_title.mjs의 logo_en)
-	local en = require(ReplicatedStorage.shared.lune.lang).code == "en" and T.img.logoEn ~= nil and T.logoEn ~= nil
+	local en = require(ReplicatedStorage.shared.lune.lang).code ~= "ko" and T.img.logoEn ~= nil and T.logoEn ~= nil
 	local LG = if en then T.logoEn else T.logo
 	local logo = Stage.image(root, "Logo", ASSETS[if en then T.img.logoEn else T.img.logo] or "", LG.w, LG.h)
 	logo.Position = UDim2.fromOffset(math.floor((G.VIEW_W - LG.w) / 2), LG.y)

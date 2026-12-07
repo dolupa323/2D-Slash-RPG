@@ -19,7 +19,7 @@ HallWindow.TABS = TABS -- (the automatic check reads the tabs)
 HallWindow.TAB_GAP = 18
 
 function HallWindow.size(): (number, number)
-	return 300, TOP + 16 + Rank.TOP * ROW + 8
+	return 324, TOP + 16 + Rank.TOP * ROW + 8
 end
 
 function HallWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
@@ -48,7 +48,7 @@ function HallWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 		rows[i] = {
 			no = Ui.text(body, tostring(i), 0, y, 26, { align = "right", color = if i <= 3 then C.gold else C.dim }),
 			name = Ui.text(body, "", 34, y, 96, { font = "small" }),
-			class = Ui.text(body, "", 134, y, 82, { color = C.dim }),
+			class = Ui.text(body, "", 134, y, 106, { color = C.dim }), -- 직업 칸 82 → 106점(S666 사용자 "칸을 넓히고"): 82점에는 가장 긴 「Pequeño Reaper」(81) · 「リトルアクシオン」(80)이 겨우 들었다. 창도 300 → 324라 오른쪽 값 칸 84점은 그대로. 다섯 직업 × 다섯 언어가 드는지 = 시험 174
 			value = Ui.text(body, "", 0, y, w, { align = "right", color = C.accent }),
 		}
 	end

@@ -203,22 +203,23 @@ end
 local Canvas = {}
 Canvas.W, Canvas.H = W, H
 
-local back: any, front: any = nil, nil
+local back: any, front: any, top: any = nil, nil, nil
 
--- 맵 틀에 붙인다(장면이 바뀔 때마다 — 그림판은 한 번만 만들어 다시 쓴다). 캐릭터 뒤의 것 · 앞의 것
-function Canvas.attach(world: Instance, zBack: number, zFront: number)
+-- 맵 틀에 붙인다(장면이 바뀔 때마다 — 그림판은 한 번만 만들어 다시 쓴다). 캐릭터 뒤의 것 · 앞의 것 ·
+--  맨 위의 것(2026-12-07 S665 — 무니의 달 수정처럼 무엇에도 가려지면 안 되는 것만: 이름표 · 피해 숫자의 층보다 위. 찍은 것이 없는 장에는 올리지 않는다)
+function Canvas.attach(world: Instance, zBack: number, zFront: number, zTop: number?)
 	if not back then
-		back, front = newCtx("FxBack"), newCtx("FxFront")
+		back, front, top = newCtx("FxBack"), newCtx("FxFront"), newCtx("FxTop")
 	end
-	back.label.ZIndex, front.label.ZIndex = zBack, zFront
-	back.label.Parent, front.label.Parent = world, world
-	return back, front
+	back.label.ZIndex, front.label.ZIndex, top.label.ZIndex = zBack, zFront, zTop or (zFront + 1)
+	back.label.Parent, front.label.Parent, top.label.Parent = world, world, world
+	return back, front, top
 end
 
 -- 장면을 치울 때: 그림판을 떼어 둔다(없애지 않는다)
 function Canvas.detach()
 	if back then
-		back.label.Parent, front.label.Parent = nil, nil
+		back.label.Parent, front.label.Parent, top.label.Parent = nil, nil, nil
 	end
 end
 

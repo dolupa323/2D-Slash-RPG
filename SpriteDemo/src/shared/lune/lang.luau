@@ -51,11 +51,22 @@ end
 local MAGIC = "[%^%$%(%)%%%.%[%]%*%+%-%?]"
 local NUMPAT = "(%-?[%d%.,]+[KMB]?)" -- (숫자 자리: 큰 수는 영문에서 K · M · B가 붙는다 — format.short)
 local NUMSLOT = { n = true, lv = true, pct = true, max = true, a = true, b = true, cap = true, days = true, fee = true, hi = true, lo = true, hp = true, job = true, level = true, m = true, month = true, need = true, p = true, power = true, price = true, ratio = true, s = true, today = true, left = true }
+-- 언어마다 사전(2026-12-06 S663 — 사용자 "인게임 언어전환 태국어,스페인어 만들고"): 영문 사전을 바탕으로 그 언어의 번역을 덮는다 —
+--  번역이 아직 없는 글(새로 더한 글 · 검사를 못 지난 글)은 영문으로 보인다. 공방 lang/loc → tools/lang_export.mjs가 lang_<언어>.generated.luau를 쓴다
+local loadedCode = nil :: string?
 local function load()
-	if D then
+	if D and loadedCode == Lang.code then
 		return
 	end
-	D = require(script.Parent.data["lang_en.generated"])
+	loadedCode = Lang.code
+	local words = table.clone(require(script.Parent.data["lang_en.generated"]).words)
+	local mod = if Lang.code ~= "en" then script.Parent.data:FindFirstChild("lang_" .. Lang.code .. ".generated") else nil
+	if mod then
+		for k, v in require(mod :: any).words do
+			words[k] = v
+		end
+	end
+	D = { words = words }
 	-- 말하는 사람 표시(「@hero 말」 — 대화창 client/lune/ui/talk.luau의 Talk.speaker가 떼고 그린다)를 뗀 열쇠도 둔다(2026-10-27)
 	local extra = {}
 	for ko, en in D.words do
@@ -371,9 +382,13 @@ translate = function(s: string): string
 end
 Lang.t = translate
 
--- 언어를 정한다("ko" · "en"). 바꾸면 외워 둔 것을 비운다
+-- 화면이 그릴 수 있는 언어(2026-12-06 S663): 스페인어 = 글꼴의 덧붙인 글자판(á é ñ ¿ …) · 태국어 = 같은 판의 태국 글자(도트 글꼴 「Plain Pixel」, CC BY 4.0)
+--  · 일본어(S664) = 같은 판의 가나 · 한자(갈무리에 있는 글자 — 사전에 쓰인 것만 판에 넣는다)
+Lang.SUPPORTED = { ko = true, en = true, es = true, th = true, ja = true } :: { [string]: boolean }
+
+-- 언어를 정한다("ko" · "en" · "es" · "th" · "ja"). 못 그리는 언어는 영문. 바꾸면 외워 둔 것을 비운다
 function Lang.set(code: string)
-	if code ~= "ko" then
+	if not Lang.SUPPORTED[code] then
 		code = "en"
 	end
 	if code ~= Lang.code then
@@ -383,12 +398,14 @@ function Lang.set(code: string)
 	end
 end
 
--- 로블록스의 언어 설정(LocaleId · "ko-kr" …)에서: 한국어면 "ko", 아니면 "en". 설정 창에서 고른 것(choice: "auto" · "ko" · "en")이 있으면 그것
+-- 로블록스의 언어 설정(LocaleId · "ko-kr" · "es-mx" · "th-th" …)에서: 앞 두 글자가 그릴 수 있는 언어면 그것, 아니면 "en".
+--  설정 창에서 고른 것(choice: "auto" · "ko" · "en" · "es" · "th" · "ja")이 있으면 그것(2026-12-06 S663 — 스페인어 · 태국어 · S664 일본어)
 function Lang.pick(localeId: any, choice: any): string
-	if choice == "ko" or choice == "en" then
+	if typeof(choice) == "string" and choice ~= "auto" and Lang.SUPPORTED[choice] then
 		return choice
 	end
-	return if typeof(localeId) == "string" and string.sub(string.lower(localeId), 1, 2) == "ko" then "ko" else "en"
+	local two = if typeof(localeId) == "string" then string.sub(string.lower(localeId), 1, 2) else ""
+	return if Lang.SUPPORTED[two] then two else "en"
 end
 
 return Lang

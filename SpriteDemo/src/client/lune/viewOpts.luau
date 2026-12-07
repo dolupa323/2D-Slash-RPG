@@ -11,7 +11,7 @@ function ViewOpts.import(sound: any)
 		ViewOpts.myNums = sound.myNums ~= false
 		ViewOpts.tagTitle = sound.tagTitle ~= false -- (이름표의 칭호 · 길드 — 2026-11-25)
 		ViewOpts.tagGuild = sound.tagGuild ~= false
-		ViewOpts.lang = if sound.lang == "ko" or sound.lang == "en" then sound.lang else "auto"
+		ViewOpts.lang = if sound.lang == "ko" or sound.lang == "en" or sound.lang == "es" or sound.lang == "th" or sound.lang == "ja" then sound.lang else "auto" -- (es · th — 2026-12-06 S663 · ja — S664)
 		ViewOpts.touch = if sound.touch == "old" or sound.touch == "left" then sound.touch else "new" -- left = 왼손 배치(셋째 — 2026-11-14) · 2026-11-13의 bar(바로가기)는 새 배치로(바로가기 줄은 이제 세 배치 모두)
 		ViewOpts.bar = if typeof(sound.bar) == "table" then table.clone(sound.bar) else nil -- 바로가기 줄에 놓은 것(2026-11-13 — touchBar.luau)
 		ViewOpts.notice = if typeof(sound.notice) == "number" then sound.notice else 0 -- 마지막으로 본 공지(2026-11-14 — ui/noticeWindow.luau)

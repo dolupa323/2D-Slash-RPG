@@ -26,12 +26,12 @@ AdminWindow.LANG_W = 60 -- 아래 줄 오른쪽의 언어 단추(2026-10-27)
 
 -- 언어 단추의 글 = 누르면 바뀔 말(지금 한국어면 「English」 · 영문이면 「한국어」 — 「한국어」는 영문으로 바꾸지 않는다: Lang.KEEP)
 function AdminWindow.langLabel(): string
-	return if Lang.code == "en" then "한국어" else "English"
+	return if Lang.code ~= "ko" then "한국어" else "English" -- (스페인어 · 태국어 화면에서도 「한국어」 — 2026-12-06)
 end
 
 -- 한국어 ↔ English(사용자 2026-10-27: "관리탭에서 영문, 한글 바꿀수있게"): 게임 설정 창의 「언어」와 같은 값을 바꾸고 계정에 저장한다
 function AdminWindow.switchLang(ctx)
-	ViewOpts.lang = if Lang.code == "en" then "ko" else "en"
+	ViewOpts.lang = if Lang.code ~= "ko" then "ko" else "en"
 	ViewOpts.applyLang()
 	if ctx.saveSound then
 		ctx.saveSound()

@@ -162,7 +162,9 @@ end
 -- ---- 5) 이름표에 적는 이름 ----
 eq(F.safeName("달토끼", "user1"), "달토끼", "한글 이름은 그대로")
 eq(F.safeName("Moon_Rabbit7", "user1"), "Moon_Rabbit7", "영문 · 숫자 이름은 그대로")
-eq(F.safeName("月うさぎ", "user1"), "user1", "글꼴에 없는 글자가 섞이면 아이디를 쓴다")
+eq(F.safeName("月うさぎ", "user1"), "月うさぎ", "일본어(가나 · 글꼴에 있는 한자)는 그대로(2026-12-07 S666)")
+eq(F.safeName("龘うさぎ", "user1"), "user1", "글꼴에 없는 한자가 섞이면 아이디를 쓴다")
+eq(F.safeName("달토끼😀", "user1"), "user1", "글꼴에 없는 글자(이모지)가 섞이면 아이디를 쓴다")
 eq(F.safeName("", "user1"), "user1", "빈 이름이면 아이디")
 eq(F.safeName(nil, "user1"), "user1", "이름이 없으면 아이디")
 eq(F.safeName("가나다라마바사아자차카타파하", "user1"), "가나다라마바사아자차카타", "길면 열두 자에서 자른다")

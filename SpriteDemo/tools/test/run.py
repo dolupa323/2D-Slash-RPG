@@ -88,6 +88,9 @@ def bundle():
     parts.append('SKILL_DPS = %s' % ('true' if os.environ.get('LUNE_SKILLDPS') else 'false'))
     # LUNE_LANG_SWEEP=1: every dot-font text is translated to English while the tests run; finish() lists what could not be translated (mock.luau)
     parts.append('LANG_SWEEP = %s; SWEEP_MISSING = {}; SWEEP_TEST = ""' % ('true' if os.environ.get('LUNE_LANG_SWEEP') else 'false'))
+    #   LUNE_LANG_SWEEP=es / th / ja (2026-12-06 S663 · ja S664): the dot-font texts are read in Spanish / Thai / Japanese instead (cuts are listed the same way; words that language lacks show in English)
+    sl = os.environ.get('LUNE_LANG_SWEEP', '')
+    parts.append('SWEEP_LANG = "%s"' % (sl if sl in ('es', 'th', 'ja') else 'en'))
     # LUNE_CUT_SWEEP=1 (2026-11-24): record every text the dot-font module cuts (… / a word broken mid-way) without translating - the Korean baseline for the English sweep
     parts.append('CUT_SWEEP = %s; SWEEP_CUT = {}' % ('true' if os.environ.get('LUNE_CUT_SWEEP') else 'false'))
     count = 0

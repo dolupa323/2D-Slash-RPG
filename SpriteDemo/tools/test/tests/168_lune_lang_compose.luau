@@ -171,7 +171,7 @@ pixelText.Register("small", KIT.font.small, {})
 pixelText.Register("body", KIT.font.body, {})
 pixelText.SetTranslator(Lang.t)
 local function cut(text: string, width: number, lines: number, font: string): boolean -- 그 칸(폭 · 줄 수)에 다 못 들어가 「…」로 잘리는가
-	local shown = pixelText.Fit(text, width, lines, font)
+	local shown = pixelText.Fit(pixelText.Shorten(text, width, font, nil, lines), width, lines, font) -- (the game's label uses the dictionary's short word first - pixelText.Shorten · 2026-12-06 S663)
 	return string.find(shown, "…", 1, true) ~= nil and string.find(en(text), "…", 1, true) == nil
 end
 

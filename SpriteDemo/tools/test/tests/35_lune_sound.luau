@@ -288,7 +288,7 @@ do
 			return item
 		end,
 		button = function(parent, text, x, y, w, onClick, opts)
-			local item = { kind = "button", parent = parent, value = text, x = x, y = y, w = w, h = if opts and opts.h then opts.h else L.M.button, font = if opts and opts.font then opts.font else "body", click = onClick, frame = frame("Button"), enabled = true, main = false }
+			local item = { kind = "button", parent = parent, value = text, x = x, y = y, w = w, h = if opts and opts.h then opts.h else L.M.button, font = if opts and opts.font then opts.font elseif opts and opts.h and opts.h < L.M.button then "small" else "body", click = onClick, frame = frame("Button"), enabled = true, main = false }
 			function item.setEnabled(_, on) item.enabled = on end
 			function item.setText(_, v) item.value = v end
 			function item.setMain(_, on) item.main = on end

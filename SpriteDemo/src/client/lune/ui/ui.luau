@@ -28,6 +28,16 @@ for _, key in { "small", "small_o", "body_o" } do
 	end
 	pixelText.Register(key, meta, pages)
 end
+-- 덧붙인 글자판(2026-12-06 S663 — 스페인어 á é ñ ¿ … · S664 일본어 가나 · 한자): 글씨마다 한 장 이상(공방 js/font.js buildMoreAtlas)
+for key, meta in KIT.font.more or {} do
+	local images = {}
+	for i, file in meta.files or { meta.file } do
+		images[i] = ASSETS[file] or ""
+	end
+	pixelText.RegisterMore(key, meta, images)
+end
+-- 태국어의 위아래 부호를 놓는 규칙(S663 — 태국 글자도 덧붙인 글자판에 있다)
+pixelText.SetMarks(KIT.font.thai)
 
 Ui.COLOR = {}
 for name, c in KIT.ui.colors do

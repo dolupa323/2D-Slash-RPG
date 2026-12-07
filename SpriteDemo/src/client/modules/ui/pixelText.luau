@@ -32,8 +32,116 @@ function exports.Register(key: string, meta, pages: { string })
 	pagesOf[key] = pages
 end
 
--- 글자 → 글자판 번호(0부터)와 폭
+-- 덧붙인 글자판(2026-12-06 S663 — 다른 언어의 글자: 스페인어 á é ñ ¿ …): 원래 글자판(이미 올린 그림)은 그대로 두고 글씨마다 한 장 더.
+--  meta = { cellW, cellH, up, pad, cols, perPage?, chars, adv } (lune kit.generated의 font.more[글씨]) · 칸은 원래보다 위아래로 크고(악센트 붙은 대문자), 줄의 자리보다 up만큼 위에서 그린다
+--  images = 그림 id 하나 또는 여러 장(2026-12-06 S664 일본어 — 글자가 많아 판이 여러 장: 글자 k(0부터)는 k // perPage 번째 장)
+local moreOf = {} -- [글꼴 규칙 표] = { map = { [글자 코드] = 차례 }, meta, images }
+function exports.RegisterMore(key: string, meta, images: string | { string })
+	local font = fonts[key]
+	if not font then
+		return
+	end
+	local map = {}
+	for i, ch in meta.chars do
+		map[utf8.codepoint(ch)] = i
+	end
+	moreOf[font] = { map = map, meta = meta, images = if type(images) == "table" then images else { images } }
+end
+
+local ZWSP = 0x200B -- 폭 없는 빈칸(태국어의 낱말 사이 — 줄을 바꿀 수 있는 자리 · 그리지 않는다)
+local ZWSP_CH = utf8.char(ZWSP)
+
+-- 태국어의 위아래 부호(2026-12-06 S663 — 공방 js/font.js shapeThai와 같은 규칙 · 자료 = lune kit.generated의 font.thai):
+--  태국 글자(도트 글꼴 「Plain Pixel」, CC BY 4.0)의 부호는 폭이 0이고 앞 글자 위아래에 얹힌다(덧붙인 글자판의 ox만큼 왼쪽에서 그린다).
+--  ① ำ 는 ํ + า 로 나누고 ํ 를 앞의 성조 부호보다 앞에 둔다 ② 윗부호 뒤의 윗부호는 앞 부호 위로(m2 - m1) ③ 높은 자음(ป ฝ ฟ ฬ) 위의 부호는 shift점 왼쪽으로
+local marks = nil
+function exports.SetMarks(rules)
+	if not rules then
+		marks = nil
+		return
+	end
+	local function set(list)
+		local s = {}
+		for _, c in list do
+			s[c] = true
+		end
+		return s
+	end
+	local function anchors(list)
+		local t = {}
+		for _, a in list do
+			t[a[1]] = { a[2], a[3] }
+		end
+		return t
+	end
+	marks = {
+		above = set(rules.above),
+		below = set(rules.below),
+		tones = set(rules.tones),
+		tall = set(rules.tall),
+		shift = rules.shift,
+		am = rules.am,
+		m1 = anchors(rules.m1),
+		m2 = anchors(rules.m2),
+	}
+end
+
+-- 한 줄의 글자들 + 부호를 옮길 만큼(dx · dy — dy는 위로 +). 태국 글자가 없는 줄은 옮길 것이 없다(nil)
+local THAI_BYTES = "\xE0[\xB8\xB9]"
+local function shapeLine(line: string): ({ number }, { number }?, { number }?)
+	local codes = {}
+	if not marks or not string.find(line, THAI_BYTES) then
+		for _, c in utf8.codes(line) do
+			table.insert(codes, c)
+		end
+		return codes, nil, nil
+	end
+	local am = marks.am
+	for _, c in utf8.codes(line) do
+		if c == am[1] then
+			local j = #codes
+			while j > 0 and marks.tones[codes[j]] do
+				j -= 1
+			end
+			table.insert(codes, j + 1, am[2])
+			table.insert(codes, am[3])
+		else
+			table.insert(codes, c)
+		end
+	end
+	local dxs, dys = table.create(#codes, 0), table.create(#codes, 0)
+	local base, prev = nil, nil
+	for i, c in codes do
+		if marks.above[c] or marks.below[c] then
+			if marks.above[c] then
+				local a, b = if prev then marks.m2[codes[prev]] else nil, marks.m1[c]
+				if a and b then
+					dxs[i] = dxs[prev] + a[1] - b[1]
+					dys[i] = dys[prev] + a[2] - b[2]
+				elseif base and marks.tall[base] then
+					dxs[i] = marks.shift
+				end
+			end
+			prev = i
+		else
+			base = c
+			prev = nil
+		end
+	end
+	return codes, dxs, dys
+end
+
+-- 줄과 줄 사이를 더 띄우는 만큼(boot가 단다 — 태국어 화면은 2: 위아래 부호가 윗줄 · 아랫줄에 묻히지 않게). 한 줄 글의 높이는 그대로
+exports.LineExtra = nil :: (() -> number)?
+local function lineExtra(): number
+	return if exports.LineExtra then exports.LineExtra() else 0
+end
+
+-- 글자 → 글자판 번호(0부터)와 폭. 덧붙인 글자판의 글자는 음수(-차례)
 local function glyphInfo(font, code: number): (number, number)
+	if code == ZWSP then
+		return 0, 0
+	end
 	local base = 95 + #font.extra
 	if code >= 32 and code <= 126 then
 		return code - 32, font.asciiAdv[code - 31]
@@ -45,6 +153,13 @@ local function glyphInfo(font, code: number): (number, number)
 	for i, ch in font.extra do
 		if utf8.codepoint(ch) == code then
 			return 95 + i - 1, font.extraAdv[i]
+		end
+	end
+	local more = moreOf[font]
+	if more then
+		local i = more.map[code]
+		if i then
+			return -i, more.meta.adv[i]
 		end
 	end
 	return 63 - 32, font.asciiAdv[63 - 31] -- "?"
@@ -99,7 +214,13 @@ function exports.Measure(text: string, fontKey: string?, raw: boolean?): (number
 		w = math.max(w, lineWidth(font, line))
 		n += 1
 	end
-	return w, n * font.line
+	return w, n * font.line + (n - 1) * lineExtra()
+end
+
+-- 일본어의 줄머리 금칙 글자(줄 맨 앞에 오지 않는 것 — 공방 tools/lang_export.mjs NO_START와 같은 글자 중 일본 글자 · …)
+local NO_START = {}
+for _, c in utf8.codes("、。，．！？）」』】〕〉》ー・…ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ々ゝゞ〜：；") do
+	NO_START[c] = true
 end
 
 -- 폭에 맞춰 줄바꿈: 띄어쓰기에서 먼저 끊고, 한 낱말이 폭보다 길면 글자에서 끊는다(공방 js/font.js wrap과 같은 규칙).
@@ -110,21 +231,32 @@ function exports.Wrap(text: string, maxWidth: number, fontKey: string?, raw: boo
 	for para in (text .. "\n"):gmatch("(.-)\n") do
 		local line = ""
 		for word in (para .. " "):gmatch("(.-) ") do
-			local try = if line == "" then word else line .. " " .. word
-			if lineWidth(font, try) <= maxWidth then
-				line = try
-			else
-				if line ~= "" then
-					table.insert(out, line)
-				end
-				line = ""
-				for _, code in utf8.codes(word) do
-					local ch = utf8.char(code)
-					if line ~= "" and lineWidth(font, line .. ch) > maxWidth then
+			-- 태국어(2026-12-06 S663): 낱말 사이의 폭 없는 빈칸(U+200B — 공방 lang_export가 넣는다)에서도 줄을 바꾼다(빈칸 없이 잇는다)
+			for pi, piece in string.split(word, ZWSP_CH) do
+				local joint = if pi == 1 then " " else ZWSP_CH
+				local try = if line == "" then piece else line .. joint .. piece
+				if lineWidth(font, try) <= maxWidth then
+					line = try
+				else
+					if line ~= "" then
 						table.insert(out, line)
-						line = ""
 					end
-					line ..= ch
+					line = ""
+					for _, code in utf8.codes(piece) do
+						local ch = utf8.char(code)
+						if line ~= "" and lineWidth(font, line .. ch) > maxWidth then
+							-- 줄머리 금칙(2026-12-06 S664 일본어): 、。」 · 작은 가나 · ー 같은 글자는 줄 맨 앞에 두지 않는다 — 앞 글자 하나를 같이 다음 줄로
+							local last = utf8.offset(line, -1)
+							if NO_START[code] and last and last > 1 then
+								table.insert(out, string.sub(line, 1, last - 1))
+								line = string.sub(line, last)
+							else
+								table.insert(out, line)
+								line = ""
+							end
+						end
+						line ..= ch
+					end
 				end
 			end
 		end
@@ -165,7 +297,7 @@ function exports.Fit(text: string, maxWidth: number, maxLines: number?, fontKey:
 		return fitLine(font, (text:gsub("\n", " ")), maxWidth)
 	end
 	if exports.OnCut then
-		for word in string.gmatch(text, "%S+") do
+		for word in string.gmatch((string.gsub(text, "\xE2\x80\x8B", " ")), "%S+") do -- (태국어는 폭 없는 빈칸 U+200B도 낱말 사이 — Wrap이 거기서 줄을 바꾼다)
 			if lineWidth(font, word) > maxWidth then
 				exports.OnCut("break", text, maxWidth, maxLines, fontKey)
 				break
@@ -210,6 +342,42 @@ function exports.Shrinks(text: string, maxWidth: number?, maxLines: number?, fon
 	return lineWidth(fonts[fontKey or "body"], (clean(text, raw):gsub("\n", " "))) > maxWidth
 end
 
+-- 칸에 들지 않는 한 줄 글은 사전의 짧은 말로(2026-12-06 S663 스페인어 · 태국어 — 「Reclamar」 46점이 단추 안 34점에 · 「Secundaria」 54점이 퀘스트 알리미의 표 26점에 들지 않았다):
+--  사전에 「@short 한국어」가 있으면(공방 lang/parts/en_manual.json · 다른 말은 lang/loc) 그 말 · 없으면 그대로(끝을 「…」로).
+--  한국어 화면은 바뀌지 않는다(바꾼 글이 처음 글과 같으면 찾지 않는다). text = 화면의 말로 바꾸기 전의 글 · fontKey = 실제로 그릴 글씨
+--  여러 줄 칸(maxLines 2 이상)은 줄 수를 넘거나 한 낱말이 폭을 넘을 때(폰 「전체 메뉴」 칸의 두 줄 이름 「Cuenta Regresiva de Invierno」)
+exports.SHORT = "@short "
+local function overflows(font, fontKey: string?, shown: string, maxWidth: number, maxLines: number?): boolean
+	if (maxLines or 1) == 1 then
+		return lineWidth(font, (shown:gsub("\n", " "))) > maxWidth
+	end
+	for word in string.gmatch((string.gsub(shown, "\xE2\x80\x8B", " ")), "%S+") do
+		if lineWidth(font, word) > maxWidth then
+			return true
+		end
+	end
+	if not maxLines then
+		return false
+	end
+	local _, breaks = string.gsub(exports.Wrap(shown, maxWidth, fontKey, true), "\n", "")
+	return breaks + 1 > maxLines
+end
+function exports.Shorten(text: string, maxWidth: number?, fontKey: string?, raw: boolean?, maxLines: number?): string
+	if raw or not translator or not maxWidth or type(text) ~= "string" then
+		return text
+	end
+	local font = fonts[fontKey or "body"]
+	local shown = translator(text)
+	if not font or shown == text or not overflows(font, fontKey, shown, maxWidth, maxLines or 1) then
+		return text
+	end
+	local short = translator(exports.SHORT .. text)
+	if string.find(short, exports.SHORT, 1, true) or string.find(short, "[\xEA-\xED][\x80-\xBF][\x80-\xBF]") then -- (사전에 없다 · 한글이 남았다)
+		return text
+	end
+	return short
+end
+
 local Label = {}
 Label.__index = Label
 local live = setmetatable({}, { __mode = "k" }) -- 그려 둔 글들(언어를 바꾸면 모두 다시 그린다 — RefreshAll)
@@ -244,14 +412,19 @@ function Label:_render()
 	end
 	local font = fonts[fontKey]
 	local pages = pagesOf[fontKey] or (townIds.FONT and townIds.FONT[fontKey]) or {}
-	local shown = clean(self._text, self._raw) -- (clean = 언어 · 깨진 글자 — 칸 제한이 없는 글도 지난다 · Raw면 언어는 그대로)
+	local source = self._text
+	if self._maxWidth and self._maxLines then
+		source = exports.Shorten(source, self._maxWidth, fontKey, self._raw, self._maxLines) -- (칸에 안 드는 글은 사전의 짧은 말 — 2026-12-06 S663)
+	end
+	local shown = clean(source, self._raw) -- (clean = 언어 · 깨진 글자 — 칸 제한이 없는 글도 지난다 · Raw면 언어는 그대로)
 	if self._maxWidth then -- 칸 제한(MaxWidth · MaxLines)이 있으면 그 안에 들어가게 고친 글
 		shown = exports.Fit(shown, self._maxWidth, self._maxLines, fontKey, self._raw)
 	end
 	local width, height = exports.Measure(shown, fontKey, self._raw)
-	local lineH = self._line or font.line -- 줄 간격(Line을 주면 그 값 — 말풍선처럼 줄 사이를 넓게 쓸 때)
+	local lineH = self._line or (font.line + lineExtra()) -- 줄 간격(Line을 주면 그 값 — 말풍선처럼 줄 사이를 넓게 쓸 때 · 태국어는 줄 사이 + LineExtra)
 	if self._line then
-		height = height / font.line * lineH
+		local _, breaks = string.gsub(shown, "\n", "")
+		height = (breaks + 1) * lineH
 	end
 	self.Width, self.Height = width, height
 	self.Frame.Size = UDim2.fromOffset(width, height)
@@ -267,9 +440,35 @@ function Label:_render()
 	for line in (shown .. "\n"):gmatch("(.-)\n") do
 		local lw = lineWidth(font, line)
 		local x = if self._align == "center" then math.floor((width - lw) / 2) elseif self._align == "right" then width - lw else 0
-		for _, code in utf8.codes(line) do
+		local codes, dxs, dys = shapeLine(line) -- (태국어 부호의 자리 — S663)
+		for ci, code in codes do
 			local index, adv = glyphInfo(font, code)
-			if code ~= 32 then
+			if index < 0 then -- 덧붙인 글자판의 글자(2026-12-06 S663)
+				local more = moreOf[font]
+				local m = more.meta
+				local k = -index - 1
+				local per = m.perPage or #m.chars
+				local page, j = k // per, k % per -- (판이 여러 장 — S664)
+				local gx = x + (if m.ox then m.ox[k + 1] or 0 else 0) + (if dxs then dxs[ci] else 0)
+				local gy = y - (if dys then dys[ci] else 0)
+				for _, layer in layers do
+					local img = Instance.new("ImageLabel")
+					img.Name = "g"
+					img.BackgroundTransparency = 1
+					img.BorderSizePixel = 0
+					img.Image = more.images[page + 1] or ""
+					img.ImageRectOffset = Vector2.new((j % m.cols) * m.cellW, (j // m.cols) * m.cellH)
+					img.ImageRectSize = Vector2.new(m.cellW, m.cellH)
+					img.Size = UDim2.fromOffset(m.cellW, m.cellH)
+					img.Position = UDim2.fromOffset(gx + layer.dx - m.pad, gy + layer.dy - m.up - m.pad)
+					img.ResampleMode = Enum.ResamplerMode.Pixelated
+					img.ImageColor3 = layer.color
+					img.ImageTransparency = if layer.z == 0 and self._shadowHidden then 1 else 0
+					img.ZIndex = self._zIndex + layer.z
+					img.Parent = self.Frame
+					table.insert(self._glyphs, img)
+				end
+			elseif code ~= 32 and code ~= ZWSP then
 				local page = index // font.perPage
 				local k = index % font.perPage
 				for _, layer in layers do

@@ -152,7 +152,7 @@ function ItemDetail.show(owner: string, spec)
 	local nameX = if spec.noCell then K.pad else K.pad + S + 8
 	-- English (2026-11-24): names and notes run one line longer than Korean ("Shabby Lv.100 Moonlight Gloves (Broken)" = 3 lines) - one more line is allowed;
 	--  the panel height follows the lines actually used (linesOf), so Korean panels do not change.
-	local moreLines = if require(ReplicatedStorage.shared.lune.lang).code == "en" then 1 else 0
+	local moreLines = if require(ReplicatedStorage.shared.lune.lang).code ~= "ko" then 1 else 0 -- (스페인어 · 태국어도 — 2026-12-06)
 	local name = Ui.text(panel, info.name, nameX, top, Layout.detailNameW(Stage.ratio), { font = "body", lines = K.nameLines + moreLines, line = K.nameLine, color = info.color or C[info.tone] or C.text }) -- (info.color = 제 색 — 칭호: 2026-12-05)
 	local nameLines = linesOf(name, K.nameLine)
 	Ui.text(panel, info.sub, nameX, top + nameLines * K.nameLine + K.subGap, inner - (if spec.noCell then 0 else S + 8), { color = C.dim })
