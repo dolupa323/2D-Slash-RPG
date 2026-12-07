@@ -42,7 +42,10 @@ local function follow(key: string, x: number, y: number, tx: number, ty: number)
 					input.mx = if edge.x < body.x then -1 else 1
 				else
 					-- 뛸 자리다: 그 길의 움직임을 한다(선 자리 그대로에서 — 뛸 자리에서 몇 점 어긋나 있다)
-					expect(dir == "up" or dir == "down" or dir == (if edge.dir < 0 then "left" else "right"), "뛸 자리에서는 위 · 아래 · 건너뛸 쪽")
+					-- (옆이면 그 길이 가는 쪽 — 제자리 뜀이면 오를 발판의 가운데 쪽: 그쪽으로 걸어가 벽 · 끝에서 뛰어도 닿을 때 — naviMesh.luau Mesh.actAt)
+					local to = Mesh.of(key).surfaces[edge.to]
+					local travel = if edge.dir ~= 0 then edge.dir elseif to.x0 + to.x1 < 2 * edge.x then -1 else 1
+					expect(dir == "up" or dir == "down" or dir == (if travel < 0 then "left" else "right"), "뛸 자리에서는 위 · 아래 · 건너갈 쪽")
 					local lx, ly = Mesh.try(scene, body.x, body.y, { kind = edge.kind, jump = edge.kind == "jump", down = edge.kind == "drop", double = edge.double, dir = edge.dir, hold = edge.hold })
 					if not lx then
 						return nil, ("뛸 자리(%d, %d)에서 그 움직임이 안 된다(%s · 방향 %d · 누르는 시간 %.2f)"):format(body.x, body.y, edge.kind, edge.dir, edge.hold)
@@ -348,11 +351,7 @@ do
 		elseif edge == "same" then
 			return if tx < x then "left" else "right"
 		end
-		local dir = Mesh.dirOf(key, x, y, edge)
-		if edge.kind ~= "walk" and not Mesh.at(edge, x) and math.abs(edge.x - x) <= Navi.TAKE_NEAR then
-			dir = Mesh.actDir(key, y, edge)
-		end
-		return dir
+		return Mesh.arrowDir(key, x, y, edge, Navi.TAKE_NEAR) -- 화면의 화살표와 같은 셈(navi.luau Navi.arrow)
 	end
 	local seen, ups, hills = 0, 0, 0
 	for _, key in { "r3a2", "r9a1", "r9a3", "r4a2", "r4d1", "r3b3" } do
@@ -398,4 +397,178 @@ do
 	expect(hills >= 10, "얕은 계단 · 언덕을 잰 곳 " .. hills)
 	eq(ups, 0, ("얕은 언덕을 오르는 동안 「위」 화살표가 없다(잰 자리 %d)"):format(seen))
 	print(("[MESH] 얕은 언덕 %d곳 · 잰 자리 %d · 위 %d"):format(hills, seen, ups))
+end
+
+-- ---- 화살표만 보고 가는 사람(2026-12-07 사용자 "길찾기 화살표 정확하게 고치고") ----
+--  화면의 화살표(Mesh.arrowDir)만 보고 움직인다: 옆 = 그쪽으로 걷는다(벽에 막히면 그쪽으로 뛴다 · 안 되면 2단 · 발판 끝 · 가시 앞에서 길이 그쪽으로 건너뛰는 것이면 그쪽으로 뛴다 · 아니면 떨어진다)
+--  위 = 그 자리에서 뛴다(그 길의 뜀 · 제자리 뜀 · 제자리 2단 가운데 하나라도 그 발판에 닿아야 한다) · 아래 = 그 자리에서 하단 점프(아래 어디에 내려서든 다시 본다).
+--  발판마다 양 끝 · 가운데에서 맵의 모든 문 · 주민 · 몬스터 자리로 — 닿아야 하고, 한 발판 위에서 화살표가 좌우로 세 번 넘게 바뀌지 않는다.
+--  전에 틀리던 맵들: r2b3(「위」인데 제자리로 뛰면 안 닿음 · 바로 위 발판인데 「오른쪽」) · hunt(밑이 빈 턱을 계단으로 보고 「왼쪽」 → 떨어짐) ·
+--  r2c1 · r3b3(폭 한 칸 구덩이 — 길이 없음) · r1b2 · r3a4 · r2b4(「위」 확인을 1점 단위로 기억)
+do
+	local function moveOf(edge)
+		return { kind = edge.kind, jump = edge.kind == "jump", down = edge.kind == "drop", double = edge.double, dir = edge.dir, hold = edge.hold }
+	end
+	local function human(key, x, y, tx, ty)
+		local scene = SCENES.scenes[key]
+		local mesh = Mesh.of(key)
+		local body = { x = x, y = y, vx = 0, vy = 0, ground = true, air = 0 }
+		local input = { mx = 0, jump = false, down = false }
+		local hops, flips, lastH, onSurf = 0, 0, nil, nil
+		local function land(lx, ly)
+			body.x, body.y, body.vx, body.vy, body.ground, body.air = lx, ly, 0, 0, true, 0
+			hops += 1
+		end
+		local function edgeJump(edge, h, bx, by)
+			if edge and edge.kind == "jump" then
+				for _, mv in Mesh.takeoffs(edge, h) do
+					local lx, ly = Mesh.try(scene, bx, by, mv)
+					if lx and Mesh.standing(key, lx, ly) == mesh.surfaces[edge.to] then
+						land(lx, ly)
+						return true
+					end
+				end
+			end
+			return false
+		end
+		for _ = 1, 60 * 60 do
+			if hops > 30 then
+				return "건너가기만 서른 번"
+			end
+			local now = Mesh.standing(key, body.x, body.y)
+			if now == nil then
+				return ("발판이 아닌 데 섰다(%d, %d)"):format(body.x, body.y)
+			elseif now ~= onSurf then
+				onSurf, flips, lastH = now, 0, nil
+			end
+			local edge = Mesh.route(key, body.x, body.y, tx, ty)
+			local dir
+			if edge == nil then
+				return ("길이 없다(%d, %d)"):format(body.x, body.y)
+			elseif edge == "same" then
+				if math.abs(tx - body.x) <= Navi.NEAR_X then
+					return nil
+				end
+				dir, edge = if tx < body.x then "left" else "right", nil
+			else
+				dir = Mesh.arrowDir(key, body.x, body.y, edge, Navi.TAKE_NEAR)
+			end
+			if dir == "up" or dir == "down" then
+				local cands = { moveOf(edge) }
+				if dir == "up" then
+					table.insert(cands, { kind = "jump", jump = true, double = false, dir = 0, hold = 0 })
+					table.insert(cands, { kind = "jump", jump = true, double = true, dir = 0, hold = 0 })
+				end
+				local ok = false
+				for _, mv in cands do
+					local lx, ly = Mesh.try(scene, body.x, body.y, mv)
+					if lx and Mesh.standing(key, lx, ly) == mesh.surfaces[edge.to] then
+						land(lx, ly)
+						ok = true
+						break
+					end
+				end
+				if not ok and dir == "down" then
+					local lx, ly = Mesh.try(scene, body.x, body.y, { kind = "drop", down = true, dir = 0, hold = 0 })
+					local s2 = lx and Mesh.standing(key, lx, ly)
+					if s2 and s2 ~= now then
+						land(lx, ly)
+						ok = true
+					end
+				end
+				if not ok then
+					return ("「%s」인데 여기서 뛰어도 닿지 않는다(%d, %d)"):format(if dir == "up" then "위" else "아래", body.x, body.y)
+				end
+				continue
+			end
+			local h = if dir == "left" then -1 else 1
+			if lastH and h ~= lastH then
+				flips += 1
+				if flips > 2 then
+					return ("한 발판에서 좌우로 오간다(%d, %d)"):format(body.x, body.y)
+				end
+			end
+			lastH = h
+			input.mx, input.jump, input.down = h, false, false
+			local bx, by = body.x, body.y
+			if P.step(scene, body, input, 1 / 60) == "respawn" then
+				return "맵 아래로 떨어졌다"
+			end
+			if body.ground and body.x == bx then
+				local done = false
+				-- 그 길의 발판 → 더 높은 발판 → 어디든 다른 발판의 차례로(벽 앞에서 사람은 이리저리 뛰어 본다)
+				local cands = Mesh.takeoffs(edge or { kind = "none" }, h)
+				local goal = if edge and edge ~= "same" then mesh.surfaces[edge.to] else nil
+				for pass = 1, 3 do
+					for _, mv in cands do
+						local lx, ly = Mesh.try(scene, bx, by, mv)
+						local s = lx and Mesh.standing(key, lx, ly)
+						if s and s ~= now and (pass == 3 or (pass == 1 and s == goal) or (pass == 2 and s.y < now.y)) then
+							land(lx, ly)
+							done = true
+							break
+						end
+					end
+					if done then
+						break
+					end
+				end
+				if not done then
+					return ("막혀서 못 간다(%d, %d)"):format(bx, by)
+				end
+			elseif body.ground and Mesh.standing(key, body.x, body.y) == nil then
+				body.x, body.y = bx, by
+				if not edgeJump(edge, h, bx, by) then
+					return ("가시로 걸어 들어간다(%d, %d)"):format(bx, by)
+				end
+			elseif not body.ground and not edgeJump(edge, h, bx, by) then
+				for _ = 1, 60 * 3 do
+					if P.step(scene, body, input, 1 / 60) == "respawn" then
+						return "맵 아래로 떨어졌다"
+					end
+					if body.ground then
+						break
+					end
+				end
+				hops += 1
+			end
+		end
+		return "시간이 다 됐다"
+	end
+	local HALF = G.BOX_W / 2
+	local routes, bad = 0, 0
+	for _, key in { "r2b3", "hunt", "r2c1", "r3b3", "r1b2", "r3a4", "r2b4" } do
+		local sc = SCENES.scenes[key]
+		expect(sc ~= nil and Mesh.work(key), "맵을 다 쟀다 " .. key)
+		local goals = {}
+		for _, p in sc.portals or {} do
+			table.insert(goals, { "문 " .. p.to, p.x, p.y })
+		end
+		for _, n in sc.npcs or {} do
+			table.insert(goals, { "주민 " .. n.id, n.x, n.y })
+		end
+		for _, m in sc.mobs or {} do
+			table.insert(goals, { "몬스터 " .. m.kind, m.x, m.y })
+		end
+		for _, s in Mesh.of(key).surfaces do
+			local xs = if s.x1 - s.x0 <= 3 * T then { (s.x0 + s.x1) / 2 } else { s.x0 + HALF + 1, (s.x0 + s.x1) / 2, s.x1 - HALF - 1 }
+			for _, sx in xs do
+				if not P.solidBox(sc, sx, s.y) then
+					for _, g in goals do
+						local gs = Mesh.below(key, g[2], g[3])
+						if gs and gs ~= s then
+							routes += 1
+							local why = human(key, sx, s.y, g[2], g[3])
+							if why then
+								bad += 1
+								expect(false, ("화살표만 보고 가면 닿는다 %s (%d, %d) → %s — %s"):format(key, sx, s.y, g[1], why))
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+	expect(routes >= 1000, "따라가 본 길 " .. routes)
+	print(("[MESH] 화살표만 보고 가는 사람: 맵 7곳 · 길 %d · 못 간 길 %d"):format(routes, bad))
 end

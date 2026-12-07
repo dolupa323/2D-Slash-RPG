@@ -21,13 +21,12 @@ Mesh.DT = 1 / 60 -- 뛰어 볼 때의 한 걸음(게임과 같은 잘기)
 Mesh.SPACING = 8 -- 발판 위에서 뛰어 보는 자리의 간격(도트)
 Mesh.HOLDS = { 0.1, 0.2, 0.32, 0.46, 9 } -- 옆으로 뛸 때 방향을 누르고 있는 시간(초 — 9 = 내려설 때까지)
 Mesh.MAX_AIR = 3 -- 이보다 오래 떠 있으면 버린다(초)
-Mesh.TAKE = 8 -- 뛸 자리에서 이만큼 안이면 「다 왔다 — 뛴다」(그쪽 옆 자리에서도 같은 뜀이 될 때 — 재는 간격과 같다: 되는 두 자리 사이는 어디서든 뛴다. 좁게 잡으면 걸어가는 동안 화살표가 옆 · 위 · 옆 · 위로 번갈아 바뀐다)
-Mesh.TAKE_EDGE = 0.75 -- 그쪽 옆 자리에서는 안 되는 뜀이면(뛸 수 있는 구간의 끝) 그쪽으로는 이만큼만 — 구간 밖에 서서 뛰라고 하지 않는다
-Mesh.NUDGE = 2 -- 구간의 끝에서 이만큼 옆에서도 되는지 다시 뛰어 본다(되면 그쪽으로 이만큼)
+Mesh.TAKE = 8 -- 뛸 자리에서 이만큼 안이면 「다 왔다 — 뛴다」(그 길의 움직임 그대로 거기서도 닿을 때 — 재는 간격과 같다: 되는 두 자리 사이는 어디서든 뛴다. 좁게 잡으면 걸어가는 동안 화살표가 옆 · 위 · 옆 · 위로 번갈아 바뀐다)
+Mesh.TAKE_EDGE = 0.75 -- 뛸 수 있는 구간을 잴 때 처음 뛰어 보는 어긋남(점) — 여기서도 안 되면 그쪽은 0(뛸 자리 그 점부터) · 구간 밖에 서서 뛰라고 하지 않는다(2026-12-07 재어서 정함)
+Mesh.NUDGE = 2 -- 뛸 수 있는 구간을 잴 때 이만큼씩 옆으로 옮겨 가며 그 길의 움직임 그대로 다시 뛰어 본다(TAKE까지 — 2026-12-07)
 Mesh.NARROW = 3 -- 뛸 수 있는 구간이 이보다 좁은 뜀은 안내하지 않는다(걷는 한 걸음이 1.5점이다 — 그 자리에 설 수가 없다)
 Mesh.NEAR_FIRST = 0.05 -- 값이 같은 길이 여럿이면(아래층 어디로든 하단 점프를 해도 걸리는 시간이 같다) 지금 선 자리에서 가까운 뜀을 고른다: 첫 걸음까지 걷는 시간에 이만큼 덤
 Mesh.COST = { hop = 0.25, double = 0.2, side = 0.1, solo = 0.8 } -- 길을 고를 때의 덤(초): 건너갈 때마다 · 2단 점프 · 옆으로 뛰기 · 딱 한 자리에서만 되는 뜀(조금만 어긋나도 못 간다) — 같은 값이면 쉬운 길을 고른다
-Mesh.UP_MIN = 10 -- 내려설 발판이 이만큼은 높아야 「위」 화살표다(같은 높이의 틈을 건너뛸 때는 옆 화살표)
 
 -- ---------- ① 발판 ----------
 -- 그 칸 위에 설 수 있는가: 막힌 칸이거나 얇은 발판이고, 그 위에 몸이 들어간다
@@ -203,10 +202,16 @@ function Mesh.of(sceneKey: string)
 	mesh.surfaces, mesh.at = surfacesOf(scene)
 	for _, s in mesh.surfaces do
 		s.byKey = {}
-		local x = s.x0 + Mesh.SPACING / 2
+		local x, free = s.x0 + Mesh.SPACING / 2, false
 		while x < s.x1 do
 			table.insert(mesh.todo, { s, x })
+			free = free or not P.solidBox(scene, x, s.y)
 			x += Mesh.SPACING
+		end
+		-- 폭 한 칸의 구덩이: 여덟 점 간격의 자리가 모두 벽에 걸리면(몸이 설 수 있는 가운데를 비켜 간다) 가운데에서도 뛰어 본다
+		--  (2026-12-07 r2c1 (184, 176) · r3b3 (472, 176): 뛰어 볼 자리가 하나도 없어 거기서는 길이 없었다)
+		if not free and not P.solidBox(scene, (s.x0 + s.x1) / 2, s.y) then
+			table.insert(mesh.todo, { s, (s.x0 + s.x1) / 2 })
 		end
 		-- 끝에서 걸어 떨어진다(왼쪽 · 오른쪽)
 		table.insert(mesh.todo, { s, s.x0 + Mesh.SPACING / 2, -1 })
@@ -230,25 +235,15 @@ function Mesh.work(sceneKey: string, budget: number?): boolean
 		local job = table.remove(mesh.todo)
 		if job == nil then
 			if mesh.phase == "sample" then
-				-- 뛸 자리는 구간이다: lo · hi = 뛸 자리에서 왼쪽 · 오른쪽으로 얼마나 어긋나도 되는가.
-				--  옆 자리(여덟 점 옆)에서도 같은 발판으로 가는 뜀이 되면 그쪽은 넉넉히(TAKE). 안 되면 그쪽은 두 점 옆(NUDGE)에서 다시 뛰어 보고 정한다(다음 단계)
+				-- 뛸 자리는 구간이다: lo · hi = 뛸 자리에서 왼쪽 · 오른쪽으로 얼마나 어긋나도 「이 길의 그 움직임 그대로」 같은 발판에 닿는가(다음 단계에서 잰다 — 두 점씩 TAKE까지).
+				--  2026-12-07 사용자 "길찾기 화살표 정확하게 고치고": 전에는 옆 자리(여덟 점 옆)에 같은 발판으로 가는 「어떤」 뜀이 있으면 그쪽을 통째로 넉넉히(TAKE) 쳤다 —
+				--   옆 자리의 뜀은 다른 움직임(옆으로 뛰기 · 2단)일 때가 많아, 화살표가 「위」인 자리에서 제자리로 뛰면 닿지 않았다(r2b3 (424, 160): 제자리 뜀은 420까지만 된다).
 				mesh.phase = "refine"
-				local step = Mesh.SPACING * 4
 				for _, s in mesh.surfaces do
-					for key, e in s.byKey do
+					for _, e in s.byKey do
 						if e.kind ~= "walk" then
-							local l, r = s.byKey[key - step] ~= nil, s.byKey[key + step] ~= nil
-							e.lo, e.hi = if l then Mesh.TAKE else Mesh.TAKE_EDGE, if r then Mesh.TAKE else Mesh.TAKE_EDGE
-							if not l then
-								table.insert(mesh.todo, { s, e.x, nil, e, -1 })
-							end
-							if not r then
-								table.insert(mesh.todo, { s, e.x, nil, e, 1 })
-							end
-							if not l and not r then
-								e.solo = true -- 딱 한 자리에서만 되는 뜀: 값을 올린다(넉넉한 자리에서 뛰는 길을 먼저 고른다)
-								e.cost += Mesh.COST.solo
-							end
+							e.lo, e.hi = 0, 0
+							table.insert(mesh.todo, { s, e.x, nil, e })
 						end
 					end
 					s.byKey = nil
@@ -267,20 +262,34 @@ function Mesh.work(sceneKey: string, budget: number?): boolean
 			end
 			continue
 		end
-		local s, x, walk, edge, side = job[1], job[2], job[3], job[4], job[5]
+		local s, x, walk, edge = job[1], job[2], job[3], job[4]
 		if edge then
-			-- 구간의 끝을 잰다: 두 점 옆에서 같은 움직임을 해도 같은 발판에 내려서는가
-			local nx = x + side * Mesh.NUDGE
-			if standingOn(mesh, nx, s.y) == s and not P.solidBox(mesh.scene, nx, s.y) then
-				local lx, ly = try(mesh.scene, nx, s.y, { kind = edge.kind, jump = edge.kind == "jump", down = edge.kind == "drop", double = edge.double, dir = edge.dir, hold = edge.hold })
-				local to = if lx then standingOn(mesh, lx, ly) else nil
-				if to and to.id == edge.to then
-					if side < 0 then
-						edge.lo = Mesh.NUDGE
-					else
-						edge.hi = Mesh.NUDGE
+			-- 구간을 잰다: TAKE_EDGE(0.75점) · 두 점(NUDGE)씩 옆으로 옮겨 가며 「이 길의 움직임 그대로」 뛰어 보고, 같은 발판에 닿는 데까지(TAKE까지 — 끊기면 거기서 멈춘다)
+			--  (0.75점도 뛰어 보고 정한다 — 2026-12-07 r2a2: 156에서만 되는 제자리 뜀을 155.25부터 된다고 쳐서 155.5에서 「위」를 띄웠다)
+			local move = { kind = edge.kind, jump = edge.kind == "jump", down = edge.kind == "drop", double = edge.double, dir = edge.dir, hold = edge.hold }
+			for _, side in { -1, 1 } do
+				local d = Mesh.TAKE_EDGE
+				while d <= Mesh.TAKE do
+					local nx = x + side * d
+					if standingOn(mesh, nx, s.y) ~= s or P.solidBox(mesh.scene, nx, s.y) then
+						break
 					end
+					local lx, ly = try(mesh.scene, nx, s.y, move)
+					local to = if lx then standingOn(mesh, lx, ly) else nil
+					if not to or to.id ~= edge.to then
+						break
+					end
+					if side < 0 then
+						edge.lo = d
+					else
+						edge.hi = d
+					end
+					d = if d < Mesh.NUDGE then Mesh.NUDGE else d + Mesh.NUDGE
 				end
+			end
+			if edge.lo < Mesh.NUDGE and edge.hi < Mesh.NUDGE then -- (어긋나도 되는 폭이 양쪽 다 두 점이 안 된다)
+				edge.solo = true -- 딱 한 자리에서만 되는 뜀: 값을 올린다(넉넉한 자리에서 뛰는 길을 먼저 고른다)
+				edge.cost += Mesh.COST.solo
 			end
 		elseif walk then
 			local move = { kind = "walk", dir = walk, hold = 9 }
@@ -288,7 +297,8 @@ function Mesh.work(sceneKey: string, budget: number?): boolean
 		else
 			sample(mesh, s, x)
 		end
-		n -= 1
+		-- 구간 재기는 한 자리 재기의 반으로 센다(뛰어 보는 수: 한 자리 22번 넘게 · 구간 많아야 10번 — 2026-12-07 구간을 그 길의 움직임으로 재게 되며 일이 늘었다)
+		n -= if edge then 0.5 else 1
 	end
 	return mesh.ready
 end
@@ -359,8 +369,12 @@ function Mesh.route(sceneKey: string, x: number, y: number, tx: number, ty: numb
 		else
 			local head = first[key] == nil -- 첫 걸음을 고르는 중인가
 			for _, e in mesh.surfaces[sid].edges do
-				local walk = math.abs(e.x - px) / G.RUN
-				push(e.to, e.lx, low + walk * (if head then 1 + Mesh.NEAR_FIRST else 1) + e.cost, first[key] or e)
+				-- 걷는 거리 = 뛸 수 있는 구간의 가장 가까운 자리까지(구간 안이면 0 — 내려서는 자리도 그만큼 옮겨 셈한다).
+				--  구간 가운데까지로 셈하면 구간 안에서 한 걸음마다 값이 바뀌어, 값이 거의 같은 두 길(왼쪽 턱으로 올라 넘기 · 오른쪽으로 가서 달려 뛰어넘기)이
+				--  번갈아 뽑혀 좌우로 오갔다(2026-12-07 r2a1 (334 ~ 336, 176))
+				local take = math.clamp(px, e.x - (e.lo or 0), e.x + (e.hi or 0))
+				local walk = math.abs(take - px) / G.RUN
+				push(e.to, e.lx + (take - e.x), low + walk * (if head then 1 + Mesh.NEAR_FIRST else 1) + e.cost, first[key] or e)
 			end
 		end
 	end
@@ -376,63 +390,173 @@ function Mesh.at(edge, x: number): boolean
 	return edge.kind ~= "walk" and x >= edge.x - (edge.lo or Mesh.TAKE_EDGE) and x <= edge.x + (edge.hi or Mesh.TAKE_EDGE)
 end
 
--- 화살표의 방향: 그 길의 첫 걸음을 (x)에 선 내가 어떻게 가는가 — "left" | "right"(뛸 자리로 간다 · 끝에서 내려선다 · 틈을 건너뛴다) | "up"(뛴다) | "down"(하단 점프)
+-- 옆 화살표를 보고 걸어가다 벽에 막히거나 발판 끝 · 가시 앞에 오면 해 보는 뜀(사람이 하는 그대로 — 자동 검사의 사람도 이것을 쓴다):
+--  그 길의 움직임(같은 쪽으로 뛰는 것이면) · 그쪽을 누른 채 뛰기 · 공중에서 방향을 떼기(HOLDS) · 2단도 같이.
+--  (2026-12-07: 누른 채 뛰기만 해 보니 언덕의 폭 두 칸 계단(r3a2 (283, 176))을 넘어가 버려 「위」가 나왔다 — 계단 위에서 방향을 떼면 선다)
+function Mesh.takeoffs(edge, side: number)
+	local list = {}
+	if edge.kind == "jump" and edge.dir == side then
+		table.insert(list, { kind = "jump", jump = true, double = edge.double, dir = side, hold = edge.hold })
+	end
+	for _, double in { false, true } do
+		for i = #Mesh.HOLDS, 1, -1 do
+			table.insert(list, { kind = "jump", jump = true, double = double, dir = side, hold = Mesh.HOLDS[i] })
+		end
+	end
+	return list
+end
+
+-- 그 길의 가는 쪽: 옆으로 뛰는 길이면 그쪽, 제자리 뜀이면 내려설 발판의 가운데 쪽
+local function travelOf(mesh, edge): number
+	if edge.dir ~= 0 then
+		return edge.dir
+	end
+	local to = mesh.surfaces[edge.to]
+	return if to.x0 + to.x1 < 2 * edge.x then -1 else 1
+end
+
+-- 선 발판(s)에서 side쪽으로 걸어가면 그 길이 가는 발판(edge.to)에 닿는가 — 벽에 막히거나 끝 · 가시 앞에 온 자리(stop)에서 takeoffs로 뛰어(끝이면 걸어 떨어져도) 본다.
+--  벽에서 뛰어 그쪽의 더 높은 발판(언덕 · 계단의 다음 칸)에 오르면 그것도 된다 — 오를 발판이 선 발판의 그쪽 끝 너머에 있을 때만(머리 위의 발판으로 가는데 옆 계단에 오르면 다시 돌아온다 — r2b3 (380, 176)).
+--  밑이 빈 턱 · 떠 있는 발판은 벽이 아니라 끝이다: 끝에서 뛰어 그 발판에 닿아야 한다(hunt (445, 144): 턱 밑으로 걸어가 끝에서 떨어졌다).
+--  돌려주는 것: 되는가, 멈춘 자리. 길마다 · 쪽마다 한 번만 잰다(뛸 자리 곁의 네 자리에서 걸어가 본다 — 아래 walkJump)
+local function walkOnce(mesh, s, side: number, edge, x: number): (boolean, number?)
+	local scene = mesh.scene
+	local body = { x = x, y = s.y, vx = 0, vy = 0, ground = true, air = 0 }
+	local input = { mx = side, jump = false, down = false }
+	local stop, wall = nil, false
+	for _ = 1, 60 * 40 do
+		local bx = body.x
+		if P.step(scene, body, input, Mesh.DT) == "respawn" then
+			break
+		end
+		if body.ground and body.x == bx then
+			stop, wall = bx, true
+			break
+		elseif not body.ground or standingOn(mesh, body.x, body.y) ~= s then
+			stop = bx
+			break
+		end
+	end
+	if not stop then
+		return false, nil
+	end
+	local to = mesh.surfaces[edge.to]
+	local ahead = if side > 0 then to.x0 >= s.x1 - T / 2 else to.x1 <= s.x0 + T / 2
+	for _, mv in Mesh.takeoffs(edge, side) do
+		local lx, ly = try(scene, stop, s.y, mv)
+		local w = if lx then standingOn(mesh, lx, ly) else nil
+		if w and (w == to or (wall and ahead and w.y < s.y and w.y >= to.y and (if side > 0 then w.x0 >= s.x1 - T / 2 else w.x1 <= s.x0 + T / 2))) then
+			return true, stop
+		end
+	end
+	if not wall then
+		local lx, ly = try(scene, stop, s.y, { kind = "walk", dir = side, hold = 9 })
+		return lx ~= nil and standingOn(mesh, lx, ly) == to, stop
+	end
+	return false, stop
+end
+-- 걸음은 한 장에 1.5점쯤이라, 어디서 걸어오느냐에 따라 끝에서 멈추는 자리가 1점 남짓 다르다 — 그 차이로 닿고 못 닿는 아슬아슬한 끝이 있다(2026-12-07 r2a1 (334, 176):
+--  처음 잰 자리의 답을 기억해 두었다가, 다른 자리에서 걸어온 사람에게는 맞지 않아 좌우로 오갔다). 뛸 자리에서 걸음 한 칸 안의 네 자리에서 걸어가 보고, 넷 다 닿을 때만 된다고 친다.
+local PHASES = { 0, 0.4, 0.8, 1.2 }
+local function walkJump(mesh, s, side: number, edge, x: number): (boolean, number)
+	edge.walks = edge.walks or {}
+	local hit = edge.walks[side]
+	if hit then
+		return hit[1], hit[2]
+	end
+	local ok, first, tried = true, nil, 0
+	for _, d in PHASES do
+		local sx = edge.x - side * d
+		if standingOn(mesh, sx, s.y) == s and not P.solidBox(mesh.scene, sx, s.y) then
+			tried += 1
+			local good, stop = walkOnce(mesh, s, side, edge, sx)
+			first = first or stop
+			if not good then
+				ok = false
+				break
+			end
+		end
+	end
+	ok = ok and tried > 0
+	edge.walks[side] = { ok, first or x }
+	return ok, first or x
+end
+
+-- 뛸 자리(또는 코앞)에 선 내가 그 길을 어떻게 가는가: "left" | "right"(그쪽으로 걸어가 벽 · 끝에서 뛰면 닿는다) | "up"(여기서 뛴다) | "down"(하단 점프)
+--  옆은 오를 발판이 선 발판의 그쪽 끝 너머(언덕 · 계단 · 틈 건너)일 때만 — 그 발판 어디서든 옆(걸어가 벽 · 끝에서 뛴다 · 어디서 재도 같은 답이라 걷는 동안 바뀌지 않는다).
+--   머리 위에 걸친 발판은 「위」(그 자리에서 뛴다).
+--  2026-12-07 사용자 "길찾기 화살표 정확하게 고치고":
+--   전에는 같은 높이 · 아래로 건너뛰는 길이면 늘 옆, 높은 발판이면 붙은 계단(세 칸 높이 안)이 있을 때 옆이었다 — 걸어가 끝에서 뛰면 닿는지는 보지 않았다.
+--   바다 sea4 (316, 64): 가운데(356)에서 달려 뛰어야만 닿는 틈인데 「왼쪽」 → 걸어가 끝에서 뛰면 넘어가 떨어졌고, 뛸 자리에서 몇 점 벗어나면 「오른쪽」 — 좌우로 오갔다.
+--   이제 그쪽으로 걸어가 벽 · 끝에서 뛰어 정말 닿을 때만 옆, 아니면 「위」(여기서 뛴다).
+--  2026-12-07 S669 사용자 "아주 얕은언덕만있어도 위로떴다가 엄청 이상하게나오는거알아?": 언덕 · 계단은 그대로 옆(벽에 닿아 뛰면 다음 칸에 오른다)
+local function sideAt(mesh, x: number, y: number, edge): string?
+	if edge.kind ~= "jump" then
+		return nil
+	end
+	local s = standingOn(mesh, x, y)
+	if not s then
+		return nil
+	end
+	local side = travelOf(mesh, edge)
+	local to = mesh.surfaces[edge.to]
+	if not (if side > 0 then to.x0 >= s.x1 - T / 2 else to.x1 <= s.x0 + T / 2) then
+		return nil -- 오를 발판이 머리 위에 걸쳐 있다: 「위」(뛸 자리마다 가는 쪽이 갈려 좌우로 오갔다 — r2b3 (380, 176) · r3b3 (212, 176))
+	end
+	return if walkJump(mesh, s, side, edge, x) then (if side < 0 then "left" else "right") else nil
+end
+function Mesh.actAt(sceneKey: string, x: number, y: number, edge): string
+	if edge.kind == "walk" then
+		return if edge.dir < 0 then "left" else "right"
+	elseif edge.kind == "drop" then
+		return "down"
+	end
+	return sideAt(Mesh.of(sceneKey), x, y, edge) or "up"
+end
+
+-- 화살표의 방향: 그 길의 첫 걸음을 (x)에 선 내가 어떻게 가는가 — 뛸 자리 밖이면 그 자리 쪽, 뛸 자리면 Mesh.actAt
 function Mesh.dirOf(sceneKey: string, x: number, y: number, edge): string
 	if edge.kind == "walk" then
 		return if edge.dir < 0 then "left" else "right"
 	elseif not Mesh.at(edge, x) then
 		return if edge.x < x then "left" else "right"
 	end
-	return Mesh.actDir(sceneKey, y, edge)
+	return Mesh.actAt(sceneKey, x, y, edge)
 end
 
--- 그 발판의 왼쪽(-1) · 오른쪽(1) 끝에 한 번 뛰어 오를 만한 계단 · 턱(STEP_MAX점까지 높은 발판)이 붙어 있는가(발판에 적어 둔다)
-Mesh.STEP_MAX = 3 * T -- 한 번 뛰는 높이(약 57점) 안
-function Mesh.stepAhead(mesh, s, side: number): boolean
-	s.stepSide = s.stepSide or {}
-	local v = s.stepSide[side]
-	if v == nil then
-		v = false
-		for _, w in mesh.surfaces do
-			local rise = s.y - w.y
-			if rise > 0 and rise <= Mesh.STEP_MAX and math.abs(if side > 0 then w.x0 - s.x1 else s.x0 - w.x1) <= T / 2 then
-				v = true
-				break
-			end
-		end
-		s.stepSide[side] = v
-	end
-	return v
-end
-
--- 그 길을 뛸 때의 방향(뛸 자리에 섰다고 치고): "down"(하단 점프) · "up"(머리 위의 발판으로 오른다) · "left" | "right"(옆으로 건너뛴다 · 옆의 턱 · 계단에 오른다)
---  2026-12-07 S669 사용자 "화살표 길찾기 화살표 표기 쓰레기같은거 알지 아주 얕은언덕만있어도 위로떴다가 엄청 이상하게나오는거알아?":
---   전에는 오를 발판이 UP_MIN(10점)만 높아도 「위」였다 — 한 칸(16점) 계단 앞에서도 「위」. 게다가 달려가며 뛰면 닿는 거리(계단에서 4칸 넘게)부터 「여기서 뛴다」로 쳐서
---   얕은 계단 84곳의 앞 4칸 4,890자리가 모두 「위」였다(↑는 문 · 말 걸기의 키이기도 하다).
---   이제 가는 쪽 앞에 한 번 뛰어 오를 만한 계단 · 턱이 붙어 있으면(언덕) 가는 쪽(왼쪽 · 오른쪽)을 그대로 가리킨다. 앞이 비어 있는 곳 · 떠 있는 발판 · 2단 점프가 드는 높은 벽은 전처럼 「위」
---   (머리 위가 아닌 발판을 모두 옆으로 하면 1지역 망루의 비스듬히 위 작은 발판에서 「그 밑으로 가라」가 되어 시험 39가 잡았다 — 붙은 계단만)
-function Mesh.actDir(sceneKey: string, y: number, edge): string
+-- 화면에 띄우는 방향(navi.arrow · 자동 검사가 같이 쓴다): 그 길의 첫 걸음을 (x)에 선 내가 어떻게 가는가 + 뛸 자리가 코앞(near점 안)일 때.
+--  뛸 자리가 코앞이면 그 자리로 가는 몇 걸음이 아니라 뛰는 방향을 가리킨다(사용자 2026-10-13 — 왼쪽 포탈로 가는 길인데 열두 점 오른쪽의 뛸 자리 때문에 「오른쪽」).
+--  2026-12-07 사용자 "길찾기 화살표 정확하게 고치고": 단 그대로 해서 정말 닿을 때만 —
+--   옆: 그쪽으로 걸어가 벽 · 끝에서 뛰면 닿는다(Mesh.actAt과 같은 셈) · 위 · 아래: 여기서 뛰어(내려)서 그 발판에 닿는다.
+--   전에는 뛸 자리 40점 안이면 어디서든 그 방향이라, 그 자리에서 뛰면 닿지 않아 제자리에서 뛰기만 했다(r2b3 (410, 112) · (303, 128)). 닿지 않으면 뛸 자리 쪽을 가리킨다.
+function Mesh.arrowDir(sceneKey: string, x: number, y: number, edge, near: number): string
 	if edge.kind == "walk" then
 		return if edge.dir < 0 then "left" else "right"
-	elseif edge.kind == "drop" then
-		return "down"
 	end
 	local mesh = Mesh.of(sceneKey)
-	local to = mesh.surfaces[edge.to]
-	if edge.dir ~= 0 and y - to.y < Mesh.UP_MIN then
-		return if edge.dir < 0 then "left" else "right" -- 같은 높이 · 아래로 건너뛴다
+	local toward = if edge.x < x then "left" else "right"
+	-- 옆: 뛸 자리와의 거리와 상관없이 같은 셈(Mesh.actAt) — 뛸 자리 40점 안에서만 옆이면 그 밖으로 한 걸음 나가자마자 「뛸 자리 쪽」으로 바뀌어 좌우로 오갔다(sea4 (67, 176) · sea5 (84, 176))
+	local side = sideAt(mesh, x, y, edge)
+	if side then
+		return side
+	elseif not Mesh.at(edge, x) and math.abs(edge.x - x) > near then
+		return toward
 	end
-	-- 언덕 · 계단: 가는 쪽 앞에 한 번 뛰어 오를 만한 계단 · 턱이 붙어 있다(이 발판의 끝에서 바로 높아진다) → 그쪽을 가리킨다.
-	--  길이 계단 하나를 건너뛰어 두 칸 위로 뛰든, 벽에 붙어 제자리에서 뛰어 모서리에 올라서든 — 앞으로 걸어가면 벽에 닿고 거기서 뛰면 된다(떨어질 데가 없다).
-	--  (붙은 계단만 보면 계단이 셋 넘게 이어진 언덕 49곳의 8,154자리 가운데 3,000자리가 아직 「위」였다 — 길이 계단을 건너뛰었다.)
-	--  앞이 비어 있는 곳(절벽 끝에서 높은 발판으로 건너뛰기) · 떠 있는 발판 · 2단 점프가 드는 높은 벽은 전처럼 「위」
-	local travel = if edge.dir ~= 0 then edge.dir elseif to.x0 + to.x1 < 2 * edge.x then -1 else 1
-	local from = standingOn(mesh, edge.x, y)
-	local ahead = if travel < 0 then to.x0 + to.x1 < 2 * edge.x else to.x0 + to.x1 > 2 * edge.x
-	if from and ahead and y - to.y >= Mesh.UP_MIN and Mesh.stepAhead(mesh, from, travel) then
-		return if travel < 0 then "left" else "right"
+	-- 위 · 아래: 여기서 그 길의 움직임으로 정말 닿을 때만(뛸 자리 안에서도 — 구간은 두 점 간격으로 재서 그 사이의 자리는 재지 않았다: sea4 (263, 112))
+	local act = if edge.kind == "drop" then "down" else "up"
+	-- 그 자리 그대로 기억한다(묶지 않는다 — 1점 단위로 묶으면 333.9에서 된 것을 333.2에서도 된다고 쳤고, 8분의 1점으로 묶어도 sea4 (263.82, 112)는 안 되는데 263.9에서 된 것을 썼다).
+	--  서 있으면 같은 자리라 다시 뛰어 보지 않는다 · 너무 쌓이면 비운다
+	if edge.worksAt == nil or (edge.worksN or 0) > 256 then
+		edge.worksAt, edge.worksN = {}, 0
 	end
-	return "up"
+	local ok = edge.worksAt[x]
+	if ok == nil then
+		local lx, ly = try(mesh.scene, x, y, { kind = edge.kind, jump = edge.kind == "jump", down = edge.kind == "drop", double = edge.double, dir = edge.dir, hold = edge.hold })
+		local to = if lx then standingOn(mesh, lx, ly) else nil
+		ok = to ~= nil and to.id == edge.to
+		edge.worksAt[x], edge.worksN = ok, edge.worksN + 1
+	end
+	return if ok then act else toward
 end
 
 -- 자동 검사용: 캐시를 비운다 · 발판과 길을 그대로 내준다

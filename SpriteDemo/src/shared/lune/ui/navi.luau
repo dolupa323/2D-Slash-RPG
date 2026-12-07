@@ -258,13 +258,10 @@ function Navi.arrow(key: any, sceneKey: string, x: number, y: number, book, leve
 		end
 	elseif edge then
 		out.mapped, out.edge = true, edge
-		out.dir = Mesh.dirOf(sceneKey, x, y, edge)
-		-- 뛸 자리가 코앞이면(TAKE_NEAR 안) 그 자리로 가는 몇 걸음이 아니라 뛰는 방향을 가리킨다.
+		-- 뛸 자리가 코앞이면(TAKE_NEAR 안) 그 자리로 가는 몇 걸음이 아니라 뛰는 방향을 가리킨다(「위」 · 「아래」는 여기서 정말 닿을 때만 — naviMesh.luau Mesh.arrowDir).
 		--  사용자 2026-10-13(달그림자 사냥터에서 마을로 돌아가는 길 — 화면을 보이며): "왼쪽으로 포탈타고 가야하는데 갑자기  오른쪽으로 가르키는건  길안내로직이 이게 도대체 어떻게 돌아가는거죠?"
 		--   가는 길(왼쪽 포탈)은 맞게 셈했는데, 위의 발판으로 뛸 자리가 열두 점 오른쪽이라 「오른쪽」을 가리켰다 — 화살표는 가는 방향으로 읽힌다. 멀리 돌아가야 할 때만 그쪽을 가리킨다
-		if edge.kind ~= "walk" and not Mesh.at(edge, x) and math.abs(edge.x - x) <= Navi.TAKE_NEAR then
-			out.dir = Mesh.actDir(sceneKey, y, edge)
-		end
+		out.dir = Mesh.arrowDir(sceneKey, x, y, edge, Navi.TAKE_NEAR)
 	end
 	return out
 end
