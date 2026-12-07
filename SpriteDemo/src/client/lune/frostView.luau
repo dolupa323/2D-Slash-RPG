@@ -8,10 +8,36 @@
 --    바 아래 줄 「서리 낙인 n초 — 회복 불가 · 맞으면 +4초」(내 것) · 맞아서 길어지면 「+n초」
 --  말(words)은 설계의 gimmick.words(영문은 lang) — {n} · {max} = 추위 칸 · {t} = 남은 초 · {side} = 켜진 쪽
 local floor, max, min = math.floor, math.max, math.min
+local abs, sin = math.abs, math.sin
+local poly = require(game:GetService("ReplicatedStorage").shared.lune.fx).poly
 
 local FrostView = {}
 local ICE = { k = 0x232931, d = 0x2a7fb0, n = 0x6fe3ff, l = 0xd4f7ff, w = 0xffffff, s = 0xa9bccb, e = 0xcfdde6 }
 local FIRE = { d = 0xc8582a, n = 0xe8843a, l = 0xf6c062, w = 0xfff3c4, ash = 0x515864, smoke = 0x7c8ea2 }
+
+-- 화톳불 그림 = 예전 살라맨더 스킬 「화로」(X — 2026-11-03 리마스터 전 kits/salamander.luau의 sl_furnace draw)와 같은 꼴
+--  (2026-12-08 사용자 "추운보스 화로패턴디자인 원래 예전 살라스킬 화로로 디자인 바꿔줘 지금 너무 디자인이구려" — 그 전 = 장작 · 네모 불꽃 넷):
+--  짙은 쇠 사발(위 14 · 아래 8 · 높이 7) · 회색 테(16 x 2) · 세모 불꽃 셋(가운데 밝게 · 키가 흔들린다) · 위로 오르는 불티 넷.
+--  꺼진 쪽 = 같은 사발과 테 · 테 위의 재 · 오르는 김(불꽃 · 불티 없음 — 제가 정한 것).
+local function brazier(c, x: number, y: number, lit: boolean, t: number)
+	poly(c, { { x - 7, y - 7 }, { x + 7, y - 7 }, { x + 4, y }, { x - 4, y } }, 0x232931)
+	c:style(0x56657a)
+	c:rect(x - 8, y - 8, 16, 2)
+	if not lit then
+		c:style(FIRE.ash)
+		c:rect(x - 6, y - 10, 13, 2)
+		return
+	end
+	for i = -1, 1 do
+		local h = 5 + 4 * abs(sin(t * 8 + i * 2))
+		poly(c, { { x + i * 4 - 3, y - 8 }, { x + i * 4 + sin(t * 6 + i), y - 8 - h }, { x + i * 4 + 3, y - 8 } }, if i ~= 0 then FIRE.n else FIRE.l)
+	end
+	c:style(FIRE.l)
+	for i = 0, 3 do
+		local k = (t * 0.7 + i * 0.25) % 1
+		c:rect(floor(x + sin(i * 2 + t * 2) * 12 + 0.5), floor(y - 14 - k * 16 + 0.5), 1, 1)
+	end
+end
 
 local function mobOf(bv, id)
 	for _, b in bv.list do
@@ -51,31 +77,18 @@ function FrostView.new(bv, ctx)
 					c:alpha(0.9)
 					c:style(FIRE.l)
 					c:rect(x - fv.r, fy - 1, fv.r * 2, 1)
-					-- 장작 · 불꽃
+					-- 화로(예전 살라맨더 스킬 「화로」의 꼴 — 위 brazier)
 					c:alpha(1)
-					c:style(0x4a3324)
-					c:rect(x - 8, fy - 3, 17, 3)
-					local flick = floor(math.sin(now * 13) * 1.5)
-					c:style(FIRE.d)
-					c:rect(x - 6, fy - 11, 13, 8)
-					c:style(FIRE.n)
-					c:rect(x - 4, fy - 16 + flick, 9, 13)
-					c:style(FIRE.l)
-					c:rect(x - 2, fy - 19 + flick, 5, 12)
-					c:style(FIRE.w)
-					c:rect(x - 1, fy - 13 + flick, 3, 5)
+					brazier(c, x, fy, true, now)
 				else
-					-- 꺼진 화톳불: 재 · 김
+					-- 꺼진 화로: 재 · 김
 					c:alpha(1)
-					c:style(0x4a3324)
-					c:rect(x - 8, fy - 3, 17, 3)
-					c:style(FIRE.ash)
-					c:rect(x - 6, fy - 6, 13, 3)
+					brazier(c, x, fy, false, now)
 					c:alpha(0.5)
 					c:style(FIRE.smoke)
 					for j = 0, 2 do
 						local up = (now * 14 + j * 9) % 26
-						c:rect(x - 2 + j * 2 - 2, floor(fy - 8 - up), 2, 2)
+						c:rect(x - 2 + j * 2 - 2, floor(fy - 12 - up), 2, 2) -- (화로 테 · 재 위에서 — 그 전 장작 위 fy - 8)
 					end
 				end
 			end
