@@ -7,6 +7,9 @@ local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
 local RIDE = req("ReplicatedStorage/shared/lune/data/ride.generated")
 
 local HERO = 20 -- 영웅의 키(점 — 엑시온 서기의 첫 장)
+-- 영웅보다 조금 커도 되는 펫(2026-12-07 S668 사용자 "아기예티, 눈표범 그대로 둬" — 화면 2배 · 4배에서 20.5 · 21.0점, 영웅보다 반 점 ~ 한 점 크다):
+--  이 펫들은 영웅 + 1점까지 본다(그보다 커지면 다시 잡는다)
+local BIGGER_OK = { pet_wb_yeti = true, pet_wb_leopard = true }
 for _, p in RIDE.pets do
 	local c = CHARS.chars[p.id]
 	expect(c and c.size, p.id .. ": 줄여 그리는 크기가 있다")
@@ -18,7 +21,11 @@ for _, p in RIDE.pets do
 		expect(math.abs(s - c.size) <= 0.5 / k + 1e-9, ("%s: 배율 %d에서 %.3f배 — 정한 크기 %.2f에서 반 화소 안"):format(p.id, k, s, c.size))
 		local top = c.clips.idle.frames[1][7] -- 서기 첫 장 그림의 윗줄(판 안 — 보통 위의 빈 줄 6 · 리틀 펫은 뛰는 자리를 비워 12~18 — 2026-12-06 S655)
 		local tall = (c.oy - top) * s -- 그림의 키(윗줄 ~ 발밑 oy)
-		expect(tall < HERO, ("%s: 배율 %d에서 키 %.1f점 — 영웅(%d점)보다 작아야"):format(p.id, k, tall, HERO))
+		if BIGGER_OK[p.id] then
+			expect(tall <= HERO + 1, ("%s: 배율 %d에서 키 %.1f점 — 영웅(%d점) + 1점까지(사용자가 그대로 두기로 한 펫)"):format(p.id, k, tall, HERO))
+		else
+			expect(tall < HERO, ("%s: 배율 %d에서 키 %.1f점 — 영웅(%d점)보다 작아야"):format(p.id, k, tall, HERO))
+		end
 	end
 end
 stage.scale = 5

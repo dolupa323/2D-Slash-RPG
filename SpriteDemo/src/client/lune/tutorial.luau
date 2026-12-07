@@ -32,6 +32,8 @@ local skipBtn
 local pending = false -- 서버에 "끝냈다"를 보내고 대답을 기다리는 중
 local flash = 0 -- 「완료!」가 남은 시간
 local shownStep = -1
+-- 지금 미션의 차례가 된 뒤 지난 초 · 그때 선 땅의 높이(「아래로 내려가기」 — 어느 길로든 내려오면 · 5초가 지나면 넘어간다: S668)
+local stepT, stepY = 0, nil :: number?
 local panelH = 0 -- 판의 지금 높이(샛별의 말을 아랫줄로 내리면 한 줄 크다)
 local ring: Frame -- 반짝이는 고리(눌러야 할 단추 위)
 local clock = 0
@@ -127,6 +129,7 @@ end
 -- 다른 캐릭터로 들어왔다: 앞 캐릭터의 꿈에서 쌓인 것(내려옴 · 말을 끝냄 · 보낸 「끝냈다」)을 지운다(2026-10-18 검토 — 둘 다 꿈에 있으면 새 캐릭터의 미션이 바로 끝났다)
 function View.reset()
 	View.startX, View.talked, View.dropped, View.cast, pending, shownStep = nil, nil, false, false, false, -1
+	stepT, stepY = 0, nil
 end
 
 -- 매 화면. c = { tut(서버가 보낸 진행), skip(건너뛸 수 있나), scene(장면 이름표), zones(장면의 tut), body, touch, key(하는 일 → 키 이름), skill(첫 사냥기 「키 · 이름」), potion(물약 칸의 키), windows({ [id] = true }), dt, find(이름) → 반짝일 단추 }
@@ -136,6 +139,7 @@ function View.update(c)
 	root.Visible = on
 	if not on then
 		View.startX, View.talked, View.dropped, View.cast, pending, shownStep = nil, nil, false, false, false, -1
+		stepT, stepY = 0, nil
 		ring.Visible = false
 		return
 	end
@@ -157,6 +161,11 @@ function View.update(c)
 		end
 		shownStep = t.step
 		View.cast = false -- 「기술 쓰기」는 그 미션의 차례에 쓴 것만 센다
+		stepT, stepY = 0, nil
+	end
+	stepT += c.dt or 0
+	if stepY == nil and c.body and c.body.ground then
+		stepY = c.body.y -- (y는 아래로 갈수록 크다)
 	end
 	flash = math.max(0, flash - (c.dt or 0))
 	doneText:show(flash > 0)
@@ -194,6 +203,8 @@ function View.update(c)
 		walked = math.abs(c.body.x - (View.startX or c.body.x)),
 		zone = Tutorial.zoneAt(c.zones, c.body.x, c.body.y, c.body.ground),
 		drop = View.dropped,
+		down = if c.body.ground and stepY then c.body.y - stepY else 0,
+		wait = stepT,
 		talked = View.talked,
 		skill = View.cast,
 		windows = c.windows,

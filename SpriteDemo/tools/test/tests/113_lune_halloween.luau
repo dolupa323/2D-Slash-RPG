@@ -219,7 +219,8 @@ expect(hwM ~= nil and hwM.speed == nil and bookM ~= nil and RIDE.mountSpeed > bo
 expect(hwM ~= nil and hwM.dash == nil, "호박불 늑대는 탄 채 대쉬가 없다")
 local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
 local bc, cc = CHARS.chars.pet_bat_hw, CHARS.chars.pet_crow
-expect(bc ~= nil and cc ~= nil and bc.size == cc.size and bc.clips.idle ~= nil, "재까마귀처럼 몬스터의 서기 그림을 펫의 배율로(" .. tostring(bc and bc.size) .. ")")
+-- (2026-12-07 S668: 아기 재까마귀는 0.6으로 두기로 함(사용자 "재까마귀도 그대로 둬") — 호박박쥐는 다른 펫과 같은 0.4인지 본다)
+expect(bc ~= nil and cc ~= nil and bc.size == CHARS.chars.pet_silver.size and bc.clips.idle ~= nil, "재까마귀처럼 몬스터의 서기 그림을 펫의 배율로(" .. tostring(bc and bc.size) .. ")")
 -- 데미지 스킨: 가방의 캐시 탭에서 뺀다 · 다시 낀다(서버 Cash "dskin") · 방 사람들의 이름표(Who)에 실린다
 local Cash = req("ReplicatedStorage/shared/lune/sim/cash")
 local Format = req("ReplicatedStorage/shared/lune/ui/format")

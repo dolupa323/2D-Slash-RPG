@@ -63,6 +63,34 @@ do
 	expect(ledge - high > one and ledge - high < two - 8, "높은 바위는 한 번으로는 못 오르고 두 번 뛰면 오른다")
 end
 
+-- 「아래로 내려가기」(2026-12-07 S668 사용자 "달빛꿈 완화해 그냥 통과되게"): ↓ + 뛰기 · 어느 길로 내려와도 · 5초가 지나면 넘어간다
+do
+	local def
+	for _, d in Tut.STEPS do
+		if d.id == "drop" then
+			def = d
+		end
+	end
+	expect(def ~= nil, "「아래로 내려가기」 미션이 있다")
+	if def then
+		eq(def.check.pass, 5, "5초가 지나면 그냥 넘어간다")
+		eq(Tut.met(def, {}), false, "아무것도 안 했고 시간도 안 지났다")
+		eq(Tut.met(def, { wait = 4.9 }), false, "4.9초는 아직")
+		eq(Tut.met(def, { wait = 5 }), true, "5초가 지나면 넘어간다")
+		eq(Tut.met(def, { drop = true, wait = 0 }), true, "↓ + 뛰기로 내려왔다")
+		eq(Tut.met(def, { down = Tut.DROP_DOWN, wait = 0 }), true, "걸어 내려왔다 · 떨어졌다")
+		eq(Tut.met(def, { down = Tut.DROP_DOWN - 1, wait = 0 }), false, "조금 낮아진 것은 아직")
+		local high
+		for _, z in sc.tut do
+			if z.id == "high" then
+				high = z.y
+			end
+		end
+		expect(high ~= nil and 11 * 16 - high >= Tut.DROP_DOWN, "높은 바위 → 땅으로 내려오면 「내려왔다」로 친다")
+	end
+	eq(Tut.met(Tut.STEPS[1], { wait = 999 }), false, "다른 미션(걷기)은 시간이 지나도 넘어가지 않는다")
+end
+
 -- ---- 2) 순수한 셈 ----
 do
 	local t = Tut.new()

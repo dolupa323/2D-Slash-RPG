@@ -52,7 +52,9 @@ end
 -- 그 미션의 할 일의 갈래(check의 첫 열쇠): "walk" · "zone" · "drop" · "talk" · "skill" · "kill" · "pickup" · "potion" · "window" · "exit"
 function T.kind(def): string
 	for k in def.check do
-		return k
+		if k ~= "pass" then -- (pass = 시간이 지나면 넘어가는 덧붙임이지 할 일의 갈래가 아니다 — S668)
+			return k
+		end
 	end
 	return ""
 end
@@ -100,15 +102,23 @@ function T.finish(t)
 end
 
 -- ---------- 화면이 보는 것 ----------
--- 화면만 아는 일이 끝났는가. s = { walked(처음 자리에서 걸은 점), zone(지금 선 미션 자리의 id), drop(얇은 발판을 내려왔다), talked(말을 끝낸 주민 id), skill(첫 사냥기를 썼다), windows(열린 창 { [id] = true }) }
+-- 「아래로 내려가기」에서 「내려왔다」로 치는 높이(점 — 미션이 시작될 때 선 자리보다 이만큼 낮은 땅에 서면. 높은 바위 → 얇은 발판도 4줄 차이라 넉넉히 넘는다)
+T.DROP_DOWN = 8
+
+-- 화면만 아는 일이 끝났는가. s = { walked(처음 자리에서 걸은 점), zone(지금 선 미션 자리의 id), drop(얇은 발판을 ↓ + 뛰기로 내려왔다),
+--  down(그 미션이 시작될 때 선 자리보다 낮은 땅에 선 점 — 걸어 내려와도 · 떨어져도), wait(그 미션의 차례가 된 뒤 지난 초), talked(말을 끝낸 주민 id), skill(첫 사냥기를 썼다), windows(열린 창 { [id] = true }) }
+--  check.pass(초) = 그 미션을 못 해도 그만큼 지나면 그냥 넘어간다(2026-12-07 S668 사용자 "달빛꿈 완화해 그냥 통과되게" — 「아래로 내려가기」 5초)
 function T.met(def, s): boolean
 	local c = def.check
+	if c.pass and (s.wait or 0) >= c.pass then
+		return true
+	end
 	if c.walk then
 		return (s.walked or 0) >= c.walk
 	elseif c.zone then
 		return s.zone == c.zone
 	elseif c.drop then
-		return s.drop == true
+		return s.drop == true or (s.down or 0) >= T.DROP_DOWN -- (어느 길로 내려와도 — S668)
 	elseif c.talk then
 		return s.talked == c.talk
 	elseif c.skill then

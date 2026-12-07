@@ -72,7 +72,8 @@ do
 		eq(table.concat(f, ","), table.concat(mon.clips.idle.frames[i], ","), ("서기 %d장 = 몬스터의 그 장(그림판의 같은 칸)"):format(i))
 	end
 	expect(mon.size == nil or mon.size == 1, "몬스터는 1배")
-	eq(pet.size, CHARS.chars.pet_silver.size, "펫은 다른 펫과 같은 배율(점의 굵기가 같다)")
+	-- (2026-12-07 S668 사용자 "재까마귀도 그대로 둬" — S645 펫을 다시 그린 뒤로 0.6. 다른 펫(은빛 달토끼 등)은 0.4라 점이 조금 굵다 — 그대로 둔다)
+	eq(pet.size, 0.6, "아기 재까마귀는 0.6 그대로(사용자가 정함)")
 	expect(pet.size < 1, "몬스터보다 작다")
 end
 expect(KIT.parts.icons.icons.ride_pet_crow ~= nil and KIT.parts.pics.icons.ride_pet_crow ~= nil, "아이콘 18점 · 24점")

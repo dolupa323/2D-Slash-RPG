@@ -487,7 +487,7 @@ return {
 			{
 				id = "drop",
 				title = "아래로 내려가기",
-				check = { drop = true },
+				check = { drop = true, pass = 5 },
 				point = { touch = "jump" },
 				say = "얇은 발판은 아래로 빠질 수 있어요.",
 				pc = "얇은 발판 위에서 {key:down} 키를 누른 채 {key:jump} 키",
