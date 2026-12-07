@@ -1542,6 +1542,17 @@
                     ③ 공격할 때 베기 자국도 무기 색으로 바꾸나? (지금은 직업 색 그대로)
                     ④ 뿔 4가지 가운데 넣을 것 · 고칠 것? 살라맨더 머리 4색은?
                     ⑤ 값(제가 정한 것 — 판정 뒤에 정함): 아직 없음.
+                  · 다른 BM 아이디어(말씀 "다른 bm아이디어도 내봐" — 조사만 · 아무것도 만들지 않음 · 고르시면 만든다). 쉬운 차례:
+                    ① 지역 가격(Roblox가 나라마다 로벅스 값을 낮춤 · 값은 MarketplaceService에서 읽기 · 거래되는 물건이면 User Price Level API 먼저) about.roblox.com/newsroom/2025/04/roblox-launches-regional-pricing-for-in-experience-items
+                    ② 상자 속 펫 · 스킨을 주마다 몇 개 바로 사기(무작위 상자를 못 사는 계정용 — Roblox 문서가 권하는 길) create.roblox.com/docs/production/monetization/paid-random-items
+                    ③ Roblox Plus 가입 단추(게임 안에서 가입하면 처음 3달 동안 달마다 250 로벅스) devforum.roblox.com/t/introducing-roblox-plus/4567894
+                    ④ 유료 개인 서버(내 채널 — 친구 · 파티만) create.roblox.com/docs/production/monetization/private-servers
+                    ⑤ 달빛 패스를 자동 갱신 구독으로 create.roblox.com/docs/production/monetization/subscriptions
+                    ⑥ 겉모습 옮기기(새 무기의 능력 + 옛 무기의 모양 — 메이플 「훈장/모루」) maplesea.com/events/view/medal_fusion_anvil
+                    ⑦ 광고 보고 경험치 쿠폰(보상형 동영상 광고 · 달마다 2,000명 이상) create.roblox.com/docs/production/promotion/rewarded-video-ads
+                    ⑧ 맵 전체 날씨(사탕 · 눈 30초 — 메이플 클래식 「Sprinkled Candy」) meowdb.com/msclassic/item-db/1557
+                    ⑨ 확성기(모든 서버에 한 줄 — Roblox 채팅 규칙에 걸릴 수 있음: 정해진 문장만이면 덜 위험 · 확인 못 함) create.roblox.com/docs/chat/guidelines
+                    ⑩ 의자(의자마다 + 직업마다 앉은 그림 — 그림이 많다) ⑪ 같은 모양의 Roblox 아바타 모자(3D 모델 필요).
                   · 보지 못한 것: 게임 화면에서의 크기(1 · 2 · 3배로만 봤다) · 뿔의 맞음 · 쓰러짐 장 · 다른 직업의 공격 마지막 장들.
           ◐ S674 **2026-12-07 순간이동의 돌 — 월드맵에서 들렀던 맵으로 바로 (BM 첫째)**
                   · 말씀: "일단 bm추가하자 / 텔레포트 구현하고 판매하고, / 좀더 크고 화려한 캐시무기도 만들고, / 뿔이 달라지는 캐시뿔, 살라는 머리겠지? / 그리고 다른 bm아이디어도 내봐" — 이 칸은 「텔레포트」만(무기 · 뿔 · 아이디어는 따로).
