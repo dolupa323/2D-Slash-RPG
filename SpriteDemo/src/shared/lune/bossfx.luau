@@ -448,10 +448,30 @@ end
 --   tail = 방금 친 동작이 아직 남았으면 { clip, t(친 뒤 흐른 시간) }, 아니면 nil
 --   돌려주는 것: 동작 · 장(1부터) · 대기 그림을 움직여 대신하는가(그 동작의 그림이 없을 때)
 --     예고: 0 ~ hit-2째 장(치켜드는 동작)을 제 빠르기로 틀고 다 틀면 그 자세로 멈춘다(예고가 더 짧으면 빨리 튼다) → 마지막 한 장 시간에 hit-1째 장(휘두르는 도중) → 치는 순간에 hit째 장 → 그 뒤는 제 빠르기로 to까지
-function BossFx.body(state: string, p, t: number, now: number, clips, anim, tail): (string, number, boolean)
+--   flow = 그 보스 하나의 기억(mobsView의 m.flow — 방금 그린 동작 · 장 · 서기를 언제 어느 장부터 이었나). anim.back이 있는 보스만 쓴다(아래 「동작 사이를 잇는다」)
+-- 동작 사이를 잇는다(2026-12-08 사용자 "보스몬스터 패턴에서 다음패턴으로 진행될때 너무 부자연스러워 시트가 뚝뚝 끊기는 느낌 … 동작 사이사이가 자연스러워야해"):
+--   anim.back이 있는 보스(Aether의 36장을 다 쓴 시트 — 공방 aether_try/build_aether_boss.py --fine) — 그 전에는 서기가 시계(now)로 아무 장에서나 시작해, 친 동작의 끝 · 예고의 처음에 몸이 한 번에 튀었다
+--   ① 서기는 들어설 때 그 앞 동작의 끝 장과 가장 닮은 장(anim.back[동작])부터 잇는다
+--   ② 예고의 처음: 서 있던 장에서 서기 첫 장(치는 동작의 첫 장과 닮았다)으로 짧은 쪽으로 돌아온다(서기 빠르기의 SETTLE배 · 예고의 SETTLE_CAP 몫까지)
+--   ③ 그 뒤 치켜드는 장을 예고 내내 튼다(처음엔 빠르게 · 끝으로 갈수록 느리게, 예고의 RAISE 몫에 다 치켜들고 남은 시간은 그 자세로) — 그 전에는 제 빠르기로 금세 치켜들고 1초 가까이 굳어 있었다
+--   셈은 공방 시험 탭 bossfx.js의 body와 같다
+local SETTLE, SETTLE_CAP, RAISE = 3, 0.3, 0.85
+local function idleFrom(flow, clips, now: number, back): number
+	local c = clips.idle
+	if flow.clip ~= "idle" then
+		flow.idleAt = now
+		flow.idleFrom = (flow.clip and back[flow.clip]) or 1
+	end
+	return (flow.idleFrom - 1 + floor((now - flow.idleAt) * (c.fps or 8))) % #c.frames + 1
+end
+local function pick(state: string, p, t: number, now: number, clips, anim, tail, flow): (string, number, boolean)
 	local fps = (anim and anim.fps) or 12
+	local back = if flow and anim and clips.idle then anim.back else nil
 	local function loop(clip: string, k: number): (string, number, boolean)
 		local c = clips[clip]
+		if clip == "idle" and back then
+			return clip, idleFrom(flow, clips, now, back), false
+		end
 		return clip, floor(now * (c.fps or fps) * k) % #c.frames + 1, false
 	end
 	if state == "roar" and clips.roar then
@@ -503,7 +523,28 @@ function BossFx.body(state: string, p, t: number, now: number, clips, anim, tail
 		return p.clip, r[1] + floor(now * (c.fps or fps)) % (r[2] - r[1] + 1), false
 	end
 	local a = if p and not p.dash and clips[p.clip] and anim then anim[p.clip] else nil
-	if state == "tell" and a then
+	if state == "tell" and a and back then
+		-- (위 「동작 사이를 잇는다」 ② · ③)
+		local s = a.swing or 1
+		local lead = s / fps
+		if flow.tellK == nil or flow.tellP ~= p then
+			flow.tellP = p
+			flow.tellK = if flow.clip == "idle" then flow.frame else 1
+		end
+		if t >= p.tell - lead then
+			return p.clip, min(a.hit - 1, a.hit - s + floor((t - (p.tell - lead)) * fps)) + 1, false
+		end
+		local ci = clips.idle
+		local n: number = #ci.frames
+		local k: number = flow.tellK - 1
+		local d: number = if k <= n // 2 then -k else n - k
+		local ts = min(math.abs(d) / ((ci.fps or 8) * SETTLE), p.tell * SETTLE_CAP)
+		if d ~= 0 and t < ts then
+			return "idle", (k + math.round(d * t / ts)) % n + 1, false
+		end
+		local x = min(1, (t - ts) / max(1e-6, (p.tell - lead - ts) * RAISE))
+		return p.clip, min(a.hit - s - 1, floor(math.sin(x * math.pi / 2) * (a.hit - s - 1) + 0.5)) + 1, false
+	elseif state == "tell" and a then
 		-- 치기 바로 앞의 s장(hit-s ~ hit-1 — 휘두르는 도중)은 예고의 마지막 s장 시간에만 차례로. 그 앞까지는 제 빠르기로 틀고 다 치켜든 자세(hit-s-1)에서 멈춰 기다린다
 		--   swing = 휘두르는 도중의 장 수(공방 design/bosses.js의 BOSS_SHEET — 성벽 거인 · 쇠사슬 간수의 내려치기는 둘). 없으면 하나
 		local s = a.swing or 1
@@ -532,6 +573,16 @@ function BossFx.body(state: string, p, t: number, now: number, clips, anim, tail
 	end
 	local clip, frame = loop("idle", 1)
 	return clip, frame, state == "tell" or state == "act" or state == "dash"
+end
+function BossFx.body(state: string, p, t: number, now: number, clips, anim, tail, flow): (string, number, boolean)
+	local clip, frame, stand = pick(state, p, t, now, clips, anim, tail, flow)
+	if flow then
+		flow.clip, flow.frame = clip, frame
+		if state ~= "tell" then
+			flow.tellK = nil
+		end
+	end
+	return clip, frame, stand
 end
 
 -- 부위가 있는 보스(용암 거인 — 2026-11-04)의 페이즈: 남은 체력으로(서버 sim/lavagim.luau의 partOf와 같은 셈 — 부위의 아래 끝과 같으면 다음 부위)

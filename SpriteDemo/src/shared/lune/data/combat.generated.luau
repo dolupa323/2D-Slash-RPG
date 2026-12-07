@@ -1703,12 +1703,13 @@ return {
 				pause = 1.2,
 				show = 1,
 				anim = {
-					fps = 20,
-					swipe = { hit = 8, to = 16 },
-					breath = { hit = 10, to = 23 },
-					cast = { hit = 10, to = 19 },
-					slam = { hit = 10, to = 17 },
+					fps = 60,
+					swipe = { hit = 24, to = 50, swing = 3 },
+					breath = { hit = 30, to = 71, swing = 3 },
+					cast = { hit = 30, to = 59, swing = 3 },
+					slam = { hit = 30, to = 53, swing = 3 },
 					fall = { hold = 0.8, fade = 0.6 },
+					back = { swipe = 34, breath = 9, cast = 1, slam = 33, roar = 8, death = 31 },
 				},
 				fall = 2.4,
 				gimmick = {
