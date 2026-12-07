@@ -336,3 +336,66 @@ do
 	end
 	expect(n >= 50, "다른 지역의 맵 " .. n)
 end
+
+-- ---- 얕은 언덕(2026-12-07 S669 사용자 "아주 얕은언덕만있어도 위로떴다가 엄청 이상하게나오는거알아?") ----
+--  한두 칸씩 높아지는 계단이 이어진 언덕을 오를 때 화살표는 내내 가는 쪽이다(「위」가 아니다). 전: 붙은 계단 앞 4칸이 모두 「위」 · 계단 셋 넘는 언덕의 37%가 「위」
+do
+	local HALF = G.BOX_W / 2
+	local function arrowAt(key, x, y, tx, ty)
+		local edge = Mesh.route(key, x, y, tx, ty)
+		if edge == nil then
+			return "nil"
+		elseif edge == "same" then
+			return if tx < x then "left" else "right"
+		end
+		local dir = Mesh.dirOf(key, x, y, edge)
+		if edge.kind ~= "walk" and not Mesh.at(edge, x) and math.abs(edge.x - x) <= Navi.TAKE_NEAR then
+			dir = Mesh.actDir(key, y, edge)
+		end
+		return dir
+	end
+	local seen, ups, hills = 0, 0, 0
+	for _, key in { "r3a2", "r9a1", "r9a3", "r4a2", "r4d1", "r3b3" } do
+		expect(SCENES.scenes[key] ~= nil and Mesh.work(key), "맵을 다 쟀다 " .. key)
+		local m = Mesh.of(key)
+		for _, right in { true, false } do
+			local function nextUp(s)
+				for _, b in m.surfaces do
+					local rise = s.y - b.y
+					if (rise == T or rise == 2 * T) and (if right then b.x0 == s.x1 else b.x1 == s.x0) then
+						return b
+					end
+				end
+				return nil
+			end
+			for _, a in m.surfaces do
+				local b = nextUp(a)
+				if b and a.x1 - a.x0 >= 4 * T then
+					-- 언덕의 꼭대기까지(붙은 계단을 따라)
+					local chain, s = { a }, b
+					while s and #chain < 12 do
+						table.insert(chain, s)
+						s = nextUp(s)
+					end
+					local top = chain[#chain]
+					local tx = if right then top.x1 - 8 else top.x0 + 8
+					hills += 1
+					for ci = 1, #chain - 1 do
+						local c = chain[ci]
+						local x, xb = if right then c.x0 + HALF else c.x1 - HALF, if right then c.x1 - HALF else c.x0 + HALF
+						while (right and x <= xb) or (not right and x >= xb) do
+							seen += 1
+							if arrowAt(key, x, c.y, tx, top.y) == "up" then
+								ups += 1
+							end
+							x += if right then 2 else -2
+						end
+					end
+				end
+			end
+		end
+	end
+	expect(hills >= 10, "얕은 계단 · 언덕을 잰 곳 " .. hills)
+	eq(ups, 0, ("얕은 언덕을 오르는 동안 「위」 화살표가 없다(잰 자리 %d)"):format(seen))
+	print(("[MESH] 얕은 언덕 %d곳 · 잰 자리 %d · 위 %d"):format(hills, seen, ups))
+end

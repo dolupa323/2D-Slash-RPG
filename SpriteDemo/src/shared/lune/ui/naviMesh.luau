@@ -386,7 +386,31 @@ function Mesh.dirOf(sceneKey: string, x: number, y: number, edge): string
 	return Mesh.actDir(sceneKey, y, edge)
 end
 
--- 그 길을 뛸 때의 방향(뛸 자리에 섰다고 치고): "down"(하단 점프) · "up"(위의 발판으로 오른다) · "left" | "right"(같은 높이나 아래로 건너뛴다)
+-- 그 발판의 왼쪽(-1) · 오른쪽(1) 끝에 한 번 뛰어 오를 만한 계단 · 턱(STEP_MAX점까지 높은 발판)이 붙어 있는가(발판에 적어 둔다)
+Mesh.STEP_MAX = 3 * T -- 한 번 뛰는 높이(약 57점) 안
+function Mesh.stepAhead(mesh, s, side: number): boolean
+	s.stepSide = s.stepSide or {}
+	local v = s.stepSide[side]
+	if v == nil then
+		v = false
+		for _, w in mesh.surfaces do
+			local rise = s.y - w.y
+			if rise > 0 and rise <= Mesh.STEP_MAX and math.abs(if side > 0 then w.x0 - s.x1 else s.x0 - w.x1) <= T / 2 then
+				v = true
+				break
+			end
+		end
+		s.stepSide[side] = v
+	end
+	return v
+end
+
+-- 그 길을 뛸 때의 방향(뛸 자리에 섰다고 치고): "down"(하단 점프) · "up"(머리 위의 발판으로 오른다) · "left" | "right"(옆으로 건너뛴다 · 옆의 턱 · 계단에 오른다)
+--  2026-12-07 S669 사용자 "화살표 길찾기 화살표 표기 쓰레기같은거 알지 아주 얕은언덕만있어도 위로떴다가 엄청 이상하게나오는거알아?":
+--   전에는 오를 발판이 UP_MIN(10점)만 높아도 「위」였다 — 한 칸(16점) 계단 앞에서도 「위」. 게다가 달려가며 뛰면 닿는 거리(계단에서 4칸 넘게)부터 「여기서 뛴다」로 쳐서
+--   얕은 계단 84곳의 앞 4칸 4,890자리가 모두 「위」였다(↑는 문 · 말 걸기의 키이기도 하다).
+--   이제 가는 쪽 앞에 한 번 뛰어 오를 만한 계단 · 턱이 붙어 있으면(언덕) 가는 쪽(왼쪽 · 오른쪽)을 그대로 가리킨다. 앞이 비어 있는 곳 · 떠 있는 발판 · 2단 점프가 드는 높은 벽은 전처럼 「위」
+--   (머리 위가 아닌 발판을 모두 옆으로 하면 1지역 망루의 비스듬히 위 작은 발판에서 「그 밑으로 가라」가 되어 시험 39가 잡았다 — 붙은 계단만)
 function Mesh.actDir(sceneKey: string, y: number, edge): string
 	if edge.kind == "walk" then
 		return if edge.dir < 0 then "left" else "right"
@@ -396,7 +420,17 @@ function Mesh.actDir(sceneKey: string, y: number, edge): string
 	local mesh = Mesh.of(sceneKey)
 	local to = mesh.surfaces[edge.to]
 	if edge.dir ~= 0 and y - to.y < Mesh.UP_MIN then
-		return if edge.dir < 0 then "left" else "right"
+		return if edge.dir < 0 then "left" else "right" -- 같은 높이 · 아래로 건너뛴다
+	end
+	-- 언덕 · 계단: 가는 쪽 앞에 한 번 뛰어 오를 만한 계단 · 턱이 붙어 있다(이 발판의 끝에서 바로 높아진다) → 그쪽을 가리킨다.
+	--  길이 계단 하나를 건너뛰어 두 칸 위로 뛰든, 벽에 붙어 제자리에서 뛰어 모서리에 올라서든 — 앞으로 걸어가면 벽에 닿고 거기서 뛰면 된다(떨어질 데가 없다).
+	--  (붙은 계단만 보면 계단이 셋 넘게 이어진 언덕 49곳의 8,154자리 가운데 3,000자리가 아직 「위」였다 — 길이 계단을 건너뛰었다.)
+	--  앞이 비어 있는 곳(절벽 끝에서 높은 발판으로 건너뛰기) · 떠 있는 발판 · 2단 점프가 드는 높은 벽은 전처럼 「위」
+	local travel = if edge.dir ~= 0 then edge.dir elseif to.x0 + to.x1 < 2 * edge.x then -1 else 1
+	local from = standingOn(mesh, edge.x, y)
+	local ahead = if travel < 0 then to.x0 + to.x1 < 2 * edge.x else to.x0 + to.x1 > 2 * edge.x
+	if from and ahead and y - to.y >= Mesh.UP_MIN and Mesh.stepAhead(mesh, from, travel) then
+		return if travel < 0 then "left" else "right"
 	end
 	return "up"
 end
