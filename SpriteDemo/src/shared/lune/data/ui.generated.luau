@@ -101,6 +101,7 @@ return {
 		{ id = "winter", name = "눈꽃 달밤", key = false, from = 1, menu = false, need = false },
 		{ id = "xmas", name = "크리스마스", key = false, from = 1, menu = false, need = false },
 		{ id = "chick", name = "병아리 지원", key = false, from = 1, menu = false, need = false },
+		{ id = "yut", name = "윷놀이", key = false, from = 1, menu = true, need = false },
 		{ id = "notice", name = "공지", key = false, from = 1, menu = true, need = false },
 		{ id = "coupon", name = "쿠폰", key = false, from = 1, menu = true, need = false },
 		{ id = "odds", name = "확률", key = false, from = 1, menu = false, need = false },
@@ -167,7 +168,7 @@ return {
 		{
 			id = "with",
 			name = "함께",
-			ids = { "party", "friend", "guild", "channel" },
+			ids = { "party", "friend", "guild", "channel", "yut" },
 		},
 		{
 			id = "trade",
@@ -181,7 +182,7 @@ return {
 		},
 	},
 	menuOther = "그 밖",
-	menuIcon = { bag = "menu_bag", equip = "menu_equip", stat = "menu_stat", skill = "menu_skill", quest = "menu_quest", map = "menu_map", boss = "menu_boss", tome = "menu_note", schedule = "menu_sched", attend = "menu_attend", achieve = "menu_achieve", party = "menu_party", friend = "menu_chat", guild = "menu_guild", channel = "menu_channel", cash = "menu_shop", auction = "menu_auction", coupon = "menu_coupon", notice = "menu_mail", event = "bm_pass", sound = "menu_gear", keys = "menu_gear", ["@arrange"] = "menu_touch", ["@layout"] = "menu_layout", ["@chars"] = "menu_chars", admin = "menu_admin", ["@all"] = "menu_all" },
+	menuIcon = { bag = "menu_bag", equip = "menu_equip", stat = "menu_stat", skill = "menu_skill", quest = "menu_quest", map = "menu_map", boss = "menu_boss", tome = "menu_note", schedule = "menu_sched", attend = "menu_attend", achieve = "menu_achieve", party = "menu_party", friend = "menu_chat", guild = "menu_guild", channel = "menu_channel", yut = "menu_party", cash = "menu_shop", auction = "menu_auction", coupon = "menu_coupon", notice = "menu_mail", event = "bm_pass", sound = "menu_gear", keys = "menu_gear", ["@arrange"] = "menu_touch", ["@layout"] = "menu_layout", ["@chars"] = "menu_chars", admin = "menu_admin", ["@all"] = "menu_all" },
 	layout = {
 		vitals = {
 			barW = 200,

@@ -1123,6 +1123,9 @@ function World.removePlayer(player)
 	-- 파티에서는 저장을 기다리기 전에 뺀다(2026-10-18 검토: 경매장 · 저장을 기다리는 동안(길면 15초) 나간 사람이 파티장으로 남았고, 저장이 오류를 내면 영영 남았다)
 	sendParty(partyLeave(player.UserId))
 	pcall(require(script.Parent.friend).left, s) -- 친구(2026-11-27): 접속 표시 · 받은 · 보낸 친구 신청 · 그 사람의 귓속말 채널을 걷는다
+	if World.yutDeps then
+		pcall(require(script.Parent.yutGame).left, s, World.yutDeps()) -- 윷놀이(2026-12-07 S670): 기다리는 판 = 자리를 비운다 · 두는 판 = 컴퓨터가 이어서 둔다
+	end
 	leaving[player.UserId] = true -- 나가며 저장하는 중(같은 서버로 곧바로 다시 들어오면 이 저장이 끝난 뒤에 읽는다 — addPlayer)
 	if s and s.hero and s.gbRun and World.gbossFinish then
 		pcall(World.gbossFinish, s) -- (2026-11-24) logged out inside the guild boss room: the record so far counts
@@ -8021,6 +8024,33 @@ function World.start()
 		return { ok = ok, msg = msg, view = Xmas.view(wn, now),
 			cash = if ok then Cash.view(s.acct, World.now, s.passes, h.level, CashServer.prices(), CashServer.stocks(), s.hero) else nil }
 	end, World.session))
+	-- 윷놀이(2026-12-07 S670 — server yutGame.luau · 규칙 sim/yut.luau): 사용자 "미니게임 같은거 만들어서 넣을수있나?  여럿이서 할수있는 부루마블같은거" → "윷놀이 룰로"
+	World.yutDeps = function()
+		return {
+			session = function(uid: number)
+				return byUser[uid]
+			end,
+			fire = fire,
+			saveSoon = saveSoon,
+			title = function(t, id: string) -- 이긴 판 수의 칭호(design/yut.js titles)
+				if t.hero and require(lune.sim.titles).give(t.hero, id) then
+					fire("TitleGot", t.player, { id })
+					markName(t)
+					saveSoon(t)
+					if t.scene then
+						task.defer(sendWho, t.scene)
+					end
+				end
+			end,
+		}
+	end
+	Net.OnServer("Yut", Analytics.wrap("Yut", function(player, action: string, a: any, b: any)
+		local s = sessions[player]
+		if not s or not s.acct or not s.hero then
+			return nil
+		end
+		return require(script.Parent.yutGame).on(s, action, a, b, World.yutDeps())
+	end, World.session))
 	-- 병아리 지원(2026-12-05 S649 — sim/chick.luau · 공방 design/chick.js): "view" = 판 · "take" a = 레벨(성장 보상 한 칸 — 병아리 캐릭터로만) · "att" a = 칸(출석 한 칸 — 병아리 캐릭터로만 · 2026-12-06 S656)
 	--  → { ok, msg, view, cash?(펫 · 이름표가 들어 있으면 가진 것) }. 받지 않는 계정이면 view = nil
 	Net.OnServer("Chick", Analytics.wrap("Chick", function(player, action: string, a: any)
@@ -9151,6 +9181,12 @@ function World.start()
 			local okS, errS = pcall(require(script.Parent.santaRaid).step, World.snowDeps(), d, require(lune.sim.winter).clock())
 			if not okS then
 				warn("[santa] " .. tostring(errS))
+			end
+			if World.yutDeps then -- 윷놀이(2026-12-07 S670): 컴퓨터의 수 · 시간이 넘은 차례 · 끝난 판 닫기(0.2초마다)
+				local okY, errY = pcall(require(script.Parent.yutGame).step, World.yutDeps())
+				if not okY then
+					warn("[yut] " .. tostring(errY))
+				end
 			end
 		end
 		-- 저장의 때를 먼저 센다(2026-10-18 검토: 틱에서 오류가 나면 그 뒤의 저장 세기까지 건너뛰어, 오류가 이어지면 영영 저장하지 않았다)

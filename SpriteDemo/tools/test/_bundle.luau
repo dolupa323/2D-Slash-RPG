@@ -6995,6 +6995,8 @@ return {
 			{ id = "firstsnow", name = "첫눈을 기다린 자", color = "#BFE6FF", rule = "event", class = false, boss = false, line = "2026년 겨울 카운트다운의 여덟 날을 모두 채운 사람" },
 			{ id = "chickgrad", name = "다 자란 병아리", color = "#FFE27A", rule = "event", class = false, boss = false, line = "병아리 지원을 Lv.100까지 마친 사람" },
 			{ id = "chickweek", name = "부지런한 병아리", color = "#FFF1B0", rule = "event", class = false, boss = false, line = "병아리 출석 일곱 칸을 모두 채운 사람" },
+			{ id = "yut10", name = "윷판의 한량", color = "#E8C98A", rule = "event", class = false, boss = false, line = "윷놀이에서 사람과 겨뤄 열 판을 이긴 사람" },
+			{ id = "yut50", name = "윷판의 신선", color = "#F2DFA8", rule = "event", class = false, boss = false, line = "윷놀이에서 사람과 겨뤄 쉰 판을 이긴 사람" },
 			{ id = "burnmoon", name = "타오르는 달빛", color = "#FF9D5C", rule = "event", class = false, boss = false, line = "달빛 버닝으로 Lv.100에 닿은 사람" },
 			{ id = "burnfull", name = "꺼지지 않는 달빛", color = "#FFD86B", rule = "event", class = false, boss = false, line = "달빛 버닝으로 Lv.150에 닿은 사람" },
 			{ id = "snowpicker", name = "눈꽃 수집가", color = "#BFE6FF", rule = "event", class = false, boss = false, line = "눈꽃 달밤에 눈꽃 300개를 모은 사람" },
@@ -53701,6 +53703,68 @@ return {
 		["한글 · 영문 · 일본어 · 숫자만 됩니다(띄어쓰기 · 기호 · 낱자 · 일부 한자는 안 됩니다)"] = "Korean, English, Japanese and numbers only (no spaces or symbols)",
 		["보스와 싸우는 중에는 쓸 수 없다"] = "Can't use this during a boss fight",
 		["가장 가까운 마을로 돌아간다. 쓰러져 있을 때 · 배 위 · 보스와 싸우는 중에는 쓸 수 없다."] = "Returns you to the nearest town. Can't be used while knocked out, on a ship or during a boss fight.",
+		["윷놀이"] = "Yut Nori",
+		["열린 판"] = "Open Tables",
+		["열린 판이 없습니다 — 「판 만들기」로 여세요"] = "No open tables — press New Table to open one",
+		["판 만들기"] = "New Table",
+		["앉기"] = "Join",
+		["판에서 나가기"] = "Leave Table",
+		["컴퓨터 넣기"] = "Add CPU",
+		["컴퓨터 빼기"] = "Remove CPU",
+		["시작"] = "Start",
+		["윷 던지기"] = "Throw Yut",
+		["새 말"] = "New Piece",
+		["참먹이"] = "Goal",
+		["{n}자리"] = "Seat {1}",
+		["기다리는 중 {n} / {max}"] = "Waiting {1} / {2}",
+		["두는 중"] = "Playing",
+		["컴퓨터"] = "CPU",
+		["내 차례 — 윷을 던지세요"] = "Your turn — throw the yut",
+		["내 차례 — 나온 윷을 고르고 말을 누르세요"] = "Your turn — pick a throw, then tap a piece",
+		["{name}의 차례"] = "{1}'s turn",
+		["{sec}초"] = "{1}s",
+		["난 말 {n} / {max}"] = "Home {1} / {2}",
+		["도(1)"] = "Do(1)",
+		["개(2)"] = "Gae(2)",
+		["걸(3)"] = "Geol(3)",
+		["윷(4)"] = "Yut(4)",
+		["모(5)"] = "Mo(5)",
+		["빽도(-1)"] = "Back(-1)",
+		["한 번 더!"] = "Throw again!",
+		["{name}의 말을 잡았다! 한 번 더!"] = "Caught {1}'s piece! Throw again!",
+		["{name}에게 잡혔다"] = "Caught by {1}",
+		["{name}의 말이 났다"] = "{1}'s piece reached the goal",
+		["빽도 — 판에 말이 없어 버린다"] = "Back-do — no piece on the board, so it is lost",
+		["{n}등"] = "Rank {1}",
+		["{name} 승리!"] = "{1} wins!",
+		["이긴 판 {n}"] = "Wins {1}",
+		["사람 둘 이상이 끝까지 둔 판만 셉니다"] = "Only games finished by two or more players count",
+		["{sec}초 뒤에 판이 닫힙니다"] = "Table closes in {1}s",
+		["자리가 다 찼습니다"] = "The table is full",
+		["그 판은 닫혔습니다"] = "That table has closed",
+		["열린 판이 너무 많습니다 — 잠시 뒤에 여세요"] = "Too many open tables — try again shortly",
+		["이미 다른 판에 앉아 있습니다"] = "You are already at another table",
+		["도 1 · 개 2 · 걸 3 · 윷 4 · 모 5 · 빽도 뒤로 1 — 윷 · 모 · 잡기는 한 번 더. 모 · 뒷모 · 방에 서면 지름길."] = "Do 1 · Gae 2 · Geol 3 · Yut 4 · Mo 5 · Back-do back 1 — Yut, Mo and catches throw again. Stop on a corner or the center to take a shortcut.",
+		["{name}이(가) 판에서 나갔습니다 — 컴퓨터가 이어서 둡니다"] = "{1} left the table — the CPU plays on",
+		["판이 시작되었습니다"] = "The game has started",
+		["{name} — {res}"] = "{1} — {2}",
+		["{name}이(가) {who}의 말을 잡았다"] = "{1} caught {2}'s piece",
+		["방장이 「시작」을 누르면 시작합니다"] = "The game starts when the leader presses Start",
+		["두 자리 이상이면 시작할 수 있습니다"] = "Two or more seats are needed to start",
+		["나온 윷을 먼저 고르세요"] = "Pick a throw first",
+		["윷판의 한량"] = "Yut Board Idler",
+		["윷놀이에서 사람과 겨뤄 열 판을 이긴 사람"] = "Won 10 games of Yut Nori against other players",
+		["윷판의 신선"] = "Yut Board Sage",
+		["윷놀이에서 사람과 겨뤄 쉰 판을 이긴 사람"] = "Won 50 games of Yut Nori against other players",
+		["같은 서버의 2 ~ 4명이 한 판에 앉아 윷놀이를 둔다: 열린 판 목록 · 판 만들기 · 앉기 · 빈 자리에 컴퓨터 넣기 · 시작 → 왼쪽 = 29밭의 판 · 오른쪽 = 자리 · 윷가락 · 나온 윷 · 「윷 던지기」. 나온 윷을 고르고 말을 누르면 옮긴다(지름길 · 업기 · 잡기 · 빽도). 게임 돈 · 아이템은 걸지 않는다 — 사람과 겨뤄 이긴 판 수로 칭호."] = "2 to 4 players on the same server sit at one table and play Yut Nori. Open a table, join one, or fill empty seats with the CPU. Pick a throw and tap a piece to move it. No money or items are staked — wins against players earn titles.",
+		["도(#)"] = "Do(#)",
+		["개(#)"] = "Gae(#)",
+		["걸(#)"] = "Geol(#)",
+		["윷(#)"] = "Yut(#)",
+		["모(#)"] = "Mo(#)",
+		["빽도(-#)"] = "Back(-#)",
+		["도 # · 개 # · 걸 # · 윷 # · 모 # · 빽도 뒤로 # — 윷 · 모 · 잡기는 한 번 더. 모 · 뒷모 · 방에 서면 지름길."] = "Do # · Gae # · Geol # · Yut # · Mo # · Back-do back # — Yut, Mo and catches throw again. Stop on a corner or the center to take a shortcut.",
+		["같은 서버의 # ~ #명이 한 판에 앉아 윷놀이를 둔다: 열린 판 목록 · 판 만들기 · 앉기 · 빈 자리에 컴퓨터 넣기 · 시작 → 왼쪽 = #밭의 판 · 오른쪽 = 자리 · 윷가락 · 나온 윷 · 「윷 던지기」. 나온 윷을 고르고 말을 누르면 옮긴다(지름길 · 업기 · 잡기 · 빽도). 게임 돈 · 아이템은 걸지 않는다 — 사람과 겨뤄 이긴 판 수로 칭호."] = "# to # players on the same server sit at one table and play Yut Nori on a #-spot board. Open a table, join one, or fill empty seats with the CPU. Pick a throw and tap a piece to move it. No money or items are staked — wins against players earn titles.",
 	},
 }
 
@@ -62700,6 +62764,60 @@ return {
 		["너무 깁니다(한글 · 일본어 #자 · 영문 #자까지)"] = "Demasiado largo (máximo # caracteres coreanos/japoneses o # ingleses)",
 		["보스와 싸우는 중에는 쓸 수 없다"] = "No se puede usar durante un combate contra un jefe",
 		["가장 가까운 마을로 돌아간다. 쓰러져 있을 때 · 배 위 · 보스와 싸우는 중에는 쓸 수 없다."] = "Te lleva a la ciudad más cercana. No se puede usar si estás derrotado, en un barco o contra un jefe.",
+		["윷놀이"] = "Yut Nori",
+		["열린 판"] = "Mesas abiertas",
+		["열린 판이 없습니다 — 「판 만들기」로 여세요"] = "No hay mesas abiertas — pulsa Nueva mesa para abrir una",
+		["판 만들기"] = "Nueva mesa",
+		["앉기"] = "Unirse",
+		["판에서 나가기"] = "Salir de la mesa",
+		["컴퓨터 넣기"] = "Añadir CPU",
+		["컴퓨터 빼기"] = "Quitar CPU",
+		["시작"] = "Iniciar",
+		["윷 던지기"] = "Lanzar yut",
+		["새 말"] = "Nueva ficha",
+		["참먹이"] = "Meta",
+		["{n}자리"] = "Asiento {1}",
+		["기다리는 중 {n} / {max}"] = "Esperando {1} / {2}",
+		["두는 중"] = "Jugando",
+		["컴퓨터"] = "CPU",
+		["내 차례 — 윷을 던지세요"] = "Tu turno — lanza el yut",
+		["내 차례 — 나온 윷을 고르고 말을 누르세요"] = "Tu turno — elige un tiro y toca una ficha",
+		["{name}의 차례"] = "Turno de {1}",
+		["{sec}초"] = "{1} s",
+		["난 말 {n} / {max}"] = "En meta {1} / {2}",
+		["도(#)"] = "Do(#)",
+		["개(#)"] = "Gae(#)",
+		["걸(#)"] = "Geol(#)",
+		["윷(#)"] = "Yut(#)",
+		["모(#)"] = "Mo(#)",
+		["빽도(-#)"] = "Atrás(-#)",
+		["한 번 더!"] = "¡Otra vez!",
+		["{name}의 말을 잡았다! 한 번 더!"] = "¡Atrapaste una ficha de {1}! ¡Otra vez!",
+		["{name}에게 잡혔다"] = "Te atrapó {1}",
+		["{name}의 말이 났다"] = "Una ficha de {1} llegó a la meta",
+		["빽도 — 판에 말이 없어 버린다"] = "Atrás — no tienes fichas en el tablero, se pierde",
+		["{n}등"] = "Puesto {1}",
+		["{name} 승리!"] = "¡{1} gana!",
+		["이긴 판 {n}"] = "Victorias {1}",
+		["사람 둘 이상이 끝까지 둔 판만 셉니다"] = "Solo cuentan las partidas que terminan dos o más jugadores",
+		["{sec}초 뒤에 판이 닫힙니다"] = "La mesa se cierra en {1} s",
+		["자리가 다 찼습니다"] = "La mesa está llena",
+		["그 판은 닫혔습니다"] = "Esa mesa se cerró",
+		["열린 판이 너무 많습니다 — 잠시 뒤에 여세요"] = "Hay demasiadas mesas abiertas — inténtalo en un momento",
+		["이미 다른 판에 앉아 있습니다"] = "Ya estás en otra mesa",
+		["도 # · 개 # · 걸 # · 윷 # · 모 # · 빽도 뒤로 # — 윷 · 모 · 잡기는 한 번 더. 모 · 뒷모 · 방에 서면 지름길."] = "Do # · Gae # · Geol # · Yut # · Mo # · Atrás retrocede # — Yut, Mo y atrapar dan otro tiro. Detente en una esquina o en el centro para tomar un atajo.",
+		["{name}이(가) 판에서 나갔습니다 — 컴퓨터가 이어서 둡니다"] = "{1} salió de la mesa — la CPU sigue jugando",
+		["판이 시작되었습니다"] = "La partida comenzó",
+		["{name} — {res}"] = "{1} — {2}",
+		["{name}이(가) {who}의 말을 잡았다"] = "{1} atrapó una ficha de {2}",
+		["방장이 「시작」을 누르면 시작합니다"] = "La partida empieza cuando el líder pulse Iniciar",
+		["두 자리 이상이면 시작할 수 있습니다"] = "Se necesitan dos o más asientos para empezar",
+		["나온 윷을 먼저 고르세요"] = "Primero elige un tiro",
+		["윷판의 한량"] = "Vago del yut",
+		["윷놀이에서 사람과 겨뤄 열 판을 이긴 사람"] = "Ganó 10 partidas de Yut Nori contra otros jugadores",
+		["윷판의 신선"] = "Sabio del yut",
+		["윷놀이에서 사람과 겨뤄 쉰 판을 이긴 사람"] = "Ganó 50 partidas de Yut Nori contra otros jugadores",
+		["같은 서버의 # ~ #명이 한 판에 앉아 윷놀이를 둔다: 열린 판 목록 · 판 만들기 · 앉기 · 빈 자리에 컴퓨터 넣기 · 시작 → 왼쪽 = #밭의 판 · 오른쪽 = 자리 · 윷가락 · 나온 윷 · 「윷 던지기」. 나온 윷을 고르고 말을 누르면 옮긴다(지름길 · 업기 · 잡기 · 빽도). 게임 돈 · 아이템은 걸지 않는다 — 사람과 겨뤄 이긴 판 수로 칭호."] = "De # a # jugadores del mismo servidor se sientan en una mesa y juegan Yut Nori en un tablero de # casillas. Abre una mesa, únete a una o llena los asientos vacíos con la CPU. Elige un tiro y toca una ficha para moverla. No se apuesta dinero ni objetos — las victorias contra jugadores dan títulos.",
 	},
 }
 
@@ -71699,6 +71817,60 @@ return {
 		["너무 깁니다(한글 · 일본어 #자 · 영문 #자까지)"] = "長すぎます(ハングル · 日本語#文字 · 英字#文字まで)",
 		["보스와 싸우는 중에는 쓸 수 없다"] = "ボス​戦中は​使えません",
 		["가장 가까운 마을로 돌아간다. 쓰러져 있을 때 · 배 위 · 보스와 싸우는 중에는 쓸 수 없다."] = "使うと​一番近い​町に​戻る。​倒れている​時や​船の​上、​ボス​戦中は​使えない。",
+		["윷놀이"] = "ユンノリ",
+		["열린 판"] = "開いている​卓",
+		["열린 판이 없습니다 — 「판 만들기」로 여세요"] = "開いている​卓はありません — 「新しい​卓」で​開いてください",
+		["판 만들기"] = "新しい​卓",
+		["앉기"] = "参加",
+		["판에서 나가기"] = "卓を​離れる",
+		["컴퓨터 넣기"] = "CPUを​追加",
+		["컴퓨터 빼기"] = "CPUを​外す",
+		["시작"] = "開始",
+		["윷 던지기"] = "ユッを​投げる",
+		["새 말"] = "新しい​コマ",
+		["참먹이"] = "ゴール",
+		["{n}자리"] = "{1}席",
+		["기다리는 중 {n} / {max}"] = "待機中 {1} / {2}",
+		["두는 중"] = "対局中",
+		["컴퓨터"] = "CPU",
+		["내 차례 — 윷을 던지세요"] = "あなたの​番 — ユッを​投げてください",
+		["내 차례 — 나온 윷을 고르고 말을 누르세요"] = "あなたの​番 — 出た​目を​選んで​コマを​タップ",
+		["{name}의 차례"] = "{1}の​番",
+		["{sec}초"] = "{1}秒",
+		["난 말 {n} / {max}"] = "上がり {1} / {2}",
+		["도(#)"] = "ト(#)",
+		["개(#)"] = "ケ(#)",
+		["걸(#)"] = "コル(#)",
+		["윷(#)"] = "ユッ(#)",
+		["모(#)"] = "モ(#)",
+		["빽도(-#)"] = "戻り(-#)",
+		["한 번 더!"] = "もう​一度!",
+		["{name}의 말을 잡았다! 한 번 더!"] = "{1}の​コマを​取った! もう​一度!",
+		["{name}에게 잡혔다"] = "{1}に​取られた",
+		["{name}의 말이 났다"] = "{1}の​コマが​上がった",
+		["빽도 — 판에 말이 없어 버린다"] = "戻り — 盤に​コマがないので​無効",
+		["{n}등"] = "{1}位",
+		["{name} 승리!"] = "{1}の​勝ち!",
+		["이긴 판 {n}"] = "勝ち {1}",
+		["사람 둘 이상이 끝까지 둔 판만 셉니다"] = "2人以上で​最後まで​遊んだ​対局だけ​数えます",
+		["{sec}초 뒤에 판이 닫힙니다"] = "{1}秒後に​卓が​閉じます",
+		["자리가 다 찼습니다"] = "席が​埋まりました",
+		["그 판은 닫혔습니다"] = "その​卓は​閉じました",
+		["열린 판이 너무 많습니다 — 잠시 뒤에 여세요"] = "開いている​卓が​多すぎます — 少し​待ってから​開いてください",
+		["이미 다른 판에 앉아 있습니다"] = "すでに​別の​卓に​座っています",
+		["도 # · 개 # · 걸 # · 윷 # · 모 # · 빽도 뒤로 # — 윷 · 모 · 잡기는 한 번 더. 모 · 뒷모 · 방에 서면 지름길."] = "ト# · ケ# · コル# · ユッ# · モ# · 戻りは#マス戻る — ユッ・モ・コマを​取るともう​一度。​角か​中央で​止まると​近道。",
+		["{name}이(가) 판에서 나갔습니다 — 컴퓨터가 이어서 둡니다"] = "{1}が​卓を​離れました — CPUが​続けて​打ちます",
+		["판이 시작되었습니다"] = "対局が​始まりました",
+		["{name} — {res}"] = "{1} — {2}",
+		["{name}이(가) {who}의 말을 잡았다"] = "{1}が{2}の​コマを​取った",
+		["방장이 「시작」을 누르면 시작합니다"] = "リーダーが​「開始」を​押すと​始まります",
+		["두 자리 이상이면 시작할 수 있습니다"] = "2席以上で​開始できます",
+		["나온 윷을 먼저 고르세요"] = "先に​出た​目を​選んでください",
+		["윷판의 한량"] = "ユッ盤の​遊び​人",
+		["윷놀이에서 사람과 겨뤄 열 판을 이긴 사람"] = "ユンノリで​他の​プレイヤーに​10回勝った​人",
+		["윷판의 신선"] = "ユッ盤の​仙人",
+		["윷놀이에서 사람과 겨뤄 쉰 판을 이긴 사람"] = "ユンノリで​他の​プレイヤーに​50回勝った​人",
+		["같은 서버의 # ~ #명이 한 판에 앉아 윷놀이를 둔다: 열린 판 목록 · 판 만들기 · 앉기 · 빈 자리에 컴퓨터 넣기 · 시작 → 왼쪽 = #밭의 판 · 오른쪽 = 자리 · 윷가락 · 나온 윷 · 「윷 던지기」. 나온 윷을 고르고 말을 누르면 옮긴다(지름길 · 업기 · 잡기 · 빽도). 게임 돈 · 아이템은 걸지 않는다 — 사람과 겨뤄 이긴 판 수로 칭호."] = "同じ​サーバーの#〜#人が​1つの​卓に​座り、#マスの​盤で​ユンノリを​遊びます。​卓を​開く、​卓に​参加する、​空いた​席を​CPUで​埋める。​出た​目を​選んで​コマを​タップすると​動きます。​お​金や​アイテムは​賭けません — 他の​プレイヤーに​勝つと​称号がもらえます。",
 	},
 }
 
@@ -80698,6 +80870,60 @@ return {
 		["너무 깁니다(한글 · 일본어 #자 · 영문 #자까지)"] = "ยาว​เกิน​ไป (ไม่​เกิน # ตัว​อักษร​เกาหลี/ญี่ปุ่น หรือ # ตัว​อักษร​อังกฤษ)",
 		["보스와 싸우는 중에는 쓸 수 없다"] = "ใช้​ระหว่าง​ต่อสู้​กับ​บอส​ไม่​ได้",
 		["가장 가까운 마을로 돌아간다. 쓰러져 있을 때 · 배 위 · 보스와 싸우는 중에는 쓸 수 없다."] = "พา​คุณ​กลับ​เมือง​ที่​ใกล้​ที่สุด ใช้​ไม่​ได้​ขณะ​สลบ อยู่​บน​เรือ หรือ​ระหว่าง​ต่อสู้​กับ​บอส",
+		["윷놀이"] = "ยุ​ท​โนรี",
+		["열린 판"] = "โต๊ะ​ที่​เปิด​อยู่",
+		["열린 판이 없습니다 — 「판 만들기」로 여세요"] = "ไม่มี​โต๊ะ​ที่​เปิด​อยู่ — กด โต๊ะ​ใหม่ เพื่อ​เปิด",
+		["판 만들기"] = "โต๊ะ​ใหม่",
+		["앉기"] = "เข้า​ร่วม",
+		["판에서 나가기"] = "ออก​จาก​โต๊ะ",
+		["컴퓨터 넣기"] = "เพิ่ม CPU",
+		["컴퓨터 빼기"] = "เอา CPU ออก",
+		["시작"] = "เริ่ม",
+		["윷 던지기"] = "โยน​ยุท",
+		["새 말"] = "หมาก​ใหม่",
+		["참먹이"] = "เส้น​ชัย",
+		["{n}자리"] = "ที่​นั่ง {1}",
+		["기다리는 중 {n} / {max}"] = "รอ {1} / {2}",
+		["두는 중"] = "กำลัง​เล่น",
+		["컴퓨터"] = "CPU",
+		["내 차례 — 윷을 던지세요"] = "ตา​ของ​คุณ — โยน​ยุท",
+		["내 차례 — 나온 윷을 고르고 말을 누르세요"] = "ตา​ของ​คุณ — เลือก​ผล​โยน​แล้ว​แตะ​หมาก",
+		["{name}의 차례"] = "ตา​ของ {1}",
+		["{sec}초"] = "{1} วิ",
+		["난 말 {n} / {max}"] = "ถึง​เส้น​ชัย {1} / {2}",
+		["도(#)"] = "โด(#)",
+		["개(#)"] = "แก(#)",
+		["걸(#)"] = "กอล(#)",
+		["윷(#)"] = "ยุท(#)",
+		["모(#)"] = "โม(#)",
+		["빽도(-#)"] = "ถอย(-#)",
+		["한 번 더!"] = "โยน​อีก​ครั้ง!",
+		["{name}의 말을 잡았다! 한 번 더!"] = "จับ​หมาก​ของ {1} ได้! โยน​อีก​ครั้ง!",
+		["{name}에게 잡혔다"] = "ถูก {1} จับ",
+		["{name}의 말이 났다"] = "หมาก​ของ {1} ถึง​เส้น​ชัย",
+		["빽도 — 판에 말이 없어 버린다"] = "ถอย — ไม่มี​หมาก​บน​กระดาน จึง​เสีย​ไป",
+		["{n}등"] = "อันดับ {1}",
+		["{name} 승리!"] = "{1} ชนะ!",
+		["이긴 판 {n}"] = "ชนะ {1}",
+		["사람 둘 이상이 끝까지 둔 판만 셉니다"] = "นับ​เฉพาะ​เกม​ที่​ผู้​เล่น​สอง​คน​ขึ้น​ไป​เล่น​จน​จบ",
+		["{sec}초 뒤에 판이 닫힙니다"] = "โต๊ะ​จะ​ปิด​ใน {1} วิ",
+		["자리가 다 찼습니다"] = "โต๊ะ​เต็ม​แล้ว",
+		["그 판은 닫혔습니다"] = "โต๊ะ​นั้น​ปิด​แล้ว",
+		["열린 판이 너무 많습니다 — 잠시 뒤에 여세요"] = "มี​โต๊ะ​เปิด​อยู่​มาก​เกิน​ไป — ลอง​ใหม่​อีก​สัก​ครู่",
+		["이미 다른 판에 앉아 있습니다"] = "คุณ​นั่ง​อยู่​ที่​โต๊ะ​อื่น​แล้ว",
+		["도 # · 개 # · 걸 # · 윷 # · 모 # · 빽도 뒤로 # — 윷 · 모 · 잡기는 한 번 더. 모 · 뒷모 · 방에 서면 지름길."] = "โด # · แก # · กอล # · ยุท # · โม # · ถอย ถอย​หลัง # — ยุท โม และ​การ​จับ ได้​โยน​อีก​ครั้ง หยุด​ที่​มุม​หรือ​ตรง​กลาง​เพื่อ​เข้า​ทาง​ลัด",
+		["{name}이(가) 판에서 나갔습니다 — 컴퓨터가 이어서 둡니다"] = "{1} ออก​จาก​โต๊ะ​แล้ว — CPU เล่น​ต่อ​แทน",
+		["판이 시작되었습니다"] = "เกม​เริ่ม​แล้ว",
+		["{name} — {res}"] = "{1} — {2}",
+		["{name}이(가) {who}의 말을 잡았다"] = "{1} จับ​หมาก​ของ {2}",
+		["방장이 「시작」을 누르면 시작합니다"] = "เกม​จะ​เริ่ม​เมื่อ​หัวหน้า​กด เริ่ม",
+		["두 자리 이상이면 시작할 수 있습니다"] = "ต้อง​มี​อย่าง​น้อย​สอง​ที่​นั่ง​จึง​จะ​เริ่ม​ได้",
+		["나온 윷을 먼저 고르세요"] = "เลือก​ผล​โยน​ก่อน",
+		["윷판의 한량"] = "นักเลง​กระ​ดาน​ยุท",
+		["윷놀이에서 사람과 겨뤄 열 판을 이긴 사람"] = "ชนะ​ยุ​ท​โนรี​กับ​ผู้​เล่น​อื่น 10 เกม",
+		["윷판의 신선"] = "ปราชญ์​กระ​ดาน​ยุท",
+		["윷놀이에서 사람과 겨뤄 쉰 판을 이긴 사람"] = "ชนะ​ยุ​ท​โนรี​กับ​ผู้​เล่น​อื่น 50 เกม",
+		["같은 서버의 # ~ #명이 한 판에 앉아 윷놀이를 둔다: 열린 판 목록 · 판 만들기 · 앉기 · 빈 자리에 컴퓨터 넣기 · 시작 → 왼쪽 = #밭의 판 · 오른쪽 = 자리 · 윷가락 · 나온 윷 · 「윷 던지기」. 나온 윷을 고르고 말을 누르면 옮긴다(지름길 · 업기 · 잡기 · 빽도). 게임 돈 · 아이템은 걸지 않는다 — 사람과 겨뤄 이긴 판 수로 칭호."] = "ผู้​เล่น # ถึง # คนใน​เซิร์ฟเวอร์​เดียวกัน​นั่ง​โต๊ะ​เดียวกัน​แล้ว​เล่น​ยุ​ท​โนรี​บน​กระดาน # ช่อง เปิด​โต๊ะ เข้า​ร่วม​โต๊ะ หรือ​เติม​ที่​ว่าง​ด้วย CPU เลือก​ผล​โยน​แล้ว​แตะ​หมาก​เพื่อ​เดิน ไม่มี​การ​เดิม​พัน​เงิน​หรือ​ไอ​เทม — ชนะ​ผู้​เล่น​อื่น​แล้ว​ได้​ฉายา",
 	},
 }
 
@@ -147134,6 +147360,7 @@ return {
 		{ id = "winter", name = "눈꽃 달밤", key = false, from = 1, menu = false, need = false },
 		{ id = "xmas", name = "크리스마스", key = false, from = 1, menu = false, need = false },
 		{ id = "chick", name = "병아리 지원", key = false, from = 1, menu = false, need = false },
+		{ id = "yut", name = "윷놀이", key = false, from = 1, menu = true, need = false },
 		{ id = "notice", name = "공지", key = false, from = 1, menu = true, need = false },
 		{ id = "coupon", name = "쿠폰", key = false, from = 1, menu = true, need = false },
 		{ id = "odds", name = "확률", key = false, from = 1, menu = false, need = false },
@@ -147200,7 +147427,7 @@ return {
 		{
 			id = "with",
 			name = "함께",
-			ids = { "party", "friend", "guild", "channel" },
+			ids = { "party", "friend", "guild", "channel", "yut" },
 		},
 		{
 			id = "trade",
@@ -147214,7 +147441,7 @@ return {
 		},
 	},
 	menuOther = "그 밖",
-	menuIcon = { bag = "menu_bag", equip = "menu_equip", stat = "menu_stat", skill = "menu_skill", quest = "menu_quest", map = "menu_map", boss = "menu_boss", tome = "menu_note", schedule = "menu_sched", attend = "menu_attend", achieve = "menu_achieve", party = "menu_party", friend = "menu_chat", guild = "menu_guild", channel = "menu_channel", cash = "menu_shop", auction = "menu_auction", coupon = "menu_coupon", notice = "menu_mail", event = "bm_pass", sound = "menu_gear", keys = "menu_gear", ["@arrange"] = "menu_touch", ["@layout"] = "menu_layout", ["@chars"] = "menu_chars", admin = "menu_admin", ["@all"] = "menu_all" },
+	menuIcon = { bag = "menu_bag", equip = "menu_equip", stat = "menu_stat", skill = "menu_skill", quest = "menu_quest", map = "menu_map", boss = "menu_boss", tome = "menu_note", schedule = "menu_sched", attend = "menu_attend", achieve = "menu_achieve", party = "menu_party", friend = "menu_chat", guild = "menu_guild", channel = "menu_channel", yut = "menu_party", cash = "menu_shop", auction = "menu_auction", coupon = "menu_coupon", notice = "menu_mail", event = "bm_pass", sound = "menu_gear", keys = "menu_gear", ["@arrange"] = "menu_touch", ["@layout"] = "menu_layout", ["@chars"] = "menu_chars", admin = "menu_admin", ["@all"] = "menu_all" },
 	layout = {
 		vitals = {
 			barW = 200,
@@ -152174,6 +152401,135 @@ return {
 		stations = { "town", "r1af", "r1bv", "r1cc", "ct", "r2af", "r2bs", "port", "r3ah", "r3t", "r3cs", "r4bh", "r4ch", "seat", "seaf", "r5t", "r5s", "r6t", "r6b1", "r7t", "r7av", "r7bv", "r8t", "r8av", "r8bv", "r9t", "r9av", "r9bv" },
 		fare = { base = 50, step = 20 },
 		words = { title = "역마차", menu = "{name} · 달돈 {n}", more = "다른 정류장 보기", none = "이 땅에는 갈 정류장이 없다네.", ask = "{name}까지 달돈 {n}이네. 가겠나?", board = "탄다", notHere = "마부 곁에서 탄다", far = "배로 가야 하는 곳이다", poor = "달돈이 모자란다", done = "{name}에 닿았다", busy = "지금은 탈 수 없다" },
+	},
+}
+
+end
+MODULES['ReplicatedStorage/shared/lune/data/yut.generated'] = function(script, game, require, task, os, typeof, Vector2, Random, Color3, UDim2, Enum, Instance, warn, print, workspace, tick)
+-- 자동 생성 파일 — 직접 고치지 말 것(dino-workshop/tools/export_lune_game.mjs).
+-- 윷놀이(dino-workshop/js/lune/design/yut.js): seats = 한 판의 자리 · minPlay = 시작에 드는 자리 · pieces = 한 사람의 말 · backdo = 빽도 · flat = 한 가락이 엎어질 셈 ·
+--  throwSec · moveSec = 차례의 시간(넘기면 컴퓨터가 둔다) · botSec = 컴퓨터가 두기 전에 기다리는 초 · stepSec · throwShow = 화면의 움직임 · endStay = 끝난 판을 보여 주는 초 · maxTables = 한 서버의 판 수 ·
+--  titles = 이긴 판 수의 칭호 · colors = 자리의 색 · spots = 29밭의 자리(0 ~ 1) · big = 큰 밭 · look = 창의 치수 · words = 화면의 글. 셈 = shared/lune/sim/yut.luau
+return {
+	seats = 4,
+	minPlay = 2,
+	pieces = 4,
+	backdo = true,
+	flat = 0.5,
+	throwSec = 12,
+	moveSec = 15,
+	botSec = 1.1,
+	stepSec = 0.14,
+	throwShow = 0.9,
+	endStay = 20,
+	maxTables = 9,
+	titles = {
+		{ id = "yut10", wins = 10, name = "윷판의 한량", color = "#E8C98A", line = "윷놀이에서 사람과 겨뤄 열 판을 이긴 사람" },
+		{ id = "yut50", wins = 50, name = "윷판의 신선", color = "#F2DFA8", line = "윷놀이에서 사람과 겨뤄 쉰 판을 이긴 사람" },
+	},
+	colors = { "#D9775F", "#5F9FD9", "#7FBF6A", "#C9A3E0" },
+	spots = {
+		{ 1, 1 },
+		{ 1, 0.8 },
+		{ 1, 0.6 },
+		{ 1, 0.4 },
+		{ 1, 0.2 },
+		{ 1, 0 },
+		{ 0.8, 0 },
+		{ 0.6, 0 },
+		{ 0.4, 0 },
+		{ 0.2, 0 },
+		{ 0, 0 },
+		{ 0, 0.2 },
+		{ 0, 0.4 },
+		{ 0, 0.6 },
+		{ 0, 0.8 },
+		{ 0, 1 },
+		{ 0.2, 1 },
+		{ 0.4, 1 },
+		{ 0.6, 1 },
+		{ 0.8, 1 },
+		{ 0.833, 0.167 },
+		{ 0.667, 0.333 },
+		{ 0.5, 0.5 },
+		{ 0.333, 0.667 },
+		{ 0.167, 0.833 },
+		{ 0.167, 0.167 },
+		{ 0.333, 0.333 },
+		{ 0.667, 0.667 },
+		{ 0.833, 0.833 },
+	},
+	big = { 0, 5, 10, 15, 22 },
+	look = {
+		w = 480,
+		h = 300,
+		top = 18,
+		board = { x = 0, size = 262, margin = 12, foot = 14, spot = 10, bigSpot = 16, piece = 14, hit = 22, dot = 2, dotGap = 4 },
+		side = { x = 276, w = 204 },
+		seatH = 24,
+		stick = { w = 10, h = 40, gap = 7, y = 120 },
+		chip = { w = 48, h = 22, gap = 4, y = 168, max = 4 },
+		btnY = 196,
+		msgY = 228,
+		leaveY = 262,
+		lobbyTop = 30,
+		lobbyRow = 24,
+		mat = "#3E3428",
+		line = "#B89A66",
+		spotFill = "#2A231B",
+		spotEdge = "#D8BE8A",
+		flat = "#E6D3A8",
+		round = "#94653A",
+		mark = "#5A3A1E",
+		backdoMark = "#C0504D",
+	},
+	words = {
+		title = "윷놀이",
+		lobby = "열린 판",
+		none = "열린 판이 없습니다 — 「판 만들기」로 여세요",
+		make = "판 만들기",
+		join = "앉기",
+		leave = "판에서 나가기",
+		bot = "컴퓨터 넣기",
+		botOut = "컴퓨터 빼기",
+		start = "시작",
+		throw = "윷 던지기",
+		newPiece = "새 말",
+		goal = "참먹이",
+		seat = "{n}자리",
+		waiting = "기다리는 중 {n} / {max}",
+		playing = "두는 중",
+		host = "방장",
+		computer = "컴퓨터",
+		turnMe = "내 차례 — 윷을 던지세요",
+		pickMe = "내 차례 — 나온 윷을 고르고 말을 누르세요",
+		turnOf = "{name}의 차례",
+		left = "{sec}초",
+		home = "난 말 {n} / {max}",
+		results = { "도(1)", "개(2)", "걸(3)", "윷(4)", "모(5)" },
+		backdo = "빽도(-1)",
+		again = "한 번 더!",
+		caught = "{name}의 말을 잡았다! 한 번 더!",
+		caughtBy = "{name}에게 잡혔다",
+		out = "{name}의 말이 났다",
+		lost = "빽도 — 판에 말이 없어 버린다",
+		rank = "{n}등",
+		winner = "{name} 승리!",
+		countWin = "이긴 판 {n}",
+		noCount = "사람 둘 이상이 끝까지 둔 판만 셉니다",
+		closeIn = "{sec}초 뒤에 판이 닫힙니다",
+		full = "자리가 다 찼습니다",
+		gone = "그 판은 닫혔습니다",
+		tooMany = "열린 판이 너무 많습니다 — 잠시 뒤에 여세요",
+		busy = "이미 다른 판에 앉아 있습니다",
+		rules = "도 1 · 개 2 · 걸 3 · 윷 4 · 모 5 · 빽도 뒤로 1 — 윷 · 모 · 잡기는 한 번 더. 모 · 뒷모 · 방에 서면 지름길.",
+		leftGame = "{name}이(가) 판에서 나갔습니다 — 컴퓨터가 이어서 둡니다",
+		began = "판이 시작되었습니다",
+		threw = "{name} — {res}",
+		caughtOther = "{name}이(가) {who}의 말을 잡았다",
+		hostWait = "방장이 「시작」을 누르면 시작합니다",
+		needMore = "두 자리 이상이면 시작할 수 있습니다",
+		pickFirst = "나온 윷을 먼저 고르세요",
 	},
 }
 
@@ -158390,7 +158746,7 @@ end
 
 local MAGIC = "[%^%$%(%)%%%.%[%]%*%+%-%?]"
 local NUMPAT = "(%-?[%d%.,]+[KMB]?)" -- (숫자 자리: 큰 수는 영문에서 K · M · B가 붙는다 — format.short)
-local NUMSLOT = { n = true, lv = true, pct = true, max = true, a = true, b = true, cap = true, days = true, fee = true, hi = true, lo = true, hp = true, job = true, level = true, m = true, month = true, need = true, p = true, power = true, price = true, ratio = true, s = true, today = true, left = true }
+local NUMSLOT = { n = true, lv = true, pct = true, max = true, a = true, b = true, cap = true, days = true, fee = true, hi = true, lo = true, hp = true, job = true, level = true, m = true, month = true, need = true, p = true, power = true, price = true, ratio = true, s = true, today = true, left = true, sec = true } -- (sec: 2026-12-07 S670 윷놀이 「{sec}초」 — 글 자리로 보면 「Narae 승리! · 13초 …」의 앞 글까지 잡아 영문이 뒤섞였다)
 -- 언어마다 사전(2026-12-06 S663 — 사용자 "인게임 언어전환 태국어,스페인어 만들고"): 영문 사전을 바탕으로 그 언어의 번역을 덮는다 —
 --  번역이 아직 없는 글(새로 더한 글 · 검사를 못 지난 글)은 영문으로 보인다. 공방 lang/loc → tools/lang_export.mjs가 lang_<언어>.generated.luau를 쓴다
 local loadedCode = nil :: string?
@@ -158993,6 +159349,7 @@ local packets = {
 	Winter = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any }, RateLimit = { PerSecond = 3, Burst = 6 } },
 	Chick = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any }, RateLimit = { PerSecond = 4, Burst = 8 } }, -- 병아리 지원(2026-12-05 S649 — sim/chick.luau): "view" · "take" 레벨(성장 보상 한 칸) · "att" 칸(출석 한 칸) → { ok, msg?, view, cash? }
 	Xmas = { Kind = "Function", Direction = "ClientToServer", Args = { t.string }, RateLimit = { PerSecond = 2, Burst = 4 } }, -- 크리스마스(2026-11-28 — sim/xmas.luau): "view" · "claim" → { ok, msg?, view, got?, cash? }
+	Yut = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any, t.any }, RateLimit = { PerSecond = 6, Burst = 12 } }, -- 윷놀이(2026-12-07 S670 — server yutGame.luau): "list" · "make" · "join" 판 · "leave" · "bot" · "botOut" · "start" · "throw" · "move" 윷의 몇째 · 밭|"new" → { ok, msg?, list, view? }
 	Countdown = { Kind = "Function", Direction = "ClientToServer", Args = { t.string }, RateLimit = { PerSecond = 2, Burst = 4 } }, -- 겨울 카운트다운: "view" · "claim" → { view, fresh?, got?, why?, title? }(2026-11-24)
 	-- 업적(2026-10-15): "view" = { view = { score, rows = { [id] = { have, need, st } } } } · "claim" id = 그 업적의 보상 · "all" = 받을 것을 모두 { view, got, why }
 	Achieve = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any }, RateLimit = { PerSecond = 3, Burst = 6 } },
@@ -159063,6 +159420,7 @@ local packets = {
 	SnowFly = { Kind = "Event", Direction = "ServerToClient", Doc = "마을 눈싸움(2026-11-28): 누군가 눈덩이를 던졌다 — 장면, 던진 사람의 번호, 손의 x, y, 보는 쪽(던진 사람에게는 보내지 않는다 — 제 화면이 먼저 그린다)" },
 	SnowHit = { Kind = "Event", Direction = "ServerToClient", Doc = "마을 눈싸움: 눈덩이가 맞았다 — 장면, 맞은 사람의 번호, 맞은 자리 x, y, 피해, 던진 사람의 번호(같은 맵 모두에게 — 흰 눈가루 · 숫자 · 그 눈덩이를 거둔다)" },
 	SnowMatch = { Kind = "Event", Direction = "ServerToClient", Doc = "대형마을의 눈싸움 한 판(2026-12-01): 내 머리 위에 띄울 글(든 팀 · 점수), 팀(1 청 · 2 백)" },
+	YutState = { Kind = "Event", Direction = "ServerToClient", Doc = "윷놀이(2026-12-07 S670): 내가 앉은 판이 바뀌었다 — { id, host, phase(wait · play · end · closed), seats, st(규칙의 판), left(내 차례의 남은 초), close, ev(마지막 일), seq, counted }" },
 	Santa = { Kind = "Event", Direction = "ServerToClient", Doc = "산타 레이드(2026-12-02 — sim/santa.luau Santa.snap): 장면, 산타의 판 { id, ph, t, x, dir, y, from, to, hp, max } — 처음 들어설 때 · 바뀔 때 · 2초마다" },
 	SnowHave = { Kind = "Event", Direction = "ServerToClient", Doc = "마을 눈싸움: 내가 든 눈덩이의 수(뭉치거나 던진 뒤 · 맵을 옮기면 0) · 이번에 맞힌 누적 수(칭호까지 — 없으면 nil)" },
 	Act = { Kind = "Event", Direction = "ServerToClient", Doc = "다른 사람이 기술을 쓴다: 누구, 기술, 구간, x, y, 보는 쪽, 모은 단계(힘 모으기 — 없으면 0), 살라맨더의 강화판인가, 사출기의 모습(0 안 배움 · 1 켬 · 2 끔 — 무니의 모드, 2026-11-19)" },
@@ -159288,7 +159646,7 @@ end
 function Account.new()
 	-- spent = 이 계정이 게임에 쓴 로벅스(명예의 전당의 후원 판) · sound = 소리 설정
 	-- market = 경매장에 맡긴 것(올린 물건 · 아직 찾지 않은 것 — sim/market.luau). 창고처럼 계정의 캐릭터들이 같이 본다
-	return { next = 1, last = false, chars = {}, store = false, storeGot = {}, broken = {}, spent = 0, sound = Account.soundDefault(), market = Market.newBook(), tutDone = false, att = Attend.new(), ach = Achieve.new(), bm = Cash.new(), macro = Macro.newSaved(), menu = false, keys = false, evGift = {}, cd = Countdown.new(), wn = Winter.new(), keyType = false, titleBox = {}, ck = false } -- (ck = 병아리 지원의 기록 — false = 받지 않는 계정 · 첫 캐릭터를 만들 때 생긴다: sim/chick.luau · 2026-12-05) -- (titleBox = 창고에 맡긴 칭호 { [id] = true } — 2026-12-05 · sim/titles.luau) -- (keyType = 조작 타입 "arrow" · "wasd" · 고르지 않았으면 false — 2026-11-24 저녁) -- evGift = 접속 선물을 받은 해 { [선물] = 해 }(2026-11-10 빼빼로 데이 — sim/event.luau) -- menu = 메뉴 단추의 차례(끌어 옮긴 것 — 없으면 처음 차례) · att = 출석(sim/attend.luau) · ach = 업적(sim/achieve.luau) — 계정의 것(2026-10-15) -- tutDone = 이 계정의 캐릭터가 튜토리얼 「달빛 꿈」을 한 번 끝냈다(그 뒤의 새 캐릭터는 건너뛸 수 있다)
+	return { next = 1, last = false, chars = {}, store = false, storeGot = {}, broken = {}, spent = 0, sound = Account.soundDefault(), market = Market.newBook(), tutDone = false, att = Attend.new(), ach = Achieve.new(), bm = Cash.new(), macro = Macro.newSaved(), menu = false, keys = false, evGift = {}, cd = Countdown.new(), wn = Winter.new(), keyType = false, titleBox = {}, ck = false, yut = { w = 0, p = 0 } } -- (ck = 병아리 지원의 기록 — false = 받지 않는 계정 · 첫 캐릭터를 만들 때 생긴다: sim/chick.luau · 2026-12-05) -- (titleBox = 창고에 맡긴 칭호 { [id] = true } — 2026-12-05 · sim/titles.luau) -- (keyType = 조작 타입 "arrow" · "wasd" · 고르지 않았으면 false — 2026-11-24 저녁) -- evGift = 접속 선물을 받은 해 { [선물] = 해 }(2026-11-10 빼빼로 데이 — sim/event.luau) -- menu = 메뉴 단추의 차례(끌어 옮긴 것 — 없으면 처음 차례) · att = 출석(sim/attend.luau) · ach = 업적(sim/achieve.luau) — 계정의 것(2026-10-15) -- tutDone = 이 계정의 캐릭터가 튜토리얼 「달빛 꿈」을 한 번 끝냈다(그 뒤의 새 캐릭터는 건너뛸 수 있다)
 end
 
 -- 이름을 견줄 때의 꼴(영문은 소문자로 — Moon과 moon은 같은 이름이다)
@@ -159713,7 +160071,15 @@ function Account.pack(acct)
 	for _, raw in acct.broken do
 		table.insert(chars, raw)
 	end
-	return { v = Account.VERSION, next = acct.next, last = acct.last, chars = chars, store = acct.store, storeGot = acct.storeGot, spent = acct.spent, sound = acct.sound, market = Market.packBook(acct.market), tutDone = acct.tutDone == true, att = Attend.pack(acct.att), ach = Achieve.pack(acct.ach), bm = Cash.pack(acct.bm), macro = Macro.pack(acct.macro), menu = acct.menu, keys = acct.keys, evGift = acct.evGift, cd = Countdown.pack(acct.cd or Countdown.new()), wn = Winter.pack(acct.wn or Winter.new()), keyType = acct.keyType or false, titleBox = Titles.packBox(acct.titleBox), ck = Chick.pack(acct.ck) }
+	return { v = Account.VERSION, next = acct.next, last = acct.last, chars = chars, store = acct.store, storeGot = acct.storeGot, spent = acct.spent, sound = acct.sound, market = Market.packBook(acct.market), tutDone = acct.tutDone == true, att = Attend.pack(acct.att), ach = Achieve.pack(acct.ach), bm = Cash.pack(acct.bm), macro = Macro.pack(acct.macro), menu = acct.menu, keys = acct.keys, evGift = acct.evGift, cd = Countdown.pack(acct.cd or Countdown.new()), wn = Winter.pack(acct.wn or Winter.new()), keyType = acct.keyType or false, titleBox = Titles.packBox(acct.titleBox), ck = Chick.pack(acct.ck), yut = Account.packYut(acct.yut) }
+end
+
+-- 윷놀이의 기록(2026-12-07 S670): 숫자만 — 없거나 이상하면 0
+function Account.packYut(y: any)
+	local function n(v)
+		return if type(v) == "number" and v == v and v >= 0 then math.floor(v) else 0
+	end
+	return { w = n(type(y) == "table" and y.w), p = n(type(y) == "table" and y.p) }
 end
 
 function Account.unpack(data: any)
@@ -159768,6 +160134,7 @@ function Account.unpack(data: any)
 	acct.keyType = if data.keyType == "arrow" or data.keyType == "wasd" then data.keyType else false -- 조작 타입(2026-11-24 저녁 — 고르지 않은 계정은 false = 방향키 타입)
 	acct.titleBox = Titles.unpackBox(data.titleBox) -- 창고에 맡긴 칭호(2026-12-05 — 그 전의 저장 = 빈 창고)
 	acct.ck = Chick.unpack(data.ck) -- 병아리 지원(2026-12-05 S649 — 그 전의 저장 = false: 아직 병아리가 없었다 · 받을 수 있는지는 Chick.open이 캐릭터 레벨로 본다 — S650)
+	acct.yut = Account.packYut(data.yut) -- 윷놀이(2026-12-07 S670 — server yutGame.luau): w = 사람과 겨뤄 이긴 판 · p = 사람 둘 이상으로 끝까지 둔 판(그 전의 저장 = 0 · 0)
 	acct.ach = Achieve.unpack(data.ach)
 	-- 튜토리얼을 한 번 끝냈는가: 저장된 표시, 또는 튜토리얼이 생기기 전(2026-10-14)의 캐릭터 · 꿈에서 깬 캐릭터가 있다
 	acct.tutDone = data.tutDone == true
@@ -188119,6 +188486,512 @@ end
 return Xmas
 
 end
+MODULES['ReplicatedStorage/shared/lune/sim/yut'] = function(script, game, require, task, os, typeof, Vector2, Random, Color3, UDim2, Enum, Instance, warn, print, workspace, tick)
+-- 윷놀이의 규칙 · 셈(공방 js/lune/design/yut.js — 2026-12-07 S670).
+--  사용자 2026-12-07: "미니게임 같은거 만들어서 넣을수있나?  여럿이서 할수있는 부루마블같은거" → "윷놀이 룰로".
+--  화면을 모르는 셈 — 서버(server/lune/modules/yutGame.luau) · 창(client ui/yutWindow.luau) · 시험(247)이 같이 쓴다.
+--  규칙(출처와 제가 정한 것은 design/yut.js의 머리글):
+--   판 29밭(0 ~ 19 바깥 · 0 = 참먹이 · 20 ~ 24 모 → 찌모 안길 · 22 = 방 · 25 ~ 28 뒷모 → 참먹이 안길) · 한 사람 말 넷 · 도 1 ~ 모 5 · 빽도 = 뒤로 1.
+--   윷 · 모 · 잡기 = 한 번 더 · 업기(제 말 위에 서면 함께 간다 · 잡히면 모두 처음으로) · 모 · 뒷모 · 방에 「정확히 서야」 꺾는다.
+--   참먹이에 닿거나 지나면 난다 · 도 자리에서 빽도면 참먹이에 선다(다음에 무엇이 나와도 난다) · 판에 말이 없을 때의 빽도는 버린다.
+--  판의 표 st = {
+--    seats = { [자리] = { id = UserId(컴퓨터 0) · name · bot = 컴퓨터인가 · cls = 직업(말 그림) · gone = 판 도중에 일어났다 } } ·
+--    pieces = { [자리] = { [1 ~ 넷] = { at = "home" | "board" | "done", route = 길(1 ~ 4), idx = 길의 몇째 밭(0부터), goal = 빽도로 참먹이에 섰다 } } } ·
+--    order = 차례(자리 번호들) · turn = order의 몇째 · throws = 남은 던지기 · results = 나온 윷(1 ~ 5 · -1 = 빽도 — 아직 쓰지 않은 것) ·
+--    phase = "throw" | "move" | "end" · winner = 이긴 자리 · ranks = 등수(자리 번호들) · turns = 지난 차례 수
+--  }
+local D = require(script.Parent.Parent.data["yut.generated"])
+
+local Yut = {}
+Yut.D = D
+Yut.BACKDO = -1
+
+-- 길: 밭 번호의 줄(앞의 밭부터) — idx = 0부터 센 자리(spot = route[idx + 1]) · idx >= #route = 났다(참먹이에 닿거나 지났다)
+Yut.ROUTES = {
+	{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19 }, -- 1 바깥 한 바퀴
+	{ 0, 1, 2, 3, 4, 5, 20, 21, 22, 23, 24, 15, 16, 17, 18, 19 }, -- 2 모에서 꺾어 방을 지나 찌모로
+	{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 25, 26, 22, 27, 28 }, -- 3 뒷모에서 꺾어 방을 지나 참먹이로
+	{ 0, 1, 2, 3, 4, 5, 20, 21, 22, 27, 28 }, -- 4 모에서 꺾어 방에 서서 참먹이로
+}
+local ROUTES = Yut.ROUTES
+
+-- 그 길의 몇째에 있는 밭
+function Yut.spotOf(route: number, idx: number): number
+	return ROUTES[route][idx + 1] or 0
+end
+
+-- 길 r의 밭 spot의 자리(없으면 nil)
+local function idxIn(r: number, spot: number): number?
+	for i, s in ROUTES[r] do
+		if s == spot then
+			return i - 1
+		end
+	end
+	return nil
+end
+
+-- 어느 밭에 「섰을 때」 그 말이 다음에 갈 길: 모(5)에 서면 2 · 뒷모(10)에 서면 3 · 방(22)에 서면 참먹이 쪽(3의 길이면 그대로 · 아니면 4) ·
+--  바깥의 다른 밭은 바깥 길(1) — 단 찌모 뒤의 바깥(15 ~ 19)과 방 뒤의 안길(27 · 28)은 지금 길 그대로(앞으로 가는 길은 같고 빽도로 돌아가는 길만 다르다)
+function Yut.settle(route: number, spot: number): (number, number)
+	local r = route
+	if spot == 5 or spot == 20 or spot == 21 or spot == 23 or spot == 24 then
+		r = 2
+	elseif spot == 10 or spot == 25 or spot == 26 then
+		r = 3
+	elseif spot == 22 then
+		r = if route == 3 then 3 else 4
+	elseif spot >= 15 and spot <= 19 then
+		r = if route == 2 then 2 else 1
+	elseif spot == 27 or spot == 28 then
+		r = if route == 3 then 3 else 4
+	else
+		r = 1
+	end
+	return r, idxIn(r, spot) :: number
+end
+
+-- 새 판(자리 = { { id, name, bot, cls } … } · rng = 0 ~ 1의 수를 주는 함수 — 차례를 섞는다)
+function Yut.new(seats, rng: () -> number)
+	local st = { seats = {}, pieces = {}, order = {}, turn = 1, throws = 1, results = {}, phase = "throw", turns = 0 }
+	for i, s in seats do
+		st.seats[i] = { id = s.id or 0, name = s.name or "", bot = s.bot == true, cls = s.cls, gone = false }
+		local ps = {}
+		for k = 1, D.pieces do
+			ps[k] = { at = "home", route = 1, idx = 0, goal = false }
+		end
+		st.pieces[i] = ps
+		table.insert(st.order, i)
+	end
+	for i = #st.order, 2, -1 do -- 차례는 무작위(제가 정한 것)
+		local j = math.clamp(math.floor(rng() * i) + 1, 1, i)
+		st.order[i], st.order[j] = st.order[j], st.order[i]
+	end
+	return st
+end
+
+-- 지금 차례의 자리
+function Yut.current(st): number
+	return st.order[st.turn]
+end
+
+-- 윷가락 넷 던지기: flats = 평평한 면이 위로 온 가락(1번 가락 = 빽도 표시) → 결과(도 1 · 개 2 · 걸 3 · 윷 4 · 모 5(모두 엎어짐) · 빽도 -1)
+function Yut.roll(rng: () -> number): ({ boolean }, number)
+	local sticks, n = {}, 0
+	for k = 1, 4 do
+		sticks[k] = rng() < D.flat
+		if sticks[k] then
+			n += 1
+		end
+	end
+	if n == 0 then
+		return sticks, 5
+	elseif n == 1 and sticks[1] and D.backdo then
+		return sticks, Yut.BACKDO
+	end
+	return sticks, n
+end
+
+-- 결과의 이름(도 · 개 · 걸 · 윷 · 모 · 빽도)
+function Yut.nameOf(result: number): string
+	if result == Yut.BACKDO then
+		return D.words.backdo
+	end
+	return D.words.results[result] or "?"
+end
+
+-- 그 자리의 말 가운데 판 위에서 같은 밭에 선 무리들: { [밭] = { 말 번호들 } }
+local function stacks(st, seat: number)
+	local out = {}
+	for k, p in st.pieces[seat] do
+		if p.at == "board" then
+			local spot = Yut.spotOf(p.route, p.idx)
+			out[spot] = out[spot] or {}
+			table.insert(out[spot], k)
+		end
+	end
+	return out
+end
+Yut.stacks = stacks
+
+-- 그 밭에 선 남의 말들: { { seat, 말 번호들 } … }
+local function others(st, seat: number, spot: number)
+	local out = {}
+	for s, ps in st.pieces do
+		if s ~= seat then
+			local ks = {}
+			for k, p in ps do
+				if p.at == "board" and Yut.spotOf(p.route, p.idx) == spot then
+					table.insert(ks, k)
+				end
+			end
+			if #ks > 0 then
+				table.insert(out, { seat = s, ks = ks })
+			end
+		end
+	end
+	return out
+end
+
+-- 한 말(또는 무리의 앞 말)을 result만큼 옮긴 끝: (길, 자리, 지나간 밭들, 났는가)
+--  p = { route, idx, at, goal } · 새 말(at = "home")은 참먹이(0)에서 출발
+function Yut.step(p, result: number): (number, number, { number }, boolean)
+	local route, idx = p.route, p.idx
+	if p.at == "home" then
+		route, idx = 1, 0
+	end
+	local path = {}
+	if result == Yut.BACKDO then
+		if idx <= 0 then
+			return route, idx, path, false -- (판 밖의 말 · 참먹이의 말은 빽도로 움직이지 않는다 — moves가 거른다)
+		end
+		idx -= 1
+		local spot = Yut.spotOf(route, idx)
+		table.insert(path, spot)
+		local r2, i2 = Yut.settle(route, spot)
+		return r2, i2, path, false
+	end
+	if p.at == "board" and p.goal then -- 빽도로 참먹이에 선 말: 무엇이 나와도 난다
+		return route, #ROUTES[route], { 0 }, true
+	end
+	local last = #ROUTES[route]
+	for _ = 1, result do
+		idx += 1
+		if idx >= last then
+			table.insert(path, 0) -- 참먹이에 닿았다 = 났다(남는 칸은 버린다)
+			return route, last, path, true
+		end
+		table.insert(path, Yut.spotOf(route, idx))
+	end
+	local r2, i2 = Yut.settle(route, Yut.spotOf(route, idx))
+	return r2, i2, path, false
+end
+
+-- 그 자리가 나온 윷 하나(results의 ri째)로 둘 수 있는 수: { { from = 밭 | "new", ks = 옮기는 말들, to = 밭 | "goal", path, catch = { { seat, ks } } } … }
+function Yut.moves(st, seat: number, ri: number)
+	local result = st.results[ri]
+	local out = {}
+	if not result then
+		return out
+	end
+	for spot, ks in stacks(st, seat) do
+		local p = st.pieces[seat][ks[1]]
+		if result == Yut.BACKDO and p.idx <= 0 then
+			continue -- 참먹이에 선 말은 뒤로 가지 않는다(제가 정한 것)
+		end
+		local _r, i2, path, done = Yut.step(p, result)
+		local r2 = _r
+		local to = if done then "goal" else Yut.spotOf(r2, i2)
+		table.insert(out, { from = spot, ks = ks, to = to, path = path, catch = if done then {} else others(st, seat, to :: number) })
+	end
+	if result ~= Yut.BACKDO then
+		for k, p in st.pieces[seat] do
+			if p.at == "home" then
+				local r2, i2, path, done = Yut.step(p, result)
+				local to = if done then "goal" else Yut.spotOf(r2, i2)
+				table.insert(out, { from = "new", ks = { k }, to = to, path = path, catch = if done then {} else others(st, seat, to :: number) })
+				break -- 새 말은 하나만 보인다(어느 말이든 같다)
+			end
+		end
+	end
+	table.sort(out, function(a, b)
+		return tostring(a.from) < tostring(b.from)
+	end)
+	return out
+end
+
+-- 남은 윷 가운데 하나라도 둘 수 있는가
+function Yut.canMove(st, seat: number): boolean
+	for ri = 1, #st.results do
+		if #Yut.moves(st, seat, ri) > 0 then
+			return true
+		end
+	end
+	return false
+end
+
+-- 다 난 말의 수
+function Yut.doneCount(st, seat: number): number
+	local n = 0
+	for _, p in st.pieces[seat] do
+		if p.at == "done" then
+			n += 1
+		end
+	end
+	return n
+end
+
+-- 참먹이까지 남은 밭의 합(집의 말 = 한 바퀴 20)
+function Yut.remain(st, seat: number): number
+	local n = 0
+	for _, p in st.pieces[seat] do
+		if p.at == "home" then
+			n += #ROUTES[1]
+		elseif p.at == "board" then
+			n += if p.goal then 1 else #ROUTES[p.route] - p.idx
+		end
+	end
+	return n
+end
+
+-- 등수: 다 난 말이 많은 사람 → 남은 밭이 적은 사람 → 차례가 앞인 사람
+function Yut.rank(st): { number }
+	local list = table.clone(st.order)
+	local pos = {}
+	for i, s in st.order do
+		pos[s] = i
+	end
+	table.sort(list, function(a, b)
+		if st.winner == a then
+			return true
+		elseif st.winner == b then
+			return false
+		end
+		local da, db = Yut.doneCount(st, a), Yut.doneCount(st, b)
+		if da ~= db then
+			return da > db
+		end
+		local ra, rb = Yut.remain(st, a), Yut.remain(st, b)
+		if ra ~= rb then
+			return ra < rb
+		end
+		return pos[a] < pos[b]
+	end)
+	return list
+end
+
+-- 차례를 다음 사람에게
+function Yut.nextTurn(st)
+	st.turn = st.turn % #st.order + 1
+	st.throws, st.results, st.phase = 1, {}, "throw"
+	st.turns += 1
+end
+
+-- 던질 것이 다 끝났을 때: 둘 수 있는 윷이 있으면 "move" · 없으면 남은 윷을 버리고 다음 차례. 돌려주는 것 = 버린 윷들
+local function afterThrows(st): { number }
+	local lost = {}
+	if st.throws > 0 then
+		st.phase = "throw"
+		return lost
+	end
+	local seat = Yut.current(st)
+	if #st.results > 0 and Yut.canMove(st, seat) then
+		st.phase = "move"
+		return lost
+	end
+	lost = st.results
+	Yut.nextTurn(st)
+	return lost
+end
+
+-- 던지기(서버가 굴린 결과를 넣는다): 돌려주는 것 = { seat, sticks, result, again = 한 번 더, lost = 버린 윷들 }
+function Yut.throw(st, sticks: { boolean }, result: number)
+	if st.phase ~= "throw" or st.throws <= 0 then
+		return nil
+	end
+	local seat = Yut.current(st)
+	st.throws -= 1
+	table.insert(st.results, result)
+	local again = result == 4 or result == 5
+	if again then
+		st.throws += 1
+	end
+	local turnWas = st.turn
+	local lost = afterThrows(st)
+	return { seat = seat, sticks = sticks, result = result, again = again, lost = lost, passed = st.turn ~= turnWas }
+end
+
+-- 말 옮기기: ri = 쓸 윷(results의 몇째) · from = 밭 번호 | "new" → 돌려주는 것 = { seat, result, from, path, to, ks, catch = { { seat, n } }, out = 난 말 수, again = 잡아서 한 번 더, win, lost }
+function Yut.move(st, ri: number, from: any)
+	if st.phase ~= "move" then
+		return nil
+	end
+	local seat = Yut.current(st)
+	local pick
+	for _, m in Yut.moves(st, seat, ri) do
+		if m.from == from then
+			pick = m
+			break
+		end
+	end
+	if not pick then
+		return nil
+	end
+	local result = table.remove(st.results, ri)
+	local lead = st.pieces[seat][pick.ks[1]]
+	local r2, i2, _path, done = Yut.step(lead, result)
+	local ev = { seat = seat, result = result, from = from, path = pick.path, to = pick.to, ks = pick.ks, catch = {}, out = 0, again = false }
+	for _, k in pick.ks do
+		local p = st.pieces[seat][k]
+		if done then
+			p.at, p.goal = "done", false
+			ev.out += 1
+		else
+			p.at, p.route, p.idx = "board", r2, i2
+			p.goal = result == Yut.BACKDO and i2 == 0
+		end
+	end
+	if not done then
+		local spot = pick.to :: number
+		-- 그 밭에 이미 선 제 말 = 업는다(길 · 자리를 옮긴 말의 것으로 맞춘다)
+		for _, p in st.pieces[seat] do
+			if p.at == "board" and Yut.spotOf(p.route, p.idx) == spot then
+				p.route, p.idx, p.goal = r2, i2, lead.goal
+			end
+		end
+		-- 남의 말 = 잡는다(업힌 말도 모두 처음으로) · 한 번 더
+		for _, o in pick.catch do
+			for _, k in o.ks do
+				local q = st.pieces[o.seat][k]
+				q.at, q.route, q.idx, q.goal = "home", 1, 0, false
+			end
+			table.insert(ev.catch, { seat = o.seat, n = #o.ks })
+		end
+		if #ev.catch > 0 then
+			st.throws += 1
+			ev.again = true
+		end
+	end
+	if Yut.doneCount(st, seat) >= D.pieces then
+		st.phase, st.winner = "end", seat
+		st.ranks = Yut.rank(st)
+		ev.win = true
+		return ev
+	end
+	if #st.results == 0 and st.throws == 0 then
+		Yut.nextTurn(st)
+	else
+		local turnWas = st.turn
+		ev.lost = afterThrows(st)
+		ev.passed = st.turn ~= turnWas
+	end
+	return ev
+end
+
+-- 판 도중에 일어난 사람: 그 자리는 컴퓨터가 이어서 둔다
+function Yut.leave(st, seat: number)
+	local s = st.seats[seat]
+	if s then
+		s.gone, s.bot = true, true
+	end
+end
+
+-- 남이 그 밭에 닿을 수 있는 셈(다음 한 번 던지기로 — 도 ~ 모 · 빽도의 셈을 더한다)
+local CHANCE = nil
+local function chance()
+	if CHANCE then
+		return CHANCE
+	end
+	local f = D.flat
+	local function c(n)
+		local k = 1
+		for i = 1, n do
+			k = k * (4 - i + 1) / i
+		end
+		return k * f ^ n * (1 - f) ^ (4 - n)
+	end
+	CHANCE = { [5] = c(0), [1] = c(1) * (if D.backdo then 0.75 else 1), [Yut.BACKDO] = if D.backdo then c(1) * 0.25 else 0, [2] = c(2), [3] = c(3), [4] = c(4) }
+	return CHANCE
+end
+Yut.chance = chance
+
+local function danger(st, seat: number, spot: number): number
+	local risk = 0
+	for s, ps in st.pieces do
+		if s ~= seat then
+			local seen = {}
+			for _, p in ps do
+				if p.at ~= "done" then
+					local key = if p.at == "home" then "home" else tostring(Yut.spotOf(p.route, p.idx))
+					if not seen[key] then
+						seen[key] = true
+						for result, pr in chance() do
+							if pr > 0 and not (p.at == "home" and result == Yut.BACKDO) then
+								local r2, i2, _, done = Yut.step(p, result)
+								if not done and Yut.spotOf(r2, i2) == spot and (p.at == "board" or result ~= Yut.BACKDO) then
+									risk += pr
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+	return math.min(risk, 1)
+end
+
+-- 컴퓨터의 수: (ri, from) — 잡기 > 내기 > 지름길 밭(모 · 뒷모 · 방) > 업기 > 앞으로 · 잡힐 자리는 피한다(제가 정한 셈)
+function Yut.bot(st): (number?, any)
+	local seat = Yut.current(st)
+	local best, bri, bfrom = -math.huge, nil, nil
+	for ri, result in st.results do
+		for _, m in Yut.moves(st, seat, ri) do
+			local n = #m.ks
+			local score = 0
+			for _, c in m.catch do
+				score += 100 * #c.ks
+			end
+			if m.to == "goal" then
+				score += 70 * n
+			else
+				local spot = m.to :: number
+				if spot == 5 or spot == 10 or spot == 22 then
+					score += 25
+				end
+				local mine = stacks(st, seat)[spot]
+				if mine and m.from ~= spot then
+					score += 12
+				end
+				score -= 60 * n * danger(st, seat, spot)
+			end
+			if result == Yut.BACKDO then
+				score -= 8
+			else
+				score += result * 2
+			end
+			if m.from == "new" then
+				score += 6
+			end
+			if score > best then
+				best, bri, bfrom = score, ri, m.from
+			end
+		end
+	end
+	return bri, bfrom
+end
+
+-- 화면에 보낼 판(남의 화면도 같은 것을 본다 — 비밀이 없다)
+function Yut.view(st)
+	local ps = {}
+	for seat, list in st.pieces do
+		local row = {}
+		for k, p in list do
+			row[k] = {
+				at = p.at,
+				spot = if p.at == "board" then Yut.spotOf(p.route, p.idx) else nil,
+				route = p.route,
+				idx = p.idx,
+				goal = p.goal or nil,
+			}
+		end
+		ps[seat] = row
+	end
+	return {
+		seats = st.seats,
+		pieces = ps,
+		order = st.order,
+		turn = st.turn,
+		throws = st.throws,
+		results = st.results,
+		phase = st.phase,
+		winner = st.winner,
+		ranks = st.ranks,
+	}
+end
+
+return Yut
+
+end
 MODULES['ReplicatedStorage/shared/lune/ui/auctionView'] = function(script, game, require, task, os, typeof, Vector2, Random, Color3, UDim2, Enum, Instance, warn, print, workspace, tick)
 -- 경매장 창에 적는 글과 셈 — 그리지는 않는다(client/lune/ui/auctionWindow.luau가 그린다). 자동 검사가 화면 없이 같은 것을 본다.
 --  메이플 옥션 방식(사용자 2026-10-13: "메이플 식 경매장을 말하는거긴합니다"): 탭 넷 — 구매 · 판매 · 완료 · 시세.
@@ -202697,6 +203570,9 @@ function World.removePlayer(player)
 	-- 파티에서는 저장을 기다리기 전에 뺀다(2026-10-18 검토: 경매장 · 저장을 기다리는 동안(길면 15초) 나간 사람이 파티장으로 남았고, 저장이 오류를 내면 영영 남았다)
 	sendParty(partyLeave(player.UserId))
 	pcall(require(script.Parent.friend).left, s) -- 친구(2026-11-27): 접속 표시 · 받은 · 보낸 친구 신청 · 그 사람의 귓속말 채널을 걷는다
+	if World.yutDeps then
+		pcall(require(script.Parent.yutGame).left, s, World.yutDeps()) -- 윷놀이(2026-12-07 S670): 기다리는 판 = 자리를 비운다 · 두는 판 = 컴퓨터가 이어서 둔다
+	end
 	leaving[player.UserId] = true -- 나가며 저장하는 중(같은 서버로 곧바로 다시 들어오면 이 저장이 끝난 뒤에 읽는다 — addPlayer)
 	if s and s.hero and s.gbRun and World.gbossFinish then
 		pcall(World.gbossFinish, s) -- (2026-11-24) logged out inside the guild boss room: the record so far counts
@@ -209595,6 +210471,33 @@ function World.start()
 		return { ok = ok, msg = msg, view = Xmas.view(wn, now),
 			cash = if ok then Cash.view(s.acct, World.now, s.passes, h.level, CashServer.prices(), CashServer.stocks(), s.hero) else nil }
 	end, World.session))
+	-- 윷놀이(2026-12-07 S670 — server yutGame.luau · 규칙 sim/yut.luau): 사용자 "미니게임 같은거 만들어서 넣을수있나?  여럿이서 할수있는 부루마블같은거" → "윷놀이 룰로"
+	World.yutDeps = function()
+		return {
+			session = function(uid: number)
+				return byUser[uid]
+			end,
+			fire = fire,
+			saveSoon = saveSoon,
+			title = function(t, id: string) -- 이긴 판 수의 칭호(design/yut.js titles)
+				if t.hero and require(lune.sim.titles).give(t.hero, id) then
+					fire("TitleGot", t.player, { id })
+					markName(t)
+					saveSoon(t)
+					if t.scene then
+						task.defer(sendWho, t.scene)
+					end
+				end
+			end,
+		}
+	end
+	Net.OnServer("Yut", Analytics.wrap("Yut", function(player, action: string, a: any, b: any)
+		local s = sessions[player]
+		if not s or not s.acct or not s.hero then
+			return nil
+		end
+		return require(script.Parent.yutGame).on(s, action, a, b, World.yutDeps())
+	end, World.session))
 	-- 병아리 지원(2026-12-05 S649 — sim/chick.luau · 공방 design/chick.js): "view" = 판 · "take" a = 레벨(성장 보상 한 칸 — 병아리 캐릭터로만) · "att" a = 칸(출석 한 칸 — 병아리 캐릭터로만 · 2026-12-06 S656)
 	--  → { ok, msg, view, cash?(펫 · 이름표가 들어 있으면 가진 것) }. 받지 않는 계정이면 view = nil
 	Net.OnServer("Chick", Analytics.wrap("Chick", function(player, action: string, a: any)
@@ -210726,6 +211629,12 @@ function World.start()
 			if not okS then
 				warn("[santa] " .. tostring(errS))
 			end
+			if World.yutDeps then -- 윷놀이(2026-12-07 S670): 컴퓨터의 수 · 시간이 넘은 차례 · 끝난 판 닫기(0.2초마다)
+				local okY, errY = pcall(require(script.Parent.yutGame).step, World.yutDeps())
+				if not okY then
+					warn("[yut] " .. tostring(errY))
+				end
+			end
 		end
 		-- 저장의 때를 먼저 센다(2026-10-18 검토: 틱에서 오류가 나면 그 뒤의 저장 세기까지 건너뛰어, 오류가 이어지면 영영 저장하지 않았다)
 		saveT += dt
@@ -210791,6 +211700,463 @@ function World.stop()
 end
 
 return World
+
+end
+MODULES['ServerScriptService/server/lune/modules/yutGame'] = function(script, game, require, task, os, typeof, Vector2, Random, Color3, UDim2, Enum, Instance, warn, print, workspace, tick)
+-- 윷놀이의 서버(2026-12-07 S670 사용자: "미니게임 같은거 만들어서 넣을수있나?  여럿이서 할수있는 부루마블같은거" → "윷놀이 룰로").
+--  규칙 · 셈 = shared/lune/sim/yut.luau · 수 = 공방 design/yut.js(data/yut.generated) · 창 = client ui/yutWindow.luau.
+--  world.luau가 부른다: 「Yut」 요청(YutGame.on) · 0.2초마다(YutGame.step) · 나갈 때(YutGame.left).
+--  판(한 서버 안 · 저장하지 않는다): YutGame.tables[번호] = {
+--    id · host = 판을 연 사람의 UserId · seats = { { uid(컴퓨터 0), name, bot, cls } } · phase = "wait" | "play" | "end" · st = 규칙의 판(Yut.new) ·
+--    due = 지금 차례가 끝나는 때(사람 — 넘기면 컴퓨터가 대신 둔다) · botAt = 컴퓨터가 둘 때 · closeAt = 끝난 판이 닫히는 때 · humans = 시작할 때의 사람 수 · ev = 마지막 일 · seq = 보낸 차례 수 ·
+--    counted = 센 판인가 · wins = [자리] 끝까지 둔 사람의 이긴 판 수(끝난 판)
+--  }
+--  보상(제가 정한 것 — 게임 돈 · 아이템은 걸지도 주지도 않는다): 사람 둘 이상으로 시작해 끝까지 자리를 지킨 사람의 1등만 계정의 「이긴 판」(acct.yut.w)으로 센다 → 칭호(D.titles의 wins).
+--   끝까지 둔 판 수(acct.yut.p)도 센다(사람 둘 이상인 판).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local lune = ReplicatedStorage:WaitForChild("shared"):WaitForChild("lune")
+local Yut = require(lune.sim.yut)
+local D = Yut.D
+
+local YutGame = {}
+YutGame.tables = {}
+YutGame.at = {} -- [UserId] = 앉은 판의 번호
+local nextId = 0
+
+local W = D.words
+
+-- deps = { session(uid) = 그 사람의 세션 · fire(이름, player, …) · title(세션, 칭호) · saveSoon(세션) · clock() = 초 · rng() = 0 ~ 1 }
+local function clock(deps): number
+	return if deps.clock then deps.clock() else os.clock()
+end
+local function rng(deps): number
+	return if deps.rng then deps.rng() else math.random()
+end
+
+local function humansOf(t): number
+	local n = 0
+	for _, s in t.seats do
+		if not s.bot then
+			n += 1
+		end
+	end
+	return n
+end
+
+-- 목록에 보일 한 줄
+local function brief(t)
+	local names = {}
+	for _, s in t.seats do
+		table.insert(names, if s.bot then W.computer else s.name)
+	end
+	local hostName = ""
+	for _, s in t.seats do
+		if s.uid == t.host then
+			hostName = s.name
+		end
+	end
+	return { id = t.id, host = hostName, n = #t.seats, max = D.seats, phase = t.phase, names = names }
+end
+
+-- 그 판을 보는 사람들에게 보낼 것
+local function viewOf(t, now: number)
+	local seats = {}
+	for i, s in t.seats do
+		seats[i] = { uid = s.uid, name = s.name, bot = s.bot, cls = s.cls, gone = if t.st then t.st.seats[i].gone else false }
+	end
+	return {
+		id = t.id,
+		host = t.host,
+		phase = t.phase,
+		seats = seats,
+		st = if t.st then Yut.view(t.st) else nil,
+		left = if t.phase == "play" and t.due then math.max(0, t.due - now) else nil,
+		close = if t.phase == "end" and t.closeAt then math.max(0, t.closeAt - now) else nil,
+		ev = t.ev,
+		seq = t.seq,
+		counted = t.counted,
+		wins = t.wins,
+	}
+end
+
+-- 판에 앉은 사람들에게 지금의 판을 보낸다
+local function push(t, deps)
+	t.seq = (t.seq or 0) + 1
+	local now = clock(deps)
+	local v = viewOf(t, now)
+	for _, s in t.seats do
+		if not s.bot and YutGame.at[s.uid] == t.id then
+			local sess = deps.session(s.uid)
+			if sess then
+				deps.fire("YutState", sess.player, v)
+			end
+		end
+	end
+end
+YutGame.push = push
+
+local function close(t, deps)
+	for _, s in t.seats do
+		if not s.bot and YutGame.at[s.uid] == t.id then
+			YutGame.at[s.uid] = nil
+			local sess = deps.session(s.uid)
+			if sess then
+				deps.fire("YutState", sess.player, { id = t.id, phase = "closed" })
+			end
+		end
+	end
+	YutGame.tables[t.id] = nil
+end
+
+-- 화면이 움직임을 보여 줄 초(윷가락이 굴러 멈추기 · 말이 밭을 건너기)
+local function showTime(ev): number
+	if not ev then
+		return 0
+	end
+	if ev.kind == "throw" then
+		return D.throwShow
+	elseif ev.kind == "move" then
+		return D.stepSec * #(ev.path or {}) + 0.2
+	end
+	return 0 -- (시작 · 나감 — 화면에 움직임이 없다)
+end
+
+-- 다음 차례의 때를 정한다
+local function arm(t, deps)
+	if t.phase ~= "play" then
+		return
+	end
+	local now = clock(deps)
+	local st = t.st
+	local seat = Yut.current(st)
+	local wait = showTime(t.ev)
+	if st.seats[seat].bot then
+		t.botAt, t.due = now + wait + D.botSec, nil
+	else
+		t.botAt = nil
+		t.due = now + wait + (if st.phase == "throw" then D.throwSec else D.moveSec)
+	end
+end
+
+-- 한 판이 끝났다: 센다 · 칭호
+local function finish(t, deps)
+	t.phase = "end"
+	t.closeAt = clock(deps) + D.endStay
+	t.counted = t.humans >= 2
+	if not t.counted then
+		return
+	end
+	local st = t.st
+	t.wins = table.create(#t.seats, false) -- [자리] = 그 사람의 이긴 판 수(끝난 판의 창에 「이긴 판 n」 · 세지 않은 자리 = false — 빈칸 없는 배열로 보낸다)
+	for i, s in t.seats do
+		if not s.bot and not st.seats[i].gone then
+			local sess = deps.session(s.uid)
+			if sess and sess.acct then
+				local y = sess.acct.yut or { w = 0, p = 0 }
+				sess.acct.yut = y
+				y.p = (y.p or 0) + 1
+				if st.winner == i then
+					y.w = (y.w or 0) + 1
+					for _, q in D.titles do
+						if y.w >= q.wins and deps.title then
+							deps.title(sess, q.id)
+						end
+					end
+				end
+				t.wins[i] = y.w or 0
+				if deps.saveSoon then
+					deps.saveSoon(sess)
+				end
+			end
+		end
+	end
+end
+
+-- 한 수(던지기 · 옮기기)를 판에 넣는다 — 사람이 누른 것 · 컴퓨터 · 시간이 넘은 사람 모두 이리로
+local function act(t, deps, kind: string, ri: any, from: any): boolean
+	local st = t.st
+	if not st or t.phase ~= "play" then
+		return false
+	end
+	local seat = Yut.current(st)
+	if kind == "throw" then
+		if st.phase ~= "throw" then
+			return false
+		end
+		local sticks, res = Yut.roll(function()
+			return rng(deps)
+		end)
+		local ev = Yut.throw(st, sticks, res)
+		if not ev then
+			return false
+		end
+		t.ev = { kind = "throw", seat = seat, sticks = sticks, result = res, again = ev.again, lost = ev.lost, passed = ev.passed, n = (t.ev and t.ev.n or 0) + 1 }
+	elseif kind == "move" then
+		if st.phase ~= "move" or type(ri) ~= "number" then
+			return false
+		end
+		local ev = Yut.move(st, ri, from)
+		if not ev then
+			return false
+		end
+		t.ev = {
+			kind = "move",
+			seat = seat,
+			result = ev.result,
+			from = ev.from,
+			to = ev.to,
+			path = ev.path,
+			n = (t.ev and t.ev.n or 0) + 1,
+			catch = ev.catch,
+			out = ev.out,
+			again = ev.again,
+			win = ev.win,
+			lost = ev.lost,
+			passed = ev.passed,
+			stack = #ev.ks,
+		}
+		if ev.win then
+			finish(t, deps)
+		end
+	else
+		return false
+	end
+	arm(t, deps)
+	push(t, deps)
+	return true
+end
+
+-- 컴퓨터(또는 시간이 넘은 사람)의 한 수
+local function auto(t, deps): boolean
+	local st = t.st
+	if st.phase == "throw" then
+		return act(t, deps, "throw")
+	end
+	local ri, from = Yut.bot(st)
+	if ri then
+		return act(t, deps, "move", ri, from)
+	end
+	return false
+end
+
+-- 판에서 일어난다(기다리는 판 = 자리를 비운다 · 두는 판 = 컴퓨터가 이어서 둔다)
+local function stand(uid: number, deps)
+	local id = YutGame.at[uid]
+	if not id then
+		return
+	end
+	YutGame.at[uid] = nil
+	local t = YutGame.tables[id]
+	if not t then
+		return
+	end
+	if t.phase == "wait" then
+		for i, s in t.seats do
+			if s.uid == uid and not s.bot then
+				table.remove(t.seats, i)
+				break
+			end
+		end
+		if humansOf(t) == 0 then
+			YutGame.tables[id] = nil
+			return
+		end
+		if t.host == uid then
+			for _, s in t.seats do
+				if not s.bot then
+					t.host = s.uid
+					break
+				end
+			end
+		end
+		push(t, deps)
+	elseif t.phase == "play" then
+		local name = ""
+		for i, s in t.seats do
+			if s.uid == uid and not s.bot then
+				Yut.leave(t.st, i)
+				name = s.name
+			end
+		end
+		local anyone = false
+		for _, s in t.seats do
+			if not s.bot and YutGame.at[s.uid] == t.id then
+				anyone = true
+			end
+		end
+		if not anyone then
+			YutGame.tables[id] = nil -- 사람이 다 일어났다 = 판을 닫는다
+			return
+		end
+		t.ev = { kind = "leave", name = name, n = (t.ev and t.ev.n or 0) + 1 }
+		arm(t, deps)
+		push(t, deps)
+	end
+end
+
+-- 열린 판 목록(기다리는 판이 먼저)
+function YutGame.list()
+	local out = {}
+	for _, t in YutGame.tables do
+		table.insert(out, brief(t))
+	end
+	table.sort(out, function(a, b)
+		if (a.phase == "wait") ~= (b.phase == "wait") then
+			return a.phase == "wait"
+		end
+		return a.id < b.id
+	end)
+	return out
+end
+
+-- 「Yut」 요청: action = "list" | "make" | "join"(a = 판) | "leave" | "bot" | "botOut" | "start" | "throw" | "move"(a = 나온 윷의 몇째 · b = 밭 | "new")
+--  돌려주는 것 = { ok, msg = 알릴 글, list = 열린 판들, view = 내 판 }
+function YutGame.on(s, action: any, a: any, b: any, deps)
+	local uid = s.player.UserId
+	local reply = { ok = true }
+	local function done()
+		reply.list = YutGame.list()
+		local id = YutGame.at[uid]
+		local t = id and YutGame.tables[id]
+		reply.view = if t then viewOf(t, clock(deps)) else nil
+		return reply
+	end
+	local function no(msg: string)
+		reply.ok, reply.msg = false, msg
+		return done()
+	end
+	local mine = YutGame.at[uid] and YutGame.tables[YutGame.at[uid]]
+	if mine == nil and YutGame.at[uid] then
+		YutGame.at[uid] = nil -- (닫힌 판의 남은 표)
+	end
+	local cls = s.hero and s.hero.class or nil
+	local name = if s.name and s.name ~= "" then s.name else s.player.Name
+	if action == "list" then
+		return done()
+	elseif action == "make" then
+		if mine then
+			return no(W.busy)
+		end
+		local n = 0
+		for _ in YutGame.tables do
+			n += 1
+		end
+		if n >= D.maxTables then
+			return no(W.tooMany)
+		end
+		nextId += 1
+		local t = { id = nextId, host = uid, seats = { { uid = uid, name = name, bot = false, cls = cls } }, phase = "wait", humans = 0, seq = 0 }
+		YutGame.tables[t.id] = t
+		YutGame.at[uid] = t.id
+		push(t, deps)
+		return done()
+	elseif action == "join" then
+		if mine then
+			return no(W.busy)
+		end
+		local t = YutGame.tables[tonumber(a) or -1]
+		if not t or t.phase ~= "wait" then
+			return no(W.gone)
+		end
+		if #t.seats >= D.seats then
+			return no(W.full)
+		end
+		table.insert(t.seats, { uid = uid, name = name, bot = false, cls = cls })
+		YutGame.at[uid] = t.id
+		push(t, deps)
+		return done()
+	elseif action == "leave" then
+		stand(uid, deps)
+		return done()
+	end
+	local t = mine
+	if not t then
+		return no(W.gone)
+	end
+	if action == "bot" or action == "botOut" or action == "start" then
+		if t.host ~= uid or t.phase ~= "wait" then
+			return no(W.gone)
+		end
+		if action == "bot" then
+			if #t.seats >= D.seats then
+				return no(W.full)
+			end
+			local k = 0
+			for _, q in t.seats do
+				if q.bot then
+					k += 1
+				end
+			end
+			table.insert(t.seats, { uid = 0, name = W.computer .. " " .. (k + 1), bot = true })
+		elseif action == "botOut" then
+			for i = #t.seats, 1, -1 do
+				if t.seats[i].bot then
+					table.remove(t.seats, i)
+					break
+				end
+			end
+		else
+			if #t.seats < D.minPlay then
+				return no(W.needMore)
+			end
+			t.humans = humansOf(t)
+			t.st = Yut.new(t.seats, function()
+				return rng(deps)
+			end)
+			t.phase = "play"
+			t.ev = { kind = "start", n = 1 }
+			arm(t, deps)
+		end
+		push(t, deps)
+		return done()
+	elseif action == "throw" or action == "move" then
+		if t.phase ~= "play" then
+			return no(W.gone)
+		end
+		local seat = Yut.current(t.st)
+		if t.seats[seat].uid ~= uid or t.st.seats[seat].bot then
+			reply.ok = false -- (내 차례가 아니다 — 말없이)
+			return done()
+		end
+		local from = b
+		if type(from) == "number" then
+			from = math.floor(from)
+		elseif from ~= "new" then
+			from = nil
+		end
+		if not act(t, deps, action, if action == "move" then math.floor(tonumber(a) or 0) else nil, from) then
+			reply.ok = false
+		end
+		return done()
+	end
+	return no(W.gone)
+end
+
+-- 0.2초마다: 컴퓨터의 수 · 시간이 넘은 사람 · 끝난 판 닫기
+function YutGame.step(deps)
+	local now = clock(deps)
+	for _, t in YutGame.tables do
+		if t.phase == "play" then
+			if (t.botAt and now >= t.botAt) or (t.due and now >= t.due) then
+				t.botAt, t.due = nil, nil
+				if not auto(t, deps) then
+					arm(t, deps) -- (둘 수가 없었다 — 판이 멈추지 않게 때를 다시 잡는다)
+				end
+			end
+		elseif t.phase == "end" and t.closeAt and now >= t.closeAt then
+			close(t, deps)
+		end
+	end
+end
+
+-- 나간 사람(world.luau removePlayer)
+function YutGame.left(s, deps)
+	if s and s.player then
+		stand(s.player.UserId, deps)
+	end
+end
+
+return YutGame
 
 end
 MODULES['ServerScriptService/server/modules/heroTracking'] = function(script, game, require, task, os, typeof, Vector2, Random, Color3, UDim2, Enum, Instance, warn, print, workspace, tick)
@@ -221742,6 +223108,8 @@ function Boot.start()
 	Windows.register("winter", require(script.Parent.ui.winterWindow)) -- 겨울 이벤트 「눈꽃 달밤」(이벤트 창의 배너로 연다 — 2026-11-24 · 12월 3일부터)
 	Windows.register("xmas", require(script.Parent.ui.xmasWindow)) -- 크리스마스의 선물(이벤트 창의 배너로 연다 — 2026-11-28 · 12월 24일 ~ 26일)
 	Windows.register("chick", require(script.Parent.ui.chickWindow)) -- 병아리 지원(이벤트 창의 배너로 연다 — 2026-12-05 · 병아리 지원을 받는 계정에게만 배너가 있다)
+	Windows.register("yut", require(script.Parent.ui.yutWindow)) -- 윷놀이(2026-12-07 S670 — 메뉴 「함께」에서 · 서버 yutGame.luau)
+	require(script.Parent.ui.yutWindow).init(Net, Windows) -- (내 판이 시작되면 창이 저절로 열린다 · 판이 바뀌면 YutState)
 	Windows.register("event", require(script.Parent.ui.eventWindow)) -- 이벤트(메뉴 「소식」 — 2026-11-24 · 열린 이벤트마다 배너 하나 → 누르면 그 이벤트의 창)
 	Windows.register("notice", require(script.Parent.ui.noticeWindow)) -- 공지(메뉴 → 「공지」 — 2026-11-14: 디스코드 📢공지 채널의 글 그대로)
 	Windows.register("coinshop", require(script.Parent.ui.coinWindow)) -- 숯돌의 화로(2026-11-05 — 보스 주화: 심장핵 + 불씨핵 → 화심 주화 → 화심 세트)
@@ -261367,6 +262735,767 @@ end
 return XmasWindow
 
 end
+MODULES['Client/lune/ui/yutWindow'] = function(script, game, require, task, os, typeof, Vector2, Random, Color3, UDim2, Enum, Instance, warn, print, workspace, tick)
+-- 윷놀이 창 — 메뉴 → 「함께」 → 「윷놀이」(2026-12-07 S670 사용자: "미니게임 같은거 만들어서 넣을수있나?  여럿이서 할수있는 부루마블같은거" → "윷놀이 룰로").
+--  판에 앉지 않았으면 = 열린 판 목록(「앉기」) · 「판 만들기」. 앉았으면 = 왼쪽 29밭의 판 · 오른쪽 자리 · 윷가락 · 나온 윷 · 「윷 던지기」 · 「새 말」 · 「일어나기」.
+--  내 차례에 옮길 때: 나온 윷(칩)을 고르면 옮길 수 있는 말마다 「갈 곳」이 판에 빈 네모로 보인다 → 내 말이나 그 네모를 누르면 옮긴다.
+--  서버 server/lune/modules/yutGame.luau(Net "Yut" — 돌려받는 것 { ok, msg, list, view } · 판이 바뀌면 "YutState"로 앉은 사람 모두에게) ·
+--  규칙 = shared/lune/sim/yut.luau(갈 곳의 셈도 같은 것) · 수 · 글 · 치수 = 공방 design/yut.js(data/yut.generated).
+--  창이 닫혀 있을 때 내 판이 시작되면 창이 저절로 열린다(YutWindow.init — boot가 한 번 부른다).
+--  윷가락 · 말 · 판은 코드로 그린 것(그림이 아직 없다 — 임시).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Players = game:GetService("Players")
+local lune = ReplicatedStorage.shared.lune
+local Format = require(lune.ui.format)
+local Net = require(lune.net.net)
+local Yut = require(lune.sim.yut)
+local Ui = require(script.Parent.ui)
+
+local D = Yut.D
+local W = D.words
+local L = D.look
+local B = L.board
+local C = Ui.COLOR
+
+local YutWindow = {}
+YutWindow.last = nil -- 서버가 마지막으로 보낸 내 판(YutState · 닫힌 판 = phase "closed")
+local current = nil -- 열린 창(받은 판을 넘긴다)
+
+local function hex(s: string): Color3
+	return Color3.fromHex(s)
+end
+local SEAT = {}
+for i, c in D.colors do
+	SEAT[i] = hex(c)
+end
+local MAT, LINE, SPOT, EDGE = hex(L.mat), hex(L.line), hex(L.spotFill), hex(L.spotEdge)
+local FLAT, ROUND, MARK, BACKMARK = hex(L.flat), hex(L.round), hex(L.mark), hex(L.backdoMark)
+
+function YutWindow.size(): (number, number)
+	return L.w, L.h
+end
+
+-- boot가 한 번: 서버가 보내는 내 판을 받는다
+function YutWindow.init(net, windows)
+	net.OnClient("YutState", function(v)
+		if typeof(v) ~= "table" then
+			return
+		end
+		YutWindow.last = v
+		if current then
+			current.take(v)
+		elseif v.phase == "play" and typeof(v.ev) == "table" and v.ev.kind == "start" and windows then
+			windows.open("yut")
+		end
+	end)
+end
+
+-- 결과의 이름(빽도 · 도 ~ 모)
+local function resName(r: number): string
+	return Yut.nameOf(r)
+end
+
+-- 밭의 가운데(판의 왼쪽 위에서)
+local function spotXY(spot: number): (number, number)
+	local p = D.spots[spot + 1]
+	local inner = B.size - 2 * B.margin
+	return B.margin + p[1] * inner, B.margin + p[2] * inner
+end
+
+function YutWindow.build(body: Frame, _ctx, w: number, h: number)
+	local view = {}
+	local alive = true
+	local me = Players.LocalPlayer and Players.LocalPlayer.UserId or 0
+	local data = nil -- 내 판(서버의 viewOf) — nil이면 목록
+	local list = {} -- 열린 판들
+	local sel = 1 -- 고른 나온 윷
+	local busy = false
+	local note, noteColor = "", C.dim
+	local dueAt, closeAt = nil, nil -- 남은 초를 받은 때로 센 끝
+	local anim = nil -- { kind = "throw" | "move", t0, ev, old = 옮기기 전의 판 }
+	local lastN = nil -- 받은 마지막 일의 번호
+	local pollT = 0
+
+	-- 맨 위 한 줄
+	local status = Ui.text(body, "", 0, 0, w, { font = "body" })
+
+	------------------------------------------------------------------ 목록
+	local lobby = Ui.group(body, 0, 0, w, h, "Lobby")
+	Ui.text(lobby, W.rules, 0, 2, w, { color = C.dim, lines = 2 })
+	local noneText = Ui.text(lobby, W.none, 0, L.lobbyTop + 6, w, { color = C.dim })
+	local rows = {}
+	for i = 1, D.maxTables do
+		local y = L.lobbyTop + (i - 1) * L.lobbyRow
+		local line = Ui.box(lobby, 0, y + L.lobbyRow - 1, w, 1, C.line, 0.6)
+		local name = Ui.text(lobby, "", 2, y + 6, 150, { font = "body" })
+		local info = Ui.text(lobby, "", 156, y + 7, w - 156 - 72, { color = C.dim })
+		local btn = Ui.button(lobby, W.join, w - 64, y + 1, 64, function()
+			local t = list[i]
+			if t then
+				view.send("join", t.id)
+			end
+		end, { h = 22 })
+		btn.frame.Name = "Do_yutJoin" .. i
+		rows[i] = { line = line, name = name, info = info, btn = btn }
+	end
+	local lobbyMsg = Ui.text(lobby, "", 0, h - 18, w - 110, { color = C.dim })
+	local makeBtn = Ui.button(lobby, W.make, w - 100, h - 24, 100, function()
+		view.send("make")
+	end, { main = true, h = 24 })
+	makeBtn.frame.Name = "Do_yutMake"
+
+	------------------------------------------------------------------ 판
+	local game = Ui.group(body, 0, 0, w, h, "Game")
+	local board = Ui.group(game, B.x, L.top, B.size, B.size + B.foot, "Board")
+	Ui.box(board, 0, 0, B.size, B.size + B.foot, MAT)
+	-- 바깥 네모의 선
+	do
+		local a, z = spotXY(10) -- 왼쪽 위
+		local x1, y1 = spotXY(0) -- 오른쪽 아래
+		Ui.box(board, a - 1, z - 1, x1 - a + 2, 2, LINE)
+		Ui.box(board, a - 1, y1 - 1, x1 - a + 2, 2, LINE)
+		Ui.box(board, a - 1, z - 1, 2, y1 - z + 2, LINE)
+		Ui.box(board, x1 - 1, z - 1, 2, y1 - z + 2, LINE)
+		-- 안길 두 줄(점선)
+		local function dots(s0: number, s1: number)
+			local ax, ay = spotXY(s0)
+			local bx, by = spotXY(s1)
+			local len = math.sqrt((bx - ax) ^ 2 + (by - ay) ^ 2)
+			local n = math.floor(len / B.dotGap)
+			for k = 0, n do
+				local f = k / n
+				Ui.box(board, math.floor(ax + (bx - ax) * f - B.dot / 2), math.floor(ay + (by - ay) * f - B.dot / 2), B.dot, B.dot, LINE)
+			end
+		end
+		dots(5, 15)
+		dots(10, 0)
+	end
+	-- 밭
+	local bigSet = {}
+	for _, s in D.big do
+		bigSet[s] = true
+	end
+	for s = 0, 28 do
+		local cx, cy = spotXY(s)
+		local size = if bigSet[s] then B.bigSpot else B.spot
+		Ui.box(board, math.floor(cx - size / 2), math.floor(cy - size / 2), size, size, EDGE)
+		Ui.box(board, math.floor(cx - size / 2) + 1, math.floor(cy - size / 2) + 1, size - 2, size - 2, SPOT)
+	end
+	do -- 「참먹이」 = 오른쪽 아래 모서리 밑(멍석에 덧댄 줄 — 판의 선 · 점선과 겹치지 않는다)
+		local _, gy = spotXY(0)
+		Ui.text(board, W.goal, B.size - 2 - 100, gy + B.bigSpot / 2 + 2, 100, { color = EDGE, align = "right" })
+	end
+	-- 갈 곳(내 차례에 고른 윷으로 옮길 수 있는 말마다 하나) — 말들 위에 놓는다(ZIndex 3: 잡을 말 · 업을 말이 서 있는 밭에서도 이 네모가 눌린다 ·
+	--  속이 빈 테두리라 그 밭의 말이 보인다). (전에는 말 아래에 있어 남의 말이 선 밭을 누르면 그 말의 밭을 보내 서버가 받지 않았다 — 시험 248)
+	local ghosts = {}
+	for i = 1, 6 do
+		local g = Ui.group(board, 0, 0, B.hit, B.hit, "Ghost" .. i)
+		g.ZIndex = 3
+		local o = B.piece + 4
+		local e0 = math.floor((B.hit - o) / 2)
+		Ui.box(g, e0, e0, o, 2, C.accent)
+		Ui.box(g, e0, e0 + o - 2, o, 2, C.accent)
+		Ui.box(g, e0, e0, 2, o, C.accent)
+		Ui.box(g, e0 + o - 2, e0, 2, o, C.accent)
+		local hit = Ui.hit(g)
+		g.Visible = false
+		ghosts[i] = { frame = g, from = nil }
+		hit.Activated:Connect(function()
+			local q = ghosts[i]
+			if q.from ~= nil then
+				view.send("move", sel, q.from)
+			end
+		end)
+	end
+	-- 말(자리마다 넷 — 같은 밭의 말은 맨 앞 하나만 보이고 수를 적는다)
+	local tokens = {}
+	local function makeToken(parent: Instance, color: Color3, name: string)
+		local g = Ui.group(parent, 0, 0, B.hit, B.hit, name)
+		local o = (B.hit - B.piece) / 2
+		local back = Ui.box(g, o, o, B.piece, B.piece, Color3.new(0.1, 0.08, 0.06))
+		local fill = Ui.box(back, 1, 1, B.piece - 2, B.piece - 2, color)
+		local count = Ui.text(g, "", 0, o + 2, B.hit, { color = Color3.new(0.1, 0.08, 0.06), align = "center" })
+		return g, count, fill
+	end
+	for seat = 1, D.seats do
+		tokens[seat] = {}
+		for k = 1, D.pieces do
+			local g, count = makeToken(board, SEAT[seat], "Piece" .. seat .. "_" .. k)
+			local hit = Ui.hit(g)
+			g.Visible = false
+			local tk = { frame = g, count = count, spot = nil }
+			tokens[seat][k] = tk
+			hit.Activated:Connect(function()
+				if tk.spot ~= nil then
+					view.send("move", sel, tk.spot)
+				end
+			end)
+		end
+	end
+	local mover, moverCount, moverFill = makeToken(board, SEAT[1], "Mover")
+	mover.ZIndex = 4 -- (옮기는 말은 모든 것 위)
+	mover.Visible = false
+
+	-- 오른쪽 줄
+	local SX, SW = L.side.x, L.side.w
+	local seatRows = {}
+	for i = 1, D.seats do
+		local y = L.top + (i - 1) * L.seatH
+		local g = Ui.group(game, SX, y, SW, L.seatH, "Seat" .. i)
+		local mark = Ui.box(g, 0, 6, 10, 10, SEAT[i])
+		local turn = Ui.box(g, -6, 9, 3, 4, C.accent)
+		local name = Ui.text(g, "", 14, 6, 104, { font = "body" })
+		local minis = {}
+		for k = 1, D.pieces do
+			local m = Ui.box(g, 122 + (k - 1) * 10, 8, 8, 8, SEAT[i])
+			minis[k] = m
+		end
+		-- 끝난 판의 등수(작은 네모 넷의 자리에 — 두는 동안은 네모가 집 · 판 · 난 말을 보여 준다: 난 말 = 금색)
+		local home = Ui.text(g, "", 122, 7, SW - 122, { color = C.dim })
+		seatRows[i] = { frame = g, mark = mark, turn = turn, name = name, minis = minis, home = home }
+	end
+	-- 윷가락
+	local sticks = {}
+	local SK = L.stick
+	for k = 1, 4 do
+		local x = SX + (k - 1) * (SK.w + SK.gap)
+		local g = Ui.group(game, x, SK.y, SK.w, SK.h, "Stick" .. k)
+		local face = Ui.box(g, 0, 0, SK.w, SK.h, ROUND)
+		local marks = {}
+		for m = 1, 3 do
+			marks[m] = Ui.box(face, math.floor(SK.w / 2) - 1, math.floor(SK.h * m / 4) - 1, 2, 2, MARK)
+		end
+		local back = Ui.box(face, math.floor(SK.w / 2) - 1, 2, 2, 3, BACKMARK)
+		back.Visible = false
+		sticks[k] = { frame = g, face = face, marks = marks, back = back, x = x }
+	end
+	local resultText = Ui.text(game, "", SX + 4 * (SK.w + SK.gap) + 6, SK.y + 6, SW - 4 * (SK.w + SK.gap) - 6, { font = "body", color = C.accent })
+	local resultSub = Ui.text(game, "", SX + 4 * (SK.w + SK.gap) + 6, SK.y + 24, SW - 4 * (SK.w + SK.gap) - 6, { color = C.dim })
+	local function setStick(k: number, flatUp: boolean)
+		local st = sticks[k]
+		st.face.BackgroundColor3 = if flatUp then FLAT else ROUND
+		for _, m in st.marks do
+			m.Visible = flatUp
+		end
+		st.back.Visible = flatUp and k == 1 and D.backdo
+	end
+	-- 나온 윷(눌러 고른다)
+	local chips = {}
+	local CH = L.chip
+	for i = 1, CH.max do
+		local b = Ui.button(game, "", SX + (i - 1) * (CH.w + CH.gap), CH.y, CH.w, function()
+			sel = i
+			view.paint()
+		end, { h = CH.h, font = "small" })
+		b.frame.Name = "Do_yutChip" .. i
+		b.frame.Visible = false
+		chips[i] = b
+	end
+	-- 단추
+	local throwBtn = Ui.button(game, W.throw, SX, L.btnY, 110, function()
+		view.send("throw")
+	end, { main = true, h = 26 })
+	throwBtn.frame.Name = "Do_yutThrow"
+	local newBtn = Ui.button(game, W.newPiece, SX + 116, L.btnY, SW - 116, function()
+		view.send("move", sel, "new")
+	end, { h = 26 })
+	newBtn.frame.Name = "Do_yutNew"
+	-- 방장의 단추(기다리는 판)
+	local botBtn = Ui.button(game, W.bot, SX, SK.y, 100, function()
+		view.send("bot")
+	end, { h = 24 })
+	botBtn.frame.Name = "Do_yutBot"
+	local botOutBtn = Ui.button(game, W.botOut, SX + 104, SK.y, SW - 104, function()
+		view.send("botOut")
+	end, { h = 24 })
+	botOutBtn.frame.Name = "Do_yutBotOut"
+	local startBtn = Ui.button(game, W.start, SX, SK.y + 30, SW, function()
+		view.send("start")
+	end, { main = true, h = 26 })
+	startBtn.frame.Name = "Do_yutStart"
+	local msgText = Ui.text(game, "", SX, L.msgY, SW, { color = C.dim, lines = 2 })
+	local leaveBtn = Ui.button(game, W.leave, SX + SW - 110, L.leaveY, 110, function()
+		view.send("leave")
+	end, { h = 24 })
+	leaveBtn.frame.Name = "Do_yutLeave"
+
+	------------------------------------------------------------------ 셈
+	local function mySeat(): number?
+		if not data or not data.seats then
+			return nil
+		end
+		for i, s in data.seats do
+			if s.uid == me and not s.bot then
+				return i
+			end
+		end
+		return nil
+	end
+	-- 규칙의 판처럼 쓸 것(갈 곳의 셈) — 받은 판의 말들 + 나온 윷
+	local function rulesOf(st)
+		local ps = {}
+		for seat, row in st.pieces do
+			local r = {}
+			for k, p in row do
+				r[k] = { at = p.at, route = p.route or 1, idx = p.idx or 0, goal = p.goal == true }
+			end
+			ps[seat] = r
+		end
+		return { pieces = ps, results = st.results or {} }
+	end
+	local function myTurn(): (boolean, string?)
+		local st = data and data.st
+		if not st or data.phase ~= "play" then
+			return false, nil
+		end
+		local seat = st.order[st.turn]
+		local s = data.seats[seat]
+		return s ~= nil and s.uid == me and not s.bot and not s.gone, st.phase
+	end
+	local function nameOf(seat: number?): string
+		local s = data and data.seats and seat and data.seats[seat]
+		if not s then
+			return ""
+		end
+		return s.name
+	end
+
+	-- 말들을 판에 놓는다(hideSeat · hideFrom = 옮기는 중이라 숨길 무리)
+	local function placeTokens(st, hideSeat: number?, hideFrom: any)
+		for seat = 1, D.seats do
+			local row = st and st.pieces[seat]
+			local first = {}
+			local cnt = {}
+			if row then
+				for k, p in row do
+					if p.at == "board" and p.spot ~= nil then
+						cnt[p.spot] = (cnt[p.spot] or 0) + 1
+						if not first[p.spot] then
+							first[p.spot] = k
+						end
+					end
+				end
+			end
+			local hidHome = false
+			for k = 1, D.pieces do
+				local tk = tokens[seat][k]
+				local p = row and row[k]
+				local show = p ~= nil and p.at == "board" and first[p.spot] == k
+				if show and hideSeat == seat and hideFrom == p.spot then
+					show = false
+				end
+				if p and hideSeat == seat and hideFrom == "new" and p.at == "home" and not hidHome then
+					hidHome = true -- (새 말 = 집의 말 하나)
+				end
+				tk.frame.Visible = show
+				tk.spot = if show then p.spot else nil
+				if show then
+					local cx, cy = spotXY(p.spot)
+					tk.frame.Position = UDim2.fromOffset(math.floor(cx - B.hit / 2), math.floor(cy - B.hit / 2))
+					tk.count:set(if cnt[p.spot] > 1 then tostring(cnt[p.spot]) else "")
+				end
+			end
+		end
+	end
+
+	-- 오른쪽 자리들
+	local function paintSeats(st)
+		for i = 1, D.seats do
+			local r = seatRows[i]
+			local s = data and data.seats and data.seats[i]
+			r.frame.Visible = s ~= nil
+			if s then
+				local label = s.name
+				if s.uid == data.host and not s.bot then
+					label = label .. " (" .. W.host .. ")"
+				end
+				r.name:set(label)
+				r.name:color(if s.uid == me and not s.bot then C.accent elseif s.gone then C.off else C.text)
+				local row = st and st.pieces[i]
+				for k = 1, D.pieces do -- (작은 네모: 집 = 제 색 · 판 위 = 흐린 제 색 · 난 말 = 금색)
+					local p = row and row[k]
+					local m = r.minis[k]
+					if not p or p.at == "home" then
+						m.BackgroundColor3, m.BackgroundTransparency = SEAT[i], 0
+					elseif p.at == "board" then
+						m.BackgroundColor3, m.BackgroundTransparency = SEAT[i], 0.7
+					else
+						m.BackgroundColor3, m.BackgroundTransparency = C.gold, 0
+					end
+				end
+				-- 끝난 판 = 작은 네모 대신 등수(「1등」 — 칸이 좁아 「난 말 n / 4」 글은 두지 않는다: 시험 248이 다섯 말에서 잰다)
+				local place = nil
+				if data.phase == "end" and st and st.ranks then
+					for p, seat in st.ranks do
+						if seat == i then
+							place = p
+						end
+					end
+				end
+				for _, m in r.minis do
+					m.Visible = place == nil
+				end
+				r.home:set(if place then Format.fill(W.rank, { n = place }) else "")
+				r.home:color(if place == 1 then C.gold else C.dim)
+				r.turn.Visible = st ~= nil and data.phase == "play" and st.order[st.turn] == i
+			end
+		end
+	end
+
+	-- 알림 한 줄(마지막 일)
+	local function tell(ev)
+		if typeof(ev) ~= "table" then
+			return
+		end
+		local who = nameOf(ev.seat)
+		if ev.kind == "start" then
+			note, noteColor = W.began, C.accent
+		elseif ev.kind == "throw" then
+			local t = Format.fill(W.threw, { name = who, res = resName(ev.result) })
+			if ev.again then
+				t ..= " · " .. W.again
+			end
+			if ev.lost and #ev.lost > 0 and ev.passed then
+				t = W.lost
+			end
+			note, noteColor = t, C.text
+		elseif ev.kind == "move" then
+			local t = Format.fill(W.threw, { name = who, res = resName(ev.result) })
+			if ev.catch and #ev.catch > 0 then
+				local whoC = nameOf(ev.catch[1].seat)
+				if ev.seat == mySeat() then
+					t = Format.fill(W.caught, { name = whoC })
+				elseif ev.catch[1].seat == mySeat() then
+					t = Format.fill(W.caughtBy, { name = who })
+				else
+					t = Format.fill(W.caughtOther, { name = who, who = whoC })
+				end
+			elseif (ev.out or 0) > 0 then
+				t = Format.fill(W.out, { name = who })
+			end
+			if ev.win then
+				t = Format.fill(W.winner, { name = who })
+			end
+			note, noteColor = t, if ev.catch and #ev.catch > 0 then C.gold else C.text
+		elseif ev.kind == "leave" then
+			note, noteColor = Format.fill(W.leftGame, { name = ev.name or "" }), C.dim
+		end
+	end
+
+	function view.paint()
+		if not alive then
+			return
+		end
+		local seated = data ~= nil and data.phase ~= "closed"
+		lobby.Visible = not seated
+		game.Visible = seated
+		if not seated then
+			status:set("")
+			local n = #list
+			noneText:show(n == 0)
+			for i, r in rows do
+				local t = list[i]
+				local on = t ~= nil
+				r.name:show(on)
+				r.info:show(on)
+				r.line.Visible = on
+				r.btn.frame.Visible = on
+				if t then
+					r.name:set(t.host)
+					r.info:set(if t.phase == "wait" then Format.fill(W.waiting, { n = t.n, max = t.max }) else W.playing)
+					r.btn:setEnabled(t.phase == "wait" and t.n < t.max and not busy)
+				end
+			end
+			lobbyMsg:set(note)
+			lobbyMsg:color(noteColor)
+			makeBtn:setEnabled(not busy)
+			return
+		end
+		local st = data.st
+		local my = mySeat()
+		local mine, phase = myTurn()
+		local waiting = data.phase == "wait"
+		local host = data.host == me
+		-- 맨 위 줄
+		local line = ""
+		if waiting then
+			line = if #data.seats < D.minPlay then W.needMore elseif host then Format.fill(W.waiting, { n = #data.seats, max = D.seats }) else W.hostWait
+		elseif data.phase == "play" and st then
+			if mine then
+				line = if phase == "throw" then W.turnMe else W.pickMe
+			else
+				line = Format.fill(W.turnOf, { name = nameOf(st.order[st.turn]) })
+			end
+			if dueAt then
+				line ..= " · " .. Format.fill(W.left, { sec = math.max(0, math.ceil(dueAt - os.clock())) })
+			end
+		elseif data.phase == "end" and st then
+			line = Format.fill(W.winner, { name = nameOf(st.winner) })
+			if closeAt then
+				line ..= " · " .. Format.fill(W.closeIn, { sec = math.max(0, math.ceil(closeAt - os.clock())) })
+			end
+		end
+		status:set(line)
+		status:color(if mine then C.accent else C.text)
+		-- 자리 · 말
+		paintSeats(st)
+		local moving = anim and anim.kind == "move"
+		if moving then
+			placeTokens(anim.old, anim.ev.seat, anim.ev.from)
+		else
+			placeTokens(st, nil, nil)
+		end
+		-- 윷가락 · 나온 윷
+		local showSticks = data.phase == "play" -- (기다리는 판 · 끝난 판에는 윷가락이 없다)
+		for k = 1, 4 do
+			sticks[k].frame.Visible = showSticks
+		end
+		resultText:show(showSticks)
+		resultSub:show(showSticks)
+		local results = (st and st.results) or {}
+		if sel > #results then
+			sel = 1
+		end
+		for i, b in chips do
+			local r = results[i]
+			b.frame.Visible = r ~= nil and not waiting
+			if r then
+				b:setText(resName(r))
+				b:setMain(i == sel and mine and phase == "move")
+				b:setEnabled(mine and phase == "move" and not busy)
+			end
+		end
+		-- 갈 곳
+		for _, g in ghosts do
+			g.frame.Visible = false
+			g.from = nil
+		end
+		local homeLeft = false
+		if my and st then
+			for _, p in st.pieces[my] do
+				if p.at == "home" then
+					homeLeft = true
+				end
+			end
+		end
+		local canNew = false
+		if mine and phase == "move" and st and my and results[sel] and not moving then
+			local moves = Yut.moves(rulesOf(st), my, sel)
+			local gi = 0
+			for _, m in moves do
+				if m.from == "new" then
+					canNew = true
+				end
+				gi += 1
+				local g = ghosts[gi]
+				if g then
+					local spot = if m.to == "goal" then 0 else m.to
+					local cx, cy = spotXY(spot :: number)
+					g.frame.Position = UDim2.fromOffset(math.floor(cx - B.hit / 2), math.floor(cy - B.hit / 2))
+					g.frame.Visible = true
+					g.from = m.from
+				end
+			end
+		end
+		-- 단추
+		throwBtn.frame.Visible = not waiting and data.phase == "play"
+		throwBtn:setEnabled(mine and phase == "throw" and not busy and not (anim and anim.kind == "throw"))
+		newBtn.frame.Visible = not waiting and data.phase == "play"
+		newBtn:setEnabled(canNew and homeLeft and not busy)
+		botBtn.frame.Visible = waiting and host
+		botOutBtn.frame.Visible = waiting and host
+		startBtn.frame.Visible = waiting and host
+		botBtn:setEnabled(#data.seats < D.seats and not busy)
+		local anyBot = false
+		for _, s in data.seats do
+			if s.bot then
+				anyBot = true
+			end
+		end
+		botOutBtn:setEnabled(anyBot and not busy)
+		startBtn:setEnabled(#data.seats >= D.minPlay and not busy)
+		-- 알림 두 줄: 마지막 일 · 끝난 판이면 「이긴 판 n」(센 판) 또는 「사람 둘 이상이 끝까지 둔 판만 셉니다」(이긴 사람은 맨 위 줄에 있다 — 두 줄 칸에 셋째 줄이 생기지 않게)
+		local msg = note
+		if data.phase == "end" then
+			if data.counted == false then
+				msg = W.noCount
+			elseif typeof(data.wins) == "table" and my and typeof(data.wins[my]) == "number" then
+				msg = Format.fill(W.countWin, { n = data.wins[my] })
+			end
+		end
+		msgText:set(msg)
+		msgText:color(noteColor)
+		leaveBtn:setEnabled(not busy)
+	end
+
+	-- 서버가 보낸 내 판을 받는다(YutState · 요청의 대답)
+	function view.take(v)
+		if not alive or typeof(v) ~= "table" then
+			return
+		end
+		if v.phase == "closed" then
+			data, anim, dueAt, closeAt = nil, nil, nil, nil
+			view.paint()
+			view.send("list")
+			return
+		end
+		local old = data and data.st
+		data = v
+		dueAt = if typeof(v.left) == "number" then os.clock() + v.left else nil
+		closeAt = if typeof(v.close) == "number" then os.clock() + v.close else nil
+		local ev = v.ev
+		if typeof(ev) == "table" and ev.n ~= lastN then
+			lastN = ev.n
+			tell(ev)
+			if ev.kind == "throw" then
+				anim = { kind = "throw", t0 = os.clock(), ev = ev }
+			elseif ev.kind == "move" and old and typeof(ev.path) == "table" and #ev.path > 0 then
+				anim = { kind = "move", t0 = os.clock(), ev = ev, old = old }
+			end
+		end
+		view.paint()
+	end
+
+	-- 서버에 보낸다(대답의 판 · 목록으로 다시 그린다)
+	function view.send(action: string, a: any, b: any)
+		if busy and action ~= "list" then
+			return
+		end
+		if action ~= "list" then
+			busy = true
+			view.paint()
+		end
+		task.spawn(function()
+			local ok, r = pcall(Net.Invoke, "Yut", action, a, b)
+			if action ~= "list" then
+				busy = false
+			end
+			if not alive then
+				return
+			end
+			if ok and typeof(r) == "table" then
+				list = if typeof(r.list) == "table" then r.list else list
+				if typeof(r.msg) == "string" then
+					note, noteColor = r.msg, C.red
+				end
+				if typeof(r.view) == "table" then
+					if not data or (r.view.seq or 0) >= (data.seq or 0) then
+						view.take(r.view)
+						return
+					end
+				else
+					data, anim, dueAt, closeAt = nil, nil, nil, nil -- (서버에 내 판이 없다 — 일어났거나 닫혔다)
+				end
+			end
+			view.paint()
+		end)
+	end
+
+	-- 매 장: 윷가락이 구르고 · 말이 밭을 건너고 · 남은 초
+	local lastSec = -1
+	local function frame(dt: number)
+		if not alive then
+			return
+		end
+		local now = os.clock()
+		if anim and anim.kind == "throw" then
+			local t = now - anim.t0
+			if t < D.throwShow then
+				for k = 1, 4 do
+					local st = sticks[k]
+					local flip = math.floor((t * 14 + k * 0.7)) % 2 == 0
+					setStick(k, flip)
+					local hop = math.abs(math.sin(t * 9 + k)) * 10 * (1 - t / D.throwShow)
+					st.frame.Position = UDim2.fromOffset(st.x, SK.y - math.floor(hop))
+				end
+				resultText:set("")
+				resultSub:set("")
+			else
+				for k = 1, 4 do
+					setStick(k, anim.ev.sticks and anim.ev.sticks[k] == true)
+					sticks[k].frame.Position = UDim2.fromOffset(sticks[k].x, SK.y)
+				end
+				resultText:set(resName(anim.ev.result))
+				resultSub:set(if anim.ev.again then W.again else "")
+				anim = nil
+				view.paint()
+			end
+		elseif anim and anim.kind == "move" then
+			local ev = anim.ev
+			local path = ev.path
+			local t = now - anim.t0
+			local steps = #path
+			local f = t / D.stepSec
+			if f >= steps then
+				mover.Visible = false
+				anim = nil
+				view.paint()
+			else
+				local i = math.floor(f)
+				local frac = f - i
+				local function at(n: number): (number, number)
+					if n <= 0 then
+						if ev.from == "new" then
+							return spotXY(0)
+						end
+						return spotXY(ev.from)
+					end
+					return spotXY(path[n])
+				end
+				local ax, ay = at(i)
+				local bx, by = at(i + 1)
+				local x = ax + (bx - ax) * frac
+				local y = ay + (by - ay) * frac - math.sin(frac * math.pi) * 6
+				moverFill.BackgroundColor3 = SEAT[ev.seat] or SEAT[1]
+				moverCount:set(if (ev.stack or 1) > 1 then tostring(ev.stack) else "")
+				mover.Position = UDim2.fromOffset(math.floor(x - B.hit / 2), math.floor(y - B.hit / 2))
+				mover.Visible = true
+			end
+		end
+		-- 남은 초가 바뀌면 맨 위 줄을 다시
+		local sec = if dueAt then math.ceil(dueAt - now) elseif closeAt then math.ceil(closeAt - now) else -1
+		if sec ~= lastSec then
+			lastSec = sec
+			view.paint()
+		end
+		-- 목록은 2초마다
+		if not data then
+			pollT += dt
+			if pollT >= 2 then
+				pollT = 0
+				view.send("list")
+			end
+		end
+	end
+	local bindName = "YutWindow" .. tostring(math.random(1, 1e9))
+	RunService:BindToRenderStep(bindName, Enum.RenderPriority.Last.Value, frame)
+
+	function view.refresh(_me) end
+	function view.destroy()
+		alive = false
+		if current == view then
+			current = nil
+		end
+		pcall(function()
+			RunService:UnbindFromRenderStep(bindName)
+		end)
+	end
+
+	current = view
+	-- 처음: 받아 둔 내 판이 있으면 그것부터 · 서버에 목록과 내 판을 묻는다
+	if YutWindow.last and YutWindow.last.phase ~= "closed" then
+		view.take(YutWindow.last)
+	else
+		view.paint()
+	end
+	view.send("list")
+	return view
+end
+
+return YutWindow
+
+end
 MODULES['Client/lune/viewOpts'] = function(script, game, require, task, os, typeof, Vector2, Random, Color3, UDim2, Enum, Instance, warn, print, workspace, tick)
 -- 화면 설정(2026-10-18 — 메뉴 → 「설정」의 「화면」 두 줄 · 공방 ui.js의 UILAYOUT.sound.view): 다른 사람의 스킬 효과(fx) · 다른 사람의 피해 숫자(nums)를 보일지.
 --  메이플 · 로스트아크의 「다른 캐릭터의 스킬 이펙트」처럼 — 사람이 많은 맵에서 폰이 버거울 때 끈다. 내 것은 늘 보인다. 몸의 움직임 · 몬스터의 맞는 모습 · 설치 · 소환은 그대로.
@@ -262176,2639 +264305,1044 @@ end
 return WhaleView
 
 end
-runTest('28_lune_worldmap', function()
--- 「달의 계승자」 — 월드맵(M)과 퀘스트 창의 탭(2026-10-11 · 메이플스토리의 월드맵 · 퀘스트 창을 본뜬 것): 화면을 모르는 셈만 본다
-local pixelText = req("Client/ui/pixelText")
-local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
-local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-local D = req("ReplicatedStorage/shared/lune/data/worldmap.generated")
-local WM = req("ReplicatedStorage/shared/lune/ui/worldmap")
-do -- 출현을 기다리는 보스(2026-11-05 용암 거인)는 출현한 것으로 본다(보스 퀘스트의 「!!」 · 자리를 본다 — 출현 전의 닫힘은 시험 125)
-	local Reveal = req("ReplicatedStorage/shared/lune/sim/reveal")
-	Reveal.at.lavagiant = Reveal.clock() - 1
-	Reveal.at.firstdragon = Reveal.clock() - 1 -- (2026-11-27 — 6지역을 열며 「해가 지지 않는 도성」 뒤의 잔재 보스 퀘스트 「달이 다시 찰 때」가 들어왔다: 출현 11-27 23:00 전에 돌려도 출현한 것으로)
-end
-local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
-local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
-local Items = req("ReplicatedStorage/shared/lune/sim/items")
-local N = req("ReplicatedStorage/shared/lune/config/numbers")
-pixelText.Register("small", KIT.font.small, {})
+runTest('247_lune_yut', function()
+-- 「달의 계승자」 — 윷놀이의 규칙(2026-12-07 S670 사용자: "미니게임 같은거 만들어서 넣을수있나?  여럿이서 할수있는 부루마블같은거" → "윷놀이 룰로")
+--  보는 것:
+--   ① 자료: 29밭 · 네 길 · 칭호
+--   ② 윷가락: 도 · 개 · 걸 · 윷 · 모 · 빽도의 꼴과 셈(가락마다 반반)
+--   ③ 길: 모 · 뒷모 · 방에 「서야」 꺾는다 · 지나치면 그대로 · 참먹이에 닿거나 지나면 난다 · 빽도(도 자리 → 참먹이 → 다음에 난다)
+--   ④ 업기 · 잡기(업힌 말도 모두 처음으로 · 한 번 더)
+--   ⑤ 차례: 윷 · 모는 한 번 더 · 모아 둔 윷은 아무 차례로 · 판에 말이 없을 때의 빽도는 버린다 · [도, 빽도]면 도로 낸 말을 빽도로 옮길 수 있다
+--   ⑥ 이기기 · 등수 ⑦ 컴퓨터(잡기를 먼저 · 컴퓨터끼리 1,000판이 모두 끝난다)
+local Yut = req("ReplicatedStorage/shared/lune/sim/yut")
+local Titles = req("ReplicatedStorage/shared/lune/sim/titles")
+local D = Yut.D
 
--- ---- 1) 자료의 꼴 ----
-eq(#D.order, 11, "지역 아홉(2026-11-14 백석 도성 · 2026-11-21 태엽 고원 · 2026-12-03 얼음 산맥 · 은모래 사막 — 닫힌 지역)과 은달 항구 · 물마루 바다")
-eq(table.concat(D.order, " "), "r1 city r2 r3 r4 sea r5 r6 r7 r8 r9", "탭의 차례: 초승 고개 → 은달 항구 → 수정 숲 → 땅속 화롯골 → 만월성 → 물마루 바다 → 윤슬 호수 → 백석 도성 → 태엽 고원 → 얼음 산맥 → 은모래 사막(닫힌 지역은 관리자만 — 탭에서는 빠진다)")
-expect(D.regions.r7 and D.regions.r7.closed == nil, "태엽 고원은 열린 지역(2026-11-21에 닫아 두었다가 2026-12-01 밤 S573에 열었다 — world.js CLOSED_REGIONS)")
-expect(D.regions.r6 and D.regions.r6.closed == nil, "백석 도성은 열린 지역(2026-11-14에 닫아 두었다가 2026-11-27에 열었다 — world.js CLOSED_REGIONS)")
-for _, rid in D.order do
-	local region = D.regions[rid]
-	if rid == "city" then
-		-- 은달 항구 = 한 장의 큰 맵(2026-10-16 — 사용자 「한 장의 큰 도시」): 마디 하나, 길 없음
-		expect(region ~= nil and #region.nodes == 1 and region.nodes[1].id == "ct", "은달 항구는 마디 하나(한 장)")
-	else
-		expect(region ~= nil and #region.nodes >= (if rid == "r5" then 4 else 6) and #region.links >= #region.nodes - 1, "지역의 마디와 길 " .. rid) -- (r5 = 윤슬 호수 — 마을 · 사냥터 셋 · 달샘의 다섯 장 · 2026-11-07)
-	end
-	local ids = {}
-	for _, n in region.nodes do
-		expect(ids[n.id] == nil, "마디의 이름표가 겹치지 않는다 " .. n.id)
-		ids[n.id] = true
-		expect(n.x >= 0 and n.x <= 1 and n.y >= 0 and n.y <= 1, "자리는 0~1 " .. n.id)
-		expect(D.kinds[n.kind] ~= nil, "장소의 갈래 " .. n.id)
-		expect(#n.scenes >= 1, "마디에 장면이 있다 " .. n.id)
-		for _, key in n.scenes do
-			expect(SCENES.scenes[key] ~= nil, "게임에 있는 장면 " .. key)
-			expect(D.sceneNode[key] ~= nil and D.sceneNode[key].node == n.id and D.sceneNode[key].region == rid, "장면 → 마디 " .. key)
-		end
-		-- 그림에 적는 짧은 이름이 이름 칸(88점)에 들어간다
-		expect(typeof(n.label) == "string" and n.label ~= "" and pixelText.Measure(n.label, "small") <= 88, ("마디의 이름이 칸에 들어간다 %s — %s(%d)"):format(n.id, tostring(n.label), pixelText.Measure(tostring(n.label), "small")))
-	end
-	for _, link in region.links do
-		expect(ids[link[1]] and ids[link[2]] and link[1] ~= link[2], "길은 있는 마디 둘을 잇는다 " .. link[1] .. " - " .. link[2])
-	end
-	-- 모든 마디가 길로 이어져 있다(첫 마디에서 닿는다)
-	local seen, queue, at = { [region.nodes[1].id] = true }, { region.nodes[1].id }, 1
-	while queue[at] do
-		local id = queue[at]
-		at += 1
-		for _, link in region.links do
-			local other = if link[1] == id then link[2] elseif link[2] == id then link[1] else nil
-			if other and not seen[other] then
-				seen[other] = true
-				table.insert(queue, other)
-			end
-		end
-	end
-	for _, n in region.nodes do
-		expect(seen[n.id], "길로 이어진 마디 " .. n.id)
+local function seq(list)
+	local i = 0
+	return function()
+		i += 1
+		return list[(i - 1) % #list + 1]
 	end
 end
+local function game(n)
+	local seats = {}
+	for i = 1, n do
+		seats[i] = { id = i, name = "사람" .. i, bot = false, cls = "axion" }
+	end
+	local st = Yut.new(seats, seq({ 0.99 }))
+	st.order = {}
+	for i = 1, n do
+		st.order[i] = i
+	end
+	return st
+end
+local function put(st, seat, k, route, idx)
+	local p = st.pieces[seat][k]
+	p.at, p.route, p.idx, p.goal = "board", route, idx, false
+end
+local function spotOf(st, seat, k)
+	local p = st.pieces[seat][k]
+	return if p.at == "board" then Yut.spotOf(p.route, p.idx) else p.at
+end
 
--- ---- 2) 내가 있는 곳 ----
+-- ① 자료
 do
-	local r, id = WM.nodeOf("town")
-	expect(r == "r1" and id == "town", "마을")
-	r, id = WM.nodeOf("in_elder")
-	expect(r == "r1" and id == "town", "촌장의 집 안에 있어도 마을의 마디다")
-	r, id = WM.nodeOf("in_shrine")
-	expect(r == "r1" and id == "town", "사당 안도 마을의 마디다")
-	r, id = WM.nodeOf("hunt")
-	expect(r == "r1" and id == "r1a2", "달그림자 사냥터(장면 이름표 hunt)")
-	for _, key in { "r1c1", "r1c2", "r1c3" } do
-		r, id = WM.nodeOf(key)
-		expect(r == "r1" and id == "r1c", "망루 1~3층은 한 마디다 " .. key)
-	end
-	r, id = WM.nodeOf("r2a1")
-	expect(r == "r2" and id == "r2a1", "2지역의 첫 사냥터(성문 밖 숲길 — 2026-10-16 밤에 반달 나루를 뺐다)")
-	eq(WM.nodeOf("r2t"), nil, "뺀 반달 나루는 월드맵에 없다")
-	eq(WM.nodeOf("없는 맵"), nil, "없는 장면")
-	eq(WM.nodeOf(nil), nil, "장면이 없다")
-	-- 게임의 모든 장면이 문을 따라 어느 마디엔가 닿는다(지역의 맵 · 실내 · 숨은 방 · 도시와 바다는 이어진 지역의 마디로)
-	local outside = 0
-	for key, sc in SCENES.scenes do
-		-- (개인 연무장은 뺀다 — 2026-10-26: 나가는 문이 들어온 마을(@home)이라 어느 마을의 마디인지 장면만으로는 모른다 · 연무장에서는 월드맵에 「내가 있는 곳」이 없다 — 제가 정한 것)
-		if WM.nodeOf(key) == nil and not sc.dojo and not sc.jail then -- (검정 방 — 매크로 감옥 2026-11-11: 문이 없다 · 서버가 옮겨 넣는다)
-			outside += 1
-		end
-	end
-	eq(outside, 0, "문으로 이어진 장면은 모두 어느 마디엔가 닿는다")
-end
-
--- ---- 3) 맵의 레벨 · 몬스터 · 주민 ----
-do
-	local n = WM.node("r1", "r1a1")
-	local lo, hi = WM.levels(n)
-	expect(lo == 1 and hi >= 1 and hi <= 3, "마을 어귀의 레벨")
-	expect(string.find(WM.levelText(n), "^Lv%.1") ~= nil, "레벨 글이 Lv.1로 시작한다")
-	eq(WM.levelText(WM.node("r1", "town")), "", "마을에는 레벨이 없다")
-	expect(#WM.mobNames(n) >= 1 and table.find(WM.mobNames(n), "수습 검병") ~= nil, "마을 어귀의 몬스터에 수습 검병")
-	local tower = WM.node("r1", "r1c")
-	lo, hi = WM.levels(tower)
-	expect(lo >= 20 and hi <= 29 and hi > lo, "망루 세 층을 합친 레벨")
-	local people = WM.npcNames("r1", "town")
-	for _, name in { "샛별", "보름 영감", "그믐 사제", "초롱", "반달", "무쇠뿔" } do
-		expect(table.find(people, name) ~= nil, "마을의 주민(실내의 주민까지) " .. name)
-	end
-	local head, more = WM.info("r1", "r1a1")
-	expect(string.find(head, "마을 어귀", 1, true) ~= nil and string.find(head, "사냥터", 1, true) ~= nil and string.find(head, "Lv.1", 1, true) ~= nil, "고른 맵의 첫 줄 — " .. head)
-	expect(string.find(more, "수습 검병", 1, true) ~= nil, "둘째 줄에 몬스터 — " .. more)
-	-- 아래의 글이 창의 폭(620)에 들어간다 — 모든 마디
-	for _, rid in D.order do
-		for _, node in D.regions[rid].nodes do
-			local a, b = WM.info(rid, node.id)
-			expect(pixelText.Measure(a, "body") <= 620, "첫 줄이 창에 들어간다 " .. node.id)
-			expect(pixelText.Measure(b, "small") <= 620, ("둘째 줄이 창에 들어간다 %s(%d)"):format(node.id, pixelText.Measure(b, "small")))
-		end
-	end
-end
-
--- ---- 4) 내 레벨에 맞는 사냥터 ----
-do
-	eq(WM.recommend("r1", 1), "r1a1", "Lv.1 = 마을 어귀")
-	eq(WM.recommend("r1", 4), "r1a2", "Lv.4 = 달그림자 사냥터")
-	local at12 = WM.node("r1", WM.recommend("r1", 12) :: string)
-	local lo = WM.levels(at12)
-	expect(lo ~= nil and lo <= 12 and lo >= 9, "Lv.12에 맞는 사냥터는 Lv.9~12에서 시작하는 맵 — " .. at12.name)
-	eq(WM.recommend("r1", 27), "r1c", "Lv.27 = 옛 망루")
-	eq(WM.recommend("r1", 99), "r1c", "레벨이 넘쳐도 그 지역에서 가장 높은 사냥터")
-	local first = WM.node("r2", WM.recommend("r2", 5) :: string)
-	expect(first ~= nil and WM.levels(first) >= 30, "레벨이 모자라면 그 지역에서 가장 낮은 사냥터")
-	eq(WM.recommend("없는 지역", 10), nil, "없는 지역")
-	-- 레벨을 올려 가면 추천 사냥터의 레벨이 내려가지 않는다 · 내 레벨을 넘지 않는다
-	local was = 0
-	for level = 1, 29 do
-		local id = WM.recommend("r1", level)
-		local low = WM.levels(WM.node("r1", id :: string))
-		expect(low >= was and low <= level, ("Lv.%d의 추천 사냥터 %s(Lv.%d~)"):format(level, tostring(id), low))
-		was = low
-	end
-end
-
--- ---- 5) 퀘스트의 표시 ----
-do
-	local book = {}
-	local marks = WM.marks("r1", book, 1)
-	eq(marks.town, "!", "새 캐릭터: 첫 퀘스트를 주는 사제가 있는 마을에 !")
-	Quests.accept(book, 1, "r1m1")
-	marks = WM.marks("r1", book, 1)
-	eq(marks.town, "?", "첫 퀘스트는 받자마자 돌려줄 수 있다 — 사제가 있는 마을에 ?")
-	book.r1m1 = { done = true, c = {} }
-	marks = WM.marks("r1", book, 3)
-	eq(marks.town, "!", "첫 기술을 끝내면 샛별이 있는 마을에 !(줄의 다음 것 — 마을 밖의 그림자)")
-	expect(Quests.accept(book, 3, "r1m2"), "마을 밖의 그림자를 받는다")
-	marks = WM.marks("r1", book, 3)
-	eq(marks.town, nil, "하는 중에는 표시가 없다(한 번에 하나만 받는다)")
-	book.r1m2.c[1] = 5
-	marks = WM.marks("r1", book, 3)
-	eq(marks.town, "?", "다 하면 돌려줄 마을에 ?")
-	-- Lv.20: 「옛 망루」는 수비대 야영지의 차돌이 준다
-	local b2 = {}
-	do -- 줄에서 「옛 망루」 앞의 것을 모두 끝냈다
-		local def = Quests.def("r1m6")
-		while def.after do
-			b2[def.after] = { done = true, c = {} }
-			def = Quests.def(def.after)
-		end
-	end
-	marks = WM.marks("r1", b2, 20)
-	eq(marks.r1cc, "!", "차돌이 있는 수비대 야영지에 !")
-	eq(WM.marks("r2", b2, 20).r2af, nil, "다른 지역에는 아직 표시가 없다(Lv.30부터)")
-	expect(WM.marks("city", b2, 30).ct == "!", "Lv.30이면 2지역의 마을(은달 항구 — 성문 앞의 하늬가 2편의 첫 메인을 준다)에 !")
-end
-
--- ---- 6) 퀘스트 창의 세 목록(진행 중 · 시작 가능 · 완료) ----
-do
-	local book = {}
-	eq(Quests.listOpen(book, 1)[1], "r1m1", "새 캐릭터: 시작 가능에 첫 기술")
-	Quests.accept(book, 1, "r1m1")
-	eq(#Quests.listOpen(book, 1), 0, "받은 뒤에는 받을 것이 없다(첫 기술을 하는 중)")
-	eq(#Quests.listDone(book), 0, "끝낸 것도 없다")
-	book.r1m1 = { done = true, c = {} }
-	local open = Quests.listOpen(book, 3)
-	eq(open[1], "r1m2", "시작 가능에는 줄의 다음 것(마을 밖의 그림자)")
-	eq(#open, 1, "하나뿐이다(퀘스트는 한 줄이다)")
-	eq(Quests.listDone(book)[1], "r1m1", "완료에 첫 기술")
-	-- 다음 메인이 레벨 때문에 잠겨 있으면 맨 끝에 뜬다(잠긴 채로)
-	open = Quests.listOpen(book, 2)
-	eq(open[#open], "r1m2", "레벨이 모자란 줄의 다음 것(마을 밖의 그림자 — Lv.3)이 맨 끝에")
-	eq(Quests.state(book, 2, "r1m2"), "locked", "그 줄은 잠겨 있다")
-	for _, id in open do
-		expect(not Quests.def(id).auto, "저절로 받는 것은 시작 가능에 없다 " .. id)
-	end
-	-- 받으면 시작 가능에서 빠지고 진행 중에 들어간다
-	expect(Quests.accept(book, 3, "r1m2"), "레벨이 되어 받는다")
-	expect(table.find(Quests.listOpen(book, 3), "r1m2") == nil and table.find(Quests.active(book), "r1m2") ~= nil, "받은 것은 진행 중으로")
-end
-
--- ---- 7) 전직하면 그 레벨의 무기를 받는다(메이플스토리처럼) ----
-do
-	local def = Quests.def("job2")
-	expect(def.reward.gear ~= false and def.reward.gear.slot == "weapon" and def.reward.gear.stage == 30, "2차 전직의 보상에 Lv.30 무기")
-	local h = Hero.new(1, "mooni")
-	while h.level < 30 do
-		Hero.gainXp(h, N.xpNeed(h.level) - h.xp)
-	end
-	h.quests.r1m1 = { done = true, c = {} }
-	eq(h.quests.job2, nil, "Lv.30이 되어도 전직 퀘스트는 저절로 받지 않는다")
-	expect(Quests.accept(h.quests, h.level, "job2"), "사제에게서 받는다")
-	Bag.give(h, def.steps[1].item, 10)
-	Hero.syncQuests(h)
-	-- 가방의 장비 칸이 가득 차 있으면 돌려주지 못한다(전직도 하지 않는다)
-	local filler = {}
-	for _ = 1, Bag.free(h) do
-		local it = Items.make("hat", 1, 3)
-		Bag.add(h, it)
-		table.insert(filler, it)
-	end
-	local reward, why = Hero.questDone(h, "job2")
-	expect(reward == nil and why == Bag.FULL, "가방이 가득 차면 전직 퀘스트를 돌려주지 못한다")
-	eq(h.job, 1, "전직하지 않았다")
-	eq(Bag.count(h, def.steps[1].item), 10, "조각도 그대로다")
-	Bag.dismantle(h, filler[1].id)
-	local gearWas = Bag.used(h, "gear")
-	reward = Hero.questDone(h, "job2")
-	expect(reward ~= nil, "빈 칸이 있으면 돌려준다")
-	eq(h.job, 2, "2차")
-	eq(Bag.used(h, "gear"), gearWas + 1, "무기가 가방에 들어온다")
-	local found = false
-	for i = 1, Bag.size(h) do
-		local it = h.gear[i]
-		if it and it.slot == "weapon" and it.stage == 30 and it.who == "mooni" and it.q == Items.NORMAL then
-			found = true
-		end
-	end
-	expect(found, "Lv.30 내 직업의 무기(보통)")
-end
-
--- ---- 맵에 놓인 것 앞에서 ↑를 누르는 퀘스트(2026-10-11 — 「할아버지의 옛이야기」의 샘 · 「수비대의 깃발」의 상자) ----
-do
-	local QD = req("ReplicatedStorage/shared/lune/data/quests.generated")
-	local uses = {}
-	for _, def in QD.list do
-		for i, step in def.steps do
-			if step.type == "use" and def.playable ~= false then -- (받을 수 없는 퀘스트는 뺀다 — 2026-11-05) · 출현을 기다리는 보스의 퀘스트는 아래에서 출현한 것으로 본다
-				table.insert(uses, { def = def, i = i, step = step })
-			end
-		end
-	end
-	expect(#uses >= 2, "↑를 누르는 퀘스트가 둘 이상 있다")
-	for _, u in uses do
-		local def, step = u.def, u.step
-		local sc = SCENES.scenes[def.scene]
-		expect(sc ~= nil, "자리의 맵이 게임에 있다 " .. def.name)
-		expect(typeof(step.x) == "number" and typeof(step.y) == "number" and step.x > 16 and step.x < sc.w * 16 - 16 and step.y > 0 and step.y <= sc.h * 16, "자리가 맵 안이다 " .. def.name)
-		expect(typeof(step.place) == "string" and step.place ~= "" and typeof(step.act) == "string" and step.act ~= "", "자리의 이름과 하는 일 " .. def.name)
-		expect(typeof(step.up) == "number" and step.up >= 16 and step.up <= 60, "「!」가 떠 있는 높이 " .. def.name)
-		-- 가까이 섰을 때 뜨는 글 「↑ 물을 뜬다」가 이름표의 폭(220점)에 들어간다
-		expect(pixelText.Measure("↑ " .. step.act, "small") <= 220, "자리의 글이 이름표에 들어간다 " .. def.name)
-		-- 문 바로 앞이면 ↑가 문으로 간다 — 자리는 문에서 떨어져 있어야 한다
-		for _, p in sc.portals do
-			-- 보스의 문을 여는 퀘스트보다 앞(after)의 퀘스트가 쓰는 자리도 그 문이 닫혀 있는 동안의 것(2026-10-27 — 메인 「그림자 능선」의 「무너진 아치 밑」 → 「능선 너머의 그림자」 → 아치의 문)
-			local early = false
-			if p.weekly ~= nil then
-				for _, q in QD.list do
-					if q.id == p.done and q.after == def.id then
-						early = true
-					end
-				end
-			end
-			expect(math.abs(p.x - step.x) > 60 or math.abs(p.y - step.y) > 48 or ((p.dungeon ~= nil or p.weekly ~= nil) and p.done == def.id) or early, ("자리가 문 「%s」과 겹치지 않는다 %s"):format(p.label, def.name)) -- 던전 · 보스의 문 앞의 「문에 손 대기」는 그 문이 닫혀 있는 동안의 것(2026-10-21 · 보스의 문 2026-10-24)
-		end
-		-- 주민 바로 앞이어도 안 된다(↑가 한 가지 일만 하게)
-		for _, n in sc.npcs or {} do
-			expect(math.abs(n.x - step.x) > 60 or math.abs(n.y - step.y) > 48, ("자리가 주민 %s과 겹치지 않는다 %s"):format(n.name, def.name))
-		end
-		local book = {}
-		do -- (줄에서 그 앞의 것을 모두 끝냈다 — 퀘스트는 한 줄이다)
-			local d = def
-			while d.after do
-				book[d.after] = { done = true, c = {} }
-				d = Quests.def(d.after)
-			end
-		end
-		eq(#Quests.spotsIn(book, def.scene), 0, "받기 전에는 자리가 없다 " .. def.name)
-		expect(Quests.accept(book, def.lv, def.id) == true, "받는다 " .. def.name)
-		local spots = Quests.spotsIn(book, def.scene)
-		eq(#spots, 1, "받으면 그 맵에 자리가 하나 " .. def.name)
-		expect(spots[1].quest == def.id and spots[1].x == step.x and spots[1].y == step.y and spots[1].up == step.up and spots[1].act == step.act, "자리의 값 " .. def.name)
-		eq(#Quests.spotsIn(book, "town"), 0, "다른 맵에는 없다 " .. def.name)
-		local ok, why = Quests.use(book, def.id, def.scene, step.x + Quests.USE_REACH.x + 1, step.y)
-		expect(ok == nil and why == "그 자리 앞이 아니다", "한 걸음 멀면 못 한다 " .. def.name)
-		ok, why = Quests.use(book, def.id, def.scene, step.x, step.y - Quests.USE_REACH.y - 1)
-		expect(ok == nil and why == "그 자리 앞이 아니다", "위층에서는 못 한다 " .. def.name)
-		ok, why = Quests.use(book, def.id, "town", step.x, step.y)
-		expect(ok == nil and why == "여기가 아니다", "다른 맵에서는 못 한다 " .. def.name)
-		eq(Quests.state(book, def.lv, def.id), "active", "아직 하는 중 " .. def.name)
-		for n = 1, step.n do
-			expect(Quests.use(book, def.id, def.scene, step.x - Quests.USE_REACH.x, step.y) == true, ("자리 앞에서 ↑ %d번째 %s"):format(n, def.name))
-		end
-		eq(book[def.id].c[u.i], step.n, "숫자가 오른다 " .. def.name)
-		eq(#Quests.spotsIn(book, def.scene), 0, "다 하면 자리가 사라진다 " .. def.name)
-		ok, why = Quests.use(book, def.id, def.scene, step.x, step.y)
-		expect(ok == nil and why == "여기서 할 일이 없다" and book[def.id].c[u.i] == step.n, "다 한 일은 더 오르지 않는다 " .. def.name)
-		if #def.steps == 1 then
-			eq(Quests.state(book, def.lv, def.id), "ready", "돌려주러 간다 " .. def.name)
-		end
-		-- 길잡이의 글에 자리의 이름이 있다
-		expect(Quests.stepHint(def, step):find(step.place, 1, true) ~= nil and Quests.stepHint(def, step):find(sc.name, 1, true) ~= nil, "길잡이에 맵과 자리의 이름 " .. def.name)
-	end
-	local ok, why = Quests.use({}, "r1m1", "town", 0, 0)
-	expect(ok == nil and why == "하는 중인 퀘스트가 아니다", "받지 않은 퀘스트")
-end
-
--- ---- 은달 항구 · 물마루 바다의 탭, 다른 지역으로 이어지는 곳, 가는 길(2026-10-11) ----
-do
-	local W, LABEL_W, TAB_GAP = 620, 88, 14 -- client/lune/ui/mapWindow.luau의 값
-	pixelText.Register("body", KIT.font.body, {})
-	-- 탭 여섯이 창의 폭에 들어간다
-	local tabs = 0
-	for _, rid in D.order do
-		tabs += pixelText.Measure(D.regions[rid].name, "small") + TAB_GAP
-	end
-	-- (2026-11-19: 탭이 다 들어가지 않으면 — 영문 — 지도 창은 「세계」와 지금 보는 지역의 탭만 보인다: 그 둘은 어느 말에서나 찾기 칸 앞에 들어가야 한다)
-	local widest = 0
-	for _, rid in D.order do
-		widest = math.max(widest, pixelText.Measure(D.regions[rid].name, "small"))
-	end
-	local roomForTabs = WM.ART_W + 12 + WM.SIDE_W - 96 -- 창의 속 폭에서 찾기 칸(96)을 뺀 것
-	expect(tabs - TAB_GAP <= roomForTabs or pixelText.Measure(WM.WORLD.words.title, "small") + 12 + widest <= roomForTabs, ("탭 줄이 찾기 칸 앞에 들어간다(모두 %d · 가장 긴 지역 %d · 칸 %d)"):format(tabs - TAB_GAP, widest, roomForTabs))
-	-- 도시 한 장과 그 건물 · 바다의 열 장이 제 지역의 마디다(전에는 가장 가까운 지역의 마디로 쳤다)
-	for _, key in { "ct", "ct_store", "ct_smith", "ct_storage", "ct_auction", "ct_office", "ship_out" } do
-		local r, n = WM.nodeOf(key)
-		expect(r == "city" and n == "ct", "은달 항구의 마디 " .. key)
-	end
-	local rh, nh = WM.nodeOf("ship_home")
-	expect(rh == "r1" and nh == "town", "돌아오는 배의 갑판은 초승달 마을 쪽")
-	for _, key in { "seat", "sea1", "sea2", "sea3", "seaf", "sea4", "sea5", "sea6", "sea7", "sea8" } do
-		local r, n = WM.nodeOf(key)
-		expect(r == "sea" and n == key, "바다의 맵 " .. key)
-	end
-	-- 길(그림의 선)은 게임의 문과 같다: 도시 · 바다의 길마다 두 맵 사이에 문이 있다
-	for _, rid in { "city", "sea" } do
-		for _, link in D.regions[rid].links do
-			local found = false
-			for _, p in SCENES.scenes[link[1]].portals do
-				found = found or p.to == link[2]
-			end
-			expect(found, ("그림의 길에 문이 있다 %s - %s"):format(link[1], link[2]))
-		end
-	end
-	-- 다른 지역으로 이어지는 곳
-	local function has(rid, node, to, toNode)
-		for _, ex in WM.exits(rid) do
-			if ex.node == node and ex.to == to and (toNode == nil or ex.toNode == toNode) then
-				return true
-			end
-		end
-		return false
-	end
-	-- 2026-10-13(사용자: "은달항구는  초승달 마을에서 갈수있게합니다") · 2026-10-16(「배 위에서 시간을 보낸다」): 초승달 마을의 포구 ↔ 은달 항구의 부두 = 배
-	expect(has("r1", "town", "city", "ct"), "초승 고개: 초승달 마을(포구의 배) → 은달 항구")
-	expect(has("city", "ct", "r1", "town"), "은달 항구: 부두의 배 → 초승 고개(초승달 마을)")
-	expect(not has("r1", "r1cc", "city"), "수비대 야영지 → 도시의 길은 없다(「불타는 마을」을 건너뛸 수 없게)")
-	expect(has("city", "ct", "r2", "r2a1") and has("city", "ct", "sea", "seat"), "은달 항구 → 수정 숲(큰 성문 → 성문 밖 숲길) · 물마루 바다")
-	expect(has("city", "ct", "r3", "port"), "은달 항구: 비행선 → 등불 포구")
-	expect(has("sea", "seat", "city", "ct"), "물마루 바다: 물마루 마을 → 은달 항구")
-	local exits = 0
-	for _, rid in D.order do
-		for _, ex in WM.exits(rid) do
-			exits += 1
-			expect(WM.node(rid, ex.node) ~= nil and D.regions[ex.to] ~= nil and WM.node(ex.to, ex.toNode) ~= nil and ex.to ~= rid, "이어지는 곳의 값 " .. rid .. " " .. ex.node)
-			if not D.regions[rid].closed then -- (아직 열지 않은 지역에서 나가는 길은 되돌아오는 출구가 없다 — 2026-11-10)
-				expect(has(ex.to, ex.toNode, rid), ("돌아오는 길도 있다 %s %s → %s"):format(rid, ex.node, ex.to))
-			end
-		end
-		-- 마디 아래의 줄들: 세 줄까지 · 줄마다 이름 칸(88점)에 들어간다
-		for _, n in D.regions[rid].nodes do
-			local rows = WM.rows(rid, n)
-			expect(#rows >= 1 and #rows <= WM.ROWS_MAX and rows[1].text == n.label, ("마디 아래의 줄 수 %s(%d)"):format(n.id, #rows))
-			for _, row in rows do
-				expect(pixelText.Measure(row.text, "small") <= LABEL_W, ("마디 아래의 줄이 칸에 들어간다 %s — %s(%d)"):format(n.id, row.text, pixelText.Measure(row.text, "small")))
-				expect(row.kind ~= "exit" or (row.exit ~= nil and row.text:find(D.regions[row.exit.to].name, 1, true) ~= nil), "이어지는 줄에 지역의 이름 " .. n.id)
-			end
-		end
-	end
-	expect(exits >= 8, "이어지는 곳을 모두 봤다")
-
-	-- 가는 길: 문을 가장 적게 지나는 길
-	local path = WM.path("town", "r2a1")
-	expect(path ~= nil and path[1] == "town" and path[#path] == "r2a1", "초승달 마을에서 성문 밖 숲길까지 길이 있다")
-	local Voyage = req("ReplicatedStorage/shared/lune/sim/voyage")
-	for i = 2, #path do
-		local found = false
-		for _, p in SCENES.scenes[path[i - 1]].portals do
-			found = found or p.to == path[i]
-		end
-		for _, r in Voyage.routesFrom(path[i - 1]) do
-			found = found or r.to == path[i]
-		end
-		expect(found, ("길의 걸음마다 문 · 배가 있다 %s → %s"):format(path[i - 1], path[i]))
-	end
-	local joined = table.concat(path, " ")
-	eq(joined, "town ct r2a1", "초승달 마을(포구의 배) → 은달 항구 → 성문 밖 숲길(큰 성문)")
-	eq(#WM.path("town", "town"), 1, "제자리의 길은 한 장")
-	eq(WM.path("town", "없는맵"), nil, "없는 맵으로 가는 길은 없다")
-	local route = WM.route("in_shrine", "r2a1")
-	expect(route ~= nil and route[1].region == "r1" and route[1].node == "town" and route[#route].region == "r2" and route[#route].node == "r2a1", "사당 안에서 떠나면 길은 초승달 마을부터")
-	for i = 2, #route do
-		expect(route[i].region ~= route[i - 1].region or route[i].node ~= route[i - 1].node, "이어서 같은 마디는 한 번만")
-	end
-	local text = WM.routeText(WM.route("r1c3", "r2a2")) -- 긴 길: 옛 망루 3층에서 수정 오솔길까지
-	expect(text:find("…", 1, true) ~= nil and text:sub(-#"수정 오솔길") == "수정 오솔길", "긴 길은 가운데를 줄인다: " .. text)
-	expect(pixelText.Measure("…", "small") > 0, "줄임표가 글꼴에 있다")
-	eq(WM.routeText(WM.route("town", "town")), "", "제자리면 빈 글")
-	eq(WM.routeText(WM.route("town", "hunt")), "마을 어귀 → 세 갈래 길 → 달그림자 사냥터", "짧은 길은 그대로") -- 2026-10-13: 달그림자 사냥터는 세 갈래 길의 가지가 됐다
-	eq(WM.routeText(nil), "", "길이 없으면 빈 글")
-
-	-- 지금 가야 할 곳
-	local book = {}
-	local goal = Quests.goal(book, 1)
-	expect(goal ~= nil and goal.def.id == "r1m1" and goal.kind == "take" and goal.scene == "in_shrine", "새 캐릭터: 「첫 기술」을 받으러 사당 안의 사제에게")
-	eq((WM.goalLine(book, 1, "in_shrine")), "「첫 기술」 — 지금 있는 맵에서 받는다", "사당 안이면 「지금 있는 맵에서 받는다」")
-	Quests.accept(book, 1, "r1m1")
-	goal = Quests.goal(book, 1)
-	expect(goal ~= nil and goal.def.id == "r1m1" and goal.kind == "back" and goal.scene == "in_shrine", "받은 뒤: 「첫 기술」을 돌려주러 사당 안의 사제에게")
-	local line, r1, g1 = WM.goalLine(book, 1, "in_shrine")
-	expect(line == "「첫 기술」 — 지금 있는 맵에서 돌려준다" and #r1 == 1 and g1.def.id == "r1m1", "사당 안이면 「지금 있는 맵에서 돌려준다」: " .. line)
-	-- 내 레벨에 맞는 사냥터의 줄: 맞는 것이 있으면 권하고, 모두 높으면 어디부터인지만 적는다
-	local recText, recNode = WM.recommendLine("r1", 12)
-	expect(recNode == WM.recommend("r1", 12) and recText:find("Lv.12에 맞는 사냥터: ", 1, true) == 1, "1지역 Lv.12: " .. recText)
-	recText, recNode = WM.recommendLine("sea", 30)
-	expect(recNode == nil and recText:find("이 지역의 사냥터는 Lv.", 1, true) == 1 and recText:find("부터", 1, true) ~= nil, "바다 Lv.30: 권하지 않는다 — " .. recText)
-	recText, recNode = WM.recommendLine("city", 30)
-	expect(recText == "" and recNode == nil, "은달 항구에는 사냥터가 없다")
-	for _, rid in D.order do
-		for _, lv in { 1, 30, 60, 120 } do
-			expect(pixelText.Measure((WM.recommendLine(rid, lv)), "small") <= W, "사냥터의 줄이 창에 들어간다 " .. rid)
-		end
-	end
-	book.r1m1.done = true
-	goal = Quests.goal(book, 3)
-	local m2 = Quests.def("r1m2")
-	expect(goal ~= nil and goal.def.id == "r1m2" and goal.kind == "take" and goal.scene == Quests.giverScene(m2), "첫 퀘스트를 끝내면: 줄의 다음 것(마을 밖의 그림자)을 받으러")
-	expect(Quests.accept(book, 3, "r1m2") == true, "줄의 다음 것을 받는다")
-	goal = Quests.goal(book, 3)
-	expect(goal.def.id == "r1m2" and goal.kind == "do" and goal.scene == m2.scene, "받으면: 그 퀘스트의 맵으로 하러")
-	line = WM.goalLine(book, 3, "town")
-	expect(line:find("「" .. m2.name .. "」 하러 가는 길: ", 1, true) == 1 and line:find(SCENES.scenes[m2.scene].name, 1, true) ~= nil, "마을에서: " .. line)
-	for i, step in m2.steps do
-		book.r1m2.c[i] = step.n
-	end
-	goal = Quests.goal(book, 3)
-	expect(goal.def.id == "r1m2" and goal.kind == "back" and goal.scene == Quests.endScene(m2), "다 하면: 돌려주러")
-	-- 다음 메인은 레벨이 모자라면 갈 곳이 없다
-	book.r1m2.done = true
-	local next, why = Quests.nextMain(book, 3)
-	if next and why == "level" then
-		eq(Quests.goal(book, 3), nil, "레벨이 모자라 다음 메인을 못 받으면 갈 곳이 없다")
-		eq((WM.goalLine(book, 3, "town")), "", "그때는 빈 글")
-	end
-	-- 2차 전직 뒤(Lv.30 · 1지역의 메인을 다 끝냄): 2지역의 첫 메인을 받으러 — 길이 도시를 지난다
-	local done = {}
-	for _, def in Quests.list do
-		if (def.region == "r1" and not def.city) or def.kind == "job" then
-			done[def.id] = { done = true, c = {} }
-		end
-	end
-	goal = Quests.goal(done, 30)
-	expect(goal ~= nil and goal.def.id == "cq01" and goal.kind == "take", "1지역을 끝낸 Lv.30: 촌장에게 「큰 항구로」를 받으러(2026-10-16 — 2편의 도착)")
-	for _, id in { "cq01", "cq02" } do -- 도착 · 도시 둘러보기를 끝냈다
-		done[id] = { done = true, c = {} }
-	end
-	goal = Quests.goal(done, 30)
-	expect(goal ~= nil and goal.def.id == "cq03" and goal.kind == "take", "도시를 둘러본 뒤: 메인 「성문 앞의 견습 기사」를 받으러(2026-10-24 — 메인이 됐다)")
-	done.cq03 = { done = true, c = {} }
-	goal = Quests.goal(done, 30)
-	expect(goal ~= nil and goal.def.id == "r2m1" and goal.kind == "take", "도시를 둘러본 뒤: 2지역의 첫 메인을 받으러")
-	local line2, route2 = WM.goalLine(done, 30, "in_shrine")
-	local cityOn = false
-	for _, at in route2 do
-		cityOn = cityOn or at.region == "city"
-	end
-	expect(cityOn and route2[#route2].region == "city" and route2[#route2].node == "ct", "그 길은 은달 항구(큰 성문 앞의 하늬)에 닿는다 — 2026-10-16 밤에 반달 나루를 뺐다: " .. line2)
-
-	-- 가는 길의 글이 창의 폭에 들어간다: 메인 · 전직 퀘스트마다, 받으러 · 하러 · 돌려주러, 지도의 모든 맵에서
-	local longest, seen = 0, 0
-	for _, def in Quests.list do
-		if def.playable and (def.kind == "main" or def.kind == "job") then
-			for kind, scene in { take = Quests.giverScene(def), ["do"] = def.scene, back = Quests.endScene(def) } do
-				if scene then
-					for from in D.sceneNode do
-						local t = WM.goalText({ def = def, scene = scene, kind = kind }, from)
-						local tw = pixelText.Measure(t, "small")
-						seen += 1
-						if tw > longest then
-							longest = tw
-						end
-						if tw > W then
-							expect(false, ("가는 길의 글이 창에 들어간다(%d) %s에서 — %s"):format(tw, from, t))
-						end
-					end
-				end
-			end
-		end
-	end
-	expect(seen > 5000 and longest > 0 and longest <= W, ("가는 길의 글을 모두 쟀다(%d개 · 가장 긴 것 %d)"):format(seen, longest))
-end
-
--- ---- 그림으로 된 지도(2026-10-11 — 사용자: "월드맵 똑바로 그리세요 … 없는게 나은수준인데"): 그림 · 자리 · 오른쪽 글 칸 ----
-do
-	local ASSETS = req("ReplicatedStorage/shared/lune/data/assets.generated")
-	local SIDE_W = WM.SIDE_W
-	eq(WM.ART_W, 384, "그림의 폭")
-	eq(WM.ART_H, 256, "그림의 높이")
-	local arted = WM.arted()
-	expect(#arted >= 1 and arted[1] == "r1", "그림이 있는 지역: 초승 고개부터")
-	for _, rid in D.order do
-		local region = D.regions[rid]
-		if region.art then
-			expect(ASSETS[region.art.img] ~= nil, "그림이 올릴 그림 목록에 있다 " .. rid)
-			local seen = {}
-			for _, n in region.nodes do
-				local at = region.art.at[n.id]
-				expect(at ~= nil, ("장소마다 그림 위의 자리가 있다 %s"):format(n.id))
-				if at then
-					expect(at[1] >= 6 and at[1] <= WM.ART_W - 6 and at[2] >= 6 and at[2] <= WM.ART_H - 6, "자리가 그림 안이다 " .. n.id)
-					for other, b in seen do
-						local d = math.sqrt((at[1] - b[1]) ^ 2 + (at[2] - b[2]) ^ 2)
-						expect(d >= 12, ("표시가 겹치지 않는다 %s · %s(%d점)"):format(n.id, other, d))
-					end
-					seen[n.id] = at
-				end
-				-- 이름표(그림 위)와 오른쪽 글 칸: 이름 · 갈래와 레벨은 한 줄, 몬스터 · 주민은 정해진 줄 수 안
-				expect(pixelText.Measure(n.label, "small") + 8 <= 120, "이름표가 길지 않다 " .. n.label)
-				local card = WM.card(rid, n.id)
-				expect(card.name == n.name and pixelText.Measure(card.name, "body") <= SIDE_W, ("이름이 글 칸에 들어간다 %s(%d)"):format(card.name, pixelText.Measure(card.name, "body")))
-				expect(pixelText.Measure(card.sub, "small") <= SIDE_W, "갈래와 레벨이 한 줄 " .. card.sub)
-				local function lines(text: string): number
-					return if text == "" then 0 else #string.split(pixelText.Wrap(text, SIDE_W, "small"), "\n")
-				end
-				expect(lines(card.mobs) <= WM.SIDE.mobLines, ("몬스터의 이름이 %d줄 안 — %s"):format(WM.SIDE.mobLines, card.mobs))
-				expect(lines(card.npcs) <= WM.SIDE.npcLines, ("주민의 이름이 %d줄 안 — %s"):format(WM.SIDE.npcLines, card.npcs))
-			end
-			for to, at in region.art.out do
-				expect(D.regions[to] ~= nil and at[1] > 0 and at[1] < WM.ART_W and at[2] > 0 and at[2] < WM.ART_H, "나가는 곳의 이름표 " .. to)
-			end
-			expect(pixelText.Measure(region.name, "body") + pixelText.Measure(WM.regionLevels(rid), "small") + 8 <= SIDE_W, "머리줄(지역 이름 · 레벨)이 글 칸에 들어간다 " .. rid)
-			for _, lv in { 1, 12, 30, 60 } do
-				expect(pixelText.Measure((WM.recommendShort(rid, lv)), "small") <= SIDE_W, "내 레벨의 사냥터가 한 줄 " .. rid)
-			end
-		end
-	end
-	eq(WM.regionLevels("city"), "", "몬스터가 없는 지역의 레벨은 빈 글")
-	local t1, n1 = WM.recommendShort("r1", 12)
-	expect(n1 == WM.recommend("r1", 12) and t1:find("Lv.", 1, true) ~= nil, "내 레벨의 사냥터(짧게): " .. t1)
-	local t2, n2 = WM.recommendShort("sea", 30)
-	expect(n2 == nil and t2:find("부터", 1, true) ~= nil, "높은 지역은 권하지 않는다: " .. t2)
-	-- 가는 길의 두 토막: 제목은 한 줄, 길은 두 줄 안 — 메인 · 전직 퀘스트마다, 받으러 · 하러 · 돌려주러, 지도의 모든 맵에서
-	local seen, worst = 0, 0
-	for _, def in Quests.list do
-		if def.playable and (def.kind == "main" or def.kind == "job") then
-			for kind, scene in { take = Quests.giverScene(def), ["do"] = def.scene, back = Quests.endScene(def) } do
-				if scene then
-					for from in D.sceneNode do
-						local card = WM.goalCardOf({ def = def, scene = scene, kind = kind }, from)
-						if card then
-							seen += 1
-							local tw = pixelText.Measure(card.title, "small")
-							-- (2026-11-24: the window fits the route with WM.routeFit - in English the plain text ran to a third line that was cut off)
-							local shown = if #card.route <= 1 then card.text else WM.routeFit(card.route, function(t)
-								return #string.split(pixelText.Wrap(t, SIDE_W, "small"), "\n") <= WM.SIDE.routeLines
-							end, card.house) -- (집 안이면 길의 끝에 그 집 — 2026-11-28)
-							local n = #string.split(pixelText.Wrap(shown, SIDE_W, "small"), "\n")
-							if #card.route > 1 then
-								local last = if card.house then ("「%s」"):format(card.house) else WM.node(card.route[#card.route].region, card.route[#card.route].node).label
-								if string.sub(shown, -#last) ~= last then
-									expect(false, ("가는 길의 끝에 도착지가 남는다 %s — %s"):format(last, shown))
-								end
-							end
-							worst = math.max(worst, n)
-							if tw > SIDE_W or n > WM.SIDE.routeLines then
-								expect(false, ("가는 길이 글 칸에 들어간다(제목 %d점 · %d줄) %s에서 — %s / %s"):format(tw, n, from, card.title, card.text))
-							end
-						end
-					end
-				end
-			end
-		end
-	end
-	expect(seen > 5000 and worst >= 1 and worst <= WM.SIDE.routeLines, ("가는 길을 모두 쟀다(%d개 · 가장 긴 것 %d줄)"):format(seen, worst))
-	local book = {}
-	Quests.accept(book, 1, "r1m1")
-	local card = WM.goalCard(book, 1, "in_shrine")
-	expect(card ~= nil and card.title == "「첫 기술」 돌려주러" and card.text == "지금 있는 맵에서 돌려준다", "새 캐릭터의 가는 길")
-	eq(WM.goalCard({ r1m1 = { done = true, c = {} }, r1m2 = { done = true, c = {} } }, 1, "town"), nil, "갈 곳이 없으면 nil")
-	-- 갈 곳이 마을의 집 안(2026-11-28 — 플레이어 글 「길치를 위한 개선책」: 지도는 마을까지만 보여 줘 「마을에 있는 집인데 다른데까지 막 가는 일」이 많았다)
-	--  마을에 서 있으면 전에는 「지금 있는 맵에서 돌려준다」 — 사람은 사당 안인데. 이제 「「달의 사당」 안에서 돌려준다」 · 먼 곳에서는 길의 끝에 「→ 「달의 사당」」 · 그 집 안이면 예전 그대로
-	card = WM.goalCard(book, 1, "town")
-	expect(card ~= nil and card.house == "달의 사당" and card.text == "「달의 사당」 안에서 돌려준다", "마을에 서 있으면 들어갈 집: " .. tostring(card and card.text))
-	local far = WM.goalCardOf({ def = Quests.def("r1m1"), scene = "ct_fisher", kind = "take" }, "town")
-	expect(far ~= nil and far.house == "갈매의 집" and string.sub(far.text, -#" → 「갈매의 집」") == " → 「갈매의 집」", "먼 곳에서는 길의 끝에 그 집: " .. tostring(far and far.text))
-	local fitted = WM.routeFit(far.route, function() return false end, far.house)
-	expect(string.sub(fitted, -#"「갈매의 집」") == "「갈매의 집」", "길을 가장 줄여도 집은 남는다: " .. fitted)
-	eq(WM.goalCardOf({ def = Quests.def("r1m1"), scene = "ct_fisher", kind = "take" }, "ct_fisher").house, nil, "그 집 안이면 집을 적지 않는다")
-	-- 찾기: 집 안의 주민은 그 집까지
-	local hitFisher = nil
-	for _, hit in WM.search("갈매", 50) do
-		if hit.kind == "npc" and string.find(hit.text, "갈매 —", 1, true) == 1 then
-			hitFisher = hit
-		end
-	end
-	expect(hitFisher ~= nil and string.find(hitFisher.text, "「갈매의 집」", 1, true) ~= nil, "찾기: 「갈매 — 은달 항구 「갈매의 집」」 — " .. tostring(hitFisher and hitFisher.text))
-	-- 영문: 새 글에 한글이 남지 않는다
-	do
-		local Lang = req("ReplicatedStorage/shared/lune/lang")
-		Lang.set("en")
-		for _, t in { card.text, far.text, fitted, hitFisher and hitFisher.text or "", "받는 곳: 갈매 · 은달 항구 「갈매의 집」", "돌려줄 곳: 은달 항구 「갈매의 집」", "돌려줄 곳: 수비대 야영지", "초승달 마을 「달의 사당」 — 그믐 사제에게 말을 건다" } do
-			expect(not Lang.hasHangul(Lang.t(t)), ("영문에 한글이 남지 않는다 「%s」 → 「%s」"):format(t, Lang.t(t)))
-		end
-		Lang.set("ko")
-	end
-end
-
--- ---- 곁맵 · 다른 지역의 표시 · 모든 장소의 이름표(2026-10-11 — 사용자: "바위틈 같은 사냥터 표시안되고, 은달항구의 경우 지금 수비대 야영지에서 포탈로 갈수있는데 맵에서는 그냥 좌측 은달항구라고 나와버리면 어떻게 하라는건지?") ----
-do
-	local art = D.regions.r1.art
-	-- 굽잇길의 문 「바위 틈으로」로 들어가는 옛 은신처와 멧돼지 굴도 지도에 있다(그 안에 있으면 내가 있는 곳이 그 표시다)
-	for _, key in { "r1bh", "r1bl" } do
-		local r, n = WM.nodeOf(key)
-		expect(r == "r1" and n == key and art.at[key] ~= nil, "곁맵이 지도에 있다 " .. key)
-	end
-	local door = false
-	for _, p in SCENES.scenes.r1b2.portals do
-		door = door or (p.to == "r1bh" and p.label == "바위 틈으로")
-	end
-	expect(door, "굽잇길의 문 「바위 틈으로」는 옛 은신처로 간다")
-	eq(WM.card("r1", "r1bh").name, "옛 은신처", "옛 은신처의 글")
-	-- 은달 항구: 그림 위에 표시가 있고, 수비대 야영지에서 이어진다
-	expect(art.out.city ~= nil and #art.out.city >= 2, "은달 항구의 표시의 자리")
-	local out = WM.outCard("r1", "city")
-	expect(out.name == "은달 항구" and out.link == "초승달 마을의 포탈로 간다", "은달 항구를 고르면: " .. out.link)
-	eq(WM.linkText("r1", "town"), "은달 항구로 가는 포탈이 있다", "초승달 마을을 고르면")
-	eq(WM.linkText("r1", "r1cc"), "", "다른 지역으로 가는 문이 없는 곳은 빈 글")
-	expect(pixelText.Measure(out.link, "small") <= WM.SIDE_W and pixelText.Measure(WM.linkText("r1", "town"), "small") <= WM.SIDE_W, "그 글이 글 칸에 들어간다")
-	for _, ex in WM.exits("r1") do
-		expect(art.out[ex.to] ~= nil, "나가는 곳마다 그림 위에 표시가 있다 " .. ex.to)
-	end
-	-- 이름표: 모든 장소와 은달 항구의 이름이 그림 안에, 서로도 표시와도 겹치지 않게 놓인다(어느 장소에 있든)
-	local function items(first: string?)
-		local list = {}
-		for _, n in D.regions.r1.nodes do
-			local at = art.at[n.id]
-			local it = { id = n.id, x = at[1], y = at[2], r = WM.PIN[n.kind] or 4, w = pixelText.Measure(n.label, "small") }
-			-- 게임의 차례(mapWindow의 rank): 내가 있는 곳 → 마을 · 쉼터 → 나머지
-			it.rank = if n.id == first then 1 elseif n.kind == "town" or n.kind == "village" or n.kind == "rest" then 5 else 6
-			it.at = #list
-			table.insert(list, it)
-		end
-		for to, at in art.out do
-			table.insert(list, { id = "out:" .. to, x = at[1], y = at[2], r = WM.PIN.out, w = pixelText.Measure(D.regions[to].name, "small"), rank = 5, at = #list })
-		end
-		table.sort(list, function(a, b)
-			if a.rank ~= b.rank then
-				return a.rank < b.rank
-			end
-			return a.at < b.at
-		end)
-		return list
-	end
-	local firsts = { false }
-	for _, n in D.regions.r1.nodes do
-		table.insert(firsts, n.id)
-	end
-	for _, first in firsts do
-		local list = items(if first then first else nil)
-		local lines = WM.lines("r1")
-		local placed = WM.placeLabels(list, lines)
-		if first == "r1cc" then
-			for _, l in lines do
-				print(("[LINE] %d %d %d %d"):format(l[1], l[2], l[3], l[4]))
-			end
-		end
-		local rects = {}
-		if first == "r1cc" then
-			-- 눈으로 볼 때 쓰는 자리(수비대 야영지에 있을 때): 공방의 그림 위에 이 네모들을 얹어 미리 본다
-			for _, it in list do
-				local r = placed[it.id]
-				if r then
-					print(("[MAP] %s %d %d %d %d %d %d %d"):format(it.id, it.x, it.y, it.r, r.x, r.y, r.w, r.h))
-				end
-			end
-		end
-		for _, it in list do
-			local r = placed[it.id]
-			expect(r ~= nil, ("이름표가 놓인다 %s(먼저 놓은 것 %s)"):format(it.id, tostring(first)))
-			if r then
-				expect(r.x >= 1 and r.y >= 1 and r.x + r.w <= WM.ART_W - 1 and r.y + r.h <= WM.ART_H - 1, "이름표가 그림 안이다 " .. it.id)
-				for other, b in rects do
-					expect(not (r.x < b.x + b.w and r.x + r.w > b.x and r.y < b.y + b.h and r.y + r.h > b.y), ("이름표끼리 겹치지 않는다 %s · %s"):format(it.id, other))
-				end
-				for _, pin in list do
-					expect(not (r.x < pin.x + pin.r + 1 and r.x + r.w > pin.x - pin.r - 1 and r.y < pin.y + pin.r + 1 and r.y + r.h > pin.y - pin.r - 1), ("이름표가 표시를 가리지 않는다 %s · %s"):format(it.id, pin.id))
-				end
-				rects[it.id] = r
-			end
-		end
-		-- 이름표는 제 표시에 가장 가깝다(다른 곳의 표시 곁에 놓이면 그곳의 이름으로 읽힌다)
-		local function gap(r, pin): number
-			local dx = math.max(r.x - pin.x, 0, pin.x - (r.x + r.w))
-			local dy = math.max(r.y - pin.y, 0, pin.y - (r.y + r.h))
-			return math.sqrt(dx * dx + dy * dy) - pin.r
-		end
-		for _, it in list do
-			local r = rects[it.id]
-			if r then
-				local own = gap(r, it)
-				for _, pin in list do
-					if pin.id ~= it.id then
-						expect(gap(r, pin) > own, ("이름표가 제 표시에 가장 가깝다 %s(%.1f) · %s(%.1f) · 먼저 놓은 것 %s"):format(it.id, own, pin.id, gap(r, pin), tostring(first)))
-					end
-				end
-			end
-		end
-		-- 이어진 줄이 보인다(사용자 2026-10-13: "월드맵이랑 실제 포탈이랑 안맞잖아요"): 줄마다 점의 절반 넘게, 적어도 둘은 이름표에 가리지 않는다
-		for _, l in lines do
-			local all, seen = WM.linkDots(l[1], l[2], l[3], l[4]), 0
-			for _, d in all do
-				local hid = false
-				for _, r in rects do
-					if d[1] + 2 > r.x and d[1] < r.x + r.w and d[2] + 2 > r.y and d[2] < r.y + r.h then
-						hid = true
-						break
-					end
-				end
-				if not hid then
-					seen += 1
-				end
-			end
-			expect(seen >= 2 and seen * 2 > #all, ("이어진 줄이 이름표에 가리지 않는다 %s – %s(보이는 점 %d / %d · 먼저 놓은 것 %s)"):format(l[5], l[6], seen, #all, tostring(first)))
-		end
-	end
-end
-
--- ---- 지도 창을 화면 없이 돌려 본다(client/lune/ui/mapWindow.luau — 가짜 UI 부품을 끼워: 어느 맵에 있든 · 어느 표시를 누르든 오류 없이 그려지는가) ----
-do
-	local texts = {} -- 만들어진 글들(이름 → 값)
-	local hits = {} -- 누를 수 있는 것들: [틀의 이름] = 눌렀을 때 부르는 것
-	local mapButtons = {} -- 단추들(길찾기 — 2026-11-19)
-	local made = 0
-	local partyDots = 0 -- 파티원의 금빛 점(2026-10-18)
-	local function frame(name: string?, parent)
-		made += 1
-		if name == "Party" then
-			partyDots += 1
-		end
-		local f = { Name = name or "Frame", ZIndex = 1, parent = parent, Size = { X = { Offset = 7 }, Y = { Offset = 9 } } }
-		function f:Destroy()
-			self.destroyed = true
-		end
-		return f
-	end
-	local any = setmetatable({}, { __index = function() return "c" end })
-	MOCK("Client/lune/ui/ui", {
-		COLOR = any,
-		M = { small = 10, body = 12 },
-		measure = function(text: string, font: string?) return (pixelText.Measure(text, font or "small")) end,
-		box = function(parent, x, y, w, h) expect(w > 0 and h > 0, "네모의 크기가 0보다 크다") return frame("Box", parent) end,
-		group = function(parent, x, y, w, h, name) return frame(name, parent) end,
-		text = function(parent, text, x, y, width, opts)
-			local item = { value = text, shown = true, width = width, lines = (opts and opts.lines) or 1, font = (opts and opts.font) or "small" }
-			function item.set(_, v) item.value = v end
-			function item.color() end
-			function item.show(_, on) item.shown = on end
-			table.insert(texts, item)
-			return item
-		end,
-		tab = function(_parent, text, _x, _y, onClick) -- (탭을 누르는 것 — 2026-11-19 「세계」 탭)
-			local t = { width = pixelText.Measure(tostring(text), "small") } -- (진짜 Ui.tab처럼 글의 폭 — 2026-11-27: 40으로 치면 6지역을 연 탭 여덟이 넘쳐(496 > 478) 진짜 화면(476)과 달리 줄인 탭 줄이 되었다)
-			function t.setOn(_, on) t.on = on end
-			hits["tab:" .. tostring(text)] = onClick
-			return t
-		end,
-		button = function(parent, text, _x, _y, _w, onClick) -- 단추(길찾기 — 2026-11-19)
-			local b = { frame = frame("Button", parent), text = text, enabled = true, click = onClick }
-			function b.setText(_, v) b.text = v end
-			function b.setEnabled(_, on) b.enabled = on end
-			table.insert(mapButtons, b)
-			return b
-		end,
-		field = function(parent) -- 글을 적는 칸(찾기 — 2026-11-19)
-			local box = frame("Field", parent)
-			box.Text = ""
-			function box:GetPropertyChangedSignal() return { Connect = function() end } end
-			return box
-		end,
-		hit = function(parent)
-			return { Activated = { Connect = function(_, fn) hits[parent.Name] = fn end }, MouseEnter = { Connect = function(_, fn) hits["enter:" .. parent.Name] = fn end }, MouseLeave = { Connect = function(_, fn) hits["leave:" .. parent.Name] = fn end } }
-		end,
-	})
-	local lastInput = Enum.UserInputType.MouseMovement
-	SERVICE("UserInputService", { GetLastInputType = function() return lastInput end })
-	MOCK("Client/lune/ui/kit", { part = function(parent, name) expect(typeof(name) == "string" and name ~= "", "퀘스트 표시의 부품 이름") return frame("Part", parent) end })
-	MOCK("Client/modules/ui/pixelText", pixelText) -- (2026-11-24: the window counts the lines of the route text with the real module - same as tests 132 / 161)
-	local MapWindow = req("Client/lune/ui/mapWindow")
-	local w, h = MapWindow.size()
-	expect(w == WM.ART_W + 12 + WM.SIDE_W and h == WM.ART_H + (if #WM.arted() > 1 then MapWindow.TAB_H else 0), ("창의 속 크기(%d x %d — 그림이 있는 지역이 둘 넘으면 위에 탭 줄)"):format(w, h))
-	expect(w + 36 <= 768 and h + 44 + 20 <= 432, "스마트폰의 화면 틀(768x432)에 들어간다")
-	local state = { scene = "town", level = 1, quests = {} }
-	local ctx = { scene = function() return state.scene end, me = function() return { level = state.level } end, quests = function() return state.quests end,
-		navi = function() return state.navi end, setNavi = function(key) state.navi = if state.navi == key then nil else key end } -- (길찾기 — 2026-11-19 · 같은 것을 다시 누르면 끈다)
-	local view = MapWindow.build(frame("Body"), ctx, w, h)
-	-- 오른쪽 글 칸의 글들: 만든 차례(지역 이름 · 레벨 · 장소 이름 · 갈래 · 포탈 · 몬스터 머리 · 몬스터 · 주민 머리 · 주민 · … · 가는 길의 제목 · 길)
-	local function sideName(): string
-		return texts[3].value
-	end
-	local function sideLink(): string
-		return texts[5].value
-	end
-	-- 어느 맵에 있든(실내 · 곁맵 · 다른 지역까지) · 레벨이 달라도 · 퀘스트가 달라도
-	local books = { {}, {}, {} }
-	Quests.accept(books[1], 1, "r1m1")
-	books[2] = { r1m1 = { done = true, c = {} }, r1m2 = { done = false, c = { 2 } } }
-	for _, def in Quests.list do
-		if def.region == "r1" or def.kind == "job" then
-			books[3][def.id] = { done = true, c = {} }
-		end
-	end
-	local drawn = 0
-	for key in SCENES.scenes do
-		for i, book in books do
-			state.scene, state.level, state.quests = key, ({ 1, 4, 30 })[i], book
-			view.refresh()
-			drawn += 1
-		end
-	end
-	expect(drawn > 200 and made > 1000, ("모든 맵에서 그려 봤다(%d번 · 만든 틀 %d개)"):format(drawn, made))
-	-- 굽잇길의 문 「바위 틈으로」 안(옛 은신처)에 있으면 오른쪽 글이 그 맵이다
-	state.scene, state.level, state.quests = "r1bh", 14, books[2]
-	view.refresh()
-	eq(sideName(), "옛 은신처", "옛 은신처 안에서 연 지도")
-	-- 표시를 누르면 그 장소의 글로 바뀐다 — 모든 장소와 은달 항구
-	state.scene = "r1cc"
-	view.refresh()
-	eq(sideName(), "수비대 야영지", "수비대 야영지에서 연 지도")
-	eq(sideLink(), "", "수비대 야영지에는 다른 지역으로 가는 문이 없다")
-	hits["Hit_town"]()
-	eq(sideLink(), "은달 항구로 가는 포탈이 있다", "초승달 마을의 글에 포탈이 적힌다")
-	for _, n in D.regions.r1.nodes do
-		expect(hits["Hit_" .. n.id] ~= nil, "누를 수 있는 표시 " .. n.id)
-		hits["Hit_" .. n.id]()
-		eq(sideName(), n.name, "표시를 누르면 그 장소의 이름 " .. n.id)
-	end
-	expect(hits["Hit_out:city"] ~= nil and hits["HitName_out:city"] ~= nil, "은달 항구의 표시와 이름표를 누를 수 있다")
-	hits["Hit_out:city"]()
-	eq(sideName(), "은달 항구", "은달 항구를 누르면")
-	eq(sideLink(), "초승달 마을의 포탈로 간다", "어떻게 가는지 적힌다")
-	hits["HitName_r1bh"]()
-	eq(sideName(), "옛 은신처", "이름표를 눌러도 고른다")
-	-- 세계 보기(2026-11-19 사용자: "대륙단위로 가시성이 좋게 보여야하고 현재 내가 어디에있는지"): 「세계」 탭 → 열린 지역이 모두 칸으로 · 칸을 누르면 그 지역의 지도
-	if not LANG_SWEEP then -- (the English sweep narrows the tab row: these steps press region tabs)
-		expect(hits["tab:세계"] ~= nil, "「세계」 탭이 있다")
-		hits["tab:세계"]()
-		for _, id in WM.worldRegions() do
-			expect(hits["Hit_" .. id] ~= nil, "세계 보기: 누를 수 있는 지역 칸 " .. id)
-		end
-		eq(sideName(), WM.region("r1").name, "세계 보기: 오른쪽 글 칸은 내가 있는 지역")
-		hits["enter:Hit_r3"]()
-		eq(sideName(), WM.region("r3").name, "세계 보기: 마우스를 올리면 그 지역의 글")
-		hits["leave:Hit_r3"]()
-		eq(sideName(), WM.region("r1").name, "세계 보기: 벗어나면 내가 있는 지역으로")
-		hits["Hit_r2"]()
-		local first = D.regions.r2.nodes[1]
-		expect(hits["Hit_" .. first.id] ~= nil, "세계 보기: 지역 칸을 누르면 그 지역의 지도가 열린다")
-		-- 찾기: 몬스터의 이름으로 그 맵을 찾아 누르면 그 지역 · 그 장소
-		local mob = nil
-		for _, n in D.regions.r3.nodes do
-			mob = mob or WM.mobNames(n)[1]
-		end
-		expect(mob ~= nil, "3지역에 몬스터가 있는 장소가 있다")
-		local res = WM.search(mob)
-		expect(#res >= 1 and #res <= WM.SEARCH_CAP, "찾기: 줄은 하나에서 일곱까지")
-		local found = view.find(mob)
-		expect(found ~= nil and hits["Found1"] ~= nil, "찾기: " .. tostring(mob) .. " — 줄이 나온다")
-		hits["Found1"]()
-		eq(sideName(), WM.node(res[1].region, res[1].node).name, "찾기: 줄을 누르면 그 장소")
-		expect(view.find("   ") == nil, "찾기: 빈 글이면 줄이 없다")
-		expect(#WM.search("zzzz없는이름") == 0, "찾기: 없는 이름이면 빈 표")
-		-- 「세계」에서 초승 고개를 누른다(2026-12-03 S606 — 지역이 열하나: 한국어 탭 줄도 다 들어가지 않아 「세계」 + 지금 보는 지역의 탭만.
-		--  그 전에는 「초승 고개」 탭을 바로 눌렀다 — hits에 남은 그 이름의 탭은 앞서 초승 고개를 볼 때의 「지금 지역」 탭(누르면 아무 일도 없다)이라 거기에 걸렸다)
-		hits["tab:세계"]()
-		hits["Hit_r1"]()
-		hits["HitName_r1bh"]()
-		eq(sideName(), "옛 은신처", "지역의 탭으로 돌아와 다시 고른다")
-		-- 그림 위의 이름표(WM.worldPlates): 그림 밖으로 나가지 않고 · 같은 높이의 것끼리 겹치지 않는다(영문의 긴 이름 — 화롯골 110점 · 만월성 100점이 88점 떨어져 있다)
-		do
-			local list = { { id = "r3", cx = 245, top = 91, w = 110, h = 26 }, { id = "r4", cx = 333, top = 94, w = 100, h = 26 }, { id = "r5", cx = 323, top = 209, w = 90, h = 26 }, { id = "r1", cx = 20, top = 101, w = 80, h = 26 } }
-			local x = WM.worldPlates(list, 384)
-			for _, p in list do
-				expect(x[p.id] >= WM.PLATE_GAP and x[p.id] + p.w <= 384 - WM.PLATE_GAP, ("이름표 %s가 그림 안에 있다(%d ~ %d)"):format(p.id, x[p.id], x[p.id] + p.w))
-			end
-			expect(x.r3 + 110 + WM.PLATE_GAP <= x.r4, ("같은 높이의 두 이름표가 겹치지 않는다(r3 %d ~ %d · r4 %d ~)"):format(x.r3, x.r3 + 110, x.r4))
-			eq(x.r5, 323 - 45, "높이가 다른 이름표는 밀리지 않는다(풍경의 아래 가운데)")
-			eq(x.r1, WM.PLATE_GAP, "왼쪽 끝에 걸리면 그림 안으로")
-		end
-		-- 대륙의 그림이 있을 때(2026-11-19 — WM.worldArt · 그림의 번호가 있을 때)의 세계 보기: 지역마다 그림 위의 자리에 누르는 칸 · 누르면 그 지역의 지도(자료와 그림 번호를 잠깐 넣어 본다)
-		do
-			local ASSETS2 = req("ReplicatedStorage/shared/lune/data/assets.generated")
-			local hadWorld, hadImg = D.world, ASSETS2["worldmap_world.png"]
-			D.world = { img = "worldmap_world.png", zone = { 64, 40 }, spots = {} }
-			for i, id in WM.worldRegions() do
-				D.world.spots[id] = { 40 + i * 40, 60 + (i % 2) * 100 }
-			end
-			ASSETS2["worldmap_world.png"] = "rbxassetid://1"
-			for key in hits do
-				if string.sub(key, 1, 5) == "Hit_r" or key == "Hit_city" or key == "Hit_sea" then
-					hits[key] = nil
-				end
-			end
-			hits["tab:" .. WM.WORLD.words.title]()
-			for _, id in WM.worldRegions() do
-				expect(hits["Hit_" .. id] ~= nil, "world art: region zone " .. id)
-			end
-			hits["enter:Hit_r4"]()
-			eq(sideName(), WM.region("r4").name, "world art: hovering a zone shows that region")
-			hits["leave:Hit_r4"]()
-			hits["Hit_r3"]()
-			expect(hits["Hit_" .. D.regions.r3.nodes[1].id] ~= nil, "world art: a zone opens that region's map")
-			D.world, ASSETS2["worldmap_world.png"] = hadWorld, hadImg
-			hits["tab:세계"]() -- (지역이 열하나 — 탭 줄이 「세계」 + 지금 지역뿐: 위와 같다 · 2026-12-03 S606)
-			hits["Hit_r1"]()
-			hits["HitName_r1bh"]()
-		end
-	end
-	-- 길찾기(2026-11-19): 고른 장소로 길찾기를 켜고 끈다 · 내가 있는 장소에서는 단추가 없다 · 켜면 「가는 길」이 그 장소를 따른다
-	if not LANG_SWEEP then -- (the English sweep narrows the tab row: these steps press region tabs)
-		local nb = nil
-		for _, b in mapButtons do
-			if b.frame.Name == "Navi" then
-				nb = b
-			end
-		end
-		expect(nb ~= nil, "길찾기 단추가 있다")
-		if nb then
-			state.scene, state.navi = "r1cc", nil
-			view.refresh()
-			hits["Hit_r1cc"]()
-			eq(nb.frame.Visible, false, "내가 있는 장소: 길찾기 단추가 없다")
-			hits["Hit_town"]()
-			expect(nb.frame.Visible == true and nb.text == MapWindow.NAVI_ON, "다른 장소를 고르면 「길찾기」")
-			nb.click()
-			eq(state.navi, "map:town", "누르면 그 장소로 길찾기를 켠다")
-			eq(nb.text, MapWindow.NAVI_OFF, "켜져 있으면 「길찾기 끄기」")
-			local card = WM.goalCard(state.quests, state.level, state.scene, state.navi, nil)
-			expect(card ~= nil and string.find(card.title, "초승달 마을", 1, true) ~= nil and #card.route > 1, "「가는 길」이 고른 장소(초승달 마을)까지의 길이다")
-			local Navi = req("ReplicatedStorage/shared/lune/ui/navi")
-			local target = Navi.target("map:town", state.quests, state.level, nil)
-			expect(target ~= nil and target.scene == "town" and target.kind == "visit", "화살표의 목표 = 그 맵")
-			eq(Navi.target("map:no_such_scene", state.quests, state.level, nil), nil, "없는 맵이면 목표가 없다")
-			hits["Hit_out:city"]()
-			eq(nb.frame.Visible, false, "다른 지역으로 나가는 표시: 단추가 없다")
-			hits["Hit_town"]()
-			nb.click()
-			eq(state.navi, nil, "다시 누르면 끈다")
-			eq(nb.text, MapWindow.NAVI_ON, "글이 「길찾기」로 돌아온다")
-			hits["HitName_r1bh"]()
-		end
-	end
-	-- 마우스를 올리면 그곳의 글을 잠깐(2026-11-13 — 누르지 않아도) · 벗어나면 고른 곳으로 · 손가락은 아니다
-	hits["enter:Hit_town"]()
-	eq(sideName(), "초승달 마을", "마우스를 올리면 그곳의 글")
-	hits["leave:Hit_town"]()
-	eq(sideName(), "옛 은신처", "벗어나면 고른 곳의 글로 돌아온다")
-	hits["enter:HitName_out:city"]()
-	eq(sideName(), "은달 항구", "이름표에 올려도")
-	hits["leave:HitName_out:city"]()
-	lastInput = Enum.UserInputType.Touch
-	hits["enter:Hit_town"]()
-	eq(sideName(), "옛 은신처", "손가락이면 바꾸지 않는다(누르기로만)")
-	-- 탭 줄(2026-11-19): 찾기 칸 앞까지 다 들어가면 지역마다 탭 하나 · 다 들어가지 않으면(영문의 긴 이름) 「세계」와 지금 보는 지역만 — 탭이 찾기 칸과 겹치지 않는다
-	if not LANG_SWEEP then -- (the English sweep narrows the tab row: these steps press region tabs)
-		expect(MapWindow.tabsEnd <= w - MapWindow.FIND_W, ("tab row ends before the find field (%d <= %d)"):format(MapWindow.tabsEnd, w - MapWindow.FIND_W))
-		local r1name, r2name = WM.region("r1").name, WM.region("r2").name
-		expect(hits["tab:" .. r1name] ~= nil and hits["tab:" .. r2name] ~= nil, "wide enough: one tab per region")
-		local wasFind = MapWindow.FIND_W
-		MapWindow.FIND_W = w - 60 -- (as if the names were long: the tabs no longer fit)
-		hits["tab:" .. r1name], hits["tab:" .. r2name] = nil, nil
-		state.scene = "r1cc"
-		local v2 = MapWindow.build(frame("Body2"), ctx, w, h)
-		v2.refresh()
-		expect(hits["tab:" .. r1name] ~= nil, "compact: the tab of the region on screen")
-		expect(hits["tab:" .. r2name] == nil, "compact: no tabs for the other regions (they are picked in the world view)")
-		expect(hits["tab:" .. WM.WORLD.words.title] ~= nil, "compact: the world tab stays")
-		v2.destroy()
-		MapWindow.FIND_W = wasFind
-	end
-	lastInput = Enum.UserInputType.MouseMovement
-	view.destroy()
-	-- 파티원(2026-10-18): 이 지역에 있는 파티원마다 그 장소 곁에 금빛 점 — 다른 지역 · 장소가 없는 맵의 사람은 그리지 않는다
-	local party = { { id = 1, name = "나", scene = "town" }, { id = 2, name = "둘", scene = "town" }, { id = 3, name = "셋", scene = "town" }, { id = 4, name = "넷", scene = "ct" } }
-	ctx.party = function() return { members = party } end -- 서버의 PartyInfo 꼴(나도 들어 있다)
-	ctx.myId = function() return 1 end
-	state.scene, state.level, state.quests = "town", 10, {}
-	local view2 = MapWindow.build(frame("Body"), ctx, w, h)
-	partyDots = 0
-	view2.draw()
-	eq(partyDots, 2, "1지역을 보는 동안: 초승달 마을의 파티원 둘만(은달 항구의 사람은 그 지역에서)")
-	party[2].scene = "hunt"
-	partyDots = 0
-	view2.refresh()
-	eq(partyDots, 2, "파티원이 맵을 옮기면 다시 그린다")
-	view2.destroy()
-
-	-- ---- English (2026-11-24): the window drawn in English - whichever place is picked, no text of the window is longer than its box
-	--  (the route under the region name, the resident list, the route to the quest - the window shortens them itself; the engine would cut the rest with "…") ----
-	if not LANG_SWEEP then
-		local Lang = req("ReplicatedStorage/shared/lune/lang")
-		Lang.set("en")
-		pixelText.SetTranslator(Lang.t)
-		ctx.party = nil
-		local over, nOver, looked, picks = {}, 0, 0, 0
-		local function sweep(tag)
-			for _, it in texts do
-				if it.shown and type(it.value) == "string" and it.value ~= "" and type(it.width) == "number" then
-					looked += 1
-					local n = #string.split(pixelText.Wrap(it.value, it.width, it.font), "\n")
-					local wide = it.lines == 1 and pixelText.Measure(it.value, it.font) > it.width
-					if (n > it.lines or wide) and not over[it.value] then
-						over[it.value] = tag
-						nOver += 1
-					end
-				end
-			end
-		end
-		for _, rid in WM.arted() do
-			local first = WM.region(rid).nodes[1]
-			state.scene, state.level, state.quests = first.scenes[1], 30, books[2]
-			table.clear(texts)
-			table.clear(hits)
-			local v = MapWindow.build(frame("BodyEn"), ctx, w, h)
-			v.refresh()
-			sweep(rid .. " opened")
-			for _, n in WM.region(rid).nodes do
-				local press = hits["Hit_" .. n.id]
-				if press then
-					press()
-					picks += 1
-					sweep(rid .. "/" .. n.id)
-				end
-			end
-			local world = hits["tab:" .. WM.WORLD.words.title]
-			if world then
-				world()
-				sweep(rid .. " world view")
-			end
-			v.destroy()
-		end
-		pixelText.SetTranslator(nil)
-		Lang.set("ko")
-		local list = {}
-		for value, tag in over do
-			table.insert(list, tag .. " => " .. value)
-		end
-		table.sort(list)
-		expect(picks > 60 and looked > 1000, ("English window: places pressed %d · texts looked at %d"):format(picks, looked))
-		eq(nOver, 0, "English window: no text is longer than its box - " .. table.concat(list, " | ", 1, math.min(#list, 12)))
-	end
-end
-
--- (2026-11-19 night, found by drawing the window with the engine in Studio) the "you are here" tag of the world view must not sit on another region's name plate:
---  it straddles the top edge of its cell (HERE_OUT) unless that spot overlaps a plate, then it moves inside the cell (HERE_IN)
-do
-	local MW = req("Client/lune/ui/mapWindow")
-	local WMx = req("ReplicatedStorage/shared/lune/ui/worldmap")
-	local plates = { { id = "up", cx = 100, top = 91, w = 60, h = 22 }, { id = "me", cx = 100, top = 158, w = 50, h = 22 } }
-	local px = { up = 70, me = 75 }
-	eq(MW.hereY(78, 117, 44, "me", plates, px), MW.HERE_IN, "tag at y 110..124 overlaps the plate above (91..113): inside")
-	eq(MW.hereY(78, 130, 44, "me", plates, px), MW.HERE_OUT, "far enough below the plate: on the edge")
-	eq(MW.hereY(200, 117, 44, "me", plates, px), MW.HERE_OUT, "no horizontal overlap: on the edge")
-	eq(MW.hereY(78, 165, 44, "me", plates, px), MW.HERE_OUT, "its own plate never pushes it")
-	-- with the real continent art: whichever open region I am in, the tag never overlaps another region's plate
-	local WA = WMx.worldArt()
-	if WA then
-		local T = { w = WA.zone[1], h = WA.zone[2] }
-		local list = {}
-		for _, id in WMx.worldRegions() do
-			local sp = WA.spots[id]
-			if sp then
-				table.insert(list, { id = id, cx = sp[1], top = math.floor(sp[2] - T.h / 2) + T.h + 1, w = 70, h = WMx.WORLD.plateH - 2 }) -- (70 = a wide plate)
-			end
-		end
-		local plateX = WMx.worldPlates(list, MW.ART_W)
-		local tw = 44
-		for _, p in list do
-			local sp = WA.spots[p.id]
-			local tx, ty = math.floor(sp[1] - T.w / 2), math.floor(sp[2] - T.h / 2)
-			local x = tx + math.floor((T.w - tw) / 2)
-			local y = ty + MW.hereY(x, ty, tw, p.id, list, plateX)
-			for _, q in list do
-				if q.id ~= p.id then
-					local qx = plateX[q.id]
-					local hit = x < qx + q.w and qx < x + tw and y < q.top + q.h and q.top < y + MW.HERE_H
-					expect(not hit, ("here tag of %s does not overlap the plate of %s"):format(p.id, q.id))
-				end
-			end
-		end
-	end
-end
-
--- ---- English map plates (2026-11-24): every place label fits the 88-dot plate in English - by its own name or by the map-only short name ("@map name" in the dictionary) ----
-do
-	local Lang = req("ReplicatedStorage/shared/lune/lang")
-	Lang.set("en")
-	local long, shortUsed, bad = 0, 0, {}
-	local function check(label)
-		local shown = Lang.t(label)
-		if pixelText.Measure(shown, "small") > 88 then
-			long += 1
-			local short = Lang.t("@map " .. label)
-			if Lang.hasHangul(short) or pixelText.Measure(short, "small") > 88 then
-				table.insert(bad, label .. " => " .. shown)
-			else
-				shortUsed += 1
-			end
-		end
-	end
-	for _, rid in D.order do
-		check(D.regions[rid].name)
-		for _, n in D.regions[rid].nodes do
-			check(n.label)
-		end
-	end
-	Lang.set("ko")
-	table.sort(bad)
-	expect(long >= 30, "English: some place names are longer than the plate - " .. long)
-	eq(#bad, 0, "English: every long place name has a short map label that fits - " .. table.concat(bad, " | "))
-	eq(shortUsed, long, "English: short labels used for all long names")
-end
-
--- ---- English world view (2026-11-24): the route line under the region name (one line, SIDE_W) - fitted by WM.routeFit, the destination always stays ----
-do
-	local Lang = req("ReplicatedStorage/shared/lune/lang")
-	local SIDE_W = WM.SIDE_W
-	local function run(code)
-		Lang.set(code)
-		local seen, over, plain, lost = 0, 0, 0, 0
-		for _, from in D.order do
-			for _, n in D.regions[from].nodes do
-				for _, rid in D.order do
-					local info = WM.worldCard(rid, 100, n.scenes[1])
-					if info.linkRoute then
-						seen += 1
-						if pixelText.Measure(Lang.t(info.link), "small") > SIDE_W then
-							plain += 1
-						end
-						local shown = WM.routeFit(info.linkRoute, function(t)
-							return pixelText.Measure(Lang.t(t), "small") <= SIDE_W
-						end)
-						if pixelText.Measure(Lang.t(shown), "small") > SIDE_W then
-							over += 1
-						end
-						local last = info.linkRoute[#info.linkRoute]
-						local goal = WM.node(last.region, last.node).label
-						if string.sub(shown, -#goal) ~= goal then
-							lost += 1
-						end
-					end
-				end
-			end
-		end
-		Lang.set("ko")
-		return seen, over, plain, lost
-	end
-	local seen, over, plain, lost = run("en")
-	expect(seen > 500, "English world view: routes looked at - " .. seen)
-	expect(plain > 0, "English world view: the plain route text is longer than the line somewhere - " .. plain)
-	eq(over, 0, "English world view: the fitted route line fits one line")
-	eq(lost, 0, "English world view: the destination stays at the end")
-	local _, koOver, koPlain, koLost = run("ko")
-	eq(koOver, 0, "Korean world view: the route line fits one line")
-	eq(koLost, 0, "Korean world view: the destination stays at the end")
-	print(("world view route line: en plain over %d of %d · ko plain over %d"):format(plain, seen, koPlain))
-end
-
-end)
-runTest('38_lune_navi_map', function()
--- 「달의 계승자」 — 월드맵은 실제 포탈과 같다 · 퀘스트 길찾기(shared/lune/ui/navi.luau · client/lune/questHud.luau · client/lune/naviArrow.luau).
---  사용자 2026-10-13: "아니 월드맵이랑 실제 포탈이랑 안맞잖아요 … 고갯길 초입에서 포탈타면 고갯마루 주막인데 월드맵에서는 코갯길 초입  굽잇길  고갯마루 주막 이렇게 배치되어있으면
---                     당연히 고갯길 초입다음 포탈이 굽잇길인것처럼 느껴지고  한참 헤멘다구요 기본적인건 놓치지맙시다"
---                    "우측상단 퀘스트 ui에 각각 퀘스트마다  간단한 화살표 버튼 생기게해서  그 버튼 누르면  길찾기 되면서 가야하는 방향 캐릭터 머리위에 화살표로 알려주는 기능 추가하세요
---                     진행도마다 정확하게 되어야합니다.  만약에 아이템을 줍는 퀘스트라면  사냥을 해야할때는 그 해당 사냥터로  만약에 그 아이템을 모두 파밍했다면  완료해야하는 장소를 안내해주고"
-local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-local WM = req("ReplicatedStorage/shared/lune/ui/worldmap")
-local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
-do -- 출현을 기다리는 보스(2026-11-05 용암 거인)는 출현한 것으로 본다(출현 전의 닫힘은 시험 125)
-	local Reveal = req("ReplicatedStorage/shared/lune/sim/reveal")
-	Reveal.at.lavagiant = Reveal.clock() - 1
-	Reveal.at.firstdragon = Reveal.clock() - 1 -- (검은 심장의 잔재 — 2026-11-27 금 23:00에 출현: 시각과 상관없이)
-end
-local Daily = req("ReplicatedStorage/shared/lune/sim/daily")
-local Navi = req("ReplicatedStorage/shared/lune/ui/navi")
-local Panel = req("ReplicatedStorage/shared/lune/ui/questPanel")
-local pixelText = req("Client/ui/pixelText")
-local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
-pixelText.Register("small", KIT.font.small, {})
-pixelText.Register("body", KIT.font.body, {})
-local D = WM.data
-
--- ---- 1) 월드맵의 줄 = 실제 포탈(그림이 있는 지역마다) ----
-local function pairKey(a: string, b: string): string
-	return if a < b then a .. "|" .. b else b .. "|" .. a
-end
-for _, rid in WM.arted() do
-	local region = D.regions[rid]
-	-- 실제: 장면의 문을 따라 — 두 장면이 서로 다른 장소(마디)에 딸렸으면 그 두 장소는 문 하나로 오간다
-	local real = {}
-	for key, sc in SCENES.scenes do
-		local r1, a = WM.nodeOf(key)
-		if r1 == rid then
-			for _, p in sc.portals or {} do
-				local r2, b = WM.nodeOf(p.to)
-				if r2 == rid and b ~= a then
-					real[pairKey(a, b)] = key .. " → " .. p.to
-				end
-			end
-		end
-	end
-	local drawn = {}
-	for _, link in region.links do
-		drawn[pairKey(link[1], link[2])] = true
-		expect(real[pairKey(link[1], link[2])] ~= nil, ("월드맵에 그린 줄에 실제 포탈이 있다 %s – %s"):format(link[1], link[2]))
-	end
-	for k, how in real do
-		expect(drawn[k], ("실제 포탈로 오가는 두 곳이 월드맵에서 줄로 이어져 있다 %s(%s)"):format(k, how))
-	end
-	-- 줄이 남의 표시를 지나가지 않는다: 표시가 그 줄에 가까우면(12점 안) 그곳을 거쳐 가는 길로 읽힌다 — 이번에 틀린 것(굽잇길이 초입 – 주막의 줄 위에 있었다)
-	local at = region.art.at
-	for _, link in region.links do
-		local a, b = at[link[1]], at[link[2]]
-		for _, n in region.nodes do
-			local p = at[n.id]
-			if p and n.id ~= link[1] and n.id ~= link[2] then
-				local dx, dy = b[1] - a[1], b[2] - a[2]
-				local t = math.clamp(((p[1] - a[1]) * dx + (p[2] - a[2]) * dy) / (dx * dx + dy * dy), 0, 1)
-				local d = math.sqrt((a[1] + dx * t - p[1]) ^ 2 + (a[2] + dy * t - p[2]) ^ 2)
-				expect(d >= 12, ("줄 %s – %s가 %s의 표시를 지나가지 않는다(떨어진 거리 %.1f점)"):format(link[1], link[2], n.id, d))
-			end
-		end
-	end
-	-- 줄끼리 엇갈리지 않는다(엇갈리면 그 자리에 갈림길이 있는 것으로 읽힌다)
-	local function cross(p1, p2, p3, p4): boolean
-		local function side(a, b, c): number
-			return (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1])
-		end
-		return side(p1, p2, p3) * side(p1, p2, p4) < 0 and side(p3, p4, p1) * side(p3, p4, p2) < 0
-	end
-	for i, l1 in region.links do
-		for j = i + 1, #region.links do
-			local l2 = region.links[j]
-			if l1[1] ~= l2[1] and l1[1] ~= l2[2] and l1[2] ~= l2[1] and l1[2] ~= l2[2] then
-				expect(not cross(at[l1[1]], at[l1[2]], at[l2[1]], at[l2[2]]), ("줄끼리 엇갈리지 않는다 %s – %s · %s – %s"):format(l1[1], l1[2], l2[1], l2[2]))
-			end
-		end
-	end
-end
--- 말씀하신 자리 그대로: 고갯길 초입에서 문 하나로 고갯마루 주막 · 굽잇길은 주막의 가지
-do
-	local function door(from: string, to: string): boolean
-		for _, p in SCENES.scenes[from].portals do
-			if p.to == to then
-				return true
-			end
-		end
-		return false
-	end
-	expect(door("r1b1", "r1bv") and not door("r1b1", "r1b2") and door("r1bv", "r1b2"), "고갯길 초입 → 고갯마루 주막(문 하나) · 굽잇길은 주막에서만 간다")
-	local has = {}
-	for _, link in D.regions.r1.links do
-		has[pairKey(link[1], link[2])] = true
-	end
-	expect(has[pairKey("r1b1", "r1bv")] and not has[pairKey("r1b1", "r1b2")] and has[pairKey("r1bv", "r1b2")], "월드맵의 줄도 그렇다")
-end
-
--- ---- 2) 길찾기: 진행도마다 가야 할 곳 ----
-local function npcIn(scene: string, id: string): boolean
-	for _, n in SCENES.scenes[scene].npcs or {} do
-		if n.id == id then
-			return true
-		end
-	end
-	return false
-end
-local function mobIn(scene: string, kind: string): boolean
-	for _, m in SCENES.scenes[scene].mobs or {} do
-		if m.kind == kind then
-			return true
-		end
-	end
-	-- 스토리 보스(장면의 bosses — 방에서는 졸개의 목록 끝에 선다 · 그 퀘스트를 하는 사람이 있을 때만)
-	for _, m in SCENES.scenes[scene].bosses or {} do
-		if m.kind == kind then
-			return true
-		end
-	end
-	return false
-end
--- 문을 따라 걸어 본다: 화살표가 가리키는 문을 타고 또 타면 그 맵에 닿는다. 지난 문의 수를 돌려준다(못 닿으면 nil)
-local function walk(from: string, target, book): number?
-	local key, hops = from, 0
-	while key ~= target.scene do
-		local x, y, what, portal = Navi.aim(key, 0, 0, target, book, {})
-		if what ~= "portal" or not portal then
-			-- 사냥하러 가는 길: 가는 도중의 맵에도 그 몬스터가 살면 거기서 잡는다(어느 맵에서 잡든 센다 — 사용자 2026-10-13: 맵으로 가리지 않는다)
-			if target.kind == "hunt" and not target.only and mobIn(key, target.mob) and what ~= nil then
-				return hops
-			end
-			return nil
-		end
-		key = portal.to
-		hops += 1
-		if hops > 40 then
-			return nil
-		end
-	end
-	return hops
-end
--- 지금 게임에서 할 수 있는 퀘스트 모두: 받기 전 → 일마다 → 다 했을 때
-local checked, stages = 0, 0
-for _, def in Quests.list do
-	if def.playable then
-		checked += 1
-		-- 앞선 퀘스트는 끝낸 것으로(받을 수 있는 때)
-		local book = {}
-		local prev = def.after
-		while prev do
-			book[prev] = { done = true, c = {} }
-			prev = Quests.def(prev).after
-		end
-		if def.kind == "job" and def.reward.job then
-			Quests.jobsDone(book, def.reward.job - 1) -- (앞 차수의 전직 퀘스트도 끝냈다 — 전직은 차례대로: 2026-10-18)
-		end
-		local level = math.max(def.lv, 1)
-		local start = if def.region == "r1" or def.kind == "job" then "town" else def.scene
-		-- ㄱ) 받기 전: 주는 주민이 선 맵
-		local t = Navi.target(def.id, book, level, nil)
-		expect(t ~= nil and t.kind == "npc" and t.npc == def.giver and t.scene == Quests.giverScene(def) and npcIn(t.scene, def.giver), ("받기 전에는 주는 주민에게 %s"):format(def.id))
-		if t and def.region == "r1" then
-			expect(walk(start, t, book) ~= nil, ("주는 주민까지 문을 따라 닿는다 %s"):format(def.id))
-		end
-		expect(Navi.target(def.id, book, level - 1, nil) == nil or level == 1, ("레벨이 모자라면 안내하지 않는다 %s"):format(def.id))
-		-- ㄴ) 받았다: 못 다 한 첫 일의 자리
-		book[def.id] = { done = false, c = {} }
-		for i, step in def.steps do
-			t = Navi.target(def.id, book, level, nil)
-			stages += 1
-			if step.type == "use" then
-				expect(t ~= nil and t.kind == "spot" and t.scene == def.scene and t.x == step.x and t.y == step.y, ("살펴볼 자리로 %s #%d"):format(def.id, i))
-			elseif step.type == "visit" then
-				expect(t ~= nil and t.kind == "visit" and t.scene == step.at, ("들를 맵으로 %s #%d"):format(def.id, i)) -- 2026-10-16
-			elseif step.type == "meet" then
-				expect(t ~= nil and t.kind == "npc" and t.npc == step.npc and npcIn(t.scene, step.npc), ("만날 사람에게 %s #%d"):format(def.id, i)) -- 2026-10-16(만나면 열림)
-			elseif step.type == "beat" then
-				local wb = req("ReplicatedStorage/shared/lune/sim/weekly").boss(step.mob)
-				expect(t ~= nil and t.kind == "spot" and wb ~= nil and t.scene == wb.door.scene and t.x == wb.door.x, ("격파할 보스의 문 앞으로 %s #%d"):format(def.id, i)) -- 2026-11-27
-			else
-				expect(t ~= nil and t.kind == "hunt" and t.scene == def.scene and t.mob == step.mob, ("잡을 · 모을 몬스터의 사냥터로 %s #%d"):format(def.id, i))
-				expect(t == nil or mobIn(t.scene, step.mob), ("그 사냥터에 그 몬스터가 있다 %s #%d — %s의 %s"):format(def.id, i, def.scene, tostring(step.mob)))
-			end
-			if t and def.region == "r1" then
-				expect(walk(start, t, book) ~= nil, ("그 자리까지 문을 따라 닿는다 %s #%d"):format(def.id, i))
-			end
-			-- 하나 모자랄 때까지는 그대로 사냥터 · 다 채우면 다음 일로
-			if step.n > 1 then
-				book[def.id].c[i] = step.n - 1
-				local still = Navi.target(def.id, book, level, nil)
-				expect(still ~= nil and still.kind == (if step.type == "use" then "spot" else "hunt") and still.scene == def.scene, ("하나 모자라면 아직 그 자리 %s #%d"):format(def.id, i))
-			end
-			book[def.id].c[i] = step.n
-		end
-		-- ㄷ) 다 했다: 돌려줄 주민이 선 맵
-		t = Navi.target(def.id, book, level, nil)
-		expect(Quests.isReady(book, def.id), "다 한 퀘스트 " .. def.id)
-		expect(def.endNpc == false or (t ~= nil and t.kind == "npc" and t.npc == def.endNpc and t.scene == Quests.endScene(def) and npcIn(t.scene, def.endNpc)), ("다 하면 돌려줄 주민에게 %s"):format(def.id)) -- endNpc false = 그 자리에서 끝난다(2026-10-21)
-		if t and def.region == "r1" then
-			expect(walk(def.scene, t, book) ~= nil, ("하던 맵에서 돌려줄 주민까지 문을 따라 닿는다 %s"):format(def.id))
-		end
-		-- ㄹ) 끝냈다: 안내가 없다
-		book[def.id].done = true
-		expect(Navi.target(def.id, book, level, nil) == nil, "끝낸 퀘스트는 안내하지 않는다 " .. def.id)
-	end
-end
-expect(checked >= 20 and stages >= 20, ("길찾기를 확인한 퀘스트 %d개 · 일 %d개"):format(checked, stages))
-print(("[NAVI] 퀘스트 %d개 · 일 %d개의 진행마다 확인"):format(checked, stages))
-
--- 말씀하신 보기 그대로 — 물건을 줍는 퀘스트 「빈 갑옷」(촌장 · 달그림자 사냥터의 검병에게서 갑옷 조각 여덟)
-do
-	local def = Quests.def("r1m3")
-	local step = def.steps[1]
-	eq(step.type, "gather", "「빈 갑옷」은 물건을 모으는 퀘스트")
-	local bag = 0
-	local book = { r1m1 = { done = true, c = {} }, r1m2 = { done = true, c = {} } }
-	local function count(item: string): number
-		return if item == step.item then bag else 0
-	end
-	local t = Navi.target("r1m3", book, 4, nil)
-	expect(t.kind == "npc" and t.npc == "elder" and t.scene == Quests.giverScene(def), "받기 전: 촌장에게")
-	Quests.accept(book, 4, "r1m3")
-	Quests.sync(book, count)
-	t = Navi.target("r1m3", book, 4, nil)
-	expect(t.kind == "hunt" and t.scene == "hunt" and t.mob == "warrior", "받았다: 달그림자 사냥터의 검병에게")
-	-- 잡기만 해서는(땅에 떨어진 것을 줍지 않으면) 안 바뀐다 · 주운 만큼만 센다
-	Quests.onKill(book, "warrior", "hunt")
-	t = Navi.target("r1m3", book, 4, nil)
-	expect(t.kind == "hunt", "잡기만 하고 줍지 않았으면 아직 사냥터")
-	bag = step.n - 1
-	Quests.sync(book, count)
-	t = Navi.target("r1m3", book, 4, nil)
-	expect(t.kind == "hunt" and t.scene == "hunt", "일곱 개: 아직 사냥터")
-	bag = step.n
-	Quests.sync(book, count)
-	t = Navi.target("r1m3", book, 4, nil)
-	expect(t.kind == "npc" and t.npc == def.endNpc and t.scene == Quests.endScene(def), "여덟 개를 다 주웠다: 돌려줄 촌장에게")
-	-- 그때 사냥터에 서 있으면 화살표는 마을로 돌아가는 문을 가리킨다(마을 쪽의 문 = 사냥터에서 촌장의 집까지의 길의 첫 문)
-	local path = Navi.path("hunt", t.scene, book)
-	expect(path ~= nil and path[1] == "hunt" and path[#path] == t.scene, "사냥터에서 촌장까지의 길")
-	local ax, ay, what, portal = Navi.aim("hunt", 300, 176, t, book, {})
-	expect(what == "portal" and portal.to == path[2], "사냥터에서는 돌아가는 길의 첫 문을 겨눈다")
-	local arrow = Navi.arrow("r1m3", "hunt", 300, 176, book, 4, nil, {})
-	expect(arrow ~= nil and arrow.dir == (if portal.x < 300 then "left" else "right"), "화살표는 그 문 쪽")
-	-- 월드맵의 「가는 길」도 같은 곳: 길찾기를 켜면 그 퀘스트의 지금 진행을 따른다
-	local card = WM.goalCard(book, 4, "hunt", "r1m3", nil)
-	expect(card ~= nil and card.goal.scene == t.scene and card.goal.kind == "back" and string.find(card.title, "돌려주러", 1, true) ~= nil, "월드맵: 돌려주러 가는 길")
-	local last = card.route[#card.route]
-	local _, endNode = WM.nodeOf(t.scene)
-	eq(last.node, endNode, "월드맵의 길의 끝 = 돌려줄 주민이 선 곳")
-	-- 다시 잃으면(버렸다 · 팔았다) 다시 사냥터로
-	bag = 3
-	Quests.sync(book, count)
-	t = Navi.target("r1m3", book, 4, nil)
-	expect(t.kind == "hunt" and t.scene == "hunt", "모은 것이 줄면 다시 사냥터")
-	card = WM.goalCard(book, 4, "town", "r1m3", nil)
-	expect(card ~= nil and card.goal.scene == "hunt" and card.goal.kind == "do", "월드맵: 하러 가는 길(사냥터)")
-	-- 켠 것이 없으면 예전처럼 이야기를 따른다 · 켠 것이 끝난 퀘스트면 그것도 예전처럼
-	local plain = WM.goalCard(book, 4, "town")
-	expect(plain ~= nil and plain.goal.def.id == "r1m3", "켠 것이 없으면 이야기의 다음 곳")
-	expect(WM.goalCard(book, 4, "town", "r1m1", nil).goal.def.id == "r1m3", "끝낸 퀘스트를 켜 두었으면 이야기의 다음 곳")
-end
-
--- 퀘스트로 열리는 문: 사당 지하는 「불타는 마을」 · 2차 전직을 받은 뒤에만 지난다
-do
-	expect(Navi.path("town", "in_cellar", {}) == nil, "받기 전에는 사당 지하로 가는 길이 없다")
-	local path = Navi.path("town", "in_cellar", { job2 = { done = false, c = {} } })
-	expect(path ~= nil and path[#path] == "in_cellar" and path[#path - 1] == "in_shrine", "2차 전직을 받으면 사당을 거쳐 내려간다")
-	local book = {}
-	for _, def in Quests.list do
-		if def.region == "r1" and def.kind == "main" and def.id ~= "r1m9" then
-			book[def.id] = { done = true, c = {} }
-		end
-	end
-	-- 「불타는 마을」: 받기 전 = 주는 주민 · 받으면 사당 지하의 정예 창병
-	local def = Quests.def("r1m9")
-	local t = Navi.target("r1m9", book, 30, nil)
-	expect(t ~= nil and t.kind == "npc" and t.npc == def.giver, "「불타는 마을」 받기 전")
-	Quests.accept(book, 30, "r1m9")
-	t = Navi.target("r1m9", book, 30, nil)
-	expect(t ~= nil and t.kind == "hunt" and t.scene == "in_cellar" and t.mob == "espearman", "「불타는 마을」 받은 뒤: 사당 지하(정예 창병 — 2026-10-15)")
-	eq(walk("town", t, book), 2, "마을에서 사당 지하까지 문 둘(사당 → 계단)")
-end
-
--- 은달 항구로 가는 배: 초승달 마을의 포구(대장간 너머)에 선 선장 — 「불타는 마을」을 끝낸 뒤에만 태운다
---  사용자 2026-10-13: "은달항구는  초승달 마을에서 갈수있게합니다. 불타는 마을 퀘스트 안깨면 못가게만하고   대장간 넘어로 작은 항구같은 느낌으로 …"
---  사용자 2026-10-16: "왜 대도시로 넘어갈때 배타는건 구현을 안합니까 왜 그냥 포탈이에요" → 문(포탈)을 떼고 선장 → 배의 갑판 → 은달 항구(sim/voyage.luau)
-do
-	local Voyage = req("ReplicatedStorage/shared/lune/sim/voyage")
-	local captain, forge = nil, nil
-	for _, n in SCENES.scenes.town.npcs do
-		if n.id == "captain" then
-			captain = n
-		end
-	end
-	for _, p in SCENES.scenes.town.portals do
-		expect(string.sub(p.to, 1, 2) ~= "ct", "마을에 은달 항구로 가는 문(포탈)이 없다 — 배로 간다")
-		if p.to == "in_forge" then
-			forge = p
-		end
-	end
-	expect(captain ~= nil, "마을의 포구에 선장이 선다")
-	expect(forge ~= nil and captain and captain.x > forge.x + 40 and captain.x <= SCENES.scenes.town.w * 16 - 12, "선장은 대장간 너머(마을의 오른쪽 끝)에 있다")
-	expect(npcIn("ct", "captain"), "은달 항구의 부두에도 선장(돌아오는 배)")
-	-- 배에 오를 수 있는가: 없으면 · 받기만 했으면 못 타고, 끝내면 탄다 · 돌아오는 배는 늘 탄다
-	local TR, CR = Voyage.route("town", "captain"), Voyage.route("ct", "captain")
-	expect(not Voyage.open({}, TR), "퀘스트가 없으면 태우지 않는다")
-	expect(not Voyage.open({ r1m9 = { done = false, c = { 4 } } }, TR), "받기만 해서는(다 잡았어도) 태우지 않는다")
-	expect(Voyage.open({ r1m9 = { done = true, c = {} } }, TR), "끝내면 태운다")
-	expect(Voyage.open({}, CR), "돌아오는 배는 늘 탄다")
-	expect(Quests.finished({ r1m9 = { done = true, c = {} } }, "r1m9") and not Quests.finished({}, "r1m9") and not Quests.finished(nil, "r1m9"), "끝냈는가")
-	-- 길찾기의 길도 같은 규칙이다(배는 한 걸음)
-	expect(Navi.path("town", "ct", {}) == nil and Navi.path("town", "ct", { r1m9 = { done = false, c = {} } }) == nil, "끝내기 전에는 은달 항구로 가는 길이 없다")
-	local path = Navi.path("town", "ct", { r1m9 = { done = true, c = {} } })
-	expect(path ~= nil and #path == 2 and path[2] == "ct", "끝내면 마을에서 은달 항구까지 배 한 번")
-	local back = Navi.path("ct", "town", {})
-	expect(back ~= nil and #back == 2, "돌아오는 배")
-	-- 겨누는 곳: 마을에서는 선장 · 갑판 위에서는 기다린다 · 닿은 뒤에는 그 사람
-	local goal = { scene = "ct_smith", kind = "npc", npc = "citysmith" }
-	local done = { r1m9 = { done = true, c = {} } }
-	local ax, ay, kind = Navi.aim("town", 100, 176, goal, done, {})
-	expect(kind == "npc" and captain and ax == captain.x and ay == captain.y, "마을에서는 선장에게로")
-	local _, _, kind2 = Navi.aim("ship_out", 100, 176, goal, done, {})
-	eq(kind2, "here", "갑판 위에서는 화살표를 거둔다(배가 닿기를 기다린다)")
-	local _, _, kind3, door = Navi.aim("ct", 100, 480, goal, done, {})
-	expect(kind3 == "portal" and door and door.to == "ct_smith", "항구에 닿으면 대장간의 문으로")
-	-- 다른 길로는 은달 항구에 갈 수 없다: 1지역의 어느 맵에서도 다른 지역으로 가는 문이 없다
-	for key, sc in SCENES.scenes do
-		if sc.region == "r1" then
-			for _, p in sc.portals or {} do
-				local to = SCENES.scenes[p.to]
-				expect(to == nil or to.region == "r1" or to.dojo, ("1지역에서 다른 지역으로 가는 문이 없다(배로만) %s → %s"):format(key, p.to)) -- (개인 연무장은 지역이 없다 — 나가는 문이 들어온 마을로만 · 2026-10-26)
-			end
-		end
-	end
-end
-
--- 방향: 멀면 왼쪽 · 오른쪽, 가로로 다 왔으면 위 · 아래, 문 · 주민 앞이면 ↑(enter), 그 몬스터 곁이면 거둔다
-eq(Navi.dir(100, 176, 400, 176, "portal"), "right", "문이 오른쪽")
-eq(Navi.dir(400, 176, 100, 176, "portal"), "left", "문이 왼쪽")
-eq(Navi.dir(100, 176, 100 + Navi.NEAR_X, 96, "portal"), "up", "문이 윗층")
-eq(Navi.dir(100, 96, 100, 176, "npc"), "down", "주민이 아래층")
-eq(Navi.dir(100, 176, 110, 176, "portal"), "enter", "문 앞이다")
-eq(Navi.dir(100, 176, 110, 176, "npc"), "enter", "주민 앞이다")
-eq(Navi.dir(100, 176, 100 + Navi.MOB_NEAR.x, 176, "mob"), "none", "몬스터 곁이면 화살표를 거둔다")
-eq(Navi.dir(100, 176, 101 + Navi.MOB_NEAR.x, 176, "mob"), "right", "몬스터가 멀면 그쪽")
-eq(Navi.dir(100, 176, 100, 176, "here"), "none", "그 몬스터가 아직 없으면(다시 나오기를 기다린다) 거둔다")
--- 사냥터 안: 가장 가까운 그 몬스터(다른 몬스터 · 다른 층의 것은 뒤로)
-do
-	local target = { scene = "hunt", kind = "hunt", mob = "warrior" }
-	local ax, ay, what = Navi.aim("hunt", 300, 176, target, {}, { { kind = "shroom", x = 310, y = 176 }, { kind = "warrior", x = 600, y = 176 }, { kind = "warrior", x = 500, y = 96 } })
-	expect(what == "mob" and ax == 600 and ay == 176, "가장 가까운 그 몬스터(윗층의 것은 멀게 친다)")
-	ax, ay, what = Navi.aim("hunt", 300, 176, target, {}, { { kind = "shroom", x = 310, y = 176 } })
-	expect(what == "here", "그 몬스터가 없으면 그 자리")
-end
-
--- 일일 의뢰: 받기 전 = 안내 없음 · 잡는 중 = 그 사냥터 · 다 잡았다 = 의뢰 게시판
-do
-	local now = 1700000000
-	local h = { level = 12, daily = {}, money = 0, xp = 0, dust = 0 }
-	local view = Daily.view(h, now)
-	local key = Navi.dailyKey("r1", 1)
-	expect(Navi.target(key, {}, 12, view) == nil, "받지 않은 의뢰는 안내하지 않는다")
-	expect(Daily.accept(h, "r1", 1, now), "의뢰를 받는다")
-	view = Daily.view(h, now)
-	local task = view.boards.r1.tasks[1]
-	local t = Navi.target(key, {}, 12, view)
-	expect(t ~= nil and t.kind == "hunt" and t.scene == task.scene and t.mob == task.mob and mobIn(t.scene, t.mob), "잡는 중: 그 사냥터의 그 몬스터")
-	expect(walk("town", t, {}) ~= nil, "그 사냥터까지 문을 따라 닿는다")
-	for _ = 1, task.n - 1 do
-		Daily.onKill(h, task.mob, task.scene, now)
-	end
-	view = Daily.view(h, now)
-	t = Navi.target(key, {}, 12, view)
-	expect(t ~= nil and t.kind == "hunt", "한 마리 모자라면 아직 사냥터")
-	Daily.onKill(h, task.mob, task.scene, now)
-	view = Daily.view(h, now)
-	t = Navi.target(key, {}, 12, view)
-	local board = Daily.DATA.boards.r1
-	expect(t ~= nil and t.kind == "npc" and t.scene == board.scene and t.npc == board.npc and npcIn(board.scene, board.npc), "다 잡았다: 의뢰 게시판으로")
-	local ax, ay, what = Navi.aim(board.scene, 0, 0, t, {}, {})
-	expect(what == "npc" and ax ~= nil, "마을에서는 게시판을 겨눈다")
-	expect(Daily.turnIn(h, "r1", 1, now), "낸다")
-	view = Daily.view(h, now)
-	expect(Navi.target(key, {}, 12, view) == nil, "낸 의뢰는 안내하지 않는다")
-	-- 알리미의 줄에 이름표가 붙는다(단추가 그 의뢰를 가리킨다)
-	Daily.accept(h, "r1", 2, now)
-	view = Daily.view(h, now)
-	local tracked = Daily.tracked(view)
-	expect(#tracked == 1 and tracked[1].region == "r1" and tracked[1].i == 2, "받아 둔 의뢰의 지역 · 차례")
-	local rows = Panel.layout({}, {}, 12, nil, tracked)
-	local found = false
-	for _, row in rows do
-		found = found or (row.kind == "quest" and row.key == Navi.dailyKey("r1", 2))
-	end
-	expect(found, "일일 의뢰의 줄에 길찾기 이름표")
-end
-
--- ---- 3) 알리미의 단추: 줄마다 · 이름이 단추에 닿지 않는다 ----
-do
-	local names = {}
-	for _, sc in SCENES.scenes do
-		for _, n in sc.npcs or {} do
-			names[n.id] = n.name
-		end
-	end
-	expect(Panel.NAV_W >= 14 and Panel.NAV_H >= 11 and Panel.NAME_W > 60 and Panel.GUIDE_W > 100, "단추와 이름의 폭")
-	for _, def in Quests.list do
-		if def.playable then
-			local w = pixelText.Measure(def.name, "body")
-			expect(w <= Panel.NAME_W, ("퀘스트 이름이 표와 단추 사이에 들어간다 %s — %s(%d > %d)"):format(def.id, def.name, w, Panel.NAME_W))
-		end
-	end
-	-- 받을 수 있는 퀘스트의 제목(길잡이)도
-	for level = 1, 30 do
-		local book = {}
-		for _, def in Quests.list do
-			if def.region == "r1" and def.kind == "main" and def.lv < level then
-				book[def.id] = { done = true, c = {} }
-			end
-		end
-		for _, g in Quests.guide(book, level, names) do
-			if g.kind ~= "level" then
-				expect(g.id ~= nil and Quests.def(g.id) ~= nil, "길잡이의 줄에 퀘스트의 이름표 " .. tostring(g.title))
-				local w = pixelText.Measure(g.title, "body")
-				expect(w <= Panel.GUIDE_W, ("받을 수 있는 퀘스트의 제목이 단추에 닿지 않는다 %s(%d > %d)"):format(g.title, w, Panel.GUIDE_W))
-				expect(Navi.target(g.id, book, level, nil) ~= nil, "길잡이의 줄은 안내할 곳이 있다 " .. tostring(g.id))
-			end
-		end
-	end
-	-- 일일 의뢰의 이름(맵의 이름)
-	for _, q in Daily.DATA.boards.r1.pool do
-		local w = pixelText.Measure(q.place, "body")
-		expect(w <= Panel.NAME_W, ("일일 의뢰의 맵 이름이 들어간다 %s(%d)"):format(q.place, w))
-	end
-end
-
--- ---- 4) 화면 없이 돌려 본다: 알리미의 단추(client/lune/questHud.luau) · 머리 위의 화살표(client/lune/naviArrow.luau) ----
-do
-	local boxes, hits = {}, {}
-	local function frame(name: string?, parent, x, y, w, h)
-		local f = { Name = name or "Frame", ZIndex = 1, Visible = true, parent = parent, Parent = parent, x = x, y = y, w = w, h = h, Size = { X = { Offset = w or 7 }, Y = { Offset = h or 9 } }, kids = {} }
-		function f:Destroy() end
-		function f:GetChildren()
-			return {}
-		end
-		return f
-	end
-	local texts = {}
-	local panels, scrolls = {}, {}
-	MOCK("Client/lune/ui/ui", {
-		COLOR = setmetatable({}, { __index = function(_, k) return k end }),
-		M = { small = 10, body = 12, smallLine = 14 },
-		measure = function(text: string, font: string?) return (pixelText.Measure(text, font or "small")) end,
-		box = function(parent, x, y, w, h, color, alpha)
-			expect(w > 0 and h > 0, "네모의 크기가 0보다 크다")
-			local f = frame("Box", parent, x, y, w, h)
-			f.color = color
-			f.BackgroundTransparency = alpha or 0
-			table.insert(boxes, f)
-			return f
-		end,
-		panel = function(parent, x, y, w, h)
-			local f = frame("Panel", parent, x, y, w, h)
-			table.insert(panels, f)
-			return f
-		end,
-		scroll = function(parent, x, y, w, h, contentH, barW)
-			expect(h > 0 and contentH >= h - 1e-6, ("스크롤하는 칸: 속(%d)이 칸(%d)보다 짧지 않다"):format(contentH, h))
-			local f = frame("Scroll", parent, x, y, w, h)
-			f.contentH, f.barW, f.long = contentH, barW, contentH > h
-			f.CanvasPosition = Vector2.new(0, 0)
-			table.insert(scrolls, f)
-			return f
-		end,
-		group = function(parent, x, y, w, h, name) return frame(name, parent, x, y, w, h) end,
-		text = function(parent, text, x, y, width, opts)
-			table.insert(texts, { text = text, x = x, y = y, w = width, font = opts and opts.font or "small", parent = parent })
-			return { set = function() end }
-		end,
-		bar = function() return { set = function() end } end,
-		hit = function(parent)
-			return { Activated = { Connect = function(_, fn) table.insert(hits, { frame = parent, fn = fn }) end } }
-		end,
-	})
-	local KITDATA = req("ReplicatedStorage/shared/lune/data/kit.generated")
-	MOCK("Client/lune/ui/kit", {
-		part = function(parent, name)
-			local q = KITDATA.parts[name]
-			expect(q ~= nil, "있는 부품 " .. tostring(name))
-			local f = frame("Part", parent, 0, 0, q.w, q.h)
-			f.part = name
-			return f
-		end,
-		partSize = function(name) return KITDATA.parts[name].w, KITDATA.parts[name].h end,
-	})
-	local resize = {}
-	local StageMock = { uiH = 540, place = function(root, name, at, x, y, w, h) return frame(name, root, x, y, w, h) end, atPosition = function() return {} end, move = function(frame) frame.Position = {} end --[[ (진짜 Stage.move — 2026-11-12) ]], onResize = function(fn) table.insert(resize, fn) end }
-	MOCK("Client/lune/stage", StageMock)
-	MOCK("Client/lune/overlay", { layer = function(name) return frame(name) end, x = function(wx) return wx * 2 end, y = function(wy) return wy * 2 end })
-	local QuestHud = req("Client/lune/questHud")
-	eq(QuestHud.size, Panel.MID, "처음에는 중간 — 중요한 것만 보인다(사용자 2026-10-13: \"퀘스트는 중요한것만 보이는게 디폴트입니다\")")
-	QuestHud.size = Panel.MAX -- 아래는 모두 보는 크기에서 본다
-	QuestHud.init(frame("Root"))
-	local pressed = {}
-	QuestHud.onNavi = function(key)
-		table.insert(pressed, key)
-	end
-	-- 하는 중인 메인 하나 + 받을 수 있는 퀘스트들
-	local book = { r1m1 = { done = true, c = {} }, r1m2 = { done = true, c = {} }, r1m3 = { done = false, c = { 3 } } }
-	local names = {}
-	for _, sc in SCENES.scenes do
-		for _, n in sc.npcs or {} do
-			names[n.id] = n.name
-		end
-	end
-	local rows = Panel.layout(book, names, 6, Panel.maxH(540, false), nil)
-	local keys = 0
-	for _, row in rows do
-		if row.key then
-			keys += 1
-		end
-	end
-	eq(keys, 1, "하는 중인 퀘스트의 줄에만 이름표가 있다(받을 수 있는 퀘스트는 알리미에 적지 않는다 — 사용자 2026-10-13)")
-	QuestHud.navi = "r1m3"
-	QuestHud.set(book, names, 6, nil)
-	eq(#hits, keys + 1, "이름표가 있는 줄마다 길찾기 단추 하나 + 머리줄의 「−」 단추(가장 큰 크기라 「+」는 누를 수 없다)")
-	local onCount = 0
-	for _, b in boxes do
-		if string.sub(b.Name, 1, 5) == "Navi_" then
-			-- 단추는 판 안 · 오른쪽 끝
-			expect(b.x + b.w == Panel.PAD + Panel.INNER and b.x >= Panel.PAD and b.w == Panel.NAV_W and b.h == Panel.NAV_H, "단추의 자리 " .. b.Name)
-			if b.color == "accent" then
-				onCount += 1
-				eq(b.Name, "Navi_r1m3", "켠 줄의 단추만 민트")
-			else
-				eq(b.color, "panel2", "꺼진 단추는 원래 색(어두운 바탕)")
-			end
-			-- 같은 줄의 글이 단추에 닿지 않는다
-			for _, t in texts do
-				if t.y == b.y and t.parent == b.parent then
-					local w = pixelText.Measure(t.text, t.font)
-					expect(t.x + math.min(w, t.w) <= b.x, ("이름이 단추에 닿지 않는다 %s(%d + %d > %d)"):format(t.text, t.x, w, b.x))
-				end
-			end
-		end
-	end
-	eq(onCount, 1, "켠 단추는 하나")
-	-- 켠 단추는 빛난다(사용자 2026-10-13: "길찾기 활성화되면  빛나고   다시눌러서 비활성화하면 원래색으로"): 둘레의 밝은 빛이 밝아졌다 옅어졌다 한다 · 끄면 빛이 없다
-	local glows, shines = 0, 0
-	for _, b in boxes do
-		glows += if b.Name == "NaviGlow" then 1 else 0
-		shines += if b.Name == "Shine" then 1 else 0
-	end
-	expect(glows == 1 and shines == 1 and QuestHud.glow ~= nil and QuestHud.glow.color == "accentHot", "켠 단추의 둘레에 밝은 빛 하나 · 위쪽의 밝은 줄")
-	expect(QuestHud.glow.w == Panel.NAV_W + 4 and QuestHud.glow.h == Panel.NAV_H + 4, "빛은 단추보다 두 점씩 넓다")
+	eq(#D.spots, 29, "판은 29밭(문화체육관광부)")
+	eq(D.pieces, 4, "한 사람 말 넷")
 	local seen = {}
-	for k = 0, 40 do
-		QuestHud.step(k / 20)
-		local a = QuestHud.glow.BackgroundTransparency
-		expect(a >= QuestHud.GLOW.min - 1e-6 and a <= QuestHud.GLOW.max + 1e-6, "빛의 비침은 정한 사이를 오간다")
-		seen[math.floor(a * 10)] = true
-	end
-	local kinds = 0
-	for _ in seen do
-		kinds += 1
-	end
-	expect(kinds >= 4, "빛이 밝아졌다 옅어졌다 한다")
-	table.clear(boxes)
-	table.clear(hits)
-	table.clear(texts)
-	QuestHud.navi = nil
-	QuestHud.set(book, names, 6, nil)
-	for _, b in boxes do
-		expect(b.Name ~= "NaviGlow" and b.Name ~= "Shine" and b.color ~= "accent", "끄면 모든 단추가 원래 색이고 빛이 없다")
-	end
-	expect(QuestHud.glow == nil, "끄면 빛이 없다")
-	QuestHud.step(1) -- 빛이 없을 때 불러도 아무 일 없다
-	table.clear(boxes)
-	table.clear(hits)
-	table.clear(texts)
-	QuestHud.navi = "r1m3"
-	QuestHud.set(book, names, 6, nil)
-	for _, hit in table.clone(hits) do
-		if hit.frame.Name == "NaviHit" then
-			expect(hit.frame.w >= Panel.NAV_W + 6 and hit.frame.h >= Panel.NAV_H + 4, "누르는 자리는 그림보다 넓다(손가락)")
-			hit.fn()
+	for _, r in Yut.ROUTES do
+		for _, s in r do
+			seen[s] = true
 		end
 	end
-	eq(#pressed, keys, "단추를 누르면 그 줄의 이름표가 온다")
-	expect(table.find(pressed, "r1m3") ~= nil, "하는 중인 퀘스트의 단추")
-	-- 폰 + 바로가기 줄(2026-11-14 — 세 배치 모두에 줄을 넣자 폰에서 「attempt to index nil with 'h'」: 지운 touchBar.quest를 읽었다)
-	local okBar, errBar = pcall(function()
-		QuestHud.setTouch(true)
-		QuestHud.setBar(true)
-		QuestHud.set(book, names, 6, nil)
-		QuestHud.setBar(false)
-		QuestHud.setTouch(false)
-	end)
-	expect(okBar, "폰 + 바로가기 줄에서 알리미를 그려도 오류가 없다 " .. tostring(errBar))
-
-	-- 머리 위의 화살표: 방향마다 하나만 보인다 · 「enter」는 위쪽 화살표 · 「none」 · nil이면 감춘다 · 캐릭터 머리 위(발밑에서 UP만큼 위)
-	local NaviArrow = req("Client/lune/naviArrow")
-	local arrow = NaviArrow.new()
-	local function shown(): { string }
-		local out = {}
-		for name, f in arrow.frames do
-			if f.Visible then
-				table.insert(out, name)
-			end
-		end
-		return out
-	end
-	eq(#shown(), 0, "처음에는 안 보인다")
-	for _, dir in { "left", "right", "up", "down" } do
-		arrow:set(dir, 200, 176, 0)
-		local s = shown()
-		expect(#s == 1 and s[1] == dir, "가리키는 쪽의 화살표만 보인다 " .. dir)
-		local f = arrow.frames[dir]
-		local w, h = arrow.size[dir][1], arrow.size[dir][2]
-		expect(math.abs(f.Position.X.Offset + w / 2 - 400) <= NaviArrow.WAVE.reach + 1 and math.abs(f.Position.Y.Offset + h / 2 - (176 - NaviArrow.UP) * 2) <= NaviArrow.WAVE.reach + 1, "캐릭터 머리 위에 놓인다 " .. dir)
-		expect(f.Position.X.Offset == math.floor(f.Position.X.Offset) and f.Position.Y.Offset == math.floor(f.Position.Y.Offset), "반 점에 걸치지 않는다 " .. dir)
-	end
-	arrow:set("enter", 200, 176, 0)
-	expect(#shown() == 1 and shown()[1] == "up", "문 · 주민 앞에서는 위쪽 화살표(↑를 누른다)")
-	arrow:set("none", 200, 176, 0)
-	eq(#shown(), 0, "다 왔으면 감춘다")
-	arrow:set("left", 200, 176, 0)
-	arrow:hide()
-	eq(#shown(), 0, "끄면 감춘다")
-	expect(NaviArrow.UP >= 36 and NaviArrow.UP <= 60, "머리 위(이름표는 발밑에 있어 가리지 않는다)")
-	-- 화살표의 그림: Codex의 그림을 옮긴 부품 넷(사용자 2026-10-13: "화살표 퀄리티 더 올리고") — 방향마다 제 그림이 있고, 정수 배로 키운다(도트가 뭉개지지 않게)
-	expect(NaviArrow.SCALE == math.floor(NaviArrow.SCALE) and NaviArrow.SCALE >= 1, "정수 배")
-	for dir, part in NaviArrow.PART do
-		local q = KITDATA.parts[part]
-		expect(q ~= nil and q.w >= 12 and q.w <= 17 and q.h >= 12 and q.h <= 17, "화살표의 부품 " .. dir)
-		eq(arrow.frames[dir].part, part, "그 방향의 부품을 쓴다 " .. dir)
-		eq(arrow.size[dir][1], q.w * NaviArrow.SCALE, "화면에서의 폭 " .. dir)
-	end
-
-	-- ---- 5) 「−」 = 중요한 것만(메인 · 전직 · 일일 의뢰) · 「+」 = 모두 — 판은 정한 높이까지만, 넘치면 스크롤 ----
-	--  사용자 2026-10-13: "퀘스트 가 - 누르면 중요한거 메인 , 일퀘 이런거만 뜨고  + 누르면 다보이는 식이여야죠
-	--                     그리고 + 누르면  다보일때 그냥 다보이는게 아니라 스크롤을 넣어야죠 무식하게 아래로 계속확장하면 어쩌라는거에요"
-	-- 받을 수 있는 만큼(Q.MAX_ACTIVE) 받는다: 1지역의 메인 둘 + 부탁들
-	--  (2026-10-13: 1지역의 퀘스트는 모두 줄에 든 메인이다 — 부탁은 다른 지역의 것으로 채운다. 실제로는 한 줄에서 하나씩만 받지만, 여기서는 판이 가득 찼을 때의 모습을 본다)
-	local full, mains, sides = {}, 0, 0
-	for _, def in Quests.list do
-		if def.playable and def.kind == "side" and sides < Quests.MAX_ACTIVE - 2 then
-			full[def.id] = { done = false, c = {} }
-			sides += 1
-		end
-	end
-	for _, def in Quests.list do
-		if def.playable and def.kind == "main" and def.region == "r1" and mains + sides < Quests.MAX_ACTIVE then
-			full[def.id] = { done = false, c = {} }
-			mains += 1
-		end
-	end
-	local active = #Quests.active(full)
-	expect(active == Quests.MAX_ACTIVE and mains >= 2 and sides >= 2 and sides == active - mains, ("받을 수 있는 만큼 받았다(메인 %d · 부탁 %d)"):format(mains, sides))
-	local daily2 = { { name = "포자 주머니", place = "달그림자 사냥터", n = 8, have = 3, region = "r1", i = 1 }, { name = "고갯길 염소", place = "굽잇길", n = 8, have = 8, region = "r1", i = 2 } }
-	local total = active + #daily2
-	-- 판의 가장 큰 높이: 공방의 칸. 창이 작아도 메뉴 단추에 닿지 않는다 · 아래로 끝없이 자라지 않는다
-	for _, gridH in { 648, 540, 432 } do
-		local maxH = Panel.maxH(gridH, false)
-		expect(maxH <= Panel.H and maxH >= 150 and maxH + 60 + (540 - 480) <= gridH, ("판의 가장 큰 높이 %d(격자 %d)"):format(maxH, gridH))
-	end
-	eq(Panel.maxH(432, true), Panel.H_TOUCH, "스마트폰의 칸")
-	-- 모두(「+」를 누른 모습): 받은 것이 다 적힌다 · 판은 가장 큰 높이까지만이고 그 안에서 스크롤한다
-	for _, case in { { 540, false }, { 432, false }, { 432, true } } do
-		local maxH = Panel.maxH(case[1], case[2])
-		local rows2, height, shown2, guided2, info = Panel.layout(full, names, 30, maxH, daily2, false)
-		eq(shown2, total, ("모두: 받은 퀘스트 %d개와 일일 의뢰 %d개가 다 적힌다"):format(active, #daily2))
-		expect(info.total == total and info.hidden == 0 and info.any, "모두: 숨긴 것이 없다")
-		expect(height > maxH and info.scroll and info.view == maxH, ("모두: 적은 것(%d)이 판(%d)보다 길면 판은 그 높이까지만이고 스크롤한다"):format(height, maxH))
-		local keysSeen, lastY = {}, 0
-		for _, row in rows2 do
-			expect(row.y >= lastY, "줄은 위에서 아래로")
-			lastY = row.y
-			if row.kind == "quest" then
-				expect(row.key ~= nil, "줄마다 길찾기 이름표 " .. row.name)
-				keysSeen[row.key] = true
-			end
-		end
-		expect(lastY < height, "마지막 줄도 적은 것의 높이 안")
-		for id in full do
-			expect(keysSeen[id], "받은 퀘스트의 줄이 있다 " .. id)
-		end
-		expect(keysSeen[Navi.dailyKey("r1", 1)] and keysSeen[Navi.dailyKey("r1", 2)], "일일 의뢰의 줄도 있다")
-	end
-	-- 중요한 것만(「−」를 누른 모습): 메인 · 전직 · 일일 의뢰만 — 부탁은 빠진다
-	do
-		local maxH = Panel.maxH(540, false)
-		local rows2, height, shown2, guided2, info = Panel.layout(full, names, 30, maxH, daily2, true)
-		eq(shown2, mains + #daily2, "중요한 것만: 메인과 일일 의뢰")
-		expect(info.hidden == sides and info.total == total and info.fold, "중요한 것만: 부탁은 숨긴 수로 센다 · 받은 것 모두의 수는 그대로")
-		for _, row in rows2 do
-			if row.kind == "quest" then
-				expect(Panel.KEY_TAGS[row.tag] == true, "중요한 것만: 메인 · 전직 · 일일 의뢰의 줄뿐 — " .. row.name)
-			elseif row.kind == "guide" then
-				expect(row.tone ~= "side", "중요한 것만: 받을 수 있는 부탁은 적지 않는다")
-			end
-		end
-		local _, heightAll = Panel.layout(full, names, 30, maxH, daily2, false)
-		expect(height < heightAll - sides * Panel.TITLE and info.view == math.min(height, maxH), ("중요한 것만: 적은 것이 훨씬 짧다(%d < %d)"):format(height, heightAll))
-		-- 흔한 모습(메인 하나 + 일일 의뢰 하나): 판이 짧고 스크롤이 없다
-		local _, hOne, sOne, _, iOne = Panel.layout({ r1m1 = { done = true, c = {} }, r1m2 = { done = false, c = { 2 } }, r1s1 = nil }, names, 12, maxH, { daily2[1] }, true)
-		expect(sOne == 2 and hOne <= maxH and not iOne.scroll and iOne.view == hOne, ("중요한 것만 · 메인 하나 + 일일 하나: 판이 짧다(%d / %d)"):format(hOne, maxH))
-		-- 전직 퀘스트도 중요한 것이다
-		local withJob = { job2 = { done = false, c = {} } }
-		for id, st in full do
-			withJob[id] = st
-		end
-		local rows3 = Panel.layout(withJob, names, 30, maxH, nil, true)
-		local seenJob = false
-		for _, row in rows3 do
-			seenJob = seenJob or (row.kind == "quest" and row.tag == "job")
-		end
-		expect(seenJob, "중요한 것만: 전직 퀘스트가 뜬다")
-		-- 부탁만 받아 두었을 때: 줄은 없어도 적을 것이 있다(머리줄과 「+」가 남는다)
-		local onlySide = {}
-		for _, def in Quests.list do
-			if def.kind == "main" or def.kind == "job" then
-				onlySide[def.id] = { done = true, c = {} }
-			end
-		end
-		local sideId = nil
-		for _, def in Quests.list do
-			if def.playable and def.kind == "side" and not sideId then -- (1지역의 것은 모두 줄에 든 메인이다 — 다른 지역의 부탁)
-				sideId = def.id
-			end
-		end
-		onlySide[sideId] = { done = false, c = {} }
-		local _, _, s4, _, i4 = Panel.layout(onlySide, names, 200, maxH, nil, true)
-		expect(s4 == 0 and i4.total == 1 and i4.hidden == 1 and i4.any, "부탁만 받았을 때: 중요한 것은 없지만 적을 것은 있다")
-	end
-	-- 적게 받았을 때: 스크롤 없이 적은 만큼만
-	do
-		local few = { r1m1 = { done = true, c = {} }, r1m2 = { done = false, c = { 2 } } }
-		local rows2, height, shown2, _, info = Panel.layout(few, names, 2, Panel.maxH(540, false), nil, false)
-		local steps = 0
-		for _, row in rows2 do
-			steps += if row.kind == "step" then 1 else 0
-		end
-		expect(shown2 == 1 and steps == 1 and not info.scroll and info.view == height, "적게 받았으면 판은 적은 만큼만이고 스크롤이 없다")
-	end
-	-- ---- 크기 세 단계(사용자 2026-10-13: "최소화   중간   최대화  이렇게 해서   최소화는 다 닫히는거  중간은  현재 최소화  최대화는  지금 최대화 로 해서  +- 버튼을 몇번더 누르냐에 따라 늘리고 줄일수 있도록") ----
-	do
-		local maxH = Panel.maxH(540, false)
-		eq(Panel.SIZE_FIRST, Panel.MID, "처음의 크기는 중간")
-		-- 셈: 최소 = 줄이 없다(머리줄의 높이) · 중간 = 중요한 것만 · 최대 = 모두
-		local r0, h0, s0, g0, i0 = Panel.layout(full, names, 30, maxH, daily2, Panel.MIN)
-		expect(#r0 == 0 and h0 == Panel.HEAD + 2 and s0 == 0 and g0 == 0 and i0.view == Panel.HEAD + 2 and not i0.scroll and i0.total == total and i0.any and i0.size == Panel.MIN, "최소: 줄이 없고 머리줄만 — 받은 것의 수는 그대로 안다")
-		local _, _, s1, _, i1 = Panel.layout(full, names, 30, maxH, daily2, Panel.MID)
-		local _, _, s2, _, i2 = Panel.layout(full, names, 30, maxH, daily2, Panel.MAX)
-		expect(s1 == mains + #daily2 and i1.size == Panel.MID and s2 == total and i2.size == Panel.MAX and s1 < s2, "중간 = 중요한 것만 · 최대 = 모두")
-		-- 예전의 꼴로 불러도 같다(true = 중간 · false / 없음 = 최대)
-		local _, _, sa = Panel.layout(full, names, 30, maxH, daily2, true)
-		local _, _, sb = Panel.layout(full, names, 30, maxH, daily2, false)
-		expect(sa == s1 and sb == s2, "예전의 꼴")
-	end
-	local function draw()
-		table.clear(boxes)
-		table.clear(hits)
-		table.clear(texts)
-		table.clear(panels)
-		table.clear(scrolls)
-		QuestHud.set(full, names, 30, daily2)
-	end
-	local function find(name: string)
-		for _, b in boxes do
-			if b.Name == name then
-				return b
-			end
-		end
-		return nil
-	end
-	local function hitOf(name: string)
-		for _, hit in hits do
-			if hit.frame.Name == name then
-				return hit
-			end
-		end
-		return nil
-	end
-	local function has(text: string): boolean
-		for _, t in texts do
-			if t.text == text then
-				return true
-			end
-		end
-		return false
-	end
-	local function naviHits(): number
-		local n = 0
-		for _, hit in hits do
-			n += if hit.frame.Name == "NaviHit" then 1 else 0
-		end
-		return n
-	end
-	local function keyRows(size: number, gridH: number): number
-		local n = 0
-		for _, row in (Panel.layout(full, names, 30, Panel.maxH(gridH, false), daily2, size)) do
-			n += if row.key then 1 else 0
-		end
-		return n
-	end
-	local function inked(btn): string
-		-- 단추의 글씨가 켜져 있는가(누를 수 있다) · 흐린가
-		for _, b in boxes do
-			if b.parent == btn then
-				return b.Name
-			end
-		end
-		return ""
-	end
-	local maxH = Panel.maxH(540, false)
-	-- ① 최대: 모두 · 넘치면 스크롤 · 「−」만 누를 수 있다
-	QuestHud.size, QuestHud.navi, QuestHud.scrollY = Panel.MAX, nil, 0
-	StageMock.uiH = 540
-	draw()
-	local minus, plus = find("FoldMinus"), find("FoldPlus")
-	expect(minus ~= nil and plus ~= nil, "「−」와 「+」 단추가 늘 둘 다 있다(자리가 바뀌지 않는다)")
-	expect(plus.x + plus.w == Panel.PAD + Panel.INNER and minus.x + minus.w + Panel.FOLD_BETWEEN == plus.x and minus.y >= 0 and minus.y + minus.h <= Panel.HEAD, "단추 둘은 머리줄의 오른쪽 끝에 나란히")
-	expect(inked(minus) == "Bar" and inked(plus) == "BarOff" and hitOf("MinusHit") ~= nil and hitOf("PlusHit") == nil, "최대: 「−」만 누를 수 있다(「+」는 흐리다)")
-	expect(has(("진행 %d"):format(total)) and QuestHud.total == total, "머리줄에 받은 것 모두의 수")
-	eq(naviHits(), keyRows(Panel.MAX, 540), "최대: 줄마다 길찾기 단추")
-	expect(naviHits() >= total, "최대: 받은 것마다 길찾기 단추가 있다")
-	eq(#panels, 1, "판 하나")
-	eq(panels[1].h, maxH, "판은 가장 큰 높이까지만 자란다(아래로 계속 늘어나지 않는다)")
-	eq(#scrolls, 1, "스크롤하는 칸 하나")
-	local sc = scrolls[1]
-	expect(sc.long and sc.y == Panel.LIST_TOP and sc.y + sc.h <= panels[1].h and sc.w == Panel.W, "스크롤하는 칸은 머리줄 아래 · 판 안")
-	expect(sc.barW == Panel.SCROLL_W and Panel.SCROLL_W <= Panel.W - (Panel.PAD + Panel.INNER), "스크롤 막대는 오른쪽 여백 안(길찾기 단추를 가리지 않는다)")
-	local deepest = 0
-	for _, b in boxes do
-		if b.parent == sc then
-			deepest = math.max(deepest, b.y + b.h)
-			expect(b.y >= 0, "칸 안의 것은 속의 위에서부터")
-		end
-	end
-	for _, t in texts do
-		if t.parent == sc then
-			deepest = math.max(deepest, t.y + 10)
-		end
-	end
-	expect(deepest > sc.h and deepest <= sc.contentH, ("끝까지 내리면 마지막 줄이 보인다(속 %d · 마지막 %d · 칸 %d)"):format(sc.contentH, deepest, sc.h))
-	for _, hit in hits do
-		if hit.frame.Name == "NaviHit" then
-			expect(hit.frame.parent == sc, "길찾기 단추도 스크롤하는 칸 안")
-		else
-			expect(hit.frame.parent == panels[1], "크기를 바꾸는 단추는 머리줄에(스크롤해도 늘 보인다)")
-		end
-	end
-	local mh = hitOf("MinusHit")
-	expect(mh.frame.w >= 20 and mh.frame.h >= 20, "단추의 누르는 자리(손가락)")
-	expect(mh.frame.x + mh.frame.w <= plus.x, "「−」의 누르는 자리가 「+」에 겹치지 않는다")
-	for _, t in texts do
-		if string.sub(t.text, 1, 6) == "진행" then
-			expect(t.x + t.w <= minus.x - 2, "「진행 N」이 단추에 닿지 않는다")
-		end
-	end
-	local allContent = sc.contentH
-	-- 스크롤한 자리는 다시 그려도 그대로다(몬스터를 잡아 숫자가 오를 때마다 다시 그린다)
-	sc.CanvasPosition = Vector2.new(0, 77)
-	draw()
-	eq(scrolls[1].CanvasPosition.Y, 77, "다시 그려도 스크롤한 자리에 머문다")
-	scrolls[1].CanvasPosition = Vector2.new(0, 99999)
-	draw()
-	eq(scrolls[1].CanvasPosition.Y, scrolls[1].contentH - scrolls[1].h, "속이 줄어도 끝을 넘지 않는다")
-	-- ② 「−」 한 번: 중간(중요한 것만) · 두 단추 다 누를 수 있다
-	hitOf("MinusHit").fn()
-	expect(QuestHud.size == Panel.MID and QuestHud.scrollY == 0, "최대에서 「−」 = 중간 · 맨 위부터")
-	draw()
-	expect(inked(find("FoldMinus")) == "Bar" and inked(find("FoldPlus")) == "Bar" and hitOf("MinusHit") ~= nil and hitOf("PlusHit") ~= nil, "중간: 「−」 · 「+」 둘 다 누를 수 있다")
-	local ph, mh2 = hitOf("PlusHit"), hitOf("MinusHit")
-	expect(mh2.frame.x + mh2.frame.w <= ph.frame.x, "두 단추의 누르는 자리가 겹치지 않는다")
-	eq(naviHits(), keyRows(Panel.MID, 540), "중간: 그 줄들의 길찾기 단추")
-	expect(naviHits() >= mains + #daily2 and naviHits() < total, "중간: 메인 · 일일 의뢰는 있고 부탁은 없다")
-	expect(has(("진행 %d"):format(total)), "중간에서도 받은 것 모두의 수가 보인다")
-	expect(panels[1].h <= maxH and #scrolls == 1 and scrolls[1].contentH < allContent, ("중간: 적은 것이 최대일 때보다 짧다(%d < %d)"):format(scrolls[1].contentH, allContent))
-	local tags = 0
-	for _, b in boxes do
-		tags += if b.Name == "Tag" then 1 else 0
-	end
-	eq(tags, mains + #daily2, "중간: 갈래의 표는 메인 · 일일 의뢰의 것뿐")
-	-- ③ 「−」 한 번 더: 최소(다 닫힌다 — 머리줄만) · 「+」만 누를 수 있다
-	hitOf("MinusHit").fn()
-	eq(QuestHud.size, Panel.MIN, "중간에서 「−」 = 최소")
-	draw()
-	expect(#scrolls == 0 and find("HeadLine") == nil and find("Tag") == nil and naviHits() == 0, "최소: 다 닫힌다(줄이 없다)")
-	eq(panels[1].h, Panel.HEAD + 2, "최소: 판은 머리줄만")
-	expect(has("퀘스트") and has(("진행 %d"):format(total)) and QuestHud.box.Visible == true, "최소에서도 머리줄(「퀘스트」 · 받은 것의 수)은 보인다")
-	expect(inked(find("FoldMinus")) == "BarOff" and inked(find("FoldPlus")) == "Bar" and hitOf("MinusHit") == nil and hitOf("PlusHit") ~= nil, "최소: 「+」만 누를 수 있다(「−」는 흐리다)")
-	eq(#hits, 1, "최소: 누를 것은 「+」뿐")
-	-- ④ 「+」 두 번: 중간 → 최대
-	hitOf("PlusHit").fn()
-	eq(QuestHud.size, Panel.MID, "최소에서 「+」 = 중간")
-	draw()
-	eq(naviHits(), keyRows(Panel.MID, 540), "중간으로 돌아왔다")
-	hitOf("PlusHit").fn()
-	eq(QuestHud.size, Panel.MAX, "중간에서 「+」 = 최대")
-	draw()
-	eq(naviHits(), keyRows(Panel.MAX, 540), "최대: 다시 모두 뜬다")
-	expect(hitOf("PlusHit") == nil, "최대에서는 더 늘릴 수 없다")
-	-- 창 크기가 바뀌면(격자가 달라지면) 다시 그린다 — 작은 창에서는 판이 더 낮고, 그래도 모두 스크롤로 볼 수 있다
-	expect(#resize >= 1, "격자가 바뀔 때 다시 그리게 걸어 둔다")
-	StageMock.uiH = 432
-	table.clear(boxes)
-	table.clear(hits)
-	table.clear(texts)
-	table.clear(panels)
-	table.clear(scrolls)
-	resize[1]()
-	expect(panels[1].h == Panel.maxH(432, false) and scrolls[1].long and naviHits() == keyRows(Panel.MAX, 432), "작은 창: 판은 그 창의 가장 큰 높이까지 · 모두 스크롤 칸 안에")
-	-- 스마트폰: 손가락 단추 위의 낮은 칸 — 그 안에서 스크롤한다
-	QuestHud.touch = true
-	draw()
-	expect(panels[1].h == Panel.H_TOUCH and scrolls[1].long and naviHits() >= total, "스마트폰: 판은 손가락 단추 위까지만 · 받은 것은 모두 스크롤 칸 안에")
-	QuestHud.touch = false
-	StageMock.uiH = 540
-	-- 부탁만 받아 두고 중간으로 보는 중: 머리줄과 단추는 남는다(다시 늘릴 수 있어야 한다)
-	do
-		local onlySide = {}
-		for _, def in Quests.list do
-			if def.kind == "main" or def.kind == "job" then
-				onlySide[def.id] = { done = true, c = {} }
-			end
-		end
-		for _, def in Quests.list do
-			if def.playable and def.kind == "side" then
-				onlySide[def.id] = { done = false, c = {} }
-				break
-			end
-		end
-		QuestHud.size = Panel.MID
-		table.clear(boxes)
-		table.clear(hits)
-		table.clear(panels)
-		table.clear(scrolls)
-		QuestHud.set(onlySide, names, 200, nil)
-		expect(QuestHud.box.Visible == true and hitOf("PlusHit") ~= nil and #scrolls == 0 and panels[1].h == Panel.HEAD + 2, "부탁만 받았고 중간으로 보는 중: 머리줄과 단추만")
-	end
-	-- 받은 것도 받을 것도 없으면 판이 없다(어느 크기에서든)
-	local doneAll = {}
-	for _, def in Quests.list do
-		doneAll[def.id] = { done = true, c = {} }
-	end
-	for _, size in { Panel.MIN, Panel.MID, Panel.MAX } do
-		QuestHud.size = size
-		QuestHud.set(doneAll, names, 200, nil)
-		expect(QuestHud.box.Visible == false, "적을 것이 없으면 판이 없다")
-	end
-	QuestHud.size = Panel.SIZE_FIRST
-end
-
--- ---- 6) 최종 점검(2026-10-13)에서 넣은 것: 나루가 열렸을 때의 알림 · 큰 알림이 겹칠 때 차례로 · 길을 알려 주는 말 ----
-do
-	-- 「불타는 마을」을 끝내면 열리는 문 = 초승달 마을의 나루
-	local opened = Quests.opens("r1m9")
-	expect(#opened == 1 and opened[1].scene == "town" and opened[1].place == "초승달 마을" and string.find(opened[1].label, "은달 항구", 1, true) ~= nil, "「불타는 마을」을 끝내면 초승달 마을에 은달 항구로 가는 문이 열린다")
-	eq(#Quests.opens("r1m1"), 0, "문을 여는 퀘스트가 아니면 없다")
-	local line = Quests.OPENED.line:format(opened[1].place, opened[1].label)
-	-- 촌장의 마지막 말이 그 나루를 가리킨다(전에는 "야영지 너머 은달 항구의 부두에서 배를 타게" — 길을 바꾸기 전의 말이었다)
-	local last = Quests.def("r1m9").done
-	local said = table.concat(last, " ")
-	expect(string.find(said, "나루", 1, true) ~= nil and string.find(said, "은달 항구", 1, true) ~= nil and string.find(said, "야영지 너머", 1, true) == nil, "촌장의 마지막 말이 마을의 나루를 가리킨다: " .. said)
-	-- 마을의 샛별: 왼쪽 문은 「마을 어귀」로 간다
-	local gateTo, guideSays = nil, ""
-	for _, p in SCENES.scenes.town.portals do
-		if p.x < 100 then
-			gateTo = p.to
-		end
-	end
-	for _, n in SCENES.scenes.town.npcs do
-		if n.id == "guide" then
-			guideSays = table.concat(n.lines, " ")
-		end
-	end
-	expect(gateTo ~= nil and string.find(guideSays, SCENES.scenes[gateTo].name, 1, true) ~= nil, ("마을의 샛별이 말하는 곳 = 그 문이 가는 곳(%s): %s"):format(tostring(gateTo and SCENES.scenes[gateTo].name), guideSays))
-
-	-- 큰 알림: 앞의 것이 떠 있는 동안 온 것은 덮어쓰지 않고 차례로 뜬다
-	local shownTitle, shownSub = "", ""
-	local function frame(name)
-		return { Name = name, Visible = false }
-	end
-	MOCK("Client/lune/ui/ui", {
-		COLOR = setmetatable({}, { __index = function(_, k) return k end }),
-		M = { small = 10, body = 12, smallLine = 14 },
-		text = function(parent, text, x, y, width, opts)
-			local isTitle = opts and opts.font == "body"
-			local isSub = opts and opts.font == nil and opts.color == "text" -- 안내 한 줄은 accent
-			return { set = function(_, v)
-				if isTitle then
-					shownTitle = v
-				elseif isSub then
-					shownSub = v
-				end
-			end }
-		end,
-	})
-	local bannerBox = nil
-	MOCK("Client/lune/stage", { REF_W = 960, place = function(root, name)
-		local f = frame(name)
-		if name == "GuideBanner" then
-			bannerBox = f
-		end
-		return f
-	end })
-	local Guide = req("Client/lune/guide")
-	Guide.init(frame("Root"))
-	expect(pixelText.Measure(Quests.OPENED.head, "body") <= Guide.BANNER_W and pixelText.Measure(line, "small") <= Guide.BANNER_W, "「새 길이 열렸다」의 글이 알림 칸에 들어간다: " .. line)
-	Guide.banner(Quests.OPENED.head, line, 7)
-	expect(bannerBox.Visible == true and shownTitle == Quests.OPENED.head and shownSub == line, "나루가 열렸다는 알림이 뜬다")
-	-- 같은 순간에 「달이 부른다」가 온다(「불타는 마을」을 끝내며 Lv.30이 됐다): 덮어쓰지 않는다
-	Guide.banner("달이 부른다", "그믐 사제에게 가서 「2차 전직」 퀘스트를 받는다", 6)
-	eq(shownTitle, Quests.OPENED.head, "앞의 알림이 떠 있는 동안에는 덮어쓰지 않는다")
-	Guide.banner("달이 부른다", "그믐 사제에게 가서 「2차 전직」 퀘스트를 받는다", 6) -- 같은 것이 또 와도 한 번만 기다린다
-	for _ = 1, 60 * 6 do
-		Guide.step(1 / 60)
-	end
-	eq(shownTitle, Quests.OPENED.head, "제 시간(7초)이 다 가기 전에는 그대로")
-	for _ = 1, 60 * 1 + 5 do
-		Guide.step(1 / 60)
-	end
-	expect(shownTitle == "달이 부른다" and bannerBox.Visible == true, "앞의 것이 사라지면 다음 알림이 뜬다")
-	for _ = 1, 60 * 6 + 5 do
-		Guide.step(1 / 60)
-	end
-	expect(bannerBox.Visible == false, "기다리던 것이 없으면 사라진다")
-	Guide.step(1)
-	expect(bannerBox.Visible == false, "한 번만 떴다(같은 알림을 두 번 넣어도)")
-	-- 같은 알림이 다시 오면 글과 시간을 새로 한다 · 캐릭터를 바꾸면(clear) 기다리던 것도 지운다
-	Guide.banner("가", "1", 4)
-	Guide.banner("나", "2", 4)
-	Guide.clear()
-	Guide.step(10)
-	expect(bannerBox.Visible == false, "지우면 기다리던 알림도 뜨지 않는다")
-end
-
-end)
-runTest('39_lune_navimesh', function()
--- 「달의 계승자」 — 길찾기가 맵을 안다(shared/lune/ui/naviMesh.luau · navi.luau): 발판 · 건너가는 길 · 가는 길의 첫 걸음.
---  사용자 2026-10-13(게임 화면을 보이며): "지금 맵 이해가 없는상태로 길찾기를 구현하니까 이런일이 생기는데 지금 스크린샷을보면  올라가는 발판은 왼쪽에있는데
---   위에 있는 포탈은 오른쪽에 있으니까 오른쪽으로 가라고 화살표가 방향을 안내하잖아요 이거 말이 안되는거에요 무슨짓인지..."
-local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-local G = req("ReplicatedStorage/shared/lune/config/game")
-local P = req("ReplicatedStorage/shared/lune/sim/physics")
-local Mesh = req("ReplicatedStorage/shared/lune/ui/naviMesh")
-local Navi = req("ReplicatedStorage/shared/lune/ui/navi")
-local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
-local T = G.TILE
-
--- 화살표를 그대로 따라가 본다(게임의 움직임으로): 왼쪽 · 오른쪽이면 그쪽으로 걷고, 뛸 자리에 서면 그 길의 움직임(뛰기 · 2단 점프 · 하단 점프 · 걸어 내려서기)을 한다.
---  (tx, ty)의 발판에서 그 자리 곁에 닿으면 건너간 횟수를 돌려준다. 못 닿으면 nil과 까닭
-local function follow(key: string, x: number, y: number, tx: number, ty: number): (number?, string?)
-	local scene = SCENES.scenes[key]
-	local body = { x = x, y = y, vx = 0, vy = 0, ground = true, air = 0 }
-	local hops, input = 0, { mx = 0, jump = false, down = false }
-	local from = Mesh.standing(key, x, y)
-	for _ = 1, 60 * 120 do
-		if body.ground then
-			local now = Mesh.standing(key, body.x, body.y)
-			if now == nil then
-				return nil, ("발판이 아닌 데 섰다(%d, %d)"):format(body.x, body.y)
-			elseif now ~= from then
-				hops, from = hops + 1, now -- 걸어 내려서서 다른 발판에 왔다
-			end
-			local edge = Mesh.route(key, body.x, body.y, tx, ty)
-			if edge == nil then
-				return nil, ("길이 없다(%d, %d)"):format(body.x, body.y)
-			elseif edge == "same" then
-				if math.abs(tx - body.x) <= Navi.NEAR_X then
-					return hops, nil
-				end
-				input.mx = if tx < body.x then -1 else 1
-			else
-				local dir = Mesh.dirOf(key, body.x, body.y, edge)
-				if edge.kind == "walk" then
-					expect(dir == (if edge.dir < 0 then "left" else "right"), "걸어 내려서는 쪽을 가리킨다")
-					input.mx = edge.dir
-				elseif not Mesh.at(edge, body.x) then
-					expect(dir == (if edge.x < body.x then "left" else "right"), "뛸 자리 쪽을 가리킨다")
-					input.mx = if edge.x < body.x then -1 else 1
-				else
-					-- 뛸 자리다: 그 길의 움직임을 한다(선 자리 그대로에서 — 뛸 자리에서 몇 점 어긋나 있다)
-					expect(dir == "up" or dir == "down" or dir == (if edge.dir < 0 then "left" else "right"), "뛸 자리에서는 위 · 아래 · 건너뛸 쪽")
-					local lx, ly = Mesh.try(scene, body.x, body.y, { kind = edge.kind, jump = edge.kind == "jump", down = edge.kind == "drop", double = edge.double, dir = edge.dir, hold = edge.hold })
-					if not lx then
-						return nil, ("뛸 자리(%d, %d)에서 그 움직임이 안 된다(%s · 방향 %d · 누르는 시간 %.2f)"):format(body.x, body.y, edge.kind, edge.dir, edge.hold)
-					end
-					body.x, body.y, body.vx, body.vy, body.ground = lx, ly, 0, 0, true
-					hops += 1
-					from = Mesh.standing(key, lx, ly)
-					if hops > 40 then
-						return nil, "건너가기만 마흔 번"
-					end
-					continue
-				end
-			end
-		end
-		-- 걷는다(공중이면 — 끝에서 내려서는 중 — 누르던 쪽 그대로)
-		input.jump, input.down = false, false
-		local before, grounded = body.x, body.ground
-		if P.step(scene, body, input, 1 / 60) == "respawn" then
-			return nil, "맵 아래로 떨어졌다"
-		end
-		if grounded and body.ground and body.x == before then
-			return nil, ("걷다가 막혔다(%d, %d)"):format(body.x, body.y)
-		end
-	end
-	return nil, "시간이 다 됐다"
-end
-
--- ---- 1) 말씀하신 자리: 옛 망루(위층의 문은 오른쪽, 올라가는 발판은 왼쪽) ----
-do
-	local key = "r1c1"
-	local sc = SCENES.scenes[key]
-	expect(Mesh.work(key), "옛 망루 1층을 다 쟀다")
-	-- 층들: 방의 폭을 다 덮는 얇은 바닥(=)과 그 사이의 작은 발판. 바닥에서 바로 위 바닥까지는 2단 점프로도 닿지 않는다(작은 발판을 디뎌야 한다)
-	local floors, ledges = {}, {}
-	for ty = 1, sc.h - 1 do
-		local row = sc.rows[ty + 1]
-		local n = select(2, string.gsub(row, "=", ""))
-		if n >= sc.w - 6 then
-			table.insert(floors, ty)
-		elseif n > 0 then
-			ledges[ty] = (string.find(row, "=", 1, true) :: number) - 1 -- 작은 발판의 첫 칸
-		end
-	end
-	expect(#floors >= 3, "얇은 바닥이 여러 층이다")
-	local checked = 0
-	for i = 2, #floors do
-		local upper, lower = floors[i - 1], floors[i]
-		local ledgeRow, ledgeTx = nil, nil
-		for ty, tx in ledges do
-			if ty > upper and ty < lower then
-				ledgeRow, ledgeTx = ty, tx
-			end
-		end
-		if ledgeRow then
-			local ledgeX = ledgeTx * T + 2 * T -- 작은 발판의 가운데쯤
-			local left = ledgeX < sc.w * T / 2
-			-- 아래 바닥에서, 작은 발판의 반대쪽 끝에 서서, 위 바닥의 같은 쪽 끝(작은 발판의 반대쪽)에 있는 곳으로 간다 — 스크린샷의 자리
-			local hx = if left then (sc.w - 5) * T else 5 * T
-			local edge = Mesh.route(key, hx, lower * T, hx, upper * T)
-			expect(edge ~= nil and edge ~= "same", ("위층으로 가는 길이 있다(%d층 → %d층)"):format(lower, upper))
-			if edge and edge ~= "same" then
-				local dir = Mesh.dirOf(key, hx, lower * T, edge)
-				eq(dir, if left then "left" else "right", ("갈 곳은 바로 위지만 화살표는 올라가는 발판 쪽을 가리킨다(발판은 %s)"):format(if left then "왼쪽" else "오른쪽"))
-				-- 그 첫 걸음은 작은 발판으로 오르는 것이다
-				local to = Mesh.of(key).surfaces[edge.to]
-				eq(to.ty, ledgeRow, "첫 걸음 = 작은 발판에 오른다")
-				-- 작은 발판 밑에 서면 「위」
-				eq(Mesh.dirOf(key, edge.x, lower * T, edge), "up", "뛸 자리에 서면 위를 가리킨다")
-				expect(edge.lo ~= nil and edge.hi ~= nil and edge.lo + edge.hi >= Mesh.TAKE, "뛸 자리는 한 점이 아니라 구간이다")
-				-- 작은 발판 위에서는: 다시 「위」(바닥을 지나 올라선다) → 위 바닥에서는 갈 곳 쪽
-				local e2 = Mesh.route(key, edge.lx, ledgeRow * T, hx, upper * T)
-				expect(e2 ~= nil and e2 ~= "same" and Mesh.of(key).surfaces[e2.to].ty == upper, "작은 발판에서 위 바닥으로")
-				local hops, why = follow(key, hx, lower * T, hx, upper * T)
-				expect(hops ~= nil and hops >= 2 and hops <= 3, ("화살표를 따라가면 두세 번 건너 닿는다 — %s"):format(tostring(why or hops)))
-				checked += 1
-			end
-		end
-	end
-	expect(checked >= 2, "층 사이를 확인했다 " .. checked)
-	-- 내려갈 때: 위 바닥에서 아래 바닥의 곳으로 — 「아래」(하단 점프)이지 옆이 아니다
-	local upper, lower = floors[1], floors[2]
-	local mid = sc.w * T / 2
-	local edge = Mesh.route(key, mid, upper * T, mid, lower * T)
-	expect(edge ~= nil and edge ~= "same" and edge.kind == "drop", "아래층으로는 하단 점프")
-	if edge and edge ~= "same" then
-		local d = Mesh.dirOf(key, edge.x, upper * T, edge)
-		eq(d, "down", "하단 점프를 할 자리에서는 아래를 가리킨다")
-	end
-end
-
--- ---- 2) 1지역의 모든 맵: 들어오는 자리마다(문 · 처음 서는 자리) 모든 문 · 주민 · 몬스터의 자리까지 길이 있고, 화살표를 따라가면 실제로 닿는다 ----
-local maps, routes, walked, worst = 0, 0, 0, 0
-for key, sc in SCENES.scenes do
-	if sc.region == "r1" and sc.rows then
-		maps += 1
-		expect(Mesh.work(key), "다 쟀다 " .. key)
-		local mesh = Mesh.of(key)
-		expect(mesh.total <= 420, ("재는 자리의 수 %s %d — 한 장에 %d자리씩이면 %.1f초"):format(key, mesh.total, Navi.MESH_BUDGET, mesh.total / Navi.MESH_BUDGET / 60))
-		worst = math.max(worst, mesh.total)
-		local starts, goals = {}, {}
-		if sc.spawn then
-			table.insert(starts, { "처음 서는 자리", sc.spawn.x, sc.spawn.y })
-		end
-		for _, p in sc.portals or {} do
-			table.insert(starts, { "문 " .. p.to, p.x, p.y })
-			table.insert(goals, { "문 " .. p.to, p.x, p.y })
-		end
-		for _, n in sc.npcs or {} do
-			table.insert(goals, { "주민 " .. n.id, n.x, n.y })
-		end
-		for _, m in sc.mobs or {} do
-			table.insert(goals, { "몬스터 " .. m.kind, m.x, m.y })
-		end
-		for _, a in starts do
-			local from = Mesh.below(key, a[2], a[3])
-			expect(from ~= nil, ("들어오는 자리가 발판 위다 %s — %s(%d, %d)"):format(key, a[1], a[2], a[3]))
-			if from then
-				for _, b in goals do
-					local to = Mesh.below(key, b[2], b[3])
-					expect(to ~= nil, ("갈 곳이 발판 위다 %s — %s(%d, %d)"):format(key, b[1], b[2], b[3]))
-					if to then
-						local sx = math.clamp(a[2], from.x0 + 1, from.x1 - 1)
-						local edge = Mesh.route(key, sx, from.y, b[2], b[3])
-						routes += 1
-						expect(edge ~= nil, ("길이 있다 %s: %s → %s"):format(key, a[1], b[1]))
-						if edge and edge ~= "same" then
-							local hops, why = follow(key, sx, from.y, b[2], b[3])
-							walked += 1
-							expect(hops ~= nil, ("화살표를 따라가면 닿는다 %s: %s → %s — %s"):format(key, a[1], b[1], tostring(why)))
-						end
-					end
-				end
-			end
-		end
-	end
-end
-expect(maps >= 20 and routes >= 200 and walked >= 60, ("맵 %d · 길 %d · 따라가 본 것 %d"):format(maps, routes, walked))
-print(("[MESH] 1지역 맵 %d곳 · 길 %d개(그 가운데 발판을 건너는 %d개를 화살표대로 따라가 봄) · 가장 많이 재는 맵 %d자리"):format(maps, routes, walked, worst))
-
--- ---- 3) 화살표(Navi.arrow)가 그 길을 쓴다 ----
-do
-	-- 「마을 밖의 그림자」를 다 하고 옛 망루 1층에 서 있다 치고: 돌려줄 주민에게 가는 문을 겨눈다 — 그 문이 다른 층이면 화살표는 발판을 따라간다
-	local key = "r1c1"
-	local sc = SCENES.scenes[key]
-	local book = { r1m1 = { done = true, c = {} }, r1m2 = { done = false, c = { 5 } } }
-	local target = Navi.target("r1m2", book, 30, nil)
-	expect(target ~= nil and target.scene ~= key, "돌려줄 곳은 다른 맵이다")
-	local ax, ay, what, portal = Navi.aim(key, 0, 0, target, book, {})
-	expect(what == "portal" and portal ~= nil, "나가는 문을 겨눈다")
-	-- 문과 다른 층의 바닥마다 서 본다
-	local tried = 0
-	for ty = 1, sc.h - 1 do
-		local row = sc.rows[ty + 1]
-		if select(2, string.gsub(row, "[=#]", "")) >= sc.w - 6 and ty * T ~= ay and ty > 2 and string.sub(sc.rows[ty], 4, 4) == "." then
-			for _, hx in { 5 * T, sc.w * T / 2, (sc.w - 5) * T } do
-				local out = Navi.arrow("r1m2", key, hx, ty * T, book, 30, nil, {})
-				expect(out ~= nil and out.mapped and out.edge ~= nil, ("맵을 알고 가리킨다(%d, %d)"):format(hx, ty * T))
-				if out and out.edge then
-					eq(out.dir, Mesh.dirOf(key, hx, ty * T, out.edge), "화살표 = 그 길의 첫 걸음")
-					-- 예전의 셈(겨눈 자리의 가로만 본다)과 다를 수 있다: 뛸 자리가 문의 반대쪽이면 반대쪽을 가리킨다
-					if out.edge.kind ~= "walk" and not Mesh.at(out.edge, hx) then
-						eq(out.dir, if out.edge.x < hx then "left" else "right", "뛸 자리 쪽")
-					end
-					tried += 1
-				end
-			end
-		end
-	end
-	expect(tried >= 6, "여러 층 · 여러 자리에서 봤다 " .. tried)
-	-- 같은 발판이면: 문 쪽으로, 다 오면 ↑
-	local psurf = Mesh.below(key, ax, ay)
-	local out = Navi.arrow("r1m2", key, math.clamp(ax + 80, psurf.x0 + 8, psurf.x1 - 8), psurf.y, book, 30, nil, {})
-	if math.abs(math.clamp(ax + 80, psurf.x0 + 8, psurf.x1 - 8) - ax) > Navi.NEAR_X then
-		expect(out ~= nil and out.mapped and out.edge == nil and out.dir == "left", "문과 같은 발판: 문 쪽으로")
-	end
-	out = Navi.arrow("r1m2", key, ax + 4, psurf.y, book, 30, nil, {})
-	expect(out ~= nil and out.dir == "enter", "문 앞: ↑를 누른다")
-end
-
--- ---- 4) 조금씩 잰다: 다 잴 때까지는 예전의 셈으로 가리키고(멈추지 않는다), 다 재면 맵을 알고 가리킨다 ----
-do
-	Mesh.reset()
-	local key = "r1c1"
-	local sc = SCENES.scenes[key]
-	local book = { r1m1 = { done = true, c = {} }, r1m2 = { done = false, c = { 5 } } }
-	expect(not Mesh.ready(key), "처음에는 재지 않았다")
-	local out = Navi.arrow("r1m2", key, sc.w * T / 2, (sc.h - 3) * T, book, 30, nil, {})
-	expect(out ~= nil and out.mapped == false and out.dir ~= nil, "다 재기 전: 예전의 셈으로 가리킨다")
-	local calls = 0
-	while not Navi.prepare(key) do
-		calls += 1
-		if calls > 5000 then
-			break
-		end
-	end
-	local total = Mesh.of(key).total
-	-- 자리마다 뛰어 본 뒤, 뛸 수 있는 구간의 끝을 한 번 더 잰다(그만큼 더 걸린다)
-	expect(Mesh.ready(key) and calls >= math.floor(total / Navi.MESH_BUDGET) - 1 and calls <= math.ceil(total / Navi.MESH_BUDGET) * 2, ("한 장에 %d자리씩 재서 %d장 만에 끝난다(자리 %d)"):format(Navi.MESH_BUDGET, calls, total))
-	expect(calls / 60 <= 2, ("길찾기를 켜고 2초 안에 맵을 다 잰다(%.1f초)"):format(calls / 60))
-	expect(Navi.prepare(key) == true, "다 잰 뒤에는 바로 끝난다")
-	-- 공중에 떠 있으면(선 발판이 없다) 길을 셈하지 않는다 — boot가 땅에 있을 때의 방향을 그대로 둔다
-	eq(Mesh.route(key, sc.w * T / 2, (sc.h - 3) * T - 20, 5 * T, 7 * T), nil, "공중에서는 길을 셈하지 않는다")
-	expect(Mesh.standing(key, sc.w * T / 2, (sc.h - 3) * T) ~= nil, "바닥에 서 있다")
-end
-
--- ---- 4-2) 화살표가 흔들리지 않는다 ----
---  사용자 2026-10-13: "하단을 가르킬때는 왜 고장나면서 지진난것처럼 동작하나요?"
---  까닭: 아래층으로는 위층의 어디에서 하단 점프를 해도 걸리는 시간이 같다(내려가서 걷나, 걷고 내려가나) — 값이 같은 길이 여럿이라 아래층의 몬스터가 조금 움직일 때마다
---        내려갈 자리가 이리저리 바뀌었고, 화살표가 아래 · 왼쪽 · 오른쪽으로 장마다 바뀌었다(가만히 서 있어도 4초에 서른아홉 번).
-do
-	local key = "r1c1"
-	local sc = SCENES.scenes[key]
-	Mesh.work(key)
-	local floors = {}
-	for ty = 1, sc.h - 1 do
-		if select(2, string.gsub(sc.rows[ty + 1], "=", "")) >= sc.w - 6 then
-			table.insert(floors, ty)
-		end
-	end
-	local upY, downY = floors[2] * T, floors[3] * T
-	-- 위층에 가만히 서 있고 아래층의 몬스터가 오간다: 화살표는 줄곧 「아래」
-	for _, hx in { 150, 200.3, 251.7, 301 } do
-		local flips, last = 0, nil
-		for f = 0, 240 do
-			local tx = 120 + 100 * (1 + math.sin(f / 40))
-			local e = Mesh.route(key, hx, upY, tx, downY)
-			local d = if e == nil then "nil" elseif e == "same" then "same" else Mesh.dirOf(key, hx, upY, e)
-			if last and d ~= last then
-				flips += 1
-			end
-			last = d
-			expect(d == "down", ("아래층의 몬스터에게: 선 자리에서 바로 「아래」(자리 %.1f · 몬스터 %.0f — %s)"):format(hx, tx, d))
-		end
-		eq(flips, 0, ("가만히 서 있으면 화살표가 바뀌지 않는다(자리 %.1f)"):format(hx))
-	end
-	-- 위층을 걸어가는 동안(한 걸음 1.5점): 화살표가 번갈아 바뀌지 않는다
-	for _, goal in { 330, 60 } do
-		local flips, last = 0, nil
-		for px = 110, 300, 1.53 do
-			local e = Mesh.route(key, px, upY, goal, downY)
-			local d = if e == nil then "nil" elseif e == "same" then "same" else Mesh.dirOf(key, px, upY, e)
-			if last and d ~= last then
-				flips += 1
-			end
-			last = d
-		end
-		expect(flips <= 2, ("걸어가는 동안 화살표가 번갈아 바뀌지 않는다(바뀐 횟수 %d)"):format(flips))
-	end
-	-- 위층으로 갈 때도: 뛸 수 있는 구간 안에서는 어디서든 「위」(구간 = 되는 자리들 사이 — 재는 간격만큼)
-	expect(Mesh.TAKE >= Mesh.SPACING, "되는 두 자리 사이는 어디서든 뛴다")
-	-- 뛸 수 있는 구간이 걷는 한 걸음보다 좁은 뜀은 없다(그 자리에 설 수가 없어 화살표가 좌우로 오간다)
-	local step = G.RUN / 60
-	for _, s in Mesh.of(key).surfaces do
-		for _, e in s.edges do
-			if e.kind ~= "walk" then
-				expect(e.lo + e.hi >= Mesh.NARROW and e.lo + e.hi > step * 1.5, ("뛸 수 있는 구간이 넉넉하다(%.2f점)"):format(e.lo + e.hi))
-			end
-		end
-	end
-	-- 겨누던 몬스터를 그대로 겨눈다: 둘이 비슷한 거리에서 오가도 이쪽저쪽으로 바뀌지 않는다
-	local target = { scene = key, kind = "hunt", mob = "warrior" }
-	local a, b = { kind = "warrior", x = 100, y = upY }, { kind = "warrior", x = 300, y = upY }
-	local ax = Navi.aim(key, 195, upY, target, {}, { a, b })
-	eq(ax, 100, "더 가까운 것을 겨눈다")
-	local changes, prev = 0, ax
-	for f = 1, 120 do
-		a.x, b.x = 100 + 12 * math.sin(f / 5), 300 - 12 * math.sin(f / 5) -- 둘 다 195에서 95~107점: 번갈아 가까워진다
-		local nx = Navi.aim(key, 197, upY, target, {}, { a, b })
-		if (nx < 200) ~= (prev < 200) then
-			changes += 1
-		end
-		prev = nx
-	end
-	eq(changes, 0, "비슷한 거리의 두 몬스터 사이에서 겨누는 것이 바뀌지 않는다")
-	b.x = 210
-	local nx = Navi.aim(key, 197, upY, target, {}, { a, b })
-	eq(nx, 210, "훨씬 가까운 것이 생기면 그것으로 바꾼다")
-	local only = Navi.aim(key, 197, upY, target, {}, { a })
-	eq(only, a.x, "겨누던 것이 쓰러지면 남은 것으로")
-end
-
--- ---- 5) 나머지 지역의 맵도 잴 수 있다(오류 없이 · 발판이 있다) ----
-do
 	local n = 0
-	for key, sc in SCENES.scenes do
-		if sc.region ~= "r1" and sc.rows then
-			local mesh = Mesh.of(key)
-			expect(mesh ~= nil and #mesh.surfaces >= 1, "발판이 있다 " .. key)
+	for s = 0, 28 do
+		if seen[s] then
 			n += 1
 		end
 	end
-	expect(n >= 50, "다른 지역의 맵 " .. n)
+	eq(n, 29, "네 길이 29밭을 모두 지난다")
+	eq(#Yut.ROUTES[1], 20, "바깥 한 바퀴 = 20밭(참먹이에서 참먹이까지)")
+	for _, t in D.titles do
+		expect(Titles.def(t.id) ~= nil, "칭호 " .. t.id .. "이 있다")
+	end
 end
 
--- ---- 얕은 언덕(2026-12-07 S669 사용자 "아주 얕은언덕만있어도 위로떴다가 엄청 이상하게나오는거알아?") ----
---  한두 칸씩 높아지는 계단이 이어진 언덕을 오를 때 화살표는 내내 가는 쪽이다(「위」가 아니다). 전: 붙은 계단 앞 4칸이 모두 「위」 · 계단 셋 넘는 언덕의 37%가 「위」
+-- ② 윷가락
 do
-	local HALF = G.BOX_W / 2
-	local function arrowAt(key, x, y, tx, ty)
-		local edge = Mesh.route(key, x, y, tx, ty)
-		if edge == nil then
-			return "nil"
-		elseif edge == "same" then
-			return if tx < x then "left" else "right"
-		end
-		local dir = Mesh.dirOf(key, x, y, edge)
-		if edge.kind ~= "walk" and not Mesh.at(edge, x) and math.abs(edge.x - x) <= Navi.TAKE_NEAR then
-			dir = Mesh.actDir(key, y, edge)
-		end
-		return dir
+	local function r(list)
+		local _, res = Yut.roll(seq(list))
+		return res
 	end
-	local seen, ups, hills = 0, 0, 0
-	for _, key in { "r3a2", "r9a1", "r9a3", "r4a2", "r4d1", "r3b3" } do
-		expect(SCENES.scenes[key] ~= nil and Mesh.work(key), "맵을 다 쟀다 " .. key)
-		local m = Mesh.of(key)
-		for _, right in { true, false } do
-			local function nextUp(s)
-				for _, b in m.surfaces do
-					local rise = s.y - b.y
-					if (rise == T or rise == 2 * T) and (if right then b.x0 == s.x1 else b.x1 == s.x0) then
-						return b
+	-- rng() < flat(0.5) = 평평한 면이 위
+	eq(r({ 0.9, 0.9, 0.9, 0.9 }), 5, "넷 다 엎어지면 모")
+	eq(r({ 0.1, 0.1, 0.1, 0.1 }), 4, "넷 다 젖혀지면 윷")
+	eq(r({ 0.9, 0.1, 0.9, 0.9 }), 1, "하나 = 도")
+	eq(r({ 0.1, 0.9, 0.9, 0.9 }), Yut.BACKDO, "표시한 가락 하나만 = 빽도")
+	eq(r({ 0.1, 0.1, 0.9, 0.9 }), 2, "둘 = 개")
+	eq(r({ 0.1, 0.1, 0.1, 0.9 }), 3, "셋 = 걸")
+	local rng = Random.new(7)
+	local count = {}
+	local N = 32000
+	for _ = 1, N do
+		local _, res = Yut.roll(function()
+			return rng:NextNumber()
+		end)
+		count[res] = (count[res] or 0) + 1
+	end
+	local want = { [Yut.BACKDO] = 1, [1] = 3, [2] = 6, [3] = 4, [4] = 1, [5] = 1 }
+	for res, w in want do
+		local got = (count[res] or 0) / N
+		expect(math.abs(got - w / 16) < 0.012, ("%s의 셈 %.3f ≈ %.3f"):format(Yut.nameOf(res), got, w / 16))
+	end
+	local ch = Yut.chance()
+	local sum = 0
+	for _, v in ch do
+		sum += v
+	end
+	expect(math.abs(sum - 1) < 1e-9, "셈의 합 = 1")
+end
+
+-- ③ 길
+do
+	local st = game(2)
+	local p = st.pieces[1][1]
+	local function go(res)
+		local r2, i2, path, done = Yut.step(p, res)
+		if done then
+			p.at = "done"
+		else
+			p.at, p.route, p.idx = "board", r2, i2
+			p.goal = res == Yut.BACKDO and i2 == 0
+		end
+		return path, done
+	end
+	-- 집에서 모 → 모(5)에 선다 → 안길(2)
+	go(5)
+	eq(Yut.spotOf(p.route, p.idx), 5, "집에서 모 = 모 자리")
+	eq(p.route, 2, "모에 서면 안길로 꺾는다")
+	local path = go(1)
+	eq(path[1], 20, "모에서 도 = 모도")
+	go(2)
+	eq(Yut.spotOf(p.route, p.idx), 22, "모도에서 개 = 방")
+	eq(p.route, 4, "방에 서면 참먹이 쪽")
+	go(1)
+	eq(Yut.spotOf(p.route, p.idx), 27, "방에서 도 = 참먹이 쪽(사려)")
+	local _, done = go(2)
+	expect(done, "사려에서 개 = 참먹이에 닿아 난다")
+	-- 모를 지나치면 그대로 바깥
+	p.at, p.route, p.idx = "board", 1, 3
+	go(3)
+	eq(Yut.spotOf(p.route, p.idx), 6, "걸 자리에서 걸 = 모를 지나 뒷도(바깥 그대로)")
+	-- 뒷모에 서면 꺾고 · 방을 지나치면 찌모 쪽(2의 길) / 뒷모 쪽 안길은 방을 지나 참먹이로
+	p.route, p.idx = 1, 9
+	go(1)
+	eq(p.route, 3, "뒷모에 서면 안길(3)")
+	go(1)
+	eq(Yut.spotOf(p.route, p.idx), 25, "뒷모에서 도 = 뒷모도")
+	go(3)
+	eq(Yut.spotOf(p.route, p.idx), 27, "뒷모도에서 걸 = 방을 지나 사려")
+	p.route, p.idx = 2, 7 -- 모개(21)
+	go(2)
+	eq(Yut.spotOf(p.route, p.idx), 23, "모개에서 개 = 방을 지나 속윷(찌모 쪽)")
+	go(2)
+	eq(Yut.spotOf(p.route, p.idx), 15, "속윷에서 개 = 찌모")
+	eq(p.route, 2, "찌모 뒤의 바깥은 들어온 길 그대로")
+	go(Yut.BACKDO)
+	eq(Yut.spotOf(p.route, p.idx), 24, "찌모에서 빽도 = 들어온 길로 한 칸(속모)")
+	-- 바깥으로 찌모에서
+	p.route, p.idx = 1, 15
+	go(Yut.BACKDO)
+	eq(Yut.spotOf(p.route, p.idx), 14, "바깥으로 온 찌모에서 빽도 = 찌윷")
+	-- 빽도: 모도 → 모(5)에 서면 안길 · 방 다음 칸에서 빽도 → 방에 섰으니 참먹이 쪽
+	p.route, p.idx = 2, 6
+	go(Yut.BACKDO)
+	eq(Yut.spotOf(p.route, p.idx), 5, "모도에서 빽도 = 모")
+	eq(p.route, 2, "빽도로 모에 서도 꺾는다")
+	p.route, p.idx = 2, 9 -- 속윷(23)
+	go(Yut.BACKDO)
+	eq(Yut.spotOf(p.route, p.idx), 22, "속윷에서 빽도 = 방")
+	go(1)
+	eq(Yut.spotOf(p.route, p.idx), 27, "빽도로 방에 서도 참먹이 쪽으로 꺾는다")
+	-- 도 자리에서 빽도 = 참먹이에 선다 → 다음에 무엇이 나와도 난다
+	p.at, p.route, p.idx, p.goal = "board", 1, 1, false
+	go(Yut.BACKDO)
+	eq(Yut.spotOf(p.route, p.idx), 0, "도에서 빽도 = 참먹이")
+	expect(p.goal, "참먹이에 섰다")
+	local _, d2 = go(1)
+	expect(d2, "참먹이에 선 말은 도로도 난다")
+	-- 끝 밭에서 남는 칸은 버린다
+	p.at, p.route, p.idx = "board", 1, 19
+	local _, d3 = go(5)
+	expect(d3, "날윷에서 모 = 난다(남는 칸은 버린다)")
+end
+
+-- ④ 업기 · 잡기
+do
+	local st = game(2)
+	put(st, 1, 1, 1, 2)
+	put(st, 1, 2, 1, 2) -- 개 자리에 둘(업힘)
+	put(st, 2, 1, 1, 5)
+	put(st, 2, 2, 1, 5) -- 남의 둘이 모 자리에
+	st.phase, st.results, st.throws = "move", { 3 }, 0
+	local moves = Yut.moves(st, 1, 1)
+	local found
+	for _, m in moves do
+		if m.from == 2 then
+			found = m
+		end
+	end
+	expect(found ~= nil and #found.ks == 2, "업힌 둘은 한 수로 함께 간다")
+	eq(found.to, 5, "개 자리에서 걸 = 모")
+	eq(#found.catch, 1, "모 자리의 남의 말을 잡는다")
+	local ev = Yut.move(st, 1, 2)
+	expect(ev ~= nil and ev.again, "잡으면 한 번 더")
+	eq(ev.catch[1].n, 2, "업힌 남의 말 둘이 함께 잡혔다")
+	eq(st.pieces[2][1].at, "home", "잡힌 말은 처음으로")
+	eq(st.pieces[2][2].at, "home", "업혀 있던 말도 처음으로")
+	eq(st.phase, "throw", "한 번 더 던진다")
+	eq(Yut.current(st), 1, "차례는 그대로")
+	eq(spotOf(st, 1, 1), 5, "잡은 말은 모에")
+	eq(st.pieces[1][1].route, 2, "모에 섰으니 안길")
+	-- 제 말 위에 서면 업는다
+	local st2 = game(2)
+	put(st2, 1, 1, 1, 4)
+	st2.phase, st2.results, st2.throws = "move", { 4 }, 0
+	local ev2 = Yut.move(st2, 1, "new")
+	expect(ev2 ~= nil, "새 말을 윷으로 낸다")
+	eq(spotOf(st2, 1, 2), 4, "새 말 = 윷 자리")
+	local st3 = st2
+	eq(#Yut.stacks(st3, 1)[4], 2, "윷 자리에 제 말 둘 = 업혔다")
+	-- 나기: 업힌 둘이 함께 난다
+	local st4 = game(2)
+	put(st4, 1, 1, 1, 18)
+	put(st4, 1, 2, 1, 18)
+	st4.phase, st4.results, st4.throws = "move", { 2 }, 0
+	local ev4 = Yut.move(st4, 1, 18)
+	eq(ev4.out, 2, "업힌 둘이 함께 난다")
+	eq(Yut.doneCount(st4, 1), 2, "난 말 둘")
+end
+
+-- ⑤ 차례
+do
+	local st = game(2)
+	local ev = Yut.throw(st, { true, true, true, true }, 4)
+	expect(ev.again and st.phase == "throw" and st.throws == 1, "윷 = 한 번 더 던진다")
+	Yut.throw(st, { false, false, false, false }, 5)
+	expect(st.phase == "throw" and st.throws == 1, "모 = 또 한 번 더")
+	Yut.throw(st, { false, true, false, false }, 1)
+	eq(st.phase, "move", "도에서 던지기가 끝나 옮긴다")
+	eq(#st.results, 3, "나온 윷 셋(윷 · 모 · 도)을 모아 둔다")
+	-- 아무 차례로: 도부터 쓴다
+	local e1 = Yut.move(st, 3, "new")
+	expect(e1 ~= nil and e1.result == 1, "모아 둔 윷 가운데 도를 먼저 쓴다")
+	eq(spotOf(st, 1, 1), 1, "도 = 도 자리")
+	Yut.move(st, 2, 1) -- 모(5): 도 자리 → 모도? 1 + 5 = 6(뒷도) — 모를 지나쳤다
+	eq(spotOf(st, 1, 1), 6, "도 자리에서 모 = 뒷도(모를 지나쳤다)")
+	Yut.move(st, 1, 6) -- 윷: 뒷도 → 뒷모(10)
+	eq(spotOf(st, 1, 1), 10, "뒷도에서 윷 = 뒷모")
+	eq(Yut.current(st), 2, "다 쓰면 다음 사람")
+	eq(st.phase, "throw", "다음 사람이 던진다")
+	-- 판에 말이 없을 때의 빽도 = 버리고 다음 차례
+	local ev2 = Yut.throw(st, { true, false, false, false }, Yut.BACKDO)
+	expect(ev2.passed and #ev2.lost == 1, "판에 말이 없어 빽도를 버린다")
+	eq(Yut.current(st), 1, "차례가 넘어간다")
+	-- [모, 빽도]: 모로 낸 말을 빽도로 옮길 수 있다(버리지 않는다)
+	local st3 = game(2)
+	Yut.throw(st3, { false, false, false, false }, 5)
+	Yut.throw(st3, { true, false, false, false }, Yut.BACKDO)
+	eq(st3.phase, "move", "[모, 빽도] = 옮긴다")
+	eq(#st3.results, 2, "빽도를 버리지 않았다")
+	eq(#Yut.moves(st3, 1, 2), 0, "빽도는 아직 둘 곳이 없다")
+	Yut.move(st3, 1, "new")
+	eq(st3.phase, "move", "모로 낸 뒤 빽도가 남았다")
+	Yut.move(st3, 1, 5)
+	eq(spotOf(st3, 1, 1), 4, "모 자리에서 빽도 = 윷 자리")
+	eq(Yut.current(st3), 2, "다 썼다 = 다음 사람")
+	-- 판에 제 말이 있으면 빽도는 남는다 · 마지막 빽도를 쓸 곳이 없으면 버린다
+	local st4 = game(2)
+	st4.pieces[1][1].at = "done"
+	Yut.throw(st4, { true, false, false, false }, Yut.BACKDO)
+	eq(Yut.current(st4), 2, "판에 말이 없으면(난 말뿐) 빽도를 버린다")
+	-- 엉뚱한 수는 받지 않는다
+	local st5 = game(2)
+	expect(Yut.move(st5, 1, "new") == nil, "던지기 전에는 옮기지 못한다")
+	Yut.throw(st5, { false, true, false, false }, 1)
+	expect(Yut.move(st5, 1, 7) == nil, "없는 말은 옮기지 못한다")
+	expect(Yut.throw(st5, { false, false, false, false }, 5) == nil, "옮길 차례에 던지지 못한다")
+end
+
+-- ⑥ 이기기 · 등수
+do
+	local st = game(3)
+	for k = 1, 3 do
+		st.pieces[2][k].at = "done"
+	end
+	put(st, 2, 4, 1, 19)
+	st.pieces[1][1].at = "done"
+	put(st, 1, 2, 1, 10)
+	st.turn = 2
+	st.phase, st.results, st.throws = "move", { 1 }, 0
+	local ev = Yut.move(st, 1, 19)
+	expect(ev.win, "네 말이 다 나면 이긴다")
+	eq(st.winner, 2, "이긴 자리")
+	eq(st.phase, "end", "판이 끝난다")
+	eq(st.ranks[1], 2, "1등 = 이긴 사람")
+	eq(st.ranks[2], 1, "2등 = 난 말이 많은 사람")
+	eq(st.ranks[3], 3, "3등")
+end
+
+-- ⑦ 컴퓨터
+do
+	local st = game(2)
+	put(st, 1, 1, 1, 3)
+	put(st, 2, 1, 1, 6)
+	put(st, 1, 2, 1, 12)
+	st.phase, st.results, st.throws = "move", { 2, 3 }, 0
+	local ri, from = Yut.bot(st)
+	eq(st.results[ri], 3, "잡을 수 있는 걸을 고른다")
+	eq(from, 3, "걸 자리의 말로 뒷도의 남의 말을 잡는다")
+	-- 컴퓨터끼리 1,000판
+	local rng = Random.new(11)
+	local function rnd()
+		return rng:NextNumber()
+	end
+	local ended, turns, maxTurns = 0, 0, 0
+	for g = 1, 1000 do
+		local n = 2 + g % 3
+		local seats = {}
+		for i = 1, n do
+			seats[i] = { id = 0, name = "컴퓨터" .. i, bot = true }
+		end
+		local s = Yut.new(seats, rnd)
+		local guard = 0
+		while s.phase ~= "end" and guard < 20000 do
+			guard += 1
+			if s.phase == "throw" then
+				local sticks, res = Yut.roll(rnd)
+				Yut.throw(s, sticks, res)
+			else
+				local a, b = Yut.bot(s)
+				local e = Yut.move(s, a :: number, b)
+				if not e then
+					error("컴퓨터가 둔 수를 받지 않았다")
+				end
+			end
+		end
+		if s.phase == "end" then
+			ended += 1
+			turns += s.turns
+			maxTurns = math.max(maxTurns, s.turns)
+		end
+	end
+	eq(ended, 1000, "컴퓨터끼리 1,000판이 모두 끝난다")
+	print(("[YUT] 컴퓨터끼리 1,000판(2 ~ 4명) — 한 판 평균 %.1f차례 · 가장 긴 판 %d차례"):format(turns / 1000, maxTurns))
+end
+
+-- ⑧ 화면에 보낼 판
+do
+	local st = game(2)
+	put(st, 1, 1, 2, 6)
+	local v = Yut.view(st)
+	eq(v.pieces[1][1].spot, 20, "판의 말 = 밭 번호로 보낸다")
+	eq(v.pieces[1][2].at, "home", "집의 말")
+	eq(v.phase, "throw", "단계")
+end
+
+end)
+runTest('248_lune_yut_table', function()
+-- 「달의 계승자」 — 윷놀이의 판(server/lune/modules/yutGame.luau)과 창(client/lune/ui/yutWindow.luau)(2026-12-07 S670 사용자 "윷놀이 룰로").
+--  ① 판 만들기 · 앉기 · 자리(꽉 참 · 이미 앉음 · 판의 수) · 방장이 일어나면 다음 사람 · 모두 일어나면 판이 없어진다
+--  ② 방장(컴퓨터 넣기 · 빼기 · 시작 — 두 자리부터)
+--  ③ 차례(남의 차례에는 못 둔다 · 없는 말 · 엉뚱한 요청 · 시간이 넘으면 컴퓨터가 대신)
+--  ④ 끝까지(사람 둘 = 센다 · 이긴 판 · 칭호 · 결과를 보여 준 뒤 닫는다)
+--  ⑤ 판 도중에 나감(컴퓨터가 이어서 · 그 사람은 세지 않는다 · 사람이 다 나가면 판을 닫는다)
+--  ⑥ 혼자 + 컴퓨터 = 세지 않는다
+--  ⑦ 창 — 가짜 부품은 진짜(ui.luau)와 같은 모양(없는 칸을 읽거나 Frame에 없는 칸에 쓰면 오류 · 메모리 ui-window-build-test):
+--     목록 → 앉기 → 끝까지 두기(내 차례에 「윷 던지기」 · 갈 곳 누르기) → 등수 · 이긴 판 → 닫힘 → 목록. 한국어 · 영문 · 스페인어 · 태국어 · 일본어에서 글이 칸에 든다.
+--     「갈 곳」 네모가 말들 위(잡을 말 · 업을 말이 선 밭에서도 그 네모가 눌린다) · 두는 동안 새 틀을 짓지 않는다 · 창이 닫혀 있을 때 내 판이 시작되면 창이 열린다
+local Yut = req("ReplicatedStorage/shared/lune/sim/yut")
+local D = Yut.D
+local W = D.words
+local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
+local Lang = req("ReplicatedStorage/shared/lune/lang")
+local Format = req("ReplicatedStorage/shared/lune/ui/format")
+local YG = req("ServerScriptService/server/lune/modules/yutGame")
+
+local now = 0
+local seed = 7
+local function rnd()
+	seed = (seed * 48271) % 2147483647
+	return seed / 2147483647
+end
+local fired, titled, saved, sess = {}, {}, {}, {}
+local toClient = nil -- (⑦ 창: 1번 사람에게 보낸 판을 창의 OnClient로)
+local function person(uid, name)
+	local s = { player = { UserId = uid, Name = "user" .. uid }, name = name, hero = { class = "riven" }, acct = { yut = { w = 0, p = 0 } } }
+	sess[uid] = s
+	return s
+end
+local deps = {
+	session = function(uid) return sess[uid] end,
+	fire = function(name, player, v)
+		table.insert(fired, { name = name, uid = player.UserId, v = v })
+		if toClient and name == "YutState" and player.UserId == 1 then
+			toClient(v)
+		end
+	end,
+	saveSoon = function(s) saved[s.player.UserId] = (saved[s.player.UserId] or 0) + 1 end,
+	title = function(s, id) table.insert(titled, { uid = s.player.UserId, id = id }) end,
+	clock = function() return now end,
+	rng = rnd,
+}
+local function reset()
+	table.clear(YG.tables)
+	table.clear(YG.at)
+	table.clear(fired)
+	table.clear(titled)
+	table.clear(saved)
+end
+local function on(s, action, a, b)
+	return YG.on(s, action, a, b, deps)
+end
+local function lastTo(uid)
+	for i = #fired, 1, -1 do
+		if fired[i].uid == uid then
+			return fired[i].v
+		end
+	end
+	return nil
+end
+local function seatOf(t, uid)
+	for i, s in t.seats do
+		if s.uid == uid and not s.bot then
+			return i
+		end
+	end
+	return nil
+end
+-- 판이 끝날 때까지 시간을 흘린다(사람의 차례도 시간이 넘으면 컴퓨터가 둔다)
+local function runOut(t)
+	for _ = 1, 40000 do
+		if YG.tables[t.id] == nil or t.phase ~= "play" then
+			return
+		end
+		now += 0.5
+		YG.step(deps)
+	end
+end
+-- 지금 차례의 사람이 둘 수 있는 첫 수(나온 윷의 몇째 · 어느 말)
+local function firstMove(st, seat)
+	for ri = 1, #st.results do
+		local ms = Yut.moves(st, seat, ri)
+		if #ms > 0 then
+			return ri, ms[1].from
+		end
+	end
+	return nil, nil
+end
+
+-- ---- ① 판 · 자리 ----
+do
+	reset()
+	local A, B, C, E, F = person(1, "Garam"), person(2, "Narae"), person(3, "Daon"), person(4, "Raon"), person(5, "Maru")
+	local r = on(A, "make")
+	expect(r.ok and r.view and r.view.phase == "wait", "판을 만든다")
+	eq(#r.list, 1, "목록에 판 하나")
+	eq(r.list[1].host, "Garam", "목록 = 방장의 이름")
+	eq(YG.at[1], r.view.id, "만든 사람이 그 판에 앉는다")
+	expect(lastTo(1) and lastTo(1).phase == "wait", "앉은 사람에게 판을 보낸다(YutState)")
+	r = on(A, "make")
+	expect(not r.ok and r.msg == W.busy, "이미 앉았으면 또 만들지 못한다")
+	local id = YG.at[1]
+	r = on(B, "join", id)
+	expect(r.ok and #r.view.seats == 2, "둘째가 앉는다")
+	expect(lastTo(1) and #lastTo(1).seats == 2, "먼저 앉은 사람에게도 바뀐 판을 보낸다")
+	r = on(B, "join", id)
+	eq(r.msg, W.busy, "같은 사람이 또 앉지 못한다")
+	on(C, "join", id)
+	on(E, "join", id)
+	r = on(F, "join", id)
+	eq(r.msg, W.full, "네 자리가 차면 앉지 못한다")
+	r = on(F, "join", 9999)
+	eq(r.msg, W.gone, "없는 판")
+	r = on(B, "start")
+	expect(not r.ok and r.view.phase == "wait", "방장이 아니면 시작하지 못한다")
+	r = on(B, "bot")
+	expect(not r.ok and #r.view.seats == 4, "방장이 아니면 컴퓨터를 넣지 못한다")
+	on(A, "leave")
+	eq(YG.at[1], nil, "일어나면 자리가 빈다")
+	eq(YG.tables[id].host, 2, "방장이 일어나면 다음 사람이 방장")
+	eq(#YG.tables[id].seats, 3, "자리 셋")
+	on(B, "leave")
+	on(C, "leave")
+	YG.left(E, deps)
+	eq(YG.tables[id], nil, "기다리는 판에서 모두 일어나면 판이 없어진다(게임을 나간 사람 = YG.left)")
+	reset()
+	for k = 1, D.maxTables do
+		expect(on(person(100 + k, "T" .. k), "make").ok, "판 " .. k)
+	end
+	r = on(person(200, "Tenth"), "make")
+	eq(r.msg, W.tooMany, ("판이 %d개면 더 만들지 못한다"):format(D.maxTables))
+end
+
+-- ---- ② 방장: 컴퓨터 · 시작 ----
+do
+	reset()
+	local A = person(1, "Garam")
+	on(A, "make")
+	local r = on(A, "start")
+	expect(not r.ok and r.msg == W.needMore, "혼자서는 시작하지 못한다(두 자리부터)")
+	r = on(A, "bot")
+	expect(r.ok and #r.view.seats == 2 and r.view.seats[2].bot, "컴퓨터를 넣는다")
+	on(A, "bot")
+	on(A, "bot")
+	r = on(A, "bot")
+	eq(r.msg, W.full, "네 자리가 차면 컴퓨터도 넣지 못한다")
+	r = on(A, "botOut")
+	eq(#r.view.seats, 3, "컴퓨터를 뺀다")
+	on(A, "botOut")
+	on(A, "botOut")
+	r = on(A, "botOut")
+	eq(#r.view.seats, 1, "컴퓨터가 없으면 뺄 것이 없다")
+end
+
+-- ---- ③ 차례 · ④ 끝까지(사람 둘) ----
+do
+	reset()
+	now = 0
+	local A, B = person(1, "Garam"), person(2, "Narae")
+	A.acct.yut.w, B.acct.yut.w = 9, 9 -- (한 판을 더 이기면 열 판 = 칭호)
+	on(A, "make")
+	local id = YG.at[1]
+	on(B, "join", id)
+	local r = on(A, "start")
+	local t = YG.tables[id]
+	expect(r.ok and t.phase == "play" and t.st ~= nil, "시작")
+	eq(t.humans, 2, "사람 둘로 시작")
+	eq(r.view.ev.kind, "start", "첫 일 = start")
+	expect(lastTo(2) and lastTo(2).ev and lastTo(2).ev.kind == "start", "다른 사람에게도 「시작」을 보낸다(창이 저절로 열린다)")
+	expect(typeof(r.view.left) == "number" and math.abs(r.view.left - D.throwSec) < 0.01, "남은 초 = 던지기 시간 " .. tostring(r.view.left))
+	-- 남의 차례에는 못 던진다
+	local cur = Yut.current(t.st)
+	local mine, other = sess[t.seats[cur].uid], sess[t.seats[3 - cur].uid]
+	local seq0 = t.seq
+	r = on(other, "throw")
+	expect(not r.ok and t.seq == seq0 and t.st.phase == "throw", "남의 차례에는 던지지 못한다")
+	-- 옮길 차례가 될 때까지 지금 차례의 사람이 던진다
+	local moved = false
+	for _ = 1, 60 do
+		local seat = Yut.current(t.st)
+		local who = sess[t.seats[seat].uid]
+		if t.st.phase == "throw" then
+			r = on(who, "throw")
+			expect(r.ok and t.ev.kind == "throw", "내 차례에 던진다")
+		else
+			local notMe = sess[t.seats[3 - seat].uid]
+			local before = #t.st.results
+			r = on(notMe, "move", 1, "new")
+			expect(not r.ok and #t.st.results == before, "남의 차례에는 옮기지 못한다")
+			r = on(who, "move", 1, 13)
+			expect(not r.ok and #t.st.results == before, "말이 없는 밭은 옮기지 못한다")
+			r = on(who, "move", "x", {})
+			expect(not r.ok and #t.st.results == before, "엉뚱한 값은 받지 않는다")
+			r = on(who, "move", 99, "new")
+			expect(not r.ok and #t.st.results == before, "없는 윷")
+			r = on(who, "throw")
+			expect(not r.ok, "옮길 차례에는 던지지 못한다")
+			r = on(who, 123)
+			expect(not r.ok, "없는 일")
+			local ri, from = firstMove(t.st, seat)
+			local n0 = t.ev.n
+			r = on(who, "move", ri, from)
+			expect(r.ok and t.ev.kind == "move" and t.ev.n == n0 + 1, "갈 수 있는 수를 둔다")
+			expect(lastTo(notMe.player.UserId).ev.kind == "move", "옮긴 것을 다른 사람도 받는다")
+			moved = true
+			break
+		end
+	end
+	expect(moved, "옮길 차례가 온다")
+	-- 시간이 넘으면 컴퓨터가 대신 둔다
+	expect(t.due ~= nil, "사람의 차례에는 끝나는 때가 있다")
+	local n1 = t.ev.n
+	now = t.due - 0.1
+	YG.step(deps)
+	eq(t.ev.n, n1, "시간 안에는 기다린다")
+	now = t.due + 0.01
+	YG.step(deps)
+	eq(t.ev.n, n1 + 1, "시간이 넘으면 컴퓨터가 그 사람 대신 한 수")
+	-- 끝까지
+	runOut(t)
+	eq(t.phase, "end", "판이 끝난다")
+	local win = t.st.winner
+	local winUid = t.seats[win].uid
+	local loseUid = t.seats[3 - win].uid
+	eq(sess[winUid].acct.yut.w, 10, "이긴 사람의 이긴 판 +1")
+	eq(sess[loseUid].acct.yut.w, 9, "진 사람은 그대로")
+	expect(A.acct.yut.p == 1 and B.acct.yut.p == 1, "둘 다 끝까지 둔 판 +1")
+	expect(#titled == 1 and titled[1].uid == winUid and titled[1].id == D.titles[1].id, "열 판 = 칭호 「" .. D.titles[1].name .. "」")
+	expect((saved[1] or 0) >= 1 and (saved[2] or 0) >= 1, "둘 다 저장")
+	local v = lastTo(1)
+	expect(v.phase == "end" and v.counted == true, "끝난 판 = 센 판")
+	expect(typeof(v.wins) == "table" and v.wins[win] == 10 and v.wins[3 - win] == 9, "창에 보낼 이긴 판 수(자리마다)")
+	for i = 1, #t.seats do
+		expect(v.wins[i] ~= nil, "이긴 판 수는 빈칸 없는 배열 " .. i)
+	end
+	expect(typeof(v.close) == "number" and v.close <= D.endStay, "닫히기까지 남은 초")
+	expect(typeof(v.st.ranks) == "table" and v.st.ranks[1] == win, "1등 = 이긴 사람")
+	-- 결과를 보여 준 뒤 닫는다
+	now += D.endStay - 1
+	YG.step(deps)
+	expect(YG.tables[id] ~= nil, "결과를 보여 주는 동안은 그대로")
+	now += 2
+	YG.step(deps)
+	eq(YG.tables[id], nil, "endStay초 뒤에 판이 닫힌다")
+	expect(lastTo(1).phase == "closed" and lastTo(2).phase == "closed", "앉은 사람들에게 「닫힘」")
+	expect(YG.at[1] == nil and YG.at[2] == nil, "자리 표도 지운다")
+end
+
+-- ---- ⑤ 판 도중에 나감 ----
+do
+	reset()
+	now = 0
+	local A, B, C = person(1, "Garam"), person(2, "Narae"), person(3, "Daon")
+	on(A, "make")
+	local id = YG.at[1]
+	on(B, "join", id)
+	on(C, "join", id)
+	on(A, "start")
+	local t = YG.tables[id]
+	local sa = seatOf(t, 1)
+	on(A, "leave")
+	expect(t.st.seats[sa].bot and t.st.seats[sa].gone, "판 도중에 일어난 자리 = 컴퓨터가 이어서 둔다")
+	eq(t.ev.kind, "leave", "남은 사람에게 「나갔다」")
+	eq(lastTo(2).ev.name, "Garam", "나간 사람의 이름")
+	expect(lastTo(2).seats[sa].gone == true, "창에 그 자리가 흐리게(gone)")
+	expect(on(A, "make").ok, "일어난 사람은 다른 판을 만들 수 있다")
+	runOut(t)
+	eq(t.phase, "end", "끝까지 간다")
+	eq(A.acct.yut.p, 0, "나간 사람은 세지 않는다")
+	expect(B.acct.yut.p == 1 and C.acct.yut.p == 1, "남은 사람은 센다")
+	reset()
+	on(A, "make")
+	id = YG.at[1]
+	on(B, "join", id)
+	on(A, "start")
+	YG.left(A, deps)
+	expect(YG.tables[id] ~= nil, "한 사람이 남으면 판은 이어진다")
+	YG.left(B, deps)
+	eq(YG.tables[id], nil, "두는 판에서 사람이 모두 나가면 판이 없어진다")
+end
+
+-- ---- ⑥ 혼자 + 컴퓨터 ----
+do
+	reset()
+	now = 0
+	local A = person(1, "Garam")
+	on(A, "make")
+	on(A, "bot")
+	on(A, "start")
+	local t = YG.tables[YG.at[1]]
+	eq(t.humans, 1, "사람 하나 + 컴퓨터")
+	runOut(t)
+	eq(t.phase, "end", "혼자 + 컴퓨터 판도 끝난다")
+	expect(not t.counted and A.acct.yut.p == 0 and A.acct.yut.w == 0 and #titled == 0, "사람 하나인 판은 세지 않는다(칭호도 없다)")
+	expect(lastTo(1).counted == false, "창에 「세지 않는다」를 알린다")
+end
+
+-- ---- ⑦ 창 ----
+local pixelText = req("Client/ui/pixelText")
+pixelText.Register("small", KIT.font.small, {})
+pixelText.Register("body", KIT.font.body, {})
+for key, meta in KIT.font.more or {} do
+	pixelText.RegisterMore(key, meta, "rbxassetid://1")
+end
+pixelText.SetMarks(KIT.font.thai)
+
+local INFO = setmetatable({}, { __mode = "k" }) -- [틀] = { parent, kind, press }
+local frames, texts, buttons = {}, {}, {}
+local FRAME_PROPS = { Name = true, Visible = true, Position = true, Size = true, BackgroundColor3 = true, BackgroundTransparency = true, ZIndex = true, Parent = true }
+local function strict(t, what)
+	return setmetatable(t, { __index = function(_, k)
+		error(("%s에 없는 칸 「%s」을 읽었다"):format(what, tostring(k)), 2)
+	end })
+end
+-- 진짜 Frame처럼: 있는 칸만 쓰고 읽는다
+local function frame(name, parent, x, y, w, h, kind)
+	local props = { Name = name, Visible = true, ZIndex = 1, Position = UDim2.fromOffset(x or 0, y or 0), Size = UDim2.fromOffset(w or 0, h or 0), BackgroundTransparency = 0, Parent = parent }
+	local f = setmetatable({}, {
+		__index = function(_, k)
+			if k == "Destroy" then
+				return function() INFO[_].gone = true end
+			end
+			if FRAME_PROPS[k] then
+				return props[k]
+			end
+			error(("Frame에 없는 칸 「%s」을 읽었다"):format(tostring(k)), 2)
+		end,
+		__newindex = function(_, k, v)
+			if not FRAME_PROPS[k] then
+				error(("Frame에 없는 칸 「%s」에 썼다"):format(tostring(k)), 2)
+			end
+			props[k] = v
+		end,
+	})
+	INFO[f] = { parent = parent, kind = kind or "frame", w = w or 0, h = h or 0 }
+	table.insert(frames, f)
+	return f
+end
+local function shown(f)
+	while f do
+		if f.Visible == false or INFO[f].gone then
+			return false
+		end
+		f = INFO[f].parent
+	end
+	return true
+end
+local function absXY(f)
+	local x, y = 0, 0
+	while f and INFO[f] do
+		x += f.Position.X.Offset
+		y += f.Position.Y.Offset
+		f = INFO[f].parent
+	end
+	return x, y
+end
+local TEXT_OPTS = { font = true, outline = true, color = true, lines = true, line = true, z = true, raw = true, align = true }
+local COLOR = {}
+for name, c in KIT.ui.colors do
+	COLOR[name] = Color3.fromRGB(c[1], c[2], c[3])
+end
+strict(COLOR, "Ui.COLOR")
+local function isColor(c)
+	return typeofMock(c) == "Color3" -- (mock.luau의 typeof — 가짜 Color3를 알아본다)
+end
+MOCK("Client/lune/ui/ui", strict({
+	COLOR = COLOR,
+	group = function(parent, x, y, w, h, name)
+		return frame(name or "Group", parent, x, y, w, h, "group")
+	end,
+	box = function(parent, x, y, w, h, color, alpha, ...)
+		assert(select("#", ...) == 0, "Ui.box는 색 · 비침까지만 받는다")
+		assert(color == nil or isColor(color), "Ui.box의 색은 Color3")
+		assert(alpha == nil or type(alpha) == "number", "Ui.box의 비침은 수")
+		return frame("Box", parent, x, y, w, h, "box")
+	end,
+	text = function(parent, value, x, y, width, opts)
+		opts = opts or {}
+		for k in opts do
+			assert(TEXT_OPTS[k], "Ui.text에 없는 opts." .. tostring(k))
+		end
+		assert(opts.font == nil or opts.font == "small" or opts.font == "body", "글씨 이름")
+		assert(opts.color == nil or isColor(opts.color), "Ui.text의 색은 Color3")
+		assert(opts.align == nil or opts.align == "left" or opts.align == "center" or opts.align == "right", "align")
+		local label = { Frame = frame("Text", parent, x, y, width, 12, "text"), Width = 40, Height = 12 }
+		local it = { label = label }
+		local rec = { value = value, parent = parent, width = width, font = opts.font or "small", lines = opts.lines or 1, frame = label.Frame }
+		function it.set(_, v)
+			assert(type(v) == "string", "글 칸에는 글(string)만 " .. typeof(v))
+			rec.value = v
+		end
+		function it.color(_, c)
+			assert(isColor(c), "글 칸의 색은 Color3")
+		end
+		function it.move() end
+		function it.show(_, on)
+			label.Frame.Visible = on
+		end
+		function it.size() return 40, 12 end
+		function it.destroy() end
+		table.insert(texts, rec)
+		return strict(it, "글 칸(Ui.text)")
+	end,
+	hit = function(parent)
+		local h = frame("Hit", parent, 0, 0, INFO[parent].w, INFO[parent].h, "hit")
+		local sig = { Connect = function(_, fn) INFO[parent].press = fn end }
+		INFO[h].sig = sig
+		-- (진짜 TextButton: Activated · MouseEnter …) — 창은 Activated만 쓴다
+		return setmetatable({}, { __index = function(_, k)
+			if k == "Activated" then
+				return sig
+			end
+			error("Ui.hit에 없는 칸 「" .. tostring(k) .. "」", 2)
+		end, __newindex = function(_, k, v) h[k] = v end })
+	end,
+	button = function(parent, text, x, y, w, onClick, opts)
+		opts = opts or {}
+		for k in opts do
+			assert(k == "main" or k == "h" or k == "font" or k == "pad", "Ui.button에 없는 opts." .. tostring(k))
+		end
+		local h = opts.h or 26
+		local b = { frame = frame("Button", parent, x, y, w, h, "button"), enabled = true }
+		local rec = { value = text, parent = parent, width = w - 6, font = opts.font or (if h >= 26 then "body" else "small"), lines = 1, frame = b.frame, button = b, click = onClick }
+		function b.setEnabled(_, on)
+			assert(type(on) == "boolean", "setEnabled에는 참 · 거짓 " .. typeof(on))
+			b.enabled = on
+		end
+		function b.setText(_, v)
+			assert(type(v) == "string", "단추 글은 string")
+			rec.value = v
+		end
+		function b.setMain(_, on)
+			assert(type(on) == "boolean", "setMain에는 참 · 거짓 " .. typeof(on))
+		end
+		table.insert(texts, rec)
+		table.insert(buttons, rec)
+		return strict(b, "단추(Ui.button)")
+	end,
+}, "Ui"))
+local bound = {}
+SERVICE("RunService", { BindToRenderStep = function(_, name, _p, fn) bound[name] = fn end, UnbindFromRenderStep = function(_, name) bound[name] = nil end })
+SERVICE("Players", { LocalPlayer = { UserId = 1 } })
+local onClient = {}
+local wDeps = table.clone(deps)
+wDeps.clock = function() return clock.now end
+MOCK("ReplicatedStorage/shared/lune/net/net", {
+	Invoke = function(name, action, a, b)
+		assert(name == "Yut", "창이 부르는 것은 Yut")
+		return YG.on(sess[1], action, a, b, wDeps)
+	end,
+	OnClient = function(name, fn) onClient[name] = fn end,
+})
+local YW = req("Client/lune/ui/yutWindow")
+local opened = {}
+YW.init(req("ReplicatedStorage/shared/lune/net/net"), { open = function(id) table.insert(opened, id) end })
+expect(onClient.YutState ~= nil, "창이 YutState를 듣는다(boot가 init을 부른다)")
+toClient = function(v) onClient.YutState(v) end
+
+local function tick(dt)
+	clock.now += dt
+	YG.step(wDeps)
+	for _, fn in bound do
+		fn(dt)
+	end
+end
+local function byName(name)
+	for _, f in frames do
+		if f.Name == name and not INFO[f].gone then
+			return f
+		end
+	end
+	return nil
+end
+local function btn(name)
+	for _, r in buttons do
+		if r.frame.Name == name and not INFO[r.frame].gone then
+			return r
+		end
+	end
+	return nil
+end
+local function press(r, what)
+	expect(r ~= nil and shown(r.frame) and r.button.enabled, what .. " — 보이고 눌린다")
+	if r and r.button.enabled then
+		r.click()
+	end
+end
+local function hasText(value)
+	for _, r in texts do
+		if r.value == value and shown(r.frame) then
+			return true
+		end
+	end
+	return false
+end
+local function fits(tag)
+	for _, it in texts do
+		if type(it.value) == "string" and it.value ~= "" and shown(it.frame) then
+			local font = it.font
+			if it.lines == 1 then
+				local wd = pixelText.Measure(it.value, font)
+				if wd > it.width and font == "body" and Lang.code ~= "ko" then
+					wd = pixelText.Measure(it.value, "small")
+				end
+				expect(wd <= it.width, ("%s: 글이 칸에 든다 「%s」(%d / %d)"):format(tag, Lang.t(it.value), wd, it.width))
+			else
+				local wrapped = pixelText.Wrap(it.value, it.width, font)
+				local n = select(2, string.gsub(wrapped, "\n", "")) + 1
+				expect(n <= it.lines, ("%s: 글이 %d줄 안에 든다 「%s」(%d줄)"):format(tag, it.lines, Lang.t(it.value), n))
+			end
+			if Lang.code ~= "ko" then
+				expect(not Lang.hasHangul(Lang.t(it.value)), ("%s: 한글이 남지 않는다 「%s」 → 「%s」"):format(tag, it.value, Lang.t(it.value)))
+			end
+		end
+	end
+end
+local function inside(tag, w, h, body)
+	for _, f in frames do
+		local inf = INFO[f]
+		if not inf.gone and shown(f) and inf.kind ~= "hit" and f ~= body then
+			local x, y = absXY(f)
+			expect(x >= -8 and y >= 0 and x + inf.w <= w and y + inf.h <= h, ("%s: 창 안에 「%s」(%d, %d, %d x %d)"):format(tag, f.Name, x, y, inf.w, inf.h))
+		end
+	end
+end
+
+for _, code in { "ko", "en", "es", "th", "ja" } do
+	Lang.set(code)
+	pixelText.SetTranslator(Lang.t)
+	reset()
+	table.clear(frames)
+	table.clear(texts)
+	table.clear(buttons)
+	table.clear(opened)
+	YW.last = nil
+	local A, B = person(1, "Garam"), person(2, "Narae")
+	local w, h = YW.size()
+	expect(w + 36 <= 768 and h + 44 + 20 <= 432, ("%s: 스마트폰의 화면 틀에 들어간다(%d x %d)"):format(code, w, h))
+	local body = frame("Body", nil, 0, 0, w, h, "group")
+	local ok, view = pcall(YW.build, body, {}, w, h)
+	expect(ok, code .. ": 창을 끝까지 짓는다 — " .. tostring(view))
+	if not ok then
+		continue
+	end
+	-- 목록(판이 없다)
+	expect(shown(byName("Lobby")) and not shown(byName("Game")), code .. ": 앉지 않았으면 목록")
+	expect(hasText(W.none), code .. ": 「열린 판이 없습니다」")
+	fits(code .. " 빈 목록")
+	-- 다른 사람이 판을 연다 → 2초 뒤 목록에 보인다
+	on(B, "make")
+	tick(2.1)
+	expect(not hasText(W.none) and hasText("Narae"), code .. ": 2초마다 목록을 다시 묻는다 — 연 사람의 이름")
+	expect(hasText(Format.fill(W.waiting, { n = 1, max = D.seats })), code .. ": 「기다리는 중 1 / 4」")
+	fits(code .. " 목록")
+	inside(code .. " 목록", w, h, body)
+	-- 앉기 → 판
+	press(btn("Do_yutJoin1"), code .. ": 「앉기」")
+	expect(YG.at[1] ~= nil, code .. ": 그 판에 앉았다")
+	expect(shown(byName("Game")) and not shown(byName("Lobby")), code .. ": 앉으면 판")
+	expect(hasText(W.hostWait), code .. ": 방장이 아니면 「방장이 「시작」을 누르면 …」")
+	expect(not shown(btn("Do_yutStart").frame), code .. ": 방장이 아니면 「시작」이 없다")
+	fits(code .. " 기다리는 판")
+	inside(code .. " 기다리는 판", w, h, body)
+	-- 방장이 컴퓨터를 넣고 시작한다(1번 사람의 창은 YutState로 받는다)
+	on(B, "bot")
+	on(B, "start")
+	local t = YG.tables[YG.at[1]]
+	expect(t and t.phase == "play", code .. ": 시작")
+	expect(hasText(W.began), code .. ": 「판이 시작되었습니다」")
+	local nFrames = #frames
+	-- 갈 곳 네모는 말들 위
+	local gz, pz = math.huge, -math.huge
+	for _, f in frames do
+		if string.match(f.Name, "^Ghost%d") then
+			gz = math.min(gz, f.ZIndex)
+		elseif string.match(f.Name, "^Piece%d") then
+			pz = math.max(pz, f.ZIndex)
+		end
+	end
+	expect(gz > pz, ("%s: 「갈 곳」 네모(ZIndex %s)가 말(ZIndex %s) 위"):format(code, tostring(gz), tostring(pz)))
+	-- 끝까지: 내 차례면 누른다 · 아니면 기다린다(B는 시간이 넘어 컴퓨터가 대신 · 컴퓨터는 제 차례에)
+	local myThrows, myMoves, ghostPress, chipPress = 0, 0, 0, 0
+	local sawCatch = false
+	local checks = 0
+	for step = 1, 30000 do
+		if t.phase ~= "play" then
+			break
+		end
+		tick(0.25)
+		if t.phase ~= "play" then
+			break
+		end
+		local seat = Yut.current(t.st)
+		if t.seats[seat].uid == 1 and not t.st.seats[seat].bot then
+			local thr = btn("Do_yutThrow")
+			if t.st.phase == "throw" and thr.button.enabled then
+				press(thr, code .. ": 「윷 던지기」")
+				myThrows += 1
+			elseif t.st.phase == "move" then
+				-- 보이는 갈 곳을 누른다(없으면 다른 나온 윷을 고른다)
+				local g = nil
+				for i = 1, 6 do
+					local f = byName("Ghost" .. i)
+					if f and shown(f) then
+						g = f
+						break
 					end
 				end
-				return nil
-			end
-			for _, a in m.surfaces do
-				local b = nextUp(a)
-				if b and a.x1 - a.x0 >= 4 * T then
-					-- 언덕의 꼭대기까지(붙은 계단을 따라)
-					local chain, s = { a }, b
-					while s and #chain < 12 do
-						table.insert(chain, s)
-						s = nextUp(s)
+				if g then
+					local n0 = t.ev.n
+					INFO[g].press()
+					if t.ev.n == n0 + 1 and t.ev.kind == "move" then
+						myMoves += 1
+						ghostPress += 1
+						if t.ev.catch and #t.ev.catch > 0 then
+							sawCatch = true
+						end
 					end
-					local top = chain[#chain]
-					local tx = if right then top.x1 - 8 else top.x0 + 8
-					hills += 1
-					for ci = 1, #chain - 1 do
-						local c = chain[ci]
-						local x, xb = if right then c.x0 + HALF else c.x1 - HALF, if right then c.x1 - HALF else c.x0 + HALF
-						while (right and x <= xb) or (not right and x >= xb) do
-							seen += 1
-							if arrowAt(key, x, c.y, tx, top.y) == "up" then
-								ups += 1
-							end
-							x += if right then 2 else -2
+				else
+					-- (고른 윷으로는 갈 곳이 없다 — 다음 나온 윷을 고른다: 차례로 하나씩)
+					local nChips = math.min(#t.st.results, D.look.chip.max)
+					if nChips > 0 then
+						chipPress += 1
+						local c = btn("Do_yutChip" .. ((chipPress - 1) % nChips + 1))
+						if c and shown(c.frame) and c.button.enabled then
+							c.click()
 						end
 					end
 				end
 			end
 		end
+		if step % 60 == 0 and checks < 12 then
+			checks += 1
+			fits(("%s 두는 중 %d"):format(code, checks))
+			inside(("%s 두는 중 %d"):format(code, checks), w, h, body)
+		end
 	end
-	expect(hills >= 10, "얕은 계단 · 언덕을 잰 곳 " .. hills)
-	eq(ups, 0, ("얕은 언덕을 오르는 동안 「위」 화살표가 없다(잰 자리 %d)"):format(seen))
-	print(("[MESH] 얕은 언덕 %d곳 · 잰 자리 %d · 위 %d"):format(hills, seen, ups))
+	eq(t.phase, "end", code .. ": 판이 끝난다")
+	expect(myThrows > 0 and myMoves > 0, ("%s: 창의 단추로 던지고(%d) 옮겼다(%d)"):format(code, myThrows, myMoves))
+	eq(#frames, nFrames, code .. ": 두는 동안 새 틀을 짓지 않는다(누른 것이 사라지지 않게)")
+	tick(0.25)
+	-- 끝난 판: 등수 · 이긴 판
+	expect(hasText(Format.fill(W.rank, { n = 1 })) and hasText(Format.fill(W.rank, { n = 3 })), code .. ": 자리마다 등수")
+	local mySeat = seatOf(t, 1)
+	expect(hasText(Format.fill(W.countWin, { n = A.acct.yut.w })), ("%s: 「이긴 판 %d」"):format(code, A.acct.yut.w))
+	expect(t.wins[mySeat] == A.acct.yut.w, code .. ": 이긴 판 수 = 계정의 수")
+	fits(code .. " 끝난 판")
+	inside(code .. " 끝난 판", w, h, body)
+	-- 「· 」로 이은 맨 위 줄은 앞뒤가 그대로 번역된다(그려 보니 영문이 「Table closes in Narae wins! · 13s」였다 — {sec}가 글 자리라 앞 글까지 잡았다 → lang NUMSLOT에 sec)
+	if code ~= "ko" then
+		for _, pair in { { Format.fill(W.winner, { name = "Narae" }), Format.fill(W.closeIn, { sec = 13 }) }, { Format.fill(W.turnOf, { name = "Narae" }), Format.fill(W.left, { sec = 9 }) }, { W.turnMe, Format.fill(W.left, { sec = 12 }) } } do
+			eq(Lang.t(pair[1] .. " · " .. pair[2]), Lang.t(pair[1]) .. " · " .. Lang.t(pair[2]), code .. ": 이은 줄의 번역 「" .. pair[1] .. " · " .. pair[2] .. "」")
+		end
+	end
+	-- 닫힘 → 목록
+	tick(D.endStay + 0.5)
+	expect(YG.at[1] == nil, code .. ": 판이 닫혔다")
+	expect(shown(byName("Lobby")) and not shown(byName("Game")), code .. ": 닫히면 다시 목록")
+	-- 「판 만들기」 → 방장의 단추 → 혼자서는 「시작」이 꺼져 있다 → 컴퓨터 넣기 → 시작 → 「판에서 나가기」
+	press(btn("Do_yutMake"), code .. ": 「판 만들기」")
+	expect(shown(btn("Do_yutStart").frame) and not btn("Do_yutStart").button.enabled, code .. ": 혼자면 「시작」이 꺼져 있다")
+	expect(hasText(W.needMore), code .. ": 「두 자리 이상이면 …」")
+	press(btn("Do_yutBot"), code .. ": 「컴퓨터 넣기」")
+	fits(code .. " 방장")
+	inside(code .. " 방장", w, h, body)
+	press(btn("Do_yutStart"), code .. ": 「시작」")
+	expect(YG.tables[YG.at[1]].phase == "play", code .. ": 컴퓨터와 시작")
+	for _ = 1, 400 do
+		tick(0.25)
+		local t2 = YG.tables[YG.at[1]]
+		if t2.phase == "play" and t2.st.phase == "throw" and t2.seats[Yut.current(t2.st)].uid == 1 then
+			press(btn("Do_yutThrow"), code .. ": 컴퓨터와 — 던지기")
+			break
+		end
+	end
+	press(btn("Do_yutLeave"), code .. ": 「판에서 나가기」")
+	expect(YG.at[1] == nil and shown(byName("Lobby")), code .. ": 나가면 목록")
+	view.destroy()
+	eq(next(bound), nil, code .. ": 창을 닫으면 매 장의 일을 푼다")
+	-- 창이 닫혀 있을 때 내 판이 시작되면 창이 열린다
+	on(A, "make")
+	on(A, "bot")
+	on(A, "start")
+	expect(#opened == 1 and opened[1] == "yut", code .. ": 창이 닫혀 있어도 내 판이 시작되면 창을 연다")
+	expect(YW.last and YW.last.phase == "play", code .. ": 받은 판을 둔다(창을 열면 그것부터)")
 end
+Lang.set("ko")
+pixelText.SetTranslator(nil)
+toClient = nil
 
 end)
 finish()
