@@ -86,6 +86,7 @@ return {
 		{ id = "pet_whalecalf", name = "아기 모래고래", free = "boss", line = "늙은 모래고래의 펫 — 떨어진 것을 대신 줍는다" },
 		{ id = "pet_chick", name = "아기 병아리", free = "chick", line = "병아리 지원 Lv.10의 펫 — 떨어진 것을 대신 줍는다" },
 		{ id = "pet_puppet", name = "꼬마 꼭두각시", free = "boss", line = "발굴단의 모래 거상의 펫 — 떨어진 것을 대신 줍는다" },
+		{ id = "pet_cp_hamster", name = "볼빵빵 햄스터", free = "coupon", line = "쿠폰으로 받은 펫 — 둘레의 떨어진 것을 빨아들인다", vac = true },
 	},
 	mounts = {
 		{

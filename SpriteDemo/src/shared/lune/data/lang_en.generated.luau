@@ -9055,5 +9055,8 @@ return {
 		["빽도(-#)"] = "Back(-#)",
 		["도 # · 개 # · 걸 # · 윷 # · 모 # · 빽도 뒤로 # — 윷 · 모 · 잡기는 한 번 더. 모 · 뒷모 · 방에 서면 지름길."] = "Do # · Gae # · Geol # · Yut # · Mo # · Back-do back # — Yut, Mo and catches throw again. Stop on a corner or the center to take a shortcut.",
 		["같은 서버의 # ~ #명이 한 판에 앉아 윷놀이를 둔다: 열린 판 목록 · 판 만들기 · 앉기 · 빈 자리에 컴퓨터 넣기 · 시작 → 왼쪽 = #밭의 판 · 오른쪽 = 자리 · 윷가락 · 나온 윷 · 「윷 던지기」. 나온 윷을 고르고 말을 누르면 옮긴다(지름길 · 업기 · 잡기 · 빽도). 게임 돈 · 아이템은 걸지 않는다 — 사람과 겨뤄 이긴 판 수로 칭호."] = "# to # players on the same server sit at one table and play Yut Nori on a #-spot board. Open a table, join one, or fill empty seats with the CPU. Pick a throw and tap a piece to move it. No money or items are staked — wins against players earn titles.",
+		["볼빵빵 햄스터"] = "Puffy-Cheek Hamster",
+		["해바라기씨를 꼭 껴안은 볼 빵빵 아기 햄스터"] = "A puffy-cheeked baby hamster hugging a sunflower seed tight",
+		["쿠폰으로 받은 펫 — 둘레의 떨어진 것을 빨아들인다"] = "Pet from a coupon — pulls in drops around it",
 	},
 }

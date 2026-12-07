@@ -350,3 +350,49 @@ do
 	World.removePlayer(pa)
 	World.removePlayer(np)
 end
+
+-- ⑥ 쿠폰 펫 둘째 「볼빵빵 햄스터」(2026-12-07 S672 사용자 "귀여운 펫.디자인 귀엽게뽑아서 붕어빵펫이랑 동일스펙으로 쿠폰펫하나 만들어 동작은 aether 쓰고"):
+--  쿠폰으로만(상점에 없다) · 붕어빵(겨울 펫 상자)과 같은 성능 = 둘레의 떨어진 것을 빨아들인다(vac) · 같은 크기
+do
+	local def = Coupons.find("BOLPPANG")
+	expect(def ~= nil and def.pet == "pet_cp_hamster", "번호 BOLPPANG = 볼빵빵 햄스터")
+	local ham, bung = nil, nil
+	for _, q in RIDE.pets do
+		if q.id == "pet_cp_hamster" then
+			ham = q
+		elseif q.id == "pet_wb_bung" then
+			bung = q
+		end
+	end
+	expect(ham ~= nil and ham.free == "coupon" and ham.vac == true and ham.name == "볼빵빵 햄스터", "펫 표: 쿠폰 펫 · 빨아들인다(vac)")
+	expect(bung ~= nil and bung.free == nil and ham.suck == bung.suck, "빨아들이는 범위 · 빠르기가 붕어빵과 같다(둘 다 펫의 기본 suck)")
+	for _, pr in BM.products do
+		expect(pr.id ~= "pet_cp_hamster", "달빛 상점의 상품이 아니다")
+	end
+	local hc, bc = CHARS.chars.pet_cp_hamster, CHARS.chars.pet_wb_bung
+	expect(hc ~= nil and hc.clips.idle ~= nil and #hc.clips.idle.frames == 8, "그림: 서기 8장")
+	eq(hc.size, bc.size, "그리는 크기가 붕어빵과 같다")
+	expect(Cash.PET.pet_cp_hamster ~= nil, "서버의 펫 표에도(꺼내기 · 넣기)")
+	for _, c in Coupons.LIST do
+		if c.pet then
+			expect(Cash.PET[c.pet] ~= nil and CHARS.chars[c.pet] ~= nil, c.code .. ": 주는 펫이 있다")
+		end
+		if c.mount then
+			expect(Cash.MOUNT[c.mount] ~= nil and CHARS.chars[c.mount] ~= nil, c.code .. ": 주는 탈것이 있다")
+		end
+	end
+	-- 서버: 새 계정이 번호를 적으면(작은 글자 · 줄표) 받고 바로 꺼낸다 · 두 번째는 안 된다
+	local hp = { UserId = 7004, Name = "user7004", DisplayName = "user7004", attrs = {} }
+	hp.SetAttribute = function(self, k, v) self.attrs[k] = v end
+	hp.Kick = function() end
+	handlers.Ready(hp)
+	local mk = handlers.Chars(hp, "create", "햄스터손님", "riven")
+	handlers.Chars(hp, "enter", mk.id)
+	local sh = World.session(hp)
+	local got = handlers.Coupon(hp, "bol-ppang")
+	expect(got and got.ok and got.pet == "pet_cp_hamster", "맞는 번호면 볼빵빵 햄스터를 받는다")
+	expect(sh.acct.bm.pets.pet_cp_hamster and sh.acct.bm.petOut == "pet_cp_hamster", "계정에 들어오고 바로 꺼낸다")
+	local twice = handlers.Coupon(hp, "BOLPPANG")
+	expect(twice and not twice.ok and twice.why == "이미 쓴 쿠폰이다", "두 번째는 안 된다")
+	World.removePlayer(hp)
+end

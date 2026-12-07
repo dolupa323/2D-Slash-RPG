@@ -9,6 +9,9 @@ Coupons.LIST = {
 	{ code = "DONGGEULI", pet = "pet_crow" },
 	-- 쿠폰 탈것 「떠도는 책」(2026-10-21 사용자: "간단한 탈것 하나 만들어볼래? 무료로뿌릴거고 쿠폰용이야" — 걷는 빠르기 그대로). 번호는 제가 정한 것 — 나눠 줄 번호로 바꾸시면 된다
 	{ code = "FLYINGBOOK", mount = "mount_book" },
+	-- 쿠폰 펫 둘째 「볼빵빵 햄스터」(2026-12-07 S672 사용자 "귀여운 펫.디자인 귀엽게뽑아서 붕어빵펫이랑 동일스펙으로 쿠폰펫하나 만들어 동작은 aether 쓰고" —
+	--  붕어빵처럼 둘레의 떨어진 것을 빨아들인다: design/ride.js vac). 번호는 제가 정한 것 — 나눠 줄 번호로 바꾸시면 된다
+	{ code = "BOLPPANG", pet = "pet_cp_hamster" },
 }
 
 local BY = {}
