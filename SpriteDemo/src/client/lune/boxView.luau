@@ -73,7 +73,7 @@ function BoxView.set(view: any, now: number)
 		if fx then
 			local mint, pink = Cast.tone("mint"), Cast.tone("pink")
 			local x, y = view.x, view.y
-			-- 상자 v3(닫힘 28x24점 · 다 열림 30x35점 — 보물의 위 = 바닥에서 약 13 ~ 22점): 빛 · 파편은 보물 자리에서
+			-- 상자 v4(2026-12-07 S667 — 닫힘 27x22점 · 다 열림 27x32점 · 보물 = 바닥에서 약 12 ~ 25점 · v3도 13 ~ 22점이라 자리는 그대로): 빛 · 파편은 보물 자리에서
 			fx.beam(x, y - 12, 20, 70, mint, { life = 1.1, delay = 0.35 })
 			fx.ring(x, y - 2, 4, 48, mint, { squash = 0.3, life = 0.8, delay = 0.35 })
 			fx.ring(x, y - 2, 3, 32, pink, { squash = 0.3, life = 0.6, delay = 0.45 })
@@ -124,12 +124,12 @@ function BoxView.update(now: number, dt: number, body: any)
 		end
 	end
 	cur.sprite:set(clip, frame, v.x, v.y, 1)
-	-- 닫혀 있는 동안: 자물쇠의 분홍 보석 둘레에 작은 반짝임(1.2초마다)
+	-- 닫혀 있는 동안: 자물쇠 판(바닥에서 5 ~ 9점) 둘레에 작은 반짝임(1.2초마다). 상자 v4(S667)에는 분홍 보석이 없어 분홍 → 민트(뚜껑의 달 · 안의 빛과 같은 색 — 제가 정한 것)
 	if not v.opened and cur.cast and cur.cast.fx then
 		cur.sparkT -= dt
 		if cur.sparkT <= 0 then
 			cur.sparkT = 1.2
-			cur.cast.fx.pop(v.x + math.random(-3, 3), v.y - 8 + math.random(-2, 2), Cast.tone("pink"), { r = 2, life = 0.3 })
+			cur.cast.fx.pop(v.x + math.random(-3, 3), v.y - 7 + math.random(-2, 2), Cast.tone("mint"), { r = 2, life = 0.3 })
 		end
 	end
 	-- 머리 위의 줄: 닫힘 = 「↑ 보상 상자」(곁이면 밝게) · 열림 = 남은 초(서버가 보낸 남은 초에서 센다)

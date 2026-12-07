@@ -7021,7 +7021,7 @@ end
 MODULES['ReplicatedStorage/shared/lune/data/assets.generated'] = function(script, game, require, task, os, typeof, Vector2, Random, Color3, UDim2, Enum, Instance, warn, print, workspace, tick)
 -- 자동 생성 파일 — 직접 고치지 말 것(dino-workshop/tools/export_lune_game.mjs).
 -- 그림 파일 이름 → 로블록스 에셋 id. 비어 있으면 아직 올리지 않았거나 그림이 바뀐 것이다(tools/write_lune_ids.mjs).
-return { ["chars_1.png"] = "rbxassetid://105169636018382", ["chars_2.png"] = "rbxassetid://82139546767021", ["chars_3.png"] = "rbxassetid://125334387789927", ["chars_4.png"] = "rbxassetid://105925094603938", ["chars_5.png"] = "rbxassetid://131193868924611", ["chars_6.png"] = "rbxassetid://87220870585327", ["chars_7.png"] = "rbxassetid://73627614480603", ["chars_8.png"] = "rbxassetid://129502113573648", ["chars_9.png"] = "rbxassetid://94392133821421", ["chars_10.png"] = "rbxassetid://94766404067543", ["chars_11.png"] = "rbxassetid://108189148011613", ["chars_12.png"] = "rbxassetid://116259638233252", ["chars_13.png"] = "rbxassetid://137345940057392", ["chars_14.png"] = "rbxassetid://122887267711221", ["chars_15.png"] = "rbxassetid://71789828725987", ["chars_16.png"] = "rbxassetid://137148222102623", ["chars_17.png"] = "rbxassetid://92064700624296", ["chars_18.png"] = "rbxassetid://108914750576441", ["chars_19.png"] = "rbxassetid://91722928314955", ["chars_20.png"] = "rbxassetid://106683201991433", ["chars_21.png"] = "rbxassetid://103498250569250", ["chars_22.png"] = "rbxassetid://124938257928624", ["chars_23.png"] = "rbxassetid://108815130262041", ["chars_24.png"] = "rbxassetid://122701916240443", ["chars_25.png"] = "rbxassetid://123227727070913", ["chars_26.png"] = "rbxassetid://115685139533462", ["chars_27.png"] = "rbxassetid://73328845266648", ["chars_28.png"] = "rbxassetid://77073297165154", ["chars_29.png"] = "rbxassetid://126638296253742", ["chars_30.png"] = "rbxassetid://124901472741244", ["chars_31.png"] = "rbxassetid://90720989705020", ["chars_32.png"] = "rbxassetid://123998610973981", ["chars_33.png"] = "rbxassetid://126419386536071", ["chars_34.png"] = "rbxassetid://103732826040087", ["chars_35.png"] = "rbxassetid://140657278868604", ["chars_36.png"] = "rbxassetid://83286244691557", ["chars_37.png"] = "rbxassetid://87387189947386", ["chars_38.png"] = "rbxassetid://95369660498757", ["chars_39.png"] = "rbxassetid://107326769140833", ["chars_40.png"] = "rbxassetid://115733916890771", ["chars_41.png"] = "rbxassetid://77769060117843", ["chars_42.png"] = "rbxassetid://78748003544484", ["chars_43.png"] = "rbxassetid://111270348247515", ["chars_44.png"] = "rbxassetid://112337680715789", ["chars_45.png"] = "rbxassetid://140275647224441", ["chars_46.png"] = "rbxassetid://84165745848854", ["chars_47.png"] = "rbxassetid://139375058608311", ["chars_48.png"] = "rbxassetid://80739136257665", ["chars_49.png"] = "rbxassetid://71092936037422", ["chars_50.png"] = "rbxassetid://133097871919368", ["chars_51.png"] = "rbxassetid://92655807258551", ["chars_52.png"] = "rbxassetid://122751731939142", ["chars_53.png"] = "rbxassetid://116511819794449", ["chars_54.png"] = "rbxassetid://85378518393149", ["chars_55.png"] = "rbxassetid://134831763650623", ["chars_56.png"] = "rbxassetid://137373641802719", ["chars_57.png"] = "rbxassetid://135214292788527", ["chars_58.png"] = "rbxassetid://117948633093322", ["chars_59.png"] = "rbxassetid://91460245077796", ["chars_60.png"] = "rbxassetid://72074889190698", ["chars_mask_1.png"] = "rbxassetid://71476030729253", ["chars_mask_2.png"] = "rbxassetid://123693763408488", ["chars_mask_3.png"] = "rbxassetid://86846425635625", ["chars_mask_4.png"] = "rbxassetid://114077494629383", ["chars_mask_5.png"] = "rbxassetid://115351917180751", ["chars_mask_6.png"] = "rbxassetid://74547623852072", ["chars_mask_7.png"] = "rbxassetid://87266222956129", ["chars_mask_8.png"] = "rbxassetid://135714913629888", ["chars_mask_9.png"] = "rbxassetid://94560915185424", ["chars_mask_10.png"] = "rbxassetid://83164166221308", ["chars_mask_11.png"] = "rbxassetid://129619620625286", ["chars_mask_12.png"] = "rbxassetid://119697111172099", ["chars_mask_13.png"] = "rbxassetid://110070263376784", ["chars_mask_14.png"] = "rbxassetid://79024694989219", ["chars_mask_15.png"] = "rbxassetid://123567685334503", ["chars_mask_16.png"] = "rbxassetid://115065179840539", ["chars_mask_17.png"] = "rbxassetid://129398455418673", ["chars_mask_18.png"] = "rbxassetid://102411837666168", ["chars_mask_19.png"] = "rbxassetid://117259494242039", ["chars_mask_20.png"] = "rbxassetid://76428950015917", ["chars_mask_21.png"] = "rbxassetid://83576028196838", ["chars_mask_22.png"] = "rbxassetid://79520201983590", ["chars_mask_23.png"] = "rbxassetid://129595685887116", ["chars_mask_24.png"] = "rbxassetid://88510555864207", ["chars_mask_25.png"] = "rbxassetid://140674851060503", ["chars_mask_26.png"] = "rbxassetid://133744005360275", ["chars_mask_27.png"] = "rbxassetid://117382639726517", ["chars_mask_28.png"] = "rbxassetid://104224997641160", ["chars_mask_29.png"] = "rbxassetid://116852202064143", ["chars_mask_30.png"] = "rbxassetid://116769044127388", ["chars_mask_31.png"] = "rbxassetid://139574047569413", ["chars_mask_32.png"] = "rbxassetid://139510427216958", ["chars_mask_33.png"] = "rbxassetid://139115414904109", ["chars_mask_34.png"] = "rbxassetid://95877780739680", ["chars_mask_35.png"] = "rbxassetid://73725915530843", ["chars_mask_36.png"] = "rbxassetid://112890322963675", ["chars_mask_37.png"] = "rbxassetid://122142734943871", ["chars_mask_38.png"] = "rbxassetid://114053656387337", ["chars_mask_39.png"] = "rbxassetid://133036846340750", ["chars_mask_40.png"] = "rbxassetid://105695476176261", ["chars_mask_41.png"] = "rbxassetid://90514827097550", ["chars_mask_42.png"] = "rbxassetid://81662957834243", ["chars_mask_43.png"] = "rbxassetid://79410457171859", ["chars_mask_44.png"] = "rbxassetid://107189248307905", ["chars_mask_45.png"] = "rbxassetid://137424312842275", ["chars_mask_46.png"] = "rbxassetid://76540175997655", ["chars_mask_47.png"] = "rbxassetid://71979184147455", ["chars_mask_48.png"] = "rbxassetid://70762747131492", ["chars_mask_49.png"] = "rbxassetid://137864327946972", ["chars_mask_50.png"] = "rbxassetid://91249089140137", ["chars_mask_51.png"] = "rbxassetid://99673871038388", ["chars_mask_52.png"] = "rbxassetid://119414619670540", ["chars_mask_53.png"] = "rbxassetid://102060505969473", ["chars_mask_54.png"] = "rbxassetid://136326562923588", ["chars_mask_55.png"] = "rbxassetid://70604888563470", ["chars_mask_56.png"] = "rbxassetid://87165203993477", ["chars_mask_57.png"] = "rbxassetid://93673712563184", ["chars_mask_58.png"] = "rbxassetid://94043125452773", ["chars_mask_59.png"] = "rbxassetid://91130457499880", ["chars_mask_60.png"] = "rbxassetid://79113644062418", ["dye_body.png"] = "rbxassetid://127624519578127", ["dye_p_gold.png"] = "rbxassetid://104331930224723", ["dye_p_flame.png"] = "rbxassetid://133813992545868", ["dye_p_violet.png"] = "rbxassetid://85054134703645", ["dye_p_sky.png"] = "rbxassetid://123435859425254", ["dye_p_leaf.png"] = "rbxassetid://116124995294016", ["dye_p_silver.png"] = "rbxassetid://128974600024165", ["wskin_gold.png"] = "rbxassetid://127344703585737", ["wskin_lava.png"] = "rbxassetid://74898215727531", ["wskin_frost.png"] = "rbxassetid://115042416980545", ["wskin_shadow.png"] = "rbxassetid://89807695979579", ["sky.png"] = "rbxassetid://132220205436830", ["far.png"] = "rbxassetid://70389067240845", ["near_hunt.png"] = "rbxassetid://72094974796206", ["ground_hunt_1.png"] = "rbxassetid://124122137516265", ["props_hunt.png"] = "rbxassetid://123638305907560", ["near_town.png"] = "rbxassetid://135098639271756", ["ground_town_1.png"] = "rbxassetid://125524698830662", ["props_town.png"] = "rbxassetid://140704131356752", ["villagers.png"] = "rbxassetid://110310218867498", ["back_in_dojo.png"] = "rbxassetid://123526558736053", ["back_in_storage.png"] = "rbxassetid://136086571022108", ["back_in_store.png"] = "rbxassetid://104786944273081", ["back_in_elder.png"] = "rbxassetid://108350436672963", ["back_in_forge.png"] = "rbxassetid://74669737693063", ["back_in_hall.png"] = "rbxassetid://85771386359338", ["back_in_shrine.png"] = "rbxassetid://113277212188271", ["back_in_cellar.png"] = "rbxassetid://128001628966145", ["ground_r1a1_1.png"] = "rbxassetid://83422870736818", ["props_r1a1.png"] = "rbxassetid://124049677372987", ["ground_dream_1.png"] = "rbxassetid://86568380381663", ["ground_r1af_1.png"] = "rbxassetid://103216651480847", ["ground_r1a3_1.png"] = "rbxassetid://124425202970650", ["ground_r1a4_1.png"] = "rbxassetid://119900898562100", ["far_r1b1.png"] = "rbxassetid://135605898532339", ["near_r1b1.png"] = "rbxassetid://100112472273007", ["ground_r1b1_1.png"] = "rbxassetid://131538873933480", ["ground_r1b2_1.png"] = "rbxassetid://125436913697859", ["props_r1b2.png"] = "rbxassetid://95917677105921", ["ground_r1bv_1.png"] = "rbxassetid://136234171407413", ["far_r1b3.png"] = "rbxassetid://118137839897783", ["near_r1b3.png"] = "rbxassetid://78384160036601", ["ground_r1b3_1.png"] = "rbxassetid://128714839542604", ["far_r1cc.png"] = "rbxassetid://126898606308718", ["near_r1cc.png"] = "rbxassetid://111427056380401", ["ground_r1cc_1.png"] = "rbxassetid://140563003927168", ["wall_r1c1.png"] = "rbxassetid://97274081468167", ["ground_r1c1_1.png"] = "rbxassetid://135881037967181", ["ground_r1c2_1.png"] = "rbxassetid://105408422281804", ["ground_r1c3_1.png"] = "rbxassetid://135881037967181", ["far_r2a1.png"] = "rbxassetid://71001089643339", ["near_r2a1.png"] = "rbxassetid://108372695232877", ["ground_r2a1_1.png"] = "rbxassetid://97783772162382", ["props_r2a1.png"] = "rbxassetid://70810097220170", ["ground_r2a2_1.png"] = "rbxassetid://127167083533193", ["ground_r2af_1.png"] = "rbxassetid://119700029947186", ["ground_r2a3_1.png"] = "rbxassetid://96467128886126", ["ground_r2a4_1.png"] = "rbxassetid://91945530040703", ["far_r2b1.png"] = "rbxassetid://105088993635856", ["near_r2b1.png"] = "rbxassetid://129053830092616", ["ground_r2b1_1.png"] = "rbxassetid://85390131222251", ["ground_r2b2_1.png"] = "rbxassetid://76022564274420", ["ground_r2b3_1.png"] = "rbxassetid://129600416411291", ["ground_r2bs_1.png"] = "rbxassetid://112869600435913", ["ground_r2b4_1.png"] = "rbxassetid://132464048359953", ["ground_r2c1_1.png"] = "rbxassetid://128991620683760", ["props_r2c1.png"] = "rbxassetid://105448190402763", ["wall_r2c2.png"] = "rbxassetid://103202435470997", ["ground_r2c2_1.png"] = "rbxassetid://73281231351055", ["ground_r2c3_1.png"] = "rbxassetid://132180829815320", ["far_ct.png"] = "rbxassetid://97327830237568", ["near_ct.png"] = "rbxassetid://123959722179055", ["ground_ct_1.png"] = "rbxassetid://76598854780556", ["ground_ct_2.png"] = "rbxassetid://75898659253993", ["ground_ct_3.png"] = "rbxassetid://122444051043555", ["props_ct.png"] = "rbxassetid://103403912887244", ["ladder.png"] = "rbxassetid://97882390366255", ["far_port.png"] = "rbxassetid://123435927909095", ["near_port.png"] = "rbxassetid://109231585638799", ["ground_port_1.png"] = "rbxassetid://96286569225918", ["ground_port_2.png"] = "rbxassetid://93446056838006", ["props_port.png"] = "rbxassetid://131650925607849", ["wall_r3a1.png"] = "rbxassetid://129110072342137", ["ground_r3a1_1.png"] = "rbxassetid://87088338783793", ["ground_r3a2_1.png"] = "rbxassetid://110586607494872", ["ground_r3ah_1.png"] = "rbxassetid://128732417142452", ["ground_r3a3_1.png"] = "rbxassetid://121121631436780", ["ground_r3a4_1.png"] = "rbxassetid://78659249870034", ["ground_r3b1_1.png"] = "rbxassetid://128556194381664", ["ground_r3b2_1.png"] = "rbxassetid://72136610127139", ["wall_r3t.png"] = "rbxassetid://83371466762190", ["ground_r3t_1.png"] = "rbxassetid://80779483326638", ["ground_r3c1_1.png"] = "rbxassetid://107949167237091", ["ground_r3c2_1.png"] = "rbxassetid://90516991888429", ["ground_r3cs_1.png"] = "rbxassetid://83930224760652", ["ground_r3c3_1.png"] = "rbxassetid://135669932767298", ["far_r3d1.png"] = "rbxassetid://114699110116551", ["near_r3d1.png"] = "rbxassetid://137859042761236", ["ground_r3d1_1.png"] = "rbxassetid://131514299450626", ["props_r3d1.png"] = "rbxassetid://111207143102895", ["ground_r3d2_1.png"] = "rbxassetid://94076994673843", ["ground_r3d3_1.png"] = "rbxassetid://89817150928070", ["far_r4a1.png"] = "rbxassetid://98546761697916", ["near_r4a1.png"] = "rbxassetid://86561589617474", ["ground_r4a1_1.png"] = "rbxassetid://108280608888790", ["props_r4a1.png"] = "rbxassetid://88769369846274", ["ground_r4a2_1.png"] = "rbxassetid://85486681117642", ["ground_r4a3_1.png"] = "rbxassetid://96575068202180", ["ground_r4a4_1.png"] = "rbxassetid://136066894609962", ["wall_r4b1.png"] = "rbxassetid://98532234413640", ["ground_r4b1_1.png"] = "rbxassetid://88887931673327", ["ground_r4b2_1.png"] = "rbxassetid://79877230107216", ["wall_r4b3.png"] = "rbxassetid://107012347372334", ["ground_r4b3_1.png"] = "rbxassetid://83501151151882", ["ground_r4bh_1.png"] = "rbxassetid://102258199515663", ["ground_r4b4_1.png"] = "rbxassetid://106845009391566", ["wall_r4c1.png"] = "rbxassetid://71375264584180", ["ground_r4c1_1.png"] = "rbxassetid://91599845869889", ["wall_r4c2.png"] = "rbxassetid://88127748464340", ["ground_r4c2_1.png"] = "rbxassetid://129647369434522", ["props_r4c2.png"] = "rbxassetid://70404282297717", ["ground_r4ch_1.png"] = "rbxassetid://103369433709088", ["ground_r4c3_1.png"] = "rbxassetid://123743019321609", ["wall_r4d1.png"] = "rbxassetid://123616397829506", ["ground_r4d1_1.png"] = "rbxassetid://72127690724163", ["ground_r4d2_1.png"] = "rbxassetid://131406388678943", ["far_seat.png"] = "rbxassetid://120679010601692", ["near_seat.png"] = "rbxassetid://100563375056858", ["ground_seat_1.png"] = "rbxassetid://95415409535077", ["props_seat.png"] = "rbxassetid://119293609470834", ["ground_sea1_1.png"] = "rbxassetid://116609311030052", ["ground_sea2_1.png"] = "rbxassetid://93028389629730", ["ground_r3b3_1.png"] = "rbxassetid://103749580294335", ["ground_r3b5_1.png"] = "rbxassetid://96138875389062", ["ground_r3b4_1.png"] = "rbxassetid://122662700242947", ["ground_r4d3_1.png"] = "rbxassetid://80335588821204", ["ground_r4e1_1.png"] = "rbxassetid://71537759534162", ["wall_sea5.png"] = "rbxassetid://121989276042041", ["ground_sea5_1.png"] = "rbxassetid://120770918735711", ["ground_sea6_1.png"] = "rbxassetid://82216607848324", ["ground_r1c4_1.png"] = "rbxassetid://98020574553503", ["ground_r2b5_1.png"] = "rbxassetid://105288065839384", ["ground_wkbox_1.png"] = "rbxassetid://91338045795001", ["ground_wkbox_archer_1.png"] = "rbxassetid://76783003928708", ["ground_wkbox_knight_1.png"] = "rbxassetid://86674566769428", ["ground_wkbox_thief_1.png"] = "rbxassetid://107497770886334", ["ground_wkbox_warden_1.png"] = "rbxassetid://125429445548286", ["ground_wkbox_bell_1.png"] = "rbxassetid://116309926664175", ["ground_wkbox_lava_1.png"] = "rbxassetid://89526117578602", ["ground_r2c4_1.png"] = "rbxassetid://115753437369109", ["ground_r2c5_1.png"] = "rbxassetid://80549291242645", ["ground_r3d4_1.png"] = "rbxassetid://118468232445975", ["ground_r3d5_1.png"] = "rbxassetid://100717555626942", ["ground_r3d6_1.png"] = "rbxassetid://120057668342899", ["ground_r3d7_1.png"] = "rbxassetid://89481600072984", ["ground_r4d4_1.png"] = "rbxassetid://117778839393938", ["ground_sea8_1.png"] = "rbxassetid://100524578086246", ["ground_r4es_1.png"] = "rbxassetid://116527014968544", ["sky_r5t.png"] = "rbxassetid://115094931307777", ["far_r5t.png"] = "rbxassetid://87176302845580", ["near_r5t.png"] = "rbxassetid://107173119210909", ["ground_r5t_1.png"] = "rbxassetid://72343598896697", ["ground_r5t_2.png"] = "rbxassetid://134915391029217", ["props_r5t.png"] = "rbxassetid://74725830594250", ["ground_r5a1_1.png"] = "rbxassetid://104164531855746", ["props_r5a1.png"] = "rbxassetid://105275404792834", ["ground_r5a2_1.png"] = "rbxassetid://134258329528328", ["ground_r5a3_1.png"] = "rbxassetid://138584641470840", ["ground_r5s_1.png"] = "rbxassetid://117873643997862", ["sky_r5b1.png"] = "rbxassetid://87697309527214", ["far_r5b1.png"] = "rbxassetid://114827264150815", ["near_r5b1.png"] = "rbxassetid://121509956508831", ["ground_r5b1_1.png"] = "rbxassetid://80843145668570", ["props_r5b1.png"] = "rbxassetid://116985178699182", ["wall_r5b2.png"] = "rbxassetid://117974200114249", ["ground_r5b2_1.png"] = "rbxassetid://135789367554139", ["sky_r5c1.png"] = "rbxassetid://75179065632782", ["far_r5c1.png"] = "rbxassetid://131778910913423", ["near_r5c1.png"] = "rbxassetid://123549444582364", ["ground_r5c1_1.png"] = "rbxassetid://100837127853989", ["ground_r5c2_1.png"] = "rbxassetid://95795447202239", ["sky_r6t.png"] = "rbxassetid://88713782722808", ["far_r6t.png"] = "rbxassetid://80708526280522", ["near_r6t.png"] = "rbxassetid://128648491074129", ["ground_r6t_1.png"] = "rbxassetid://96203260688789", ["ground_r6t_2.png"] = "rbxassetid://129471345296459", ["ground_r6t_3.png"] = "rbxassetid://72088853396273", ["props_r6t.png"] = "rbxassetid://120353333011119", ["sky_r6a1.png"] = "rbxassetid://114015334008007", ["far_r6a1.png"] = "rbxassetid://124333681312095", ["near_r6a1.png"] = "rbxassetid://136111136359156", ["ground_r6a1_1.png"] = "rbxassetid://76628997477531", ["ground_r6a2_1.png"] = "rbxassetid://103115459704253", ["ground_r6b1_1.png"] = "rbxassetid://118452130259893", ["ground_r6a3_1.png"] = "rbxassetid://132817610945664", ["ground_r6a4_1.png"] = "rbxassetid://126741872953085", ["ground_r6c1_1.png"] = "rbxassetid://138698270231891", ["ground_r6a5_1.png"] = "rbxassetid://81860623263569", ["ground_r6p_1.png"] = "rbxassetid://127992760045470", ["props_r6p.png"] = "rbxassetid://135878478821970", ["ground_r6st_1.png"] = "rbxassetid://135090130191142", ["sky_r6q1.png"] = "rbxassetid://88713782722808", ["far_r6q1.png"] = "rbxassetid://95646304108147", ["near_r6q1.png"] = "rbxassetid://103313202283228", ["ground_r6q1_1.png"] = "rbxassetid://82610004869265", ["ground_r6q2_1.png"] = "rbxassetid://130487348662724", ["ground_r6q3_1.png"] = "rbxassetid://125423185467045", ["ground_r6q4_1.png"] = "rbxassetid://100800453543450", ["ground_r6g1_1.png"] = "rbxassetid://123949144519710", ["ground_r6g2_1.png"] = "rbxassetid://137946647763735", ["ground_r6g3_1.png"] = "rbxassetid://111364312950466", ["ground_r6a6_1.png"] = "rbxassetid://76628997477531", ["wall_r6w1.png"] = "rbxassetid://87549579191898", ["ground_r6w1_1.png"] = "rbxassetid://129095480387554", ["ground_r6w2_1.png"] = "rbxassetid://137203874395095", ["ground_r6w3_1.png"] = "rbxassetid://128608573876114", ["ground_r6w0_1.png"] = "rbxassetid://118939417239048", ["sky_r7t.png"] = "rbxassetid://136638008876878", ["far_r7t.png"] = "rbxassetid://101097164115721", ["near_r7t.png"] = "rbxassetid://92035178340165", ["ground_r7t_1.png"] = "rbxassetid://117922430485946", ["ground_r7t_2.png"] = "rbxassetid://79790504363579", ["props_r7t.png"] = "rbxassetid://124673206894148", ["wall_r7a1.png"] = "rbxassetid://95997094554370", ["ground_r7a1_1.png"] = "rbxassetid://111303562266563", ["ground_r7a2_1.png"] = "rbxassetid://90682085533519", ["ground_r7a3_1.png"] = "rbxassetid://90183720259273", ["ground_r7av_1.png"] = "rbxassetid://79222029198065", ["wall_r7b1.png"] = "rbxassetid://126739031941436", ["ground_r7b1_1.png"] = "rbxassetid://82766062024006", ["ground_r7b2_1.png"] = "rbxassetid://87309854832658", ["ground_r7b3_1.png"] = "rbxassetid://85425405958304", ["ground_r7bv_1.png"] = "rbxassetid://75718229128832", ["ground_r7bl_1.png"] = "rbxassetid://98680507742307", ["ground_r7c0_1.png"] = "rbxassetid://82376442378781", ["ground_r7c1_1.png"] = "rbxassetid://71798359168834", ["ground_r7c2_1.png"] = "rbxassetid://118080836605248", ["ground_r7ck_1.png"] = "rbxassetid://97821175220258", ["wall_r7d1.png"] = "rbxassetid://118756623702794", ["ground_r7d1_1.png"] = "rbxassetid://71384676504970", ["sky_r7d2.png"] = "rbxassetid://96500338615786", ["far_r7d2.png"] = "rbxassetid://102811343395672", ["near_r7d2.png"] = "rbxassetid://117995477701969", ["ground_r7d2_1.png"] = "rbxassetid://73530282662645", ["ground_r7d3_1.png"] = "rbxassetid://134956070393478", ["ground_r7d4_1.png"] = "rbxassetid://137634869891572", ["sky_r8t.png"] = "rbxassetid://138762155342525", ["far_r8t.png"] = "rbxassetid://83199661805216", ["near_r8t.png"] = "rbxassetid://84775247603359", ["ground_r8t_1.png"] = "rbxassetid://86890685524639", ["ground_r8t_2.png"] = "rbxassetid://91438682047781", ["props_r8t.png"] = "rbxassetid://88252502401370", ["sky_r8a1.png"] = "rbxassetid://140666968307330", ["far_r8a1.png"] = "rbxassetid://79102545984490", ["near_r8a1.png"] = "rbxassetid://85733943370433", ["ground_r8a1_1.png"] = "rbxassetid://90917171281271", ["ground_r8a2_1.png"] = "rbxassetid://114647096195230", ["ground_r8a3_1.png"] = "rbxassetid://123616259784431", ["ground_r8av_1.png"] = "rbxassetid://113922391736454", ["sky_r8b1.png"] = "rbxassetid://106611344293310", ["far_r8b1.png"] = "rbxassetid://78182313034494", ["near_r8b1.png"] = "rbxassetid://76367103829134", ["ground_r8b1_1.png"] = "rbxassetid://137159097104108", ["ground_r8b2_1.png"] = "rbxassetid://103446440717922", ["ground_r8b3_1.png"] = "rbxassetid://121172214897805", ["ground_r8bv_1.png"] = "rbxassetid://84580491912199", ["ground_r8bl_1.png"] = "rbxassetid://101315043982083", ["sky_r8c0.png"] = "rbxassetid://107093604665088", ["far_r8c0.png"] = "rbxassetid://95714690552778", ["near_r8c0.png"] = "rbxassetid://112455873204677", ["ground_r8c0_1.png"] = "rbxassetid://125628357868316", ["ground_r8c1_1.png"] = "rbxassetid://125088518600944", ["ground_r8c2_1.png"] = "rbxassetid://102118612723469", ["ground_r8ck_1.png"] = "rbxassetid://107736817847129", ["sky_r8d1.png"] = "rbxassetid://80679732624858", ["far_r8d1.png"] = "rbxassetid://76776207419542", ["near_r8d1.png"] = "rbxassetid://108868670098387", ["ground_r8d1_1.png"] = "rbxassetid://134277962268584", ["ground_r8d2_1.png"] = "rbxassetid://80128027593874", ["ground_r8d3_1.png"] = "rbxassetid://109763608205960", ["ground_r8d4_1.png"] = "rbxassetid://125619595301876", ["ground_r8fd_1.png"] = "rbxassetid://138804052029747", ["ground_wkbox_claw_1.png"] = "rbxassetid://129616730010736", ["sky_r9fd.png"] = "rbxassetid://102827516553643", ["far_r9fd.png"] = "rbxassetid://134738020733815", ["near_r9fd.png"] = "rbxassetid://105892327269169", ["ground_r9fd_1.png"] = "rbxassetid://129754038189964", ["props_r9fd.png"] = "rbxassetid://82807057324680", ["ground_wkbox_tail_1.png"] = "rbxassetid://134261704797843", ["sky_r9wh.png"] = "rbxassetid://137106887647395", ["far_r9wh.png"] = "rbxassetid://137917512341919", ["near_r9wh.png"] = "rbxassetid://132449244147687", ["ground_r9wh_1.png"] = "rbxassetid://130277119247955", ["ground_wkbox_whale_1.png"] = "rbxassetid://82701507923301", ["sky_r9cp.png"] = "rbxassetid://137106887647395", ["far_r9cp.png"] = "rbxassetid://137917512341919", ["near_r9cp.png"] = "rbxassetid://132449244147687", ["ground_r9cp_1.png"] = "rbxassetid://132947497488055", ["ground_wkbox_colossus_1.png"] = "rbxassetid://135413689956513", ["sky_r9t.png"] = "rbxassetid://79587836171727", ["far_r9t.png"] = "rbxassetid://124642761250453", ["near_r9t.png"] = "rbxassetid://102067396289360", ["ground_r9t_1.png"] = "rbxassetid://123294085503752", ["ground_r9t_2.png"] = "rbxassetid://136544735290760", ["ground_r9a1_1.png"] = "rbxassetid://94073460337910", ["ground_r9a2_1.png"] = "rbxassetid://73942752562768", ["ground_r9a3_1.png"] = "rbxassetid://80350736683683", ["ground_r9av_1.png"] = "rbxassetid://131340333522026", ["sky_r9b1.png"] = "rbxassetid://77350317152864", ["far_r9b1.png"] = "rbxassetid://86372687257182", ["near_r9b1.png"] = "rbxassetid://71175755874406", ["ground_r9b1_1.png"] = "rbxassetid://94246416090558", ["ground_r9b2_1.png"] = "rbxassetid://78744642160374", ["ground_r9b3_1.png"] = "rbxassetid://133705565077212", ["ground_r9bv_1.png"] = "rbxassetid://74948077601444", ["ground_r9bl_1.png"] = "rbxassetid://90129763024349", ["ground_r9c0_1.png"] = "rbxassetid://125092543795957", ["ground_r9c1_1.png"] = "rbxassetid://73039429864943", ["ground_r9c2_1.png"] = "rbxassetid://129780630717103", ["ground_r9ck_1.png"] = "rbxassetid://88777029014658", ["ground_r9d1_1.png"] = "rbxassetid://99811099981608", ["ground_r9d2_1.png"] = "rbxassetid://133732580459852", ["ground_r9d3_1.png"] = "rbxassetid://114877360178625", ["ground_r9d4_1.png"] = "rbxassetid://105139155489367", ["ground_r5a4_1.png"] = "rbxassetid://139407789223371", ["ground_r5a5_1.png"] = "rbxassetid://131021935148380", ["ground_r5a6_1.png"] = "rbxassetid://81392000467660", ["ground_r5a8_1.png"] = "rbxassetid://108557592109217", ["ground_r5a7_1.png"] = "rbxassetid://109757841632236", ["ground_r1bl_1.png"] = "rbxassetid://102105250491349", ["ground_r2bl_1.png"] = "rbxassetid://94977117622940", ["ground_r2cl_1.png"] = "rbxassetid://120682725194519", ["ground_r3al_1.png"] = "rbxassetid://84627906941424", ["ground_r3cl_1.png"] = "rbxassetid://81455567612452", ["ground_r4bl_1.png"] = "rbxassetid://103887471752415", ["ground_r4bm_1.png"] = "rbxassetid://116986872706531", ["ground_r4cm_1.png"] = "rbxassetid://124896963552012", ["ground_r4dm_1.png"] = "rbxassetid://92856917737887", ["ground_r5fd_1.png"] = "rbxassetid://106988142771032", ["ground_wkbox_first_1.png"] = "rbxassetid://132230459344069", ["ground_wkbox_wyrm_1.png"] = "rbxassetid://91401129071569", ["ground_r4cl_1.png"] = "rbxassetid://133911299211715", ["ground_r4dl_1.png"] = "rbxassetid://78653230925094", ["ground_r1bh_1.png"] = "rbxassetid://115812173236187", ["ground_r2ah_1.png"] = "rbxassetid://118410034190596", ["ground_r2bh_1.png"] = "rbxassetid://132009986769568", ["ground_r3bh_1.png"] = "rbxassetid://96556557013634", ["ground_r4ah_1.png"] = "rbxassetid://92032601099726", ["ground_r4dh_1.png"] = "rbxassetid://89555109280377", ["ground_sea3_1.png"] = "rbxassetid://73022952797720", ["ground_seaf_1.png"] = "rbxassetid://136179698367792", ["ground_sea4_1.png"] = "rbxassetid://133488858131653", ["ground_sea7_1.png"] = "rbxassetid://124740971075210", ["ground_dg1_1.png"] = "rbxassetid://102570354131734", ["ground_dg2_1.png"] = "rbxassetid://101634884884276", ["ground_dg3_1.png"] = "rbxassetid://132009986769568", ["ground_dg4_1.png"] = "rbxassetid://82381509326127", ["ground_dg5_1.png"] = "rbxassetid://83865675848186", ["ground_dg6_1.png"] = "rbxassetid://118281609363985", ["ground_dg7_1.png"] = "rbxassetid://89481600072984", ["ground_dg8_1.png"] = "rbxassetid://82580668480525", ["ground_dg9_1.png"] = "rbxassetid://73094631804062", ["ground_dg10_1.png"] = "rbxassetid://119381708655579", ["ground_dg11_1.png"] = "rbxassetid://139731007351262", ["ground_dg12_1.png"] = "rbxassetid://139731007351262", ["ground_dg13_1.png"] = "rbxassetid://97450255721297", ["back_ct_store.png"] = "rbxassetid://126366947246540", ["back_ct_smith.png"] = "rbxassetid://136337303330969", ["back_ct_storage.png"] = "rbxassetid://134573437628573", ["back_ct_auction.png"] = "rbxassetid://111002919148565", ["back_ct_office.png"] = "rbxassetid://130229467844565", ["back_ct_harbor.png"] = "rbxassetid://96974337406579", ["back_ct_inn.png"] = "rbxassetid://110896398622871", ["back_ct_fisher.png"] = "rbxassetid://128557373754841", ["back_ct_stable.png"] = "rbxassetid://110252516764726", ["back_ct_spice.png"] = "rbxassetid://117260792010676", ["back_ct_guardpost.png"] = "rbxassetid://77243987648482", ["back_ct_musician.png"] = "rbxassetid://117717247885748", ["back_ct_flower.png"] = "rbxassetid://111657630555738", ["back_ct_oldhouse.png"] = "rbxassetid://98177958007897", ["back_ct_scribe.png"] = "rbxassetid://91218960586498", ["back_ct_maid.png"] = "rbxassetid://129403102377941", ["back_ct_castle.png"] = "rbxassetid://131842355562662", ["back_ct_terrace.png"] = "rbxassetid://82185564261733", ["vista_ct_terrace.png"] = "rbxassetid://72001134778535", ["back_ct_tower.png"] = "rbxassetid://111423026181041", ["back_r5_hut.png"] = "rbxassetid://114987848254757", ["back_r5_fame.png"] = "rbxassetid://85771386359338", ["back_r6_fame.png"] = "rbxassetid://85771386359338", ["back_r7_fame.png"] = "rbxassetid://85771386359338", ["back_r8_fame.png"] = "rbxassetid://85771386359338", ["back_r9_fame.png"] = "rbxassetid://85771386359338", ["sea_ship_out.png"] = "rbxassetid://80754181448263", ["ship_ship_out.png"] = "rbxassetid://92462106500365", ["sea_ship_home.png"] = "rbxassetid://126176094324469", ["ship_ship_home.png"] = "rbxassetid://102557987604449", ["sea_ship_sea_out.png"] = "rbxassetid://126176094324469", ["ship_ship_sea_out.png"] = "rbxassetid://102557987604449", ["sea_ship_sea_home.png"] = "rbxassetid://126176094324469", ["ship_ship_sea_home.png"] = "rbxassetid://102557987604449", ["sea_air_out.png"] = "rbxassetid://112775081132374", ["ship_air_out.png"] = "rbxassetid://108949678734397", ["sea_air_home.png"] = "rbxassetid://112775081132374", ["ship_air_home.png"] = "rbxassetid://108949678734397", ["sea_whale_out.png"] = "rbxassetid://130891657693390", ["ship_whale_out.png"] = "rbxassetid://121703751250679", ["sea_canal_out.png"] = "rbxassetid://126176094324469", ["ship_canal_out.png"] = "rbxassetid://102557987604449", ["sea_canal_home.png"] = "rbxassetid://126176094324469", ["ship_canal_home.png"] = "rbxassetid://102557987604449", ["sea_air_clock.png"] = "rbxassetid://112775081132374", ["ship_air_clock.png"] = "rbxassetid://108949678734397", ["sea_air_capital.png"] = "rbxassetid://112775081132374", ["ship_air_capital.png"] = "rbxassetid://108949678734397", ["sea_air_north.png"] = "rbxassetid://112775081132374", ["ship_air_north.png"] = "rbxassetid://108949678734397", ["sea_air_northhome.png"] = "rbxassetid://112775081132374", ["ship_air_northhome.png"] = "rbxassetid://108949678734397", ["sea_sand_south.png"] = "rbxassetid://124188795229074", ["ship_sand_south.png"] = "rbxassetid://102557987604449", ["sea_sand_north.png"] = "rbxassetid://122722514873105", ["ship_sand_north.png"] = "rbxassetid://102557987604449", ["sea_whale_home.png"] = "rbxassetid://140687238273307", ["ship_whale_home.png"] = "rbxassetid://83495591793026", ["back_ct_guild.png"] = "rbxassetid://72475772917295", ["props_ct_guild.png"] = "rbxassetid://120814372999055", ["back_in_gboss.png"] = "rbxassetid://94505774173047", ["worldmap_r1.png"] = "rbxassetid://102843140318075", ["worldmap_city.png"] = "rbxassetid://122109754685398", ["worldmap_r2.png"] = "rbxassetid://100140236436154", ["worldmap_sea.png"] = "rbxassetid://92576107471427", ["worldmap_r3.png"] = "rbxassetid://139284205415304", ["worldmap_r4.png"] = "rbxassetid://140105596121121", ["worldmap_r5.png"] = "rbxassetid://124153921567943", ["worldmap_r6.png"] = "rbxassetid://140177311731814", ["worldmap_r7.png"] = "rbxassetid://71825796333472", ["worldmap_r8.png"] = "rbxassetid://120634742462263", ["worldmap_r9.png"] = "rbxassetid://129923565762434", ["worldmap_world.png"] = "rbxassetid://83542031867796", ["ui_kit.png"] = "rbxassetid://102190947158060", ["font_small_1.png"] = "rbxassetid://105450659975716", ["font_small_2.png"] = "rbxassetid://107436252829336", ["font_small_o_1.png"] = "rbxassetid://97414893618224", ["font_small_o_2.png"] = "rbxassetid://103679168006398", ["font_body_o_1.png"] = "rbxassetid://111645782980424", ["font_body_o_2.png"] = "rbxassetid://83949705319808", ["font_body_o_3.png"] = "rbxassetid://122937040402111", ["font_more_body.png"] = "rbxassetid://130883842305341", ["font_more_title.png"] = "rbxassetid://131806764318627", ["font_more_title_2.png"] = "rbxassetid://81423911847487", ["font_more_small.png"] = "rbxassetid://108183552852687", ["font_more_small_o.png"] = "rbxassetid://102606667635554", ["font_more_body_o.png"] = "rbxassetid://126974346186880", ["portal.png"] = "rbxassetid://73946472428073", ["title_sky.png"] = "rbxassetid://127573656029589", ["title_clouds.png"] = "rbxassetid://89882326454014", ["title_ridge.png"] = "rbxassetid://129071355183212", ["title_logo.png"] = "rbxassetid://114259324331432", ["title_logo_en.png"] = "rbxassetid://137720983643436", ["cine_mural_axion.png"] = "rbxassetid://75681092154576", ["cine_mural_riven.png"] = "rbxassetid://99331828874405", ["cine_mural_reaper.png"] = "rbxassetid://76473369861673", ["cine_mural_mooni.png"] = "rbxassetid://112784522891949", ["cine_mural_salamander.png"] = "rbxassetid://106361966737710", ["shop_bg.png"] = "rbxassetid://108894476720705", ["bossbar.png"] = "rbxassetid://88141973924954" }
+return { ["chars_1.png"] = "rbxassetid://105169636018382", ["chars_2.png"] = "rbxassetid://82139546767021", ["chars_3.png"] = "rbxassetid://98514507932653", ["chars_4.png"] = "rbxassetid://130708424019263", ["chars_5.png"] = "rbxassetid://131193868924611", ["chars_6.png"] = "rbxassetid://87220870585327", ["chars_7.png"] = "rbxassetid://73627614480603", ["chars_8.png"] = "rbxassetid://129502113573648", ["chars_9.png"] = "rbxassetid://94392133821421", ["chars_10.png"] = "rbxassetid://94766404067543", ["chars_11.png"] = "rbxassetid://108189148011613", ["chars_12.png"] = "rbxassetid://116259638233252", ["chars_13.png"] = "rbxassetid://137345940057392", ["chars_14.png"] = "rbxassetid://122887267711221", ["chars_15.png"] = "rbxassetid://71789828725987", ["chars_16.png"] = "rbxassetid://137148222102623", ["chars_17.png"] = "rbxassetid://92064700624296", ["chars_18.png"] = "rbxassetid://108914750576441", ["chars_19.png"] = "rbxassetid://91722928314955", ["chars_20.png"] = "rbxassetid://106683201991433", ["chars_21.png"] = "rbxassetid://103498250569250", ["chars_22.png"] = "rbxassetid://124938257928624", ["chars_23.png"] = "rbxassetid://108815130262041", ["chars_24.png"] = "rbxassetid://122701916240443", ["chars_25.png"] = "rbxassetid://123227727070913", ["chars_26.png"] = "rbxassetid://115685139533462", ["chars_27.png"] = "rbxassetid://73328845266648", ["chars_28.png"] = "rbxassetid://77073297165154", ["chars_29.png"] = "rbxassetid://126638296253742", ["chars_30.png"] = "rbxassetid://124901472741244", ["chars_31.png"] = "rbxassetid://90720989705020", ["chars_32.png"] = "rbxassetid://123998610973981", ["chars_33.png"] = "rbxassetid://126419386536071", ["chars_34.png"] = "rbxassetid://103732826040087", ["chars_35.png"] = "rbxassetid://140657278868604", ["chars_36.png"] = "rbxassetid://83286244691557", ["chars_37.png"] = "rbxassetid://87387189947386", ["chars_38.png"] = "rbxassetid://95369660498757", ["chars_39.png"] = "rbxassetid://107326769140833", ["chars_40.png"] = "rbxassetid://115733916890771", ["chars_41.png"] = "rbxassetid://77769060117843", ["chars_42.png"] = "rbxassetid://78748003544484", ["chars_43.png"] = "rbxassetid://111270348247515", ["chars_44.png"] = "rbxassetid://112337680715789", ["chars_45.png"] = "rbxassetid://140275647224441", ["chars_46.png"] = "rbxassetid://84165745848854", ["chars_47.png"] = "rbxassetid://139375058608311", ["chars_48.png"] = "rbxassetid://80739136257665", ["chars_49.png"] = "rbxassetid://71092936037422", ["chars_50.png"] = "rbxassetid://133097871919368", ["chars_51.png"] = "rbxassetid://92655807258551", ["chars_52.png"] = "rbxassetid://122751731939142", ["chars_53.png"] = "rbxassetid://116511819794449", ["chars_54.png"] = "rbxassetid://85378518393149", ["chars_55.png"] = "rbxassetid://134831763650623", ["chars_56.png"] = "rbxassetid://137373641802719", ["chars_57.png"] = "rbxassetid://135214292788527", ["chars_58.png"] = "rbxassetid://117948633093322", ["chars_59.png"] = "rbxassetid://91460245077796", ["chars_60.png"] = "rbxassetid://72074889190698", ["chars_mask_1.png"] = "rbxassetid://71476030729253", ["chars_mask_2.png"] = "rbxassetid://123693763408488", ["chars_mask_3.png"] = "rbxassetid://121668993282171", ["chars_mask_4.png"] = "rbxassetid://81216297408404", ["chars_mask_5.png"] = "rbxassetid://115351917180751", ["chars_mask_6.png"] = "rbxassetid://74547623852072", ["chars_mask_7.png"] = "rbxassetid://87266222956129", ["chars_mask_8.png"] = "rbxassetid://135714913629888", ["chars_mask_9.png"] = "rbxassetid://94560915185424", ["chars_mask_10.png"] = "rbxassetid://83164166221308", ["chars_mask_11.png"] = "rbxassetid://129619620625286", ["chars_mask_12.png"] = "rbxassetid://119697111172099", ["chars_mask_13.png"] = "rbxassetid://110070263376784", ["chars_mask_14.png"] = "rbxassetid://79024694989219", ["chars_mask_15.png"] = "rbxassetid://123567685334503", ["chars_mask_16.png"] = "rbxassetid://115065179840539", ["chars_mask_17.png"] = "rbxassetid://129398455418673", ["chars_mask_18.png"] = "rbxassetid://102411837666168", ["chars_mask_19.png"] = "rbxassetid://117259494242039", ["chars_mask_20.png"] = "rbxassetid://76428950015917", ["chars_mask_21.png"] = "rbxassetid://83576028196838", ["chars_mask_22.png"] = "rbxassetid://79520201983590", ["chars_mask_23.png"] = "rbxassetid://129595685887116", ["chars_mask_24.png"] = "rbxassetid://88510555864207", ["chars_mask_25.png"] = "rbxassetid://140674851060503", ["chars_mask_26.png"] = "rbxassetid://133744005360275", ["chars_mask_27.png"] = "rbxassetid://117382639726517", ["chars_mask_28.png"] = "rbxassetid://104224997641160", ["chars_mask_29.png"] = "rbxassetid://116852202064143", ["chars_mask_30.png"] = "rbxassetid://116769044127388", ["chars_mask_31.png"] = "rbxassetid://139574047569413", ["chars_mask_32.png"] = "rbxassetid://139510427216958", ["chars_mask_33.png"] = "rbxassetid://139115414904109", ["chars_mask_34.png"] = "rbxassetid://95877780739680", ["chars_mask_35.png"] = "rbxassetid://73725915530843", ["chars_mask_36.png"] = "rbxassetid://112890322963675", ["chars_mask_37.png"] = "rbxassetid://122142734943871", ["chars_mask_38.png"] = "rbxassetid://114053656387337", ["chars_mask_39.png"] = "rbxassetid://133036846340750", ["chars_mask_40.png"] = "rbxassetid://105695476176261", ["chars_mask_41.png"] = "rbxassetid://90514827097550", ["chars_mask_42.png"] = "rbxassetid://81662957834243", ["chars_mask_43.png"] = "rbxassetid://79410457171859", ["chars_mask_44.png"] = "rbxassetid://107189248307905", ["chars_mask_45.png"] = "rbxassetid://137424312842275", ["chars_mask_46.png"] = "rbxassetid://76540175997655", ["chars_mask_47.png"] = "rbxassetid://71979184147455", ["chars_mask_48.png"] = "rbxassetid://70762747131492", ["chars_mask_49.png"] = "rbxassetid://137864327946972", ["chars_mask_50.png"] = "rbxassetid://91249089140137", ["chars_mask_51.png"] = "rbxassetid://99673871038388", ["chars_mask_52.png"] = "rbxassetid://119414619670540", ["chars_mask_53.png"] = "rbxassetid://102060505969473", ["chars_mask_54.png"] = "rbxassetid://136326562923588", ["chars_mask_55.png"] = "rbxassetid://70604888563470", ["chars_mask_56.png"] = "rbxassetid://87165203993477", ["chars_mask_57.png"] = "rbxassetid://93673712563184", ["chars_mask_58.png"] = "rbxassetid://94043125452773", ["chars_mask_59.png"] = "rbxassetid://91130457499880", ["chars_mask_60.png"] = "rbxassetid://79113644062418", ["dye_body.png"] = "rbxassetid://127624519578127", ["dye_p_gold.png"] = "rbxassetid://104331930224723", ["dye_p_flame.png"] = "rbxassetid://133813992545868", ["dye_p_violet.png"] = "rbxassetid://85054134703645", ["dye_p_sky.png"] = "rbxassetid://123435859425254", ["dye_p_leaf.png"] = "rbxassetid://116124995294016", ["dye_p_silver.png"] = "rbxassetid://128974600024165", ["wskin_gold.png"] = "rbxassetid://127344703585737", ["wskin_lava.png"] = "rbxassetid://74898215727531", ["wskin_frost.png"] = "rbxassetid://115042416980545", ["wskin_shadow.png"] = "rbxassetid://89807695979579", ["sky.png"] = "rbxassetid://132220205436830", ["far.png"] = "rbxassetid://70389067240845", ["near_hunt.png"] = "rbxassetid://72094974796206", ["ground_hunt_1.png"] = "rbxassetid://124122137516265", ["props_hunt.png"] = "rbxassetid://123638305907560", ["near_town.png"] = "rbxassetid://135098639271756", ["ground_town_1.png"] = "rbxassetid://125524698830662", ["props_town.png"] = "rbxassetid://140704131356752", ["villagers.png"] = "rbxassetid://110310218867498", ["back_in_dojo.png"] = "rbxassetid://123526558736053", ["back_in_storage.png"] = "rbxassetid://136086571022108", ["back_in_store.png"] = "rbxassetid://104786944273081", ["back_in_elder.png"] = "rbxassetid://108350436672963", ["back_in_forge.png"] = "rbxassetid://74669737693063", ["back_in_hall.png"] = "rbxassetid://85771386359338", ["back_in_shrine.png"] = "rbxassetid://113277212188271", ["back_in_cellar.png"] = "rbxassetid://128001628966145", ["ground_r1a1_1.png"] = "rbxassetid://83422870736818", ["props_r1a1.png"] = "rbxassetid://124049677372987", ["ground_dream_1.png"] = "rbxassetid://86568380381663", ["ground_r1af_1.png"] = "rbxassetid://103216651480847", ["ground_r1a3_1.png"] = "rbxassetid://124425202970650", ["ground_r1a4_1.png"] = "rbxassetid://119900898562100", ["far_r1b1.png"] = "rbxassetid://135605898532339", ["near_r1b1.png"] = "rbxassetid://100112472273007", ["ground_r1b1_1.png"] = "rbxassetid://131538873933480", ["ground_r1b2_1.png"] = "rbxassetid://125436913697859", ["props_r1b2.png"] = "rbxassetid://95917677105921", ["ground_r1bv_1.png"] = "rbxassetid://136234171407413", ["far_r1b3.png"] = "rbxassetid://118137839897783", ["near_r1b3.png"] = "rbxassetid://78384160036601", ["ground_r1b3_1.png"] = "rbxassetid://128714839542604", ["far_r1cc.png"] = "rbxassetid://126898606308718", ["near_r1cc.png"] = "rbxassetid://111427056380401", ["ground_r1cc_1.png"] = "rbxassetid://140563003927168", ["wall_r1c1.png"] = "rbxassetid://97274081468167", ["ground_r1c1_1.png"] = "rbxassetid://135881037967181", ["ground_r1c2_1.png"] = "rbxassetid://105408422281804", ["ground_r1c3_1.png"] = "rbxassetid://135881037967181", ["far_r2a1.png"] = "rbxassetid://71001089643339", ["near_r2a1.png"] = "rbxassetid://108372695232877", ["ground_r2a1_1.png"] = "rbxassetid://97783772162382", ["props_r2a1.png"] = "rbxassetid://70810097220170", ["ground_r2a2_1.png"] = "rbxassetid://127167083533193", ["ground_r2af_1.png"] = "rbxassetid://119700029947186", ["ground_r2a3_1.png"] = "rbxassetid://96467128886126", ["ground_r2a4_1.png"] = "rbxassetid://91945530040703", ["far_r2b1.png"] = "rbxassetid://105088993635856", ["near_r2b1.png"] = "rbxassetid://129053830092616", ["ground_r2b1_1.png"] = "rbxassetid://85390131222251", ["ground_r2b2_1.png"] = "rbxassetid://76022564274420", ["ground_r2b3_1.png"] = "rbxassetid://129600416411291", ["ground_r2bs_1.png"] = "rbxassetid://112869600435913", ["ground_r2b4_1.png"] = "rbxassetid://132464048359953", ["ground_r2c1_1.png"] = "rbxassetid://128991620683760", ["props_r2c1.png"] = "rbxassetid://105448190402763", ["wall_r2c2.png"] = "rbxassetid://103202435470997", ["ground_r2c2_1.png"] = "rbxassetid://73281231351055", ["ground_r2c3_1.png"] = "rbxassetid://132180829815320", ["far_ct.png"] = "rbxassetid://97327830237568", ["near_ct.png"] = "rbxassetid://123959722179055", ["ground_ct_1.png"] = "rbxassetid://76598854780556", ["ground_ct_2.png"] = "rbxassetid://75898659253993", ["ground_ct_3.png"] = "rbxassetid://122444051043555", ["props_ct.png"] = "rbxassetid://103403912887244", ["ladder.png"] = "rbxassetid://97882390366255", ["far_port.png"] = "rbxassetid://123435927909095", ["near_port.png"] = "rbxassetid://109231585638799", ["ground_port_1.png"] = "rbxassetid://96286569225918", ["ground_port_2.png"] = "rbxassetid://93446056838006", ["props_port.png"] = "rbxassetid://131650925607849", ["wall_r3a1.png"] = "rbxassetid://129110072342137", ["ground_r3a1_1.png"] = "rbxassetid://87088338783793", ["ground_r3a2_1.png"] = "rbxassetid://110586607494872", ["ground_r3ah_1.png"] = "rbxassetid://128732417142452", ["ground_r3a3_1.png"] = "rbxassetid://121121631436780", ["ground_r3a4_1.png"] = "rbxassetid://78659249870034", ["ground_r3b1_1.png"] = "rbxassetid://128556194381664", ["ground_r3b2_1.png"] = "rbxassetid://72136610127139", ["wall_r3t.png"] = "rbxassetid://83371466762190", ["ground_r3t_1.png"] = "rbxassetid://80779483326638", ["ground_r3c1_1.png"] = "rbxassetid://107949167237091", ["ground_r3c2_1.png"] = "rbxassetid://90516991888429", ["ground_r3cs_1.png"] = "rbxassetid://83930224760652", ["ground_r3c3_1.png"] = "rbxassetid://135669932767298", ["far_r3d1.png"] = "rbxassetid://114699110116551", ["near_r3d1.png"] = "rbxassetid://137859042761236", ["ground_r3d1_1.png"] = "rbxassetid://131514299450626", ["props_r3d1.png"] = "rbxassetid://111207143102895", ["ground_r3d2_1.png"] = "rbxassetid://94076994673843", ["ground_r3d3_1.png"] = "rbxassetid://89817150928070", ["far_r4a1.png"] = "rbxassetid://98546761697916", ["near_r4a1.png"] = "rbxassetid://86561589617474", ["ground_r4a1_1.png"] = "rbxassetid://108280608888790", ["props_r4a1.png"] = "rbxassetid://88769369846274", ["ground_r4a2_1.png"] = "rbxassetid://85486681117642", ["ground_r4a3_1.png"] = "rbxassetid://96575068202180", ["ground_r4a4_1.png"] = "rbxassetid://136066894609962", ["wall_r4b1.png"] = "rbxassetid://98532234413640", ["ground_r4b1_1.png"] = "rbxassetid://88887931673327", ["ground_r4b2_1.png"] = "rbxassetid://79877230107216", ["wall_r4b3.png"] = "rbxassetid://107012347372334", ["ground_r4b3_1.png"] = "rbxassetid://83501151151882", ["ground_r4bh_1.png"] = "rbxassetid://102258199515663", ["ground_r4b4_1.png"] = "rbxassetid://106845009391566", ["wall_r4c1.png"] = "rbxassetid://71375264584180", ["ground_r4c1_1.png"] = "rbxassetid://91599845869889", ["wall_r4c2.png"] = "rbxassetid://88127748464340", ["ground_r4c2_1.png"] = "rbxassetid://129647369434522", ["props_r4c2.png"] = "rbxassetid://70404282297717", ["ground_r4ch_1.png"] = "rbxassetid://103369433709088", ["ground_r4c3_1.png"] = "rbxassetid://123743019321609", ["wall_r4d1.png"] = "rbxassetid://123616397829506", ["ground_r4d1_1.png"] = "rbxassetid://72127690724163", ["ground_r4d2_1.png"] = "rbxassetid://131406388678943", ["far_seat.png"] = "rbxassetid://120679010601692", ["near_seat.png"] = "rbxassetid://100563375056858", ["ground_seat_1.png"] = "rbxassetid://95415409535077", ["props_seat.png"] = "rbxassetid://119293609470834", ["ground_sea1_1.png"] = "rbxassetid://116609311030052", ["ground_sea2_1.png"] = "rbxassetid://93028389629730", ["ground_r3b3_1.png"] = "rbxassetid://103749580294335", ["ground_r3b5_1.png"] = "rbxassetid://96138875389062", ["ground_r3b4_1.png"] = "rbxassetid://122662700242947", ["ground_r4d3_1.png"] = "rbxassetid://80335588821204", ["ground_r4e1_1.png"] = "rbxassetid://71537759534162", ["wall_sea5.png"] = "rbxassetid://121989276042041", ["ground_sea5_1.png"] = "rbxassetid://120770918735711", ["ground_sea6_1.png"] = "rbxassetid://82216607848324", ["ground_r1c4_1.png"] = "rbxassetid://98020574553503", ["ground_r2b5_1.png"] = "rbxassetid://105288065839384", ["ground_wkbox_1.png"] = "rbxassetid://91338045795001", ["ground_wkbox_archer_1.png"] = "rbxassetid://76783003928708", ["ground_wkbox_knight_1.png"] = "rbxassetid://86674566769428", ["ground_wkbox_thief_1.png"] = "rbxassetid://107497770886334", ["ground_wkbox_warden_1.png"] = "rbxassetid://125429445548286", ["ground_wkbox_bell_1.png"] = "rbxassetid://116309926664175", ["ground_wkbox_lava_1.png"] = "rbxassetid://89526117578602", ["ground_r2c4_1.png"] = "rbxassetid://115753437369109", ["ground_r2c5_1.png"] = "rbxassetid://80549291242645", ["ground_r3d4_1.png"] = "rbxassetid://118468232445975", ["ground_r3d5_1.png"] = "rbxassetid://100717555626942", ["ground_r3d6_1.png"] = "rbxassetid://120057668342899", ["ground_r3d7_1.png"] = "rbxassetid://89481600072984", ["ground_r4d4_1.png"] = "rbxassetid://117778839393938", ["ground_sea8_1.png"] = "rbxassetid://100524578086246", ["ground_r4es_1.png"] = "rbxassetid://116527014968544", ["sky_r5t.png"] = "rbxassetid://115094931307777", ["far_r5t.png"] = "rbxassetid://87176302845580", ["near_r5t.png"] = "rbxassetid://107173119210909", ["ground_r5t_1.png"] = "rbxassetid://72343598896697", ["ground_r5t_2.png"] = "rbxassetid://134915391029217", ["props_r5t.png"] = "rbxassetid://74725830594250", ["ground_r5a1_1.png"] = "rbxassetid://104164531855746", ["props_r5a1.png"] = "rbxassetid://105275404792834", ["ground_r5a2_1.png"] = "rbxassetid://134258329528328", ["ground_r5a3_1.png"] = "rbxassetid://138584641470840", ["ground_r5s_1.png"] = "rbxassetid://117873643997862", ["sky_r5b1.png"] = "rbxassetid://87697309527214", ["far_r5b1.png"] = "rbxassetid://114827264150815", ["near_r5b1.png"] = "rbxassetid://121509956508831", ["ground_r5b1_1.png"] = "rbxassetid://80843145668570", ["props_r5b1.png"] = "rbxassetid://116985178699182", ["wall_r5b2.png"] = "rbxassetid://117974200114249", ["ground_r5b2_1.png"] = "rbxassetid://135789367554139", ["sky_r5c1.png"] = "rbxassetid://75179065632782", ["far_r5c1.png"] = "rbxassetid://131778910913423", ["near_r5c1.png"] = "rbxassetid://123549444582364", ["ground_r5c1_1.png"] = "rbxassetid://100837127853989", ["ground_r5c2_1.png"] = "rbxassetid://95795447202239", ["sky_r6t.png"] = "rbxassetid://88713782722808", ["far_r6t.png"] = "rbxassetid://80708526280522", ["near_r6t.png"] = "rbxassetid://128648491074129", ["ground_r6t_1.png"] = "rbxassetid://96203260688789", ["ground_r6t_2.png"] = "rbxassetid://129471345296459", ["ground_r6t_3.png"] = "rbxassetid://72088853396273", ["props_r6t.png"] = "rbxassetid://120353333011119", ["sky_r6a1.png"] = "rbxassetid://114015334008007", ["far_r6a1.png"] = "rbxassetid://124333681312095", ["near_r6a1.png"] = "rbxassetid://136111136359156", ["ground_r6a1_1.png"] = "rbxassetid://76628997477531", ["ground_r6a2_1.png"] = "rbxassetid://103115459704253", ["ground_r6b1_1.png"] = "rbxassetid://118452130259893", ["ground_r6a3_1.png"] = "rbxassetid://132817610945664", ["ground_r6a4_1.png"] = "rbxassetid://126741872953085", ["ground_r6c1_1.png"] = "rbxassetid://138698270231891", ["ground_r6a5_1.png"] = "rbxassetid://81860623263569", ["ground_r6p_1.png"] = "rbxassetid://127992760045470", ["props_r6p.png"] = "rbxassetid://135878478821970", ["ground_r6st_1.png"] = "rbxassetid://135090130191142", ["sky_r6q1.png"] = "rbxassetid://88713782722808", ["far_r6q1.png"] = "rbxassetid://95646304108147", ["near_r6q1.png"] = "rbxassetid://103313202283228", ["ground_r6q1_1.png"] = "rbxassetid://82610004869265", ["ground_r6q2_1.png"] = "rbxassetid://130487348662724", ["ground_r6q3_1.png"] = "rbxassetid://125423185467045", ["ground_r6q4_1.png"] = "rbxassetid://100800453543450", ["ground_r6g1_1.png"] = "rbxassetid://123949144519710", ["ground_r6g2_1.png"] = "rbxassetid://137946647763735", ["ground_r6g3_1.png"] = "rbxassetid://111364312950466", ["ground_r6a6_1.png"] = "rbxassetid://76628997477531", ["wall_r6w1.png"] = "rbxassetid://87549579191898", ["ground_r6w1_1.png"] = "rbxassetid://129095480387554", ["ground_r6w2_1.png"] = "rbxassetid://137203874395095", ["ground_r6w3_1.png"] = "rbxassetid://128608573876114", ["ground_r6w0_1.png"] = "rbxassetid://118939417239048", ["sky_r7t.png"] = "rbxassetid://136638008876878", ["far_r7t.png"] = "rbxassetid://101097164115721", ["near_r7t.png"] = "rbxassetid://92035178340165", ["ground_r7t_1.png"] = "rbxassetid://117922430485946", ["ground_r7t_2.png"] = "rbxassetid://79790504363579", ["props_r7t.png"] = "rbxassetid://124673206894148", ["wall_r7a1.png"] = "rbxassetid://95997094554370", ["ground_r7a1_1.png"] = "rbxassetid://111303562266563", ["ground_r7a2_1.png"] = "rbxassetid://90682085533519", ["ground_r7a3_1.png"] = "rbxassetid://90183720259273", ["ground_r7av_1.png"] = "rbxassetid://79222029198065", ["wall_r7b1.png"] = "rbxassetid://126739031941436", ["ground_r7b1_1.png"] = "rbxassetid://82766062024006", ["ground_r7b2_1.png"] = "rbxassetid://87309854832658", ["ground_r7b3_1.png"] = "rbxassetid://85425405958304", ["ground_r7bv_1.png"] = "rbxassetid://75718229128832", ["ground_r7bl_1.png"] = "rbxassetid://98680507742307", ["ground_r7c0_1.png"] = "rbxassetid://82376442378781", ["ground_r7c1_1.png"] = "rbxassetid://71798359168834", ["ground_r7c2_1.png"] = "rbxassetid://118080836605248", ["ground_r7ck_1.png"] = "rbxassetid://97821175220258", ["wall_r7d1.png"] = "rbxassetid://118756623702794", ["ground_r7d1_1.png"] = "rbxassetid://71384676504970", ["sky_r7d2.png"] = "rbxassetid://96500338615786", ["far_r7d2.png"] = "rbxassetid://102811343395672", ["near_r7d2.png"] = "rbxassetid://117995477701969", ["ground_r7d2_1.png"] = "rbxassetid://73530282662645", ["ground_r7d3_1.png"] = "rbxassetid://134956070393478", ["ground_r7d4_1.png"] = "rbxassetid://137634869891572", ["sky_r8t.png"] = "rbxassetid://138762155342525", ["far_r8t.png"] = "rbxassetid://83199661805216", ["near_r8t.png"] = "rbxassetid://84775247603359", ["ground_r8t_1.png"] = "rbxassetid://86890685524639", ["ground_r8t_2.png"] = "rbxassetid://91438682047781", ["props_r8t.png"] = "rbxassetid://88252502401370", ["sky_r8a1.png"] = "rbxassetid://140666968307330", ["far_r8a1.png"] = "rbxassetid://79102545984490", ["near_r8a1.png"] = "rbxassetid://85733943370433", ["ground_r8a1_1.png"] = "rbxassetid://90917171281271", ["ground_r8a2_1.png"] = "rbxassetid://114647096195230", ["ground_r8a3_1.png"] = "rbxassetid://123616259784431", ["ground_r8av_1.png"] = "rbxassetid://113922391736454", ["sky_r8b1.png"] = "rbxassetid://106611344293310", ["far_r8b1.png"] = "rbxassetid://78182313034494", ["near_r8b1.png"] = "rbxassetid://76367103829134", ["ground_r8b1_1.png"] = "rbxassetid://137159097104108", ["ground_r8b2_1.png"] = "rbxassetid://103446440717922", ["ground_r8b3_1.png"] = "rbxassetid://121172214897805", ["ground_r8bv_1.png"] = "rbxassetid://84580491912199", ["ground_r8bl_1.png"] = "rbxassetid://101315043982083", ["sky_r8c0.png"] = "rbxassetid://107093604665088", ["far_r8c0.png"] = "rbxassetid://95714690552778", ["near_r8c0.png"] = "rbxassetid://112455873204677", ["ground_r8c0_1.png"] = "rbxassetid://125628357868316", ["ground_r8c1_1.png"] = "rbxassetid://125088518600944", ["ground_r8c2_1.png"] = "rbxassetid://102118612723469", ["ground_r8ck_1.png"] = "rbxassetid://107736817847129", ["sky_r8d1.png"] = "rbxassetid://80679732624858", ["far_r8d1.png"] = "rbxassetid://76776207419542", ["near_r8d1.png"] = "rbxassetid://108868670098387", ["ground_r8d1_1.png"] = "rbxassetid://134277962268584", ["ground_r8d2_1.png"] = "rbxassetid://80128027593874", ["ground_r8d3_1.png"] = "rbxassetid://109763608205960", ["ground_r8d4_1.png"] = "rbxassetid://125619595301876", ["ground_r8fd_1.png"] = "rbxassetid://138804052029747", ["ground_wkbox_claw_1.png"] = "rbxassetid://129616730010736", ["sky_r9fd.png"] = "rbxassetid://102827516553643", ["far_r9fd.png"] = "rbxassetid://134738020733815", ["near_r9fd.png"] = "rbxassetid://105892327269169", ["ground_r9fd_1.png"] = "rbxassetid://129754038189964", ["props_r9fd.png"] = "rbxassetid://82807057324680", ["ground_wkbox_tail_1.png"] = "rbxassetid://134261704797843", ["sky_r9wh.png"] = "rbxassetid://137106887647395", ["far_r9wh.png"] = "rbxassetid://137917512341919", ["near_r9wh.png"] = "rbxassetid://132449244147687", ["ground_r9wh_1.png"] = "rbxassetid://130277119247955", ["ground_wkbox_whale_1.png"] = "rbxassetid://82701507923301", ["sky_r9cp.png"] = "rbxassetid://137106887647395", ["far_r9cp.png"] = "rbxassetid://137917512341919", ["near_r9cp.png"] = "rbxassetid://132449244147687", ["ground_r9cp_1.png"] = "rbxassetid://132947497488055", ["ground_wkbox_colossus_1.png"] = "rbxassetid://135413689956513", ["sky_r9t.png"] = "rbxassetid://79587836171727", ["far_r9t.png"] = "rbxassetid://124642761250453", ["near_r9t.png"] = "rbxassetid://102067396289360", ["ground_r9t_1.png"] = "rbxassetid://123294085503752", ["ground_r9t_2.png"] = "rbxassetid://136544735290760", ["ground_r9a1_1.png"] = "rbxassetid://94073460337910", ["ground_r9a2_1.png"] = "rbxassetid://73942752562768", ["ground_r9a3_1.png"] = "rbxassetid://80350736683683", ["ground_r9av_1.png"] = "rbxassetid://131340333522026", ["sky_r9b1.png"] = "rbxassetid://77350317152864", ["far_r9b1.png"] = "rbxassetid://86372687257182", ["near_r9b1.png"] = "rbxassetid://71175755874406", ["ground_r9b1_1.png"] = "rbxassetid://94246416090558", ["ground_r9b2_1.png"] = "rbxassetid://78744642160374", ["ground_r9b3_1.png"] = "rbxassetid://133705565077212", ["ground_r9bv_1.png"] = "rbxassetid://74948077601444", ["ground_r9bl_1.png"] = "rbxassetid://90129763024349", ["ground_r9c0_1.png"] = "rbxassetid://125092543795957", ["ground_r9c1_1.png"] = "rbxassetid://73039429864943", ["ground_r9c2_1.png"] = "rbxassetid://129780630717103", ["ground_r9ck_1.png"] = "rbxassetid://88777029014658", ["ground_r9d1_1.png"] = "rbxassetid://99811099981608", ["ground_r9d2_1.png"] = "rbxassetid://133732580459852", ["ground_r9d3_1.png"] = "rbxassetid://114877360178625", ["ground_r9d4_1.png"] = "rbxassetid://105139155489367", ["ground_r5a4_1.png"] = "rbxassetid://139407789223371", ["ground_r5a5_1.png"] = "rbxassetid://131021935148380", ["ground_r5a6_1.png"] = "rbxassetid://81392000467660", ["ground_r5a8_1.png"] = "rbxassetid://108557592109217", ["ground_r5a7_1.png"] = "rbxassetid://109757841632236", ["ground_r1bl_1.png"] = "rbxassetid://102105250491349", ["ground_r2bl_1.png"] = "rbxassetid://94977117622940", ["ground_r2cl_1.png"] = "rbxassetid://120682725194519", ["ground_r3al_1.png"] = "rbxassetid://84627906941424", ["ground_r3cl_1.png"] = "rbxassetid://81455567612452", ["ground_r4bl_1.png"] = "rbxassetid://103887471752415", ["ground_r4bm_1.png"] = "rbxassetid://116986872706531", ["ground_r4cm_1.png"] = "rbxassetid://124896963552012", ["ground_r4dm_1.png"] = "rbxassetid://92856917737887", ["ground_r5fd_1.png"] = "rbxassetid://106988142771032", ["ground_wkbox_first_1.png"] = "rbxassetid://132230459344069", ["ground_wkbox_wyrm_1.png"] = "rbxassetid://91401129071569", ["ground_r4cl_1.png"] = "rbxassetid://133911299211715", ["ground_r4dl_1.png"] = "rbxassetid://78653230925094", ["ground_r1bh_1.png"] = "rbxassetid://115812173236187", ["ground_r2ah_1.png"] = "rbxassetid://118410034190596", ["ground_r2bh_1.png"] = "rbxassetid://132009986769568", ["ground_r3bh_1.png"] = "rbxassetid://96556557013634", ["ground_r4ah_1.png"] = "rbxassetid://92032601099726", ["ground_r4dh_1.png"] = "rbxassetid://89555109280377", ["ground_sea3_1.png"] = "rbxassetid://73022952797720", ["ground_seaf_1.png"] = "rbxassetid://136179698367792", ["ground_sea4_1.png"] = "rbxassetid://133488858131653", ["ground_sea7_1.png"] = "rbxassetid://124740971075210", ["ground_dg1_1.png"] = "rbxassetid://102570354131734", ["ground_dg2_1.png"] = "rbxassetid://101634884884276", ["ground_dg3_1.png"] = "rbxassetid://132009986769568", ["ground_dg4_1.png"] = "rbxassetid://82381509326127", ["ground_dg5_1.png"] = "rbxassetid://83865675848186", ["ground_dg6_1.png"] = "rbxassetid://118281609363985", ["ground_dg7_1.png"] = "rbxassetid://89481600072984", ["ground_dg8_1.png"] = "rbxassetid://82580668480525", ["ground_dg9_1.png"] = "rbxassetid://73094631804062", ["ground_dg10_1.png"] = "rbxassetid://119381708655579", ["ground_dg11_1.png"] = "rbxassetid://139731007351262", ["ground_dg12_1.png"] = "rbxassetid://139731007351262", ["ground_dg13_1.png"] = "rbxassetid://97450255721297", ["back_ct_store.png"] = "rbxassetid://126366947246540", ["back_ct_smith.png"] = "rbxassetid://136337303330969", ["back_ct_storage.png"] = "rbxassetid://134573437628573", ["back_ct_auction.png"] = "rbxassetid://111002919148565", ["back_ct_office.png"] = "rbxassetid://130229467844565", ["back_ct_harbor.png"] = "rbxassetid://96974337406579", ["back_ct_inn.png"] = "rbxassetid://110896398622871", ["back_ct_fisher.png"] = "rbxassetid://128557373754841", ["back_ct_stable.png"] = "rbxassetid://110252516764726", ["back_ct_spice.png"] = "rbxassetid://117260792010676", ["back_ct_guardpost.png"] = "rbxassetid://77243987648482", ["back_ct_musician.png"] = "rbxassetid://117717247885748", ["back_ct_flower.png"] = "rbxassetid://111657630555738", ["back_ct_oldhouse.png"] = "rbxassetid://98177958007897", ["back_ct_scribe.png"] = "rbxassetid://91218960586498", ["back_ct_maid.png"] = "rbxassetid://129403102377941", ["back_ct_castle.png"] = "rbxassetid://131842355562662", ["back_ct_terrace.png"] = "rbxassetid://82185564261733", ["vista_ct_terrace.png"] = "rbxassetid://72001134778535", ["back_ct_tower.png"] = "rbxassetid://111423026181041", ["back_r5_hut.png"] = "rbxassetid://114987848254757", ["back_r5_fame.png"] = "rbxassetid://85771386359338", ["back_r6_fame.png"] = "rbxassetid://85771386359338", ["back_r7_fame.png"] = "rbxassetid://85771386359338", ["back_r8_fame.png"] = "rbxassetid://85771386359338", ["back_r9_fame.png"] = "rbxassetid://85771386359338", ["sea_ship_out.png"] = "rbxassetid://80754181448263", ["ship_ship_out.png"] = "rbxassetid://92462106500365", ["sea_ship_home.png"] = "rbxassetid://126176094324469", ["ship_ship_home.png"] = "rbxassetid://102557987604449", ["sea_ship_sea_out.png"] = "rbxassetid://126176094324469", ["ship_ship_sea_out.png"] = "rbxassetid://102557987604449", ["sea_ship_sea_home.png"] = "rbxassetid://126176094324469", ["ship_ship_sea_home.png"] = "rbxassetid://102557987604449", ["sea_air_out.png"] = "rbxassetid://112775081132374", ["ship_air_out.png"] = "rbxassetid://108949678734397", ["sea_air_home.png"] = "rbxassetid://112775081132374", ["ship_air_home.png"] = "rbxassetid://108949678734397", ["sea_whale_out.png"] = "rbxassetid://130891657693390", ["ship_whale_out.png"] = "rbxassetid://121703751250679", ["sea_canal_out.png"] = "rbxassetid://126176094324469", ["ship_canal_out.png"] = "rbxassetid://102557987604449", ["sea_canal_home.png"] = "rbxassetid://126176094324469", ["ship_canal_home.png"] = "rbxassetid://102557987604449", ["sea_air_clock.png"] = "rbxassetid://112775081132374", ["ship_air_clock.png"] = "rbxassetid://108949678734397", ["sea_air_capital.png"] = "rbxassetid://112775081132374", ["ship_air_capital.png"] = "rbxassetid://108949678734397", ["sea_air_north.png"] = "rbxassetid://112775081132374", ["ship_air_north.png"] = "rbxassetid://108949678734397", ["sea_air_northhome.png"] = "rbxassetid://112775081132374", ["ship_air_northhome.png"] = "rbxassetid://108949678734397", ["sea_sand_south.png"] = "rbxassetid://124188795229074", ["ship_sand_south.png"] = "rbxassetid://102557987604449", ["sea_sand_north.png"] = "rbxassetid://122722514873105", ["ship_sand_north.png"] = "rbxassetid://102557987604449", ["sea_whale_home.png"] = "rbxassetid://140687238273307", ["ship_whale_home.png"] = "rbxassetid://83495591793026", ["back_ct_guild.png"] = "rbxassetid://72475772917295", ["props_ct_guild.png"] = "rbxassetid://120814372999055", ["back_in_gboss.png"] = "rbxassetid://94505774173047", ["worldmap_r1.png"] = "rbxassetid://102843140318075", ["worldmap_city.png"] = "rbxassetid://122109754685398", ["worldmap_r2.png"] = "rbxassetid://100140236436154", ["worldmap_sea.png"] = "rbxassetid://92576107471427", ["worldmap_r3.png"] = "rbxassetid://139284205415304", ["worldmap_r4.png"] = "rbxassetid://140105596121121", ["worldmap_r5.png"] = "rbxassetid://124153921567943", ["worldmap_r6.png"] = "rbxassetid://140177311731814", ["worldmap_r7.png"] = "rbxassetid://71825796333472", ["worldmap_r8.png"] = "rbxassetid://120634742462263", ["worldmap_r9.png"] = "rbxassetid://129923565762434", ["worldmap_world.png"] = "rbxassetid://83542031867796", ["ui_kit.png"] = "rbxassetid://102190947158060", ["font_small_1.png"] = "rbxassetid://105450659975716", ["font_small_2.png"] = "rbxassetid://107436252829336", ["font_small_o_1.png"] = "rbxassetid://97414893618224", ["font_small_o_2.png"] = "rbxassetid://103679168006398", ["font_body_o_1.png"] = "rbxassetid://111645782980424", ["font_body_o_2.png"] = "rbxassetid://83949705319808", ["font_body_o_3.png"] = "rbxassetid://122937040402111", ["font_more_body.png"] = "rbxassetid://130883842305341", ["font_more_title.png"] = "rbxassetid://131806764318627", ["font_more_title_2.png"] = "rbxassetid://81423911847487", ["font_more_small.png"] = "rbxassetid://108183552852687", ["font_more_small_o.png"] = "rbxassetid://102606667635554", ["font_more_body_o.png"] = "rbxassetid://126974346186880", ["portal.png"] = "rbxassetid://73946472428073", ["title_sky.png"] = "rbxassetid://127573656029589", ["title_clouds.png"] = "rbxassetid://89882326454014", ["title_ridge.png"] = "rbxassetid://129071355183212", ["title_logo.png"] = "rbxassetid://114259324331432", ["title_logo_en.png"] = "rbxassetid://137720983643436", ["cine_mural_axion.png"] = "rbxassetid://75681092154576", ["cine_mural_riven.png"] = "rbxassetid://99331828874405", ["cine_mural_reaper.png"] = "rbxassetid://76473369861673", ["cine_mural_mooni.png"] = "rbxassetid://112784522891949", ["cine_mural_salamander.png"] = "rbxassetid://106361966737710", ["shop_bg.png"] = "rbxassetid://108894476720705", ["bossbar.png"] = "rbxassetid://88141973924954" }
 
 end
 MODULES['ReplicatedStorage/shared/lune/data/attend.generated'] = function(script, game, require, task, os, typeof, Vector2, Random, Color3, UDim2, Enum, Instance, warn, print, workspace, tick)
@@ -15240,32 +15240,32 @@ return {
 		},
 		bosschest = {
 			name = "보상 상자",
-			fw = 34,
-			fh = 36,
-			ox = 17,
-			oy = 35,
+			fw = 39,
+			fh = 33,
+			ox = 19,
+			oy = 32,
 			clips = {
 				idle = {
 					fps = 4,
 					frames = {
-						{ 3, 517, 764, 28, 24, 6, 12 },
+						{ 3, 556, 764, 27, 22, 6, 11 },
 					},
 				},
 				open = {
 					fps = 12,
 					frames = {
-						{ 3, 517, 764, 28, 24, 5, 12 },
-						{ 3, 547, 764, 27, 24, 7, 12 },
-						{ 3, 517, 764, 28, 24, 5, 12 },
-						{ 3, 487, 764, 28, 29, 6, 7 },
-						{ 3, 487, 764, 28, 29, 6, 7 },
-						{ 3, 457, 764, 28, 35, 6, 1 },
+						{ 3, 556, 764, 27, 22, 5, 11 },
+						{ 3, 556, 764, 27, 22, 7, 11 },
+						{ 3, 556, 764, 27, 22, 5, 11 },
+						{ 3, 523, 764, 31, 23, 4, 10 },
+						{ 3, 486, 764, 35, 24, 2, 9 },
+						{ 3, 457, 764, 27, 32, 6, 1 },
 					},
 				},
 				done = {
 					fps = 4,
 					frames = {
-						{ 3, 457, 764, 28, 35, 6, 1 },
+						{ 3, 457, 764, 27, 32, 6, 1 },
 					},
 				},
 			},
@@ -15281,10 +15281,10 @@ return {
 				idle = {
 					fps = 3,
 					frames = {
-						{ 3, 576, 764, 21, 28, 3, 6 },
-						{ 3, 599, 764, 21, 27, 3, 7 },
-						{ 3, 622, 764, 21, 27, 3, 7 },
-						{ 3, 599, 764, 21, 27, 3, 7 },
+						{ 3, 585, 764, 21, 28, 3, 6 },
+						{ 3, 608, 764, 21, 27, 3, 7 },
+						{ 3, 631, 764, 21, 27, 3, 7 },
+						{ 3, 608, 764, 21, 27, 3, 7 },
 					},
 				},
 			},
@@ -15300,10 +15300,10 @@ return {
 				idle = {
 					fps = 3,
 					frames = {
-						{ 3, 645, 764, 26, 20, 3, 6 },
-						{ 3, 673, 764, 26, 19, 3, 7 },
-						{ 3, 701, 764, 26, 19, 3, 7 },
-						{ 3, 673, 764, 26, 19, 3, 7 },
+						{ 3, 654, 764, 26, 20, 3, 6 },
+						{ 3, 682, 764, 26, 19, 3, 7 },
+						{ 3, 710, 764, 26, 19, 3, 7 },
+						{ 3, 682, 764, 26, 19, 3, 7 },
 					},
 				},
 			},
@@ -15319,10 +15319,10 @@ return {
 				idle = {
 					fps = 3,
 					frames = {
-						{ 3, 779, 764, 23, 25, 3, 6 },
-						{ 3, 729, 764, 23, 26, 3, 5 },
-						{ 3, 754, 764, 23, 26, 3, 5 },
-						{ 3, 804, 764, 23, 25, 3, 6 },
+						{ 3, 788, 764, 23, 25, 3, 6 },
+						{ 3, 738, 764, 23, 26, 3, 5 },
+						{ 3, 763, 764, 23, 26, 3, 5 },
+						{ 3, 813, 764, 23, 25, 3, 6 },
 					},
 				},
 			},
@@ -15338,53 +15338,53 @@ return {
 				idle = {
 					fps = 4,
 					frames = {
-						{ 3, 2, 893, 41, 25, 14, 3 },
-						{ 3, 45, 893, 41, 24, 14, 4 },
-						{ 3, 45, 893, 41, 24, 14, 4 },
-						{ 3, 2, 893, 41, 25, 14, 3 },
+						{ 3, 47, 893, 41, 25, 14, 3 },
+						{ 3, 90, 893, 41, 24, 14, 4 },
+						{ 3, 90, 893, 41, 24, 14, 4 },
+						{ 3, 47, 893, 41, 25, 14, 3 },
 					},
 				},
 				idle_front = {
 					fps = 4,
 					frames = {
-						{ 3, 252, 893, 18, 19, 25, 9 },
-						{ 3, 272, 893, 18, 19, 25, 9 },
-						{ 3, 272, 893, 18, 19, 25, 9 },
-						{ 3, 252, 893, 18, 19, 25, 9 },
+						{ 3, 297, 893, 18, 19, 25, 9 },
+						{ 3, 317, 893, 18, 19, 25, 9 },
+						{ 3, 317, 893, 18, 19, 25, 9 },
+						{ 3, 297, 893, 18, 19, 25, 9 },
 					},
 				},
 				run = {
 					fps = 12,
 					frames = {
-						{ 3, 135, 893, 55, 21, 0, 5 },
-						{ 3, 973, 764, 43, 25, 7, 3 },
-						{ 3, 879, 764, 45, 26, 5, 2 },
-						{ 3, 88, 893, 45, 23, 7, 3 },
-						{ 3, 926, 764, 45, 25, 7, 3 },
-						{ 3, 829, 764, 48, 26, 4, 2 },
+						{ 3, 180, 893, 55, 21, 0, 5 },
+						{ 3, 2, 893, 43, 25, 7, 3 },
+						{ 3, 888, 764, 45, 26, 5, 2 },
+						{ 3, 133, 893, 45, 23, 7, 3 },
+						{ 3, 935, 764, 45, 25, 7, 3 },
+						{ 3, 838, 764, 48, 26, 4, 2 },
 					},
 				},
 				run_front = {
 					fps = 12,
 					frames = {
-						{ 3, 312, 893, 18, 14, 21, 8 },
-						{ 3, 192, 893, 18, 20, 21, 8 },
-						{ 3, 212, 893, 18, 20, 21, 8 },
-						{ 3, 292, 893, 18, 18, 21, 8 },
-						{ 3, 232, 893, 18, 20, 21, 8 },
-						{ 3, 332, 893, 18, 13, 21, 8 },
+						{ 3, 357, 893, 18, 14, 21, 8 },
+						{ 3, 237, 893, 18, 20, 21, 8 },
+						{ 3, 257, 893, 18, 20, 21, 8 },
+						{ 3, 337, 893, 18, 18, 21, 8 },
+						{ 3, 277, 893, 18, 20, 21, 8 },
+						{ 3, 377, 893, 18, 13, 21, 8 },
 					},
 				},
 				jump = {
 					fps = 8,
 					frames = {
-						{ 3, 135, 893, 55, 21, 0, 5 },
+						{ 3, 180, 893, 55, 21, 0, 5 },
 					},
 				},
 				jump_front = {
 					fps = 8,
 					frames = {
-						{ 3, 312, 893, 18, 14, 21, 8 },
+						{ 3, 357, 893, 18, 14, 21, 8 },
 					},
 				},
 			},
@@ -15400,53 +15400,53 @@ return {
 				idle = {
 					fps = 4,
 					frames = {
-						{ 3, 388, 893, 31, 37, 14, 2 },
-						{ 3, 465, 893, 31, 36, 14, 3 },
-						{ 3, 465, 893, 31, 36, 14, 3 },
-						{ 3, 388, 893, 31, 37, 14, 2 },
+						{ 3, 433, 893, 31, 37, 14, 2 },
+						{ 3, 510, 893, 31, 36, 14, 3 },
+						{ 3, 510, 893, 31, 36, 14, 3 },
+						{ 3, 433, 893, 31, 37, 14, 2 },
 					},
 				},
 				idle_front = {
 					fps = 4,
 					frames = {
-						{ 3, 742, 893, 18, 17, 18, 22 },
-						{ 3, 762, 893, 18, 17, 18, 22 },
-						{ 3, 762, 893, 18, 17, 18, 22 },
-						{ 3, 742, 893, 18, 17, 18, 22 },
+						{ 3, 787, 893, 18, 17, 18, 22 },
+						{ 3, 807, 893, 18, 17, 18, 22 },
+						{ 3, 807, 893, 18, 17, 18, 22 },
+						{ 3, 787, 893, 18, 17, 18, 22 },
 					},
 				},
 				run = {
 					fps = 12,
 					frames = {
-						{ 3, 531, 893, 49, 31, 0, 6 },
-						{ 3, 582, 893, 39, 30, 14, 9 },
-						{ 3, 623, 893, 37, 30, 13, 9 },
-						{ 3, 498, 893, 31, 34, 13, 3 },
-						{ 3, 352, 893, 34, 38, 12, 1 },
-						{ 3, 421, 893, 42, 36, 5, 3 },
+						{ 3, 576, 893, 49, 31, 0, 6 },
+						{ 3, 627, 893, 39, 30, 14, 9 },
+						{ 3, 668, 893, 37, 30, 13, 9 },
+						{ 3, 543, 893, 31, 34, 13, 3 },
+						{ 3, 397, 893, 34, 38, 12, 1 },
+						{ 3, 466, 893, 42, 36, 5, 3 },
 					},
 				},
 				run_front = {
 					fps = 12,
 					frames = {
-						{ 3, 802, 893, 18, 13, 18, 20 },
-						{ 3, 662, 893, 18, 19, 18, 20 },
-						{ 3, 722, 893, 18, 18, 18, 20 },
-						{ 3, 782, 893, 18, 17, 18, 20 },
-						{ 3, 682, 893, 18, 19, 18, 20 },
-						{ 3, 702, 893, 18, 19, 18, 20 },
+						{ 3, 847, 893, 18, 13, 18, 20 },
+						{ 3, 707, 893, 18, 19, 18, 20 },
+						{ 3, 767, 893, 18, 18, 18, 20 },
+						{ 3, 827, 893, 18, 17, 18, 20 },
+						{ 3, 727, 893, 18, 19, 18, 20 },
+						{ 3, 747, 893, 18, 19, 18, 20 },
 					},
 				},
 				jump = {
 					fps = 8,
 					frames = {
-						{ 3, 531, 893, 49, 31, 0, 6 },
+						{ 3, 576, 893, 49, 31, 0, 6 },
 					},
 				},
 				jump_front = {
 					fps = 8,
 					frames = {
-						{ 3, 802, 893, 18, 13, 18, 20 },
+						{ 3, 847, 893, 18, 13, 18, 20 },
 					},
 				},
 			},
@@ -15462,53 +15462,53 @@ return {
 				idle = {
 					fps = 4,
 					frames = {
-						{ 3, 950, 893, 37, 23, 11, 2 },
-						{ 3, 2, 933, 37, 22, 11, 3 },
-						{ 3, 2, 933, 37, 22, 11, 3 },
-						{ 3, 950, 893, 37, 23, 11, 2 },
+						{ 3, 2, 933, 37, 23, 11, 2 },
+						{ 3, 41, 933, 37, 22, 11, 3 },
+						{ 3, 41, 933, 37, 22, 11, 3 },
+						{ 3, 2, 933, 37, 23, 11, 2 },
 					},
 				},
 				idle_front = {
 					fps = 4,
 					frames = {
-						{ 3, 167, 933, 18, 19, 18, 6 },
-						{ 3, 187, 933, 18, 19, 18, 6 },
-						{ 3, 187, 933, 18, 19, 18, 6 },
-						{ 3, 167, 933, 18, 19, 18, 6 },
+						{ 3, 206, 933, 18, 19, 18, 6 },
+						{ 3, 226, 933, 18, 19, 18, 6 },
+						{ 3, 226, 933, 18, 19, 18, 6 },
+						{ 3, 206, 933, 18, 19, 18, 6 },
 					},
 				},
 				run = {
 					fps = 12,
 					frames = {
-						{ 3, 80, 933, 46, 20, 0, 3 },
-						{ 3, 128, 933, 37, 20, 9, 5 },
-						{ 3, 41, 933, 37, 21, 9, 4 },
-						{ 3, 910, 893, 38, 23, 7, 0 },
-						{ 3, 867, 893, 41, 23, 4, 2 },
-						{ 3, 822, 893, 43, 23, 2, 2 },
+						{ 3, 119, 933, 46, 20, 0, 3 },
+						{ 3, 167, 933, 37, 20, 9, 5 },
+						{ 3, 80, 933, 37, 21, 9, 4 },
+						{ 3, 955, 893, 38, 23, 7, 0 },
+						{ 3, 912, 893, 41, 23, 4, 2 },
+						{ 3, 867, 893, 43, 23, 2, 2 },
 					},
 				},
 				run_front = {
 					fps = 12,
 					frames = {
-						{ 3, 307, 933, 18, 14, 12, 6 },
-						{ 3, 267, 933, 18, 17, 12, 6 },
-						{ 3, 207, 933, 18, 19, 12, 6 },
-						{ 3, 227, 933, 18, 19, 12, 4 },
-						{ 3, 247, 933, 18, 19, 12, 6 },
-						{ 3, 287, 933, 18, 15, 12, 6 },
+						{ 3, 346, 933, 18, 14, 12, 6 },
+						{ 3, 306, 933, 18, 17, 12, 6 },
+						{ 3, 246, 933, 18, 19, 12, 6 },
+						{ 3, 266, 933, 18, 19, 12, 4 },
+						{ 3, 286, 933, 18, 19, 12, 6 },
+						{ 3, 326, 933, 18, 15, 12, 6 },
 					},
 				},
 				jump = {
 					fps = 8,
 					frames = {
-						{ 3, 80, 933, 46, 20, 0, 3 },
+						{ 3, 119, 933, 46, 20, 0, 3 },
 					},
 				},
 				jump_front = {
 					fps = 8,
 					frames = {
-						{ 3, 307, 933, 18, 14, 12, 6 },
+						{ 3, 346, 933, 18, 14, 12, 6 },
 					},
 				},
 			},
@@ -15524,49 +15524,49 @@ return {
 				idle = {
 					fps = 3,
 					frames = {
-						{ 3, 410, 933, 79, 71, 6, 4 },
-						{ 3, 795, 933, 79, 70, 6, 5 },
-						{ 3, 795, 933, 79, 70, 6, 5 },
-						{ 3, 410, 933, 79, 71, 6, 4 },
+						{ 3, 449, 933, 79, 71, 6, 4 },
+						{ 3, 834, 933, 79, 70, 6, 5 },
+						{ 3, 834, 933, 79, 70, 6, 5 },
+						{ 3, 449, 933, 79, 71, 6, 4 },
 					},
 				},
 				idle_front = {
 					fps = 3,
 					frames = {
-						{ 3, 732, 933, 19, 71, 33, 4 },
-						{ 3, 753, 933, 19, 71, 33, 4 },
-						{ 3, 753, 933, 19, 71, 33, 4 },
-						{ 3, 732, 933, 19, 71, 33, 4 },
+						{ 3, 771, 933, 19, 71, 33, 4 },
+						{ 3, 792, 933, 19, 71, 33, 4 },
+						{ 3, 792, 933, 19, 71, 33, 4 },
+						{ 3, 771, 933, 19, 71, 33, 4 },
 					},
 				},
 				run = {
 					fps = 5,
 					frames = {
-						{ 3, 572, 933, 78, 71, 6, 4 },
-						{ 3, 327, 933, 81, 71, 6, 4 },
-						{ 3, 491, 933, 79, 71, 6, 4 },
-						{ 3, 652, 933, 78, 71, 6, 4 },
+						{ 3, 611, 933, 78, 71, 6, 4 },
+						{ 3, 366, 933, 81, 71, 6, 4 },
+						{ 3, 530, 933, 79, 71, 6, 4 },
+						{ 3, 691, 933, 78, 71, 6, 4 },
 					},
 				},
 				run_front = {
 					fps = 5,
 					frames = {
-						{ 3, 732, 933, 19, 71, 33, 4 },
-						{ 3, 774, 933, 19, 71, 33, 4 },
-						{ 3, 897, 933, 19, 69, 33, 4 },
-						{ 3, 876, 933, 19, 70, 33, 4 },
+						{ 3, 771, 933, 19, 71, 33, 4 },
+						{ 3, 813, 933, 19, 71, 33, 4 },
+						{ 3, 936, 933, 19, 69, 33, 4 },
+						{ 3, 915, 933, 19, 70, 33, 4 },
 					},
 				},
 				jump = {
 					fps = 6,
 					frames = {
-						{ 3, 572, 933, 78, 71, 6, 4 },
+						{ 3, 611, 933, 78, 71, 6, 4 },
 					},
 				},
 				jump_front = {
 					fps = 6,
 					frames = {
-						{ 3, 732, 933, 19, 71, 33, 4 },
+						{ 3, 771, 933, 19, 71, 33, 4 },
 					},
 				},
 			},
@@ -15658,14 +15658,14 @@ return {
 				idle = {
 					fps = 8,
 					frames = {
-						{ 3, 918, 933, 76, 39, 13, 3 },
-						{ 4, 161, 2, 78, 37, 11, 5 },
-						{ 4, 503, 2, 84, 35, 5, 9 },
-						{ 4, 852, 2, 87, 33, 2, 14 },
-						{ 4, 675, 2, 85, 34, 4, 14 },
+						{ 4, 2, 2, 76, 39, 13, 3 },
+						{ 4, 239, 2, 78, 37, 11, 5 },
+						{ 4, 581, 2, 84, 35, 5, 9 },
+						{ 4, 930, 2, 87, 33, 2, 14 },
+						{ 4, 753, 2, 85, 34, 4, 14 },
 						{ 4, 89, 43, 83, 33, 6, 13 },
-						{ 4, 589, 2, 84, 35, 5, 9 },
-						{ 4, 80, 2, 79, 38, 10, 3 },
+						{ 4, 667, 2, 84, 35, 5, 9 },
+						{ 4, 158, 2, 79, 38, 10, 3 },
 					},
 				},
 				idle_front = {
@@ -15684,12 +15684,12 @@ return {
 				run = {
 					fps = 9,
 					frames = {
-						{ 4, 2, 2, 76, 39, 13, 3 },
-						{ 4, 330, 2, 83, 36, 6, 7 },
-						{ 4, 762, 2, 88, 33, 1, 12 },
-						{ 4, 415, 2, 86, 35, 3, 13 },
+						{ 4, 80, 2, 76, 39, 13, 3 },
+						{ 4, 408, 2, 83, 36, 6, 7 },
+						{ 4, 840, 2, 88, 33, 1, 12 },
+						{ 4, 493, 2, 86, 35, 3, 13 },
 						{ 4, 2, 43, 85, 33, 3, 13 },
-						{ 4, 241, 2, 87, 36, 2, 7 },
+						{ 4, 319, 2, 87, 36, 2, 7 },
 					},
 				},
 				run_front = {
@@ -15706,12 +15706,12 @@ return {
 				jump = {
 					fps = 9,
 					frames = {
-						{ 4, 2, 2, 76, 39, 13, 3 },
-						{ 4, 330, 2, 83, 36, 6, 7 },
-						{ 4, 762, 2, 88, 33, 1, 12 },
-						{ 4, 415, 2, 86, 35, 3, 13 },
+						{ 4, 80, 2, 76, 39, 13, 3 },
+						{ 4, 408, 2, 83, 36, 6, 7 },
+						{ 4, 840, 2, 88, 33, 1, 12 },
+						{ 4, 493, 2, 86, 35, 3, 13 },
 						{ 4, 2, 43, 85, 33, 3, 13 },
-						{ 4, 241, 2, 87, 36, 2, 7 },
+						{ 4, 319, 2, 87, 36, 2, 7 },
 					},
 				},
 				jump_front = {
@@ -39581,7 +39581,7 @@ return {
 		{ id = "potion2", tab = "use", kind = "potion", name = "달빛 물약", short = "물약", icon = "potion_m", stack = 200, sell = 16, text = "마시면 체력을 50% 되찾는다.", lv = 30, heal = 50, from = false, quest = false, need = false, amount = false, paid = false, dust = 1.05, bound = false, box = false, cos = false, random = false },
 		{ id = "potion3", tab = "use", kind = "potion", name = "큰 달빛 물약", short = "큰 물약", icon = "potion_l", stack = 200, sell = 46, text = "마시면 체력을 70% 되찾는다.", lv = 60, heal = 70, from = false, quest = false, need = false, amount = false, paid = false, dust = 2.875, bound = false, box = false, cos = false, random = false },
 		{ id = "potion4", tab = "use", kind = "potion", name = "맑은 달빛 물약", short = "맑은 물약", icon = "potion_star", stack = 200, sell = 102, text = "마시면 체력을 100% 되찾는다.", lv = 100, heal = 100, from = false, quest = false, need = false, amount = false, paid = false, dust = 6.375, bound = false, box = false, cos = false, random = false },
-		{ id = "scroll_return", tab = "use", kind = "scroll", name = "귀환 주문서", short = "귀환", icon = "scroll", stack = 200, sell = 20, text = "쓰면 가장 가까운 마을로 돌아간다. 쓰러져 있을 때 · 배 위에서는 쓸 수 없다.", lv = false, heal = false, from = false, quest = false, need = false, amount = false, paid = false, dust = 1.25, bound = false, box = false, cos = false, random = false },
+		{ id = "scroll_return", tab = "use", kind = "scroll", name = "귀환 주문서", short = "귀환", icon = "scroll", stack = 200, sell = 20, text = "가장 가까운 마을로 돌아간다. 쓰러져 있을 때 · 배 위 · 보스와 싸우는 중에는 쓸 수 없다.", lv = false, heal = false, from = false, quest = false, need = false, amount = false, paid = false, dust = 1.25, bound = false, box = false, cos = false, random = false },
 		{ id = "charm", tab = "use", kind = "charm", name = "달빛 부적", short = "부적", icon = "charm", stack = 200, sell = 1, text = "쓰면 쓰러진 뒤의 벌칙(약해짐 — 경험치 · 물건을 80% 덜 얻는다)이 바로 풀린다.", lv = false, heal = false, from = false, quest = false, need = false, amount = false, paid = false, dust = false, bound = false, box = false, cos = false, random = false },
 		{ id = "statreset", tab = "use", kind = "reset", name = "능력치 초기화 주문서", short = "초기화", icon = "paper", stack = 200, sell = 1, text = "쓰면 찍은 능력치(힘 · 민첩 · 지능 · 운 · 체력)를 모두 되돌려 다시 찍을 수 있다.", lv = false, heal = false, from = false, quest = false, need = false, amount = false, paid = false, dust = false, bound = false, box = false, cos = false, random = false },
 		{ id = "etc_plate", tab = "etc", kind = "quest", name = "갑옷 조각", short = "갑옷 조각", icon = "etc_plate", stack = 9999, sell = 0, text = "속이 텅 빈 갑옷의 조각. 안에는 재뿐이다.", lv = false, heal = false, from = "검병", quest = "빈 갑옷", need = 8, amount = false, paid = false, dust = false, bound = false, box = false, cos = false, random = false },
@@ -41581,7 +41581,7 @@ return {
 							{ "한 칸에", "200개까지", "dim" },
 						},
 						notes = {
-							{ "쓰면 가장 가까운 마을로 돌아간다. 쓰러져 있을 때 · 배 위에서는 쓸 수 없다.", "text" },
+							{ "가장 가까운 마을로 돌아간다. 쓰러져 있을 때 · 배 위 · 보스와 싸우는 중에는 쓸 수 없다.", "text" },
 							{ "상점에 팔면 하나에 달돈 20", "dim" },
 						},
 					},
@@ -47576,7 +47576,6 @@ return {
 		["색을 고르고 「변경」 — 염색약 한 개를 쓴다"] = "Pick a color and press 'Change' — uses one dye",
 		["색을 바꿨다 — 「{name}」"] = "Color changed — '{1}'",
 		["마시면 체력을 #% 되찾는다."] = "Restores #% HP.",
-		["쓰면 가장 가까운 마을로 돌아간다. 쓰러져 있을 때 · 배 위에서는 쓸 수 없다."] = "Returns you to the nearest town. Can't be used while knocked out or on a ship.",
 		["쓰면 쓰러진 뒤의 벌칙(약해짐 — 경험치 · 물건을 #% 덜 얻는다)이 바로 풀린다."] = "Instantly lifts the knockout penalty (Weakened — #% less EXP and items).",
 		["쓰면 찍은 능력치(힘 · 민첩 · 지능 · 운 · 체력)를 모두 되돌려 다시 찍을 수 있다."] = "Refunds all assigned stats (STR · DEX · INT · LUK · VIT) so you can assign them again.",
 		["속이 텅 빈 갑옷의 조각. 안에는 재뿐이다."] = "A piece of hollow armor. Nothing but ash inside.",
@@ -53700,6 +53699,8 @@ return {
 		["너무 짧습니다(한글 · 일본어 #자 · 영문 #자부터)"] = "Too short (at least # Korean/Japanese or # English characters)",
 		["너무 깁니다(한글 · 일본어 #자 · 영문 #자까지)"] = "Too long (up to # Korean/Japanese or # English characters)",
 		["한글 · 영문 · 일본어 · 숫자만 됩니다(띄어쓰기 · 기호 · 낱자 · 일부 한자는 안 됩니다)"] = "Korean, English, Japanese and numbers only (no spaces or symbols)",
+		["보스와 싸우는 중에는 쓸 수 없다"] = "Can't use this during a boss fight",
+		["가장 가까운 마을로 돌아간다. 쓰러져 있을 때 · 배 위 · 보스와 싸우는 중에는 쓸 수 없다."] = "Returns you to the nearest town. Can't be used while knocked out, on a ship or during a boss fight.",
 	},
 }
 
@@ -56285,7 +56286,6 @@ return {
 		["잠시 뒤에 다시"] = "Inténtalo de nuevo en un momento",
 		["처리하지 못했다"] = "No se pudo hacer",
 		["마시면 체력을 #% 되찾는다."] = "Restaura #% de HP.",
-		["쓰면 가장 가까운 마을로 돌아간다. 쓰러져 있을 때 · 배 위에서는 쓸 수 없다."] = "Te lleva a la ciudad más cercana. No se puede usar si estás derrotado o en un barco.",
 		["쓰면 쓰러진 뒤의 벌칙(약해짐 — 경험치 · 물건을 #% 덜 얻는다)이 바로 풀린다."] = "Elimina al instante la penalización por derrota (Debilitado: #% menos de EXP y objetos).",
 		["쓰면 찍은 능력치(힘 · 민첩 · 지능 · 운 · 체력)를 모두 되돌려 다시 찍을 수 있다."] = "Devuelve todos los atributos asignados (STR · DEX · INT · LUK · VIT) para que puedas asignarlos de nuevo.",
 		["속이 텅 빈 갑옷의 조각. 안에는 재뿐이다."] = "Una pieza de armadura hueca. Solo hay ceniza dentro.",
@@ -62698,6 +62698,8 @@ return {
 		["한글 · 영문 · 일본어 · 숫자만 됩니다(띄어쓰기 · 기호 · 낱자 · 일부 한자는 안 됩니다)"] = "Solo coreano, inglés, japonés y números (sin espacios ni símbolos)",
 		["너무 짧습니다(한글 · 일본어 #자 · 영문 #자부터)"] = "Demasiado corto (mínimo # caracteres coreanos/japoneses o # ingleses)",
 		["너무 깁니다(한글 · 일본어 #자 · 영문 #자까지)"] = "Demasiado largo (máximo # caracteres coreanos/japoneses o # ingleses)",
+		["보스와 싸우는 중에는 쓸 수 없다"] = "No se puede usar durante un combate contra un jefe",
+		["가장 가까운 마을로 돌아간다. 쓰러져 있을 때 · 배 위 · 보스와 싸우는 중에는 쓸 수 없다."] = "Te lleva a la ciudad más cercana. No se puede usar si estás derrotado, en un barco o contra un jefe.",
 	},
 }
 
@@ -65283,7 +65285,6 @@ return {
 		["잠시 뒤에 다시"] = "少し​待ってからもう​一度",
 		["처리하지 못했다"] = "処理できませんでした",
 		["마시면 체력을 #% 되찾는다."] = "飲むと​HPが#%回復する。",
-		["쓰면 가장 가까운 마을로 돌아간다. 쓰러져 있을 때 · 배 위에서는 쓸 수 없다."] = "使うと​一番近い​町に​戻る。​倒れている​時や​船の​上では​使えない。",
 		["쓰면 쓰러진 뒤의 벌칙(약해짐 — 경험치 · 물건을 #% 덜 얻는다)이 바로 풀린다."] = "使うと​倒れた​後の​ペナルティ(弱体化 — 経験値と​アイテムが#%減る)がすぐに​解ける。",
 		["쓰면 찍은 능력치(힘 · 민첩 · 지능 · 운 · 체력)를 모두 되돌려 다시 찍을 수 있다."] = "使うと​振った​ステータス(STR · DEX · INT · LUK · VIT)をすべて​戻し、​振り​直せる。",
 		["속이 텅 빈 갑옷의 조각. 안에는 재뿐이다."] = "からっぽの​鎧のかけら。​中には​灰しかない。",
@@ -71696,6 +71697,8 @@ return {
 		["한글 · 영문 · 일본어 · 숫자만 됩니다(띄어쓰기 · 기호 · 낱자 · 일부 한자는 안 됩니다)"] = "ハングル · 英字 · 日本語 · 数字のみ​使えます(スペース · 記号 · 一部の​漢字は​不可)",
 		["너무 짧습니다(한글 · 일본어 #자 · 영문 #자부터)"] = "短すぎます(ハングル · 日本語#文字 · 英字#文字から)",
 		["너무 깁니다(한글 · 일본어 #자 · 영문 #자까지)"] = "長すぎます(ハングル · 日本語#文字 · 英字#文字まで)",
+		["보스와 싸우는 중에는 쓸 수 없다"] = "ボス​戦中は​使えません",
+		["가장 가까운 마을로 돌아간다. 쓰러져 있을 때 · 배 위 · 보스와 싸우는 중에는 쓸 수 없다."] = "使うと​一番近い​町に​戻る。​倒れている​時や​船の​上、​ボス​戦中は​使えない。",
 	},
 }
 
@@ -74281,7 +74284,6 @@ return {
 		["잠시 뒤에 다시"] = "ลอง​ใหม่​อีก​ครั้ง​ใน​อีก​สัก​ครู่",
 		["처리하지 못했다"] = "ทำ​ไม่​ได้",
 		["마시면 체력을 #% 되찾는다."] = "ฟื้นฟู HP #%",
-		["쓰면 가장 가까운 마을로 돌아간다. 쓰러져 있을 때 · 배 위에서는 쓸 수 없다."] = "พา​คุณ​กลับ​เมือง​ที่​ใกล้​ที่สุด ใช้​ไม่​ได้​ขณะ​สลบ​หรือ​อยู่​บน​เรือ",
 		["쓰면 쓰러진 뒤의 벌칙(약해짐 — 경험치 · 물건을 #% 덜 얻는다)이 바로 풀린다."] = "ลบ​บท​ลงโทษ​การ​สลบ​ทันที (อ่อนแอ​ลง — EXP และ​ไอ​เท​มน้อ​ยลง #%)",
 		["쓰면 찍은 능력치(힘 · 민첩 · 지능 · 운 · 체력)를 모두 되돌려 다시 찍을 수 있다."] = "คืน​ส​เต​ตัส​ที่​แจก​ทั้งหมด (STR · DEX · INT · LUK · VIT) เพื่อ​แจก​ใหม่​ได้",
 		["속이 텅 빈 갑옷의 조각. 안에는 재뿐이다."] = "ชิ้น​ส่วน​เกราะ​กลวง ข้าง​ใน​มี​แต่​เถ้า",
@@ -80694,6 +80696,8 @@ return {
 		["한글 · 영문 · 일본어 · 숫자만 됩니다(띄어쓰기 · 기호 · 낱자 · 일부 한자는 안 됩니다)"] = "ใช้ได้​เฉพาะ​ภาษา​เกาหลี อังกฤษ ญี่ปุ่น และ​ตัวเลข (ห้าม​เว้น​วรรค​หรือ​สัญลักษณ์)",
 		["너무 짧습니다(한글 · 일본어 #자 · 영문 #자부터)"] = "สั้น​เกิน​ไป (อย่าง​น้อย # ตัว​อักษร​เกาหลี/ญี่ปุ่น หรือ # ตัว​อักษร​อังกฤษ)",
 		["너무 깁니다(한글 · 일본어 #자 · 영문 #자까지)"] = "ยาว​เกิน​ไป (ไม่​เกิน # ตัว​อักษร​เกาหลี/ญี่ปุ่น หรือ # ตัว​อักษร​อังกฤษ)",
+		["보스와 싸우는 중에는 쓸 수 없다"] = "ใช้​ระหว่าง​ต่อสู้​กับ​บอส​ไม่​ได้",
+		["가장 가까운 마을로 돌아간다. 쓰러져 있을 때 · 배 위 · 보스와 싸우는 중에는 쓸 수 없다."] = "พา​คุณ​กลับ​เมือง​ที่​ใกล้​ที่สุด ใช้​ไม่​ได้​ขณะ​สลบ อยู่​บน​เรือ หรือ​ระหว่าง​ต่อสู้​กับ​บอส",
 	},
 }
 
@@ -204849,6 +204853,11 @@ local function onPotion(player, id: any)
 			why = "이미 마을이다"
 		elseif here and here.jail then
 			why = require(lune.data["macro.generated"]).jail.words.scroll -- 매크로 감옥(2026-11-11): 검정 방에서는 쓰이지 않는다(주문서도 줄지 않는다)
+		elseif boxRoom and boxRoom.bossFight and boxRoom:bossFight() then
+			-- 보스와 싸우는 중(2026-12-07 S667 사용자: "보스에서 마을귀환주문서 못쓰게하라니까 무조건실수야 보스하는중에 마을귀환주문서를 누른게 의도동작이 아니야"):
+			--  주간 보스의 방(레이드 · 혼자 · 파티) · 스토리 보스가 서 있는 방(Room:bossFight — 쓰러져도 약해짐 벌칙이 없는 방과 같다)에서는 쓰이지 않는다(주문서도 줄지 않는다).
+			--  보상의 방 · 스토리 보스를 쓰러뜨린 뒤의 방은 보스전이 아니라 그대로 쓰인다
+			why = "보스와 싸우는 중에는 쓸 수 없다"
 		elseif Voyage.onShip(s.scene) then
 			why = "배 위에서는 쓸 수 없다"
 		elseif not to or not SCENES.scenes[to] then
@@ -223828,7 +223837,7 @@ function BoxView.set(view: any, now: number)
 		if fx then
 			local mint, pink = Cast.tone("mint"), Cast.tone("pink")
 			local x, y = view.x, view.y
-			-- 상자 v3(닫힘 28x24점 · 다 열림 30x35점 — 보물의 위 = 바닥에서 약 13 ~ 22점): 빛 · 파편은 보물 자리에서
+			-- 상자 v4(2026-12-07 S667 — 닫힘 27x22점 · 다 열림 27x32점 · 보물 = 바닥에서 약 12 ~ 25점 · v3도 13 ~ 22점이라 자리는 그대로): 빛 · 파편은 보물 자리에서
 			fx.beam(x, y - 12, 20, 70, mint, { life = 1.1, delay = 0.35 })
 			fx.ring(x, y - 2, 4, 48, mint, { squash = 0.3, life = 0.8, delay = 0.35 })
 			fx.ring(x, y - 2, 3, 32, pink, { squash = 0.3, life = 0.6, delay = 0.45 })
@@ -223879,12 +223888,12 @@ function BoxView.update(now: number, dt: number, body: any)
 		end
 	end
 	cur.sprite:set(clip, frame, v.x, v.y, 1)
-	-- 닫혀 있는 동안: 자물쇠의 분홍 보석 둘레에 작은 반짝임(1.2초마다)
+	-- 닫혀 있는 동안: 자물쇠 판(바닥에서 5 ~ 9점) 둘레에 작은 반짝임(1.2초마다). 상자 v4(S667)에는 분홍 보석이 없어 분홍 → 민트(뚜껑의 달 · 안의 빛과 같은 색 — 제가 정한 것)
 	if not v.opened and cur.cast and cur.cast.fx then
 		cur.sparkT -= dt
 		if cur.sparkT <= 0 then
 			cur.sparkT = 1.2
-			cur.cast.fx.pop(v.x + math.random(-3, 3), v.y - 8 + math.random(-2, 2), Cast.tone("pink"), { r = 2, life = 0.3 })
+			cur.cast.fx.pop(v.x + math.random(-3, 3), v.y - 7 + math.random(-2, 2), Cast.tone("mint"), { r = 2, life = 0.3 })
 		end
 	end
 	-- 머리 위의 줄: 닫힘 = 「↑ 보상 상자」(곁이면 밝게) · 열림 = 남은 초(서버가 보낸 남은 초에서 센다)
@@ -237731,13 +237740,21 @@ end
 --  2배 이상 들어가는 화면: 게임 세계는 들어가는 가장 큰 정수 배율(도트가 뭉개지지 않게), 화면 틀은 uiScaleFor.
 --  그보다 작은 화면(스마트폰): 게임 세계를 화면에 꽉 차게(소수 배율), 화면 틀의 격자는 가장 작은 격자 그대로(게임 도트 하나 = 화면 틀의 두 점).
 --  touch = 손가락으로 하는 화면(태블릿 — 2026-10-23 사용자 "아이패드로 플레이할때 불편하다고하네"): 정수 배율로는 화면을 6% 넘게 비우면(10.2인치 iPad 1080x810 → 2배 = 화면의 38%)
---   폰처럼 꽉 차게 키운다 · 화면 틀은 기준 격자(960x540). PC는 그대로 정수 배율(도트가 뭉개지지 않게). [제가 정한 것 — 6%]
+--   폰처럼 꽉 차게 키운다 · 화면 틀은 기준 격자(960x540). [제가 정한 것 — 6%]
+--  PC(2026-12-07 S667 — 사용자 "지금 게임 들어가면 f11키를 굳이 눌러야 확대가되거든? 그냥 처음부터 확대로시작하게해줘 … 게임 내부공간을 말하는거야"):
+--   전에는 PC를 늘 정수 배율로만 키웠다 — 최대화한 창(1920x1080 화면에서 창 안쪽 약 1916x1010)은 5배가 들어가지 않아 4배(1536x864)로 떨어져 둘레가 검게 비었고,
+--   F11(전체 화면 1920x1080)을 눌러야 5배로 꽉 찼다. 이제 PC도 태블릿과 같은 규칙: 정수 배율로 화면을 6% 넘게 비우면 창에 꽉 차게(소수 배율 — 약 4.68배 · 1796x1010) 키운다.
+--   1080p · 4K 전체 화면처럼 정수 배율이 꽉 차는 화면은 전과 같다(1440p 전체 화면은 6배 — 화면의 90% — 에서 6.67배로 꽉 찬다 · 768p 노트북은 3배에서 3.56배로). 창의 가로세로 비가 16:9가 아니면 남는 쪽(좌우 또는 위아래)의 띠는 남는다(게임 화면을 자르지 않는다).
+--   화면 틀(글씨 · 창)은 PC의 규칙 그대로 가장 큰 격자(1152 x 648)에 맞춘다. [제가 정한 것 — 6% · 자르지 않고 띠를 남김]
 function Stage.scalesFor(w: number, h: number, touch: boolean?): (number, number)
 	local fitScale = math.min(w / G.VIEW_W, h / G.VIEW_H)
 	if fitScale >= 2 then
 		local s = math.floor(fitScale)
 		if touch and s < fitScale * 0.94 then
 			return fitScale, fitScale * G.VIEW_W / UI.grid.w
+		end
+		if not touch and s < fitScale * 0.94 then
+			return fitScale, math.max(1, fitScale * G.VIEW_W / UI.grid.max.w) -- (PC의 창: 꽉 차게 · 화면 틀 = 가장 큰 격자 — S667)
 		end
 		if not touch then
 			-- PC(2026-12-03 사용자 "Pc기준 ui너무크다"): 화면 틀을 가장 큰 격자(UI.grid.max — 1152 x 648)에 맞춘다 — 1080p = 1.67배(전: 2배 · 960 x 540 — UI가 83%로) ·
@@ -262104,345 +262121,170 @@ end
 return WhaleView
 
 end
-runTest('95_lune_ban', function()
--- 「달의 계승자」 — 관리 창 「정지」(2026-10-26 사용자: "클라 라는 닉네임 유저 찾아서 ip 까지 딴다음에 아예 게임못하게 정지시켜").
---  보는 것: ① 닉네임 → 이름 장부의 계정 번호 → 로블록스의 정지(BanAsync)를 영구 · 이 게임 모두 · 부계정까지로 건다 ② 풀기(UnbanAsync)
---   ③ 없는 닉네임 · 장부를 못 읽음 · 관리자의 계정은 정지하지 않는다 ④ 관리자가 아니면 서버가 듣지 않는다(정지가 걸리지 않는다)
---   ⑤ 창의 「정지」 탭을 진짜 글 칸 모양으로 짓고 눌러 본다(Ui.text에는 .frame이 없다 — 능력치 창 2026-10-26) · 글이 창 너비에 들어간다
-local handlers = {}
-MOCK("ReplicatedStorage/shared/lune/net/net", {
-	FireClient = function() end,
-	OnServer = function(name, fn)
-		handlers[name] = fn
-	end,
-})
-local function signal()
-	return { Connect = function() end }
-end
-local bans = {} -- 로블록스에 건 정지 { kind, config }
-local refuse = false -- 로블록스가 받지 않는 때
-SERVICE("Players", {
-	PlayerAdded = signal(), PlayerRemoving = signal(), GetPlayers = function() return {} end,
-	BanAsync = function(_, config)
-		if refuse then
-			error("HTTP 500")
-		end
-		table.insert(bans, { kind = "ban", config = config })
-	end,
-	UnbanAsync = function(_, config)
-		table.insert(bans, { kind = "unban", config = config })
-	end,
-	GetNameFromUserIdAsync = function(_, uid) return "robloxer" .. tostring(uid) end,
-})
-SERVICE("RunService", { Heartbeat = signal() })
-SERVICE("TextService", { FilterStringAsync = function(_, text) return { GetNonChatStringForBroadcastAsync = function() return text end } end })
-local disk, book = {}, {}
-local bookBroken = false
-MOCK("ServerScriptService/server/lune/modules/store", {
-	loadAccount = function(id) return disk[id] end,
-	saveAccount = function(id, data) disk[id] = data; return true end,
-	loadOld = function() return nil end,
-	nameOwner = function(key) if bookBroken then return false end return book[key] end,
-	claimName = function(key, id) book[key] = id; return true end,
-	freeName = function(key) book[key] = nil end,
-	rankSet = function() end,
-	rankRaise = function() end, rankRemove = function() end, rankTop = function() return {} end,
-	rankInfoSet = function() end, rankInfoGet = function() return nil end, rankInfoRemove = function() end,
-	isOffline = function() return false end,
-	marketRead = function() return true, nil end,
-	marketUpdate = function(_, fn) return true, nil, nil, fn(nil) end,
-})
-local World = req("ServerScriptService/server/lune/modules/world")
-World.start()
-local OWNER = 10311679477
-local function join(uid, name)
-	local p = { UserId = uid, Name = name, DisplayName = name, attrs = {}, SetAttribute = function(self, k, v) self.attrs[k] = v end, Kick = function() end }
-	handlers.Ready(p)
-	local made = handlers.Chars(p, "create", name, "riven")
-	handlers.Chars(p, "enter", made.id)
-	return p
-end
-local pAdmin = join(OWNER, "달빛지기")
-local pUser = join(9501, "보통사람")
-book["클라"] = 9502 -- 정지할 사람(이 서버에 없다 — 정지는 로블록스가 모든 서버에서 쫓아낸다)
-
--- ① 정지
-local got = handlers.Admin(pAdmin, "ban", "  클라 ", "ban")
-expect(got and got.ok, "관리자가 「클라」를 정지했다 — " .. tostring(got and got.msg))
-eq(#bans, 1, "로블록스의 정지를 한 번 걸었다")
-local c = bans[1] and bans[1].config or {}
-expect(bans[1] and bans[1].kind == "ban", "BanAsync")
-expect(typeof(c.UserIds) == "table" and #c.UserIds == 1 and c.UserIds[1] == 9502, "닉네임 「클라」의 계정 번호(9502)를")
-eq(c.Duration, -1, "영구(-1)")
-eq(c.ApplyToUniverse, true, "이 게임의 모든 장소에서")
-eq(c.ExcludeAltAccounts, false, "로블록스가 보는 부계정도 함께")
-expect(typeof(c.DisplayReason) == "string" and c.DisplayReason ~= "" and utf8.len(c.DisplayReason) <= 400, "정지된 사람이 보는 글(400자까지)")
-expect(typeof(c.PrivateReason) == "string" and c.PrivateReason:find("클라", 1, true) ~= nil, "기록용 글에 닉네임")
-eq(got and got.uid, 9502, "대답에 계정 번호")
-eq(got and got.roblox, "robloxer9502", "대답에 로블록스 이름")
--- 찾기만: 정지를 걸지 않는다
-got = handlers.Admin(pAdmin, "ban", "클라", "find")
-expect(got and got.ok and got.uid == 9502, "찾기: 누구인지 알려 준다")
-eq(#bans, 1, "찾기는 정지를 걸지 않는다")
--- ② 풀기
-got = handlers.Admin(pAdmin, "ban", "클라", "unban")
-expect(got and got.ok and bans[2] and bans[2].kind == "unban" and bans[2].config.UserIds[1] == 9502 and bans[2].config.ApplyToUniverse == true, "풀기: UnbanAsync(이 게임 모두)")
--- ③ 안 되는 때
-local n = #bans
-got = handlers.Admin(pAdmin, "ban", "없는이름", "ban")
-expect(got and not got.ok and got.msg:find("없다", 1, true) ~= nil, "없는 닉네임: 「없다」 — " .. tostring(got and got.msg))
-got = handlers.Admin(pAdmin, "ban", "", "ban")
-expect(got and not got.ok, "빈 닉네임")
-got = handlers.Admin(pAdmin, "ban", 123, "ban")
-expect(got and not got.ok, "글이 아닌 값")
-got = handlers.Admin(pAdmin, "ban", "클라", "boom")
-expect(got and not got.ok, "모르는 일")
-bookBroken = true
-got = handlers.Admin(pAdmin, "ban", "클라", "ban")
-expect(got and not got.ok and got.msg:find("장부", 1, true) ~= nil, "이름 장부를 못 읽으면 걸지 않는다")
-bookBroken = false
-book["달빛지기"] = OWNER
-got = handlers.Admin(pAdmin, "ban", "달빛지기", "ban")
-expect(got and not got.ok and got.msg:find("관리자", 1, true) ~= nil, "관리자의 계정은 정지하지 않는다")
-refuse = true
-got = handlers.Admin(pAdmin, "ban", "클라", "ban")
-expect(got and not got.ok, "로블록스가 받지 않으면 「다시」라고 답한다")
-refuse = false
-eq(#bans, n, "안 되는 때는 하나도 걸지 않았다")
--- ④ 관리자가 아닌 사람
-got = handlers.Admin(pUser, "ban", "클라", "ban")
-eq(got, nil, "관리자가 아니면 서버가 대답하지 않는다")
-eq(#bans, n, "관리자가 아니면 정지가 걸리지 않는다")
-
--- ⑤ 창의 「정지」 탭
-do
-	local pixelText = req("Client/ui/pixelText")
-	local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
-	pixelText.Register("small", KIT.font.small, {})
-	pixelText.Register("body", KIT.font.body, {})
-	local function frame(name)
-		local f = { Name = name or "Frame" }
-		function f:Destroy() self.destroyed = true end
-		return f
-	end
-	local function strict(t, what)
-		return setmetatable(t, { __index = function(_, k)
-			error(("%s에 없는 칸 「%s」을 읽었다"):format(what, tostring(k)), 2)
-		end })
-	end
-	local texts, buttons, tabClicks, fields = {}, {}, {}, {}
-	local any = setmetatable({}, { __index = function() return "c" end })
-	MOCK("Client/lune/ui/ui", {
-		COLOR = any,
-		measure = function(text, font) return (pixelText.Measure(text, font or "small")) end,
-		group = function(_, _, _, _, _, name)
-			local f = frame(name)
-			if name == "Page" then
-				table.clear(texts)
-				table.clear(buttons)
-			end
-			return f
-		end,
-		line = function() return frame("Line") end,
-		tab = function(_, text, _, _, onClick)
-			tabClicks[text] = onClick
-			local t = { width = (pixelText.Measure(text, "small")) }
-			function t.setOn() end
-			return t
-		end,
-		-- 진짜 Ui.text와 같은 모양(label · set · color · move · show · size)
-		text = function(_, text, x, _, width)
-			local it = { label = { Frame = frame("Text") }, value = text, x = x, width = width }
-			function it.set(_, v) it.value = v end
-			function it.color() end
-			function it.move() end
-			function it.show() end
-			function it.size() return 40, 12 end
-			table.insert(texts, it)
-			return strict(it, "글 칸(Ui.text)")
-		end,
-		field = function(_, x, _, w)
-			local f = frame("Input")
-			f.Text, f.x, f.w = "", x, w
-			f.FocusLost = signal()
-			local onText = nil
-			function f:GetPropertyChangedSignal() return { Connect = function(_, fn) onText = fn end } end
-			function f.type(v)
-				f.Text = v
-				if onText then
-					onText()
-				end
-			end
-			table.insert(fields, f)
-			return f
-		end,
-		button = function(_, text, x, _, w, onClick)
-			table.insert(buttons, { text = text, x = x, w = w, click = onClick })
-			return { frame = frame("Button") }
-		end,
-	})
-	local AdminWindow = req("Client/lune/ui/adminWindow")
-	local w, hgt = AdminWindow.size()
-	local asked = {}
-	local ctx = {
-		me = function() return { level = 150, job = 4, admin = { xp = 1, dmg = 1, god = false } } end,
-		admin = function(what, a, b)
-			table.insert(asked, { what, a, b })
-			return handlers.Admin(pAdmin, what, a, b)
-		end,
-	}
-	local ok, view = pcall(AdminWindow.build, frame("Body"), ctx, w, hgt)
-	expect(ok, "관리 창을 짓는다 — " .. tostring(view))
-	-- 「성장」 탭의 각성기 단추(2026-11-15): 글이 단추에 들어간다 · 누르면 서버에 「awaken」
-	do
-		local b
-		for _, it in buttons do
-			if it.text == "퀘스트 끝내고 배우기" then
-				b = it
-			end
-		end
-		expect(b ~= nil, "「성장」 탭에 각성기 단추가 있다")
-		if b then
-			expect(pixelText.Measure(b.text, "small") <= b.w - 6 and b.x + b.w <= w, "각성기 단추의 글이 들어간다")
-			table.clear(asked)
-			b.click() -- (ask는 task.spawn — 서버의 대답까지 바로 돈다)
-			expect(#asked >= 1 and asked[#asked][1] == "awaken", "누르면 서버에 각성기를 배운다고 묻는다")
-		end
-	end
-	-- 탭 줄이 창 너비에 들어간다(정지 탭까지 일곱)
-	local tx = 0
-	for _, t in AdminWindow.TABS do
-		tx += (pixelText.Measure(t.name, "small")) + 16
-	end
-	expect(tx - 16 <= w, ("탭 일곱이 창 너비에 들어간다(%d / %d)"):format(tx - 16, w))
-	expect(tabClicks["정지"] ~= nil, "「정지」 탭이 있다")
-	if ok and tabClicks["정지"] then
-		local ok2, err = pcall(tabClicks["정지"])
-		expect(ok2, "「정지」 탭을 그린다 — " .. tostring(err))
-		local function button(text)
-			for _, b in buttons do
-				if b.text == text then
-					return b
-				end
-			end
-			return nil
-		end
-		for _, name in { "찾기", "정지", "풀기" } do
-			local b = button(name)
-			expect(b ~= nil, "단추 「" .. name .. "」")
-			if b then
-				expect(pixelText.Measure(b.text, "small") <= b.w - 6 and b.x + b.w <= w, "단추가 들어간다 「" .. name .. "」")
-			end
-		end
-		for _, it in texts do
-			if it.width then
-				expect((pixelText.Measure(it.value, "small")) <= it.width, ("글이 칸에 들어간다 「%s」(%d / %d)"):format(it.value, (pixelText.Measure(it.value, "small")), it.width))
-			end
-		end
-		-- 적고 「정지」를 누른다 → 서버까지 → 다시 그린 탭에 그 사람이 적힌다
-		--  (정지 칸은 이름 BanInput으로 찾는다 — S656 · S657에 같은 탭 아래에 길드장 칸 둘이 생겨 「마지막 칸」은 길드장이 될 캐릭터의 칸이 됐다 · S666에 고침)
-		local function banField()
-			local got = nil
-			for _, f in fields do
-				if f.Name == "BanInput" then
-					got = f
-				end
-			end
-			return got
-		end
-		local field = banField()
-		expect(field ~= nil, "정지할 사람의 닉네임 칸(BanInput)이 있다")
-		if not field then
-			return
-		end
-		field.type("클라")
-		local before = #bans
-		button("정지").click() -- (가짜 task.spawn은 바로 돈다 — 대답까지 이 안에서 끝난다)
-		expect(asked[#asked] and asked[#asked][1] == "ban" and asked[#asked][2] == "클라" and asked[#asked][3] == "ban", "「정지」 = 서버에 (ban, 닉네임, ban)")
-		eq(#bans, before + 1, "창에서 누른 정지가 로블록스에 걸렸다")
-		local whoShown, doneShown = false, false
-		for _, it in texts do
-			whoShown = whoShown or (it.value:find("9502", 1, true) ~= nil)
-			doneShown = doneShown or it.value == "영구 정지됨"
-		end
-		expect(whoShown, "정지한 사람의 계정 번호가 탭에 적힌다")
-		expect(doneShown, "「영구 정지됨」이 적힌다")
-		expect(banField() ~= nil and banField().Text == "클라", "다시 그려도 적은 닉네임이 남는다")
-		for _, it in texts do
-			if it.width then
-				expect((pixelText.Measure(it.value, "small")) <= it.width, ("정지한 뒤의 글도 칸에 들어간다 「%s」"):format(it.value))
-			end
-		end
-		view.destroy()
-	end
-end
-
-end)
-runTest('99_lune_lang', function()
--- 「달의 계승자」 — 영문(2026-10-27 사용자 "한국어유저가 아닌 유저들이 들어왔을때 모든게 영문번역 되어야해 서비스제공이 누락사안없이").
---  ① 바꾸는 셈(shared/lune/lang.luau): 사전 · 숫자 자리(#) · 틀(%s · {이름}) · 이은 글 · 앞뒤의 괄호 · 바꾸지 않는 글 · 못 바꾼 것을 적는다 · 한국어면 그대로 · 언어 고르기
---  ② 실제 사전(data/lang_en.generated.luau)이 게임의 한국어 글을 빠짐없이 덮는가: 공방 tools/lang_keys.mjs가 뽑은 열쇠(lang/keys.json)를 시험이 다시 뽑지 않고 — 게임의 코드 · 데이터를 여기서 훑는다
-MOCK("ReplicatedStorage/shared/lune/data/lang_en.generated", { words = {
-	["받는 피해 -#% · 같은 맵의 파티원에게도 — #초"] = "Damage taken -#% · also party on the same map — #s",
-	["초승달 마을"] = "Crescent Village",
-	["%s — 영구 정지했다"] = "{1} — permanently banned",
-	["{name}에 닿았다"] = "Arrived at {1}",
-	["{name}까지 달돈 {n}이네. 가겠나?"] = "{1} costs {2} Moon Coins. Shall we go?",
-	["Lv.# · %s"] = "Lv.# · {1}",
-	["정류장"] = "Station",
-	["#번째 · #마리"] = "#2 mobs · #1st", -- (번호 붙은 숫자 자리)
-	["역마차"] = "Stagecoach",
-	["자동"] = "Auto",
-	["큰 도끼"] = "Greataxe",
-	["빼어난"] = "Superb",
-	["큰"] = "Big",
-	["주민: "] = "NPCs: ",
-	[" (부서짐)"] = " (Broken)",
-	["레벨 업! Lv."] = "Level Up! Lv.",
-	["달래"] = "Dallae",
-	["샛별"] = "Saetbyeol",
-	["{name} {n}마리"] = "{1} ×{2}",
-	["{weapon} {name}!"] = "{2}'s {1}!",
-} })
+runTest('246_lune_thai_es_text', function()
+-- 「달의 계승자」 — 스페인어 · 태국어 화면(2026-12-06 S663 사용자 "인게임 언어전환 태국어,스페인어 만들고, 스페인어쓰는 언어권 적용하면된다").
+--  ① 언어 고르기: 로블록스의 언어가 스페인어(es-*) · 태국어(th-*)면 그 말 · 설정 창에서 고른 것이 먼저
+--  ② 실제 사전(data/lang_es · lang_th.generated)이 영문 사전 위에 얹힌다(없는 글은 영문)
+--  ③ 도트 글씨(client/modules/ui/pixelText.luau)의 태국어: 위아래 부호는 폭이 0이고 앞 글자 위아래에 놓인다 ·
+--     성조 부호는 윗모음 위로 올라간다 · ำ 는 ํ + า 로 나뉘고 성조 부호가 ํ 위로 · 높은 자음(ป ฝ ฟ ฬ) 위 부호는 왼쪽으로 2점 ·
+--     폭 없는 빈칸(U+200B)은 그리지 않고 줄을 바꿀 수 있는 자리 · 태국어 화면은 줄 사이가 2점 더
 local Lang = req("ReplicatedStorage/shared/lune/lang")
-eq(Lang.t("초승달 마을"), "초승달 마을", "한국어면 그대로")
-Lang.set("en")
-eq(Lang.t("초승달 마을"), "Crescent Village", "사전")
-eq(Lang.t("받는 피해 -10.5% · 같은 맵의 파티원에게도 — 60초"), "Damage taken -10.5% · also party on the same map — 60s", "숫자 자리(#)에 그 숫자를 차례로")
-eq(Lang.t("3번째 · 12마리"), "12 mobs · 3st", "#2 · #1 = 번째 숫자")
-eq(Lang.t("클라 — 영구 정지했다"), "클라 — permanently banned", "틀(%s): 채운 값(이름)은 그대로 · 나머지는 영문")
-eq(Lang.t("초승달 마을에 닿았다"), "Arrived at Crescent Village", "틀({name}): 채운 값도 바꾼다")
-eq(Lang.t("초승달 마을까지 달돈 130이네. 가겠나?"), "Crescent Village costs 130 Moon Coins. Shall we go?", "틀의 자리 둘")
-eq(Lang.t("Lv.30 · 초승달 마을"), "Lv.30 · Crescent Village", "틀 + 숫자")
-eq(Lang.t("초승달 마을 · 정류장"), "Crescent Village · Station", "이은 글: 조각마다")
-eq(Lang.t("「역마차」"), "「Stagecoach」", "앞뒤의 꺾쇠를 떼고 찾아 다시 붙인다")
-eq(Lang.t("(정류장)"), "(Station)", "괄호")
-eq(Lang.t("한국어"), "한국어", "언어 이름은 그대로(설정 창)")
-eq(Lang.t("English 123"), "English 123", "한글이 없으면 그대로")
-local miss = "번역이 없는 글"
-eq(Lang.t(miss), miss, "못 바꾸면 그대로")
-expect(Lang.missing[miss] == true, "못 바꾼 것을 적는다")
-eq(Lang.pick("ko-kr", nil), "ko", "로블록스의 언어가 한국어면 한국어")
-eq(Lang.pick("en-us", nil), "en", "그 밖이면 영문")
-eq(Lang.pick("ja-jp", "auto"), "ja", "자동 — 일본어(S664부터 일본어 화면이 있다)")
-eq(Lang.pick("fr-fr", "auto"), "en", "자동 — 화면이 없는 말(프랑스어)이면 영문")
-eq(Lang.pick("en-us", "ko"), "ko", "설정 창에서 고른 것이 먼저")
-eq(Lang.t("빼어난 Lv.20 큰 도끼"), "Superb Lv.20 Greataxe", "빈칸으로 이은 이름: 가장 긴 낱말 묶음부터(「큰 도끼」를 쪼개지 않는다)")
-eq(Lang.t("주민: 달래 · 샛별"), "NPCs: Dallae · Saetbyeol", "앞 조각(「주민: 」) + 나머지")
-eq(Lang.t("빼어난 Lv.20 큰 도끼 (부서짐)"), "Superb Lv.20 Greataxe (Broken)", "나머지 + 뒤 조각(「 (부서짐)」)")
-eq(Lang.t("레벨 업! Lv.31"), "Level Up! Lv.31", "앞 조각 + 숫자")
-Lang.missing["클라"] = nil
-eq(Lang.t("클라 — 영구 정지했다"), "클라 — permanently banned", "틀에 채운 사람 이름은 그대로")
-eq(Lang.missing["클라"], nil, "채운 사람 이름은 못 바꾼 것으로 적지 않는다")
-eq(Lang.t("빼어난 큰 도끼 8마리"), "Superb Greataxe ×8", "숫자 자리({n})는 숫자만 — 이름 자리가 「빼어난 큰 도끼」 모두를 잡는다(「포자 ×주머니 8」이 되지 않게)")
-eq(Lang.t("큰 도끼 달래!"), "Dallae's Greataxe!", "짧게 잡아 못 바꾸면(「큰」 · 「도끼 달래」) 길게 잡아 다시")
-local Format = req("ReplicatedStorage/shared/lune/ui/format")
-eq(Format.short(12000), "12K", "영문의 큰 수: 1.2만 → 12K")
-eq(Format.short(1500000), "1.5M", "150만 → 1.5M")
-eq(Format.short(950), "950", "작은 수는 그대로")
+eq(Lang.pick("th-th", nil), "th", "로블록스의 언어가 태국어면 태국어")
+eq(Lang.pick("es-mx", nil), "es", "중남미 스페인어면 스페인어")
+eq(Lang.pick("es-es", "auto"), "es", "자동 = 로블록스의 언어")
+eq(Lang.pick("en-us", "th"), "th", "설정 창에서 고른 것이 먼저")
+eq(Lang.pick("ja-jp", nil), "ja", "로블록스의 언어가 일본어면 일본어(S664)")
+eq(Lang.pick("de-de", nil), "en", "못 그리는 말은 영문")
+
+local Z = utf8.char(0x200B)
+Lang.set("es")
+eq(Lang.t("자동"), "Auto", "스페인어 사전")
+eq(Lang.t("언어"), "Idioma", "스페인어 사전")
+Lang.set("th")
+eq((string.gsub(Lang.t("언어"), Z, "")), "ภาษา", "태국어 사전")
+-- 일본어 사전(S664 — data/lang_ja.generated: 8,987줄 모두 · 줄을 바꿀 자리에 폭 없는 빈칸)
+Lang.set("ja")
+eq(Lang.t("자동"), "自動", "일본어 사전")
+eq(Lang.t("장착"), "装備", "일본어 사전 — 장착 = 装備")
+eq((string.gsub(Lang.t("내 캐릭터"), Z, "")), "自分のキャラ", "일본어 사전(빈칸을 빼면)")
+eq(Lang.t("2차"), "2次", "숫자 자리도 일본어에")
 Lang.set("ko")
-eq(Lang.t("초승달 마을"), "초승달 마을", "다시 한국어로")
-eq(Format.short(12000), "1.2만", "한국어는 만 · 억")
+
+local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
+local text = req("Client/ui/pixelText")
+text.SetTranslator(nil)
+local M = KIT.font.more.body
+text.RegisterMore("body", M, "rbxassetid://1")
+text.SetMarks(KIT.font.thai)
+
+-- 폭: 부호는 폭이 없다(ต ั ้ ง ค ่ า = 6 · 0 · 0 · 6 · 6 · 0 · 6)
+eq((text.Measure("ตั้งค่า", "body")), 24, "태국어 폭 — 부호는 0")
+eq((text.Measure("น้ำ", "body")), 12, "ำ 는 한 글자 폭")
+eq((text.Measure("กา" .. Z .. "กา", "body")), 24, "폭 없는 빈칸은 0")
+eq(text.Wrap("กา" .. Z .. "กา", 15, "body"), "กา\nกา", "폭 없는 빈칸에서 줄을 바꾼다")
+eq(text.Wrap("กา" .. Z .. "กา", 30, "body"), "กา" .. Z .. "กา", "들어가면 그대로 잇는다")
+
+-- 줄 사이(태국어 화면 — boot의 LineExtra): 줄과 줄 사이에만 더하고 한 줄 글의 높이는 그대로
+text.LineExtra = function()
+	return 2
+end
+eq(select(2, text.Measure("ก", "body")), 14, "한 줄 글의 높이는 그대로")
+eq(select(2, text.Measure("ก\nก\nก", "body")), 14 * 3 + 2 * 2, "줄 사이마다 2점 더")
+text.LineExtra = nil
+
+-- 그린 자리(점 — 글자 그림의 왼쪽 위): 덧붙인 글자판의 글자는 up만큼 위에서 · ox만큼 왼쪽에서
+local function placed(s: string)
+	local label = text.new(nil, { Text = s, Font = "body" })
+	local out = {}
+	for _, g in label._glyphs do
+		table.insert(out, { g.Position.X.Offset, g.Position.Y.Offset })
+	end
+	return out
+end
+local up = M.up
+local p = placed("ตั้ง") -- ต ั ้ ง
+eq(#p, 4, "ตั้ง = 네 글자")
+eq(p[1][1], 0, "ต")
+eq(p[2][1], 0, "ั 는 앞 글자 위(폭 6 - 6)")
+eq(p[2][2], -up, "ั 는 제자리 높이")
+eq(p[3][1], 1, "้ 는 앞 글자 위(폭 6 - 5)")
+eq(p[3][2], -up - 4, "้ 는 ั 위로 4점(ั 의 윗선 11 - 성조의 자리 7)")
+eq(p[4][1], 6, "ง")
+
+p = placed("น้ำ") -- น ํ ้ า (ำ 를 나누고 ํ 를 성조 앞에)
+eq(#p, 4, "น้ำ = น ํ ้ า")
+eq(p[2][2], -up, "ํ 는 제자리")
+eq(p[3][2], -up - 4, "้ 는 ํ 위로 4점")
+eq(p[4][1], 6, "า 는 다음 칸")
+
+p = placed("ปี") -- 높은 자음 위의 부호는 왼쪽으로 2점
+eq(p[2][1], 6 - 5 - 2, "ปี 의 ี 는 ป 의 기둥을 비켜 왼쪽으로 2점")
+p = placed("กี")
+eq(p[2][1], 6 - 5, "กี 의 ี 는 제자리")
+
+p = placed("á")
+eq(p[1][2], -up, "스페인어 글자는 up만큼 위에서(악센트 자리)")
+
+-- 설정 창의 언어 단추 여섯(자동 · 한국어 · English · Español · ไทย · 日本語 — S664)이 창 폭에 들고, 이름이 단추 안(폭 - 6 · 높이 22 단추라 작은 글씨)에 든다 · 태국어 화면의 글꼴 출처 줄이 한 줄에 든다
+text.Register("small", KIT.font.small, {}) -- (the game registers the small font at boot — client/lune/ui/ui.luau)
+text.RegisterMore("small", KIT.font.more.small, "")
+local Layout = req("ReplicatedStorage/shared/lune/ui/layout")
+local S = Layout.SOUND
+local G = S.lang
+eq(#G.choices, 6, "언어 단추 여섯")
+expect(#G.choices * G.btnW + (#G.choices - 1) * (G.btnGap or 8) <= S.w, "언어 단추가 창 폭에 든다")
+for _, def in G.choices do
+	expect(text.Measure(def[2], "small", true) <= G.btnW - 6, "단추 안에 든다: " .. def[2])
+	expect(not string.find(text.Fit(def[2], G.btnW - 6, 1, "small", true), "?", 1, true), "글자판에 있는 글자: " .. def[2])
+end
+expect(type(G.credit) == "string" and text.Measure(G.credit, "small", true) <= S.w, "태국 글자 글꼴의 출처가 한 줄에 든다")
+
+-- 칸에 들지 않는 글은 사전의 짧은 말(「@short 한국어」 — pixelText.Shorten · 2026-12-06 S663): 스페인어 「Rechazar」 47점 > 단추 안 40점 → 「Negar」
+text.SetTranslator(Lang.t)
+Lang.set("es")
+eq(text.Shorten("거절", 40, "small"), "Negar", "단추에 안 들면 짧은 말")
+eq(text.Shorten("거절", 60, "small"), "거절", "들면 그대로(화면의 말로는 그리면서 바꾼다)")
+eq(text.Shorten("부탁", 26, "small"), "Sec.", "퀘스트 알리미의 표(26점)")
+eq(text.Shorten("겨울 카운트다운", 70, "small", nil, 2), "Conteo de Invierno", "두 줄 칸: 한 낱말이 폭을 넘으면 짧은 말")
+eq(text.Shorten("겨울 카운트다운", 200, "small", nil, 2), "겨울 카운트다운", "두 줄에 들면 그대로")
+eq(text.Shorten("수련 인형", 10, "small"), "수련 인형", "짧은 말이 없으면 그대로(끝을 …로)")
+local tag = text.new(nil, { Text = "부탁", Font = "small", MaxWidth = 26, MaxLines = 1 })
+eq(tag.Width, (text.Measure("Sec.", "small", true)), "그린 글 = 짧은 말")
+Lang.set("th")
+eq(text.Shorten("일일", 26, "small"), "วัน", "태국어도 같은 사전")
+Lang.set("ko")
+eq(text.Shorten("거절", 1, "small"), "거절", "한국어 화면은 짧은 말을 찾지 않는다")
+text.SetTranslator(nil)
+
+-- 일본어(2026-12-06 S664 사용자 "일본판 제목,썸네일이랑 인게임언어 해줄래?"): 가나 · 한자는 갈무리 글자(덧붙인 글자판 — 한 글자 = 한글 한 글자 폭)
+text.RegisterMore("body", KIT.font.more.body, { "rbxassetid://1" })
+eq((text.Measure("日本語", "body", true)), 36, "일본 글자 = 12점(한글과 같은 폭)")
+eq((text.Measure("あア、。ー", "body", true)), 60, "가나 · 일본어 기호도 12점")
+eq((text.Measure("日本語", "small", true)), 30, "작은 글씨는 10점")
+-- 줄은 폭 없는 빈칸(공방 lang_export가 문절 사이에 넣는다)에서 바꾸고 · 한 덩이가 칸보다 길면 글자에서
+eq(text.Wrap("月コインが" .. Z .. "足りません。", 72, "body", true), "月コインが\n足りません。", "일본어는 폭 없는 빈칸에서 줄을 바꾼다")
+eq(text.Wrap("足りません。", 60, "body", true), "足りませ\nん。", "줄머리 금칙: 「。」는 줄 맨 앞에 두지 않는다(앞 글자와 같이 내린다)")
+eq(text.Wrap("ちょっと", 24, "body", true), "ち\nょっ\nと", "작은 가나도 줄 맨 앞에 두지 않는다")
+eq(text.Wrap("月コインが" .. Z .. "足りません。", 200, "body", true), "月コインが" .. Z .. "足りません。", "들어가면 그대로")
+eq(text.Wrap("ありがとうございます", 60, "body", true), "ありがとう\nございます", "빈칸이 없으면 글자에서")
+-- 덧붙인 글자판이 여러 장(제목 글씨는 일본어 한자가 많아 두 장 — 글자 k는 k // perPage 번째 장)
+local T = KIT.font.more.title
+expect(#T.files >= 2 and T.perPage < #T.chars, "제목 글씨의 덧붙인 글자판은 여러 장")
+text.RegisterMore("title", T, { "rbxassetid://11", "rbxassetid://22" })
+local function imageOf(ch: string, font: string)
+	local label = text.new(nil, { Text = ch, Font = font })
+	return label._glyphs[1] and label._glyphs[1].Image, label._glyphs[1] and label._glyphs[1].ImageRectOffset
+end
+local first, last = T.chars[1], T.chars[#T.chars]
+eq((imageOf(first, "title")), "rbxassetid://11", "앞 글자는 첫 장")
+local img, off = imageOf(last, "title")
+local k = #T.chars - 1
+eq(img, "rbxassetid://" .. (if k // T.perPage == 0 then "11" else "22"), "뒤 글자는 제 장")
+eq(off.Y, ((k % T.perPage) // T.cols) * T.cellH, "장 안의 줄")
+eq(off.X, ((k % T.perPage) % T.cols) * T.cellW, "장 안의 칸")
+
+-- 귀환 주문서의 설명 글(2026-12-07 S667 — 「보스와 싸우는 중에는」을 더해 길어졌다): 아이템 상세 판의 알림 글 칸(속 폭 · 작은 글씨)에
+--  한국어는 두 줄(시험 15) · 다른 말은 세 줄(client/lune/ui/itemDetail.luau — 한국어가 아니면 한 줄 더) 안에 든다. 스페인어는 「durante un combate contra un jefe」로는 네 줄이라 「contra un jefe」
+do
+	local GOODS = req("ReplicatedStorage/shared/lune/data/items.generated").GOODS
+	local desc
+	for _, g in GOODS do
+		if g.id == "scroll_return" then
+			desc = g.text
+		end
+	end
+	expect(type(desc) == "string" and string.find(desc, "보스와 싸우는 중에는", 1, true) ~= nil, "귀환 주문서의 설명에 보스전")
+	local inner, lines = Layout.detailInner(), Layout.DETAIL.noteLines
+	for _, code in { "ko", "en", "es", "th", "ja" } do
+		Lang.set(code)
+		local t = if code == "ko" then desc else Lang.t(desc)
+		expect(code == "ko" or t ~= desc, code .. ": 귀환 주문서의 설명이 옮겨져 있다")
+		local n = #string.split(text.Wrap(t, inner, "small", true), "\n")
+		local most = 1
+		expect(n <= most, ("%s: 귀환 주문서의 설명이 상세 판에 %d줄(%d줄까지)"):format(code, n, most))
+	end
+	Lang.set("ko")
+end
 
 end)
 finish()

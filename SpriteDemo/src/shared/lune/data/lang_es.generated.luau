@@ -2578,7 +2578,6 @@ return {
 		["잠시 뒤에 다시"] = "Inténtalo de nuevo en un momento",
 		["처리하지 못했다"] = "No se pudo hacer",
 		["마시면 체력을 #% 되찾는다."] = "Restaura #% de HP.",
-		["쓰면 가장 가까운 마을로 돌아간다. 쓰러져 있을 때 · 배 위에서는 쓸 수 없다."] = "Te lleva a la ciudad más cercana. No se puede usar si estás derrotado o en un barco.",
 		["쓰면 쓰러진 뒤의 벌칙(약해짐 — 경험치 · 물건을 #% 덜 얻는다)이 바로 풀린다."] = "Elimina al instante la penalización por derrota (Debilitado: #% menos de EXP y objetos).",
 		["쓰면 찍은 능력치(힘 · 민첩 · 지능 · 운 · 체력)를 모두 되돌려 다시 찍을 수 있다."] = "Devuelve todos los atributos asignados (STR · DEX · INT · LUK · VIT) para que puedas asignarlos de nuevo.",
 		["속이 텅 빈 갑옷의 조각. 안에는 재뿐이다."] = "Una pieza de armadura hueca. Solo hay ceniza dentro.",
@@ -8991,5 +8990,7 @@ return {
 		["한글 · 영문 · 일본어 · 숫자만 됩니다(띄어쓰기 · 기호 · 낱자 · 일부 한자는 안 됩니다)"] = "Solo coreano, inglés, japonés y números (sin espacios ni símbolos)",
 		["너무 짧습니다(한글 · 일본어 #자 · 영문 #자부터)"] = "Demasiado corto (mínimo # caracteres coreanos/japoneses o # ingleses)",
 		["너무 깁니다(한글 · 일본어 #자 · 영문 #자까지)"] = "Demasiado largo (máximo # caracteres coreanos/japoneses o # ingleses)",
+		["보스와 싸우는 중에는 쓸 수 없다"] = "No se puede usar durante un combate contra un jefe",
+		["가장 가까운 마을로 돌아간다. 쓰러져 있을 때 · 배 위 · 보스와 싸우는 중에는 쓸 수 없다."] = "Te lleva a la ciudad más cercana. No se puede usar si estás derrotado, en un barco o contra un jefe.",
 	},
 }

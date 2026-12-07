@@ -138,3 +138,26 @@ local k = #T.chars - 1
 eq(img, "rbxassetid://" .. (if k // T.perPage == 0 then "11" else "22"), "뒤 글자는 제 장")
 eq(off.Y, ((k % T.perPage) // T.cols) * T.cellH, "장 안의 줄")
 eq(off.X, ((k % T.perPage) % T.cols) * T.cellW, "장 안의 칸")
+
+-- 귀환 주문서의 설명 글(2026-12-07 S667 — 「보스와 싸우는 중에는」을 더해 길어졌다): 아이템 상세 판의 알림 글 칸(속 폭 · 작은 글씨)에
+--  한국어는 두 줄(시험 15) · 다른 말은 세 줄(client/lune/ui/itemDetail.luau — 한국어가 아니면 한 줄 더) 안에 든다. 스페인어는 「durante un combate contra un jefe」로는 네 줄이라 「contra un jefe」
+do
+	local GOODS = req("ReplicatedStorage/shared/lune/data/items.generated").GOODS
+	local desc
+	for _, g in GOODS do
+		if g.id == "scroll_return" then
+			desc = g.text
+		end
+	end
+	expect(type(desc) == "string" and string.find(desc, "보스와 싸우는 중에는", 1, true) ~= nil, "귀환 주문서의 설명에 보스전")
+	local inner, lines = Layout.detailInner(), Layout.DETAIL.noteLines
+	for _, code in { "ko", "en", "es", "th", "ja" } do
+		Lang.set(code)
+		local t = if code == "ko" then desc else Lang.t(desc)
+		expect(code == "ko" or t ~= desc, code .. ": 귀환 주문서의 설명이 옮겨져 있다")
+		local n = #string.split(text.Wrap(t, inner, "small", true), "\n")
+		local most = if code == "ko" then lines else lines + 1
+		expect(n <= most, ("%s: 귀환 주문서의 설명이 상세 판에 %d줄(%d줄까지)"):format(code, n, most))
+	end
+	Lang.set("ko")
+end

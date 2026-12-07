@@ -100,7 +100,7 @@ return {
 		{ id = "potion2", tab = "use", kind = "potion", name = "달빛 물약", short = "물약", icon = "potion_m", stack = 200, sell = 16, text = "마시면 체력을 50% 되찾는다.", lv = 30, heal = 50, from = false, quest = false, need = false, amount = false, paid = false, dust = 1.05, bound = false, box = false, cos = false, random = false },
 		{ id = "potion3", tab = "use", kind = "potion", name = "큰 달빛 물약", short = "큰 물약", icon = "potion_l", stack = 200, sell = 46, text = "마시면 체력을 70% 되찾는다.", lv = 60, heal = 70, from = false, quest = false, need = false, amount = false, paid = false, dust = 2.875, bound = false, box = false, cos = false, random = false },
 		{ id = "potion4", tab = "use", kind = "potion", name = "맑은 달빛 물약", short = "맑은 물약", icon = "potion_star", stack = 200, sell = 102, text = "마시면 체력을 100% 되찾는다.", lv = 100, heal = 100, from = false, quest = false, need = false, amount = false, paid = false, dust = 6.375, bound = false, box = false, cos = false, random = false },
-		{ id = "scroll_return", tab = "use", kind = "scroll", name = "귀환 주문서", short = "귀환", icon = "scroll", stack = 200, sell = 20, text = "쓰면 가장 가까운 마을로 돌아간다. 쓰러져 있을 때 · 배 위에서는 쓸 수 없다.", lv = false, heal = false, from = false, quest = false, need = false, amount = false, paid = false, dust = 1.25, bound = false, box = false, cos = false, random = false },
+		{ id = "scroll_return", tab = "use", kind = "scroll", name = "귀환 주문서", short = "귀환", icon = "scroll", stack = 200, sell = 20, text = "가장 가까운 마을로 돌아간다. 쓰러져 있을 때 · 배 위 · 보스와 싸우는 중에는 쓸 수 없다.", lv = false, heal = false, from = false, quest = false, need = false, amount = false, paid = false, dust = 1.25, bound = false, box = false, cos = false, random = false },
 		{ id = "charm", tab = "use", kind = "charm", name = "달빛 부적", short = "부적", icon = "charm", stack = 200, sell = 1, text = "쓰면 쓰러진 뒤의 벌칙(약해짐 — 경험치 · 물건을 80% 덜 얻는다)이 바로 풀린다.", lv = false, heal = false, from = false, quest = false, need = false, amount = false, paid = false, dust = false, bound = false, box = false, cos = false, random = false },
 		{ id = "statreset", tab = "use", kind = "reset", name = "능력치 초기화 주문서", short = "초기화", icon = "paper", stack = 200, sell = 1, text = "쓰면 찍은 능력치(힘 · 민첩 · 지능 · 운 · 체력)를 모두 되돌려 다시 찍을 수 있다.", lv = false, heal = false, from = false, quest = false, need = false, amount = false, paid = false, dust = false, bound = false, box = false, cos = false, random = false },
 		{ id = "etc_plate", tab = "etc", kind = "quest", name = "갑옷 조각", short = "갑옷 조각", icon = "etc_plate", stack = 9999, sell = 0, text = "속이 텅 빈 갑옷의 조각. 안에는 재뿐이다.", lv = false, heal = false, from = "검병", quest = "빈 갑옷", need = 8, amount = false, paid = false, dust = false, bound = false, box = false, cos = false, random = false },
@@ -2100,7 +2100,7 @@ return {
 							{ "한 칸에", "200개까지", "dim" },
 						},
 						notes = {
-							{ "쓰면 가장 가까운 마을로 돌아간다. 쓰러져 있을 때 · 배 위에서는 쓸 수 없다.", "text" },
+							{ "가장 가까운 마을로 돌아간다. 쓰러져 있을 때 · 배 위 · 보스와 싸우는 중에는 쓸 수 없다.", "text" },
 							{ "상점에 팔면 하나에 달돈 20", "dim" },
 						},
 					},

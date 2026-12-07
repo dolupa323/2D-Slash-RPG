@@ -2868,7 +2868,6 @@ return {
 		["색을 고르고 「변경」 — 염색약 한 개를 쓴다"] = "Pick a color and press 'Change' — uses one dye",
 		["색을 바꿨다 — 「{name}」"] = "Color changed — '{1}'",
 		["마시면 체력을 #% 되찾는다."] = "Restores #% HP.",
-		["쓰면 가장 가까운 마을로 돌아간다. 쓰러져 있을 때 · 배 위에서는 쓸 수 없다."] = "Returns you to the nearest town. Can't be used while knocked out or on a ship.",
 		["쓰면 쓰러진 뒤의 벌칙(약해짐 — 경험치 · 물건을 #% 덜 얻는다)이 바로 풀린다."] = "Instantly lifts the knockout penalty (Weakened — #% less EXP and items).",
 		["쓰면 찍은 능력치(힘 · 민첩 · 지능 · 운 · 체력)를 모두 되돌려 다시 찍을 수 있다."] = "Refunds all assigned stats (STR · DEX · INT · LUK · VIT) so you can assign them again.",
 		["속이 텅 빈 갑옷의 조각. 안에는 재뿐이다."] = "A piece of hollow armor. Nothing but ash inside.",
@@ -8992,5 +8991,7 @@ return {
 		["너무 짧습니다(한글 · 일본어 #자 · 영문 #자부터)"] = "Too short (at least # Korean/Japanese or # English characters)",
 		["너무 깁니다(한글 · 일본어 #자 · 영문 #자까지)"] = "Too long (up to # Korean/Japanese or # English characters)",
 		["한글 · 영문 · 일본어 · 숫자만 됩니다(띄어쓰기 · 기호 · 낱자 · 일부 한자는 안 됩니다)"] = "Korean, English, Japanese and numbers only (no spaces or symbols)",
+		["보스와 싸우는 중에는 쓸 수 없다"] = "Can't use this during a boss fight",
+		["가장 가까운 마을로 돌아간다. 쓰러져 있을 때 · 배 위 · 보스와 싸우는 중에는 쓸 수 없다."] = "Returns you to the nearest town. Can't be used while knocked out, on a ship or during a boss fight.",
 	},
 }

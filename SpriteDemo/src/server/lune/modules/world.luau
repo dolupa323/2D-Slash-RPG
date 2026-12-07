@@ -3323,6 +3323,11 @@ local function onPotion(player, id: any)
 			why = "이미 마을이다"
 		elseif here and here.jail then
 			why = require(lune.data["macro.generated"]).jail.words.scroll -- 매크로 감옥(2026-11-11): 검정 방에서는 쓰이지 않는다(주문서도 줄지 않는다)
+		elseif boxRoom and boxRoom.bossFight and boxRoom:bossFight() then
+			-- 보스와 싸우는 중(2026-12-07 S667 사용자: "보스에서 마을귀환주문서 못쓰게하라니까 무조건실수야 보스하는중에 마을귀환주문서를 누른게 의도동작이 아니야"):
+			--  주간 보스의 방(레이드 · 혼자 · 파티) · 스토리 보스가 서 있는 방(Room:bossFight — 쓰러져도 약해짐 벌칙이 없는 방과 같다)에서는 쓰이지 않는다(주문서도 줄지 않는다).
+			--  보상의 방 · 스토리 보스를 쓰러뜨린 뒤의 방은 보스전이 아니라 그대로 쓰인다
+			why = "보스와 싸우는 중에는 쓸 수 없다"
 		elseif Voyage.onShip(s.scene) then
 			why = "배 위에서는 쓸 수 없다"
 		elseif not to or not SCENES.scenes[to] then

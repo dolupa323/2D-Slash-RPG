@@ -731,6 +731,28 @@ do
 	World.removePlayer(p3)
 end
 
+-- 보스와 싸우는 중에는 귀환 주문서가 쓰이지 않는다(2026-12-07 S667 사용자: "보스에서 마을귀환주문서 못쓰게하라니까 무조건실수야 보스하는중에 마을귀환주문서를 누른게 의도동작이 아니야"):
+--  주간 보스의 방(Room:bossFight)에서 쓰면 방 그대로 · 주문서도 그대로 · 까닭 「보스와 싸우는 중에는 쓸 수 없다」. 보상의 방에서는 그대로 쓰인다(바로 위)
+do
+	local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
+	local LB = Weekly.boss("lavagiant")
+	local p5, s5 = join(150)
+	World.jump(p5, "r3d5#wn9908")
+	local room = World.room(s5.scene)
+	Weekly.start(room, "normal", LB)
+	expect(room:bossFight(), "용암 거인의 방 = 보스전")
+	local here = s5.scene
+	Bag.give(s5.hero, "scroll_return", 2)
+	local before = Bag.count(s5.hero, "scroll_return")
+	fired = {}
+	handlers.Potion(p5, "scroll_return")
+	eq(s5.scene, here, "보스와 싸우는 중에 귀환 주문서를 눌러도 방 그대로")
+	eq(Bag.count(s5.hero, "scroll_return"), before, "주문서도 줄지 않는다")
+	local done = lastOf(p5, "ItemDone")
+	expect(done ~= nil and done[1].ok == false and done[1].why == "보스와 싸우는 중에는 쓸 수 없다", "까닭: 「보스와 싸우는 중에는 쓸 수 없다」 — " .. tostring(done and done[1].why))
+	World.removePlayer(p5)
+end
+
 -- 용암 거인의 물약 제한(2026-11-07 사용자: "용암거인 포션 제한 걸자 한 레이드 내에서 20개 제한"):
 --  레이드(세 방이 하나로) 안에서 사람마다 20병까지 — 21병째는 마셔지지 않고(가방 그대로) 「이 레이드에서는 물약을 20개까지 쓸 수 있다」 · 다음 굴로 옮겨도 쓴 수가 이어진다 ·
 --  화면에 보내는 방의 상태에 쓴 수와 제한 · 다른 보스(그림자 사수)는 제한이 없다 · 귀환 주문서는 세지 않는다
