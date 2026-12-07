@@ -7021,7 +7021,7 @@ end
 MODULES['ReplicatedStorage/shared/lune/data/assets.generated'] = function(script, game, require, task, os, typeof, Vector2, Random, Color3, UDim2, Enum, Instance, warn, print, workspace, tick)
 -- 자동 생성 파일 — 직접 고치지 말 것(dino-workshop/tools/export_lune_game.mjs).
 -- 그림 파일 이름 → 로블록스 에셋 id. 비어 있으면 아직 올리지 않았거나 그림이 바뀐 것이다(tools/write_lune_ids.mjs).
-return { ["chars_1.png"] = "rbxassetid://105169636018382", ["chars_2.png"] = "rbxassetid://82139546767021", ["chars_3.png"] = "rbxassetid://98514507932653", ["chars_4.png"] = "rbxassetid://130708424019263", ["chars_5.png"] = "rbxassetid://131193868924611", ["chars_6.png"] = "rbxassetid://87220870585327", ["chars_7.png"] = "rbxassetid://73627614480603", ["chars_8.png"] = "rbxassetid://129502113573648", ["chars_9.png"] = "rbxassetid://94392133821421", ["chars_10.png"] = "rbxassetid://94766404067543", ["chars_11.png"] = "rbxassetid://108189148011613", ["chars_12.png"] = "rbxassetid://116259638233252", ["chars_13.png"] = "rbxassetid://137345940057392", ["chars_14.png"] = "rbxassetid://122887267711221", ["chars_15.png"] = "rbxassetid://71789828725987", ["chars_16.png"] = "rbxassetid://137148222102623", ["chars_17.png"] = "rbxassetid://92064700624296", ["chars_18.png"] = "rbxassetid://108914750576441", ["chars_19.png"] = "rbxassetid://91722928314955", ["chars_20.png"] = "rbxassetid://106683201991433", ["chars_21.png"] = "rbxassetid://103498250569250", ["chars_22.png"] = "rbxassetid://124938257928624", ["chars_23.png"] = "rbxassetid://108815130262041", ["chars_24.png"] = "rbxassetid://122701916240443", ["chars_25.png"] = "rbxassetid://123227727070913", ["chars_26.png"] = "rbxassetid://115685139533462", ["chars_27.png"] = "rbxassetid://73328845266648", ["chars_28.png"] = "rbxassetid://77073297165154", ["chars_29.png"] = "rbxassetid://126638296253742", ["chars_30.png"] = "rbxassetid://124901472741244", ["chars_31.png"] = "rbxassetid://90720989705020", ["chars_32.png"] = "rbxassetid://123998610973981", ["chars_33.png"] = "rbxassetid://126419386536071", ["chars_34.png"] = "rbxassetid://103732826040087", ["chars_35.png"] = "rbxassetid://140657278868604", ["chars_36.png"] = "rbxassetid://83286244691557", ["chars_37.png"] = "rbxassetid://87387189947386", ["chars_38.png"] = "rbxassetid://95369660498757", ["chars_39.png"] = "rbxassetid://107326769140833", ["chars_40.png"] = "rbxassetid://115733916890771", ["chars_41.png"] = "rbxassetid://77769060117843", ["chars_42.png"] = "rbxassetid://78748003544484", ["chars_43.png"] = "rbxassetid://111270348247515", ["chars_44.png"] = "rbxassetid://112337680715789", ["chars_45.png"] = "rbxassetid://140275647224441", ["chars_46.png"] = "rbxassetid://84165745848854", ["chars_47.png"] = "rbxassetid://139375058608311", ["chars_48.png"] = "rbxassetid://80739136257665", ["chars_49.png"] = "rbxassetid://71092936037422", ["chars_50.png"] = "rbxassetid://133097871919368", ["chars_51.png"] = "rbxassetid://92655807258551", ["chars_52.png"] = "rbxassetid://122751731939142", ["chars_53.png"] = "rbxassetid://116511819794449", ["chars_54.png"] = "rbxassetid://85378518393149", ["chars_55.png"] = "rbxassetid://134831763650623", ["chars_56.png"] = "rbxassetid://137373641802719", ["chars_57.png"] = "rbxassetid://135214292788527", ["chars_58.png"] = "rbxassetid://117948633093322", ["chars_59.png"] = "rbxassetid://91460245077796", ["chars_60.png"] = "rbxassetid://72074889190698", ["chars_mask_1.png"] = "rbxassetid://71476030729253", ["chars_mask_2.png"] = "rbxassetid://123693763408488", ["chars_mask_3.png"] = "rbxassetid://121668993282171", ["chars_mask_4.png"] = "rbxassetid://81216297408404", ["chars_mask_5.png"] = "rbxassetid://115351917180751", ["chars_mask_6.png"] = "rbxassetid://74547623852072", ["chars_mask_7.png"] = "rbxassetid://87266222956129", ["chars_mask_8.png"] = "rbxassetid://135714913629888", ["chars_mask_9.png"] = "rbxassetid://94560915185424", ["chars_mask_10.png"] = "rbxassetid://83164166221308", ["chars_mask_11.png"] = "rbxassetid://129619620625286", ["chars_mask_12.png"] = "rbxassetid://119697111172099", ["chars_mask_13.png"] = "rbxassetid://110070263376784", ["chars_mask_14.png"] = "rbxassetid://79024694989219", ["chars_mask_15.png"] = "rbxassetid://123567685334503", ["chars_mask_16.png"] = "rbxassetid://115065179840539", ["chars_mask_17.png"] = "rbxassetid://129398455418673", ["chars_mask_18.png"] = "rbxassetid://102411837666168", ["chars_mask_19.png"] = "rbxassetid://117259494242039", ["chars_mask_20.png"] = "rbxassetid://76428950015917", ["chars_mask_21.png"] = "rbxassetid://83576028196838", ["chars_mask_22.png"] = "rbxassetid://79520201983590", ["chars_mask_23.png"] = "rbxassetid://129595685887116", ["chars_mask_24.png"] = "rbxassetid://88510555864207", ["chars_mask_25.png"] = "rbxassetid://140674851060503", ["chars_mask_26.png"] = "rbxassetid://133744005360275", ["chars_mask_27.png"] = "rbxassetid://117382639726517", ["chars_mask_28.png"] = "rbxassetid://104224997641160", ["chars_mask_29.png"] = "rbxassetid://116852202064143", ["chars_mask_30.png"] = "rbxassetid://116769044127388", ["chars_mask_31.png"] = "rbxassetid://139574047569413", ["chars_mask_32.png"] = "rbxassetid://139510427216958", ["chars_mask_33.png"] = "rbxassetid://139115414904109", ["chars_mask_34.png"] = "rbxassetid://95877780739680", ["chars_mask_35.png"] = "rbxassetid://73725915530843", ["chars_mask_36.png"] = "rbxassetid://112890322963675", ["chars_mask_37.png"] = "rbxassetid://122142734943871", ["chars_mask_38.png"] = "rbxassetid://114053656387337", ["chars_mask_39.png"] = "rbxassetid://133036846340750", ["chars_mask_40.png"] = "rbxassetid://105695476176261", ["chars_mask_41.png"] = "rbxassetid://90514827097550", ["chars_mask_42.png"] = "rbxassetid://81662957834243", ["chars_mask_43.png"] = "rbxassetid://79410457171859", ["chars_mask_44.png"] = "rbxassetid://107189248307905", ["chars_mask_45.png"] = "rbxassetid://137424312842275", ["chars_mask_46.png"] = "rbxassetid://76540175997655", ["chars_mask_47.png"] = "rbxassetid://71979184147455", ["chars_mask_48.png"] = "rbxassetid://70762747131492", ["chars_mask_49.png"] = "rbxassetid://137864327946972", ["chars_mask_50.png"] = "rbxassetid://91249089140137", ["chars_mask_51.png"] = "rbxassetid://99673871038388", ["chars_mask_52.png"] = "rbxassetid://119414619670540", ["chars_mask_53.png"] = "rbxassetid://102060505969473", ["chars_mask_54.png"] = "rbxassetid://136326562923588", ["chars_mask_55.png"] = "rbxassetid://70604888563470", ["chars_mask_56.png"] = "rbxassetid://87165203993477", ["chars_mask_57.png"] = "rbxassetid://93673712563184", ["chars_mask_58.png"] = "rbxassetid://94043125452773", ["chars_mask_59.png"] = "rbxassetid://91130457499880", ["chars_mask_60.png"] = "rbxassetid://79113644062418", ["dye_body.png"] = "rbxassetid://127624519578127", ["dye_p_gold.png"] = "rbxassetid://104331930224723", ["dye_p_flame.png"] = "rbxassetid://133813992545868", ["dye_p_violet.png"] = "rbxassetid://85054134703645", ["dye_p_sky.png"] = "rbxassetid://123435859425254", ["dye_p_leaf.png"] = "rbxassetid://116124995294016", ["dye_p_silver.png"] = "rbxassetid://128974600024165", ["wskin_gold.png"] = "rbxassetid://127344703585737", ["wskin_lava.png"] = "rbxassetid://74898215727531", ["wskin_frost.png"] = "rbxassetid://115042416980545", ["wskin_shadow.png"] = "rbxassetid://89807695979579", ["sky.png"] = "rbxassetid://132220205436830", ["far.png"] = "rbxassetid://70389067240845", ["near_hunt.png"] = "rbxassetid://72094974796206", ["ground_hunt_1.png"] = "rbxassetid://124122137516265", ["props_hunt.png"] = "rbxassetid://123638305907560", ["near_town.png"] = "rbxassetid://135098639271756", ["ground_town_1.png"] = "rbxassetid://125524698830662", ["props_town.png"] = "rbxassetid://140704131356752", ["villagers.png"] = "rbxassetid://110310218867498", ["back_in_dojo.png"] = "rbxassetid://123526558736053", ["back_in_storage.png"] = "rbxassetid://136086571022108", ["back_in_store.png"] = "rbxassetid://104786944273081", ["back_in_elder.png"] = "rbxassetid://108350436672963", ["back_in_forge.png"] = "rbxassetid://74669737693063", ["back_in_hall.png"] = "rbxassetid://85771386359338", ["back_in_shrine.png"] = "rbxassetid://113277212188271", ["back_in_cellar.png"] = "rbxassetid://128001628966145", ["ground_r1a1_1.png"] = "rbxassetid://83422870736818", ["props_r1a1.png"] = "rbxassetid://124049677372987", ["ground_dream_1.png"] = "rbxassetid://86568380381663", ["ground_r1af_1.png"] = "rbxassetid://103216651480847", ["ground_r1a3_1.png"] = "rbxassetid://124425202970650", ["ground_r1a4_1.png"] = "rbxassetid://119900898562100", ["far_r1b1.png"] = "rbxassetid://135605898532339", ["near_r1b1.png"] = "rbxassetid://100112472273007", ["ground_r1b1_1.png"] = "rbxassetid://131538873933480", ["ground_r1b2_1.png"] = "rbxassetid://125436913697859", ["props_r1b2.png"] = "rbxassetid://95917677105921", ["ground_r1bv_1.png"] = "rbxassetid://136234171407413", ["far_r1b3.png"] = "rbxassetid://118137839897783", ["near_r1b3.png"] = "rbxassetid://78384160036601", ["ground_r1b3_1.png"] = "rbxassetid://128714839542604", ["far_r1cc.png"] = "rbxassetid://126898606308718", ["near_r1cc.png"] = "rbxassetid://111427056380401", ["ground_r1cc_1.png"] = "rbxassetid://140563003927168", ["wall_r1c1.png"] = "rbxassetid://97274081468167", ["ground_r1c1_1.png"] = "rbxassetid://135881037967181", ["ground_r1c2_1.png"] = "rbxassetid://105408422281804", ["ground_r1c3_1.png"] = "rbxassetid://135881037967181", ["far_r2a1.png"] = "rbxassetid://71001089643339", ["near_r2a1.png"] = "rbxassetid://108372695232877", ["ground_r2a1_1.png"] = "rbxassetid://97783772162382", ["props_r2a1.png"] = "rbxassetid://70810097220170", ["ground_r2a2_1.png"] = "rbxassetid://127167083533193", ["ground_r2af_1.png"] = "rbxassetid://119700029947186", ["ground_r2a3_1.png"] = "rbxassetid://96467128886126", ["ground_r2a4_1.png"] = "rbxassetid://91945530040703", ["far_r2b1.png"] = "rbxassetid://105088993635856", ["near_r2b1.png"] = "rbxassetid://129053830092616", ["ground_r2b1_1.png"] = "rbxassetid://85390131222251", ["ground_r2b2_1.png"] = "rbxassetid://76022564274420", ["ground_r2b3_1.png"] = "rbxassetid://129600416411291", ["ground_r2bs_1.png"] = "rbxassetid://112869600435913", ["ground_r2b4_1.png"] = "rbxassetid://132464048359953", ["ground_r2c1_1.png"] = "rbxassetid://128991620683760", ["props_r2c1.png"] = "rbxassetid://105448190402763", ["wall_r2c2.png"] = "rbxassetid://103202435470997", ["ground_r2c2_1.png"] = "rbxassetid://73281231351055", ["ground_r2c3_1.png"] = "rbxassetid://132180829815320", ["far_ct.png"] = "rbxassetid://97327830237568", ["near_ct.png"] = "rbxassetid://123959722179055", ["ground_ct_1.png"] = "rbxassetid://76598854780556", ["ground_ct_2.png"] = "rbxassetid://75898659253993", ["ground_ct_3.png"] = "rbxassetid://122444051043555", ["props_ct.png"] = "rbxassetid://103403912887244", ["ladder.png"] = "rbxassetid://97882390366255", ["far_port.png"] = "rbxassetid://123435927909095", ["near_port.png"] = "rbxassetid://109231585638799", ["ground_port_1.png"] = "rbxassetid://96286569225918", ["ground_port_2.png"] = "rbxassetid://93446056838006", ["props_port.png"] = "rbxassetid://131650925607849", ["wall_r3a1.png"] = "rbxassetid://129110072342137", ["ground_r3a1_1.png"] = "rbxassetid://87088338783793", ["ground_r3a2_1.png"] = "rbxassetid://110586607494872", ["ground_r3ah_1.png"] = "rbxassetid://128732417142452", ["ground_r3a3_1.png"] = "rbxassetid://121121631436780", ["ground_r3a4_1.png"] = "rbxassetid://78659249870034", ["ground_r3b1_1.png"] = "rbxassetid://128556194381664", ["ground_r3b2_1.png"] = "rbxassetid://72136610127139", ["wall_r3t.png"] = "rbxassetid://83371466762190", ["ground_r3t_1.png"] = "rbxassetid://80779483326638", ["ground_r3c1_1.png"] = "rbxassetid://107949167237091", ["ground_r3c2_1.png"] = "rbxassetid://90516991888429", ["ground_r3cs_1.png"] = "rbxassetid://83930224760652", ["ground_r3c3_1.png"] = "rbxassetid://135669932767298", ["far_r3d1.png"] = "rbxassetid://114699110116551", ["near_r3d1.png"] = "rbxassetid://137859042761236", ["ground_r3d1_1.png"] = "rbxassetid://131514299450626", ["props_r3d1.png"] = "rbxassetid://111207143102895", ["ground_r3d2_1.png"] = "rbxassetid://94076994673843", ["ground_r3d3_1.png"] = "rbxassetid://89817150928070", ["far_r4a1.png"] = "rbxassetid://98546761697916", ["near_r4a1.png"] = "rbxassetid://86561589617474", ["ground_r4a1_1.png"] = "rbxassetid://108280608888790", ["props_r4a1.png"] = "rbxassetid://88769369846274", ["ground_r4a2_1.png"] = "rbxassetid://85486681117642", ["ground_r4a3_1.png"] = "rbxassetid://96575068202180", ["ground_r4a4_1.png"] = "rbxassetid://136066894609962", ["wall_r4b1.png"] = "rbxassetid://98532234413640", ["ground_r4b1_1.png"] = "rbxassetid://88887931673327", ["ground_r4b2_1.png"] = "rbxassetid://79877230107216", ["wall_r4b3.png"] = "rbxassetid://107012347372334", ["ground_r4b3_1.png"] = "rbxassetid://83501151151882", ["ground_r4bh_1.png"] = "rbxassetid://102258199515663", ["ground_r4b4_1.png"] = "rbxassetid://106845009391566", ["wall_r4c1.png"] = "rbxassetid://71375264584180", ["ground_r4c1_1.png"] = "rbxassetid://91599845869889", ["wall_r4c2.png"] = "rbxassetid://88127748464340", ["ground_r4c2_1.png"] = "rbxassetid://129647369434522", ["props_r4c2.png"] = "rbxassetid://70404282297717", ["ground_r4ch_1.png"] = "rbxassetid://103369433709088", ["ground_r4c3_1.png"] = "rbxassetid://123743019321609", ["wall_r4d1.png"] = "rbxassetid://123616397829506", ["ground_r4d1_1.png"] = "rbxassetid://72127690724163", ["ground_r4d2_1.png"] = "rbxassetid://131406388678943", ["far_seat.png"] = "rbxassetid://120679010601692", ["near_seat.png"] = "rbxassetid://100563375056858", ["ground_seat_1.png"] = "rbxassetid://95415409535077", ["props_seat.png"] = "rbxassetid://119293609470834", ["ground_sea1_1.png"] = "rbxassetid://116609311030052", ["ground_sea2_1.png"] = "rbxassetid://93028389629730", ["ground_r3b3_1.png"] = "rbxassetid://103749580294335", ["ground_r3b5_1.png"] = "rbxassetid://96138875389062", ["ground_r3b4_1.png"] = "rbxassetid://122662700242947", ["ground_r4d3_1.png"] = "rbxassetid://80335588821204", ["ground_r4e1_1.png"] = "rbxassetid://71537759534162", ["wall_sea5.png"] = "rbxassetid://121989276042041", ["ground_sea5_1.png"] = "rbxassetid://120770918735711", ["ground_sea6_1.png"] = "rbxassetid://82216607848324", ["ground_r1c4_1.png"] = "rbxassetid://98020574553503", ["ground_r2b5_1.png"] = "rbxassetid://105288065839384", ["ground_wkbox_1.png"] = "rbxassetid://91338045795001", ["ground_wkbox_archer_1.png"] = "rbxassetid://76783003928708", ["ground_wkbox_knight_1.png"] = "rbxassetid://86674566769428", ["ground_wkbox_thief_1.png"] = "rbxassetid://107497770886334", ["ground_wkbox_warden_1.png"] = "rbxassetid://125429445548286", ["ground_wkbox_bell_1.png"] = "rbxassetid://116309926664175", ["ground_wkbox_lava_1.png"] = "rbxassetid://89526117578602", ["ground_r2c4_1.png"] = "rbxassetid://115753437369109", ["ground_r2c5_1.png"] = "rbxassetid://80549291242645", ["ground_r3d4_1.png"] = "rbxassetid://118468232445975", ["ground_r3d5_1.png"] = "rbxassetid://100717555626942", ["ground_r3d6_1.png"] = "rbxassetid://120057668342899", ["ground_r3d7_1.png"] = "rbxassetid://89481600072984", ["ground_r4d4_1.png"] = "rbxassetid://117778839393938", ["ground_sea8_1.png"] = "rbxassetid://100524578086246", ["ground_r4es_1.png"] = "rbxassetid://116527014968544", ["sky_r5t.png"] = "rbxassetid://115094931307777", ["far_r5t.png"] = "rbxassetid://87176302845580", ["near_r5t.png"] = "rbxassetid://107173119210909", ["ground_r5t_1.png"] = "rbxassetid://72343598896697", ["ground_r5t_2.png"] = "rbxassetid://134915391029217", ["props_r5t.png"] = "rbxassetid://74725830594250", ["ground_r5a1_1.png"] = "rbxassetid://104164531855746", ["props_r5a1.png"] = "rbxassetid://105275404792834", ["ground_r5a2_1.png"] = "rbxassetid://134258329528328", ["ground_r5a3_1.png"] = "rbxassetid://138584641470840", ["ground_r5s_1.png"] = "rbxassetid://117873643997862", ["sky_r5b1.png"] = "rbxassetid://87697309527214", ["far_r5b1.png"] = "rbxassetid://114827264150815", ["near_r5b1.png"] = "rbxassetid://121509956508831", ["ground_r5b1_1.png"] = "rbxassetid://80843145668570", ["props_r5b1.png"] = "rbxassetid://116985178699182", ["wall_r5b2.png"] = "rbxassetid://117974200114249", ["ground_r5b2_1.png"] = "rbxassetid://135789367554139", ["sky_r5c1.png"] = "rbxassetid://75179065632782", ["far_r5c1.png"] = "rbxassetid://131778910913423", ["near_r5c1.png"] = "rbxassetid://123549444582364", ["ground_r5c1_1.png"] = "rbxassetid://100837127853989", ["ground_r5c2_1.png"] = "rbxassetid://95795447202239", ["sky_r6t.png"] = "rbxassetid://88713782722808", ["far_r6t.png"] = "rbxassetid://80708526280522", ["near_r6t.png"] = "rbxassetid://128648491074129", ["ground_r6t_1.png"] = "rbxassetid://96203260688789", ["ground_r6t_2.png"] = "rbxassetid://129471345296459", ["ground_r6t_3.png"] = "rbxassetid://72088853396273", ["props_r6t.png"] = "rbxassetid://120353333011119", ["sky_r6a1.png"] = "rbxassetid://114015334008007", ["far_r6a1.png"] = "rbxassetid://124333681312095", ["near_r6a1.png"] = "rbxassetid://136111136359156", ["ground_r6a1_1.png"] = "rbxassetid://76628997477531", ["ground_r6a2_1.png"] = "rbxassetid://103115459704253", ["ground_r6b1_1.png"] = "rbxassetid://118452130259893", ["ground_r6a3_1.png"] = "rbxassetid://132817610945664", ["ground_r6a4_1.png"] = "rbxassetid://126741872953085", ["ground_r6c1_1.png"] = "rbxassetid://138698270231891", ["ground_r6a5_1.png"] = "rbxassetid://81860623263569", ["ground_r6p_1.png"] = "rbxassetid://127992760045470", ["props_r6p.png"] = "rbxassetid://135878478821970", ["ground_r6st_1.png"] = "rbxassetid://135090130191142", ["sky_r6q1.png"] = "rbxassetid://88713782722808", ["far_r6q1.png"] = "rbxassetid://95646304108147", ["near_r6q1.png"] = "rbxassetid://103313202283228", ["ground_r6q1_1.png"] = "rbxassetid://82610004869265", ["ground_r6q2_1.png"] = "rbxassetid://130487348662724", ["ground_r6q3_1.png"] = "rbxassetid://125423185467045", ["ground_r6q4_1.png"] = "rbxassetid://100800453543450", ["ground_r6g1_1.png"] = "rbxassetid://123949144519710", ["ground_r6g2_1.png"] = "rbxassetid://137946647763735", ["ground_r6g3_1.png"] = "rbxassetid://111364312950466", ["ground_r6a6_1.png"] = "rbxassetid://76628997477531", ["wall_r6w1.png"] = "rbxassetid://87549579191898", ["ground_r6w1_1.png"] = "rbxassetid://129095480387554", ["ground_r6w2_1.png"] = "rbxassetid://137203874395095", ["ground_r6w3_1.png"] = "rbxassetid://128608573876114", ["ground_r6w0_1.png"] = "rbxassetid://118939417239048", ["sky_r7t.png"] = "rbxassetid://136638008876878", ["far_r7t.png"] = "rbxassetid://101097164115721", ["near_r7t.png"] = "rbxassetid://92035178340165", ["ground_r7t_1.png"] = "rbxassetid://117922430485946", ["ground_r7t_2.png"] = "rbxassetid://79790504363579", ["props_r7t.png"] = "rbxassetid://124673206894148", ["wall_r7a1.png"] = "rbxassetid://95997094554370", ["ground_r7a1_1.png"] = "rbxassetid://111303562266563", ["ground_r7a2_1.png"] = "rbxassetid://90682085533519", ["ground_r7a3_1.png"] = "rbxassetid://90183720259273", ["ground_r7av_1.png"] = "rbxassetid://79222029198065", ["wall_r7b1.png"] = "rbxassetid://126739031941436", ["ground_r7b1_1.png"] = "rbxassetid://82766062024006", ["ground_r7b2_1.png"] = "rbxassetid://87309854832658", ["ground_r7b3_1.png"] = "rbxassetid://85425405958304", ["ground_r7bv_1.png"] = "rbxassetid://75718229128832", ["ground_r7bl_1.png"] = "rbxassetid://98680507742307", ["ground_r7c0_1.png"] = "rbxassetid://82376442378781", ["ground_r7c1_1.png"] = "rbxassetid://71798359168834", ["ground_r7c2_1.png"] = "rbxassetid://118080836605248", ["ground_r7ck_1.png"] = "rbxassetid://97821175220258", ["wall_r7d1.png"] = "rbxassetid://118756623702794", ["ground_r7d1_1.png"] = "rbxassetid://71384676504970", ["sky_r7d2.png"] = "rbxassetid://96500338615786", ["far_r7d2.png"] = "rbxassetid://102811343395672", ["near_r7d2.png"] = "rbxassetid://117995477701969", ["ground_r7d2_1.png"] = "rbxassetid://73530282662645", ["ground_r7d3_1.png"] = "rbxassetid://134956070393478", ["ground_r7d4_1.png"] = "rbxassetid://137634869891572", ["sky_r8t.png"] = "rbxassetid://138762155342525", ["far_r8t.png"] = "rbxassetid://83199661805216", ["near_r8t.png"] = "rbxassetid://84775247603359", ["ground_r8t_1.png"] = "rbxassetid://86890685524639", ["ground_r8t_2.png"] = "rbxassetid://91438682047781", ["props_r8t.png"] = "rbxassetid://88252502401370", ["sky_r8a1.png"] = "rbxassetid://140666968307330", ["far_r8a1.png"] = "rbxassetid://79102545984490", ["near_r8a1.png"] = "rbxassetid://85733943370433", ["ground_r8a1_1.png"] = "rbxassetid://90917171281271", ["ground_r8a2_1.png"] = "rbxassetid://114647096195230", ["ground_r8a3_1.png"] = "rbxassetid://123616259784431", ["ground_r8av_1.png"] = "rbxassetid://113922391736454", ["sky_r8b1.png"] = "rbxassetid://106611344293310", ["far_r8b1.png"] = "rbxassetid://78182313034494", ["near_r8b1.png"] = "rbxassetid://76367103829134", ["ground_r8b1_1.png"] = "rbxassetid://137159097104108", ["ground_r8b2_1.png"] = "rbxassetid://103446440717922", ["ground_r8b3_1.png"] = "rbxassetid://121172214897805", ["ground_r8bv_1.png"] = "rbxassetid://84580491912199", ["ground_r8bl_1.png"] = "rbxassetid://101315043982083", ["sky_r8c0.png"] = "rbxassetid://107093604665088", ["far_r8c0.png"] = "rbxassetid://95714690552778", ["near_r8c0.png"] = "rbxassetid://112455873204677", ["ground_r8c0_1.png"] = "rbxassetid://125628357868316", ["ground_r8c1_1.png"] = "rbxassetid://125088518600944", ["ground_r8c2_1.png"] = "rbxassetid://102118612723469", ["ground_r8ck_1.png"] = "rbxassetid://107736817847129", ["sky_r8d1.png"] = "rbxassetid://80679732624858", ["far_r8d1.png"] = "rbxassetid://76776207419542", ["near_r8d1.png"] = "rbxassetid://108868670098387", ["ground_r8d1_1.png"] = "rbxassetid://134277962268584", ["ground_r8d2_1.png"] = "rbxassetid://80128027593874", ["ground_r8d3_1.png"] = "rbxassetid://109763608205960", ["ground_r8d4_1.png"] = "rbxassetid://125619595301876", ["ground_r8fd_1.png"] = "rbxassetid://138804052029747", ["ground_wkbox_claw_1.png"] = "rbxassetid://129616730010736", ["sky_r9fd.png"] = "rbxassetid://102827516553643", ["far_r9fd.png"] = "rbxassetid://134738020733815", ["near_r9fd.png"] = "rbxassetid://105892327269169", ["ground_r9fd_1.png"] = "rbxassetid://129754038189964", ["props_r9fd.png"] = "rbxassetid://82807057324680", ["ground_wkbox_tail_1.png"] = "rbxassetid://134261704797843", ["sky_r9wh.png"] = "rbxassetid://137106887647395", ["far_r9wh.png"] = "rbxassetid://137917512341919", ["near_r9wh.png"] = "rbxassetid://132449244147687", ["ground_r9wh_1.png"] = "rbxassetid://130277119247955", ["ground_wkbox_whale_1.png"] = "rbxassetid://82701507923301", ["sky_r9cp.png"] = "rbxassetid://137106887647395", ["far_r9cp.png"] = "rbxassetid://137917512341919", ["near_r9cp.png"] = "rbxassetid://132449244147687", ["ground_r9cp_1.png"] = "rbxassetid://132947497488055", ["ground_wkbox_colossus_1.png"] = "rbxassetid://135413689956513", ["sky_r9t.png"] = "rbxassetid://79587836171727", ["far_r9t.png"] = "rbxassetid://124642761250453", ["near_r9t.png"] = "rbxassetid://102067396289360", ["ground_r9t_1.png"] = "rbxassetid://123294085503752", ["ground_r9t_2.png"] = "rbxassetid://136544735290760", ["ground_r9a1_1.png"] = "rbxassetid://94073460337910", ["ground_r9a2_1.png"] = "rbxassetid://73942752562768", ["ground_r9a3_1.png"] = "rbxassetid://80350736683683", ["ground_r9av_1.png"] = "rbxassetid://131340333522026", ["sky_r9b1.png"] = "rbxassetid://77350317152864", ["far_r9b1.png"] = "rbxassetid://86372687257182", ["near_r9b1.png"] = "rbxassetid://71175755874406", ["ground_r9b1_1.png"] = "rbxassetid://94246416090558", ["ground_r9b2_1.png"] = "rbxassetid://78744642160374", ["ground_r9b3_1.png"] = "rbxassetid://133705565077212", ["ground_r9bv_1.png"] = "rbxassetid://74948077601444", ["ground_r9bl_1.png"] = "rbxassetid://90129763024349", ["ground_r9c0_1.png"] = "rbxassetid://125092543795957", ["ground_r9c1_1.png"] = "rbxassetid://73039429864943", ["ground_r9c2_1.png"] = "rbxassetid://129780630717103", ["ground_r9ck_1.png"] = "rbxassetid://88777029014658", ["ground_r9d1_1.png"] = "rbxassetid://99811099981608", ["ground_r9d2_1.png"] = "rbxassetid://133732580459852", ["ground_r9d3_1.png"] = "rbxassetid://114877360178625", ["ground_r9d4_1.png"] = "rbxassetid://105139155489367", ["ground_r5a4_1.png"] = "rbxassetid://139407789223371", ["ground_r5a5_1.png"] = "rbxassetid://131021935148380", ["ground_r5a6_1.png"] = "rbxassetid://81392000467660", ["ground_r5a8_1.png"] = "rbxassetid://108557592109217", ["ground_r5a7_1.png"] = "rbxassetid://109757841632236", ["ground_r1bl_1.png"] = "rbxassetid://102105250491349", ["ground_r2bl_1.png"] = "rbxassetid://94977117622940", ["ground_r2cl_1.png"] = "rbxassetid://120682725194519", ["ground_r3al_1.png"] = "rbxassetid://84627906941424", ["ground_r3cl_1.png"] = "rbxassetid://81455567612452", ["ground_r4bl_1.png"] = "rbxassetid://103887471752415", ["ground_r4bm_1.png"] = "rbxassetid://116986872706531", ["ground_r4cm_1.png"] = "rbxassetid://124896963552012", ["ground_r4dm_1.png"] = "rbxassetid://92856917737887", ["ground_r5fd_1.png"] = "rbxassetid://106988142771032", ["ground_wkbox_first_1.png"] = "rbxassetid://132230459344069", ["ground_wkbox_wyrm_1.png"] = "rbxassetid://91401129071569", ["ground_r4cl_1.png"] = "rbxassetid://133911299211715", ["ground_r4dl_1.png"] = "rbxassetid://78653230925094", ["ground_r1bh_1.png"] = "rbxassetid://115812173236187", ["ground_r2ah_1.png"] = "rbxassetid://118410034190596", ["ground_r2bh_1.png"] = "rbxassetid://132009986769568", ["ground_r3bh_1.png"] = "rbxassetid://96556557013634", ["ground_r4ah_1.png"] = "rbxassetid://92032601099726", ["ground_r4dh_1.png"] = "rbxassetid://89555109280377", ["ground_sea3_1.png"] = "rbxassetid://73022952797720", ["ground_seaf_1.png"] = "rbxassetid://136179698367792", ["ground_sea4_1.png"] = "rbxassetid://133488858131653", ["ground_sea7_1.png"] = "rbxassetid://124740971075210", ["ground_dg1_1.png"] = "rbxassetid://102570354131734", ["ground_dg2_1.png"] = "rbxassetid://101634884884276", ["ground_dg3_1.png"] = "rbxassetid://132009986769568", ["ground_dg4_1.png"] = "rbxassetid://82381509326127", ["ground_dg5_1.png"] = "rbxassetid://83865675848186", ["ground_dg6_1.png"] = "rbxassetid://118281609363985", ["ground_dg7_1.png"] = "rbxassetid://89481600072984", ["ground_dg8_1.png"] = "rbxassetid://82580668480525", ["ground_dg9_1.png"] = "rbxassetid://73094631804062", ["ground_dg10_1.png"] = "rbxassetid://119381708655579", ["ground_dg11_1.png"] = "rbxassetid://139731007351262", ["ground_dg12_1.png"] = "rbxassetid://139731007351262", ["ground_dg13_1.png"] = "rbxassetid://97450255721297", ["back_ct_store.png"] = "rbxassetid://126366947246540", ["back_ct_smith.png"] = "rbxassetid://136337303330969", ["back_ct_storage.png"] = "rbxassetid://134573437628573", ["back_ct_auction.png"] = "rbxassetid://111002919148565", ["back_ct_office.png"] = "rbxassetid://130229467844565", ["back_ct_harbor.png"] = "rbxassetid://96974337406579", ["back_ct_inn.png"] = "rbxassetid://110896398622871", ["back_ct_fisher.png"] = "rbxassetid://128557373754841", ["back_ct_stable.png"] = "rbxassetid://110252516764726", ["back_ct_spice.png"] = "rbxassetid://117260792010676", ["back_ct_guardpost.png"] = "rbxassetid://77243987648482", ["back_ct_musician.png"] = "rbxassetid://117717247885748", ["back_ct_flower.png"] = "rbxassetid://111657630555738", ["back_ct_oldhouse.png"] = "rbxassetid://98177958007897", ["back_ct_scribe.png"] = "rbxassetid://91218960586498", ["back_ct_maid.png"] = "rbxassetid://129403102377941", ["back_ct_castle.png"] = "rbxassetid://131842355562662", ["back_ct_terrace.png"] = "rbxassetid://82185564261733", ["vista_ct_terrace.png"] = "rbxassetid://72001134778535", ["back_ct_tower.png"] = "rbxassetid://111423026181041", ["back_r5_hut.png"] = "rbxassetid://114987848254757", ["back_r5_fame.png"] = "rbxassetid://85771386359338", ["back_r6_fame.png"] = "rbxassetid://85771386359338", ["back_r7_fame.png"] = "rbxassetid://85771386359338", ["back_r8_fame.png"] = "rbxassetid://85771386359338", ["back_r9_fame.png"] = "rbxassetid://85771386359338", ["sea_ship_out.png"] = "rbxassetid://80754181448263", ["ship_ship_out.png"] = "rbxassetid://92462106500365", ["sea_ship_home.png"] = "rbxassetid://126176094324469", ["ship_ship_home.png"] = "rbxassetid://102557987604449", ["sea_ship_sea_out.png"] = "rbxassetid://126176094324469", ["ship_ship_sea_out.png"] = "rbxassetid://102557987604449", ["sea_ship_sea_home.png"] = "rbxassetid://126176094324469", ["ship_ship_sea_home.png"] = "rbxassetid://102557987604449", ["sea_air_out.png"] = "rbxassetid://112775081132374", ["ship_air_out.png"] = "rbxassetid://108949678734397", ["sea_air_home.png"] = "rbxassetid://112775081132374", ["ship_air_home.png"] = "rbxassetid://108949678734397", ["sea_whale_out.png"] = "rbxassetid://130891657693390", ["ship_whale_out.png"] = "rbxassetid://121703751250679", ["sea_canal_out.png"] = "rbxassetid://126176094324469", ["ship_canal_out.png"] = "rbxassetid://102557987604449", ["sea_canal_home.png"] = "rbxassetid://126176094324469", ["ship_canal_home.png"] = "rbxassetid://102557987604449", ["sea_air_clock.png"] = "rbxassetid://112775081132374", ["ship_air_clock.png"] = "rbxassetid://108949678734397", ["sea_air_capital.png"] = "rbxassetid://112775081132374", ["ship_air_capital.png"] = "rbxassetid://108949678734397", ["sea_air_north.png"] = "rbxassetid://112775081132374", ["ship_air_north.png"] = "rbxassetid://108949678734397", ["sea_air_northhome.png"] = "rbxassetid://112775081132374", ["ship_air_northhome.png"] = "rbxassetid://108949678734397", ["sea_sand_south.png"] = "rbxassetid://124188795229074", ["ship_sand_south.png"] = "rbxassetid://102557987604449", ["sea_sand_north.png"] = "rbxassetid://122722514873105", ["ship_sand_north.png"] = "rbxassetid://102557987604449", ["sea_whale_home.png"] = "rbxassetid://140687238273307", ["ship_whale_home.png"] = "rbxassetid://83495591793026", ["back_ct_guild.png"] = "rbxassetid://72475772917295", ["props_ct_guild.png"] = "rbxassetid://120814372999055", ["back_in_gboss.png"] = "rbxassetid://94505774173047", ["worldmap_r1.png"] = "rbxassetid://102843140318075", ["worldmap_city.png"] = "rbxassetid://122109754685398", ["worldmap_r2.png"] = "rbxassetid://100140236436154", ["worldmap_sea.png"] = "rbxassetid://92576107471427", ["worldmap_r3.png"] = "rbxassetid://139284205415304", ["worldmap_r4.png"] = "rbxassetid://140105596121121", ["worldmap_r5.png"] = "rbxassetid://124153921567943", ["worldmap_r6.png"] = "rbxassetid://140177311731814", ["worldmap_r7.png"] = "rbxassetid://71825796333472", ["worldmap_r8.png"] = "rbxassetid://120634742462263", ["worldmap_r9.png"] = "rbxassetid://129923565762434", ["worldmap_world.png"] = "rbxassetid://83542031867796", ["ui_kit.png"] = "rbxassetid://102190947158060", ["font_small_1.png"] = "rbxassetid://105450659975716", ["font_small_2.png"] = "rbxassetid://107436252829336", ["font_small_o_1.png"] = "rbxassetid://97414893618224", ["font_small_o_2.png"] = "rbxassetid://103679168006398", ["font_body_o_1.png"] = "rbxassetid://111645782980424", ["font_body_o_2.png"] = "rbxassetid://83949705319808", ["font_body_o_3.png"] = "rbxassetid://122937040402111", ["font_more_body.png"] = "rbxassetid://130883842305341", ["font_more_title.png"] = "rbxassetid://131806764318627", ["font_more_title_2.png"] = "rbxassetid://81423911847487", ["font_more_small.png"] = "rbxassetid://108183552852687", ["font_more_small_o.png"] = "rbxassetid://102606667635554", ["font_more_body_o.png"] = "rbxassetid://126974346186880", ["portal.png"] = "rbxassetid://73946472428073", ["title_sky.png"] = "rbxassetid://127573656029589", ["title_clouds.png"] = "rbxassetid://89882326454014", ["title_ridge.png"] = "rbxassetid://129071355183212", ["title_logo.png"] = "rbxassetid://114259324331432", ["title_logo_en.png"] = "rbxassetid://137720983643436", ["cine_mural_axion.png"] = "rbxassetid://75681092154576", ["cine_mural_riven.png"] = "rbxassetid://99331828874405", ["cine_mural_reaper.png"] = "rbxassetid://76473369861673", ["cine_mural_mooni.png"] = "rbxassetid://112784522891949", ["cine_mural_salamander.png"] = "rbxassetid://106361966737710", ["shop_bg.png"] = "rbxassetid://108894476720705", ["bossbar.png"] = "rbxassetid://88141973924954" }
+return { ["chars_1.png"] = "rbxassetid://105169636018382", ["chars_2.png"] = "rbxassetid://82139546767021", ["chars_3.png"] = "rbxassetid://98514507932653", ["chars_4.png"] = "rbxassetid://130708424019263", ["chars_5.png"] = "rbxassetid://76719496143386", ["chars_6.png"] = "rbxassetid://87220870585327", ["chars_7.png"] = "rbxassetid://73627614480603", ["chars_8.png"] = "rbxassetid://129502113573648", ["chars_9.png"] = "rbxassetid://94392133821421", ["chars_10.png"] = "rbxassetid://94766404067543", ["chars_11.png"] = "rbxassetid://108189148011613", ["chars_12.png"] = "rbxassetid://116259638233252", ["chars_13.png"] = "rbxassetid://137345940057392", ["chars_14.png"] = "rbxassetid://122887267711221", ["chars_15.png"] = "rbxassetid://71789828725987", ["chars_16.png"] = "rbxassetid://137148222102623", ["chars_17.png"] = "rbxassetid://92064700624296", ["chars_18.png"] = "rbxassetid://108914750576441", ["chars_19.png"] = "rbxassetid://91722928314955", ["chars_20.png"] = "rbxassetid://106683201991433", ["chars_21.png"] = "rbxassetid://103498250569250", ["chars_22.png"] = "rbxassetid://124938257928624", ["chars_23.png"] = "rbxassetid://108815130262041", ["chars_24.png"] = "rbxassetid://122701916240443", ["chars_25.png"] = "rbxassetid://123227727070913", ["chars_26.png"] = "rbxassetid://115685139533462", ["chars_27.png"] = "rbxassetid://73328845266648", ["chars_28.png"] = "rbxassetid://77073297165154", ["chars_29.png"] = "rbxassetid://126638296253742", ["chars_30.png"] = "rbxassetid://124901472741244", ["chars_31.png"] = "rbxassetid://90720989705020", ["chars_32.png"] = "rbxassetid://123998610973981", ["chars_33.png"] = "rbxassetid://126419386536071", ["chars_34.png"] = "rbxassetid://103732826040087", ["chars_35.png"] = "rbxassetid://140657278868604", ["chars_36.png"] = "rbxassetid://83286244691557", ["chars_37.png"] = "rbxassetid://87387189947386", ["chars_38.png"] = "rbxassetid://95369660498757", ["chars_39.png"] = "rbxassetid://107326769140833", ["chars_40.png"] = "rbxassetid://115733916890771", ["chars_41.png"] = "rbxassetid://77769060117843", ["chars_42.png"] = "rbxassetid://78748003544484", ["chars_43.png"] = "rbxassetid://111270348247515", ["chars_44.png"] = "rbxassetid://112337680715789", ["chars_45.png"] = "rbxassetid://140275647224441", ["chars_46.png"] = "rbxassetid://84165745848854", ["chars_47.png"] = "rbxassetid://139375058608311", ["chars_48.png"] = "rbxassetid://80739136257665", ["chars_49.png"] = "rbxassetid://71092936037422", ["chars_50.png"] = "rbxassetid://133097871919368", ["chars_51.png"] = "rbxassetid://92655807258551", ["chars_52.png"] = "rbxassetid://122751731939142", ["chars_53.png"] = "rbxassetid://116511819794449", ["chars_54.png"] = "rbxassetid://85378518393149", ["chars_55.png"] = "rbxassetid://134831763650623", ["chars_56.png"] = "rbxassetid://137373641802719", ["chars_57.png"] = "rbxassetid://135214292788527", ["chars_58.png"] = "rbxassetid://117948633093322", ["chars_59.png"] = "rbxassetid://91460245077796", ["chars_60.png"] = "rbxassetid://72074889190698", ["chars_mask_1.png"] = "rbxassetid://71476030729253", ["chars_mask_2.png"] = "rbxassetid://123693763408488", ["chars_mask_3.png"] = "rbxassetid://121668993282171", ["chars_mask_4.png"] = "rbxassetid://81216297408404", ["chars_mask_5.png"] = "rbxassetid://131061573285627", ["chars_mask_6.png"] = "rbxassetid://74547623852072", ["chars_mask_7.png"] = "rbxassetid://87266222956129", ["chars_mask_8.png"] = "rbxassetid://135714913629888", ["chars_mask_9.png"] = "rbxassetid://94560915185424", ["chars_mask_10.png"] = "rbxassetid://83164166221308", ["chars_mask_11.png"] = "rbxassetid://129619620625286", ["chars_mask_12.png"] = "rbxassetid://119697111172099", ["chars_mask_13.png"] = "rbxassetid://110070263376784", ["chars_mask_14.png"] = "rbxassetid://79024694989219", ["chars_mask_15.png"] = "rbxassetid://123567685334503", ["chars_mask_16.png"] = "rbxassetid://115065179840539", ["chars_mask_17.png"] = "rbxassetid://129398455418673", ["chars_mask_18.png"] = "rbxassetid://102411837666168", ["chars_mask_19.png"] = "rbxassetid://117259494242039", ["chars_mask_20.png"] = "rbxassetid://76428950015917", ["chars_mask_21.png"] = "rbxassetid://83576028196838", ["chars_mask_22.png"] = "rbxassetid://79520201983590", ["chars_mask_23.png"] = "rbxassetid://129595685887116", ["chars_mask_24.png"] = "rbxassetid://88510555864207", ["chars_mask_25.png"] = "rbxassetid://140674851060503", ["chars_mask_26.png"] = "rbxassetid://133744005360275", ["chars_mask_27.png"] = "rbxassetid://117382639726517", ["chars_mask_28.png"] = "rbxassetid://104224997641160", ["chars_mask_29.png"] = "rbxassetid://116852202064143", ["chars_mask_30.png"] = "rbxassetid://116769044127388", ["chars_mask_31.png"] = "rbxassetid://139574047569413", ["chars_mask_32.png"] = "rbxassetid://139510427216958", ["chars_mask_33.png"] = "rbxassetid://139115414904109", ["chars_mask_34.png"] = "rbxassetid://95877780739680", ["chars_mask_35.png"] = "rbxassetid://73725915530843", ["chars_mask_36.png"] = "rbxassetid://112890322963675", ["chars_mask_37.png"] = "rbxassetid://122142734943871", ["chars_mask_38.png"] = "rbxassetid://114053656387337", ["chars_mask_39.png"] = "rbxassetid://133036846340750", ["chars_mask_40.png"] = "rbxassetid://105695476176261", ["chars_mask_41.png"] = "rbxassetid://90514827097550", ["chars_mask_42.png"] = "rbxassetid://81662957834243", ["chars_mask_43.png"] = "rbxassetid://79410457171859", ["chars_mask_44.png"] = "rbxassetid://107189248307905", ["chars_mask_45.png"] = "rbxassetid://137424312842275", ["chars_mask_46.png"] = "rbxassetid://76540175997655", ["chars_mask_47.png"] = "rbxassetid://71979184147455", ["chars_mask_48.png"] = "rbxassetid://70762747131492", ["chars_mask_49.png"] = "rbxassetid://137864327946972", ["chars_mask_50.png"] = "rbxassetid://91249089140137", ["chars_mask_51.png"] = "rbxassetid://99673871038388", ["chars_mask_52.png"] = "rbxassetid://119414619670540", ["chars_mask_53.png"] = "rbxassetid://102060505969473", ["chars_mask_54.png"] = "rbxassetid://136326562923588", ["chars_mask_55.png"] = "rbxassetid://70604888563470", ["chars_mask_56.png"] = "rbxassetid://87165203993477", ["chars_mask_57.png"] = "rbxassetid://93673712563184", ["chars_mask_58.png"] = "rbxassetid://94043125452773", ["chars_mask_59.png"] = "rbxassetid://91130457499880", ["chars_mask_60.png"] = "rbxassetid://79113644062418", ["dye_body.png"] = "rbxassetid://127624519578127", ["dye_p_gold.png"] = "rbxassetid://104331930224723", ["dye_p_flame.png"] = "rbxassetid://133813992545868", ["dye_p_violet.png"] = "rbxassetid://85054134703645", ["dye_p_sky.png"] = "rbxassetid://123435859425254", ["dye_p_leaf.png"] = "rbxassetid://116124995294016", ["dye_p_silver.png"] = "rbxassetid://128974600024165", ["wskin_gold.png"] = "rbxassetid://127344703585737", ["wskin_lava.png"] = "rbxassetid://74898215727531", ["wskin_frost.png"] = "rbxassetid://115042416980545", ["wskin_shadow.png"] = "rbxassetid://89807695979579", ["sky.png"] = "rbxassetid://132220205436830", ["far.png"] = "rbxassetid://70389067240845", ["near_hunt.png"] = "rbxassetid://72094974796206", ["ground_hunt_1.png"] = "rbxassetid://124122137516265", ["props_hunt.png"] = "rbxassetid://123638305907560", ["near_town.png"] = "rbxassetid://135098639271756", ["ground_town_1.png"] = "rbxassetid://125524698830662", ["props_town.png"] = "rbxassetid://140704131356752", ["villagers.png"] = "rbxassetid://110310218867498", ["back_in_dojo.png"] = "rbxassetid://123526558736053", ["back_in_storage.png"] = "rbxassetid://136086571022108", ["back_in_store.png"] = "rbxassetid://104786944273081", ["back_in_elder.png"] = "rbxassetid://108350436672963", ["back_in_forge.png"] = "rbxassetid://74669737693063", ["back_in_hall.png"] = "rbxassetid://85771386359338", ["back_in_shrine.png"] = "rbxassetid://113277212188271", ["back_in_cellar.png"] = "rbxassetid://128001628966145", ["ground_r1a1_1.png"] = "rbxassetid://83422870736818", ["props_r1a1.png"] = "rbxassetid://124049677372987", ["ground_dream_1.png"] = "rbxassetid://86568380381663", ["ground_r1af_1.png"] = "rbxassetid://103216651480847", ["ground_r1a3_1.png"] = "rbxassetid://124425202970650", ["ground_r1a4_1.png"] = "rbxassetid://119900898562100", ["far_r1b1.png"] = "rbxassetid://135605898532339", ["near_r1b1.png"] = "rbxassetid://100112472273007", ["ground_r1b1_1.png"] = "rbxassetid://131538873933480", ["ground_r1b2_1.png"] = "rbxassetid://125436913697859", ["props_r1b2.png"] = "rbxassetid://95917677105921", ["ground_r1bv_1.png"] = "rbxassetid://136234171407413", ["far_r1b3.png"] = "rbxassetid://118137839897783", ["near_r1b3.png"] = "rbxassetid://78384160036601", ["ground_r1b3_1.png"] = "rbxassetid://128714839542604", ["far_r1cc.png"] = "rbxassetid://126898606308718", ["near_r1cc.png"] = "rbxassetid://111427056380401", ["ground_r1cc_1.png"] = "rbxassetid://140563003927168", ["wall_r1c1.png"] = "rbxassetid://97274081468167", ["ground_r1c1_1.png"] = "rbxassetid://135881037967181", ["ground_r1c2_1.png"] = "rbxassetid://105408422281804", ["ground_r1c3_1.png"] = "rbxassetid://135881037967181", ["far_r2a1.png"] = "rbxassetid://71001089643339", ["near_r2a1.png"] = "rbxassetid://108372695232877", ["ground_r2a1_1.png"] = "rbxassetid://97783772162382", ["props_r2a1.png"] = "rbxassetid://70810097220170", ["ground_r2a2_1.png"] = "rbxassetid://127167083533193", ["ground_r2af_1.png"] = "rbxassetid://119700029947186", ["ground_r2a3_1.png"] = "rbxassetid://96467128886126", ["ground_r2a4_1.png"] = "rbxassetid://91945530040703", ["far_r2b1.png"] = "rbxassetid://105088993635856", ["near_r2b1.png"] = "rbxassetid://129053830092616", ["ground_r2b1_1.png"] = "rbxassetid://85390131222251", ["ground_r2b2_1.png"] = "rbxassetid://76022564274420", ["ground_r2b3_1.png"] = "rbxassetid://129600416411291", ["ground_r2bs_1.png"] = "rbxassetid://112869600435913", ["ground_r2b4_1.png"] = "rbxassetid://132464048359953", ["ground_r2c1_1.png"] = "rbxassetid://128991620683760", ["props_r2c1.png"] = "rbxassetid://105448190402763", ["wall_r2c2.png"] = "rbxassetid://103202435470997", ["ground_r2c2_1.png"] = "rbxassetid://73281231351055", ["ground_r2c3_1.png"] = "rbxassetid://132180829815320", ["far_ct.png"] = "rbxassetid://97327830237568", ["near_ct.png"] = "rbxassetid://123959722179055", ["ground_ct_1.png"] = "rbxassetid://76598854780556", ["ground_ct_2.png"] = "rbxassetid://75898659253993", ["ground_ct_3.png"] = "rbxassetid://122444051043555", ["props_ct.png"] = "rbxassetid://103403912887244", ["ladder.png"] = "rbxassetid://97882390366255", ["far_port.png"] = "rbxassetid://123435927909095", ["near_port.png"] = "rbxassetid://109231585638799", ["ground_port_1.png"] = "rbxassetid://96286569225918", ["ground_port_2.png"] = "rbxassetid://93446056838006", ["props_port.png"] = "rbxassetid://131650925607849", ["wall_r3a1.png"] = "rbxassetid://129110072342137", ["ground_r3a1_1.png"] = "rbxassetid://87088338783793", ["ground_r3a2_1.png"] = "rbxassetid://110586607494872", ["ground_r3ah_1.png"] = "rbxassetid://128732417142452", ["ground_r3a3_1.png"] = "rbxassetid://121121631436780", ["ground_r3a4_1.png"] = "rbxassetid://78659249870034", ["ground_r3b1_1.png"] = "rbxassetid://128556194381664", ["ground_r3b2_1.png"] = "rbxassetid://72136610127139", ["wall_r3t.png"] = "rbxassetid://83371466762190", ["ground_r3t_1.png"] = "rbxassetid://80779483326638", ["ground_r3c1_1.png"] = "rbxassetid://107949167237091", ["ground_r3c2_1.png"] = "rbxassetid://90516991888429", ["ground_r3cs_1.png"] = "rbxassetid://83930224760652", ["ground_r3c3_1.png"] = "rbxassetid://135669932767298", ["far_r3d1.png"] = "rbxassetid://114699110116551", ["near_r3d1.png"] = "rbxassetid://137859042761236", ["ground_r3d1_1.png"] = "rbxassetid://131514299450626", ["props_r3d1.png"] = "rbxassetid://111207143102895", ["ground_r3d2_1.png"] = "rbxassetid://94076994673843", ["ground_r3d3_1.png"] = "rbxassetid://89817150928070", ["far_r4a1.png"] = "rbxassetid://98546761697916", ["near_r4a1.png"] = "rbxassetid://86561589617474", ["ground_r4a1_1.png"] = "rbxassetid://108280608888790", ["props_r4a1.png"] = "rbxassetid://88769369846274", ["ground_r4a2_1.png"] = "rbxassetid://85486681117642", ["ground_r4a3_1.png"] = "rbxassetid://96575068202180", ["ground_r4a4_1.png"] = "rbxassetid://136066894609962", ["wall_r4b1.png"] = "rbxassetid://98532234413640", ["ground_r4b1_1.png"] = "rbxassetid://88887931673327", ["ground_r4b2_1.png"] = "rbxassetid://79877230107216", ["wall_r4b3.png"] = "rbxassetid://107012347372334", ["ground_r4b3_1.png"] = "rbxassetid://83501151151882", ["ground_r4bh_1.png"] = "rbxassetid://102258199515663", ["ground_r4b4_1.png"] = "rbxassetid://106845009391566", ["wall_r4c1.png"] = "rbxassetid://71375264584180", ["ground_r4c1_1.png"] = "rbxassetid://91599845869889", ["wall_r4c2.png"] = "rbxassetid://88127748464340", ["ground_r4c2_1.png"] = "rbxassetid://129647369434522", ["props_r4c2.png"] = "rbxassetid://70404282297717", ["ground_r4ch_1.png"] = "rbxassetid://103369433709088", ["ground_r4c3_1.png"] = "rbxassetid://123743019321609", ["wall_r4d1.png"] = "rbxassetid://123616397829506", ["ground_r4d1_1.png"] = "rbxassetid://72127690724163", ["ground_r4d2_1.png"] = "rbxassetid://131406388678943", ["far_seat.png"] = "rbxassetid://120679010601692", ["near_seat.png"] = "rbxassetid://100563375056858", ["ground_seat_1.png"] = "rbxassetid://95415409535077", ["props_seat.png"] = "rbxassetid://119293609470834", ["ground_sea1_1.png"] = "rbxassetid://116609311030052", ["ground_sea2_1.png"] = "rbxassetid://93028389629730", ["ground_r3b3_1.png"] = "rbxassetid://103749580294335", ["ground_r3b5_1.png"] = "rbxassetid://96138875389062", ["ground_r3b4_1.png"] = "rbxassetid://122662700242947", ["ground_r4d3_1.png"] = "rbxassetid://80335588821204", ["ground_r4e1_1.png"] = "rbxassetid://71537759534162", ["wall_sea5.png"] = "rbxassetid://121989276042041", ["ground_sea5_1.png"] = "rbxassetid://120770918735711", ["ground_sea6_1.png"] = "rbxassetid://82216607848324", ["ground_r1c4_1.png"] = "rbxassetid://98020574553503", ["ground_r2b5_1.png"] = "rbxassetid://105288065839384", ["ground_wkbox_1.png"] = "rbxassetid://91338045795001", ["ground_wkbox_archer_1.png"] = "rbxassetid://76783003928708", ["ground_wkbox_knight_1.png"] = "rbxassetid://86674566769428", ["ground_wkbox_thief_1.png"] = "rbxassetid://107497770886334", ["ground_wkbox_warden_1.png"] = "rbxassetid://125429445548286", ["ground_wkbox_bell_1.png"] = "rbxassetid://116309926664175", ["ground_wkbox_lava_1.png"] = "rbxassetid://89526117578602", ["ground_r2c4_1.png"] = "rbxassetid://115753437369109", ["ground_r2c5_1.png"] = "rbxassetid://80549291242645", ["ground_r3d4_1.png"] = "rbxassetid://118468232445975", ["ground_r3d5_1.png"] = "rbxassetid://100717555626942", ["ground_r3d6_1.png"] = "rbxassetid://120057668342899", ["ground_r3d7_1.png"] = "rbxassetid://89481600072984", ["ground_r4d4_1.png"] = "rbxassetid://117778839393938", ["ground_sea8_1.png"] = "rbxassetid://100524578086246", ["ground_r4es_1.png"] = "rbxassetid://116527014968544", ["sky_r5t.png"] = "rbxassetid://115094931307777", ["far_r5t.png"] = "rbxassetid://87176302845580", ["near_r5t.png"] = "rbxassetid://107173119210909", ["ground_r5t_1.png"] = "rbxassetid://72343598896697", ["ground_r5t_2.png"] = "rbxassetid://134915391029217", ["props_r5t.png"] = "rbxassetid://74725830594250", ["ground_r5a1_1.png"] = "rbxassetid://104164531855746", ["props_r5a1.png"] = "rbxassetid://105275404792834", ["ground_r5a2_1.png"] = "rbxassetid://134258329528328", ["ground_r5a3_1.png"] = "rbxassetid://138584641470840", ["ground_r5s_1.png"] = "rbxassetid://117873643997862", ["sky_r5b1.png"] = "rbxassetid://87697309527214", ["far_r5b1.png"] = "rbxassetid://114827264150815", ["near_r5b1.png"] = "rbxassetid://121509956508831", ["ground_r5b1_1.png"] = "rbxassetid://80843145668570", ["props_r5b1.png"] = "rbxassetid://116985178699182", ["wall_r5b2.png"] = "rbxassetid://117974200114249", ["ground_r5b2_1.png"] = "rbxassetid://135789367554139", ["sky_r5c1.png"] = "rbxassetid://75179065632782", ["far_r5c1.png"] = "rbxassetid://131778910913423", ["near_r5c1.png"] = "rbxassetid://123549444582364", ["ground_r5c1_1.png"] = "rbxassetid://100837127853989", ["ground_r5c2_1.png"] = "rbxassetid://95795447202239", ["sky_r6t.png"] = "rbxassetid://88713782722808", ["far_r6t.png"] = "rbxassetid://80708526280522", ["near_r6t.png"] = "rbxassetid://128648491074129", ["ground_r6t_1.png"] = "rbxassetid://96203260688789", ["ground_r6t_2.png"] = "rbxassetid://129471345296459", ["ground_r6t_3.png"] = "rbxassetid://72088853396273", ["props_r6t.png"] = "rbxassetid://120353333011119", ["sky_r6a1.png"] = "rbxassetid://114015334008007", ["far_r6a1.png"] = "rbxassetid://124333681312095", ["near_r6a1.png"] = "rbxassetid://136111136359156", ["ground_r6a1_1.png"] = "rbxassetid://76628997477531", ["ground_r6a2_1.png"] = "rbxassetid://103115459704253", ["ground_r6b1_1.png"] = "rbxassetid://118452130259893", ["ground_r6a3_1.png"] = "rbxassetid://132817610945664", ["ground_r6a4_1.png"] = "rbxassetid://126741872953085", ["ground_r6c1_1.png"] = "rbxassetid://138698270231891", ["ground_r6a5_1.png"] = "rbxassetid://81860623263569", ["ground_r6p_1.png"] = "rbxassetid://127992760045470", ["props_r6p.png"] = "rbxassetid://135878478821970", ["ground_r6st_1.png"] = "rbxassetid://135090130191142", ["sky_r6q1.png"] = "rbxassetid://88713782722808", ["far_r6q1.png"] = "rbxassetid://95646304108147", ["near_r6q1.png"] = "rbxassetid://103313202283228", ["ground_r6q1_1.png"] = "rbxassetid://82610004869265", ["ground_r6q2_1.png"] = "rbxassetid://130487348662724", ["ground_r6q3_1.png"] = "rbxassetid://125423185467045", ["ground_r6q4_1.png"] = "rbxassetid://100800453543450", ["ground_r6g1_1.png"] = "rbxassetid://123949144519710", ["ground_r6g2_1.png"] = "rbxassetid://137946647763735", ["ground_r6g3_1.png"] = "rbxassetid://111364312950466", ["ground_r6a6_1.png"] = "rbxassetid://76628997477531", ["wall_r6w1.png"] = "rbxassetid://87549579191898", ["ground_r6w1_1.png"] = "rbxassetid://129095480387554", ["ground_r6w2_1.png"] = "rbxassetid://137203874395095", ["ground_r6w3_1.png"] = "rbxassetid://128608573876114", ["ground_r6w0_1.png"] = "rbxassetid://118939417239048", ["sky_r7t.png"] = "rbxassetid://136638008876878", ["far_r7t.png"] = "rbxassetid://101097164115721", ["near_r7t.png"] = "rbxassetid://92035178340165", ["ground_r7t_1.png"] = "rbxassetid://117922430485946", ["ground_r7t_2.png"] = "rbxassetid://79790504363579", ["props_r7t.png"] = "rbxassetid://124673206894148", ["wall_r7a1.png"] = "rbxassetid://95997094554370", ["ground_r7a1_1.png"] = "rbxassetid://111303562266563", ["ground_r7a2_1.png"] = "rbxassetid://90682085533519", ["ground_r7a3_1.png"] = "rbxassetid://90183720259273", ["ground_r7av_1.png"] = "rbxassetid://79222029198065", ["wall_r7b1.png"] = "rbxassetid://126739031941436", ["ground_r7b1_1.png"] = "rbxassetid://82766062024006", ["ground_r7b2_1.png"] = "rbxassetid://87309854832658", ["ground_r7b3_1.png"] = "rbxassetid://85425405958304", ["ground_r7bv_1.png"] = "rbxassetid://75718229128832", ["ground_r7bl_1.png"] = "rbxassetid://98680507742307", ["ground_r7c0_1.png"] = "rbxassetid://82376442378781", ["ground_r7c1_1.png"] = "rbxassetid://71798359168834", ["ground_r7c2_1.png"] = "rbxassetid://118080836605248", ["ground_r7ck_1.png"] = "rbxassetid://97821175220258", ["wall_r7d1.png"] = "rbxassetid://118756623702794", ["ground_r7d1_1.png"] = "rbxassetid://71384676504970", ["sky_r7d2.png"] = "rbxassetid://96500338615786", ["far_r7d2.png"] = "rbxassetid://102811343395672", ["near_r7d2.png"] = "rbxassetid://117995477701969", ["ground_r7d2_1.png"] = "rbxassetid://73530282662645", ["ground_r7d3_1.png"] = "rbxassetid://134956070393478", ["ground_r7d4_1.png"] = "rbxassetid://137634869891572", ["sky_r8t.png"] = "rbxassetid://138762155342525", ["far_r8t.png"] = "rbxassetid://83199661805216", ["near_r8t.png"] = "rbxassetid://84775247603359", ["ground_r8t_1.png"] = "rbxassetid://86890685524639", ["ground_r8t_2.png"] = "rbxassetid://91438682047781", ["props_r8t.png"] = "rbxassetid://88252502401370", ["sky_r8a1.png"] = "rbxassetid://140666968307330", ["far_r8a1.png"] = "rbxassetid://79102545984490", ["near_r8a1.png"] = "rbxassetid://85733943370433", ["ground_r8a1_1.png"] = "rbxassetid://90917171281271", ["ground_r8a2_1.png"] = "rbxassetid://114647096195230", ["ground_r8a3_1.png"] = "rbxassetid://123616259784431", ["ground_r8av_1.png"] = "rbxassetid://113922391736454", ["sky_r8b1.png"] = "rbxassetid://106611344293310", ["far_r8b1.png"] = "rbxassetid://78182313034494", ["near_r8b1.png"] = "rbxassetid://76367103829134", ["ground_r8b1_1.png"] = "rbxassetid://137159097104108", ["ground_r8b2_1.png"] = "rbxassetid://103446440717922", ["ground_r8b3_1.png"] = "rbxassetid://121172214897805", ["ground_r8bv_1.png"] = "rbxassetid://84580491912199", ["ground_r8bl_1.png"] = "rbxassetid://101315043982083", ["sky_r8c0.png"] = "rbxassetid://107093604665088", ["far_r8c0.png"] = "rbxassetid://95714690552778", ["near_r8c0.png"] = "rbxassetid://112455873204677", ["ground_r8c0_1.png"] = "rbxassetid://125628357868316", ["ground_r8c1_1.png"] = "rbxassetid://125088518600944", ["ground_r8c2_1.png"] = "rbxassetid://102118612723469", ["ground_r8ck_1.png"] = "rbxassetid://107736817847129", ["sky_r8d1.png"] = "rbxassetid://80679732624858", ["far_r8d1.png"] = "rbxassetid://76776207419542", ["near_r8d1.png"] = "rbxassetid://108868670098387", ["ground_r8d1_1.png"] = "rbxassetid://134277962268584", ["ground_r8d2_1.png"] = "rbxassetid://80128027593874", ["ground_r8d3_1.png"] = "rbxassetid://109763608205960", ["ground_r8d4_1.png"] = "rbxassetid://125619595301876", ["ground_r8fd_1.png"] = "rbxassetid://138804052029747", ["ground_wkbox_claw_1.png"] = "rbxassetid://129616730010736", ["sky_r9fd.png"] = "rbxassetid://102827516553643", ["far_r9fd.png"] = "rbxassetid://134738020733815", ["near_r9fd.png"] = "rbxassetid://105892327269169", ["ground_r9fd_1.png"] = "rbxassetid://129754038189964", ["props_r9fd.png"] = "rbxassetid://82807057324680", ["ground_wkbox_tail_1.png"] = "rbxassetid://134261704797843", ["sky_r9wh.png"] = "rbxassetid://137106887647395", ["far_r9wh.png"] = "rbxassetid://137917512341919", ["near_r9wh.png"] = "rbxassetid://132449244147687", ["ground_r9wh_1.png"] = "rbxassetid://130277119247955", ["ground_wkbox_whale_1.png"] = "rbxassetid://82701507923301", ["sky_r9cp.png"] = "rbxassetid://137106887647395", ["far_r9cp.png"] = "rbxassetid://137917512341919", ["near_r9cp.png"] = "rbxassetid://132449244147687", ["ground_r9cp_1.png"] = "rbxassetid://132947497488055", ["ground_wkbox_colossus_1.png"] = "rbxassetid://135413689956513", ["sky_r9t.png"] = "rbxassetid://79587836171727", ["far_r9t.png"] = "rbxassetid://124642761250453", ["near_r9t.png"] = "rbxassetid://102067396289360", ["ground_r9t_1.png"] = "rbxassetid://123294085503752", ["ground_r9t_2.png"] = "rbxassetid://136544735290760", ["ground_r9a1_1.png"] = "rbxassetid://94073460337910", ["ground_r9a2_1.png"] = "rbxassetid://73942752562768", ["ground_r9a3_1.png"] = "rbxassetid://80350736683683", ["ground_r9av_1.png"] = "rbxassetid://131340333522026", ["sky_r9b1.png"] = "rbxassetid://77350317152864", ["far_r9b1.png"] = "rbxassetid://86372687257182", ["near_r9b1.png"] = "rbxassetid://71175755874406", ["ground_r9b1_1.png"] = "rbxassetid://94246416090558", ["ground_r9b2_1.png"] = "rbxassetid://78744642160374", ["ground_r9b3_1.png"] = "rbxassetid://133705565077212", ["ground_r9bv_1.png"] = "rbxassetid://74948077601444", ["ground_r9bl_1.png"] = "rbxassetid://90129763024349", ["ground_r9c0_1.png"] = "rbxassetid://125092543795957", ["ground_r9c1_1.png"] = "rbxassetid://73039429864943", ["ground_r9c2_1.png"] = "rbxassetid://129780630717103", ["ground_r9ck_1.png"] = "rbxassetid://88777029014658", ["ground_r9d1_1.png"] = "rbxassetid://99811099981608", ["ground_r9d2_1.png"] = "rbxassetid://133732580459852", ["ground_r9d3_1.png"] = "rbxassetid://114877360178625", ["ground_r9d4_1.png"] = "rbxassetid://105139155489367", ["ground_r5a4_1.png"] = "rbxassetid://139407789223371", ["ground_r5a5_1.png"] = "rbxassetid://131021935148380", ["ground_r5a6_1.png"] = "rbxassetid://81392000467660", ["ground_r5a8_1.png"] = "rbxassetid://108557592109217", ["ground_r5a7_1.png"] = "rbxassetid://109757841632236", ["ground_r1bl_1.png"] = "rbxassetid://102105250491349", ["ground_r2bl_1.png"] = "rbxassetid://94977117622940", ["ground_r2cl_1.png"] = "rbxassetid://120682725194519", ["ground_r3al_1.png"] = "rbxassetid://84627906941424", ["ground_r3cl_1.png"] = "rbxassetid://81455567612452", ["ground_r4bl_1.png"] = "rbxassetid://103887471752415", ["ground_r4bm_1.png"] = "rbxassetid://116986872706531", ["ground_r4cm_1.png"] = "rbxassetid://124896963552012", ["ground_r4dm_1.png"] = "rbxassetid://92856917737887", ["ground_r5fd_1.png"] = "rbxassetid://106988142771032", ["ground_wkbox_first_1.png"] = "rbxassetid://132230459344069", ["ground_wkbox_wyrm_1.png"] = "rbxassetid://91401129071569", ["ground_r4cl_1.png"] = "rbxassetid://133911299211715", ["ground_r4dl_1.png"] = "rbxassetid://78653230925094", ["ground_r1bh_1.png"] = "rbxassetid://115812173236187", ["ground_r2ah_1.png"] = "rbxassetid://118410034190596", ["ground_r2bh_1.png"] = "rbxassetid://132009986769568", ["ground_r3bh_1.png"] = "rbxassetid://96556557013634", ["ground_r4ah_1.png"] = "rbxassetid://92032601099726", ["ground_r4dh_1.png"] = "rbxassetid://89555109280377", ["ground_sea3_1.png"] = "rbxassetid://73022952797720", ["ground_seaf_1.png"] = "rbxassetid://136179698367792", ["ground_sea4_1.png"] = "rbxassetid://133488858131653", ["ground_sea7_1.png"] = "rbxassetid://124740971075210", ["ground_dg1_1.png"] = "rbxassetid://102570354131734", ["ground_dg2_1.png"] = "rbxassetid://101634884884276", ["ground_dg3_1.png"] = "rbxassetid://132009986769568", ["ground_dg4_1.png"] = "rbxassetid://82381509326127", ["ground_dg5_1.png"] = "rbxassetid://83865675848186", ["ground_dg6_1.png"] = "rbxassetid://118281609363985", ["ground_dg7_1.png"] = "rbxassetid://89481600072984", ["ground_dg8_1.png"] = "rbxassetid://82580668480525", ["ground_dg9_1.png"] = "rbxassetid://73094631804062", ["ground_dg10_1.png"] = "rbxassetid://119381708655579", ["ground_dg11_1.png"] = "rbxassetid://139731007351262", ["ground_dg12_1.png"] = "rbxassetid://139731007351262", ["ground_dg13_1.png"] = "rbxassetid://97450255721297", ["back_ct_store.png"] = "rbxassetid://126366947246540", ["back_ct_smith.png"] = "rbxassetid://136337303330969", ["back_ct_storage.png"] = "rbxassetid://134573437628573", ["back_ct_auction.png"] = "rbxassetid://111002919148565", ["back_ct_office.png"] = "rbxassetid://130229467844565", ["back_ct_harbor.png"] = "rbxassetid://96974337406579", ["back_ct_inn.png"] = "rbxassetid://110896398622871", ["back_ct_fisher.png"] = "rbxassetid://128557373754841", ["back_ct_stable.png"] = "rbxassetid://110252516764726", ["back_ct_spice.png"] = "rbxassetid://117260792010676", ["back_ct_guardpost.png"] = "rbxassetid://77243987648482", ["back_ct_musician.png"] = "rbxassetid://117717247885748", ["back_ct_flower.png"] = "rbxassetid://111657630555738", ["back_ct_oldhouse.png"] = "rbxassetid://98177958007897", ["back_ct_scribe.png"] = "rbxassetid://91218960586498", ["back_ct_maid.png"] = "rbxassetid://129403102377941", ["back_ct_castle.png"] = "rbxassetid://131842355562662", ["back_ct_terrace.png"] = "rbxassetid://82185564261733", ["vista_ct_terrace.png"] = "rbxassetid://72001134778535", ["back_ct_tower.png"] = "rbxassetid://111423026181041", ["back_r5_hut.png"] = "rbxassetid://114987848254757", ["back_r5_fame.png"] = "rbxassetid://85771386359338", ["back_r6_fame.png"] = "rbxassetid://85771386359338", ["back_r7_fame.png"] = "rbxassetid://85771386359338", ["back_r8_fame.png"] = "rbxassetid://85771386359338", ["back_r9_fame.png"] = "rbxassetid://85771386359338", ["sea_ship_out.png"] = "rbxassetid://80754181448263", ["ship_ship_out.png"] = "rbxassetid://92462106500365", ["sea_ship_home.png"] = "rbxassetid://126176094324469", ["ship_ship_home.png"] = "rbxassetid://102557987604449", ["sea_ship_sea_out.png"] = "rbxassetid://126176094324469", ["ship_ship_sea_out.png"] = "rbxassetid://102557987604449", ["sea_ship_sea_home.png"] = "rbxassetid://126176094324469", ["ship_ship_sea_home.png"] = "rbxassetid://102557987604449", ["sea_air_out.png"] = "rbxassetid://112775081132374", ["ship_air_out.png"] = "rbxassetid://108949678734397", ["sea_air_home.png"] = "rbxassetid://112775081132374", ["ship_air_home.png"] = "rbxassetid://108949678734397", ["sea_whale_out.png"] = "rbxassetid://130891657693390", ["ship_whale_out.png"] = "rbxassetid://121703751250679", ["sea_canal_out.png"] = "rbxassetid://126176094324469", ["ship_canal_out.png"] = "rbxassetid://102557987604449", ["sea_canal_home.png"] = "rbxassetid://126176094324469", ["ship_canal_home.png"] = "rbxassetid://102557987604449", ["sea_air_clock.png"] = "rbxassetid://112775081132374", ["ship_air_clock.png"] = "rbxassetid://108949678734397", ["sea_air_capital.png"] = "rbxassetid://112775081132374", ["ship_air_capital.png"] = "rbxassetid://108949678734397", ["sea_air_north.png"] = "rbxassetid://112775081132374", ["ship_air_north.png"] = "rbxassetid://108949678734397", ["sea_air_northhome.png"] = "rbxassetid://112775081132374", ["ship_air_northhome.png"] = "rbxassetid://108949678734397", ["sea_sand_south.png"] = "rbxassetid://124188795229074", ["ship_sand_south.png"] = "rbxassetid://102557987604449", ["sea_sand_north.png"] = "rbxassetid://122722514873105", ["ship_sand_north.png"] = "rbxassetid://102557987604449", ["sea_whale_home.png"] = "rbxassetid://140687238273307", ["ship_whale_home.png"] = "rbxassetid://83495591793026", ["back_ct_guild.png"] = "rbxassetid://72475772917295", ["props_ct_guild.png"] = "rbxassetid://120814372999055", ["back_in_gboss.png"] = "rbxassetid://94505774173047", ["worldmap_r1.png"] = "rbxassetid://102843140318075", ["worldmap_city.png"] = "rbxassetid://122109754685398", ["worldmap_r2.png"] = "rbxassetid://100140236436154", ["worldmap_sea.png"] = "rbxassetid://92576107471427", ["worldmap_r3.png"] = "rbxassetid://139284205415304", ["worldmap_r4.png"] = "rbxassetid://140105596121121", ["worldmap_r5.png"] = "rbxassetid://124153921567943", ["worldmap_r6.png"] = "rbxassetid://140177311731814", ["worldmap_r7.png"] = "rbxassetid://71825796333472", ["worldmap_r8.png"] = "rbxassetid://120634742462263", ["worldmap_r9.png"] = "rbxassetid://129923565762434", ["worldmap_world.png"] = "rbxassetid://83542031867796", ["ui_kit.png"] = "rbxassetid://87976116617327", ["font_small_1.png"] = "rbxassetid://105450659975716", ["font_small_2.png"] = "rbxassetid://107436252829336", ["font_small_o_1.png"] = "rbxassetid://97414893618224", ["font_small_o_2.png"] = "rbxassetid://103679168006398", ["font_body_o_1.png"] = "rbxassetid://111645782980424", ["font_body_o_2.png"] = "rbxassetid://83949705319808", ["font_body_o_3.png"] = "rbxassetid://122937040402111", ["font_more_body.png"] = "rbxassetid://130883842305341", ["font_more_title.png"] = "rbxassetid://131806764318627", ["font_more_title_2.png"] = "rbxassetid://81423911847487", ["font_more_small.png"] = "rbxassetid://108183552852687", ["font_more_small_o.png"] = "rbxassetid://102606667635554", ["font_more_body_o.png"] = "rbxassetid://126974346186880", ["portal.png"] = "rbxassetid://73946472428073", ["title_sky.png"] = "rbxassetid://127573656029589", ["title_clouds.png"] = "rbxassetid://89882326454014", ["title_ridge.png"] = "rbxassetid://129071355183212", ["title_logo.png"] = "rbxassetid://114259324331432", ["title_logo_en.png"] = "rbxassetid://137720983643436", ["cine_mural_axion.png"] = "rbxassetid://75681092154576", ["cine_mural_riven.png"] = "rbxassetid://99331828874405", ["cine_mural_reaper.png"] = "rbxassetid://76473369861673", ["cine_mural_mooni.png"] = "rbxassetid://112784522891949", ["cine_mural_salamander.png"] = "rbxassetid://106361966737710", ["shop_bg.png"] = "rbxassetid://108894476720705", ["bossbar.png"] = "rbxassetid://88141973924954" }
 
 end
 MODULES['ReplicatedStorage/shared/lune/data/attend.generated'] = function(script, game, require, task, os, typeof, Vector2, Random, Color3, UDim2, Enum, Instance, warn, print, workspace, tick)
@@ -17707,6 +17707,29 @@ return {
 				},
 			},
 		},
+		pet_cp_hamster = {
+			name = "볼빵빵 햄스터",
+			fw = 32,
+			fh = 35,
+			ox = 15,
+			oy = 35,
+			size = 0.4,
+			clips = {
+				idle = {
+					fps = 6,
+					frames = {
+						{ 5, 545, 271, 29, 31, 1, 4 },
+						{ 5, 483, 271, 29, 32, 1, 3 },
+						{ 5, 451, 271, 30, 33, 1, 2 },
+						{ 5, 387, 271, 30, 34, 1, 1 },
+						{ 5, 419, 271, 30, 34, 1, 1 },
+						{ 5, 514, 271, 29, 32, 1, 3 },
+						{ 5, 576, 271, 29, 31, 1, 4 },
+						{ 5, 607, 271, 29, 31, 1, 4 },
+					},
+				},
+			},
+		},
 		pet_crow = {
 			name = "아기 재까마귀",
 			fw = 43,
@@ -17741,14 +17764,14 @@ return {
 				idle = {
 					fps = 6,
 					frames = {
-						{ 5, 406, 271, 16, 23, 3, 6 },
-						{ 5, 387, 271, 17, 23, 3, 6 },
-						{ 5, 478, 271, 16, 22, 3, 7 },
-						{ 5, 496, 271, 16, 22, 3, 7 },
-						{ 5, 424, 271, 16, 23, 3, 6 },
-						{ 5, 442, 271, 16, 23, 3, 6 },
-						{ 5, 460, 271, 16, 23, 3, 6 },
-						{ 5, 406, 271, 16, 23, 3, 6 },
+						{ 5, 657, 271, 16, 23, 3, 6 },
+						{ 5, 638, 271, 17, 23, 3, 6 },
+						{ 5, 729, 271, 16, 22, 3, 7 },
+						{ 5, 747, 271, 16, 22, 3, 7 },
+						{ 5, 675, 271, 16, 23, 3, 6 },
+						{ 5, 693, 271, 16, 23, 3, 6 },
+						{ 5, 711, 271, 16, 23, 3, 6 },
+						{ 5, 657, 271, 16, 23, 3, 6 },
 					},
 				},
 			},
@@ -17764,12 +17787,12 @@ return {
 				idle = {
 					fps = 6,
 					frames = {
-						{ 5, 595, 271, 24, 21, 4, 4 },
-						{ 5, 621, 271, 24, 21, 4, 3 },
-						{ 5, 514, 271, 25, 21, 4, 3 },
-						{ 5, 621, 271, 24, 21, 4, 4 },
-						{ 5, 541, 271, 25, 21, 3, 4 },
-						{ 5, 568, 271, 25, 21, 3, 4 },
+						{ 5, 846, 271, 24, 21, 4, 4 },
+						{ 5, 872, 271, 24, 21, 4, 3 },
+						{ 5, 765, 271, 25, 21, 4, 3 },
+						{ 5, 872, 271, 24, 21, 4, 4 },
+						{ 5, 792, 271, 25, 21, 3, 4 },
+						{ 5, 819, 271, 25, 21, 3, 4 },
 					},
 				},
 			},
@@ -17808,41 +17831,41 @@ return {
 				idle = {
 					fps = 6,
 					frames = {
-						{ 5, 59, 338, 49, 17, 4, 7 },
-						{ 5, 792, 311, 52, 19, 3, 6 },
-						{ 5, 440, 311, 51, 21, 3, 6 },
-						{ 5, 647, 271, 33, 30, 12, 5 },
-						{ 5, 682, 271, 33, 30, 12, 5 },
-						{ 5, 897, 271, 36, 28, 11, 5 },
-						{ 5, 546, 311, 44, 21, 7, 6 },
-						{ 5, 161, 338, 48, 17, 5, 6 },
-						{ 5, 638, 311, 52, 20, 3, 4 },
-						{ 5, 339, 311, 49, 22, 4, 2 },
-						{ 5, 2, 311, 44, 25, 7, 0 },
-						{ 5, 48, 311, 43, 25, 7, 0 },
-						{ 5, 493, 311, 51, 21, 3, 4 },
-						{ 5, 211, 338, 53, 16, 2, 8 },
-						{ 5, 846, 311, 57, 18, 0, 7 },
-						{ 5, 234, 311, 51, 22, 3, 6 },
-						{ 5, 787, 271, 35, 29, 11, 5 },
-						{ 5, 717, 271, 33, 30, 12, 5 },
-						{ 5, 935, 271, 39, 27, 9, 5 },
-						{ 5, 746, 311, 44, 20, 7, 6 },
-						{ 5, 110, 338, 49, 17, 4, 7 },
-						{ 5, 692, 311, 52, 20, 3, 4 },
-						{ 5, 390, 311, 48, 22, 5, 2 },
-						{ 5, 138, 311, 46, 24, 6, 1 },
-						{ 5, 93, 311, 43, 25, 7, 0 },
-						{ 5, 186, 311, 46, 24, 6, 1 },
-						{ 5, 963, 311, 53, 18, 2, 6 },
-						{ 5, 2, 338, 55, 17, 1, 7 },
-						{ 5, 905, 311, 56, 18, 1, 7 },
-						{ 5, 287, 311, 50, 22, 4, 6 },
-						{ 5, 861, 271, 34, 29, 12, 5 },
-						{ 5, 752, 271, 33, 30, 12, 5 },
-						{ 5, 824, 271, 35, 29, 11, 5 },
-						{ 5, 976, 271, 40, 26, 9, 6 },
-						{ 5, 592, 311, 44, 21, 7, 6 },
+						{ 5, 331, 343, 49, 17, 4, 7 },
+						{ 5, 48, 343, 52, 19, 3, 6 },
+						{ 5, 706, 311, 51, 21, 3, 6 },
+						{ 5, 898, 271, 33, 30, 12, 5 },
+						{ 5, 933, 271, 33, 30, 12, 5 },
+						{ 5, 147, 311, 36, 28, 11, 5 },
+						{ 5, 812, 311, 44, 21, 7, 6 },
+						{ 5, 433, 343, 48, 17, 5, 6 },
+						{ 5, 904, 311, 52, 20, 3, 4 },
+						{ 5, 605, 311, 49, 22, 4, 2 },
+						{ 5, 268, 311, 44, 25, 7, 0 },
+						{ 5, 314, 311, 43, 25, 7, 0 },
+						{ 5, 759, 311, 51, 21, 3, 4 },
+						{ 5, 483, 343, 53, 16, 2, 8 },
+						{ 5, 102, 343, 57, 18, 0, 7 },
+						{ 5, 500, 311, 51, 22, 3, 6 },
+						{ 5, 37, 311, 35, 29, 11, 5 },
+						{ 5, 968, 271, 33, 30, 12, 5 },
+						{ 5, 185, 311, 39, 27, 9, 5 },
+						{ 5, 2, 343, 44, 20, 7, 6 },
+						{ 5, 382, 343, 49, 17, 4, 7 },
+						{ 5, 958, 311, 52, 20, 3, 4 },
+						{ 5, 656, 311, 48, 22, 5, 2 },
+						{ 5, 404, 311, 46, 24, 6, 1 },
+						{ 5, 359, 311, 43, 25, 7, 0 },
+						{ 5, 452, 311, 46, 24, 6, 1 },
+						{ 5, 219, 343, 53, 18, 2, 6 },
+						{ 5, 274, 343, 55, 17, 1, 7 },
+						{ 5, 161, 343, 56, 18, 1, 7 },
+						{ 5, 553, 311, 50, 22, 4, 6 },
+						{ 5, 111, 311, 34, 29, 12, 5 },
+						{ 5, 2, 311, 33, 30, 12, 5 },
+						{ 5, 74, 311, 35, 29, 11, 5 },
+						{ 5, 226, 311, 40, 26, 9, 6 },
+						{ 5, 858, 311, 44, 21, 7, 6 },
 					},
 				},
 			},
@@ -17858,49 +17881,49 @@ return {
 				idle = {
 					fps = 3,
 					frames = {
-						{ 5, 349, 338, 79, 71, 6, 4 },
-						{ 5, 734, 338, 79, 70, 6, 5 },
-						{ 5, 734, 338, 79, 70, 6, 5 },
-						{ 5, 349, 338, 79, 71, 6, 4 },
+						{ 5, 621, 343, 79, 71, 6, 4 },
+						{ 5, 2, 416, 79, 70, 6, 5 },
+						{ 5, 2, 416, 79, 70, 6, 5 },
+						{ 5, 621, 343, 79, 71, 6, 4 },
 					},
 				},
 				idle_front = {
 					fps = 3,
 					frames = {
-						{ 5, 671, 338, 19, 71, 33, 4 },
-						{ 5, 692, 338, 19, 71, 33, 4 },
-						{ 5, 692, 338, 19, 71, 33, 4 },
-						{ 5, 671, 338, 19, 71, 33, 4 },
+						{ 5, 943, 343, 19, 71, 33, 4 },
+						{ 5, 964, 343, 19, 71, 33, 4 },
+						{ 5, 964, 343, 19, 71, 33, 4 },
+						{ 5, 943, 343, 19, 71, 33, 4 },
 					},
 				},
 				run = {
 					fps = 5,
 					frames = {
-						{ 5, 511, 338, 78, 71, 6, 4 },
-						{ 5, 266, 338, 81, 71, 6, 4 },
-						{ 5, 430, 338, 79, 71, 6, 4 },
-						{ 5, 591, 338, 78, 71, 6, 4 },
+						{ 5, 783, 343, 78, 71, 6, 4 },
+						{ 5, 538, 343, 81, 71, 6, 4 },
+						{ 5, 702, 343, 79, 71, 6, 4 },
+						{ 5, 863, 343, 78, 71, 6, 4 },
 					},
 				},
 				run_front = {
 					fps = 5,
 					frames = {
-						{ 5, 671, 338, 19, 71, 33, 4 },
-						{ 5, 713, 338, 19, 71, 33, 4 },
-						{ 5, 836, 338, 19, 69, 33, 4 },
-						{ 5, 815, 338, 19, 70, 33, 4 },
+						{ 5, 943, 343, 19, 71, 33, 4 },
+						{ 5, 985, 343, 19, 71, 33, 4 },
+						{ 5, 104, 416, 19, 69, 33, 4 },
+						{ 5, 83, 416, 19, 70, 33, 4 },
 					},
 				},
 				jump = {
 					fps = 6,
 					frames = {
-						{ 5, 511, 338, 78, 71, 6, 4 },
+						{ 5, 783, 343, 78, 71, 6, 4 },
 					},
 				},
 				jump_front = {
 					fps = 6,
 					frames = {
-						{ 5, 671, 338, 19, 71, 33, 4 },
+						{ 5, 943, 343, 19, 71, 33, 4 },
 					},
 				},
 			},
@@ -17916,53 +17939,53 @@ return {
 				idle = {
 					fps = 4,
 					frames = {
-						{ 5, 893, 338, 31, 37, 14, 2 },
-						{ 5, 970, 338, 31, 36, 14, 3 },
-						{ 5, 970, 338, 31, 36, 14, 3 },
-						{ 5, 893, 338, 31, 37, 14, 2 },
+						{ 5, 161, 416, 31, 37, 14, 2 },
+						{ 5, 238, 416, 31, 36, 14, 3 },
+						{ 5, 238, 416, 31, 36, 14, 3 },
+						{ 5, 161, 416, 31, 37, 14, 2 },
 					},
 				},
 				idle_front = {
 					fps = 4,
 					frames = {
-						{ 5, 246, 411, 18, 17, 18, 22 },
-						{ 5, 266, 411, 18, 17, 18, 22 },
-						{ 5, 266, 411, 18, 17, 18, 22 },
-						{ 5, 246, 411, 18, 17, 18, 22 },
+						{ 5, 515, 416, 18, 17, 18, 22 },
+						{ 5, 535, 416, 18, 17, 18, 22 },
+						{ 5, 535, 416, 18, 17, 18, 22 },
+						{ 5, 515, 416, 18, 17, 18, 22 },
 					},
 				},
 				run = {
 					fps = 12,
 					frames = {
-						{ 5, 35, 411, 49, 31, 0, 6 },
-						{ 5, 86, 411, 39, 30, 14, 9 },
-						{ 5, 127, 411, 37, 30, 13, 9 },
-						{ 5, 2, 411, 31, 34, 13, 3 },
-						{ 5, 857, 338, 34, 38, 12, 1 },
-						{ 5, 926, 338, 42, 36, 5, 3 },
+						{ 5, 304, 416, 49, 31, 0, 6 },
+						{ 5, 355, 416, 39, 30, 14, 9 },
+						{ 5, 396, 416, 37, 30, 13, 9 },
+						{ 5, 271, 416, 31, 34, 13, 3 },
+						{ 5, 125, 416, 34, 38, 12, 1 },
+						{ 5, 194, 416, 42, 36, 5, 3 },
 					},
 				},
 				run_front = {
 					fps = 12,
 					frames = {
-						{ 5, 306, 411, 18, 13, 18, 20 },
-						{ 5, 166, 411, 18, 19, 18, 20 },
-						{ 5, 226, 411, 18, 18, 18, 20 },
-						{ 5, 286, 411, 18, 17, 18, 20 },
-						{ 5, 186, 411, 18, 19, 18, 20 },
-						{ 5, 206, 411, 18, 19, 18, 20 },
+						{ 5, 575, 416, 18, 13, 18, 20 },
+						{ 5, 435, 416, 18, 19, 18, 20 },
+						{ 5, 495, 416, 18, 18, 18, 20 },
+						{ 5, 555, 416, 18, 17, 18, 20 },
+						{ 5, 455, 416, 18, 19, 18, 20 },
+						{ 5, 475, 416, 18, 19, 18, 20 },
 					},
 				},
 				jump = {
 					fps = 8,
 					frames = {
-						{ 5, 35, 411, 49, 31, 0, 6 },
+						{ 5, 304, 416, 49, 31, 0, 6 },
 					},
 				},
 				jump_front = {
 					fps = 8,
 					frames = {
-						{ 5, 306, 411, 18, 13, 18, 20 },
+						{ 5, 575, 416, 18, 13, 18, 20 },
 					},
 				},
 			},
@@ -17978,53 +18001,53 @@ return {
 				idle = {
 					fps = 4,
 					frames = {
-						{ 5, 362, 411, 31, 37, 14, 2 },
-						{ 5, 439, 411, 31, 36, 14, 3 },
-						{ 5, 439, 411, 31, 36, 14, 3 },
-						{ 5, 362, 411, 31, 37, 14, 2 },
+						{ 5, 631, 416, 31, 37, 14, 2 },
+						{ 5, 708, 416, 31, 36, 14, 3 },
+						{ 5, 708, 416, 31, 36, 14, 3 },
+						{ 5, 631, 416, 31, 37, 14, 2 },
 					},
 				},
 				idle_front = {
 					fps = 4,
 					frames = {
-						{ 5, 716, 411, 18, 17, 18, 22 },
-						{ 5, 736, 411, 18, 17, 18, 22 },
-						{ 5, 736, 411, 18, 17, 18, 22 },
-						{ 5, 716, 411, 18, 17, 18, 22 },
+						{ 5, 985, 416, 18, 17, 18, 22 },
+						{ 5, 2, 488, 18, 17, 18, 22 },
+						{ 5, 2, 488, 18, 17, 18, 22 },
+						{ 5, 985, 416, 18, 17, 18, 22 },
 					},
 				},
 				run = {
 					fps = 12,
 					frames = {
-						{ 5, 505, 411, 49, 31, 0, 6 },
-						{ 5, 556, 411, 39, 30, 14, 9 },
-						{ 5, 597, 411, 37, 30, 13, 9 },
-						{ 5, 472, 411, 31, 34, 13, 3 },
-						{ 5, 326, 411, 34, 38, 12, 1 },
-						{ 5, 395, 411, 42, 36, 5, 3 },
+						{ 5, 774, 416, 49, 31, 0, 6 },
+						{ 5, 825, 416, 39, 30, 14, 9 },
+						{ 5, 866, 416, 37, 30, 13, 9 },
+						{ 5, 741, 416, 31, 34, 13, 3 },
+						{ 5, 595, 416, 34, 38, 12, 1 },
+						{ 5, 664, 416, 42, 36, 5, 3 },
 					},
 				},
 				run_front = {
 					fps = 12,
 					frames = {
-						{ 5, 776, 411, 18, 13, 18, 20 },
-						{ 5, 636, 411, 18, 19, 18, 20 },
-						{ 5, 696, 411, 18, 18, 18, 20 },
-						{ 5, 756, 411, 18, 17, 18, 20 },
-						{ 5, 656, 411, 18, 19, 18, 20 },
-						{ 5, 676, 411, 18, 19, 18, 20 },
+						{ 5, 42, 488, 18, 13, 18, 20 },
+						{ 5, 905, 416, 18, 19, 18, 20 },
+						{ 5, 965, 416, 18, 18, 18, 20 },
+						{ 5, 22, 488, 18, 17, 18, 20 },
+						{ 5, 925, 416, 18, 19, 18, 20 },
+						{ 5, 945, 416, 18, 19, 18, 20 },
 					},
 				},
 				jump = {
 					fps = 8,
 					frames = {
-						{ 5, 505, 411, 49, 31, 0, 6 },
+						{ 5, 774, 416, 49, 31, 0, 6 },
 					},
 				},
 				jump_front = {
 					fps = 8,
 					frames = {
-						{ 5, 776, 411, 18, 13, 18, 20 },
+						{ 5, 42, 488, 18, 13, 18, 20 },
 					},
 				},
 			},
@@ -18040,53 +18063,53 @@ return {
 				idle = {
 					fps = 4,
 					frames = {
-						{ 5, 832, 411, 31, 37, 14, 2 },
-						{ 5, 909, 411, 31, 36, 14, 3 },
-						{ 5, 909, 411, 31, 36, 14, 3 },
-						{ 5, 832, 411, 31, 37, 14, 2 },
+						{ 5, 98, 488, 31, 37, 14, 2 },
+						{ 5, 175, 488, 31, 36, 14, 3 },
+						{ 5, 175, 488, 31, 36, 14, 3 },
+						{ 5, 98, 488, 31, 37, 14, 2 },
 					},
 				},
 				idle_front = {
 					fps = 4,
 					frames = {
-						{ 5, 213, 451, 18, 17, 18, 22 },
-						{ 5, 233, 451, 18, 17, 18, 22 },
-						{ 5, 233, 451, 18, 17, 18, 22 },
-						{ 5, 213, 451, 18, 17, 18, 22 },
+						{ 5, 452, 488, 18, 17, 18, 22 },
+						{ 5, 472, 488, 18, 17, 18, 22 },
+						{ 5, 472, 488, 18, 17, 18, 22 },
+						{ 5, 452, 488, 18, 17, 18, 22 },
 					},
 				},
 				run = {
 					fps = 12,
 					frames = {
-						{ 5, 2, 451, 49, 31, 0, 6 },
-						{ 5, 53, 451, 39, 30, 14, 9 },
-						{ 5, 94, 451, 37, 30, 13, 9 },
-						{ 5, 942, 411, 31, 34, 13, 3 },
-						{ 5, 796, 411, 34, 38, 12, 1 },
-						{ 5, 865, 411, 42, 36, 5, 3 },
+						{ 5, 241, 488, 49, 31, 0, 6 },
+						{ 5, 292, 488, 39, 30, 14, 9 },
+						{ 5, 333, 488, 37, 30, 13, 9 },
+						{ 5, 208, 488, 31, 34, 13, 3 },
+						{ 5, 62, 488, 34, 38, 12, 1 },
+						{ 5, 131, 488, 42, 36, 5, 3 },
 					},
 				},
 				run_front = {
 					fps = 12,
 					frames = {
-						{ 5, 273, 451, 18, 13, 18, 20 },
-						{ 5, 133, 451, 18, 19, 18, 20 },
-						{ 5, 193, 451, 18, 18, 18, 20 },
-						{ 5, 253, 451, 18, 17, 18, 20 },
-						{ 5, 153, 451, 18, 19, 18, 20 },
-						{ 5, 173, 451, 18, 19, 18, 20 },
+						{ 5, 512, 488, 18, 13, 18, 20 },
+						{ 5, 372, 488, 18, 19, 18, 20 },
+						{ 5, 432, 488, 18, 18, 18, 20 },
+						{ 5, 492, 488, 18, 17, 18, 20 },
+						{ 5, 392, 488, 18, 19, 18, 20 },
+						{ 5, 412, 488, 18, 19, 18, 20 },
 					},
 				},
 				jump = {
 					fps = 8,
 					frames = {
-						{ 5, 2, 451, 49, 31, 0, 6 },
+						{ 5, 241, 488, 49, 31, 0, 6 },
 					},
 				},
 				jump_front = {
 					fps = 8,
 					frames = {
-						{ 5, 273, 451, 18, 13, 18, 20 },
+						{ 5, 512, 488, 18, 13, 18, 20 },
 					},
 				},
 			},
@@ -18102,53 +18125,53 @@ return {
 				idle = {
 					fps = 4,
 					frames = {
-						{ 5, 482, 451, 41, 25, 14, 3 },
-						{ 5, 525, 451, 41, 24, 14, 4 },
-						{ 5, 525, 451, 41, 24, 14, 4 },
-						{ 5, 482, 451, 41, 25, 14, 3 },
+						{ 5, 721, 488, 41, 25, 14, 3 },
+						{ 5, 764, 488, 41, 24, 14, 4 },
+						{ 5, 764, 488, 41, 24, 14, 4 },
+						{ 5, 721, 488, 41, 25, 14, 3 },
 					},
 				},
 				idle_front = {
 					fps = 4,
 					frames = {
-						{ 5, 732, 451, 18, 19, 25, 9 },
-						{ 5, 752, 451, 18, 19, 25, 9 },
-						{ 5, 752, 451, 18, 19, 25, 9 },
-						{ 5, 732, 451, 18, 19, 25, 9 },
+						{ 5, 971, 488, 18, 19, 25, 9 },
+						{ 5, 991, 488, 18, 19, 25, 9 },
+						{ 5, 991, 488, 18, 19, 25, 9 },
+						{ 5, 971, 488, 18, 19, 25, 9 },
 					},
 				},
 				run = {
 					fps = 12,
 					frames = {
-						{ 5, 615, 451, 55, 21, 0, 5 },
-						{ 5, 437, 451, 43, 25, 7, 3 },
-						{ 5, 343, 451, 45, 26, 5, 2 },
-						{ 5, 568, 451, 45, 23, 7, 3 },
-						{ 5, 390, 451, 45, 25, 7, 3 },
-						{ 5, 293, 451, 48, 26, 4, 2 },
+						{ 5, 854, 488, 55, 21, 0, 5 },
+						{ 5, 676, 488, 43, 25, 7, 3 },
+						{ 5, 582, 488, 45, 26, 5, 2 },
+						{ 5, 807, 488, 45, 23, 7, 3 },
+						{ 5, 629, 488, 45, 25, 7, 3 },
+						{ 5, 532, 488, 48, 26, 4, 2 },
 					},
 				},
 				run_front = {
 					fps = 12,
 					frames = {
-						{ 5, 792, 451, 18, 14, 21, 8 },
-						{ 5, 672, 451, 18, 20, 21, 8 },
-						{ 5, 692, 451, 18, 20, 21, 8 },
-						{ 5, 772, 451, 18, 18, 21, 8 },
-						{ 5, 712, 451, 18, 20, 21, 8 },
-						{ 5, 812, 451, 18, 13, 21, 8 },
+						{ 5, 22, 528, 18, 14, 21, 8 },
+						{ 5, 911, 488, 18, 20, 21, 8 },
+						{ 5, 931, 488, 18, 20, 21, 8 },
+						{ 5, 2, 528, 18, 18, 21, 8 },
+						{ 5, 951, 488, 18, 20, 21, 8 },
+						{ 5, 42, 528, 18, 13, 21, 8 },
 					},
 				},
 				jump = {
 					fps = 8,
 					frames = {
-						{ 5, 615, 451, 55, 21, 0, 5 },
+						{ 5, 854, 488, 55, 21, 0, 5 },
 					},
 				},
 				jump_front = {
 					fps = 8,
 					frames = {
-						{ 5, 792, 451, 18, 14, 21, 8 },
+						{ 5, 22, 528, 18, 14, 21, 8 },
 					},
 				},
 			},
@@ -18164,53 +18187,53 @@ return {
 				idle = {
 					fps = 4,
 					frames = {
-						{ 5, 2, 484, 41, 25, 14, 3 },
-						{ 5, 45, 484, 41, 24, 14, 4 },
-						{ 5, 45, 484, 41, 24, 14, 4 },
-						{ 5, 2, 484, 41, 25, 14, 3 },
+						{ 5, 251, 528, 41, 25, 14, 3 },
+						{ 5, 294, 528, 41, 24, 14, 4 },
+						{ 5, 294, 528, 41, 24, 14, 4 },
+						{ 5, 251, 528, 41, 25, 14, 3 },
 					},
 				},
 				idle_front = {
 					fps = 4,
 					frames = {
-						{ 5, 252, 484, 18, 19, 25, 9 },
-						{ 5, 272, 484, 18, 19, 25, 9 },
-						{ 5, 272, 484, 18, 19, 25, 9 },
-						{ 5, 252, 484, 18, 19, 25, 9 },
+						{ 5, 501, 528, 18, 19, 25, 9 },
+						{ 5, 521, 528, 18, 19, 25, 9 },
+						{ 5, 521, 528, 18, 19, 25, 9 },
+						{ 5, 501, 528, 18, 19, 25, 9 },
 					},
 				},
 				run = {
 					fps = 12,
 					frames = {
-						{ 5, 135, 484, 55, 21, 0, 5 },
-						{ 5, 976, 451, 43, 25, 7, 3 },
-						{ 5, 882, 451, 45, 26, 5, 2 },
-						{ 5, 88, 484, 45, 23, 7, 3 },
-						{ 5, 929, 451, 45, 25, 7, 3 },
-						{ 5, 832, 451, 48, 26, 4, 2 },
+						{ 5, 384, 528, 55, 21, 0, 5 },
+						{ 5, 206, 528, 43, 25, 7, 3 },
+						{ 5, 112, 528, 45, 26, 5, 2 },
+						{ 5, 337, 528, 45, 23, 7, 3 },
+						{ 5, 159, 528, 45, 25, 7, 3 },
+						{ 5, 62, 528, 48, 26, 4, 2 },
 					},
 				},
 				run_front = {
 					fps = 12,
 					frames = {
-						{ 5, 312, 484, 18, 14, 21, 8 },
-						{ 5, 192, 484, 18, 20, 21, 8 },
-						{ 5, 212, 484, 18, 20, 21, 8 },
-						{ 5, 292, 484, 18, 18, 21, 8 },
-						{ 5, 232, 484, 18, 20, 21, 8 },
-						{ 5, 332, 484, 18, 13, 21, 8 },
+						{ 5, 561, 528, 18, 14, 21, 8 },
+						{ 5, 441, 528, 18, 20, 21, 8 },
+						{ 5, 461, 528, 18, 20, 21, 8 },
+						{ 5, 541, 528, 18, 18, 21, 8 },
+						{ 5, 481, 528, 18, 20, 21, 8 },
+						{ 5, 581, 528, 18, 13, 21, 8 },
 					},
 				},
 				jump = {
 					fps = 8,
 					frames = {
-						{ 5, 135, 484, 55, 21, 0, 5 },
+						{ 5, 384, 528, 55, 21, 0, 5 },
 					},
 				},
 				jump_front = {
 					fps = 8,
 					frames = {
-						{ 5, 312, 484, 18, 14, 21, 8 },
+						{ 5, 561, 528, 18, 14, 21, 8 },
 					},
 				},
 			},
@@ -18226,53 +18249,53 @@ return {
 				idle = {
 					fps = 4,
 					frames = {
-						{ 5, 388, 484, 31, 37, 14, 2 },
-						{ 5, 465, 484, 31, 36, 14, 3 },
-						{ 5, 465, 484, 31, 36, 14, 3 },
-						{ 5, 388, 484, 31, 37, 14, 2 },
+						{ 5, 637, 528, 31, 37, 14, 2 },
+						{ 5, 714, 528, 31, 36, 14, 3 },
+						{ 5, 714, 528, 31, 36, 14, 3 },
+						{ 5, 637, 528, 31, 37, 14, 2 },
 					},
 				},
 				idle_front = {
 					fps = 4,
 					frames = {
-						{ 5, 742, 484, 18, 17, 18, 22 },
-						{ 5, 762, 484, 18, 17, 18, 22 },
-						{ 5, 762, 484, 18, 17, 18, 22 },
-						{ 5, 742, 484, 18, 17, 18, 22 },
+						{ 5, 991, 528, 18, 17, 18, 22 },
+						{ 5, 2, 568, 18, 17, 18, 22 },
+						{ 5, 2, 568, 18, 17, 18, 22 },
+						{ 5, 991, 528, 18, 17, 18, 22 },
 					},
 				},
 				run = {
 					fps = 12,
 					frames = {
-						{ 5, 531, 484, 49, 31, 0, 6 },
-						{ 5, 582, 484, 39, 30, 14, 9 },
-						{ 5, 623, 484, 37, 30, 13, 9 },
-						{ 5, 498, 484, 31, 34, 13, 3 },
-						{ 5, 352, 484, 34, 38, 12, 1 },
-						{ 5, 421, 484, 42, 36, 5, 3 },
+						{ 5, 780, 528, 49, 31, 0, 6 },
+						{ 5, 831, 528, 39, 30, 14, 9 },
+						{ 5, 872, 528, 37, 30, 13, 9 },
+						{ 5, 747, 528, 31, 34, 13, 3 },
+						{ 5, 601, 528, 34, 38, 12, 1 },
+						{ 5, 670, 528, 42, 36, 5, 3 },
 					},
 				},
 				run_front = {
 					fps = 12,
 					frames = {
-						{ 5, 802, 484, 18, 13, 18, 20 },
-						{ 5, 662, 484, 18, 19, 18, 20 },
-						{ 5, 722, 484, 18, 18, 18, 20 },
-						{ 5, 782, 484, 18, 17, 18, 20 },
-						{ 5, 682, 484, 18, 19, 18, 20 },
-						{ 5, 702, 484, 18, 19, 18, 20 },
+						{ 5, 42, 568, 18, 13, 18, 20 },
+						{ 5, 911, 528, 18, 19, 18, 20 },
+						{ 5, 971, 528, 18, 18, 18, 20 },
+						{ 5, 22, 568, 18, 17, 18, 20 },
+						{ 5, 931, 528, 18, 19, 18, 20 },
+						{ 5, 951, 528, 18, 19, 18, 20 },
 					},
 				},
 				jump = {
 					fps = 8,
 					frames = {
-						{ 5, 531, 484, 49, 31, 0, 6 },
+						{ 5, 780, 528, 49, 31, 0, 6 },
 					},
 				},
 				jump_front = {
 					fps = 8,
 					frames = {
-						{ 5, 802, 484, 18, 13, 18, 20 },
+						{ 5, 42, 568, 18, 13, 18, 20 },
 					},
 				},
 			},
@@ -18288,53 +18311,53 @@ return {
 				idle = {
 					fps = 4,
 					frames = {
-						{ 5, 950, 484, 37, 23, 11, 2 },
-						{ 5, 2, 524, 37, 22, 11, 3 },
-						{ 5, 2, 524, 37, 22, 11, 3 },
-						{ 5, 950, 484, 37, 23, 11, 2 },
+						{ 5, 190, 568, 37, 23, 11, 2 },
+						{ 5, 229, 568, 37, 22, 11, 3 },
+						{ 5, 229, 568, 37, 22, 11, 3 },
+						{ 5, 190, 568, 37, 23, 11, 2 },
 					},
 				},
 				idle_front = {
 					fps = 4,
 					frames = {
-						{ 5, 167, 524, 18, 19, 18, 6 },
-						{ 5, 187, 524, 18, 19, 18, 6 },
-						{ 5, 187, 524, 18, 19, 18, 6 },
-						{ 5, 167, 524, 18, 19, 18, 6 },
+						{ 5, 394, 568, 18, 19, 18, 6 },
+						{ 5, 414, 568, 18, 19, 18, 6 },
+						{ 5, 414, 568, 18, 19, 18, 6 },
+						{ 5, 394, 568, 18, 19, 18, 6 },
 					},
 				},
 				run = {
 					fps = 12,
 					frames = {
-						{ 5, 80, 524, 46, 20, 0, 3 },
-						{ 5, 128, 524, 37, 20, 9, 5 },
-						{ 5, 41, 524, 37, 21, 9, 4 },
-						{ 5, 910, 484, 38, 23, 7, 0 },
-						{ 5, 867, 484, 41, 23, 4, 2 },
-						{ 5, 822, 484, 43, 23, 2, 2 },
+						{ 5, 307, 568, 46, 20, 0, 3 },
+						{ 5, 355, 568, 37, 20, 9, 5 },
+						{ 5, 268, 568, 37, 21, 9, 4 },
+						{ 5, 150, 568, 38, 23, 7, 0 },
+						{ 5, 107, 568, 41, 23, 4, 2 },
+						{ 5, 62, 568, 43, 23, 2, 2 },
 					},
 				},
 				run_front = {
 					fps = 12,
 					frames = {
-						{ 5, 307, 524, 18, 14, 12, 6 },
-						{ 5, 267, 524, 18, 17, 12, 6 },
-						{ 5, 207, 524, 18, 19, 12, 6 },
-						{ 5, 227, 524, 18, 19, 12, 4 },
-						{ 5, 247, 524, 18, 19, 12, 6 },
-						{ 5, 287, 524, 18, 15, 12, 6 },
+						{ 5, 534, 568, 18, 14, 12, 6 },
+						{ 5, 494, 568, 18, 17, 12, 6 },
+						{ 5, 434, 568, 18, 19, 12, 6 },
+						{ 5, 454, 568, 18, 19, 12, 4 },
+						{ 5, 474, 568, 18, 19, 12, 6 },
+						{ 5, 514, 568, 18, 15, 12, 6 },
 					},
 				},
 				jump = {
 					fps = 8,
 					frames = {
-						{ 5, 80, 524, 46, 20, 0, 3 },
+						{ 5, 307, 568, 46, 20, 0, 3 },
 					},
 				},
 				jump_front = {
 					fps = 8,
 					frames = {
-						{ 5, 307, 524, 18, 14, 12, 6 },
+						{ 5, 534, 568, 18, 14, 12, 6 },
 					},
 				},
 			},
@@ -18350,53 +18373,53 @@ return {
 				idle = {
 					fps = 4,
 					frames = {
-						{ 5, 516, 524, 41, 25, 14, 3 },
-						{ 5, 559, 524, 41, 24, 14, 4 },
-						{ 5, 559, 524, 41, 24, 14, 4 },
-						{ 5, 516, 524, 41, 25, 14, 3 },
+						{ 5, 743, 568, 41, 25, 14, 3 },
+						{ 5, 786, 568, 41, 24, 14, 4 },
+						{ 5, 786, 568, 41, 24, 14, 4 },
+						{ 5, 743, 568, 41, 25, 14, 3 },
 					},
 				},
 				idle_front = {
 					fps = 4,
 					frames = {
-						{ 5, 766, 524, 18, 19, 25, 9 },
-						{ 5, 786, 524, 18, 19, 25, 9 },
-						{ 5, 786, 524, 18, 19, 25, 9 },
-						{ 5, 766, 524, 18, 19, 25, 9 },
+						{ 5, 993, 568, 18, 19, 25, 9 },
+						{ 5, 2, 596, 18, 19, 25, 9 },
+						{ 5, 2, 596, 18, 19, 25, 9 },
+						{ 5, 993, 568, 18, 19, 25, 9 },
 					},
 				},
 				run = {
 					fps = 12,
 					frames = {
-						{ 5, 649, 524, 55, 21, 0, 5 },
-						{ 5, 471, 524, 43, 25, 7, 3 },
-						{ 5, 377, 524, 45, 26, 5, 2 },
-						{ 5, 602, 524, 45, 23, 7, 3 },
-						{ 5, 424, 524, 45, 25, 7, 3 },
-						{ 5, 327, 524, 48, 26, 4, 2 },
+						{ 5, 876, 568, 55, 21, 0, 5 },
+						{ 5, 698, 568, 43, 25, 7, 3 },
+						{ 5, 604, 568, 45, 26, 5, 2 },
+						{ 5, 829, 568, 45, 23, 7, 3 },
+						{ 5, 651, 568, 45, 25, 7, 3 },
+						{ 5, 554, 568, 48, 26, 4, 2 },
 					},
 				},
 				run_front = {
 					fps = 12,
 					frames = {
-						{ 5, 826, 524, 18, 14, 21, 8 },
-						{ 5, 706, 524, 18, 20, 21, 8 },
-						{ 5, 726, 524, 18, 20, 21, 8 },
-						{ 5, 806, 524, 18, 18, 21, 8 },
-						{ 5, 746, 524, 18, 20, 21, 8 },
-						{ 5, 846, 524, 18, 13, 21, 8 },
+						{ 5, 42, 596, 18, 14, 21, 8 },
+						{ 5, 933, 568, 18, 20, 21, 8 },
+						{ 5, 953, 568, 18, 20, 21, 8 },
+						{ 5, 22, 596, 18, 18, 21, 8 },
+						{ 5, 973, 568, 18, 20, 21, 8 },
+						{ 5, 62, 596, 18, 13, 21, 8 },
 					},
 				},
 				jump = {
 					fps = 8,
 					frames = {
-						{ 5, 649, 524, 55, 21, 0, 5 },
+						{ 5, 876, 568, 55, 21, 0, 5 },
 					},
 				},
 				jump_front = {
 					fps = 8,
 					frames = {
-						{ 5, 826, 524, 18, 14, 21, 8 },
+						{ 5, 42, 596, 18, 14, 21, 8 },
 					},
 				},
 			},
@@ -18412,53 +18435,53 @@ return {
 				idle = {
 					fps = 4,
 					frames = {
-						{ 5, 902, 524, 31, 37, 14, 2 },
-						{ 5, 979, 524, 31, 36, 14, 3 },
-						{ 5, 979, 524, 31, 36, 14, 3 },
-						{ 5, 902, 524, 31, 37, 14, 2 },
+						{ 5, 118, 596, 31, 37, 14, 2 },
+						{ 5, 195, 596, 31, 36, 14, 3 },
+						{ 5, 195, 596, 31, 36, 14, 3 },
+						{ 5, 118, 596, 31, 37, 14, 2 },
 					},
 				},
 				idle_front = {
 					fps = 4,
 					frames = {
-						{ 5, 246, 564, 18, 17, 18, 22 },
-						{ 5, 266, 564, 18, 17, 18, 22 },
-						{ 5, 266, 564, 18, 17, 18, 22 },
-						{ 5, 246, 564, 18, 17, 18, 22 },
+						{ 5, 472, 596, 18, 17, 18, 22 },
+						{ 5, 492, 596, 18, 17, 18, 22 },
+						{ 5, 492, 596, 18, 17, 18, 22 },
+						{ 5, 472, 596, 18, 17, 18, 22 },
 					},
 				},
 				run = {
 					fps = 12,
 					frames = {
-						{ 5, 35, 564, 49, 31, 0, 6 },
-						{ 5, 86, 564, 39, 30, 14, 9 },
-						{ 5, 127, 564, 37, 30, 13, 9 },
-						{ 5, 2, 564, 31, 34, 13, 3 },
-						{ 5, 866, 524, 34, 38, 12, 1 },
-						{ 5, 935, 524, 42, 36, 5, 3 },
+						{ 5, 261, 596, 49, 31, 0, 6 },
+						{ 5, 312, 596, 39, 30, 14, 9 },
+						{ 5, 353, 596, 37, 30, 13, 9 },
+						{ 5, 228, 596, 31, 34, 13, 3 },
+						{ 5, 82, 596, 34, 38, 12, 1 },
+						{ 5, 151, 596, 42, 36, 5, 3 },
 					},
 				},
 				run_front = {
 					fps = 12,
 					frames = {
-						{ 5, 306, 564, 18, 13, 18, 20 },
-						{ 5, 166, 564, 18, 19, 18, 20 },
-						{ 5, 226, 564, 18, 18, 18, 20 },
-						{ 5, 286, 564, 18, 17, 18, 20 },
-						{ 5, 186, 564, 18, 19, 18, 20 },
-						{ 5, 206, 564, 18, 19, 18, 20 },
+						{ 5, 532, 596, 18, 13, 18, 20 },
+						{ 5, 392, 596, 18, 19, 18, 20 },
+						{ 5, 452, 596, 18, 18, 18, 20 },
+						{ 5, 512, 596, 18, 17, 18, 20 },
+						{ 5, 412, 596, 18, 19, 18, 20 },
+						{ 5, 432, 596, 18, 19, 18, 20 },
 					},
 				},
 				jump = {
 					fps = 8,
 					frames = {
-						{ 5, 35, 564, 49, 31, 0, 6 },
+						{ 5, 261, 596, 49, 31, 0, 6 },
 					},
 				},
 				jump_front = {
 					fps = 8,
 					frames = {
-						{ 5, 306, 564, 18, 13, 18, 20 },
+						{ 5, 532, 596, 18, 13, 18, 20 },
 					},
 				},
 			},
@@ -18474,53 +18497,53 @@ return {
 				idle = {
 					fps = 4,
 					frames = {
-						{ 5, 454, 564, 37, 23, 11, 2 },
-						{ 5, 493, 564, 37, 22, 11, 3 },
-						{ 5, 493, 564, 37, 22, 11, 3 },
-						{ 5, 454, 564, 37, 23, 11, 2 },
+						{ 5, 680, 596, 37, 23, 11, 2 },
+						{ 5, 719, 596, 37, 22, 11, 3 },
+						{ 5, 719, 596, 37, 22, 11, 3 },
+						{ 5, 680, 596, 37, 23, 11, 2 },
 					},
 				},
 				idle_front = {
 					fps = 4,
 					frames = {
-						{ 5, 658, 564, 18, 19, 18, 6 },
-						{ 5, 678, 564, 18, 19, 18, 6 },
-						{ 5, 678, 564, 18, 19, 18, 6 },
-						{ 5, 658, 564, 18, 19, 18, 6 },
+						{ 5, 884, 596, 18, 19, 18, 6 },
+						{ 5, 904, 596, 18, 19, 18, 6 },
+						{ 5, 904, 596, 18, 19, 18, 6 },
+						{ 5, 884, 596, 18, 19, 18, 6 },
 					},
 				},
 				run = {
 					fps = 12,
 					frames = {
-						{ 5, 571, 564, 46, 20, 0, 3 },
-						{ 5, 619, 564, 37, 20, 9, 5 },
-						{ 5, 532, 564, 37, 21, 9, 4 },
-						{ 5, 414, 564, 38, 23, 7, 0 },
-						{ 5, 371, 564, 41, 23, 4, 2 },
-						{ 5, 326, 564, 43, 23, 2, 2 },
+						{ 5, 797, 596, 46, 20, 0, 3 },
+						{ 5, 845, 596, 37, 20, 9, 5 },
+						{ 5, 758, 596, 37, 21, 9, 4 },
+						{ 5, 640, 596, 38, 23, 7, 0 },
+						{ 5, 597, 596, 41, 23, 4, 2 },
+						{ 5, 552, 596, 43, 23, 2, 2 },
 					},
 				},
 				run_front = {
 					fps = 12,
 					frames = {
-						{ 5, 798, 564, 18, 14, 12, 6 },
-						{ 5, 758, 564, 18, 17, 12, 6 },
-						{ 5, 698, 564, 18, 19, 12, 6 },
-						{ 5, 718, 564, 18, 19, 12, 4 },
-						{ 5, 738, 564, 18, 19, 12, 6 },
-						{ 5, 778, 564, 18, 15, 12, 6 },
+						{ 5, 2, 636, 18, 14, 12, 6 },
+						{ 5, 984, 596, 18, 17, 12, 6 },
+						{ 5, 924, 596, 18, 19, 12, 6 },
+						{ 5, 944, 596, 18, 19, 12, 4 },
+						{ 5, 964, 596, 18, 19, 12, 6 },
+						{ 5, 1004, 596, 18, 15, 12, 6 },
 					},
 				},
 				jump = {
 					fps = 8,
 					frames = {
-						{ 5, 571, 564, 46, 20, 0, 3 },
+						{ 5, 797, 596, 46, 20, 0, 3 },
 					},
 				},
 				jump_front = {
 					fps = 8,
 					frames = {
-						{ 5, 798, 564, 18, 14, 12, 6 },
+						{ 5, 2, 636, 18, 14, 12, 6 },
 					},
 				},
 			},
@@ -44098,6 +44121,7 @@ return {
 				etc_bt_sand = { 54, 486 },
 				etc_bt_coin = { 72, 486 },
 				ride_pet_chick = { 90, 486 },
+				ride_pet_cp_hamster = { 108, 486 },
 			},
 			size = 18,
 		},
@@ -44551,6 +44575,7 @@ return {
 				etc_bt_sand = { 192, 504 },
 				etc_bt_coin = { 216, 504 },
 				ride_pet_chick = { 456, 48 },
+				ride_pet_cp_hamster = { 408, 240 },
 			},
 			size = 24,
 		},
@@ -53763,6 +53788,9 @@ return {
 		["빽도(-#)"] = "Back(-#)",
 		["도 # · 개 # · 걸 # · 윷 # · 모 # · 빽도 뒤로 # — 윷 · 모 · 잡기는 한 번 더. 모 · 뒷모 · 방에 서면 지름길."] = "Do # · Gae # · Geol # · Yut # · Mo # · Back-do back # — Yut, Mo and catches throw again. Stop on a corner or the center to take a shortcut.",
 		["같은 서버의 # ~ #명이 한 판에 앉아 윷놀이를 둔다: 열린 판 목록 · 판 만들기 · 앉기 · 빈 자리에 컴퓨터 넣기 · 시작 → 왼쪽 = #밭의 판 · 오른쪽 = 자리 · 윷가락 · 나온 윷 · 「윷 던지기」. 나온 윷을 고르고 말을 누르면 옮긴다(지름길 · 업기 · 잡기 · 빽도). 게임 돈 · 아이템은 걸지 않는다 — 사람과 겨뤄 이긴 판 수로 칭호."] = "# to # players on the same server sit at one table and play Yut Nori on a #-spot board. Open a table, join one, or fill empty seats with the CPU. Pick a throw and tap a piece to move it. No money or items are staked — wins against players earn titles.",
+		["볼빵빵 햄스터"] = "Puffy-Cheek Hamster",
+		["해바라기씨를 꼭 껴안은 볼 빵빵 아기 햄스터"] = "A puffy-cheeked baby hamster hugging a sunflower seed tight",
+		["쿠폰으로 받은 펫 — 둘레의 떨어진 것을 빨아들인다"] = "Pet from a coupon — pulls in drops around it",
 	},
 }
 
@@ -62816,6 +62844,17 @@ return {
 		["윷판의 신선"] = "Sabio del yut",
 		["윷놀이에서 사람과 겨뤄 쉰 판을 이긴 사람"] = "Ganó 50 partidas de Yut Nori contra otros jugadores",
 		["같은 서버의 # ~ #명이 한 판에 앉아 윷놀이를 둔다: 열린 판 목록 · 판 만들기 · 앉기 · 빈 자리에 컴퓨터 넣기 · 시작 → 왼쪽 = #밭의 판 · 오른쪽 = 자리 · 윷가락 · 나온 윷 · 「윷 던지기」. 나온 윷을 고르고 말을 누르면 옮긴다(지름길 · 업기 · 잡기 · 빽도). 게임 돈 · 아이템은 걸지 않는다 — 사람과 겨뤄 이긴 판 수로 칭호."] = "De # a # jugadores del mismo servidor se sientan en una mesa y juegan Yut Nori en un tablero de # casillas. Abre una mesa, únete a una o llena los asientos vacíos con la CPU. Elige un tiro y toca una ficha para moverla. No se apuesta dinero ni objetos — las victorias contra jugadores dan títulos.",
+		["도(1)"] = "Do(1)",
+		["개(2)"] = "Gae(2)",
+		["걸(3)"] = "Geol(3)",
+		["윷(4)"] = "Yut(4)",
+		["모(5)"] = "Mo(5)",
+		["빽도(-1)"] = "Atrás(-1)",
+		["도 1 · 개 2 · 걸 3 · 윷 4 · 모 5 · 빽도 뒤로 1 — 윷 · 모 · 잡기는 한 번 더. 모 · 뒷모 · 방에 서면 지름길."] = "Do 1 · Gae 2 · Geol 3 · Yut 4 · Mo 5 · Atrás retrocede 1 — Yut, Mo y atrapar dan otro tiro. Detente en una esquina o en el centro para tomar un atajo.",
+		["같은 서버의 2 ~ 4명이 한 판에 앉아 윷놀이를 둔다: 열린 판 목록 · 판 만들기 · 앉기 · 빈 자리에 컴퓨터 넣기 · 시작 → 왼쪽 = 29밭의 판 · 오른쪽 = 자리 · 윷가락 · 나온 윷 · 「윷 던지기」. 나온 윷을 고르고 말을 누르면 옮긴다(지름길 · 업기 · 잡기 · 빽도). 게임 돈 · 아이템은 걸지 않는다 — 사람과 겨뤄 이긴 판 수로 칭호."] = "De 2 a 4 jugadores del mismo servidor se sientan en una mesa y juegan Yut Nori. Abre una mesa, únete a una o llena los asientos vacíos con la CPU. Elige un tiro y toca una ficha para moverla. No se apuesta dinero ni objetos — las victorias contra jugadores dan títulos.",
+		["볼빵빵 햄스터"] = "Hámster Cachetón",
+		["해바라기씨를 꼭 껴안은 볼 빵빵 아기 햄스터"] = "Un hámster bebé cachetón que abraza fuerte una semilla de girasol",
+		["쿠폰으로 받은 펫 — 둘레의 떨어진 것을 빨아들인다"] = "Mascota de cupón: atrae el botín a su alrededor",
 	},
 }
 
@@ -71869,6 +71908,17 @@ return {
 		["윷판의 신선"] = "ユッ盤の​仙人",
 		["윷놀이에서 사람과 겨뤄 쉰 판을 이긴 사람"] = "ユンノリで​他の​プレイヤーに​50回勝った​人",
 		["같은 서버의 # ~ #명이 한 판에 앉아 윷놀이를 둔다: 열린 판 목록 · 판 만들기 · 앉기 · 빈 자리에 컴퓨터 넣기 · 시작 → 왼쪽 = #밭의 판 · 오른쪽 = 자리 · 윷가락 · 나온 윷 · 「윷 던지기」. 나온 윷을 고르고 말을 누르면 옮긴다(지름길 · 업기 · 잡기 · 빽도). 게임 돈 · 아이템은 걸지 않는다 — 사람과 겨뤄 이긴 판 수로 칭호."] = "同じ​サーバーの#〜#人が​1つの​卓に​座り、#マスの​盤で​ユンノリを​遊びます。​卓を​開く、​卓に​参加する、​空いた​席を​CPUで​埋める。​出た​目を​選んで​コマを​タップすると​動きます。​お​金や​アイテムは​賭けません — 他の​プレイヤーに​勝つと​称号がもらえます。",
+		["도(1)"] = "ト(1)",
+		["개(2)"] = "ケ(2)",
+		["걸(3)"] = "コル(3)",
+		["윷(4)"] = "ユッ(4)",
+		["모(5)"] = "モ(5)",
+		["빽도(-1)"] = "戻り(-1)",
+		["도 1 · 개 2 · 걸 3 · 윷 4 · 모 5 · 빽도 뒤로 1 — 윷 · 모 · 잡기는 한 번 더. 모 · 뒷모 · 방에 서면 지름길."] = "ト1 · ケ2 · コル3 · ユッ4 · モ5 · 戻りは​1マス戻る — ユッ・モ・コマを​取るともう​一度。​角か​中央で​止まると​近道。",
+		["같은 서버의 2 ~ 4명이 한 판에 앉아 윷놀이를 둔다: 열린 판 목록 · 판 만들기 · 앉기 · 빈 자리에 컴퓨터 넣기 · 시작 → 왼쪽 = 29밭의 판 · 오른쪽 = 자리 · 윷가락 · 나온 윷 · 「윷 던지기」. 나온 윷을 고르고 말을 누르면 옮긴다(지름길 · 업기 · 잡기 · 빽도). 게임 돈 · 아이템은 걸지 않는다 — 사람과 겨뤄 이긴 판 수로 칭호."] = "同じ​サーバーの​2〜4人が​1つの​卓に​座り、​ユンノリを​遊びます。​卓を​開く、​卓に​参加する、​空いた​席を​CPUで​埋める。​出た​目を​選んで​コマを​タップすると​動きます。​お​金や​アイテムは​賭けません — 他の​プレイヤーに​勝つと​称号がもらえます。",
+		["볼빵빵 햄스터"] = "ほっぺ​ハムスター",
+		["해바라기씨를 꼭 껴안은 볼 빵빵 아기 햄스터"] = "ひまわりの​種をぎゅっと​抱えた、​ほっぺぱんぱんの​子ハムスター",
+		["쿠폰으로 받은 펫 — 둘레의 떨어진 것을 빨아들인다"] = "クーポンでもらった​ペット — まわりの​落ちた​物を​吸い​寄せる",
 	},
 }
 
@@ -80922,6 +80972,17 @@ return {
 		["윷판의 신선"] = "ปราชญ์​กระ​ดาน​ยุท",
 		["윷놀이에서 사람과 겨뤄 쉰 판을 이긴 사람"] = "ชนะ​ยุ​ท​โนรี​กับ​ผู้​เล่น​อื่น 50 เกม",
 		["같은 서버의 # ~ #명이 한 판에 앉아 윷놀이를 둔다: 열린 판 목록 · 판 만들기 · 앉기 · 빈 자리에 컴퓨터 넣기 · 시작 → 왼쪽 = #밭의 판 · 오른쪽 = 자리 · 윷가락 · 나온 윷 · 「윷 던지기」. 나온 윷을 고르고 말을 누르면 옮긴다(지름길 · 업기 · 잡기 · 빽도). 게임 돈 · 아이템은 걸지 않는다 — 사람과 겨뤄 이긴 판 수로 칭호."] = "ผู้​เล่น # ถึง # คนใน​เซิร์ฟเวอร์​เดียวกัน​นั่ง​โต๊ะ​เดียวกัน​แล้ว​เล่น​ยุ​ท​โนรี​บน​กระดาน # ช่อง เปิด​โต๊ะ เข้า​ร่วม​โต๊ะ หรือ​เติม​ที่​ว่าง​ด้วย CPU เลือก​ผล​โยน​แล้ว​แตะ​หมาก​เพื่อ​เดิน ไม่มี​การ​เดิม​พัน​เงิน​หรือ​ไอ​เทม — ชนะ​ผู้​เล่น​อื่น​แล้ว​ได้​ฉายา",
+		["도(1)"] = "โด(1)",
+		["개(2)"] = "แก(2)",
+		["걸(3)"] = "กอล(3)",
+		["윷(4)"] = "ยุท(4)",
+		["모(5)"] = "โม(5)",
+		["빽도(-1)"] = "ถอย(-1)",
+		["도 1 · 개 2 · 걸 3 · 윷 4 · 모 5 · 빽도 뒤로 1 — 윷 · 모 · 잡기는 한 번 더. 모 · 뒷모 · 방에 서면 지름길."] = "โด 1 · แก 2 · กอล 3 · ยุท 4 · โม 5 · ถอย ถอย​หลัง 1 — ยุท โม และ​การ​จับ ได้​โยน​อีก​ครั้ง หยุด​ที่​มุม​หรือ​ตรง​กลาง​เพื่อ​เข้า​ทาง​ลัด",
+		["같은 서버의 2 ~ 4명이 한 판에 앉아 윷놀이를 둔다: 열린 판 목록 · 판 만들기 · 앉기 · 빈 자리에 컴퓨터 넣기 · 시작 → 왼쪽 = 29밭의 판 · 오른쪽 = 자리 · 윷가락 · 나온 윷 · 「윷 던지기」. 나온 윷을 고르고 말을 누르면 옮긴다(지름길 · 업기 · 잡기 · 빽도). 게임 돈 · 아이템은 걸지 않는다 — 사람과 겨뤄 이긴 판 수로 칭호."] = "ผู้​เล่น 2 ถึง 4 คนใน​เซิร์ฟเวอร์​เดียวกัน​นั่ง​โต๊ะ​เดียวกัน​แล้ว​เล่น​ยุ​ท​โนรี เปิด​โต๊ะ เข้า​ร่วม​โต๊ะ หรือ​เติม​ที่​ว่าง​ด้วย CPU เลือก​ผล​โยน​แล้ว​แตะ​หมาก​เพื่อ​เดิน ไม่มี​การ​เดิม​พัน​เงิน​หรือ​ไอ​เทม — ชนะ​ผู้​เล่น​อื่น​แล้ว​ได้​ฉายา",
+		["볼빵빵 햄스터"] = "แฮม​ส​เตอร์​แก้ม​ป่อง",
+		["해바라기씨를 꼭 껴안은 볼 빵빵 아기 햄스터"] = "ลูก​แฮม​ส​เตอร์​แก้ม​ป่อง​ที่​กอด​เมล็ด​ทานตะวัน​ไว้​แน่น",
+		["쿠폰으로 받은 펫 — 둘레의 떨어진 것을 빨아들인다"] = "สัตว์​เลี้ยง​จาก​คูปอง — ดูด​ของ​ดร​อปร​อบ​ตัว",
 	},
 }
 
@@ -87422,6 +87483,7 @@ return {
 		{ id = "pet_whalecalf", name = "아기 모래고래", free = "boss", line = "늙은 모래고래의 펫 — 떨어진 것을 대신 줍는다" },
 		{ id = "pet_chick", name = "아기 병아리", free = "chick", line = "병아리 지원 Lv.10의 펫 — 떨어진 것을 대신 줍는다" },
 		{ id = "pet_puppet", name = "꼬마 꼭두각시", free = "boss", line = "발굴단의 모래 거상의 펫 — 떨어진 것을 대신 줍는다" },
+		{ id = "pet_cp_hamster", name = "볼빵빵 햄스터", free = "coupon", line = "쿠폰으로 받은 펫 — 둘레의 떨어진 것을 빨아들인다", vac = true },
 	},
 	mounts = {
 		{
@@ -196205,6 +196267,9 @@ Coupons.LIST = {
 	{ code = "DONGGEULI", pet = "pet_crow" },
 	-- 쿠폰 탈것 「떠도는 책」(2026-10-21 사용자: "간단한 탈것 하나 만들어볼래? 무료로뿌릴거고 쿠폰용이야" — 걷는 빠르기 그대로). 번호는 제가 정한 것 — 나눠 줄 번호로 바꾸시면 된다
 	{ code = "FLYINGBOOK", mount = "mount_book" },
+	-- 쿠폰 펫 둘째 「볼빵빵 햄스터」(2026-12-07 S672 사용자 "귀여운 펫.디자인 귀엽게뽑아서 붕어빵펫이랑 동일스펙으로 쿠폰펫하나 만들어 동작은 aether 쓰고" —
+	--  붕어빵처럼 둘레의 떨어진 것을 빨아들인다: design/ride.js vac). 번호는 제가 정한 것 — 나눠 줄 번호로 바꾸시면 된다
+	{ code = "BOLPPANG", pet = "pet_cp_hamster" },
 }
 
 local BY = {}
@@ -264309,52 +264374,6 @@ end
 return WhaleView
 
 end
-runTest('130_lune_menu_order', function()
--- 「달의 계승자」 — 화면 아래 메뉴 단추를 끌어 옮긴 차례(2026-11-06 사용자: "게임내 팝업 ui들 퀘스트, 인벤토리 이런거 버튼있잖아 이런것도 드래그앤 드랍으로 위치 바꿀수있게 해줘").
---  ① 계정에 적는 꼴(Account.setMenu — 영문 소문자 이름표 · 겹치지 않게 · 16개까지) ② 저장했다가 읽어도 그대로 · 캐릭터 고르기 화면에 보낸다
---  ③ 늘어놓기(Layout.menuOrder — 공방 design/ui.js menuOrder와 같은 셈): 적힌 차례 → 적히지 않은 단추는 뒤에 · 없는 이름표는 건너뛴다
-local Account = req("ReplicatedStorage/shared/lune/sim/account")
-local Layout = req("ReplicatedStorage/shared/lune/ui/layout")
-
--- ① 꼴
-local acct = Account.new()
-eq(acct.menu, false, "처음 = 차례 없음(설계의 차례)")
-expect(Account.setMenu(acct, { "quest", "bag", "more" }), "이름표 목록을 적는다")
-eq(table.concat(acct.menu, ","), "quest,bag,more", "적은 차례")
-expect(not Account.setMenu(acct, { "bag", "bag" }), "겹친 이름표는 받지 않는다")
-expect(not Account.setMenu(acct, { "Bag!" }), "영문 소문자가 아닌 것은 받지 않는다")
-expect(not Account.setMenu(acct, { 1, 2 }), "글자가 아닌 것은 받지 않는다")
-expect(not Account.setMenu(acct, "bag"), "목록이 아닌 것은 받지 않는다")
-local long = {}
-for i = 1, 17 do
-	long[i] = string.rep("a", i)
-end
-expect(not Account.setMenu(acct, long), "17개 넘게는 받지 않는다")
-eq(table.concat(acct.menu, ","), "quest,bag,more", "받지 않으면 전의 것 그대로")
-
--- ② 저장 · 읽기 · 보내기
-local back = Account.unpack(Account.pack(acct))
-eq(table.concat(back.menu, ","), "quest,bag,more", "저장했다가 읽어도 그대로")
-eq(table.concat(Account.view(back).menu, ","), "quest,bag,more", "캐릭터 고르기 화면에 보낸다(들어가면 그 차례로)")
-local old = Account.pack(Account.new())
-old.menu = nil
-eq(Account.unpack(old).menu, false, "차례가 생기기 전의 저장 = 설계의 차례")
-
--- ③ 늘어놓기
-local list = {}
-for _, id in Layout.MENU.row do
-	table.insert(list, { id = id })
-end
-table.insert(list, { id = "more" })
-local out = Layout.menuOrder(list, { "quest", "nothere", "cash", "bag" })
-eq(#out, #list, "단추 수는 그대로")
-eq(out[1].id, "quest", "적힌 차례 1 = 퀘스트")
-eq(out[2].id, "cash", "적힌 차례 2 = 상점(없는 이름표는 건너뛴다)")
-eq(out[3].id, "bag", "적힌 차례 3 = 가방")
-eq(out[#out].id, "more", "적히지 않은 단추는 설계의 차례대로 뒤에(「메뉴」가 끝)")
-eq(Layout.menuOrder(list, nil), list, "차례가 없으면 설계의 차례")
-
-end)
 runTest('13_lune_world', function()
 -- 「달의 계승자」 — 서버의 세계(server/lune/modules/world.luau): 들어오기 · 자리 보고 · 문 · 기술(구간과 이어 누르기) · 보상 · 줍기 · 물약 · 쓰러졌다 일어나기
 req("ReplicatedStorage/shared/lune/sim/channel").DATA.fill = 1e9 -- (이 시험은 채널을 보지 않는다 — 사람이 많아도 모두 채널 1: 채널은 시험 156 · 2026-11-12)
@@ -267258,860 +267277,2911 @@ do
 end
 
 end)
-runTest('247_lune_yut', function()
--- 「달의 계승자」 — 윷놀이의 규칙(2026-12-07 S670 사용자: "미니게임 같은거 만들어서 넣을수있나?  여럿이서 할수있는 부루마블같은거" → "윷놀이 룰로")
---  보는 것:
---   ① 자료: 29밭 · 네 길 · 칭호
---   ② 윷가락: 도 · 개 · 걸 · 윷 · 모 · 빽도의 꼴과 셈(가락마다 반반)
---   ③ 길: 모 · 뒷모 · 방에 「서야」 꺾는다 · 지나치면 그대로 · 참먹이에 닿거나 지나면 난다 · 빽도(도 자리 → 참먹이 → 다음에 난다)
---   ④ 업기 · 잡기(업힌 말도 모두 처음으로 · 한 번 더)
---   ⑤ 차례: 윷 · 모는 한 번 더 · 모아 둔 윷은 아무 차례로 · 판에 말이 없을 때의 빽도는 버린다 · [도, 빽도]면 도로 낸 말을 빽도로 옮길 수 있다
---   ⑥ 이기기 · 등수 ⑦ 컴퓨터(잡기를 먼저 · 컴퓨터끼리 1,000판이 모두 끝난다)
-local Yut = req("ReplicatedStorage/shared/lune/sim/yut")
-local Titles = req("ReplicatedStorage/shared/lune/sim/titles")
-local D = Yut.D
+runTest('143_lune_gacha_show', function()
+-- 「달의 계승자」 — 뽑기 상자의 연출(2026-11-10 사용자: "랜덤뽑기상자를 달빛상점에서 사면 사자마자 연출이 나오고 뽑기 연출이 나오고 뭐가뜰까 두근두근하다가 짠 …
+--  지금 사면 뭐나오는지도 모르고 인벤토리를 가야 알잖아 연출을해야지"). 보는 것:
+--   ① 셈(shared/lune/ui/gachaFx.luau): 차례(떨어짐 → 떨림 → 등급의 색 → 부풂 → 튀어나옴 → 이름 → [확인]) · 떨림 동안 빛이 흰빛에서 등급의 색(보통 라벤더 · 드문 것 금빛)으로 ·
+--      공개 전에는 나온 것이 안 보이고 · 금빛 조각은 드문 것만 · 번쩍임은 부풂에서 차고 걷힌다 · 빛줄기 · 고리 · 빛 원의 점
+--   ② 서버가 알린 뽑기 → 연출의 spec(GachaView.specOf): 펫 · 탈것 · 말풍선 꾸밈의 이름 · 한 줄 · 드문 것 · 다 가진 상자 = 윤슬 조각 x3 · 뽑기 상자가 아니면 nil
+--   ③ 화면 없이 지어 본다: 공개 전 나온 것이 안 보인다 · 누르면 공개로 건너뛴다 · [확인]은 공개 뒤에 · [확인]을 누르면 닫히고(그림 · 판을 치운다 · 그리기를 푼다) 닫힌 뒤의 일을 부른다 ·
+--      [확인]이 뜬 뒤 close초면 저절로 닫힌다 · 공개된 펫 · 탈것의 한 점은 칸(item) 안 · 화면의 정수 화소
+--   ④ 글이 칸에 든다(한 줄 = 400점 폭 · 본문 글씨로 재도 들어간다)
+local BM = req("ReplicatedStorage/shared/lune/data/bm.generated")
+local RIDE = req("ReplicatedStorage/shared/lune/data/ride.generated")
+local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
+local GachaFx = req("ReplicatedStorage/shared/lune/ui/gachaFx")
+local G = BM.gacha
+local S = G.size
+local T = GachaFx.times(G)
 
-local function seq(list)
-	local i = 0
-	return function()
-		i += 1
-		return list[(i - 1) % #list + 1]
-	end
+-- ① 셈
+expect(T.tShake > 0 and T.tHint > T.tShake and T.tBurst > T.tHint and T.tPop > T.tBurst and T.tName > T.tPop and T.tOk > T.tName and T.tEnd > T.tOk, "차례: 떨림 → 등급의 색 → 부풂 → 튀어나옴 → 이름 → [확인] → 저절로 닫힘")
+expect(T.tPop >= 1.5 and T.tPop <= 3, ("기다림(공개까지) %.2f초 — 두근두근할 만큼 · 지루하지 않게(1.5 ~ 3초)"):format(T.tPop))
+local o0 = GachaFx.at(0, G, true)
+eq(o0.dim, 0, "처음에는 어둡지 않다(fade초에 걸쳐 어두워진다)")
+eq(o0.boxY, -S.fallH, "상자는 위에서 떨어지기 시작한다")
+expect(o0.boxShow and not o0.itemShow and o0.tap and not o0.ok, "처음: 상자 · 「누르면 바로 연다」 · 나온 것 · [확인]은 없다")
+eq(GachaFx.at(G.fall, G, true).boxY, 0, "fall초에 가운데에 닿는다")
+expect(math.abs(GachaFx.at(G.fall + G.bounce / 2, G, true).boxY) >= S.bounceH - 1, "한 번 튀어 오른다")
+local maxShake = 0
+for i = 0, 40 do
+	local t = T.tShake + (T.tBurst - T.tShake) * i / 40
+	local o = GachaFx.at(t, G, false)
+	maxShake = math.max(maxShake, math.abs(o.boxX))
+	expect(math.abs(o.boxX) <= S.shakeAmp[2], "떨림은 shakeAmp 안")
 end
-local function game(n)
-	local seats = {}
-	for i = 1, n do
-		seats[i] = { id = i, name = "사람" .. i, bot = false, cls = "axion" }
-	end
-	local st = Yut.new(seats, seq({ 0.99 }))
-	st.order = {}
-	for i = 1, n do
-		st.order[i] = i
-	end
-	return st
+expect(maxShake >= S.shakeAmp[2] - 1, "떨림이 끝으로 갈수록 커진다(가장 큰 " .. maxShake .. "점)")
+local white = GachaFx.hexRgb(G.color.start)
+local function same(a, b)
+	return a[1] == b[1] and a[2] == b[2] and a[3] == b[3]
 end
-local function put(st, seat, k, route, idx)
-	local p = st.pieces[seat][k]
-	p.at, p.route, p.idx, p.goal = "board", route, idx, false
+expect(same(GachaFx.at(T.tShake + 0.01, G, true).color, white), "떨림의 처음 빛 = 흰빛(등급을 아직 알리지 않는다)")
+expect(same(GachaFx.at(T.tBurst - 0.001, G, true).color, GachaFx.hexRgb(G.color.rare)), "떨림의 끝 = 드문 것이면 금빛")
+expect(same(GachaFx.at(T.tBurst - 0.001, G, false).color, GachaFx.hexRgb(G.color.normal)), "떨림의 끝 = 보통이면 라벤더")
+expect(G.color.rare ~= G.color.normal, "두 등급의 색이 다르다")
+expect(GachaFx.at(T.tShake + 0.5, G, true).ring > 0 and GachaFx.at(T.tShake + 0.5, G, true).ringR > GachaFx.at(T.tBurst - 0.01, G, true).ringR, "고리가 상자로 모인다")
+eq(GachaFx.at(T.tBurst - 0.01, G, true).flash, 0, "부풀기 전에는 번쩍이지 않는다")
+expect(GachaFx.at(T.tPop - 0.001, G, true).flash > 0.8, "부풂의 끝에 하얗게 번쩍")
+eq(GachaFx.at(T.tPop + G.flashOut + 0.01, G, true).flash, 0, "번쩍임은 flashOut초에 걷힌다")
+local pop = GachaFx.at(T.tPop, G, true)
+expect(pop.itemShow and not pop.boxShow, "튀어나온 때: 상자가 사라지고 나온 것")
+local peak = 0
+for i = 0, 30 do
+	peak = math.max(peak, GachaFx.at(T.tPop + G.pop * i / 30, G, true).itemK)
 end
-local function spotOf(st, seat, k)
-	local p = st.pieces[seat][k]
-	return if p.at == "board" then Yut.spotOf(p.route, p.idx) else p.at
+expect(math.abs(peak - (1 + S.popOver)) < 0.02, ("튀어나오며 넘쳤다(%.2f배) 돌아온다"):format(peak))
+expect(math.abs(GachaFx.at(T.tPop + G.pop + 0.01, G, true).itemK - 1) < 1e-9, "그 뒤 제 크기")
+expect(GachaFx.at(T.tPop + 0.3, G, true).confetti >= 0, "드문 것: 금빛 조각")
+eq(GachaFx.at(T.tPop + 0.3, G, false).confetti, -1, "보통: 금빛 조각이 없다")
+expect(GachaFx.at(T.tName, G, true).rare and not GachaFx.at(T.tName, G, false).rare, "「드문 것!」은 드문 것만")
+expect(not GachaFx.at(T.tOk - 0.01, G, true).ok and GachaFx.at(T.tOk, G, true).ok, "[확인]은 okAt초 뒤에")
+local after = GachaFx.at(T.tOk + 1, G, true)
+eq(#GachaFx.beams(after, S), S.rays, "빛줄기 rays줄")
+local bs = GachaFx.beams(after, S)
+expect(bs[1][3] > bs[2][3], "빛줄기는 길고 짧게 번갈아")
+eq(#GachaFx.ringDots(GachaFx.at(T.tShake + 0.5, G, true), S), S.ring, "고리의 점 ring개")
+eq(#GachaFx.ringDots(after, S), 0, "열린 뒤 고리는 없다")
+eq(#GachaFx.sparks(GachaFx.at(T.tPop + 0.1, G, true).spark, S), S.sparks, "튀어나올 때 조각 sparks개")
+eq(#GachaFx.confetti(GachaFx.at(T.tPop + 0.1, G, true).confetti, G), S.confetti, "금빛 조각 confetti개")
+local rows = GachaFx.discRows(S.glowR[2])
+local top, bottom, widest = math.huge, -math.huge, 0
+for _, r in rows do
+	top, bottom, widest = math.min(top, r[2]), math.max(bottom, r[2] + 2), math.max(widest, r[3])
 end
+expect(top >= -S.glowR[2] and bottom <= S.glowR[2] and widest <= S.glowR[2] * 2 and widest >= S.glowR[2] * 2 - 2, "빛 원의 줄이 원 안을 채운다")
+expect(S.glowR[1] * 2 > S.box * 0.8, "빛 원이 상자보다 크다(상자에 가려 안 보이던 것 — 2026-11-10 공방 화면)")
+expect(S.box % 24 == 0, "상자 = 24점 그림의 정수 배(점이 고르다)")
 
--- ① 자료
-do
-	eq(#D.spots, 29, "판은 29밭(문화체육관광부)")
-	eq(D.pieces, 4, "한 사람 말 넷")
-	local seen = {}
-	for _, r in Yut.ROUTES do
-		for _, s in r do
-			seen[s] = true
+-- ② spec
+local function signal()
+	local sig = { fns = {} }
+	function sig:Connect(fn)
+		table.insert(self.fns, fn)
+		return { Disconnect = function() end }
+	end
+	function sig:Fire(...)
+		for _, f in self.fns do
+			f(...)
 		end
 	end
-	local n = 0
-	for s = 0, 28 do
-		if seen[s] then
-			n += 1
+	return sig
+end
+local made = { texts = {}, boxes = {}, pics = {} }
+local function frame(name)
+	local f = { Name = name, Visible = true }
+	function f:Destroy()
+		f.gone = true
+	end
+	return f
+end
+MOCK("Client/lune/ui/ui", {
+	COLOR = setmetatable({}, { __index = function(_, k)
+		return k
+	end }),
+	box = function(parent, x, y, w, h, color, alpha)
+		local b = frame("Box")
+		b.parent, b.BackgroundColor3, b.BackgroundTransparency = parent, color, alpha or 0
+		table.insert(made.boxes, b)
+		return b
+	end,
+	group = function(parent, x, y, w, h, name)
+		local f = frame(name)
+		f.parent = parent
+		return f
+	end,
+	pic = function(parent, name, x, y)
+		local p = frame("Pic")
+		p.pic = name
+		table.insert(made.pics, p)
+		return p
+	end,
+	text = function(parent, value, x, y, width, opts)
+		local t = { value = value, x = x, y = y, width = width, opts = opts or {}, shown = true }
+		function t.show(_, on)
+			t.shown = on
+		end
+		function t.move(_, nx, ny)
+			t.x, t.y = nx, ny
+		end
+		table.insert(made.texts, t)
+		return t
+	end,
+	hit = function(parent)
+		local h = frame("Hit")
+		h.Activated = signal()
+		made.hit = h
+		return h
+	end,
+	tag = function(parent, text)
+		local t = { Frame = frame("Tag"), Width = 8 * #text, text = text }
+		made.tagLabel = t
+		return t
+	end,
+	tagSkin = function(label, id)
+		label.skin = id
+	end,
+	button = function(parent, text, x, y, w, onClick, opts)
+		local b = { frame = frame("Button"), text = text, click = onClick, opts = opts }
+		made.ok = b
+		return b
+	end,
+})
+local layers = {}
+MOCK("Client/lune/stage", {
+	uiW = 960,
+	uiH = 540,
+	uiScale = 2,
+	ui = frame("Ui"),
+	group = function(parent, name, z)
+		local f = frame(name)
+		f.z = z
+		table.insert(layers, f)
+		return f
+	end,
+})
+local sprites = {}
+MOCK("Client/lune/sprite", {
+	new = function(parent, who, z)
+		local c = CHARS.chars[who]
+		assert(c, "없는 캐릭터 " .. tostring(who))
+		local s = { who = who, char = c, label = frame("Sprite"), sets = {} }
+		function s:set(clip, f, x, y, dir, scale)
+			table.insert(self.sets, { clip = clip, f = f, x = x, y = y, scale = scale })
+			self.label.Visible = true
+		end
+		function s:destroy()
+			self.gone = true
+		end
+		table.insert(sprites, s)
+		return s
+	end,
+	frameAt = function()
+		return 1
+	end,
+	sizeOn = function(size)
+		return size
+	end,
+})
+MOCK("Client/lune/chatBubbles", {
+	sample = function(parent, skin, text)
+		local b = { frame = frame("Sample"), w = 100, h = 20, skin = skin, text = text }
+		made.bubble = b
+		return b
+	end,
+	twinkle = function() end,
+})
+local bound, unbound = nil, 0
+SERVICE("RunService", {
+	BindToRenderStep = function(_, name, prio, fn)
+		bound = fn
+	end,
+	UnbindFromRenderStep = function()
+		unbound += 1
+		bound = nil
+	end,
+})
+NumberSequence = { new = function(a, b)
+	return { a, b }
+end }
+local GachaView = req("Client/lune/ui/gachaView")
+
+local function firstOf(list, rare)
+	for _, q in list do
+		if (q.rare == true) == rare then
+			return q
 		end
 	end
-	eq(n, 29, "네 길이 29밭을 모두 지난다")
-	eq(#Yut.ROUTES[1], 20, "바깥 한 바퀴 = 20밭(참먹이에서 참먹이까지)")
-	-- 칭호 둘은 게임에 내놓았을 때만 칭호 목록에(D.live — 2026-12-07 S671 사용자 「지금은 게임에 넣지마」 → false)
-	for _, t in D.titles do
-		if D.live then
-			expect(Titles.def(t.id) ~= nil, "칭호 " .. t.id .. "이 있다")
+	return nil
+end
+for key, b in BM.boxes do
+	if b.boss then
+		continue -- (2026-12-04 S625: 보스 전리품의 갈래 — 상점 상자가 아니라 뽑기 연출 · 상자 그림이 없다. 쿠폰으로 받는다)
+	end
+	local pool = {}
+	for _, e in b.pool do
+		pool[e[1]] = true
+	end
+	for id in pool do
+		local spec = GachaView.specOf(key, id)
+		expect(spec ~= nil and spec.got == id and spec.kind == b.kind, key .. ": " .. id .. " → 연출(종류 " .. tostring(spec and spec.kind) .. ")")
+		if spec then
+			expect(spec.name ~= id and #spec.name > 0, key .. ": 이름이 있다 " .. id .. " = " .. spec.name)
+			eq(spec.rare, table.find(b.rare, id) ~= nil, key .. ": 드문 것인가 " .. id)
+			eq(spec.box, (function()
+				for _, p in BM.products do
+					if p.id == key then
+						return p.icon
+					end
+				end
+				return nil
+			end)(), key .. ": 떨어지는 상자 = 그 상품의 그림")
+			-- ④ 글이 칸에 든다(본문 글씨로 재도 — 작은 글씨는 더 좁다)
+			local text = req("Client/ui/pixelText")
+			expect((text.Measure(spec.line)) <= GachaView.LINE_W, ("한 줄이 칸(GachaView.LINE_W) 안: %s (%d)"):format(spec.line, (text.Measure(spec.line))))
+			expect((text.Measure(spec.name)) <= 600, "이름이 화면 안: " .. spec.name)
+		end
+	end
+	local spare = GachaView.specOf(key, false)
+	expect(spare and spare.kind == "spare" and spare.icon == "yunseul" and spare.rare == false, key .. ": 다 가진 상자 → 윤슬 조각")
+	eq(spare and spare.name, "윤슬 조각 x" .. BM.rules.random.spare, key .. ": 「윤슬 조각 x3」")
+end
+eq(GachaView.specOf("money", "pet_bud"), nil, "뽑기 상자가 아니면 연출이 없다")
+expect(firstOf(RIDE.mounts, true) ~= nil, "드문 탈것이 있다(별고래 · 달빛 해파리)")
+
+-- ③ 화면 없이
+local closed = 0
+local spec = GachaView.specOf("mountbox", "mount_whale")
+spec.onClose = function()
+	closed += 1
+end
+GachaView.open(spec)
+expect(GachaView.isOpen() and bound ~= nil, "열리면 그리기를 건다(BindToRenderStep)")
+eq(layers[#layers].z, GachaView.Z, "층 " .. GachaView.Z .. "(달빛 상점의 공간 500 위)")
+local whale = sprites[#sprites]
+expect(whale and whale.who == "mount_whale", "나온 탈것의 그림(게임의 움직이는 그림)")
+advance(1.0)
+bound()
+eq(#whale.sets, 0, "공개 전에는 나온 것을 그리지 않는다")
+expect(made.ok.frame.Visible == false, "공개 전에는 [확인]이 없다")
+made.hit.Activated:Fire()
+advance(0.05)
+bound()
+expect(#whale.sets > 0, "누르면 공개로 건너뛴다")
+advance(G.pop + 0.05)
+bound()
+local last = whale.sets[#whale.sets]
+local f1 = whale.char.clips.idle.frames[1]
+local dot = last.scale * (whale.char.size or 1)
+expect(f1[4] * dot <= S.item[1] + 0.01 and f1[5] * dot <= S.item[2] + 0.01, ("별고래가 칸 안(%dx%d점 → %.0fx%.0f)"):format(f1[4], f1[5], f1[4] * dot, f1[5] * dot))
+expect(math.abs(dot * 2 - math.floor(dot * 2 + 0.5)) < 1e-6, "한 점 = 화면의 정수 화소(화면 틀 2배에서 " .. dot * 2 .. "화소)")
+made.hit.Activated:Fire()
+expect(GachaView.isOpen(), "[확인]이 뜨기 전에는 눌러도 닫히지 않는다")
+advance(G.okAt + G.fadeIn)
+bound()
+expect(made.ok.frame.Visible == true, "[확인]이 뜬다")
+local nameT
+for _, t in made.texts do
+	if t.value == "별고래" then
+		nameT = t
+	end
+end
+expect(nameT and nameT.shown and nameT.opts.color == "gold", "이름 「별고래」 — 드문 것은 금빛")
+local rareShown = false
+for _, t in made.texts do
+	if t.value == G.words.rare and t.shown then
+		rareShown = true
+	end
+end
+expect(rareShown, "「" .. G.words.rare .. "」")
+made.ok.click()
+expect(not GachaView.isOpen() and unbound >= 1 and whale.gone and layers[#layers].gone, "[확인] → 닫힌다(그림 · 판을 치우고 그리기를 푼다)")
+advance(0.01)
+eq(closed, 1, "닫힌 뒤의 일(달빛 상점의 미리보기)을 한 번 부른다")
+
+-- 저절로 닫힘 · 다 가진 상자
+local spec2 = GachaView.specOf("petbox", false)
+GachaView.open(spec2)
+local pic = made.pics[#made.pics]
+eq(pic.pic, "yunseul", "다 가진 상자: 윤슬 조각의 그림")
+advance(T.tEnd + 0.1)
+bound()
+expect(not GachaView.isOpen(), "[확인]이 뜬 뒤 close초면 저절로 닫힌다")
+
+-- 말풍선 꾸밈
+local spec3 = GachaView.specOf("bubblebox", "bub_star")
+GachaView.open(spec3)
+expect(made.bubble and made.bubble.skin == "bub_star" and made.bubble.text == spec3.name, "말풍선 꾸밈: 그 말풍선에 그 이름")
+GachaView.close()
+expect(not GachaView.isOpen(), "닫기")
+
+-- 가진 것이 나왔다(2026-11-10 — 중복): 그것을 그대로 보이고 아래 줄에 「이미 가진 것 — 윤슬 조각 n개로」(민트)
+local dupSpec = GachaView.specOf("petbox", "pet_silver", 2)
+expect(dupSpec.dup == 2 and dupSpec.got == "pet_silver" and string.find(dupSpec.line, "2", 1, true) ~= nil and string.find(dupSpec.line, "윤슬", 1, true) == nil, "가진 펫: 그 펫 · 「하나 더 · 이제 2개」(윤슬 조각 아님) " .. tostring(dupSpec.line))
+expect(GachaView.specOf("petbox", "pet_silver", 1).dup == nil, "가진 수 1(처음) = 「하나 더」 줄 없음")
+GachaView.open(dupSpec)
+local dupLine = nil
+for _, t in made.texts do
+	if t.value == dupSpec.line then
+		dupLine = t
+	end
+end
+expect(dupLine and dupLine.opts.color == "accent", "그 줄은 민트")
+GachaView.close()
+-- 데미지 스킨: 그 스킨의 숫자 둘(보통 · 크리티컬)을 세 배로 · 이름표 테두리: 내 이름을 그 테두리로 세 배
+local dsk = GachaView.specOf("dmgskin", "dsk_aurora")
+expect(dsk.kind == "dskin" and dsk.part == "dmg_aurora" and dsk.rare, "데미지 스킨의 숫자판 · 드문 것")
+local cd = GachaView.open(dsk)
+advance(T.tPop + G.pop + 0.05)
+bound()
+expect(cd.big and cd.big.Visible and math.abs(cd.bigScale.Scale - 3) < 1e-6, "숫자가 세 배로 보인다")
+GachaView.close()
+local ntag = GachaView.specOf("tagskin", "ntag_royal")
+ntag.who = "달빛나무"
+local cn = GachaView.open(ntag)
+expect(made.tagLabel and made.tagLabel.text == "달빛나무" and made.tagLabel.skin == "ntag_royal", "이름표 테두리: 내 이름을 그 테두리로")
+expect(cn.big ~= nil, "크게 보인다")
+GachaView.close()
+
+end)
+runTest('149_lune_cos_trade', function()
+-- 「달의 계승자」 — 상자 결과물을 경매장에 올리는 물건으로 꺼내고 · 써서 넣는다(2026-11-11 사용자: "뽑기상자에서 나온 부산물을 그냥 경매장에서 거래가능하도록하게해").
+--  보는 것: ① 가진 수 -1(더 받은 수부터) · 가방 소비 탭에 bm_cos_<이름> ② 꺼내 둔 펫 · 끼고 있는 마지막 하나는 안 된다 ③ 가방이 차면 안 된다
+--   ④ 쓰면 가진 수 +1(없던 것이면 계정에 · 낀 것이 없으면 바로 낀다) ⑤ 결제의 기록(log)에 cosout · cosin ⑥ 상자 다섯의 모든 것에 물건이 있다
+local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
+local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
+local Cash = req("ReplicatedStorage/shared/lune/sim/cash")
+local Items = req("ReplicatedStorage/shared/lune/sim/items")
+local Gacha = req("ReplicatedStorage/shared/lune/sim/gacha")
+
+local acct = { bm = Cash.unpack(nil, 6) }
+local c = acct.bm
+local h = Hero.new(1, "riven")
+
+-- ⑥ 상자 다섯의 모든 것에 물건(bm_cos_<이름>)이 있다
+--  (2026-12-04 S625: 보스 전리품(boss — bosspet · bossbubble · bosstag)도 Gacha.BOXES에 함께 있다(쿠폰을 쓸 때 갈래를 읽는다) — 돈을 낸 뽑기가 아니라 random이 없고 상점 상품이 아니다)
+local total, loot = 0, 0
+for bid, b in Gacha.BOXES do
+	for _, e in b.pool do
+		local def = Items.goods("bm_cos_" .. e[1])
+		if b.boss then
+			expect(def ~= nil and def.kind == "bmCos" and def.box == bid and def.random == false, "보스 전리품의 쿠폰 — 뽑기 제한이 없다: " .. e[1])
+			expect(Cash.product(bid) == nil, "보스 전리품은 상점에서 팔지 않는다: " .. bid)
+			loot += 1
 		else
-			expect(Titles.def(t.id) == nil, "내놓기 전이라 칭호 " .. t.id .. "는 목록에 없다")
+			expect(def ~= nil and def.kind == "bmCos" and def.box == bid and def.random == true, "물건이 있다: " .. e[1])
+			total += 1
 		end
 	end
 end
+eq(total, 53, "상자 여섯의 쉰셋(2026-12-01 겨울 펫 상자의 아홉을 더했다 — 그 전 다섯 상자의 마흔넷: 2026-11-13 데미지 스킨 다섯 · 탈것 셋 + 여의주 이무기 · 꽃구름)")
+eq(loot, 4, "보스 전리품 넷(아기 모래고래 · 꼬마 꼭두각시 · 은모래 바다 말풍선 · 붉은 인장 이름표)")
 
--- ② 윷가락
-do
-	local function r(list)
-		local _, res = Yut.roll(seq(list))
-		return res
+-- 펫 둘(하나 더 받은 것 1)
+c.pets.pet_fox = true
+c.extra = { pet_fox = 1 }
+Cash.petOne(acct, "pet_fox", true)
+eq(Cash.count(c, "pet_fox"), 2, "가진 수 2")
+eq(Cash.petOutCount(c, "pet_fox"), 1, "하나를 꺼내 두었다")
+local ok, why = Cash.cosOut(c, h, "pet_fox")
+expect(ok == true, "꺼내 둔 것보다 많이 가졌으면 꺼낸다 " .. tostring(why))
+eq(Cash.count(c, "pet_fox"), 1, "가진 수 1(더 받은 수부터 줄었다)")
+expect(c.extra.pet_fox == nil and c.pets.pet_fox == true, "더 받은 수가 0이 되면 지운다 · 계정에는 남았다")
+eq(Bag.count(h, "bm_cos_pet_fox"), 1, "가방 소비 탭에 하나")
+ok, why = Cash.cosOut(c, h, "pet_fox")
+expect(not ok and why == "꺼내 둔 펫이다 — 먼저 넣는다", "마지막 하나가 꺼내 둔 펫이면 안 된다")
+Cash.setPet(acct, false)
+ok = Cash.cosOut(c, h, "pet_fox")
+expect(ok == true and Cash.count(c, "pet_fox") == 0 and not c.pets.pet_fox and Bag.count(h, "bm_cos_pet_fox") == 2, "넣은 뒤에는 마지막 하나도 꺼낸다 — 계정에서 빠졌다")
+expect(not Cash.cosOut(c, h, "pet_fox"), "가진 것이 없으면 안 된다")
+
+-- ④ 쓰면 들어간다
+local def = Items.goods("bm_cos_pet_fox")
+ok = Cash.use(h, acct, def)
+expect(ok == true and c.pets.pet_fox == true and Cash.count(c, "pet_fox") == 1, "쓰면 계정에(가진 수 1)")
+ok = Cash.use(h, acct, def)
+expect(ok == true and Cash.count(c, "pet_fox") == 2, "가진 것이면 가진 수 +1")
+
+-- ② 끼고 있는 마지막 하나(데미지 스킨)
+c.dskins.dsk_aurora = true
+c.dskin = "dsk_aurora"
+ok, why = Cash.cosOut(c, h, "dsk_aurora")
+expect(not ok and why == "끼고 있는 것이다 — 먼저 뺀다", "끼고 있는 마지막 하나는 안 된다")
+c.extra.dsk_aurora = 1
+ok = Cash.cosOut(c, h, "dsk_aurora")
+expect(ok == true and Cash.count(c, "dsk_aurora") == 1 and c.dskin == "dsk_aurora", "둘이면 하나는 꺼낸다(낀 것 그대로)")
+
+-- ③ 가방이 차면 안 된다
+for i = 1, Bag.size(h) do
+	if not h.use[i] then
+		h.use[i] = { item = "potion1", n = 1 }
 	end
-	-- rng() < flat(0.5) = 평평한 면이 위
-	eq(r({ 0.9, 0.9, 0.9, 0.9 }), 5, "넷 다 엎어지면 모")
-	eq(r({ 0.1, 0.1, 0.1, 0.1 }), 4, "넷 다 젖혀지면 윷")
-	eq(r({ 0.9, 0.1, 0.9, 0.9 }), 1, "하나 = 도")
-	eq(r({ 0.1, 0.9, 0.9, 0.9 }), Yut.BACKDO, "표시한 가락 하나만 = 빽도")
-	eq(r({ 0.1, 0.1, 0.9, 0.9 }), 2, "둘 = 개")
-	eq(r({ 0.1, 0.1, 0.1, 0.9 }), 3, "셋 = 걸")
-	local rng = Random.new(7)
-	local count = {}
-	local N = 32000
-	for _ = 1, N do
-		local _, res = Yut.roll(function()
-			return rng:NextNumber()
-		end)
-		count[res] = (count[res] or 0) + 1
-	end
-	local want = { [Yut.BACKDO] = 1, [1] = 3, [2] = 6, [3] = 4, [4] = 1, [5] = 1 }
-	for res, w in want do
-		local got = (count[res] or 0) / N
-		expect(math.abs(got - w / 16) < 0.012, ("%s의 셈 %.3f ≈ %.3f"):format(Yut.nameOf(res), got, w / 16))
-	end
-	local ch = Yut.chance()
-	local sum = 0
-	for _, v in ch do
-		sum += v
-	end
-	expect(math.abs(sum - 1) < 1e-9, "셈의 합 = 1")
 end
+c.mounts.mount_whale = true
+ok, why = Cash.cosOut(c, h, "mount_whale")
+expect(not ok and why == "가방에 자리가 없다" and c.mounts.mount_whale == true, "가방이 찼으면 안 된다(계정 그대로)")
 
--- ③ 길
-do
-	local st = game(2)
-	local p = st.pieces[1][1]
-	local function go(res)
-		local r2, i2, path, done = Yut.step(p, res)
-		if done then
-			p.at = "done"
-		else
-			p.at, p.route, p.idx = "board", r2, i2
-			p.goal = res == Yut.BACKDO and i2 == 0
-		end
-		return path, done
+-- ⑤ 결제의 기록
+local outs, ins = 0, 0
+for _, l in c.log or {} do
+	if string.sub(l.k, 1, 7) == "cosout:" then
+		outs += 1
+	elseif string.sub(l.k, 1, 6) == "cosin:" then
+		ins += 1
 	end
-	-- 집에서 모 → 모(5)에 선다 → 안길(2)
-	go(5)
-	eq(Yut.spotOf(p.route, p.idx), 5, "집에서 모 = 모 자리")
-	eq(p.route, 2, "모에 서면 안길로 꺾는다")
-	local path = go(1)
-	eq(path[1], 20, "모에서 도 = 모도")
-	go(2)
-	eq(Yut.spotOf(p.route, p.idx), 22, "모도에서 개 = 방")
-	eq(p.route, 4, "방에 서면 참먹이 쪽")
-	go(1)
-	eq(Yut.spotOf(p.route, p.idx), 27, "방에서 도 = 참먹이 쪽(사려)")
-	local _, done = go(2)
-	expect(done, "사려에서 개 = 참먹이에 닿아 난다")
-	-- 모를 지나치면 그대로 바깥
-	p.at, p.route, p.idx = "board", 1, 3
-	go(3)
-	eq(Yut.spotOf(p.route, p.idx), 6, "걸 자리에서 걸 = 모를 지나 뒷도(바깥 그대로)")
-	-- 뒷모에 서면 꺾고 · 방을 지나치면 찌모 쪽(2의 길) / 뒷모 쪽 안길은 방을 지나 참먹이로
-	p.route, p.idx = 1, 9
-	go(1)
-	eq(p.route, 3, "뒷모에 서면 안길(3)")
-	go(1)
-	eq(Yut.spotOf(p.route, p.idx), 25, "뒷모에서 도 = 뒷모도")
-	go(3)
-	eq(Yut.spotOf(p.route, p.idx), 27, "뒷모도에서 걸 = 방을 지나 사려")
-	p.route, p.idx = 2, 7 -- 모개(21)
-	go(2)
-	eq(Yut.spotOf(p.route, p.idx), 23, "모개에서 개 = 방을 지나 속윷(찌모 쪽)")
-	go(2)
-	eq(Yut.spotOf(p.route, p.idx), 15, "속윷에서 개 = 찌모")
-	eq(p.route, 2, "찌모 뒤의 바깥은 들어온 길 그대로")
-	go(Yut.BACKDO)
-	eq(Yut.spotOf(p.route, p.idx), 24, "찌모에서 빽도 = 들어온 길로 한 칸(속모)")
-	-- 바깥으로 찌모에서
-	p.route, p.idx = 1, 15
-	go(Yut.BACKDO)
-	eq(Yut.spotOf(p.route, p.idx), 14, "바깥으로 온 찌모에서 빽도 = 찌윷")
-	-- 빽도: 모도 → 모(5)에 서면 안길 · 방 다음 칸에서 빽도 → 방에 섰으니 참먹이 쪽
-	p.route, p.idx = 2, 6
-	go(Yut.BACKDO)
-	eq(Yut.spotOf(p.route, p.idx), 5, "모도에서 빽도 = 모")
-	eq(p.route, 2, "빽도로 모에 서도 꺾는다")
-	p.route, p.idx = 2, 9 -- 속윷(23)
-	go(Yut.BACKDO)
-	eq(Yut.spotOf(p.route, p.idx), 22, "속윷에서 빽도 = 방")
-	go(1)
-	eq(Yut.spotOf(p.route, p.idx), 27, "빽도로 방에 서도 참먹이 쪽으로 꺾는다")
-	-- 도 자리에서 빽도 = 참먹이에 선다 → 다음에 무엇이 나와도 난다
-	p.at, p.route, p.idx, p.goal = "board", 1, 1, false
-	go(Yut.BACKDO)
-	eq(Yut.spotOf(p.route, p.idx), 0, "도에서 빽도 = 참먹이")
-	expect(p.goal, "참먹이에 섰다")
-	local _, d2 = go(1)
-	expect(d2, "참먹이에 선 말은 도로도 난다")
-	-- 끝 밭에서 남는 칸은 버린다
-	p.at, p.route, p.idx = "board", 1, 19
-	local _, d3 = go(5)
-	expect(d3, "날윷에서 모 = 난다(남는 칸은 버린다)")
 end
+eq(outs, 3, "기록 cosout 셋")
+eq(ins, 2, "기록 cosin 둘")
+expect(not Cash.cosOut(c, h, "pet_silver_nope"), "모르는 것은 안 된다")
 
--- ④ 업기 · 잡기
+-- ⑦ 글이 칸에 든다(한국어 · 영문): 가방 캐시 탭의 상세 판(client/lune/ui/bagWindow.luau의 알림 — 한 줄 · 쓰는 법 · 「꺼내 팔기」 안내)과 물건의 설명(상세 판 알림)
+--  한 알림 두 줄까지 · 모두 여섯 줄까지(겹침 보상 안내 한 줄의 자리를 남겨 다섯) · 단추 「꺼내 팔기」가 셋씩 놓인 단추의 칸에(같은 펫 여럿 = 단추 넷 → 셋씩)
 do
-	local st = game(2)
-	put(st, 1, 1, 1, 2)
-	put(st, 1, 2, 1, 2) -- 개 자리에 둘(업힘)
-	put(st, 2, 1, 1, 5)
-	put(st, 2, 2, 1, 5) -- 남의 둘이 모 자리에
-	st.phase, st.results, st.throws = "move", { 3 }, 0
-	local moves = Yut.moves(st, 1, 1)
-	local found
-	for _, m in moves do
-		if m.from == 2 then
-			found = m
-		end
+	local pixelText = req("Client/ui/pixelText")
+	local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
+	pixelText.Register("small", KIT.font.small, {})
+	pixelText.Register("body", KIT.font.body, {})
+	local L = req("ReplicatedStorage/shared/lune/ui/layout")
+	local Lang = req("ReplicatedStorage/shared/lune/lang")
+	local BM = req("ReplicatedStorage/shared/lune/data/bm.generated")
+	local RIDE = req("ReplicatedStorage/shared/lune/data/ride.generated")
+	local BMW = BM.shop.words
+	local K, W = L.DETAIL, L.detailInner()
+	local function lines(t: string): number
+		return if t == "" then 0 else #string.split(pixelText.Wrap(t, W, "small"), "\n")
 	end
-	expect(found ~= nil and #found.ks == 2, "업힌 둘은 한 수로 함께 간다")
-	eq(found.to, 5, "개 자리에서 걸 = 모")
-	eq(#found.catch, 1, "모 자리의 남의 말을 잡는다")
-	local ev = Yut.move(st, 1, 2)
-	expect(ev ~= nil and ev.again, "잡으면 한 번 더")
-	eq(ev.catch[1].n, 2, "업힌 남의 말 둘이 함께 잡혔다")
-	eq(st.pieces[2][1].at, "home", "잡힌 말은 처음으로")
-	eq(st.pieces[2][2].at, "home", "업혀 있던 말도 처음으로")
-	eq(st.phase, "throw", "한 번 더 던진다")
-	eq(Yut.current(st), 1, "차례는 그대로")
-	eq(spotOf(st, 1, 1), 5, "잡은 말은 모에")
-	eq(st.pieces[1][1].route, 2, "모에 섰으니 안길")
-	-- 제 말 위에 서면 업는다
-	local st2 = game(2)
-	put(st2, 1, 1, 1, 4)
-	st2.phase, st2.results, st2.throws = "move", { 4 }, 0
-	local ev2 = Yut.move(st2, 1, "new")
-	expect(ev2 ~= nil, "새 말을 윷으로 낸다")
-	eq(spotOf(st2, 1, 2), 4, "새 말 = 윷 자리")
-	local st3 = st2
-	eq(#Yut.stacks(st3, 1)[4], 2, "윷 자리에 제 말 둘 = 업혔다")
-	-- 나기: 업힌 둘이 함께 난다
-	local st4 = game(2)
-	put(st4, 1, 1, 1, 18)
-	put(st4, 1, 2, 1, 18)
-	st4.phase, st4.results, st4.throws = "move", { 2 }, 0
-	local ev4 = Yut.move(st4, 1, 18)
-	eq(ev4.out, 2, "업힌 둘이 함께 난다")
-	eq(Yut.doneCount(st4, 1), 2, "난 말 둘")
-end
-
--- ⑤ 차례
-do
-	local st = game(2)
-	local ev = Yut.throw(st, { true, true, true, true }, 4)
-	expect(ev.again and st.phase == "throw" and st.throws == 1, "윷 = 한 번 더 던진다")
-	Yut.throw(st, { false, false, false, false }, 5)
-	expect(st.phase == "throw" and st.throws == 1, "모 = 또 한 번 더")
-	Yut.throw(st, { false, true, false, false }, 1)
-	eq(st.phase, "move", "도에서 던지기가 끝나 옮긴다")
-	eq(#st.results, 3, "나온 윷 셋(윷 · 모 · 도)을 모아 둔다")
-	-- 아무 차례로: 도부터 쓴다
-	local e1 = Yut.move(st, 3, "new")
-	expect(e1 ~= nil and e1.result == 1, "모아 둔 윷 가운데 도를 먼저 쓴다")
-	eq(spotOf(st, 1, 1), 1, "도 = 도 자리")
-	Yut.move(st, 2, 1) -- 모(5): 도 자리 → 모도? 1 + 5 = 6(뒷도) — 모를 지나쳤다
-	eq(spotOf(st, 1, 1), 6, "도 자리에서 모 = 뒷도(모를 지나쳤다)")
-	Yut.move(st, 1, 6) -- 윷: 뒷도 → 뒷모(10)
-	eq(spotOf(st, 1, 1), 10, "뒷도에서 윷 = 뒷모")
-	eq(Yut.current(st), 2, "다 쓰면 다음 사람")
-	eq(st.phase, "throw", "다음 사람이 던진다")
-	-- 판에 말이 없을 때의 빽도 = 버리고 다음 차례
-	local ev2 = Yut.throw(st, { true, false, false, false }, Yut.BACKDO)
-	expect(ev2.passed and #ev2.lost == 1, "판에 말이 없어 빽도를 버린다")
-	eq(Yut.current(st), 1, "차례가 넘어간다")
-	-- [모, 빽도]: 모로 낸 말을 빽도로 옮길 수 있다(버리지 않는다)
-	local st3 = game(2)
-	Yut.throw(st3, { false, false, false, false }, 5)
-	Yut.throw(st3, { true, false, false, false }, Yut.BACKDO)
-	eq(st3.phase, "move", "[모, 빽도] = 옮긴다")
-	eq(#st3.results, 2, "빽도를 버리지 않았다")
-	eq(#Yut.moves(st3, 1, 2), 0, "빽도는 아직 둘 곳이 없다")
-	Yut.move(st3, 1, "new")
-	eq(st3.phase, "move", "모로 낸 뒤 빽도가 남았다")
-	Yut.move(st3, 1, 5)
-	eq(spotOf(st3, 1, 1), 4, "모 자리에서 빽도 = 윷 자리")
-	eq(Yut.current(st3), 2, "다 썼다 = 다음 사람")
-	-- 판에 제 말이 있으면 빽도는 남는다 · 마지막 빽도를 쓸 곳이 없으면 버린다
-	local st4 = game(2)
-	st4.pieces[1][1].at = "done"
-	Yut.throw(st4, { true, false, false, false }, Yut.BACKDO)
-	eq(Yut.current(st4), 2, "판에 말이 없으면(난 말뿐) 빽도를 버린다")
-	-- 엉뚱한 수는 받지 않는다
-	local st5 = game(2)
-	expect(Yut.move(st5, 1, "new") == nil, "던지기 전에는 옮기지 못한다")
-	Yut.throw(st5, { false, true, false, false }, 1)
-	expect(Yut.move(st5, 1, 7) == nil, "없는 말은 옮기지 못한다")
-	expect(Yut.throw(st5, { false, false, false, false }, 5) == nil, "옮길 차례에 던지지 못한다")
-end
-
--- ⑥ 이기기 · 등수
-do
-	local st = game(3)
-	for k = 1, 3 do
-		st.pieces[2][k].at = "done"
-	end
-	put(st, 2, 4, 1, 19)
-	st.pieces[1][1].at = "done"
-	put(st, 1, 2, 1, 10)
-	st.turn = 2
-	st.phase, st.results, st.throws = "move", { 1 }, 0
-	local ev = Yut.move(st, 1, 19)
-	expect(ev.win, "네 말이 다 나면 이긴다")
-	eq(st.winner, 2, "이긴 자리")
-	eq(st.phase, "end", "판이 끝난다")
-	eq(st.ranks[1], 2, "1등 = 이긴 사람")
-	eq(st.ranks[2], 1, "2등 = 난 말이 많은 사람")
-	eq(st.ranks[3], 3, "3등")
-end
-
--- ⑦ 컴퓨터
-do
-	local st = game(2)
-	put(st, 1, 1, 1, 3)
-	put(st, 2, 1, 1, 6)
-	put(st, 1, 2, 1, 12)
-	st.phase, st.results, st.throws = "move", { 2, 3 }, 0
-	local ri, from = Yut.bot(st)
-	eq(st.results[ri], 3, "잡을 수 있는 걸을 고른다")
-	eq(from, 3, "걸 자리의 말로 뒷도의 남의 말을 잡는다")
-	-- 컴퓨터끼리 1,000판
-	local rng = Random.new(11)
-	local function rnd()
-		return rng:NextNumber()
-	end
-	local ended, turns, maxTurns = 0, 0, 0
-	for g = 1, 1000 do
-		local n = 2 + g % 3
-		local seats = {}
-		for i = 1, n do
-			seats[i] = { id = 0, name = "컴퓨터" .. i, bot = true }
-		end
-		local s = Yut.new(seats, rnd)
-		local guard = 0
-		while s.phase ~= "end" and guard < 20000 do
-			guard += 1
-			if s.phase == "throw" then
-				local sticks, res = Yut.roll(rnd)
-				Yut.throw(s, sticks, res)
-			else
-				local a, b = Yut.bot(s)
-				local e = Yut.move(s, a :: number, b)
-				if not e then
-					error("컴퓨터가 둔 수를 받지 않았다")
+	local function lineOf(kind: string, id: string): string
+		local lists = if kind == "pet" or kind == "mount" then { RIDE.pets, RIDE.mounts } elseif kind == "dskin" then { BM.dskins.list } elseif kind == "ntag" then { BM.nametags.list } else { BM.bubbles.list or {} }
+		for _, list in lists do
+			for _, q in list do
+				if q.id == id then
+					return q.line or ""
 				end
 			end
 		end
-		if s.phase == "end" then
-			ended += 1
-			turns += s.turns
-			maxTurns = math.max(maxTurns, s.turns)
-		end
+		return ""
 	end
-	eq(ended, 1000, "컴퓨터끼리 1,000판이 모두 끝난다")
-	print(("[YUT] 컴퓨터끼리 1,000판(2 ~ 4명) — 한 판 평균 %.1f차례 · 가장 긴 판 %d차례"):format(turns / 1000, maxTurns))
+	local HINT = { pet = BMW.bagHint, mount = BMW.rideHint, dskin = BMW.dskinHint, bubble = BM.bubbles.words.hint, ntag = BM.nametags.words.hint }
+	for _, code in { "ko", "en" } do
+		Lang.set(code)
+		local tr = function(t: string): string
+			return if code == "en" and t ~= "" then Lang.t(t) else t
+		end
+		for _, b in Gacha.BOXES do
+			for _, e in b.pool do
+				local total = 0
+				for _, t in { lineOf(b.kind, e[1]), HINT[b.kind] or "", BMW.cosHint } do
+					local n = lines(tr(t))
+					total += n
+					expect(n <= K.noteLines, ("%s %s: 캐시 탭 알림 「%s」이 %d줄 안에"):format(code, e[1], tr(t), K.noteLines))
+				end
+				expect(total <= 5, ("%s %s: 캐시 탭 알림이 모두 다섯 줄까지(%d)"):format(code, e[1], total))
+				local def = Items.goods("bm_cos_" .. e[1])
+				expect(lines(tr(def.text)) <= K.noteLines, ("%s %s: 물건의 설명 「%s」이 %d줄 안에"):format(code, e[1], tr(def.text), K.noteLines))
+			end
+		end
+		local w = (pixelText.Measure(tr(BMW.cosOut), "body"))
+		expect(w <= L.detailButtonW(K.btnCols) - 6, ("%s: 단추 「%s」(폭 %d)이 셋씩 놓인 단추의 칸(%d)에"):format(code, tr(BMW.cosOut), w, L.detailButtonW(K.btnCols) - 6))
+	end
+	Lang.set("ko")
 end
 
--- ⑧ 화면에 보낼 판
+-- ⑧ 꺼낸 것을 선물한다(2026-11-11 사용자: "꺼내팔기 한다음에 경매장에 거래가능하게만들면된다 선물하기도 가능하게") — 셈:
+--  보내는 쪽 = 가방에서 하나를 빼고 「보낼 선물」(cos:<이름>) · 기록 / 받는 쪽 = 보관함에 그 물건 하나 · 같은 선물은 한 번 / 단추 「선물하기」가 칸에 든다
 do
-	local st = game(2)
-	put(st, 1, 1, 2, 6)
-	local v = Yut.view(st)
-	eq(v.pieces[1][1].spot, 20, "판의 말 = 밭 번호로 보낸다")
-	eq(v.pieces[1][2].at, "home", "집의 말")
-	eq(v.phase, "throw", "단계")
+	local acct2 = { bm = Cash.unpack(nil, 6) }
+	local h2 = Hero.new(2, "riven")
+	expect(not Cash.giftItemOut(acct2, h2, "bm_cos_pet_fox", 9, "나", "R1", 1), "가방에 없으면 안 된다")
+	expect(not Cash.giftItemOut(acct2, h2, "potion1", 9, "나", "R1", 1), "상자 결과물이 아니면 안 된다")
+	Bag.give(h2, "bm_cos_pet_fox", 1)
+	local ok = Cash.giftItemOut(acct2, h2, "bm_cos_pet_fox", 9, "나", "R1", 1)
+	expect(ok and Bag.count(h2, "bm_cos_pet_fox") == 0 and acct2.bm.giftOut.k == "cos:pet_fox" and acct2.bm.giftOut.uid == 9, "가방에서 빼고 보낼 선물")
+	local lg = acct2.bm.log[#acct2.bm.log]
+	expect(lg and lg.k == "giftcos:pet_fox" and lg.r == "R1", "기록 giftcos")
+	Bag.give(h2, "bm_cos_pet_fox", 1)
+	expect(not Cash.giftItemOut(acct2, h2, "bm_cos_pet_fox", 9, "나", "R2", 1) and Bag.count(h2, "bm_cos_pet_fox") == 1, "앞의 선물을 넣는 중이면 안 된다(가방 그대로)")
+	local rc = { bm = Cash.unpack(nil, 6) }
+	expect(Cash.grant(rc, "cos:pet_fox", "gR1", 1, 6), "받는다")
+	eq(rc.bm.box[1] and rc.bm.box[1].id, "bm_cos_pet_fox", "보관함에 그 물건")
+	expect(not Cash.grant(rc, "cos:pet_fox", "gR1", 1, 6) and rc.bm.box[1].n == 1, "같은 선물은 한 번")
+	expect(not Cash.grant(rc, "cos:nope", "gR2", 1, 6), "모르는 것은 받지 않는다")
+	-- 단추 「선물하기」(가방 상세 판 — 셋씩 놓인 단추의 칸)
+	local pixelText = req("Client/ui/pixelText")
+	local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
+	pixelText.Register("body", KIT.font.body, {})
+	pixelText.Register("small", KIT.font.small, {})
+	local L = req("ReplicatedStorage/shared/lune/ui/layout")
+	local Lang = req("ReplicatedStorage/shared/lune/lang")
+	local BMW = req("ReplicatedStorage/shared/lune/data/bm.generated").shop.words
+	for _, code in { "ko", "en" } do
+		Lang.set(code)
+		-- 뽑기 제한 계정의 선물하기 아래 줄(2026-11-11): 상점 창의 「모두 받기」 오른쪽 칸에 한 줄로
+		local rn = if code == "en" then Lang.t(BMW.giftRandomNote) else BMW.giftRandomNote
+		local rw = (pixelText.Measure(rn, "small"))
+		expect(rw <= L.CASH.w - L.CASH.allW - 10, ("%s: 「%s」(폭 %d)이 아래 줄(%d)에"):format(code, rn, rw, L.CASH.w - L.CASH.allW - 10))
+		local t = if code == "en" then Lang.t(BMW.giftItem) else BMW.giftItem
+		local w = (pixelText.Measure(t, "body"))
+		expect(w <= L.detailButtonW(L.DETAIL.btnCols) - 6, ("%s: 단추 「%s」(폭 %d)이 칸에"):format(code, t, w))
+	end
+	Lang.set("ko")
 end
 
 end)
-runTest('248_lune_yut_table', function()
--- 「달의 계승자」 — 윷놀이의 판(server/lune/modules/yutGame.luau)과 창(client/lune/ui/yutWindow.luau)(2026-12-07 S670 사용자 "윷놀이 룰로").
---  ① 판 만들기 · 앉기 · 자리(꽉 참 · 이미 앉음 · 판의 수) · 방장이 일어나면 다음 사람 · 모두 일어나면 판이 없어진다
---  ② 방장(컴퓨터 넣기 · 빼기 · 시작 — 두 자리부터)
---  ③ 차례(남의 차례에는 못 둔다 · 없는 말 · 엉뚱한 요청 · 시간이 넘으면 컴퓨터가 대신)
---  ④ 끝까지(사람 둘 = 센다 · 이긴 판 · 칭호 · 결과를 보여 준 뒤 닫는다)
---  ⑤ 판 도중에 나감(컴퓨터가 이어서 · 그 사람은 세지 않는다 · 사람이 다 나가면 판을 닫는다)
---  ⑥ 혼자 + 컴퓨터 = 세지 않는다
---  ⑦ 창 — 가짜 부품은 진짜(ui.luau)와 같은 모양(없는 칸을 읽거나 Frame에 없는 칸에 쓰면 오류 · 메모리 ui-window-build-test):
---     목록 → 앉기 → 끝까지 두기(내 차례에 「윷 던지기」 · 갈 곳 누르기) → 등수 · 이긴 판 → 닫힘 → 목록. 한국어 · 영문 · 스페인어 · 태국어 · 일본어에서 글이 칸에 든다.
---     「갈 곳」 네모가 말들 위(잡을 말 · 업을 말이 선 밭에서도 그 네모가 눌린다) · 두는 동안 새 틀을 짓지 않는다 · 창이 닫혀 있을 때 내 판이 시작되면 창이 열린다
-local Yut = req("ReplicatedStorage/shared/lune/sim/yut")
-local D = Yut.D
-local W = D.words
+runTest('202_lune_winter', function()
+-- 겨울 이벤트 「눈꽃 달밤」(2026-11-24 — 공방 js/lune/design/winter.js의 WINTER.event · sim/winter.luau · server world.luau의 Winter · client ui/winterWindow.luau).
+--  사용자: "버닝은 계정당 하나 레벨업은1+1 레벨150까지 버닝비욘드는 넣지않습니다" · "카운트 다운이랑 , 겨울이벤트 다 만들어서 넣으면된다. 공개만 각각 일시가 되면 공개되게 하면되는거야"
+--  ① 자료 ② 때(12월 3일 0시 ~ 1월 27일 끝 · 주 = 목요일) ③ 달빛 버닝 ④ 눈꽃 모으기 ⑤ 눈 치우기 · 사냥 버프 ⑥ 눈꽃 상점 ⑦ 겨울 패스 ⑧ 저장 ⑨ 서버의 흐름 ⑩ 창
+local WN = req("ReplicatedStorage/shared/lune/data/winter.generated")
 local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
+local RIDE = req("ReplicatedStorage/shared/lune/data/ride.generated")
+local BM = req("ReplicatedStorage/shared/lune/data/bm.generated") -- (뽑기 상자의 pool — 이벤트 꾸밈이 섞이지 않는가: 2026-11-28)
+local N = req("ReplicatedStorage/shared/lune/config/numbers")
+local Winter = req("ReplicatedStorage/shared/lune/sim/winter")
+-- (2026-12-01 「겨울 내내」(sim/winterMore.luau — 주간 테마의 덤 · 받을 것의 수)는 시험 219가 본다. 이 시험은 그 전부터 있던 셈을 보므로 주간 테마의 덤을 비우고 「겨울 내내」의 받을 것을 0으로 둔다 — 끝에서 되돌린다)
+local MORE_WAS = { ready = Winter.More.ready, bonus = {} }
+for i, th in Winter.More.DATA.themes do
+	MORE_WAS.bonus[i] = th.bonus
+	th.bonus = {}
+end
+Winter.More.ready = function()
+	return 0
+end
+local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
+local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
+local Items = req("ReplicatedStorage/shared/lune/sim/items")
+local Titles = req("ReplicatedStorage/shared/lune/sim/titles")
+local Account = req("ReplicatedStorage/shared/lune/sim/account")
+local Cash = req("ReplicatedStorage/shared/lune/sim/cash")
+local Event = req("ReplicatedStorage/shared/lune/sim/event")
 local Lang = req("ReplicatedStorage/shared/lune/lang")
-local Format = req("ReplicatedStorage/shared/lune/ui/format")
-local YG = req("ServerScriptService/server/lune/modules/yutGame")
-
-local now = 0
-local seed = 7
-local function rnd()
-	seed = (seed * 48271) % 2147483647
-	return seed / 2147483647
-end
-local fired, titled, saved, sess = {}, {}, {}, {}
-local toClient = nil -- (⑦ 창: 1번 사람에게 보낸 판을 창의 OnClient로)
-local function person(uid, name)
-	local s = { player = { UserId = uid, Name = "user" .. uid }, name = name, hero = { class = "riven" }, acct = { yut = { w = 0, p = 0 } } }
-	sess[uid] = s
-	return s
-end
-local deps = {
-	session = function(uid) return sess[uid] end,
-	fire = function(name, player, v)
-		table.insert(fired, { name = name, uid = player.UserId, v = v })
-		if toClient and name == "YutState" and player.UserId == 1 then
-			toClient(v)
-		end
-	end,
-	saveSoon = function(s) saved[s.player.UserId] = (saved[s.player.UserId] or 0) + 1 end,
-	title = function(s, id) table.insert(titled, { uid = s.player.UserId, id = id }) end,
-	clock = function() return now end,
-	rng = rnd,
-}
-local function reset()
-	table.clear(YG.tables)
-	table.clear(YG.at)
-	table.clear(fired)
-	table.clear(titled)
-	table.clear(saved)
-end
-local function on(s, action, a, b)
-	return YG.on(s, action, a, b, deps)
-end
-local function lastTo(uid)
-	for i = #fired, 1, -1 do
-		if fired[i].uid == uid then
-			return fired[i].v
-		end
-	end
-	return nil
-end
-local function seatOf(t, uid)
-	for i, s in t.seats do
-		if s.uid == uid and not s.bot then
-			return i
-		end
-	end
-	return nil
-end
--- 판이 끝날 때까지 시간을 흘린다(사람의 차례도 시간이 넘으면 컴퓨터가 둔다)
-local function runOut(t)
-	for _ = 1, 40000 do
-		if YG.tables[t.id] == nil or t.phase ~= "play" then
-			return
-		end
-		now += 0.5
-		YG.step(deps)
-	end
-end
--- 지금 차례의 사람이 둘 수 있는 첫 수(나온 윷의 몇째 · 어느 말)
-local function firstMove(st, seat)
-	for ri = 1, #st.results do
-		local ms = Yut.moves(st, seat, ri)
-		if #ms > 0 then
-			return ri, ms[1].from
-		end
-	end
-	return nil, nil
-end
-
--- ---- ① 판 · 자리 ----
-do
-	reset()
-	local A, B, C, E, F = person(1, "Garam"), person(2, "Narae"), person(3, "Daon"), person(4, "Raon"), person(5, "Maru")
-	local r = on(A, "make")
-	expect(r.ok and r.view and r.view.phase == "wait", "판을 만든다")
-	eq(#r.list, 1, "목록에 판 하나")
-	eq(r.list[1].host, "Garam", "목록 = 방장의 이름")
-	eq(YG.at[1], r.view.id, "만든 사람이 그 판에 앉는다")
-	expect(lastTo(1) and lastTo(1).phase == "wait", "앉은 사람에게 판을 보낸다(YutState)")
-	r = on(A, "make")
-	expect(not r.ok and r.msg == W.busy, "이미 앉았으면 또 만들지 못한다")
-	local id = YG.at[1]
-	r = on(B, "join", id)
-	expect(r.ok and #r.view.seats == 2, "둘째가 앉는다")
-	expect(lastTo(1) and #lastTo(1).seats == 2, "먼저 앉은 사람에게도 바뀐 판을 보낸다")
-	r = on(B, "join", id)
-	eq(r.msg, W.busy, "같은 사람이 또 앉지 못한다")
-	on(C, "join", id)
-	on(E, "join", id)
-	r = on(F, "join", id)
-	eq(r.msg, W.full, "네 자리가 차면 앉지 못한다")
-	r = on(F, "join", 9999)
-	eq(r.msg, W.gone, "없는 판")
-	r = on(B, "start")
-	expect(not r.ok and r.view.phase == "wait", "방장이 아니면 시작하지 못한다")
-	r = on(B, "bot")
-	expect(not r.ok and #r.view.seats == 4, "방장이 아니면 컴퓨터를 넣지 못한다")
-	on(A, "leave")
-	eq(YG.at[1], nil, "일어나면 자리가 빈다")
-	eq(YG.tables[id].host, 2, "방장이 일어나면 다음 사람이 방장")
-	eq(#YG.tables[id].seats, 3, "자리 셋")
-	on(B, "leave")
-	on(C, "leave")
-	YG.left(E, deps)
-	eq(YG.tables[id], nil, "기다리는 판에서 모두 일어나면 판이 없어진다(게임을 나간 사람 = YG.left)")
-	reset()
-	for k = 1, D.maxTables do
-		expect(on(person(100 + k, "T" .. k), "make").ok, "판 " .. k)
-	end
-	r = on(person(200, "Tenth"), "make")
-	eq(r.msg, W.tooMany, ("판이 %d개면 더 만들지 못한다"):format(D.maxTables))
-end
-
--- ---- ② 방장: 컴퓨터 · 시작 ----
-do
-	reset()
-	local A = person(1, "Garam")
-	on(A, "make")
-	local r = on(A, "start")
-	expect(not r.ok and r.msg == W.needMore, "혼자서는 시작하지 못한다(두 자리부터)")
-	r = on(A, "bot")
-	expect(r.ok and #r.view.seats == 2 and r.view.seats[2].bot, "컴퓨터를 넣는다")
-	on(A, "bot")
-	on(A, "bot")
-	r = on(A, "bot")
-	eq(r.msg, W.full, "네 자리가 차면 컴퓨터도 넣지 못한다")
-	r = on(A, "botOut")
-	eq(#r.view.seats, 3, "컴퓨터를 뺀다")
-	on(A, "botOut")
-	on(A, "botOut")
-	r = on(A, "botOut")
-	eq(#r.view.seats, 1, "컴퓨터가 없으면 뺄 것이 없다")
-end
-
--- ---- ③ 차례 · ④ 끝까지(사람 둘) ----
-do
-	reset()
-	now = 0
-	local A, B = person(1, "Garam"), person(2, "Narae")
-	A.acct.yut.w, B.acct.yut.w = 9, 9 -- (한 판을 더 이기면 열 판 = 칭호)
-	on(A, "make")
-	local id = YG.at[1]
-	on(B, "join", id)
-	local r = on(A, "start")
-	local t = YG.tables[id]
-	expect(r.ok and t.phase == "play" and t.st ~= nil, "시작")
-	eq(t.humans, 2, "사람 둘로 시작")
-	eq(r.view.ev.kind, "start", "첫 일 = start")
-	expect(lastTo(2) and lastTo(2).ev and lastTo(2).ev.kind == "start", "다른 사람에게도 「시작」을 보낸다(창이 저절로 열린다)")
-	expect(typeof(r.view.left) == "number" and math.abs(r.view.left - D.throwSec) < 0.01, "남은 초 = 던지기 시간 " .. tostring(r.view.left))
-	-- 남의 차례에는 못 던진다
-	local cur = Yut.current(t.st)
-	local mine, other = sess[t.seats[cur].uid], sess[t.seats[3 - cur].uid]
-	local seq0 = t.seq
-	r = on(other, "throw")
-	expect(not r.ok and t.seq == seq0 and t.st.phase == "throw", "남의 차례에는 던지지 못한다")
-	-- 옮길 차례가 될 때까지 지금 차례의 사람이 던진다
-	local moved = false
-	for _ = 1, 60 do
-		local seat = Yut.current(t.st)
-		local who = sess[t.seats[seat].uid]
-		if t.st.phase == "throw" then
-			r = on(who, "throw")
-			expect(r.ok and t.ev.kind == "throw", "내 차례에 던진다")
-		else
-			local notMe = sess[t.seats[3 - seat].uid]
-			local before = #t.st.results
-			r = on(notMe, "move", 1, "new")
-			expect(not r.ok and #t.st.results == before, "남의 차례에는 옮기지 못한다")
-			r = on(who, "move", 1, 13)
-			expect(not r.ok and #t.st.results == before, "말이 없는 밭은 옮기지 못한다")
-			r = on(who, "move", "x", {})
-			expect(not r.ok and #t.st.results == before, "엉뚱한 값은 받지 않는다")
-			r = on(who, "move", 99, "new")
-			expect(not r.ok and #t.st.results == before, "없는 윷")
-			r = on(who, "throw")
-			expect(not r.ok, "옮길 차례에는 던지지 못한다")
-			r = on(who, 123)
-			expect(not r.ok, "없는 일")
-			local ri, from = firstMove(t.st, seat)
-			local n0 = t.ev.n
-			r = on(who, "move", ri, from)
-			expect(r.ok and t.ev.kind == "move" and t.ev.n == n0 + 1, "갈 수 있는 수를 둔다")
-			expect(lastTo(notMe.player.UserId).ev.kind == "move", "옮긴 것을 다른 사람도 받는다")
-			moved = true
-			break
-		end
-	end
-	expect(moved, "옮길 차례가 온다")
-	-- 시간이 넘으면 컴퓨터가 대신 둔다
-	expect(t.due ~= nil, "사람의 차례에는 끝나는 때가 있다")
-	local n1 = t.ev.n
-	now = t.due - 0.1
-	YG.step(deps)
-	eq(t.ev.n, n1, "시간 안에는 기다린다")
-	now = t.due + 0.01
-	YG.step(deps)
-	eq(t.ev.n, n1 + 1, "시간이 넘으면 컴퓨터가 그 사람 대신 한 수")
-	-- 끝까지
-	runOut(t)
-	eq(t.phase, "end", "판이 끝난다")
-	local win = t.st.winner
-	local winUid = t.seats[win].uid
-	local loseUid = t.seats[3 - win].uid
-	eq(sess[winUid].acct.yut.w, 10, "이긴 사람의 이긴 판 +1")
-	eq(sess[loseUid].acct.yut.w, 9, "진 사람은 그대로")
-	expect(A.acct.yut.p == 1 and B.acct.yut.p == 1, "둘 다 끝까지 둔 판 +1")
-	expect(#titled == 1 and titled[1].uid == winUid and titled[1].id == D.titles[1].id, "열 판 = 칭호 「" .. D.titles[1].name .. "」")
-	expect((saved[1] or 0) >= 1 and (saved[2] or 0) >= 1, "둘 다 저장")
-	local v = lastTo(1)
-	expect(v.phase == "end" and v.counted == true, "끝난 판 = 센 판")
-	expect(typeof(v.wins) == "table" and v.wins[win] == 10 and v.wins[3 - win] == 9, "창에 보낼 이긴 판 수(자리마다)")
-	for i = 1, #t.seats do
-		expect(v.wins[i] ~= nil, "이긴 판 수는 빈칸 없는 배열 " .. i)
-	end
-	expect(typeof(v.close) == "number" and v.close <= D.endStay, "닫히기까지 남은 초")
-	expect(typeof(v.st.ranks) == "table" and v.st.ranks[1] == win, "1등 = 이긴 사람")
-	-- 결과를 보여 준 뒤 닫는다
-	now += D.endStay - 1
-	YG.step(deps)
-	expect(YG.tables[id] ~= nil, "결과를 보여 주는 동안은 그대로")
-	now += 2
-	YG.step(deps)
-	eq(YG.tables[id], nil, "endStay초 뒤에 판이 닫힌다")
-	expect(lastTo(1).phase == "closed" and lastTo(2).phase == "closed", "앉은 사람들에게 「닫힘」")
-	expect(YG.at[1] == nil and YG.at[2] == nil, "자리 표도 지운다")
-end
-
--- ---- ⑤ 판 도중에 나감 ----
-do
-	reset()
-	now = 0
-	local A, B, C = person(1, "Garam"), person(2, "Narae"), person(3, "Daon")
-	on(A, "make")
-	local id = YG.at[1]
-	on(B, "join", id)
-	on(C, "join", id)
-	on(A, "start")
-	local t = YG.tables[id]
-	local sa = seatOf(t, 1)
-	on(A, "leave")
-	expect(t.st.seats[sa].bot and t.st.seats[sa].gone, "판 도중에 일어난 자리 = 컴퓨터가 이어서 둔다")
-	eq(t.ev.kind, "leave", "남은 사람에게 「나갔다」")
-	eq(lastTo(2).ev.name, "Garam", "나간 사람의 이름")
-	expect(lastTo(2).seats[sa].gone == true, "창에 그 자리가 흐리게(gone)")
-	expect(on(A, "make").ok, "일어난 사람은 다른 판을 만들 수 있다")
-	runOut(t)
-	eq(t.phase, "end", "끝까지 간다")
-	eq(A.acct.yut.p, 0, "나간 사람은 세지 않는다")
-	expect(B.acct.yut.p == 1 and C.acct.yut.p == 1, "남은 사람은 센다")
-	reset()
-	on(A, "make")
-	id = YG.at[1]
-	on(B, "join", id)
-	on(A, "start")
-	YG.left(A, deps)
-	expect(YG.tables[id] ~= nil, "한 사람이 남으면 판은 이어진다")
-	YG.left(B, deps)
-	eq(YG.tables[id], nil, "두는 판에서 사람이 모두 나가면 판이 없어진다")
-end
-
--- ---- ⑥ 혼자 + 컴퓨터 ----
-do
-	reset()
-	now = 0
-	local A = person(1, "Garam")
-	on(A, "make")
-	on(A, "bot")
-	on(A, "start")
-	local t = YG.tables[YG.at[1]]
-	eq(t.humans, 1, "사람 하나 + 컴퓨터")
-	runOut(t)
-	eq(t.phase, "end", "혼자 + 컴퓨터 판도 끝난다")
-	expect(not t.counted and A.acct.yut.p == 0 and A.acct.yut.w == 0 and #titled == 0, "사람 하나인 판은 세지 않는다(칭호도 없다)")
-	expect(lastTo(1).counted == false, "창에 「세지 않는다」를 알린다")
-end
-
--- ---- ⑦ 창 ----
 local pixelText = req("Client/ui/pixelText")
 pixelText.Register("small", KIT.font.small, {})
 pixelText.Register("body", KIT.font.body, {})
-for key, meta in KIT.font.more or {} do
-	pixelText.RegisterMore(key, meta, "rbxassetid://1")
+local D = WN.event
+-- (2026-12-01 밤 — 겨울 패스가 두 장(1차 · 2차)이 되었다: 아래의 옛 검사들은 1차의 것을 본다 — D.pass.free · paid · big · premium을 1차의 것으로 붙여 둔다. 두 장의 검사는 맨 아래)
+do
+	local P1 = D.pass.phases[1]
+	D.pass.free, D.pass.paid, D.pass.big, D.pass.premium = P1.free, P1.paid, P1.big, P1.premium
 end
-pixelText.SetMarks(KIT.font.thai)
+local DAY = 86400
+local FROM, END = Winter.FROM, Winter.END
+local COIN = D.coin.id
 
-local INFO = setmetatable({}, { __mode = "k" }) -- [틀] = { parent, kind, press }
-local frames, texts, buttons = {}, {}, {}
-local FRAME_PROPS = { Name = true, Visible = true, Position = true, Size = true, BackgroundColor3 = true, BackgroundTransparency = true, ZIndex = true, Parent = true }
-local function strict(t, what)
-	return setmetatable(t, { __index = function(_, k)
-		error(("%s에 없는 칸 「%s」을 읽었다"):format(what, tostring(k)), 2)
-	end })
+local function at(y, m, d, hour)
+	return Winter.at({ y, m, d }) + (hour or 0) * 3600
 end
--- 진짜 Frame처럼: 있는 칸만 쓰고 읽는다
-local function frame(name, parent, x, y, w, h, kind)
-	local props = { Name = name, Visible = true, ZIndex = 1, Position = UDim2.fromOffset(x or 0, y or 0), Size = UDim2.fromOffset(w or 0, h or 0), BackgroundTransparency = 0, Parent = parent }
-	local f = setmetatable({}, {
-		__index = function(_, k)
-			if k == "Destroy" then
-				return function() INFO[_].gone = true end
+local function account(class)
+	local acct = Account.new()
+	local h = Hero.new(1, class or "riven")
+	local c = Account.add(acct, "겨울이", class or "riven", Hero.pack(h), 0)
+	return acct, h, c.id
+end
+
+-- ---- ① 자료 ----
+do
+	eq(D.id, "winter26", "이름표")
+	eq(D.from[1] * 10000 + D.from[2] * 100 + D.from[3], 20261203, "12월 3일에 시작한다(사용자)")
+	expect(END > FROM and (END - FROM) % (7 * DAY) == 0, "이벤트의 길이는 온 주(목요일에 시작해 수요일에 끝난다)")
+	eq(END - FROM, 8 * 7 * DAY, "여덟 주")
+	local coin = Items.goods(COIN)
+	expect(coin ~= nil and coin.tab == "etc" and coin.kind == "event", "눈꽃 = 기타 탭의 이벤트 물건(경매장 불가)")
+	expect(KIT.parts.icons.icons[COIN] ~= nil and KIT.parts.pics.icons[COIN] ~= nil, "눈꽃의 그림이 UI 키트에 있다(18 · 24점)")
+	-- 버닝: 사용자가 정한 수
+	expect(D.burn.to == 150 and D.burn.plus == 1, "버닝: Lv.150까지 · 레벨업마다 +1(사용자)")
+	expect(D.burn.pickMax < D.burn.to, "버닝 캐릭터로 정할 수 있는 레벨이 150 아래")
+	-- 보상의 꼴
+	local rides = {}
+	for _, q in RIDE.pets do
+		rides[q.id] = q
+	end
+	for _, q in RIDE.mounts do
+		rides[q.id] = q
+	end
+	local function check(list, tag)
+		expect(#list >= 1, tag .. ": 보상이 하나 이상")
+		for _, r in list do
+			if r.k == "coin" or r.k == "dust" or r.k == "potion" then
+				expect(r.n >= 1, tag .. ": 수")
+			elseif r.k == "item" then
+				expect(Items.goods(r.id) ~= nil and r.n >= 1, tag .. ": 있는 아이템 " .. tostring(r.id))
+			elseif r.k == "box" then
+				expect((r.id == "dustBox" or r.id == "moneyBag") and r.n >= 1 and Items.goods((if r.id == "dustBox" then "bm_dust_" else "bm_money_") .. "150") ~= nil, tag .. ": 상자 · 주머니")
+			elseif r.k == "gear" then
+				expect(table.find(Items.data.STAGES, r.stage) ~= nil, tag .. ": 있는 장비 단계 " .. tostring(r.stage))
+			elseif r.k == "title" then
+				expect(Titles.def(r.id) ~= nil, tag .. ": 있는 칭호 " .. tostring(r.id))
+			elseif r.k == "mount" or r.k == "pet" then
+				expect(rides[r.id] ~= nil and rides[r.id].free == "event", tag .. ": 팔지 않는 이벤트 탈것 · 펫 " .. tostring(r.id))
+				expect(KIT.parts.pics.icons["ride_" .. r.id] ~= nil, tag .. ": 그림이 있다 " .. tostring(r.id))
+			elseif r.k == "dskin" or r.k == "bubble" or r.k == "ntag" then
+				-- 꾸밈(2026-11-28): 있는 것 · 뽑기 상자에 섞이지 않은 이벤트 것 · 게임에 그림이 있다(데미지 스킨 = 숫자판 · 그림 / 이름표 = 양 끝의 그림 / 말풍선 = 무늬)
+				local q = Winter.lookOf(r.k, r.id)
+				expect(q ~= nil, tag .. ": 있는 꾸밈 " .. tostring(r.id))
+				if q then
+					expect(q.event ~= nil or r.k == "dskin" and string.sub(r.id, 1, 6) == "dskin_", tag .. ": 이벤트 것(상자 밖) " .. tostring(r.id))
+					for _, box in BM.boxes do
+						for _, pick in box.pool or {} do
+							expect(pick[1] ~= r.id, tag .. ": 뽑기 상자에 없다 " .. tostring(r.id))
+						end
+					end
+				end
+				if r.k == "dskin" then
+					expect(q ~= nil and KIT.parts.pics.icons[q.icon] ~= nil and KIT.parts[q.part] ~= nil, tag .. ": 숫자판 · 그림이 UI 키트에 " .. tostring(r.id))
+				elseif r.k == "ntag" then
+					expect(KIT.parts[r.id] ~= nil, tag .. ": 이름표의 그림이 UI 키트에 " .. tostring(r.id))
+				end
+			else
+				expect(false, tag .. ": 모르는 보상의 꼴 " .. tostring(r.k))
 			end
-			if FRAME_PROPS[k] then
-				return props[k]
+			expect(Winter.partText(r) ~= "", tag .. ": 글이 있다")
+		end
+	end
+	local prev = 0
+	for _, r in D.burn.rewards do
+		expect(r.lv > prev and r.lv <= D.burn.to, "버닝 보상의 레벨이 차례대로")
+		prev = r.lv
+		check(r.give, "버닝 Lv." .. r.lv)
+	end
+	expect(D.collect == nil and Winter.collect == nil and Winter.canCollect == nil, "눈꽃 모으기는 없다(2026-11-30 사용자 \"눈꽃 모으기는 삭제해\")")
+	-- 달빛 버닝의 보상(2026-11-30 사용자 "버닝보상이 너무 부실해 장비도 주고 , 더 촘촘히"): Lv.10 ~ 150 · 10레벨마다 열다섯 칸 · 140까지는 칸마다 그 레벨의 별 붙은 장비 한 벌
+	eq(#D.burn.rewards, 15, "버닝 보상 열다섯 칸")
+	for i, r in D.burn.rewards do
+		eq(r.lv, i * 10, "버닝 보상은 10레벨마다 " .. i)
+		local gear = nil
+		for _, q in r.give do
+			if q.k == "gear" then
+				gear = q
 			end
-			error(("Frame에 없는 칸 「%s」을 읽었다"):format(tostring(k)), 2)
+		end
+		if r.lv <= 140 then
+			expect(gear ~= nil and gear.stage == r.lv and (gear.star or 0) >= 3 and table.find(Items.data.STAGES, gear.stage) ~= nil, ("Lv.%d: 그 레벨의 별 붙은 장비 한 벌"):format(r.lv))
+		end
+		expect(#r.give <= 4, ("Lv.%d: 보상은 넷까지(아래 칸의 글 두 줄에 든다)"):format(r.lv))
+	end
+	eq(#D.pass.free, D.pass.steps, "패스의 무료 줄 서른 칸")
+	eq(#D.pass.paid, D.pass.steps, "패스의 프리미엄 줄 서른 칸")
+	for k = 1, D.pass.steps do
+		check(D.pass.free[k], "무료 " .. k)
+		check(D.pass.paid[k], "프리미엄 " .. k)
+	end
+	-- (2026-12-01 밤 2 — 사용자 "막바지에 중요보상을배치하는거고"): 장마다 가장 좋은 것은 끝(15 ~ 20단계)에 · 장마다 이름이 다른 축제
+	do
+		local P1, P2 = D.pass.phases[1], D.pass.phases[2]
+		expect(P1.fest == "첫눈 축제" and P1.name == "첫눈 패스" and P2.fest == "오로라 새해" and P2.name == "오로라 패스", "두 축제: 「첫눈 축제」의 첫눈 패스 · 「오로라 새해」의 오로라 패스")
+		expect(P1.rank ~= P2.rank and P1.cal ~= P2.cal, "등급 · 달력의 이름도 축제마다 다르다")
+		expect(P1.paid[18][1].id == "pet_fox_snow" and P1.paid[20][1].id == "mount_wolf_snow" and P1.free[20][1].id == "firstfest", "첫눈 패스: 펫 18 · 탈것 20 · 칭호 「첫눈 축제의 주인공」 20")
+		expect(P2.paid[17][1].id == "ticket_star17" and P2.paid[18][1].id == "ntag_aurora" and P2.paid[20][1].id == "dsk_blizzard" and P2.free[18][1].id == "bub_aurora" and P2.free[20][1].id == "snowlord", "오로라 패스: 17성권 17 · 이름표 18 · 데미지 스킨 20 · 말풍선 18 · 칭호 20")
+		local KEY = { pet = true, mount = true, title = true, dskin = true, ntag = true, bubble = true }
+		for n, ph in D.pass.phases do
+			for _, line in { "free", "paid" } do
+				for k = 1, D.pass.steps do
+					for _, g in ph[line][k] do
+						if KEY[g.k] or g.id == "ticket_star17" then
+							expect(k >= 15, ("%d장 %s %d단계의 「%s」: 중요한 보상은 15단계부터"):format(n, line, k, tostring(g.id)))
+							expect(table.find(ph.big, k) ~= nil, ("%d장 %s %d단계: 중요한 보상의 칸은 금빛 큰 칸"):format(n, line, k))
+						end
+					end
+				end
+			end
+		end
+	end
+	for n, ph in D.pass.phases do
+		eq(#ph.free, D.pass.steps, ("%d차: 무료 줄 스무 칸"):format(n))
+		eq(#ph.paid, D.pass.steps, ("%d차: 프리미엄 줄 스무 칸"):format(n))
+		for k = 1, D.pass.steps do
+			check(ph.free[k], ("%d차 무료 %d"):format(n, k))
+			check(ph.paid[k], ("%d차 프리미엄 %d"):format(n, k))
+		end
+		expect(ph.premium.luna > 0 and ph.premium.xp > 0, ("%d차: 프리미엄의 값 · 덤"):format(n))
+	end
+	expect(D.pass.phases[1].premium.id ~= D.pass.phases[2].premium.id, "프리미엄의 구매 기록 이름표는 장마다 다르다")
+	-- 패스의 수: 미션의 합이 주의 상한을 채울 수 있다 · 이벤트 안에 다 오를 수 있다
+	local sum = 0
+	local whats = {}
+	for _, m in D.pass.missions do
+		sum += m.pts
+		whats[m.what] = true
+		expect(table.find(Winter.COUNTS, m.what) ~= nil, "미션이 세는 것 " .. m.what)
+	end
+	expect(sum >= D.pass.weekCap, ("미션의 합 %d ≥ 주의 상한 %d"):format(sum, D.pass.weekCap))
+	local weeks = math.ceil(D.pass.steps * D.pass.per / D.pass.weekCap)
+	expect(weeks <= 2, ("패스 한 장을 다 오르는 데 %d주 ≤ 두 주(네 주짜리 장의 3주차에 시작해도 끝까지 — 2026-12-01 밤 사용자 \"3주차에 시작하면 끝에닿지못한다는건 패스 설계가 잘못된거야\")"):format(weeks))
+	expect(D.pass.premium.luna > 0 and D.pass.premium.xp > 0, "프리미엄의 값 · 덤")
+	-- 상점
+	local ids = {}
+	for _, item in D.shop do
+		expect(not ids[item.id], "상점의 물건이 겹치지 않는다 " .. item.id)
+		ids[item.id] = true
+		expect(item.cost >= 1, item.id .. ": 값")
+		expect(Winter.what(item, 30) ~= "", item.id .. ": 이름")
+		local icon = Winter.icon(item, 30)
+		expect(icon ~= nil and KIT.parts.pics.icons[icon] ~= nil, item.id .. ": 그림이 있다(" .. tostring(icon) .. ")")
+		if item.kind == "mount" or item.kind == "pet" then
+			expect(rides[item.ride] ~= nil and rides[item.ride].free == "event", item.id .. ": 팔지 않는 이벤트의 것")
+		elseif item.kind == "dskin" then
+			local q = Event.dskin(item.dskin)
+			expect(q ~= nil and KIT.parts[q.part] ~= nil and Cash.DSKIN[item.dskin] ~= nil, item.id .. ": 데미지 스킨의 숫자판이 UI 키트에 있다 · 저장할 수 있다")
+		elseif item.kind == "title" then
+			expect(Titles.def(item.title) ~= nil, item.id .. ": 있는 칭호")
+		elseif item.kind == "goods" then
+			expect(Items.goods(item.goods) ~= nil, item.id .. ": 있는 아이템")
+		end
+		expect(item.per == nil or item.per == "day" or item.per == "week", item.id .. ": 한도의 기간")
+	end
+	-- 사냥 버프: 문턱이 차례대로 · 이벤트 동안 닿을 수 있다
+	local last = 0
+	for _, b in D.hunt.buffs do
+		expect(b.at > last and b.at <= 8 * D.hunt.steps, "버프의 문턱이 차례대로 · 여덟 주 안에")
+		last = b.at
+	end
+	-- 칭호 넷
+	for _, id in { "burnmoon", "burnfull", "snowpicker", "wintercross" } do
+		local q = Titles.def(id)
+		expect(q ~= nil and q.rule == "event", "이벤트의 칭호 " .. id)
+	end
+end
+
+-- ---- ② 때 ----
+do
+	eq(Winter.on(FROM - 1), false, "12월 2일 밤: 아직")
+	eq(Winter.on(FROM), true, "12월 3일 0시: 시작")
+	eq(Winter.on(END - 1), true, "1월 27일 밤: 아직 한다")
+	eq(Winter.on(END), false, "1월 28일 0시: 끝")
+	eq(FROM, at(2026, 12, 3), "시작 = 12월 3일 0시(한국 시간)")
+	eq(END, at(2027, 1, 28), "끝 = 1월 28일 0시")
+	-- 주: 목요일 0시에 새로(12월 3일은 목요일)
+	expect(Winter.weekOf(at(2026, 12, 2, 23)) ~= Winter.weekOf(at(2026, 12, 3)), "수요일 밤과 목요일 0시는 다른 주")
+	eq(Winter.weekOf(at(2026, 12, 3)), Winter.weekOf(at(2026, 12, 9, 23)), "목요일 ~ 다음 수요일 = 한 주")
+	expect(Winter.weekOf(at(2026, 12, 10)) == Winter.weekOf(at(2026, 12, 3)) + 1, "다음 목요일 = 다음 주")
+	eq(Winter.nextWeek(at(2026, 12, 5, 13)), at(2026, 12, 10), "다음 주가 시작하는 때")
+	local Weekly = req("ReplicatedStorage/shared/lune/sim/weekly")
+	eq(Winter.weekOf(at(2026, 12, 5)), Weekly.weekOf(at(2026, 12, 5)), "주간 보스와 같은 주")
+end
+
+-- ---- ③ 달빛 버닝 ----
+do
+	local now = FROM + 100
+	local acct, h, cid = account("riven")
+	local t = acct.wn
+	expect(t ~= nil and t.burn == false, "새 계정: 버닝 캐릭터가 없다")
+	-- 버닝이 아닌 캐릭터: 한 번에 한 레벨
+	Hero.setLevel(h, 10)
+	eq(Hero.gainXp(h, N.xpNeed(10)), 1, "버닝이 아니면 한 레벨")
+	eq(h.level, 11, "Lv.11")
+	-- 정하기
+	eq(select(2, Winter.burnPick(t, cid, 10, FROM - 10)), "off", "이벤트 전에는 정하지 못한다")
+	eq(select(2, Winter.burnPick(t, cid, D.burn.pickMax + 1, now)), "high", "Lv.148부터는 정하지 못한다")
+	eq(Winter.burnPick(t, cid, 11, now), true, "정한다")
+	eq(select(2, Winter.burnPick(t, cid + 1, 5, now)), "have", "계정에 하나 — 바꾸지 못한다")
+	expect(Winter.isBurn(t, cid, now) and not Winter.isBurn(t, cid + 1, now), "그 캐릭터만 버닝")
+	eq(Winter.isBurn(t, cid, END + 1), false, "이벤트가 끝나면 버닝이 아니다")
+	-- 영웅에게 붙인다
+	Winter.apply(t, h, cid, now)
+	expect(h.burn ~= nil and h.burn.to == 150 and h.burn.plus == 1, "버닝의 표가 붙는다")
+	local ap, lv = h.ap, h.level
+	eq(Hero.gainXp(h, N.xpNeed(h.level)), 2, "레벨업 한 번에 두 레벨(1 + 1)")
+	eq(h.level, lv + 2, "두 레벨이 올랐다")
+	eq(h.ap, ap + 2 * 5, "덤 레벨의 능력치도 받는다(레벨마다 5)")
+	-- Lv.from 아래에서는 덤이 없다
+	local low = Hero.new(2, "axion")
+	low.burn = Winter.burnOf(t, cid, now)
+	Hero.setLevel(low, 5)
+	eq(Hero.gainXp(low, N.xpNeed(5)), 1, ("Lv.%d 아래에서 오르면 덤이 없다"):format(D.burn.from))
+	Hero.setLevel(low, D.burn.from - 1)
+	eq(Hero.gainXp(low, N.xpNeed(D.burn.from - 1)), 2, "오른 레벨이 Lv.10이면 덤이 붙는다")
+	-- 150에서 멈춘다
+	Hero.setLevel(h, 148)
+	h.burn = Winter.burnOf(t, cid, now)
+	Hero.gainXp(h, N.xpNeed(148))
+	eq(h.level, 150, "148 → 149 → 150")
+	Hero.setLevel(h, 149)
+	h.burn = Winter.burnOf(t, cid, now)
+	eq(Hero.gainXp(h, N.xpNeed(149)), 1, "149에서 오르면 150(넘겨 주지 않는다)")
+	eq(h.level, 150, "Lv.150")
+	eq(Hero.gainXp(h, N.xpNeed(150)), 1, "150 뒤에는 덤이 없다(버닝 BEYOND 없음 — 사용자)")
+	eq(h.level, 151, "Lv.151")
+	-- 저장하지 않는다
+	local packed = Hero.pack(h)
+	expect(packed.burn == nil and packed.wnXp == nil and packed.wnDust == nil and packed.wnBoss == nil, "버닝 · 버프의 표는 저장하지 않는다")
+	-- 이벤트가 끝나면 지운다
+	Winter.apply(t, h, cid, END + 5)
+	expect(h.burn == nil and h.wnXp == nil, "이벤트가 끝나면 덤이 모두 사라진다")
+	-- 레벨 달성 보상
+	local a2, h2, c2 = account("mooni")
+	local t2 = a2.wn
+	eq(select(2, Winter.burnClaim(t2, a2, h2, c2, now)), "not", "버닝 캐릭터가 아니면 받지 못한다")
+	Winter.burnPick(t2, c2, 1, now)
+	eq(select(2, Winter.burnClaim(t2, a2, h2, c2, now)), "low", "아직 그 레벨이 아니다")
+	eq(Winter.burnReady(t2, c2, 9, now), 0, "Lv.9: 받을 것 없음")
+	Hero.setLevel(h2, 60)
+	eq(Winter.burnReady(t2, c2, 60, now), 6, "Lv.60: 받을 것 여섯(10 ~ 60)")
+	-- 골라 받기(2026-11-30 사용자 "한번에 받는게 아니라 내가 받고싶은것만 눌러서 받을수 있어야해"): Lv.60의 칸 하나만
+	local gear0, dust0 = Bag.used(h2, "gear"), h2.dust
+	local n, why, titles = Winter.burnClaim(t2, a2, h2, c2, now, 60, 60)
+	expect(n == 1 and why == nil and #titles == 0, ("Lv.60의 칸 하나를 받는다(%s %s)"):format(tostring(n), tostring(why)))
+	eq(Bag.used(h2, "gear"), gear0 + #Items.data.KIT.slots, "장비 한 벌이 가방에")
+	local starred = 0
+	for _, it in h2.gear do
+		if typeof(it) == "table" and it.stage == 60 and it.star == 7 and it.nt == true and Items.bound(it) then
+			starred += 1
+		end
+	end
+	eq(starred, #Items.data.KIT.slots, "버닝 장비: 60제 · 7성 · 교환 불가(경매장에 올리지 못한다)")
+	eq(h2.dust, dust0 + 500, "달가루 500")
+	expect(Bag.count(h2, "bm_exp") == 3 and Bag.count(h2, "bm_drop") == 2, "경험치 쿠폰 3 · 드롭률 쿠폰 2")
+	expect(t2.burnGot[60] == true and not t2.burnGot[30] and not t2.burnGot[10], "그 칸만 받았다(앞의 칸은 그대로 남는다)")
+	eq(Winter.burnReady(t2, c2, 60, now), 5, "남은 것 다섯")
+	eq(select(1, Winter.burnClaim(t2, a2, h2, c2, now, 60, 60)), 0, "두 번 받지 못한다")
+	eq(select(2, Winter.burnClaim(t2, a2, h2, c2, now, 60, 70)), "low", "아직 닿지 않은 칸은 받지 못한다")
+	eq(select(2, Winter.burnClaim(t2, a2, h2, c2, now, 60, 65)), "low", "없는 칸")
+	n = Winter.burnClaim(t2, a2, h2, c2, now, 60, 30)
+	expect(n == 1 and t2.burnGot[30] == true and Bag.count(h2, Items.potionFor(60).id) == 100, "Lv.30의 칸: 물약 100병")
+	expect(Winter.partText({ k = "gear", stage = 60, star = 7 }) ~= Winter.partText({ k = "gear", stage = 60 }) and string.find(Winter.partText({ k = "gear", stage = 60, star = 7 }), "7", 1, true) ~= nil, "장비의 글에 별이 든다")
+	-- 가방이 차면 주지 않는다(장비 칸)
+	Hero.setLevel(h2, 100)
+	while Bag.free(h2, "gear") >= #Items.data.KIT.slots do
+		Bag.add(h2, Items.make("hat", 1, Items.data.NORMAL))
+	end
+	local d1 = h2.dust
+	n, why = Winter.burnClaim(t2, a2, h2, c2, now, 100, 100)
+	expect(n == 0 and why ~= nil, "장비 칸이 모자라면 받지 못한다")
+	eq(h2.dust, d1, "하나도 주지 않았다")
+	expect(not t2.burnGot[100], "받은 것으로 적지 않는다")
+	-- Lv.150: 탈것 · 칭호
+	local a3, h3, c3 = account("reaper")
+	Winter.burnPick(a3.wn, c3, 1, now)
+	Hero.setLevel(h3, 150)
+	-- (장비 다섯 벌 = 스물다섯 칸: 가방이 차면 거기서 멈추고 남은 것은 다시 받는다 — 받을 때마다 장비 칸을 비운다)
+	n, titles = 0, {}
+	for _ = 1, #D.burn.rewards do
+		local k, _, got = Winter.burnClaim(a3.wn, a3, h3, c3, now, 150)
+		n += k
+		for _, id in got do
+			table.insert(titles, id)
+		end
+		table.clear(h3.gear)
+	end
+	why = select(2, Winter.burnClaim(a3.wn, a3, h3, c3, now, 150))
+	expect(n == #D.burn.rewards and why == "low", ("모두 받는다(%s %s)"):format(tostring(n), tostring(why)))
+	expect(a3.bm.mounts.mount_deer_ice == true, "얼음 사슴이 계정에")
+	expect(h3.titles.burnmoon and h3.titles.burnfull and #titles == 2, "칭호 둘")
+	eq(select(2, Winter.burnClaim(a3.wn, a3, h3, c3, END + 1, 150)), "off", "이벤트가 끝나면 받지 못한다")
+end
+
+-- ---- ④ 눈꽃 모으기 ---- (2026-11-30에 뺐다 — 사용자 "눈꽃 모으기는 삭제해  눈치우기랑 그 기반으로 사냥버프 충전하는것만 살려". 그 눈꽃 · 경험치 쿠폰은 눈 치우기로: 아래 ⑤)
+do
+end
+
+-- ---- ⑤ 눈 치우기 · 사냥 버프 ----
+do
+	local acct, h, cid = account("riven")
+	local t = acct.wn
+	local now = FROM + 3600
+	Winter.killed(t, 50, FROM - 100)
+	eq(t.hunt.kills, 0, "이벤트 전에는 세지 않는다")
+	Winter.killed(t, 199, now)
+	eq(Winter.huntReady(t, now), 0, "199마리: 아직")
+	eq(select(2, Winter.huntClaim(t, acct, h, now, 1)), "none", "받을 것이 없다")
+	Winter.killed(t, 1, now)
+	eq(Winter.huntReady(t, now), 1, "200마리: 한 번")
+	Winter.killed(t, 5000, now)
+	eq(t.hunt.kills, D.hunt.steps * D.hunt.perStep, "한 주의 상한 1,000마리")
+	eq(Winter.huntReady(t, now), 5, "다섯 번")
+	local coin, why, opened = Winter.huntClaim(t, acct, h, now, 1)
+	expect(coin == 5 * D.hunt.coin and coin == 750 and why == nil, "눈꽃 750(한 번 150 — 2026-11-30 눈꽃 모으기의 몫을 옮겼다)")
+	eq(Bag.count(h, COIN), 750, "가방에")
+	eq(Bag.count(h, "bm_exp"), 5, "한 번마다 경험치 쿠폰 하나")
+	expect(#opened == 1 and opened[1].xp == 5, "누적 5번: 사냥 경험치 +5%가 열렸다")
+	eq(select(2, Winter.huntClaim(t, acct, h, now, 1)), "week", "이번 주는 다 치웠다")
+	-- 다음 주
+	Winter.killed(t, 1000, now + 7 * DAY)
+	eq(t.hunt.kills, 1000, "주가 바뀌면 새로 센다")
+	coin, why, opened = Winter.huntClaim(t, acct, h, now + 7 * DAY, 1)
+	expect(coin == 750 and #opened == 1 and opened[1].dust == 10, "누적 10번: 달가루 +10%")
+	eq(t.hunt.all, 10, "누적")
+	-- 버프의 값
+	local b = Winter.buffAt(0)
+	expect(b.xp == 0 and b.dust == 0 and b.boss == 0, "처음에는 버프가 없다")
+	b = Winter.buffAt(30)
+	expect(b.xp == 10 and b.dust == 10 and b.boss == 5, "누적 30번: 경험치 +10% · 달가루 +10% · 보스 +5%")
+	-- 영웅에게: 경험치의 배율 · 달가루 · 보스
+	Winter.apply(t, h, cid, now)
+	expect(math.abs(Cash.expMul(h) - 1.05) < 1e-9, ("사냥 경험치 1.05배(%s)"):format(tostring(Cash.expMul(h))))
+	expect(math.abs((h.wnDust or 0) - 1.1) < 1e-9 and h.wnBoss == nil, "달가루 1.1배 · 보스는 아직")
+	t.hunt.all = 30
+	t.pass.prem = true
+	Winter.apply(t, h, cid, now)
+	expect(math.abs(Cash.expMul(h) - 1.2) < 1e-9, "버프 +10% + 프리미엄 +10% = 1.2배")
+	expect(math.abs((h.wnBoss or 0) - 1.05) < 1e-9, "보스 피해 1.05배")
+	Winter.apply(t, h, cid, END + 1)
+	expect(Cash.expMul(h) == 1 and h.wnDust == nil and h.wnBoss == nil, "이벤트가 끝나면 버프가 없다")
+	-- 보스의 눈꽃
+	local g = Winter.bossGoods("hard", now)
+	expect(#g == 1 and g[1].id == COIN and g[1].n == D.boss.hard, "하드 보스: 눈꽃 200")
+	eq(Winter.bossGoods("normal", now)[1].n, D.boss.normal, "노말 보스: 눈꽃 100")
+	eq(#Winter.bossGoods("hard", FROM - 1), 0, "이벤트 전에는 없다")
+	eq(#Winter.bossGoods("hard", END), 0, "이벤트 뒤에는 없다")
+end
+
+-- ---- ⑥ 눈꽃 상점 ----
+do
+	local acct, h = account("riven")
+	local t = acct.wn
+	local now = FROM + 3600
+	local W = D.words
+	local ok, msg = Winter.buy(t, acct, h, "mount", now, 1, 0)
+	expect(ok == nil and string.find(msg, "0/1500", 1, true) ~= nil, "눈꽃이 모자란다")
+	Bag.give(h, COIN, 9999)
+	eq(select(2, Winter.buy(t, acct, h, "mount", FROM - 1, 1, 0)), W.off, "이벤트 전에는 사지 못한다")
+	eq(select(2, Winter.buy(t, acct, h, "nothing", now, 1, 0)), W.off, "없는 물건")
+	ok = Winter.buy(t, acct, h, "mount", now, 1, 0)
+	expect(ok == true and acct.bm.mounts.mount_boar_frost == true, "서리 멧돼지")
+	eq(Bag.count(h, COIN), 9999 - 1500, "눈꽃을 냈다")
+	eq(select(2, Winter.buy(t, acct, h, "mount", now, 1, 0)), W.once, "이미 가진 것이다")
+	ok = Winter.buy(t, acct, h, "pet", now, 1, 0)
+	expect(ok == true and acct.bm.pets.pet_puff_snow == true, "아기 눈뭉치")
+	ok = Winter.buy(t, acct, h, "dskin", now, 1, 0)
+	expect(ok == true and acct.bm.dskins.dskin_snow == true and acct.bm.dskin == "dskin_snow", "눈꽃 데미지 스킨(낀 것이 없으면 바로 낀다)")
+	local _, _, _, title = Winter.buy(t, acct, h, "title", now, 1, 0)
+	expect(title == "snowpicker" and h.titles.snowpicker, "칭호")
+	eq(select(2, Winter.buy(t, acct, h, "title", now, 1, 0)), W.once, "칭호는 캐릭터에 하나")
+	-- 저장 뒤에도 남는다(이름표가 표에 있다)
+	local back = Cash.unpack(Cash.pack(acct.bm), Account.MAX)
+	expect(back.mounts.mount_boar_frost and back.pets.pet_puff_snow and back.dskins.dskin_snow and back.dskin == "dskin_snow", "산 것이 저장에 남는다")
+	-- 하루 한도(달가루 랜덤 상자 3)
+	local dust0 = h.dust
+	for i = 1, 3 do
+		local done, text, big = Winter.buy(t, acct, h, "dust", now, 150, 0.9999)
+		expect(done == true and big == true and text ~= "", "랜덤 상자 " .. i)
+	end
+	expect(h.dust > dust0, "달가루가 늘었다")
+	eq(select(2, Winter.buy(t, acct, h, "dust", now, 150, 0)), W.dayFull, "오늘은 다 샀다")
+	eq(Winter.buy(t, acct, h, "dust", now + DAY, 150, 0), true, "다음 날 다시")
+	-- 한 주의 한도(윤슬 조각 3)
+	for _ = 1, 3 do
+		eq(Winter.buy(t, acct, h, "yunseul", now, 1, 0), true, "윤슬 조각")
+	end
+	eq(select(2, Winter.buy(t, acct, h, "yunseul", now + DAY, 1, 0)), W.weekFull, "이번 주는 다 샀다")
+	eq(Winter.buy(t, acct, h, "yunseul", now + 7 * DAY, 1, 0), true, "목요일에 다시")
+	eq(Bag.count(h, "yunseul"), 4, "윤슬 조각 넷")
+	-- 한도가 없는 것
+	local c0, p0 = Bag.count(h, COIN), Bag.count(h, Items.potionFor(h.level).id)
+	eq(Winter.buy(t, acct, h, "potion", now, 1, 0), true, "물약")
+	eq(Bag.count(h, Items.potionFor(h.level).id), p0 + 20, "물약 20병")
+	eq(Bag.count(h, COIN), c0 - 10, "눈꽃 10")
+	eq(Winter.buy(t, acct, h, "scroll", now, 1, 0), true, "귀환 주문서")
+	eq(Bag.count(h, "scroll_return"), 5, "다섯 장")
+	-- 화면의 셈(가진 것 · 산 수)
+	local own, n, lim = Winter.owned(t, Winter.item("yunseul"), h, acct.bm, now + 7 * DAY)
+	expect(own == false and n == 1 and lim == 3, "이번 주 1/3")
+	eq(Winter.view(t, acct, 1, now + 7 * DAY).shop.yunseul, 1, "판에 산 수")
+end
+
+-- ---- ⑥-2 관리자의 「이벤트 물품 모두 받기」(2026-11-28 사용자: "이벤트로 얻어지는 모든건 내가 어드민기능으로 그냥 획득해볼수 있어야해 그래야 테스트를하니까") ----
+do
+	local all = Winter.allGoods()
+	local has = {}
+	for _, r in all.rides do
+		has[r.k .. ":" .. r.id] = true
+	end
+	for _, r in all.looks do
+		has[r.k .. ":" .. r.id] = true
+	end
+	for _, id in all.titles do
+		has["title:" .. id] = true
+	end
+	-- 상점 · 패스 · 여정 · 버닝에 나오는 것이 모두 들어 있다
+	for _, item in D.shop do
+		local id = item.ride or item.dskin or item.bubble or item.ntag or item.title
+		if id then
+			expect(has[item.kind .. ":" .. id], "모두 받기에 상점의 것 " .. id)
+		end
+	end
+	for _, key in { "pet:pet_fox_snow", "mount:mount_wolf_snow", "mount:mount_deer_ice", "pet:pet_snowman", "bubble:bub_aurora", "ntag:ntag_aurora", "dskin:dsk_blizzard", "title:snowlord", "title:snowfight", "title:burnfull" } do
+		expect(has[key], "모두 받기에 " .. key)
+	end
+	local acct = Account.new()
+	local h = Hero.new(9, "riven")
+	local rides, looks, titles = Winter.grantAll(acct, h)
+	eq(rides, #all.rides, "탈것 · 펫을 모두 계정에")
+	eq(looks, #all.looks, "꾸밈을 모두 계정에")
+	eq(titles, #all.titles, "칭호를 모두 이 캐릭터에")
+	expect(acct.bm.mounts.mount_deer_ice and acct.bm.pets.pet_snowman and acct.bm.bubbles.bub_snow and acct.bm.ntags.ntag_snow and acct.bm.dskins.dsk_snowman and h.titles.snowlord, "받은 것이 계정 · 캐릭터에 있다")
+	local r2, l2, t2 = Winter.grantAll(acct, h)
+	expect(r2 == 0 and l2 == 0 and t2 == 0, "다시 눌러도 겹쳐 받지 않는다")
+	-- 크리스마스 선물처럼 밖에서 주는 것(extra)도 함께
+	local _, l3 = Winter.grantAll(acct, h, { { k = "bubble", id = "bub_xmas" } })
+	expect(l3 == 1 and acct.bm.bubbles.bub_xmas, "extra의 꾸밈도 받는다")
+end
+
+-- ---- ⑦ 겨울 패스 ----
+do
+	local acct, h = account("riven")
+	local t = acct.wn
+	local now = FROM + 3600
+	local P = D.pass
+	eq(Winter.count(t, "daily", 1, FROM - 5), 0, "이벤트 전에는 세지 않는다")
+	eq(Winter.count(t, "daily", 6, now), 0, "일일 의뢰 6개: 아직")
+	eq(Winter.count(t, "daily", 1, now), 150, "7개: +150점")
+	eq(Winter.count(t, "daily", 5, now), 0, "더 해도 그 미션의 점수는 한 번")
+	eq(Winter.count(t, "rift", 5, now), 100, "토벌 5번")
+	eq(Winter.count(t, "dungeon", 5, now), 100, "던전 5번")
+	eq(Winter.count(t, "boss", 1, now), 100, "주간 보스")
+	eq(Winter.count(t, "kill", 500, now), 100, "몬스터 500(2026-11-30 50 → 100점 — 눈꽃 모으기 미션의 50점을 옮겼다)")
+	eq(Winter.count(t, "kill", 500, now), 50, "몬스터 1,000")
+	eq(t.pass.pts, 600, "600점")
+	eq(t.pass.wp, P.weekCap, "이번 주 600점(상한)")
+	eq(Winter.count(t, "kill", 1000, now), 0, "몬스터 2,000: 상한 뒤에는 오르지 않는다")
+	eq(Winter.count(t, "collect", 5, now), 0, "없는 미션(눈꽃 모으기)은 점수가 없다")
+	eq(Winter.passStep(t), 10, "10단계(한 단계 60점 — 2026-12-01 밤: 한 장 20단계 x 60점)")
+	-- 받기: 무료 줄만
+	local free, paid = Winter.passReady(t, now)
+	expect(free == 10 and paid == 0, "무료 10칸 · 프리미엄은 사야 한다")
+	-- 골라 받기(2026-11-30): 5단계의 무료 칸 하나만 → 앞의 칸은 남는다
+	local n, why = Winter.passClaim(t, acct, h, now, 1, { line = "free", step = 5 })
+	expect(n == 1 and why == nil and Winter.passGot(t, "free", 5) and not Winter.passGot(t, "free", 1) and t.pass.free == 0, "5단계의 무료 칸 하나만 받았다")
+	eq(Bag.count(h, COIN), 200, "5단계 눈꽃 200")
+	free, paid = Winter.passReady(t, now)
+	expect(free == 9 and paid == 0, "무료 아홉 칸이 남았다")
+	eq(select(2, Winter.passClaim(t, acct, h, now, 1, { line = "free", step = 5 })), "none", "받은 칸은 다시 받지 못한다")
+	eq(select(2, Winter.passClaim(t, acct, h, now, 1, { line = "free", step = 11 })), "none", "닿지 않은 단계")
+	eq(select(2, Winter.passClaim(t, acct, h, now, 1, { line = "paid", step = 1 })), "lock", "프리미엄 줄은 사야 받는다")
+	eq(select(2, Winter.passClaim(t, acct, h, now, 1, { line = "gold", step = 1 })), "bad", "없는 줄")
+	eq(select(2, Winter.passClaim(t, acct, h, now, 1, "free:1")), "bad", "꼴이 다른 것")
+	eq(select(2, Winter.passClaim(t, acct, h, now, 1, { line = "free", step = 1, pass = 2 })), "bad", "아직 오지 않은 장(2차)의 칸은 받지 못한다")
+	n = Winter.passClaim(t, acct, h, now, 1, { line = "free", step = 1 })
+	expect(n == 1 and t.pass.free == 1 and Winter.passGot(t, "free", 5), "1단계를 받으면 앞에서부터 이어 받은 수가 1")
+	-- 남은 것 모두(번호 없이 — 시험의 길)
+	n, why = Winter.passClaim(t, acct, h, now, 1)
+	expect(n == 8 and why == nil and t.pass.free == 10 and next(t.pass.fx) == nil, ("남은 여덟 칸(%s %s)"):format(tostring(n), tostring(why)))
+	eq(Bag.count(h, COIN), 50 + 50 + 200, "3 · 8단계 눈꽃 50씩 + 5단계 눈꽃 200")
+	eq(Bag.count(h, "bm_exp"), 2, "4 · 9단계 경험치 쿠폰")
+	eq(select(2, Winter.passClaim(t, acct, h, now, 1)), "none", "받을 것이 없다")
+	-- 프리미엄: 지나온 단계의 것도
+	eq(select(2, Winter.canPremium(t, FROM - 1)), "off", "이벤트 전에는 사지 못한다")
+	eq(Winter.canPremium(t, now), true, "살 수 있다")
+	t.pass.prem = true
+	eq(select(2, Winter.canPremium(t, now)), "have", "두 번 사지 못한다")
+	free, paid = Winter.passReady(t, now)
+	expect(free == 0 and paid == 10, "프리미엄 10칸")
+	n = Winter.passClaim(t, acct, h, now, 1)
+	eq(n, 10, "프리미엄 열 칸")
+	eq(Bag.count(h, "bm_exp"), 2 + 2 + 5 + 2, "프리미엄 4 · 9단계 2씩 + 5단계 5")
+	expect(acct.bm.pets.pet_fox_snow ~= true, "첫눈 패스의 펫은 18단계 — 10단계까지는 아직(2026-12-01 밤 2)")
+	-- 다음 주: 미션이 새로 · 점수는 쌓인다
+	eq(Winter.count(t, "daily", 7, now + 7 * DAY), 150, "다음 주의 일일 의뢰")
+	eq(t.pass.pts, 750, "쌓인다")
+	eq(t.pass.c.rift or 0, 0, "지난 주의 미션 수는 지워졌다")
+	-- 1차의 끝까지: 스무 단계 · 탈것
+	t.pass.pts = P.steps * P.per
+	eq(Winter.count(t, "rift", 5, now + 7 * DAY), 0, "스무 단계 뒤에는 오르지 않는다")
+	eq(t.pass.pts, P.steps * P.per, "점수의 상한")
+	local titles
+	n, why, titles = Winter.passClaim(t, acct, h, now + 7 * DAY, 150)
+	expect(n == (P.steps - 10) * 2 and why == nil, ("남은 칸을 모두(%s %s)"):format(tostring(n), tostring(why)))
+	expect(#titles == 1 and titles[1] == "firstfest" and acct.bm.pets.pet_fox_snow == true and acct.bm.mounts.mount_wolf_snow == true, "첫눈 패스의 끝: 펫(18) · 탈것(20) · 칭호 「첫눈 축제의 주인공」(무료 20)")
+	-- ---- 2차(2026-12-01 밤): 다섯째 주부터 새 장 — 점수 · 프리미엄이 따로 · 1차에서 닿고 안 받은 칸은 이벤트 끝까지 받는다 ----
+	local a3, h3 = account("axion")
+	local t3 = a3.wn
+	Winter.count(t3, "daily", 7, now) -- 1차: 150점 = 2단계
+	eq(Winter.passStep(t3), 2, "1차 2단계")
+	local now2 = FROM + 28 * DAY + 3600
+	eq(Winter.phaseOf(now), 1, "넷째 주까지 = 1차")
+	eq(Winter.phaseOf(now2), 2, "다섯째 주부터 = 2차")
+	eq(Winter.count(t3, "daily", 7, now2), 150, "2차의 첫 주: 미션이 새로")
+	expect(t3.passN == 2 and t3.pass == t3.p[2] and t3.pass.pts == 150 and t3.p[1].pts == 150, "2차의 점수는 따로 쌓인다(1차의 것은 그대로)")
+	free, paid = Winter.passReady(t3, now2)
+	eq(free, 2 + 2, "받을 수 있는 칸 = 2차의 2칸 + 1차에서 닿고 안 받은 2칸")
+	n = Winter.passClaim(t3, a3, h3, now2, 1, { line = "free", step = 1, pass = 1 })
+	expect(n == 1 and Winter.passGot(t3, "free", 1) == false and t3.p[1].free == 1, "지난 장(1차)의 닿은 칸을 2차에서 받는다 · 지금 장의 기록은 그대로")
+	eq(select(2, Winter.passClaim(t3, a3, h3, now2, 1, { line = "free", step = 3, pass = 1 })), "none", "지난 장에서 닿지 않은 칸은 받지 못한다")
+	t3.p[1].prem = true
+	eq(Winter.canPremium(t3, now2), true, "1차 프리미엄을 샀어도 2차 프리미엄은 따로 산다")
+	eq(Winter.premiumOf(t3, now2).id, D.pass.phases[2].premium.id, "지금 파는 것 = 2차의 프리미엄")
+	eq(select(2, Winter.passClaim(t3, a3, h3, now2, 1, { line = "paid", step = 1 })), "lock", "2차의 프리미엄 줄은 2차 프리미엄을 사야 받는다")
+	t3.pass.prem = true
+	t3.pass.pts = P.steps * P.per
+	n, why, titles = Winter.passClaim(t3, a3, h3, now2, 150)
+	expect(n == P.steps * 2 and why == nil, ("2차의 마흔 칸(%s %s)"):format(tostring(n), tostring(why)))
+	expect(#titles == 2 and table.find(titles, "wintercross") and table.find(titles, "snowlord") and h3.titles.wintercross and h3.titles.snowlord, "오로라 패스 무료 15 · 20단계 = 칭호 「겨울을 건넌 자」 · 「오로라 새해의 주인」")
+	expect(a3.bm.bubbles.bub_aurora == true and a3.bm.ntags.ntag_aurora == true and a3.bm.dskins.dsk_blizzard == true, "오로라 패스: 오로라 말풍선(무료 18) · 오로라 이름표(프리미엄 18) · 눈보라 데미지 스킨(프리미엄 20)")
+	expect(a3.bm.bubble == "bub_aurora" and a3.bm.ntag == "ntag_aurora", "낀 것이 없었으면 바로 낀다")
+	eq(Bag.count(h3, "ticket_star17"), 1, "오로라 패스 프리미엄 17단계 = 140제 17성 확정 강화권")
+	expect(Bag.count(h3, "bm_dust_150") >= 2 + 5, "2차의 달가루 상자(무료 5단계 2 · 프리미엄 5단계 5 + 차례 칸)")
+	-- 저장했다 읽어도 두 장이 그대로
+	do
+		local u = Winter.unpack(Winter.pack(t3))
+		expect(u.p[1].pts == 150 and u.p[1].free == 1 and u.p[1].prem == true and u.p[2].pts == P.steps * P.per and u.p[2].prem == true and u.p[2].free == P.steps, "두 장의 기록이 저장되고 읽힌다")
+	end
+	-- 화면에 보내는 판: 장마다
+	do
+		local v3 = Winter.view(t3, a3, 0, now2)
+		expect(v3.passNow == 2 and #v3.passes == 2 and v3.pass == v3.passes[2] and v3.passes[1].over == true and v3.passes[2].live == true, "보기: 지금의 장 = 2차 · 1차는 끝난 장")
+		eq(v3.passes[1].step, 2, "보기: 1차에서 닿은 단계")
+	end
+	eq(select(2, Winter.passClaim(t, acct, h, END + 1, 150)), "off", "이벤트가 끝나면 받지 못한다")
+	-- 받을 것의 수(노란 점)
+	local a2, _, c2 = account("mooni")
+	eq(Winter.ready(a2.wn, c2, 1, FROM - 1), 0, "이벤트 전: 0")
+	eq(Winter.ready(a2.wn, c2, 1, now), 0, "처음: 받을 것이 없다(눈꽃 모으기는 뺐다)")
+	Winter.killed(a2.wn, 400, now)
+	eq(Winter.ready(a2.wn, c2, 1, now), 2, "치우기 2")
+end
+
+-- ---- ⑧ 저장 ----
+do
+	local acct, h, cid = account("riven")
+	local t = acct.wn
+	local now = FROM + 3600
+	Winter.burnPick(t, cid, 1, now)
+	t.burnGot[30] = true
+	Winter.killed(t, 450, now)
+	Winter.huntClaim(t, acct, h, now, 1)
+	Bag.give(h, COIN, 500)
+	Winter.buy(t, acct, h, "yunseul", now, 1, 0)
+	Winter.count(t, "daily", 7, now)
+	t.pass.prem = true
+	local saved = Account.pack(acct)
+	expect(saved.wn ~= nil and saved.wn.id == D.id, "계정의 저장에 겨울 기록이 든다")
+	local b = Account.unpack(saved)
+	local u = b.wn
+	expect(u.burn == cid and u.burnGot[30] == true and u.burnGot[60] == nil, "버닝")
+	expect(u.col == nil, "눈꽃 모으기의 칸은 없다")
+	expect(u.hunt.kills == 450 and u.hunt.got == 2 and u.hunt.all == 2, "치우기")
+	expect(u.shop.yunseul ~= nil and u.shop.yunseul.n == 1, "상점의 산 수")
+	expect(u.pass.pts == 150 and u.pass.wp == 150 and u.pass.c.daily == 7 and u.pass.c.collect == nil and u.pass.prem == true, "패스")
+	-- 이상한 저장
+	saved.wn.pass.pts = 99999
+	saved.wn.pass.free = 30
+	saved.wn.col = { n = 3, wk = 1, w = 1, last = 5 } -- (옛 저장에 남은 눈꽃 모으기의 칸 — 읽지 않고 버린다)
+	saved.wn.jr = { done = { "friend", "lv10" }, got = { "friend" }, gift = {}, seen = {} } -- (옛 저장에 남은 「친구 사귀기」 — 버린다)
+	saved.wn.burn = "x"
+	u = Account.unpack(saved).wn
+	expect(u.pass.pts == 0 and u.pass.free == 0 and u.col == nil and u.burn == false, "꼴이 이상한 칸은 새 판의 값 · 옛 눈꽃 모으기의 칸은 버린다")
+	expect(u.jr.done.friend == nil and u.jr.got.friend == nil and u.jr.done.lv10 == true, "옛 저장의 「친구 사귀기」는 버리고 남은 미션은 그대로")
+	-- 띄엄띄엄 받은 단계(골라 받기)가 저장된다
+	do
+		local a9, h9 = account("axion")
+		a9.wn.pass.pts = 500
+		Winter.passClaim(a9.wn, a9, h9, now, 1, { line = "free", step = 4 })
+		local u9 = Account.unpack(Account.pack(a9)).wn
+		expect(Winter.passGot(u9, "free", 4) and not Winter.passGot(u9, "free", 3) and u9.pass.free == 0, "패스: 띄엄띄엄 받은 단계가 저장된다")
+		local bad = Account.pack(a9)
+		bad.wn.pass.fx = { 4, 99, "x", -1 }
+		u9 = Account.unpack(bad).wn
+		expect(Winter.passGot(u9, "free", 4) and not Winter.passGot(u9, "free", 99), "패스: 닿지 않은 단계 · 이상한 값은 버린다")
+	end
+	saved.wn = { id = "winter25", pass = { pts = 300 } }
+	eq(Account.unpack(saved).wn.pass.pts, 0, "다른 겨울의 기록 = 새 판")
+	saved.wn = nil
+	eq(Account.unpack(saved).wn.pass.pts, 0, "옛 저장 = 새 판")
+end
+
+-- ---- ⑨ 서버의 흐름 ----
+do
+	local now = FROM - 3600
+	Winter.clock = function()
+		return now
+	end
+	local handlers, sent = {}, {}
+	MOCK("ReplicatedStorage/shared/lune/net/net", {
+		FireClient = function(name, player, ...)
+			table.insert(sent, { name = name, player = player, args = { ... } })
 		end,
-		__newindex = function(_, k, v)
-			if not FRAME_PROPS[k] then
-				error(("Frame에 없는 칸 「%s」에 썼다"):format(tostring(k)), 2)
-			end
-			props[k] = v
+		OnServer = function(name, fn)
+			handlers[name] = fn
 		end,
 	})
-	INFO[f] = { parent = parent, kind = kind or "frame", w = w or 0, h = h or 0 }
-	table.insert(frames, f)
+	local function signal()
+		return { Connect = function() end }
+	end
+	SERVICE("Players", { PlayerAdded = signal(), PlayerRemoving = signal(), GetPlayers = function() return {} end })
+	SERVICE("RunService", { Heartbeat = signal() })
+	SERVICE("TextService", { FilterStringAsync = function(_, text) return { GetNonChatStringForBroadcastAsync = function() return text end } end })
+	local disk, names = {}, {}
+	MOCK("ServerScriptService/server/lune/modules/store", {
+		loadAccount = function(id) return disk[id] end,
+		saveAccount = function(id, data) disk[id] = data; return true end,
+		loadOld = function() return nil end,
+		nameOwner = function(key) return names[key] end,
+		claimName = function(key, id) names[key] = id; return true end,
+		freeName = function(key) names[key] = nil end,
+		rankSet = function() end,
+		rankRaise = function() end, rankRemove = function() end, rankTop = function() return {} end,
+		rankInfoSet = function() end, rankInfoGet = function() return nil end, rankInfoRemove = function() end,
+		isOffline = function() return false end,
+	})
+	local World = req("ServerScriptService/server/lune/modules/world")
+	local WS = req("ReplicatedStorage/shared/lune/sim/winter") -- (the server's copy of the module)
+	WS.clock = function()
+		return now
+	end
+	World.start()
+	expect(handlers.Winter ~= nil, "서버가 겨울 이벤트를 듣는다")
+	local player = { UserId = 20201, Name = "길손20201", attrs = {}, SetAttribute = function(self, k, v) self.attrs[k] = v end }
+	handlers.Ready(player)
+	local made = handlers.Chars(player, "create", "눈꽃시험", "riven")
+	handlers.Chars(player, "enter", made.id)
+	local s = World.session(player)
+	local function lastSelf()
+		local out = nil
+		for _, m in sent do
+			if m.name == "Self" then
+				out = m.args[1]
+			end
+		end
+		return out
+	end
+	-- 이벤트 전: 판만(on = false) · 아무것도 되지 않는다
+	local r = handlers.Winter(player, "view", false)
+	expect(r and r.view.on == false, "이벤트 전: 꺼져 있다")
+	r = handlers.Winter(player, "hunt", false)
+	expect(r.ok == false and r.msg == D.words.off, "이벤트 전에는 치우지 못한다")
+	r = handlers.Winter(player, "collect")
+	expect(r.ok == false, "눈꽃 모으기는 없다(2026-11-30)")
+	r = handlers.Winter(player, "burn", false)
+	expect(r.ok == false and s.acct.wn.burn == false, "이벤트 전에는 버닝 캐릭터를 정하지 못한다")
+	expect(s.hero.burn == nil and s.hero.wnXp == nil, "이벤트 전: 덤이 없다")
+	expect(lastSelf() == nil or (lastSelf().wnReady or 0) == 0, "이벤트 전: 받을 것 0")
+	-- 이벤트가 시작했다
+	now = FROM + 600
+	table.clear(sent)
+	r = handlers.Winter(player, "view", false)
+	expect(r.view.on == true and r.view.col == nil and r.view.burn == false and r.view.name == "눈꽃시험", "이벤트 동안: 켜졌다 · 모을 수 있다")
+	-- 버닝 캐릭터는 새 캐릭터를 만들 때만(2026-11-27 사용자 "버닝캐릭터는 신규캐릭터만가능하고, 캐릭터 생성할때 버닝지정하겠냐고 물어보는방식"):
+	--  창의 "burn"은 거절 · 고르는 판에 burnAsk(이벤트 동안 · 아직 없을 때) · 만들 때 넷째 값 true → 그 새 캐릭터가 버닝(계정에 하나)
+	r = handlers.Winter(player, "burn", false)
+	expect(r.ok == false and r.msg == D.words.burnNewOnly and s.acct.wn.burn == false, "있는 캐릭터는 창에서 버닝으로 정하지 못한다")
+	local left = handlers.Chars(player, "leave")
+	expect(left and left.select and left.select.burnAsk == true, "고르는 판: 아직 버닝 캐릭터가 없다 → 만들 때 묻는다")
+	local made2 = handlers.Chars(player, "create", "눈꽃버닝", "riven", true)
+	expect(made2 and made2.ok == true and made2.burn == true and s.acct.wn.burn == made2.id, "만들 때 「버닝으로」 → 그 새 캐릭터가 버닝 캐릭터")
+	expect(made2.select.burnAsk == false, "정한 뒤에는 묻지 않는다")
+	local row = nil
+	for _, c in made2.select.chars do
+		if c.id == made2.id then
+			row = c
+		end
+	end
+	expect(row ~= nil and row.burn == true, "고르는 판의 그 칸에 버닝 표")
+	local made3 = handlers.Chars(player, "create", "눈꽃셋째", "riven", true)
+	expect(made3 and made3.ok == true and made3.burn == false and s.acct.wn.burn == made2.id, "둘째는 버닝이 되지 않는다(계정에 하나)")
+	handlers.Chars(player, "enter", made2.id)
+	s = World.session(player)
+	-- 버닝 캐릭터로 들어왔다 → 영웅에 표가 붙는다 · 내 상태에 burnOn
+	r = handlers.Winter(player, "view", false)
+	expect(r.view.burnMine == true and r.view.burnName == "눈꽃버닝", "버닝 캐릭터로 들어왔다")
+	expect(s.hero.burn ~= nil and s.hero.burn.to == 150, "영웅에 버닝의 표")
+	World.tick(11)
+	r = handlers.Winter(player, "burn", false)
+	expect(r.ok == false and r.msg == D.words.burnNewOnly and s.acct.wn.burn == made2.id, "창에서는 바꾸지 못한다")
+	r = handlers.Winter(player, "burnTake", false)
+	expect(r.ok == false and r.msg == D.words.pickBad, "받을 칸을 주지 않으면 받지 않는다(모두 받는 길은 없다 — 2026-11-30)")
+	r = handlers.Winter(player, "burnTake", 10)
+	expect(r.ok == false and r.msg == D.words.burnLow, "아직 그 레벨이 아니다")
+	-- 치우기: 아직
+	r = handlers.Winter(player, "hunt", false)
+	expect(r.ok == false and string.find(r.msg, "200", 1, true) ~= nil, "아직 200마리가 모자란다")
+	s.acct.wn.hunt.kills, s.acct.wn.hunt.wk = 400, WS.weekOf(now)
+	r = handlers.Winter(player, "hunt", false)
+	expect(r.ok == true and r.view.hunt.got == 2, "두 번 치웠다")
+	expect(lastSelf() ~= nil and lastSelf().burnOn == true, "내 상태에 버닝 중(받은 뒤에 온 내 상태 — 2026-11-30: 그 전에는 눈꽃 모으기의 답 뒤에 봤다)")
+	eq(Bag.count(s.hero, COIN), 2 * D.hunt.coin, "눈꽃 +300")
+	-- 상점
+	r = handlers.Winter(player, "buy", "potion")
+	expect(r.ok == true, "물약을 샀다")
+	r = handlers.Winter(player, "buy", "mount")
+	expect(r.ok == false and r.cash == nil, "눈꽃이 모자라 탈것은 못 산다")
+	Bag.give(s.hero, COIN, 2000)
+	r = handlers.Winter(player, "buy", "mount")
+	expect(r.ok == true and r.cash ~= nil and table.find(r.cash.mounts, "mount_boar_frost") ~= nil, "탈것을 샀다 — 계정의 판이 같이 온다")
+	-- 패스: 미션 → 받기
+	WS.count(s.acct.wn, "daily", 7)
+	r = handlers.Winter(player, "pass")
+	expect(r.ok == false and r.msg == D.words.pickBad, "패스: 받을 칸을 주지 않으면 받지 않는다")
+	r = handlers.Winter(player, "pass", "paid:1")
+	expect(r.ok == false and r.msg == D.words.passLock, "패스: 프리미엄 줄은 사야 받는다")
+	r = handlers.Winter(player, "pass", "free:1")
+	expect(r.ok == true and r.view.pass.free == 1 and r.view.pass.step == 2, "1단계의 무료 칸(일일 의뢰 7개 = 150점 = 2단계 — 한 단계 60점)")
+	r = handlers.Winter(player, "pass", "free:1")
+	expect(r.ok == false and r.msg == D.words.passNone, "받을 것이 없다")
+	-- 프리미엄: 루나가 모자라면 안 된다 · 사면 루나가 빠지고 기록에 남는다
+	r = handlers.Winter(player, "premium", false)
+	expect(r.ok == false and r.msg == D.words.lunaShort and s.acct.wn.pass.prem == false, "루나가 모자란다")
+	s.acct.bm.luna = 2000
+	r = handlers.Winter(player, "premium", false)
+	expect(r.ok == true and s.acct.wn.pass.prem == true, ("프리미엄(%s)"):format(tostring(r.msg)))
+	eq(s.acct.bm.luna, 2000 - D.pass.premium.luna, "루나가 빠졌다")
+	local logged = false
+	for _, e in Cash.pack(s.acct.bm).log or {} do
+		for _, v in e do
+			logged = logged or v == D.pass.premium.id
+		end
+	end
+	expect(logged, "구매 기록에 winterpass가 남는다")
+	expect(disk[player.UserId] ~= nil, "바로 저장했다")
+	expect(math.abs((s.hero.wnXp or 0) - D.pass.premium.xp / 100) < 1e-9, "프리미엄의 사냥 경험치 +10%가 붙는다")
+	r = handlers.Winter(player, "premium", false)
+	expect(r.ok == false and s.acct.bm.luna == 2000 - D.pass.premium.luna, "두 번 사지 못한다(루나 그대로)")
+	r = handlers.Winter(player, "pass", "paid:1")
+	expect(r.ok == true and r.view.pass.paid == 1, "프리미엄 줄의 1단계")
+	r = handlers.Winter(player, "pass", "1:free:2") -- (장을 적어 보내도 된다 — "<장>:free:<단계>" · 2026-12-01 밤)
+	expect(r.ok == true and r.view.pass.free == 2, "장을 적은 받기(1:free:2)")
+	r = handlers.Winter(player, "pass", "2:free:1")
+	expect(r.ok == false, "아직 오지 않은 장(2차)의 칸은 받지 못한다")
+	r = handlers.Winter(player, "pass", "paid:2")
+	expect(r.ok == true and r.view.pass.paid == 2 and r.view.passNow == 1 and #r.view.passes == 2, "프리미엄 줄의 2단계 · 보기에 장마다의 것")
+	-- 내 상태의 받을 것
+	expect(lastSelf() ~= nil and lastSelf().wnReady == 0, "다 받았다 — 받을 것 0")
+	-- 눈꽃 여정(2026-11-27): 10초마다 레벨을 본다 — 이벤트에서 처음 본 레벨(1)에서 10에 오르면 「Lv.10에 오르기」 · 알림 · 받기
+	World.tick(11)
+	local seen = s.acct.wn.jr.seen[s.cid]
+	expect(seen ~= nil and seen.l == 1 and seen.j == 1, "여정: 이벤트에서 처음 본 레벨 · 차수를 적었다")
+	table.clear(sent)
+	s.hero.level = 10
+	World.tick(11)
+	World.tick(11)
+	expect(s.acct.wn.jr.done.lv10 == true, "여정: Lv.10에 올랐다")
+	local told = 0
+	for _, m in sent do
+		if m.name == "Megaphone" and string.find(tostring(m.args[1]), "Lv.10", 1, true) then
+			told += 1
+		end
+	end
+	eq(told, 1, "여정: 다 한 미션은 한 번 알린다")
+	expect(lastSelf() ~= nil and lastSelf().wnReady == 2, "여정: 받을 것 2(여정의 미션 하나 + 버닝 Lv.10의 칸 — 2026-11-30 버닝 보상이 Lv.10부터)")
+	local coin0 = Bag.count(s.hero, COIN)
+	r = handlers.Winter(player, "journey", false)
+	expect(r.ok == false and r.msg == D.words.pickBad, "여정: 받을 미션을 주지 않으면 받지 않는다")
+	r = handlers.Winter(player, "journey", "m:lv10")
+	expect(r.ok == true and table.find(r.view.jr.got, "lv10") ~= nil, ("여정: 받았다(%s)"):format(tostring(r.msg)))
+	eq(Bag.count(s.hero, COIN) - coin0, 50, "여정: 눈꽃 50")
+	r = handlers.Winter(player, "journey", "m:lv10")
+	expect(r.ok == false and r.msg == D.words.journeyNone, "여정: 받을 것이 없다")
+	-- 친구가 생기면 10초 안에(일일 의뢰 · 던전 · 토벌 · 보스는 그 자리에서 — sim은 아래 ⑪)
+	s.hero.friends = { ["99"] = { name = "벗", class = "axion", level = 5, at = now } }
+	World.tick(11)
+	expect(s.acct.wn.jr.done.friend == nil, "여정: 「친구 사귀기」 미션은 없다(2026-11-30 사용자 \"친구 못사귈수도있잖아\")")
+	s.hero.friends = {}
+	expect(s.acct.wn.jr.done.job2 == nil, "여정: 2차 전직은 아직")
+	-- 이벤트가 끝났다: 10초마다의 손질이 덤을 지운다
+	now = END + 60
+	World.tick(11)
+	World.tick(11)
+	expect(s.hero.burn == nil and s.hero.wnXp == nil, "이벤트가 끝나면 서버가 덤을 지운다")
+	r = handlers.Winter(player, "hunt", false)
+	expect(r.ok == false and r.view.on == false, "끝난 뒤에는 치우지 못한다")
+	Winter.clock = os.time
+	WS.clock = os.time
+end
+
+-- ---- ⑩ 창 ----
+do
+	local texts, buttons, tabs, bars, scrolls, groups = {}, {}, {}, {}, {}, {}
+	local tagSamples, bubbleSamples = {}, {} -- (눈꽃 상점의 이름표 · 말풍선 칸 — 2026-11-28)
+	local hits = {} -- 누르는 칸들(Ui.hit — 부모의 이름으로 찾는다: 아래 hitOn)
+	local fields = {} -- 글 칸(Ui.field — 2026-12-04 S615 프리미엄 선물의 닉네임 칸)
+	local function frame(name)
+		local f = { Name = name, Visible = true, ZIndex = 1 }
+		function f:Destroy()
+			f.gone = true
+		end
+		return f
+	end
+	MOCK("Client/lune/chatBubbles", {
+		sample = function(parent, skin, text)
+			local b = { frame = frame("Bubble"), skin = skin, text = text, parent = parent, w = pixelText.Measure(text, "body") + 12, h = 20 }
+			table.insert(bubbleSamples, b)
+			return b
+		end,
+	})
+	local COLOR = setmetatable({}, { __index = function(_, k) return k end })
+	local function sigW() -- (장 칸 · 상점 칸을 누르는 가짜 신호 — 2026-11-28)
+		local s = { fns = {} }
+		function s:Connect(fn) table.insert(self.fns, fn) return { Disconnect = function() end } end
+		function s:Fire(...) for _, fn in self.fns do fn(...) end end
+		return s
+	end
+	MOCK("Client/lune/ui/ui", {
+		COLOR = COLOR,
+		M = { small = 10, smallLine = 14, body = 12, button = 26 },
+		measure = function(text, font) return (pixelText.Measure(text, font or "small")) end,
+		text = function(parent, value, x, y, width, opts)
+			local it = { parent = parent, value = value, x = x, y = y, width = width, opts = opts or {} }
+			function it.set(_, v) it.value = v end
+			function it.color(_, c) it.tint = c end
+			function it.size(_) return math.min(it.width, pixelText.Measure(tostring(it.value), if it.opts.font == "body" then "body" else "small")), 10 end
+			table.insert(texts, it)
+			return it
+		end,
+		tab = function(parent, text, x, y, onClick)
+			local t = { frame = frame("Tab"), text = text, x = x, width = pixelText.Measure(text, "small"), click = onClick, on = false }
+			function t.setOn(_, on) t.on = on end
+			table.insert(tabs, t)
+			return t
+		end,
+		group = function(parent, x, y, w, h, name)
+			local f = frame(name or "Group")
+			f.parent, f.x, f.y, f.w, f.h = parent, x, y, w, h
+			table.insert(groups, f)
+			return f
+		end,
+		scroll = function(parent, x, y, w, h, contentH, barW)
+			local f = frame("Scroll")
+			f.parent, f.x, f.y, f.w, f.h, f.contentH, f.CanvasPosition = parent, x, y, w, h, contentH, 0
+			table.insert(scrolls, f)
+			return f
+		end,
+		bar = function(parent, x, y, w, h)
+			local b = { parent = parent, x = x, y = y, w = w, h = h, ratio = 0 }
+			function b.set(_, r) b.ratio = r end
+			table.insert(bars, b)
+			return b
+		end,
+		box = function(parent) local f = frame("Box"); f.parent = parent; return f end, -- (부모를 안다 — 2026-11-28 카드 안의 글 · 단추가 탭을 바꾼 뒤에도 살아 있는 것으로 잡혔다)
+		line = function() return frame("Line") end,
+		smallIcon = function() return frame("Icon") end,
+		hit = function(parent) local hh = { parent = parent, Activated = sigW() }; table.insert(hits, hh); return hh end, -- (누르는 칸 — 2026-11-30 골라 받기: 미션 줄 · 버닝의 마디 · 패스의 칸)
+		hasPic = function(name) return KIT.parts.pics.icons[name] ~= nil end,
+		pic = function() return frame("Pic") end,
+		-- (2026-11-28 눈꽃 상점의 이름표 칸: 내 이름을 그 테두리로)
+		tag = function(parent, text) local l = { Frame = frame("Tag"), Width = pixelText.Measure(text, "small") + 8, value = text, parent = parent }; table.insert(tagSamples, l); return l end,
+		tagSkin = function(label, id) label.skin = id end,
+		button = function(parent, text, x, y, w, onClick, opts)
+			local b = { frame = frame("Button"), parent = parent, text = text, x = x, y = y, w = w, enabled = true, click = onClick, opts = opts or {} }
+			function b.setEnabled(_, on) b.enabled = on end
+			table.insert(buttons, b)
+			return b
+		end,
+		field = function(parent, x, y, fw, fh, ph) -- (프리미엄 선물의 닉네임 칸 — 2026-12-04 S615: type(글) = 사람이 적는다)
+			local f = frame("Field")
+			f.parent, f.x, f.y, f.w, f.h, f.Text, f.ph = parent, x, y, fw, fh, "", ph
+			local sig = sigW()
+			function f:GetPropertyChangedSignal()
+				return sig
+			end
+			function f.type(v)
+				f.Text = v
+				sig:Fire()
+			end
+			table.insert(fields, f)
+			return f
+		end,
+	})
+	-- (2026-11-28 다시 그린 창 — 사용자 "이벤트 ui 너무 구려 지금 이벤트같지가 않아": 그림 띠의 펫 · 장 보상 · 상점의 펫 · 탈것은 Sprite로 서고, 장마다 BindToRenderStep으로 장을 넘긴다 — 가짜로)
+	local bound = {}
+	SERVICE("RunService", { Heartbeat = sigW(), BindToRenderStep = function(_, name, _p, fn) bound[name] = fn end, UnbindFromRenderStep = function(_, name) bound[name] = nil end })
+	local CHARS_ALL = req("ReplicatedStorage/shared/lune/data/chars.generated")
+	local sprites = {}
+	MOCK("Client/lune/stage", { uiScale = 2, scale = 5, ratio = 2, onResize = function() end })
+	MOCK("Client/lune/sprite", {
+		has = function(id) return CHARS_ALL.chars[id] ~= nil end,
+		new = function(_, id)
+			local sp = { char = CHARS_ALL.chars[id], label = { Parent = true }, who = id }
+			function sp.set() end
+			function sp.destroy() sp.gone = true end
+			table.insert(sprites, sp)
+			return sp
+		end,
+		frameAt = function() return 1 end,
+		sizeOn = function(s) return s end,
+	})
+	local WW = req("Client/lune/ui/winterWindow")
+	local S = D.layout
+	local L = D.look
+	local w, hgt = WW.size()
+	expect(w + 36 <= 768 and hgt + 44 + 20 <= 432, ("스마트폰의 화면 틀(768x432)에 들어간다(%d x %d)"):format(w, hgt))
+	local state = { view = nil, did = nil, arg = nil, res = nil, me = { level = 30, titles = {} }, cash = { mounts = {}, pets = {}, dskins = {}, luna = 1234, list = {} }, bagView = nil }
+	local hero = Hero.new(9, "riven")
+	local ctx = {
+		winter = function() return state.view end,
+		me = function() return state.me end,
+		bag = function() return state.bagView end,
+		cash = function() return state.cash end,
+		winterDo = function(action, a)
+			state.did, state.arg = action, a
+			if state.res and state.res.view then
+				state.view = state.res.view
+			end
+			return state.res
+		end,
+	}
+	local function alive(it)
+		local p = it.parent
+		while p do
+			if p.gone then
+				return false
+			end
+			p = p.parent or p.Parent -- (Parent = 패스의 옆으로 미는 길처럼 Instance.new로 만든 것 — 2026-11-30: 그 안의 누르는 칸이 지워진 뒤에도 살아 있는 것으로 잡혔다)
+		end
+		return true
+	end
+	local function fits(tag, named)
+		for _, it in texts do
+			if alive(it) and type(it.value) == "string" and it.value ~= "" then
+				local font = if it.opts.font == "body" then "body" else "small"
+				local lines = it.opts.lines or 1
+				if lines > 1 then
+					local n = #string.split(pixelText.Wrap(it.value, it.width, font), "\n")
+					expect(n <= lines, ("%s: 글이 %d줄에 든다 「%s」(%d줄)"):format(tag, lines, Lang.t(it.value), n))
+				else
+					local wd = pixelText.Measure(it.value, font)
+					if wd > it.width and font == "body" and Lang.code ~= "ko" then
+						wd = pixelText.Measure(it.value, "small")
+					end
+					expect(wd <= it.width, ("%s: 글이 칸에 든다 「%s」(%d / %d)"):format(tag, Lang.t(it.value), wd, it.width))
+				end
+				if not (type(it.parent) == "table" and it.parent.Name == "Pass") then -- (패스의 서른 단계는 옆으로 미는 길 안 — 창보다 길다)
+					expect(it.x >= 0 and it.x + it.width <= w, ("%s: 글의 칸이 창 안에 있다 「%s」(%d + %d)"):format(tag, Lang.t(it.value), it.x, it.width))
+				end
+				-- (named = 캐릭터의 이름이 든 화면 — 이름은 사람이 지은 것이라 번역하지 않는다: 이름을 뺀 글만 본다)
+				local shown = Lang.t(it.value)
+				if named then
+					shown = string.gsub(shown, "겨울이", "")
+					shown = string.gsub(shown, "가나다라마바사아자차카타", "")
+				end
+				expect(not (Lang.code == "en" and Lang.hasHangul(shown)), ("%s: 영문 화면에 한글이 남지 않는다 「%s」"):format(tag, Lang.t(it.value)))
+			end
+		end
+		for _, b in buttons do
+			if alive(b) then
+				local font = if (b.opts.h or 26) >= 26 and not b.opts.font then "body" else "small"
+				local wd = pixelText.Measure(b.text, font)
+				if wd > b.w - 6 and Lang.code ~= "ko" then
+					wd = pixelText.Measure(b.text, "small")
+				end
+				expect(wd <= b.w - 6, ("%s: 단추의 글이 든다 「%s」(%d / %d)"):format(tag, Lang.t(b.text), wd, b.w - 6))
+				expect(b.x >= 0 and b.x + b.w <= w, tag .. ": 단추가 창 안에 있다")
+			end
+		end
+	end
+	-- 그 이름의 칸에 붙은 누르는 것(살아 있는 것 — 없으면 nil)
+	local function hitOn(name)
+		local out = nil
+		for _, hh in hits do
+			if alive(hh) and type(hh.parent) == "table" and hh.parent.Name == name then
+				out = hh
+			end
+		end
+		return out
+	end
+	local function button(name)
+		local out = nil
+		for _, b in buttons do
+			if alive(b) and b.frame.Name == name then
+				out = b
+			end
+		end
+		return out
+	end
+	-- 판을 만든다(서버의 셈 그대로)
+	local function viewOf(acct, cid, now)
+		return Winter.view(acct.wn, acct, cid, now)
+	end
+	for _, code in { "ko", "en" } do
+		Lang.set(code)
+		pixelText.SetTranslator(Lang.t)
+		table.clear(texts)
+		table.clear(buttons)
+		table.clear(tabs)
+		table.clear(bars)
+		table.clear(scrolls)
+		table.clear(groups)
+		local now = FROM + 3600
+		local acct, h, cid = account("riven")
+		state.bagView = Bag.view(h)
+		state.view = viewOf(acct, cid, now)
+		state.res = nil
+		WW.tab = "journey"
+		local view = WW.build(frame("Body"), ctx, w, hgt)
+		eq(#tabs, 6, code .. ": 탭 여섯(여정 · 버닝 · 치우기 · 상점 · 패스 · 매주 — 2026-12-01 「매주」를 맨 끝에 더했다)")
+		local last = tabs[#tabs]
+		expect(last.x + last.width <= w - 66, ("%s: 탭 줄이 가진 눈꽃의 자리와 겹치지 않는다(%d / %d)"):format(code, last.x + last.width, w - 66))
+		-- 매주(2026-12-01 — 겨울 내내 · sim/winterMore.luau): 맨 끝 탭 · 글이 칸을 넘지 않는다 · 누르는 칸이 있다 → 다시 여정으로(아래의 검사는 여정에서 시작한다)
+		tabs[6].click()
+		fits(code .. " 매주(처음)")
+		for _, name in { "MoreStamp", "MoreStamps_1", "MoreStamps_2", "MoreStamps_3", "MoreSnow_1", "MoreSnow_5", "MoreRank_t1", "MoreRank_t5", "MoreCal" } do
+			expect(button(name) ~= nil, code .. ": 매주의 칸 " .. name)
+		end
+		acct.wn.mo.cal[1], acct.wn.mo.st[1], acct.wn.pass.pts = 9, true, 400 -- (등급: 400 + 도장 300 = 700 = 함박눈)
+		state.view = viewOf(acct, cid, now)
+		view.refresh()
+		fits(code .. " 매주(달력 아홉 칸 · 도장 하나 · 등급 함박눈)")
+		-- (2026-12-01 밤 2 — 사용자 "아예이름이달라서 다른이벤트처럼"): 띠의 제목 = 지금 축제 · 오로라 새해에는 띠가 바뀌고 글이 든다
+		expect(WW.headTitle == D.pass.phases[1].fest, code .. ": 띠의 제목 = 「첫눈 축제」")
+		do
+			state.view = viewOf(acct, cid, FROM + 28 * DAY + 3600)
+			view.refresh()
+			expect(WW.headTitle == D.pass.phases[2].fest, code .. ": 12월 31일 — 띠의 제목 = 「오로라 새해」")
+			fits(code .. " 매주(오로라 새해)")
+			tabs[5].click()
+			fits(code .. " 패스(오로라 새해)")
+			tabs[6].click()
+			state.view = viewOf(acct, cid, now)
+			view.refresh()
+			expect(WW.headTitle == D.pass.phases[1].fest, code .. ": 첫눈 축제의 날로 돌아오면 띠도 돌아온다")
+		end
+		state.did = nil
+		button("MoreCal").click()
+		expect(state.did == "cal", code .. ": 「달력 받기」 → 서버에 cal")
+		-- 차수(2026-12-01 밤): 1차에는 「지난 차수 보기」가 없다 · 2차에서는 「1차 보기」로 1차에서 닿은 것을 받는다(받기에 { p = 1 }이 붙는다) · 글이 칸에 든다
+		expect(button("MorePhase") == nil, code .. ": 1차에는 지난 차수 보기 단추가 없다")
+		do
+			local now2 = FROM + 28 * DAY + 3600
+			acct.wn.mo.cal[2] = 3
+			state.view = viewOf(acct, cid, now2)
+			view.refresh()
+			fits(code .. " 매주(2차)")
+			expect(button("MoreRank_u1") ~= nil and button("MoreRank_t1") == nil, code .. ": 2차의 등급 칸")
+			expect(button("MorePhase") ~= nil, code .. ": 2차에는 「1차 보기」 단추")
+			button("MorePhase").click()
+			eq(WW.phase, 1, code .. ": 「1차 보기」 → 1차를 본다")
+			fits(code .. " 매주(2차에서 1차 보기)")
+			expect(button("MoreRank_t1") ~= nil, code .. ": 1차의 등급 칸")
+			state.did, state.arg = nil, nil
+			button("MoreCal").click()
+			expect(state.did == "cal" and typeof(state.arg) == "table" and state.arg.p == 1, code .. ": 지난 차수의 달력 받기 → 서버에 cal · { p = 1 }")
+			tabs[5].click()
+			fits(code .. " 패스(2차에서 1차 보기)")
+			expect(button("PassPhase") ~= nil and button("Premium") == nil and button("PremiumGift") == nil, code .. ": 끝난 장에는 프리미엄을 팔지도 선물하지도 않는다")
+			button("PassPhase").click()
+			eq(WW.phase, nil, code .. ": 「지금 장으로」")
+			fits(code .. " 패스(2차)")
+			expect(button("Premium") ~= nil and button("PremiumGift") ~= nil, code .. ": 지금 장(2차)의 프리미엄 단추 · 「선물하기」")
+			button("PremiumGift").click()
+			fits(code .. " 패스(2차 · 선물의 닉네임 칸 — 「지난 축제」 단추와 함께)")
+			button("GiftNo").click()
+			tabs[6].click()
+			acct.wn.mo.cal[2] = 0
+		end
+		acct.wn.mo.cal[1], acct.wn.mo.st[1], acct.wn.pass.pts = 0, nil, 0
+		state.view = viewOf(acct, cid, now)
+		tabs[1].click()
+		-- 눈꽃 여정(2026-11-27): 처음 · 다 한 것 · 받은 것 · 장 보상까지
+		fits(code .. " 여정(처음)")
+		local J = Winter.JOURNEY
+		local JR = WW.JOURNEY_ROWS
+		-- (2026-11-28 다시 그린 창: 왼쪽에 장 다섯 · 오른쪽 목록은 고른 장의 미션만 — 처음에는 아직 받지 않은 첫 장)
+		eq(scrolls[#scrolls].contentH, #J.chapters[1].missions * JR.row, code .. ": 여정의 목록(1장의 미션)")
+		expect(#J.chapters * L.journey.chip + 4 + 26 <= L.bodyH, code .. ": 장 다섯과 「받기」가 속에 든다")
+		expect(button("JourneyTake") == nil and button("ChapterTake") == nil, code .. ": 모두 받는 단추는 없다 · 장 보상 단추는 아직 없다")
+		for i, ch in J.chapters do
+			for k, m in ch.missions do
+				if i <= 2 then
+					acct.wn.jr.done[m.id] = true
+					if i == 1 then
+						acct.wn.jr.got[m.id] = true
+					end
+				elseif k == 1 then
+					acct.wn.jr.done[m.id] = true
+				end
+			end
+		end
+		acct.wn.jr.gift.c1 = true
+		state.view = viewOf(acct, cid, now)
+		view.refresh()
+		fits(code .. " 여정(1장 받음 · 2장 다 함 · 3~5장 하나씩)")
+		-- 골라 받기(2026-11-30): 고른 장(2장 — 다 했고 아직 받지 않았다)의 미션 줄을 누르면 그 미션 하나만
+		expect(hitOn("Mission_dg1") ~= nil and hitOn("Mission_dg2") ~= nil, code .. ": 다 한 미션의 줄이 눌린다")
+		state.res = nil
+		hitOn("Mission_dg2").Activated:Fire()
+		expect(state.did == "journey" and state.arg == "m:dg2", code .. ": 서버에 그 미션(m:dg2)만 보낸다")
+		expect(button("ChapterTake") == nil, code .. ": 미션을 다 받기 전에는 장 보상 단추가 없다")
+		for _, m in J.chapters[2].missions do
+			acct.wn.jr.got[m.id] = true
+		end
+		state.view = viewOf(acct, cid, now)
+		view.refresh()
+		fits(code .. " 여정(2장의 미션을 모두 받음 — 장 보상 받기)")
+		expect(hitOn("Mission_dg1") == nil, code .. ": 받은 미션의 줄은 눌리지 않는다")
+		expect(button("ChapterTake") ~= nil, code .. ": 미션을 모두 받으면 「장 보상 받기」가 나온다")
+		button("ChapterTake").click()
+		expect(state.did == "journey" and state.arg == "c:c2", code .. ": 서버에 그 장(c:c2)의 보상을 보낸다")
+		-- 달빛 버닝: 버닝 캐릭터가 없다 → 「새 캐릭터를 만들 때 정한다」(정하기 단추는 없다 — 2026-11-27)
+		tabs[2].click()
+		fits(code .. " 버닝(없음)")
+		expect(button("BurnPick") == nil and button("BurnTake") == nil, code .. ": 창에서 버닝 캐릭터를 정하지 않는다")
+		Winter.burnPick(acct.wn, cid, 1, now)
+		state.view = viewOf(acct, cid, now)
+		view.refresh()
+		fits(code .. " 버닝(내 캐릭터)", true)
+		expect(button("BurnTake") == nil, code .. ": 모두 받는 단추는 없다(2026-11-30)")
+		expect(hitOn("BurnCell_10") ~= nil and hitOn("BurnCell_30") ~= nil and hitOn("BurnCell_150") ~= nil, code .. ": 마디 열다섯이 눌린다")
+		state.did, state.res = nil, nil
+		hitOn("BurnCell_30").Activated:Fire()
+		expect(state.did == "burnTake" and state.arg == 30, code .. ": 받을 수 있는 마디(Lv.30)를 누르면 그것 하나만 보낸다")
+		state.did = nil
+		hitOn("BurnCell_40").Activated:Fire()
+		expect(state.did == nil and WW.burnSel == 40, code .. ": 아직인 마디는 서버에 보내지 않고 아래에 그 보상의 글을 보인다")
+		for _, r in D.burn.rewards do
+			WW.burnSel = r.lv
+			view.refresh()
+			fits(code .. " 버닝(마디 Lv." .. r.lv .. "의 글)", true)
+		end
+		WW.burnSel = nil
+		local a2, _, c2 = account("axion")
+		-- 다른 캐릭터가 버닝 캐릭터
+		Winter.burnPick(a2.wn, 77, 1, now)
+		state.view = viewOf(a2, c2, now)
+		state.view.burnName = "가나다라마바사아자차카타"
+		view.refresh()
+		fits(code .. " 버닝(다른 캐릭터)", true)
+		-- 다 받은 뒤
+		for _, r in D.burn.rewards do
+			acct.wn.burnGot[r.lv] = true
+		end
+		state.view = viewOf(acct, cid, now)
+		state.me = { level = 150, titles = {} }
+		view.refresh()
+		fits(code .. " 버닝(다 받음)", true)
+		state.did = nil
+		hitOn("BurnCell_150").Activated:Fire()
+		expect(state.did == nil, code .. ": 다 받은 마디는 눌러도 서버에 보내지 않는다")
+		WW.burnSel = nil
+		-- 눈 치우기(눈꽃 모으기의 칸은 2026-11-30에 뺐다)
+		state.me = { level = 30, titles = {} }
+		tabs[3].click()
+		fits(code .. " 치우기(처음)")
+		expect(button("Collect") == nil, code .. ": 「모으기」 단추는 없다")
+		expect(button("Hunt").enabled == false, code .. ": 「치우기」는 아직")
+		-- 가장 긴 수: 마흔 번 다 · 치우기 다 · 누적 40
+		-- 가장 긴 수: 치우기 다 · 누적 38
+		acct.wn.hunt.kills, acct.wn.hunt.got, acct.wn.hunt.all, acct.wn.hunt.wk = 1000, 3, 38, Winter.weekOf(now)
+		state.view = viewOf(acct, cid, now)
+		view.refresh()
+		fits(code .. " 치우기(가장 긴 수)")
+		expect(button("Hunt").enabled == true, code .. ": 받을 「치우기」가 있다")
+		button("Hunt").click()
+		eq(state.did, "hunt", code .. ": 서버에 hunt를 보낸다")
+		-- 눈꽃 상점
+		tabs[4].click()
+		fits(code .. " 상점(눈꽃 0)")
+		eq(#scrolls >= 1 and scrolls[#scrolls].contentH, math.ceil(#D.shop / 4) * (128 + 6), code .. ": 상점의 목록(칸 넷씩 — 2026-11-28)")
+		for _, item in D.shop do
+			local b = button("Buy_" .. item.id)
+			expect(b ~= nil and b.enabled == false, code .. ": 눈꽃이 없으면 구매가 꺼져 있다 " .. item.id)
+		end
+		Bag.give(h, COIN, 99999)
+		state.bagView = Bag.view(h)
+		view.refresh()
+		fits(code .. " 상점(눈꽃 많음)")
+		local buy = button("Buy_mount")
+		expect(buy ~= nil and buy.enabled == true, code .. ": 구매가 켜진다")
+		state.res = nil
+		buy.click()
+		expect(state.did == "buy" and state.arg == "mount", code .. ": 서버에 buy mount를 보낸다")
+		-- 가진 것 · 한도를 채운 것
+		state.cash = { mounts = { "mount_boar_frost" }, pets = { "pet_puff_snow" }, dskins = { "dskin_snow" }, luna = 1234, list = {} }
+		state.me = { level = 150, titles = { "snowpicker" } }
+		for _, item in D.shop do
+			if item.limit then
+				acct.wn.shop[item.id] = { k = Winter.periodKey(item, now), n = item.limit }
+			end
+		end
+		state.view = viewOf(acct, cid, now)
+		view.refresh()
+		fits(code .. " 상점(다 가짐 · 다 삼)")
+		expect(button("Buy_mount") == nil and button("Buy_dust") == nil and button("Buy_potion") ~= nil, code .. ": 가진 것 · 다 산 것은 단추가 없다")
+		-- 겨울 패스
+		state.cash = { mounts = {}, pets = {}, dskins = {}, luna = 1234567, list = {} }
+		acct.wn.pass.pts, acct.wn.pass.wp, acct.wn.pass.wk = 0, 0, Winter.weekOf(now)
+		state.view = viewOf(acct, cid, now)
+		tabs[5].click()
+		fits(code .. " 패스(처음)")
+		expect(button("PassTake") == nil and hitOn("PassCell_free_1") == nil, code .. ": 모두 받는 단추는 없다 · 닿은 단계가 없으면 눌리는 칸도 없다")
+		local prem = button("Premium")
+		expect(prem ~= nil, code .. ": 프리미엄의 값 단추")
+		prem.click()
+		fits(code .. " 패스(프리미엄을 묻는 중)")
+		button("AskNo").click()
+		expect(button("AskYes") == nil and button("Premium") ~= nil, code .. ": 취소하면 돌아간다")
+		button("Premium").click()
+		state.res = { ok = false, msg = D.words.lunaShort, view = state.view }
+		button("AskYes").click()
+		eq(state.did, "premium", code .. ": 서버에 premium을 보낸다")
+		-- 프리미엄 선물(2026-12-04 S615 — 사용자 "겨울패스 프리미엄 말하는거야"): 윗줄의 「선물하기」 → 닉네임 칸 · 「보내기」 → 서버에 premiumGift(닉네임)
+		state.res, state.did, state.arg = nil, nil, nil
+		local gb = button("PremiumGift")
+		expect(gb ~= nil, code .. ": 지금 장에 「선물하기」")
+		gb.click()
+		fits(code .. " 패스(선물의 닉네임 칸)")
+		local fld = fields[#fields]
+		expect(fld ~= nil and alive(fld) and fld.Name == "GiftTo" and button("GiftGo") ~= nil and button("GiftNo") ~= nil and button("Premium") == nil, code .. ": 닉네임 칸 · 「보내기」 · 「취소」(값 단추는 숨는다)")
+		expect(not (Lang.code == "en" and Lang.hasHangul(Lang.t(fld.ph))), code .. ": 닉네임 칸의 안내도 영문")
+		button("GiftGo").click()
+		expect(state.did == nil, code .. ": 닉네임이 없으면 보내지 않는다")
+		fld.type("받을이")
+		state.res = { ok = false, msg = "x", view = state.view }
+		button("GiftGo").click()
+		expect(state.did == "premiumGift" and state.arg == "받을이", code .. ": 서버에 premiumGift(닉네임)")
+		expect(button("GiftGo") ~= nil and fields[#fields].Text == "받을이", code .. ": 보내지 못하면 칸이 그대로(적은 닉네임도)")
+		state.res = { ok = true, view = state.view } -- (글 없이 — 가짜 서버의 한국어가 영문 화면 검사에 남지 않게)
+		button("GiftGo").click()
+		expect(button("GiftGo") == nil and button("Premium") ~= nil, code .. ": 보내면 칸이 닫힌다")
+		button("PremiumGift").click()
+		expect(fields[#fields].Text == "", code .. ": 다음에 열면 빈칸")
+		button("GiftNo").click()
+		expect(button("GiftGo") == nil and button("Premium") ~= nil, code .. ": 「취소」로 돌아간다")
+		state.res = nil
+		-- 미션을 다 채운 주 · 12단계 · 프리미엄
+		for _, m in D.pass.missions do
+			acct.wn.pass.c[m.what] = math.max(acct.wn.pass.c[m.what] or 0, m.n)
+		end
+		acct.wn.pass.pts, acct.wn.pass.wp, acct.wn.pass.free, acct.wn.pass.paid, acct.wn.pass.prem = 740, 600, 3, 0, true -- (740점 = 12단계 — 한 단계 60점)
+		state.view = viewOf(acct, cid, now)
+		state.res = nil
+		view.refresh()
+		fits(code .. " 패스(12단계 · 프리미엄)")
+		expect(button("PassTake") == nil and button("Premium") == nil, code .. ": 모두 받는 단추 · 프리미엄 단추는 없다")
+		-- 골라 받기(2026-11-30): 닿았고 아직 받지 않은 칸만 눌린다 — 누르면 그 칸 하나만
+		expect(hitOn("PassCell_free_3") == nil and hitOn("PassCell_free_4") ~= nil and hitOn("PassCell_free_12") ~= nil and hitOn("PassCell_free_13") == nil, code .. ": 무료 줄 — 받은 3단계까지 · 닿지 않은 13단계는 눌리지 않는다")
+		expect(hitOn("PassCell_paid_1") ~= nil and hitOn("PassCell_paid_12") ~= nil, code .. ": 프리미엄 줄 — 닿은 단계가 모두 눌린다")
+		state.did = nil
+		hitOn("PassCell_free_5").Activated:Fire()
+		expect(state.did == "pass" and state.arg == "free:5", code .. ": 서버에 그 칸(free:5)만 보낸다")
+		hitOn("PassCell_paid_12").Activated:Fire()
+		expect(state.did == "pass" and state.arg == "paid:12", code .. ": 프리미엄 줄의 그 칸(paid:12)")
+		-- 띄엄띄엄 받은 칸(7단계)은 다시 눌리지 않는다
+		acct.wn.pass.fx[7] = true
+		state.view = viewOf(acct, cid, now)
+		view.refresh()
+		expect(hitOn("PassCell_free_7") == nil and hitOn("PassCell_free_6") ~= nil, code .. ": 골라 받은 7단계는 받은 칸 · 그 앞의 6단계는 그대로 받을 수 있다")
+		acct.wn.pass.fx[7] = nil
+		-- 서른 단계를 다 오름
+		acct.wn.pass.pts, acct.wn.pass.free, acct.wn.pass.paid = D.pass.steps * D.pass.per, 30, 30
+		state.view = viewOf(acct, cid, now)
+		view.refresh()
+		fits(code .. " 패스(끝)")
+		-- 단계마다의 보상의 글이 그 칸에 든다
+		local colW = math.floor((w - 8 - 46) / 2) - 4
+		for k = 1, D.pass.steps do
+			for _, line in { "free", "paid" } do
+				local text = WW.stepText(line, k)
+				expect(pixelText.Measure(text, "small") <= colW, ("%s: %s %d단계의 글이 든다 「%s」(%d / %d)"):format(code, line, k, Lang.t(text), pixelText.Measure(text, "small"), colW))
+			end
+		end
+		-- 같은 판으로 다시 그리라고 하면 그대로 둔다(밀어 둔 목록이 맨 위로 돌아가지 않게)
+		local before = #groups
+		view.refresh()
+		eq(#groups, before, code .. ": 바뀐 것이 없으면 다시 그리지 않는다")
+		-- 이벤트가 아닐 때
+		state.view = Winter.view(acct.wn, acct, cid, FROM - 100)
+		view.refresh()
+		fits(code .. " 이벤트 전")
+		expect(button("Hunt") == nil and hitOn("PassCell_free_1") == nil, code .. ": 이벤트가 아니면 속이 없다")
+		-- 서버의 글(요청의 답 · 알림)
+		for _, key in { "off", "full", "burnDone", "burnHave", "burnNot", "burnLow", "burnNewOnly", "journeyNone", "pickBad", "passLock", "huntWeekFull", "once", "dayFull", "weekFull", "soldOut", "passNone", "premiumGot", "premiumOwn", "lunaShort" } do
+			local text = D.words[key]
+			expect(pixelText.Measure(text, "small") <= w, ("%s: 결과 줄의 글이 든다 %s(%d / %d)"):format(code, key, pixelText.Measure(text, "small"), w))
+			expect(not (code == "en" and Lang.hasHangul(Lang.t(text))), code .. ": 영문이 있다 " .. key)
+		end
+		local Format = req("ReplicatedStorage/shared/lune/ui/format")
+		for _, text in {
+			Format.fill(D.words.short, { have = 99999, n = 1500 }), Format.fill(D.words.huntNot, { n = 200 }), Format.fill(D.words.burnHigh, { n = 148 }),
+			Format.fill(D.words.huntGot, { n = 750 }), Format.fill(D.words.dustJackpot, { n = Format.short(1234000) }),
+			Format.fill(D.words.bought, { what = Winter.what(Winter.item("mount"), 1) }), Format.fill(D.words.bought, { what = Winter.what(Winter.item("scroll"), 1) }),
+		} do
+			expect(pixelText.Measure(text, "small") <= w, ("%s: 결과 줄의 글이 든다 「%s」"):format(code, Lang.t(text)))
+			expect(not (code == "en" and Lang.hasHangul(Lang.t(text))), ("%s: 영문이 있다 「%s」"):format(code, Lang.t(text)))
+		end
+		-- 여정의 알림(화면 위 — 미션마다)
+		for _, ch in Winter.JOURNEY.chapters do
+			for _, m in ch.missions do
+				local text = Format.fill(D.words.journeyNew, { name = m.name })
+				expect(pixelText.Measure(text, "small") <= 2 * 480 - 40, ("%s: 여정 알림이 두 줄 안에 든다 「%s」"):format(code, Lang.t(text)))
+				expect(not (code == "en" and Lang.hasHangul(Lang.t(text))), ("%s: 여정 알림에 영문이 있다 「%s」"):format(code, Lang.t(text)))
+			end
+		end
+		-- 화면 위의 알림
+		local sub = Format.fill(D.words.bannerSub, { from = Format.fill(D.words.date, { m = 12, d = 3 }), to = Format.fill(D.words.date, { m = 1, d = 27 }) })
+		expect(pixelText.Measure(sub, "small") <= 2 * 480 - 40, code .. ": 시작 알림의 둘째 줄이 두 줄 안에 든다")
+		expect(not (code == "en" and Lang.hasHangul(Lang.t(sub))), code .. ": 시작 알림에 영문이 있다")
+		for _, b in D.hunt.buffs do
+			local text = Format.fill(D.words.buffOpen, { what = Winter.buffText(b) })
+			expect(not (code == "en" and Lang.hasHangul(Lang.t(text))), ("%s: 버프 알림에 영문이 있다 「%s」"):format(code, Lang.t(text)))
+		end
+		state.cash = { mounts = {}, pets = {}, dskins = {}, luna = 1234, list = {} }
+		state.me = { level = 30, titles = {} }
+	end
+	if not LANG_SWEEP then
+		pixelText.SetTranslator(nil)
+	end
+	Lang.set("ko")
+end
+
+-- ---- ⑪ 눈꽃 여정 · 만들 때의 버닝(2026-11-27) ----
+--  사용자: "겨울이벤트 보상도 어느정도 플레이했을때 어떤보스를깼을때, 어떤던전을 깼을때 이 게임을 자연스럽게 알아가면서 보상을획득해서 재미를붙여야해"
+do
+	local J = Winter.JOURNEY
+	local now = FROM + 3600
+	-- 자료: 다섯 장 · 장마다 칭호 + 펫 · 탈것 · 그 그림이 UI 키트에
+	eq(#J.chapters, 5, "여정: 다섯 장")
+	local ids = {}
+	for _, ch in J.chapters do
+		local title, ride = false, false
+		for _, r in ch.give do
+			title = title or r.k == "title"
+			if r.k == "pet" or r.k == "mount" then
+				ride = true
+				expect(KIT.parts.icons.icons["ride_" .. r.id] ~= nil and KIT.parts.pics.icons["ride_" .. r.id] ~= nil, "여정: 장 보상의 그림(18 · 24점) " .. r.id)
+			end
+		end
+		expect(title and ride, "여정: 장 보상 = 한정 칭호 + 펫 · 탈것 " .. ch.id)
+		for _, m in ch.missions do
+			expect(ids[m.id] == nil, "여정: 미션 이름이 겹치지 않는다 " .. m.id)
+			ids[m.id] = true
+			expect(#m.give >= 1, "여정: 미션마다 보상 " .. m.id)
+		end
+	end
+	-- 이벤트 밖에서는 적지 않는다
+	local acct, h, cid = account("riven")
+	local t = acct.wn
+	eq(#Winter.journeyMark(t, "daily", nil, nil, nil, nil, FROM - 10), 0, "여정: 이벤트 전에는 적지 않는다")
+	-- 그 일 · 그 보스 · 그 난이도
+	local got = Winter.journeyMark(t, "daily", nil, nil, nil, nil, now)
+	expect(#got == 1 and got[1].id == "daily1" and t.jr.done.daily1, "여정: 일일 의뢰")
+	eq(#Winter.journeyMark(t, "daily", nil, nil, nil, nil, now), 0, "여정: 한 번만")
+	-- (2026-12-01 밤 점검: 그 던전이나 그보다 높은 구간의 던전 — 버닝 캐릭터가 구간을 넘겨 버려도 다음 던전으로 찬다)
+	eq(#Winter.journeyMark(t, "dungeon", "zz", nil, nil, nil, now), 0, "여정: 없는 던전은 아니다")
+	got = Winter.journeyMark(t, "dungeon", "dg1", nil, nil, nil, now)
+	expect(#got == 1 and got[1].id == "dg1" and not t.jr.done.dg2, "여정: 던전 dg1(더 높은 던전의 미션은 차지 않는다)")
+	got = Winter.journeyMark(t, "dungeon", "dg9", nil, nil, nil, now)
+	expect(#got == 1 and got[1].id == "dg2", "여정: 더 높은 구간의 던전(dg9)을 끝내면 그 아래 던전의 미션(dg2)도 찬다")
+	expect(Winter.journeyMark(t, "rift", "rf1", nil, nil, nil, now)[1].id == "rf1", "여정: 토벌 rf1")
+	got = Winter.journeyMark(t, "boss", "lavagiant", "hard", nil, nil, now)
+	expect(#got == 2 and t.jr.done.lava and t.jr.done.lavaH, "여정: 하드 용암 거인 = 「용암 거인」과 「하드 용암 거인」 둘")
+	-- (2026-12-04 사용자 "겨울이벤트 마지막 하드잔재 너무 어려워 하드거인도 너무 어렵고 잔재 빼고, 노말거인으로 미션 완화하자": 5장의 잔재 미션 둘을 뺐다 · 하드 거인 → 노말도 된다)
+	got = Winter.journeyMark(t, "boss", "firstdragon", "normal", nil, nil, now)
+	eq(#got, 0, "여정: 잔재는 더 미션이 아니다(노말)")
+	eq(#Winter.journeyMark(t, "boss", "firstdragon", "hard", nil, nil, now), 0, "여정: 잔재는 더 미션이 아니다(하드)")
+	do
+		local names = {}
+		for _, ch in Winter.DATA.journey.chapters do
+			for _, m in ch.missions do
+				names[m.id] = m
+			end
+		end
+		expect(names.remnant == nil and names.remnantH == nil and names.lavaH ~= nil and names.lavaH.mode == nil, "여정 5장: 잔재 둘이 없고 「용암 거인」은 난이도를 가리지 않는다")
+		-- 노말 용암 거인 하나로 4장 · 5장의 거인 미션이 함께 찬다
+		local a2 = account("riven")
+		local t2 = a2.wn
+		local g2 = Winter.journeyMark(t2, "boss", "lavagiant", "normal", nil, nil, now)
+		expect(#g2 == 2 and t2.jr.done.lava and t2.jr.done.lavaH, "여정: 노말 용암 거인 = 4장 「용암 거인」과 5장 「용암 거인(노말 · 하드)」 둘")
+		-- 바꾸기 전에 4장의 거인만 했던 계정(그때는 5장이 하드였다): 10초마다 보는 것(journeyTick)이 5장의 것도 다 한 것으로 친다(same)
+		local a3 = account("riven")
+		local t3 = a3.wn
+		t3.jr.done.lava = true
+		local g3 = Winter.journeyTick(t3, 900, { level = 1, job = 1 }, now)
+		local hit = false
+		for _, m in g3 do
+			hit = hit or m.id == "lavaH"
+		end
+		expect(hit and t3.jr.done.lavaH, "여정: 전에 4장의 「용암 거인」을 했으면 5장의 것도 다 한 것(알림도 뜬다)")
+		eq(#Winter.journeyTick(t3, 900, { level = 1, job = 1 }, now), 0, "여정: 한 번만")
+	end
+	-- 레벨 · 차수 · 각성기는 이벤트에서 처음 본 것에서 오른 것만
+	local old = Winter.journeyTick(t, 500, { level = 120, job = 4, awaken = true }, now)
+	expect(#old == 0 and t.jr.seen[500].l == 120, "여정: Lv.120 · 4차 · 각성한 캐릭터로 들어오기만 해서는 채워지지 않는다")
+	old = Winter.journeyTick(t, 500, { level = 121, job = 4, awaken = true }, now)
+	expect(#old == 0 and not t.jr.done.lv10 and not t.jr.done.job4 and not t.jr.done.awaken, "여정: 높은 캐릭터의 레벨업으로는 낮은 미션이 채워지지 않는다")
+	Winter.journeyTick(t, cid, { level = 1, job = 1 }, now)
+	got = Winter.journeyTick(t, cid, { level = 35, job = 3, friends = 1, --[[ (친구 수는 이제 보지 않는다) ]] guild = true, region = "r6" }, now)
+	local names = {}
+	for _, m in got do
+		names[m.id] = true
+	end
+	expect(names.lv10 and names.job2 and names.job3 and not names.job4 and not names.friend and names.guild and names.r6, "여정: 새 캐릭터가 오르며 밟는다(Lv.10 · 2 · 3차 · 길드 · 새 지역 — 「친구 사귀기」는 없다)")
+	got = Winter.journeyTick(t, cid, { level = 150, job = 4, awaken = true }, now)
+	names = {}
+	for _, m in got do
+		names[m.id] = true
+	end
+	expect(names.job4 and names.awaken, "여정: 4차 전직 · 각성기")
+	-- 받기: 앞에서부터 · 1장을 모두 받으면 장 보상(칭호 · 펫)
+	local ready = Winter.journeyReady(t, now)
+	expect(ready > 0, "여정: 받을 것 " .. ready)
+	eq(Winter.ready(t, cid, 1, now) >= ready, true, "여정: 이벤트의 받을 것에 든다")
+	acct.bm = acct.bm or Cash.new()
+	-- 골라 받기(2026-11-30): 그 미션 하나만 · 장 보상은 그 장의 미션을 모두 받은 뒤에
+	local n, why, titles = Winter.journeyClaim(t, acct, h, now, 1, "m:daily1")
+	expect(n == 1 and why == nil and t.jr.got.daily1 and not t.jr.got.lv10, "여정: 고른 미션(일일 의뢰) 하나만 받았다")
+	eq(select(2, Winter.journeyClaim(t, acct, h, now, 1, "m:daily1")), "none", "여정: 받은 미션은 다시 받지 못한다")
+	eq(select(2, Winter.journeyClaim(t, acct, h, now, 1, "m:rf3")), "none", "여정: 아직 하지 않은 미션") -- (m:dg2는 위에서 더 높은 던전으로 채웠다 — 2026-12-01 밤)
+	eq(select(2, Winter.journeyClaim(t, acct, h, now, 1, "m:friend")), "bad", "여정: 없는 미션(친구 사귀기)")
+	eq(select(2, Winter.journeyClaim(t, acct, h, now, 1, 7)), "bad", "여정: 꼴이 다른 것")
+	eq(select(2, Winter.journeyClaim(t, acct, h, now, 1, "c:c1")), "none", "여정: 미션이 남은 장의 보상은 받지 못한다")
+	for _, id in { "lv10", "job2", "rf1" } do
+		eq(select(1, Winter.journeyClaim(t, acct, h, now, 1, "m:" .. id)), 1, "여정: 1장의 미션 " .. id)
+	end
+	n, why, titles = Winter.journeyClaim(t, acct, h, now, 1, "c:c1")
+	expect(n == 1 and why == nil and t.jr.gift.c1, "여정: 1장의 미션을 모두 받은 뒤 장 보상")
+	expect(table.find(titles, "snowstep") ~= nil and acct.bm.pets.pet_star_snow == true, "여정: 1장 보상 = 칭호 「눈꽃 여행자」 · 펫 「아기 눈꽃별」")
+	-- 남은 것 모두(번호 없이 — 시험의 길)
+	n, why = Winter.journeyClaim(t, acct, h, now, 1)
+	expect(n > 0 and (why == nil or why == "full"), ("여정: 남은 것을 받았다 %d(%s)"):format(n, tostring(why)))
+	expect(t.jr.got.lv10 and t.jr.got.daily1 and t.jr.got.job2 and t.jr.got.rf1 and t.jr.gift.c1, "여정: 1장의 미션 넷과 장 보상까지")
+	expect(table.find(titles, "snowstep") ~= nil and acct.bm.pets.pet_star_snow == true, "여정: 1장 보상 = 칭호 「눈꽃 여행자」 · 펫 「아기 눈꽃별」")
+	expect(not t.jr.gift.c2, "여정: 2장은 미션이 남았다(던전 dg2 · 토벌 rf3 · 그림자 사수)")
+	eq(Winter.journeyReady(t, now), 0, "여정: 다 받았다")
+	eq(select(2, Winter.journeyClaim(t, acct, h, now, 1)), "none", "여정: 받을 것이 없다")
+	eq(select(2, Winter.journeyClaim(t, acct, h, END + 5, 1)), "off", "여정: 끝난 뒤에는 받지 못한다")
+	-- 저장
+	local u = Account.unpack(Account.pack(acct)).wn
+	expect(u.jr.done.lavaH and u.jr.got.lv10 and u.jr.gift.c1 and u.jr.seen[500] and u.jr.seen[500].l == 120 and u.jr.seen[cid].a == false, "여정: 저장")
+	local saved = Account.pack(acct)
+	saved.wn.jr = { done = { "nope", 3 }, got = "x", gift = { "c9" }, seen = { { c = -1, l = 5, j = 1 } } }
+	u = Account.unpack(saved).wn
+	expect(next(u.jr.done) == nil and next(u.jr.got) == nil and next(u.jr.gift) == nil and next(u.jr.seen) == nil, "여정: 꼴이 이상한 것은 버린다")
+	-- 만들 때의 버닝: 고르는 판의 burnAsk(이벤트 동안 · 아직 없을 때만)
+	Winter.clock = function()
+		return now
+	end
+	local a3 = account("axion")
+	expect(Account.view(a3).burnAsk == true, "고르는 판: 이벤트 동안 · 버닝 캐릭터가 없으면 묻는다")
+	Winter.burnPick(a3.wn, a3.chars[1].id, 1, now)
+	expect(Account.view(a3).burnAsk == false, "고르는 판: 정한 뒤에는 묻지 않는다")
+	Winter.clock = function()
+		return FROM - 100
+	end
+	expect(Account.view(account("axion")).burnAsk == false, "고르는 판: 이벤트 밖에서는 묻지 않는다")
+	Winter.clock = os.time
+	-- 만들 때 묻는 글(영문 · 칸)
+	for _, code in { "ko", "en" } do
+		Lang.set(code)
+		for _, text in { D.words.createAsk.title, D.words.createAsk.yes, D.words.createAsk.no, D.words.burnTag } do
+			expect(not (code == "en" and Lang.hasHangul(Lang.t(text))), ("%s: 만들 때 묻는 글에 영문 「%s」"):format(code, Lang.t(text)))
+		end
+		for _, line in D.words.createAsk.lines do
+			local Format = req("ReplicatedStorage/shared/lune/ui/format")
+			local text = Format.fill(line, { to = D.burn.to })
+			expect(not (code == "en" and Lang.hasHangul(Lang.t(text))), ("%s: 만들 때 묻는 글에 영문 「%s」"):format(code, Lang.t(text)))
+		end
+	end
+	Lang.set("ko")
+end
+
+-- (「겨울 내내」를 되돌린다)
+Winter.More.ready = MORE_WAS.ready
+for i, th in Winter.More.DATA.themes do
+	th.bonus = MORE_WAS.bonus[i]
+end
+
+end)
+runTest('213_lune_xmas', function()
+-- 크리스마스(2026-11-28 — 공방 js/lune/design/winter.js의 WINTER.xmas · design/ambient.js의 AMB.xmas · sim/xmas.luau · client ui/xmasWindow.luau · client ambient.luau).
+--  사용자: "12월 24일부터 26일까지는 크리스마스 이벤트 별도로 마을에 트리같은거 생기고 산타할아버지 날아다니고, 이벤트에 크리스마스 이벤트 뜨면서
+--   유저들한테 여러 선물주면된다. 코인도 조금주고 이런저런 크리스마스 선물도주고" · "펫,탈것 너무좋다 물품 더만들어서 눈꽃 상점에 더추가하고"
+--  ① 자료(날 · 선물 · 새 펫 · 상점) ② 때 ③ 받기(그날부터 · 빠진 날은 뒤에 · 한 번씩) ④ 저장 ⑤ 관리자의 모두 받기 ⑥ 마을의 트리 · 산타 ⑦ 창
+local WN = req("ReplicatedStorage/shared/lune/data/winter.generated")
+local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
+local RIDE = req("ReplicatedStorage/shared/lune/data/ride.generated")
+local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
+local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
+local Xmas = req("ReplicatedStorage/shared/lune/sim/xmas")
+local Winter = req("ReplicatedStorage/shared/lune/sim/winter")
+local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
+local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
+local Titles = req("ReplicatedStorage/shared/lune/sim/titles")
+local Account = req("ReplicatedStorage/shared/lune/sim/account")
+local Lang = req("ReplicatedStorage/shared/lune/lang")
+local pixelText = req("Client/ui/pixelText")
+pixelText.Register("small", KIT.font.small, {})
+pixelText.Register("body", KIT.font.body, {})
+local D = WN.xmas
+local COIN = WN.event.coin.id
+local DAY = 86400
+
+local function at(y, m, d, hour)
+	return Xmas.at({ y, m, d }) + (hour or 0) * 3600
+end
+local function account()
+	local acct = Account.new()
+	local h = Hero.new(30, "riven")
+	Account.add(acct, "산타", "riven", Hero.pack(h), 0)
+	return acct, h, Winter.new()
+end
+local PETS = {}
+for _, q in RIDE.pets do
+	PETS[q.id] = q
+end
+
+-- ---- ① 자료 ----
+do
+	eq(D.from[1] * 10000 + D.from[2] * 100 + D.from[3], 20261224, "12월 24일에 시작한다(사용자)")
+	eq(D.to[1] * 10000 + D.to[2] * 100 + D.to[3], 20261226, "12월 26일에 끝난다(사용자)")
+	eq(#D.gifts, 3, "선물 셋(날마다 하나)")
+	local coins, seen = 0, {}
+	for i, g in D.gifts do
+		eq(g.day[3], 23 + i, g.id .. ": 날마다 하나(24 · 25 · 26일)")
+		expect(not seen[g.id], g.id .. ": 이름표가 겹치지 않는다")
+		seen[g.id] = true
+		for _, r in g.give do
+			if r.k == "coin" then
+				coins += r.n
+			elseif r.k == "pet" then
+				expect(PETS[r.id] ~= nil, g.id .. ": 펫이 있다 " .. r.id)
+			elseif r.k == "title" then
+				local known = false
+				for _, q in WN.event.titles or {} do
+					known = known or q.id == r.id
+				end
+				expect(known, g.id .. ": 겨울 이벤트의 칭호 " .. r.id)
+			end
+			local icon = Winter.partIcon(r)
+			if r.k ~= "title" then
+				expect(icon ~= nil and KIT.parts.pics.icons[icon] ~= nil, ("%s: 보상의 그림이 UI 키트에 있다(%s · %s)"):format(g.id, r.k, tostring(icon)))
+			end
+		end
+	end
+	expect(coins >= 300, "눈꽃(코인)을 조금 준다(사용자 「코인도 조금주고」)")
+	-- 12월 25일의 선물 = 꼬마 루돌프(새 펫)
+	local d25 = Xmas.GIFT.d25
+	local hasRudolph = false
+	for _, r in d25.give do
+		hasRudolph = hasRudolph or (r.k == "pet" and r.id == "pet_xm_rudolph")
+	end
+	expect(hasRudolph, "12월 25일의 선물에 꼬마 루돌프")
+	-- 새 펫 셋: 그림(서기 8장) · 18 · 24점 아이콘 · 이벤트 펫(뽑기 상자에 섞이지 않는다)
+	for _, id in { "pet_xm_rudolph", "pet_xm_ginger", "pet_xm_penguin" } do
+		local p = PETS[id]
+		expect(p ~= nil and p.free == "event", id .. ": 이벤트 펫")
+		local c = CHARS.chars[id]
+		expect(c ~= nil and c.clips.idle ~= nil and #c.clips.idle.frames == 8, id .. ": 서 있는 그림 여덟 장")
+		expect(KIT.parts.icons.icons["ride_" .. id] ~= nil and KIT.parts.pics.icons["ride_" .. id] ~= nil, id .. ": 아이콘(18 · 24점)")
+	end
+	-- 눈꽃 상점에 새 펫 둘
+	local inShop = {}
+	for _, item in WN.event.shop do
+		if item.kind == "pet" then
+			inShop[item.ride] = item.cost
+		end
+	end
+	expect(inShop.pet_xm_ginger ~= nil and inShop.pet_xm_penguin ~= nil, "눈꽃 상점에 진저브레드 쿠키 · 꼬마 산타 펭귄")
+end
+
+-- ---- ② 때 ----
+do
+	expect(not Xmas.on(at(2026, 12, 23, 23)), "12월 23일 밤: 아직")
+	expect(Xmas.on(at(2026, 12, 24)), "12월 24일 0시: 시작")
+	expect(Xmas.on(at(2026, 12, 26, 23)), "12월 26일 밤: 아직 크리스마스")
+	expect(not Xmas.on(at(2026, 12, 27)), "12월 27일 0시: 끝")
+	expect(Xmas.FROM >= Winter.FROM and Xmas.END <= Winter.END, "크리스마스는 겨울 이벤트 안에 있다(눈이 오는 동안)")
+	eq(Xmas.END - Xmas.FROM, 3 * DAY, "사흘")
+end
+
+-- ---- ③ 받기 ----
+do
+	local acct, h, t = account()
+	local n, why = Xmas.claim(t, acct, h, at(2026, 12, 23, 12))
+	expect(n == 0 and why == "off", "크리스마스 전에는 받지 못한다")
+	eq(Xmas.ready(t, at(2026, 12, 23, 12)), 0, "12월 23일: 받을 것 0")
+	eq(Xmas.ready(t, at(2026, 12, 24, 1)), 1, "12월 24일: 받을 것 1")
+	n, why = Xmas.claim(t, acct, h, at(2026, 12, 24, 1))
+	expect(n == 1 and why == nil, "12월 24일: 하나 받는다")
+	eq(Bag.count(h, COIN), 300, "눈꽃 300이 가방에")
+	expect(acct.bm.bubbles.bub_xmas == true, "크리스마스 말풍선을 가진다")
+	n, why = Xmas.claim(t, acct, h, at(2026, 12, 24, 2))
+	expect(n == 0 and why == "none", "같은 날 다시 받지 못한다")
+	local v = Xmas.view(t, at(2026, 12, 24, 2))
+	expect(v.on and v.gifts[1].got and not v.gifts[2].open and not v.gifts[3].open, "판: 24일 받음 · 25 · 26일은 아직")
+	-- 25일을 건너뛰고 26일에 들어와도 둘 다 받는다
+	eq(Xmas.ready(t, at(2026, 12, 26, 10)), 2, "12월 26일: 빠진 25일 + 26일 = 2")
+	local titles
+	n, why, titles = Xmas.claim(t, acct, h, at(2026, 12, 26, 10))
+	expect(n == 2 and why == nil, "빠진 날의 선물까지 둘 받는다")
+	expect(acct.bm.pets.pet_xm_rudolph == true, "꼬마 루돌프를 가진다")
+	expect(acct.bm.ntags.ntag_xmas == true and acct.bm.dskins.dsk_candy == true, "크리스마스 이름표 · 사탕 데미지 스킨을 가진다")
+	expect(table.find(titles, "merryxmas") ~= nil and table.find(Titles.owned(h), "merryxmas") ~= nil, "칭호 「메리 크리스마스」(받은 캐릭터에)")
+	eq(Bag.count(h, COIN), 300 + 500 + 300, "눈꽃 모두 1,100")
+	eq(Xmas.ready(t, at(2026, 12, 26, 12)), 0, "다 받으면 0")
+	n, why = Xmas.claim(t, acct, h, at(2026, 12, 27, 1))
+	expect(n == 0 and why == "off", "12월 27일: 끝나서 받지 못한다")
+	-- 가방이 차면(Winter.give가 거절) 기록하지 않는다 — 다음에 다시 받는다
+	local acct2, h2, t2 = account()
+	local realGive = Winter.give
+	Winter.give = function() return nil, Bag.FULL end
+	local n2, why2 = Xmas.claim(t2, acct2, h2, at(2026, 12, 24, 1))
+	Winter.give = realGive
+	expect(n2 == 0 and why2 == Bag.FULL, "가방이 차면 받지 못한다(까닭 = 가방)")
+	eq(Xmas.ready(t2, at(2026, 12, 24, 1)), 1, "받지 못한 선물은 그대로 남는다")
+	n2 = Xmas.claim(t2, acct2, h2, at(2026, 12, 24, 2))
+	eq(n2, 1, "가방을 비우면 다시 받는다")
+end
+
+-- ---- ④ 저장 ----
+do
+	local t = Winter.new()
+	t.xm.got.d24, t.xm.got.d26 = true, true
+	local back = Winter.unpack(Winter.pack(t))
+	expect(back.xm.got.d24 and back.xm.got.d26 and not back.xm.got.d25, "겨울 기록과 같이 저장된다")
+	local u = Xmas.unpack({ "d25", "nope", 7 })
+	expect(u.got.d25 and u.got.nope == nil, "모르는 이름표는 버린다")
+	local old = Winter.unpack({})
+	expect(old.xm ~= nil and next(old.xm.got) == nil, "옛 저장(크리스마스 전) = 받은 것 없음")
+end
+
+-- ---- ⑤ 관리자의 「이벤트 물품 모두 받기」: 크리스마스의 펫 · 꾸밈 · 칭호도 ----
+do
+	local acct, h = account()
+	local rides, looks, titles = Winter.grantAll(acct, h, Xmas.allGoods())
+	expect(rides > 0 and looks > 0 and titles > 0, "모두 받기가 무엇인가를 준다")
+	for _, id in { "pet_xm_rudolph", "pet_xm_ginger", "pet_xm_penguin" } do
+		expect(acct.bm.pets[id] == true, "모두 받기: " .. id)
+	end
+	expect(acct.bm.bubbles.bub_xmas and acct.bm.ntags.ntag_xmas and acct.bm.dskins.dsk_candy, "모두 받기: 크리스마스 꾸밈")
+	expect(table.find(Titles.owned(h), "merryxmas") ~= nil, "모두 받기: 칭호 「메리 크리스마스」")
+	local r2, l2, t2 = Winter.grantAll(acct, h, Xmas.allGoods())
+	expect(r2 == 0 and l2 == 0 and t2 == 0, "두 번째는 새로 주는 것 없음")
+end
+
+-- ---- ⑥ 마을의 트리 · 산타 ----
+do
+	for _, id in { "amb_xmas_tree", "amb_santa" } do
+		local c = CHARS.chars[id]
+		expect(c ~= nil and c.clips.idle ~= nil and #c.clips.idle.frames == 4, id .. ": 그림 네 장")
+	end
+	local trees, santas = 0, 0
+	for key, sc in SCENES.scenes do
+		for _, q in (sc.amb and sc.amb.list) or {} do
+			if q.art == "amb_xmas_tree" then
+				expect(q.xmas == true and q.k == "loop", key .. ": 트리는 크리스마스 동안만")
+				expect(q.z == "mid" or q.z == "water", key .. ": 트리는 캐릭터 뒤(mid · water 층)")
+				trees += #q.pts
+				expect(sc.amb.snow == true or sc.sky ~= nil, key .. ": 트리가 선 맵")
+			elseif q.art == "amb_santa" then
+				expect(q.xmas == true and q.k == "cross" and (q.margin or 0) >= 60, key .. ": 산타는 크리스마스 동안만 · 화면 밖에서 들어온다")
+				expect(sc.amb.snow == true, key .. ": 산타는 눈이 오는 마을의 하늘")
+				santas += 1
+			end
+		end
+	end
+	expect(trees >= 4, ("마을에 트리(%d)"):format(trees))
+	expect(santas >= 4, ("산타가 나는 마을(%d)"):format(santas))
+	local town = SCENES.scenes.town.amb
+	local hasTree, hasSanta = false, false
+	for _, q in town.list do
+		hasTree = hasTree or q.art == "amb_xmas_tree"
+		hasSanta = hasSanta or q.art == "amb_santa"
+	end
+	expect(hasTree and hasSanta, "초승달 마을에 트리 · 산타")
+end
+
+-- ---- ⑦ 창 ----
+do
+	local texts, buttons, boxes, groups, pics = {}, {}, {}, {}, {}
+	local function frame(name)
+		local f = { Name = name, Visible = true, ZIndex = 1 }
+		function f:Destroy()
+			f.gone = true
+		end
+		return f
+	end
+	local COLOR = setmetatable({}, { __index = function(_, k) return k end })
+	MOCK("Client/lune/ui/ui", {
+		COLOR = COLOR,
+		M = { small = 10, smallLine = 14, body = 12, button = 26 },
+		measure = function(text, font) return (pixelText.Measure(text, font or "small")) end,
+		text = function(parent, value, x, y, width, opts)
+			local it = { parent = parent, value = value, x = x, y = y, width = width, opts = opts or {} }
+			function it.set(_, v) it.value = v end
+			function it.color(_, c) it.tint = c end
+			table.insert(texts, it)
+			return it
+		end,
+		group = function(parent, x, y, w, h, name)
+			local f = frame(name or "Group")
+			f.parent, f.x, f.y, f.w, f.h = parent, x, y, w, h
+			table.insert(groups, f)
+			return f
+		end,
+		box = function(parent, x, y, w, h, color)
+			local f = frame("Box")
+			f.parent, f.x, f.y, f.w, f.h, f.color = parent, x, y, w, h, color
+			table.insert(boxes, f)
+			return f
+		end,
+		hasPic = function(name) return KIT.parts.pics.icons[name] ~= nil end,
+		pic = function(parent, name, x, y)
+			local p = { parent = parent, name = name, x = x, y = y }
+			table.insert(pics, p)
+			return p
+		end,
+		button = function(parent, text, x, y, w, onClick, opts)
+			local b = { frame = frame("Button"), parent = parent, text = text, x = x, y = y, w = w, enabled = true, click = onClick, opts = opts or {} }
+			function b.setEnabled(_, on) b.enabled = on end
+			table.insert(buttons, b)
+			return b
+		end,
+	})
+	MOCK("Client/lune/ui/winterScene", {
+		new = function()
+			return { rowWidth = function() return 120 end, row = function() end, step = function() end }
+		end,
+	})
+	local bound = {}
+	SERVICE("RunService", { BindToRenderStep = function(_, name, _p, fn) bound[name] = fn end, UnbindFromRenderStep = function(_, name) bound[name] = nil end })
+	local XW = req("Client/lune/ui/xmasWindow")
+	local L = D.look
+	for _, code in { "ko", "en" } do
+		Lang.set(code)
+		pixelText.SetTranslator(Lang.t)
+		local acct, h, t = account()
+		local now = at(2026, 12, 25, 9)
+		local did = 0
+		local ctx = {
+			xmas = function() return Xmas.view(t, now) end,
+			xmasDo = function(what)
+				did += 1
+				local n = Xmas.claim(t, acct, h, now)
+				return { ok = n > 0, msg = if n > 0 then D.words.done else D.words.none, what = what }
+			end,
+		}
+		table.clear(texts)
+		table.clear(buttons)
+		table.clear(boxes)
+		table.clear(pics)
+		local w, hh = XW.size()
+		expect(w + 36 <= 768 and hh + 44 + 20 <= 432, ("%s: 스마트폰의 화면 틀에 들어간다(%d x %d)"):format(code, w, hh))
+		local view = XW.build(frame("Body"), ctx, w, hh)
+		local cards = {}
+		for _, b in boxes do
+			if type(b.Name) == "string" and string.sub(b.Name, 1, 5) == "Gift_" and not (b.parent and b.parent.gone) then
+				cards[b.Name] = b
+			end
+		end
+		expect(cards.Gift_d24 and cards.Gift_d25 and cards.Gift_d26, code .. ": 선물 칸 셋")
+		local take = nil
+		for _, b in buttons do
+			if b.frame.Name == "Take" then
+				take = b
+			end
+		end
+		expect(take ~= nil and take.enabled, code .. ": 25일 = 24 · 25일의 선물을 받을 수 있다(「받기」 켜짐)")
+		-- 글이 칸에 든다 · 영문 화면에 한글이 없다
+		local function fits(tag)
+			for _, it in texts do
+				if type(it.value) == "string" and it.value ~= "" and not (it.parent and it.parent.gone) and not (it.parent and it.parent.parent and it.parent.parent.gone) then
+					local font = if it.opts.font == "body" or it.opts.font == "title" then it.opts.font else "small"
+					local lines = it.opts.lines or 1
+					local wrapped = pixelText.Wrap(it.value, it.width, font)
+					local n = select(2, string.gsub(wrapped, "\n", "")) + 1
+					expect(n <= lines, ("%s: 글이 %d줄 안에 든다 「%s」(%d줄)"):format(tag, lines, Lang.t(it.value), n))
+					if lines == 1 then
+						expect(pixelText.Measure(it.value, font) <= it.width, ("%s: 글이 칸에 든다 「%s」(%d / %d)"):format(tag, Lang.t(it.value), pixelText.Measure(it.value, font), it.width))
+					end
+					expect(not (code == "en" and Lang.hasHangul(Lang.t(it.value))), ("%s: 영문 화면에 한글이 남지 않는다 「%s」"):format(tag, Lang.t(it.value)))
+				end
+			end
+			for _, b in buttons do
+				expect(pixelText.Measure(b.text, "body") <= b.w - 6, ("%s: 단추의 글이 든다 「%s」"):format(tag, Lang.t(b.text)))
+			end
+		end
+		fits(code .. " 25일")
+		-- 칸 안의 자리: 보상 그림 한 줄이 보상 글 위에서 끝난다 · 칸 밖으로 나가지 않는다
+		for _, p in pics do
+			local card = p.parent
+			if card and type(card.Name) == "string" and string.sub(card.Name, 1, 5) == "Gift_" then
+				expect(p.x >= 0 and p.x + 24 <= card.w and p.y + 24 <= XW.GIFTY, ("%s: 보상 그림이 칸 안 · 보상 글 위에(%s %d,%d)"):format(code, p.name, p.x, p.y))
+			end
+		end
+		for _, it in texts do
+			local card = it.parent
+			if card and type(card.Name) == "string" and string.sub(card.Name, 1, 5) == "Gift_" and not card.gone then
+				expect(it.y + (it.opts.lines or 1) * 11 <= L.cardH, code .. ": 칸 안의 글이 칸 안에 「" .. Lang.t(tostring(it.value)) .. "」")
+			end
+		end
+		expect(bound.LuneXmasWindow ~= nil, code .. ": 그림 띠가 움직인다")
+		-- 받기 → 둘 받고 다시 그린다(「받음」 · 「받기」 꺼짐)
+		take.click()
+		eq(did, 1, code .. ": 「받기」 = 서버에 한 번")
+		expect(not take.enabled, code .. ": 다 받으면 「받기」 꺼짐")
+		local gotWords = 0
+		for _, it in texts do
+			if it.value == D.words.got and not (it.parent and it.parent.parent and it.parent.parent.gone) then
+				gotWords += 1
+			end
+		end
+		eq(gotWords, 2, code .. ": 「받음」 둘(24 · 25일)")
+		fits(code .. " 받은 뒤")
+		view.destroy()
+		expect(bound.LuneXmasWindow == nil, code .. ": 창을 닫으면 멈춘다")
+	end
+	if not LANG_SWEEP then
+		pixelText.SetTranslator(nil)
+	end
+	Lang.set("ko")
+end
+
+end)
+runTest('245_lune_chick', function()
+-- 병아리 지원(2026-12-05 S649 — 공방 js/lune/design/chick.js · sim/chick.luau · client ui/chickWindow.luau · 이벤트 창의 personal 배너).
+--  사용자: "아예기존 캐릭터가없는 신규유저들에게 병아리지원이벤트 상시적용되는거 설계해서 만들어봐"
+--  S650 사용자: "아예 캐릭터가 없는경우랑 레벨 50이하 캐릭터만 가진경우로 좀완화하자 / 그리고 병아리 이벤트+달빛버닝이 가능해야해"
+--  ① 자료 ② 누가(캐릭터가 없거나 모두 Lv.50 이하인 계정의 새 캐릭터 · 지우면 다음 캐릭터 · 계정에 한 번) ②-2 달빛 버닝과 함께 ③ 경험치 덤 ④ 출석(들어온 날마다) ⑤ 받기 ⑥ 저장
+--  ⑦ 창(「새 캐릭터로 시작」도) ⑧ 이벤트 창의 배너 ⑨ 고르기 · 만들기 화면의 글
+local CK = req("ReplicatedStorage/shared/lune/data/chick.generated")
+local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
+local RIDE = req("ReplicatedStorage/shared/lune/data/ride.generated")
+local WN = req("ReplicatedStorage/shared/lune/data/winter.generated")
+local Chick = req("ReplicatedStorage/shared/lune/sim/chick")
+local Winter = req("ReplicatedStorage/shared/lune/sim/winter")
+local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
+local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
+local Cash = req("ReplicatedStorage/shared/lune/sim/cash")
+local Titles = req("ReplicatedStorage/shared/lune/sim/titles")
+local Items = req("ReplicatedStorage/shared/lune/sim/items")
+local Account = req("ReplicatedStorage/shared/lune/sim/account")
+local EventTab = req("ReplicatedStorage/shared/lune/sim/eventTab")
+local Lang = req("ReplicatedStorage/shared/lune/lang")
+local Format = req("ReplicatedStorage/shared/lune/ui/format")
+local pixelText = req("Client/ui/pixelText")
+pixelText.Register("small", KIT.font.small, {})
+pixelText.Register("body", KIT.font.body, {})
+local DAY = 86400
+local T0 = 1796000000 -- (어느 날 — 날 번호만 쓴다)
+
+-- 계정에 캐릭터 하나를 만든다(서버 world.luau Chars "create"와 같은 차례: 만들기 전에 Chick.open으로 본다) → 그 캐릭터의 번호 · 병아리가 됐나 · 영웅 · open의 답
+--  level = 저장된 레벨(이미 있던 캐릭터를 꾸밀 때)
+local function create(acct, name, class, level)
+	local how = Chick.open(acct)
+	local h = Hero.new(1, class or "riven")
+	h.level = level or 1
+	local c = Account.add(acct, name, class or "riven", Hero.pack(h), 0)
+	local got = Chick.made(acct, how, c.id, T0)
+	return c.id, got, h, how
+end
+
+-- ---- ① 자료 ----
+do
+	expect(CK.grad == 100, "졸업 Lv.100")
+	local prev = 0
+	for _, r in CK.levels do
+		expect(r.lv > prev, "성장 보상의 레벨이 차례대로 " .. r.lv)
+		prev = r.lv
+		for _, g in r.give do
+			expect(g.k ~= "item" or (g.id ~= "bm_exp" and g.id ~= "bm_drop" and g.id ~= "yunseul"), ("Lv.%d: 경매장에 오르는 쿠폰 · 윤슬은 넣지 않는다(공짜 보상 = 교환 불가 — 사용자 11-25)"):format(r.lv))
+			local icon = Winter.partIcon(g)
+			expect(g.k == "gear" or g.k == "title" or (icon ~= nil and KIT.parts.pics.icons[icon] ~= nil), ("Lv.%d: 보상의 그림이 UI 키트에 있다(%s)"):format(r.lv, tostring(icon)))
+		end
+	end
+	eq(#CK.levels, 13, "성장 보상 열세 칸")
+	eq(CK.attend.days, 7, "출석 일곱 칸")
+	local pet = nil
+	for _, q in RIDE.pets do
+		if q.id == CK.pet then
+			pet = q
+		end
+	end
+	expect(pet ~= nil and pet.free == "chick", "펫 「아기 병아리」가 있다(팔지 않는다 — free chick)")
+	local CH = req("ReplicatedStorage/shared/lune/data/chars.generated").chars[CK.pet]
+	expect(CH ~= nil and (CH.size or 1) <= 0.45, "펫의 크기 = 다른 이벤트 펫처럼 작게(영웅보다 작게 — 시험 64가 키를 본다)")
+	expect(Cash.NTAG[CK.ntag] ~= nil, "이름표 「병아리 이름표」가 있다")
+	expect(KIT.parts.pics.icons["ride_" .. CK.pet] ~= nil and KIT.parts.icons.icons["ride_" .. CK.pet] ~= nil, "펫의 아이콘(18 · 24)이 UI 키트에")
+	for _, t in CK.titles do
+		expect(Titles.def(t.id) ~= nil, "칭호가 칭호 목록에 " .. t.id)
+	end
+	local e = EventTab.find("chick")
+	expect(e ~= nil and e.personal == true and e.win == "chick", "이벤트 창의 배너(그 계정의 것)")
+	-- 버닝과 같은 레벨의 장비 칸은 별도 같게(달빛 버닝의 줄)
+	for _, r in CK.levels do
+		for _, g in r.give do
+			if g.k == "gear" then
+				local want = if g.stage <= 20 then 3 elseif g.stage <= 50 then 5 elseif g.stage <= 90 then 7 else 10
+				eq(g.star, want, ("Lv.%d 장비의 별 = 달빛 버닝과 같은 줄"):format(r.lv))
+			end
+		end
+	end
+end
+
+-- ---- ② 누가 ----
+do
+	local acct = Account.new()
+	local a, got = create(acct, "병아리하나")
+	expect(got and Chick.isChick(acct, a), "캐릭터를 한 번도 만들지 않은 계정의 첫 캐릭터 = 병아리")
+	local b, got2 = create(acct, "둘째")
+	expect(not got2 and not Chick.isChick(acct, b), "둘째 캐릭터는 병아리가 아니다")
+	-- 지우면 다음 캐릭터가 이어받는다(받은 것은 그대로)
+	acct.ck.got[5] = true
+	Chick.deleted(acct, a)
+	Account.remove(acct, a)
+	expect(acct.ck.id == false, "졸업 전에 병아리를 지우면 자리가 빈다")
+	local c, got3 = create(acct, "셋째")
+	expect(got3 and Chick.isChick(acct, c), "다음에 만든 캐릭터가 병아리를 이어받는다")
+	expect(acct.ck.got[5] == true, "받은 보상은 받은 것으로 남는다(다시 받지 못한다)")
+	-- 졸업한 병아리를 지우면 그대로(다시 생기지 않는다)
+	acct.ck.gd = true
+	Chick.deleted(acct, c)
+	expect(acct.ck.id == c, "졸업한 병아리를 지워도 자리가 비지 않는다")
+	-- S656(2026-12-06 사용자 "지금 병아리 기준이 아무것도 안되는 캐릭터가 병아리 적용되는경우가 있고"): 지운 뒤 이어받기도 기준에 맞을 때만
+	--  (전에는 기준과 상관없이 — 병아리를 지운 뒤 남은 캐릭터를 Lv.50 넘게 키운 오래된 계정의 새 캐릭터도 병아리가 됐다)
+	do
+		local inh = Account.new()
+		local p1 = create(inh, "첫병아리")
+		local _, _, keep = create(inh, "남은캐릭")
+		Chick.deleted(inh, p1)
+		Account.remove(inh, p1)
+		inh.chars[1].hero.level = 120 -- (남은 캐릭터를 Lv.120까지 키웠다 · 만든 때 0 = 오래된 계정)
+		expect(keep ~= nil and inh.ck.id == false, "자리가 비었다")
+		local _, gotX, _, howX = create(inh, "기준밖")
+		expect(not gotX and howX == nil and inh.ck.id == false, "남은 캐릭터가 Lv.51 넘고 시작한 지 5일이 지났으면 이어받지 않는다(S656)")
+		for _, ch in inh.chars do
+			ch.made = T0 - 2 * DAY -- (시작한 지 이틀 된 계정이면 레벨이 높아도 이어받는다 — S651의 기준)
+		end
+		eq(Chick.open(inh, nil, nil, T0), "again", "시작한 지 5일 안이면 이어받는다(S656)")
+	end
+	-- 계정 전의 옛 저장을 옮긴 캐릭터 = 만든 때를 모른다(0 · 오래됨) — 전에는 옮긴 때로 적혀 「시작한 지 5일 안」이 오래 키운 캐릭터에도 맞았다(S656)
+	do
+		local oh = Hero.new(1, "riven")
+		oh.level = 90
+		local moved = Account.adopt(Hero.pack(oh), T0)
+		eq(moved.chars[1].made, 0, "옛 저장의 캐릭터는 만든 때 0")
+		expect(not Chick.isNew(moved, T0) and Chick.open(moved, nil, nil, T0) == nil, "그 계정(Lv.90)은 병아리 지원을 받지 않는다(S656)")
+	end
+	-- S650 사용자 "아예 캐릭터가 없는경우랑 레벨 50이하 캐릭터만 가진경우로 좀완화하자":
+	--  이미 캐릭터가 있던 계정(이 기능 전의 저장 — 칸이 없다)이라도 모든 캐릭터가 Lv.50 이하면 새 캐릭터가 병아리
+	local function oldAccount(levels)
+		local old = Account.new()
+		for i, lv in levels do
+			local h = Hero.new(1, "riven")
+			h.level = lv
+			Account.add(old, "옛" .. i, "riven", Hero.pack(h), 0)
+		end
+		local saved = Account.pack(old)
+		saved.ck = nil -- (그 전의 저장에는 칸이 없다)
+		return Account.unpack(saved)
+	end
+	eq(CK.openMax, 50, "받을 수 있는 계정 = 모든 캐릭터가 Lv.50 이하")
+	local back = oldAccount({ 12, 50 })
+	eq(Chick.open(back), "low", "Lv.12 · Lv.50 캐릭터만 가진 계정 = 받을 수 있다(Lv.50 포함)")
+	expect(Account.view(back).ckNew == true, "만들기 화면에 「이 캐릭터는 병아리 지원을 받습니다」(ckNew)")
+	local d, got4 = create(back, "새캐릭터")
+	expect(got4 and Chick.isChick(back, d), "모든 캐릭터가 Lv.50 이하인 계정의 새 캐릭터 = 병아리")
+	for _, c in back.chars do
+		expect(Chick.isChick(back, c.id) == (c.id == d), "이미 있던 캐릭터는 병아리가 되지 않는다 · 새 캐릭터만 " .. c.name)
+	end
+	expect(Chick.open(back) == nil and Account.view(back).ckNew == false, "계정에 한 번 — 다음 새 캐릭터는 아니다")
+	local tags = 0
+	for _, c in Account.view(back).chars do
+		if c.chick then
+			tags += 1
+			eq(c.id, d, "고르기 화면의 「병아리」 표시 = 병아리 캐릭터")
+		end
+	end
+	eq(tags, 1, "고르기 화면의 「병아리」 표시는 하나")
+	local high = oldAccount({ 12, 51 })
+	local e, got6 = create(high, "높은계정")
+	expect(Chick.open(high) == nil and not got6 and not Chick.isChick(high, e) and high.ck == false, "Lv.51 캐릭터가 하나라도 있으면 받지 않는다")
+	expect(Account.view(high).ckNew == false, "그 계정의 만들기 화면에는 알리지 않는다")
+	-- 들어와 있는 캐릭터는 지금 레벨로 본다(저장된 레벨보다 새것)
+	local live = oldAccount({ 40 })
+	local lid = live.chars[1].id
+	eq(Chick.open(live, lid, 40), "low", "Lv.40으로 들어와 있다 = 받을 수 있다")
+	eq(Chick.open(live, lid, 51), nil, "그 캐릭터가 Lv.51이 되면 닫힌다")
+	-- 모든 캐릭터를 지운 계정(병아리 기록이 없다) = 「아예 캐릭터가 없는」 계정
+	local gone = Account.new()
+	local x = create(gone, "곧지움")
+	gone.ck = false
+	Account.remove(gone, x)
+	local _, got5, _, how5 = create(gone, "다시")
+	expect(got5 and how5 == "new", "캐릭터가 하나도 없는 계정의 새 캐릭터 = 병아리(지운 적이 있어도)")
+	-- 기록이 있는 계정은 다시 열리지 않는다(지워도 이어받기만 — 받은 것은 그대로)
+	local once = Account.new()
+	local o1 = create(once, "한번")
+	once.ck.gd = true
+	Chick.deleted(once, o1)
+	Account.remove(once, o1)
+	local _, got7 = create(once, "또")
+	expect(not got7 and Chick.open(once) == nil, "졸업한 계정은 캐릭터를 모두 지워도 다시 받지 못한다")
+end
+
+-- ---- ②-2 달빛 버닝과 함께(S650 사용자 "병아리 이벤트+달빛버닝이 가능해야해") ----
+do
+	local at = Winter.FROM + 3 * DAY -- (겨울 이벤트 동안)
+	local acct = Account.new()
+	-- 서버의 만들기와 같은 차례: 병아리(Chick.open → made) 다음에 버닝(Winter.burnPick)
+	local a, got, h = create(acct, "버닝병아리")
+	expect(got and Chick.isChick(acct, a), "새 계정의 첫 캐릭터 = 병아리")
+	expect(Winter.burnPick(acct.wn, a, 1, at) == true, "그 캐릭터를 버닝으로도 정할 수 있다")
+	Winter.apply(acct.wn, h, a, at)
+	Chick.apply(acct, h, a)
+	expect(h.burn ~= nil and h.ckXp == 1, "한 캐릭터에 버닝(레벨업 1+1)과 병아리 덤(+100%)이 함께")
+	expect(Cash.expMul(h) >= 2 - 1e-9, ("사냥 경험치 배율 = 병아리 덤이 들어간다(%.2f배)"):format(Cash.expMul(h)))
+	h.level, h.xp = 10, 0
+	local ups = Hero.gainXp(h, Hero.xpNeed(h))
+	expect(ups == 2 and h.level == 12, ("Lv.10에서 한 레벨 = 버닝으로 두 레벨(%d → Lv.%d)"):format(ups, h.level))
+	-- 이미 버닝 캐릭터가 있는 계정(Lv.50 이하)도 새 캐릭터로 병아리를 받는다(버닝은 아니다)
+	local acct2 = Account.new()
+	local b1 = create(acct2, "버닝먼저")
+	acct2.ck = false -- (병아리 기록이 없는 계정으로)
+	Winter.burnPick(acct2.wn, b1, 1, at)
+	local b2, got2 = create(acct2, "그다음")
+	expect(got2 and Chick.isChick(acct2, b2) and acct2.wn.burn == b1, "버닝 캐릭터가 있어도 Lv.50 이하면 새 캐릭터가 병아리")
+end
+
+-- ---- ②-3 시작한 지 5일 안(S651 사용자 "레밸은 높아도 시작한지 5일 이내라면 키운캐릭터도 병아리지원받을수있고 이미완료한것도 보상받을수있게") ----
+do
+	local NOW = T0 + 40 * DAY
+	eq(CK.newDays, 5, "시작한 지 5일")
+	-- 캐릭터마다 { 레벨, 며칠 전에 만들었나 }
+	local function account(list)
+		local acct = Account.new()
+		for i, it in list do
+			local h = Hero.new(1, "riven")
+			h.level = it[1]
+			Account.add(acct, "키운" .. i, "riven", Hero.pack(h), if it[2] then NOW - it[2] * DAY else 0)
+		end
+		return acct
+	end
+	local a = account({ { 72, 3 } })
+	local cid = a.chars[1].id
+	expect(Chick.isNew(a, NOW) and Chick.canPick(a, NOW), "3일 전에 시작한 Lv.72 계정 = 키운 캐릭터로 정할 수 있다")
+	eq(Chick.open(a, nil, nil, NOW), "fresh", "그 계정의 새 캐릭터도 받는다(fresh — 레벨 상관없이)")
+	local v = Chick.view(a, cid, 72, NOW)
+	expect(v ~= nil and v.open and v.pick and v.lv == 72 and v.pct == 20 and v.can == 10 and v.name == "키운1",
+		("창의 판 = 「이 캐릭터로 시작」 · 덤 +20%% · 지난 보상 10칸(%s)"):format(if v then tostring(v.can) else "nil"))
+	local h = Hero.new(1, "riven")
+	h.level = 72
+	local ok = Chick.pick(a, h, cid, NOW)
+	expect(ok and Chick.isChick(a, cid) and h.ckXp == 0.2, "정했다: 키운 캐릭터 = 병아리 · 덤 +20%")
+	expect(a.ck.told == true and a.ck.gt == false, "시작 알림은 띄우지 않는다(정한 답이 알린다)")
+	eq(Chick.levelReady(a, cid, 72), 10, "이미 지난 레벨 보상 10칸을 받을 수 있다(Lv.5 ~ 70)")
+	local got = 0
+	for _, r in CK.levels do
+		got += Chick.takeLevel(a, h, cid, r.lv)
+		for i = 1, #h.gear do
+			h.gear[i] = false
+		end
+	end
+	eq(got, 10, "Lv.5 ~ 70 보상을 모두 받았다(Lv.80 이상은 아직)")
+	expect(a.bm.pets[CK.pet] == true, "Lv.10의 펫 「아기 병아리」도")
+	expect(not Chick.canPick(a, NOW) and not Chick.pick(a, h, cid, NOW), "계정에 한 번 — 다시 정하지 못한다")
+	expect(Chick.open(a, nil, nil, NOW) == nil, "정한 뒤 새 캐릭터는 아니다")
+	-- Lv.100을 넘은 캐릭터: 곧 졸업(덤 없음 · 졸업 알림 없음) · 열세 칸 모두
+	local big = account({ { 120, 1 } })
+	local bh = Hero.new(1, "riven")
+	bh.level = 120
+	expect(Chick.pick(big, bh, big.chars[1].id, NOW) and big.ck.gd and big.ck.gt and bh.ckXp == nil, "Lv.120 = 곧 졸업 · 덤 없음 · 졸업 알림도 없음")
+	eq(Chick.levelReady(big, big.chars[1].id, 120), 13, "Lv.120 = 열세 칸 모두 받을 수 있다")
+	-- 5일의 끝
+	expect(Chick.canPick(account({ { 72, 5 } }), NOW), "딱 5일(120시간) = 아직 안")
+	local late = account({ { 72, 5 } })
+	late.chars[1].made -= 1
+	expect(not Chick.canPick(late, NOW) and Chick.open(late, nil, nil, NOW) == nil, "5일하고 1초 = 지났다(Lv.72 = 받지 않는다)")
+	-- 5일이 지났지만 모두 Lv.50 이하 = 새 캐릭터만(S650 그대로) · 키운 캐릭터로는 정하지 못한다
+	local low = account({ { 30, 9 } })
+	expect(Chick.open(low, nil, nil, NOW) == "low" and not Chick.canPick(low, NOW), "9일 된 Lv.30 계정 = 새 캐릭터만")
+	local lv2 = Chick.view(low, low.chars[1].id, 30, NOW)
+	expect(lv2 and lv2.open and not lv2.pick, "그 창 = 「새 캐릭터로 시작」(정하는 단추 없음)")
+	-- 5일 안이고 모두 Lv.50 이하면 둘 다(키운 캐릭터로 · 새 캐릭터로)
+	local both = account({ { 30, 2 } })
+	expect(Chick.open(both, nil, nil, NOW) == "low" and Chick.canPick(both, NOW), "2일 된 Lv.30 계정 = 새 캐릭터도 · 키운 캐릭터도")
+	-- 시작한 때 = 가장 먼저 만든 캐릭터
+	local two = account({ { 72, 1 }, { 20, 8 } })
+	expect(not Chick.isNew(two, NOW), "8일 전에 만든 캐릭터가 있으면 5일이 지났다")
+	expect(not Chick.isNew(account({ { 72 } }), NOW), "만든 때를 모르면(0) 오래된 것으로")
+	-- 남의 캐릭터 · 없는 캐릭터로는 정하지 못한다
+	local other = account({ { 72, 1 } })
+	expect(not Chick.pick(other, bh, 999, NOW) and other.ck == false, "그 계정에 없는 캐릭터로는 정하지 못한다")
+	-- 만들 때(서버의 차례): 5일 안 · Lv.72 계정의 새 캐릭터 = 병아리
+	local mk = account({ { 72, 2 } })
+	local how = Chick.open(mk, nil, nil, NOW)
+	local nc = Account.add(mk, "새로", "riven", Hero.pack(Hero.new(1, "riven")), NOW)
+	expect(how == "fresh" and Chick.made(mk, how, nc.id, NOW) and Chick.isChick(mk, nc.id), "5일 안 · Lv.72 계정이 만든 새 캐릭터 = 병아리")
+end
+
+-- ---- ③ 경험치 덤 ----
+do
+	eq(Chick.xpPct(1), 100, "Lv.1 +100%")
+	eq(Chick.xpPct(29), 100, "Lv.29 +100%")
+	eq(Chick.xpPct(30), 50, "Lv.30 +50%")
+	eq(Chick.xpPct(69), 50, "Lv.69 +50%")
+	eq(Chick.xpPct(70), 20, "Lv.70 +20%")
+	eq(Chick.xpPct(99), 20, "Lv.99 +20%")
+	eq(Chick.xpPct(100), 0, "Lv.100 졸업 = 덤 없음")
+	local acct = Account.new()
+	local a, _, h = create(acct, "경험치")
+	Chick.apply(acct, h, a)
+	expect(h.ckXp == 1, "병아리 캐릭터에게 h.ckXp = 1.0")
+	expect(math.abs(Cash.expMul(h) - 2) < 1e-9, "사냥 경험치 배율 2배(덤 +100%)")
+	local b, _, h2 = create(acct, "남")
+	Chick.apply(acct, h2, b)
+	expect(h2.ckXp == nil, "다른 캐릭터에게는 덤이 없다")
+	h.level = 100
+	local gd, now = Chick.apply(acct, h, a)
+	expect(gd and now and acct.ck.gd and h.ckXp == nil, "Lv.100 = 졸업 · 덤이 끝난다")
+	local _, again = Chick.apply(acct, h, a)
+	expect(not again, "졸업은 한 번만 「막」 된다")
+	h.level = 50
+	Chick.apply(acct, h, a)
+	expect(h.ckXp == nil, "졸업 뒤에는 레벨이 낮아도 덤이 없다")
+end
+
+-- ---- ④ 출석 ----
+do
+	local acct = Account.new()
+	create(acct, "출석")
+	expect(Chick.tick(acct, T0), "첫날 한 칸")
+	expect(not Chick.tick(acct, T0 + 3600), "같은 날은 한 번")
+	eq(acct.ck.an, 1, "칸 1")
+	expect(Chick.tick(acct, T0 + 5 * DAY), "며칠 건너뛰고 와도 다음 칸(이어서 오지 않아도 된다)")
+	eq(acct.ck.an, 2, "칸 2")
+	for k = 3, 9 do
+		Chick.tick(acct, T0 + (k + 10) * DAY)
+	end
+	eq(acct.ck.an, 7, "일곱 칸에서 멈춘다")
+	-- 한국 시간의 자정에 바뀐다
+	local acct2 = Account.new()
+	create(acct2, "자정")
+	local midnight = (Chick.dayOf(T0) + 1) * DAY - 9 * 3600 -- 다음 날 0시(한국 시간)
+	Chick.tick(acct2, midnight - 1)
+	expect(Chick.tick(acct2, midnight), "한국 시간 0시에 다음 날")
+end
+
+-- ---- ⑤ 받기 ----
+do
+	local acct = Account.new()
+	local a, _, h = create(acct, "받기")
+	local b = create(acct, "남")
+	local n, why = Chick.takeLevel(acct, h, a, 5)
+	expect(n == 0 and why == "low", "Lv.1은 Lv.5 칸을 받지 못한다")
+	h.level = 12
+	n, why = Chick.takeLevel(acct, h, b, 5)
+	expect(n == 0 and why == "not", "병아리가 아닌 캐릭터로는 받지 못한다")
+	n, why = Chick.takeLevel(acct, h, a, 7)
+	expect(n == 0 and why == "bad", "없는 칸")
+	eq(Chick.levelReady(acct, a, 12), 2, "Lv.12 = Lv.5 · 10 두 칸")
+	n = Chick.takeLevel(acct, h, a, 10)
+	eq(n, 1, "Lv.10 칸을 받았다")
+	expect(acct.bm.pets[CK.pet] == true, "펫 「아기 병아리」가 계정에")
+	local gears, bound = 0, 0
+	for _, it in h.gear do
+		if type(it) == "table" and it.star == 3 then
+			gears += 1
+			if Items.bound(it) then
+				bound += 1
+			end
+		end
+	end
+	expect(gears >= 5 and bound == gears, ("장비 한 벌(별 3 · 교환 불가) %d / %d"):format(bound, gears))
+	n, why = Chick.takeLevel(acct, h, a, 10)
+	expect(n == 0 and why == "had", "같은 칸은 한 번")
+	-- 출석
+	n, why = Chick.takeAtt(acct, h, a, 1)
+	expect(n == 0 and why == "wait", "들어온 날이 없으면 출석 칸을 받지 못한다")
+	acct.ck.an = 7
+	-- S656(2026-12-06 사용자 "지금 병아리 기준이 아무것도 안되는 캐릭터가 병아리 적용되는경우가 있고"): 같은 계정의 다른 캐릭터는 출석 칸을 받지 못한다 · 노란 점도 없다
+	n, why = Chick.takeAtt(acct, h, b, 1)
+	expect(n == 0 and why == "not" and not acct.ck.ag[1], "병아리가 아닌 캐릭터로는 출석 칸도 받지 못한다(S656)")
+	eq(Chick.ready(acct, b, 12), 0, "병아리가 아닌 캐릭터에는 받을 것이 없다(노란 점 · S656)")
+	expect(Chick.ready(acct, a, 12) >= 7, "병아리 캐릭터에는 출석 일곱 칸이 받을 것으로")
+	for k = 1, 7 do
+		n = Chick.takeAtt(acct, h, a, k)
+		eq(n, 1, ("출석 %d칸을 받았다"):format(k))
+	end
+	expect(acct.bm.ntags[CK.ntag] == true, "7일째 = 이름표 「병아리 이름표」가 계정에")
+	expect(Titles.has(h, CK.attTitle), "7일째 = 칭호 「부지런한 병아리」")
+	eq(Chick.attReady(acct), 0, "다 받았다")
+	-- 다 받으면 배너가 사라진다
+	expect(Chick.shown(acct), "성장 보상이 남았으면 배너가 있다")
+	h.level = 100
+	for _, r in CK.levels do
+		Chick.takeLevel(acct, h, a, r.lv)
+		-- (가방이 차면 비운다 — 장비 열두 벌)
+		for i = 1, #h.gear do
+			h.gear[i] = false
+		end
+	end
+	expect(Chick.allDone(acct) and not Chick.shown(acct), "모두 받으면 배너가 사라진다")
+	expect(Titles.has(h, CK.title), "Lv.100 = 칭호 「다 자란 병아리」")
+end
+
+-- ---- ⑥ 저장 ----
+do
+	local acct = Account.new()
+	local a = create(acct, "저장")
+	acct.ck.got[5], acct.ck.got[10] = true, true
+	acct.ck.an, acct.ck.ad, acct.ck.ag[1] = 3, 20000, true
+	acct.ck.told = true
+	local back = Account.unpack(Account.pack(acct))
+	expect(typeof(back.ck) == "table" and back.ck.id == a, "병아리 캐릭터의 번호가 남는다")
+	expect(back.ck.got[5] and back.ck.got[10] and not back.ck.got[15], "받은 성장 보상")
+	expect(back.ck.an == 3 and back.ck.ad == 20000 and back.ck.ag[1] and not back.ck.ag[2], "출석 칸 · 받은 칸")
+	expect(back.ck.told == true and back.ck.gd == false, "알림 · 졸업")
+	acct.ck.id = false
+	local back2 = Account.unpack(Account.pack(acct))
+	expect(back2.ck ~= false and back2.ck.id == false, "지워서 빈 자리도 남는다")
+	expect(Account.unpack(Account.pack(Account.new())).ck == false, "받지 않는 계정 = false")
+end
+
+-- ---- ⑦ 창 ----
+local texts, buttons, boxes, groups, pics, hits = {}, {}, {}, {}, {}, {}
+local function frame(name)
+	local f = { Name = name, Visible = true, ZIndex = 1 }
+	function f:Destroy()
+		f.gone = true
+	end
 	return f
 end
-local function shown(f)
+local function alive(f)
 	while f do
-		if f.Visible == false or INFO[f].gone then
+		if f.gone then
 			return false
 		end
-		f = INFO[f].parent
+		f = f.parent
 	end
 	return true
 end
-local function absXY(f)
-	local x, y = 0, 0
-	while f and INFO[f] do
-		x += f.Position.X.Offset
-		y += f.Position.Y.Offset
-		f = INFO[f].parent
-	end
-	return x, y
-end
-local TEXT_OPTS = { font = true, outline = true, color = true, lines = true, line = true, z = true, raw = true, align = true }
-local COLOR = {}
-for name, c in KIT.ui.colors do
-	COLOR[name] = Color3.fromRGB(c[1], c[2], c[3])
-end
-strict(COLOR, "Ui.COLOR")
-local function isColor(c)
-	return typeofMock(c) == "Color3" -- (mock.luau의 typeof — 가짜 Color3를 알아본다)
-end
-MOCK("Client/lune/ui/ui", strict({
+local COLOR = setmetatable({}, { __index = function(_, k) return k end })
+MOCK("Client/lune/ui/ui", {
 	COLOR = COLOR,
-	group = function(parent, x, y, w, h, name)
-		return frame(name or "Group", parent, x, y, w, h, "group")
-	end,
-	box = function(parent, x, y, w, h, color, alpha, ...)
-		assert(select("#", ...) == 0, "Ui.box는 색 · 비침까지만 받는다")
-		assert(color == nil or isColor(color), "Ui.box의 색은 Color3")
-		assert(alpha == nil or type(alpha) == "number", "Ui.box의 비침은 수")
-		return frame("Box", parent, x, y, w, h, "box")
-	end,
+	M = { small = 10, smallLine = 14, body = 12, button = 26 },
+	measure = function(text, font) return (pixelText.Measure(text, font or "small")) end,
 	text = function(parent, value, x, y, width, opts)
-		opts = opts or {}
-		for k in opts do
-			assert(TEXT_OPTS[k], "Ui.text에 없는 opts." .. tostring(k))
-		end
-		assert(opts.font == nil or opts.font == "small" or opts.font == "body", "글씨 이름")
-		assert(opts.color == nil or isColor(opts.color), "Ui.text의 색은 Color3")
-		assert(opts.align == nil or opts.align == "left" or opts.align == "center" or opts.align == "right", "align")
-		local label = { Frame = frame("Text", parent, x, y, width, 12, "text"), Width = 40, Height = 12 }
-		local it = { label = label }
-		local rec = { value = value, parent = parent, width = width, font = opts.font or "small", lines = opts.lines or 1, frame = label.Frame }
-		function it.set(_, v)
-			assert(type(v) == "string", "글 칸에는 글(string)만 " .. typeof(v))
-			rec.value = v
-		end
-		function it.color(_, c)
-			assert(isColor(c), "글 칸의 색은 Color3")
-		end
-		function it.move() end
-		function it.show(_, on)
-			label.Frame.Visible = on
-		end
-		function it.size() return 40, 12 end
-		function it.destroy() end
-		table.insert(texts, rec)
-		return strict(it, "글 칸(Ui.text)")
+		local it = { parent = parent, value = value, x = x, y = y, width = width, opts = opts or {} }
+		function it.set(_, v) it.value = v end
+		function it.color(_, c) it.tint = c end
+		function it.show(_, on) it.shown = on end
+		table.insert(texts, it)
+		return it
+	end,
+	group = function(parent, x, y, w, h, name)
+		local f = frame(name or "Group")
+		f.parent, f.x, f.y, f.w, f.h = parent, x, y, w, h
+		table.insert(groups, f)
+		return f
+	end,
+	box = function(parent, x, y, w, h, color)
+		local f = frame("Box")
+		f.parent, f.x, f.y, f.w, f.h, f.color = parent, x, y, w, h, color
+		table.insert(boxes, f)
+		return f
+	end,
+	hasPic = function(name) return KIT.parts.pics.icons[name] ~= nil end,
+	pic = function(parent, name, x, y)
+		local p = { parent = parent, name = name, x = x, y = y }
+		table.insert(pics, p)
+		return p
+	end,
+	smallIcon = function(parent, name, x, y)
+		local p = { parent = parent, name = name, x = x, y = y, small = true }
+		table.insert(pics, p)
+		return p
 	end,
 	hit = function(parent)
-		local h = frame("Hit", parent, 0, 0, INFO[parent].w, INFO[parent].h, "hit")
-		local sig = { Connect = function(_, fn) INFO[parent].press = fn end }
-		INFO[h].sig = sig
-		-- (진짜 TextButton: Activated · MouseEnter …) — 창은 Activated만 쓴다
-		return setmetatable({}, { __index = function(_, k)
-			if k == "Activated" then
-				return sig
-			end
-			error("Ui.hit에 없는 칸 「" .. tostring(k) .. "」", 2)
-		end, __newindex = function(_, k, v) h[k] = v end })
+		local hh = { parent = parent }
+		hh.Activated = { Connect = function(_, fn) hh.fn = fn; parent.press = fn end }
+		table.insert(hits, hh)
+		return hh
 	end,
 	button = function(parent, text, x, y, w, onClick, opts)
-		opts = opts or {}
-		for k in opts do
-			assert(k == "main" or k == "h" or k == "font" or k == "pad", "Ui.button에 없는 opts." .. tostring(k))
-		end
-		local h = opts.h or 26
-		local b = { frame = frame("Button", parent, x, y, w, h, "button"), enabled = true }
-		local rec = { value = text, parent = parent, width = w - 6, font = opts.font or (if h >= 26 then "body" else "small"), lines = 1, frame = b.frame, button = b, click = onClick }
-		function b.setEnabled(_, on)
-			assert(type(on) == "boolean", "setEnabled에는 참 · 거짓 " .. typeof(on))
-			b.enabled = on
-		end
-		function b.setText(_, v)
-			assert(type(v) == "string", "단추 글은 string")
-			rec.value = v
-		end
-		function b.setMain(_, on)
-			assert(type(on) == "boolean", "setMain에는 참 · 거짓 " .. typeof(on))
-		end
-		table.insert(texts, rec)
-		table.insert(buttons, rec)
-		return strict(b, "단추(Ui.button)")
+		local b = { frame = frame("Button"), parent = parent, text = text, x = x, y = y, w = w, enabled = true, click = onClick, opts = opts or {} }
+		function b.setEnabled(_, on) b.enabled = on end
+		table.insert(buttons, b)
+		return b
 	end,
-}, "Ui"))
-local bound = {}
-SERVICE("RunService", { BindToRenderStep = function(_, name, _p, fn) bound[name] = fn end, UnbindFromRenderStep = function(_, name) bound[name] = nil end })
-SERVICE("Players", { LocalPlayer = { UserId = 1 } })
-local onClient = {}
-local wDeps = table.clone(deps)
-wDeps.clock = function() return clock.now end
-MOCK("ReplicatedStorage/shared/lune/net/net", {
-	Invoke = function(name, action, a, b)
-		assert(name == "Yut", "창이 부르는 것은 Yut")
-		return YG.on(sess[1], action, a, b, wDeps)
-	end,
-	OnClient = function(name, fn) onClient[name] = fn end,
 })
-local YW = req("Client/lune/ui/yutWindow")
-local opened = {}
-YW.init(req("ReplicatedStorage/shared/lune/net/net"), { open = function(id) table.insert(opened, id) end })
-expect(onClient.YutState ~= nil, "창이 YutState를 듣는다(boot가 init을 부른다)")
-toClient = function(v) onClient.YutState(v) end
-
-local function tick(dt)
-	clock.now += dt
-	YG.step(wDeps)
-	for _, fn in bound do
-		fn(dt)
-	end
-end
-local function byName(name)
-	for _, f in frames do
-		if f.Name == name and not INFO[f].gone then
-			return f
-		end
-	end
-	return nil
-end
-local function btn(name)
-	for _, r in buttons do
-		if r.frame.Name == name and not INFO[r.frame].gone then
-			return r
-		end
-	end
-	return nil
-end
-local function press(r, what)
-	expect(r ~= nil and shown(r.frame) and r.button.enabled, what .. " — 보이고 눌린다")
-	if r and r.button.enabled then
-		r.click()
-	end
-end
-local function hasText(value)
-	for _, r in texts do
-		if r.value == value and shown(r.frame) then
-			return true
-		end
-	end
-	return false
-end
+local CHARS_ALL = req("ReplicatedStorage/shared/lune/data/chars.generated")
+local sprites = {}
+MOCK("Client/lune/stage", { uiScale = 2, scale = 5, ratio = 2, onResize = function() end })
+MOCK("Client/lune/sprite", {
+	has = function(id) return CHARS_ALL.chars[id] ~= nil end,
+	new = function(parent, id)
+		local sp = { char = CHARS_ALL.chars[id], label = { Parent = true }, who = id, frames = 0, parent = parent }
+		function sp.set() sp.frames += 1 end
+		function sp.destroy() sp.gone = true end
+		table.insert(sprites, sp)
+		return sp
+	end,
+	frameAt = function() return 1 end,
+	sizeOn = function(s) return s end,
+})
+local bound = {}
+SERVICE("RunService", { Heartbeat = { Connect = function() return { Disconnect = function() end } end }, BindToRenderStep = function(_, name, _p, fn) bound[name] = fn end, UnbindFromRenderStep = function(_, name) bound[name] = nil end })
 local function fits(tag)
 	for _, it in texts do
-		if type(it.value) == "string" and it.value ~= "" and shown(it.frame) then
-			local font = it.font
-			if it.lines == 1 then
+		if type(it.value) == "string" and it.value ~= "" and alive(it.parent) then
+			local font = if it.opts.font == "body" or it.opts.font == "title" then it.opts.font else "small"
+			local lines = it.opts.lines or 1
+			if lines == 1 then
 				local wd = pixelText.Measure(it.value, font)
 				if wd > it.width and font == "body" and Lang.code ~= "ko" then
 					wd = pixelText.Measure(it.value, "small")
@@ -268120,557 +270190,3041 @@ local function fits(tag)
 			else
 				local wrapped = pixelText.Wrap(it.value, it.width, font)
 				local n = select(2, string.gsub(wrapped, "\n", "")) + 1
-				expect(n <= it.lines, ("%s: 글이 %d줄 안에 든다 「%s」(%d줄)"):format(tag, it.lines, Lang.t(it.value), n))
+				expect(n <= lines, ("%s: 글이 %d줄 안에 든다 「%s」(%d줄)"):format(tag, lines, Lang.t(it.value), n))
 			end
-			if Lang.code ~= "ko" then
-				expect(not Lang.hasHangul(Lang.t(it.value)), ("%s: 한글이 남지 않는다 「%s」 → 「%s」"):format(tag, it.value, Lang.t(it.value)))
-			end
+			expect(not (Lang.code == "en" and Lang.hasHangul(Lang.t(it.value))), ("%s: 영문 화면에 한글이 남지 않는다 「%s」"):format(tag, Lang.t(it.value)))
 		end
 	end
 end
-local function inside(tag, w, h, body)
-	for _, f in frames do
-		local inf = INFO[f]
-		if not inf.gone and shown(f) and inf.kind ~= "hit" and f ~= body then
-			local x, y = absXY(f)
-			expect(x >= -8 and y >= 0 and x + inf.w <= w and y + inf.h <= h, ("%s: 창 안에 「%s」(%d, %d, %d x %d)"):format(tag, f.Name, x, y, inf.w, inf.h))
+local function named(prefix)
+	local out = {}
+	for _, b in boxes do
+		if type(b.Name) == "string" and string.sub(b.Name, 1, #prefix) == prefix and alive(b) then
+			out[b.Name] = b
 		end
+	end
+	return out
+end
+do
+	local CW = req("Client/lune/ui/chickWindow")
+	eq(CW.attState({ ag = {}, an = 3, mine = false }, 1), "wait", "창: 병아리가 아닌 캐릭터에는 출석 칸의 「받기」가 없다(S656)")
+	eq(CW.attState({ ag = {}, an = 3, mine = true }, 1), "take", "창: 병아리 캐릭터는 들어온 날의 칸을 받는다")
+	for _, code in { "ko", "en" } do
+		Lang.set(code)
+		pixelText.SetTranslator(Lang.t)
+		local acct = Account.new()
+		local a, _, h = create(acct, "Chicky")
+		create(acct, "Second") -- (영문 이름 — 캐릭터 이름은 번역하지 않는다)
+		h.level = 12
+		acct.ck.an = 2
+		local sent = {}
+		local me = { level = 12, ck = { an = 2 } }
+		local ctx = {
+			me = function() return me end,
+			chick = function() return Chick.view(acct, a, h.level, T0) end,
+			chickDo = function(action, x)
+				table.insert(sent, { action, x })
+				local n = if action == "take" then Chick.takeLevel(acct, h, a, x) else Chick.takeAtt(acct, h, a, x)
+				return { ok = n > 0, msg = if n > 0 then "ok" else "no" }
+			end,
+		}
+		table.clear(texts)
+		table.clear(boxes)
+		table.clear(groups)
+		table.clear(pics)
+		table.clear(hits)
+		table.clear(sprites)
+		CW.sel = nil
+		local w, hh = CW.size()
+		expect(w + 36 <= 768 and hh + 44 + 20 <= 432, ("%s: 스마트폰의 화면 틀에 들어간다(%d x %d)"):format(code, w, hh))
+		local view = CW.build(frame("Body"), ctx, w, hh)
+		fits(code .. " 창")
+		local road, att = named("Road_"), named("Att_")
+		local nr, na = 0, 0
+		for _ in road do
+			nr += 1
+		end
+		for _ in att do
+			na += 1
+		end
+		eq(nr, 13, code .. ": 성장 보상 마디 열셋")
+		eq(na, 7, code .. ": 출석 칸 일곱")
+		for _, b in road do
+			expect(b.x >= 0 and b.x + b.w <= w, code .. ": 마디가 창 안에 " .. b.Name)
+		end
+		for _, b in att do
+			expect(b.x >= 0 and b.x + b.w <= w and b.y + b.h <= hh, code .. ": 출석 칸이 창 안에 " .. b.Name)
+		end
+		-- 띠의 펫 · 경험치 줄
+		expect(#sprites >= 1, code .. ": 띠에 병아리가 선다")
+		local xpShown = false
+		for _, it in texts do
+			if it.value == Format.fill(Chick.WORDS.xpLine, { n = 100, lv = 29 }) then
+				xpShown = true
+			end
+		end
+		expect(xpShown, code .. ": 띠에 「사냥 경험치 +100% · Lv.29까지」")
+		-- 받을 수 있는 마디(Lv.5 · 10)를 누르면 그 칸을 받는다
+		expect(road.Road_10 and road.Road_10.press, code .. ": Lv.10 마디를 누를 수 있다")
+		road.Road_10.press()
+		expect(#sent == 1 and sent[1][1] == "take" and sent[1][2] == 10, code .. ": Lv.10 마디 = take 10")
+		-- 받지 못하는 마디는 아래 칸에 그 보상의 글만
+		road.Road_50.press()
+		eq(#sent, 1, code .. ": Lv.50 마디는 보내지 않는다")
+		local det = false
+		for _, it in texts do
+			if it.value == Format.fill(Chick.WORDS.at, { n = 50 }) and alive(it.parent) then
+				det = true
+			end
+		end
+		expect(det, code .. ": 아래 칸 = 「Lv.50」의 보상")
+		-- 출석 칸
+		att = named("Att_")
+		att.Att_1.press()
+		expect(sent[#sent][1] == "att" and sent[#sent][2] == 1, code .. ": 출석 1칸 = att 1")
+		att = named("Att_")
+		att.Att_5.press()
+		expect(sent[#sent][2] ~= 5, code .. ": 아직인 출석 칸은 보내지 않는다")
+		fits(code .. " 누른 뒤")
+		-- 내 상태가 같으면 다시 짓지 않는다
+		local nb = #boxes
+		for _ = 1, 20 do
+			view.refresh(me)
+		end
+		eq(#boxes, nb, code .. ": 바뀐 것이 없으면 다시 짓지 않는다")
+		-- 병아리가 아닌 캐릭터로 연 창
+		local ctx2 = { chick = function() return Chick.view(acct, a + 1, 30, T0) end }
+		table.clear(texts)
+		CW.build(frame("Body2"), ctx2, w, hh)
+		fits(code .. " 다른 캐릭터")
+		-- 아직 시작하지 않은 계정(모든 캐릭터가 Lv.50 이하 — S650): 「새 캐릭터를 만들면 그 캐릭터가 병아리가 된다」
+		local low = Account.new()
+		local l1 = create(low, "Lowbie")
+		low.ck = false
+		expect(Chick.view(low, l1, 51, T0) == nil, code .. ": Lv.51이면 창의 판이 없다")
+		local lv3 = Chick.view(low, l1, 30, T0)
+		expect(lv3 ~= nil and lv3.open == true and lv3.ready == 0, code .. ": Lv.30 계정 = 「새 캐릭터로 시작」의 판")
+		table.clear(texts)
+		table.clear(boxes)
+		local sentLow = 0
+		local v3 = CW.build(frame("Body3"), { chick = function() return lv3 end, chickDo = function() sentLow += 1 return { ok = false } end }, w, hh)
+		fits(code .. " 새 캐릭터로 시작")
+		local saw, sawXp = false, false
+		for _, it in texts do
+			if it.value == Chick.WORDS.openStatus and alive(it.parent) then
+				saw = true
+			end
+			if it.value == Format.fill(Chick.WORDS.openXp, { n = 100 }) then
+				sawXp = true
+			end
+		end
+		expect(saw and sawXp, code .. ": 「새 캐릭터를 만들면 …」 · 「새 캐릭터: 사냥 경험치 +100%」")
+		local road3 = named("Road_")
+		road3.Road_5.press()
+		eq(sentLow, 0, code .. ": 시작 전에는 받기를 보내지 않는다")
+		v3.destroy()
+		-- 시작한 지 5일 안(S651): 「이 캐릭터로 시작」 → 한 번 더 묻기 → 정하기 = pick
+		local fa = Account.new()
+		local fh = Hero.new(1, "riven")
+		fh.level = 72
+		local fc = Account.add(fa, "Grown", "riven", Hero.pack(fh), T0 - 2 * DAY)
+		local pv = Chick.view(fa, fc.id, 72, T0)
+		expect(pv ~= nil and pv.pick and pv.can == 10, code .. ": 시작한 지 2일 · Lv.72 = 「이 캐릭터로 시작」의 판")
+		table.clear(texts)
+		table.clear(boxes)
+		table.clear(buttons)
+		local sentPick = {}
+		local v4 = CW.build(frame("Body4"), { chick = function() return pv end, chickDo = function(action, x)
+			table.insert(sentPick, { action, x })
+			return { ok = true, msg = "ok" }
+		end }, w, hh)
+		fits(code .. " 이 캐릭터로 시작")
+		local function btn(nm)
+			local found = nil
+			for _, b in buttons do
+				if b.frame.Name == nm and alive(b.parent) then
+					found = b
+				end
+			end
+			return found
+		end
+		local sawPick = false
+		for _, it in texts do
+			if it.value == Format.fill(Chick.WORDS.pickGifts, { n = 10 }) and alive(it.parent) then
+				sawPick = true
+			end
+		end
+		expect(sawPick, code .. ": 「지난 레벨 보상 10칸도 받는다」")
+		expect(btn("PickBtn") ~= nil, code .. ": 「이 캐릭터로 시작」 단추")
+		btn("PickBtn").click()
+		expect(#sentPick == 0 and btn("PickYes") ~= nil and btn("PickNo") ~= nil, code .. ": 누르면 한 번 더 묻는다(아직 보내지 않는다)")
+		fits(code .. " 묻기")
+		btn("PickNo").click()
+		expect(btn("PickBtn") ~= nil and btn("PickYes") == nil and #sentPick == 0, code .. ": 그만두기 = 처음으로")
+		btn("PickBtn").click()
+		btn("PickYes").click()
+		expect(#sentPick == 1 and sentPick[1][1] == "pick", code .. ": 정하기 = pick")
+		v4.destroy()
+		view.destroy()
+		expect(bound.LuneChickWindow == nil, code .. ": 창을 닫으면 장마다의 일이 멈춘다")
 	end
 end
 
-for _, code in { "ko", "en", "es", "th", "ja" } do
+-- ---- ⑧ 이벤트 창의 배너(그 계정의 것) ----
+do
+	local EW = req("Client/lune/ui/eventWindow")
+	for _, code in { "ko", "en" } do
+		Lang.set(code)
+		pixelText.SetTranslator(Lang.t)
+		EventTab.clock = function() return Winter.at({ 2027, 3, 3 }) + 3600 end -- (겨울 배너가 없는 날)
+		EventTab.mine.chick = nil
+		eq(#EventTab.list(), 0, code .. ": 받지 않는 계정 = 배너 없음")
+		local CWD = Chick.WORDS
+		EventTab.mine.chick = { text = Format.fill(CWD.bannerState, { lv = 12, max = 100 }),
+			lines = { Format.fill(CWD.xpLine, { n = 100, lv = 29 }), Format.fill(CWD.lvGift, { lv = 10, what = Winter.partText({ k = "pet", id = CK.pet }) }) } }
+		local list = EventTab.list()
+		expect(#list == 1 and list[1].def.id == "chick", code .. ": 병아리 지원의 배너")
+		table.clear(texts)
+		table.clear(groups)
+		table.clear(sprites)
+		local opened = nil
+		local w, h = EW.size()
+		EW.build(frame("Body"), { eventOpen = function(e) opened = e end, eventReady = function(id) return id == "chick" end }, w, h)
+		fits(code .. " 배너")
+		local banner = nil
+		for _, g in groups do
+			if g.Name == "Banner_chick" and alive(g) then
+				banner = g
+			end
+		end
+		expect(banner ~= nil, code .. ": 배너가 지어진다")
+		local S = WN.tab.layout
+		for _, it in texts do
+			if it.parent == banner then
+				expect(it.y + 10 <= S.h - S.ground, ("%s: 배너의 글이 풀밭 위에 「%s」"):format(code, Lang.t(it.value)))
+			end
+		end
+		expect(#sprites >= 1, code .. ": 배너에 병아리가 선다")
+		banner.press()
+		expect(opened ~= nil and opened.win == "chick", code .. ": 누르면 병아리 지원 창")
+		-- 아직 시작하지 않은 계정의 배너(S650 — boot.luau가 me.ck.open으로 짓는 그대로)
+		EventTab.mine.chick = { text = CWD.openState, lines = { Format.fill(CWD.openXp, { n = Chick.xpPct(1) }), Format.fill(CWD.openRule, { lv = CK.openMax }) } }
+		table.clear(texts)
+		table.clear(groups)
+		EW.build(frame("BodyOpen"), { eventOpen = function() end, eventReady = function() return false end }, w, h)
+		fits(code .. " 「새 캐릭터로 시작」 배너")
+		-- 시작한 지 5일 안 · 키운 캐릭터(S651 — boot.luau가 me.ck.pick으로 짓는 그대로)
+		EventTab.mine.chick = { text = CWD.pickState, lines = { Format.fill(CWD.pickXp, { n = 20 }), Format.fill(CWD.pickGifts, { n = 10 }) } }
+		table.clear(texts)
+		table.clear(groups)
+		EW.build(frame("BodyPick"), { eventOpen = function() end, eventReady = function() return true end }, w, h)
+		fits(code .. " 「이 캐릭터로 시작」 배너")
+		EventTab.mine.chick = nil
+	end
+	EventTab.clock = os.time
+end
+
+-- ---- ⑨ 캐릭터 고르기 · 만들기 화면의 글(S650 — client title.luau: 만들기 화면 제목 아래 300 · 고르기 화면의 표시 · 지우기 경고 348에 세 줄) ----
+for _, code in { "ko", "en" } do
 	Lang.set(code)
 	pixelText.SetTranslator(Lang.t)
-	reset()
-	table.clear(frames)
-	table.clear(texts)
-	table.clear(buttons)
-	table.clear(opened)
-	YW.last = nil
-	local A, B = person(1, "Garam"), person(2, "Narae")
-	local w, h = YW.size()
-	expect(w + 36 <= 768 and h + 44 + 20 <= 432, ("%s: 스마트폰의 화면 틀에 들어간다(%d x %d)"):format(code, w, h))
-	local body = frame("Body", nil, 0, 0, w, h, "group")
-	local ok, view = pcall(YW.build, body, {}, w, h)
-	expect(ok, code .. ": 창을 끝까지 짓는다 — " .. tostring(view))
-	if not ok then
-		continue
+	local CWD = Chick.WORDS
+	local lines = { CWD.createNote, Format.fill(CWD.xpLine, { n = Chick.xpPct(1), lv = Chick.xpTo(1) }), Format.fill(CWD.lvGift, { lv = 10, what = Winter.partText({ k = "pet", id = CK.pet }) }), CWD.createBurn }
+	for _, s in lines do
+		local wd = pixelText.Measure(s, "small")
+		expect(wd <= 300, ("%s: 만들기 화면의 글이 300 안에 「%s」(%d)"):format(code, Lang.t(s), wd))
+		expect(not (code == "en" and Lang.hasHangul(Lang.t(s))), code .. ": 영문 " .. Lang.t(s))
 	end
-	-- 목록(판이 없다)
-	expect(shown(byName("Lobby")) and not shown(byName("Game")), code .. ": 앉지 않았으면 목록")
-	expect(hasText(W.none), code .. ": 「열린 판이 없습니다」")
-	fits(code .. " 빈 목록")
-	-- 다른 사람이 판을 연다 → 2초 뒤 목록에 보인다
-	on(B, "make")
-	tick(2.1)
-	expect(not hasText(W.none) and hasText("Narae"), code .. ": 2초마다 목록을 다시 묻는다 — 연 사람의 이름")
-	expect(hasText(Format.fill(W.waiting, { n = 1, max = D.seats })), code .. ": 「기다리는 중 1 / 4」")
-	fits(code .. " 목록")
-	inside(code .. " 목록", w, h, body)
-	-- 앉기 → 판
-	press(btn("Do_yutJoin1"), code .. ": 「앉기」")
-	expect(YG.at[1] ~= nil, code .. ": 그 판에 앉았다")
-	expect(shown(byName("Game")) and not shown(byName("Lobby")), code .. ": 앉으면 판")
-	expect(hasText(W.hostWait), code .. ": 방장이 아니면 「방장이 「시작」을 누르면 …」")
-	expect(not shown(btn("Do_yutStart").frame), code .. ": 방장이 아니면 「시작」이 없다")
-	fits(code .. " 기다리는 판")
-	inside(code .. " 기다리는 판", w, h, body)
-	-- 방장이 컴퓨터를 넣고 시작한다(1번 사람의 창은 YutState로 받는다)
-	on(B, "bot")
-	on(B, "start")
-	local t = YG.tables[YG.at[1]]
-	expect(t and t.phase == "play", code .. ": 시작")
-	expect(hasText(W.began), code .. ": 「판이 시작되었습니다」")
-	local nFrames = #frames
-	-- 갈 곳 네모는 말들 위
-	local gz, pz = math.huge, -math.huge
-	for _, f in frames do
-		if string.match(f.Name, "^Ghost%d") then
-			gz = math.min(gz, f.ZIndex)
-		elseif string.match(f.Name, "^Piece%d") then
-			pz = math.max(pz, f.ZIndex)
-		end
+	expect(pixelText.Measure(CWD.tag, "small") <= 120, code .. ": 「병아리」 표시")
+	-- 창 아래 칸의 단추(S651 — 높이 24 = 작은 글꼴 · 글 칸 = 폭 - 6)
+	for _, it in { { CWD.pickBtn, 118 }, { CWD.pickYes, 74 }, { CWD.pickNo, 74 } } do
+		local wd = pixelText.Measure(it[1], "small")
+		expect(wd <= it[2], ("%s: 단추의 글이 든다 「%s」(%d / %d)"):format(code, Lang.t(it[1]), wd, it[2]))
+		expect(not (code == "en" and Lang.hasHangul(Lang.t(it[1]))), code .. ": 단추 영문 " .. Lang.t(it[1]))
 	end
-	expect(gz > pz, ("%s: 「갈 곳」 네모(ZIndex %s)가 말(ZIndex %s) 위"):format(code, tostring(gz), tostring(pz)))
-	-- 끝까지: 내 차례면 누른다 · 아니면 기다린다(B는 시간이 넘어 컴퓨터가 대신 · 컴퓨터는 제 차례에)
-	local myThrows, myMoves, ghostPress, chipPress = 0, 0, 0, 0
-	local sawCatch = false
-	local checks = 0
-	for step = 1, 30000 do
-		if t.phase ~= "play" then
-			break
-		end
-		tick(0.25)
-		if t.phase ~= "play" then
-			break
-		end
-		local seat = Yut.current(t.st)
-		if t.seats[seat].uid == 1 and not t.st.seats[seat].bot then
-			local thr = btn("Do_yutThrow")
-			if t.st.phase == "throw" and thr.button.enabled then
-				press(thr, code .. ": 「윷 던지기」")
-				myThrows += 1
-			elseif t.st.phase == "move" then
-				-- 보이는 갈 곳을 누른다(없으면 다른 나온 윷을 고른다)
-				local g = nil
-				for i = 1, 6 do
-					local f = byName("Ghost" .. i)
-					if f and shown(f) then
-						g = f
-						break
-					end
-				end
-				if g then
-					local n0 = t.ev.n
-					INFO[g].press()
-					if t.ev.n == n0 + 1 and t.ev.kind == "move" then
-						myMoves += 1
-						ghostPress += 1
-						if t.ev.catch and #t.ev.catch > 0 then
-							sawCatch = true
-						end
-					end
-				else
-					-- (고른 윷으로는 갈 곳이 없다 — 다음 나온 윷을 고른다: 차례로 하나씩)
-					local nChips = math.min(#t.st.results, D.look.chip.max)
-					if nChips > 0 then
-						chipPress += 1
-						local c = btn("Do_yutChip" .. ((chipPress - 1) % nChips + 1))
-						if c and shown(c.frame) and c.button.enabled then
-							c.click()
-						end
-					end
-				end
-			end
-		end
-		if step % 60 == 0 and checks < 12 then
-			checks += 1
-			fits(("%s 두는 중 %d"):format(code, checks))
-			inside(("%s 두는 중 %d"):format(code, checks), w, h, body)
-		end
-	end
-	eq(t.phase, "end", code .. ": 판이 끝난다")
-	expect(myThrows > 0 and myMoves > 0, ("%s: 창의 단추로 던지고(%d) 옮겼다(%d)"):format(code, myThrows, myMoves))
-	eq(#frames, nFrames, code .. ": 두는 동안 새 틀을 짓지 않는다(누른 것이 사라지지 않게)")
-	tick(0.25)
-	-- 끝난 판: 등수 · 이긴 판
-	expect(hasText(Format.fill(W.rank, { n = 1 })) and hasText(Format.fill(W.rank, { n = 3 })), code .. ": 자리마다 등수")
-	local mySeat = seatOf(t, 1)
-	expect(hasText(Format.fill(W.countWin, { n = A.acct.yut.w })), ("%s: 「이긴 판 %d」"):format(code, A.acct.yut.w))
-	expect(t.wins[mySeat] == A.acct.yut.w, code .. ": 이긴 판 수 = 계정의 수")
-	fits(code .. " 끝난 판")
-	inside(code .. " 끝난 판", w, h, body)
-	-- 「· 」로 이은 맨 위 줄은 앞뒤가 그대로 번역된다(그려 보니 영문이 「Table closes in Narae wins! · 13s」였다 — {sec}가 글 자리라 앞 글까지 잡았다 → lang NUMSLOT에 sec)
-	if code ~= "ko" then
-		for _, pair in { { Format.fill(W.winner, { name = "Narae" }), Format.fill(W.closeIn, { sec = 13 }) }, { Format.fill(W.turnOf, { name = "Narae" }), Format.fill(W.left, { sec = 9 }) }, { W.turnMe, Format.fill(W.left, { sec = 12 }) } } do
-			eq(Lang.t(pair[1] .. " · " .. pair[2]), Lang.t(pair[1]) .. " · " .. Lang.t(pair[2]), code .. ": 이은 줄의 번역 「" .. pair[1] .. " · " .. pair[2] .. "」")
-		end
-	end
-	-- 닫힘 → 목록
-	tick(D.endStay + 0.5)
-	expect(YG.at[1] == nil, code .. ": 판이 닫혔다")
-	expect(shown(byName("Lobby")) and not shown(byName("Game")), code .. ": 닫히면 다시 목록")
-	-- 「판 만들기」 → 방장의 단추 → 혼자서는 「시작」이 꺼져 있다 → 컴퓨터 넣기 → 시작 → 「판에서 나가기」
-	press(btn("Do_yutMake"), code .. ": 「판 만들기」")
-	expect(shown(btn("Do_yutStart").frame) and not btn("Do_yutStart").button.enabled, code .. ": 혼자면 「시작」이 꺼져 있다")
-	expect(hasText(W.needMore), code .. ": 「두 자리 이상이면 …」")
-	press(btn("Do_yutBot"), code .. ": 「컴퓨터 넣기」")
-	fits(code .. " 방장")
-	inside(code .. " 방장", w, h, body)
-	press(btn("Do_yutStart"), code .. ": 「시작」")
-	expect(YG.tables[YG.at[1]].phase == "play", code .. ": 컴퓨터와 시작")
-	for _ = 1, 400 do
-		tick(0.25)
-		local t2 = YG.tables[YG.at[1]]
-		if t2.phase == "play" and t2.st.phase == "throw" and t2.seats[Yut.current(t2.st)].uid == 1 then
-			press(btn("Do_yutThrow"), code .. ": 컴퓨터와 — 던지기")
-			break
-		end
-	end
-	press(btn("Do_yutLeave"), code .. ": 「판에서 나가기」")
-	expect(YG.at[1] == nil and shown(byName("Lobby")), code .. ": 나가면 목록")
-	view.destroy()
-	eq(next(bound), nil, code .. ": 창을 닫으면 매 장의 일을 푼다")
-	-- 창이 닫혀 있을 때 내 판이 시작되면 창이 열린다
-	on(A, "make")
-	on(A, "bot")
-	on(A, "start")
-	expect(#opened == 1 and opened[1] == "yut", code .. ": 창이 닫혀 있어도 내 판이 시작되면 창을 연다")
-	expect(YW.last and YW.last.phase == "play", code .. ": 받은 판을 둔다(창을 열면 그것부터)")
+	local wrapped = pixelText.Wrap(CWD.removeChick, 348, "small")
+	expect(select(2, string.gsub(wrapped, "\n", "")) + 1 <= 3, code .. ": 지우기 경고가 세 줄 안에")
+	expect(not (code == "en" and Lang.hasHangul(Lang.t(CWD.removeChick))), code .. ": 지우기 경고 영문")
+end
+if not LANG_SWEEP then
+	pixelText.SetTranslator(nil)
 end
 Lang.set("ko")
-pixelText.SetTranslator(nil)
-toClient = nil
 
 end)
-runTest('51_lune_attend_achieve', function()
--- 「달의 계승자」 — 출석 보상 · 업적(2026-10-15 · 사용자: "출석보상, 업적 만들어야합니다")
---  셈: shared/lune/sim/attend.luau · achieve.luau · gift.luau / 서버: world.luau의 onAttend · onAchieve · achTick / 저장: account.luau의 att · ach
---  보는 것: 한국 시간의 자정 · 달이 바뀌는 때 · 하루 한 칸 · 28칸에서 멈춤 · 앞에서부터 받기 · 가방이 차면 남김 · 저장 /
---   업적의 지역(맵 · 몬스터 종류) · 단계(앞 단계 뒤에 보인다 · 한 번에 여러 단계) · 셈 · 받기 · 모두 받기 · 점수 · 등급 · 저장 · 서버의 흐름(띠 · 창 · 메뉴의 점)
-local ATT = req("ReplicatedStorage/shared/lune/data/attend.generated")
-local ACH = req("ReplicatedStorage/shared/lune/data/achieve.generated")
-local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-local Attend = req("ReplicatedStorage/shared/lune/sim/attend")
-local Achieve = req("ReplicatedStorage/shared/lune/sim/achieve")
-local Gift = req("ReplicatedStorage/shared/lune/sim/gift")
-local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
-local Items = req("ReplicatedStorage/shared/lune/sim/items")
+runTest('246_lune_thai_es_text', function()
+-- 「달의 계승자」 — 스페인어 · 태국어 화면(2026-12-06 S663 사용자 "인게임 언어전환 태국어,스페인어 만들고, 스페인어쓰는 언어권 적용하면된다").
+--  ① 언어 고르기: 로블록스의 언어가 스페인어(es-*) · 태국어(th-*)면 그 말 · 설정 창에서 고른 것이 먼저
+--  ② 실제 사전(data/lang_es · lang_th.generated)이 영문 사전 위에 얹힌다(없는 글은 영문)
+--  ③ 도트 글씨(client/modules/ui/pixelText.luau)의 태국어: 위아래 부호는 폭이 0이고 앞 글자 위아래에 놓인다 ·
+--     성조 부호는 윗모음 위로 올라간다 · ำ 는 ํ + า 로 나뉘고 성조 부호가 ํ 위로 · 높은 자음(ป ฝ ฟ ฬ) 위 부호는 왼쪽으로 2점 ·
+--     폭 없는 빈칸(U+200B)은 그리지 않고 줄을 바꿀 수 있는 자리 · 태국어 화면은 줄 사이가 2점 더
+local Lang = req("ReplicatedStorage/shared/lune/lang")
+eq(Lang.pick("th-th", nil), "th", "로블록스의 언어가 태국어면 태국어")
+eq(Lang.pick("es-mx", nil), "es", "중남미 스페인어면 스페인어")
+eq(Lang.pick("es-es", "auto"), "es", "자동 = 로블록스의 언어")
+eq(Lang.pick("en-us", "th"), "th", "설정 창에서 고른 것이 먼저")
+eq(Lang.pick("ja-jp", nil), "ja", "로블록스의 언어가 일본어면 일본어(S664)")
+eq(Lang.pick("de-de", nil), "en", "못 그리는 말은 영문")
+
+local Z = utf8.char(0x200B)
+Lang.set("es")
+eq(Lang.t("자동"), "Auto", "스페인어 사전")
+eq(Lang.t("언어"), "Idioma", "스페인어 사전")
+Lang.set("th")
+eq((string.gsub(Lang.t("언어"), Z, "")), "ภาษา", "태국어 사전")
+-- 일본어 사전(S664 — data/lang_ja.generated: 8,987줄 모두 · 줄을 바꿀 자리에 폭 없는 빈칸)
+Lang.set("ja")
+eq(Lang.t("자동"), "自動", "일본어 사전")
+eq(Lang.t("장착"), "装備", "일본어 사전 — 장착 = 装備")
+eq((string.gsub(Lang.t("내 캐릭터"), Z, "")), "自分のキャラ", "일본어 사전(빈칸을 빼면)")
+eq(Lang.t("2차"), "2次", "숫자 자리도 일본어에")
+Lang.set("ko")
+
+local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
+local text = req("Client/ui/pixelText")
+text.SetTranslator(nil)
+local M = KIT.font.more.body
+text.RegisterMore("body", M, "rbxassetid://1")
+text.SetMarks(KIT.font.thai)
+
+-- 폭: 부호는 폭이 없다(ต ั ้ ง ค ่ า = 6 · 0 · 0 · 6 · 6 · 0 · 6)
+eq((text.Measure("ตั้งค่า", "body")), 24, "태국어 폭 — 부호는 0")
+eq((text.Measure("น้ำ", "body")), 12, "ำ 는 한 글자 폭")
+eq((text.Measure("กา" .. Z .. "กา", "body")), 24, "폭 없는 빈칸은 0")
+eq(text.Wrap("กา" .. Z .. "กา", 15, "body"), "กา\nกา", "폭 없는 빈칸에서 줄을 바꾼다")
+eq(text.Wrap("กา" .. Z .. "กา", 30, "body"), "กา" .. Z .. "กา", "들어가면 그대로 잇는다")
+
+-- 줄 사이(태국어 화면 — boot의 LineExtra): 줄과 줄 사이에만 더하고 한 줄 글의 높이는 그대로
+text.LineExtra = function()
+	return 2
+end
+eq(select(2, text.Measure("ก", "body")), 14, "한 줄 글의 높이는 그대로")
+eq(select(2, text.Measure("ก\nก\nก", "body")), 14 * 3 + 2 * 2, "줄 사이마다 2점 더")
+text.LineExtra = nil
+
+-- 그린 자리(점 — 글자 그림의 왼쪽 위): 덧붙인 글자판의 글자는 up만큼 위에서 · ox만큼 왼쪽에서
+local function placed(s: string)
+	local label = text.new(nil, { Text = s, Font = "body" })
+	local out = {}
+	for _, g in label._glyphs do
+		table.insert(out, { g.Position.X.Offset, g.Position.Y.Offset })
+	end
+	return out
+end
+local up = M.up
+local p = placed("ตั้ง") -- ต ั ้ ง
+eq(#p, 4, "ตั้ง = 네 글자")
+eq(p[1][1], 0, "ต")
+eq(p[2][1], 0, "ั 는 앞 글자 위(폭 6 - 6)")
+eq(p[2][2], -up, "ั 는 제자리 높이")
+eq(p[3][1], 1, "้ 는 앞 글자 위(폭 6 - 5)")
+eq(p[3][2], -up - 4, "้ 는 ั 위로 4점(ั 의 윗선 11 - 성조의 자리 7)")
+eq(p[4][1], 6, "ง")
+
+p = placed("น้ำ") -- น ํ ้ า (ำ 를 나누고 ํ 를 성조 앞에)
+eq(#p, 4, "น้ำ = น ํ ้ า")
+eq(p[2][2], -up, "ํ 는 제자리")
+eq(p[3][2], -up - 4, "้ 는 ํ 위로 4점")
+eq(p[4][1], 6, "า 는 다음 칸")
+
+p = placed("ปี") -- 높은 자음 위의 부호는 왼쪽으로 2점
+eq(p[2][1], 6 - 5 - 2, "ปี 의 ี 는 ป 의 기둥을 비켜 왼쪽으로 2점")
+p = placed("กี")
+eq(p[2][1], 6 - 5, "กี 의 ี 는 제자리")
+
+p = placed("á")
+eq(p[1][2], -up, "스페인어 글자는 up만큼 위에서(악센트 자리)")
+
+-- 설정 창의 언어 단추 여섯(자동 · 한국어 · English · Español · ไทย · 日本語 — S664)이 창 폭에 들고, 이름이 단추 안(폭 - 6 · 높이 22 단추라 작은 글씨)에 든다 · 태국어 화면의 글꼴 출처 줄이 한 줄에 든다
+text.Register("small", KIT.font.small, {}) -- (the game registers the small font at boot — client/lune/ui/ui.luau)
+text.RegisterMore("small", KIT.font.more.small, "")
+local Layout = req("ReplicatedStorage/shared/lune/ui/layout")
+local S = Layout.SOUND
+local G = S.lang
+eq(#G.choices, 6, "언어 단추 여섯")
+expect(#G.choices * G.btnW + (#G.choices - 1) * (G.btnGap or 8) <= S.w, "언어 단추가 창 폭에 든다")
+for _, def in G.choices do
+	expect(text.Measure(def[2], "small", true) <= G.btnW - 6, "단추 안에 든다: " .. def[2])
+	expect(not string.find(text.Fit(def[2], G.btnW - 6, 1, "small", true), "?", 1, true), "글자판에 있는 글자: " .. def[2])
+end
+expect(type(G.credit) == "string" and text.Measure(G.credit, "small", true) <= S.w, "태국 글자 글꼴의 출처가 한 줄에 든다")
+
+-- 칸에 들지 않는 글은 사전의 짧은 말(「@short 한국어」 — pixelText.Shorten · 2026-12-06 S663): 스페인어 「Rechazar」 47점 > 단추 안 40점 → 「Negar」
+text.SetTranslator(Lang.t)
+Lang.set("es")
+eq(text.Shorten("거절", 40, "small"), "Negar", "단추에 안 들면 짧은 말")
+eq(text.Shorten("거절", 60, "small"), "거절", "들면 그대로(화면의 말로는 그리면서 바꾼다)")
+eq(text.Shorten("부탁", 26, "small"), "Sec.", "퀘스트 알리미의 표(26점)")
+eq(text.Shorten("겨울 카운트다운", 70, "small", nil, 2), "Conteo de Invierno", "두 줄 칸: 한 낱말이 폭을 넘으면 짧은 말")
+eq(text.Shorten("겨울 카운트다운", 200, "small", nil, 2), "겨울 카운트다운", "두 줄에 들면 그대로")
+eq(text.Shorten("수련 인형", 10, "small"), "수련 인형", "짧은 말이 없으면 그대로(끝을 …로)")
+local tag = text.new(nil, { Text = "부탁", Font = "small", MaxWidth = 26, MaxLines = 1 })
+eq(tag.Width, (text.Measure("Sec.", "small", true)), "그린 글 = 짧은 말")
+Lang.set("th")
+eq(text.Shorten("일일", 26, "small"), "วัน", "태국어도 같은 사전")
+Lang.set("ko")
+eq(text.Shorten("거절", 1, "small"), "거절", "한국어 화면은 짧은 말을 찾지 않는다")
+text.SetTranslator(nil)
+
+-- 일본어(2026-12-06 S664 사용자 "일본판 제목,썸네일이랑 인게임언어 해줄래?"): 가나 · 한자는 갈무리 글자(덧붙인 글자판 — 한 글자 = 한글 한 글자 폭)
+text.RegisterMore("body", KIT.font.more.body, { "rbxassetid://1" })
+eq((text.Measure("日本語", "body", true)), 36, "일본 글자 = 12점(한글과 같은 폭)")
+eq((text.Measure("あア、。ー", "body", true)), 60, "가나 · 일본어 기호도 12점")
+eq((text.Measure("日本語", "small", true)), 30, "작은 글씨는 10점")
+-- 줄은 폭 없는 빈칸(공방 lang_export가 문절 사이에 넣는다)에서 바꾸고 · 한 덩이가 칸보다 길면 글자에서
+eq(text.Wrap("月コインが" .. Z .. "足りません。", 72, "body", true), "月コインが\n足りません。", "일본어는 폭 없는 빈칸에서 줄을 바꾼다")
+eq(text.Wrap("足りません。", 60, "body", true), "足りませ\nん。", "줄머리 금칙: 「。」는 줄 맨 앞에 두지 않는다(앞 글자와 같이 내린다)")
+eq(text.Wrap("ちょっと", 24, "body", true), "ち\nょっ\nと", "작은 가나도 줄 맨 앞에 두지 않는다")
+eq(text.Wrap("月コインが" .. Z .. "足りません。", 200, "body", true), "月コインが" .. Z .. "足りません。", "들어가면 그대로")
+eq(text.Wrap("ありがとうございます", 60, "body", true), "ありがとう\nございます", "빈칸이 없으면 글자에서")
+-- 덧붙인 글자판이 여러 장(제목 글씨는 일본어 한자가 많아 두 장 — 글자 k는 k // perPage 번째 장)
+local T = KIT.font.more.title
+expect(#T.files >= 2 and T.perPage < #T.chars, "제목 글씨의 덧붙인 글자판은 여러 장")
+text.RegisterMore("title", T, { "rbxassetid://11", "rbxassetid://22" })
+local function imageOf(ch: string, font: string)
+	local label = text.new(nil, { Text = ch, Font = font })
+	return label._glyphs[1] and label._glyphs[1].Image, label._glyphs[1] and label._glyphs[1].ImageRectOffset
+end
+local first, last = T.chars[1], T.chars[#T.chars]
+eq((imageOf(first, "title")), "rbxassetid://11", "앞 글자는 첫 장")
+local img, off = imageOf(last, "title")
+local k = #T.chars - 1
+eq(img, "rbxassetid://" .. (if k // T.perPage == 0 then "11" else "22"), "뒤 글자는 제 장")
+eq(off.Y, ((k % T.perPage) // T.cols) * T.cellH, "장 안의 줄")
+eq(off.X, ((k % T.perPage) % T.cols) * T.cellW, "장 안의 칸")
+
+-- 귀환 주문서의 설명 글(2026-12-07 S667 — 「보스와 싸우는 중에는」을 더해 길어졌다): 아이템 상세 판의 알림 글 칸(속 폭 · 작은 글씨)에
+--  한국어는 두 줄(시험 15) · 다른 말은 세 줄(client/lune/ui/itemDetail.luau — 한국어가 아니면 한 줄 더) 안에 든다. 스페인어는 「durante un combate contra un jefe」로는 네 줄이라 「contra un jefe」
+do
+	local GOODS = req("ReplicatedStorage/shared/lune/data/items.generated").GOODS
+	local desc
+	for _, g in GOODS do
+		if g.id == "scroll_return" then
+			desc = g.text
+		end
+	end
+	expect(type(desc) == "string" and string.find(desc, "보스와 싸우는 중에는", 1, true) ~= nil, "귀환 주문서의 설명에 보스전")
+	local inner, lines = Layout.detailInner(), Layout.DETAIL.noteLines
+	for _, code in { "ko", "en", "es", "th", "ja" } do
+		Lang.set(code)
+		local t = if code == "ko" then desc else Lang.t(desc)
+		expect(code == "ko" or t ~= desc, code .. ": 귀환 주문서의 설명이 옮겨져 있다")
+		local n = #string.split(text.Wrap(t, inner, "small", true), "\n")
+		local most = if code == "ko" then lines else lines + 1
+		expect(n <= most, ("%s: 귀환 주문서의 설명이 상세 판에 %d줄(%d줄까지)"):format(code, n, most))
+	end
+	Lang.set("ko")
+end
+
+end)
+runTest('24_lune_mobsview', function()
+-- 「달의 계승자」 — 화면 쪽의 몬스터 그리기를 화면 없이 돌려 본다(mobsView · sprite · effects의 화살과 마법 그림).
+--  화면 모듈은 GUI가 있어야 해서 지금까지 컴파일만 검사했다 — 2026-10-08에 없는 이름 하나가 6만 개의 검사를 지나 Play에서 화면을 멈췄다.
+--  2026-10-09 새 몬스터(맞음 · 나타남 · 쓰러짐 그림이 없는 것 · 나는 것 · 쏘는 것 · 마법)를 넣으면서, 그 그리는 코드만은 가짜 화면 틀을 끼워 실제로 돌린다:
+--   모든 종류 × 모든 상태에서 오류 없이 그려지는가 · 그림 없는 동작의 번쩍임과 사라짐 · 나는 높이 · 머리 위 높이 · 날아가는 그림 · 마법 그림
+--  가짜로 끼우는 것: 화면 틀(stage) · 글씨의 층(overlay) · UI 부품(ui · kit · itemCell · pixelText). 그림을 자르는 sprite와 그리는 mobsView · effects는 진짜다.
+local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
+local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
+
+local made = {} -- 만들어진 그림 딱지들
+local function label(name)
+	local l = { Name = name, Visible = false, ZIndex = 1, ImageTransparency = 0, Image = "" }
+	function l:Destroy()
+		self.destroyed = true
+	end
+	table.insert(made, l)
+	return l
+end
+local any = setmetatable({}, { __index = function() return "c" end })
+MOCK("Client/lune/stage", { image = function(_, name) return label(name) end })
+MOCK("Client/lune/overlay", { x = function(v) return v end, y = function(v) return v end, len = function(v) return v end })
+MOCK("Client/lune/ui/ui", {
+	COLOR = any,
+	bar = function()
+		local b = { frame = label("bar"), fill = label("fill"), ratio = nil }
+		function b.set(_, r) b.ratio = r end
+		return b
+	end,
+	box = function(parent, x, y, w, h, color)
+		local l = label("box")
+		l.Size = { X = { Offset = w }, Y = { Offset = h } }
+		l.BackgroundTransparency = 0
+		return l
+	end,
+	tag = function() local t = { Frame = label("tag"), Width = 40 } function t:Destroy() end return t end,
+})
+MOCK("Client/lune/ui/kit", { COLOR = any, box = function() return label("box") end })
+MOCK("Client/lune/ui/itemCell", {})
+MOCK("Client/modules/ui/pixelText", {})
+
+local Sprite = req("Client/lune/sprite")
+local MobsView = req("Client/lune/mobsView")
+local Effects = req("Client/lune/effects")
+
+-- ---- 1) 모든 종류 × 모든 상태: 오류 없이 그려진다 ----
+local kinds = {}
+for kind in COMBAT.mobs do
+	table.insert(kinds, kind)
+end
+table.sort(kinds)
+local room = { mobs = {}, snap = {} }
+for i, kind in kinds do
+	table.insert(room.mobs, { id = i, kind = kind, lv = 5, y = 200, maxHp = 100, name = COMBAT.mobs[kind].name })
+	table.insert(room.snap, { i, 100 + i * 40, 1, "idle", 0, 100, 0, 0 })
+end
+local view = MobsView.new({}, room, {})
+local now = 10
+local function show(state, t, hp, dir)
+	local rows = {}
+	for i in kinds do
+		table.insert(rows, { i, 100 + i * 40, dir or 1, state, t, hp or 100, 0, 0 })
+	end
+	view:apply(rows, now)
+	view:update(now)
+	now += 0.05
+	view:update(now)
+end
+for _, state in { "spawn", "idle", "run", "atk", "hit", "dead", "gone" } do
+	for _, t in { 0, 0.05, 0.2, 0.5, 1.0, 3.0 } do
+		for _, dir in { 1, -1 } do
+			show(state, t, 60, dir)
+			for i, kind in kinds do
+				local m = view:get(i)
+				local def = COMBAT.mobs[kind]
+				if state == "gone" then
+					expect(m.sprite.label.Visible == false, ("%s: 사라진 것은 보이지 않는다"):format(kind))
+				elseif state == "idle" or state == "run" then
+					expect(m.sprite.label.Visible == true, ("%s %s: 보인다"):format(kind, state))
+					expect(m.sprite.label.Image ~= "", ("%s: 그림 판이 있다"):format(kind))
+				end
+				expect(MobsView.topOf(m) >= (if def.body then def.body[2] else 16), ("%s: 머리 위 높이"):format(kind))
+			end
+			view:tags()
+		end
+	end
+end
+
+-- ---- 2) 그림 없는 동작(새 몬스터): 맞으면 번쩍 · 나타날 때 서서히 보임 · 쓰러지면 서서히 사라짐 ----
+local function idOf(kind)
+	for i, k in kinds do
+		if k == kind then
+			return i
+		end
+	end
+	error("없는 종류 " .. kind)
+end
+local function one(kind, state, t, hp)
+	local id = idOf(kind)
+	view:apply({ { id, 300, 1, state, t, hp or 60, 0, 0 } }, now)
+	view:update(now)
+	return view:get(id)
+end
+for _, kind in kinds do
+	local def = COMBAT.mobs[kind]
+	if def.story then
+		-- 스토리 보스(2026-10-11): 예고하는 동안 분홍 윤곽이 깜박이고, 동작 그림이 없어 대기 그림을 움직여 대신한다. 머리 위의 체력 띠 · 이름표는 없다(화면 위의 넓은 바)
+		local id = idOf(kind)
+		local function boss(state, t, pat)
+			view:apply({ { id, 300, 1, state, t, 60, 0, 0, pat } }, now)
+			view:update(now)
+			return view:get(id)
+		end
+		local m = boss("idle", 0, 0)
+		expect(m.warn ~= nil and #m.warn == 4, kind .. ": 예고 윤곽의 그림이 있다")
+		expect(m.sprite.label.Visible == true and m.warn[1].label.Visible == false, kind .. ": 서 있을 때는 윤곽이 없다")
+		expect(m.hurt == false, kind .. ": 다쳐도 머리 위의 체력 띠 · 이름표는 띄우지 않는다")
+		eq(m.px, 300, kind .. ": 서 있을 때는 제자리")
+		for i, p in def.story.patterns do
+			if p.chain then
+				continue -- 연속기: 그 자체는 예고도 판정도 없다(적힌 패턴들을 차례로 쓴다 — 화면에는 그 패턴의 차례가 온다)
+			end
+			m = boss("tell", p.tell * 0.9, i)
+			expect(m.pat == i and m.warn[1].label.Visible == true, ("%s %s: 예고하는 동안 윤곽이 보인다"):format(kind, p.id))
+			expect(m.sprite.label.Visible == true and m.tNow >= p.tell * 0.9, ("%s %s: 몸이 보이고, 예고가 얼마나 찼는지 안다"):format(kind, p.id))
+			m = boss("act", 0, i)
+			expect(m.warn[1].label.Visible == false, ("%s %s: 치는 순간에는 윤곽이 없다"):format(kind, p.id))
+			m = boss("dash", 0.1, i)
+			expect(m.sprite.label.Visible == true, ("%s %s: 내달리는 모습도 오류 없이 그려진다"):format(kind, p.id))
+		end
+		-- 받은 동작 그림(2026-10-11 — 사용자가 넣은 idle · walk · attack): 그 동작의 그림이 있는 패턴은 그림을 패턴의 시간에 맞춰 틀고(몸을 옮기지 않는다), 없는 패턴은 대기 그림을 움직여 대신한다
+		local BossFx = req("ReplicatedStorage/shared/lune/bossfx")
+		local clips, anim = CHARS.chars[def.sprite].clips, def.story.anim
+		expect(anim ~= nil and anim.fps > 0, kind .. ": 동작을 패턴의 시간에 맞추는 자료가 있다")
+		local played = 0
+		for i, p in def.story.patterns do
+			if p.chain then
+				continue
+			end
+			local a = if not p.dash and clips[p.clip] then anim[p.clip] else nil
+			local c, f, stand = BossFx.body("tell", p, p.tell, 0, clips, anim, nil)
+			if a then
+				played += 1
+				expect(a.hit >= 1 and a.to > a.hit and a.to < #clips[p.clip].frames, ("%s %s: 닿는 장 · 끝 장이 그 동작의 장 안에 있다"):format(kind, p.id))
+				expect(c == p.clip and f == a.hit and stand == false, ("%s %s: 예고의 끝 = 치기 바로 앞의 장(%s %d)"):format(kind, p.id, c, f))
+				c, f = BossFx.body("tell", p, 0, 0, clips, anim, nil)
+				eq(f, 1, ("%s %s: 예고의 처음 = 첫 장"):format(kind, p.id))
+				-- swing = 예고의 끝에 차례로 보여 주는 휘두르는 도중의 장 수(공방 bosses.js의 BOSS_SHEET — 2026-10-15 성벽 거인 · 쇠사슬 간수의 내려치기는 둘). 없으면 하나
+				local s = a.swing or 1
+				c, f = BossFx.body("tell", p, p.tell - s / anim.fps - 0.02, 0, clips, anim, nil)
+				eq(f, a.hit - s, ("%s %s: 예고의 끝 가까이 = 다 치켜든 자세에서 멈춰 있다(휘두르는 도중의 장에서 멈추지 않는다)"):format(kind, p.id))
+				c, f = BossFx.body("tell", p, p.tell - s / anim.fps + 0.001, 0, clips, anim, nil)
+				eq(f, a.hit - s + 1, ("%s %s: 휘두르는 도중의 첫 장이 예고의 마지막 %d장 시간에 온다"):format(kind, p.id, s))
+				c, f = BossFx.body("act", p, 0, 0, clips, anim, nil)
+				eq(f, a.hit + 1, ("%s %s: 치는 순간 = 무기가 닿는 장"):format(kind, p.id))
+				c, f = BossFx.body("act", p, p.act, 0, clips, anim, nil)
+				expect(f > a.hit + 1 and f <= a.to + 1, ("%s %s: 굳어 있는 동안 그 뒤의 장이 흐른다"):format(kind, p.id))
+				-- 굳은 것이 풀린 뒤: 동작이 아직 남았으면(굳어 있는 시간보다 긴 동작) 서 있는 동안 이어서 틀고, 다 틀었으면 대기로 돌아온다
+				local left = a.hit + math.floor(p.act * anim.fps) <= a.to
+				local c2, f2 = BossFx.body("idle", nil, 0, 0, clips, anim, { clip = p.clip, t = p.act })
+				expect(if left then c2 == p.clip and f2 == f else c2 == "idle", ("%s %s: 굳은 것이 풀린 뒤 — 남은 장이 있으면 이어서, 없으면 대기"):format(kind, p.id))
+				c2 = BossFx.body("idle", nil, 0, 0, clips, anim, { clip = p.clip, t = 0.05 })
+				eq(c2, p.clip, ("%s %s: 친 직후에 서 있으면 그 동작을 이어서 튼다"):format(kind, p.id))
+				c2 = BossFx.body("idle", nil, 0, 0, clips, anim, { clip = p.clip, t = 99 })
+				eq(c2, "idle", ("%s %s: 다 틀면 대기 그림으로 돌아온다"):format(kind, p.id))
+				c2 = BossFx.body("run", nil, 0, 0, clips, anim, { clip = p.clip, t = p.act })
+				eq(c2, if clips.run then "run" else "idle", ("%s %s: 걷기 시작하면 그 동작을 그만둔다(걷는 그림이 있으면 그것으로)"):format(kind, p.id))
+				m = boss("tell", p.tell, i)
+				eq(m.px, 300, ("%s %s: 그림이 있으면 몸을 옮기지 않는다"):format(kind, p.id))
+				m = boss("act", 0, i)
+				expect(m.tail ~= nil and m.tail.clip == p.clip, ("%s %s: 친 동작을 적어 둔다"):format(kind, p.id))
+				m = boss("idle", 0.1, 0)
+				expect(m.tail ~= nil and math.abs(m.tail.t - (p.act + 0.1)) < 0.05, ("%s %s: 서 있는 동안 친 뒤 흐른 시간을 잰다"):format(kind, p.id))
+				m = boss("run", 0, 0)
+				expect(m.tail == nil, ("%s %s: 걸으면 남은 장을 버린다"):format(kind, p.id))
+			elseif not (p.dash and clips.run) then
+				expect(c == "idle" and stand == true, ("%s %s: 그림이 없는 패턴은 대기 그림을 움직여 대신한다"):format(kind, p.id))
+			end
+			if p.dash and clips.run then
+				c, f, stand = BossFx.body("dash", p, 0.1, 0.1, clips, anim, nil)
+				if anim.loops and anim.loops[p.clip] then -- 제 동작에 되풀이하는 장이 있는 내달리기(2026-10-28 불씨 도둑 두목의 굴러 박치기 = 공 두 장)
+					expect(c == p.clip and stand == false, ("%s %s: 내달릴 때는 그 동작의 되풀이 장을 돌린다"):format(kind, p.id))
+				else
+					expect(c == "run" and stand == false, ("%s %s: 내달릴 때는 걷는 그림을 돌린다"):format(kind, p.id))
+				end
+			end
+		end
+		expect(played >= 1 or anim.attack == nil, kind .. ": 공격 그림이 있으면 그것을 쓰는 패턴이 있다")
+		-- 쓰러지는 동작 그림이 있는 보스(2026-10-12): 쓰러지면 그 동작을 한 번 틀고(마지막 장 = 쓰러져 누운 장) 누워 있다가 서서히 사라진다. 없는 보스는 선 채로 서서히 사라진다
+		if clips.death and anim.fall then
+			local n, fps = #clips.death.frames, clips.death.fps
+			local c, f, a = BossFx.fall(0, clips, anim)
+			expect(c == "death" and f == 1 and a == 1, kind .. ": 쓰러지는 순간 = 그 동작의 첫 장")
+			c, f, a = BossFx.fall(n / fps + anim.fall.hold * 0.5, clips, anim)
+			expect(f == n and a == 1, kind .. ": 다 틀면 쓰러져 누운 장에서 또렷이 멈춰 있다")
+			c, f, a = BossFx.fall(n / fps + anim.fall.hold + anim.fall.fade * 0.5, clips, anim)
+			expect(f == n and a > 0.4 and a < 0.6, kind .. ": 그 뒤 서서히 사라진다")
+			expect(math.abs(def.story.fall - (n / fps + anim.fall.hold + anim.fall.fade)) < 0.011, kind .. ": 서버가 치우기까지의 시간 = 동작 + 누워 있는 시간 + 사라지는 시간")
+			m = boss("dead", 0, 0)
+			expect(m.sprite.label.Visible == true and m.sprite.label.ImageTransparency == 0, kind .. ": 쓰러지는 동안 몸이 또렷이 보인다")
+			m = boss("dead", def.story.fall - anim.fall.fade * 0.5, 0)
+			expect(m.sprite.label.Visible == true and m.sprite.label.ImageTransparency > 0.3, kind .. ": 누운 뒤 서서히 사라진다")
+			m = boss("dead", def.story.fall + 0.1, 0)
+			expect(m.sprite.label.Visible == false, kind .. ": 다 사라지면 보이지 않는다")
+		else
+			expect(BossFx.fall(0, clips, anim) == nil, kind .. ": 쓰러지는 동작 그림이 없으면 선 채로 사라진다(전처럼)")
+			expect(def.story.fall == nil, kind .. ": 그런 보스는 서버도 전처럼 0.9초 뒤에 치운다")
+		end
+		-- 게임에서 그리는 크기(2026-10-11 — 사용자: "게임에서 표현되어지는 크기를 줄이라는거에요 스프라이트를 건드리라는게아니라"): 받은 그림은 화소 그대로 싣고(동작의 k) 작게 · 부드럽게 줄여 그린다
+		do
+			local c = clips.idle
+			expect(def.story.show ~= nil and def.story.show <= 1, kind .. ": 그리는 크기가 적혀 있다")
+			m = boss("idle", 0, 0)
+			local lab = m.sprite.label
+			if not c.k then
+				-- 2026-10-12부터: 보스의 동작은 Codex로 만든 도트 그림 — 한 점 = 세계의 한 점으로 또렷하게 그린다(k 없음)
+				expect(lab.ResampleMode ~= Enum.ResamplerMode.Default and lab.Size.X.Offset == math.abs(lab.ImageRectSize.X), kind .. ": 도트 그림은 점 그대로 또렷하게 그린다")
+				c = { k = 1 }
+			else
+			local fw, fh = math.abs(lab.ImageRectSize.X), lab.ImageRectSize.Y -- 지금 그려진 장의 화소(판에서 자른 크기)
+			expect(math.abs(lab.Size.X.Offset - fw * c.k) < 0.01 and math.abs(lab.Size.Y.Offset - fh * c.k) < 0.01, ("%s: 그리는 크기 = 그림의 화소 x %.3f(%.1f x %.1f)"):format(kind, c.k, lab.Size.X.Offset, lab.Size.Y.Offset))
+			expect(lab.ResampleMode == Enum.ResamplerMode.Default, kind .. ": 고운 그림은 부드럽게 줄여 그린다")
+			local was = Sprite.preview
+			Sprite.preview = 0.5
+			m = boss("idle", 0, 0)
+			expect(math.abs(m.sprite.label.Size.X.Offset - math.abs(m.sprite.label.ImageRectSize.X) * c.k * 0.5) < 0.01, kind .. ": 관리 창의 미리보기 배율만큼 더 줄여 그린다")
+			Sprite.preview = was
+			end
+			expect(CHARS.chars[def.sprite].fh <= def.body[2] * 2, kind .. ": 몸의 판정이 그림의 크기와 맞는다")
+		end
+		expect(clips.idle ~= nil and #clips.idle.frames >= 2, kind .. ": 대기 그림이 있다")
+		m = boss("run", 0, 0)
+		expect(m.sprite.label.Visible == true and m.px == 300, kind .. ": 걷는 모습이 그려진다")
+		m = boss("spawn", 0, 0)
+		if def.story.fixed and clips.spawn then
+			-- 들어서는 동작 그림이 있는 보스(2026-11-04 용암 거인 — 손이 굴 끝에서 밀고 들어온다 · 몸통이 바닥 아래에서 솟는다): 흐려지지 않고 그 그림의 첫 장부터
+			expect(m.sprite.label.Visible == true and m.sprite.label.ImageTransparency < 0.1, kind .. ": 나타날 때 들어서는 동작을 첫 장부터 또렷하게")
+		else
+			expect(m.sprite.label.ImageTransparency > 0.9, kind .. ": 나타날 때 처음에는 안 보인다")
+		end
+		m = boss("dead", (def.story.fall or 0.8) + 0.05, 0) -- 쓰러지는 동작 그림이 있는 보스는 그 그림이 다 보인 뒤에(story.fall초), 없는 보스는 0.45초에 걸쳐 사라진다
+		expect(m.sprite.label.Visible == false, kind .. ": 쓰러지면 사라진다")
+		m = boss("gone", 0, 0)
+		expect(m.sprite.label.Visible == false and m.warn[1].label.Visible == false, kind .. ": 없을 때는 아무것도 안 보인다")
+	elseif def.bare then
+		local m = one(kind, "hit", 0)
+		expect(m.white ~= nil, kind .. ": 흰 번쩍임의 그림이 있다")
+		expect(m.white.label.Visible == true, kind .. ": 맞은 순간 번쩍인다")
+		expect(m.sprite.label.Visible == true and m.sprite.label.ImageTransparency == 0, kind .. ": 맞을 때 몸은 또렷하다")
+		m = one(kind, "hit", 0.2)
+		expect(m.white.label.Visible == false, kind .. ": 번쩍임은 잠깐이다")
+		m = one(kind, "spawn", 0)
+		expect(m.sprite.label.ImageTransparency > 0.9, kind .. ": 나타날 때 처음에는 안 보인다")
+		m = one(kind, "spawn", 0.6)
+		expect(m.sprite.label.ImageTransparency == 0, kind .. ": 나타난 뒤에는 또렷하다")
+		m = one(kind, "dead", 0.2, 0)
+		expect(m.sprite.label.Visible == true and m.sprite.label.ImageTransparency > 0.2, kind .. ": 쓰러지면 흐려진다")
+		m = one(kind, "dead", 0.8, 0)
+		expect(m.sprite.label.Visible == false, kind .. ": 다 사라진다")
+		m = one(kind, "idle", 0)
+		expect(m.sprite.label.ImageTransparency == 0 and m.white.label.Visible == false, kind .. ": 서 있을 때는 그대로다")
+	else
+		local m = one(kind, "hit", 0)
+		expect(m.white ~= nil and m.white.label.Visible == false, kind .. ": 병사는 제 맞는 그림을 쓴다(서버가 알린 모습만으로는 번쩍이지 않는다 — 번쩍임은 맞은 알림이 건다)")
+		expect(m.sprite.label.Visible == true, kind .. ": 병사의 맞는 그림")
+	end
+end
+
+-- ---- 타격감(2026-10-11 — 사용자: "타격감이 너무 없음 어느정도는 구현해야할듯") ----
+--  맞은 알림(MobsView.hit)이 오면: 모든 몬스터가 하얗게 번쩍이고(HIT.flash초), 때린 쪽의 반대로 밀렸다가(HIT.push점 — 그림만) HIT.pushT초에 걸쳐 돌아온다
+do
+	local MV = req("Client/lune/mobsView")
+	local HIT = COMBAT.rules.hit
+	expect(HIT.flash > 0 and HIT.flash <= 0.15 and HIT.push >= 1 and HIT.push <= 5 and HIT.pushT > HIT.flash, "타격감의 숫자")
+	expect(HIT.hold > 0 and HIT.hold <= 0.06 and HIT.holdBig >= HIT.hold and HIT.holdBig <= 0.1 and HIT.gap >= 0.15, "멈칫은 짧고(연타가 굼떠지지 않게) 틈을 둔다")
+	for _, kind in kinds do
+		local m = one(kind, "idle", 0)
+		view:update(now + 1)
+		expect(m.white ~= nil and m.white.label.Visible == false, kind .. ": 맞기 전에는 번쩍이지 않는다")
+		eq(m.px, m.x, kind .. ": 맞기 전에는 제자리에 그린다")
+		for _, dir in { 1, -1 } do
+			local t0 = now + 2 + (if dir > 0 then 0 else 1)
+			MV.hit(m, t0, dir)
+			view:update(t0)
+			expect(m.white.label.Visible == true, kind .. ": 맞은 순간 하얗게 번쩍인다")
+			local far = if m.def.boss or m.info.boss then HIT.pushBoss else HIT.push
+			eq(m.px - m.x, dir * far, kind .. ": 맞은 순간 때린 쪽의 반대로 밀린다")
+			view:update(t0 + HIT.flash + 0.01)
+			expect(m.white.label.Visible == false, kind .. ": 번쩍임은 잠깐이다")
+			local mid = math.abs(m.px - m.x)
+			expect(mid <= far, kind .. ": 밀린 것이 돌아오는 중")
+			view:update(t0 + HIT.pushT + 0.01)
+			eq(m.px, m.x, kind .. ": 제자리로 돌아온다")
+			expect(m.sprite.label.Visible == true, kind .. ": 몸은 그대로 보인다")
+		end
+	end
+end
+
+-- ---- 3) 터뜨리는 것(폭탄병 · 포자 주머니): 터진 뒤의 장들에는 서 있는 몸을 밑에 그린다(터뜨려도 사라지지 않는다 — 사용자 2026-10-11) ----
+for _, kind in { "bomber", "puff" } do
+	local def = COMBAT.mobs[kind]
+	local m = one(kind, "atk", 0)
+	expect(m.under ~= nil, kind .. ": 밑에 그리는 몸이 있다")
+	expect(m.sprite.label.Visible == true and m.under.label.Visible == false, kind .. ": 터지기 전에는 터뜨리는 그림만")
+	m = one(kind, "atk", (def.atk.frame + 1) / def.atk.fps)
+	expect(m.sprite.label.Visible == true and m.under.label.Visible == true, kind .. ": 터진 뒤에는 그 밑에 서 있는 몸이 보인다")
+	m = one(kind, "idle", 0)
+	expect(m.sprite.label.Visible == true and m.under.label.Visible == false, kind .. ": 동작이 끝나면 그냥 서 있다")
+end
+
+-- ---- 3-1) 그림을 빌려 쓰는 몬스터의 겉모습(2026-10-11 — 사용자: "정예검병 이런 그냥 검병이랑 같은 몬스터 디자인을 돌려쓰는 경우에 … 주위에 화려한 이펙트라던가 좀 구분되어지게") ----
+for kind, def in COMBAT.mobs do
+	if def.sprite ~= kind and not def.decoyOf then -- (가짜 두목 — 2026-10-28 불씨 도둑 두목의 연막 분신 — 은 진짜와 똑같아야 한다: 진짜는 발밑의 불티로 가린다)
+		expect(def.look ~= nil and (def.look.tint ~= nil or def.look.aura ~= nil), kind .. ": 그림을 빌려 쓰면 가르는 겉모습이 있다")
+	end
+end
+for _, kind in { "ewarrior", "espearman", "earcher" } do
+	local def = COMBAT.mobs[kind]
+	expect(def.look.aura ~= nil and def.look.embers ~= nil and def.look.tint ~= nil, kind .. ": 정예는 윤곽의 빛 · 불티 · 물든 색")
+	local m = one(kind, "idle", 0)
+	expect(m.glow ~= nil and #m.glow == 4 and m.embers ~= nil and #m.embers == 5, kind .. ": 빛 넷과 불티 다섯")
+	do
+		-- 불티는 피어오를 때 두 점, 올라가며 한 점이다(시간을 흘려 보며 둘 다 나온다)
+		local big, small = false, false
+		for step = 0, 12 do
+			local mm = one(kind, "idle", step * 0.1)
+			for _, e in mm.embers do
+				local s = e.Size.X.Offset
+				expect(s == 1 or s == 2, kind .. ": 불티의 크기는 한 점이나 두 점")
+				big = big or s == 2
+				small = small or s == 1
+			end
+		end
+		expect(big and small, kind .. ": 불티가 두 점으로 피어 한 점으로 잦아든다")
+	end
+	expect(m.tinted == true, kind .. ": 몸의 그림에 색을 곱했다")
+	for _, g in m.glow do
+		expect(g.label.Visible == true and g.label.ImageTransparency >= 0.15 and g.label.ImageTransparency <= 0.75, kind .. ": 윤곽의 빛이 보인다")
+	end
+	for _, e in m.embers do
+		expect(e.Visible == true, kind .. ": 불티가 보인다")
+	end
+	-- 걷고 치고 맞을 때에도 빛이 몸을 따라간다 · 쓰러지면 꺼진다
+	for _, state in { "run", "atk", "hit" } do
+		m = one(kind, state, 0.1)
+		expect(m.glow[1].label.Visible == true, kind .. ": " .. state .. "에도 빛이 있다")
+	end
+	m = one(kind, "dead", 0.2)
+	expect(m.glow[1].label.Visible == false and m.embers[1].Visible == false, kind .. ": 쓰러지면 빛과 불티가 꺼진다")
+end
+do
+	local m = one("trainee", "idle", 0)
+	expect(m.tinted == true and m.glow == nil and m.embers == nil, "수습 검병: 색만 다르다(빛나는 것은 없다)")
+	m = one("warrior", "idle", 0)
+	expect(m.tinted == nil and m.glow == nil and m.embers == nil, "검병: 본디 그림 그대로")
+end
+
+-- ---- 4) 나는 몬스터: 떠 있고(오르내림), 덮칠 때 내려왔다 올라간다 — 서버(sim/room.luau)와 같은 식 ----
+do
+	local def = COMBAT.mobs.bat
+	local m = one("bat", "idle", 0)
+	expect(math.abs(m.alt - def.fly.alt) <= def.fly.bob + 0.01, "박쥐: 제 높이에서 조금 오르내린다")
+	local yIdle = m.sprite.label.Position.Y.Offset
+	m = one("bat", "atk", def.atk.windup)
+	expect(math.abs(m.alt - def.fly.low) < 0.01, ("박쥐: 덮치는 순간 가장 낮다(%.2f)"):format(m.alt))
+	expect(m.sprite.label.Position.Y.Offset > yIdle, "박쥐: 덮칠 때 그림이 내려온다")
+	m = one("bat", "atk", def.atk.time)
+	expect(math.abs(m.alt - def.fly.alt) < 0.01, "박쥐: 다 올라오면 제 높이")
+	expect(MobsView.topOf(m) > def.body[2], "박쥐: 머리 위 높이에 뜬 높이가 든다")
+	local w = one("warrior", "idle", 0)
+	eq(w.alt, 0, "병사는 뜨지 않는다")
+	eq(MobsView.topOf(w), 16, "병사의 머리 위 높이는 그대로다")
+end
+
+-- ---- 5) 제 기준점이 있는 그림(마법 = 발밑 가운데 · 날아가는 것 = 한가운데) ----
+do
+	local s = Sprite.new({}, "torch", 1)
+	s:set("cast", 5, 100, 200, 1)
+	local clip = CHARS.chars.torch.clips.cast
+	local f = clip.frames[5]
+	expect(s.label.Visible == true, "마법 그림이 보인다")
+	eq(s.label.Position.X.Offset, 100 - (clip.ox - f[6]), "마법 그림: 가운데가 그 자리에")
+	eq(s.label.Position.Y.Offset, 200 - (clip.oy - f[7]), "마법 그림: 발밑이 땅에")
+	eq(s.label.Position.Y.Offset + f[5], 200, "마법 그림: 맞는 장(불기둥)의 아래 끝이 땅에 닿는다")
+	local h = Sprite.new({}, "helm", 1)
+	h:set("shot", 1, 50, 80, 1)
+	local sc = CHARS.chars.helm.clips.shot
+	expect(math.abs((h.label.Position.X.Offset + sc.frames[1][4] / 2) - 50) <= 1.5, "날아가는 그림: 가운데가 그 자리에")
+	h:set("shot", 1, 50, 80, -1)
+	expect(math.abs((h.label.Position.X.Offset + sc.frames[1][4] / 2) - 50) <= 1.5, "날아가는 그림: 뒤집어도 가운데")
+end
+
+-- ---- 6) 효과: 제 그림으로 날아가는 것 · 흰 줄 화살 · 마법 그림 ----
+do
+	local fx = Effects.new({}, {}, {})
+	fx:addShot({ id = 1, x = 10, y = 20, dir = 1, speed = 110, range = 150, kind = "helm" }, 0)
+	fx:addShot({ id = 2, x = 10, y = 20, dir = -1, speed = 170, range = 140, kind = "archer" }, 0)
+	fx:addShot({ id = 3, x = 10, y = 20, dir = 1, speed = 170, range = 140 }, 0) -- 종류가 없던 때의 화살도 그대로
+	expect(fx.shots[1].sprite ~= nil, "빈 투구의 덩어리는 제 그림으로 난다")
+	expect(fx.shots[2].frame ~= nil and fx.shots[2].sprite == nil, "궁병의 화살은 흰 줄이다")
+	expect(fx.shots[3].frame ~= nil, "종류가 없는 화살")
+	fx:update(0.5, 0.05)
+	expect(fx.shots[1].sprite.label.Visible == true, "덩어리가 보인다")
+	expect(fx.shots[1].sprite.label.Position.X.Offset > 10, "덩어리가 앞으로 간다")
+	fx:endShot(1)
+	fx:endShot(2)
+	expect(fx.shots[1] == nil and fx.shots[2] == nil, "끝난 화살은 지운다")
+	fx:update(9, 0.05)
+	expect(fx.shots[3] == nil, "멀리 간 화살은 사라진다")
+	-- 날아가는 것이 떠 있는 채로 장면을 떠난다(문을 지난다): 그림으로 나는 것도 흰 줄도 오류 없이 치운다
+	--  사용자 2026-10-13: "장면을 그리지 못했다 r1c2: … effects:406: attempt to index nil with 'Destroy'" — 빈 투구의 덩어리가 날아가는 동안 문을 지나면 났다
+	do
+		local leave = Effects.new({}, {}, {})
+		leave:addShot({ id = 1, x = 10, y = 20, dir = 1, speed = 110, range = 150, kind = "helm" }, 0)
+		leave:addShot({ id = 2, x = 10, y = 20, dir = -1, speed = 170, range = 140, kind = "archer" }, 0)
+		leave:update(0.2, 0.05)
+		local ok, err = pcall(leave.destroy, leave)
+		expect(ok, "날아가는 것이 떠 있어도 이펙트를 치울 수 있다 — " .. tostring(err))
+		expect(next(leave.shots) == nil, "날아가던 것이 남지 않는다")
+		-- 날아가는 것을 쏘는 몬스터 모두(제 그림으로 나는 것): 떠 있는 채로 치워도 된다
+		local n = 0
+		for kind, def in COMBAT.mobs do
+			if def.atk and def.atk.shot then
+				local one = Effects.new({}, {}, {})
+				one:addShot({ id = 7, x = 30, y = 40, dir = 1, speed = 100, range = 120, kind = kind }, 0)
+				one:update(0.1, 0.05)
+				local fine, why = pcall(one.destroy, one)
+				expect(fine and next(one.shots) == nil, ("%s의 날아가는 것이 떠 있어도 치운다 — %s"):format(kind, tostring(why)))
+				n += 1
+			end
+		end
+		expect(n >= 2, "날아가는 것을 쏘는 몬스터들을 보았다 " .. n)
+	end
+
+	local cast = COMBAT.mobs.torch.atk.cast
+	fx:addMobCast("torch", 120, 200)
+	eq(#fx.sprites, 1, "마법 그림이 뜬다")
+	local sp = fx.sprites[1]
+	local t, seen = 9, 0
+	while #fx.sprites > 0 and t < 20 do
+		t += 0.05
+		fx:update(t, 0.05)
+		if sp.sprite.label.Visible then
+			seen += 1
+		end
+	end
+	expect(seen >= 5, "마법 그림이 장마다 보인다 " .. seen)
+	expect(sp.sprite.label.destroyed == true, "다 돈 마법 그림은 지운다")
+	expect(math.abs((t - 9) - cast.life) <= 0.11, ("마법 그림의 길이(%.2f초)"):format(t - 9))
+	fx:addMobCast("warrior", 0, 0) -- 마법이 없는 종류는 아무 일도 없다
+	eq(#fx.sprites, 0, "마법이 없는 종류")
+end
+
+-- ---- 7) 치우기 ----
+view:destroy()
+for _, kind in kinds do
+	if COMBAT.mobs[kind].bare then
+		expect(true, kind)
+	end
+end
+
+-- ---- 스토리 보스의 화면(bossView.luau — 2026-10-11): 서버가 보낸 모습이 바뀌는 때에 예고 · 이펙트 · 물결을 건다 ----
+do
+	local BossView = req("Client/lune/bossView")
+	local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
+	local scene = SCENES.scenes.r1c4
+	local room2 = { mobs = {}, snap = {} }
+	for i, b in scene.bosses do
+		room2.mobs[i] = { id = i, kind = b.kind, lv = b.lv, y = b.y, maxHp = 1000, name = COMBAT.mobs[b.kind].name, boss = true }
+		room2.snap[i] = { i, b.x, -1, "gone", 0, 1000, 0, 0, 0 }
+	end
+	local v2 = MobsView.new({}, room2, {})
+	local calls = {}
+	local fx = setmetatable({}, {
+		__index = function(_, name)
+			return function(...)
+				table.insert(calls, { name = name, args = { ... } })
+			end
+		end,
+	})
+	local castFake = { fx = fx, shakeA = 0, shakeT = 0 }
+	local ghosts = 0
+	-- 장면의 효과(가짜): 잔상을 세고, 패턴의 이펙트 그림(스프라이트)을 트는 것을 받아 적는다 — calls에 이름 "sprite" · { 누구의, 동작, x, y, 보는 쪽, opts }
+	local effectsFake = {
+		ghost = function() ghosts += 1 end,
+		play = function(_, who, clip, x, y, dir, opts)
+			table.insert(calls, { name = "sprite", args = { who, clip, x, y, dir, opts or {} } })
+		end,
+	}
+	local bv = BossView.new(v2, castFake, effectsFake, scene)
+	eq(#bv.list, 2, "그 방의 보스 둘을 본다")
+	expect(bv.lo == 32 and bv.hi == scene.w * 16 - 32, ("방의 양 끝(벽 안쪽) %s ~ %s"):format(tostring(bv.lo), tostring(bv.hi)))
+	local t = 50
+	local function snap(id, state, st, pat)
+		v2:apply({ { id, 400, -1, state, st, 900, 0, 0, pat } }, t)
+		v2:update(t)
+		bv:update(0.016)
+	end
+	local function count(name)
+		local n = 0
+		for _, c in calls do
+			n += if c.name == name then 1 else 0
+		end
+		return n
+	end
+	local function adds()
+		local list = {}
+		for _, c in calls do
+			if c.name == "add" then
+				table.insert(list, c)
+			end
+		end
+		return list
+	end
+	-- 그 동작(이펙트 그림)을 튼 것들
+	local function sprs(clip)
+		local list = {}
+		for _, c in calls do
+			if c.name == "sprite" and c.args[2] == clip then
+				table.insert(list, c)
+			end
+		end
+		return list
+	end
+	local function spr(clip)
+		return #sprs(clip)
+	end
+	local OLD = { "beam", "ring", "spike", "shards", "rise", "cut", "slash", "pop", "streaks" } -- 캐릭터 기술의 이펙트 부품 — 보스의 패턴은 이제 쓰지 않는다
+	local function patOf(kind, id)
+		for i, p in COMBAT.mobs[kind].story.patterns do
+			if p.id == id then
+				return i, p
+			end
+		end
+		error("없는 패턴 " .. id)
+	end
+	local drawn = 0
+	local ctx = setmetatable({}, {
+		__index = function()
+			return function()
+				drawn += 1
+			end
+		end,
+	})
+	snap(1, "idle", 0, 0)
+	eq(#calls, 0, "서 있을 때는 아무것도 걸지 않는다")
+	local qi, q = patOf("towerlieutenant", "quake")
+	snap(1, "tell", 0.1, qi)
+	eq(count("add"), 1, "예고가 시작되면 맞을 자리를 한 번 건다")
+	snap(1, "tell", 0.5, qi)
+	eq(count("add"), 1, "같은 예고에는 다시 걸지 않는다")
+	adds()[1].args[2](ctx, 0.5)
+	expect(drawn > 5, "예고하는 동안 맞을 자리를 그린다")
+	snap(1, "act", 0.05, qi)
+	-- 치는 순간: 그 패턴의 이펙트 그림(공방 design/bosses.js의 BOSS_FX)을 튼다 — 사용자 2026-10-12 밤: "패턴 이팩트들 스킬이펙트 재사용하지말고 새로 만드세요"
+	expect(#q.fx >= 1 and q.wave.fx ~= nil, "땅 울림의 자료에 이펙트 그림이 적혀 있다")
+	local hit = sprs(q.fx[1].clip)
+	expect(#hit == 1 and castFake.shakeT > 0 and castFake.shakeA >= 2, "치는 순간: 내려찍는 이펙트 그림 하나 + 화면 흔들림")
+	eq(hit[1].args[1], "towerlieutenant", "그림은 그 보스의 동작 묶음에서")
+	expect(CHARS.chars.towerlieutenant.clips[q.fx[1].clip] ~= nil, "그 그림이 캐릭터 판에 실려 있다")
+	eq(hit[1].args[3], 400 + hit[1].args[5] * q.fx[1].dx, "돌망치가 떨어지는 자리(보는 쪽으로 dx)에")
+	local wv = sprs(q.wave.fx)
+	eq(#wv, 2, "땅 울림: 물결 둘(양쪽)을 튼다")
+	expect(wv[1].args[5] == -wv[2].args[5], "물결은 서로 반대쪽으로")
+	for _, w in wv do
+		local o = w.args[6]
+		expect(o.loop == q.wave.range / q.wave.speed and o.vx == w.args[5] * q.wave.speed, "물결: 가는 동안 돌려 틀고(거리 / 빠르기) 그 빠르기로 간다")
+		expect(o.lo == bv.lo and o.hi == bv.hi, "물결: 방의 벽 밖으로는 그리지 않는다")
+	end
+	for _, name in OLD do
+		eq(count(name), 0, "기술의 이펙트 부품(" .. name .. ")은 쓰지 않는다")
+	end
+	eq(count("add"), 1, "판에 거는 것은 예고뿐이다")
+	drawn = 0
+	adds()[1].args[2](ctx, 0.9)
+	eq(drawn, 0, "치고 난 뒤에는 예고를 그리지 않는다")
+	snap(1, "idle", 0, 0)
+	local n0 = #adds()
+	snap(1, "tell", 0.1, qi)
+	snap(1, "idle", 0, 0) -- 묶여서 끊겼다
+	eq(spr(q.fx[1].clip), 1, "예고가 끊기면(묶임) 치는 이펙트가 없다")
+	drawn = 0
+	adds()[n0 + 1].args[2](ctx, 0.3)
+	eq(drawn, 0, "끊긴 예고는 그리지 않는다")
+	-- 이펙트 그림을 트는 것(effects.luau의 play — 진짜): 한 번 틀고 사라진다 · 가는 것은 방의 벽 밖에서 보이지 않는다 · 늦게 뜨는 것은 그때까지 안 보인다
+	do
+		local ef = Effects.new({}, {}, {})
+		local clip = CHARS.chars.towerlieutenant.clips[q.fx[1].clip]
+		ef:play("towerlieutenant", q.fx[1].clip, 300, 200, -1)
+		eq(#ef.sprites, 1, "이펙트 그림이 뜬다")
+		local sp = ef.sprites[1]
+		expect(math.abs(sp.life - #clip.frames / clip.fps) < 1e-6, "그 동작의 길이만큼(장 수 / 빠르기)")
+		ef:update(0, 0.01)
+		expect(sp.sprite.label.Visible == true, "첫 장이 보인다")
+		local tt = 0
+		while #ef.sprites > 0 and tt < 5 do
+			tt += 0.05
+			ef:update(tt, 0.05)
+		end
+		expect(#ef.sprites == 0 and tt < #clip.frames / clip.fps + 0.11, "다 틀면 사라진다")
+		-- 물결: 벽(lo = 32) 곁 60 - 40 = 20에서 왼쪽으로 떠나면 처음부터 벽 밖이다 → 보이지 않는다. 오른쪽으로 가는 것은 보인다
+		ef:play("towerlieutenant", q.wave.fx, 20, 200, -1, { loop = q.wave.range / q.wave.speed, vx = -q.wave.speed, lo = 32, hi = 700, fade = 0.15 })
+		ef:play("towerlieutenant", q.wave.fx, 100, 200, 1, { loop = q.wave.range / q.wave.speed, vx = q.wave.speed, lo = 32, hi = 700, fade = 0.15 })
+		ef:update(0, 0.1)
+		expect(ef.sprites[1].sprite.label.Visible == false, "벽 밖으로 나간 물결은 보이지 않는다")
+		expect(ef.sprites[2].sprite.label.Visible == true, "방 안의 물결은 보인다")
+		local x0 = ef.sprites[2].sprite.label.Position.X.Offset
+		ef:update(0, 0.5)
+		expect(ef.sprites[2].sprite.label.Position.X.Offset - x0 >= q.wave.speed * 0.5 - 2, "물결이 제 빠르기로 간다")
+		for _ = 1, 60 do
+			ef:update(0, 0.05)
+		end
+		eq(#ef.sprites, 0, "끝까지 가면 사라진다")
+		-- 늦게 뜨는 것(연속 검기의 둘째 · 셋째)
+		ef:play("towerlieutenant", q.wave.fx, 100, 200, 1, { loop = 1, vx = 10, delay = 0.4 })
+		ef:update(0, 0.2)
+		expect(ef.sprites[1].sprite.label.Visible == false, "제 때가 되기 전에는 보이지 않는다")
+		ef:update(0, 0.3)
+		expect(ef.sprites[1].sprite.label.Visible == true, "제 때가 되면 뜬다")
+		-- 없는 그림은 아무 일도 없다
+		ef:play("towerlieutenant", "fx_none", 0, 0, 1)
+		eq(#ef.sprites, 1, "없는 그림을 틀라고 하면 아무것도 뜨지 않는다")
+		ef:destroy()
+	end
+	-- 정찰대장: 호령(뿔나팔의 소리 + 졸개가 나오는 두 자리의 빛기둥) · 내달리기(박차는 먼지 · 달리는 동안의 먼지 · 벽에 부딪침)
+	snap(1, "gone", 0, 0)
+	local ci, cp = patOf("scoutcaptain", "call")
+	snap(2, "tell", 0.1, ci)
+	snap(2, "act", 0.05, ci)
+	eq(spr(cp.summon.fx), #cp.summon.at, "호령: 졸개가 나오는 두 자리에 빛기둥")
+	eq(spr(cp.fx[1].clip), 1, "호령: 뿔나팔의 소리")
+	expect(sprs(cp.summon.fx)[1].args[3] == cp.summon.at[1] and sprs(cp.summon.fx)[2].args[3] == cp.summon.at[2], "빛기둥은 졸개가 나오는 자리에")
+	snap(2, "idle", 0, 0)
+	local di, dp = patOf("scoutcaptain", "charge")
+	snap(2, "tell", 0.1, di)
+	n0 = spr(dp.dash.trail.clip)
+	snap(2, "dash", 0.02, di)
+	expect(spr(dp.dash.trail.clip) - n0 >= 2, "내달리기: 박차는 순간과 달리기 시작할 때의 먼지")
+	local n1 = spr(dp.dash.trail.clip)
+	for _ = 1, 20 do
+		bv:update(0.02)
+	end
+	local more = spr(dp.dash.trail.clip) - n1
+	expect(more >= 2 and more <= 3, ("달리는 동안 먼지가 %.2f초마다 이어진다(0.4초에 %d번)"):format(dp.dash.trail.every, more))
+	expect(ghosts >= 2, "내달리는 동안 잔상이 남는다 " .. ghosts)
+	castFake.shakeT = 0
+	snap(2, "idle", 0, 0)
+	expect(spr(dp.dash.crash.clip) == 1 and castFake.shakeT > 0, "내달리기가 끝나면(벽) 부딪치는 그림이 뜨고 화면이 흔들린다")
+	eq(BossView.hpLabel(1234.2, 53640, 288, function(t) return #t * 6 end), "1235/53640", "체력의 숫자: 지금/최대")
+	eq(BossView.hpLabel(-5, 53640, 288, function(t) return #t * 6 end), "0/53640", "체력이 다하면 0")
+	expect(BossView.hpLabel(53640, 53640, 30, function(t) return #t * 6 end) ~= "53640/53640", "칸이 좁으면 짧게 적는다")
+	-- 물약 제한(2026-11-07 — 용암 거인 한 레이드에 20병): 보스 체력 바 아래 줄의 「물약 남은/처음」 — 내 쓴 수로 · 다 쓰면 0 · 제한이 없는 보스면 nil
+	SERVICE("Players", { LocalPlayer = { UserId = 77 } })
+	BossView.setWeekly({ state = "fight", livesMax = 5, lives = {}, potionCap = 20, potions = { ["77"] = 3, ["78"] = 19 } })
+	eq(BossView.potionsLeft(), 17, "내가 3병 썼으면 17 남았다(남의 수와 따로)")
+	BossView.setWeekly({ state = "fight", livesMax = 5, lives = {}, potionCap = 20, potions = { ["77"] = 25 } })
+	eq(BossView.potionsLeft(), 0, "다 쓰면 0")
+	BossView.setWeekly({ state = "fight", livesMax = 5, lives = {} })
+	eq(BossView.potionsLeft(), nil, "제한이 없는 보스는 물약 표시가 없다")
+	BossView.setWeekly(nil)
+	-- ---- 새 패턴(2026-10-12 밤 — 공방 STORYBOSS_NEXT): 표시된 자리 · 도약 · 포효 · 검기 · 연속기 ----
+	local BossPat = req("ReplicatedStorage/shared/lune/sim/bosspat")
+	local BossFx = req("ReplicatedStorage/shared/lune/bossfx")
+	local pushed = nil
+	bv:destroy()
+	local tracks = {} -- 보스의 곡을 바꾸라는 알림(이름표 또는 false = 맵의 곡으로)
+	bv = BossView.new(v2, castFake, effectsFake, scene, { push = function(x, dist) pushed = { x, dist } end, music = function(track) table.insert(tracks, track or false) end })
+	local function snap2(id, x, state, st, pat, aim, chain, quick)
+		v2:apply({ { id, x, -1, state, st, 900, 0, 0, pat, aim or 0, chain or 0, quick or 0 } }, t)
+		v2:update(t)
+		bv:update(0.016)
+	end
+	snap2(2, 400, "gone", 0, 0)
+	eq(#tracks, 0, "보스가 없으면 곡을 바꾸지 않는다")
+	snap2(1, 600, "idle", 0, 0)
+	expect(#tracks == 1 and tracks[1] == COMBAT.mobs.towerlieutenant.story.music and tracks[1] ~= nil, "보스가 나타나면 그 보스의 곡으로 바꾸라고 알린다(한 번)")
+	snap2(1, 600, "idle", 0, 0)
+	eq(#tracks, 1, "같은 보스가 서 있는 동안에는 다시 알리지 않는다")
+	-- 불씨 뿌리기: 예고가 시작되면 맞을 자리(느낌표) + 표시된 자리 넷을 건다. 자리는 서버와 같은 식 — 겨눈 사람의 발밑과 그 좌우
+	local ei, e = patOf("towerlieutenant", "embers")
+	n0 = count("add")
+	snap2(1, 600, "tell", 0.05, ei, 300)
+	eq(count("add") - n0, 1 + e.spots.n, "불씨: 예고 + 표시된 자리 넷")
+	eq(#bv.spots, e.spots.n, "표시된 자리를 적어 둔다")
+	local want = BossPat.spots(e, 300, bv.roomLo, bv.roomHi)
+	for i, sp in bv.spots do
+		eq(sp.x, want[i][1], "불씨의 자리(서버와 같은 식)")
+	end
+	eq(bv.spots[1].x, 300, "첫 자리 = 겨눈 사람의 발밑")
+	drawn = 0
+	adds()[#adds()].args[2](ctx, 0.5)
+	expect(drawn >= 1, "표시된 자리를 그린다(희미한 칠 하나 — 2026-11-09 경고 장판 = 단색 영역)")
+	local blast0 = spr(e.spots.fx)
+	snap2(1, 600, "act", 0.05, ei, 300)
+	eq(spr(e.spots.fx), blast0, "예고가 끝난 순간에는 아직 솟지 않는다(자리마다 제 때에)")
+	eq(spr(e.fx[1].clip), 1, "불씨를 뿌리는 순간: 등의 화로가 타오른다")
+	for _, sp in bv.spots do
+		sp.at -= 5 -- 시간이 흘렀다
+	end
+	bv:update(0.016)
+	eq(spr(e.spots.fx) - blast0, e.spots.n, "때가 되면 자리마다 불씨가 터진다")
+	local at300 = false
+	for _, c in sprs(e.spots.fx) do
+		at300 = at300 or c.args[3] == 300
+	end
+	expect(at300, "불씨는 표시된 그 자리에서 터진다")
+	eq(#bv.spots, 0, "솟고 나면 자리가 사라진다")
+	-- 예고하던 중에 끊기면(묶임) 자리도 사라지고 솟지 않는다
+	snap2(1, 600, "idle", 0, 0)
+	snap2(1, 600, "tell", 0.05, ei, 300)
+	local live = bv.spots[1]
+	snap2(1, 600, "idle", 0, 0)
+	blast0 = spr(e.spots.fx)
+	expect(#bv.spots == 0 and live.live == false, "예고가 끊기면 표시된 자리도 사라진다")
+	bv:update(0.016)
+	eq(spr(e.spots.fx), blast0, "끊긴 자리는 솟지 않는다")
+	-- 봉화 불기둥: 방 전체에 깔린다(두 번에 나눠 솟는다)
+	local bi, bp = patOf("towerlieutenant", "beacon")
+	snap2(1, 400, "tell", 0.05, bi, 300)
+	expect(#bv.spots >= 8, ("불기둥의 자리가 방 전체에 깔린다(%d곳)"):format(#bv.spots))
+	local early, lateN = 0, 0
+	for _, sp in bv.spots do
+		if sp.T > bp.tell + 0.01 then
+			lateN += 1
+		else
+			early += 1
+		end
+	end
+	expect(early >= 4 and lateN >= 4 and math.abs(early - lateN) <= 1, "먼저 솟는 칸과 나중 칸이 번갈아 있다")
+	snap2(1, 400, "act", 0.05, bi, 300)
+	snap2(1, 400, "idle", 0, 0)
+	expect(#bv.spots >= 8, "예고가 끝난 뒤에는 보스가 다른 것을 해도 자리가 남는다(제 때에 솟는다)")
+	snap2(1, 400, "dead", 0, 0)
+	eq(#bv.spots, 0, "보스가 쓰러지면 표시된 자리도 사라진다")
+	expect(tracks[#tracks] == false, "보스가 쓰러지면 맵의 곡으로 돌아가라고 알린다")
+	-- 도약 찍기: 뛰어오를 때는 박차는 고리만, 내려앉을 때 치는 이펙트 · 몸은 공중에 뜬다(서버와 같은 식)
+	snap2(1, 600, "idle", 0, 0)
+	local li, lp = patOf("towerlieutenant", "leap")
+	snap2(1, 600, "tell", 0.05, li, 300)
+	drawn = 0
+	adds()[#adds()].args[2](ctx, 0.5)
+	expect(drawn > 5, "도약: 내려앉을 자리를 그린다")
+	local beam0, ring0 = spr(lp.fx[1].clip), spr(lp.leap.fx)
+	snap2(1, 600, "act", 0.05, li, 300)
+	expect(spr(lp.fx[1].clip) == beam0 and spr(lp.leap.fx) == ring0 + 1, "도약: 뛰어오르는 순간에는 박차는 먼지만(아직 치지 않는다)")
+	snap2(1, 480, "act", lp.leap.time / 2, li, 300)
+	local mm = v2:get(1)
+	expect(mm.jump > lp.leap.peak * 0.9, ("도약: 몸이 공중에 떠 있다(%.0f점)"):format(mm.jump))
+	drawn = 0
+	adds()[#adds()].args[2](ctx, 0.5)
+	expect(drawn >= 1, "도약: 날아가는 동안에도 내려앉을 자리가 보인다(칠 하나)")
+	snap2(1, 366, "act", lp.leap.time + 0.02, li, 300)
+	expect(spr(lp.fx[1].clip) == beam0 + 1 and v2:get(1).jump == 0, "도약: 내려앉으면 치는 이펙트 · 몸은 바닥에")
+	snap2(1, 366, "act", lp.leap.time + 0.1, li, 300)
+	eq(spr(lp.fx[1].clip), beam0 + 1, "한 번만 친다")
+	-- 포효(체력 구간): 큰 고리 · 긴 흔들림 · 가까운 사람을 밀어낸다(boot가 받는다) · 바 아래에 그 이름
+	snap2(1, 366, "idle", 0, 0)
+	local ph = COMBAT.mobs.towerlieutenant.story.phase
+	ring0 = spr(ph.fx)
+	castFake.shakeT = 0
+	snap2(1, 366, "roar", 0.02, 0)
+	expect(spr(ph.fx) - ring0 == 1 and castFake.shakeT >= 0.3, "포효: 그 그림 하나와 긴 흔들림")
+	expect(sprs(ph.fx)[1].args[6].back == true and sprs(ph.fx)[1].args[3] == 366, "포효의 그림은 몸의 뒤에 · 보스의 자리에")
+	expect(pushed ~= nil and pushed[1] == 366 and pushed[2] == ph.push, "포효: 밀어내라고 알린다(보스의 자리 · 거리)")
+	local c1, f1 = BossFx.body("roar", nil, 0, 0, CHARS.chars.towerlieutenant.clips, COMBAT.mobs.towerlieutenant.story.anim, nil)
+	expect(c1 == "roar" and f1 == 1, "포효하는 동안 그 동작을 튼다")
+	snap2(1, 366, "roar", 0.5, 0)
+	eq(spr(ph.fx) - ring0 == 1 and pushed[1], 366, "포효의 이펙트는 한 번")
+	-- 연속기: 둘째부터는 예고가 quick배로 짧다(화면의 그림 · 동작의 박자가 서버의 시간과 맞게)
+	local combI, comb = patOf("towerlieutenant", "combo")
+	local si, sm = patOf("towerlieutenant", "smash")
+	snap2(1, 366, "idle", 0, 0)
+	snap2(1, 366, "tell", 0.05, si, 300, combI, 0)
+	eq(MobsView.patOf(v2:get(1)).tell, sm.tell, "연속기의 첫 번째는 제 예고대로")
+	snap2(1, 366, "act", 0.05, si, 300, combI, 0)
+	snap2(1, 366, "tell", 0.05, si, 300, combI, 1)
+	expect(math.abs(MobsView.patOf(v2:get(1)).tell - sm.tell * comb.quick) < 1e-6, "연속기의 둘째부터는 예고가 quick배")
+	expect(MobsView.patOf(v2:get(1)) ~= sm and sm.tell == COMBAT.mobs.towerlieutenant.story.patterns[si].tell, "설계의 패턴은 건드리지 않는다(줄인 것은 따로 만든 것)")
+	-- 정찰대장의 검기: 보는 쪽으로 물결 하나 · 연속 검기는 셋(뒤의 둘은 늦게 떠난다)
+	snap2(1, 366, "gone", 0, 0)
+	local wi, wp = patOf("scoutcaptain", "bladewave")
+	snap2(2, 600, "idle", 0, 0)
+	snap2(2, 600, "tell", 0.05, wi, 300)
+	drawn = 0
+	adds()[#adds()].args[2](ctx, 0.5)
+	expect(drawn > 5, "검기: 날아갈 길을 그린다")
+	n0 = spr(wp.wave.fx)
+	local a0 = count("add")
+	snap2(2, 600, "act", 0.02, wi, 300)
+	eq(spr(wp.wave.fx) - n0, 1, "검기: 제 그림 하나가 날아간다")
+	eq(count("add"), a0, "검기를 판에 그리지 않는다(그림을 튼다)")
+	local bw = sprs(wp.wave.fx)[spr(wp.wave.fx)]
+	expect(bw.args[5] == -1 and bw.args[6].vx == -wp.wave.speed and bw.args[3] == 600 - wp.wave.at, "검기는 보는 쪽으로(왼쪽) 제 빠르기로 · 칼끝에서 떠난다")
+	eq(spr(wp.fx[1].clip), 1, "검기를 날리는 순간: 칼을 내리긋는 그림")
+	snap2(2, 600, "idle", 0, 0)
+	local sti, stp = patOf("scoutcaptain", "storm")
+	snap2(2, 600, "tell", 0.05, sti, 300)
+	n0 = spr(stp.wave.fx)
+	snap2(2, 600, "act", 0.02, sti, 300)
+	eq(spr(stp.wave.fx) - n0, stp.wave.n, "연속 검기: 검기 셋")
+	local delays = {}
+	local all = sprs(stp.wave.fx)
+	for i = #all - stp.wave.n + 1, #all do
+		table.insert(delays, all[i].args[6].delay)
+	end
+	table.sort(delays)
+	expect(delays[1] <= 0 and math.abs(delays[2] - delays[1] - stp.wave.gap) < 1e-6 and math.abs(delays[3] - delays[1] - stp.wave.gap * 2) < 1e-6, "뒤의 둘은 gap초씩 늦게 떠난다")
+	bv:destroy()
+	eq(#bv.list, 0, "장면이 바뀌면 치운다")
+end
+
+-- ---- 체력 띠의 효과(client/lune/ui/hpBar.luau — 플레이어의 체력 바와 같은 셈) ----
+--  사용자 2026-10-13: "몬스터 체력바도  유저 체력바처럼 고도화 되어야합니다."
+do
+	local HpFx = req("ReplicatedStorage/shared/lune/ui/hpFx")
+	local F = HpFx.F
+	local kind = nil
+	for k, def in COMBAT.mobs do
+		if not def.story and not kind then
+			kind = k
+		end
+	end
+	local function newView(hp)
+		local rm = { mobs = { { id = 1, kind = kind, lv = 5, y = 200, maxHp = 100, name = "시험" } }, snap = {} }
+		local v = MobsView.new({}, rm, {})
+		return v, v:get(1)
+	end
+	local t = 100
+	local function feed(v, state, hp, dt)
+		v:apply({ { 1, 200, 1, state, 0, hp, 0, 0 } }, t)
+		v:update(t)
+		t += dt or 1 / 60
+	end
+	-- 없다가 나타난 몬스터: 띠는 가득 찬 채로 준비돼 있다(차오르는 효과 없이)
+	local v, m = newView()
+	feed(v, "gone", 100)
+	feed(v, "spawn", 100)
+	feed(v, "idle", 100)
+	local st = m.barFx.st
+	expect(st.fill == 1 and HpFx.idle(st) and m.bar.frame.Visible == false, "다치지 않은 몬스터: 띠가 없다 · 효과도 없다")
+	-- 첫 타: 빨간 띠는 바로 줄고, 닳은 자리(가득 찼던 데까지)가 밝게 남는다 · 희게 번쩍인다
+	feed(v, "hit", 60)
+	st = m.barFx.st
+	expect(m.bar.frame.Visible == true and st.fill == 0.6 and st.lag == 1 and st.kind == "hurt" and st.flash > 0, "첫 타에도 닳은 자리가 남는다")
+	eq(m.bar.ratio, 0.6, "빨간 띠는 바로 줄어든다")
+	expect(m.barFx.lag.Size.X.Offset > 0 and m.barFx.flash.BackgroundTransparency < 1, "닳은 자리의 띠와 번쩍임이 그려진다")
+	-- 잠깐 남아 있다가 따라 줄어든다
+	for _ = 1, math.ceil(F.hold * 60 * 0.5) do
+		feed(v, "idle", 60)
+	end
+	expect(m.barFx.st.lag == 1, "잠깐은 그대로 남아 있다")
+	for _ = 1, 120 do
+		feed(v, "idle", 60)
+	end
+	expect(HpFx.idle(m.barFx.st) and m.barFx.st.lag == 0.6 and m.barFx.lag.Size.X.Offset == 0 and m.barFx.flash.BackgroundTransparency == 1, "조금 뒤에는 효과가 끝난다(띠만 남는다)")
+	expect(m.bar.frame.Visible == true, "다친 몬스터의 띠는 그대로 보인다")
+	-- 마지막 타: 쓰러지는 동안에도 띠가 비워지는 것이 보인다 → 효과가 끝나면 사라진다
+	feed(v, "dead", 0)
+	expect(m.bar.frame.Visible == true and m.barFx.st.fill == 0 and m.barFx.st.lag == 0.6 and m.bar.ratio == 0, "쓰러뜨린 타: 띠가 비고 닳은 자리가 남아 보인다")
+	for _ = 1, 150 do
+		feed(v, "dead", 0)
+	end
+	expect(m.bar.frame.Visible == false, "효과가 끝나면 띠가 사라진다")
+	-- 다시 나타난다: 가득 찬 채로(차오르는 효과 없이) · 다시 맞으면 또 효과
+	feed(v, "gone", 0)
+	feed(v, "spawn", 100)
+	feed(v, "idle", 100)
+	expect(m.barFx.st.fill == 1 and HpFx.idle(m.barFx.st) and m.bar.frame.Visible == false, "다시 나타난 몬스터: 차오르는 효과가 없다")
+	feed(v, "hit", 80)
+	expect(m.barFx.st.fill == 0.8 and m.barFx.st.lag == 1, "다시 맞으면 또 닳은 자리가 남는다")
+	-- 잇달아 맞으면: 닳은 자리는 처음 높이에서 이어진다
+	feed(v, "hit", 50)
+	expect(m.barFx.st.fill == 0.5 and m.barFx.st.lag == 1, "잇달아 맞으면 닳은 자리가 이어진다")
+	-- 이미 다친 몬스터를 처음 봤을 때(다른 사람이 치던 것): 효과 없이 그대로
+	local v2, m2 = newView()
+	feed(v2, "idle", 40)
+	expect(m2.barFx.st.fill == 0.4 and HpFx.idle(m2.barFx.st) and m2.bar.frame.Visible == true, "이미 다친 몬스터: 효과 없이 그 체력으로")
+	-- 스토리 보스: 머리 위의 띠는 없다(화면 위의 넓은 바에 뜬다) — 쓰러질 때도
+	for k, def in COMBAT.mobs do
+		if def.story then
+			local rm = { mobs = { { id = 1, kind = k, lv = 5, y = 200, maxHp = 100, name = "보스" } }, snap = {} }
+			local vb = MobsView.new({}, rm, {})
+			vb:apply({ { 1, 200, 1, "idle", 0, 100, 0, 0 } }, t)
+			vb:update(t)
+			vb:apply({ { 1, 200, 1, "dead", 0, 0, 0, 0 } }, t + 0.02)
+			vb:update(t + 0.02)
+			expect(vb:get(1).bar.frame.Visible == false, "스토리 보스는 머리 위의 띠가 없다 " .. k)
+			break
+		end
+	end
+end
+
+-- 정예의 겉모습은 「#rrggbb」 글로 적혀 있다(토벌 · 사냥터 정예 — city.js RIFT.elite.look): 윤곽 · 불티가 그 색이다(2026-10-18 검토: 배열로만 읽어 검게 나왔다)
+do
+	local CITY = req("ReplicatedStorage/shared/lune/data/city.generated")
+	local look = CITY.rift.elite.look
+	expect(typeof(look.aura) == "string", "토벌 정예의 겉모습은 글(#rrggbb)로 적혀 있다")
+	local someKind
+	for kind, def in COMBAT.mobs do
+		if def.sprite and not def.boss then
+			someKind = kind
+			break
+		end
+	end
+	local def = table.clone(COMBAT.mobs[someKind])
+	def.look = look
+	local glow = MobsView.glowOf(Instance.new("Frame"), def)
+	local c = glow and glow[1].label.ImageColor3
+	expect(c ~= nil and math.abs(c.R - 0xff / 255) < 0.01 and math.abs(c.G - 0x3e / 255) < 0.01 and math.abs(c.B - 0x9f / 255) < 0.01, "윤곽의 빛이 분홍(#ff3e9f)")
+	local embers = MobsView.embersOf(Instance.new("Frame"), def)
+	local e = embers and embers[1].BackgroundColor3
+	expect(e ~= nil and math.abs(e.R - 0xff / 255) < 0.01 and math.abs(e.G - 0x7e / 255) < 0.01, "불티가 분홍(#ff7ea2)")
+end
+
+-- (2026-11-19 new-player review) which drops may I pick up right now - the same rule as the server's Room:pickup (Effects.mine / dropNear with my id)
+do
+	local me, other = 11, 22
+	expect(Effects.mine({ owner = me, freeAt = 99 }, me, 0), "mine: my own drop")
+	expect(not Effects.mine({ owner = other, freeAt = 30 }, me, 10), "mine: someone else's drop inside its owner time")
+	expect(Effects.mine({ owner = other, freeAt = 30 }, me, 30), "mine: anyone after the owner time")
+	expect(Effects.mine({ owner = other, freeAt = 30, who = { other, me } }, me, 0), "mine: a party mate's drop")
+	expect(not Effects.mine({ owner = other, freeAt = 0, lock = "only" }, me, 999), "mine: an item locked to its owner never frees")
+	expect(Effects.mine({ owner = me, freeAt = 0, lock = "only" }, me, 0), "mine: locked to me")
+	expect(not Effects.mine({ freeAt = 0, lock = "party", who = { other } }, me, 999), "mine: box-room loot of another party")
+	expect(Effects.mine({ freeAt = 0, lock = "party", who = { me } }, me, 0), "mine: box-room loot of my party")
+	expect(Effects.mine({ owner = other, freeAt = 30 }, nil, 0), "mine: without an id nothing is filtered (old behaviour)")
+	-- dropNear skips what I may not pick up, even when it is nearer
+	local fake = setmetatable({ now = 5, drops = {
+		[1] = { x = 100, y = 50, owner = other, freeAt = 30 },
+		[2] = { x = 112, y = 50, owner = me, freeAt = 30 },
+	} }, { __index = Effects })
+	eq(fake:dropNear(101, 50, 20, me), 2, "dropNear: my own drop, not the nearer one that belongs to someone else")
+	eq(fake:dropNear(101, 50, 20), 1, "dropNear without an id: the nearest, as before")
+	fake.now = 31
+	eq(fake:dropNear(101, 50, 20, me), 1, "dropNear: after the owner time the nearer one counts again")
+	fake.drops[2] = nil
+	fake.now = 5
+	eq(fake:dropNear(101, 50, 20, me), nil, "dropNear: only someone else's drop nearby - nothing to pick up (the phone button stays 'interact')")
+end
+
+end)
+runTest('62_lune_cash_ui', function()
+-- 「달의 계승자」 — 달빛 상점 창을 화면 없이 돌려 본다(client/lune/ui/cashWindow.luau — 2026-10-20).
+--  모양은 공방 시험 탭의 paintCash(?lunedemo=cash)와 같다. 보는 것:
+--   창이 스마트폰의 화면 틀에 들어간다 · 탭 다섯 · 상품 번호가 없으면 모두 「준비 중」 · 번호가 있어도 게임에 아직 없는 상품(펫 · 순간이동 · 꾸밈 · 패스)은 「준비 중」 ·
+--   재화 탭 = 지금 사면 드는 양(가장 높은 캐릭터의 레벨대) · 주간 횟수를 다 쓰면 꺼진 「구매」와 빨간 「이번 주 3/3」 · 「구매」가 서버에 묻는다 ·
+--   보관함 = 받을 것의 수(탭 옆) · 「받기」 · 「모두 받기」 · 패스 탭 · 이름 바꾸기(주문서가 없으면 꺼짐 · 「변경」이 서버에 묻는다)
+local BM = req("ReplicatedStorage/shared/lune/data/bm.generated")
+local Layout = req("ReplicatedStorage/shared/lune/ui/layout")
+local Cash = req("ReplicatedStorage/shared/lune/sim/cash")
 local Account = req("ReplicatedStorage/shared/lune/sim/account")
+local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
+local Items = req("ReplicatedStorage/shared/lune/sim/items")
+local Format = req("ReplicatedStorage/shared/lune/ui/format")
 
--- ---- 1) 자료 ----
-eq(#ATT.rewards, ATT.days, "칸마다 보상")
-eq(ATT.days, 28, "한 달에 28칸")
-for i, r in ATT.rewards do
-	local any = false
-	for k, v in r do
-		expect(k == "money" or k == "dust" or k == "potion" or k == "scroll", "보상의 갈래 " .. i .. " " .. k)
-		expect(typeof(v) == "number" and v > 0 and v == math.floor(v), "보상의 수 " .. i)
-		any = true
+local created = {} -- 만든 틀(선택 상자의 칸을 이름으로 찾는다 — 2026-11-10)
+local function frame(name)
+	local f = { Name = name, Visible = true, children = {} }
+	function f:Destroy() end
+	table.insert(created, f)
+	return f
+end
+local texts, buttons, tabs, scrolls, fields, pics, previews = {}, {}, {}, {}, {}, {}, {}
+local boxes = {}
+local function text(_, value, x, y, width, opts)
+	local t = { value = value, x = x, y = y, width = width, shown = true, opts = opts or {}, tint = (opts or {}).color }
+	function t.set(_, v)
+		t.value = v
 	end
-	expect(any, "빈 칸이 없다 " .. i)
-	expect(not (r.potion and r.scroll), "한 칸에 물약과 주문서가 같이 있지 않다(소비 탭 한 칸 — 가방이 차면 둘 다 못 받는다) " .. i)
-end
-for _, d in ATT.big do
-	local r = ATT.rewards[d]
-	local n = 0
-	for _ in r do
-		n += 1
+	function t.color(_, c)
+		t.tint = c
 	end
-	expect(n >= 2, "큰 칸(★)은 보상이 둘 " .. d)
-end
-
--- ---- 2) 출석: 한국 시간의 자정 · 달 ----
-local KST_1015_0000 = 1791990000 -- 2026-10-15 00:00 (한국 시간)
-local KST_1015_2359 = 1792076399
-local KST_1016_0000 = 1792076400
-local KST_1031_2359 = 1793458799
-local KST_1101_0000 = 1793458800
-eq(Attend.dayOf(KST_1015_0000), Attend.dayOf(KST_1015_2359), "같은 날(00:00 ~ 23:59 한국 시간)")
-eq(Attend.dayOf(KST_1016_0000), Attend.dayOf(KST_1015_2359) + 1, "자정에 하루가 바뀐다")
-eq(Attend.monthOf(KST_1015_0000), 202610, "10월")
-eq(Attend.monthOf(KST_1031_2359), 202610, "31일 23:59는 10월")
-eq(Attend.monthOf(KST_1101_0000), 202611, "1일 00:00은 11월")
-
-local t = Attend.new()
-expect(Attend.checkIn(t, KST_1015_0000 + 100), "그날 처음 들어오면 칸이 찬다")
-eq(t.n, 1, "한 칸")
-expect(not Attend.checkIn(t, KST_1015_2359), "같은 날 다시는 안 찬다")
-eq(t.n, 1, "그대로 한 칸")
-expect(Attend.checkIn(t, KST_1016_0000), "다음 날 또 한 칸")
-eq(t.n, 2, "두 칸 — 이어서 오지 않아도 쌓인다")
-eq(Attend.ready(t), 2, "받을 칸 둘")
-local v = Attend.view(t, KST_1016_0000)
-expect(v.month == 10 and v.n == 2 and #v.p == 0 and v.ready == 2 and v.today == true and v.days == 28, "판의 모습")
-
--- 골라 받기(2026-11-30 사용자: "출석체크나, 패스나 아이템을 한번에 받는게 아니라 내가 받고싶은것만 눌러서 받을수 있어야해"): 고른 칸 하나만 · 보상은 누른 캐릭터에게
-local h = Hero.new(1, "riven")
-local money0, dust0 = h.money, h.dust
-local got, why = Attend.claim(t, h, 2)
-expect(got == true and why == nil, "2일만 받는다(1일은 건너뛴다)")
-eq(h.money, money0, "1일의 달돈은 아직 받지 않았다")
-expect(Attend.taken(t, 2) and not Attend.taken(t, 1), "받은 칸 = 2일뿐")
-eq(Attend.ready(t), 1, "받을 칸 하나(1일)")
-got, why = Attend.claim(t, h, 2)
-expect(got == false and why == "none", "받은 칸은 다시 받지 못한다")
-for _, bad in { 0, 3, 29, 1.5, "1", -1 } do
-	got, why = Attend.claim(t, h, bad)
-	expect(got == false and why == "none", "아직 차지 않은 칸 · 이상한 번호는 받지 못한다 " .. tostring(bad))
-end
-got, why = Attend.claim(t, h, nil)
-expect(got == false and why == "none", "칸을 말하지 않으면 받지 못한다(한꺼번에 받기는 없다)")
-got, why = Attend.claim(t, h, 1)
-expect(got == true and why == nil, "나중에 1일도 받는다")
-eq(h.money, money0 + (ATT.rewards[1].money or 0), "1일 = 달돈")
-eq(Attend.ready(t), 0, "받을 것 없음")
-local v2 = Attend.view(t, KST_1016_0000)
-expect(#v2.p == 2 and v2.p[1] == 1 and v2.p[2] == 2 and v2.ready == 0, "화면에 보내는 받은 칸의 목록")
-
--- 28칸에서 멈춘다 · 달이 바뀌면 새 판(받지 않은 칸은 사라진다)
-for d = 2, 40 do
-	Attend.checkIn(t, KST_1015_0000 + d * 86400 - 3600 * 0)
-end
-expect(t.n <= ATT.days, "28칸을 넘지 않는다")
-local t2 = Attend.new()
-for d = 0, 16 do
-	Attend.checkIn(t2, KST_1015_0000 + d * 86400)
-end
-eq(t2.m, 202610, "10월의 판")
-eq(t2.n, 17, "10월 15일 ~ 31일 = 17칸")
-expect(Attend.claim(t2, Hero.new(3, "riven"), 5), "10월의 5일을 받아 둔다(달이 바뀌면 지워지는지 보려고)")
-expect(Attend.checkIn(t2, KST_1101_0000), "11월 1일")
-eq(t2.m, 202611, "새 판")
-eq(t2.n, 1, "새 판의 첫 칸")
-expect(next(t2.p) == nil and Attend.ready(t2) == 1, "받은 칸도 새로(지난달에 받지 않은 칸은 사라진다)")
-eq(t2.total, 18, "지금까지 출석한 날은 그대로 쌓인다")
--- 출석의 우편(2026-12-03 사용자 "우편으로주고"): 지난달의 받지 않은 칸은 우편에 쌓이고, 들어온 캐릭터의 가방에 들어간다(가방이 차면 남는다)
-eq(#t2.mail, 16, "10월에 받지 않은 16칸(17칸 가운데 5일만 받았다)은 우편으로")
-expect(table.find(t2.mail, 5) == nil and table.find(t2.mail, 1) ~= nil and table.find(t2.mail, 17) ~= nil, "받은 5일은 빼고 1 ~ 17일")
-do
-	local full = Hero.new(4, "axion")
-	for i = 1, Bag.size(full) do
-		full.use[i] = { item = "potion4", n = 200 }
+	function t.move(_, nx, ny)
+		t.x, t.y = nx, ny
 	end
-	local saved = table.clone(t2.mail)
-	local g1, l1 = Attend.mailOut(t2, full)
-	expect(g1 < 16 and l1 == 16 - g1, ("가방이 차면 물약 칸에서 멈추고 남긴다(받음 %d · 남음 %d)"):format(g1, l1))
-	local back2 = Attend.unpack(Attend.pack(t2))
-	eq(#back2.mail, #t2.mail, "남은 우편은 저장된다")
-	local g2, l2 = Attend.mailOut(t2, Hero.new(5, "riven"))
-	eq(g1 + g2, 16, "가방이 빈 캐릭터가 나머지를 받는다")
-	eq(l2, 0, "우편이 비었다")
-	expect(#saved == 16, "처음의 우편 16칸")
-end
-eq(#Attend.unpack({ m = 202611, n = 1, mail = { 1, 2, 99, "x", 3.5 } }).mail, 2, "저장된 우편은 1 ~ 28의 칸만 읽는다")
-
--- 가방이 차면 그 칸은 받지 못하고 그대로 남는다(다른 칸은 받는다)
-local h2 = Hero.new(2, "axion")
-local t3 = Attend.new()
-t3.m, t3.n, t3.last = 202610, 3, Attend.dayOf(KST_1015_0000)
-for i = 1, Bag.size(h2) do
-	h2.use[i] = { item = "potion4", n = 200 } -- 소비 탭을 다 채운다
-end
-got, why = Attend.claim(t3, h2, 2)
-expect(got == false and why ~= nil and why ~= "none", "2일(물약)은 가방이 차서 받지 못한다 — 까닭")
-expect(not Attend.taken(t3, 2) and Attend.can(t3, 2), "그 칸은 그대로 남는다(다시 누른다)")
-got, why = Attend.claim(t3, h2, 1)
-expect(got == true, "1일(달돈)은 받는다")
-eq(Attend.ready(t3), 2, "남은 칸 둘")
-
--- 저장
-expect(Attend.claim(t2, h, 1), "새 판의 1일을 받아 둔다(저장을 보려고)")
-local packed = Attend.pack(t2)
-local back = Attend.unpack(packed)
-expect(back.m == t2.m and back.n == t2.n and back.last == t2.last and back.total == t2.total, "저장한 대로")
-for k = 1, ATT.days do
-	eq(Attend.taken(back, k), Attend.taken(t2, k), "받은 칸도 저장한 대로 " .. k)
-end
--- 옛 기록(2026-11-30 전 — got = 앞에서 받은 수): 1 ~ got 칸을 받은 것으로 읽는다 · 받지 않은 칸은 그대로 받을 수 있다
-local old = Attend.unpack({ m = 202610, n = 12, got = 9, last = 5, total = 30 })
-eq(old.n, 12, "옛 기록: 찬 칸 그대로")
-for k = 1, 12 do
-	eq(Attend.taken(old, k), k <= 9, "옛 기록: 앞의 아홉 칸을 받았다 " .. k)
-end
-eq(Attend.ready(old), 3, "옛 기록: 받을 칸 셋")
-expect(Attend.pack(old).got == nil and #Attend.pack(old).p == 9, "다시 저장하면 새 꼴(받은 칸의 목록)")
-local junk = Attend.unpack({ m = "x", n = 99, got = -1, p = { 1, "x", 50 } })
-expect(junk.n == 0 and Attend.ready(junk) == 0 and next(junk.p) == nil and junk.m == 0, "이상한 꼴은 새 판")
-eq(Attend.unpack(nil).n, 0, "없으면 새 판")
-
--- 보상 글
-eq(Gift.text({ dust = 30, scroll = 3 }, ATT.words), "달가루 30 · 귀환 주문서 3장", "보상 글")
-
--- ---- 3) 업적: 자료 · 지역 ----
-local points = 0
-local seenId = {}
-for i, def in ACH.list do
-	expect(not seenId[def.id], "업적 이름표가 겹치지 않는다 " .. def.id)
-	seenId[def.id] = true
-	expect(ACH.points[def.grade] ~= nil, "등급 " .. def.id)
-	points += ACH.points[def.grade]
-	if def.after then
-		local prev = Achieve.BY[def.after]
-		expect(prev ~= nil and prev.order < i, "앞 단계가 목록에서 먼저다 " .. def.id)
+	function t.size(_) -- (달빛 상점의 큰 루나 숫자 뒤에 안내를 놓는다 — 2026-12-01 밤)
+		return #tostring(t.value) * 6, 12
 	end
-	local tabOk = false
-	for _, tb in ACH.tabs do
-		tabOk = tabOk or tb[1] == def.tab
+	function t.show(_, on)
+		t.shown = on
 	end
-	expect(tabOk, "탭 " .. def.id)
+	table.insert(texts, t)
+	return t
 end
-expect(#ACH.list >= 20, "업적 스물이 넘는다")
-local r1 = Achieve.REGION.r1
-expect(r1 ~= nil, "1지역")
-expect(table.find(r1.maps, "r1a1") ~= nil and table.find(r1.maps, "town") ~= nil, "1지역의 맵에 마을 어귀 · 마을")
-eq(table.find(r1.maps, "dream"), nil, "꿈은 들를 맵이 아니다")
-for _, key in r1.maps do
-	expect(not SCENES.scenes[key].indoor, "실내는 들를 맵이 아니다 " .. key)
-end
-expect(table.find(r1.kinds, "trainee") ~= nil and table.find(r1.kinds, "warrior") ~= nil, "1지역의 몬스터에 수습 검병 · 검병")
-for _, m in SCENES.scenes.dream.mobs or {} do
-	local elsewhere = false
-	for key, sc in SCENES.scenes do
-		if key ~= "dream" and sc.region == "r1" then
-			for _, x in sc.mobs or {} do
-				elsewhere = elsewhere or x.kind == m.kind
-			end
+local COLOR = setmetatable({}, { __index = function(_, k) return k end }) -- 색 = 그 이름
+local worldIcons = {}
+MOCK("Client/lune/ui/ui", {
+	COLOR = COLOR,
+	M = { small = 10, smallLine = 14, body = 12, button = 26 },
+	measure = function(t) return #t * 3 end,
+	text = text,
+	group = function(_, x, y, w, h, name)
+		local f = frame(name)
+		f.x, f.y = x, y
+		if name == "Preview" then
+			table.insert(previews, f) -- 펫 · 탈것 줄의 미리보기 자리(2026-10-21)
+		end
+		return f
+	end,
+	slot = function() return { frame = frame("Slot"), setOn = function() end } end,
+	panel = function(_, x, y, w, h) local f = frame("Panel") f.x, f.y, f.w, f.h = x, y, w, h return f end, -- (묶음의 구성 판 — 2026-12-01 밤)
+	pic = function(_, name)
+		local f = frame("Pic")
+		f.pic = name
+		table.insert(pics, f)
+		return f
+	end,
+	setPic = function(label, name)
+		label.pic = name
+	end,
+	line = function() return frame("Line") end,
+	box = function(_, x, y, w, h, color)
+		local f = frame("Box")
+		f.BackgroundColor3 = color
+		table.insert(boxes, f) -- (패스의 칸 「Step<번호>」를 찾는다 — 2026-11-30 골라 받기)
+		return f
+	end,
+	smallIcon = function(_, name)
+		local f = frame("Icon")
+		f.icon = name
+		f.ImageTransparency = 0
+		return f
+	end,
+	setWorldIcon = function(label, name)
+		label.icon = name
+	end,
+	worldIcon = function(_, name, x, y, sz)
+		local f = frame("WorldIcon")
+		f.icon, f.x, f.y, f.size = name, x, y, sz
+		table.insert(worldIcons, f) -- (선택 상자의 칸 — 2026-11-10)
+		return f
+	end,
+	hit = function(parent)
+		local h = { Activated = { Connect = function(_, fn) parent.click = fn end }, MouseEnter = { Connect = function(_, fn) parent.hover = fn end }, MouseLeave = { Connect = function(_, fn) parent.leave = fn end } } -- (진짜 Ui.hit = TextButton — 카드는 떠날 때 테두리를 되돌린다 · 2026-11-10)
+		return h
+	end,
+	bar = function()
+		local b = { frame = frame("Bar"), ratio = 0 }
+		function b.set(_, r)
+			b.ratio = r
+		end
+		return b
+	end,
+	field = function(_, x, y, w, h, placeholder)
+		local f = { Text = "", PlaceholderText = placeholder }
+		table.insert(fields, f)
+		return f
+	end,
+	button = function(_, label, x, y, w, fn, opts)
+		local b = { frame = frame("Button"), label = label, click = fn, enabled = true, x = x, y = y, w = w, opts = opts }
+		function b.setEnabled(_, on)
+			b.enabled = on
+		end
+		function b.setText(_, v)
+			b.label = v
+		end
+		function b.setMain(_, on)
+			b.main = on
+		end
+		table.insert(buttons, b)
+		return b
+	end,
+	tab = function(_, label, x, y, fn)
+		local t = { frame = frame("Tab"), label = label, click = fn, width = #label * 3, on = false, x = x }
+		function t.setOn(_, on)
+			t.on = on
+		end
+		table.insert(tabs, t)
+		return t
+	end,
+	scroll = function(_, x, y, w, h, contentH, barW)
+		local s = frame("Scroll")
+		s.CanvasSize = UDim2.fromOffset(0, contentH)
+		s.CanvasPosition = Vector2.new(0, 0)
+		s.ScrollingEnabled = true
+		s.ScrollBarThickness = barW
+		table.insert(scrolls, s)
+		return s
+	end,
+})
+local function textOf(v)
+	for _, t in texts do
+		if t.value == v and t.shown then
+			return t
 		end
 	end
-	if not elsewhere then
-		eq(table.find(r1.kinds, m.kind), nil, "꿈에만 있는 몬스터는 종류에 넣지 않는다 " .. m.kind)
-	end
+	return nil
 end
-expect(#r1.kinds >= 9, "1지역의 몬스터 종류 " .. #r1.kinds)
--- 깰 수 있는가(2026-10-26 사용자 "지금 업적중에 안깨지는거 다 확인해라"): 잡을 종류는 언제든 다시 갈 수 있는 바깥 맵(실내 · 파티마다 따로 들어가는 퀘스트 방이 아닌)에 나온다
---  (전에는 지하실 in_cellar — 한 번뿐인 이야기 방 — 에만 나오는 수련 인형 · 정예 창병이 들어 있어 그 방을 지난 사람은 「고개의 짐승 도감」을 깰 수 없었다)
-for _, kind in r1.kinds do
-	local open = false
-	for _, sc in SCENES.scenes do
-		if sc.region == "r1" and not sc.indoor and not sc.inst then
-			for _, m in sc.mobs or {} do
-				open = open or m.kind == kind
-			end
+local function buttonsNamed(label)
+	local out = {}
+	for _, b in buttons do
+		if b.label == label and b.frame.Visible then
+			table.insert(out, b)
 		end
 	end
-	expect(open, "잡을 종류가 언제든 갈 수 있는 바깥 맵에 나온다 " .. kind)
+	return out
 end
-eq(table.find(r1.kinds, "dummy"), nil, "수련 인형은 도감에 넣지 않는다")
-eq(table.find(r1.kinds, "espearman"), nil, "1지역에서는 지하실에만 나오는 정예 창병은 넣지 않는다")
--- 들를 맵은 모두 문으로 이어져 있다(마을에서 걸어서 닿는다)
-do
-	local reach, todo = { town = true }, { "town" }
-	while #todo > 0 do
-		local key = table.remove(todo)
-		for _, p in SCENES.scenes[key].portals or {} do
-			local to = p.to and (SCENES.base(p.to) or p.to)
-			if to and SCENES.scenes[to] and not reach[to] then
-				reach[to] = true
-				table.insert(todo, to)
-			end
-		end
-	end
-	for _, key in r1.maps do
-		expect(reach[key] == true, "들를 맵에 마을에서 걸어서 닿는다 " .. key)
-	end
-end
--- 퀘스트 · 숨은 이야기 · 달조각 · 캐릭터 칸: 업적이 바라는 만큼 게임에 있다
-local QuestsMod = req("ReplicatedStorage/shared/lune/sim/quests")
-local Bond = req("ReplicatedStorage/shared/lune/sim/bond")
-local AccountMod = req("ReplicatedStorage/shared/lune/sim/account")
-local function count(t)
-	local n = 0
-	for _ in t do
-		n += 1
-	end
-	return n
-end
-for _, def in ACH.list do
-	local g = def.goal
-	if g.kind == "quest" then
-		local found = nil
-		for _, q in QuestsMod.list do
-			if q.id == g.id then
-				found = q
-			end
-		end
-		expect(found ~= nil and found.playable, "업적의 퀘스트가 있고 할 수 있다 " .. def.id .. " " .. g.id)
-	elseif g.kind == "line" then
-		for _, q in QuestsMod.list do
-			if q.line and q.region == g.region then
-				expect(q.playable, "업적의 이야기 줄 퀘스트를 할 수 있다 " .. q.id)
-			end
-		end
-	elseif g.kind == "count" and g.key == "story" then
-		expect(count(Bond.DATA.stories) >= g.n, "숨은 이야기가 업적만큼 있다 " .. def.id)
-	elseif g.kind == "count" and g.key == "shard" then
-		expect(count(Bond.DATA.shards) >= g.n, "달조각이 업적만큼 있다 " .. def.id)
-	elseif g.kind == "classes" then
-		expect(AccountMod.MAX >= g.n, "캐릭터 칸이 업적의 직업 수만큼 있다 " .. def.id)
-	end
-end
-for _, x in Bond.DATA.shards do
-	local sc = SCENES.scenes[x.scene]
-	expect(sc ~= nil and not sc.inst and x.scene ~= "dream", "달조각은 언제든 갈 수 있는 맵에 있다 " .. tostring(x.scene))
-end
+local W = BM.shop.words
 
--- ---- 4) 업적: 단계 · 셈 · 받기 ----
-local a = Achieve.new()
-local ctx = { level = 1, job = 1, classes = { riven = 1 }, quests = {}, star = 0, att = Attend.new() }
-eq(#Achieve.check(a, ctx), 0, "처음에는 해낸 것이 없다")
-expect(not Achieve.visible(a, Achieve.BY.lv20), "Lv.20은 Lv.10을 해낸 뒤에 보인다")
-ctx.level = 30
-local fresh = Achieve.check(a, ctx)
-expect(table.find(fresh, "lv10") and table.find(fresh, "lv20") and table.find(fresh, "lv30"), "Lv.30이면 한 번에 세 단계")
-expect(table.find(fresh, "lv10") < table.find(fresh, "lv20"), "앞 단계가 먼저 알린다")
-for _ = 1, 99 do
-	Achieve.killed(a, "trainee", "r1a1", false)
-end
-eq(#Achieve.check(a, ctx), 0, "99마리는 아직")
-Achieve.killed(a, "warrior", "hunt", true)
-fresh = Achieve.check(a, ctx)
-expect(table.find(fresh, "kill100") ~= nil, "100마리")
-eq(a.c.partyKill, 1, "함께 잡은 것은 파티로 처치")
-expect(a.kinds.trainee and a.kinds.warrior, "쓰러뜨린 종류")
-Achieve.killed(a, "nope", "dream", false)
-eq(a.kinds.nope, nil, "꿈의 몬스터는 종류에 넣지 않는다")
-Achieve.visited(a, "r1a1")
-Achieve.visited(a, "in_shrine")
-expect(a.seen.r1a1 and not a.seen.in_shrine, "들른 맵(실내는 빼고)")
-local have, need = Achieve.progress(a, Achieve.BY.visit_r1, ctx)
-eq(have, 1, "들른 맵 하나")
-eq(need, #r1.maps, "들를 맵 모두")
--- 퀘스트 · 별 · 출석 · 직업
-ctx.quests = { r1m7 = { done = true, c = {} } }
-ctx.job = 2
-ctx.star = 5
-ctx.classes = { riven = 30, axion = 10, mooni = 12 }
-fresh = Achieve.check(a, ctx)
-for _, id in { "giant", "job2", "star5", "classes3" } do
-	expect(table.find(fresh, id) ~= nil, "해냈다 " .. id)
-end
-eq(a.done.jailer, nil, "쇠사슬 간수는 아직")
-Achieve.forged(a, 10)
-expect(table.find(Achieve.check(a, ctx), "star10") ~= nil, "10성")
--- 숨김
-local view = Achieve.view(a, ctx)
-eq(view.rows.death1.st, 1, "숨김 업적은 하는 중(화면은 「???」)")
-expect(ACH.list[Achieve.BY.death1.order].hidden == true, "숨김 표시")
-Achieve.add(a, "death")
-expect(table.find(Achieve.check(a, ctx), "death1") ~= nil, "처음 쓰러짐")
--- 점수 · 등급
-local score = Achieve.score(a)
-local expectScore = 0
-for id in a.done do
-	expectScore += ACH.points[Achieve.BY[id].grade]
-end
-eq(score, expectScore, "점수 = 해낸 업적의 점수")
-local gname, nextG = Achieve.grade(score)
-expect(gname ~= nil, "등급이 있다 — " .. tostring(gname))
-eq(Achieve.grade(0), nil, "0점은 등급 없음")
-local top = ACH.grades[#ACH.grades]
-local gTop, nTop = Achieve.grade(points)
-eq(gTop, top.name, "모두 해내면 가장 높은 등급")
-eq(nTop, nil, "그 위는 없다")
--- 받기
-local hh = Hero.new(3, "mooni")
-local d0 = hh.dust
-expect(Achieve.claim(a, hh, "star5"), "받는다")
-eq(hh.dust, d0 + ACH.list[Achieve.BY.star5.order].reward.dust, "달가루를 받았다")
-local ok2, why2 = Achieve.claim(a, hh, "star5")
-expect(not ok2 and why2 ~= nil, "두 번은 못 받는다")
-local ok3 = Achieve.claim(a, hh, "jailer")
-expect(not ok3, "해내지 못한 것은 못 받는다")
-local before = Achieve.ready(a)
-expect(before > 0, "받을 것이 남았다")
-local n, whyAll = Achieve.claimAll(a, hh)
-eq(n, before, "모두 받기")
-eq(whyAll, nil, "막힘 없음")
-eq(Achieve.ready(a), 0, "다 받았다")
--- 저장
-local pa = Achieve.pack(a)
-local ua = Achieve.unpack(pa)
-eq(Achieve.score(ua), Achieve.score(a), "저장한 대로(점수)")
-eq(ua.c.kill, a.c.kill, "저장한 대로(처치)")
-expect(ua.kinds.trainee and ua.seen.r1a1 and ua.got.star5, "저장한 대로(종류 · 맵 · 받음)")
-local bad = Achieve.unpack({ c = { kill = -5, nope = 3 }, done = { "nope", "lv10" }, got = { "lv20" }, star = 500 })
-expect(bad.c.kill == nil and bad.c.nope == nil, "이상한 셈은 버린다")
-expect(bad.done.lv10 and not bad.done.nope, "모르는 업적은 버린다")
-eq(bad.got.lv20, nil, "해내지 않은 것을 받았다고 적을 수 없다")
-eq(bad.star, 0, "이상한 별")
--- 계정에 저장
+local CashWindow = req("Client/lune/ui/cashWindow")
+local cw, ch = CashWindow.size()
+eq(cw, Layout.CASH.w, "창의 폭 = 공방의 칸")
+expect(ch + 44 + 14 + 16 <= 432, ("스마트폰의 화면 틀(432)에 들어간다 — %d"):format(ch + 74))
+local rw, rh = CashWindow.size("rename")
+expect(rh < ch, "이름 바꾸기는 작은 창")
+eq(CashWindow.title("rename"), W.renameTitle, "이름 바꾸기의 제목")
+eq(CashWindow.title(nil), BM.shop.title, "상점의 제목")
+
+-- 서버가 보내는 것(진짜 셈 — sim/cash.luau의 Cash.view): Lv.34 캐릭터가 있는 계정
+local NOW = 1760900000
 local acct = Account.new()
-acct.att.n, acct.att.m = 5, 202610
-acct.ach.c.kill = 42
-local ua2 = Account.unpack(Account.pack(acct))
-eq(ua2.att.n, 5, "계정이 출석을 저장한다")
-eq(ua2.ach.c.kill, 42, "계정이 업적을 저장한다")
-local old = Account.pack(Account.new())
-old.att, old.ach = nil, nil
-local ua3 = Account.unpack(old)
-expect(ua3.att.n == 0 and ua3.ach.c.kill == nil, "옛 저장 = 새 판 · 아무것도 안 함")
+local hero = Hero.new(1, "riven")
+hero.level = 34
+Account.add(acct, "상점손님", "riven", Hero.pack(hero), NOW)
+local view = Cash.view(acct, NOW, nil)
+eq(view.band, 30, "가장 높은 캐릭터 Lv.34 → 주머니 · 상자는 Lv.30")
+eq(Cash.view(acct, NOW, nil, 41).band, 40, "지금 놀고 있는 캐릭터가 저장 전에 Lv.41이 되었으면 → Lv.40")
+for _, v in view.list do
+	local p = Cash.product(v.id)
+	local hasId = typeof(p.rid) == "number" and p.rid > 0
+	eq(v.ready, p.built == true, "게임에 만들어 둔 것은 살 수 있다(2026-11-11 루나로 — 상품 번호가 없어도) " .. v.id .. tostring(hasId))
+end
+-- 상품 번호를 넣은 뒤(대시보드에서 만든 뒤): 만들어 둔 것만 살 수 있다
+local saved = {}
+for i, p in BM.products do
+	saved[i] = p.rid
+	p.rid = 1000 + i
+end
+view = Cash.view(acct, NOW, nil)
+for _, v in view.list do
+	local p = Cash.product(v.id)
+	eq(v.ready, p.built == true, "번호가 있어도 게임에 만들어 둔 것만 살 수 있다 " .. v.id)
+end
+local calls = {}
+local bag = { use = { { item = "bm_rename", n = 0 } }, gear = {}, etc = {} }
+local ctx = {
+	cash = function() return view end,
+	bag = function() return bag end,
+	cashDo = function(action, a)
+		table.insert(calls, { action, a })
+		if action == "take" then
+			if typeof(a) == "table" then -- 나눠 받기(2026-11-06): { i = 줄, n = 몇 개 }
+				local e = view.box[a.i]
+				local k = math.min(e.n, a.n)
+				e.n -= k
+				if e.n <= 0 then
+					table.remove(view.box, a.i)
+				end
+				return { ok = true, list = view.list, box = view.box, moved = k }
+			elseif a then
+				table.remove(view.box, a)
+			else
+				view.box = {}
+			end
+			return { ok = true, list = view.list, box = view.box }
+		elseif action == "rename" then
+			return { ok = true, name = a }
+		elseif action == "buy" then
+			return { ok = true, spent = 99, luna = 901 } -- (루나로 샀다 — 2026-11-11: 쓴 루나 · 남은 루나)
+		elseif action == "gift" then
+			return { ok = true, to = typeof(a) == "table" and a.to or nil, spent = 99 } -- (루나로 보냈다 — 2026-11-11)
+		end
+		return { ok = true }
+	end,
+}
+view.box = { { id = "bm_exp", n = 2 }, { id = "bm_money_30", n = 1 } }
+local body = frame("Body")
+local cv = CashWindow.build(body, ctx, cw, ch)
+eq(#tabs, #BM.shop.tabs, "탭 다섯")
+-- 탭의 차례(이름표 → 번호 — 2026-10-21: 「펫」 탭을 더하고 「패스」 탭을 껐다)
+local T = {}
+for i, t in BM.shop.tabs do
+	T[t[1]] = i
+end
+expect(tabs[1].on, "처음은 편의 탭")
+-- 묶음의 구성(2026-12-01 밤 사용자 "첫걸음 묶음 호버하면 뭐뭐주는지 보여야지"): 편의 탭의 첫 줄 = 첫걸음 묶음 — 누르면(마우스를 올려도 같은 일) 곁에 「들어 있는 것」과 아이템 ×수
+do
+	local starter = CashWindow.product("starter")
+	expect(starter and typeof(starter.contents) == "table" and #starter.contents >= 5, "첫걸음 묶음의 구성이 상품 자료에 있다")
+	expect(previews[1] and previews[1].click, "첫 줄의 미리보기 자리")
+	if previews[1] and previews[1].click then
+		previews[1].click()
+		expect(textOf(W.contentsHead) ~= nil, "누르면 「들어 있는 것」 판이 뜬다")
+		local bag = Items.goods("bm_bagx")
+		expect(textOf(bag.name .. " ×1") ~= nil, "줄마다 이름 ×수 — 가방 확장권 ×1")
+		local ys = Items.goods("yunseul")
+		expect(textOf(ys.name .. " ×2") ~= nil, "윤슬 조각 ×2")
+	end
+end
+expect(textOf(Format.fill(W.price, { n = "0" })) ~= nil and textOf(W.headHint) ~= nil, "지금 루나 = 금색 큰 숫자 「0 루나」 + 그 옆의 안내(2026-12-01 밤 — 그 전: 흐린 한 줄)")
+expect(textOf("3") ~= nil, "보관함 옆에 받을 것의 수(경험치 쿠폰 2 + 주머니 1)")
+-- 편의 탭: 첫 줄 = 첫걸음 묶음
+local rows = CashWindow.rows(view, 1)
+eq(#rows, #BM.shop.rows.conv, "편의 탭의 상품 수")
+eq(rows[1].id, "starter", "첫 줄 = 첫걸음 묶음")
+eq(rows[1].state, "buy", "만들어 둔 상품은 「구매」")
+eq(rows[1].count, "산 수 0/1", "계정에 한 번 — 산 수")
+local tele
+for _, r in rows do
+	if r.id == "tele" then
+		tele = r
+	end
+end
+eq(tele and tele.state, "soon", "순간이동의 돌(아직 없음)은 번호가 있어도 「준비 중」")
+expect(#buttonsNamed(W.soon) >= 1, "화면에 「준비 중」 단추")
+-- 「구매」 → 먼저 확인 자리(2026-11-11 루나: 묶음이 없어도 1개 · 지금 루나 — 로블록스의 구매 창이 없어 한 번 더 누른다) → 그 자리의 「구매」 → 서버에 묻는다
+local function buttonFramed(name)
+	for _, b in buttons do
+		if b.frame.Name == name then
+			return b
+		end
+	end
+	return nil
+end
+view.luna = 1000
+local buy = buttonsNamed(W.buy)[1]
+expect(buy ~= nil and buy.enabled, "「구매」가 켜져 있다")
+buy.click()
+eq(#calls, 0, "바로 사지 않는다 — 확인 자리")
+expect(textOf(Format.fill(W.qtyHead, { have = Format.comma(1000) })) ~= nil, "확인 자리: 지금 루나 1,000")
+local p1 = buttonFramed("Pick1")
+expect(p1 ~= nil and p1.frame.Visible and p1.label == W.buy and p1.enabled, "1개의 「구매」")
+expect(not buttonFramed("Pick2").frame.Visible, "묶음이 없으면 1개만")
+p1.click()
+eq(calls[1][1], "buy", "서버에 구매를 묻는다")
+eq(calls[1][2], "starter", "그 상품")
+expect(textOf(Format.fill(W.bought, { name = Cash.product("starter").name, n = "99", have = "901" })) ~= nil, "산 뒤의 알림 — 쓴 루나 · 남은 루나")
+-- 영구 게임 패스(로벅스 — 루나와 따로 · 2026-11-11 사용자 "패스는 아예 별도입니다"): 값은 「249 로벅스」 · 「구매」는 확인 자리 없이 서버에 묻는다(로블록스의 구매 창)
+do
+	local pr
+	for _, r in CashWindow.rows(view, 1) do
+		if r.id == "xp125" then
+			pr = r
+		end
+	end
+	eq(pr and pr.price, Format.fill(W.packPrice, { n = Format.comma(Cash.product("xp125").robux) }), "영구 패스의 값 = 로벅스")
+end
+-- 루나가 모자라면 그 자리의 단추가 「충전하기」 → 「루나 충전」 탭(묶음 여섯)
+view.luna = 10
+buttonsNamed(W.buy)[1].click()
+local p1b = buttonFramed("Pick1")
+expect(p1b.label == W.toCharge and p1b.enabled, "모자라면 「충전하기」")
+eq(#calls, 1, "모자라면 서버에 묻지 않는다")
+p1b.click()
+expect(tabs[T.luna].on, "「루나 충전」 탭으로")
+local lrows = CashWindow.rows(view, T.luna)
+eq(#lrows, 6, "루나 묶음 여섯")
+expect(lrows[1].charge and lrows[1].name == Format.fill(W.packName, { n = "50" }) and lrows[1].price == Format.fill(W.packPrice, { n = "50" }), "「루나 50」 · 「50 로벅스」")
+eq(lrows[1].state, if Cash.packReady(Cash.LUNA.packs[1]) then "charge" else "soon", "상품 번호가 있어야 「충전」(없으면 「준비 중」)")
+expect(textOf(W.lunaHint) ~= nil, "탭 아래 안내")
+tabs[1].click()
+view.luna = 1000
+-- 재화 탭: 드는 양 · 주간 횟수
+acct.bm.week = Cash.weekOf(NOW)
+acct.bm.wc = { dust = 3 }
+local box = view.box
+view = Cash.view(acct, NOW, nil)
+view.box = box
+tabs[T.money].click()
+expect(tabs[T.money].on and not tabs[1].on, "재화 탭")
+local money = Items.goods("bm_money_30")
+expect(textOf(("지금 사면 달돈 %s(Lv.30)"):format(req("ReplicatedStorage/shared/lune/ui/format").comma(money.amount))) ~= nil, "지금 사면 드는 달돈(Lv.30)")
+local cr = CashWindow.rows(view, T.money)
+eq(cr[2].id, "dust", "둘째 줄 = 달가루 상자")
+-- 2026-10-22 사용자 "달빛상점에서 달가루 상자, 달돈주머니 구매 제한 푼다" — 이번 주에 셋을 샀어도 「구매」(전에는 꺼지고 빨간 「이번 주 3/3」)
+eq(cr[2].state, "buy", "이번 주에 셋을 샀어도 또 산다")
+expect(textOf("이번 주 3/3") == nil, "「이번 주 n/3」 줄이 없다")
+local offBuy = 0
+for _, b in buttonsNamed(W.buy) do
+	if not b.enabled then
+		offBuy += 1
+	end
+end
+eq(offBuy, 0, "재화 탭의 「구매」가 모두 켜져 있다")
+-- 보관함: 받기 · 모두 받기
+tabs[T.box].click()
+local takes = buttonsNamed(W.take)
+eq(#takes, 2, "보관함의 줄마다 「받기」")
+expect(textOf("x2") ~= nil, "경험치 쿠폰 x2")
+expect(textOf(("쓰면 달돈 %s"):format(req("ReplicatedStorage/shared/lune/ui/format").comma(money.amount))) ~= nil, "주머니에 든 양")
+-- 나눠 받기(2026-11-06 사용자 "수령을 나눠서 할수있어야해"): 2개 이상인 줄의 「받기」 → 받을 수를 고르는 모습([-] [수] [+] [모두] … 「받기」)
+local function btnNamed(name)
+	for _, b in buttons do
+		if b.frame.Name == name then
+			return b
+		end
+	end
+	return nil
+end
+local nCalls = #calls
+takes[2].click()
+eq(calls[#calls][1], "take", "1개뿐인 줄(달돈 주머니)은 바로 받는다")
+eq(calls[#calls][2], 2, "둘째 줄")
+nCalls = #calls
+takes = buttonsNamed(W.take)
+takes[1].click()
+eq(#calls, nCalls, "2개인 줄은 바로 받지 않고 몇 개를 받을지 묻는다")
+expect(textOf(W.takeHead) ~= nil, "「몇 개를 받을까」")
+expect(textOf(Format.fill(W.takeHave, { n = 2 })) ~= nil, "「보관함에 2개」")
+local go, less, more = btnNamed("TakeGo"), btnNamed("TakeLess"), btnNamed("TakeMore")
+expect(go and go.frame.Visible, "「받기」가 보인다")
+expect(less and less.enabled and more and not more.enabled, "처음 = 모두(2) — 「-」만 켜짐")
+less.click()
+expect(not less.enabled and more.enabled, "1개로 줄였다")
+go.click()
+eq(calls[#calls][1], "take", "서버에 받기를 묻는다")
+expect(typeof(calls[#calls][2]) == "table" and calls[#calls][2].i == 1 and calls[#calls][2].n == 1, "첫 줄에서 1개")
+expect(textOf("1개를 가방에 넣었다") ~= nil, "받은 수의 알림")
+expect(not go.frame.Visible, "받으면 목록으로")
+expect(textOf("x1") ~= nil, "보관함에 1개가 남았다")
+local all = buttonsNamed(W.takeAll)[1]
+expect(all and all.enabled, "남은 것이 있으면 「모두 받기」")
+all.click()
+eq(calls[#calls][2], nil, "모두 받기 = 줄 없이")
+expect(not all.enabled, "다 받으면 꺼진다")
+expect(textOf(W.boxEmpty) ~= nil, "빈 보관함")
+-- 여러 개를 한 번에(2026-11-06 사용자 "여러수량을 한번에 구매요청하고 로벅스도 그 개수에맞춰"): 묶음이 있는 상품(경험치 쿠폰)의 「구매」 → 1개 · 5개 · 10개 → 고른 묶음의 구매 창
+do
+	tabs[1].click()
+	local acts = {}
+	for _, b in buttons do
+		if b.frame.Name == "Act" then
+			table.insert(acts, b)
+		end
+	end
+	view.luna = 1000 -- (루나가 넉넉하다 — 2026-11-11)
+	local k = table.find(BM.shop.rows.conv, "exp")
+	local n0 = #calls
+	acts[k].click()
+	eq(#calls, n0, "묶음이 있으면 바로 사지 않고 몇 개를 살지 묻는다")
+	expect(textOf(Format.fill(W.qtyHead, { have = Format.comma(1000) })) ~= nil, "「몇 개를 살까 — 지금 루나 1,000」")
+	for i, n in { 1, 5, 10 } do
+		local b = btnNamed("Pick" .. i)
+		expect(b ~= nil and b.frame.Visible and b.enabled, ("%d개의 「구매」"):format(n))
+		expect(textOf(Format.fill(W.qty, { n = n })) ~= nil, ("「%d개」"):format(n))
+	end
+	expect(textOf(Format.fill(W.price, { n = 245 })) ~= nil, "5개 = 245 로벅스(49 x 5)")
+	expect(textOf(Format.fill(W.price, { n = 490 })) ~= nil, "10개 = 490 로벅스")
+	btnNamed("Pick2").click()
+	eq(calls[#calls][1], "buy", "고른 묶음을 산다")
+	eq(calls[#calls][2], "exp_x5", "경험치 쿠폰 5개")
+	expect(not btnNamed("Pick2").frame.Visible, "구매 창을 띄우면 목록으로")
+	local ck = table.find(BM.shop.rows.conv, "charx")
+	n0 = #calls
+	acts[ck].click()
+	eq(#calls, n0, "묶음이 없는 상품(캐릭터 칸 +1)도 확인 자리를 거친다(2026-11-11 루나 — 1개만)")
+	btnNamed("Pick1").click()
+	eq(calls[#calls][2], "charx", "확인 자리의 「구매」로 산다")
+end
+-- 선물하기(2026-10-31 사용자 "달빛상점에 모든 품목을 아이템 선물을 할수있게 해줘"): 「선물하기」 → 줄의 단추가 「선물」(영구 패스 = 「선물 불가」) →
+--  「선물」 → 목록 자리에 닉네임 칸 → 「보내기」 → 서버에 gift { id, to } → 목록으로 · 「구매 창을 띄웠다 — 결제가 끝나면 「받는이」에게 간다」
+do
+	tabs[1].click()
+	local function named(name)
+		for _, b in buttons do
+			if b.frame.Name == name then
+				return b
+			end
+		end
+		return nil
+	end
+	local gm, go, backB = named("GiftMode"), named("GiftGo"), named("GiftBack")
+	expect(gm and gm.label == W.giftMode, "안내 줄 오른쪽에 「선물하기」")
+	expect(backB and not backB.frame.Visible, "처음에는 「돌아가기」가 없다")
+	gm.click()
+	expect(gm.label == W.giftBack, "누르면 「구매하기」로 바뀐다")
+	expect(textOf(W.giftHead) ~= nil, "안내 줄 = 선물할 상품의 「선물」을 누른다")
+	local byId = {}
+	for _, r in CashWindow.rows(view, 1, true) do
+		byId[r.id] = r
+	end
+	eq(byId.starter.state, "gift", "첫걸음 묶음 = 「선물」")
+	eq(byId.xp125 and byId.xp125.state, "noGift", "경험치 1.25배 패스 = 「선물 불가」(게임 패스 — 로벅스로 따로)")
+	eq(byId.yunseul and byId.yunseul.state, "gift", "윤슬 조각(확률형)도 「선물」(2026-11-11)")
+	view.randomLock = true
+	local locked = {}
+	for _, r in CashWindow.rows(view, 1, true) do
+		locked[r.id] = r
+	end
+	eq(locked.yunseul.state, "noGift", "뽑기 제한 계정 = 확률형은 「선물 불가」")
+	eq(locked.starter.state, "gift", "뽑기 제한 계정도 확률형이 아닌 것은 「선물」")
+	view.randomLock = nil
+	eq(byId.starter.count, nil, "선물할 때는 내가 산 수를 적지 않는다(받는 사람의 것은 서버가 본다)")
+	expect(#buttonsNamed(W.giftNo) >= 1, "화면에 「선물 불가」")
+	local giftB = buttonsNamed(W.gift)[1]
+	expect(giftB and giftB.enabled, "「선물」이 켜져 있다")
+	local before = #calls
+	giftB.click()
+	eq(#calls, before, "「선물」은 서버에 묻지 않고 닉네임 칸을 띄운다")
+	expect(scrolls[1].Visible == false and backB.frame.Visible, "목록 자리에 닉네임 칸 · 아래 「돌아가기」")
+	expect(textOf(W.giftText) ~= nil, "받는 사람이 접속하면 들어간다는 안내")
+	local toField
+	for _, f in fields do
+		if f.Name == "GiftTo" then
+			toField = f
+		end
+	end
+	expect(toField ~= nil and toField.PlaceholderText == W.giftPh, "받는 사람의 닉네임 칸")
+	go.click()
+	eq(#calls, before, "닉네임이 비었으면 묻지 않는다")
+	expect(textOf(W.giftNeedName) ~= nil, "「받는 사람의 닉네임을 적어 주세요」")
+	toField.Text = "받는이"
+	go.click()
+	eq(calls[#calls][1], "gift", "서버에 선물을 묻는다")
+	expect(typeof(calls[#calls][2]) == "table" and calls[#calls][2].id == "starter" and calls[#calls][2].to == "받는이", "그 상품 · 그 닉네임")
+	expect(scrolls[1].Visible and not backB.frame.Visible, "보내면 목록으로")
+	expect(textOf(req("ReplicatedStorage/shared/lune/ui/format").fill(W.giftAsked, { to = "받는이", n = "99" })) ~= nil, "「「받는이」에게 보냈다 — 루나 99」(2026-11-11 루나)")
+	-- 로블록스 정책으로 막힌 계정: 줄이 모두 「선물 불가」
+	view.giftLock = true
+	cv.refresh()
+	for _, r in CashWindow.rows(view, 1, true) do
+		eq(r.state, "noGift", "막힌 계정은 모두 「선물 불가」 " .. r.id)
+	end
+	view.giftLock = nil
+	gm.click()
+	expect(gm.label == W.giftMode and textOf(Format.fill(W.price, { n = Format.comma(view.luna or 0) })) ~= nil, "다시 누르면 「구매」로(지금 루나가 다시 보인다)")
+end
+-- 패스 탭: 2026-10-21 사용자 "달빛패스 일딴 비활성화해" — 탭이 없다(다시 켜면 아래가 돈다)
+if not T.pass then
+	expect(#tabs == #BM.shop.tabs and tabs[#tabs].label ~= "패스", "「패스」 탭이 없다")
+else
+	-- 패스 탭(달빛 패스 — 개발자 상품 · 산 때부터 30일 · 칸 30): 남은 날 · 달빛 · 칸 — 받을 칸을 눌러 그 칸만 받는다(2026-11-30 골라 받기 · 그 전: 「보상 받기」 단추가 모두)
+	view.pass = { active = false, ended = false, left = 0, pts = 0, today = 0, reached = 0, p = {}, ready = 0 }
+	tabs[T.pass].click()
+	eq(scrolls[1].Visible, false, "패스 탭에는 상품 목록이 없다")
+	expect(textOf(BM.pass.words.off) ~= nil, "산 적이 없으면 「사면 30일 동안 달빛이 쌓인다」")
+	local buyPass
+	for _, b in buttons do
+		if b.frame.Name == "PassBuy" then
+			buyPass = b
+		end
+		expect(b.frame.Name ~= "PassClaim", "한꺼번에 받는 「보상 받기」 단추는 없다")
+	end
+	local function stepBox(i: number)
+		for _, f in boxes do
+			if f.Name == "Step" .. i then
+				return f
+			end
+		end
+		return nil
+	end
+	expect(buyPass and buyPass.enabled and buyPass.label == W.buy, "번호가 있으면 「구매」")
+	expect(stepBox(1) ~= nil and stepBox(30) ~= nil, "칸 서른의 틀")
+	view.pass = { active = true, ended = false, left = 18, pts = 125, today = 8, reached = 12, p = { 1, 2, 3 }, ready = 9 }
+	cv.refresh()
+	expect(textOf("패스 18일 남음") ~= nil, "남은 날")
+	expect(textOf("달빛 125 · 오늘 8/12") ~= nil, "달빛 · 오늘")
+	expect(textOf("12/30칸") ~= nil, "연 칸")
+	expect(textOf(W.own) ~= nil and not buyPass.frame.Visible, "패스가 있는 동안 = 「보유」 · 「구매」 없음")
+	local cells = CashWindow.passCells(view.pass)
+	eq(#cells, 30, "칸 서른")
+	expect(cells[4].ready and not cells[3].ready and not cells[13].ready, "연 칸(4~12)만 · 받은 칸(1~3)은 아니다 · 13칸은 아직")
+	expect(textOf(BM.pass.words.pick) ~= nil, "받을 칸이 있으면 「금빛 칸을 눌러 보관함으로 받습니다」")
+	local takeN = 0
+	for _, t in texts do
+		if t.value == BM.pass.words.take and t.shown then
+			takeN += 1
+		end
+	end
+	eq(takeN, 9, "받을 칸 아홉에 칸 번호 대신 「받기」")
+	local before = #calls
+	stepBox(20).click()
+	stepBox(2).click()
+	eq(#calls, before, "받을 칸이 아닌 칸(아직인 칸 · 받은 칸)을 눌러서는 서버에 묻지 않는다")
+	stepBox(2).click()
+	stepBox(20).click()
+	stepBox(7).click()
+	expect(calls[#calls][1] == "pass" and calls[#calls][2] == 7, "받을 칸을 누르면 그 칸의 번호로 서버에 묻는다")
+	eq(#calls, before + 1, "한 번만 묻는다")
+	eq(CashWindow.passCellText(cells[10]), "10칸 — 달돈 주머니 1", "칸의 보상 글")
+	view.pass = { active = false, ended = true, left = 0, pts = 300, today = 0, reached = 30, p = {}, ready = 30 }
+	cv.refresh()
+	expect(textOf(BM.pass.words.ended) ~= nil, "끝난 뒤 = 「패스가 끝났다 — 다시 사면 새 30일」")
+	expect(buyPass.frame.Visible and buyPass.enabled, "끝난 뒤에는 다시 「구매」")
+end
+for i, p in BM.products do
+	p.rid = saved[i]
+end
 
--- ---- 5) 서버의 흐름 ----
+-- 가진 펫 · 탈것(2026-10-21 사용자 "펫을 넣고 빼는거, 라이딩을 타는거 이런게 달빛상점에 들어가서 하는게 아닙니다. 달빛상점은 구매를 하는곳이에요"):
+--  줄에는 「보유」만 — 「꺼내기 · 넣기 · 타기 · 내리기」 단추는 상점에 없다(가방의 캐시 탭 · 퀵슬롯 · N 키)
+view.list = Cash.view(acct, NOW, nil).list
+for _, v in view.list do
+	if v.id == "pet_scarf" or v.id == "mount_boar" then
+		v.own = true
+	end
+end
+view.petOut, view.mount, view.riding = "pet_scarf", "mount_boar", true
+local conv = CashWindow.rows(view, T.pet) -- 펫은 「펫」 탭(2026-10-21) · 2026-11-07부터 펫은 「윤슬 펫 상자」 한 줄(펫 셋을 따로 파는 줄은 껐다)
+local box
+for _, r in conv do
+	expect(string.sub(r.id, 1, 4) ~= "pet_", "펫 탭에 펫을 따로 파는 줄이 없다(상자에서만) " .. r.id)
+	if r.id == "petbox" then
+		box = r
+	end
+end
+expect(box ~= nil and box.random == true, "펫 탭 = 윤슬 펫 상자(확률형 — 「확률 보기」)")
+eq(box and box.use, nil, "상자 줄에 꺼내기 · 넣기가 없다")
+eq(box and box.count, nil, "상자 줄에 「산 수」를 적지 않는다")
+local boar
+for _, r in CashWindow.rows(view, T.look) do
+	if r.id == "mount_boar" then
+		boar = r
+	end
+end
+eq(boar.state, "own", "가진 탈것의 줄 = 「보유」")
+tabs[T.look].click()
+for _, word in { W.petOn, W.petOff, W.rideOn, W.rideOff } do
+	eq(#buttonsNamed(word), 0, "상점에 「" .. word .. "」 단추가 없다")
+end
+
+-- 달빛 상점의 공간(2026-10-21): 펫 · 탈것의 줄을 누르면(PC는 올려 두면) 미리보기에 — 그 밖의 줄은 아무것도 하지 않는다
+local seen = {}
+ctx.cashPreview = function(id)
+	table.insert(seen, id)
+end
+expect(#previews >= 1, "줄마다 미리보기 자리가 있다")
+local lookRows = CashWindow.rows(view, T.look)
+local at = 1 -- 꾸밈 탭의 첫 탈것 줄(2026-11-07부터 맨 위는 「윤슬 탈것 상자」 — 탈것이 아니라 미리보기에 보내지 않는다 · 줄의 틀은 칸마다 하나라 previews[i] = i째 줄)
+for i, r in lookRows do
+	if string.sub(r.id, 1, 6) == "mount_" then
+		at = i
+		break
+	end
+end
+previews[at].click()
+previews[at].hover()
+eq(seen[1], lookRows[at].id, "꾸밈 탭의 탈것 줄을 누르면 그 탈것을 미리보기에")
+local n0 = #seen
+previews[1].click() -- 맨 위의 상자 줄
+eq(#seen, n0, "꾸밈 탭의 상자 줄은 미리보기에 보내지 않는다")
+eq(#seen, 2, "올려 두어도 미리보기에(PC)")
+tabs[T.money].click() -- 재화 탭: 펫 · 탈것이 아니다
+previews[1].click()
+eq(#seen, 2, "재화 줄은 미리보기에 보내지 않는다")
+tabs[T.pet].click() -- 펫 탭(2026-10-21 — 펫은 편의가 아니라 제 탭에) · 2026-11-07부터 첫 줄 = 윤슬 펫 상자(펫이 아니라 미리보기에 보내지 않는다)
+local before = #seen
+previews[1].click()
+eq(#seen, before, "펫 탭의 상자 줄은 미리보기에 보내지 않는다")
+tabs[T.look].click()
+eq(CashWindow.product("pet_silver").name, BM.products[(function()
+	for i, p in BM.products do
+		if p.id == "pet_silver" then
+			return i
+		end
+	end
+	return 1
+end)()].name, "상품을 이름표로 찾는다(퀵슬롯의 설명 · 가방의 캐시 탭)")
+
+-- 이름 바꾸기(가방에서 주문서를 쓴 때)
+table.clear(texts)
+table.clear(buttons)
+local rv = CashWindow.build(frame("Body2"), ctx, rw, rh, "rename")
+local go = buttonsNamed(W.renameGo)[1]
+expect(go ~= nil and not go.enabled, "주문서가 없으면 「변경」이 꺼진다")
+expect(textOf("가진 주문서 0장") ~= nil, "가진 주문서 수")
+bag.use[1].n = 1
+fields[#fields].Text = "새이름"
+rv.refresh()
+expect(go.enabled, "주문서가 있고 이름을 적으면 켜진다")
+go.click()
+eq(calls[#calls][1], "rename", "서버에 이름 바꾸기를 묻는다")
+eq(calls[#calls][2], "새이름", "적은 이름")
+expect(textOf("이름이 「새이름」이 되었다") ~= nil, "바뀐 이름의 알림")
+eq(fields[#fields].Text, "", "칸을 비운다")
+
+-- 한정 판매(2026-10-29 사용자: "거인 라이딩 황금으로 해서 한정 20개 판매로 해서 판매하고 다팔리면 안파는식으로"): 꾸밈 탭의 황금 골렘 줄 = 「한정 20개 · 남은 n개」 · 다 팔리면 「품절」(구매가 꺼진다)
+do
+	local W = BM.shop.words
+	local function golemRow(left)
+		local v = Cash.view(acct, NOW, nil, nil, nil, { mount_golem_gold = left })
+		for _, e in v.list do
+			if e.id == "mount_golem_gold" then
+				e.ready = true -- (대시보드 번호가 들어간 뒤의 모습)
+			end
+		end
+		for _, r in CashWindow.rows(v, T.look) do
+			if r.id == "mount_golem_gold" then
+				return r
+			end
+		end
+		return nil
+	end
+	local r7 = golemRow(7)
+	expect(r7 ~= nil and r7.state == "buy", "남은 것이 있으면 「구매」")
+	eq(r7 and r7.count, (W.stockLeft:gsub("{max}", "20"):gsub("{n}", "7")), "남은 수를 띄운다")
+	local r0 = golemRow(0)
+	eq(r0 and r0.state, "soldOut", "다 팔리면 「품절」")
+	expect(r0 and r0.full == true, "남은 수는 빨간 글")
+	expect(W.soldOut == "품절", "품절의 글")
+end
+
+-- 화면 가득의 달빛 상점(2026-11-10 사용자 "달빛상점 접속 ui를 좀 메이플 캐시샵처럼 전체화면으로해서 좀 둘러보기도 좋게 개편을 해줘"): 상품 = 카드 · 꾸밈 탭의 작은 분류
+do
+	-- 배치: 1080p(960 x 540) = 4줄 · 폰(768 x 432) = 3줄 · 미리보기 + 판이 화면 안 · 카드는 가장 좁게 card.min
+	local F = BM.shop.full
+	for _, c in { { 960, 540, 4, "PC 1080p" }, { 768, 432, 3, "폰" }, { 1152, 648, 5, "PC 1366x768" } } do
+		local L = Layout.shopFull(c[1], c[2])
+		eq(L.cols, c[3], c[4] .. ": 카드 줄 수")
+		expect(L.cardW >= F.card.min, c[4] .. ": 카드 폭 " .. L.cardW)
+		expect(L.previewX + L.previewW < L.panelX and L.panelX + L.panelW <= c[1] - F.pad + 0.5, c[4] .. ": 미리보기 · 판이 가로로 화면 안")
+		expect(L.previewY + L.h <= c[2], c[4] .. ": 세로로 화면 안")
+		expect(L.cols * L.cardW + (L.cols - 1) * L.gap <= L.bodyW, c[4] .. ": 카드 줄이 판 안")
+	end
+	-- 창 모드(F11 아님 — 2026-11-10 사용자 "달빛상점 f11 안누르면 해상도가 안맞아서 나갈수가없어"): 화면 위를 Roblox 단추 띠가 덮는 높이(inset)만큼 윗줄 · 판을 내린다 · 그래도 화면 안
+	for _, c in { { 1152, 648, 30 }, { 768, 432, 21 }, { 960, 540, 0 } } do
+		local Li = Layout.shopFull(c[1], c[2], c[3])
+		eq(Li.top, c[3], ("%dx%d: 윗줄(제목 · 「나가기」)이 띠 아래로 %d"):format(c[1], c[2], c[3]))
+		expect(Li.previewY >= c[3] + F.topH and Li.panelY == Li.previewY, ("%dx%d: 미리보기 · 판이 윗줄 아래"):format(c[1], c[2]))
+		expect(Li.previewY + Li.h <= c[2] - F.pad + 0.5, ("%dx%d: 띠만큼 내려도 판의 아래가 화면 안"):format(c[1], c[2]))
+		expect(Li.leaveX + BM.shop.space.leaveW <= c[1], ("%dx%d: 「나가기」가 화면 안(가로)"):format(c[1], c[2]))
+	end
+	local L = Layout.shopFull(960, 540)
+	table.clear(texts)
+	table.clear(buttons)
+	table.clear(tabs)
+	table.clear(scrolls)
+	table.clear(previews)
+	local gv = CashWindow.build(frame("Full"), ctx, L.bodyW, L.bodyH, nil, L)
+	local list = scrolls[1]
+	expect(list ~= nil, "카드 목록(밀기 틀)")
+	-- 꾸밈 탭: 작은 분류 넷 · 처음은 「전체」 · 「뽑기 상자」를 누르면 상자 넷만
+	local look = nil
+	for _, t in tabs do
+		if t.label == BM.shop.tabs[T.look][2] then
+			look = t
+		end
+	end
+	look.click()
+	local chips = {}
+	for _, b in buttons do
+		if b.frame.Name and string.sub(b.frame.Name, 1, 5) == "Chip_" then
+			chips[string.sub(b.frame.Name, 6)] = b
+		end
+	end
+	for _, c in BM.shop.sub.look do
+		expect(chips[c.id] ~= nil and chips[c.id].frame.Visible, "꾸밈 탭의 작은 분류 " .. c.name)
+	end
+	expect(chips.all.main == true, "처음은 「전체」")
+	local function shownNames()
+		local out = {}
+		for _, b in buttons do
+			if b.frame.Name == "Act" and b.frame.Visible and b.label ~= nil then
+				table.insert(out, b)
+			end
+		end
+		return out
+	end
+	local allN = #CashWindow.rows(ctx.cash(), T.look)
+	local cardsNow = 0
+	for _, t in texts do
+		if t.shown and t.opts and t.opts.font == "body" and t.opts.align == "center" and t.value ~= "" then
+			cardsNow += 1
+		end
+	end
+	expect(cardsNow >= allN, ("「전체」 = 꾸밈의 모든 카드(%d · 이름 %d)"):format(allN, cardsNow))
+	chips.box.click()
+	expect(chips.box.main == true and chips.all.main == false, "「뽑기 상자」를 골랐다")
+	local boxNames = {}
+	for _, id in BM.shop.sub.look[2].ids do
+		for _, p in BM.products do
+			if p.id == id then
+				boxNames[p.name] = true
+			end
+		end
+	end
+	local shown, others = 0, 0
+	for _, t in texts do
+		if t.shown and t.opts and t.opts.font == "body" and t.opts.align == "center" and t.value ~= "" then
+			if boxNames[t.value] then
+				shown += 1
+			end
+		end
+	end
+	local _ = shownNames
+	eq(shown, 4, "뽑기 상자 넷의 카드")
+	-- 다른 탭으로 가면 작은 분류가 숨고 「전체」로
+	tabs[1].click()
+	expect(not chips.box.frame.Visible, "편의 탭에는 작은 분류가 없다")
+	look.click()
+	expect(chips.all.main == true, "꾸밈으로 돌아오면 「전체」")
+	local _ = others
+	local _ = gv
+end
+
+-- 선택 상자(2026-11-10 상자 판매 바로잡기 — 가방에서 쓰면 "pick:<상자>"): 크기 · 제목 · 그 상자의 것 칸(그림 · 이름 · 드문 것 금빛 · 가진 수) · 고르고 「받기」 → 서버에 그것
+do
+	local Gacha = req("ReplicatedStorage/shared/lune/sim/gacha")
+	local box = Gacha.box("dmgskin")
+	local pw, ph = CashWindow.size("pick:dmgskin")
+	eq(pw, Layout.CASH.w, "선택 상자 창의 폭")
+	eq(ph, CashWindow.pickH("dmgskin"), "선택 상자 창의 높이")
+	expect(ph + 44 + 14 + 16 <= 432, ("스마트폰의 화면 틀(432)에 들어간다 — %d"):format(ph + 74))
+	expect(string.find(CashWindow.title("pick:dmgskin"), "데미지 스킨 상자", 1, true) ~= nil, "제목 = 그 상자 — " .. CashWindow.title("pick:dmgskin"))
+	eq(CashWindow.pickOf("pick:nobox"), nil, "없는 상자는 상점")
+	-- 칸이 창 안에 든다(모든 상자)
+	for _, bid in { "petbox", "mountbox", "bubblebox", "dmgskin", "tagskin" } do
+		local n = #Gacha.box(bid).pool
+		local lx, ly = CashWindow.pickCell(math.min(n, CashWindow.PICK_ROWS * Layout.CASH.selCols)) -- (줄이 PICK_ROWS를 넘으면 그 안에서 민다 — 2026-11-13: 보이는 마지막 줄까지)
+		expect(lx + Layout.CASH.selCellW <= Layout.CASH.w and ly + Layout.CASH.selCellH <= CashWindow.pickH(bid) - 26, "마지막 칸이 창 안 — " .. bid)
+	end
+	table.clear(texts)
+	table.clear(buttons)
+	table.clear(worldIcons)
+	bag.use = { { item = "bm_pick_dmgskin", n = 1 } }
+	view.dskins = { "dsk_mint" }
+	view.extra = { dsk_mint = 1 }
+	local pv = CashWindow.build(frame("BodyPick"), ctx, pw, ph, "pick:dmgskin")
+	eq(#worldIcons, #box.pool, "칸마다 그림")
+	expect(worldIcons[1].size == Layout.CASH.selIcon, "그림 = 칸 크기에 맞춤")
+	expect(textOf("선택 상자 1개") ~= nil, "가진 선택 상자")
+	expect(textOf("가진 수 2") ~= nil, "가진 것의 가진 수(민트 — 1 + 하나 더)")
+	local aurora = textOf("오로라 데미지 스킨")
+	expect(aurora ~= nil and aurora.opts.color == COLOR.gold, "드문 것은 금빛")
+	local go = buttonsNamed(W.pickGo)[1]
+	expect(go ~= nil and not go.enabled, "고르기 전에는 「받기」가 꺼진다")
+	-- 칸을 누른다(ui.hit의 click — 칸 틀)
+	local cell = nil
+	for _, f in created do
+		if f.Name == "Pick_dsk_aurora" then
+			cell = f
+		end
+	end
+	expect(cell ~= nil and cell.click ~= nil, "칸을 누를 수 있다")
+	if cell and cell.click then
+		cell.click()
+	end
+	expect(go.enabled, "고르면 켜진다")
+	go.click()
+	expect(calls[#calls][1] == "pick" and calls[#calls][2] == "dsk_aurora", "서버에 고른 것")
+	bag.use = { { item = "bm_pick_dmgskin", n = 0 } }
+	pv.refresh()
+	expect(not go.enabled, "선택 상자를 다 쓰면 꺼진다")
+	view.dskins, view.extra = nil, nil
+end
+
+end)
+runTest('63_lune_pet_follow', function()
+-- 「달의 계승자」 — 펫이 따라오고 줍는 모습을 화면 없이 돌려 본다(client/lune/rideView.luau). 수치 = 공방 design/ride.js의 RIDE.pet.
+--  10-20 사용자: "플레이어랑 펫이 거리가 좀 있어야하고 좀멀리서 쫓아오는 느낌이야 아이템주우면서"
+--  10-21 사용자: "펫도 지형에 걸려야해요 지금 펫 지형 다뚫고 다니는데 지형에 걸려서 플레이어에게 가지 못하는 거리가 되어버리면 그때는 텔레포트 해서 붙는방식으로
+--   메이플스토리에서 일반펫이 어떻게 작동하는지를 파악하고 , 그에맞춰 작업하면 됩니다."
+--  시험 맵(칸 16점): 평지(땅의 윗면 176) · 얇은 발판(=, 윗면 128 — 땅보다 48 위) · 낮은 대지(윗면 160 — 턱 16) · 높은 벽(128) · 구덩이(폭 48)
+--  보는 것: ① 서 있으면 뒤 44점 · 땅 위 ② 달리면 뒤로 처져 따라온다 ③ 멈추면 다가온다 ④ 서서 돌아서도 제 쪽에 ⑤ 떨어진 것에 달려가 줍는다(펫에서 원 안 — 자석)
+--   ⑥ 턱은 웅크렸다 뛰어 오른다 ⑦ 영웅이 위 발판이면 따라 오르지 않고 아래에서 기다린다(메이플의 일반 펫) ⑧ 영웅이 아래면 얇은 발판에서 하단 점프로 내려온다
+--   ⑨ 높은 벽에 걸려 못 가면 영웅에게 순간 이동 ⑩ 같은 높이의 구덩이는 뛰어 건넌다 ⑪ 멀어지면 영웅의 발밑 땅으로 ⑫ 영웅이 사다리 · 공중이면 기다렸다가 땅에 서면
+--   ⑬ 남의 펫(onPick 없음)은 줍지 않는다 ⑭ 펫이 땅을 뚫고 지나가지 않는다(언제나 막힌 칸 밖)
+local RIDE = req("ReplicatedStorage/shared/lune/data/ride.generated")
+local Physics = req("ReplicatedStorage/shared/lune/sim/physics")
+local P = RIDE.pet
+
+local last = {}
+MOCK("Client/lune/sprite", {
+	new = function(_, id)
+		local s = { char = { id = id }, label = { Visible = true } }
+		function s.set(_, clip, _, x, y, dir)
+			last = { clip = clip, x = x, y = y, dir = dir }
+		end
+		function s.destroy() end
+		return s
+	end,
+	frameAt = function()
+		return 1
+	end,
+})
+local RideView = req("Client/lune/rideView")
+
+-- 시험 맵: 80칸 x 14줄
+local W, H = 80, 14
+local grid = {}
+for ty = 0, H - 1 do
+	grid[ty] = {}
+	for tx = 0, W - 1 do
+		grid[ty][tx] = if ty >= 11 or tx <= 1 or tx >= W - 2 then "#" else "."
+	end
+end
+for tx = 4, 9 do
+	grid[8][tx] = "=" -- 얇은 발판: x 64~159 · 윗면 128
+end
+for tx = 40, 47 do
+	grid[10][tx] = "#" -- 낮은 대지: x 640~767 · 윗면 160(턱 16)
+end
+for ty = 2, 10 do
+	grid[ty][56] = "#" -- 높은 벽: x 896~911 · 높이 144
+end
+for ty = 11, H - 1 do
+	for tx = 62, 64 do
+		grid[ty][tx] = "." -- 구덩이: x 992~1039
+	end
+end
+local rows = {}
+for ty = 0, H - 1 do
+	local r = {}
+	for tx = 0, W - 1 do
+		r[tx + 1] = grid[ty][tx]
+	end
+	rows[ty + 1] = table.concat(r)
+end
+local scene = { w = W, h = H, rows = rows, spawn = { x = 200, y = 176 } }
+local GROUND, PLAT, MESA = 176, 128, 160
+
+expect(P.behind >= 40 and P.warpX > 0 and P.warpY > 0 and P.stuck > 0 and P.windup > 0, "규칙의 값")
+
+local now, DT = 0, 1 / 60
+local function run(rv, sec, x, y, dir, moving, air, drops, onPick)
+	local n = math.floor(sec / DT + 0.5)
+	for _ = 1, n do
+		now += DT
+		local hx = if typeof(x) == "function" then x(now) else x
+		rv:update(now, DT, hx, y, dir, moving, air, false, drops, onPick)
+		local b = rv.body
+		if b and Physics.solidBox(scene, b.x, b.y) then
+			last.inWall = true -- ⑭ 막힌 칸 안
+		end
+	end
+end
+local function fresh(x, y, dir, id)
+	local rv = RideView.new({}, 1, scene)
+	rv:setPet(id or "pet_silver")
+	rv:update(now, DT, x, y, dir, false, false, false, nil, nil)
+	return rv
+end
+
+-- ① 서 있으면 뒤 behind점(64 — 2026-10-21 사용자 "펫이 거리를 더 벌려야합니다") · 땅 위
+local rv = fresh(200, GROUND, 1)
+run(rv, 2, 200, GROUND, 1, false, false)
+expect(math.abs(last.x - (200 - P.behind)) <= 2, ("① 서 있는 영웅의 뒤 %d점(실제 %d)"):format(P.behind, 200 - last.x))
+eq(last.y, GROUND, "① 땅 위에 선다")
+eq(last.clip, "idle", "① 멈춰 있다")
+
+-- ② 오른쪽으로 3초 달린다(92점/초 · 평지) — 순간 이동 없이(2026-10-21 사용자 "마을을 일자로 달리면 계속 팅기듯이": 전에는 1.2초마다 「걸렸다」며 순간 이동했다)
+local t0 = now
+local wRun = rv.warps
+local gaps = {}
+run(rv, 3, function(t)
+	local x = 200 + 92 * (t - t0)
+	return x
+end, GROUND, 1, true, false)
+-- 같은 빠르기로 따라오는 1초 동안: 영웅이 그려지는 점과 펫이 그려지는 점의 간격이 흔들리지 않는다(전에는 펫의 자리를 따로 반올림해 장마다 한 점씩 떨렸다)
+local flips, prevGap = 0, nil
+for _ = 1, 60 do
+	now += DT
+	local x = 200 + 92 * (now - t0)
+	rv:update(now, DT, x, GROUND, 1, true, false, false)
+	local gap = math.floor(x + 0.5) - last.x
+	if prevGap and gap ~= prevGap then
+		flips += 1
+	end
+	prevGap = gap
+end
+expect(flips <= 2, ("② 따라오는 동안 영웅과의 간격이 흔들리지 않는다(1초에 바뀐 횟수 %d)"):format(flips))
+local hx = 200 + 92 * (now - t0)
+local lag = hx - last.x
+eq(rv.warps, wRun, "② 곧게 달리는 4초 동안 순간 이동하지 않는다")
+expect(lag >= P.behind + 10 and lag <= P.behind + 40, ("② 달리는 영웅의 뒤로 처져 따라온다(%d~%d점 — 실제 %d)"):format(P.behind + 10, P.behind + 40, lag))
+eq(last.clip, "idle", "② 달려도 그림은 서기 하나(사용자 10-21 — 펫은 자리만 옮긴다)")
+eq(last.y, GROUND, "② 땅 위로")
+
+-- ③ 멈추면 다가와 44점에 ④ 서서 돌아서도 제 쪽에
+run(rv, 3, hx, GROUND, 1, false, false)
+expect(math.abs((hx - last.x) - P.behind) <= 3, ("③ 멈추면 다가와 뒤 %d점(실제 %d)"):format(P.behind, hx - last.x))
+run(rv, 2, hx, GROUND, -1, false, false)
+expect(last.x < hx and math.abs((hx - last.x) - P.behind) <= 3, "④ 돌아서도 펫은 제가 있던 쪽(왼쪽)에 남는다")
+
+-- ⑤ 영웅의 오른쪽 60점에 떨어진 것 — 펫이 달려가 줍는다 · 위 발판 높이의 것은 줍지 않는다
+local picked = {}
+local drops = { [7] = { x = hx + 60, y = GROUND } }
+local function onPick(id)
+	table.insert(picked, { id = id, t = now })
+	drops[id] = nil
+end
+run(rv, 2.5, hx, GROUND, -1, false, false, drops, onPick)
+eq(#picked, 1, "⑤ 떨어진 것에 닿아 줍는다")
+eq(picked[1] and picked[1].id, 7, "⑤ 그 번호")
+drops[8] = { x = hx + 20, y = GROUND }
+drops[9] = { x = hx + 24, y = GROUND }
+run(rv, 2, hx, GROUND, -1, false, false, drops, onPick)
+eq(#picked, 3, "⑤ 나란한 둘을 차례로")
+local every = if RideView.sucks(rv.petId) then P.suck.every else P.every -- (은빛 달토끼 = 로벅스 펫: 빨아들이는 간격 — 2026-10-22)
+expect(picked[3] and picked[2] and picked[3].t - picked[2].t >= every - 0.02, "⑤ 둘째는 줍는 간격(every · 로벅스 펫은 suck.every) 뒤")
+local high = { [10] = { x = hx - 20, y = GROUND - 40 } } -- 펫보다 40점 위(위 발판에 떨어진 것)
+local highPicked = 0
+run(rv, 2, hx, GROUND, -1, false, false, high, function()
+	highPicked += 1
+end)
+-- (2026-10-22 사용자 "로벅스 펫은 자석범위로 빨아들이는 형태로": 전에는 「40점 위의 것은 줍지 않는다」였다 — 은빛 달토끼는 로벅스 펫이라 둘레 suck.r점 안이면 빨아들인다)
+eq(highPicked, 1, "⑤ 로벅스 펫은 40점 위의 것도 둘레 원 안이면 빨아들인다")
+-- ⑤-자석(2026-10-21 사용자 "펫의 줍기판정이 살짝 자석처럼 … 원형판정으로 지형이 좀 안좋거나 , 펫이 잘 올라가지 못하더라도 주워지게"):
+--  펫이 오를 수 없는 곳(땅보다 18점 위 — 공중의 턱)에 놓인 것도 원 안이면 줍는다 · 그 자리에 서지 않아도 지나가며
+local ledge = { [11] = { x = hx - 30, y = GROUND - 18 } }
+local got = {}
+run(rv, 2, hx, GROUND, -1, false, false, ledge, function(id, px, py)
+	table.insert(got, { id = id, x = px, y = py })
+	ledge[id] = nil
+end)
+eq(#got, 1, "⑤ 오르지 못하는 턱 위(18점 위)의 것도 원 안이면 줍는다")
+expect(got[1] and typeof(got[1].x) == "number" and typeof(got[1].y) == "number", "⑤ 주울 때 펫의 자리를 알린다(그것이 펫 쪽으로 빨려 드는 그림)")
+
+-- ⑥ 턱(16점): 영웅이 낮은 대지 위 x 700에 선다 — 펫이 웅크렸다 뛰어 올라 뒤 44점에
+run(rv, 4, 700, MESA, 1, false, false)
+eq(last.y, MESA, "⑥ 턱을 뛰어 올라 대지 위에 선다")
+expect(math.abs(last.x - (700 - P.behind)) <= 3, ("⑥ 대지 위 영웅의 뒤 %d점(실제 %d)"):format(P.behind, 700 - last.x))
+
+-- ⑥-2(2026-10-28 사용자 "무료펫 상하 단차를 조금더 수월하게 움직이게하자 지금 언덕을 잘 못넘어"): 한 칸(16점) 턱은 뛰지 않고 걸어 오른다 · 웅크려 멈추지 않는다
+rv = fresh(560, GROUND, 1)
+local airT, stopT = 0, 0
+local px0 = rv.body.x
+for _ = 1, math.floor(2.5 / DT + 0.5) do
+	now += DT
+	local bx = rv.body.x
+	rv:update(now, DT, 760, MESA, 1, true, false, false)
+	if not rv.body.ground then
+		airT += DT
+	end
+	if rv.body.x <= bx and rv.body.x < 760 - P.behind - 3 then
+		stopT += DT
+	end
+end
+eq(rv.body.y, MESA, "⑥-2 한 칸 턱 위로 올라섰다")
+eq(airT, 0, "⑥-2 뛰지 않고 걸어 올랐다(공중에 뜬 시간 0)")
+eq(rv.warps, 1, "⑥-2 순간 이동하지 않았다(처음 꺼낼 때 한 번뿐 — 전에는 턱 앞을 낭떠러지로 읽어 1.2초 서 있다가 순간 이동했다)")
+expect(rv.body.x > px0 + 100 and stopT < 0.1, ("⑥-2 턱 앞에서 멈칫하지 않았다(멈춘 시간 %.2f초)"):format(stopT))
+expect(P.stepUp ~= nil and P.stepUp >= 16 and P.stepUp < 32 and P.windup <= 0.1, "걸어 오르는 높이 = 한 칸 · 더 높은 턱 앞의 웅크림은 짧게")
+
+-- ⑦ 영웅이 위 얇은 발판(윗면 128 — 48점 위)에: 펫은 땅에서 기다린다(순간 이동 안 함)
+rv = fresh(120, GROUND, 1)
+local w0 = rv.warps
+run(rv, 3, 120, PLAT, 1, false, false)
+eq(last.y, GROUND, "⑦ 영웅이 위 발판이면 따라 오르지 않는다(메이플의 일반 펫)")
+eq(rv.warps, w0, "⑦ 가까우니 순간 이동하지 않는다")
+
+-- ⑧ 펫이 얇은 발판 위 · 영웅이 아래 땅으로: 하단 점프로 내려온다
+rv = fresh(120, PLAT, 1)
+eq(rv.body.y, PLAT, "⑧ 처음에는 영웅과 같은 발판 위")
+w0 = rv.warps
+run(rv, 3, 120, GROUND, 1, false, false)
+eq(last.y, GROUND, "⑧ 영웅을 따라 아래 땅으로 내려왔다")
+eq(rv.warps, w0, "⑧ 순간 이동이 아니라 걸어서(하단 점프)")
+
+-- ⑨ 높은 벽(x 896~911): 영웅이 벽 너머 x 980에 · 펫은 벽 앞에서 걸려 → 순간 이동
+--  (영웅이 behind점 안이면 기다린다 — 2026-10-21 behind 44 → 64로 벌리며 영웅을 950 → 980으로: 벽 앞의 펫과 89점)
+rv = fresh(860, GROUND, 1)
+w0 = rv.warps
+last.inWall = nil
+run(rv, 4, 980, GROUND, 1, false, false)
+expect(rv.warps > w0, "⑨ 벽에 걸려 못 가면 순간 이동")
+expect(last.x > 911, ("⑨ 벽 너머 영웅 곁으로(펫 x %d)"):format(last.x))
+eq(last.y, GROUND, "⑨ 영웅의 발밑 땅")
+
+-- ⑩ 구덩이(x 992~1039): 영웅이 건너편 x 1090(같은 높이) — 펫이 뛰어 건넌다
+rv = fresh(960, GROUND, 1)
+w0 = rv.warps
+run(rv, 4, 1090, GROUND, 1, false, false)
+expect(last.x > 1039 and last.y == GROUND, ("⑩ 구덩이를 뛰어 건넜다(펫 x %d · y %d)"):format(last.x, last.y))
+eq(rv.warps, w0, "⑩ 순간 이동이 아니라 뛰어서")
+
+-- ⑪ 멀어지면(문 · 순간 이동) 영웅의 발밑 땅으로
+rv = fresh(100, GROUND, 1)
+w0 = rv.warps
+run(rv, DT * 2, 100 + P.warpX + 80, GROUND, 1, false, false) -- x 564(평지)
+expect(rv.warps > w0 and math.abs(last.x - (100 + P.warpX + 80 - P.behind)) <= 2, "⑪ 가로로 멀어지면 영웅의 뒤로 바로")
+
+-- ⑫ 영웅이 사다리 위(공중 · 땅보다 100점 위)면 기다리고, 위의 땅에 서면 그리로
+rv = fresh(300, GROUND, 1)
+w0 = rv.warps
+run(rv, 1, 300, GROUND - 100, 1, false, true)
+eq(rv.warps, w0, "⑫ 영웅이 사다리 · 공중이면 기다린다")
+eq(last.y, GROUND, "⑫ 그동안 땅에")
+run(rv, DT * 2, 120, PLAT, 1, false, false) -- 영웅이 위 발판에 섰다(땅에서 48 위 — 가까우면 기다리는 높이)
+eq(rv.warps, w0, "⑫ 위 발판(48점 위 · warpY 72 안)이면 그대로 기다린다")
+
+-- ⑬ 남의 펫(onPick 없음)은 따라다니기만
+local other = fresh(500, GROUND, 1, "pet_scarf")
+run(other, 2, 500, GROUND, 1, false, false, { [13] = { x = 520, y = GROUND } }, nil)
+expect(math.abs(last.x - (500 - P.behind)) <= 2, "⑬ 남의 펫은 줍지 않고 따라다니기만")
+
+-- ⑭ 어느 때에도 막힌 칸 안에 있지 않았다
+expect(not last.inWall, "⑭ 펫이 땅 · 벽을 뚫고 지나가지 않는다")
+
+-- ⑮ 펫 셋(2026-10-30 사용자 "펫 현재 한마리만 낄수있는데 3마리까지 낄수있게해줘"): 둘째 · 셋째는 따로 된 판 · 영웅 뒤로 gap점씩 더 · 줍는 것도 펫마다(차례 slot을 서버에 알린다)
+do
+	local three = RideView.new({}, 1, scene)
+	three:setPets({ "pet_silver", "pet_lantern", "pet_scarf" })
+	expect(three.petId == "pet_silver" and three.extra[2] and three.extra[2].petId == "pet_lantern" and three.extra[3] and three.extra[3].petId == "pet_scarf", "⑮ 펫 셋: 첫째는 이 판 · 둘째 · 셋째는 따로 된 판")
+	eq(three.extra[3].behind - three.extra[2].behind, P.gap, "⑮ 셋째는 둘째보다 gap점 더 뒤")
+	three:update(now, DT, 300, GROUND, 1, false, false, false, nil, nil)
+	run(three, 2, 300, GROUND, 1, false, false)
+	expect(math.abs(three.extra[3].body.x - (300 - P.behind - 2 * P.gap)) <= 2, ("⑮ 셋째는 영웅 뒤 %d점(실제 %d)"):format(P.behind + 2 * P.gap, 300 - three.extra[3].body.x))
+	local slots = {}
+	local far = { [21] = { x = 300 - P.behind - 2 * P.gap - 6, y = GROUND } } -- 셋째 펫 곁
+	run(three, 1, 300, GROUND, 1, false, false, far, function(id, _, _, slot)
+		slots[id] = slot
+	end)
+	expect(slots[21] ~= nil, "⑮ 펫 셋 가운데 누군가 줍는다(차례 " .. tostring(slots[21]) .. ")")
+	three:setPets({ "pet_silver" })
+	expect(three.extra[2] == nil and three.extra[3] == nil, "⑮ 하나로 줄이면 둘째 · 셋째 판이 걷힌다")
+	three:destroy()
+end
+
+end)
+runTest('66_lune_quick14', function()
+-- 「달의 계승자」 — 퀵슬롯 14칸 · 펫 · 탈것을 퀵슬롯에(2026-10-21 사용자: "중앙에 퀵슬롯도 몇개 늘어나야합니다" · 가방의 캐시 탭에서 펫 · 탈것).
+--  보는 것: 칸 14 · 예전 칸 1~12의 키는 그대로(Ctrl Q A Shift W S / E D R F 1 2) · 새 칸 13 = X(아랫줄 끝) · 14 = 3(윗줄 끝) ·
+--   예전에 저장된 12칸 배치가 그대로 읽힌다 · 펫 · 탈것의 이름표를 칸에 놓을 수 있다(서버의 Hero.setSlots) · 그림 = 달빛 상점의 그림(ride_<이름표>) · 윗줄이 쓰이는지는 줄의 표로
+local Quick = req("ReplicatedStorage/shared/lune/ui/quick")
+local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
+local RIDE = req("ReplicatedStorage/shared/lune/data/ride.generated")
+
+eq(Quick.N, 14, "퀵슬롯 14칸")
+local old = { "LeftControl", "Q", "A", "LeftShift", "W", "S", "E", "D", "R", "F", "One", "Two" }
+for i, k in old do
+	eq(Quick.DATA.keys[i], k, "예전 칸 " .. i .. "의 키는 그대로")
+end
+eq(Quick.DATA.keys[13], "X", "칸 13 = X")
+eq(Quick.DATA.keys[14], "Three", "칸 14 = 3")
+expect(table.find(Quick.DATA.rows[1], 13) == 7 and table.find(Quick.DATA.rows[2], 14) == 7, "새 칸은 아랫줄 · 윗줄의 끝")
+
+-- 펫 · 탈것
+eq(Quick.ride("pet_silver"), "pet", "펫의 이름표")
+eq(Quick.ride("mount_wolf"), "mount", "탈것의 이름표")
+eq(Quick.ride("ax_slam"), nil, "스킬은 아니다")
+eq(Quick.pic("pet_scarf"), "ride_pet_scarf", "칸의 그림 = 달빛 상점의 펫 그림")
+eq(Quick.item("pet_scarf"), nil, "펫은 소비 아이템이 아니다(수를 적지 않는다)")
+
+local h = Hero.new(1, "axion")
+local saved = table.clone(h.slots)
+local list = table.clone(h.slots)
+list[13], list[14] = RIDE.pets[1].id, RIDE.mounts[1].id
+expect(Hero.setSlots(h, list), "펫 · 탈것을 칸 13 · 14에 놓는다(서버가 받는다)")
+eq(h.slots[13], RIDE.pets[1].id, "칸 13 = 펫")
+eq(h.slots[14], RIDE.mounts[1].id, "칸 14 = 탈것")
+expect(Quick.usesTop(h.slots), "칸 14(윗줄)에 놓이면 윗줄이 쓰인다")
+local bad = table.clone(list)
+bad[13] = "pet_nobody"
+expect(not Hero.setSlots(h, bad), "없는 펫의 이름표는 받지 않는다")
+-- 예전 저장(12칸)
+local twelve = {}
+for i = 1, 12 do
+	twelve[i] = saved[i] or false
+end
+expect(Hero.setSlots(h, twelve), "예전 12칸 배치가 그대로 들어온다")
+eq(h.slots[13], false, "늘어난 칸은 비어 있다")
+eq(#h.slots, 14, "칸 수 = 14")
+
+-- 스마트폰(2026-10-21 점검 — 사용자 "지금 추가한 모든 작업들 달빛상점이나 다른요소들 모바일에서도 정상동작하게"):
+--  ① 폰의 칸 단추(tslots)에도 펫 · 탈것을 놓는다(서버의 TouchSlots = Hero.setSlots(…, true))
+--  ② 단추 배치의 목록(touch.luau openChooser · Layout.touchChooser)에 가진 펫 · 탈것이 더해져도: 이름은 칸 아래 글자리(44+6 = 50점 · 두 줄)에 잘리지 않고,
+--   판은 폰의 화면 틀(높이 432 — 왼쪽 위의 Roblox 단추가 가리는 만큼 뺀 것) 안에 서며(넘치는 줄은 민다) · 오른쪽 아래의 칸 단추를 덮지 않는다
+local tl = table.clone(h.tslots)
+tl[2], tl[3] = RIDE.pets[1].id, RIDE.mounts[1].id
+expect(Hero.setSlots(h, tl, true), "폰의 단추에도 펫 · 탈것을 놓는다")
+eq(h.tslots[2], RIDE.pets[1].id, "단추 2 = 펫")
+eq(h.tslots[3], RIDE.mounts[1].id, "단추 3 = 탈것")
+local pixelText = req("Client/ui/pixelText")
+local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
+pixelText.Register("small_o", KIT.font.small_o, {}) -- 게임에서는 client/lune/ui/ui.luau가 등록한다
+local BM = req("ReplicatedStorage/shared/lune/data/bm.generated")
+local names = {}
+for _, p in BM.products or BM.items or BM do
+	if typeof(p) == "table" and p.id and Quick.ride(p.id) then
+		names[p.id] = p.name
+	end
+end
+-- 목록의 이름(2026-12-01 사용자 "잘고쳐봐, 영문으로 잘리는건 확인했는지" — 그 전의 검사는 펫 · 탈것의 한국어 이름만, 그것도 화면이 쓰지 않는 본문 글씨로 쟀다:
+--  그래서 화면에서는 드는 「진저브레드 쿠키」 · 「꼬마 산타 펭귄」이 늘 실패로 나왔고, 정작 영문에서 한 낱말이 50점을 넘어 낱말 가운데서 줄이 바뀌던 이름 23개(Shockwav/e · Afterimag/e Cut …)는 보지 못했다).
+--  이제: 목록에 뜰 수 있는 모든 것(점프 · 상호작용 · 소비 아이템 · 다섯 직업의 스킬 · 시퀀스 · 펫 · 탈것)을 화면의 글씨(작은 글씨 + 테두리 small_o) · 화면의 폭(Layout.touchChooserCols의 nameW) ·
+--   화면의 줄 수(한국어 2 · 영문 3)로 — 끝이 「…」로 잘리지 않고 · 낱말이 가운데서 끊기지 않는다. 한국어 · 영문 모두.
+local Layout0 = req("ReplicatedStorage/shared/lune/ui/layout")
+local Lang = req("ReplicatedStorage/shared/lune/lang")
+local CLASSES0 = req("ReplicatedStorage/shared/lune/data/classes.generated")
+local Items0 = req("ReplicatedStorage/shared/lune/sim/items")
+local Seq = req("ReplicatedStorage/shared/lune/sim/sequence")
+local chooserStep, chooserNameW, chooserColsW = Layout0.touchChooserCols()
+expect(chooserStep >= chooserNameW + 2, ("칸의 간격(%d)이 이름의 폭(%d)보다 2점 넘게 넓다 — 옆 칸의 이름과 붙지 않는다"):format(chooserStep, chooserNameW))
+expect((chooserNameW - Layout0.TOUCHCHOOSER.cell) / 2 <= Layout0.TOUCHCHOOSER.pad, "양 끝 칸의 이름이 판의 여백 안에 든다")
+expect(Layout0.TOUCHCHOOSER.x + Layout0.TOUCHCHOOSER.pad * 2 + chooserColsW + Layout0.TOUCHCHOOSER.bar + Layout0.TOUCHCHOOSER.gap <= 384, "판이 화면 틀의 왼쪽 절반 안에 선다(오른쪽의 칸 단추들을 가리지 않는다)")
+local entries = {}
+local function entry(kind: string, id: string, name: any)
+	expect(typeof(name) == "string" and name ~= "", ("%s %s: 목록에 적을 이름이 있다"):format(kind, id))
+	if typeof(name) == "string" and name ~= "" then
+		table.insert(entries, { kind = kind, id = id, name = name })
+	end
+end
+for id, a in Quick.ACTS do
+	entry("act", id, a.name)
+end
+for _, g in Items0.data.GOODS do
+	if g.tab == "use" then
+		entry("소비", g.id, g.short)
+	end
+end
+for who, c in CLASSES0.classes do
+	local seen = {}
+	for _, sk in c.skills or {} do
+		if not seen[sk.id] then
+			seen[sk.id] = true
+			entry("스킬 " .. who, sk.id, sk.name)
+		end
+	end
+	for _, t in c.tiers do
+		for _, sk in t.skills do
+			if not seen[sk.id] then
+				seen[sk.id] = true
+				entry("스킬 " .. who, sk.id, sk.name)
+			end
+		end
+	end
+end
+for _, kind in Seq.KINDS do
+	for k = 1, 9 do
+		entry("시퀀스", Seq.id(kind, k), Seq.name(kind, k))
+	end
+end
+for _, list in { RIDE.pets, RIDE.mounts } do
+	for _, r in list do
+		local name = names[r.id] or ((r.free or r.box) and r.name) -- 쿠폰으로만 받는 펫(까망 동글이 — 상품이 아니다 · 2026-10-21)과 윤슬 상자에서만 나오는 펫 · 탈것(box — 2026-11-07)은 펫 표의 이름
+		entry("펫 · 탈것", r.id, name)
+	end
+end
+expect(#entries > 300, ("목록에 뜰 수 있는 것을 모두 셌다(%d)"):format(#entries))
+for _, code in { "ko", "en" } do
+	Lang.set(code)
+	pixelText.SetTranslator(Lang.t)
+	local lines = if code == "en" then 3 else 2 -- (client/lune/touch.luau의 nameLines)
+	local bad = 0
+	for _, it in entries do
+		local shown = Lang.t(it.name)
+		local fit = pixelText.Fit(it.name, chooserNameW, lines, "small_o")
+		local ok = string.find(fit, "…", 1, true) == nil
+		for word in string.gmatch(shown, "%S+") do
+			ok = ok and (pixelText.Measure(word, "small_o", true)) <= chooserNameW
+		end
+		if code == "en" then
+			ok = ok and not Lang.hasHangul(shown)
+		end
+		if it.kind == "act" then
+			-- 점프 · 상호작용은 칸 안에 글로 적는다(칸의 폭 · 한 줄)
+			ok = ok and (pixelText.Measure(shown, "small_o", true)) <= Layout0.TOUCHCHOOSER.cell
+		end
+		if not ok then
+			bad += 1
+			expect(false, ("%s %s %s 「%s」: 폰 단추 목록의 이름이 %d줄(%d점)에 잘리거나 낱말이 끊긴다 — 「%s」"):format(code, it.kind, it.id, shown, lines, chooserNameW, (string.gsub(fit, "\n", " / "))))
+		end
+	end
+	expect(bad == 0, ("%s: 폰 단추 목록에서 잘리는 이름 %d개(모두 %d개)"):format(code, bad, #entries))
+end
+Lang.set("ko")
+pixelText.SetTranslator(Lang.t)
+local CLASSES = req("ReplicatedStorage/shared/lune/data/classes.generated")
+local Items = req("ReplicatedStorage/shared/lune/sim/items")
+local Layout = req("ReplicatedStorage/shared/lune/ui/layout")
+local UI = req("ReplicatedStorage/shared/lune/data/ui.generated")
+local K = Layout.TOUCHCHOOSER
+local few = Layout.touchChooser(7, 432)
+expect(not few.scroll and few.viewH == 2 * few.rowH, "놓을 것이 일곱이면 두 줄 · 밀지 않는다")
+local uses = 0
+for _, g in Items.data.GOODS do
+	if g.tab == "use" then
+		uses += 1
+	end
+end
+for who, c in CLASSES.classes do
+	local ids = {}
+	for _, t in c.tiers do
+		for _, sk in t.skills do
+			ids[sk.id] = true
+		end
+	end
+	for _, sk in c.skills or {} do
+		ids[sk.id] = true
+	end
+	local n = uses + #RIDE.pets + #RIDE.mounts
+	for _ in ids do
+		n += 1
+	end
+	for _, inset in { 0, 40, 1000, 1040 } do -- (1000 + = 영문의 세 줄 이름 — 2026-12-01)
+		local nameLines = if inset >= 1000 then 3 else 2
+		inset = inset % 1000
+		local m = Layout.touchChooserFit(n, 432, inset, UI.touch, 2, nameLines)
+		expect(K.top + m.h <= 432 - inset - K.bottom, ("%s: 놓을 것 %d개 — 판의 아래 끝 %d(화면 틀 %d 안)"):format(who, n, inset + K.top + m.h, 432))
+		expect(m.scroll and m.viewH < m.contentH, who .. ": 다 보이지 않는 줄은 밀어서 본다")
+		-- 판이 칸 단추를 덮지 않는다(2026-10-21 — 왼쪽 아래의 칸 14(처음에는 상호작용)도 끌어 옮기는 단추다: 판은 그 위에서 끝난다)
+		local px0, py0, px1, py1 = K.x, inset + K.top, K.x + m.w, inset + K.top + m.h
+		for _, t in UI.touch do
+			if t.slot then
+				local over = px0 < t.x * 2 + t.w * 2 and t.x * 2 < px1 and py0 < t.y * 2 + t.h * 2 and t.y * 2 < py1
+				expect(not over, ("%s: 판(%d,%d ~ %d,%d)이 칸 %d의 단추를 덮지 않는다"):format(who, px0, py0, px1, py1, t.slot))
+			end
+		end
+	end
+end
+
+end)
+runTest('72_lune_coupon_mount', function()
+-- 「달의 계승자」 — 쿠폰 탈것 「떠도는 책」(mount_book · 2026-10-21).
+--  사용자: "간단한 탈것 하나 만들어볼래? 무료로뿌릴거고 쿠폰용이야 애니메이션 소요가 심하지않게 이미 있는 떠도는 책 몬스터에서 위에 플레이어가 타는형식으로
+--   라이딩 만들고 이동속도는 유료보다 느리게 그냥 플레이어 이동속도로 만들어줘"
+--  보는 것: ① 탈것 표(쿠폰 · 걷는 빠르기 1 — 유료 셋은 mountSpeed) ② 달빛 상점의 상품이 아니다 ③ 그림 = 몬스터 「떠도는 책」의 장 수 · 칸 크기 그대로 · 서기 · 뛰기 · 점프와 영웅 앞에 다시 그리는 것 · 아이콘
+--   ④ 쿠폰의 셈(탈것을 받고 고른 것이 없으면 고른다 · 이미 고른 것은 그대로) ⑤ 서버(번호 → 탈것 · 저장 · 쓴 쿠폰을 지금의 목록에 맞춤 · 관리자의 쿠폰 기록 지우기가 탈것도 뺀다)
+local RIDE = req("ReplicatedStorage/shared/lune/data/ride.generated")
+local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
+local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
+local BM = req("ReplicatedStorage/shared/lune/data/bm.generated")
+local Cash = req("ReplicatedStorage/shared/lune/sim/cash")
+local Account = req("ReplicatedStorage/shared/lune/sim/account")
+local Quick = req("ReplicatedStorage/shared/lune/ui/quick")
+
+-- ① 탈것 표
+local book = nil
+for _, m in RIDE.mounts do
+	if m.id == "mount_book" then
+		book = m
+	elseif not m.free and not string.find(m.id, "^mount_golem") then -- (거대 탈것 「이끼 골렘」 · 「황금 골렘」(2026-10-29)은 일부러 느리다 — speed 0.6 · 2026-10-22 · 시험 80)
+		expect(m.speed == nil, m.id .. ": 유료 탈것은 따로 빠르기를 적지 않는다(mountSpeed)")
+	end
+end
+expect(book ~= nil, "탈것 표에 「떠도는 책」")
+eq(book.name, "떠도는 책", "이름")
+eq(book.free, "coupon", "쿠폰으로만 받는다")
+eq(book.speed, 1, "걷는 빠르기 그대로(빠르기 배수 1)")
+expect(RIDE.mountSpeed > book.speed, ("유료 탈것(%.1f배)보다 느리다"):format(RIDE.mountSpeed))
+expect(typeof(book.line) == "string" and book.line ~= "", "가방의 설명 한 줄")
+expect(Cash.MOUNT.mount_book ~= nil, "서버의 탈것 표에도(타기 · 내리기)")
+eq(Quick.ride("mount_book"), "mount", "퀵슬롯에 놓으면 탈것")
+
+-- ② 상품이 아니다
+for _, p in BM.products do
+	expect(p.id ~= "mount_book", "달빛 상점의 상품이 아니다(쿠폰으로만)")
+end
+for _, ids in BM.shop.rows do
+	expect(table.find(ids, "mount_book") == nil, "상점의 어느 탭에도 없다")
+end
+
+-- ③ 그림
+do
+	local mon, c = CHARS.chars.book, CHARS.chars.mount_book
+	expect(c ~= nil, "탈것의 그림")
+	eq(c.fw, mon.fw, "칸 폭 = 몬스터의 칸")
+	eq(c.fh, mon.fh, "칸 높이 = 몬스터의 칸")
+	eq(c.ox, mon.ox, "기준점(가로) = 몬스터의 것")
+	expect(c.oy > mon.oy, "땅에서 띄운다(책갈피 끈이 땅에 끌리지 않게)")
+	eq(c.size, CHARS.chars.mount_wolf.size, "다른 탈것과 같은 배율")
+	for _, clip in { "idle", "run", "jump" } do
+		expect(c.clips[clip] ~= nil and c.clips[clip .. "_front"] ~= nil, clip .. ": 탈것과 영웅 앞에 다시 그리는 것")
+		eq(#c.clips[clip].frames, #mon.clips.idle.frames, clip .. ": 몬스터의 여섯 장")
+		eq(#c.clips[clip .. "_front"].frames, #c.clips[clip].frames, clip .. ": 앞에 다시 그리는 것도 같은 장 수")
+		-- 책 전체를 영웅 앞에(이어서 사용자 "책 라이딩 z인덱스가 플레이어가 더 높으면 안됩니다 . 책이 우선으로 보여져야해요"): 앞에 다시 그리는 장 = 탈것의 그 장(그림판의 같은 칸)
+		for i, f in c.clips[clip].frames do
+			eq(table.concat(c.clips[clip .. "_front"].frames[i], ","), table.concat(f, ","), ("%s %d장: 책 전체가 영웅 앞에"):format(clip, i))
+		end
+		for _, v in book.bob[clip] do
+			eq(v, 0, clip .. ": 영웅이 흔들리지 않는다(세로)")
+		end
+		for _, v in book.bobx[clip] do
+			eq(v, 0, clip .. ": 영웅이 흔들리지 않는다(가로)")
+		end
+	end
+	expect(c.clips.run.fps > c.clips.idle.fps, "달릴 때 책장이 더 빨리 퍼덕인다")
+	expect(book.seat.dy < 0, "영웅은 책 위에 앉는다")
+end
+expect(KIT.parts.icons.icons.ride_mount_book ~= nil and KIT.parts.pics.icons.ride_mount_book ~= nil, "아이콘 18점 · 24점")
+
+-- ④ 쿠폰의 셈
+do
+	local acct = Account.new()
+	local ok, got = Cash.redeem(acct, { code = "TESTBOOK", mount = "mount_book" }, 1000)
+	expect(ok and got.mount == "mount_book" and got.pet == nil, "쓰면 탈것을 받는다")
+	expect(acct.bm.mounts.mount_book == true and acct.bm.mount == "mount_book", "고른 탈것이 없으면 그것을 고른다")
+	expect(acct.bm.petOut == false, "펫은 그대로(없다)")
+	local acct2 = Account.new()
+	acct2.bm.mounts.mount_wolf, acct2.bm.mount = true, "mount_wolf"
+	expect(Cash.redeem(acct2, { code = "TESTBOOK", mount = "mount_book" }, 1000), "다른 계정도 쓴다")
+	eq(acct2.bm.mount, "mount_wolf", "이미 고른 탈것은 그대로")
+	local bad, why = Cash.redeem(Account.new(), { code = "NOPE", mount = "mount_none" }, 1000)
+	expect(not bad and why == "없는 탈것이다", "없는 탈것이면 쓰지 않는다")
+	local back = Cash.unpack(Cash.pack(acct.bm), Account.MAX)
+	expect(back.mounts.mount_book == true and back.mount == "mount_book", "받은 탈것이 저장된다")
+end
+
+-- ⑤ 서버
+local function json(v)
+	if typeof(v) ~= "table" then
+		return v
+	end
+	local out = {}
+	for k, x in v do
+		out[k] = json(x)
+	end
+	return out
+end
+local disk = {}
+local handlers, fired = {}, {}
+MOCK("ReplicatedStorage/shared/lune/net/net", {
+	FireClient = function(name, player, ...)
+		table.insert(fired, { name = name, player = player, args = { ... } })
+	end,
+	OnServer = function(name, fn)
+		handlers[name] = fn
+	end,
+})
+local function signal()
+	return { Connect = function() end }
+end
+SERVICE("MessagingService", { PublishAsync = function() end, SubscribeAsync = function() end })
+SERVICE("Players", { PlayerAdded = signal(), PlayerRemoving = signal(), GetPlayers = function() return {} end })
+SERVICE("RunService", { Heartbeat = signal() })
+SERVICE("TextService", { FilterStringAsync = function(_, text) return { GetNonChatStringForBroadcastAsync = function() return text end } end })
+local names = {}
+MOCK("ServerScriptService/server/lune/modules/store", {
+	lock = function() return true end,
+	unlock = function() end,
+	loadAccount = function(id) return json(disk[id]) end,
+	saveAccount = function(id, value)
+		disk[id] = json(value)
+		return true
+	end,
+	loadOld = function() return nil end,
+	nameOwner = function(key) return names[key] end,
+	claimName = function(key, id)
+		if names[key] ~= nil and names[key] ~= id then
+			return false
+		end
+		names[key] = id
+		return true
+	end,
+	freeName = function(key) names[key] = nil end,
+	rankSet = function() end,
+	rankRaise = function() end,
+	rankRemove = function() end,
+	rankTop = function() return {} end,
+	rankInfoSet = function() end,
+	rankInfoGet = function() return nil end,
+	rankInfoRemove = function() end,
+	isOffline = function() return false end,
+	marketRead = function() return true, nil end,
+	marketUpdate = function(_, fn) return true, nil, nil, json(fn(nil)) end,
+})
+local World = req("ServerScriptService/server/lune/modules/world")
+local Coupons = req("ServerScriptService/server/lune/modules/coupons")
+local Admin = req("ServerScriptService/server/lune/modules/admin")
+World.start()
+local code = nil
+for _, def in Coupons.LIST do
+	if def.mount == "mount_book" then
+		code = def.code
+	end
+end
+expect(code ~= nil, "「떠도는 책」을 주는 쿠폰 번호가 있다")
+expect(Cash.couponCode(code) == code, "번호의 꼴(대문자 · 숫자 · 24자 안) — " .. tostring(code))
+local function person(id: number, name: string)
+	local p = { UserId = id, Name = "u" .. id, DisplayName = "u" .. id, attrs = {} }
+	p.SetAttribute = function(self, k, v) self.attrs[k] = v end
+	p.Kick = function() end
+	handlers.Ready(p)
+	local made = handlers.Chars(p, "create", name, "riven")
+	handlers.Chars(p, "enter", made.id)
+	return p, World.session(p)
+end
+local p, s = person(7201, "책타는손님")
+local r = handlers.Coupon(p, string.lower(code))
+expect(r and r.ok and r.mount == "mount_book", "맞는 번호면 탈것을 받는다 — " .. tostring(r and r.why))
+expect(s.acct.bm.mounts.mount_book and s.acct.bm.mount == "mount_book", "계정에 들어오고 고른 탈것이 된다")
+expect(disk[p.UserId] and disk[p.UserId].bm.mounts and table.find(disk[p.UserId].bm.mounts, "mount_book") ~= nil, "바로 저장한다")
+local cashGot = false
+for _, f in fired do
+	cashGot = cashGot or (f.name == "CashGot" and f.player == p and f.args[1] == "mount_book")
+end
+expect(cashGot, "화면에 알린다(가진 것을 다시 읽는다)")
+local r2 = handlers.Coupon(p, code)
+expect(r2 and not r2.ok and r2.why == "이미 쓴 쿠폰이다", "두 번째는 안 된다")
+local rideRes = handlers.Cash(p, "ride", "mount_book")
+expect(rideRes and rideRes.ok and rideRes.riding and s.riding == true, "받은 탈것에 탄다")
+local off = handlers.Cash(p, "ride", false)
+expect(off and off.ok and not off.riding, "내린다")
+World.removePlayer(p)
+
+-- 쓴 쿠폰을 지금의 목록에 맞춘다(쿠폰의 탈것이 없는 계정)
+do
+	local old = Account.new()
+	old.bm.coupons[code] = 1000
+	disk[7202] = json(Account.pack(old))
+	local q = { UserId = 7202, Name = "u7202", DisplayName = "u7202", attrs = {} }
+	q.SetAttribute = function(self, k, v) self.attrs[k] = v end
+	q.Kick = function() end
+	handlers.Ready(q)
+	local sq = World.session(q)
+	expect(sq.acct.bm.mounts.mount_book == true and sq.acct.bm.mount == "mount_book", "쓴 쿠폰의 탈것이 없으면 넣어 준다")
+	World.removePlayer(q)
+end
+
+-- 관리자의 「쿠폰 기록 지우기」가 쿠폰 탈것도 뺀다(산 탈것은 그대로)
+do
+	local pa = { UserId = next(Admin.IDS), Name = "admin", DisplayName = "admin", attrs = {} }
+	pa.SetAttribute = function(self, k, v) self.attrs[k] = v end
+	pa.Kick = function() end
+	handlers.Ready(pa)
+	local mk = handlers.Chars(pa, "create", "책영상", "axion")
+	handlers.Chars(pa, "enter", mk.id)
+	local sa = World.session(pa)
+	expect(handlers.Coupon(pa, code).ok, "관리자도 쿠폰을 쓴다")
+	sa.acct.bm.mounts.mount_deer = true -- 산 탈것
+	local res = handlers.Admin(pa, "coupons")
+	expect(res and res.ok and string.find(res.msg or "", "탈것", 1, true) ~= nil, "쿠폰 기록을 지운다 — " .. tostring(res and res.msg))
+	expect(not sa.acct.bm.mounts.mount_book and sa.acct.bm.mount == false, "쿠폰 탈것이 빠지고 고른 것도 풀린다")
+	expect(sa.acct.bm.mounts.mount_deer == true, "산 탈것은 그대로")
+	local again = handlers.Coupon(pa, code)
+	expect(again and again.ok and sa.acct.bm.mounts.mount_book, "다시 처음부터 쿠폰을 쓸 수 있다")
+	World.removePlayer(pa)
+end
+
+-- 레벨 순위 1위 선물 「백금 사슴」(mount_deer_gold · 2026-10-25 사용자: "… 만렙 축하선물로줄거야" → "랭킹 1등으로 한사람만주는거야 백금사슴")
+--  보는 것: ① 탈것 표(free = max · 수정 사슴과 같은 칸 · 장 수 · 빠르기) ② 상점의 상품이 아니다 — 누가 받는지(1위 한 사람만)는 시험 88
+do
+	local gift, deer = nil, nil
+	for _, q in RIDE.mounts do
+		if q.id == "mount_deer_gold" then
+			gift = q
+		elseif q.id == "mount_deer" then
+			deer = q
+		end
+	end
+	expect(gift ~= nil and gift.free == "max", "탈것 표에 백금 사슴(free = max)")
+	expect(gift and deer and gift.speed == deer.speed, "빠르기는 수정 사슴과 같다")
+	local a, b = CHARS.chars.mount_deer_gold, CHARS.chars.mount_deer
+	expect(a ~= nil and b ~= nil and a.fw == b.fw and a.fh == b.fh and a.clips.run.n == b.clips.run.n and a.clips.idle.n == b.clips.idle.n, "그림: 수정 사슴과 같은 칸 · 같은 장 수")
+	local inShop = false
+	for _, q in BM.products do
+		inShop = inShop or q.id == "mount_deer_gold"
+	end
+	expect(not inShop, "달빛 상점에서 팔지 않는다")
+end
+-- 레벨 순위 2위 「실버 사슴」 · 3위 「동색 사슴」(2026-10-26 — 누가 받는지는 시험 88): 표(free = max2 · max3) · 수정 사슴과 같은 칸 · 장 수 · 빠르기 · 상점에서 팔지 않는다
+do
+	for _, case in { { "mount_deer_silver", "max2" }, { "mount_deer_bronze", "max3" } } do
+		local gift, deer = nil, nil
+		for _, q in RIDE.mounts do
+			if q.id == case[1] then
+				gift = q
+			elseif q.id == "mount_deer" then
+				deer = q
+			end
+		end
+		expect(gift ~= nil and gift.free == case[2], ("탈것 표에 %s(free = %s)"):format(case[1], case[2]))
+		expect(gift and deer and gift.speed == deer.speed, "빠르기는 수정 사슴과 같다 " .. case[1])
+		local g, d = CHARS.chars[case[1]], CHARS.chars.mount_deer
+		expect(g ~= nil and d ~= nil and g.fw == d.fw and g.fh == d.fh and g.clips.run.n == d.clips.run.n and g.clips.idle.n == d.clips.idle.n, "그림: 수정 사슴과 같은 칸 · 같은 장 수 " .. case[1])
+		local inShop = false
+		for _, q in BM.products do
+			inShop = inShop or q.id == case[1]
+		end
+		expect(not inShop, "달빛 상점에서 팔지 않는다 " .. case[1])
+	end
+end
+
+-- 기도 탑의 일일 의뢰를 서버로(2026-10-25 — 셈은 시험 36): 탑 앞에서 수락 · 다 잡으면 보상 받기(경험치 · 달가루 · 달돈 없음) · 탑에서 멀면 안 된다
+do
+	local pt, st = person(7401, "기도탑손님")
+	st.hero.level = 60
+	World.jump(pt, "ct")
+	local tower = nil
+	for _, n in req("ReplicatedStorage/shared/lune/data/scenes.generated").scenes.ct.npcs do
+		if n.id == "tower" then
+			tower = n
+		end
+	end
+	expect(tower ~= nil, "은달 항구에 기도 탑의 자리")
+	st.hero.x, st.hero.y = tower.x + 300, tower.y
+	local far = handlers.Daily(pt, "accept", "tower", 1)
+	expect(far and not far.ok, "탑에서 멀면 받지 못한다")
+	st.hero.x = tower.x
+	local r1 = handlers.Daily(pt, "accept", "tower", 1)
+	expect(r1 and r1.ok, "탑 앞에서 수락한다 — " .. tostring(r1 and r1.why))
+	local t = st.hero.daily.tower and st.hero.daily.tower.tasks[1]
+	expect(t ~= nil and t.st == 1, "하는 중")
+	if t then
+		t.have = t.n
+	end
+	local dust0, money0 = st.hero.dust, st.hero.money
+	local r2 = handlers.Daily(pt, "turn", "tower", 1)
+	expect(r2 and r2.ok and r2.reward and r2.reward.dust > 0 and r2.reward.money == 0, "보상 받기: 달가루 > 0 · 달돈 0 — " .. tostring(r2 and r2.why))
+	expect(st.hero.dust > dust0 and st.hero.money == money0, "달가루가 늘고 달돈은 그대로")
+	World.removePlayer(pt)
+end
+
+
+-- 모든 펫 · 탈것에 아이콘이 있다: 가방 「캐시」 탭 · 상세 판의 18점(세계 아이콘 — parts.icons)과 상점의 24점(parts.pics)
+--  (2026-10-26 사용자: 동색 사슴의 칸이 비어 "이거 아이콘 원래 없는거야?" — 24점 묶음만 다시 지어 18점 묶음에 백금 · 실버 · 동색 사슴이 없었다)
+do
+	local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
+	for _, list in { RIDE.pets, RIDE.mounts } do
+		for _, q in list do
+			expect(KIT.parts.icons.icons["ride_" .. q.id] ~= nil, "18점 아이콘(가방 「캐시」 칸)이 있다 " .. q.id)
+			expect(KIT.parts.pics.icons["ride_" .. q.id] ~= nil, "24점 아이콘(상점)이 있다 " .. q.id)
+		end
+	end
+end
+
+end)
+runTest('77_lune_perm_passes', function()
+-- 「달의 계승자」 — 영구 게임 패스: 경험치 1.25배 · 드롭률 1.25배(2026-10-22 — 공방 design/bm.js의 xp125 · drop125 · shared sim/cash.luau · room.luau · server cash.luau · world.luau).
+--  사용자: "경험치 1.25 배, 드롭률 1.25배 패스 팔고싶은데 영구적용패스" · "패스가 로블록스에 개발자상품말고 패스라고 하는게 있어 그걸 말하는거야 구매하면 영구적용되는 효과로"
+--  보는 것: ① 자료(게임 패스 · 효과 · 편의 탭 · 그림) ② 경험치 배율(쿠폰과 더한다) ③ 드롭: 장비 · 재료 · 귀한 물건만 1.25배(달가루 · 달돈은 그대로)
+--   ④ 서버: 들어서면 로블록스에 물어 얹는다 · 버프 줄에 보낸다 · 상점에 「보유」 · 번호가 없으면 얹지 않는다(「준비 중」)
+local Cash = req("ReplicatedStorage/shared/lune/sim/cash")
+local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
+local Room = req("ReplicatedStorage/shared/lune/sim/room")
+local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
+local UI = req("ReplicatedStorage/shared/lune/data/ui.generated")
+local BM = req("ReplicatedStorage/shared/lune/data/bm.generated")
+
+-- ① 자료
+local xpP, dropP = Cash.product("xp125"), Cash.product("drop125")
+expect(xpP ~= nil and xpP.kind == "pass", "경험치 1.25배 = 게임 패스(개발자 상품이 아니다)")
+expect(dropP ~= nil and dropP.kind == "pass", "드롭률 1.25배 = 게임 패스")
+eq(xpP.effect.xp, 0.25, "경험치 +25%")
+eq(dropP.effect.drop, 0.25, "드롭률 +25%")
+expect(xpP.trade == false and dropP.trade == false, "거래되지 않는다(로블록스가 계정에 묶는다)")
+expect(xpP.built and dropP.built, "게임에 만들어 둔 상품")
+local conv = BM.shop.rows.conv
+expect(table.find(conv, "xp125") ~= nil and table.find(conv, "drop125") ~= nil, "달빛 상점의 「편의」 탭에 있다")
+local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
+for _, p in { xpP, dropP } do
+	expect(typeof(p.icon) == "string" and p.icon ~= "", p.id .. ": 그림이 있다")
+	expect(typeof(p.line) == "string" and p.line ~= "", p.id .. ": 한 줄 설명")
+end
+expect(UI.buffTip.forever ~= nil and UI.buffTip.pass ~= nil, "버프 줄의 「영구」 · 설명의 글")
+
+-- ② 경험치: 쿠폰(30분 1.5배)과 더한다
+do
+	local h = Hero.new(7701, "riven")
+	eq(Cash.expMul(h), 1, "아무것도 없으면 1배")
+	h.passXp = 0.25
+	eq(Cash.expMul(h), 1.25, "패스만 1.25배")
+	h.expLeft = 600
+	eq(Cash.expMul(h), 1.75, "쿠폰과 함께면 더해서 1.75배(제가 정한 것)")
+	h.passXp = 0
+	eq(Cash.expMul(h), 1.5, "쿠폰만 1.5배")
+	h.expLeft = 0
+	h.level = 20
+	local base = Hero.killXp(h, 20, 1)
+	h.passXp = 0.25
+	local more = Hero.killXp(h, 20, 1)
+	expect(math.abs(more - base * 1.25) <= 1, ("잡은 경험치 %d → %d(1.25배)"):format(base, more))
+	local xp, drop = Cash.passEffect({ xp125 = true })
+	expect(xp == 0.25 and drop == 0, "경험치 패스만")
+	xp, drop = Cash.passEffect({ xp125 = true, drop125 = true })
+	expect(xp == 0.25 and drop == 0.25, "둘 다")
+	xp, drop = Cash.passEffect({})
+	expect(xp == 0 and drop == 0, "없으면 0")
+end
+
+-- ③ 드롭: 장비 · 재료 · 귀한 물건만 1.25배 — 달가루는 그대로
+do
+	local function roll(passDrop: number)
+		local room = Room.new("r2a1", SCENES.scenes.r2a1, Random.new(9))
+		room.lootRng = Random.new(77)
+		local h = Hero.new(7702, "riven")
+		h.level, h.passDrop = 34, passDrop
+		local mob = nil
+		for _, m in room.mobs do
+			mob = m
+			break
+		end
+		local items, dust = 0, 0
+		for _ = 1, 30000 do
+			for _, d in room:lootFor(h, mob) do
+				if d.kind == "dust" then
+					dust += d.amount
+				else
+					items += 1
+				end
+			end
+			table.clear(room.drops)
+		end
+		return items, dust
+	end
+	local i0, d0 = roll(0)
+	local i1, d1 = roll(0.25)
+	expect(i0 > 200, ("굴린 것이 넉넉하다(장비 · 재료 · 귀한 것 %d)"):format(i0))
+	local ratio = i1 / math.max(1, i0)
+	expect(ratio > 1.17 and ratio < 1.33, ("장비 · 재료 · 귀한 물건이 1.25배쯤 나온다(%.3f배 — %d → %d)"):format(ratio, i0, i1))
+	local dr = d1 / math.max(1, d0)
+	expect(dr > 0.95 and dr < 1.05, ("달가루는 그대로(%.3f배)"):format(dr))
+	-- 달돈은 lootFor가 아니라 dropFor — 패스를 보지 않는다
+	local room = Room.new("r2a1#77", SCENES.scenes.r2a1, Random.new(9))
+	local h = Hero.new(7703, "riven")
+	h.passDrop = 0.25
+	local n = 0
+	for _, m in room.mobs do
+		for _ = 1, 2000 do
+			if room:dropFor(h, m) then
+				n += 1
+			end
+		end
+		break
+	end
+	expect(n > 0, "달돈은 패스와 상관없이 떨어진다(dropFor)")
+end
+
+-- ④ 서버: 들어서면 로블록스에 물어 그 캐릭터에 얹는다
+local owned = {} -- [패스 번호] = true(로블록스가 「가졌다」고 답할 것)
+local asked = 0
+SERVICE("MarketplaceService", {
+	UserOwnsGamePassAsync = function(_, _uid, rid)
+		asked += 1
+		return owned[rid] == true
+	end,
+})
 local handlers, sent = {}, {}
 MOCK("ReplicatedStorage/shared/lune/net/net", {
 	FireClient = function(name, player, ...)
@@ -268685,1018 +273239,9 @@ local function signal()
 end
 SERVICE("Players", { PlayerAdded = signal(), PlayerRemoving = signal(), GetPlayers = function() return {} end })
 SERVICE("RunService", { Heartbeat = signal() })
+SERVICE("MessagingService", { PublishAsync = function() end, SubscribeAsync = function() end })
 SERVICE("TextService", { FilterStringAsync = function(_, text) return { GetNonChatStringForBroadcastAsync = function() return text end } end })
 local disk, names = {}, {}
-MOCK("ServerScriptService/server/lune/modules/store", {
-	loadAccount = function(id) return disk[id] end,
-	saveAccount = function(id, data) disk[id] = data; return true end,
-	loadOld = function() return nil end,
-	nameOwner = function(key) return names[key] end,
-	claimName = function(key, id) names[key] = id; return true end,
-	freeName = function(key) names[key] = nil end,
-	rankSet = function() end,
-	rankRaise = function() end, rankRemove = function() end, rankTop = function() return {} end,
-	rankInfoSet = function() end, rankInfoGet = function() return nil end, rankInfoRemove = function() end,
-	isOffline = function() return false end,
-})
-local World = req("ServerScriptService/server/lune/modules/world")
-World.start()
-expect(handlers.Attend ~= nil and handlers.Achieve ~= nil, "서버가 출석 · 업적을 듣는다")
-local p = { UserId = 5101, Name = "길손5101", attrs = {}, SetAttribute = function(self, k, v) self.attrs[k] = v end }
-handlers.Ready(p)
-local made = handlers.Chars(p, "create", "출석시험", "riven")
-handlers.Chars(p, "enter", made.id)
-local s = World.session(p)
-eq(s.acct.att.n, 1, "들어오면 오늘의 칸이 찬다")
-local r = handlers.Attend(p, "view")
-expect(r and r.fresh == true, "오늘 처음 — 창을 한 번 띄운다")
-expect(r.view.n == 1 and #r.view.p == 0 and r.view.ready == 1, "판의 모습")
-r = handlers.Attend(p, "view")
-eq(r.fresh, false, "두 번째로 물을 때는 띄우지 않는다")
-local m0 = s.hero.money
-r = handlers.Attend(p, "claim")
-expect(r.got == 0 and r.why == "none" and s.hero.money == m0, "칸을 말하지 않으면 받지 못한다(2026-11-30 골라 받기)")
-r = handlers.Attend(p, "claim", 2)
-expect(r.got == 0 and r.why == "none", "아직 차지 않은 칸은 받지 못한다")
-r = handlers.Attend(p, "claim", 1)
-eq(r.got, 1, "1일을 받는다")
-eq(s.hero.money, m0 + (ATT.rewards[1].money or 0), "보상은 들어온 캐릭터에게")
-expect(#r.view.p == 1 and r.view.ready == 0, "받은 뒤의 판")
-r = handlers.Attend(p, "claim", 1)
-expect(r.got == 0 and s.hero.money == m0 + (ATT.rewards[1].money or 0), "같은 칸을 두 번 받지 못한다")
--- 업적: 셈이 오르면 1초 시계가 알린다(띠)
-table.clear(sent)
-s.acct.ach.c.kill = 100
-World.tick(1.1)
-local done = nil
-for _, m in sent do
-	if m.name == "AchDone" then
-		done = m.args[1]
-	end
-end
-expect(done ~= nil and table.find(done, "kill100") ~= nil, "해낸 업적을 알린다(AchDone)")
-local selfMsg = nil
-for _, m in sent do
-	if m.name == "Self" then
-		selfMsg = m.args[1]
-	end
-end
-expect(selfMsg and selfMsg.achReady >= 1, "메뉴의 점(받을 업적의 수)")
-eq(selfMsg and selfMsg.attReady, 0, "출석은 다 받았다")
-r = handlers.Achieve(p, "view")
-eq(r.view.rows.kill100.st, 2, "창: 해냄(받을 것)")
-local pot0 = Bag.room(s.hero, Items.potionFor(s.hero.level).id)
-r = handlers.Achieve(p, "claim", "kill100")
-eq(r.got, 1, "받았다")
-eq(r.view.rows.kill100.st, 3, "받음")
-expect(Bag.room(s.hero, Items.potionFor(s.hero.level).id) < pot0, "물약이 가방에 들어왔다")
--- 게임 중에 자정이 지나면 칸이 찬다
-s.acct.att.last -= 1
-table.clear(sent)
-World.tick(1.1)
-local newDay = false
-for _, m in sent do
-	newDay = newDay or m.name == "AttendNew"
-end
-expect(newDay, "자정이 지나면 출석 창을 띄우라고 알린다")
-eq(s.acct.att.n, 2, "두 칸")
--- 들른 맵
-expect(s.acct.ach.seen[s.scene] ~= nil or string.match(s.scene, "^dream#%d+$") ~= nil, "들어선 맵을 적는다") -- (꿈은 사람마다 따로 된 방 — dream#번호)
-
-end)
-runTest('52_lune_attend_achieve_ui', function()
--- 「달의 계승자」 — 출석 · 업적 창을 화면 없이 돌려 본다(client/lune/ui/attendWindow.luau · achieveWindow.luau — 2026-10-15).
---  모양은 공방 시험 탭의 paintAttend · paintAchieve와 같다. 보는 것:
---   출석: 칸 28 · 받은 칸 「받음」(그림 없음) · 받을 칸은 테두리 · 큰 칸 ★ · 아래 줄 = 받을 칸들을 더한 것 · 칸을 누르면 그 칸 · 「받기」가 서버에 묻는다 · 가방이 차면 빨간 알림 · 받을 것이 없으면 흐림
---   업적: 점수 · 등급 · 다음 등급 · 탭 여섯 · 줄의 차례(받을 것 → 하는 중 → 받은 것) · 안 보이는 단계는 없다 · 숨김은 「???」 · 「받기」 · 「모두 받기」 · 스크롤 · 탭을 바꾸면 맨 위
-local ATT = req("ReplicatedStorage/shared/lune/data/attend.generated")
-local ACH = req("ReplicatedStorage/shared/lune/data/achieve.generated")
-local Layout = req("ReplicatedStorage/shared/lune/ui/layout")
-
-local made = {}
-local function frame(name)
-	local f = { Name = name, Visible = true, children = {}, Position = nil }
-	function f:Destroy() end
-	return f
-end
-local texts, buttons, slots, tabs, scrolls, hits = {}, {}, {}, {}, {}, {}
-local function text(_, value, x, y, width, opts)
-	local t = { value = value, x = x, y = y, width = width, shown = true, opts = opts or {} }
-	t.label = { maxW = width }
-	function t.label.SetMaxWidth(_, w)
-		t.label.maxW = w
-	end
-	function t.set(_, v)
-		t.value = v
-	end
-	function t.color(_, c)
-		t.tint = c
-	end
-	function t.move(_, nx, ny)
-		t.x, t.y = nx, ny
-	end
-	function t.show(_, on)
-		t.shown = on
-	end
-	table.insert(texts, t)
-	return t
-end
-local COLOR = setmetatable({}, { __index = function(_, k) return k end }) -- 색 = 그 이름(검사가 읽기 쉽게)
-MOCK("Client/lune/ui/ui", {
-	COLOR = COLOR,
-	M = { small = 10, smallLine = 14, body = 12, button = 26 },
-	measure = function(t) return #t * 3 end,
-	text = text,
-	group = function(parent, x, y, w, h, name)
-		local f = frame(name)
-		f.x, f.y = x, y
-		return f
-	end,
-	slot = function(parent, x, y, s)
-		local it = { frame = frame("Slot"), on = false, x = x, y = y }
-		function it.setOn(_, on)
-			it.on = on
-		end
-		table.insert(slots, it)
-		return it
-	end,
-	smallIcon = function(parent, name, x, y)
-		local f = frame("Icon")
-		f.icon, f.parent = name, parent
-		table.insert(made, f)
-		return f
-	end,
-	pic = function(parent, name, x, y)
-		local f = frame("Pic")
-		f.pic = name
-		return f
-	end,
-	setPic = function(label, name)
-		label.pic = name
-		label.Visible = name ~= nil
-	end,
-	setWorldIcon = function(label, name)
-		label.icon = name
-	end,
-	hit = function(parent)
-		local h = { Activated = { Connect = function(_, fn) table.insert(hits, { parent = parent, fn = fn }) end } }
-		return h
-	end,
-	line = function() return frame("Line") end,
-	box = function() return frame("Box") end,
-	button = function(parent, label, x, y, w, fn, opts)
-		local b = { frame = frame("Button"), label = label, click = fn, enabled = true, x = x, y = y, w = w, opts = opts }
-		function b.setEnabled(_, on)
-			b.enabled = on
-		end
-		function b.setText(_, v)
-			b.label = v
-		end
-		table.insert(buttons, b)
-		return b
-	end,
-	bar = function(parent, x, y, w, h)
-		local b = { frame = frame("Bar"), ratio = 0 }
-		function b.set(_, r)
-			b.ratio = r
-		end
-		function b.setColor(_, c)
-			b.tint = c
-		end
-		return b
-	end,
-	tab = function(parent, label, x, y, fn)
-		local t = { frame = frame("Tab"), label = label, click = fn, width = #label * 3, on = false }
-		function t.setOn(_, on)
-			t.on = on
-		end
-		table.insert(tabs, t)
-		return t
-	end,
-	scroll = function(parent, x, y, w, h, contentH, barW)
-		local s = frame("Scroll")
-		s.CanvasSize = UDim2.fromOffset(0, contentH)
-		s.CanvasPosition = Vector2.new(0, 0)
-		s.ScrollingEnabled = true
-		s.ScrollBarThickness = barW
-		table.insert(scrolls, s)
-		return s
-	end,
-})
-
--- ---- 출석 ----
-local AttendWindow = req("Client/lune/ui/attendWindow")
-local sw, sh = AttendWindow.size()
-eq(sw, Layout.ATTEND.w, "창의 폭 = 공방의 칸")
-expect(sh + 44 + 14 + 16 <= 432, ("스마트폰의 화면 틀(432)에 들어간다 — %d"):format(sh + 74))
--- 골라 받기(2026-11-30 사용자: "출석체크나, 패스나 아이템을 한번에 받는게 아니라 내가 받고싶은것만 눌러서 받을수 있어야해"): 서버의 판 = 찬 칸 n · 받은 칸의 목록 p
-local function span(a: number, b: number): { number }
-	local out = {}
-	for k = a, b do
-		table.insert(out, k)
-	end
-	return out
-end
-local attend = { month = 10, n = 12, p = span(1, 9), ready = 3, days = 28, today = true }
-local asked = {}
-local actx = {
-	attend = function() return attend end,
-	me = function() return { level = 12 } end,
-	attendDo = function(action, k)
-		table.insert(asked, { action, k })
-		local p2 = table.clone(attend.p)
-		table.insert(p2, k)
-		attend = { month = 10, n = 12, p = p2, ready = 12 - #p2, days = 28, today = true }
-		return { view = attend, got = 1 }
-	end,
-}
-local body = frame("Body")
-local view = AttendWindow.build(body, actx, sw, sh)
-eq(#slots, 28, "칸 스물여덟")
-for k = 1, 28 do
-	eq(slots[k].on, k > 9 and k <= 12, "받을 칸만 테두리 " .. k)
-end
-local function textOf(v)
-	for _, t in texts do
-		if t.value == v and t.shown then
-			return t
-		end
-	end
-	return nil
-end
-local function shownCount(v): number
-	local n = 0
-	for _, t in texts do
-		if t.value == v and t.shown then
-			n += 1
-		end
-	end
-	return n
-end
-eq(shownCount(ATT.words.taken), 9, "받은 칸 아홉에 「받음」")
-eq(shownCount(ATT.words.take), 3, "받을 칸 셋에 날 대신 「받기」")
-expect(textOf("10월 출석 12/28") ~= nil, "머리글")
-expect(textOf("받을 칸 3") ~= nil, "아래 줄의 이름표 = 받을 칸 수")
-expect(textOf(ATT.words.pick) ~= nil, "받을 칸이 있으면 「빛나는 칸을 눌러 받습니다」")
-local sumText = nil
-for _, t in texts do
-	if t.opts.color == "gold" and t.value and string.find(t.value, "달가루", 1, true) then
-		sumText = t.value
-	end
-end
--- 10 · 11 · 12일을 더한 것
-local want = {}
-for k = 10, 12 do
-	for key, n in ATT.rewards[k] do
-		want[key] = (want[key] or 0) + n
-	end
-end
-expect(sumText ~= nil and (want.dust == nil or string.find(sumText, "달가루 " .. want.dust, 1, true)), "받을 칸들을 더한 보상 — " .. tostring(sumText))
-local stars = 0
-for _, f in made do
-	if f.icon == "star" then
-		stars += 1
-	end
-end
-eq(stars, #ATT.big, "큰 칸에 ★")
-for _, b in buttons do
-	expect(b.label ~= ATT.words.take, "한꺼번에 받는 「받기」 단추는 없다")
-end
--- 받을 칸이 아닌 칸을 누르면 그 칸의 보상(받지 않는다)
-hits[20].fn()
-expect(textOf("20일") ~= nil, "칸을 누르면 그 날")
-hits[20].fn()
-expect(textOf("받을 칸 3") ~= nil, "한 번 더 누르면 받을 것으로")
-hits[3].fn()
-hits[3].fn()
-eq(#asked, 0, "받을 칸이 아닌 칸(앞날 · 받은 칸)을 눌러서는 서버에 묻지 않는다")
--- 받을 칸 하나만: 11일을 누르면 11일만 받는다(10 · 12일은 그대로 남는다)
-hits[11].fn()
-eq(#asked, 1, "서버에 한 번 묻는다")
-eq(asked[1][1], "claim", "받기")
-eq(asked[1][2], 11, "누른 칸의 번호를 보낸다")
-expect(textOf(ATT.words.got) ~= nil, "받았다는 알림")
-eq(slots[11].on, false, "받은 칸은 테두리가 꺼진다")
-expect(slots[10].on and slots[12].on, "받지 않은 칸은 그대로 받을 칸")
-eq(shownCount(ATT.words.taken), 10, "받은 칸 열")
-eq(shownCount(ATT.words.take), 2, "받을 칸 둘")
-hits[11].fn()
-eq(#asked, 1, "받은 칸을 다시 눌러도 또 받지 않는다")
-hits[11].fn()
-expect(textOf("받을 칸 2") ~= nil, "아래 줄 = 남은 받을 칸")
--- 가방이 차면: 그 칸은 그대로 남고 빨간 알림
-actx.attendDo = function(action, k)
-	table.insert(asked, { action, k })
-	return { view = attend, got = 0, why = "가방이 가득 찼다" }
-end
-hits[10].fn()
-eq(asked[#asked][2], 10, "10일을 눌렀다")
-local fullText = nil
-for _, t in texts do
-	if t.tint == "red" and t.shown then
-		fullText = t.value
-	end
-end
-eq(fullText, ATT.words.full, "가방이 차면 빨간 알림")
-expect(slots[10].on, "가방이 차서 못 받은 칸은 그대로 받을 칸")
--- 다 받으면 안내가 보통 글로
-attend = { month = 10, n = 12, p = span(1, 12), ready = 0, days = 28, today = true }
-view.refresh()
-eq(shownCount(ATT.words.take), 0, "다 받으면 「받기」 칸이 없다")
--- 글이 칸에 든다(한국어 · 영어 — 진짜 글꼴로 잰다): 받을 칸의 「받기」 = 칸의 안쪽 폭(날의 자리 — 큰 칸의 ★는 그동안 숨는다) · 아래 안내 = 창의 폭
-do
-	local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
-	local Lang = req("ReplicatedStorage/shared/lune/lang")
-	local pixelText = req("Client/ui/pixelText")
-	pixelText.Register("small", KIT.font.small, {})
-	for _, code in { "ko", "en" } do
-		Lang.set(code)
-		local tw = (pixelText.Measure(Lang.t(ATT.words.take), "small"))
-		expect(tw <= Layout.ATTEND.cell - 6, ("%s: 받을 칸의 「받기」가 칸 안(%d ≤ %d)"):format(code, tw, Layout.ATTEND.cell - 6))
-		for _, key in { "pick", "full", "got", "note" } do
-			local w2 = (pixelText.Measure(Lang.t(ATT.words[key]), "small"))
-			expect(w2 <= Layout.ATTEND.w, ("%s: 아래 안내 %s가 창의 폭 안(%d ≤ %d)"):format(code, key, w2, Layout.ATTEND.w))
-		end
-	end
-	Lang.set("ko")
-end
-
--- ---- 업적 ----
-table.clear(texts)
-table.clear(buttons)
-table.clear(tabs)
-local AchieveWindow = req("Client/lune/ui/achieveWindow")
-local aw, ah = AchieveWindow.size()
-expect(ah + 44 + 14 + 16 <= 432, ("스마트폰의 화면 틀에 들어간다 — %d"):format(ah + 74))
-local rows = {}
-for _, def in ACH.list do
-	rows[def.id] = { have = 0, need = 10, st = if def.after then 0 else 1 }
-end
-rows.lv10 = { have = 10, need = 10, st = 3 }
-rows.lv20 = { have = 20, need = 20, st = 2 }
-rows.lv30 = { have = 22, need = 30, st = 1 }
-rows.death1 = { have = 0, need = 1, st = 1 }
-rows.fail1 = { have = 1, need = 1, st = 2 }
-local ach = { score = 160, rows = rows }
-local calls = {}
-local cctx = {
-	ach = function() return ach end,
-	me = function() return { level = 12 } end,
-	achDo = function(action, id)
-		table.insert(calls, { action, id })
-		if action == "claim" then
-			rows[id].st = 3
-		else
-			for _, r in rows do
-				if r.st == 2 then
-					r.st = 3
-				end
-			end
-		end
-		return { view = ach, got = 1 }
-	end,
-}
-local av = AchieveWindow.build(frame("Body2"), cctx, aw, ah)
-eq(#tabs, #ACH.tabs, "탭 여섯")
-expect(tabs[1].on, "처음은 성장 탭")
-expect(textOf("업적 점수 160") ~= nil, "점수")
-expect(textOf("실버 등급") ~= nil, "160점 = 실버")
-expect(textOf("골드까지 140점") ~= nil, "다음 등급까지")
-local order = AchieveWindow.rows(ach, "grow")
-eq(order[1].def.id, "lv20", "받을 것이 맨 위")
-eq(order[#order].def.id, "lv10", "받은 것은 맨 아래")
-for _, r in order do
-	expect(r.st > 0, "앞 단계를 해내지 않은 단계는 보이지 않는다 " .. r.def.id)
-end
--- 숨김
-tabs[6].click()
-expect(tabs[6].on and not tabs[1].on, "기타 탭")
-expect(textOf(ACH.words.hidden) ~= nil, "숨김 업적은 「???」")
-local failRow = AchieveWindow.rows(ach, "etc")[1]
-eq(failRow.def.id, "fail1", "해낸 숨김 업적은 받을 것으로 맨 위(이름이 보인다)")
--- 받기 · 모두 받기
-local takeRow
-for _, b in buttons do
-	if b.label == ACH.words.take and b.frame.Visible then
-		takeRow = b
-		break
-	end
-end
-expect(takeRow ~= nil, "해낸 줄에 「받기」")
-takeRow.click()
-eq(calls[1][1], "claim", "서버에 받기를 묻는다")
-eq(calls[1][2], "fail1", "그 업적")
-local all
-for _, b in buttons do
-	if b.label == ACH.words.takeAll then
-		all = b
-	end
-end
-expect(all and all.enabled, "남은 받을 것(Lv.20)이 있으면 「모두 받기」")
-all.click()
-eq(calls[2][1], "all", "모두 받기")
-expect(not all.enabled, "다 받으면 흐림")
--- 스크롤 · 탭을 바꾸면 맨 위
-local list = scrolls[#scrolls]
-list.CanvasPosition = Vector2.new(0, 46)
-tabs[2].click()
-eq(list.CanvasPosition, Vector2.zero, "탭을 바꾸면 맨 위부터")
--- 등급
-local g0 = AchieveWindow.gradeOf(0)
-eq(g0, nil, "0점은 등급 없음")
-local gTop, nTop, left, ratio = AchieveWindow.gradeOf(999)
-eq(gTop, ACH.grades[#ACH.grades].name, "가장 높은 등급")
-eq(nTop, nil, "그 위는 없다")
-eq(ratio, 1, "띠가 가득")
-
-end)
-runTest('57_lune_structure', function()
--- 「달의 계승자」 — 상용 MMORPG에 견준 구조의 빈 곳 메우기(2026-10-18 — 사용자가 8시간 자리를 비운 동안: "계획세우고 반영하고 … 자율적으로 작업해봐").
---  ① 쓰러진 벌칙(약해짐)이 보인다 · ② 맵에 들어서면 맵 이름 · (이어서 붙는 것들은 아래에 차례로)
-local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-local Layout = req("ReplicatedStorage/shared/lune/ui/layout")
-local pixelText = req("Client/ui/pixelText")
-local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
-pixelText.Register("small", KIT.font.small, {})
-pixelText.Register("body", KIT.font.body, {})
-
--- 화면 없이 돌리는 틀(그림 · 글은 적어만 둔다)
-local function frame(name: string?, parent, x, y, w, h)
-	local f = { Name = name or "Frame", Visible = true, Parent = parent, x = x, y = y, w = w, h = h, kids = {} }
-	function f:Destroy() end
-	function f:GetDescendants()
-		return {}
-	end
-	function f:GetChildren()
-		return {}
-	end
-	return f
-end
-local texts = {}
-MOCK("Client/lune/ui/ui", {
-	COLOR = setmetatable({}, { __index = function(_, k) return k end }),
-	M = { small = 10, body = 12 },
-	text = function(parent, text, x, y, width, opts)
-		local item = { text = text, x = x, y = y, w = width, font = opts and opts.font or "small", color = opts and opts.color, parent = parent }
-		function item.set(_, v)
-			item.text = v
-		end
-		table.insert(texts, item)
-		return item
-	end,
-	panel = function(parent, x, y, w, h) return frame("Panel", parent, x, y, w, h) end,
-	button = function(parent, label) return { frame = frame("Button", parent) } end,
-})
-MOCK("Client/lune/stage", { REF_W = 960, place = function(root, name, at, x, y, w, h) return frame(name, root, x, y, w, h) end })
-
--- ---- ① 쓰러진 벌칙(약해짐) ----
-do
-	local D = Layout.DEATH
-	expect(typeof(D.weak) == "string" and string.find(D.weak, "{m}", 1, true) ~= nil, "쓰러졌을 때의 상자에 약해짐의 줄이 있다(남은 분을 채우는 자리)")
-	expect(D.textY < D.weakY and D.weakY < D.hintY and D.hintY < D.buttonY, "줄의 차례: 묻는 글 → 약해짐 → 안내 → 단추")
-	local filled = string.gsub(D.weak, "{m}", "30")
-	expect(pixelText.Measure(filled, "small") <= D.w - D.pad * 2, "가장 긴 약해짐의 줄(30분)이 상자 안에 한 줄로 든다: " .. filled)
-	local DeathBox = req("Client/lune/ui/deathBox")
-	table.clear(texts)
-	DeathBox.show(frame("Root"), function() end, 12)
-	local shown = false
-	for _, t in texts do
-		shown = shown or (string.find(t.text, "약해짐 12분", 1, true) ~= nil and t.color == "red")
-	end
-	expect(shown, "Lv.10 위에서 쓰러지면 상자에 「약해짐 12분」이 붉게 뜬다")
-	table.clear(texts)
-	DeathBox.show(frame("Root"), function() end, 0)
-	for _, t in texts do
-		expect(string.find(t.text, "약해짐", 1, true) == nil, "벌칙이 없으면(Lv.10 아래) 그 줄을 띄우지 않는다")
-	end
-	DeathBox.hide()
-	-- 벌칙의 값은 서버의 영웅 자료가 그대로 화면에 간다(selfView의 weak — 초)
-	local N = req("ReplicatedStorage/shared/lune/config/numbers")
-	expect(N.deathMinutes(30) > 0 and N.deathMinutes(150) <= 30, "약해짐의 분: Lv.30 > 0 · 가장 길어도 30분")
-end
-
--- ---- ② 맵 이름 ----
-do
-	local L = Layout.MAPNAME
-	expect(L ~= nil and L.w > 0 and L.nameY > 0 and L.hold >= 1.5, "맵 이름의 칸과 시간(공방 UILAYOUT.mapName)")
-	local MapName = req("Client/lune/mapName")
-	local r, n = MapName.titleOf("r2a1")
-	eq(r, "수정 숲 · 채널 1", "성문 밖 숲길의 지역(채널로 나뉘는 사냥 맵이면 끝에 「채널 n」 — 2026-11-12)")
-	eq((MapName.titleOf("r2a1#c3")), "수정 숲 · 채널 3", "채널 3의 방")
-	eq(n, "성문 밖 숲길", "성문 밖 숲길의 이름")
-	r, n = MapName.titleOf("ct")
-	eq(r, "", "은달 항구: 지역 이름이 맵 이름과 같으면 지역 줄은 비운다")
-	eq(n, "은달 항구", "은달 항구")
-	r, n = MapName.titleOf("town")
-	expect(n == SCENES.scenes.town.name and r ~= "" and r ~= n, "초승달 마을의 지역 줄 = 1지역 " .. r)
-	r, n = MapName.titleOf("rf1#3")
-	eq(n, SCENES.scenes.rf1.name, "토벌의 방(rf1#번호)은 그 장면의 이름")
-	-- 모든 장면: 이름이 칸에 들어간다
-	for key, sc in SCENES.scenes do
-		local _, name = MapName.titleOf(key)
-		expect(pixelText.Measure(name, "body") <= L.w, ("맵 이름이 칸에 들어간다 %s — %s"):format(key, name))
-	end
-	-- 보이는 시간: 밝아짐 → 머묾 → 흐려짐 · 보스 체력이 뜨면 바로 사라진다
-	MapName.init(frame("Root"))
-	MapName.show("r2a1")
-	eq(MapName.alpha(), 0, "막 뜬 때는 보이지 않는다(밝아지는 중)")
-	MapName.step(L.fadeIn)
-	eq(MapName.alpha(), 1, "밝아진 뒤에는 다 보인다")
-	MapName.step(L.hold + L.fadeOut + 0.1)
-	eq(MapName.alpha(), 0, "머문 뒤 흐려져 사라진다")
-	MapName.show("r2a1")
-	MapName.step(0.5, true)
-	eq(MapName.alpha(), 0, "보스 체력 · 퀘스트 연출이 그 자리를 쓰면 바로 사라진다")
-end
-
--- ---- ③ 획득 알림: 같은 갈래가 이어 오면 한 줄로 합치고, 줄 수를 넘지 않고, 시간이 지나면 사라진다 ----
-do
-	local L = Layout.GAINLOG
-	local GainLog = req("Client/lune/gainLog")
-	GainLog.clear()
-	GainLog.xp(100)
-	GainLog.xp(250)
-	eq(#GainLog.lines, 1, "경험치가 이어 오면 한 줄로 합친다")
-	expect(string.find(GainLog.lines[1].text, "350", 1, true) ~= nil, "합친 줄의 수 = 더한 값: " .. GainLog.lines[1].text)
-	GainLog.money(30)
-	GainLog.item("빼어난 Lv.30 큰 도끼")
-	GainLog.level(31)
-	GainLog.quest("성문 밖의 저녁")
-	eq(#GainLog.lines, 5, "갈래가 다르면 새 줄")
-	GainLog.step(L.merge + 0.1)
-	GainLog.xp(5)
-	eq(GainLog.lines[#GainLog.lines].text, "경험치 +5", "합치는 시간이 지나면 새 줄")
-	for i = 1, 10 do
-		GainLog.item("물건 " .. i)
-	end
-	eq(#GainLog.lines, L.lines, "줄 수를 넘지 않는다(오래된 줄부터 빠진다)")
-	GainLog.step(L.life + L.fade + 0.1)
-	eq(#GainLog.lines, 0, "머문 뒤 흐려져 사라진다")
-	for _, w in { "경험치 +1,234,567", "획득: 빼어난 Lv.150 달빛 대검", "퀘스트 완료: 오천 년을 바래지 않은 깃발" } do
-		expect(pixelText.Measure(w, "small") <= 220, "획득 알림의 긴 줄도 칸(220)에 든다: " .. w)
-	end
-end
-
--- ---- ④ 주민의 고르는 말: 할 일이 둘 넘으면 줄마다 하나(돌려줄 것 → 받을 것 → 하는 중 → 대화하기) ----
-do
-	local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
-	eq(Quests.talkMenu({ ready = {}, offer = { "r2m1" }, wait = {} }, 3), nil, "하나뿐이면 고르는 말 없이 바로(전과 같다)")
-	local m = Quests.talkMenu({ ready = { "r2m2" }, offer = { "r2s1" }, wait = { "r2s2" } }, 3)
-	expect(m ~= nil and #m == 3, "대화창의 줄 수(3)까지")
-	eq(m[1].kind, "ready", "돌려줄 것이 먼저")
-	eq(m[2].kind, "offer", "받을 것이 다음")
-	eq(m[3].kind, "chat", "마지막 줄은 늘 「대화하기」(넘는 퀘스트는 줄이 빌 때)")
-	m = Quests.talkMenu({ ready = {}, offer = { "r2m1" }, wait = { "r2s2" } }, 3)
-	expect(m ~= nil and m[1].kind == "offer" and m[2].kind == "wait" and m[3].kind == "chat", "받을 것 · 하는 중인 것 · 대화하기")
-	for _, row in m do
-		expect(pixelText.Measure(row.text, "body") <= 428, "고르는 줄이 대화창의 폭에 든다: " .. row.text)
-	end
-	-- 4차 전직 퀘스트(2026-10-18): 퀘스트가 생겨 Lv.100이 되어도 저절로 오르지 않는다
-	local job4 = Quests.jobQuest(4)
-	expect(job4 ~= nil and job4.giver == "master", "4차 전직은 사제의 퀘스트")
-end
-
--- ---- ⑤ 비선공(첫 사냥터의 수습 검병 — 2026-10-18): 맞기 전에는 곁에 서 있어도 알아채지 않고, 맞으면 쫓는다 ----
-do
-	local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
-	local Room = req("ReplicatedStorage/shared/lune/sim/room")
-	local def = COMBAT.mobs.trainee
-	expect(def ~= nil and def.passive == true, "수습 검병은 비선공")
-	for id, m in COMBAT.mobs do
-		expect(not m.passive or id == "trainee", "비선공은 첫 사냥터의 수습 검병뿐(제 판단) — " .. id)
-	end
-	local h = { id = 1, alive = true, x = 100, y = 100, buffs = {}, buffAt = {} }
-	local mob = { def = def, x = 110, y = 100, aggro = 0, target = nil }
-	eq(Room.findTarget(nil, mob, { [1] = h }), nil, "곁(10점)에 서 있어도 맞기 전에는 알아채지 않는다")
-	mob.aggro, mob.target = 5, 1
-	eq(Room.findTarget(nil, mob, { [1] = h }), 1, "맞은 뒤(aggro)에는 알아채고 쫓는다")
-	local other = { def = COMBAT.mobs.puff, x = 110, y = 100, aggro = 0 }
-	if other.def and other.def.see and other.def.see >= 10 then
-		eq(Room.findTarget(nil, other, { [1] = h }), 1, "다른 몬스터는 그대로 선공")
-	end
-end
-
--- ---- ⑥ 창고 칸(설계 「창고 칸 +4」 — 지역마다 부탁 하나 · 2026-10-18): 계정에 한 번씩 붙고, 창고의 탭마다 칸이 는다 ----
-do
-	local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
-	local Account = req("ReplicatedStorage/shared/lune/sim/account")
-	local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
-	local ids = {}
-	for _, def in Quests.list do
-		if (def.reward.store or 0) > 0 then
-			table.insert(ids, def.id)
-			eq(def.reward.store, 4, "창고 칸 보상은 4칸 — " .. def.name)
-		end
-	end
-	eq(#ids, 4, "창고를 늘리는 부탁은 지역마다 하나(넷)")
-	local acct = Account.new()
-	eq(Account.storeExtra(acct), 0, "처음 계정은 늘린 칸이 없다")
-	acct.storeGot[ids[1]] = true
-	acct.storeGot[ids[2]] = true
-	eq(Account.storeExtra(acct), 8, "부탁 둘 = 8칸")
-	local back = Account.unpack(Account.pack(acct))
-	eq(Account.storeExtra(back), 8, "저장하고 다시 읽어도 그대로")
-	local h = { store = { gear = {}, use = {}, etc = {} } }
-	for i = 1, 24 do
-		h.store.gear[i], h.store.use[i], h.store.etc[i] = false, false, false
-	end
-	eq(Bag.storeSize(h), 24, "기본 24칸")
-	Bag.growStore(h, 8)
-	eq(Bag.storeSize(h), 32, "늘린 뒤 32칸")
-	eq(#h.store.use, 32, "탭마다 빈 칸이 붙는다")
-	local QW = req("Client/lune/ui/questWindow")
-	local parts = QW.rewardParts(Quests.def(ids[1]).reward, 30, "axion")
-	local shown = false
-	for _, p in parts do
-		shown = shown or p.text == "창고 칸 +4(계정에 한 번)"
-	end
-	expect(shown, "퀘스트 창의 보상에 「창고 칸 +4(계정에 한 번)」 — 계정에 한 번이라는 것까지(2026-11-21)")
-end
-
--- ---- ⑦ 되사기(2026-10-18 — 메이플의 재구매): 판 값 그대로 되산다 · 이번 접속에 판 것 가장 최근 10개 · 저장하지 않는다 ----
-do
-	local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
-	local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-	local Items = req("ReplicatedStorage/shared/lune/sim/items")
-	local h = Hero.new(901, "axion")
-	h.money = 100000
-	local start = Bag.count(h, "potion1") -- 새 캐릭터는 물약 열을 가지고 시작한다
-	Bag.give(h, "potion1", 5)
-	local slot
-	for i, s in h.use do
-		if s and s.item == "potion1" then
-			slot = i
-			break
-		end
-	end
-	local got = Bag.sell(h, "use", slot, 3)
-	expect(got ~= nil and got > 0, "판다")
-	eq(#h.buyback, 1, "판 것을 기억한다")
-	local money = h.money
-	expect(Bag.buyBack(h, 1) == true, "되산다")
-	eq(h.money, money - got, "판 값 그대로")
-	eq(Bag.count(h, "potion1"), start + 5, "판 셋이 돌아왔다")
-	eq(#h.buyback, 0, "되산 것은 목록에서 빠진다")
-	-- 장비
-	local it = Items.make("hat", 10, Items.NORMAL)
-	Bag.add(h, it)
-	local gslot
-	for i, g in h.gear do
-		if g == it then
-			gslot = i
-		end
-	end
-	local price = Bag.sell(h, "gear", gslot)
-	expect(price ~= nil and Bag.view(h).buyback[1].gear ~= nil and Bag.view(h).buyback[1].price == price, "되사기 목록(장비 · 값)이 화면에 간다")
-	expect(Bag.buyBack(h, 1) == true, "장비도 되산다")
-	local back = false
-	for _, g in h.gear do
-		back = back or (g and g.slot == "hat" and g.stage == 10)
-	end
-	expect(back, "되산 장비가 가방에")
-	-- 가장 최근 10개
-	for _ = 1, 12 do
-		Bag.give(h, "potion1", 1)
-		for i, s in h.use do
-			if s and s.item == "potion1" then
-				Bag.sell(h, "use", i, 1)
-				break
-			end
-		end
-	end
-	eq(#h.buyback, Bag.BUYBACK, "가장 최근 10개까지")
-	h.money = 0
-	expect(Bag.buyBack(h, 1) == nil, "달돈이 모자라면 되사지 못한다")
-	eq(Bag.buyBack(h, 99), nil, "없는 차례")
-	local packed = Hero.pack(h)
-	eq(packed.buyback, nil, "저장하지 않는다(나갔다 들어오면 비어 있다)")
-	expect(pixelText.Measure("되사기 — 이번 접속에 판 것(판 값 그대로)", "small") <= 300, "되사기 머리 줄(shopWindow.BACK_HEAD)이 상점 창의 폭에 든다")
-end
-
--- ---- ⑨ 사냥터 정예(2026-10-18 — 메이플의 엘리트 몬스터 · 공방 combat.js FIELD_ELITE): 2지역부터의 사냥터에서 every마리를 잡으면 하나가 나온다 ----
-do
-	local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
-	local Room = req("ReplicatedStorage/shared/lune/sim/room")
-	local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-	local FE = COMBAT.fieldElite
-	expect(FE ~= nil and FE.every > 0 and FE.hp > 1 and FE.xp > 1, "정예의 규칙이 게임에")
-	local n = 0
-	for key, sc in SCENES.scenes do
-		if sc.elite then
-			n += 1
-			expect(sc.region ~= "r1" and not sc.story and not sc.rift and #sc.mobs > 0, "정예는 2지역부터의 사냥터에만 — " .. key)
-		elseif typeof(sc.region) == "string" and sc.region ~= "r1" then
-			-- 2지역부터 모든 지역(2026-11-29 — 전에는 2 ~ 4지역만 보아, 11-21에 더한 6 · 7지역의 사냥터 28장에 정예가 없는 것을 놓쳤다: 사용자 "신맵들에서 우두머리 몹이 안나옵니다")
-			expect(#sc.mobs == 0 or sc.story or sc.rift, "몬스터가 있는 2지역부터의 사냥터에는 정예가 나온다 — " .. key .. "(" .. sc.region .. ")")
-		end
-	end
-	expect(n >= 40, "정예가 나오는 맵이 2 · 3 · 4지역 · 바다의 사냥터(" .. n .. ")")
-	expect(not SCENES.scenes["rf1#1"].elite, "토벌에는 없다")
-	-- 방의 셈
-	local sc = SCENES.scenes.r2a1
-	expect(sc.elite == true, "성문 밖 숲길에는 나온다")
-	local room = Room.new("r2a1", sc, Random.new(3))
-	-- (2026-10-28부터 그 뒤에 잠수 방지 날파리의 자리가 붙는다 — 정예의 자리는 장면의 몬스터 바로 다음)
-	local flies = if Room.huntRoom(sc) then COMBAT.afk.slots else 0
-	eq(#room.mobs, #sc.mobs + 1 + flies, "몬스터 목록 끝에 정예의 자리 하나(번호가 바뀌지 않게) + 날파리의 자리")
-	local slot = room.mobs[#sc.mobs + 1]
-	eq(room.eliteSlot, slot, "정예의 자리 = 장면의 몬스터 바로 다음")
-	expect(slot.fieldElite and slot.elite and slot.away and slot.state == "gone", "처음에는 없다")
-	local plain = room.mobs[1]
-	eq(slot.kind, plain.kind, "그 맵의 몬스터")
-	eq(slot.maxHp, plain.maxHp * FE.hp, "체력 hp배")
-	expect(room:describe().mobs[slot.id].elite == true, "화면에 「정예」로 간다(분홍 빛 · 이름표)")
-	local h = Hero.new(5801, "riven")
-	h.level = 32
-	h.x, h.y = sc.spawn.x, sc.spawn.y
-	local function kill(mob)
-		mob.state, mob.hp = "idle", mob.maxHp
-		local out = { hits = {}, kills = {} }
-		room:strike(h, mob, mob.hp + 1, mob.x, nil, out)
-		return out
-	end
-	for _ = 1, FE.every - 1 do
-		kill(plain)
-	end
-	expect(slot.away, "every - 1마리까지는 없다")
-	kill(plain)
-	expect(not slot.away and slot.state == "spawn" and slot.hp == slot.maxHp, "every마리째에 나온다")
-	local spotOk = false
-	for _, m in room.mobs do
-		spotOk = spotOk or (not m.fieldElite and m.homeX == slot.homeX and m.y == slot.y)
-	end
-	expect(spotOk, "맵의 몬스터 자리 가운데 하나에서")
-	local saw = false
-	for _, e in room:step({}, 0.05) do
-		saw = saw or (e.type == "elite" and e.mob == slot.id and e.y == slot.y)
-	end
-	expect(saw, "방 사람들에게 알린다(나온 자리의 높이와 함께)")
-	for _ = 1, FE.every + 3 do
-		kill(plain)
-	end
-	expect(not slot.away and room.eliteKills == 0, "정예가 있는 동안은 세지 않는다(하나뿐)")
-	slot.state = "idle"
-	local want = math.max(1, math.floor(Hero.killXp(h, slot.lv, slot.def.hp) * FE.xp + 0.5))
-	local out = { hits = {}, kills = {} }
-	room:strike(h, slot, slot.hp + 1, slot.x, nil, out)
-	local k = out.kills[1]
-	expect(k ~= nil and k.xp == want, "경험치 xp배")
-	expect(k.drop ~= nil and k.drop.kind == "money", "달돈은 반드시 떨어진다")
-	for _ = 1, 40 do
-		room:step({}, 0.05)
-	end
-	expect(slot.away and slot.state == "gone", "쓰러지면 다시 나오지 않는다 — 다시 every마리")
-	for _ = 1, FE.every do
-		kill(plain)
-	end
-	expect(not slot.away, "다시 every마리를 잡으면 또 나온다")
-end
-
--- ---- ⑩ 버프 그림의 설명(2026-10-18 — 공방 ui.js BUFFTIP): 글이 판에 든다 · 단추와 ↑ 안내에 「~다」가 없다 ----
-do
-	local UIDATA = req("ReplicatedStorage/shared/lune/data/ui.generated")
-	local BT = UIDATA.buffTip
-	expect(BT ~= nil and BT.weak ~= nil and BT.left ~= nil, "버프 설명의 글이 게임에")
-	local TIP = Layout.STAT.tip
-	local inner = TIP.w - TIP.pad * 2
-	for _, line in { BT.weak.text, BT.weak.hint, BT.onLine, (BT.left:gsub("{t}", "59분")) } do
-		expect(pixelText.Measure(line, "small") <= inner * TIP.lines, "설명 판에 든다 — " .. line)
-	end
-	expect(pixelText.Measure(BT.weak.title, "body") <= inner, "제목이 판에 든다")
-	local W = UIDATA.words
-	for k, v in W.ask do
-		expect(not v[2]:match("다$"), "수 고르기의 단추에 「~다」가 없다 — " .. k .. " " .. v[2])
-	end
-	expect(not W.askNo:match("다$"), "취소 단추에 「~다」가 없다")
-	expect(not UIDATA.layout.death.yes:match("다$"), "쓰러진 상자의 단추에 「~다」가 없다")
-	local QD = req("ReplicatedStorage/shared/lune/data/quests.generated")
-	local acts = 0
-	for _, q in QD.list do
-		for _, st in q.steps or {} do
-			if type(st.act) == "string" then
-				acts += 1
-				expect(not st.act:match("다$"), "↑ 자리의 안내에 「~다」가 없다 — " .. q.id .. " " .. st.act)
-			end
-		end
-	end
-	expect(acts >= 5, "↑ 자리의 안내를 봤다(" .. acts .. ")")
-	local CITY = req("ReplicatedStorage/shared/lune/data/city.generated")
-	local stories = 0
-	for _, st in CITY.stories or {} do
-		stories += 1
-		expect(not st.act:match("다$"), "숨은 이야기의 안내에 「~다」가 없다 — " .. st.act)
-	end
-	expect(stories >= 8, "숨은 이야기의 안내를 봤다(" .. stories .. ")")
-end
-
--- ---- ⑪ 경험치 줄의 설명(2026-10-18 — 공방 ui.js XPTIP): 가장 긴 수(Lv.200 근처)도 설명 판에 든다 ----
-do
-	local UIDATA = req("ReplicatedStorage/shared/lune/data/ui.generated")
-	local Format = req("ReplicatedStorage/shared/lune/ui/format")
-	local XT = UIDATA.xpTip
-	expect(XT ~= nil and XT.now ~= nil and XT.left ~= nil, "경험치 설명의 글이 게임에")
-	local TIP = Layout.STAT.tip
-	local inner = TIP.w - TIP.pad * 2
-	local big = 1234567890
-	local now = Format.fill(XT.now, { xp = Format.comma(big), need = Format.comma(big), pct = "100.00" })
-	expect(pixelText.Measure(now, "small") <= inner, "경험치 줄이 한 줄에 든다 — " .. now)
-	expect(pixelText.Measure(Format.fill(XT.left, { n = Format.comma(big) }), "small") <= inner, "다음 레벨까지 줄이 든다")
-end
-
--- ---- ⑫ 가방이 가득 찼다(2026-10-18): 가득 찬 탭을 가려낸다(가방 단추에 점 · 획득 알림) ----
-do
-	local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
-	local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-	local UIDATA = req("ReplicatedStorage/shared/lune/data/ui.generated")
-	local h = Hero.new(5901, "axion")
-	eq(#Bag.fullTabs(Bag.view(h)), 0, "새 캐릭터의 가방은 가득 차지 않았다")
-	local Items = req("ReplicatedStorage/shared/lune/sim/items")
-	for i = 1, Bag.size(h) do
-		if not h.gear[i] then
-			h.gear[i] = Items.make("hat", 10, 2, "axion")
-		end
-	end
-	local full = Bag.fullTabs(Bag.view(h))
-	expect(#full == 1 and full[1] == "gear", "장비 탭이 가득 찼다")
-	local line = UIDATA.words.bagFull:gsub("{tab}", "장비")
-	expect(pixelText.Measure(line, "small") <= UIDATA.hud.gainLog.w, "알림 줄이 획득 알림 칸에 든다 — " .. line)
-end
-
--- ---- ⑬ 경매장 「팔림」(2026-10-18): 획득 알림 한 줄이 칸에 든다(긴 이름 · 큰 수) ----
-do
-	local Market = req("ReplicatedStorage/shared/lune/sim/market")
-	local Format = req("ReplicatedStorage/shared/lune/ui/format")
-	local UIDATA = req("ReplicatedStorage/shared/lune/data/ui.generated")
-	expect(Market.WORDS.soldNote ~= nil and Market.WORDS.sold == "판매 완료", "「팔림」의 글이 게임에 · 「완료」 탭의 「판매 완료」는 그대로(이름이 겹쳐 덮었던 것 — 2026-10-18 검토)")
-	local line = Format.fill(Market.WORDS.soldNote, { name = "빼어난 Lv.100 큰 도끼", n = 9999 })
-	expect(pixelText.Measure(line, "small") <= UIDATA.hud.gainLog.w, "「팔림」 줄이 획득 알림 칸에 든다 — " .. line)
-end
-
--- ---- ⑭ 창고는 줄지 않는다(2026-10-18 검토): 저장된 물건이 지금 칸 수보다 뒤에 있으면 칸을 늘려 두고 · 칸 늘리기는 줄이지 않는다 ----
-do
-	local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
-	local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-	local Items = req("ReplicatedStorage/shared/lune/sim/items")
-	local h = Hero.new(5911, "axion")
-	h.storeExtra = 8
-	Bag.loadStore(h, nil)
-	eq(Bag.storeSize(h), 32, "창고 32칸")
-	h.store.gear[30] = Items.make("hat", 10, 2, "axion")
-	local packed = Bag.pack(h)
-	local h2 = Hero.new(5912, "riven")
-	h2.storeExtra = 0 -- 퀘스트의 「창고 칸」 보상 자료가 줄었다고 치자
-	Bag.loadStore(h2, packed.store)
-	expect(Bag.storeSize(h2) >= 30 and h2.store.gear[30] ~= nil and h2.store.gear[30] ~= false, "뒤 칸의 물건을 잃지 않는다(칸을 그만큼 늘려 둔다)")
-	local before = Bag.storeSize(h2)
-	Bag.growStore(h2, 0)
-	eq(Bag.storeSize(h2), before, "칸 늘리기는 줄이지 않는다")
-end
-
--- ---- ⑮ 전직은 차례대로(2026-10-18 검토): 2차를 건너뛴 Lv.60은 3차 전직 퀘스트를 받지 못하고 · 돌려주는 것도 바로 다음 차수일 때만 ----
-do
-	local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-	local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
-	local h = Hero.new(5921, "reaper")
-	Hero.setLevel(h, 60, 1) -- 1차인 채로 Lv.60(2차 전직 퀘스트를 하지 않았다)
-	eq(h.job, 1, "1차인 채로")
-	eq(Quests.state(h.quests, h.level, "job3"), "locked", "2차를 하지 않았으면 3차 전직 퀘스트는 잠겨 있다")
-	expect(Quests.state(h.quests, h.level, "job2") == "open", "2차 전직 퀘스트는 받을 수 있다")
-	local open = {}
-	for _, def in Quests.openJobs(h.quests, h.level) do
-		open[def.id] = true
-	end
-	expect(open.job2 and not open.job3, "사제가 내미는 전직 퀘스트도 2차뿐")
-	-- 예전에 받아 둔 3차(이 잠금 전) — 다 해도 돌려주지 못한다(끝났는데 전직이 안 되는 일이 없게)
-	h.quests.job3 = { done = false, c = {} }
-	for i, step in Quests.def("job3").steps do
-		h.quests.job3.c[i] = step.n
-	end
-	local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
-	for _, t in Quests.takes("job3") do
-		Bag.give(h, t.item, t.n)
-	end
-	local got, why = Hero.questDone(h, "job3")
-	expect(got == nil and why ~= nil and h.job == 1 and not h.quests.job3.done, "2차 전에는 3차 전직 퀘스트를 돌려주지 못한다 — " .. tostring(why))
-	Hero.setLevel(h, 60, 2)
-	eq(h.job, 2, "2차가 되면")
-	expect(Quests.state(h.quests, h.level, "job3") ~= "locked", "3차 전직 퀘스트가 풀린다")
-end
-
--- ---- ⑯ 퀘스트 물건은 창고에 맡길 수 없다(2026-10-18 검토 — 창고는 계정이 같이 써서 다른 캐릭터가 꺼내 퀘스트를 바로 끝냈다) ----
-do
-	local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-	local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
-	local h = Hero.new(5931, "axion")
-	Bag.loadStore(h, nil)
-	Bag.give(h, "etc_plate", 3)
-	local at
-	for i = 1, Bag.size(h) do
-		if h.etc[i] and h.etc[i].item == "etc_plate" then
-			at = i
-		end
-	end
-	local ok, why = Bag.storeIn(h, "etc", at, nil, nil)
-	expect(ok == nil and why == Bag.NO_STORE and Bag.count(h, "etc_plate") == 3 and Bag.stored(h, "etc") == 0, "퀘스트 물건(갑옷 조각)은 맡기지 못한다")
-	Bag.give(h, "mat_ore1", 2) -- 퀘스트가 아닌 기타 물건은 그대로 맡긴다
-	local dust
-	for i = 1, Bag.size(h) do
-		if h.etc[i] and h.etc[i].item == "mat_ore1" then
-			dust = i
-		end
-	end
-	expect(dust ~= nil and Bag.storeIn(h, "etc", dust, nil, nil) == true and Bag.stored(h, "etc") == 1, "다른 기타 물건(재료)은 맡긴다")
-end
-
--- ---- ⑰ 조작이 돌아올 때 읽지 않은 「누른 순간」을 버린다(2026-10-18 검토: 문을 지나며 화면이 까만 동안 ↑를 한 번 더 누르면 막이 걷히자마자 들어온 문으로 되돌아갔다) ----
-do
-	local Input = req("Client/lune/input")
-	Input.press("up")
-	Input.release("up")
-	Input.press("jump")
-	Input.flush()
-	expect(not Input.take("up") and not Input.take("jump"), "버린 뒤에는 누른 순간이 남지 않는다")
-	expect(Input.held("jump"), "누르고 있는 것은 그대로")
-	Input.release("jump")
-	Input.press("jump")
-	expect(Input.take("jump"), "그 뒤에 새로 누른 것은 읽힌다")
-	Input.release("jump")
-end
-
--- ---- ⑱ 첫 강화(달가루 없이 반드시 붙는다)는 서버와 대장간 창이 같은 셈(Items.firstFree — 2026-10-18 검토: 창은 「제 레벨 + 10」을 보지 않아 높은 장비에도 「첫 강화」를 보였다) ----
-do
-	local Items = req("ReplicatedStorage/shared/lune/sim/items")
-	expect(Items.firstFree(false, 10, { star = 0, stage = 20 }) == true, "제 레벨 + 10까지의 별 없는 장비는 첫 강화")
-	expect(Items.firstFree(false, 10, { star = 0, stage = 21 }) == false, "그보다 높은 장비는 아니다")
-	expect(Items.firstFree(true, 10, { star = 0, stage = 10 }) == false, "강화를 해 본 캐릭터는 아니다")
-	expect(Items.firstFree(false, 10, { star = 1, stage = 10 }) == false, "별이 있는 장비는 아니다")
-end
-
--- ---- ⑲ 방을 떠난 사람의 늦게 드는 타는 버린다(Room:forget — 2026-10-18 검토: 떠난 리퍼의 붙는 불이 보스를 쓰러뜨려 아무도 몫을 받지 못했다) ----
-do
-	local Room = req("ReplicatedStorage/shared/lune/sim/room")
-	local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-	local room = Room.new("hunt", SCENES.scenes.hunt, Random.new(3))
-	local a, b = Hero.new(5941, "reaper"), Hero.new(5942, "riven")
-	room.laters = { { at = 1, hero = a, fn = function() end }, { at = 1, hero = b, fn = function() end }, { at = 2, hero = a, fn = function() end } }
-	room:forget(a)
-	expect(#room.laters == 1 and room.laters[1].hero == b, "떠난 사람의 것만 지운다")
-end
-
--- ---- ⑳ 초대한 사람이 나가면 받은 사람의 초대 상자를 닫는다(Party.leave의 셋째 값 — 2026-10-18 검토) ----
-do
-	local Party = req("ReplicatedStorage/shared/lune/sim/party")
-	local book = Party.newBook()
-	local ok = Party.invite(book, 1, 2, 0)
-	expect(ok ~= nil, "초대했다")
-	local left, gone, cleared = Party.leave(book, 1)
-	expect(#left == 0 and gone == false and cleared ~= nil and cleared[1] == 2, "나간 사람이 보낸 초대를 받은 사람(2)을 알려 준다")
-	expect(book.asks[2] == nil, "그 초대는 지워졌다")
-end
-
-end)
-runTest('90_lune_titles', function()
--- 「달의 계승자」 — 칭호(2026-10-26) — 서버의 흐름 그대로.
---  사용자: "지금 레벨 선착순 150 만렙 달성자들 top 10 까지 칭호 만들어서 발급할거고, 강타는 top10 칭호도 주고, 1위 칭호도 줄거야 / 칭호이름 멋지게해서 만들고"
---  보는 것: ① 처음 만렙(firstMax)의 캐릭터 = 1위 칭호 + 열 사람 칭호 둘 다 · 높은 것을 단다 ② 열 사람의 기록에 있는 캐릭터 = 열 사람 칭호
---   ③ 만렙에 오른 캐릭터가 기록에 적힌다(오른 때의 차례) · 열이 차면 더 적지 않는다 · 만렙이 아니면 아무것도 없다
---   ④ 단 칭호를 바꾼다 · 뗀다 · 갖지 않은 것은 못 단다 ⑤ 저장 · 되살림 ⑥ 방 사람들의 이름표(Who)에 단 칭호
-local TICK = 1 / 20
-local N = req("ReplicatedStorage/shared/lune/config/numbers")
-local Titles = req("ReplicatedStorage/shared/lune/sim/titles")
-local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-
-local handlers, sent = {}, {}
-MOCK("ReplicatedStorage/shared/lune/net/net", {
-	FireClient = function(name, player, ...)
-		table.insert(sent, { name = name, player = player, args = { ... } })
-	end,
-	OnServer = function(name, fn)
-		handlers[name] = fn
-	end,
-})
-local function signal()
-	return { Connect = function() end }
-end
-SERVICE("Players", { PlayerAdded = signal(), PlayerRemoving = signal(), GetPlayers = function() return {} end })
-SERVICE("RunService", { Heartbeat = signal(), IsStudio = function() return false end })
-local published = {} -- 모든 서버로 보낸 소식(2026-11-11 Lv.200 세 사람)
-SERVICE("MessagingService", { PublishAsync = function(_, topic, data) table.insert(published, { topic = topic, data = data }) end, SubscribeAsync = function() end })
-SERVICE("TextService", { FilterStringAsync = function(_, text) return { GetNonChatStringForBroadcastAsync = function() return text end } end })
-local disk, names = {}, {}
-local firstRec = nil
-local tenDisk = {}
-local capDisk = {} -- Lv.200에 오른 차례로 세 사람(2026-11-11)
-local classDisk = {} -- [직업] = 그 직업의 첫 만렙 기록
-local goldDisk = nil -- 황금왕의 세계 기록(2026-10-29)
-local robuxRows = {} -- 후원 판(높은 차례)
--- ①~⑦은 직업의 첫 만렙 칭호가 섞이지 않게 모든 직업의 기록을 다른 캐릭터로 채워 둔다(⑧이 따로 본다)
-local function othersTaken()
-	local t = {}
-	for _, c in { "axion", "riven", "reaper", "mooni", "salamander" } do
-		t[c] = { key = "cOther_" .. c, name = "남", class = c, at = 1 }
-	end
-	return t
-end
 MOCK("ServerScriptService/server/lune/modules/store", {
 	lock = function() return true end,
 	unlock = function() end,
@@ -269707,404 +273252,85 @@ MOCK("ServerScriptService/server/lune/modules/store", {
 	claimName = function(key, id) names[key] = id; return true end,
 	freeName = function(key) names[key] = nil end,
 	rankSet = function() end,
-	rankRaise = function() end, rankRemove = function() end,
-	rankTop = function(board) return if board == "robux" then table.clone(robuxRows) else {} end,
-	goldKingGet = function() return true, goldDisk end,
-	goldKingSettle = function(week, rec) if goldDisk and goldDisk.week == week then return goldDisk end goldDisk = rec return rec end,
+	rankRaise = function() end, rankRemove = function() end, rankTop = function() return {} end,
 	rankInfoSet = function() end, rankInfoGet = function() return nil end, rankInfoRemove = function() end,
 	isOffline = function() return false end,
 	marketRead = function() return true, nil end,
 	marketUpdate = function(_, fn) return true, nil, nil, fn(nil) end,
-	firstMaxGet = function() return firstRec end,
-	firstMaxClaim = function(rec) if firstRec then return false, firstRec end firstRec = rec return true, rec end,
-	classFirstGet = function(class) return true, classDisk[class] end, -- 직업마다의 첫 만렙(2026-10-27)
-	classFirstClaim = function(class, rec) classDisk[class] = classDisk[class] or rec return classDisk[class] end,
-	maxTenGet = function() return table.clone(tenDisk) end,
-	capThreeGet = function() return table.clone(capDisk) end,
-	capThreeAdd = function(rec, cap)
-		for _, r in capDisk do
-			if r.key == rec.key then return table.clone(capDisk) end
-		end
-		if #capDisk < cap then
-			local at = 1
-			while at <= #capDisk and capDisk[at].at <= rec.at do at += 1 end
-			table.insert(capDisk, at, rec)
-		end
-		return table.clone(capDisk)
-	end,
-	maxTenAdd = function(rec, cap)
-		for _, r in tenDisk do
-			if r.key == rec.key then return table.clone(tenDisk) end
-		end
-		if #tenDisk < cap then
-			local at = 1
-			while at <= #tenDisk and tenDisk[at].at <= rec.at do at += 1 end
-			table.insert(tenDisk, at, rec)
-		end
-		return table.clone(tenDisk)
-	end,
 })
 local World = req("ServerScriptService/server/lune/modules/world")
+local CashServer = req("ServerScriptService/server/lune/modules/cash")
+local CashS = req("ReplicatedStorage/shared/lune/sim/cash") -- (서버가 쓰는 것과 같은 모듈 — 상품 번호를 시험용으로 넣는다)
 World.start()
-local TitleServer = req("ServerScriptService/server/lune/modules/titles")
-local function run(seconds)
-	for _ = 1, math.floor(seconds / TICK + 0.5) do
-		World.tick(TICK)
-	end
-end
-local function join(uid, name, cls, level, maxAt)
-	local p = { UserId = uid, Name = name, DisplayName = name, attrs = {}, SetAttribute = function(self, k, v) self.attrs[k] = v end, Kick = function() end }
+local function newPlayer(id: number, name: string)
+	local p = { UserId = id, Name = name, DisplayName = name, attrs = {}, SetAttribute = function(self, k, v) self.attrs[k] = v end, Kick = function() end }
 	handlers.Ready(p)
-	local made = handlers.Chars(p, "create", name, cls)
+	local made = handlers.Chars(p, "create", name, "riven")
 	handlers.Chars(p, "enter", made.id)
-	World.jump(p, "town")
-	local s = World.session(p)
-	s.hero.level = level
-	s.hero.maxAt = maxAt
-	return p, s
+	return p, World.session(p)
 end
-local function gotOf(p)
-	for i = #sent, 1, -1 do
-		if sent[i].name == "TitleGot" and sent[i].player == p then
-			return sent[i].args[1]
+-- 번호가 없으면(대시보드에 아직 만들지 않았다 — 「준비 중」) 묻지도 얹지도 않는다
+local realXp, realDrop = CashS.product("xp125").rid, CashS.product("drop125").rid -- (대시보드의 진짜 번호 — 2026-10-22 사용자가 만든 것: 시험 끝에 되돌린다)
+expect(realXp == 2044688783 and realDrop == 2044970818, "대시보드의 패스 번호가 들어 있다")
+CashS.product("xp125").rid, CashS.product("drop125").rid = 0, 0
+do
+	local p, s = newPlayer(7710, "패스없음")
+	expect((s.hero.passXp or 0) == 0 and (s.hero.passDrop or 0) == 0, "번호가 없는 패스는 얹지 않는다")
+	eq(asked, 0, "로블록스에 묻지 않는다")
+	World.removePlayer(p)
+end
+-- 번호를 넣고(시험용) 경험치 패스만 가진 사람
+CashS.product("xp125").rid, CashS.product("drop125").rid = 990125, 990225
+owned[990125] = true
+do
+	table.clear(sent)
+	local p, s = newPlayer(7711, "경험치패스")
+	eq(s.hero.passXp, 0.25, "들어서면 경험치 패스의 효과(+25%)")
+	eq(s.hero.passDrop or 0, 0, "드롭률 패스는 없다")
+	local me = nil
+	for _, f in sent do
+		if f.name == "Self" and f.player == p then
+			me = f.args[1]
 		end
 	end
-	return nil
-end
-
-eq(#Titles.LIST, 38, "칭호 서른여덟(2026-12-07 S671: 윷놀이의 둘 「윷판의 한량」 · 「윷판의 신선」은 윷놀이를 게임에 내놓을 때 더한다 — 그때 마흔 · 2026-12-05 S649: 병아리 지원의 둘 — Lv.100 「다 자란 병아리」 · 출석 7일 「부지런한 병아리」를 더했다 · 2026-12-03 S605: 모래에 묻힌 검은 꼬리 하드 최초 격파 「검은 꼬리를 묻은 자」를 더했다 · 2026-12-03: 얼어붙은 검은 발톱 하드 최초 격파 「검은 발톱을 꺾은 자」를 더했다 · 2026-12-01 밤 2: 축제마다 끝의 칭호 — 첫눈 축제의 주인공 · 오로라의 도장지기 · 새해의 빛 셋을 더했다 · 2026-12-01 밤 점검에서 수를 맞춤 — 아래의 스물다섯 뒤에 겨울 이벤트로 여섯이 더해졌는데(눈싸움 · 크리스마스 · 「매주」의 겨울을 난 자 · 달밤의 정점 등 — 목록은 공방 design/title.js) 이 수를 고치지 않아 늘 실패했다) · 그 전의 스물다섯(운영자 · 1위 · 황금왕 · 용암 거인의 최초 격파 · 검은 심장의 잔재 하드 최초 격파 「검은 심장의 처단자」(2026-11-26 · 11-27) ·직업마다의 첫 만렙 다섯 · 열 사람 · Lv.200의 첫 사람 · 세 사람(2026-11-11) · 앞설 뻔했던 자 · 할로윈의 호박 수확자 · 겨울 카운트다운의 첫눈을 기다린 자(2026-11-24) · 겨울 이벤트 「눈꽃 달밤」의 넷 — 타오르는 달빛 · 꺼지지 않는 달빛 · 눈꽃 수집가 · 겨울을 건넌 자(2026-11-24) · 눈꽃 여정의 장마다 다섯 — 눈꽃 여행자 · 설원의 모험가 · 서리의 기사 · 겨울의 전설 · 눈꽃 계승자(2026-11-27))")
-eq(Titles.LIST[1].id, "gm", "가장 높은 것 = 운영자(2026-10-26)")
-eq(Titles.LIST[2].id, "max1", "그다음 = 1위")
-eq(Titles.CAP, 10, "열 사람")
-
--- 지금 기록: 처음 만렙 = 9001의 1번 캐릭터 · 열 사람 = 셋(9001 · 9002 · 9003)
-firstRec = { key = "c9001_1", name = "첫만렙", class = "mooni", at = 100 }
-tenDisk = { { key = "c9001_1", name = "첫만렙", class = "mooni", at = 100 }, { key = "c9002_1", name = "둘째만렙", class = "riven", at = 200 }, { key = "c9003_1", name = "셋째만렙", class = "axion", at = 300 } }
-TitleServer.reset(table.clone(tenDisk), othersTaken())
--- FirstMax가 켜질 때 읽은 것으로
-local FirstMax = req("ServerScriptService/server/lune/modules/firstMax")
-FirstMax.start(function() end)
-run(0.5)
-
--- ① 처음 만렙의 캐릭터: 둘 다 받고 1위 칭호를 단다
-local p1, s1 = join(9001, "첫만렙", "mooni", N.MAX_LEVEL, 100)
-run(1.2)
-expect(s1.hero.titles.max1 and s1.hero.titles.max10, "1위 캐릭터는 1위 칭호와 열 사람 칭호를 둘 다 갖는다")
-eq(s1.hero.title, "max1", "높은 것(1위 칭호)을 단다")
-local got1 = gotOf(p1)
-expect(got1 ~= nil and #got1 == 2, "받은 알림(TitleGot) 둘")
-run(1.2)
-local before = #sent
-run(1.2)
-local again = 0
-for i = before + 1, #sent do
-	if sent[i].name == "TitleGot" and sent[i].player == p1 then
-		again += 1
-	end
-end
-eq(again, 0, "한 번 받은 칭호는 다시 알리지 않는다")
-
--- ② 열 사람의 기록에 있는 캐릭터
-local p2, s2 = join(9002, "둘째만렙", "riven", N.MAX_LEVEL, 200)
-run(1.2)
-expect(s2.hero.titles.max10 and not s2.hero.titles.max1, "열 사람 칭호만")
-eq(s2.hero.title, "max10", "그것을 단다")
-
--- ③ 기록에 없는 만렙 캐릭터는 오른 때의 차례로 적히고 칭호를 받는다 · 만렙이 아니면 없다
-local p4, s4 = join(9004, "넷째만렙", "reaper", N.MAX_LEVEL, 150)
-run(1.2)
-run(1.2)
-local keys = {}
-for _, r in tenDisk do
-	table.insert(keys, r.key)
-end
-eq(table.concat(keys, ","), "c9001_1,c9004_1,c9002_1,c9003_1", "오른 때의 차례로 끼운다")
-expect(s4.hero.titles.max10, "적힌 뒤 열 사람 칭호를 받는다")
-local p5, s5 = join(9005, "아직149", "axion", N.MAX_LEVEL - 1, nil)
-run(2.5)
-expect(not s5.hero.titles.max10 and s5.hero.title == nil, "만렙이 아니면 칭호가 없다")
--- 열이 차면 더 적지 않는다
-for i = 1, 6 do
-	table.insert(tenDisk, { key = "cx" .. i, name = "x", class = "riven", at = 1000 + i })
-end
-TitleServer.reset(table.clone(tenDisk), othersTaken())
-eq(#tenDisk, 10, "열이 찼다")
-local p6, s6 = join(9006, "열하나째", "riven", N.MAX_LEVEL, 2000)
-run(2.5)
-eq(#tenDisk, 10, "열이 차면 더 적지 않는다")
-expect(not s6.hero.titles.max10, "열한째는 받지 않는다")
-
--- ④ 단 칭호 바꾸기 · 떼기 · 갖지 않은 것
-handlers.Title(p1, "max10")
-eq(s1.hero.title, "max10", "열 사람 칭호로 바꾼다")
-handlers.Title(p1, "")
-eq(s1.hero.title, nil, "뗀다")
-handlers.Title(p2, "max1")
-eq(s2.hero.title, "max10", "갖지 않은 칭호는 못 단다")
-handlers.Title(p1, "max1")
-eq(Titles.nextOf(s1.hero), "max10", "「바꾸기」의 다음: 1위 → 열 사람")
-s1.hero.title = "max10"
-eq(Titles.nextOf(s1.hero), nil, "마지막 다음은 없음")
-
--- ⑤ 저장 · 되살림
-s1.hero.title = "max1"
-local packed = Hero.pack(s1.hero)
-local back = Hero.unpack(9001, packed)
-expect(back.titles.max1 and back.titles.max10 and back.title == "max1", "저장하고 되살려도 그대로")
-local bad = Hero.unpack(9001, (function() local d = table.clone(packed) d.titles = { "max1", "없는칭호" } d.title = "max10" return d end)())
-expect(bad.titles.max1 and not bad.titles["없는칭호"] and bad.title == nil, "모르는 칭호 · 갖지 않은 칭호를 단 저장은 버린다")
-local old = table.clone(packed)
-old.titles, old.title = nil, nil
-local oldBack = Hero.unpack(9001, old)
-expect(next(oldBack.titles) == nil and oldBack.title == nil, "칭호가 생기기 전의 저장 = 없음")
-
--- ⑥ 방 사람들의 이름표에 단 칭호
-local who = nil
-for i = #sent, 1, -1 do
-	if sent[i].name == "Who" then
-		who = sent[i].args[2]
-		break
-	end
-end
-local mine = nil
-for _, w in who or {} do
-	if w.id == s1.hero.id then
-		mine = w
-	end
-end
-expect(mine ~= nil and mine.title == "max1", "방의 이름표(Who)에 단 칭호가 실린다 — " .. tostring(mine and mine.title))
-
--- ⑦ 운영자 칭호(2026-10-26 사용자 "운영자 칭호도 만들어줘 나만낄수있는거"): 관리자 계정의 캐릭터에만 · 관리자가 아니면 빼고 뗀다
-do
-	local Admin = req("ServerScriptService/server/lune/modules/admin")
-	local ADMIN_ID = next(Admin.IDS)
-	expect(ADMIN_ID ~= nil, "관리자 계정 번호가 있다")
-	local pg, sg = join(ADMIN_ID, "운영캐릭", "riven", 10, nil)
-	run(1.2)
-	expect(sg.hero.titles.gm and sg.hero.title == "gm", "관리자의 캐릭터는 운영자 칭호를 받고 단다")
-	expect(not sg.hero.titles.max1 and not sg.hero.titles.max10, "관리자라고 1위 · 열 사람 칭호를 받지는 않는다")
-	-- 관리 창 「모두 빼기」: 운영자 칭호는 갖고 있되 떼기만(다시 받아 달리지 않는다)
-	local r = handlers.Admin(pg, "title", "")
-	expect(r and r.ok, "관리 명령 「모두 빼기」")
-	run(1.2)
-	expect(sg.hero.titles.gm and sg.hero.title == nil, "「모두 빼기」 뒤: 운영자 칭호는 남고 떼어져 있다(다시 달리지 않는다)")
-	handlers.Title(pg, "gm")
-	eq(sg.hero.title, "gm", "능력치 창 「바꾸기」로 다시 단다")
-	-- 관리자가 아닌 사람이 (어떻게든) 가지고 있으면 서버가 빼고 뗀다
-	s2.hero.titles.gm = true
-	s2.hero.title = "gm"
-	run(1.2)
-	expect(not s2.hero.titles.gm and s2.hero.title ~= "gm", "관리자가 아니면 운영자 칭호를 뺀다")
-	handlers.Title(p2, "gm")
-	expect(s2.hero.title ~= "gm", "관리자가 아니면 운영자 칭호를 달지 못한다")
-	World.removePlayer(pg)
-end
-
--- ⑧ 직업마다의 첫 만렙(2026-10-27 사용자: "직업별 첫 만렙 유저들 칭호 만들거야 … 직업별 칭호 색깔은 각자 그 직업에 맞게")
---  기록이 비었으면 「열 사람」 기록에서 그 직업의 가장 이른 사람으로 채운다(이 칭호가 생기기 전에 오른 사람) · 열 사람에 그 직업이 없으면 처음 만렙인 채로 보이는 그 직업의 캐릭터
-do
-	tenDisk = { { key = "c9101_1", name = "무니첫", class = "mooni", at = 10 }, { key = "c9102_1", name = "살라첫", class = "salamander", at = 20 }, { key = "c9104_1", name = "무니둘", class = "mooni", at = 40 } }
-	table.clear(classDisk)
-	local read = {}
-	for _, c in { "axion", "riven", "reaper", "mooni", "salamander" } do
-		read[c] = false -- 읽었는데 아직 없다
-	end
-	TitleServer.reset(table.clone(tenDisk), read)
-	-- 늦게 오른 무니가 먼저 들어와도 첫 무니는 열 사람의 가장 이른 무니다
-	local pB, sB = join(9104, "무니둘", "mooni", N.MAX_LEVEL, 40)
-	run(1.2)
-	eq(classDisk.mooni and classDisk.mooni.key, "c9101_1", "무니의 첫 만렙 = 열 사람 기록의 가장 이른 무니")
-	expect(not sB.hero.titles.first_mooni, "늦게 오른 무니는 받지 않는다")
-	local pA, sA = join(9101, "무니첫", "mooni", N.MAX_LEVEL, 10)
-	run(1.2)
-	expect(sA.hero.titles.first_mooni and sA.hero.titles.max10, "첫 무니는 「첫 대검의 계승자」(+ 열 사람)")
-	eq(sA.hero.title, "first_mooni", "단 칭호가 없을 때 받은 것을 단다(목록의 차례로 처음 받은 것)")
-	-- 칭호는 바꿔 다는 것(2026-10-27 사용자: "칭호는 그냥 바꿔끼는거야"): 이미 단 것이 있으면 새로 받아도 그대로
-	local hx = { titles = { max10 = true }, title = "max10" }
-	expect(Titles.give(hx, "first_riven") and hx.titles.first_riven and hx.title == "max10", "단 칭호가 있으면 새 칭호를 받아도 그대로 — 능력치 창에서 바꿔 단다")
-	-- 이름은 다섯 모두 「가장 앞선 자」(직업은 색으로 가른다 — 사용자 "첫 을 왜붙여 그냥 가장 앞선 자 이렇게 하고 직업별로 색깔 입히면되는거야")
-	for _, t in Titles.LIST do
-		if t.rule == "classFirst" then
-			eq(t.name, "가장 앞선 자", "직업의 첫 만렙 칭호의 이름 " .. t.id)
+	expect(me ~= nil and me.passes and me.passes.xp125 == true and not me.passes.drop125, "화면에 가진 패스를 보낸다(버프 줄의 「영구」)")
+	-- 상점: 가진 패스는 「보유」
+	local view = Cash.view(s.acct, os.time(), s.passes, s.hero.level, {})
+	local row = nil
+	for _, r in view.list do
+		if r.id == "xp125" then
+			row = r
 		end
 	end
-	-- 열 사람에 없는 직업(액시온): 처음 만렙인 채로 보이는 액시온이 받는다 · 만렙이 아니면 아무것도 적지 않는다
-	local pC, sC = join(9105, "도끼아직", "axion", N.MAX_LEVEL - 1, nil)
-	run(1.2)
-	eq(classDisk.axion, nil, "만렙이 아니면 기록을 적지 않는다")
-	local pD, sD = join(9106, "도끼첫", "axion", N.MAX_LEVEL, 50)
-	run(1.2)
-	expect(sD.hero.titles.first_axion and classDisk.axion and classDisk.axion.key == "c9106_1", "열 사람에 없는 직업은 처음 만렙인 채로 보인 캐릭터가 받는다")
-	expect(not sC.hero.titles.first_axion, "만렙이 아닌 액시온은 받지 않는다")
-	-- 직업마다 색이 다르다(#RRGGBB) · 색 이름도 그대로
-	local seen = {}
-	for _, t in Titles.LIST do
-		if t.rule == "classFirst" then
-			local c = Titles.tint(t, { gold = "GOLD" })
-			expect(typeof(c) == "table" and c.R ~= nil, "색 " .. t.id)
-			local k = ("%.3f/%.3f/%.3f"):format(c.R, c.G, c.B)
-			expect(seen[k] == nil, "직업마다 다른 색 " .. t.id)
-			seen[k] = true
-		end
+	expect(row and row.own == true and row.ready == true, "상점의 경험치 패스 줄 = 보유")
+	-- 산 순간(PromptGamePassPurchaseFinished — 서버가 s.passes에 적고 효과를 얹는다)
+	s.passes.drop125 = true
+	expect(CashServer.applyPasses(s), "드롭률 패스를 샀다 — 바뀌었다")
+	eq(s.hero.passDrop, 0.25, "드롭률 패스의 효과(+25%)")
+	expect(not CashServer.applyPasses(s), "다시 얹어도 그대로")
+	-- 게임 밖(로블록스 웹)에서 산 패스(2026-10-24 사용자: "게임 밖에서 로블록스 측에서 패스결제하면 게임에서 패스 구매한걸로 적용이 안된다"):
+	--  「안 가졌다」는 RECHECK초가 지나면 다시 묻는다 → 새로 가진 것을 얹고 알린다(CashGot)
+	s.passes.drop125 = false
+	s.passAsked = s.passAsked or {}
+	s.passAsked.drop125 = nil
+	CashServer.applyPasses(s) -- (지금 물었다 — 그 때를 적는다)
+	eq(s.hero.passDrop or 0, 0, "드롭률 패스가 없는 것으로 시작")
+	owned[CashS.product("drop125").rid] = true -- 웹에서 샀다
+	table.clear(sent)
+	eq(#CashServer.recheck(s), 0, "RECHECK초 안에는 다시 묻지 않는다")
+	s.passAsked.drop125 = nil -- (RECHECK초가 지났다 — 시험 틀은 게임 모듈의 시계가 따로라 적힌 때를 지운다)
+	local got = CashServer.recheck(s)
+	eq(got[1], "drop125", "다시 물어 새로 가진 패스를 찾았다")
+	eq(s.hero.passDrop, 0.25, "웹에서 산 드롭률 패스의 효과가 얹혔다")
+	local told = false
+	for _, f in sent do
+		told = told or (f.name == "CashGot" and f.player == p and f.args[1] == "drop125")
 	end
-	eq(Titles.tint(Titles.def("max1"), { gold = "GOLD" }), "GOLD", "색 이름은 화면의 색표에서")
-	for _, p in { pA, pB, pC, pD } do
-		World.removePlayer(p)
-	end
+	expect(told, "산 것을 화면에 알린다(CashGot)")
+	eq(#CashServer.recheck(s), 0, "가진 것은 다시 알리지 않는다")
+	World.removePlayer(p)
 end
-
--- ⑨ 황금왕(2026-10-29 사용자: "로벅스 지출 1위에게 황금왕 이라는 칭호를 지급해 근데 로벅스 순위가 뒤바뀌면 뺏기는 칭호야 매주 목요일마다 확인하고 그 주 1위에게 칭호 지급하고
---  다음주에 바뀌었다면 또 바뀐 1위한테 지급하고 2위한테서 뺏고"): 목요일 0시(한국 시간)에 주가 바뀐다 · 그 주의 1위 계정의 캐릭터가 받는다 · 주 안에서는 순위가 바뀌어도 그대로 ·
---  다음 주에 1위가 바뀌면 새 1위가 받고 옛 1위에게서 뺀다(달고 있었으면 뗀다 · 「칭호 이전」 알림) · 관리자 계정은 건너뛴다
-do
-	-- 주의 셈: 목요일 0시(한국 시간)에 바뀐다
-	local t0 = os.time({ year = 2026, month = 10, day = 30, hour = 12 }) -- (어느 때든)
-	local w = Titles.goldWeek(t0)
-	local thu = Titles.goldWeekStart(w)
-	local d = os.date("!*t", thu + Titles.KST)
-	eq(d.wday, 5, "주가 시작하는 날 = 목요일(한국 시간)")
-	eq(d.hour * 60 + d.min, 0, "목요일 0시")
-	eq(Titles.goldWeek(thu), w, "목요일 0시부터 그 주")
-	eq(Titles.goldWeek(thu - 1), w - 1, "수요일 23:59:59는 지난 주")
-	eq(Titles.goldWeek(thu + 7 * 86400 - 1), w, "다음 수요일 끝까지 같은 주")
-	eq(Titles.goldWeek(thu + 7 * 86400), w + 1, "다음 목요일 0시에 다음 주")
-
-	local Admin = req("ServerScriptService/server/lune/modules/admin")
-	local adminId = next(Admin.IDS)
-	local now = thu + 3600 * 30 -- 그 주의 금요일 아침
-	TitleServer.clock = function()
-		return now
-	end
-	goldDisk = nil
-	robuxRows = { { key = "u" .. adminId, score = 99999 }, { key = "u9201", score = 5000 }, { key = "u9202", score = 3000 } }
-	TitleServer.reset(table.clone(tenDisk), othersTaken(), nil)
-	local p1, s1 = join(9201, "황금하나", "riven", 30, nil)
-	local p2, s2 = join(9202, "황금둘", "axion", 30, nil)
-	run(2.2)
-	eq(goldDisk and goldDisk.user, 9201, "처음 켜질 때 기록이 없으면 바로 정한다 — 관리자는 건너뛰고 후원 1위 계정")
-	eq(goldDisk and goldDisk.week, w, "이번 주로 적는다")
-	expect(s1.hero.titles.goldking == true, "1위 계정의 캐릭터가 황금왕을 받는다")
-	expect(not s2.hero.titles.goldking, "2위는 받지 않는다")
-	local got = gotOf(p1)
-	expect(got and table.find(got, "goldking") ~= nil, "받았다는 알림(「칭호 획득」)")
-	-- 같은 주 안에서 순위가 바뀌어도 그대로(목요일에만 본다)
-	robuxRows = { { key = "u9202", score = 9000 }, { key = "u9201", score = 5000 } }
-	now += 86400 * 2
-	run(31)
-	expect(s1.hero.titles.goldking and not s2.hero.titles.goldking, "주 안에서는 순위가 바뀌어도 그대로")
-	-- 다음 목요일 0시: 새 1위가 받고 옛 1위에게서 뺀다
-	Titles.wear(s1.hero, "goldking")
-	now = thu + 7 * 86400 + 5
-	run(31)
-	eq(goldDisk and goldDisk.user, 9202, "다음 주의 1위로 바뀐다")
-	eq(goldDisk and goldDisk.week, w + 1, "다음 주로 적는다")
-	run(1.2)
-	expect(s2.hero.titles.goldking == true, "새 1위가 받는다")
-	expect(not s1.hero.titles.goldking, "옛 1위에게서 뺀다")
-	eq(s1.hero.title, nil, "달고 있었으면 뗀다")
-	local lostSent = false
-	for _, e in sent do
-		if e.name == "TitleGot" and e.player == p1 and e.args[2] == true and table.find(e.args[1], "goldking") then
-			lostSent = true
-		end
-	end
-	expect(lostSent, "옛 1위에게 「칭호 이전」 알림")
-	-- 같은 계정의 다른 캐릭터도 받는다(계정의 칭호)
-	World.removePlayer(p2)
-	local p3 = { UserId = 9202, Name = "황금둘", DisplayName = "황금둘", attrs = {}, SetAttribute = function(self, k, v) self.attrs[k] = v end, Kick = function() end }
-	handlers.Ready(p3)
-	local made = handlers.Chars(p3, "create", "황금셋", "mooni")
-	handlers.Chars(p3, "enter", made.id)
-	World.jump(p3, "town")
-	run(1.2)
-	expect(World.session(p3).hero.titles.goldking == true, "1위 계정의 다른 캐릭터도 받는다")
-	TitleServer.clock = os.time
-	World.removePlayer(p1)
-	World.removePlayer(p3)
-end
-
--- ⑩ 이름으로 주는 칭호 「앞설 뻔했던 자」(2026-10-29 사용자: "닉네임 리퍼 이사람이 랭커는 아니지만 100레벨 최초달성이라서 특별칭호 지급할거야 앞설뻔했던자 회색으로 불쌍해보이게"):
---  이름이 「리퍼」인 캐릭터가 처음 보일 때 그 캐릭터를 세계 기록(named_almost)에 묶는다 → 그 캐릭터만 받는다(이름을 바꿔도 그대로) · 다른 캐릭터는 받지 않는다
-do
-	local t = Titles.def("almost")
-	expect(t ~= nil and t.name == "앞설 뻔했던 자" and t.rule == "named", "칭호 「앞설 뻔했던 자」(rule named)")
-	expect(t and t.color == "#8E939B", "회색")
-	local TN = req("ReplicatedStorage/shared/lune/data/names.generated").titleNames
-	expect(t and t.rule == "named" and TN and TN.almost and TN.almost[1] == "리퍼", "이름 「리퍼」에게(닉네임은 번역하지 않는 names.generated에)")
-	TitleServer.reset(table.clone(tenDisk), othersTaken(), nil)
-	local pr, sr = join(9301, "리퍼", "reaper", 100, nil)
-	local po, so = join(9302, "다른사람", "riven", 100, nil)
-	run(2.2)
-	expect(sr.hero.titles.almost == true, "「리퍼」가 받는다")
-	expect(not so.hero.titles.almost, "다른 사람은 받지 않는다")
-	eq(classDisk.named_almost and classDisk.named_almost.key, "c9301_1", "그 캐릭터를 세계 기록에 묶었다")
-	-- 이름을 바꿔도 그 캐릭터의 것 · 다른 서버(새로 켜진 서버)도 기록을 읽어 그 캐릭터에게만
-	sr.hero.titles.almost = nil
-	sr.name = "새이름"
-	TitleServer.reset(table.clone(tenDisk), othersTaken(), nil)
-	run(2.2)
-	expect(sr.hero.titles.almost == true, "이름을 바꿔도 묶인 캐릭터는 받는다")
-	World.removePlayer(pr)
-	World.removePlayer(po)
-end
-
--- ⑨ Lv.200(2026-11-11 사용자: "200만렙 달성 이벤트랑 칭호, 3명까지 칭호주고 150때랑 똑같아 랭커칭호주고 하는거야"):
---  Lv.200에 오른 차례로 세 사람이 세계 기록(capThree)에 적힌다 · 첫째 = 「정점의 계승자」(cap1) + 「만월 너머의 계승자」(cap3) · 둘째 · 셋째 = cap3 · 넷째부터 없음 · Lv.199는 없음
---  새로 적힐 때마다 이 서버의 모두에게 「FirstMax」(level 200 · rank) · 다른 서버로 소식(LuneCapNews)
-do
-	eq(Titles.CAP3, 3, "세 사람")
-	local t1, t3 = nil, nil
-	for _, t in Titles.LIST do
-		if t.id == "cap1" then t1 = t end
-		if t.id == "cap3" then t3 = t end
-	end
-	expect(t1 and t1.rule == "cap1" and t1.name == "정점의 계승자", "칭호 「정점의 계승자」(rule cap1)")
-	expect(t3 and t3.rule == "cap3" and t3.name == "만월 너머의 계승자", "칭호 「만월 너머의 계승자」(rule cap3)")
-	capDisk = {}
-	TitleServer.reset(table.clone(tenDisk), othersTaken(), nil, {})
-	local function newsTo(p)
-		local out = {}
-		for _, m in sent do
-			if m.name == "FirstMax" and m.player == p and typeof(m.args[1]) == "table" and m.args[1].level == N.LEVEL_CAP then
-				table.insert(out, m.args[1])
-			end
-		end
-		return out
-	end
-	local pa, sa = join(9401, "이백첫째", "riven", N.LEVEL_CAP, 100)
-	sa.hero.capAt = 5000
-	run(2.5)
-	expect(sa.hero.titles.cap1 and sa.hero.titles.cap3, "첫째는 둘 다")
-	local na = newsTo(pa)
-	expect(#na >= 1 and na[1].rank == 1 and na[1].name == "이백첫째", "이 서버의 모두에게 축하 알림(첫째)")
-	local pub = 0
-	for _, m in published do
-		if m.topic == "LuneCapNews" and m.data.rank == 1 then pub += 1 end
-	end
-	eq(pub, 1, "다른 서버로도 한 번 보낸다")
-	local pb, sb = join(9402, "이백둘째", "axion", N.LEVEL_CAP, 100)
-	sb.hero.capAt = 6000
-	local pc, sc = join(9403, "이백셋째", "mooni", N.LEVEL_CAP, 100)
-	sc.hero.capAt = 7000
-	run(3.2) -- (2026-11-19: 2.5 → 3.2초. 서버가 사람들을 도는 차례(표의 차례 — 실행마다 다르다)가 셋째 → 둘째면, 셋째의 2초 때 부름이 둘째를 적고 셋째 자신은 그 뒤에 적혀 칭호를 다음 부름(3초)에 받는다 — 그래서 이 줄이 실행마다 붙었다 떨어졌다 했다)
-	expect(sb.hero.titles.cap3 and not sb.hero.titles.cap1, "둘째는 세 사람 칭호만")
-	expect(sc.hero.titles.cap3 and not sc.hero.titles.cap1, "셋째도")
-	local nb = newsTo(pa)
-	local ranks = {}
-	for _, n in nb do table.insert(ranks, n.rank) end
-	table.sort(ranks)
-	eq(table.concat(ranks, ","), "1,2,3", "알림은 첫째 · 둘째 · 셋째(차례가 붙는다)")
-	local pd, sd = join(9404, "이백넷째", "salamander", N.LEVEL_CAP, 100)
-	sd.hero.capAt = 8000
-	local pe, se = join(9405, "아직199", "reaper", N.LEVEL_CAP - 1, 100)
-	run(2.5)
-	eq(#capDisk, 3, "셋이 차면 더 적지 않는다")
-	expect(not sd.hero.titles.cap3 and not sd.hero.titles.cap1, "넷째는 칭호가 없다")
-	expect(not se.hero.titles.cap3, "Lv.199는 없다")
-	for _, p in { pa, pb, pc, pd, pe } do
-		World.removePlayer(p)
-	end
-end
+CashS.product("xp125").rid, CashS.product("drop125").rid = realXp, realDrop
 
 end)
 finish()
