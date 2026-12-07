@@ -95,8 +95,8 @@ return {
 			random = false,
 			contents = false,
 		},
-		{ id = "tele7", name = "순간이동의 돌(7일)", kind = "product", robux = 99, luna = 99, trade = true, touch = "time", limit = false, stock = false, rid = 0, built = true, icon = "bm_tele", line = "7일 — 월드맵에서 들른 맵으로 바로 간다", effect = false, of = false, n = 1, random = false, contents = false },
-		{ id = "tele30", name = "순간이동의 돌(30일)", kind = "product", robux = 249, luna = 249, trade = true, touch = "time", limit = false, stock = false, rid = 0, built = true, icon = "bm_tele", line = "30일 — 월드맵에서 들른 맵으로 바로 간다", effect = false, of = false, n = 1, random = false, contents = false },
+		{ id = "tele7", name = "순간이동의 돌(7일)", kind = "product", robux = 99, luna = 99, trade = true, touch = "time", limit = false, stock = false, rid = 0, built = false, icon = "bm_tele", line = "7일 — 월드맵에서 들른 맵으로 바로 간다", effect = false, of = false, n = 1, random = false, contents = false },
+		{ id = "tele30", name = "순간이동의 돌(30일)", kind = "product", robux = 249, luna = 249, trade = true, touch = "time", limit = false, stock = false, rid = 0, built = false, icon = "bm_tele", line = "30일 — 월드맵에서 들른 맵으로 바로 간다", effect = false, of = false, n = 1, random = false, contents = false },
 		{ id = "bagx", name = "가방 확장권", kind = "product", robux = 49, luna = 49, trade = true, touch = "none", limit = false, stock = false, rid = 3720310769, built = true, icon = "bm_bagx", line = "가방의 세 탭이 4칸씩 는다(캐릭터마다)", effect = false, of = false, n = 1, random = false, contents = false },
 		{ id = "storex", name = "창고 확장권", kind = "product", robux = 49, luna = 49, trade = true, touch = "none", limit = false, stock = false, rid = 3720310876, built = true, icon = "bm_storex", line = "창고가 4칸 는다(계정이 같이 쓴다)", effect = false, of = false, n = 1, random = false, contents = false },
 		{
@@ -541,6 +541,7 @@ return {
 		market = { paidPolicy = false },
 		random = { policy = true, spare = 3 },
 		tele = {
+			live = false,
 			cap = 365,
 			gap = 3,
 			kinds = { "town", "village", "rest", "hunt", "road", "dead" },
@@ -935,7 +936,7 @@ return {
 			{ "box", "보관함" },
 		},
 		rows = {
-			conv = { "starter", "xp125", "drop125", "bagx", "storex", "charx", "rename", "exp", "drop", "yunseul", "tele7", "tele30", "tele" },
+			conv = { "starter", "xp125", "drop125", "bagx", "storex", "charx", "rename", "exp", "drop", "yunseul" },
 			pet = { "petbox", "winterpetbox" },
 			money = { "money", "dust" },
 			look = { "mountbox", "bubblebox", "dmgskin", "tagskin", "mount_wolf", "mount_deer", "mount_boar", "mount_golem", "mount_golem_gold", "wskin_gold", "wskin_lava", "wskin_frost", "wskin_shadow" },

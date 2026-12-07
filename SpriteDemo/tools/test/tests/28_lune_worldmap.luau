@@ -979,6 +979,11 @@ do
 			if tb then
 				hits["Hit_r1cc"]()
 				eq(tb.frame.Visible, false, "내가 있는 장소: 순간이동 단추가 없다")
+				local Tele = req("ReplicatedStorage/shared/lune/sim/tele")
+				hits["Hit_town"]()
+				eq(tb.frame.Visible, false, "순간이동이 꺼져 있으면(2026-12-08 사용자 \"일단 막아야해\") 단추가 없다")
+				Tele.RULES.live = true -- (아래는 켰을 때)
+				hits["Hit_r1cc"]()
 				hits["Hit_town"]()
 				eq(tb.frame.Visible, true, "다른 장소(초승달 마을): 순간이동 단추")
 				tb.click()

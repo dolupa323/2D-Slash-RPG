@@ -243,7 +243,7 @@ function MapWindow.build(body: Frame, ctx, w: number, _h: number)
 	teleBtn.frame.Visible = false
 	local function showTele(key: string?)
 		teleKey = key
-		teleBtn.frame.Visible = key ~= nil and ctx.teleport ~= nil
+		teleBtn.frame.Visible = key ~= nil and ctx.teleport ~= nil and Tele.live() -- (꺼져 있으면 없다 — 2026-12-08)
 	end
 	local goalTitle = Ui.text(side, "", 0, 208, sw, { color = C.gold })
 	local route = Ui.text(side, "", 0, 221, sw, { lines = WM.SIDE.routeLines, color = C.text })

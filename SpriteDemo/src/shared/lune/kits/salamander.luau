@@ -551,6 +551,9 @@ end
 local function pagong(g)
 	local cam, dir, tone, n = Origin.camOf(g), g.dir, g.tone, PAGONG.n
 	local px, py = cam.x + VW / 2 + dir * PAGONG.dx, cam.y + VH / 2 + PAGONG.dy
+	-- 화면을 깨는 그림(어두워지는 유리 · 금 · 화면 가운데의 주먹 자국 · 조각 · 주황 빛)은 내가 쓴 것에만(2026-12-08 사용자 "자기한테만 보여야하는데 맵에있는 모두에게 보여버려" —
+	--  그 전에는 같은 맵의 다른 사람 화면 가운데에도 주먹 자국이 찍히고 화면이 깨졌다). 남에게는 몸의 동작 · 맞은 적마다의 불기둥만 보인다.
+	local mine = g.own == true
 	local net
 	local function netOf()
 		if not net then
@@ -567,7 +570,7 @@ local function pagong(g)
 		lineIn(ctx, a[1], a[2], b[1], b[2], if hotNow then tone.w elseif far then tone.n else tone.l, 1, box)
 	end
 	-- ① 어둡게 물드는 유리(쓰는 순간부터 깨질 때까지 화면 전체) + 금의 그물(팡 뒤 0.2초에 화면 끝까지 번진다 — 줄이 둘레 금에 닿으면 그 둘레 금이 켜진다)
-	g.fx.add(PAGONG.brk, function(ctx, k)
+	if mine then g.fx.add(PAGONG.brk, function(ctx, k)
 		local t, c0 = k * PAGONG.brk, Origin.camOf(g)
 		ctx:alpha(PAGONG.tint * min(1, t / PAGONG.hit))
 		ctx:style(PAGONG.glass)
@@ -599,8 +602,10 @@ local function pagong(g)
 				end
 			end
 		end
-	end)
-	g.play("pfx_sl_fistprint", "play", px, py, dir, {})
+	end) end
+	if mine then
+		g.play("pfx_sl_fistprint", "play", px, py, dir, {})
+	end
 	g.after(PAGONG.hit, function() -- 팡: 맵의 모든 적이 한꺼번에 맞는다(멈칫 · 흔들림)
 		g.stop(0.07)
 		g.shake(5, 0.25)
@@ -611,7 +616,7 @@ local function pagong(g)
 	g.after(PAGONG.brk, function() -- 깨진다: 그물의 칸이 그대로 조각 — 자국에서 바깥으로 튀며 돌고 떨어진다(가까운 띠부터) · 적마다 불기둥 · 화면이 주황으로 한 번 달아오른다
 		g.shake(8, 0.4)
 		g.invert(0.04)
-		g.fx.add(PAGONG.life, function(ctx, k)
+		if mine then g.fx.add(PAGONG.life, function(ctx, k)
 			local t, web, box = k * PAGONG.life, netOf(), viewBox()
 			for _, c in web.cells do
 				local u = max(0, t - c.dly)
@@ -653,6 +658,7 @@ local function pagong(g)
 			ctx:alpha(1)
 		end, { back = true })
 		g.fx.shards(px, py, 14, tone, flameWith({ speed = 220, up = 60 }))
+		end
 		for _, m in g.mobs() do
 			local mx, my = m.x, m.y
 			pillar(g, mx, my, 16, 40 + (if m.boss then 30 else 0), { life = 0.5, seed = mx })

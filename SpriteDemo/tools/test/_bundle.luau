@@ -7163,8 +7163,8 @@ return {
 			random = false,
 			contents = false,
 		},
-		{ id = "tele7", name = "순간이동의 돌(7일)", kind = "product", robux = 99, luna = 99, trade = true, touch = "time", limit = false, stock = false, rid = 0, built = true, icon = "bm_tele", line = "7일 — 월드맵에서 들른 맵으로 바로 간다", effect = false, of = false, n = 1, random = false, contents = false },
-		{ id = "tele30", name = "순간이동의 돌(30일)", kind = "product", robux = 249, luna = 249, trade = true, touch = "time", limit = false, stock = false, rid = 0, built = true, icon = "bm_tele", line = "30일 — 월드맵에서 들른 맵으로 바로 간다", effect = false, of = false, n = 1, random = false, contents = false },
+		{ id = "tele7", name = "순간이동의 돌(7일)", kind = "product", robux = 99, luna = 99, trade = true, touch = "time", limit = false, stock = false, rid = 0, built = false, icon = "bm_tele", line = "7일 — 월드맵에서 들른 맵으로 바로 간다", effect = false, of = false, n = 1, random = false, contents = false },
+		{ id = "tele30", name = "순간이동의 돌(30일)", kind = "product", robux = 249, luna = 249, trade = true, touch = "time", limit = false, stock = false, rid = 0, built = false, icon = "bm_tele", line = "30일 — 월드맵에서 들른 맵으로 바로 간다", effect = false, of = false, n = 1, random = false, contents = false },
 		{ id = "bagx", name = "가방 확장권", kind = "product", robux = 49, luna = 49, trade = true, touch = "none", limit = false, stock = false, rid = 3720310769, built = true, icon = "bm_bagx", line = "가방의 세 탭이 4칸씩 는다(캐릭터마다)", effect = false, of = false, n = 1, random = false, contents = false },
 		{ id = "storex", name = "창고 확장권", kind = "product", robux = 49, luna = 49, trade = true, touch = "none", limit = false, stock = false, rid = 3720310876, built = true, icon = "bm_storex", line = "창고가 4칸 는다(계정이 같이 쓴다)", effect = false, of = false, n = 1, random = false, contents = false },
 		{
@@ -7609,6 +7609,7 @@ return {
 		market = { paidPolicy = false },
 		random = { policy = true, spare = 3 },
 		tele = {
+			live = false,
 			cap = 365,
 			gap = 3,
 			kinds = { "town", "village", "rest", "hunt", "road", "dead" },
@@ -8003,7 +8004,7 @@ return {
 			{ "box", "보관함" },
 		},
 		rows = {
-			conv = { "starter", "xp125", "drop125", "bagx", "storex", "charx", "rename", "exp", "drop", "yunseul", "tele7", "tele30", "tele" },
+			conv = { "starter", "xp125", "drop125", "bagx", "storex", "charx", "rename", "exp", "drop", "yunseul" },
 			pet = { "petbox", "winterpetbox" },
 			money = { "money", "dust" },
 			look = { "mountbox", "bubblebox", "dmgskin", "tagskin", "mount_wolf", "mount_deer", "mount_boar", "mount_golem", "mount_golem_gold", "wskin_gold", "wskin_lava", "wskin_frost", "wskin_shadow" },
@@ -158130,6 +158131,9 @@ end
 local function pagong(g)
 	local cam, dir, tone, n = Origin.camOf(g), g.dir, g.tone, PAGONG.n
 	local px, py = cam.x + VW / 2 + dir * PAGONG.dx, cam.y + VH / 2 + PAGONG.dy
+	-- 화면을 깨는 그림(어두워지는 유리 · 금 · 화면 가운데의 주먹 자국 · 조각 · 주황 빛)은 내가 쓴 것에만(2026-12-08 사용자 "자기한테만 보여야하는데 맵에있는 모두에게 보여버려" —
+	--  그 전에는 같은 맵의 다른 사람 화면 가운데에도 주먹 자국이 찍히고 화면이 깨졌다). 남에게는 몸의 동작 · 맞은 적마다의 불기둥만 보인다.
+	local mine = g.own == true
 	local net
 	local function netOf()
 		if not net then
@@ -158146,7 +158150,7 @@ local function pagong(g)
 		lineIn(ctx, a[1], a[2], b[1], b[2], if hotNow then tone.w elseif far then tone.n else tone.l, 1, box)
 	end
 	-- ① 어둡게 물드는 유리(쓰는 순간부터 깨질 때까지 화면 전체) + 금의 그물(팡 뒤 0.2초에 화면 끝까지 번진다 — 줄이 둘레 금에 닿으면 그 둘레 금이 켜진다)
-	g.fx.add(PAGONG.brk, function(ctx, k)
+	if mine then g.fx.add(PAGONG.brk, function(ctx, k)
 		local t, c0 = k * PAGONG.brk, Origin.camOf(g)
 		ctx:alpha(PAGONG.tint * min(1, t / PAGONG.hit))
 		ctx:style(PAGONG.glass)
@@ -158178,8 +158182,10 @@ local function pagong(g)
 				end
 			end
 		end
-	end)
-	g.play("pfx_sl_fistprint", "play", px, py, dir, {})
+	end) end
+	if mine then
+		g.play("pfx_sl_fistprint", "play", px, py, dir, {})
+	end
 	g.after(PAGONG.hit, function() -- 팡: 맵의 모든 적이 한꺼번에 맞는다(멈칫 · 흔들림)
 		g.stop(0.07)
 		g.shake(5, 0.25)
@@ -158190,7 +158196,7 @@ local function pagong(g)
 	g.after(PAGONG.brk, function() -- 깨진다: 그물의 칸이 그대로 조각 — 자국에서 바깥으로 튀며 돌고 떨어진다(가까운 띠부터) · 적마다 불기둥 · 화면이 주황으로 한 번 달아오른다
 		g.shake(8, 0.4)
 		g.invert(0.04)
-		g.fx.add(PAGONG.life, function(ctx, k)
+		if mine then g.fx.add(PAGONG.life, function(ctx, k)
 			local t, web, box = k * PAGONG.life, netOf(), viewBox()
 			for _, c in web.cells do
 				local u = max(0, t - c.dly)
@@ -158232,6 +158238,7 @@ local function pagong(g)
 			ctx:alpha(1)
 		end, { back = true })
 		g.fx.shards(px, py, 14, tone, flameWith({ speed = 220, up = 60 }))
+		end
 		for _, m in g.mobs() do
 			local mx, my = m.x, m.y
 			pillar(g, mx, my, 16, 40 + (if m.boss then 30 else 0), { life = 0.5, seed = mx })
@@ -164570,6 +164577,9 @@ function Cash.use(h, acct, def): (boolean?, string?)
 		return true, ("장비 · 재료 %s배 — %d분 남음"):format(tostring(R.drop.mul), math.ceil(h.dropLeft / 60))
 	elseif def.kind == "bmTele" then
 		-- 순간이동의 돌(2026-12-07 S674): 계정에 날수(amount)를 더한다 — 실제 날짜로 준다 · 남은 것이 있으면 그 뒤에(365일까지)
+		if not Tele.live() then -- (꺼져 있으면 쓰이지 않고 가방에 그대로 — 2026-12-08)
+			return nil, Tele.WORDS.busy
+		end
 		local now = os.time()
 		local done, why = Tele.add(c, def.amount, now)
 		if not done then
@@ -184312,6 +184322,12 @@ local function nodeOf(key: string)
 		end
 	end
 	return nil, nil
+end
+
+-- 게임에 켜져 있나(2026-12-08 사용자 "순간이동의돌은 일단 게임에 들어가면안된다 달빛상점에서 살수없게 일단 막아야해" — 설계 bm.js rules.tele.live):
+--  꺼져 있으면 상점에 없고(설계의 rows · built에서 뺐다) · 월드맵의 「순간이동」 단추가 없고 · 서버가 받지 않고 · 가방의 돌은 쓰이지 않고 그대로 남는다
+function Tele.live(): boolean
+	return R.live == true
 end
 
 -- 남은 초(기간의 돌 — 영구 패스는 따로)
@@ -211965,6 +211981,9 @@ function World.start()
 			return nil
 		end
 		local h = s.hero
+		if not Tele.live() then -- (꺼져 있다 — 2026-12-08 사용자 "일단 막아야해")
+			return { ok = false, msg = W.busy }
+		end
 		if not h.alive or h.inCheck or h.inCine or s.voyage or s.shop or s.loading then
 			return { ok = false, msg = W.busy }
 		end
@@ -226787,6 +226806,10 @@ local function makeG(self, a)
 		end,
 		cam = function()
 			return { x = self.view.camX, y = self.view.camY }
+		end,
+		-- 내가 쓴 기술인가(2026-12-08 — 화면 전체를 덮는 그림은 내 것에만: 남의 파공권이 내 화면을 깨던 것)
+		own = function()
+			return a.own == true
 		end,
 		pose = function() -- 지금 그 사람의 동작 · 장(0부터) — 각성기의 옛 용사가 같은 동작을 크게 따라 한다(2026-11-14 kits/origin.luau)
 			return a.pose
@@ -255468,7 +255491,7 @@ function MapWindow.build(body: Frame, ctx, w: number, _h: number)
 	teleBtn.frame.Visible = false
 	local function showTele(key: string?)
 		teleKey = key
-		teleBtn.frame.Visible = key ~= nil and ctx.teleport ~= nil
+		teleBtn.frame.Visible = key ~= nil and ctx.teleport ~= nil and Tele.live() -- (꺼져 있으면 없다 — 2026-12-08)
 	end
 	local goalTitle = Ui.text(side, "", 0, 208, sw, { color = C.gold })
 	local route = Ui.text(side, "", 0, 221, sw, { lines = WM.SIDE.routeLines, color = C.text })
@@ -323053,7 +323076,14 @@ eq(Cash.unpack({ tele = "x" }).tele, 0, "이상한 저장은 버린다")
 -- ③ 상점 → 보관함 → 가방에서 쓴다
 local p7, p30, pp = Cash.product("tele7"), Cash.product("tele30"), Cash.product("tele")
 expect(p7 and p30 and pp, "상품 셋(7일 · 30일 · 영구)")
-expect(Cash.ready(p7) and Cash.ready(p30), "7일 · 30일은 루나로 바로 산다")
+-- (2026-12-08 사용자 "순간이동의돌은 일단 게임에 들어가면안된다 달빛상점에서 살수없게 일단 막아야해" — 설계 rules.tele.live = false)
+eq(Tele.live(), false, "순간이동은 꺼져 있다(12-08)")
+expect(not Cash.ready(p7) and not Cash.ready(p30) and not Cash.ready(pp), "꺼져 있으면 7일 · 30일 · 영구 모두 살 수 없다")
+for _, row in BM.shop.rows do
+	for _, id in row do
+		expect(id ~= "tele7" and id ~= "tele30" and id ~= "tele", "꺼져 있으면 달빛 상점의 어느 탭에도 없다 " .. id)
+	end
+end
 eq(pp.kind, "pass", "영구는 게임 패스")
 expect(pp.effect and pp.effect.tele == true, "영구 패스의 효과 = 순간이동")
 eq(#Cash.check(), 0, "상품 표가 아이템 표와 맞는다")
@@ -323061,7 +323091,6 @@ for _, d in { 7, 30 } do
 	local g = Items.goods("bm_tele" .. d)
 	expect(g and g.kind == "bmTele" and g.amount == d and g.paid, ("가방의 순간이동의 돌(%d일)"):format(d))
 end
-expect(table.find(BM.shop.rows.conv, "tele7") and table.find(BM.shop.rows.conv, "tele30"), "「편의」 탭에 있다")
 local acct = { bm = Cash.new(), chars = {} }
 local okBuy = Cash.grant(acct, "tele7", "rcpt-tele-1", NOW, 6, 1)
 expect(okBuy, "7일을 샀다")
@@ -323072,6 +323101,9 @@ for _, e in acct.bm.box do
 	end
 end
 eq(inBox, 1, "보관함에 순간이동의 돌(7일) 하나")
+local offUse, offMsg = Cash.use({}, acct, Items.goods("bm_tele7"))
+expect(not offUse and offMsg == W.busy and acct.bm.tele == 0, "꺼져 있으면 가방의 돌이 쓰이지 않는다(날이 붙지 않는다) — " .. tostring(offMsg))
+Tele.RULES.live = true -- (아래는 켰을 때 — 다시 켜는 날을 위해 그대로 본다)
 local okUse, msg = Cash.use({}, acct, Items.goods("bm_tele7"))
 expect(okUse and string.find(msg, "7일 남음", 1, true) ~= nil, "쓰면 7일 — " .. tostring(msg))
 expect(acct.bm.tele > 0 and Tele.left(acct.bm, acct.bm.tele - 7 * DAY) == 7 * DAY, "쓰면 계정에 7일(모듈의 시계 — 시험 틀은 모듈마다 시계를 고정한다)")
@@ -323114,6 +323146,10 @@ handlers.Chars(p, "enter", made.id)
 local s = World.session(p)
 local h = s.hero
 expect(handlers.Tele ~= nil, "서버가 순간이동을 받는다")
+Tele.RULES.live = false
+local off = handlers.Tele(p, "hunt")
+expect(off and off.ok == false and off.msg == W.busy, "꺼져 있으면(12-08) 서버가 받지 않는다")
+Tele.RULES.live = true
 local function at(key)
 	World.jump(p, key)
 	s.loading = nil
@@ -324086,6 +324122,56 @@ do
 	fake.now = 5
 	eq(fake:dropNear(101, 50, 20, me), nil, "dropNear: only someone else's drop nearby - nothing to pick up (the phone button stays 'interact')")
 end
+
+end)
+runTest('250_lune_pagong_own', function()
+-- 「달의 계승자」 — 살라맨더 파공권의 화면 깨짐은 쓴 사람의 화면에만(2026-12-08 사용자 "살라맨더 광역기 주먹으로 화면부수는거 자기한테만 보여야하는데 맵에있는 모두에게 보여버려 버그야").
+--  보는 것: 같은 맵의 다른 사람이 쓴 파공권 → 내 화면에 어두운 유리 · 금 · 주먹 자국 · 조각 · 주황 빛이 없다(맞은 적마다의 불기둥은 있다) · 내가 쓴 것 → 모두 있다 · 적은 둘 다 맞는다.
+local Kit = req("ReplicatedStorage/shared/lune/kits/salamander")
+local ev = nil
+for _, sk in Kit.skills do
+	if sk.id == "sl_wyrm" then
+		ev = sk.segs[1].ev[4]
+	end
+end
+expect(ev ~= nil, "파공권(sl_wyrm)의 주먹 4째 장 그림이 있다")
+
+local function cast(own: boolean)
+	local adds, plays, shards, hurts, timers = 0, {}, 0, 0, {}
+	local tone = { d = 0x220000, n = 0x882200, l = 0xff8800, w = 0xffffff }
+	local mobs = { { x = 300, y = 200, h = 16 }, { x = 500, y = 200, h = 16, boss = true } }
+	local g = {
+		own = own, x = 200, y = 200, dir = 1, tone = tone, s = {}, cam = { x = 0, y = 0 },
+		rnd = function() return 0.5 end,
+		fx = {
+			add = function() adds += 1 end,
+			shards = function() shards += 1 end,
+		},
+		play = function(who) table.insert(plays, who) end,
+		after = function(d, fn) table.insert(timers, { d, fn }) end,
+		stop = function() end, shake = function() end, invert = function() end,
+		mobs = function() return mobs end,
+		hurt = function() hurts += 1 end,
+	}
+	ev(g)
+	table.sort(timers, function(a, b) return a[1] < b[1] end)
+	for _, t in timers do
+		t[2]()
+	end
+	return adds, plays, shards, hurts
+end
+
+local addsMine, playsMine, shardsMine, hurtsMine = cast(true)
+local addsOther, playsOther, shardsOther, hurtsOther = cast(false)
+eq(hurtsMine, 2, "내가 쓴 파공권: 맵의 적 둘이 맞는다")
+eq(hurtsOther, 2, "남이 쓴 파공권도 판정은 그대로(적 둘)")
+expect(table.find(playsMine, "pfx_sl_fistprint") ~= nil, "내가 쓴 것: 화면 가운데에 주먹 자국")
+eq(table.find(playsOther, "pfx_sl_fistprint"), nil, "남이 쓴 것: 내 화면에 주먹 자국이 없다")
+-- 불기둥(적마다 하나 = fx.add 둘) · 불티(적마다 하나 = shards 둘)는 둘 다 · 화면 그림(어두운 유리 · 조각 · 주황 빛 = fx.add 셋 · 가운데 불티 하나)은 내 것에만
+eq(addsOther, 2, "남이 쓴 것: 그림은 맞은 적마다의 불기둥 둘뿐 (" .. addsOther .. ")")
+eq(addsMine, addsOther + 3, "내가 쓴 것: 화면 그림 셋(어두운 유리 · 깨진 조각 · 주황 빛)이 더 있다 (" .. addsMine .. ")")
+eq(shardsOther, 2, "남이 쓴 것: 적마다의 불티만")
+eq(shardsMine, 3, "내가 쓴 것: 화면 가운데 불티가 하나 더")
 
 end)
 runTest('25_lune_reach', function()
@@ -325973,6 +326059,11 @@ do
 			if tb then
 				hits["Hit_r1cc"]()
 				eq(tb.frame.Visible, false, "내가 있는 장소: 순간이동 단추가 없다")
+				local Tele = req("ReplicatedStorage/shared/lune/sim/tele")
+				hits["Hit_town"]()
+				eq(tb.frame.Visible, false, "순간이동이 꺼져 있으면(2026-12-08 사용자 \"일단 막아야해\") 단추가 없다")
+				Tele.RULES.live = true -- (아래는 켰을 때)
+				hits["Hit_r1cc"]()
 				hits["Hit_town"]()
 				eq(tb.frame.Visible, true, "다른 장소(초승달 마을): 순간이동 단추")
 				tb.click()
@@ -341050,8 +341141,11 @@ for _, r in rows do
 		tele = r
 	end
 end
-eq(tele and tele.state, "soon", "순간이동의 돌(아직 없음)은 번호가 있어도 「준비 중」")
-expect(#buttonsNamed(W.soon) >= 1, "화면에 「준비 중」 단추")
+-- (2026-12-08 사용자 "순간이동의돌은 일단 게임에 들어가면안된다 달빛상점에서 살수없게" — 그 전에는 영구 패스가 「준비 중」으로 보였다 · 지금은 어느 탭에도 「준비 중」 상품이 없다)
+eq(tele, nil, "순간이동의 돌(영구)은 「편의」 탭에 없다(12-08 꺼 둠)")
+for _, r in rows do
+	expect(r.id ~= "tele7" and r.id ~= "tele30", "순간이동의 돌(7일 · 30일)도 「편의」 탭에 없다 " .. r.id)
+end
 -- 「구매」 → 먼저 확인 자리(2026-11-11 루나: 묶음이 없어도 1개 · 지금 루나 — 로블록스의 구매 창이 없어 한 번 더 누른다) → 그 자리의 「구매」 → 서버에 묻는다
 local function buttonFramed(name)
 	for _, b in buttons do

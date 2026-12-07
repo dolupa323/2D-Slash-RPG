@@ -259,8 +259,11 @@ for _, r in rows do
 		tele = r
 	end
 end
-eq(tele and tele.state, "soon", "순간이동의 돌(아직 없음)은 번호가 있어도 「준비 중」")
-expect(#buttonsNamed(W.soon) >= 1, "화면에 「준비 중」 단추")
+-- (2026-12-08 사용자 "순간이동의돌은 일단 게임에 들어가면안된다 달빛상점에서 살수없게" — 그 전에는 영구 패스가 「준비 중」으로 보였다 · 지금은 어느 탭에도 「준비 중」 상품이 없다)
+eq(tele, nil, "순간이동의 돌(영구)은 「편의」 탭에 없다(12-08 꺼 둠)")
+for _, r in rows do
+	expect(r.id ~= "tele7" and r.id ~= "tele30", "순간이동의 돌(7일 · 30일)도 「편의」 탭에 없다 " .. r.id)
+end
 -- 「구매」 → 먼저 확인 자리(2026-11-11 루나: 묶음이 없어도 1개 · 지금 루나 — 로블록스의 구매 창이 없어 한 번 더 누른다) → 그 자리의 「구매」 → 서버에 묻는다
 local function buttonFramed(name)
 	for _, b in buttons do

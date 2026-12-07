@@ -9086,6 +9086,9 @@ function World.start()
 			return nil
 		end
 		local h = s.hero
+		if not Tele.live() then -- (꺼져 있다 — 2026-12-08 사용자 "일단 막아야해")
+			return { ok = false, msg = W.busy }
+		end
 		if not h.alive or h.inCheck or h.inCine or s.voyage or s.shop or s.loading then
 			return { ok = false, msg = W.busy }
 		end

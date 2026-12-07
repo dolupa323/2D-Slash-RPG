@@ -47,6 +47,12 @@ local function nodeOf(key: string)
 	return nil, nil
 end
 
+-- 게임에 켜져 있나(2026-12-08 사용자 "순간이동의돌은 일단 게임에 들어가면안된다 달빛상점에서 살수없게 일단 막아야해" — 설계 bm.js rules.tele.live):
+--  꺼져 있으면 상점에 없고(설계의 rows · built에서 뺐다) · 월드맵의 「순간이동」 단추가 없고 · 서버가 받지 않고 · 가방의 돌은 쓰이지 않고 그대로 남는다
+function Tele.live(): boolean
+	return R.live == true
+end
+
 -- 남은 초(기간의 돌 — 영구 패스는 따로)
 function Tele.left(c, now: number): number
 	local t = if typeof(c) == "table" and typeof(c.tele) == "number" then c.tele else 0

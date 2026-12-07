@@ -68,7 +68,14 @@ eq(Cash.unpack({ tele = "x" }).tele, 0, "이상한 저장은 버린다")
 -- ③ 상점 → 보관함 → 가방에서 쓴다
 local p7, p30, pp = Cash.product("tele7"), Cash.product("tele30"), Cash.product("tele")
 expect(p7 and p30 and pp, "상품 셋(7일 · 30일 · 영구)")
-expect(Cash.ready(p7) and Cash.ready(p30), "7일 · 30일은 루나로 바로 산다")
+-- (2026-12-08 사용자 "순간이동의돌은 일단 게임에 들어가면안된다 달빛상점에서 살수없게 일단 막아야해" — 설계 rules.tele.live = false)
+eq(Tele.live(), false, "순간이동은 꺼져 있다(12-08)")
+expect(not Cash.ready(p7) and not Cash.ready(p30) and not Cash.ready(pp), "꺼져 있으면 7일 · 30일 · 영구 모두 살 수 없다")
+for _, row in BM.shop.rows do
+	for _, id in row do
+		expect(id ~= "tele7" and id ~= "tele30" and id ~= "tele", "꺼져 있으면 달빛 상점의 어느 탭에도 없다 " .. id)
+	end
+end
 eq(pp.kind, "pass", "영구는 게임 패스")
 expect(pp.effect and pp.effect.tele == true, "영구 패스의 효과 = 순간이동")
 eq(#Cash.check(), 0, "상품 표가 아이템 표와 맞는다")
@@ -76,7 +83,6 @@ for _, d in { 7, 30 } do
 	local g = Items.goods("bm_tele" .. d)
 	expect(g and g.kind == "bmTele" and g.amount == d and g.paid, ("가방의 순간이동의 돌(%d일)"):format(d))
 end
-expect(table.find(BM.shop.rows.conv, "tele7") and table.find(BM.shop.rows.conv, "tele30"), "「편의」 탭에 있다")
 local acct = { bm = Cash.new(), chars = {} }
 local okBuy = Cash.grant(acct, "tele7", "rcpt-tele-1", NOW, 6, 1)
 expect(okBuy, "7일을 샀다")
@@ -87,6 +93,9 @@ for _, e in acct.bm.box do
 	end
 end
 eq(inBox, 1, "보관함에 순간이동의 돌(7일) 하나")
+local offUse, offMsg = Cash.use({}, acct, Items.goods("bm_tele7"))
+expect(not offUse and offMsg == W.busy and acct.bm.tele == 0, "꺼져 있으면 가방의 돌이 쓰이지 않는다(날이 붙지 않는다) — " .. tostring(offMsg))
+Tele.RULES.live = true -- (아래는 켰을 때 — 다시 켜는 날을 위해 그대로 본다)
 local okUse, msg = Cash.use({}, acct, Items.goods("bm_tele7"))
 expect(okUse and string.find(msg, "7일 남음", 1, true) ~= nil, "쓰면 7일 — " .. tostring(msg))
 expect(acct.bm.tele > 0 and Tele.left(acct.bm, acct.bm.tele - 7 * DAY) == 7 * DAY, "쓰면 계정에 7일(모듈의 시계 — 시험 틀은 모듈마다 시계를 고정한다)")
@@ -129,6 +138,10 @@ handlers.Chars(p, "enter", made.id)
 local s = World.session(p)
 local h = s.hero
 expect(handlers.Tele ~= nil, "서버가 순간이동을 받는다")
+Tele.RULES.live = false
+local off = handlers.Tele(p, "hunt")
+expect(off and off.ok == false and off.msg == W.busy, "꺼져 있으면(12-08) 서버가 받지 않는다")
+Tele.RULES.live = true
 local function at(key)
 	World.jump(p, key)
 	s.loading = nil

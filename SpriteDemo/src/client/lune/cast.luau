@@ -234,6 +234,10 @@ local function makeG(self, a)
 		cam = function()
 			return { x = self.view.camX, y = self.view.camY }
 		end,
+		-- 내가 쓴 기술인가(2026-12-08 — 화면 전체를 덮는 그림은 내 것에만: 남의 파공권이 내 화면을 깨던 것)
+		own = function()
+			return a.own == true
+		end,
 		pose = function() -- 지금 그 사람의 동작 · 장(0부터) — 각성기의 옛 용사가 같은 동작을 크게 따라 한다(2026-11-14 kits/origin.luau)
 			return a.pose
 		end,

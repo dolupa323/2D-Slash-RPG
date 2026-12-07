@@ -903,6 +903,9 @@ function Cash.use(h, acct, def): (boolean?, string?)
 		return true, ("장비 · 재료 %s배 — %d분 남음"):format(tostring(R.drop.mul), math.ceil(h.dropLeft / 60))
 	elseif def.kind == "bmTele" then
 		-- 순간이동의 돌(2026-12-07 S674): 계정에 날수(amount)를 더한다 — 실제 날짜로 준다 · 남은 것이 있으면 그 뒤에(365일까지)
+		if not Tele.live() then -- (꺼져 있으면 쓰이지 않고 가방에 그대로 — 2026-12-08)
+			return nil, Tele.WORDS.busy
+		end
 		local now = os.time()
 		local done, why = Tele.add(c, def.amount, now)
 		if not done then
