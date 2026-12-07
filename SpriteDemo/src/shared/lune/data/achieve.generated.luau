@@ -473,8 +473,6 @@ return {
 			{ id = "firstsnow", name = "첫눈을 기다린 자", color = "#BFE6FF", rule = "event", class = false, boss = false, line = "2026년 겨울 카운트다운의 여덟 날을 모두 채운 사람" },
 			{ id = "chickgrad", name = "다 자란 병아리", color = "#FFE27A", rule = "event", class = false, boss = false, line = "병아리 지원을 Lv.100까지 마친 사람" },
 			{ id = "chickweek", name = "부지런한 병아리", color = "#FFF1B0", rule = "event", class = false, boss = false, line = "병아리 출석 일곱 칸을 모두 채운 사람" },
-			{ id = "yut10", name = "윷판의 한량", color = "#E8C98A", rule = "event", class = false, boss = false, line = "윷놀이에서 사람과 겨뤄 열 판을 이긴 사람" },
-			{ id = "yut50", name = "윷판의 신선", color = "#F2DFA8", rule = "event", class = false, boss = false, line = "윷놀이에서 사람과 겨뤄 쉰 판을 이긴 사람" },
 			{ id = "burnmoon", name = "타오르는 달빛", color = "#FF9D5C", rule = "event", class = false, boss = false, line = "달빛 버닝으로 Lv.100에 닿은 사람" },
 			{ id = "burnfull", name = "꺼지지 않는 달빛", color = "#FFD86B", rule = "event", class = false, boss = false, line = "달빛 버닝으로 Lv.150에 닿은 사람" },
 			{ id = "snowpicker", name = "눈꽃 수집가", color = "#BFE6FF", rule = "event", class = false, boss = false, line = "눈꽃 달밤에 눈꽃 300개를 모은 사람" },

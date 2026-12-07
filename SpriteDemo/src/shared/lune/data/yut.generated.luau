@@ -3,6 +3,7 @@
 --  throwSec · moveSec = 차례의 시간(넘기면 컴퓨터가 둔다) · botSec = 컴퓨터가 두기 전에 기다리는 초 · stepSec · throwShow = 화면의 움직임 · endStay = 끝난 판을 보여 주는 초 · maxTables = 한 서버의 판 수 ·
 --  titles = 이긴 판 수의 칭호 · colors = 자리의 색 · spots = 29밭의 자리(0 ~ 1) · big = 큰 밭 · look = 창의 치수 · words = 화면의 글. 셈 = shared/lune/sim/yut.luau
 return {
+	live = false,
 	seats = 4,
 	minPlay = 2,
 	pieces = 4,

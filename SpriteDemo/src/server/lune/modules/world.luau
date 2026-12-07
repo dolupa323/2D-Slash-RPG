@@ -8045,6 +8045,9 @@ function World.start()
 		}
 	end
 	Net.OnServer("Yut", Analytics.wrap("Yut", function(player, action: string, a: any, b: any)
+		if not require(lune.data["yut.generated"]).live then
+			return nil -- (게임에 내놓기 전 — 공방 design/yut.js live: 2026-12-07 S671 「지금은 게임에 넣지마」)
+		end
 		local s = sessions[player]
 		if not s or not s.acct or not s.hero then
 			return nil

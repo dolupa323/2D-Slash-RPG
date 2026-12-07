@@ -56,8 +56,13 @@ do
 	end
 	eq(n, 29, "네 길이 29밭을 모두 지난다")
 	eq(#Yut.ROUTES[1], 20, "바깥 한 바퀴 = 20밭(참먹이에서 참먹이까지)")
+	-- 칭호 둘은 게임에 내놓았을 때만 칭호 목록에(D.live — 2026-12-07 S671 사용자 「지금은 게임에 넣지마」 → false)
 	for _, t in D.titles do
-		expect(Titles.def(t.id) ~= nil, "칭호 " .. t.id .. "이 있다")
+		if D.live then
+			expect(Titles.def(t.id) ~= nil, "칭호 " .. t.id .. "이 있다")
+		else
+			expect(Titles.def(t.id) == nil, "내놓기 전이라 칭호 " .. t.id .. "는 목록에 없다")
+		end
 	end
 end
 
