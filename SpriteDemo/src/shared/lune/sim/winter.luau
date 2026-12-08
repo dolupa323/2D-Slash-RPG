@@ -230,6 +230,7 @@ function Winter.pack(t)
 		snow = t.snow or 0, -- 마을 눈싸움에서 맞힌 수(2026-11-28 — sim/snowball.luau)
 		xm = require(script.Parent.xmas).pack(t.xm), -- 크리스마스의 받은 선물(2026-11-28 — sim/xmas.luau)
 		sr = require(script.Parent.santa).pack(t.sr), -- 산타 레이드(2026-12-02 — sim/santa.luau: 그날 받은 수 · 쓰러뜨린 수 · 썰매)
+		rc = require(script.Parent.race).pack(t.rc), -- 루돌프 레이싱(2026-12-08 S680 — sim/race.luau: 그날 받은 판 · 완주 · 1등 · 가장 빠른 기록)
 		mo = More.pack(t.mo), -- 겨울 내내(2026-12-01 — sim/winterMore.luau)
 	}
 end
@@ -249,6 +250,7 @@ function Winter.unpack(v: any)
 	t.snow = if whole(v.snow, 0, 1e7) then v.snow else 0 -- 마을 눈싸움에서 맞힌 수(2026-11-28)
 	t.xm = require(script.Parent.xmas).unpack(v.xm) -- 크리스마스의 받은 선물(2026-11-28)
 	t.sr = require(script.Parent.santa).unpack(v.sr) -- 산타 레이드(2026-12-02)
+	t.rc = require(script.Parent.race).unpack(v.rc) -- 루돌프 레이싱(2026-12-08 S680)
 	t.mo = More.unpack(v.mo) -- 겨울 내내(2026-12-01)
 	if typeof(v.burnGot) == "table" then
 		for _, lv in v.burnGot do

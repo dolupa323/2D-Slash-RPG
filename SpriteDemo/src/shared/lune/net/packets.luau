@@ -80,6 +80,7 @@ local packets = {
 	Winter = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any }, RateLimit = { PerSecond = 3, Burst = 6 } },
 	Chick = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any }, RateLimit = { PerSecond = 4, Burst = 8 } }, -- 병아리 지원(2026-12-05 S649 — sim/chick.luau): "view" · "take" 레벨(성장 보상 한 칸) · "att" 칸(출석 한 칸) → { ok, msg?, view, cash? }
 	Xmas = { Kind = "Function", Direction = "ClientToServer", Args = { t.string }, RateLimit = { PerSecond = 2, Burst = 4 } }, -- 크리스마스(2026-11-28 — sim/xmas.luau): "view" · "claim" → { ok, msg?, view, got?, cash? }
+	Race = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any }, RateLimit = { PerSecond = 6, Burst = 12 } }, -- 루돌프 레이싱(2026-12-08 S680 — server raceGame.luau): "view" · "join" · "cancel" · "use" 보는 쪽 · "out" → { ok, msg?, view?, k?, t? }
 	Yut = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any, t.any }, RateLimit = { PerSecond = 6, Burst = 12 } }, -- 윷놀이(2026-12-07 S670 — server yutGame.luau): "list" · "make" · "join" 판 · "leave" · "bot" · "botOut" · "start" · "throw" · "move" 윷의 몇째 · 밭|"new" → { ok, msg?, list, view? }
 	Countdown = { Kind = "Function", Direction = "ClientToServer", Args = { t.string }, RateLimit = { PerSecond = 2, Burst = 4 } }, -- 겨울 카운트다운: "view" · "claim" → { view, fresh?, got?, why?, title? }(2026-11-24)
 	-- 업적(2026-10-15): "view" = { view = { score, rows = { [id] = { have, need, st } } } } · "claim" id = 그 업적의 보상 · "all" = 받을 것을 모두 { view, got, why }
@@ -152,6 +153,7 @@ local packets = {
 	SnowHit = { Kind = "Event", Direction = "ServerToClient", Doc = "마을 눈싸움: 눈덩이가 맞았다 — 장면, 맞은 사람의 번호, 맞은 자리 x, y, 피해, 던진 사람의 번호(같은 맵 모두에게 — 흰 눈가루 · 숫자 · 그 눈덩이를 거둔다)" },
 	SnowMatch = { Kind = "Event", Direction = "ServerToClient", Doc = "대형마을의 눈싸움 한 판(2026-12-01): 내 머리 위에 띄울 글(든 팀 · 점수), 팀(1 청 · 2 백)" },
 	YutState = { Kind = "Event", Direction = "ServerToClient", Doc = "윷놀이(2026-12-07 S670): 내가 앉은 판이 바뀌었다 — { id, host, phase(wait · play · end · closed), seats, st(규칙의 판), left(내 차례의 남은 초), close, ev(마지막 일), seq, counted }" },
+	RaceEv = { Kind = "Event", Direction = "ServerToClient", Doc = "루돌프 레이싱(2026-12-08 S680 — server raceGame.luau): 종류, 판 — queue { n, max, left, at } · start { id, key, me, racers, load } · count { go } · st { list, t, after } · me(나의 일: cp · lap · final · pad · box) · box { i, back } · trap { id, uid, res } · fin { uid, place, time, after } · throw { from, to, res, fly, dir } · ice { id, x, y, owner, life } · item { uid, k, t } · gone { uid } · result { rows, board, close, daily } · msg { text } · bye" },
 	Santa = { Kind = "Event", Direction = "ServerToClient", Doc = "산타 레이드(2026-12-02 — sim/santa.luau Santa.snap): 장면, 산타의 판 { id, ph, t, x, dir, y, from, to, hp, max } — 처음 들어설 때 · 바뀔 때 · 2초마다" },
 	SnowHave = { Kind = "Event", Direction = "ServerToClient", Doc = "마을 눈싸움: 내가 든 눈덩이의 수(뭉치거나 던진 뒤 · 맵을 옮기면 0) · 이번에 맞힌 누적 수(칭호까지 — 없으면 nil)" },
 	Act = { Kind = "Event", Direction = "ServerToClient", Doc = "다른 사람이 기술을 쓴다: 누구, 기술, 구간, x, y, 보는 쪽, 모은 단계(힘 모으기 — 없으면 0), 살라맨더의 강화판인가, 사출기의 모습(0 안 배움 · 1 켬 · 2 끔 — 무니의 모드, 2026-11-19)" },

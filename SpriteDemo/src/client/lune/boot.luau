@@ -452,7 +452,7 @@ end
 --  그때 내리지 않는다) · 대쉬가 없는 탈것(할로윈 늑대 · 쿠폰의 떠도는 책)이면 false → 전처럼 내리고 그 직업의 대쉬
 state.rideDashTry = function(): boolean
 	local body = state.body
-	if not (state.ride and state.ride:riding()) or not body or body.climb ~= nil or state.skill or state.dead or state.busy then
+	if not (state.ride and state.ride:riding()) or not body or body.climb ~= nil or state.skill or state.dead or state.busy or require(script.Parent.raceView).active() then -- (루돌프 레이싱 동안은 탄 채 대쉬도 없다 — 2026-12-08 S680)
 		return false
 	end
 	local m = RideView.MOUNT[state.ride.rideId]
@@ -584,6 +584,7 @@ local function enterScene(key: string, x: number, y: number, room)
 	end
 	state.ambient.enter(state.view, scene)
 	require(script.Parent.santaView).enter(state.view, key) -- 산타 레이드(2026-12-02 — 산타가 내려오는 마을이면 그릴 층을 둔다 · 판은 서버의 Santa 패킷)
+	require(script.Parent.raceView).enter(state.view, key, scene) -- 루돌프 레이싱(2026-12-08 S680): 레이스의 방이면 체크포인트 · 선물 상자 · 얼음길을 짓는다(아니면 걷는다)
 	-- 지난 보스 방의 장치 화면(그 방의 보스 · 몬스터 · 장면을 붙들고 있다 — 쓸 때 그 방의 것으로 다시 짓는다 · 2026-11-19)
 	state.lava, state.twin, state.clockView, state.heads, state.seal, state.thief = nil, nil, nil, nil, nil, nil
 	if state.frost then
@@ -1083,6 +1084,8 @@ end
 local function actKind(x: number, y: number): string?
 	if state.dead then
 		return nil
+	elseif require(script.Parent.raceView).active() then
+		return if require(script.Parent.raceView).hasItem() then "race" else nil -- 루돌프 레이싱(2026-12-08 S680): 폰의 상호작용 단추 = 든 아이템을 쓴다
 	elseif require(script.Parent.runeView).ready(x, y) then
 		return "rune"
 	elseif state.fx and state.fx:dropNear(x, y, RULES.pickup, state.myId) then
@@ -1110,6 +1113,9 @@ end
 --  hudOnly = 스킬 칸(화면 아래 줄)을 숨기는가 · 「기술을 배웠다」를 알리는가만 볼 때: 매크로 확인은 빼고 새 캐릭터의 잠금만(2026-11-07 — 매크로 확인이 떠 있는 동안 스킬 칸이 사라졌다가
 --   확인을 끝내도 다음 내 상태가 올 때까지 돌아오지 않았다: 사용자 "매크로 확인 떠서 하고나서 스킬버튼 누르면 스킬창 안뜨는 버그")
 local function skillsLocked(hudOnly: boolean?): boolean
+	if require(script.Parent.raceView).active() then
+		return true -- 루돌프 레이싱(2026-12-08 S680): 레이스 동안은 기술을 쓰지 않는다(모두 같은 썰매 · 같은 빠르기 — 서버도 받지 않는다)
+	end
 	if not hudOnly and require(script.Parent.ui.macroWindow).isOpen() then
 		return true -- 매크로 확인 문제가 떠 있는 동안은 스킬을 쓰지 못한다(서버도 받지 않는다 — 2026-10-24)
 	end
@@ -1833,7 +1839,7 @@ local function step()
 		state.sendPotion(nil)
 	end
 	-- 탈것 타기 · 내리기(N — 제가 정한 키 · 2026-10-20): 고른 탈것으로(없으면 알린다 — 상점에서 산다)
-	if Input.take("ride") and not state.dead then
+	if Input.take("ride") and not state.dead and not require(script.Parent.raceView).active() then -- (루돌프 레이싱 동안은 썰매에서 내리지 않는다 — 2026-12-08 S680)
 		state.toggleRide(nil)
 	end
 	-- 창을 여는 키(아직 열리지 않은 창은 Windows가 열어 주지 않는다 — 누른 키는 여기서 받아 버린다)
@@ -1844,7 +1850,11 @@ local function step()
 	end
 	-- 줍기: 누르고 있으면 가까운 것부터 차례로
 	state.pickT -= STEP
-	if Input.held("pickup") and state.pickT <= 0 then
+	if require(script.Parent.raceView).active() then
+		if Input.take("pickup") then
+			require(script.Parent.raceView).use(state.dir) -- 루돌프 레이싱(2026-12-08 S680): 줍기 키(폰은 상호작용 단추) = 든 아이템을 쓴다
+		end
+	elseif Input.held("pickup") and state.pickT <= 0 then
 		local id = state.fx:dropNear(body.x, body.y, RULES.pickup, state.myId)
 		if id then
 			Net.FireServer("Pickup", id)
@@ -1957,6 +1967,7 @@ local function step()
 			state.chillTill = nil
 		end
 	end
+	input = require(script.Parent.raceView).input(input, body) -- 루돌프 레이싱(2026-12-08 S680): 출발 전 · 맞아서 멈칫 = 서 있는다 · 빠르기 = 레이스의 것(레이스의 방에서만 — 아니면 그대로)
 	local airWas = body.air or 0
 	-- 뛰고 내려서는 소리(2026-11-24 — Music.moveSound): 이 걸음의 앞뒤를 견준다
 	local moveWas = { ground = body.ground == true, y = body.y, air = airWas }
@@ -2188,6 +2199,7 @@ local function draw(dt: number)
 			end
 		end
 	end
+	me.sil = if require(script.Parent.raceView).flashing() then 0xFFFFFF else nil -- 루돌프 레이싱의 마지막 바퀴: 하얗게 깜빡인다(크레이지아케이드 — 2026-12-08 S680)
 	cast:look(me, state.sprite, poseClip, poseFrame, hx, hy, state.dir, alpha)
 	state.drawX, state.drawY = hx, hy -- 몸을 그린 자리(탄 동안은 안장 위 — 채팅 말풍선이 이 머리 위에 뜬다: 2026-12-05)
 	-- 쓰러지는 동작이 끝나면 몸 대신 비석이 선다
@@ -2441,6 +2453,7 @@ local function draw(dt: number)
 		state.ambient.update(dt) -- 맵의 움직이는 장식(2026-11-10)
 	end
 	require(script.Parent.santaView).update(dt) -- 산타 레이드(2026-12-02)
+	require(script.Parent.raceView).update(dt, state.body, state.dir) -- 루돌프 레이싱(2026-12-08 S680): 화면 틀 · 맵 위의 것 · 카메라를 달리는 쪽으로
 	-- 주민의 혼잣말(2026-10-14 — 머리 위 말풍선은 이것만): 가까이(IDLE.near) 있는 주민이 IDLE.gap초마다 한 줄. 한 번에 한 명 · 대화창이 떠 있으면 쉰다
 	--  장면(퀘스트 연출)이 도는 동안도 쉰다(2026-10-29 제보 — 장의 제목 「제3장 · … / 제4편 · …」 띠 위에 주민의 말풍선이 먼저 보였다)
 	if state.view and not Talk.npc and not Talk.saying() and not CineView.active() then
@@ -3616,6 +3629,17 @@ local function listen()
 	-- 산타 레이드(2026-12-02 — client/lune/santaView.luau): 산타의 판 · 산타가 던진 눈덩이(던진 사람 -1)면 던지는 자세
 	Net.OnClient("Santa", function(key, snap)
 		require(script.Parent.santaView).snap(key, snap)
+	end)
+	-- 루돌프 레이싱(2026-12-08 S680 — client/lune/raceView.luau · 서버 raceGame.luau): 줄 · 출발 · 등수 · 나의 일 · 아이템 · 결과
+	Net.OnClient("RaceEv", function(kind, v)
+		require(script.Parent.raceView).on(kind, v)
+		if kind == "result" or kind == "bye" or kind == "queue" then
+			task.defer(function()
+				if state.me then
+					Windows.refresh(state.me) -- (크리스마스 창의 레이스 칸)
+				end
+			end)
+		end
 	end)
 	require(script.Parent.snowFight).onSantaThrow = function()
 		require(script.Parent.santaView).threw()
@@ -5170,6 +5194,35 @@ function Boot.start()
 		xmas = function()
 			return state.xm
 		end,
+		-- 루돌프 레이싱(2026-12-08 S680 — 크리스마스 창의 레이스 칸): 서버가 준 판 · 참가 · 그만(서버가 정한다)
+		race = function() -- (서버가 준 판 · 줄에 선 동안의 { n, max, leftAt } · 그 시계 — 창이 출발까지의 초를 센다)
+			local RV = require(script.Parent.raceView)
+			return state.race, RV.queue, RV.clock()
+		end,
+		raceFetch = function()
+			task.spawn(function()
+				local ok, res = pcall(Net.Invoke, "Race", "view")
+				if ok and res and res.view then
+					state.race = res.view
+					if state.me then
+						Windows.refresh(state.me)
+					end
+				end
+			end)
+		end,
+		raceDo = function(action: string)
+			local ok, res = pcall(Net.Invoke, "Race", action)
+			if not ok or not res then
+				return nil
+			end
+			if res.view then
+				state.race = res.view
+			end
+			if action == "cancel" and res.ok then
+				require(script.Parent.raceView).queue = nil
+			end
+			return res
+		end,
 		xmasFetch = function()
 			task.spawn(function()
 				local ok, res = pcall(Net.Invoke, "Xmas", "view")
@@ -5914,6 +5967,28 @@ function Boot.start()
 	QuestHud.init(Hud.root)
 	BossView.init(Hud.root)
 	RiftView.init(Hud.root)
+	require(script.Parent.raceView).init(Hud.root, { -- 루돌프 레이싱(2026-12-08 S680)
+		invoke = function(action: string, a: any)
+			local ok, res = pcall(Net.Invoke, "Race", action, a)
+			if ok and res and res.view then
+				state.race = res.view
+			end
+			return if ok then res else nil
+		end,
+		keyText = function(): string
+			local k = Input.BIND.pickup
+			return if k then k.Name else "Z"
+		end,
+		touch = function(): boolean
+			return Touch.on == true
+		end,
+		note = function(text: string)
+			Chat.note(text)
+		end,
+		final = function(on: boolean)
+			Music.speed(if on then 1.15 else 1) -- 마지막 바퀴에 음악이 빨라진다(크레이지아케이드 — 제가 정한 배: 1.15)
+		end,
+	})
 	VoyageView.init(Hud.root)
 	VistaView.init(Hud.root)
 	Guide.init(Hud.root)
@@ -6866,7 +6941,7 @@ function Boot.start()
 				-- 단추의 글씨와 같은 셈(위 actKind — 2026-12-03): 룬이 1순위(2026-11-12 사용자 "무조건 룬이 1순위로") → 떨어진 것 → 상자 · 문 · 퀘스트의 자리 · 주민 · 경관 →
 				--  곁에 아무것도 없을 때만 마을 눈싸움의 「눈 줍기」(줍기 키와 같은 길). 그 전에는 주민 · 문만 피해 퀘스트의 자리 앞에서도 눈을 뭉쳤다
 				local kind = if state.body then actKind(state.body.x, state.body.y) else nil
-				Input.press(if kind == "pickup" or kind == "snow" then "pickup" else "up")
+				Input.press(if kind == "pickup" or kind == "snow" or kind == "race" then "pickup" else "up")
 			end
 		end,
 		onChat = function()

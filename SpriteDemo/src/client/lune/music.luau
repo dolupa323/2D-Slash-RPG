@@ -84,6 +84,13 @@ function Music.play(key: string?)
 	playing[key] = { sound = sound, want = 1, at = 0, base = def.volume }
 end
 
+-- 지금 곡의 빠르기(1 = 보통 — 루돌프 레이싱의 마지막 바퀴: 2026-12-08 S680 크레이지아케이드처럼 마지막 바퀴에 음악이 빨라진다). 곡이 바뀌면 새 곡은 보통 빠르기
+function Music.speed(mul: number)
+	for key, p in playing do
+		p.sound.PlaybackSpeed = if key == Music.now then mul else 1
+	end
+end
+
 -- 그 장면의 곡을 튼다
 function Music.scene(sceneKey: string)
 	Music.play(MUSIC.scene[sceneKey] or MUSIC.scene[string.match(sceneKey, "^(.-)#c?w?p?[nh]?%d+$") or ""]) -- 토벌의 방(rf1#3)은 그 장면(rf1)의 곡

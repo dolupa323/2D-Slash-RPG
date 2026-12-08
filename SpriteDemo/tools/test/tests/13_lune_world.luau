@@ -2454,6 +2454,8 @@ do
 	for key, scn in SCENES.scenes do
 		if SCENES.homes[key] then
 			expect(scn.ret == false, "마을 자신은 돌아갈 곳이 없다 " .. key)
+		elseif scn.race then
+			expect(scn.ret == false, "루돌프 레이싱의 방에서는 귀환 주문서를 쓰지 않는다(결과판의 「나가기」로 — 2026-12-08 S680) " .. key)
 		elseif key ~= "dream" and not scn.ship and not scn.dojo and not scn.jail then -- (검정 방 — 매크로 감옥 2026-11-11: 귀환 주문서를 쓰지 않는다 · 시험 154) -- (꿈 · 배와 비행선의 갑판은 쓸 수 없다 · 개인 연무장은 들어온 마을로 — 서버가 그때 정한다: 시험 91)
 			expect(typeof(scn.ret) == "string" and SCENES.homes[scn.ret] == true, ("가장 가까운 마을이 있다 %s → %s"):format(key, tostring(scn.ret)))
 		end

@@ -2850,5 +2850,17 @@
  "chars_84.png": {
   "hash": "4e50c9150edebdf0a0a92af4d4f603de",
   "id": "rbxassetid://72074889190698"
+ },
+ "ground_xm_race_1.png": {
+  "hash": "1c4b6d69053963869afcd1ff5f6f989d",
+  "id": "rbxassetid://118461787159540"
+ },
+ "ground_xm_race_2.png": {
+  "hash": "fb3c07b4148fe48500960185fa65452c",
+  "id": "rbxassetid://121842728067131"
+ },
+ "ground_xm_race_3.png": {
+  "hash": "298d6ad05dabcc6a69b2acb4e7bcd6b1",
+  "id": "rbxassetid://129319022240712"
  }
 }

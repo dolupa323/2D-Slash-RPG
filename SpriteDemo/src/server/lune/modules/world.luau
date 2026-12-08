@@ -197,7 +197,7 @@ local function roster(key: string)
 	for _, s in inRoom(key) do
 		-- pet = 꺼내 둔 펫 · ride = 탄 탈것(2026-10-20 — 다른 사람의 화면도 같이 그린다)
 		local bm = s.acct and s.acct.bm
-		table.insert(list, { id = s.hero.id, name = s.name, class = s.hero.class, level = s.hero.level, pet = bm and bm.petOut or false, pets = if bm then Cash.petsOut(bm) else {}, ride = if s.riding and bm then bm.mount else false, look = s.hero.look, wskin = Cash.heroWskin(s.acct, s.hero), -- wskin = 그 캐릭터가 낀 캐시 무기(2026-11-03 — 전에는 계정의 것)
+		table.insert(list, { id = s.hero.id, name = s.name, class = s.hero.class, level = s.hero.level, pet = bm and bm.petOut or false, pets = if bm then Cash.petsOut(bm) else {}, ride = if s.raceRide then s.raceRide elseif s.riding and bm then bm.mount else false, look = s.hero.look, wskin = Cash.heroWskin(s.acct, s.hero), -- wskin = 그 캐릭터가 낀 캐시 무기(2026-11-03 — 전에는 계정의 것)
 			 dskin = bm and bm.dskin or false, bubble = bm and bm.bubble or false, ntag = bm and bm.ntag or false, title = s.hero.title or false, guild = s.hero.gname or false }) -- ntag = 장착한 이름표 테두리(2026-11-10) -- bubble = 장착한 말풍선 꾸밈(2026-11-07) -- dskin = 장착한 데미지 스킨(2026-10-29 — 그 사람이 때린 숫자의 모습) -- look = 무기 · 로브 색(염색 — 2026-10-22) · wskin = 장착한 캐시 무기(2026-10-23) · title = 단 칭호(2026-10-26)
 	end
 	return list
@@ -475,6 +475,9 @@ end
 -- 그 사람을 그 장면(방)의 (x, y)에 둔다. 파티마다 따로 들어가는 장면이면 그 파티의 방으로 — 부른 쪽은 옮긴 뒤 s.scene을 쓴다(넘긴 key와 다를 수 있다)
 local function place(s, key: string, x: number, y: number, pushed: boolean?)
 	key = roomKeyFor(s, key)
+	if s.race and SCENES.base(key) ~= "xm_race" and World.raceDeps then
+		require(script.Parent.raceGame).left(s, World.raceDeps()) -- 루돌프 레이싱(2026-12-08 S680): 레이스의 방을 다른 길로 떠났다(귀환 주문서 · 관리 이동 …) = 그 판에서 나간 것
+	end
 	if s.gbRun and s.scene and s.scene ~= key and World.gbossFinish and SCENES.base(s.scene) == "in_gboss" then
 		World.gbossFinish(s) -- (2026-11-24) left the guild boss room by any way (scroll, coach, summon, admin move): write the record first
 	end
@@ -1125,6 +1128,9 @@ function World.removePlayer(player)
 	pcall(require(script.Parent.friend).left, s) -- 친구(2026-11-27): 접속 표시 · 받은 · 보낸 친구 신청 · 그 사람의 귓속말 채널을 걷는다
 	if World.yutDeps then
 		pcall(require(script.Parent.yutGame).left, s, World.yutDeps()) -- 윷놀이(2026-12-07 S670): 기다리는 판 = 자리를 비운다 · 두는 판 = 컴퓨터가 이어서 둔다
+	end
+	if s and World.raceDeps then
+		pcall(require(script.Parent.raceGame).left, s, World.raceDeps()) -- 루돌프 레이싱(2026-12-08 S680): 줄에서 빼고 · 달리던 판에서는 나간 것으로
 	end
 	leaving[player.UserId] = true -- 나가며 저장하는 중(같은 서버로 곧바로 다시 들어오면 이 저장이 끝난 뒤에 읽는다 — addPlayer)
 	if s and s.hero and s.gbRun and World.gbossFinish then
@@ -1912,6 +1918,14 @@ local function onMove(player, x: number, y: number, dir: number, key: any)
 			return
 		end
 	end
+	if s.race and World.raceDeps and not require(script.Parent.raceGame).move(s, hero.x, hero.y, x, y, World.raceDeps()) then
+		-- 루돌프 레이싱(2026-12-08 S680 — server raceGame.luau): 출발 전 · 맞아서 멈칫한 동안 · 레이스의 빠르기를 넘는 걸음은 받지 않는다 — 화면을 되돌린다(위와 같이)
+		if World.now - (s.warpSent or -9) > 0.5 then
+			s.warpSent = World.now
+			fire("Warp", player, hero.x, hero.y)
+		end
+		return
+	end
 	s.jumped = false
 	s.moveBudget = math.max(0, s.moveBudget - dx)
 	s.upBudget = math.max(0, s.upBudget - up)
@@ -2493,6 +2507,9 @@ end
 
 local function onSkill(player, id: string, seg: number, x: number, y: number, dir: number, hot: boolean?) -- hot = 화면이 그 판을 살라맨더의 강화판으로 그렸는가(2026-11-04 — sim/kit.luau Kit.empower)
 	local s = sessions[player]
+	if s and s.race then
+		return -- 루돌프 레이싱(2026-12-08 S680): 레이스 동안은 기술을 쓰지 않는다(모두 같은 썰매 · 같은 빠르기 — 화면도 막는다)
+	end
 	if s and s.hero then
 		-- 기술을 쓴다 = 화면이 열렸다(옮긴 뒤의 긴 보호를 끝낸다). 단 서버가 옮긴 지 LOAD_STALE초 안이고 새 맵의 자리 보고가 아직 없으면 옮겨지기 전에 떠난 기술일 수 있다 —
 		--  그것으로 긴 보호(LOAD_GUARD)를 끝내지 않는다(2026-11-19 검토: 토벌의 다음 방으로 다 같이 옮겨질 때 치고 있던 사람은 막이 걷히기도 전에 보호가 2.5초로 줄어 맞았다)
@@ -8054,6 +8071,87 @@ function World.start()
 		end
 		return require(script.Parent.yutGame).on(s, action, a, b, World.yutDeps())
 	end, World.session))
+	-- 루돌프 레이싱(2026-12-08 S680 — server raceGame.luau · 셈 sim/race.luau · 수 공방 design/winter.js WINTER.xmas.race):
+	--  사용자 "루돌프레이싱 개발들어가고 다른 래이싱게임들 참고해서만들면된다 크레이지아케이드 레이싱맵같은거". 여기는 이음매만(한 번 지어 두고 쓴다 — 자리 보고마다 부른다)
+	local raceDeps = nil
+	World.raceDeps = function()
+		if raceDeps then
+			return raceDeps
+		end
+		local Xmas = require(lune.sim.xmas)
+		raceDeps = {
+			session = function(uid: number)
+				return byUser[uid]
+			end,
+			fire = fire,
+			toRoom = toRoom,
+			moveGroup = World.moveGroup,
+			moveTo = moveTo,
+			newRoom = function()
+				instSerial += 1
+				return "xm_race#" .. instSerial
+			end,
+			-- 지금 레이스로 데려갈 수 있나: 여느 맵 · 마을(채널의 방 포함)에서 살아 있을 때만 — 보스 · 던전 · 토벌 · 이야기 · 길드 하우스 · 감옥의 방 · 배 위 · 꿈 · 보상의 방 · 매크로 확인 중은 아니다
+			canPull = function(s): boolean
+				if not s.hero or not s.hero.alive or not s.scene or s.race or s.hero.inCheck then
+					return false
+				end
+				local base = SCENES.base(s.scene)
+				local sc = rawget(SCENES.scenes, base)
+				if not sc or sc.inst or sc.rift or sc.jail or sc.race or (sc.bosses and #sc.bosses > 0) then
+					return false
+				end
+				if Voyage.onShip(base) or Tutorial.isDream(base) or (rooms[s.scene] and rooms[s.scene].box) then
+					return false
+				end
+				return true
+			end,
+			placeOk = function(key: string): boolean
+				local sc = rawget(SCENES.scenes, SCENES.base(key))
+				return sc ~= nil and not sc.race
+			end,
+			home = function(s)
+				local h = s.hero
+				local home = if h and h.home and SCENES.homes[h.home] and rawget(SCENES.scenes, h.home) then h.home else SCENES.start
+				local sc = SCENES.scenes[home]
+				return home, sc.spawn.x, sc.spawn.y
+			end,
+			open = function(s): boolean
+				return s.acct ~= nil and s.acct.wn ~= nil and Xmas.on(Xmas.nowOf(s.acct.wn)) -- (관리자의 이벤트 미리 보기면 그 날짜 — Winter.nowOf)
+			end,
+			at = function(s): number
+				return Xmas.nowOf(s.acct and s.acct.wn)
+			end,
+			clock = os.clock,
+			give = function(t, n: number) -- 레이스 한 판의 눈꽃(눈싸움과 같다 — 가방이 차면 false: raceGame이 그 판을 하루의 수에서 되돌린다)
+				if Bag.give(t.hero, require(lune.sim.winter).DATA.coin.id, n) then
+					sendBag(t)
+					return true
+				end
+				return false
+			end,
+			title = function(t, id: string)
+				if t.hero and require(lune.sim.titles).give(t.hero, id) then
+					fire("TitleGot", t.player, { id })
+					markName(t)
+					saveSoon(t)
+					if t.scene then
+						task.defer(sendWho, t.scene)
+					end
+				end
+			end,
+			saveSoon = saveSoon,
+			sendWho = sendWho,
+		}
+		return raceDeps
+	end
+	Net.OnServer("Race", Analytics.wrap("Race", function(player, action: string, a: any)
+		local s = sessions[player]
+		if not s or not s.acct or not s.hero then
+			return nil
+		end
+		return require(script.Parent.raceGame).on(s, action, a, World.raceDeps())
+	end, World.session))
 	-- 병아리 지원(2026-12-05 S649 — sim/chick.luau · 공방 design/chick.js): "view" = 판 · "take" a = 레벨(성장 보상 한 칸 — 병아리 캐릭터로만) · "att" a = 칸(출석 한 칸 — 병아리 캐릭터로만 · 2026-12-06 S656)
 	--  → { ok, msg, view, cash?(펫 · 이름표가 들어 있으면 가진 것) }. 받지 않는 계정이면 view = nil
 	Net.OnServer("Chick", Analytics.wrap("Chick", function(player, action: string, a: any)
@@ -9228,6 +9326,12 @@ function World.start()
 				local okY, errY = pcall(require(script.Parent.yutGame).step, World.yutDeps())
 				if not okY then
 					warn("[yut] " .. tostring(errY))
+				end
+			end
+			if World.raceDeps then -- 루돌프 레이싱(2026-12-08 S680): 줄 · 출발 · 등수 · 끝 · 돌려보내기(0.2초마다)
+				local okR, errR = pcall(require(script.Parent.raceGame).step, World.raceDeps())
+				if not okR then
+					warn("[race] " .. tostring(errR))
 				end
 			end
 		end

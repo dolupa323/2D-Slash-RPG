@@ -222,7 +222,7 @@ end
 --  CAM_JUMP도트보다 벌어지면 따라붙기 시작해 초당 CAM_RATE의 빠르기로 좁힌다 · 캐릭터는 화면 끝에서 CAM_EDGE도트 안으로는 늘 들어온다 · 400도트 넘게(장면 · 문)는 곧바로. 숫자는 제가 정한 것
 local CAM_JUMP, CAM_RATE, CAM_EDGE = 24, 12, 28
 function SceneView:update(heroX: number, heroY: number, clock: number, grounded: boolean?)
-	local want = self.camOverride or heroX
+	local want = self.camOverride or (heroX + (self.camLead or 0)) -- camLead = 달리는 쪽으로 앞당김(루돌프 레이싱 — raceView.luau가 부드럽게 바꾼다 · 2026-12-08 S680)
 	local cdt = if self.camClock then math.clamp(clock - self.camClock, 0, 0.1) else 0
 	self.camClock = clock
 	if not self.camXf or math.abs(want - self.camXf) > 400 or self.camOverride then
