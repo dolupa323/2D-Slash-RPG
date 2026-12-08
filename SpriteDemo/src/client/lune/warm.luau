@@ -151,6 +151,11 @@ function Warm.group(name: string, imgs: { string })
 	end
 end
 
+-- 조각을 담는 틀(없으면 nil) — 장면의 그림 목록을 셀 때 이 아래는 뺀다(boot.luau showLoaded · 2026-12-08)
+function Warm.rootFrame(): Frame?
+	return if root and root.Parent then root else nil
+end
+
 -- 그 무리가 지금 쥔 목록(확인용)
 function Warm.groupOf(name: string): { string }
 	return groups[name] or {}

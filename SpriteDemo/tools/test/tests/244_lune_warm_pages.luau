@@ -217,4 +217,42 @@ runTest("UI의 그림 — 시작할 때 늘 쥔다", function()
 	eq(#Warm.groupOf("ui"), #ui, "ui 무리")
 end)
 
+-- 2026-12-08 누수 고침(사용자 "게임이점점 무거워서 플레이시 랙이걸리는데"): 장면의 그림 목록(Curtain.images)에 Warm의 조각이 섞이면
+--  「scene」 무리가 미리 받아 쥔 판(이웃 장면 · 캐릭터 · 남은 20초의 것)을 다시 쥐어 맵을 옮길 때마다 쥔 판이 쌓이기만 했다 — skip으로 Warm의 틀 아래를 뺀다
+runTest("장면의 그림 목록은 Warm의 조각을 빼고 센다", function()
+	local Curtain = req("Client/lune/curtain")
+	-- 가짜 틀: 장면의 그림 하나 + Warm의 틀(조각 둘)
+	local warmRoot = { Name = "Warm" }
+	local function img(image, under)
+		return {
+			Image = image,
+			IsA = function(_, c)
+				return c == "ImageLabel"
+			end,
+			IsDescendantOf = function(_, x)
+				return x ~= nil and x == under
+			end,
+		}
+	end
+	local kids = { img("rbxassetid://1", nil), img("rbxassetid://2", warmRoot), img("rbxassetid://3", warmRoot), img("rbxassetid://1", nil) }
+	local root = {
+		GetDescendants = function()
+			return kids
+		end,
+	}
+	local all = Curtain.images({ root })
+	eq(#all, 3, "빼지 않으면 조각의 판까지 셋")
+	local scene = Curtain.images({ root }, warmRoot :: any)
+	eq(#scene, 1, "Warm의 틀을 빼면 장면의 그림 하나")
+	eq(scene[1], "rbxassetid://1", "남는 것 = 장면의 그림")
+	-- 장면을 셋 옮겨도 「scene」 무리는 그 장면의 그림만 쥔다(앞 장면의 것을 놓는다)
+	local Preload, Warm = req("Client/lune/preload"), req("Client/lune/warm")
+	Preload.scene(nil, { "rbxassetid://11" })
+	Preload.scene(nil, { "rbxassetid://12" })
+	Preload.scene(nil, { "rbxassetid://13" })
+	local g = Warm.groupOf("scene")
+	eq(#g, 1, "scene 무리 = 지금 장면의 그림만")
+	eq(g[1], "rbxassetid://13", "지금 장면의 그림")
+end)
+
 finish()

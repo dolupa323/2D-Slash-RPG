@@ -1246,6 +1246,13 @@ function Hud.showXpTip(box: Instance)
 	Hud.xpTip = frame
 end
 
+-- 체력의 글 · 띠(내 상태가 올 때 · 체력만 찼을 때 — 2026-12-08 Hp 패킷)
+function Hud.setHp(hp: number, maxHp: number)
+	Hud.hpText:set(Format.hp(hp, maxHp, Hud.hpTextWidth, Ui.measure))
+	HpFx.set(Hud.hpFx, math.clamp(hp / math.max(1, maxHp), 0, 1), hp) -- 띠는 Hud.step이 효과와 함께 그린다
+	Hud.drawHp()
+end
+
 function Hud.setSelf(me)
 	Hud.lastXp = { xp = me.xp, need = me.need, level = me.level }
 	if Hud.xpTip then
@@ -1255,9 +1262,7 @@ function Hud.setSelf(me)
 	Hud.level:set(level)
 	Hud.name:move(Ui.measure(level) + V.nameGap, V.nameY) -- 이름은 레벨 글 바로 뒤에
 	Hud.name.label:SetMaxWidth(UI.hud.vitals.w - Ui.measure(level) - V.nameGap, 1)
-	Hud.hpText:set(Format.hp(me.hp, me.maxHp, Hud.hpTextWidth, Ui.measure))
-	HpFx.set(Hud.hpFx, math.clamp(me.hp / math.max(1, me.maxHp), 0, 1), me.hp) -- 띠는 Hud.step이 효과와 함께 그린다
-	Hud.drawHp()
+	Hud.setHp(me.hp, me.maxHp)
 	Hud.xp:set(me.xp / math.max(1, me.need))
 	Hud.xpText:set(Hud.xpLabel(me.xp, me.need))
 	Hud.markMenu("stat", me.ap > 0)

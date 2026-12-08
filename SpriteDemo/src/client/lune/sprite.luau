@@ -221,33 +221,45 @@ function Sprite:set(clip: string, frame: number, x: number, y: number, dir: numb
 	if self.lookKey then
 		tone(self)
 	end
-	if self.lastF == f and self.lastX == px and self.lastY == py and self.lastFlip == flip and self.lastS == s and self.lastOx == ox and self.lastOy == oy then
+	-- (2026-12-08 최적화) 장 · 쪽 · 크기 · 기준점이 지난번과 같으면 자리(Position)만 고친다 — 걸어가는 사람 · 떠다니는 펫 · 내리는 눈송이는
+	--  매 장면 자리만 바뀌는데, 전에는 크기 · 자르는 자리 · 자르는 크기까지 넷을 모두 새로 쓰고 셈하는 함수(R)도 매번 새로 만들었다
+	local same = self.lastF == f and self.lastFlip == flip and self.lastS == s and self.lastOx == ox and self.lastOy == oy
+	if same and self.lastX == px and self.lastY == py then
 		if not label.Visible then
 			label.Visible = true
 		end
 		return
 	end
-	self.lastF, self.lastX, self.lastY, self.lastFlip, self.lastS, self.lastOx, self.lastOy = f, px, py, flip, s, ox, oy
-	local function R(v: number): number
-		return if exact then v else math.floor(v + 0.5)
+	self.lastX, self.lastY = px, py
+	local offX = if flip then (ox - dx) * s else (ox - dx - w) * s
+	local offY = (oy - dy) * s
+	if not exact then
+		offX, offY = math.floor(offX + 0.5), math.floor(offY + 0.5)
 	end
-	label.Size = UDim2.fromOffset(R(w * s), R(h * s))
-	if dir >= 0 then
-		label.ImageRectOffset = Vector2.new(f[2], f[3])
-		label.ImageRectSize = Vector2.new(w, h)
-		label.Position = UDim2.fromOffset(px - R((ox - dx) * s), py - R((oy - dy) * s))
-	else
-		label.ImageRectOffset = Vector2.new(f[2] + w, f[3])
-		label.ImageRectSize = Vector2.new(-w, h)
-		label.Position = UDim2.fromOffset(px + R((ox - dx - w) * s), py - R((oy - dy) * s))
-	end
-	if self.lookKey then
-		cut(self, f, flip)
+	local pos = if flip then UDim2.fromOffset(px - offX, py - offY) else UDim2.fromOffset(px + offX, py - offY)
+	label.Position = pos
+	if not same then
+		self.lastF, self.lastFlip, self.lastS, self.lastOx, self.lastOy = f, flip, s, ox, oy
+		label.Size = if exact then UDim2.fromOffset(w * s, h * s) else UDim2.fromOffset(math.floor(w * s + 0.5), math.floor(h * s + 0.5))
+		if flip then
+			label.ImageRectOffset = Vector2.new(f[2], f[3])
+			label.ImageRectSize = Vector2.new(w, h)
+		else
+			label.ImageRectOffset = Vector2.new(f[2] + w, f[3])
+			label.ImageRectSize = Vector2.new(-w, h)
+		end
+		if self.lookKey then
+			cut(self, f, flip)
+		end
 	end
 	-- 지금 그린 장의 자리(캐시 무기의 점이 피어오르는 자리를 셈한다 — weaponFx.luau): 왼쪽 위 · 한 점의 크기 · 오른쪽을 보는가 · 장
-	local box = self.box or {}
-	box.x, box.y, box.s, box.right, box.f = label.Position.X.Offset, label.Position.Y.Offset, s, flip, f
-	self.box = box
+	--  (자리는 방금 만든 값에서 읽는다 — 그림의 Position을 다시 읽지 않는다. 값은 같다: UDim2가 자리를 정수로 자른다)
+	local box = self.box
+	if not box then
+		box = {}
+		self.box = box
+	end
+	box.x, box.y, box.s, box.right, box.f = pos.X.Offset, pos.Y.Offset, s, flip, f
 	label.Visible = true
 end
 

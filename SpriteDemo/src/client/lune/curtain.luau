@@ -103,10 +103,14 @@ function Curtain.covered(): boolean
 end
 
 -- 그 틀들 아래에서 쓰이는 그림들(그림마다 한 번씩): 보이는 것도, 숨겨져 있는 것(조금 뒤에 나타날 몬스터 · 쓰러졌을 때의 비석)도, 카메라 밖에 놓인 것도 모두
-function Curtain.images(roots: { Instance }): { string }
+--  skip = 그 틀 아래의 그림은 빼고 센다(2026-12-08 — Warm의 틀: 미리 받아 쥔 판의 조각. 장면의 그림 목록에 섞여 들어가면 한 번 쥔 판을 영영 놓지 못했다)
+function Curtain.images(roots: { Instance }, skip: Instance?): { string }
 	local seen, list = {}, {}
 	for _, root in roots do
 		for _, d in root:GetDescendants() do
+			if skip and d:IsDescendantOf(skip) then
+				continue
+			end
 			if d:IsA("ImageLabel") or d:IsA("ImageButton") then
 				local image = (d :: any).Image
 				if image ~= "" and not seen[image] and not failed[image] then

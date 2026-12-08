@@ -380,9 +380,51 @@ end
 table.clear(sent)
 run(1)
 local snaps = got("Snap", p1)
-expect(#snaps >= 8 and #snaps <= 12, "1초에 열 번쯤 온다 " .. #snaps)
+-- (2026-12-08 최적화: 바뀐 칸만 보낸다 — 바뀌지 않은 칸도 World.SNAP_KEEP(1초)마다 한 번은. 전에는 모든 칸을 초당 열 번)
+expect(#snaps >= 1 and #snaps <= 12, "1초에 열 번까지 온다(바뀐 칸이 있을 때만) " .. #snaps)
 eq(snaps[1].args[1], "hunt", "어느 장면의 것인지")
-eq(#snaps[1].args[2], mobsOf("hunt"), "졸개 수만큼")
+do
+	local ids, n = {}, 0
+	for _, sp in snaps do
+		for _, row in sp.args[2] do
+			if not ids[row[1]] then
+				ids[row[1]] = true
+				n += 1
+			end
+		end
+	end
+	eq(n, mobsOf("hunt"), "1초 안에 모든 졸개가 한 번은 온다")
+end
+-- 줄 끝의 빈 값을 뗀다 · 바뀐 칸만 고른다(World.snapTrim · World.snapDelta)
+do
+	local row = { 7, 10.5, 1, "idle", 0.5, 100, 0, 0, 0, 0, 0, 0 }
+	eq(#World.snapTrim(row), 6, "묶임 · 넘어짐 · 패턴 · 겨눔 · 연속기 · 빠르기가 0이면 뗀다")
+	eq(#row, 12, "보낸 줄을 고치지 않는다(새 표)")
+	eq(#World.snapTrim({ 7, 10.5, 1, "idle", 0.5, 100, 0, 0, 0, 0, 0, 0, 0 }), 13, "높이(13째)의 0은 두다")
+	eq(#World.snapTrim({ 7, 10.5, 1, "idle", 0.5, 100, 0, 0, 0, 0, 0, 0, false, false, 0 }), 15, "겨눈 발판의 높이(15째)의 0은 두다")
+	eq(#World.snapTrim({ 7, 10.5, 1, "idle", 0.5, 100, 0, 0.3, 0, 0, 0, 0, false, 1.2 }), 14, "화상의 남은 초가 있으면 그 앞은 그대로")
+	eq(#World.snapTrim({ 7, 10.5, 1, "idle", 0.5, 100, 0, 0.3, 0, 0, 0, 0 }), 8, "넘어짐(8째)이 있으면 거기까지")
+	local fake = {}
+	local a = { 1, 10, 1, "idle", 0.5, 100, 0, 0, 0, 0, 0, 0 }
+	local b = { 2, 50, -1, "walk", 1.0, 80, 0, 0, 0, 0, 0, 0 }
+	eq(#World.snapDelta(fake, { a, b }, 100), 2, "처음에는 모든 칸")
+	local a2 = table.clone(a)
+	a2[5] = 0.6
+	local b2 = table.clone(b)
+	b2[5], b2[2] = 1.1, 51
+	local got2 = World.snapDelta(fake, { a2, b2 }, 100.1)
+	eq(#got2, 1, "흐른 시간만 늘었으면 보내지 않는다 · 움직였으면 보낸다")
+	eq(got2[1][1], 2, "움직인 칸")
+	local a3 = table.clone(a)
+	a3[5] = 0.05 -- 같은 모습(idle)을 새로 시작했다
+	eq(#World.snapDelta(fake, { a3 }, 100.2), 1, "흐른 시간이 거꾸로 가면 보낸다")
+	local b4 = table.clone(b2)
+	b4[5] = b2[5] + 1
+	eq(#World.snapDelta(fake, { b4 }, 101.1), 1, "바뀌지 않았어도 1초가 지나면 다시 보낸다")
+	local a5 = table.clone(a3)
+	a5[5], a5[6] = 0.15, 90
+	eq(#World.snapDelta(fake, { a5 }, 100.3), 1, "체력이 바뀌면 보낸다")
+end
 
 -- ---- 4) 기술 ----
 local room = World.room("hunt")

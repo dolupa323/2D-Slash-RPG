@@ -139,6 +139,9 @@ local packets = {
 
 	-- ===== 서버 → 클라이언트 =====
 	Self = { Kind = "Event", Direction = "ServerToClient", Doc = "내 상태(sim/hero.luau의 view)" },
+	-- 체력만 찼다(2026-12-08 최적화): 지속 회복(살라맨더 「뜨거운 피」 · 무니 「만월의 기도」 · 「달의 요람」)이 틱마다(초당 20번) 내 상태 전체(약 1.9KB)를 다시 보내고
+	--  화면은 받을 때마다 열린 창까지 다시 그렸다 — 체력이 찬 것뿐이면 이것만 보낸다(hp, maxHp)
+	Hp = { Kind = "Event", Direction = "ServerToClient", Doc = "체력만 바뀌었다(hp, maxHp) — 지속 회복" },
 	CashGot = { Kind = "Event", Direction = "ServerToClient", Doc = "유료 상품을 받았다(구매 보관함이 바뀌었다) — 상품 이름표(2026-10-20) · 선물이면 { to = 받는 사람 } · { from = 보낸 사람 }(2026-10-31)" },
 	Snap = { Kind = "Event", Direction = "ServerToClient", Doc = "장면 이름, 졸개 목록 { id, x, dir, 상태, 상태가 된 뒤 흐른 시간, 체력 }" },
 	Hits = { Kind = "Event", Direction = "ServerToClient", Doc = "누가(userId), 맞은 졸개 목록 { mob, dmg, hp, dead, big, crit, proc(사출기 · 장치의 타), sx, sy(그것이 날아오는 자리), mark(표식의 남은 초) }" },

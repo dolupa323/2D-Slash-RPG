@@ -279,6 +279,64 @@ local function sendSelf(s)
 	s.dirty = true
 	fire("Self", s.player, selfView(s))
 end
+-- 몬스터의 모습(Snap)을 보낼 줄만 고른다(2026-12-08 최적화 — 사용자 "게임이점점 무거워서 플레이시 랙이걸리는데"):
+--  전에는 방의 모든 칸(쓰러져 사라진 칸까지)을 초당 10번 보냈다 — 던전(몬스터 칸 163)은 한 사람에게 초당 약 178KB(하네스로 잰 값),
+--  Roblox 개발자 포럼이 권하는 한도(약 50KB/s — 공식 문서에서는 확인하지 못함)를 넘었다.
+--  이제: 지난번에 보낸 것과 달라진 칸(흐른 시간은 「보낸 값 + 그 뒤의 시간」에서 벗어났을 때)과, 1초 넘게 보내지 않은 칸만 보낸다.
+--  화면(mobsView.luau MobsView:apply)은 받은 줄만 고치고 흐른 시간은 스스로 센다 — 보내지 않은 칸은 그대로 이어진다.
+--  1초마다 다시 보내는 것: 맵에 들어오는 사이에 한 번 놓친 칸도 1초 안에 맞는다(전에는 0.1초).
+--  줄 끝의 비어 있는 값(0 · false — 묶임 · 넘어짐 · 패턴 · 겨눔 · 연속기 · 빠르기 · 화상)은 떼고 보낸다: 화면은 없는 값을 0으로 읽는다.
+--   높이(13째) · 겨눈 발판의 높이(15째)의 0은 뗄 수 없다(화면이 「있다」로 읽는다).
+World.SNAP_KEEP = 1 -- 바뀌지 않은 칸도 이 초마다 한 번은 다시 보낸다
+function World.snapTrim(row)
+	local n = #row
+	while n > 6 do
+		local v = row[n]
+		if v == false or v == nil or (v == 0 and n ~= 13 and n ~= 15) then
+			n -= 1
+		else
+			break
+		end
+	end
+	if n == #row then
+		return row
+	end
+	return table.move(row, 1, n, 1, table.create(n))
+end
+function World.snapDelta(room, list, now: number)
+	local sent = room.snapSent
+	if not sent then
+		sent = {}
+		room.snapSent = sent
+	end
+	local out = {}
+	for _, row in list do
+		local was = sent[row[1]]
+		local send = was == nil or now - was.at >= World.SNAP_KEEP - 1e-6
+		if not send then
+			local old = was.row
+			for i = 2, math.max(#row, #old) do
+				if i ~= 5 and row[i] ~= old[i] then
+					send = true
+					break
+				end
+			end
+			if not send and math.abs(row[5] - (old[5] + (now - was.at))) > 0.06 then
+				send = true -- 같은 모습을 새로 시작했다(흐른 시간이 거꾸로) · 멈췄다
+			end
+		end
+		if send then
+			sent[row[1]] = { row = row, at = now }
+			table.insert(out, World.snapTrim(row))
+		end
+	end
+	return out
+end
+-- 체력만 찼다(2026-12-08 최적화 — 지속 회복): 내 상태 전체 대신 체력 둘만(packets.luau Hp)
+function World.sendHp(s)
+	s.dirty = true
+	fire("Hp", s.player, s.hero.hp, s.hero.maxHp)
+end
 -- 눈꽃 여정(2026-11-27 — sim/winter.luau Winter.journeyMark · journeyTick): 새로 다 한 미션마다 알림 · 메뉴의 노란 점(내 상태)을 다시
 -- (World의 칸으로 — 이 파일의 맨 바깥 local이 로블록스의 한도 200에 닿아 있다)
 function World.winterJourney(s, done)
@@ -6939,8 +6997,10 @@ function World.stepSession(s, dt: number)
 	if s.hero and s.hero.alive then
 		local changed, healed = Kit.tick(s.hero, dt)
 		healed += Buffs.regen(s.hero, dt) -- 지속 회복(무니 「가호」의 만월의 기도 · 달의 요람 — 2026-11-20)
-		if changed or healed > 0 then
+		if changed then
 			sendSelf(s)
+		elseif healed > 0 then
+			World.sendHp(s) -- 체력만 찼다(2026-12-08 — 전에는 내 상태 전체를 초당 20번)
 		end
 	end
 	if s.hero then
@@ -7211,7 +7271,10 @@ function World.stepRoom(key, room, dt: number)
 			end
 		end
 		if ticks % SNAP_EVERY == 0 and #room.mobs > 0 then
-			toRoom(key, "Snap", key, room:snapshot())
+			local rows = World.snapDelta(room, room:snapshot(), World.now)
+			if #rows > 0 then
+				toRoom(key, "Snap", key, rows)
+			end
 		end
 		-- 사람들의 자리: 둘 이상 있을 때만 보낸다
 		if ticks % SNAP_EVERY == 0 and #here > 1 then

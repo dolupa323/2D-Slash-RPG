@@ -762,7 +762,9 @@ local function showLoaded()
 	Curtain.load({ Stage.gui })
 	-- 2026-12-05(사용자 "맵도, 스킬도 모든것들이 이런식으로 최적화하자"): 막이 기다린 그림을 그대로 쥐고(오래 있어도 내려지지 않게) · 문으로 이어진 장면의 그림을 뒤에서 미리 받는다(preload.luau)
 	pcall(function()
-		Preload.scene(state.sceneKey, Curtain.images({ Stage.gui }))
+		-- (2026-12-08 누수 고침: Warm의 조각(미리 받아 쥔 판 — 이웃 장면 · 캐릭터 · 남은 20초의 것)은 빼고 센다. 전에는 그것까지 「지금 장면」으로 다시 쥐어,
+		--  맵을 옮길 때마다 쥔 판이 쌓이기만 하고 하나도 놓이지 않았다 — 판 한 장 = 1024x1024 약 4MB)
+		Preload.scene(state.sceneKey, Curtain.images({ Stage.gui }, require(script.Parent.warm).rootFrame()))
 	end)
 end
 local function goScene(want: any)
@@ -2970,6 +2972,14 @@ local function listen()
 		end
 		if state.afterSelf then
 			state.afterSelf(me)
+		end
+	end)
+	-- 체력만 찼다(2026-12-08 최적화 — 서버 World.sendHp): 지속 회복은 틱마다 오므로 내 상태 전체(위 Self — 열린 창까지 다시 그린다) 대신 체력의 글 · 띠만 고친다.
+	--  체력을 보는 다른 곳(낮은 체력의 심장 소리 · 안내 · 시험의 속성)은 state.me를 읽는다. 최대 체력이 바뀌는 일(능력치 · 장비 · 레벨)은 Self로 온다
+	Net.OnClient("Hp", function(hp, maxHp)
+		if state.me and typeof(hp) == "number" and typeof(maxHp) == "number" then
+			state.me.hp, state.me.maxHp = hp, maxHp
+			Hud.setHp(hp, maxHp)
 		end
 	end)
 	Net.OnClient("Snap", function(key, list)
