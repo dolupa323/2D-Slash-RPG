@@ -127,6 +127,24 @@ for _, kind in kinds do
 			expect(m.sprite.label.Visible == true, ("%s %s: 내달리는 모습도 오류 없이 그려진다"):format(kind, p.id))
 		end
 		-- 받은 동작 그림(2026-10-11 — 사용자가 넣은 idle · walk · attack): 그 동작의 그림이 있는 패턴은 그림을 패턴의 시간에 맞춰 틀고(몸을 옮기지 않는다), 없는 패턴은 대기 그림을 움직여 대신한다
+		-- 동작이 바뀌는 자리(2026-12-08 — anim.back이 있는 보스): 앞 장을 새 장 위에 흐리게 얹었다가 XFADE(0.12)초 뒤에 없앤다
+		if def.story.anim and def.story.anim.back then
+			local pi
+			for i, p in def.story.patterns do
+				if p.clip and def.story.anim[p.clip] and not p.dash and not p.chain then
+					pi = i
+					break
+				end
+			end
+			boss("idle", 2, 0)
+			local m2 = boss("tell", def.story.patterns[pi].tell * 0.9, pi)
+			expect(m2.ghost ~= nil and m2.ghost.label.Visible == true and m2.ghost.label.ImageTransparency < 1, kind .. ": 서기 → 예고의 동작으로 바뀌는 자리에 앞 장이 흐리게 얹힌다")
+			view:update(now + 0.2)
+			expect(view:get(id).ghost.label.Visible == false, kind .. ": 0.12초 뒤에는 앞 장이 없다")
+			view:update(now)
+		else
+			expect(m.ghost == nil, kind .. ": anim.back이 없는 보스는 흐린 앞 장의 그림을 만들지 않는다")
+		end
 		local BossFx = req("ReplicatedStorage/shared/lune/bossfx")
 		local clips, anim = CHARS.chars[def.sprite].clips, def.story.anim
 		expect(anim ~= nil and anim.fps > 0, kind .. ": 동작을 패턴의 시간에 맞추는 자료가 있다")

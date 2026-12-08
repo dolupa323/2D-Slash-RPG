@@ -7072,7 +7072,7 @@ end
 MODULES['ReplicatedStorage/shared/lune/data/assets.generated'] = function(script, game, require, task, os, typeof, Vector2, Random, Color3, UDim2, Enum, Instance, warn, print, workspace, tick)
 -- 자동 생성 파일 — 직접 고치지 말 것(dino-workshop/tools/export_lune_game.mjs).
 -- 그림 파일 이름 → 로블록스 에셋 id. 비어 있으면 아직 올리지 않았거나 그림이 바뀐 것이다(tools/write_lune_ids.mjs).
-return { ["chars_1.png"] = "rbxassetid://105169636018382", ["chars_2.png"] = "rbxassetid://82139546767021", ["chars_3.png"] = "rbxassetid://98514507932653", ["chars_4.png"] = "rbxassetid://130708424019263", ["chars_5.png"] = "rbxassetid://89205054383242", ["chars_6.png"] = "rbxassetid://87220870585327", ["chars_7.png"] = "rbxassetid://73627614480603", ["chars_8.png"] = "rbxassetid://129502113573648", ["chars_9.png"] = "rbxassetid://94392133821421", ["chars_10.png"] = "rbxassetid://94766404067543", ["chars_11.png"] = "rbxassetid://108189148011613", ["chars_12.png"] = "rbxassetid://116259638233252", ["chars_13.png"] = "rbxassetid://137345940057392", ["chars_14.png"] = "rbxassetid://122887267711221", ["chars_15.png"] = "rbxassetid://71789828725987", ["chars_16.png"] = "rbxassetid://137148222102623", ["chars_17.png"] = "rbxassetid://92064700624296", ["chars_18.png"] = "rbxassetid://108914750576441", ["chars_19.png"] = "rbxassetid://91722928314955", ["chars_20.png"] = "rbxassetid://106683201991433", ["chars_21.png"] = "rbxassetid://103498250569250", ["chars_22.png"] = "rbxassetid://124938257928624", ["chars_23.png"] = "rbxassetid://108815130262041", ["chars_24.png"] = "rbxassetid://92099292800970", ["chars_25.png"] = "rbxassetid://114543265254773", ["chars_26.png"] = "rbxassetid://107668703179825", ["chars_27.png"] = "rbxassetid://115685139533462", ["chars_28.png"] = "rbxassetid://73328845266648", ["chars_29.png"] = "rbxassetid://77073297165154", ["chars_30.png"] = "rbxassetid://126638296253742", ["chars_31.png"] = "rbxassetid://124901472741244", ["chars_32.png"] = "rbxassetid://90720989705020", ["chars_33.png"] = "rbxassetid://123998610973981", ["chars_34.png"] = "rbxassetid://126419386536071", ["chars_35.png"] = "rbxassetid://103732826040087", ["chars_36.png"] = "rbxassetid://140657278868604", ["chars_37.png"] = "rbxassetid://83286244691557", ["chars_38.png"] = "rbxassetid://87387189947386", ["chars_39.png"] = "rbxassetid://95369660498757", ["chars_40.png"] = "rbxassetid://107326769140833", ["chars_41.png"] = "rbxassetid://115733916890771", ["chars_42.png"] = "rbxassetid://77769060117843", ["chars_43.png"] = "rbxassetid://78748003544484", ["chars_44.png"] = "rbxassetid://111270348247515", ["chars_45.png"] = "rbxassetid://112337680715789", ["chars_46.png"] = "rbxassetid://140275647224441", ["chars_47.png"] = "rbxassetid://84165745848854", ["chars_48.png"] = "rbxassetid://139375058608311", ["chars_49.png"] = "rbxassetid://80739136257665", ["chars_50.png"] = "rbxassetid://71092936037422", ["chars_51.png"] = "rbxassetid://133097871919368", ["chars_52.png"] = "rbxassetid://92655807258551", ["chars_53.png"] = "rbxassetid://122751731939142", ["chars_54.png"] = "rbxassetid://116511819794449", ["chars_55.png"] = "rbxassetid://85378518393149", ["chars_56.png"] = "rbxassetid://134831763650623", ["chars_57.png"] = "rbxassetid://97712570528468", ["chars_58.png"] = "rbxassetid://135214292788527", ["chars_59.png"] = "rbxassetid://117948633093322", ["chars_60.png"] = "rbxassetid://91460245077796", ["chars_61.png"] = "rbxassetid://72074889190698", ["chars_mask_1.png"] = "rbxassetid://71476030729253", ["chars_mask_2.png"] = "rbxassetid://123693763408488", ["chars_mask_3.png"] = "rbxassetid://121668993282171", ["chars_mask_4.png"] = "rbxassetid://81216297408404", ["chars_mask_5.png"] = "rbxassetid://77824054413275", ["chars_mask_6.png"] = "rbxassetid://74547623852072", ["chars_mask_7.png"] = "rbxassetid://87266222956129", ["chars_mask_8.png"] = "rbxassetid://135714913629888", ["chars_mask_9.png"] = "rbxassetid://94560915185424", ["chars_mask_10.png"] = "rbxassetid://83164166221308", ["chars_mask_11.png"] = "rbxassetid://129619620625286", ["chars_mask_12.png"] = "rbxassetid://119697111172099", ["chars_mask_13.png"] = "rbxassetid://110070263376784", ["chars_mask_14.png"] = "rbxassetid://79024694989219", ["chars_mask_15.png"] = "rbxassetid://123567685334503", ["chars_mask_16.png"] = "rbxassetid://115065179840539", ["chars_mask_17.png"] = "rbxassetid://129398455418673", ["chars_mask_18.png"] = "rbxassetid://102411837666168", ["chars_mask_19.png"] = "rbxassetid://117259494242039", ["chars_mask_20.png"] = "rbxassetid://76428950015917", ["chars_mask_21.png"] = "rbxassetid://83576028196838", ["chars_mask_22.png"] = "rbxassetid://79520201983590", ["chars_mask_23.png"] = "rbxassetid://129595685887116", ["chars_mask_24.png"] = "rbxassetid://73557838623387", ["chars_mask_25.png"] = "rbxassetid://89718986558586", ["chars_mask_26.png"] = "rbxassetid://115328264823560", ["chars_mask_27.png"] = "rbxassetid://133744005360275", ["chars_mask_28.png"] = "rbxassetid://117382639726517", ["chars_mask_29.png"] = "rbxassetid://104224997641160", ["chars_mask_30.png"] = "rbxassetid://116852202064143", ["chars_mask_31.png"] = "rbxassetid://116769044127388", ["chars_mask_32.png"] = "rbxassetid://139574047569413", ["chars_mask_33.png"] = "rbxassetid://139510427216958", ["chars_mask_34.png"] = "rbxassetid://139115414904109", ["chars_mask_35.png"] = "rbxassetid://95877780739680", ["chars_mask_36.png"] = "rbxassetid://73725915530843", ["chars_mask_37.png"] = "rbxassetid://115688066987838", ["chars_mask_38.png"] = "rbxassetid://122142734943871", ["chars_mask_39.png"] = "rbxassetid://114053656387337", ["chars_mask_40.png"] = "rbxassetid://133036846340750", ["chars_mask_41.png"] = "rbxassetid://105695476176261", ["chars_mask_42.png"] = "rbxassetid://90514827097550", ["chars_mask_43.png"] = "rbxassetid://81662957834243", ["chars_mask_44.png"] = "rbxassetid://79410457171859", ["chars_mask_45.png"] = "rbxassetid://107189248307905", ["chars_mask_46.png"] = "rbxassetid://137424312842275", ["chars_mask_47.png"] = "rbxassetid://76540175997655", ["chars_mask_48.png"] = "rbxassetid://71979184147455", ["chars_mask_49.png"] = "rbxassetid://70762747131492", ["chars_mask_50.png"] = "rbxassetid://137864327946972", ["chars_mask_51.png"] = "rbxassetid://91249089140137", ["chars_mask_52.png"] = "rbxassetid://99673871038388", ["chars_mask_53.png"] = "rbxassetid://119414619670540", ["chars_mask_54.png"] = "rbxassetid://102060505969473", ["chars_mask_55.png"] = "rbxassetid://136326562923588", ["chars_mask_56.png"] = "rbxassetid://70604888563470", ["chars_mask_57.png"] = "rbxassetid://87165203993477", ["chars_mask_58.png"] = "rbxassetid://93673712563184", ["chars_mask_59.png"] = "rbxassetid://94043125452773", ["chars_mask_60.png"] = "rbxassetid://91130457499880", ["chars_mask_61.png"] = "rbxassetid://79113644062418", ["dye_body.png"] = "rbxassetid://127624519578127", ["dye_p_gold.png"] = "rbxassetid://104331930224723", ["dye_p_flame.png"] = "rbxassetid://133813992545868", ["dye_p_violet.png"] = "rbxassetid://85054134703645", ["dye_p_sky.png"] = "rbxassetid://123435859425254", ["dye_p_leaf.png"] = "rbxassetid://116124995294016", ["dye_p_silver.png"] = "rbxassetid://128974600024165", ["wskin_gold.png"] = "rbxassetid://127344703585737", ["wskin_lava.png"] = "rbxassetid://74898215727531", ["wskin_frost.png"] = "rbxassetid://115042416980545", ["wskin_shadow.png"] = "rbxassetid://89807695979579", ["sky.png"] = "rbxassetid://132220205436830", ["far.png"] = "rbxassetid://70389067240845", ["near_hunt.png"] = "rbxassetid://72094974796206", ["ground_hunt_1.png"] = "rbxassetid://124122137516265", ["props_hunt.png"] = "rbxassetid://123638305907560", ["near_town.png"] = "rbxassetid://135098639271756", ["ground_town_1.png"] = "rbxassetid://125524698830662", ["props_town.png"] = "rbxassetid://140704131356752", ["villagers.png"] = "rbxassetid://110310218867498", ["back_in_dojo.png"] = "rbxassetid://123526558736053", ["back_in_storage.png"] = "rbxassetid://136086571022108", ["back_in_store.png"] = "rbxassetid://104786944273081", ["back_in_elder.png"] = "rbxassetid://108350436672963", ["back_in_forge.png"] = "rbxassetid://74669737693063", ["back_in_hall.png"] = "rbxassetid://85771386359338", ["back_in_shrine.png"] = "rbxassetid://113277212188271", ["back_in_cellar.png"] = "rbxassetid://128001628966145", ["ground_r1a1_1.png"] = "rbxassetid://83422870736818", ["props_r1a1.png"] = "rbxassetid://124049677372987", ["ground_dream_1.png"] = "rbxassetid://86568380381663", ["ground_r1af_1.png"] = "rbxassetid://103216651480847", ["ground_r1a3_1.png"] = "rbxassetid://124425202970650", ["ground_r1a4_1.png"] = "rbxassetid://119900898562100", ["far_r1b1.png"] = "rbxassetid://135605898532339", ["near_r1b1.png"] = "rbxassetid://100112472273007", ["ground_r1b1_1.png"] = "rbxassetid://131538873933480", ["ground_r1b2_1.png"] = "rbxassetid://125436913697859", ["props_r1b2.png"] = "rbxassetid://95917677105921", ["ground_r1bv_1.png"] = "rbxassetid://136234171407413", ["far_r1b3.png"] = "rbxassetid://118137839897783", ["near_r1b3.png"] = "rbxassetid://78384160036601", ["ground_r1b3_1.png"] = "rbxassetid://128714839542604", ["far_r1cc.png"] = "rbxassetid://126898606308718", ["near_r1cc.png"] = "rbxassetid://111427056380401", ["ground_r1cc_1.png"] = "rbxassetid://140563003927168", ["wall_r1c1.png"] = "rbxassetid://97274081468167", ["ground_r1c1_1.png"] = "rbxassetid://135881037967181", ["ground_r1c2_1.png"] = "rbxassetid://105408422281804", ["ground_r1c3_1.png"] = "rbxassetid://135881037967181", ["far_r2a1.png"] = "rbxassetid://71001089643339", ["near_r2a1.png"] = "rbxassetid://108372695232877", ["ground_r2a1_1.png"] = "rbxassetid://97783772162382", ["props_r2a1.png"] = "rbxassetid://70810097220170", ["ground_r2a2_1.png"] = "rbxassetid://127167083533193", ["ground_r2af_1.png"] = "rbxassetid://119700029947186", ["ground_r2a3_1.png"] = "rbxassetid://96467128886126", ["ground_r2a4_1.png"] = "rbxassetid://91945530040703", ["far_r2b1.png"] = "rbxassetid://105088993635856", ["near_r2b1.png"] = "rbxassetid://129053830092616", ["ground_r2b1_1.png"] = "rbxassetid://85390131222251", ["ground_r2b2_1.png"] = "rbxassetid://76022564274420", ["ground_r2b3_1.png"] = "rbxassetid://129600416411291", ["ground_r2bs_1.png"] = "rbxassetid://112869600435913", ["ground_r2b4_1.png"] = "rbxassetid://132464048359953", ["ground_r2c1_1.png"] = "rbxassetid://128991620683760", ["props_r2c1.png"] = "rbxassetid://105448190402763", ["wall_r2c2.png"] = "rbxassetid://103202435470997", ["ground_r2c2_1.png"] = "rbxassetid://73281231351055", ["ground_r2c3_1.png"] = "rbxassetid://132180829815320", ["far_ct.png"] = "rbxassetid://97327830237568", ["near_ct.png"] = "rbxassetid://123959722179055", ["ground_ct_1.png"] = "rbxassetid://76598854780556", ["ground_ct_2.png"] = "rbxassetid://75898659253993", ["ground_ct_3.png"] = "rbxassetid://122444051043555", ["props_ct.png"] = "rbxassetid://103403912887244", ["ladder.png"] = "rbxassetid://97882390366255", ["far_port.png"] = "rbxassetid://123435927909095", ["near_port.png"] = "rbxassetid://109231585638799", ["ground_port_1.png"] = "rbxassetid://96286569225918", ["ground_port_2.png"] = "rbxassetid://93446056838006", ["props_port.png"] = "rbxassetid://131650925607849", ["wall_r3a1.png"] = "rbxassetid://129110072342137", ["ground_r3a1_1.png"] = "rbxassetid://87088338783793", ["ground_r3a2_1.png"] = "rbxassetid://110586607494872", ["ground_r3ah_1.png"] = "rbxassetid://128732417142452", ["ground_r3a3_1.png"] = "rbxassetid://121121631436780", ["ground_r3a4_1.png"] = "rbxassetid://78659249870034", ["ground_r3b1_1.png"] = "rbxassetid://128556194381664", ["ground_r3b2_1.png"] = "rbxassetid://72136610127139", ["wall_r3t.png"] = "rbxassetid://83371466762190", ["ground_r3t_1.png"] = "rbxassetid://80779483326638", ["ground_r3c1_1.png"] = "rbxassetid://107949167237091", ["ground_r3c2_1.png"] = "rbxassetid://90516991888429", ["ground_r3cs_1.png"] = "rbxassetid://83930224760652", ["ground_r3c3_1.png"] = "rbxassetid://135669932767298", ["far_r3d1.png"] = "rbxassetid://114699110116551", ["near_r3d1.png"] = "rbxassetid://137859042761236", ["ground_r3d1_1.png"] = "rbxassetid://131514299450626", ["props_r3d1.png"] = "rbxassetid://111207143102895", ["ground_r3d2_1.png"] = "rbxassetid://94076994673843", ["ground_r3d3_1.png"] = "rbxassetid://89817150928070", ["far_r4a1.png"] = "rbxassetid://98546761697916", ["near_r4a1.png"] = "rbxassetid://86561589617474", ["ground_r4a1_1.png"] = "rbxassetid://108280608888790", ["props_r4a1.png"] = "rbxassetid://88769369846274", ["ground_r4a2_1.png"] = "rbxassetid://85486681117642", ["ground_r4a3_1.png"] = "rbxassetid://96575068202180", ["ground_r4a4_1.png"] = "rbxassetid://136066894609962", ["wall_r4b1.png"] = "rbxassetid://98532234413640", ["ground_r4b1_1.png"] = "rbxassetid://88887931673327", ["ground_r4b2_1.png"] = "rbxassetid://79877230107216", ["wall_r4b3.png"] = "rbxassetid://107012347372334", ["ground_r4b3_1.png"] = "rbxassetid://83501151151882", ["ground_r4bh_1.png"] = "rbxassetid://102258199515663", ["ground_r4b4_1.png"] = "rbxassetid://106845009391566", ["wall_r4c1.png"] = "rbxassetid://71375264584180", ["ground_r4c1_1.png"] = "rbxassetid://91599845869889", ["wall_r4c2.png"] = "rbxassetid://88127748464340", ["ground_r4c2_1.png"] = "rbxassetid://129647369434522", ["props_r4c2.png"] = "rbxassetid://70404282297717", ["ground_r4ch_1.png"] = "rbxassetid://103369433709088", ["ground_r4c3_1.png"] = "rbxassetid://123743019321609", ["wall_r4d1.png"] = "rbxassetid://123616397829506", ["ground_r4d1_1.png"] = "rbxassetid://72127690724163", ["ground_r4d2_1.png"] = "rbxassetid://131406388678943", ["far_seat.png"] = "rbxassetid://120679010601692", ["near_seat.png"] = "rbxassetid://100563375056858", ["ground_seat_1.png"] = "rbxassetid://95415409535077", ["props_seat.png"] = "rbxassetid://119293609470834", ["ground_sea1_1.png"] = "rbxassetid://116609311030052", ["ground_sea2_1.png"] = "rbxassetid://93028389629730", ["ground_r3b3_1.png"] = "rbxassetid://103749580294335", ["ground_r3b5_1.png"] = "rbxassetid://96138875389062", ["ground_r3b4_1.png"] = "rbxassetid://122662700242947", ["ground_r4d3_1.png"] = "rbxassetid://80335588821204", ["ground_r4e1_1.png"] = "rbxassetid://71537759534162", ["wall_sea5.png"] = "rbxassetid://121989276042041", ["ground_sea5_1.png"] = "rbxassetid://120770918735711", ["ground_sea6_1.png"] = "rbxassetid://82216607848324", ["ground_r1c4_1.png"] = "rbxassetid://98020574553503", ["ground_r2b5_1.png"] = "rbxassetid://105288065839384", ["ground_wkbox_1.png"] = "rbxassetid://91338045795001", ["ground_wkbox_archer_1.png"] = "rbxassetid://76783003928708", ["ground_wkbox_knight_1.png"] = "rbxassetid://86674566769428", ["ground_wkbox_thief_1.png"] = "rbxassetid://107497770886334", ["ground_wkbox_warden_1.png"] = "rbxassetid://125429445548286", ["ground_wkbox_bell_1.png"] = "rbxassetid://116309926664175", ["ground_wkbox_lava_1.png"] = "rbxassetid://89526117578602", ["ground_r2c4_1.png"] = "rbxassetid://115753437369109", ["ground_r2c5_1.png"] = "rbxassetid://80549291242645", ["ground_r3d4_1.png"] = "rbxassetid://118468232445975", ["ground_r3d5_1.png"] = "rbxassetid://100717555626942", ["ground_r3d6_1.png"] = "rbxassetid://120057668342899", ["ground_r3d7_1.png"] = "rbxassetid://89481600072984", ["ground_r4d4_1.png"] = "rbxassetid://117778839393938", ["ground_sea8_1.png"] = "rbxassetid://100524578086246", ["ground_r4es_1.png"] = "rbxassetid://116527014968544", ["sky_r5t.png"] = "rbxassetid://115094931307777", ["far_r5t.png"] = "rbxassetid://87176302845580", ["near_r5t.png"] = "rbxassetid://107173119210909", ["ground_r5t_1.png"] = "rbxassetid://72343598896697", ["ground_r5t_2.png"] = "rbxassetid://134915391029217", ["props_r5t.png"] = "rbxassetid://74725830594250", ["ground_r5a1_1.png"] = "rbxassetid://104164531855746", ["props_r5a1.png"] = "rbxassetid://105275404792834", ["ground_r5a2_1.png"] = "rbxassetid://134258329528328", ["ground_r5a3_1.png"] = "rbxassetid://138584641470840", ["ground_r5s_1.png"] = "rbxassetid://117873643997862", ["sky_r5b1.png"] = "rbxassetid://87697309527214", ["far_r5b1.png"] = "rbxassetid://114827264150815", ["near_r5b1.png"] = "rbxassetid://121509956508831", ["ground_r5b1_1.png"] = "rbxassetid://80843145668570", ["props_r5b1.png"] = "rbxassetid://116985178699182", ["wall_r5b2.png"] = "rbxassetid://117974200114249", ["ground_r5b2_1.png"] = "rbxassetid://135789367554139", ["sky_r5c1.png"] = "rbxassetid://75179065632782", ["far_r5c1.png"] = "rbxassetid://131778910913423", ["near_r5c1.png"] = "rbxassetid://123549444582364", ["ground_r5c1_1.png"] = "rbxassetid://100837127853989", ["ground_r5c2_1.png"] = "rbxassetid://95795447202239", ["sky_r6t.png"] = "rbxassetid://88713782722808", ["far_r6t.png"] = "rbxassetid://80708526280522", ["near_r6t.png"] = "rbxassetid://128648491074129", ["ground_r6t_1.png"] = "rbxassetid://96203260688789", ["ground_r6t_2.png"] = "rbxassetid://129471345296459", ["ground_r6t_3.png"] = "rbxassetid://72088853396273", ["props_r6t.png"] = "rbxassetid://120353333011119", ["sky_r6a1.png"] = "rbxassetid://114015334008007", ["far_r6a1.png"] = "rbxassetid://124333681312095", ["near_r6a1.png"] = "rbxassetid://136111136359156", ["ground_r6a1_1.png"] = "rbxassetid://76628997477531", ["ground_r6a2_1.png"] = "rbxassetid://103115459704253", ["ground_r6b1_1.png"] = "rbxassetid://118452130259893", ["ground_r6a3_1.png"] = "rbxassetid://132817610945664", ["ground_r6a4_1.png"] = "rbxassetid://126741872953085", ["ground_r6c1_1.png"] = "rbxassetid://138698270231891", ["ground_r6a5_1.png"] = "rbxassetid://81860623263569", ["ground_r6p_1.png"] = "rbxassetid://127992760045470", ["props_r6p.png"] = "rbxassetid://135878478821970", ["ground_r6st_1.png"] = "rbxassetid://135090130191142", ["sky_r6q1.png"] = "rbxassetid://88713782722808", ["far_r6q1.png"] = "rbxassetid://95646304108147", ["near_r6q1.png"] = "rbxassetid://103313202283228", ["ground_r6q1_1.png"] = "rbxassetid://82610004869265", ["ground_r6q2_1.png"] = "rbxassetid://130487348662724", ["ground_r6q3_1.png"] = "rbxassetid://125423185467045", ["ground_r6q4_1.png"] = "rbxassetid://100800453543450", ["ground_r6g1_1.png"] = "rbxassetid://123949144519710", ["ground_r6g2_1.png"] = "rbxassetid://137946647763735", ["ground_r6g3_1.png"] = "rbxassetid://111364312950466", ["ground_r6a6_1.png"] = "rbxassetid://76628997477531", ["wall_r6w1.png"] = "rbxassetid://87549579191898", ["ground_r6w1_1.png"] = "rbxassetid://129095480387554", ["ground_r6w2_1.png"] = "rbxassetid://137203874395095", ["ground_r6w3_1.png"] = "rbxassetid://128608573876114", ["ground_r6w0_1.png"] = "rbxassetid://118939417239048", ["sky_r7t.png"] = "rbxassetid://136638008876878", ["far_r7t.png"] = "rbxassetid://101097164115721", ["near_r7t.png"] = "rbxassetid://92035178340165", ["ground_r7t_1.png"] = "rbxassetid://117922430485946", ["ground_r7t_2.png"] = "rbxassetid://79790504363579", ["props_r7t.png"] = "rbxassetid://124673206894148", ["wall_r7a1.png"] = "rbxassetid://95997094554370", ["ground_r7a1_1.png"] = "rbxassetid://111303562266563", ["ground_r7a2_1.png"] = "rbxassetid://90682085533519", ["ground_r7a3_1.png"] = "rbxassetid://90183720259273", ["ground_r7av_1.png"] = "rbxassetid://79222029198065", ["wall_r7b1.png"] = "rbxassetid://126739031941436", ["ground_r7b1_1.png"] = "rbxassetid://82766062024006", ["ground_r7b2_1.png"] = "rbxassetid://87309854832658", ["ground_r7b3_1.png"] = "rbxassetid://85425405958304", ["ground_r7bv_1.png"] = "rbxassetid://75718229128832", ["ground_r7bl_1.png"] = "rbxassetid://98680507742307", ["ground_r7c0_1.png"] = "rbxassetid://82376442378781", ["ground_r7c1_1.png"] = "rbxassetid://71798359168834", ["ground_r7c2_1.png"] = "rbxassetid://118080836605248", ["ground_r7ck_1.png"] = "rbxassetid://97821175220258", ["wall_r7d1.png"] = "rbxassetid://118756623702794", ["ground_r7d1_1.png"] = "rbxassetid://71384676504970", ["sky_r7d2.png"] = "rbxassetid://96500338615786", ["far_r7d2.png"] = "rbxassetid://102811343395672", ["near_r7d2.png"] = "rbxassetid://117995477701969", ["ground_r7d2_1.png"] = "rbxassetid://73530282662645", ["ground_r7d3_1.png"] = "rbxassetid://134956070393478", ["ground_r7d4_1.png"] = "rbxassetid://137634869891572", ["sky_r8t.png"] = "rbxassetid://138762155342525", ["far_r8t.png"] = "rbxassetid://83199661805216", ["near_r8t.png"] = "rbxassetid://84775247603359", ["ground_r8t_1.png"] = "rbxassetid://86890685524639", ["ground_r8t_2.png"] = "rbxassetid://91438682047781", ["props_r8t.png"] = "rbxassetid://88252502401370", ["sky_r8a1.png"] = "rbxassetid://140666968307330", ["far_r8a1.png"] = "rbxassetid://79102545984490", ["near_r8a1.png"] = "rbxassetid://85733943370433", ["ground_r8a1_1.png"] = "rbxassetid://90917171281271", ["ground_r8a2_1.png"] = "rbxassetid://114647096195230", ["ground_r8a3_1.png"] = "rbxassetid://123616259784431", ["ground_r8av_1.png"] = "rbxassetid://113922391736454", ["sky_r8b1.png"] = "rbxassetid://106611344293310", ["far_r8b1.png"] = "rbxassetid://78182313034494", ["near_r8b1.png"] = "rbxassetid://76367103829134", ["ground_r8b1_1.png"] = "rbxassetid://137159097104108", ["ground_r8b2_1.png"] = "rbxassetid://103446440717922", ["ground_r8b3_1.png"] = "rbxassetid://121172214897805", ["ground_r8bv_1.png"] = "rbxassetid://84580491912199", ["ground_r8bl_1.png"] = "rbxassetid://101315043982083", ["sky_r8c0.png"] = "rbxassetid://107093604665088", ["far_r8c0.png"] = "rbxassetid://95714690552778", ["near_r8c0.png"] = "rbxassetid://112455873204677", ["ground_r8c0_1.png"] = "rbxassetid://125628357868316", ["ground_r8c1_1.png"] = "rbxassetid://125088518600944", ["ground_r8c2_1.png"] = "rbxassetid://102118612723469", ["ground_r8ck_1.png"] = "rbxassetid://107736817847129", ["sky_r8d1.png"] = "rbxassetid://80679732624858", ["far_r8d1.png"] = "rbxassetid://76776207419542", ["near_r8d1.png"] = "rbxassetid://108868670098387", ["ground_r8d1_1.png"] = "rbxassetid://134277962268584", ["ground_r8d2_1.png"] = "rbxassetid://80128027593874", ["ground_r8d3_1.png"] = "rbxassetid://109763608205960", ["ground_r8d4_1.png"] = "rbxassetid://125619595301876", ["ground_r8fd_1.png"] = "rbxassetid://138804052029747", ["ground_wkbox_claw_1.png"] = "rbxassetid://129616730010736", ["sky_r9fd.png"] = "rbxassetid://102827516553643", ["far_r9fd.png"] = "rbxassetid://134738020733815", ["near_r9fd.png"] = "rbxassetid://105892327269169", ["ground_r9fd_1.png"] = "rbxassetid://129754038189964", ["props_r9fd.png"] = "rbxassetid://82807057324680", ["ground_wkbox_tail_1.png"] = "rbxassetid://134261704797843", ["sky_r9wh.png"] = "rbxassetid://137106887647395", ["far_r9wh.png"] = "rbxassetid://137917512341919", ["near_r9wh.png"] = "rbxassetid://132449244147687", ["ground_r9wh_1.png"] = "rbxassetid://130277119247955", ["ground_wkbox_whale_1.png"] = "rbxassetid://82701507923301", ["sky_r9cp.png"] = "rbxassetid://137106887647395", ["far_r9cp.png"] = "rbxassetid://137917512341919", ["near_r9cp.png"] = "rbxassetid://132449244147687", ["ground_r9cp_1.png"] = "rbxassetid://132947497488055", ["ground_wkbox_colossus_1.png"] = "rbxassetid://135413689956513", ["sky_r9t.png"] = "rbxassetid://79587836171727", ["far_r9t.png"] = "rbxassetid://124642761250453", ["near_r9t.png"] = "rbxassetid://102067396289360", ["ground_r9t_1.png"] = "rbxassetid://123294085503752", ["ground_r9t_2.png"] = "rbxassetid://136544735290760", ["ground_r9a1_1.png"] = "rbxassetid://94073460337910", ["ground_r9a2_1.png"] = "rbxassetid://73942752562768", ["ground_r9a3_1.png"] = "rbxassetid://80350736683683", ["ground_r9av_1.png"] = "rbxassetid://131340333522026", ["sky_r9b1.png"] = "rbxassetid://77350317152864", ["far_r9b1.png"] = "rbxassetid://86372687257182", ["near_r9b1.png"] = "rbxassetid://71175755874406", ["ground_r9b1_1.png"] = "rbxassetid://94246416090558", ["ground_r9b2_1.png"] = "rbxassetid://78744642160374", ["ground_r9b3_1.png"] = "rbxassetid://133705565077212", ["ground_r9bv_1.png"] = "rbxassetid://74948077601444", ["ground_r9bl_1.png"] = "rbxassetid://90129763024349", ["ground_r9c0_1.png"] = "rbxassetid://125092543795957", ["ground_r9c1_1.png"] = "rbxassetid://73039429864943", ["ground_r9c2_1.png"] = "rbxassetid://129780630717103", ["ground_r9ck_1.png"] = "rbxassetid://88777029014658", ["ground_r9d1_1.png"] = "rbxassetid://99811099981608", ["ground_r9d2_1.png"] = "rbxassetid://133732580459852", ["ground_r9d3_1.png"] = "rbxassetid://114877360178625", ["ground_r9d4_1.png"] = "rbxassetid://105139155489367", ["ground_r5a4_1.png"] = "rbxassetid://139407789223371", ["ground_r5a5_1.png"] = "rbxassetid://131021935148380", ["ground_r5a6_1.png"] = "rbxassetid://81392000467660", ["ground_r5a8_1.png"] = "rbxassetid://108557592109217", ["ground_r5a7_1.png"] = "rbxassetid://109757841632236", ["ground_r1bl_1.png"] = "rbxassetid://102105250491349", ["ground_r2bl_1.png"] = "rbxassetid://94977117622940", ["ground_r2cl_1.png"] = "rbxassetid://120682725194519", ["ground_r3al_1.png"] = "rbxassetid://84627906941424", ["ground_r3cl_1.png"] = "rbxassetid://81455567612452", ["ground_r4bl_1.png"] = "rbxassetid://103887471752415", ["ground_r4bm_1.png"] = "rbxassetid://116986872706531", ["ground_r4cm_1.png"] = "rbxassetid://124896963552012", ["ground_r4dm_1.png"] = "rbxassetid://92856917737887", ["ground_r5fd_1.png"] = "rbxassetid://106988142771032", ["ground_wkbox_first_1.png"] = "rbxassetid://132230459344069", ["ground_wkbox_wyrm_1.png"] = "rbxassetid://91401129071569", ["ground_r4cl_1.png"] = "rbxassetid://133911299211715", ["ground_r4dl_1.png"] = "rbxassetid://78653230925094", ["ground_r1bh_1.png"] = "rbxassetid://115812173236187", ["ground_r2ah_1.png"] = "rbxassetid://118410034190596", ["ground_r2bh_1.png"] = "rbxassetid://132009986769568", ["ground_r3bh_1.png"] = "rbxassetid://96556557013634", ["ground_r4ah_1.png"] = "rbxassetid://92032601099726", ["ground_r4dh_1.png"] = "rbxassetid://89555109280377", ["ground_sea3_1.png"] = "rbxassetid://73022952797720", ["ground_seaf_1.png"] = "rbxassetid://136179698367792", ["ground_sea4_1.png"] = "rbxassetid://133488858131653", ["ground_sea7_1.png"] = "rbxassetid://124740971075210", ["ground_dg1_1.png"] = "rbxassetid://102570354131734", ["ground_dg2_1.png"] = "rbxassetid://101634884884276", ["ground_dg3_1.png"] = "rbxassetid://132009986769568", ["ground_dg4_1.png"] = "rbxassetid://82381509326127", ["ground_dg5_1.png"] = "rbxassetid://83865675848186", ["ground_dg6_1.png"] = "rbxassetid://118281609363985", ["ground_dg7_1.png"] = "rbxassetid://89481600072984", ["ground_dg8_1.png"] = "rbxassetid://82580668480525", ["ground_dg9_1.png"] = "rbxassetid://73094631804062", ["ground_dg10_1.png"] = "rbxassetid://119381708655579", ["ground_dg11_1.png"] = "rbxassetid://139731007351262", ["ground_dg12_1.png"] = "rbxassetid://139731007351262", ["ground_dg13_1.png"] = "rbxassetid://97450255721297", ["back_ct_store.png"] = "rbxassetid://126366947246540", ["back_ct_smith.png"] = "rbxassetid://136337303330969", ["back_ct_storage.png"] = "rbxassetid://134573437628573", ["back_ct_auction.png"] = "rbxassetid://111002919148565", ["back_ct_office.png"] = "rbxassetid://130229467844565", ["back_ct_harbor.png"] = "rbxassetid://96974337406579", ["back_ct_inn.png"] = "rbxassetid://110896398622871", ["back_ct_fisher.png"] = "rbxassetid://128557373754841", ["back_ct_stable.png"] = "rbxassetid://110252516764726", ["back_ct_spice.png"] = "rbxassetid://117260792010676", ["back_ct_guardpost.png"] = "rbxassetid://77243987648482", ["back_ct_musician.png"] = "rbxassetid://117717247885748", ["back_ct_flower.png"] = "rbxassetid://111657630555738", ["back_ct_oldhouse.png"] = "rbxassetid://98177958007897", ["back_ct_scribe.png"] = "rbxassetid://91218960586498", ["back_ct_maid.png"] = "rbxassetid://129403102377941", ["back_ct_castle.png"] = "rbxassetid://131842355562662", ["back_ct_terrace.png"] = "rbxassetid://82185564261733", ["vista_ct_terrace.png"] = "rbxassetid://72001134778535", ["back_ct_tower.png"] = "rbxassetid://111423026181041", ["back_r5_hut.png"] = "rbxassetid://114987848254757", ["back_r5_fame.png"] = "rbxassetid://85771386359338", ["back_r6_fame.png"] = "rbxassetid://85771386359338", ["back_r7_fame.png"] = "rbxassetid://85771386359338", ["back_r8_fame.png"] = "rbxassetid://85771386359338", ["back_r9_fame.png"] = "rbxassetid://85771386359338", ["sea_ship_out.png"] = "rbxassetid://80754181448263", ["ship_ship_out.png"] = "rbxassetid://92462106500365", ["sea_ship_home.png"] = "rbxassetid://126176094324469", ["ship_ship_home.png"] = "rbxassetid://102557987604449", ["sea_ship_sea_out.png"] = "rbxassetid://126176094324469", ["ship_ship_sea_out.png"] = "rbxassetid://102557987604449", ["sea_ship_sea_home.png"] = "rbxassetid://126176094324469", ["ship_ship_sea_home.png"] = "rbxassetid://102557987604449", ["sea_air_out.png"] = "rbxassetid://112775081132374", ["ship_air_out.png"] = "rbxassetid://108949678734397", ["sea_air_home.png"] = "rbxassetid://112775081132374", ["ship_air_home.png"] = "rbxassetid://108949678734397", ["sea_whale_out.png"] = "rbxassetid://130891657693390", ["ship_whale_out.png"] = "rbxassetid://121703751250679", ["sea_canal_out.png"] = "rbxassetid://126176094324469", ["ship_canal_out.png"] = "rbxassetid://102557987604449", ["sea_canal_home.png"] = "rbxassetid://126176094324469", ["ship_canal_home.png"] = "rbxassetid://102557987604449", ["sea_air_clock.png"] = "rbxassetid://112775081132374", ["ship_air_clock.png"] = "rbxassetid://108949678734397", ["sea_air_capital.png"] = "rbxassetid://112775081132374", ["ship_air_capital.png"] = "rbxassetid://108949678734397", ["sea_air_north.png"] = "rbxassetid://112775081132374", ["ship_air_north.png"] = "rbxassetid://108949678734397", ["sea_air_northhome.png"] = "rbxassetid://112775081132374", ["ship_air_northhome.png"] = "rbxassetid://108949678734397", ["sea_sand_south.png"] = "rbxassetid://124188795229074", ["ship_sand_south.png"] = "rbxassetid://102557987604449", ["sea_sand_north.png"] = "rbxassetid://122722514873105", ["ship_sand_north.png"] = "rbxassetid://102557987604449", ["sea_whale_home.png"] = "rbxassetid://140687238273307", ["ship_whale_home.png"] = "rbxassetid://83495591793026", ["back_ct_guild.png"] = "rbxassetid://72475772917295", ["props_ct_guild.png"] = "rbxassetid://120814372999055", ["back_in_gboss.png"] = "rbxassetid://94505774173047", ["worldmap_r1.png"] = "rbxassetid://102843140318075", ["worldmap_city.png"] = "rbxassetid://122109754685398", ["worldmap_r2.png"] = "rbxassetid://100140236436154", ["worldmap_sea.png"] = "rbxassetid://92576107471427", ["worldmap_r3.png"] = "rbxassetid://139284205415304", ["worldmap_r4.png"] = "rbxassetid://140105596121121", ["worldmap_r5.png"] = "rbxassetid://124153921567943", ["worldmap_r6.png"] = "rbxassetid://140177311731814", ["worldmap_r7.png"] = "rbxassetid://71825796333472", ["worldmap_r8.png"] = "rbxassetid://120634742462263", ["worldmap_r9.png"] = "rbxassetid://129923565762434", ["worldmap_world.png"] = "rbxassetid://83542031867796", ["ui_kit.png"] = "rbxassetid://125977554756948", ["font_small_1.png"] = "rbxassetid://105450659975716", ["font_small_2.png"] = "rbxassetid://107436252829336", ["font_small_o_1.png"] = "rbxassetid://97414893618224", ["font_small_o_2.png"] = "rbxassetid://103679168006398", ["font_body_o_1.png"] = "rbxassetid://111645782980424", ["font_body_o_2.png"] = "rbxassetid://83949705319808", ["font_body_o_3.png"] = "rbxassetid://122937040402111", ["font_more_body.png"] = "rbxassetid://130883842305341", ["font_more_title.png"] = "rbxassetid://131806764318627", ["font_more_title_2.png"] = "rbxassetid://81423911847487", ["font_more_small.png"] = "rbxassetid://108183552852687", ["font_more_small_o.png"] = "rbxassetid://102606667635554", ["font_more_body_o.png"] = "rbxassetid://126974346186880", ["portal.png"] = "rbxassetid://73946472428073", ["title_sky.png"] = "rbxassetid://127573656029589", ["title_clouds.png"] = "rbxassetid://89882326454014", ["title_ridge.png"] = "rbxassetid://129071355183212", ["title_logo.png"] = "rbxassetid://114259324331432", ["title_logo_en.png"] = "rbxassetid://137720983643436", ["cine_mural_axion.png"] = "rbxassetid://75681092154576", ["cine_mural_riven.png"] = "rbxassetid://99331828874405", ["cine_mural_reaper.png"] = "rbxassetid://76473369861673", ["cine_mural_mooni.png"] = "rbxassetid://112784522891949", ["cine_mural_salamander.png"] = "rbxassetid://106361966737710", ["shop_bg.png"] = "rbxassetid://108894476720705", ["bossbar.png"] = "rbxassetid://88141973924954" }
+return { ["chars_1.png"] = "rbxassetid://105169636018382", ["chars_2.png"] = "rbxassetid://82139546767021", ["chars_3.png"] = "rbxassetid://98514507932653", ["chars_4.png"] = "rbxassetid://130708424019263", ["chars_5.png"] = "rbxassetid://89205054383242", ["chars_6.png"] = "rbxassetid://132351960447787", ["chars_7.png"] = "rbxassetid://128009273603850", ["chars_8.png"] = "rbxassetid://82789949008249", ["chars_9.png"] = "rbxassetid://89850883359018", ["chars_10.png"] = "rbxassetid://134609281149066", ["chars_11.png"] = "rbxassetid://70456618372507", ["chars_12.png"] = "rbxassetid://98658615831520", ["chars_13.png"] = "rbxassetid://70506544201142", ["chars_14.png"] = "rbxassetid://120198147866561", ["chars_15.png"] = "rbxassetid://106208411751689", ["chars_16.png"] = "rbxassetid://82673715256727", ["chars_17.png"] = "rbxassetid://112987655788458", ["chars_18.png"] = "rbxassetid://127987799720389", ["chars_19.png"] = "rbxassetid://129544750163918", ["chars_20.png"] = "rbxassetid://70500688328001", ["chars_21.png"] = "rbxassetid://122174475050291", ["chars_22.png"] = "rbxassetid://96962984923074", ["chars_23.png"] = "rbxassetid://135786013220308", ["chars_24.png"] = "rbxassetid://123850591008385", ["chars_25.png"] = "rbxassetid://77040047538368", ["chars_26.png"] = "rbxassetid://114640751958575", ["chars_27.png"] = "rbxassetid://92432643094531", ["chars_28.png"] = "rbxassetid://72656434021804", ["chars_29.png"] = "rbxassetid://87340930841600", ["chars_30.png"] = "rbxassetid://116227772955168", ["chars_31.png"] = "rbxassetid://121932215491815", ["chars_32.png"] = "rbxassetid://113900627329905", ["chars_33.png"] = "rbxassetid://124693393279793", ["chars_34.png"] = "rbxassetid://108142006330331", ["chars_35.png"] = "rbxassetid://72948097919567", ["chars_36.png"] = "rbxassetid://135591724003652", ["chars_37.png"] = "rbxassetid://130600818136534", ["chars_38.png"] = "rbxassetid://78729844850138", ["chars_39.png"] = "rbxassetid://119513086611353", ["chars_40.png"] = "rbxassetid://73238209760345", ["chars_41.png"] = "rbxassetid://136367151549745", ["chars_42.png"] = "rbxassetid://85534894181267", ["chars_43.png"] = "rbxassetid://103428314477203", ["chars_44.png"] = "rbxassetid://100127043320024", ["chars_45.png"] = "rbxassetid://140599480275787", ["chars_46.png"] = "rbxassetid://72039617287704", ["chars_47.png"] = "rbxassetid://90465227756950", ["chars_48.png"] = "rbxassetid://137851013360978", ["chars_49.png"] = "rbxassetid://112179528592253", ["chars_50.png"] = "rbxassetid://128353177463745", ["chars_51.png"] = "rbxassetid://129609142154255", ["chars_52.png"] = "rbxassetid://139156742701224", ["chars_53.png"] = "rbxassetid://124672254610098", ["chars_54.png"] = "rbxassetid://123998610973981", ["chars_55.png"] = "rbxassetid://126419386536071", ["chars_56.png"] = "rbxassetid://103732826040087", ["chars_57.png"] = "rbxassetid://140657278868604", ["chars_58.png"] = "rbxassetid://83286244691557", ["chars_59.png"] = "rbxassetid://87387189947386", ["chars_60.png"] = "rbxassetid://95369660498757", ["chars_61.png"] = "rbxassetid://107326769140833", ["chars_62.png"] = "rbxassetid://115733916890771", ["chars_63.png"] = "rbxassetid://77769060117843", ["chars_64.png"] = "rbxassetid://78748003544484", ["chars_65.png"] = "rbxassetid://111270348247515", ["chars_66.png"] = "rbxassetid://112337680715789", ["chars_67.png"] = "rbxassetid://140275647224441", ["chars_68.png"] = "rbxassetid://84165745848854", ["chars_69.png"] = "rbxassetid://139375058608311", ["chars_70.png"] = "rbxassetid://80739136257665", ["chars_71.png"] = "rbxassetid://71092936037422", ["chars_72.png"] = "rbxassetid://133097871919368", ["chars_73.png"] = "rbxassetid://92655807258551", ["chars_74.png"] = "rbxassetid://122751731939142", ["chars_75.png"] = "rbxassetid://116511819794449", ["chars_76.png"] = "rbxassetid://85378518393149", ["chars_77.png"] = "rbxassetid://134831763650623", ["chars_78.png"] = "rbxassetid://78600638213801", ["chars_79.png"] = "rbxassetid://135214292788527", ["chars_80.png"] = "rbxassetid://117948633093322", ["chars_81.png"] = "rbxassetid://91460245077796", ["chars_82.png"] = "rbxassetid://72074889190698", ["chars_mask_1.png"] = "rbxassetid://71476030729253", ["chars_mask_2.png"] = "rbxassetid://123693763408488", ["chars_mask_3.png"] = "rbxassetid://121668993282171", ["chars_mask_4.png"] = "rbxassetid://81216297408404", ["chars_mask_5.png"] = "rbxassetid://77824054413275", ["chars_mask_6.png"] = "rbxassetid://95241550309288", ["chars_mask_7.png"] = "rbxassetid://118265258662040", ["chars_mask_8.png"] = "rbxassetid://101475278704772", ["chars_mask_9.png"] = "rbxassetid://96635175097033", ["chars_mask_10.png"] = "rbxassetid://92954081035396", ["chars_mask_11.png"] = "rbxassetid://78911096922983", ["chars_mask_12.png"] = "rbxassetid://99207928203319", ["chars_mask_13.png"] = "rbxassetid://72995713698371", ["chars_mask_14.png"] = "rbxassetid://127067939677316", ["chars_mask_15.png"] = "rbxassetid://123920642337138", ["chars_mask_16.png"] = "rbxassetid://118580823184551", ["chars_mask_17.png"] = "rbxassetid://93953221881132", ["chars_mask_18.png"] = "rbxassetid://91413686037063", ["chars_mask_19.png"] = "rbxassetid://88884069950357", ["chars_mask_20.png"] = "rbxassetid://102222597446405", ["chars_mask_21.png"] = "rbxassetid://71987997381741", ["chars_mask_22.png"] = "rbxassetid://135734706527475", ["chars_mask_23.png"] = "rbxassetid://127109041614880", ["chars_mask_24.png"] = "rbxassetid://118416604126512", ["chars_mask_25.png"] = "rbxassetid://108277466188687", ["chars_mask_26.png"] = "rbxassetid://83308101694239", ["chars_mask_27.png"] = "rbxassetid://132121417477759", ["chars_mask_28.png"] = "rbxassetid://137758183849351", ["chars_mask_29.png"] = "rbxassetid://128267058476880", ["chars_mask_30.png"] = "rbxassetid://134732393344676", ["chars_mask_31.png"] = "rbxassetid://94997256793358", ["chars_mask_32.png"] = "rbxassetid://127056485652202", ["chars_mask_33.png"] = "rbxassetid://75215112660664", ["chars_mask_34.png"] = "rbxassetid://110135941469215", ["chars_mask_35.png"] = "rbxassetid://87017936304697", ["chars_mask_36.png"] = "rbxassetid://87112050871536", ["chars_mask_37.png"] = "rbxassetid://84905522641973", ["chars_mask_38.png"] = "rbxassetid://119573564200096", ["chars_mask_39.png"] = "rbxassetid://73036744116396", ["chars_mask_40.png"] = "rbxassetid://103355758083112", ["chars_mask_41.png"] = "rbxassetid://118996221757629", ["chars_mask_42.png"] = "rbxassetid://123734405894441", ["chars_mask_43.png"] = "rbxassetid://120586396930753", ["chars_mask_44.png"] = "rbxassetid://109564439031753", ["chars_mask_45.png"] = "rbxassetid://112602741228430", ["chars_mask_46.png"] = "rbxassetid://93631670535424", ["chars_mask_47.png"] = "rbxassetid://102190489575834", ["chars_mask_48.png"] = "rbxassetid://134553001441871", ["chars_mask_49.png"] = "rbxassetid://71182030989055", ["chars_mask_50.png"] = "rbxassetid://80482701595182", ["chars_mask_51.png"] = "rbxassetid://123238174003424", ["chars_mask_52.png"] = "rbxassetid://98241771936064", ["chars_mask_53.png"] = "rbxassetid://92920394521480", ["chars_mask_54.png"] = "rbxassetid://139510427216958", ["chars_mask_55.png"] = "rbxassetid://139115414904109", ["chars_mask_56.png"] = "rbxassetid://95877780739680", ["chars_mask_57.png"] = "rbxassetid://73725915530843", ["chars_mask_58.png"] = "rbxassetid://135220257500190", ["chars_mask_59.png"] = "rbxassetid://122142734943871", ["chars_mask_60.png"] = "rbxassetid://114053656387337", ["chars_mask_61.png"] = "rbxassetid://133036846340750", ["chars_mask_62.png"] = "rbxassetid://105695476176261", ["chars_mask_63.png"] = "rbxassetid://90514827097550", ["chars_mask_64.png"] = "rbxassetid://81662957834243", ["chars_mask_65.png"] = "rbxassetid://79410457171859", ["chars_mask_66.png"] = "rbxassetid://107189248307905", ["chars_mask_67.png"] = "rbxassetid://137424312842275", ["chars_mask_68.png"] = "rbxassetid://76540175997655", ["chars_mask_69.png"] = "rbxassetid://71979184147455", ["chars_mask_70.png"] = "rbxassetid://70762747131492", ["chars_mask_71.png"] = "rbxassetid://137864327946972", ["chars_mask_72.png"] = "rbxassetid://91249089140137", ["chars_mask_73.png"] = "rbxassetid://99673871038388", ["chars_mask_74.png"] = "rbxassetid://119414619670540", ["chars_mask_75.png"] = "rbxassetid://102060505969473", ["chars_mask_76.png"] = "rbxassetid://136326562923588", ["chars_mask_77.png"] = "rbxassetid://70604888563470", ["chars_mask_78.png"] = "rbxassetid://87165203993477", ["chars_mask_79.png"] = "rbxassetid://93673712563184", ["chars_mask_80.png"] = "rbxassetid://94043125452773", ["chars_mask_81.png"] = "rbxassetid://91130457499880", ["chars_mask_82.png"] = "rbxassetid://79113644062418", ["dye_body.png"] = "rbxassetid://127624519578127", ["dye_p_gold.png"] = "rbxassetid://104331930224723", ["dye_p_flame.png"] = "rbxassetid://133813992545868", ["dye_p_violet.png"] = "rbxassetid://85054134703645", ["dye_p_sky.png"] = "rbxassetid://123435859425254", ["dye_p_leaf.png"] = "rbxassetid://116124995294016", ["dye_p_silver.png"] = "rbxassetid://128974600024165", ["wskin_gold.png"] = "rbxassetid://127344703585737", ["wskin_lava.png"] = "rbxassetid://74898215727531", ["wskin_frost.png"] = "rbxassetid://115042416980545", ["wskin_shadow.png"] = "rbxassetid://89807695979579", ["sky.png"] = "rbxassetid://132220205436830", ["far.png"] = "rbxassetid://70389067240845", ["near_hunt.png"] = "rbxassetid://72094974796206", ["ground_hunt_1.png"] = "rbxassetid://124122137516265", ["props_hunt.png"] = "rbxassetid://123638305907560", ["near_town.png"] = "rbxassetid://135098639271756", ["ground_town_1.png"] = "rbxassetid://125524698830662", ["props_town.png"] = "rbxassetid://140704131356752", ["villagers.png"] = "rbxassetid://110310218867498", ["back_in_dojo.png"] = "rbxassetid://123526558736053", ["back_in_storage.png"] = "rbxassetid://136086571022108", ["back_in_store.png"] = "rbxassetid://104786944273081", ["back_in_elder.png"] = "rbxassetid://108350436672963", ["back_in_forge.png"] = "rbxassetid://74669737693063", ["back_in_hall.png"] = "rbxassetid://85771386359338", ["back_in_shrine.png"] = "rbxassetid://113277212188271", ["back_in_cellar.png"] = "rbxassetid://128001628966145", ["ground_r1a1_1.png"] = "rbxassetid://83422870736818", ["props_r1a1.png"] = "rbxassetid://124049677372987", ["ground_dream_1.png"] = "rbxassetid://86568380381663", ["ground_r1af_1.png"] = "rbxassetid://103216651480847", ["ground_r1a3_1.png"] = "rbxassetid://124425202970650", ["ground_r1a4_1.png"] = "rbxassetid://119900898562100", ["far_r1b1.png"] = "rbxassetid://135605898532339", ["near_r1b1.png"] = "rbxassetid://100112472273007", ["ground_r1b1_1.png"] = "rbxassetid://131538873933480", ["ground_r1b2_1.png"] = "rbxassetid://125436913697859", ["props_r1b2.png"] = "rbxassetid://95917677105921", ["ground_r1bv_1.png"] = "rbxassetid://136234171407413", ["far_r1b3.png"] = "rbxassetid://118137839897783", ["near_r1b3.png"] = "rbxassetid://78384160036601", ["ground_r1b3_1.png"] = "rbxassetid://128714839542604", ["far_r1cc.png"] = "rbxassetid://126898606308718", ["near_r1cc.png"] = "rbxassetid://111427056380401", ["ground_r1cc_1.png"] = "rbxassetid://140563003927168", ["wall_r1c1.png"] = "rbxassetid://97274081468167", ["ground_r1c1_1.png"] = "rbxassetid://135881037967181", ["ground_r1c2_1.png"] = "rbxassetid://105408422281804", ["ground_r1c3_1.png"] = "rbxassetid://135881037967181", ["far_r2a1.png"] = "rbxassetid://71001089643339", ["near_r2a1.png"] = "rbxassetid://108372695232877", ["ground_r2a1_1.png"] = "rbxassetid://97783772162382", ["props_r2a1.png"] = "rbxassetid://70810097220170", ["ground_r2a2_1.png"] = "rbxassetid://127167083533193", ["ground_r2af_1.png"] = "rbxassetid://119700029947186", ["ground_r2a3_1.png"] = "rbxassetid://96467128886126", ["ground_r2a4_1.png"] = "rbxassetid://91945530040703", ["far_r2b1.png"] = "rbxassetid://105088993635856", ["near_r2b1.png"] = "rbxassetid://129053830092616", ["ground_r2b1_1.png"] = "rbxassetid://85390131222251", ["ground_r2b2_1.png"] = "rbxassetid://76022564274420", ["ground_r2b3_1.png"] = "rbxassetid://129600416411291", ["ground_r2bs_1.png"] = "rbxassetid://112869600435913", ["ground_r2b4_1.png"] = "rbxassetid://132464048359953", ["ground_r2c1_1.png"] = "rbxassetid://128991620683760", ["props_r2c1.png"] = "rbxassetid://105448190402763", ["wall_r2c2.png"] = "rbxassetid://103202435470997", ["ground_r2c2_1.png"] = "rbxassetid://73281231351055", ["ground_r2c3_1.png"] = "rbxassetid://132180829815320", ["far_ct.png"] = "rbxassetid://97327830237568", ["near_ct.png"] = "rbxassetid://123959722179055", ["ground_ct_1.png"] = "rbxassetid://76598854780556", ["ground_ct_2.png"] = "rbxassetid://75898659253993", ["ground_ct_3.png"] = "rbxassetid://122444051043555", ["props_ct.png"] = "rbxassetid://103403912887244", ["ladder.png"] = "rbxassetid://97882390366255", ["far_port.png"] = "rbxassetid://123435927909095", ["near_port.png"] = "rbxassetid://109231585638799", ["ground_port_1.png"] = "rbxassetid://96286569225918", ["ground_port_2.png"] = "rbxassetid://93446056838006", ["props_port.png"] = "rbxassetid://131650925607849", ["wall_r3a1.png"] = "rbxassetid://129110072342137", ["ground_r3a1_1.png"] = "rbxassetid://87088338783793", ["ground_r3a2_1.png"] = "rbxassetid://110586607494872", ["ground_r3ah_1.png"] = "rbxassetid://128732417142452", ["ground_r3a3_1.png"] = "rbxassetid://121121631436780", ["ground_r3a4_1.png"] = "rbxassetid://78659249870034", ["ground_r3b1_1.png"] = "rbxassetid://128556194381664", ["ground_r3b2_1.png"] = "rbxassetid://72136610127139", ["wall_r3t.png"] = "rbxassetid://83371466762190", ["ground_r3t_1.png"] = "rbxassetid://80779483326638", ["ground_r3c1_1.png"] = "rbxassetid://107949167237091", ["ground_r3c2_1.png"] = "rbxassetid://90516991888429", ["ground_r3cs_1.png"] = "rbxassetid://83930224760652", ["ground_r3c3_1.png"] = "rbxassetid://135669932767298", ["far_r3d1.png"] = "rbxassetid://114699110116551", ["near_r3d1.png"] = "rbxassetid://137859042761236", ["ground_r3d1_1.png"] = "rbxassetid://131514299450626", ["props_r3d1.png"] = "rbxassetid://111207143102895", ["ground_r3d2_1.png"] = "rbxassetid://94076994673843", ["ground_r3d3_1.png"] = "rbxassetid://89817150928070", ["far_r4a1.png"] = "rbxassetid://98546761697916", ["near_r4a1.png"] = "rbxassetid://86561589617474", ["ground_r4a1_1.png"] = "rbxassetid://108280608888790", ["props_r4a1.png"] = "rbxassetid://88769369846274", ["ground_r4a2_1.png"] = "rbxassetid://85486681117642", ["ground_r4a3_1.png"] = "rbxassetid://96575068202180", ["ground_r4a4_1.png"] = "rbxassetid://136066894609962", ["wall_r4b1.png"] = "rbxassetid://98532234413640", ["ground_r4b1_1.png"] = "rbxassetid://88887931673327", ["ground_r4b2_1.png"] = "rbxassetid://79877230107216", ["wall_r4b3.png"] = "rbxassetid://107012347372334", ["ground_r4b3_1.png"] = "rbxassetid://83501151151882", ["ground_r4bh_1.png"] = "rbxassetid://102258199515663", ["ground_r4b4_1.png"] = "rbxassetid://106845009391566", ["wall_r4c1.png"] = "rbxassetid://71375264584180", ["ground_r4c1_1.png"] = "rbxassetid://91599845869889", ["wall_r4c2.png"] = "rbxassetid://88127748464340", ["ground_r4c2_1.png"] = "rbxassetid://129647369434522", ["props_r4c2.png"] = "rbxassetid://70404282297717", ["ground_r4ch_1.png"] = "rbxassetid://103369433709088", ["ground_r4c3_1.png"] = "rbxassetid://123743019321609", ["wall_r4d1.png"] = "rbxassetid://123616397829506", ["ground_r4d1_1.png"] = "rbxassetid://72127690724163", ["ground_r4d2_1.png"] = "rbxassetid://131406388678943", ["far_seat.png"] = "rbxassetid://120679010601692", ["near_seat.png"] = "rbxassetid://100563375056858", ["ground_seat_1.png"] = "rbxassetid://95415409535077", ["props_seat.png"] = "rbxassetid://119293609470834", ["ground_sea1_1.png"] = "rbxassetid://116609311030052", ["ground_sea2_1.png"] = "rbxassetid://93028389629730", ["ground_r3b3_1.png"] = "rbxassetid://103749580294335", ["ground_r3b5_1.png"] = "rbxassetid://96138875389062", ["ground_r3b4_1.png"] = "rbxassetid://122662700242947", ["ground_r4d3_1.png"] = "rbxassetid://80335588821204", ["ground_r4e1_1.png"] = "rbxassetid://71537759534162", ["wall_sea5.png"] = "rbxassetid://121989276042041", ["ground_sea5_1.png"] = "rbxassetid://120770918735711", ["ground_sea6_1.png"] = "rbxassetid://82216607848324", ["ground_r1c4_1.png"] = "rbxassetid://98020574553503", ["ground_r2b5_1.png"] = "rbxassetid://105288065839384", ["ground_wkbox_1.png"] = "rbxassetid://91338045795001", ["ground_wkbox_archer_1.png"] = "rbxassetid://76783003928708", ["ground_wkbox_knight_1.png"] = "rbxassetid://86674566769428", ["ground_wkbox_thief_1.png"] = "rbxassetid://107497770886334", ["ground_wkbox_warden_1.png"] = "rbxassetid://125429445548286", ["ground_wkbox_bell_1.png"] = "rbxassetid://116309926664175", ["ground_wkbox_lava_1.png"] = "rbxassetid://89526117578602", ["ground_r2c4_1.png"] = "rbxassetid://115753437369109", ["ground_r2c5_1.png"] = "rbxassetid://80549291242645", ["ground_r3d4_1.png"] = "rbxassetid://118468232445975", ["ground_r3d5_1.png"] = "rbxassetid://100717555626942", ["ground_r3d6_1.png"] = "rbxassetid://120057668342899", ["ground_r3d7_1.png"] = "rbxassetid://89481600072984", ["ground_r4d4_1.png"] = "rbxassetid://117778839393938", ["ground_sea8_1.png"] = "rbxassetid://100524578086246", ["ground_r4es_1.png"] = "rbxassetid://116527014968544", ["sky_r5t.png"] = "rbxassetid://115094931307777", ["far_r5t.png"] = "rbxassetid://87176302845580", ["near_r5t.png"] = "rbxassetid://107173119210909", ["ground_r5t_1.png"] = "rbxassetid://72343598896697", ["ground_r5t_2.png"] = "rbxassetid://134915391029217", ["props_r5t.png"] = "rbxassetid://74725830594250", ["ground_r5a1_1.png"] = "rbxassetid://104164531855746", ["props_r5a1.png"] = "rbxassetid://105275404792834", ["ground_r5a2_1.png"] = "rbxassetid://134258329528328", ["ground_r5a3_1.png"] = "rbxassetid://138584641470840", ["ground_r5s_1.png"] = "rbxassetid://117873643997862", ["sky_r5b1.png"] = "rbxassetid://87697309527214", ["far_r5b1.png"] = "rbxassetid://114827264150815", ["near_r5b1.png"] = "rbxassetid://121509956508831", ["ground_r5b1_1.png"] = "rbxassetid://80843145668570", ["props_r5b1.png"] = "rbxassetid://116985178699182", ["wall_r5b2.png"] = "rbxassetid://117974200114249", ["ground_r5b2_1.png"] = "rbxassetid://135789367554139", ["sky_r5c1.png"] = "rbxassetid://75179065632782", ["far_r5c1.png"] = "rbxassetid://131778910913423", ["near_r5c1.png"] = "rbxassetid://123549444582364", ["ground_r5c1_1.png"] = "rbxassetid://100837127853989", ["ground_r5c2_1.png"] = "rbxassetid://95795447202239", ["sky_r6t.png"] = "rbxassetid://88713782722808", ["far_r6t.png"] = "rbxassetid://80708526280522", ["near_r6t.png"] = "rbxassetid://128648491074129", ["ground_r6t_1.png"] = "rbxassetid://96203260688789", ["ground_r6t_2.png"] = "rbxassetid://129471345296459", ["ground_r6t_3.png"] = "rbxassetid://72088853396273", ["props_r6t.png"] = "rbxassetid://120353333011119", ["sky_r6a1.png"] = "rbxassetid://114015334008007", ["far_r6a1.png"] = "rbxassetid://124333681312095", ["near_r6a1.png"] = "rbxassetid://136111136359156", ["ground_r6a1_1.png"] = "rbxassetid://76628997477531", ["ground_r6a2_1.png"] = "rbxassetid://103115459704253", ["ground_r6b1_1.png"] = "rbxassetid://118452130259893", ["ground_r6a3_1.png"] = "rbxassetid://132817610945664", ["ground_r6a4_1.png"] = "rbxassetid://126741872953085", ["ground_r6c1_1.png"] = "rbxassetid://138698270231891", ["ground_r6a5_1.png"] = "rbxassetid://81860623263569", ["ground_r6p_1.png"] = "rbxassetid://127992760045470", ["props_r6p.png"] = "rbxassetid://135878478821970", ["ground_r6st_1.png"] = "rbxassetid://135090130191142", ["sky_r6q1.png"] = "rbxassetid://88713782722808", ["far_r6q1.png"] = "rbxassetid://95646304108147", ["near_r6q1.png"] = "rbxassetid://103313202283228", ["ground_r6q1_1.png"] = "rbxassetid://82610004869265", ["ground_r6q2_1.png"] = "rbxassetid://130487348662724", ["ground_r6q3_1.png"] = "rbxassetid://125423185467045", ["ground_r6q4_1.png"] = "rbxassetid://100800453543450", ["ground_r6g1_1.png"] = "rbxassetid://123949144519710", ["ground_r6g2_1.png"] = "rbxassetid://137946647763735", ["ground_r6g3_1.png"] = "rbxassetid://111364312950466", ["ground_r6a6_1.png"] = "rbxassetid://76628997477531", ["wall_r6w1.png"] = "rbxassetid://87549579191898", ["ground_r6w1_1.png"] = "rbxassetid://129095480387554", ["ground_r6w2_1.png"] = "rbxassetid://137203874395095", ["ground_r6w3_1.png"] = "rbxassetid://128608573876114", ["ground_r6w0_1.png"] = "rbxassetid://118939417239048", ["sky_r7t.png"] = "rbxassetid://136638008876878", ["far_r7t.png"] = "rbxassetid://101097164115721", ["near_r7t.png"] = "rbxassetid://92035178340165", ["ground_r7t_1.png"] = "rbxassetid://117922430485946", ["ground_r7t_2.png"] = "rbxassetid://79790504363579", ["props_r7t.png"] = "rbxassetid://124673206894148", ["wall_r7a1.png"] = "rbxassetid://95997094554370", ["ground_r7a1_1.png"] = "rbxassetid://111303562266563", ["ground_r7a2_1.png"] = "rbxassetid://90682085533519", ["ground_r7a3_1.png"] = "rbxassetid://90183720259273", ["ground_r7av_1.png"] = "rbxassetid://79222029198065", ["wall_r7b1.png"] = "rbxassetid://126739031941436", ["ground_r7b1_1.png"] = "rbxassetid://82766062024006", ["ground_r7b2_1.png"] = "rbxassetid://87309854832658", ["ground_r7b3_1.png"] = "rbxassetid://85425405958304", ["ground_r7bv_1.png"] = "rbxassetid://75718229128832", ["ground_r7bl_1.png"] = "rbxassetid://98680507742307", ["ground_r7c0_1.png"] = "rbxassetid://82376442378781", ["ground_r7c1_1.png"] = "rbxassetid://71798359168834", ["ground_r7c2_1.png"] = "rbxassetid://118080836605248", ["ground_r7ck_1.png"] = "rbxassetid://97821175220258", ["wall_r7d1.png"] = "rbxassetid://118756623702794", ["ground_r7d1_1.png"] = "rbxassetid://71384676504970", ["sky_r7d2.png"] = "rbxassetid://96500338615786", ["far_r7d2.png"] = "rbxassetid://102811343395672", ["near_r7d2.png"] = "rbxassetid://117995477701969", ["ground_r7d2_1.png"] = "rbxassetid://73530282662645", ["ground_r7d3_1.png"] = "rbxassetid://134956070393478", ["ground_r7d4_1.png"] = "rbxassetid://137634869891572", ["sky_r8t.png"] = "rbxassetid://138762155342525", ["far_r8t.png"] = "rbxassetid://83199661805216", ["near_r8t.png"] = "rbxassetid://84775247603359", ["ground_r8t_1.png"] = "rbxassetid://86890685524639", ["ground_r8t_2.png"] = "rbxassetid://91438682047781", ["props_r8t.png"] = "rbxassetid://88252502401370", ["sky_r8a1.png"] = "rbxassetid://140666968307330", ["far_r8a1.png"] = "rbxassetid://79102545984490", ["near_r8a1.png"] = "rbxassetid://85733943370433", ["ground_r8a1_1.png"] = "rbxassetid://90917171281271", ["ground_r8a2_1.png"] = "rbxassetid://114647096195230", ["ground_r8a3_1.png"] = "rbxassetid://123616259784431", ["ground_r8av_1.png"] = "rbxassetid://113922391736454", ["sky_r8b1.png"] = "rbxassetid://106611344293310", ["far_r8b1.png"] = "rbxassetid://78182313034494", ["near_r8b1.png"] = "rbxassetid://76367103829134", ["ground_r8b1_1.png"] = "rbxassetid://137159097104108", ["ground_r8b2_1.png"] = "rbxassetid://103446440717922", ["ground_r8b3_1.png"] = "rbxassetid://121172214897805", ["ground_r8bv_1.png"] = "rbxassetid://84580491912199", ["ground_r8bl_1.png"] = "rbxassetid://101315043982083", ["sky_r8c0.png"] = "rbxassetid://107093604665088", ["far_r8c0.png"] = "rbxassetid://95714690552778", ["near_r8c0.png"] = "rbxassetid://112455873204677", ["ground_r8c0_1.png"] = "rbxassetid://125628357868316", ["ground_r8c1_1.png"] = "rbxassetid://125088518600944", ["ground_r8c2_1.png"] = "rbxassetid://102118612723469", ["ground_r8ck_1.png"] = "rbxassetid://107736817847129", ["sky_r8d1.png"] = "rbxassetid://80679732624858", ["far_r8d1.png"] = "rbxassetid://76776207419542", ["near_r8d1.png"] = "rbxassetid://108868670098387", ["ground_r8d1_1.png"] = "rbxassetid://134277962268584", ["ground_r8d2_1.png"] = "rbxassetid://80128027593874", ["ground_r8d3_1.png"] = "rbxassetid://109763608205960", ["ground_r8d4_1.png"] = "rbxassetid://125619595301876", ["ground_r8fd_1.png"] = "rbxassetid://138804052029747", ["ground_wkbox_claw_1.png"] = "rbxassetid://129616730010736", ["sky_r9fd.png"] = "rbxassetid://102827516553643", ["far_r9fd.png"] = "rbxassetid://134738020733815", ["near_r9fd.png"] = "rbxassetid://105892327269169", ["ground_r9fd_1.png"] = "rbxassetid://129754038189964", ["props_r9fd.png"] = "rbxassetid://82807057324680", ["ground_wkbox_tail_1.png"] = "rbxassetid://134261704797843", ["sky_r9wh.png"] = "rbxassetid://137106887647395", ["far_r9wh.png"] = "rbxassetid://137917512341919", ["near_r9wh.png"] = "rbxassetid://132449244147687", ["ground_r9wh_1.png"] = "rbxassetid://130277119247955", ["ground_wkbox_whale_1.png"] = "rbxassetid://82701507923301", ["sky_r9cp.png"] = "rbxassetid://137106887647395", ["far_r9cp.png"] = "rbxassetid://137917512341919", ["near_r9cp.png"] = "rbxassetid://132449244147687", ["ground_r9cp_1.png"] = "rbxassetid://132947497488055", ["ground_wkbox_colossus_1.png"] = "rbxassetid://135413689956513", ["sky_r9t.png"] = "rbxassetid://79587836171727", ["far_r9t.png"] = "rbxassetid://124642761250453", ["near_r9t.png"] = "rbxassetid://102067396289360", ["ground_r9t_1.png"] = "rbxassetid://123294085503752", ["ground_r9t_2.png"] = "rbxassetid://136544735290760", ["ground_r9a1_1.png"] = "rbxassetid://94073460337910", ["ground_r9a2_1.png"] = "rbxassetid://73942752562768", ["ground_r9a3_1.png"] = "rbxassetid://80350736683683", ["ground_r9av_1.png"] = "rbxassetid://131340333522026", ["sky_r9b1.png"] = "rbxassetid://77350317152864", ["far_r9b1.png"] = "rbxassetid://86372687257182", ["near_r9b1.png"] = "rbxassetid://71175755874406", ["ground_r9b1_1.png"] = "rbxassetid://94246416090558", ["ground_r9b2_1.png"] = "rbxassetid://78744642160374", ["ground_r9b3_1.png"] = "rbxassetid://133705565077212", ["ground_r9bv_1.png"] = "rbxassetid://74948077601444", ["ground_r9bl_1.png"] = "rbxassetid://90129763024349", ["ground_r9c0_1.png"] = "rbxassetid://125092543795957", ["ground_r9c1_1.png"] = "rbxassetid://73039429864943", ["ground_r9c2_1.png"] = "rbxassetid://129780630717103", ["ground_r9ck_1.png"] = "rbxassetid://88777029014658", ["ground_r9d1_1.png"] = "rbxassetid://99811099981608", ["ground_r9d2_1.png"] = "rbxassetid://133732580459852", ["ground_r9d3_1.png"] = "rbxassetid://114877360178625", ["ground_r9d4_1.png"] = "rbxassetid://105139155489367", ["ground_r5a4_1.png"] = "rbxassetid://139407789223371", ["ground_r5a5_1.png"] = "rbxassetid://131021935148380", ["ground_r5a6_1.png"] = "rbxassetid://81392000467660", ["ground_r5a8_1.png"] = "rbxassetid://108557592109217", ["ground_r5a7_1.png"] = "rbxassetid://109757841632236", ["ground_r1bl_1.png"] = "rbxassetid://102105250491349", ["ground_r2bl_1.png"] = "rbxassetid://94977117622940", ["ground_r2cl_1.png"] = "rbxassetid://120682725194519", ["ground_r3al_1.png"] = "rbxassetid://84627906941424", ["ground_r3cl_1.png"] = "rbxassetid://81455567612452", ["ground_r4bl_1.png"] = "rbxassetid://103887471752415", ["ground_r4bm_1.png"] = "rbxassetid://116986872706531", ["ground_r4cm_1.png"] = "rbxassetid://124896963552012", ["ground_r4dm_1.png"] = "rbxassetid://92856917737887", ["ground_r5fd_1.png"] = "rbxassetid://106988142771032", ["ground_wkbox_first_1.png"] = "rbxassetid://132230459344069", ["ground_wkbox_wyrm_1.png"] = "rbxassetid://91401129071569", ["ground_r4cl_1.png"] = "rbxassetid://133911299211715", ["ground_r4dl_1.png"] = "rbxassetid://78653230925094", ["ground_r1bh_1.png"] = "rbxassetid://115812173236187", ["ground_r2ah_1.png"] = "rbxassetid://118410034190596", ["ground_r2bh_1.png"] = "rbxassetid://132009986769568", ["ground_r3bh_1.png"] = "rbxassetid://96556557013634", ["ground_r4ah_1.png"] = "rbxassetid://92032601099726", ["ground_r4dh_1.png"] = "rbxassetid://89555109280377", ["ground_sea3_1.png"] = "rbxassetid://73022952797720", ["ground_seaf_1.png"] = "rbxassetid://136179698367792", ["ground_sea4_1.png"] = "rbxassetid://133488858131653", ["ground_sea7_1.png"] = "rbxassetid://124740971075210", ["ground_dg1_1.png"] = "rbxassetid://102570354131734", ["ground_dg2_1.png"] = "rbxassetid://101634884884276", ["ground_dg3_1.png"] = "rbxassetid://132009986769568", ["ground_dg4_1.png"] = "rbxassetid://82381509326127", ["ground_dg5_1.png"] = "rbxassetid://83865675848186", ["ground_dg6_1.png"] = "rbxassetid://118281609363985", ["ground_dg7_1.png"] = "rbxassetid://89481600072984", ["ground_dg8_1.png"] = "rbxassetid://82580668480525", ["ground_dg9_1.png"] = "rbxassetid://73094631804062", ["ground_dg10_1.png"] = "rbxassetid://119381708655579", ["ground_dg11_1.png"] = "rbxassetid://139731007351262", ["ground_dg12_1.png"] = "rbxassetid://139731007351262", ["ground_dg13_1.png"] = "rbxassetid://97450255721297", ["back_ct_store.png"] = "rbxassetid://126366947246540", ["back_ct_smith.png"] = "rbxassetid://136337303330969", ["back_ct_storage.png"] = "rbxassetid://134573437628573", ["back_ct_auction.png"] = "rbxassetid://111002919148565", ["back_ct_office.png"] = "rbxassetid://130229467844565", ["back_ct_harbor.png"] = "rbxassetid://96974337406579", ["back_ct_inn.png"] = "rbxassetid://110896398622871", ["back_ct_fisher.png"] = "rbxassetid://128557373754841", ["back_ct_stable.png"] = "rbxassetid://110252516764726", ["back_ct_spice.png"] = "rbxassetid://117260792010676", ["back_ct_guardpost.png"] = "rbxassetid://77243987648482", ["back_ct_musician.png"] = "rbxassetid://117717247885748", ["back_ct_flower.png"] = "rbxassetid://111657630555738", ["back_ct_oldhouse.png"] = "rbxassetid://98177958007897", ["back_ct_scribe.png"] = "rbxassetid://91218960586498", ["back_ct_maid.png"] = "rbxassetid://129403102377941", ["back_ct_castle.png"] = "rbxassetid://131842355562662", ["back_ct_terrace.png"] = "rbxassetid://82185564261733", ["vista_ct_terrace.png"] = "rbxassetid://72001134778535", ["back_ct_tower.png"] = "rbxassetid://111423026181041", ["back_r5_hut.png"] = "rbxassetid://114987848254757", ["back_r5_fame.png"] = "rbxassetid://85771386359338", ["back_r6_fame.png"] = "rbxassetid://85771386359338", ["back_r7_fame.png"] = "rbxassetid://85771386359338", ["back_r8_fame.png"] = "rbxassetid://85771386359338", ["back_r9_fame.png"] = "rbxassetid://85771386359338", ["sea_ship_out.png"] = "rbxassetid://80754181448263", ["ship_ship_out.png"] = "rbxassetid://92462106500365", ["sea_ship_home.png"] = "rbxassetid://126176094324469", ["ship_ship_home.png"] = "rbxassetid://102557987604449", ["sea_ship_sea_out.png"] = "rbxassetid://126176094324469", ["ship_ship_sea_out.png"] = "rbxassetid://102557987604449", ["sea_ship_sea_home.png"] = "rbxassetid://126176094324469", ["ship_ship_sea_home.png"] = "rbxassetid://102557987604449", ["sea_air_out.png"] = "rbxassetid://112775081132374", ["ship_air_out.png"] = "rbxassetid://108949678734397", ["sea_air_home.png"] = "rbxassetid://112775081132374", ["ship_air_home.png"] = "rbxassetid://108949678734397", ["sea_whale_out.png"] = "rbxassetid://130891657693390", ["ship_whale_out.png"] = "rbxassetid://121703751250679", ["sea_canal_out.png"] = "rbxassetid://126176094324469", ["ship_canal_out.png"] = "rbxassetid://102557987604449", ["sea_canal_home.png"] = "rbxassetid://126176094324469", ["ship_canal_home.png"] = "rbxassetid://102557987604449", ["sea_air_clock.png"] = "rbxassetid://112775081132374", ["ship_air_clock.png"] = "rbxassetid://108949678734397", ["sea_air_capital.png"] = "rbxassetid://112775081132374", ["ship_air_capital.png"] = "rbxassetid://108949678734397", ["sea_air_north.png"] = "rbxassetid://112775081132374", ["ship_air_north.png"] = "rbxassetid://108949678734397", ["sea_air_northhome.png"] = "rbxassetid://112775081132374", ["ship_air_northhome.png"] = "rbxassetid://108949678734397", ["sea_sand_south.png"] = "rbxassetid://124188795229074", ["ship_sand_south.png"] = "rbxassetid://102557987604449", ["sea_sand_north.png"] = "rbxassetid://122722514873105", ["ship_sand_north.png"] = "rbxassetid://102557987604449", ["sea_whale_home.png"] = "rbxassetid://140687238273307", ["ship_whale_home.png"] = "rbxassetid://83495591793026", ["back_ct_guild.png"] = "rbxassetid://72475772917295", ["props_ct_guild.png"] = "rbxassetid://120814372999055", ["back_in_gboss.png"] = "rbxassetid://94505774173047", ["worldmap_r1.png"] = "rbxassetid://102843140318075", ["worldmap_city.png"] = "rbxassetid://122109754685398", ["worldmap_r2.png"] = "rbxassetid://100140236436154", ["worldmap_sea.png"] = "rbxassetid://92576107471427", ["worldmap_r3.png"] = "rbxassetid://139284205415304", ["worldmap_r4.png"] = "rbxassetid://140105596121121", ["worldmap_r5.png"] = "rbxassetid://124153921567943", ["worldmap_r6.png"] = "rbxassetid://140177311731814", ["worldmap_r7.png"] = "rbxassetid://71825796333472", ["worldmap_r8.png"] = "rbxassetid://120634742462263", ["worldmap_r9.png"] = "rbxassetid://129923565762434", ["worldmap_world.png"] = "rbxassetid://83542031867796", ["ui_kit.png"] = "rbxassetid://125977554756948", ["font_small_1.png"] = "rbxassetid://105450659975716", ["font_small_2.png"] = "rbxassetid://107436252829336", ["font_small_o_1.png"] = "rbxassetid://97414893618224", ["font_small_o_2.png"] = "rbxassetid://103679168006398", ["font_body_o_1.png"] = "rbxassetid://111645782980424", ["font_body_o_2.png"] = "rbxassetid://83949705319808", ["font_body_o_3.png"] = "rbxassetid://122937040402111", ["font_more_body.png"] = "rbxassetid://130883842305341", ["font_more_title.png"] = "rbxassetid://131806764318627", ["font_more_title_2.png"] = "rbxassetid://81423911847487", ["font_more_small.png"] = "rbxassetid://108183552852687", ["font_more_small_o.png"] = "rbxassetid://102606667635554", ["font_more_body_o.png"] = "rbxassetid://126974346186880", ["portal.png"] = "rbxassetid://73946472428073", ["title_sky.png"] = "rbxassetid://127573656029589", ["title_clouds.png"] = "rbxassetid://89882326454014", ["title_ridge.png"] = "rbxassetid://129071355183212", ["title_logo.png"] = "rbxassetid://114259324331432", ["title_logo_en.png"] = "rbxassetid://137720983643436", ["cine_mural_axion.png"] = "rbxassetid://75681092154576", ["cine_mural_riven.png"] = "rbxassetid://99331828874405", ["cine_mural_reaper.png"] = "rbxassetid://76473369861673", ["cine_mural_mooni.png"] = "rbxassetid://112784522891949", ["cine_mural_salamander.png"] = "rbxassetid://106361966737710", ["shop_bg.png"] = "rbxassetid://108894476720705", ["bossbar.png"] = "rbxassetid://88141973924954" }
 
 end
 MODULES['ReplicatedStorage/shared/lune/data/attend.generated'] = function(script, game, require, task, os, typeof, Vector2, Random, Color3, UDim2, Enum, Instance, warn, print, workspace, tick)
@@ -8218,8 +8218,8 @@ MODULES['ReplicatedStorage/shared/lune/data/chars.generated'] = function(script,
 -- 캐릭터와 졸개의 동작. 장 하나 = { 판 번호, x, y, w, h, dx, dy } — 판(pages)에서 x · y · w · h를 잘라, 칸(fw x fh)의 (dx, dy)에 놓는다. masks = 같은 자리의 흰 실루엣 판(색을 입혀 잔상을 그린다).
 -- 칸의 (ox, oy)가 발 가운데다. 그림은 오른쪽을 본다 — 왼쪽을 볼 때는 뒤집는다. 빈 장은 false.
 return {
-	pages = { "chars_1.png", "chars_2.png", "chars_3.png", "chars_4.png", "chars_5.png", "chars_6.png", "chars_7.png", "chars_8.png", "chars_9.png", "chars_10.png", "chars_11.png", "chars_12.png", "chars_13.png", "chars_14.png", "chars_15.png", "chars_16.png", "chars_17.png", "chars_18.png", "chars_19.png", "chars_20.png", "chars_21.png", "chars_22.png", "chars_23.png", "chars_24.png", "chars_25.png", "chars_26.png", "chars_27.png", "chars_28.png", "chars_29.png", "chars_30.png", "chars_31.png", "chars_32.png", "chars_33.png", "chars_34.png", "chars_35.png", "chars_36.png", "chars_37.png", "chars_38.png", "chars_39.png", "chars_40.png", "chars_41.png", "chars_42.png", "chars_43.png", "chars_44.png", "chars_45.png", "chars_46.png", "chars_47.png", "chars_48.png", "chars_49.png", "chars_50.png", "chars_51.png", "chars_52.png", "chars_53.png", "chars_54.png", "chars_55.png", "chars_56.png", "chars_57.png", "chars_58.png", "chars_59.png", "chars_60.png", "chars_61.png" },
-	masks = { "chars_mask_1.png", "chars_mask_2.png", "chars_mask_3.png", "chars_mask_4.png", "chars_mask_5.png", "chars_mask_6.png", "chars_mask_7.png", "chars_mask_8.png", "chars_mask_9.png", "chars_mask_10.png", "chars_mask_11.png", "chars_mask_12.png", "chars_mask_13.png", "chars_mask_14.png", "chars_mask_15.png", "chars_mask_16.png", "chars_mask_17.png", "chars_mask_18.png", "chars_mask_19.png", "chars_mask_20.png", "chars_mask_21.png", "chars_mask_22.png", "chars_mask_23.png", "chars_mask_24.png", "chars_mask_25.png", "chars_mask_26.png", "chars_mask_27.png", "chars_mask_28.png", "chars_mask_29.png", "chars_mask_30.png", "chars_mask_31.png", "chars_mask_32.png", "chars_mask_33.png", "chars_mask_34.png", "chars_mask_35.png", "chars_mask_36.png", "chars_mask_37.png", "chars_mask_38.png", "chars_mask_39.png", "chars_mask_40.png", "chars_mask_41.png", "chars_mask_42.png", "chars_mask_43.png", "chars_mask_44.png", "chars_mask_45.png", "chars_mask_46.png", "chars_mask_47.png", "chars_mask_48.png", "chars_mask_49.png", "chars_mask_50.png", "chars_mask_51.png", "chars_mask_52.png", "chars_mask_53.png", "chars_mask_54.png", "chars_mask_55.png", "chars_mask_56.png", "chars_mask_57.png", "chars_mask_58.png", "chars_mask_59.png", "chars_mask_60.png", "chars_mask_61.png" },
+	pages = { "chars_1.png", "chars_2.png", "chars_3.png", "chars_4.png", "chars_5.png", "chars_6.png", "chars_7.png", "chars_8.png", "chars_9.png", "chars_10.png", "chars_11.png", "chars_12.png", "chars_13.png", "chars_14.png", "chars_15.png", "chars_16.png", "chars_17.png", "chars_18.png", "chars_19.png", "chars_20.png", "chars_21.png", "chars_22.png", "chars_23.png", "chars_24.png", "chars_25.png", "chars_26.png", "chars_27.png", "chars_28.png", "chars_29.png", "chars_30.png", "chars_31.png", "chars_32.png", "chars_33.png", "chars_34.png", "chars_35.png", "chars_36.png", "chars_37.png", "chars_38.png", "chars_39.png", "chars_40.png", "chars_41.png", "chars_42.png", "chars_43.png", "chars_44.png", "chars_45.png", "chars_46.png", "chars_47.png", "chars_48.png", "chars_49.png", "chars_50.png", "chars_51.png", "chars_52.png", "chars_53.png", "chars_54.png", "chars_55.png", "chars_56.png", "chars_57.png", "chars_58.png", "chars_59.png", "chars_60.png", "chars_61.png", "chars_62.png", "chars_63.png", "chars_64.png", "chars_65.png", "chars_66.png", "chars_67.png", "chars_68.png", "chars_69.png", "chars_70.png", "chars_71.png", "chars_72.png", "chars_73.png", "chars_74.png", "chars_75.png", "chars_76.png", "chars_77.png", "chars_78.png", "chars_79.png", "chars_80.png", "chars_81.png", "chars_82.png" },
+	masks = { "chars_mask_1.png", "chars_mask_2.png", "chars_mask_3.png", "chars_mask_4.png", "chars_mask_5.png", "chars_mask_6.png", "chars_mask_7.png", "chars_mask_8.png", "chars_mask_9.png", "chars_mask_10.png", "chars_mask_11.png", "chars_mask_12.png", "chars_mask_13.png", "chars_mask_14.png", "chars_mask_15.png", "chars_mask_16.png", "chars_mask_17.png", "chars_mask_18.png", "chars_mask_19.png", "chars_mask_20.png", "chars_mask_21.png", "chars_mask_22.png", "chars_mask_23.png", "chars_mask_24.png", "chars_mask_25.png", "chars_mask_26.png", "chars_mask_27.png", "chars_mask_28.png", "chars_mask_29.png", "chars_mask_30.png", "chars_mask_31.png", "chars_mask_32.png", "chars_mask_33.png", "chars_mask_34.png", "chars_mask_35.png", "chars_mask_36.png", "chars_mask_37.png", "chars_mask_38.png", "chars_mask_39.png", "chars_mask_40.png", "chars_mask_41.png", "chars_mask_42.png", "chars_mask_43.png", "chars_mask_44.png", "chars_mask_45.png", "chars_mask_46.png", "chars_mask_47.png", "chars_mask_48.png", "chars_mask_49.png", "chars_mask_50.png", "chars_mask_51.png", "chars_mask_52.png", "chars_mask_53.png", "chars_mask_54.png", "chars_mask_55.png", "chars_mask_56.png", "chars_mask_57.png", "chars_mask_58.png", "chars_mask_59.png", "chars_mask_60.png", "chars_mask_61.png", "chars_mask_62.png", "chars_mask_63.png", "chars_mask_64.png", "chars_mask_65.png", "chars_mask_66.png", "chars_mask_67.png", "chars_mask_68.png", "chars_mask_69.png", "chars_mask_70.png", "chars_mask_71.png", "chars_mask_72.png", "chars_mask_73.png", "chars_mask_74.png", "chars_mask_75.png", "chars_mask_76.png", "chars_mask_77.png", "chars_mask_78.png", "chars_mask_79.png", "chars_mask_80.png", "chars_mask_81.png", "chars_mask_82.png" },
 	chars = {
 		axion = {
 			name = "리틀 액시온",
@@ -18636,273 +18636,561 @@ return {
 			oy = 92,
 			clips = {
 				idle = {
-					fps = 8,
+					fps = 18,
 					fw = 130,
 					fh = 92,
 					ox = 44,
 					oy = 92,
 					frames = {
-						{ 7, 685, 91, 129, 86, 0, 6 },
-						{ 7, 816, 91, 129, 86, 0, 6 },
-						{ 7, 816, 91, 129, 86, 0, 6 },
-						{ 6, 733, 827, 129, 88, 0, 4 },
-						{ 6, 395, 734, 128, 90, 1, 2 },
-						{ 6, 130, 639, 127, 92, 1, 0 },
-						{ 6, 130, 639, 127, 92, 1, 0 },
-						{ 6, 259, 639, 127, 92, 1, 0 },
-						{ 6, 837, 639, 127, 91, 1, 1 },
-						{ 6, 837, 639, 127, 91, 1, 1 },
-						{ 6, 469, 827, 130, 88, 0, 4 },
-						{ 7, 289, 91, 130, 86, 0, 6 },
-						{ 7, 2, 179, 129, 86, 0, 6 },
-						{ 7, 2, 179, 129, 86, 0, 6 },
-						{ 7, 133, 179, 129, 86, 0, 6 },
-						{ 6, 785, 918, 129, 87, 0, 5 },
+						{ 8, 266, 625, 129, 86, 0, 6 },
+						{ 8, 397, 625, 129, 86, 0, 6 },
+						{ 8, 528, 625, 129, 86, 0, 6 },
+						{ 8, 802, 182, 129, 87, 0, 5 },
+						{ 8, 2, 271, 129, 87, 0, 5 },
+						{ 8, 133, 271, 129, 87, 0, 5 },
+						{ 8, 264, 271, 129, 87, 0, 5 },
+						{ 7, 669, 847, 129, 88, 0, 4 },
+						{ 7, 800, 847, 129, 88, 0, 4 },
+						{ 7, 264, 573, 128, 90, 1, 2 },
+						{ 7, 394, 573, 128, 90, 1, 2 },
+						{ 7, 596, 387, 128, 91, 1, 1 },
+						{ 7, 552, 198, 127, 92, 1, 0 },
+						{ 7, 681, 198, 127, 92, 1, 0 },
+						{ 7, 810, 198, 127, 92, 1, 0 },
+						{ 7, 2, 293, 127, 92, 1, 0 },
+						{ 7, 131, 293, 127, 92, 1, 0 },
+						{ 7, 260, 293, 127, 92, 1, 0 },
+						{ 7, 389, 293, 127, 92, 1, 0 },
+						{ 7, 726, 387, 127, 91, 1, 1 },
+						{ 7, 524, 573, 128, 90, 0, 2 },
+						{ 7, 2, 756, 129, 89, 0, 3 },
+						{ 8, 2, 2, 129, 88, 0, 4 },
+						{ 7, 405, 847, 130, 88, 0, 4 },
+						{ 8, 670, 182, 130, 87, 0, 5 },
+						{ 8, 686, 537, 130, 86, 0, 6 },
+						{ 8, 818, 537, 130, 86, 0, 6 },
+						{ 8, 659, 625, 129, 86, 0, 6 },
+						{ 8, 790, 625, 129, 86, 0, 6 },
+						{ 8, 2, 713, 129, 86, 0, 6 },
+						{ 8, 133, 713, 129, 86, 0, 6 },
+						{ 8, 264, 713, 129, 86, 0, 6 },
+						{ 8, 395, 713, 129, 86, 0, 6 },
+						{ 8, 526, 713, 129, 86, 0, 6 },
+						{ 8, 395, 271, 129, 87, 0, 5 },
+						{ 8, 526, 271, 129, 87, 0, 5 },
 					},
 				},
 				run = {
-					fps = 8,
-					fw = 132,
-					fh = 90,
+					fps = 24,
+					fw = 133,
+					fh = 91,
 					ox = 46,
-					oy = 90,
+					oy = 91,
 					frames = {
-						{ 7, 264, 179, 129, 86, 2, 4 },
-						{ 6, 864, 827, 128, 88, 2, 2 },
-						{ 6, 2, 827, 129, 89, 1, 1 },
-						{ 6, 131, 734, 131, 90, 1, 0 },
-						{ 7, 155, 91, 132, 86, 0, 4 },
-						{ 6, 518, 918, 132, 87, 0, 3 },
-						{ 6, 264, 734, 129, 90, 1, 0 },
-						{ 7, 264, 355, 127, 86, 2, 4 },
-						{ 6, 133, 827, 129, 89, 1, 1 },
-						{ 6, 727, 734, 131, 89, 1, 1 },
-						{ 7, 848, 355, 132, 85, 0, 5 },
-						{ 6, 860, 734, 130, 89, 0, 1 },
+						{ 8, 657, 713, 129, 86, 2, 5 },
+						{ 8, 788, 713, 129, 86, 2, 5 },
+						{ 8, 2, 801, 129, 86, 2, 5 },
+						{ 8, 133, 2, 128, 88, 2, 3 },
+						{ 8, 788, 360, 128, 87, 2, 4 },
+						{ 8, 263, 2, 128, 88, 2, 3 },
+						{ 7, 133, 756, 129, 89, 1, 2 },
+						{ 7, 768, 480, 129, 90, 1, 1 },
+						{ 7, 372, 480, 130, 90, 1, 1 },
+						{ 7, 504, 480, 130, 90, 1, 1 },
+						{ 7, 106, 480, 131, 90, 1, 1 },
+						{ 7, 315, 665, 131, 89, 0, 2 },
+						{ 8, 739, 92, 132, 87, 0, 4 },
+						{ 8, 151, 537, 132, 86, 0, 5 },
+						{ 8, 285, 537, 132, 86, 0, 5 },
+						{ 8, 873, 92, 132, 87, 0, 4 },
+						{ 8, 2, 182, 132, 87, 0, 4 },
+						{ 7, 448, 665, 131, 89, 0, 2 },
+						{ 7, 636, 480, 130, 90, 1, 1 },
+						{ 7, 2, 573, 129, 90, 1, 1 },
+						{ 8, 393, 2, 128, 88, 2, 3 },
+						{ 8, 523, 2, 128, 88, 2, 3 },
+						{ 9, 2, 90, 127, 86, 2, 5 },
+						{ 9, 131, 90, 127, 86, 2, 5 },
+						{ 8, 653, 2, 128, 88, 1, 3 },
+						{ 7, 264, 756, 129, 89, 1, 2 },
+						{ 7, 133, 573, 129, 90, 1, 1 },
+						{ 7, 464, 387, 130, 91, 1, 0 },
+						{ 7, 239, 480, 131, 90, 1, 1 },
+						{ 7, 581, 665, 131, 89, 1, 2 },
+						{ 8, 136, 182, 132, 87, 1, 4 },
+						{ 8, 419, 537, 132, 86, 1, 5 },
+						{ 9, 431, 178, 132, 85, 0, 6 },
+						{ 8, 270, 182, 132, 87, 0, 4 },
+						{ 8, 404, 182, 131, 87, 0, 4 },
+						{ 7, 847, 665, 130, 89, 0, 2 },
 					},
 				},
 				attack = {
-					fps = 20,
-					fw = 186,
+					fps = 60,
+					fw = 188,
 					fh = 154,
 					ox = 53,
 					oy = 150,
 					frames = {
-						{ 7, 395, 179, 129, 86, 9, 64 },
-						{ 7, 395, 179, 129, 86, 9, 64 },
-						{ 7, 395, 179, 129, 86, 9, 64 },
-						{ 7, 2, 2, 129, 87, 10, 63 },
-						{ 7, 2, 2, 129, 87, 10, 63 },
-						{ 7, 2, 2, 129, 87, 10, 63 },
-						{ 6, 412, 154, 97, 138, 11, 12 },
-						{ 6, 412, 154, 97, 138, 11, 12 },
-						{ 6, 271, 2, 90, 149, 10, 1 },
-						{ 6, 271, 2, 90, 149, 10, 1 },
-						{ 6, 271, 2, 90, 149, 10, 1 },
-						{ 6, 2, 154, 90, 144, 0, 6 },
-						{ 6, 2, 2, 91, 150, 10, 0 },
-						{ 6, 607, 154, 107, 132, 11, 18 },
-						{ 7, 733, 530, 132, 83, 14, 67 },
-						{ 7, 733, 530, 132, 83, 14, 67 },
-						{ 7, 733, 530, 132, 83, 14, 67 },
-						{ 7, 621, 2, 172, 86, 14, 68 },
-						{ 7, 621, 2, 172, 86, 14, 68 },
-						{ 7, 795, 2, 168, 86, 14, 68 },
-						{ 7, 795, 2, 168, 86, 14, 68 },
-						{ 7, 795, 2, 168, 86, 14, 68 },
-						{ 7, 526, 179, 129, 86, 9, 64 },
-						{ 7, 526, 179, 129, 86, 9, 64 },
-						{ 7, 526, 179, 129, 86, 9, 64 },
-						{ 7, 657, 179, 129, 86, 9, 64 },
+						{ 8, 133, 801, 129, 86, 9, 64 },
+						{ 8, 133, 801, 129, 86, 9, 64 },
+						{ 8, 133, 801, 129, 86, 9, 64 },
+						{ 8, 133, 801, 129, 86, 9, 64 },
+						{ 8, 133, 801, 129, 86, 9, 64 },
+						{ 8, 133, 801, 129, 86, 9, 64 },
+						{ 8, 264, 801, 129, 86, 9, 64 },
+						{ 8, 264, 801, 129, 86, 9, 64 },
+						{ 8, 264, 801, 129, 86, 9, 64 },
+						{ 8, 264, 801, 129, 86, 9, 64 },
+						{ 8, 264, 801, 129, 86, 9, 64 },
+						{ 8, 264, 801, 129, 86, 9, 64 },
+						{ 8, 264, 801, 129, 86, 9, 64 },
+						{ 8, 264, 801, 129, 86, 9, 64 },
+						{ 8, 657, 271, 129, 87, 10, 63 },
+						{ 8, 657, 271, 129, 87, 10, 63 },
+						{ 8, 657, 271, 129, 87, 10, 63 },
+						{ 8, 657, 271, 129, 87, 10, 63 },
+						{ 7, 518, 293, 127, 92, 10, 58 },
+						{ 7, 518, 293, 127, 92, 10, 58 },
+						{ 7, 518, 293, 127, 92, 10, 58 },
+						{ 7, 518, 293, 127, 92, 10, 58 },
+						{ 7, 518, 293, 127, 92, 10, 58 },
+						{ 7, 518, 293, 127, 92, 10, 58 },
+						{ 7, 518, 293, 127, 92, 10, 58 },
+						{ 7, 518, 293, 127, 92, 10, 58 },
+						{ 6, 121, 448, 97, 138, 11, 12 },
+						{ 6, 121, 448, 97, 138, 11, 12 },
+						{ 6, 121, 448, 97, 138, 11, 12 },
+						{ 6, 121, 448, 97, 138, 11, 12 },
+						{ 6, 121, 448, 97, 138, 11, 12 },
+						{ 6, 121, 448, 97, 138, 11, 12 },
+						{ 6, 121, 448, 97, 138, 11, 12 },
+						{ 6, 121, 448, 97, 138, 11, 12 },
+						{ 6, 627, 2, 90, 149, 10, 1 },
+						{ 6, 627, 2, 90, 149, 10, 1 },
+						{ 6, 2, 154, 85, 147, 11, 3 },
+						{ 6, 355, 154, 87, 146, 6, 4 },
+						{ 6, 676, 154, 90, 144, 0, 6 },
+						{ 6, 768, 154, 90, 144, 0, 6 },
+						{ 6, 358, 2, 91, 150, 10, 0 },
+						{ 6, 569, 448, 107, 132, 11, 18 },
+						{ 9, 830, 438, 132, 83, 14, 67 },
+						{ 9, 755, 90, 146, 85, 14, 69 },
+						{ 9, 755, 90, 146, 85, 14, 69 },
+						{ 9, 755, 90, 146, 85, 14, 69 },
+						{ 8, 532, 449, 157, 86, 14, 68 },
+						{ 8, 532, 449, 157, 86, 14, 68 },
+						{ 8, 532, 449, 157, 86, 14, 68 },
+						{ 8, 532, 449, 157, 86, 14, 68 },
+						{ 8, 193, 449, 172, 86, 14, 68 },
+						{ 8, 193, 449, 172, 86, 14, 68 },
+						{ 8, 193, 449, 172, 86, 14, 68 },
+						{ 8, 193, 449, 172, 86, 14, 68 },
+						{ 8, 367, 449, 163, 86, 14, 68 },
+						{ 8, 367, 449, 163, 86, 14, 68 },
+						{ 8, 367, 449, 163, 86, 14, 68 },
+						{ 8, 367, 449, 163, 86, 14, 68 },
+						{ 8, 566, 92, 171, 87, 13, 67 },
+						{ 8, 566, 92, 171, 87, 13, 67 },
+						{ 7, 2, 665, 177, 89, 11, 65 },
+						{ 7, 2, 665, 177, 89, 11, 65 },
+						{ 7, 2, 665, 177, 89, 11, 65 },
+						{ 8, 389, 92, 175, 87, 10, 63 },
+						{ 8, 389, 92, 175, 87, 10, 63 },
+						{ 8, 389, 92, 175, 87, 10, 63 },
+						{ 8, 389, 92, 175, 87, 10, 63 },
+						{ 8, 395, 801, 129, 86, 9, 64 },
+						{ 8, 395, 801, 129, 86, 9, 64 },
+						{ 8, 526, 801, 129, 86, 9, 64 },
+						{ 8, 526, 801, 129, 86, 9, 64 },
+						{ 8, 526, 801, 129, 86, 9, 64 },
+						{ 8, 526, 801, 129, 86, 9, 64 },
+						{ 8, 657, 801, 129, 86, 9, 64 },
+						{ 8, 657, 801, 129, 86, 9, 64 },
+						{ 8, 657, 801, 129, 86, 9, 64 },
+						{ 8, 657, 801, 129, 86, 9, 64 },
+						{ 8, 788, 801, 129, 86, 9, 64 },
 					},
 				},
 				sweep = {
-					fps = 20,
-					fw = 228,
-					fh = 90,
-					ox = 76,
-					oy = 90,
+					fps = 60,
+					fw = 234,
+					fh = 91,
+					ox = 81,
+					oy = 91,
 					frames = {
-						{ 7, 788, 179, 129, 86, 32, 4 },
-						{ 7, 788, 179, 129, 86, 32, 4 },
-						{ 6, 2, 918, 119, 88, 30, 2 },
-						{ 6, 2, 918, 119, 88, 30, 2 },
-						{ 6, 525, 734, 101, 90, 26, 0 },
-						{ 6, 525, 734, 101, 90, 26, 0 },
-						{ 7, 219, 530, 193, 84, 12, 6 },
-						{ 7, 2, 530, 215, 84, 6, 6 },
-						{ 7, 626, 443, 223, 84, 3, 6 },
-						{ 7, 396, 443, 228, 84, 0, 6 },
-						{ 7, 396, 443, 228, 84, 0, 6 },
-						{ 7, 393, 355, 171, 85, 38, 5 },
-						{ 7, 566, 355, 144, 85, 34, 5 },
-						{ 7, 566, 355, 144, 85, 34, 5 },
-						{ 7, 2, 267, 129, 86, 32, 4 },
-						{ 7, 2, 267, 129, 86, 32, 4 },
-						{ 7, 133, 267, 129, 86, 32, 4 },
-						{ 7, 133, 267, 129, 86, 32, 4 },
-						{ 7, 133, 2, 129, 87, 32, 3 },
+						{ 8, 2, 889, 129, 86, 37, 5 },
+						{ 8, 2, 889, 129, 86, 37, 5 },
+						{ 8, 2, 889, 129, 86, 37, 5 },
+						{ 8, 2, 889, 129, 86, 37, 5 },
+						{ 8, 2, 889, 129, 86, 37, 5 },
+						{ 9, 260, 90, 127, 86, 37, 5 },
+						{ 9, 260, 90, 127, 86, 37, 5 },
+						{ 9, 260, 90, 127, 86, 37, 5 },
+						{ 9, 260, 90, 127, 86, 37, 5 },
+						{ 9, 260, 90, 127, 86, 37, 5 },
+						{ 8, 783, 2, 119, 88, 35, 3 },
+						{ 8, 783, 2, 119, 88, 35, 3 },
+						{ 8, 783, 2, 119, 88, 35, 3 },
+						{ 7, 395, 756, 111, 89, 34, 2 },
+						{ 7, 395, 756, 111, 89, 34, 2 },
+						{ 7, 395, 756, 111, 89, 34, 2 },
+						{ 7, 395, 756, 111, 89, 34, 2 },
+						{ 7, 395, 756, 111, 89, 34, 2 },
+						{ 7, 2, 480, 102, 91, 30, 0 },
+						{ 7, 654, 573, 101, 90, 31, 1 },
+						{ 8, 2, 92, 101, 88, 36, 3 },
+						{ 9, 2, 178, 145, 85, 26, 6 },
+						{ 9, 2, 438, 193, 84, 17, 7 },
+						{ 9, 687, 352, 215, 84, 11, 7 },
+						{ 9, 462, 352, 223, 84, 8, 7 },
+						{ 9, 2, 352, 228, 84, 5, 7 },
+						{ 9, 2, 352, 228, 84, 5, 7 },
+						{ 9, 2, 352, 228, 84, 5, 7 },
+						{ 9, 658, 265, 230, 84, 4, 7 },
+						{ 9, 232, 352, 228, 84, 0, 7 },
+						{ 9, 232, 352, 228, 84, 0, 7 },
+						{ 9, 232, 352, 228, 84, 0, 7 },
+						{ 9, 582, 90, 171, 85, 43, 6 },
+						{ 9, 582, 90, 171, 85, 43, 6 },
+						{ 9, 582, 90, 171, 85, 43, 6 },
+						{ 9, 149, 178, 144, 85, 39, 6 },
+						{ 9, 149, 178, 144, 85, 39, 6 },
+						{ 9, 149, 178, 144, 85, 39, 6 },
+						{ 8, 553, 537, 131, 86, 39, 5 },
+						{ 8, 553, 537, 131, 86, 39, 5 },
+						{ 8, 553, 537, 131, 86, 39, 5 },
+						{ 8, 133, 889, 129, 86, 37, 5 },
+						{ 8, 264, 889, 129, 86, 37, 5 },
+						{ 8, 264, 889, 129, 86, 37, 5 },
+						{ 8, 264, 889, 129, 86, 37, 5 },
+						{ 8, 395, 889, 129, 86, 37, 5 },
+						{ 8, 395, 889, 129, 86, 37, 5 },
+						{ 8, 395, 889, 129, 86, 37, 5 },
+						{ 8, 526, 889, 129, 86, 37, 5 },
+						{ 8, 526, 889, 129, 86, 37, 5 },
+						{ 8, 788, 271, 129, 87, 37, 4 },
+						{ 8, 788, 271, 129, 87, 37, 4 },
+						{ 8, 788, 271, 129, 87, 37, 4 },
+						{ 8, 2, 360, 129, 87, 37, 4 },
+						{ 8, 2, 360, 129, 87, 37, 4 },
+						{ 8, 2, 360, 129, 87, 37, 4 },
+						{ 8, 133, 360, 129, 87, 37, 4 },
 					},
 				},
 				toss = {
-					fps = 20,
-					fw = 130,
+					fps = 60,
+					fw = 134,
 					fh = 144,
 					ox = 44,
 					oy = 144,
 					frames = {
-						{ 7, 264, 2, 129, 87, 0, 57 },
-						{ 7, 264, 2, 129, 87, 0, 57 },
-						{ 6, 2, 300, 125, 129, 4, 15 },
-						{ 6, 94, 154, 114, 143, 6, 1 },
-						{ 6, 636, 2, 114, 144, 6, 0 },
-						{ 6, 752, 2, 114, 144, 6, 0 },
-						{ 6, 752, 2, 114, 144, 6, 0 },
-						{ 6, 129, 300, 125, 127, 4, 17 },
-						{ 6, 129, 300, 125, 127, 4, 17 },
-						{ 7, 421, 91, 130, 86, 0, 58 },
-						{ 7, 2, 443, 130, 85, 0, 59 },
-						{ 7, 2, 443, 130, 85, 0, 59 },
-						{ 7, 264, 267, 129, 86, 0, 58 },
-						{ 7, 264, 267, 129, 86, 0, 58 },
-						{ 7, 395, 267, 129, 86, 0, 58 },
-						{ 7, 526, 267, 129, 86, 0, 58 },
-						{ 7, 526, 267, 129, 86, 0, 58 },
-						{ 7, 395, 2, 129, 87, 0, 57 },
+						{ 8, 264, 360, 129, 87, 0, 57 },
+						{ 8, 395, 360, 129, 87, 0, 57 },
+						{ 8, 395, 360, 129, 87, 0, 57 },
+						{ 8, 395, 360, 129, 87, 0, 57 },
+						{ 7, 139, 847, 131, 88, 1, 56 },
+						{ 7, 272, 847, 131, 88, 1, 56 },
+						{ 7, 272, 847, 131, 88, 1, 56 },
+						{ 6, 2, 722, 127, 119, 4, 25 },
+						{ 6, 168, 590, 125, 129, 4, 15 },
+						{ 6, 168, 590, 125, 129, 4, 15 },
+						{ 6, 168, 590, 125, 129, 4, 15 },
+						{ 6, 2, 448, 117, 140, 5, 4 },
+						{ 6, 501, 303, 116, 141, 5, 3 },
+						{ 6, 171, 303, 114, 143, 6, 1 },
+						{ 6, 444, 154, 114, 144, 6, 0 },
+						{ 6, 560, 154, 114, 144, 6, 0 },
+						{ 6, 287, 303, 116, 142, 5, 2 },
+						{ 6, 287, 303, 116, 142, 5, 2 },
+						{ 6, 287, 303, 116, 142, 5, 2 },
+						{ 6, 287, 303, 116, 142, 5, 2 },
+						{ 6, 404, 590, 125, 127, 4, 17 },
+						{ 6, 404, 590, 125, 127, 4, 17 },
+						{ 7, 181, 665, 132, 89, 2, 55 },
+						{ 7, 181, 665, 132, 89, 2, 55 },
+						{ 7, 181, 665, 132, 89, 2, 55 },
+						{ 7, 181, 665, 132, 89, 2, 55 },
+						{ 8, 2, 625, 130, 86, 0, 58 },
+						{ 8, 2, 625, 130, 86, 0, 58 },
+						{ 9, 565, 178, 130, 85, 0, 59 },
+						{ 9, 565, 178, 130, 85, 0, 59 },
+						{ 9, 565, 178, 130, 85, 0, 59 },
+						{ 9, 565, 178, 130, 85, 0, 59 },
+						{ 9, 697, 178, 130, 85, 0, 59 },
+						{ 9, 697, 178, 130, 85, 0, 59 },
+						{ 9, 829, 178, 130, 85, 0, 59 },
+						{ 9, 829, 178, 130, 85, 0, 59 },
+						{ 9, 829, 178, 130, 85, 0, 59 },
+						{ 9, 829, 178, 130, 85, 0, 59 },
+						{ 8, 657, 889, 129, 86, 0, 58 },
+						{ 8, 657, 889, 129, 86, 0, 58 },
+						{ 8, 788, 889, 129, 86, 0, 58 },
+						{ 8, 788, 889, 129, 86, 0, 58 },
+						{ 8, 788, 889, 129, 86, 0, 58 },
+						{ 8, 788, 889, 129, 86, 0, 58 },
+						{ 9, 2, 2, 129, 86, 0, 58 },
+						{ 9, 2, 2, 129, 86, 0, 58 },
+						{ 9, 133, 2, 129, 86, 0, 58 },
+						{ 9, 133, 2, 129, 86, 0, 58 },
+						{ 9, 133, 2, 129, 86, 0, 58 },
+						{ 9, 133, 2, 129, 86, 0, 58 },
+						{ 8, 526, 360, 129, 87, 0, 57 },
+						{ 8, 526, 360, 129, 87, 0, 57 },
+						{ 8, 657, 360, 129, 87, 0, 57 },
+						{ 8, 657, 360, 129, 87, 0, 57 },
 					},
 				},
 				beacon = {
-					fps = 20,
-					fw = 158,
+					fps = 60,
+					fw = 161,
 					fh = 148,
 					ox = 56,
 					oy = 148,
 					frames = {
-						{ 7, 553, 91, 130, 86, 12, 62 },
-						{ 7, 553, 91, 130, 86, 12, 62 },
-						{ 6, 789, 431, 124, 98, 12, 50 },
-						{ 6, 789, 431, 124, 98, 12, 50 },
-						{ 6, 789, 431, 124, 98, 12, 50 },
-						{ 6, 363, 2, 96, 148, 11, 0 },
-						{ 6, 363, 2, 96, 148, 11, 0 },
-						{ 6, 868, 2, 91, 144, 7, 4 },
-						{ 6, 868, 2, 91, 144, 7, 4 },
-						{ 6, 315, 154, 95, 141, 0, 7 },
-						{ 6, 210, 154, 103, 141, 13, 7 },
-						{ 6, 654, 542, 118, 94, 17, 54 },
-						{ 6, 654, 542, 118, 94, 17, 54 },
-						{ 6, 654, 542, 118, 94, 17, 54 },
-						{ 6, 263, 542, 141, 94, 17, 54 },
-						{ 6, 263, 542, 141, 94, 17, 54 },
-						{ 6, 532, 542, 120, 94, 17, 54 },
-						{ 6, 532, 542, 120, 94, 17, 54 },
-						{ 6, 289, 431, 122, 107, 15, 41 },
-						{ 6, 289, 431, 122, 107, 15, 41 },
-						{ 6, 289, 431, 122, 107, 15, 41 },
-						{ 6, 2, 542, 125, 95, 12, 53 },
-						{ 6, 2, 542, 125, 95, 12, 53 },
-						{ 6, 2, 639, 126, 93, 12, 55 },
+						{ 8, 134, 625, 130, 86, 12, 62 },
+						{ 8, 134, 625, 130, 86, 12, 62 },
+						{ 8, 134, 625, 130, 86, 12, 62 },
+						{ 8, 134, 625, 130, 86, 12, 62 },
+						{ 8, 134, 625, 130, 86, 12, 62 },
+						{ 8, 134, 625, 130, 86, 12, 62 },
+						{ 8, 134, 625, 130, 86, 12, 62 },
+						{ 7, 2, 2, 124, 98, 12, 50 },
+						{ 7, 2, 2, 124, 98, 12, 50 },
+						{ 7, 2, 2, 124, 98, 12, 50 },
+						{ 7, 2, 2, 124, 98, 12, 50 },
+						{ 6, 295, 590, 107, 128, 12, 20 },
+						{ 6, 295, 590, 107, 128, 12, 20 },
+						{ 6, 295, 590, 107, 128, 12, 20 },
+						{ 6, 295, 590, 107, 128, 12, 20 },
+						{ 6, 295, 590, 107, 128, 12, 20 },
+						{ 6, 295, 590, 107, 128, 12, 20 },
+						{ 6, 295, 590, 107, 128, 12, 20 },
+						{ 6, 295, 590, 107, 128, 12, 20 },
+						{ 6, 719, 2, 96, 148, 11, 0 },
+						{ 6, 719, 2, 96, 148, 11, 0 },
+						{ 6, 719, 2, 96, 148, 11, 0 },
+						{ 6, 719, 2, 96, 148, 11, 0 },
+						{ 6, 262, 154, 91, 146, 11, 2 },
+						{ 6, 262, 154, 91, 146, 11, 2 },
+						{ 6, 262, 154, 91, 146, 11, 2 },
+						{ 6, 262, 154, 91, 146, 11, 2 },
+						{ 6, 262, 154, 91, 146, 11, 2 },
+						{ 6, 262, 154, 91, 146, 11, 2 },
+						{ 6, 262, 154, 91, 146, 11, 2 },
+						{ 6, 405, 303, 94, 142, 2, 6 },
+						{ 6, 724, 303, 95, 141, 0, 7 },
+						{ 6, 619, 303, 103, 141, 13, 7 },
+						{ 7, 497, 102, 118, 94, 17, 54 },
+						{ 7, 128, 102, 123, 94, 17, 54 },
+						{ 7, 814, 2, 129, 94, 17, 54 },
+						{ 7, 814, 2, 129, 94, 17, 54 },
+						{ 7, 814, 2, 129, 94, 17, 54 },
+						{ 7, 814, 2, 129, 94, 17, 54 },
+						{ 7, 674, 2, 138, 94, 17, 54 },
+						{ 7, 674, 2, 138, 94, 17, 54 },
+						{ 7, 531, 2, 141, 94, 17, 54 },
+						{ 7, 531, 2, 141, 94, 17, 54 },
+						{ 7, 531, 2, 141, 94, 17, 54 },
+						{ 7, 385, 2, 144, 94, 17, 54 },
+						{ 7, 385, 2, 144, 94, 17, 54 },
+						{ 7, 253, 102, 120, 94, 17, 54 },
+						{ 7, 253, 102, 120, 94, 17, 54 },
+						{ 7, 253, 102, 120, 94, 17, 54 },
+						{ 7, 375, 102, 120, 94, 17, 54 },
+						{ 7, 375, 102, 120, 94, 17, 54 },
+						{ 7, 128, 2, 121, 98, 16, 50 },
+						{ 7, 128, 2, 121, 98, 16, 50 },
+						{ 7, 128, 2, 121, 98, 16, 50 },
+						{ 7, 128, 2, 121, 98, 16, 50 },
+						{ 6, 347, 448, 124, 137, 13, 11 },
+						{ 6, 347, 448, 124, 137, 13, 11 },
+						{ 6, 220, 448, 125, 137, 12, 11 },
+						{ 6, 220, 448, 125, 137, 12, 11 },
+						{ 6, 220, 448, 125, 137, 12, 11 },
+						{ 6, 531, 590, 125, 126, 12, 22 },
+						{ 6, 531, 590, 125, 126, 12, 22 },
+						{ 6, 592, 722, 125, 112, 12, 36 },
+						{ 6, 592, 722, 125, 112, 12, 36 },
+						{ 6, 592, 722, 125, 112, 12, 36 },
+						{ 7, 766, 102, 126, 93, 12, 55 },
+						{ 7, 766, 102, 126, 93, 12, 55 },
+						{ 7, 894, 102, 126, 93, 12, 55 },
+						{ 7, 894, 102, 126, 93, 12, 55 },
+						{ 7, 894, 102, 126, 93, 12, 55 },
+						{ 7, 894, 102, 126, 93, 12, 55 },
+						{ 7, 2, 198, 126, 93, 12, 55 },
 					},
 				},
 				leap = {
-					fps = 20,
-					fw = 151,
-					fh = 133,
+					fps = 60,
+					fw = 156,
+					fh = 141,
 					ox = 59,
-					oy = 133,
+					oy = 141,
 					frames = {
-						{ 7, 657, 267, 129, 86, 15, 47 },
-						{ 7, 657, 267, 129, 86, 15, 47 },
-						{ 7, 657, 267, 129, 86, 15, 47 },
-						{ 7, 657, 267, 129, 86, 15, 47 },
-						{ 7, 657, 267, 129, 86, 15, 47 },
-						{ 7, 867, 530, 130, 83, 16, 50 },
-						{ 6, 601, 827, 130, 88, 13, 45 },
-						{ 6, 716, 154, 113, 131, 19, 2 },
-						{ 6, 716, 154, 113, 131, 19, 2 },
-						{ 6, 716, 154, 113, 131, 19, 2 },
-						{ 6, 409, 300, 97, 121, 9, 12 },
-						{ 6, 409, 300, 97, 121, 9, 12 },
-						{ 6, 409, 300, 97, 121, 9, 12 },
-						{ 6, 508, 300, 99, 115, 0, 18 },
-						{ 6, 508, 300, 99, 115, 0, 18 },
-						{ 6, 508, 300, 99, 115, 0, 18 },
-						{ 6, 511, 154, 94, 133, 19, 0 },
-						{ 6, 511, 154, 94, 133, 19, 0 },
-						{ 6, 511, 154, 94, 133, 19, 0 },
-						{ 7, 2, 91, 151, 86, 0, 47 },
-						{ 7, 2, 91, 151, 86, 0, 47 },
-						{ 7, 2, 91, 151, 86, 0, 47 },
-						{ 6, 652, 918, 131, 87, 18, 45 },
-						{ 6, 652, 918, 131, 87, 18, 45 },
-						{ 6, 652, 918, 131, 87, 18, 45 },
-						{ 6, 2, 734, 127, 91, 16, 41 },
-						{ 6, 2, 734, 127, 91, 16, 41 },
-						{ 6, 2, 734, 127, 91, 16, 41 },
-						{ 6, 406, 542, 124, 94, 15, 39 },
-						{ 6, 406, 542, 124, 94, 15, 39 },
-						{ 6, 406, 542, 124, 94, 15, 39 },
-						{ 6, 388, 639, 124, 92, 15, 41 },
+						{ 9, 264, 2, 129, 86, 15, 55 },
+						{ 9, 264, 2, 129, 86, 15, 55 },
+						{ 9, 264, 2, 129, 86, 15, 55 },
+						{ 9, 264, 2, 129, 86, 15, 55 },
+						{ 9, 264, 2, 129, 86, 15, 55 },
+						{ 9, 264, 2, 129, 86, 15, 55 },
+						{ 9, 264, 2, 129, 86, 15, 55 },
+						{ 9, 264, 2, 129, 86, 15, 55 },
+						{ 9, 264, 2, 129, 86, 15, 55 },
+						{ 9, 264, 2, 129, 86, 15, 55 },
+						{ 9, 264, 2, 129, 86, 15, 55 },
+						{ 9, 264, 2, 129, 86, 15, 55 },
+						{ 9, 264, 2, 129, 86, 15, 55 },
+						{ 9, 264, 2, 129, 86, 15, 55 },
+						{ 9, 264, 2, 129, 86, 15, 55 },
+						{ 9, 264, 2, 129, 86, 15, 55 },
+						{ 9, 264, 2, 129, 86, 15, 55 },
+						{ 9, 264, 2, 129, 86, 15, 55 },
+						{ 9, 134, 265, 129, 85, 16, 56 },
+						{ 9, 2, 524, 130, 83, 16, 58 },
+						{ 7, 537, 847, 130, 88, 13, 53 },
+						{ 6, 678, 448, 113, 131, 19, 10 },
+						{ 6, 821, 303, 92, 141, 20, 0 },
+						{ 6, 821, 303, 92, 141, 20, 0 },
+						{ 6, 793, 448, 92, 131, 21, 10 },
+						{ 6, 793, 448, 92, 131, 21, 10 },
+						{ 6, 793, 448, 92, 131, 21, 10 },
+						{ 6, 793, 448, 92, 131, 21, 10 },
+						{ 6, 793, 448, 92, 131, 21, 10 },
+						{ 6, 811, 590, 97, 121, 9, 20 },
+						{ 6, 811, 590, 97, 121, 9, 20 },
+						{ 6, 811, 590, 97, 121, 9, 20 },
+						{ 6, 811, 590, 97, 121, 9, 20 },
+						{ 6, 811, 590, 97, 121, 9, 20 },
+						{ 6, 390, 722, 99, 115, 0, 26 },
+						{ 6, 390, 722, 99, 115, 0, 26 },
+						{ 6, 491, 722, 99, 115, 0, 26 },
+						{ 6, 491, 722, 99, 115, 0, 26 },
+						{ 6, 491, 722, 99, 115, 0, 26 },
+						{ 6, 491, 722, 99, 115, 0, 26 },
+						{ 6, 491, 722, 99, 115, 0, 26 },
+						{ 6, 131, 722, 99, 119, 4, 22 },
+						{ 6, 131, 722, 99, 119, 4, 22 },
+						{ 6, 131, 722, 99, 119, 4, 22 },
+						{ 6, 473, 448, 94, 135, 14, 6 },
+						{ 6, 473, 448, 94, 135, 14, 6 },
+						{ 6, 473, 448, 94, 135, 14, 6 },
+						{ 6, 473, 448, 94, 135, 14, 6 },
+						{ 6, 473, 448, 94, 135, 14, 6 },
+						{ 9, 565, 438, 131, 84, 19, 57 },
+						{ 9, 565, 438, 131, 84, 19, 57 },
+						{ 9, 565, 438, 131, 84, 19, 57 },
+						{ 9, 565, 438, 131, 84, 19, 57 },
+						{ 9, 565, 438, 131, 84, 19, 57 },
+						{ 8, 2, 537, 147, 86, 3, 55 },
+						{ 8, 2, 537, 147, 86, 3, 55 },
+						{ 8, 849, 449, 151, 86, 0, 55 },
+						{ 8, 849, 449, 151, 86, 0, 55 },
+						{ 8, 849, 449, 151, 86, 0, 55 },
+						{ 8, 849, 449, 151, 86, 0, 55 },
+						{ 8, 849, 449, 151, 86, 0, 55 },
+						{ 8, 849, 449, 151, 86, 0, 55 },
+						{ 8, 691, 449, 156, 86, 0, 55 },
+						{ 8, 691, 449, 156, 86, 0, 55 },
+						{ 8, 691, 449, 156, 86, 0, 55 },
+						{ 8, 691, 449, 156, 86, 0, 55 },
+						{ 8, 691, 449, 156, 86, 0, 55 },
+						{ 8, 537, 182, 131, 87, 18, 53 },
+						{ 8, 537, 182, 131, 87, 18, 53 },
+						{ 7, 714, 665, 131, 89, 17, 51 },
+						{ 7, 714, 665, 131, 89, 17, 51 },
+						{ 7, 714, 665, 131, 89, 17, 51 },
+						{ 7, 714, 665, 131, 89, 17, 51 },
+						{ 7, 714, 665, 131, 89, 17, 51 },
+						{ 7, 855, 387, 127, 91, 16, 49 },
+						{ 7, 855, 387, 127, 91, 16, 49 },
+						{ 7, 855, 387, 127, 91, 16, 49 },
+						{ 7, 647, 293, 126, 92, 16, 48 },
+						{ 7, 647, 293, 126, 92, 16, 48 },
+						{ 7, 647, 293, 126, 92, 16, 48 },
+						{ 7, 647, 293, 126, 92, 16, 48 },
+						{ 7, 647, 293, 126, 92, 16, 48 },
+						{ 7, 2, 102, 124, 94, 15, 46 },
+						{ 7, 2, 102, 124, 94, 15, 46 },
+						{ 7, 2, 102, 124, 94, 15, 46 },
+						{ 7, 2, 102, 124, 94, 15, 46 },
+						{ 7, 2, 102, 124, 94, 15, 46 },
+						{ 7, 130, 198, 124, 93, 15, 48 },
+						{ 7, 130, 198, 124, 93, 15, 48 },
+						{ 7, 256, 198, 124, 93, 15, 48 },
+						{ 7, 256, 198, 124, 93, 15, 48 },
+						{ 7, 256, 198, 124, 93, 15, 48 },
+						{ 7, 256, 198, 124, 93, 15, 48 },
+						{ 7, 256, 198, 124, 93, 15, 48 },
+						{ 7, 775, 293, 124, 92, 15, 49 },
+						{ 7, 775, 293, 124, 92, 15, 49 },
 					},
 				},
 				roar = {
 					fps = 20,
-					fw = 178,
-					fh = 149,
-					ox = 80,
-					oy = 149,
+					fw = 180,
+					fh = 150,
+					ox = 81,
+					oy = 150,
 					frames = {
-						{ 7, 788, 267, 129, 86, 36, 63 },
-						{ 7, 788, 267, 129, 86, 36, 63 },
-						{ 7, 601, 530, 130, 84, 38, 65 },
-						{ 7, 601, 530, 130, 84, 38, 65 },
-						{ 7, 287, 616, 131, 80, 40, 69 },
-						{ 7, 287, 616, 131, 80, 40, 69 },
-						{ 7, 712, 355, 134, 85, 40, 64 },
-						{ 7, 712, 355, 134, 85, 40, 64 },
-						{ 6, 256, 300, 151, 121, 26, 28 },
-						{ 6, 256, 300, 151, 121, 26, 28 },
-						{ 6, 461, 2, 173, 147, 0, 2 },
-						{ 6, 461, 2, 173, 147, 0, 2 },
-						{ 6, 461, 2, 173, 147, 0, 2 },
-						{ 6, 95, 2, 174, 149, 0, 0 },
-						{ 6, 95, 2, 174, 149, 0, 0 },
-						{ 6, 831, 154, 164, 130, 8, 19 },
-						{ 6, 831, 154, 164, 130, 8, 19 },
-						{ 6, 695, 639, 140, 91, 38, 58 },
-						{ 6, 695, 639, 140, 91, 38, 58 },
-						{ 7, 134, 443, 129, 85, 37, 64 },
-						{ 7, 134, 443, 129, 85, 37, 64 },
-						{ 7, 265, 443, 129, 85, 37, 64 },
-						{ 7, 265, 443, 129, 85, 37, 64 },
-						{ 7, 2, 355, 129, 86, 37, 63 },
+						{ 9, 395, 2, 129, 86, 37, 64 },
+						{ 9, 2, 265, 130, 85, 38, 65 },
+						{ 9, 698, 438, 130, 84, 39, 66 },
+						{ 9, 360, 524, 131, 81, 40, 69 },
+						{ 9, 493, 524, 131, 80, 41, 70 },
+						{ 9, 226, 524, 132, 81, 41, 69 },
+						{ 9, 295, 178, 134, 85, 41, 65 },
+						{ 6, 759, 843, 136, 100, 42, 50 },
+						{ 6, 658, 590, 151, 121, 27, 29 },
+						{ 6, 2, 303, 167, 143, 3, 7 },
+						{ 6, 817, 2, 173, 147, 1, 3 },
+						{ 6, 2, 2, 176, 150, 0, 0 },
+						{ 6, 180, 2, 176, 150, 0, 0 },
+						{ 6, 451, 2, 174, 149, 1, 1 },
+						{ 6, 89, 154, 171, 146, 2, 4 },
+						{ 6, 2, 590, 164, 130, 9, 20 },
+						{ 6, 232, 722, 156, 115, 24, 35 },
+						{ 7, 183, 387, 140, 91, 39, 59 },
+						{ 7, 2, 847, 135, 88, 38, 62 },
+						{ 9, 265, 265, 129, 85, 38, 65 },
+						{ 9, 396, 265, 129, 85, 38, 65 },
+						{ 9, 527, 265, 129, 85, 38, 65 },
+						{ 9, 526, 2, 129, 86, 38, 64 },
+						{ 9, 657, 2, 129, 86, 38, 64 },
 					},
 				},
 				death = {
-					fps = 20,
-					fw = 256,
+					fps = 27,
+					fw = 253,
 					fh = 93,
 					ox = 103,
 					oy = 93,
 					frames = {
-						{ 7, 133, 355, 129, 86, 59, 7 },
-						{ 7, 133, 355, 129, 86, 59, 7 },
-						{ 6, 774, 542, 158, 93, 69, 0 },
-						{ 6, 514, 639, 179, 91, 69, 2 },
-						{ 6, 514, 639, 179, 91, 69, 2 },
-						{ 7, 414, 530, 185, 84, 68, 9 },
-						{ 6, 330, 918, 186, 87, 67, 6 },
-						{ 6, 330, 918, 186, 87, 67, 6 },
-						{ 7, 2, 616, 191, 82, 65, 11 },
-						{ 7, 733, 616, 246, 66, 7, 27 },
-						{ 7, 733, 616, 246, 66, 7, 27 },
-						{ 7, 512, 763, 252, 59, 1, 34 },
-						{ 7, 324, 700, 253, 59, 0, 34 },
-						{ 7, 324, 700, 253, 59, 0, 34 },
-						{ 7, 579, 700, 253, 59, 0, 34 },
-						{ 7, 2, 763, 253, 59, 0, 34 },
-						{ 7, 2, 763, 253, 59, 0, 34 },
-						{ 7, 257, 763, 253, 59, 0, 34 },
+						{ 9, 788, 2, 129, 86, 59, 7 },
+						{ 7, 325, 387, 137, 91, 69, 2 },
+						{ 7, 617, 102, 147, 93, 69, 0 },
+						{ 7, 382, 198, 168, 92, 69, 1 },
+						{ 7, 2, 387, 179, 91, 69, 2 },
+						{ 9, 197, 438, 182, 84, 69, 9 },
+						{ 9, 381, 438, 182, 84, 69, 9 },
+						{ 7, 713, 756, 185, 88, 68, 5 },
+						{ 8, 201, 92, 186, 87, 67, 6 },
+						{ 8, 2, 449, 189, 86, 64, 7 },
+						{ 9, 389, 90, 191, 85, 62, 8 },
+						{ 9, 626, 524, 208, 79, 45, 14 },
+						{ 9, 113, 609, 230, 70, 23, 23 },
+						{ 9, 754, 609, 253, 59, 0, 34 },
+						{ 9, 2, 685, 253, 59, 0, 34 },
+						{ 9, 2, 807, 252, 59, 1, 34 },
+						{ 9, 256, 807, 252, 59, 1, 34 },
+						{ 9, 257, 685, 253, 59, 0, 34 },
+						{ 9, 512, 685, 253, 59, 0, 34 },
+						{ 9, 767, 685, 253, 59, 0, 34 },
+						{ 9, 2, 746, 253, 59, 0, 34 },
+						{ 9, 257, 746, 253, 59, 0, 34 },
+						{ 9, 512, 746, 253, 59, 0, 34 },
+						{ 9, 767, 746, 253, 59, 0, 34 },
 					},
 				},
 				fx_slam = {
@@ -18912,17 +19200,17 @@ return {
 					ox = 49,
 					oy = 82,
 					frames = {
-						{ 7, 510, 885, 58, 26, 20, 61 },
-						{ 7, 254, 700, 68, 60, 15, 29 },
-						{ 7, 646, 616, 85, 70, 7, 19 },
-						{ 7, 526, 2, 93, 87, 2, 3 },
-						{ 6, 234, 918, 94, 88, 2, 2 },
-						{ 6, 628, 734, 97, 90, 0, 0 },
-						{ 6, 370, 827, 97, 89, 0, 2 },
-						{ 7, 195, 616, 90, 82, 4, 9 },
-						{ 7, 535, 616, 89, 74, 2, 15 },
-						{ 7, 130, 824, 63, 59, 15, 27 },
-						{ 7, 749, 885, 55, 21, 22, 65 },
+						{ 9, 188, 921, 58, 26, 20, 61 },
+						{ 9, 684, 609, 68, 60, 15, 29 },
+						{ 9, 345, 609, 85, 70, 7, 19 },
+						{ 8, 918, 360, 93, 87, 2, 3 },
+						{ 8, 105, 92, 94, 88, 2, 2 },
+						{ 7, 757, 573, 97, 90, 0, 0 },
+						{ 7, 614, 756, 97, 89, 0, 2 },
+						{ 9, 134, 524, 90, 82, 4, 9 },
+						{ 9, 2, 609, 89, 74, 2, 15 },
+						{ 9, 772, 807, 63, 59, 15, 27 },
+						{ 9, 427, 921, 55, 21, 22, 65 },
 					},
 				},
 				fx_sweep = {
@@ -18932,17 +19220,17 @@ return {
 					ox = 64,
 					oy = 61,
 					frames = {
-						{ 7, 806, 885, 72, 19, 31, 36 },
-						{ 7, 386, 885, 97, 28, 18, 30 },
-						{ 7, 810, 824, 124, 42, 6, 17 },
-						{ 7, 214, 824, 131, 56, 1, 5 },
-						{ 7, 766, 763, 132, 59, 1, 2 },
-						{ 7, 125, 700, 127, 60, 3, 1 },
-						{ 7, 2, 824, 126, 59, 3, 1 },
-						{ 7, 2, 700, 121, 61, 5, 0 },
-						{ 7, 703, 824, 105, 47, 12, 7 },
-						{ 7, 630, 885, 79, 24, 20, 26 },
-						{ 7, 42, 923, 66, 8, 27, 39 },
+						{ 9, 484, 921, 72, 19, 31, 36 },
+						{ 9, 64, 921, 97, 28, 18, 30 },
+						{ 9, 465, 868, 124, 42, 6, 17 },
+						{ 9, 856, 807, 131, 56, 1, 5 },
+						{ 9, 510, 807, 132, 59, 1, 2 },
+						{ 9, 555, 609, 127, 60, 3, 1 },
+						{ 9, 644, 807, 126, 59, 3, 1 },
+						{ 9, 432, 609, 121, 61, 5, 0 },
+						{ 9, 358, 868, 105, 47, 12, 7 },
+						{ 9, 308, 921, 79, 24, 20, 26 },
+						{ 9, 736, 921, 66, 8, 27, 39 },
 					},
 				},
 				fx_pillar = {
@@ -18952,15 +19240,15 @@ return {
 					ox = 20,
 					oy = 108,
 					frames = {
-						{ 7, 420, 616, 18, 77, 12, 31 },
-						{ 6, 247, 431, 40, 108, 1, 0 },
-						{ 6, 413, 431, 40, 107, 0, 1 },
-						{ 6, 455, 431, 37, 107, 1, 1 },
-						{ 6, 727, 431, 32, 102, 4, 6 },
-						{ 6, 761, 431, 26, 100, 7, 8 },
-						{ 6, 239, 542, 22, 95, 10, 13 },
-						{ 7, 626, 616, 18, 74, 12, 34 },
-						{ 7, 195, 824, 17, 57, 12, 51 },
+						{ 9, 836, 524, 18, 77, 12, 31 },
+						{ 6, 369, 843, 40, 108, 1, 0 },
+						{ 6, 411, 843, 40, 107, 0, 1 },
+						{ 6, 453, 843, 37, 107, 1, 1 },
+						{ 6, 725, 843, 32, 102, 4, 6 },
+						{ 6, 897, 843, 26, 100, 7, 8 },
+						{ 7, 361, 2, 22, 95, 10, 13 },
+						{ 9, 93, 609, 18, 74, 12, 34 },
+						{ 9, 837, 807, 17, 57, 12, 51 },
 					},
 				},
 				fx_ember = {
@@ -18970,15 +19258,15 @@ return {
 					ox = 23,
 					oy = 51,
 					frames = {
-						{ 7, 711, 885, 7, 23, 19, 6 },
-						{ 7, 485, 885, 23, 27, 10, 22 },
-						{ 7, 936, 824, 37, 40, 4, 11 },
-						{ 7, 614, 824, 43, 48, 1, 3 },
-						{ 7, 392, 824, 45, 50, 0, 1 },
-						{ 7, 347, 824, 43, 51, 1, 0 },
-						{ 7, 568, 824, 44, 48, 0, 3 },
-						{ 7, 975, 824, 43, 39, 1, 12 },
-						{ 7, 989, 885, 27, 13, 8, 38 },
+						{ 9, 389, 921, 7, 23, 19, 6 },
+						{ 9, 163, 921, 23, 27, 10, 22 },
+						{ 9, 591, 868, 37, 40, 4, 11 },
+						{ 9, 269, 868, 43, 48, 1, 3 },
+						{ 9, 47, 868, 45, 50, 0, 1 },
+						{ 9, 2, 868, 43, 51, 1, 0 },
+						{ 9, 223, 868, 44, 48, 0, 3 },
+						{ 9, 630, 868, 43, 39, 1, 12 },
+						{ 9, 667, 921, 27, 13, 8, 38 },
 					},
 				},
 				fx_flare = {
@@ -18988,13 +19276,13 @@ return {
 					ox = 21,
 					oy = 51,
 					frames = {
-						{ 7, 933, 885, 20, 17, 11, 34 },
-						{ 7, 659, 824, 42, 48, 0, 3 },
-						{ 7, 439, 824, 42, 50, 0, 1 },
-						{ 7, 483, 824, 42, 50, 0, 1 },
-						{ 7, 527, 824, 39, 50, 1, 1 },
-						{ 7, 164, 885, 28, 32, 7, 15 },
-						{ 7, 2, 923, 12, 13, 15, 35 },
+						{ 9, 611, 921, 20, 17, 11, 34 },
+						{ 9, 314, 868, 42, 48, 0, 3 },
+						{ 9, 94, 868, 42, 50, 0, 1 },
+						{ 9, 138, 868, 42, 50, 0, 1 },
+						{ 9, 182, 868, 39, 50, 1, 1 },
+						{ 9, 837, 868, 28, 32, 7, 15 },
+						{ 9, 696, 921, 12, 13, 15, 35 },
 					},
 				},
 				fx_wave = {
@@ -19004,10 +19292,10 @@ return {
 					ox = 15,
 					oy = 26,
 					frames = {
-						{ 7, 570, 885, 28, 26, 2, 0 },
-						{ 7, 720, 885, 27, 22, 2, 4 },
-						{ 7, 955, 885, 32, 15, 0, 11 },
-						{ 7, 600, 885, 28, 26, 2, 0 },
+						{ 9, 248, 921, 28, 26, 2, 0 },
+						{ 9, 398, 921, 27, 22, 2, 4 },
+						{ 9, 633, 921, 32, 15, 0, 11 },
+						{ 9, 278, 921, 28, 26, 2, 0 },
 					},
 				},
 				fx_jump = {
@@ -19017,13 +19305,13 @@ return {
 					ox = 33,
 					oy = 32,
 					frames = {
-						{ 7, 16, 923, 24, 12, 21, 18 },
-						{ 7, 260, 885, 62, 29, 2, 2 },
-						{ 7, 98, 885, 64, 32, 1, 0 },
-						{ 7, 194, 885, 64, 31, 1, 0 },
-						{ 7, 324, 885, 60, 29, 3, 2 },
-						{ 7, 880, 885, 51, 18, 8, 11 },
-						{ 7, 110, 923, 11, 5, 22, 24 },
+						{ 9, 710, 921, 24, 12, 21, 18 },
+						{ 9, 933, 868, 62, 29, 2, 2 },
+						{ 9, 771, 868, 64, 32, 1, 0 },
+						{ 9, 867, 868, 64, 31, 1, 0 },
+						{ 9, 2, 921, 60, 29, 3, 2 },
+						{ 9, 558, 921, 51, 18, 8, 11 },
+						{ 9, 804, 921, 11, 5, 22, 24 },
 					},
 				},
 				fx_roar = {
@@ -19033,18 +19321,18 @@ return {
 					ox = 64,
 					oy = 114,
 					frames = {
-						{ 7, 2, 885, 94, 36, 16, 78 },
-						{ 6, 123, 918, 109, 88, 9, 26 },
-						{ 6, 855, 300, 120, 109, 4, 5 },
-						{ 6, 609, 300, 121, 109, 3, 5 },
-						{ 6, 732, 300, 121, 109, 3, 5 },
-						{ 6, 2, 431, 120, 109, 4, 5 },
-						{ 6, 124, 431, 121, 108, 0, 6 },
-						{ 6, 494, 431, 115, 105, 6, 9 },
-						{ 6, 611, 431, 114, 103, 7, 11 },
-						{ 6, 129, 542, 108, 95, 9, 18 },
-						{ 6, 264, 827, 104, 89, 10, 24 },
-						{ 7, 440, 616, 93, 76, 17, 35 },
+						{ 9, 675, 868, 94, 36, 16, 78 },
+						{ 8, 904, 2, 109, 88, 9, 26 },
+						{ 6, 2, 843, 120, 109, 4, 5 },
+						{ 6, 719, 722, 121, 109, 3, 5 },
+						{ 6, 842, 722, 121, 109, 3, 5 },
+						{ 6, 124, 843, 120, 109, 4, 5 },
+						{ 6, 246, 843, 121, 108, 0, 6 },
+						{ 6, 492, 843, 115, 105, 6, 9 },
+						{ 6, 609, 843, 114, 103, 7, 11 },
+						{ 7, 251, 2, 108, 95, 9, 18 },
+						{ 7, 508, 756, 104, 89, 10, 24 },
+						{ 9, 856, 524, 93, 76, 17, 35 },
 					},
 				},
 			},
@@ -19057,169 +19345,322 @@ return {
 			oy = 98,
 			clips = {
 				idle = {
-					fps = 8,
+					fps = 18,
 					fw = 151,
 					fh = 98,
 					ox = 60,
 					oy = 98,
 					frames = {
-						{ 8, 116, 689, 151, 95, 0, 3 },
-						{ 8, 728, 689, 150, 95, 0, 3 },
-						{ 8, 728, 689, 150, 95, 0, 3 },
-						{ 8, 656, 590, 141, 96, 2, 2 },
-						{ 8, 2, 590, 131, 97, 5, 1 },
-						{ 8, 386, 590, 118, 97, 8, 1 },
-						{ 8, 386, 590, 118, 97, 8, 1 },
-						{ 8, 657, 489, 113, 98, 7, 0 },
-						{ 8, 263, 590, 121, 97, 3, 1 },
-						{ 8, 263, 590, 121, 97, 3, 1 },
-						{ 8, 753, 787, 141, 95, 0, 3 },
-						{ 8, 154, 787, 149, 95, 0, 3 },
-						{ 8, 305, 787, 149, 95, 1, 3 },
-						{ 8, 305, 787, 149, 95, 1, 3 },
-						{ 8, 799, 590, 134, 96, 7, 2 },
-						{ 8, 135, 590, 126, 97, 8, 1 },
+						{ 12, 2, 2, 151, 95, 0, 3 },
+						{ 12, 155, 2, 151, 95, 0, 3 },
+						{ 12, 155, 99, 150, 95, 0, 3 },
+						{ 12, 307, 99, 150, 95, 0, 3 },
+						{ 12, 458, 196, 149, 95, 0, 3 },
+						{ 11, 458, 706, 146, 96, 1, 2 },
+						{ 11, 606, 706, 144, 96, 1, 2 },
+						{ 11, 752, 706, 141, 96, 2, 2 },
+						{ 11, 564, 804, 136, 96, 4, 2 },
+						{ 11, 405, 507, 131, 97, 5, 1 },
+						{ 11, 801, 507, 126, 97, 7, 1 },
+						{ 11, 257, 607, 121, 97, 8, 1 },
+						{ 11, 503, 607, 118, 97, 8, 1 },
+						{ 11, 402, 407, 114, 98, 9, 0 },
+						{ 11, 633, 407, 112, 98, 9, 0 },
+						{ 11, 747, 407, 112, 98, 8, 0 },
+						{ 11, 518, 407, 113, 98, 7, 0 },
+						{ 11, 861, 607, 115, 97, 6, 1 },
+						{ 11, 623, 607, 117, 97, 5, 1 },
+						{ 11, 380, 607, 121, 97, 3, 1 },
+						{ 11, 130, 607, 125, 97, 2, 1 },
+						{ 11, 273, 902, 130, 96, 1, 2 },
+						{ 11, 702, 804, 135, 96, 1, 2 },
+						{ 12, 440, 390, 141, 95, 0, 3 },
+						{ 12, 751, 293, 145, 95, 0, 3 },
+						{ 12, 304, 293, 147, 95, 0, 3 },
+						{ 12, 609, 196, 149, 95, 0, 3 },
+						{ 12, 459, 99, 150, 95, 0, 3 },
+						{ 12, 760, 196, 149, 95, 1, 3 },
+						{ 12, 453, 293, 147, 95, 2, 3 },
+						{ 12, 2, 390, 145, 95, 3, 3 },
+						{ 11, 2, 804, 141, 96, 5, 2 },
+						{ 11, 145, 804, 138, 96, 6, 2 },
+						{ 11, 2, 902, 134, 96, 7, 2 },
+						{ 11, 670, 507, 129, 97, 8, 1 },
+						{ 11, 2, 607, 126, 97, 8, 1 },
 					},
 				},
 				run = {
-					fps = 8,
-					fw = 154,
+					fps = 24,
+					fw = 156,
 					fh = 101,
-					ox = 62,
+					ox = 63,
 					oy = 101,
 					frames = {
-						{ 8, 2, 787, 150, 95, 3, 6 },
-						{ 8, 607, 787, 144, 95, 1, 6 },
-						{ 8, 138, 489, 119, 99, 6, 2 },
-						{ 8, 356, 384, 96, 100, 8, 1 },
-						{ 9, 272, 2, 103, 93, 1, 8 },
-						{ 8, 2, 689, 112, 96, 0, 5 },
-						{ 8, 104, 384, 135, 101, 6, 0 },
-						{ 8, 356, 489, 150, 98, 4, 3 },
-						{ 8, 456, 787, 149, 95, 1, 6 },
-						{ 8, 241, 384, 113, 100, 7, 1 },
-						{ 8, 259, 489, 95, 99, 9, 2 },
-						{ 9, 377, 2, 101, 93, 1, 8 },
+						{ 12, 611, 99, 150, 95, 4, 6 },
+						{ 12, 763, 99, 150, 95, 3, 6 },
+						{ 12, 2, 293, 149, 95, 2, 6 },
+						{ 12, 149, 390, 144, 95, 2, 6 },
+						{ 11, 285, 804, 138, 96, 3, 5 },
+						{ 11, 538, 507, 130, 97, 4, 4 },
+						{ 11, 678, 206, 119, 99, 7, 2 },
+						{ 11, 508, 2, 110, 100, 11, 1 },
+						{ 10, 751, 857, 103, 101, 10, 0 },
+						{ 11, 2, 2, 98, 101, 11, 0 },
+						{ 11, 720, 2, 96, 100, 9, 1 },
+						{ 11, 2, 507, 101, 98, 7, 3 },
+						{ 11, 637, 902, 104, 96, 4, 5 },
+						{ 12, 256, 776, 103, 93, 2, 8 },
+						{ 12, 379, 680, 102, 94, 0, 7 },
+						{ 12, 836, 390, 107, 95, 0, 6 },
+						{ 11, 523, 902, 112, 96, 1, 5 },
+						{ 11, 742, 607, 117, 97, 6, 4 },
+						{ 11, 549, 206, 127, 99, 6, 2 },
+						{ 10, 506, 857, 135, 101, 7, 0 },
+						{ 10, 364, 857, 140, 101, 9, 0 },
+						{ 11, 102, 2, 146, 100, 8, 1 },
+						{ 11, 2, 307, 150, 98, 5, 3 },
+						{ 11, 2, 706, 153, 96, 3, 5 },
+						{ 11, 743, 902, 153, 95, 2, 6 },
+						{ 12, 153, 293, 149, 95, 2, 6 },
+						{ 12, 295, 390, 143, 95, 2, 6 },
+						{ 11, 839, 804, 135, 96, 3, 5 },
+						{ 11, 277, 407, 123, 98, 6, 3 },
+						{ 11, 393, 2, 113, 100, 8, 1 },
+						{ 10, 643, 857, 106, 101, 12, 0 },
+						{ 10, 856, 857, 99, 101, 10, 0 },
+						{ 11, 799, 206, 95, 99, 10, 2 },
+						{ 11, 861, 407, 102, 98, 7, 3 },
+						{ 12, 2, 487, 103, 95, 4, 6 },
+						{ 12, 361, 776, 101, 93, 2, 8 },
 					},
 				},
 				attack = {
-					fps = 20,
-					fw = 198,
+					fps = 60,
+					fw = 210,
 					fh = 150,
 					ox = 72,
 					oy = 150,
 					frames = {
-						{ 8, 269, 689, 151, 95, 12, 55 },
-						{ 8, 269, 689, 151, 95, 12, 55 },
-						{ 8, 269, 689, 151, 95, 12, 55 },
-						{ 8, 506, 590, 148, 96, 13, 54 },
-						{ 8, 506, 590, 148, 96, 13, 54 },
-						{ 8, 506, 590, 148, 96, 13, 54 },
-						{ 8, 2, 2, 98, 150, 16, 0 },
-						{ 8, 2, 2, 98, 150, 16, 0 },
-						{ 8, 292, 154, 114, 116, 0, 34 },
-						{ 8, 292, 154, 114, 116, 0, 34 },
-						{ 8, 292, 154, 114, 116, 0, 34 },
-						{ 8, 652, 154, 95, 111, 19, 39 },
-						{ 8, 223, 2, 110, 125, 19, 25 },
-						{ 8, 102, 2, 119, 128, 20, 22 },
-						{ 9, 2, 98, 157, 88, 22, 62 },
-						{ 9, 2, 98, 157, 88, 22, 62 },
-						{ 9, 2, 98, 157, 88, 22, 62 },
-						{ 9, 623, 2, 180, 91, 18, 59 },
-						{ 9, 623, 2, 180, 91, 18, 59 },
-						{ 8, 255, 884, 155, 94, 21, 56 },
-						{ 8, 255, 884, 155, 94, 21, 56 },
-						{ 8, 255, 884, 155, 94, 21, 56 },
-						{ 8, 2, 489, 134, 99, 21, 51 },
-						{ 8, 2, 489, 134, 99, 21, 51 },
-						{ 8, 2, 489, 134, 99, 21, 51 },
-						{ 8, 876, 384, 135, 99, 17, 51 },
+						{ 12, 308, 2, 151, 95, 12, 55 },
+						{ 12, 308, 2, 151, 95, 12, 55 },
+						{ 12, 308, 2, 151, 95, 12, 55 },
+						{ 12, 461, 2, 151, 95, 12, 55 },
+						{ 12, 461, 2, 151, 95, 12, 55 },
+						{ 12, 461, 2, 151, 95, 12, 55 },
+						{ 12, 461, 2, 151, 95, 12, 55 },
+						{ 12, 2, 196, 150, 95, 13, 55 },
+						{ 12, 2, 196, 150, 95, 13, 55 },
+						{ 12, 2, 196, 150, 95, 13, 55 },
+						{ 12, 2, 196, 150, 95, 13, 55 },
+						{ 11, 308, 706, 148, 96, 13, 54 },
+						{ 11, 308, 706, 148, 96, 13, 54 },
+						{ 11, 308, 706, 148, 96, 13, 54 },
+						{ 11, 308, 706, 148, 96, 13, 54 },
+						{ 11, 308, 706, 148, 96, 13, 54 },
+						{ 11, 105, 507, 148, 97, 12, 53 },
+						{ 11, 105, 507, 148, 97, 12, 53 },
+						{ 11, 105, 507, 148, 97, 12, 53 },
+						{ 11, 105, 507, 148, 97, 12, 53 },
+						{ 10, 309, 2, 135, 134, 12, 16 },
+						{ 10, 309, 2, 135, 134, 12, 16 },
+						{ 10, 309, 2, 135, 134, 12, 16 },
+						{ 10, 309, 2, 135, 134, 12, 16 },
+						{ 10, 309, 2, 135, 134, 12, 16 },
+						{ 10, 2, 2, 101, 150, 14, 0 },
+						{ 10, 2, 2, 101, 150, 14, 0 },
+						{ 10, 2, 2, 101, 150, 14, 0 },
+						{ 10, 2, 2, 101, 150, 14, 0 },
+						{ 10, 105, 2, 98, 150, 16, 0 },
+						{ 10, 105, 2, 98, 150, 16, 0 },
+						{ 10, 105, 2, 98, 150, 16, 0 },
+						{ 10, 105, 2, 98, 150, 16, 0 },
+						{ 10, 205, 2, 102, 140, 12, 10 },
+						{ 10, 205, 2, 102, 140, 12, 10 },
+						{ 10, 205, 2, 102, 140, 12, 10 },
+						{ 10, 2, 517, 114, 116, 0, 34 },
+						{ 10, 583, 635, 111, 108, 3, 42 },
+						{ 10, 804, 635, 105, 108, 9, 42 },
+						{ 10, 266, 635, 95, 111, 19, 39 },
+						{ 10, 567, 2, 110, 125, 19, 25 },
+						{ 10, 446, 2, 119, 128, 20, 22 },
+						{ 13, 333, 94, 157, 88, 22, 62 },
+						{ 13, 2, 94, 165, 88, 20, 62 },
+						{ 13, 717, 2, 172, 88, 19, 62 },
+						{ 13, 717, 2, 172, 88, 19, 62 },
+						{ 13, 2, 2, 180, 90, 15, 60 },
+						{ 13, 2, 2, 180, 90, 15, 60 },
+						{ 12, 453, 871, 180, 91, 16, 59 },
+						{ 12, 453, 871, 180, 91, 16, 59 },
+						{ 12, 635, 871, 180, 91, 18, 59 },
+						{ 12, 635, 871, 180, 91, 18, 59 },
+						{ 12, 268, 871, 183, 91, 19, 59 },
+						{ 12, 656, 776, 186, 92, 20, 58 },
+						{ 12, 656, 776, 186, 92, 20, 58 },
+						{ 12, 464, 776, 190, 92, 20, 58 },
+						{ 12, 464, 776, 190, 92, 20, 58 },
+						{ 12, 107, 487, 155, 94, 21, 56 },
+						{ 12, 107, 487, 155, 94, 21, 56 },
+						{ 11, 157, 706, 149, 96, 24, 54 },
+						{ 11, 600, 307, 141, 98, 29, 52 },
+						{ 11, 600, 307, 141, 98, 29, 52 },
+						{ 11, 250, 2, 141, 100, 26, 50 },
+						{ 11, 250, 2, 141, 100, 26, 50 },
+						{ 11, 702, 105, 136, 99, 23, 51 },
+						{ 11, 702, 105, 136, 99, 23, 51 },
+						{ 11, 277, 206, 134, 99, 21, 51 },
+						{ 11, 277, 206, 134, 99, 21, 51 },
+						{ 11, 413, 206, 134, 99, 19, 51 },
+						{ 11, 140, 407, 135, 98, 17, 52 },
+						{ 11, 140, 407, 135, 98, 17, 52 },
+						{ 11, 883, 307, 136, 98, 16, 52 },
+						{ 11, 883, 307, 136, 98, 16, 52 },
+						{ 11, 2, 407, 136, 98, 16, 52 },
+						{ 11, 2, 407, 136, 98, 16, 52 },
+						{ 11, 840, 105, 136, 99, 16, 51 },
+						{ 11, 840, 105, 136, 99, 16, 51 },
+						{ 11, 140, 206, 135, 99, 17, 51 },
 					},
 				},
 				shout = {
-					fps = 20,
+					fps = 60,
 					fw = 159,
 					fh = 113,
 					ox = 63,
 					oy = 113,
 					frames = {
-						{ 8, 422, 689, 151, 95, 3, 18 },
-						{ 9, 127, 2, 143, 93, 2, 20 },
-						{ 9, 127, 2, 143, 93, 2, 20 },
-						{ 8, 471, 274, 113, 106, 12, 7 },
-						{ 8, 854, 154, 113, 109, 13, 4 },
-						{ 8, 534, 154, 116, 111, 13, 2 },
-						{ 8, 408, 154, 124, 113, 14, 0 },
-						{ 8, 408, 154, 124, 113, 14, 0 },
-						{ 8, 772, 489, 148, 97, 11, 16 },
-						{ 8, 412, 884, 152, 94, 7, 19 },
-						{ 8, 412, 884, 152, 94, 7, 19 },
-						{ 8, 566, 884, 152, 94, 2, 19 },
-						{ 8, 2, 884, 140, 95, 0, 18 },
-						{ 8, 2, 884, 140, 95, 0, 18 },
-						{ 9, 2, 2, 123, 94, 5, 19 },
-						{ 8, 872, 884, 125, 94, 7, 19 },
+						{ 12, 614, 2, 151, 95, 3, 18 },
+						{ 12, 767, 2, 151, 95, 3, 18 },
+						{ 12, 154, 196, 150, 95, 3, 18 },
+						{ 12, 460, 584, 148, 94, 3, 19 },
+						{ 12, 610, 584, 147, 94, 2, 19 },
+						{ 12, 632, 680, 143, 93, 2, 20 },
+						{ 12, 777, 680, 138, 93, 2, 20 },
+						{ 12, 2, 871, 134, 92, 2, 21 },
+						{ 12, 2, 776, 128, 93, 4, 20 },
+						{ 12, 132, 776, 122, 93, 7, 20 },
+						{ 11, 405, 902, 116, 96, 10, 17 },
+						{ 10, 404, 748, 113, 106, 12, 7 },
+						{ 10, 468, 635, 113, 109, 13, 4 },
+						{ 10, 148, 635, 116, 111, 13, 2 },
+						{ 10, 662, 517, 119, 112, 14, 1 },
+						{ 10, 662, 517, 119, 112, 14, 1 },
+						{ 10, 536, 517, 124, 113, 14, 0 },
+						{ 10, 405, 517, 129, 113, 14, 0 },
+						{ 10, 405, 517, 129, 113, 14, 0 },
+						{ 10, 268, 517, 135, 113, 14, 0 },
+						{ 10, 2, 635, 144, 111, 13, 2 },
+						{ 10, 2, 635, 144, 111, 13, 2 },
+						{ 10, 256, 748, 146, 106, 13, 7 },
+						{ 10, 256, 748, 146, 106, 13, 7 },
+						{ 11, 255, 507, 148, 97, 11, 16 },
+						{ 12, 156, 584, 150, 94, 9, 19 },
+						{ 12, 156, 584, 150, 94, 9, 19 },
+						{ 12, 732, 487, 152, 94, 7, 19 },
+						{ 12, 264, 487, 154, 94, 5, 19 },
+						{ 12, 264, 487, 154, 94, 5, 19 },
+						{ 12, 420, 487, 154, 94, 4, 19 },
+						{ 12, 576, 487, 154, 94, 3, 19 },
+						{ 12, 576, 487, 154, 94, 3, 19 },
+						{ 12, 2, 584, 152, 94, 2, 19 },
+						{ 12, 602, 293, 147, 95, 1, 18 },
+						{ 12, 602, 293, 147, 95, 1, 18 },
+						{ 12, 583, 390, 140, 95, 0, 18 },
+						{ 11, 425, 804, 137, 96, 0, 17 },
+						{ 11, 425, 804, 137, 96, 0, 17 },
+						{ 11, 138, 902, 133, 96, 1, 17 },
+						{ 11, 138, 902, 133, 96, 1, 17 },
+						{ 12, 759, 584, 129, 94, 2, 19 },
+						{ 12, 890, 584, 125, 94, 4, 19 },
+						{ 12, 890, 584, 125, 94, 4, 19 },
+						{ 12, 129, 680, 123, 94, 5, 19 },
+						{ 12, 254, 680, 123, 94, 6, 19 },
+						{ 12, 254, 680, 123, 94, 6, 19 },
+						{ 12, 2, 680, 125, 94, 7, 19 },
 					},
 				},
 				roar = {
-					fps = 20,
-					fw = 177,
-					fh = 123,
+					fps = 30,
+					fw = 180,
+					fh = 126,
 					ox = 77,
-					oy = 119,
+					oy = 122,
 					frames = {
-						{ 8, 575, 689, 151, 95, 17, 24 },
-						{ 8, 575, 689, 151, 95, 17, 24 },
-						{ 9, 480, 2, 141, 92, 19, 27 },
-						{ 9, 480, 2, 141, 92, 19, 27 },
-						{ 9, 161, 98, 102, 88, 34, 35 },
-						{ 9, 161, 98, 102, 88, 34, 35 },
-						{ 8, 749, 154, 103, 110, 28, 9 },
-						{ 8, 749, 154, 103, 110, 28, 9 },
-						{ 8, 2, 154, 139, 118, 0, 1 },
-						{ 8, 2, 154, 139, 118, 0, 1 },
-						{ 8, 511, 2, 156, 119, 1, 0 },
-						{ 8, 511, 2, 156, 119, 1, 0 },
-						{ 8, 511, 2, 156, 119, 1, 0 },
-						{ 8, 335, 2, 174, 119, 3, 0 },
-						{ 8, 335, 2, 174, 119, 3, 0 },
-						{ 8, 669, 2, 156, 119, 4, 0 },
-						{ 8, 669, 2, 156, 119, 4, 0 },
-						{ 8, 827, 2, 144, 119, 3, 0 },
-						{ 8, 827, 2, 144, 119, 3, 0 },
-						{ 8, 143, 154, 147, 117, 1, 2 },
-						{ 8, 143, 154, 147, 117, 1, 2 },
-						{ 8, 217, 274, 139, 107, 17, 12 },
-						{ 8, 217, 274, 139, 107, 17, 12 },
-						{ 8, 691, 274, 147, 104, 14, 15 },
+						{ 12, 2, 99, 151, 95, 17, 27 },
+						{ 12, 306, 196, 150, 95, 18, 27 },
+						{ 12, 483, 680, 147, 93, 19, 29 },
+						{ 12, 844, 776, 141, 92, 19, 30 },
+						{ 12, 138, 871, 128, 92, 22, 34 },
+						{ 13, 503, 2, 112, 89, 27, 37 },
+						{ 13, 492, 94, 102, 88, 34, 38 },
+						{ 13, 617, 2, 98, 89, 37, 37 },
+						{ 11, 620, 2, 98, 100, 35, 26 },
+						{ 10, 363, 635, 103, 110, 28, 12 },
+						{ 10, 731, 396, 119, 118, 16, 4 },
+						{ 10, 679, 2, 135, 122, 2, 0 },
+						{ 10, 590, 396, 139, 118, 0, 4 },
+						{ 10, 446, 396, 142, 118, 0, 4 },
+						{ 10, 147, 396, 150, 118, 0, 4 },
+						{ 10, 167, 275, 156, 119, 1, 3 },
+						{ 10, 705, 154, 168, 119, 1, 3 },
+						{ 10, 181, 154, 174, 119, 2, 3 },
+						{ 10, 816, 2, 178, 119, 2, 3 },
+						{ 10, 2, 154, 177, 119, 2, 3 },
+						{ 10, 357, 154, 174, 119, 3, 3 },
+						{ 10, 533, 154, 170, 119, 3, 3 },
+						{ 10, 2, 275, 163, 119, 4, 3 },
+						{ 10, 325, 275, 156, 119, 4, 3 },
+						{ 10, 483, 275, 148, 119, 4, 3 },
+						{ 10, 633, 275, 146, 119, 3, 3 },
+						{ 10, 781, 275, 144, 119, 3, 3 },
+						{ 10, 2, 396, 143, 119, 3, 3 },
+						{ 10, 299, 396, 145, 118, 2, 4 },
+						{ 10, 852, 396, 147, 117, 1, 5 },
+						{ 10, 118, 517, 148, 114, 3, 8 },
+						{ 10, 783, 517, 145, 111, 9, 11 },
+						{ 10, 2, 748, 139, 107, 17, 15 },
+						{ 10, 624, 748, 142, 105, 17, 17 },
+						{ 10, 2, 857, 146, 104, 15, 18 },
+						{ 10, 768, 748, 147, 104, 14, 18 },
 					},
 				},
 				death = {
-					fps = 20,
+					fps = 34,
 					fw = 203,
 					fh = 99,
 					ox = 68,
 					oy = 99,
 					frames = {
-						{ 8, 508, 489, 147, 98, 9, 1 },
-						{ 8, 508, 489, 147, 98, 9, 1 },
-						{ 8, 738, 384, 136, 99, 10, 0 },
-						{ 8, 599, 384, 137, 99, 8, 0 },
-						{ 8, 599, 384, 137, 99, 8, 0 },
-						{ 8, 454, 384, 143, 99, 9, 0 },
-						{ 8, 720, 884, 150, 94, 9, 5 },
-						{ 8, 720, 884, 150, 94, 9, 5 },
-						{ 9, 597, 98, 161, 84, 21, 15 },
-						{ 9, 431, 98, 164, 85, 26, 14 },
-						{ 9, 431, 98, 164, 85, 26, 14 },
-						{ 9, 265, 98, 164, 87, 33, 12 },
-						{ 9, 2, 188, 175, 80, 28, 19 },
-						{ 9, 2, 188, 175, 80, 28, 19 },
-						{ 9, 173, 270, 198, 60, 1, 39 },
-						{ 9, 578, 270, 199, 58, 0, 41 },
-						{ 9, 578, 270, 199, 58, 0, 41 },
-						{ 9, 638, 335, 199, 48, 0, 51 },
+						{ 11, 305, 307, 147, 98, 9, 1 },
+						{ 11, 454, 307, 144, 98, 10, 1 },
+						{ 11, 743, 307, 138, 98, 13, 1 },
+						{ 11, 285, 105, 137, 99, 12, 0 },
+						{ 11, 2, 206, 136, 99, 10, 0 },
+						{ 11, 424, 105, 137, 99, 8, 0 },
+						{ 11, 563, 105, 137, 99, 8, 0 },
+						{ 11, 144, 105, 139, 99, 7, 0 },
+						{ 11, 2, 105, 140, 99, 7, 0 },
+						{ 11, 818, 2, 143, 99, 9, 0 },
+						{ 11, 154, 307, 149, 98, 9, 1 },
+						{ 12, 308, 584, 150, 94, 9, 5 },
+						{ 13, 184, 2, 152, 90, 16, 9 },
+						{ 13, 762, 94, 160, 86, 18, 13 },
+						{ 13, 505, 184, 161, 84, 21, 15 },
+						{ 13, 340, 184, 163, 84, 23, 15 },
+						{ 13, 2, 184, 164, 85, 26, 14 },
+						{ 13, 169, 94, 162, 88, 31, 11 },
+						{ 13, 338, 2, 163, 89, 33, 10 },
+						{ 13, 596, 94, 164, 87, 33, 12 },
+						{ 13, 168, 184, 170, 84, 28, 15 },
+						{ 13, 2, 271, 175, 80, 28, 19 },
+						{ 13, 802, 271, 183, 68, 16, 31 },
+						{ 13, 2, 423, 194, 59, 5, 40 },
+						{ 13, 356, 353, 197, 61, 2, 38 },
+						{ 13, 555, 353, 198, 60, 1, 39 },
+						{ 13, 254, 423, 199, 58, 0, 41 },
+						{ 13, 590, 423, 199, 56, 0, 43 },
+						{ 13, 492, 484, 199, 51, 0, 48 },
+						{ 13, 693, 484, 199, 48, 0, 51 },
+						{ 13, 2, 541, 199, 48, 0, 51 },
 					},
 				},
 				fx_smash = {
@@ -19229,17 +19670,17 @@ return {
 					ox = 45,
 					oy = 69,
 					frames = {
-						{ 9, 895, 188, 88, 64, 2, 7 },
-						{ 9, 802, 188, 91, 68, 0, 5 },
-						{ 9, 623, 188, 89, 71, 1, 3 },
-						{ 9, 349, 188, 89, 73, 1, 1 },
-						{ 9, 531, 188, 90, 72, 0, 1 },
-						{ 9, 440, 188, 89, 73, 1, 0 },
-						{ 9, 714, 188, 86, 70, 3, 1 },
-						{ 9, 373, 270, 85, 60, 4, 9 },
-						{ 9, 417, 335, 74, 53, 8, 12 },
-						{ 9, 839, 335, 65, 46, 14, 15 },
-						{ 9, 143, 393, 52, 37, 19, 23 },
+						{ 13, 95, 353, 88, 64, 2, 7 },
+						{ 13, 2, 353, 91, 68, 0, 5 },
+						{ 13, 623, 271, 89, 71, 1, 3 },
+						{ 13, 349, 271, 89, 73, 1, 1 },
+						{ 13, 531, 271, 90, 72, 0, 1 },
+						{ 13, 440, 271, 89, 73, 1, 0 },
+						{ 13, 714, 271, 86, 70, 3, 1 },
+						{ 13, 755, 353, 85, 60, 4, 9 },
+						{ 13, 271, 484, 74, 53, 8, 12 },
+						{ 13, 203, 541, 65, 46, 14, 15 },
+						{ 13, 466, 541, 52, 37, 19, 23 },
 					},
 				},
 				fx_shock = {
@@ -19249,10 +19690,10 @@ return {
 					ox = 18,
 					oy = 24,
 					frames = {
-						{ 9, 489, 393, 35, 26, 1, 0 },
-						{ 9, 571, 393, 35, 24, 0, 2 },
-						{ 9, 781, 393, 34, 14, 2, 12 },
-						{ 9, 696, 393, 34, 23, 1, 3 },
+						{ 13, 812, 541, 35, 26, 1, 0 },
+						{ 13, 894, 541, 35, 24, 0, 2 },
+						{ 13, 87, 591, 34, 14, 2, 12 },
+						{ 13, 2, 591, 34, 23, 1, 3 },
 					},
 				},
 				fx_dust = {
@@ -19262,13 +19703,13 @@ return {
 					ox = 23,
 					oy = 26,
 					frames = {
-						{ 9, 839, 393, 19, 6, 15, 18 },
-						{ 9, 608, 393, 45, 23, 1, 2 },
-						{ 9, 443, 393, 44, 26, 1, 0 },
-						{ 9, 396, 393, 45, 26, 0, 0 },
-						{ 9, 526, 393, 43, 24, 1, 0 },
-						{ 9, 655, 393, 39, 23, 2, 1 },
-						{ 9, 860, 393, 10, 3, 13, 18 },
+						{ 13, 145, 591, 19, 6, 15, 18 },
+						{ 13, 931, 541, 45, 23, 1, 2 },
+						{ 13, 766, 541, 44, 26, 1, 0 },
+						{ 13, 719, 541, 45, 26, 0, 0 },
+						{ 13, 849, 541, 43, 24, 1, 0 },
+						{ 13, 978, 541, 39, 23, 2, 1 },
+						{ 13, 166, 591, 10, 3, 13, 18 },
 					},
 				},
 				fx_lantern = {
@@ -19278,17 +19719,17 @@ return {
 					ox = 33,
 					oy = 63,
 					frames = {
-						{ 9, 301, 393, 31, 30, 18, 17 },
-						{ 9, 227, 393, 35, 36, 16, 14 },
-						{ 9, 493, 335, 52, 53, 7, 5 },
-						{ 9, 853, 270, 59, 58, 4, 3 },
-						{ 9, 68, 270, 63, 63, 2, 0 },
-						{ 9, 2, 270, 64, 63, 1, 0 },
-						{ 9, 460, 270, 60, 60, 3, 0 },
-						{ 9, 522, 270, 54, 59, 7, 2 },
-						{ 9, 294, 335, 56, 55, 5, 5 },
-						{ 9, 197, 393, 28, 37, 16, 16 },
-						{ 9, 817, 393, 20, 14, 17, 42 },
+						{ 13, 624, 541, 31, 30, 18, 17 },
+						{ 13, 550, 541, 35, 36, 16, 14 },
+						{ 13, 347, 484, 52, 53, 7, 5 },
+						{ 13, 529, 423, 59, 58, 4, 3 },
+						{ 13, 251, 353, 63, 63, 2, 0 },
+						{ 13, 185, 353, 64, 63, 1, 0 },
+						{ 13, 842, 353, 60, 60, 3, 0 },
+						{ 13, 198, 423, 54, 59, 7, 2 },
+						{ 13, 148, 484, 56, 55, 5, 5 },
+						{ 13, 520, 541, 28, 37, 16, 16 },
+						{ 13, 123, 591, 20, 14, 17, 42 },
 					},
 				},
 				fx_rally = {
@@ -19298,15 +19739,15 @@ return {
 					ox = 23,
 					oy = 82,
 					frames = {
-						{ 9, 762, 393, 17, 21, 14, 59 },
-						{ 9, 952, 98, 41, 81, 2, 0 },
-						{ 9, 859, 98, 46, 82, 0, 0 },
-						{ 9, 907, 98, 43, 82, 1, 0 },
-						{ 9, 218, 188, 43, 79, 2, 2 },
-						{ 9, 179, 188, 37, 80, 3, 1 },
-						{ 9, 133, 270, 38, 62, 2, 17 },
-						{ 9, 547, 335, 28, 53, 8, 24 },
-						{ 9, 70, 393, 25, 42, 11, 37 },
+						{ 13, 68, 591, 17, 21, 14, 59 },
+						{ 13, 860, 184, 41, 81, 2, 0 },
+						{ 13, 767, 184, 46, 82, 0, 0 },
+						{ 13, 815, 184, 43, 82, 1, 0 },
+						{ 13, 218, 271, 43, 79, 2, 2 },
+						{ 13, 179, 271, 37, 80, 3, 1 },
+						{ 13, 316, 353, 38, 62, 2, 17 },
+						{ 13, 401, 484, 28, 53, 8, 24 },
+						{ 13, 393, 541, 25, 42, 11, 37 },
 					},
 				},
 				fx_crash = {
@@ -19316,16 +19757,16 @@ return {
 					ox = 36,
 					oy = 53,
 					frames = {
-						{ 9, 732, 393, 28, 21, 22, 18 },
-						{ 9, 914, 270, 72, 56, 0, 0 },
-						{ 9, 2, 335, 72, 56, 0, 0 },
-						{ 9, 76, 335, 70, 56, 0, 0 },
-						{ 9, 224, 335, 68, 55, 0, 0 },
-						{ 9, 352, 335, 63, 54, 3, 1 },
-						{ 9, 577, 335, 59, 52, 5, 3 },
-						{ 9, 906, 335, 53, 45, 11, 5 },
-						{ 9, 97, 393, 44, 38, 14, 9 },
-						{ 9, 264, 393, 35, 31, 19, 13 },
+						{ 13, 38, 591, 28, 21, 22, 18 },
+						{ 13, 791, 423, 72, 56, 0, 0 },
+						{ 13, 865, 423, 72, 56, 0, 0 },
+						{ 13, 939, 423, 70, 56, 0, 0 },
+						{ 13, 78, 484, 68, 55, 0, 0 },
+						{ 13, 206, 484, 63, 54, 3, 1 },
+						{ 13, 431, 484, 59, 52, 5, 3 },
+						{ 13, 270, 541, 53, 45, 11, 5 },
+						{ 13, 420, 541, 44, 38, 14, 9 },
+						{ 13, 587, 541, 35, 31, 19, 13 },
 					},
 				},
 				fx_roar = {
@@ -19335,20 +19776,20 @@ return {
 					ox = 55,
 					oy = 99,
 					frames = {
-						{ 9, 2, 393, 66, 42, 22, 47 },
-						{ 9, 779, 270, 72, 58, 20, 35 },
-						{ 9, 760, 98, 97, 84, 6, 16 },
-						{ 9, 805, 2, 106, 91, 3, 11 },
-						{ 8, 144, 884, 109, 95, 1, 7 },
-						{ 8, 840, 274, 110, 103, 0, 3 },
-						{ 8, 2, 274, 106, 108, 2, 0 },
-						{ 8, 358, 274, 111, 107, 0, 1 },
-						{ 8, 110, 274, 105, 108, 3, 1 },
-						{ 8, 586, 274, 103, 106, 3, 3 },
-						{ 8, 2, 384, 100, 103, 5, 5 },
-						{ 9, 263, 188, 84, 76, 13, 20 },
-						{ 9, 148, 335, 74, 55, 17, 31 },
-						{ 9, 334, 393, 60, 29, 23, 48 },
+						{ 13, 325, 541, 66, 42, 22, 47 },
+						{ 13, 455, 423, 72, 58, 20, 35 },
+						{ 13, 668, 184, 97, 84, 6, 16 },
+						{ 12, 817, 871, 106, 91, 3, 11 },
+						{ 12, 725, 390, 109, 95, 1, 7 },
+						{ 10, 150, 857, 110, 103, 0, 3 },
+						{ 10, 696, 635, 106, 108, 2, 0 },
+						{ 10, 143, 748, 111, 107, 0, 1 },
+						{ 10, 911, 635, 105, 108, 3, 1 },
+						{ 10, 519, 748, 103, 106, 3, 3 },
+						{ 10, 262, 857, 100, 103, 5, 5 },
+						{ 13, 263, 271, 84, 76, 13, 20 },
+						{ 13, 2, 484, 74, 55, 17, 31 },
+						{ 13, 657, 541, 60, 29, 23, 48 },
 					},
 				},
 			},
@@ -19361,280 +19802,626 @@ return {
 			oy = 102,
 			clips = {
 				idle = {
-					fps = 8,
+					fps = 18,
 					fw = 153,
 					fh = 102,
 					ox = 71,
 					oy = 102,
 					frames = {
-						{ 10, 154, 808, 149, 100, 4, 2 },
-						{ 11, 304, 2, 148, 100, 5, 2 },
-						{ 11, 304, 2, 148, 100, 5, 2 },
-						{ 10, 609, 602, 147, 101, 6, 1 },
-						{ 10, 757, 393, 150, 102, 3, 0 },
-						{ 10, 829, 498, 153, 101, 0, 1 },
-						{ 10, 829, 498, 153, 101, 0, 1 },
-						{ 11, 712, 308, 151, 99, 2, 3 },
-						{ 11, 454, 2, 148, 100, 5, 2 },
-						{ 11, 454, 2, 148, 100, 5, 2 },
-						{ 10, 2, 498, 150, 102, 3, 0 },
-						{ 10, 2, 602, 153, 101, 0, 1 },
-						{ 10, 550, 705, 153, 100, 0, 2 },
-						{ 10, 550, 705, 153, 100, 0, 2 },
-						{ 11, 604, 2, 148, 100, 5, 2 },
-						{ 10, 758, 602, 147, 101, 6, 1 },
+						{ 15, 610, 622, 149, 100, 4, 2 },
+						{ 15, 761, 622, 149, 100, 4, 2 },
+						{ 16, 606, 2, 148, 100, 5, 2 },
+						{ 16, 459, 817, 149, 99, 4, 3 },
+						{ 16, 756, 2, 148, 100, 5, 2 },
+						{ 16, 751, 104, 146, 100, 7, 2 },
+						{ 15, 151, 313, 146, 101, 7, 1 },
+						{ 15, 609, 210, 147, 101, 6, 1 },
+						{ 15, 153, 2, 148, 102, 5, 0 },
+						{ 14, 309, 830, 150, 102, 3, 0 },
+						{ 14, 461, 830, 150, 102, 3, 0 },
+						{ 14, 836, 725, 152, 102, 1, 0 },
+						{ 15, 381, 106, 153, 101, 0, 1 },
+						{ 15, 536, 106, 153, 101, 0, 1 },
+						{ 15, 537, 519, 153, 100, 0, 2 },
+						{ 16, 162, 716, 153, 99, 0, 3 },
+						{ 16, 471, 716, 151, 99, 2, 3 },
+						{ 16, 155, 817, 150, 99, 3, 3 },
+						{ 16, 610, 817, 149, 99, 4, 3 },
+						{ 16, 2, 104, 148, 100, 5, 2 },
+						{ 15, 299, 313, 146, 101, 7, 1 },
+						{ 15, 758, 210, 147, 101, 6, 1 },
+						{ 14, 765, 830, 149, 102, 4, 0 },
+						{ 14, 613, 830, 150, 102, 3, 0 },
+						{ 14, 156, 830, 151, 102, 2, 0 },
+						{ 15, 2, 210, 152, 101, 1, 1 },
+						{ 15, 691, 106, 153, 101, 0, 1 },
+						{ 15, 846, 106, 153, 101, 0, 1 },
+						{ 15, 692, 519, 153, 100, 0, 2 },
+						{ 16, 317, 716, 152, 99, 1, 3 },
+						{ 16, 624, 716, 151, 99, 2, 3 },
+						{ 16, 307, 817, 150, 99, 3, 3 },
+						{ 15, 2, 724, 149, 100, 4, 2 },
+						{ 16, 152, 104, 148, 100, 5, 2 },
+						{ 15, 447, 313, 146, 101, 7, 1 },
+						{ 15, 2, 313, 147, 101, 6, 1 },
 					},
 				},
 				run = {
-					fps = 8,
-					fw = 150,
-					fh = 103,
-					ox = 67,
-					oy = 103,
+					fps = 24,
+					fw = 151,
+					fh = 104,
+					ox = 68,
+					oy = 104,
 					frames = {
-						{ 10, 305, 808, 149, 100, 0, 3 },
-						{ 10, 157, 602, 149, 101, 0, 2 },
-						{ 10, 459, 393, 142, 103, 6, 0 },
-						{ 11, 439, 104, 142, 100, 8, 3 },
-						{ 10, 308, 602, 149, 101, 0, 2 },
-						{ 10, 312, 393, 145, 103, 3, 0 },
-						{ 11, 294, 410, 142, 99, 8, 4 },
-						{ 10, 154, 498, 147, 102, 1, 1 },
-						{ 10, 449, 498, 142, 102, 7, 1 },
-						{ 10, 456, 808, 149, 100, 0, 3 },
-						{ 10, 164, 393, 146, 103, 2, 0 },
-						{ 11, 149, 104, 143, 100, 7, 3 },
+						{ 15, 153, 724, 149, 100, 1, 4 },
+						{ 15, 304, 724, 149, 100, 2, 4 },
+						{ 15, 2, 622, 150, 100, 1, 4 },
+						{ 15, 156, 210, 149, 101, 1, 3 },
+						{ 15, 303, 2, 148, 102, 2, 2 },
+						{ 14, 150, 620, 145, 103, 3, 1 },
+						{ 14, 147, 725, 142, 103, 7, 1 },
+						{ 14, 274, 512, 141, 104, 8, 0 },
+						{ 14, 435, 725, 141, 103, 9, 1 },
+						{ 15, 147, 416, 142, 101, 8, 3 },
+						{ 16, 147, 308, 142, 100, 9, 4 },
+						{ 16, 150, 206, 145, 100, 6, 4 },
+						{ 16, 302, 104, 148, 100, 3, 4 },
+						{ 15, 307, 210, 149, 101, 1, 3 },
+						{ 15, 2, 2, 149, 102, 0, 2 },
+						{ 14, 837, 512, 147, 103, 2, 1 },
+						{ 14, 297, 620, 145, 103, 4, 1 },
+						{ 14, 291, 725, 142, 103, 8, 1 },
+						{ 16, 291, 308, 142, 100, 9, 4 },
+						{ 16, 443, 918, 142, 99, 9, 5 },
+						{ 16, 297, 206, 145, 100, 6, 4 },
+						{ 15, 743, 313, 145, 101, 5, 3 },
+						{ 15, 603, 2, 147, 102, 2, 2 },
+						{ 14, 444, 620, 145, 103, 3, 1 },
+						{ 14, 737, 620, 143, 103, 6, 1 },
+						{ 15, 2, 106, 142, 102, 8, 2 },
+						{ 15, 291, 416, 142, 101, 8, 3 },
+						{ 16, 435, 308, 142, 100, 9, 4 },
+						{ 16, 2, 206, 146, 100, 5, 4 },
+						{ 15, 455, 724, 149, 100, 1, 4 },
+						{ 15, 458, 210, 149, 101, 0, 3 },
+						{ 15, 453, 2, 148, 102, 1, 2 },
+						{ 14, 2, 620, 146, 103, 3, 1 },
+						{ 14, 2, 725, 143, 103, 6, 1 },
+						{ 15, 2, 416, 143, 101, 7, 3 },
+						{ 16, 590, 206, 143, 100, 8, 4 },
 					},
 				},
 				shot = {
-					fps = 20,
+					fps = 60,
 					fw = 174,
 					fh = 104,
 					ox = 81,
 					oy = 104,
 					frames = {
-						{ 10, 607, 808, 149, 100, 14, 4 },
-						{ 10, 607, 808, 149, 100, 14, 4 },
-						{ 10, 705, 705, 150, 100, 14, 4 },
-						{ 10, 705, 705, 150, 100, 14, 4 },
-						{ 11, 602, 410, 150, 98, 17, 6 },
-						{ 11, 268, 511, 150, 97, 18, 7 },
-						{ 11, 112, 511, 154, 97, 20, 7 },
-						{ 11, 112, 511, 154, 97, 20, 7 },
-						{ 11, 112, 511, 154, 97, 20, 7 },
-						{ 11, 140, 206, 133, 100, 0, 4 },
-						{ 11, 140, 206, 133, 100, 0, 4 },
-						{ 11, 887, 410, 127, 98, 6, 6 },
-						{ 11, 887, 410, 127, 98, 6, 6 },
-						{ 10, 269, 705, 114, 101, 20, 3 },
-						{ 10, 269, 705, 114, 101, 20, 3 },
-						{ 10, 807, 279, 132, 104, 14, 0 },
-						{ 10, 807, 279, 132, 104, 14, 0 },
-						{ 10, 807, 279, 132, 104, 14, 0 },
-						{ 10, 303, 498, 144, 102, 5, 2 },
-						{ 10, 303, 498, 144, 102, 5, 2 },
-						{ 11, 727, 104, 137, 100, 12, 4 },
-						{ 11, 727, 104, 137, 100, 12, 4 },
-						{ 11, 671, 206, 129, 100, 20, 4 },
+						{ 15, 606, 724, 149, 100, 14, 4 },
+						{ 15, 606, 724, 149, 100, 14, 4 },
+						{ 15, 606, 724, 149, 100, 14, 4 },
+						{ 15, 606, 724, 149, 100, 14, 4 },
+						{ 15, 606, 724, 149, 100, 14, 4 },
+						{ 15, 606, 724, 149, 100, 14, 4 },
+						{ 15, 606, 724, 149, 100, 14, 4 },
+						{ 15, 154, 622, 150, 100, 14, 4 },
+						{ 15, 154, 622, 150, 100, 14, 4 },
+						{ 15, 154, 622, 150, 100, 14, 4 },
+						{ 15, 154, 622, 150, 100, 14, 4 },
+						{ 15, 154, 622, 150, 100, 14, 4 },
+						{ 15, 154, 622, 150, 100, 14, 4 },
+						{ 15, 154, 622, 150, 100, 14, 4 },
+						{ 15, 154, 622, 150, 100, 14, 4 },
+						{ 16, 777, 716, 151, 99, 15, 5 },
+						{ 16, 730, 918, 150, 98, 17, 6 },
+						{ 17, 268, 102, 150, 97, 18, 7 },
+						{ 17, 112, 102, 154, 97, 20, 7 },
+						{ 17, 420, 102, 128, 97, 5, 7 },
+						{ 17, 420, 102, 128, 97, 5, 7 },
+						{ 17, 420, 102, 128, 97, 5, 7 },
+						{ 17, 420, 102, 128, 97, 5, 7 },
+						{ 16, 696, 410, 133, 100, 0, 4 },
+						{ 16, 696, 410, 133, 100, 0, 4 },
+						{ 16, 831, 410, 133, 100, 0, 4 },
+						{ 16, 831, 410, 133, 100, 0, 4 },
+						{ 16, 831, 410, 133, 100, 0, 4 },
+						{ 16, 831, 410, 133, 100, 0, 4 },
+						{ 17, 695, 102, 130, 96, 3, 8 },
+						{ 17, 695, 102, 130, 96, 3, 8 },
+						{ 17, 695, 102, 130, 96, 3, 8 },
+						{ 17, 695, 102, 130, 96, 3, 8 },
+						{ 16, 2, 614, 123, 100, 11, 4 },
+						{ 16, 2, 614, 123, 100, 11, 4 },
+						{ 16, 2, 614, 123, 100, 11, 4 },
+						{ 16, 2, 614, 123, 100, 11, 4 },
+						{ 15, 565, 416, 115, 101, 19, 3 },
+						{ 15, 565, 416, 115, 101, 19, 3 },
+						{ 15, 565, 416, 115, 101, 19, 3 },
+						{ 15, 565, 416, 115, 101, 19, 3 },
+						{ 14, 719, 725, 115, 103, 19, 1 },
+						{ 14, 719, 725, 115, 103, 19, 1 },
+						{ 14, 719, 725, 115, 103, 19, 1 },
+						{ 14, 719, 725, 115, 103, 19, 1 },
+						{ 14, 417, 512, 132, 104, 14, 0 },
+						{ 14, 417, 512, 132, 104, 14, 0 },
+						{ 14, 417, 512, 132, 104, 14, 0 },
+						{ 14, 417, 512, 132, 104, 14, 0 },
+						{ 14, 578, 725, 139, 103, 7, 1 },
+						{ 14, 578, 725, 139, 103, 7, 1 },
+						{ 14, 578, 725, 139, 103, 7, 1 },
+						{ 14, 578, 725, 139, 103, 7, 1 },
+						{ 14, 591, 620, 144, 103, 4, 1 },
+						{ 14, 591, 620, 144, 103, 4, 1 },
+						{ 15, 752, 2, 144, 102, 5, 2 },
+						{ 15, 752, 2, 144, 102, 5, 2 },
+						{ 15, 752, 2, 144, 102, 5, 2 },
+						{ 15, 752, 2, 144, 102, 5, 2 },
+						{ 16, 866, 308, 139, 100, 10, 4 },
+						{ 16, 866, 308, 139, 100, 10, 4 },
+						{ 16, 866, 308, 139, 100, 10, 4 },
+						{ 16, 866, 308, 139, 100, 10, 4 },
+						{ 16, 560, 410, 134, 100, 15, 4 },
+						{ 16, 560, 410, 134, 100, 15, 4 },
+						{ 16, 560, 410, 134, 100, 15, 4 },
+						{ 16, 560, 410, 134, 100, 15, 4 },
+						{ 16, 533, 512, 129, 100, 20, 4 },
+						{ 16, 533, 512, 129, 100, 20, 4 },
 					},
 				},
 				sky = {
-					fps = 20,
+					fps = 60,
 					fw = 188,
 					fh = 150,
 					ox = 74,
 					oy = 150,
 					frames = {
-						{ 10, 758, 808, 149, 100, 7, 50 },
-						{ 10, 758, 808, 149, 100, 7, 50 },
-						{ 10, 2, 910, 149, 100, 7, 50 },
-						{ 10, 2, 910, 149, 100, 7, 50 },
-						{ 11, 2, 410, 145, 99, 10, 51 },
-						{ 11, 2, 410, 145, 99, 10, 51 },
-						{ 11, 2, 410, 145, 99, 10, 51 },
-						{ 10, 2, 154, 113, 123, 29, 27 },
-						{ 10, 2, 154, 113, 123, 29, 27 },
-						{ 10, 836, 2, 109, 124, 33, 26 },
-						{ 10, 836, 2, 109, 124, 33, 26 },
-						{ 10, 719, 2, 115, 127, 30, 23 },
-						{ 10, 163, 2, 139, 141, 28, 9 },
-						{ 10, 2, 2, 159, 150, 29, 0 },
-						{ 10, 2, 2, 159, 150, 29, 0 },
-						{ 10, 150, 279, 113, 112, 19, 38 },
-						{ 10, 150, 279, 113, 112, 19, 38 },
-						{ 10, 150, 279, 113, 112, 19, 38 },
-						{ 11, 754, 2, 145, 100, 0, 50 },
-						{ 11, 754, 2, 145, 100, 0, 50 },
-						{ 11, 275, 206, 130, 100, 13, 50 },
-						{ 11, 275, 206, 130, 100, 13, 50 },
-						{ 11, 2, 308, 114, 100, 29, 50 },
+						{ 15, 757, 724, 149, 100, 7, 50 },
+						{ 15, 757, 724, 149, 100, 7, 50 },
+						{ 15, 757, 724, 149, 100, 7, 50 },
+						{ 15, 757, 724, 149, 100, 7, 50 },
+						{ 15, 757, 724, 149, 100, 7, 50 },
+						{ 15, 2, 826, 149, 100, 7, 50 },
+						{ 15, 2, 826, 149, 100, 7, 50 },
+						{ 15, 2, 826, 149, 100, 7, 50 },
+						{ 15, 2, 826, 149, 100, 7, 50 },
+						{ 15, 2, 826, 149, 100, 7, 50 },
+						{ 16, 452, 104, 148, 100, 8, 50 },
+						{ 16, 452, 104, 148, 100, 8, 50 },
+						{ 16, 452, 104, 148, 100, 8, 50 },
+						{ 16, 452, 104, 148, 100, 8, 50 },
+						{ 16, 452, 104, 148, 100, 8, 50 },
+						{ 17, 455, 2, 142, 98, 12, 52 },
+						{ 17, 455, 2, 142, 98, 12, 52 },
+						{ 17, 455, 2, 142, 98, 12, 52 },
+						{ 17, 455, 2, 142, 98, 12, 52 },
+						{ 17, 455, 2, 142, 98, 12, 52 },
+						{ 17, 455, 2, 142, 98, 12, 52 },
+						{ 14, 2, 283, 127, 113, 20, 37 },
+						{ 14, 2, 283, 127, 113, 20, 37 },
+						{ 14, 2, 283, 127, 113, 20, 37 },
+						{ 14, 2, 283, 127, 113, 20, 37 },
+						{ 14, 2, 283, 127, 113, 20, 37 },
+						{ 14, 374, 154, 113, 123, 29, 27 },
+						{ 14, 374, 154, 113, 123, 29, 27 },
+						{ 14, 374, 154, 113, 123, 29, 27 },
+						{ 14, 374, 154, 113, 123, 29, 27 },
+						{ 14, 374, 154, 113, 123, 29, 27 },
+						{ 14, 263, 154, 109, 124, 33, 26 },
+						{ 14, 263, 154, 109, 124, 33, 26 },
+						{ 14, 263, 154, 109, 124, 33, 26 },
+						{ 14, 263, 154, 109, 124, 33, 26 },
+						{ 14, 263, 154, 109, 124, 33, 26 },
+						{ 14, 489, 154, 107, 123, 33, 27 },
+						{ 14, 2, 154, 115, 127, 30, 23 },
+						{ 14, 323, 2, 139, 141, 28, 9 },
+						{ 14, 2, 2, 159, 150, 29, 0 },
+						{ 14, 737, 154, 100, 116, 27, 34 },
+						{ 14, 737, 154, 100, 116, 27, 34 },
+						{ 14, 737, 154, 100, 116, 27, 34 },
+						{ 14, 737, 154, 100, 116, 27, 34 },
+						{ 14, 737, 154, 100, 116, 27, 34 },
+						{ 14, 551, 512, 122, 104, 14, 46 },
+						{ 14, 551, 512, 122, 104, 14, 46 },
+						{ 14, 551, 512, 122, 104, 14, 46 },
+						{ 17, 599, 2, 138, 98, 5, 52 },
+						{ 17, 599, 2, 138, 98, 5, 52 },
+						{ 17, 599, 2, 138, 98, 5, 52 },
+						{ 16, 151, 918, 145, 99, 0, 51 },
+						{ 16, 151, 918, 145, 99, 0, 51 },
+						{ 16, 151, 918, 145, 99, 0, 51 },
+						{ 16, 151, 918, 145, 99, 0, 51 },
+						{ 16, 444, 206, 144, 100, 1, 50 },
+						{ 16, 444, 206, 144, 100, 1, 50 },
+						{ 16, 444, 206, 144, 100, 1, 50 },
+						{ 16, 2, 410, 139, 100, 5, 50 },
+						{ 16, 2, 410, 139, 100, 5, 50 },
+						{ 16, 2, 410, 139, 100, 5, 50 },
+						{ 16, 137, 512, 130, 100, 13, 50 },
+						{ 16, 137, 512, 130, 100, 13, 50 },
+						{ 16, 137, 512, 130, 100, 13, 50 },
+						{ 16, 127, 614, 118, 100, 25, 50 },
+						{ 16, 127, 614, 118, 100, 25, 50 },
+						{ 16, 127, 614, 118, 100, 25, 50 },
+						{ 16, 127, 614, 118, 100, 25, 50 },
+						{ 16, 247, 614, 114, 100, 29, 50 },
 					},
 				},
 				trap = {
-					fps = 20,
-					fw = 150,
+					fps = 60,
+					fw = 151,
 					fh = 102,
-					ox = 68,
+					ox = 69,
 					oy = 102,
 					frames = {
-						{ 10, 153, 910, 149, 100, 1, 2 },
-						{ 10, 153, 910, 149, 100, 1, 2 },
-						{ 11, 2, 104, 145, 100, 2, 2 },
-						{ 11, 2, 104, 145, 100, 2, 2 },
-						{ 11, 231, 308, 107, 100, 11, 2 },
-						{ 11, 231, 308, 107, 100, 11, 2 },
-						{ 11, 231, 308, 107, 100, 11, 2 },
-						{ 10, 593, 498, 71, 102, 24, 0 },
-						{ 10, 593, 498, 71, 102, 24, 0 },
-						{ 10, 476, 705, 72, 101, 23, 1 },
-						{ 10, 476, 705, 72, 101, 23, 1 },
-						{ 11, 118, 308, 111, 100, 22, 2 },
-						{ 11, 802, 206, 126, 100, 22, 2 },
-						{ 11, 448, 308, 104, 100, 22, 2 },
-						{ 11, 448, 308, 104, 100, 22, 2 },
-						{ 10, 385, 705, 89, 101, 29, 1 },
-						{ 10, 385, 705, 89, 101, 29, 1 },
-						{ 10, 385, 705, 89, 101, 29, 1 },
-						{ 10, 2, 705, 135, 101, 15, 0 },
-						{ 10, 2, 705, 135, 101, 15, 0 },
-						{ 10, 304, 910, 149, 100, 1, 1 },
-						{ 10, 304, 910, 149, 100, 1, 1 },
-						{ 10, 857, 705, 150, 100, 0, 1 },
+						{ 15, 153, 826, 149, 100, 2, 2 },
+						{ 15, 153, 826, 149, 100, 2, 2 },
+						{ 15, 153, 826, 149, 100, 2, 2 },
+						{ 15, 153, 826, 149, 100, 2, 2 },
+						{ 15, 304, 826, 149, 100, 2, 2 },
+						{ 15, 304, 826, 149, 100, 2, 2 },
+						{ 15, 304, 826, 149, 100, 2, 2 },
+						{ 15, 304, 826, 149, 100, 2, 2 },
+						{ 16, 143, 410, 138, 100, 4, 2 },
+						{ 16, 143, 410, 138, 100, 4, 2 },
+						{ 16, 143, 410, 138, 100, 4, 2 },
+						{ 16, 143, 410, 138, 100, 4, 2 },
+						{ 16, 143, 410, 138, 100, 4, 2 },
+						{ 16, 590, 614, 107, 100, 12, 2 },
+						{ 16, 590, 614, 107, 100, 12, 2 },
+						{ 16, 590, 614, 107, 100, 12, 2 },
+						{ 16, 590, 614, 107, 100, 12, 2 },
+						{ 16, 590, 614, 107, 100, 12, 2 },
+						{ 15, 876, 416, 76, 101, 20, 1 },
+						{ 15, 876, 416, 76, 101, 20, 1 },
+						{ 15, 876, 416, 76, 101, 20, 1 },
+						{ 15, 876, 416, 76, 101, 20, 1 },
+						{ 15, 146, 106, 70, 102, 26, 0 },
+						{ 15, 146, 106, 70, 102, 26, 0 },
+						{ 15, 146, 106, 70, 102, 26, 0 },
+						{ 15, 146, 106, 70, 102, 26, 0 },
+						{ 15, 146, 106, 70, 102, 26, 0 },
+						{ 15, 2, 519, 72, 101, 24, 1 },
+						{ 15, 2, 519, 72, 101, 24, 1 },
+						{ 15, 2, 519, 72, 101, 24, 1 },
+						{ 15, 2, 519, 72, 101, 24, 1 },
+						{ 15, 76, 519, 72, 101, 24, 1 },
+						{ 15, 76, 519, 72, 101, 24, 1 },
+						{ 15, 150, 519, 72, 101, 24, 1 },
+						{ 16, 910, 614, 88, 100, 23, 2 },
+						{ 16, 477, 614, 111, 100, 23, 2 },
+						{ 16, 795, 512, 126, 100, 23, 2 },
+						{ 16, 795, 512, 126, 100, 23, 2 },
+						{ 16, 795, 512, 126, 100, 23, 2 },
+						{ 16, 795, 512, 126, 100, 23, 2 },
+						{ 16, 807, 614, 101, 100, 22, 1 },
+						{ 16, 807, 614, 101, 100, 22, 1 },
+						{ 16, 807, 614, 101, 100, 22, 1 },
+						{ 16, 807, 614, 101, 100, 22, 1 },
+						{ 15, 785, 416, 89, 101, 30, 1 },
+						{ 15, 785, 416, 89, 101, 30, 1 },
+						{ 15, 785, 416, 89, 101, 30, 1 },
+						{ 15, 785, 416, 89, 101, 30, 1 },
+						{ 15, 682, 416, 101, 101, 33, 0 },
+						{ 15, 682, 416, 101, 101, 33, 0 },
+						{ 15, 682, 416, 101, 101, 33, 0 },
+						{ 15, 682, 416, 101, 101, 33, 0 },
+						{ 16, 664, 512, 129, 100, 21, 1 },
+						{ 16, 664, 512, 129, 100, 21, 1 },
+						{ 16, 664, 512, 129, 100, 21, 1 },
+						{ 16, 664, 512, 129, 100, 21, 1 },
+						{ 16, 723, 308, 141, 100, 10, 1 },
+						{ 16, 723, 308, 141, 100, 10, 1 },
+						{ 16, 723, 308, 141, 100, 10, 1 },
+						{ 16, 723, 308, 141, 100, 10, 1 },
+						{ 15, 455, 826, 149, 100, 2, 1 },
+						{ 15, 455, 826, 149, 100, 2, 1 },
+						{ 15, 455, 826, 149, 100, 2, 1 },
+						{ 15, 455, 826, 149, 100, 2, 1 },
+						{ 15, 847, 519, 151, 100, 0, 1 },
+						{ 15, 847, 519, 151, 100, 0, 1 },
+						{ 15, 847, 519, 151, 100, 0, 1 },
+						{ 15, 847, 519, 151, 100, 0, 1 },
+						{ 15, 306, 622, 150, 100, 1, 1 },
 					},
 				},
 				leap = {
-					fps = 20,
+					fps = 60,
 					fw = 168,
 					fh = 101,
 					ox = 79,
 					oy = 101,
 					frames = {
-						{ 10, 455, 910, 149, 100, 12, 1 },
-						{ 10, 455, 910, 149, 100, 12, 1 },
-						{ 10, 455, 910, 149, 100, 12, 1 },
-						{ 11, 2, 705, 151, 82, 12, 19 },
-						{ 11, 2, 705, 151, 82, 12, 19 },
-						{ 11, 108, 611, 136, 91, 26, 10 },
-						{ 10, 139, 705, 128, 101, 32, 0 },
-						{ 10, 139, 705, 128, 101, 32, 0 },
-						{ 11, 754, 410, 131, 98, 29, 3 },
-						{ 11, 754, 410, 131, 98, 29, 3 },
-						{ 11, 420, 511, 148, 97, 13, 4 },
-						{ 11, 420, 511, 148, 97, 13, 4 },
-						{ 11, 420, 511, 148, 97, 13, 4 },
-						{ 10, 666, 498, 161, 101, 0, 0 },
-						{ 10, 666, 498, 161, 101, 0, 0 },
-						{ 10, 666, 498, 161, 101, 0, 0 },
-						{ 11, 246, 611, 164, 88, 2, 13 },
-						{ 11, 246, 611, 164, 88, 2, 13 },
-						{ 11, 246, 611, 164, 88, 2, 13 },
-						{ 11, 412, 611, 161, 87, 7, 14 },
-						{ 11, 412, 611, 161, 87, 7, 14 },
-						{ 11, 438, 410, 162, 98, 2, 3 },
-						{ 11, 438, 410, 162, 98, 2, 3 },
-						{ 11, 438, 410, 162, 98, 2, 3 },
-						{ 10, 606, 910, 149, 100, 12, 1 },
-						{ 10, 606, 910, 149, 100, 12, 1 },
-						{ 10, 606, 910, 149, 100, 12, 1 },
-						{ 11, 2, 206, 136, 100, 25, 1 },
+						{ 15, 606, 826, 149, 100, 12, 1 },
+						{ 15, 606, 826, 149, 100, 12, 1 },
+						{ 15, 606, 826, 149, 100, 12, 1 },
+						{ 15, 606, 826, 149, 100, 12, 1 },
+						{ 17, 2, 2, 150, 98, 12, 3 },
+						{ 17, 2, 2, 150, 98, 12, 3 },
+						{ 17, 2, 2, 150, 98, 12, 3 },
+						{ 17, 2, 2, 150, 98, 12, 3 },
+						{ 17, 2, 2, 150, 98, 12, 3 },
+						{ 17, 665, 202, 151, 91, 13, 10 },
+						{ 17, 665, 202, 151, 91, 13, 10 },
+						{ 17, 665, 202, 151, 91, 13, 10 },
+						{ 17, 665, 202, 151, 91, 13, 10 },
+						{ 17, 2, 391, 151, 82, 12, 19 },
+						{ 17, 2, 391, 151, 82, 12, 19 },
+						{ 17, 262, 391, 146, 80, 17, 21 },
+						{ 17, 410, 391, 141, 79, 22, 22 },
+						{ 17, 2, 298, 136, 91, 26, 10 },
+						{ 15, 435, 416, 128, 101, 32, 0 },
+						{ 15, 435, 416, 128, 101, 32, 0 },
+						{ 15, 435, 416, 128, 101, 32, 0 },
+						{ 17, 739, 2, 131, 98, 29, 3 },
+						{ 17, 739, 2, 131, 98, 29, 3 },
+						{ 17, 739, 2, 131, 98, 29, 3 },
+						{ 17, 739, 2, 131, 98, 29, 3 },
+						{ 17, 739, 2, 131, 98, 29, 3 },
+						{ 17, 550, 102, 143, 96, 18, 5 },
+						{ 17, 550, 102, 143, 96, 18, 5 },
+						{ 17, 550, 102, 143, 96, 18, 5 },
+						{ 17, 550, 102, 143, 96, 18, 5 },
+						{ 17, 550, 102, 143, 96, 18, 5 },
+						{ 17, 550, 102, 143, 96, 18, 5 },
+						{ 17, 154, 2, 149, 98, 11, 3 },
+						{ 17, 154, 2, 149, 98, 11, 3 },
+						{ 17, 154, 2, 149, 98, 11, 3 },
+						{ 17, 154, 2, 149, 98, 11, 3 },
+						{ 17, 154, 2, 149, 98, 11, 3 },
+						{ 15, 218, 106, 161, 101, 0, 0 },
+						{ 15, 218, 106, 161, 101, 0, 0 },
+						{ 15, 218, 106, 161, 101, 0, 0 },
+						{ 15, 218, 106, 161, 101, 0, 0 },
+						{ 15, 218, 106, 161, 101, 0, 0 },
+						{ 15, 218, 106, 161, 101, 0, 0 },
+						{ 15, 218, 106, 161, 101, 0, 0 },
+						{ 15, 218, 106, 161, 101, 0, 0 },
+						{ 17, 107, 202, 166, 93, 0, 8 },
+						{ 17, 107, 202, 166, 93, 0, 8 },
+						{ 17, 107, 202, 166, 93, 0, 8 },
+						{ 17, 107, 202, 166, 93, 0, 8 },
+						{ 17, 107, 202, 166, 93, 0, 8 },
+						{ 17, 140, 298, 163, 89, 4, 12 },
+						{ 17, 140, 298, 163, 89, 4, 12 },
+						{ 17, 140, 298, 163, 89, 4, 12 },
+						{ 17, 140, 298, 163, 89, 4, 12 },
+						{ 17, 140, 298, 163, 89, 4, 12 },
+						{ 17, 453, 298, 161, 87, 7, 14 },
+						{ 17, 453, 298, 161, 87, 7, 14 },
+						{ 17, 453, 298, 161, 87, 7, 14 },
+						{ 17, 453, 298, 161, 87, 7, 14 },
+						{ 17, 453, 298, 161, 87, 7, 14 },
+						{ 17, 453, 298, 161, 87, 7, 14 },
+						{ 17, 827, 102, 163, 94, 3, 7 },
+						{ 17, 827, 102, 163, 94, 3, 7 },
+						{ 17, 827, 102, 163, 94, 3, 7 },
+						{ 17, 827, 102, 163, 94, 3, 7 },
+						{ 17, 827, 102, 163, 94, 3, 7 },
+						{ 16, 2, 716, 158, 99, 5, 2 },
+						{ 16, 2, 716, 158, 99, 5, 2 },
+						{ 16, 2, 716, 158, 99, 5, 2 },
+						{ 16, 2, 716, 158, 99, 5, 2 },
+						{ 16, 2, 716, 158, 99, 5, 2 },
+						{ 15, 757, 826, 149, 100, 12, 1 },
+						{ 15, 757, 826, 149, 100, 12, 1 },
+						{ 15, 757, 826, 149, 100, 12, 1 },
+						{ 15, 757, 826, 149, 100, 12, 1 },
+						{ 15, 757, 826, 149, 100, 12, 1 },
+						{ 15, 757, 826, 149, 100, 12, 1 },
+						{ 16, 735, 206, 143, 100, 18, 1 },
+						{ 16, 735, 206, 143, 100, 18, 1 },
+						{ 16, 735, 206, 143, 100, 18, 1 },
+						{ 16, 735, 206, 143, 100, 18, 1 },
+						{ 16, 735, 206, 143, 100, 18, 1 },
+						{ 16, 422, 410, 136, 100, 25, 1 },
+						{ 16, 422, 410, 136, 100, 25, 1 },
 					},
 				},
 				pierce = {
-					fps = 20,
-					fw = 169,
+					fps = 60,
+					fw = 170,
 					fh = 112,
 					ox = 76,
 					oy = 112,
 					frames = {
-						{ 10, 757, 910, 149, 100, 9, 12 },
-						{ 10, 757, 910, 149, 100, 9, 12 },
-						{ 11, 2, 2, 149, 100, 9, 12 },
-						{ 11, 2, 2, 149, 100, 9, 12 },
-						{ 11, 2, 2, 149, 100, 9, 12 },
-						{ 11, 149, 410, 143, 99, 14, 13 },
-						{ 11, 149, 410, 143, 99, 14, 13 },
-						{ 11, 865, 308, 151, 99, 14, 13 },
-						{ 11, 865, 308, 151, 99, 14, 13 },
-						{ 11, 554, 308, 156, 99, 11, 13 },
-						{ 11, 554, 308, 156, 99, 11, 13 },
-						{ 11, 554, 308, 156, 99, 11, 13 },
-						{ 10, 444, 154, 156, 112, 6, 0 },
-						{ 10, 444, 154, 156, 112, 6, 0 },
-						{ 10, 603, 393, 152, 102, 8, 10 },
-						{ 10, 2, 393, 160, 103, 9, 9 },
-						{ 11, 294, 104, 143, 100, 0, 12 },
-						{ 11, 294, 104, 143, 100, 0, 12 },
-						{ 11, 294, 104, 143, 100, 0, 12 },
-						{ 10, 459, 602, 148, 101, 3, 11 },
-						{ 10, 459, 602, 148, 101, 3, 11 },
-						{ 10, 459, 602, 148, 101, 3, 11 },
-						{ 10, 459, 602, 148, 101, 3, 11 },
-						{ 10, 459, 602, 148, 101, 3, 11 },
-						{ 11, 583, 104, 142, 100, 13, 12 },
-						{ 11, 583, 104, 142, 100, 13, 12 },
-						{ 11, 583, 104, 142, 100, 13, 12 },
-						{ 11, 583, 104, 142, 100, 13, 12 },
-						{ 11, 407, 206, 130, 100, 23, 12 },
+						{ 16, 2, 2, 149, 100, 9, 12 },
+						{ 16, 2, 2, 149, 100, 9, 12 },
+						{ 16, 153, 2, 149, 100, 9, 12 },
+						{ 16, 153, 2, 149, 100, 9, 12 },
+						{ 16, 153, 2, 149, 100, 9, 12 },
+						{ 16, 153, 2, 149, 100, 9, 12 },
+						{ 16, 153, 2, 149, 100, 9, 12 },
+						{ 16, 153, 2, 149, 100, 9, 12 },
+						{ 16, 304, 2, 149, 100, 10, 12 },
+						{ 16, 304, 2, 149, 100, 10, 12 },
+						{ 16, 304, 2, 149, 100, 10, 12 },
+						{ 16, 602, 104, 147, 100, 11, 12 },
+						{ 16, 602, 104, 147, 100, 11, 12 },
+						{ 16, 602, 104, 147, 100, 11, 12 },
+						{ 16, 602, 104, 147, 100, 11, 12 },
+						{ 16, 602, 104, 147, 100, 11, 12 },
+						{ 16, 602, 104, 147, 100, 11, 12 },
+						{ 16, 298, 918, 143, 99, 14, 13 },
+						{ 16, 298, 918, 143, 99, 14, 13 },
+						{ 16, 298, 918, 143, 99, 14, 13 },
+						{ 16, 587, 918, 141, 99, 15, 13 },
+						{ 16, 587, 918, 141, 99, 15, 13 },
+						{ 16, 587, 918, 141, 99, 15, 13 },
+						{ 16, 587, 918, 141, 99, 15, 13 },
+						{ 16, 587, 918, 141, 99, 15, 13 },
+						{ 16, 2, 817, 151, 99, 14, 13 },
+						{ 16, 2, 817, 151, 99, 14, 13 },
+						{ 16, 2, 817, 151, 99, 14, 13 },
+						{ 15, 224, 519, 155, 100, 13, 12 },
+						{ 15, 224, 519, 155, 100, 13, 12 },
+						{ 15, 224, 519, 155, 100, 13, 12 },
+						{ 15, 224, 519, 155, 100, 13, 12 },
+						{ 15, 224, 519, 155, 100, 13, 12 },
+						{ 15, 224, 519, 155, 100, 13, 12 },
+						{ 15, 381, 519, 154, 100, 11, 12 },
+						{ 15, 381, 519, 154, 100, 11, 12 },
+						{ 15, 381, 519, 154, 100, 11, 12 },
+						{ 14, 449, 398, 161, 108, 9, 4 },
+						{ 14, 449, 398, 161, 108, 9, 4 },
+						{ 14, 449, 398, 161, 108, 9, 4 },
+						{ 14, 449, 398, 161, 108, 9, 4 },
+						{ 14, 449, 398, 161, 108, 9, 4 },
+						{ 14, 291, 283, 156, 112, 6, 0 },
+						{ 14, 612, 398, 157, 107, 6, 5 },
+						{ 14, 2, 830, 152, 102, 8, 10 },
+						{ 14, 675, 512, 160, 103, 9, 9 },
+						{ 16, 2, 308, 143, 100, 0, 12 },
+						{ 16, 2, 308, 143, 100, 0, 12 },
+						{ 16, 2, 308, 143, 100, 0, 12 },
+						{ 15, 595, 313, 146, 101, 2, 11 },
+						{ 15, 595, 313, 146, 101, 2, 11 },
+						{ 15, 595, 313, 146, 101, 2, 11 },
+						{ 15, 595, 313, 146, 101, 2, 11 },
+						{ 15, 595, 313, 146, 101, 2, 11 },
+						{ 15, 595, 313, 146, 101, 2, 11 },
+						{ 15, 595, 313, 146, 101, 2, 11 },
+						{ 15, 595, 313, 146, 101, 2, 11 },
+						{ 15, 595, 313, 146, 101, 2, 11 },
+						{ 15, 595, 313, 146, 101, 2, 11 },
+						{ 15, 595, 313, 146, 101, 2, 11 },
+						{ 15, 595, 313, 146, 101, 2, 11 },
+						{ 15, 458, 622, 150, 100, 3, 12 },
+						{ 15, 458, 622, 150, 100, 3, 12 },
+						{ 15, 458, 622, 150, 100, 3, 12 },
+						{ 15, 458, 622, 150, 100, 3, 12 },
+						{ 15, 458, 622, 150, 100, 3, 12 },
+						{ 16, 2, 918, 147, 99, 7, 13 },
+						{ 16, 2, 918, 147, 99, 7, 13 },
+						{ 16, 2, 918, 147, 99, 7, 13 },
+						{ 16, 2, 918, 147, 99, 7, 13 },
+						{ 16, 2, 918, 147, 99, 7, 13 },
+						{ 16, 2, 918, 147, 99, 7, 13 },
+						{ 16, 2, 918, 147, 99, 7, 13 },
+						{ 16, 2, 918, 147, 99, 7, 13 },
+						{ 16, 2, 918, 147, 99, 7, 13 },
+						{ 16, 2, 918, 147, 99, 7, 13 },
+						{ 16, 2, 918, 147, 99, 7, 13 },
+						{ 16, 2, 918, 147, 99, 7, 13 },
+						{ 16, 283, 410, 137, 100, 18, 12 },
+						{ 16, 283, 410, 137, 100, 18, 12 },
+						{ 16, 283, 410, 137, 100, 18, 12 },
+						{ 16, 283, 410, 137, 100, 18, 12 },
+						{ 16, 283, 410, 137, 100, 18, 12 },
+						{ 16, 283, 410, 137, 100, 18, 12 },
+						{ 16, 269, 512, 130, 100, 23, 12 },
+						{ 16, 269, 512, 130, 100, 23, 12 },
+						{ 16, 269, 512, 130, 100, 23, 12 },
 					},
 				},
 				roar = {
-					fps = 20,
-					fw = 160,
+					fps = 60,
+					fw = 163,
 					fh = 130,
 					ox = 75,
 					oy = 130,
 					frames = {
-						{ 11, 153, 2, 149, 100, 8, 30 },
-						{ 11, 153, 2, 149, 100, 8, 30 },
-						{ 11, 570, 511, 150, 96, 10, 34 },
-						{ 11, 570, 511, 150, 96, 10, 34 },
-						{ 11, 570, 511, 150, 96, 10, 34 },
-						{ 11, 827, 511, 128, 92, 30, 38 },
-						{ 11, 827, 511, 128, 92, 30, 38 },
-						{ 10, 686, 279, 119, 106, 36, 24 },
-						{ 10, 402, 279, 131, 107, 26, 23 },
-						{ 10, 265, 279, 135, 108, 17, 22 },
-						{ 10, 265, 279, 135, 108, 17, 22 },
-						{ 10, 576, 2, 141, 128, 0, 2 },
-						{ 10, 576, 2, 141, 128, 0, 2 },
-						{ 10, 576, 2, 141, 128, 0, 2 },
-						{ 10, 304, 2, 130, 130, 10, 0 },
-						{ 10, 304, 2, 130, 130, 10, 0 },
-						{ 10, 436, 2, 138, 129, 3, 1 },
-						{ 10, 436, 2, 138, 129, 3, 1 },
-						{ 10, 2, 279, 146, 112, 6, 18 },
-						{ 10, 2, 279, 146, 112, 6, 18 },
-						{ 10, 2, 279, 146, 112, 6, 18 },
-						{ 11, 866, 104, 137, 100, 20, 30 },
-						{ 11, 866, 104, 137, 100, 20, 30 },
-						{ 11, 539, 206, 130, 100, 27, 30 },
+						{ 16, 455, 2, 149, 100, 8, 30 },
+						{ 16, 455, 2, 149, 100, 8, 30 },
+						{ 16, 455, 2, 149, 100, 8, 30 },
+						{ 16, 455, 2, 149, 100, 8, 30 },
+						{ 16, 761, 817, 149, 99, 9, 31 },
+						{ 16, 761, 817, 149, 99, 9, 31 },
+						{ 16, 761, 817, 149, 99, 9, 31 },
+						{ 16, 761, 817, 149, 99, 9, 31 },
+						{ 16, 761, 817, 149, 99, 9, 31 },
+						{ 17, 818, 202, 151, 91, 12, 39 },
+						{ 17, 818, 202, 151, 91, 12, 39 },
+						{ 17, 818, 202, 151, 91, 12, 39 },
+						{ 17, 818, 202, 151, 91, 12, 39 },
+						{ 17, 818, 202, 151, 91, 12, 39 },
+						{ 17, 305, 298, 146, 88, 17, 42 },
+						{ 17, 305, 298, 146, 88, 17, 42 },
+						{ 17, 305, 298, 146, 88, 17, 42 },
+						{ 17, 305, 298, 146, 88, 17, 42 },
+						{ 17, 305, 298, 146, 88, 17, 42 },
+						{ 17, 429, 202, 128, 92, 30, 38 },
+						{ 17, 429, 202, 128, 92, 30, 38 },
+						{ 17, 872, 2, 114, 98, 39, 32 },
+						{ 16, 363, 614, 112, 100, 40, 30 },
+						{ 14, 153, 512, 119, 106, 36, 24 },
+						{ 14, 771, 398, 131, 107, 26, 23 },
+						{ 14, 771, 398, 131, 107, 26, 23 },
+						{ 14, 771, 398, 131, 107, 26, 23 },
+						{ 14, 598, 154, 137, 119, 10, 11 },
+						{ 14, 598, 154, 137, 119, 10, 11 },
+						{ 14, 598, 154, 137, 119, 10, 11 },
+						{ 14, 598, 154, 137, 119, 10, 11 },
+						{ 14, 866, 2, 141, 128, 0, 2 },
+						{ 14, 866, 2, 141, 128, 0, 2 },
+						{ 14, 866, 2, 141, 128, 0, 2 },
+						{ 14, 866, 2, 141, 128, 0, 2 },
+						{ 14, 600, 2, 132, 130, 8, 0 },
+						{ 14, 600, 2, 132, 130, 8, 0 },
+						{ 14, 600, 2, 132, 130, 8, 0 },
+						{ 14, 600, 2, 132, 130, 8, 0 },
+						{ 14, 600, 2, 132, 130, 8, 0 },
+						{ 14, 600, 2, 132, 130, 8, 0 },
+						{ 14, 734, 2, 130, 130, 10, 0 },
+						{ 14, 734, 2, 130, 130, 10, 0 },
+						{ 14, 734, 2, 130, 130, 10, 0 },
+						{ 14, 734, 2, 130, 130, 10, 0 },
+						{ 14, 464, 2, 134, 130, 6, 0 },
+						{ 14, 464, 2, 134, 130, 6, 0 },
+						{ 14, 464, 2, 134, 130, 6, 0 },
+						{ 14, 464, 2, 134, 130, 6, 0 },
+						{ 14, 464, 2, 134, 130, 6, 0 },
+						{ 14, 119, 154, 142, 126, 1, 4 },
+						{ 14, 119, 154, 142, 126, 1, 4 },
+						{ 14, 119, 154, 142, 126, 1, 4 },
+						{ 14, 119, 154, 142, 126, 1, 4 },
+						{ 14, 2, 398, 146, 112, 6, 18 },
+						{ 14, 2, 398, 146, 112, 6, 18 },
+						{ 14, 2, 398, 146, 112, 6, 18 },
+						{ 14, 2, 398, 146, 112, 6, 18 },
+						{ 17, 305, 2, 148, 98, 11, 32 },
+						{ 17, 305, 2, 148, 98, 11, 32 },
+						{ 17, 305, 2, 148, 98, 11, 32 },
+						{ 17, 305, 2, 148, 98, 11, 32 },
+						{ 16, 579, 308, 142, 100, 16, 30 },
+						{ 16, 579, 308, 142, 100, 16, 30 },
+						{ 16, 579, 308, 142, 100, 16, 30 },
+						{ 16, 579, 308, 142, 100, 16, 30 },
+						{ 16, 2, 512, 133, 100, 24, 30 },
+						{ 16, 2, 512, 133, 100, 24, 30 },
+						{ 16, 2, 512, 133, 100, 24, 30 },
+						{ 16, 2, 512, 133, 100, 24, 30 },
+						{ 16, 401, 512, 130, 100, 27, 30 },
+						{ 16, 401, 512, 130, 100, 27, 30 },
 					},
 				},
 				death = {
-					fps = 20,
+					fps = 22,
 					fw = 203,
-					fh = 113,
+					fh = 150,
 					ox = 84,
-					oy = 113,
+					oy = 150,
 					frames = {
-						{ 10, 758, 154, 151, 112, 7, 1 },
-						{ 10, 758, 154, 151, 112, 7, 1 },
-						{ 10, 284, 154, 158, 112, 0, 1 },
-						{ 10, 602, 154, 154, 112, 4, 1 },
-						{ 10, 602, 154, 154, 112, 4, 1 },
-						{ 10, 535, 279, 149, 106, 16, 7 },
-						{ 10, 2, 808, 150, 100, 18, 13 },
-						{ 10, 2, 808, 150, 100, 18, 13 },
-						{ 10, 117, 154, 165, 113, 25, 0 },
-						{ 11, 262, 705, 163, 78, 29, 35 },
-						{ 11, 262, 705, 163, 78, 29, 35 },
-						{ 11, 355, 789, 167, 69, 26, 44 },
-						{ 11, 181, 789, 172, 69, 26, 44 },
-						{ 11, 181, 789, 172, 69, 26, 44 },
-						{ 11, 521, 705, 177, 69, 26, 44 },
-						{ 11, 700, 705, 177, 69, 26, 44 },
-						{ 11, 700, 705, 177, 69, 26, 44 },
-						{ 11, 2, 789, 177, 69, 26, 44 },
+						{ 14, 761, 283, 151, 112, 7, 38 },
+						{ 14, 449, 283, 154, 112, 3, 38 },
+						{ 14, 131, 283, 158, 112, 0, 38 },
+						{ 14, 605, 283, 154, 112, 4, 38 },
+						{ 14, 150, 398, 150, 111, 7, 39 },
+						{ 14, 302, 398, 145, 109, 15, 41 },
+						{ 14, 2, 512, 149, 106, 16, 44 },
+						{ 17, 275, 202, 152, 93, 20, 57 },
+						{ 14, 163, 2, 158, 150, 21, 0 },
+						{ 14, 839, 154, 165, 113, 25, 37 },
+						{ 17, 553, 391, 163, 78, 29, 72 },
+						{ 17, 343, 546, 163, 69, 28, 81 },
+						{ 17, 176, 546, 165, 69, 26, 81 },
+						{ 17, 2, 546, 172, 69, 26, 81 },
+						{ 17, 718, 475, 175, 69, 26, 81 },
+						{ 17, 812, 391, 177, 69, 26, 81 },
+						{ 17, 2, 475, 177, 69, 26, 81 },
+						{ 17, 181, 475, 177, 69, 26, 81 },
+						{ 17, 360, 475, 177, 69, 26, 81 },
+						{ 17, 539, 475, 177, 69, 26, 81 },
 					},
 				},
 				fx_bolt = {
@@ -19644,10 +20431,10 @@ return {
 					ox = 32,
 					oy = 9,
 					frames = {
-						{ 11, 764, 912, 62, 9, 0, 0 },
-						{ 11, 892, 912, 58, 9, 2, 0 },
-						{ 11, 952, 912, 57, 9, 6, 0 },
-						{ 11, 828, 912, 62, 9, 1, 0 },
+						{ 17, 764, 669, 62, 9, 0, 0 },
+						{ 17, 892, 669, 58, 9, 2, 0 },
+						{ 17, 952, 669, 57, 9, 6, 0 },
+						{ 17, 828, 669, 62, 9, 1, 0 },
 					},
 				},
 				fx_muzzle = {
@@ -19657,13 +20444,13 @@ return {
 					ox = 17,
 					oy = 31,
 					frames = {
-						{ 11, 1011, 912, 9, 9, 11, 8 },
-						{ 11, 791, 860, 32, 23, 1, 1 },
-						{ 11, 628, 860, 32, 26, 1, 0 },
-						{ 11, 687, 860, 33, 25, 0, 0 },
-						{ 11, 216, 912, 30, 22, 3, 2 },
-						{ 11, 711, 912, 22, 12, 8, 6 },
-						{ 11, 63, 936, 2, 2, 22, 12 },
+						{ 17, 1011, 669, 9, 9, 11, 8 },
+						{ 17, 791, 617, 32, 23, 1, 1 },
+						{ 17, 628, 617, 32, 26, 1, 0 },
+						{ 17, 687, 617, 33, 25, 0, 0 },
+						{ 17, 216, 669, 30, 22, 3, 2 },
+						{ 17, 711, 669, 22, 12, 8, 6 },
+						{ 17, 63, 693, 2, 2, 22, 12 },
 					},
 				},
 				fx_rain = {
@@ -19673,17 +20460,17 @@ return {
 					ox = 16,
 					oy = 132,
 					frames = {
-						{ 11, 27, 936, 2, 7, 15, 83 },
-						{ 11, 429, 912, 3, 20, 14, 85 },
-						{ 11, 224, 860, 8, 45, 11, 83 },
-						{ 11, 179, 860, 6, 46, 13, 83 },
-						{ 11, 296, 860, 26, 44, 3, 87 },
-						{ 11, 266, 860, 28, 44, 2, 87 },
-						{ 11, 113, 860, 31, 46, 1, 85 },
-						{ 11, 146, 860, 31, 46, 1, 85 },
-						{ 11, 234, 860, 30, 44, 1, 87 },
-						{ 11, 415, 860, 23, 34, 5, 95 },
-						{ 11, 537, 860, 20, 28, 6, 99 },
+						{ 17, 27, 693, 2, 7, 15, 83 },
+						{ 17, 429, 669, 3, 20, 14, 85 },
+						{ 17, 224, 617, 8, 45, 11, 83 },
+						{ 17, 179, 617, 6, 46, 13, 83 },
+						{ 17, 296, 617, 26, 44, 3, 87 },
+						{ 17, 266, 617, 28, 44, 2, 87 },
+						{ 17, 113, 617, 31, 46, 1, 85 },
+						{ 17, 146, 617, 31, 46, 1, 85 },
+						{ 17, 234, 617, 30, 44, 1, 87 },
+						{ 17, 415, 617, 23, 34, 5, 95 },
+						{ 17, 537, 617, 20, 28, 6, 99 },
 					},
 				},
 				fx_trap = {
@@ -19693,17 +20480,17 @@ return {
 					ox = 26,
 					oy = 58,
 					frames = {
-						{ 11, 524, 912, 20, 19, 15, 39 },
-						{ 11, 371, 860, 42, 34, 4, 24 },
-						{ 11, 324, 860, 45, 39, 2, 19 },
-						{ 11, 951, 789, 48, 50, 1, 8 },
-						{ 11, 713, 789, 48, 53, 1, 5 },
-						{ 11, 663, 789, 48, 55, 1, 3 },
-						{ 11, 612, 789, 49, 58, 0, 0 },
-						{ 11, 763, 789, 47, 53, 1, 5 },
-						{ 11, 2, 860, 43, 50, 2, 8 },
-						{ 11, 372, 912, 38, 20, 4, 28 },
-						{ 11, 679, 912, 30, 13, 7, 36 },
+						{ 17, 524, 669, 20, 19, 15, 39 },
+						{ 17, 371, 617, 42, 34, 4, 24 },
+						{ 17, 324, 617, 45, 39, 2, 19 },
+						{ 17, 935, 546, 48, 50, 1, 8 },
+						{ 17, 697, 546, 48, 53, 1, 5 },
+						{ 17, 647, 546, 48, 55, 1, 3 },
+						{ 17, 596, 546, 49, 58, 0, 0 },
+						{ 17, 747, 546, 47, 53, 1, 5 },
+						{ 17, 2, 617, 43, 50, 2, 8 },
+						{ 17, 372, 669, 38, 20, 4, 28 },
+						{ 17, 679, 669, 30, 13, 7, 36 },
 					},
 				},
 				fx_pierce = {
@@ -19713,10 +20500,10 @@ return {
 					ox = 45,
 					oy = 22,
 					frames = {
-						{ 11, 825, 860, 90, 22, 0, 0 },
-						{ 11, 2, 912, 89, 22, 2, 0 },
-						{ 11, 93, 912, 80, 22, 10, 0 },
-						{ 11, 917, 860, 90, 22, 0, 0 },
+						{ 17, 825, 617, 90, 22, 0, 0 },
+						{ 17, 2, 669, 89, 22, 2, 0 },
+						{ 17, 93, 669, 80, 22, 10, 0 },
+						{ 17, 917, 617, 90, 22, 0, 0 },
 					},
 				},
 				fx_blast = {
@@ -19726,13 +20513,13 @@ return {
 					ox = 23,
 					oy = 55,
 					frames = {
-						{ 11, 662, 860, 23, 26, 12, 16 },
-						{ 11, 812, 789, 45, 53, 0, 1 },
-						{ 11, 859, 789, 45, 53, 0, 1 },
-						{ 11, 906, 789, 43, 53, 1, 1 },
-						{ 11, 187, 860, 35, 45, 4, 7 },
-						{ 11, 511, 860, 24, 31, 10, 11 },
-						{ 11, 412, 912, 15, 20, 14, 18 },
+						{ 17, 662, 617, 23, 26, 12, 16 },
+						{ 17, 796, 546, 45, 53, 0, 1 },
+						{ 17, 843, 546, 45, 53, 0, 1 },
+						{ 17, 890, 546, 43, 53, 1, 1 },
+						{ 17, 187, 617, 35, 45, 4, 7 },
+						{ 17, 511, 617, 24, 31, 10, 11 },
+						{ 17, 412, 669, 15, 20, 14, 18 },
 					},
 				},
 				fx_roar = {
@@ -19742,20 +20529,20 @@ return {
 					ox = 54,
 					oy = 101,
 					frames = {
-						{ 11, 722, 860, 67, 23, 20, 76 },
-						{ 11, 559, 860, 67, 27, 20, 72 },
-						{ 11, 440, 860, 69, 32, 19, 67 },
-						{ 11, 155, 705, 105, 82, 1, 19 },
-						{ 11, 575, 611, 105, 87, 1, 14 },
-						{ 11, 2, 611, 104, 92, 2, 9 },
-						{ 11, 2, 511, 108, 98, 0, 3 },
-						{ 11, 340, 308, 106, 100, 1, 1 },
-						{ 11, 722, 511, 103, 94, 2, 7 },
-						{ 11, 682, 611, 101, 83, 3, 18 },
-						{ 11, 785, 611, 99, 83, 6, 16 },
-						{ 11, 427, 705, 92, 70, 9, 24 },
-						{ 11, 524, 789, 86, 63, 12, 31 },
-						{ 11, 47, 860, 64, 46, 21, 39 },
+						{ 17, 722, 617, 67, 23, 20, 76 },
+						{ 17, 559, 617, 67, 27, 20, 72 },
+						{ 17, 440, 617, 69, 32, 19, 67 },
+						{ 17, 155, 391, 105, 82, 1, 19 },
+						{ 17, 616, 298, 105, 87, 1, 14 },
+						{ 17, 559, 202, 104, 92, 2, 9 },
+						{ 17, 2, 102, 108, 98, 0, 3 },
+						{ 16, 699, 614, 106, 100, 1, 1 },
+						{ 17, 2, 202, 103, 94, 2, 7 },
+						{ 17, 723, 298, 101, 83, 3, 18 },
+						{ 17, 826, 298, 99, 83, 6, 16 },
+						{ 17, 718, 391, 92, 70, 9, 24 },
+						{ 17, 508, 546, 86, 63, 12, 31 },
+						{ 17, 47, 617, 64, 46, 21, 39 },
 					},
 				},
 				fx_jump = {
@@ -19765,13 +20552,13 @@ return {
 					ox = 21,
 					oy = 24,
 					frames = {
-						{ 11, 31, 936, 21, 5, 9, 19 },
-						{ 11, 330, 912, 40, 20, 0, 5 },
-						{ 11, 248, 912, 40, 21, 0, 4 },
-						{ 11, 175, 912, 39, 22, 0, 3 },
-						{ 11, 290, 912, 38, 21, 1, 4 },
-						{ 11, 735, 912, 27, 11, 5, 12 },
-						{ 11, 54, 936, 7, 2, 11, 19 },
+						{ 17, 31, 693, 21, 5, 9, 19 },
+						{ 17, 330, 669, 40, 20, 0, 5 },
+						{ 17, 248, 669, 40, 21, 0, 4 },
+						{ 17, 175, 669, 39, 22, 0, 3 },
+						{ 17, 290, 669, 38, 21, 1, 4 },
+						{ 17, 735, 669, 27, 11, 5, 12 },
+						{ 17, 54, 693, 7, 2, 11, 19 },
 					},
 				},
 				fx_land = {
@@ -19781,320 +20568,607 @@ return {
 					ox = 22,
 					oy = 21,
 					frames = {
-						{ 11, 2, 936, 23, 7, 10, 10 },
-						{ 11, 546, 912, 44, 18, 0, 3 },
-						{ 11, 434, 912, 43, 19, 1, 2 },
-						{ 11, 479, 912, 43, 19, 1, 1 },
-						{ 11, 592, 912, 42, 18, 1, 3 },
-						{ 11, 636, 912, 41, 17, 2, 3 },
-						{ 11, 67, 936, 2, 1, 13, 11 },
+						{ 17, 2, 693, 23, 7, 10, 10 },
+						{ 17, 546, 669, 44, 18, 0, 3 },
+						{ 17, 434, 669, 43, 19, 1, 2 },
+						{ 17, 479, 669, 43, 19, 1, 1 },
+						{ 17, 592, 669, 42, 18, 1, 3 },
+						{ 17, 636, 669, 41, 17, 2, 3 },
+						{ 17, 67, 693, 2, 1, 13, 11 },
 					},
 				},
 			},
 		},
 		fallenknight = {
 			name = "타락한 부단장",
-			fw = 171,
+			fw = 174,
 			fh = 102,
-			ox = 52,
+			ox = 54,
 			oy = 102,
 			clips = {
 				idle = {
-					fps = 8,
-					fw = 171,
+					fps = 12,
+					fw = 174,
 					fh = 102,
-					ox = 52,
+					ox = 54,
 					oy = 102,
 					frames = {
-						{ 13, 2, 105, 168, 100, 0, 2 },
-						{ 13, 172, 105, 168, 100, 0, 2 },
-						{ 13, 172, 105, 168, 100, 0, 2 },
-						{ 12, 644, 629, 162, 102, 5, 0 },
-						{ 12, 808, 629, 162, 102, 5, 0 },
-						{ 12, 548, 735, 168, 101, 0, 1 },
-						{ 12, 548, 735, 168, 101, 0, 1 },
-						{ 13, 172, 309, 167, 100, 1, 2 },
-						{ 13, 664, 411, 162, 100, 9, 2 },
-						{ 13, 664, 411, 162, 100, 9, 2 },
-						{ 12, 2, 839, 167, 101, 0, 1 },
-						{ 12, 718, 735, 168, 101, 0, 1 },
-						{ 13, 847, 309, 165, 100, 3, 2 },
-						{ 13, 847, 309, 165, 100, 3, 2 },
-						{ 13, 2, 411, 164, 100, 3, 2 },
-						{ 13, 341, 309, 167, 100, 0, 2 },
+						{ 19, 515, 621, 168, 100, 2, 2 },
+						{ 19, 685, 621, 168, 100, 2, 2 },
+						{ 19, 2, 723, 168, 100, 2, 2 },
+						{ 19, 2, 210, 165, 101, 4, 1 },
+						{ 19, 502, 210, 162, 101, 6, 1 },
+						{ 19, 2, 2, 162, 102, 7, 0 },
+						{ 19, 166, 2, 162, 102, 7, 0 },
+						{ 18, 852, 876, 166, 102, 3, 0 },
+						{ 19, 388, 106, 168, 101, 2, 1 },
+						{ 19, 183, 519, 170, 100, 0, 2 },
+						{ 19, 699, 519, 169, 100, 1, 2 },
+						{ 20, 338, 104, 165, 100, 5, 2 },
+						{ 20, 167, 308, 162, 100, 7, 2 },
+						{ 20, 331, 308, 162, 100, 7, 2 },
+						{ 19, 666, 210, 162, 101, 6, 1 },
+						{ 19, 728, 106, 167, 101, 2, 1 },
+						{ 19, 217, 106, 169, 101, 1, 1 },
+						{ 19, 558, 106, 168, 101, 2, 1 },
+						{ 20, 172, 2, 167, 100, 3, 2 },
+						{ 20, 505, 104, 164, 100, 6, 2 },
+						{ 20, 334, 206, 163, 100, 11, 2 },
+						{ 20, 671, 104, 164, 100, 6, 2 },
+						{ 20, 837, 104, 164, 100, 5, 2 },
+						{ 20, 341, 2, 167, 100, 2, 2 },
 					},
 				},
 				run = {
-					fps = 8,
+					fps = 16,
 					fw = 170,
 					fh = 103,
 					ox = 54,
 					oy = 103,
 					frames = {
-						{ 13, 342, 105, 168, 100, 2, 3 },
-						{ 13, 577, 818, 168, 98, 0, 5 },
-						{ 13, 490, 513, 159, 100, 5, 3 },
-						{ 13, 817, 717, 149, 99, 11, 4 },
-						{ 13, 663, 717, 152, 99, 10, 4 },
-						{ 12, 202, 629, 164, 103, 1, 0 },
-						{ 13, 176, 717, 164, 99, 4, 4 },
-						{ 13, 342, 717, 160, 99, 9, 4 },
-						{ 13, 504, 717, 157, 99, 7, 4 },
-						{ 12, 500, 839, 158, 101, 3, 2 },
-						{ 12, 2, 735, 159, 102, 6, 1 },
-						{ 13, 747, 818, 162, 98, 8, 5 },
+						{ 19, 172, 723, 168, 100, 2, 3 },
+						{ 20, 435, 918, 169, 98, 1, 5 },
+						{ 20, 606, 918, 168, 98, 0, 5 },
+						{ 20, 499, 206, 163, 100, 3, 3 },
+						{ 20, 327, 410, 159, 100, 5, 3 },
+						{ 19, 323, 313, 152, 101, 9, 2 },
+						{ 20, 472, 512, 150, 100, 10, 3 },
+						{ 20, 776, 512, 148, 100, 11, 3 },
+						{ 20, 482, 817, 149, 99, 11, 4 },
+						{ 20, 2, 512, 157, 100, 6, 3 },
+						{ 19, 330, 2, 161, 102, 4, 1 },
+						{ 18, 409, 876, 165, 103, 1, 0 },
+						{ 19, 169, 210, 165, 101, 2, 2 },
+						{ 20, 713, 716, 163, 99, 5, 4 },
+						{ 21, 2, 2, 161, 98, 7, 5 },
+						{ 20, 2, 817, 159, 99, 9, 4 },
+						{ 20, 810, 410, 158, 100, 9, 3 },
+						{ 20, 163, 817, 158, 99, 4, 4 },
+						{ 20, 488, 410, 159, 100, 2, 3 },
+						{ 19, 163, 313, 158, 101, 3, 2 },
+						{ 19, 654, 2, 158, 102, 4, 1 },
+						{ 19, 493, 2, 159, 102, 6, 1 },
+						{ 19, 2, 313, 159, 101, 7, 2 },
+						{ 20, 776, 918, 162, 98, 8, 5 },
 					},
 				},
 				thrust = {
-					fps = 20,
-					fw = 196,
+					fps = 60,
+					fw = 195,
 					fh = 100,
-					ox = 55,
+					ox = 54,
 					oy = 100,
 					frames = {
-						{ 13, 512, 105, 168, 100, 3, 0 },
-						{ 13, 512, 105, 168, 100, 3, 0 },
-						{ 13, 2, 513, 161, 100, 7, 0 },
-						{ 13, 2, 513, 161, 100, 7, 0 },
-						{ 13, 155, 919, 137, 98, 12, 2 },
-						{ 13, 155, 919, 137, 98, 12, 2 },
-						{ 13, 2, 717, 172, 99, 17, 1 },
-						{ 13, 839, 615, 179, 99, 16, 1 },
-						{ 13, 651, 615, 186, 99, 10, 1 },
-						{ 13, 651, 615, 186, 99, 10, 1 },
-						{ 13, 257, 615, 196, 99, 0, 1 },
-						{ 13, 455, 615, 194, 99, 2, 1 },
-						{ 13, 455, 615, 194, 99, 2, 1 },
-						{ 13, 94, 2, 191, 100, 3, 0 },
-						{ 13, 94, 2, 191, 100, 3, 0 },
-						{ 13, 287, 2, 179, 100, 6, 0 },
-						{ 13, 287, 2, 179, 100, 6, 0 },
-						{ 13, 682, 105, 168, 100, 3, 0 },
-						{ 13, 682, 105, 168, 100, 3, 0 },
-						{ 13, 679, 309, 166, 100, 5, 0 },
+						{ 19, 342, 723, 168, 100, 2, 0 },
+						{ 19, 342, 723, 168, 100, 2, 0 },
+						{ 19, 342, 723, 168, 100, 2, 0 },
+						{ 19, 512, 723, 168, 100, 2, 0 },
+						{ 19, 512, 723, 168, 100, 2, 0 },
+						{ 19, 512, 723, 168, 100, 2, 0 },
+						{ 19, 512, 723, 168, 100, 2, 0 },
+						{ 20, 823, 308, 161, 100, 6, 0 },
+						{ 20, 823, 308, 161, 100, 6, 0 },
+						{ 20, 823, 308, 161, 100, 6, 0 },
+						{ 20, 823, 308, 161, 100, 6, 0 },
+						{ 20, 633, 817, 149, 99, 7, 1 },
+						{ 20, 633, 817, 149, 99, 7, 1 },
+						{ 20, 633, 817, 149, 99, 7, 1 },
+						{ 20, 633, 817, 149, 99, 7, 1 },
+						{ 21, 465, 2, 137, 98, 11, 2 },
+						{ 21, 465, 2, 137, 98, 11, 2 },
+						{ 21, 465, 2, 137, 98, 11, 2 },
+						{ 21, 318, 2, 145, 98, 11, 2 },
+						{ 20, 323, 817, 157, 99, 13, 1 },
+						{ 20, 371, 716, 172, 99, 16, 1 },
+						{ 20, 190, 716, 179, 99, 15, 1 },
+						{ 20, 2, 716, 186, 99, 9, 1 },
+						{ 20, 2, 716, 186, 99, 9, 1 },
+						{ 20, 2, 716, 186, 99, 9, 1 },
+						{ 20, 454, 614, 195, 99, 0, 1 },
+						{ 20, 454, 614, 195, 99, 0, 1 },
+						{ 20, 454, 614, 195, 99, 0, 1 },
+						{ 20, 454, 614, 195, 99, 0, 1 },
+						{ 20, 454, 614, 195, 99, 0, 1 },
+						{ 20, 454, 614, 195, 99, 0, 1 },
+						{ 20, 651, 614, 194, 99, 1, 1 },
+						{ 20, 651, 614, 194, 99, 1, 1 },
+						{ 20, 651, 614, 194, 99, 1, 1 },
+						{ 20, 651, 614, 194, 99, 1, 1 },
+						{ 19, 573, 416, 191, 100, 4, 0 },
+						{ 19, 573, 416, 191, 100, 4, 0 },
+						{ 19, 573, 416, 191, 100, 4, 0 },
+						{ 19, 573, 416, 191, 100, 4, 0 },
+						{ 19, 766, 416, 191, 100, 2, 0 },
+						{ 19, 766, 416, 191, 100, 2, 0 },
+						{ 19, 766, 416, 191, 100, 2, 0 },
+						{ 19, 766, 416, 191, 100, 2, 0 },
+						{ 19, 766, 416, 191, 100, 2, 0 },
+						{ 19, 766, 416, 191, 100, 2, 0 },
+						{ 19, 2, 519, 179, 100, 5, 0 },
+						{ 19, 2, 519, 179, 100, 5, 0 },
+						{ 19, 2, 519, 179, 100, 5, 0 },
+						{ 19, 2, 519, 179, 100, 5, 0 },
+						{ 19, 682, 723, 168, 100, 4, 0 },
+						{ 19, 682, 723, 168, 100, 4, 0 },
+						{ 19, 682, 723, 168, 100, 4, 0 },
+						{ 19, 682, 723, 168, 100, 4, 0 },
+						{ 19, 682, 723, 168, 100, 4, 0 },
+						{ 19, 682, 723, 168, 100, 4, 0 },
+						{ 19, 852, 723, 168, 100, 2, 0 },
+						{ 19, 852, 723, 168, 100, 2, 0 },
+						{ 19, 852, 723, 168, 100, 2, 0 },
+						{ 19, 852, 723, 168, 100, 2, 0 },
+						{ 20, 2, 104, 166, 100, 4, 0 },
 					},
 				},
 				cleave = {
-					fps = 20,
-					fw = 197,
+					fps = 60,
+					fw = 195,
 					fh = 150,
-					ox = 53,
+					ox = 54,
 					oy = 150,
 					frames = {
-						{ 13, 852, 105, 168, 100, 1, 50 },
-						{ 13, 852, 105, 168, 100, 1, 50 },
-						{ 12, 817, 282, 154, 115, 1, 35 },
-						{ 12, 817, 282, 154, 115, 1, 35 },
-						{ 12, 817, 282, 154, 115, 1, 35 },
-						{ 12, 838, 154, 109, 120, 6, 30 },
-						{ 12, 838, 154, 109, 120, 6, 30 },
-						{ 12, 838, 154, 109, 120, 6, 30 },
-						{ 12, 2, 2, 103, 150, 12, 0 },
-						{ 12, 323, 2, 145, 147, 11, 3 },
-						{ 12, 2, 519, 157, 108, 12, 42 },
-						{ 13, 487, 919, 166, 97, 7, 53 },
-						{ 13, 487, 919, 166, 97, 7, 53 },
-						{ 14, 105, 2, 197, 96, 0, 54 },
-						{ 14, 105, 2, 197, 96, 0, 54 },
-						{ 13, 655, 919, 163, 97, 4, 53 },
-						{ 13, 655, 919, 163, 97, 4, 53 },
-						{ 13, 655, 919, 163, 97, 4, 53 },
-						{ 13, 828, 411, 162, 100, 7, 50 },
-						{ 13, 828, 411, 162, 100, 7, 50 },
-						{ 13, 828, 411, 162, 100, 7, 50 },
-						{ 13, 510, 309, 167, 100, 2, 50 },
-						{ 13, 510, 309, 167, 100, 2, 50 },
-						{ 13, 468, 2, 169, 100, 0, 50 },
+						{ 19, 2, 825, 168, 100, 2, 50 },
+						{ 19, 2, 825, 168, 100, 2, 50 },
+						{ 19, 2, 825, 168, 100, 2, 50 },
+						{ 19, 2, 825, 168, 100, 2, 50 },
+						{ 19, 2, 825, 168, 100, 2, 50 },
+						{ 19, 2, 825, 168, 100, 2, 50 },
+						{ 19, 2, 825, 168, 100, 2, 50 },
+						{ 19, 2, 825, 168, 100, 2, 50 },
+						{ 18, 344, 531, 154, 115, 2, 35 },
+						{ 18, 344, 531, 154, 115, 2, 35 },
+						{ 18, 344, 531, 154, 115, 2, 35 },
+						{ 18, 344, 531, 154, 115, 2, 35 },
+						{ 18, 344, 531, 154, 115, 2, 35 },
+						{ 18, 344, 531, 154, 115, 2, 35 },
+						{ 18, 344, 531, 154, 115, 2, 35 },
+						{ 18, 344, 531, 154, 115, 2, 35 },
+						{ 18, 751, 2, 110, 137, 6, 13 },
+						{ 18, 751, 2, 110, 137, 6, 13 },
+						{ 18, 751, 2, 110, 137, 6, 13 },
+						{ 18, 751, 2, 110, 137, 6, 13 },
+						{ 18, 751, 2, 110, 137, 6, 13 },
+						{ 18, 751, 2, 110, 137, 6, 13 },
+						{ 18, 2, 409, 109, 120, 7, 30 },
+						{ 18, 2, 409, 109, 120, 7, 30 },
+						{ 18, 2, 409, 109, 120, 7, 30 },
+						{ 18, 2, 409, 109, 120, 7, 30 },
+						{ 18, 2, 409, 109, 120, 7, 30 },
+						{ 18, 856, 409, 111, 118, 5, 32 },
+						{ 18, 137, 284, 107, 123, 9, 27 },
+						{ 18, 863, 2, 103, 137, 13, 13 },
+						{ 18, 2, 2, 103, 150, 13, 0 },
+						{ 18, 318, 2, 145, 147, 12, 3 },
+						{ 18, 150, 765, 157, 108, 13, 42 },
+						{ 21, 172, 102, 166, 97, 8, 53 },
+						{ 21, 172, 102, 166, 97, 8, 53 },
+						{ 21, 172, 102, 166, 97, 8, 53 },
+						{ 21, 602, 102, 195, 96, 0, 54 },
+						{ 21, 602, 102, 195, 96, 0, 54 },
+						{ 21, 602, 102, 195, 96, 0, 54 },
+						{ 21, 602, 102, 195, 96, 0, 54 },
+						{ 21, 602, 102, 195, 96, 0, 54 },
+						{ 21, 602, 102, 195, 96, 0, 54 },
+						{ 21, 799, 102, 189, 96, 4, 54 },
+						{ 21, 799, 102, 189, 96, 4, 54 },
+						{ 21, 799, 102, 189, 96, 4, 54 },
+						{ 21, 799, 102, 189, 96, 4, 54 },
+						{ 21, 799, 102, 189, 96, 4, 54 },
+						{ 21, 799, 102, 189, 96, 4, 54 },
+						{ 20, 545, 716, 166, 99, 5, 51 },
+						{ 20, 545, 716, 166, 99, 5, 51 },
+						{ 20, 545, 716, 166, 99, 5, 51 },
+						{ 20, 545, 716, 166, 99, 5, 51 },
+						{ 20, 545, 716, 166, 99, 5, 51 },
+						{ 20, 545, 716, 166, 99, 5, 51 },
+						{ 20, 495, 308, 162, 100, 8, 50 },
+						{ 20, 495, 308, 162, 100, 8, 50 },
+						{ 20, 495, 308, 162, 100, 8, 50 },
+						{ 20, 495, 308, 162, 100, 8, 50 },
+						{ 20, 664, 206, 163, 100, 7, 50 },
+						{ 20, 664, 206, 163, 100, 7, 50 },
+						{ 20, 664, 206, 163, 100, 7, 50 },
+						{ 20, 664, 206, 163, 100, 7, 50 },
+						{ 20, 664, 206, 163, 100, 7, 50 },
+						{ 20, 664, 206, 163, 100, 7, 50 },
+						{ 20, 510, 2, 167, 100, 3, 50 },
+						{ 20, 510, 2, 167, 100, 3, 50 },
+						{ 20, 510, 2, 167, 100, 3, 50 },
+						{ 20, 510, 2, 167, 100, 3, 50 },
+						{ 20, 510, 2, 167, 100, 3, 50 },
+						{ 20, 510, 2, 167, 100, 3, 50 },
+						{ 19, 2, 621, 169, 100, 1, 50 },
+						{ 19, 2, 621, 169, 100, 1, 50 },
 					},
 				},
 				sweep = {
-					fps = 20,
+					fps = 60,
 					fw = 221,
-					fh = 100,
+					fh = 104,
 					ox = 76,
 					oy = 100,
 					frames = {
-						{ 13, 2, 207, 168, 100, 24, 0 },
-						{ 13, 2, 207, 168, 100, 24, 0 },
-						{ 14, 2, 101, 148, 95, 28, 5 },
-						{ 14, 2, 101, 148, 95, 28, 5 },
-						{ 13, 820, 919, 128, 97, 34, 3 },
-						{ 13, 273, 818, 124, 99, 14, 1 },
-						{ 13, 2, 818, 138, 99, 0, 1 },
-						{ 13, 294, 919, 191, 97, 11, 3 },
-						{ 13, 294, 919, 191, 97, 11, 3 },
-						{ 14, 696, 2, 197, 95, 23, 5 },
-						{ 14, 696, 2, 197, 95, 23, 5 },
-						{ 14, 494, 2, 200, 95, 21, 5 },
-						{ 14, 494, 2, 200, 95, 21, 5 },
-						{ 14, 304, 2, 188, 96, 23, 4 },
-						{ 13, 399, 818, 176, 98, 22, 2 },
-						{ 13, 399, 818, 176, 98, 22, 2 },
-						{ 13, 172, 207, 168, 100, 24, 0 },
-						{ 13, 172, 207, 168, 100, 24, 0 },
-						{ 13, 168, 411, 164, 100, 28, 0 },
+						{ 19, 172, 825, 168, 100, 24, 0 },
+						{ 19, 172, 825, 168, 100, 24, 0 },
+						{ 19, 172, 825, 168, 100, 24, 0 },
+						{ 19, 173, 621, 169, 100, 23, 0 },
+						{ 19, 173, 621, 169, 100, 23, 0 },
+						{ 19, 173, 621, 169, 100, 23, 0 },
+						{ 19, 173, 621, 169, 100, 23, 0 },
+						{ 21, 340, 102, 157, 97, 29, 3 },
+						{ 21, 340, 102, 157, 97, 29, 3 },
+						{ 21, 340, 102, 157, 97, 29, 3 },
+						{ 21, 2, 298, 143, 94, 29, 6 },
+						{ 21, 2, 298, 143, 94, 29, 6 },
+						{ 21, 2, 298, 143, 94, 29, 6 },
+						{ 21, 2, 298, 143, 94, 29, 6 },
+						{ 21, 800, 201, 135, 95, 33, 5 },
+						{ 21, 800, 201, 135, 95, 33, 5 },
+						{ 21, 800, 201, 135, 95, 33, 5 },
+						{ 19, 262, 416, 124, 101, 36, 3 },
+						{ 19, 2, 106, 115, 102, 37, 2 },
+						{ 20, 131, 918, 124, 99, 14, 1 },
+						{ 20, 784, 817, 138, 99, 0, 1 },
+						{ 21, 735, 2, 191, 97, 11, 3 },
+						{ 21, 735, 2, 191, 97, 11, 3 },
+						{ 21, 406, 201, 196, 95, 25, 5 },
+						{ 21, 406, 201, 196, 95, 25, 5 },
+						{ 21, 406, 201, 196, 95, 25, 5 },
+						{ 21, 406, 201, 196, 95, 25, 5 },
+						{ 21, 406, 201, 196, 95, 25, 5 },
+						{ 21, 406, 201, 196, 95, 25, 5 },
+						{ 21, 2, 201, 200, 95, 21, 5 },
+						{ 21, 2, 201, 200, 95, 21, 5 },
+						{ 21, 2, 201, 200, 95, 21, 5 },
+						{ 21, 2, 201, 200, 95, 21, 5 },
+						{ 21, 204, 201, 200, 95, 21, 5 },
+						{ 21, 204, 201, 200, 95, 21, 5 },
+						{ 21, 204, 201, 200, 95, 21, 5 },
+						{ 21, 204, 201, 200, 95, 21, 5 },
+						{ 21, 604, 201, 194, 95, 23, 5 },
+						{ 21, 604, 201, 194, 95, 23, 5 },
+						{ 21, 604, 201, 194, 95, 23, 5 },
+						{ 21, 604, 201, 194, 95, 23, 5 },
+						{ 21, 604, 201, 194, 95, 23, 5 },
+						{ 20, 257, 918, 176, 98, 22, 2 },
+						{ 20, 257, 918, 176, 98, 22, 2 },
+						{ 20, 257, 918, 176, 98, 22, 2 },
+						{ 20, 257, 918, 176, 98, 22, 2 },
+						{ 19, 355, 519, 170, 100, 24, 0 },
+						{ 19, 355, 519, 170, 100, 24, 0 },
+						{ 19, 355, 519, 170, 100, 24, 0 },
+						{ 19, 355, 519, 170, 100, 24, 0 },
+						{ 19, 355, 519, 170, 100, 24, 0 },
+						{ 19, 355, 519, 170, 100, 24, 0 },
+						{ 20, 679, 2, 167, 100, 25, 0 },
+						{ 20, 679, 2, 167, 100, 25, 0 },
+						{ 20, 679, 2, 167, 100, 25, 0 },
+						{ 20, 679, 2, 167, 100, 25, 0 },
+						{ 20, 2, 206, 164, 100, 28, 0 },
 					},
 				},
 				horn = {
-					fps = 20,
-					fw = 168,
+					fps = 60,
+					fw = 170,
 					fh = 127,
-					ox = 52,
+					ox = 54,
 					oy = 127,
 					frames = {
-						{ 13, 342, 207, 168, 100, 0, 27 },
-						{ 13, 342, 207, 168, 100, 0, 27 },
-						{ 13, 2, 615, 128, 100, 6, 27 },
-						{ 13, 2, 615, 128, 100, 6, 27 },
-						{ 12, 259, 519, 121, 106, 12, 21 },
-						{ 12, 382, 519, 121, 106, 12, 21 },
-						{ 12, 505, 519, 120, 106, 13, 21 },
-						{ 12, 505, 519, 120, 106, 13, 21 },
-						{ 12, 2, 403, 139, 114, 7, 13 },
-						{ 12, 2, 403, 139, 114, 7, 13 },
-						{ 12, 535, 282, 149, 118, 1, 9 },
-						{ 12, 535, 282, 149, 118, 1, 9 },
-						{ 12, 535, 282, 149, 118, 1, 9 },
-						{ 12, 797, 2, 146, 127, 1, 0 },
-						{ 12, 797, 2, 146, 127, 1, 0 },
-						{ 12, 686, 282, 129, 118, 5, 9 },
-						{ 12, 686, 282, 129, 118, 5, 9 },
-						{ 13, 142, 818, 129, 99, 5, 28 },
-						{ 13, 142, 818, 129, 99, 5, 28 },
-						{ 13, 132, 615, 123, 100, 9, 27 },
-						{ 13, 132, 615, 123, 100, 9, 27 },
-						{ 13, 651, 513, 159, 100, 4, 27 },
+						{ 19, 342, 825, 168, 100, 2, 27 },
+						{ 19, 342, 825, 168, 100, 2, 27 },
+						{ 19, 630, 313, 137, 101, 3, 26 },
+						{ 19, 630, 313, 137, 101, 3, 26 },
+						{ 19, 630, 313, 137, 101, 3, 26 },
+						{ 19, 769, 313, 132, 101, 5, 26 },
+						{ 19, 769, 313, 132, 101, 5, 26 },
+						{ 20, 2, 614, 128, 100, 8, 27 },
+						{ 20, 2, 614, 128, 100, 8, 27 },
+						{ 20, 2, 614, 128, 100, 8, 27 },
+						{ 20, 2, 614, 128, 100, 8, 27 },
+						{ 18, 407, 765, 122, 107, 14, 20 },
+						{ 18, 407, 765, 122, 107, 14, 20 },
+						{ 18, 407, 765, 122, 107, 14, 20 },
+						{ 18, 426, 409, 121, 119, 15, 8 },
+						{ 18, 312, 650, 123, 112, 13, 15 },
+						{ 18, 531, 765, 121, 106, 14, 21 },
+						{ 18, 654, 765, 121, 106, 14, 21 },
+						{ 18, 777, 765, 120, 106, 15, 21 },
+						{ 18, 777, 765, 120, 106, 15, 21 },
+						{ 18, 777, 765, 120, 106, 15, 21 },
+						{ 18, 801, 531, 139, 114, 9, 13 },
+						{ 18, 801, 531, 139, 114, 9, 13 },
+						{ 18, 801, 531, 139, 114, 9, 13 },
+						{ 18, 801, 531, 139, 114, 9, 13 },
+						{ 18, 801, 531, 139, 114, 9, 13 },
+						{ 18, 801, 531, 139, 114, 9, 13 },
+						{ 18, 705, 409, 149, 118, 3, 9 },
+						{ 18, 705, 409, 149, 118, 3, 9 },
+						{ 18, 705, 409, 149, 118, 3, 9 },
+						{ 18, 705, 409, 149, 118, 3, 9 },
+						{ 18, 705, 409, 149, 118, 3, 9 },
+						{ 18, 549, 409, 154, 118, 0, 9 },
+						{ 18, 549, 409, 154, 118, 0, 9 },
+						{ 18, 549, 409, 154, 118, 0, 9 },
+						{ 18, 549, 409, 154, 118, 0, 9 },
+						{ 18, 549, 409, 154, 118, 0, 9 },
+						{ 18, 549, 409, 154, 118, 0, 9 },
+						{ 18, 306, 154, 146, 127, 3, 0 },
+						{ 18, 306, 154, 146, 127, 3, 0 },
+						{ 18, 306, 154, 146, 127, 3, 0 },
+						{ 18, 306, 154, 146, 127, 3, 0 },
+						{ 18, 306, 154, 146, 127, 3, 0 },
+						{ 18, 306, 154, 146, 127, 3, 0 },
+						{ 18, 306, 154, 146, 127, 3, 0 },
+						{ 18, 306, 154, 146, 127, 3, 0 },
+						{ 18, 306, 154, 146, 127, 3, 0 },
+						{ 21, 604, 2, 129, 98, 7, 29 },
+						{ 21, 604, 2, 129, 98, 7, 29 },
+						{ 21, 604, 2, 129, 98, 7, 29 },
+						{ 21, 604, 2, 129, 98, 7, 29 },
+						{ 21, 604, 2, 129, 98, 7, 29 },
+						{ 21, 604, 2, 129, 98, 7, 29 },
+						{ 20, 2, 918, 127, 99, 9, 28 },
+						{ 20, 2, 918, 127, 99, 9, 28 },
+						{ 20, 2, 918, 127, 99, 9, 28 },
+						{ 20, 2, 918, 127, 99, 9, 28 },
+						{ 20, 2, 918, 127, 99, 9, 28 },
+						{ 20, 132, 614, 123, 100, 11, 27 },
+						{ 20, 132, 614, 123, 100, 11, 27 },
+						{ 20, 132, 614, 123, 100, 11, 27 },
+						{ 20, 132, 614, 123, 100, 11, 27 },
+						{ 20, 132, 614, 123, 100, 11, 27 },
+						{ 20, 132, 614, 123, 100, 11, 27 },
+						{ 20, 649, 410, 159, 100, 6, 27 },
+						{ 20, 649, 410, 159, 100, 6, 27 },
 					},
 				},
 				pages = {
-					fps = 20,
+					fps = 60,
 					fw = 221,
-					fh = 121,
+					fh = 124,
 					ox = 52,
-					oy = 121,
+					oy = 124,
 					frames = {
-						{ 13, 512, 207, 168, 100, 0, 21 },
-						{ 13, 512, 207, 168, 100, 0, 21 },
-						{ 12, 337, 839, 161, 101, 6, 20 },
-						{ 12, 337, 839, 161, 101, 6, 20 },
-						{ 13, 812, 513, 151, 100, 15, 21 },
-						{ 13, 812, 513, 151, 100, 15, 21 },
-						{ 12, 660, 839, 151, 101, 17, 20 },
-						{ 12, 660, 839, 151, 101, 17, 20 },
-						{ 12, 2, 282, 155, 119, 13, 2 },
-						{ 12, 2, 282, 155, 119, 13, 2 },
-						{ 12, 2, 282, 155, 119, 13, 2 },
-						{ 12, 159, 282, 154, 119, 11, 2 },
-						{ 12, 364, 154, 168, 121, 4, 0 },
-						{ 12, 575, 403, 221, 112, 0, 9 },
-						{ 12, 575, 403, 221, 112, 0, 9 },
-						{ 12, 315, 282, 218, 118, 3, 3 },
-						{ 12, 315, 282, 218, 118, 3, 3 },
-						{ 13, 328, 513, 160, 100, 7, 21 },
-						{ 13, 328, 513, 160, 100, 7, 21 },
-						{ 13, 328, 513, 160, 100, 7, 21 },
-						{ 13, 165, 513, 161, 100, 7, 21 },
-						{ 13, 165, 513, 161, 100, 7, 21 },
-						{ 13, 334, 411, 163, 100, 5, 21 },
+						{ 19, 512, 825, 168, 100, 0, 24 },
+						{ 19, 512, 825, 168, 100, 0, 24 },
+						{ 19, 512, 825, 168, 100, 0, 24 },
+						{ 20, 848, 2, 167, 100, 1, 24 },
+						{ 20, 848, 2, 167, 100, 1, 24 },
+						{ 20, 848, 2, 167, 100, 1, 24 },
+						{ 19, 830, 210, 161, 101, 6, 23 },
+						{ 19, 830, 210, 161, 101, 6, 23 },
+						{ 19, 830, 210, 161, 101, 6, 23 },
+						{ 19, 830, 210, 161, 101, 6, 23 },
+						{ 19, 830, 210, 161, 101, 6, 23 },
+						{ 20, 161, 512, 156, 100, 13, 24 },
+						{ 20, 161, 512, 156, 100, 13, 24 },
+						{ 20, 161, 512, 156, 100, 13, 24 },
+						{ 20, 319, 512, 151, 100, 15, 24 },
+						{ 20, 319, 512, 151, 100, 15, 24 },
+						{ 20, 319, 512, 151, 100, 15, 24 },
+						{ 20, 624, 512, 150, 100, 16, 24 },
+						{ 20, 624, 512, 150, 100, 16, 24 },
+						{ 20, 624, 512, 150, 100, 16, 24 },
+						{ 20, 624, 512, 150, 100, 16, 24 },
+						{ 19, 477, 313, 151, 101, 17, 23 },
+						{ 19, 477, 313, 151, 101, 17, 23 },
+						{ 19, 477, 313, 151, 101, 17, 23 },
+						{ 19, 477, 313, 151, 101, 17, 23 },
+						{ 18, 647, 531, 152, 114, 16, 10 },
+						{ 18, 647, 531, 152, 114, 16, 10 },
+						{ 18, 647, 531, 152, 114, 16, 10 },
+						{ 18, 113, 409, 155, 119, 13, 5 },
+						{ 18, 113, 409, 155, 119, 13, 5 },
+						{ 18, 113, 409, 155, 119, 13, 5 },
+						{ 18, 113, 409, 155, 119, 13, 5 },
+						{ 18, 702, 284, 154, 121, 14, 3 },
+						{ 18, 837, 154, 152, 123, 20, 1 },
+						{ 18, 684, 154, 151, 124, 16, 0 },
+						{ 18, 270, 409, 154, 119, 11, 5 },
+						{ 18, 362, 284, 168, 121, 4, 3 },
+						{ 18, 362, 284, 168, 121, 4, 3 },
+						{ 18, 362, 284, 168, 121, 4, 3 },
+						{ 18, 122, 531, 220, 116, 1, 8 },
+						{ 18, 122, 531, 220, 116, 1, 8 },
+						{ 18, 122, 531, 220, 116, 1, 8 },
+						{ 18, 122, 531, 220, 116, 1, 8 },
+						{ 18, 122, 531, 220, 116, 1, 8 },
+						{ 18, 122, 531, 220, 116, 1, 8 },
+						{ 18, 122, 531, 220, 116, 1, 8 },
+						{ 18, 122, 531, 220, 116, 1, 8 },
+						{ 18, 122, 531, 220, 116, 1, 8 },
+						{ 18, 122, 531, 220, 116, 1, 8 },
+						{ 18, 122, 531, 220, 116, 1, 8 },
+						{ 18, 122, 531, 220, 116, 1, 8 },
+						{ 20, 165, 410, 160, 100, 7, 24 },
+						{ 20, 165, 410, 160, 100, 7, 24 },
+						{ 20, 165, 410, 160, 100, 7, 24 },
+						{ 20, 165, 410, 160, 100, 7, 24 },
+						{ 20, 165, 410, 160, 100, 7, 24 },
+						{ 20, 165, 410, 160, 100, 7, 24 },
+						{ 20, 165, 410, 160, 100, 7, 24 },
+						{ 20, 165, 410, 160, 100, 7, 24 },
+						{ 20, 2, 410, 161, 100, 7, 24 },
+						{ 20, 2, 410, 161, 100, 7, 24 },
+						{ 20, 2, 410, 161, 100, 7, 24 },
+						{ 20, 2, 410, 161, 100, 7, 24 },
+						{ 20, 2, 410, 161, 100, 7, 24 },
+						{ 20, 2, 410, 161, 100, 7, 24 },
+						{ 20, 2, 410, 161, 100, 7, 24 },
+						{ 20, 2, 410, 161, 100, 7, 24 },
+						{ 20, 829, 206, 163, 100, 5, 24 },
+						{ 20, 829, 206, 163, 100, 5, 24 },
 					},
 				},
 				leap = {
-					fps = 20,
+					fps = 60,
 					fw = 187,
-					fh = 128,
+					fh = 144,
 					ox = 70,
-					oy = 128,
+					oy = 144,
 					frames = {
-						{ 13, 682, 207, 168, 100, 18, 28 },
-						{ 13, 682, 207, 168, 100, 18, 28 },
-						{ 13, 682, 207, 168, 100, 18, 28 },
-						{ 14, 152, 101, 160, 93, 22, 35 },
-						{ 14, 152, 101, 160, 93, 22, 35 },
-						{ 12, 703, 154, 133, 120, 39, 8 },
-						{ 12, 131, 154, 115, 126, 39, 2 },
-						{ 12, 131, 154, 115, 126, 39, 2 },
-						{ 12, 534, 154, 167, 121, 9, 7 },
-						{ 12, 534, 154, 167, 121, 9, 7 },
-						{ 12, 534, 154, 167, 121, 9, 7 },
-						{ 12, 608, 2, 187, 128, 0, 0 },
-						{ 12, 608, 2, 187, 128, 0, 0 },
-						{ 12, 608, 2, 187, 128, 0, 0 },
-						{ 12, 265, 403, 171, 113, 8, 15 },
-						{ 12, 265, 403, 171, 113, 8, 15 },
-						{ 14, 435, 198, 161, 83, 11, 45 },
-						{ 14, 435, 198, 161, 83, 11, 45 },
-						{ 14, 435, 198, 161, 83, 11, 45 },
-						{ 12, 2, 154, 127, 126, 26, 2 },
-						{ 12, 2, 154, 127, 126, 26, 2 },
-						{ 12, 2, 154, 127, 126, 26, 2 },
-						{ 13, 2, 919, 151, 98, 33, 30 },
-						{ 13, 2, 919, 151, 98, 33, 30 },
-						{ 13, 2, 919, 151, 98, 33, 30 },
-						{ 13, 639, 2, 169, 100, 17, 28 },
-						{ 13, 639, 2, 169, 100, 17, 28 },
-						{ 13, 639, 2, 169, 100, 17, 28 },
-						{ 13, 810, 2, 169, 100, 17, 28 },
+						{ 19, 682, 825, 168, 100, 18, 44 },
+						{ 19, 682, 825, 168, 100, 18, 44 },
+						{ 19, 682, 825, 168, 100, 18, 44 },
+						{ 19, 682, 825, 168, 100, 18, 44 },
+						{ 19, 682, 825, 168, 100, 18, 44 },
+						{ 19, 682, 825, 168, 100, 18, 44 },
+						{ 21, 2, 102, 168, 97, 18, 47 },
+						{ 21, 2, 102, 168, 97, 18, 47 },
+						{ 21, 2, 102, 168, 97, 18, 47 },
+						{ 21, 2, 102, 168, 97, 18, 47 },
+						{ 21, 2, 102, 168, 97, 18, 47 },
+						{ 21, 2, 102, 168, 97, 18, 47 },
+						{ 21, 2, 102, 168, 97, 18, 47 },
+						{ 21, 2, 102, 168, 97, 18, 47 },
+						{ 21, 2, 102, 168, 97, 18, 47 },
+						{ 18, 777, 650, 155, 110, 32, 34 },
+						{ 18, 2, 765, 146, 109, 38, 35 },
+						{ 18, 858, 284, 133, 120, 39, 24 },
+						{ 18, 454, 154, 115, 126, 39, 18 },
+						{ 18, 2, 284, 133, 123, 26, 21 },
+						{ 18, 2, 284, 133, 123, 26, 21 },
+						{ 18, 2, 284, 133, 123, 26, 21 },
+						{ 18, 2, 284, 133, 123, 26, 21 },
+						{ 18, 532, 284, 168, 121, 9, 23 },
+						{ 18, 532, 284, 168, 121, 9, 23 },
+						{ 18, 532, 284, 168, 121, 9, 23 },
+						{ 18, 532, 284, 168, 121, 9, 23 },
+						{ 18, 532, 284, 168, 121, 9, 23 },
+						{ 18, 532, 284, 168, 121, 9, 23 },
+						{ 18, 532, 284, 168, 121, 9, 23 },
+						{ 18, 532, 284, 168, 121, 9, 23 },
+						{ 18, 2, 154, 187, 128, 0, 16 },
+						{ 18, 2, 154, 187, 128, 0, 16 },
+						{ 18, 2, 154, 187, 128, 0, 16 },
+						{ 18, 2, 154, 187, 128, 0, 16 },
+						{ 18, 2, 154, 187, 128, 0, 16 },
+						{ 18, 576, 2, 173, 144, 7, 0 },
+						{ 18, 576, 2, 173, 144, 7, 0 },
+						{ 18, 576, 2, 173, 144, 7, 0 },
+						{ 18, 576, 2, 173, 144, 7, 0 },
+						{ 18, 576, 2, 173, 144, 7, 0 },
+						{ 18, 2, 650, 171, 113, 8, 31 },
+						{ 18, 2, 650, 171, 113, 8, 31 },
+						{ 18, 2, 650, 171, 113, 8, 31 },
+						{ 18, 2, 650, 171, 113, 8, 31 },
+						{ 18, 2, 650, 171, 113, 8, 31 },
+						{ 18, 2, 650, 171, 113, 8, 31 },
+						{ 18, 2, 650, 171, 113, 8, 31 },
+						{ 18, 2, 650, 171, 113, 8, 31 },
+						{ 21, 121, 394, 153, 85, 14, 59 },
+						{ 21, 121, 394, 153, 85, 14, 59 },
+						{ 21, 121, 394, 153, 85, 14, 59 },
+						{ 21, 121, 394, 153, 85, 14, 59 },
+						{ 21, 121, 394, 153, 85, 14, 59 },
+						{ 21, 276, 394, 137, 85, 22, 59 },
+						{ 21, 276, 394, 137, 85, 22, 59 },
+						{ 21, 276, 394, 137, 85, 22, 59 },
+						{ 21, 276, 394, 137, 85, 22, 59 },
+						{ 21, 276, 394, 137, 85, 22, 59 },
+						{ 18, 191, 154, 113, 128, 31, 16 },
+						{ 18, 191, 154, 113, 128, 31, 16 },
+						{ 18, 191, 154, 113, 128, 31, 16 },
+						{ 18, 191, 154, 113, 128, 31, 16 },
+						{ 18, 191, 154, 113, 128, 31, 16 },
+						{ 18, 191, 154, 113, 128, 31, 16 },
+						{ 18, 191, 154, 113, 128, 31, 16 },
+						{ 18, 191, 154, 113, 128, 31, 16 },
+						{ 21, 165, 2, 151, 98, 33, 46 },
+						{ 21, 165, 2, 151, 98, 33, 46 },
+						{ 21, 165, 2, 151, 98, 33, 46 },
+						{ 21, 165, 2, 151, 98, 33, 46 },
+						{ 21, 165, 2, 151, 98, 33, 46 },
+						{ 20, 168, 206, 164, 100, 22, 44 },
+						{ 20, 168, 206, 164, 100, 22, 44 },
+						{ 20, 168, 206, 164, 100, 22, 44 },
+						{ 20, 168, 206, 164, 100, 22, 44 },
+						{ 20, 168, 206, 164, 100, 22, 44 },
+						{ 20, 168, 206, 164, 100, 22, 44 },
+						{ 20, 168, 206, 164, 100, 22, 44 },
+						{ 20, 168, 206, 164, 100, 22, 44 },
+						{ 19, 527, 519, 170, 100, 16, 44 },
+						{ 19, 527, 519, 170, 100, 16, 44 },
+						{ 19, 527, 519, 170, 100, 16, 44 },
+						{ 19, 527, 519, 170, 100, 16, 44 },
+						{ 19, 527, 519, 170, 100, 16, 44 },
+						{ 19, 344, 621, 169, 100, 17, 44 },
+						{ 19, 344, 621, 169, 100, 17, 44 },
 					},
 				},
 				roar = {
-					fps = 20,
+					fps = 15,
 					fw = 168,
 					fh = 150,
 					ox = 52,
 					oy = 150,
 					frames = {
-						{ 13, 852, 207, 168, 100, 0, 50 },
-						{ 13, 852, 207, 168, 100, 0, 50 },
-						{ 12, 470, 2, 136, 129, 6, 21 },
-						{ 12, 470, 2, 136, 129, 6, 21 },
-						{ 12, 107, 2, 100, 150, 14, 0 },
-						{ 12, 107, 2, 100, 150, 14, 0 },
-						{ 12, 813, 839, 97, 101, 17, 49 },
-						{ 12, 813, 839, 97, 101, 17, 49 },
-						{ 12, 161, 519, 96, 108, 20, 42 },
-						{ 12, 161, 519, 96, 108, 20, 42 },
-						{ 12, 798, 403, 106, 112, 20, 38 },
-						{ 12, 798, 403, 106, 112, 20, 38 },
-						{ 12, 798, 403, 106, 112, 20, 38 },
-						{ 12, 143, 403, 120, 114, 12, 36 },
-						{ 12, 143, 403, 120, 114, 12, 36 },
-						{ 12, 248, 154, 114, 122, 14, 28 },
-						{ 12, 248, 154, 114, 122, 14, 28 },
-						{ 12, 209, 2, 112, 149, 17, 1 },
-						{ 12, 209, 2, 112, 149, 17, 1 },
-						{ 13, 499, 411, 163, 100, 4, 50 },
-						{ 13, 499, 411, 163, 100, 4, 50 },
-						{ 13, 2, 309, 168, 100, 0, 50 },
-						{ 13, 2, 309, 168, 100, 0, 50 },
-						{ 12, 171, 839, 164, 101, 4, 49 },
+						{ 19, 852, 825, 168, 100, 0, 50 },
+						{ 20, 659, 308, 162, 100, 2, 50 },
+						{ 18, 209, 2, 107, 149, 7, 1 },
+						{ 18, 107, 2, 100, 150, 14, 0 },
+						{ 20, 356, 614, 96, 100, 18, 50 },
+						{ 20, 257, 614, 97, 100, 17, 50 },
+						{ 18, 309, 765, 96, 108, 20, 42 },
+						{ 18, 673, 650, 102, 112, 21, 38 },
+						{ 18, 560, 650, 111, 112, 18, 38 },
+						{ 18, 437, 650, 121, 112, 13, 38 },
+						{ 18, 2, 531, 118, 117, 12, 33 },
+						{ 18, 246, 284, 114, 122, 14, 28 },
+						{ 18, 571, 154, 111, 125, 16, 25 },
+						{ 18, 465, 2, 109, 145, 16, 5 },
+						{ 20, 2, 308, 163, 100, 4, 50 },
+						{ 20, 170, 104, 166, 100, 2, 50 },
+						{ 20, 2, 2, 168, 100, 0, 50 },
+						{ 19, 336, 210, 164, 101, 4, 49 },
 					},
 				},
 				death = {
-					fps = 20,
-					fw = 191,
-					fh = 113,
-					ox = 57,
-					oy = 113,
+					fps = 19,
+					fw = 194,
+					fh = 115,
+					ox = 59,
+					oy = 115,
 					frames = {
-						{ 12, 438, 403, 135, 113, 11, 0 },
-						{ 12, 438, 403, 135, 113, 11, 0 },
-						{ 12, 163, 735, 155, 102, 5, 11 },
-						{ 12, 320, 735, 128, 102, 0, 11 },
-						{ 12, 320, 735, 128, 102, 0, 11 },
-						{ 14, 314, 101, 131, 92, 6, 21 },
-						{ 14, 314, 101, 131, 92, 6, 21 },
-						{ 14, 736, 101, 134, 88, 4, 25 },
-						{ 14, 491, 101, 126, 89, 11, 24 },
-						{ 14, 491, 101, 126, 89, 11, 24 },
-						{ 14, 619, 101, 115, 89, 22, 24 },
-						{ 14, 872, 101, 116, 87, 23, 26 },
-						{ 14, 872, 101, 116, 87, 23, 26 },
-						{ 14, 2, 287, 128, 80, 25, 33 },
-						{ 14, 2, 287, 128, 80, 25, 33 },
-						{ 14, 74, 442, 188, 61, 3, 52 },
-						{ 14, 264, 442, 188, 61, 3, 52 },
-						{ 14, 264, 442, 188, 61, 3, 52 },
-						{ 14, 454, 442, 188, 61, 3, 52 },
+						{ 18, 175, 650, 135, 113, 13, 2 },
+						{ 18, 500, 531, 145, 115, 13, 0 },
+						{ 19, 2, 416, 130, 101, 4, 14 },
+						{ 19, 814, 2, 128, 102, 2, 13 },
+						{ 19, 134, 416, 126, 101, 0, 14 },
+						{ 21, 147, 298, 131, 92, 8, 23 },
+						{ 21, 324, 298, 140, 89, 5, 26 },
+						{ 21, 466, 298, 130, 89, 9, 26 },
+						{ 21, 598, 298, 122, 89, 17, 26 },
+						{ 21, 722, 298, 119, 89, 20, 26 },
+						{ 21, 843, 298, 116, 88, 24, 27 },
+						{ 21, 2, 394, 117, 86, 27, 29 },
+						{ 21, 104, 482, 128, 80, 27, 35 },
+						{ 21, 681, 566, 187, 65, 7, 50 },
+						{ 21, 395, 642, 188, 61, 5, 54 },
+						{ 21, 585, 642, 188, 61, 5, 54 },
+						{ 21, 775, 642, 188, 61, 5, 54 },
+						{ 21, 2, 709, 188, 61, 5, 54 },
 					},
 				},
 				fx_thrust = {
@@ -20104,17 +21178,17 @@ return {
 					ox = 12,
 					oy = 83,
 					frames = {
-						{ 14, 210, 661, 45, 19, 36, 52 },
-						{ 14, 778, 563, 86, 45, 12, 27 },
-						{ 14, 644, 442, 116, 60, 0, 11 },
-						{ 14, 579, 369, 117, 65, 0, 8 },
-						{ 14, 172, 369, 117, 69, 0, 5 },
-						{ 14, 291, 369, 113, 67, 4, 6 },
-						{ 14, 406, 369, 109, 67, 4, 6 },
-						{ 14, 698, 369, 108, 65, 3, 8 },
-						{ 14, 762, 442, 96, 59, 9, 9 },
-						{ 14, 657, 563, 56, 48, 25, 21 },
-						{ 14, 86, 661, 42, 21, 30, 45 },
+						{ 21, 751, 878, 45, 19, 36, 52 },
+						{ 21, 328, 828, 86, 45, 12, 27 },
+						{ 21, 192, 709, 116, 60, 0, 11 },
+						{ 21, 870, 566, 117, 65, 0, 8 },
+						{ 21, 274, 566, 117, 69, 0, 5 },
+						{ 21, 393, 566, 113, 67, 4, 6 },
+						{ 21, 508, 566, 109, 67, 4, 6 },
+						{ 21, 2, 642, 108, 65, 3, 8 },
+						{ 21, 310, 709, 96, 59, 9, 9 },
+						{ 21, 207, 828, 56, 48, 25, 21 },
+						{ 21, 627, 878, 42, 21, 30, 45 },
 					},
 				},
 				fx_cleave = {
@@ -20124,17 +21198,17 @@ return {
 					ox = 53,
 					oy = 88,
 					frames = {
-						{ 14, 648, 618, 58, 29, 24, 59 },
-						{ 14, 452, 563, 70, 48, 18, 40 },
-						{ 14, 838, 369, 97, 62, 5, 26 },
-						{ 14, 568, 287, 106, 74, 0, 14 },
-						{ 14, 676, 287, 105, 74, 1, 14 },
-						{ 14, 783, 287, 103, 74, 1, 14 },
-						{ 14, 464, 287, 102, 75, 1, 13 },
-						{ 14, 888, 287, 100, 74, 2, 14 },
-						{ 14, 78, 369, 92, 70, 5, 18 },
-						{ 14, 937, 369, 80, 62, 9, 26 },
-						{ 14, 685, 661, 33, 14, 25, 74 },
+						{ 21, 179, 878, 58, 29, 24, 59 },
+						{ 21, 2, 828, 70, 48, 18, 40 },
+						{ 21, 142, 642, 97, 62, 5, 26 },
+						{ 21, 670, 482, 106, 74, 0, 14 },
+						{ 21, 778, 482, 105, 74, 1, 14 },
+						{ 21, 885, 482, 103, 74, 1, 14 },
+						{ 21, 566, 482, 102, 75, 1, 13 },
+						{ 21, 2, 566, 100, 74, 2, 14 },
+						{ 21, 180, 566, 92, 70, 5, 18 },
+						{ 21, 241, 642, 80, 62, 9, 26 },
+						{ 21, 225, 912, 33, 14, 25, 74 },
 					},
 				},
 				fx_sweep = {
@@ -20144,17 +21218,17 @@ return {
 					ox = 80,
 					oy = 67,
 					frames = {
-						{ 14, 902, 618, 64, 24, 47, 35 },
-						{ 14, 540, 618, 106, 29, 26, 31 },
-						{ 14, 2, 618, 153, 41, 1, 21 },
-						{ 14, 2, 506, 153, 55, 0, 12 },
-						{ 14, 860, 442, 155, 55, 1, 12 },
-						{ 14, 294, 506, 153, 54, 1, 12 },
-						{ 14, 794, 506, 154, 53, 1, 12 },
-						{ 14, 2, 563, 150, 53, 1, 12 },
-						{ 14, 313, 563, 137, 48, 5, 12 },
-						{ 14, 866, 563, 133, 44, 8, 13 },
-						{ 14, 740, 618, 117, 27, 21, 28 },
+						{ 21, 433, 878, 64, 24, 47, 35 },
+						{ 21, 71, 878, 106, 29, 26, 31 },
+						{ 21, 551, 828, 153, 41, 1, 21 },
+						{ 21, 565, 709, 153, 55, 0, 12 },
+						{ 21, 408, 709, 155, 55, 1, 12 },
+						{ 21, 857, 709, 153, 54, 1, 12 },
+						{ 21, 347, 772, 154, 53, 1, 12 },
+						{ 21, 503, 772, 150, 53, 1, 12 },
+						{ 21, 814, 772, 137, 48, 5, 12 },
+						{ 21, 416, 828, 133, 44, 8, 13 },
+						{ 21, 271, 878, 117, 27, 21, 28 },
 					},
 				},
 				fx_horn = {
@@ -20164,13 +21238,13 @@ return {
 					ox = 33,
 					oy = 64,
 					frames = {
-						{ 14, 385, 661, 38, 19, 15, 37 },
-						{ 14, 449, 506, 67, 54, 0, 2 },
-						{ 14, 157, 506, 67, 55, 0, 1 },
-						{ 14, 226, 506, 66, 55, 0, 0 },
-						{ 14, 154, 563, 63, 53, 1, 1 },
-						{ 14, 715, 563, 61, 46, 2, 4 },
-						{ 14, 257, 661, 41, 19, 14, 29 },
+						{ 21, 926, 878, 38, 19, 15, 37 },
+						{ 21, 2, 772, 67, 54, 0, 2 },
+						{ 21, 720, 709, 67, 55, 0, 1 },
+						{ 21, 789, 709, 66, 55, 0, 0 },
+						{ 21, 655, 772, 63, 53, 1, 1 },
+						{ 21, 265, 828, 61, 46, 2, 4 },
+						{ 21, 798, 878, 41, 19, 14, 29 },
 					},
 				},
 				fx_shock = {
@@ -20180,10 +21254,10 @@ return {
 					ox = 21,
 					oy = 25,
 					frames = {
-						{ 14, 343, 661, 40, 19, 1, 6 },
-						{ 14, 968, 618, 42, 23, 0, 2 },
-						{ 14, 859, 618, 41, 25, 1, 0 },
-						{ 14, 300, 661, 41, 19, 0, 6 },
+						{ 21, 884, 878, 40, 19, 1, 6 },
+						{ 21, 499, 878, 42, 23, 0, 2 },
+						{ 21, 390, 878, 41, 25, 1, 0 },
+						{ 21, 841, 878, 41, 19, 0, 6 },
 					},
 				},
 				fx_blade = {
@@ -20193,10 +21267,10 @@ return {
 					ox = 16,
 					oy = 33,
 					frames = {
-						{ 14, 401, 618, 33, 32, 0, 0 },
-						{ 14, 436, 618, 33, 32, 0, 0 },
-						{ 14, 506, 618, 32, 32, 1, 0 },
-						{ 14, 471, 618, 33, 32, 0, 0 },
+						{ 21, 950, 828, 33, 32, 0, 0 },
+						{ 21, 985, 828, 33, 32, 0, 0 },
+						{ 21, 37, 878, 32, 32, 1, 0 },
+						{ 21, 2, 878, 33, 32, 0, 0 },
 					},
 				},
 				fx_bladeHigh = {
@@ -20206,10 +21280,10 @@ return {
 					ox = 29,
 					oy = 55,
 					frames = {
-						{ 14, 518, 506, 58, 54, 0, 0 },
-						{ 14, 578, 506, 58, 54, 0, 0 },
-						{ 14, 638, 506, 58, 54, 0, 0 },
-						{ 14, 698, 506, 58, 54, 0, 0 },
+						{ 21, 71, 772, 58, 54, 0, 0 },
+						{ 21, 131, 772, 58, 54, 0, 0 },
+						{ 21, 191, 772, 58, 54, 0, 0 },
+						{ 21, 251, 772, 58, 54, 0, 0 },
 					},
 				},
 				fx_launch = {
@@ -20219,13 +21293,13 @@ return {
 					ox = 24,
 					oy = 47,
 					frames = {
-						{ 14, 173, 661, 35, 21, 9, 18 },
-						{ 14, 358, 618, 41, 34, 7, 5 },
-						{ 14, 310, 618, 46, 35, 2, 4 },
-						{ 14, 259, 618, 49, 36, 2, 3 },
-						{ 14, 157, 618, 50, 39, 2, 0 },
-						{ 14, 209, 618, 48, 38, 4, 0 },
-						{ 14, 708, 618, 30, 29, 10, 6 },
+						{ 21, 714, 878, 35, 21, 9, 18 },
+						{ 21, 907, 828, 41, 34, 7, 5 },
+						{ 21, 859, 828, 46, 35, 2, 4 },
+						{ 21, 808, 828, 49, 36, 2, 3 },
+						{ 21, 706, 828, 50, 39, 2, 0 },
+						{ 21, 758, 828, 48, 38, 4, 0 },
+						{ 21, 239, 878, 30, 29, 10, 6 },
 					},
 				},
 				fx_page = {
@@ -20235,17 +21309,17 @@ return {
 					ox = 20,
 					oy = 82,
 					frames = {
-						{ 14, 808, 369, 28, 63, 8, 19 },
-						{ 14, 546, 369, 31, 66, 3, 16 },
-						{ 14, 264, 287, 34, 78, 2, 4 },
-						{ 14, 300, 287, 32, 77, 3, 5 },
-						{ 14, 851, 198, 32, 82, 2, 0 },
-						{ 14, 885, 198, 31, 82, 4, 0 },
-						{ 14, 816, 198, 33, 82, 3, 0 },
-						{ 14, 779, 198, 35, 82, 2, 0 },
-						{ 14, 132, 287, 36, 80, 0, 2 },
-						{ 14, 170, 287, 35, 80, 2, 2 },
-						{ 14, 517, 369, 27, 67, 6, 14 },
+						{ 21, 112, 642, 28, 63, 8, 19 },
+						{ 21, 648, 566, 31, 66, 3, 16 },
+						{ 21, 366, 482, 34, 78, 2, 4 },
+						{ 21, 402, 482, 32, 77, 3, 5 },
+						{ 21, 37, 482, 32, 82, 2, 0 },
+						{ 21, 71, 482, 31, 82, 4, 0 },
+						{ 21, 2, 482, 33, 82, 3, 0 },
+						{ 21, 984, 394, 35, 82, 2, 0 },
+						{ 21, 234, 482, 36, 80, 0, 2 },
+						{ 21, 272, 482, 35, 80, 2, 2 },
+						{ 21, 619, 566, 27, 67, 6, 14 },
 					},
 				},
 				fx_pyre = {
@@ -20255,17 +21329,17 @@ return {
 					ox = 23,
 					oy = 103,
 					frames = {
-						{ 14, 219, 563, 37, 52, 4, 51 },
-						{ 14, 2, 198, 43, 87, 1, 16 },
-						{ 12, 368, 629, 45, 103, 0, 0 },
-						{ 12, 600, 629, 42, 103, 1, 0 },
-						{ 12, 462, 629, 44, 103, 1, 0 },
-						{ 12, 415, 629, 45, 103, 0, 0 },
-						{ 12, 508, 629, 44, 103, 0, 0 },
-						{ 12, 554, 629, 44, 103, 0, 0 },
-						{ 14, 447, 101, 42, 91, 0, 9 },
-						{ 14, 422, 287, 40, 76, 1, 22 },
-						{ 14, 758, 506, 34, 54, 3, 44 },
+						{ 21, 720, 772, 37, 52, 4, 51 },
+						{ 21, 961, 298, 43, 87, 1, 16 },
+						{ 18, 576, 876, 45, 103, 0, 0 },
+						{ 18, 808, 876, 42, 103, 1, 0 },
+						{ 18, 670, 876, 44, 103, 1, 0 },
+						{ 18, 623, 876, 45, 103, 0, 0 },
+						{ 18, 716, 876, 44, 103, 0, 0 },
+						{ 18, 762, 876, 44, 103, 0, 0 },
+						{ 21, 280, 298, 42, 91, 0, 9 },
+						{ 21, 524, 482, 40, 76, 1, 22 },
+						{ 21, 311, 772, 34, 54, 3, 44 },
 					},
 				},
 				fx_plunge = {
@@ -20275,17 +21349,17 @@ return {
 					ox = 48,
 					oy = 86,
 					frames = {
-						{ 14, 258, 563, 53, 50, 22, 32 },
-						{ 14, 207, 287, 55, 78, 21, 5 },
-						{ 14, 696, 198, 81, 82, 8, 4 },
-						{ 14, 145, 198, 95, 85, 1, 4 },
-						{ 14, 242, 198, 95, 85, 1, 4 },
-						{ 14, 47, 198, 96, 85, 0, 4 },
-						{ 14, 339, 198, 94, 84, 1, 4 },
-						{ 14, 334, 287, 86, 76, 6, 8 },
-						{ 14, 2, 369, 74, 71, 11, 13 },
-						{ 14, 2, 442, 70, 62, 12, 20 },
-						{ 14, 593, 563, 62, 48, 16, 32 },
+						{ 21, 759, 772, 53, 50, 22, 32 },
+						{ 21, 309, 482, 55, 78, 21, 5 },
+						{ 21, 901, 394, 81, 82, 8, 4 },
+						{ 21, 513, 394, 95, 85, 1, 4 },
+						{ 21, 610, 394, 95, 85, 1, 4 },
+						{ 21, 415, 394, 96, 85, 0, 4 },
+						{ 21, 707, 394, 94, 84, 1, 4 },
+						{ 21, 436, 482, 86, 76, 6, 8 },
+						{ 21, 104, 566, 74, 71, 11, 13 },
+						{ 21, 323, 642, 70, 62, 12, 20 },
+						{ 21, 143, 828, 62, 48, 16, 32 },
 					},
 				},
 				fx_roar = {
@@ -20295,17 +21369,17 @@ return {
 					ox = 53,
 					oy = 106,
 					frames = {
-						{ 14, 524, 563, 67, 48, 20, 58 },
-						{ 14, 598, 198, 96, 82, 5, 24 },
-						{ 14, 2, 2, 101, 97, 3, 9 },
-						{ 12, 835, 519, 104, 104, 2, 2 },
-						{ 12, 627, 519, 105, 105, 1, 1 },
-						{ 12, 2, 629, 100, 104, 4, 2 },
-						{ 12, 734, 519, 99, 105, 4, 1 },
-						{ 12, 104, 629, 96, 104, 5, 0 },
-						{ 12, 450, 735, 96, 102, 7, 0 },
-						{ 12, 912, 839, 91, 101, 6, 0 },
-						{ 13, 2, 2, 90, 101, 8, 1 },
+						{ 21, 74, 828, 67, 48, 20, 58 },
+						{ 21, 803, 394, 96, 82, 5, 24 },
+						{ 21, 499, 102, 101, 97, 3, 9 },
+						{ 18, 103, 876, 104, 104, 2, 2 },
+						{ 18, 899, 765, 105, 105, 1, 1 },
+						{ 18, 209, 876, 100, 104, 4, 2 },
+						{ 18, 2, 876, 99, 105, 4, 1 },
+						{ 18, 311, 876, 96, 104, 5, 0 },
+						{ 19, 119, 106, 96, 102, 7, 0 },
+						{ 19, 388, 416, 91, 101, 6, 0 },
+						{ 19, 481, 416, 90, 101, 8, 1 },
 					},
 				},
 				fx_jump = {
@@ -20315,13 +21389,13 @@ return {
 					ox = 21,
 					oy = 24,
 					frames = {
-						{ 14, 753, 661, 25, 9, 8, 14 },
-						{ 14, 130, 661, 41, 21, 0, 3 },
-						{ 14, 43, 661, 41, 22, 0, 2 },
-						{ 14, 2, 661, 39, 23, 1, 1 },
-						{ 14, 425, 661, 35, 19, 3, 5 },
-						{ 14, 720, 661, 31, 12, 4, 12 },
-						{ 14, 832, 661, 14, 3, 16, 20 },
+						{ 21, 293, 912, 25, 9, 8, 14 },
+						{ 21, 671, 878, 41, 21, 0, 3 },
+						{ 21, 584, 878, 41, 22, 0, 2 },
+						{ 21, 543, 878, 39, 23, 1, 1 },
+						{ 21, 966, 878, 35, 19, 3, 5 },
+						{ 21, 260, 912, 31, 12, 4, 12 },
+						{ 21, 372, 912, 14, 3, 16, 20 },
 					},
 				},
 				fx_land = {
@@ -20331,419 +21405,817 @@ return {
 					ox = 22,
 					oy = 18,
 					frames = {
-						{ 14, 780, 661, 19, 6, 13, 10 },
-						{ 14, 638, 661, 45, 15, 0, 3 },
-						{ 14, 462, 661, 45, 18, 0, 0 },
-						{ 14, 509, 661, 44, 18, 0, 0 },
-						{ 14, 555, 661, 41, 18, 1, 0 },
-						{ 14, 598, 661, 38, 18, 2, 0 },
-						{ 14, 801, 661, 29, 4, 9, 13 },
+						{ 21, 320, 912, 19, 6, 13, 10 },
+						{ 21, 178, 912, 45, 15, 0, 3 },
+						{ 21, 2, 912, 45, 18, 0, 0 },
+						{ 21, 49, 912, 44, 18, 0, 0 },
+						{ 21, 95, 912, 41, 18, 1, 0 },
+						{ 21, 138, 912, 38, 18, 2, 0 },
+						{ 21, 341, 912, 29, 4, 9, 13 },
 					},
 				},
 			},
 		},
 		thiefboss = {
 			name = "불씨 도둑 두목",
-			fw = 108,
+			fw = 109,
 			fh = 91,
 			ox = 47,
 			oy = 91,
 			clips = {
 				idle = {
-					fps = 8,
-					fw = 108,
+					fps = 18,
+					fw = 109,
 					fh = 91,
 					ox = 47,
 					oy = 91,
 					frames = {
-						{ 16, 329, 367, 106, 69, 1, 22 },
-						{ 16, 437, 367, 106, 69, 1, 22 },
-						{ 16, 437, 367, 106, 69, 1, 22 },
-						{ 15, 544, 518, 100, 82, 1, 9 },
-						{ 15, 222, 333, 100, 91, 1, 0 },
-						{ 15, 441, 518, 101, 82, 1, 9 },
-						{ 15, 441, 518, 101, 82, 1, 9 },
-						{ 16, 456, 151, 107, 70, 1, 21 },
-						{ 16, 2, 509, 105, 69, 1, 22 },
-						{ 16, 2, 509, 105, 69, 1, 22 },
-						{ 15, 561, 333, 100, 89, 1, 2 },
-						{ 15, 122, 518, 102, 84, 1, 7 },
-						{ 16, 822, 2, 105, 72, 0, 19 },
-						{ 16, 822, 2, 105, 72, 0, 19 },
-						{ 16, 545, 367, 106, 69, 0, 22 },
-						{ 16, 323, 223, 104, 70, 1, 21 },
+						{ 24, 220, 580, 106, 69, 1, 22 },
+						{ 24, 328, 580, 106, 69, 1, 22 },
+						{ 24, 436, 580, 106, 69, 1, 22 },
+						{ 24, 544, 580, 106, 69, 1, 22 },
+						{ 24, 218, 793, 105, 69, 1, 22 },
+						{ 24, 2, 365, 103, 70, 1, 21 },
+						{ 23, 908, 567, 101, 75, 1, 16 },
+						{ 22, 817, 919, 100, 82, 1, 9 },
+						{ 22, 623, 742, 100, 86, 1, 5 },
+						{ 22, 577, 554, 100, 91, 1, 0 },
+						{ 22, 802, 554, 99, 90, 1, 1 },
+						{ 22, 866, 651, 99, 88, 1, 3 },
+						{ 22, 714, 919, 101, 82, 1, 9 },
+						{ 23, 793, 408, 104, 77, 0, 14 },
+						{ 24, 218, 221, 105, 70, 1, 21 },
+						{ 24, 793, 149, 106, 70, 1, 21 },
+						{ 24, 684, 149, 107, 70, 1, 21 },
+						{ 24, 864, 437, 108, 69, 1, 22 },
+						{ 24, 552, 509, 107, 69, 0, 22 },
+						{ 24, 325, 793, 105, 69, 1, 22 },
+						{ 24, 107, 365, 103, 70, 1, 21 },
+						{ 23, 346, 85, 102, 80, 1, 11 },
+						{ 22, 624, 831, 100, 84, 1, 7 },
+						{ 22, 332, 651, 100, 89, 1, 2 },
+						{ 22, 434, 651, 100, 89, 1, 2 },
+						{ 22, 536, 651, 100, 89, 1, 2 },
+						{ 22, 520, 831, 102, 84, 1, 7 },
+						{ 23, 899, 408, 103, 77, 1, 14 },
+						{ 23, 888, 873, 105, 72, 0, 19 },
+						{ 24, 901, 149, 106, 70, 0, 21 },
+						{ 24, 652, 580, 106, 69, 0, 22 },
+						{ 24, 760, 580, 106, 69, 0, 22 },
+						{ 24, 868, 580, 106, 69, 0, 22 },
+						{ 24, 2, 651, 106, 69, 0, 22 },
+						{ 24, 432, 793, 105, 69, 1, 22 },
+						{ 24, 216, 293, 104, 70, 1, 21 },
 					},
 				},
 				run = {
-					fps = 8,
+					fps = 24,
 					fw = 109,
-					fh = 73,
+					fh = 74,
 					ox = 46,
-					oy = 73,
+					oy = 74,
 					frames = {
-						{ 16, 653, 367, 106, 69, 0, 4 },
-						{ 16, 429, 223, 104, 70, 0, 3 },
-						{ 16, 2, 77, 97, 72, 1, 1 },
-						{ 16, 101, 77, 93, 72, 1, 1 },
-						{ 16, 605, 77, 95, 71, 1, 2 },
-						{ 16, 217, 2, 102, 73, 0, 0 },
-						{ 16, 2, 2, 108, 73, 0, 0 },
-						{ 16, 345, 151, 109, 70, 0, 3 },
-						{ 16, 673, 151, 105, 70, 0, 3 },
-						{ 16, 628, 2, 97, 73, 0, 0 },
-						{ 16, 101, 295, 93, 70, 1, 3 },
-						{ 16, 311, 580, 95, 69, 1, 4 },
+						{ 24, 110, 651, 106, 69, 0, 5 },
+						{ 24, 218, 651, 106, 69, 0, 5 },
+						{ 24, 325, 221, 105, 70, 0, 4 },
+						{ 24, 322, 293, 104, 70, 0, 4 },
+						{ 24, 621, 2, 101, 71, 0, 3 },
+						{ 23, 208, 948, 99, 72, 0, 2 },
+						{ 23, 309, 948, 97, 72, 1, 2 },
+						{ 23, 303, 873, 95, 73, 1, 1 },
+						{ 23, 603, 948, 93, 72, 1, 2 },
+						{ 24, 921, 2, 93, 71, 1, 3 },
+						{ 23, 698, 948, 93, 72, 1, 2 },
+						{ 23, 793, 948, 93, 72, 2, 2 },
+						{ 24, 512, 365, 94, 70, 1, 4 },
+						{ 24, 824, 2, 95, 71, 1, 3 },
+						{ 23, 408, 948, 97, 72, 0, 2 },
+						{ 23, 742, 798, 100, 73, 0, 1 },
+						{ 23, 327, 798, 102, 73, 0, 1 },
+						{ 23, 109, 722, 104, 74, 0, 0 },
+						{ 23, 801, 645, 106, 74, 0, 0 },
+						{ 23, 2, 798, 108, 73, 0, 1 },
+						{ 23, 112, 798, 108, 73, 0, 1 },
+						{ 24, 406, 2, 109, 71, 0, 3 },
+						{ 24, 573, 149, 109, 70, 0, 4 },
+						{ 24, 2, 509, 108, 69, 0, 5 },
+						{ 24, 661, 509, 107, 69, 0, 5 },
+						{ 24, 432, 221, 105, 70, 0, 4 },
+						{ 24, 428, 293, 104, 70, 0, 4 },
+						{ 24, 517, 2, 102, 71, 0, 3 },
+						{ 23, 106, 948, 100, 72, 0, 2 },
+						{ 23, 204, 873, 97, 73, 0, 1 },
+						{ 23, 400, 873, 95, 73, 1, 1 },
+						{ 23, 507, 948, 94, 72, 1, 2 },
+						{ 24, 800, 365, 93, 70, 1, 4 },
+						{ 24, 895, 365, 93, 70, 1, 4 },
+						{ 24, 608, 365, 94, 70, 1, 4 },
+						{ 25, 2, 2, 95, 69, 1, 5 },
 					},
 				},
 				slash = {
-					fps = 20,
+					fps = 60,
 					fw = 139,
-					fh = 81,
+					fh = 86,
 					ox = 48,
-					oy = 81,
+					oy = 82,
 					frames = {
-						{ 16, 761, 367, 106, 69, 1, 12 },
-						{ 16, 761, 367, 106, 69, 1, 12 },
-						{ 16, 747, 223, 100, 70, 1, 11 },
-						{ 16, 747, 223, 100, 70, 1, 11 },
-						{ 16, 505, 77, 98, 71, 0, 10 },
-						{ 16, 505, 77, 98, 71, 0, 10 },
-						{ 15, 375, 849, 110, 76, 3, 5 },
-						{ 15, 204, 688, 133, 78, 5, 3 },
-						{ 15, 646, 518, 134, 81, 5, 0 },
-						{ 15, 646, 518, 134, 81, 5, 0 },
-						{ 15, 782, 518, 133, 81, 6, 0 },
-						{ 15, 2, 849, 133, 76, 6, 5 },
-						{ 15, 2, 849, 133, 76, 6, 5 },
-						{ 15, 477, 769, 132, 77, 6, 4 },
-						{ 15, 477, 769, 132, 77, 6, 4 },
-						{ 16, 869, 367, 106, 69, 1, 12 },
-						{ 16, 869, 367, 106, 69, 1, 12 },
-						{ 16, 780, 151, 105, 70, 2, 11 },
-						{ 16, 780, 151, 105, 70, 2, 11 },
-						{ 16, 887, 151, 105, 70, 1, 11 },
+						{ 24, 326, 651, 106, 69, 1, 13 },
+						{ 24, 326, 651, 106, 69, 1, 13 },
+						{ 24, 326, 651, 106, 69, 1, 13 },
+						{ 24, 434, 651, 106, 69, 1, 13 },
+						{ 24, 434, 651, 106, 69, 1, 13 },
+						{ 24, 539, 793, 105, 69, 1, 13 },
+						{ 24, 539, 793, 105, 69, 1, 13 },
+						{ 24, 539, 793, 105, 69, 1, 13 },
+						{ 24, 212, 365, 100, 70, 1, 12 },
+						{ 24, 212, 365, 100, 70, 1, 12 },
+						{ 24, 212, 365, 100, 70, 1, 12 },
+						{ 24, 212, 365, 100, 70, 1, 12 },
+						{ 23, 417, 722, 95, 74, 1, 12 },
+						{ 23, 497, 873, 95, 73, 1, 9 },
+						{ 23, 497, 873, 95, 73, 1, 9 },
+						{ 23, 497, 873, 95, 73, 1, 9 },
+						{ 23, 497, 873, 95, 73, 1, 9 },
+						{ 24, 724, 2, 98, 71, 0, 11 },
+						{ 24, 704, 365, 94, 70, 2, 12 },
+						{ 25, 196, 2, 93, 69, 2, 13 },
+						{ 23, 118, 567, 110, 76, 3, 6 },
+						{ 23, 483, 167, 133, 78, 5, 4 },
+						{ 23, 2, 2, 134, 81, 5, 1 },
+						{ 23, 2, 2, 134, 81, 5, 1 },
+						{ 23, 2, 2, 134, 81, 5, 1 },
+						{ 22, 207, 919, 135, 82, 4, 0 },
+						{ 22, 207, 919, 135, 82, 4, 0 },
+						{ 22, 207, 919, 135, 82, 4, 0 },
+						{ 22, 207, 919, 135, 82, 4, 0 },
+						{ 23, 138, 2, 133, 81, 6, 1 },
+						{ 23, 138, 2, 133, 81, 6, 1 },
+						{ 23, 561, 488, 133, 76, 6, 6 },
+						{ 23, 561, 488, 133, 76, 6, 6 },
+						{ 23, 561, 488, 133, 76, 6, 6 },
+						{ 23, 561, 488, 133, 76, 6, 6 },
+						{ 23, 618, 167, 133, 78, 6, 4 },
+						{ 23, 618, 167, 133, 78, 6, 4 },
+						{ 23, 618, 167, 133, 78, 6, 4 },
+						{ 23, 181, 408, 132, 77, 6, 5 },
+						{ 23, 181, 408, 132, 77, 6, 5 },
+						{ 23, 448, 408, 125, 77, 5, 5 },
+						{ 23, 448, 408, 125, 77, 5, 5 },
+						{ 23, 448, 408, 125, 77, 5, 5 },
+						{ 23, 448, 408, 125, 77, 5, 5 },
+						{ 24, 303, 437, 111, 69, 2, 13 },
+						{ 24, 303, 437, 111, 69, 2, 13 },
+						{ 24, 542, 651, 106, 69, 1, 13 },
+						{ 24, 542, 651, 106, 69, 1, 13 },
+						{ 24, 542, 651, 106, 69, 1, 13 },
+						{ 24, 646, 793, 105, 69, 2, 13 },
+						{ 24, 646, 793, 105, 69, 2, 13 },
+						{ 24, 646, 793, 105, 69, 2, 13 },
+						{ 24, 646, 793, 105, 69, 2, 13 },
+						{ 24, 2, 221, 106, 70, 1, 12 },
+						{ 24, 2, 221, 106, 70, 1, 12 },
+						{ 24, 539, 221, 105, 70, 1, 12 },
+						{ 24, 539, 221, 105, 70, 1, 12 },
+						{ 24, 539, 221, 105, 70, 1, 12 },
+						{ 24, 539, 221, 105, 70, 1, 12 },
+						{ 24, 646, 221, 105, 70, 1, 12 },
 					},
 				},
 				spin = {
-					fps = 20,
-					fw = 119,
-					fh = 112,
-					ox = 50,
-					oy = 108,
+					fps = 60,
+					fw = 120,
+					fh = 114,
+					ox = 51,
+					oy = 110,
 					frames = {
-						{ 16, 109, 509, 105, 69, 4, 39 },
-						{ 16, 109, 509, 105, 69, 4, 39 },
-						{ 16, 117, 151, 112, 70, 0, 38 },
-						{ 15, 259, 849, 114, 76, 0, 32 },
-						{ 15, 259, 849, 114, 76, 0, 32 },
-						{ 15, 817, 2, 115, 108, 4, 0 },
-						{ 15, 116, 122, 109, 106, 9, 2 },
-						{ 15, 712, 2, 103, 110, 13, 2 },
-						{ 15, 712, 2, 103, 110, 13, 2 },
-						{ 15, 447, 333, 112, 89, 4, 19 },
-						{ 15, 822, 927, 115, 73, 1, 35 },
-						{ 15, 822, 927, 115, 73, 1, 35 },
-						{ 16, 2, 438, 106, 69, 3, 39 },
-						{ 16, 2, 438, 106, 69, 3, 39 },
-						{ 16, 110, 438, 106, 69, 3, 39 },
-						{ 16, 565, 151, 106, 70, 3, 38 },
-						{ 16, 565, 151, 106, 70, 3, 38 },
-						{ 16, 2, 223, 105, 70, 3, 38 },
+						{ 24, 753, 793, 105, 69, 5, 41 },
+						{ 24, 753, 793, 105, 69, 5, 41 },
+						{ 24, 860, 793, 105, 69, 5, 41 },
+						{ 24, 792, 76, 114, 70, 3, 40 },
+						{ 24, 792, 76, 114, 70, 3, 40 },
+						{ 24, 675, 76, 115, 70, 1, 40 },
+						{ 24, 675, 76, 115, 70, 1, 40 },
+						{ 24, 117, 149, 112, 70, 1, 40 },
+						{ 24, 231, 149, 112, 70, 1, 40 },
+						{ 24, 231, 149, 112, 70, 1, 40 },
+						{ 24, 231, 149, 112, 70, 1, 40 },
+						{ 24, 345, 149, 112, 70, 1, 40 },
+						{ 23, 2, 567, 114, 76, 1, 34 },
+						{ 23, 2, 567, 114, 76, 1, 34 },
+						{ 22, 638, 651, 116, 88, 1, 22 },
+						{ 22, 638, 651, 116, 88, 1, 22 },
+						{ 22, 340, 240, 116, 106, 1, 4 },
+						{ 22, 433, 122, 117, 110, 0, 0 },
+						{ 22, 871, 122, 116, 108, 2, 2 },
+						{ 22, 2, 240, 115, 108, 5, 2 },
+						{ 22, 458, 240, 109, 106, 10, 4 },
+						{ 22, 766, 122, 103, 110, 14, 4 },
+						{ 22, 766, 122, 103, 110, 14, 4 },
+						{ 22, 766, 122, 103, 110, 14, 4 },
+						{ 22, 701, 350, 112, 98, 5, 12 },
+						{ 22, 701, 350, 112, 98, 5, 12 },
+						{ 22, 701, 350, 112, 98, 5, 12 },
+						{ 22, 701, 350, 112, 98, 5, 12 },
+						{ 23, 873, 722, 115, 73, 2, 37 },
+						{ 23, 873, 722, 115, 73, 2, 37 },
+						{ 25, 554, 2, 115, 68, 1, 42 },
+						{ 25, 554, 2, 115, 68, 1, 42 },
+						{ 25, 554, 2, 115, 68, 1, 42 },
+						{ 25, 554, 2, 115, 68, 1, 42 },
+						{ 25, 554, 2, 115, 68, 1, 42 },
+						{ 24, 650, 651, 106, 69, 4, 41 },
+						{ 24, 650, 651, 106, 69, 4, 41 },
+						{ 24, 758, 651, 106, 69, 4, 41 },
+						{ 24, 758, 651, 106, 69, 4, 41 },
+						{ 24, 758, 651, 106, 69, 4, 41 },
+						{ 24, 758, 651, 106, 69, 4, 41 },
+						{ 24, 866, 651, 106, 69, 4, 41 },
+						{ 24, 866, 651, 106, 69, 4, 41 },
+						{ 24, 866, 651, 106, 69, 4, 41 },
+						{ 24, 866, 651, 106, 69, 4, 41 },
+						{ 24, 866, 651, 106, 69, 4, 41 },
+						{ 24, 110, 221, 106, 70, 4, 40 },
+						{ 24, 110, 221, 106, 70, 4, 40 },
+						{ 24, 753, 221, 105, 70, 4, 40 },
+						{ 24, 753, 221, 105, 70, 4, 40 },
+						{ 24, 753, 221, 105, 70, 4, 40 },
+						{ 24, 753, 221, 105, 70, 4, 40 },
+						{ 24, 860, 221, 105, 70, 4, 40 },
+						{ 24, 860, 221, 105, 70, 4, 40 },
 					},
 				},
 				throw = {
-					fps = 20,
-					fw = 109,
-					fh = 106,
-					ox = 46,
-					oy = 106,
+					fps = 60,
+					fw = 122,
+					fh = 116,
+					ox = 48,
+					oy = 116,
 					frames = {
-						{ 16, 216, 509, 105, 69, 0, 37 },
-						{ 16, 216, 509, 105, 69, 0, 37 },
-						{ 16, 323, 509, 105, 69, 0, 37 },
-						{ 16, 213, 580, 96, 69, 0, 37 },
-						{ 16, 213, 580, 96, 69, 0, 37 },
-						{ 16, 213, 580, 96, 69, 0, 37 },
-						{ 15, 95, 429, 109, 86, 0, 20 },
-						{ 15, 808, 122, 108, 99, 0, 7 },
-						{ 15, 227, 122, 108, 106, 1, 0 },
-						{ 15, 227, 122, 108, 106, 1, 0 },
-						{ 16, 859, 295, 108, 69, 0, 37 },
-						{ 16, 2, 367, 107, 69, 0, 37 },
-						{ 16, 2, 367, 107, 69, 0, 37 },
-						{ 15, 206, 429, 108, 86, 0, 20 },
-						{ 15, 206, 429, 108, 86, 0, 20 },
-						{ 15, 112, 333, 108, 93, 0, 13 },
-						{ 15, 2, 333, 108, 94, 0, 12 },
-						{ 15, 2, 333, 108, 94, 0, 12 },
-						{ 15, 611, 232, 109, 96, 0, 10 },
+						{ 24, 2, 864, 105, 69, 2, 47 },
+						{ 24, 2, 864, 105, 69, 2, 47 },
+						{ 24, 2, 864, 105, 69, 2, 47 },
+						{ 24, 2, 864, 105, 69, 2, 47 },
+						{ 24, 2, 864, 105, 69, 2, 47 },
+						{ 24, 109, 864, 105, 69, 2, 47 },
+						{ 24, 109, 864, 105, 69, 2, 47 },
+						{ 24, 109, 864, 105, 69, 2, 47 },
+						{ 24, 216, 864, 105, 69, 2, 47 },
+						{ 24, 216, 864, 105, 69, 2, 47 },
+						{ 24, 216, 864, 105, 69, 2, 47 },
+						{ 24, 216, 864, 105, 69, 2, 47 },
+						{ 24, 216, 864, 105, 69, 2, 47 },
+						{ 24, 850, 935, 96, 69, 2, 47 },
+						{ 24, 850, 935, 96, 69, 2, 47 },
+						{ 24, 850, 935, 96, 69, 2, 47 },
+						{ 24, 850, 935, 96, 69, 2, 47 },
+						{ 24, 850, 935, 96, 69, 2, 47 },
+						{ 23, 519, 2, 110, 81, 0, 35 },
+						{ 23, 125, 85, 110, 80, 0, 36 },
+						{ 22, 512, 742, 109, 86, 2, 30 },
+						{ 22, 344, 350, 108, 99, 2, 17 },
+						{ 22, 569, 240, 108, 106, 3, 10 },
+						{ 22, 569, 240, 108, 106, 3, 10 },
+						{ 22, 569, 240, 108, 106, 3, 10 },
+						{ 22, 2, 122, 108, 116, 3, 0 },
+						{ 22, 864, 2, 119, 116, 3, 0 },
+						{ 22, 864, 2, 119, 116, 3, 0 },
+						{ 22, 864, 2, 119, 116, 3, 0 },
+						{ 24, 112, 509, 108, 69, 2, 47 },
+						{ 24, 112, 509, 108, 69, 2, 47 },
+						{ 24, 112, 509, 108, 69, 2, 47 },
+						{ 24, 770, 509, 107, 69, 2, 47 },
+						{ 24, 879, 509, 107, 69, 2, 47 },
+						{ 24, 879, 509, 107, 69, 2, 47 },
+						{ 24, 879, 509, 107, 69, 2, 47 },
+						{ 24, 222, 509, 108, 69, 2, 47 },
+						{ 23, 778, 873, 108, 72, 2, 44 },
+						{ 23, 778, 873, 108, 72, 2, 44 },
+						{ 23, 778, 873, 108, 72, 2, 44 },
+						{ 22, 903, 554, 108, 89, 2, 27 },
+						{ 22, 903, 554, 108, 89, 2, 27 },
+						{ 22, 903, 554, 108, 89, 2, 27 },
+						{ 22, 2, 651, 108, 89, 2, 27 },
+						{ 22, 112, 651, 108, 89, 2, 27 },
+						{ 22, 112, 651, 108, 89, 2, 27 },
+						{ 22, 112, 651, 108, 89, 2, 27 },
+						{ 22, 222, 651, 108, 89, 2, 27 },
+						{ 22, 222, 651, 108, 89, 2, 27 },
+						{ 22, 246, 554, 108, 94, 2, 22 },
+						{ 22, 246, 554, 108, 94, 2, 22 },
+						{ 22, 246, 554, 108, 94, 2, 22 },
+						{ 22, 467, 554, 108, 93, 2, 23 },
+						{ 22, 356, 554, 109, 93, 2, 23 },
+						{ 22, 356, 554, 109, 93, 2, 23 },
+						{ 22, 356, 554, 109, 93, 2, 23 },
+						{ 22, 602, 455, 109, 96, 2, 20 },
 					},
 				},
 				hook = {
-					fps = 20,
+					fps = 60,
 					fw = 128,
 					fh = 84,
 					ox = 50,
 					oy = 80,
 					frames = {
-						{ 16, 430, 509, 105, 69, 4, 11 },
-						{ 16, 430, 509, 105, 69, 4, 11 },
-						{ 16, 196, 295, 92, 70, 2, 10 },
-						{ 16, 196, 295, 92, 70, 2, 10 },
-						{ 15, 526, 927, 92, 74, 1, 10 },
-						{ 15, 526, 927, 92, 74, 1, 10 },
-						{ 16, 291, 77, 92, 72, 0, 8 },
-						{ 15, 446, 605, 121, 80, 7, 0 },
-						{ 15, 446, 605, 121, 80, 7, 0 },
-						{ 15, 202, 769, 94, 78, 6, 2 },
-						{ 15, 202, 769, 94, 78, 6, 2 },
-						{ 15, 852, 769, 94, 77, 6, 3 },
-						{ 15, 852, 769, 94, 77, 6, 3 },
-						{ 15, 685, 849, 94, 76, 6, 4 },
-						{ 15, 685, 849, 94, 76, 6, 4 },
-						{ 15, 298, 769, 94, 78, 6, 2 },
-						{ 15, 298, 769, 94, 78, 6, 2 },
-						{ 15, 298, 769, 94, 78, 6, 2 },
-						{ 16, 290, 295, 113, 69, 3, 11 },
-						{ 16, 290, 295, 113, 69, 3, 11 },
-						{ 16, 218, 438, 106, 69, 3, 11 },
-						{ 16, 218, 438, 106, 69, 3, 11 },
-						{ 16, 326, 438, 106, 69, 3, 11 },
+						{ 24, 323, 864, 105, 69, 4, 11 },
+						{ 24, 323, 864, 105, 69, 4, 11 },
+						{ 24, 323, 864, 105, 69, 4, 11 },
+						{ 24, 430, 864, 105, 69, 4, 11 },
+						{ 24, 430, 864, 105, 69, 4, 11 },
+						{ 24, 216, 935, 104, 69, 3, 11 },
+						{ 24, 216, 935, 104, 69, 3, 11 },
+						{ 24, 216, 935, 104, 69, 3, 11 },
+						{ 24, 2, 437, 92, 70, 2, 10 },
+						{ 24, 2, 437, 92, 70, 2, 10 },
+						{ 24, 2, 437, 92, 70, 2, 10 },
+						{ 24, 2, 437, 92, 70, 2, 10 },
+						{ 23, 514, 722, 92, 74, 1, 10 },
+						{ 23, 608, 722, 92, 74, 1, 10 },
+						{ 23, 608, 722, 92, 74, 1, 10 },
+						{ 23, 608, 722, 92, 74, 1, 10 },
+						{ 23, 608, 722, 92, 74, 1, 10 },
+						{ 23, 702, 722, 92, 74, 1, 10 },
+						{ 24, 2, 76, 92, 71, 1, 9 },
+						{ 24, 96, 437, 91, 70, 2, 10 },
+						{ 24, 192, 2, 92, 72, 0, 8 },
+						{ 23, 2, 85, 121, 80, 7, 0 },
+						{ 23, 105, 488, 94, 77, 6, 3 },
+						{ 23, 105, 488, 94, 77, 6, 3 },
+						{ 23, 105, 488, 94, 77, 6, 3 },
+						{ 23, 105, 488, 94, 77, 6, 3 },
+						{ 23, 811, 328, 94, 78, 6, 2 },
+						{ 23, 811, 328, 94, 78, 6, 2 },
+						{ 23, 811, 328, 94, 78, 6, 2 },
+						{ 23, 811, 328, 94, 78, 6, 2 },
+						{ 23, 811, 328, 94, 78, 6, 2 },
+						{ 23, 201, 488, 94, 77, 6, 3 },
+						{ 23, 201, 488, 94, 77, 6, 3 },
+						{ 23, 907, 328, 94, 78, 6, 2 },
+						{ 23, 907, 328, 94, 78, 6, 2 },
+						{ 23, 907, 328, 94, 78, 6, 2 },
+						{ 23, 907, 328, 94, 78, 6, 2 },
+						{ 23, 640, 567, 94, 76, 6, 4 },
+						{ 23, 640, 567, 94, 76, 6, 4 },
+						{ 23, 640, 567, 94, 76, 6, 4 },
+						{ 23, 640, 567, 94, 76, 6, 4 },
+						{ 23, 640, 567, 94, 76, 6, 4 },
+						{ 23, 297, 488, 94, 77, 6, 3 },
+						{ 23, 297, 488, 94, 77, 6, 3 },
+						{ 23, 2, 408, 94, 78, 6, 2 },
+						{ 23, 2, 408, 94, 78, 6, 2 },
+						{ 23, 2, 408, 94, 78, 6, 2 },
+						{ 23, 2, 408, 94, 78, 6, 2 },
+						{ 23, 2, 408, 94, 78, 6, 2 },
+						{ 23, 393, 488, 86, 77, 4, 3 },
+						{ 23, 393, 488, 86, 77, 4, 3 },
+						{ 23, 689, 873, 87, 73, 3, 7 },
+						{ 23, 689, 873, 87, 73, 3, 7 },
+						{ 23, 689, 873, 87, 73, 3, 7 },
+						{ 23, 689, 873, 87, 73, 3, 7 },
+						{ 23, 689, 873, 87, 73, 3, 7 },
+						{ 24, 2, 722, 106, 69, 3, 11 },
+						{ 24, 2, 722, 106, 69, 3, 11 },
+						{ 24, 2, 722, 106, 69, 3, 11 },
+						{ 24, 2, 722, 106, 69, 3, 11 },
+						{ 24, 110, 722, 106, 69, 3, 11 },
+						{ 24, 110, 722, 106, 69, 3, 11 },
+						{ 24, 110, 722, 106, 69, 3, 11 },
+						{ 24, 218, 722, 106, 69, 3, 11 },
+						{ 24, 218, 722, 106, 69, 3, 11 },
+						{ 24, 218, 722, 106, 69, 3, 11 },
+						{ 24, 218, 722, 106, 69, 3, 11 },
+						{ 24, 326, 722, 106, 69, 3, 11 },
+						{ 24, 326, 722, 106, 69, 3, 11 },
 					},
 				},
 				roll = {
-					fps = 20,
-					fw = 107,
-					fh = 93,
-					ox = 46,
-					oy = 89,
+					fps = 60,
+					fw = 111,
+					fh = 94,
+					ox = 49,
+					oy = 90,
 					frames = {
-						{ 16, 537, 509, 105, 69, 0, 20 },
-						{ 16, 111, 367, 107, 69, 0, 20 },
-						{ 16, 111, 367, 107, 69, 0, 20 },
-						{ 16, 849, 223, 97, 70, 3, 19 },
-						{ 15, 394, 769, 81, 78, 12, 15 },
-						{ 15, 394, 769, 81, 78, 12, 15 },
-						{ 16, 888, 720, 74, 62, 10, 23 },
-						{ 15, 620, 927, 75, 74, 12, 15 },
-						{ 15, 781, 849, 65, 76, 20, 11 },
-						{ 16, 629, 651, 68, 66, 20, 22 },
-						{ 16, 629, 651, 68, 66, 20, 22 },
-						{ 16, 729, 720, 64, 64, 20, 23 },
-						{ 15, 779, 333, 95, 87, 3, 0 },
-						{ 15, 779, 333, 95, 87, 3, 0 },
-						{ 16, 196, 77, 93, 72, 0, 17 },
-						{ 16, 727, 2, 93, 73, 0, 16 },
+						{ 24, 537, 864, 105, 69, 3, 21 },
+						{ 24, 537, 864, 105, 69, 3, 21 },
+						{ 24, 537, 864, 105, 69, 3, 21 },
+						{ 24, 537, 864, 105, 69, 3, 21 },
+						{ 24, 2, 580, 107, 69, 3, 21 },
+						{ 24, 2, 580, 107, 69, 3, 21 },
+						{ 24, 2, 580, 107, 69, 3, 21 },
+						{ 24, 332, 509, 108, 69, 3, 21 },
+						{ 24, 332, 509, 108, 69, 3, 21 },
+						{ 24, 332, 509, 108, 69, 3, 21 },
+						{ 24, 332, 509, 108, 69, 3, 21 },
+						{ 24, 314, 365, 97, 70, 6, 20 },
+						{ 24, 314, 365, 97, 70, 6, 20 },
+						{ 24, 314, 365, 97, 70, 6, 20 },
+						{ 24, 314, 365, 97, 70, 6, 20 },
+						{ 24, 314, 365, 97, 70, 6, 20 },
+						{ 23, 98, 408, 81, 78, 15, 16 },
+						{ 23, 98, 408, 81, 78, 15, 16 },
+						{ 23, 410, 167, 71, 79, 19, 15 },
+						{ 23, 481, 488, 78, 77, 11, 17 },
+						{ 25, 772, 279, 74, 62, 13, 24 },
+						{ 23, 796, 722, 75, 74, 15, 16 },
+						{ 23, 736, 567, 65, 76, 23, 12 },
+						{ 23, 736, 567, 65, 76, 23, 12 },
+						{ 24, 96, 76, 73, 71, 22, 20 },
+						{ 25, 658, 143, 68, 66, 23, 23 },
+						{ 25, 658, 143, 68, 66, 23, 23 },
+						{ 25, 264, 143, 66, 67, 22, 24 },
+						{ 25, 264, 143, 66, 67, 22, 24 },
+						{ 25, 264, 143, 66, 67, 22, 24 },
+						{ 25, 195, 143, 67, 67, 21, 21 },
+						{ 25, 546, 279, 65, 64, 22, 24 },
+						{ 25, 546, 279, 65, 64, 22, 24 },
+						{ 25, 613, 279, 64, 64, 23, 24 },
+						{ 25, 613, 279, 64, 64, 23, 24 },
+						{ 22, 432, 831, 86, 85, 16, 0 },
+						{ 22, 225, 742, 95, 87, 6, 1 },
+						{ 22, 225, 742, 95, 87, 6, 1 },
+						{ 23, 548, 85, 93, 80, 0, 10 },
+						{ 23, 888, 948, 93, 72, 1, 18 },
+						{ 23, 888, 948, 93, 72, 1, 18 },
+						{ 23, 888, 948, 93, 72, 1, 18 },
+						{ 25, 99, 2, 95, 69, 3, 21 },
+						{ 25, 99, 2, 95, 69, 3, 21 },
+						{ 24, 2, 2, 93, 72, 3, 18 },
+						{ 24, 97, 2, 93, 72, 3, 18 },
+						{ 24, 97, 2, 93, 72, 3, 18 },
+						{ 23, 594, 873, 93, 73, 3, 17 },
 					},
 				},
 				lift = {
-					fps = 20,
-					fw = 116,
+					fps = 60,
+					fw = 119,
 					fh = 117,
 					ox = 48,
 					oy = 117,
 					frames = {
-						{ 16, 434, 438, 106, 69, 1, 48 },
-						{ 16, 434, 438, 106, 69, 1, 48 },
-						{ 16, 434, 438, 106, 69, 1, 48 },
-						{ 16, 405, 295, 113, 69, 1, 48 },
-						{ 16, 405, 295, 113, 69, 1, 48 },
-						{ 16, 702, 77, 116, 70, 0, 47 },
-						{ 16, 820, 77, 114, 70, 0, 47 },
-						{ 16, 820, 77, 114, 70, 0, 47 },
-						{ 16, 231, 151, 112, 70, 0, 47 },
-						{ 16, 231, 151, 112, 70, 0, 47 },
-						{ 16, 231, 151, 112, 70, 0, 47 },
-						{ 15, 2, 232, 107, 99, 1, 18 },
-						{ 15, 2, 232, 107, 99, 1, 18 },
-						{ 15, 2, 232, 107, 99, 1, 18 },
-						{ 15, 605, 2, 105, 110, 1, 7 },
-						{ 15, 605, 2, 105, 110, 1, 7 },
-						{ 15, 605, 2, 105, 110, 1, 7 },
-						{ 15, 498, 2, 105, 113, 1, 4 },
-						{ 15, 498, 2, 105, 113, 1, 4 },
-						{ 15, 391, 2, 105, 117, 1, 0 },
-						{ 15, 391, 2, 105, 117, 1, 0 },
-						{ 16, 634, 295, 111, 69, 2, 48 },
-						{ 16, 520, 295, 112, 69, 2, 48 },
-						{ 16, 231, 151, 112, 70, 0, 47 },
-						{ 16, 2, 151, 113, 70, 0, 47 },
-						{ 16, 2, 151, 113, 70, 0, 47 },
-						{ 16, 2, 151, 113, 70, 0, 47 },
-						{ 16, 2, 151, 113, 70, 0, 47 },
-						{ 16, 820, 77, 114, 70, 0, 47 },
-						{ 16, 820, 77, 114, 70, 0, 47 },
-						{ 16, 702, 77, 116, 70, 0, 47 },
+						{ 24, 434, 722, 106, 69, 1, 48 },
+						{ 24, 434, 722, 106, 69, 1, 48 },
+						{ 24, 434, 722, 106, 69, 1, 48 },
+						{ 24, 434, 722, 106, 69, 1, 48 },
+						{ 24, 322, 935, 104, 69, 2, 48 },
+						{ 24, 322, 935, 104, 69, 2, 48 },
+						{ 24, 322, 935, 104, 69, 2, 48 },
+						{ 24, 428, 935, 104, 69, 1, 48 },
+						{ 24, 428, 935, 104, 69, 1, 48 },
+						{ 24, 428, 935, 104, 69, 1, 48 },
+						{ 24, 428, 935, 104, 69, 1, 48 },
+						{ 24, 428, 935, 104, 69, 1, 48 },
+						{ 24, 437, 76, 118, 70, 1, 47 },
+						{ 24, 437, 76, 118, 70, 1, 47 },
+						{ 24, 437, 76, 118, 70, 1, 47 },
+						{ 24, 557, 76, 116, 70, 0, 47 },
+						{ 24, 557, 76, 116, 70, 0, 47 },
+						{ 24, 557, 76, 116, 70, 0, 47 },
+						{ 24, 557, 76, 116, 70, 0, 47 },
+						{ 24, 557, 76, 116, 70, 0, 47 },
+						{ 24, 908, 76, 114, 70, 0, 47 },
+						{ 24, 908, 76, 114, 70, 0, 47 },
+						{ 24, 2, 149, 113, 70, 0, 47 },
+						{ 24, 2, 149, 113, 70, 0, 47 },
+						{ 24, 2, 149, 113, 70, 0, 47 },
+						{ 24, 2, 149, 113, 70, 0, 47 },
+						{ 24, 2, 149, 113, 70, 0, 47 },
+						{ 24, 2, 149, 113, 70, 0, 47 },
+						{ 23, 689, 645, 110, 74, 0, 43 },
+						{ 23, 689, 645, 110, 74, 0, 43 },
+						{ 22, 756, 651, 108, 88, 1, 29 },
+						{ 22, 756, 651, 108, 88, 1, 29 },
+						{ 22, 756, 651, 108, 88, 1, 29 },
+						{ 22, 756, 651, 108, 88, 1, 29 },
+						{ 22, 756, 651, 108, 88, 1, 29 },
+						{ 22, 679, 240, 106, 104, 1, 13 },
+						{ 22, 679, 240, 106, 104, 1, 13 },
+						{ 22, 679, 240, 106, 104, 1, 13 },
+						{ 22, 233, 240, 105, 107, 1, 10 },
+						{ 22, 233, 240, 105, 107, 1, 10 },
+						{ 22, 233, 240, 105, 107, 1, 10 },
+						{ 22, 233, 240, 105, 107, 1, 10 },
+						{ 22, 233, 240, 105, 107, 1, 10 },
+						{ 22, 552, 122, 105, 110, 1, 7 },
+						{ 22, 552, 122, 105, 110, 1, 7 },
+						{ 22, 552, 122, 105, 110, 1, 7 },
+						{ 22, 659, 122, 105, 110, 1, 7 },
+						{ 22, 659, 122, 105, 110, 1, 7 },
+						{ 22, 659, 122, 105, 110, 1, 7 },
+						{ 22, 659, 122, 105, 110, 1, 7 },
+						{ 22, 659, 122, 105, 110, 1, 7 },
+						{ 22, 219, 122, 105, 113, 1, 4 },
+						{ 22, 219, 122, 105, 113, 1, 4 },
+						{ 22, 112, 122, 105, 114, 1, 3 },
+						{ 22, 112, 122, 105, 114, 1, 3 },
+						{ 22, 112, 122, 105, 114, 1, 3 },
+						{ 22, 112, 122, 105, 114, 1, 3 },
+						{ 22, 112, 122, 105, 114, 1, 3 },
+						{ 22, 112, 122, 105, 114, 1, 3 },
+						{ 22, 757, 2, 105, 117, 1, 0 },
+						{ 22, 757, 2, 105, 117, 1, 0 },
+						{ 22, 326, 122, 105, 113, 1, 4 },
+						{ 22, 326, 122, 105, 113, 1, 4 },
+						{ 24, 753, 437, 109, 69, 2, 48 },
+						{ 24, 529, 437, 110, 69, 2, 48 },
+						{ 24, 416, 437, 111, 69, 2, 48 },
+						{ 24, 189, 437, 112, 69, 2, 48 },
+						{ 24, 189, 437, 112, 69, 2, 48 },
+						{ 24, 189, 437, 112, 69, 2, 48 },
+						{ 24, 189, 437, 112, 69, 2, 48 },
+						{ 24, 189, 437, 112, 69, 2, 48 },
+						{ 24, 2, 149, 113, 70, 0, 47 },
+						{ 24, 2, 149, 113, 70, 0, 47 },
+						{ 24, 2, 149, 113, 70, 0, 47 },
+						{ 24, 2, 149, 113, 70, 0, 47 },
+						{ 24, 2, 149, 113, 70, 0, 47 },
+						{ 24, 2, 149, 113, 70, 0, 47 },
+						{ 24, 908, 76, 114, 70, 0, 47 },
+						{ 24, 908, 76, 114, 70, 0, 47 },
+						{ 24, 908, 76, 114, 70, 0, 47 },
+						{ 24, 908, 76, 114, 70, 0, 47 },
+						{ 24, 908, 76, 114, 70, 0, 47 },
+						{ 24, 908, 76, 114, 70, 0, 47 },
+						{ 24, 908, 76, 114, 70, 0, 47 },
+						{ 24, 908, 76, 114, 70, 0, 47 },
+						{ 24, 908, 76, 114, 70, 0, 47 },
+						{ 24, 908, 76, 114, 70, 0, 47 },
+						{ 24, 908, 76, 114, 70, 0, 47 },
+						{ 24, 908, 76, 114, 70, 0, 47 },
+						{ 24, 557, 76, 116, 70, 0, 47 },
+						{ 24, 557, 76, 116, 70, 0, 47 },
+						{ 24, 557, 76, 116, 70, 0, 47 },
+						{ 24, 557, 76, 116, 70, 0, 47 },
 					},
 				},
 				stagger = {
-					fps = 20,
+					fps = 23,
 					fw = 131,
-					fh = 83,
+					fh = 84,
 					ox = 66,
-					oy = 79,
+					oy = 80,
 					frames = {
-						{ 15, 848, 849, 100, 75, 12, 4 },
-						{ 15, 848, 849, 100, 75, 12, 4 },
-						{ 15, 573, 688, 106, 78, 0, 1 },
-						{ 15, 573, 688, 106, 78, 0, 1 },
-						{ 15, 744, 769, 106, 77, 3, 2 },
-						{ 16, 527, 2, 99, 73, 12, 6 },
-						{ 16, 527, 2, 99, 73, 12, 6 },
-						{ 15, 587, 849, 96, 76, 16, 3 },
-						{ 15, 587, 849, 96, 76, 16, 3 },
-						{ 15, 487, 849, 98, 76, 22, 3 },
-						{ 15, 487, 849, 98, 76, 22, 3 },
-						{ 15, 350, 605, 94, 81, 27, 2 },
-						{ 15, 350, 605, 94, 81, 27, 2 },
-						{ 15, 2, 688, 103, 79, 26, 0 },
-						{ 15, 2, 688, 103, 79, 26, 0 },
-						{ 15, 681, 688, 105, 78, 26, 1 },
-						{ 15, 894, 688, 101, 78, 26, 1 },
-						{ 15, 894, 688, 101, 78, 26, 1 },
-						{ 15, 2, 769, 98, 78, 26, 1 },
-						{ 15, 2, 769, 98, 78, 26, 1 },
-						{ 15, 102, 769, 98, 78, 26, 1 },
+						{ 23, 2, 645, 100, 75, 12, 5 },
+						{ 23, 107, 328, 102, 78, 5, 2 },
+						{ 23, 464, 248, 106, 78, 0, 2 },
+						{ 23, 575, 408, 107, 77, 0, 2 },
+						{ 23, 354, 248, 108, 78, 0, 2 },
+						{ 23, 803, 567, 103, 75, 7, 5 },
+						{ 23, 2, 873, 99, 73, 12, 7 },
+						{ 23, 319, 722, 96, 74, 14, 6 },
+						{ 23, 542, 567, 96, 76, 16, 4 },
+						{ 23, 712, 328, 97, 78, 18, 2 },
+						{ 23, 2, 488, 101, 77, 19, 3 },
+						{ 23, 442, 567, 98, 76, 22, 4 },
+						{ 23, 838, 2, 94, 81, 27, 3 },
+						{ 23, 450, 85, 96, 80, 27, 0 },
+						{ 23, 215, 167, 96, 79, 27, 1 },
+						{ 23, 110, 167, 103, 79, 26, 1 },
+						{ 23, 572, 248, 105, 78, 26, 2 },
+						{ 23, 679, 248, 105, 78, 26, 2 },
+						{ 23, 2, 328, 103, 78, 26, 2 },
+						{ 23, 211, 328, 99, 78, 26, 2 },
+						{ 23, 312, 328, 98, 78, 26, 2 },
+						{ 23, 412, 328, 98, 78, 26, 2 },
+						{ 23, 512, 328, 98, 78, 26, 2 },
+						{ 23, 612, 328, 98, 78, 26, 2 },
 					},
 				},
 				roar = {
-					fps = 20,
-					fw = 122,
-					fh = 99,
-					ox = 51,
-					oy = 99,
+					fps = 24,
+					fw = 127,
+					fh = 100,
+					ox = 54,
+					oy = 100,
 					frames = {
-						{ 16, 542, 438, 106, 69, 4, 30 },
-						{ 16, 542, 438, 106, 69, 4, 30 },
-						{ 16, 113, 651, 108, 67, 5, 32 },
-						{ 16, 223, 651, 108, 67, 5, 32 },
-						{ 16, 223, 651, 108, 67, 5, 32 },
-						{ 16, 112, 2, 103, 73, 5, 26 },
-						{ 16, 112, 2, 103, 73, 5, 26 },
-						{ 15, 368, 232, 120, 96, 0, 3 },
-						{ 15, 368, 232, 120, 96, 0, 3 },
-						{ 15, 722, 232, 119, 95, 1, 4 },
-						{ 15, 490, 232, 119, 96, 1, 3 },
-						{ 15, 490, 232, 119, 96, 1, 3 },
-						{ 15, 689, 122, 117, 99, 2, 0 },
-						{ 15, 689, 122, 117, 99, 2, 0 },
-						{ 15, 324, 333, 121, 90, 1, 9 },
-						{ 15, 324, 333, 121, 90, 1, 9 },
-						{ 16, 2, 295, 97, 70, 3, 29 },
-						{ 16, 644, 509, 105, 69, 5, 30 },
-						{ 16, 644, 509, 105, 69, 5, 30 },
-						{ 16, 2, 580, 104, 69, 5, 30 },
+						{ 24, 542, 722, 106, 69, 7, 31 },
+						{ 25, 112, 73, 107, 68, 8, 32 },
+						{ 25, 743, 73, 108, 67, 8, 33 },
+						{ 25, 853, 73, 108, 67, 8, 33 },
+						{ 25, 2, 143, 108, 67, 8, 33 },
+						{ 23, 2, 948, 102, 72, 8, 28 },
+						{ 23, 222, 798, 103, 73, 8, 27 },
+						{ 22, 123, 455, 113, 97, 8, 3 },
+						{ 22, 583, 350, 116, 98, 6, 2 },
+						{ 22, 121, 554, 123, 94, 0, 6 },
+						{ 22, 713, 455, 123, 95, 0, 5 },
+						{ 22, 838, 455, 119, 95, 4, 5 },
+						{ 22, 361, 455, 119, 96, 4, 4 },
+						{ 22, 238, 455, 121, 96, 2, 4 },
+						{ 22, 482, 455, 118, 96, 5, 4 },
+						{ 22, 224, 350, 118, 100, 4, 0 },
+						{ 22, 2, 455, 119, 97, 4, 3 },
+						{ 22, 679, 554, 121, 90, 4, 10 },
+						{ 22, 726, 831, 123, 83, 4, 17 },
+						{ 24, 413, 365, 97, 70, 6, 30 },
+						{ 24, 746, 935, 102, 69, 8, 31 },
+						{ 24, 644, 864, 105, 69, 8, 31 },
+						{ 24, 751, 864, 105, 69, 8, 31 },
+						{ 24, 534, 935, 104, 69, 8, 31 },
 					},
 				},
 				refill = {
-					fps = 20,
-					fw = 123,
+					fps = 30,
+					fw = 124,
 					fh = 89,
 					ox = 46,
 					oy = 85,
 					frames = {
-						{ 16, 650, 438, 106, 69, 0, 16 },
-						{ 16, 108, 580, 103, 69, 1, 16 },
-						{ 16, 108, 580, 103, 69, 1, 16 },
-						{ 16, 321, 2, 102, 73, 4, 16 },
-						{ 16, 425, 2, 100, 73, 4, 16 },
-						{ 15, 422, 927, 102, 74, 3, 15 },
-						{ 15, 422, 927, 102, 74, 3, 15 },
-						{ 15, 697, 927, 123, 73, 0, 12 },
-						{ 15, 793, 429, 122, 85, 0, 0 },
-						{ 15, 793, 429, 122, 85, 0, 0 },
-						{ 15, 318, 518, 121, 82, 0, 3 },
-						{ 15, 2, 605, 121, 81, 0, 4 },
-						{ 15, 125, 605, 121, 81, 0, 4 },
-						{ 15, 125, 605, 121, 81, 0, 4 },
-						{ 15, 84, 927, 121, 74, 0, 11 },
-						{ 15, 764, 605, 122, 79, 0, 6 },
+						{ 24, 650, 722, 106, 69, 0, 16 },
+						{ 24, 758, 722, 106, 69, 0, 16 },
+						{ 24, 640, 935, 104, 69, 2, 16 },
+						{ 23, 431, 798, 102, 73, 3, 16 },
+						{ 23, 639, 798, 101, 73, 4, 16 },
+						{ 23, 535, 798, 102, 73, 4, 16 },
+						{ 23, 844, 798, 100, 73, 4, 16 },
+						{ 23, 103, 873, 99, 73, 4, 16 },
+						{ 23, 215, 722, 102, 74, 3, 15 },
+						{ 24, 459, 149, 112, 70, 0, 15 },
+						{ 24, 311, 76, 124, 70, 0, 15 },
+						{ 23, 729, 85, 122, 79, 0, 6 },
+						{ 22, 344, 919, 122, 82, 0, 3 },
+						{ 22, 188, 831, 122, 85, 0, 0 },
+						{ 22, 851, 831, 121, 83, 0, 2 },
+						{ 22, 468, 919, 121, 82, 0, 3 },
+						{ 22, 591, 919, 121, 82, 0, 3 },
+						{ 23, 273, 2, 121, 81, 0, 4 },
+						{ 23, 396, 2, 121, 81, 0, 4 },
+						{ 23, 320, 645, 121, 74, 0, 11 },
+						{ 23, 443, 645, 121, 74, 0, 11 },
+						{ 23, 566, 645, 121, 74, 0, 11 },
+						{ 23, 753, 167, 122, 78, 0, 7 },
+						{ 23, 853, 85, 122, 79, 0, 6 },
 					},
 				},
 				smoke = {
-					fps = 20,
+					fps = 60,
 					fw = 116,
 					fh = 87,
 					ox = 55,
 					oy = 87,
 					frames = {
-						{ 16, 758, 438, 106, 69, 8, 18 },
-						{ 16, 751, 509, 105, 69, 9, 18 },
-						{ 16, 751, 509, 105, 69, 9, 18 },
-						{ 15, 788, 688, 104, 78, 9, 9 },
-						{ 15, 888, 605, 106, 79, 8, 8 },
-						{ 15, 569, 605, 107, 80, 8, 7 },
-						{ 16, 220, 367, 107, 69, 9, 18 },
-						{ 15, 663, 333, 114, 87, 0, 0 },
-						{ 15, 663, 333, 114, 87, 0, 0 },
-						{ 15, 663, 333, 114, 87, 0, 0 },
-						{ 15, 207, 927, 106, 74, 9, 13 },
-						{ 16, 109, 223, 105, 70, 9, 17 },
-						{ 16, 109, 223, 105, 70, 9, 17 },
-						{ 16, 535, 223, 104, 70, 9, 17 },
-						{ 16, 535, 223, 104, 70, 9, 17 },
-						{ 16, 535, 223, 104, 70, 9, 17 },
-						{ 16, 641, 223, 104, 70, 9, 17 },
-						{ 16, 641, 223, 104, 70, 9, 17 },
-						{ 16, 216, 223, 105, 70, 9, 17 },
+						{ 24, 866, 722, 106, 69, 8, 18 },
+						{ 24, 866, 722, 106, 69, 8, 18 },
+						{ 24, 2, 793, 106, 69, 8, 18 },
+						{ 24, 858, 864, 105, 69, 9, 18 },
+						{ 24, 858, 864, 105, 69, 9, 18 },
+						{ 24, 858, 864, 105, 69, 9, 18 },
+						{ 24, 2, 935, 105, 69, 9, 18 },
+						{ 24, 534, 293, 104, 70, 9, 17 },
+						{ 24, 534, 293, 104, 70, 9, 17 },
+						{ 24, 534, 293, 104, 70, 9, 17 },
+						{ 23, 230, 567, 104, 76, 9, 11 },
+						{ 23, 631, 2, 103, 81, 9, 6 },
+						{ 23, 631, 2, 103, 81, 9, 6 },
+						{ 23, 631, 2, 103, 81, 9, 6 },
+						{ 23, 893, 248, 104, 78, 9, 9 },
+						{ 23, 786, 248, 105, 78, 8, 9 },
+						{ 23, 2, 167, 106, 79, 8, 8 },
+						{ 23, 237, 85, 107, 80, 8, 7 },
+						{ 24, 111, 580, 107, 69, 9, 18 },
+						{ 22, 2, 742, 114, 87, 0, 0 },
+						{ 22, 2, 742, 114, 87, 0, 0 },
+						{ 22, 2, 742, 114, 87, 0, 0 },
+						{ 22, 118, 742, 105, 87, 9, 0 },
+						{ 22, 118, 742, 105, 87, 9, 0 },
+						{ 22, 118, 742, 105, 87, 9, 0 },
+						{ 22, 118, 742, 105, 87, 9, 0 },
+						{ 22, 118, 742, 105, 87, 9, 0 },
+						{ 23, 909, 645, 106, 74, 9, 13 },
+						{ 23, 909, 645, 106, 74, 9, 13 },
+						{ 23, 909, 645, 106, 74, 9, 13 },
+						{ 23, 909, 645, 106, 74, 9, 13 },
+						{ 23, 909, 645, 106, 74, 9, 13 },
+						{ 23, 909, 645, 106, 74, 9, 13 },
+						{ 24, 2, 293, 105, 70, 9, 17 },
+						{ 24, 2, 293, 105, 70, 9, 17 },
+						{ 24, 2, 293, 105, 70, 9, 17 },
+						{ 24, 2, 293, 105, 70, 9, 17 },
+						{ 24, 2, 293, 105, 70, 9, 17 },
+						{ 24, 640, 293, 104, 70, 9, 17 },
+						{ 24, 640, 293, 104, 70, 9, 17 },
+						{ 24, 640, 293, 104, 70, 9, 17 },
+						{ 24, 640, 293, 104, 70, 9, 17 },
+						{ 24, 640, 293, 104, 70, 9, 17 },
+						{ 24, 746, 293, 104, 70, 9, 17 },
+						{ 24, 746, 293, 104, 70, 9, 17 },
+						{ 24, 746, 293, 104, 70, 9, 17 },
+						{ 24, 746, 293, 104, 70, 9, 17 },
+						{ 24, 746, 293, 104, 70, 9, 17 },
+						{ 24, 746, 293, 104, 70, 9, 17 },
+						{ 24, 852, 293, 104, 70, 9, 17 },
+						{ 24, 852, 293, 104, 70, 9, 17 },
+						{ 24, 852, 293, 104, 70, 9, 17 },
+						{ 24, 852, 293, 104, 70, 9, 17 },
+						{ 24, 852, 293, 104, 70, 9, 17 },
+						{ 24, 109, 293, 105, 70, 9, 17 },
+						{ 24, 109, 293, 105, 70, 9, 17 },
+						{ 24, 109, 293, 105, 70, 9, 17 },
 					},
 				},
 				upcut = {
-					fps = 20,
-					fw = 116,
+					fps = 60,
+					fw = 121,
 					fh = 118,
-					ox = 48,
+					ox = 49,
 					oy = 118,
 					frames = {
-						{ 16, 858, 509, 105, 69, 2, 49 },
-						{ 16, 858, 509, 105, 69, 2, 49 },
-						{ 16, 2, 651, 109, 67, 1, 51 },
-						{ 16, 2, 651, 109, 67, 1, 51 },
-						{ 16, 416, 651, 114, 66, 2, 52 },
-						{ 16, 416, 651, 114, 66, 2, 52 },
-						{ 15, 2, 122, 112, 108, 3, 10 },
-						{ 15, 2, 2, 105, 118, 2, 0 },
-						{ 15, 109, 2, 98, 118, 2, 0 },
-						{ 15, 109, 2, 98, 118, 2, 0 },
-						{ 15, 209, 2, 90, 118, 0, 0 },
-						{ 15, 209, 2, 90, 118, 0, 0 },
-						{ 15, 301, 2, 88, 118, 2, 0 },
-						{ 15, 301, 2, 88, 118, 2, 0 },
-						{ 15, 597, 122, 90, 103, 2, 15 },
-						{ 15, 597, 122, 90, 103, 2, 15 },
-						{ 16, 747, 295, 110, 69, 2, 49 },
-						{ 16, 747, 295, 110, 69, 2, 49 },
-						{ 16, 552, 580, 109, 68, 1, 50 },
-						{ 16, 552, 580, 109, 68, 1, 50 },
-						{ 16, 866, 438, 106, 69, 1, 49 },
+						{ 24, 109, 935, 105, 69, 3, 49 },
+						{ 24, 109, 935, 105, 69, 3, 49 },
+						{ 24, 109, 935, 105, 69, 3, 49 },
+						{ 24, 109, 935, 105, 69, 3, 49 },
+						{ 25, 2, 73, 108, 68, 2, 50 },
+						{ 25, 2, 73, 108, 68, 2, 50 },
+						{ 25, 2, 73, 108, 68, 2, 50 },
+						{ 25, 632, 73, 109, 67, 2, 51 },
+						{ 25, 632, 73, 109, 67, 2, 51 },
+						{ 25, 632, 73, 109, 67, 2, 51 },
+						{ 25, 632, 73, 109, 67, 2, 51 },
+						{ 25, 448, 143, 111, 66, 2, 52 },
+						{ 25, 448, 143, 111, 66, 2, 52 },
+						{ 25, 448, 143, 111, 66, 2, 52 },
+						{ 25, 448, 143, 111, 66, 2, 52 },
+						{ 25, 448, 143, 111, 66, 2, 52 },
+						{ 25, 332, 143, 114, 66, 3, 52 },
+						{ 25, 332, 143, 114, 66, 3, 52 },
+						{ 25, 435, 2, 117, 68, 4, 50 },
+						{ 22, 2, 919, 111, 83, 5, 35 },
+						{ 22, 119, 240, 112, 108, 4, 10 },
+						{ 22, 2, 2, 105, 118, 3, 0 },
+						{ 22, 109, 2, 98, 118, 3, 0 },
+						{ 22, 109, 2, 98, 118, 3, 0 },
+						{ 22, 109, 2, 98, 118, 3, 0 },
+						{ 22, 209, 2, 91, 118, 0, 0 },
+						{ 22, 209, 2, 91, 118, 0, 0 },
+						{ 22, 302, 2, 91, 118, 0, 0 },
+						{ 22, 302, 2, 91, 118, 0, 0 },
+						{ 22, 302, 2, 91, 118, 0, 0 },
+						{ 22, 395, 2, 89, 118, 2, 0 },
+						{ 22, 395, 2, 89, 118, 2, 0 },
+						{ 22, 395, 2, 89, 118, 2, 0 },
+						{ 22, 395, 2, 89, 118, 2, 0 },
+						{ 22, 577, 2, 88, 118, 3, 0 },
+						{ 22, 577, 2, 88, 118, 3, 0 },
+						{ 22, 667, 2, 88, 118, 3, 0 },
+						{ 22, 667, 2, 88, 118, 3, 0 },
+						{ 22, 667, 2, 88, 118, 3, 0 },
+						{ 22, 486, 2, 89, 118, 3, 0 },
+						{ 22, 486, 2, 89, 118, 3, 0 },
+						{ 22, 486, 2, 89, 118, 3, 0 },
+						{ 22, 132, 350, 90, 103, 3, 15 },
+						{ 22, 132, 350, 90, 103, 3, 15 },
+						{ 23, 336, 567, 104, 76, 3, 42 },
+						{ 23, 336, 567, 104, 76, 3, 42 },
+						{ 23, 336, 567, 104, 76, 3, 42 },
+						{ 23, 336, 567, 104, 76, 3, 42 },
+						{ 24, 641, 437, 110, 69, 3, 49 },
+						{ 25, 671, 2, 110, 68, 3, 50 },
+						{ 25, 671, 2, 110, 68, 3, 50 },
+						{ 25, 671, 2, 110, 68, 3, 50 },
+						{ 25, 671, 2, 110, 68, 3, 50 },
+						{ 25, 783, 2, 110, 68, 2, 50 },
+						{ 25, 783, 2, 110, 68, 2, 50 },
+						{ 25, 783, 2, 110, 68, 2, 50 },
+						{ 25, 895, 2, 109, 68, 2, 50 },
+						{ 25, 895, 2, 109, 68, 2, 50 },
+						{ 24, 442, 509, 108, 69, 2, 49 },
+						{ 24, 442, 509, 108, 69, 2, 49 },
+						{ 24, 442, 509, 108, 69, 2, 49 },
+						{ 24, 442, 509, 108, 69, 2, 49 },
+						{ 24, 110, 793, 106, 69, 2, 49 },
 					},
 				},
 				death = {
-					fps = 20,
+					fps = 25,
 					fw = 164,
 					fh = 78,
 					ox = 61,
 					oy = 78,
 					frames = {
-						{ 15, 315, 927, 105, 74, 7, 0 },
-						{ 15, 315, 927, 105, 74, 7, 0 },
-						{ 15, 458, 688, 113, 78, 2, 0 },
-						{ 15, 339, 688, 117, 78, 1, 0 },
-						{ 15, 339, 688, 117, 78, 1, 0 },
-						{ 15, 611, 769, 131, 77, 2, 1 },
-						{ 15, 611, 769, 131, 77, 2, 1 },
-						{ 15, 137, 849, 120, 76, 18, 2 },
-						{ 16, 385, 77, 118, 71, 23, 7 },
-						{ 16, 385, 77, 118, 71, 23, 7 },
-						{ 16, 408, 580, 142, 68, 22, 10 },
-						{ 16, 490, 720, 149, 65, 14, 13 },
-						{ 16, 490, 720, 149, 65, 14, 13 },
-						{ 16, 332, 720, 156, 65, 7, 13 },
-						{ 16, 332, 720, 156, 65, 7, 13 },
-						{ 16, 699, 651, 163, 65, 0, 13 },
-						{ 16, 2, 720, 163, 65, 0, 13 },
-						{ 16, 2, 720, 163, 65, 0, 13 },
-						{ 16, 167, 720, 163, 65, 0, 13 },
+						{ 23, 2, 722, 105, 74, 7, 0 },
+						{ 23, 684, 408, 107, 77, 7, 1 },
+						{ 23, 239, 248, 113, 78, 2, 0 },
+						{ 23, 121, 248, 116, 78, 1, 0 },
+						{ 23, 2, 248, 117, 78, 1, 0 },
+						{ 23, 877, 167, 119, 78, 1, 0 },
+						{ 23, 315, 408, 131, 77, 2, 1 },
+						{ 23, 186, 645, 132, 74, 8, 4 },
+						{ 23, 696, 488, 126, 76, 13, 2 },
+						{ 23, 824, 488, 120, 76, 18, 2 },
+						{ 24, 286, 2, 118, 71, 23, 7 },
+						{ 25, 505, 73, 125, 67, 26, 7 },
+						{ 24, 171, 76, 138, 70, 23, 8 },
+						{ 25, 291, 2, 142, 68, 22, 10 },
+						{ 25, 156, 279, 149, 65, 14, 13 },
+						{ 25, 307, 279, 149, 65, 14, 13 },
+						{ 25, 2, 279, 152, 65, 11, 13 },
+						{ 25, 826, 212, 156, 65, 7, 13 },
+						{ 25, 662, 212, 162, 65, 1, 13 },
+						{ 25, 728, 143, 163, 65, 0, 13 },
+						{ 25, 2, 212, 163, 65, 0, 13 },
+						{ 25, 167, 212, 163, 65, 0, 13 },
+						{ 25, 332, 212, 163, 65, 0, 13 },
+						{ 25, 497, 212, 163, 65, 0, 13 },
 					},
 				},
 				fx_slash = {
@@ -20753,17 +22225,17 @@ return {
 					ox = 49,
 					oy = 68,
 					frames = {
-						{ 16, 556, 947, 42, 21, 24, 39 },
-						{ 16, 102, 947, 75, 30, 8, 32 },
-						{ 16, 2, 847, 91, 52, 2, 14 },
-						{ 16, 760, 580, 94, 68, 0, 0 },
-						{ 16, 663, 580, 95, 68, 0, 0 },
-						{ 16, 532, 651, 95, 66, 0, 1 },
-						{ 16, 795, 720, 91, 63, 2, 2 },
-						{ 16, 185, 787, 85, 57, 4, 8 },
-						{ 16, 158, 847, 85, 51, 2, 13 },
-						{ 16, 868, 847, 70, 45, 8, 18 },
-						{ 16, 548, 901, 57, 41, 15, 22 },
+						{ 25, 456, 503, 42, 21, 24, 39 },
+						{ 25, 2, 503, 75, 30, 8, 32 },
+						{ 25, 854, 346, 91, 52, 2, 14 },
+						{ 25, 318, 73, 94, 68, 0, 0 },
+						{ 25, 221, 73, 95, 68, 0, 0 },
+						{ 25, 561, 143, 95, 66, 0, 1 },
+						{ 25, 679, 279, 91, 63, 2, 2 },
+						{ 25, 100, 346, 85, 57, 4, 8 },
+						{ 25, 2, 405, 85, 51, 2, 13 },
+						{ 25, 712, 405, 70, 45, 8, 18 },
+						{ 25, 394, 458, 57, 41, 15, 22 },
 					},
 				},
 				fx_spin = {
@@ -20773,17 +22245,17 @@ return {
 					ox = 48,
 					oy = 57,
 					frames = {
-						{ 16, 357, 947, 54, 28, 21, 17 },
-						{ 16, 913, 901, 74, 36, 13, 13 },
-						{ 16, 487, 847, 97, 48, 0, 8 },
-						{ 16, 631, 787, 97, 53, 0, 3 },
-						{ 16, 730, 787, 96, 53, 0, 4 },
-						{ 16, 355, 787, 96, 55, 0, 2 },
-						{ 16, 87, 787, 96, 57, 2, 0 },
-						{ 16, 453, 787, 94, 55, 2, 2 },
-						{ 16, 245, 847, 82, 51, 6, 2 },
-						{ 16, 273, 901, 68, 42, 16, 4 },
-						{ 16, 2, 947, 51, 34, 22, 7 },
+						{ 25, 257, 503, 54, 28, 21, 17 },
+						{ 25, 759, 458, 74, 36, 13, 13 },
+						{ 25, 331, 405, 97, 48, 0, 8 },
+						{ 25, 546, 346, 97, 53, 0, 3 },
+						{ 25, 645, 346, 96, 53, 0, 4 },
+						{ 25, 270, 346, 96, 55, 0, 2 },
+						{ 25, 2, 346, 96, 57, 2, 0 },
+						{ 25, 368, 346, 94, 55, 2, 2 },
+						{ 25, 89, 405, 82, 51, 6, 2 },
+						{ 25, 119, 458, 68, 42, 16, 4 },
+						{ 25, 860, 458, 51, 34, 22, 7 },
 					},
 				},
 				fx_boom = {
@@ -20793,17 +22265,17 @@ return {
 					ox = 21,
 					oy = 64,
 					frames = {
-						{ 16, 541, 947, 13, 22, 14, 24 },
-						{ 16, 660, 901, 33, 40, 4, 16 },
-						{ 16, 899, 787, 38, 53, 2, 8 },
-						{ 16, 272, 787, 40, 56, 1, 7 },
-						{ 16, 964, 720, 41, 58, 0, 6 },
-						{ 16, 2, 787, 41, 58, 0, 6 },
-						{ 16, 45, 787, 40, 58, 1, 6 },
-						{ 16, 314, 787, 39, 56, 1, 7 },
-						{ 16, 451, 847, 34, 49, 3, 10 },
-						{ 16, 515, 901, 31, 42, 4, 13 },
-						{ 16, 989, 901, 23, 35, 8, 16 },
+						{ 25, 441, 503, 13, 22, 14, 24 },
+						{ 25, 506, 458, 33, 40, 4, 16 },
+						{ 25, 814, 346, 38, 53, 2, 8 },
+						{ 25, 187, 346, 40, 56, 1, 7 },
+						{ 25, 848, 279, 41, 58, 0, 6 },
+						{ 25, 891, 279, 41, 58, 0, 6 },
+						{ 25, 934, 279, 40, 58, 1, 6 },
+						{ 25, 229, 346, 39, 56, 1, 7 },
+						{ 25, 295, 405, 34, 49, 3, 10 },
+						{ 25, 361, 458, 31, 42, 4, 13 },
+						{ 25, 835, 458, 23, 35, 8, 16 },
 					},
 				},
 				fx_smoke = {
@@ -20813,13 +22285,13 @@ return {
 					ox = 31,
 					oy = 44,
 					frames = {
-						{ 16, 718, 947, 34, 18, 14, 26 },
-						{ 16, 55, 947, 45, 31, 9, 13 },
-						{ 16, 814, 901, 56, 38, 3, 6 },
-						{ 16, 343, 901, 60, 42, 1, 2 },
-						{ 16, 940, 847, 62, 44, 0, 0 },
-						{ 16, 2, 901, 60, 44, 1, 0 },
-						{ 16, 327, 947, 28, 29, 16, 7 },
+						{ 25, 618, 503, 34, 18, 14, 26 },
+						{ 25, 913, 458, 45, 31, 9, 13 },
+						{ 25, 660, 458, 56, 38, 3, 6 },
+						{ 25, 189, 458, 60, 42, 1, 2 },
+						{ 25, 784, 405, 62, 44, 0, 0 },
+						{ 25, 848, 405, 60, 44, 1, 0 },
+						{ 25, 227, 503, 28, 29, 16, 7 },
 					},
 				},
 				fx_soot = {
@@ -20829,13 +22301,13 @@ return {
 					ox = 30,
 					oy = 52,
 					frames = {
-						{ 16, 510, 947, 29, 22, 16, 30 },
-						{ 16, 660, 847, 58, 46, 2, 6 },
-						{ 16, 388, 847, 61, 49, 0, 3 },
-						{ 16, 95, 847, 61, 52, 0, 0 },
-						{ 16, 329, 847, 57, 50, 1, 2 },
-						{ 16, 118, 901, 36, 44, 13, 8 },
-						{ 16, 795, 947, 29, 12, 16, 38 },
+						{ 25, 410, 503, 29, 22, 16, 30 },
+						{ 25, 504, 405, 58, 46, 2, 6 },
+						{ 25, 232, 405, 61, 49, 0, 3 },
+						{ 25, 947, 346, 61, 52, 0, 0 },
+						{ 25, 173, 405, 57, 50, 1, 2 },
+						{ 25, 964, 405, 36, 44, 13, 8 },
+						{ 25, 695, 503, 29, 12, 16, 38 },
 					},
 				},
 				fx_jar = {
@@ -20845,13 +22317,13 @@ return {
 					ox = 25,
 					oy = 47,
 					frames = {
-						{ 16, 656, 947, 17, 20, 17, 26 },
-						{ 16, 820, 847, 46, 46, 2, 0 },
-						{ 16, 720, 847, 48, 46, 1, 0 },
-						{ 16, 770, 847, 48, 46, 0, 0 },
-						{ 16, 156, 901, 44, 43, 2, 1 },
-						{ 16, 872, 901, 39, 37, 5, 5 },
-						{ 16, 754, 947, 14, 17, 18, 13 },
+						{ 25, 556, 503, 17, 20, 17, 26 },
+						{ 25, 664, 405, 46, 46, 2, 0 },
+						{ 25, 564, 405, 48, 46, 1, 0 },
+						{ 25, 614, 405, 48, 46, 0, 0 },
+						{ 25, 2, 458, 44, 43, 2, 1 },
+						{ 25, 718, 458, 39, 37, 5, 5 },
+						{ 25, 654, 503, 14, 17, 18, 13 },
 					},
 				},
 				fx_ember = {
@@ -20861,10 +22333,10 @@ return {
 					ox = 9,
 					oy = 26,
 					frames = {
-						{ 16, 600, 947, 18, 21, 0, 5 },
-						{ 16, 640, 947, 14, 21, 2, 5 },
-						{ 16, 445, 947, 16, 26, 1, 0 },
-						{ 16, 620, 947, 18, 21, 0, 5 },
+						{ 25, 500, 503, 18, 21, 0, 5 },
+						{ 25, 540, 503, 14, 21, 2, 5 },
+						{ 25, 345, 503, 16, 26, 1, 0 },
+						{ 25, 520, 503, 18, 21, 0, 5 },
 					},
 				},
 				fx_bigjar = {
@@ -20874,17 +22346,17 @@ return {
 					ox = 64,
 					oy = 103,
 					frames = {
-						{ 16, 695, 901, 68, 39, 30, 64 },
-						{ 16, 549, 787, 80, 54, 22, 49 },
-						{ 15, 2, 518, 118, 85, 5, 18 },
-						{ 15, 111, 232, 127, 98, 0, 5 },
-						{ 15, 337, 122, 128, 103, 0, 0 },
-						{ 15, 467, 122, 128, 103, 0, 0 },
-						{ 15, 240, 232, 126, 97, 2, 6 },
-						{ 15, 843, 232, 117, 95, 6, 8 },
-						{ 15, 248, 605, 100, 81, 11, 17 },
-						{ 16, 641, 720, 86, 65, 20, 33 },
-						{ 16, 586, 847, 72, 47, 27, 50 },
+						{ 25, 541, 458, 68, 39, 30, 64 },
+						{ 25, 464, 346, 80, 54, 22, 49 },
+						{ 22, 312, 831, 118, 85, 5, 18 },
+						{ 22, 454, 350, 127, 98, 0, 5 },
+						{ 22, 787, 240, 128, 103, 0, 0 },
+						{ 22, 2, 350, 128, 103, 0, 0 },
+						{ 22, 815, 350, 126, 97, 2, 6 },
+						{ 22, 2, 554, 117, 95, 6, 8 },
+						{ 23, 736, 2, 100, 81, 11, 17 },
+						{ 25, 458, 279, 86, 65, 20, 33 },
+						{ 25, 430, 405, 72, 47, 27, 50 },
 					},
 				},
 				fx_roar = {
@@ -20894,21 +22366,21 @@ return {
 					ox = 48,
 					oy = 87,
 					frames = {
-						{ 16, 202, 901, 69, 42, 14, 45 },
-						{ 16, 828, 787, 69, 53, 14, 34 },
-						{ 16, 856, 580, 89, 68, 4, 19 },
-						{ 15, 107, 688, 95, 79, 1, 8 },
-						{ 15, 316, 429, 95, 86, 1, 1 },
-						{ 15, 413, 429, 95, 86, 1, 1 },
-						{ 15, 510, 429, 95, 86, 1, 1 },
-						{ 15, 607, 429, 95, 86, 1, 1 },
-						{ 15, 876, 333, 95, 87, 1, 0 },
-						{ 15, 2, 429, 91, 87, 3, 0 },
-						{ 15, 704, 429, 87, 86, 4, 1 },
-						{ 15, 226, 518, 90, 83, 3, 4 },
-						{ 15, 678, 605, 84, 80, 6, 7 },
-						{ 15, 2, 927, 80, 75, 8, 12 },
-						{ 16, 333, 651, 81, 67, 7, 20 },
+						{ 25, 48, 458, 69, 42, 14, 45 },
+						{ 25, 743, 346, 69, 53, 14, 34 },
+						{ 25, 414, 73, 89, 68, 4, 19 },
+						{ 23, 313, 167, 95, 79, 1, 8 },
+						{ 22, 725, 742, 95, 86, 1, 1 },
+						{ 22, 822, 742, 95, 86, 1, 1 },
+						{ 22, 919, 742, 95, 86, 1, 1 },
+						{ 22, 2, 831, 95, 86, 1, 1 },
+						{ 22, 322, 742, 95, 87, 1, 0 },
+						{ 22, 419, 742, 91, 87, 3, 0 },
+						{ 22, 99, 831, 87, 86, 4, 1 },
+						{ 22, 115, 919, 90, 83, 3, 4 },
+						{ 23, 643, 85, 84, 80, 6, 7 },
+						{ 23, 104, 645, 80, 75, 8, 12 },
+						{ 25, 112, 143, 81, 67, 7, 20 },
 					},
 				},
 				fx_jump = {
@@ -20918,13 +22390,13 @@ return {
 					ox = 26,
 					oy = 30,
 					frames = {
-						{ 16, 826, 947, 20, 12, 18, 17 },
-						{ 16, 278, 947, 47, 29, 4, 1 },
-						{ 16, 228, 947, 48, 29, 4, 1 },
-						{ 16, 179, 947, 47, 30, 4, 0 },
-						{ 16, 463, 947, 45, 22, 4, 7 },
-						{ 16, 675, 947, 41, 18, 6, 10 },
-						{ 16, 848, 947, 27, 8, 12, 19 },
+						{ 25, 726, 503, 20, 12, 18, 17 },
+						{ 25, 178, 503, 47, 29, 4, 1 },
+						{ 25, 128, 503, 48, 29, 4, 1 },
+						{ 25, 79, 503, 47, 30, 4, 0 },
+						{ 25, 363, 503, 45, 22, 4, 7 },
+						{ 25, 575, 503, 41, 18, 6, 10 },
+						{ 25, 748, 503, 27, 8, 12, 19 },
 					},
 				},
 				fx_land = {
@@ -20934,13 +22406,13 @@ return {
 					ox = 27,
 					oy = 47,
 					frames = {
-						{ 16, 770, 947, 23, 16, 10, 30 },
-						{ 16, 607, 901, 51, 41, 2, 6 },
-						{ 16, 405, 901, 53, 42, 0, 5 },
-						{ 16, 460, 901, 53, 42, 1, 5 },
-						{ 16, 64, 901, 52, 44, 2, 3 },
-						{ 16, 765, 901, 47, 39, 6, 5 },
-						{ 16, 413, 947, 30, 28, 9, 12 },
+						{ 25, 670, 503, 23, 16, 10, 30 },
+						{ 25, 453, 458, 51, 41, 2, 6 },
+						{ 25, 251, 458, 53, 42, 0, 5 },
+						{ 25, 306, 458, 53, 42, 1, 5 },
+						{ 25, 910, 405, 52, 44, 2, 3 },
+						{ 25, 611, 458, 47, 39, 6, 5 },
+						{ 25, 313, 503, 30, 28, 9, 12 },
 					},
 				},
 			},
@@ -20953,207 +22425,378 @@ return {
 			oy = 71,
 			clips = {
 				idle = {
-					fps = 8,
+					fps = 18,
 					fw = 91,
 					fh = 71,
 					ox = 30,
 					oy = 71,
 					frames = {
-						{ 17, 2, 717, 89, 62, 0, 9 },
-						{ 17, 93, 717, 89, 62, 0, 9 },
-						{ 17, 93, 717, 89, 62, 0, 9 },
-						{ 17, 136, 451, 89, 67, 2, 4 },
-						{ 17, 901, 377, 87, 69, 3, 2 },
-						{ 17, 632, 377, 87, 70, 3, 1 },
-						{ 17, 632, 377, 87, 70, 3, 1 },
-						{ 17, 47, 451, 87, 68, 4, 3 },
-						{ 17, 699, 588, 89, 63, 1, 8 },
-						{ 17, 699, 588, 89, 63, 1, 8 },
-						{ 17, 184, 717, 89, 62, 0, 9 },
-						{ 17, 834, 451, 88, 65, 1, 6 },
-						{ 17, 227, 451, 88, 67, 3, 4 },
-						{ 17, 227, 451, 88, 67, 3, 4 },
-						{ 17, 721, 377, 87, 70, 3, 1 },
-						{ 17, 358, 377, 87, 71, 3, 0 },
+						{ 27, 290, 733, 89, 62, 0, 9 },
+						{ 27, 381, 733, 89, 62, 0, 9 },
+						{ 27, 472, 733, 89, 62, 0, 9 },
+						{ 27, 926, 475, 88, 63, 1, 8 },
+						{ 27, 380, 475, 89, 63, 1, 8 },
+						{ 27, 403, 279, 89, 64, 2, 7 },
+						{ 27, 909, 74, 88, 66, 2, 5 },
+						{ 27, 272, 74, 89, 67, 2, 4 },
+						{ 27, 93, 74, 88, 68, 3, 3 },
+						{ 27, 722, 2, 87, 69, 3, 2 },
+						{ 26, 462, 906, 87, 70, 3, 1 },
+						{ 26, 551, 906, 87, 70, 3, 1 },
+						{ 26, 640, 906, 87, 70, 3, 1 },
+						{ 26, 729, 906, 87, 70, 3, 1 },
+						{ 26, 814, 832, 87, 71, 3, 0 },
+						{ 26, 818, 906, 87, 70, 3, 1 },
+						{ 27, 183, 74, 87, 68, 4, 3 },
+						{ 27, 634, 74, 87, 67, 3, 4 },
+						{ 27, 494, 279, 89, 64, 2, 7 },
+						{ 27, 471, 475, 89, 63, 1, 8 },
+						{ 27, 275, 925, 88, 62, 1, 9 },
+						{ 27, 563, 733, 89, 62, 0, 9 },
+						{ 27, 654, 733, 89, 62, 0, 9 },
+						{ 27, 745, 733, 89, 62, 0, 9 },
+						{ 27, 836, 733, 89, 62, 1, 9 },
+						{ 27, 585, 279, 88, 64, 1, 7 },
+						{ 27, 329, 212, 88, 65, 1, 6 },
+						{ 27, 818, 74, 89, 66, 2, 5 },
+						{ 27, 454, 74, 88, 67, 3, 4 },
+						{ 27, 632, 2, 88, 69, 3, 2 },
+						{ 26, 907, 906, 87, 70, 3, 1 },
+						{ 27, 2, 2, 87, 70, 3, 1 },
+						{ 27, 91, 2, 87, 70, 3, 1 },
+						{ 27, 180, 2, 87, 70, 3, 1 },
+						{ 27, 269, 2, 87, 70, 3, 1 },
+						{ 26, 903, 832, 87, 71, 3, 0 },
 					},
 				},
 				run = {
-					fps = 8,
-					fw = 96,
+					fps = 24,
+					fw = 97,
 					fh = 75,
 					ox = 30,
 					oy = 75,
 					frames = {
-						{ 17, 275, 717, 89, 62, 0, 13 },
-						{ 17, 407, 451, 88, 66, 1, 9 },
-						{ 17, 924, 289, 88, 73, 3, 2 },
-						{ 17, 447, 377, 91, 70, 5, 5 },
-						{ 17, 267, 377, 89, 71, 3, 4 },
-						{ 17, 651, 289, 89, 75, 2, 0 },
-						{ 17, 742, 289, 89, 73, 0, 2 },
-						{ 17, 2, 377, 90, 72, 1, 3 },
-						{ 17, 467, 289, 90, 75, 3, 0 },
-						{ 17, 540, 377, 90, 70, 3, 5 },
-						{ 17, 833, 289, 89, 73, 3, 2 },
-						{ 17, 559, 289, 90, 75, 1, 0 },
+						{ 27, 927, 733, 89, 62, 0, 13 },
+						{ 27, 2, 797, 89, 62, 0, 13 },
+						{ 27, 562, 475, 89, 63, 0, 12 },
+						{ 27, 2, 144, 88, 66, 1, 9 },
+						{ 27, 450, 2, 89, 69, 2, 6 },
+						{ 26, 360, 832, 89, 71, 2, 4 },
+						{ 26, 731, 756, 88, 73, 3, 2 },
+						{ 26, 674, 678, 91, 74, 2, 1 },
+						{ 26, 580, 678, 92, 74, 5, 1 },
+						{ 26, 181, 756, 92, 73, 5, 2 },
+						{ 26, 2, 906, 91, 70, 5, 5 },
+						{ 27, 358, 2, 90, 69, 3, 6 },
+						{ 26, 95, 906, 90, 70, 3, 5 },
+						{ 26, 451, 832, 89, 71, 3, 4 },
+						{ 26, 821, 756, 88, 73, 3, 2 },
+						{ 26, 2, 756, 88, 74, 3, 1 },
+						{ 26, 399, 678, 89, 75, 2, 0 },
+						{ 26, 490, 678, 88, 75, 1, 0 },
+						{ 26, 767, 678, 89, 74, 0, 1 },
+						{ 26, 367, 756, 89, 73, 0, 2 },
+						{ 26, 371, 906, 89, 70, 0, 5 },
+						{ 26, 724, 832, 88, 71, 1, 4 },
+						{ 26, 95, 832, 90, 72, 1, 3 },
+						{ 26, 458, 756, 89, 73, 2, 2 },
+						{ 26, 858, 678, 89, 74, 3, 1 },
+						{ 26, 123, 678, 90, 75, 3, 0 },
+						{ 26, 215, 678, 90, 75, 6, 0 },
+						{ 26, 275, 756, 90, 73, 6, 2 },
+						{ 26, 2, 832, 91, 72, 6, 3 },
+						{ 26, 187, 906, 90, 70, 3, 5 },
+						{ 26, 279, 906, 90, 70, 3, 5 },
+						{ 26, 542, 832, 89, 71, 3, 4 },
+						{ 26, 549, 756, 89, 73, 3, 2 },
+						{ 26, 911, 756, 88, 73, 3, 2 },
+						{ 26, 92, 756, 87, 74, 2, 1 },
+						{ 26, 307, 678, 90, 75, 1, 0 },
 					},
 				},
 				thrust = {
-					fps = 20,
+					fps = 60,
 					fw = 129,
 					fh = 66,
 					ox = 39,
 					oy = 66,
 					frames = {
-						{ 17, 366, 717, 89, 62, 9, 4 },
-						{ 17, 366, 717, 89, 62, 9, 4 },
-						{ 17, 550, 522, 88, 64, 4, 2 },
-						{ 17, 497, 451, 85, 66, 0, 0 },
-						{ 17, 497, 451, 85, 66, 0, 0 },
-						{ 17, 510, 588, 94, 63, 13, 3 },
-						{ 17, 355, 653, 114, 62, 13, 4 },
-						{ 17, 881, 588, 116, 62, 13, 4 },
-						{ 17, 881, 588, 116, 62, 13, 4 },
-						{ 17, 2, 653, 116, 62, 13, 4 },
-						{ 17, 120, 653, 116, 62, 13, 4 },
-						{ 17, 120, 653, 116, 62, 13, 4 },
-						{ 17, 238, 653, 115, 62, 13, 4 },
-						{ 17, 238, 653, 115, 62, 13, 4 },
-						{ 17, 864, 653, 90, 62, 13, 4 },
-						{ 17, 457, 717, 89, 62, 9, 4 },
-						{ 17, 457, 717, 89, 62, 9, 4 },
-						{ 17, 548, 717, 89, 62, 9, 4 },
+						{ 27, 93, 797, 89, 62, 9, 4 },
+						{ 27, 184, 797, 89, 62, 9, 4 },
+						{ 27, 184, 797, 89, 62, 9, 4 },
+						{ 27, 275, 797, 89, 62, 9, 4 },
+						{ 27, 365, 925, 88, 62, 9, 4 },
+						{ 27, 2, 540, 88, 63, 8, 3 },
+						{ 27, 2, 540, 88, 63, 8, 3 },
+						{ 27, 653, 475, 89, 63, 6, 3 },
+						{ 27, 675, 279, 88, 64, 4, 2 },
+						{ 27, 675, 279, 88, 64, 4, 2 },
+						{ 27, 419, 212, 87, 65, 2, 1 },
+						{ 27, 597, 212, 85, 65, 1, 1 },
+						{ 27, 92, 144, 85, 66, 0, 0 },
+						{ 27, 92, 144, 85, 66, 0, 0 },
+						{ 27, 266, 144, 84, 66, 0, 0 },
+						{ 27, 179, 144, 85, 66, 1, 0 },
+						{ 27, 508, 212, 87, 65, 5, 1 },
+						{ 27, 99, 475, 94, 63, 13, 3 },
+						{ 27, 591, 605, 114, 62, 13, 4 },
+						{ 27, 272, 540, 116, 62, 13, 4 },
+						{ 27, 390, 540, 116, 62, 13, 4 },
+						{ 27, 390, 540, 116, 62, 13, 4 },
+						{ 27, 508, 540, 116, 62, 13, 4 },
+						{ 27, 508, 540, 116, 62, 13, 4 },
+						{ 27, 626, 540, 116, 62, 13, 4 },
+						{ 27, 744, 540, 116, 62, 13, 4 },
+						{ 27, 744, 540, 116, 62, 13, 4 },
+						{ 27, 862, 540, 116, 62, 13, 4 },
+						{ 27, 862, 540, 116, 62, 13, 4 },
+						{ 27, 2, 605, 116, 62, 13, 4 },
+						{ 27, 2, 605, 116, 62, 13, 4 },
+						{ 27, 120, 605, 116, 62, 13, 4 },
+						{ 27, 238, 605, 116, 62, 13, 4 },
+						{ 27, 238, 605, 116, 62, 13, 4 },
+						{ 27, 356, 605, 116, 62, 13, 4 },
+						{ 27, 356, 605, 116, 62, 13, 4 },
+						{ 27, 474, 605, 115, 62, 13, 4 },
+						{ 27, 707, 605, 109, 62, 13, 4 },
+						{ 27, 707, 605, 109, 62, 13, 4 },
+						{ 27, 818, 605, 103, 62, 13, 4 },
+						{ 27, 818, 605, 103, 62, 13, 4 },
+						{ 27, 101, 669, 96, 62, 13, 4 },
+						{ 27, 198, 733, 90, 62, 13, 4 },
+						{ 27, 198, 733, 90, 62, 13, 4 },
+						{ 27, 366, 797, 89, 62, 9, 4 },
+						{ 27, 366, 797, 89, 62, 9, 4 },
+						{ 27, 457, 797, 89, 62, 9, 4 },
+						{ 27, 457, 797, 89, 62, 9, 4 },
+						{ 27, 548, 797, 89, 62, 9, 4 },
+						{ 27, 639, 797, 89, 62, 9, 4 },
+						{ 27, 639, 797, 89, 62, 9, 4 },
+						{ 27, 730, 797, 89, 62, 9, 4 },
+						{ 27, 730, 797, 89, 62, 9, 4 },
+						{ 27, 821, 797, 89, 62, 9, 4 },
 					},
 				},
 				slam = {
-					fps = 20,
-					fw = 141,
-					fh = 96,
+					fps = 60,
+					fw = 146,
+					fh = 112,
 					ox = 59,
-					oy = 94,
+					oy = 110,
 					frames = {
-						{ 17, 639, 717, 89, 62, 29, 32 },
-						{ 17, 639, 717, 89, 62, 29, 32 },
-						{ 17, 181, 377, 84, 72, 31, 22 },
-						{ 17, 181, 377, 84, 72, 31, 22 },
-						{ 17, 45, 102, 83, 94, 0, 0 },
-						{ 17, 45, 102, 83, 94, 0, 0 },
-						{ 17, 360, 289, 105, 78, 33, 16 },
-						{ 17, 243, 522, 106, 64, 33, 30 },
-						{ 17, 134, 522, 107, 64, 33, 30 },
-						{ 17, 134, 522, 107, 64, 33, 30 },
-						{ 17, 615, 451, 108, 65, 33, 29 },
-						{ 17, 725, 451, 107, 65, 33, 31 },
-						{ 17, 725, 451, 107, 65, 33, 31 },
-						{ 17, 351, 522, 104, 64, 33, 31 },
-						{ 17, 351, 522, 104, 64, 33, 31 },
-						{ 17, 606, 588, 91, 63, 34, 29 },
-						{ 17, 606, 588, 91, 63, 34, 29 },
-						{ 17, 790, 588, 89, 63, 29, 31 },
-						{ 17, 790, 588, 89, 63, 29, 31 },
-						{ 17, 730, 717, 89, 62, 29, 32 },
+						{ 27, 912, 797, 89, 62, 29, 48 },
+						{ 27, 2, 861, 89, 62, 29, 48 },
+						{ 27, 2, 861, 89, 62, 29, 48 },
+						{ 27, 93, 861, 89, 62, 29, 48 },
+						{ 27, 93, 861, 89, 62, 29, 48 },
+						{ 27, 92, 540, 88, 63, 32, 47 },
+						{ 27, 765, 279, 88, 64, 33, 46 },
+						{ 27, 765, 279, 88, 64, 33, 46 },
+						{ 26, 274, 832, 84, 72, 31, 38 },
+						{ 26, 274, 832, 84, 72, 31, 38 },
+						{ 26, 2, 314, 68, 96, 30, 14 },
+						{ 26, 2, 314, 68, 96, 30, 14 },
+						{ 26, 122, 2, 56, 109, 28, 1 },
+						{ 26, 63, 2, 57, 109, 26, 1 },
+						{ 26, 63, 2, 57, 109, 26, 1 },
+						{ 26, 924, 214, 82, 96, 2, 14 },
+						{ 26, 924, 214, 82, 96, 2, 14 },
+						{ 26, 251, 314, 83, 94, 0, 16 },
+						{ 26, 843, 214, 79, 97, 7, 13 },
+						{ 26, 2, 2, 59, 110, 32, 0 },
+						{ 26, 800, 590, 105, 78, 33, 32 },
+						{ 27, 2, 279, 106, 64, 33, 46 },
+						{ 27, 816, 212, 107, 64, 33, 46 },
+						{ 27, 498, 144, 109, 65, 33, 45 },
+						{ 27, 498, 144, 109, 65, 33, 45 },
+						{ 27, 383, 144, 113, 65, 33, 45 },
+						{ 27, 383, 144, 113, 65, 33, 45 },
+						{ 27, 719, 144, 107, 65, 33, 45 },
+						{ 27, 719, 144, 107, 65, 33, 45 },
+						{ 27, 609, 144, 108, 65, 33, 45 },
+						{ 27, 609, 144, 108, 65, 33, 45 },
+						{ 27, 828, 144, 107, 65, 33, 47 },
+						{ 27, 828, 144, 107, 65, 33, 47 },
+						{ 27, 2, 212, 107, 65, 33, 47 },
+						{ 27, 2, 212, 107, 65, 33, 47 },
+						{ 27, 111, 212, 107, 65, 33, 47 },
+						{ 27, 220, 212, 107, 65, 33, 47 },
+						{ 27, 220, 212, 107, 65, 33, 47 },
+						{ 27, 110, 279, 104, 64, 33, 47 },
+						{ 27, 110, 279, 104, 64, 33, 47 },
+						{ 27, 723, 74, 93, 66, 33, 45 },
+						{ 27, 723, 74, 93, 66, 33, 45 },
+						{ 26, 640, 756, 89, 73, 33, 38 },
+						{ 26, 640, 756, 89, 73, 33, 38 },
+						{ 27, 216, 279, 92, 64, 33, 47 },
+						{ 27, 216, 279, 92, 64, 33, 47 },
+						{ 27, 195, 475, 91, 63, 34, 45 },
+						{ 27, 744, 475, 89, 63, 34, 45 },
+						{ 27, 744, 475, 89, 63, 34, 45 },
+						{ 27, 182, 540, 88, 63, 31, 46 },
+						{ 27, 182, 540, 88, 63, 31, 46 },
+						{ 27, 835, 475, 89, 63, 29, 47 },
+						{ 27, 835, 475, 89, 63, 29, 47 },
+						{ 27, 184, 861, 89, 62, 29, 47 },
+						{ 27, 184, 861, 89, 62, 29, 47 },
+						{ 27, 275, 861, 89, 62, 29, 48 },
+						{ 27, 275, 861, 89, 62, 29, 48 },
+						{ 27, 366, 861, 89, 62, 29, 48 },
+						{ 27, 366, 861, 89, 62, 29, 48 },
+						{ 27, 457, 861, 89, 62, 29, 48 },
 					},
 				},
 				wheel = {
-					fps = 20,
-					fw = 101,
-					fh = 98,
+					fps = 60,
+					fw = 104,
+					fh = 103,
 					ox = 41,
-					oy = 98,
+					oy = 103,
 					frames = {
-						{ 17, 821, 717, 89, 62, 11, 36 },
-						{ 17, 213, 102, 87, 91, 14, 7 },
-						{ 17, 611, 2, 82, 98, 12, 0 },
-						{ 17, 2, 2, 94, 98, 0, 0 },
-						{ 17, 98, 2, 84, 98, 9, 0 },
-						{ 17, 356, 2, 83, 98, 11, 0 },
-						{ 17, 777, 2, 79, 98, 15, 0 },
-						{ 17, 695, 2, 80, 98, 15, 0 },
-						{ 17, 441, 2, 83, 98, 11, 0 },
-						{ 17, 184, 2, 84, 98, 10, 0 },
-						{ 17, 526, 2, 83, 98, 12, 0 },
-						{ 17, 270, 2, 84, 98, 10, 0 },
+						{ 27, 548, 861, 89, 62, 11, 41 },
+						{ 27, 639, 861, 89, 62, 11, 41 },
+						{ 27, 288, 475, 90, 63, 14, 40 },
+						{ 26, 633, 832, 89, 71, 14, 32 },
+						{ 26, 419, 314, 87, 91, 14, 12 },
+						{ 26, 180, 2, 79, 103, 12, 0 },
+						{ 26, 261, 2, 79, 103, 12, 0 },
+						{ 26, 770, 114, 82, 98, 12, 5 },
+						{ 26, 854, 114, 82, 98, 12, 5 },
+						{ 26, 938, 114, 82, 98, 12, 5 },
+						{ 26, 2, 214, 82, 98, 12, 5 },
+						{ 26, 533, 2, 89, 98, 5, 5 },
+						{ 26, 342, 2, 94, 98, 0, 5 },
+						{ 26, 438, 2, 93, 98, 1, 5 },
+						{ 26, 624, 2, 87, 98, 7, 5 },
+						{ 26, 800, 2, 84, 98, 9, 5 },
+						{ 26, 886, 2, 84, 98, 9, 5 },
+						{ 26, 260, 114, 83, 98, 11, 5 },
+						{ 26, 418, 214, 79, 98, 15, 5 },
+						{ 26, 254, 214, 80, 98, 15, 5 },
+						{ 26, 336, 214, 80, 98, 15, 5 },
+						{ 26, 86, 214, 82, 98, 13, 5 },
+						{ 26, 345, 114, 83, 98, 12, 5 },
+						{ 26, 430, 114, 83, 98, 11, 5 },
+						{ 26, 170, 214, 82, 98, 12, 5 },
+						{ 26, 673, 214, 83, 97, 11, 6 },
+						{ 26, 2, 114, 84, 98, 10, 5 },
+						{ 26, 88, 114, 84, 98, 10, 5 },
+						{ 26, 499, 214, 86, 97, 8, 6 },
+						{ 26, 713, 2, 85, 98, 9, 5 },
+						{ 26, 758, 214, 83, 97, 11, 6 },
+						{ 26, 515, 114, 83, 98, 12, 5 },
+						{ 26, 600, 114, 83, 98, 12, 5 },
+						{ 26, 685, 114, 83, 98, 12, 5 },
+						{ 26, 587, 214, 84, 97, 11, 6 },
+						{ 26, 174, 114, 84, 98, 10, 5 },
 					},
 				},
 				dash = {
-					fps = 20,
+					fps = 60,
 					fw = 101,
 					fh = 69,
 					ox = 30,
 					oy = 69,
 					frames = {
-						{ 17, 912, 717, 89, 62, 0, 7 },
-						{ 17, 2, 781, 89, 62, 0, 7 },
-						{ 17, 364, 781, 89, 61, 2, 8 },
-						{ 17, 545, 781, 88, 60, 4, 9 },
-						{ 17, 455, 781, 88, 61, 3, 8 },
-						{ 17, 317, 451, 88, 67, 2, 2 },
-						{ 17, 810, 377, 89, 69, 0, 0 },
-						{ 17, 457, 522, 91, 64, 4, 5 },
-						{ 17, 413, 588, 95, 63, 4, 6 },
-						{ 17, 471, 653, 97, 62, 4, 7 },
-						{ 17, 570, 653, 96, 62, 4, 7 },
-						{ 17, 668, 653, 96, 62, 4, 7 },
+						{ 27, 730, 861, 89, 62, 0, 7 },
+						{ 27, 821, 861, 89, 62, 0, 7 },
+						{ 27, 912, 861, 89, 62, 0, 7 },
+						{ 27, 912, 861, 89, 62, 0, 7 },
+						{ 27, 2, 925, 89, 62, 0, 7 },
+						{ 27, 455, 925, 88, 62, 1, 7 },
+						{ 27, 455, 925, 88, 62, 1, 7 },
+						{ 27, 725, 925, 89, 61, 1, 8 },
+						{ 27, 816, 925, 89, 61, 2, 8 },
+						{ 27, 907, 925, 88, 61, 3, 8 },
+						{ 28, 92, 2, 88, 60, 4, 9 },
+						{ 28, 92, 2, 88, 60, 4, 9 },
+						{ 28, 182, 2, 88, 60, 4, 9 },
+						{ 28, 272, 2, 88, 60, 4, 9 },
+						{ 28, 272, 2, 88, 60, 4, 9 },
+						{ 28, 2, 2, 88, 61, 3, 8 },
+						{ 27, 93, 925, 89, 62, 1, 7 },
+						{ 27, 363, 74, 89, 67, 3, 2 },
+						{ 27, 544, 74, 88, 67, 2, 2 },
+						{ 27, 544, 74, 88, 67, 2, 2 },
+						{ 27, 2, 74, 89, 68, 1, 1 },
+						{ 27, 811, 2, 87, 69, 1, 0 },
+						{ 27, 541, 2, 89, 69, 0, 0 },
+						{ 27, 310, 279, 91, 64, 4, 5 },
+						{ 27, 2, 475, 95, 63, 4, 6 },
+						{ 27, 923, 605, 97, 62, 4, 7 },
+						{ 27, 2, 669, 97, 62, 4, 7 },
+						{ 27, 199, 669, 96, 62, 4, 7 },
+						{ 27, 297, 669, 96, 62, 4, 7 },
+						{ 27, 395, 669, 96, 62, 4, 7 },
+						{ 27, 493, 669, 96, 62, 4, 7 },
+						{ 27, 591, 669, 96, 62, 4, 7 },
+						{ 27, 689, 669, 96, 62, 4, 7 },
+						{ 27, 787, 669, 96, 62, 4, 7 },
+						{ 27, 885, 669, 96, 62, 4, 7 },
+						{ 27, 2, 733, 96, 62, 4, 7 },
 					},
 				},
 				roar = {
-					fps = 20,
+					fps = 12,
 					fw = 106,
 					fh = 89,
 					ox = 44,
 					oy = 89,
 					frames = {
-						{ 17, 93, 781, 89, 62, 14, 27 },
-						{ 17, 184, 781, 88, 62, 15, 27 },
-						{ 17, 184, 781, 88, 62, 15, 27 },
-						{ 17, 274, 781, 88, 62, 18, 27 },
-						{ 17, 274, 781, 88, 62, 18, 27 },
-						{ 17, 94, 377, 85, 72, 18, 17 },
-						{ 17, 94, 377, 85, 72, 18, 17 },
-						{ 17, 398, 102, 78, 89, 16, 0 },
-						{ 17, 793, 200, 78, 86, 16, 3 },
-						{ 17, 793, 200, 78, 86, 16, 3 },
-						{ 17, 162, 289, 84, 85, 10, 4 },
-						{ 17, 162, 289, 84, 85, 10, 4 },
-						{ 17, 513, 200, 96, 86, 3, 3 },
-						{ 17, 410, 200, 101, 86, 0, 3 },
-						{ 17, 410, 200, 101, 86, 0, 3 },
-						{ 17, 873, 200, 78, 86, 16, 3 },
-						{ 17, 873, 200, 78, 86, 16, 3 },
-						{ 17, 2, 289, 78, 86, 16, 3 },
-						{ 17, 2, 289, 78, 86, 16, 3 },
-						{ 17, 82, 289, 78, 86, 16, 3 },
+						{ 27, 184, 925, 89, 62, 14, 27 },
+						{ 27, 545, 925, 88, 62, 15, 27 },
+						{ 27, 635, 925, 88, 62, 18, 27 },
+						{ 26, 187, 832, 85, 72, 18, 17 },
+						{ 26, 686, 314, 78, 89, 16, 0 },
+						{ 26, 282, 590, 78, 86, 16, 3 },
+						{ 26, 602, 590, 84, 85, 10, 4 },
+						{ 26, 2, 590, 96, 86, 3, 3 },
+						{ 26, 840, 501, 101, 86, 0, 3 },
+						{ 26, 362, 590, 78, 86, 16, 3 },
+						{ 26, 442, 590, 78, 86, 16, 3 },
+						{ 26, 522, 590, 78, 86, 16, 3 },
 					},
 				},
 				death = {
-					fps = 20,
-					fw = 168,
-					fh = 88,
-					ox = 81,
-					oy = 88,
+					fps = 30,
+					fw = 170,
+					fh = 89,
+					ox = 82,
+					oy = 89,
 					frames = {
-						{ 17, 327, 200, 81, 87, 47, 1 },
-						{ 17, 327, 200, 81, 87, 47, 1 },
-						{ 17, 706, 200, 85, 86, 43, 2 },
-						{ 17, 706, 200, 85, 86, 43, 2 },
-						{ 17, 2, 200, 126, 87, 21, 1 },
-						{ 17, 2, 200, 126, 87, 21, 1 },
-						{ 17, 478, 102, 157, 88, 2, 0 },
-						{ 17, 478, 102, 157, 88, 2, 0 },
-						{ 17, 735, 102, 168, 87, 0, 1 },
-						{ 17, 735, 102, 168, 87, 0, 1 },
-						{ 17, 248, 289, 110, 84, 33, 4 },
-						{ 17, 2, 522, 130, 64, 28, 24 },
-						{ 17, 2, 522, 130, 64, 28, 24 },
-						{ 17, 640, 522, 135, 63, 23, 25 },
-						{ 17, 640, 522, 135, 63, 23, 25 },
-						{ 17, 777, 522, 135, 63, 23, 25 },
-						{ 17, 777, 522, 135, 63, 23, 25 },
-						{ 17, 2, 588, 135, 63, 23, 25 },
-						{ 17, 2, 588, 135, 63, 23, 25 },
-						{ 17, 139, 588, 135, 63, 23, 25 },
-						{ 17, 139, 588, 135, 63, 23, 25 },
-						{ 17, 276, 588, 135, 63, 23, 25 },
+						{ 26, 757, 501, 81, 87, 48, 2 },
+						{ 26, 604, 314, 80, 89, 46, 0 },
+						{ 26, 672, 501, 83, 87, 45, 2 },
+						{ 26, 195, 590, 85, 86, 44, 3 },
+						{ 26, 374, 501, 99, 87, 37, 2 },
+						{ 26, 260, 501, 112, 87, 30, 2 },
+						{ 26, 132, 501, 126, 87, 22, 2 },
+						{ 26, 820, 412, 138, 87, 15, 2 },
+						{ 26, 670, 412, 148, 87, 10, 2 },
+						{ 26, 766, 314, 157, 88, 3, 1 },
+						{ 26, 508, 412, 160, 87, 0, 2 },
+						{ 26, 343, 412, 163, 87, 0, 2 },
+						{ 26, 173, 412, 168, 87, 1, 2 },
+						{ 26, 2, 412, 169, 87, 1, 2 },
+						{ 26, 2, 501, 128, 87, 41, 2 },
+						{ 26, 688, 590, 110, 84, 34, 5 },
+						{ 26, 2, 678, 119, 76, 31, 13 },
+						{ 27, 684, 212, 130, 64, 29, 25 },
+						{ 27, 855, 279, 137, 63, 27, 26 },
+						{ 27, 824, 410, 132, 63, 24, 26 },
+						{ 27, 2, 345, 135, 63, 24, 26 },
+						{ 27, 139, 345, 135, 63, 24, 26 },
+						{ 27, 276, 345, 135, 63, 24, 26 },
+						{ 27, 413, 345, 135, 63, 24, 26 },
+						{ 27, 550, 345, 135, 63, 24, 26 },
+						{ 27, 687, 345, 135, 63, 24, 26 },
+						{ 27, 824, 345, 135, 63, 24, 26 },
+						{ 27, 2, 410, 135, 63, 24, 26 },
+						{ 27, 139, 410, 135, 63, 24, 26 },
+						{ 27, 276, 410, 135, 63, 24, 26 },
+						{ 27, 413, 410, 135, 63, 24, 26 },
+						{ 27, 550, 410, 135, 63, 24, 26 },
+						{ 27, 687, 410, 135, 63, 24, 26 },
 					},
 				},
 				fx_thrust = {
@@ -21163,17 +22806,17 @@ return {
 					ox = 44,
 					oy = 57,
 					frames = {
-						{ 17, 444, 945, 62, 21, 13, 34 },
-						{ 17, 499, 901, 72, 36, 10, 19 },
-						{ 17, 838, 845, 86, 43, 3, 7 },
-						{ 17, 352, 845, 88, 49, 0, 5 },
-						{ 17, 2, 845, 88, 54, 0, 3 },
-						{ 17, 726, 781, 87, 56, 1, 0 },
-						{ 17, 92, 845, 84, 54, 5, 0 },
-						{ 17, 178, 845, 82, 54, 3, 0 },
-						{ 17, 235, 901, 65, 39, 11, 6 },
-						{ 17, 573, 901, 41, 36, 22, 9 },
-						{ 17, 666, 945, 27, 17, 31, 26 },
+						{ 28, 178, 161, 62, 21, 13, 34 },
+						{ 28, 266, 120, 72, 36, 10, 19 },
+						{ 28, 578, 65, 86, 43, 3, 7 },
+						{ 28, 92, 65, 88, 49, 0, 5 },
+						{ 28, 736, 2, 88, 54, 0, 3 },
+						{ 28, 453, 2, 87, 56, 1, 0 },
+						{ 28, 826, 2, 84, 54, 5, 0 },
+						{ 28, 912, 2, 82, 54, 3, 0 },
+						{ 28, 2, 120, 65, 39, 11, 6 },
+						{ 28, 340, 120, 41, 36, 22, 9 },
+						{ 28, 400, 161, 27, 17, 31, 26 },
 					},
 				},
 				fx_splash = {
@@ -21183,13 +22826,13 @@ return {
 					ox = 33,
 					oy = 61,
 					frames = {
-						{ 17, 736, 901, 43, 30, 12, 27 },
-						{ 17, 534, 845, 47, 47, 10, 12 },
-						{ 17, 300, 845, 50, 50, 9, 10 },
-						{ 17, 945, 781, 62, 55, 3, 4 },
-						{ 17, 882, 781, 61, 56, 2, 3 },
-						{ 17, 815, 781, 65, 56, 0, 3 },
-						{ 17, 616, 901, 31, 33, 19, 18 },
+						{ 28, 503, 120, 43, 30, 12, 27 },
+						{ 28, 274, 65, 47, 47, 10, 12 },
+						{ 28, 40, 65, 50, 50, 9, 10 },
+						{ 28, 672, 2, 62, 55, 3, 4 },
+						{ 28, 609, 2, 61, 56, 2, 3 },
+						{ 28, 542, 2, 65, 56, 0, 3 },
+						{ 28, 383, 120, 31, 33, 19, 18 },
 					},
 				},
 				fx_wave = {
@@ -21199,10 +22842,10 @@ return {
 					ox = 32,
 					oy = 45,
 					frames = {
-						{ 17, 211, 945, 55, 26, 3, 19 },
-						{ 17, 302, 901, 61, 38, 0, 7 },
-						{ 17, 773, 845, 63, 45, 0, 0 },
-						{ 17, 268, 945, 55, 26, 3, 19 },
+						{ 28, 959, 120, 55, 26, 3, 19 },
+						{ 28, 69, 120, 61, 38, 0, 7 },
+						{ 28, 513, 65, 63, 45, 0, 0 },
+						{ 28, 2, 161, 55, 26, 3, 19 },
 					},
 				},
 				fx_flood = {
@@ -21212,17 +22855,17 @@ return {
 					ox = 47,
 					oy = 46,
 					frames = {
-						{ 17, 829, 945, 60, 13, 18, 32 },
-						{ 17, 695, 945, 70, 16, 13, 30 },
-						{ 17, 508, 945, 81, 20, 7, 26 },
-						{ 17, 2, 945, 85, 28, 6, 18 },
-						{ 17, 145, 901, 88, 39, 4, 7 },
-						{ 17, 583, 845, 93, 45, 1, 1 },
-						{ 17, 678, 845, 93, 45, 1, 1 },
-						{ 17, 50, 901, 93, 39, 1, 7 },
-						{ 17, 365, 901, 86, 37, 5, 8 },
-						{ 17, 128, 945, 81, 26, 6, 15 },
-						{ 17, 767, 945, 60, 15, 16, 23 },
+						{ 28, 563, 161, 60, 13, 18, 32 },
+						{ 28, 429, 161, 70, 16, 13, 30 },
+						{ 28, 242, 161, 81, 20, 7, 26 },
+						{ 28, 750, 120, 85, 28, 6, 18 },
+						{ 28, 905, 65, 88, 39, 4, 7 },
+						{ 28, 323, 65, 93, 45, 1, 1 },
+						{ 28, 418, 65, 93, 45, 1, 1 },
+						{ 28, 810, 65, 93, 39, 1, 7 },
+						{ 28, 132, 120, 86, 37, 5, 8 },
+						{ 28, 876, 120, 81, 26, 6, 15 },
+						{ 28, 501, 161, 60, 15, 16, 23 },
 					},
 				},
 				fx_spout = {
@@ -21232,17 +22875,17 @@ return {
 					ox = 23,
 					oy = 96,
 					frames = {
-						{ 17, 950, 901, 31, 29, 6, 67 },
-						{ 17, 584, 451, 29, 66, 7, 30 },
-						{ 17, 130, 102, 40, 93, 2, 3 },
-						{ 17, 951, 2, 41, 96, 1, 0 },
-						{ 17, 2, 102, 41, 96, 2, 0 },
-						{ 17, 858, 2, 45, 96, 0, 0 },
-						{ 17, 905, 2, 44, 96, 0, 0 },
-						{ 17, 172, 102, 39, 92, 3, 4 },
-						{ 17, 2, 451, 43, 69, 0, 27 },
-						{ 17, 262, 845, 36, 53, 4, 43 },
-						{ 17, 410, 945, 32, 22, 6, 74 },
+						{ 28, 717, 120, 31, 29, 6, 67 },
+						{ 27, 352, 144, 29, 66, 7, 30 },
+						{ 26, 336, 314, 40, 93, 2, 3 },
+						{ 26, 165, 314, 41, 96, 1, 0 },
+						{ 26, 208, 314, 41, 96, 2, 0 },
+						{ 26, 72, 314, 45, 96, 0, 0 },
+						{ 26, 119, 314, 44, 96, 0, 0 },
+						{ 26, 378, 314, 39, 92, 3, 4 },
+						{ 27, 900, 2, 43, 69, 0, 27 },
+						{ 28, 2, 65, 36, 53, 4, 43 },
+						{ 28, 144, 161, 32, 22, 6, 74 },
 					},
 				},
 				fx_roar = {
@@ -21252,16 +22895,16 @@ return {
 					ox = 50,
 					oy = 91,
 					frames = {
-						{ 17, 864, 901, 84, 29, 9, 62 },
-						{ 17, 635, 781, 89, 58, 6, 33 },
-						{ 17, 611, 200, 93, 86, 5, 5 },
-						{ 17, 230, 200, 95, 87, 3, 4 },
-						{ 17, 637, 102, 96, 88, 2, 3 },
-						{ 17, 302, 102, 94, 90, 4, 1 },
-						{ 17, 130, 200, 98, 87, 2, 4 },
-						{ 17, 766, 653, 96, 62, 3, 28 },
-						{ 17, 442, 845, 90, 47, 6, 43 },
-						{ 17, 325, 945, 83, 24, 9, 64 },
+						{ 28, 631, 120, 84, 29, 9, 62 },
+						{ 28, 362, 2, 89, 58, 6, 33 },
+						{ 26, 100, 590, 93, 86, 5, 5 },
+						{ 26, 575, 501, 95, 87, 3, 4 },
+						{ 26, 925, 314, 96, 88, 2, 3 },
+						{ 26, 508, 314, 94, 90, 4, 1 },
+						{ 26, 475, 501, 98, 87, 2, 4 },
+						{ 27, 100, 733, 96, 62, 3, 28 },
+						{ 28, 182, 65, 90, 47, 6, 43 },
+						{ 28, 59, 161, 83, 24, 9, 64 },
 					},
 				},
 				fx_jump = {
@@ -21271,13 +22914,13 @@ return {
 					ox = 23,
 					oy = 32,
 					frames = {
-						{ 17, 963, 945, 20, 7, 12, 23 },
-						{ 17, 781, 901, 42, 30, 1, 1 },
-						{ 17, 649, 901, 44, 31, 0, 1 },
-						{ 17, 695, 901, 39, 31, 3, 0 },
-						{ 17, 825, 901, 37, 30, 3, 2 },
-						{ 17, 89, 945, 37, 28, 3, 2 },
-						{ 17, 591, 945, 29, 20, 8, 10 },
+						{ 28, 697, 161, 20, 7, 12, 23 },
+						{ 28, 548, 120, 42, 30, 1, 1 },
+						{ 28, 416, 120, 44, 31, 0, 1 },
+						{ 28, 462, 120, 39, 31, 3, 0 },
+						{ 28, 592, 120, 37, 30, 3, 2 },
+						{ 28, 837, 120, 37, 28, 3, 2 },
+						{ 28, 325, 161, 29, 20, 8, 10 },
 					},
 				},
 				fx_land = {
@@ -21287,272 +22930,499 @@ return {
 					ox = 24,
 					oy = 45,
 					frames = {
-						{ 17, 891, 945, 34, 9, 6, 31 },
-						{ 17, 2, 901, 46, 42, 1, 2 },
-						{ 17, 973, 845, 47, 42, 0, 3 },
-						{ 17, 926, 845, 45, 43, 1, 1 },
-						{ 17, 453, 901, 44, 37, 1, 8 },
-						{ 17, 622, 945, 42, 18, 1, 23 },
-						{ 17, 927, 945, 34, 8, 6, 32 },
+						{ 28, 625, 161, 34, 9, 6, 31 },
+						{ 28, 762, 65, 46, 42, 1, 2 },
+						{ 28, 713, 65, 47, 42, 0, 3 },
+						{ 28, 666, 65, 45, 43, 1, 1 },
+						{ 28, 220, 120, 44, 37, 1, 8 },
+						{ 28, 356, 161, 42, 18, 1, 23 },
+						{ 28, 661, 161, 34, 8, 6, 32 },
 					},
 				},
 			},
 		},
 		bellringer = {
 			name = "종지기",
-			fw = 87,
+			fw = 88,
 			fh = 74,
-			ox = 32,
+			ox = 33,
 			oy = 74,
 			clips = {
 				idle = {
-					fps = 8,
-					fw = 87,
+					fps = 18,
+					fw = 88,
 					fh = 74,
-					ox = 32,
+					ox = 33,
 					oy = 74,
 					frames = {
-						{ 18, 756, 443, 87, 73, 0, 1 },
-						{ 18, 845, 443, 87, 73, 0, 1 },
-						{ 18, 845, 443, 87, 73, 0, 1 },
-						{ 18, 2, 594, 84, 73, 3, 1 },
-						{ 18, 260, 594, 80, 73, 6, 1 },
-						{ 18, 2, 443, 80, 74, 5, 0 },
-						{ 18, 2, 443, 80, 74, 5, 0 },
-						{ 18, 934, 443, 87, 73, 0, 1 },
-						{ 18, 803, 519, 86, 73, 1, 1 },
-						{ 18, 803, 519, 86, 73, 1, 1 },
-						{ 18, 84, 443, 78, 74, 7, 0 },
-						{ 18, 88, 594, 84, 73, 2, 1 },
-						{ 18, 2, 519, 87, 73, 0, 1 },
-						{ 18, 2, 519, 87, 73, 0, 1 },
-						{ 18, 721, 363, 86, 74, 1, 0 },
-						{ 18, 809, 363, 81, 74, 4, 0 },
+						{ 30, 182, 228, 87, 73, 1, 1 },
+						{ 30, 271, 228, 87, 73, 1, 1 },
+						{ 30, 360, 228, 87, 73, 1, 1 },
+						{ 30, 375, 153, 88, 73, 0, 1 },
+						{ 30, 465, 153, 88, 73, 0, 1 },
+						{ 30, 449, 228, 87, 73, 1, 1 },
+						{ 30, 799, 378, 85, 73, 3, 1 },
+						{ 30, 89, 453, 84, 73, 4, 1 },
+						{ 30, 770, 453, 81, 73, 6, 1 },
+						{ 30, 2, 528, 80, 73, 7, 1 },
+						{ 30, 83, 2, 78, 74, 8, 0 },
+						{ 30, 163, 2, 78, 74, 8, 0 },
+						{ 29, 921, 916, 80, 74, 6, 0 },
+						{ 30, 602, 453, 82, 73, 4, 1 },
+						{ 30, 886, 378, 85, 73, 2, 1 },
+						{ 30, 538, 228, 87, 73, 1, 1 },
+						{ 30, 627, 228, 87, 73, 1, 1 },
+						{ 30, 555, 153, 88, 73, 0, 1 },
+						{ 30, 645, 153, 88, 73, 0, 1 },
+						{ 30, 447, 378, 86, 73, 2, 1 },
+						{ 29, 413, 916, 84, 74, 3, 0 },
+						{ 29, 585, 916, 83, 74, 4, 0 },
+						{ 30, 2, 2, 79, 74, 7, 0 },
+						{ 30, 243, 2, 78, 74, 8, 0 },
+						{ 30, 323, 2, 78, 74, 8, 0 },
+						{ 30, 853, 453, 81, 73, 5, 1 },
+						{ 30, 175, 453, 84, 73, 3, 1 },
+						{ 30, 716, 228, 87, 73, 1, 1 },
+						{ 30, 805, 228, 87, 73, 1, 1 },
+						{ 30, 894, 228, 87, 73, 1, 1 },
+						{ 30, 735, 153, 88, 73, 0, 1 },
+						{ 30, 825, 153, 88, 73, 0, 1 },
+						{ 30, 2, 303, 87, 73, 1, 1 },
+						{ 29, 325, 916, 86, 74, 2, 0 },
+						{ 29, 499, 916, 84, 74, 3, 0 },
+						{ 29, 755, 916, 81, 74, 5, 0 },
 					},
 				},
 				run = {
-					fps = 8,
-					fw = 87,
+					fps = 18,
+					fw = 88,
 					fh = 74,
-					ox = 32,
+					ox = 33,
 					oy = 74,
 					frames = {
-						{ 18, 756, 443, 87, 73, 0, 1 },
-						{ 18, 845, 443, 87, 73, 0, 1 },
-						{ 18, 845, 443, 87, 73, 0, 1 },
-						{ 18, 2, 594, 84, 73, 3, 1 },
-						{ 18, 260, 594, 80, 73, 6, 1 },
-						{ 18, 2, 443, 80, 74, 5, 0 },
-						{ 18, 2, 443, 80, 74, 5, 0 },
-						{ 18, 934, 443, 87, 73, 0, 1 },
-						{ 18, 803, 519, 86, 73, 1, 1 },
-						{ 18, 803, 519, 86, 73, 1, 1 },
-						{ 18, 84, 443, 78, 74, 7, 0 },
-						{ 18, 88, 594, 84, 73, 2, 1 },
-						{ 18, 2, 519, 87, 73, 0, 1 },
-						{ 18, 2, 519, 87, 73, 0, 1 },
-						{ 18, 721, 363, 86, 74, 1, 0 },
-						{ 18, 809, 363, 81, 74, 4, 0 },
+						{ 30, 182, 228, 87, 73, 1, 1 },
+						{ 30, 271, 228, 87, 73, 1, 1 },
+						{ 30, 360, 228, 87, 73, 1, 1 },
+						{ 30, 375, 153, 88, 73, 0, 1 },
+						{ 30, 465, 153, 88, 73, 0, 1 },
+						{ 30, 449, 228, 87, 73, 1, 1 },
+						{ 30, 799, 378, 85, 73, 3, 1 },
+						{ 30, 89, 453, 84, 73, 4, 1 },
+						{ 30, 770, 453, 81, 73, 6, 1 },
+						{ 30, 2, 528, 80, 73, 7, 1 },
+						{ 30, 83, 2, 78, 74, 8, 0 },
+						{ 30, 163, 2, 78, 74, 8, 0 },
+						{ 29, 921, 916, 80, 74, 6, 0 },
+						{ 30, 602, 453, 82, 73, 4, 1 },
+						{ 30, 886, 378, 85, 73, 2, 1 },
+						{ 30, 538, 228, 87, 73, 1, 1 },
+						{ 30, 627, 228, 87, 73, 1, 1 },
+						{ 30, 555, 153, 88, 73, 0, 1 },
+						{ 30, 645, 153, 88, 73, 0, 1 },
+						{ 30, 447, 378, 86, 73, 2, 1 },
+						{ 29, 413, 916, 84, 74, 3, 0 },
+						{ 29, 585, 916, 83, 74, 4, 0 },
+						{ 30, 2, 2, 79, 74, 7, 0 },
+						{ 30, 243, 2, 78, 74, 8, 0 },
+						{ 30, 323, 2, 78, 74, 8, 0 },
+						{ 30, 853, 453, 81, 73, 5, 1 },
+						{ 30, 175, 453, 84, 73, 3, 1 },
+						{ 30, 716, 228, 87, 73, 1, 1 },
+						{ 30, 805, 228, 87, 73, 1, 1 },
+						{ 30, 894, 228, 87, 73, 1, 1 },
+						{ 30, 735, 153, 88, 73, 0, 1 },
+						{ 30, 825, 153, 88, 73, 0, 1 },
+						{ 30, 2, 303, 87, 73, 1, 1 },
+						{ 29, 325, 916, 86, 74, 2, 0 },
+						{ 29, 499, 916, 84, 74, 3, 0 },
+						{ 29, 755, 916, 81, 74, 5, 0 },
 					},
 				},
 				slam = {
-					fps = 20,
-					fw = 116,
-					fh = 99,
+					fps = 60,
+					fw = 121,
+					fh = 103,
 					ox = 36,
-					oy = 99,
+					oy = 103,
 					frames = {
-						{ 18, 94, 817, 86, 70, 4, 29 },
-						{ 18, 94, 817, 86, 70, 4, 29 },
-						{ 18, 796, 154, 71, 90, 7, 9 },
-						{ 18, 796, 154, 71, 90, 7, 9 },
-						{ 18, 170, 154, 49, 99, 13, 0 },
-						{ 18, 170, 154, 49, 99, 13, 0 },
-						{ 18, 898, 744, 101, 70, 5, 29 },
-						{ 18, 632, 669, 106, 71, 2, 28 },
-						{ 18, 780, 744, 116, 70, 0, 29 },
-						{ 18, 780, 744, 116, 70, 0, 29 },
-						{ 18, 265, 817, 102, 69, 5, 30 },
-						{ 18, 459, 817, 97, 68, 10, 31 },
-						{ 18, 459, 817, 97, 68, 10, 31 },
-						{ 18, 2, 817, 90, 70, 14, 29 },
-						{ 18, 2, 817, 90, 70, 14, 29 },
-						{ 18, 634, 154, 63, 91, 13, 8 },
-						{ 18, 634, 154, 63, 91, 13, 8 },
-						{ 18, 199, 669, 84, 72, 5, 27 },
-						{ 18, 199, 669, 84, 72, 5, 27 },
-						{ 18, 834, 669, 86, 71, 4, 28 },
+						{ 31, 373, 2, 86, 70, 4, 33 },
+						{ 31, 461, 2, 86, 70, 4, 33 },
+						{ 31, 461, 2, 86, 70, 4, 33 },
+						{ 31, 549, 2, 86, 70, 4, 33 },
+						{ 30, 178, 827, 85, 71, 4, 32 },
+						{ 30, 178, 827, 85, 71, 4, 32 },
+						{ 29, 842, 672, 81, 80, 5, 23 },
+						{ 29, 99, 491, 71, 90, 7, 13 },
+						{ 29, 99, 491, 71, 90, 7, 13 },
+						{ 29, 53, 390, 54, 98, 10, 5 },
+						{ 29, 53, 390, 54, 98, 10, 5 },
+						{ 29, 464, 272, 53, 103, 11, 0 },
+						{ 29, 577, 272, 52, 101, 13, 2 },
+						{ 29, 577, 272, 52, 101, 13, 2 },
+						{ 29, 929, 272, 49, 99, 13, 4 },
+						{ 29, 2, 390, 49, 99, 13, 4 },
+						{ 29, 2, 390, 49, 99, 13, 4 },
+						{ 29, 745, 272, 52, 100, 14, 3 },
+						{ 29, 143, 390, 57, 97, 12, 6 },
+						{ 29, 175, 672, 80, 82, 8, 21 },
+						{ 30, 858, 900, 101, 70, 5, 33 },
+						{ 30, 616, 753, 106, 71, 2, 32 },
+						{ 30, 631, 900, 116, 70, 0, 33 },
+						{ 30, 509, 900, 120, 70, 1, 33 },
+						{ 30, 509, 900, 120, 70, 1, 33 },
+						{ 30, 749, 900, 107, 70, 3, 33 },
+						{ 30, 749, 900, 107, 70, 3, 33 },
+						{ 31, 894, 2, 102, 69, 5, 34 },
+						{ 31, 894, 2, 102, 69, 5, 34 },
+						{ 31, 2, 74, 100, 69, 7, 34 },
+						{ 31, 2, 74, 100, 69, 7, 34 },
+						{ 31, 194, 74, 97, 68, 10, 35 },
+						{ 31, 194, 74, 97, 68, 10, 35 },
+						{ 31, 293, 74, 95, 68, 12, 35 },
+						{ 31, 293, 74, 95, 68, 12, 35 },
+						{ 31, 390, 74, 95, 68, 12, 35 },
+						{ 31, 390, 74, 95, 68, 12, 35 },
+						{ 31, 2, 2, 94, 70, 13, 33 },
+						{ 31, 2, 2, 94, 70, 13, 33 },
+						{ 31, 191, 2, 90, 70, 14, 33 },
+						{ 31, 191, 2, 90, 70, 14, 33 },
+						{ 30, 686, 453, 82, 73, 14, 30 },
+						{ 30, 686, 453, 82, 73, 14, 30 },
+						{ 29, 458, 583, 71, 85, 14, 18 },
+						{ 29, 458, 583, 71, 85, 14, 18 },
+						{ 29, 892, 390, 63, 91, 13, 12 },
+						{ 29, 892, 390, 63, 91, 13, 12 },
+						{ 29, 957, 390, 63, 91, 13, 12 },
+						{ 29, 957, 390, 63, 91, 13, 12 },
+						{ 29, 2, 583, 69, 87, 11, 16 },
+						{ 29, 2, 583, 69, 87, 11, 16 },
+						{ 29, 925, 672, 77, 80, 8, 23 },
+						{ 29, 925, 672, 77, 80, 8, 23 },
+						{ 30, 679, 678, 84, 72, 5, 31 },
+						{ 30, 679, 678, 84, 72, 5, 31 },
+						{ 31, 637, 2, 86, 70, 4, 33 },
+						{ 31, 637, 2, 86, 70, 4, 33 },
+						{ 30, 914, 753, 86, 71, 4, 32 },
+						{ 30, 914, 753, 86, 71, 4, 32 },
+						{ 30, 2, 827, 86, 71, 4, 32 },
 					},
 				},
 				sweep = {
-					fps = 20,
-					fw = 156,
-					fh = 93,
-					ox = 64,
-					oy = 93,
+					fps = 60,
+					fw = 157,
+					fh = 102,
+					ox = 65,
+					oy = 102,
 					frames = {
-						{ 18, 91, 519, 87, 73, 32, 20 },
-						{ 18, 91, 519, 87, 73, 32, 20 },
-						{ 18, 318, 154, 81, 93, 3, 0 },
-						{ 18, 436, 272, 84, 84, 0, 9 },
-						{ 18, 436, 272, 84, 84, 0, 9 },
-						{ 18, 285, 669, 80, 72, 4, 21 },
-						{ 18, 740, 669, 92, 71, 4, 22 },
-						{ 18, 367, 669, 135, 71, 5, 22 },
-						{ 18, 367, 669, 135, 71, 5, 22 },
-						{ 18, 311, 443, 128, 73, 28, 20 },
-						{ 18, 441, 443, 128, 73, 28, 20 },
-						{ 18, 441, 443, 128, 73, 28, 20 },
-						{ 18, 78, 669, 119, 72, 29, 21 },
-						{ 18, 78, 669, 119, 72, 29, 21 },
-						{ 18, 629, 363, 90, 74, 29, 19 },
-						{ 18, 180, 519, 87, 73, 32, 20 },
-						{ 18, 180, 519, 87, 73, 32, 20 },
-						{ 18, 164, 443, 76, 74, 44, 19 },
+						{ 30, 91, 303, 87, 73, 33, 29 },
+						{ 29, 184, 838, 81, 76, 34, 26 },
+						{ 29, 184, 838, 81, 76, 34, 26 },
+						{ 29, 153, 583, 67, 86, 36, 16 },
+						{ 29, 202, 390, 46, 96, 39, 6 },
+						{ 29, 519, 272, 56, 102, 31, 0 },
+						{ 29, 519, 272, 56, 102, 31, 0 },
+						{ 29, 799, 272, 75, 99, 10, 3 },
+						{ 29, 377, 390, 81, 93, 4, 9 },
+						{ 29, 377, 390, 81, 93, 4, 9 },
+						{ 29, 840, 491, 83, 88, 2, 14 },
+						{ 29, 531, 583, 84, 84, 1, 18 },
+						{ 29, 531, 583, 84, 84, 1, 18 },
+						{ 29, 2, 672, 85, 82, 0, 20 },
+						{ 29, 89, 672, 84, 82, 1, 20 },
+						{ 29, 669, 672, 85, 80, 0, 22 },
+						{ 29, 669, 672, 85, 80, 0, 22 },
+						{ 29, 97, 838, 85, 76, 0, 26 },
+						{ 30, 347, 453, 83, 73, 2, 29 },
+						{ 30, 936, 678, 80, 72, 5, 30 },
+						{ 30, 820, 753, 92, 71, 5, 31 },
+						{ 30, 236, 753, 135, 71, 6, 31 },
+						{ 30, 779, 2, 137, 73, 17, 29 },
+						{ 30, 133, 78, 128, 73, 29, 29 },
+						{ 30, 133, 78, 128, 73, 29, 29 },
+						{ 30, 263, 78, 128, 73, 29, 29 },
+						{ 30, 263, 78, 128, 73, 29, 29 },
+						{ 30, 2, 78, 129, 73, 28, 29 },
+						{ 30, 2, 78, 129, 73, 28, 29 },
+						{ 30, 393, 78, 128, 73, 29, 29 },
+						{ 30, 523, 78, 128, 73, 29, 29 },
+						{ 30, 523, 78, 128, 73, 29, 29 },
+						{ 30, 303, 678, 127, 72, 30, 30 },
+						{ 30, 303, 678, 127, 72, 30, 30 },
+						{ 30, 432, 678, 124, 72, 30, 30 },
+						{ 30, 558, 678, 119, 72, 30, 30 },
+						{ 30, 558, 678, 119, 72, 30, 30 },
+						{ 30, 653, 78, 112, 73, 28, 29 },
+						{ 30, 653, 78, 112, 73, 28, 29 },
+						{ 30, 767, 78, 102, 73, 28, 29 },
+						{ 30, 767, 78, 102, 73, 28, 29 },
+						{ 29, 2, 838, 93, 76, 28, 26 },
+						{ 29, 233, 916, 90, 74, 30, 28 },
+						{ 29, 233, 916, 90, 74, 30, 28 },
+						{ 30, 915, 153, 88, 73, 32, 29 },
+						{ 30, 915, 153, 88, 73, 32, 29 },
+						{ 30, 180, 303, 87, 73, 33, 29 },
+						{ 30, 432, 453, 83, 73, 37, 29 },
+						{ 30, 432, 453, 83, 73, 37, 29 },
+						{ 30, 84, 528, 80, 73, 40, 29 },
+						{ 30, 84, 528, 80, 73, 40, 29 },
+						{ 30, 901, 528, 76, 73, 45, 29 },
+						{ 30, 901, 528, 76, 73, 45, 29 },
+						{ 30, 483, 2, 76, 74, 45, 28 },
 					},
 				},
 				alarm = {
-					fps = 20,
-					fw = 143,
+					fps = 60,
+					fw = 148,
 					fh = 76,
 					ox = 32,
 					oy = 76,
 					frames = {
-						{ 18, 269, 519, 87, 73, 0, 3 },
-						{ 18, 174, 594, 84, 73, 1, 3 },
-						{ 18, 174, 594, 84, 73, 1, 3 },
-						{ 18, 483, 363, 71, 76, 10, 0 },
-						{ 18, 556, 363, 71, 76, 9, 0 },
-						{ 18, 556, 363, 71, 76, 9, 0 },
-						{ 18, 251, 744, 77, 71, 11, 5 },
-						{ 18, 88, 744, 81, 71, 10, 5 },
-						{ 18, 369, 817, 88, 69, 7, 7 },
-						{ 18, 558, 817, 91, 68, 4, 8 },
-						{ 18, 558, 817, 91, 68, 4, 8 },
-						{ 18, 2, 889, 139, 64, 4, 11 },
-						{ 18, 922, 669, 84, 71, 7, 5 },
-						{ 18, 922, 669, 84, 71, 7, 5 },
-						{ 18, 666, 594, 75, 73, 12, 3 },
-						{ 18, 743, 594, 74, 73, 13, 3 },
+						{ 30, 269, 303, 87, 73, 0, 3 },
+						{ 30, 358, 303, 87, 73, 0, 3 },
+						{ 30, 358, 303, 87, 73, 0, 3 },
+						{ 30, 447, 303, 87, 73, 0, 3 },
+						{ 30, 261, 453, 84, 73, 1, 3 },
+						{ 30, 936, 453, 81, 73, 3, 3 },
+						{ 30, 936, 453, 81, 73, 3, 3 },
+						{ 30, 403, 2, 78, 74, 5, 2 },
+						{ 29, 84, 916, 75, 75, 7, 1 },
+						{ 29, 84, 916, 75, 75, 7, 1 },
+						{ 29, 712, 838, 70, 76, 9, 0 },
+						{ 29, 420, 838, 71, 76, 10, 0 },
+						{ 29, 420, 838, 71, 76, 10, 0 },
+						{ 29, 493, 838, 71, 76, 9, 0 },
+						{ 29, 784, 838, 70, 76, 10, 0 },
+						{ 29, 784, 838, 70, 76, 10, 0 },
+						{ 29, 566, 838, 71, 76, 9, 0 },
+						{ 29, 639, 838, 71, 76, 9, 0 },
+						{ 29, 161, 916, 70, 75, 10, 1 },
+						{ 29, 161, 916, 70, 75, 10, 1 },
+						{ 30, 637, 2, 71, 74, 11, 2 },
+						{ 30, 230, 678, 71, 73, 13, 3 },
+						{ 30, 686, 827, 77, 71, 11, 5 },
+						{ 30, 523, 827, 81, 71, 10, 5 },
+						{ 31, 104, 74, 88, 69, 7, 7 },
+						{ 31, 487, 74, 91, 68, 4, 8 },
+						{ 31, 227, 145, 93, 66, 6, 10 },
+						{ 31, 227, 145, 93, 66, 6, 10 },
+						{ 31, 119, 145, 106, 66, 5, 10 },
+						{ 31, 446, 145, 116, 65, 2, 11 },
+						{ 31, 705, 145, 128, 64, 2, 12 },
+						{ 31, 705, 145, 128, 64, 2, 12 },
+						{ 31, 564, 145, 139, 64, 4, 11 },
+						{ 31, 669, 74, 143, 67, 5, 8 },
+						{ 31, 283, 2, 88, 70, 6, 6 },
+						{ 31, 283, 2, 88, 70, 6, 6 },
+						{ 30, 265, 827, 84, 71, 7, 5 },
+						{ 30, 2, 753, 78, 72, 10, 4 },
+						{ 30, 2, 753, 78, 72, 10, 4 },
+						{ 30, 2, 603, 76, 73, 12, 3 },
+						{ 30, 80, 603, 76, 73, 12, 3 },
+						{ 30, 236, 603, 75, 73, 12, 3 },
+						{ 30, 236, 603, 75, 73, 12, 3 },
+						{ 30, 313, 603, 75, 73, 12, 3 },
+						{ 30, 621, 603, 74, 73, 13, 3 },
+						{ 30, 697, 603, 74, 73, 13, 3 },
+						{ 30, 697, 603, 74, 73, 13, 3 },
+						{ 30, 773, 603, 74, 73, 13, 3 },
 					},
 				},
 				ring = {
-					fps = 20,
+					fps = 60,
 					fw = 97,
 					fh = 116,
 					ox = 38,
 					oy = 116,
 					frames = {
-						{ 18, 358, 519, 87, 73, 6, 43 },
-						{ 18, 358, 519, 87, 73, 6, 43 },
-						{ 18, 705, 2, 83, 116, 11, 0 },
-						{ 18, 2, 154, 76, 116, 17, 0 },
-						{ 18, 2, 154, 76, 116, 17, 0 },
-						{ 18, 875, 2, 78, 116, 18, 0 },
-						{ 18, 875, 2, 78, 116, 18, 0 },
-						{ 18, 790, 2, 83, 116, 13, 0 },
-						{ 18, 615, 2, 88, 116, 9, 0 },
-						{ 18, 524, 2, 89, 116, 8, 0 },
-						{ 18, 427, 2, 95, 116, 0, 0 },
-						{ 18, 427, 2, 95, 116, 0, 0 },
-						{ 18, 447, 519, 87, 73, 6, 43 },
-						{ 18, 447, 519, 87, 73, 6, 43 },
-						{ 18, 342, 594, 80, 73, 13, 43 },
-						{ 18, 819, 594, 74, 73, 19, 43 },
-						{ 18, 819, 594, 74, 73, 19, 43 },
-						{ 18, 895, 594, 74, 73, 19, 43 },
+						{ 30, 536, 303, 87, 73, 6, 43 },
+						{ 29, 897, 2, 87, 116, 6, 0 },
+						{ 29, 897, 2, 87, 116, 6, 0 },
+						{ 29, 91, 154, 86, 116, 7, 0 },
+						{ 29, 2, 154, 87, 116, 7, 0 },
+						{ 29, 179, 154, 85, 116, 9, 0 },
+						{ 29, 179, 154, 85, 116, 9, 0 },
+						{ 29, 266, 154, 83, 116, 11, 0 },
+						{ 29, 436, 154, 80, 116, 13, 0 },
+						{ 29, 436, 154, 80, 116, 13, 0 },
+						{ 29, 921, 154, 77, 116, 16, 0 },
+						{ 29, 160, 272, 76, 116, 17, 0 },
+						{ 29, 160, 272, 76, 116, 17, 0 },
+						{ 29, 238, 272, 75, 116, 19, 0 },
+						{ 29, 2, 272, 77, 116, 19, 0 },
+						{ 29, 2, 272, 77, 116, 19, 0 },
+						{ 29, 681, 154, 78, 116, 19, 0 },
+						{ 29, 81, 272, 77, 116, 19, 0 },
+						{ 29, 761, 154, 78, 116, 18, 0 },
+						{ 29, 761, 154, 78, 116, 18, 0 },
+						{ 29, 600, 154, 79, 116, 17, 0 },
+						{ 29, 841, 154, 78, 116, 17, 0 },
+						{ 29, 518, 154, 80, 116, 16, 0 },
+						{ 29, 351, 154, 83, 116, 13, 0 },
+						{ 29, 807, 2, 88, 116, 9, 0 },
+						{ 29, 716, 2, 89, 116, 8, 0 },
+						{ 29, 524, 2, 94, 116, 3, 0 },
+						{ 29, 524, 2, 94, 116, 3, 0 },
+						{ 29, 427, 2, 95, 116, 0, 0 },
+						{ 29, 427, 2, 95, 116, 0, 0 },
+						{ 29, 620, 2, 94, 116, 0, 0 },
+						{ 29, 620, 2, 94, 116, 0, 0 },
+						{ 30, 2, 153, 93, 73, 1, 43 },
+						{ 30, 284, 153, 89, 73, 4, 43 },
+						{ 30, 284, 153, 89, 73, 4, 43 },
+						{ 30, 625, 303, 87, 73, 6, 43 },
+						{ 30, 625, 303, 87, 73, 6, 43 },
+						{ 30, 535, 378, 86, 73, 7, 43 },
+						{ 30, 535, 378, 86, 73, 7, 43 },
+						{ 30, 2, 453, 85, 73, 8, 43 },
+						{ 30, 517, 453, 83, 73, 10, 43 },
+						{ 30, 517, 453, 83, 73, 10, 43 },
+						{ 30, 166, 528, 80, 73, 13, 43 },
+						{ 30, 166, 528, 80, 73, 13, 43 },
+						{ 30, 390, 603, 75, 73, 19, 43 },
+						{ 30, 390, 603, 75, 73, 19, 43 },
+						{ 30, 849, 603, 74, 73, 19, 43 },
+						{ 30, 925, 603, 74, 73, 19, 43 },
+						{ 30, 925, 603, 74, 73, 19, 43 },
+						{ 30, 82, 753, 75, 72, 18, 44 },
+						{ 30, 82, 753, 75, 72, 18, 44 },
+						{ 30, 467, 603, 75, 73, 18, 43 },
+						{ 30, 467, 603, 75, 73, 18, 43 },
+						{ 30, 2, 678, 74, 73, 19, 43 },
 					},
 				},
 				stagger = {
-					fps = 20,
+					fps = 34,
 					fw = 98,
 					fh = 92,
 					ox = 40,
 					oy = 92,
 					frames = {
-						{ 18, 536, 519, 87, 73, 8, 19 },
-						{ 18, 536, 519, 87, 73, 8, 19 },
-						{ 18, 892, 363, 81, 74, 8, 18 },
-						{ 18, 892, 363, 81, 74, 8, 18 },
-						{ 18, 792, 272, 73, 81, 9, 11 },
-						{ 18, 251, 363, 78, 77, 10, 15 },
-						{ 18, 251, 363, 78, 77, 10, 15 },
-						{ 18, 571, 443, 93, 73, 5, 19 },
-						{ 18, 571, 443, 93, 73, 5, 19 },
-						{ 18, 568, 154, 64, 92, 14, 0 },
-						{ 18, 568, 154, 64, 92, 14, 0 },
-						{ 18, 522, 272, 90, 83, 0, 9 },
-						{ 18, 522, 272, 90, 83, 0, 9 },
-						{ 18, 189, 272, 68, 89, 16, 3 },
-						{ 18, 189, 272, 68, 89, 16, 3 },
-						{ 18, 354, 272, 80, 85, 6, 7 },
-						{ 18, 2, 363, 90, 78, 5, 14 },
-						{ 18, 2, 363, 90, 78, 5, 14 },
-						{ 18, 500, 154, 66, 92, 14, 0 },
-						{ 18, 500, 154, 66, 92, 14, 0 },
-						{ 18, 614, 272, 89, 83, 1, 9 },
+						{ 30, 714, 303, 87, 73, 8, 19 },
+						{ 30, 803, 303, 87, 73, 8, 19 },
+						{ 30, 892, 303, 87, 73, 8, 19 },
+						{ 30, 248, 528, 80, 73, 13, 19 },
+						{ 29, 838, 916, 81, 74, 8, 18 },
+						{ 29, 635, 756, 79, 77, 6, 15 },
+						{ 29, 2, 756, 76, 80, 7, 12 },
+						{ 29, 429, 672, 73, 81, 9, 11 },
+						{ 29, 504, 672, 72, 81, 11, 11 },
+						{ 29, 716, 756, 78, 77, 10, 15 },
+						{ 30, 192, 153, 90, 73, 3, 19 },
+						{ 30, 871, 78, 96, 73, 1, 19 },
+						{ 30, 97, 153, 93, 73, 5, 19 },
+						{ 29, 856, 838, 88, 75, 8, 17 },
+						{ 29, 257, 672, 75, 82, 16, 10 },
+						{ 29, 605, 491, 68, 89, 16, 3 },
+						{ 29, 627, 390, 64, 92, 14, 0 },
+						{ 29, 826, 390, 64, 91, 14, 1 },
+						{ 29, 73, 583, 78, 86, 6, 6 },
+						{ 29, 699, 583, 90, 83, 0, 9 },
+						{ 29, 578, 672, 89, 80, 5, 12 },
+						{ 29, 756, 672, 84, 80, 9, 12 },
+						{ 29, 382, 583, 74, 85, 17, 7 },
+						{ 29, 675, 491, 68, 89, 16, 3 },
+						{ 29, 693, 390, 62, 92, 18, 0 },
+						{ 29, 534, 491, 69, 89, 12, 3 },
+						{ 29, 222, 583, 80, 85, 6, 7 },
+						{ 29, 334, 672, 93, 81, 0, 11 },
+						{ 29, 312, 756, 90, 78, 5, 14 },
+						{ 29, 80, 756, 84, 79, 10, 13 },
+						{ 29, 617, 583, 80, 84, 11, 8 },
+						{ 29, 458, 491, 74, 89, 10, 3 },
+						{ 29, 559, 390, 66, 92, 14, 0 },
+						{ 29, 757, 390, 67, 91, 13, 1 },
+						{ 29, 925, 491, 78, 87, 6, 5 },
+						{ 29, 791, 583, 89, 83, 1, 9 },
 					},
 				},
 				roar = {
-					fps = 20,
-					fw = 138,
+					fps = 33,
+					fw = 139,
 					fh = 105,
-					ox = 41,
+					ox = 42,
 					oy = 105,
 					frames = {
-						{ 18, 625, 519, 87, 73, 9, 32 },
-						{ 18, 625, 519, 87, 73, 9, 32 },
-						{ 18, 666, 443, 88, 73, 8, 32 },
-						{ 18, 666, 443, 88, 73, 8, 32 },
-						{ 18, 80, 154, 48, 105, 18, 0 },
-						{ 18, 80, 154, 48, 105, 18, 0 },
-						{ 18, 255, 154, 61, 95, 0, 10 },
-						{ 18, 255, 154, 61, 95, 0, 10 },
-						{ 18, 94, 363, 87, 78, 15, 27 },
-						{ 18, 94, 363, 87, 78, 15, 27 },
-						{ 18, 399, 744, 129, 70, 7, 35 },
-						{ 18, 504, 669, 126, 71, 12, 34 },
-						{ 18, 504, 669, 126, 71, 12, 34 },
-						{ 18, 2, 744, 84, 71, 22, 34 },
-						{ 18, 2, 744, 84, 71, 22, 34 },
-						{ 18, 424, 594, 80, 73, 21, 32 },
-						{ 18, 424, 594, 80, 73, 21, 32 },
-						{ 18, 506, 594, 80, 73, 16, 32 },
-						{ 18, 506, 594, 80, 73, 16, 32 },
-						{ 18, 588, 594, 76, 73, 20, 32 },
-						{ 18, 588, 594, 76, 73, 20, 32 },
-						{ 18, 2, 669, 74, 73, 22, 32 },
+						{ 30, 2, 378, 87, 73, 10, 32 },
+						{ 30, 91, 378, 87, 73, 10, 32 },
+						{ 30, 2, 228, 88, 73, 9, 32 },
+						{ 30, 92, 228, 88, 73, 9, 32 },
+						{ 30, 623, 378, 86, 73, 10, 32 },
+						{ 29, 304, 583, 76, 85, 13, 20 },
+						{ 29, 876, 272, 51, 99, 17, 6 },
+						{ 29, 374, 272, 48, 105, 19, 0 },
+						{ 29, 631, 272, 55, 100, 7, 5 },
+						{ 29, 313, 390, 62, 94, 0, 11 },
+						{ 29, 250, 390, 61, 95, 1, 10 },
+						{ 29, 688, 272, 55, 100, 8, 5 },
+						{ 29, 315, 272, 57, 105, 16, 0 },
+						{ 29, 404, 756, 87, 78, 16, 27 },
+						{ 30, 724, 753, 94, 71, 13, 34 },
+						{ 30, 501, 753, 113, 71, 9, 34 },
+						{ 30, 133, 900, 124, 70, 7, 35 },
+						{ 30, 2, 900, 129, 70, 8, 35 },
+						{ 30, 373, 753, 126, 71, 13, 34 },
+						{ 31, 98, 2, 91, 70, 16, 35 },
+						{ 30, 90, 827, 86, 71, 21, 34 },
+						{ 30, 351, 827, 84, 71, 23, 34 },
+						{ 30, 437, 827, 84, 71, 23, 34 },
+						{ 30, 765, 678, 84, 72, 22, 33 },
+						{ 30, 851, 678, 83, 72, 22, 33 },
+						{ 30, 330, 528, 80, 73, 22, 32 },
+						{ 30, 412, 528, 80, 73, 19, 32 },
+						{ 30, 494, 528, 80, 73, 17, 32 },
+						{ 30, 576, 528, 80, 73, 17, 32 },
+						{ 30, 658, 528, 80, 73, 17, 32 },
+						{ 30, 740, 528, 79, 73, 18, 32 },
+						{ 30, 821, 528, 78, 73, 19, 32 },
+						{ 30, 158, 603, 76, 73, 21, 32 },
+						{ 30, 544, 603, 75, 73, 22, 32 },
+						{ 30, 78, 678, 74, 73, 23, 32 },
+						{ 30, 154, 678, 74, 73, 23, 32 },
 					},
 				},
 				death = {
-					fps = 20,
-					fw = 101,
+					fps = 33,
+					fw = 102,
 					fh = 79,
-					ox = 33,
+					ox = 34,
 					oy = 79,
 					frames = {
-						{ 18, 714, 519, 87, 73, 1, 6 },
-						{ 18, 714, 519, 87, 73, 1, 6 },
-						{ 18, 891, 519, 86, 73, 2, 6 },
-						{ 18, 891, 519, 86, 73, 2, 6 },
-						{ 18, 331, 363, 75, 77, 13, 2 },
-						{ 18, 331, 363, 75, 77, 13, 2 },
-						{ 18, 867, 272, 71, 79, 14, 0 },
-						{ 18, 867, 272, 71, 79, 14, 0 },
-						{ 18, 408, 363, 73, 76, 14, 3 },
-						{ 18, 408, 363, 73, 76, 14, 3 },
-						{ 18, 171, 744, 78, 71, 14, 8 },
-						{ 18, 182, 817, 81, 70, 14, 9 },
-						{ 18, 182, 817, 81, 70, 14, 9 },
-						{ 18, 260, 889, 94, 64, 7, 15 },
-						{ 18, 260, 889, 94, 64, 7, 15 },
-						{ 18, 194, 955, 100, 58, 0, 21 },
-						{ 18, 194, 955, 100, 58, 0, 21 },
-						{ 18, 296, 955, 99, 58, 1, 21 },
-						{ 18, 296, 955, 99, 58, 1, 21 },
-						{ 18, 397, 955, 99, 58, 1, 21 },
-						{ 18, 397, 955, 99, 58, 1, 21 },
-						{ 18, 498, 955, 99, 58, 1, 21 },
+						{ 30, 180, 378, 87, 73, 2, 6 },
+						{ 30, 269, 378, 87, 73, 2, 6 },
+						{ 30, 358, 378, 87, 73, 2, 6 },
+						{ 30, 711, 378, 86, 73, 3, 6 },
+						{ 29, 670, 916, 83, 74, 5, 5 },
+						{ 29, 2, 916, 80, 75, 8, 4 },
+						{ 29, 267, 838, 76, 76, 11, 3 },
+						{ 29, 796, 756, 75, 77, 14, 2 },
+						{ 29, 873, 756, 72, 77, 15, 2 },
+						{ 29, 166, 756, 71, 79, 15, 0 },
+						{ 29, 239, 756, 71, 79, 15, 0 },
+						{ 29, 493, 756, 72, 78, 15, 1 },
+						{ 29, 947, 756, 72, 77, 15, 2 },
+						{ 29, 345, 838, 73, 76, 15, 3 },
+						{ 30, 561, 2, 74, 74, 15, 5 },
+						{ 30, 159, 753, 75, 72, 15, 7 },
+						{ 30, 765, 827, 77, 71, 15, 8 },
+						{ 30, 606, 827, 78, 71, 15, 8 },
+						{ 31, 811, 2, 81, 70, 15, 9 },
+						{ 31, 725, 2, 84, 70, 15, 9 },
+						{ 31, 580, 74, 87, 68, 14, 11 },
+						{ 31, 814, 74, 91, 67, 11, 12 },
+						{ 31, 2, 214, 94, 64, 8, 15 },
+						{ 31, 2, 280, 99, 58, 2, 21 },
+						{ 31, 305, 340, 100, 57, 0, 22 },
+						{ 31, 904, 214, 100, 58, 1, 21 },
+						{ 31, 103, 280, 99, 58, 2, 21 },
+						{ 31, 204, 280, 99, 58, 2, 21 },
+						{ 31, 305, 280, 99, 58, 2, 21 },
+						{ 31, 406, 280, 99, 58, 2, 21 },
+						{ 31, 507, 280, 99, 58, 2, 21 },
+						{ 31, 608, 280, 99, 58, 2, 21 },
+						{ 31, 709, 280, 99, 58, 2, 21 },
+						{ 31, 810, 280, 99, 58, 2, 21 },
+						{ 31, 911, 280, 99, 58, 2, 21 },
+						{ 31, 2, 340, 99, 58, 2, 21 },
 					},
 				},
 				fx_slam = {
@@ -21562,17 +23432,17 @@ return {
 					ox = 47,
 					oy = 61,
 					frames = {
-						{ 19, 683, 56, 40, 12, 27, 49 },
-						{ 19, 165, 56, 75, 29, 10, 32 },
-						{ 18, 801, 955, 89, 53, 2, 8 },
-						{ 18, 599, 955, 92, 58, 1, 3 },
-						{ 18, 687, 889, 93, 60, 0, 1 },
-						{ 18, 519, 889, 94, 61, 0, 0 },
-						{ 18, 782, 889, 92, 60, 1, 0 },
-						{ 18, 876, 889, 92, 60, 1, 0 },
-						{ 18, 2, 955, 83, 59, 6, 1 },
-						{ 19, 515, 56, 70, 17, 12, 43 },
-						{ 19, 803, 56, 57, 3, 19, 55 },
+						{ 31, 266, 441, 40, 12, 27, 49 },
+						{ 31, 726, 400, 75, 29, 10, 32 },
+						{ 31, 407, 340, 89, 53, 2, 8 },
+						{ 31, 103, 340, 92, 58, 1, 3 },
+						{ 31, 429, 214, 93, 60, 0, 1 },
+						{ 31, 261, 214, 94, 61, 0, 0 },
+						{ 31, 524, 214, 92, 60, 1, 0 },
+						{ 31, 618, 214, 92, 60, 1, 0 },
+						{ 31, 712, 214, 83, 59, 6, 1 },
+						{ 31, 98, 441, 70, 17, 12, 43 },
+						{ 31, 386, 441, 57, 3, 19, 55 },
 					},
 				},
 				fx_sweep = {
@@ -21582,17 +23452,17 @@ return {
 					ox = 45,
 					oy = 44,
 					frames = {
-						{ 19, 725, 56, 40, 10, 26, 23 },
-						{ 19, 587, 56, 64, 17, 12, 19 },
-						{ 19, 278, 56, 85, 23, 3, 17 },
-						{ 19, 2, 56, 87, 32, 2, 10 },
-						{ 19, 674, 2, 88, 36, 1, 8 },
-						{ 19, 583, 2, 89, 36, 1, 8 },
-						{ 19, 496, 2, 85, 38, 2, 6 },
-						{ 19, 413, 2, 81, 39, 4, 5 },
-						{ 19, 844, 2, 69, 33, 11, 7 },
-						{ 19, 419, 56, 46, 18, 20, 16 },
-						{ 19, 767, 56, 34, 7, 27, 22 },
+						{ 31, 308, 441, 40, 10, 26, 23 },
+						{ 31, 170, 441, 64, 17, 12, 19 },
+						{ 31, 839, 400, 85, 23, 3, 17 },
+						{ 31, 563, 400, 87, 32, 2, 10 },
+						{ 31, 263, 400, 88, 36, 1, 8 },
+						{ 31, 172, 400, 89, 36, 1, 8 },
+						{ 31, 85, 400, 85, 38, 2, 6 },
+						{ 31, 2, 400, 81, 39, 4, 5 },
+						{ 31, 433, 400, 69, 33, 11, 7 },
+						{ 31, 2, 441, 46, 18, 20, 16 },
+						{ 31, 350, 441, 34, 7, 27, 22 },
 					},
 				},
 				fx_alarm = {
@@ -21602,17 +23472,17 @@ return {
 					ox = 34,
 					oy = 150,
 					frames = {
-						{ 19, 373, 2, 38, 40, 14, 110 },
-						{ 19, 109, 2, 38, 51, 14, 99 },
-						{ 18, 130, 154, 38, 104, 14, 46 },
-						{ 18, 257, 2, 54, 150, 6, 0 },
-						{ 18, 197, 2, 58, 150, 4, 0 },
-						{ 18, 135, 2, 60, 150, 3, 0 },
-						{ 18, 2, 2, 66, 150, 0, 0 },
-						{ 18, 70, 2, 63, 150, 2, 0 },
-						{ 18, 313, 2, 58, 143, 6, 7 },
-						{ 18, 373, 2, 52, 141, 6, 9 },
-						{ 18, 221, 154, 32, 98, 17, 52 },
+						{ 31, 922, 340, 38, 40, 14, 110 },
+						{ 31, 658, 340, 38, 51, 14, 99 },
+						{ 29, 424, 272, 38, 104, 14, 46 },
+						{ 29, 257, 2, 54, 150, 6, 0 },
+						{ 29, 197, 2, 58, 150, 4, 0 },
+						{ 29, 135, 2, 60, 150, 3, 0 },
+						{ 29, 2, 2, 66, 150, 0, 0 },
+						{ 29, 70, 2, 63, 150, 2, 0 },
+						{ 29, 313, 2, 58, 143, 6, 7 },
+						{ 29, 373, 2, 52, 141, 6, 9 },
+						{ 29, 109, 390, 32, 98, 17, 52 },
 					},
 				},
 				fx_bell = {
@@ -21622,17 +23492,17 @@ return {
 					ox = 62,
 					oy = 70,
 					frames = {
-						{ 19, 467, 56, 46, 18, 39, 49 },
-						{ 19, 915, 2, 57, 33, 33, 34 },
-						{ 18, 693, 955, 106, 57, 9, 13 },
-						{ 18, 847, 817, 122, 65, 1, 5 },
-						{ 18, 530, 744, 123, 70, 0, 0 },
-						{ 18, 655, 744, 123, 70, 0, 0 },
-						{ 18, 143, 889, 115, 64, 4, 6 },
-						{ 18, 356, 889, 105, 63, 9, 7 },
-						{ 19, 2, 2, 105, 52, 9, 11 },
-						{ 19, 764, 2, 78, 33, 27, 16 },
-						{ 19, 365, 56, 52, 18, 37, 26 },
+						{ 31, 50, 441, 46, 18, 39, 49 },
+						{ 31, 504, 400, 57, 33, 33, 34 },
+						{ 31, 197, 340, 106, 57, 9, 13 },
+						{ 31, 322, 145, 122, 65, 1, 5 },
+						{ 30, 259, 900, 123, 70, 0, 0 },
+						{ 30, 384, 900, 123, 70, 0, 0 },
+						{ 31, 835, 145, 115, 64, 4, 6 },
+						{ 31, 98, 214, 105, 63, 9, 7 },
+						{ 31, 551, 340, 105, 52, 9, 11 },
+						{ 31, 353, 400, 78, 33, 27, 16 },
+						{ 31, 926, 400, 52, 18, 37, 26 },
 					},
 				},
 				fx_box = {
@@ -21642,13 +23512,13 @@ return {
 					ox = 28,
 					oy = 62,
 					frames = {
-						{ 19, 129, 56, 34, 30, 11, 21 },
-						{ 18, 892, 955, 51, 53, 1, 7 },
-						{ 18, 87, 955, 55, 59, 0, 3 },
-						{ 18, 463, 889, 54, 62, 0, 0 },
-						{ 18, 144, 955, 48, 59, 3, 2 },
-						{ 19, 325, 2, 46, 42, 3, 11 },
-						{ 19, 653, 56, 28, 16, 11, 32 },
+						{ 31, 690, 400, 34, 30, 11, 21 },
+						{ 31, 498, 340, 51, 53, 1, 7 },
+						{ 31, 797, 214, 55, 59, 0, 3 },
+						{ 31, 205, 214, 54, 62, 0, 0 },
+						{ 31, 854, 214, 48, 59, 3, 2 },
+						{ 31, 874, 340, 46, 42, 3, 11 },
+						{ 31, 236, 441, 28, 16, 11, 32 },
 					},
 				},
 				fx_vanish = {
@@ -21658,13 +23528,13 @@ return {
 					ox = 35,
 					oy = 78,
 					frames = {
-						{ 19, 242, 56, 34, 25, 16, 53 },
-						{ 19, 272, 2, 51, 43, 8, 35 },
-						{ 18, 730, 817, 65, 67, 1, 11 },
-						{ 18, 330, 744, 67, 71, 0, 7 },
-						{ 18, 242, 443, 67, 74, 0, 4 },
-						{ 18, 183, 363, 66, 78, 0, 0 },
-						{ 18, 797, 817, 48, 67, 9, 7 },
+						{ 31, 803, 400, 34, 25, 16, 53 },
+						{ 31, 821, 340, 51, 43, 8, 35 },
+						{ 31, 2, 145, 65, 67, 1, 11 },
+						{ 30, 844, 827, 67, 71, 0, 7 },
+						{ 30, 710, 2, 67, 74, 0, 4 },
+						{ 29, 567, 756, 66, 78, 0, 0 },
+						{ 31, 69, 145, 48, 67, 9, 7 },
 					},
 				},
 				fx_roar = {
@@ -21674,322 +23544,603 @@ return {
 					ox = 48,
 					oy = 92,
 					frames = {
-						{ 19, 211, 2, 59, 47, 19, 42 },
-						{ 18, 615, 889, 70, 61, 14, 28 },
-						{ 18, 259, 272, 93, 88, 2, 1 },
-						{ 18, 869, 154, 97, 89, 0, 0 },
-						{ 18, 401, 154, 97, 92, 0, 0 },
-						{ 18, 2, 272, 95, 89, 2, 1 },
-						{ 18, 699, 154, 95, 90, 1, 0 },
-						{ 18, 99, 272, 88, 89, 4, 0 },
-						{ 18, 705, 272, 85, 83, 6, 5 },
-						{ 18, 651, 817, 77, 67, 10, 10 },
-						{ 19, 149, 2, 60, 50, 20, 26 },
-						{ 19, 91, 56, 36, 31, 31, 39 },
+						{ 31, 760, 340, 59, 47, 19, 42 },
+						{ 31, 357, 214, 70, 61, 14, 28 },
+						{ 29, 745, 491, 93, 88, 2, 1 },
+						{ 29, 172, 491, 97, 89, 0, 0 },
+						{ 29, 460, 390, 97, 92, 0, 0 },
+						{ 29, 271, 491, 95, 89, 2, 1 },
+						{ 29, 2, 491, 95, 90, 1, 0 },
+						{ 29, 368, 491, 88, 89, 4, 0 },
+						{ 29, 882, 583, 85, 83, 6, 5 },
+						{ 31, 907, 74, 77, 67, 10, 10 },
+						{ 31, 698, 340, 60, 50, 20, 26 },
+						{ 31, 652, 400, 36, 31, 31, 39 },
 					},
 				},
 			},
 		},
 		olddragon = {
 			name = "묵은 세머리",
-			fw = 129,
+			fw = 132,
 			fh = 89,
 			ox = 65,
 			oy = 89,
 			clips = {
 				idle = {
-					fps = 8,
-					fw = 129,
+					fps = 18,
+					fw = 132,
 					fh = 89,
 					ox = 65,
 					oy = 89,
 					frames = {
-						{ 21, 822, 2, 110, 68, 9, 21 },
-						{ 21, 2, 73, 110, 68, 9, 21 },
-						{ 21, 2, 73, 110, 68, 9, 21 },
-						{ 20, 266, 826, 111, 71, 9, 18 },
-						{ 20, 537, 747, 115, 74, 7, 15 },
-						{ 20, 337, 583, 117, 81, 4, 8 },
-						{ 20, 337, 583, 117, 81, 4, 8 },
-						{ 20, 124, 492, 129, 88, 0, 1 },
-						{ 20, 2, 492, 120, 89, 0, 0 },
-						{ 20, 2, 492, 120, 89, 0, 0 },
-						{ 20, 255, 492, 119, 88, 1, 1 },
-						{ 20, 636, 492, 118, 85, 0, 4 },
-						{ 20, 220, 583, 115, 82, 3, 7 },
-						{ 20, 220, 583, 115, 82, 3, 7 },
-						{ 20, 654, 747, 110, 72, 9, 17 },
-						{ 21, 114, 73, 110, 68, 9, 21 },
+						{ 34, 680, 584, 110, 68, 9, 21 },
+						{ 34, 792, 584, 110, 68, 9, 21 },
+						{ 34, 904, 584, 110, 68, 9, 21 },
+						{ 34, 851, 513, 111, 68, 9, 21 },
+						{ 34, 2, 442, 111, 69, 9, 20 },
+						{ 34, 115, 442, 111, 69, 9, 20 },
+						{ 34, 2, 298, 111, 70, 9, 19 },
+						{ 34, 232, 153, 111, 71, 9, 18 },
+						{ 34, 235, 79, 112, 72, 9, 17 },
+						{ 34, 225, 2, 115, 74, 7, 15 },
+						{ 33, 338, 845, 118, 76, 7, 13 },
+						{ 33, 479, 442, 122, 80, 4, 9 },
+						{ 33, 360, 442, 117, 81, 4, 8 },
+						{ 33, 509, 271, 119, 83, 1, 6 },
+						{ 33, 248, 183, 122, 85, 0, 4 },
+						{ 33, 780, 93, 126, 86, 1, 3 },
+						{ 33, 136, 93, 129, 88, 0, 1 },
+						{ 33, 2, 93, 132, 88, 0, 1 },
+						{ 33, 748, 2, 119, 89, 0, 0 },
+						{ 33, 626, 2, 120, 89, 0, 0 },
+						{ 33, 380, 2, 121, 89, 0, 0 },
+						{ 33, 256, 2, 122, 89, 0, 0 },
+						{ 33, 267, 93, 121, 88, 1, 1 },
+						{ 33, 390, 93, 119, 88, 1, 1 },
+						{ 33, 641, 93, 121, 87, 1, 2 },
+						{ 33, 129, 183, 117, 86, 2, 3 },
+						{ 33, 737, 183, 118, 85, 0, 4 },
+						{ 33, 630, 271, 117, 83, 1, 6 },
+						{ 33, 2, 442, 115, 82, 3, 7 },
+						{ 33, 724, 442, 115, 80, 3, 9 },
+						{ 33, 475, 526, 112, 79, 7, 10 },
+						{ 33, 579, 766, 111, 77, 8, 12 },
+						{ 34, 457, 2, 110, 74, 9, 15 },
+						{ 34, 349, 79, 110, 72, 9, 17 },
+						{ 34, 341, 298, 110, 70, 9, 19 },
+						{ 34, 2, 654, 110, 68, 9, 21 },
 					},
 				},
 				run = {
-					fps = 8,
-					fw = 129,
+					fps = 18,
+					fw = 132,
 					fh = 89,
 					ox = 65,
 					oy = 89,
 					frames = {
-						{ 21, 822, 2, 110, 68, 9, 21 },
-						{ 21, 2, 73, 110, 68, 9, 21 },
-						{ 21, 2, 73, 110, 68, 9, 21 },
-						{ 20, 266, 826, 111, 71, 9, 18 },
-						{ 20, 537, 747, 115, 74, 7, 15 },
-						{ 20, 337, 583, 117, 81, 4, 8 },
-						{ 20, 337, 583, 117, 81, 4, 8 },
-						{ 20, 124, 492, 129, 88, 0, 1 },
-						{ 20, 2, 492, 120, 89, 0, 0 },
-						{ 20, 2, 492, 120, 89, 0, 0 },
-						{ 20, 255, 492, 119, 88, 1, 1 },
-						{ 20, 636, 492, 118, 85, 0, 4 },
-						{ 20, 220, 583, 115, 82, 3, 7 },
-						{ 20, 220, 583, 115, 82, 3, 7 },
-						{ 20, 654, 747, 110, 72, 9, 17 },
-						{ 21, 114, 73, 110, 68, 9, 21 },
+						{ 34, 680, 584, 110, 68, 9, 21 },
+						{ 34, 792, 584, 110, 68, 9, 21 },
+						{ 34, 904, 584, 110, 68, 9, 21 },
+						{ 34, 851, 513, 111, 68, 9, 21 },
+						{ 34, 2, 442, 111, 69, 9, 20 },
+						{ 34, 115, 442, 111, 69, 9, 20 },
+						{ 34, 2, 298, 111, 70, 9, 19 },
+						{ 34, 232, 153, 111, 71, 9, 18 },
+						{ 34, 235, 79, 112, 72, 9, 17 },
+						{ 34, 225, 2, 115, 74, 7, 15 },
+						{ 33, 338, 845, 118, 76, 7, 13 },
+						{ 33, 479, 442, 122, 80, 4, 9 },
+						{ 33, 360, 442, 117, 81, 4, 8 },
+						{ 33, 509, 271, 119, 83, 1, 6 },
+						{ 33, 248, 183, 122, 85, 0, 4 },
+						{ 33, 780, 93, 126, 86, 1, 3 },
+						{ 33, 136, 93, 129, 88, 0, 1 },
+						{ 33, 2, 93, 132, 88, 0, 1 },
+						{ 33, 748, 2, 119, 89, 0, 0 },
+						{ 33, 626, 2, 120, 89, 0, 0 },
+						{ 33, 380, 2, 121, 89, 0, 0 },
+						{ 33, 256, 2, 122, 89, 0, 0 },
+						{ 33, 267, 93, 121, 88, 1, 1 },
+						{ 33, 390, 93, 119, 88, 1, 1 },
+						{ 33, 641, 93, 121, 87, 1, 2 },
+						{ 33, 129, 183, 117, 86, 2, 3 },
+						{ 33, 737, 183, 118, 85, 0, 4 },
+						{ 33, 630, 271, 117, 83, 1, 6 },
+						{ 33, 2, 442, 115, 82, 3, 7 },
+						{ 33, 724, 442, 115, 80, 3, 9 },
+						{ 33, 475, 526, 112, 79, 7, 10 },
+						{ 33, 579, 766, 111, 77, 8, 12 },
+						{ 34, 457, 2, 110, 74, 9, 15 },
+						{ 34, 349, 79, 110, 72, 9, 17 },
+						{ 34, 341, 298, 110, 70, 9, 19 },
+						{ 34, 2, 654, 110, 68, 9, 21 },
 					},
 				},
 				bite = {
-					fps = 20,
+					fps = 60,
 					fw = 127,
 					fh = 71,
 					ox = 61,
 					oy = 71,
 					frames = {
-						{ 21, 226, 73, 110, 68, 5, 3 },
-						{ 21, 226, 73, 110, 68, 5, 3 },
-						{ 20, 110, 899, 105, 70, 5, 1 },
-						{ 20, 217, 899, 104, 70, 5, 1 },
-						{ 20, 217, 899, 104, 70, 5, 1 },
-						{ 20, 2, 899, 106, 70, 4, 1 },
-						{ 20, 710, 899, 123, 69, 2, 2 },
-						{ 20, 774, 826, 125, 70, 1, 1 },
-						{ 20, 137, 826, 127, 71, 0, 0 },
-						{ 20, 137, 826, 127, 71, 0, 0 },
-						{ 20, 458, 899, 124, 69, 1, 2 },
-						{ 21, 130, 282, 115, 67, 4, 4 },
-						{ 21, 130, 282, 115, 67, 4, 4 },
-						{ 21, 247, 282, 110, 67, 5, 4 },
-						{ 21, 359, 282, 110, 67, 5, 4 },
-						{ 21, 359, 282, 110, 67, 5, 4 },
-						{ 21, 471, 282, 110, 67, 5, 4 },
+						{ 34, 114, 654, 110, 68, 5, 3 },
+						{ 34, 450, 864, 109, 68, 5, 3 },
+						{ 34, 450, 864, 109, 68, 5, 3 },
+						{ 34, 561, 864, 107, 68, 5, 3 },
+						{ 34, 2, 513, 106, 69, 5, 2 },
+						{ 34, 2, 513, 106, 69, 5, 2 },
+						{ 34, 676, 298, 106, 70, 5, 1 },
+						{ 34, 892, 298, 105, 70, 5, 1 },
+						{ 34, 892, 298, 105, 70, 5, 1 },
+						{ 34, 2, 370, 105, 70, 5, 1 },
+						{ 34, 2, 370, 105, 70, 5, 1 },
+						{ 34, 109, 370, 105, 70, 5, 1 },
+						{ 34, 323, 370, 104, 70, 5, 1 },
+						{ 34, 323, 370, 104, 70, 5, 1 },
+						{ 34, 675, 153, 103, 71, 5, 0 },
+						{ 34, 569, 153, 104, 71, 5, 0 },
+						{ 34, 569, 153, 104, 71, 5, 0 },
+						{ 34, 216, 370, 105, 70, 3, 1 },
+						{ 34, 784, 298, 106, 70, 4, 1 },
+						{ 34, 784, 298, 106, 70, 4, 1 },
+						{ 34, 788, 226, 115, 70, 3, 1 },
+						{ 34, 665, 226, 121, 70, 2, 1 },
+						{ 34, 816, 370, 123, 69, 2, 2 },
+						{ 34, 538, 226, 125, 70, 1, 1 },
+						{ 34, 741, 79, 127, 71, 0, 0 },
+						{ 34, 870, 79, 126, 71, 0, 0 },
+						{ 34, 410, 226, 126, 70, 0, 1 },
+						{ 34, 410, 226, 126, 70, 0, 1 },
+						{ 34, 564, 370, 124, 69, 1, 2 },
+						{ 35, 258, 71, 121, 67, 2, 4 },
+						{ 35, 258, 71, 121, 67, 2, 4 },
+						{ 35, 381, 71, 118, 67, 3, 4 },
+						{ 35, 621, 71, 115, 67, 4, 4 },
+						{ 35, 621, 71, 115, 67, 4, 4 },
+						{ 35, 738, 71, 113, 67, 3, 4 },
+						{ 35, 342, 140, 110, 67, 5, 4 },
+						{ 35, 342, 140, 110, 67, 5, 4 },
+						{ 35, 454, 140, 110, 67, 5, 4 },
+						{ 35, 566, 140, 110, 67, 5, 4 },
+						{ 35, 678, 140, 110, 67, 5, 4 },
+						{ 35, 678, 140, 110, 67, 5, 4 },
+						{ 35, 790, 140, 110, 67, 5, 4 },
+						{ 35, 902, 140, 110, 67, 5, 4 },
+						{ 35, 902, 140, 110, 67, 5, 4 },
+						{ 35, 2, 209, 110, 67, 5, 4 },
+						{ 35, 114, 209, 110, 67, 5, 4 },
+						{ 35, 114, 209, 110, 67, 5, 4 },
+						{ 35, 226, 209, 110, 67, 5, 4 },
+						{ 35, 338, 209, 110, 67, 5, 4 },
+						{ 35, 338, 209, 110, 67, 5, 4 },
+						{ 35, 450, 209, 110, 67, 5, 4 },
 					},
 				},
 				breath = {
-					fps = 20,
-					fw = 119,
+					fps = 60,
+					fw = 120,
 					fh = 82,
-					ox = 62,
+					ox = 63,
 					oy = 82,
 					frames = {
-						{ 21, 338, 73, 110, 68, 6, 14 },
-						{ 21, 338, 73, 110, 68, 6, 14 },
-						{ 20, 379, 826, 111, 71, 6, 11 },
-						{ 20, 379, 826, 111, 71, 6, 11 },
-						{ 20, 379, 826, 111, 71, 6, 11 },
-						{ 20, 2, 747, 110, 77, 6, 5 },
-						{ 20, 2, 747, 110, 77, 6, 5 },
-						{ 20, 837, 583, 109, 78, 6, 4 },
-						{ 20, 837, 583, 109, 78, 6, 4 },
-						{ 20, 708, 668, 113, 77, 2, 5 },
-						{ 20, 122, 668, 117, 77, 2, 5 },
-						{ 20, 2, 668, 118, 77, 1, 5 },
-						{ 20, 2, 668, 118, 77, 1, 5 },
-						{ 20, 2, 668, 118, 77, 1, 5 },
-						{ 20, 99, 583, 119, 82, 0, 0 },
-						{ 20, 99, 583, 119, 82, 0, 0 },
-						{ 20, 241, 668, 117, 77, 2, 5 },
-						{ 20, 241, 668, 117, 77, 2, 5 },
-						{ 20, 360, 668, 114, 77, 5, 5 },
-						{ 20, 360, 668, 114, 77, 5, 5 },
-						{ 20, 360, 668, 114, 77, 5, 5 },
-						{ 20, 835, 899, 110, 69, 6, 13 },
-						{ 20, 835, 899, 110, 69, 6, 13 },
-						{ 21, 450, 73, 110, 68, 6, 14 },
+						{ 34, 226, 654, 110, 68, 7, 14 },
+						{ 34, 226, 654, 110, 68, 7, 14 },
+						{ 34, 338, 654, 110, 68, 7, 14 },
+						{ 34, 338, 654, 110, 68, 7, 14 },
+						{ 34, 228, 442, 110, 69, 7, 13 },
+						{ 34, 228, 442, 110, 69, 7, 13 },
+						{ 34, 345, 153, 111, 71, 7, 11 },
+						{ 34, 345, 153, 111, 71, 7, 11 },
+						{ 34, 345, 153, 111, 71, 7, 11 },
+						{ 34, 683, 2, 111, 73, 7, 9 },
+						{ 34, 683, 2, 111, 73, 7, 9 },
+						{ 33, 118, 924, 111, 76, 7, 6 },
+						{ 33, 118, 924, 111, 76, 7, 6 },
+						{ 33, 231, 924, 111, 76, 7, 6 },
+						{ 33, 231, 924, 111, 76, 7, 6 },
+						{ 33, 231, 924, 111, 76, 7, 6 },
+						{ 33, 805, 766, 110, 77, 7, 5 },
+						{ 33, 805, 766, 110, 77, 7, 5 },
+						{ 33, 2, 845, 110, 77, 7, 5 },
+						{ 33, 2, 845, 110, 77, 7, 5 },
+						{ 33, 2, 845, 110, 77, 7, 5 },
+						{ 33, 114, 845, 110, 77, 6, 5 },
+						{ 33, 114, 845, 110, 77, 6, 5 },
+						{ 33, 226, 845, 110, 77, 6, 5 },
+						{ 33, 226, 845, 110, 77, 6, 5 },
+						{ 33, 840, 607, 109, 78, 7, 4 },
+						{ 33, 840, 607, 109, 78, 7, 4 },
+						{ 33, 692, 766, 111, 77, 5, 5 },
+						{ 33, 726, 607, 112, 78, 4, 4 },
+						{ 33, 234, 766, 113, 77, 3, 5 },
+						{ 33, 640, 687, 117, 77, 3, 5 },
+						{ 33, 520, 687, 118, 77, 2, 5 },
+						{ 33, 520, 687, 118, 77, 2, 5 },
+						{ 33, 603, 442, 119, 80, 1, 2 },
+						{ 33, 603, 442, 119, 80, 1, 2 },
+						{ 33, 615, 358, 119, 82, 1, 0 },
+						{ 33, 615, 358, 119, 82, 1, 0 },
+						{ 33, 371, 358, 120, 82, 0, 0 },
+						{ 33, 371, 358, 120, 82, 0, 0 },
+						{ 33, 119, 442, 119, 81, 1, 1 },
+						{ 33, 119, 442, 119, 81, 1, 1 },
+						{ 33, 736, 358, 119, 82, 1, 0 },
+						{ 33, 736, 358, 119, 82, 1, 0 },
+						{ 33, 857, 358, 118, 82, 2, 0 },
+						{ 33, 857, 358, 118, 82, 2, 0 },
+						{ 33, 240, 442, 118, 81, 2, 1 },
+						{ 33, 240, 442, 118, 81, 2, 1 },
+						{ 33, 759, 687, 117, 77, 3, 5 },
+						{ 33, 759, 687, 117, 77, 3, 5 },
+						{ 33, 698, 845, 116, 76, 4, 6 },
+						{ 33, 698, 845, 116, 76, 4, 6 },
+						{ 33, 816, 845, 115, 76, 5, 6 },
+						{ 33, 816, 845, 115, 76, 5, 6 },
+						{ 33, 816, 845, 115, 76, 5, 6 },
+						{ 33, 878, 687, 114, 77, 6, 5 },
+						{ 33, 878, 687, 114, 77, 6, 5 },
+						{ 33, 349, 766, 113, 77, 7, 5 },
+						{ 33, 349, 766, 113, 77, 7, 5 },
+						{ 34, 120, 79, 113, 72, 7, 10 },
+						{ 34, 120, 79, 113, 72, 7, 10 },
+						{ 34, 458, 153, 109, 71, 7, 11 },
+						{ 34, 458, 153, 109, 71, 7, 11 },
+						{ 34, 565, 298, 109, 70, 7, 12 },
+						{ 34, 565, 298, 109, 70, 7, 12 },
+						{ 34, 340, 442, 110, 69, 7, 13 },
+						{ 34, 340, 442, 110, 69, 7, 13 },
+						{ 34, 450, 654, 110, 68, 7, 14 },
+						{ 34, 450, 654, 110, 68, 7, 14 },
+						{ 34, 562, 654, 110, 68, 7, 14 },
+						{ 34, 562, 654, 110, 68, 7, 14 },
+						{ 34, 674, 654, 110, 68, 7, 14 },
+						{ 34, 674, 654, 110, 68, 7, 14 },
 					},
 				},
 				spit = {
-					fps = 20,
-					fw = 163,
+					fps = 60,
+					fw = 164,
 					fh = 110,
 					ox = 66,
 					oy = 110,
 					frames = {
-						{ 21, 562, 73, 110, 68, 10, 42 },
-						{ 21, 674, 73, 110, 68, 10, 42 },
-						{ 21, 674, 73, 110, 68, 10, 42 },
-						{ 20, 476, 668, 114, 77, 7, 33 },
-						{ 20, 719, 583, 116, 78, 4, 32 },
-						{ 20, 719, 583, 116, 78, 4, 32 },
-						{ 20, 392, 492, 121, 85, 1, 25 },
-						{ 20, 880, 394, 121, 89, 1, 21 },
-						{ 20, 365, 394, 121, 92, 2, 18 },
-						{ 20, 829, 292, 121, 96, 3, 14 },
-						{ 20, 829, 292, 121, 96, 3, 14 },
-						{ 20, 82, 176, 163, 110, 0, 0 },
-						{ 21, 583, 282, 110, 67, 10, 43 },
-						{ 21, 583, 282, 110, 67, 10, 43 },
-						{ 21, 786, 73, 110, 68, 10, 42 },
-						{ 21, 2, 2, 110, 69, 10, 41 },
+						{ 34, 786, 654, 110, 68, 10, 42 },
+						{ 34, 898, 654, 110, 68, 10, 42 },
+						{ 34, 898, 654, 110, 68, 10, 42 },
+						{ 34, 2, 724, 110, 68, 10, 42 },
+						{ 34, 2, 724, 110, 68, 10, 42 },
+						{ 34, 115, 298, 111, 70, 10, 40 },
+						{ 34, 228, 298, 111, 70, 10, 40 },
+						{ 34, 228, 298, 111, 70, 10, 40 },
+						{ 34, 796, 2, 111, 73, 10, 37 },
+						{ 34, 796, 2, 111, 73, 10, 37 },
+						{ 33, 2, 924, 114, 76, 7, 34 },
+						{ 33, 2, 766, 114, 77, 7, 33 },
+						{ 33, 2, 766, 114, 77, 7, 33 },
+						{ 33, 609, 607, 115, 78, 6, 32 },
+						{ 33, 609, 607, 115, 78, 6, 32 },
+						{ 33, 491, 607, 116, 78, 4, 32 },
+						{ 33, 242, 526, 116, 79, 3, 31 },
+						{ 33, 242, 526, 116, 79, 3, 31 },
+						{ 33, 2, 526, 118, 79, 2, 31 },
+						{ 33, 2, 526, 118, 79, 2, 31 },
+						{ 33, 129, 607, 120, 78, 2, 32 },
+						{ 33, 2, 358, 121, 82, 1, 28 },
+						{ 33, 372, 183, 121, 85, 1, 25 },
+						{ 33, 503, 2, 121, 89, 1, 21 },
+						{ 32, 742, 811, 121, 92, 2, 18 },
+						{ 32, 131, 811, 121, 96, 3, 14 },
+						{ 32, 2, 711, 132, 98, 3, 12 },
+						{ 32, 371, 400, 141, 102, 2, 8 },
+						{ 32, 371, 400, 141, 102, 2, 8 },
+						{ 32, 2, 292, 149, 106, 1, 4 },
+						{ 32, 729, 176, 157, 109, 1, 1 },
+						{ 32, 82, 176, 163, 110, 1, 0 },
+						{ 32, 247, 176, 163, 110, 0, 0 },
+						{ 32, 412, 176, 158, 110, 5, 0 },
+						{ 32, 412, 176, 158, 110, 5, 0 },
+						{ 32, 572, 176, 155, 110, 9, 0 },
+						{ 35, 562, 209, 110, 67, 10, 43 },
+						{ 35, 674, 209, 110, 67, 10, 43 },
+						{ 35, 786, 209, 110, 67, 10, 43 },
+						{ 35, 786, 209, 110, 67, 10, 43 },
+						{ 35, 898, 209, 110, 67, 10, 43 },
+						{ 34, 114, 724, 110, 68, 10, 42 },
+						{ 34, 226, 724, 110, 68, 10, 42 },
+						{ 34, 338, 724, 110, 68, 10, 42 },
+						{ 34, 452, 442, 110, 69, 10, 41 },
+						{ 34, 452, 442, 110, 69, 10, 41 },
+						{ 34, 564, 442, 110, 69, 10, 41 },
+						{ 34, 676, 442, 110, 69, 10, 41 },
 					},
 				},
 				tail = {
-					fps = 20,
-					fw = 148,
-					fh = 80,
-					ox = 90,
-					oy = 77,
+					fps = 60,
+					fw = 154,
+					fh = 82,
+					ox = 96,
+					oy = 79,
 					frames = {
-						{ 21, 898, 73, 110, 68, 34, 9 },
-						{ 21, 898, 73, 110, 68, 34, 9 },
-						{ 21, 483, 2, 111, 68, 33, 9 },
-						{ 21, 369, 2, 112, 68, 32, 9 },
-						{ 21, 369, 2, 112, 68, 32, 9 },
-						{ 20, 592, 668, 114, 77, 31, 0 },
-						{ 20, 584, 899, 124, 69, 23, 8 },
-						{ 20, 323, 899, 133, 69, 14, 8 },
-						{ 21, 242, 2, 125, 68, 23, 9 },
-						{ 21, 242, 2, 125, 68, 23, 9 },
-						{ 20, 634, 826, 138, 70, 10, 10 },
-						{ 21, 786, 143, 147, 67, 1, 10 },
-						{ 21, 786, 143, 147, 67, 1, 10 },
-						{ 21, 2, 213, 146, 67, 0, 10 },
-						{ 21, 150, 213, 130, 67, 15, 10 },
-						{ 21, 150, 213, 130, 67, 15, 10 },
-						{ 21, 596, 2, 111, 68, 33, 9 },
+						{ 34, 450, 724, 110, 68, 40, 11 },
+						{ 34, 562, 724, 110, 68, 40, 11 },
+						{ 34, 674, 724, 110, 68, 40, 11 },
+						{ 34, 786, 724, 110, 68, 40, 11 },
+						{ 34, 898, 724, 110, 68, 40, 11 },
+						{ 34, 898, 724, 110, 68, 40, 11 },
+						{ 34, 2, 584, 111, 68, 38, 11 },
+						{ 34, 115, 584, 111, 68, 38, 11 },
+						{ 34, 228, 584, 111, 68, 39, 11 },
+						{ 34, 623, 513, 112, 68, 38, 11 },
+						{ 34, 341, 584, 111, 68, 39, 11 },
+						{ 34, 737, 513, 112, 68, 38, 11 },
+						{ 34, 569, 2, 112, 73, 39, 6 },
+						{ 34, 342, 2, 113, 74, 38, 5 },
+						{ 33, 904, 924, 114, 75, 37, 4 },
+						{ 33, 786, 924, 116, 75, 35, 4 },
+						{ 33, 786, 924, 116, 75, 35, 4 },
+						{ 33, 458, 845, 118, 76, 33, 3 },
+						{ 33, 578, 845, 118, 76, 33, 3 },
+						{ 33, 118, 766, 114, 77, 37, 2 },
+						{ 33, 360, 526, 113, 79, 39, 0 },
+						{ 33, 251, 607, 118, 78, 34, 1 },
+						{ 34, 690, 370, 124, 69, 29, 10 },
+						{ 34, 429, 370, 133, 69, 20, 10 },
+						{ 34, 496, 513, 125, 68, 29, 11 },
+						{ 34, 110, 513, 128, 68, 26, 11 },
+						{ 34, 110, 513, 128, 68, 26, 11 },
+						{ 34, 277, 226, 131, 70, 23, 12 },
+						{ 34, 277, 226, 131, 70, 23, 12 },
+						{ 34, 2, 226, 138, 70, 16, 12 },
+						{ 34, 2, 226, 138, 70, 16, 12 },
+						{ 34, 154, 934, 147, 67, 7, 12 },
+						{ 34, 154, 934, 147, 67, 7, 12 },
+						{ 34, 825, 864, 152, 67, 1, 12 },
+						{ 34, 825, 864, 152, 67, 1, 12 },
+						{ 34, 670, 864, 153, 67, 0, 12 },
+						{ 34, 670, 864, 153, 67, 0, 12 },
+						{ 34, 2, 934, 150, 67, 2, 12 },
+						{ 34, 2, 934, 150, 67, 2, 12 },
+						{ 34, 303, 934, 146, 67, 6, 12 },
+						{ 34, 303, 934, 146, 67, 6, 12 },
+						{ 34, 451, 934, 139, 67, 12, 12 },
+						{ 34, 451, 934, 139, 67, 12, 12 },
+						{ 34, 592, 934, 130, 67, 21, 12 },
+						{ 34, 592, 934, 130, 67, 21, 12 },
+						{ 35, 501, 71, 118, 67, 31, 12 },
+						{ 35, 501, 71, 118, 67, 31, 12 },
+						{ 35, 2, 140, 112, 67, 39, 12 },
+						{ 35, 2, 140, 112, 67, 39, 12 },
+						{ 34, 454, 584, 111, 68, 39, 11 },
+						{ 34, 454, 584, 111, 68, 39, 11 },
 					},
 				},
 				gust = {
-					fps = 20,
-					fw = 145,
-					fh = 103,
-					ox = 81,
-					oy = 100,
+					fps = 60,
+					fw = 147,
+					fh = 108,
+					ox = 83,
+					oy = 105,
 					frames = {
-						{ 21, 2, 143, 110, 68, 25, 32 },
-						{ 21, 114, 143, 110, 68, 25, 32 },
-						{ 21, 114, 143, 110, 68, 25, 32 },
-						{ 20, 515, 492, 119, 85, 15, 15 },
-						{ 20, 512, 292, 112, 98, 22, 2 },
-						{ 20, 512, 292, 112, 98, 22, 2 },
-						{ 20, 750, 394, 128, 90, 6, 10 },
-						{ 20, 766, 747, 143, 71, 0, 29 },
-						{ 20, 492, 826, 140, 70, 5, 30 },
-						{ 20, 2, 826, 133, 71, 5, 32 },
-						{ 20, 2, 826, 133, 71, 5, 32 },
-						{ 20, 882, 176, 128, 100, 10, 0 },
-						{ 20, 389, 292, 121, 98, 16, 2 },
-						{ 20, 389, 292, 121, 98, 16, 2 },
-						{ 21, 695, 282, 110, 67, 25, 33 },
-						{ 21, 807, 282, 110, 67, 25, 33 },
+						{ 34, 2, 794, 110, 68, 27, 37 },
+						{ 34, 114, 794, 110, 68, 27, 37 },
+						{ 34, 114, 794, 110, 68, 27, 37 },
+						{ 34, 226, 794, 110, 68, 27, 37 },
+						{ 34, 226, 794, 110, 68, 27, 37 },
+						{ 34, 338, 794, 110, 68, 26, 37 },
+						{ 34, 788, 442, 110, 69, 26, 36 },
+						{ 34, 788, 442, 110, 69, 26, 36 },
+						{ 34, 2, 153, 114, 71, 22, 34 },
+						{ 34, 2, 153, 114, 71, 22, 34 },
+						{ 33, 125, 358, 121, 82, 14, 23 },
+						{ 33, 495, 183, 119, 85, 17, 20 },
+						{ 33, 495, 183, 119, 85, 17, 20 },
+						{ 32, 519, 909, 116, 91, 20, 14 },
+						{ 32, 519, 909, 116, 91, 20, 14 },
+						{ 32, 513, 711, 112, 98, 24, 7 },
+						{ 32, 738, 506, 113, 101, 23, 4 },
+						{ 32, 738, 506, 113, 101, 23, 4 },
+						{ 32, 298, 292, 113, 105, 23, 0 },
+						{ 32, 298, 292, 113, 105, 23, 0 },
+						{ 32, 127, 400, 115, 104, 21, 1 },
+						{ 32, 379, 506, 119, 101, 17, 4 },
+						{ 32, 770, 909, 128, 90, 8, 15 },
+						{ 34, 461, 79, 143, 71, 2, 34 },
+						{ 34, 780, 153, 140, 70, 7, 35 },
+						{ 34, 606, 79, 133, 71, 7, 37 },
+						{ 34, 724, 934, 127, 67, 12, 38 },
+						{ 34, 142, 226, 133, 70, 6, 35 },
+						{ 34, 142, 226, 133, 70, 6, 35 },
+						{ 33, 102, 271, 139, 84, 0, 21 },
+						{ 33, 869, 2, 140, 88, 0, 17 },
+						{ 32, 701, 711, 132, 97, 8, 8 },
+						{ 32, 853, 506, 128, 100, 12, 5 },
+						{ 32, 813, 292, 126, 104, 14, 1 },
+						{ 32, 813, 292, 126, 104, 14, 1 },
+						{ 32, 244, 400, 125, 103, 15, 2 },
+						{ 32, 390, 711, 121, 98, 18, 7 },
+						{ 33, 130, 2, 124, 89, 15, 16 },
+						{ 33, 270, 687, 127, 77, 12, 28 },
+						{ 33, 270, 687, 127, 77, 12, 28 },
+						{ 35, 131, 2, 126, 67, 13, 38 },
+						{ 35, 253, 347, 117, 66, 19, 39 },
+						{ 35, 853, 71, 113, 67, 23, 38 },
+						{ 35, 2, 278, 110, 67, 27, 38 },
+						{ 35, 114, 278, 110, 67, 27, 38 },
+						{ 35, 114, 278, 110, 67, 27, 38 },
+						{ 35, 226, 278, 110, 67, 27, 38 },
+						{ 35, 338, 278, 110, 67, 27, 38 },
 					},
 				},
 				fly = {
-					fps = 20,
-					fw = 134,
+					fps = 60,
+					fw = 148,
 					fh = 106,
-					ox = 71,
+					ox = 81,
 					oy = 106,
 					frames = {
-						{ 21, 226, 143, 110, 68, 15, 38 },
-						{ 21, 338, 143, 110, 68, 15, 38 },
-						{ 21, 338, 143, 110, 68, 15, 38 },
-						{ 21, 121, 420, 115, 62, 14, 44 },
-						{ 21, 238, 420, 116, 61, 14, 45 },
-						{ 21, 238, 420, 116, 61, 14, 45 },
-						{ 20, 756, 492, 118, 85, 11, 21 },
-						{ 20, 249, 394, 114, 95, 14, 11 },
-						{ 20, 764, 176, 116, 101, 11, 2 },
-						{ 20, 644, 176, 118, 101, 9, 0 },
-						{ 20, 644, 176, 118, 101, 9, 0 },
-						{ 20, 2, 292, 124, 100, 2, 0 },
-						{ 20, 456, 583, 134, 78, 0, 19 },
-						{ 20, 456, 583, 134, 78, 0, 19 },
-						{ 21, 2, 351, 110, 67, 15, 39 },
-						{ 21, 450, 143, 110, 68, 15, 38 },
+						{ 34, 450, 794, 110, 68, 25, 38 },
+						{ 34, 450, 794, 110, 68, 25, 38 },
+						{ 34, 450, 794, 110, 68, 25, 38 },
+						{ 34, 562, 794, 110, 68, 25, 38 },
+						{ 34, 562, 794, 110, 68, 25, 38 },
+						{ 34, 562, 794, 110, 68, 25, 38 },
+						{ 35, 118, 415, 112, 65, 22, 41 },
+						{ 35, 118, 415, 112, 65, 22, 41 },
+						{ 35, 118, 415, 112, 65, 22, 41 },
+						{ 35, 118, 415, 112, 65, 22, 41 },
+						{ 35, 118, 415, 112, 65, 22, 41 },
+						{ 35, 232, 415, 113, 64, 24, 42 },
+						{ 35, 232, 415, 113, 64, 24, 42 },
+						{ 35, 232, 415, 113, 64, 24, 42 },
+						{ 35, 564, 415, 115, 62, 24, 44 },
+						{ 35, 564, 415, 115, 62, 24, 44 },
+						{ 35, 564, 415, 115, 62, 24, 44 },
+						{ 35, 564, 415, 115, 62, 24, 44 },
+						{ 35, 564, 415, 115, 62, 24, 44 },
+						{ 35, 681, 415, 116, 61, 24, 45 },
+						{ 35, 681, 415, 116, 61, 24, 45 },
+						{ 34, 105, 2, 118, 74, 22, 32 },
+						{ 33, 857, 183, 118, 85, 21, 21 },
+						{ 32, 501, 811, 114, 95, 24, 11 },
+						{ 32, 620, 506, 116, 101, 21, 2 },
+						{ 32, 500, 506, 118, 101, 19, 0 },
+						{ 33, 841, 442, 131, 79, 4, 20 },
+						{ 33, 137, 687, 131, 77, 17, 21 },
+						{ 33, 399, 687, 119, 77, 24, 20 },
+						{ 33, 371, 607, 118, 78, 20, 20 },
+						{ 33, 122, 526, 118, 79, 20, 21 },
+						{ 32, 394, 909, 123, 91, 13, 9 },
+						{ 32, 129, 609, 124, 100, 12, 0 },
+						{ 32, 255, 609, 124, 100, 12, 0 },
+						{ 33, 511, 93, 128, 87, 8, 12 },
+						{ 33, 589, 526, 136, 78, 11, 20 },
+						{ 33, 865, 526, 134, 78, 10, 19 },
+						{ 33, 2, 687, 133, 77, 3, 20 },
+						{ 33, 727, 526, 136, 78, 0, 21 },
+						{ 33, 243, 271, 131, 83, 5, 17 },
+						{ 32, 136, 711, 127, 98, 9, 4 },
+						{ 32, 617, 811, 123, 94, 13, 12 },
+						{ 33, 493, 358, 120, 82, 15, 24 },
+						{ 34, 905, 226, 115, 70, 20, 36 },
+						{ 35, 450, 278, 110, 67, 23, 39 },
+						{ 35, 116, 140, 111, 67, 23, 39 },
+						{ 34, 674, 794, 110, 68, 24, 38 },
+						{ 34, 786, 794, 110, 68, 25, 38 },
 					},
 				},
 				roar = {
-					fps = 20,
-					fw = 145,
+					fps = 33,
+					fw = 146,
 					fh = 106,
-					ox = 85,
+					ox = 86,
 					oy = 106,
 					frames = {
-						{ 21, 562, 143, 110, 68, 29, 38 },
-						{ 21, 562, 143, 110, 68, 29, 38 },
-						{ 21, 709, 2, 111, 68, 27, 38 },
-						{ 21, 709, 2, 111, 68, 27, 38 },
-						{ 21, 2, 420, 117, 62, 26, 44 },
-						{ 21, 2, 420, 117, 62, 26, 44 },
-						{ 21, 680, 420, 121, 54, 24, 52 },
-						{ 21, 680, 420, 121, 54, 24, 52 },
-						{ 20, 313, 747, 119, 75, 20, 31 },
-						{ 20, 313, 747, 119, 75, 20, 31 },
-						{ 20, 617, 394, 131, 90, 3, 16 },
-						{ 20, 128, 292, 134, 99, 0, 7 },
-						{ 20, 128, 292, 134, 99, 0, 7 },
-						{ 20, 247, 176, 124, 106, 10, 0 },
-						{ 20, 247, 176, 124, 106, 10, 0 },
-						{ 20, 488, 394, 127, 91, 8, 15 },
-						{ 20, 488, 394, 127, 91, 8, 15 },
-						{ 20, 592, 583, 125, 78, 13, 28 },
-						{ 20, 592, 583, 125, 78, 13, 28 },
-						{ 20, 901, 826, 110, 70, 29, 36 },
-						{ 20, 901, 826, 110, 70, 29, 36 },
-						{ 21, 674, 143, 110, 68, 29, 38 },
+						{ 34, 898, 794, 110, 68, 30, 38 },
+						{ 34, 2, 864, 110, 68, 30, 38 },
+						{ 34, 114, 864, 110, 68, 30, 38 },
+						{ 34, 567, 584, 111, 68, 28, 38 },
+						{ 35, 229, 140, 111, 67, 28, 39 },
+						{ 35, 372, 347, 112, 66, 27, 40 },
+						{ 35, 2, 415, 114, 65, 28, 41 },
+						{ 35, 445, 415, 117, 62, 27, 44 },
+						{ 35, 799, 415, 119, 59, 26, 47 },
+						{ 35, 326, 482, 121, 55, 25, 51 },
+						{ 35, 571, 482, 121, 54, 25, 52 },
+						{ 35, 2, 482, 120, 58, 25, 48 },
+						{ 35, 131, 347, 120, 66, 22, 40 },
+						{ 33, 665, 924, 119, 75, 21, 31 },
+						{ 33, 248, 358, 121, 82, 17, 24 },
+						{ 33, 2, 183, 125, 86, 11, 20 },
+						{ 33, 2, 2, 126, 89, 10, 17 },
+						{ 32, 637, 909, 131, 90, 4, 16 },
+						{ 32, 381, 609, 134, 99, 1, 7 },
+						{ 32, 413, 292, 135, 104, 0, 2 },
+						{ 32, 550, 292, 132, 104, 3, 2 },
+						{ 32, 684, 292, 127, 104, 8, 2 },
+						{ 32, 153, 292, 124, 106, 11, 0 },
+						{ 32, 2, 400, 123, 104, 12, 2 },
+						{ 32, 651, 609, 124, 99, 12, 7 },
+						{ 32, 265, 909, 127, 91, 9, 15 },
+						{ 33, 376, 271, 131, 83, 6, 23 },
+						{ 33, 846, 271, 129, 82, 9, 24 },
+						{ 33, 2, 607, 125, 78, 14, 28 },
+						{ 33, 543, 924, 120, 75, 20, 31 },
+						{ 34, 2, 79, 116, 72, 24, 34 },
+						{ 34, 118, 153, 112, 71, 28, 35 },
+						{ 34, 453, 298, 110, 70, 30, 36 },
+						{ 34, 900, 442, 110, 69, 28, 37 },
+						{ 34, 226, 864, 110, 68, 30, 38 },
+						{ 34, 338, 864, 110, 68, 30, 38 },
 					},
 				},
 				slump = {
-					fps = 20,
+					fps = 22,
 					fw = 137,
 					fh = 68,
 					ox = 70,
 					oy = 68,
 					frames = {
-						{ 21, 526, 351, 130, 65, 0, 3 },
-						{ 21, 658, 351, 129, 65, 1, 3 },
-						{ 21, 658, 351, 129, 65, 1, 3 },
-						{ 21, 789, 351, 127, 65, 2, 3 },
-						{ 21, 397, 351, 127, 66, 2, 2 },
-						{ 21, 260, 351, 135, 66, 2, 2 },
-						{ 21, 260, 351, 135, 66, 2, 2 },
-						{ 21, 282, 213, 127, 67, 2, 1 },
-						{ 21, 411, 213, 126, 67, 3, 1 },
-						{ 21, 411, 213, 126, 67, 3, 1 },
-						{ 21, 539, 213, 126, 67, 5, 1 },
-						{ 21, 667, 213, 126, 67, 5, 1 },
-						{ 21, 114, 2, 126, 68, 5, 0 },
-						{ 21, 114, 2, 126, 68, 5, 0 },
-						{ 21, 795, 213, 126, 67, 5, 1 },
-						{ 21, 2, 282, 126, 67, 5, 1 },
+						{ 35, 486, 347, 130, 65, 0, 3 },
+						{ 35, 618, 347, 129, 65, 1, 3 },
+						{ 35, 749, 347, 127, 65, 2, 3 },
+						{ 35, 878, 347, 127, 65, 2, 3 },
+						{ 35, 845, 278, 127, 66, 2, 2 },
+						{ 35, 2, 347, 127, 66, 2, 2 },
+						{ 35, 708, 278, 135, 66, 2, 2 },
+						{ 34, 853, 934, 127, 67, 2, 1 },
+						{ 35, 2, 2, 127, 67, 2, 1 },
+						{ 35, 259, 2, 126, 67, 3, 1 },
+						{ 35, 387, 2, 126, 67, 5, 1 },
+						{ 35, 515, 2, 126, 67, 5, 1 },
+						{ 35, 643, 2, 126, 67, 5, 1 },
+						{ 35, 771, 2, 126, 67, 5, 1 },
+						{ 34, 240, 513, 126, 68, 5, 0 },
+						{ 34, 368, 513, 126, 68, 5, 0 },
+						{ 35, 2, 71, 126, 67, 5, 1 },
+						{ 35, 130, 71, 126, 67, 5, 1 },
 					},
 				},
 				death = {
-					fps = 20,
+					fps = 33,
 					fw = 151,
 					fh = 102,
 					ox = 80,
 					oy = 102,
 					frames = {
-						{ 20, 823, 668, 113, 77, 21, 25 },
-						{ 20, 823, 668, 113, 77, 21, 25 },
-						{ 20, 123, 394, 124, 95, 3, 7 },
-						{ 20, 264, 292, 123, 98, 2, 4 },
-						{ 20, 264, 292, 123, 98, 2, 4 },
-						{ 20, 519, 176, 123, 101, 0, 1 },
-						{ 20, 519, 176, 123, 101, 0, 1 },
-						{ 20, 392, 176, 125, 102, 0, 0 },
-						{ 20, 392, 176, 125, 102, 0, 0 },
-						{ 20, 2, 394, 119, 96, 8, 6 },
-						{ 20, 700, 292, 127, 96, 9, 6 },
-						{ 20, 700, 292, 127, 96, 9, 6 },
-						{ 21, 114, 351, 144, 66, 6, 36 },
-						{ 21, 114, 351, 144, 66, 6, 36 },
-						{ 21, 389, 484, 151, 39, 0, 63 },
-						{ 21, 389, 484, 151, 39, 0, 63 },
-						{ 21, 542, 484, 151, 39, 0, 63 },
-						{ 21, 695, 484, 151, 39, 0, 63 },
-						{ 21, 695, 484, 151, 39, 0, 63 },
-						{ 21, 848, 484, 151, 39, 0, 63 },
+						{ 33, 464, 766, 113, 77, 21, 25 },
+						{ 33, 616, 183, 119, 85, 13, 17 },
+						{ 32, 865, 811, 121, 92, 9, 10 },
+						{ 32, 375, 811, 124, 95, 3, 7 },
+						{ 32, 835, 711, 123, 97, 2, 5 },
+						{ 32, 265, 711, 123, 98, 2, 4 },
+						{ 32, 777, 609, 123, 99, 0, 3 },
+						{ 32, 129, 506, 123, 101, 0, 1 },
+						{ 32, 254, 506, 123, 101, 0, 1 },
+						{ 32, 893, 400, 123, 102, 4, 0 },
+						{ 32, 641, 400, 124, 102, 1, 0 },
+						{ 32, 767, 400, 124, 102, 1, 0 },
+						{ 32, 514, 400, 125, 102, 0, 0 },
+						{ 32, 2, 506, 125, 101, 1, 1 },
+						{ 32, 2, 609, 125, 100, 2, 2 },
+						{ 32, 254, 811, 119, 96, 8, 6 },
+						{ 32, 2, 909, 121, 92, 9, 10 },
+						{ 32, 2, 811, 127, 96, 9, 6 },
+						{ 32, 517, 609, 132, 99, 9, 3 },
+						{ 32, 125, 909, 138, 91, 10, 11 },
+						{ 35, 562, 278, 144, 66, 6, 36 },
+						{ 35, 29, 542, 148, 47, 2, 55 },
+						{ 35, 442, 542, 151, 41, 0, 61 },
+						{ 35, 595, 542, 151, 39, 0, 63 },
+						{ 35, 748, 542, 151, 39, 0, 63 },
+						{ 35, 2, 592, 151, 39, 0, 63 },
+						{ 35, 155, 592, 151, 39, 0, 63 },
+						{ 35, 308, 592, 151, 39, 0, 63 },
+						{ 35, 461, 592, 151, 39, 0, 63 },
+						{ 35, 614, 592, 151, 39, 0, 63 },
+						{ 35, 767, 592, 151, 39, 0, 63 },
+						{ 35, 2, 633, 151, 39, 0, 63 },
+						{ 35, 155, 633, 151, 39, 0, 63 },
 					},
 				},
 				fx_breath = {
@@ -21999,12 +24150,12 @@ return {
 					ox = 32,
 					oy = 20,
 					frames = {
-						{ 21, 623, 579, 37, 13, 22, 11 },
-						{ 21, 450, 579, 56, 16, 17, 7 },
-						{ 21, 2, 579, 95, 20, 0, 3 },
-						{ 21, 568, 538, 95, 23, 1, 0 },
-						{ 21, 175, 579, 93, 18, 1, 5 },
-						{ 21, 508, 579, 73, 15, 2, 8 },
+						{ 35, 944, 674, 37, 13, 22, 11 },
+						{ 35, 771, 674, 56, 16, 17, 7 },
+						{ 35, 323, 674, 95, 20, 0, 3 },
+						{ 35, 874, 633, 95, 23, 1, 0 },
+						{ 35, 496, 674, 93, 18, 1, 5 },
+						{ 35, 829, 674, 73, 15, 2, 8 },
 					},
 				},
 				fx_fireball = {
@@ -22014,17 +24165,17 @@ return {
 					ox = 41,
 					oy = 124,
 					frames = {
-						{ 21, 664, 420, 14, 55, 35, 0 },
-						{ 20, 376, 492, 14, 87, 35, 0 },
-						{ 20, 373, 176, 17, 106, 34, 7 },
-						{ 20, 902, 2, 67, 116, 9, 8 },
-						{ 20, 824, 2, 76, 118, 4, 6 },
-						{ 20, 655, 2, 82, 122, 1, 2 },
-						{ 20, 569, 2, 84, 122, 0, 2 },
-						{ 20, 739, 2, 83, 121, 0, 3 },
-						{ 20, 2, 176, 78, 114, 3, 10 },
-						{ 20, 626, 292, 72, 98, 3, 26 },
-						{ 21, 99, 484, 25, 48, 26, 73 },
+						{ 35, 555, 482, 14, 55, 35, 0 },
+						{ 33, 764, 93, 14, 87, 35, 0 },
+						{ 32, 279, 292, 17, 106, 34, 7 },
+						{ 32, 902, 2, 67, 116, 9, 8 },
+						{ 32, 824, 2, 76, 118, 4, 6 },
+						{ 32, 655, 2, 82, 122, 1, 2 },
+						{ 32, 569, 2, 84, 122, 0, 2 },
+						{ 32, 739, 2, 83, 121, 0, 3 },
+						{ 32, 2, 176, 78, 114, 3, 10 },
+						{ 32, 627, 711, 72, 98, 3, 26 },
+						{ 35, 2, 542, 25, 48, 26, 73 },
 					},
 				},
 				fx_bite = {
@@ -22034,17 +24185,17 @@ return {
 					ox = 50,
 					oy = 95,
 					frames = {
-						{ 21, 176, 538, 74, 33, 13, 59 },
-						{ 21, 2, 538, 84, 39, 8, 53 },
-						{ 21, 463, 420, 93, 57, 4, 35 },
-						{ 21, 918, 351, 96, 64, 2, 28 },
-						{ 20, 114, 747, 101, 76, 0, 15 },
-						{ 20, 434, 747, 101, 75, 0, 17 },
-						{ 20, 876, 492, 98, 85, 1, 7 },
-						{ 20, 2, 583, 95, 83, 3, 9 },
-						{ 20, 217, 747, 94, 76, 3, 16 },
-						{ 21, 310, 484, 77, 43, 12, 47 },
-						{ 21, 583, 579, 38, 14, 26, 76 },
+						{ 35, 482, 633, 74, 33, 13, 59 },
+						{ 35, 308, 633, 84, 39, 8, 53 },
+						{ 35, 231, 482, 93, 57, 4, 35 },
+						{ 35, 347, 415, 96, 64, 2, 28 },
+						{ 33, 344, 924, 101, 76, 0, 15 },
+						{ 34, 2, 2, 101, 75, 0, 17 },
+						{ 33, 2, 271, 98, 85, 1, 7 },
+						{ 33, 749, 271, 95, 83, 3, 9 },
+						{ 33, 447, 924, 94, 76, 3, 16 },
+						{ 35, 363, 542, 77, 43, 12, 47 },
+						{ 35, 904, 674, 38, 14, 26, 76 },
 					},
 				},
 				fx_tail = {
@@ -22054,17 +24205,17 @@ return {
 					ox = 43,
 					oy = 25,
 					frames = {
-						{ 21, 662, 579, 46, 12, 23, 13 },
-						{ 21, 319, 579, 67, 16, 8, 9 },
-						{ 21, 99, 579, 74, 19, 6, 6 },
-						{ 21, 827, 538, 79, 22, 5, 3 },
-						{ 21, 665, 538, 79, 23, 4, 2 },
-						{ 21, 746, 538, 79, 23, 4, 2 },
-						{ 21, 368, 538, 78, 25, 6, 0 },
-						{ 21, 489, 538, 77, 24, 6, 1 },
-						{ 21, 908, 538, 76, 21, 6, 3 },
-						{ 21, 388, 579, 60, 16, 11, 9 },
-						{ 21, 710, 579, 44, 5, 24, 17 },
+						{ 35, 2, 699, 46, 12, 23, 13 },
+						{ 35, 640, 674, 67, 16, 8, 9 },
+						{ 35, 420, 674, 74, 19, 6, 6 },
+						{ 35, 164, 674, 79, 22, 5, 3 },
+						{ 35, 2, 674, 79, 23, 4, 2 },
+						{ 35, 83, 674, 79, 23, 4, 2 },
+						{ 35, 674, 633, 78, 25, 6, 0 },
+						{ 35, 795, 633, 77, 24, 6, 1 },
+						{ 35, 245, 674, 76, 21, 6, 3 },
+						{ 35, 709, 674, 60, 16, 11, 9 },
+						{ 35, 50, 699, 44, 5, 24, 17 },
 					},
 				},
 				fx_gust = {
@@ -22074,18 +24225,18 @@ return {
 					ox = 53,
 					oy = 57,
 					frames = {
-						{ 21, 270, 579, 47, 18, 29, 36 },
-						{ 21, 252, 538, 71, 33, 16, 23 },
-						{ 21, 126, 484, 94, 46, 5, 9 },
-						{ 21, 906, 420, 104, 52, 0, 3 },
-						{ 21, 558, 420, 104, 55, 0, 2 },
-						{ 21, 356, 420, 105, 57, 2, 0 },
-						{ 21, 803, 420, 101, 54, 5, 1 },
-						{ 21, 2, 484, 95, 52, 6, 3 },
-						{ 21, 222, 484, 86, 45, 11, 7 },
-						{ 21, 88, 538, 86, 38, 12, 8 },
-						{ 21, 325, 538, 41, 28, 23, 13 },
-						{ 21, 448, 538, 39, 25, 25, 17 },
+						{ 35, 591, 674, 47, 18, 29, 36 },
+						{ 35, 558, 633, 71, 33, 16, 23 },
+						{ 35, 179, 542, 94, 46, 5, 9 },
+						{ 35, 797, 482, 104, 52, 0, 3 },
+						{ 35, 449, 482, 104, 55, 0, 2 },
+						{ 35, 124, 482, 105, 57, 2, 0 },
+						{ 35, 694, 482, 101, 54, 5, 1 },
+						{ 35, 903, 482, 95, 52, 6, 3 },
+						{ 35, 275, 542, 86, 45, 11, 7 },
+						{ 35, 394, 633, 86, 38, 12, 8 },
+						{ 35, 631, 633, 41, 28, 23, 13 },
+						{ 35, 754, 633, 39, 25, 25, 17 },
 					},
 				},
 				fx_sky = {
@@ -22095,17 +24246,17 @@ return {
 					ox = 34,
 					oy = 172,
 					frames = {
-						{ 20, 405, 2, 32, 170, 16, 2 },
-						{ 20, 316, 2, 32, 172, 16, 0 },
-						{ 20, 263, 2, 51, 172, 7, 0 },
-						{ 20, 136, 2, 62, 172, 2, 0 },
-						{ 20, 2, 2, 65, 172, 0, 0 },
-						{ 20, 69, 2, 65, 172, 0, 0 },
-						{ 20, 200, 2, 61, 172, 3, 0 },
-						{ 20, 350, 2, 53, 171, 5, 0 },
-						{ 20, 439, 2, 51, 167, 6, 2 },
-						{ 20, 492, 2, 44, 157, 8, 12 },
-						{ 20, 538, 2, 29, 149, 18, 20 },
+						{ 32, 405, 2, 32, 170, 16, 2 },
+						{ 32, 316, 2, 32, 172, 16, 0 },
+						{ 32, 263, 2, 51, 172, 7, 0 },
+						{ 32, 136, 2, 62, 172, 2, 0 },
+						{ 32, 2, 2, 65, 172, 0, 0 },
+						{ 32, 69, 2, 65, 172, 0, 0 },
+						{ 32, 200, 2, 61, 172, 3, 0 },
+						{ 32, 350, 2, 53, 171, 5, 0 },
+						{ 32, 439, 2, 51, 167, 6, 2 },
+						{ 32, 492, 2, 44, 157, 8, 12 },
+						{ 32, 538, 2, 29, 149, 18, 20 },
 					},
 				},
 			},
@@ -22118,168 +24269,366 @@ return {
 			oy = 91,
 			clips = {
 				idle = {
-					fps = 8,
+					fps = 18,
 					fw = 127,
 					fh = 91,
 					ox = 65,
 					oy = 91,
 					frames = {
-						{ 23, 59, 241, 103, 69, 5, 22 },
-						{ 23, 164, 241, 103, 69, 5, 22 },
-						{ 23, 164, 241, 103, 69, 5, 22 },
-						{ 23, 127, 166, 103, 73, 5, 18 },
-						{ 23, 2, 87, 104, 77, 4, 14 },
-						{ 23, 250, 2, 105, 82, 3, 9 },
-						{ 23, 250, 2, 105, 82, 3, 9 },
-						{ 22, 715, 766, 114, 88, 1, 3 },
-						{ 22, 244, 672, 119, 91, 0, 0 },
-						{ 22, 244, 672, 119, 91, 0, 0 },
-						{ 22, 590, 766, 123, 88, 1, 3 },
-						{ 23, 2, 2, 123, 83, 3, 8 },
-						{ 23, 850, 2, 123, 77, 4, 14 },
-						{ 23, 850, 2, 123, 77, 4, 14 },
-						{ 23, 794, 166, 103, 70, 5, 21 },
-						{ 23, 269, 241, 103, 69, 5, 22 },
+						{ 38, 2, 709, 103, 69, 5, 22 },
+						{ 38, 107, 709, 103, 69, 5, 22 },
+						{ 38, 212, 709, 103, 69, 5, 22 },
+						{ 38, 317, 709, 103, 69, 5, 22 },
+						{ 38, 2, 637, 103, 70, 5, 21 },
+						{ 38, 107, 637, 103, 70, 5, 21 },
+						{ 38, 219, 564, 103, 71, 5, 20 },
+						{ 38, 334, 489, 103, 73, 5, 18 },
+						{ 38, 368, 412, 103, 74, 5, 17 },
+						{ 38, 646, 255, 104, 77, 4, 14 },
+						{ 38, 812, 173, 104, 79, 4, 12 },
+						{ 38, 605, 88, 105, 81, 3, 10 },
+						{ 38, 498, 88, 105, 82, 3, 9 },
+						{ 38, 389, 2, 105, 84, 3, 7 },
+						{ 37, 2, 925, 106, 86, 2, 5 },
+						{ 37, 247, 836, 106, 87, 2, 4 },
+						{ 37, 123, 746, 114, 88, 1, 3 },
+						{ 37, 803, 474, 114, 89, 1, 2 },
+						{ 37, 860, 381, 117, 90, 0, 1 },
+						{ 37, 880, 287, 119, 91, 0, 0 },
+						{ 37, 758, 287, 120, 91, 0, 0 },
+						{ 37, 561, 474, 121, 89, 0, 2 },
+						{ 37, 437, 474, 122, 89, 0, 2 },
+						{ 37, 878, 656, 123, 88, 1, 3 },
+						{ 37, 2, 836, 123, 87, 1, 4 },
+						{ 37, 355, 836, 124, 86, 2, 5 },
+						{ 38, 722, 2, 123, 83, 3, 8 },
+						{ 38, 871, 88, 123, 80, 4, 11 },
+						{ 38, 153, 255, 123, 77, 4, 14 },
+						{ 38, 139, 334, 122, 76, 5, 15 },
+						{ 38, 402, 255, 121, 77, 5, 14 },
+						{ 38, 324, 564, 103, 71, 5, 20 },
+						{ 38, 212, 637, 103, 70, 5, 21 },
+						{ 38, 317, 637, 103, 70, 5, 21 },
+						{ 38, 422, 709, 103, 69, 5, 22 },
+						{ 38, 527, 709, 103, 69, 5, 22 },
 					},
 				},
 				run = {
-					fps = 8,
+					fps = 18,
 					fw = 127,
 					fh = 91,
 					ox = 65,
 					oy = 91,
 					frames = {
-						{ 23, 59, 241, 103, 69, 5, 22 },
-						{ 23, 164, 241, 103, 69, 5, 22 },
-						{ 23, 164, 241, 103, 69, 5, 22 },
-						{ 23, 127, 166, 103, 73, 5, 18 },
-						{ 23, 2, 87, 104, 77, 4, 14 },
-						{ 23, 250, 2, 105, 82, 3, 9 },
-						{ 23, 250, 2, 105, 82, 3, 9 },
-						{ 22, 715, 766, 114, 88, 1, 3 },
-						{ 22, 244, 672, 119, 91, 0, 0 },
-						{ 22, 244, 672, 119, 91, 0, 0 },
-						{ 22, 590, 766, 123, 88, 1, 3 },
-						{ 23, 2, 2, 123, 83, 3, 8 },
-						{ 23, 850, 2, 123, 77, 4, 14 },
-						{ 23, 850, 2, 123, 77, 4, 14 },
-						{ 23, 794, 166, 103, 70, 5, 21 },
-						{ 23, 269, 241, 103, 69, 5, 22 },
+						{ 38, 2, 709, 103, 69, 5, 22 },
+						{ 38, 107, 709, 103, 69, 5, 22 },
+						{ 38, 212, 709, 103, 69, 5, 22 },
+						{ 38, 317, 709, 103, 69, 5, 22 },
+						{ 38, 2, 637, 103, 70, 5, 21 },
+						{ 38, 107, 637, 103, 70, 5, 21 },
+						{ 38, 219, 564, 103, 71, 5, 20 },
+						{ 38, 334, 489, 103, 73, 5, 18 },
+						{ 38, 368, 412, 103, 74, 5, 17 },
+						{ 38, 646, 255, 104, 77, 4, 14 },
+						{ 38, 812, 173, 104, 79, 4, 12 },
+						{ 38, 605, 88, 105, 81, 3, 10 },
+						{ 38, 498, 88, 105, 82, 3, 9 },
+						{ 38, 389, 2, 105, 84, 3, 7 },
+						{ 37, 2, 925, 106, 86, 2, 5 },
+						{ 37, 247, 836, 106, 87, 2, 4 },
+						{ 37, 123, 746, 114, 88, 1, 3 },
+						{ 37, 803, 474, 114, 89, 1, 2 },
+						{ 37, 860, 381, 117, 90, 0, 1 },
+						{ 37, 880, 287, 119, 91, 0, 0 },
+						{ 37, 758, 287, 120, 91, 0, 0 },
+						{ 37, 561, 474, 121, 89, 0, 2 },
+						{ 37, 437, 474, 122, 89, 0, 2 },
+						{ 37, 878, 656, 123, 88, 1, 3 },
+						{ 37, 2, 836, 123, 87, 1, 4 },
+						{ 37, 355, 836, 124, 86, 2, 5 },
+						{ 38, 722, 2, 123, 83, 3, 8 },
+						{ 38, 871, 88, 123, 80, 4, 11 },
+						{ 38, 153, 255, 123, 77, 4, 14 },
+						{ 38, 139, 334, 122, 76, 5, 15 },
+						{ 38, 402, 255, 121, 77, 5, 14 },
+						{ 38, 324, 564, 103, 71, 5, 20 },
+						{ 38, 212, 637, 103, 70, 5, 21 },
+						{ 38, 317, 637, 103, 70, 5, 21 },
+						{ 38, 422, 709, 103, 69, 5, 22 },
+						{ 38, 527, 709, 103, 69, 5, 22 },
 					},
 				},
 				breath = {
-					fps = 20,
+					fps = 60,
 					fw = 153,
-					fh = 94,
+					fh = 95,
 					ox = 110,
-					oy = 94,
+					oy = 95,
 					frames = {
-						{ 23, 374, 241, 103, 69, 50, 25 },
-						{ 23, 374, 241, 103, 69, 50, 25 },
-						{ 23, 461, 87, 100, 76, 45, 18 },
-						{ 23, 461, 87, 100, 76, 45, 18 },
-						{ 23, 461, 87, 100, 76, 45, 18 },
-						{ 22, 2, 672, 96, 92, 36, 2 },
-						{ 22, 2, 672, 96, 92, 36, 2 },
-						{ 22, 2, 672, 96, 92, 36, 2 },
-						{ 22, 577, 481, 100, 94, 28, 0 },
-						{ 22, 635, 856, 123, 85, 13, 9 },
-						{ 22, 779, 481, 147, 93, 0, 1 },
-						{ 22, 779, 481, 147, 93, 0, 1 },
-						{ 22, 494, 672, 147, 90, 0, 2 },
-						{ 22, 494, 672, 147, 90, 0, 2 },
-						{ 22, 494, 672, 147, 90, 0, 2 },
-						{ 22, 496, 856, 137, 85, 10, 8 },
-						{ 22, 496, 856, 137, 85, 10, 8 },
-						{ 22, 100, 672, 142, 91, 5, 2 },
-						{ 22, 100, 672, 142, 91, 5, 2 },
-						{ 22, 2, 577, 144, 93, 3, 0 },
-						{ 22, 2, 577, 144, 93, 3, 0 },
-						{ 23, 127, 2, 121, 82, 3, 11 },
-						{ 23, 127, 2, 121, 82, 3, 11 },
-						{ 23, 2, 166, 123, 73, 4, 21 },
+						{ 38, 632, 709, 103, 69, 50, 26 },
+						{ 38, 632, 709, 103, 69, 50, 26 },
+						{ 38, 632, 709, 103, 69, 50, 26 },
+						{ 38, 632, 709, 103, 69, 50, 26 },
+						{ 38, 737, 709, 103, 69, 50, 26 },
+						{ 38, 737, 709, 103, 69, 50, 26 },
+						{ 38, 737, 709, 103, 69, 50, 26 },
+						{ 38, 737, 709, 103, 69, 50, 26 },
+						{ 38, 737, 709, 103, 69, 50, 26 },
+						{ 38, 737, 709, 103, 69, 50, 26 },
+						{ 38, 713, 334, 100, 76, 45, 19 },
+						{ 38, 713, 334, 100, 76, 45, 19 },
+						{ 38, 713, 334, 100, 76, 45, 19 },
+						{ 38, 713, 334, 100, 76, 45, 19 },
+						{ 38, 713, 334, 100, 76, 45, 19 },
+						{ 38, 713, 334, 100, 76, 45, 19 },
+						{ 38, 713, 334, 100, 76, 45, 19 },
+						{ 37, 110, 925, 98, 86, 39, 9 },
+						{ 37, 110, 925, 98, 86, 39, 9 },
+						{ 37, 110, 925, 98, 86, 39, 9 },
+						{ 37, 110, 925, 98, 86, 39, 9 },
+						{ 37, 110, 925, 98, 86, 39, 9 },
+						{ 37, 110, 925, 98, 86, 39, 9 },
+						{ 37, 222, 287, 96, 92, 36, 3 },
+						{ 37, 222, 287, 96, 92, 36, 3 },
+						{ 37, 222, 287, 96, 92, 36, 3 },
+						{ 37, 222, 287, 96, 92, 36, 3 },
+						{ 36, 332, 892, 96, 95, 34, 0 },
+						{ 37, 220, 2, 100, 94, 28, 1 },
+						{ 37, 781, 925, 123, 85, 13, 10 },
+						{ 37, 422, 2, 147, 93, 0, 2 },
+						{ 37, 571, 2, 147, 93, 0, 0 },
+						{ 37, 2, 193, 147, 92, 0, 1 },
+						{ 37, 2, 193, 147, 92, 0, 1 },
+						{ 37, 711, 381, 147, 90, 0, 3 },
+						{ 37, 2, 474, 145, 89, 2, 5 },
+						{ 37, 2, 474, 145, 89, 2, 5 },
+						{ 37, 501, 746, 140, 87, 7, 7 },
+						{ 37, 783, 746, 137, 87, 10, 7 },
+						{ 37, 783, 746, 137, 87, 10, 7 },
+						{ 38, 2, 2, 137, 84, 10, 9 },
+						{ 38, 2, 2, 137, 84, 10, 9 },
+						{ 37, 643, 925, 136, 85, 11, 9 },
+						{ 38, 141, 2, 136, 84, 11, 9 },
+						{ 38, 141, 2, 136, 84, 11, 9 },
+						{ 37, 504, 925, 137, 85, 10, 9 },
+						{ 37, 643, 746, 138, 87, 9, 7 },
+						{ 37, 643, 746, 138, 87, 9, 7 },
+						{ 37, 736, 656, 140, 88, 7, 6 },
+						{ 37, 295, 474, 140, 89, 7, 4 },
+						{ 37, 295, 474, 140, 89, 7, 4 },
+						{ 37, 614, 287, 142, 91, 5, 3 },
+						{ 37, 297, 193, 143, 92, 4, 2 },
+						{ 37, 297, 193, 143, 92, 4, 2 },
+						{ 37, 720, 2, 144, 93, 3, 1 },
+						{ 37, 151, 193, 144, 92, 3, 1 },
+						{ 37, 151, 193, 144, 92, 3, 1 },
+						{ 37, 866, 2, 144, 93, 3, 1 },
+						{ 37, 468, 287, 144, 91, 3, 3 },
+						{ 37, 468, 287, 144, 91, 3, 3 },
+						{ 37, 149, 474, 144, 89, 3, 4 },
+						{ 37, 590, 656, 144, 88, 3, 6 },
+						{ 37, 590, 656, 144, 88, 3, 6 },
+						{ 37, 358, 925, 144, 85, 3, 9 },
+						{ 37, 358, 925, 144, 85, 3, 9 },
+						{ 38, 375, 88, 121, 82, 3, 12 },
+						{ 38, 2, 173, 122, 80, 4, 15 },
+						{ 38, 2, 173, 122, 80, 4, 15 },
+						{ 38, 278, 255, 122, 77, 4, 18 },
+						{ 38, 243, 412, 123, 74, 4, 21 },
+						{ 38, 243, 412, 123, 74, 4, 21 },
+						{ 38, 683, 412, 123, 73, 4, 22 },
 					},
 				},
 				wing = {
-					fps = 20,
+					fps = 60,
 					fw = 139,
 					fh = 114,
 					ox = 87,
 					oy = 111,
 					frames = {
-						{ 23, 479, 241, 103, 69, 27, 42 },
-						{ 23, 479, 241, 103, 69, 27, 42 },
-						{ 23, 248, 166, 103, 72, 27, 39 },
-						{ 23, 356, 87, 103, 76, 27, 35 },
-						{ 23, 356, 87, 103, 76, 27, 35 },
-						{ 22, 679, 2, 113, 111, 19, 0 },
-						{ 22, 443, 383, 134, 95, 2, 16 },
-						{ 23, 268, 384, 137, 57, 0, 54 },
-						{ 23, 653, 384, 131, 55, 8, 56 },
-						{ 23, 653, 384, 131, 55, 8, 56 },
-						{ 23, 407, 384, 123, 57, 16, 57 },
-						{ 23, 532, 384, 119, 56, 19, 55 },
-						{ 23, 532, 384, 119, 56, 19, 55 },
-						{ 23, 353, 166, 107, 71, 25, 40 },
-						{ 23, 687, 166, 105, 70, 26, 41 },
-						{ 23, 687, 166, 105, 70, 26, 41 },
-						{ 23, 584, 241, 103, 69, 27, 42 },
+						{ 38, 842, 709, 103, 69, 27, 42 },
+						{ 38, 2, 780, 103, 69, 27, 42 },
+						{ 38, 107, 780, 103, 69, 27, 42 },
+						{ 38, 107, 780, 103, 69, 27, 42 },
+						{ 38, 212, 780, 103, 69, 27, 42 },
+						{ 38, 317, 780, 103, 69, 27, 42 },
+						{ 38, 317, 780, 103, 69, 27, 42 },
+						{ 38, 422, 637, 103, 70, 27, 41 },
+						{ 38, 455, 489, 103, 72, 27, 39 },
+						{ 38, 473, 412, 103, 74, 27, 37 },
+						{ 38, 608, 334, 103, 76, 27, 35 },
+						{ 38, 608, 334, 103, 76, 27, 35 },
+						{ 38, 752, 255, 103, 77, 27, 34 },
+						{ 36, 116, 595, 111, 98, 19, 13 },
+						{ 36, 116, 595, 111, 98, 19, 13 },
+						{ 36, 266, 286, 109, 102, 21, 9 },
+						{ 36, 679, 2, 113, 111, 18, 0 },
+						{ 36, 909, 2, 112, 111, 19, 0 },
+						{ 36, 794, 2, 113, 111, 19, 0 },
+						{ 36, 794, 2, 113, 111, 19, 0 },
+						{ 36, 2, 174, 117, 110, 16, 1 },
+						{ 36, 348, 174, 124, 106, 10, 5 },
+						{ 36, 210, 794, 134, 95, 2, 16 },
+						{ 39, 2, 140, 137, 57, 0, 54 },
+						{ 39, 629, 140, 131, 55, 8, 56 },
+						{ 39, 887, 140, 127, 54, 12, 57 },
+						{ 39, 762, 140, 123, 55, 16, 56 },
+						{ 39, 762, 140, 123, 55, 16, 56 },
+						{ 39, 141, 140, 123, 57, 16, 57 },
+						{ 39, 141, 140, 123, 57, 16, 57 },
+						{ 39, 266, 140, 122, 57, 17, 57 },
+						{ 39, 390, 140, 119, 56, 19, 55 },
+						{ 39, 390, 140, 119, 56, 19, 55 },
+						{ 39, 511, 140, 116, 56, 21, 55 },
+						{ 39, 511, 140, 116, 56, 21, 55 },
+						{ 39, 833, 72, 114, 62, 22, 49 },
+						{ 39, 783, 2, 111, 67, 23, 44 },
+						{ 39, 783, 2, 111, 67, 23, 44 },
+						{ 38, 900, 489, 109, 71, 24, 40 },
+						{ 38, 900, 489, 109, 71, 24, 40 },
+						{ 38, 2, 564, 107, 71, 25, 40 },
+						{ 38, 651, 564, 105, 70, 26, 41 },
+						{ 38, 651, 564, 105, 70, 26, 41 },
+						{ 38, 758, 564, 105, 70, 26, 41 },
+						{ 38, 758, 564, 105, 70, 26, 41 },
+						{ 38, 422, 780, 103, 69, 27, 42 },
+						{ 38, 527, 780, 103, 69, 27, 42 },
+						{ 38, 527, 780, 103, 69, 27, 42 },
+						{ 38, 632, 780, 103, 69, 27, 42 },
+						{ 38, 632, 780, 103, 69, 27, 42 },
+						{ 38, 737, 780, 103, 69, 27, 42 },
 					},
 				},
 				rain = {
-					fps = 20,
+					fps = 60,
 					fw = 118,
 					fh = 100,
 					ox = 70,
 					oy = 100,
 					frames = {
-						{ 23, 689, 241, 103, 69, 10, 31 },
-						{ 23, 689, 241, 103, 69, 10, 31 },
-						{ 23, 899, 166, 103, 70, 10, 30 },
-						{ 23, 899, 166, 103, 70, 10, 30 },
-						{ 23, 245, 87, 109, 76, 7, 24 },
-						{ 23, 245, 87, 109, 76, 7, 24 },
-						{ 22, 121, 856, 114, 86, 4, 14 },
-						{ 22, 121, 856, 114, 86, 4, 14 },
-						{ 22, 267, 577, 111, 93, 2, 7 },
-						{ 22, 693, 383, 111, 95, 2, 5 },
-						{ 22, 579, 383, 112, 95, 1, 5 },
-						{ 22, 220, 281, 111, 98, 2, 2 },
-						{ 22, 220, 281, 111, 98, 2, 2 },
-						{ 22, 2, 281, 112, 100, 1, 0 },
-						{ 22, 2, 281, 112, 100, 1, 0 },
-						{ 22, 243, 481, 113, 94, 0, 6 },
-						{ 22, 243, 481, 113, 94, 0, 6 },
-						{ 23, 584, 2, 113, 79, 2, 21 },
-						{ 23, 584, 2, 113, 79, 2, 21 },
-						{ 23, 570, 166, 115, 70, 0, 30 },
+						{ 38, 842, 780, 103, 69, 10, 31 },
+						{ 38, 842, 780, 103, 69, 10, 31 },
+						{ 38, 2, 851, 103, 69, 10, 31 },
+						{ 38, 2, 851, 103, 69, 10, 31 },
+						{ 38, 107, 851, 103, 69, 10, 31 },
+						{ 38, 107, 851, 103, 69, 10, 31 },
+						{ 38, 527, 637, 103, 70, 10, 30 },
+						{ 38, 527, 637, 103, 70, 10, 30 },
+						{ 38, 632, 637, 103, 70, 10, 30 },
+						{ 38, 632, 637, 103, 70, 10, 30 },
+						{ 38, 228, 489, 104, 73, 10, 27 },
+						{ 38, 228, 489, 104, 73, 10, 27 },
+						{ 38, 2, 412, 107, 75, 7, 25 },
+						{ 38, 2, 412, 107, 75, 7, 25 },
+						{ 38, 2, 412, 107, 75, 7, 25 },
+						{ 38, 497, 334, 109, 76, 7, 24 },
+						{ 38, 497, 334, 109, 76, 7, 24 },
+						{ 38, 699, 173, 111, 79, 6, 21 },
+						{ 38, 699, 173, 111, 79, 6, 21 },
+						{ 38, 117, 88, 112, 83, 5, 17 },
+						{ 38, 117, 88, 112, 83, 5, 17 },
+						{ 37, 717, 836, 114, 86, 4, 14 },
+						{ 37, 717, 836, 114, 86, 4, 14 },
+						{ 37, 2, 565, 114, 89, 3, 11 },
+						{ 37, 2, 565, 114, 89, 3, 11 },
+						{ 37, 238, 381, 113, 91, 3, 9 },
+						{ 37, 238, 381, 113, 91, 3, 9 },
+						{ 37, 468, 381, 112, 91, 2, 9 },
+						{ 37, 121, 98, 111, 93, 2, 7 },
+						{ 36, 815, 794, 111, 95, 2, 5 },
+						{ 36, 701, 794, 112, 95, 1, 5 },
+						{ 36, 229, 595, 111, 98, 2, 2 },
+						{ 36, 727, 391, 112, 100, 1, 0 },
+						{ 36, 727, 391, 112, 100, 1, 0 },
+						{ 36, 841, 391, 112, 100, 1, 0 },
+						{ 36, 2, 493, 112, 100, 1, 0 },
+						{ 36, 2, 493, 112, 100, 1, 0 },
+						{ 36, 116, 493, 112, 100, 1, 0 },
+						{ 36, 116, 493, 112, 100, 1, 0 },
+						{ 36, 2, 595, 112, 98, 1, 2 },
+						{ 36, 800, 595, 112, 97, 1, 3 },
+						{ 36, 800, 595, 112, 97, 1, 3 },
+						{ 36, 609, 695, 113, 96, 0, 4 },
+						{ 36, 586, 794, 113, 95, 0, 5 },
+						{ 36, 586, 794, 113, 95, 0, 5 },
+						{ 36, 671, 892, 113, 94, 0, 6 },
+						{ 37, 353, 381, 113, 91, 0, 9 },
+						{ 37, 353, 381, 113, 91, 0, 9 },
+						{ 37, 239, 746, 112, 88, 1, 12 },
+						{ 37, 906, 925, 111, 85, 2, 15 },
+						{ 37, 906, 925, 111, 85, 2, 15 },
+						{ 38, 126, 173, 112, 80, 2, 20 },
+						{ 38, 584, 173, 113, 79, 2, 21 },
+						{ 38, 584, 173, 113, 79, 2, 21 },
+						{ 38, 382, 334, 113, 76, 2, 24 },
+						{ 38, 382, 334, 113, 76, 2, 24 },
+						{ 38, 808, 412, 114, 73, 1, 27 },
+						{ 38, 560, 489, 114, 71, 1, 29 },
+						{ 38, 560, 489, 114, 71, 1, 29 },
+						{ 38, 534, 564, 115, 70, 0, 30 },
 					},
 				},
 				pillar = {
-					fps = 20,
+					fps = 60,
 					fw = 132,
 					fh = 100,
 					ox = 77,
 					oy = 100,
 					frames = {
-						{ 23, 794, 241, 103, 69, 17, 31 },
-						{ 23, 794, 241, 103, 69, 17, 31 },
-						{ 23, 813, 87, 103, 74, 15, 26 },
-						{ 23, 357, 2, 106, 80, 12, 20 },
-						{ 23, 357, 2, 106, 80, 12, 20 },
-						{ 22, 441, 281, 118, 97, 2, 3 },
-						{ 22, 441, 281, 118, 97, 2, 3 },
-						{ 22, 854, 174, 116, 100, 0, 0 },
-						{ 22, 2, 481, 121, 94, 7, 6 },
-						{ 22, 735, 174, 117, 100, 11, 0 },
-						{ 22, 831, 766, 118, 87, 14, 13 },
-						{ 22, 831, 766, 118, 87, 14, 13 },
-						{ 23, 798, 313, 117, 66, 15, 34 },
-						{ 23, 798, 313, 117, 66, 15, 34 },
-						{ 23, 212, 313, 113, 68, 16, 32 },
-						{ 23, 462, 166, 106, 71, 17, 29 },
-						{ 23, 462, 166, 106, 71, 17, 29 },
-						{ 23, 899, 241, 103, 69, 17, 31 },
+						{ 38, 212, 851, 103, 69, 17, 31 },
+						{ 38, 317, 851, 103, 69, 17, 31 },
+						{ 38, 317, 851, 103, 69, 17, 31 },
+						{ 38, 422, 851, 103, 69, 17, 31 },
+						{ 38, 737, 637, 103, 70, 17, 30 },
+						{ 38, 737, 637, 103, 70, 17, 30 },
+						{ 38, 429, 564, 103, 71, 16, 29 },
+						{ 38, 578, 412, 103, 74, 15, 26 },
+						{ 38, 578, 412, 103, 74, 15, 26 },
+						{ 38, 857, 255, 102, 77, 13, 23 },
+						{ 38, 240, 173, 106, 80, 12, 20 },
+						{ 38, 240, 173, 106, 80, 12, 20 },
+						{ 38, 2, 88, 113, 83, 9, 17 },
+						{ 38, 2, 88, 113, 83, 9, 17 },
+						{ 37, 2, 746, 119, 88, 6, 12 },
+						{ 37, 442, 193, 119, 92, 4, 8 },
+						{ 37, 442, 193, 119, 92, 4, 8 },
+						{ 36, 346, 794, 119, 95, 2, 5 },
+						{ 36, 560, 595, 118, 97, 2, 3 },
+						{ 36, 560, 595, 118, 97, 2, 3 },
+						{ 36, 570, 493, 117, 98, 1, 2 },
+						{ 36, 230, 493, 117, 99, 0, 1 },
+						{ 36, 230, 493, 117, 99, 0, 1 },
+						{ 36, 373, 391, 116, 100, 0, 0 },
+						{ 36, 491, 391, 116, 100, 0, 0 },
+						{ 36, 491, 391, 116, 100, 0, 0 },
+						{ 36, 609, 391, 116, 100, 0, 0 },
+						{ 36, 689, 493, 117, 98, 2, 2 },
+						{ 36, 430, 892, 121, 94, 7, 6 },
+						{ 36, 254, 391, 117, 100, 11, 0 },
+						{ 37, 127, 836, 118, 87, 14, 13 },
+						{ 38, 263, 334, 117, 76, 15, 24 },
+						{ 38, 422, 922, 117, 68, 15, 32 },
+						{ 38, 422, 922, 117, 68, 15, 32 },
+						{ 39, 896, 2, 117, 66, 15, 34 },
+						{ 39, 896, 2, 117, 66, 15, 34 },
+						{ 39, 225, 72, 114, 65, 18, 35 },
+						{ 39, 341, 72, 114, 65, 17, 35 },
+						{ 39, 341, 72, 114, 65, 17, 35 },
+						{ 39, 2, 72, 113, 66, 17, 34 },
+						{ 39, 2, 72, 113, 66, 17, 34 },
+						{ 38, 659, 922, 113, 68, 16, 32 },
+						{ 38, 659, 922, 113, 68, 16, 32 },
+						{ 38, 676, 489, 110, 71, 17, 29 },
+						{ 38, 118, 489, 108, 73, 17, 27 },
+						{ 38, 118, 489, 108, 73, 17, 27 },
+						{ 38, 111, 564, 106, 71, 17, 29 },
+						{ 38, 111, 564, 106, 71, 17, 29 },
+						{ 38, 865, 564, 104, 70, 17, 30 },
+						{ 38, 527, 851, 103, 69, 17, 31 },
+						{ 38, 527, 851, 103, 69, 17, 31 },
+						{ 38, 632, 851, 103, 69, 17, 31 },
+						{ 38, 632, 851, 103, 69, 17, 31 },
+						{ 38, 737, 851, 103, 69, 17, 31 },
 					},
 				},
 				moon = {
@@ -22289,121 +24638,157 @@ return {
 					ox = 103,
 					oy = 101,
 					frames = {
-						{ 22, 352, 174, 137, 101, 9, 0 },
-						{ 22, 352, 174, 137, 101, 9, 0 },
-						{ 22, 352, 174, 137, 101, 9, 0 },
-						{ 22, 352, 174, 137, 101, 9, 0 },
-						{ 22, 352, 174, 137, 101, 9, 0 },
-						{ 22, 352, 174, 137, 101, 9, 0 },
-						{ 22, 352, 174, 137, 101, 9, 0 },
-						{ 22, 352, 174, 137, 101, 9, 0 },
-						{ 22, 352, 174, 137, 101, 9, 0 },
-						{ 22, 352, 174, 137, 101, 9, 0 },
-						{ 22, 352, 174, 137, 101, 9, 0 },
-						{ 22, 352, 174, 137, 101, 9, 0 },
-						{ 22, 352, 174, 137, 101, 9, 0 },
-						{ 23, 699, 2, 149, 77, 0, 24 },
-						{ 22, 348, 856, 146, 85, 3, 16 },
-						{ 22, 348, 856, 146, 85, 3, 16 },
-						{ 22, 643, 672, 145, 88, 4, 13 },
-						{ 22, 643, 672, 145, 88, 4, 13 },
-						{ 22, 790, 672, 145, 88, 4, 13 },
-						{ 22, 2, 766, 145, 88, 4, 13 },
-						{ 22, 2, 766, 145, 88, 4, 13 },
-						{ 22, 149, 766, 145, 88, 4, 13 },
-						{ 22, 296, 766, 145, 88, 4, 13 },
-						{ 22, 296, 766, 145, 88, 4, 13 },
-						{ 22, 443, 766, 145, 88, 4, 13 },
-						{ 22, 443, 766, 145, 88, 4, 13 },
-						{ 23, 108, 87, 135, 76, 11, 25 },
-						{ 23, 681, 87, 130, 74, 16, 27 },
-						{ 23, 681, 87, 130, 74, 16, 27 },
-						{ 23, 327, 313, 110, 68, 36, 33 },
+						{ 36, 377, 286, 137, 101, 9, 0 },
+						{ 36, 377, 286, 137, 101, 9, 0 },
+						{ 36, 377, 286, 137, 101, 9, 0 },
+						{ 36, 377, 286, 137, 101, 9, 0 },
+						{ 36, 377, 286, 137, 101, 9, 0 },
+						{ 36, 377, 286, 137, 101, 9, 0 },
+						{ 36, 377, 286, 137, 101, 9, 0 },
+						{ 36, 377, 286, 137, 101, 9, 0 },
+						{ 36, 377, 286, 137, 101, 9, 0 },
+						{ 36, 377, 286, 137, 101, 9, 0 },
+						{ 36, 377, 286, 137, 101, 9, 0 },
+						{ 36, 377, 286, 137, 101, 9, 0 },
+						{ 38, 575, 2, 145, 83, 1, 18 },
+						{ 38, 2, 255, 149, 77, 0, 24 },
+						{ 37, 210, 925, 146, 85, 3, 16 },
+						{ 37, 353, 746, 146, 87, 3, 14 },
+						{ 37, 223, 565, 145, 88, 4, 13 },
+						{ 37, 370, 565, 145, 88, 4, 13 },
+						{ 37, 517, 565, 145, 88, 4, 13 },
+						{ 37, 664, 565, 145, 88, 4, 13 },
+						{ 37, 811, 565, 145, 88, 4, 13 },
+						{ 37, 2, 656, 145, 88, 4, 13 },
+						{ 37, 149, 656, 145, 88, 4, 13 },
+						{ 37, 296, 656, 145, 88, 4, 13 },
+						{ 37, 443, 656, 145, 88, 4, 13 },
+						{ 38, 231, 88, 142, 82, 7, 19 },
+						{ 38, 2, 334, 135, 76, 11, 25 },
+						{ 38, 111, 412, 130, 74, 16, 27 },
+						{ 38, 541, 922, 116, 68, 30, 33 },
+						{ 38, 774, 922, 110, 68, 36, 33 },
 					},
 				},
 				open = {
-					fps = 20,
+					fps = 34,
 					fw = 120,
-					fh = 101,
+					fh = 104,
 					ox = 77,
-					oy = 101,
+					oy = 104,
 					frames = {
-						{ 22, 237, 856, 109, 86, 7, 15 },
-						{ 22, 561, 281, 118, 97, 2, 4 },
-						{ 22, 561, 281, 118, 97, 2, 4 },
-						{ 22, 491, 174, 117, 101, 0, 0 },
-						{ 22, 120, 383, 113, 96, 0, 5 },
-						{ 22, 365, 672, 108, 91, 1, 10 },
-						{ 22, 365, 672, 108, 91, 1, 10 },
-						{ 22, 725, 577, 108, 92, 1, 9 },
-						{ 22, 468, 481, 107, 94, 1, 7 },
-						{ 22, 468, 481, 107, 94, 1, 7 },
-						{ 22, 235, 383, 106, 96, 1, 5 },
-						{ 22, 333, 281, 106, 98, 1, 3 },
-						{ 22, 681, 281, 108, 97, 0, 4 },
-						{ 22, 681, 281, 108, 97, 0, 4 },
-						{ 22, 358, 481, 108, 94, 1, 7 },
-						{ 22, 835, 577, 108, 92, 1, 9 },
+						{ 37, 833, 836, 109, 86, 7, 18 },
+						{ 37, 682, 193, 114, 92, 5, 12 },
+						{ 36, 680, 595, 118, 97, 2, 7 },
+						{ 36, 145, 286, 119, 102, 1, 2 },
+						{ 36, 824, 174, 120, 104, 0, 0 },
+						{ 36, 516, 286, 117, 101, 0, 3 },
+						{ 36, 349, 493, 115, 99, 0, 5 },
+						{ 36, 724, 695, 113, 96, 0, 8 },
+						{ 36, 786, 892, 111, 94, 0, 10 },
+						{ 37, 582, 381, 108, 91, 1, 13 },
+						{ 37, 798, 193, 108, 92, 1, 12 },
+						{ 37, 908, 193, 108, 92, 1, 12 },
+						{ 37, 2, 287, 108, 92, 1, 12 },
+						{ 37, 344, 98, 107, 93, 1, 11 },
+						{ 37, 2, 2, 107, 94, 1, 10 },
+						{ 37, 111, 2, 107, 94, 1, 10 },
+						{ 36, 224, 892, 106, 95, 1, 9 },
+						{ 36, 2, 794, 106, 96, 1, 8 },
+						{ 36, 2, 695, 106, 97, 1, 7 },
+						{ 36, 452, 595, 106, 98, 1, 6 },
+						{ 36, 342, 595, 108, 98, 0, 6 },
+						{ 36, 914, 595, 108, 97, 0, 7 },
+						{ 36, 839, 695, 107, 96, 1, 8 },
+						{ 36, 114, 892, 108, 95, 1, 9 },
+						{ 36, 899, 892, 108, 94, 1, 10 },
+						{ 37, 234, 98, 108, 93, 1, 11 },
+						{ 37, 112, 287, 108, 92, 1, 12 },
 					},
 				},
 				roar = {
-					fps = 20,
-					fw = 122,
+					fps = 33,
+					fw = 124,
 					fh = 96,
 					ox = 74,
 					oy = 96,
 					frames = {
-						{ 23, 2, 313, 103, 69, 14, 27 },
-						{ 23, 2, 313, 103, 69, 14, 27 },
-						{ 23, 107, 313, 103, 69, 14, 27 },
-						{ 23, 107, 313, 103, 69, 14, 27 },
-						{ 23, 439, 313, 105, 68, 14, 28 },
-						{ 23, 439, 313, 105, 68, 14, 28 },
-						{ 23, 2, 384, 109, 65, 13, 31 },
-						{ 23, 2, 384, 109, 65, 13, 31 },
-						{ 23, 465, 2, 117, 79, 4, 17 },
-						{ 23, 465, 2, 117, 79, 4, 17 },
-						{ 22, 125, 481, 116, 94, 1, 2 },
-						{ 22, 2, 383, 116, 96, 1, 0 },
-						{ 22, 2, 383, 116, 96, 1, 0 },
-						{ 22, 148, 577, 117, 93, 0, 3 },
-						{ 22, 148, 577, 117, 93, 0, 3 },
-						{ 22, 2, 856, 117, 86, 0, 10 },
-						{ 22, 2, 856, 117, 86, 0, 10 },
-						{ 23, 563, 87, 116, 75, 3, 21 },
-						{ 23, 563, 87, 116, 75, 3, 21 },
-						{ 23, 546, 313, 105, 68, 14, 28 },
-						{ 23, 546, 313, 105, 68, 14, 28 },
-						{ 23, 653, 313, 103, 68, 14, 28 },
+						{ 38, 842, 851, 103, 69, 14, 27 },
+						{ 38, 2, 922, 103, 69, 14, 27 },
+						{ 38, 107, 922, 103, 69, 14, 27 },
+						{ 38, 212, 922, 103, 69, 14, 27 },
+						{ 38, 317, 922, 103, 69, 14, 27 },
+						{ 39, 428, 2, 103, 68, 14, 28 },
+						{ 39, 216, 2, 104, 68, 14, 28 },
+						{ 39, 2, 2, 105, 68, 14, 28 },
+						{ 39, 117, 72, 106, 66, 14, 30 },
+						{ 39, 568, 72, 108, 65, 13, 31 },
+						{ 39, 457, 72, 109, 65, 13, 31 },
+						{ 38, 886, 922, 110, 68, 14, 28 },
+						{ 38, 525, 255, 119, 77, 4, 19 },
+						{ 38, 348, 173, 117, 79, 4, 17 },
+						{ 37, 600, 836, 115, 86, 2, 10 },
+						{ 37, 2, 381, 116, 91, 1, 5 },
+						{ 37, 120, 381, 116, 91, 1, 5 },
+						{ 36, 553, 892, 116, 94, 1, 2 },
+						{ 36, 255, 695, 116, 96, 1, 0 },
+						{ 36, 373, 695, 116, 96, 1, 0 },
+						{ 36, 491, 695, 116, 96, 1, 0 },
+						{ 36, 467, 794, 117, 95, 0, 1 },
+						{ 37, 2, 98, 117, 93, 0, 3 },
+						{ 37, 563, 193, 117, 92, 0, 4 },
+						{ 37, 684, 474, 117, 89, 0, 7 },
+						{ 37, 481, 836, 117, 86, 0, 10 },
+						{ 38, 847, 2, 116, 83, 1, 13 },
+						{ 38, 467, 173, 115, 79, 2, 17 },
+						{ 38, 815, 334, 116, 75, 3, 21 },
+						{ 38, 2, 489, 114, 73, 6, 23 },
+						{ 38, 788, 489, 110, 71, 10, 25 },
+						{ 38, 899, 637, 107, 69, 13, 27 },
+						{ 39, 109, 2, 105, 68, 14, 28 },
+						{ 39, 322, 2, 104, 68, 14, 28 },
+						{ 39, 533, 2, 103, 68, 14, 28 },
+						{ 39, 638, 2, 103, 68, 14, 28 },
 					},
 				},
 				death = {
-					fps = 20,
-					fw = 179,
+					fps = 31,
+					fw = 180,
 					fh = 104,
 					ox = 100,
 					oy = 104,
 					frames = {
-						{ 22, 760, 856, 108, 84, 35, 20 },
-						{ 22, 760, 856, 108, 84, 35, 20 },
-						{ 22, 806, 383, 110, 95, 26, 9 },
-						{ 22, 610, 174, 123, 100, 23, 4 },
-						{ 22, 610, 174, 123, 100, 23, 4 },
-						{ 22, 219, 174, 131, 104, 17, 0 },
-						{ 22, 219, 174, 131, 104, 17, 0 },
-						{ 22, 791, 281, 143, 96, 8, 8 },
-						{ 22, 791, 281, 143, 96, 8, 8 },
-						{ 23, 113, 384, 153, 62, 23, 42 },
-						{ 23, 465, 451, 168, 41, 11, 63 },
-						{ 23, 465, 451, 168, 41, 11, 63 },
-						{ 23, 85, 499, 179, 39, 0, 65 },
-						{ 23, 85, 499, 179, 39, 0, 65 },
-						{ 23, 266, 499, 179, 39, 0, 65 },
-						{ 23, 266, 499, 179, 39, 0, 65 },
-						{ 23, 447, 499, 179, 39, 0, 65 },
-						{ 23, 628, 499, 179, 39, 0, 65 },
-						{ 23, 628, 499, 179, 39, 0, 65 },
-						{ 23, 809, 499, 179, 39, 0, 65 },
+						{ 38, 279, 2, 108, 84, 35, 20 },
+						{ 37, 118, 565, 103, 89, 35, 15 },
+						{ 37, 453, 98, 100, 93, 33, 11 },
+						{ 36, 2, 892, 110, 95, 26, 9 },
+						{ 36, 808, 493, 117, 98, 24, 6 },
+						{ 36, 129, 391, 123, 100, 23, 4 },
+						{ 36, 2, 391, 125, 100, 22, 4 },
+						{ 36, 784, 286, 126, 100, 22, 4 },
+						{ 36, 691, 174, 131, 104, 17, 0 },
+						{ 36, 2, 286, 141, 103, 9, 1 },
+						{ 36, 635, 286, 147, 100, 4, 4 },
+						{ 36, 110, 695, 143, 96, 8, 8 },
+						{ 37, 320, 287, 146, 91, 13, 13 },
+						{ 38, 712, 88, 157, 80, 17, 24 },
+						{ 39, 678, 72, 153, 62, 23, 42 },
+						{ 39, 2, 199, 154, 51, 24, 53 },
+						{ 39, 2, 252, 168, 41, 11, 63 },
+						{ 39, 781, 199, 180, 41, 0, 63 },
+						{ 39, 368, 252, 179, 40, 0, 64 },
+						{ 39, 818, 252, 179, 39, 0, 65 },
+						{ 39, 2, 295, 179, 39, 0, 65 },
+						{ 39, 183, 295, 179, 39, 0, 65 },
+						{ 39, 364, 295, 179, 39, 0, 65 },
+						{ 39, 545, 295, 179, 39, 0, 65 },
+						{ 39, 726, 295, 179, 39, 0, 65 },
+						{ 39, 2, 336, 179, 39, 0, 65 },
+						{ 39, 183, 336, 179, 39, 0, 65 },
+						{ 39, 364, 336, 179, 39, 0, 65 },
+						{ 39, 545, 336, 179, 39, 0, 65 },
+						{ 39, 726, 336, 179, 39, 0, 65 },
+						{ 39, 2, 377, 179, 39, 0, 65 },
 					},
 				},
 				fx_breath = {
@@ -22413,17 +24798,17 @@ return {
 					ox = 19,
 					oy = 49,
 					frames = {
-						{ 23, 626, 541, 34, 24, 32, 18 },
-						{ 23, 537, 541, 51, 28, 22, 16 },
-						{ 23, 925, 451, 90, 40, 3, 7 },
-						{ 23, 96, 451, 93, 44, 1, 5 },
-						{ 23, 786, 384, 92, 48, 1, 1 },
-						{ 23, 2, 451, 92, 46, 1, 1 },
-						{ 23, 191, 451, 87, 44, 4, 2 },
-						{ 23, 280, 451, 83, 44, 5, 1 },
-						{ 23, 2, 499, 81, 40, 9, 0 },
-						{ 23, 466, 541, 69, 30, 14, 4 },
-						{ 23, 590, 541, 34, 25, 20, 9 },
+						{ 39, 807, 377, 34, 24, 32, 18 },
+						{ 39, 718, 377, 51, 28, 22, 16 },
+						{ 39, 643, 252, 90, 40, 3, 7 },
+						{ 39, 412, 199, 93, 44, 1, 5 },
+						{ 39, 158, 199, 92, 48, 1, 1 },
+						{ 39, 318, 199, 92, 46, 1, 1 },
+						{ 39, 507, 199, 87, 44, 4, 2 },
+						{ 39, 596, 199, 83, 44, 5, 1 },
+						{ 39, 735, 252, 81, 40, 9, 0 },
+						{ 39, 647, 377, 69, 30, 14, 4 },
+						{ 39, 771, 377, 34, 25, 20, 9 },
 					},
 				},
 				fx_wing = {
@@ -22433,17 +24818,17 @@ return {
 					ox = 48,
 					oy = 42,
 					frames = {
-						{ 23, 833, 541, 49, 13, 26, 26 },
-						{ 23, 662, 541, 68, 23, 16, 17 },
-						{ 23, 349, 541, 97, 34, 2, 8 },
-						{ 23, 2, 541, 100, 38, 0, 4 },
-						{ 23, 635, 451, 99, 41, 0, 1 },
-						{ 23, 365, 451, 98, 42, 1, 0 },
-						{ 23, 736, 451, 93, 41, 4, 0 },
-						{ 23, 831, 451, 92, 40, 4, 0 },
-						{ 23, 142, 541, 83, 35, 7, 4 },
-						{ 23, 227, 541, 82, 35, 11, 4 },
-						{ 23, 771, 541, 60, 14, 23, 22 },
+						{ 39, 2, 418, 49, 13, 26, 26 },
+						{ 39, 843, 377, 68, 23, 16, 17 },
+						{ 39, 530, 377, 97, 34, 2, 8 },
+						{ 39, 183, 377, 100, 38, 0, 4 },
+						{ 39, 172, 252, 99, 41, 0, 1 },
+						{ 39, 681, 199, 98, 42, 1, 0 },
+						{ 39, 273, 252, 93, 41, 4, 0 },
+						{ 39, 549, 252, 92, 40, 4, 0 },
+						{ 39, 323, 377, 83, 35, 7, 4 },
+						{ 39, 408, 377, 82, 35, 11, 4 },
+						{ 39, 952, 377, 60, 14, 23, 22 },
 					},
 				},
 				fx_crystal = {
@@ -22453,17 +24838,17 @@ return {
 					ox = 28,
 					oy = 93,
 					frames = {
-						{ 23, 455, 541, 9, 31, 24, 3 },
-						{ 23, 880, 384, 11, 48, 24, 3 },
-						{ 23, 232, 166, 14, 73, 22, 3 },
-						{ 22, 475, 672, 17, 91, 21, 0 },
-						{ 22, 688, 577, 35, 93, 10, 0 },
-						{ 22, 645, 577, 41, 93, 8, 0 },
-						{ 22, 533, 577, 54, 93, 1, 0 },
-						{ 22, 589, 577, 54, 93, 3, 0 },
-						{ 22, 474, 577, 57, 93, 1, 0 },
-						{ 23, 2, 241, 55, 70, 0, 14 },
-						{ 23, 732, 541, 37, 23, 5, 39 },
+						{ 39, 636, 377, 9, 31, 24, 3 },
+						{ 39, 252, 199, 11, 48, 24, 3 },
+						{ 38, 439, 489, 14, 73, 22, 3 },
+						{ 37, 692, 381, 17, 91, 21, 0 },
+						{ 37, 863, 98, 35, 93, 10, 0 },
+						{ 37, 820, 98, 41, 93, 8, 0 },
+						{ 37, 708, 98, 54, 93, 1, 0 },
+						{ 37, 764, 98, 54, 93, 3, 0 },
+						{ 37, 649, 98, 57, 93, 1, 0 },
+						{ 38, 842, 637, 55, 70, 0, 14 },
+						{ 39, 913, 377, 37, 23, 5, 39 },
 					},
 				},
 				fx_pillar = {
@@ -22473,17 +24858,17 @@ return {
 					ox = 24,
 					oy = 152,
 					frames = {
-						{ 23, 104, 541, 36, 38, 7, 114 },
-						{ 22, 641, 2, 36, 118, 7, 34 },
-						{ 22, 324, 2, 38, 152, 5, 0 },
-						{ 22, 411, 2, 44, 151, 0, 1 },
-						{ 22, 364, 2, 45, 151, 1, 1 },
-						{ 22, 457, 2, 44, 151, 1, 1 },
-						{ 22, 503, 2, 39, 149, 6, 3 },
-						{ 22, 544, 2, 40, 147, 4, 5 },
-						{ 22, 586, 2, 43, 120, 3, 32 },
-						{ 23, 758, 313, 38, 68, 5, 84 },
-						{ 23, 311, 541, 36, 35, 7, 117 },
+						{ 39, 285, 377, 36, 38, 7, 114 },
+						{ 36, 641, 2, 36, 118, 7, 34 },
+						{ 36, 324, 2, 38, 152, 5, 0 },
+						{ 36, 411, 2, 44, 151, 0, 1 },
+						{ 36, 364, 2, 45, 151, 1, 1 },
+						{ 36, 457, 2, 44, 151, 1, 1 },
+						{ 36, 503, 2, 39, 149, 6, 3 },
+						{ 36, 544, 2, 40, 147, 4, 5 },
+						{ 36, 586, 2, 43, 120, 3, 32 },
+						{ 39, 743, 2, 38, 68, 5, 84 },
+						{ 39, 492, 377, 36, 35, 7, 117 },
 					},
 				},
 				fx_moonfall = {
@@ -22493,17 +24878,17 @@ return {
 					ox = 29,
 					oy = 170,
 					frames = {
-						{ 23, 448, 541, 5, 32, 27, 0 },
-						{ 22, 292, 2, 14, 166, 22, 0 },
-						{ 22, 259, 2, 31, 169, 14, 0 },
-						{ 22, 208, 2, 49, 169, 5, 0 },
-						{ 22, 2, 2, 57, 170, 0, 0 },
-						{ 22, 61, 2, 56, 170, 1, 0 },
-						{ 22, 119, 2, 46, 170, 7, 0 },
-						{ 22, 167, 2, 39, 170, 9, 0 },
-						{ 22, 308, 2, 14, 159, 22, 8 },
-						{ 22, 631, 2, 8, 119, 26, 43 },
-						{ 22, 905, 2, 2, 110, 28, 53 },
+						{ 39, 629, 377, 5, 32, 27, 0 },
+						{ 36, 292, 2, 14, 166, 22, 0 },
+						{ 36, 259, 2, 31, 169, 14, 0 },
+						{ 36, 208, 2, 49, 169, 5, 0 },
+						{ 36, 2, 2, 57, 170, 0, 0 },
+						{ 36, 61, 2, 56, 170, 1, 0 },
+						{ 36, 119, 2, 46, 170, 7, 0 },
+						{ 36, 167, 2, 39, 170, 9, 0 },
+						{ 36, 308, 2, 14, 159, 22, 8 },
+						{ 36, 631, 2, 8, 119, 26, 43 },
+						{ 36, 232, 174, 2, 110, 28, 53 },
 					},
 				},
 				fx_seal = {
@@ -22513,16 +24898,16 @@ return {
 					ox = 55,
 					oy = 110,
 					frames = {
-						{ 23, 893, 384, 51, 47, 29, 34 },
-						{ 22, 679, 481, 98, 94, 5, 10 },
-						{ 22, 380, 577, 92, 93, 8, 13 },
-						{ 22, 870, 856, 77, 84, 16, 17 },
-						{ 22, 2, 174, 108, 105, 1, 5 },
-						{ 22, 909, 2, 110, 108, 0, 2 },
-						{ 22, 794, 2, 109, 110, 0, 0 },
-						{ 22, 112, 174, 105, 105, 1, 5 },
-						{ 22, 116, 281, 102, 99, 1, 11 },
-						{ 22, 343, 383, 98, 96, 3, 13 },
+						{ 39, 265, 199, 51, 47, 29, 34 },
+						{ 37, 322, 2, 98, 94, 5, 10 },
+						{ 37, 555, 98, 92, 93, 8, 13 },
+						{ 38, 496, 2, 77, 84, 16, 17 },
+						{ 36, 474, 174, 108, 105, 1, 5 },
+						{ 36, 236, 174, 110, 108, 0, 2 },
+						{ 36, 121, 174, 109, 110, 0, 0 },
+						{ 36, 584, 174, 105, 105, 1, 5 },
+						{ 36, 466, 493, 102, 99, 1, 11 },
+						{ 36, 110, 794, 98, 96, 3, 13 },
 					},
 				},
 			},
@@ -22541,42 +24926,42 @@ return {
 					ox = 47,
 					oy = 77,
 					frames = {
-						{ 25, 538, 746, 102, 68, 0, 9 },
-						{ 25, 642, 746, 102, 68, 0, 9 },
-						{ 25, 746, 746, 102, 68, 0, 9 },
-						{ 25, 850, 746, 102, 68, 0, 9 },
-						{ 25, 2, 816, 102, 68, 0, 9 },
-						{ 25, 539, 675, 102, 69, 0, 8 },
-						{ 25, 643, 675, 102, 69, 0, 8 },
-						{ 25, 860, 531, 102, 70, 0, 7 },
-						{ 25, 470, 458, 102, 71, 0, 6 },
-						{ 25, 452, 384, 102, 72, 0, 5 },
-						{ 25, 318, 160, 102, 73, 0, 4 },
-						{ 25, 422, 160, 102, 73, 0, 4 },
-						{ 25, 865, 81, 102, 74, 0, 3 },
-						{ 25, 350, 81, 102, 76, 0, 1 },
-						{ 25, 850, 2, 102, 77, 0, 0 },
-						{ 25, 535, 2, 103, 77, 0, 0 },
-						{ 25, 640, 2, 103, 77, 0, 0 },
-						{ 25, 745, 2, 103, 77, 0, 0 },
-						{ 25, 323, 2, 104, 77, 0, 0 },
-						{ 25, 429, 2, 104, 77, 0, 0 },
-						{ 25, 2, 2, 105, 77, 0, 0 },
-						{ 25, 109, 2, 105, 77, 0, 0 },
-						{ 25, 216, 2, 105, 77, 0, 0 },
-						{ 25, 454, 81, 105, 75, 0, 2 },
-						{ 25, 759, 81, 104, 74, 0, 3 },
-						{ 25, 106, 160, 104, 73, 0, 4 },
-						{ 25, 242, 384, 103, 72, 0, 5 },
-						{ 25, 347, 384, 103, 72, 0, 5 },
-						{ 25, 212, 160, 104, 73, 0, 4 },
-						{ 25, 556, 384, 102, 72, 0, 5 },
-						{ 25, 106, 816, 102, 68, 0, 9 },
-						{ 25, 210, 816, 102, 68, 0, 9 },
-						{ 25, 314, 816, 102, 68, 0, 9 },
-						{ 25, 418, 816, 102, 68, 0, 9 },
-						{ 25, 522, 816, 102, 68, 0, 9 },
-						{ 25, 626, 816, 102, 68, 0, 9 },
+						{ 41, 538, 746, 102, 68, 0, 9 },
+						{ 41, 642, 746, 102, 68, 0, 9 },
+						{ 41, 746, 746, 102, 68, 0, 9 },
+						{ 41, 850, 746, 102, 68, 0, 9 },
+						{ 41, 2, 816, 102, 68, 0, 9 },
+						{ 41, 539, 675, 102, 69, 0, 8 },
+						{ 41, 643, 675, 102, 69, 0, 8 },
+						{ 41, 860, 531, 102, 70, 0, 7 },
+						{ 41, 470, 458, 102, 71, 0, 6 },
+						{ 41, 452, 384, 102, 72, 0, 5 },
+						{ 41, 318, 160, 102, 73, 0, 4 },
+						{ 41, 422, 160, 102, 73, 0, 4 },
+						{ 41, 865, 81, 102, 74, 0, 3 },
+						{ 41, 350, 81, 102, 76, 0, 1 },
+						{ 41, 850, 2, 102, 77, 0, 0 },
+						{ 41, 535, 2, 103, 77, 0, 0 },
+						{ 41, 640, 2, 103, 77, 0, 0 },
+						{ 41, 745, 2, 103, 77, 0, 0 },
+						{ 41, 323, 2, 104, 77, 0, 0 },
+						{ 41, 429, 2, 104, 77, 0, 0 },
+						{ 41, 2, 2, 105, 77, 0, 0 },
+						{ 41, 109, 2, 105, 77, 0, 0 },
+						{ 41, 216, 2, 105, 77, 0, 0 },
+						{ 41, 454, 81, 105, 75, 0, 2 },
+						{ 41, 759, 81, 104, 74, 0, 3 },
+						{ 41, 106, 160, 104, 73, 0, 4 },
+						{ 41, 242, 384, 103, 72, 0, 5 },
+						{ 41, 347, 384, 103, 72, 0, 5 },
+						{ 41, 212, 160, 104, 73, 0, 4 },
+						{ 41, 556, 384, 102, 72, 0, 5 },
+						{ 41, 106, 816, 102, 68, 0, 9 },
+						{ 41, 210, 816, 102, 68, 0, 9 },
+						{ 41, 314, 816, 102, 68, 0, 9 },
+						{ 41, 418, 816, 102, 68, 0, 9 },
+						{ 41, 522, 816, 102, 68, 0, 9 },
+						{ 41, 626, 816, 102, 68, 0, 9 },
 					},
 				},
 				run = {
@@ -22586,42 +24971,42 @@ return {
 					ox = 47,
 					oy = 77,
 					frames = {
-						{ 25, 538, 746, 102, 68, 0, 9 },
-						{ 25, 642, 746, 102, 68, 0, 9 },
-						{ 25, 746, 746, 102, 68, 0, 9 },
-						{ 25, 850, 746, 102, 68, 0, 9 },
-						{ 25, 2, 816, 102, 68, 0, 9 },
-						{ 25, 539, 675, 102, 69, 0, 8 },
-						{ 25, 643, 675, 102, 69, 0, 8 },
-						{ 25, 860, 531, 102, 70, 0, 7 },
-						{ 25, 470, 458, 102, 71, 0, 6 },
-						{ 25, 452, 384, 102, 72, 0, 5 },
-						{ 25, 318, 160, 102, 73, 0, 4 },
-						{ 25, 422, 160, 102, 73, 0, 4 },
-						{ 25, 865, 81, 102, 74, 0, 3 },
-						{ 25, 350, 81, 102, 76, 0, 1 },
-						{ 25, 850, 2, 102, 77, 0, 0 },
-						{ 25, 535, 2, 103, 77, 0, 0 },
-						{ 25, 640, 2, 103, 77, 0, 0 },
-						{ 25, 745, 2, 103, 77, 0, 0 },
-						{ 25, 323, 2, 104, 77, 0, 0 },
-						{ 25, 429, 2, 104, 77, 0, 0 },
-						{ 25, 2, 2, 105, 77, 0, 0 },
-						{ 25, 109, 2, 105, 77, 0, 0 },
-						{ 25, 216, 2, 105, 77, 0, 0 },
-						{ 25, 454, 81, 105, 75, 0, 2 },
-						{ 25, 759, 81, 104, 74, 0, 3 },
-						{ 25, 106, 160, 104, 73, 0, 4 },
-						{ 25, 242, 384, 103, 72, 0, 5 },
-						{ 25, 347, 384, 103, 72, 0, 5 },
-						{ 25, 212, 160, 104, 73, 0, 4 },
-						{ 25, 556, 384, 102, 72, 0, 5 },
-						{ 25, 106, 816, 102, 68, 0, 9 },
-						{ 25, 210, 816, 102, 68, 0, 9 },
-						{ 25, 314, 816, 102, 68, 0, 9 },
-						{ 25, 418, 816, 102, 68, 0, 9 },
-						{ 25, 522, 816, 102, 68, 0, 9 },
-						{ 25, 626, 816, 102, 68, 0, 9 },
+						{ 41, 538, 746, 102, 68, 0, 9 },
+						{ 41, 642, 746, 102, 68, 0, 9 },
+						{ 41, 746, 746, 102, 68, 0, 9 },
+						{ 41, 850, 746, 102, 68, 0, 9 },
+						{ 41, 2, 816, 102, 68, 0, 9 },
+						{ 41, 539, 675, 102, 69, 0, 8 },
+						{ 41, 643, 675, 102, 69, 0, 8 },
+						{ 41, 860, 531, 102, 70, 0, 7 },
+						{ 41, 470, 458, 102, 71, 0, 6 },
+						{ 41, 452, 384, 102, 72, 0, 5 },
+						{ 41, 318, 160, 102, 73, 0, 4 },
+						{ 41, 422, 160, 102, 73, 0, 4 },
+						{ 41, 865, 81, 102, 74, 0, 3 },
+						{ 41, 350, 81, 102, 76, 0, 1 },
+						{ 41, 850, 2, 102, 77, 0, 0 },
+						{ 41, 535, 2, 103, 77, 0, 0 },
+						{ 41, 640, 2, 103, 77, 0, 0 },
+						{ 41, 745, 2, 103, 77, 0, 0 },
+						{ 41, 323, 2, 104, 77, 0, 0 },
+						{ 41, 429, 2, 104, 77, 0, 0 },
+						{ 41, 2, 2, 105, 77, 0, 0 },
+						{ 41, 109, 2, 105, 77, 0, 0 },
+						{ 41, 216, 2, 105, 77, 0, 0 },
+						{ 41, 454, 81, 105, 75, 0, 2 },
+						{ 41, 759, 81, 104, 74, 0, 3 },
+						{ 41, 106, 160, 104, 73, 0, 4 },
+						{ 41, 242, 384, 103, 72, 0, 5 },
+						{ 41, 347, 384, 103, 72, 0, 5 },
+						{ 41, 212, 160, 104, 73, 0, 4 },
+						{ 41, 556, 384, 102, 72, 0, 5 },
+						{ 41, 106, 816, 102, 68, 0, 9 },
+						{ 41, 210, 816, 102, 68, 0, 9 },
+						{ 41, 314, 816, 102, 68, 0, 9 },
+						{ 41, 418, 816, 102, 68, 0, 9 },
+						{ 41, 522, 816, 102, 68, 0, 9 },
+						{ 41, 626, 816, 102, 68, 0, 9 },
 					},
 				},
 				swipe = {
@@ -22631,57 +25016,57 @@ return {
 					ox = 48,
 					oy = 118,
 					frames = {
-						{ 25, 730, 816, 102, 68, 1, 50 },
-						{ 25, 834, 816, 102, 68, 1, 50 },
-						{ 25, 2, 886, 102, 68, 1, 50 },
-						{ 25, 2, 886, 102, 68, 1, 50 },
-						{ 25, 106, 886, 102, 68, 1, 50 },
-						{ 25, 210, 886, 102, 68, 1, 50 },
-						{ 25, 314, 886, 102, 68, 1, 50 },
-						{ 25, 221, 675, 105, 69, 1, 49 },
-						{ 25, 221, 675, 105, 69, 1, 49 },
-						{ 25, 840, 603, 110, 69, 1, 49 },
-						{ 25, 246, 458, 115, 71, 1, 47 },
-						{ 25, 123, 384, 117, 72, 1, 46 },
-						{ 24, 2, 873, 119, 83, 1, 35 },
-						{ 24, 2, 873, 119, 83, 1, 35 },
-						{ 24, 217, 594, 114, 97, 1, 21 },
-						{ 24, 889, 371, 107, 107, 1, 11 },
-						{ 24, 856, 251, 100, 114, 1, 4 },
-						{ 24, 490, 251, 96, 117, 0, 1 },
-						{ 24, 490, 251, 96, 117, 0, 1 },
-						{ 24, 2, 251, 96, 118, 0, 0 },
-						{ 24, 100, 251, 96, 118, 0, 0 },
-						{ 24, 198, 251, 96, 118, 0, 0 },
-						{ 24, 780, 371, 107, 108, 1, 10 },
-						{ 24, 127, 371, 122, 113, 1, 5 },
-						{ 24, 2, 371, 123, 113, 1, 5 },
-						{ 24, 2, 486, 126, 106, 1, 12 },
-						{ 25, 868, 384, 127, 71, 1, 47 },
-						{ 25, 868, 384, 127, 71, 1, 47 },
-						{ 26, 477, 282, 129, 67, 1, 51 },
-						{ 26, 477, 282, 129, 67, 1, 51 },
-						{ 26, 737, 282, 123, 67, 1, 51 },
-						{ 26, 737, 282, 123, 67, 1, 51 },
-						{ 26, 608, 282, 127, 67, 1, 51 },
-						{ 26, 608, 282, 127, 67, 1, 51 },
-						{ 25, 747, 675, 122, 68, 1, 50 },
-						{ 25, 871, 675, 117, 68, 1, 50 },
-						{ 25, 871, 675, 117, 68, 1, 50 },
-						{ 26, 862, 282, 111, 67, 1, 50 },
-						{ 26, 862, 282, 111, 67, 1, 50 },
-						{ 25, 113, 746, 106, 68, 1, 50 },
-						{ 25, 113, 746, 106, 68, 1, 50 },
-						{ 25, 328, 746, 103, 68, 1, 50 },
-						{ 25, 418, 886, 102, 68, 1, 50 },
-						{ 25, 418, 886, 102, 68, 1, 50 },
-						{ 25, 522, 886, 102, 68, 1, 50 },
-						{ 25, 522, 886, 102, 68, 1, 50 },
-						{ 25, 626, 886, 102, 68, 1, 50 },
-						{ 25, 626, 886, 102, 68, 1, 50 },
-						{ 25, 730, 886, 102, 68, 1, 50 },
-						{ 25, 730, 886, 102, 68, 1, 50 },
-						{ 25, 834, 886, 102, 68, 1, 50 },
+						{ 41, 730, 816, 102, 68, 1, 50 },
+						{ 41, 834, 816, 102, 68, 1, 50 },
+						{ 41, 2, 886, 102, 68, 1, 50 },
+						{ 41, 2, 886, 102, 68, 1, 50 },
+						{ 41, 106, 886, 102, 68, 1, 50 },
+						{ 41, 210, 886, 102, 68, 1, 50 },
+						{ 41, 314, 886, 102, 68, 1, 50 },
+						{ 41, 221, 675, 105, 69, 1, 49 },
+						{ 41, 221, 675, 105, 69, 1, 49 },
+						{ 41, 840, 603, 110, 69, 1, 49 },
+						{ 41, 246, 458, 115, 71, 1, 47 },
+						{ 41, 123, 384, 117, 72, 1, 46 },
+						{ 40, 2, 873, 119, 83, 1, 35 },
+						{ 40, 2, 873, 119, 83, 1, 35 },
+						{ 40, 217, 594, 114, 97, 1, 21 },
+						{ 40, 889, 371, 107, 107, 1, 11 },
+						{ 40, 856, 251, 100, 114, 1, 4 },
+						{ 40, 490, 251, 96, 117, 0, 1 },
+						{ 40, 490, 251, 96, 117, 0, 1 },
+						{ 40, 2, 251, 96, 118, 0, 0 },
+						{ 40, 100, 251, 96, 118, 0, 0 },
+						{ 40, 198, 251, 96, 118, 0, 0 },
+						{ 40, 780, 371, 107, 108, 1, 10 },
+						{ 40, 127, 371, 122, 113, 1, 5 },
+						{ 40, 2, 371, 123, 113, 1, 5 },
+						{ 40, 2, 486, 126, 106, 1, 12 },
+						{ 41, 868, 384, 127, 71, 1, 47 },
+						{ 41, 868, 384, 127, 71, 1, 47 },
+						{ 42, 477, 282, 129, 67, 1, 51 },
+						{ 42, 477, 282, 129, 67, 1, 51 },
+						{ 42, 737, 282, 123, 67, 1, 51 },
+						{ 42, 737, 282, 123, 67, 1, 51 },
+						{ 42, 608, 282, 127, 67, 1, 51 },
+						{ 42, 608, 282, 127, 67, 1, 51 },
+						{ 41, 747, 675, 122, 68, 1, 50 },
+						{ 41, 871, 675, 117, 68, 1, 50 },
+						{ 41, 871, 675, 117, 68, 1, 50 },
+						{ 42, 862, 282, 111, 67, 1, 50 },
+						{ 42, 862, 282, 111, 67, 1, 50 },
+						{ 41, 113, 746, 106, 68, 1, 50 },
+						{ 41, 113, 746, 106, 68, 1, 50 },
+						{ 41, 328, 746, 103, 68, 1, 50 },
+						{ 41, 418, 886, 102, 68, 1, 50 },
+						{ 41, 418, 886, 102, 68, 1, 50 },
+						{ 41, 522, 886, 102, 68, 1, 50 },
+						{ 41, 522, 886, 102, 68, 1, 50 },
+						{ 41, 626, 886, 102, 68, 1, 50 },
+						{ 41, 626, 886, 102, 68, 1, 50 },
+						{ 41, 730, 886, 102, 68, 1, 50 },
+						{ 41, 730, 886, 102, 68, 1, 50 },
+						{ 41, 834, 886, 102, 68, 1, 50 },
 					},
 				},
 				breath = {
@@ -22691,78 +25076,78 @@ return {
 					ox = 47,
 					oy = 84,
 					frames = {
-						{ 26, 2, 2, 102, 68, 0, 16 },
-						{ 26, 2, 2, 102, 68, 0, 16 },
-						{ 26, 2, 2, 102, 68, 0, 16 },
-						{ 26, 106, 2, 102, 68, 0, 16 },
-						{ 26, 106, 2, 102, 68, 0, 16 },
-						{ 26, 106, 2, 102, 68, 0, 16 },
-						{ 26, 106, 2, 102, 68, 0, 16 },
-						{ 26, 106, 2, 102, 68, 0, 16 },
-						{ 26, 210, 2, 102, 68, 0, 16 },
-						{ 26, 210, 2, 102, 68, 0, 16 },
-						{ 26, 210, 2, 102, 68, 0, 16 },
-						{ 26, 210, 2, 102, 68, 0, 16 },
-						{ 26, 210, 2, 102, 68, 0, 16 },
-						{ 26, 210, 2, 102, 68, 0, 16 },
-						{ 25, 660, 384, 102, 72, 0, 12 },
-						{ 25, 660, 384, 102, 72, 0, 12 },
-						{ 25, 660, 384, 102, 72, 0, 12 },
-						{ 25, 660, 384, 102, 72, 0, 12 },
-						{ 25, 660, 384, 102, 72, 0, 12 },
-						{ 24, 728, 873, 102, 80, 0, 4 },
-						{ 24, 728, 873, 102, 80, 0, 4 },
-						{ 24, 728, 873, 102, 80, 0, 4 },
-						{ 24, 728, 873, 102, 80, 0, 4 },
-						{ 24, 728, 873, 102, 80, 0, 4 },
-						{ 24, 684, 785, 102, 84, 0, 0 },
-						{ 24, 684, 785, 102, 84, 0, 0 },
-						{ 24, 684, 785, 102, 84, 0, 0 },
-						{ 24, 788, 785, 102, 84, 0, 0 },
-						{ 24, 892, 785, 102, 84, 0, 0 },
-						{ 25, 2, 160, 102, 74, 0, 10 },
-						{ 25, 385, 310, 122, 72, 0, 12 },
-						{ 25, 518, 603, 164, 69, 0, 15 },
-						{ 25, 518, 603, 164, 69, 0, 15 },
-						{ 25, 518, 603, 164, 69, 0, 15 },
-						{ 25, 574, 458, 164, 70, 0, 14 },
-						{ 25, 574, 458, 164, 70, 0, 14 },
-						{ 25, 574, 458, 164, 70, 0, 14 },
-						{ 25, 526, 160, 164, 72, 0, 16 },
-						{ 25, 526, 160, 164, 72, 0, 16 },
-						{ 25, 526, 160, 164, 72, 0, 16 },
-						{ 25, 526, 160, 164, 72, 0, 16 },
-						{ 25, 526, 160, 164, 72, 0, 16 },
-						{ 25, 740, 458, 164, 70, 0, 14 },
-						{ 25, 740, 458, 164, 70, 0, 14 },
-						{ 25, 740, 458, 164, 70, 0, 14 },
-						{ 25, 2, 531, 164, 70, 0, 14 },
-						{ 25, 2, 531, 164, 70, 0, 14 },
-						{ 25, 2, 531, 164, 70, 0, 14 },
-						{ 25, 2, 531, 164, 70, 0, 14 },
-						{ 25, 2, 531, 164, 70, 0, 14 },
-						{ 25, 168, 531, 164, 70, 0, 14 },
-						{ 25, 168, 531, 164, 70, 0, 14 },
-						{ 25, 168, 531, 164, 70, 0, 14 },
-						{ 25, 334, 531, 164, 70, 0, 14 },
-						{ 25, 334, 531, 164, 70, 0, 14 },
-						{ 25, 334, 531, 164, 70, 0, 14 },
-						{ 25, 334, 531, 164, 70, 0, 14 },
-						{ 25, 334, 531, 164, 70, 0, 14 },
-						{ 25, 684, 603, 154, 69, 0, 15 },
-						{ 25, 684, 603, 154, 69, 0, 15 },
-						{ 25, 684, 603, 154, 69, 0, 15 },
-						{ 25, 328, 675, 104, 69, 0, 15 },
-						{ 25, 328, 675, 104, 69, 0, 15 },
-						{ 25, 328, 675, 104, 69, 0, 15 },
-						{ 25, 328, 675, 104, 69, 0, 15 },
-						{ 25, 328, 675, 104, 69, 0, 15 },
-						{ 25, 2, 603, 102, 70, 0, 14 },
-						{ 25, 2, 603, 102, 70, 0, 14 },
-						{ 25, 2, 603, 102, 70, 0, 14 },
-						{ 25, 106, 603, 102, 70, 0, 14 },
-						{ 25, 106, 603, 102, 70, 0, 14 },
-						{ 25, 106, 603, 102, 70, 0, 14 },
+						{ 42, 2, 2, 102, 68, 0, 16 },
+						{ 42, 2, 2, 102, 68, 0, 16 },
+						{ 42, 2, 2, 102, 68, 0, 16 },
+						{ 42, 106, 2, 102, 68, 0, 16 },
+						{ 42, 106, 2, 102, 68, 0, 16 },
+						{ 42, 106, 2, 102, 68, 0, 16 },
+						{ 42, 106, 2, 102, 68, 0, 16 },
+						{ 42, 106, 2, 102, 68, 0, 16 },
+						{ 42, 210, 2, 102, 68, 0, 16 },
+						{ 42, 210, 2, 102, 68, 0, 16 },
+						{ 42, 210, 2, 102, 68, 0, 16 },
+						{ 42, 210, 2, 102, 68, 0, 16 },
+						{ 42, 210, 2, 102, 68, 0, 16 },
+						{ 42, 210, 2, 102, 68, 0, 16 },
+						{ 41, 660, 384, 102, 72, 0, 12 },
+						{ 41, 660, 384, 102, 72, 0, 12 },
+						{ 41, 660, 384, 102, 72, 0, 12 },
+						{ 41, 660, 384, 102, 72, 0, 12 },
+						{ 41, 660, 384, 102, 72, 0, 12 },
+						{ 40, 728, 873, 102, 80, 0, 4 },
+						{ 40, 728, 873, 102, 80, 0, 4 },
+						{ 40, 728, 873, 102, 80, 0, 4 },
+						{ 40, 728, 873, 102, 80, 0, 4 },
+						{ 40, 728, 873, 102, 80, 0, 4 },
+						{ 40, 684, 785, 102, 84, 0, 0 },
+						{ 40, 684, 785, 102, 84, 0, 0 },
+						{ 40, 684, 785, 102, 84, 0, 0 },
+						{ 40, 788, 785, 102, 84, 0, 0 },
+						{ 40, 892, 785, 102, 84, 0, 0 },
+						{ 41, 2, 160, 102, 74, 0, 10 },
+						{ 41, 385, 310, 122, 72, 0, 12 },
+						{ 41, 518, 603, 164, 69, 0, 15 },
+						{ 41, 518, 603, 164, 69, 0, 15 },
+						{ 41, 518, 603, 164, 69, 0, 15 },
+						{ 41, 574, 458, 164, 70, 0, 14 },
+						{ 41, 574, 458, 164, 70, 0, 14 },
+						{ 41, 574, 458, 164, 70, 0, 14 },
+						{ 41, 526, 160, 164, 72, 0, 16 },
+						{ 41, 526, 160, 164, 72, 0, 16 },
+						{ 41, 526, 160, 164, 72, 0, 16 },
+						{ 41, 526, 160, 164, 72, 0, 16 },
+						{ 41, 526, 160, 164, 72, 0, 16 },
+						{ 41, 740, 458, 164, 70, 0, 14 },
+						{ 41, 740, 458, 164, 70, 0, 14 },
+						{ 41, 740, 458, 164, 70, 0, 14 },
+						{ 41, 2, 531, 164, 70, 0, 14 },
+						{ 41, 2, 531, 164, 70, 0, 14 },
+						{ 41, 2, 531, 164, 70, 0, 14 },
+						{ 41, 2, 531, 164, 70, 0, 14 },
+						{ 41, 2, 531, 164, 70, 0, 14 },
+						{ 41, 168, 531, 164, 70, 0, 14 },
+						{ 41, 168, 531, 164, 70, 0, 14 },
+						{ 41, 168, 531, 164, 70, 0, 14 },
+						{ 41, 334, 531, 164, 70, 0, 14 },
+						{ 41, 334, 531, 164, 70, 0, 14 },
+						{ 41, 334, 531, 164, 70, 0, 14 },
+						{ 41, 334, 531, 164, 70, 0, 14 },
+						{ 41, 334, 531, 164, 70, 0, 14 },
+						{ 41, 684, 603, 154, 69, 0, 15 },
+						{ 41, 684, 603, 154, 69, 0, 15 },
+						{ 41, 684, 603, 154, 69, 0, 15 },
+						{ 41, 328, 675, 104, 69, 0, 15 },
+						{ 41, 328, 675, 104, 69, 0, 15 },
+						{ 41, 328, 675, 104, 69, 0, 15 },
+						{ 41, 328, 675, 104, 69, 0, 15 },
+						{ 41, 328, 675, 104, 69, 0, 15 },
+						{ 41, 2, 603, 102, 70, 0, 14 },
+						{ 41, 2, 603, 102, 70, 0, 14 },
+						{ 41, 2, 603, 102, 70, 0, 14 },
+						{ 41, 106, 603, 102, 70, 0, 14 },
+						{ 41, 106, 603, 102, 70, 0, 14 },
+						{ 41, 106, 603, 102, 70, 0, 14 },
 					},
 				},
 				cast = {
@@ -22772,66 +25157,66 @@ return {
 					ox = 47,
 					oy = 122,
 					frames = {
-						{ 26, 314, 2, 102, 68, 0, 54 },
-						{ 26, 314, 2, 102, 68, 0, 54 },
-						{ 26, 418, 2, 102, 68, 0, 54 },
-						{ 26, 418, 2, 102, 68, 0, 54 },
-						{ 26, 418, 2, 102, 68, 0, 54 },
-						{ 26, 418, 2, 102, 68, 0, 54 },
-						{ 26, 522, 2, 102, 68, 0, 54 },
-						{ 26, 522, 2, 102, 68, 0, 54 },
-						{ 26, 522, 2, 102, 68, 0, 54 },
-						{ 26, 522, 2, 102, 68, 0, 54 },
-						{ 26, 626, 2, 102, 68, 0, 54 },
-						{ 26, 626, 2, 102, 68, 0, 54 },
-						{ 26, 626, 2, 102, 68, 0, 54 },
-						{ 26, 730, 2, 102, 68, 0, 54 },
-						{ 26, 730, 2, 102, 68, 0, 54 },
-						{ 26, 730, 2, 102, 68, 0, 54 },
-						{ 26, 730, 2, 102, 68, 0, 54 },
-						{ 26, 834, 2, 102, 68, 0, 54 },
-						{ 26, 834, 2, 102, 68, 0, 54 },
-						{ 26, 834, 2, 102, 68, 0, 54 },
-						{ 26, 834, 2, 102, 68, 0, 54 },
-						{ 25, 2, 746, 109, 68, 0, 54 },
-						{ 25, 2, 746, 109, 68, 0, 54 },
-						{ 25, 2, 746, 109, 68, 0, 54 },
-						{ 25, 2, 746, 109, 68, 0, 54 },
-						{ 24, 622, 873, 104, 80, 0, 42 },
-						{ 24, 622, 873, 104, 80, 0, 42 },
-						{ 24, 130, 486, 95, 106, 0, 16 },
-						{ 24, 296, 251, 95, 118, 0, 4 },
-						{ 24, 681, 2, 95, 122, 0, 0 },
-						{ 24, 778, 2, 95, 122, 0, 0 },
-						{ 24, 875, 2, 95, 122, 0, 0 },
-						{ 24, 2, 127, 95, 122, 0, 0 },
-						{ 24, 99, 127, 95, 122, 0, 0 },
-						{ 24, 99, 127, 95, 122, 0, 0 },
-						{ 24, 196, 127, 95, 122, 0, 0 },
-						{ 24, 293, 127, 95, 122, 0, 0 },
-						{ 24, 390, 127, 95, 122, 0, 0 },
-						{ 24, 487, 127, 95, 122, 0, 0 },
-						{ 24, 584, 127, 95, 122, 0, 0 },
-						{ 24, 584, 127, 95, 122, 0, 0 },
-						{ 24, 681, 127, 95, 122, 0, 0 },
-						{ 24, 778, 127, 95, 122, 0, 0 },
-						{ 24, 393, 251, 95, 118, 0, 4 },
-						{ 24, 576, 486, 95, 103, 0, 19 },
-						{ 25, 752, 531, 106, 70, 0, 52 },
-						{ 25, 752, 531, 106, 70, 0, 52 },
-						{ 25, 113, 675, 106, 69, 0, 53 },
-						{ 26, 2, 72, 102, 68, 0, 54 },
-						{ 26, 106, 72, 102, 68, 0, 54 },
-						{ 26, 210, 72, 102, 68, 0, 54 },
-						{ 26, 210, 72, 102, 68, 0, 54 },
-						{ 26, 314, 72, 102, 68, 0, 54 },
-						{ 26, 418, 72, 102, 68, 0, 54 },
-						{ 26, 522, 72, 102, 68, 0, 54 },
-						{ 26, 626, 72, 102, 68, 0, 54 },
-						{ 26, 730, 72, 102, 68, 0, 54 },
-						{ 26, 730, 72, 102, 68, 0, 54 },
-						{ 26, 834, 72, 102, 68, 0, 54 },
-						{ 26, 2, 142, 102, 68, 0, 54 },
+						{ 42, 314, 2, 102, 68, 0, 54 },
+						{ 42, 314, 2, 102, 68, 0, 54 },
+						{ 42, 418, 2, 102, 68, 0, 54 },
+						{ 42, 418, 2, 102, 68, 0, 54 },
+						{ 42, 418, 2, 102, 68, 0, 54 },
+						{ 42, 418, 2, 102, 68, 0, 54 },
+						{ 42, 522, 2, 102, 68, 0, 54 },
+						{ 42, 522, 2, 102, 68, 0, 54 },
+						{ 42, 522, 2, 102, 68, 0, 54 },
+						{ 42, 522, 2, 102, 68, 0, 54 },
+						{ 42, 626, 2, 102, 68, 0, 54 },
+						{ 42, 626, 2, 102, 68, 0, 54 },
+						{ 42, 626, 2, 102, 68, 0, 54 },
+						{ 42, 730, 2, 102, 68, 0, 54 },
+						{ 42, 730, 2, 102, 68, 0, 54 },
+						{ 42, 730, 2, 102, 68, 0, 54 },
+						{ 42, 730, 2, 102, 68, 0, 54 },
+						{ 42, 834, 2, 102, 68, 0, 54 },
+						{ 42, 834, 2, 102, 68, 0, 54 },
+						{ 42, 834, 2, 102, 68, 0, 54 },
+						{ 42, 834, 2, 102, 68, 0, 54 },
+						{ 41, 2, 746, 109, 68, 0, 54 },
+						{ 41, 2, 746, 109, 68, 0, 54 },
+						{ 41, 2, 746, 109, 68, 0, 54 },
+						{ 41, 2, 746, 109, 68, 0, 54 },
+						{ 40, 622, 873, 104, 80, 0, 42 },
+						{ 40, 622, 873, 104, 80, 0, 42 },
+						{ 40, 130, 486, 95, 106, 0, 16 },
+						{ 40, 296, 251, 95, 118, 0, 4 },
+						{ 40, 681, 2, 95, 122, 0, 0 },
+						{ 40, 778, 2, 95, 122, 0, 0 },
+						{ 40, 875, 2, 95, 122, 0, 0 },
+						{ 40, 2, 127, 95, 122, 0, 0 },
+						{ 40, 99, 127, 95, 122, 0, 0 },
+						{ 40, 99, 127, 95, 122, 0, 0 },
+						{ 40, 196, 127, 95, 122, 0, 0 },
+						{ 40, 293, 127, 95, 122, 0, 0 },
+						{ 40, 390, 127, 95, 122, 0, 0 },
+						{ 40, 487, 127, 95, 122, 0, 0 },
+						{ 40, 584, 127, 95, 122, 0, 0 },
+						{ 40, 584, 127, 95, 122, 0, 0 },
+						{ 40, 681, 127, 95, 122, 0, 0 },
+						{ 40, 778, 127, 95, 122, 0, 0 },
+						{ 40, 393, 251, 95, 118, 0, 4 },
+						{ 40, 576, 486, 95, 103, 0, 19 },
+						{ 41, 752, 531, 106, 70, 0, 52 },
+						{ 41, 752, 531, 106, 70, 0, 52 },
+						{ 41, 113, 675, 106, 69, 0, 53 },
+						{ 42, 2, 72, 102, 68, 0, 54 },
+						{ 42, 106, 72, 102, 68, 0, 54 },
+						{ 42, 210, 72, 102, 68, 0, 54 },
+						{ 42, 210, 72, 102, 68, 0, 54 },
+						{ 42, 314, 72, 102, 68, 0, 54 },
+						{ 42, 418, 72, 102, 68, 0, 54 },
+						{ 42, 522, 72, 102, 68, 0, 54 },
+						{ 42, 626, 72, 102, 68, 0, 54 },
+						{ 42, 730, 72, 102, 68, 0, 54 },
+						{ 42, 730, 72, 102, 68, 0, 54 },
+						{ 42, 834, 72, 102, 68, 0, 54 },
+						{ 42, 2, 142, 102, 68, 0, 54 },
 					},
 				},
 				slam = {
@@ -22841,60 +25226,60 @@ return {
 					ox = 47,
 					oy = 123,
 					frames = {
-						{ 26, 106, 142, 102, 68, 0, 55 },
-						{ 26, 106, 142, 102, 68, 0, 55 },
-						{ 26, 210, 142, 102, 68, 0, 55 },
-						{ 25, 433, 746, 103, 68, 0, 55 },
-						{ 25, 433, 746, 103, 68, 0, 55 },
-						{ 25, 433, 746, 103, 68, 0, 55 },
-						{ 25, 221, 746, 105, 68, 0, 55 },
-						{ 25, 2, 675, 109, 69, 0, 54 },
-						{ 25, 2, 675, 109, 69, 0, 54 },
-						{ 25, 2, 675, 109, 69, 0, 54 },
-						{ 25, 638, 531, 112, 70, 0, 53 },
-						{ 25, 239, 81, 109, 76, 0, 47 },
-						{ 25, 239, 81, 109, 76, 0, 47 },
-						{ 25, 239, 81, 109, 76, 0, 47 },
-						{ 24, 891, 486, 96, 99, 0, 24 },
-						{ 24, 875, 127, 95, 120, 0, 3 },
-						{ 24, 875, 127, 95, 120, 0, 3 },
-						{ 24, 875, 127, 95, 120, 0, 3 },
-						{ 24, 2, 2, 95, 123, 0, 0 },
-						{ 24, 99, 2, 95, 123, 0, 0 },
-						{ 24, 99, 2, 95, 123, 0, 0 },
-						{ 24, 99, 2, 95, 123, 0, 0 },
-						{ 24, 196, 2, 95, 123, 0, 0 },
-						{ 24, 293, 2, 95, 123, 0, 0 },
-						{ 24, 293, 2, 95, 123, 0, 0 },
-						{ 24, 293, 2, 95, 123, 0, 0 },
-						{ 24, 390, 2, 95, 123, 0, 0 },
-						{ 24, 487, 2, 95, 123, 0, 0 },
-						{ 24, 584, 2, 95, 123, 0, 0 },
-						{ 24, 2, 594, 95, 98, 0, 25 },
-						{ 26, 314, 142, 102, 68, 0, 55 },
-						{ 25, 509, 310, 120, 72, 0, 55 },
-						{ 25, 2, 458, 120, 71, 0, 56 },
-						{ 25, 124, 458, 120, 71, 0, 56 },
-						{ 25, 124, 458, 120, 71, 0, 56 },
-						{ 25, 631, 310, 120, 72, 0, 55 },
-						{ 25, 2, 384, 119, 72, 0, 55 },
-						{ 25, 258, 310, 125, 72, 0, 55 },
-						{ 25, 258, 310, 125, 72, 0, 55 },
-						{ 25, 753, 310, 120, 72, 0, 55 },
-						{ 25, 875, 310, 120, 72, 0, 55 },
-						{ 25, 692, 160, 139, 72, 0, 55 },
-						{ 25, 692, 160, 139, 72, 0, 55 },
-						{ 25, 2, 236, 126, 72, 0, 55 },
-						{ 25, 130, 236, 126, 72, 0, 55 },
-						{ 25, 258, 236, 126, 72, 0, 55 },
-						{ 25, 386, 236, 126, 72, 0, 55 },
-						{ 25, 386, 236, 126, 72, 0, 55 },
-						{ 25, 514, 236, 126, 72, 0, 55 },
-						{ 25, 642, 236, 126, 72, 0, 55 },
-						{ 25, 770, 236, 126, 72, 0, 55 },
-						{ 25, 770, 236, 126, 72, 0, 55 },
-						{ 25, 2, 310, 126, 72, 0, 55 },
-						{ 25, 130, 310, 126, 72, 0, 55 },
+						{ 42, 106, 142, 102, 68, 0, 55 },
+						{ 42, 106, 142, 102, 68, 0, 55 },
+						{ 42, 210, 142, 102, 68, 0, 55 },
+						{ 41, 433, 746, 103, 68, 0, 55 },
+						{ 41, 433, 746, 103, 68, 0, 55 },
+						{ 41, 433, 746, 103, 68, 0, 55 },
+						{ 41, 221, 746, 105, 68, 0, 55 },
+						{ 41, 2, 675, 109, 69, 0, 54 },
+						{ 41, 2, 675, 109, 69, 0, 54 },
+						{ 41, 2, 675, 109, 69, 0, 54 },
+						{ 41, 638, 531, 112, 70, 0, 53 },
+						{ 41, 239, 81, 109, 76, 0, 47 },
+						{ 41, 239, 81, 109, 76, 0, 47 },
+						{ 41, 239, 81, 109, 76, 0, 47 },
+						{ 40, 891, 486, 96, 99, 0, 24 },
+						{ 40, 875, 127, 95, 120, 0, 3 },
+						{ 40, 875, 127, 95, 120, 0, 3 },
+						{ 40, 875, 127, 95, 120, 0, 3 },
+						{ 40, 2, 2, 95, 123, 0, 0 },
+						{ 40, 99, 2, 95, 123, 0, 0 },
+						{ 40, 99, 2, 95, 123, 0, 0 },
+						{ 40, 99, 2, 95, 123, 0, 0 },
+						{ 40, 196, 2, 95, 123, 0, 0 },
+						{ 40, 293, 2, 95, 123, 0, 0 },
+						{ 40, 293, 2, 95, 123, 0, 0 },
+						{ 40, 293, 2, 95, 123, 0, 0 },
+						{ 40, 390, 2, 95, 123, 0, 0 },
+						{ 40, 487, 2, 95, 123, 0, 0 },
+						{ 40, 584, 2, 95, 123, 0, 0 },
+						{ 40, 2, 594, 95, 98, 0, 25 },
+						{ 42, 314, 142, 102, 68, 0, 55 },
+						{ 41, 509, 310, 120, 72, 0, 55 },
+						{ 41, 2, 458, 120, 71, 0, 56 },
+						{ 41, 124, 458, 120, 71, 0, 56 },
+						{ 41, 124, 458, 120, 71, 0, 56 },
+						{ 41, 631, 310, 120, 72, 0, 55 },
+						{ 41, 2, 384, 119, 72, 0, 55 },
+						{ 41, 258, 310, 125, 72, 0, 55 },
+						{ 41, 258, 310, 125, 72, 0, 55 },
+						{ 41, 753, 310, 120, 72, 0, 55 },
+						{ 41, 875, 310, 120, 72, 0, 55 },
+						{ 41, 692, 160, 139, 72, 0, 55 },
+						{ 41, 692, 160, 139, 72, 0, 55 },
+						{ 41, 2, 236, 126, 72, 0, 55 },
+						{ 41, 130, 236, 126, 72, 0, 55 },
+						{ 41, 258, 236, 126, 72, 0, 55 },
+						{ 41, 386, 236, 126, 72, 0, 55 },
+						{ 41, 386, 236, 126, 72, 0, 55 },
+						{ 41, 514, 236, 126, 72, 0, 55 },
+						{ 41, 642, 236, 126, 72, 0, 55 },
+						{ 41, 770, 236, 126, 72, 0, 55 },
+						{ 41, 770, 236, 126, 72, 0, 55 },
+						{ 41, 2, 310, 126, 72, 0, 55 },
+						{ 41, 130, 310, 126, 72, 0, 55 },
 					},
 				},
 				roar = {
@@ -22904,42 +25289,42 @@ return {
 					ox = 68,
 					oy = 116,
 					frames = {
-						{ 26, 418, 142, 102, 68, 21, 48 },
-						{ 26, 522, 142, 102, 68, 21, 48 },
-						{ 26, 626, 142, 102, 68, 21, 48 },
-						{ 25, 434, 675, 103, 69, 21, 47 },
-						{ 25, 363, 458, 105, 71, 21, 45 },
-						{ 25, 649, 81, 108, 74, 21, 42 },
-						{ 24, 832, 873, 110, 78, 21, 38 },
-						{ 24, 571, 785, 111, 84, 21, 32 },
-						{ 24, 718, 694, 110, 87, 21, 29 },
-						{ 24, 333, 594, 107, 91, 21, 25 },
-						{ 24, 442, 594, 107, 91, 21, 25 },
-						{ 24, 782, 486, 107, 99, 21, 17 },
-						{ 24, 673, 486, 107, 102, 21, 14 },
-						{ 24, 346, 486, 110, 104, 18, 12 },
-						{ 24, 521, 371, 115, 110, 13, 6 },
-						{ 24, 727, 251, 127, 115, 9, 1 },
-						{ 24, 588, 251, 137, 116, 6, 0 },
-						{ 24, 391, 371, 128, 111, 4, 5 },
-						{ 24, 251, 371, 138, 112, 2, 4 },
-						{ 24, 638, 371, 140, 108, 0, 8 },
-						{ 24, 458, 486, 116, 103, 21, 13 },
-						{ 24, 227, 486, 117, 105, 21, 11 },
-						{ 24, 99, 594, 116, 97, 21, 19 },
-						{ 26, 730, 142, 102, 68, 21, 48 },
-						{ 26, 834, 142, 102, 68, 21, 48 },
-						{ 26, 2, 212, 102, 68, 21, 48 },
-						{ 26, 106, 212, 102, 68, 21, 48 },
-						{ 26, 210, 212, 102, 68, 21, 48 },
-						{ 26, 314, 212, 102, 68, 21, 48 },
-						{ 26, 418, 212, 102, 68, 21, 47 },
-						{ 26, 522, 212, 102, 68, 21, 48 },
-						{ 26, 626, 212, 102, 68, 21, 48 },
-						{ 26, 730, 212, 102, 68, 21, 48 },
-						{ 25, 210, 603, 101, 70, 21, 46 },
-						{ 25, 313, 603, 101, 70, 21, 46 },
-						{ 25, 416, 603, 100, 70, 21, 46 },
+						{ 42, 418, 142, 102, 68, 21, 48 },
+						{ 42, 522, 142, 102, 68, 21, 48 },
+						{ 42, 626, 142, 102, 68, 21, 48 },
+						{ 41, 434, 675, 103, 69, 21, 47 },
+						{ 41, 363, 458, 105, 71, 21, 45 },
+						{ 41, 649, 81, 108, 74, 21, 42 },
+						{ 40, 832, 873, 110, 78, 21, 38 },
+						{ 40, 571, 785, 111, 84, 21, 32 },
+						{ 40, 718, 694, 110, 87, 21, 29 },
+						{ 40, 333, 594, 107, 91, 21, 25 },
+						{ 40, 442, 594, 107, 91, 21, 25 },
+						{ 40, 782, 486, 107, 99, 21, 17 },
+						{ 40, 673, 486, 107, 102, 21, 14 },
+						{ 40, 346, 486, 110, 104, 18, 12 },
+						{ 40, 521, 371, 115, 110, 13, 6 },
+						{ 40, 727, 251, 127, 115, 9, 1 },
+						{ 40, 588, 251, 137, 116, 6, 0 },
+						{ 40, 391, 371, 128, 111, 4, 5 },
+						{ 40, 251, 371, 138, 112, 2, 4 },
+						{ 40, 638, 371, 140, 108, 0, 8 },
+						{ 40, 458, 486, 116, 103, 21, 13 },
+						{ 40, 227, 486, 117, 105, 21, 11 },
+						{ 40, 99, 594, 116, 97, 21, 19 },
+						{ 42, 730, 142, 102, 68, 21, 48 },
+						{ 42, 834, 142, 102, 68, 21, 48 },
+						{ 42, 2, 212, 102, 68, 21, 48 },
+						{ 42, 106, 212, 102, 68, 21, 48 },
+						{ 42, 210, 212, 102, 68, 21, 48 },
+						{ 42, 314, 212, 102, 68, 21, 48 },
+						{ 42, 418, 212, 102, 68, 21, 47 },
+						{ 42, 522, 212, 102, 68, 21, 48 },
+						{ 42, 626, 212, 102, 68, 21, 48 },
+						{ 42, 730, 212, 102, 68, 21, 48 },
+						{ 41, 210, 603, 101, 70, 21, 46 },
+						{ 41, 313, 603, 101, 70, 21, 46 },
+						{ 41, 416, 603, 100, 70, 21, 46 },
 					},
 				},
 				death = {
@@ -22949,42 +25334,42 @@ return {
 					ox = 77,
 					oy = 90,
 					frames = {
-						{ 26, 834, 212, 102, 68, 30, 22 },
-						{ 26, 2, 282, 102, 68, 30, 22 },
-						{ 26, 106, 282, 102, 68, 30, 22 },
-						{ 25, 764, 384, 102, 72, 30, 18 },
-						{ 25, 2, 81, 102, 77, 30, 13 },
-						{ 24, 123, 873, 102, 83, 30, 7 },
-						{ 24, 137, 785, 105, 86, 30, 4 },
-						{ 24, 657, 594, 105, 89, 29, 1 },
-						{ 24, 551, 594, 104, 90, 29, 0 },
-						{ 24, 764, 594, 104, 89, 29, 1 },
-						{ 24, 272, 694, 111, 88, 25, 2 },
-						{ 24, 157, 694, 113, 88, 19, 2 },
-						{ 24, 36, 694, 119, 88, 14, 2 },
-						{ 24, 590, 694, 126, 87, 9, 3 },
-						{ 24, 2, 785, 133, 86, 3, 4 },
-						{ 24, 448, 785, 109, 85, 30, 5 },
-						{ 24, 454, 873, 115, 81, 29, 9 },
-						{ 24, 326, 873, 126, 81, 27, 9 },
-						{ 25, 106, 81, 131, 76, 22, 14 },
-						{ 25, 833, 160, 134, 72, 19, 18 },
-						{ 25, 500, 531, 136, 70, 17, 20 },
-						{ 26, 354, 352, 140, 62, 13, 28 },
-						{ 26, 615, 483, 142, 60, 11, 30 },
-						{ 26, 466, 483, 147, 61, 6, 29 },
-						{ 26, 312, 483, 152, 61, 1, 29 },
-						{ 26, 496, 352, 153, 61, 0, 29 },
-						{ 26, 651, 352, 153, 61, 0, 29 },
-						{ 26, 806, 352, 153, 61, 0, 29 },
-						{ 26, 2, 420, 153, 61, 0, 29 },
-						{ 26, 157, 420, 153, 61, 0, 29 },
-						{ 26, 312, 420, 153, 61, 0, 29 },
-						{ 26, 467, 420, 153, 61, 0, 29 },
-						{ 26, 622, 420, 153, 61, 0, 29 },
-						{ 26, 777, 420, 153, 61, 0, 29 },
-						{ 26, 2, 483, 153, 61, 0, 29 },
-						{ 26, 157, 483, 153, 61, 0, 29 },
+						{ 42, 834, 212, 102, 68, 30, 22 },
+						{ 42, 2, 282, 102, 68, 30, 22 },
+						{ 42, 106, 282, 102, 68, 30, 22 },
+						{ 41, 764, 384, 102, 72, 30, 18 },
+						{ 41, 2, 81, 102, 77, 30, 13 },
+						{ 40, 123, 873, 102, 83, 30, 7 },
+						{ 40, 137, 785, 105, 86, 30, 4 },
+						{ 40, 657, 594, 105, 89, 29, 1 },
+						{ 40, 551, 594, 104, 90, 29, 0 },
+						{ 40, 764, 594, 104, 89, 29, 1 },
+						{ 40, 272, 694, 111, 88, 25, 2 },
+						{ 40, 157, 694, 113, 88, 19, 2 },
+						{ 40, 36, 694, 119, 88, 14, 2 },
+						{ 40, 590, 694, 126, 87, 9, 3 },
+						{ 40, 2, 785, 133, 86, 3, 4 },
+						{ 40, 448, 785, 109, 85, 30, 5 },
+						{ 40, 454, 873, 115, 81, 29, 9 },
+						{ 40, 326, 873, 126, 81, 27, 9 },
+						{ 41, 106, 81, 131, 76, 22, 14 },
+						{ 41, 833, 160, 134, 72, 19, 18 },
+						{ 41, 500, 531, 136, 70, 17, 20 },
+						{ 42, 354, 352, 140, 62, 13, 28 },
+						{ 42, 615, 483, 142, 60, 11, 30 },
+						{ 42, 466, 483, 147, 61, 6, 29 },
+						{ 42, 312, 483, 152, 61, 1, 29 },
+						{ 42, 496, 352, 153, 61, 0, 29 },
+						{ 42, 651, 352, 153, 61, 0, 29 },
+						{ 42, 806, 352, 153, 61, 0, 29 },
+						{ 42, 2, 420, 153, 61, 0, 29 },
+						{ 42, 157, 420, 153, 61, 0, 29 },
+						{ 42, 312, 420, 153, 61, 0, 29 },
+						{ 42, 467, 420, 153, 61, 0, 29 },
+						{ 42, 622, 420, 153, 61, 0, 29 },
+						{ 42, 777, 420, 153, 61, 0, 29 },
+						{ 42, 2, 483, 153, 61, 0, 29 },
+						{ 42, 157, 483, 153, 61, 0, 29 },
 					},
 				},
 				fx_breath = {
@@ -22994,17 +25379,17 @@ return {
 					ox = 61,
 					oy = 72,
 					frames = {
-						{ 26, 158, 603, 54, 38, 44, 32 },
-						{ 26, 778, 546, 67, 44, 38, 26 },
-						{ 26, 558, 546, 96, 47, 23, 23 },
-						{ 26, 142, 546, 134, 55, 3, 17 },
-						{ 26, 2, 546, 138, 55, 2, 17 },
-						{ 26, 759, 483, 140, 58, 2, 14 },
-						{ 26, 77, 352, 140, 64, 1, 8 },
-						{ 26, 337, 282, 138, 67, 2, 5 },
-						{ 26, 219, 352, 133, 63, 5, 9 },
-						{ 26, 901, 483, 110, 57, 18, 10 },
-						{ 26, 753, 603, 82, 31, 30, 25 },
+						{ 42, 158, 603, 54, 38, 44, 32 },
+						{ 42, 778, 546, 67, 44, 38, 26 },
+						{ 42, 558, 546, 96, 47, 23, 23 },
+						{ 42, 142, 546, 134, 55, 3, 17 },
+						{ 42, 2, 546, 138, 55, 2, 17 },
+						{ 42, 759, 483, 140, 58, 2, 14 },
+						{ 42, 77, 352, 140, 64, 1, 8 },
+						{ 42, 337, 282, 138, 67, 2, 5 },
+						{ 42, 219, 352, 133, 63, 5, 9 },
+						{ 42, 901, 483, 110, 57, 18, 10 },
+						{ 42, 753, 603, 82, 31, 30, 25 },
 					},
 				},
 				fx_claw = {
@@ -23014,17 +25399,17 @@ return {
 					ox = 41,
 					oy = 42,
 					frames = {
-						{ 26, 371, 644, 25, 15, 29, 21 },
-						{ 26, 88, 644, 68, 24, 5, 13 },
-						{ 26, 627, 603, 82, 32, 0, 8 },
-						{ 26, 214, 603, 81, 37, 1, 5 },
-						{ 26, 930, 546, 81, 39, 1, 3 },
-						{ 26, 847, 546, 81, 41, 1, 1 },
-						{ 26, 78, 603, 78, 38, 2, 3 },
-						{ 26, 2, 603, 74, 39, 3, 0 },
-						{ 26, 871, 603, 72, 26, 5, 6 },
-						{ 26, 199, 644, 53, 20, 13, 9 },
-						{ 26, 398, 644, 48, 14, 13, 13 },
+						{ 42, 371, 644, 25, 15, 29, 21 },
+						{ 42, 88, 644, 68, 24, 5, 13 },
+						{ 42, 627, 603, 82, 32, 0, 8 },
+						{ 42, 214, 603, 81, 37, 1, 5 },
+						{ 42, 930, 546, 81, 39, 1, 3 },
+						{ 42, 847, 546, 81, 41, 1, 1 },
+						{ 42, 78, 603, 78, 38, 2, 3 },
+						{ 42, 2, 603, 74, 39, 3, 0 },
+						{ 42, 871, 603, 72, 26, 5, 6 },
+						{ 42, 199, 644, 53, 20, 13, 9 },
+						{ 42, 398, 644, 48, 14, 13, 13 },
 					},
 				},
 				fx_icicle = {
@@ -23034,17 +25419,17 @@ return {
 					ox = 24,
 					oy = 100,
 					frames = {
-						{ 26, 77, 644, 9, 25, 20, 26 },
-						{ 26, 767, 546, 9, 45, 20, 19 },
-						{ 24, 559, 785, 10, 85, 20, 11 },
-						{ 24, 2, 694, 32, 89, 9, 11 },
-						{ 24, 921, 594, 38, 89, 6, 11 },
-						{ 24, 961, 594, 37, 89, 5, 11 },
-						{ 24, 870, 594, 49, 89, 0, 11 },
-						{ 24, 571, 873, 49, 81, 1, 19 },
-						{ 26, 285, 282, 50, 68, 0, 31 },
-						{ 26, 278, 546, 49, 54, 1, 38 },
-						{ 26, 945, 603, 32, 26, 6, 59 },
+						{ 42, 77, 644, 9, 25, 20, 26 },
+						{ 42, 767, 546, 9, 45, 20, 19 },
+						{ 40, 559, 785, 10, 85, 20, 11 },
+						{ 40, 2, 694, 32, 89, 9, 11 },
+						{ 40, 921, 594, 38, 89, 6, 11 },
+						{ 40, 961, 594, 37, 89, 5, 11 },
+						{ 40, 870, 594, 49, 89, 0, 11 },
+						{ 40, 571, 873, 49, 81, 1, 19 },
+						{ 42, 285, 282, 50, 68, 0, 31 },
+						{ 42, 278, 546, 49, 54, 1, 38 },
+						{ 42, 945, 603, 32, 26, 6, 59 },
 					},
 				},
 				fx_spike = {
@@ -23054,17 +25439,17 @@ return {
 					ox = 21,
 					oy = 35,
 					frames = {
-						{ 26, 492, 644, 28, 13, 8, 22 },
-						{ 26, 340, 644, 29, 17, 7, 18 },
-						{ 26, 837, 603, 32, 28, 6, 7 },
-						{ 26, 711, 603, 40, 32, 2, 3 },
-						{ 26, 540, 603, 42, 33, 0, 2 },
-						{ 26, 584, 603, 41, 33, 1, 2 },
-						{ 26, 452, 603, 41, 34, 1, 1 },
-						{ 26, 297, 603, 42, 35, 1, 0 },
-						{ 26, 495, 603, 43, 33, 0, 2 },
-						{ 26, 158, 644, 39, 24, 2, 11 },
-						{ 26, 522, 644, 30, 12, 7, 23 },
+						{ 42, 492, 644, 28, 13, 8, 22 },
+						{ 42, 340, 644, 29, 17, 7, 18 },
+						{ 42, 837, 603, 32, 28, 6, 7 },
+						{ 42, 711, 603, 40, 32, 2, 3 },
+						{ 42, 540, 603, 42, 33, 0, 2 },
+						{ 42, 584, 603, 41, 33, 1, 2 },
+						{ 42, 452, 603, 41, 34, 1, 1 },
+						{ 42, 297, 603, 42, 35, 1, 0 },
+						{ 42, 495, 603, 43, 33, 0, 2 },
+						{ 42, 158, 644, 39, 24, 2, 11 },
+						{ 42, 522, 644, 30, 12, 7, 23 },
 					},
 				},
 				fx_avalanche = {
@@ -23074,12 +25459,12 @@ return {
 					ox = 54,
 					oy = 48,
 					frames = {
-						{ 26, 448, 644, 42, 14, 33, 34 },
-						{ 26, 2, 644, 73, 25, 17, 23 },
-						{ 26, 656, 546, 109, 45, 0, 3 },
-						{ 26, 447, 546, 109, 48, 0, 0 },
-						{ 26, 341, 603, 109, 34, 0, 14 },
-						{ 26, 254, 644, 84, 17, 12, 31 },
+						{ 42, 448, 644, 42, 14, 33, 34 },
+						{ 42, 2, 644, 73, 25, 17, 23 },
+						{ 42, 656, 546, 109, 45, 0, 3 },
+						{ 42, 447, 546, 109, 48, 0, 0 },
+						{ 42, 341, 603, 109, 34, 0, 14 },
+						{ 42, 254, 644, 84, 17, 12, 31 },
 					},
 				},
 				fx_roar = {
@@ -23089,17 +25474,17 @@ return {
 					ox = 52,
 					oy = 91,
 					frames = {
-						{ 26, 390, 546, 55, 51, 23, 19 },
-						{ 26, 2, 352, 73, 66, 12, 12 },
-						{ 25, 561, 81, 86, 75, 7, 7 },
-						{ 24, 227, 873, 97, 83, 0, 3 },
-						{ 24, 244, 785, 101, 86, 1, 0 },
-						{ 24, 347, 785, 99, 86, 1, 1 },
-						{ 24, 488, 694, 100, 88, 1, 0 },
-						{ 24, 385, 694, 101, 88, 0, 0 },
-						{ 24, 830, 694, 100, 87, 0, 1 },
-						{ 26, 210, 282, 73, 68, 9, 5 },
-						{ 26, 329, 546, 59, 51, 20, 11 },
+						{ 42, 390, 546, 55, 51, 23, 19 },
+						{ 42, 2, 352, 73, 66, 12, 12 },
+						{ 41, 561, 81, 86, 75, 7, 7 },
+						{ 40, 227, 873, 97, 83, 0, 3 },
+						{ 40, 244, 785, 101, 86, 1, 0 },
+						{ 40, 347, 785, 99, 86, 1, 1 },
+						{ 40, 488, 694, 100, 88, 1, 0 },
+						{ 40, 385, 694, 101, 88, 0, 0 },
+						{ 40, 830, 694, 100, 87, 0, 1 },
+						{ 42, 210, 282, 73, 68, 9, 5 },
+						{ 42, 329, 546, 59, 51, 20, 11 },
 					},
 				},
 			},
@@ -23112,305 +25497,591 @@ return {
 			oy = 84,
 			clips = {
 				idle = {
-					fps = 8,
+					fps = 13,
 					fw = 112,
 					fh = 84,
 					ox = 51,
 					oy = 84,
 					frames = {
-						{ 27, 232, 786, 98, 64, 14, 20 },
-						{ 27, 232, 786, 98, 64, 14, 20 },
-						{ 27, 2, 719, 98, 65, 14, 19 },
-						{ 27, 2, 719, 98, 65, 14, 19 },
-						{ 27, 703, 504, 96, 70, 14, 14 },
-						{ 27, 703, 504, 96, 70, 14, 14 },
-						{ 27, 333, 423, 94, 78, 14, 6 },
-						{ 27, 333, 423, 94, 78, 14, 6 },
-						{ 27, 582, 331, 97, 83, 13, 1 },
-						{ 27, 582, 331, 97, 83, 13, 1 },
-						{ 27, 378, 331, 105, 84, 1, 0 },
-						{ 27, 269, 331, 107, 84, 0, 0 },
-						{ 27, 269, 331, 107, 84, 0, 0 },
-						{ 27, 620, 423, 95, 77, 14, 7 },
-						{ 27, 620, 423, 95, 77, 14, 7 },
-						{ 27, 155, 581, 98, 68, 14, 16 },
-						{ 27, 155, 581, 98, 68, 14, 16 },
-						{ 27, 332, 786, 98, 64, 14, 20 },
-						{ 27, 332, 786, 98, 64, 14, 20 },
-						{ 27, 897, 852, 98, 63, 14, 21 },
-						{ 27, 897, 852, 98, 63, 14, 21 },
-						{ 27, 2, 918, 98, 63, 14, 21 },
+						{ 44, 2, 925, 98, 64, 14, 20 },
+						{ 44, 102, 925, 98, 64, 14, 20 },
+						{ 44, 202, 925, 98, 64, 14, 20 },
+						{ 44, 312, 725, 98, 65, 14, 19 },
+						{ 44, 412, 725, 98, 65, 14, 19 },
+						{ 44, 641, 589, 97, 66, 14, 18 },
+						{ 44, 2, 382, 97, 68, 14, 16 },
+						{ 44, 473, 238, 96, 70, 14, 14 },
+						{ 44, 91, 162, 95, 73, 14, 11 },
+						{ 44, 152, 83, 95, 76, 14, 8 },
+						{ 44, 532, 2, 94, 78, 14, 6 },
+						{ 43, 828, 932, 94, 80, 14, 4 },
+						{ 43, 315, 932, 96, 81, 13, 3 },
+						{ 43, 2, 932, 97, 83, 13, 1 },
+						{ 43, 535, 845, 99, 84, 7, 0 },
+						{ 43, 432, 845, 101, 84, 5, 0 },
+						{ 43, 327, 845, 103, 84, 3, 0 },
+						{ 43, 220, 845, 105, 84, 1, 0 },
+						{ 43, 111, 845, 107, 84, 0, 0 },
+						{ 43, 101, 932, 104, 82, 3, 2 },
+						{ 43, 207, 932, 106, 81, 2, 3 },
+						{ 44, 248, 2, 95, 79, 14, 5 },
+						{ 44, 819, 2, 95, 77, 14, 7 },
+						{ 44, 758, 83, 96, 74, 14, 10 },
+						{ 44, 821, 162, 97, 71, 14, 13 },
+						{ 44, 904, 311, 98, 68, 14, 16 },
+						{ 44, 541, 589, 98, 66, 14, 18 },
+						{ 44, 512, 725, 98, 65, 14, 19 },
+						{ 44, 302, 925, 98, 64, 14, 20 },
+						{ 44, 402, 925, 98, 64, 14, 20 },
+						{ 45, 323, 199, 98, 63, 14, 21 },
+						{ 45, 423, 199, 98, 63, 14, 21 },
+						{ 45, 523, 199, 98, 63, 14, 21 },
+						{ 45, 623, 199, 98, 63, 14, 21 },
+						{ 45, 723, 199, 98, 63, 14, 21 },
+						{ 45, 823, 199, 98, 63, 14, 21 },
 					},
 				},
 				run = {
-					fps = 8,
+					fps = 13,
 					fw = 112,
 					fh = 84,
 					ox = 51,
 					oy = 84,
 					frames = {
-						{ 27, 232, 786, 98, 64, 14, 20 },
-						{ 27, 232, 786, 98, 64, 14, 20 },
-						{ 27, 2, 719, 98, 65, 14, 19 },
-						{ 27, 2, 719, 98, 65, 14, 19 },
-						{ 27, 703, 504, 96, 70, 14, 14 },
-						{ 27, 703, 504, 96, 70, 14, 14 },
-						{ 27, 333, 423, 94, 78, 14, 6 },
-						{ 27, 333, 423, 94, 78, 14, 6 },
-						{ 27, 582, 331, 97, 83, 13, 1 },
-						{ 27, 582, 331, 97, 83, 13, 1 },
-						{ 27, 378, 331, 105, 84, 1, 0 },
-						{ 27, 269, 331, 107, 84, 0, 0 },
-						{ 27, 269, 331, 107, 84, 0, 0 },
-						{ 27, 620, 423, 95, 77, 14, 7 },
-						{ 27, 620, 423, 95, 77, 14, 7 },
-						{ 27, 155, 581, 98, 68, 14, 16 },
-						{ 27, 155, 581, 98, 68, 14, 16 },
-						{ 27, 332, 786, 98, 64, 14, 20 },
-						{ 27, 332, 786, 98, 64, 14, 20 },
-						{ 27, 897, 852, 98, 63, 14, 21 },
-						{ 27, 897, 852, 98, 63, 14, 21 },
-						{ 27, 2, 918, 98, 63, 14, 21 },
+						{ 44, 2, 925, 98, 64, 14, 20 },
+						{ 44, 102, 925, 98, 64, 14, 20 },
+						{ 44, 202, 925, 98, 64, 14, 20 },
+						{ 44, 312, 725, 98, 65, 14, 19 },
+						{ 44, 412, 725, 98, 65, 14, 19 },
+						{ 44, 641, 589, 97, 66, 14, 18 },
+						{ 44, 2, 382, 97, 68, 14, 16 },
+						{ 44, 473, 238, 96, 70, 14, 14 },
+						{ 44, 91, 162, 95, 73, 14, 11 },
+						{ 44, 152, 83, 95, 76, 14, 8 },
+						{ 44, 532, 2, 94, 78, 14, 6 },
+						{ 43, 828, 932, 94, 80, 14, 4 },
+						{ 43, 315, 932, 96, 81, 13, 3 },
+						{ 43, 2, 932, 97, 83, 13, 1 },
+						{ 43, 535, 845, 99, 84, 7, 0 },
+						{ 43, 432, 845, 101, 84, 5, 0 },
+						{ 43, 327, 845, 103, 84, 3, 0 },
+						{ 43, 220, 845, 105, 84, 1, 0 },
+						{ 43, 111, 845, 107, 84, 0, 0 },
+						{ 43, 101, 932, 104, 82, 3, 2 },
+						{ 43, 207, 932, 106, 81, 2, 3 },
+						{ 44, 248, 2, 95, 79, 14, 5 },
+						{ 44, 819, 2, 95, 77, 14, 7 },
+						{ 44, 758, 83, 96, 74, 14, 10 },
+						{ 44, 821, 162, 97, 71, 14, 13 },
+						{ 44, 904, 311, 98, 68, 14, 16 },
+						{ 44, 541, 589, 98, 66, 14, 18 },
+						{ 44, 512, 725, 98, 65, 14, 19 },
+						{ 44, 302, 925, 98, 64, 14, 20 },
+						{ 44, 402, 925, 98, 64, 14, 20 },
+						{ 45, 323, 199, 98, 63, 14, 21 },
+						{ 45, 423, 199, 98, 63, 14, 21 },
+						{ 45, 523, 199, 98, 63, 14, 21 },
+						{ 45, 623, 199, 98, 63, 14, 21 },
+						{ 45, 723, 199, 98, 63, 14, 21 },
+						{ 45, 823, 199, 98, 63, 14, 21 },
 					},
 				},
 				slam = {
-					fps = 20,
+					fps = 60,
 					fw = 158,
 					fh = 107,
 					ox = 40,
 					oy = 107,
 					frames = {
-						{ 27, 432, 786, 98, 64, 3, 43 },
-						{ 27, 432, 786, 98, 64, 3, 43 },
-						{ 27, 255, 581, 97, 68, 3, 39 },
-						{ 27, 255, 581, 97, 68, 3, 39 },
-						{ 27, 681, 331, 94, 81, 3, 26 },
-						{ 27, 681, 331, 94, 81, 3, 26 },
-						{ 27, 681, 331, 94, 81, 3, 26 },
-						{ 27, 424, 118, 85, 103, 3, 4 },
-						{ 27, 424, 118, 85, 103, 3, 4 },
-						{ 27, 92, 118, 85, 107, 3, 0 },
-						{ 27, 92, 118, 85, 107, 3, 0 },
-						{ 28, 2, 2, 114, 59, 3, 48 },
-						{ 28, 255, 2, 129, 58, 3, 49 },
-						{ 28, 118, 2, 135, 58, 3, 49 },
-						{ 28, 118, 2, 135, 58, 3, 49 },
-						{ 27, 2, 651, 148, 66, 0, 41 },
-						{ 27, 2, 651, 148, 66, 0, 41 },
-						{ 27, 2, 651, 148, 66, 0, 41 },
-						{ 27, 300, 719, 155, 64, 3, 43 },
-						{ 27, 300, 719, 155, 64, 3, 43 },
-						{ 27, 2, 581, 151, 68, 3, 39 },
-						{ 27, 2, 581, 151, 68, 3, 39 },
-						{ 27, 468, 504, 155, 71, 3, 36 },
+						{ 44, 502, 925, 98, 64, 3, 43 },
+						{ 44, 502, 925, 98, 64, 3, 43 },
+						{ 44, 602, 925, 98, 64, 3, 43 },
+						{ 44, 612, 725, 98, 65, 3, 42 },
+						{ 44, 612, 725, 98, 65, 3, 42 },
+						{ 44, 612, 725, 98, 65, 3, 42 },
+						{ 44, 254, 452, 97, 67, 3, 40 },
+						{ 44, 101, 382, 97, 68, 3, 39 },
+						{ 44, 101, 382, 97, 68, 3, 39 },
+						{ 44, 101, 382, 97, 68, 3, 39 },
+						{ 44, 920, 162, 96, 71, 3, 36 },
+						{ 44, 491, 83, 95, 75, 3, 32 },
+						{ 44, 491, 83, 95, 75, 3, 32 },
+						{ 44, 491, 83, 95, 75, 3, 32 },
+						{ 43, 413, 932, 94, 81, 3, 26 },
+						{ 43, 733, 845, 93, 84, 3, 23 },
+						{ 43, 733, 845, 93, 84, 3, 23 },
+						{ 43, 733, 845, 93, 84, 3, 23 },
+						{ 43, 123, 752, 90, 91, 3, 16 },
+						{ 43, 313, 655, 89, 94, 3, 13 },
+						{ 43, 313, 655, 89, 94, 3, 13 },
+						{ 43, 313, 655, 89, 94, 3, 13 },
+						{ 43, 322, 554, 88, 98, 3, 9 },
+						{ 43, 641, 450, 86, 101, 3, 6 },
+						{ 43, 641, 450, 86, 101, 3, 6 },
+						{ 43, 641, 450, 86, 101, 3, 6 },
+						{ 43, 516, 342, 85, 103, 3, 4 },
+						{ 43, 128, 342, 84, 106, 3, 1 },
+						{ 43, 128, 342, 84, 106, 3, 1 },
+						{ 43, 128, 342, 84, 106, 3, 1 },
+						{ 43, 833, 231, 84, 107, 3, 0 },
+						{ 43, 746, 231, 85, 107, 3, 0 },
+						{ 43, 746, 231, 85, 107, 3, 0 },
+						{ 43, 214, 342, 90, 105, 3, 2 },
+						{ 43, 663, 655, 106, 92, 3, 15 },
+						{ 45, 687, 393, 114, 59, 3, 48 },
+						{ 45, 139, 455, 129, 58, 3, 49 },
+						{ 45, 2, 455, 135, 58, 3, 49 },
+						{ 45, 2, 455, 135, 58, 3, 49 },
+						{ 45, 264, 264, 141, 62, 1, 45 },
+						{ 45, 264, 264, 141, 62, 1, 45 },
+						{ 45, 332, 134, 143, 63, 0, 44 },
+						{ 45, 332, 134, 143, 63, 0, 44 },
+						{ 44, 621, 521, 148, 66, 0, 41 },
+						{ 44, 621, 521, 148, 66, 0, 41 },
+						{ 44, 811, 382, 150, 67, 0, 40 },
+						{ 44, 811, 382, 150, 67, 0, 40 },
+						{ 44, 597, 311, 152, 68, 1, 39 },
+						{ 44, 597, 311, 152, 68, 1, 39 },
+						{ 44, 597, 311, 152, 68, 1, 39 },
+						{ 44, 441, 311, 154, 68, 2, 39 },
+						{ 44, 441, 311, 154, 68, 2, 39 },
+						{ 44, 2, 521, 155, 66, 3, 41 },
+						{ 44, 2, 521, 155, 66, 3, 41 },
+						{ 44, 378, 792, 155, 64, 3, 43 },
+						{ 44, 378, 792, 155, 64, 3, 43 },
+						{ 44, 481, 657, 155, 65, 3, 42 },
+						{ 44, 481, 657, 155, 65, 3, 42 },
+						{ 44, 481, 657, 155, 65, 3, 42 },
+						{ 44, 159, 521, 155, 66, 3, 41 },
+						{ 44, 159, 521, 155, 66, 3, 41 },
+						{ 44, 751, 311, 151, 68, 3, 39 },
+						{ 44, 751, 311, 151, 68, 3, 39 },
+						{ 44, 2, 311, 153, 69, 3, 38 },
+						{ 44, 2, 311, 153, 69, 3, 38 },
+						{ 44, 167, 238, 155, 70, 3, 37 },
+						{ 44, 167, 238, 155, 70, 3, 37 },
+						{ 44, 664, 162, 155, 71, 3, 36 },
+						{ 44, 664, 162, 155, 71, 3, 36 },
 					},
 				},
 				sweep = {
-					fps = 20,
-					fw = 175,
+					fps = 60,
+					fw = 177,
 					fh = 67,
-					ox = 72,
+					ox = 73,
 					oy = 67,
 					frames = {
-						{ 27, 532, 786, 98, 64, 35, 3 },
-						{ 27, 532, 786, 98, 64, 35, 3 },
-						{ 27, 102, 918, 93, 63, 35, 4 },
-						{ 27, 102, 918, 93, 63, 35, 4 },
-						{ 27, 440, 651, 78, 66, 35, 1 },
-						{ 27, 197, 918, 77, 63, 33, 4 },
-						{ 27, 197, 918, 77, 63, 33, 4 },
-						{ 28, 779, 63, 103, 51, 7, 16 },
-						{ 28, 779, 63, 103, 51, 7, 16 },
-						{ 28, 448, 119, 137, 48, 13, 19 },
-						{ 28, 251, 119, 154, 50, 12, 17 },
-						{ 28, 450, 63, 164, 52, 7, 15 },
-						{ 28, 450, 63, 164, 52, 7, 15 },
-						{ 27, 574, 651, 171, 65, 0, 2 },
-						{ 27, 608, 581, 169, 67, 6, 0 },
-						{ 27, 608, 581, 169, 67, 6, 0 },
-						{ 27, 879, 651, 103, 65, 35, 2 },
-						{ 27, 879, 651, 103, 65, 35, 2 },
-						{ 27, 632, 786, 98, 64, 35, 3 },
+						{ 44, 702, 925, 98, 64, 36, 3 },
+						{ 44, 802, 925, 98, 64, 36, 3 },
+						{ 44, 802, 925, 98, 64, 36, 3 },
+						{ 45, 502, 68, 97, 64, 36, 3 },
+						{ 45, 502, 68, 97, 64, 36, 3 },
+						{ 45, 601, 68, 95, 64, 36, 3 },
+						{ 45, 923, 199, 93, 63, 36, 4 },
+						{ 45, 923, 199, 93, 63, 36, 4 },
+						{ 45, 2, 264, 91, 63, 36, 4 },
+						{ 45, 95, 264, 88, 63, 36, 4 },
+						{ 45, 95, 264, 88, 63, 36, 4 },
+						{ 45, 698, 68, 84, 64, 36, 3 },
+						{ 45, 698, 68, 84, 64, 36, 3 },
+						{ 44, 938, 589, 81, 66, 36, 1 },
+						{ 44, 2, 657, 78, 66, 36, 1 },
+						{ 44, 2, 657, 78, 66, 36, 1 },
+						{ 44, 300, 792, 76, 65, 36, 2 },
+						{ 44, 300, 792, 76, 65, 36, 2 },
+						{ 45, 185, 264, 77, 63, 34, 4 },
+						{ 45, 775, 329, 84, 61, 27, 6 },
+						{ 45, 775, 329, 84, 61, 27, 6 },
+						{ 45, 803, 393, 90, 59, 21, 8 },
+						{ 45, 571, 455, 96, 57, 15, 10 },
+						{ 45, 571, 455, 96, 57, 15, 10 },
+						{ 45, 795, 572, 96, 52, 15, 15 },
+						{ 45, 795, 572, 96, 52, 15, 15 },
+						{ 45, 165, 628, 103, 51, 8, 16 },
+						{ 45, 371, 681, 101, 47, 10, 20 },
+						{ 45, 787, 628, 119, 49, 14, 18 },
+						{ 45, 180, 681, 137, 48, 14, 19 },
+						{ 45, 590, 628, 154, 50, 13, 17 },
+						{ 45, 629, 572, 164, 52, 8, 15 },
+						{ 45, 2, 393, 165, 60, 7, 7 },
+						{ 45, 2, 393, 165, 60, 7, 7 },
+						{ 45, 2, 134, 169, 63, 3, 4 },
+						{ 45, 2, 134, 169, 63, 3, 4 },
+						{ 44, 309, 657, 170, 65, 2, 2 },
+						{ 44, 309, 657, 170, 65, 2, 2 },
+						{ 44, 136, 657, 171, 65, 1, 2 },
+						{ 44, 136, 657, 171, 65, 1, 2 },
+						{ 44, 830, 452, 174, 66, 0, 1 },
+						{ 44, 640, 382, 169, 67, 7, 0 },
+						{ 44, 640, 382, 169, 67, 7, 0 },
+						{ 44, 316, 521, 152, 66, 25, 1 },
+						{ 44, 316, 521, 152, 66, 25, 1 },
+						{ 44, 424, 589, 115, 66, 36, 1 },
+						{ 44, 424, 589, 115, 66, 36, 1 },
+						{ 44, 907, 657, 109, 65, 36, 2 },
+						{ 44, 2, 725, 103, 65, 36, 2 },
+						{ 44, 2, 725, 103, 65, 36, 2 },
+						{ 44, 210, 725, 100, 65, 36, 2 },
+						{ 44, 210, 725, 100, 65, 36, 2 },
+						{ 44, 712, 725, 98, 65, 36, 2 },
+						{ 44, 712, 725, 98, 65, 36, 2 },
+						{ 44, 812, 725, 98, 65, 36, 2 },
+						{ 44, 812, 725, 98, 65, 36, 2 },
+						{ 44, 902, 925, 98, 64, 36, 3 },
 					},
 				},
 				cast = {
-					fps = 20,
+					fps = 60,
 					fw = 139,
-					fh = 110,
+					fh = 113,
 					ox = 59,
-					oy = 110,
+					oy = 113,
 					frames = {
-						{ 27, 732, 786, 98, 64, 22, 46 },
-						{ 27, 732, 786, 98, 64, 22, 46 },
-						{ 27, 529, 918, 102, 62, 22, 48 },
-						{ 27, 529, 918, 102, 62, 22, 48 },
-						{ 28, 386, 2, 101, 56, 22, 54 },
-						{ 28, 386, 2, 101, 56, 22, 54 },
-						{ 28, 2, 63, 90, 54, 22, 56 },
-						{ 28, 2, 63, 90, 54, 22, 56 },
-						{ 27, 848, 423, 99, 75, 22, 35 },
-						{ 27, 160, 331, 107, 85, 22, 25 },
-						{ 27, 305, 118, 117, 103, 22, 7 },
-						{ 27, 645, 2, 80, 110, 21, 0 },
-						{ 27, 645, 2, 80, 110, 21, 0 },
-						{ 27, 727, 2, 80, 108, 19, 2 },
-						{ 27, 727, 2, 80, 108, 19, 2 },
-						{ 27, 308, 227, 99, 94, 0, 16 },
-						{ 27, 308, 227, 99, 94, 0, 16 },
-						{ 27, 2, 118, 88, 107, 11, 3 },
-						{ 27, 2, 118, 88, 107, 11, 3 },
-						{ 27, 832, 786, 98, 64, 22, 46 },
+						{ 45, 2, 2, 98, 64, 22, 49 },
+						{ 45, 102, 2, 98, 64, 22, 49 },
+						{ 45, 102, 2, 98, 64, 22, 49 },
+						{ 44, 879, 859, 99, 64, 22, 49 },
+						{ 44, 879, 859, 99, 64, 22, 49 },
+						{ 45, 221, 199, 100, 63, 22, 50 },
+						{ 45, 221, 199, 100, 63, 22, 50 },
+						{ 45, 113, 329, 102, 62, 22, 51 },
+						{ 45, 113, 329, 102, 62, 22, 51 },
+						{ 45, 582, 393, 103, 60, 22, 53 },
+						{ 45, 582, 393, 103, 60, 22, 53 },
+						{ 45, 270, 455, 105, 58, 22, 55 },
+						{ 45, 270, 455, 105, 58, 22, 55 },
+						{ 45, 465, 455, 104, 57, 22, 56 },
+						{ 45, 669, 455, 101, 56, 22, 57 },
+						{ 45, 669, 455, 101, 56, 22, 57 },
+						{ 45, 181, 515, 99, 55, 22, 58 },
+						{ 45, 181, 515, 99, 55, 22, 58 },
+						{ 45, 282, 515, 95, 55, 22, 58 },
+						{ 45, 282, 515, 95, 55, 22, 58 },
+						{ 45, 890, 515, 92, 54, 22, 59 },
+						{ 45, 890, 515, 92, 54, 22, 59 },
+						{ 45, 2, 572, 90, 54, 22, 59 },
+						{ 45, 2, 572, 90, 54, 22, 59 },
+						{ 45, 772, 455, 90, 56, 22, 57 },
+						{ 45, 772, 455, 90, 56, 22, 57 },
+						{ 45, 680, 329, 93, 61, 22, 52 },
+						{ 44, 353, 452, 97, 67, 22, 46 },
+						{ 44, 390, 83, 99, 75, 22, 38 },
+						{ 43, 2, 845, 107, 85, 22, 28 },
+						{ 43, 397, 342, 117, 103, 22, 10 },
+						{ 43, 765, 118, 80, 110, 21, 3 },
+						{ 43, 396, 2, 78, 113, 19, 0 },
+						{ 43, 396, 2, 78, 113, 19, 0 },
+						{ 43, 314, 2, 80, 113, 17, 0 },
+						{ 43, 314, 2, 80, 113, 17, 0 },
+						{ 43, 681, 118, 82, 110, 15, 3 },
+						{ 43, 681, 118, 82, 110, 15, 3 },
+						{ 43, 128, 231, 80, 108, 19, 5 },
+						{ 43, 306, 342, 89, 104, 11, 9 },
+						{ 43, 306, 342, 89, 104, 11, 9 },
+						{ 43, 225, 554, 95, 99, 6, 14 },
+						{ 43, 225, 554, 95, 99, 6, 14 },
+						{ 43, 753, 554, 99, 95, 3, 18 },
+						{ 43, 753, 554, 99, 95, 3, 18 },
+						{ 43, 212, 655, 99, 94, 0, 19 },
+						{ 43, 854, 554, 99, 95, 4, 18 },
+						{ 43, 854, 554, 99, 95, 4, 18 },
+						{ 43, 837, 450, 84, 100, 13, 13 },
+						{ 43, 837, 450, 84, 100, 13, 13 },
+						{ 43, 919, 231, 79, 107, 20, 6 },
+						{ 43, 919, 231, 79, 107, 20, 6 },
+						{ 43, 656, 231, 88, 107, 11, 6 },
+						{ 43, 2, 655, 84, 95, 19, 18 },
+						{ 43, 2, 655, 84, 95, 19, 18 },
+						{ 44, 54, 83, 96, 76, 19, 37 },
+						{ 44, 54, 83, 96, 76, 19, 37 },
+						{ 44, 107, 725, 101, 65, 19, 48 },
+						{ 44, 107, 725, 101, 65, 19, 48 },
+						{ 45, 202, 2, 98, 64, 22, 49 },
 					},
 				},
 				pit = {
-					fps = 20,
-					fw = 146,
+					fps = 60,
+					fw = 149,
 					fh = 91,
 					ox = 37,
 					oy = 91,
 					frames = {
-						{ 27, 2, 852, 98, 64, 0, 27 },
-						{ 27, 2, 852, 98, 64, 0, 27 },
-						{ 27, 525, 423, 93, 78, 0, 13 },
-						{ 27, 525, 423, 93, 78, 0, 13 },
-						{ 27, 933, 227, 87, 91, 0, 0 },
-						{ 27, 933, 227, 87, 91, 0, 0 },
-						{ 27, 801, 504, 105, 69, 0, 22 },
-						{ 27, 119, 786, 111, 64, 0, 27 },
-						{ 27, 2, 786, 115, 64, 0, 27 },
-						{ 27, 2, 786, 115, 64, 0, 27 },
-						{ 27, 860, 719, 125, 64, 0, 27 },
-						{ 27, 747, 651, 130, 65, 0, 26 },
-						{ 27, 747, 651, 130, 65, 0, 26 },
-						{ 27, 300, 651, 138, 66, 0, 25 },
-						{ 27, 300, 651, 138, 66, 0, 25 },
-						{ 27, 152, 651, 146, 66, 0, 25 },
-						{ 27, 152, 651, 146, 66, 0, 25 },
-						{ 27, 2, 423, 142, 79, 0, 12 },
-						{ 27, 2, 423, 142, 79, 0, 12 },
-						{ 27, 668, 227, 142, 91, 0, 0 },
+						{ 45, 302, 2, 98, 64, 0, 27 },
+						{ 45, 302, 2, 98, 64, 0, 27 },
+						{ 45, 402, 2, 98, 64, 0, 27 },
+						{ 45, 402, 2, 98, 64, 0, 27 },
+						{ 45, 402, 2, 98, 64, 0, 27 },
+						{ 44, 571, 238, 96, 70, 0, 21 },
+						{ 44, 571, 238, 96, 70, 0, 21 },
+						{ 44, 571, 238, 96, 70, 0, 21 },
+						{ 44, 571, 238, 96, 70, 0, 21 },
+						{ 44, 724, 2, 93, 78, 0, 13 },
+						{ 44, 724, 2, 93, 78, 0, 13 },
+						{ 44, 724, 2, 93, 78, 0, 13 },
+						{ 43, 856, 752, 90, 86, 0, 5 },
+						{ 43, 856, 752, 90, 86, 0, 5 },
+						{ 43, 856, 752, 90, 86, 0, 5 },
+						{ 43, 856, 752, 90, 86, 0, 5 },
+						{ 43, 215, 752, 87, 91, 0, 0 },
+						{ 43, 215, 752, 87, 91, 0, 0 },
+						{ 43, 215, 752, 87, 91, 0, 0 },
+						{ 43, 564, 752, 91, 88, 0, 3 },
+						{ 43, 564, 752, 91, 88, 0, 3 },
+						{ 44, 146, 2, 100, 79, 0, 12 },
+						{ 44, 157, 311, 105, 69, 0, 22 },
+						{ 44, 766, 859, 111, 64, 0, 27 },
+						{ 44, 649, 859, 115, 64, 0, 27 },
+						{ 45, 750, 134, 119, 63, 0, 28 },
+						{ 45, 750, 134, 119, 63, 0, 28 },
+						{ 44, 522, 859, 125, 64, 0, 27 },
+						{ 44, 522, 859, 125, 64, 0, 27 },
+						{ 44, 522, 859, 125, 64, 0, 27 },
+						{ 44, 775, 657, 130, 65, 0, 26 },
+						{ 44, 775, 657, 130, 65, 0, 26 },
+						{ 44, 775, 657, 130, 65, 0, 26 },
+						{ 44, 638, 657, 135, 65, 0, 26 },
+						{ 44, 638, 657, 135, 65, 0, 26 },
+						{ 44, 285, 589, 137, 66, 0, 25 },
+						{ 44, 285, 589, 137, 66, 0, 25 },
+						{ 44, 285, 589, 137, 66, 0, 25 },
+						{ 44, 145, 589, 138, 66, 0, 25 },
+						{ 44, 145, 589, 138, 66, 0, 25 },
+						{ 44, 145, 589, 138, 66, 0, 25 },
+						{ 44, 2, 589, 141, 66, 0, 25 },
+						{ 44, 2, 589, 141, 66, 0, 25 },
+						{ 44, 2, 589, 141, 66, 0, 25 },
+						{ 44, 771, 521, 146, 66, 0, 25 },
+						{ 44, 771, 521, 146, 66, 0, 25 },
+						{ 44, 771, 521, 146, 66, 0, 25 },
+						{ 44, 470, 521, 149, 66, 0, 25 },
+						{ 44, 470, 521, 149, 66, 0, 25 },
+						{ 44, 470, 521, 149, 66, 0, 25 },
+						{ 44, 324, 238, 147, 70, 0, 21 },
+						{ 44, 324, 238, 147, 70, 0, 21 },
+						{ 44, 2, 2, 142, 79, 0, 12 },
+						{ 44, 2, 2, 142, 79, 0, 12 },
+						{ 44, 2, 2, 142, 79, 0, 12 },
+						{ 43, 657, 752, 143, 87, 0, 4 },
+						{ 43, 657, 752, 143, 87, 0, 4 },
+						{ 43, 657, 752, 143, 87, 0, 4 },
+						{ 43, 771, 655, 142, 91, 0, 0 },
+						{ 43, 771, 655, 142, 91, 0, 0 },
 					},
 				},
 				burrow = {
-					fps = 20,
+					fps = 60,
 					fw = 98,
 					fh = 75,
 					ox = 37,
 					oy = 75,
 					frames = {
-						{ 27, 102, 852, 98, 64, 0, 11 },
-						{ 27, 102, 852, 98, 64, 0, 11 },
-						{ 27, 102, 719, 97, 65, 0, 10 },
-						{ 27, 201, 719, 97, 65, 0, 10 },
-						{ 27, 201, 719, 97, 65, 0, 10 },
-						{ 27, 779, 581, 95, 67, 0, 8 },
-						{ 27, 779, 581, 95, 67, 0, 8 },
-						{ 27, 375, 504, 91, 72, 0, 3 },
-						{ 27, 2, 504, 89, 75, 0, 0 },
-						{ 27, 2, 504, 89, 75, 0, 0 },
-						{ 27, 908, 504, 84, 69, 0, 6 },
-						{ 27, 908, 504, 84, 69, 0, 6 },
-						{ 28, 816, 119, 88, 44, 0, 31 },
-						{ 28, 52, 216, 89, 34, 0, 41 },
-						{ 28, 761, 216, 90, 28, 0, 47 },
-						{ 28, 853, 216, 90, 28, 0, 47 },
-						{ 28, 853, 216, 90, 28, 0, 47 },
-						{ 28, 853, 216, 90, 28, 0, 47 },
-						{ 28, 853, 216, 90, 28, 0, 47 },
-						{ 28, 853, 216, 90, 28, 0, 47 },
-						{ 28, 853, 216, 90, 28, 0, 47 },
-						{ 28, 2, 253, 90, 28, 0, 47 },
-						{ 28, 2, 253, 90, 28, 0, 47 },
-						{ 28, 2, 253, 90, 28, 0, 47 },
+						{ 45, 502, 2, 98, 64, 0, 11 },
+						{ 45, 602, 2, 98, 64, 0, 11 },
+						{ 45, 602, 2, 98, 64, 0, 11 },
+						{ 45, 702, 2, 98, 64, 0, 11 },
+						{ 45, 802, 2, 98, 64, 0, 11 },
+						{ 45, 902, 2, 98, 64, 0, 11 },
+						{ 45, 902, 2, 98, 64, 0, 11 },
+						{ 44, 102, 792, 97, 65, 0, 10 },
+						{ 44, 912, 725, 98, 65, 0, 10 },
+						{ 44, 2, 792, 98, 65, 0, 10 },
+						{ 44, 2, 792, 98, 65, 0, 10 },
+						{ 44, 201, 792, 97, 65, 0, 10 },
+						{ 44, 740, 589, 97, 66, 0, 9 },
+						{ 44, 839, 589, 97, 66, 0, 9 },
+						{ 44, 839, 589, 97, 66, 0, 9 },
+						{ 44, 452, 452, 96, 67, 0, 8 },
+						{ 44, 550, 452, 95, 67, 0, 8 },
+						{ 44, 647, 452, 95, 67, 0, 8 },
+						{ 44, 647, 452, 95, 67, 0, 8 },
+						{ 44, 200, 382, 94, 68, 0, 7 },
+						{ 44, 669, 238, 94, 70, 0, 5 },
+						{ 44, 669, 238, 94, 70, 0, 5 },
+						{ 44, 765, 238, 93, 70, 0, 5 },
+						{ 44, 860, 238, 92, 70, 0, 5 },
+						{ 44, 571, 162, 91, 72, 0, 3 },
+						{ 44, 571, 162, 91, 72, 0, 3 },
+						{ 44, 188, 162, 90, 73, 0, 2 },
+						{ 44, 588, 83, 89, 75, 0, 0 },
+						{ 44, 856, 83, 88, 74, 0, 1 },
+						{ 44, 856, 83, 88, 74, 0, 1 },
+						{ 44, 2, 162, 87, 74, 0, 1 },
+						{ 44, 280, 162, 86, 73, 0, 2 },
+						{ 44, 2, 238, 85, 71, 0, 4 },
+						{ 44, 2, 238, 85, 71, 0, 4 },
+						{ 44, 355, 311, 84, 69, 0, 6 },
+						{ 44, 744, 452, 84, 67, 0, 8 },
+						{ 45, 784, 68, 83, 64, 0, 11 },
+						{ 45, 784, 68, 83, 64, 0, 11 },
+						{ 45, 377, 455, 86, 58, 0, 17 },
+						{ 45, 893, 572, 87, 52, 0, 23 },
+						{ 45, 814, 681, 88, 44, 0, 31 },
+						{ 45, 229, 775, 89, 34, 0, 41 },
+						{ 45, 2, 813, 90, 28, 0, 47 },
+						{ 45, 94, 813, 90, 28, 0, 47 },
+						{ 45, 94, 813, 90, 28, 0, 47 },
+						{ 45, 94, 813, 90, 28, 0, 47 },
+						{ 45, 94, 813, 90, 28, 0, 47 },
+						{ 45, 94, 813, 90, 28, 0, 47 },
+						{ 45, 94, 813, 90, 28, 0, 47 },
+						{ 45, 94, 813, 90, 28, 0, 47 },
+						{ 45, 94, 813, 90, 28, 0, 47 },
+						{ 45, 186, 813, 90, 28, 0, 47 },
+						{ 45, 186, 813, 90, 28, 0, 47 },
+						{ 45, 186, 813, 90, 28, 0, 47 },
+						{ 45, 186, 813, 90, 28, 0, 47 },
+						{ 45, 186, 813, 90, 28, 0, 47 },
+						{ 45, 186, 813, 90, 28, 0, 47 },
+						{ 45, 186, 813, 90, 28, 0, 47 },
+						{ 45, 186, 813, 90, 28, 0, 47 },
+						{ 45, 186, 813, 90, 28, 0, 47 },
+						{ 45, 186, 813, 90, 28, 0, 47 },
+						{ 45, 186, 813, 90, 28, 0, 47 },
+						{ 45, 186, 813, 90, 28, 0, 47 },
+						{ 45, 186, 813, 90, 28, 0, 47 },
+						{ 45, 278, 813, 90, 28, 0, 47 },
+						{ 45, 278, 813, 90, 28, 0, 47 },
+						{ 45, 278, 813, 90, 28, 0, 47 },
+						{ 45, 278, 813, 90, 28, 0, 47 },
+						{ 45, 278, 813, 90, 28, 0, 47 },
+						{ 45, 278, 813, 90, 28, 0, 47 },
+						{ 45, 278, 813, 90, 28, 0, 47 },
+						{ 45, 278, 813, 90, 28, 0, 47 },
 					},
 				},
 				emerge = {
-					fps = 20,
+					fps = 60,
 					fw = 141,
 					fh = 101,
 					ox = 63,
 					oy = 101,
 					frames = {
-						{ 28, 761, 216, 90, 28, 26, 73 },
-						{ 28, 761, 216, 90, 28, 26, 73 },
-						{ 28, 2, 253, 90, 28, 26, 73 },
-						{ 27, 485, 331, 95, 84, 26, 17 },
-						{ 27, 2, 331, 102, 90, 20, 11 },
-						{ 27, 409, 227, 103, 93, 20, 8 },
-						{ 27, 409, 227, 103, 93, 20, 8 },
-						{ 27, 82, 227, 108, 101, 17, 0 },
-						{ 27, 82, 227, 108, 101, 17, 0 },
-						{ 27, 192, 227, 114, 97, 12, 4 },
-						{ 27, 812, 227, 119, 91, 6, 10 },
-						{ 27, 812, 227, 119, 91, 6, 10 },
-						{ 27, 702, 918, 137, 61, 0, 40 },
-						{ 27, 702, 918, 137, 61, 0, 40 },
-						{ 27, 276, 918, 140, 62, 1, 39 },
-						{ 27, 641, 852, 140, 63, 1, 38 },
-						{ 27, 641, 852, 140, 63, 1, 38 },
-						{ 27, 599, 719, 129, 64, 1, 37 },
+						{ 45, 2, 813, 90, 28, 26, 73 },
+						{ 45, 2, 813, 90, 28, 26, 73 },
+						{ 45, 94, 813, 90, 28, 26, 73 },
+						{ 45, 94, 813, 90, 28, 26, 73 },
+						{ 45, 186, 813, 90, 28, 26, 73 },
+						{ 45, 186, 813, 90, 28, 26, 73 },
+						{ 45, 186, 813, 90, 28, 26, 73 },
+						{ 45, 278, 813, 90, 28, 26, 73 },
+						{ 45, 278, 813, 90, 28, 26, 73 },
+						{ 44, 296, 382, 88, 68, 26, 33 },
+						{ 44, 264, 311, 89, 69, 26, 32 },
+						{ 43, 636, 845, 95, 84, 26, 17 },
+						{ 43, 304, 752, 102, 90, 20, 11 },
+						{ 43, 404, 655, 103, 93, 20, 8 },
+						{ 43, 528, 554, 105, 97, 19, 4 },
+						{ 43, 528, 554, 105, 97, 19, 4 },
+						{ 43, 118, 554, 105, 99, 19, 2 },
+						{ 43, 118, 554, 105, 99, 19, 2 },
+						{ 43, 729, 450, 106, 100, 19, 1 },
+						{ 43, 531, 450, 108, 101, 17, 0 },
+						{ 43, 531, 450, 108, 101, 17, 0 },
+						{ 43, 419, 450, 110, 101, 15, 0 },
+						{ 43, 305, 450, 112, 101, 13, 0 },
+						{ 43, 305, 450, 112, 101, 13, 0 },
+						{ 43, 2, 554, 114, 99, 11, 2 },
+						{ 43, 412, 554, 114, 97, 12, 4 },
+						{ 43, 412, 554, 114, 97, 12, 4 },
+						{ 43, 635, 554, 116, 96, 7, 5 },
+						{ 43, 635, 554, 116, 96, 7, 5 },
+						{ 43, 2, 752, 119, 91, 6, 10 },
+						{ 43, 698, 932, 128, 80, 4, 21 },
+						{ 43, 698, 932, 128, 80, 4, 21 },
+						{ 44, 2, 452, 131, 67, 3, 34 },
+						{ 44, 2, 452, 131, 67, 3, 34 },
+						{ 45, 448, 393, 132, 60, 1, 41 },
+						{ 45, 312, 393, 134, 60, 1, 41 },
+						{ 45, 312, 393, 134, 60, 1, 41 },
+						{ 45, 429, 329, 137, 61, 0, 40 },
+						{ 45, 691, 264, 139, 62, 0, 39 },
+						{ 45, 691, 264, 139, 62, 0, 39 },
+						{ 45, 169, 393, 141, 60, 0, 41 },
+						{ 45, 286, 329, 141, 61, 0, 40 },
+						{ 45, 286, 329, 141, 61, 0, 40 },
+						{ 45, 407, 264, 140, 62, 1, 39 },
+						{ 45, 407, 264, 140, 62, 1, 39 },
+						{ 45, 549, 264, 140, 62, 1, 39 },
+						{ 45, 477, 134, 140, 63, 1, 38 },
+						{ 45, 477, 134, 140, 63, 1, 38 },
+						{ 45, 619, 134, 129, 63, 1, 38 },
+						{ 45, 619, 134, 129, 63, 1, 38 },
+						{ 44, 677, 792, 129, 64, 1, 37 },
+						{ 44, 808, 792, 129, 64, 1, 37 },
+						{ 44, 808, 792, 129, 64, 1, 37 },
+						{ 44, 2, 859, 129, 64, 1, 37 },
 					},
 				},
 				roar = {
-					fps = 20,
-					fw = 154,
-					fh = 111,
+					fps = 30,
+					fw = 155,
+					fh = 112,
 					ox = 79,
-					oy = 111,
+					oy = 112,
 					frames = {
-						{ 27, 202, 852, 98, 64, 42, 47 },
-						{ 27, 202, 852, 98, 64, 42, 47 },
-						{ 27, 302, 852, 98, 64, 42, 47 },
-						{ 27, 302, 852, 98, 64, 42, 47 },
-						{ 27, 418, 918, 109, 62, 31, 49 },
-						{ 27, 418, 918, 109, 62, 31, 49 },
-						{ 27, 783, 852, 112, 63, 28, 48 },
-						{ 27, 783, 852, 112, 63, 28, 48 },
-						{ 27, 251, 504, 122, 72, 21, 39 },
-						{ 27, 251, 504, 122, 72, 21, 39 },
-						{ 27, 179, 118, 124, 106, 19, 5 },
-						{ 27, 179, 118, 124, 106, 19, 5 },
-						{ 27, 179, 118, 124, 106, 19, 5 },
-						{ 27, 375, 2, 126, 111, 17, 0 },
-						{ 27, 375, 2, 126, 111, 17, 0 },
-						{ 27, 503, 2, 140, 110, 10, 1 },
-						{ 27, 503, 2, 140, 110, 10, 1 },
-						{ 27, 809, 2, 145, 107, 8, 4 },
-						{ 27, 809, 2, 145, 107, 8, 4 },
-						{ 27, 514, 227, 152, 92, 2, 19 },
-						{ 27, 514, 227, 152, 92, 2, 19 },
-						{ 27, 457, 719, 140, 64, 0, 47 },
-						{ 27, 457, 719, 140, 64, 0, 47 },
-						{ 27, 730, 719, 128, 64, 12, 47 },
+						{ 45, 2, 68, 98, 64, 42, 48 },
+						{ 45, 102, 68, 98, 64, 42, 48 },
+						{ 45, 202, 68, 98, 64, 42, 48 },
+						{ 45, 302, 68, 98, 64, 42, 48 },
+						{ 45, 402, 68, 98, 64, 42, 48 },
+						{ 45, 116, 199, 103, 63, 40, 49 },
+						{ 45, 832, 264, 109, 62, 31, 50 },
+						{ 45, 2, 329, 109, 62, 31, 50 },
+						{ 45, 568, 329, 110, 61, 30, 51 },
+						{ 45, 871, 134, 112, 63, 28, 49 },
+						{ 45, 2, 199, 112, 63, 28, 49 },
+						{ 44, 135, 452, 117, 67, 24, 45 },
+						{ 44, 447, 162, 122, 72, 21, 40 },
+						{ 43, 88, 655, 122, 94, 21, 18 },
+						{ 43, 752, 342, 122, 102, 21, 10 },
+						{ 43, 2, 342, 124, 106, 19, 6 },
+						{ 43, 2, 231, 124, 109, 19, 3 },
+						{ 43, 554, 118, 125, 110, 19, 2 },
+						{ 43, 795, 2, 126, 111, 18, 1 },
+						{ 43, 476, 2, 122, 112, 18, 0 },
+						{ 43, 2, 118, 126, 111, 17, 1 },
+						{ 43, 661, 2, 132, 111, 14, 1 },
+						{ 43, 416, 118, 136, 110, 12, 2 },
+						{ 43, 274, 118, 140, 110, 10, 2 },
+						{ 43, 130, 118, 142, 110, 10, 2 },
+						{ 43, 847, 118, 144, 109, 9, 3 },
+						{ 43, 509, 231, 145, 107, 8, 5 },
+						{ 43, 361, 231, 146, 107, 6, 5 },
+						{ 43, 210, 231, 149, 107, 4, 5 },
+						{ 43, 509, 655, 152, 92, 2, 20 },
+						{ 43, 408, 752, 154, 89, 1, 23 },
+						{ 44, 249, 83, 139, 75, 1, 37 },
+						{ 44, 535, 792, 140, 64, 0, 48 },
+						{ 44, 133, 859, 128, 64, 12, 48 },
+						{ 44, 393, 859, 127, 64, 13, 48 },
+						{ 44, 263, 859, 128, 64, 12, 48 },
 					},
 				},
 				death = {
-					fps = 20,
+					fps = 18,
 					fw = 185,
 					fh = 106,
 					ox = 87,
 					oy = 102,
 					frames = {
-						{ 27, 511, 118, 147, 102, 13, 0 },
-						{ 27, 511, 118, 147, 102, 13, 0 },
-						{ 27, 482, 852, 157, 63, 12, 39 },
-						{ 28, 616, 63, 161, 51, 12, 51 },
-						{ 28, 616, 63, 161, 51, 12, 51 },
-						{ 28, 616, 63, 161, 51, 12, 51 },
-						{ 28, 424, 172, 164, 38, 13, 64 },
-						{ 28, 639, 119, 175, 46, 2, 56 },
-						{ 28, 639, 119, 175, 46, 2, 56 },
-						{ 28, 73, 119, 176, 50, 1, 52 },
-						{ 28, 273, 63, 175, 53, 2, 49 },
-						{ 28, 273, 63, 175, 53, 2, 49 },
-						{ 28, 821, 2, 177, 54, 0, 52 },
-						{ 28, 94, 63, 177, 53, 0, 53 },
-						{ 28, 94, 63, 177, 53, 0, 53 },
-						{ 28, 94, 63, 177, 53, 0, 53 },
-						{ 28, 639, 2, 180, 54, 0, 52 },
-						{ 28, 239, 172, 183, 39, 0, 67 },
-						{ 28, 239, 172, 183, 39, 0, 67 },
-						{ 28, 52, 172, 185, 39, 0, 67 },
+						{ 43, 603, 342, 147, 102, 13, 0 },
+						{ 43, 828, 845, 153, 83, 12, 19 },
+						{ 45, 173, 134, 157, 63, 12, 39 },
+						{ 45, 2, 628, 161, 51, 12, 51 },
+						{ 45, 651, 681, 161, 45, 13, 61 },
+						{ 45, 610, 731, 164, 38, 13, 64 },
+						{ 45, 474, 681, 175, 46, 2, 56 },
+						{ 45, 2, 681, 176, 48, 0, 54 },
+						{ 45, 412, 628, 176, 50, 1, 52 },
+						{ 45, 452, 572, 175, 53, 2, 49 },
+						{ 45, 2, 515, 177, 55, 0, 51 },
+						{ 45, 711, 515, 177, 54, 0, 52 },
+						{ 45, 94, 572, 177, 53, 0, 53 },
+						{ 45, 273, 572, 177, 53, 0, 53 },
+						{ 45, 529, 515, 180, 54, 0, 52 },
+						{ 45, 425, 731, 183, 39, 0, 67 },
+						{ 45, 239, 731, 184, 39, 0, 67 },
+						{ 45, 52, 731, 185, 39, 0, 67 },
 					},
 				},
 				fx_slam = {
@@ -23420,17 +26091,17 @@ return {
 					ox = 38,
 					oy = 77,
 					frames = {
-						{ 28, 641, 253, 49, 23, 14, 54 },
-						{ 28, 590, 172, 57, 38, 8, 39 },
-						{ 27, 633, 918, 67, 62, 4, 15 },
-						{ 27, 529, 581, 77, 68, 0, 9 },
-						{ 27, 172, 504, 77, 73, 0, 4 },
-						{ 27, 717, 423, 77, 77, 0, 0 },
-						{ 27, 93, 504, 77, 75, 0, 2 },
-						{ 27, 625, 504, 76, 71, 0, 5 },
-						{ 27, 841, 918, 71, 61, 1, 15 },
-						{ 28, 906, 119, 69, 43, 4, 33 },
-						{ 28, 507, 253, 60, 24, 9, 52 },
+						{ 45, 917, 813, 49, 23, 14, 54 },
+						{ 45, 776, 731, 57, 38, 8, 39 },
+						{ 45, 217, 329, 67, 62, 4, 15 },
+						{ 44, 561, 382, 77, 68, 0, 9 },
+						{ 44, 368, 162, 77, 73, 0, 4 },
+						{ 44, 916, 2, 77, 77, 0, 0 },
+						{ 44, 679, 83, 77, 75, 0, 2 },
+						{ 44, 89, 238, 76, 71, 0, 5 },
+						{ 45, 861, 329, 71, 61, 1, 15 },
+						{ 45, 904, 681, 69, 43, 4, 33 },
+						{ 45, 783, 813, 60, 24, 9, 52 },
 					},
 				},
 				fx_sweep = {
@@ -23440,17 +26111,17 @@ return {
 					ox = 49,
 					oy = 32,
 					frames = {
-						{ 28, 846, 253, 41, 13, 31, 18 },
-						{ 28, 692, 253, 59, 16, 21, 15 },
-						{ 28, 311, 253, 97, 25, 2, 7 },
-						{ 28, 432, 216, 100, 30, 1, 2 },
-						{ 28, 189, 216, 101, 32, 0, 0 },
-						{ 28, 333, 216, 97, 31, 3, 1 },
-						{ 28, 664, 216, 95, 29, 4, 3 },
-						{ 28, 166, 253, 95, 27, 3, 4 },
-						{ 28, 410, 253, 95, 24, 1, 7 },
-						{ 28, 569, 253, 70, 23, 14, 9 },
-						{ 28, 753, 253, 49, 15, 20, 16 },
+						{ 45, 156, 843, 41, 13, 31, 18 },
+						{ 45, 2, 843, 59, 16, 21, 15 },
+						{ 45, 587, 813, 97, 25, 2, 7 },
+						{ 45, 609, 775, 100, 30, 1, 2 },
+						{ 45, 366, 775, 101, 32, 0, 0 },
+						{ 45, 510, 775, 97, 31, 3, 1 },
+						{ 45, 841, 775, 95, 29, 4, 3 },
+						{ 45, 442, 813, 95, 27, 3, 4 },
+						{ 45, 686, 813, 95, 24, 1, 7 },
+						{ 45, 845, 813, 70, 23, 14, 9 },
+						{ 45, 63, 843, 49, 15, 20, 16 },
 					},
 				},
 				fx_spike = {
@@ -23460,17 +26131,17 @@ return {
 					ox = 30,
 					oy = 102,
 					frames = {
-						{ 27, 919, 118, 38, 102, 9, 0 },
-						{ 27, 959, 118, 38, 102, 9, 0 },
-						{ 27, 2, 227, 38, 102, 9, 0 },
-						{ 27, 42, 227, 38, 102, 9, 0 },
-						{ 27, 878, 118, 39, 102, 9, 0 },
-						{ 27, 833, 118, 43, 102, 7, 0 },
-						{ 27, 719, 118, 55, 102, 2, 0 },
-						{ 27, 660, 118, 57, 102, 0, 0 },
-						{ 27, 776, 118, 55, 102, 0, 0 },
-						{ 27, 106, 331, 52, 87, 1, 15 },
-						{ 28, 407, 119, 39, 50, 8, 51 },
+						{ 43, 145, 450, 38, 102, 9, 0 },
+						{ 43, 185, 450, 38, 102, 9, 0 },
+						{ 43, 225, 450, 38, 102, 9, 0 },
+						{ 43, 265, 450, 38, 102, 9, 0 },
+						{ 43, 104, 450, 39, 102, 9, 0 },
+						{ 43, 59, 450, 43, 102, 7, 0 },
+						{ 43, 935, 342, 55, 102, 2, 0 },
+						{ 43, 876, 342, 57, 102, 0, 0 },
+						{ 43, 2, 450, 55, 102, 0, 0 },
+						{ 43, 802, 752, 52, 87, 1, 15 },
+						{ 45, 746, 628, 39, 50, 8, 51 },
 					},
 				},
 				fx_pit = {
@@ -23480,17 +26151,17 @@ return {
 					ox = 30,
 					oy = 37,
 					frames = {
-						{ 28, 2, 283, 38, 11, 11, 26 },
-						{ 28, 804, 253, 40, 15, 10, 22 },
-						{ 28, 605, 216, 57, 30, 1, 7 },
-						{ 28, 936, 172, 59, 35, 0, 2 },
-						{ 28, 700, 172, 58, 37, 1, 0 },
-						{ 28, 760, 172, 58, 37, 1, 0 },
-						{ 28, 820, 172, 57, 36, 1, 1 },
-						{ 28, 879, 172, 55, 36, 1, 1 },
-						{ 28, 2, 216, 48, 35, 5, 2 },
-						{ 28, 143, 216, 44, 34, 7, 2 },
-						{ 28, 292, 216, 39, 32, 10, 4 },
+						{ 45, 327, 843, 38, 11, 11, 26 },
+						{ 45, 114, 843, 40, 15, 10, 22 },
+						{ 45, 782, 775, 57, 30, 1, 7 },
+						{ 45, 118, 775, 59, 35, 0, 2 },
+						{ 45, 886, 731, 58, 37, 1, 0 },
+						{ 45, 946, 731, 58, 37, 1, 0 },
+						{ 45, 2, 775, 57, 36, 1, 1 },
+						{ 45, 61, 775, 55, 36, 1, 1 },
+						{ 45, 179, 775, 48, 35, 5, 2 },
+						{ 45, 320, 775, 44, 34, 7, 2 },
+						{ 45, 469, 775, 39, 32, 10, 4 },
 					},
 				},
 				fx_rise = {
@@ -23500,17 +26171,17 @@ return {
 					ox = 31,
 					oy = 114,
 					frames = {
-						{ 28, 263, 253, 46, 27, 8, 87 },
-						{ 27, 796, 423, 50, 77, 7, 37 },
-						{ 27, 129, 2, 60, 114, 1, 0 },
-						{ 27, 66, 2, 61, 114, 1, 0 },
-						{ 27, 2, 2, 62, 114, 0, 0 },
-						{ 27, 191, 2, 60, 114, 1, 0 },
-						{ 27, 253, 2, 59, 114, 2, 0 },
-						{ 27, 314, 2, 59, 112, 2, 2 },
-						{ 27, 520, 651, 52, 66, 6, 48 },
-						{ 28, 587, 119, 50, 48, 7, 66 },
-						{ 28, 2, 172, 48, 42, 6, 72 },
+						{ 45, 539, 813, 46, 27, 8, 87 },
+						{ 44, 2, 83, 50, 77, 7, 37 },
+						{ 43, 129, 2, 60, 114, 1, 0 },
+						{ 43, 66, 2, 61, 114, 1, 0 },
+						{ 43, 2, 2, 62, 114, 0, 0 },
+						{ 43, 191, 2, 60, 114, 1, 0 },
+						{ 43, 253, 2, 59, 114, 2, 0 },
+						{ 43, 600, 2, 59, 112, 2, 2 },
+						{ 44, 82, 657, 52, 66, 6, 48 },
+						{ 45, 319, 681, 50, 48, 7, 66 },
+						{ 45, 2, 731, 48, 42, 6, 72 },
 					},
 				},
 				fx_storm = {
@@ -23520,12 +26191,12 @@ return {
 					ox = 35,
 					oy = 55,
 					frames = {
-						{ 28, 960, 253, 55, 11, 8, 44 },
-						{ 28, 534, 216, 69, 30, 1, 25 },
-						{ 28, 884, 63, 69, 51, 1, 4 },
-						{ 28, 567, 2, 70, 55, 0, 0 },
-						{ 28, 94, 253, 70, 28, 0, 27 },
-						{ 28, 889, 253, 69, 11, 0, 44 },
+						{ 45, 270, 843, 55, 11, 8, 44 },
+						{ 45, 711, 775, 69, 30, 1, 25 },
+						{ 45, 270, 628, 69, 51, 1, 4 },
+						{ 45, 457, 515, 70, 55, 0, 0 },
+						{ 45, 370, 813, 70, 28, 0, 27 },
+						{ 45, 199, 843, 69, 11, 0, 44 },
 					},
 				},
 				fx_roar = {
@@ -23535,308 +26206,578 @@ return {
 					ox = 47,
 					oy = 90,
 					frames = {
-						{ 28, 649, 172, 49, 38, 22, 29 },
-						{ 28, 2, 119, 69, 51, 12, 23 },
-						{ 27, 354, 581, 86, 68, 4, 10 },
-						{ 27, 240, 423, 91, 79, 2, 2 },
-						{ 27, 146, 423, 92, 79, 2, 2 },
-						{ 27, 777, 331, 94, 81, 0, 0 },
-						{ 27, 429, 423, 94, 78, 0, 3 },
-						{ 27, 873, 331, 91, 81, 0, 0 },
-						{ 27, 442, 581, 85, 68, 4, 13 },
-						{ 27, 402, 852, 78, 64, 6, 14 },
-						{ 28, 489, 2, 76, 55, 5, 19 },
+						{ 45, 835, 731, 49, 38, 22, 29 },
+						{ 45, 341, 628, 69, 51, 12, 23 },
+						{ 44, 386, 382, 86, 68, 4, 10 },
+						{ 44, 439, 2, 91, 79, 2, 2 },
+						{ 44, 345, 2, 92, 79, 2, 2 },
+						{ 43, 509, 932, 94, 81, 0, 0 },
+						{ 44, 628, 2, 94, 78, 0, 3 },
+						{ 43, 605, 932, 91, 81, 0, 0 },
+						{ 44, 474, 382, 85, 68, 4, 13 },
+						{ 45, 869, 68, 78, 64, 6, 14 },
+						{ 45, 379, 515, 76, 55, 5, 19 },
 					},
 				},
 			},
 		},
 		sandwhale = {
 			name = "늙은 모래고래",
-			fw = 152,
+			fw = 156,
 			fh = 102,
 			ox = 87,
 			oy = 102,
 			clips = {
 				idle = {
-					fps = 8,
-					fw = 152,
+					fps = 13,
+					fw = 156,
 					fh = 102,
 					ox = 87,
 					oy = 102,
 					frames = {
-						{ 30, 125, 253, 120, 72, 27, 30 },
-						{ 30, 125, 253, 120, 72, 27, 30 },
-						{ 30, 392, 172, 124, 76, 27, 26 },
-						{ 30, 392, 172, 124, 76, 27, 26 },
-						{ 30, 144, 2, 134, 84, 18, 18 },
-						{ 30, 144, 2, 134, 84, 18, 18 },
-						{ 29, 873, 803, 143, 91, 9, 11 },
-						{ 29, 873, 803, 143, 91, 9, 11 },
-						{ 29, 713, 699, 149, 99, 3, 3 },
-						{ 29, 713, 699, 149, 99, 3, 3 },
-						{ 29, 2, 699, 147, 102, 0, 0 },
-						{ 29, 726, 594, 148, 102, 3, 0 },
-						{ 29, 726, 594, 148, 102, 3, 0 },
-						{ 29, 2, 803, 143, 98, 9, 4 },
-						{ 29, 2, 803, 143, 98, 9, 4 },
-						{ 30, 683, 2, 126, 83, 24, 19 },
-						{ 30, 683, 2, 126, 83, 24, 19 },
-						{ 30, 645, 401, 120, 60, 27, 42 },
-						{ 30, 645, 401, 120, 60, 27, 42 },
-						{ 30, 519, 401, 124, 60, 27, 42 },
-						{ 30, 519, 401, 124, 60, 27, 42 },
-						{ 30, 430, 465, 130, 59, 22, 43 },
+						{ 49, 857, 2, 120, 72, 27, 30 },
+						{ 49, 2, 78, 120, 72, 27, 30 },
+						{ 48, 869, 889, 122, 74, 27, 28 },
+						{ 48, 893, 809, 124, 76, 27, 26 },
+						{ 48, 643, 809, 124, 77, 27, 25 },
+						{ 48, 259, 726, 129, 80, 26, 22 },
+						{ 48, 362, 641, 132, 82, 20, 20 },
+						{ 48, 810, 468, 134, 84, 18, 18 },
+						{ 48, 317, 378, 138, 86, 14, 16 },
+						{ 48, 572, 194, 141, 90, 11, 12 },
+						{ 48, 861, 99, 143, 91, 9, 11 },
+						{ 47, 762, 847, 146, 95, 10, 7 },
+						{ 47, 420, 746, 148, 98, 4, 4 },
+						{ 47, 856, 644, 149, 99, 3, 3 },
+						{ 47, 436, 540, 148, 101, 2, 1 },
+						{ 47, 450, 436, 146, 102, 5, 0 },
+						{ 47, 598, 436, 146, 102, 5, 0 },
+						{ 47, 152, 436, 147, 102, 0, 0 },
+						{ 47, 2, 436, 148, 102, 3, 0 },
+						{ 47, 301, 436, 147, 102, 6, 0 },
+						{ 47, 586, 540, 147, 101, 7, 1 },
+						{ 47, 2, 746, 145, 99, 7, 3 },
+						{ 47, 720, 746, 143, 98, 9, 4 },
+						{ 47, 621, 847, 139, 96, 13, 6 },
+						{ 48, 507, 2, 135, 94, 17, 8 },
+						{ 48, 826, 555, 126, 83, 24, 19 },
+						{ 48, 2, 641, 126, 83, 27, 19 },
+						{ 49, 516, 430, 120, 60, 25, 42 },
+						{ 49, 638, 430, 120, 60, 27, 42 },
+						{ 49, 760, 430, 120, 60, 27, 42 },
+						{ 49, 471, 366, 122, 61, 27, 41 },
+						{ 49, 264, 430, 124, 60, 27, 42 },
+						{ 49, 390, 430, 124, 60, 27, 42 },
+						{ 49, 134, 430, 128, 60, 27, 42 },
+						{ 49, 2, 430, 130, 60, 22, 42 },
+						{ 49, 2, 553, 130, 59, 22, 43 },
 					},
 				},
 				run = {
-					fps = 8,
-					fw = 152,
+					fps = 13,
+					fw = 156,
 					fh = 102,
 					ox = 87,
 					oy = 102,
 					frames = {
-						{ 30, 125, 253, 120, 72, 27, 30 },
-						{ 30, 125, 253, 120, 72, 27, 30 },
-						{ 30, 392, 172, 124, 76, 27, 26 },
-						{ 30, 392, 172, 124, 76, 27, 26 },
-						{ 30, 144, 2, 134, 84, 18, 18 },
-						{ 30, 144, 2, 134, 84, 18, 18 },
-						{ 29, 873, 803, 143, 91, 9, 11 },
-						{ 29, 873, 803, 143, 91, 9, 11 },
-						{ 29, 713, 699, 149, 99, 3, 3 },
-						{ 29, 713, 699, 149, 99, 3, 3 },
-						{ 29, 2, 699, 147, 102, 0, 0 },
-						{ 29, 726, 594, 148, 102, 3, 0 },
-						{ 29, 726, 594, 148, 102, 3, 0 },
-						{ 29, 2, 803, 143, 98, 9, 4 },
-						{ 29, 2, 803, 143, 98, 9, 4 },
-						{ 30, 683, 2, 126, 83, 24, 19 },
-						{ 30, 683, 2, 126, 83, 24, 19 },
-						{ 30, 645, 401, 120, 60, 27, 42 },
-						{ 30, 645, 401, 120, 60, 27, 42 },
-						{ 30, 519, 401, 124, 60, 27, 42 },
-						{ 30, 519, 401, 124, 60, 27, 42 },
-						{ 30, 430, 465, 130, 59, 22, 43 },
+						{ 49, 857, 2, 120, 72, 27, 30 },
+						{ 49, 2, 78, 120, 72, 27, 30 },
+						{ 48, 869, 889, 122, 74, 27, 28 },
+						{ 48, 893, 809, 124, 76, 27, 26 },
+						{ 48, 643, 809, 124, 77, 27, 25 },
+						{ 48, 259, 726, 129, 80, 26, 22 },
+						{ 48, 362, 641, 132, 82, 20, 20 },
+						{ 48, 810, 468, 134, 84, 18, 18 },
+						{ 48, 317, 378, 138, 86, 14, 16 },
+						{ 48, 572, 194, 141, 90, 11, 12 },
+						{ 48, 861, 99, 143, 91, 9, 11 },
+						{ 47, 762, 847, 146, 95, 10, 7 },
+						{ 47, 420, 746, 148, 98, 4, 4 },
+						{ 47, 856, 644, 149, 99, 3, 3 },
+						{ 47, 436, 540, 148, 101, 2, 1 },
+						{ 47, 450, 436, 146, 102, 5, 0 },
+						{ 47, 598, 436, 146, 102, 5, 0 },
+						{ 47, 152, 436, 147, 102, 0, 0 },
+						{ 47, 2, 436, 148, 102, 3, 0 },
+						{ 47, 301, 436, 147, 102, 6, 0 },
+						{ 47, 586, 540, 147, 101, 7, 1 },
+						{ 47, 2, 746, 145, 99, 7, 3 },
+						{ 47, 720, 746, 143, 98, 9, 4 },
+						{ 47, 621, 847, 139, 96, 13, 6 },
+						{ 48, 507, 2, 135, 94, 17, 8 },
+						{ 48, 826, 555, 126, 83, 24, 19 },
+						{ 48, 2, 641, 126, 83, 27, 19 },
+						{ 49, 516, 430, 120, 60, 25, 42 },
+						{ 49, 638, 430, 120, 60, 27, 42 },
+						{ 49, 760, 430, 120, 60, 27, 42 },
+						{ 49, 471, 366, 122, 61, 27, 41 },
+						{ 49, 264, 430, 124, 60, 27, 42 },
+						{ 49, 390, 430, 124, 60, 27, 42 },
+						{ 49, 134, 430, 128, 60, 27, 42 },
+						{ 49, 2, 430, 130, 60, 22, 42 },
+						{ 49, 2, 553, 130, 59, 22, 43 },
 					},
 				},
 				slam = {
-					fps = 20,
-					fw = 169,
+					fps = 60,
+					fw = 171,
 					fh = 113,
-					ox = 78,
+					ox = 79,
 					oy = 113,
 					frames = {
-						{ 30, 247, 253, 120, 72, 18, 41 },
-						{ 30, 247, 253, 120, 72, 18, 41 },
-						{ 30, 798, 88, 125, 80, 18, 33 },
-						{ 30, 798, 88, 125, 80, 18, 33 },
-						{ 29, 483, 803, 128, 93, 13, 20 },
-						{ 29, 483, 803, 128, 93, 13, 20 },
-						{ 29, 483, 803, 128, 93, 13, 20 },
-						{ 29, 771, 487, 136, 104, 7, 9 },
-						{ 29, 771, 487, 136, 104, 7, 9 },
-						{ 29, 224, 375, 138, 110, 0, 3 },
-						{ 29, 224, 375, 138, 110, 0, 3 },
-						{ 29, 829, 258, 140, 111, 2, 2 },
-						{ 29, 684, 258, 143, 112, 3, 1 },
-						{ 29, 542, 258, 140, 113, 9, 0 },
-						{ 29, 542, 258, 140, 113, 9, 0 },
-						{ 29, 475, 487, 153, 104, 9, 9 },
-						{ 29, 475, 487, 153, 104, 9, 9 },
-						{ 29, 475, 487, 153, 104, 9, 9 },
-						{ 30, 234, 88, 158, 82, 11, 31 },
-						{ 30, 234, 88, 158, 82, 11, 31 },
-						{ 29, 2, 903, 132, 91, 9, 22 },
-						{ 29, 2, 903, 132, 91, 9, 22 },
-						{ 29, 613, 803, 120, 93, 18, 20 },
+						{ 49, 124, 78, 120, 72, 19, 41 },
+						{ 49, 124, 78, 120, 72, 19, 41 },
+						{ 49, 246, 78, 120, 72, 19, 41 },
+						{ 49, 246, 78, 120, 72, 19, 41 },
+						{ 48, 769, 809, 122, 77, 19, 36 },
+						{ 48, 769, 809, 122, 77, 19, 36 },
+						{ 48, 769, 809, 122, 77, 19, 36 },
+						{ 48, 769, 809, 122, 77, 19, 36 },
+						{ 48, 769, 809, 122, 77, 19, 36 },
+						{ 48, 457, 378, 125, 86, 19, 27 },
+						{ 48, 457, 378, 125, 86, 19, 27 },
+						{ 48, 457, 378, 125, 86, 19, 27 },
+						{ 48, 305, 287, 127, 89, 19, 24 },
+						{ 48, 305, 287, 127, 89, 19, 24 },
+						{ 48, 2, 99, 128, 93, 14, 20 },
+						{ 48, 2, 99, 128, 93, 14, 20 },
+						{ 48, 2, 99, 128, 93, 14, 20 },
+						{ 47, 487, 847, 132, 97, 10, 16 },
+						{ 47, 487, 847, 132, 97, 10, 16 },
+						{ 47, 487, 847, 132, 97, 10, 16 },
+						{ 47, 487, 847, 132, 97, 10, 16 },
+						{ 47, 2, 540, 134, 102, 5, 11 },
+						{ 47, 2, 540, 134, 102, 5, 11 },
+						{ 47, 2, 540, 134, 102, 5, 11 },
+						{ 47, 146, 330, 136, 104, 8, 9 },
+						{ 47, 146, 330, 136, 104, 8, 9 },
+						{ 47, 154, 114, 139, 107, 7, 6 },
+						{ 47, 154, 114, 139, 107, 7, 6 },
+						{ 47, 154, 114, 139, 107, 7, 6 },
+						{ 47, 469, 2, 140, 109, 6, 4 },
+						{ 47, 469, 2, 140, 109, 6, 4 },
+						{ 47, 469, 2, 140, 109, 6, 4 },
+						{ 47, 469, 2, 140, 109, 6, 4 },
+						{ 47, 144, 2, 138, 110, 1, 3 },
+						{ 46, 583, 865, 139, 111, 0, 2 },
+						{ 46, 441, 865, 140, 111, 3, 2 },
+						{ 46, 388, 750, 143, 112, 4, 1 },
+						{ 46, 2, 750, 140, 113, 10, 0 },
+						{ 46, 797, 633, 145, 113, 10, 0 },
+						{ 46, 797, 633, 145, 113, 10, 0 },
+						{ 47, 2, 114, 150, 107, 9, 6 },
+						{ 47, 2, 114, 150, 107, 9, 6 },
+						{ 47, 779, 330, 152, 102, 9, 11 },
+						{ 47, 779, 330, 152, 102, 9, 11 },
+						{ 47, 779, 330, 152, 102, 9, 11 },
+						{ 47, 779, 330, 152, 102, 9, 11 },
+						{ 47, 159, 644, 152, 100, 11, 13 },
+						{ 47, 159, 644, 152, 100, 11, 13 },
+						{ 47, 2, 644, 155, 100, 10, 13 },
+						{ 47, 570, 746, 148, 98, 19, 15 },
+						{ 47, 570, 746, 148, 98, 19, 15 },
+						{ 48, 351, 2, 154, 94, 14, 19 },
+						{ 48, 351, 2, 154, 94, 14, 19 },
+						{ 48, 351, 2, 154, 94, 14, 19 },
+						{ 48, 351, 2, 154, 94, 14, 19 },
+						{ 48, 154, 378, 161, 87, 10, 26 },
+						{ 48, 154, 378, 161, 87, 10, 26 },
+						{ 48, 170, 287, 133, 89, 11, 24 },
+						{ 48, 715, 194, 134, 90, 8, 23 },
+						{ 48, 715, 194, 134, 90, 8, 23 },
+						{ 48, 2, 194, 132, 91, 10, 22 },
+						{ 48, 2, 194, 132, 91, 10, 22 },
+						{ 48, 2, 194, 132, 91, 10, 22 },
+						{ 48, 2, 194, 132, 91, 10, 22 },
+						{ 48, 132, 99, 124, 93, 14, 20 },
+						{ 48, 132, 99, 124, 93, 14, 20 },
+						{ 48, 258, 99, 122, 93, 17, 20 },
+						{ 48, 258, 99, 122, 93, 17, 20 },
+						{ 48, 382, 99, 120, 93, 19, 20 },
 					},
 				},
 				spout = {
-					fps = 20,
+					fps = 60,
 					fw = 167,
-					fh = 126,
+					fh = 130,
 					ox = 85,
 					oy = 126,
 					frames = {
-						{ 30, 369, 253, 120, 72, 25, 54 },
-						{ 30, 369, 253, 120, 72, 25, 54 },
-						{ 30, 518, 172, 123, 76, 25, 50 },
-						{ 30, 518, 172, 123, 76, 25, 50 },
-						{ 30, 394, 88, 131, 82, 11, 44 },
-						{ 30, 394, 88, 131, 82, 11, 44 },
-						{ 30, 2, 2, 140, 84, 9, 42 },
-						{ 30, 2, 2, 140, 84, 9, 42 },
-						{ 29, 372, 594, 130, 103, 19, 23 },
-						{ 29, 764, 375, 126, 109, 25, 17 },
-						{ 29, 288, 258, 128, 114, 25, 12 },
-						{ 29, 2, 258, 142, 115, 16, 11 },
-						{ 29, 2, 258, 142, 115, 16, 11 },
-						{ 29, 2, 132, 163, 124, 0, 2 },
-						{ 29, 2, 132, 163, 124, 0, 2 },
-						{ 29, 627, 2, 167, 126, 0, 0 },
-						{ 29, 627, 2, 167, 126, 0, 0 },
-						{ 30, 562, 465, 164, 58, 2, 68 },
-						{ 30, 562, 465, 164, 58, 2, 68 },
-						{ 30, 561, 327, 144, 64, 12, 62 },
+						{ 49, 368, 78, 120, 72, 25, 54 },
+						{ 49, 490, 78, 120, 72, 25, 54 },
+						{ 49, 490, 78, 120, 72, 25, 54 },
+						{ 49, 126, 2, 120, 74, 25, 52 },
+						{ 49, 126, 2, 120, 74, 25, 52 },
+						{ 49, 126, 2, 120, 74, 25, 52 },
+						{ 48, 2, 889, 123, 76, 25, 50 },
+						{ 48, 2, 889, 123, 76, 25, 50 },
+						{ 48, 2, 809, 126, 78, 25, 48 },
+						{ 48, 532, 726, 129, 79, 20, 47 },
+						{ 48, 532, 726, 129, 79, 20, 47 },
+						{ 48, 663, 726, 129, 79, 20, 47 },
+						{ 48, 663, 726, 129, 79, 20, 47 },
+						{ 48, 663, 726, 129, 79, 20, 47 },
+						{ 48, 630, 641, 131, 82, 11, 44 },
+						{ 48, 630, 641, 131, 82, 11, 44 },
+						{ 48, 496, 641, 132, 82, 10, 44 },
+						{ 48, 496, 641, 132, 82, 10, 44 },
+						{ 48, 553, 555, 137, 83, 8, 43 },
+						{ 48, 271, 555, 139, 83, 8, 43 },
+						{ 48, 271, 555, 139, 83, 8, 43 },
+						{ 48, 271, 555, 139, 83, 8, 43 },
+						{ 48, 527, 468, 140, 84, 9, 42 },
+						{ 48, 527, 468, 140, 84, 9, 42 },
+						{ 48, 669, 468, 139, 84, 14, 42 },
+						{ 48, 669, 468, 139, 84, 14, 42 },
+						{ 49, 598, 2, 134, 72, 19, 54 },
+						{ 48, 127, 889, 132, 75, 19, 51 },
+						{ 47, 425, 330, 130, 103, 19, 23 },
+						{ 47, 611, 2, 126, 109, 25, 17 },
+						{ 46, 288, 633, 128, 114, 25, 12 },
+						{ 46, 2, 633, 142, 115, 16, 11 },
+						{ 46, 2, 633, 142, 115, 16, 11 },
+						{ 46, 2, 633, 142, 115, 16, 11 },
+						{ 46, 301, 390, 155, 121, 4, 5 },
+						{ 46, 301, 390, 155, 121, 4, 5 },
+						{ 46, 301, 390, 155, 121, 4, 5 },
+						{ 46, 141, 390, 158, 121, 2, 5 },
+						{ 46, 592, 262, 163, 124, 0, 2 },
+						{ 46, 592, 262, 163, 124, 0, 2 },
+						{ 46, 592, 262, 163, 124, 0, 2 },
+						{ 46, 424, 262, 166, 124, 0, 2 },
+						{ 46, 424, 262, 166, 124, 0, 2 },
+						{ 46, 424, 262, 166, 124, 0, 2 },
+						{ 46, 424, 262, 166, 124, 0, 2 },
+						{ 46, 610, 133, 167, 126, 0, 0 },
+						{ 46, 779, 133, 166, 126, 1, 0 },
+						{ 46, 779, 133, 166, 126, 1, 0 },
+						{ 46, 779, 133, 166, 126, 1, 0 },
+						{ 46, 117, 2, 164, 128, 3, 2 },
+						{ 49, 350, 553, 164, 58, 2, 68 },
+						{ 49, 350, 553, 164, 58, 2, 68 },
+						{ 49, 350, 553, 164, 58, 2, 68 },
+						{ 49, 350, 553, 164, 58, 2, 68 },
+						{ 49, 304, 366, 165, 61, 2, 65 },
+						{ 49, 304, 366, 165, 61, 2, 65 },
+						{ 49, 304, 366, 165, 61, 2, 65 },
+						{ 49, 2, 366, 155, 62, 2, 64 },
+						{ 49, 181, 299, 144, 64, 12, 62 },
+						{ 49, 181, 299, 144, 64, 12, 62 },
 					},
 				},
 				dive = {
-					fps = 20,
+					fps = 60,
 					fw = 230,
-					fh = 132,
+					fh = 133,
 					ox = 112,
-					oy = 128,
+					oy = 129,
 					frames = {
-						{ 30, 491, 253, 120, 72, 52, 56 },
-						{ 30, 491, 253, 120, 72, 52, 56 },
-						{ 29, 267, 903, 147, 90, 31, 38 },
-						{ 29, 267, 903, 147, 90, 31, 38 },
-						{ 29, 796, 2, 118, 125, 52, 3 },
-						{ 29, 796, 2, 118, 125, 52, 3 },
-						{ 29, 2, 2, 126, 128, 44, 0 },
-						{ 29, 2, 2, 126, 128, 44, 0 },
-						{ 29, 147, 803, 145, 97, 50, 31 },
-						{ 29, 739, 132, 158, 115, 39, 17 },
-						{ 29, 579, 375, 183, 109, 24, 23 },
-						{ 29, 579, 375, 183, 109, 24, 23 },
-						{ 29, 579, 375, 183, 109, 24, 23 },
-						{ 29, 236, 699, 211, 101, 9, 31 },
-						{ 29, 236, 699, 211, 101, 9, 31 },
-						{ 29, 364, 375, 213, 109, 8, 23 },
-						{ 29, 364, 375, 213, 109, 8, 23 },
-						{ 29, 2, 375, 220, 110, 8, 22 },
-						{ 29, 2, 375, 220, 110, 8, 22 },
-						{ 29, 2, 594, 224, 103, 5, 29 },
-						{ 29, 2, 594, 224, 103, 5, 29 },
-						{ 30, 2, 88, 230, 82, 0, 50 },
+						{ 49, 612, 78, 120, 72, 52, 57 },
+						{ 48, 261, 889, 123, 75, 49, 54 },
+						{ 48, 261, 889, 123, 75, 49, 54 },
+						{ 48, 512, 809, 129, 77, 47, 52 },
+						{ 48, 512, 809, 129, 77, 47, 52 },
+						{ 48, 512, 809, 129, 77, 47, 52 },
+						{ 48, 412, 555, 139, 83, 41, 46 },
+						{ 48, 423, 194, 147, 90, 31, 39 },
+						{ 48, 423, 194, 147, 90, 31, 39 },
+						{ 47, 313, 644, 147, 100, 32, 29 },
+						{ 46, 533, 750, 140, 112, 39, 17 },
+						{ 46, 533, 750, 140, 112, 39, 17 },
+						{ 46, 533, 750, 140, 112, 39, 17 },
+						{ 46, 533, 750, 140, 112, 39, 17 },
+						{ 46, 458, 390, 123, 121, 47, 8 },
+						{ 46, 304, 262, 118, 125, 52, 4 },
+						{ 46, 304, 262, 118, 125, 52, 4 },
+						{ 46, 494, 133, 114, 127, 57, 2 },
+						{ 46, 2, 2, 113, 129, 58, 0 },
+						{ 46, 2, 2, 113, 129, 58, 0 },
+						{ 46, 2, 2, 113, 129, 58, 0 },
+						{ 46, 283, 2, 126, 128, 44, 1 },
+						{ 46, 283, 2, 126, 128, 44, 1 },
+						{ 46, 170, 262, 132, 125, 42, 4 },
+						{ 46, 2, 390, 137, 122, 40, 7 },
+						{ 46, 2, 390, 137, 122, 40, 7 },
+						{ 48, 782, 378, 148, 85, 36, 44 },
+						{ 48, 2, 468, 139, 85, 40, 44 },
+						{ 47, 204, 847, 145, 97, 50, 32 },
+						{ 46, 832, 514, 158, 115, 39, 18 },
+						{ 47, 284, 2, 183, 109, 24, 24 },
+						{ 47, 284, 2, 183, 109, 24, 24 },
+						{ 47, 284, 2, 183, 109, 24, 24 },
+						{ 47, 2, 847, 200, 97, 15, 36 },
+						{ 47, 2, 847, 200, 97, 15, 36 },
+						{ 48, 142, 2, 207, 94, 11, 39 },
+						{ 48, 142, 2, 207, 94, 11, 39 },
+						{ 48, 142, 2, 207, 94, 11, 39 },
+						{ 47, 223, 540, 211, 101, 9, 32 },
+						{ 47, 223, 540, 211, 101, 9, 32 },
+						{ 47, 223, 540, 211, 101, 9, 32 },
+						{ 47, 417, 114, 213, 106, 8, 27 },
+						{ 47, 417, 114, 213, 106, 8, 27 },
+						{ 47, 417, 114, 213, 106, 8, 27 },
+						{ 47, 417, 114, 213, 106, 8, 27 },
+						{ 47, 417, 114, 213, 106, 8, 27 },
+						{ 46, 222, 865, 217, 111, 8, 22 },
+						{ 46, 222, 865, 217, 111, 8, 22 },
+						{ 46, 222, 865, 217, 111, 8, 22 },
+						{ 46, 2, 865, 218, 111, 8, 22 },
+						{ 46, 2, 865, 218, 111, 8, 22 },
+						{ 46, 724, 865, 220, 110, 8, 23 },
+						{ 46, 724, 865, 220, 110, 8, 23 },
+						{ 46, 724, 865, 220, 110, 8, 23 },
+						{ 47, 739, 2, 223, 107, 7, 26 },
+						{ 47, 739, 2, 223, 107, 7, 26 },
+						{ 47, 739, 2, 223, 107, 7, 26 },
+						{ 47, 739, 2, 223, 107, 7, 26 },
+						{ 47, 739, 2, 223, 107, 7, 26 },
+						{ 47, 191, 746, 227, 98, 1, 35 },
+						{ 47, 191, 746, 227, 98, 1, 35 },
+						{ 47, 191, 746, 227, 98, 1, 35 },
+						{ 48, 631, 99, 228, 91, 0, 42 },
+						{ 48, 631, 99, 228, 91, 0, 42 },
+						{ 48, 130, 641, 230, 82, 0, 51 },
+						{ 48, 130, 641, 230, 82, 0, 51 },
 					},
 				},
 				bite = {
-					fps = 20,
-					fw = 190,
+					fps = 60,
+					fw = 196,
 					fh = 105,
 					ox = 88,
 					oy = 105,
 					frames = {
-						{ 30, 613, 253, 120, 72, 28, 33 },
-						{ 30, 613, 253, 120, 72, 28, 33 },
-						{ 30, 144, 172, 124, 78, 28, 27 },
-						{ 30, 144, 172, 124, 78, 28, 27 },
-						{ 29, 735, 803, 136, 92, 17, 13 },
-						{ 29, 735, 803, 136, 92, 17, 13 },
-						{ 29, 228, 594, 142, 103, 7, 2 },
-						{ 29, 228, 594, 142, 103, 7, 2 },
-						{ 29, 2, 487, 140, 105, 12, 0 },
-						{ 29, 315, 487, 158, 104, 6, 1 },
-						{ 29, 144, 487, 169, 104, 1, 1 },
-						{ 30, 345, 401, 172, 60, 0, 45 },
-						{ 30, 345, 401, 172, 60, 0, 45 },
-						{ 30, 382, 327, 177, 65, 13, 40 },
-						{ 30, 382, 327, 177, 65, 13, 40 },
-						{ 30, 707, 327, 120, 64, 28, 41 },
-						{ 30, 707, 327, 120, 64, 28, 41 },
-						{ 30, 730, 172, 138, 74, 13, 31 },
-						{ 30, 730, 172, 138, 74, 13, 31 },
-						{ 30, 2, 172, 140, 79, 16, 26 },
+						{ 49, 734, 78, 120, 72, 28, 33 },
+						{ 49, 856, 78, 120, 72, 28, 33 },
+						{ 49, 856, 78, 120, 72, 28, 33 },
+						{ 49, 2, 2, 122, 74, 28, 31 },
+						{ 49, 2, 2, 122, 74, 28, 31 },
+						{ 49, 2, 2, 122, 74, 28, 31 },
+						{ 49, 2, 2, 122, 74, 28, 31 },
+						{ 48, 130, 809, 124, 78, 28, 27 },
+						{ 48, 895, 641, 126, 81, 28, 24 },
+						{ 48, 895, 641, 126, 81, 28, 24 },
+						{ 48, 143, 468, 128, 85, 28, 20 },
+						{ 48, 143, 468, 128, 85, 28, 20 },
+						{ 48, 739, 287, 130, 88, 26, 17 },
+						{ 48, 739, 287, 130, 88, 26, 17 },
+						{ 48, 739, 287, 130, 88, 26, 17 },
+						{ 48, 2, 2, 138, 95, 14, 10 },
+						{ 48, 2, 2, 138, 95, 14, 10 },
+						{ 47, 865, 746, 142, 98, 11, 7 },
+						{ 47, 865, 746, 142, 98, 11, 7 },
+						{ 47, 735, 540, 144, 101, 9, 4 },
+						{ 47, 746, 436, 142, 102, 8, 3 },
+						{ 47, 746, 436, 142, 102, 8, 3 },
+						{ 47, 746, 436, 142, 102, 8, 3 },
+						{ 47, 746, 436, 142, 102, 8, 3 },
+						{ 47, 619, 223, 143, 104, 7, 1 },
+						{ 47, 619, 223, 143, 104, 7, 1 },
+						{ 47, 764, 223, 143, 104, 6, 1 },
+						{ 47, 2, 330, 142, 104, 6, 1 },
+						{ 47, 146, 223, 140, 105, 12, 0 },
+						{ 47, 459, 223, 158, 104, 6, 1 },
+						{ 47, 288, 223, 169, 104, 1, 1 },
+						{ 49, 595, 366, 172, 60, 0, 45 },
+						{ 49, 606, 671, 175, 55, 0, 50 },
+						{ 49, 606, 671, 175, 55, 0, 50 },
+						{ 49, 606, 671, 175, 55, 0, 50 },
+						{ 49, 606, 671, 175, 55, 0, 50 },
+						{ 49, 569, 226, 178, 67, 9, 38 },
+						{ 49, 569, 226, 178, 67, 9, 38 },
+						{ 49, 2, 299, 177, 65, 13, 40 },
+						{ 49, 2, 299, 177, 65, 13, 40 },
+						{ 49, 591, 299, 176, 63, 18, 42 },
+						{ 49, 591, 299, 176, 63, 18, 42 },
+						{ 49, 642, 492, 169, 59, 27, 46 },
+						{ 49, 642, 492, 169, 59, 27, 46 },
+						{ 49, 642, 492, 169, 59, 27, 46 },
+						{ 49, 469, 299, 120, 64, 28, 41 },
+						{ 49, 469, 299, 120, 64, 28, 41 },
+						{ 49, 271, 226, 122, 69, 27, 36 },
+						{ 49, 271, 226, 122, 69, 27, 36 },
+						{ 49, 248, 2, 177, 73, 1, 32 },
+						{ 49, 248, 2, 177, 73, 1, 32 },
+						{ 48, 595, 889, 138, 74, 13, 31 },
+						{ 48, 595, 889, 138, 74, 13, 31 },
+						{ 48, 595, 889, 138, 74, 13, 31 },
+						{ 48, 595, 889, 138, 74, 13, 31 },
+						{ 48, 378, 809, 132, 77, 21, 28 },
+						{ 48, 378, 809, 132, 77, 21, 28 },
+						{ 48, 794, 726, 137, 78, 18, 27 },
+						{ 48, 794, 726, 137, 78, 18, 27 },
+						{ 48, 390, 726, 140, 79, 16, 26 },
 					},
 				},
 				breach = {
-					fps = 20,
+					fps = 60,
 					fw = 157,
-					fh = 104,
+					fh = 118,
 					ox = 82,
-					oy = 100,
+					oy = 114,
 					frames = {
-						{ 30, 735, 253, 120, 72, 22, 28 },
-						{ 30, 735, 253, 120, 72, 22, 28 },
-						{ 30, 2, 253, 121, 72, 21, 28 },
-						{ 30, 2, 253, 121, 72, 21, 28 },
-						{ 30, 651, 526, 140, 50, 5, 50 },
-						{ 30, 651, 526, 140, 50, 5, 50 },
-						{ 30, 2, 583, 143, 49, 0, 51 },
-						{ 30, 2, 583, 143, 49, 0, 51 },
-						{ 29, 588, 699, 123, 100, 19, 0 },
-						{ 29, 588, 699, 123, 100, 19, 0 },
-						{ 29, 588, 699, 123, 100, 19, 0 },
-						{ 30, 870, 172, 132, 74, 18, 30 },
-						{ 30, 870, 172, 132, 74, 18, 30 },
-						{ 30, 200, 401, 143, 62, 7, 39 },
-						{ 30, 200, 401, 143, 62, 7, 39 },
-						{ 30, 527, 88, 134, 81, 14, 23 },
-						{ 30, 527, 88, 134, 81, 14, 23 },
-						{ 30, 549, 2, 132, 83, 14, 17 },
-						{ 30, 663, 88, 133, 80, 11, 20 },
-						{ 30, 403, 2, 144, 83, 7, 17 },
-						{ 30, 403, 2, 144, 83, 7, 17 },
-						{ 30, 403, 2, 144, 83, 7, 17 },
-						{ 30, 403, 2, 144, 83, 7, 17 },
-						{ 30, 403, 2, 144, 83, 7, 17 },
-						{ 30, 403, 2, 144, 83, 7, 17 },
-						{ 29, 326, 803, 155, 93, 2, 7 },
-						{ 29, 326, 803, 155, 93, 2, 7 },
-						{ 29, 326, 803, 155, 93, 2, 7 },
+						{ 49, 2, 152, 120, 72, 22, 42 },
+						{ 49, 124, 152, 120, 72, 22, 42 },
+						{ 49, 124, 152, 120, 72, 22, 42 },
+						{ 49, 246, 152, 120, 72, 22, 42 },
+						{ 49, 246, 152, 120, 72, 22, 42 },
+						{ 49, 246, 152, 120, 72, 22, 42 },
+						{ 49, 246, 152, 120, 72, 22, 42 },
+						{ 49, 734, 2, 121, 72, 21, 42 },
+						{ 49, 734, 2, 121, 72, 21, 42 },
+						{ 49, 2, 226, 126, 71, 17, 43 },
+						{ 49, 872, 152, 130, 71, 14, 43 },
+						{ 49, 872, 152, 130, 71, 14, 43 },
+						{ 49, 734, 152, 136, 71, 9, 43 },
+						{ 49, 734, 152, 136, 71, 9, 43 },
+						{ 49, 734, 152, 136, 71, 9, 43 },
+						{ 49, 734, 152, 136, 71, 9, 43 },
+						{ 49, 846, 728, 142, 46, 2, 68 },
+						{ 49, 297, 781, 143, 44, 0, 70 },
+						{ 49, 297, 781, 143, 44, 0, 70 },
+						{ 49, 246, 728, 143, 49, 0, 65 },
+						{ 49, 246, 728, 143, 49, 0, 65 },
+						{ 49, 130, 226, 139, 69, 3, 45 },
+						{ 49, 130, 226, 139, 69, 3, 45 },
+						{ 49, 130, 226, 139, 69, 3, 45 },
+						{ 49, 130, 226, 139, 69, 3, 45 },
+						{ 48, 136, 194, 130, 91, 12, 23 },
+						{ 47, 731, 644, 123, 100, 19, 14 },
+						{ 47, 731, 644, 123, 100, 19, 14 },
+						{ 47, 295, 114, 120, 107, 22, 7 },
+						{ 47, 295, 114, 120, 107, 22, 7 },
+						{ 46, 673, 633, 122, 114, 20, 0 },
+						{ 46, 673, 633, 122, 114, 20, 0 },
+						{ 46, 673, 633, 122, 114, 20, 0 },
+						{ 46, 673, 633, 122, 114, 20, 0 },
+						{ 48, 504, 99, 125, 92, 21, 26 },
+						{ 48, 763, 641, 130, 82, 19, 36 },
+						{ 48, 763, 641, 130, 82, 19, 36 },
+						{ 48, 735, 889, 132, 74, 18, 44 },
+						{ 48, 735, 889, 132, 74, 18, 44 },
+						{ 49, 833, 226, 137, 66, 14, 52 },
+						{ 49, 833, 226, 137, 66, 14, 52 },
+						{ 49, 833, 226, 137, 66, 14, 52 },
+						{ 49, 159, 366, 143, 62, 7, 53 },
+						{ 49, 159, 366, 143, 62, 7, 53 },
+						{ 49, 769, 366, 144, 60, 6, 55 },
+						{ 49, 769, 366, 144, 60, 6, 55 },
+						{ 49, 813, 492, 145, 59, 5, 58 },
+						{ 49, 813, 492, 145, 59, 5, 58 },
+						{ 49, 327, 299, 140, 64, 9, 50 },
+						{ 49, 327, 299, 140, 64, 9, 50 },
+						{ 49, 327, 299, 140, 64, 9, 50 },
+						{ 47, 601, 644, 128, 100, 20, 14 },
+						{ 48, 871, 287, 126, 88, 21, 26 },
+						{ 48, 692, 555, 132, 83, 14, 31 },
+						{ 48, 124, 726, 133, 80, 11, 34 },
+						{ 48, 125, 555, 144, 83, 7, 31 },
+						{ 48, 125, 555, 144, 83, 7, 31 },
+						{ 48, 125, 555, 144, 83, 7, 31 },
+						{ 48, 125, 555, 144, 83, 7, 31 },
+						{ 48, 125, 555, 144, 83, 7, 31 },
+						{ 48, 125, 555, 144, 83, 7, 31 },
+						{ 48, 125, 555, 144, 83, 7, 31 },
+						{ 48, 125, 555, 144, 83, 7, 31 },
+						{ 48, 268, 194, 153, 90, 3, 24 },
+						{ 48, 268, 194, 153, 90, 3, 24 },
+						{ 48, 268, 194, 153, 90, 3, 24 },
+						{ 48, 268, 194, 153, 90, 3, 24 },
+						{ 48, 268, 194, 153, 90, 3, 24 },
+						{ 48, 268, 194, 153, 90, 3, 24 },
+						{ 48, 268, 194, 153, 90, 3, 24 },
+						{ 48, 268, 194, 153, 90, 3, 24 },
+						{ 48, 268, 194, 153, 90, 3, 24 },
+						{ 48, 268, 194, 153, 90, 3, 24 },
+						{ 48, 268, 194, 153, 90, 3, 24 },
+						{ 48, 268, 194, 153, 90, 3, 24 },
+						{ 48, 268, 194, 153, 90, 3, 24 },
+						{ 48, 676, 2, 155, 93, 2, 21 },
+						{ 48, 676, 2, 155, 93, 2, 21 },
+						{ 48, 676, 2, 155, 93, 2, 21 },
+						{ 48, 676, 2, 155, 93, 2, 21 },
+						{ 48, 676, 2, 155, 93, 2, 21 },
+						{ 48, 676, 2, 155, 93, 2, 21 },
+						{ 48, 676, 2, 155, 93, 2, 21 },
+						{ 48, 676, 2, 155, 93, 2, 21 },
 					},
 				},
 				roar = {
-					fps = 20,
+					fps = 25,
 					fw = 141,
 					fh = 118,
 					ox = 80,
 					oy = 118,
 					frames = {
-						{ 30, 857, 253, 120, 72, 20, 46 },
-						{ 30, 857, 253, 120, 72, 20, 46 },
-						{ 30, 270, 172, 120, 77, 20, 41 },
-						{ 30, 270, 172, 120, 77, 20, 41 },
-						{ 30, 280, 2, 121, 84, 19, 34 },
-						{ 30, 280, 2, 121, 84, 19, 34 },
-						{ 29, 136, 903, 129, 91, 11, 27 },
-						{ 29, 136, 903, 129, 91, 11, 27 },
-						{ 29, 449, 699, 137, 100, 3, 18 },
-						{ 29, 449, 699, 137, 100, 3, 18 },
-						{ 29, 630, 487, 139, 104, 1, 14 },
-						{ 29, 630, 487, 139, 104, 1, 14 },
-						{ 29, 630, 487, 139, 104, 1, 14 },
-						{ 29, 146, 258, 140, 115, 0, 3 },
-						{ 29, 146, 258, 140, 115, 0, 3 },
-						{ 29, 465, 132, 140, 117, 0, 1 },
-						{ 29, 465, 132, 140, 117, 0, 1 },
-						{ 29, 325, 132, 138, 118, 3, 0 },
-						{ 29, 325, 132, 138, 118, 3, 0 },
-						{ 29, 607, 132, 130, 116, 10, 2 },
-						{ 29, 607, 132, 130, 116, 10, 2 },
-						{ 29, 418, 258, 122, 114, 18, 4 },
-						{ 29, 418, 258, 122, 114, 18, 4 },
-						{ 30, 767, 401, 120, 60, 20, 58 },
+						{ 49, 368, 152, 120, 72, 20, 46 },
+						{ 49, 490, 152, 120, 72, 20, 46 },
+						{ 48, 386, 889, 120, 75, 20, 43 },
+						{ 48, 256, 809, 120, 78, 20, 40 },
+						{ 48, 2, 726, 120, 81, 20, 37 },
+						{ 48, 2, 555, 121, 84, 19, 34 },
+						{ 48, 403, 468, 122, 85, 18, 33 },
+						{ 48, 2, 378, 126, 88, 14, 30 },
+						{ 48, 833, 2, 132, 93, 8, 25 },
+						{ 47, 351, 847, 134, 97, 6, 21 },
+						{ 47, 462, 644, 137, 100, 3, 18 },
+						{ 47, 881, 540, 138, 101, 2, 17 },
+						{ 47, 284, 330, 139, 103, 1, 15 },
+						{ 47, 774, 114, 139, 106, 1, 12 },
+						{ 47, 632, 114, 140, 106, 0, 12 },
+						{ 47, 2, 2, 140, 110, 0, 8 },
+						{ 46, 675, 750, 140, 112, 0, 6 },
+						{ 46, 146, 633, 140, 114, 0, 4 },
+						{ 46, 144, 514, 140, 116, 0, 2 },
+						{ 46, 2, 514, 140, 117, 0, 1 },
+						{ 46, 286, 514, 139, 116, 1, 2 },
+						{ 46, 741, 390, 140, 118, 1, 0 },
+						{ 46, 427, 514, 136, 116, 5, 2 },
+						{ 46, 565, 514, 133, 116, 8, 2 },
+						{ 46, 700, 514, 130, 116, 10, 2 },
+						{ 46, 418, 633, 127, 114, 13, 4 },
+						{ 46, 547, 633, 124, 114, 16, 4 },
+						{ 46, 144, 750, 120, 113, 20, 5 },
+						{ 46, 266, 750, 120, 113, 20, 5 },
+						{ 49, 882, 430, 120, 60, 20, 58 },
 					},
 				},
 				death = {
-					fps = 20,
-					fw = 215,
+					fps = 30,
+					fw = 214,
 					fh = 131,
 					ox = 105,
 					oy = 127,
 					frames = {
-						{ 30, 2, 327, 120, 72, 45, 55 },
-						{ 30, 2, 327, 120, 72, 45, 55 },
-						{ 29, 167, 132, 156, 119, 19, 8 },
-						{ 29, 466, 2, 159, 127, 17, 0 },
-						{ 29, 466, 2, 159, 127, 17, 0 },
-						{ 29, 301, 2, 163, 127, 17, 0 },
-						{ 29, 301, 2, 163, 127, 17, 0 },
-						{ 29, 130, 2, 169, 127, 12, 4 },
-						{ 29, 130, 2, 169, 127, 12, 4 },
-						{ 30, 124, 327, 172, 68, 18, 59 },
-						{ 30, 2, 401, 196, 62, 7, 65 },
-						{ 30, 2, 401, 196, 62, 7, 65 },
-						{ 30, 219, 465, 209, 59, 3, 72 },
-						{ 30, 219, 465, 209, 59, 3, 72 },
-						{ 30, 2, 465, 215, 59, 0, 72 },
-						{ 30, 2, 465, 215, 59, 0, 72 },
-						{ 30, 728, 465, 200, 55, 5, 72 },
-						{ 30, 2, 526, 200, 55, 5, 72 },
-						{ 30, 2, 526, 200, 55, 5, 72 },
-						{ 30, 204, 526, 200, 55, 5, 72 },
+						{ 49, 612, 152, 120, 72, 45, 55 },
+						{ 48, 273, 468, 128, 85, 43, 42 },
+						{ 47, 2, 223, 142, 105, 28, 22 },
+						{ 46, 583, 390, 156, 119, 19, 8 },
+						{ 46, 757, 262, 157, 124, 18, 3 },
+						{ 46, 333, 133, 159, 127, 17, 0 },
+						{ 46, 168, 133, 163, 127, 16, 0 },
+						{ 46, 750, 2, 164, 127, 15, 0 },
+						{ 46, 2, 133, 164, 127, 16, 0 },
+						{ 46, 582, 2, 166, 127, 14, 0 },
+						{ 46, 2, 262, 166, 126, 13, 1 },
+						{ 46, 411, 2, 169, 127, 12, 4 },
+						{ 48, 2, 287, 166, 89, 17, 42 },
+						{ 49, 427, 2, 169, 73, 18, 54 },
+						{ 49, 395, 226, 172, 68, 18, 59 },
+						{ 49, 769, 299, 196, 62, 7, 65 },
+						{ 49, 406, 671, 198, 55, 6, 72 },
+						{ 49, 516, 553, 202, 56, 5, 71 },
+						{ 49, 431, 492, 209, 59, 3, 72 },
+						{ 49, 217, 492, 212, 59, 1, 72 },
+						{ 49, 2, 492, 213, 59, 1, 72 },
+						{ 49, 134, 553, 214, 58, 0, 73 },
+						{ 49, 720, 553, 200, 55, 5, 72 },
+						{ 49, 2, 614, 200, 55, 5, 72 },
+						{ 49, 204, 614, 200, 55, 5, 72 },
+						{ 49, 406, 614, 200, 55, 5, 72 },
+						{ 49, 608, 614, 200, 55, 5, 72 },
+						{ 49, 810, 614, 200, 55, 5, 72 },
+						{ 49, 2, 671, 200, 55, 5, 72 },
+						{ 49, 204, 671, 200, 55, 5, 72 },
 					},
 				},
 				fx_slam = {
@@ -23846,17 +26787,17 @@ return {
 					ox = 36,
 					oy = 46,
 					frames = {
-						{ 30, 493, 680, 59, 14, 6, 32 },
-						{ 30, 959, 634, 53, 25, 9, 21 },
-						{ 30, 492, 634, 69, 36, 0, 10 },
-						{ 30, 2, 634, 72, 44, 0, 2 },
-						{ 30, 602, 583, 71, 46, 1, 0 },
-						{ 30, 675, 583, 71, 46, 0, 0 },
-						{ 30, 748, 583, 71, 46, 1, 0 },
-						{ 30, 150, 634, 70, 43, 0, 3 },
-						{ 30, 688, 634, 65, 33, 3, 13 },
-						{ 30, 755, 634, 63, 29, 4, 17 },
-						{ 30, 241, 680, 57, 20, 8, 26 },
+						{ 49, 2, 867, 59, 14, 6, 32 },
+						{ 49, 469, 829, 53, 25, 9, 21 },
+						{ 49, 2, 829, 69, 36, 0, 10 },
+						{ 49, 522, 781, 72, 44, 0, 2 },
+						{ 49, 2, 781, 71, 46, 1, 0 },
+						{ 49, 75, 781, 71, 46, 0, 0 },
+						{ 49, 148, 781, 71, 46, 1, 0 },
+						{ 49, 670, 781, 70, 43, 0, 3 },
+						{ 49, 198, 829, 65, 33, 3, 13 },
+						{ 49, 265, 829, 63, 29, 4, 17 },
+						{ 49, 763, 829, 57, 20, 8, 26 },
 					},
 				},
 				fx_spout = {
@@ -23866,17 +26807,17 @@ return {
 					ox = 31,
 					oy = 103,
 					frames = {
-						{ 30, 2, 680, 35, 25, 13, 78 },
-						{ 29, 416, 903, 34, 90, 14, 13 },
-						{ 29, 199, 699, 35, 102, 13, 1 },
-						{ 29, 677, 594, 47, 103, 7, 0 },
-						{ 29, 626, 594, 49, 103, 6, 0 },
-						{ 29, 504, 594, 60, 103, 0, 0 },
-						{ 29, 566, 594, 58, 103, 2, 0 },
-						{ 29, 151, 699, 46, 102, 8, 1 },
-						{ 29, 864, 699, 40, 99, 11, 4 },
-						{ 29, 294, 803, 30, 94, 15, 8 },
-						{ 29, 757, 903, 22, 88, 19, 10 },
+						{ 49, 524, 829, 35, 25, 13, 78 },
+						{ 48, 851, 194, 34, 90, 14, 13 },
+						{ 47, 186, 540, 35, 102, 13, 1 },
+						{ 47, 730, 330, 47, 103, 7, 0 },
+						{ 47, 679, 330, 49, 103, 6, 0 },
+						{ 47, 557, 330, 60, 103, 0, 0 },
+						{ 47, 619, 330, 58, 103, 2, 0 },
+						{ 47, 138, 540, 46, 102, 8, 1 },
+						{ 47, 149, 746, 40, 99, 11, 4 },
+						{ 48, 644, 2, 30, 94, 15, 8 },
+						{ 48, 130, 378, 22, 88, 19, 10 },
 					},
 				},
 				fx_swell = {
@@ -23886,12 +26827,12 @@ return {
 					ox = 36,
 					oy = 44,
 					frames = {
-						{ 30, 345, 680, 72, 14, 0, 30 },
-						{ 30, 885, 634, 72, 25, 0, 19 },
-						{ 30, 347, 634, 72, 40, 0, 4 },
-						{ 30, 76, 634, 72, 44, 0, 0 },
-						{ 30, 68, 680, 72, 24, 0, 20 },
-						{ 30, 419, 680, 72, 14, 0, 30 },
+						{ 49, 867, 829, 72, 14, 0, 30 },
+						{ 49, 395, 829, 72, 25, 0, 19 },
+						{ 49, 867, 781, 72, 40, 0, 4 },
+						{ 49, 596, 781, 72, 44, 0, 0 },
+						{ 49, 590, 829, 72, 24, 0, 20 },
+						{ 49, 941, 829, 72, 14, 0, 30 },
 					},
 				},
 				fx_bite = {
@@ -23901,17 +26842,17 @@ return {
 					ox = 32,
 					oy = 52,
 					frames = {
-						{ 30, 300, 680, 43, 16, 11, 35 },
-						{ 30, 142, 680, 50, 21, 7, 30 },
-						{ 30, 285, 634, 60, 41, 2, 10 },
-						{ 30, 540, 583, 60, 47, 2, 4 },
-						{ 30, 147, 583, 63, 49, 1, 2 },
-						{ 30, 278, 583, 62, 48, 1, 3 },
-						{ 30, 212, 583, 64, 48, 0, 3 },
-						{ 30, 402, 583, 57, 48, 3, 3 },
-						{ 30, 342, 583, 58, 48, 4, 3 },
-						{ 30, 194, 680, 45, 21, 10, 30 },
-						{ 30, 606, 680, 28, 6, 18, 45 },
+						{ 49, 822, 829, 43, 16, 11, 35 },
+						{ 49, 664, 829, 50, 21, 7, 30 },
+						{ 49, 805, 781, 60, 41, 2, 10 },
+						{ 49, 784, 728, 60, 47, 2, 4 },
+						{ 49, 391, 728, 63, 49, 1, 2 },
+						{ 49, 522, 728, 62, 48, 1, 3 },
+						{ 49, 456, 728, 64, 48, 0, 3 },
+						{ 49, 646, 728, 57, 48, 3, 3 },
+						{ 49, 586, 728, 58, 48, 4, 3 },
+						{ 49, 716, 829, 45, 21, 10, 30 },
+						{ 49, 115, 867, 28, 6, 18, 45 },
 					},
 				},
 				fx_breach = {
@@ -23921,17 +26862,17 @@ return {
 					ox = 41,
 					oy = 51,
 					frames = {
-						{ 30, 554, 680, 50, 13, 16, 38 },
-						{ 30, 618, 634, 68, 34, 7, 17 },
-						{ 30, 897, 583, 78, 44, 2, 7 },
-						{ 30, 461, 583, 77, 47, 2, 4 },
-						{ 30, 793, 526, 80, 50, 1, 1 },
-						{ 30, 487, 526, 80, 51, 1, 0 },
-						{ 30, 569, 526, 80, 51, 1, 0 },
-						{ 30, 875, 526, 78, 50, 2, 1 },
-						{ 30, 821, 583, 74, 45, 5, 5 },
-						{ 30, 421, 634, 69, 40, 5, 10 },
-						{ 30, 820, 634, 63, 28, 7, 20 },
+						{ 49, 63, 867, 50, 13, 16, 38 },
+						{ 49, 128, 829, 68, 34, 7, 17 },
+						{ 49, 442, 781, 78, 44, 2, 7 },
+						{ 49, 705, 728, 77, 47, 2, 4 },
+						{ 49, 84, 728, 80, 50, 1, 1 },
+						{ 49, 864, 671, 80, 51, 1, 0 },
+						{ 49, 2, 728, 80, 51, 1, 0 },
+						{ 49, 166, 728, 78, 50, 2, 1 },
+						{ 49, 221, 781, 74, 45, 5, 5 },
+						{ 49, 941, 781, 69, 40, 5, 10 },
+						{ 49, 330, 829, 63, 28, 7, 20 },
 					},
 				},
 				fx_roar = {
@@ -23941,17 +26882,17 @@ return {
 					ox = 52,
 					oy = 89,
 					frames = {
-						{ 30, 563, 634, 53, 35, 25, 29 },
-						{ 30, 222, 634, 61, 42, 21, 25 },
-						{ 30, 406, 526, 79, 54, 12, 20 },
-						{ 30, 643, 172, 85, 75, 9, 9 },
-						{ 29, 781, 903, 100, 86, 1, 3 },
-						{ 29, 452, 903, 101, 89, 1, 0 },
-						{ 29, 555, 903, 101, 89, 1, 0 },
-						{ 29, 658, 903, 97, 89, 3, 0 },
-						{ 29, 883, 903, 94, 86, 5, 3 },
-						{ 30, 298, 327, 82, 67, 10, 12 },
-						{ 30, 39, 680, 27, 25, 41, 37 },
+						{ 49, 73, 829, 53, 35, 25, 29 },
+						{ 49, 742, 781, 61, 42, 21, 25 },
+						{ 49, 783, 671, 79, 54, 12, 20 },
+						{ 48, 508, 889, 85, 75, 9, 9 },
+						{ 48, 584, 378, 100, 86, 1, 3 },
+						{ 48, 434, 287, 101, 89, 1, 0 },
+						{ 48, 537, 287, 101, 89, 1, 0 },
+						{ 48, 640, 287, 97, 89, 3, 0 },
+						{ 48, 686, 378, 94, 86, 5, 3 },
+						{ 49, 749, 226, 82, 67, 10, 12 },
+						{ 49, 561, 829, 27, 25, 41, 37 },
 					},
 				},
 			},
@@ -23964,266 +26905,537 @@ return {
 			oy = 69,
 			clips = {
 				idle = {
-					fps = 8,
+					fps = 13,
 					fw = 111,
 					fh = 69,
 					ox = 59,
 					oy = 69,
 					frames = {
-						{ 31, 202, 833, 96, 63, 9, 6 },
-						{ 31, 202, 833, 96, 63, 9, 6 },
-						{ 31, 297, 702, 95, 64, 8, 5 },
-						{ 31, 297, 702, 95, 64, 8, 5 },
-						{ 31, 2, 702, 97, 64, 5, 5 },
-						{ 31, 2, 702, 97, 64, 5, 5 },
-						{ 31, 443, 565, 98, 67, 4, 2 },
-						{ 31, 443, 565, 98, 67, 4, 2 },
-						{ 31, 757, 489, 103, 68, 2, 1 },
-						{ 31, 757, 489, 103, 68, 2, 1 },
-						{ 31, 537, 489, 108, 69, 0, 0 },
-						{ 31, 333, 565, 108, 67, 0, 2 },
-						{ 31, 333, 565, 108, 67, 0, 2 },
-						{ 31, 591, 768, 107, 63, 1, 6 },
-						{ 31, 591, 768, 107, 63, 1, 6 },
-						{ 32, 2, 2, 100, 62, 11, 7 },
-						{ 32, 2, 2, 100, 62, 11, 7 },
-						{ 31, 300, 833, 96, 63, 9, 6 },
-						{ 31, 300, 833, 96, 63, 9, 6 },
-						{ 31, 101, 702, 96, 64, 8, 5 },
-						{ 31, 101, 702, 96, 64, 8, 5 },
-						{ 31, 199, 702, 96, 64, 7, 5 },
+						{ 52, 400, 462, 96, 63, 9, 6 },
+						{ 52, 498, 462, 96, 63, 9, 6 },
+						{ 52, 596, 462, 96, 63, 9, 6 },
+						{ 52, 806, 135, 95, 64, 8, 5 },
+						{ 52, 903, 135, 95, 64, 8, 5 },
+						{ 52, 2, 201, 95, 64, 7, 5 },
+						{ 52, 688, 722, 95, 63, 7, 6 },
+						{ 52, 413, 135, 97, 64, 5, 5 },
+						{ 51, 873, 905, 97, 65, 5, 4 },
+						{ 51, 843, 837, 97, 66, 5, 3 },
+						{ 51, 306, 768, 98, 67, 4, 2 },
+						{ 51, 2, 768, 100, 67, 3, 2 },
+						{ 51, 747, 560, 101, 68, 3, 1 },
+						{ 51, 538, 560, 103, 68, 2, 1 },
+						{ 51, 326, 560, 104, 68, 2, 1 },
+						{ 51, 111, 560, 106, 68, 1, 1 },
+						{ 51, 513, 487, 108, 69, 0, 0 },
+						{ 51, 623, 487, 108, 69, 0, 0 },
+						{ 51, 832, 699, 108, 67, 0, 2 },
+						{ 51, 629, 837, 108, 66, 0, 3 },
+						{ 51, 763, 905, 108, 65, 0, 4 },
+						{ 52, 767, 69, 108, 64, 0, 5 },
+						{ 52, 222, 397, 107, 63, 1, 6 },
+						{ 52, 666, 787, 106, 62, 1, 7 },
+						{ 52, 881, 787, 103, 62, 3, 7 },
+						{ 52, 314, 852, 100, 62, 11, 7 },
+						{ 52, 822, 852, 98, 62, 11, 7 },
+						{ 52, 858, 397, 98, 63, 9, 6 },
+						{ 52, 694, 462, 96, 63, 9, 6 },
+						{ 52, 792, 462, 96, 63, 9, 6 },
+						{ 52, 890, 462, 96, 63, 9, 6 },
+						{ 52, 512, 135, 96, 64, 8, 5 },
+						{ 52, 610, 135, 96, 64, 8, 5 },
+						{ 52, 99, 201, 95, 64, 8, 5 },
+						{ 52, 2, 527, 96, 63, 7, 6 },
+						{ 52, 708, 135, 96, 64, 7, 5 },
 					},
 				},
 				run = {
-					fps = 8,
+					fps = 24,
 					fw = 110,
 					fh = 68,
 					ox = 56,
 					oy = 68,
 					frames = {
-						{ 31, 103, 833, 97, 63, 6, 5 },
-						{ 31, 175, 634, 95, 65, 7, 3 },
-						{ 31, 862, 489, 101, 68, 4, 0 },
-						{ 31, 864, 565, 110, 66, 0, 2 },
-						{ 31, 806, 634, 106, 64, 3, 4 },
-						{ 31, 543, 565, 94, 67, 8, 1 },
-						{ 31, 89, 634, 84, 66, 12, 2 },
-						{ 31, 2, 634, 85, 66, 11, 2 },
-						{ 31, 639, 565, 94, 67, 7, 1 },
-						{ 31, 647, 489, 108, 68, 1, 0 },
-						{ 31, 785, 898, 110, 62, 0, 6 },
-						{ 31, 916, 768, 101, 63, 5, 5 },
+						{ 52, 202, 462, 97, 63, 6, 5 },
+						{ 52, 100, 527, 96, 63, 7, 5 },
+						{ 52, 196, 201, 95, 64, 7, 4 },
+						{ 52, 2, 2, 95, 65, 7, 3 },
+						{ 51, 2, 905, 95, 66, 7, 2 },
+						{ 51, 406, 768, 98, 67, 6, 1 },
+						{ 51, 850, 560, 101, 68, 4, 0 },
+						{ 51, 432, 560, 104, 68, 3, 0 },
+						{ 51, 2, 560, 107, 68, 2, 0 },
+						{ 51, 721, 699, 109, 67, 0, 1 },
+						{ 51, 517, 837, 110, 66, 0, 2 },
+						{ 52, 578, 332, 110, 63, 0, 5 },
+						{ 52, 912, 332, 108, 63, 1, 5 },
+						{ 52, 877, 69, 106, 64, 3, 4 },
+						{ 51, 739, 837, 102, 66, 5, 2 },
+						{ 51, 104, 768, 99, 67, 6, 1 },
+						{ 51, 506, 768, 94, 67, 8, 1 },
+						{ 51, 698, 768, 91, 67, 10, 1 },
+						{ 51, 791, 768, 86, 67, 11, 1 },
+						{ 51, 279, 905, 84, 66, 12, 2 },
+						{ 52, 679, 201, 84, 64, 11, 4 },
+						{ 52, 282, 2, 84, 65, 11, 3 },
+						{ 51, 192, 905, 85, 66, 11, 2 },
+						{ 52, 193, 2, 87, 65, 10, 3 },
+						{ 51, 99, 905, 91, 66, 8, 2 },
+						{ 51, 602, 768, 94, 67, 7, 1 },
+						{ 51, 205, 768, 99, 67, 5, 1 },
+						{ 51, 643, 560, 102, 68, 4, 0 },
+						{ 51, 219, 560, 105, 68, 3, 0 },
+						{ 51, 890, 487, 108, 68, 1, 0 },
+						{ 51, 609, 699, 110, 67, 0, 1 },
+						{ 52, 655, 69, 110, 64, 0, 4 },
+						{ 52, 443, 787, 110, 62, 0, 6 },
+						{ 52, 419, 916, 108, 61, 1, 7 },
+						{ 52, 744, 916, 104, 61, 4, 7 },
+						{ 52, 654, 397, 101, 63, 5, 5 },
 					},
 				},
 				slam = {
-					fps = 20,
-					fw = 173,
+					fps = 60,
+					fw = 175,
 					fh = 117,
 					ox = 65,
 					oy = 113,
 					frames = {
-						{ 31, 398, 833, 96, 63, 15, 50 },
-						{ 31, 398, 833, 96, 63, 15, 50 },
-						{ 31, 2, 833, 99, 63, 15, 50 },
-						{ 31, 2, 833, 99, 63, 15, 50 },
-						{ 31, 671, 898, 112, 62, 15, 51 },
-						{ 31, 671, 898, 112, 62, 15, 51 },
-						{ 31, 671, 898, 112, 62, 15, 51 },
-						{ 31, 758, 2, 93, 109, 5, 4 },
-						{ 31, 758, 2, 93, 109, 5, 4 },
-						{ 31, 362, 2, 82, 113, 4, 0 },
-						{ 31, 362, 2, 82, 113, 4, 0 },
-						{ 31, 497, 121, 103, 96, 5, 17 },
-						{ 31, 602, 121, 113, 95, 3, 22 },
-						{ 31, 811, 121, 130, 92, 0, 25 },
-						{ 31, 811, 121, 130, 92, 0, 25 },
-						{ 31, 2, 489, 136, 74, 5, 43 },
-						{ 31, 2, 489, 136, 74, 5, 43 },
-						{ 31, 2, 489, 136, 74, 5, 43 },
-						{ 31, 175, 565, 156, 67, 15, 50 },
-						{ 31, 175, 565, 156, 67, 15, 50 },
-						{ 31, 366, 634, 160, 64, 12, 49 },
-						{ 31, 366, 634, 160, 64, 12, 49 },
-						{ 31, 528, 634, 157, 64, 16, 49 },
+						{ 52, 198, 527, 96, 63, 15, 50 },
+						{ 52, 198, 527, 96, 63, 15, 50 },
+						{ 52, 296, 527, 96, 63, 15, 50 },
+						{ 52, 296, 527, 96, 63, 15, 50 },
+						{ 52, 296, 527, 96, 63, 15, 50 },
+						{ 52, 757, 397, 99, 63, 15, 50 },
+						{ 52, 757, 397, 99, 63, 15, 50 },
+						{ 52, 757, 397, 99, 63, 15, 50 },
+						{ 52, 757, 397, 99, 63, 15, 50 },
+						{ 52, 416, 852, 100, 62, 16, 51 },
+						{ 52, 416, 852, 100, 62, 16, 51 },
+						{ 52, 416, 852, 100, 62, 16, 51 },
+						{ 52, 774, 787, 105, 62, 16, 51 },
+						{ 52, 774, 787, 105, 62, 16, 51 },
+						{ 52, 774, 787, 105, 62, 16, 51 },
+						{ 52, 329, 787, 112, 62, 15, 51 },
+						{ 52, 329, 787, 112, 62, 15, 51 },
+						{ 52, 329, 787, 112, 62, 15, 51 },
+						{ 52, 2, 332, 114, 63, 14, 50 },
+						{ 52, 2, 332, 114, 63, 14, 50 },
+						{ 52, 2, 332, 114, 63, 14, 50 },
+						{ 50, 591, 850, 108, 87, 12, 26 },
+						{ 50, 591, 850, 108, 87, 12, 26 },
+						{ 50, 591, 850, 108, 87, 12, 26 },
+						{ 50, 649, 240, 93, 109, 5, 4 },
+						{ 50, 649, 240, 93, 109, 5, 4 },
+						{ 50, 649, 240, 93, 109, 5, 4 },
+						{ 50, 649, 240, 93, 109, 5, 4 },
+						{ 50, 248, 240, 87, 112, 4, 1 },
+						{ 50, 248, 240, 87, 112, 4, 1 },
+						{ 50, 248, 240, 87, 112, 4, 1 },
+						{ 50, 860, 121, 83, 113, 4, 0 },
+						{ 50, 860, 121, 83, 113, 4, 0 },
+						{ 50, 2, 240, 82, 113, 4, 0 },
+						{ 50, 923, 240, 99, 107, 4, 6 },
+						{ 50, 797, 463, 103, 96, 5, 17 },
+						{ 50, 155, 566, 113, 95, 3, 22 },
+						{ 50, 609, 566, 130, 92, 0, 25 },
+						{ 50, 326, 850, 134, 87, 0, 30 },
+						{ 50, 326, 850, 134, 87, 0, 30 },
+						{ 51, 504, 905, 136, 65, 7, 48 },
+						{ 51, 536, 411, 136, 72, 5, 45 },
+						{ 51, 536, 411, 136, 72, 5, 45 },
+						{ 51, 704, 335, 136, 74, 5, 43 },
+						{ 51, 175, 411, 142, 73, 5, 44 },
+						{ 51, 175, 411, 142, 73, 5, 44 },
+						{ 51, 387, 411, 147, 72, 5, 45 },
+						{ 51, 387, 411, 147, 72, 5, 45 },
+						{ 51, 832, 411, 152, 71, 5, 46 },
+						{ 51, 674, 411, 156, 71, 5, 46 },
+						{ 51, 674, 411, 156, 71, 5, 46 },
+						{ 51, 251, 487, 153, 70, 9, 47 },
+						{ 51, 733, 487, 155, 68, 10, 49 },
+						{ 51, 733, 487, 155, 68, 10, 49 },
+						{ 51, 324, 699, 156, 67, 15, 50 },
+						{ 51, 164, 699, 158, 67, 17, 50 },
+						{ 51, 164, 699, 158, 67, 17, 50 },
+						{ 51, 680, 630, 160, 67, 12, 50 },
+						{ 51, 842, 630, 160, 67, 12, 50 },
+						{ 51, 842, 630, 160, 67, 12, 50 },
+						{ 51, 2, 699, 160, 67, 12, 50 },
+						{ 51, 2, 699, 160, 67, 12, 50 },
+						{ 52, 368, 2, 160, 64, 12, 49 },
+						{ 52, 530, 2, 160, 64, 12, 49 },
+						{ 52, 530, 2, 160, 64, 12, 49 },
+						{ 52, 692, 2, 160, 64, 12, 49 },
+						{ 52, 854, 2, 160, 64, 12, 49 },
+						{ 52, 854, 2, 160, 64, 12, 49 },
+						{ 52, 2, 69, 157, 64, 16, 49 },
 					},
 				},
 				sweep = {
-					fps = 20,
-					fw = 182,
+					fps = 60,
+					fw = 183,
 					fh = 64,
 					ox = 68,
 					oy = 64,
 					frames = {
-						{ 31, 496, 833, 96, 63, 18, 1 },
-						{ 31, 496, 833, 96, 63, 18, 1 },
-						{ 31, 588, 702, 93, 64, 14, 0 },
-						{ 31, 588, 702, 93, 64, 14, 0 },
-						{ 31, 590, 898, 79, 63, 11, 1 },
-						{ 32, 384, 2, 75, 62, 9, 2 },
-						{ 32, 384, 2, 75, 62, 9, 2 },
-						{ 32, 751, 2, 84, 61, 0, 3 },
-						{ 32, 751, 2, 84, 61, 0, 3 },
-						{ 32, 2, 128, 133, 59, 14, 5 },
-						{ 32, 773, 66, 145, 59, 13, 5 },
-						{ 32, 616, 66, 155, 59, 13, 5 },
-						{ 32, 616, 66, 155, 59, 13, 5 },
-						{ 32, 452, 66, 162, 59, 17, 5 },
-						{ 32, 286, 66, 164, 59, 17, 5 },
-						{ 32, 286, 66, 164, 59, 17, 5 },
-						{ 31, 841, 702, 166, 63, 16, 1 },
-						{ 31, 841, 702, 166, 63, 16, 1 },
-						{ 31, 594, 833, 96, 63, 19, 1 },
+						{ 52, 394, 527, 96, 63, 18, 1 },
+						{ 52, 394, 527, 96, 63, 18, 1 },
+						{ 52, 492, 527, 96, 63, 18, 1 },
+						{ 52, 492, 527, 96, 63, 18, 1 },
+						{ 52, 590, 527, 96, 63, 18, 1 },
+						{ 52, 590, 527, 96, 63, 18, 1 },
+						{ 52, 688, 527, 96, 63, 18, 1 },
+						{ 52, 688, 527, 96, 63, 18, 1 },
+						{ 52, 584, 201, 93, 64, 14, 0 },
+						{ 52, 584, 201, 93, 64, 14, 0 },
+						{ 52, 785, 722, 89, 63, 13, 1 },
+						{ 52, 785, 722, 89, 63, 13, 1 },
+						{ 52, 876, 722, 84, 63, 12, 1 },
+						{ 52, 876, 722, 84, 63, 12, 1 },
+						{ 52, 876, 722, 84, 63, 12, 1 },
+						{ 52, 2, 787, 79, 63, 11, 1 },
+						{ 52, 2, 787, 79, 63, 11, 1 },
+						{ 52, 83, 787, 76, 63, 10, 1 },
+						{ 52, 83, 787, 76, 63, 10, 1 },
+						{ 52, 174, 916, 75, 62, 9, 2 },
+						{ 52, 174, 916, 75, 62, 9, 2 },
+						{ 53, 631, 2, 75, 61, 8, 3 },
+						{ 53, 631, 2, 75, 61, 8, 3 },
+						{ 53, 553, 2, 76, 61, 7, 3 },
+						{ 53, 553, 2, 76, 61, 7, 3 },
+						{ 53, 467, 2, 84, 61, 0, 3 },
+						{ 53, 467, 2, 84, 61, 0, 3 },
+						{ 53, 378, 2, 87, 61, 3, 3 },
+						{ 53, 516, 65, 110, 60, 13, 4 },
+						{ 53, 2, 250, 133, 59, 14, 5 },
+						{ 53, 805, 189, 145, 59, 13, 5 },
+						{ 53, 648, 189, 155, 59, 13, 5 },
+						{ 53, 488, 189, 158, 59, 15, 5 },
+						{ 53, 488, 189, 158, 59, 15, 5 },
+						{ 53, 327, 189, 159, 59, 16, 5 },
+						{ 53, 600, 127, 163, 59, 17, 5 },
+						{ 53, 268, 127, 164, 59, 17, 5 },
+						{ 53, 268, 127, 164, 59, 17, 5 },
+						{ 53, 765, 127, 162, 59, 17, 5 },
+						{ 53, 165, 189, 160, 59, 17, 5 },
+						{ 53, 165, 189, 160, 59, 17, 5 },
+						{ 53, 2, 189, 161, 59, 17, 5 },
+						{ 53, 434, 127, 164, 59, 17, 5 },
+						{ 53, 708, 2, 165, 60, 16, 4 },
+						{ 53, 708, 2, 165, 60, 16, 4 },
+						{ 53, 2, 65, 165, 60, 16, 4 },
+						{ 52, 251, 916, 166, 61, 15, 3 },
+						{ 52, 161, 787, 166, 62, 17, 2 },
+						{ 52, 161, 787, 166, 62, 17, 2 },
+						{ 52, 2, 267, 166, 63, 16, 1 },
+						{ 52, 786, 527, 96, 63, 17, 1 },
+						{ 52, 786, 527, 96, 63, 17, 1 },
+						{ 52, 884, 527, 96, 63, 18, 1 },
+						{ 52, 2, 592, 96, 63, 18, 1 },
+						{ 52, 100, 592, 96, 63, 19, 1 },
+						{ 52, 100, 592, 96, 63, 19, 1 },
+						{ 52, 198, 592, 96, 63, 19, 1 },
 					},
 				},
 				cast = {
-					fps = 20,
+					fps = 60,
 					fw = 124,
-					fh = 92,
+					fh = 93,
 					ox = 72,
-					oy = 92,
+					oy = 93,
 					frames = {
-						{ 31, 692, 833, 96, 63, 22, 29 },
-						{ 31, 692, 833, 96, 63, 22, 29 },
-						{ 31, 914, 634, 98, 64, 18, 28 },
-						{ 31, 914, 634, 98, 64, 18, 28 },
-						{ 31, 425, 321, 103, 83, 19, 9 },
-						{ 31, 425, 321, 103, 83, 19, 9 },
-						{ 31, 109, 227, 102, 92, 21, 0 },
-						{ 31, 109, 227, 102, 92, 21, 0 },
-						{ 31, 2, 227, 105, 92, 19, 0 },
-						{ 31, 315, 227, 99, 92, 25, 0 },
-						{ 31, 213, 227, 100, 92, 24, 0 },
-						{ 31, 464, 227, 102, 91, 20, 1 },
-						{ 31, 464, 227, 102, 91, 20, 1 },
-						{ 31, 111, 321, 116, 85, 5, 7 },
-						{ 31, 111, 321, 116, 85, 5, 7 },
-						{ 31, 687, 634, 117, 64, 0, 28 },
-						{ 31, 687, 634, 117, 64, 0, 28 },
-						{ 31, 790, 833, 96, 63, 25, 29 },
-						{ 31, 790, 833, 96, 63, 25, 29 },
-						{ 31, 888, 833, 96, 63, 21, 29 },
+						{ 52, 296, 592, 96, 63, 22, 30 },
+						{ 52, 394, 592, 96, 63, 22, 30 },
+						{ 52, 492, 592, 96, 63, 22, 30 },
+						{ 52, 492, 592, 96, 63, 22, 30 },
+						{ 52, 590, 592, 96, 63, 22, 30 },
+						{ 52, 301, 462, 97, 63, 21, 30 },
+						{ 52, 2, 462, 98, 63, 18, 30 },
+						{ 52, 2, 462, 98, 63, 18, 30 },
+						{ 52, 313, 135, 98, 64, 18, 29 },
+						{ 52, 211, 135, 100, 64, 17, 29 },
+						{ 52, 107, 135, 102, 64, 16, 29 },
+						{ 52, 107, 135, 102, 64, 16, 29 },
+						{ 52, 2, 135, 103, 64, 17, 29 },
+						{ 51, 406, 487, 105, 70, 16, 23 },
+						{ 51, 2, 90, 103, 83, 19, 10 },
+						{ 50, 223, 850, 101, 88, 22, 5 },
+						{ 50, 223, 850, 101, 88, 22, 5 },
+						{ 50, 524, 663, 99, 92, 24, 1 },
+						{ 50, 625, 663, 99, 92, 24, 1 },
+						{ 50, 214, 663, 102, 92, 22, 1 },
+						{ 50, 214, 663, 102, 92, 22, 1 },
+						{ 50, 318, 663, 102, 92, 21, 1 },
+						{ 50, 109, 663, 103, 92, 20, 1 },
+						{ 50, 875, 663, 109, 91, 15, 2 },
+						{ 50, 875, 663, 109, 91, 15, 2 },
+						{ 50, 741, 566, 112, 92, 12, 1 },
+						{ 50, 855, 566, 109, 92, 14, 1 },
+						{ 50, 498, 566, 109, 93, 15, 0 },
+						{ 50, 2, 663, 105, 92, 19, 1 },
+						{ 50, 726, 663, 99, 92, 25, 1 },
+						{ 50, 422, 663, 100, 92, 24, 1 },
+						{ 50, 2, 757, 102, 91, 20, 2 },
+						{ 50, 2, 757, 102, 91, 20, 2 },
+						{ 50, 113, 850, 108, 88, 14, 5 },
+						{ 50, 113, 850, 108, 88, 14, 5 },
+						{ 50, 113, 850, 108, 88, 14, 5 },
+						{ 51, 232, 2, 116, 85, 5, 8 },
+						{ 51, 232, 2, 116, 85, 5, 8 },
+						{ 51, 232, 2, 116, 85, 5, 8 },
+						{ 51, 162, 175, 120, 80, 0, 13 },
+						{ 51, 162, 175, 120, 80, 0, 13 },
+						{ 51, 642, 905, 119, 65, 0, 28 },
+						{ 51, 642, 905, 119, 65, 0, 28 },
+						{ 51, 642, 905, 119, 65, 0, 28 },
+						{ 52, 536, 69, 117, 64, 0, 29 },
+						{ 52, 536, 69, 117, 64, 0, 29 },
+						{ 52, 536, 69, 117, 64, 0, 29 },
+						{ 52, 118, 332, 114, 63, 6, 30 },
+						{ 52, 118, 332, 114, 63, 6, 30 },
+						{ 52, 118, 332, 114, 63, 6, 30 },
+						{ 52, 440, 397, 105, 63, 13, 30 },
+						{ 52, 440, 397, 105, 63, 13, 30 },
+						{ 52, 688, 592, 96, 63, 25, 30 },
+						{ 52, 688, 592, 96, 63, 25, 30 },
+						{ 52, 688, 592, 96, 63, 25, 30 },
+						{ 52, 786, 592, 96, 63, 21, 30 },
+						{ 52, 786, 592, 96, 63, 21, 30 },
+						{ 52, 786, 592, 96, 63, 21, 30 },
+						{ 52, 884, 592, 96, 63, 21, 30 },
+						{ 52, 884, 592, 96, 63, 21, 30 },
 					},
 				},
 				dig = {
-					fps = 20,
-					fw = 179,
+					fps = 60,
+					fw = 184,
 					fh = 117,
-					ox = 66,
+					ox = 71,
 					oy = 113,
 					frames = {
-						{ 31, 2, 898, 96, 63, 17, 50 },
-						{ 31, 2, 898, 96, 63, 17, 50 },
-						{ 31, 250, 768, 115, 63, 6, 50 },
-						{ 31, 250, 768, 115, 63, 6, 50 },
-						{ 31, 127, 768, 121, 63, 4, 50 },
-						{ 31, 127, 768, 121, 63, 4, 50 },
-						{ 31, 367, 768, 112, 63, 11, 50 },
-						{ 31, 367, 768, 112, 63, 11, 50 },
-						{ 31, 481, 768, 108, 63, 15, 50 },
-						{ 31, 530, 321, 139, 82, 10, 35 },
-						{ 31, 603, 2, 153, 109, 5, 8 },
-						{ 31, 603, 2, 153, 109, 5, 8 },
-						{ 31, 603, 2, 153, 109, 5, 8 },
-						{ 31, 2, 2, 179, 117, 0, 0 },
-						{ 31, 2, 2, 179, 117, 0, 0 },
-						{ 31, 183, 2, 177, 114, 2, 3 },
-						{ 31, 183, 2, 177, 114, 2, 3 },
-						{ 31, 2, 565, 171, 67, 8, 50 },
-						{ 31, 2, 565, 171, 67, 8, 50 },
-						{ 31, 735, 565, 127, 66, 13, 47 },
-						{ 31, 735, 565, 127, 66, 13, 47 },
-						{ 31, 394, 702, 95, 64, 15, 49 },
+						{ 52, 2, 657, 96, 63, 22, 50 },
+						{ 52, 2, 657, 96, 63, 22, 50 },
+						{ 52, 518, 852, 100, 62, 21, 51 },
+						{ 52, 518, 852, 100, 62, 21, 51 },
+						{ 52, 555, 787, 109, 62, 14, 51 },
+						{ 52, 555, 787, 109, 62, 14, 51 },
+						{ 52, 555, 787, 109, 62, 14, 51 },
+						{ 52, 663, 267, 115, 63, 11, 50 },
+						{ 52, 663, 267, 115, 63, 11, 50 },
+						{ 52, 663, 267, 115, 63, 11, 50 },
+						{ 51, 399, 837, 116, 66, 8, 47 },
+						{ 51, 399, 837, 116, 66, 8, 47 },
+						{ 51, 132, 487, 117, 71, 6, 42 },
+						{ 51, 132, 487, 117, 71, 6, 42 },
+						{ 51, 132, 487, 117, 71, 6, 42 },
+						{ 52, 419, 267, 121, 63, 9, 50 },
+						{ 52, 419, 267, 121, 63, 9, 50 },
+						{ 52, 234, 332, 114, 63, 13, 50 },
+						{ 52, 234, 332, 114, 63, 13, 50 },
+						{ 52, 234, 332, 114, 63, 13, 50 },
+						{ 52, 780, 267, 115, 63, 13, 50 },
+						{ 52, 780, 267, 115, 63, 13, 50 },
+						{ 52, 780, 267, 115, 63, 13, 50 },
+						{ 52, 350, 332, 112, 63, 16, 50 },
+						{ 52, 350, 332, 112, 63, 16, 50 },
+						{ 52, 690, 332, 109, 63, 19, 50 },
+						{ 52, 690, 332, 109, 63, 19, 50 },
+						{ 52, 2, 397, 108, 63, 20, 50 },
+						{ 52, 112, 397, 108, 63, 20, 50 },
+						{ 51, 405, 90, 139, 82, 15, 35 },
+						{ 50, 494, 240, 153, 109, 10, 8 },
+						{ 50, 698, 121, 160, 113, 13, 4 },
+						{ 50, 182, 121, 172, 116, 8, 1 },
+						{ 50, 182, 121, 172, 116, 8, 1 },
+						{ 50, 2, 2, 184, 117, 0, 0 },
+						{ 50, 2, 2, 184, 117, 0, 0 },
+						{ 50, 188, 2, 183, 117, 1, 0 },
+						{ 50, 373, 2, 179, 117, 5, 0 },
+						{ 50, 373, 2, 179, 117, 5, 0 },
+						{ 50, 554, 2, 178, 117, 6, 0 },
+						{ 50, 554, 2, 178, 117, 6, 0 },
+						{ 50, 734, 2, 178, 117, 6, 0 },
+						{ 50, 734, 2, 178, 117, 6, 0 },
+						{ 50, 2, 121, 178, 117, 6, 0 },
+						{ 50, 356, 121, 177, 114, 7, 3 },
+						{ 50, 356, 121, 177, 114, 7, 3 },
+						{ 50, 744, 240, 177, 107, 7, 10 },
+						{ 50, 744, 240, 177, 107, 7, 10 },
+						{ 50, 106, 757, 175, 90, 9, 27 },
+						{ 50, 498, 757, 173, 89, 11, 28 },
+						{ 50, 498, 757, 173, 89, 11, 28 },
+						{ 51, 2, 630, 171, 67, 13, 50 },
+						{ 51, 2, 630, 171, 67, 13, 50 },
+						{ 51, 175, 630, 169, 67, 15, 50 },
+						{ 51, 346, 630, 167, 67, 17, 50 },
+						{ 51, 346, 630, 167, 67, 17, 50 },
+						{ 51, 515, 630, 163, 67, 18, 50 },
+						{ 51, 515, 630, 163, 67, 18, 50 },
+						{ 51, 270, 837, 127, 66, 18, 47 },
+						{ 51, 270, 837, 127, 66, 18, 47 },
+						{ 52, 100, 657, 96, 63, 19, 50 },
+						{ 52, 198, 657, 96, 63, 19, 50 },
+						{ 52, 198, 657, 96, 63, 19, 50 },
+						{ 52, 293, 201, 95, 64, 19, 49 },
+						{ 52, 293, 201, 95, 64, 19, 49 },
+						{ 52, 390, 201, 95, 64, 20, 49 },
 					},
 				},
 				dash = {
-					fps = 20,
-					fw = 135,
+					fps = 60,
+					fw = 141,
 					fh = 74,
-					ox = 51,
+					ox = 53,
 					oy = 74,
 					frames = {
-						{ 31, 100, 898, 96, 63, 2, 11 },
-						{ 31, 100, 898, 96, 63, 2, 11 },
-						{ 32, 104, 2, 99, 62, 0, 12 },
-						{ 32, 104, 2, 99, 62, 0, 12 },
-						{ 32, 2, 66, 110, 60, 2, 14 },
-						{ 32, 2, 66, 110, 60, 2, 14 },
-						{ 32, 137, 128, 111, 59, 3, 15 },
-						{ 32, 137, 128, 111, 59, 3, 15 },
-						{ 32, 461, 2, 102, 61, 8, 13 },
-						{ 31, 897, 898, 102, 62, 11, 12 },
-						{ 31, 809, 768, 105, 63, 11, 11 },
-						{ 31, 700, 768, 107, 63, 11, 11 },
-						{ 31, 700, 768, 107, 63, 11, 11 },
-						{ 31, 2, 768, 123, 63, 11, 11 },
-						{ 31, 2, 768, 123, 63, 11, 11 },
-						{ 31, 140, 489, 129, 74, 6, 0 },
-						{ 31, 140, 489, 129, 74, 6, 0 },
-						{ 31, 198, 898, 96, 63, 2, 11 },
-						{ 31, 198, 898, 96, 63, 2, 11 },
-						{ 31, 491, 702, 95, 64, 2, 10 },
+						{ 52, 296, 657, 96, 63, 4, 11 },
+						{ 52, 296, 657, 96, 63, 4, 11 },
+						{ 52, 394, 657, 96, 63, 4, 11 },
+						{ 52, 394, 657, 96, 63, 4, 11 },
+						{ 52, 394, 657, 96, 63, 4, 11 },
+						{ 52, 620, 852, 99, 62, 2, 12 },
+						{ 52, 620, 852, 99, 62, 2, 12 },
+						{ 52, 620, 852, 99, 62, 2, 12 },
+						{ 52, 620, 852, 99, 62, 2, 12 },
+						{ 52, 2, 852, 102, 62, 1, 12 },
+						{ 52, 2, 852, 102, 62, 1, 12 },
+						{ 52, 2, 852, 102, 62, 1, 12 },
+						{ 52, 529, 916, 106, 61, 0, 13 },
+						{ 52, 529, 916, 106, 61, 0, 13 },
+						{ 52, 529, 916, 106, 61, 0, 13 },
+						{ 53, 628, 65, 110, 60, 4, 14 },
+						{ 53, 628, 65, 110, 60, 4, 14 },
+						{ 53, 628, 65, 110, 60, 4, 14 },
+						{ 53, 286, 65, 114, 60, 4, 14 },
+						{ 53, 286, 65, 114, 60, 4, 14 },
+						{ 53, 286, 65, 114, 60, 4, 14 },
+						{ 53, 286, 65, 114, 60, 4, 14 },
+						{ 53, 137, 250, 115, 59, 4, 15 },
+						{ 53, 137, 250, 115, 59, 4, 15 },
+						{ 53, 137, 250, 115, 59, 4, 15 },
+						{ 53, 254, 250, 111, 59, 5, 15 },
+						{ 53, 254, 250, 111, 59, 5, 15 },
+						{ 53, 740, 65, 104, 60, 5, 14 },
+						{ 52, 850, 916, 102, 61, 10, 13 },
+						{ 52, 106, 852, 102, 62, 13, 12 },
+						{ 52, 547, 397, 105, 63, 13, 11 },
+						{ 52, 331, 397, 107, 63, 13, 11 },
+						{ 52, 801, 332, 109, 63, 13, 11 },
+						{ 52, 464, 332, 112, 63, 13, 11 },
+						{ 52, 464, 332, 112, 63, 13, 11 },
+						{ 52, 897, 267, 115, 63, 13, 11 },
+						{ 52, 542, 267, 119, 63, 13, 11 },
+						{ 52, 295, 267, 122, 63, 13, 11 },
+						{ 52, 170, 267, 123, 63, 13, 11 },
+						{ 52, 170, 267, 123, 63, 13, 11 },
+						{ 52, 161, 69, 123, 64, 13, 10 },
+						{ 52, 286, 69, 123, 64, 13, 10 },
+						{ 52, 411, 69, 123, 64, 13, 10 },
+						{ 52, 411, 69, 123, 64, 13, 10 },
+						{ 51, 482, 699, 125, 67, 11, 7 },
+						{ 51, 842, 335, 129, 74, 8, 0 },
+						{ 51, 137, 837, 131, 66, 8, 8 },
+						{ 51, 2, 837, 133, 66, 8, 8 },
+						{ 51, 2, 837, 133, 66, 8, 8 },
+						{ 51, 879, 768, 135, 66, 6, 8 },
+						{ 51, 365, 905, 137, 65, 0, 9 },
+						{ 52, 492, 657, 96, 63, 4, 11 },
+						{ 52, 492, 657, 96, 63, 4, 11 },
+						{ 52, 590, 657, 96, 63, 4, 11 },
+						{ 52, 688, 657, 96, 63, 4, 11 },
+						{ 52, 786, 657, 96, 63, 4, 11 },
+						{ 52, 884, 657, 96, 63, 4, 11 },
+						{ 52, 884, 657, 96, 63, 4, 11 },
+						{ 52, 2, 722, 96, 63, 4, 11 },
+						{ 52, 487, 201, 95, 64, 4, 10 },
 					},
 				},
 				roar = {
-					fps = 20,
-					fw = 163,
-					fh = 111,
-					ox = 84,
-					oy = 111,
+					fps = 30,
+					fw = 168,
+					fh = 114,
+					ox = 88,
+					oy = 114,
 					frames = {
-						{ 31, 296, 898, 96, 63, 34, 48 },
-						{ 31, 296, 898, 96, 63, 34, 48 },
-						{ 31, 394, 898, 96, 63, 35, 48 },
-						{ 31, 394, 898, 96, 63, 35, 48 },
-						{ 32, 565, 2, 93, 61, 39, 50 },
-						{ 32, 565, 2, 93, 61, 39, 50 },
-						{ 32, 114, 66, 93, 60, 40, 51 },
-						{ 32, 114, 66, 93, 60, 40, 51 },
-						{ 31, 272, 634, 92, 65, 36, 46 },
-						{ 31, 272, 634, 92, 65, 36, 46 },
-						{ 31, 446, 2, 155, 111, 5, 0 },
-						{ 31, 446, 2, 155, 111, 5, 0 },
-						{ 31, 446, 2, 155, 111, 5, 0 },
-						{ 31, 853, 2, 158, 104, 0, 7 },
-						{ 31, 853, 2, 158, 104, 0, 7 },
-						{ 31, 2, 121, 157, 104, 1, 7 },
-						{ 31, 2, 121, 157, 104, 1, 7 },
-						{ 31, 831, 227, 162, 86, 1, 25 },
-						{ 31, 831, 227, 162, 86, 1, 25 },
-						{ 32, 837, 2, 112, 60, 25, 51 },
-						{ 32, 837, 2, 112, 60, 25, 51 },
-						{ 32, 205, 2, 99, 62, 35, 49 },
-						{ 32, 205, 2, 99, 62, 35, 49 },
-						{ 31, 492, 898, 96, 63, 33, 48 },
+						{ 52, 100, 722, 96, 63, 38, 51 },
+						{ 52, 198, 722, 96, 63, 38, 51 },
+						{ 52, 296, 722, 96, 63, 38, 51 },
+						{ 52, 394, 722, 96, 63, 39, 51 },
+						{ 52, 922, 852, 96, 62, 40, 52 },
+						{ 53, 2, 2, 94, 61, 42, 53 },
+						{ 53, 98, 2, 93, 61, 43, 53 },
+						{ 53, 97, 127, 92, 60, 44, 54 },
+						{ 53, 846, 65, 93, 60, 44, 54 },
+						{ 53, 2, 127, 93, 60, 44, 54 },
+						{ 53, 193, 2, 92, 61, 44, 53 },
+						{ 52, 2, 916, 92, 62, 43, 52 },
+						{ 52, 99, 2, 92, 65, 40, 49 },
+						{ 51, 2, 411, 103, 74, 35, 40 },
+						{ 50, 270, 566, 132, 94, 25, 20 },
+						{ 50, 337, 240, 155, 111, 9, 3 },
+						{ 50, 86, 240, 160, 112, 3, 2 },
+						{ 50, 535, 121, 161, 114, 1, 0 },
+						{ 50, 2, 355, 160, 106, 0, 8 },
+						{ 50, 482, 355, 160, 104, 5, 10 },
+						{ 50, 644, 355, 158, 104, 4, 10 },
+						{ 50, 164, 355, 157, 105, 5, 9 },
+						{ 50, 323, 355, 157, 105, 5, 9 },
+						{ 50, 804, 355, 157, 104, 5, 10 },
+						{ 50, 2, 463, 158, 101, 5, 13 },
+						{ 50, 635, 463, 160, 96, 5, 18 },
+						{ 50, 749, 850, 162, 86, 5, 28 },
+						{ 51, 542, 335, 160, 74, 8, 40 },
+						{ 53, 169, 65, 115, 60, 27, 54 },
+						{ 53, 402, 65, 112, 60, 29, 54 },
+						{ 52, 637, 916, 105, 61, 31, 53 },
+						{ 52, 210, 852, 102, 62, 36, 52 },
+						{ 52, 721, 852, 99, 62, 39, 52 },
+						{ 52, 102, 462, 98, 63, 37, 51 },
+						{ 52, 492, 722, 96, 63, 36, 51 },
+						{ 52, 590, 722, 96, 63, 37, 51 },
 					},
 				},
 				death = {
-					fps = 20,
-					fw = 179,
+					fps = 33,
+					fw = 187,
 					fh = 100,
-					ox = 94,
+					ox = 102,
 					oy = 100,
 					frames = {
-						{ 31, 278, 409, 103, 76, 38, 24 },
-						{ 31, 278, 409, 103, 76, 38, 24 },
-						{ 31, 2, 321, 107, 86, 31, 14 },
-						{ 31, 568, 227, 112, 90, 27, 10 },
-						{ 31, 568, 227, 112, 90, 27, 10 },
-						{ 31, 297, 321, 126, 83, 17, 17 },
-						{ 31, 297, 321, 126, 83, 17, 17 },
-						{ 31, 863, 321, 158, 80, 0, 20 },
-						{ 31, 863, 321, 158, 80, 0, 20 },
-						{ 31, 739, 321, 122, 81, 36, 19 },
-						{ 31, 407, 489, 128, 71, 31, 29 },
-						{ 31, 407, 489, 128, 71, 31, 29 },
-						{ 31, 161, 121, 143, 100, 20, 0 },
-						{ 31, 161, 121, 143, 100, 20, 0 },
-						{ 31, 43, 409, 165, 77, 8, 23 },
-						{ 31, 43, 409, 165, 77, 8, 23 },
-						{ 31, 428, 409, 178, 74, 1, 26 },
-						{ 31, 608, 409, 178, 74, 1, 26 },
-						{ 31, 608, 409, 178, 74, 1, 26 },
-						{ 31, 788, 409, 178, 74, 1, 26 },
+						{ 51, 312, 257, 103, 76, 46, 24 },
+						{ 51, 444, 175, 104, 79, 44, 21 },
+						{ 51, 833, 2, 104, 83, 42, 17 },
+						{ 51, 123, 2, 107, 86, 39, 14 },
+						{ 50, 2, 850, 109, 89, 37, 11 },
+						{ 50, 283, 757, 112, 90, 35, 10 },
+						{ 50, 831, 757, 115, 89, 33, 11 },
+						{ 51, 2, 2, 119, 86, 30, 14 },
+						{ 51, 705, 2, 126, 83, 25, 17 },
+						{ 51, 546, 90, 134, 82, 21, 18 },
+						{ 51, 260, 90, 143, 82, 19, 18 },
+						{ 51, 107, 90, 151, 82, 13, 18 },
+						{ 51, 2, 175, 158, 80, 8, 20 },
+						{ 51, 350, 2, 164, 84, 0, 16 },
+						{ 51, 516, 2, 119, 84, 46, 16 },
+						{ 51, 750, 90, 122, 81, 44, 19 },
+						{ 51, 179, 257, 131, 76, 41, 24 },
+						{ 51, 2, 487, 128, 71, 39, 29 },
+						{ 50, 462, 850, 127, 87, 31, 13 },
+						{ 50, 307, 463, 135, 98, 31, 2 },
+						{ 50, 162, 463, 143, 100, 28, 0 },
+						{ 50, 2, 566, 151, 95, 23, 5 },
+						{ 50, 673, 757, 156, 89, 20, 11 },
+						{ 51, 284, 175, 158, 79, 19, 21 },
+						{ 51, 763, 175, 165, 77, 16, 23 },
+						{ 51, 591, 175, 170, 77, 13, 23 },
+						{ 51, 2, 257, 175, 76, 10, 24 },
+						{ 51, 462, 257, 178, 74, 9, 26 },
+						{ 51, 642, 257, 178, 74, 9, 26 },
+						{ 51, 822, 257, 178, 74, 9, 26 },
+						{ 51, 2, 335, 178, 74, 9, 26 },
+						{ 51, 182, 335, 178, 74, 9, 26 },
+						{ 51, 362, 335, 178, 74, 9, 26 },
 					},
 				},
 				fx_slam = {
@@ -24233,17 +27445,17 @@ return {
 					ox = 38,
 					oy = 64,
 					frames = {
-						{ 32, 537, 233, 70, 27, 3, 37 },
-						{ 32, 2, 189, 75, 42, 1, 22 },
-						{ 32, 209, 66, 75, 60, 1, 4 },
-						{ 31, 683, 702, 77, 64, 0, 0 },
-						{ 31, 762, 702, 77, 64, 0, 0 },
-						{ 32, 306, 2, 76, 62, 0, 2 },
-						{ 32, 250, 128, 73, 59, 2, 5 },
-						{ 32, 685, 128, 75, 50, 1, 14 },
-						{ 32, 2, 233, 72, 33, 2, 31 },
-						{ 32, 762, 233, 69, 26, 4, 38 },
-						{ 32, 376, 268, 53, 19, 11, 45 },
+						{ 53, 710, 358, 70, 27, 3, 37 },
+						{ 53, 124, 311, 75, 42, 1, 22 },
+						{ 53, 191, 127, 75, 60, 1, 4 },
+						{ 52, 765, 201, 77, 64, 0, 0 },
+						{ 52, 844, 201, 77, 64, 0, 0 },
+						{ 52, 96, 916, 76, 62, 0, 2 },
+						{ 53, 367, 250, 73, 59, 2, 5 },
+						{ 53, 802, 250, 75, 50, 1, 14 },
+						{ 53, 175, 358, 72, 33, 2, 31 },
+						{ 53, 935, 358, 69, 26, 4, 38 },
+						{ 53, 547, 395, 53, 19, 11, 45 },
 					},
 				},
 				fx_sweep = {
@@ -24253,17 +27465,17 @@ return {
 					ox = 51,
 					oy = 40,
 					frames = {
-						{ 32, 912, 268, 89, 12, 4, 28 },
-						{ 32, 74, 268, 90, 24, 5, 16 },
-						{ 32, 298, 233, 91, 29, 4, 11 },
-						{ 32, 665, 189, 94, 36, 3, 4 },
-						{ 32, 415, 189, 101, 38, 0, 2 },
-						{ 32, 240, 189, 98, 39, 0, 1 },
-						{ 32, 138, 189, 100, 40, 1, 0 },
-						{ 32, 906, 189, 97, 33, 2, 7 },
-						{ 32, 833, 233, 96, 25, 2, 15 },
-						{ 32, 826, 268, 84, 13, 7, 26 },
-						{ 32, 57, 295, 82, 11, 6, 28 },
+						{ 53, 88, 422, 89, 12, 4, 28 },
+						{ 53, 245, 395, 90, 24, 5, 16 },
+						{ 53, 471, 358, 91, 29, 4, 11 },
+						{ 53, 787, 311, 94, 36, 3, 4 },
+						{ 53, 537, 311, 101, 38, 0, 2 },
+						{ 53, 362, 311, 98, 39, 0, 1 },
+						{ 53, 260, 311, 100, 40, 1, 0 },
+						{ 53, 76, 358, 97, 33, 2, 7 },
+						{ 53, 2, 395, 96, 25, 2, 15 },
+						{ 53, 2, 422, 84, 13, 7, 26 },
+						{ 53, 234, 422, 82, 11, 6, 28 },
 					},
 				},
 				fx_dump = {
@@ -24273,17 +27485,17 @@ return {
 					ox = 33,
 					oy = 90,
 					frames = {
-						{ 32, 459, 268, 25, 17, 20, 71 },
-						{ 32, 431, 268, 26, 17, 19, 71 },
-						{ 31, 734, 227, 47, 90, 9, 0 },
-						{ 31, 682, 227, 50, 90, 8, 0 },
-						{ 31, 339, 489, 66, 73, 0, 17 },
-						{ 31, 210, 409, 66, 77, 0, 13 },
-						{ 31, 229, 321, 66, 84, 0, 6 },
-						{ 31, 671, 321, 66, 82, 0, 8 },
-						{ 31, 271, 489, 66, 74, 0, 14 },
-						{ 32, 79, 189, 57, 42, 4, 44 },
-						{ 32, 670, 268, 25, 15, 20, 69 },
+						{ 53, 630, 395, 25, 17, 20, 71 },
+						{ 53, 602, 395, 26, 17, 19, 71 },
+						{ 50, 449, 757, 47, 90, 9, 0 },
+						{ 50, 397, 757, 50, 90, 8, 0 },
+						{ 51, 319, 411, 66, 73, 0, 17 },
+						{ 51, 930, 175, 66, 77, 0, 13 },
+						{ 51, 637, 2, 66, 84, 0, 6 },
+						{ 51, 682, 90, 66, 82, 0, 8 },
+						{ 51, 107, 411, 66, 74, 0, 14 },
+						{ 53, 201, 311, 57, 42, 4, 44 },
+						{ 53, 841, 395, 25, 15, 20, 69 },
 					},
 				},
 				fx_dig = {
@@ -24293,17 +27505,17 @@ return {
 					ox = 24,
 					oy = 97,
 					frames = {
-						{ 32, 926, 128, 41, 43, 5, 54 },
-						{ 31, 2, 409, 39, 78, 7, 18 },
-						{ 31, 405, 121, 44, 97, 5, 0 },
-						{ 31, 451, 121, 44, 97, 3, 0 },
-						{ 31, 306, 121, 49, 97, 0, 0 },
-						{ 31, 357, 121, 46, 97, 2, 0 },
-						{ 31, 717, 121, 45, 94, 2, 0 },
-						{ 31, 764, 121, 45, 94, 2, 0 },
-						{ 31, 416, 227, 46, 92, 3, 2 },
-						{ 31, 783, 227, 46, 87, 3, 6 },
-						{ 31, 383, 409, 43, 76, 4, 16 },
+						{ 53, 81, 311, 41, 43, 5, 54 },
+						{ 51, 550, 175, 39, 78, 7, 18 },
+						{ 50, 543, 463, 44, 97, 5, 0 },
+						{ 50, 589, 463, 44, 97, 3, 0 },
+						{ 50, 444, 463, 49, 97, 0, 0 },
+						{ 50, 495, 463, 46, 97, 2, 0 },
+						{ 50, 404, 566, 45, 94, 2, 0 },
+						{ 50, 451, 566, 45, 94, 2, 0 },
+						{ 50, 827, 663, 46, 92, 3, 2 },
+						{ 50, 701, 850, 46, 87, 3, 6 },
+						{ 51, 417, 257, 43, 76, 4, 16 },
 					},
 				},
 				fx_push = {
@@ -24313,17 +27525,17 @@ return {
 					ox = 37,
 					oy = 38,
 					frames = {
-						{ 32, 2, 295, 53, 12, 11, 26 },
-						{ 32, 768, 268, 56, 14, 10, 24 },
-						{ 32, 609, 233, 67, 27, 2, 11 },
-						{ 32, 150, 233, 72, 31, 2, 4 },
-						{ 32, 518, 189, 72, 38, 1, 0 },
-						{ 32, 761, 189, 69, 36, 2, 2 },
-						{ 32, 592, 189, 71, 37, 2, 1 },
-						{ 32, 832, 189, 72, 35, 2, 3 },
-						{ 32, 464, 233, 71, 28, 2, 10 },
-						{ 32, 240, 268, 68, 23, 3, 13 },
-						{ 32, 557, 268, 56, 16, 9, 21 },
+						{ 53, 179, 422, 53, 12, 11, 26 },
+						{ 53, 939, 395, 56, 14, 10, 24 },
+						{ 53, 782, 358, 67, 27, 2, 11 },
+						{ 53, 323, 358, 72, 31, 2, 4 },
+						{ 53, 640, 311, 72, 38, 1, 0 },
+						{ 53, 883, 311, 69, 36, 2, 2 },
+						{ 53, 714, 311, 71, 37, 2, 1 },
+						{ 53, 2, 358, 72, 35, 2, 3 },
+						{ 53, 637, 358, 71, 28, 2, 10 },
+						{ 53, 411, 395, 68, 23, 3, 13 },
+						{ 53, 728, 395, 56, 16, 9, 21 },
 					},
 				},
 				fx_glare = {
@@ -24333,17 +27545,17 @@ return {
 					ox = 40,
 					oy = 33,
 					frames = {
-						{ 32, 238, 295, 30, 3, 26, 23 },
-						{ 32, 188, 295, 48, 6, 17, 21 },
-						{ 32, 697, 268, 69, 14, 7, 16 },
-						{ 32, 166, 268, 72, 24, 5, 8 },
-						{ 32, 76, 233, 72, 33, 5, 0 },
-						{ 32, 224, 233, 72, 30, 5, 2 },
-						{ 32, 391, 233, 71, 29, 6, 3 },
-						{ 32, 931, 233, 71, 25, 6, 6 },
-						{ 32, 310, 268, 64, 20, 9, 8 },
-						{ 32, 615, 268, 53, 15, 14, 11 },
-						{ 32, 141, 295, 45, 11, 18, 14 },
+						{ 53, 415, 422, 30, 3, 26, 23 },
+						{ 53, 365, 422, 48, 6, 17, 21 },
+						{ 53, 868, 395, 69, 14, 7, 16 },
+						{ 53, 337, 395, 72, 24, 5, 8 },
+						{ 53, 249, 358, 72, 33, 5, 0 },
+						{ 53, 397, 358, 72, 30, 5, 2 },
+						{ 53, 564, 358, 71, 29, 6, 3 },
+						{ 53, 100, 395, 71, 25, 6, 6 },
+						{ 53, 481, 395, 64, 20, 9, 8 },
+						{ 53, 786, 395, 53, 15, 14, 11 },
+						{ 53, 318, 422, 45, 11, 18, 14 },
 					},
 				},
 				fx_roar = {
@@ -24353,17 +27565,17 @@ return {
 					ox = 45,
 					oy = 63,
 					frames = {
-						{ 32, 486, 268, 69, 16, 10, 42 },
-						{ 32, 678, 233, 82, 26, 3, 33 },
-						{ 32, 762, 128, 83, 45, 3, 13 },
-						{ 32, 595, 128, 88, 52, 0, 7 },
-						{ 32, 504, 128, 89, 55, 0, 6 },
-						{ 32, 325, 128, 88, 58, 0, 3 },
-						{ 32, 415, 128, 87, 58, 1, 3 },
-						{ 32, 660, 2, 89, 61, 0, 0 },
-						{ 32, 847, 128, 77, 45, 5, 12 },
-						{ 32, 340, 189, 73, 39, 7, 18 },
-						{ 32, 2, 268, 70, 25, 10, 32 },
+						{ 53, 657, 395, 69, 16, 10, 42 },
+						{ 53, 851, 358, 82, 26, 3, 33 },
+						{ 53, 879, 250, 83, 45, 3, 13 },
+						{ 53, 712, 250, 88, 52, 0, 7 },
+						{ 53, 621, 250, 89, 55, 0, 6 },
+						{ 53, 442, 250, 88, 58, 0, 3 },
+						{ 53, 532, 250, 87, 58, 1, 3 },
+						{ 53, 287, 2, 89, 61, 0, 0 },
+						{ 53, 2, 311, 77, 45, 5, 12 },
+						{ 53, 462, 311, 73, 39, 7, 18 },
+						{ 53, 173, 395, 70, 25, 10, 32 },
 					},
 				},
 			},
@@ -24382,26 +27594,26 @@ return {
 					ox = 232,
 					oy = 147,
 					frames = {
-						{ 44, 2, 499, 32, 53, 200, 94 },
-						{ 44, 2, 499, 32, 53, 200, 94 },
-						{ 44, 2, 499, 32, 53, 200, 94 },
-						{ 44, 779, 117, 102, 82, 130, 65 },
-						{ 44, 779, 117, 102, 82, 130, 65 },
-						{ 44, 779, 117, 102, 82, 130, 65 },
-						{ 43, 772, 573, 172, 125, 60, 22 },
-						{ 43, 772, 573, 172, 125, 60, 22 },
-						{ 43, 772, 573, 172, 125, 60, 22 },
-						{ 43, 470, 2, 217, 147, 15, 0 },
-						{ 43, 470, 2, 217, 147, 15, 0 },
-						{ 43, 470, 2, 217, 147, 15, 0 },
-						{ 40, 254, 449, 232, 147, 0, 0 },
-						{ 40, 254, 449, 232, 147, 0, 0 },
-						{ 40, 254, 449, 232, 147, 0, 0 },
-						{ 40, 254, 449, 232, 147, 0, 0 },
-						{ 40, 254, 449, 232, 147, 0, 0 },
-						{ 40, 254, 449, 232, 147, 0, 0 },
-						{ 40, 254, 449, 232, 147, 0, 0 },
-						{ 40, 254, 449, 232, 147, 0, 0 },
+						{ 65, 2, 499, 32, 53, 200, 94 },
+						{ 65, 2, 499, 32, 53, 200, 94 },
+						{ 65, 2, 499, 32, 53, 200, 94 },
+						{ 65, 779, 117, 102, 82, 130, 65 },
+						{ 65, 779, 117, 102, 82, 130, 65 },
+						{ 65, 779, 117, 102, 82, 130, 65 },
+						{ 64, 772, 573, 172, 125, 60, 22 },
+						{ 64, 772, 573, 172, 125, 60, 22 },
+						{ 64, 772, 573, 172, 125, 60, 22 },
+						{ 64, 470, 2, 217, 147, 15, 0 },
+						{ 64, 470, 2, 217, 147, 15, 0 },
+						{ 64, 470, 2, 217, 147, 15, 0 },
+						{ 61, 254, 449, 232, 147, 0, 0 },
+						{ 61, 254, 449, 232, 147, 0, 0 },
+						{ 61, 254, 449, 232, 147, 0, 0 },
+						{ 61, 254, 449, 232, 147, 0, 0 },
+						{ 61, 254, 449, 232, 147, 0, 0 },
+						{ 61, 254, 449, 232, 147, 0, 0 },
+						{ 61, 254, 449, 232, 147, 0, 0 },
+						{ 61, 254, 449, 232, 147, 0, 0 },
 					},
 				},
 				idle = {
@@ -24411,14 +27623,14 @@ return {
 					ox = 232,
 					oy = 149,
 					frames = {
-						{ 40, 254, 449, 232, 147, 0, 2 },
-						{ 40, 488, 449, 232, 147, 0, 2 },
-						{ 40, 722, 449, 232, 147, 0, 2 },
-						{ 39, 501, 308, 232, 148, 0, 1 },
-						{ 39, 711, 156, 232, 149, 0, 0 },
-						{ 39, 501, 308, 232, 148, 0, 1 },
-						{ 40, 722, 449, 232, 147, 0, 2 },
-						{ 40, 488, 449, 232, 147, 0, 2 },
+						{ 61, 254, 449, 232, 147, 0, 2 },
+						{ 61, 488, 449, 232, 147, 0, 2 },
+						{ 61, 722, 449, 232, 147, 0, 2 },
+						{ 60, 501, 308, 232, 148, 0, 1 },
+						{ 60, 711, 156, 232, 149, 0, 0 },
+						{ 60, 501, 308, 232, 148, 0, 1 },
+						{ 61, 722, 449, 232, 147, 0, 2 },
+						{ 61, 488, 449, 232, 147, 0, 2 },
 					},
 				},
 				slamL = {
@@ -24428,28 +27640,28 @@ return {
 					ox = 240,
 					oy = 177,
 					frames = {
-						{ 40, 2, 598, 232, 147, 8, 30 },
-						{ 40, 2, 598, 232, 147, 8, 30 },
-						{ 40, 236, 598, 232, 147, 8, 30 },
-						{ 40, 236, 598, 232, 147, 8, 30 },
-						{ 38, 688, 667, 230, 154, 10, 23 },
-						{ 38, 688, 667, 230, 154, 10, 23 },
-						{ 39, 2, 156, 235, 150, 5, 11 },
-						{ 39, 2, 156, 235, 150, 5, 11 },
-						{ 43, 252, 831, 238, 117, 2, 0 },
-						{ 43, 252, 831, 238, 117, 2, 0 },
-						{ 43, 602, 298, 240, 131, 0, 16 },
-						{ 40, 470, 598, 232, 147, 8, 30 },
-						{ 40, 470, 598, 232, 147, 8, 30 },
-						{ 40, 704, 598, 232, 147, 8, 30 },
-						{ 40, 704, 598, 232, 147, 8, 30 },
-						{ 40, 2, 747, 232, 147, 8, 30 },
-						{ 40, 2, 747, 232, 147, 8, 30 },
-						{ 40, 236, 747, 232, 147, 8, 30 },
-						{ 40, 236, 747, 232, 147, 8, 30 },
-						{ 40, 470, 747, 232, 147, 8, 30 },
-						{ 40, 470, 747, 232, 147, 8, 30 },
-						{ 40, 704, 747, 232, 147, 8, 30 },
+						{ 61, 2, 598, 232, 147, 8, 30 },
+						{ 61, 2, 598, 232, 147, 8, 30 },
+						{ 61, 236, 598, 232, 147, 8, 30 },
+						{ 61, 236, 598, 232, 147, 8, 30 },
+						{ 59, 688, 667, 230, 154, 10, 23 },
+						{ 59, 688, 667, 230, 154, 10, 23 },
+						{ 60, 2, 156, 235, 150, 5, 11 },
+						{ 60, 2, 156, 235, 150, 5, 11 },
+						{ 64, 252, 831, 238, 117, 2, 0 },
+						{ 64, 252, 831, 238, 117, 2, 0 },
+						{ 64, 602, 298, 240, 131, 0, 16 },
+						{ 61, 470, 598, 232, 147, 8, 30 },
+						{ 61, 470, 598, 232, 147, 8, 30 },
+						{ 61, 704, 598, 232, 147, 8, 30 },
+						{ 61, 704, 598, 232, 147, 8, 30 },
+						{ 61, 2, 747, 232, 147, 8, 30 },
+						{ 61, 2, 747, 232, 147, 8, 30 },
+						{ 61, 236, 747, 232, 147, 8, 30 },
+						{ 61, 236, 747, 232, 147, 8, 30 },
+						{ 61, 470, 747, 232, 147, 8, 30 },
+						{ 61, 470, 747, 232, 147, 8, 30 },
+						{ 61, 704, 747, 232, 147, 8, 30 },
 					},
 				},
 				palmL = {
@@ -24459,25 +27671,25 @@ return {
 					ox = 250,
 					oy = 158,
 					frames = {
-						{ 41, 2, 2, 232, 147, 18, 11 },
-						{ 41, 236, 2, 232, 147, 18, 11 },
-						{ 43, 2, 151, 234, 145, 16, 10 },
-						{ 43, 358, 298, 242, 137, 8, 7 },
-						{ 43, 2, 573, 248, 129, 2, 3 },
-						{ 43, 176, 704, 248, 123, 2, 1 },
-						{ 43, 676, 704, 248, 122, 2, 0 },
-						{ 43, 426, 704, 248, 123, 2, 0 },
-						{ 43, 568, 440, 249, 129, 1, 4 },
-						{ 40, 257, 2, 250, 147, 0, 11 },
-						{ 40, 509, 2, 250, 147, 0, 11 },
-						{ 40, 761, 2, 250, 147, 0, 11 },
-						{ 40, 2, 151, 250, 147, 0, 11 },
-						{ 40, 254, 151, 250, 147, 0, 11 },
-						{ 40, 506, 151, 250, 147, 0, 11 },
-						{ 40, 2, 747, 232, 147, 18, 11 },
-						{ 41, 470, 2, 232, 147, 18, 11 },
-						{ 40, 704, 747, 232, 147, 18, 11 },
-						{ 40, 704, 747, 232, 147, 18, 11 },
+						{ 62, 2, 2, 232, 147, 18, 11 },
+						{ 62, 236, 2, 232, 147, 18, 11 },
+						{ 64, 2, 151, 234, 145, 16, 10 },
+						{ 64, 358, 298, 242, 137, 8, 7 },
+						{ 64, 2, 573, 248, 129, 2, 3 },
+						{ 64, 176, 704, 248, 123, 2, 1 },
+						{ 64, 676, 704, 248, 122, 2, 0 },
+						{ 64, 426, 704, 248, 123, 2, 0 },
+						{ 64, 568, 440, 249, 129, 1, 4 },
+						{ 61, 257, 2, 250, 147, 0, 11 },
+						{ 61, 509, 2, 250, 147, 0, 11 },
+						{ 61, 761, 2, 250, 147, 0, 11 },
+						{ 61, 2, 151, 250, 147, 0, 11 },
+						{ 61, 254, 151, 250, 147, 0, 11 },
+						{ 61, 506, 151, 250, 147, 0, 11 },
+						{ 61, 2, 747, 232, 147, 18, 11 },
+						{ 62, 470, 2, 232, 147, 18, 11 },
+						{ 61, 704, 747, 232, 147, 18, 11 },
+						{ 61, 704, 747, 232, 147, 18, 11 },
 					},
 				},
 				flickL = {
@@ -24487,23 +27699,23 @@ return {
 					ox = 237,
 					oy = 149,
 					frames = {
-						{ 41, 704, 2, 232, 147, 5, 2 },
-						{ 41, 2, 151, 232, 147, 5, 2 },
-						{ 41, 236, 151, 232, 147, 5, 2 },
-						{ 41, 470, 151, 232, 147, 5, 2 },
-						{ 41, 704, 151, 232, 147, 5, 2 },
-						{ 39, 265, 308, 234, 148, 3, 1 },
-						{ 43, 474, 151, 237, 141, 0, 0 },
-						{ 43, 474, 151, 237, 141, 0, 0 },
-						{ 41, 2, 300, 232, 147, 5, 2 },
-						{ 41, 2, 300, 232, 147, 5, 2 },
-						{ 41, 236, 300, 232, 147, 5, 2 },
-						{ 41, 470, 300, 232, 147, 5, 2 },
-						{ 41, 704, 300, 232, 147, 5, 2 },
-						{ 41, 2, 449, 232, 147, 5, 2 },
-						{ 41, 236, 449, 232, 147, 5, 2 },
-						{ 41, 470, 449, 232, 147, 5, 2 },
-						{ 41, 704, 449, 232, 147, 5, 2 },
+						{ 62, 704, 2, 232, 147, 5, 2 },
+						{ 62, 2, 151, 232, 147, 5, 2 },
+						{ 62, 236, 151, 232, 147, 5, 2 },
+						{ 62, 470, 151, 232, 147, 5, 2 },
+						{ 62, 704, 151, 232, 147, 5, 2 },
+						{ 60, 265, 308, 234, 148, 3, 1 },
+						{ 64, 474, 151, 237, 141, 0, 0 },
+						{ 64, 474, 151, 237, 141, 0, 0 },
+						{ 62, 2, 300, 232, 147, 5, 2 },
+						{ 62, 2, 300, 232, 147, 5, 2 },
+						{ 62, 236, 300, 232, 147, 5, 2 },
+						{ 62, 470, 300, 232, 147, 5, 2 },
+						{ 62, 704, 300, 232, 147, 5, 2 },
+						{ 62, 2, 449, 232, 147, 5, 2 },
+						{ 62, 236, 449, 232, 147, 5, 2 },
+						{ 62, 470, 449, 232, 147, 5, 2 },
+						{ 62, 704, 449, 232, 147, 5, 2 },
 					},
 				},
 				throwR = {
@@ -24513,24 +27725,24 @@ return {
 					ox = 250,
 					oy = 161,
 					frames = {
-						{ 41, 2, 598, 232, 147, 18, 14 },
-						{ 39, 735, 308, 232, 148, 18, 13 },
-						{ 39, 325, 2, 234, 151, 16, 10 },
-						{ 38, 752, 504, 242, 157, 8, 4 },
-						{ 38, 770, 2, 250, 161, 0, 0 },
-						{ 38, 2, 178, 250, 161, 0, 0 },
-						{ 38, 254, 178, 250, 161, 0, 0 },
-						{ 38, 506, 178, 250, 161, 0, 0 },
-						{ 38, 758, 178, 250, 161, 0, 0 },
-						{ 38, 2, 341, 250, 161, 0, 0 },
-						{ 38, 254, 341, 250, 161, 0, 0 },
-						{ 38, 506, 341, 250, 161, 0, 0 },
-						{ 38, 254, 504, 249, 160, 1, 1 },
-						{ 38, 505, 504, 245, 159, 5, 2 },
-						{ 38, 446, 667, 240, 155, 10, 6 },
-						{ 39, 476, 156, 233, 150, 17, 11 },
-						{ 41, 236, 598, 232, 147, 18, 14 },
-						{ 41, 470, 598, 232, 147, 18, 14 },
+						{ 62, 2, 598, 232, 147, 18, 14 },
+						{ 60, 735, 308, 232, 148, 18, 13 },
+						{ 60, 325, 2, 234, 151, 16, 10 },
+						{ 59, 752, 504, 242, 157, 8, 4 },
+						{ 59, 770, 2, 250, 161, 0, 0 },
+						{ 59, 2, 178, 250, 161, 0, 0 },
+						{ 59, 254, 178, 250, 161, 0, 0 },
+						{ 59, 506, 178, 250, 161, 0, 0 },
+						{ 59, 758, 178, 250, 161, 0, 0 },
+						{ 59, 2, 341, 250, 161, 0, 0 },
+						{ 59, 254, 341, 250, 161, 0, 0 },
+						{ 59, 506, 341, 250, 161, 0, 0 },
+						{ 59, 254, 504, 249, 160, 1, 1 },
+						{ 59, 505, 504, 245, 159, 5, 2 },
+						{ 59, 446, 667, 240, 155, 10, 6 },
+						{ 60, 476, 156, 233, 150, 17, 11 },
+						{ 62, 236, 598, 232, 147, 18, 14 },
+						{ 62, 470, 598, 232, 147, 18, 14 },
 					},
 				},
 				boil = {
@@ -24540,8 +27752,8 @@ return {
 					ox = 250,
 					oy = 161,
 					frames = {
-						{ 39, 325, 2, 234, 151, 16, 10 },
-						{ 38, 506, 178, 250, 161, 0, 0 },
+						{ 60, 325, 2, 234, 151, 16, 10 },
+						{ 59, 506, 178, 250, 161, 0, 0 },
 					},
 				},
 				stagger = {
@@ -24551,14 +27763,14 @@ return {
 					ox = 255,
 					oy = 147,
 					frames = {
-						{ 41, 704, 598, 232, 147, 23, 0 },
-						{ 41, 2, 747, 232, 147, 23, 0 },
-						{ 39, 236, 459, 255, 147, 0, 0 },
-						{ 39, 750, 459, 253, 147, 2, 0 },
-						{ 39, 2, 609, 253, 147, 2, 0 },
-						{ 39, 257, 609, 253, 147, 2, 0 },
-						{ 39, 512, 609, 253, 147, 2, 0 },
-						{ 39, 767, 609, 253, 147, 2, 0 },
+						{ 62, 704, 598, 232, 147, 23, 0 },
+						{ 62, 2, 747, 232, 147, 23, 0 },
+						{ 60, 236, 459, 255, 147, 0, 0 },
+						{ 60, 750, 459, 253, 147, 2, 0 },
+						{ 60, 2, 609, 253, 147, 2, 0 },
+						{ 60, 257, 609, 253, 147, 2, 0 },
+						{ 60, 512, 609, 253, 147, 2, 0 },
+						{ 60, 767, 609, 253, 147, 2, 0 },
 					},
 				},
 				shift2 = {
@@ -24568,26 +27780,26 @@ return {
 					ox = 250,
 					oy = 161,
 					frames = {
-						{ 38, 770, 2, 250, 161, 0, 0 },
-						{ 38, 770, 2, 250, 161, 0, 0 },
-						{ 38, 770, 2, 250, 161, 0, 0 },
-						{ 38, 770, 2, 250, 161, 0, 0 },
-						{ 38, 2, 667, 220, 157, 30, 4 },
-						{ 38, 2, 667, 220, 157, 30, 4 },
-						{ 38, 2, 667, 220, 157, 30, 4 },
-						{ 38, 2, 667, 220, 157, 30, 4 },
-						{ 43, 244, 440, 160, 130, 90, 31 },
-						{ 43, 244, 440, 160, 130, 90, 31 },
-						{ 43, 244, 440, 160, 130, 90, 31 },
-						{ 43, 244, 440, 160, 130, 90, 31 },
-						{ 44, 346, 2, 90, 108, 160, 53 },
-						{ 44, 346, 2, 90, 108, 160, 53 },
-						{ 44, 346, 2, 90, 108, 160, 53 },
-						{ 44, 346, 2, 90, 108, 160, 53 },
-						{ 44, 284, 209, 20, 73, 230, 83 },
-						{ 44, 284, 209, 20, 73, 230, 83 },
-						{ 44, 284, 209, 20, 73, 230, 83 },
-						{ 44, 284, 209, 20, 73, 230, 83 },
+						{ 59, 770, 2, 250, 161, 0, 0 },
+						{ 59, 770, 2, 250, 161, 0, 0 },
+						{ 59, 770, 2, 250, 161, 0, 0 },
+						{ 59, 770, 2, 250, 161, 0, 0 },
+						{ 59, 2, 667, 220, 157, 30, 4 },
+						{ 59, 2, 667, 220, 157, 30, 4 },
+						{ 59, 2, 667, 220, 157, 30, 4 },
+						{ 59, 2, 667, 220, 157, 30, 4 },
+						{ 64, 244, 440, 160, 130, 90, 31 },
+						{ 64, 244, 440, 160, 130, 90, 31 },
+						{ 64, 244, 440, 160, 130, 90, 31 },
+						{ 64, 244, 440, 160, 130, 90, 31 },
+						{ 65, 346, 2, 90, 108, 160, 53 },
+						{ 65, 346, 2, 90, 108, 160, 53 },
+						{ 65, 346, 2, 90, 108, 160, 53 },
+						{ 65, 346, 2, 90, 108, 160, 53 },
+						{ 65, 284, 209, 20, 73, 230, 83 },
+						{ 65, 284, 209, 20, 73, 230, 83 },
+						{ 65, 284, 209, 20, 73, 230, 83 },
+						{ 65, 284, 209, 20, 73, 230, 83 },
 					},
 				},
 				spawn2 = {
@@ -24597,26 +27809,26 @@ return {
 					ox = 0,
 					oy = 147,
 					frames = {
-						{ 44, 36, 499, 32, 53, 0, 94 },
-						{ 44, 36, 499, 32, 53, 0, 94 },
-						{ 44, 36, 499, 32, 53, 0, 94 },
-						{ 44, 883, 117, 102, 82, 0, 65 },
-						{ 44, 883, 117, 102, 82, 0, 65 },
-						{ 44, 883, 117, 102, 82, 0, 65 },
-						{ 43, 2, 704, 172, 125, 0, 22 },
-						{ 43, 2, 704, 172, 125, 0, 22 },
-						{ 43, 2, 704, 172, 125, 0, 22 },
-						{ 43, 689, 2, 217, 147, 0, 0 },
-						{ 43, 689, 2, 217, 147, 0, 0 },
-						{ 43, 689, 2, 217, 147, 0, 0 },
-						{ 41, 236, 747, 232, 147, 0, 0 },
-						{ 41, 236, 747, 232, 147, 0, 0 },
-						{ 41, 236, 747, 232, 147, 0, 0 },
-						{ 41, 236, 747, 232, 147, 0, 0 },
-						{ 41, 236, 747, 232, 147, 0, 0 },
-						{ 41, 236, 747, 232, 147, 0, 0 },
-						{ 41, 236, 747, 232, 147, 0, 0 },
-						{ 41, 236, 747, 232, 147, 0, 0 },
+						{ 65, 36, 499, 32, 53, 0, 94 },
+						{ 65, 36, 499, 32, 53, 0, 94 },
+						{ 65, 36, 499, 32, 53, 0, 94 },
+						{ 65, 883, 117, 102, 82, 0, 65 },
+						{ 65, 883, 117, 102, 82, 0, 65 },
+						{ 65, 883, 117, 102, 82, 0, 65 },
+						{ 64, 2, 704, 172, 125, 0, 22 },
+						{ 64, 2, 704, 172, 125, 0, 22 },
+						{ 64, 2, 704, 172, 125, 0, 22 },
+						{ 64, 689, 2, 217, 147, 0, 0 },
+						{ 64, 689, 2, 217, 147, 0, 0 },
+						{ 64, 689, 2, 217, 147, 0, 0 },
+						{ 62, 236, 747, 232, 147, 0, 0 },
+						{ 62, 236, 747, 232, 147, 0, 0 },
+						{ 62, 236, 747, 232, 147, 0, 0 },
+						{ 62, 236, 747, 232, 147, 0, 0 },
+						{ 62, 236, 747, 232, 147, 0, 0 },
+						{ 62, 236, 747, 232, 147, 0, 0 },
+						{ 62, 236, 747, 232, 147, 0, 0 },
+						{ 62, 236, 747, 232, 147, 0, 0 },
 					},
 				},
 				idle2 = {
@@ -24626,14 +27838,14 @@ return {
 					ox = 0,
 					oy = 149,
 					frames = {
-						{ 41, 236, 747, 232, 147, 0, 2 },
-						{ 41, 470, 747, 232, 147, 0, 2 },
-						{ 41, 704, 747, 232, 147, 0, 2 },
-						{ 39, 2, 459, 232, 148, 0, 1 },
-						{ 39, 2, 308, 232, 149, 0, 0 },
-						{ 39, 2, 459, 232, 148, 0, 1 },
-						{ 41, 704, 747, 232, 147, 0, 2 },
-						{ 41, 470, 747, 232, 147, 0, 2 },
+						{ 62, 236, 747, 232, 147, 0, 2 },
+						{ 62, 470, 747, 232, 147, 0, 2 },
+						{ 62, 704, 747, 232, 147, 0, 2 },
+						{ 60, 2, 459, 232, 148, 0, 1 },
+						{ 60, 2, 308, 232, 149, 0, 0 },
+						{ 60, 2, 459, 232, 148, 0, 1 },
+						{ 62, 704, 747, 232, 147, 0, 2 },
+						{ 62, 470, 747, 232, 147, 0, 2 },
 					},
 				},
 				slamR = {
@@ -24643,28 +27855,28 @@ return {
 					ox = 0,
 					oy = 177,
 					frames = {
-						{ 42, 2, 2, 232, 147, 0, 30 },
-						{ 42, 2, 2, 232, 147, 0, 30 },
-						{ 42, 236, 2, 232, 147, 0, 30 },
-						{ 42, 236, 2, 232, 147, 0, 30 },
-						{ 38, 2, 826, 230, 154, 0, 23 },
-						{ 38, 2, 826, 230, 154, 0, 23 },
-						{ 39, 239, 156, 235, 150, 0, 11 },
-						{ 39, 239, 156, 235, 150, 0, 11 },
-						{ 43, 492, 831, 238, 117, 0, 0 },
-						{ 43, 492, 831, 238, 117, 0, 0 },
-						{ 43, 2, 440, 240, 131, 0, 16 },
-						{ 42, 470, 2, 232, 147, 0, 30 },
-						{ 42, 470, 2, 232, 147, 0, 30 },
-						{ 42, 704, 2, 232, 147, 0, 30 },
-						{ 42, 704, 2, 232, 147, 0, 30 },
-						{ 42, 2, 151, 232, 147, 0, 30 },
-						{ 42, 2, 151, 232, 147, 0, 30 },
-						{ 42, 236, 151, 232, 147, 0, 30 },
-						{ 42, 236, 151, 232, 147, 0, 30 },
-						{ 42, 470, 151, 232, 147, 0, 30 },
-						{ 42, 470, 151, 232, 147, 0, 30 },
-						{ 42, 704, 151, 232, 147, 0, 30 },
+						{ 63, 2, 2, 232, 147, 0, 30 },
+						{ 63, 2, 2, 232, 147, 0, 30 },
+						{ 63, 236, 2, 232, 147, 0, 30 },
+						{ 63, 236, 2, 232, 147, 0, 30 },
+						{ 59, 2, 826, 230, 154, 0, 23 },
+						{ 59, 2, 826, 230, 154, 0, 23 },
+						{ 60, 239, 156, 235, 150, 0, 11 },
+						{ 60, 239, 156, 235, 150, 0, 11 },
+						{ 64, 492, 831, 238, 117, 0, 0 },
+						{ 64, 492, 831, 238, 117, 0, 0 },
+						{ 64, 2, 440, 240, 131, 0, 16 },
+						{ 63, 470, 2, 232, 147, 0, 30 },
+						{ 63, 470, 2, 232, 147, 0, 30 },
+						{ 63, 704, 2, 232, 147, 0, 30 },
+						{ 63, 704, 2, 232, 147, 0, 30 },
+						{ 63, 2, 151, 232, 147, 0, 30 },
+						{ 63, 2, 151, 232, 147, 0, 30 },
+						{ 63, 236, 151, 232, 147, 0, 30 },
+						{ 63, 236, 151, 232, 147, 0, 30 },
+						{ 63, 470, 151, 232, 147, 0, 30 },
+						{ 63, 470, 151, 232, 147, 0, 30 },
+						{ 63, 704, 151, 232, 147, 0, 30 },
 					},
 				},
 				grabR = {
@@ -24674,23 +27886,23 @@ return {
 					ox = 0,
 					oy = 173,
 					frames = {
-						{ 42, 2, 2, 232, 147, 0, 26 },
-						{ 42, 2, 2, 232, 147, 0, 26 },
-						{ 42, 2, 300, 232, 147, 0, 26 },
-						{ 38, 2, 826, 230, 154, 0, 19 },
-						{ 38, 2, 826, 230, 154, 0, 19 },
-						{ 43, 502, 573, 239, 128, 0, 2 },
-						{ 43, 732, 831, 240, 115, 0, 0 },
-						{ 43, 732, 831, 240, 115, 0, 0 },
-						{ 43, 2, 440, 240, 131, 0, 12 },
-						{ 42, 470, 2, 232, 147, 0, 26 },
-						{ 42, 236, 300, 232, 147, 0, 26 },
-						{ 42, 470, 300, 232, 147, 0, 26 },
-						{ 42, 470, 300, 232, 147, 0, 26 },
-						{ 42, 704, 300, 232, 147, 0, 26 },
-						{ 42, 2, 449, 232, 147, 0, 26 },
-						{ 42, 2, 449, 232, 147, 0, 26 },
-						{ 42, 704, 151, 232, 147, 0, 26 },
+						{ 63, 2, 2, 232, 147, 0, 26 },
+						{ 63, 2, 2, 232, 147, 0, 26 },
+						{ 63, 2, 300, 232, 147, 0, 26 },
+						{ 59, 2, 826, 230, 154, 0, 19 },
+						{ 59, 2, 826, 230, 154, 0, 19 },
+						{ 64, 502, 573, 239, 128, 0, 2 },
+						{ 64, 732, 831, 240, 115, 0, 0 },
+						{ 64, 732, 831, 240, 115, 0, 0 },
+						{ 64, 2, 440, 240, 131, 0, 12 },
+						{ 63, 470, 2, 232, 147, 0, 26 },
+						{ 63, 236, 300, 232, 147, 0, 26 },
+						{ 63, 470, 300, 232, 147, 0, 26 },
+						{ 63, 470, 300, 232, 147, 0, 26 },
+						{ 63, 704, 300, 232, 147, 0, 26 },
+						{ 63, 2, 449, 232, 147, 0, 26 },
+						{ 63, 2, 449, 232, 147, 0, 26 },
+						{ 63, 704, 151, 232, 147, 0, 26 },
 					},
 				},
 				grab = {
@@ -24700,10 +27912,10 @@ return {
 					ox = 0,
 					oy = 173,
 					frames = {
-						{ 43, 502, 573, 239, 128, 0, 2 },
-						{ 43, 502, 573, 239, 128, 0, 2 },
-						{ 43, 732, 831, 240, 115, 0, 0 },
-						{ 43, 732, 831, 240, 115, 0, 0 },
+						{ 64, 502, 573, 239, 128, 0, 2 },
+						{ 64, 502, 573, 239, 128, 0, 2 },
+						{ 64, 732, 831, 240, 115, 0, 0 },
+						{ 64, 732, 831, 240, 115, 0, 0 },
 					},
 				},
 				throwR2 = {
@@ -24713,24 +27925,24 @@ return {
 					ox = 0,
 					oy = 149,
 					frames = {
-						{ 42, 236, 449, 232, 147, 0, 2 },
-						{ 42, 470, 449, 232, 147, 0, 2 },
-						{ 42, 704, 449, 232, 147, 0, 2 },
-						{ 42, 2, 598, 232, 147, 0, 2 },
-						{ 43, 713, 151, 237, 141, 0, 0 },
-						{ 43, 713, 151, 237, 141, 0, 0 },
-						{ 43, 713, 151, 237, 141, 0, 0 },
-						{ 43, 713, 151, 237, 141, 0, 0 },
-						{ 43, 713, 151, 237, 141, 0, 0 },
-						{ 43, 713, 151, 237, 141, 0, 0 },
-						{ 43, 713, 151, 237, 141, 0, 0 },
-						{ 43, 713, 151, 237, 141, 0, 0 },
-						{ 42, 236, 598, 232, 147, 0, 2 },
-						{ 42, 470, 598, 232, 147, 0, 2 },
-						{ 42, 704, 598, 232, 147, 0, 2 },
-						{ 42, 2, 747, 232, 147, 0, 2 },
-						{ 42, 236, 747, 232, 147, 0, 2 },
-						{ 42, 470, 747, 232, 147, 0, 2 },
+						{ 63, 236, 449, 232, 147, 0, 2 },
+						{ 63, 470, 449, 232, 147, 0, 2 },
+						{ 63, 704, 449, 232, 147, 0, 2 },
+						{ 63, 2, 598, 232, 147, 0, 2 },
+						{ 64, 713, 151, 237, 141, 0, 0 },
+						{ 64, 713, 151, 237, 141, 0, 0 },
+						{ 64, 713, 151, 237, 141, 0, 0 },
+						{ 64, 713, 151, 237, 141, 0, 0 },
+						{ 64, 713, 151, 237, 141, 0, 0 },
+						{ 64, 713, 151, 237, 141, 0, 0 },
+						{ 64, 713, 151, 237, 141, 0, 0 },
+						{ 64, 713, 151, 237, 141, 0, 0 },
+						{ 63, 236, 598, 232, 147, 0, 2 },
+						{ 63, 470, 598, 232, 147, 0, 2 },
+						{ 63, 704, 598, 232, 147, 0, 2 },
+						{ 63, 2, 747, 232, 147, 0, 2 },
+						{ 63, 236, 747, 232, 147, 0, 2 },
+						{ 63, 470, 747, 232, 147, 0, 2 },
 					},
 				},
 				fount = {
@@ -24740,25 +27952,25 @@ return {
 					ox = 0,
 					oy = 158,
 					frames = {
-						{ 42, 704, 747, 232, 147, 0, 11 },
-						{ 43, 238, 151, 234, 145, 0, 10 },
-						{ 43, 252, 573, 248, 129, 0, 3 },
-						{ 43, 2, 831, 248, 122, 0, 0 },
-						{ 40, 758, 151, 250, 147, 0, 11 },
-						{ 40, 758, 151, 250, 147, 0, 11 },
-						{ 40, 2, 300, 250, 147, 0, 11 },
-						{ 40, 254, 300, 250, 147, 0, 11 },
-						{ 40, 506, 300, 250, 147, 0, 11 },
-						{ 40, 758, 300, 250, 147, 0, 11 },
-						{ 40, 2, 449, 250, 147, 0, 11 },
-						{ 40, 2, 449, 250, 147, 0, 11 },
-						{ 40, 2, 449, 250, 147, 0, 11 },
-						{ 40, 2, 449, 250, 147, 0, 11 },
-						{ 42, 2, 151, 232, 147, 0, 11 },
-						{ 42, 2, 449, 232, 147, 0, 11 },
-						{ 42, 704, 151, 232, 147, 0, 11 },
-						{ 42, 704, 151, 232, 147, 0, 11 },
-						{ 42, 704, 151, 232, 147, 0, 11 },
+						{ 63, 704, 747, 232, 147, 0, 11 },
+						{ 64, 238, 151, 234, 145, 0, 10 },
+						{ 64, 252, 573, 248, 129, 0, 3 },
+						{ 64, 2, 831, 248, 122, 0, 0 },
+						{ 61, 758, 151, 250, 147, 0, 11 },
+						{ 61, 758, 151, 250, 147, 0, 11 },
+						{ 61, 2, 300, 250, 147, 0, 11 },
+						{ 61, 254, 300, 250, 147, 0, 11 },
+						{ 61, 506, 300, 250, 147, 0, 11 },
+						{ 61, 758, 300, 250, 147, 0, 11 },
+						{ 61, 2, 449, 250, 147, 0, 11 },
+						{ 61, 2, 449, 250, 147, 0, 11 },
+						{ 61, 2, 449, 250, 147, 0, 11 },
+						{ 61, 2, 449, 250, 147, 0, 11 },
+						{ 63, 2, 151, 232, 147, 0, 11 },
+						{ 63, 2, 449, 232, 147, 0, 11 },
+						{ 63, 704, 151, 232, 147, 0, 11 },
+						{ 63, 704, 151, 232, 147, 0, 11 },
+						{ 63, 704, 151, 232, 147, 0, 11 },
 					},
 				},
 				boil2 = {
@@ -24768,8 +27980,8 @@ return {
 					ox = 0,
 					oy = 161,
 					frames = {
-						{ 39, 561, 2, 234, 151, 0, 10 },
-						{ 38, 758, 341, 250, 161, 0, 0 },
+						{ 60, 561, 2, 234, 151, 0, 10 },
+						{ 59, 758, 341, 250, 161, 0, 0 },
 					},
 				},
 				stagger2 = {
@@ -24779,14 +27991,14 @@ return {
 					ox = 0,
 					oy = 147,
 					frames = {
-						{ 43, 2, 2, 232, 147, 0, 0 },
-						{ 43, 236, 2, 232, 147, 0, 0 },
-						{ 39, 493, 459, 255, 147, 0, 0 },
-						{ 39, 2, 758, 253, 147, 0, 0 },
-						{ 39, 257, 758, 253, 147, 0, 0 },
-						{ 39, 512, 758, 253, 147, 0, 0 },
-						{ 39, 767, 758, 253, 147, 0, 0 },
-						{ 40, 2, 2, 253, 147, 0, 0 },
+						{ 64, 2, 2, 232, 147, 0, 0 },
+						{ 64, 236, 2, 232, 147, 0, 0 },
+						{ 60, 493, 459, 255, 147, 0, 0 },
+						{ 60, 2, 758, 253, 147, 0, 0 },
+						{ 60, 257, 758, 253, 147, 0, 0 },
+						{ 60, 512, 758, 253, 147, 0, 0 },
+						{ 60, 767, 758, 253, 147, 0, 0 },
+						{ 61, 2, 2, 253, 147, 0, 0 },
 					},
 				},
 				shift3 = {
@@ -24796,26 +28008,26 @@ return {
 					ox = 0,
 					oy = 161,
 					frames = {
-						{ 38, 2, 504, 250, 161, 0, 0 },
-						{ 38, 2, 504, 250, 161, 0, 0 },
-						{ 38, 2, 504, 250, 161, 0, 0 },
-						{ 38, 2, 504, 250, 161, 0, 0 },
-						{ 38, 224, 667, 220, 157, 0, 4 },
-						{ 38, 224, 667, 220, 157, 0, 4 },
-						{ 38, 224, 667, 220, 157, 0, 4 },
-						{ 38, 224, 667, 220, 157, 0, 4 },
-						{ 43, 406, 440, 160, 130, 0, 31 },
-						{ 43, 406, 440, 160, 130, 0, 31 },
-						{ 43, 406, 440, 160, 130, 0, 31 },
-						{ 43, 406, 440, 160, 130, 0, 31 },
-						{ 44, 438, 2, 90, 108, 0, 53 },
-						{ 44, 438, 2, 90, 108, 0, 53 },
-						{ 44, 438, 2, 90, 108, 0, 53 },
-						{ 44, 438, 2, 90, 108, 0, 53 },
-						{ 44, 306, 209, 20, 73, 0, 83 },
-						{ 44, 306, 209, 20, 73, 0, 83 },
-						{ 44, 306, 209, 20, 73, 0, 83 },
-						{ 44, 306, 209, 20, 73, 0, 83 },
+						{ 59, 2, 504, 250, 161, 0, 0 },
+						{ 59, 2, 504, 250, 161, 0, 0 },
+						{ 59, 2, 504, 250, 161, 0, 0 },
+						{ 59, 2, 504, 250, 161, 0, 0 },
+						{ 59, 224, 667, 220, 157, 0, 4 },
+						{ 59, 224, 667, 220, 157, 0, 4 },
+						{ 59, 224, 667, 220, 157, 0, 4 },
+						{ 59, 224, 667, 220, 157, 0, 4 },
+						{ 64, 406, 440, 160, 130, 0, 31 },
+						{ 64, 406, 440, 160, 130, 0, 31 },
+						{ 64, 406, 440, 160, 130, 0, 31 },
+						{ 64, 406, 440, 160, 130, 0, 31 },
+						{ 65, 438, 2, 90, 108, 0, 53 },
+						{ 65, 438, 2, 90, 108, 0, 53 },
+						{ 65, 438, 2, 90, 108, 0, 53 },
+						{ 65, 438, 2, 90, 108, 0, 53 },
+						{ 65, 306, 209, 20, 73, 0, 83 },
+						{ 65, 306, 209, 20, 73, 0, 83 },
+						{ 65, 306, 209, 20, 73, 0, 83 },
+						{ 65, 306, 209, 20, 73, 0, 83 },
 					},
 				},
 				spawn3 = {
@@ -24825,31 +28037,31 @@ return {
 					ox = 157,
 					oy = 180,
 					frames = {
-						{ 44, 500, 434, 173, 56, 71, 124 },
-						{ 44, 500, 434, 173, 56, 71, 124 },
-						{ 44, 500, 434, 173, 56, 71, 124 },
-						{ 44, 500, 434, 173, 56, 71, 124 },
-						{ 44, 562, 2, 279, 100, 18, 80 },
-						{ 44, 562, 2, 279, 100, 18, 80 },
-						{ 44, 562, 2, 279, 100, 18, 80 },
-						{ 44, 562, 2, 279, 100, 18, 80 },
-						{ 43, 2, 298, 315, 140, 0, 40 },
-						{ 43, 2, 298, 315, 140, 0, 40 },
-						{ 43, 2, 298, 315, 140, 0, 40 },
-						{ 43, 2, 298, 315, 140, 0, 40 },
-						{ 38, 420, 2, 315, 168, 0, 12 },
-						{ 38, 420, 2, 315, 168, 0, 12 },
-						{ 38, 420, 2, 315, 168, 0, 12 },
-						{ 38, 420, 2, 315, 168, 0, 12 },
-						{ 37, 636, 378, 315, 180, 0, 0 },
-						{ 37, 636, 378, 315, 180, 0, 0 },
-						{ 37, 636, 378, 315, 180, 0, 0 },
-						{ 37, 636, 378, 315, 180, 0, 0 },
-						{ 37, 636, 378, 315, 180, 0, 0 },
-						{ 37, 636, 378, 315, 180, 0, 0 },
-						{ 37, 636, 378, 315, 180, 0, 0 },
-						{ 37, 636, 378, 315, 180, 0, 0 },
-						{ 37, 636, 378, 315, 180, 0, 0 },
+						{ 65, 500, 434, 173, 56, 71, 124 },
+						{ 65, 500, 434, 173, 56, 71, 124 },
+						{ 65, 500, 434, 173, 56, 71, 124 },
+						{ 65, 500, 434, 173, 56, 71, 124 },
+						{ 65, 562, 2, 279, 100, 18, 80 },
+						{ 65, 562, 2, 279, 100, 18, 80 },
+						{ 65, 562, 2, 279, 100, 18, 80 },
+						{ 65, 562, 2, 279, 100, 18, 80 },
+						{ 64, 2, 298, 315, 140, 0, 40 },
+						{ 64, 2, 298, 315, 140, 0, 40 },
+						{ 64, 2, 298, 315, 140, 0, 40 },
+						{ 64, 2, 298, 315, 140, 0, 40 },
+						{ 59, 420, 2, 315, 168, 0, 12 },
+						{ 59, 420, 2, 315, 168, 0, 12 },
+						{ 59, 420, 2, 315, 168, 0, 12 },
+						{ 59, 420, 2, 315, 168, 0, 12 },
+						{ 58, 636, 378, 315, 180, 0, 0 },
+						{ 58, 636, 378, 315, 180, 0, 0 },
+						{ 58, 636, 378, 315, 180, 0, 0 },
+						{ 58, 636, 378, 315, 180, 0, 0 },
+						{ 58, 636, 378, 315, 180, 0, 0 },
+						{ 58, 636, 378, 315, 180, 0, 0 },
+						{ 58, 636, 378, 315, 180, 0, 0 },
+						{ 58, 636, 378, 315, 180, 0, 0 },
+						{ 58, 636, 378, 315, 180, 0, 0 },
 					},
 				},
 				idle3 = {
@@ -24859,14 +28071,14 @@ return {
 					ox = 157,
 					oy = 217,
 					frames = {
-						{ 37, 636, 378, 315, 180, 0, 37 },
-						{ 37, 444, 191, 315, 184, 0, 33 },
-						{ 36, 642, 2, 315, 194, 0, 23 },
-						{ 34, 626, 2, 315, 207, 0, 10 },
-						{ 33, 522, 240, 315, 217, 0, 0 },
-						{ 34, 626, 2, 315, 207, 0, 10 },
-						{ 36, 642, 2, 315, 194, 0, 23 },
-						{ 37, 444, 191, 315, 184, 0, 33 },
+						{ 58, 636, 378, 315, 180, 0, 37 },
+						{ 58, 444, 191, 315, 184, 0, 33 },
+						{ 57, 642, 2, 315, 194, 0, 23 },
+						{ 55, 626, 2, 315, 207, 0, 10 },
+						{ 54, 522, 240, 315, 217, 0, 0 },
+						{ 55, 626, 2, 315, 207, 0, 10 },
+						{ 57, 642, 2, 315, 194, 0, 23 },
+						{ 58, 444, 191, 315, 184, 0, 33 },
 					},
 				},
 				flinch = {
@@ -24876,28 +28088,28 @@ return {
 					ox = 164,
 					oy = 207,
 					frames = {
-						{ 37, 2, 564, 315, 180, 7, 27 },
-						{ 37, 2, 564, 315, 180, 7, 27 },
-						{ 37, 2, 564, 315, 180, 7, 27 },
-						{ 37, 2, 378, 315, 184, 7, 23 },
-						{ 37, 125, 191, 317, 184, 6, 23 },
-						{ 37, 125, 191, 317, 184, 6, 23 },
-						{ 37, 125, 191, 317, 184, 6, 23 },
-						{ 37, 125, 191, 317, 184, 6, 23 },
-						{ 36, 2, 784, 321, 188, 4, 19 },
-						{ 36, 2, 784, 321, 188, 4, 19 },
-						{ 36, 2, 784, 321, 188, 4, 19 },
-						{ 37, 321, 2, 329, 186, 0, 21 },
-						{ 36, 638, 784, 330, 187, 0, 20 },
-						{ 36, 630, 591, 328, 189, 1, 18 },
-						{ 35, 2, 209, 315, 204, 7, 3 },
-						{ 35, 2, 209, 315, 204, 7, 3 },
-						{ 34, 2, 630, 315, 206, 7, 1 },
-						{ 34, 2, 630, 315, 206, 7, 1 },
-						{ 34, 2, 212, 315, 207, 7, 0 },
-						{ 34, 319, 212, 315, 207, 7, 0 },
-						{ 34, 319, 212, 315, 207, 7, 0 },
-						{ 35, 327, 617, 315, 198, 7, 9 },
+						{ 58, 2, 564, 315, 180, 7, 27 },
+						{ 58, 2, 564, 315, 180, 7, 27 },
+						{ 58, 2, 564, 315, 180, 7, 27 },
+						{ 58, 2, 378, 315, 184, 7, 23 },
+						{ 58, 125, 191, 317, 184, 6, 23 },
+						{ 58, 125, 191, 317, 184, 6, 23 },
+						{ 58, 125, 191, 317, 184, 6, 23 },
+						{ 58, 125, 191, 317, 184, 6, 23 },
+						{ 57, 2, 784, 321, 188, 4, 19 },
+						{ 57, 2, 784, 321, 188, 4, 19 },
+						{ 57, 2, 784, 321, 188, 4, 19 },
+						{ 58, 321, 2, 329, 186, 0, 21 },
+						{ 57, 638, 784, 330, 187, 0, 20 },
+						{ 57, 630, 591, 328, 189, 1, 18 },
+						{ 56, 2, 209, 315, 204, 7, 3 },
+						{ 56, 2, 209, 315, 204, 7, 3 },
+						{ 55, 2, 630, 315, 206, 7, 1 },
+						{ 55, 2, 630, 315, 206, 7, 1 },
+						{ 55, 2, 212, 315, 207, 7, 0 },
+						{ 55, 319, 212, 315, 207, 7, 0 },
+						{ 55, 319, 212, 315, 207, 7, 0 },
+						{ 56, 327, 617, 315, 198, 7, 9 },
 					},
 				},
 				flinchL = {
@@ -24907,28 +28119,28 @@ return {
 					ox = 169,
 					oy = 207,
 					frames = {
-						{ 37, 2, 564, 315, 180, 12, 27 },
-						{ 37, 2, 564, 315, 180, 12, 27 },
-						{ 37, 2, 564, 315, 180, 12, 27 },
-						{ 37, 2, 378, 315, 184, 7, 23 },
-						{ 37, 125, 191, 317, 184, 6, 23 },
-						{ 37, 125, 191, 317, 184, 6, 23 },
-						{ 37, 125, 191, 317, 184, 6, 23 },
-						{ 37, 125, 191, 317, 184, 6, 23 },
-						{ 36, 2, 784, 321, 188, 4, 19 },
-						{ 36, 2, 784, 321, 188, 4, 19 },
-						{ 36, 2, 784, 321, 188, 4, 19 },
-						{ 37, 321, 2, 329, 186, 0, 21 },
-						{ 36, 638, 784, 330, 187, 0, 20 },
-						{ 36, 630, 591, 328, 189, 1, 18 },
-						{ 35, 2, 209, 315, 204, 7, 3 },
-						{ 35, 2, 209, 315, 204, 7, 3 },
-						{ 34, 2, 630, 315, 206, 7, 1 },
-						{ 34, 2, 630, 315, 206, 7, 1 },
-						{ 34, 2, 212, 315, 207, 7, 0 },
-						{ 34, 319, 212, 315, 207, 7, 0 },
-						{ 34, 319, 212, 315, 207, 7, 0 },
-						{ 35, 327, 617, 315, 198, 7, 9 },
+						{ 58, 2, 564, 315, 180, 12, 27 },
+						{ 58, 2, 564, 315, 180, 12, 27 },
+						{ 58, 2, 564, 315, 180, 12, 27 },
+						{ 58, 2, 378, 315, 184, 7, 23 },
+						{ 58, 125, 191, 317, 184, 6, 23 },
+						{ 58, 125, 191, 317, 184, 6, 23 },
+						{ 58, 125, 191, 317, 184, 6, 23 },
+						{ 58, 125, 191, 317, 184, 6, 23 },
+						{ 57, 2, 784, 321, 188, 4, 19 },
+						{ 57, 2, 784, 321, 188, 4, 19 },
+						{ 57, 2, 784, 321, 188, 4, 19 },
+						{ 58, 321, 2, 329, 186, 0, 21 },
+						{ 57, 638, 784, 330, 187, 0, 20 },
+						{ 57, 630, 591, 328, 189, 1, 18 },
+						{ 56, 2, 209, 315, 204, 7, 3 },
+						{ 56, 2, 209, 315, 204, 7, 3 },
+						{ 55, 2, 630, 315, 206, 7, 1 },
+						{ 55, 2, 630, 315, 206, 7, 1 },
+						{ 55, 2, 212, 315, 207, 7, 0 },
+						{ 55, 319, 212, 315, 207, 7, 0 },
+						{ 55, 319, 212, 315, 207, 7, 0 },
+						{ 56, 327, 617, 315, 198, 7, 9 },
 					},
 				},
 				flinchR = {
@@ -24938,28 +28150,28 @@ return {
 					ox = 159,
 					oy = 207,
 					frames = {
-						{ 37, 2, 564, 315, 180, 2, 27 },
-						{ 37, 2, 564, 315, 180, 2, 27 },
-						{ 37, 2, 564, 315, 180, 2, 27 },
-						{ 37, 2, 378, 315, 184, 7, 23 },
-						{ 37, 125, 191, 317, 184, 6, 23 },
-						{ 37, 125, 191, 317, 184, 6, 23 },
-						{ 37, 125, 191, 317, 184, 6, 23 },
-						{ 37, 125, 191, 317, 184, 6, 23 },
-						{ 36, 2, 784, 321, 188, 4, 19 },
-						{ 36, 2, 784, 321, 188, 4, 19 },
-						{ 36, 2, 784, 321, 188, 4, 19 },
-						{ 37, 321, 2, 329, 186, 0, 21 },
-						{ 36, 638, 784, 330, 187, 0, 20 },
-						{ 36, 630, 591, 328, 189, 1, 18 },
-						{ 35, 2, 209, 315, 204, 7, 3 },
-						{ 35, 2, 209, 315, 204, 7, 3 },
-						{ 34, 2, 630, 315, 206, 7, 1 },
-						{ 34, 2, 630, 315, 206, 7, 1 },
-						{ 34, 2, 212, 315, 207, 7, 0 },
-						{ 34, 319, 212, 315, 207, 7, 0 },
-						{ 34, 319, 212, 315, 207, 7, 0 },
-						{ 35, 327, 617, 315, 198, 7, 9 },
+						{ 58, 2, 564, 315, 180, 2, 27 },
+						{ 58, 2, 564, 315, 180, 2, 27 },
+						{ 58, 2, 564, 315, 180, 2, 27 },
+						{ 58, 2, 378, 315, 184, 7, 23 },
+						{ 58, 125, 191, 317, 184, 6, 23 },
+						{ 58, 125, 191, 317, 184, 6, 23 },
+						{ 58, 125, 191, 317, 184, 6, 23 },
+						{ 58, 125, 191, 317, 184, 6, 23 },
+						{ 57, 2, 784, 321, 188, 4, 19 },
+						{ 57, 2, 784, 321, 188, 4, 19 },
+						{ 57, 2, 784, 321, 188, 4, 19 },
+						{ 58, 321, 2, 329, 186, 0, 21 },
+						{ 57, 638, 784, 330, 187, 0, 20 },
+						{ 57, 630, 591, 328, 189, 1, 18 },
+						{ 56, 2, 209, 315, 204, 7, 3 },
+						{ 56, 2, 209, 315, 204, 7, 3 },
+						{ 55, 2, 630, 315, 206, 7, 1 },
+						{ 55, 2, 630, 315, 206, 7, 1 },
+						{ 55, 2, 212, 315, 207, 7, 0 },
+						{ 55, 319, 212, 315, 207, 7, 0 },
+						{ 55, 319, 212, 315, 207, 7, 0 },
+						{ 56, 327, 617, 315, 198, 7, 9 },
 					},
 				},
 				pulse = {
@@ -24969,50 +28181,50 @@ return {
 					ox = 157,
 					oy = 211,
 					frames = {
-						{ 37, 319, 564, 315, 180, 0, 31 },
-						{ 37, 319, 378, 315, 182, 0, 29 },
-						{ 37, 652, 2, 315, 185, 0, 26 },
-						{ 36, 325, 784, 311, 188, 2, 23 },
-						{ 36, 319, 591, 309, 190, 3, 21 },
-						{ 36, 319, 591, 309, 190, 3, 21 },
-						{ 36, 632, 396, 310, 192, 3, 19 },
-						{ 36, 319, 396, 311, 192, 2, 19 },
-						{ 36, 319, 200, 313, 194, 1, 17 },
-						{ 36, 319, 200, 313, 194, 1, 17 },
-						{ 36, 634, 200, 313, 194, 1, 17 },
-						{ 36, 325, 2, 315, 196, 0, 15 },
-						{ 36, 325, 2, 315, 196, 0, 15 },
-						{ 35, 315, 817, 315, 197, 0, 14 },
-						{ 35, 315, 817, 315, 197, 0, 14 },
-						{ 35, 632, 817, 315, 197, 0, 14 },
-						{ 35, 632, 817, 315, 197, 0, 14 },
-						{ 35, 644, 617, 313, 198, 1, 13 },
-						{ 35, 644, 617, 313, 198, 1, 13 },
-						{ 35, 2, 817, 311, 198, 2, 13 },
-						{ 35, 630, 415, 309, 199, 3, 12 },
-						{ 35, 630, 415, 309, 199, 3, 12 },
-						{ 35, 2, 415, 309, 200, 3, 11 },
-						{ 35, 319, 209, 313, 204, 1, 7 },
-						{ 35, 319, 2, 313, 205, 1, 6 },
-						{ 35, 319, 2, 313, 205, 1, 6 },
-						{ 35, 2, 2, 315, 205, 0, 6 },
-						{ 35, 2, 2, 315, 205, 0, 6 },
-						{ 34, 319, 630, 315, 206, 0, 5 },
-						{ 34, 319, 630, 315, 206, 0, 5 },
-						{ 34, 636, 630, 315, 206, 0, 5 },
-						{ 34, 636, 630, 315, 206, 0, 5 },
-						{ 34, 636, 212, 315, 207, 0, 4 },
-						{ 34, 636, 212, 315, 207, 0, 4 },
-						{ 34, 636, 212, 315, 207, 0, 4 },
-						{ 34, 2, 421, 312, 207, 2, 4 },
-						{ 34, 2, 2, 310, 208, 3, 3 },
-						{ 34, 2, 2, 310, 208, 3, 3 },
-						{ 34, 314, 2, 310, 208, 3, 3 },
-						{ 34, 316, 421, 310, 207, 3, 4 },
-						{ 33, 321, 683, 312, 209, 2, 2 },
-						{ 33, 636, 470, 314, 211, 1, 0 },
-						{ 33, 2, 470, 315, 211, 0, 0 },
-						{ 33, 319, 470, 315, 211, 0, 0 },
+						{ 58, 319, 564, 315, 180, 0, 31 },
+						{ 58, 319, 378, 315, 182, 0, 29 },
+						{ 58, 652, 2, 315, 185, 0, 26 },
+						{ 57, 325, 784, 311, 188, 2, 23 },
+						{ 57, 319, 591, 309, 190, 3, 21 },
+						{ 57, 319, 591, 309, 190, 3, 21 },
+						{ 57, 632, 396, 310, 192, 3, 19 },
+						{ 57, 319, 396, 311, 192, 2, 19 },
+						{ 57, 319, 200, 313, 194, 1, 17 },
+						{ 57, 319, 200, 313, 194, 1, 17 },
+						{ 57, 634, 200, 313, 194, 1, 17 },
+						{ 57, 325, 2, 315, 196, 0, 15 },
+						{ 57, 325, 2, 315, 196, 0, 15 },
+						{ 56, 315, 817, 315, 197, 0, 14 },
+						{ 56, 315, 817, 315, 197, 0, 14 },
+						{ 56, 632, 817, 315, 197, 0, 14 },
+						{ 56, 632, 817, 315, 197, 0, 14 },
+						{ 56, 644, 617, 313, 198, 1, 13 },
+						{ 56, 644, 617, 313, 198, 1, 13 },
+						{ 56, 2, 817, 311, 198, 2, 13 },
+						{ 56, 630, 415, 309, 199, 3, 12 },
+						{ 56, 630, 415, 309, 199, 3, 12 },
+						{ 56, 2, 415, 309, 200, 3, 11 },
+						{ 56, 319, 209, 313, 204, 1, 7 },
+						{ 56, 319, 2, 313, 205, 1, 6 },
+						{ 56, 319, 2, 313, 205, 1, 6 },
+						{ 56, 2, 2, 315, 205, 0, 6 },
+						{ 56, 2, 2, 315, 205, 0, 6 },
+						{ 55, 319, 630, 315, 206, 0, 5 },
+						{ 55, 319, 630, 315, 206, 0, 5 },
+						{ 55, 636, 630, 315, 206, 0, 5 },
+						{ 55, 636, 630, 315, 206, 0, 5 },
+						{ 55, 636, 212, 315, 207, 0, 4 },
+						{ 55, 636, 212, 315, 207, 0, 4 },
+						{ 55, 636, 212, 315, 207, 0, 4 },
+						{ 55, 2, 421, 312, 207, 2, 4 },
+						{ 55, 2, 2, 310, 208, 3, 3 },
+						{ 55, 2, 2, 310, 208, 3, 3 },
+						{ 55, 314, 2, 310, 208, 3, 3 },
+						{ 55, 316, 421, 310, 207, 3, 4 },
+						{ 54, 321, 683, 312, 209, 2, 2 },
+						{ 54, 636, 470, 314, 211, 1, 0 },
+						{ 54, 2, 470, 315, 211, 0, 0 },
+						{ 54, 319, 470, 315, 211, 0, 0 },
 					},
 				},
 				boil3 = {
@@ -25022,8 +28234,8 @@ return {
 					ox = 164,
 					oy = 187,
 					frames = {
-						{ 37, 2, 2, 317, 187, 6, 0 },
-						{ 37, 321, 2, 329, 186, 0, 1 },
+						{ 58, 2, 2, 317, 187, 6, 0 },
+						{ 58, 321, 2, 329, 186, 0, 1 },
 					},
 				},
 				stagger3 = {
@@ -25033,14 +28245,14 @@ return {
 					ox = 161,
 					oy = 209,
 					frames = {
-						{ 37, 636, 564, 315, 180, 4, 29 },
-						{ 36, 2, 2, 321, 196, 1, 13 },
-						{ 35, 2, 617, 323, 198, 0, 11 },
-						{ 35, 634, 209, 323, 201, 0, 8 },
-						{ 35, 634, 2, 322, 204, 1, 5 },
-						{ 34, 628, 421, 320, 206, 2, 3 },
-						{ 33, 635, 683, 319, 208, 2, 1 },
-						{ 33, 2, 683, 317, 209, 3, 0 },
+						{ 58, 636, 564, 315, 180, 4, 29 },
+						{ 57, 2, 2, 321, 196, 1, 13 },
+						{ 56, 2, 617, 323, 198, 0, 11 },
+						{ 56, 634, 209, 323, 201, 0, 8 },
+						{ 56, 634, 2, 322, 204, 1, 5 },
+						{ 55, 628, 421, 320, 206, 2, 3 },
+						{ 54, 635, 683, 319, 208, 2, 1 },
+						{ 54, 2, 683, 317, 209, 3, 0 },
 					},
 				},
 				sink = {
@@ -25050,18 +28262,18 @@ return {
 					ox = 157,
 					oy = 180,
 					frames = {
-						{ 37, 636, 378, 315, 180, 0, 0 },
-						{ 37, 636, 378, 315, 180, 0, 0 },
-						{ 43, 2, 298, 315, 140, 0, 40 },
-						{ 43, 2, 298, 315, 140, 0, 40 },
-						{ 43, 2, 298, 315, 140, 0, 40 },
-						{ 44, 2, 117, 270, 90, 20, 90 },
-						{ 44, 2, 117, 270, 90, 20, 90 },
-						{ 44, 2, 117, 270, 90, 20, 90 },
-						{ 44, 500, 434, 173, 56, 71, 124 },
-						{ 44, 500, 434, 173, 56, 71, 124 },
-						{ 44, 500, 434, 173, 56, 71, 124 },
-						{ 44, 500, 434, 173, 56, 71, 124 },
+						{ 58, 636, 378, 315, 180, 0, 0 },
+						{ 58, 636, 378, 315, 180, 0, 0 },
+						{ 64, 2, 298, 315, 140, 0, 40 },
+						{ 64, 2, 298, 315, 140, 0, 40 },
+						{ 64, 2, 298, 315, 140, 0, 40 },
+						{ 65, 2, 117, 270, 90, 20, 90 },
+						{ 65, 2, 117, 270, 90, 20, 90 },
+						{ 65, 2, 117, 270, 90, 20, 90 },
+						{ 65, 500, 434, 173, 56, 71, 124 },
+						{ 65, 500, 434, 173, 56, 71, 124 },
+						{ 65, 500, 434, 173, 56, 71, 124 },
+						{ 65, 500, 434, 173, 56, 71, 124 },
 					},
 				},
 				under = {
@@ -25071,8 +28283,8 @@ return {
 					ox = 112,
 					oy = 64,
 					frames = {
-						{ 44, 500, 434, 173, 56, 26, 8 },
-						{ 44, 562, 364, 223, 64, 0, 0 },
+						{ 65, 500, 434, 173, 56, 26, 8 },
+						{ 65, 562, 364, 223, 64, 0, 0 },
 					},
 				},
 				rise = {
@@ -25082,16 +28294,16 @@ return {
 					ox = 157,
 					oy = 180,
 					frames = {
-						{ 44, 2, 117, 270, 90, 20, 90 },
-						{ 44, 2, 117, 270, 90, 20, 90 },
-						{ 44, 2, 117, 270, 90, 20, 90 },
-						{ 43, 2, 298, 315, 140, 0, 40 },
-						{ 43, 2, 298, 315, 140, 0, 40 },
-						{ 43, 2, 298, 315, 140, 0, 40 },
-						{ 37, 636, 378, 315, 180, 0, 0 },
-						{ 37, 636, 378, 315, 180, 0, 0 },
-						{ 37, 636, 378, 315, 180, 0, 0 },
-						{ 37, 636, 378, 315, 180, 0, 0 },
+						{ 65, 2, 117, 270, 90, 20, 90 },
+						{ 65, 2, 117, 270, 90, 20, 90 },
+						{ 65, 2, 117, 270, 90, 20, 90 },
+						{ 64, 2, 298, 315, 140, 0, 40 },
+						{ 64, 2, 298, 315, 140, 0, 40 },
+						{ 64, 2, 298, 315, 140, 0, 40 },
+						{ 58, 636, 378, 315, 180, 0, 0 },
+						{ 58, 636, 378, 315, 180, 0, 0 },
+						{ 58, 636, 378, 315, 180, 0, 0 },
+						{ 58, 636, 378, 315, 180, 0, 0 },
 					},
 				},
 				death = {
@@ -25101,35 +28313,35 @@ return {
 					ox = 160,
 					oy = 199,
 					frames = {
-						{ 37, 2, 746, 315, 180, 3, 19 },
-						{ 36, 2, 591, 315, 191, 3, 8 },
-						{ 36, 2, 591, 315, 191, 3, 8 },
-						{ 35, 313, 415, 315, 199, 3, 0 },
-						{ 35, 313, 415, 315, 199, 3, 0 },
-						{ 36, 2, 200, 315, 194, 3, 5 },
-						{ 36, 2, 200, 315, 194, 3, 5 },
-						{ 36, 2, 396, 315, 193, 3, 6 },
-						{ 36, 2, 396, 315, 193, 3, 6 },
-						{ 38, 234, 826, 321, 153, 0, 46 },
-						{ 38, 234, 826, 321, 153, 0, 46 },
-						{ 39, 2, 2, 321, 152, 0, 47 },
-						{ 39, 2, 2, 321, 152, 0, 47 },
-						{ 38, 557, 826, 321, 153, 0, 46 },
-						{ 44, 2, 2, 321, 113, 0, 86 },
-						{ 44, 2, 2, 321, 113, 0, 86 },
-						{ 44, 2, 2, 321, 113, 0, 86 },
-						{ 44, 2, 2, 321, 113, 0, 86 },
-						{ 44, 2, 2, 321, 113, 0, 86 },
-						{ 44, 2, 434, 264, 63, 28, 136 },
-						{ 44, 2, 434, 264, 63, 28, 136 },
-						{ 44, 2, 434, 264, 63, 28, 136 },
-						{ 44, 2, 434, 264, 63, 28, 136 },
-						{ 44, 2, 434, 264, 63, 28, 136 },
-						{ 44, 2, 736, 144, 29, 88, 170 },
-						{ 44, 2, 736, 144, 29, 88, 170 },
-						{ 44, 2, 736, 144, 29, 88, 170 },
-						{ 44, 2, 736, 144, 29, 88, 170 },
-						{ 44, 2, 736, 144, 29, 88, 170 },
+						{ 58, 2, 746, 315, 180, 3, 19 },
+						{ 57, 2, 591, 315, 191, 3, 8 },
+						{ 57, 2, 591, 315, 191, 3, 8 },
+						{ 56, 313, 415, 315, 199, 3, 0 },
+						{ 56, 313, 415, 315, 199, 3, 0 },
+						{ 57, 2, 200, 315, 194, 3, 5 },
+						{ 57, 2, 200, 315, 194, 3, 5 },
+						{ 57, 2, 396, 315, 193, 3, 6 },
+						{ 57, 2, 396, 315, 193, 3, 6 },
+						{ 59, 234, 826, 321, 153, 0, 46 },
+						{ 59, 234, 826, 321, 153, 0, 46 },
+						{ 60, 2, 2, 321, 152, 0, 47 },
+						{ 60, 2, 2, 321, 152, 0, 47 },
+						{ 59, 557, 826, 321, 153, 0, 46 },
+						{ 65, 2, 2, 321, 113, 0, 86 },
+						{ 65, 2, 2, 321, 113, 0, 86 },
+						{ 65, 2, 2, 321, 113, 0, 86 },
+						{ 65, 2, 2, 321, 113, 0, 86 },
+						{ 65, 2, 2, 321, 113, 0, 86 },
+						{ 65, 2, 434, 264, 63, 28, 136 },
+						{ 65, 2, 434, 264, 63, 28, 136 },
+						{ 65, 2, 434, 264, 63, 28, 136 },
+						{ 65, 2, 434, 264, 63, 28, 136 },
+						{ 65, 2, 434, 264, 63, 28, 136 },
+						{ 65, 2, 736, 144, 29, 88, 170 },
+						{ 65, 2, 736, 144, 29, 88, 170 },
+						{ 65, 2, 736, 144, 29, 88, 170 },
+						{ 65, 2, 736, 144, 29, 88, 170 },
+						{ 65, 2, 736, 144, 29, 88, 170 },
 					},
 				},
 				fx_slam = {
@@ -25139,36 +28351,36 @@ return {
 					ox = 89,
 					oy = 89,
 					frames = {
-						{ 44, 268, 434, 87, 61, 46, 36 },
-						{ 44, 584, 499, 56, 45, 61, 52 },
-						{ 44, 433, 499, 75, 45, 52, 52 },
-						{ 44, 728, 434, 113, 53, 33, 44 },
-						{ 44, 357, 434, 141, 60, 19, 37 },
-						{ 44, 787, 364, 179, 64, 0, 33 },
-						{ 44, 126, 364, 183, 67, 1, 30 },
-						{ 44, 2, 291, 160, 71, 25, 23 },
-						{ 44, 120, 209, 162, 77, 25, 17 },
-						{ 44, 396, 117, 128, 88, 25, 6 },
-						{ 44, 843, 2, 126, 94, 27, 0 },
-						{ 44, 2, 209, 116, 80, 25, 14 },
-						{ 44, 662, 117, 115, 84, 28, 10 },
-						{ 44, 526, 117, 115, 86, 29, 7 },
-						{ 44, 274, 117, 120, 89, 26, 4 },
-						{ 44, 2, 364, 122, 68, 26, 25 },
-						{ 44, 436, 364, 124, 66, 26, 24 },
-						{ 44, 311, 364, 123, 67, 23, 23 },
-						{ 44, 892, 291, 129, 69, 20, 21 },
-						{ 44, 609, 291, 135, 70, 17, 20 },
-						{ 44, 467, 291, 140, 71, 14, 19 },
-						{ 44, 318, 291, 147, 71, 10, 19 },
-						{ 44, 164, 291, 152, 71, 7, 19 },
-						{ 44, 328, 209, 145, 72, 4, 18 },
-						{ 44, 475, 209, 124, 72, 26, 18 },
-						{ 44, 601, 209, 107, 72, 23, 18 },
-						{ 44, 819, 209, 105, 72, 23, 18 },
-						{ 44, 710, 209, 107, 72, 21, 18 },
-						{ 44, 746, 291, 71, 70, 55, 18 },
-						{ 44, 819, 291, 71, 70, 55, 18 },
+						{ 65, 268, 434, 87, 61, 46, 36 },
+						{ 65, 584, 499, 56, 45, 61, 52 },
+						{ 65, 433, 499, 75, 45, 52, 52 },
+						{ 65, 728, 434, 113, 53, 33, 44 },
+						{ 65, 357, 434, 141, 60, 19, 37 },
+						{ 65, 787, 364, 179, 64, 0, 33 },
+						{ 65, 126, 364, 183, 67, 1, 30 },
+						{ 65, 2, 291, 160, 71, 25, 23 },
+						{ 65, 120, 209, 162, 77, 25, 17 },
+						{ 65, 396, 117, 128, 88, 25, 6 },
+						{ 65, 843, 2, 126, 94, 27, 0 },
+						{ 65, 2, 209, 116, 80, 25, 14 },
+						{ 65, 662, 117, 115, 84, 28, 10 },
+						{ 65, 526, 117, 115, 86, 29, 7 },
+						{ 65, 274, 117, 120, 89, 26, 4 },
+						{ 65, 2, 364, 122, 68, 26, 25 },
+						{ 65, 436, 364, 124, 66, 26, 24 },
+						{ 65, 311, 364, 123, 67, 23, 23 },
+						{ 65, 892, 291, 129, 69, 20, 21 },
+						{ 65, 609, 291, 135, 70, 17, 20 },
+						{ 65, 467, 291, 140, 71, 14, 19 },
+						{ 65, 318, 291, 147, 71, 10, 19 },
+						{ 65, 164, 291, 152, 71, 7, 19 },
+						{ 65, 328, 209, 145, 72, 4, 18 },
+						{ 65, 475, 209, 124, 72, 26, 18 },
+						{ 65, 601, 209, 107, 72, 23, 18 },
+						{ 65, 819, 209, 105, 72, 23, 18 },
+						{ 65, 710, 209, 107, 72, 21, 18 },
+						{ 65, 746, 291, 71, 70, 55, 18 },
+						{ 65, 819, 291, 71, 70, 55, 18 },
 					},
 				},
 				fx_splash = {
@@ -25178,26 +28390,26 @@ return {
 					ox = 36,
 					oy = 56,
 					frames = {
-						{ 44, 287, 736, 33, 29, 25, 31 },
-						{ 44, 516, 792, 30, 22, 19, 38 },
-						{ 44, 322, 736, 41, 28, 14, 32 },
-						{ 44, 788, 599, 55, 32, 8, 28 },
-						{ 44, 651, 599, 69, 33, 1, 26 },
-						{ 44, 722, 599, 64, 32, 2, 24 },
-						{ 44, 846, 554, 71, 37, 0, 19 },
-						{ 44, 263, 554, 72, 41, 0, 15 },
-						{ 44, 510, 499, 72, 45, 0, 11 },
-						{ 44, 843, 434, 68, 53, 0, 3 },
-						{ 44, 675, 434, 51, 56, 7, 0 },
-						{ 44, 285, 499, 51, 47, 9, 9 },
-						{ 44, 179, 499, 52, 49, 12, 7 },
-						{ 44, 70, 499, 53, 52, 12, 5 },
-						{ 44, 913, 434, 54, 53, 13, 4 },
-						{ 44, 337, 554, 41, 41, 14, 15 },
-						{ 44, 98, 554, 40, 42, 14, 14 },
-						{ 44, 140, 554, 40, 42, 14, 14 },
-						{ 44, 642, 499, 39, 44, 15, 12 },
-						{ 44, 683, 499, 37, 44, 16, 12 },
+						{ 65, 287, 736, 33, 29, 25, 31 },
+						{ 65, 516, 792, 30, 22, 19, 38 },
+						{ 65, 322, 736, 41, 28, 14, 32 },
+						{ 65, 788, 599, 55, 32, 8, 28 },
+						{ 65, 651, 599, 69, 33, 1, 26 },
+						{ 65, 722, 599, 64, 32, 2, 24 },
+						{ 65, 846, 554, 71, 37, 0, 19 },
+						{ 65, 263, 554, 72, 41, 0, 15 },
+						{ 65, 510, 499, 72, 45, 0, 11 },
+						{ 65, 843, 434, 68, 53, 0, 3 },
+						{ 65, 675, 434, 51, 56, 7, 0 },
+						{ 65, 285, 499, 51, 47, 9, 9 },
+						{ 65, 179, 499, 52, 49, 12, 7 },
+						{ 65, 70, 499, 53, 52, 12, 5 },
+						{ 65, 913, 434, 54, 53, 13, 4 },
+						{ 65, 337, 554, 41, 41, 14, 15 },
+						{ 65, 98, 554, 40, 42, 14, 14 },
+						{ 65, 140, 554, 40, 42, 14, 14 },
+						{ 65, 642, 499, 39, 44, 15, 12 },
+						{ 65, 683, 499, 37, 44, 16, 12 },
 					},
 				},
 				fx_geyser = {
@@ -25207,32 +28419,32 @@ return {
 					ox = 32,
 					oy = 172,
 					frames = {
-						{ 44, 643, 117, 17, 85, 25, 91 },
-						{ 44, 530, 2, 30, 106, 20, 70 },
-						{ 43, 743, 573, 27, 127, 20, 49 },
-						{ 39, 236, 308, 27, 149, 19, 27 },
-						{ 38, 387, 2, 31, 169, 17, 7 },
-						{ 38, 143, 2, 37, 174, 14, 2 },
-						{ 38, 100, 2, 41, 174, 12, 2 },
-						{ 38, 53, 2, 45, 174, 10, 2 },
-						{ 38, 2, 2, 49, 174, 8, 2 },
-						{ 37, 891, 746, 53, 174, 6, 2 },
-						{ 37, 835, 746, 54, 174, 6, 2 },
-						{ 37, 776, 746, 57, 174, 4, 2 },
-						{ 37, 946, 746, 50, 174, 5, 2 },
-						{ 37, 659, 746, 51, 175, 6, 1 },
-						{ 37, 436, 746, 53, 176, 5, 0 },
-						{ 37, 319, 746, 57, 176, 3, 0 },
-						{ 37, 545, 746, 51, 176, 11, 0 },
-						{ 37, 491, 746, 52, 176, 11, 0 },
-						{ 37, 378, 746, 56, 176, 9, 0 },
-						{ 37, 598, 746, 59, 175, 7, 1 },
-						{ 37, 712, 746, 62, 174, 5, 2 },
-						{ 38, 182, 2, 64, 173, 4, 3 },
-						{ 38, 248, 2, 54, 172, 2, 3 },
-						{ 38, 304, 2, 42, 172, 0, 3 },
-						{ 38, 348, 2, 30, 171, 11, 4 },
-						{ 44, 855, 891, 24, 11, 12, 164 },
+						{ 65, 643, 117, 17, 85, 25, 91 },
+						{ 65, 530, 2, 30, 106, 20, 70 },
+						{ 64, 743, 573, 27, 127, 20, 49 },
+						{ 60, 236, 308, 27, 149, 19, 27 },
+						{ 59, 387, 2, 31, 169, 17, 7 },
+						{ 59, 143, 2, 37, 174, 14, 2 },
+						{ 59, 100, 2, 41, 174, 12, 2 },
+						{ 59, 53, 2, 45, 174, 10, 2 },
+						{ 59, 2, 2, 49, 174, 8, 2 },
+						{ 58, 891, 746, 53, 174, 6, 2 },
+						{ 58, 835, 746, 54, 174, 6, 2 },
+						{ 58, 776, 746, 57, 174, 4, 2 },
+						{ 58, 946, 746, 50, 174, 5, 2 },
+						{ 58, 659, 746, 51, 175, 6, 1 },
+						{ 58, 436, 746, 53, 176, 5, 0 },
+						{ 58, 319, 746, 57, 176, 3, 0 },
+						{ 58, 545, 746, 51, 176, 11, 0 },
+						{ 58, 491, 746, 52, 176, 11, 0 },
+						{ 58, 378, 746, 56, 176, 9, 0 },
+						{ 58, 598, 746, 59, 175, 7, 1 },
+						{ 58, 712, 746, 62, 174, 5, 2 },
+						{ 59, 182, 2, 64, 173, 4, 3 },
+						{ 59, 248, 2, 54, 172, 2, 3 },
+						{ 59, 304, 2, 42, 172, 0, 3 },
+						{ 59, 348, 2, 30, 171, 11, 4 },
+						{ 65, 855, 891, 24, 11, 12, 164 },
 					},
 				},
 				fx_erupt = {
@@ -25242,32 +28454,32 @@ return {
 					ox = 28,
 					oy = 227,
 					frames = {
-						{ 44, 325, 2, 19, 111, 19, 120 },
-						{ 43, 319, 298, 37, 139, 10, 92 },
-						{ 38, 737, 2, 31, 166, 13, 65 },
-						{ 36, 949, 200, 26, 194, 16, 37 },
-						{ 33, 489, 240, 31, 222, 13, 9 },
-						{ 33, 295, 240, 37, 228, 10, 3 },
-						{ 33, 212, 240, 41, 228, 8, 3 },
-						{ 33, 165, 240, 45, 228, 6, 3 },
-						{ 33, 114, 240, 49, 228, 4, 3 },
-						{ 33, 59, 240, 53, 228, 2, 3 },
-						{ 33, 2, 240, 55, 228, 1, 3 },
-						{ 33, 937, 2, 57, 228, 0, 3 },
-						{ 33, 900, 2, 35, 229, 14, 2 },
-						{ 33, 750, 2, 37, 230, 14, 1 },
-						{ 33, 675, 2, 38, 231, 14, 0 },
-						{ 33, 633, 2, 40, 231, 14, 0 },
-						{ 33, 715, 2, 33, 231, 15, 0 },
-						{ 33, 826, 2, 34, 230, 15, 1 },
-						{ 33, 789, 2, 35, 230, 15, 1 },
-						{ 33, 862, 2, 36, 229, 15, 2 },
-						{ 33, 255, 240, 38, 228, 14, 3 },
-						{ 33, 334, 240, 39, 227, 14, 4 },
-						{ 33, 375, 240, 35, 227, 14, 4 },
-						{ 33, 412, 240, 37, 226, 13, 5 },
-						{ 33, 451, 240, 36, 226, 13, 5 },
-						{ 44, 325, 599, 36, 34, 13, 195 },
+						{ 65, 325, 2, 19, 111, 19, 120 },
+						{ 64, 319, 298, 37, 139, 10, 92 },
+						{ 59, 737, 2, 31, 166, 13, 65 },
+						{ 57, 949, 200, 26, 194, 16, 37 },
+						{ 54, 489, 240, 31, 222, 13, 9 },
+						{ 54, 295, 240, 37, 228, 10, 3 },
+						{ 54, 212, 240, 41, 228, 8, 3 },
+						{ 54, 165, 240, 45, 228, 6, 3 },
+						{ 54, 114, 240, 49, 228, 4, 3 },
+						{ 54, 59, 240, 53, 228, 2, 3 },
+						{ 54, 2, 240, 55, 228, 1, 3 },
+						{ 54, 937, 2, 57, 228, 0, 3 },
+						{ 54, 900, 2, 35, 229, 14, 2 },
+						{ 54, 750, 2, 37, 230, 14, 1 },
+						{ 54, 675, 2, 38, 231, 14, 0 },
+						{ 54, 633, 2, 40, 231, 14, 0 },
+						{ 54, 715, 2, 33, 231, 15, 0 },
+						{ 54, 826, 2, 34, 230, 15, 1 },
+						{ 54, 789, 2, 35, 230, 15, 1 },
+						{ 54, 862, 2, 36, 229, 15, 2 },
+						{ 54, 255, 240, 38, 228, 14, 3 },
+						{ 54, 334, 240, 39, 227, 14, 4 },
+						{ 54, 375, 240, 35, 227, 14, 4 },
+						{ 54, 412, 240, 37, 226, 13, 5 },
+						{ 54, 451, 240, 36, 226, 13, 5 },
+						{ 65, 325, 599, 36, 34, 13, 195 },
 					},
 				},
 				fx_sky = {
@@ -25277,30 +28489,30 @@ return {
 					ox = 39,
 					oy = 232,
 					frames = {
-						{ 38, 380, 2, 5, 171, 37, 0 },
-						{ 33, 614, 2, 17, 233, 31, 0 },
-						{ 33, 134, 2, 17, 236, 31, 0 },
-						{ 33, 153, 2, 17, 236, 31, 0 },
-						{ 33, 99, 2, 33, 236, 28, 0 },
-						{ 33, 59, 2, 38, 236, 20, 0 },
-						{ 33, 2, 2, 55, 236, 11, 0 },
-						{ 33, 249, 2, 69, 235, 4, 0 },
-						{ 33, 172, 2, 75, 235, 0, 0 },
-						{ 33, 468, 2, 71, 233, 3, 0 },
-						{ 33, 320, 2, 72, 233, 3, 0 },
-						{ 33, 394, 2, 72, 233, 3, 0 },
-						{ 33, 541, 2, 71, 233, 4, 0 },
-						{ 37, 2, 191, 68, 185, 3, 47 },
-						{ 37, 72, 191, 51, 185, 12, 47 },
-						{ 44, 233, 499, 50, 49, 15, 183 },
-						{ 44, 125, 499, 52, 51, 15, 181 },
-						{ 44, 969, 434, 52, 53, 16, 180 },
-						{ 44, 43, 554, 53, 42, 17, 191 },
-						{ 44, 98, 554, 40, 42, 17, 190 },
-						{ 44, 140, 554, 40, 42, 17, 190 },
-						{ 44, 2, 554, 39, 43, 18, 189 },
-						{ 44, 642, 499, 39, 44, 18, 188 },
-						{ 44, 683, 499, 37, 44, 19, 188 },
+						{ 59, 380, 2, 5, 171, 37, 0 },
+						{ 54, 614, 2, 17, 233, 31, 0 },
+						{ 54, 134, 2, 17, 236, 31, 0 },
+						{ 54, 153, 2, 17, 236, 31, 0 },
+						{ 54, 99, 2, 33, 236, 28, 0 },
+						{ 54, 59, 2, 38, 236, 20, 0 },
+						{ 54, 2, 2, 55, 236, 11, 0 },
+						{ 54, 249, 2, 69, 235, 4, 0 },
+						{ 54, 172, 2, 75, 235, 0, 0 },
+						{ 54, 468, 2, 71, 233, 3, 0 },
+						{ 54, 320, 2, 72, 233, 3, 0 },
+						{ 54, 394, 2, 72, 233, 3, 0 },
+						{ 54, 541, 2, 71, 233, 4, 0 },
+						{ 58, 2, 191, 68, 185, 3, 47 },
+						{ 58, 72, 191, 51, 185, 12, 47 },
+						{ 65, 233, 499, 50, 49, 15, 183 },
+						{ 65, 125, 499, 52, 51, 15, 181 },
+						{ 65, 969, 434, 52, 53, 16, 180 },
+						{ 65, 43, 554, 53, 42, 17, 191 },
+						{ 65, 98, 554, 40, 42, 17, 190 },
+						{ 65, 140, 554, 40, 42, 17, 190 },
+						{ 65, 2, 554, 39, 43, 18, 189 },
+						{ 65, 642, 499, 39, 44, 18, 188 },
+						{ 65, 683, 499, 37, 44, 19, 188 },
 					},
 				},
 				fx_floor = {
@@ -25310,36 +28522,36 @@ return {
 					ox = 57,
 					oy = 42,
 					frames = {
-						{ 44, 585, 956, 55, 6, 39, 37 },
-						{ 44, 516, 956, 67, 7, 32, 36 },
-						{ 44, 516, 817, 77, 18, 29, 27 },
-						{ 44, 434, 736, 84, 26, 28, 19 },
-						{ 44, 363, 599, 117, 33, 0, 12 },
-						{ 44, 845, 599, 117, 31, 0, 12 },
-						{ 44, 2, 637, 93, 31, 24, 12 },
-						{ 44, 482, 599, 93, 33, 24, 12 },
-						{ 44, 155, 599, 93, 34, 24, 11 },
-						{ 44, 338, 499, 93, 45, 24, 0 },
-						{ 44, 722, 499, 89, 43, 24, 0 },
-						{ 44, 813, 499, 88, 43, 24, 0 },
-						{ 44, 903, 499, 87, 43, 24, 0 },
-						{ 44, 919, 554, 83, 36, 24, 9 },
-						{ 44, 520, 736, 65, 26, 24, 19 },
-						{ 44, 219, 736, 66, 29, 24, 16 },
-						{ 44, 365, 736, 67, 27, 24, 16 },
-						{ 44, 148, 736, 69, 29, 24, 14 },
-						{ 44, 852, 703, 70, 31, 24, 12 },
-						{ 44, 577, 599, 72, 33, 24, 10 },
-						{ 44, 250, 599, 73, 34, 24, 9 },
-						{ 44, 79, 599, 74, 35, 24, 8 },
-						{ 44, 2, 599, 75, 36, 24, 7 },
-						{ 44, 768, 554, 76, 37, 24, 6 },
-						{ 44, 540, 554, 77, 38, 24, 5 },
-						{ 44, 460, 554, 78, 39, 24, 5 },
-						{ 44, 380, 554, 78, 40, 24, 5 },
-						{ 44, 182, 554, 79, 41, 24, 4 },
-						{ 44, 687, 554, 79, 37, 24, 8 },
-						{ 44, 619, 554, 66, 38, 38, 7 },
+						{ 65, 585, 956, 55, 6, 39, 37 },
+						{ 65, 516, 956, 67, 7, 32, 36 },
+						{ 65, 516, 817, 77, 18, 29, 27 },
+						{ 65, 434, 736, 84, 26, 28, 19 },
+						{ 65, 363, 599, 117, 33, 0, 12 },
+						{ 65, 845, 599, 117, 31, 0, 12 },
+						{ 65, 2, 637, 93, 31, 24, 12 },
+						{ 65, 482, 599, 93, 33, 24, 12 },
+						{ 65, 155, 599, 93, 34, 24, 11 },
+						{ 65, 338, 499, 93, 45, 24, 0 },
+						{ 65, 722, 499, 89, 43, 24, 0 },
+						{ 65, 813, 499, 88, 43, 24, 0 },
+						{ 65, 903, 499, 87, 43, 24, 0 },
+						{ 65, 919, 554, 83, 36, 24, 9 },
+						{ 65, 520, 736, 65, 26, 24, 19 },
+						{ 65, 219, 736, 66, 29, 24, 16 },
+						{ 65, 365, 736, 67, 27, 24, 16 },
+						{ 65, 148, 736, 69, 29, 24, 14 },
+						{ 65, 852, 703, 70, 31, 24, 12 },
+						{ 65, 577, 599, 72, 33, 24, 10 },
+						{ 65, 250, 599, 73, 34, 24, 9 },
+						{ 65, 79, 599, 74, 35, 24, 8 },
+						{ 65, 2, 599, 75, 36, 24, 7 },
+						{ 65, 768, 554, 76, 37, 24, 6 },
+						{ 65, 540, 554, 77, 38, 24, 5 },
+						{ 65, 460, 554, 78, 39, 24, 5 },
+						{ 65, 380, 554, 78, 40, 24, 5 },
+						{ 65, 182, 554, 79, 41, 24, 4 },
+						{ 65, 687, 554, 79, 37, 24, 8 },
+						{ 65, 619, 554, 66, 38, 38, 7 },
 					},
 				},
 				fx_laser = {
@@ -25349,20 +28561,20 @@ return {
 					ox = 256,
 					oy = 11,
 					frames = {
-						{ 44, 2, 965, 512, 5, 0, 9 },
-						{ 44, 2, 817, 512, 21, 0, 1 },
-						{ 44, 2, 767, 512, 23, 0, 0 },
-						{ 44, 2, 792, 512, 23, 0, 0 },
-						{ 44, 2, 840, 512, 17, 0, 3 },
-						{ 44, 2, 859, 512, 15, 0, 4 },
-						{ 44, 2, 876, 512, 13, 0, 5 },
-						{ 44, 170, 891, 512, 12, 0, 4 },
-						{ 44, 2, 906, 512, 9, 0, 6 },
-						{ 44, 2, 917, 512, 8, 0, 6 },
-						{ 44, 2, 927, 512, 8, 0, 6 },
-						{ 44, 2, 937, 512, 8, 0, 5 },
-						{ 44, 2, 947, 512, 7, 0, 6 },
-						{ 44, 2, 956, 512, 7, 0, 6 },
+						{ 65, 2, 965, 512, 5, 0, 9 },
+						{ 65, 2, 817, 512, 21, 0, 1 },
+						{ 65, 2, 767, 512, 23, 0, 0 },
+						{ 65, 2, 792, 512, 23, 0, 0 },
+						{ 65, 2, 840, 512, 17, 0, 3 },
+						{ 65, 2, 859, 512, 15, 0, 4 },
+						{ 65, 2, 876, 512, 13, 0, 5 },
+						{ 65, 170, 891, 512, 12, 0, 4 },
+						{ 65, 2, 906, 512, 9, 0, 6 },
+						{ 65, 2, 917, 512, 8, 0, 6 },
+						{ 65, 2, 927, 512, 8, 0, 6 },
+						{ 65, 2, 937, 512, 8, 0, 5 },
+						{ 65, 2, 947, 512, 7, 0, 6 },
+						{ 65, 2, 956, 512, 7, 0, 6 },
 					},
 				},
 				fx_wave = {
@@ -25372,15 +28584,15 @@ return {
 					ox = 29,
 					oy = 12,
 					frames = {
-						{ 44, 575, 876, 56, 13, 0, 1 },
-						{ 44, 516, 876, 57, 13, 0, 1 },
-						{ 44, 2, 891, 54, 13, 3, 1 },
-						{ 44, 58, 891, 54, 13, 3, 1 },
-						{ 44, 114, 891, 54, 13, 3, 1 },
-						{ 44, 516, 859, 54, 14, 3, 0 },
-						{ 44, 572, 859, 54, 14, 3, 0 },
-						{ 44, 628, 859, 54, 14, 3, 0 },
-						{ 44, 684, 859, 54, 14, 3, 0 },
+						{ 65, 575, 876, 56, 13, 0, 1 },
+						{ 65, 516, 876, 57, 13, 0, 1 },
+						{ 65, 2, 891, 54, 13, 3, 1 },
+						{ 65, 58, 891, 54, 13, 3, 1 },
+						{ 65, 114, 891, 54, 13, 3, 1 },
+						{ 65, 516, 859, 54, 14, 3, 0 },
+						{ 65, 572, 859, 54, 14, 3, 0 },
+						{ 65, 628, 859, 54, 14, 3, 0 },
+						{ 65, 684, 859, 54, 14, 3, 0 },
 						false,
 					},
 				},
@@ -25391,15 +28603,15 @@ return {
 					ox = 28,
 					oy = 11,
 					frames = {
-						{ 44, 684, 891, 55, 12, 0, 1 },
-						{ 44, 741, 891, 55, 12, 0, 1 },
-						{ 44, 798, 891, 55, 12, 0, 1 },
-						{ 44, 633, 876, 55, 13, 0, 0 },
-						{ 44, 690, 876, 55, 13, 0, 0 },
-						{ 44, 747, 876, 55, 13, 0, 0 },
-						{ 44, 804, 876, 55, 13, 0, 0 },
-						{ 44, 861, 876, 55, 13, 0, 0 },
-						{ 44, 918, 876, 55, 13, 0, 0 },
+						{ 65, 684, 891, 55, 12, 0, 1 },
+						{ 65, 741, 891, 55, 12, 0, 1 },
+						{ 65, 798, 891, 55, 12, 0, 1 },
+						{ 65, 633, 876, 55, 13, 0, 0 },
+						{ 65, 690, 876, 55, 13, 0, 0 },
+						{ 65, 747, 876, 55, 13, 0, 0 },
+						{ 65, 804, 876, 55, 13, 0, 0 },
+						{ 65, 861, 876, 55, 13, 0, 0 },
+						{ 65, 918, 876, 55, 13, 0, 0 },
 						false,
 					},
 				},
@@ -25410,38 +28622,38 @@ return {
 					ox = 41,
 					oy = 15,
 					frames = {
-						{ 44, 97, 637, 83, 31, 0, 0 },
-						{ 44, 182, 637, 83, 31, 0, 0 },
-						{ 44, 267, 637, 83, 31, 0, 0 },
-						{ 44, 352, 637, 83, 31, 0, 0 },
-						{ 44, 437, 637, 83, 31, 0, 0 },
-						{ 44, 522, 637, 83, 31, 0, 0 },
-						{ 44, 607, 637, 83, 31, 0, 0 },
-						{ 44, 692, 637, 83, 31, 0, 0 },
-						{ 44, 777, 637, 83, 31, 0, 0 },
-						{ 44, 862, 637, 83, 31, 0, 0 },
-						{ 44, 2, 670, 83, 31, 0, 0 },
-						{ 44, 87, 670, 83, 31, 0, 0 },
-						{ 44, 172, 670, 83, 31, 0, 0 },
-						{ 44, 257, 670, 83, 31, 0, 0 },
-						{ 44, 342, 670, 83, 31, 0, 0 },
-						{ 44, 427, 670, 83, 31, 0, 0 },
-						{ 44, 512, 670, 83, 31, 0, 0 },
-						{ 44, 597, 670, 83, 31, 0, 0 },
-						{ 44, 682, 670, 83, 31, 0, 0 },
-						{ 44, 767, 670, 83, 31, 0, 0 },
-						{ 44, 852, 670, 83, 31, 0, 0 },
-						{ 44, 937, 670, 83, 31, 0, 0 },
-						{ 44, 2, 703, 83, 31, 0, 0 },
-						{ 44, 87, 703, 83, 31, 0, 0 },
-						{ 44, 172, 703, 83, 31, 0, 0 },
-						{ 44, 257, 703, 83, 31, 0, 0 },
-						{ 44, 342, 703, 83, 31, 0, 0 },
-						{ 44, 427, 703, 83, 31, 0, 0 },
-						{ 44, 512, 703, 83, 31, 0, 0 },
-						{ 44, 597, 703, 83, 31, 0, 0 },
-						{ 44, 682, 703, 83, 31, 0, 0 },
-						{ 44, 767, 703, 83, 31, 0, 0 },
+						{ 65, 97, 637, 83, 31, 0, 0 },
+						{ 65, 182, 637, 83, 31, 0, 0 },
+						{ 65, 267, 637, 83, 31, 0, 0 },
+						{ 65, 352, 637, 83, 31, 0, 0 },
+						{ 65, 437, 637, 83, 31, 0, 0 },
+						{ 65, 522, 637, 83, 31, 0, 0 },
+						{ 65, 607, 637, 83, 31, 0, 0 },
+						{ 65, 692, 637, 83, 31, 0, 0 },
+						{ 65, 777, 637, 83, 31, 0, 0 },
+						{ 65, 862, 637, 83, 31, 0, 0 },
+						{ 65, 2, 670, 83, 31, 0, 0 },
+						{ 65, 87, 670, 83, 31, 0, 0 },
+						{ 65, 172, 670, 83, 31, 0, 0 },
+						{ 65, 257, 670, 83, 31, 0, 0 },
+						{ 65, 342, 670, 83, 31, 0, 0 },
+						{ 65, 427, 670, 83, 31, 0, 0 },
+						{ 65, 512, 670, 83, 31, 0, 0 },
+						{ 65, 597, 670, 83, 31, 0, 0 },
+						{ 65, 682, 670, 83, 31, 0, 0 },
+						{ 65, 767, 670, 83, 31, 0, 0 },
+						{ 65, 852, 670, 83, 31, 0, 0 },
+						{ 65, 937, 670, 83, 31, 0, 0 },
+						{ 65, 2, 703, 83, 31, 0, 0 },
+						{ 65, 87, 703, 83, 31, 0, 0 },
+						{ 65, 172, 703, 83, 31, 0, 0 },
+						{ 65, 257, 703, 83, 31, 0, 0 },
+						{ 65, 342, 703, 83, 31, 0, 0 },
+						{ 65, 427, 703, 83, 31, 0, 0 },
+						{ 65, 512, 703, 83, 31, 0, 0 },
+						{ 65, 597, 703, 83, 31, 0, 0 },
+						{ 65, 682, 703, 83, 31, 0, 0 },
+						{ 65, 767, 703, 83, 31, 0, 0 },
 					},
 				},
 			},
@@ -25456,42 +28668,42 @@ return {
 				play = {
 					fps = 10,
 					frames = {
-						{ 45, 736, 699, 57, 32, 48, 25 },
-						{ 45, 836, 522, 58, 58, 47, 11 },
-						{ 45, 66, 522, 62, 62, 45, 9 },
-						{ 45, 803, 645, 52, 52, 50, 14 },
-						{ 45, 857, 645, 52, 52, 50, 14 },
-						{ 45, 911, 645, 52, 52, 50, 14 },
-						{ 45, 630, 645, 56, 52, 50, 14 },
-						{ 45, 512, 645, 57, 52, 50, 14 },
-						{ 45, 746, 645, 55, 52, 50, 14 },
-						{ 45, 571, 645, 57, 52, 50, 14 },
-						{ 45, 143, 587, 60, 56, 50, 14 },
-						{ 45, 267, 522, 52, 59, 50, 14 },
-						{ 45, 956, 522, 52, 57, 50, 14 },
-						{ 45, 534, 587, 52, 53, 50, 14 },
-						{ 45, 345, 587, 52, 55, 50, 14 },
-						{ 45, 965, 645, 52, 52, 50, 14 },
-						{ 45, 2, 699, 52, 52, 50, 14 },
-						{ 45, 452, 645, 58, 52, 44, 14 },
-						{ 45, 56, 699, 52, 52, 50, 14 },
-						{ 45, 110, 699, 52, 52, 50, 14 },
-						{ 45, 110, 699, 52, 52, 50, 14 },
-						{ 45, 110, 699, 52, 52, 50, 14 },
-						{ 45, 164, 699, 52, 52, 50, 14 },
-						{ 45, 218, 699, 52, 52, 50, 14 },
-						{ 45, 272, 699, 52, 52, 50, 14 },
-						{ 45, 2, 522, 62, 63, 44, 6 },
-						{ 45, 712, 194, 80, 81, 36, 1 },
-						{ 45, 606, 194, 104, 82, 23, 2 },
-						{ 45, 546, 364, 129, 76, 12, 8 },
-						{ 45, 307, 364, 145, 78, 4, 6 },
-						{ 45, 452, 194, 152, 84, 0, 0 },
-						{ 45, 452, 282, 152, 80, 0, 5 },
-						{ 45, 606, 282, 152, 80, 0, 5 },
-						{ 45, 2, 783, 152, 6, 0, 79 },
-						{ 45, 156, 783, 143, 5, 9, 80 },
-						{ 45, 301, 783, 101, 5, 48, 80 },
+						{ 66, 736, 699, 57, 32, 48, 25 },
+						{ 66, 836, 522, 58, 58, 47, 11 },
+						{ 66, 66, 522, 62, 62, 45, 9 },
+						{ 66, 803, 645, 52, 52, 50, 14 },
+						{ 66, 857, 645, 52, 52, 50, 14 },
+						{ 66, 911, 645, 52, 52, 50, 14 },
+						{ 66, 630, 645, 56, 52, 50, 14 },
+						{ 66, 512, 645, 57, 52, 50, 14 },
+						{ 66, 746, 645, 55, 52, 50, 14 },
+						{ 66, 571, 645, 57, 52, 50, 14 },
+						{ 66, 143, 587, 60, 56, 50, 14 },
+						{ 66, 267, 522, 52, 59, 50, 14 },
+						{ 66, 956, 522, 52, 57, 50, 14 },
+						{ 66, 534, 587, 52, 53, 50, 14 },
+						{ 66, 345, 587, 52, 55, 50, 14 },
+						{ 66, 965, 645, 52, 52, 50, 14 },
+						{ 66, 2, 699, 52, 52, 50, 14 },
+						{ 66, 452, 645, 58, 52, 44, 14 },
+						{ 66, 56, 699, 52, 52, 50, 14 },
+						{ 66, 110, 699, 52, 52, 50, 14 },
+						{ 66, 110, 699, 52, 52, 50, 14 },
+						{ 66, 110, 699, 52, 52, 50, 14 },
+						{ 66, 164, 699, 52, 52, 50, 14 },
+						{ 66, 218, 699, 52, 52, 50, 14 },
+						{ 66, 272, 699, 52, 52, 50, 14 },
+						{ 66, 2, 522, 62, 63, 44, 6 },
+						{ 66, 712, 194, 80, 81, 36, 1 },
+						{ 66, 606, 194, 104, 82, 23, 2 },
+						{ 66, 546, 364, 129, 76, 12, 8 },
+						{ 66, 307, 364, 145, 78, 4, 6 },
+						{ 66, 452, 194, 152, 84, 0, 0 },
+						{ 66, 452, 282, 152, 80, 0, 5 },
+						{ 66, 606, 282, 152, 80, 0, 5 },
+						{ 66, 2, 783, 152, 6, 0, 79 },
+						{ 66, 156, 783, 143, 5, 9, 80 },
+						{ 66, 301, 783, 101, 5, 48, 80 },
 						false,
 					},
 				},
@@ -25508,24 +28720,24 @@ return {
 					fps = 30,
 					frames = {
 						false,
-						{ 47, 680, 556, 21, 48, 162, 28 },
-						{ 47, 632, 556, 22, 48, 161, 28 },
-						{ 47, 656, 556, 22, 48, 161, 28 },
-						{ 47, 605, 556, 25, 48, 158, 28 },
-						{ 47, 572, 556, 31, 48, 149, 28 },
-						{ 47, 532, 556, 38, 48, 133, 28 },
-						{ 47, 484, 556, 46, 48, 112, 28 },
-						{ 47, 378, 556, 55, 48, 84, 28 },
-						{ 47, 311, 556, 65, 48, 50, 28 },
-						{ 47, 231, 556, 78, 48, 9, 28 },
-						{ 47, 801, 498, 22, 56, 0, 20 },
-						{ 47, 207, 556, 22, 49, 0, 27 },
-						{ 47, 568, 610, 16, 43, 4, 25 },
-						{ 47, 998, 498, 19, 53, 7, 17 },
-						{ 47, 372, 424, 23, 63, 9, 8 },
-						{ 47, 749, 345, 28, 73, 10, 0 },
-						{ 47, 464, 345, 32, 74, 12, 1 },
-						{ 47, 586, 610, 33, 39, 17, 35 },
+						{ 68, 680, 556, 21, 48, 162, 28 },
+						{ 68, 632, 556, 22, 48, 161, 28 },
+						{ 68, 656, 556, 22, 48, 161, 28 },
+						{ 68, 605, 556, 25, 48, 158, 28 },
+						{ 68, 572, 556, 31, 48, 149, 28 },
+						{ 68, 532, 556, 38, 48, 133, 28 },
+						{ 68, 484, 556, 46, 48, 112, 28 },
+						{ 68, 378, 556, 55, 48, 84, 28 },
+						{ 68, 311, 556, 65, 48, 50, 28 },
+						{ 68, 231, 556, 78, 48, 9, 28 },
+						{ 68, 801, 498, 22, 56, 0, 20 },
+						{ 68, 207, 556, 22, 49, 0, 27 },
+						{ 68, 568, 610, 16, 43, 4, 25 },
+						{ 68, 998, 498, 19, 53, 7, 17 },
+						{ 68, 372, 424, 23, 63, 9, 8 },
+						{ 68, 749, 345, 28, 73, 10, 0 },
+						{ 68, 464, 345, 32, 74, 12, 1 },
+						{ 68, 586, 610, 33, 39, 17, 35 },
 						false,
 					},
 				},
@@ -25541,21 +28753,21 @@ return {
 				play = {
 					fps = 30,
 					frames = {
-						{ 45, 795, 753, 16, 16, 28, 22 },
-						{ 45, 622, 753, 24, 24, 24, 18 },
-						{ 45, 697, 699, 37, 36, 17, 12 },
-						{ 45, 388, 699, 50, 46, 9, 5 },
-						{ 45, 326, 699, 60, 51, 5, 3 },
-						{ 45, 469, 587, 63, 53, 3, 1 },
-						{ 45, 276, 587, 67, 55, 1, 1 },
-						{ 45, 2, 587, 69, 56, 0, 0 },
-						{ 45, 73, 587, 68, 56, 1, 0 },
-						{ 45, 205, 587, 69, 55, 0, 1 },
-						{ 45, 399, 587, 68, 53, 1, 2 },
-						{ 45, 688, 645, 56, 52, 8, 3 },
-						{ 45, 896, 522, 58, 58, 7, 0 },
-						{ 45, 771, 522, 63, 58, 4, 1 },
-						{ 45, 130, 522, 63, 61, 3, 0 },
+						{ 66, 795, 753, 16, 16, 28, 22 },
+						{ 66, 622, 753, 24, 24, 24, 18 },
+						{ 66, 697, 699, 37, 36, 17, 12 },
+						{ 66, 388, 699, 50, 46, 9, 5 },
+						{ 66, 326, 699, 60, 51, 5, 3 },
+						{ 66, 469, 587, 63, 53, 3, 1 },
+						{ 66, 276, 587, 67, 55, 1, 1 },
+						{ 66, 2, 587, 69, 56, 0, 0 },
+						{ 66, 73, 587, 68, 56, 1, 0 },
+						{ 66, 205, 587, 69, 55, 0, 1 },
+						{ 66, 399, 587, 68, 53, 1, 2 },
+						{ 66, 688, 645, 56, 52, 8, 3 },
+						{ 66, 896, 522, 58, 58, 7, 0 },
+						{ 66, 771, 522, 63, 58, 4, 1 },
+						{ 66, 130, 522, 63, 61, 3, 0 },
 					},
 				},
 			},
@@ -25570,21 +28782,21 @@ return {
 				play = {
 					fps = 30,
 					frames = {
-						{ 45, 648, 753, 22, 22, 32, 27 },
-						{ 45, 795, 699, 31, 30, 28, 23 },
-						{ 45, 440, 699, 51, 45, 19, 15 },
-						{ 45, 195, 522, 70, 60, 10, 7 },
-						{ 45, 857, 445, 78, 68, 6, 3 },
-						{ 45, 239, 445, 83, 72, 4, 1 },
-						{ 45, 2, 445, 86, 75, 3, 0 },
-						{ 45, 677, 364, 89, 76, 1, 0 },
-						{ 45, 454, 364, 90, 77, 1, 0 },
-						{ 45, 768, 364, 89, 76, 0, 0 },
-						{ 45, 859, 364, 88, 75, 1, 1 },
-						{ 45, 937, 445, 76, 67, 5, 2 },
-						{ 45, 324, 445, 81, 70, 2, 1 },
-						{ 45, 153, 445, 84, 72, 1, 1 },
-						{ 45, 90, 445, 61, 75, 23, 1 },
+						{ 66, 648, 753, 22, 22, 32, 27 },
+						{ 66, 795, 699, 31, 30, 28, 23 },
+						{ 66, 440, 699, 51, 45, 19, 15 },
+						{ 66, 195, 522, 70, 60, 10, 7 },
+						{ 66, 857, 445, 78, 68, 6, 3 },
+						{ 66, 239, 445, 83, 72, 4, 1 },
+						{ 66, 2, 445, 86, 75, 3, 0 },
+						{ 66, 677, 364, 89, 76, 1, 0 },
+						{ 66, 454, 364, 90, 77, 1, 0 },
+						{ 66, 768, 364, 89, 76, 0, 0 },
+						{ 66, 859, 364, 88, 75, 1, 1 },
+						{ 66, 937, 445, 76, 67, 5, 2 },
+						{ 66, 324, 445, 81, 70, 2, 1 },
+						{ 66, 153, 445, 84, 72, 1, 1 },
+						{ 66, 90, 445, 61, 75, 23, 1 },
 					},
 				},
 			},
@@ -25599,25 +28811,25 @@ return {
 				play = {
 					fps = 30,
 					frames = {
-						{ 54, 821, 649, 19, 18, 33, 27 },
-						{ 54, 789, 258, 55, 55, 0, 6 },
-						{ 54, 524, 197, 132, 58, 24, 4 },
-						{ 54, 2, 133, 197, 62, 22, 4 },
-						{ 54, 784, 68, 220, 62, 33, 2 },
-						{ 54, 549, 68, 233, 62, 35, 2 },
-						{ 54, 2, 68, 241, 63, 30, 3 },
-						{ 53, 2, 941, 265, 65, 30, 2 },
-						{ 53, 2, 805, 266, 67, 31, 1 },
-						{ 53, 546, 874, 266, 65, 34, 0 },
-						{ 54, 391, 133, 280, 60, 24, 1 },
-						{ 54, 673, 133, 286, 59, 21, 1 },
-						{ 54, 231, 258, 252, 56, 19, 2 },
-						{ 54, 2, 373, 212, 52, 59, 4 },
-						{ 54, 2, 427, 180, 50, 91, 6 },
-						{ 54, 260, 427, 156, 49, 115, 7 },
-						{ 54, 418, 427, 140, 49, 131, 7 },
-						{ 54, 2, 479, 124, 48, 147, 8 },
-						{ 54, 128, 479, 116, 48, 155, 8 },
+						{ 75, 821, 649, 19, 18, 33, 27 },
+						{ 75, 789, 258, 55, 55, 0, 6 },
+						{ 75, 524, 197, 132, 58, 24, 4 },
+						{ 75, 2, 133, 197, 62, 22, 4 },
+						{ 75, 784, 68, 220, 62, 33, 2 },
+						{ 75, 549, 68, 233, 62, 35, 2 },
+						{ 75, 2, 68, 241, 63, 30, 3 },
+						{ 74, 2, 941, 265, 65, 30, 2 },
+						{ 74, 2, 805, 266, 67, 31, 1 },
+						{ 74, 546, 874, 266, 65, 34, 0 },
+						{ 75, 391, 133, 280, 60, 24, 1 },
+						{ 75, 673, 133, 286, 59, 21, 1 },
+						{ 75, 231, 258, 252, 56, 19, 2 },
+						{ 75, 2, 373, 212, 52, 59, 4 },
+						{ 75, 2, 427, 180, 50, 91, 6 },
+						{ 75, 260, 427, 156, 49, 115, 7 },
+						{ 75, 418, 427, 140, 49, 131, 7 },
+						{ 75, 2, 479, 124, 48, 147, 8 },
+						{ 75, 128, 479, 116, 48, 155, 8 },
 					},
 				},
 			},
@@ -25632,21 +28844,21 @@ return {
 				play = {
 					fps = 30,
 					frames = {
-						{ 54, 431, 677, 41, 11, 0, 31 },
-						{ 54, 474, 677, 32, 11, 15, 31 },
-						{ 54, 155, 573, 48, 38, 25, 16 },
-						{ 54, 717, 573, 49, 35, 24, 14 },
-						{ 54, 376, 573, 71, 37, 24, 14 },
-						{ 54, 766, 529, 78, 40, 22, 14 },
-						{ 54, 600, 479, 82, 44, 22, 13 },
-						{ 54, 560, 427, 86, 49, 22, 10 },
-						{ 54, 358, 317, 88, 54, 23, 7 },
-						{ 54, 927, 197, 92, 57, 23, 6 },
-						{ 54, 768, 573, 49, 35, 24, 14 },
-						{ 54, 937, 613, 28, 27, 36, 9 },
-						{ 54, 760, 613, 30, 30, 35, 6 },
-						{ 54, 423, 613, 32, 32, 34, 3 },
-						{ 54, 924, 573, 34, 34, 33, 0 },
+						{ 75, 431, 677, 41, 11, 0, 31 },
+						{ 75, 474, 677, 32, 11, 15, 31 },
+						{ 75, 155, 573, 48, 38, 25, 16 },
+						{ 75, 717, 573, 49, 35, 24, 14 },
+						{ 75, 376, 573, 71, 37, 24, 14 },
+						{ 75, 766, 529, 78, 40, 22, 14 },
+						{ 75, 600, 479, 82, 44, 22, 13 },
+						{ 75, 560, 427, 86, 49, 22, 10 },
+						{ 75, 358, 317, 88, 54, 23, 7 },
+						{ 75, 927, 197, 92, 57, 23, 6 },
+						{ 75, 768, 573, 49, 35, 24, 14 },
+						{ 75, 937, 613, 28, 27, 36, 9 },
+						{ 75, 760, 613, 30, 30, 35, 6 },
+						{ 75, 423, 613, 32, 32, 34, 3 },
+						{ 75, 924, 573, 34, 34, 33, 0 },
 					},
 				},
 			},
@@ -25661,21 +28873,21 @@ return {
 				play = {
 					fps = 30,
 					frames = {
-						{ 54, 240, 677, 60, 16, 0, 38 },
-						{ 54, 302, 677, 48, 16, 18, 38 },
-						{ 54, 79, 258, 74, 57, 29, 15 },
-						{ 54, 513, 373, 75, 52, 28, 13 },
-						{ 54, 658, 197, 111, 58, 26, 11 },
-						{ 54, 428, 68, 119, 63, 25, 11 },
-						{ 53, 661, 805, 126, 66, 25, 11 },
-						{ 53, 537, 583, 132, 74, 25, 7 },
-						{ 53, 655, 339, 135, 81, 26, 2 },
-						{ 52, 699, 698, 140, 87, 27, 0 },
-						{ 54, 773, 373, 75, 51, 28, 14 },
-						{ 54, 415, 529, 40, 41, 49, 12 },
-						{ 54, 504, 479, 46, 45, 46, 8 },
-						{ 54, 246, 479, 48, 48, 45, 5 },
-						{ 54, 850, 373, 52, 51, 43, 2 },
+						{ 75, 240, 677, 60, 16, 0, 38 },
+						{ 75, 302, 677, 48, 16, 18, 38 },
+						{ 75, 79, 258, 74, 57, 29, 15 },
+						{ 75, 513, 373, 75, 52, 28, 13 },
+						{ 75, 658, 197, 111, 58, 26, 11 },
+						{ 75, 428, 68, 119, 63, 25, 11 },
+						{ 74, 661, 805, 126, 66, 25, 11 },
+						{ 74, 537, 583, 132, 74, 25, 7 },
+						{ 74, 655, 339, 135, 81, 26, 2 },
+						{ 73, 699, 698, 140, 87, 27, 0 },
+						{ 75, 773, 373, 75, 51, 28, 14 },
+						{ 75, 415, 529, 40, 41, 49, 12 },
+						{ 75, 504, 479, 46, 45, 46, 8 },
+						{ 75, 246, 479, 48, 48, 45, 5 },
+						{ 75, 850, 373, 52, 51, 43, 2 },
 					},
 				},
 			},
@@ -25690,23 +28902,23 @@ return {
 				play = {
 					fps = 30,
 					frames = {
-						{ 54, 846, 529, 60, 38, 139, 30 },
-						{ 54, 245, 68, 181, 63, 140, 11 },
-						{ 53, 264, 734, 221, 69, 88, 5 },
-						{ 53, 530, 941, 312, 64, 0, 8 },
-						{ 53, 376, 805, 283, 66, 28, 7 },
-						{ 53, 487, 734, 284, 67, 25, 8 },
-						{ 53, 2, 874, 272, 65, 24, 9 },
-						{ 54, 271, 2, 262, 64, 23, 10 },
-						{ 54, 535, 2, 260, 64, 22, 10 },
-						{ 53, 269, 941, 259, 65, 27, 10 },
-						{ 54, 2, 2, 267, 64, 18, 10 },
-						{ 53, 276, 874, 268, 65, 16, 9 },
-						{ 53, 2, 734, 260, 69, 23, 6 },
-						{ 53, 570, 659, 259, 71, 22, 3 },
-						{ 53, 285, 583, 250, 74, 29, 0 },
-						{ 54, 2, 529, 248, 42, 28, 33 },
-						{ 54, 38, 613, 212, 33, 51, 42 },
+						{ 75, 846, 529, 60, 38, 139, 30 },
+						{ 75, 245, 68, 181, 63, 140, 11 },
+						{ 74, 264, 734, 221, 69, 88, 5 },
+						{ 74, 530, 941, 312, 64, 0, 8 },
+						{ 74, 376, 805, 283, 66, 28, 7 },
+						{ 74, 487, 734, 284, 67, 25, 8 },
+						{ 74, 2, 874, 272, 65, 24, 9 },
+						{ 75, 271, 2, 262, 64, 23, 10 },
+						{ 75, 535, 2, 260, 64, 22, 10 },
+						{ 74, 269, 941, 259, 65, 27, 10 },
+						{ 75, 2, 2, 267, 64, 18, 10 },
+						{ 74, 276, 874, 268, 65, 16, 9 },
+						{ 74, 2, 734, 260, 69, 23, 6 },
+						{ 74, 570, 659, 259, 71, 22, 3 },
+						{ 74, 285, 583, 250, 74, 29, 0 },
+						{ 75, 2, 529, 248, 42, 28, 33 },
+						{ 75, 38, 613, 212, 33, 51, 42 },
 					},
 				},
 			},
@@ -25721,23 +28933,23 @@ return {
 				play = {
 					fps = 30,
 					frames = {
-						{ 54, 365, 479, 60, 47, 201, 42 },
-						{ 52, 677, 787, 257, 85, 202, 9 },
-						{ 52, 307, 505, 317, 93, 117, 0 },
-						{ 53, 469, 172, 437, 81, 0, 11 },
-						{ 52, 2, 698, 408, 87, 28, 12 },
-						{ 52, 494, 606, 405, 88, 25, 13 },
-						{ 52, 2, 787, 385, 85, 24, 13 },
-						{ 53, 2, 2, 364, 83, 26, 14 },
-						{ 53, 2, 172, 359, 82, 26, 15 },
-						{ 53, 426, 87, 362, 82, 29, 15 },
-						{ 53, 2, 256, 368, 81, 22, 15 },
-						{ 53, 372, 256, 368, 81, 20, 15 },
-						{ 53, 270, 422, 363, 78, 24, 18 },
-						{ 53, 2, 339, 363, 81, 23, 15 },
-						{ 53, 368, 2, 356, 83, 28, 12 },
-						{ 54, 2, 317, 354, 54, 27, 41 },
-						{ 54, 457, 529, 307, 40, 61, 55 },
+						{ 75, 365, 479, 60, 47, 201, 42 },
+						{ 73, 677, 787, 257, 85, 202, 9 },
+						{ 73, 307, 505, 317, 93, 117, 0 },
+						{ 74, 469, 172, 437, 81, 0, 11 },
+						{ 73, 2, 698, 408, 87, 28, 12 },
+						{ 73, 494, 606, 405, 88, 25, 13 },
+						{ 73, 2, 787, 385, 85, 24, 13 },
+						{ 74, 2, 2, 364, 83, 26, 14 },
+						{ 74, 2, 172, 359, 82, 26, 15 },
+						{ 74, 426, 87, 362, 82, 29, 15 },
+						{ 74, 2, 256, 368, 81, 22, 15 },
+						{ 74, 372, 256, 368, 81, 20, 15 },
+						{ 74, 270, 422, 363, 78, 24, 18 },
+						{ 74, 2, 339, 363, 81, 23, 15 },
+						{ 74, 368, 2, 356, 83, 28, 12 },
+						{ 75, 2, 317, 354, 54, 27, 41 },
+						{ 75, 457, 529, 307, 40, 61, 55 },
 					},
 				},
 			},
@@ -25752,12 +28964,12 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 54, 529, 649, 24, 19, 1, 0 },
-						{ 54, 286, 649, 25, 19, 0, 0 },
-						{ 54, 659, 649, 25, 18, 0, 0 },
-						{ 54, 842, 649, 25, 17, 0, 1 },
-						{ 54, 869, 649, 25, 17, 0, 1 },
-						{ 54, 110, 677, 24, 17, 1, 1 },
+						{ 75, 529, 649, 24, 19, 1, 0 },
+						{ 75, 286, 649, 25, 19, 0, 0 },
+						{ 75, 659, 649, 25, 18, 0, 0 },
+						{ 75, 842, 649, 25, 17, 0, 1 },
+						{ 75, 869, 649, 25, 17, 0, 1 },
+						{ 75, 110, 677, 24, 17, 1, 1 },
 					},
 				},
 			},
@@ -25772,20 +28984,20 @@ return {
 				play = {
 					fps = 30,
 					frames = {
-						{ 54, 2, 649, 39, 26, 21, 20 },
-						{ 54, 296, 479, 67, 47, 0, 3 },
-						{ 54, 851, 197, 74, 58, 0, 0 },
-						{ 54, 161, 197, 74, 59, 0, 0 },
-						{ 54, 237, 197, 74, 59, 0, 0 },
-						{ 54, 313, 197, 74, 59, 0, 0 },
-						{ 54, 389, 197, 74, 59, 0, 0 },
-						{ 54, 859, 317, 52, 53, 22, 0 },
-						{ 54, 154, 649, 22, 23, 26, 24 },
-						{ 54, 909, 613, 26, 28, 24, 22 },
-						{ 54, 491, 613, 31, 32, 22, 21 },
-						{ 54, 339, 573, 35, 38, 20, 19 },
-						{ 54, 798, 479, 41, 43, 17, 18 },
-						{ 54, 255, 573, 43, 38, 14, 17 },
+						{ 75, 2, 649, 39, 26, 21, 20 },
+						{ 75, 296, 479, 67, 47, 0, 3 },
+						{ 75, 851, 197, 74, 58, 0, 0 },
+						{ 75, 161, 197, 74, 59, 0, 0 },
+						{ 75, 237, 197, 74, 59, 0, 0 },
+						{ 75, 313, 197, 74, 59, 0, 0 },
+						{ 75, 389, 197, 74, 59, 0, 0 },
+						{ 75, 859, 317, 52, 53, 22, 0 },
+						{ 75, 154, 649, 22, 23, 26, 24 },
+						{ 75, 909, 613, 26, 28, 24, 22 },
+						{ 75, 491, 613, 31, 32, 22, 21 },
+						{ 75, 339, 573, 35, 38, 20, 19 },
+						{ 75, 798, 479, 41, 43, 17, 18 },
+						{ 75, 255, 573, 43, 38, 14, 17 },
 					},
 				},
 			},
@@ -25800,20 +29012,20 @@ return {
 				play = {
 					fps = 30,
 					frames = {
-						{ 54, 553, 573, 54, 36, 29, 29 },
-						{ 53, 908, 805, 94, 66, 0, 5 },
-						{ 53, 363, 172, 104, 82, 0, 0 },
-						{ 53, 2, 87, 104, 83, 0, 0 },
-						{ 53, 108, 87, 104, 83, 0, 0 },
-						{ 53, 214, 87, 104, 83, 0, 0 },
-						{ 53, 320, 87, 104, 83, 0, 0 },
-						{ 53, 795, 583, 73, 74, 31, 0 },
-						{ 54, 616, 613, 30, 31, 37, 34 },
-						{ 54, 300, 573, 37, 38, 34, 31 },
-						{ 54, 753, 479, 43, 44, 31, 29 },
-						{ 54, 721, 373, 50, 52, 28, 26 },
-						{ 54, 465, 197, 57, 59, 24, 24 },
-						{ 54, 740, 317, 59, 53, 20, 21 },
+						{ 75, 553, 573, 54, 36, 29, 29 },
+						{ 74, 908, 805, 94, 66, 0, 5 },
+						{ 74, 363, 172, 104, 82, 0, 0 },
+						{ 74, 2, 87, 104, 83, 0, 0 },
+						{ 74, 108, 87, 104, 83, 0, 0 },
+						{ 74, 214, 87, 104, 83, 0, 0 },
+						{ 74, 320, 87, 104, 83, 0, 0 },
+						{ 74, 795, 583, 73, 74, 31, 0 },
+						{ 75, 616, 613, 30, 31, 37, 34 },
+						{ 75, 300, 573, 37, 38, 34, 31 },
+						{ 75, 753, 479, 43, 44, 31, 29 },
+						{ 75, 721, 373, 50, 52, 28, 26 },
+						{ 75, 465, 197, 57, 59, 24, 24 },
+						{ 75, 740, 317, 59, 53, 20, 21 },
 					},
 				},
 			},
@@ -25828,57 +29040,57 @@ return {
 				play = {
 					fps = 30,
 					frames = {
-						{ 52, 158, 505, 147, 97, 90, 142 },
-						{ 54, 700, 258, 87, 55, 139, 162 },
-						{ 54, 660, 573, 55, 35, 157, 169 },
-						{ 54, 708, 613, 50, 30, 155, 169 },
-						{ 54, 853, 613, 54, 29, 153, 177 },
-						{ 54, 216, 373, 202, 52, 0, 158 },
-						{ 54, 448, 317, 201, 53, 2, 158 },
-						{ 54, 201, 133, 188, 61, 18, 157 },
-						{ 52, 841, 698, 168, 86, 35, 136 },
-						{ 52, 181, 874, 170, 85, 53, 143 },
-						{ 53, 484, 503, 146, 76, 73, 150 },
-						{ 53, 2, 503, 209, 78, 9, 151 },
-						{ 52, 494, 874, 201, 84, 22, 147 },
-						{ 52, 2, 874, 177, 85, 38, 149 },
-						{ 52, 626, 505, 163, 92, 54, 148 },
-						{ 52, 485, 394, 155, 102, 71, 147 },
-						{ 50, 748, 661, 224, 189, 0, 58 },
-						{ 51, 534, 187, 190, 164, 37, 91 },
-						{ 51, 2, 356, 186, 162, 44, 98 },
-						{ 52, 793, 140, 200, 121, 19, 108 },
-						{ 52, 2, 394, 158, 109, 64, 120 },
-						{ 52, 2, 505, 154, 99, 72, 132 },
-						{ 52, 563, 272, 214, 111, 15, 122 },
-						{ 52, 162, 394, 188, 106, 44, 133 },
-						{ 52, 779, 272, 184, 110, 57, 138 },
-						{ 50, 582, 661, 164, 194, 72, 59 },
-						{ 51, 2, 2, 142, 183, 90, 77 },
-						{ 51, 782, 2, 121, 169, 108, 86 },
-						{ 51, 569, 830, 216, 138, 13, 97 },
-						{ 52, 2, 140, 209, 130, 28, 108 },
-						{ 52, 336, 140, 194, 125, 44, 119 },
-						{ 48, 281, 2, 181, 241, 61, 12 },
-						{ 48, 2, 2, 166, 260, 80, 0 },
-						{ 48, 464, 2, 129, 235, 99, 0 },
-						{ 48, 170, 2, 109, 244, 118, 0 },
-						{ 50, 433, 661, 147, 212, 107, 45 },
-						{ 51, 473, 2, 136, 176, 114, 76 },
-						{ 51, 262, 830, 172, 141, 100, 107 },
-						{ 52, 367, 272, 194, 112, 82, 134 },
-						{ 52, 642, 394, 227, 101, 67, 137 },
-						{ 53, 726, 2, 251, 83, 54, 143 },
-						{ 53, 2, 422, 266, 79, 47, 147 },
-						{ 53, 286, 659, 282, 72, 39, 154 },
-						{ 53, 2, 659, 282, 73, 39, 153 },
-						{ 53, 2, 583, 281, 74, 40, 152 },
-						{ 53, 632, 503, 281, 75, 40, 151 },
-						{ 53, 635, 422, 287, 78, 37, 151 },
-						{ 53, 367, 339, 286, 81, 37, 151 },
-						{ 52, 389, 787, 286, 85, 37, 151 },
-						{ 52, 412, 698, 285, 87, 37, 153 },
-						{ 52, 2, 606, 285, 90, 37, 154 },
+						{ 73, 158, 505, 147, 97, 90, 142 },
+						{ 75, 700, 258, 87, 55, 139, 162 },
+						{ 75, 660, 573, 55, 35, 157, 169 },
+						{ 75, 708, 613, 50, 30, 155, 169 },
+						{ 75, 853, 613, 54, 29, 153, 177 },
+						{ 75, 216, 373, 202, 52, 0, 158 },
+						{ 75, 448, 317, 201, 53, 2, 158 },
+						{ 75, 201, 133, 188, 61, 18, 157 },
+						{ 73, 841, 698, 168, 86, 35, 136 },
+						{ 73, 181, 874, 170, 85, 53, 143 },
+						{ 74, 484, 503, 146, 76, 73, 150 },
+						{ 74, 2, 503, 209, 78, 9, 151 },
+						{ 73, 494, 874, 201, 84, 22, 147 },
+						{ 73, 2, 874, 177, 85, 38, 149 },
+						{ 73, 626, 505, 163, 92, 54, 148 },
+						{ 73, 485, 394, 155, 102, 71, 147 },
+						{ 71, 748, 661, 224, 189, 0, 58 },
+						{ 72, 534, 187, 190, 164, 37, 91 },
+						{ 72, 2, 356, 186, 162, 44, 98 },
+						{ 73, 793, 140, 200, 121, 19, 108 },
+						{ 73, 2, 394, 158, 109, 64, 120 },
+						{ 73, 2, 505, 154, 99, 72, 132 },
+						{ 73, 563, 272, 214, 111, 15, 122 },
+						{ 73, 162, 394, 188, 106, 44, 133 },
+						{ 73, 779, 272, 184, 110, 57, 138 },
+						{ 71, 582, 661, 164, 194, 72, 59 },
+						{ 72, 2, 2, 142, 183, 90, 77 },
+						{ 72, 782, 2, 121, 169, 108, 86 },
+						{ 72, 569, 830, 216, 138, 13, 97 },
+						{ 73, 2, 140, 209, 130, 28, 108 },
+						{ 73, 336, 140, 194, 125, 44, 119 },
+						{ 69, 281, 2, 181, 241, 61, 12 },
+						{ 69, 2, 2, 166, 260, 80, 0 },
+						{ 69, 464, 2, 129, 235, 99, 0 },
+						{ 69, 170, 2, 109, 244, 118, 0 },
+						{ 71, 433, 661, 147, 212, 107, 45 },
+						{ 72, 473, 2, 136, 176, 114, 76 },
+						{ 72, 262, 830, 172, 141, 100, 107 },
+						{ 73, 367, 272, 194, 112, 82, 134 },
+						{ 73, 642, 394, 227, 101, 67, 137 },
+						{ 74, 726, 2, 251, 83, 54, 143 },
+						{ 74, 2, 422, 266, 79, 47, 147 },
+						{ 74, 286, 659, 282, 72, 39, 154 },
+						{ 74, 2, 659, 282, 73, 39, 153 },
+						{ 74, 2, 583, 281, 74, 40, 152 },
+						{ 74, 632, 503, 281, 75, 40, 151 },
+						{ 74, 635, 422, 287, 78, 37, 151 },
+						{ 74, 367, 339, 286, 81, 37, 151 },
+						{ 73, 389, 787, 286, 85, 37, 151 },
+						{ 73, 412, 698, 285, 87, 37, 153 },
+						{ 73, 2, 606, 285, 90, 37, 154 },
 					},
 				},
 			},
@@ -25893,24 +29105,24 @@ return {
 				play = {
 					fps = 30,
 					frames = {
-						{ 54, 801, 317, 56, 53, 6, 110 },
-						{ 52, 289, 606, 93, 90, 10, 70 },
-						{ 52, 871, 394, 101, 100, 17, 55 },
-						{ 52, 839, 2, 160, 131, 33, 0 },
-						{ 52, 839, 2, 160, 131, 33, 0 },
-						{ 52, 384, 606, 108, 89, 57, 22 },
-						{ 52, 352, 394, 131, 103, 44, 18 },
-						{ 52, 169, 272, 139, 114, 40, 15 },
-						{ 52, 532, 140, 146, 125, 36, 12 },
-						{ 52, 213, 2, 151, 136, 34, 10 },
-						{ 51, 530, 678, 159, 147, 32, 9 },
-						{ 51, 2, 520, 169, 156, 27, 7 },
-						{ 51, 218, 678, 180, 150, 21, 7 },
-						{ 51, 423, 520, 193, 153, 15, 6 },
-						{ 51, 371, 356, 206, 158, 8, 5 },
-						{ 51, 2, 678, 214, 150, 4, 7 },
-						{ 51, 711, 356, 222, 156, 0, 7 },
-						{ 52, 2, 2, 209, 136, 14, 7 },
+						{ 75, 801, 317, 56, 53, 6, 110 },
+						{ 73, 289, 606, 93, 90, 10, 70 },
+						{ 73, 871, 394, 101, 100, 17, 55 },
+						{ 73, 839, 2, 160, 131, 33, 0 },
+						{ 73, 839, 2, 160, 131, 33, 0 },
+						{ 73, 384, 606, 108, 89, 57, 22 },
+						{ 73, 352, 394, 131, 103, 44, 18 },
+						{ 73, 169, 272, 139, 114, 40, 15 },
+						{ 73, 532, 140, 146, 125, 36, 12 },
+						{ 73, 213, 2, 151, 136, 34, 10 },
+						{ 72, 530, 678, 159, 147, 32, 9 },
+						{ 72, 2, 520, 169, 156, 27, 7 },
+						{ 72, 218, 678, 180, 150, 21, 7 },
+						{ 72, 423, 520, 193, 153, 15, 6 },
+						{ 72, 371, 356, 206, 158, 8, 5 },
+						{ 72, 2, 678, 214, 150, 4, 7 },
+						{ 72, 711, 356, 222, 156, 0, 7 },
+						{ 73, 2, 2, 209, 136, 14, 7 },
 					},
 				},
 			},
@@ -25925,18 +29137,18 @@ return {
 				play = {
 					fps = 30,
 					frames = {
-						{ 54, 431, 677, 41, 11, 0, 25 },
-						{ 54, 474, 677, 32, 11, 15, 25 },
-						{ 54, 155, 573, 48, 38, 25, 10 },
-						{ 54, 2, 573, 49, 38, 24, 8 },
-						{ 54, 53, 573, 49, 38, 24, 8 },
-						{ 54, 908, 529, 51, 38, 22, 8 },
-						{ 54, 961, 529, 51, 38, 22, 8 },
-						{ 54, 449, 573, 50, 37, 23, 9 },
-						{ 54, 501, 573, 50, 37, 23, 9 },
-						{ 54, 104, 573, 49, 38, 24, 8 },
-						{ 54, 43, 649, 26, 26, 37, 4 },
-						{ 54, 792, 613, 30, 30, 35, 0 },
+						{ 75, 431, 677, 41, 11, 0, 25 },
+						{ 75, 474, 677, 32, 11, 15, 25 },
+						{ 75, 155, 573, 48, 38, 25, 10 },
+						{ 75, 2, 573, 49, 38, 24, 8 },
+						{ 75, 53, 573, 49, 38, 24, 8 },
+						{ 75, 908, 529, 51, 38, 22, 8 },
+						{ 75, 961, 529, 51, 38, 22, 8 },
+						{ 75, 449, 573, 50, 37, 23, 9 },
+						{ 75, 501, 573, 50, 37, 23, 9 },
+						{ 75, 104, 573, 49, 38, 24, 8 },
+						{ 75, 43, 649, 26, 26, 37, 4 },
+						{ 75, 792, 613, 30, 30, 35, 0 },
 					},
 				},
 			},
@@ -25951,28 +29163,28 @@ return {
 				play = {
 					fps = 30,
 					frames = {
-						{ 54, 240, 677, 60, 16, 0, 37 },
-						{ 54, 302, 677, 48, 16, 18, 37 },
-						{ 54, 155, 258, 74, 57, 28, 14 },
-						{ 54, 2, 258, 75, 57, 26, 12 },
-						{ 54, 82, 197, 77, 59, 23, 10 },
-						{ 54, 2, 197, 78, 59, 21, 10 },
-						{ 54, 771, 197, 78, 58, 21, 11 },
-						{ 53, 270, 805, 104, 67, 30, 10 },
-						{ 53, 831, 659, 114, 71, 28, 9 },
-						{ 53, 671, 583, 122, 74, 27, 8 },
-						{ 53, 352, 503, 130, 78, 25, 7 },
-						{ 53, 213, 503, 137, 78, 24, 3 },
-						{ 52, 353, 874, 139, 85, 26, 0 },
-						{ 54, 590, 373, 75, 52, 28, 12 },
-						{ 54, 184, 427, 74, 50, 29, 14 },
-						{ 54, 732, 427, 72, 49, 31, 15 },
-						{ 54, 806, 427, 72, 49, 31, 15 },
-						{ 54, 880, 427, 72, 49, 31, 15 },
-						{ 54, 252, 529, 42, 42, 48, 10 },
-						{ 54, 552, 479, 46, 45, 46, 7 },
-						{ 54, 954, 427, 48, 49, 45, 3 },
-						{ 54, 667, 373, 52, 52, 43, 0 },
+						{ 75, 240, 677, 60, 16, 0, 37 },
+						{ 75, 302, 677, 48, 16, 18, 37 },
+						{ 75, 155, 258, 74, 57, 28, 14 },
+						{ 75, 2, 258, 75, 57, 26, 12 },
+						{ 75, 82, 197, 77, 59, 23, 10 },
+						{ 75, 2, 197, 78, 59, 21, 10 },
+						{ 75, 771, 197, 78, 58, 21, 11 },
+						{ 74, 270, 805, 104, 67, 30, 10 },
+						{ 74, 831, 659, 114, 71, 28, 9 },
+						{ 74, 671, 583, 122, 74, 27, 8 },
+						{ 74, 352, 503, 130, 78, 25, 7 },
+						{ 74, 213, 503, 137, 78, 24, 3 },
+						{ 73, 353, 874, 139, 85, 26, 0 },
+						{ 75, 590, 373, 75, 52, 28, 12 },
+						{ 75, 184, 427, 74, 50, 29, 14 },
+						{ 75, 732, 427, 72, 49, 31, 15 },
+						{ 75, 806, 427, 72, 49, 31, 15 },
+						{ 75, 880, 427, 72, 49, 31, 15 },
+						{ 75, 252, 529, 42, 42, 48, 10 },
+						{ 75, 552, 479, 46, 45, 46, 7 },
+						{ 75, 954, 427, 48, 49, 45, 3 },
+						{ 75, 667, 373, 52, 52, 43, 0 },
 						false,
 						false,
 					},
@@ -25989,18 +29201,18 @@ return {
 				play = {
 					fps = 30,
 					frames = {
-						{ 54, 508, 677, 19, 6, 0, 19 },
-						{ 54, 529, 677, 16, 6, 9, 19 },
-						{ 54, 178, 649, 25, 20, 15, 11 },
-						{ 54, 313, 649, 25, 19, 15, 10 },
-						{ 54, 340, 649, 25, 19, 15, 10 },
-						{ 54, 367, 649, 25, 19, 15, 10 },
-						{ 54, 394, 649, 25, 19, 15, 10 },
-						{ 54, 686, 649, 25, 18, 15, 11 },
-						{ 54, 205, 649, 24, 20, 16, 9 },
-						{ 54, 128, 649, 24, 23, 16, 6 },
-						{ 54, 417, 677, 12, 13, 22, 2 },
-						{ 54, 401, 677, 14, 14, 21, 0 },
+						{ 75, 508, 677, 19, 6, 0, 19 },
+						{ 75, 529, 677, 16, 6, 9, 19 },
+						{ 75, 178, 649, 25, 20, 15, 11 },
+						{ 75, 313, 649, 25, 19, 15, 10 },
+						{ 75, 340, 649, 25, 19, 15, 10 },
+						{ 75, 367, 649, 25, 19, 15, 10 },
+						{ 75, 394, 649, 25, 19, 15, 10 },
+						{ 75, 686, 649, 25, 18, 15, 11 },
+						{ 75, 205, 649, 24, 20, 16, 9 },
+						{ 75, 128, 649, 24, 23, 16, 6 },
+						{ 75, 417, 677, 12, 13, 22, 2 },
+						{ 75, 401, 677, 14, 14, 21, 0 },
 					},
 				},
 			},
@@ -26015,28 +29227,28 @@ return {
 				play = {
 					fps = 30,
 					frames = {
-						{ 54, 431, 677, 41, 11, 0, 31 },
-						{ 54, 474, 677, 32, 11, 15, 31 },
-						{ 54, 205, 573, 48, 38, 24, 16 },
-						{ 54, 2, 573, 49, 38, 23, 14 },
-						{ 54, 53, 573, 49, 38, 22, 14 },
-						{ 54, 908, 529, 51, 38, 19, 14 },
-						{ 54, 961, 529, 51, 38, 19, 14 },
-						{ 54, 684, 479, 67, 44, 26, 14 },
-						{ 54, 427, 479, 75, 46, 23, 14 },
-						{ 54, 648, 427, 82, 49, 21, 13 },
-						{ 54, 651, 317, 87, 53, 20, 11 },
-						{ 54, 420, 373, 91, 52, 20, 8 },
-						{ 54, 485, 258, 93, 56, 21, 6 },
-						{ 54, 819, 573, 51, 34, 22, 15 },
-						{ 54, 872, 573, 50, 34, 23, 15 },
-						{ 54, 252, 613, 47, 33, 26, 16 },
-						{ 54, 301, 613, 47, 33, 26, 16 },
-						{ 54, 609, 573, 49, 36, 24, 13 },
-						{ 54, 967, 613, 28, 27, 36, 9 },
-						{ 54, 648, 613, 30, 31, 35, 5 },
-						{ 54, 457, 613, 32, 32, 34, 3 },
-						{ 54, 960, 573, 34, 34, 33, 0 },
+						{ 75, 431, 677, 41, 11, 0, 31 },
+						{ 75, 474, 677, 32, 11, 15, 31 },
+						{ 75, 205, 573, 48, 38, 24, 16 },
+						{ 75, 2, 573, 49, 38, 23, 14 },
+						{ 75, 53, 573, 49, 38, 22, 14 },
+						{ 75, 908, 529, 51, 38, 19, 14 },
+						{ 75, 961, 529, 51, 38, 19, 14 },
+						{ 75, 684, 479, 67, 44, 26, 14 },
+						{ 75, 427, 479, 75, 46, 23, 14 },
+						{ 75, 648, 427, 82, 49, 21, 13 },
+						{ 75, 651, 317, 87, 53, 20, 11 },
+						{ 75, 420, 373, 91, 52, 20, 8 },
+						{ 75, 485, 258, 93, 56, 21, 6 },
+						{ 75, 819, 573, 51, 34, 22, 15 },
+						{ 75, 872, 573, 50, 34, 23, 15 },
+						{ 75, 252, 613, 47, 33, 26, 16 },
+						{ 75, 301, 613, 47, 33, 26, 16 },
+						{ 75, 609, 573, 49, 36, 24, 13 },
+						{ 75, 967, 613, 28, 27, 36, 9 },
+						{ 75, 648, 613, 30, 31, 35, 5 },
+						{ 75, 457, 613, 32, 32, 34, 3 },
+						{ 75, 960, 573, 34, 34, 33, 0 },
 						false,
 						false,
 					},
@@ -26053,12 +29265,12 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 54, 555, 649, 24, 19, 1, 0 },
-						{ 54, 421, 649, 25, 19, 0, 0 },
-						{ 54, 713, 649, 25, 18, 0, 0 },
-						{ 54, 896, 649, 25, 17, 0, 1 },
-						{ 54, 923, 649, 25, 17, 0, 1 },
-						{ 54, 136, 677, 24, 17, 1, 1 },
+						{ 75, 555, 649, 24, 19, 1, 0 },
+						{ 75, 421, 649, 25, 19, 0, 0 },
+						{ 75, 713, 649, 25, 18, 0, 0 },
+						{ 75, 896, 649, 25, 17, 0, 1 },
+						{ 75, 923, 649, 25, 17, 0, 1 },
+						{ 75, 136, 677, 24, 17, 1, 1 },
 					},
 				},
 			},
@@ -26073,12 +29285,12 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 54, 581, 649, 24, 19, 1, 0 },
-						{ 54, 448, 649, 25, 19, 0, 0 },
-						{ 54, 740, 649, 25, 18, 0, 0 },
-						{ 54, 950, 649, 25, 17, 0, 1 },
-						{ 54, 977, 649, 25, 17, 0, 1 },
-						{ 54, 162, 677, 24, 17, 1, 1 },
+						{ 75, 581, 649, 24, 19, 1, 0 },
+						{ 75, 448, 649, 25, 19, 0, 0 },
+						{ 75, 740, 649, 25, 18, 0, 0 },
+						{ 75, 950, 649, 25, 17, 0, 1 },
+						{ 75, 977, 649, 25, 17, 0, 1 },
+						{ 75, 162, 677, 24, 17, 1, 1 },
 					},
 				},
 			},
@@ -26093,12 +29305,12 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 54, 607, 649, 24, 19, 1, 0 },
-						{ 54, 475, 649, 25, 19, 0, 0 },
-						{ 54, 767, 649, 25, 18, 0, 0 },
-						{ 54, 2, 677, 25, 17, 0, 1 },
-						{ 54, 29, 677, 25, 17, 0, 1 },
-						{ 54, 188, 677, 24, 17, 1, 1 },
+						{ 75, 607, 649, 24, 19, 1, 0 },
+						{ 75, 475, 649, 25, 19, 0, 0 },
+						{ 75, 767, 649, 25, 18, 0, 0 },
+						{ 75, 2, 677, 25, 17, 0, 1 },
+						{ 75, 29, 677, 25, 17, 0, 1 },
+						{ 75, 188, 677, 24, 17, 1, 1 },
 					},
 				},
 			},
@@ -26113,12 +29325,12 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 54, 633, 649, 24, 19, 1, 0 },
-						{ 54, 502, 649, 25, 19, 0, 0 },
-						{ 54, 794, 649, 25, 18, 0, 0 },
-						{ 54, 56, 677, 25, 17, 0, 1 },
-						{ 54, 83, 677, 25, 17, 0, 1 },
-						{ 54, 214, 677, 24, 17, 1, 1 },
+						{ 75, 633, 649, 24, 19, 1, 0 },
+						{ 75, 502, 649, 25, 19, 0, 0 },
+						{ 75, 794, 649, 25, 18, 0, 0 },
+						{ 75, 56, 677, 25, 17, 0, 1 },
+						{ 75, 83, 677, 25, 17, 0, 1 },
+						{ 75, 214, 677, 24, 17, 1, 1 },
 					},
 				},
 			},
@@ -26133,40 +29345,40 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 54, 352, 677, 47, 16, 42, 150 },
-						{ 54, 231, 649, 53, 19, 42, 150 },
-						{ 54, 71, 649, 55, 25, 42, 146 },
-						{ 54, 524, 613, 55, 31, 42, 143 },
-						{ 53, 930, 339, 59, 80, 42, 94 },
-						{ 52, 310, 272, 55, 113, 42, 61 },
-						{ 52, 96, 272, 71, 118, 38, 56 },
-						{ 52, 2, 272, 92, 120, 29, 54 },
-						{ 52, 680, 140, 111, 124, 22, 50 },
-						{ 52, 213, 140, 121, 129, 14, 45 },
-						{ 52, 590, 2, 126, 134, 14, 40 },
-						{ 51, 436, 830, 131, 139, 12, 35 },
-						{ 51, 787, 830, 121, 137, 8, 37 },
-						{ 51, 2, 830, 124, 146, 5, 28 },
-						{ 51, 825, 678, 126, 146, 3, 28 },
-						{ 51, 400, 678, 128, 149, 2, 25 },
-						{ 51, 128, 830, 132, 143, 0, 31 },
-						{ 51, 173, 520, 132, 156, 2, 18 },
-						{ 51, 740, 520, 131, 152, 5, 22 },
-						{ 51, 691, 678, 132, 147, 5, 27 },
-						{ 51, 579, 356, 130, 158, 5, 16 },
-						{ 51, 618, 520, 120, 153, 6, 21 },
-						{ 51, 355, 187, 120, 165, 6, 9 },
-						{ 51, 307, 520, 114, 156, 8, 18 },
-						{ 51, 726, 187, 106, 163, 16, 11 },
-						{ 51, 271, 356, 98, 160, 24, 14 },
-						{ 51, 190, 356, 79, 161, 42, 13 },
-						{ 51, 834, 187, 66, 163, 42, 11 },
-						{ 51, 477, 187, 55, 165, 42, 9 },
-						{ 51, 2, 187, 65, 167, 42, 7 },
-						{ 51, 905, 2, 55, 169, 42, 5 },
-						{ 51, 725, 2, 55, 171, 42, 3 },
-						{ 51, 668, 2, 55, 172, 42, 2 },
-						{ 51, 611, 2, 55, 174, 42, 0 },
+						{ 75, 352, 677, 47, 16, 42, 150 },
+						{ 75, 231, 649, 53, 19, 42, 150 },
+						{ 75, 71, 649, 55, 25, 42, 146 },
+						{ 75, 524, 613, 55, 31, 42, 143 },
+						{ 74, 930, 339, 59, 80, 42, 94 },
+						{ 73, 310, 272, 55, 113, 42, 61 },
+						{ 73, 96, 272, 71, 118, 38, 56 },
+						{ 73, 2, 272, 92, 120, 29, 54 },
+						{ 73, 680, 140, 111, 124, 22, 50 },
+						{ 73, 213, 140, 121, 129, 14, 45 },
+						{ 73, 590, 2, 126, 134, 14, 40 },
+						{ 72, 436, 830, 131, 139, 12, 35 },
+						{ 72, 787, 830, 121, 137, 8, 37 },
+						{ 72, 2, 830, 124, 146, 5, 28 },
+						{ 72, 825, 678, 126, 146, 3, 28 },
+						{ 72, 400, 678, 128, 149, 2, 25 },
+						{ 72, 128, 830, 132, 143, 0, 31 },
+						{ 72, 173, 520, 132, 156, 2, 18 },
+						{ 72, 740, 520, 131, 152, 5, 22 },
+						{ 72, 691, 678, 132, 147, 5, 27 },
+						{ 72, 579, 356, 130, 158, 5, 16 },
+						{ 72, 618, 520, 120, 153, 6, 21 },
+						{ 72, 355, 187, 120, 165, 6, 9 },
+						{ 72, 307, 520, 114, 156, 8, 18 },
+						{ 72, 726, 187, 106, 163, 16, 11 },
+						{ 72, 271, 356, 98, 160, 24, 14 },
+						{ 72, 190, 356, 79, 161, 42, 13 },
+						{ 72, 834, 187, 66, 163, 42, 11 },
+						{ 72, 477, 187, 55, 165, 42, 9 },
+						{ 72, 2, 187, 65, 167, 42, 7 },
+						{ 72, 905, 2, 55, 169, 42, 5 },
+						{ 72, 725, 2, 55, 171, 42, 3 },
+						{ 72, 668, 2, 55, 172, 42, 2 },
+						{ 72, 611, 2, 55, 174, 42, 0 },
 					},
 				},
 			},
@@ -26181,46 +29393,46 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 56, 101, 215, 56, 38, 66, 22 },
-						{ 56, 54, 215, 45, 50, 72, 10 },
-						{ 56, 2, 215, 50, 53, 71, 10 },
-						{ 56, 945, 2, 48, 60, 71, 0 },
-						{ 56, 881, 2, 62, 63, 66, 0 },
-						{ 56, 740, 2, 139, 68, 29, 0 },
-						{ 56, 441, 2, 187, 131, 5, 0 },
-						{ 55, 2, 2, 192, 214, 0, 0 },
-						{ 55, 196, 2, 187, 211, 5, 0 },
-						{ 55, 385, 2, 184, 211, 7, 0 },
-						{ 55, 571, 2, 184, 211, 7, 0 },
-						{ 55, 757, 2, 184, 211, 7, 0 },
-						{ 55, 2, 218, 184, 211, 7, 0 },
-						{ 55, 188, 218, 184, 211, 7, 0 },
-						{ 55, 374, 218, 184, 211, 7, 0 },
-						{ 55, 560, 218, 184, 211, 7, 0 },
-						{ 55, 746, 218, 184, 211, 7, 0 },
-						{ 55, 2, 431, 184, 211, 7, 0 },
-						{ 55, 188, 431, 184, 211, 7, 0 },
-						{ 55, 374, 431, 184, 211, 7, 0 },
-						{ 55, 560, 431, 184, 211, 7, 0 },
-						{ 55, 746, 431, 184, 211, 7, 0 },
-						{ 55, 2, 644, 184, 211, 7, 0 },
-						{ 55, 188, 644, 183, 211, 8, 0 },
-						{ 55, 373, 644, 170, 211, 14, 0 },
-						{ 55, 545, 644, 123, 211, 37, 0 },
-						{ 56, 2, 2, 74, 211, 70, 0 },
-						{ 56, 78, 2, 74, 211, 70, 0 },
-						{ 55, 905, 644, 75, 211, 70, 0 },
-						{ 55, 749, 644, 76, 211, 70, 0 },
-						{ 55, 827, 644, 76, 211, 70, 0 },
-						{ 55, 670, 644, 77, 211, 70, 0 },
-						{ 56, 154, 2, 77, 190, 70, 21 },
-						{ 56, 233, 2, 76, 182, 70, 29 },
-						{ 56, 311, 2, 73, 177, 70, 34 },
-						{ 56, 386, 2, 53, 175, 70, 36 },
-						{ 56, 630, 2, 53, 131, 70, 80 },
-						{ 56, 685, 2, 53, 131, 70, 80 },
-						{ 56, 159, 215, 53, 27, 70, 184 },
-						{ 56, 214, 215, 49, 13, 70, 198 },
+						{ 77, 101, 215, 56, 38, 66, 22 },
+						{ 77, 54, 215, 45, 50, 72, 10 },
+						{ 77, 2, 215, 50, 53, 71, 10 },
+						{ 77, 945, 2, 48, 60, 71, 0 },
+						{ 77, 881, 2, 62, 63, 66, 0 },
+						{ 77, 740, 2, 139, 68, 29, 0 },
+						{ 77, 441, 2, 187, 131, 5, 0 },
+						{ 76, 2, 2, 192, 214, 0, 0 },
+						{ 76, 196, 2, 187, 211, 5, 0 },
+						{ 76, 385, 2, 184, 211, 7, 0 },
+						{ 76, 571, 2, 184, 211, 7, 0 },
+						{ 76, 757, 2, 184, 211, 7, 0 },
+						{ 76, 2, 218, 184, 211, 7, 0 },
+						{ 76, 188, 218, 184, 211, 7, 0 },
+						{ 76, 374, 218, 184, 211, 7, 0 },
+						{ 76, 560, 218, 184, 211, 7, 0 },
+						{ 76, 746, 218, 184, 211, 7, 0 },
+						{ 76, 2, 431, 184, 211, 7, 0 },
+						{ 76, 188, 431, 184, 211, 7, 0 },
+						{ 76, 374, 431, 184, 211, 7, 0 },
+						{ 76, 560, 431, 184, 211, 7, 0 },
+						{ 76, 746, 431, 184, 211, 7, 0 },
+						{ 76, 2, 644, 184, 211, 7, 0 },
+						{ 76, 188, 644, 183, 211, 8, 0 },
+						{ 76, 373, 644, 170, 211, 14, 0 },
+						{ 76, 545, 644, 123, 211, 37, 0 },
+						{ 77, 2, 2, 74, 211, 70, 0 },
+						{ 77, 78, 2, 74, 211, 70, 0 },
+						{ 76, 905, 644, 75, 211, 70, 0 },
+						{ 76, 749, 644, 76, 211, 70, 0 },
+						{ 76, 827, 644, 76, 211, 70, 0 },
+						{ 76, 670, 644, 77, 211, 70, 0 },
+						{ 77, 154, 2, 77, 190, 70, 21 },
+						{ 77, 233, 2, 76, 182, 70, 29 },
+						{ 77, 311, 2, 73, 177, 70, 34 },
+						{ 77, 386, 2, 53, 175, 70, 36 },
+						{ 77, 630, 2, 53, 131, 70, 80 },
+						{ 77, 685, 2, 53, 131, 70, 80 },
+						{ 77, 159, 215, 53, 27, 70, 184 },
+						{ 77, 214, 215, 49, 13, 70, 198 },
 					},
 				},
 			},
@@ -26235,7 +29447,7 @@ return {
 				idle = {
 					fps = 1,
 					frames = {
-						{ 56, 265, 215, 28, 21, 0, 0 },
+						{ 77, 265, 215, 28, 21, 0, 0 },
 					},
 				},
 			},
@@ -26250,7 +29462,7 @@ return {
 				idle = {
 					fps = 1,
 					frames = {
-						{ 56, 295, 215, 28, 18, 0, 0 },
+						{ 77, 295, 215, 28, 18, 0, 0 },
 					},
 				},
 			},
@@ -26265,7 +29477,7 @@ return {
 				idle = {
 					fps = 1,
 					frames = {
-						{ 56, 325, 215, 26, 15, 0, 0 },
+						{ 77, 325, 215, 26, 15, 0, 0 },
 					},
 				},
 			},
@@ -26280,7 +29492,7 @@ return {
 				idle = {
 					fps = 1,
 					frames = {
-						{ 56, 353, 215, 24, 20, 0, 0 },
+						{ 77, 353, 215, 24, 20, 0, 0 },
 					},
 				},
 			},
@@ -26295,7 +29507,7 @@ return {
 				idle = {
 					fps = 1,
 					frames = {
-						{ 56, 379, 215, 29, 19, 0, 0 },
+						{ 77, 379, 215, 29, 19, 0, 0 },
 					},
 				},
 			},
@@ -26310,7 +29522,7 @@ return {
 				idle = {
 					fps = 1,
 					frames = {
-						{ 56, 410, 215, 22, 19, 0, 0 },
+						{ 77, 410, 215, 22, 19, 0, 0 },
 					},
 				},
 			},
@@ -26325,7 +29537,7 @@ return {
 				idle = {
 					fps = 1,
 					frames = {
-						{ 56, 434, 215, 26, 20, 0, 0 },
+						{ 77, 434, 215, 26, 20, 0, 0 },
 					},
 				},
 			},
@@ -26340,7 +29552,7 @@ return {
 				idle = {
 					fps = 1,
 					frames = {
-						{ 56, 462, 215, 16, 22, 0, 0 },
+						{ 77, 462, 215, 16, 22, 0, 0 },
 					},
 				},
 			},
@@ -26355,7 +29567,7 @@ return {
 				idle = {
 					fps = 1,
 					frames = {
-						{ 56, 480, 215, 19, 13, 0, 1 },
+						{ 77, 480, 215, 19, 13, 0, 1 },
 					},
 				},
 			},
@@ -26370,14 +29582,14 @@ return {
 				idle = {
 					fps = 8,
 					frames = {
-						{ 56, 501, 215, 9, 13, 1, 2 },
-						{ 56, 512, 215, 9, 13, 1, 2 },
-						{ 56, 523, 215, 9, 13, 1, 2 },
-						{ 56, 534, 215, 9, 13, 1, 2 },
-						{ 56, 545, 215, 9, 13, 1, 2 },
-						{ 56, 556, 215, 9, 13, 1, 2 },
-						{ 56, 567, 215, 9, 13, 1, 2 },
-						{ 56, 556, 215, 9, 13, 1, 2 },
+						{ 77, 501, 215, 9, 13, 1, 2 },
+						{ 77, 512, 215, 9, 13, 1, 2 },
+						{ 77, 523, 215, 9, 13, 1, 2 },
+						{ 77, 534, 215, 9, 13, 1, 2 },
+						{ 77, 545, 215, 9, 13, 1, 2 },
+						{ 77, 556, 215, 9, 13, 1, 2 },
+						{ 77, 567, 215, 9, 13, 1, 2 },
+						{ 77, 556, 215, 9, 13, 1, 2 },
 					},
 				},
 			},
@@ -26392,12 +29604,12 @@ return {
 				idle = {
 					fps = 12,
 					frames = {
-						{ 56, 611, 215, 30, 13, 4, 1 },
-						{ 56, 643, 215, 30, 13, 4, 1 },
-						{ 56, 675, 215, 30, 13, 4, 1 },
-						{ 56, 578, 215, 31, 14, 3, 0 },
-						{ 56, 707, 215, 30, 13, 4, 1 },
-						{ 56, 739, 215, 30, 13, 4, 1 },
+						{ 77, 611, 215, 30, 13, 4, 1 },
+						{ 77, 643, 215, 30, 13, 4, 1 },
+						{ 77, 675, 215, 30, 13, 4, 1 },
+						{ 77, 578, 215, 31, 14, 3, 0 },
+						{ 77, 707, 215, 30, 13, 4, 1 },
+						{ 77, 739, 215, 30, 13, 4, 1 },
 					},
 				},
 			},
@@ -26412,18 +29624,18 @@ return {
 				idle = {
 					fps = 6,
 					frames = {
-						{ 56, 892, 215, 25, 9, 12, 0 },
-						{ 56, 945, 215, 23, 9, 12, 0 },
-						{ 56, 47, 270, 19, 9, 13, 0 },
-						{ 56, 994, 215, 21, 9, 14, 0 },
-						{ 56, 970, 215, 22, 9, 13, 0 },
-						{ 56, 25, 270, 20, 9, 13, 0 },
-						{ 56, 2, 270, 21, 9, 13, 0 },
-						{ 56, 919, 215, 24, 9, 12, 0 },
-						{ 56, 834, 215, 27, 9, 11, 0 },
-						{ 56, 863, 215, 27, 9, 12, 0 },
-						{ 56, 771, 215, 30, 9, 10, 0 },
-						{ 56, 803, 215, 29, 9, 10, 0 },
+						{ 77, 892, 215, 25, 9, 12, 0 },
+						{ 77, 945, 215, 23, 9, 12, 0 },
+						{ 77, 47, 270, 19, 9, 13, 0 },
+						{ 77, 994, 215, 21, 9, 14, 0 },
+						{ 77, 970, 215, 22, 9, 13, 0 },
+						{ 77, 25, 270, 20, 9, 13, 0 },
+						{ 77, 2, 270, 21, 9, 13, 0 },
+						{ 77, 919, 215, 24, 9, 12, 0 },
+						{ 77, 834, 215, 27, 9, 11, 0 },
+						{ 77, 863, 215, 27, 9, 12, 0 },
+						{ 77, 771, 215, 30, 9, 10, 0 },
+						{ 77, 803, 215, 29, 9, 10, 0 },
 					},
 				},
 			},
@@ -26438,16 +29650,16 @@ return {
 				idle = {
 					fps = 12,
 					frames = {
-						{ 56, 237, 270, 5, 3, 11, 2 },
-						{ 56, 227, 270, 8, 3, 9, 2 },
-						{ 56, 215, 270, 10, 3, 8, 2 },
-						{ 56, 201, 270, 12, 3, 7, 2 },
-						{ 56, 185, 270, 14, 5, 6, 1 },
-						{ 56, 167, 270, 16, 5, 5, 1 },
-						{ 56, 146, 270, 19, 5, 4, 1 },
-						{ 56, 122, 270, 22, 7, 2, 0 },
-						{ 56, 96, 270, 24, 7, 1, 0 },
-						{ 56, 68, 270, 26, 7, 0, 0 },
+						{ 77, 237, 270, 5, 3, 11, 2 },
+						{ 77, 227, 270, 8, 3, 9, 2 },
+						{ 77, 215, 270, 10, 3, 8, 2 },
+						{ 77, 201, 270, 12, 3, 7, 2 },
+						{ 77, 185, 270, 14, 5, 6, 1 },
+						{ 77, 167, 270, 16, 5, 5, 1 },
+						{ 77, 146, 270, 19, 5, 4, 1 },
+						{ 77, 122, 270, 22, 7, 2, 0 },
+						{ 77, 96, 270, 24, 7, 1, 0 },
+						{ 77, 68, 270, 26, 7, 0, 0 },
 					},
 				},
 			},
@@ -26462,22 +29674,22 @@ return {
 				idle = {
 					fps = 5,
 					frames = {
-						{ 56, 244, 270, 96, 12, 0, 2 },
-						{ 56, 686, 284, 86, 12, 0, 2 },
-						{ 56, 342, 270, 96, 12, 0, 2 },
-						{ 56, 440, 270, 96, 12, 0, 2 },
-						{ 56, 538, 270, 96, 12, 0, 2 },
-						{ 56, 636, 270, 96, 12, 0, 2 },
-						{ 56, 734, 270, 96, 12, 0, 2 },
-						{ 56, 590, 284, 94, 12, 1, 2 },
-						{ 56, 832, 270, 96, 12, 0, 2 },
-						{ 56, 774, 284, 96, 11, 0, 3 },
-						{ 56, 2, 284, 96, 12, 0, 2 },
-						{ 56, 100, 284, 96, 12, 0, 2 },
-						{ 56, 198, 284, 96, 12, 0, 2 },
-						{ 56, 296, 284, 96, 12, 0, 2 },
-						{ 56, 394, 284, 96, 12, 0, 2 },
-						{ 56, 492, 284, 96, 12, 0, 2 },
+						{ 77, 244, 270, 96, 12, 0, 2 },
+						{ 77, 686, 284, 86, 12, 0, 2 },
+						{ 77, 342, 270, 96, 12, 0, 2 },
+						{ 77, 440, 270, 96, 12, 0, 2 },
+						{ 77, 538, 270, 96, 12, 0, 2 },
+						{ 77, 636, 270, 96, 12, 0, 2 },
+						{ 77, 734, 270, 96, 12, 0, 2 },
+						{ 77, 590, 284, 94, 12, 1, 2 },
+						{ 77, 832, 270, 96, 12, 0, 2 },
+						{ 77, 774, 284, 96, 11, 0, 3 },
+						{ 77, 2, 284, 96, 12, 0, 2 },
+						{ 77, 100, 284, 96, 12, 0, 2 },
+						{ 77, 198, 284, 96, 12, 0, 2 },
+						{ 77, 296, 284, 96, 12, 0, 2 },
+						{ 77, 394, 284, 96, 12, 0, 2 },
+						{ 77, 492, 284, 96, 12, 0, 2 },
 					},
 				},
 			},
@@ -26492,22 +29704,22 @@ return {
 				idle = {
 					fps = 8,
 					frames = {
-						{ 56, 890, 284, 14, 31, 0, 2 },
-						{ 56, 127, 317, 14, 21, 0, 12 },
-						{ 56, 110, 317, 15, 22, 0, 11 },
-						{ 56, 92, 317, 16, 23, 0, 10 },
-						{ 56, 56, 317, 16, 24, 0, 9 },
-						{ 56, 38, 317, 16, 25, 0, 8 },
-						{ 56, 20, 317, 16, 26, 0, 7 },
-						{ 56, 995, 284, 16, 27, 0, 6 },
-						{ 56, 2, 317, 16, 27, 0, 6 },
-						{ 56, 977, 284, 16, 28, 0, 5 },
-						{ 56, 924, 284, 16, 29, 0, 4 },
-						{ 56, 906, 284, 16, 30, 0, 3 },
-						{ 56, 872, 284, 16, 31, 0, 2 },
-						{ 56, 942, 284, 16, 29, 0, 4 },
-						{ 56, 960, 284, 15, 29, 1, 4 },
-						{ 56, 74, 317, 16, 24, 0, 9 },
+						{ 77, 890, 284, 14, 31, 0, 2 },
+						{ 77, 127, 317, 14, 21, 0, 12 },
+						{ 77, 110, 317, 15, 22, 0, 11 },
+						{ 77, 92, 317, 16, 23, 0, 10 },
+						{ 77, 56, 317, 16, 24, 0, 9 },
+						{ 77, 38, 317, 16, 25, 0, 8 },
+						{ 77, 20, 317, 16, 26, 0, 7 },
+						{ 77, 995, 284, 16, 27, 0, 6 },
+						{ 77, 2, 317, 16, 27, 0, 6 },
+						{ 77, 977, 284, 16, 28, 0, 5 },
+						{ 77, 924, 284, 16, 29, 0, 4 },
+						{ 77, 906, 284, 16, 30, 0, 3 },
+						{ 77, 872, 284, 16, 31, 0, 2 },
+						{ 77, 942, 284, 16, 29, 0, 4 },
+						{ 77, 960, 284, 15, 29, 1, 4 },
+						{ 77, 74, 317, 16, 24, 0, 9 },
 					},
 				},
 			},
@@ -26522,10 +29734,10 @@ return {
 				idle = {
 					fps = 10,
 					frames = {
-						{ 56, 152, 317, 7, 3, 0, 2 },
-						{ 56, 143, 317, 7, 4, 0, 1 },
-						{ 56, 161, 317, 7, 3, 0, 0 },
-						{ 56, 143, 317, 7, 4, 0, 1 },
+						{ 77, 152, 317, 7, 3, 0, 2 },
+						{ 77, 143, 317, 7, 4, 0, 1 },
+						{ 77, 161, 317, 7, 3, 0, 0 },
+						{ 77, 143, 317, 7, 4, 0, 1 },
 					},
 				},
 			},
@@ -26540,16 +29752,16 @@ return {
 				idle = {
 					fps = 10,
 					frames = {
-						{ 56, 170, 317, 7, 10, 1, 2 },
-						{ 56, 188, 317, 7, 9, 1, 3 },
-						{ 56, 197, 317, 7, 9, 1, 3 },
-						{ 56, 206, 317, 7, 9, 1, 3 },
-						{ 56, 179, 317, 7, 10, 1, 2 },
-						{ 56, 215, 317, 7, 9, 1, 3 },
-						{ 56, 224, 317, 7, 9, 1, 3 },
-						{ 56, 233, 317, 7, 9, 1, 3 },
-						{ 56, 242, 317, 7, 9, 1, 3 },
-						{ 56, 251, 317, 7, 9, 1, 3 },
+						{ 77, 170, 317, 7, 10, 1, 2 },
+						{ 77, 188, 317, 7, 9, 1, 3 },
+						{ 77, 197, 317, 7, 9, 1, 3 },
+						{ 77, 206, 317, 7, 9, 1, 3 },
+						{ 77, 179, 317, 7, 10, 1, 2 },
+						{ 77, 215, 317, 7, 9, 1, 3 },
+						{ 77, 224, 317, 7, 9, 1, 3 },
+						{ 77, 233, 317, 7, 9, 1, 3 },
+						{ 77, 242, 317, 7, 9, 1, 3 },
+						{ 77, 251, 317, 7, 9, 1, 3 },
 					},
 				},
 			},
@@ -26564,22 +29776,22 @@ return {
 				idle = {
 					fps = 8,
 					frames = {
-						{ 56, 341, 317, 1, 1, 3, 3 },
-						{ 56, 260, 317, 7, 7, 0, 0 },
-						{ 56, 269, 317, 7, 7, 0, 0 },
-						{ 56, 278, 317, 7, 7, 0, 0 },
-						{ 56, 287, 317, 7, 7, 0, 0 },
-						{ 56, 296, 317, 7, 7, 0, 0 },
-						{ 56, 305, 317, 7, 7, 0, 0 },
-						{ 56, 314, 317, 7, 7, 0, 0 },
-						{ 56, 323, 317, 7, 7, 0, 0 },
-						{ 56, 332, 317, 7, 7, 0, 0 },
-						{ 56, 341, 317, 1, 1, 3, 3 },
-						{ 56, 341, 317, 1, 1, 3, 3 },
-						{ 56, 341, 317, 1, 1, 3, 3 },
-						{ 56, 341, 317, 1, 1, 3, 3 },
-						{ 56, 341, 317, 1, 1, 3, 3 },
-						{ 56, 341, 317, 1, 1, 3, 3 },
+						{ 77, 341, 317, 1, 1, 3, 3 },
+						{ 77, 260, 317, 7, 7, 0, 0 },
+						{ 77, 269, 317, 7, 7, 0, 0 },
+						{ 77, 278, 317, 7, 7, 0, 0 },
+						{ 77, 287, 317, 7, 7, 0, 0 },
+						{ 77, 296, 317, 7, 7, 0, 0 },
+						{ 77, 305, 317, 7, 7, 0, 0 },
+						{ 77, 314, 317, 7, 7, 0, 0 },
+						{ 77, 323, 317, 7, 7, 0, 0 },
+						{ 77, 332, 317, 7, 7, 0, 0 },
+						{ 77, 341, 317, 1, 1, 3, 3 },
+						{ 77, 341, 317, 1, 1, 3, 3 },
+						{ 77, 341, 317, 1, 1, 3, 3 },
+						{ 77, 341, 317, 1, 1, 3, 3 },
+						{ 77, 341, 317, 1, 1, 3, 3 },
+						{ 77, 341, 317, 1, 1, 3, 3 },
 					},
 				},
 			},
@@ -26594,22 +29806,22 @@ return {
 				idle = {
 					fps = 8,
 					frames = {
-						{ 56, 425, 317, 1, 1, 3, 3 },
-						{ 56, 344, 317, 7, 7, 0, 0 },
-						{ 56, 353, 317, 7, 7, 0, 0 },
-						{ 56, 362, 317, 7, 7, 0, 0 },
-						{ 56, 371, 317, 7, 7, 0, 0 },
-						{ 56, 380, 317, 7, 7, 0, 0 },
-						{ 56, 389, 317, 7, 7, 0, 0 },
-						{ 56, 398, 317, 7, 7, 0, 0 },
-						{ 56, 407, 317, 7, 7, 0, 0 },
-						{ 56, 416, 317, 7, 7, 0, 0 },
-						{ 56, 425, 317, 1, 1, 3, 3 },
-						{ 56, 425, 317, 1, 1, 3, 3 },
-						{ 56, 425, 317, 1, 1, 3, 3 },
-						{ 56, 425, 317, 1, 1, 3, 3 },
-						{ 56, 425, 317, 1, 1, 3, 3 },
-						{ 56, 425, 317, 1, 1, 3, 3 },
+						{ 77, 425, 317, 1, 1, 3, 3 },
+						{ 77, 344, 317, 7, 7, 0, 0 },
+						{ 77, 353, 317, 7, 7, 0, 0 },
+						{ 77, 362, 317, 7, 7, 0, 0 },
+						{ 77, 371, 317, 7, 7, 0, 0 },
+						{ 77, 380, 317, 7, 7, 0, 0 },
+						{ 77, 389, 317, 7, 7, 0, 0 },
+						{ 77, 398, 317, 7, 7, 0, 0 },
+						{ 77, 407, 317, 7, 7, 0, 0 },
+						{ 77, 416, 317, 7, 7, 0, 0 },
+						{ 77, 425, 317, 1, 1, 3, 3 },
+						{ 77, 425, 317, 1, 1, 3, 3 },
+						{ 77, 425, 317, 1, 1, 3, 3 },
+						{ 77, 425, 317, 1, 1, 3, 3 },
+						{ 77, 425, 317, 1, 1, 3, 3 },
+						{ 77, 425, 317, 1, 1, 3, 3 },
 					},
 				},
 			},
@@ -26624,18 +29836,18 @@ return {
 				idle = {
 					fps = 10,
 					frames = {
-						{ 56, 449, 317, 1, 1, 3, 3 },
-						{ 56, 437, 317, 5, 5, 1, 1 },
-						{ 56, 437, 317, 5, 5, 1, 1 },
-						{ 56, 428, 317, 7, 7, 0, 0 },
-						{ 56, 428, 317, 7, 7, 0, 0 },
-						{ 56, 428, 317, 7, 7, 0, 0 },
-						{ 56, 437, 317, 5, 5, 1, 1 },
-						{ 56, 444, 317, 3, 3, 2, 2 },
-						{ 56, 449, 317, 1, 1, 3, 3 },
-						{ 56, 449, 317, 1, 1, 3, 3 },
-						{ 56, 449, 317, 1, 1, 3, 3 },
-						{ 56, 449, 317, 1, 1, 3, 3 },
+						{ 77, 449, 317, 1, 1, 3, 3 },
+						{ 77, 437, 317, 5, 5, 1, 1 },
+						{ 77, 437, 317, 5, 5, 1, 1 },
+						{ 77, 428, 317, 7, 7, 0, 0 },
+						{ 77, 428, 317, 7, 7, 0, 0 },
+						{ 77, 428, 317, 7, 7, 0, 0 },
+						{ 77, 437, 317, 5, 5, 1, 1 },
+						{ 77, 444, 317, 3, 3, 2, 2 },
+						{ 77, 449, 317, 1, 1, 3, 3 },
+						{ 77, 449, 317, 1, 1, 3, 3 },
+						{ 77, 449, 317, 1, 1, 3, 3 },
+						{ 77, 449, 317, 1, 1, 3, 3 },
 					},
 				},
 			},
@@ -26650,12 +29862,12 @@ return {
 				idle = {
 					fps = 10,
 					frames = {
-						{ 56, 452, 317, 3, 3, 0, 0 },
-						{ 56, 452, 317, 3, 3, 0, 0 },
-						{ 56, 457, 317, 1, 1, 1, 1 },
-						{ 56, 457, 317, 1, 1, 1, 1 },
-						{ 56, 460, 317, 1, 1, 1, 1 },
-						{ 56, 460, 317, 1, 1, 1, 1 },
+						{ 77, 452, 317, 3, 3, 0, 0 },
+						{ 77, 452, 317, 3, 3, 0, 0 },
+						{ 77, 457, 317, 1, 1, 1, 1 },
+						{ 77, 457, 317, 1, 1, 1, 1 },
+						{ 77, 460, 317, 1, 1, 1, 1 },
+						{ 77, 460, 317, 1, 1, 1, 1 },
 					},
 				},
 			},
@@ -26670,14 +29882,14 @@ return {
 				idle = {
 					fps = 8,
 					frames = {
-						{ 56, 463, 317, 17, 18, 1, 0 },
-						{ 56, 482, 317, 17, 18, 1, 0 },
-						{ 56, 463, 317, 17, 18, 1, 0 },
-						{ 56, 501, 317, 17, 18, 1, 0 },
-						{ 56, 482, 317, 17, 18, 1, 0 },
-						{ 56, 520, 317, 17, 16, 1, 2 },
-						{ 56, 463, 317, 17, 18, 1, 0 },
-						{ 56, 482, 317, 17, 18, 1, 0 },
+						{ 77, 463, 317, 17, 18, 1, 0 },
+						{ 77, 482, 317, 17, 18, 1, 0 },
+						{ 77, 463, 317, 17, 18, 1, 0 },
+						{ 77, 501, 317, 17, 18, 1, 0 },
+						{ 77, 482, 317, 17, 18, 1, 0 },
+						{ 77, 520, 317, 17, 16, 1, 2 },
+						{ 77, 463, 317, 17, 18, 1, 0 },
+						{ 77, 482, 317, 17, 18, 1, 0 },
 					},
 				},
 			},
@@ -26692,10 +29904,10 @@ return {
 				idle = {
 					fps = 16,
 					frames = {
-						{ 56, 539, 317, 3, 10, 0, 0 },
-						{ 56, 544, 317, 3, 10, 0, 0 },
-						{ 56, 549, 317, 3, 10, 0, 0 },
-						{ 56, 554, 317, 3, 10, 0, 0 },
+						{ 77, 539, 317, 3, 10, 0, 0 },
+						{ 77, 544, 317, 3, 10, 0, 0 },
+						{ 77, 549, 317, 3, 10, 0, 0 },
+						{ 77, 554, 317, 3, 10, 0, 0 },
 					},
 				},
 			},
@@ -26710,21 +29922,21 @@ return {
 				idle = {
 					fps = 14,
 					frames = {
-						{ 56, 109, 375, 13, 5, 22, 26 },
-						{ 56, 97, 375, 10, 9, 23, 24 },
-						{ 56, 74, 375, 21, 21, 18, 18 },
-						{ 56, 41, 375, 31, 31, 13, 13 },
-						{ 56, 2, 375, 37, 36, 10, 10 },
-						{ 56, 966, 317, 39, 38, 9, 9 },
-						{ 56, 921, 317, 43, 42, 6, 8 },
-						{ 56, 836, 317, 48, 47, 4, 7 },
-						{ 56, 779, 317, 55, 51, 0, 5 },
-						{ 56, 724, 317, 53, 52, 2, 4 },
-						{ 56, 669, 317, 53, 54, 0, 1 },
-						{ 56, 559, 317, 52, 56, 4, 0 },
-						{ 56, 613, 317, 54, 55, 1, 1 },
-						{ 56, 886, 317, 33, 45, 23, 7 },
-						{ 56, 124, 375, 1, 1, 55, 53 },
+						{ 77, 109, 375, 13, 5, 22, 26 },
+						{ 77, 97, 375, 10, 9, 23, 24 },
+						{ 77, 74, 375, 21, 21, 18, 18 },
+						{ 77, 41, 375, 31, 31, 13, 13 },
+						{ 77, 2, 375, 37, 36, 10, 10 },
+						{ 77, 966, 317, 39, 38, 9, 9 },
+						{ 77, 921, 317, 43, 42, 6, 8 },
+						{ 77, 836, 317, 48, 47, 4, 7 },
+						{ 77, 779, 317, 55, 51, 0, 5 },
+						{ 77, 724, 317, 53, 52, 2, 4 },
+						{ 77, 669, 317, 53, 54, 0, 1 },
+						{ 77, 559, 317, 52, 56, 4, 0 },
+						{ 77, 613, 317, 54, 55, 1, 1 },
+						{ 77, 886, 317, 33, 45, 23, 7 },
+						{ 77, 124, 375, 1, 1, 55, 53 },
 						false,
 					},
 				},
@@ -26740,21 +29952,21 @@ return {
 				idle = {
 					fps = 14,
 					frames = {
-						{ 56, 692, 375, 13, 5, 22, 26 },
-						{ 56, 681, 375, 9, 11, 24, 23 },
-						{ 56, 658, 375, 21, 21, 18, 18 },
-						{ 56, 520, 375, 31, 31, 13, 13 },
-						{ 56, 481, 375, 37, 36, 10, 11 },
-						{ 56, 440, 375, 39, 39, 9, 9 },
-						{ 56, 397, 375, 41, 43, 8, 8 },
-						{ 56, 348, 375, 47, 49, 5, 6 },
-						{ 56, 238, 375, 53, 53, 2, 3 },
-						{ 56, 293, 375, 53, 53, 0, 2 },
-						{ 56, 185, 375, 51, 54, 3, 1 },
-						{ 56, 127, 375, 56, 54, 0, 1 },
-						{ 56, 553, 375, 50, 29, 6, 0 },
-						{ 56, 605, 375, 51, 26, 5, 0 },
-						{ 56, 460, 317, 1, 1, 48, 7 },
+						{ 77, 692, 375, 13, 5, 22, 26 },
+						{ 77, 681, 375, 9, 11, 24, 23 },
+						{ 77, 658, 375, 21, 21, 18, 18 },
+						{ 77, 520, 375, 31, 31, 13, 13 },
+						{ 77, 481, 375, 37, 36, 10, 11 },
+						{ 77, 440, 375, 39, 39, 9, 9 },
+						{ 77, 397, 375, 41, 43, 8, 8 },
+						{ 77, 348, 375, 47, 49, 5, 6 },
+						{ 77, 238, 375, 53, 53, 2, 3 },
+						{ 77, 293, 375, 53, 53, 0, 2 },
+						{ 77, 185, 375, 51, 54, 3, 1 },
+						{ 77, 127, 375, 56, 54, 0, 1 },
+						{ 77, 553, 375, 50, 29, 6, 0 },
+						{ 77, 605, 375, 51, 26, 5, 0 },
+						{ 77, 460, 317, 1, 1, 48, 7 },
 						false,
 					},
 				},
@@ -26770,21 +29982,21 @@ return {
 				idle = {
 					fps = 14,
 					frames = {
-						{ 56, 320, 432, 13, 5, 22, 26 },
-						{ 56, 294, 432, 10, 9, 24, 24 },
-						{ 56, 271, 432, 21, 21, 18, 18 },
-						{ 56, 182, 432, 31, 31, 13, 13 },
-						{ 56, 87, 432, 37, 37, 10, 10 },
-						{ 56, 46, 432, 39, 39, 9, 9 },
-						{ 56, 2, 432, 42, 41, 8, 9 },
-						{ 56, 931, 375, 50, 47, 4, 7 },
-						{ 56, 875, 375, 54, 51, 2, 5 },
-						{ 56, 820, 375, 53, 53, 1, 3 },
-						{ 56, 707, 375, 55, 55, 1, 1 },
-						{ 56, 764, 375, 54, 53, 1, 3 },
-						{ 56, 215, 432, 54, 29, 2, 2 },
-						{ 56, 126, 432, 54, 32, 0, 0 },
-						{ 56, 306, 432, 12, 8, 44, 2 },
+						{ 77, 320, 432, 13, 5, 22, 26 },
+						{ 77, 294, 432, 10, 9, 24, 24 },
+						{ 77, 271, 432, 21, 21, 18, 18 },
+						{ 77, 182, 432, 31, 31, 13, 13 },
+						{ 77, 87, 432, 37, 37, 10, 10 },
+						{ 77, 46, 432, 39, 39, 9, 9 },
+						{ 77, 2, 432, 42, 41, 8, 9 },
+						{ 77, 931, 375, 50, 47, 4, 7 },
+						{ 77, 875, 375, 54, 51, 2, 5 },
+						{ 77, 820, 375, 53, 53, 1, 3 },
+						{ 77, 707, 375, 55, 55, 1, 1 },
+						{ 77, 764, 375, 54, 53, 1, 3 },
+						{ 77, 215, 432, 54, 29, 2, 2 },
+						{ 77, 126, 432, 54, 32, 0, 0 },
+						{ 77, 306, 432, 12, 8, 44, 2 },
 						false,
 					},
 				},
@@ -26800,10 +30012,10 @@ return {
 				idle = {
 					fps = 3,
 					frames = {
-						{ 56, 335, 432, 1, 1, 0, 1 },
-						{ 56, 338, 432, 1, 1, 0, 1 },
-						{ 56, 341, 432, 1, 1, 0, 1 },
-						{ 56, 344, 432, 1, 1, 0, 1 },
+						{ 77, 335, 432, 1, 1, 0, 1 },
+						{ 77, 338, 432, 1, 1, 0, 1 },
+						{ 77, 341, 432, 1, 1, 0, 1 },
+						{ 77, 344, 432, 1, 1, 0, 1 },
 					},
 				},
 			},
@@ -26818,12 +30030,12 @@ return {
 				idle = {
 					fps = 4,
 					frames = {
-						{ 56, 347, 432, 3, 3, 0, 0 },
-						{ 56, 352, 432, 3, 3, 0, 0 },
-						{ 56, 357, 432, 3, 3, 0, 0 },
-						{ 56, 357, 432, 3, 3, 0, 0 },
-						{ 56, 352, 432, 3, 3, 0, 0 },
-						{ 56, 347, 432, 3, 3, 0, 0 },
+						{ 77, 347, 432, 3, 3, 0, 0 },
+						{ 77, 352, 432, 3, 3, 0, 0 },
+						{ 77, 357, 432, 3, 3, 0, 0 },
+						{ 77, 357, 432, 3, 3, 0, 0 },
+						{ 77, 352, 432, 3, 3, 0, 0 },
+						{ 77, 347, 432, 3, 3, 0, 0 },
 					},
 				},
 			},
@@ -26838,10 +30050,10 @@ return {
 				idle = {
 					fps = 2,
 					frames = {
-						{ 56, 362, 432, 4, 4, 0, 0 },
-						{ 56, 368, 432, 4, 4, 0, 0 },
-						{ 56, 374, 432, 4, 4, 0, 0 },
-						{ 56, 368, 432, 4, 4, 0, 0 },
+						{ 77, 362, 432, 4, 4, 0, 0 },
+						{ 77, 368, 432, 4, 4, 0, 0 },
+						{ 77, 374, 432, 4, 4, 0, 0 },
+						{ 77, 368, 432, 4, 4, 0, 0 },
 					},
 				},
 			},
@@ -26856,12 +30068,12 @@ return {
 				idle = {
 					fps = 3,
 					frames = {
-						{ 56, 380, 432, 15, 22, 0, 0 },
-						{ 56, 397, 432, 15, 22, 0, 0 },
-						{ 56, 380, 432, 15, 22, 0, 0 },
-						{ 56, 397, 432, 15, 22, 0, 0 },
-						{ 56, 414, 432, 15, 22, 0, 0 },
-						{ 56, 397, 432, 15, 22, 0, 0 },
+						{ 77, 380, 432, 15, 22, 0, 0 },
+						{ 77, 397, 432, 15, 22, 0, 0 },
+						{ 77, 380, 432, 15, 22, 0, 0 },
+						{ 77, 397, 432, 15, 22, 0, 0 },
+						{ 77, 414, 432, 15, 22, 0, 0 },
+						{ 77, 397, 432, 15, 22, 0, 0 },
 					},
 				},
 			},
@@ -26876,10 +30088,10 @@ return {
 				idle = {
 					fps = 3,
 					frames = {
-						{ 56, 431, 432, 61, 87, 0, 0 },
-						{ 56, 494, 432, 61, 87, 0, 0 },
-						{ 56, 557, 432, 61, 87, 0, 0 },
-						{ 56, 620, 432, 61, 87, 0, 0 },
+						{ 77, 431, 432, 61, 87, 0, 0 },
+						{ 77, 494, 432, 61, 87, 0, 0 },
+						{ 77, 557, 432, 61, 87, 0, 0 },
+						{ 77, 620, 432, 61, 87, 0, 0 },
 					},
 				},
 			},
@@ -26894,10 +30106,10 @@ return {
 				idle = {
 					fps = 6,
 					frames = {
-						{ 56, 683, 432, 117, 35, 1, 0 },
-						{ 56, 802, 432, 117, 35, 1, 0 },
-						{ 56, 121, 521, 114, 35, 4, 0 },
-						{ 56, 2, 521, 117, 35, 1, 0 },
+						{ 77, 683, 432, 117, 35, 1, 0 },
+						{ 77, 802, 432, 117, 35, 1, 0 },
+						{ 77, 121, 521, 114, 35, 4, 0 },
+						{ 77, 2, 521, 117, 35, 1, 0 },
 					},
 				},
 			},
@@ -26912,10 +30124,10 @@ return {
 				idle = {
 					fps = 5,
 					frames = {
-						{ 56, 291, 521, 52, 58, 0, 2 },
-						{ 56, 237, 521, 52, 59, 0, 1 },
-						{ 56, 291, 521, 52, 58, 0, 2 },
-						{ 56, 237, 521, 52, 59, 0, 1 },
+						{ 77, 291, 521, 52, 58, 0, 2 },
+						{ 77, 237, 521, 52, 59, 0, 1 },
+						{ 77, 291, 521, 52, 58, 0, 2 },
+						{ 77, 237, 521, 52, 59, 0, 1 },
 					},
 				},
 			},
@@ -26930,8 +30142,8 @@ return {
 				idle = {
 					fps = 6,
 					frames = {
-						{ 56, 399, 521, 52, 59, 0, 2 },
-						{ 56, 345, 521, 52, 60, 0, 1 },
+						{ 77, 399, 521, 52, 59, 0, 2 },
+						{ 77, 345, 521, 52, 60, 0, 1 },
 					},
 				},
 			},
@@ -26946,10 +30158,10 @@ return {
 				idle = {
 					fps = 4,
 					frames = {
-						{ 56, 528, 521, 73, 63, 0, 2 },
-						{ 56, 678, 521, 73, 62, 0, 3 },
-						{ 56, 603, 521, 73, 63, 0, 2 },
-						{ 56, 453, 521, 73, 64, 0, 1 },
+						{ 77, 528, 521, 73, 63, 0, 2 },
+						{ 77, 678, 521, 73, 62, 0, 3 },
+						{ 77, 603, 521, 73, 63, 0, 2 },
+						{ 77, 453, 521, 73, 64, 0, 1 },
 					},
 				},
 			},
@@ -26964,40 +30176,40 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 57, 289, 383, 94, 97, 108, 66 },
-						{ 57, 385, 383, 223, 93, 110, 62 },
-						{ 57, 553, 142, 326, 114, 122, 62 },
-						{ 57, 2, 267, 214, 114, 202, 62 },
-						{ 57, 811, 267, 124, 103, 228, 74 },
-						{ 58, 563, 405, 123, 63, 229, 115 },
-						{ 58, 688, 405, 171, 53, 181, 127 },
-						{ 58, 312, 405, 249, 65, 133, 116 },
-						{ 58, 2, 405, 308, 65, 92, 117 },
-						{ 58, 412, 2, 352, 66, 59, 116 },
-						{ 58, 2, 338, 385, 65, 41, 117 },
-						{ 58, 424, 204, 411, 65, 30, 117 },
-						{ 58, 444, 70, 431, 65, 15, 117 },
-						{ 58, 432, 137, 427, 65, 0, 117 },
-						{ 58, 2, 204, 420, 65, 14, 117 },
-						{ 58, 2, 137, 428, 65, 14, 117 },
-						{ 58, 2, 70, 440, 65, 7, 117 },
-						{ 58, 402, 271, 397, 65, 14, 117 },
-						{ 58, 2, 271, 398, 65, 14, 117 },
-						{ 58, 389, 338, 382, 65, 30, 117 },
-						{ 57, 442, 801, 382, 69, 29, 113 },
-						{ 57, 2, 729, 385, 70, 29, 112 },
-						{ 57, 414, 568, 390, 79, 30, 103 },
-						{ 57, 423, 485, 398, 81, 27, 101 },
-						{ 57, 2, 568, 410, 79, 21, 103 },
-						{ 57, 2, 485, 419, 81, 16, 101 },
-						{ 57, 2, 649, 430, 78, 10, 104 },
-						{ 57, 2, 801, 438, 69, 6, 113 },
-						{ 57, 389, 729, 446, 69, 1, 113 },
-						{ 57, 2, 872, 424, 68, 8, 113 },
-						{ 57, 428, 872, 422, 68, 9, 113 },
-						{ 57, 2, 942, 422, 67, 9, 114 },
-						{ 57, 426, 942, 421, 67, 10, 114 },
-						{ 58, 2, 2, 408, 66, 10, 115 },
+						{ 78, 289, 383, 94, 97, 108, 66 },
+						{ 78, 385, 383, 223, 93, 110, 62 },
+						{ 78, 553, 142, 326, 114, 122, 62 },
+						{ 78, 2, 267, 214, 114, 202, 62 },
+						{ 78, 811, 267, 124, 103, 228, 74 },
+						{ 79, 563, 405, 123, 63, 229, 115 },
+						{ 79, 688, 405, 171, 53, 181, 127 },
+						{ 79, 312, 405, 249, 65, 133, 116 },
+						{ 79, 2, 405, 308, 65, 92, 117 },
+						{ 79, 412, 2, 352, 66, 59, 116 },
+						{ 79, 2, 338, 385, 65, 41, 117 },
+						{ 79, 424, 204, 411, 65, 30, 117 },
+						{ 79, 444, 70, 431, 65, 15, 117 },
+						{ 79, 432, 137, 427, 65, 0, 117 },
+						{ 79, 2, 204, 420, 65, 14, 117 },
+						{ 79, 2, 137, 428, 65, 14, 117 },
+						{ 79, 2, 70, 440, 65, 7, 117 },
+						{ 79, 402, 271, 397, 65, 14, 117 },
+						{ 79, 2, 271, 398, 65, 14, 117 },
+						{ 79, 389, 338, 382, 65, 30, 117 },
+						{ 78, 442, 801, 382, 69, 29, 113 },
+						{ 78, 2, 729, 385, 70, 29, 112 },
+						{ 78, 414, 568, 390, 79, 30, 103 },
+						{ 78, 423, 485, 398, 81, 27, 101 },
+						{ 78, 2, 568, 410, 79, 21, 103 },
+						{ 78, 2, 485, 419, 81, 16, 101 },
+						{ 78, 2, 649, 430, 78, 10, 104 },
+						{ 78, 2, 801, 438, 69, 6, 113 },
+						{ 78, 389, 729, 446, 69, 1, 113 },
+						{ 78, 2, 872, 424, 68, 8, 113 },
+						{ 78, 428, 872, 422, 68, 9, 113 },
+						{ 78, 2, 942, 422, 67, 9, 114 },
+						{ 78, 426, 942, 421, 67, 10, 114 },
+						{ 79, 2, 2, 408, 66, 10, 115 },
 					},
 				},
 			},
@@ -27014,17 +30226,17 @@ return {
 					frames = {
 						false,
 						false,
-						{ 57, 632, 649, 128, 71, 285, 109 },
-						{ 57, 434, 649, 196, 76, 239, 96 },
-						{ 57, 610, 383, 244, 90, 204, 77 },
-						{ 57, 536, 267, 273, 103, 175, 60 },
-						{ 57, 2, 383, 285, 100, 146, 47 },
-						{ 57, 218, 267, 316, 110, 123, 34 },
-						{ 57, 285, 142, 266, 118, 178, 24 },
-						{ 57, 2, 142, 281, 123, 167, 18 },
-						{ 57, 538, 2, 260, 129, 159, 12 },
-						{ 57, 266, 2, 270, 135, 152, 7 },
-						{ 57, 2, 2, 262, 138, 161, 4 },
+						{ 78, 632, 649, 128, 71, 285, 109 },
+						{ 78, 434, 649, 196, 76, 239, 96 },
+						{ 78, 610, 383, 244, 90, 204, 77 },
+						{ 78, 536, 267, 273, 103, 175, 60 },
+						{ 78, 2, 383, 285, 100, 146, 47 },
+						{ 78, 218, 267, 316, 110, 123, 34 },
+						{ 78, 285, 142, 266, 118, 178, 24 },
+						{ 78, 2, 142, 281, 123, 167, 18 },
+						{ 78, 538, 2, 260, 129, 159, 12 },
+						{ 78, 266, 2, 270, 135, 152, 7 },
+						{ 78, 2, 2, 262, 138, 161, 4 },
 						false,
 					},
 				},
@@ -27040,11 +30252,11 @@ return {
 				play = {
 					fps = 14,
 					frames = {
-						{ 45, 493, 699, 202, 36, 16, 10 },
-						{ 45, 452, 753, 168, 24, 47, 16 },
-						{ 45, 813, 753, 113, 10, 100, 23 },
-						{ 45, 404, 783, 92, 4, 122, 26 },
-						{ 45, 498, 783, 35, 1, 162, 28 },
+						{ 66, 493, 699, 202, 36, 16, 10 },
+						{ 66, 452, 753, 168, 24, 47, 16 },
+						{ 66, 813, 753, 113, 10, 100, 23 },
+						{ 66, 404, 783, 92, 4, 122, 26 },
+						{ 66, 498, 783, 35, 1, 162, 28 },
 					},
 				},
 			},
@@ -27059,18 +30271,18 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 45, 672, 753, 121, 16, 164, 146 },
-						{ 45, 2, 753, 448, 28, 0, 140 },
-						{ 45, 452, 103, 448, 86, 0, 109 },
-						{ 45, 2, 194, 448, 86, 0, 109 },
-						{ 45, 321, 522, 448, 58, 0, 124 },
-						{ 45, 2, 645, 448, 52, 0, 133 },
-						{ 45, 407, 445, 448, 68, 0, 125 },
-						{ 45, 2, 282, 448, 80, 0, 119 },
-						{ 45, 2, 103, 448, 89, 0, 114 },
-						{ 45, 307, 2, 436, 95, 0, 111 },
-						{ 45, 2, 2, 303, 99, 91, 109 },
-						{ 45, 2, 364, 303, 79, 90, 119 },
+						{ 66, 672, 753, 121, 16, 164, 146 },
+						{ 66, 2, 753, 448, 28, 0, 140 },
+						{ 66, 452, 103, 448, 86, 0, 109 },
+						{ 66, 2, 194, 448, 86, 0, 109 },
+						{ 66, 321, 522, 448, 58, 0, 124 },
+						{ 66, 2, 645, 448, 52, 0, 133 },
+						{ 66, 407, 445, 448, 68, 0, 125 },
+						{ 66, 2, 282, 448, 80, 0, 119 },
+						{ 66, 2, 103, 448, 89, 0, 114 },
+						{ 66, 307, 2, 436, 95, 0, 111 },
+						{ 66, 2, 2, 303, 99, 91, 109 },
+						{ 66, 2, 364, 303, 79, 90, 119 },
 					},
 				},
 			},
@@ -27085,17 +30297,17 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 46, 2, 728, 333, 156, 11, 26 },
-						{ 46, 441, 370, 427, 178, 11, 4 },
-						{ 46, 2, 370, 437, 182, 11, 0 },
-						{ 46, 2, 2, 448, 182, 0, 0 },
-						{ 46, 452, 2, 447, 182, 1, 0 },
-						{ 46, 2, 186, 447, 182, 1, 0 },
-						{ 46, 451, 186, 445, 182, 3, 0 },
-						{ 46, 498, 554, 445, 166, 3, 11 },
-						{ 46, 337, 728, 445, 153, 3, 11 },
-						{ 47, 2, 2, 446, 151, 2, 11 },
-						{ 47, 450, 2, 191, 145, 2, 17 },
+						{ 67, 2, 728, 333, 156, 11, 26 },
+						{ 67, 441, 370, 427, 178, 11, 4 },
+						{ 67, 2, 370, 437, 182, 11, 0 },
+						{ 67, 2, 2, 448, 182, 0, 0 },
+						{ 67, 452, 2, 447, 182, 1, 0 },
+						{ 67, 2, 186, 447, 182, 1, 0 },
+						{ 67, 451, 186, 445, 182, 3, 0 },
+						{ 67, 498, 554, 445, 166, 3, 11 },
+						{ 67, 337, 728, 445, 153, 3, 11 },
+						{ 68, 2, 2, 446, 151, 2, 11 },
+						{ 68, 450, 2, 191, 145, 2, 17 },
 						false,
 						false,
 						false,
@@ -27113,15 +30325,15 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 61, 690, 515, 281, 11, 50, 75 },
-						{ 61, 277, 515, 356, 14, 50, 72 },
-						{ 61, 199, 487, 356, 19, 50, 67 },
-						{ 61, 247, 455, 356, 27, 50, 59 },
-						{ 61, 2, 418, 356, 35, 50, 51 },
-						{ 61, 503, 334, 356, 40, 50, 46 },
-						{ 61, 360, 289, 356, 42, 50, 44 },
-						{ 61, 2, 289, 356, 43, 50, 43 },
-						{ 61, 178, 242, 356, 44, 50, 42 },
+						{ 82, 690, 515, 281, 11, 50, 75 },
+						{ 82, 277, 515, 356, 14, 50, 72 },
+						{ 82, 199, 487, 356, 19, 50, 67 },
+						{ 82, 247, 455, 356, 27, 50, 59 },
+						{ 82, 2, 418, 356, 35, 50, 51 },
+						{ 82, 503, 334, 356, 40, 50, 46 },
+						{ 82, 360, 289, 356, 42, 50, 44 },
+						{ 82, 2, 289, 356, 43, 50, 43 },
+						{ 82, 178, 242, 356, 44, 50, 42 },
 					},
 				},
 			},
@@ -27136,17 +30348,17 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 59, 2, 2, 356, 178, 50, 0 },
-						{ 59, 360, 2, 356, 178, 50, 0 },
-						{ 59, 2, 182, 356, 178, 50, 0 },
-						{ 59, 360, 182, 356, 178, 50, 0 },
-						{ 59, 2, 362, 360, 177, 49, 0 },
-						{ 59, 2, 541, 358, 176, 53, 0 },
-						{ 59, 364, 362, 362, 176, 49, 0 },
-						{ 61, 2, 2, 366, 66, 47, 94 },
-						{ 60, 153, 935, 370, 74, 46, 90 },
-						{ 60, 591, 846, 372, 83, 45, 86 },
-						{ 60, 598, 755, 372, 87, 45, 83 },
+						{ 80, 2, 2, 356, 178, 50, 0 },
+						{ 80, 360, 2, 356, 178, 50, 0 },
+						{ 80, 2, 182, 356, 178, 50, 0 },
+						{ 80, 360, 182, 356, 178, 50, 0 },
+						{ 80, 2, 362, 360, 177, 49, 0 },
+						{ 80, 2, 541, 358, 176, 53, 0 },
+						{ 80, 364, 362, 362, 176, 49, 0 },
+						{ 82, 2, 2, 366, 66, 47, 94 },
+						{ 81, 153, 935, 370, 74, 46, 90 },
+						{ 81, 591, 846, 372, 83, 45, 86 },
+						{ 81, 598, 755, 372, 87, 45, 83 },
 						false,
 						false,
 						false,
@@ -27164,15 +30376,15 @@ return {
 				play = {
 					fps = 14,
 					frames = {
-						{ 54, 580, 258, 118, 55, 48, 36 },
-						{ 54, 296, 529, 117, 41, 49, 43 },
-						{ 53, 789, 805, 117, 66, 53, 30 },
-						{ 54, 350, 613, 35, 33, 117, 42 },
-						{ 54, 2, 613, 34, 34, 118, 39 },
-						{ 54, 387, 613, 34, 32, 117, 37 },
-						{ 54, 581, 613, 33, 31, 117, 35 },
-						{ 54, 824, 613, 27, 30, 117, 34 },
-						{ 54, 680, 613, 26, 31, 117, 32 },
+						{ 75, 580, 258, 118, 55, 48, 36 },
+						{ 75, 296, 529, 117, 41, 49, 43 },
+						{ 74, 789, 805, 117, 66, 53, 30 },
+						{ 75, 350, 613, 35, 33, 117, 42 },
+						{ 75, 2, 613, 34, 34, 118, 39 },
+						{ 75, 387, 613, 34, 32, 117, 37 },
+						{ 75, 581, 613, 33, 31, 117, 35 },
+						{ 75, 824, 613, 27, 30, 117, 34 },
+						{ 75, 680, 613, 26, 31, 117, 32 },
 					},
 				},
 			},
@@ -27187,33 +30399,33 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 53, 792, 339, 136, 80, 167, 168 },
-						{ 52, 366, 2, 222, 135, 114, 113 },
-						{ 51, 146, 2, 325, 179, 62, 69 },
-						{ 50, 2, 226, 430, 217, 9, 31 },
-						{ 49, 435, 2, 430, 231, 9, 5 },
-						{ 49, 2, 235, 430, 231, 9, 5 },
-						{ 49, 2, 701, 429, 231, 10, 5 },
-						{ 49, 434, 235, 430, 231, 9, 5 },
-						{ 48, 435, 264, 431, 231, 9, 5 },
-						{ 48, 2, 498, 431, 231, 9, 5 },
-						{ 48, 435, 498, 431, 231, 9, 5 },
-						{ 48, 2, 731, 431, 231, 9, 5 },
-						{ 48, 2, 264, 431, 232, 9, 5 },
-						{ 48, 435, 731, 431, 231, 9, 5 },
-						{ 49, 2, 2, 431, 231, 9, 5 },
-						{ 49, 2, 468, 430, 231, 9, 5 },
-						{ 49, 433, 701, 430, 230, 9, 5 },
-						{ 49, 434, 468, 430, 231, 9, 5 },
-						{ 50, 2, 661, 429, 213, 10, 24 },
-						{ 50, 431, 445, 430, 213, 9, 24 },
-						{ 50, 434, 226, 430, 216, 10, 20 },
-						{ 50, 433, 2, 429, 220, 10, 16 },
-						{ 50, 2, 2, 429, 222, 10, 15 },
-						{ 50, 2, 445, 427, 214, 11, 14 },
-						{ 51, 69, 187, 140, 166, 190, 28 },
-						{ 51, 211, 187, 142, 165, 188, 29 },
-						{ 52, 718, 2, 119, 134, 207, 61 },
+						{ 74, 792, 339, 136, 80, 167, 168 },
+						{ 73, 366, 2, 222, 135, 114, 113 },
+						{ 72, 146, 2, 325, 179, 62, 69 },
+						{ 71, 2, 226, 430, 217, 9, 31 },
+						{ 70, 435, 2, 430, 231, 9, 5 },
+						{ 70, 2, 235, 430, 231, 9, 5 },
+						{ 70, 2, 701, 429, 231, 10, 5 },
+						{ 70, 434, 235, 430, 231, 9, 5 },
+						{ 69, 435, 264, 431, 231, 9, 5 },
+						{ 69, 2, 498, 431, 231, 9, 5 },
+						{ 69, 435, 498, 431, 231, 9, 5 },
+						{ 69, 2, 731, 431, 231, 9, 5 },
+						{ 69, 2, 264, 431, 232, 9, 5 },
+						{ 69, 435, 731, 431, 231, 9, 5 },
+						{ 70, 2, 2, 431, 231, 9, 5 },
+						{ 70, 2, 468, 430, 231, 9, 5 },
+						{ 70, 433, 701, 430, 230, 9, 5 },
+						{ 70, 434, 468, 430, 231, 9, 5 },
+						{ 71, 2, 661, 429, 213, 10, 24 },
+						{ 71, 431, 445, 430, 213, 9, 24 },
+						{ 71, 434, 226, 430, 216, 10, 20 },
+						{ 71, 433, 2, 429, 220, 10, 16 },
+						{ 71, 2, 2, 429, 222, 10, 15 },
+						{ 71, 2, 445, 427, 214, 11, 14 },
+						{ 72, 69, 187, 140, 166, 190, 28 },
+						{ 72, 211, 187, 142, 165, 188, 29 },
+						{ 73, 718, 2, 119, 134, 207, 61 },
 						false,
 					},
 				},
@@ -27229,19 +30441,19 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 61, 455, 377, 157, 36, 50, 1 },
-						{ 61, 455, 377, 157, 36, 50, 45 },
-						{ 60, 391, 296, 157, 124, 50, 1 },
-						{ 60, 2, 846, 164, 87, 46, 45 },
-						{ 60, 830, 154, 180, 133, 38, 1 },
-						{ 60, 629, 154, 199, 134, 26, 1 },
-						{ 60, 423, 154, 204, 136, 26, 1 },
-						{ 60, 350, 658, 174, 90, 26, 45 },
-						{ 61, 609, 188, 184, 48, 21, 89 },
-						{ 61, 2, 455, 153, 30, 13, 105 },
-						{ 61, 612, 418, 168, 32, 6, 105 },
-						{ 61, 758, 487, 178, 18, 1, 119 },
-						{ 61, 2, 515, 60, 18, 69, 119 },
+						{ 82, 455, 377, 157, 36, 50, 1 },
+						{ 82, 455, 377, 157, 36, 50, 45 },
+						{ 81, 391, 296, 157, 124, 50, 1 },
+						{ 81, 2, 846, 164, 87, 46, 45 },
+						{ 81, 830, 154, 180, 133, 38, 1 },
+						{ 81, 629, 154, 199, 134, 26, 1 },
+						{ 81, 423, 154, 204, 136, 26, 1 },
+						{ 81, 350, 658, 174, 90, 26, 45 },
+						{ 82, 609, 188, 184, 48, 21, 89 },
+						{ 82, 2, 455, 153, 30, 13, 105 },
+						{ 82, 612, 418, 168, 32, 6, 105 },
+						{ 82, 758, 487, 178, 18, 1, 119 },
+						{ 82, 2, 515, 60, 18, 69, 119 },
 						false,
 					},
 				},
@@ -27257,15 +30469,15 @@ return {
 				play = {
 					fps = 14,
 					frames = {
-						{ 61, 404, 188, 45, 52, 49, 35 },
-						{ 60, 463, 548, 86, 97, 33, 14 },
-						{ 60, 758, 296, 107, 122, 24, 2 },
-						{ 60, 832, 426, 97, 109, 28, 8 },
-						{ 60, 526, 658, 104, 90, 19, 16 },
-						{ 60, 208, 548, 120, 104, 11, 9 },
-						{ 60, 700, 426, 130, 112, 6, 5 },
-						{ 60, 354, 426, 136, 116, 3, 3 },
-						{ 60, 212, 426, 140, 120, 1, 1 },
+						{ 82, 404, 188, 45, 52, 49, 35 },
+						{ 81, 463, 548, 86, 97, 33, 14 },
+						{ 81, 758, 296, 107, 122, 24, 2 },
+						{ 81, 832, 426, 97, 109, 28, 8 },
+						{ 81, 526, 658, 104, 90, 19, 16 },
+						{ 81, 208, 548, 120, 104, 11, 9 },
+						{ 81, 700, 426, 130, 112, 6, 5 },
+						{ 81, 354, 426, 136, 116, 3, 3 },
+						{ 81, 212, 426, 140, 120, 1, 1 },
 					},
 				},
 			},
@@ -27280,17 +30492,17 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 61, 496, 188, 40, 52, 13, 16 },
-						{ 61, 2, 242, 57, 45, 5, 25 },
-						{ 61, 924, 289, 65, 42, 1, 28 },
-						{ 61, 614, 377, 65, 36, 1, 33 },
-						{ 61, 938, 188, 55, 46, 6, 22 },
-						{ 61, 551, 70, 48, 55, 9, 12 },
-						{ 61, 370, 2, 44, 65, 11, 1 },
-						{ 61, 824, 418, 40, 31, 13, 12 },
-						{ 61, 866, 418, 36, 31, 15, 1 },
-						{ 61, 155, 535, 32, 8, 17, 12 },
-						{ 61, 189, 535, 28, 8, 19, 1 },
+						{ 82, 496, 188, 40, 52, 13, 16 },
+						{ 82, 2, 242, 57, 45, 5, 25 },
+						{ 82, 924, 289, 65, 42, 1, 28 },
+						{ 82, 614, 377, 65, 36, 1, 33 },
+						{ 82, 938, 188, 55, 46, 6, 22 },
+						{ 82, 551, 70, 48, 55, 9, 12 },
+						{ 82, 370, 2, 44, 65, 11, 1 },
+						{ 82, 824, 418, 40, 31, 13, 12 },
+						{ 82, 866, 418, 36, 31, 15, 1 },
+						{ 82, 155, 535, 32, 8, 17, 12 },
+						{ 82, 189, 535, 28, 8, 19, 1 },
 					},
 				},
 			},
@@ -27305,18 +30517,18 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 61, 202, 455, 43, 28, 12, 77 },
-						{ 61, 451, 188, 43, 52, 12, 53 },
-						{ 60, 592, 935, 43, 72, 12, 33 },
-						{ 60, 330, 548, 43, 104, 12, 1 },
-						{ 60, 192, 658, 66, 92, 1, 13 },
-						{ 60, 525, 935, 65, 72, 1, 33 },
-						{ 61, 416, 2, 43, 65, 12, 40 },
-						{ 61, 601, 70, 43, 55, 12, 50 },
-						{ 61, 110, 242, 43, 45, 12, 60 },
-						{ 61, 387, 377, 55, 38, 6, 67 },
-						{ 61, 567, 418, 43, 33, 12, 72 },
-						{ 61, 157, 455, 43, 29, 12, 77 },
+						{ 82, 202, 455, 43, 28, 12, 77 },
+						{ 82, 451, 188, 43, 52, 12, 53 },
+						{ 81, 592, 935, 43, 72, 12, 33 },
+						{ 81, 330, 548, 43, 104, 12, 1 },
+						{ 81, 192, 658, 66, 92, 1, 13 },
+						{ 81, 525, 935, 65, 72, 1, 33 },
+						{ 82, 416, 2, 43, 65, 12, 40 },
+						{ 82, 601, 70, 43, 55, 12, 50 },
+						{ 82, 110, 242, 43, 45, 12, 60 },
+						{ 82, 387, 377, 55, 38, 6, 67 },
+						{ 82, 567, 418, 43, 33, 12, 72 },
+						{ 82, 157, 455, 43, 29, 12, 77 },
 					},
 				},
 			},
@@ -27331,12 +30543,12 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 61, 783, 455, 75, 26, 3, 1 },
-						{ 61, 860, 455, 67, 26, 1, 1 },
-						{ 61, 2, 487, 65, 26, 3, 1 },
-						{ 61, 704, 455, 77, 26, 1, 1 },
-						{ 61, 69, 487, 65, 26, 3, 1 },
-						{ 61, 929, 455, 67, 26, 1, 1 },
+						{ 82, 783, 455, 75, 26, 3, 1 },
+						{ 82, 860, 455, 67, 26, 1, 1 },
+						{ 82, 2, 487, 65, 26, 3, 1 },
+						{ 82, 704, 455, 77, 26, 1, 1 },
+						{ 82, 69, 487, 65, 26, 3, 1 },
+						{ 82, 929, 455, 67, 26, 1, 1 },
 					},
 				},
 			},
@@ -27351,19 +30563,19 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 60, 559, 846, 30, 84, 1, 1 },
-						{ 60, 550, 296, 83, 124, 12, 1 },
-						{ 59, 190, 719, 131, 163, 23, 1 },
-						{ 59, 580, 541, 132, 165, 33, 1 },
-						{ 59, 2, 719, 186, 163, 30, 1 },
-						{ 59, 714, 541, 202, 163, 25, 1 },
-						{ 59, 362, 541, 216, 166, 22, 1 },
-						{ 60, 2, 296, 174, 128, 67, 41 },
-						{ 60, 168, 846, 183, 86, 62, 80 },
-						{ 61, 557, 487, 191, 19, 59, 146 },
-						{ 61, 64, 515, 132, 17, 121, 147 },
-						{ 61, 2, 535, 103, 10, 118, 154 },
-						{ 61, 107, 535, 46, 10, 178, 154 },
+						{ 81, 559, 846, 30, 84, 1, 1 },
+						{ 81, 550, 296, 83, 124, 12, 1 },
+						{ 80, 190, 719, 131, 163, 23, 1 },
+						{ 80, 580, 541, 132, 165, 33, 1 },
+						{ 80, 2, 719, 186, 163, 30, 1 },
+						{ 80, 714, 541, 202, 163, 25, 1 },
+						{ 80, 362, 541, 216, 166, 22, 1 },
+						{ 81, 2, 296, 174, 128, 67, 41 },
+						{ 81, 168, 846, 183, 86, 62, 80 },
+						{ 82, 557, 487, 191, 19, 59, 146 },
+						{ 82, 64, 515, 132, 17, 121, 147 },
+						{ 82, 2, 535, 103, 10, 118, 154 },
+						{ 82, 107, 535, 46, 10, 178, 154 },
 					},
 				},
 			},
@@ -27378,15 +30590,15 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 61, 61, 242, 47, 45, 52, 56 },
-						{ 60, 632, 658, 89, 90, 31, 31 },
-						{ 60, 635, 296, 121, 122, 15, 15 },
-						{ 60, 284, 154, 137, 138, 7, 7 },
-						{ 60, 635, 2, 149, 148, 1, 2 },
-						{ 59, 871, 719, 149, 150, 1, 1 },
-						{ 60, 786, 2, 147, 148, 2, 2 },
-						{ 60, 2, 154, 139, 140, 6, 6 },
-						{ 60, 143, 154, 139, 140, 6, 6 },
+						{ 82, 61, 242, 47, 45, 52, 56 },
+						{ 81, 632, 658, 89, 90, 31, 31 },
+						{ 81, 635, 296, 121, 122, 15, 15 },
+						{ 81, 284, 154, 137, 138, 7, 7 },
+						{ 81, 635, 2, 149, 148, 1, 2 },
+						{ 80, 871, 719, 149, 150, 1, 1 },
+						{ 81, 786, 2, 147, 148, 2, 2 },
+						{ 81, 2, 154, 139, 140, 6, 6 },
+						{ 81, 143, 154, 139, 140, 6, 6 },
 					},
 				},
 			},
@@ -27401,18 +30613,18 @@ return {
 				play = {
 					fps = 14,
 					frames = {
-						{ 60, 939, 2, 1, 148, 26, 1 },
-						{ 59, 836, 719, 33, 159, 10, 1 },
-						{ 60, 274, 2, 127, 150, 4, 1 },
-						{ 59, 323, 719, 146, 159, 1, 1 },
-						{ 60, 144, 2, 128, 150, 25, 1 },
-						{ 59, 725, 719, 109, 159, 60, 1 },
-						{ 59, 471, 719, 131, 159, 54, 1 },
-						{ 60, 2, 2, 140, 150, 51, 1 },
-						{ 59, 604, 719, 119, 159, 75, 1 },
-						{ 60, 403, 2, 89, 150, 80, 1 },
-						{ 60, 582, 2, 51, 149, 77, 1 },
-						{ 60, 935, 2, 2, 148, 101, 1 },
+						{ 81, 939, 2, 1, 148, 26, 1 },
+						{ 80, 836, 719, 33, 159, 10, 1 },
+						{ 81, 274, 2, 127, 150, 4, 1 },
+						{ 80, 323, 719, 146, 159, 1, 1 },
+						{ 81, 144, 2, 128, 150, 25, 1 },
+						{ 80, 725, 719, 109, 159, 60, 1 },
+						{ 80, 471, 719, 131, 159, 54, 1 },
+						{ 81, 2, 2, 140, 150, 51, 1 },
+						{ 80, 604, 719, 119, 159, 75, 1 },
+						{ 81, 403, 2, 89, 150, 80, 1 },
+						{ 81, 582, 2, 51, 149, 77, 1 },
+						{ 81, 935, 2, 2, 148, 101, 1 },
 					},
 				},
 			},
@@ -27427,20 +30639,20 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 61, 750, 487, 6, 19, 24, 48 },
-						{ 61, 444, 377, 9, 37, 21, 30 },
-						{ 61, 155, 242, 21, 45, 16, 20 },
-						{ 61, 586, 188, 21, 49, 16, 16 },
-						{ 61, 538, 188, 22, 49, 16, 16 },
-						{ 61, 657, 242, 48, 44, 1, 21 },
-						{ 61, 793, 242, 34, 44, 15, 21 },
-						{ 61, 829, 242, 34, 44, 15, 21 },
-						{ 61, 756, 242, 35, 44, 14, 21 },
-						{ 61, 995, 188, 22, 46, 14, 19 },
-						{ 61, 740, 70, 40, 54, 13, 11 },
-						{ 61, 237, 70, 32, 58, 13, 7 },
-						{ 61, 204, 70, 31, 60, 12, 6 },
-						{ 61, 461, 2, 36, 65, 5, 1 },
+						{ 82, 750, 487, 6, 19, 24, 48 },
+						{ 82, 444, 377, 9, 37, 21, 30 },
+						{ 82, 155, 242, 21, 45, 16, 20 },
+						{ 82, 586, 188, 21, 49, 16, 16 },
+						{ 82, 538, 188, 22, 49, 16, 16 },
+						{ 82, 657, 242, 48, 44, 1, 21 },
+						{ 82, 793, 242, 34, 44, 15, 21 },
+						{ 82, 829, 242, 34, 44, 15, 21 },
+						{ 82, 756, 242, 35, 44, 14, 21 },
+						{ 82, 995, 188, 22, 46, 14, 19 },
+						{ 82, 740, 70, 40, 54, 13, 11 },
+						{ 82, 237, 70, 32, 58, 13, 7 },
+						{ 82, 204, 70, 31, 60, 12, 6 },
+						{ 82, 461, 2, 36, 65, 5, 1 },
 						false,
 						false,
 					},
@@ -27457,18 +30669,18 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 61, 750, 487, 6, 19, 54, 48 },
-						{ 61, 486, 334, 15, 41, 46, 24 },
-						{ 61, 562, 188, 22, 49, 45, 17 },
-						{ 61, 782, 70, 52, 53, 29, 16 },
-						{ 61, 471, 70, 78, 55, 15, 16 },
-						{ 61, 646, 70, 92, 54, 9, 18 },
-						{ 61, 102, 70, 100, 60, 5, 13 },
-						{ 60, 747, 935, 104, 69, 3, 4 },
-						{ 61, 801, 2, 106, 63, 2, 11 },
-						{ 60, 637, 935, 108, 70, 1, 4 },
-						{ 61, 764, 2, 35, 64, 39, 1 },
-						{ 61, 865, 242, 23, 44, 38, 22 },
+						{ 82, 750, 487, 6, 19, 54, 48 },
+						{ 82, 486, 334, 15, 41, 46, 24 },
+						{ 82, 562, 188, 22, 49, 45, 17 },
+						{ 82, 782, 70, 52, 53, 29, 16 },
+						{ 82, 471, 70, 78, 55, 15, 16 },
+						{ 82, 646, 70, 92, 54, 9, 18 },
+						{ 82, 102, 70, 100, 60, 5, 13 },
+						{ 81, 747, 935, 104, 69, 3, 4 },
+						{ 82, 801, 2, 106, 63, 2, 11 },
+						{ 81, 637, 935, 108, 70, 1, 4 },
+						{ 82, 764, 2, 35, 64, 39, 1 },
+						{ 82, 865, 242, 23, 44, 38, 22 },
 						false,
 						false,
 					},
@@ -27485,15 +30697,15 @@ return {
 				play = {
 					fps = 14,
 					frames = {
-						{ 61, 360, 418, 89, 35, 7, 46 },
-						{ 61, 795, 188, 141, 48, 1, 39 },
-						{ 60, 178, 296, 211, 124, 1, 1 },
-						{ 60, 2, 426, 208, 120, 2, 3 },
-						{ 60, 492, 426, 206, 114, 2, 6 },
-						{ 60, 2, 548, 204, 108, 2, 9 },
-						{ 60, 551, 548, 196, 95, 4, 16 },
-						{ 60, 749, 548, 193, 95, 7, 16 },
-						{ 60, 2, 658, 188, 95, 12, 16 },
+						{ 82, 360, 418, 89, 35, 7, 46 },
+						{ 82, 795, 188, 141, 48, 1, 39 },
+						{ 81, 178, 296, 211, 124, 1, 1 },
+						{ 81, 2, 426, 208, 120, 2, 3 },
+						{ 81, 492, 426, 206, 114, 2, 6 },
+						{ 81, 2, 548, 204, 108, 2, 9 },
+						{ 81, 551, 548, 196, 95, 4, 16 },
+						{ 81, 749, 548, 193, 95, 7, 16 },
+						{ 81, 2, 658, 188, 95, 12, 16 },
 						false,
 					},
 				},
@@ -27509,17 +30721,17 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 61, 635, 515, 53, 12, 34, 35 },
-						{ 61, 605, 455, 97, 27, 12, 18 },
-						{ 61, 2, 334, 119, 41, 1, 4 },
-						{ 61, 718, 289, 119, 42, 1, 3 },
-						{ 61, 123, 334, 119, 41, 1, 4 },
-						{ 61, 244, 334, 119, 41, 1, 4 },
-						{ 61, 536, 242, 119, 44, 1, 1 },
-						{ 61, 365, 334, 119, 41, 1, 4 },
-						{ 61, 861, 334, 119, 40, 1, 5 },
-						{ 61, 839, 289, 83, 42, 19, 3 },
-						{ 61, 938, 487, 75, 18, 23, 28 },
+						{ 82, 635, 515, 53, 12, 34, 35 },
+						{ 82, 605, 455, 97, 27, 12, 18 },
+						{ 82, 2, 334, 119, 41, 1, 4 },
+						{ 82, 718, 289, 119, 42, 1, 3 },
+						{ 82, 123, 334, 119, 41, 1, 4 },
+						{ 82, 244, 334, 119, 41, 1, 4 },
+						{ 82, 536, 242, 119, 44, 1, 1 },
+						{ 82, 365, 334, 119, 41, 1, 4 },
+						{ 82, 861, 334, 119, 40, 1, 5 },
+						{ 82, 839, 289, 83, 42, 19, 3 },
+						{ 82, 938, 487, 75, 18, 23, 28 },
 					},
 				},
 			},
@@ -27534,14 +30746,14 @@ return {
 				play = {
 					fps = 10,
 					frames = {
-						{ 61, 271, 70, 48, 57, 1, 7 },
-						{ 61, 2, 70, 48, 62, 1, 2 },
-						{ 61, 321, 70, 48, 57, 1, 7 },
-						{ 61, 909, 2, 48, 63, 1, 1 },
-						{ 61, 371, 70, 48, 56, 1, 8 },
-						{ 61, 959, 2, 48, 63, 1, 1 },
-						{ 61, 421, 70, 48, 56, 1, 8 },
-						{ 61, 52, 70, 48, 62, 1, 2 },
+						{ 82, 271, 70, 48, 57, 1, 7 },
+						{ 82, 2, 70, 48, 62, 1, 2 },
+						{ 82, 321, 70, 48, 57, 1, 7 },
+						{ 82, 909, 2, 48, 63, 1, 1 },
+						{ 82, 371, 70, 48, 56, 1, 8 },
+						{ 82, 959, 2, 48, 63, 1, 1 },
+						{ 82, 421, 70, 48, 56, 1, 8 },
+						{ 82, 52, 70, 48, 62, 1, 2 },
 					},
 				},
 			},
@@ -27556,14 +30768,14 @@ return {
 				play = {
 					fps = 8,
 					frames = {
-						{ 61, 2, 134, 199, 52, 1, 1 },
-						{ 61, 203, 134, 199, 52, 1, 1 },
-						{ 61, 404, 134, 199, 52, 1, 1 },
-						{ 61, 605, 134, 199, 52, 1, 1 },
-						{ 61, 806, 134, 199, 52, 1, 1 },
-						{ 61, 2, 188, 199, 52, 1, 1 },
-						{ 61, 203, 188, 199, 52, 1, 1 },
-						{ 61, 60, 377, 199, 38, 1, 15 },
+						{ 82, 2, 134, 199, 52, 1, 1 },
+						{ 82, 203, 134, 199, 52, 1, 1 },
+						{ 82, 404, 134, 199, 52, 1, 1 },
+						{ 82, 605, 134, 199, 52, 1, 1 },
+						{ 82, 806, 134, 199, 52, 1, 1 },
+						{ 82, 2, 188, 199, 52, 1, 1 },
+						{ 82, 203, 188, 199, 52, 1, 1 },
+						{ 82, 60, 377, 199, 38, 1, 15 },
 					},
 				},
 			},
@@ -27578,16 +30790,16 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 61, 742, 377, 29, 36, 17, 21 },
-						{ 60, 90, 935, 61, 76, 1, 1 },
-						{ 60, 853, 935, 55, 68, 4, 5 },
-						{ 61, 499, 2, 51, 64, 6, 7 },
-						{ 61, 552, 2, 51, 64, 6, 7 },
-						{ 61, 605, 2, 51, 64, 6, 7 },
-						{ 61, 658, 2, 51, 64, 6, 7 },
-						{ 61, 711, 2, 51, 64, 6, 7 },
-						{ 61, 711, 2, 51, 64, 6, 7 },
-						{ 60, 910, 935, 55, 68, 4, 5 },
+						{ 82, 742, 377, 29, 36, 17, 21 },
+						{ 81, 90, 935, 61, 76, 1, 1 },
+						{ 81, 853, 935, 55, 68, 4, 5 },
+						{ 82, 499, 2, 51, 64, 6, 7 },
+						{ 82, 552, 2, 51, 64, 6, 7 },
+						{ 82, 605, 2, 51, 64, 6, 7 },
+						{ 82, 658, 2, 51, 64, 6, 7 },
+						{ 82, 711, 2, 51, 64, 6, 7 },
+						{ 82, 711, 2, 51, 64, 6, 7 },
+						{ 81, 910, 935, 55, 68, 4, 5 },
 					},
 				},
 			},
@@ -27602,17 +30814,17 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 61, 198, 515, 60, 16, 1, 89 },
-						{ 61, 136, 487, 61, 24, 1, 80 },
-						{ 61, 511, 418, 54, 35, 2, 68 },
-						{ 61, 451, 418, 58, 35, 1, 56 },
-						{ 61, 261, 377, 61, 38, 1, 45 },
-						{ 61, 324, 377, 61, 38, 2, 35 },
-						{ 61, 681, 377, 59, 36, 4, 26 },
-						{ 61, 2, 377, 56, 39, 6, 11 },
-						{ 61, 707, 242, 47, 44, 13, 1 },
-						{ 61, 782, 418, 40, 32, 18, 7 },
-						{ 61, 260, 515, 15, 16, 24, 15 },
+						{ 82, 198, 515, 60, 16, 1, 89 },
+						{ 82, 136, 487, 61, 24, 1, 80 },
+						{ 82, 511, 418, 54, 35, 2, 68 },
+						{ 82, 451, 418, 58, 35, 1, 56 },
+						{ 82, 261, 377, 61, 38, 1, 45 },
+						{ 82, 324, 377, 61, 38, 2, 35 },
+						{ 82, 681, 377, 59, 36, 4, 26 },
+						{ 82, 2, 377, 56, 39, 6, 11 },
+						{ 82, 707, 242, 47, 44, 13, 1 },
+						{ 82, 782, 418, 40, 32, 18, 7 },
+						{ 82, 260, 515, 15, 16, 24, 15 },
 					},
 				},
 			},
@@ -27627,18 +30839,18 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 60, 867, 296, 86, 122, 35, 0 },
-						{ 60, 494, 2, 86, 150, 35, 18 },
-						{ 60, 375, 548, 86, 99, 35, 117 },
-						{ 60, 260, 658, 88, 91, 35, 115 },
-						{ 60, 353, 846, 116, 86, 21, 115 },
-						{ 60, 460, 755, 136, 88, 11, 115 },
-						{ 60, 160, 755, 148, 89, 5, 115 },
-						{ 60, 723, 658, 156, 89, 1, 115 },
-						{ 60, 310, 755, 148, 89, 5, 115 },
-						{ 60, 2, 755, 156, 89, 1, 115 },
-						{ 60, 471, 846, 86, 84, 35, 116 },
-						{ 60, 2, 935, 86, 83, 35, 117 },
+						{ 81, 867, 296, 86, 122, 35, 0 },
+						{ 81, 494, 2, 86, 150, 35, 18 },
+						{ 81, 375, 548, 86, 99, 35, 117 },
+						{ 81, 260, 658, 88, 91, 35, 115 },
+						{ 81, 353, 846, 116, 86, 21, 115 },
+						{ 81, 460, 755, 136, 88, 11, 115 },
+						{ 81, 160, 755, 148, 89, 5, 115 },
+						{ 81, 723, 658, 156, 89, 1, 115 },
+						{ 81, 310, 755, 148, 89, 5, 115 },
+						{ 81, 2, 755, 156, 89, 1, 115 },
+						{ 81, 471, 846, 86, 84, 35, 116 },
+						{ 81, 2, 935, 86, 83, 35, 117 },
 					},
 				},
 			},
@@ -27653,21 +30865,21 @@ return {
 				idle = {
 					fps = 8,
 					frames = {
-						{ 47, 476, 656, 33, 30, 6, 3 },
-						{ 47, 511, 656, 33, 30, 6, 3 },
-						{ 47, 546, 656, 33, 30, 6, 3 },
-						{ 47, 581, 656, 33, 30, 6, 3 },
-						{ 47, 616, 656, 33, 30, 6, 3 },
-						{ 47, 651, 656, 33, 30, 6, 3 },
+						{ 68, 476, 656, 33, 30, 6, 3 },
+						{ 68, 511, 656, 33, 30, 6, 3 },
+						{ 68, 546, 656, 33, 30, 6, 3 },
+						{ 68, 581, 656, 33, 30, 6, 3 },
+						{ 68, 616, 656, 33, 30, 6, 3 },
+						{ 68, 651, 656, 33, 30, 6, 3 },
 					},
 				},
 				atk = {
 					fps = 12,
 					frames = {
-						{ 47, 686, 656, 31, 30, 6, 3 },
-						{ 47, 719, 656, 31, 30, 5, 3 },
-						{ 47, 402, 656, 36, 30, 6, 3 },
-						{ 47, 440, 656, 34, 30, 6, 3 },
+						{ 68, 686, 656, 31, 30, 6, 3 },
+						{ 68, 719, 656, 31, 30, 5, 3 },
+						{ 68, 402, 656, 36, 30, 6, 3 },
+						{ 68, 440, 656, 34, 30, 6, 3 },
 					},
 				},
 			},
@@ -27682,21 +30894,21 @@ return {
 				idle = {
 					fps = 8,
 					frames = {
-						{ 47, 621, 610, 39, 37, 2, 2 },
-						{ 47, 868, 610, 39, 33, 2, 4 },
-						{ 47, 752, 656, 38, 28, 3, 6 },
-						{ 47, 792, 656, 39, 26, 2, 8 },
-						{ 47, 361, 656, 39, 30, 2, 5 },
-						{ 47, 827, 610, 39, 35, 2, 3 },
+						{ 68, 621, 610, 39, 37, 2, 2 },
+						{ 68, 868, 610, 39, 33, 2, 4 },
+						{ 68, 752, 656, 38, 28, 3, 6 },
+						{ 68, 792, 656, 39, 26, 2, 8 },
+						{ 68, 361, 656, 39, 30, 2, 5 },
+						{ 68, 827, 610, 39, 35, 2, 3 },
 					},
 				},
 				atk = {
 					fps = 12,
 					frames = {
-						{ 47, 833, 656, 39, 25, 1, 9 },
-						{ 47, 874, 656, 38, 24, 6, 10 },
-						{ 47, 874, 656, 38, 24, 8, 10 },
-						{ 47, 320, 656, 39, 31, 4, 5 },
+						{ 68, 833, 656, 39, 25, 1, 9 },
+						{ 68, 874, 656, 38, 24, 6, 10 },
+						{ 68, 874, 656, 38, 24, 8, 10 },
+						{ 68, 320, 656, 39, 31, 4, 5 },
 					},
 				},
 			},
@@ -27711,23 +30923,23 @@ return {
 				idle = {
 					fps = 8,
 					frames = {
-						{ 47, 231, 610, 42, 44, 13, 5 },
-						{ 47, 275, 610, 42, 44, 13, 5 },
-						{ 47, 319, 610, 42, 44, 13, 5 },
-						{ 47, 363, 610, 42, 44, 13, 5 },
-						{ 47, 407, 610, 42, 44, 13, 5 },
-						{ 47, 451, 610, 42, 44, 13, 5 },
+						{ 68, 231, 610, 42, 44, 13, 5 },
+						{ 68, 275, 610, 42, 44, 13, 5 },
+						{ 68, 319, 610, 42, 44, 13, 5 },
+						{ 68, 363, 610, 42, 44, 13, 5 },
+						{ 68, 407, 610, 42, 44, 13, 5 },
+						{ 68, 451, 610, 42, 44, 13, 5 },
 					},
 				},
 				atk = {
 					fps = 12,
 					frames = {
-						{ 47, 169, 556, 36, 49, 10, 1 },
-						{ 47, 495, 610, 71, 43, 1, 7 },
-						{ 47, 435, 556, 47, 48, 9, 2 },
-						{ 47, 435, 556, 47, 48, 9, 2 },
-						{ 47, 176, 610, 53, 44, 12, 6 },
-						{ 47, 176, 610, 53, 44, 12, 6 },
+						{ 68, 169, 556, 36, 49, 10, 1 },
+						{ 68, 495, 610, 71, 43, 1, 7 },
+						{ 68, 435, 556, 47, 48, 9, 2 },
+						{ 68, 435, 556, 47, 48, 9, 2 },
+						{ 68, 176, 610, 53, 44, 12, 6 },
+						{ 68, 176, 610, 53, 44, 12, 6 },
 					},
 				},
 			},
@@ -27742,21 +30954,21 @@ return {
 				idle = {
 					fps = 8,
 					frames = {
-						{ 47, 779, 345, 59, 72, 2, 7 },
-						{ 47, 840, 345, 59, 72, 3, 7 },
-						{ 47, 901, 345, 59, 72, 3, 7 },
-						{ 47, 122, 424, 57, 72, 4, 7 },
-						{ 47, 962, 345, 58, 72, 3, 7 },
-						{ 47, 2, 424, 58, 72, 2, 7 },
+						{ 68, 779, 345, 59, 72, 2, 7 },
+						{ 68, 840, 345, 59, 72, 3, 7 },
+						{ 68, 901, 345, 59, 72, 3, 7 },
+						{ 68, 122, 424, 57, 72, 4, 7 },
+						{ 68, 962, 345, 58, 72, 3, 7 },
+						{ 68, 2, 424, 58, 72, 2, 7 },
 					},
 				},
 				atk = {
 					fps = 12,
 					frames = {
-						{ 47, 62, 424, 58, 72, 3, 7 },
-						{ 47, 181, 424, 58, 71, 3, 8 },
-						{ 47, 303, 424, 67, 64, 3, 15 },
-						{ 47, 241, 424, 60, 70, 3, 9 },
+						{ 68, 62, 424, 58, 72, 3, 7 },
+						{ 68, 181, 424, 58, 71, 3, 8 },
+						{ 68, 303, 424, 67, 64, 3, 15 },
+						{ 68, 241, 424, 60, 70, 3, 9 },
 					},
 				},
 			},
@@ -27771,14 +30983,14 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 47, 66, 690, 29, 13, 3, 1 },
-						{ 47, 914, 656, 30, 13, 2, 1 },
-						{ 47, 946, 656, 30, 13, 1, 1 },
-						{ 47, 978, 656, 30, 13, 1, 1 },
-						{ 47, 97, 690, 28, 12, 3, 1 },
-						{ 47, 127, 690, 28, 12, 3, 1 },
-						{ 47, 2, 690, 30, 13, 2, 1 },
-						{ 47, 34, 690, 30, 13, 2, 1 },
+						{ 68, 66, 690, 29, 13, 3, 1 },
+						{ 68, 914, 656, 30, 13, 2, 1 },
+						{ 68, 946, 656, 30, 13, 1, 1 },
+						{ 68, 978, 656, 30, 13, 1, 1 },
+						{ 68, 97, 690, 28, 12, 3, 1 },
+						{ 68, 127, 690, 28, 12, 3, 1 },
+						{ 68, 2, 690, 30, 13, 2, 1 },
+						{ 68, 34, 690, 30, 13, 2, 1 },
 					},
 				},
 			},
@@ -27793,14 +31005,14 @@ return {
 				play = {
 					fps = 14,
 					frames = {
-						{ 47, 157, 690, 66, 6, 2, 26 },
-						{ 47, 662, 610, 163, 36, 1, 11 },
-						{ 47, 2, 656, 186, 32, 3, 13 },
-						{ 47, 2, 610, 172, 44, 5, 7 },
-						{ 47, 2, 556, 165, 52, 10, 3 },
-						{ 47, 648, 498, 151, 56, 22, 1 },
-						{ 47, 340, 498, 152, 56, 8, 1 },
-						{ 47, 494, 498, 152, 56, 8, 1 },
+						{ 68, 157, 690, 66, 6, 2, 26 },
+						{ 68, 662, 610, 163, 36, 1, 11 },
+						{ 68, 2, 656, 186, 32, 3, 13 },
+						{ 68, 2, 610, 172, 44, 5, 7 },
+						{ 68, 2, 556, 165, 52, 10, 3 },
+						{ 68, 648, 498, 151, 56, 22, 1 },
+						{ 68, 340, 498, 152, 56, 8, 1 },
+						{ 68, 494, 498, 152, 56, 8, 1 },
 					},
 				},
 			},
@@ -27815,14 +31027,14 @@ return {
 				play = {
 					fps = 14,
 					frames = {
-						{ 47, 926, 155, 85, 88, 1, 1 },
-						{ 47, 2, 255, 85, 88, 1, 1 },
-						{ 47, 89, 255, 85, 88, 1, 1 },
-						{ 47, 176, 255, 85, 88, 1, 1 },
-						{ 47, 263, 255, 85, 88, 1, 1 },
-						{ 47, 350, 255, 85, 88, 1, 1 },
-						{ 47, 314, 345, 73, 75, 7, 8 },
-						{ 47, 389, 345, 73, 75, 7, 8 },
+						{ 68, 926, 155, 85, 88, 1, 1 },
+						{ 68, 2, 255, 85, 88, 1, 1 },
+						{ 68, 89, 255, 85, 88, 1, 1 },
+						{ 68, 176, 255, 85, 88, 1, 1 },
+						{ 68, 263, 255, 85, 88, 1, 1 },
+						{ 68, 350, 255, 85, 88, 1, 1 },
+						{ 68, 314, 345, 73, 75, 7, 8 },
+						{ 68, 389, 345, 73, 75, 7, 8 },
 					},
 				},
 			},
@@ -27837,17 +31049,17 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 46, 996, 554, 2, 166, 52, 1 },
-						{ 46, 870, 370, 89, 173, 9, 1 },
-						{ 46, 2, 554, 105, 172, 1, 1 },
-						{ 46, 109, 554, 101, 171, 3, 1 },
-						{ 46, 212, 554, 91, 170, 8, 1 },
-						{ 46, 305, 554, 79, 169, 14, 1 },
-						{ 46, 386, 554, 65, 168, 18, 1 },
-						{ 46, 453, 554, 43, 167, 35, 1 },
-						{ 46, 945, 554, 25, 166, 36, 1 },
-						{ 46, 972, 554, 22, 166, 38, 1 },
-						{ 46, 1000, 554, 1, 166, 53, 1 },
+						{ 67, 996, 554, 2, 166, 52, 1 },
+						{ 67, 870, 370, 89, 173, 9, 1 },
+						{ 67, 2, 554, 105, 172, 1, 1 },
+						{ 67, 109, 554, 101, 171, 3, 1 },
+						{ 67, 212, 554, 91, 170, 8, 1 },
+						{ 67, 305, 554, 79, 169, 14, 1 },
+						{ 67, 386, 554, 65, 168, 18, 1 },
+						{ 67, 453, 554, 43, 167, 35, 1 },
+						{ 67, 945, 554, 25, 166, 36, 1 },
+						{ 67, 972, 554, 22, 166, 38, 1 },
+						{ 67, 1000, 554, 1, 166, 53, 1 },
 					},
 				},
 			},
@@ -27862,18 +31074,18 @@ return {
 				play = {
 					fps = 16,
 					frames = {
-						{ 47, 643, 2, 328, 100, 3, 3 },
-						{ 47, 2, 155, 316, 98, 8, 3 },
-						{ 47, 320, 155, 272, 90, 36, 5 },
-						{ 47, 498, 345, 249, 73, 41, 15 },
-						{ 47, 825, 498, 171, 54, 80, 25 },
-						{ 47, 667, 424, 76, 60, 134, 22 },
-						{ 47, 190, 656, 128, 32, 105, 36 },
-						{ 47, 703, 556, 208, 47, 65, 30 },
-						{ 47, 397, 424, 268, 62, 35, 21 },
-						{ 47, 2, 345, 310, 77, 14, 10 },
-						{ 47, 594, 155, 330, 89, 4, 1 },
-						{ 47, 2, 498, 336, 56, 1, 34 },
+						{ 68, 643, 2, 328, 100, 3, 3 },
+						{ 68, 2, 155, 316, 98, 8, 3 },
+						{ 68, 320, 155, 272, 90, 36, 5 },
+						{ 68, 498, 345, 249, 73, 41, 15 },
+						{ 68, 825, 498, 171, 54, 80, 25 },
+						{ 68, 667, 424, 76, 60, 134, 22 },
+						{ 68, 190, 656, 128, 32, 105, 36 },
+						{ 68, 703, 556, 208, 47, 65, 30 },
+						{ 68, 397, 424, 268, 62, 35, 21 },
+						{ 68, 2, 345, 310, 77, 14, 10 },
+						{ 68, 594, 155, 330, 89, 4, 1 },
+						{ 68, 2, 498, 336, 56, 1, 34 },
 					},
 				},
 			},
@@ -27888,16 +31100,16 @@ return {
 				play = {
 					fps = 15,
 					frames = {
-						{ 47, 725, 255, 8, 82, 10, 1 },
-						{ 47, 670, 255, 19, 84, 1, 1 },
-						{ 47, 555, 255, 41, 84, 1, 1 },
-						{ 47, 598, 255, 34, 84, 10, 1 },
-						{ 47, 497, 255, 56, 84, 10, 1 },
-						{ 47, 437, 255, 58, 84, 10, 1 },
-						{ 47, 634, 255, 34, 84, 34, 1 },
-						{ 47, 691, 255, 32, 82, 34, 1 },
-						{ 47, 735, 255, 8, 82, 58, 1 },
-						{ 47, 745, 255, 8, 82, 58, 1 },
+						{ 68, 725, 255, 8, 82, 10, 1 },
+						{ 68, 670, 255, 19, 84, 1, 1 },
+						{ 68, 555, 255, 41, 84, 1, 1 },
+						{ 68, 598, 255, 34, 84, 10, 1 },
+						{ 68, 497, 255, 56, 84, 10, 1 },
+						{ 68, 437, 255, 58, 84, 10, 1 },
+						{ 68, 634, 255, 34, 84, 34, 1 },
+						{ 68, 691, 255, 32, 82, 34, 1 },
+						{ 68, 735, 255, 8, 82, 58, 1 },
+						{ 68, 745, 255, 8, 82, 58, 1 },
 					},
 				},
 			},
@@ -31183,15 +34395,16 @@ return {
 				pause = 1.2,
 				show = 1,
 				anim = {
-					fps = 20,
-					attack = { hit = 14, to = 25, swing = 2 },
-					sweep = { hit = 8, to = 18, swing = 2 },
-					toss = { hit = 5, to = 17 },
-					beacon = { hit = 11, to = 23 },
-					leap = { hit = 7, to = 31 },
+					fps = 60,
+					attack = { hit = 42, to = 77, swing = 6 },
+					sweep = { hit = 24, to = 56, swing = 6 },
+					toss = { hit = 15, to = 53, swing = 3 },
+					beacon = { hit = 33, to = 71, swing = 3 },
+					leap = { hit = 21, to = 95, swing = 3 },
 					fall = { hold = 0.8, fade = 0.6 },
+					back = { attack = 31, sweep = 7, toss = 5, beacon = 13, leap = 17, roar = 33, death = 28 },
 				},
-				fall = 2.3,
+				fall = 2.29,
 				phase = { at = 0.6, name = "불씨가 타오른다", time = 1.2, push = 56, rage = 0.8, clip = "roar", fx = "fx_roar" },
 				music = "lair",
 				patterns = {
@@ -31345,12 +34558,13 @@ return {
 				pause = 1.2,
 				show = 1,
 				anim = {
-					fps = 20,
-					attack = { hit = 14, to = 25, swing = 2 },
-					shout = { hit = 4, to = 15 },
+					fps = 60,
+					attack = { hit = 42, to = 77, swing = 6 },
+					shout = { hit = 12, to = 47, swing = 3 },
 					fall = { hold = 0.8, fade = 0.6 },
+					back = { attack = 36, shout = 21, roar = 8, death = 13 },
 				},
-				fall = 2.3,
+				fall = 2.31,
 				phase = { at = 0.5, name = "간수의 포효", time = 1.2, push = 56, rage = 0.8, clip = "roar", fx = "fx_roar" },
 				music = "lair",
 				patterns = {
@@ -31516,16 +34730,17 @@ return {
 				pause = 1.1,
 				show = 1,
 				anim = {
-					fps = 20,
-					shot = { hit = 6, to = 22 },
-					sky = { hit = 13, to = 22 },
-					trap = { hit = 12, to = 22 },
-					leap = { hit = 6, to = 27 },
-					pierce = { hit = 15, to = 28 },
-					roar = { hit = 8, to = 23 },
+					fps = 60,
+					shot = { hit = 18, to = 68, swing = 3 },
+					sky = { hit = 39, to = 68, swing = 3 },
+					trap = { hit = 36, to = 68, swing = 3 },
+					leap = { hit = 18, to = 83, swing = 3 },
+					pierce = { hit = 45, to = 86, swing = 3 },
+					roar = { hit = 24, to = 71, swing = 3 },
 					fall = { hold = 0.8, fade = 0.6 },
+					back = { shot = 2, sky = 2, trap = 25, leap = 1, pierce = 20, roar = 2, death = 31 },
 				},
-				fall = 2.3,
+				fall = 2.31,
 				mark = "archer",
 				phase = { at = 0.5, name = "검은 수정이 번진다", time = 1.3, push = 60, rage = 0.65, clip = "roar", fx = "fx_roar" },
 				music = "boss_archer",
@@ -31710,14 +34925,15 @@ return {
 				pause = 1,
 				show = 1,
 				anim = {
-					fps = 20,
-					thrust = { hit = 7, to = 19 },
-					cleave = { hit = 11, to = 23, swing = 2 },
-					sweep = { hit = 7, to = 18 },
-					horn = { hit = 6, to = 21 },
-					pages = { hit = 12, to = 22 },
-					leap = { hit = 6, to = 28 },
+					fps = 60,
+					thrust = { hit = 21, to = 59, swing = 3 },
+					cleave = { hit = 33, to = 71, swing = 6 },
+					sweep = { hit = 21, to = 56, swing = 3 },
+					horn = { hit = 18, to = 65, swing = 3 },
+					pages = { hit = 36, to = 68, swing = 3 },
+					leap = { hit = 18, to = 86, swing = 3 },
 					fall = { hold = 0.8, fade = 0.6 },
+					back = { thrust = 1, cleave = 1, sweep = 1, horn = 20, pages = 1, leap = 1, roar = 11, death = 21 },
 				},
 				fall = 2.35,
 				mark = "knight",
@@ -31921,23 +35137,24 @@ return {
 				pause = 1,
 				show = 1,
 				anim = {
-					fps = 20,
-					slash = { hit = 7, to = 19 },
-					spin = { hit = 7, to = 17 },
-					throw = { hit = 7, to = 18 },
-					hook = { hit = 7, to = 22 },
-					roll = { hit = 7, to = 15 },
-					lift = { hit = 22, to = 30 },
-					smoke = { hit = 6, to = 18 },
-					upcut = { hit = 7, to = 20 },
+					fps = 60,
+					slash = { hit = 21, to = 59, swing = 3 },
+					spin = { hit = 21, to = 53, swing = 3 },
+					throw = { hit = 21, to = 56, swing = 3 },
+					hook = { hit = 21, to = 68, swing = 3 },
+					roll = { hit = 21, to = 47, swing = 3 },
+					lift = { hit = 66, to = 92, swing = 3 },
+					smoke = { hit = 18, to = 56, swing = 3 },
+					upcut = { hit = 21, to = 62, swing = 3 },
 					fall = { hold = 0.8, fade = 0.6 },
 					loops = {
-						roll = { 8, 12 },
-						stagger = { 6, 21 },
-						refill = { 4, 16 },
+						roll = { 22, 35 },
+						stagger = { 6, 24 },
+						refill = { 4, 24 },
 					},
+					back = { slash = 28, spin = 28, throw = 28, hook = 34, roll = 12, lift = 11, stagger = 27, roar = 36, refill = 6, smoke = 6, upcut = 34, death = 19 },
 				},
-				fall = 2.35,
+				fall = 2.36,
 				mark = "thief",
 				gimmick = {
 					jars = {
@@ -32157,17 +35374,18 @@ return {
 				pause = 1,
 				show = 1,
 				anim = {
-					fps = 20,
-					thrust = { hit = 6, to = 17 },
-					slam = { hit = 7, to = 19 },
-					wheel = { hit = 6, to = 11 },
-					dash = { hit = 8, to = 11 },
+					fps = 60,
+					thrust = { hit = 18, to = 53, swing = 3 },
+					slam = { hit = 21, to = 59, swing = 3 },
+					wheel = { hit = 18, to = 35, swing = 3 },
+					dash = { hit = 24, to = 35, swing = 3 },
 					fall = { hold = 0.8, fade = 0.6 },
 					loops = {
-						wheel = { 7, 12 },
+						wheel = { 19, 36 },
 					},
+					back = { thrust = 1, slam = 1, wheel = 13, dash = 28, roar = 18, death = 22 },
 					poses = {
-						reel = { "death", 9 },
+						reel = { "death", 14 },
 					},
 				},
 				fall = 2.5,
@@ -32314,17 +35532,18 @@ return {
 				pause = 1,
 				show = 1,
 				anim = {
-					fps = 20,
-					slam = { hit = 7, to = 19 },
-					sweep = { hit = 7, to = 17 },
-					alarm = { hit = 8, to = 15 },
-					ring = { hit = 8, to = 17 },
+					fps = 60,
+					slam = { hit = 21, to = 59, swing = 3 },
+					sweep = { hit = 21, to = 53, swing = 3 },
+					alarm = { hit = 24, to = 47, swing = 3 },
+					ring = { hit = 24, to = 53, swing = 3 },
 					fall = { hold = 0.8, fade = 0.6 },
 					loops = {
-						stagger = { 6, 21 },
+						stagger = { 10, 36 },
 					},
+					back = { slam = 5, sweep = 7, alarm = 7, ring = 6, stagger = 27, roar = 7, death = 23 },
 				},
-				fall = 2.5,
+				fall = 2.49,
 				gimmick = {
 					mod = "clock",
 					at = { 0.6, 0.3 },
@@ -32463,21 +35682,22 @@ return {
 				pause = 1.2,
 				show = 1,
 				anim = {
-					fps = 20,
-					bite = { hit = 8, to = 16 },
-					breath = { hit = 10, to = 23 },
-					spit = { hit = 8, to = 15 },
-					tail = { hit = 8, to = 16 },
-					gust = { hit = 8, to = 15 },
-					fly = { hit = 8, to = 15 },
+					fps = 60,
+					bite = { hit = 24, to = 50, swing = 3 },
+					breath = { hit = 30, to = 71, swing = 3 },
+					spit = { hit = 24, to = 47, swing = 3 },
+					tail = { hit = 24, to = 50, swing = 3 },
+					gust = { hit = 24, to = 47, swing = 3 },
+					fly = { hit = 24, to = 47, swing = 3 },
 					fall = { hold = 0.8, fade = 0.6 },
 					loops = {
-						slump = { 1, 16 },
+						slump = { 1, 18 },
 					},
+					back = { bite = 1, breath = 3, spit = 36, tail = 3, gust = 3, fly = 3, roar = 2, slump = 4, death = 36 },
 					poses = {
-						gape1 = { "bite", 9 },
-						gape2 = { "breath", 15 },
-						gape3 = { "spit", 9 },
+						gape1 = { "bite", 26 },
+						gape2 = { "breath", 42 },
+						gape3 = { "spit", 25 },
 					},
 				},
 				fall = 2.4,
@@ -32650,19 +35870,20 @@ return {
 				pause = 1.2,
 				show = 1,
 				anim = {
-					fps = 20,
-					breath = { hit = 10, to = 23 },
-					wing = { hit = 8, to = 16 },
-					rain = { hit = 10, to = 19 },
-					pillar = { hit = 10, to = 17 },
+					fps = 60,
+					breath = { hit = 30, to = 71, swing = 3 },
+					wing = { hit = 24, to = 50, swing = 3 },
+					rain = { hit = 30, to = 59, swing = 3 },
+					pillar = { hit = 30, to = 53, swing = 3 },
 					fall = { hold = 0.8, fade = 0.6 },
 					loops = {
-						open = { 4, 16 },
+						open = { 6, 27 },
 					},
-					first = { moon = 13 },
+					back = { breath = 4, wing = 1, rain = 6, pillar = 1, moon = 36, open = 20, roar = 36, death = 36 },
+					first = { moon = 12 },
 					poses = {
-						pulse = { "roar", 12 },
-						choke = { "death", 10 },
+						pulse = { "roar", 21 },
+						choke = { "death", 15 },
 					},
 				},
 				fall = 2.4,
@@ -32998,16 +36219,17 @@ return {
 				pause = 1.2,
 				show = 1,
 				anim = {
-					fps = 20,
-					slam = { hit = 12, to = 22 },
-					sweep = { hit = 10, to = 18 },
-					cast = { hit = 10, to = 19 },
-					pit = { hit = 8, to = 19 },
-					burrow = { hit = 14, to = 23 },
-					emerge = { hit = 4, to = 17 },
+					fps = 60,
+					slam = { hit = 36, to = 68, swing = 3 },
+					sweep = { hit = 30, to = 56, swing = 3 },
+					cast = { hit = 30, to = 59, swing = 3 },
+					pit = { hit = 24, to = 59, swing = 3 },
+					burrow = { hit = 42, to = 71, swing = 3 },
+					emerge = { hit = 12, to = 53, swing = 3 },
 					fall = { hold = 0.8, fade = 0.6 },
+					back = { slam = 7, sweep = 29, cast = 30, pit = 17, burrow = 33, emerge = 1, roar = 1, death = 33 },
 					poses = {
-						dry = { "burrow", 16 },
+						dry = { "burrow", 44 },
 						stagger = { "death", 1 },
 					},
 				},
@@ -33177,16 +36399,17 @@ return {
 				pause = 1.2,
 				show = 1,
 				anim = {
-					fps = 20,
-					slam = { hit = 12, to = 22 },
-					spout = { hit = 10, to = 19 },
-					dive = { hit = 10, to = 21 },
-					bite = { hit = 10, to = 19 },
-					breach = { hit = 18, to = 27 },
+					fps = 60,
+					slam = { hit = 36, to = 68, swing = 3 },
+					spout = { hit = 30, to = 59, swing = 3 },
+					dive = { hit = 30, to = 65, swing = 3 },
+					bite = { hit = 30, to = 59, swing = 3 },
+					breach = { hit = 54, to = 83, swing = 3 },
 					fall = { hold = 0.8, fade = 0.6 },
+					back = { slam = 2, spout = 31, dive = 24, bite = 6, breach = 32, roar = 35, death = 34 },
 					poses = {
-						choke = { "spout", 7 },
-						stagger = { "death", 3 },
+						choke = { "spout", 20 },
+						stagger = { "death", 5 },
 					},
 				},
 				fall = 2.4,
@@ -33336,13 +36559,14 @@ return {
 				pause = 1,
 				show = 1,
 				anim = {
-					fps = 20,
-					slam = { hit = 12, to = 22 },
-					sweep = { hit = 10, to = 18 },
-					cast = { hit = 10, to = 19 },
-					dig = { hit = 10, to = 21 },
-					dash = { hit = 10, to = 19 },
+					fps = 60,
+					slam = { hit = 36, to = 68, swing = 3 },
+					sweep = { hit = 30, to = 56, swing = 3 },
+					cast = { hit = 30, to = 59, swing = 3 },
+					dig = { hit = 30, to = 65, swing = 3 },
+					dash = { hit = 30, to = 59, swing = 3 },
 					fall = { hold = 0.8, fade = 0.6 },
+					back = { slam = 28, sweep = 28, cast = 33, dig = 4, dash = 28, roar = 33, death = 26 },
 				},
 				fall = 2.4,
 				gimmick = {
@@ -235228,6 +238452,7 @@ function MobsView.new(layer: Frame, room, tagLayer: Frame)
 			glow = MobsView.glowOf(layer, def),
 			embers = MobsView.embersOf(layer, def),
 			warn = MobsView.warnOf(layer, COMBAT.mobs[info.kind]), -- 스토리 보스: 예고하는 동안 깜박이는 분홍 윤곽
+			ghost = MobsView.ghostOf(layer, COMBAT.mobs[info.kind]), -- 스토리 보스(anim.back이 있는): 동작이 바뀌는 자리에서 앞 장을 위에 얹어 흐려 없앤다(아래 XFADE)
 			pat = 0, -- 스토리 보스가 지금 하는 패턴의 차례(서버가 보낸다 — 없으면 0)
 			alt = 0, -- 지금 땅에서 뜬 높이(나는 몬스터)
 			bar = bar,
@@ -235297,6 +238522,16 @@ function MobsView.warnOf(layer: Instance, def)
 		list[i] = sp
 	end
 	return list
+end
+-- 동작이 바뀌는 자리(2026-12-08 사용자 "보스몬스터 패턴에서 다음패턴으로 진행될때 너무 부자연스러워 … 동작 사이사이가 자연스러워야해"):
+--  anim.back이 있는 스토리 보스(Aether 36장 시트)는 동작이 바뀌는 순간 앞 장을 새 장 위에 얹고 XFADE초에 걸쳐 투명하게 한다(XFADE_FROM → 1).
+--  닮은 장을 골라 이어도(BossFx.body) 끝 자세가 서기와 다른 보스(모래 거상의 내려찍기 끝 = 몸이 2점 낮다)는 한 장에 튀었다
+local XFADE, XFADE_FROM = 0.12, 0.3
+function MobsView.ghostOf(layer: Instance, def)
+	if not (def.story and def.story.anim and def.story.anim.back) then
+		return nil
+	end
+	return Sprite.new(layer, def.sprite, 2) -- (몸과 같은 층 · 몸보다 나중에 만들어 위에 그린다)
 end
 -- 불티(다섯) — look.embers가 있을 때만
 function MobsView.embersOf(layer: Instance, def)
@@ -235561,6 +238796,21 @@ function MobsView:update(now: number)
 		else
 			m.sprite.label.Visible = false
 		end
+		if m.ghost then
+			-- 동작이 바뀌는 자리: 앞 장을 위에 얹어 흐려 없앤다(위 XFADE)
+			if m.lastClip and m.lastClip ~= clip and show and m.state ~= "dead" then
+				m.ghostClip, m.ghostFrame, m.ghostAt = m.lastClip, m.lastFrame, now
+			end
+			m.lastClip, m.lastFrame = clip, frame
+			local k = if m.ghostAt and show and m.state ~= "dead" then (now - m.ghostAt) / XFADE else 1
+			if k < 1 then
+				m.ghost:set(m.ghostClip, m.ghostFrame, px, py, face)
+				m.ghost.label.ImageTransparency = XFADE_FROM + (1 - XFADE_FROM) * k
+			else
+				m.ghost.label.Visible = false
+				m.ghostAt = nil
+			end
+		end
 		if m.white then
 			if show and flash then
 				m.white:set(clip, frame, px, py, face)
@@ -235636,6 +238886,9 @@ function MobsView:destroy()
 		m.sprite:destroy()
 		if m.white then
 			m.white:destroy()
+		end
+		if m.ghost then
+			m.ghost:destroy()
 		end
 		for _, sp in m.warn or {} do
 			sp:destroy()
@@ -265124,6 +268377,2569 @@ end
 return WhaleView
 
 end
+runTest('103_lune_shadowarcher', function()
+-- 「달의 계승자」 — 그림자 사수(그림자 허수아비): 문으로 들어가는 보스전(2026-10-27).
+--  사용자: "필드보스라는건 없어요 다 보스전입니다. 파티로 들어가서 하는 레이드에요 / 무너진아치를 문으로 씁시다 빠른이동 포탈을 옮기고"
+--   · "혼자도 가능합니다. 못깨면 재도전은 가능하지만 노말,하드 둘중에 하나만 한주에 한번입니다." · "그림자사수는 이 그림자 허수아비로 만들어주세요"
+--  보는 것: ① 자료(문 = 그림자 능선 꼭대기의 아치 · 빠른이동 포탈은 그 곁을 비킨다 · 보스 방 · 보스 퀘스트 · 동작 그림 아홉) ② 들어가기(퀘스트 · 레벨 · 한 주에 노말이나 하드 하나)
+--   ③ 새 셈 둘: 물러서기(leap.back — 겨눈 사람에게서 멀어지는 쪽으로 뛴다) · 높은 화살(wave.lift — 서 있으면 지나가고 뛰면 맞는다) ④ 낮은 화살은 뛰어서 넘는다
+local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
+local Buffs = req("ReplicatedStorage/shared/lune/sim/buffs")
+local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
+local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
+local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
+local Room = req("ReplicatedStorage/shared/lune/sim/room")
+local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
+local Weekly = req("ReplicatedStorage/shared/lune/sim/weekly")
+local BossPat = req("ReplicatedStorage/shared/lune/sim/bosspat")
+local DT = 1 / 20
+
+-- ---- ① 자료 ----
+local b = Weekly.boss("shadowarcher")
+expect(b ~= nil and b.room == "r2b5" and b.quest == "wq05" and b.door.scene == "r2b4", "그림자 사수: 방 능선 너머 · 보스 퀘스트 · 문은 그림자 능선")
+local ridge = SCENES.scenes.r2b4
+local door
+for _, p in ridge.portals do
+	if p.weekly == "shadowarcher" then
+		door = p
+	end
+end
+expect(door ~= nil and math.abs(door.x - 554) <= 2 and door.y == 7 * 16, "문 = 꼭대기 단(7줄)의 무너진 아치 자리(34.6칸)")
+expect(door ~= nil and door.done == "wq05", "그 문은 보스 퀘스트를 끝내야 열린다")
+for _, w in ridge.warps do
+	if w.y == door.y then
+		expect(math.abs(w.x - door.x) >= 60, ("꼭대기의 빠른이동 포탈은 아치에서 비켜 있다(%d점)"):format(math.abs(w.x - door.x)))
+	end
+end
+for _, m in ridge.mobs do
+	expect(not (m.y == door.y and math.abs(m.x - door.x) < 48), "아치 곁에 몬스터가 없다")
+end
+local room0 = SCENES.scenes.r2b5
+expect(room0 ~= nil and room0.bosses ~= nil and room0.bosses[1].kind == "shadowarcher" and #room0.mobs == 0, "보스 방에는 그 보스만")
+local def = COMBAT.mobs.shadowarcher
+expect(def ~= nil and def.boss and def.story and def.story.week and def.story.week.normal and def.story.week.hard, "싸움 자료와 노말 · 하드")
+local char = CHARS.chars[def.sprite]
+for _, clip in { "idle", "run", "shot", "sky", "trap", "leap", "pierce", "roar", "death" } do
+	expect(char and char.clips[clip] ~= nil, "동작 그림 " .. clip)
+end
+local P = {}
+for _, p in def.story.patterns do
+	P[p.id] = p
+	if p.clip then
+		expect(char.clips[p.clip] ~= nil and def.story.anim[p.clip] ~= nil and def.story.anim[p.clip].hit ~= nil, ("%s: 동작 %s과 그 치는 장"):format(p.id, p.clip))
+	end
+end
+for _, id in { "shot", "volley", "rain", "trap", "thorns", "hop", "retreat", "pierce", "pierceHigh", "hunt" } do
+	expect(P[id] ~= nil, "패턴 " .. id)
+end
+expect(P.hop.only and P.hop.leap.back > 0 and not P.hop.zone, "물러서기는 연속기 안에서만 · 뒤로 뛴다 · 치지 않는다")
+expect(P.retreat.chain[1] == "hop" and P.retreat.chain[2] == "volley" and P.retreat.reach ~= nil, "가까이 붙으면: 물러서기 → 네 발 연사(2026-10-27)")
+expect(P.pierceHigh.wave.lift > 0 and P.pierceHigh.wave.fly > P.pierceHigh.wave.lift, "높은 관통 화살: 뜬 발만 맞는다 · 머리 높이로 그린다")
+expect((def.story.fall or 0) > 0, "쓰러지는 동작이 다 보일 때까지 치우지 않는다")
+local q = Quests.def("wq05")
+expect(q ~= nil and q.big and q.after == "r2m7" and q.steps[1].type == "use", "보스 퀘스트: 「그림자 능선」 뒤 · 아치에 손 대기")
+
+-- ---- ② 들어가기 ----
+local now = 1_800_000_000
+local h = Hero.new(1, "riven")
+Hero.setLevel(h, 52)
+h.rift = h.rift or {}
+eq(Weekly.canEnter(h, b, "normal", now), Weekly.DATA.words.closed, "보스 퀘스트를 끝내기 전에는 문이 닫혀 있다")
+h.quests.wq05 = { done = true, c = {} }
+eq(Weekly.canEnter(h, b, "normal", now), nil, "끝냈으면 노말에 들어간다(혼자도)")
+expect(Weekly.canEnter(h, b, "hard", now) ~= nil, "하드는 레벨이 모자라다(Lv." .. b.hard.need .. ")")
+Hero.setLevel(h, b.hard.need)
+eq(Weekly.canEnter(h, b, "hard", now), nil, "레벨이 되면 하드도")
+-- 실패하면 다시 들어간다(격파를 적지 않는다) · 격파는 노말이나 하드 하나로 그 주에 끝
+eq(Weekly.canEnter(h, b, "normal", now), nil, "실패한 뒤에도 다시 들어간다")
+expect(Weekly.mark(h.rift, b.id, "normal", now), "노말 격파를 적는다")
+eq(Weekly.canEnter(h, b, "hard", now), Weekly.DATA.words.done, "노말을 격파한 주에는 하드도 끝")
+eq(Weekly.canEnter(h, b, "normal", now + 7 * 86400), nil, "다음 주(목요일 0시 뒤)에는 다시")
+
+-- ---- ③ 새 셈 ----
+do -- 물러서기: 겨눈 사람의 반대쪽으로 back점(방 안으로 당긴다) · 보는 쪽은 겨눈 쪽 그대로
+	local land, d = BossPat.leapTo(P.hop, 400, -1, 460, 96, 704)
+	eq(land, 400 - P.hop.leap.back, "오른쪽의 사람에게서 왼쪽으로 뛴다")
+	eq(d, 1, "내려앉아서도 사람을 본다")
+	land = BossPat.leapTo(P.hop, 150, 1, 90, 96, 704)
+	eq(land, math.min(704, 150 + P.hop.leap.back), "왼쪽의 사람에게서 오른쪽으로")
+	land = BossPat.leapTo(P.hop, 120, 1, 200, 96, 704)
+	eq(land, 96, "벽 밖으로는 뛰지 않는다")
+end
+
+local scene = SCENES.scenes.r2b5
+local FLOOR = scene.spawn.y
+local function bossOf(room)
+	for _, m in room.bosses do
+		if m.kind == "shadowarcher" then
+			return m
+		end
+	end
+	return nil
+end
+local function hurts(events, id): number
+	local n = 0
+	for _, e in events do
+		if e.type == "hurt" and e.hero == id then
+			n += 1
+		end
+	end
+	return n
+end
+local function idx(id: string): number
+	for i, p in def.story.patterns do
+		if p.id == id then
+			return i
+		end
+	end
+	error(id)
+end
+-- 방을 열고 보스가 서서 쉬는 때까지(사람은 멀리 — 다가오지 않게 keep 밖)
+local function open(seed: number, hx: number)
+	local room = Room.new("r2b5#wn" .. seed, scene, Random.new(seed))
+	local p = Hero.new(seed, "riven")
+	Hero.setLevel(p, 52)
+	p.x, p.y = hx, FLOOR
+	p.invuln = 0
+	local heroes = { [seed] = p }
+	for _ = 1, 30 do
+		room:step(heroes, DT)
+	end
+	local m = bossOf(room)
+	return room, p, heroes, m
+end
+-- 그 패턴을 지금 시작해 seconds 동안(사람의 높이는 y로 붙잡아 둔다 — 뛰는 중 · 서 있음)
+local function play(room, p, heroes, m, id: string, y: number, seconds: number)
+	room:bossBegin(m, idx(id), nil, p)
+	local events = {}
+	for _ = 1, math.floor(seconds / DT) do
+		p.y = y
+		p.invuln = 0
+		p.hp = p.maxHp or p.hp
+		for _, e in room:step(heroes, DT) do
+			table.insert(events, e)
+		end
+		if m.state == "idle" and m.rest > 0 and #(room.waves or {}) == 0 then
+			break
+		end
+		if m.state == "idle" then
+			m.rest = math.max(m.rest, 5) -- 그 패턴 하나만 본다(쉬는 틈이 화살이 날아가는 시간보다 짧다 — 2026-10-27)
+		end
+	end
+	return events
+end
+do
+	local room, p, heroes, m = open(11, 260)
+	expect(m ~= nil and not m.away, "주간의 방에 들어서면 보스가 선다")
+	eq(room.weekly and room.weekly.mode, "normal", "#wn = 노말")
+	-- 물러서기: 가까이 붙은 사람에게서 뒤로
+	p.x = m.x - 60
+	local x0 = m.x
+	play(room, p, heroes, m, "hop", FLOOR, 1.6)
+	expect(m.x >= x0 + P.hop.leap.back - 2 or m.x >= m.b - 1, ("뒤로 크게 뛰었다(%.0f → %.0f)"):format(x0, m.x))
+end
+do -- 낮은 화살(조준 사격): 서 있으면 맞고, 떠 있으면 넘는다
+	local room, p, heroes, m = open(12, 260)
+	local ev = play(room, p, heroes, m, "shot", FLOOR, 4)
+	eq(hurts(ev, 12), 1, "서 있으면 낮은 화살에 한 번 맞는다")
+	room, p, heroes, m = open(13, 260)
+	ev = play(room, p, heroes, m, "shot", FLOOR - 30, 4)
+	eq(hurts(ev, 13), 0, "뛰어 떠 있으면 넘는다")
+end
+do -- 높은 화살(높은 관통 화살 — 새 셈): 서 있으면 머리 위로 지나가고, 뛰면 맞는다
+	local room, p, heroes, m = open(14, 260)
+	m.hp = m.maxHp * 0.4 -- 체력 절반 아래의 패턴
+	m.raged = true
+	local ev = play(room, p, heroes, m, "pierceHigh", FLOOR, 4)
+	eq(hurts(ev, 14), 0, "서 있으면 머리 위로 지나간다")
+	room, p, heroes, m = open(15, 260)
+	m.hp, m.raged = m.maxHp * 0.4, true
+	ev = play(room, p, heroes, m, "pierceHigh", FLOOR - 30, 4)
+	eq(hurts(ev, 15), 1, "뛰어 떠 있으면 맞는다")
+end
+do -- 네 발 연사(2026-10-27): 화살 넷(서 있으면 넷 다 맞는다 — 간격이 맞은 뒤 다시 맞지 않는 시간보다 길다)
+	local room, p, heroes, m = open(16, 260)
+	local ev = play(room, p, heroes, m, "volley", FLOOR, 5)
+	eq(hurts(ev, 16), 4, "화살 넷")
+	expect(P.volley.wave.gap > COMBAT.rules.invuln, ("연사의 간격 %.2f초 > 맞은 뒤 무적 %.2f초(넷이 다 들어간다)"):format(P.volley.wave.gap, COMBAT.rules.invuln))
+end
+
+-- ---- 검은 가시밭(즉사 — 2026-10-27 사용자: "보스가 화살이 안맞는 안쪽라인이있잖아 그 안쪽라인을 때리는 즉사패턴도 있어야해") ----
+--  안쪽 줄 = 화살이 떠나는 자리(앞 80점)보다 안 · 몸의 뒤. 거기 있으면 체력과 상관없이 쓰러진다 · 뛰어도 못 넘는다 · 밖이면 맞지 않는다 · 생존기(무적)는 막는다
+do
+	local T = P.thorns
+	expect(T.kill == true and T.zone.from <= -P.shot.wave.at and T.zone.to >= P.shot.wave.at, "가시밭은 즉사 · 화살이 떠나는 자리(앞 80점)와 몸의 뒤를 다 덮는다")
+	expect(T.reach ~= nil and T.reach >= P.shot.wave.at and T.reach <= T.zone.to, "안쪽 줄에 붙은 사람이 있을 때 쓴다")
+	expect(T.zone.up > 57, "가시가 뛰는 높이(57점)보다 높다 — 뛰어서는 못 넘는다")
+	expect(T.tell * 92 >= T.zone.to + 5, ("예고 %.1f초 동안 달리면(초당 92점) 가운데에서도 밖으로 나간다"):format(T.tell))
+	local function dead(ev, id)
+		for _, e in ev do
+			if e.type == "hurt" and e.hero == id and e.dead then
+				return true
+			end
+		end
+		return false
+	end
+	local function try(seed: number, dx: number, y: number, guard: boolean?)
+		local room, p, heroes, m = open(seed, 260)
+		p.maxHp, p.hp = 1000000, 1000000 -- 체력이 아무리 많아도
+		p.x = m.x + dx
+		if guard then
+			Buffs.give(p, "rv_slip", 1, p.x, p.y) -- 리븐의 그림자 숨기(3초 무적)
+		end
+		local ev = play(room, p, heroes, m, "thorns", y, 3)
+		return dead(ev, seed), hurts(ev, seed)
+	end
+	local d, n = try(31, -60, FLOOR)
+	expect(d, "앞의 안쪽 줄(60점)에서는 체력이 백만이어도 쓰러진다")
+	d = try(32, 90, FLOOR)
+	expect(d, "몸의 뒤(90점)에서도 쓰러진다")
+	d = try(33, -40, FLOOR - 50)
+	expect(d, "뛰어 50점 떠 있어도 쓰러진다")
+	d, n = try(34, -130, FLOOR)
+	expect(not d and n == 0, "안쪽 줄 밖(130점)이면 맞지 않는다")
+	d, n = try(35, -40, FLOOR, true)
+	expect(d, "생존기(무적)가 걸려 있어도 쓰러진다(2026-11-05 사용자 \"유틸들로 보스 기믹을 씹는경우는 없어야한다 트루데미지로\" — 그 전: 막았다)")
+end
+
+-- ---- ⑤ 예고(2026-11-09 사용자: "그냥 단색 희미한 영역만 보이는거야" — 예고 = 맞을 자리의 희미한 단색 칠 하나 · 보스마다 다른 것은 머리 위 표시뿐) ----
+--  그 전(2026-10-27 "너무 똑같잖아 달라야지")의 조준선 · 조준경 · 수정 씨앗 · 가시밭의 모양은 뺐다 — 머리 위의 조준 십자선만 남았다
+do
+	local BossFx = req("ReplicatedStorage/shared/lune/bossfx")
+	eq(def.story.mark, "archer", "그림자 사수의 머리 위 표시")
+	local function canvas()
+		local c = { rects = {}, color = 0, a = 1 }
+		function c:style(v)
+			self.color = v
+		end
+		function c:alpha(v)
+			self.a = v
+		end
+		function c:rect(x, y, w, hh)
+			table.insert(self.rects, { x = x, y = y, w = w, h = hh, c = self.color, a = self.a })
+		end
+		return c
+	end
+	local floorY = 176
+	for _, id in { "shot", "pierceHigh" } do
+		local p = P[id]
+		local c = canvas()
+		BossFx.tell(c, 400, floorY, -1, p, 0.5, 96, 704, nil, nil, "archer")
+		local band = c.rects[1]
+		expect(#c.rects == 1 and band.y == floorY - p.wave.up and band.y + band.h == floorY - BossFx.liftDrawn(p.wave.lift) and band.a < 0.3, ("%s: 날아갈 길의 희미한 칠 하나 = 몸이 닿으면 맞는 높이(발 %d ~ %d — 2026-12-02 아래 끝 = lift + 몸 17)"):format(id, p.wave.lift or 0, p.wave.up))
+	end
+	for _, grid in { false, true } do
+		local c = canvas()
+		BossFx.spot(c, 300, floorY, 14, 50, 0.6, nil, nil, "archer", grid)
+		local r = c.rects[1]
+		expect(#c.rects == 1 and r.x == 300 - 14 and r.w == 28 and r.y == floorY - 50 and r.h == 50, (if grid then "수정 덫" else "화살비") .. ": 표시된 자리 = 기둥 칠 하나(x ± r · 높이 up)")
+	end
+	-- 검은 가시밭(즉사): 판정의 넓이(몸의 양쪽 104점 · 높이 90) 그대로 칠 하나
+	do
+		local T = P.thorns
+		local c = canvas()
+		BossFx.tell(c, 400, floorY, -1, T, 0.5, 96, 704, nil, nil, "archer")
+		local lo, hi = 400 - T.zone.to, 400 - T.zone.from
+		local r = c.rects[1]
+		expect(#c.rects == 1 and r.x == lo and r.w == hi - lo and r.y == floorY - T.zone.up and r.h == T.zone.up, ("가시밭: 판정의 넓이(%d ~ %d · 높이 %d) 그대로 칠 하나"):format(lo, hi, T.zone.up))
+	end
+	do -- 머리 위: 조준 십자선(다른 보스의 「!」와 다르다)
+		local c, cA = canvas(), canvas()
+		BossFx.tell(c, 400, floorY, -1, P.shot, 0.5, 96, 704, 100, nil, "archer")
+		BossFx.tell(cA, 400, floorY, -1, P.shot, 0.5, 96, 704, 100, nil, nil)
+		expect(#c.rects > 1 and #c.rects ~= #cA.rects, "머리 위의 표시가 다른 보스와 다르다")
+	end
+end
+
+end)
+runTest('108_lune_fallenknight', function()
+-- 「달의 계승자」 — 타락한 부단장(망령 기사): 문으로 들어가는 둘째 보스전(2026-10-28).
+--  사용자: "다음보스 작업 들어가자" → 고른 것 「① 타락한 부단장 (추천)」(민트 눈 · 곧은 대검 · 뿔피리 · 찢긴 망토)
+--  보는 것: ① 자료(문 = 성당 제단 앞의 타는 제단 · 보스 방 기사단 납골당 · 보스 퀘스트 · 동작 열 · 이펙트 · 메인 「타락한 부단장」은 그대로 할 수 있다)
+--   ② 들어가기(퀘스트 · 레벨 · 한 주에 노말이나 하드 하나) ③ 패턴마다 피하는 법(물러선다 · 뛴다 · 그대로 선다 · 표시 밖으로) ④ 그 보스만의 예고(mark "knight")
+local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
+local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
+local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
+local ITEMS = req("ReplicatedStorage/shared/lune/data/items.generated")
+local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
+local Room = req("ReplicatedStorage/shared/lune/sim/room")
+local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
+local Weekly = req("ReplicatedStorage/shared/lune/sim/weekly")
+local BossPat = req("ReplicatedStorage/shared/lune/sim/bosspat")
+local DT = 1 / 20
+
+-- ---- ① 자료 ----
+local b = Weekly.boss("fallenknight")
+expect(b ~= nil and b.room == "r2c5" and b.quest == "wq01" and b.door.scene == "r2c4", "타락한 부단장: 방 기사단 납골당 · 보스 퀘스트 · 문은 성당 제단 앞")
+local altar = SCENES.scenes.r2c4
+local door
+for _, p in altar.portals do
+	if p.weekly == "fallenknight" then
+		door = p
+	end
+end
+expect(door ~= nil and math.abs(door.x - 582) <= 2 and door.y == 10 * 16, "문 = 두 단 위의 타는 제단 자리(36.4칸 · 10줄)")
+expect(door ~= nil and door.done == "wq01", "그 문은 보스 퀘스트를 끝내야 열린다")
+local room0 = SCENES.scenes.r2c5
+expect(room0 ~= nil and room0.bosses ~= nil and room0.bosses[1].kind == "fallenknight" and #room0.mobs == 0, "보스 방에는 그 보스만")
+local back
+for _, p in room0.portals do
+	if p.to == "r2c4" then
+		back = p
+	end
+end
+expect(back ~= nil, "보스 방의 왼쪽 문 = 성당 제단 앞으로")
+local def = COMBAT.mobs.fallenknight
+expect(def ~= nil and def.boss and def.story and def.story.week and def.story.week.normal and def.story.week.hard, "싸움 자료와 노말 · 하드")
+eq(def.story.week.normal.lv, 60, "노말 보스 Lv.60")
+eq(def.story.week.hard.lv, 80, "하드 보스 Lv.80")
+local char = CHARS.chars[def.sprite]
+for _, clip in { "idle", "run", "thrust", "cleave", "sweep", "horn", "pages", "leap", "roar", "death" } do
+	expect(char and char.clips[clip] ~= nil, "동작 그림 " .. clip)
+end
+for _, clip in { "fx_thrust", "fx_cleave", "fx_sweep", "fx_horn", "fx_shock", "fx_blade", "fx_bladeHigh", "fx_launch", "fx_page", "fx_pyre", "fx_plunge", "fx_roar", "fx_jump", "fx_land" } do
+	expect(char and char.clips[clip] ~= nil, "이펙트 그림 " .. clip)
+end
+local P = {}
+for _, p in def.story.patterns do
+	P[p.id] = p
+	if p.clip then
+		expect(char.clips[p.clip] ~= nil and def.story.anim[p.clip] ~= nil and def.story.anim[p.clip].hit ~= nil, ("%s: 동작 %s과 그 치는 장"):format(p.id, p.clip))
+	end
+end
+for _, id in { "thrust", "cleave", "sweep", "horn", "pages", "leap", "waveLow", "waveHigh", "waves", "judgement", "pyre" } do
+	expect(P[id] ~= nil, "패턴 " .. id)
+end
+expect(P.waveLow.only and P.waveHigh.only, "낮은 · 높은 검기는 연속기 안에서만")
+expect(P.waves.chain[1] == "waveLow" and P.waves.chain[2] == "waveHigh" and P.waves.chain[3] == "waveLow" and P.waves.from == 0.5, "검기 세 줄 = 낮게 · 높게 · 낮게(체력 절반 아래)")
+expect(P.judgement.chain[1] == "thrust" and P.judgement.chain[2] == "cleave" and P.judgement.chain[3] == "leap", "심판 = 찌르기 → 내려베기 → 도약")
+expect(P.waveHigh.wave.lift > 0 and not P.waveLow.wave.lift, "높은 검기는 뜬 발만 맞는다")
+expect(P.sweep.zone.from < 0 and P.sweep.zone.up < 57, "땅 가르기: 등 뒤도 치고 · 뛰는 높이(57점)보다 낮다")
+expect(P.thrust.zone.up > 57, "찌르기는 뛰어서 넘지 못한다(물러선다)")
+expect(P.leap.act >= P.leap.leap.time, "도약: 굳는 시간이 공중에 있는 시간보다 길다(공중에서 끝나지 않는다)")
+eq(def.story.mark, "knight", "그 보스만의 예고 모양")
+expect((def.story.fall or 0) > 0, "쓰러지는 동작이 다 보일 때까지 치우지 않는다")
+local q = Quests.def("wq01")
+expect(q ~= nil and q.big and q.after == "r2m9" and q.steps[1].type == "use", "보스 퀘스트: 「타락한 부단장」(메인) 뒤 · 타는 제단에 손 대기")
+local main = Quests.def("r2m9")
+expect(main ~= nil and main.steps[1].type ~= "boss", "메인 「타락한 부단장」은 보스와 싸우지 않는다(이야기만 — 2026-10-24 규칙)")
+local pv
+for _, u in ITEMS.UNIQUES or {} do
+	if u.id == "vice_pauldron" then
+		pv = u
+	end
+end
+expect(pv ~= nil and pv.slot == "shoulder" and pv.stage == 80, "하드의 귀한 장신구 = 검은 맹세 견장(견장 · Lv.80)")
+
+-- ---- ② 들어가기 ----
+local now = 1_800_000_000
+local h = Hero.new(1, "riven")
+Hero.setLevel(h, 58)
+h.rift = h.rift or {}
+eq(Weekly.canEnter(h, b, "normal", now), Weekly.DATA.words.closed, "보스 퀘스트를 끝내기 전에는 문이 닫혀 있다")
+h.quests.wq01 = { done = true, c = {} }
+eq(Weekly.canEnter(h, b, "normal", now), nil, "끝냈으면 노말에 들어간다(혼자도)")
+expect(Weekly.canEnter(h, b, "hard", now) ~= nil, "하드는 레벨이 모자라다(Lv." .. b.hard.need .. ")")
+Hero.setLevel(h, b.hard.need)
+eq(Weekly.canEnter(h, b, "hard", now), nil, "레벨이 되면 하드도")
+expect(Weekly.mark(h.rift, b.id, "hard", now), "하드 격파를 적는다")
+eq(Weekly.canEnter(h, b, "normal", now), Weekly.DATA.words.done, "하드를 격파한 주에는 노말도 끝")
+local ws = Weekly.boss("shadowarcher")
+h.quests.wq05 = { done = true, c = {} }
+eq(Weekly.canEnter(h, ws, "normal", now), nil, "다른 보스(그림자 사수)의 한 주와는 따로")
+eq(Weekly.canEnter(h, b, "normal", now + 7 * 86400), nil, "다음 주(목요일 0시 뒤)에는 다시")
+
+-- ---- ③ 패턴마다 피하는 법 ----
+local scene = SCENES.scenes.r2c5
+local FLOOR = scene.spawn.y
+local function bossOf(room)
+	for _, m in room.bosses do
+		if m.kind == "fallenknight" then
+			return m
+		end
+	end
+	return nil
+end
+local function hurts(events, id): number
+	local n = 0
+	for _, e in events do
+		if e.type == "hurt" and e.hero == id then
+			n += 1
+		end
+	end
+	return n
+end
+local function idx(id: string): number
+	for i, p in def.story.patterns do
+		if p.id == id then
+			return i
+		end
+	end
+	error(id)
+end
+local function open(seed: number, hx: number)
+	local room = Room.new("r2c5#wn" .. seed, scene, Random.new(seed))
+	local p = Hero.new(seed, "riven")
+	Hero.setLevel(p, 60)
+	p.x, p.y = hx, FLOOR
+	p.invuln = 0
+	local heroes = { [seed] = p }
+	for _ = 1, 30 do
+		room:step(heroes, DT)
+	end
+	return room, p, heroes, bossOf(room)
+end
+-- 그 패턴을 지금 시작해 seconds 동안(사람은 그 자리 · 그 높이에 붙잡아 둔다 — 뛰는 중 · 서 있음)
+local function play(room, p, heroes, m, id: string, x: number, y: number, seconds: number)
+	p.x = x
+	room:bossBegin(m, idx(id), nil, p)
+	local events = {}
+	for _ = 1, math.floor(seconds / DT) do
+		p.x, p.y = x, y
+		p.invuln = 0
+		p.hp = p.maxHp or p.hp
+		for _, e in room:step(heroes, DT) do
+			table.insert(events, e)
+		end
+		if m.state == "idle" then
+			m.rest = math.max(m.rest, 5) -- 그 패턴 하나만 본다
+		end
+	end
+	return events
+end
+-- (보스는 오른쪽 560점에서 왼쪽을 본다 — 「앞」 = 보스의 왼쪽)
+do
+	local room, p, heroes, m = open(21, 260)
+	expect(m ~= nil and not m.away, "주간의 방에 들어서면 보스가 선다")
+	eq(room.weekly and room.weekly.mode, "normal", "#wn = 노말")
+end
+local function front(m, d: number): number
+	return m.x + (if m.dir > 0 then d else -d)
+end
+do -- 대검 찌르기: 앞의 긴 띠(가슴 높이) — 띠 안이면 맞고 · 뛰어도 맞고 · 띠 끝 밖이면 안 맞는다
+	local room, p, heroes, m = open(22, 260)
+	eq(hurts(play(room, p, heroes, m, "thrust", front(m, 100), FLOOR, 2.5), 22), 1, "찌르기: 앞 100점에서 맞는다")
+	room, p, heroes, m = open(23, 260)
+	eq(hurts(play(room, p, heroes, m, "thrust", front(m, 100), FLOOR - 30, 2.5), 23), 1, "찌르기: 뛰어 30점 떠 있어도 맞는다")
+	room, p, heroes, m = open(24, 260)
+	eq(hurts(play(room, p, heroes, m, "thrust", front(m, 215), FLOOR, 2.5), 24), 0, "찌르기: 띠 끝 밖(앞 215점)이면 안 맞는다")
+end
+do -- 땅 가르기: 낮게 · 등 뒤도 — 서 있으면 맞고 뛰면 넘는다
+	local room, p, heroes, m = open(25, 260)
+	eq(hurts(play(room, p, heroes, m, "sweep", front(m, 60), FLOOR, 2.5), 25), 1, "땅 가르기: 서 있으면 맞는다")
+	room, p, heroes, m = open(26, 260)
+	eq(hurts(play(room, p, heroes, m, "sweep", front(m, -30), FLOOR, 2.5), 26), 1, "땅 가르기: 등 뒤 30점에서도 맞는다")
+	room, p, heroes, m = open(27, 260)
+	eq(hurts(play(room, p, heroes, m, "sweep", front(m, 60), FLOOR - 30, 2.5), 27), 0, "땅 가르기: 뛰어 떠 있으면 넘는다")
+end
+do -- 뿔피리: 몸 둘레(양쪽 50점) + 바닥을 따라 양쪽으로 퍼지는 충격파(낮다 — 뛰어넘는다)
+	local room, p, heroes, m = open(28, 260)
+	eq(hurts(play(room, p, heroes, m, "horn", front(m, 200), FLOOR, 4), 28), 1, "뿔피리: 멀리 서 있어도 충격파에 한 번 맞는다")
+	room, p, heroes, m = open(29, 260)
+	eq(hurts(play(room, p, heroes, m, "horn", front(m, 200), FLOOR - 30, 4), 29), 0, "뿔피리: 충격파는 뛰어 넘는다")
+	room, p, heroes, m = open(30, 260)
+	eq(hurts(play(room, p, heroes, m, "horn", front(m, -150), FLOOR, 4), 30), 1, "뿔피리: 등 뒤로도 퍼진다")
+end
+do -- 검기(체력 절반 아래의 「검기 세 줄」의 조각): 낮은 것은 뛰어넘고 · 높은 것은 그대로 서서 보낸다
+	local room, p, heroes, m = open(31, 260)
+	eq(hurts(play(room, p, heroes, m, "waveLow", front(m, 220), FLOOR, 3), 31), 1, "낮은 검기: 서 있으면 맞는다")
+	room, p, heroes, m = open(32, 260)
+	eq(hurts(play(room, p, heroes, m, "waveLow", front(m, 220), FLOOR - 30, 3), 32), 0, "낮은 검기: 뛰면 넘는다")
+	room, p, heroes, m = open(33, 260)
+	eq(hurts(play(room, p, heroes, m, "waveHigh", front(m, 220), FLOOR, 3), 33), 0, "높은 검기: 그대로 서 있으면 머리 위로 지나간다")
+	room, p, heroes, m = open(34, 260)
+	eq(hurts(play(room, p, heroes, m, "waveHigh", front(m, 220), FLOOR - 30, 3), 34), 1, "높은 검기: 뛰면 맞는다")
+end
+do -- 불타는 장부: 내 발밑에 떨어지는 종이 — 그 자리에 서 있으면 맞는다
+	local room, p, heroes, m = open(35, 260)
+	eq(hurts(play(room, p, heroes, m, "pages", 260, FLOOR, 3), 35), 1, "불타는 장부: 발밑의 종이에 맞는다")
+end
+do -- 망령 도약: 멀리 있어도 내가 선 자리에 내리꽂는다
+	local room, p, heroes, m = open(36, 260)
+	local x0 = m.x
+	eq(hurts(play(room, p, heroes, m, "leap", 260, FLOOR, 3.5), 36), 1, "망령 도약: 내가 선 자리에 꽂힌다")
+	expect(math.abs(m.x - x0) > 100, ("도약해서 다가왔다(%.0f → %.0f)"):format(x0, m.x))
+end
+do -- 금서의 불(방 전체 · 두 번): 불씨의 자리에 서 있으면 맞고, 불씨 사이(32점)에 서면 안 맞는다
+	local lo = BossPat.bounds(scene)
+	local sp = P.pyre.spots
+	local room, p, heroes, m = open(37, 260)
+	m.hp, m.raged = m.maxHp * 0.4, true
+	eq(hurts(play(room, p, heroes, m, "pyre", lo + sp.gap / 2 + sp.gap * 3, FLOOR, 4), 37), 1, "금서의 불: 불씨 자리에서 맞는다")
+	room, p, heroes, m = open(38, 260)
+	m.hp, m.raged = m.maxHp * 0.4, true
+	eq(hurts(play(room, p, heroes, m, "pyre", lo + sp.gap * 3 + sp.gap, FLOOR, 4), 38), 0, "금서의 불: 불씨 사이에 서면 안 맞는다")
+end
+
+-- ---- ④ 예고(2026-11-09 사용자: "그냥 단색 희미한 영역만 보이는거야" — 예고 = 맞을 자리의 희미한 단색 칠 하나 · 보스마다 다른 것은 머리 위 표시뿐) — 판정의 칠 = 맞는 자리 그대로 ----
+do
+	local BossFx = req("ReplicatedStorage/shared/lune/bossfx")
+	local function canvas()
+		local c = { rects = {}, color = 0, a = 1 }
+		function c:style(v)
+			self.color = v
+		end
+		function c:alpha(v)
+			self.a = v
+		end
+		function c:rect(x, y, w, hh)
+			table.insert(self.rects, { x = x, y = y, w = w, h = hh, c = self.color, a = self.a })
+		end
+		return c
+	end
+	local floorY, X = 176, 400
+	local function fill(c, lo: number, hi: number, top: number, bottom: number)
+		for _, r in c.rects do
+			if r.a > 0.15 and r.a < 0.3 and r.x == lo and r.w == hi - lo and r.y == top and r.y + r.h == bottom then
+				return true
+			end
+		end
+		return false
+	end
+	for _, id in { "thrust", "cleave", "sweep", "horn" } do
+		local p = P[id]
+		local c = canvas()
+		BossFx.tell(c, X, floorY, -1, p, 0.5, 112, 704, 100, nil, "knight")
+		local lo, hi = X - p.zone.to, X - p.zone.from
+		expect(fill(c, lo, hi, floorY - p.zone.up, floorY), ("%s: 판정의 칠 = 맞는 자리(%d ~ %d · 높이 %d)"):format(id, lo, hi, p.zone.up))
+		local cOnly = canvas()
+		BossFx.tell(cOnly, X, floorY, -1, p, 0.5, 112, 704, nil, nil, "knight")
+		eq(#cOnly.rects, 1, id .. ": 칠 하나뿐(칼 · 초승달 같은 모양이 없다)")
+	end
+	for _, id in { "waveLow", "waveHigh" } do
+		local p = P[id]
+		local c = canvas()
+		BossFx.tell(c, X, floorY, -1, p, 0.5, 112, 704, 100, nil, "knight")
+		-- 맞는 몸(가운데 = 떠난 자리 + cx · ± w)이 지나가는 길 전부(2026-12-02 S586 — 왼쪽을 본다)
+		local c0 = X - (p.wave.at + (p.wave.cx or 0))
+		local x0 = math.clamp(c0 + p.wave.w, 112 - 20, 704 + 20)
+		local x1 = math.clamp(c0 - p.wave.range - p.wave.w, 112 - 20, 704 + 20)
+		expect(fill(c, math.floor(math.min(x0, x1) + 0.5), math.floor(math.max(x0, x1) + 0.5), floorY - p.wave.up, floorY - BossFx.liftDrawn(p.wave.lift)), ("%s: 검기의 칠 = 몸이 닿으면 맞는 높이(발 %d ~ %d — 2026-12-02 아래 끝 = lift + 몸 17)"):format(id, p.wave.lift or 0, p.wave.up))
+	end
+	do -- 도약: 꽂힐 자리(겨눈 사람에게서 aim만큼 못 미친 몸의 앞)
+		local p = P.leap
+		local c = canvas()
+		BossFx.tell(c, X, floorY, -1, p, 0.5, 112, 704, 100, 200, "knight")
+		local land = math.clamp(200 + p.leap.aim, 112, 704)
+		expect(fill(c, land - p.zone.to, land - p.zone.from, floorY - p.zone.up, floorY), "도약: 꽂힐 자리의 칠")
+	end
+	for _, grid in { false, true } do
+		local c = canvas()
+		BossFx.spot(c, 300, floorY, 14, 56, 0.6, nil, nil, "knight", grid)
+		expect(#c.rects == 1 and c.rects[1].x == 300 - 14 and c.rects[1].w == 28 and c.rects[1].h == 56, (if grid then "금서의 불" else "불타는 장부") .. ": 표시된 자리 = 기둥 칠 하나(x ± r · 높이 up)")
+	end
+	do -- 머리 위: 칼 표시(다른 보스의 「!」 · 그림자 사수의 조준 십자선과 다르다)
+		local c, cA, cX = canvas(), canvas(), canvas()
+		local p = P.cleave
+		BossFx.tell(c, X, floorY, -1, p, 0.5, 112, 704, 100, nil, "knight")
+		BossFx.tell(cA, X, floorY, -1, p, 0.5, 112, 704, 100, nil, nil)
+		BossFx.tell(cX, X, floorY, -1, p, 0.5, 112, 704, 100, nil, "archer")
+		local above = function(cc)
+			local n = 0
+			for _, r in cc.rects do
+				if r.y < floorY - 100 - 6 then
+					n += 1
+				end
+			end
+			return n
+		end
+		expect(above(c) > 0 and above(c) ~= above(cA) and above(c) ~= above(cX), "머리 위의 표시가 다른 보스들과 다르다")
+	end
+end
+
+end)
+runTest('110_lune_thiefboss', function()
+-- 「달의 계승자」 — 불씨 도둑 두목: 문으로 들어가는 셋째 보스전 · 처음으로 기믹이 있는 보스(2026-10-28).
+--  사용자: "오케이 불씨 도둑 두목으로 하고 여기서부터는 재밌는 기믹같은것도 넣어보자" → "다넣어보자" → "아니 바인드 잘거는것도 실력이야 그렇게 하고 기믹은 맘에든다 이대로 작업해보자"
+--  보는 것: ① 자료(문 = 불씨 도둑의 소굴의 두목의 천막 · 보스 방 두목의 불씨 창고 · 보스 퀘스트 · 동작 열넷 · 기믹 · 폭탄 · 가짜 · 버프)
+--   ② 들어가기 ③ 기믹 — 되받아치기(폭탄을 쳐서 되돌리면 휘청 · 단지가 깨진다) · 단지 털기(단지마다 덜 받는다 · 되찾은 불씨 = 모두에게 데미지 + · 다시 채우기) ·
+--   연막 분신(진짜를 다섯 번 · 가짜를 치면 그을음 · 못 찾으면 불단지) · 낚아채기(끌어오고 버프를 턴다) · 큰 불단지(되돌린 폭탄으로 끊긴다)
+--   ④ 바인드는 기믹 동작 중에도 걸린다 ⑤ 그 보스만의 예고(mark "thief")
+local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
+local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
+local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
+local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
+local Room = req("ReplicatedStorage/shared/lune/sim/room")
+local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
+local Weekly = req("ReplicatedStorage/shared/lune/sim/weekly")
+local Buffs = req("ReplicatedStorage/shared/lune/sim/buffs")
+local Gim = req("ReplicatedStorage/shared/lune/sim/thiefgim")
+local DT = 1 / 20
+local PK = req("ReplicatedStorage/shared/lune/net/packets")
+expect(PK.Gim ~= nil and PK.Gim.Direction == "ServerToClient" and PK.Pull ~= nil and PK.Pull.Direction == "ServerToClient", "기믹의 신호 Gim · Pull이 신호 목록에 있다(없으면 화면이 「정의되지 않은 패킷」으로 멈춘다 — 2026-10-28 Play에서 났다)")
+
+-- ---- ① 자료 ----
+local b = Weekly.boss("thiefboss")
+expect(b ~= nil and b.room == "r3b5" and b.quest == "wq06" and b.door.scene == "r3b3", "불씨 도둑 두목: 방 두목의 불씨 창고 · 보스 퀘스트 · 문은 불씨 도둑의 소굴")
+local den = SCENES.scenes.r3b3
+local door
+local thieves = 0
+for _, p in den.portals do
+	if p.weekly == "thiefboss" then
+		door = p
+	end
+end
+for _, m in den.mobs do
+	if m.kind == "thief" then
+		thieves += 1
+	end
+end
+expect(door ~= nil and math.abs(door.x - 437) <= 2 and door.y == 10 * 16, "문 = 오른쪽 낮은 단의 두목의 천막(27.3칸 · 10줄)")
+expect(door ~= nil and door.done == "wq06", "그 문은 보스 퀘스트를 끝내야 열린다")
+eq(thieves, 10, "소굴의 불씨 도둑은 문을 세운 뒤에도 열")
+local room0 = SCENES.scenes.r3b5
+expect(room0 ~= nil and room0.bosses ~= nil and room0.bosses[1].kind == "thiefboss" and #room0.mobs == 0, "보스 방에는 그 보스만")
+local back
+for _, p in room0.portals do
+	if p.to == "r3b3" then
+		back = p
+	end
+end
+expect(back ~= nil, "보스 방의 왼쪽 문 = 불씨 도둑의 소굴로")
+local def = COMBAT.mobs.thiefboss
+expect(def ~= nil and def.boss and def.story and def.story.week and def.story.week.normal and def.story.week.hard, "싸움 자료와 노말 · 하드")
+eq(def.story.week.normal.lv, 78, "노말 보스 Lv.78")
+eq(def.story.week.hard.lv, 98, "하드 보스 Lv.98")
+local char = CHARS.chars[def.sprite]
+for _, clip in { "idle", "run", "slash", "spin", "throw", "hook", "roll", "lift", "stagger", "roar", "refill", "smoke", "upcut", "death" } do
+	expect(char and char.clips[clip] ~= nil, "동작 그림 " .. clip)
+end
+local P = {}
+for _, p in def.story.patterns do
+	P[p.id] = p
+	if p.clip then
+		expect(char.clips[p.clip] ~= nil and def.story.anim[p.clip] ~= nil and def.story.anim[p.clip].hit ~= nil, ("%s: 동작 %s과 그 치는 장"):format(p.id, p.clip))
+	end
+end
+for _, id in { "slash", "spin", "bombs", "hook", "carpet", "roll", "rain", "bigjar", "smoke", "combo" } do
+	expect(P[id] ~= nil, "패턴 " .. id)
+end
+expect(P.combo.chain[1] == "slash" and P.combo.chain[2] == "spin" and P.combo.chain[3] == "bombs" and P.combo.from == 0.5, "도둑의 연속기 = 갈고리 베기 → 자루 돌리기 → 폭탄(체력 절반 아래)")
+expect(P.bigjar.from == 0.5 and P.smoke.from == 0.5 and P.rain.from == 0.5, "큰 불단지 · 연막 분신 · 화약 비는 체력 절반 아래")
+local loops = def.story.anim.loops
+expect(loops and loops.stagger and loops.refill, "휘청 · 다시 채우기는 그 동작의 장을 되풀이한다(loops)")
+eq(def.story.mark, "thief", "그 보스만의 예고 모양")
+local G = def.story.gimmick
+expect(G ~= nil and G.jars.n == 3 and G.bomb.kind == "thiefbomb" and G.decoy.kind == "thiefdecoy", "기믹: 단지 셋 · 불씨 폭탄 · 가짜 두목")
+expect(COMBAT.mobs.thiefbomb and COMBAT.mobs.thiefbomb.gim == "bomb" and CHARS.chars.thiefbomb ~= nil, "불씨 폭탄(졸개)과 그 그림")
+expect(COMBAT.mobs.thiefdecoy and COMBAT.mobs.thiefdecoy.gim == "decoy" and COMBAT.mobs.thiefdecoy.sprite == def.sprite, "가짜 두목 = 두목의 그림 그대로")
+local EB = Buffs.data[G.ember.buff]
+expect(EB ~= nil and EB.gim and EB.who == "none" and EB.fx.dmg > 0, "「화롯골의 불씨」 = 기믹만 거는 버프(배울 수 없다)")
+local q = Quests.def("wq06")
+expect(q ~= nil and q.big and q.after == "r3m5" and q.steps[1].type == "use", "보스 퀘스트: 「불씨 도둑의 소굴」(메인) 뒤 · 천막 걷기")
+local main = Quests.def("r3m5")
+expect(main ~= nil and main.steps[1].type ~= "boss", "메인 「불씨 도둑의 소굴」은 보스와 싸우지 않는다(이야기만 — 2026-10-24 규칙)")
+
+-- ---- ② 들어가기 ----
+do
+	local now = 1_800_000_000
+	local h = Hero.new(1, "riven")
+	Hero.setLevel(h, 76)
+	h.rift = h.rift or {}
+	eq(Weekly.canEnter(h, b, "normal", now), Weekly.DATA.words.closed, "보스 퀘스트를 끝내기 전에는 문이 닫혀 있다")
+	h.quests.wq06 = { done = true, c = {} }
+	eq(Weekly.canEnter(h, b, "normal", now), nil, "끝냈으면 노말에 들어간다(혼자도)")
+	expect(Weekly.canEnter(h, b, "hard", now) ~= nil, "하드는 레벨이 모자라다(Lv." .. b.hard.need .. ")")
+	Hero.setLevel(h, b.hard.need)
+	eq(Weekly.canEnter(h, b, "hard", now), nil, "레벨이 되면 하드도")
+end
+
+-- ---- ③ 기믹 ----
+local scene = SCENES.scenes.r3b5
+local FLOOR = scene.spawn.y
+local function bossOf(room)
+	for _, m in room.bosses do
+		if m.kind == "thiefboss" then
+			return m
+		end
+	end
+	return nil
+end
+local function idx(id: string): number
+	for i, p in def.story.patterns do
+		if p.id == id then
+			return i
+		end
+	end
+	error(id)
+end
+local function open(seed: number, hx: number)
+	local room = Room.new("r3b5#wn" .. seed, scene, Random.new(seed))
+	local p = Hero.new(seed, "riven")
+	Hero.setLevel(p, 78)
+	p.x, p.y = hx, FLOOR
+	p.invuln = 0
+	local heroes = { [seed] = p }
+	for _ = 1, 30 do
+		room:step(heroes, DT)
+	end
+	return room, p, heroes, bossOf(room)
+end
+-- seconds 동안 방을 돌린다(사람은 x · y에 붙잡아 둔다 — x가 nil이면 가로는 그대로) · 보스는 그 패턴 하나만(쉬는 동안 다른 것을 고르지 않게)
+local function run(room, p, heroes, m, x: number?, y: number, seconds: number, events)
+	for _ = 1, math.floor(seconds / DT + 0.5) do
+		if x then
+			p.x = x
+		end
+		p.y = y
+		p.invuln = 0
+		p.hp = p.maxHp or p.hp
+		for _, e in room:step(heroes, DT) do
+			table.insert(events, e)
+		end
+		if m.state == "idle" then
+			m.rest = math.max(m.rest, 5)
+		end
+	end
+	return events
+end
+local function count(events, f): number
+	local n = 0
+	for _, e in events do
+		if f(e) then
+			n += 1
+		end
+	end
+	return n
+end
+local function gimOf(events, k: string): number
+	return count(events, function(e)
+		return e.type == "gim" and e.k == k
+	end)
+end
+local function hurtsOf(events, id): number
+	return count(events, function(e)
+		return e.type == "hurt" and e.hero == id
+	end)
+end
+local function liveBombs(m)
+	local list = {}
+	for _, a in m.gim.bombs do
+		if not a.away then
+			table.insert(list, a)
+		end
+	end
+	return list
+end
+local function front(m, d: number): number
+	return m.x + (if m.dir > 0 then d else -d)
+end
+
+do -- 들어서면: 단지 셋 · 폭탄 · 가짜는 아직 없다 · 단지 셋이면 받는 피해 x0.7
+	local room, _, _, m = open(40, 300)
+	expect(m ~= nil and m.gim ~= nil and m.gim.jars == 3, "들어서면 두목 등에 단지 셋")
+	eq(#liveBombs(m), 0, "처음에는 바닥에 폭탄이 없다")
+	eq(Gim.dmgIn(room, m, 1000, {}), 700, "단지 셋: 받는 피해 x0.7(단지 하나마다 −10%)")
+end
+do -- 불씨 폭탄: 던진 폭탄은 발밑에 떨어져 3초 뒤 터진다 — 그 자리에 서 있으면 맞는다
+	local room, p, heroes, m = open(41, 300)
+	room:bossBegin(m, idx("bombs"), nil, p)
+	local ev = run(room, p, heroes, m, 300, FLOOR, P.bombs.tell + G.bomb.fly + 0.2, {})
+	eq(gimOf(ev, "throw"), P.bombs.bombs.n, "폭탄 셋을 던진다")
+	eq(#liveBombs(m), P.bombs.bombs.n, "떨어진 폭탄 셋이 바닥에서 도화선이 탄다")
+	ev = run(room, p, heroes, m, 300, FLOOR, G.bomb.fuse + 0.3, {})
+	expect(gimOf(ev, "boom") == P.bombs.bombs.n and hurtsOf(ev, 41) >= 1, "치지 않으면 터진다 — 발밑의 폭탄에 맞는다")
+	eq(#liveBombs(m), 0, "터진 폭탄은 사라진다")
+end
+local emberRoom
+do -- 되받아치기: 폭탄을 치면 두목에게 되날아가 터진다 → 휘청(받는 피해 x1.3) · 단지 하나가 깨져 되찾은 불씨가 바닥에 · 두목 체력의 1%
+	local room, p, heroes, m = open(42, 300)
+	local mate = Hero.new(4200, "axion")
+	Hero.setLevel(mate, 78)
+	mate.x, mate.y = 150, FLOOR
+	heroes[4200] = mate
+	room:bossBegin(m, idx("bombs"), nil, p)
+	run(room, p, heroes, m, 300, FLOOR, P.bombs.tell + G.bomb.fly + 0.2, {})
+	local bomb = liveBombs(m)[1]
+	local hp0 = m.hp
+	local ok = room:strike(p, bomb, 10, p.x, {}, { hits = {} })
+	expect(ok and bomb.away, "폭탄을 치면 한 대에 쳐 낸다(체력 1)")
+	local ev = run(room, p, heroes, m, 300, FLOOR, G.bomb.back + 0.15, {})
+	expect(gimOf(ev, "bat") == 1 and gimOf(ev, "backhit") == 1, "쳐 낸 폭탄이 두목에게 되날아가 터진다")
+	eq(m.state, "stagger", "두목이 휘청한다")
+	eq(m.gim.jars, 2, "등의 단지 하나가 깨진다")
+	eq(hp0 - m.hp, math.floor(m.maxHp * G.bomb.self + 0.5), "두목 체력의 1%")
+	eq(#room.embers, 1, "깨진 단지에서 되찾은 불씨가 바닥에 떨어진다")
+	eq(Gim.dmgIn(room, m, 1000, {}), math.floor(1000 * (1 - G.jars.cut * 2) * G.stagger.mul + 0.5), "휘청 동안 x1.3 · 단지 둘 x0.8")
+	ev = run(room, p, heroes, m, 300, FLOOR, G.stagger.time + 0.2, {})
+	expect(gimOf(ev, "recover") == 1 and m.state ~= "stagger", "2.5초 뒤 일어선다")
+	-- 되찾은 불씨: 밟으면 방의 모두에게 「화롯골의 불씨」(데미지 +10% — 셋까지 겹친다)
+	local e = room.embers[1]
+	ev = run(room, p, heroes, m, e.x, FLOOR, 0.2, {})
+	expect(gimOf(ev, "ember") == 1 and #room.embers == 0, "되찾은 불씨를 밟으면 줍는다")
+	expect(p.buffs[G.ember.buff] ~= nil and p.buffs[G.ember.buff].pow == 1, "밟은 사람에게 「화롯골의 불씨」")
+	expect(mate.buffs[G.ember.buff] ~= nil and mate.buffs[G.ember.buff].pow == 1, "멀리 있는 파티원에게도(방의 모두)")
+	expect(math.abs(Buffs.dmg(mate) - 1.1) < 1e-6, "데미지 x1.1")
+	for _ = 1, 3 do
+		table.insert(room.embers, { id = 900 + #room.embers, x = e.x, y = FLOOR, t = 10 })
+		run(room, p, heroes, m, e.x, FLOOR, 0.1, {})
+	end
+	eq(p.buffs[G.ember.buff].pow, G.ember.max, "셋까지만 겹친다")
+	emberRoom = room
+end
+expect(emberRoom ~= nil, "되받아치기를 끝까지 봤다")
+do -- 다시 채우기: 체력 60% 아래로 쉬고 있으면 뒤쪽 불씨 더미로 달려가 3초 동안 단지를 다시 채운다(포효 없이)
+	local room, p, heroes, m = open(44, 300)
+	m.gim.jars = 1
+	m.hp = math.floor(m.maxHp * 0.55)
+	m.raged = true
+	m.state, m.rest = "idle", 5
+	local ev = run(room, p, heroes, m, 300, FLOOR, 0.1, {})
+	eq(gimOf(ev, "refill"), 1, "체력 60% 아래 — 다시 채우러 간다")
+	local fillX
+	for _ = 1, math.floor(((G.jars.stash - 560) / G.jars.run + G.jars.time + 0.5) / DT) do
+		run(room, p, heroes, m, 300, FLOOR, DT, ev)
+		if m.state == "refill" then
+			fillX = m.x
+		end
+	end
+	expect(fillX ~= nil and math.abs(fillX - G.jars.stash) <= 4, ("불씨 더미(%d점)에서 채웠다 — %s"):format(G.jars.stash, tostring(fillX)))
+	eq(m.gim.jars, G.jars.n, "단지가 다시 셋")
+	eq(gimOf(ev, "filled"), 1, "다 채웠다")
+	eq(count(ev, function(x) return x.type == "roar" end), 0, "포효 없이")
+end
+do -- 다시 채우는 중 바인드: 끊긴다(채운 만큼 그대로 — 여기서는 하나도 못 채웠다)
+	local room, p, heroes, m = open(45, 300)
+	m.gim.jars = 1
+	m.hp = math.floor(m.maxHp * 0.55)
+	m.raged = true
+	m.state, m.rest = "idle", 5
+	run(room, p, heroes, m, 300, FLOOR, (G.jars.stash - 560) / G.jars.run + 1.0, {})
+	expect(m.gim.refill ~= nil and m.state == "refill", "채우는 중")
+	m.bind = 1.5
+	local ev = run(room, p, heroes, m, 300, FLOOR, 0.1, {})
+	expect(m.gim.refill == nil and m.gim.jars == 1 and m.state == "idle", "바인드에 묶이면 채우기가 끊긴다(단지 하나 그대로)")
+	expect(gimOf(ev, "filled") == 1, "끊긴 것을 화면에 알린다")
+end
+do -- 연막 분신: 진짜에게 다섯 번 맞히면 연기가 걷히고 휘청 · 가짜를 치면 그을음(친 사람의 화면이 2초 어둡다)
+	local room, p, heroes, m = open(46, 300)
+	room:bossBegin(m, idx("smoke"), nil, p)
+	local ev = run(room, p, heroes, m, 300, FLOOR, P.smoke.tell + 0.2, {})
+	expect(gimOf(ev, "smoke") == 1 and m.gim.smoke ~= nil and m.state == "sneak", "연막탄을 내리치면 연기 속에 셋 — 진짜도 걷는다")
+	local decoys = {}
+	for _, d in m.gim.decoys do
+		if not d.away then
+			table.insert(decoys, d)
+		end
+	end
+	eq(#decoys, G.decoy.n, "가짜 둘")
+	local x0 = m.x
+	run(room, p, heroes, m, 300, FLOOR, 1.5, {})
+	expect(m.x ~= x0 and decoys[1].state == "run", "진짜와 가짜가 똑같이 걷는다(서 있는 것이 진짜가 아니다)")
+	local xs = { m.x, decoys[1].x, decoys[2].x }
+	table.sort(xs)
+	expect(xs[2] - xs[1] > 100 and xs[3] - xs[2] > 100, "셋이 방에 흩어진다")
+	room:strike(p, decoys[1], 10, p.x, {}, { hits = {} })
+	ev = run(room, p, heroes, m, 300, FLOOR, 0.1, {})
+	local pop
+	for _, e in ev do
+		if e.type == "gim" and e.k == "pop" then
+			pop = e
+		end
+	end
+	expect(pop ~= nil and pop.hero == 46 and pop.blind == G.decoy.blind and decoys[1].away, "가짜를 치면 그을음이 터진다 — 친 사람의 화면이 2초 어둡다")
+	for i = 1, G.decoy.need do
+		room:damageMob(m, 100, p.x, p.id)
+		if i < G.decoy.need then
+			expect(m.gim.smoke ~= nil, ("진짜를 %d번 — 아직 연기 속"):format(i))
+		end
+	end
+	expect(m.gim.smoke == nil and m.state == "stagger" and m.gim.stagger >= G.decoy.stagger - 0.01, "진짜를 다섯 번 맞히면 연기가 걷히고 3초 휘청")
+	eq(#(function()
+		local l = {}
+		for _, d in m.gim.decoys do
+			if not d.away then
+				table.insert(l, d)
+			end
+		end
+		return l
+	end)(), 0, "남은 가짜도 사라진다")
+end
+do -- 연막 분신: 8초 안에 못 찾으면 진짜가 겨눈 사람 둘레에 불단지를 떨어뜨린다
+	local room, p, heroes, m = open(47, 300)
+	room:bossBegin(m, idx("smoke"), nil, p)
+	local ev = run(room, p, heroes, m, 300, FLOOR, P.smoke.tell + G.decoy.time + G.decoy.drop.tell + 0.4, {})
+	expect(gimOf(ev, "clear") == 1 and gimOf(ev, "drop") == 1, "못 찾았다 — 불단지가 떨어진다")
+	expect(hurtsOf(ev, 47) >= 1, "그 자리에 서 있으면 맞는다")
+end
+do -- 연막 속 바인드: 진짜가 드러난다(찾은 것과 같다 — 휘청)
+	local room, p, heroes, m = open(48, 300)
+	room:bossBegin(m, idx("smoke"), nil, p)
+	run(room, p, heroes, m, 300, FLOOR, P.smoke.tell + 0.5, {})
+	expect(m.gim.smoke ~= nil, "연기 속")
+	m.bind = 1
+	local ev = run(room, p, heroes, m, 300, FLOOR, 0.1, {})
+	local clear
+	for _, e in ev do
+		if e.type == "gim" and e.k == "clear" then
+			clear = e
+		end
+	end
+	expect(m.gim.smoke == nil and clear ~= nil and clear.found, "바인드에 묶이면 연기가 걷히고 진짜가 드러난다")
+end
+do -- 낚아채기: 갈고리가 처음 닿은 사람을 두목 앞으로 끌어오고 버프 하나를 턴다 → 두목이 10초 동안 세진다
+	local room, p, heroes, m = open(49, 300)
+	local bid
+	for id, d in Buffs.data do
+		if not d.gim and (d.dur or 0) > 0 and d.fx and d.fx.dmg and not d.fx.guard then -- (생존기면 맞지 않는다 — 데미지 버프로)
+			bid = id
+			break
+		end
+	end
+	Buffs.give(p, bid, 1, p.x, p.y)
+	local x = front(m, 200)
+	room:bossBegin(m, idx("hook"), nil, p)
+	local ev = run(room, p, heroes, m, nil, FLOOR, 0.0, {})
+	p.x = x
+	ev = run(room, p, heroes, m, nil, FLOOR, P.hook.tell + 1.2, ev)
+	local pull
+	for _, e in ev do
+		if e.type == "pull" and e.hero == 49 then
+			pull = e
+		end
+	end
+	expect(pull ~= nil and math.abs(p.x - (m.x + m.dir * P.hook.hook.pull)) <= 1, ("끌려왔다(두목 앞 %d점) — 지금 %.0f · 두목 %.0f"):format(P.hook.hook.pull, p.x, m.x))
+	expect(hurtsOf(ev, 49) + count(ev, function(e) return e.type == "dodge" and e.hero == 49 end) == 1, "갈고리에 한 번 맞는다(리븐은 피하기도 한다)")
+	expect(p.buffs[bid] == nil and gimOf(ev, "steal") == 1, "걸린 버프 하나를 털렸다")
+	expect(math.abs(Gim.hitMul(room, m) - (1 + P.hook.hook.boost.dmg)) < 1e-6, "두목이 10% 세진다")
+	run(room, p, heroes, m, nil, FLOOR, P.hook.hook.boost.time + 0.2, {})
+	eq(Gim.hitMul(room, m), 1, "10초 뒤 원래대로")
+end
+do -- 낚아채기: 뛰어 떠 있으면 갈고리를 넘는다
+	local room, p, heroes, m = open(50, 300)
+	local x = front(m, 200)
+	room:bossBegin(m, idx("hook"), nil, p)
+	local ev = run(room, p, heroes, m, x, FLOOR - 40, P.hook.tell + 1.2, {})
+	expect(count(ev, function(e) return e.type == "pull" end) == 0 and hurtsOf(ev, 50) == 0, "뛰면 넘는다")
+end
+do -- 큰 불단지: 모으는 동안 던진 폭탄을 되돌리면 단지가 두목 위에서 깨져 끊긴다(4초 휘청 · 두목 체력의 1% + 3%)
+	local room, p, heroes, m = open(51, 300)
+	room:bossBegin(m, idx("bigjar"), nil, p)
+	run(room, p, heroes, m, 300, FLOOR, P.bigjar.bigjar.throwAt + G.bomb.fly + 0.2, {})
+	local list = liveBombs(m)
+	eq(#list, P.bigjar.bigjar.bombs, "모으는 동안 작은 폭탄 둘을 던진다")
+	local hp0 = m.hp
+	room:strike(p, list[1], 10, p.x, {}, { hits = {} })
+	local ev = run(room, p, heroes, m, 300, FLOOR, G.bomb.back + 0.15, {})
+	local bh
+	for _, e in ev do
+		if e.type == "gim" and e.k == "backhit" then
+			bh = e
+		end
+	end
+	expect(bh ~= nil and bh.jar, "되돌린 폭탄이 큰 불단지를 깼다")
+	eq(m.state, "stagger", "큰 불단지가 끊기고 휘청")
+	eq(hp0 - m.hp, math.floor(m.maxHp * G.bomb.self + 0.5) + math.floor(m.maxHp * P.bigjar.bigjar.self + 0.5), "두목 체력의 1% + 3%")
+	expect(m.gim.stagger >= G.stagger.jar - 0.2, "큰 불단지를 끊으면 4초 휘청")
+	ev = run(room, p, heroes, m, 300, FLOOR, P.bigjar.tell, ev)
+	eq(gimOf(ev, "bigjar"), 0, "방 전체가 터지지 않는다")
+end
+do -- 큰 불단지: 바인드로도 끊긴다
+	local room, p, heroes, m = open(52, 300)
+	room:bossBegin(m, idx("bigjar"), nil, p)
+	run(room, p, heroes, m, 300, FLOOR, 2.0, {})
+	m.bind = 1
+	local ev = run(room, p, heroes, m, 300, FLOOR, P.bigjar.tell, {})
+	eq(gimOf(ev, "bigjar"), 0, "바인드에 묶이면 큰 불단지가 끊긴다")
+end
+do -- 큰 불단지: 끊지 못하면 방 전체가 터진다(어디 서 있어도 맞는다)
+	local room, p, heroes, m = open(53, 140)
+	room:bossBegin(m, idx("bigjar"), nil, p)
+	local ev = run(room, p, heroes, m, 140, FLOOR, P.bigjar.tell + 0.5, {})
+	expect(gimOf(ev, "bigjar") == 1 and hurtsOf(ev, 53) >= 1, "5초를 다 모으면 방 전체가 터진다")
+end
+
+-- ---- ⑤ 예고(2026-11-09 사용자: "그냥 단색 희미한 영역만 보이는거야" — 예고 = 맞을 자리의 희미한 단색 칠 하나 · 보스마다 다른 것은 머리 위 표시뿐) — 판정의 칠 = 맞는 자리 그대로 ----
+do
+	local BossFx = req("ReplicatedStorage/shared/lune/bossfx")
+	local function canvas()
+		local c = { rects = {}, color = 0, a = 1 }
+		function c:style(v)
+			self.color = v
+		end
+		function c:alpha(v)
+			self.a = v
+		end
+		function c:rect(x, y, w, hh)
+			table.insert(self.rects, { x = x, y = y, w = w, h = hh, c = self.color, a = self.a })
+		end
+		return c
+	end
+	local floorY, X = 176, 400
+	local function fill(c, lo: number, hi: number, top: number, bottom: number)
+		for _, r in c.rects do
+			if r.a > 0.15 and r.a < 0.3 and r.x == lo and r.w == hi - lo and r.y == top and r.y + r.h == bottom then
+				return true
+			end
+		end
+		return false
+	end
+	for _, id in { "slash", "spin" } do
+		local p = P[id]
+		local c = canvas()
+		BossFx.tell(c, X, floorY, -1, p, 0.5, 112, 704, 100, nil, "thief")
+		local lo, hi = X - p.zone.to, X - p.zone.from
+		expect(fill(c, lo, hi, floorY - p.zone.up, floorY), ("%s: 판정의 칠 = 맞는 자리(%d ~ %d · 높이 %d)"):format(id, lo, hi, p.zone.up))
+		local cOnly = canvas()
+		BossFx.tell(cOnly, X, floorY, -1, p, 0.5, 112, 704, nil, nil, "thief")
+		eq(#cOnly.rects, 1, id .. ": 칠 하나뿐(갈고리 · 자루 같은 모양이 없다)")
+	end
+	do -- 낚아채기: 갈고리가 날아갈 길(높이 0 ~ up)
+		local p = P.hook
+		local c = canvas()
+		BossFx.tell(c, X, floorY, -1, p, 0.5, 112, 704, 100, nil, "thief")
+		local x0 = X - p.hook.at
+		local x1 = math.clamp(x0 - p.hook.range, 112 - 20, 704 + 20)
+		expect(fill(c, math.floor(math.min(x0, x1) + 0.5), math.floor(math.max(x0, x1) + 0.5), floorY - p.hook.up, floorY), "낚아채기: 갈고리 길의 칠 = 맞는 높이")
+	end
+	do -- 굴러 박치기: 방 끝까지의 낮은 띠
+		local p = P.roll
+		local c = canvas()
+		BossFx.tell(c, X, floorY, -1, p, 0.5, 112, 704, 100, nil, "thief")
+		expect(fill(c, 112, X, floorY - p.dash.up, floorY), "굴러 박치기: 방 끝까지 · 높이 " .. p.dash.up)
+	end
+	do -- 큰 불단지: 방 전체(±999)는 방의 둘레까지(112 - 20 ~ 704 + 20) 칠 하나
+		local p = P.bigjar
+		local c = canvas()
+		BossFx.tell(c, X, floorY, -1, p, 0.5, 112, 704, nil, nil, "thief")
+		expect(#c.rects == 1 and c.rects[1].x == 92 and c.rects[1].x + c.rects[1].w == 724, "큰 불단지: 방의 둘레까지 칠 하나")
+	end
+	for _, grid in { false, true } do
+		local c = canvas()
+		BossFx.spot(c, 300, floorY, 14, 56, 0.6, nil, nil, "thief", grid)
+		expect(#c.rects == 1 and c.rects[1].x == 300 - 14 and c.rects[1].w == 28 and c.rects[1].h == 56, (if grid then "화약 비" else "폭탄 깔기") .. ": 표시된 자리 = 기둥 칠 하나(x ± r · 높이 up)")
+	end
+	do -- 머리 위: 불붙은 폭탄(다른 보스의 「!」 · 조준 십자선 · 칼과 다르다)
+		local c, cA, cK = canvas(), canvas(), canvas()
+		local p = P.slash
+		BossFx.tell(c, X, floorY, -1, p, 0.5, 112, 704, 100, nil, "thief")
+		BossFx.tell(cA, X, floorY, -1, p, 0.5, 112, 704, 100, nil, nil)
+		BossFx.tell(cK, X, floorY, -1, p, 0.5, 112, 704, 100, nil, "knight")
+		local above = function(cc)
+			local n = 0
+			for _, r in cc.rects do
+				if r.y < floorY - 100 - 6 then
+					n += 1
+				end
+			end
+			return n
+		end
+		expect(above(c) > 0 and above(c) ~= above(cA) and above(c) ~= above(cK), "머리 위의 표시가 다른 보스들과 다르다")
+	end
+end
+
+-- ---- ⑥ 화면(client/lune/thiefView.luau): 서버의 Gim 신호마다 그림을 건다 — 신호 종류를 모두 넣어 오류 없이 돌고, 이 보스의 이펙트 그림을 트는가 ----
+--  (2026-10-28: 신호 목록에 Gim이 없어 Play에서 화면이 멈췄다 — 그 뒤로 화면 쪽도 여기서 돌려 본다)
+do
+	-- 화면 틀 · 글씨 층 · UI 부품은 가짜(24_lune_mobsview와 같다) — 그리는 mobsView · bossView · thiefView는 진짜
+	local function label(name)
+		local l = { Name = name, Visible = false, ZIndex = 1, ImageTransparency = 0, Image = "" }
+		function l:Destroy() end
+		return l
+	end
+	local any = setmetatable({}, { __index = function() return "c" end })
+	MOCK("Client/lune/stage", { image = function(_, name) return label(name) end })
+	MOCK("Client/lune/overlay", { x = function(v) return v end, y = function(v) return v end, len = function(v) return v end })
+	MOCK("Client/lune/ui/ui", {
+		COLOR = any,
+		bar = function()
+			local b = { frame = label("bar"), fill = label("fill"), ratio = nil }
+			function b.set(_, r) b.ratio = r end
+			return b
+		end,
+		box = function() return label("box") end,
+		tag = function() local t = { Frame = label("tag"), Width = 40 } function t:Destroy() end return t end,
+	})
+	MOCK("Client/lune/ui/kit", { COLOR = any, box = function() return label("box") end })
+	MOCK("Client/lune/ui/itemCell", {})
+	MOCK("Client/modules/ui/pixelText", {})
+	local MobsView = req("Client/lune/mobsView")
+	local BossView = req("Client/lune/bossView")
+	local TV = req("Client/lune/thiefView")
+	local room3 = { mobs = {}, snap = {} }
+	for i, bb in room0.bosses do
+		room3.mobs[i] = { id = i, kind = bb.kind, lv = bb.lv, y = bb.y, maxHp = 1000, name = def.name, boss = true }
+		room3.snap[i] = { i, bb.x, -1, "idle", 0, 1000, 0, 0, 0 }
+	end
+	local v3 = MobsView.new({}, room3, {})
+	local adds3, sprites3 = {}, {}
+	local fx = setmetatable({
+		add = function(life, fn, opts)
+			table.insert(adds3, { life = life, fn = fn })
+		end,
+	}, {
+		__index = function()
+			return function() end
+		end,
+	})
+	local effectsFake = {
+		ghost = function() end,
+		play = function(_, who, clip, x, y, dir, opts)
+			local rec = { who = who, clip = clip, t = 0, life = 1 }
+			table.insert(sprites3, rec)
+			return rec
+		end,
+	}
+	local sounds = {} -- 보스의 소리(2026-10-28 — hooks.sfx로 부른 이름)
+	local bv = BossView.new(v3, { fx = fx, shakeA = 0, shakeT = 0 }, effectsFake, room0, { sfx = function(k) table.insert(sounds, k) end })
+	v3:apply({ { 1, 560, -1, "idle", 0, 1000, 0, 0, 0 } }, 10)
+	v3:update(10)
+	bv:update(0.016)
+	local floats, dims = 0, 0
+	local tv = TV.new(bv, {
+		me = 7,
+		words = G.words,
+		float = function() floats += 1 end,
+		dim = function() dims += 1 end,
+		body = function() return { x = 300, y = FLOOR } end,
+	})
+	local canvas = { style = function() end, alpha = function() end, rect = function() end }
+	local ok, err = pcall(function()
+		for _, e in {
+			{ k = "jars", jars = 3, smoke = false }, { k = "throw", x0 = 550, x = 320, y = FLOOR, t = 0.6 }, { k = "boom", x = 320, y = FLOOR },
+			{ k = "bat", x = 320, y = FLOOR, to = 560, toY = FLOOR, t = 0.4, hero = 7 }, { k = "backhit", x = 560, jar = false },
+			{ k = "stagger", t = 2.5 }, { k = "jar", jars = 2, ember = 1, x = 520, y = FLOOR }, { k = "ember", id = 1, hero = 7 },
+			{ k = "jar", jars = 1, ember = 2, x = 500, y = FLOOR }, { k = "emberGone", id = 2 }, { k = "recover" },
+			{ k = "refill", x = 680 }, { k = "filled", jars = 3 }, { k = "smoke", t = 8, x = 400, y = FLOOR }, { k = "jars", jars = 3, smoke = true },
+			{ k = "pop", x = 200, y = FLOOR, hero = 7, blind = 2 }, { k = "clear", found = true }, { k = "drop", x = 300, y = FLOOR, spread = 40, t = 1.2 },
+			{ k = "hook", id = 5, x = 544, y = FLOOR - 30, dir = -1, speed = 320, range = 360 }, { k = "hookEnd", id = 5, hero = 7 },
+			{ k = "steal", hero = 7, buff = "x" }, { k = "bigjar", x = 560 },
+		} do
+			TV.event(tv, e)
+		end
+		for _, a in adds3 do -- 건 그림들을 한 장씩 그려 본다(가운데쯤 · 끝 무렵)
+			a.fn(canvas, 0.5)
+			a.fn(canvas, 0.95)
+		end
+	end)
+	expect(ok, "신호를 모두 받아 그림을 그려도 오류가 없다 — " .. tostring(err))
+	local played = {}
+	for _, r in sprites3 do
+		played[r.clip] = (played[r.clip] or 0) + 1
+	end
+	for _, clip in { "fx_boom", "fx_jar", "fx_ember", "fx_smoke", "fx_soot" } do
+		expect((played[clip] or 0) > 0 and char.clips[clip] ~= nil, "기믹이 이 보스의 이펙트 그림을 튼다 — " .. clip)
+	end
+	expect(floats >= 4 and dims >= 2, ("말이 뜨고(%d) · 화면이 어두워진다(%d — 연막 · 그을음)"):format(floats, dims))
+	eq(tv.jars, 3, "머리 위의 남은 단지 = 서버가 알린 수")
+	expect(tv.hide == false, "연막이 걷히면 단지 칸이 다시 보인다")
+	local emberRec
+	for _, r in sprites3 do
+		if r.clip == "fx_ember" then
+			emberRec = r
+		end
+	end
+	expect(emberRec ~= nil and emberRec.t >= emberRec.life, "주운(또는 사라진) 바닥 불씨의 그림은 끝낸다")
+	local heard = {}
+	for _, k in sounds do
+		heard[k] = true
+	end
+	for _, k in { "boss_boom", "boss_glass", "boss_smoke", "boss_shot" } do
+		expect(heard[k], "기믹의 소리 " .. k)
+	end
+	-- 치는 순간의 소리: 갈고리 베기(예고 → 침) = 휘두르기 · 큰 불단지 = 터짐 · 쓰러짐
+	table.clear(sounds)
+	local t9 = 20
+	for _, st in { { "tell", "slash" }, { "act", "slash" }, { "idle", nil }, { "tell", "bigjar" }, { "act", "bigjar" }, { "dead", nil } } do
+		t9 += 0.5
+		v3:apply({ { 1, 560, -1, st[1], 0, if st[1] == "dead" then 0 else 1000, 0, 0, if st[2] then idx(st[2]) else 0 } }, t9)
+		v3:update(t9)
+		bv:update(0.016)
+	end
+	eq(table.concat(sounds, " "), "boss_swing boss_boom boss_down", "보스의 소리: 갈고리 베기 = 휘두르기 · 큰 불단지 = 터짐 · 쓰러짐")
+	eq(P.slash.sfx, "boss_swing", "패턴에 소리가 적혀 온다(공방 bosses.js BOSS_SFX)")
+	eq(P.carpet.spots.sfx, "boss_boom", "표시된 자리가 터질 때의 소리")
+end
+
+end)
+runTest('163_lune_twinboss', function()
+-- 「달의 계승자」 — 쌍둥이 수문장: 빈 장신구 구간의 보스 · 같은 보스 둘이 한 방에 선다(2026-11-14 — 관리자만).
+--  사용자: "지금 장신구 비어있는구간 저렙이랑 용암거인 사이에 빈 보스들 채우고 퀄리티도 훌륭해야한다"
+--  보는 것: ① 자료(문 = 옛 수로의 쌍둥이 수문 · 방 = 수문 안 저수조에 둘 · 보스 퀘스트 = 도담의 「수문 열쇠」 뒤 · 관리자만 · 동작 여덟 · 패턴 여섯)
+--   ② 하나가 쓰러지면 격파가 아니다 — 남은 쪽에 15초 시계 → 그 안에 남은 쪽도 쓰러뜨리면 격파
+--   ③ 못 하면 쓰러진 짝이 절반의 체력으로 다시 선다(남은 쪽은 포효) ④ 홀로 남은 동안 쉬는 틈 0.7배
+--   2026-11-27(사용자 "… 패턴도 독창적인 기막과 파훼하는 재미가 있어야해"): ⑤ 맞부딪히는 물막이 — 가운데에서 뛰어넘으면 둘이 맞부딪혀 한 무릎(더 아프다) · 서 있으면 맞고 둘 다 선다
+--   ⑥ 수문 잠그기 — 쓰러진 수문장 곁에 서면 잠긴다(다시 서지 못한다 · 남은 쪽만 쓰러뜨리면 격파) ⑦ 이야기: 보스 퀘스트 → 「물이 돌아온 우물」
+local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
+local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
+local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
+local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
+local Room = req("ReplicatedStorage/shared/lune/sim/room")
+local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
+local Weekly = req("ReplicatedStorage/shared/lune/sim/weekly")
+local Twin = req("ReplicatedStorage/shared/lune/sim/twingim")
+local DT = 1 / 20
+
+-- ---- ① 자료 ----
+local b = Weekly.boss("sluicekeeper")
+expect(b ~= nil and b.room == "r4bm" and b.quest == "wq08" and b.door.scene == "r4bl", "쌍둥이 수문장: 방 수문 안 저수조 · 보스 퀘스트 · 문은 옛 수로")
+expect(b ~= nil and not b.dev and b.reveal == nil, "공개 — 퍼블리시하면 바로 열린다(2026-11-26 사용자: 일반 보스 라인)")
+local door
+for _, p in SCENES.scenes.r4bl.portals do
+	if p.weekly == "sluicekeeper" then
+		door = p
+	end
+end
+expect(door ~= nil and door.done == "wq08", "옛 수로의 쌍둥이 수문 = 보스의 문(보스 퀘스트를 끝내야 열린다)")
+local scene = SCENES.scenes.r4bm
+expect(scene ~= nil and scene.bosses ~= nil and #scene.bosses == 2 and #scene.mobs == 0, "보스 방에는 수문장 둘만")
+local def = COMBAT.mobs.sluicekeeper
+local G = def.story.gimmick
+expect(G ~= nil and G.mod == "twin" and G.revive == 15 and G.hp == 0.5 and G.haste == 0.7, "기믹: 쌍둥이(15초 · 절반 · 0.7배)")
+eq(scene.bosses[1].kind, "sluicekeeper", "첫째 수문장")
+eq(scene.bosses[2].x - scene.bosses[1].x, G.gap * 2, "둘은 방 가운데에서 gap씩 떨어져 선다")
+eq(def.story.week.normal.lv, 112, "노말 보스 Lv.112")
+eq(def.story.week.hard.lv, 127, "하드 보스 Lv.127")
+local char = CHARS.chars[def.sprite]
+for _, clip in { "idle", "run", "thrust", "slam", "wheel", "dash", "roar", "death" } do
+	expect(char and char.clips[clip] ~= nil, "동작 그림 " .. clip)
+end
+local P = {}
+for _, p in def.story.patterns do
+	P[p.id] = p
+	if p.clip then
+		expect(char.clips[p.clip] ~= nil and def.story.anim[p.clip] ~= nil, ("%s: 동작 %s"):format(p.id, p.clip))
+	end
+end
+for _, id in { "thrust", "slam", "flood", "dash", "spouts", "combo" } do
+	expect(P[id] ~= nil, "패턴 " .. id)
+end
+local q = Quests.def("wq08")
+expect(q ~= nil and q.big and q.after == "r4s4" and q.giver == "mason" and q.steps[1].type == "use", "보스 퀘스트: 도담의 「수문 열쇠」 뒤 · 수문 열쇠 꽂기")
+expect(q ~= nil and q.playable == true and q.reveal == false, "보스 퀘스트를 받을 수 있다(공개)")
+
+-- ---- 방 ----
+local FLOOR = scene.spawn.y
+local function open(seed: number)
+	local room = Room.new("r4bm#wn" .. seed, scene, Random.new(seed))
+	local p = Hero.new(seed, "riven")
+	Hero.setLevel(p, 112)
+	p.x, p.y = 40, FLOOR
+	local heroes = { [seed] = p }
+	local twins = {}
+	for _ = 1, 30 do
+		room:step(heroes, DT)
+	end
+	for _, m in room.bosses do
+		if m.kind == "sluicekeeper" then
+			table.insert(twins, m)
+		end
+	end
+	return room, p, heroes, twins
+end
+local function run(room, p, heroes, seconds: number, events)
+	for _ = 1, math.floor(seconds / DT + 0.5) do
+		p.x, p.y = 40, FLOOR
+		p.invuln = 1
+		p.hp = p.maxHp or p.hp
+		for _, e in room:step(heroes, DT) do
+			if events then
+				table.insert(events, e)
+			end
+		end
+	end
+end
+
+-- ---- ② 둘을 함께 ----
+do
+	local room, p, heroes, tw = open(1)
+	eq(#tw, 2, "방에 수문장 둘이 선다")
+	expect(room.weekly ~= nil and room.weekly.state == "fight", "싸움이 시작됐다")
+	expect(tw[1].state ~= "gone" and tw[2].state ~= "gone", "둘 다 나와 있다")
+	room:damageMob(tw[1], tw[1].hp + 10, p.x, p.id)
+	eq(tw[1].state, "dead", "하나가 쓰러졌다")
+	eq(room.weekly.state, "fight", "하나만 쓰러뜨리면 격파가 아니다")
+	eq(tw[2].alone, G.revive, "남은 쪽에 15초 시계")
+	eq(Twin.haste(tw[2]), G.haste, "홀로 남은 동안 쉬는 틈 0.7배")
+	local ev = {}
+	run(room, p, heroes, 1, ev)
+	local alone = false
+	for _, e in ev do
+		if e.type == "gim" and e.k == "alone" and e.mob == tw[2].id then
+			alone = true
+		end
+	end
+	expect(alone, "화면에 「짝을 잃었다」를 알린다(Gim alone)")
+	expect(tw[2].alone ~= nil and tw[2].alone < G.revive and tw[2].alone > G.revive - 2, "시계가 흐른다")
+	room:damageMob(tw[2], tw[2].hp + 10, p.x, p.id)
+	eq(room.weekly.state, "clear", "시계 안에 남은 쪽도 쓰러뜨리면 격파")
+end
+
+-- ---- ③ 못 하면 일으켜 세운다 ----
+do
+	local room, p, heroes, tw = open(2)
+	room:damageMob(tw[2], tw[2].hp + 10, p.x, p.id)
+	local ev = {}
+	run(room, p, heroes, G.revive + 0.5, ev)
+	local revived = false
+	for _, e in ev do
+		if e.type == "gim" and e.k == "revive" and e.mob == tw[2].id then
+			revived = true
+		end
+	end
+	expect(revived, "15초가 지나면 쓰러진 짝을 일으켜 세운다(Gim revive)")
+	expect(tw[2].state ~= "dead" and tw[2].state ~= "gone", "쓰러진 짝이 다시 섰다")
+	expect(tw[2].hp <= math.floor(tw[2].maxHp * G.hp + 0.5) and tw[2].hp > 0, "절반의 체력으로")
+	eq(tw[1].alone, nil, "시계는 끝났다")
+	eq(Twin.haste(tw[1]), 1, "다시 둘이면 쉬는 틈이 돌아온다")
+	eq(room.weekly.state, "fight", "싸움은 이어진다")
+	-- 다시 하나를 쓰러뜨리면 시계가 다시 걸린다
+	room:damageMob(tw[1], tw[1].hp + 10, p.x, p.id)
+	eq(tw[2].alone, G.revive, "다시 쓰러뜨리면 다시 15초")
+	room:damageMob(tw[2], tw[2].hp + 10, p.x, p.id)
+	eq(room.weekly.state, "clear", "둘 다 눕히면 격파")
+end
+
+-- ---- ⑤ 맞부딪히는 물막이 ----
+local function clashRun(room, p, heroes, tw, jump: boolean)
+	local mid = (tw[1].a + tw[1].b) / 2
+	room.clash.st, room.clash.t = "wait", 0
+	for _, m in tw do
+		m.state, m.rest, m.chain, m.pat = "idle", 99, nil, 0 -- (맞부딪히기 앞에 다른 패턴을 쓰지 않게)
+	end
+	local ev = {}
+	for _ = 1, math.floor(9 / DT) do
+		p.x = mid
+		-- 뛰어넘는다: 달려드는 동안만 발이 높다(그 전에는 바닥)
+		p.y = if jump and room.clash.st == "run" then FLOOR - 40 else FLOOR
+		p.invuln = 0
+		p.hp = p.maxHp or p.hp
+		local going = room.clash.st ~= "wait"
+		for _, e in room:step(heroes, DT) do
+			if going or e.type == "gim" then
+				table.insert(ev, e) -- (맞음은 맞부딪히기 동안의 것만 센다)
+			end
+		end
+		if room.clash.st == "wait" and room.clash.t > 1 then
+			break
+		end
+	end
+	return ev
+end
+do
+	local room, p, heroes, tw = open(4)
+	expect(G.clash and G.clash.every == 22 and G.lock and G.lock.need == 3, "기믹 자료: 맞부딪히기(22초마다) · 잠그기(3초)")
+	expect(def.story.anim.poses and def.story.anim.poses.reel and def.story.anim.poses.reel[1] == "death", "한 무릎의 자세(쓰러지는 동작의 한 장)")
+	local ev = clashRun(room, p, heroes, tw, true)
+	local phases, clashed = {}, false
+	for _, e in ev do
+		if e.type == "gim" and e.k == "clash" then
+			phases[e.phase] = true
+		elseif e.type == "gim" and e.k == "clashed" then
+			clashed = true
+		end
+	end
+	expect(phases.back and phases.tell and phases.run, "물러서기 · 웅크리기 · 내달리기를 화면에 알린다")
+	expect(clashed, "가운데에서 뛰어넘으면 둘이 맞부딪힌다(Gim clashed)")
+	expect((tw[1].reel or 0) > 0 and (tw[2].reel or 0) > 0 and tw[1].state == "reel", "둘 다 한 무릎(state reel)")
+	local hp0 = tw[1].hp
+	room:damageMob(tw[1], 100, p.x, p.id)
+	eq(hp0 - tw[1].hp, math.floor(100 * G.clash.mul + 0.5), "한 무릎 꿇은 동안 더 아프다")
+	local hurt = false
+	for _, e in ev do
+		if e.type == "hurt" and e.hero == p.id then
+			hurt = true
+		end
+	end
+	expect(not hurt, "뛰어넘은 사람은 맞지 않는다")
+end
+do
+	local room, p, heroes, tw = open(5)
+	local ev = clashRun(room, p, heroes, tw, false)
+	local hurt, clashed = false, false
+	for _, e in ev do
+		if e.type == "hurt" and e.hero == p.id then
+			hurt = true
+		elseif e.type == "gim" and e.k == "clashed" then
+			clashed = true
+		end
+	end
+	expect(hurt, "가운데에 서 있기만 하면 맞는다")
+	expect(not clashed and (tw[1].reel or 0) <= 0, "사람에게 부딪혀 선다 — 맞부딪히지 않는다")
+end
+
+-- ---- ⑥ 수문 잠그기 ----
+do
+	local room, p, heroes, tw = open(6)
+	room.clash.t = 999 -- (맞부딪히기는 이 셈에서 빼 둔다)
+	room:damageMob(tw[1], tw[1].hp + 10, p.x, p.id)
+	eq(tw[2].alone, G.revive, "남은 쪽에 시계")
+	local ev = {}
+	for _ = 1, math.floor((G.lock.need + 0.5) / DT) do
+		p.x, p.y = tw[1].x, FLOOR
+		p.invuln = 1
+		p.hp = p.maxHp or p.hp
+		for _, e in room:step(heroes, DT) do
+			table.insert(ev, e)
+		end
+	end
+	local locked = false
+	for _, e in ev do
+		if e.type == "gim" and e.k == "locked" and e.mob == tw[1].id then
+			locked = true
+		end
+	end
+	expect(locked and tw[1].locked == true, "쓰러진 수문장 곁에 3초 서 있으면 수문이 잠긴다(Gim locked)")
+	eq(tw[2].alone, nil, "잠그면 시계가 멈춘다")
+	eq(Twin.haste(tw[2]), G.haste, "남은 쪽은 끝까지 몰아친다")
+	run(room, p, heroes, G.revive + 1)
+	expect(tw[1].state == "dead" or tw[1].state == "gone", "잠긴 수문장은 다시 서지 못한다")
+	room:damageMob(tw[2], tw[2].hp + 10, p.x, p.id)
+	eq(room.weekly.state, "clear", "남은 쪽만 쓰러뜨리면 격파")
+end
+
+-- ---- ⑦ 이야기 ----
+do
+	local q1 = Quests.def("wq08")
+	eq(q1.chain, "wq08b", "보스 퀘스트가 끝나면 「물이 돌아온 우물」을 바로 받는다")
+	local q2 = Quests.def("wq08b")
+	expect(q2 ~= nil and q2.giver == "mason" and q2.endNpc == "mason" and q2.steps[1].type == "beat" and q2.steps[1].mob == "sluicekeeper", "쓰러뜨리고 도담에게 알린다")
+	local h = Hero.new(88, "riven")
+	Hero.setLevel(h, 110)
+	h.quests.r4s4 = { done = true, c = {} }
+	h.quests.wq08 = { done = false, c = { 1 } }
+	expect(Hero.questDone(h, "wq08") ~= nil and h.quests.wq08b ~= nil, "문에서 끝나자마자 받는다")
+	eq(#Quests.onBeat(h.quests, "sluicekeeper"), 1, "격파로 센다")
+	expect(Quests.isReady(h.quests, "wq08b"), "도담에게 돌려줄 수 있다")
+end
+
+end)
+runTest('164_lune_bellringer', function()
+-- 「달의 계승자」 — 종지기: 빈 장신구 구간의 둘째 보스 · 기믹 「멈춘 시각」(2026-11-14 — 관리자만).
+--  사용자: "지금 장신구 비어있는구간 저렙이랑 용암거인 사이에 빈 보스들 채우고 퀄리티도 훌륭해야한다"
+--  보는 것: ① 자료(문 = 멈춘 종탑의 큰 종 · 방 = 종의 방 · 보스 퀘스트 = 새봄의 「멈춘 태엽」 뒤 · 관리자만 · 걷지 않는다 · 동작 · 패턴)
+--   ② 체력 60%에서 시계 속으로 숨는다(맞지 않는다) → 태엽 상자 넷 → 다 부수면 떨어져 휘청(더 아프다)
+--   ③ 못 부수면 남은 상자마다 체력을 되찾는다
+local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
+local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
+local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
+local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
+local Room = req("ReplicatedStorage/shared/lune/sim/room")
+local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
+local Weekly = req("ReplicatedStorage/shared/lune/sim/weekly")
+local Clock = req("ReplicatedStorage/shared/lune/sim/clockgim")
+local DT = 1 / 20
+-- 2026-11-27(사용자 "… 패턴도 독창적인 기막과 파훼하는 재미가 있어야해"): 아래 끝에 ⑤ 바늘이 가리키는 상자만 부서진다 · ⑥ 거꾸로 도는 바늘(3초 전 자리로 · 자명종) · ⑦ 이야기
+
+-- ---- ① 자료 ----
+local b = Weekly.boss("bellringer")
+expect(b ~= nil and b.room == "r4cm" and b.quest == "wq09" and b.door.scene == "r4cl", "종지기: 방 종의 방 · 보스 퀘스트 · 문은 멈춘 종탑")
+expect(b ~= nil and not b.dev and b.reveal == nil, "공개 — 퍼블리시하면 바로 열린다(2026-11-26 사용자: 일반 보스 라인)")
+local door
+for _, p in SCENES.scenes.r4cl.portals do
+	if p.weekly == "bellringer" then
+		door = p
+	end
+end
+expect(door ~= nil and door.done == "wq09", "멈춘 종탑의 큰 종 = 보스의 문(보스 퀘스트를 끝내야 열린다)")
+local scene = SCENES.scenes.r4cm
+expect(scene ~= nil and scene.bosses ~= nil and #scene.bosses == 1 and #scene.mobs == 0, "보스 방에는 종지기만")
+local def = COMBAT.mobs.bellringer
+local G = def.story.gimmick
+expect(G ~= nil and G.mod == "clock" and G.at[1] == 0.6 and G.at[2] == 0.3 and G.boxes.n == 4, "기믹: 60% · 30%에 숨는다 · 태엽 상자 넷")
+expect(COMBAT.mobs[G.boxes.kind] ~= nil and COMBAT.mobs[G.boxes.kind].gim == "clockbox" and CHARS.chars[G.boxes.kind] ~= nil, "태엽 상자(졸개)와 그 그림")
+eq(def.speed, 0, "걷지 않는다(종 밑을 지킨다)")
+local char = CHARS.chars[def.sprite]
+for _, clip in { "idle", "slam", "sweep", "alarm", "ring", "stagger", "roar", "death" } do
+	expect(char and char.clips[clip] ~= nil, "동작 그림 " .. clip)
+end
+local P = {}
+for _, p in def.story.patterns do
+	P[p.id] = p
+end
+for _, id in { "slam", "sweep", "alarm", "toll", "ring", "combo" } do
+	expect(P[id] ~= nil, "패턴 " .. id)
+end
+local q = Quests.def("wq09")
+expect(q ~= nil and q.after == "r4s7" and q.giver == "clockgirl" and q.playable == true and q.reveal == false, "보스 퀘스트: 새봄의 「멈춘 태엽」 뒤 · 받을 수 있다(공개)")
+
+-- ---- 방 ----
+local FLOOR = scene.spawn.y
+local function open(seed: number)
+	local room = Room.new("r4cm#wn" .. seed, scene, Random.new(seed))
+	local p = Hero.new(seed, "riven")
+	Hero.setLevel(p, 127)
+	p.x, p.y = 60, FLOOR
+	local heroes = { [seed] = p }
+	for _ = 1, 30 do
+		room:step(heroes, DT)
+	end
+	local boss
+	for _, m in room.bosses do
+		if m.kind == "bellringer" then
+			boss = m
+		end
+	end
+	return room, p, heroes, boss
+end
+local function run(room, p, heroes, seconds: number, events)
+	for _ = 1, math.floor(seconds / DT + 0.5) do
+		p.x, p.y = 60, FLOOR
+		p.invuln = 1
+		p.hp = p.maxHp or p.hp
+		for _, e in room:step(heroes, DT) do
+			if events then
+				table.insert(events, e)
+			end
+		end
+	end
+end
+local function boxes(m)
+	local out = {}
+	for _, a in m.clock.boxes do
+		if not a.away and a.state ~= "dead" and a.state ~= "gone" then
+			table.insert(out, a)
+		end
+	end
+	return out
+end
+
+-- ---- ② 숨기 → 상자를 다 부순다 → 휘청 ----
+do
+	local room, p, heroes, m = open(1)
+	expect(m ~= nil and m.state ~= "gone", "종지기가 선다")
+	local x0 = m.x
+	run(room, p, heroes, 3)
+	eq(m.x, x0, "걷지 않는다")
+	room:damageMob(m, math.floor(m.maxHp * 0.45), p.x, p.id)
+	local ev = {}
+	run(room, p, heroes, 0.5, ev)
+	eq(m.state, "hide", "60% 아래 — 시계 속으로 숨는다")
+	local hid = false
+	for _, e in ev do
+		if e.type == "gim" and e.k == "hide" then
+			hid = true
+		end
+	end
+	expect(hid, "화면에 알린다(Gim hide)")
+	eq(#boxes(m), 4, "태엽 상자 넷이 놓인다")
+	expect(Clock.immune(room, m), "숨은 동안은 맞지 않는다")
+	local hp0 = m.hp
+	run(room, p, heroes, 0.6)
+	for _, a in boxes(m) do
+		room:damageMob(a, a.hp + 10, p.x, p.id)
+	end
+	run(room, p, heroes, 0.2)
+	eq(m.state, "stagger", "넷을 다 부수면 시계에서 떨어져 휘청")
+	eq(m.hp, hp0, "되찾은 체력 없음")
+	expect(Clock.dmgIn(room, m, 100) == math.floor(100 * G.stagger.mul + 0.5), "휘청인 동안 더 아프다")
+	run(room, p, heroes, G.stagger.time + 0.5)
+	expect(m.state ~= "stagger", "휘청이 끝난다")
+end
+
+-- ---- ③ 못 부수면 되찾는다 ----
+do
+	local room, p, heroes, m = open(2)
+	room:damageMob(m, math.floor(m.maxHp * 0.45), p.x, p.id)
+	run(room, p, heroes, 0.5)
+	eq(m.state, "hide", "숨었다")
+	local one = boxes(m)[1]
+	room:damageMob(one, one.hp + 10, p.x, p.id)
+	local hp0 = m.hp
+	local ev = {}
+	run(room, p, heroes, G.time + 0.5, ev)
+	expect(m.state ~= "hide", "시간이 다 되면 나온다")
+	eq(m.hp, math.min(m.maxHp, hp0 + math.floor(m.maxHp * G.heal * 3 + 0.5)), "남은 상자 셋만큼 되찾는다")
+	eq(#boxes(m), 0, "남은 상자는 사라진다")
+end
+
+-- ---- ⑤ 바늘 · ⑥ 거꾸로 도는 바늘 · ⑦ 이야기(2026-11-27) ----
+do
+	local Clock = req("ReplicatedStorage/shared/lune/sim/clockgim")
+	local G2 = COMBAT.mobs.bellringer.story.gimmick
+	expect(G2.hand == 3 and G2.rewind and G2.rewind.lag == 3 and G2.rewind.tell == 5, "기믹 자료: 바늘 3초 · 되감기(예고 5초 · 3초 전)")
+	local sc = SCENES.scenes.r4cm
+	local FL = sc.spawn.y
+	local room = Room.new("r4cm#wn77", sc, Random.new(77))
+	local p = Hero.new(77, "riven")
+	Hero.setLevel(p, 127)
+	p.x, p.y = 200, FL
+	local heroes = { [77] = p }
+	for _ = 1, 30 do
+		room:step(heroes, DT)
+	end
+	local m
+	for _, b in room.bosses do
+		if b.kind == "bellringer" then
+			m = b
+		end
+	end
+	-- 바늘: 숨게 하고 가리키는 상자만 맞는다
+	m.clock.rwT = 999
+	m.hp = math.floor(m.maxHp * 0.59)
+	m.state = "idle"
+	local ev = {}
+	for _ = 1, 3 do
+		p.invuln, p.hp = 1, p.maxHp or p.hp
+		for _, e in room:step(heroes, DT) do
+			table.insert(ev, e)
+		end
+	end
+	expect(m.clock.hide ~= nil and m.clock.hide.order ~= nil, "숨으면 바늘의 차례가 섞인다")
+	local pointed = m.clock.hide.order[m.clock.hide.hand]
+	local other = nil
+	for _, add in m.clock.boxes do
+		if add ~= pointed then
+			other = add
+		end
+	end
+	expect(not Clock.boxImmune(room, pointed) and Clock.boxImmune(room, other), "바늘이 가리키는 상자만 맞는다")
+	local hand = false
+	for _, e in ev do
+		if e.type == "gim" and e.k == "hand" then
+			hand = true
+		end
+	end
+	expect(hand, "바늘이 가리키는 상자를 화면에 알린다(Gim hand)")
+	local before = m.clock.hide.hand
+	room:damageMob(pointed, pointed.hp + 5, p.x, p.id)
+	room:step(heroes, DT)
+	expect(m.clock.hide == nil or m.clock.hide.hand ~= before, "가리키던 상자가 부서지면 바늘이 다음 상자로")
+	-- 되감기: 숨지 않은 채로 시작
+	local room2 = Room.new("r4cm#wn78", sc, Random.new(78))
+	local q = Hero.new(78, "riven")
+	Hero.setLevel(q, 127)
+	q.x, q.y = 150, FL
+	local h2 = { [78] = q }
+	for _ = 1, 30 do
+		room2:step(h2, DT)
+	end
+	local m2
+	for _, b in room2.bosses do
+		if b.kind == "bellringer" then
+			m2 = b
+		end
+	end
+	m2.clock.rwT, m2.state, m2.rest = 0, "idle", 5
+	local ev2 = {}
+	local t = 0
+	local spots = nil
+	local warped = nil
+	for _ = 1, math.floor(6 / DT) do
+		-- 처음 2.5초는 x 150 → 그 뒤 x 600으로 옮겨 간다(되감기면 3초 전 = 150으로 돌아온다)
+		q.x = if t < 2.5 then 150 else 600 -- (되감기는 예고 5초 끝에 3초 전 = 2초 때의 자리로)
+		q.y = FL
+		q.invuln, q.hp = 1, q.maxHp or q.hp
+		for _, e in room2:step(h2, DT) do
+			table.insert(ev2, e)
+			if e.type == "gim" and e.k == "rewind" then
+				spots = e.spots
+			elseif e.type == "warp" and e.hero == 78 then
+				warped = e
+			end
+		end
+		t += DT
+		if warped then
+			break
+		end
+	end
+	expect(spots ~= nil and #spots >= 3, "되감기 예고: 바닥에 자명종 자리 " .. tostring(spots and #spots))
+	expect(warped ~= nil and math.abs(warped.x - 150) < 1, "예고가 끝나면 3초 전 자리로 돌아온다(x 600 → " .. tostring(warped and warped.x) .. ")")
+	eq(q.x, 150, "서버의 자리도 그 자리")
+	local rewound = false
+	for _, e in ev2 do
+		if e.type == "gim" and e.k == "rewound" then
+			rewound = true
+		end
+	end
+	expect(rewound and m2.state == "idle", "자명종이 터지고 다시 싸운다(Gim rewound)")
+	-- 자명종 자리에서 3초 전을 보냈으면 맞는다
+	m2.clock.rwT, m2.state, m2.rest = 0, "idle", 5
+	local sx = nil
+	local hurt = false
+	t = 0
+	warped = nil
+	for _ = 1, math.floor(6 / DT) do
+		for _, e in room2:step(h2, DT) do
+			if e.type == "gim" and e.k == "rewind" then
+				sx = e.spots[1]
+			elseif e.type == "warp" and e.hero == 78 then
+				warped = e
+			elseif e.type == "hurt" and e.hero == 78 then
+				hurt = true
+			end
+		end
+		q.x = if sx and t < 2.5 then sx else 600
+		q.y = FL
+		q.invuln, q.hp = 0, q.maxHp or q.hp
+		t += DT
+		if warped and hurt then
+			break
+		end
+	end
+	expect(hurt, "3초 전에 자명종 위에 있었으면 되돌아가 맞는다")
+	-- 이야기
+	local qd = Quests.def("wq09")
+	eq(qd.chain, "wq09b", "보스 퀘스트가 끝나면 「시각을 알리는 종」을 바로 받는다")
+	eq(qd.name, "다시 감기는 태엽", "퀘스트 이름(인형은 오천 년 동안 시각마다 종을 쳤다 — 「오천 년 만의 종소리」에서)")
+	local q2 = Quests.def("wq09b")
+	expect(q2 ~= nil and q2.endNpc == "clockgirl" and q2.steps[1].type == "beat" and q2.steps[1].mob == "bellringer", "쓰러뜨리고 새봄에게 알린다")
+end
+
+-- ---- ⑧ 실제 공격(기술의 타)으로 상자가 부서진다(2026-11-28) ----
+--  사용자 "지금 상자 안부서진다던데?": 상자가 놓일 때의 「spawn」에 그대로 머물러(기믹 졸개는 방의 걸음이 움직이지 않는다 — Room:stepMob)
+--  기술 · 평타의 범위(Room:mobsInBox — spawn은 건너뛴다)에 한 번도 들지 않았다. 위의 ② · ③ · ⑤는 damageMob으로 피해를 바로 넣어 이것을 보지 못했다
+--  → 여기서는 기술의 타(Room:skillHit)로 친다
+do
+	local room, p, heroes, m = open(8)
+	m.clock.rwT = 999
+	room:damageMob(m, math.floor(m.maxHp * 0.45), p.x, p.id)
+	run(room, p, heroes, 1.0)
+	eq(m.state, "hide", "⑧ 숨었다")
+	local function swing(at, mul: number)
+		return room:skillHit(p, { box = { -20, 20, 40, 10 }, mul = mul, seg = 1, at = 0 }, at.x, at.y, 1, 1)
+	end
+	local h = m.clock.hide
+	local pointed = h.order[h.hand]
+	local other = nil
+	for _, add in m.clock.boxes do
+		if add ~= pointed then
+			other = add
+		end
+	end
+	expect(pointed.state ~= "spawn", "⑧ 놓인 지 1초 — 상자가 맞을 수 있는 상태(지금 " .. tostring(pointed.state) .. ")")
+	local o0 = other.hp
+	swing(other, 1)
+	eq(other.hp, o0, "⑧ 바늘이 가리키지 않는 상자는 기술에도 맞지 않는다")
+	local p0 = pointed.hp
+	swing(pointed, 1)
+	expect(pointed.hp < p0, "⑧ 바늘이 가리키는 상자는 기술에 깎인다(" .. p0 .. " → " .. pointed.hp .. ")")
+	expect(pointed.state ~= "spawn" and pointed.state ~= "dead", "⑧ 맞은 상자는 다시 맞을 수 있다(지금 " .. tostring(pointed.state) .. ")")
+	-- 바늘을 따라 넷을 다 부순다
+	for _ = 1, 4 do
+		local hh = m.clock.hide
+		if not hh then
+			break
+		end
+		swing(hh.order[hh.hand], 1e9)
+		run(room, p, heroes, 0.2)
+	end
+	eq(m.state, "stagger", "⑧ 기술로 바늘을 따라 넷을 다 부수면 시계에서 떨어져 휘청")
+end
+
+end)
+runTest('165_lune_olddragon', function()
+-- 「달의 계승자」 — 묵은 용: 빈 장신구 구간의 셋째 보스 · 기믹 「세 머리 꺾기」(2026-11-14 — 관리자만).
+--  사용자: "지금 장신구 비어있는구간 저렙이랑 용암거인 사이에 빈 보스들 채우고 퀄리티도 훌륭해야한다"
+--  보는 것: ① 자료(문 = 용의 둥지의 큰 둥지 · 방 = 묵은 용의 둥지 속 · 보스 퀘스트 = 솔뫼의 「용 비늘 피리」 뒤 · 관리자만 · 걷지도 돌아보지도 않는다 · 동작 · 패턴)
+--   ② 2026-11-27 헛친 머리(사용자 "… 패턴도 독창적인 기막과 파훼하는 재미가 있어야해"): 머리의 공격이 아무도 못 맞히면 그 머리가 드러난다(gape) · 맞히면 드러나지 않는다 ·
+--      드러나지 않은 머리는 아무리 쳐도 꺾이지 않는다 · 드러난 머리만 게이지가 찬다 · 꺾인 머리의 패턴은 쓰지 않는다 · 셋을 다 꺾으면 쓰러진다(더 아프다)
+--   ③ window초 안에 못 꺾으면 다시 고개를 든다 · ④ 이야기: 쓰러뜨리고 알리는 퀘스트(wq10b — 보스 퀘스트가 끝나면 바로 받는다 · 격파로 센다)
+local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
+local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
+local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
+local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
+local Room = req("ReplicatedStorage/shared/lune/sim/room")
+local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
+local Weekly = req("ReplicatedStorage/shared/lune/sim/weekly")
+local Heads = req("ReplicatedStorage/shared/lune/sim/headsgim")
+local DT = 1 / 20
+
+-- ---- ① 자료 ----
+local b = Weekly.boss("olddragon")
+expect(b ~= nil and b.room == "r4dm" and b.quest == "wq10" and b.door.scene == "r4dl", "묵은 용: 방 둥지 속 · 보스 퀘스트 · 문은 용의 둥지")
+expect(b ~= nil and not b.dev and b.reveal == nil, "공개 — 퍼블리시하면 바로 열린다(2026-11-26 사용자: 일반 보스 라인)")
+local door
+for _, p in SCENES.scenes.r4dl.portals do
+	if p.weekly == "olddragon" then
+		door = p
+	end
+end
+expect(door ~= nil and door.done == "wq10", "용의 둥지의 큰 둥지 = 보스의 문")
+local def = COMBAT.mobs.olddragon
+local G = def.story.gimmick
+expect(G ~= nil and G.mod == "heads" and G.window == 30 and G.open == 4 and G.slump.time == 12, "기믹: 헛친 머리(드러남 4초 · 셋을 30초 안에 · 쓰러짐 12초)")
+expect(def.story.anim.poses and def.story.anim.poses.gape1 and def.story.anim.poses.gape1[1] == "bite" and def.story.anim.poses.gape3[1] == "spit", "드러난 머리의 자세(물기 · 숨 · 불덩이의 한 장)")
+expect(def.story.fixed == true and def.speed == 0, "걷지도 돌아보지도 않는다")
+expect(def.story.face == -1, "그림은 문 쪽(왼쪽)을 본다(face -1 — 그림은 오른쪽을 보고 그렸다: 뒤집지 않으면 사람에게 등을 보인다)")
+local _, wn = req("ReplicatedStorage/shared/lune/ui/worldmap").nodeOf("r4dm")
+local _, wl = req("ReplicatedStorage/shared/lune/ui/worldmap").nodeOf("r4dl")
+eq(wn, wl, "월드맵: 보스 방은 그 굴(용의 둥지)과 같은 자리")
+local char = CHARS.chars[def.sprite]
+for _, clip in { "idle", "bite", "breath", "spit", "tail", "gust", "fly", "roar", "slump", "death" } do
+	expect(char and char.clips[clip] ~= nil, "동작 그림 " .. clip)
+end
+local P = {}
+for _, p in def.story.patterns do
+	P[p.id] = p
+end
+expect(P.bite and P.bite.head == 1 and P.breathLow and P.breathLow.head == 2 and P.spit and P.spit.head == 3, "머리마다의 패턴(앞 = 물기 · 가운데 = 숨 · 뒤 = 불덩이)")
+local q = Quests.def("wq10")
+expect(q ~= nil and q.after == "r4s9" and q.giver == "ranger" and q.playable == true and q.reveal == false, "보스 퀘스트: 솔뫼의 「세머리 비늘 피리」 뒤 · 받을 수 있다(공개)")
+eq(q and q.chain, "wq10b", "보스 퀘스트가 끝나면 「다시 잠든 뒷산」을 바로 받는다")
+local q2 = Quests.def("wq10b")
+expect(q2 ~= nil and q2.giver == "ranger" and q2.endNpc == "ranger" and q2.steps[1].type == "beat" and q2.steps[1].mob == "olddragon" and #q2.done >= 5, "쓰러뜨리고 솔뫼에게 알린다(격파 한 번 · 뒷이야기)")
+
+-- ---- 방 ----
+local scene = SCENES.scenes.r4dm
+local FLOOR = scene.spawn.y
+local function open(seed: number)
+	local room = Room.new("r4dm#wn" .. seed, scene, Random.new(seed))
+	local p = Hero.new(seed, "riven")
+	Hero.setLevel(p, 142)
+	p.x, p.y = 300, FLOOR
+	local heroes = { [seed] = p }
+	for _ = 1, 30 do
+		room:step(heroes, DT)
+	end
+	local boss
+	for _, m in room.bosses do
+		if m.kind == "olddragon" then
+			boss = m
+		end
+	end
+	return room, p, heroes, boss
+end
+local function run(room, p, heroes, seconds: number, events)
+	for _ = 1, math.floor(seconds / DT + 0.5) do
+		p.x, p.y = 300, FLOOR
+		p.invuln = 1
+		p.hp = p.maxHp or p.hp
+		for _, e in room:step(heroes, DT) do
+			if events then
+				table.insert(events, e)
+			end
+		end
+	end
+end
+
+-- ---- ② 헛친 머리 → 꺾는다 → 쓰러진다 ----
+local function idxOf(id: string): number
+	for i, p in def.story.patterns do
+		if p.id == id then
+			return i
+		end
+	end
+	return 0
+end
+do
+	local room, p, heroes, m = open(1)
+	expect(m ~= nil and m.state ~= "gone", "묵은 세머리가 선다")
+	local dir0 = m.dir
+	run(room, p, heroes, 2)
+	eq(m.dir, dir0, "돌아보지 않는다")
+	local need = math.ceil(m.maxHp * G.gauge) + 1
+	-- 드러나지 않은 머리는 꺾이지 않는다
+	room:damageMob(m, need, p.x, p.id)
+	expect(not m.heads.broken[1] and not m.heads.broken[2], "드러나지 않은 머리는 아무리 쳐도 꺾이지 않는다")
+	-- 앞 머리의 물기를 헛치게 한다(멀리 서 있다)
+	m.state, m.rest, m.chain = "idle", 0, nil
+	room:bossBegin(m, idxOf("bite"), nil, p)
+	local ev = {}
+	for _ = 1, math.floor(6 / DT) do
+		p.x, p.y = 200, FLOOR
+		p.invuln = 1
+		p.hp = p.maxHp or p.hp
+		for _, e in room:step(heroes, DT) do
+			table.insert(ev, e)
+		end
+		if m.heads.gape then
+			break
+		end
+	end
+	expect(m.heads.gape ~= nil and m.heads.gape.head == 1 and m.state == "gape1", "물기가 헛치면 앞 머리가 드러난다(state gape1)")
+	local said = false
+	for _, e in ev do
+		if e.type == "gim" and e.k == "gape" and e.head == 1 then
+			said = true
+		end
+	end
+	expect(said, "화면에 알린다(Gim gape)")
+	expect(not Heads.can(room, m, P.breathLow), "드러난 동안 세머리는 아무것도 하지 않는다")
+	room:damageMob(m, need, p.x, p.id)
+	expect(m.heads.broken[1] and not m.heads.broken[2], "드러난 앞 머리를 치면 꺾인다")
+	expect(not Heads.can(room, m, P.bite) and Heads.can(room, m, P.breathLow), "꺾인 앞 머리의 물기는 쓰지 않는다 · 가운데 머리는 쓴다")
+	eq(m.heads.window, G.window, "첫 머리를 꺾으면 시계가 돈다")
+	-- 가운데 · 뒤(드러난 것으로 두고 친다)
+	m.heads.gape = { head = 2, t = 4 }
+	room:damageMob(m, need, p.x, p.id)
+	m.heads.gape = { head = 3, t = 4 }
+	room:damageMob(m, need, p.x, p.id)
+	eq(m.state, "slump", "셋을 다 꺾으면 쓰러진다")
+	local hp0 = m.hp
+	room:damageMob(m, 100, p.x, p.id)
+	eq(hp0 - m.hp, math.floor(100 * G.slump.mul + 0.5), "쓰러져 있는 동안 더 아프다")
+	ev = {}
+	run(room, p, heroes, G.slump.time + 0.5, ev)
+	expect(m.state ~= "slump", "쓰러짐이 끝난다")
+	expect(not m.heads.broken[1] and m.heads.gauge[1] == 0, "세 머리가 다시 선다(처음부터)")
+	local up = false
+	for _, e in ev do
+		if e.type == "gim" and e.k == "up" then
+			up = true
+		end
+	end
+	expect(up, "화면에 알린다(Gim up)")
+end
+-- 맞히면 드러나지 않는다(물기에 맞았다)
+do
+	local room, p, heroes, m = open(3)
+	run(room, p, heroes, 1)
+	m.state, m.rest, m.chain = "idle", 0, nil
+	room:bossBegin(m, idxOf("bite"), nil, p)
+	local hit = false
+	for _ = 1, math.floor(6 / DT) do
+		p.x, p.y = m.x + m.dir * 80, FLOOR -- 물기의 띠 안(앞 40 ~ 140)
+		p.invuln = 0
+		p.hp = p.maxHp or p.hp
+		for _, e in room:step(heroes, DT) do
+			if e.type == "hurt" and e.hero == p.id then
+				hit = true
+			end
+		end
+		if m.state == "idle" and not m.heads.pend then
+			break
+		end
+	end
+	expect(hit, "(물기에 맞았다)")
+	expect(m.heads.gape == nil and not string.find(m.state, "gape", 1, true), "공격이 맞으면 그 머리는 드러나지 않는다")
+end
+
+-- ---- ③ 늦으면 다시 고개를 든다 ----
+do
+	local room, p, heroes, m = open(2)
+	local need = math.ceil(m.maxHp * G.gauge) + 1
+	m.heads.gape = { head = 1, t = 4 }
+	room:damageMob(m, need, p.x, p.id)
+	expect(m.heads.broken[1], "앞 머리가 꺾였다")
+	local ev = {}
+	run(room, p, heroes, G.window + 0.5, ev)
+	local regrow = false
+	for _, e in ev do
+		if e.type == "gim" and e.k == "regrow" then
+			regrow = true
+		end
+	end
+	expect(regrow and not m.heads.broken[1], "30초 안에 셋을 못 꺾으면 꺾인 머리가 다시 고개를 든다")
+end
+
+-- ---- ④ 이야기: 보스 퀘스트 → 쓰러뜨리고 알리기 ----
+do
+	local h = Hero.new(77, "riven")
+	Hero.setLevel(h, 140)
+	h.quests.r4s9 = { done = true, c = {} }
+	h.quests.wq10 = { done = false, c = { 1 } }
+	local reward = Hero.questDone(h, "wq10")
+	expect(reward ~= nil, "보스 퀘스트를 끝낸다(문 앞)")
+	expect(h.quests.wq10b ~= nil and not h.quests.wq10b.done, "끝나자마자 「다시 잠든 뒷산」을 받는다")
+	eq(#Quests.onBeat(h.quests, "bellringer"), 0, "다른 보스의 격파는 세지 않는다")
+	eq(#Quests.onBeat(h.quests, "olddragon"), 1, "묵은 세머리를 격파하면 센다")
+	expect(Quests.isReady(h.quests, "wq10b"), "이제 솔뫼에게 돌려줄 수 있다")
+end
+
+end)
+runTest('166_lune_firstdragon', function()
+-- 「달의 계승자」 — 잠든 첫 용: 용암 거인 뒤의 첫 보스 · 기믹 「만월의 숨」 · 「마지막 한 수」(2026-11-14 — 닫아 둔다 = 관리자만).
+--  사용자: "이것도 다만들면 용암거인 이후 보스도 설계하고 만들고있어라 용암거인 이후는 공개는안하고 미리 만들어만 두자"
+--  보는 것: ① 자료(문 = 용의 무덤의 첫 용의 머리뼈 · 방 = 첫 용의 잠자리 · 보스 퀘스트 = 이슬의 「달이 다시 찰 때」(5편 끝 뒤) · 관리자만 · 동작)
+--   ② 만월의 숨: 무덤돌 그림자 안은 맞지 않고 밖은 최대 체력의 85%
+--   ③ 마지막 한 수: 체력 25% 아래로 내려가지 않다가 심장이 열린다 · 열린 동안 보통의 피해는 0 · 각성기를 맞힌 사람마다 봉인 한 칸(같은 사람은 한 번) · 다 차면 격파
+--   ④ 못 채우면 봉인이 풀려 몰아친다
+local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
+local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
+local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
+local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
+local Room = req("ReplicatedStorage/shared/lune/sim/room")
+local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
+local Weekly = req("ReplicatedStorage/shared/lune/sim/weekly")
+local Seal = req("ReplicatedStorage/shared/lune/sim/sealgim")
+local Awaken = req("ReplicatedStorage/shared/lune/sim/awaken")
+local WM = req("ReplicatedStorage/shared/lune/ui/worldmap")
+local DT = 1 / 20
+
+-- ---- ① 자료 ----
+local b = Weekly.boss("firstdragon")
+expect(b ~= nil and b.room == "r5fd" and b.quest == "wq11" and b.door.scene == "r5c1", "잠든 첫 용: 방 첫 용의 잠자리 · 보스 퀘스트 · 문은 용의 무덤")
+expect(b ~= nil and not b.dev, "release false를 지웠다(2026-11-26 — 금요일 저녁에 열린다)")
+-- 못 박은 출현 시각(2026-11-26 사용자 "잔재만 금요일 저녁에 공개되면된다"): 2026-11-27(금) 20:00 KST = 11:00 UTC
+local RV = req("ReplicatedStorage/shared/lune/sim/reveal")
+eq(b.reveal and b.reveal.at, 1795788000, "출현 시각 = 2026-11-27 23:00 KST")
+eq(os.date("!%Y-%m-%d %H:%M", 1795788000 + 9 * 3600), "2026-11-27 23:00", "(KST로 읽으면 금요일 23:00)")
+expect(b.reveal.open ~= nil and #b.reveal.lines >= 6 and #b.reveal.marks >= 5, "출현의 안내 글 · 떡밥의 말 · 알림의 때")
+local savedAt = RV.at.firstdragon
+RV.at.firstdragon = nil -- (서버가 아직 보내지 않았어도 자료의 시각으로 센다)
+expect(not RV.open("firstdragon", 1795788000 - 1), "그 1초 전에는 닫혀 있다")
+expect(RV.open("firstdragon", 1795788000), "그 시각에 열린다")
+eq(RV.left("firstdragon", 1795788000 - 3600), 3600, "남은 시간 = 자료의 시각에서")
+RV.at.firstdragon = savedAt
+local door
+for _, p in SCENES.scenes.r5c1.portals do
+	if p.weekly == "firstdragon" then
+		door = p
+	end
+end
+expect(door ~= nil and door.done == "wq11", "용의 무덤의 첫 용의 머리뼈 = 보스의 문")
+local def = COMBAT.mobs.firstdragon
+local G = def.story.gimmick
+expect(G ~= nil and G.mod == "seal" and G.heart.at == 0.25 and G.heart.time == 30 and #G.moon.safe == 3, "기믹: 만월의 숨(그림자 셋) · 마지막 한 수(25% · 30초)")
+expect(def.speed == 0 and not def.story.fixed, "걷지 않고 돌아보기만 한다")
+local char = CHARS.chars[def.sprite]
+for _, clip in { "idle", "breath", "wing", "rain", "pillar", "moon", "open", "roar", "death" } do
+	expect(char and char.clips[clip] ~= nil, "동작 그림 " .. clip)
+end
+local q = Quests.def("wq11")
+expect(q ~= nil and q.after == "r5m15" and q.giver == "shrinekeeper" and q.playable == true and q.reveal == "firstdragon", "보스 퀘스트: 이슬의 「달이 다시 찰 때」(5편 끝 뒤) · 출현한 뒤에 받는다")
+local _, wn = WM.nodeOf("r5fd")
+local _, wl = WM.nodeOf("r5c1")
+eq(wn, wl, "월드맵: 보스 방은 용의 무덤과 같은 자리")
+
+-- ---- 방 ----
+local scene = SCENES.scenes.r5fd
+local FLOOR = scene.spawn.y
+local function open(seed: number, xs)
+	local room = Room.new("r5fd#wn" .. seed, scene, Random.new(seed))
+	local heroes = {}
+	for i, x in xs do
+		local p = Hero.new(seed * 10 + i, "riven")
+		Hero.setLevel(p, 165)
+		p.x, p.y = x, FLOOR
+		heroes[p.id] = p
+	end
+	for _ = 1, 30 do
+		room:step(heroes, DT)
+	end
+	local boss
+	for _, m in room.bosses do
+		if m.kind == "firstdragon" then
+			boss = m
+		end
+	end
+	return room, heroes, boss
+end
+local function run(room, heroes, seconds: number, events, keep)
+	for _ = 1, math.floor(seconds / DT + 0.5) do
+		for _, p in heroes do
+			if keep then
+				p.x, p.y = keep[p.id] or p.x, FLOOR
+			end
+		end
+		for _, e in room:step(heroes, DT) do
+			if events then
+				table.insert(events, e)
+			end
+		end
+	end
+end
+
+-- ---- ② 만월의 숨: 그림자 안 / 밖 ----
+do
+	local room, heroes, m = open(1, { G.moon.safe[1], 200 })
+	expect(m ~= nil and m.seal ~= nil, "첫 용이 선다(봉인의 셈이 붙었다)")
+	local inS, outS
+	for _, p in heroes do
+		if p.x == G.moon.safe[1] then
+			inS = p
+		else
+			outS = p
+		end
+	end
+	m.state, m.rest = "idle", 99
+	m.seal.moonT = 0
+	local keep = { [inS.id] = inS.x, [outS.id] = outS.x }
+	local ev = {}
+	run(room, heroes, 0.1, ev, keep)
+	expect(m.seal.moon ~= nil and (m.state == "mooncall" or m.state == "moon"), "만월을 부른다(예고)")
+	local sent
+	for _, e in ev do
+		if e.type == "gim" and e.k == "moon" then
+			sent = e
+		end
+	end
+	expect(sent ~= nil and sent.safe and #sent.safe == 3, "화면에 그림자 셋을 보낸다")
+	inS.invuln, outS.invuln = 0, 0
+	inS.hp, outS.hp = inS.maxHp, outS.maxHp
+	local hp0 = outS.hp
+	run(room, heroes, G.moon.tell + 0.2, ev, keep)
+	eq(inS.hp, inS.maxHp, "무덤돌 그림자 안은 맞지 않는다")
+	expect(hp0 - outS.hp >= math.floor(outS.maxHp * G.moon.dmg) - 1, "그림자 밖은 최대 체력의 85%(막을 수 없는 피해)")
+	expect(m.seal.moon == nil and m.seal.moonT > 0, "만월이 지나고 다음 만월까지의 시계가 돈다")
+end
+
+-- ---- ③ 마지막 한 수: 25%에서 멈춤 → 심장 → 각성기로 봉인 → 격파 ----
+do
+	local room, heroes, m = open(2, { 250, 650 })
+	local list = {}
+	for _, p in heroes do
+		table.insert(list, p)
+	end
+	room:damageMob(m, m.maxHp * 2, list[1].x, list[1].id)
+	eq(m.hp, math.ceil(m.maxHp * G.heart.at), "심장이 열리기 전에는 체력 25% 아래로 내려가지 않는다")
+	local ev = {}
+	run(room, heroes, 0.2, ev)
+	eq(m.state, "open", "심장이 열린다(state open)")
+	eq(m.seal.need, 2, "봉인 칸 = 그때 방에 있던 사람 수")
+	local hp1 = m.hp
+	room:damageMob(m, 5000, list[1].x, list[1].id)
+	eq(m.hp, hp1, "열린 동안 보통의 피해는 닿지 않는다")
+	expect(Seal.immune(room, m), "열린 동안 맞지 않는다(Room:strike)")
+	local aw = Awaken.idOf("riven")
+	expect(not Seal.awaken(room, m, list[1], "riven_q1"), "각성기가 아닌 기술은 봉인을 채우지 않는다")
+	eq(m.seal.n, 0, "(봉인 0칸 그대로)")
+	expect(not Seal.awaken(room, m, list[1], aw), "첫 사람의 각성기 = 봉인 한 칸")
+	expect(not Seal.awaken(room, m, list[1], aw), "같은 사람은 한 번만 센다")
+	eq(m.seal.n, 1, "봉인 1칸")
+	expect(Seal.awaken(room, m, list[2], aw), "둘째 사람의 각성기 = 봉인이 다 찼다")
+	eq(m.hp, 0, "첫 용이 다시 물 밑에 묶여 쓰러진다(격파)")
+	local sealed = false
+	for _, e in room.gimQ or {} do
+		if e.k == "sealed" then
+			sealed = true
+		end
+	end
+	expect(sealed, "화면에 알린다(sealed)")
+end
+
+-- ---- ④ 못 채우면 몰아친다 ----
+do
+	local room, heroes, m = open(3, { 250 })
+	room:damageMob(m, m.maxHp, 250, nil)
+	local ev = {}
+	run(room, heroes, 0.2, ev)
+	eq(m.state, "open", "심장이 열린다")
+	run(room, heroes, G.heart.time + 0.5, ev)
+	local fail = false
+	for _, e in ev do
+		if e.type == "gim" and e.k == "fail" then
+			fail = true
+		end
+	end
+	expect(fail and m.state ~= "open" and m.seal.rage, "30초 안에 못 채우면 봉인이 풀린다")
+	eq(Seal.haste(m), G.heart.rest, "풀린 뒤에는 쉬는 틈이 짧다(몰아친다)")
+	local hp0 = m.hp
+	room:damageMob(m, 100, 250, nil)
+	eq(hp0 - m.hp, 100, "그 뒤에는 보통의 피해가 다시 닿는다")
+end
+
+-- ---- ⑤ 수정 비: 박힌 수정이 6초 남는다(닿으면 아프다) ----
+do
+	local room, heroes, m = open(4, { 600 })
+	local P = {}
+	for _, q in def.story.patterns do
+		P[q.id] = q
+	end
+	expect(P.rain and P.rain.spots.stay == 6, "수정 비의 수정은 6초 박혀 남는다(stay)")
+	room.blasts = room.blasts or {}
+	table.insert(room.blasts, { mob = m, x = 600, y = FLOOR, t = 0.01, def = P.rain.spots, mul = 1 })
+	run(room, heroes, 0.2)
+	expect(room.stays ~= nil and #room.stays == 1, "떨어진 자리에 수정이 박혀 남는다")
+	run(room, heroes, P.rain.spots.stay + 0.2)
+	local left = 0
+	for _, st in room.stays do
+		if st.x == 600 then
+			left += 1 -- (그동안 첫 용이 새로 쓴 수정 비의 수정은 세지 않는다 — 2026-12-02부터 수정 비가 정말 떨어진다)
+		end
+	end
+	eq(left, 0, "6초 뒤 사라진다")
+end
+
+-- ---- ⑥ 검은 맥박(회복 금지 — 2026-11-27 사용자 "그리고 잔재에 회복금지패턴 재밌게넣어봐 기믹도넣고") ----
+--  핏줄이 붙는다 → 아무 회복도 못 받는다(물약은 가방에 그대로) → 심장이 마신다(쓰러뜨리지 않는다) → 달빛 줄기에 서면 끊어진다 → 다 끊으면 심장이 멎는다 / 남으면 잔재가 체력을 되찾는다
+do
+	local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
+	local Buffs = req("ReplicatedStorage/shared/lune/sim/buffs")
+	local P = G.pulse
+	expect(P ~= nil and P.time > 0 and P.beams.n >= 3 and P.choke.mul > 1 and G.words.banned ~= nil, "검은 맥박의 자료(핏줄 · 달빛 줄기 · 멎은 심장 · 말)")
+	expect(def.story.anim and def.story.anim.poses and def.story.anim.poses.pulse and def.story.anim.poses.choke, "자세: 예고(pulse) · 멎은 심장(choke)")
+	local room, heroes, m = open(5, { 200, 600 })
+	local list = {}
+	for _, p in heroes do
+		table.insert(list, p)
+	end
+	table.sort(list, function(x, y)
+		return x.id < y.id
+	end)
+	local a, c = list[1], list[2]
+	a.x, c.x = 200, 600
+	local keep = { [a.id] = 200, [c.id] = 600 }
+	local function begin(ev)
+		m.state, m.rest = "idle", 99
+		m.seal.moonT, m.seal.pulseT = 999, 0
+		run(room, heroes, 0.1, ev, keep)
+		expect(m.seal.pulse ~= nil and m.state == "pulse", "심장이 크게 뛴다(예고 — state pulse)")
+		m.seal.pulse.nextBeam = 999 -- (자동 검사는 달빛 줄기를 손으로 놓는다)
+	end
+	local function beam(x: number)
+		local p = m.seal.pulse
+		table.insert(p.beams, { x = x, lit = p.age, till = p.age + 2 })
+	end
+	-- 만월과 겹치지 않는다
+	m.state, m.rest = "idle", 99
+	m.seal.moonT, m.seal.pulseT = 10, 0
+	run(room, heroes, 0.1, nil, keep)
+	expect(m.seal.pulse == nil and m.seal.pulseT > 10, "만월까지 맥박이 다 뛸 틈이 없으면 만월 뒤로 미룬다")
+	-- 핏줄 · 회복 금지
+	local ev = {}
+	begin(ev)
+	expect(Seal.latched(m, a) and Seal.latched(m, c), "살아 있는 사람마다 검은 핏줄")
+	local sent
+	for _, e in ev do
+		if e.type == "gim" and e.k == "pulse" then
+			sent = e
+		end
+	end
+	expect(sent ~= nil and #sent.who == 2, "화면에 핏줄이 붙은 사람들을 보낸다")
+	a.hp = math.floor(a.maxHp * 0.5)
+	expect(not Hero.canHeal(a), "핏줄이 붙은 사람은 회복할 수 없다")
+	Bag.give(a, "potion4", 3)
+	a.potionWait = 0
+	local healed, why = Hero.drink(a, "potion4")
+	expect(healed == nil and why == G.words.banned, "물약을 마시지 못한다 — " .. tostring(why))
+	eq(Bag.count(a, "potion4"), 3, "물약은 가방에 그대로")
+	local hp0 = a.hp
+	a.buffs = a.buffs or {}
+	eq(Buffs.regen(a, 5), 0, "지속 회복도 차지 않는다")
+	eq(a.hp, hp0, "(체력 그대로)")
+	-- 예고가 끝나면 패턴을 다시 고른다(맥박은 그대로)
+	run(room, heroes, P.tell, ev, keep)
+	expect(m.state ~= "pulse" and m.seal.pulse ~= nil, "예고 뒤에는 다시 싸운다(맥박은 그대로 뛴다)")
+	m.rest = 99
+	-- 심장이 마신다(쓰러뜨리지 않는다)
+	c.hp = 2
+	local a0 = a.hp
+	run(room, heroes, P.beat + 0.1, ev, keep)
+	m.rest = 99
+	eq(a0 - a.hp, math.floor(a.maxHp * P.drain + 0.5), "beat초마다 최대 체력의 drain몫을 마신다")
+	expect(c.alive and c.hp == 1, "마셔도 쓰러뜨리지 않는다(1이 남는다)")
+	local soft = false
+	for _, e in ev do
+		if e.type == "hurt" and e.hero == a.id and e.soft then
+			soft = true
+		end
+	end
+	expect(soft, "맞은 것이 아니다(soft — 깜박임 · 무적 틈 없음)")
+	-- 달빛 줄기에 서면 그 사람의 핏줄만 끊어진다
+	beam(200)
+	run(room, heroes, 0.1, ev, keep)
+	m.rest = 99
+	expect(not Seal.latched(m, a) and Hero.canHeal(a), "달빛 줄기에 선 사람의 핏줄이 끊어진다 → 회복이 된다")
+	expect(Seal.latched(m, c) and not Hero.canHeal(c), "줄기 밖의 사람은 그대로")
+	healed = Hero.drink(a, "potion4")
+	expect(healed ~= nil and healed > 0, "끊어진 뒤에는 물약을 마신다")
+	-- 남은 채 끝나면 잔재가 체력을 되찾는다
+	m.hp = math.floor(m.maxHp * 0.8)
+	local mh = m.hp
+	ev = {}
+	run(room, heroes, P.time, ev, keep)
+	local gorge
+	for _, e in ev do
+		if e.type == "gim" and e.k == "gorge" then
+			gorge = e
+		end
+	end
+	expect(gorge ~= nil and gorge.n == 1, "끝까지 남은 사람 1 — 잔재가 그 숨을 마신다")
+	expect(m.hp - mh >= math.floor(m.maxHp * P.gorge) - 1, "남은 사람마다 최대 체력의 gorge몫을 되찾는다")
+	expect(m.seal.pulse == nil and Hero.canHeal(c), "맥박이 끝나면 회복이 된다")
+	-- 다 끊으면 심장이 멎는다(받는 피해 mul배)
+	begin({})
+	run(room, heroes, P.tell, nil, keep)
+	beam(200)
+	beam(600)
+	ev = {}
+	run(room, heroes, 0.1, ev, keep)
+	expect(m.seal.choke ~= nil and m.state == "choke", "핏줄을 다 끊으면 심장이 멎는다(state choke)")
+	m.hp = math.floor(m.maxHp * 0.8)
+	eq(Seal.dmgIn(room, m, 1000), 1300, "멎은 동안 받는 피해 1.3배")
+	run(room, heroes, P.choke.time + 0.1, nil, keep)
+	expect(m.seal.choke == nil and m.state ~= "choke", "멎은 시간이 지나면 다시 선다")
+	-- 심장이 열리면 맥박은 벌칙 없이 거둔다
+	begin({})
+	room:damageMob(m, m.maxHp * 2, 200, a.id)
+	run(room, heroes, 0.2, nil, keep)
+	expect(m.state == "open" and m.seal.pulse == nil and Hero.canHeal(a) and Hero.canHeal(c), "마지막 한 수(심장이 열림)에서 맥박을 거둔다")
+end
+
+-- ---- ⑦ 몸에 붙어 치는 사람(2026-12-02 사용자 "가운데 딱붙어서 때리는데 클리어나오면안되지") ----
+--  그 전: 달빛 숨은 몸에서 30 · 뼈 날개는 20점부터라 몸에 붙으면 아무 패턴도 맞지 않았다 → 둘 다 0부터 + 「수정 가시」(몸 둘레 좌우 110 · 뛰어도 맞는다)
+do
+	local P = {}
+	for _, q in def.story.patterns do
+		P[q.id] = q
+	end
+	expect(P.spike ~= nil and P.spike.zone.from < 0 and P.spike.zone.to > 0 and P.spike.zone.up >= 999, "수정 가시: 몸 양쪽 · 뛰어도 맞는다")
+	expect(P.breath.zone.from <= 0 and P.wing.zone.from <= 0, "달빛 숨 · 뼈 날개가 몸에 붙은 사람도 친다")
+	local room, heroes, m = open(6, { 400, 460, 700 })
+	local list = {}
+	for _, p in heroes do
+		table.insert(list, p)
+	end
+	table.sort(list, function(x, y)
+		return x.id < y.id
+	end)
+	local function hitBy(p, who)
+		for _, h in heroes do
+			h.invuln, h.hp, h.alive = 0, h.maxHp, true
+		end
+		local ev = {}
+		room:bossStrike(m, p, heroes, ev)
+		local got = {}
+		for _, e in ev do
+			if e.hero then
+				got[e.hero] = true
+			end
+		end
+		return got
+	end
+	m.dir = 1
+	list[1].x, list[2].x, list[3].x = m.x - 20, m.x + 20, m.x + 300
+	list[1].y, list[2].y, list[3].y = FLOOR - 40, FLOOR, FLOOR -- 왼쪽 사람은 뛰어 있다
+	local got = hitBy(P.spike)
+	expect(got[list[1].id] and got[list[2].id], "수정 가시: 몸 양쪽에 붙은 사람(뛰어 있어도)을 친다")
+	expect(not got[list[3].id], "수정 가시: 멀리 물러난 사람은 맞지 않는다")
+	list[1].y = FLOOR
+	list[2].x = m.x + 5
+	got = hitBy(P.breath)
+	expect(got[list[2].id], "달빛 숨: 앞쪽으로 몸에 붙은 사람도 맞는다")
+	expect(not got[list[1].id], "달빛 숨: 등 뒤는 그대로 피할 자리")
+	got = hitBy(P.wing)
+	expect(got[list[2].id], "뼈 날개: 앞쪽으로 몸에 붙은 사람도 맞는다")
+end
+
+end)
+runTest('226_lune_boss_perch', function()
+-- 성벽 거인 · 쇠사슬 간수 — 몸에 붙거나 공중 발판에 서서 잡던 것(2026-12-02 유저 의견 → 사용자 "보스개선은하고")
+--  ① 앞쪽이면 몸에 붙어도 맞는다(zone.from 0) · 등 뒤는 그대로 피할 자리
+--  ② 성벽 돌 던지기: 발판 위의 사람에게만 · 그 발판의 높이에서 터진다 · 뛰어내리면 피한다
+--  ③ 등롱 불꽃: 터지기 0.4초 전까지 겨눈 사람을 따라간다 · 그 뒤에 비키면 피한다 · 발판 위에서는 더 자주
+--  ④ 화면에 보내는 겨눈 발판의 높이(열다섯째) · BossPat.floorBelow
+local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
+local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
+local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
+local Room = req("ReplicatedStorage/shared/lune/sim/room")
+local BossPat = req("ReplicatedStorage/shared/lune/sim/bosspat")
+local DT = 1 / 20
+local KEY = "r1c4"
+local scene = SCENES.scenes[KEY]
+local FLOOR = scene.spawn.y
+local PLAT = FLOOR - 48 -- 망루 꼭대기의 공중 발판(칸 11 ~ 14 · 30 ~ 33)
+local PLAT_X = 13 * 16 -- 왼쪽 발판의 가운데쯤
+
+local function hero(id: number, quest: string)
+	local h = Hero.new(id, "riven")
+	Hero.setLevel(h, 28)
+	h.x, h.y = scene.spawn.x, FLOOR
+	h.quests[quest] = { done = false, c = {} }
+	return h
+end
+local function run(room, heroes, seconds: number, each)
+	local events = {}
+	for _ = 1, math.floor(seconds / DT + 0.5) do
+		for _, e in room:step(heroes, DT) do
+			table.insert(events, e)
+		end
+		if each then
+			each()
+		end
+	end
+	return events
+end
+local function hurts(events, id): number
+	local n = 0
+	for _, e in events do
+		if e.type == "hurt" and e.hero == id then
+			n += 1
+		end
+	end
+	return n
+end
+local function bossOf(room, kind: string)
+	for _, m in room.bosses do
+		if m.kind == kind then
+			return m
+		end
+	end
+	return nil
+end
+local function patOf(def, id: string)
+	for i, p in def.story.patterns do
+		if p.id == id then
+			return p, i
+		end
+	end
+	error("없는 패턴 " .. id)
+end
+
+-- ---- ④ 바닥 · 발판 ----
+eq(BossPat.floorBelow(scene, PLAT_X, PLAT), PLAT, "발판 위에 선 사람 = 그 발판의 높이")
+eq(BossPat.floorBelow(scene, PLAT_X, PLAT - 30), PLAT, "발판 위로 뛰어오른 사람 = 내려설 발판의 높이")
+eq(BossPat.floorBelow(scene, PLAT_X, FLOOR - 20), FLOOR, "발판 아래에서 뛴 사람 = 바닥")
+eq(BossPat.floorBelow(scene, 400, PLAT), FLOOR, "발판이 없는 곳 = 바닥")
+-- 발판 끝에 몸 가운데가 허공에 걸쳐 선 사람(2026-12-02 전면 점검 — 그 전: 몸 가운데 칸 하나만 봐서 아래 바닥에서 터졌다 · 발판이 up보다 높으면 안 맞았다)
+eq(BossPat.floorBelow(scene, 15 * 16 + 3, PLAT), PLAT, "발판 오른쪽 끝에 걸쳐 선 사람 = 그 발판")
+eq(BossPat.floorBelow(scene, 11 * 16 - 4, PLAT), PLAT, "발판 왼쪽 끝에 걸쳐 선 사람 = 그 발판")
+eq(BossPat.floorBelow(scene, 15 * 16 + 6, PLAT), FLOOR, "몸이 발판에서 다 벗어나면 = 바닥")
+
+-- ---- 자료 ----
+for _, kind in { "towerlieutenant", "scoutcaptain" } do
+	local def = COMBAT.mobs[kind]
+	for _, p in def.story.patterns do
+		if p.zone then
+			eq(p.zone.from <= 0, true, ("%s %s: 앞쪽이면 몸에 붙어도 맞는다(zone.from %d)"):format(kind, p.id, p.zone.from))
+		end
+	end
+end
+do
+	local p = patOf(COMBAT.mobs.towerlieutenant, "rubble")
+	expect(p.high and p.high >= 16 and p.spots.aim == "perch" and p.spots.look == "rock" and p.spots.fx ~= nil and p.tell >= 1.2, "성벽 돌 던지기: 발판 위에서만 · 발판의 높이 · 돌 · 터지는 그림 · 예고 1.2초 넘게")
+	local f = patOf(COMBAT.mobs.scoutcaptain, "flame")
+	expect(f.spots.aim == "perch" and f.spots.follow and f.spots.follow >= 0.3 and f.spots.look == "flame" and f.spots.fx ~= nil and f.tell - f.spots.follow >= 1, "등롱 불꽃: 따라가다 멈춘다(멈춘 뒤 비킬 틈) · 그림")
+	local fh = patOf(COMBAT.mobs.scoutcaptain, "flameHigh")
+	expect(fh.high ~= nil and fh.every < f.every, "등롱 불꽃: 발판 위에서는 더 자주")
+end
+
+-- ---- ① · ② 성벽 거인 ----
+do
+	local room = Room.new(KEY, scene, Random.new(5))
+	local h = hero(1, "r1m7")
+	local heroes = { [1] = h }
+	run(room, heroes, 1.5)
+	local lt = bossOf(room, "towerlieutenant")
+	expect(lt ~= nil and lt.state ~= "gone", "성벽 거인이 선다")
+	local function force(id: string, target)
+		local _, i = patOf(lt.def, id)
+		lt.rest, lt.state = 0, "idle"
+		room:bossSpotsOff(lt)
+		room.blasts = nil
+		room:bossStart(lt, i, target)
+	end
+	-- 몸에 붙어 서 있으면(앞쪽 10점) 내려찍기에 맞는다
+	lt.x, lt.dir = 400, 1
+	h.x, h.y, h.invuln = lt.x + 10, FLOOR, 0
+	force("smash", h)
+	eq(hurts(run(room, heroes, 1.4), 1), 1, "내려찍기: 몸에 붙어 서 있어도 맞는다")
+	-- 등 뒤는 그대로 피할 자리
+	lt.state, lt.pat = "idle", 0
+	force("smash", nil)
+	lt.dir = 1
+	h.x, h.invuln = lt.x - 20, 0
+	eq(hurts(run(room, heroes, 1.4), 1), 0, "내려찍기: 등 뒤에서는 안 맞는다")
+	-- 성벽 돌 던지기는 발판 위의 사람에게만 고른다
+	lt.state, lt.pat, lt.used, lt.lastPat = "idle", 0, {}, 0
+	lt.tgtUp = 0
+	expect(not room:bossCan(lt, (patOf(lt.def, "rubble")), 200), "바닥에 선 사람에게는 던지지 않는다")
+	lt.tgtUp = 48
+	expect(room:bossCan(lt, (patOf(lt.def, "rubble")), 200), "발판 위의 사람에게는 던진다")
+	-- 실제로 고른다: 발판 위에 서 있으면 몇 번 안에 성벽 돌 던지기가 나온다
+	lt.x = 420
+	h.x, h.y = PLAT_X, PLAT
+	local seen = false
+	for _ = 1, 12 do
+		lt.state, lt.pat, lt.rest = "idle", 0, 0
+		run(room, heroes, 6, function()
+			h.x, h.y = PLAT_X, PLAT
+			if lt.state == "tell" and lt.def.story.patterns[lt.pat].id == "rubble" then
+				seen = true
+			end
+		end)
+		if seen then
+			break
+		end
+	end
+	expect(seen, "발판 위에 서 있으면 성벽 돌 던지기를 쓴다")
+	-- 던진 자리 = 그 발판의 높이(화면에도 그 높이를 보낸다) · 그 자리에 서 있으면 맞는다
+	lt.state, lt.pat = "idle", 0
+	h.x, h.y, h.invuln = PLAT_X, PLAT, 0
+	force("rubble", h)
+	local row = room:snapshot()[lt.id]
+	eq(row[15], PLAT, "화면에 겨눈 발판의 높이를 보낸다(열다섯째)")
+	expect(row[13] == false and row[14] == false, "그 앞의 칸은 false로 채운다(빈칸이 없게)")
+	local ok = true
+	for _, b in room.blasts do
+		ok = ok and b.y == PLAT
+	end
+	expect(#room.blasts == 2 and ok, ("돌 둘이 발판의 높이에 떨어진다(%d)"):format(#room.blasts))
+	local p = patOf(lt.def, "rubble")
+	local hp0 = h.hp
+	eq(hurts(run(room, heroes, p.tell + 0.2, function()
+		h.x, h.y = PLAT_X, PLAT
+	end), 1), 1, "발판에 서 있으면 맞는다")
+	expect(h.hp < hp0, "체력이 깎였다")
+	-- 뛰어내리면(바닥으로) 피한다
+	lt.state, lt.pat = "idle", 0
+	h.x, h.y, h.invuln = PLAT_X, PLAT, 0
+	force("rubble", h)
+	h.y = FLOOR
+	eq(hurts(run(room, heroes, p.tell + 0.2, function()
+		h.y = FLOOR
+	end), 1), 0, "발판에서 뛰어내리면 피한다")
+end
+
+-- ---- ③ 쇠사슬 간수 ----
+do
+	local room = Room.new(KEY, scene, Random.new(6))
+	local h = hero(1, "r1m8")
+	local heroes = { [1] = h }
+	run(room, heroes, 1.5)
+	local cap = bossOf(room, "scoutcaptain")
+	expect(cap ~= nil and cap.state ~= "gone", "쇠사슬 간수가 선다")
+	local function force(id: string, target)
+		local _, i = patOf(cap.def, id)
+		cap.rest, cap.state = 0, "idle"
+		room:bossSpotsOff(cap)
+		room.blasts = nil
+		cap.target = target and target.id or cap.target
+		room:bossStart(cap, i, target)
+	end
+	-- 몸에 붙어도 쇠공 내려치기에 맞는다
+	cap.x, cap.dir = 400, 1
+	h.x, h.y, h.invuln = cap.x + 10, FLOOR, 0
+	force("slash", h)
+	eq(hurts(run(room, heroes, 1.4), 1), 1, "쇠공 내려치기: 몸에 붙어 서 있어도 맞는다")
+	-- 등롱 불꽃: 따라온다
+	local f = patOf(cap.def, "flame")
+	cap.state, cap.pat = "idle", 0
+	h.x, h.y, h.invuln = 600, FLOOR, 0
+	force("flame", h)
+	eq(room.blasts[1].x, 600, "불꽃이 겨눈 사람의 자리에")
+	-- 따라가는 동안 발판 위로 옮겨 간다
+	h.x, h.y = PLAT_X, PLAT
+	run(room, heroes, 0.5)
+	expect(room.blasts[1] and room.blasts[1].x == PLAT_X and room.blasts[1].y == PLAT, "따라온다 — 발판 위로 옮겨 가면 그 자리 · 그 높이로")
+	eq(room:snapshot()[cap.id][15], PLAT, "화면에 그 높이를 보낸다")
+	-- 멈춘 뒤에 비키면 피한다
+	run(room, heroes, f.tell - f.spots.follow - 0.5 + 0.1)
+	local stopX = room.blasts[1].x
+	h.x = PLAT_X + 120
+	h.y = FLOOR
+	run(room, heroes, 0.1)
+	eq(room.blasts[1] and room.blasts[1].x, stopX, "터지기 직전에는 더 따라오지 않는다")
+	eq(hurts(run(room, heroes, f.spots.follow + 0.2), 1), 0, "멈춘 뒤에 비키면 맞지 않는다")
+	-- 비키지 않으면 맞는다
+	cap.state, cap.pat = "idle", 0
+	h.x, h.y, h.invuln = 600, FLOOR, 0
+	force("flame", h)
+	eq(hurts(run(room, heroes, f.tell + 0.2), 1), 1, "그대로 있으면 맞는다")
+	-- 발판 위에서는 flameHigh도 고를 수 있다 · 바닥에서는 아니다
+	cap.tgtUp = 0
+	expect(not room:bossCan(cap, (patOf(cap.def, "flameHigh")), 100), "바닥에서는 flameHigh를 고르지 않는다")
+	cap.tgtUp = 48
+	cap.used = {}
+	expect(room:bossCan(cap, (patOf(cap.def, "flameHigh")), 100), "발판 위에서는 flameHigh")
+end
+
+-- ---- 날아가는 것의 그림(화면 — BossFx.thrown): 돌 · 불꽃이 예고 내내 그려지고 끝에 표시된 자리로 간다 ----
+do
+	local BossFx = req("ReplicatedStorage/shared/lune/bossfx")
+	for _, look in { "rock", "flame" } do
+		for _, k in { 0, 0.3, 0.6, 0.9, 1 } do
+			local n, lastX, lastY = 0, 0, 0
+			local ctx = {
+				style = function() end,
+				alpha = function() end,
+				rect = function(_, x, y)
+					n += 1
+					lastX, lastY = x, y
+				end,
+			}
+			BossFx.thrown(ctx, look, 300, 100, 500, 128, k)
+			expect(n > 40, ("%s k=%.1f: 그린다(%d점)"):format(look, k, n))
+			if k == 1 then
+				expect(math.abs(lastX - 500) <= 8 and math.abs(lastY - 128) <= 8, ("%s: 끝에는 표시된 자리(%d, %d)"):format(look, lastX, lastY))
+			end
+		end
+	end
+end
+
+end)
 runTest('228_lune_bossbar', function()
 -- 보스 체력 줄의 틀(2026-12-02 — 유저 의견 「보스마다 체력바 꾸미기」 → 사용자 "체력줄은 다 꾸며" · 공방 assetpack/lune/ui/bossbar)
 --  ① 모든 보스(boss = true)에 틀이 있다 · PC · 폰 ② 그림판 안 · 안쪽 칸이 체력 줄의 폭과 높이 그대로 ③ 그림을 올렸다
@@ -265794,11 +271610,1234 @@ do
 end
 
 end)
+runTest('235_lune_blackclaw', function()
+-- 「달의 계승자」 — 얼어붙은 검은 발톱: 8지역 얼음 산맥의 보스(잔재와 같은 급 · 2026-12-03 · 닫아 둔다 = 관리자만)
+--  사용자: "추가지역, 보스,스토리 개발해 … 잔재랑 동급 보스 추가"
+--  보는 것: ① 자료(문 = 얼음 금고 앞 · 메인의 「금고 살피기」 자리와 떨어짐 · 방 · 보스 퀘스트 = 억새의 「얼어붙은 산맥」(메인 끝 뒤) · 관리자만 · 동작 · 보상 · 칭호 · 주화)
+--   ② 꺼져 가는 화톳불: 추위가 쌓이고 · 켜진 화톳불 곁에서 녹고 · 다섯 칸이면 얼어붙어 최대 체력의 60% · 켜진 쪽이 바뀐다
+--   ③ 얼음 감옥: 갇히면 iced · 동료가 곁에 1.5초 서면 풀린다 · 못 풀면 깨지며 80% · 혼자면 가두지 않는다 · 시간이 지나면 저절로 풀린다(방을 떠나도 묶이지 않는다)
+--   ④ 얼어붙음: 서리 숨에 맞으면 걸린다 · 용사의 의지(Buffs.cleanse)로 풀리고 화면에 「풀림」 · 시간이 지나면 풀린다
+local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
+local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
+local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
+local ITEMS = req("ReplicatedStorage/shared/lune/data/items.generated")
+local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
+local Room = req("ReplicatedStorage/shared/lune/sim/room")
+local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
+local Weekly = req("ReplicatedStorage/shared/lune/sim/weekly")
+local Frost = req("ReplicatedStorage/shared/lune/sim/frostgim")
+local Buffs = req("ReplicatedStorage/shared/lune/sim/buffs")
+local DT = 1 / 20
+
+-- ---- ① 자료 ----
+local b = Weekly.boss("blackclaw")
+expect(b ~= nil and b.room == "r8fd" and b.quest == "wq12" and b.door.scene == "r8d4" and b.boxRoom == "wkbox_claw", "검은 발톱: 방 얼음 금고 · 보스 퀘스트 · 문은 얼음 금고 앞 · 보상의 방")
+expect(b ~= nil and not b.dev, "공개된 보스(2026-12-03 S606 사용자 \"8,9지역, 보스도 바로 공개여\" — 그 전: release false · 관리자만)")
+expect(b ~= nil and b.normal.need == 170 and b.hard.need == 175, "노말 Lv.170 · 하드 Lv.175")
+-- 윤슬 조각(2026-12-03 S612 사용자 "175보스는 보상을 윤슬조각을 좀 더주자"): 확률은 다른 보스와 같고 수만 노말 2~6 · 하드 3~7(다른 보스는 1~5 그대로)
+do
+	local function rollOf(bb, mode)
+		for _, g in (bb and bb.pay and bb.pay[mode] and bb.pay[mode].goods) or {} do
+			if g.id == "yunseul" then
+				return g.roll
+			end
+		end
+		return nil
+	end
+	local function avg(roll)
+		local rng, sum = Random.new(1203), 0
+		for _ = 1, 20000 do
+			sum += Weekly.rollCount(roll, rng)
+		end
+		return sum / 20000
+	end
+	for _, row in { { "normal", 2, 6, 3.2 }, { "hard", 3, 7, 4.2 } } do
+		local r = rollOf(b, row[1])
+		local w = 0
+		for _, e in r or {} do
+			w += e[2]
+		end
+		expect(r ~= nil and r[1][1] == row[2] and r[#r][1] == row[3] and w == 100, ("윤슬 조각 %s: %d~%d개(확률의 합 100) — %s"):format(row[1], row[2], row[3], tostring(r and (r[1][1] .. "~" .. r[#r][1]))))
+		if r then
+			local a = avg(r)
+			expect(math.abs(a - row[4]) < 0.1, ("윤슬 조각 %s: 평균 %.1f개(굴려 본 것 %.2f)"):format(row[1], row[4], a))
+		end
+	end
+	local lava = Weekly.boss("lavagiant")
+	local lr = rollOf(lava, "normal")
+	expect(lr ~= nil and lr[1][1] == 1 and lr[#lr][1] == 5, "다른 보스(용암 거인)는 1~5개 그대로")
+end
+local fd = Weekly.boss("firstdragon")
+expect(fd ~= nil and b ~= nil and b.normal.hp == fd.normal.hp and b.hard.hp == fd.hard.hp and b.normal.hit == fd.normal.hit and b.hard.hit == fd.hard.hit, "체력 · 세기 배수 = 잔재와 같다(잔재와 같은 급)")
+local door
+for _, p in SCENES.scenes.r8d4.portals do
+	if p.weekly == "blackclaw" then
+		door = p
+	end
+end
+expect(door ~= nil and door.done == "wq12", "얼음 금고 앞의 보스 문")
+do
+	local spot = nil
+	for _, d in req("ReplicatedStorage/shared/lune/data/quests.generated").list do
+		if d.id == "r8m10" then
+			for _, st in d.steps do
+				if st.type == "use" then
+					spot = st
+				end
+			end
+		end
+	end
+	expect(spot ~= nil and door ~= nil and math.abs(spot.x - door.x) >= 48, ("보스 문과 메인 「금고 살피기」 자리는 3칸 넘게 떨어져 있다(↑가 가장 가까운 것을 잡는다) — %s · %s"):format(tostring(spot and spot.x), tostring(door and door.x)))
+end
+local def = COMBAT.mobs.blackclaw
+local G = def.story.gimmick
+expect(G ~= nil and G.mod == "frost" and #G.cold.fires == 2 and G.prison.min == 2, "기믹: 화톳불 둘 · 얼음 감옥(둘부터)")
+expect(def.speed == 0, "걷지 않고 돌아보기만 한다")
+local scene = SCENES.scenes.r8fd
+for _, fx in G.cold.fires do
+	expect(fx > 32 and fx < scene.w * 16 - 32, "화톳불은 방 안 — " .. fx)
+end
+local char = CHARS.chars[def.sprite]
+for _, clip in { "idle", "swipe", "breath", "cast", "slam", "roar", "death" } do
+	expect(char and char.clips[clip] ~= nil, "동작 그림 " .. clip)
+end
+for _, p in def.story.patterns do
+	if p.clip then
+		expect(char and char.clips[p.clip] ~= nil, ("패턴 %s의 동작 %s"):format(p.id, p.clip))
+	end
+end
+local chill = 0
+for _, p in def.story.patterns do
+	if (p.chill or 0) > 0 then
+		chill += 1
+	end
+end
+expect(chill >= 1, "얼어붙음을 거는 패턴(서리 숨)이 있다")
+local q = Quests.def("wq12")
+expect(q ~= nil and q.after == "r8m1" and q.giver == "snowelder" and q.lv == 170 and q.playable == true, "보스 퀘스트: 촌장 백운의 「얼어붙은 산맥」 — 산맥에 닿은 뒤(r8m1) Lv.170부터 = 노말 입장 레벨(2026-12-03 S609 — 그 전: 억새 · 메인 끝 r8m10 Lv.180 뒤라 실제 입장이 Lv.180)")
+-- 실제 입장 레벨 = 표의 입장 레벨(2026-12-03 S609 사용자 "보스퀘스트를 따로빼서 입장컷을 맞춰야지"): 첫 메인(r8m1)만 끝낸 책으로 Lv.170에 보스 퀘스트를 받고 노말에 들어간다 · Lv.169은 못 받는다 · 하드는 Lv.175부터
+do
+	local book = { r8m1 = { done = true, c = {} } }
+	eq(Quests.state(book, 169, "wq12"), Quests.state({}, 169, "wq12"), "Lv.169: 보스 퀘스트를 아직 받지 못한다(첫 메인을 끝냈어도)")
+	expect(Quests.state(book, 169, "wq12") ~= "open", "Lv.169에는 「받을 수 있음」이 아니다")
+	eq(Quests.state(book, 170, "wq12"), "open", "Lv.170 · 첫 메인만 끝냄: 보스 퀘스트를 받을 수 있다")
+	local hero = { alive = true, level = 170, quests = { r8m1 = { done = true, c = {} }, wq12 = { done = true, c = {} } }, rift = {} }
+	local bb = Weekly.boss("blackclaw")
+	eq(Weekly.canEnter(hero, bb, "normal", os.time()), nil, "얼어붙은 검은 발톱: 보스 퀘스트를 끝낸 Lv.170은 노말에 들어간다")
+	expect(Weekly.canEnter(hero, bb, "hard", os.time()) ~= nil, "Lv.170은 하드에 못 들어간다(하드 Lv.175)")
+	hero.level = 175
+	eq(Weekly.canEnter(hero, bb, "hard", os.time()), nil, "Lv.175은 하드에 들어간다")
+end
+local function findId(t, id: string, seen)
+	if typeof(t) ~= "table" or seen[t] then
+		return nil
+	end
+	seen[t] = true
+	if t.id == id then
+		return t
+	end
+	for _, v in t do
+		local hit = findId(v, id, seen)
+		if hit then
+			return hit
+		end
+	end
+	return nil
+end
+local medal = findId(ITEMS, "claw_medal", {})
+expect(medal ~= nil and medal.slot == "medal" and medal.stage == 170, "서리 발톱 훈장(Lv.170 훈장)")
+
+-- ---- 방 ----
+local FLOOR = scene.spawn.y
+local function open(seed: number, xs, hard: boolean?)
+	local room = Room.new((if hard then "r8fd#wh" else "r8fd#wn") .. seed, scene, Random.new(seed))
+	local heroes = {}
+	for i, x in xs do
+		local p = Hero.new(seed * 10 + i, "riven")
+		Hero.setLevel(p, 175)
+		p.x, p.y = x, FLOOR
+		heroes[p.id] = p
+	end
+	for _ = 1, 5 do
+		room:step(heroes, DT)
+	end
+	local boss
+	for _, m in room.bosses do
+		if m.kind == "blackclaw" then
+			boss = m
+		end
+	end
+	return room, heroes, boss
+end
+local function run(room, heroes, seconds: number, events, keep, boss)
+	for _ = 1, math.floor(seconds / DT + 0.5) do
+		for _, p in heroes do
+			if keep and keep[p.id] then
+				p.x, p.y = keep[p.id], FLOOR
+			end
+			p.hp = if p.alive then math.max(p.hp, 1) else p.hp
+		end
+		if boss then
+			boss.state, boss.rest = "idle", 99 -- (패턴이 끼어들지 않게 — 기믹만 본다)
+		end
+		for _, e in room:step(heroes, DT) do
+			if events then
+				table.insert(events, e)
+			end
+		end
+	end
+end
+local function find(ev, k: string, hero)
+	for _, e in ev do
+		if e.type == "gim" and e.k == k and (hero == nil or e.hero == hero) then
+			return e
+		end
+	end
+	return nil
+end
+
+-- ---- ② 꺼져 가는 화톳불 ----
+do
+	local room, heroes, m = open(1, { 448 })
+	expect(m ~= nil and m.frost ~= nil, "검은 발톱이 선다(기믹의 셈이 붙었다)")
+	local p
+	for _, h in heroes do
+		p = h
+	end
+	m.frost.prisonT = 999
+	local ev = {}
+	run(room, heroes, 0.2, ev, { [p.id] = 448 }, m)
+	local fire = find(ev, "fire")
+	expect(fire ~= nil and fire.lit == 1 and fire.x == G.cold.fires[1], "처음 켜진 화톳불 = 왼쪽")
+	ev = {}
+	run(room, heroes, G.cold.every + 0.2, ev, { [p.id] = 448 }, m)
+	local cold = find(ev, "cold")
+	expect(cold ~= nil and cold.n[tostring(p.id)] == 1, "불에서 먼 사람은 추위 한 칸")
+	-- 켜진 화톳불 곁에 warm초 → 녹는다
+	ev = {}
+	run(room, heroes, G.cold.warm + 0.3, ev, { [p.id] = G.cold.fires[1] }, m)
+	expect(find(ev, "warm", p.id) ~= nil and (m.frost.cold[p.id] or 0) == 0, "켜진 화톳불 곁에 2초 — 녹았다")
+	-- 꺼진 쪽(오른쪽)에서는 녹지 않는다
+	m.frost.cold[p.id] = 2
+	ev = {}
+	run(room, heroes, G.cold.warm + 0.3, ev, { [p.id] = G.cold.fires[2] }, m)
+	expect(find(ev, "warm", p.id) == nil and (m.frost.cold[p.id] or 0) >= 2, "꺼진 화톳불 곁에서는 녹지 않는다")
+	-- 다섯 칸이면 얼어붙는다(최대 체력의 60% — 트루 데미지)
+	m.frost.cold[p.id] = G.cold.max - 1
+	m.frost.coldT = 0.05
+	p.hp = p.maxHp
+	ev = {}
+	run(room, heroes, 0.2, ev, { [p.id] = 448 }, m)
+	local hurt = 0
+	for _, e in ev do
+		if e.type == "hurt" and e.hero == p.id then
+			hurt += e.dmg
+		end
+	end
+	expect(find(ev, "freeze", p.id) ~= nil, "다섯 칸 — 얼어붙었다")
+	expect(math.abs(hurt - math.floor(p.maxHp * G.cold.dmg)) <= 2, ("얼어붙으면 최대 체력의 60%% — %d / %d"):format(hurt, p.maxHp))
+	-- 켜진 쪽이 바뀐다
+	m.frost.swapT = 0.05
+	ev = {}
+	run(room, heroes, 0.2, ev, { [p.id] = 448 }, m)
+	local f2 = find(ev, "fire")
+	expect(f2 ~= nil and f2.lit == 2 and f2.x == G.cold.fires[2], "켜진 화톳불이 오른쪽으로 바뀐다")
+	expect(Frost.nearFire(G, 2, { x = G.cold.fires[2] + G.cold.r }) and not Frost.nearFire(G, 2, { x = G.cold.fires[2] + G.cold.r + 1 }), "화톳불 곁 = 반폭 r 안")
+end
+
+-- ---- ③ 얼음 감옥 ----
+do
+	-- 풀어 준다
+	local room, heroes, m = open(2, { 300, 600 })
+	local a, c
+	for _, h in heroes do
+		if h.x == 300 then
+			a = h
+		else
+			c = h
+		end
+	end
+	m.frost.coldT, m.frost.prisonT = 999, 0.05
+	local keep = { [a.id] = 300, [c.id] = 600 }
+	local ev = {}
+	run(room, heroes, 0.2, ev, keep, m)
+	local pr = find(ev, "prison")
+	expect(pr ~= nil and pr.t == G.prison.time, "한 사람이 얼음 감옥에 갇힌다")
+	local who = pr and heroes[pr.hero]
+	local other = if who == a then c else a
+	expect(who ~= nil and (who.iced or 0) > 0, "갇힌 사람은 iced(서버는 기술을 받지 않는다)")
+	-- 곁에 서서 녹인다(need초)
+	keep[other.id] = who.x + 10
+	keep[who.id] = who.x
+	ev = {}
+	run(room, heroes, G.prison.need + 0.3, ev, keep, m)
+	expect(find(ev, "free", who.id) ~= nil and (who.iced or 0) == 0, "동료가 곁에 1.5초 — 얼음이 녹았다")
+	expect(find(ev, "rescue", who.id) ~= nil, "녹는 몫이 화면에 간다")
+	-- 못 풀면 깨진다(80%)
+	m.frost.prisonT = 0.05
+	keep[a.id], keep[c.id] = 300, 700
+	ev = {}
+	run(room, heroes, 0.2, ev, keep, m)
+	local pr2 = find(ev, "prison")
+	local who2 = pr2 and heroes[pr2.hero]
+	expect(who2 ~= nil, "다시 갇힌다")
+	if who2 then
+		who2.hp = who2.maxHp
+		ev = {}
+		run(room, heroes, G.prison.time + 0.3, ev, keep, m)
+		local hurt = 0
+		for _, e in ev do
+			if e.type == "hurt" and e.hero == who2.id then
+				hurt += e.dmg
+			end
+		end
+		expect(find(ev, "shatter", who2.id) ~= nil and (who2.iced or 0) == 0, "아무도 오지 않으면 깨진다(풀린다)")
+		expect(math.abs(hurt - math.floor(who2.maxHp * G.prison.dmg)) <= 2, ("깨지면 최대 체력의 80%% — %d / %d"):format(hurt, who2.maxHp))
+	end
+end
+do
+	-- 혼자면 가두지 않는다
+	local room, heroes, m = open(3, { 400 })
+	m.frost.coldT, m.frost.prisonT = 999, 0.05
+	local ev = {}
+	run(room, heroes, 1, ev, nil, m)
+	expect(find(ev, "prison") == nil, "혼자면 얼음 감옥이 없다(풀어 줄 사람이 없다)")
+	-- 방이 다시 걸지 않으면 저절로 풀린다(방을 떠난 사람)
+	local p = Hero.new(99, "riven")
+	p.iced = 3
+	Hero.tick(p, 3.1)
+	eq(p.iced, 0, "얼음 감옥은 방이 다시 걸지 않으면 저절로 풀린다")
+end
+
+-- ---- ④ 얼어붙음 ----
+do
+	local room, heroes, m = open(4, { 500 })
+	local p
+	for _, h in heroes do
+		p = h
+	end
+	m.frost.coldT, m.frost.prisonT = 999, 999
+	local ev = {}
+	Frost.chill(room, m, p, "breath", ev)
+	local ch = find(ev, "chill", p.id)
+	expect(ch ~= nil and (p.frost or 0) > 0, "서리 숨에 맞으면 얼어붙음")
+	expect(Buffs.ailing(p), "얼어붙음은 상태 이상이다(용사의 의지로 푼다)")
+	ev = {}
+	Frost.chill(room, m, p, "swipe", ev)
+	expect(find(ev, "chill", p.id) == nil, "chill이 없는 패턴은 얼리지 않는다")
+	Buffs.cleanse(p)
+	ev = {}
+	run(room, heroes, 0.1, ev, nil, m)
+	expect((p.frost or 0) == 0 and find(ev, "thaw", p.id) ~= nil, "용사의 의지로 풀면 화면에도 「풀림」이 간다")
+	local q2 = Hero.new(98, "riven")
+	q2.frost = 3
+	Hero.tick(q2, 3.1)
+	eq(q2.frost, 0, "얼어붙음은 시간이 지나면 풀린다")
+end
+
+-- ---- ⑤ 서리 낙인(하드만 — 2026-12-04 S619 — 사용자 "175보스는 힐금지 패턴같은거 엄청 살벌하게 넣어라 계속 무니 끼고 패턴다맞으면서 그냥 보스가 깨지잖아") ----
+do
+	local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
+	local B = G.brand
+	expect(B ~= nil and B.hard == true and B.time > 0 and B.add > 0 and B.max >= B.time and B.drain > 0, "서리 낙인: 하드만 · 시간 · 맞으면 길어짐 · 최대 · 빼앗는 몫")
+	local roomN, heroesN, mN = open(6, { 400, 500 })
+	run(roomN, heroesN, 0.1, nil, nil, mN) -- (하드인지는 기믹의 첫 걸음에서 본다)
+	expect(mN ~= nil and mN.frost.brandT == nil, "노말(Lv.170)에는 서리 낙인이 없다")
+	local room, heroes, m = open(7, { 300, 600 }, true)
+	local a, c
+	for _, h in heroes do
+		if h.x == 300 then a = h else c = h end
+	end
+	m.frost.coldT, m.frost.prisonT = 999, 999
+	local keep = { [a.id] = 300, [c.id] = 600 }
+	run(room, heroes, 0.1, nil, keep, m)
+	expect(m ~= nil and m.frost.brandT ~= nil and m.frost.brandT <= B.first and m.frost.brandT > B.first - 1, ("하드: 싸움 %d초 뒤 첫 낙인"):format(B.first))
+	m.frost.brandT = 0.05
+	local ev = {}
+	run(room, heroes, 0.2, ev, keep, m)
+	local tell = find(ev, "brandTell")
+	expect(tell ~= nil and tell.t == B.tell, "발톱이 울부짖는다(예고)")
+	expect(next(m.frost.branded) == nil and Hero.canHeal(a), "예고 동안은 아직 낙인이 없다")
+	ev = {}
+	run(room, heroes, B.tell + 0.1, ev, keep, m)
+	local br = find(ev, "brand")
+	expect(br ~= nil and #br.heroes == 2 and br.t == B.time, "살아 있는 사람마다 낙인(둘)")
+	expect(not Hero.canHeal(a) and not Hero.canHeal(c), "낙인 = 회복을 받지 못한다(Hero.canHeal)")
+	-- 물약도 막힌다(까닭 = 서리 낙인)
+	Bag.give(a, "potion3", 3)
+	a.hp = math.floor(a.maxHp / 2)
+	a.potionWait = 0
+	local got, why = Hero.drink(a, "potion3")
+	expect(got == nil and why == G.words.brandWhy, "물약도 막힌다 — " .. tostring(why))
+	-- 용사의 의지로 지워도 방이 다시 건다
+	Buffs.cleanse(a)
+	run(room, heroes, 0.1, nil, keep, m)
+	expect(not Hero.canHeal(a), "용사의 의지로도 풀리지 않는다(방이 다시 건다)")
+	-- 얼음이 체온을 빼앗는다: beat초마다 최대 체력의 drain몫 · 쓰러뜨리지 않는다
+	a.hp = a.maxHp
+	m.frost.beatT = 0.05
+	ev = {}
+	run(room, heroes, 0.1, ev, keep, m)
+	local took = 0
+	for _, e in ev do
+		if e.type == "hurt" and e.hero == a.id then
+			took += e.dmg
+		end
+	end
+	expect(math.abs(took - math.floor(a.maxHp * B.drain + 0.5)) <= 1, ("beat마다 최대 체력의 %d%% — %d / %d"):format(B.drain * 100, took, a.maxHp))
+	a.hp = 2
+	m.frost.beatT = 0.05
+	-- (run은 체력을 1 아래로 두지 않으니 직접 걸음을 돌린다)
+	for _ = 1, 3 do
+		room:step(heroes, DT)
+	end
+	expect(a.alive and a.hp == 1, "빼앗아도 쓰러뜨리지는 않는다(1이 남는다)")
+	-- 맞으면 길어진다(최대 max)
+	local left = m.frost.branded[a.id]
+	ev = {}
+	Frost.brandHit(room, m, a, false, ev)
+	expect(m.frost.branded[a.id] == left and find(ev, "brandAdd") == nil, "맞지 않았으면(피했다) 그대로")
+	Frost.brandHit(room, m, a, true, ev)
+	local add = find(ev, "brandAdd", a.id)
+	expect(add ~= nil and math.abs(m.frost.branded[a.id] - math.min(B.max, left + B.add)) < 1e-6, ("맞으면 +%d초"):format(B.add))
+	for _ = 1, 20 do
+		Frost.brandHit(room, m, a, true, ev)
+	end
+	expect(math.abs(m.frost.branded[a.id] - B.max) < 1e-6, ("길어져도 최대 %d초"):format(B.max))
+	-- 보스의 패턴이 정말 맞으면(Room:hurtHero) 길어진다
+	c.hp, c.hurtT, c.inv = c.maxHp, 0, 0
+	local before = m.frost.branded[c.id]
+	ev = {}
+	room:hurtHero(ev, c, m, 1, false, false, "swipe")
+	expect(c.hp < c.maxHp and m.frost.branded[c.id] > before, "패턴에 맞은 사람의 낙인이 길어진다(Room:hurtHero)")
+	-- 끝나면 풀린다 · 다음 낙인까지 every초
+	m.frost.branded[a.id], m.frost.branded[c.id] = 0.05, 0.05
+	ev = {}
+	run(room, heroes, 0.2, ev, keep, m)
+	expect(find(ev, "brandOff", a.id) ~= nil and find(ev, "brandOff", c.id) ~= nil and Hero.canHeal(a) and Hero.canHeal(c), "낙인이 끝나면 다시 회복을 받는다")
+	expect(m.frost.brandT ~= nil and math.abs(m.frost.brandT - B.every) < 0.5, ("다음 낙인까지 %d초"):format(B.every))
+	-- 싸움이 끝나면 바로 거둔다
+	m.frost.brandT = 0.05
+	run(room, heroes, B.tell + 0.3, nil, keep, m)
+	expect(not Hero.canHeal(a), "다시 낙인")
+	ev = {}
+	Frost.stop(room, m, ev)
+	expect(Hero.canHeal(a) and Hero.canHeal(c) and next(m.frost.branded) == nil and find(ev, "brandOff") ~= nil, "싸움이 끝나면 낙인을 거둔다")
+end
+
+end)
+runTest('237_lune_blacktail', function()
+-- 「달의 계승자」 — 모래에 묻힌 검은 꼬리: 9지역 은모래 사막의 보스(용암 거인과 같은 값 · 2026-12-03 · 닫아 둔다 = 관리자만)
+--  사용자: "165 지역하나 만들고 / 용암거인이랑 동일밸류로" · 같은 날 "내가 그림찢어서 애니메이션만들지말라고 몇번말했냐 … 보스마저만들고"
+--  보는 것: ① 자료(문 = 꼬리가 잠든 곳 · 메인의 「봉인석 살피기」 자리와 떨어짐 · 방 · 보스 퀘스트 = 바람솔의 「꺼지는 사막」(메인 끝 뒤) · 관리자만 · 값 = 용암 거인 ·
+--   동작(대기도 통째로 그린 장) · 기믹의 자세 · 보상 · 칭호 · 주화)
+--   ② 마르는 샘: 꼬리가 숨는다(맞지 않는다) · 두 사람이 양쪽 물길 돌을 함께 밟으면 물이 돌아와 휘청(받는 피해 1.3배) · 못 하면 바닥이 꺼져 최대 체력의 85% · 혼자면 돌 하나
+--   ③ 검은 모래 표식: 표식이 붙은 사람 자리에서 가시가 솟는다 — 곁의 사람도 맞고 · 멀리 떨어진 사람은 맞지 않는다
+--   ④ 하드는 샘이 더 빨리 마른다(gimmick.hard)
+local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
+local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
+local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
+local ITEMS = req("ReplicatedStorage/shared/lune/data/items.generated")
+local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
+local Room = req("ReplicatedStorage/shared/lune/sim/room")
+local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
+local Weekly = req("ReplicatedStorage/shared/lune/sim/weekly")
+local Sand = req("ReplicatedStorage/shared/lune/sim/sandgim")
+local DT = 1 / 20
+
+-- ---- ① 자료 ----
+local b = Weekly.boss("blacktail")
+expect(b ~= nil and b.room == "r9fd" and b.quest == "wq13" and b.door.scene == "r9d4" and b.boxRoom == "wkbox_tail", "검은 꼬리: 방 꺼진 샘의 바닥 · 보스 퀘스트 · 문은 꼬리가 잠든 곳 · 보상의 방")
+expect(b ~= nil and not b.dev, "공개된 보스(2026-12-03 S606 사용자 \"8,9지역, 보스도 바로 공개여\" — 그 전: release false · 관리자만)")
+expect(b ~= nil and b.normal.need == 160 and b.hard.need == 165, "노말 Lv.160 · 하드 Lv.165")
+local lg = Weekly.boss("lavagiant")
+expect(lg ~= nil and b ~= nil and b.normal.hp == lg.normal.hp and b.hard.hp == lg.hard.hp and b.hard.hit == lg.hard.hit and b.hard.tempo == lg.hard.tempo,
+	"체력 배수 · 하드의 세기 · 쉬는 틈 = 용암 거인과 같다")
+-- 노말의 세기: 거인 노말(보스 Lv.150 · 들어오는 Lv.120 — 세기 1에 리븐 25.9%)과 같은 아픔을 같은 레벨(세기 1에 약 5.3%)에서 = 1.3 x 25.9 / 5.3
+expect(b ~= nil and math.abs(b.normal.hit - 1.3 * 25.9 / 5.3) < 0.01, "노말의 세기 6.35 = 거인 노말의 아픔을 같은 레벨에서 — " .. tostring(b and b.normal.hit))
+local door
+for _, p in SCENES.scenes.r9d4.portals do
+	if p.weekly == "blacktail" then
+		door = p
+	end
+end
+expect(door ~= nil and door.done == "wq13", "꼬리가 잠든 곳의 보스 문")
+do
+	local spot = nil
+	for _, d in req("ReplicatedStorage/shared/lune/data/quests.generated").list do
+		if d.id == "r9m10" then
+			for _, st in d.steps do
+				if st.type == "use" then
+					spot = st
+				end
+			end
+		end
+	end
+	expect(spot ~= nil and door ~= nil and math.abs(spot.x - door.x) >= 48, ("보스 문과 메인 「봉인석 살피기」 자리는 3칸 넘게 떨어져 있다(↑가 가장 가까운 것을 잡는다) — %s · %s"):format(tostring(spot and spot.x), tostring(door and door.x)))
+end
+local def = COMBAT.mobs.blacktail
+local G = def.story.gimmick
+expect(G ~= nil and G.mod == "sand" and #G.spring.stones == 2, "기믹: 물길 돌 둘 · 검은 모래 표식")
+expect(def.speed == 0, "걷지 않고 돌아보기만 한다")
+local scene = SCENES.scenes.r9fd
+for _, sx in G.spring.stones do
+	expect(sx > 32 and sx < scene.w * 16 - 32, "물길 돌은 방 안 — " .. sx)
+end
+local char = CHARS.chars[def.sprite]
+for _, clip in { "idle", "slam", "sweep", "cast", "pit", "burrow", "emerge", "roar", "death" } do
+	expect(char and char.clips[clip] ~= nil, "동작 그림 " .. clip)
+end
+expect(char and char.clips.idle and #char.clips.idle.frames >= 4, "대기 = 통째로 그린 네 자세(조각내 옮기지 않는다)")
+for _, p in def.story.patterns do
+	if p.clip then
+		expect(char and char.clips[p.clip] ~= nil, ("패턴 %s의 동작 %s"):format(p.id, p.clip))
+	end
+end
+local A = def.story.anim
+expect(A.poses and A.poses.dry and A.poses.dry[1] == "burrow" and A.poses.stagger and A.poses.stagger[1] == "death", "기믹의 자세: 숨음 = 잠행의 끝 장 · 휘청 = 쓰러짐의 첫 장")
+local q = Quests.def("wq13")
+expect(q ~= nil and q.after == "r9m1" and q.giver == "oasiselder" and q.lv == 160 and q.playable == true, "보스 퀘스트: 촌장 하랑의 「꺼지는 사막」 — 사막에 닿은 뒤(r9m1) Lv.160부터 = 노말 입장 레벨(2026-12-03 S609 — 그 전: 바람솔 · 메인 끝 r9m10 Lv.170 뒤라 실제 입장이 Lv.170)")
+-- 실제 입장 레벨 = 표의 입장 레벨(2026-12-03 S609 사용자 "보스퀘스트를 따로빼서 입장컷을 맞춰야지"): 첫 메인(r9m1)만 끝낸 책으로 Lv.160에 보스 퀘스트를 받고 노말에 들어간다 · Lv.159은 못 받는다 · 하드는 Lv.165부터
+do
+	local book = { r9m1 = { done = true, c = {} } }
+	eq(Quests.state(book, 159, "wq13"), Quests.state({}, 159, "wq13"), "Lv.159: 보스 퀘스트를 아직 받지 못한다(첫 메인을 끝냈어도)")
+	expect(Quests.state(book, 159, "wq13") ~= "open", "Lv.159에는 「받을 수 있음」이 아니다")
+	eq(Quests.state(book, 160, "wq13"), "open", "Lv.160 · 첫 메인만 끝냄: 보스 퀘스트를 받을 수 있다")
+	local hero = { alive = true, level = 160, quests = { r9m1 = { done = true, c = {} }, wq13 = { done = true, c = {} } }, rift = {} }
+	local bb = Weekly.boss("blacktail")
+	eq(Weekly.canEnter(hero, bb, "normal", os.time()), nil, "모래에 묻힌 검은 꼬리: 보스 퀘스트를 끝낸 Lv.160은 노말에 들어간다")
+	expect(Weekly.canEnter(hero, bb, "hard", os.time()) ~= nil, "Lv.160은 하드에 못 들어간다(하드 Lv.165)")
+	hero.level = 165
+	eq(Weekly.canEnter(hero, bb, "hard", os.time()), nil, "Lv.165은 하드에 들어간다")
+end
+local function findId(t, id: string, seen)
+	if typeof(t) ~= "table" or seen[t] then
+		return nil
+	end
+	seen[t] = true
+	if t.id == id then
+		return t
+	end
+	for _, v in t do
+		local hit = findId(v, id, seen)
+		if hit then
+			return hit
+		end
+	end
+	return nil
+end
+local medal = findId(ITEMS, "tail_medal", {})
+expect(medal ~= nil and medal.slot == "medal" and medal.stage == 160, "모래 꼬리 훈장(Lv.160 훈장)")
+for _, id in { "etc_bt_scale", "etc_bt_sand", "etc_bt_coin" } do
+	expect(findId(ITEMS, id, {}) ~= nil, "보스 주화의 아이템 " .. id)
+end
+
+-- ---- 방 ----
+local FLOOR = scene.spawn.y
+local function open(seed: number, xs, mode: string?)
+	local room = Room.new("r9fd#wn" .. seed, scene, Random.new(seed))
+	room.weeklyMode = mode
+	local heroes = {}
+	for i, x in xs do
+		local p = Hero.new(seed * 10 + i, "riven")
+		Hero.setLevel(p, 165)
+		p.x, p.y = x, FLOOR
+		heroes[p.id] = p
+	end
+	for _ = 1, 5 do
+		room:step(heroes, DT)
+	end
+	local boss
+	for _, m in room.bosses do
+		if m.kind == "blacktail" then
+			boss = m
+		end
+	end
+	if boss then
+		boss.state, boss.t = "idle", 0 -- (나타나는 동안(spawn)은 기믹이 돌지 않는다 — 다 나타난 뒤부터 본다)
+	end
+	return room, heroes, boss
+end
+-- 패턴이 끼어들지 않게(쉬는 틈만 늘린다 — 숨음 · 휘청은 기믹이 이끈다)
+local function run(room, heroes, seconds: number, events, keep, boss)
+	for _ = 1, math.floor(seconds / DT + 0.5) do
+		for _, p in heroes do
+			if keep and keep[p.id] then
+				p.x, p.y = keep[p.id], FLOOR
+			end
+			p.hp = if p.alive then math.max(p.hp, 1) else p.hp
+		end
+		if boss then
+			boss.rest = 99
+		end
+		for _, e in room:step(heroes, DT) do
+			if events then
+				table.insert(events, e)
+			end
+		end
+	end
+end
+local function find(ev, k: string, hero)
+	for _, e in ev do
+		if e.type == "gim" and e.k == k and (hero == nil or e.hero == hero) then
+			return e
+		end
+	end
+	return nil
+end
+local function hurtOf(ev, id): number
+	local n = 0
+	for _, e in ev do
+		if e.type == "hurt" and e.hero == id then
+			n += e.dmg
+		end
+	end
+	return n
+end
+local S1, S2 = G.spring.stones[1], G.spring.stones[2]
+
+-- ---- ② 마르는 샘 ----
+do
+	-- 둘이 함께 밟는다
+	local room, heroes, m = open(1, { 300, 600 })
+	expect(m ~= nil and m.sand ~= nil, "검은 꼬리가 선다(기믹의 셈이 붙었다)")
+	local a, c
+	for _, h in heroes do
+		if h.x == 300 then
+			a = h
+		else
+			c = h
+		end
+	end
+	m.sand.markT = 999
+	m.sand.springT = 0.05
+	local keep = { [a.id] = 300, [c.id] = 600 }
+	local ev = {}
+	run(room, heroes, 0.2, ev, keep, m)
+	local dry = find(ev, "dry")
+	expect(dry ~= nil and dry.need == 2 and m.state == "dry", "샘이 마른다 — 꼬리가 숨고 돌 둘이 필요하다")
+	expect(Sand.immune(room, m), "숨은 동안은 맞지 않는다")
+	-- 한쪽만 밟으면 차지 않는다
+	keep[a.id] = S1
+	ev = {}
+	run(room, heroes, G.spring.hold + 0.3, ev, keep, m)
+	expect(m.sand.dry ~= nil and find(ev, "wet") == nil, "한 사람만 밟으면 물이 돌아오지 않는다")
+	-- 둘이 함께
+	keep[c.id] = S2
+	ev = {}
+	run(room, heroes, G.spring.hold + 0.3, ev, keep, m)
+	local wet = find(ev, "wet")
+	expect(wet ~= nil and m.state == "stagger" and m.sand.dry == nil, "양쪽 물길 돌을 함께 1.5초 — 물이 돌아와 꼬리가 휘청인다")
+	expect(not Sand.immune(room, m), "드러난 꼬리는 맞는다")
+	eq(Sand.dmgIn(room, m, 100), math.floor(100 * G.spring.stagger.mul + 0.5), "휘청이는 동안 받는 피해 1.3배")
+	local spr = find(ev, "spring")
+	expect(spr ~= nil and spr.on and spr.on[1] == true and spr.on[2] == true, "밟은 돌이 화면에 간다")
+	ev = {}
+	run(room, heroes, G.spring.stagger.time + 0.3, ev, keep, m)
+	expect(find(ev, "back") ~= nil and m.state == "idle", "휘청이 끝나면 다시 선다")
+end
+do
+	-- 못 하면 바닥이 꺼진다(85% — 트루 데미지)
+	local room, heroes, m = open(2, { 300, 600 })
+	m.sand.markT = 999
+	m.sand.springT = 0.05
+	local keep = {}
+	for id, h in heroes do
+		keep[id] = h.x
+		h.hp = h.maxHp
+	end
+	local ev = {}
+	run(room, heroes, G.spring.time + 0.5, ev, keep, m)
+	expect(find(ev, "flood") ~= nil and m.sand.dry == nil, "샘이 말랐다 — 바닥이 꺼진다")
+	for id, h in heroes do
+		local hurt = hurtOf(ev, id)
+		expect(math.abs(hurt - math.floor(h.maxHp * G.spring.dmg)) <= 2, ("바닥이 꺼지면 최대 체력의 85%% — %d / %d"):format(hurt, h.maxHp))
+	end
+end
+do
+	-- 혼자면 돌 하나
+	local room, heroes, m = open(3, { 400 })
+	local p
+	for _, h in heroes do
+		p = h
+	end
+	m.sand.markT = 999
+	m.sand.springT = 0.05
+	local ev = {}
+	run(room, heroes, 0.2, ev, { [p.id] = 400 }, m)
+	local dry = find(ev, "dry")
+	expect(dry ~= nil and dry.need == 1, "혼자면 물길 돌 하나")
+	ev = {}
+	run(room, heroes, G.spring.hold + 0.3, ev, { [p.id] = S2 }, m)
+	expect(find(ev, "wet") ~= nil, "혼자서 돌 하나를 1.5초 — 물이 돌아온다")
+end
+
+-- ---- ③ 검은 모래 표식 ----
+do
+	local room, heroes, m = open(4, { 300, 320, 700 })
+	local near, mid, far
+	for _, h in heroes do
+		if h.x == 300 then
+			near = h
+		elseif h.x == 320 then
+			mid = h
+		else
+			far = h
+		end
+	end
+	m.sand.springT = 999
+	m.sand.markT = 0.05
+	local keep = { [near.id] = 300, [mid.id] = 320, [far.id] = 700 }
+	local ev = {}
+	run(room, heroes, 0.2, ev, keep, m)
+	local mk = find(ev, "mark")
+	expect(mk ~= nil and mk.t == G.mark.time, "한 사람의 머리 위에 검은 모래 표식")
+	-- 표식이 붙은 사람을 왼쪽 무리(300)에 둔다
+	m.sand.mark.id = near.id
+	for _, h in heroes do
+		h.hp = h.maxHp
+	end
+	ev = {}
+	run(room, heroes, G.mark.time + 0.2, ev, keep, m)
+	local sp = find(ev, "spike")
+	expect(sp ~= nil and sp.x == 300, "표식이 끝나면 그 사람이 선 자리에서 가시가 솟는다")
+	expect(hurtOf(ev, near.id) > 0, "표식이 붙은 사람이 맞는다")
+	expect(hurtOf(ev, mid.id) > 0, "곁(반폭 40 안)의 동료도 맞는다")
+	eq(hurtOf(ev, far.id), 0, "멀리 떨어진 동료는 맞지 않는다")
+	expect(m.sand.mark == nil and m.sand.markT > 0, "표식이 끝나고 다음 표식을 기다린다")
+end
+
+-- ---- ④ 하드 ----
+do
+	local room, heroes, m = open(5, { 300, 600 }, "hard")
+	m.sand.markT = 999
+	m.sand.springT = 0.05
+	local ev = {}
+	run(room, heroes, 0.2, ev, nil, m)
+	local dry = find(ev, "dry")
+	expect(dry ~= nil and dry.t == G.hard.spring.time, "하드: 샘이 더 빨리 마른다(" .. tostring(G.hard.spring.time) .. "초)")
+end
+
+end)
+runTest('238_lune_boss_safespot', function()
+-- 「달의 계승자」 — 보스방에 패턴이 하나도 닿지 않는 자리(무적 자리)가 없는가(2026-12-03 S610)
+--  사용자: "저번 잔재처럼 무적자리가있는거아니야?" — 2026-12-02 잔재는 몸에 붙어 치면 패턴이 하나도 맞지 않았다(S576 — 판정이 몸에서 20 · 30점부터).
+--  보는 법(진짜 서버의 셈 Room:step 위에서): 한 사람이 방의 왼쪽 벽에서 오른쪽 벽까지 STEP점마다 한 자리에 가만히 서서(쓰러지지 않게 체력만 채운다)
+--   SECS초 동안 싸움을 돌리고, 그 사람에게 닿은 「패턴」의 타를 센다(기믹의 피해 — 표식 · 샘 · 추위 · 감옥 — 는 세지 않는다).
+--   보스 체력 100% · 40%(체력 절반 아래에서 쓰는 패턴까지) × 혼자 · 동료 하나가 보스 앞(+200) · 뒤(-200)에 서 있을 때(보스가 그 동료를 볼 수도 있다).
+--  한 번도 맞지 않은 자리가 있으면 실패 — 그 자리를 적는다. 방에는 발판이 없다(바닥 한 줄 — 위로 피할 곳이 없다).
+--  비교: 잔재(S576에 고친 것)도 같이 본다.
+local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
+local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
+local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
+local Room = req("ReplicatedStorage/shared/lune/sim/room")
+local DT = 1 / 20
+local SECS = 120
+local STEP = 32
+
+local BOSSES = { { id = "blackclaw", room = "r8fd", lv = 175 }, { id = "blacktail", room = "r9fd", lv = 165 }, { id = "firstdragon", room = "r5fd", lv = 165 } }
+
+local function runAt(B, x: number, hpFrac: number, anchorDx: number?, seed: number)
+	local scene = SCENES.scenes[B.room]
+	local FLOOR = scene.spawn.y
+	local room = Room.new(B.room .. "#wn" .. seed, scene, Random.new(seed))
+	room.weeklyMode = "normal"
+	local probe = Hero.new(seed * 10 + 1, "riven")
+	Hero.setLevel(probe, B.lv)
+	probe.x, probe.y = x, FLOOR
+	local heroes = { [probe.id] = probe }
+	for _ = 1, 5 do
+		room:step(heroes, DT)
+	end
+	local boss
+	for _, m in room.bosses do
+		if m.kind == B.id then
+			boss = m
+		end
+	end
+	if not boss then
+		return nil
+	end
+	boss.state, boss.t = "idle", 0
+	boss.hp = math.max(1, math.floor(boss.maxHp * hpFrac))
+	local anchor, ax = nil, nil
+	if anchorDx then
+		anchor = Hero.new(seed * 10 + 2, "riven")
+		Hero.setLevel(anchor, B.lv)
+		ax = math.clamp(boss.x + anchorDx, 24, scene.w * 16 - 24)
+		anchor.x, anchor.y = ax, FLOOR
+		heroes[anchor.id] = anchor
+	end
+	-- 보스방에서 Room:hurtHero를 부르는 것 = 패턴뿐이다(치는 자리 bossStrike · 내달리기는 pat 없이 · 물결 · 떨어지는 자리는 pat과 함께).
+	--  기믹의 트루 데미지(추위 · 감옥 · 꺼지는 바닥)는 이 함수를 지나지 않는다 — 검은 모래 표식의 가시만 pat "mark"로 지나간다(그것은 빼고 센다)
+	local hits, other = 0, {}
+	local orig = Room.hurtHero
+	room.hurtHero = function(self, events, h, mob, mul, kill, pierce, pat)
+		if h == probe then
+			if pat == "mark" then
+				other.mark = (other.mark or 0) + 1
+			else
+				hits += 1
+			end
+		end
+		return orig(self, events, h, mob, mul, kill, pierce, pat)
+	end
+	for _ = 1, math.floor(SECS / DT + 0.5) do
+		for _, p in heroes do
+			p.x, p.y = (p == probe) and x or ax, FLOOR
+			p.alive, p.hp, p.invuln = true, p.maxHp, 0
+		end
+		if boss.hp < boss.maxHp * hpFrac * 0.98 then
+			boss.hp = math.floor(boss.maxHp * hpFrac) -- (치지 않는다 — 체력의 몫을 그대로 둔다)
+		end
+		room:step(heroes, DT)
+	end
+	return hits, other, boss.x
+end
+
+for _, B in BOSSES do
+	local scene = SCENES.scenes[B.room]
+	expect(scene ~= nil and COMBAT.mobs[B.id] ~= nil, B.id .. ": 방 · 싸움 자료")
+	if scene and COMBAT.mobs[B.id] then
+		local W = scene.w * 16
+		local seed = 0
+		local summary = {}
+		for _, hpFrac in { 1, 0.4 } do
+			for _, anchorDx in { false, 200, -200 } do
+				local zero, n, minHits, bx, minX = {}, 0, math.huge, nil, nil
+				-- 설 수 있는 곳만(방의 양 끝 두 칸 = 「#」 벽 · 몸 상자의 반 너비 5) — 벽에 붙은 두 자리도 꼭 본다
+				--  (처음에는 24부터 돌려 벽 속 24에서 「0타」가 나왔다 — 사람은 거기 설 수 없다)
+				local edgeL, edgeR = 32 + 5, W - 32 - 5
+				local xs = { edgeL }
+				for x = edgeL + STEP, edgeR - 1, STEP do
+					table.insert(xs, x)
+				end
+				table.insert(xs, edgeR)
+				for _, x in xs do
+					seed += 1
+					local hits, _, bossX = runAt(B, x, hpFrac, if anchorDx then anchorDx else nil, seed + #B.id * 1000)
+					bx = bossX
+					if hits then
+						n += 1
+						if hits < minHits then
+							minHits, minX = hits, x
+						end
+						if hits == 0 then
+							table.insert(zero, x)
+						end
+					end
+				end
+				local tag = ("%s 체력 %d%% · %s"):format(B.id, hpFrac * 100, if anchorDx then ("동료 보스 %+d"):format(anchorDx) else "혼자")
+				expect(n > 10, tag .. ": 자리를 다 돌렸다 " .. n)
+				expect(#zero == 0, ("%s: %d초 동안 패턴이 하나도 닿지 않는 자리가 없다(보스 x %s) — 없어야 하는데 %s"):format(tag, SECS, tostring(bx), table.concat(zero, ", ")))
+				table.insert(summary, ("%s 가장 적게 맞은 자리 x %s · %d타"):format(tag, tostring(minX), minHits))
+			end
+		end
+		print("[SAFE] " .. table.concat(summary, " / "))
+	end
+end
+
+end)
+runTest('240_lune_desert_bosses', function()
+-- 「달의 계승자」 — 9지역 은모래 사막의 보스 둘 더(2026-12-04 S625 · 노말만): 늙은 모래고래 · 발굴단의 모래 거상
+--  사용자: "160레벨에도 컨텐츠좀 더 쌓자 스토리에 어울리는 보스 만들고 160대에 보스 2마리정도 만들고 노말만 만들고 악세서리같은거 주고 낮은확률로 이쁜 코디아이템같은거주고 귀여운 일반펫이나" → "진행해"
+--  보는 것: ① 자료(방 · 문 · 보스 퀘스트 · 노말만 · 입장 레벨 · 보상 = 장신구 · 펫 · 꾸밈의 쿠폰 · 동작 그림 · 기믹의 자세)
+--   ② 막히는 숨구멍(고래): 숨이 막힌다(패턴을 쓰지 않는다) · 바닥의 사람만 검은 모래에 아프다(발판 위는 괜찮다) · 게이지를 다 깎으면 휘청(받는 피해 1.3배) ·
+--      못 깎으면 검은 물보라(최대 체력의 80%) + 고래가 체력 3%를 되찾는다
+--   ③ 모래 수레꾼(거상): 양쪽 끝에서 꼭두각시 둘이 나와 거상에게 걸어간다 · 닿으면 몸을 고친다(체력 · 모래 갑옷 — 받는 피해 0.7배씩 · 둘까지) · 둘 다 쓰러뜨리면 금(받는 피해 1.2배)
+--   ④ 보상의 쿠폰은 확률로(pct x 드롭률 배율) — Weekly.goodsN
+local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
+local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
+local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
+local ITEMS = req("ReplicatedStorage/shared/lune/data/items.generated")
+local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
+local Room = req("ReplicatedStorage/shared/lune/sim/room")
+local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
+local Weekly = req("ReplicatedStorage/shared/lune/sim/weekly")
+local Items = req("ReplicatedStorage/shared/lune/sim/items")
+local Gacha = req("ReplicatedStorage/shared/lune/sim/gacha")
+local Whale = req("ReplicatedStorage/shared/lune/sim/whalegim")
+local Cart = req("ReplicatedStorage/shared/lune/sim/cartgim")
+local DT = 1 / 20
+
+local function findId(t, id: string, seen)
+	if typeof(t) ~= "table" or seen[t] then
+		return nil
+	end
+	seen[t] = true
+	if t.id == id then
+		return t
+	end
+	for _, v in t do
+		local hit = findId(v, id, seen)
+		if hit then
+			return hit
+		end
+	end
+	return nil
+end
+
+-- ---- ① 자료 ----
+local SPEC = {
+	{ id = "sandwhale", room = "r9wh", box = "wkbox_whale", quest = "wq14", door = "r9av", need = 162, lv = 164, after = "r9m3", giver = "wellkeeper", acc = "whale_eye", slot = "eye",
+		pet = "pet_whalecalf", look = "bub_sandsea", lookKind = "bubble", mod = "whale",
+		clips = { "idle", "slam", "spout", "dive", "bite", "breach", "roar", "death" } },
+	{ id = "sandcolossus", room = "r9cp", box = "wkbox_colossus", quest = "wq15", door = "r9c2", need = 166, lv = 168, after = "r9m7", giver = "digworker", acc = "sigil_pauldron", slot = "shoulder",
+		pet = "pet_puppet", look = "ntag_sigil", lookKind = "ntag", mod = "cart",
+		clips = { "idle", "run", "slam", "sweep", "cast", "dig", "dash", "roar", "death" } },
+}
+for _, s in SPEC do
+	local b = Weekly.boss(s.id)
+	expect(b ~= nil and b.room == s.room and b.boxRoom == s.box and b.quest == s.quest and b.door.scene == s.door, s.id .. ": 방 · 보상의 방 · 보스 퀘스트 · 문")
+	expect(b ~= nil and not b.dev, s.id .. ": 공개된 보스")
+	expect(b ~= nil and b.normal ~= nil and b.hard == nil, s.id .. ": 노말만(하드 없음 — 사용자 「노말만 만들고」)")
+	expect(b ~= nil and b.normal.need == s.need and b.normal.lv == s.lv, ("%s: 노말 입장 Lv.%d · 보스 Lv.%d"):format(s.id, s.need, s.lv))
+	local door
+	for _, p in SCENES.scenes[s.door].portals do
+		if p.weekly == s.id then
+			door = p
+		end
+	end
+	expect(door ~= nil and door.done == s.quest, s.id .. ": 보스의 문(" .. s.door .. ")")
+	local q = Quests.def(s.quest)
+	expect(q ~= nil and q.after == s.after and q.giver == s.giver and q.lv == s.need and q.playable == true, s.id .. ": 보스 퀘스트 — 그 메인 뒤 · 입장 레벨에(늦게 열리지 않는다)")
+	do
+		local book = { [s.after] = { done = true, c = {} } }
+		eq(Quests.state(book, s.need, s.quest), "open", s.id .. ": 그 메인을 끝낸 입장 레벨에 보스 퀘스트를 받는다")
+		local hero = { alive = true, level = s.need, quests = { [s.after] = { done = true, c = {} }, [s.quest] = { done = true, c = {} } }, rift = {} }
+		eq(Weekly.canEnter(hero, b, "normal", os.time()), nil, s.id .. ": 보스 퀘스트를 끝낸 입장 레벨은 노말에 들어간다")
+		expect(Weekly.canEnter(hero, b, "hard", os.time()) ~= nil, s.id .. ": 하드는 없다")
+	end
+	-- 보상: 장신구(10%) · 펫 · 꾸밈의 쿠폰(확률) — 쿠폰을 쓰면 계정에 들어간다(상자 결과물과 같은 길 — 갈래를 읽는 상자가 있다)
+	local p = b and b.pay and b.pay.normal
+	local acc = findId(ITEMS, s.acc, {})
+	expect(acc ~= nil and acc.slot == s.slot and acc.stage == 160 and p and p.drop and p.drop.u == s.acc and p.drop.pct == 10, s.id .. ": 장신구 " .. s.acc .. "(Lv.160) 10%")
+	local pets, looks = 0, 0
+	for _, g in (p and p.goods) or {} do
+		local def = Items.goods(g.id)
+		if g.pct then
+			expect(def ~= nil and def.kind == "bmCos" and Gacha.box(def.box) ~= nil, s.id .. ": 쿠폰 " .. g.id .. "은 쓰면 계정에 들어간다")
+			if def and def.cos == s.pet then
+				pets += 1
+				expect(Gacha.box(def.box).kind == "pet" and g.pct == 3, s.id .. ": 펫 쿠폰 3%")
+			elseif def and def.cos == s.look then
+				looks += 1
+				expect(Gacha.box(def.box).kind == s.lookKind and g.pct == 2, s.id .. ": 꾸밈 쿠폰 2%")
+			end
+		end
+	end
+	expect(pets == 1 and looks == 1, s.id .. ": 펫 하나 · 꾸밈 하나")
+	-- 늘 받는 것 줄에는 확률의 쿠폰을 적지 않는다(보스 창)
+	local line = Weekly.goodsText(p.goods)
+	expect(not string.find(line, "쿠폰", 1, true) and not string.find(line, Items.goods("bm_cos_" .. s.pet).name, 1, true), s.id .. ": 보스 창의 「늘 받는 것」 줄에 펫 · 꾸밈이 없다 — " .. line)
+	-- 그림
+	local def = COMBAT.mobs[s.id]
+	expect(def ~= nil and def.story.gimmick and def.story.gimmick.mod == s.mod, s.id .. ": 기믹 " .. s.mod)
+	local char = def and CHARS.chars[def.sprite]
+	for _, clip in s.clips do
+		expect(char and char.clips[clip] ~= nil, s.id .. ": 동작 그림 " .. clip)
+	end
+	expect(char and char.clips.idle and #char.clips.idle.frames >= 4, s.id .. ": 대기 = 통째로 그린 네 자세(조각내 옮기지 않는다)")
+	for _, pt in (def and def.story.patterns) or {} do
+		if pt.clip then
+			expect(char and char.clips[pt.clip] ~= nil, ("%s: 패턴 %s의 동작 %s"):format(s.id, pt.id, pt.clip))
+		end
+	end
+end
+local WA = COMBAT.mobs.sandwhale.story.anim
+expect(WA.poses and WA.poses.choke and WA.poses.stagger, "고래: 숨이 막힘 · 휘청의 자세")
+expect(COMBAT.mobs.sandwhale.speed == 0, "고래는 걷지 않는다(솟구쳐 덮치기로만 자리를 옮긴다)")
+
+-- ---- 방 ----
+local function open(roomId: string, kind: string, seed: number, spots)
+	local scene = SCENES.scenes[roomId]
+	local room = Room.new(roomId .. "#wn" .. seed, scene, Random.new(seed))
+	room.weeklyMode = "normal"
+	local heroes = {}
+	for i, at in spots do
+		local p = Hero.new(seed * 10 + i, "riven")
+		Hero.setLevel(p, 168)
+		p.x, p.y = at[1], at[2] or scene.spawn.y
+		heroes[p.id] = p
+	end
+	for _ = 1, 5 do
+		room:step(heroes, DT)
+	end
+	local boss
+	for _, m in room.bosses do
+		if m.kind == kind then
+			boss = m
+		end
+	end
+	if boss then
+		boss.state, boss.t = "idle", 0
+	end
+	return room, heroes, boss, scene
+end
+local function run(room, heroes, seconds: number, events, keep, boss)
+	for _ = 1, math.floor(seconds / DT + 0.5) do
+		for _, p in heroes do
+			if keep and keep[p.id] then
+				p.x, p.y = keep[p.id][1], keep[p.id][2]
+			end
+			p.hp = if p.alive then math.max(p.hp, p.maxHp * 0.95) else p.hp
+		end
+		if boss then
+			boss.rest = 99
+		end
+		for _, e in room:step(heroes, DT) do
+			if events then
+				table.insert(events, e)
+			end
+		end
+	end
+end
+local function find(ev, k: string)
+	for _, e in ev do
+		if e.type == "gim" and e.k == k then
+			return e
+		end
+	end
+	return nil
+end
+local function count(ev, k: string): number
+	local n = 0
+	for _, e in ev do
+		if e.type == "gim" and e.k == k then
+			n += 1
+		end
+	end
+	return n
+end
+local function hurtOf(ev, id): number
+	local n = 0
+	for _, e in ev do
+		if e.type == "hurt" and e.hero == id then
+			n += e.dmg
+		end
+	end
+	return n
+end
+
+-- ---- ② 막히는 숨구멍 ----
+do
+	local sc = SCENES.scenes.r9wh
+	local FLOOR = sc.spawn.y
+	-- 발판(모래 턱 — 12칸 8줄)의 윗면
+	local slabX, slabY = 12 * 16 + 8, 8 * 16
+	local room, heroes, m = open("r9wh", "sandwhale", 1, { { 600 }, { slabX, slabY } })
+	expect(m ~= nil and m.whale ~= nil, "고래가 선다(기믹의 셈이 붙었다)")
+	local floorH, slabH
+	for _, h in heroes do
+		if h.y == slabY then
+			slabH = h
+		else
+			floorH = h
+		end
+	end
+	local C = COMBAT.mobs.sandwhale.story.gimmick.choke
+	m.whale.chokeT = 0.05
+	local keep = { [floorH.id] = { 600, FLOOR }, [slabH.id] = { slabX, slabY } }
+	local ev = {}
+	run(room, heroes, 0.2, ev, keep, m)
+	local ch = find(ev, "choke")
+	expect(ch ~= nil and m.state == "choke" and m.whale.choke ~= nil, "숨이 막힌다(패턴을 쓰지 않는다)")
+	expect(ch ~= nil and ch.need == math.floor(m.maxHp * C.gauge + 0.5), "막힌 숨구멍의 게이지 = 최대 체력의 " .. C.gauge)
+	ev = {}
+	run(room, heroes, 2.0, ev, keep, m)
+	expect(hurtOf(ev, floorH.id) > 0, "바닥의 사람은 검은 모래에 아프다 — " .. hurtOf(ev, floorH.id))
+	eq(hurtOf(ev, slabH.id), 0, "발판(모래 턱) 위의 사람은 괜찮다")
+	expect(find(ev, "gauge") ~= nil, "남은 게이지를 화면에 알린다")
+	-- 게이지를 다 깎는다 → 휘청
+	room:damageMob(m, m.whale.choke.left + 10, slabH.x, slabH.id)
+	ev = {}
+	run(room, heroes, 0.2, ev, keep, m)
+	expect(find(ev, "clear") ~= nil and m.state == "stagger", "게이지를 다 깎으면 숨을 토하며 휘청")
+	local hp0 = m.hp
+	room:damageMob(m, 1000, slabH.x, slabH.id)
+	eq(hp0 - m.hp, math.floor(1000 * C.stagger.mul + 0.5), "휘청 동안 받는 피해 x" .. C.stagger.mul)
+	ev = {}
+	run(room, heroes, C.stagger.time + 0.3, ev, keep, m)
+	expect(find(ev, "back") ~= nil and m.state == "idle", "휘청이 끝나면 다시 싸운다")
+end
+do
+	-- 못 깎는다 → 검은 물보라 + 체력을 되찾는다
+	local room, heroes, m = open("r9wh", "sandwhale", 2, { { 600 } })
+	local C = COMBAT.mobs.sandwhale.story.gimmick.choke
+	local h
+	for _, x in heroes do
+		h = x
+	end
+	m.hp = math.floor(m.maxHp * 0.5)
+	m.whale.chokeT = 0.05
+	local ev = {}
+	run(room, heroes, 0.2, ev, nil, m)
+	expect(m.whale.choke ~= nil, "숨이 막힌다")
+	local before = m.hp
+	ev = {}
+	run(room, heroes, C.time + 0.3, ev, nil, m)
+	local burst = find(ev, "burst")
+	expect(burst ~= nil, "검은 물보라(실패)")
+	local big = 0
+	for _, e in ev do
+		if e.type == "hurt" and e.hero == h.id and e.dmg > big then
+			big = e.dmg
+		end
+	end
+	expect(math.abs(big - h.maxHp * C.fail) <= 2, ("최대 체력의 %d%%(트루) — %d / %d"):format(C.fail * 100, big, h.maxHp))
+	expect(m.hp - before >= math.floor(m.maxHp * C.regain + 0.5) - 1, "고래가 체력 " .. C.regain * 100 .. "%를 되찾는다")
+end
+
+-- ---- ③ 모래 수레꾼 ----
+do
+	local sc = SCENES.scenes.r9cp
+	local FLOOR = sc.spawn.y
+	local room, heroes, m = open("r9cp", "sandcolossus", 3, { { 448 } })
+	expect(m ~= nil and m.cart ~= nil and #m.cart.adds == 2, "거상이 선다 · 꼭두각시 자리 둘")
+	local C = COMBAT.mobs.sandcolossus.story.gimmick.carts
+	local h
+	for _, x in heroes do
+		h = x
+	end
+	m.cart.t = 0.05
+	local keep = { [h.id] = { m.x, FLOOR } }
+	local ev = {}
+	run(room, heroes, 0.2, ev, keep, m)
+	local cs = find(ev, "carts")
+	expect(cs ~= nil and #cs.adds == 2, "모래 수레꾼 둘이 나온다")
+	local a1, a2 = m.cart.adds[1], m.cart.adds[2]
+	expect(math.abs(a1.x - C.from[1]) < 20 and math.abs(a2.x - C.from[2]) < 20 and a1.state == "run", "양쪽 끝에서 걸어온다")
+	-- 닿을 때까지
+	local hp0 = math.floor(m.maxHp * 0.5)
+	m.hp = hp0
+	ev = {}
+	keep[h.id] = { m.x, FLOOR }
+	run(room, heroes, 20, ev, keep, m)
+	eq(count(ev, "fix"), 2, "둘 다 닿아 몸을 고쳤다")
+	expect(#m.cart.armor == 2, "모래 갑옷 두 겹")
+	expect(m.hp > hp0, "체력을 고쳤다")
+	eq(Cart.dmgIn(room, m, 1000), math.floor(1000 * C.armor.mul * C.armor.mul + 0.5), "모래 갑옷 두 겹 = 받는 피해 x" .. C.armor.mul .. " x" .. C.armor.mul)
+end
+do
+	-- 둘 다 쓰러뜨린다 → 금
+	local sc = SCENES.scenes.r9cp
+	local room, heroes, m = open("r9cp", "sandcolossus", 4, { { 448 } })
+	local C = COMBAT.mobs.sandcolossus.story.gimmick.carts
+	local h
+	for _, x in heroes do
+		h = x
+	end
+	m.cart.t = 0.05
+	local keep = { [h.id] = { m.x, sc.spawn.y } }
+	run(room, heroes, 0.2, nil, keep, m)
+	for _, add in m.cart.adds do
+		room:damageMob(add, add.maxHp + 5, add.x, h.id)
+	end
+	local ev = {}
+	run(room, heroes, 1.2, ev, keep, m)
+	expect(find(ev, "crack") ~= nil and m.cart.crack > 0, "모래 수레꾼을 모두 쓰러뜨리면 거상의 몸에 금이 간다")
+	eq(Cart.dmgIn(room, m, 1000), math.floor(1000 * C.crack.mul + 0.5), "금 = 받는 피해 x" .. C.crack.mul)
+	eq(count(ev, "fix"), 0, "쓰러진 꼭두각시는 몸을 고치지 않는다")
+end
+
+-- ---- ④ 쿠폰의 확률 ----
+do
+	local g = { id = "bm_cos_pet_whalecalf", n = 1, pile = 1, pct = 3 }
+	local rng, hit = Random.new(7), 0
+	for _ = 1, 20000 do
+		if Weekly.goodsN(g, rng, 1) > 0 then
+			hit += 1
+		end
+	end
+	expect(hit > 20000 * 0.025 and hit < 20000 * 0.035, "펫 쿠폰 3% — " .. hit .. " / 20000")
+	local hit2 = 0
+	for _ = 1, 20000 do
+		if Weekly.goodsN(g, rng, 2) > 0 then
+			hit2 += 1
+		end
+	end
+	expect(hit2 > 20000 * 0.055 and hit2 < 20000 * 0.065, "드롭률 2배면 6% — " .. hit2 .. " / 20000")
+	eq(Weekly.goodsN({ id = "potion4", n = 30 }, rng, 1), 30, "확률이 없는 것은 늘 그 수")
+end
+
+-- 2026-12-04 사용자 "너무 120제, 140제가 너무 빨리 대체되잖아" · "렙제 제일낮은 부위부터 대체되야지":
+--  새 Lv.160 장신구 둘은 귀걸이 · 목걸이가 아니라, 보스 장신구 가운데 착용 레벨이 가장 낮은 두 부위(눈장식 Lv.70 · 견장 Lv.80)를 바꾼다
+do
+	local best = {}
+	for _, u in ITEMS.UNIQUES do
+		if u.slot ~= "weapon" and u.id ~= "whale_eye" and u.id ~= "sigil_pauldron" and u.id ~= "whale_ear" and u.id ~= "sigil_neck" and not u.roll then
+			best[u.slot] = math.max(best[u.slot] or 0, u.stage)
+		end
+	end
+	local slots = {}
+	for slot, lv in best do
+		table.insert(slots, { slot, lv })
+	end
+	table.sort(slots, function(a, b)
+		return a[2] < b[2]
+	end)
+	local low = {}
+	low[slots[1][1]], low[slots[2][1]] = true, true
+	expect(low.eye and low.shoulder, ("가장 낮은 두 부위 = 눈장식 · 견장(%s %d · %s %d)"):format(slots[1][1], slots[1][2], slots[2][1], slots[2][2]))
+	eq(best.ear, 120, "귀걸이는 수문의 물방울 귀걸이(Lv.120)가 그대로 가장 좋다")
+	eq(best.neck, 140, "목걸이는 세 머리의 송곳니 목걸이(Lv.140)가 그대로 가장 좋다")
+	-- 처음의 귀걸이 · 목걸이는 남아 있지만(이미 받은 것) 어느 보스도 주지 않는다
+	for _, b in Weekly.DATA.bosses do
+		for _, m in { "normal", "hard" } do
+			local p = b.pay and b.pay[m]
+			expect(not (p and p.drop and (p.drop.u == "whale_ear" or p.drop.u == "sigil_neck")), b.id .. " " .. m .. ": 처음의 귀걸이 · 목걸이는 더 나오지 않는다")
+		end
+	end
+end
+
+-- 드문 것의 금빛 기둥(2026-12-04 사용자 "확률낮은 아이템 나올때 이펙트 화려하게 나와야하고" → 후보판에서 "2번" = pixelfx holy/holy-pillar):
+--  보스 상자에서 확률(pct ≤ Weekly.RARE_PCT)로 나온 물건 · 보스 장신구만 rare — 확률 없는 물약 · 귀환 주문서 · 달가루 · 달돈은 아니다 · 화면에 보내는 꼴(Room.dropBase)에 실린다 · 그림 pfx_rare_drop
+do
+	local Room = req("ReplicatedStorage/shared/lune/sim/room")
+	expect(Weekly.isRare({ pct = 3 }) and Weekly.isRare({ pct = Weekly.RARE_PCT }), "확률 3% · 10%는 드문 것")
+	expect(not Weekly.isRare({ pct = 30 }) and not Weekly.isRare({ n = 30 }) and not Weekly.isRare(nil), "30% · 확률 없음은 드문 것이 아니다")
+	local lucky = setmetatable({}, { __index = function(_, k)
+		if k == "NextNumber" then
+			return function(_, a)
+				return a or 0 -- (늘 가장 작은 값 — 확률은 모두 붙는다)
+			end
+		end
+		return function(_, a)
+			return a or 0
+		end
+	end })
+	local got = {}
+	local fake = {
+		scene = SCENES.scenes[Weekly.boxScene("sandwhale")],
+		box = { boss = "sandwhale", mode = "normal", who = { [1] = true }, mul = 1, test = nil },
+		addDrop = function(_, d, x, y)
+			table.insert(got, d)
+			return d
+		end,
+	}
+	Weekly.openBox(fake, lucky)
+	local rare, plain = {}, {}
+	for _, d in got do
+		local key = d.goods or (d.item and d.item.u) or d.kind
+		if d.rare then
+			rare[key] = true
+		else
+			plain[key] = true
+		end
+		eq(Room.dropBase(d).rare, d.rare, "화면에 보내는 꼴에 rare가 실린다 " .. tostring(key))
+	end
+	expect(rare.bm_cos_pet_whalecalf and rare.bm_cos_bub_sandsea and rare.whale_eye, "늙은 모래고래: 펫 쿠폰 · 말풍선 쿠폰 · 눈장식은 드문 것")
+	expect(plain.potion4 and plain.scroll_return and plain.dust and plain.money and not rare.potion4, "물약 · 귀환 주문서 · 달가루 · 달돈은 드문 것이 아니다")
+	local char = CHARS.chars.pfx_rare_drop
+	expect(char ~= nil and char.clips.play ~= nil and #char.clips.play.frames == 40, "금빛 「성스러운 기둥」 그림(40장)")
+end
+
+end)
 runTest('244_lune_warm_pages', function()
 -- 「달의 계승자」 — 캐릭터 그림판을 미리 받아 띄워 두기(2026-12-05 S643 — client/lune/warm.luau · sprite.luau의 Sprite.new)
 --  사용자: "보스 왜이렇게 깜빡거리냐 보스전하면 계속 보스 나왔다가 안나왔다가 … 동작 전환할때 로드속도가 안나오는거같은데 최적화를 좀 해야겠는데 방식을"
 --  까닭: 보스 하나의 장이 그림판 16 ~ 31장에 흩어져(키 순서로 섞어 채웠다) 동작이 바뀔 때마다 아직 받지 않은 판으로 넘어갔다.
---  보는 것: ① 판을 캐릭터끼리 모았다 — 보스 하나가 쓰는 판의 수(용암 거인 말고 3장 이하) · 영웅 2장 이하
+--  보는 것: ① 판을 캐릭터끼리 모았다 — 보스 하나가 쓰는 판의 수(용암 거인 말고 4장 이하 — 12-08 S678 동작 사이를 잇느라 Aether의 장을 더 써서 3 → 4) · 영웅 2장 이하
 --   ② 그림이 생기면 그 캐릭터의 판을 모두 1점짜리 조각으로 띄운다(판마다 하나 · 같은 판을 두 번 놓지 않는다) · 실루엣 그림은 실루엣 판
 --   ③ 같은 캐릭터의 그림이 둘이면 하나가 없어져도 판을 쥐고 있다 · 다 없어지면 LINGER초 뒤에 조각을 치운다
 --   ④ 화면이 없으면(시험 · Stage.gui 없음) 아무것도 하지 않는다
@@ -265841,7 +272880,7 @@ runTest("판을 캐릭터끼리 모았다 — 보스 하나가 쓰는 판의 수
 	local bosses = { "sandcolossus", "towerlieutenant", "shadowarcher", "scoutcaptain", "fallenknight", "thiefboss", "sluicekeeper", "bellringer", "blackclaw", "blacktail", "sandwhale", "firstdragon", "olddragon" }
 	for _, b in bosses do
 		local n = pagesUsed(b)
-		expect(n >= 1 and n <= 3, ("%s: 판 %d장(3장 이하 — 전에는 16 ~ 23장)"):format(b, n))
+		expect(n >= 1 and n <= 4, ("%s: 판 %d장(4장 이하 — 전에는 16 ~ 23장)"):format(b, n))
 	end
 	local lava = pagesUsed("lavagiant")
 	expect(lava <= 14, ("용암 거인: 판 %d장(14장 이하 — 전에는 31장)"):format(lava))
@@ -266147,6 +273186,24 @@ for _, kind in kinds do
 			expect(m.sprite.label.Visible == true, ("%s %s: 내달리는 모습도 오류 없이 그려진다"):format(kind, p.id))
 		end
 		-- 받은 동작 그림(2026-10-11 — 사용자가 넣은 idle · walk · attack): 그 동작의 그림이 있는 패턴은 그림을 패턴의 시간에 맞춰 틀고(몸을 옮기지 않는다), 없는 패턴은 대기 그림을 움직여 대신한다
+		-- 동작이 바뀌는 자리(2026-12-08 — anim.back이 있는 보스): 앞 장을 새 장 위에 흐리게 얹었다가 XFADE(0.12)초 뒤에 없앤다
+		if def.story.anim and def.story.anim.back then
+			local pi
+			for i, p in def.story.patterns do
+				if p.clip and def.story.anim[p.clip] and not p.dash and not p.chain then
+					pi = i
+					break
+				end
+			end
+			boss("idle", 2, 0)
+			local m2 = boss("tell", def.story.patterns[pi].tell * 0.9, pi)
+			expect(m2.ghost ~= nil and m2.ghost.label.Visible == true and m2.ghost.label.ImageTransparency < 1, kind .. ": 서기 → 예고의 동작으로 바뀌는 자리에 앞 장이 흐리게 얹힌다")
+			view:update(now + 0.2)
+			expect(view:get(id).ghost.label.Visible == false, kind .. ": 0.12초 뒤에는 앞 장이 없다")
+			view:update(now)
+		else
+			expect(m.ghost == nil, kind .. ": anim.back이 없는 보스는 흐린 앞 장의 그림을 만들지 않는다")
+		end
 		local BossFx = req("ReplicatedStorage/shared/lune/bossfx")
 		local clips, anim = CHARS.chars[def.sprite].clips, def.story.anim
 		expect(anim ~= nil and anim.fps > 0, kind .. ": 동작을 패턴의 시간에 맞추는 자료가 있다")

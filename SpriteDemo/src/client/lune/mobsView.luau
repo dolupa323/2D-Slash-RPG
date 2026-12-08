@@ -62,6 +62,7 @@ function MobsView.new(layer: Frame, room, tagLayer: Frame)
 			glow = MobsView.glowOf(layer, def),
 			embers = MobsView.embersOf(layer, def),
 			warn = MobsView.warnOf(layer, COMBAT.mobs[info.kind]), -- 스토리 보스: 예고하는 동안 깜박이는 분홍 윤곽
+			ghost = MobsView.ghostOf(layer, COMBAT.mobs[info.kind]), -- 스토리 보스(anim.back이 있는): 동작이 바뀌는 자리에서 앞 장을 위에 얹어 흐려 없앤다(아래 XFADE)
 			pat = 0, -- 스토리 보스가 지금 하는 패턴의 차례(서버가 보낸다 — 없으면 0)
 			alt = 0, -- 지금 땅에서 뜬 높이(나는 몬스터)
 			bar = bar,
@@ -131,6 +132,16 @@ function MobsView.warnOf(layer: Instance, def)
 		list[i] = sp
 	end
 	return list
+end
+-- 동작이 바뀌는 자리(2026-12-08 사용자 "보스몬스터 패턴에서 다음패턴으로 진행될때 너무 부자연스러워 … 동작 사이사이가 자연스러워야해"):
+--  anim.back이 있는 스토리 보스(Aether 36장 시트)는 동작이 바뀌는 순간 앞 장을 새 장 위에 얹고 XFADE초에 걸쳐 투명하게 한다(XFADE_FROM → 1).
+--  닮은 장을 골라 이어도(BossFx.body) 끝 자세가 서기와 다른 보스(모래 거상의 내려찍기 끝 = 몸이 2점 낮다)는 한 장에 튀었다
+local XFADE, XFADE_FROM = 0.12, 0.3
+function MobsView.ghostOf(layer: Instance, def)
+	if not (def.story and def.story.anim and def.story.anim.back) then
+		return nil
+	end
+	return Sprite.new(layer, def.sprite, 2) -- (몸과 같은 층 · 몸보다 나중에 만들어 위에 그린다)
 end
 -- 불티(다섯) — look.embers가 있을 때만
 function MobsView.embersOf(layer: Instance, def)
@@ -395,6 +406,21 @@ function MobsView:update(now: number)
 		else
 			m.sprite.label.Visible = false
 		end
+		if m.ghost then
+			-- 동작이 바뀌는 자리: 앞 장을 위에 얹어 흐려 없앤다(위 XFADE)
+			if m.lastClip and m.lastClip ~= clip and show and m.state ~= "dead" then
+				m.ghostClip, m.ghostFrame, m.ghostAt = m.lastClip, m.lastFrame, now
+			end
+			m.lastClip, m.lastFrame = clip, frame
+			local k = if m.ghostAt and show and m.state ~= "dead" then (now - m.ghostAt) / XFADE else 1
+			if k < 1 then
+				m.ghost:set(m.ghostClip, m.ghostFrame, px, py, face)
+				m.ghost.label.ImageTransparency = XFADE_FROM + (1 - XFADE_FROM) * k
+			else
+				m.ghost.label.Visible = false
+				m.ghostAt = nil
+			end
+		end
 		if m.white then
 			if show and flash then
 				m.white:set(clip, frame, px, py, face)
@@ -470,6 +496,9 @@ function MobsView:destroy()
 		m.sprite:destroy()
 		if m.white then
 			m.white:destroy()
+		end
+		if m.ghost then
+			m.ghost:destroy()
 		end
 		for _, sp in m.warn or {} do
 			sp:destroy()

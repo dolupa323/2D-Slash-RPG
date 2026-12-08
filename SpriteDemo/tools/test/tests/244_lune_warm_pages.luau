@@ -1,7 +1,7 @@
 -- 「달의 계승자」 — 캐릭터 그림판을 미리 받아 띄워 두기(2026-12-05 S643 — client/lune/warm.luau · sprite.luau의 Sprite.new)
 --  사용자: "보스 왜이렇게 깜빡거리냐 보스전하면 계속 보스 나왔다가 안나왔다가 … 동작 전환할때 로드속도가 안나오는거같은데 최적화를 좀 해야겠는데 방식을"
 --  까닭: 보스 하나의 장이 그림판 16 ~ 31장에 흩어져(키 순서로 섞어 채웠다) 동작이 바뀔 때마다 아직 받지 않은 판으로 넘어갔다.
---  보는 것: ① 판을 캐릭터끼리 모았다 — 보스 하나가 쓰는 판의 수(용암 거인 말고 3장 이하) · 영웅 2장 이하
+--  보는 것: ① 판을 캐릭터끼리 모았다 — 보스 하나가 쓰는 판의 수(용암 거인 말고 4장 이하 — 12-08 S678 동작 사이를 잇느라 Aether의 장을 더 써서 3 → 4) · 영웅 2장 이하
 --   ② 그림이 생기면 그 캐릭터의 판을 모두 1점짜리 조각으로 띄운다(판마다 하나 · 같은 판을 두 번 놓지 않는다) · 실루엣 그림은 실루엣 판
 --   ③ 같은 캐릭터의 그림이 둘이면 하나가 없어져도 판을 쥐고 있다 · 다 없어지면 LINGER초 뒤에 조각을 치운다
 --   ④ 화면이 없으면(시험 · Stage.gui 없음) 아무것도 하지 않는다
@@ -44,7 +44,7 @@ runTest("판을 캐릭터끼리 모았다 — 보스 하나가 쓰는 판의 수
 	local bosses = { "sandcolossus", "towerlieutenant", "shadowarcher", "scoutcaptain", "fallenknight", "thiefboss", "sluicekeeper", "bellringer", "blackclaw", "blacktail", "sandwhale", "firstdragon", "olddragon" }
 	for _, b in bosses do
 		local n = pagesUsed(b)
-		expect(n >= 1 and n <= 3, ("%s: 판 %d장(3장 이하 — 전에는 16 ~ 23장)"):format(b, n))
+		expect(n >= 1 and n <= 4, ("%s: 판 %d장(4장 이하 — 전에는 16 ~ 23장)"):format(b, n))
 	end
 	local lava = pagesUsed("lavagiant")
 	expect(lava <= 14, ("용암 거인: 판 %d장(14장 이하 — 전에는 31장)"):format(lava))
