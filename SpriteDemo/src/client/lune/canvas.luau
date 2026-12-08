@@ -14,6 +14,12 @@ local G = require(ReplicatedStorage.shared.lune.config.game)
 
 local W, H = G.VIEW_W, G.VIEW_H
 local SIZE = Vector2.new(W, H)
+-- 찍은 줄만 지우고 올린다(2026-12-08 최적화 — 사용자 "게임이점점 무거워서 플레이시 랙이걸리는데"):
+--  전에는 이펙트가 있는 장마다 그림판 전체(384x216 = 331KB)를 지우고 통째로 올렸다(그림판 셋). Studio에서 잰 값(PC — 올리는 쪽의 CPU만):
+--  전체 올리기 23.8µs · 60줄 5.2µs · 전체 지우기 4.2µs · 60줄 1.1µs. 이제 이번 장에 찍은 줄(y0 ~ y1)과 화면에 남은 줄만
+--  BAND줄씩 나눈 띠로 올린다(띠마다 같은 크기의 버퍼를 한 번 만들어 다시 쓴다 — WritePixelsBuffer는 버퍼의 길이가 네모의 크기와 같아야 한다)
+local BAND = 24
+local BANDS = math.ceil(H / BAND)
 
 local Ctx = {}
 Ctx.__index = Ctx
@@ -26,6 +32,9 @@ local function newCtx(name: string)
 	self.packed = 0xffffffff
 	self.used = false -- 이번 장에 찍은 것이 있다
 	self.shown = false -- 화면에 지난 장의 그림이 남아 있다
+	self.y0, self.y1 = H, 0 -- 이번 장에 찍은 줄(y0 ≤ 줄 < y1 — 비었으면 y0 ≥ y1)
+	self.sy0, self.sy1 = H, 0 -- 화면에 올라가 있는 그림의 줄
+	self.stage = {} -- [띠] = 그 띠의 버퍼(올릴 때 옮겨 담는다)
 	local label = Instance.new("ImageLabel")
 	label.Name = name
 	label.BackgroundTransparency = 1
@@ -80,6 +89,12 @@ function Ctx:rect(x: number, y: number, w: number, h: number)
 		return
 	end
 	self.used = true
+	if y0 < self.y0 then
+		self.y0 = y0
+	end
+	if y1 > self.y1 then
+		self.y1 = y1
+	end
 	local buf = self.buf
 	if a >= 255 then
 		local v = self.packed
@@ -184,9 +199,12 @@ end
 -- 한 장을 시작한다: 지난 장을 지우고 카메라를 받는다
 function Ctx:begin(camX: number, camY: number)
 	if self.used then
-		buffer.fill(self.buf, 0, 0)
+		if self.y1 > self.y0 then
+			buffer.fill(self.buf, self.y0 * W * 4, 0, (self.y1 - self.y0) * W * 4) -- (지난 장에 찍은 줄만)
+		end
 		self.used = false
 	end
+	self.y0, self.y1 = H, 0
 	self.ox, self.oy = camX, camY
 	self.r, self.g, self.b, self.a, self.packed = 255, 255, 255, 255, 0xffffffff
 	self.label.Position = UDim2.fromOffset(camX, camY)
@@ -195,9 +213,33 @@ end
 -- 찍은 것을 화면에 올린다(찍은 것도 남은 것도 없으면 아무것도 하지 않는다)
 function Ctx:present()
 	if self.image and (self.used or self.shown) then
-		self.image:WritePixelsBuffer(Vector2.zero, SIZE, self.buf)
+		-- 이번 장에 찍은 줄 ∪ 화면에 남은 줄(지운 것도 올려야 화면에서 사라진다)
+		local a0, a1 = math.min(self.y0, self.sy0), math.max(self.y1, self.sy1)
+		if a1 > a0 then
+			local b0, b1 = a0 // BAND, (a1 - 1) // BAND
+			if b0 == 0 and b1 == BANDS - 1 then
+				self.image:WritePixelsBuffer(Vector2.zero, SIZE, self.buf) -- (모든 줄 — 한 번에)
+			else
+				for b = b0, b1 do
+					local top = b * BAND
+					local rows = math.min(BAND, H - top)
+					local st = self.stage[b]
+					if not st then
+						st = buffer.create(W * rows * 4)
+						self.stage[b] = st
+					end
+					buffer.copy(st, 0, self.buf, top * W * 4, W * rows * 4)
+					self.image:WritePixelsBuffer(Vector2.new(0, top), Vector2.new(W, rows), st)
+				end
+			end
+		end
 	end
 	self.shown = self.used
+	if self.used then
+		self.sy0, self.sy1 = self.y0, self.y1
+	else
+		self.sy0, self.sy1 = H, 0
+	end
 end
 
 local Canvas = {}

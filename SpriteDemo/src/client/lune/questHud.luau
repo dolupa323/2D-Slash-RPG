@@ -182,19 +182,39 @@ local function sizeButton(panel: Instance, plus: boolean)
 	end)
 end
 
+-- 판의 모양: 셈한 줄들(잡은 수 · 막대의 값 count · have · n은 빼고) · 판의 크기 · 길찾기 · 크기 단추 · 화면 틀.
+--  이것이 지난번과 같으면 판을 다시 짓지 않고 수와 막대만 고친다(2026-12-08 최적화 — 사용자 "게임이점점 무거워서 플레이시 랙이걸리는데":
+--  퀘스트 몬스터를 잡을 때마다 판(물체 약 115개)을 지우고 새로 지었다 — Studio PC에서 잰 값 한 번에 4.63ms)
+local NUMBERS = { count = true, have = true, n = true }
+local function shapeOf(t: any, parts: { string })
+	local keys = {}
+	for k in t do
+		if not NUMBERS[k] then
+			table.insert(keys, tostring(k))
+		end
+	end
+	table.sort(keys)
+	for _, k in keys do
+		table.insert(parts, k .. "=" .. tostring(t[k]))
+	end
+	table.insert(parts, "|")
+end
+local function shapeKey(rows, height: number, info, maxH: number): string
+	local parts = { tostring(height), tostring(maxH), tostring(QuestHud.navi), tostring(QuestHud.size), tostring(QuestHud.touch), tostring(QuestHud.bar), tostring(Stage.uiW), tostring(Stage.uiH), "|" }
+	shapeOf(info, parts)
+	for _, row in rows do
+		shapeOf(row, parts)
+	end
+	return table.concat(parts, ";")
+end
+QuestHud.steps = nil :: any -- [줄의 차례] = { text = 잡은 수의 글, bar = 막대, count = 적힌 수 } — 지어 둔 판의 「할 일」 줄들
+QuestHud.shape = nil :: string? -- 지어 둔 판의 모양(shapeKey)
+QuestHud.panel = nil :: Instance? -- 지어 둔 판(없으면 nil)
+
 -- book = 내 퀘스트의 상태 · names = 주민 id → 이름 · level = 내 레벨(길잡이를 셈한다 — 안 주면 길잡이를 적지 않는다) · daily = 받아 둔 일일 의뢰들(sim/daily.luau의 tracked)
 function QuestHud.set(book, names, level: number?, daily: any?)
 	local box = QuestHud.box
-	-- 스크롤한 자리를 기억해 둔다(아래에서 다시 그린 뒤 그 자리로)
-	if QuestHud.list and QuestHud.list.Parent then
-		QuestHud.scrollY = QuestHud.list.CanvasPosition.Y
-	end
-	QuestHud.list = nil
-	for _, child in box:GetChildren() do
-		child:Destroy()
-	end
 	last = { book, names, level, daily }
-	QuestHud.glow = nil
 	local maxH = if QuestHud.touch and QuestHud.bar and UI.touchBar and UI.touchBar.quest then UI.touchBar.quest.h else Panel.maxH(Stage.uiH, QuestHud.touch) -- (바로가기 줄의 알리미 높이가 따로 적혀 있을 때만 — 지금은 없어 새 배치와 같다 · 2026-11-14: 그 값을 지운 뒤에도 읽어 폰에서 오류가 났다)
 	-- (넘치는 이름 · 할 일은 두 줄로 — 영문: shared/lune/ui/questPanel.luau의 tall · 2026-11-16)
 	local rows, height, shown, guided, info = Panel.layout(book or {}, names, level, maxH, daily, QuestHud.size, function(text: string, width: number, font: string): boolean
@@ -206,11 +226,39 @@ function QuestHud.set(book, names, level: number?, daily: any?)
 	-- 적을 것이 하나도 없으면(어느 크기에서든) 판도 없다. 최소이거나, 중간인데 부탁만 받아 두었으면 머리줄(「진행 N」 · 단추)만 남는다
 	QuestHud.any = info.any
 	box.Visible = info.any and not QuestHud.covered
+	-- 모양이 그대로다(잡은 수만 올랐다): 수와 막대만
+	local shape = shapeKey(rows, height, info, maxH)
+	if shape == QuestHud.shape and QuestHud.steps and (not info.any or (QuestHud.panel ~= nil and QuestHud.panel.Parent == box)) then
+		for i, row in rows do
+			local st = QuestHud.steps[i]
+			if st and row.kind == "step" then
+				if st.count ~= row.count then
+					st.count = row.count
+					st.text:set(row.count)
+				end
+				st.bar:set(row.have / math.max(1, row.n))
+			end
+		end
+		return
+	end
+	QuestHud.shape = shape
+	QuestHud.steps = {}
+	-- 스크롤한 자리를 기억해 둔다(아래에서 다시 그린 뒤 그 자리로)
+	if QuestHud.list and QuestHud.list.Parent then
+		QuestHud.scrollY = QuestHud.list.CanvasPosition.Y
+	end
+	QuestHud.list = nil
+	QuestHud.panel = nil
+	for _, child in box:GetChildren() do
+		child:Destroy()
+	end
+	QuestHud.glow = nil
 	if not info.any then
 		return
 	end
 	local W, PAD, INNER = Panel.W, Panel.PAD, Panel.INNER
 	local panel = Ui.panel(box, 0, 0, W, info.view)
+	QuestHud.panel = panel
 	-- ① 머리줄
 	local mark = Kit.part(panel, QuestHud.MARK.new, PAD, 0)
 	mark.Position = UDim2.fromOffset(PAD, math.floor((Panel.HEAD - mark.Size.Y.Offset) / 2) + 1)
@@ -232,7 +280,7 @@ function QuestHud.set(book, names, level: number?, daily: any?)
 	QuestHud.list = list
 	QuestHud.scrollY = math.clamp(QuestHud.scrollY, 0, math.max(0, allH - winH))
 	list.CanvasPosition = Vector2.new(0, QuestHud.scrollY)
-	for _, row in rows do
+	for i, row in rows do
 		local ry = row.y - top
 		if row.kind == "quest" then
 			local tint = if row.tag == "main" then C.gold elseif row.tag == "job" then C.accent else C.lineHot
@@ -246,9 +294,10 @@ function QuestHud.set(book, names, level: number?, daily: any?)
 			end
 		elseif row.kind == "step" then
 			Ui.text(list, row.text, PAD + 2, ry, INNER - 2 - Panel.COUNT_W, { color = C.text, lines = if row.tall then 2 else 1 })
-			Ui.text(list, row.count, PAD, ry, INNER, { align = "right", color = C.accent })
+			local countText = Ui.text(list, row.count, PAD, ry, INNER, { align = "right", color = C.accent })
 			local bar = Ui.bar(list, PAD + 2, ry + LINE - 1 + (if row.tall then Panel.STEP_MORE else 0), INNER - 2, Panel.BAR_H, C.accent, C.panel2)
 			bar:set(row.have / math.max(1, row.n))
+			QuestHud.steps[i] = { text = countText, bar = bar, count = row.count }
 		elseif row.kind == "ready" then
 			local done = Kit.part(list, QuestHud.MARK.done, PAD + 2, ry)
 			done.Position = UDim2.fromOffset(PAD + 2, ry + math.floor((LINE - done.Size.Y.Offset) / 2))

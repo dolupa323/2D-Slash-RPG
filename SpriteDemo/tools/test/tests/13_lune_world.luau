@@ -1234,7 +1234,9 @@ do
 		end
 	end
 	eq(Quests.state(hq.quests, hq.level, "r1m2"), "ready", ("수습 검병 다섯을 잡았다(잡은 수 %d)"):format(killed))
-	expect(#got("Quests", pq) >= 5, "잡을 때마다 퀘스트의 상태가 온다")
+	-- (한 번의 판정으로 여럿을 잡으면 한 번만 온다 — 2026-12-08 최적화: 그 전에는 잡은 수만큼 왔다) — 받은 마지막 상태가 「다 잡았다」
+	local qs = got("Quests", pq)
+	expect(#qs >= 1 and Quests.state(qs[#qs].args[1], hq.level, "r1m2") == "ready", "잡으면 퀘스트의 상태가 온다(마지막에 온 것 = 다 잡았다)")
 	-- 돌려주기는 마을의 샛별에게
 	table.clear(sent)
 	handlers.Quest(pq, "complete", "r1m2")
@@ -1814,8 +1816,17 @@ do
 	hp.skills.ax_charge3 = 10
 	slam(full)
 	expect(hp.pass.surge > room.time, "넘치는 힘이 켜졌다")
-	local selfs = got("Self", pp)
-	expect(#selfs > 0 and (selfs[#selfs].args[1].surge or 0) > 2, "넘치는 힘이 켜지면 화면에 남은 시간을 알린다(화면이 2단계에서 모으기 시작한다)")
+	-- (잡지 않았으면 장치만(Kit — 2026-12-08 최적화: 둘째 값이 남은 초) · 잡았으면 내 상태 전체(Self) — 마지막으로 간 것을 본다)
+	local lastSurge = nil
+	for _, e in sent do
+		if e.player == pp and e.name == "Self" then
+			lastSurge = e.args[1].surge
+		elseif e.player == pp and e.name == "Kit" then
+			lastSurge = e.args[2]
+		end
+	end
+	expect((lastSurge or 0) > 2, "넘치는 힘이 켜지면 화면에 남은 시간을 알린다(화면이 2단계에서 모으기 시작한다)")
+	expect(#got("Kit", pp) > 0, "잡지 않은 타격의 넘치는 힘은 장치만(Kit)으로 간다")
 	place()
 	table.clear(sent)
 	castSlam(pp, hp.x, hp.y, 1, 0)

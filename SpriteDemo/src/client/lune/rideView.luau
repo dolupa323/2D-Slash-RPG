@@ -182,6 +182,21 @@ local function spotFor(scene, hx: number, hy: number, side: number, behind: numb
 	end
 	return hx
 end
+-- 서 있는 영웅 곁의 자리(위 spotFor)는 맵 · 자리 · 쪽 · 거리가 같으면 늘 같다 — 펫마다 기억해 두고 다시 쓴다
+--  (2026-12-08 최적화 — 사용자 "게임이점점 무거워서 플레이시 랙이걸리는데": 전에는 펫마다 1/60초마다 칸을 수십 번 읽었다. 마을에 서 있는 사람이 많을수록 컸다)
+function RideView:spotNear(scene, hx: number, hy: number, side: number): number
+	local c = self.spotC
+	if c and c.scene == scene and c.hx == hx and c.hy == hy and c.side == side and c.behind == self.behind then
+		return c.x
+	end
+	local x = spotFor(scene, hx, hy, side, self.behind)
+	if not c then
+		c = {}
+		self.spotC = c
+	end
+	c.scene, c.hx, c.hy, c.side, c.behind, c.x = scene, hx, hy, side, self.behind, x
+	return x
+end
 
 -- 영웅의 발밑 땅으로 옮긴다(메이플: 「lands on the ground under you」): 그 땅에서 영웅의 뒤 behind점(spotFor — 설 수 있는 곳)
 function RideView:warp(x: number, y: number, dir: number)
@@ -291,7 +306,7 @@ function RideView:petStep(now: number, hero, drops: any?, onPick: ((number, numb
 	else
 		local side = if hero.moving then -hero.dir elseif b.x < hero.x then -1 else 1
 		-- 영웅이 달리는 동안은 늘 영웅의 뒤(2026-10-21 — 뒤에 설 땅이 없으면 영웅의 앞으로 갈 곳이 바뀌어 곧게 달리는데도 펫이 앞뒤로 튀었다) · 서 있으면 설 수 있는 곳
-		tx = if hero.air or hero.moving then hero.x + side * self.behind else spotFor(scene, hero.x, hero.y, side, self.behind)
+		tx = if hero.air or hero.moving then hero.x + side * self.behind else self:spotNear(scene, hero.x, hero.y, side)
 		speed = math.min(P.max, P.base + P.per * math.abs(tx - b.x))
 	end
 	local d = tx - b.x

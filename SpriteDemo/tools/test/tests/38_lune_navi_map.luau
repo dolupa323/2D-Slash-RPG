@@ -447,6 +447,7 @@ do
 	end
 	local texts = {}
 	local panels, scrolls = {}, {}
+	local textSets, barSets = {}, {} -- 지어 둔 글 · 막대를 고친 값(판의 모양이 그대로일 때 — QuestHud.set이 수만 고친다 · 2026-12-08)
 	MOCK("Client/lune/ui/ui", {
 		COLOR = setmetatable({}, { __index = function(_, k) return k end }),
 		M = { small = 10, body = 12, smallLine = 14 },
@@ -475,9 +476,9 @@ do
 		group = function(parent, x, y, w, h, name) return frame(name, parent, x, y, w, h) end,
 		text = function(parent, text, x, y, width, opts)
 			table.insert(texts, { text = text, x = x, y = y, w = width, font = opts and opts.font or "small", parent = parent })
-			return { set = function() end }
+			return { set = function(_, v) table.insert(textSets, v) end }
 		end,
-		bar = function() return { set = function() end } end,
+		bar = function() return { set = function(_, k) table.insert(barSets, k) end } end,
 		hit = function(parent)
 			return { Activated = { Connect = function(_, fn) table.insert(hits, { frame = parent, fn = fn }) end } }
 		end,
@@ -764,6 +765,7 @@ do
 		table.clear(texts)
 		table.clear(panels)
 		table.clear(scrolls)
+		QuestHud.shape = nil -- (판을 새로 짓는 길을 본다 — 모양이 그대로일 때 수만 고치는 길은 아래에서 따로)
 		QuestHud.set(full, names, 30, daily2)
 	end
 	local function find(name: string)
@@ -867,6 +869,31 @@ do
 	scrolls[1].CanvasPosition = Vector2.new(0, 99999)
 	draw()
 	eq(scrolls[1].CanvasPosition.Y, scrolls[1].contentH - scrolls[1].h, "속이 줄어도 끝을 넘지 않는다")
+	-- 몬스터를 잡아 수만 올랐다(2026-12-08 최적화): 판을 다시 짓지 않고 그 줄의 수와 막대만 고친다
+	do
+		draw()
+		local panelsWas, textsWas = #panels, #texts
+		table.clear(textSets)
+		table.clear(barSets)
+		daily2[1].have = 4
+		QuestHud.set(full, names, 30, daily2)
+		eq(#panels, panelsWas, "수만 올랐으면 판을 다시 짓지 않는다")
+		eq(#texts, textsWas, "글도 새로 만들지 않는다")
+		expect(table.find(textSets, "4/8") ~= nil, "그 줄의 수를 고친다(4/8)")
+		expect(table.find(barSets, 0.5) ~= nil, "그 줄의 막대를 고친다(4/8 = 0.5)")
+		-- 다 잡았다(「의뢰 게시판으로」 줄로 바뀐다) = 모양이 바뀌었다: 다시 짓는다
+		daily2[1].have = 8
+		QuestHud.set(full, names, 30, daily2)
+		expect(#panels > panelsWas, "줄의 모양이 바뀌면 다시 짓는다")
+		-- 길찾기를 켜고 끄면(단추의 빛) 다시 짓는다
+		local panelsNow = #panels
+		QuestHud.navi = "daily:r1:2"
+		QuestHud.set(full, names, 30, daily2)
+		expect(#panels > panelsNow, "길찾기가 바뀌면 다시 짓는다")
+		QuestHud.navi = nil
+		daily2[1].have = 3
+		draw()
+	end
 	-- ② 「−」 한 번: 중간(중요한 것만) · 두 단추 다 누를 수 있다
 	hitOf("MinusHit").fn()
 	expect(QuestHud.size == Panel.MID and QuestHud.scrollY == 0, "최대에서 「−」 = 중간 · 맨 위부터")

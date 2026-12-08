@@ -304,7 +304,7 @@ function Others:update(now: number, party)
 		elseif o.grave then
 			o.grave.Visible = false
 		end
-		o.tag.Frame.Visible = true -- 자리는 boot가 정한다(이름표끼리 겹치지 않게 쌓는다 — tags())
+		-- (이름표를 보일지 · 자리는 boot가 정한다 — 이름표끼리 겹치지 않게 쌓는다: tags(). 2026-12-08 최적화: 여기서 먼저 켜면 가려질 이름표가 장마다 켜졌다 꺼졌다 했다)
 		local color = if party and party[id] then MINT else WHITE
 		if o.tagColor ~= color then
 			o.tagColor = color

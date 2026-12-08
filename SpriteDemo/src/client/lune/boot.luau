@@ -2443,7 +2443,12 @@ local function draw(dt: number)
 	--  리퍼(2026-11-09 사용자 "사신화를 쓸 수 있을 풀게이지가 되었을때 시각적으로 보여야하고"): 사신 게이지가 가득하면 사신화의 칸(묶음의 formReady · glowOf)
 	Hud.setGlow(state.actor ~= nil and state.actor.kit ~= nil and ((state.actor.kit.ready ~= nil and state.actor.kit.ready(state.actor.g) == true) or (state.actor.kit.formReady ~= nil and state.actor.kit.formReady(state.actor.g) == true) or (state.actor.kit.haloReady ~= nil and state.actor.kit.haloReady(state.actor.g) == true)), Cast.tone(CLASSES.classes[state.who].tone).n)
 	Touch.setGlow(Hud.glowOn, Hud.glowColor, Hud.glowK)
-	paintBuffs()
+	-- 버프 줄의 글은 초 단위다 — 0.1초마다만 다시 센다(2026-12-08 최적화: 전에는 장면마다 버프마다 글 · 설명의 표를 새로 지었다)
+	local clockNow = os.clock()
+	if clockNow - (state.buffPaintAt or -1) >= 0.1 then
+		state.buffPaintAt = clockNow
+		paintBuffs()
+	end
 	if not state.skill or state.dead then
 		clearPips()
 	end
@@ -2483,11 +2488,12 @@ local function draw(dt: number)
 end
 
 -- 장치의 모습을 화면에 옮긴다(내 상태가 올 때마다): 걸음 · 뛰는 힘의 배수 · 켜 둔 사출기의 칸 · 버프 자리(켜 둔 사출기) · 영혼과 열기(직업 묶음이 그린다)
-local function applyKit(me)
-	state.applyKit = applyKit -- (trySkill의 온오프가 누르는 순간 부른다 — 2026-11-25)
+--  applyKitLook = 장치의 모습만 · applyKit = 그것과 버프 · 다시 쓰기의 시간(내 상태 전체가 왔을 때).
+--  light = 장치만 바뀌었다(서버의 Kit — 2026-12-08 최적화: 살라맨더의 열기처럼 칠 때마다 바뀌는 것): 켜 둔 사출기가 그대로면 퀵슬롯 · 손가락 단추를 다시 칠하지 않는다
+local function applyKitLook(me, light: boolean?): boolean
 	local kit = me.kit
 	if not kit or not state.who then
-		return -- 아직 직업을 고르기 전
+		return false -- 아직 직업을 고르기 전
 	end
 	if state.body then
 		state.body.run, state.body.jump = me.run or 1, me.jump or 1
@@ -2544,9 +2550,19 @@ local function applyKit(me)
 			end
 		end
 	end
+	local same = state.kitOn == kit.on
 	state.kitOn = kit.on
-	Hud.setActive(active)
-	Touch.refresh()
+	if not (light and same) then
+		Hud.setActive(active)
+		Touch.refresh()
+	end
+	return true
+end
+local function applyKit(me)
+	state.applyKit = applyKit -- (trySkill의 온오프가 누르는 순간 부른다 — 2026-11-25)
+	if not applyKitLook(me) then
+		return -- 아직 직업을 고르기 전
+	end
 	-- 버프: 걸린 것(남은 시간은 화면이 센다) · 공격 속도 · 다시 쓰기까지 남은 시간
 	local view = me.buffs or { list = {}, cds = {} }
 	state.buffs, state.buffAt = view.list, state.now
@@ -2793,19 +2809,23 @@ end
 -- ---------- 서버가 알려 주는 것 ----------
 local function listen()
 	local myId = Players.LocalPlayer.UserId
-	Net.OnClient("Self", function(me)
-		local jobWas = state.me and state.me.job
-		-- 누르는 순간 바꾼 모드(trySkill의 온오프)를 서버가 아직 반영하기 전에 보낸 내 상태가 되돌리지 않게: 1.2초 안에는 화면의 모드를 지킨다(2026-11-25 사용자 "검, 가호 전환이 너무 딜레이가 심해 바로바로 전환이되어야해 … 가호상태에서 버프쓰고 전환하고 검공격하면 가호공격이 나가버려")
+	-- 누르는 순간 바꾼 모드(trySkill의 온오프)를 서버가 아직 반영하기 전에 보낸 내 상태가 되돌리지 않게: 1.2초 안에는 화면의 모드를 지킨다(2026-11-25 사용자 "검, 가호 전환이 너무 딜레이가 심해 바로바로 전환이되어야해 … 가호상태에서 버프쓰고 전환하고 검공격하면 가호공격이 나가버려")
+	--  (내 상태 전체(Self)와 장치만(Kit)이 같이 쓴다)
+	local function keepToggle(kit)
 		local pend = state.togglePend
-		if pend and me.kit then
-			if me.kit.on == pend.on then
+		if pend and kit then
+			if kit.on == pend.on then
 				state.togglePend = nil
 			elseif state.clock - pend.at < 1.2 then
-				me.kit.on = pend.on
+				kit.on = pend.on
 			else
 				state.togglePend = nil -- (서버가 받지 않았다 — 서버의 값으로)
 			end
 		end
+	end
+	Net.OnClient("Self", function(me)
+		local jobWas = state.me and state.me.job
+		keepToggle(me.kit)
 		state.me = me
 		KitSim.faceSkills(me.skills) -- 무니의 「가호」의 얼굴(<이름표>_g)을 그 스킬의 레벨로 읽는다(2026-11-20)
 		if state.sprite then
@@ -2980,6 +3000,21 @@ local function listen()
 		if state.me and typeof(hp) == "number" and typeof(maxHp) == "number" then
 			state.me.hp, state.me.maxHp = hp, maxHp
 			Hud.setHp(hp, maxHp)
+		end
+	end)
+	-- 장치만 바뀌었다(2026-12-08 최적화 — 서버 World.sendKit): 살라맨더의 열기 · 리퍼의 게이지 · 무니의 달 · 넘치는 힘은 칠 때마다 바뀐다.
+	--  전에는 그때마다 내 상태 전체(약 2.7KB — 스킬 · 칸 · 능력치 표)가 와서 열린 창까지 다시 그렸다. 이제 장치의 모습(Kit.view)과 넘치는 힘의 남은 초만
+	Net.OnClient("Kit", function(kit, surge)
+		local me = state.me
+		if not me or typeof(kit) ~= "table" then
+			return
+		end
+		keepToggle(kit)
+		me.kit = kit
+		me.surge = if typeof(surge) == "number" then surge else 0
+		state.surgeAt = if me.surge > 0 then state.clock + me.surge else 0
+		if applyKitLook(me, true) then
+			syncKit()
 		end
 	end)
 	Net.OnClient("Snap", function(key, list)

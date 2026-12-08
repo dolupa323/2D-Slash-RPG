@@ -337,6 +337,14 @@ function World.sendHp(s)
 	s.dirty = true
 	fire("Hp", s.player, s.hero.hp, s.hero.maxHp)
 end
+-- 장치만 바뀌었다(2026-12-08 최적화): 살라맨더의 열기 · 리퍼의 게이지 · 무니의 달 · 넘치는 힘은 칠 때마다 바뀐다 — 전에는 그때마다 내 상태 전체(Self)를 보냈다.
+--  화면(boot.luau의 Kit)은 장치의 모습만 고친다. 넘치는 힘의 남은 초는 selfView와 같은 셈
+function World.sendKit(s)
+	s.dirty = true
+	local here = s.scene and rooms[s.scene]
+	local surge = if here and s.hero.pass then math.max(0, s.hero.pass.surge - here.time) else 0
+	fire("Kit", s.player, Kit.view(s.hero), surge)
+end
 -- 눈꽃 여정(2026-11-27 — sim/winter.luau Winter.journeyMark · journeyTick): 새로 다 한 미션마다 알림 · 메뉴의 노란 점(내 상태)을 다시
 -- (World의 칸으로 — 이 파일의 맨 바깥 local이 로블록스의 한도 200에 닿아 있다)
 function World.winterJourney(s, done)
@@ -2357,6 +2365,17 @@ local function applyResult(cur, key: string, result)
 		toRoom(key, "Hits", cur.player.UserId, result.hits)
 	end
 	local grew = false
+	-- 한 번의 판정으로 여럿을 잡으면 사람마다 퀘스트 · 일일 의뢰 · 내 상태(파티원)를 끝에 한 번만 보낸다
+	--  (2026-12-08 최적화 — 사용자 "게임이점점 무거워서 플레이시 랙이걸리는데": 전에는 잡은 수만큼 보냈다 — 다섯을 잡으면 파티원마다 내 상태 다섯 번)
+	local pend = {}
+	local function later(gs)
+		local w = pend[gs]
+		if not w then
+			w = {}
+			pend[gs] = w
+		end
+		return w
+	end
 	local guard = if #result.kills > 0 then require(script.Parent.macroGuard) else nil -- 매크로 확인: 처치를 센다(2026-10-23)
 	for _, kill in result.kills do
 		-- 매크로 확인의 처치 = 그 몬스터를 실제로 때린 사람만(kill.hitters — 경험치를 나눠 받는 같은 맵의 파티원은 세지 않는다: 2026-10-26 파티를 맺고 잠수한 사람이 문제를 받았다)
@@ -2416,10 +2435,10 @@ local function applyResult(cur, key: string, result)
 					fire("Gain", gs.player, { xp = gain.xp, ups = gain.ups, level = gain.level })
 				end
 				if gain.ups > 0 then
-					fire("Quests", gs.player, Quests.view(gs.hero.quests)) -- 레벨이 되어 저절로 받은 퀘스트(전직 퀘스트)
+					later(gs).quests = true -- 레벨이 되어 저절로 받은 퀘스트(전직 퀘스트)
 				end
 				if gs ~= cur then
-					sendSelf(gs)
+					later(gs).self = true
 				end
 				grew = grew or gain.ups > 0
 			end
@@ -2431,12 +2450,12 @@ local function applyResult(cur, key: string, result)
 			if gs then
 				if #Quests.onKill(gs.hero.quests, kill.kind, key) > 0 then
 					gs.dirty = true
-					fire("Quests", gs.player, Quests.view(gs.hero.quests))
+					later(gs).quests = true
 				end
 				-- 일일 의뢰: 받아 둔 의뢰의 그 맵 · 그 몬스터면 센다
 				if Daily.onKill(gs.hero, kill.kind, SCENES.base(key) or key, os.time()) then -- (채널의 방 r1a1#c2도 그 맵의 의뢰로 — 2026-11-12)
 					gs.dirty = true
-					fire("DailyView", gs.player, (Daily.view(gs.hero, os.time())))
+					later(gs).daily = true
 				end
 				-- 모으는 물건은 사람마다 따로 굴려 그 사람의 것으로 땅에 떨어진다(그 사람에게만 보인다) — 주워야 숫자가 오른다
 				for n, q in Quests.drops(gs.hero.quests, kill.kind, key, questRng) do
@@ -2452,8 +2471,28 @@ local function applyResult(cur, key: string, result)
 			toRoom(key, "DropAdd", Room.dropView(d))
 		end
 	end
-	if #result.kills > 0 or result.kit or result.heal then
-		sendSelf(cur) -- 잡았다 · 장치의 모습이 바뀌었다(영혼 · 열기) · 체력을 되찾았다(생기 흡수)
+	for gs, w in pend do
+		if w.quests then
+			fire("Quests", gs.player, Quests.view(gs.hero.quests))
+		end
+		if w.daily then
+			fire("DailyView", gs.player, (Daily.view(gs.hero, os.time())))
+		end
+		if w.self then
+			sendSelf(gs)
+		end
+	end
+	-- 잡았다(경험치 · 달돈 · 퀘스트 · 게이지) = 내 상태 전체. 잡지 않았으면 바뀐 것만(2026-12-08 최적화 — 사용자 "게임이점점 무거워서 플레이시 랙이걸리는데"):
+	--  장치의 모습(영혼 · 열기 · 달)이면 Kit, 체력을 되찾았으면(생기 흡수) Hp — 살라맨더는 맞힐 때마다 열기가 올라 전에는 그때마다 약 2.7KB를 보냈다
+	if #result.kills > 0 then
+		sendSelf(cur)
+	else
+		if result.kit then
+			World.sendKit(cur)
+		end
+		if result.heal then
+			World.sendHp(cur)
+		end
 	end
 	if result.buffs then
 		sendBuffs(cur) -- 걸린 버프의 시간이 바뀌었다(꺼지지 않는 불: 폭주 중에 쓰러뜨렸다)

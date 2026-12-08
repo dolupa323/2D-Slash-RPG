@@ -471,7 +471,9 @@ function MobsView:update(now: number)
 		-- 쓰러뜨린 마지막 타: 띠가 비워지는 것이 보이게, 효과가 끝날 때까지는 띠를 남겨 둔다(쓰러지는 동안)
 		local last = m.state == "dead" and not m.def.story and m.barFx:busy()
 		m.bar.frame.Visible = m.hurt or last
-		m.tag.Frame.Visible = m.hurt -- 자리는 boot가 정한다(이름표끼리 겹치지 않게 쌓는다 — tags())
+		if not m.hurt then
+			m.tag.Frame.Visible = false -- 맞은 몬스터의 이름표는 boot가 켜고 자리를 정한다(이름표끼리 겹치지 않게 쌓는다 — tags() · 2026-12-08 최적화: 여기서 먼저 켜면 가려질 이름표가 장마다 켜졌다 꺼졌다 했다)
+		end
 		if m.hurt or last then
 			m.bar.frame.Position = UDim2.fromOffset(Overlay.x(m.x) - BAR_W / 2, Overlay.y(m.info.y - math.max(BAR_UP, MobsView.topOf(m) + 7))) -- 큰 몬스터 · 떠 있는 몬스터는 머리 위로 올린다
 		end
