@@ -575,7 +575,8 @@ end
 -- (8) 2026-12-08 the user: "일부직업 길드보스에서 타이밍맞춰서 각성기 두번돌린다 그리고 무니버프받고 들어가고 … 길드보스는 완전히 본인의 Dps를 증명하는장소여야해
 --  버그나, 외부버프가 적용되면안되는거야 자기가쓰는버프만 적용되야해":
 --   the awakening is once per entry (it was a 60 s cooldown inside a 60 s window = twice) · buffs someone else cast are taken off on entering (and if one gets in anyway) ·
---   the winter event's boss damage bonus does not count in the guardian's room (it still does against real bosses) · the player's own buffs stay
+--   the player's own buffs stay · the winter event's boss damage bonus (an event-wide bonus, not a buff) still counts against the guardian tree
+--   (2026-12-08 the user, angry, after I had taken it off: "이벤트 전체버프는 적용이되야지 그건 버프가아니라 개념이다른거잖아")
 do
 	local Awaken = req("ReplicatedStorage/shared/lune/sim/awaken")
 	local aw = Awaken.idOf("axion")
@@ -610,13 +611,13 @@ do
 	a.hero.wnBoss = nil
 	local plain = room:bossMul(a.hero, mob)
 	a.hero.wnBoss = 1.5
-	eq(room:bossMul(a.hero, mob), plain, "the winter event's boss damage +50% does not count against the guardian tree")
+	expect(math.abs(room:bossMul(a.hero, mob) - plain * 1.5) < 1e-9, "the winter event's boss damage +50% counts against the guardian tree too (an event bonus, not a buff)")
 	local field = World.room("hunt")
 	local fake = { def = { boss = true } }
 	a.hero.wnBoss = nil
 	local fieldPlain = field:bossMul(a.hero, fake)
 	a.hero.wnBoss = 1.5
-	expect(math.abs(field:bossMul(a.hero, fake) - fieldPlain * 1.5) < 1e-9, "... it still counts against a real boss")
+	expect(math.abs(field:bossMul(a.hero, fake) - fieldPlain * 1.5) < 1e-9, "... and against a real boss")
 	a.hero.wnBoss = nil
 	-- the awakening: once per entry
 	stand(pa, a, mob.x - 30, mob.y)

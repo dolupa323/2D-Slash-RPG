@@ -1967,9 +1967,6 @@ function Room:bossMul(hero, mob): number
 		return 1
 	end
 	local buff = hero.wnBoss or 1 -- 겨울 이벤트의 사냥 버프 「보스 피해 +%」(2026-11-24 — sim/winter.luau의 Winter.apply · 없으면 1)
-	if self.scene and self.scene.gboss then
-		buff = 1 -- 길드 보스의 방에는 이벤트의 덤이 들지 않는다(2026-12-08 사용자: "길드보스는 완전히 본인의 Dps를 증명하는장소 … 외부버프가 적용되면안되는거야")
-	end
 	if not RULES.bossClass then
 		return buff
 	end
