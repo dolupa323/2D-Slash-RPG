@@ -9176,5 +9176,13 @@ return {
 		["오늘 보상 판은 다 했다(하루 {n}판)"] = "No more reward runs today ({1} a day)",
 		["내 최고 {n}점"] = "My best {1} pts",
 		["오늘의 기록 {n}등"] = "Rank {1} in Today's Records",
+		["눈길 질주"] = "Snow Dash",
+		["눈길 질주 — 출발!"] = "Snow Dash — GO!",
+		["눈길 질주가 열려 있지 않다"] = "Snow Dash is not open",
+		["눈길 질주 결과"] = "Snow Dash Results",
+		["눈길 질주자"] = "Snow Dasher",
+		["눈길 질주를 #번 달린 사람"] = "Ran Snow Dash # times",
+		["질주왕"] = "Dash King",
+		["눈길 질주 한 판에 #점을 넘긴 사람"] = "Scored over # points in one Snow Dash run",
 	},
 }

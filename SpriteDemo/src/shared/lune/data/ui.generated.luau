@@ -100,7 +100,7 @@ return {
 		{ id = "countdown", name = "겨울 카운트다운", key = false, from = 1, menu = false, need = false },
 		{ id = "winter", name = "눈꽃 달밤", key = false, from = 1, menu = false, need = false },
 		{ id = "xmas", name = "크리스마스", key = false, from = 1, menu = false, need = false },
-		{ id = "race", name = "루돌프 레이싱", key = false, from = 1, menu = false, need = false },
+		{ id = "race", name = "눈길 질주", key = false, from = 1, menu = false, need = false },
 		{ id = "chick", name = "병아리 지원", key = false, from = 1, menu = false, need = false },
 		{ id = "yut", name = "윷놀이", key = false, from = 1, menu = true, need = false },
 		{ id = "notice", name = "공지", key = false, from = 1, menu = true, need = false },

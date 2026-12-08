@@ -13,6 +13,24 @@ local D = Race.DATA
 local W = D.words
 local HZ = Race.HZ
 
+-- 보이는 판(S687 사용자 "지금 너무 확대되어있어 조금더 넓은시야로": zoom 2 · 192 x 108 → 1.2 · 320 x 180)
+do
+	local G = req("ReplicatedStorage/shared/lune/config/game")
+	eq(D.view[1] * D.zoom, G.VIEW_W, "보이는 판의 폭 x 배율 = 게임 화면의 폭(판이 화면을 꽉 채운다)")
+	eq(D.view[2] * D.zoom, G.VIEW_H, "보이는 판의 높이 x 배율 = 게임 화면의 높이")
+	expect(D.zoom < 2 and D.view[1] >= 300, "S687: 전(2배 · 192점)보다 넓게 본다")
+	local cam0 = D.camTop or 0
+	for _, top in { D.course.start.top, D.course.top[1], D.course.top[2] } do
+		local k = (top - cam0) / D.view[2]
+		expect(k >= 0.6 and k <= 0.85, ("발판의 윗면(y %d)이 화면의 아래쪽에 있다(위에서 %.2f)"):format(top, k))
+	end
+	expect(D.view[1] - D.heroX >= 240, "캐릭터 앞으로 240점 이상 보인다(가장 빠를 때 1.4초)")
+	-- 배경의 층이 화면을 덮는다: 하늘은 위 끝부터 아래 끝까지 · 숲(마지막 층)은 발판의 가장 낮은 윗면보다 아래까지
+	local sky, near = D.art.layers[1], D.art.layers[#D.art.layers]
+	expect(sky.y <= 0 and sky.y + sky.h >= D.view[2], "하늘 층이 보이는 판의 위 · 아래를 덮는다")
+	expect(near.y + near.h >= D.course.top[2] - cam0 + 20, "숲 층이 발판 아래까지 내려온다")
+end
+
 -- ---------- 가짜 환경(진짜 Ui가 쓰는 것) ----------
 Rect = { new = function(a, b, c, d) return { Min = { X = a, Y = b }, Max = { X = c, Y = d } } end }
 local new0 = Instance.new

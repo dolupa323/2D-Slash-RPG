@@ -58,11 +58,26 @@ do
 	-- (2026-11-28 배너 = 「눈꽃 달밤」 창과 같은 그림 판: 내리는 눈의 수 · 오른쪽 그림 칸)
 	expect(type(T.flakes) == "number" and T.flakes >= 4 and T.flakes <= 40, "배너마다 내리는 눈의 수")
 	local CHARS_ALL = req("ReplicatedStorage/shared/lune/data/chars.generated")
+	-- "who@clip" = that sprite's clip · "me@clip" = every class has that clip (S687 banner/window: my class running)
+	local function standOk(chars, id: string): boolean
+		local who, clip = string.match(id, "^(.-)@(.+)$")
+		if not who then
+			return chars[id] ~= nil
+		end
+		local list = if who == "me" then { "riven", "axion", "reaper", "salamander", "mooni" } else { who }
+		for _, w in list do
+			local c = chars[w]
+			if not (c and c.clips and c.clips[clip]) then
+				return false
+			end
+		end
+		return true
+	end
 	for _, e in T.list do
 		expect(e.art == "pets" or e.art == "stamps", e.id .. ": 배너 오른쪽의 그림(펫 · 도장 판)")
 		if e.art == "pets" then
 			for _, id in e.pets do
-				expect(CHARS_ALL.chars[id] ~= nil, e.id .. ": 배너의 펫 그림이 있다 " .. id)
+				expect(standOk(CHARS_ALL.chars, id), e.id .. ": 배너의 펫 그림이 있다 " .. id)
 			end
 		end
 	end
@@ -442,13 +457,28 @@ do
 				end
 			end
 			expect(opened ~= nil and opened.id == "race" and opened.win == "race", code .. ": 루돌프 레이싱 배너의 「참여하기」 = 레이스 창")
-			-- 레이스 배너의 그림(꼬마 루돌프 · 선물 상자)이 설명 줄 아래 · 눈 덮인 땅 위에 선다(설명 줄과 겹치지 않게 — 키 lineY + 12까지)
+			-- 레이스 배너의 그림(S687: 내 캐릭터가 달린다 · 눈사람 · 얼음 결정 — 전에는 꼬마 루돌프 · 선물 상자)이 설명 줄 아래 · 눈 덮인 땅 위에 선다(설명 줄과 겹치지 않게 — 키 lineY + 12까지 · 달리는 동작은 가장 높은 장으로)
+			local raceClip, seen = {}, {}
+			for _, id in EventTab.find("race").pets do
+				local who, clip = string.match(id, "^(.-)@(.+)$")
+				if who == "me" then
+					who = "riven" -- (WinterScene.ME_DEFAULT — 시험에서는 내 직업을 넣지 않았다)
+				end
+				raceClip[who or id] = clip or "idle"
+			end
+			expect(raceClip.riven == "run" and raceClip.pet_xm_rudolph == nil, code .. ": S687 레이스 배너 = 달리는 캐릭터(루돌프가 아니다)")
 			for _, sp in sprites do
-				if sp.parent and (sp.who == "pet_xm_rudolph" or sp.who == "amb_xr_box") then
-					local f1 = sp.char.clips.idle.frames[1]
-					expect(S.h - S.ground - f1[5] >= S.lineY + 12, ("%s: 레이스 배너의 그림이 설명 줄 아래에 선다 %s(위 %d)"):format(code, sp.who, S.h - S.ground - f1[5]))
+				local clip = sp.parent and raceClip[sp.who]
+				if clip then
+					seen[sp.who] = true
+					local top = math.huge
+					for _, f in sp.char.clips[clip].frames do
+						top = math.min(top, S.h - S.ground - f[5])
+					end
+					expect(top >= S.lineY + 12, ("%s: 레이스 배너의 그림이 설명 줄 아래에 선다 %s(위 %d)"):format(code, sp.who, top))
 				end
 			end
+			expect(seen.riven and seen.amb_snowman and seen.amb_xr_ice, code .. ": 레이스 배너에 셋이 선다(달리는 캐릭터 · 눈사람 · 얼음 결정)")
 		end
 		-- 12월 8일(레이스를 연 날): 배너 셋 · 스크롤 없음
 		do

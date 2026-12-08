@@ -97,10 +97,26 @@ local bound = {}
 SERVICE("RunService", { BindToRenderStep = function(_, name, _p, fn) bound[name] = fn end, UnbindFromRenderStep = function(_, name) bound[name] = nil end })
 local RW = req("Client/lune/ui/raceWindow")
 
+-- "who@clip" = that sprite's clip · "me@clip" = every class has that clip (S687 banner/window: my class running)
+local function standOk(chars, id: string): boolean
+	local who, clip = string.match(id, "^(.-)@(.+)$")
+	if not who then
+		return chars[id] ~= nil
+	end
+	local list = if who == "me" then { "riven", "axion", "reaper", "salamander", "mooni" } else { who }
+	for _, w in list do
+		local c = chars[w]
+		if not (c and c.clips and c.clips[clip]) then
+			return false
+		end
+	end
+	return true
+end
 -- ① 자료: 세울 그림이 모두 캐릭터 판에 있다
 for _, id in K.stand do
-	expect(CHARS.chars[id] ~= nil, "그림 띠에 세울 그림이 있다 " .. id)
+	expect(standOk(CHARS.chars, id), "그림 띠에 세울 그림이 있다 " .. id)
 end
+expect(table.find(K.stand, "me@run") ~= nil and table.find(K.stand, "mount_xm_sleigh") == nil, "S687: 그림 띠 = 내 캐릭터가 달린다(썰매가 아니다)")
 
 for _, code in { "ko", "en", "es", "th", "ja" } do
 	Lang.set(code)

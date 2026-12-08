@@ -54,6 +54,7 @@ local Windows = require(script.Parent.ui.windows)
 local StatWindow = require(script.Parent.ui.statWindow)
 local SkillWindow = require(script.Parent.ui.skillWindow)
 local KeysWindow = require(script.Parent.ui.keysWindow)
+local WinterScene = require(script.Parent.ui.winterScene) -- (그림 띠의 "me@run" = 내 직업 — 아래 state.who · 2026-12-09 S687)
 local SoundWindow = require(script.Parent.ui.soundWindow) -- 설정(메뉴 → 「설정」 — 소리 · 화면)
 local ViewOpts = require(script.Parent.viewOpts) -- 화면 설정: 다른 사람의 스킬 효과 · 피해 숫자를 보일지(2026-10-18)
 local DailyWindow = require(script.Parent.ui.dailyWindow) -- 일일 의뢰(마을의 의뢰 게시판 앞에서 ↑)
@@ -4420,6 +4421,7 @@ function Boot.start()
 		Hud.markMenu("bag", #fullNow > 0 or state.betterNew(got.bag))
 		phoneMark()
 		state.who = got.self.class
+		WinterScene.me = state.who
 		state.dead, state.skill, state.party = false, nil, nil
 		table.clear(state.partySet) -- (앞 캐릭터의 파티원이 민트 이름으로 남지 않게 — 2026-11-19 검토 ③)
 		state.held = nil

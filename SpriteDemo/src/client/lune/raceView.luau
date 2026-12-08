@@ -29,6 +29,7 @@ local CO = D.course
 local VW, VH = D.view[1], D.view[2]
 local ZOOM = D.zoom
 local HX = D.heroX
+local CAM0 = D.camTop or 0 -- camera rest: world y at the top of the play view (S687 wider view: the platforms sit in the lower ~3/4)
 local DT = Race.DT
 local TITLE_H = 22 -- 큰 글씨(title)의 한 줄 높이
 RaceView.Z = 40 -- 화면 틀(Holder) 안의 차례: 게임 화면 View · 화면 틀 Ui(10) 위
@@ -94,7 +95,7 @@ end
 -- 발판 하나(눈 덮인 돌 띠를 가로로 잇고 · 아래를 돌로 메운다 · 양 끝에 어두운 한 점)
 local GT, GF = A.ground.top, A.ground.fill
 local LIP = A.ground.lip
-local BOTTOM = VH + 90 -- 발판 · 천장이 내려가는 끝(카메라가 위로 가도 비지 않게)
+local BOTTOM = CAM0 + VH + 90 -- 발판 · 천장이 내려가는 끝(카메라가 위로 가도 비지 않게)
 local function drawPlat(parent: Instance, p)
 	local w = p.x1 - p.x0
 	local top = p.top - LIP
@@ -477,7 +478,7 @@ function RaceView.open(id: number, seed: number)
 		pending = {},
 		holds = {},
 		camX = 0,
-		camY = 0,
+		camY = CAM0,
 		runT = 0,
 		hitT = 0,
 		endT = 0,
@@ -710,8 +711,8 @@ function RaceView.update(dt: number)
 	table.clear(st.ev)
 	-- 카메라: 몸이 화면의 HX에 · 머리가 위 끝에 닿으면 따라 올라간다
 	R.camX = st.x
-	local want = math.min(0, (st.y - D.body.h) - 12)
-	if st.y > VH then
+	local want = math.min(CAM0, (st.y - D.body.h) - 12)
+	if st.y > CAM0 + VH then
 		want = R.camY -- (떨어지는 몸은 따라가지 않는다)
 	end
 	R.camY += (want - R.camY) * math.min(1, dt * 8)
@@ -720,7 +721,7 @@ function RaceView.update(dt: number)
 	for _, L in ui.layers do
 		local l = L.def
 		local shift = (R.camX * l.f) % l.w
-		local ly = l.y + math.floor(-R.camY * l.f + 0.5)
+		local ly = l.y + math.floor(-(R.camY - CAM0) * l.f + 0.5)
 		for k, t in L.tiles do
 			t.Position = UDim2.fromOffset(math.floor((k - 1) * l.w - shift + 0.5), ly)
 		end

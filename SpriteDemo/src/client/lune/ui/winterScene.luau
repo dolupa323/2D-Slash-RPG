@@ -19,13 +19,30 @@ local function hex(h: string): Color3
 	return Color3.fromHex(h)
 end
 
--- 펫 · 탈것의 서기 첫 장의 보이는 폭 · 높이(점) — 없는 그림이면 0, 0
+-- 내 직업(boot가 캐릭터를 받을 때 넣는다) — 그림 띠의 "me@run" = 내 캐릭터가 달리는 모습(2026-12-09 S687 「눈길 질주」의 배너 · 창). 아직 모르면 리븐
+WinterScene.me = nil :: string?
+WinterScene.ME_DEFAULT = "riven"
+
+-- 그림 띠에 세울 것의 이름 → (그림 · 동작): "amb_snowman" = 그 그림의 서기 · "riven@run" = 그 그림의 run 동작 · "me@run" = 내 직업의 run 동작
+function WinterScene.parse(id: string): (string, string)
+	local who, clip = string.match(id, "^(.-)@(.+)$")
+	if not who then
+		return id, "idle"
+	end
+	if who == "me" then
+		who = WinterScene.me or WinterScene.ME_DEFAULT
+	end
+	return who, clip
+end
+
+-- 펫 · 탈것의 서기 첫 장(동작을 적었으면 그 동작의 첫 장)의 보이는 폭 · 높이(점) — 없는 그림이면 0, 0
 function WinterScene.sizeOf(id: string): (number, number)
-	if not Sprite.has(id) then
+	local who, clip = WinterScene.parse(id)
+	if not Sprite.has(who) then
 		return 0, 0
 	end
-	local c = CHARS.chars[id]
-	local f1 = c and c.clips and c.clips.idle and c.clips.idle.frames[1]
+	local c = CHARS.chars[who]
+	local f1 = c and c.clips and c.clips[clip] and c.clips[clip].frames[1]
 	return (f1 and f1[4]) or 0, (f1 and f1[5]) or 0
 end
 
@@ -158,13 +175,20 @@ function WinterScene.new(parent: Instance, x: number, y: number, w: number, h: n
 
 	-- 펫 하나를 세운다: 발의 가운데 = 판의 cx점 · 발 = 땅의 윗줄 → 세운 것(없는 그림이면 nil)
 	function scene.stand(id: string, cx: number)
-		if not Sprite.has(id) then
+		local who, clip = WinterScene.parse(id)
+		if not Sprite.has(who) then
 			return nil
 		end
-		local sp = Sprite.new(wf, id, 3)
-		local item = { sp = sp, x = cx / ratio, y = (g + 1) / ratio, phase = #sprites * 0.37, scale = 1 / Sprite.sizeOn(sp.char.size or 1) }
+		local sp = Sprite.new(wf, who, 3)
+		if not (sp.char.clips and sp.char.clips[clip]) then
+			clip = "idle" -- (그 동작이 없는 그림 — 서기)
+		end
+		-- 가운데에 기준점이 있는 소품(당근 · 얼음 결정 · 방울 — 달리기 판에서 떠 있게 그린 것)은 그림의 아래 끝이 땅에 닿게 올린다(S687 — 전에는 반쯤 눈에 묻혔다)
+		local f1 = sp.char.clips[clip].frames[1]
+		local sink = if f1 and sp.char.oy then math.max(0, (f1[7] or 0) + f1[5] - sp.char.oy) else 0
+		local item = { sp = sp, clip = clip, x = cx / ratio, y = (g + 1) / ratio - sink, phase = #sprites * 0.37, scale = 1 / Sprite.sizeOn(sp.char.size or 1) }
 		table.insert(sprites, item)
-		sp:set("idle", 1, item.x, item.y, 1, item.scale)
+		sp:set(clip, 1, item.x, item.y, 1, item.scale)
 		return item
 	end
 	-- 펫 여럿의 폭(판의 점) — 사이 gap점
@@ -201,7 +225,7 @@ function WinterScene.new(parent: Instance, x: number, y: number, w: number, h: n
 		end
 		for _, it in sprites do
 			if it.sp.label.Parent then
-				it.sp:set("idle", Sprite.frameAt(it.sp.char, "idle", t + it.phase, false), it.x, it.y, 1, it.scale)
+				it.sp:set(it.clip, Sprite.frameAt(it.sp.char, it.clip, t + it.phase, false), it.x, it.y, 1, it.scale)
 			end
 		end
 	end

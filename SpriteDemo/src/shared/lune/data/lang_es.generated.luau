@@ -9175,5 +9175,13 @@ return {
 		["오늘 보상 판은 다 했다(하루 {n}판)"] = "No quedan partidas con premio hoy ({1} al día)",
 		["내 최고 {n}점"] = "Mi récord {1} pts",
 		["오늘의 기록 {n}등"] = "Puesto {1} en los Récords de hoy",
+		["눈길 질주"] = "Carrera Nevada",
+		["눈길 질주 — 출발!"] = "Carrera Nevada — ¡YA!",
+		["눈길 질주가 열려 있지 않다"] = "La Carrera Nevada no está abierta",
+		["눈길 질주 결과"] = "Resultados de la Carrera Nevada",
+		["눈길 질주자"] = "Corredor Nevado",
+		["눈길 질주를 #번 달린 사람"] = "Corrió la Carrera Nevada # veces",
+		["질주왕"] = "Rey de la Carrera",
+		["눈길 질주 한 판에 #점을 넘긴 사람"] = "Hizo más de # puntos en una Carrera Nevada",
 	},
 }
