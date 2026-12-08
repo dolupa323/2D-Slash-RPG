@@ -2547,7 +2547,7 @@ function World.haloCheer(s, n: number?)
 	local k = math.clamp(n or H.need, 1, H.need)
 	local pow, life = H.dmg[k] / H.dmg[H.need], H.dur[k]
 	local function give(h)
-		Buffs.give(h, H.buff, pow, hero.x, hero.y)
+		Buffs.give(h, H.buff, pow, hero.x, hero.y, hero.id) -- (by = 건 사람 — 나 자신이면 Buffs.give가 비운다 · 길드 보스의 방은 남의 것을 걷는다)
 		h.buffs[H.buff].t, h.buffs[H.buff].dur = life, life
 	end
 	give(hero)
@@ -2595,7 +2595,7 @@ function World.buffOne(s, id: string, pow: number, reach: number)
 	end
 	if best then
 		hero.buffs[id] = nil -- 나에게 걸린 것을 그 사람에게 옮긴다
-		Buffs.give(best.hero, id, pow, hero.x, hero.y)
+		Buffs.give(best.hero, id, pow, hero.x, hero.y, hero.id)
 		s.oneBuff[id] = best
 		sendSelf(best)
 		sendBuffs(best)
@@ -2681,7 +2681,7 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 					local o = sessionOf[mid]
 					-- reach 9999 = 같은 맵의 파티원 모두(높이도 보지 않는다 — 2026-10-23: 120도트 위 · 아래 층의 파티원은 「같은 맵 모두」인데도 받지 못했다)
 					if o and o ~= s and (reach >= 9999 or (math.abs(o.hero.x - hero.x) <= reach and math.abs(o.hero.y - hero.y) <= math.min(reach, 120)) or (spot and math.abs(o.hero.x - spot.x) <= reach and math.abs(o.hero.y - spot.y) <= math.min(reach, 120))) then
-						Buffs.give(o.hero, id, pow, hero.x, hero.y)
+						Buffs.give(o.hero, id, pow, hero.x, hero.y, hero.id) -- (by = 건 사람 — 길드 보스의 방은 남이 건 버프를 걷는다 · 2026-12-08)
 						sendSelf(o)
 						sendBuffs(o)
 					end
@@ -7115,7 +7115,7 @@ function World.stepRoom(key, room, dt: number)
 				local hs = byId[e.hero]
 				local H = COMBAT.kit.mooni.halo
 				if hs and H and hs.hero.alive then
-					Buffs.give(hs.hero, H.ward, 1, hs.hero.x, hs.hero.y)
+					Buffs.give(hs.hero, H.ward, 1, hs.hero.x, hs.hero.y, e.by) -- (by = 치유한 사람 — 나 자신이면 비운다)
 					local life = H.cutT[math.clamp(e.n or H.need, 1, H.need)] -- (쓴 버블의 수만큼 오래 — 2026-11-23)
 					hs.hero.buffs[H.ward].t, hs.hero.buffs[H.ward].dur = life, life
 					sendSelf(hs)
@@ -9028,8 +9028,20 @@ function World.start()
 		s.gbBack = { scene = s.scene, x = s.hero.x, y = s.hero.y }
 		s.gbSum = 0
 		s.gbAt = World.now -- 들어간 때(안전망 — 아래 World.gbossGuard)
+		-- 남이 걸어 준 버프(파티원 · 무니의 버프 …)는 걷는다 — 제가 건 버프만 든다(2026-12-08 사용자: "무니버프받고 들어가고 … 자기가쓰는버프만 적용되야해" · sim/buffs.luau Buffs.dropOthers)
+		World.gbossOwnOnly(s)
 		instSerial += 1
 		moveTo(s, "in_gboss#" .. instSerial, sc.spawn.x + 30, sc.spawn.y)
+	end
+	-- 길드 보스의 방: 남이 걸어 준 버프를 걷는다(들어갈 때 · 방이 돌 때마다 — 혹시 들어온 것도). 걷었으면 화면에 알린다
+	function World.gbossOwnOnly(s): boolean
+		local h = s.hero
+		if not h or not h.buffs or #Buffs.dropOthers(h) == 0 then
+			return false
+		end
+		sendSelf(s)
+		sendBuffs(s)
+		return true
 	end
 	function World.gbossOut(s)
 		local b = s.gbBack
@@ -9154,6 +9166,7 @@ function World.start()
 		local g = room.gb
 		for _, s in here do
 			s.gbSum = g.sum
+			World.gbossOwnOnly(s) -- (남이 건 버프가 어떤 길로든 들어왔으면 걷는다 — 2026-12-08)
 		end
 		if g.t < g.time or g.done then
 			return

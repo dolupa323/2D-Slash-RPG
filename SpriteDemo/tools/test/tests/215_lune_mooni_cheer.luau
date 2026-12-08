@@ -121,6 +121,8 @@ do
 	-- pressing again keeps it on both (nothing is taken off anyone)
 	cast()
 	expect(Buffs.has(m.hero, ID) and Buffs.has(a.hero, ID), "party: pressing again refreshes both")
+	-- (2026-12-08) the buff remembers who cast it: the member's copy carries Mooni's number, Mooni's own copy none - the guild boss room takes the member's off (Buffs.dropOthers)
+	expect(a.hero.buffs[ID].by == m.hero.id and m.hero.buffs[ID].by == nil, "party: the member's buff says Mooni cast it, Mooni's own says nothing")
 	-- a member in another map: not
 	World.jump(pa, "r1a1")
 	a.hero.buffs[ID] = nil
@@ -140,6 +142,7 @@ do
 	cast()
 	expect(m.hero.kit.halo == 0 and a.hero.buffs[HALO.buff] ~= nil and m.hero.buffs[HALO.buff] ~= nil, "3 bubbles: all spent → 만월의 고취 on Mooni and the member")
 	expect(Buffs.has(a.hero, ID) and Buffs.has(m.hero, ID), "... and 달빛 고취 itself on both")
+	expect(a.hero.buffs[HALO.buff].by == m.hero.id and m.hero.buffs[HALO.buff].by == nil, "만월의 고취: the member's copy says Mooni cast it (2026-12-08)")
 	a.hero.buffs[ID] = nil
 	cast()
 	expect(Buffs.has(a.hero, ID), "the very next press (same tick, no bubbles left) still casts 달빛 고취 - no cooldown after spending bubbles")

@@ -3,7 +3,7 @@
 --   이 각성기는 기본적으로 쿨 60초에 보스에서는 한번밖에 못쓰고, 사냥터에서는 60초에 한번쓰는식으로 설계를한다"
 --  · 배우기: 스킬 포인트로 찍지 않는다 — 각성 퀘스트(awaken.quest — 윤슬 호수 메인 「계승의 시련」)를 마치면 레벨 1(마스터 1). 초기화 · 레벨 맞추기 · 불러오기를 거쳐도 남는다(Awaken.grant)
 --  · 무적: 쓰는 순간부터 guard초(combat.generated cast의 guard — 이펙트가 끝날 때까지) 어떤 피해도 받지 않는다(보스 기믹 · 즉사까지 — 제가 정한 것: 보스에서 한 번뿐인 「위기를 넘기는 한 번」)
---  · 다시 쓰기: 보스와 싸우는 방(Room:bossFight — 보스가 서 있다 · 주간 보스의 방)에서는 그 싸움에 한 번(방의 awakeUsed — 방이 새로 지어지면 다시) · 그 밖에서는 60초
+--  · 다시 쓰기: 보스와 싸우는 방(Room:bossFight — 보스가 서 있다 · 주간 보스의 방) · 길드 보스의 방(2026-12-08)에서는 그 싸움에 한 번(방의 awakeUsed — 방이 새로 지어지면 다시) · 그 밖에서는 60초
 --    보스 방에서 쓰면 다시 쓰기를 LOCK초로 잠가 칸이 어둡게 남는다 → 싸움이 끝나거나 방을 나가면(Awaken.release — 서버가 1초마다 본다) 60초로 돌아간다
 local root = script.Parent.Parent
 local CLASSES = require(root.data["classes.generated"])
@@ -58,6 +58,20 @@ function Awaken.guarding(h): boolean
 	return (h.awakeT or 0) > 0
 end
 
+-- 한 번만 쓰는 싸움인가: 보스와 싸우는 방(Room:bossFight) · 길드 보스의 방(scene.gboss — 수호목은 보스로 친다)
+--  2026-12-08 사용자: "일부직업 길드보스에서 타이밍맞춰서 각성기 두번돌린다 … 길드보스는 완전히 본인의 Dps를 증명하는장소여야해 버그나 … 적용되면안되는거야"
+--   — 길드 보스의 방은 보스가 서 있는 방이 아니라(Room:bossFight = false) 다시 쓰기가 60초였고, 재는 시간도 첫 타부터 60초라 첫 타와 끝 바로 앞에 두 번 들어갔다.
+--   이제 들어갈 때마다 한 번(방이 새로 지어진다 — in_gboss#<번호>). 나오면 잠금이 풀려 다시 쓰기 60초로
+function Awaken.once(room): boolean
+	if not room then
+		return false
+	end
+	if room.scene and room.scene.gboss then
+		return true
+	end
+	return room:bossFight()
+end
+
 -- 이 방에서 쓸 수 있는가: 보스와의 싸움에서 이미 썼으면 false
 function Awaken.can(room, h): boolean
 	return not (room and room.awakeUsed and room.awakeUsed[h.id])
@@ -67,7 +81,7 @@ end
 function Awaken.used(room, h, id: string, now: number)
 	local def = COMBAT.cast[id]
 	h.awakeT = math.max(h.awakeT or 0, (def and def.guard) or 4.4)
-	if room and room:bossFight() then
+	if Awaken.once(room) then
 		room.awakeUsed = room.awakeUsed or {}
 		room.awakeUsed[h.id] = true
 		h.cds[id] = now + Awaken.LOCK
@@ -83,7 +97,7 @@ function Awaken.release(h, room, now: number): boolean
 		return false
 	end
 	local fight = h.awakeLock
-	if room == fight and room:bossFight() then
+	if room == fight and Awaken.once(room) then
 		return false -- 아직 그 싸움 중이다(그 방에 있다)
 	end
 	if typeof(fight) == "table" and fight.awakeUsed then

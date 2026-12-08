@@ -572,4 +572,77 @@ do
 	-- the normal way still ends at exactly the limit: the room clock stops counting hits after time seconds
 	expect(D.boss.time == 60 and D.boss.tries == 0, "the limit is 60 seconds, entries are not limited (S614: tries 0)")
 end
+-- (8) 2026-12-08 the user: "일부직업 길드보스에서 타이밍맞춰서 각성기 두번돌린다 그리고 무니버프받고 들어가고 … 길드보스는 완전히 본인의 Dps를 증명하는장소여야해
+--  버그나, 외부버프가 적용되면안되는거야 자기가쓰는버프만 적용되야해":
+--   the awakening is once per entry (it was a 60 s cooldown inside a 60 s window = twice) · buffs someone else cast are taken off on entering (and if one gets in anyway) ·
+--   the winter event's boss damage bonus does not count in the guardian's room (it still does against real bosses) · the player's own buffs stay
+do
+	local Awaken = req("ReplicatedStorage/shared/lune/sim/awaken")
+	local aw = Awaken.idOf("axion")
+	expect(aw ~= nil, "axion has an awakening")
+	local own, other = nil, nil
+	for id, def in Buffs.data do
+		if def.who == "axion" and own == nil and not Buffs.hooks[id] then
+			own = id
+		end
+		if def.who == "mooni" and def.fx.dmg and other == nil then
+			other = id
+		end
+	end
+	expect(own ~= nil and other ~= nil, "an axion buff and a Mooni damage buff to try with")
+	run(1)
+	atClerk(pa, a)
+	a.hero.skills[aw] = 1
+	a.hero.cds[aw], a.hero.awakeLock = nil, nil
+	Buffs.give(a.hero, other, 1, a.hero.x, a.hero.y, b.hero.id) -- Mooni (b) put her buff on a
+	Buffs.give(a.hero, own, 1, a.hero.x, a.hero.y) -- a cast their own
+	expect(a.hero.buffs[other].by == b.hero.id and a.hero.buffs[own].by == nil, "the buffs remember who cast them")
+	local go = X(pa, "enter")
+	expect(go.ok, "a enters again: " .. tostring(go.why))
+	expect(a.hero.buffs[other] == nil, "entering the guardian's room takes off the buff Mooni cast")
+	expect(Buffs.has(a.hero, own), "... the player's own buff stays")
+	local room, mob = tree(a)
+	-- a buff from someone else that gets in by any way is taken off on the next step
+	Buffs.give(a.hero, other, 1, a.hero.x, a.hero.y, b.hero.id)
+	run(0.1)
+	expect(a.hero.buffs[other] == nil, "a buff from someone else inside the room is taken off at once")
+	-- the winter event's boss damage bonus
+	a.hero.wnBoss = nil
+	local plain = room:bossMul(a.hero, mob)
+	a.hero.wnBoss = 1.5
+	eq(room:bossMul(a.hero, mob), plain, "the winter event's boss damage +50% does not count against the guardian tree")
+	local field = World.room("hunt")
+	local fake = { def = { boss = true } }
+	a.hero.wnBoss = nil
+	local fieldPlain = field:bossMul(a.hero, fake)
+	a.hero.wnBoss = 1.5
+	expect(math.abs(field:bossMul(a.hero, fake) - fieldPlain * 1.5) < 1e-9, "... it still counts against a real boss")
+	a.hero.wnBoss = nil
+	-- the awakening: once per entry
+	stand(pa, a, mob.x - 30, mob.y)
+	handlers.Skill(pa, aw, 1, a.hero.x, a.hero.y, 1)
+	expect(room.awakeUsed ~= nil and room.awakeUsed[a.hero.id] == true, "the first awakening in the room is taken")
+	expect((a.hero.cds[aw] or 0) > World.now + 1000 and a.hero.awakeLock == room, "... and locks the awakening for this run")
+	run(4)
+	a.hero.cds[aw] = 0 -- (as if the old 60 s cooldown had run out near the end of the 60 s window)
+	handlers.Skill(pa, aw, 1, a.hero.x, a.hero.y, 1)
+	eq(a.hero.cds[aw], 0, "a second awakening in the same run is refused")
+	expect(a.hero.awakeLock == room, "... still locked while inside")
+	for _ = 1, 100 do
+		if a.scene == "ct" then
+			break
+		end
+		run(1)
+	end
+	eq(a.scene, "ct", "the run ends")
+	run(1.1)
+	expect(a.hero.awakeLock == nil and (a.hero.cds[aw] or 0) <= World.now + 60, "after the run the lock is gone (60 s cooldown)")
+	local again = X(pa, "enter")
+	expect(again.ok, "enter again")
+	local room3 = tree(a)
+	a.hero.cds[aw] = 0
+	expect(Awaken.can(room3, a.hero), "a new entry = a new room = the awakening once again")
+	run(D.boss.time + D.boss.wait + 12)
+	eq(a.scene, "ct", "back after the third run")
+end
 War.clock = os.time

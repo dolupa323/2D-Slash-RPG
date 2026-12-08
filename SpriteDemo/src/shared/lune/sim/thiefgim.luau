@@ -458,7 +458,7 @@ function Gim.tick(room, heroes, dt: number, events)
 					if h.alive then
 						local had = h.buffs[G.ember.buff]
 						local pow = math.min(G.ember.max, (if had and had.t > 0 then had.pow else 0) + 1)
-						Buffs.give(h, G.ember.buff, pow, e.x, e.y)
+						Buffs.give(h, G.ember.buff, pow, e.x, e.y, "gim") -- (보스 기믹이 건 것 — 남의 것으로 친다)
 						table.insert(events, { type = "buffs", hero = h.id })
 					end
 				end

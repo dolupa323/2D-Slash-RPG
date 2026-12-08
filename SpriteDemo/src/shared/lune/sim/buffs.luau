@@ -5,7 +5,7 @@
 --       big 몸이 두 배가 되고 기술이 닿는 거리(앞 · 위)가 그만큼 는다(거신) · echo 분신이 내 베기를 after초 뒤에 따라 벤다 — 그 타 피해의 그만큼(그림자 분신)
 --       near 걸어 둔 자리에서 이 거리 안에 있을 때만 듣는다 · party 파티원에게도 걸리는 거리(9999 = 같은 맵의 파티원 모두)
 --  세기에는 그 스킬의 레벨에 따른 배수(레벨 1에서 40% → 마스터 100%)를 곱한다 — 건 사람의 레벨로 정해져 버프에 같이 적힌다(pow). 파티원에게 걸린 것도 건 사람의 세기다.
---  캐릭터의 표에 얹는 것: h.buffs[스킬] = { t 남은 시간 · dur · pow 세기 · n 건 차례 · x, y 건 자리 } · h.cds[스킬] = 다시 쓸 수 있는 때(방의 시간). 둘 다 저장하지 않는다(나가면 사라진다).
+--  캐릭터의 표에 얹는 것: h.buffs[스킬] = { t 남은 시간 · dur · pow 세기 · n 건 차례 · x, y 건 자리 · by 남이 걸어 준 것이면 건 사람(Buffs.give) } · h.cds[스킬] = 다시 쓸 수 있는 때(방의 시간). 둘 다 저장하지 않는다(나가면 사라진다).
 --  걸리는 순간의 이펙트 · 걸려 있는 동안의 모습은 직업 묶음(shared/lune/kits)이 화면에서 그린다.
 local COMBAT = require(script.Parent.Parent.data["combat.generated"])
 local CLASSES = require(script.Parent.Parent.data["classes.generated"])
@@ -105,12 +105,33 @@ end
 Buffs.hooks = Buffs.hooks or {}
 
 -- 버프 하나를 얹는다(이미 있으면 새로 건 것으로 바뀐다 — 맨 뒤로 간다). pow = 세기 · (x, y) = 건 자리
-function Buffs.give(h, id: string, pow: number, x: number, y: number)
+--  by = 건 사람의 번호(파티원 · 무니의 달빛 고취 · 만월의 치유 …) 또는 "gim"(보스 기믹) — 내가 건 것이면 비운다.
+--   길드 보스의 방에서는 by가 있는 버프(남이 건 것)를 걷는다(2026-12-08 사용자: "길드보스는 완전히 본인의 Dps를 증명하는장소 … 자기가쓰는버프만 적용되야해" — Buffs.dropOthers)
+function Buffs.give(h, id: string, pow: number, x: number, y: number, by: any?)
 	local def = BUFF[id]
 	local hook = Buffs.hooks[id]
 	local dur = if hook and hook.dur then hook.dur(h) else def.dur
 	h.buffN += 1
-	h.buffs[id] = { t = dur, dur = dur, pow = pow, n = h.buffN, x = x, y = y }
+	h.buffs[id] = { t = dur, dur = dur, pow = pow, n = h.buffN, x = x, y = y, by = if by ~= nil and by ~= h.id then by else nil }
+end
+
+-- 남이 걸어 준 버프(by가 있는 것)를 모두 걷는다. 걷은 버프의 이름들을 돌려준다(없으면 빈 목록)
+local NONE = table.freeze({})
+function Buffs.dropOthers(h): { string }
+	local gone = nil
+	for id, b in h.buffs or NONE do
+		if b.by ~= nil then
+			gone = gone or {}
+			table.insert(gone, id)
+		end
+	end
+	if not gone then
+		return NONE -- (걷을 것이 없다 — 길드 보스의 방이 돌 때마다 부르니 새 표를 만들지 않는다)
+	end
+	for _, id in gone do
+		h.buffs[id] = nil
+	end
+	return gone
 end
 
 -- 건다: 배웠고 다시 쓰기가 끝났으면. now = 서버의 시간. 걸었으면 그 세기를 돌려준다(못 걸었으면 nil)
