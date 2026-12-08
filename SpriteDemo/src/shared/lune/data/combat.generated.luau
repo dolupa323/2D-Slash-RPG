@@ -2423,6 +2423,7 @@ return {
 						stagger3 = { 2, 8 },
 						under = { 1, 2 },
 					},
+					back = { spawn = 1, slamL = 2, palmL = 2, flickL = 1, throwR = 2, boil = 8, stagger = 4, shift2 = 1, spawn2 = 1, slamR = 2, grabR = 2, grab = 8, throwR2 = 1, fount = 2, boil2 = 8, stagger2 = 4, shift3 = 1, spawn3 = 1, flinch = 3, flinchL = 3, flinchR = 3, pulse = 3, boil3 = 2, stagger3 = 1, sink = 1, under = 1, rise = 1 },
 				},
 				fall = 4.3,
 				mark = "lava",

@@ -460,7 +460,12 @@ local function idleFrom(flow, clips, now: number, back): number
 	local c = clips.idle
 	if flow.clip ~= "idle" then
 		flow.idleAt = now
-		flow.idleFrom = (flow.clip and back[flow.clip]) or 1
+		-- 페이즈가 있는 보스(용암 거인 — flow.ph): 그 페이즈의 동작 이름(boil → boil3)의 장 = 그 페이즈 서기의 번호(2026-12-08 S679)
+		local k = flow.clip
+		if k and flow.ph and flow.ph > 1 and back[k .. flow.ph] then
+			k = k .. flow.ph
+		end
+		flow.idleFrom = (k and back[k]) or 1
 	end
 	return (flow.idleFrom - 1 + floor((now - flow.idleAt) * (c.fps or 8))) % #c.frames + 1
 end

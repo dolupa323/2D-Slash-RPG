@@ -5634,7 +5634,12 @@ local function idleFrom(flow, clips, now: number, back): number
 	local c = clips.idle
 	if flow.clip ~= "idle" then
 		flow.idleAt = now
-		flow.idleFrom = (flow.clip and back[flow.clip]) or 1
+		-- 페이즈가 있는 보스(용암 거인 — flow.ph): 그 페이즈의 동작 이름(boil → boil3)의 장 = 그 페이즈 서기의 번호(2026-12-08 S679)
+		local k = flow.clip
+		if k and flow.ph and flow.ph > 1 and back[k .. flow.ph] then
+			k = k .. flow.ph
+		end
+		flow.idleFrom = (k and back[k]) or 1
 	end
 	return (flow.idleFrom - 1 + floor((now - flow.idleAt) * (c.fps or 8))) % #c.frames + 1
 end
@@ -7072,7 +7077,7 @@ end
 MODULES['ReplicatedStorage/shared/lune/data/assets.generated'] = function(script, game, require, task, os, typeof, Vector2, Random, Color3, UDim2, Enum, Instance, warn, print, workspace, tick)
 -- 자동 생성 파일 — 직접 고치지 말 것(dino-workshop/tools/export_lune_game.mjs).
 -- 그림 파일 이름 → 로블록스 에셋 id. 비어 있으면 아직 올리지 않았거나 그림이 바뀐 것이다(tools/write_lune_ids.mjs).
-return { ["chars_1.png"] = "rbxassetid://105169636018382", ["chars_2.png"] = "rbxassetid://82139546767021", ["chars_3.png"] = "rbxassetid://98514507932653", ["chars_4.png"] = "rbxassetid://130708424019263", ["chars_5.png"] = "rbxassetid://89205054383242", ["chars_6.png"] = "rbxassetid://132351960447787", ["chars_7.png"] = "rbxassetid://128009273603850", ["chars_8.png"] = "rbxassetid://82789949008249", ["chars_9.png"] = "rbxassetid://89850883359018", ["chars_10.png"] = "rbxassetid://134609281149066", ["chars_11.png"] = "rbxassetid://70456618372507", ["chars_12.png"] = "rbxassetid://98658615831520", ["chars_13.png"] = "rbxassetid://70506544201142", ["chars_14.png"] = "rbxassetid://120198147866561", ["chars_15.png"] = "rbxassetid://106208411751689", ["chars_16.png"] = "rbxassetid://82673715256727", ["chars_17.png"] = "rbxassetid://112987655788458", ["chars_18.png"] = "rbxassetid://127987799720389", ["chars_19.png"] = "rbxassetid://129544750163918", ["chars_20.png"] = "rbxassetid://70500688328001", ["chars_21.png"] = "rbxassetid://122174475050291", ["chars_22.png"] = "rbxassetid://96962984923074", ["chars_23.png"] = "rbxassetid://135786013220308", ["chars_24.png"] = "rbxassetid://123850591008385", ["chars_25.png"] = "rbxassetid://77040047538368", ["chars_26.png"] = "rbxassetid://114640751958575", ["chars_27.png"] = "rbxassetid://92432643094531", ["chars_28.png"] = "rbxassetid://72656434021804", ["chars_29.png"] = "rbxassetid://87340930841600", ["chars_30.png"] = "rbxassetid://116227772955168", ["chars_31.png"] = "rbxassetid://121932215491815", ["chars_32.png"] = "rbxassetid://113900627329905", ["chars_33.png"] = "rbxassetid://124693393279793", ["chars_34.png"] = "rbxassetid://108142006330331", ["chars_35.png"] = "rbxassetid://72948097919567", ["chars_36.png"] = "rbxassetid://135591724003652", ["chars_37.png"] = "rbxassetid://130600818136534", ["chars_38.png"] = "rbxassetid://78729844850138", ["chars_39.png"] = "rbxassetid://119513086611353", ["chars_40.png"] = "rbxassetid://73238209760345", ["chars_41.png"] = "rbxassetid://136367151549745", ["chars_42.png"] = "rbxassetid://85534894181267", ["chars_43.png"] = "rbxassetid://103428314477203", ["chars_44.png"] = "rbxassetid://100127043320024", ["chars_45.png"] = "rbxassetid://140599480275787", ["chars_46.png"] = "rbxassetid://72039617287704", ["chars_47.png"] = "rbxassetid://90465227756950", ["chars_48.png"] = "rbxassetid://137851013360978", ["chars_49.png"] = "rbxassetid://112179528592253", ["chars_50.png"] = "rbxassetid://128353177463745", ["chars_51.png"] = "rbxassetid://129609142154255", ["chars_52.png"] = "rbxassetid://139156742701224", ["chars_53.png"] = "rbxassetid://124672254610098", ["chars_54.png"] = "rbxassetid://123998610973981", ["chars_55.png"] = "rbxassetid://126419386536071", ["chars_56.png"] = "rbxassetid://103732826040087", ["chars_57.png"] = "rbxassetid://140657278868604", ["chars_58.png"] = "rbxassetid://83286244691557", ["chars_59.png"] = "rbxassetid://87387189947386", ["chars_60.png"] = "rbxassetid://95369660498757", ["chars_61.png"] = "rbxassetid://107326769140833", ["chars_62.png"] = "rbxassetid://115733916890771", ["chars_63.png"] = "rbxassetid://77769060117843", ["chars_64.png"] = "rbxassetid://78748003544484", ["chars_65.png"] = "rbxassetid://111270348247515", ["chars_66.png"] = "rbxassetid://112337680715789", ["chars_67.png"] = "rbxassetid://140275647224441", ["chars_68.png"] = "rbxassetid://84165745848854", ["chars_69.png"] = "rbxassetid://139375058608311", ["chars_70.png"] = "rbxassetid://80739136257665", ["chars_71.png"] = "rbxassetid://71092936037422", ["chars_72.png"] = "rbxassetid://133097871919368", ["chars_73.png"] = "rbxassetid://92655807258551", ["chars_74.png"] = "rbxassetid://122751731939142", ["chars_75.png"] = "rbxassetid://116511819794449", ["chars_76.png"] = "rbxassetid://85378518393149", ["chars_77.png"] = "rbxassetid://134831763650623", ["chars_78.png"] = "rbxassetid://78600638213801", ["chars_79.png"] = "rbxassetid://135214292788527", ["chars_80.png"] = "rbxassetid://117948633093322", ["chars_81.png"] = "rbxassetid://91460245077796", ["chars_82.png"] = "rbxassetid://72074889190698", ["chars_mask_1.png"] = "rbxassetid://71476030729253", ["chars_mask_2.png"] = "rbxassetid://123693763408488", ["chars_mask_3.png"] = "rbxassetid://121668993282171", ["chars_mask_4.png"] = "rbxassetid://81216297408404", ["chars_mask_5.png"] = "rbxassetid://77824054413275", ["chars_mask_6.png"] = "rbxassetid://95241550309288", ["chars_mask_7.png"] = "rbxassetid://118265258662040", ["chars_mask_8.png"] = "rbxassetid://101475278704772", ["chars_mask_9.png"] = "rbxassetid://96635175097033", ["chars_mask_10.png"] = "rbxassetid://92954081035396", ["chars_mask_11.png"] = "rbxassetid://78911096922983", ["chars_mask_12.png"] = "rbxassetid://99207928203319", ["chars_mask_13.png"] = "rbxassetid://72995713698371", ["chars_mask_14.png"] = "rbxassetid://127067939677316", ["chars_mask_15.png"] = "rbxassetid://123920642337138", ["chars_mask_16.png"] = "rbxassetid://118580823184551", ["chars_mask_17.png"] = "rbxassetid://93953221881132", ["chars_mask_18.png"] = "rbxassetid://91413686037063", ["chars_mask_19.png"] = "rbxassetid://88884069950357", ["chars_mask_20.png"] = "rbxassetid://102222597446405", ["chars_mask_21.png"] = "rbxassetid://71987997381741", ["chars_mask_22.png"] = "rbxassetid://135734706527475", ["chars_mask_23.png"] = "rbxassetid://127109041614880", ["chars_mask_24.png"] = "rbxassetid://118416604126512", ["chars_mask_25.png"] = "rbxassetid://108277466188687", ["chars_mask_26.png"] = "rbxassetid://83308101694239", ["chars_mask_27.png"] = "rbxassetid://132121417477759", ["chars_mask_28.png"] = "rbxassetid://137758183849351", ["chars_mask_29.png"] = "rbxassetid://128267058476880", ["chars_mask_30.png"] = "rbxassetid://134732393344676", ["chars_mask_31.png"] = "rbxassetid://94997256793358", ["chars_mask_32.png"] = "rbxassetid://127056485652202", ["chars_mask_33.png"] = "rbxassetid://75215112660664", ["chars_mask_34.png"] = "rbxassetid://110135941469215", ["chars_mask_35.png"] = "rbxassetid://87017936304697", ["chars_mask_36.png"] = "rbxassetid://87112050871536", ["chars_mask_37.png"] = "rbxassetid://84905522641973", ["chars_mask_38.png"] = "rbxassetid://119573564200096", ["chars_mask_39.png"] = "rbxassetid://73036744116396", ["chars_mask_40.png"] = "rbxassetid://103355758083112", ["chars_mask_41.png"] = "rbxassetid://118996221757629", ["chars_mask_42.png"] = "rbxassetid://123734405894441", ["chars_mask_43.png"] = "rbxassetid://120586396930753", ["chars_mask_44.png"] = "rbxassetid://109564439031753", ["chars_mask_45.png"] = "rbxassetid://112602741228430", ["chars_mask_46.png"] = "rbxassetid://93631670535424", ["chars_mask_47.png"] = "rbxassetid://102190489575834", ["chars_mask_48.png"] = "rbxassetid://134553001441871", ["chars_mask_49.png"] = "rbxassetid://71182030989055", ["chars_mask_50.png"] = "rbxassetid://80482701595182", ["chars_mask_51.png"] = "rbxassetid://123238174003424", ["chars_mask_52.png"] = "rbxassetid://98241771936064", ["chars_mask_53.png"] = "rbxassetid://92920394521480", ["chars_mask_54.png"] = "rbxassetid://139510427216958", ["chars_mask_55.png"] = "rbxassetid://139115414904109", ["chars_mask_56.png"] = "rbxassetid://95877780739680", ["chars_mask_57.png"] = "rbxassetid://73725915530843", ["chars_mask_58.png"] = "rbxassetid://135220257500190", ["chars_mask_59.png"] = "rbxassetid://122142734943871", ["chars_mask_60.png"] = "rbxassetid://114053656387337", ["chars_mask_61.png"] = "rbxassetid://133036846340750", ["chars_mask_62.png"] = "rbxassetid://105695476176261", ["chars_mask_63.png"] = "rbxassetid://90514827097550", ["chars_mask_64.png"] = "rbxassetid://81662957834243", ["chars_mask_65.png"] = "rbxassetid://79410457171859", ["chars_mask_66.png"] = "rbxassetid://107189248307905", ["chars_mask_67.png"] = "rbxassetid://137424312842275", ["chars_mask_68.png"] = "rbxassetid://76540175997655", ["chars_mask_69.png"] = "rbxassetid://71979184147455", ["chars_mask_70.png"] = "rbxassetid://70762747131492", ["chars_mask_71.png"] = "rbxassetid://137864327946972", ["chars_mask_72.png"] = "rbxassetid://91249089140137", ["chars_mask_73.png"] = "rbxassetid://99673871038388", ["chars_mask_74.png"] = "rbxassetid://119414619670540", ["chars_mask_75.png"] = "rbxassetid://102060505969473", ["chars_mask_76.png"] = "rbxassetid://136326562923588", ["chars_mask_77.png"] = "rbxassetid://70604888563470", ["chars_mask_78.png"] = "rbxassetid://87165203993477", ["chars_mask_79.png"] = "rbxassetid://93673712563184", ["chars_mask_80.png"] = "rbxassetid://94043125452773", ["chars_mask_81.png"] = "rbxassetid://91130457499880", ["chars_mask_82.png"] = "rbxassetid://79113644062418", ["dye_body.png"] = "rbxassetid://127624519578127", ["dye_p_gold.png"] = "rbxassetid://104331930224723", ["dye_p_flame.png"] = "rbxassetid://133813992545868", ["dye_p_violet.png"] = "rbxassetid://85054134703645", ["dye_p_sky.png"] = "rbxassetid://123435859425254", ["dye_p_leaf.png"] = "rbxassetid://116124995294016", ["dye_p_silver.png"] = "rbxassetid://128974600024165", ["wskin_gold.png"] = "rbxassetid://127344703585737", ["wskin_lava.png"] = "rbxassetid://74898215727531", ["wskin_frost.png"] = "rbxassetid://115042416980545", ["wskin_shadow.png"] = "rbxassetid://89807695979579", ["sky.png"] = "rbxassetid://132220205436830", ["far.png"] = "rbxassetid://70389067240845", ["near_hunt.png"] = "rbxassetid://72094974796206", ["ground_hunt_1.png"] = "rbxassetid://124122137516265", ["props_hunt.png"] = "rbxassetid://123638305907560", ["near_town.png"] = "rbxassetid://135098639271756", ["ground_town_1.png"] = "rbxassetid://125524698830662", ["props_town.png"] = "rbxassetid://140704131356752", ["villagers.png"] = "rbxassetid://110310218867498", ["back_in_dojo.png"] = "rbxassetid://123526558736053", ["back_in_storage.png"] = "rbxassetid://136086571022108", ["back_in_store.png"] = "rbxassetid://104786944273081", ["back_in_elder.png"] = "rbxassetid://108350436672963", ["back_in_forge.png"] = "rbxassetid://74669737693063", ["back_in_hall.png"] = "rbxassetid://85771386359338", ["back_in_shrine.png"] = "rbxassetid://113277212188271", ["back_in_cellar.png"] = "rbxassetid://128001628966145", ["ground_r1a1_1.png"] = "rbxassetid://83422870736818", ["props_r1a1.png"] = "rbxassetid://124049677372987", ["ground_dream_1.png"] = "rbxassetid://86568380381663", ["ground_r1af_1.png"] = "rbxassetid://103216651480847", ["ground_r1a3_1.png"] = "rbxassetid://124425202970650", ["ground_r1a4_1.png"] = "rbxassetid://119900898562100", ["far_r1b1.png"] = "rbxassetid://135605898532339", ["near_r1b1.png"] = "rbxassetid://100112472273007", ["ground_r1b1_1.png"] = "rbxassetid://131538873933480", ["ground_r1b2_1.png"] = "rbxassetid://125436913697859", ["props_r1b2.png"] = "rbxassetid://95917677105921", ["ground_r1bv_1.png"] = "rbxassetid://136234171407413", ["far_r1b3.png"] = "rbxassetid://118137839897783", ["near_r1b3.png"] = "rbxassetid://78384160036601", ["ground_r1b3_1.png"] = "rbxassetid://128714839542604", ["far_r1cc.png"] = "rbxassetid://126898606308718", ["near_r1cc.png"] = "rbxassetid://111427056380401", ["ground_r1cc_1.png"] = "rbxassetid://140563003927168", ["wall_r1c1.png"] = "rbxassetid://97274081468167", ["ground_r1c1_1.png"] = "rbxassetid://135881037967181", ["ground_r1c2_1.png"] = "rbxassetid://105408422281804", ["ground_r1c3_1.png"] = "rbxassetid://135881037967181", ["far_r2a1.png"] = "rbxassetid://71001089643339", ["near_r2a1.png"] = "rbxassetid://108372695232877", ["ground_r2a1_1.png"] = "rbxassetid://97783772162382", ["props_r2a1.png"] = "rbxassetid://70810097220170", ["ground_r2a2_1.png"] = "rbxassetid://127167083533193", ["ground_r2af_1.png"] = "rbxassetid://119700029947186", ["ground_r2a3_1.png"] = "rbxassetid://96467128886126", ["ground_r2a4_1.png"] = "rbxassetid://91945530040703", ["far_r2b1.png"] = "rbxassetid://105088993635856", ["near_r2b1.png"] = "rbxassetid://129053830092616", ["ground_r2b1_1.png"] = "rbxassetid://85390131222251", ["ground_r2b2_1.png"] = "rbxassetid://76022564274420", ["ground_r2b3_1.png"] = "rbxassetid://129600416411291", ["ground_r2bs_1.png"] = "rbxassetid://112869600435913", ["ground_r2b4_1.png"] = "rbxassetid://132464048359953", ["ground_r2c1_1.png"] = "rbxassetid://128991620683760", ["props_r2c1.png"] = "rbxassetid://105448190402763", ["wall_r2c2.png"] = "rbxassetid://103202435470997", ["ground_r2c2_1.png"] = "rbxassetid://73281231351055", ["ground_r2c3_1.png"] = "rbxassetid://132180829815320", ["far_ct.png"] = "rbxassetid://97327830237568", ["near_ct.png"] = "rbxassetid://123959722179055", ["ground_ct_1.png"] = "rbxassetid://76598854780556", ["ground_ct_2.png"] = "rbxassetid://75898659253993", ["ground_ct_3.png"] = "rbxassetid://122444051043555", ["props_ct.png"] = "rbxassetid://103403912887244", ["ladder.png"] = "rbxassetid://97882390366255", ["far_port.png"] = "rbxassetid://123435927909095", ["near_port.png"] = "rbxassetid://109231585638799", ["ground_port_1.png"] = "rbxassetid://96286569225918", ["ground_port_2.png"] = "rbxassetid://93446056838006", ["props_port.png"] = "rbxassetid://131650925607849", ["wall_r3a1.png"] = "rbxassetid://129110072342137", ["ground_r3a1_1.png"] = "rbxassetid://87088338783793", ["ground_r3a2_1.png"] = "rbxassetid://110586607494872", ["ground_r3ah_1.png"] = "rbxassetid://128732417142452", ["ground_r3a3_1.png"] = "rbxassetid://121121631436780", ["ground_r3a4_1.png"] = "rbxassetid://78659249870034", ["ground_r3b1_1.png"] = "rbxassetid://128556194381664", ["ground_r3b2_1.png"] = "rbxassetid://72136610127139", ["wall_r3t.png"] = "rbxassetid://83371466762190", ["ground_r3t_1.png"] = "rbxassetid://80779483326638", ["ground_r3c1_1.png"] = "rbxassetid://107949167237091", ["ground_r3c2_1.png"] = "rbxassetid://90516991888429", ["ground_r3cs_1.png"] = "rbxassetid://83930224760652", ["ground_r3c3_1.png"] = "rbxassetid://135669932767298", ["far_r3d1.png"] = "rbxassetid://114699110116551", ["near_r3d1.png"] = "rbxassetid://137859042761236", ["ground_r3d1_1.png"] = "rbxassetid://131514299450626", ["props_r3d1.png"] = "rbxassetid://111207143102895", ["ground_r3d2_1.png"] = "rbxassetid://94076994673843", ["ground_r3d3_1.png"] = "rbxassetid://89817150928070", ["far_r4a1.png"] = "rbxassetid://98546761697916", ["near_r4a1.png"] = "rbxassetid://86561589617474", ["ground_r4a1_1.png"] = "rbxassetid://108280608888790", ["props_r4a1.png"] = "rbxassetid://88769369846274", ["ground_r4a2_1.png"] = "rbxassetid://85486681117642", ["ground_r4a3_1.png"] = "rbxassetid://96575068202180", ["ground_r4a4_1.png"] = "rbxassetid://136066894609962", ["wall_r4b1.png"] = "rbxassetid://98532234413640", ["ground_r4b1_1.png"] = "rbxassetid://88887931673327", ["ground_r4b2_1.png"] = "rbxassetid://79877230107216", ["wall_r4b3.png"] = "rbxassetid://107012347372334", ["ground_r4b3_1.png"] = "rbxassetid://83501151151882", ["ground_r4bh_1.png"] = "rbxassetid://102258199515663", ["ground_r4b4_1.png"] = "rbxassetid://106845009391566", ["wall_r4c1.png"] = "rbxassetid://71375264584180", ["ground_r4c1_1.png"] = "rbxassetid://91599845869889", ["wall_r4c2.png"] = "rbxassetid://88127748464340", ["ground_r4c2_1.png"] = "rbxassetid://129647369434522", ["props_r4c2.png"] = "rbxassetid://70404282297717", ["ground_r4ch_1.png"] = "rbxassetid://103369433709088", ["ground_r4c3_1.png"] = "rbxassetid://123743019321609", ["wall_r4d1.png"] = "rbxassetid://123616397829506", ["ground_r4d1_1.png"] = "rbxassetid://72127690724163", ["ground_r4d2_1.png"] = "rbxassetid://131406388678943", ["far_seat.png"] = "rbxassetid://120679010601692", ["near_seat.png"] = "rbxassetid://100563375056858", ["ground_seat_1.png"] = "rbxassetid://95415409535077", ["props_seat.png"] = "rbxassetid://119293609470834", ["ground_sea1_1.png"] = "rbxassetid://116609311030052", ["ground_sea2_1.png"] = "rbxassetid://93028389629730", ["ground_r3b3_1.png"] = "rbxassetid://103749580294335", ["ground_r3b5_1.png"] = "rbxassetid://96138875389062", ["ground_r3b4_1.png"] = "rbxassetid://122662700242947", ["ground_r4d3_1.png"] = "rbxassetid://80335588821204", ["ground_r4e1_1.png"] = "rbxassetid://71537759534162", ["wall_sea5.png"] = "rbxassetid://121989276042041", ["ground_sea5_1.png"] = "rbxassetid://120770918735711", ["ground_sea6_1.png"] = "rbxassetid://82216607848324", ["ground_r1c4_1.png"] = "rbxassetid://98020574553503", ["ground_r2b5_1.png"] = "rbxassetid://105288065839384", ["ground_wkbox_1.png"] = "rbxassetid://91338045795001", ["ground_wkbox_archer_1.png"] = "rbxassetid://76783003928708", ["ground_wkbox_knight_1.png"] = "rbxassetid://86674566769428", ["ground_wkbox_thief_1.png"] = "rbxassetid://107497770886334", ["ground_wkbox_warden_1.png"] = "rbxassetid://125429445548286", ["ground_wkbox_bell_1.png"] = "rbxassetid://116309926664175", ["ground_wkbox_lava_1.png"] = "rbxassetid://89526117578602", ["ground_r2c4_1.png"] = "rbxassetid://115753437369109", ["ground_r2c5_1.png"] = "rbxassetid://80549291242645", ["ground_r3d4_1.png"] = "rbxassetid://118468232445975", ["ground_r3d5_1.png"] = "rbxassetid://100717555626942", ["ground_r3d6_1.png"] = "rbxassetid://120057668342899", ["ground_r3d7_1.png"] = "rbxassetid://89481600072984", ["ground_r4d4_1.png"] = "rbxassetid://117778839393938", ["ground_sea8_1.png"] = "rbxassetid://100524578086246", ["ground_r4es_1.png"] = "rbxassetid://116527014968544", ["sky_r5t.png"] = "rbxassetid://115094931307777", ["far_r5t.png"] = "rbxassetid://87176302845580", ["near_r5t.png"] = "rbxassetid://107173119210909", ["ground_r5t_1.png"] = "rbxassetid://72343598896697", ["ground_r5t_2.png"] = "rbxassetid://134915391029217", ["props_r5t.png"] = "rbxassetid://74725830594250", ["ground_r5a1_1.png"] = "rbxassetid://104164531855746", ["props_r5a1.png"] = "rbxassetid://105275404792834", ["ground_r5a2_1.png"] = "rbxassetid://134258329528328", ["ground_r5a3_1.png"] = "rbxassetid://138584641470840", ["ground_r5s_1.png"] = "rbxassetid://117873643997862", ["sky_r5b1.png"] = "rbxassetid://87697309527214", ["far_r5b1.png"] = "rbxassetid://114827264150815", ["near_r5b1.png"] = "rbxassetid://121509956508831", ["ground_r5b1_1.png"] = "rbxassetid://80843145668570", ["props_r5b1.png"] = "rbxassetid://116985178699182", ["wall_r5b2.png"] = "rbxassetid://117974200114249", ["ground_r5b2_1.png"] = "rbxassetid://135789367554139", ["sky_r5c1.png"] = "rbxassetid://75179065632782", ["far_r5c1.png"] = "rbxassetid://131778910913423", ["near_r5c1.png"] = "rbxassetid://123549444582364", ["ground_r5c1_1.png"] = "rbxassetid://100837127853989", ["ground_r5c2_1.png"] = "rbxassetid://95795447202239", ["sky_r6t.png"] = "rbxassetid://88713782722808", ["far_r6t.png"] = "rbxassetid://80708526280522", ["near_r6t.png"] = "rbxassetid://128648491074129", ["ground_r6t_1.png"] = "rbxassetid://96203260688789", ["ground_r6t_2.png"] = "rbxassetid://129471345296459", ["ground_r6t_3.png"] = "rbxassetid://72088853396273", ["props_r6t.png"] = "rbxassetid://120353333011119", ["sky_r6a1.png"] = "rbxassetid://114015334008007", ["far_r6a1.png"] = "rbxassetid://124333681312095", ["near_r6a1.png"] = "rbxassetid://136111136359156", ["ground_r6a1_1.png"] = "rbxassetid://76628997477531", ["ground_r6a2_1.png"] = "rbxassetid://103115459704253", ["ground_r6b1_1.png"] = "rbxassetid://118452130259893", ["ground_r6a3_1.png"] = "rbxassetid://132817610945664", ["ground_r6a4_1.png"] = "rbxassetid://126741872953085", ["ground_r6c1_1.png"] = "rbxassetid://138698270231891", ["ground_r6a5_1.png"] = "rbxassetid://81860623263569", ["ground_r6p_1.png"] = "rbxassetid://127992760045470", ["props_r6p.png"] = "rbxassetid://135878478821970", ["ground_r6st_1.png"] = "rbxassetid://135090130191142", ["sky_r6q1.png"] = "rbxassetid://88713782722808", ["far_r6q1.png"] = "rbxassetid://95646304108147", ["near_r6q1.png"] = "rbxassetid://103313202283228", ["ground_r6q1_1.png"] = "rbxassetid://82610004869265", ["ground_r6q2_1.png"] = "rbxassetid://130487348662724", ["ground_r6q3_1.png"] = "rbxassetid://125423185467045", ["ground_r6q4_1.png"] = "rbxassetid://100800453543450", ["ground_r6g1_1.png"] = "rbxassetid://123949144519710", ["ground_r6g2_1.png"] = "rbxassetid://137946647763735", ["ground_r6g3_1.png"] = "rbxassetid://111364312950466", ["ground_r6a6_1.png"] = "rbxassetid://76628997477531", ["wall_r6w1.png"] = "rbxassetid://87549579191898", ["ground_r6w1_1.png"] = "rbxassetid://129095480387554", ["ground_r6w2_1.png"] = "rbxassetid://137203874395095", ["ground_r6w3_1.png"] = "rbxassetid://128608573876114", ["ground_r6w0_1.png"] = "rbxassetid://118939417239048", ["sky_r7t.png"] = "rbxassetid://136638008876878", ["far_r7t.png"] = "rbxassetid://101097164115721", ["near_r7t.png"] = "rbxassetid://92035178340165", ["ground_r7t_1.png"] = "rbxassetid://117922430485946", ["ground_r7t_2.png"] = "rbxassetid://79790504363579", ["props_r7t.png"] = "rbxassetid://124673206894148", ["wall_r7a1.png"] = "rbxassetid://95997094554370", ["ground_r7a1_1.png"] = "rbxassetid://111303562266563", ["ground_r7a2_1.png"] = "rbxassetid://90682085533519", ["ground_r7a3_1.png"] = "rbxassetid://90183720259273", ["ground_r7av_1.png"] = "rbxassetid://79222029198065", ["wall_r7b1.png"] = "rbxassetid://126739031941436", ["ground_r7b1_1.png"] = "rbxassetid://82766062024006", ["ground_r7b2_1.png"] = "rbxassetid://87309854832658", ["ground_r7b3_1.png"] = "rbxassetid://85425405958304", ["ground_r7bv_1.png"] = "rbxassetid://75718229128832", ["ground_r7bl_1.png"] = "rbxassetid://98680507742307", ["ground_r7c0_1.png"] = "rbxassetid://82376442378781", ["ground_r7c1_1.png"] = "rbxassetid://71798359168834", ["ground_r7c2_1.png"] = "rbxassetid://118080836605248", ["ground_r7ck_1.png"] = "rbxassetid://97821175220258", ["wall_r7d1.png"] = "rbxassetid://118756623702794", ["ground_r7d1_1.png"] = "rbxassetid://71384676504970", ["sky_r7d2.png"] = "rbxassetid://96500338615786", ["far_r7d2.png"] = "rbxassetid://102811343395672", ["near_r7d2.png"] = "rbxassetid://117995477701969", ["ground_r7d2_1.png"] = "rbxassetid://73530282662645", ["ground_r7d3_1.png"] = "rbxassetid://134956070393478", ["ground_r7d4_1.png"] = "rbxassetid://137634869891572", ["sky_r8t.png"] = "rbxassetid://138762155342525", ["far_r8t.png"] = "rbxassetid://83199661805216", ["near_r8t.png"] = "rbxassetid://84775247603359", ["ground_r8t_1.png"] = "rbxassetid://86890685524639", ["ground_r8t_2.png"] = "rbxassetid://91438682047781", ["props_r8t.png"] = "rbxassetid://88252502401370", ["sky_r8a1.png"] = "rbxassetid://140666968307330", ["far_r8a1.png"] = "rbxassetid://79102545984490", ["near_r8a1.png"] = "rbxassetid://85733943370433", ["ground_r8a1_1.png"] = "rbxassetid://90917171281271", ["ground_r8a2_1.png"] = "rbxassetid://114647096195230", ["ground_r8a3_1.png"] = "rbxassetid://123616259784431", ["ground_r8av_1.png"] = "rbxassetid://113922391736454", ["sky_r8b1.png"] = "rbxassetid://106611344293310", ["far_r8b1.png"] = "rbxassetid://78182313034494", ["near_r8b1.png"] = "rbxassetid://76367103829134", ["ground_r8b1_1.png"] = "rbxassetid://137159097104108", ["ground_r8b2_1.png"] = "rbxassetid://103446440717922", ["ground_r8b3_1.png"] = "rbxassetid://121172214897805", ["ground_r8bv_1.png"] = "rbxassetid://84580491912199", ["ground_r8bl_1.png"] = "rbxassetid://101315043982083", ["sky_r8c0.png"] = "rbxassetid://107093604665088", ["far_r8c0.png"] = "rbxassetid://95714690552778", ["near_r8c0.png"] = "rbxassetid://112455873204677", ["ground_r8c0_1.png"] = "rbxassetid://125628357868316", ["ground_r8c1_1.png"] = "rbxassetid://125088518600944", ["ground_r8c2_1.png"] = "rbxassetid://102118612723469", ["ground_r8ck_1.png"] = "rbxassetid://107736817847129", ["sky_r8d1.png"] = "rbxassetid://80679732624858", ["far_r8d1.png"] = "rbxassetid://76776207419542", ["near_r8d1.png"] = "rbxassetid://108868670098387", ["ground_r8d1_1.png"] = "rbxassetid://134277962268584", ["ground_r8d2_1.png"] = "rbxassetid://80128027593874", ["ground_r8d3_1.png"] = "rbxassetid://109763608205960", ["ground_r8d4_1.png"] = "rbxassetid://125619595301876", ["ground_r8fd_1.png"] = "rbxassetid://138804052029747", ["ground_wkbox_claw_1.png"] = "rbxassetid://129616730010736", ["sky_r9fd.png"] = "rbxassetid://102827516553643", ["far_r9fd.png"] = "rbxassetid://134738020733815", ["near_r9fd.png"] = "rbxassetid://105892327269169", ["ground_r9fd_1.png"] = "rbxassetid://129754038189964", ["props_r9fd.png"] = "rbxassetid://82807057324680", ["ground_wkbox_tail_1.png"] = "rbxassetid://134261704797843", ["sky_r9wh.png"] = "rbxassetid://137106887647395", ["far_r9wh.png"] = "rbxassetid://137917512341919", ["near_r9wh.png"] = "rbxassetid://132449244147687", ["ground_r9wh_1.png"] = "rbxassetid://130277119247955", ["ground_wkbox_whale_1.png"] = "rbxassetid://82701507923301", ["sky_r9cp.png"] = "rbxassetid://137106887647395", ["far_r9cp.png"] = "rbxassetid://137917512341919", ["near_r9cp.png"] = "rbxassetid://132449244147687", ["ground_r9cp_1.png"] = "rbxassetid://132947497488055", ["ground_wkbox_colossus_1.png"] = "rbxassetid://135413689956513", ["sky_r9t.png"] = "rbxassetid://79587836171727", ["far_r9t.png"] = "rbxassetid://124642761250453", ["near_r9t.png"] = "rbxassetid://102067396289360", ["ground_r9t_1.png"] = "rbxassetid://123294085503752", ["ground_r9t_2.png"] = "rbxassetid://136544735290760", ["ground_r9a1_1.png"] = "rbxassetid://94073460337910", ["ground_r9a2_1.png"] = "rbxassetid://73942752562768", ["ground_r9a3_1.png"] = "rbxassetid://80350736683683", ["ground_r9av_1.png"] = "rbxassetid://131340333522026", ["sky_r9b1.png"] = "rbxassetid://77350317152864", ["far_r9b1.png"] = "rbxassetid://86372687257182", ["near_r9b1.png"] = "rbxassetid://71175755874406", ["ground_r9b1_1.png"] = "rbxassetid://94246416090558", ["ground_r9b2_1.png"] = "rbxassetid://78744642160374", ["ground_r9b3_1.png"] = "rbxassetid://133705565077212", ["ground_r9bv_1.png"] = "rbxassetid://74948077601444", ["ground_r9bl_1.png"] = "rbxassetid://90129763024349", ["ground_r9c0_1.png"] = "rbxassetid://125092543795957", ["ground_r9c1_1.png"] = "rbxassetid://73039429864943", ["ground_r9c2_1.png"] = "rbxassetid://129780630717103", ["ground_r9ck_1.png"] = "rbxassetid://88777029014658", ["ground_r9d1_1.png"] = "rbxassetid://99811099981608", ["ground_r9d2_1.png"] = "rbxassetid://133732580459852", ["ground_r9d3_1.png"] = "rbxassetid://114877360178625", ["ground_r9d4_1.png"] = "rbxassetid://105139155489367", ["ground_r5a4_1.png"] = "rbxassetid://139407789223371", ["ground_r5a5_1.png"] = "rbxassetid://131021935148380", ["ground_r5a6_1.png"] = "rbxassetid://81392000467660", ["ground_r5a8_1.png"] = "rbxassetid://108557592109217", ["ground_r5a7_1.png"] = "rbxassetid://109757841632236", ["ground_r1bl_1.png"] = "rbxassetid://102105250491349", ["ground_r2bl_1.png"] = "rbxassetid://94977117622940", ["ground_r2cl_1.png"] = "rbxassetid://120682725194519", ["ground_r3al_1.png"] = "rbxassetid://84627906941424", ["ground_r3cl_1.png"] = "rbxassetid://81455567612452", ["ground_r4bl_1.png"] = "rbxassetid://103887471752415", ["ground_r4bm_1.png"] = "rbxassetid://116986872706531", ["ground_r4cm_1.png"] = "rbxassetid://124896963552012", ["ground_r4dm_1.png"] = "rbxassetid://92856917737887", ["ground_r5fd_1.png"] = "rbxassetid://106988142771032", ["ground_wkbox_first_1.png"] = "rbxassetid://132230459344069", ["ground_wkbox_wyrm_1.png"] = "rbxassetid://91401129071569", ["ground_r4cl_1.png"] = "rbxassetid://133911299211715", ["ground_r4dl_1.png"] = "rbxassetid://78653230925094", ["ground_r1bh_1.png"] = "rbxassetid://115812173236187", ["ground_r2ah_1.png"] = "rbxassetid://118410034190596", ["ground_r2bh_1.png"] = "rbxassetid://132009986769568", ["ground_r3bh_1.png"] = "rbxassetid://96556557013634", ["ground_r4ah_1.png"] = "rbxassetid://92032601099726", ["ground_r4dh_1.png"] = "rbxassetid://89555109280377", ["ground_sea3_1.png"] = "rbxassetid://73022952797720", ["ground_seaf_1.png"] = "rbxassetid://136179698367792", ["ground_sea4_1.png"] = "rbxassetid://133488858131653", ["ground_sea7_1.png"] = "rbxassetid://124740971075210", ["ground_dg1_1.png"] = "rbxassetid://102570354131734", ["ground_dg2_1.png"] = "rbxassetid://101634884884276", ["ground_dg3_1.png"] = "rbxassetid://132009986769568", ["ground_dg4_1.png"] = "rbxassetid://82381509326127", ["ground_dg5_1.png"] = "rbxassetid://83865675848186", ["ground_dg6_1.png"] = "rbxassetid://118281609363985", ["ground_dg7_1.png"] = "rbxassetid://89481600072984", ["ground_dg8_1.png"] = "rbxassetid://82580668480525", ["ground_dg9_1.png"] = "rbxassetid://73094631804062", ["ground_dg10_1.png"] = "rbxassetid://119381708655579", ["ground_dg11_1.png"] = "rbxassetid://139731007351262", ["ground_dg12_1.png"] = "rbxassetid://139731007351262", ["ground_dg13_1.png"] = "rbxassetid://97450255721297", ["back_ct_store.png"] = "rbxassetid://126366947246540", ["back_ct_smith.png"] = "rbxassetid://136337303330969", ["back_ct_storage.png"] = "rbxassetid://134573437628573", ["back_ct_auction.png"] = "rbxassetid://111002919148565", ["back_ct_office.png"] = "rbxassetid://130229467844565", ["back_ct_harbor.png"] = "rbxassetid://96974337406579", ["back_ct_inn.png"] = "rbxassetid://110896398622871", ["back_ct_fisher.png"] = "rbxassetid://128557373754841", ["back_ct_stable.png"] = "rbxassetid://110252516764726", ["back_ct_spice.png"] = "rbxassetid://117260792010676", ["back_ct_guardpost.png"] = "rbxassetid://77243987648482", ["back_ct_musician.png"] = "rbxassetid://117717247885748", ["back_ct_flower.png"] = "rbxassetid://111657630555738", ["back_ct_oldhouse.png"] = "rbxassetid://98177958007897", ["back_ct_scribe.png"] = "rbxassetid://91218960586498", ["back_ct_maid.png"] = "rbxassetid://129403102377941", ["back_ct_castle.png"] = "rbxassetid://131842355562662", ["back_ct_terrace.png"] = "rbxassetid://82185564261733", ["vista_ct_terrace.png"] = "rbxassetid://72001134778535", ["back_ct_tower.png"] = "rbxassetid://111423026181041", ["back_r5_hut.png"] = "rbxassetid://114987848254757", ["back_r5_fame.png"] = "rbxassetid://85771386359338", ["back_r6_fame.png"] = "rbxassetid://85771386359338", ["back_r7_fame.png"] = "rbxassetid://85771386359338", ["back_r8_fame.png"] = "rbxassetid://85771386359338", ["back_r9_fame.png"] = "rbxassetid://85771386359338", ["sea_ship_out.png"] = "rbxassetid://80754181448263", ["ship_ship_out.png"] = "rbxassetid://92462106500365", ["sea_ship_home.png"] = "rbxassetid://126176094324469", ["ship_ship_home.png"] = "rbxassetid://102557987604449", ["sea_ship_sea_out.png"] = "rbxassetid://126176094324469", ["ship_ship_sea_out.png"] = "rbxassetid://102557987604449", ["sea_ship_sea_home.png"] = "rbxassetid://126176094324469", ["ship_ship_sea_home.png"] = "rbxassetid://102557987604449", ["sea_air_out.png"] = "rbxassetid://112775081132374", ["ship_air_out.png"] = "rbxassetid://108949678734397", ["sea_air_home.png"] = "rbxassetid://112775081132374", ["ship_air_home.png"] = "rbxassetid://108949678734397", ["sea_whale_out.png"] = "rbxassetid://130891657693390", ["ship_whale_out.png"] = "rbxassetid://121703751250679", ["sea_canal_out.png"] = "rbxassetid://126176094324469", ["ship_canal_out.png"] = "rbxassetid://102557987604449", ["sea_canal_home.png"] = "rbxassetid://126176094324469", ["ship_canal_home.png"] = "rbxassetid://102557987604449", ["sea_air_clock.png"] = "rbxassetid://112775081132374", ["ship_air_clock.png"] = "rbxassetid://108949678734397", ["sea_air_capital.png"] = "rbxassetid://112775081132374", ["ship_air_capital.png"] = "rbxassetid://108949678734397", ["sea_air_north.png"] = "rbxassetid://112775081132374", ["ship_air_north.png"] = "rbxassetid://108949678734397", ["sea_air_northhome.png"] = "rbxassetid://112775081132374", ["ship_air_northhome.png"] = "rbxassetid://108949678734397", ["sea_sand_south.png"] = "rbxassetid://124188795229074", ["ship_sand_south.png"] = "rbxassetid://102557987604449", ["sea_sand_north.png"] = "rbxassetid://122722514873105", ["ship_sand_north.png"] = "rbxassetid://102557987604449", ["sea_whale_home.png"] = "rbxassetid://140687238273307", ["ship_whale_home.png"] = "rbxassetid://83495591793026", ["back_ct_guild.png"] = "rbxassetid://72475772917295", ["props_ct_guild.png"] = "rbxassetid://120814372999055", ["back_in_gboss.png"] = "rbxassetid://94505774173047", ["worldmap_r1.png"] = "rbxassetid://102843140318075", ["worldmap_city.png"] = "rbxassetid://122109754685398", ["worldmap_r2.png"] = "rbxassetid://100140236436154", ["worldmap_sea.png"] = "rbxassetid://92576107471427", ["worldmap_r3.png"] = "rbxassetid://139284205415304", ["worldmap_r4.png"] = "rbxassetid://140105596121121", ["worldmap_r5.png"] = "rbxassetid://124153921567943", ["worldmap_r6.png"] = "rbxassetid://140177311731814", ["worldmap_r7.png"] = "rbxassetid://71825796333472", ["worldmap_r8.png"] = "rbxassetid://120634742462263", ["worldmap_r9.png"] = "rbxassetid://129923565762434", ["worldmap_world.png"] = "rbxassetid://83542031867796", ["ui_kit.png"] = "rbxassetid://125977554756948", ["font_small_1.png"] = "rbxassetid://105450659975716", ["font_small_2.png"] = "rbxassetid://107436252829336", ["font_small_o_1.png"] = "rbxassetid://97414893618224", ["font_small_o_2.png"] = "rbxassetid://103679168006398", ["font_body_o_1.png"] = "rbxassetid://111645782980424", ["font_body_o_2.png"] = "rbxassetid://83949705319808", ["font_body_o_3.png"] = "rbxassetid://122937040402111", ["font_more_body.png"] = "rbxassetid://130883842305341", ["font_more_title.png"] = "rbxassetid://131806764318627", ["font_more_title_2.png"] = "rbxassetid://81423911847487", ["font_more_small.png"] = "rbxassetid://108183552852687", ["font_more_small_o.png"] = "rbxassetid://102606667635554", ["font_more_body_o.png"] = "rbxassetid://126974346186880", ["portal.png"] = "rbxassetid://73946472428073", ["title_sky.png"] = "rbxassetid://127573656029589", ["title_clouds.png"] = "rbxassetid://89882326454014", ["title_ridge.png"] = "rbxassetid://129071355183212", ["title_logo.png"] = "rbxassetid://114259324331432", ["title_logo_en.png"] = "rbxassetid://137720983643436", ["cine_mural_axion.png"] = "rbxassetid://75681092154576", ["cine_mural_riven.png"] = "rbxassetid://99331828874405", ["cine_mural_reaper.png"] = "rbxassetid://76473369861673", ["cine_mural_mooni.png"] = "rbxassetid://112784522891949", ["cine_mural_salamander.png"] = "rbxassetid://106361966737710", ["shop_bg.png"] = "rbxassetid://108894476720705", ["bossbar.png"] = "rbxassetid://88141973924954" }
+return { ["chars_1.png"] = "rbxassetid://105169636018382", ["chars_2.png"] = "rbxassetid://82139546767021", ["chars_3.png"] = "rbxassetid://98514507932653", ["chars_4.png"] = "rbxassetid://130708424019263", ["chars_5.png"] = "rbxassetid://89205054383242", ["chars_6.png"] = "rbxassetid://132351960447787", ["chars_7.png"] = "rbxassetid://128009273603850", ["chars_8.png"] = "rbxassetid://82789949008249", ["chars_9.png"] = "rbxassetid://89850883359018", ["chars_10.png"] = "rbxassetid://134609281149066", ["chars_11.png"] = "rbxassetid://70456618372507", ["chars_12.png"] = "rbxassetid://98658615831520", ["chars_13.png"] = "rbxassetid://70506544201142", ["chars_14.png"] = "rbxassetid://120198147866561", ["chars_15.png"] = "rbxassetid://106208411751689", ["chars_16.png"] = "rbxassetid://82673715256727", ["chars_17.png"] = "rbxassetid://112987655788458", ["chars_18.png"] = "rbxassetid://127987799720389", ["chars_19.png"] = "rbxassetid://129544750163918", ["chars_20.png"] = "rbxassetid://70500688328001", ["chars_21.png"] = "rbxassetid://122174475050291", ["chars_22.png"] = "rbxassetid://96962984923074", ["chars_23.png"] = "rbxassetid://135786013220308", ["chars_24.png"] = "rbxassetid://123850591008385", ["chars_25.png"] = "rbxassetid://77040047538368", ["chars_26.png"] = "rbxassetid://114640751958575", ["chars_27.png"] = "rbxassetid://92432643094531", ["chars_28.png"] = "rbxassetid://72656434021804", ["chars_29.png"] = "rbxassetid://87340930841600", ["chars_30.png"] = "rbxassetid://116227772955168", ["chars_31.png"] = "rbxassetid://121932215491815", ["chars_32.png"] = "rbxassetid://113900627329905", ["chars_33.png"] = "rbxassetid://124693393279793", ["chars_34.png"] = "rbxassetid://108142006330331", ["chars_35.png"] = "rbxassetid://72948097919567", ["chars_36.png"] = "rbxassetid://135591724003652", ["chars_37.png"] = "rbxassetid://130600818136534", ["chars_38.png"] = "rbxassetid://78729844850138", ["chars_39.png"] = "rbxassetid://119513086611353", ["chars_40.png"] = "rbxassetid://73238209760345", ["chars_41.png"] = "rbxassetid://136367151549745", ["chars_42.png"] = "rbxassetid://85534894181267", ["chars_43.png"] = "rbxassetid://103428314477203", ["chars_44.png"] = "rbxassetid://100127043320024", ["chars_45.png"] = "rbxassetid://140599480275787", ["chars_46.png"] = "rbxassetid://72039617287704", ["chars_47.png"] = "rbxassetid://90465227756950", ["chars_48.png"] = "rbxassetid://137851013360978", ["chars_49.png"] = "rbxassetid://112179528592253", ["chars_50.png"] = "rbxassetid://128353177463745", ["chars_51.png"] = "rbxassetid://129609142154255", ["chars_52.png"] = "rbxassetid://139156742701224", ["chars_53.png"] = "rbxassetid://124672254610098", ["chars_54.png"] = "rbxassetid://75976855819764", ["chars_55.png"] = "rbxassetid://136467587417308", ["chars_56.png"] = "rbxassetid://117470311410689", ["chars_57.png"] = "rbxassetid://138829343402282", ["chars_58.png"] = "rbxassetid://75004117667394", ["chars_59.png"] = "rbxassetid://76722494095225", ["chars_60.png"] = "rbxassetid://113038334379023", ["chars_61.png"] = "rbxassetid://137319371908816", ["chars_62.png"] = "rbxassetid://74711036116166", ["chars_63.png"] = "rbxassetid://97254185598994", ["chars_64.png"] = "rbxassetid://96404560056133", ["chars_65.png"] = "rbxassetid://139695054970445", ["chars_66.png"] = "rbxassetid://73923069416756", ["chars_67.png"] = "rbxassetid://133711258802056", ["chars_68.png"] = "rbxassetid://112337680715789", ["chars_69.png"] = "rbxassetid://140275647224441", ["chars_70.png"] = "rbxassetid://84165745848854", ["chars_71.png"] = "rbxassetid://139375058608311", ["chars_72.png"] = "rbxassetid://80739136257665", ["chars_73.png"] = "rbxassetid://71092936037422", ["chars_74.png"] = "rbxassetid://133097871919368", ["chars_75.png"] = "rbxassetid://92655807258551", ["chars_76.png"] = "rbxassetid://122751731939142", ["chars_77.png"] = "rbxassetid://116511819794449", ["chars_78.png"] = "rbxassetid://85378518393149", ["chars_79.png"] = "rbxassetid://134831763650623", ["chars_80.png"] = "rbxassetid://118588760044591", ["chars_81.png"] = "rbxassetid://135214292788527", ["chars_82.png"] = "rbxassetid://117948633093322", ["chars_83.png"] = "rbxassetid://91460245077796", ["chars_84.png"] = "rbxassetid://72074889190698", ["chars_mask_1.png"] = "rbxassetid://71476030729253", ["chars_mask_2.png"] = "rbxassetid://123693763408488", ["chars_mask_3.png"] = "rbxassetid://121668993282171", ["chars_mask_4.png"] = "rbxassetid://81216297408404", ["chars_mask_5.png"] = "rbxassetid://77824054413275", ["chars_mask_6.png"] = "rbxassetid://95241550309288", ["chars_mask_7.png"] = "rbxassetid://118265258662040", ["chars_mask_8.png"] = "rbxassetid://101475278704772", ["chars_mask_9.png"] = "rbxassetid://96635175097033", ["chars_mask_10.png"] = "rbxassetid://92954081035396", ["chars_mask_11.png"] = "rbxassetid://78911096922983", ["chars_mask_12.png"] = "rbxassetid://99207928203319", ["chars_mask_13.png"] = "rbxassetid://72995713698371", ["chars_mask_14.png"] = "rbxassetid://127067939677316", ["chars_mask_15.png"] = "rbxassetid://123920642337138", ["chars_mask_16.png"] = "rbxassetid://118580823184551", ["chars_mask_17.png"] = "rbxassetid://93953221881132", ["chars_mask_18.png"] = "rbxassetid://91413686037063", ["chars_mask_19.png"] = "rbxassetid://88884069950357", ["chars_mask_20.png"] = "rbxassetid://102222597446405", ["chars_mask_21.png"] = "rbxassetid://71987997381741", ["chars_mask_22.png"] = "rbxassetid://135734706527475", ["chars_mask_23.png"] = "rbxassetid://127109041614880", ["chars_mask_24.png"] = "rbxassetid://118416604126512", ["chars_mask_25.png"] = "rbxassetid://108277466188687", ["chars_mask_26.png"] = "rbxassetid://83308101694239", ["chars_mask_27.png"] = "rbxassetid://132121417477759", ["chars_mask_28.png"] = "rbxassetid://137758183849351", ["chars_mask_29.png"] = "rbxassetid://128267058476880", ["chars_mask_30.png"] = "rbxassetid://134732393344676", ["chars_mask_31.png"] = "rbxassetid://94997256793358", ["chars_mask_32.png"] = "rbxassetid://127056485652202", ["chars_mask_33.png"] = "rbxassetid://75215112660664", ["chars_mask_34.png"] = "rbxassetid://110135941469215", ["chars_mask_35.png"] = "rbxassetid://87017936304697", ["chars_mask_36.png"] = "rbxassetid://87112050871536", ["chars_mask_37.png"] = "rbxassetid://84905522641973", ["chars_mask_38.png"] = "rbxassetid://119573564200096", ["chars_mask_39.png"] = "rbxassetid://73036744116396", ["chars_mask_40.png"] = "rbxassetid://103355758083112", ["chars_mask_41.png"] = "rbxassetid://118996221757629", ["chars_mask_42.png"] = "rbxassetid://123734405894441", ["chars_mask_43.png"] = "rbxassetid://120586396930753", ["chars_mask_44.png"] = "rbxassetid://109564439031753", ["chars_mask_45.png"] = "rbxassetid://112602741228430", ["chars_mask_46.png"] = "rbxassetid://93631670535424", ["chars_mask_47.png"] = "rbxassetid://102190489575834", ["chars_mask_48.png"] = "rbxassetid://134553001441871", ["chars_mask_49.png"] = "rbxassetid://71182030989055", ["chars_mask_50.png"] = "rbxassetid://80482701595182", ["chars_mask_51.png"] = "rbxassetid://123238174003424", ["chars_mask_52.png"] = "rbxassetid://98241771936064", ["chars_mask_53.png"] = "rbxassetid://92920394521480", ["chars_mask_54.png"] = "rbxassetid://109666481541132", ["chars_mask_55.png"] = "rbxassetid://71990875034413", ["chars_mask_56.png"] = "rbxassetid://137946190223638", ["chars_mask_57.png"] = "rbxassetid://134838271989742", ["chars_mask_58.png"] = "rbxassetid://98151645490896", ["chars_mask_59.png"] = "rbxassetid://117176110647164", ["chars_mask_60.png"] = "rbxassetid://113280665522604", ["chars_mask_61.png"] = "rbxassetid://90611314431667", ["chars_mask_62.png"] = "rbxassetid://110591531524369", ["chars_mask_63.png"] = "rbxassetid://124513257302908", ["chars_mask_64.png"] = "rbxassetid://83012757926325", ["chars_mask_65.png"] = "rbxassetid://123217527333482", ["chars_mask_66.png"] = "rbxassetid://81636626111101", ["chars_mask_67.png"] = "rbxassetid://75993670348829", ["chars_mask_68.png"] = "rbxassetid://107189248307905", ["chars_mask_69.png"] = "rbxassetid://137424312842275", ["chars_mask_70.png"] = "rbxassetid://76540175997655", ["chars_mask_71.png"] = "rbxassetid://71979184147455", ["chars_mask_72.png"] = "rbxassetid://70762747131492", ["chars_mask_73.png"] = "rbxassetid://137864327946972", ["chars_mask_74.png"] = "rbxassetid://91249089140137", ["chars_mask_75.png"] = "rbxassetid://99673871038388", ["chars_mask_76.png"] = "rbxassetid://119414619670540", ["chars_mask_77.png"] = "rbxassetid://102060505969473", ["chars_mask_78.png"] = "rbxassetid://136326562923588", ["chars_mask_79.png"] = "rbxassetid://70604888563470", ["chars_mask_80.png"] = "rbxassetid://87165203993477", ["chars_mask_81.png"] = "rbxassetid://93673712563184", ["chars_mask_82.png"] = "rbxassetid://94043125452773", ["chars_mask_83.png"] = "rbxassetid://91130457499880", ["chars_mask_84.png"] = "rbxassetid://79113644062418", ["dye_body.png"] = "rbxassetid://127624519578127", ["dye_p_gold.png"] = "rbxassetid://104331930224723", ["dye_p_flame.png"] = "rbxassetid://133813992545868", ["dye_p_violet.png"] = "rbxassetid://85054134703645", ["dye_p_sky.png"] = "rbxassetid://123435859425254", ["dye_p_leaf.png"] = "rbxassetid://116124995294016", ["dye_p_silver.png"] = "rbxassetid://128974600024165", ["wskin_gold.png"] = "rbxassetid://127344703585737", ["wskin_lava.png"] = "rbxassetid://74898215727531", ["wskin_frost.png"] = "rbxassetid://115042416980545", ["wskin_shadow.png"] = "rbxassetid://89807695979579", ["sky.png"] = "rbxassetid://132220205436830", ["far.png"] = "rbxassetid://70389067240845", ["near_hunt.png"] = "rbxassetid://72094974796206", ["ground_hunt_1.png"] = "rbxassetid://124122137516265", ["props_hunt.png"] = "rbxassetid://123638305907560", ["near_town.png"] = "rbxassetid://135098639271756", ["ground_town_1.png"] = "rbxassetid://125524698830662", ["props_town.png"] = "rbxassetid://140704131356752", ["villagers.png"] = "rbxassetid://110310218867498", ["back_in_dojo.png"] = "rbxassetid://123526558736053", ["back_in_storage.png"] = "rbxassetid://136086571022108", ["back_in_store.png"] = "rbxassetid://104786944273081", ["back_in_elder.png"] = "rbxassetid://108350436672963", ["back_in_forge.png"] = "rbxassetid://74669737693063", ["back_in_hall.png"] = "rbxassetid://85771386359338", ["back_in_shrine.png"] = "rbxassetid://113277212188271", ["back_in_cellar.png"] = "rbxassetid://128001628966145", ["ground_r1a1_1.png"] = "rbxassetid://83422870736818", ["props_r1a1.png"] = "rbxassetid://124049677372987", ["ground_dream_1.png"] = "rbxassetid://86568380381663", ["ground_r1af_1.png"] = "rbxassetid://103216651480847", ["ground_r1a3_1.png"] = "rbxassetid://124425202970650", ["ground_r1a4_1.png"] = "rbxassetid://119900898562100", ["far_r1b1.png"] = "rbxassetid://135605898532339", ["near_r1b1.png"] = "rbxassetid://100112472273007", ["ground_r1b1_1.png"] = "rbxassetid://131538873933480", ["ground_r1b2_1.png"] = "rbxassetid://125436913697859", ["props_r1b2.png"] = "rbxassetid://95917677105921", ["ground_r1bv_1.png"] = "rbxassetid://136234171407413", ["far_r1b3.png"] = "rbxassetid://118137839897783", ["near_r1b3.png"] = "rbxassetid://78384160036601", ["ground_r1b3_1.png"] = "rbxassetid://128714839542604", ["far_r1cc.png"] = "rbxassetid://126898606308718", ["near_r1cc.png"] = "rbxassetid://111427056380401", ["ground_r1cc_1.png"] = "rbxassetid://140563003927168", ["wall_r1c1.png"] = "rbxassetid://97274081468167", ["ground_r1c1_1.png"] = "rbxassetid://135881037967181", ["ground_r1c2_1.png"] = "rbxassetid://105408422281804", ["ground_r1c3_1.png"] = "rbxassetid://135881037967181", ["far_r2a1.png"] = "rbxassetid://71001089643339", ["near_r2a1.png"] = "rbxassetid://108372695232877", ["ground_r2a1_1.png"] = "rbxassetid://97783772162382", ["props_r2a1.png"] = "rbxassetid://70810097220170", ["ground_r2a2_1.png"] = "rbxassetid://127167083533193", ["ground_r2af_1.png"] = "rbxassetid://119700029947186", ["ground_r2a3_1.png"] = "rbxassetid://96467128886126", ["ground_r2a4_1.png"] = "rbxassetid://91945530040703", ["far_r2b1.png"] = "rbxassetid://105088993635856", ["near_r2b1.png"] = "rbxassetid://129053830092616", ["ground_r2b1_1.png"] = "rbxassetid://85390131222251", ["ground_r2b2_1.png"] = "rbxassetid://76022564274420", ["ground_r2b3_1.png"] = "rbxassetid://129600416411291", ["ground_r2bs_1.png"] = "rbxassetid://112869600435913", ["ground_r2b4_1.png"] = "rbxassetid://132464048359953", ["ground_r2c1_1.png"] = "rbxassetid://128991620683760", ["props_r2c1.png"] = "rbxassetid://105448190402763", ["wall_r2c2.png"] = "rbxassetid://103202435470997", ["ground_r2c2_1.png"] = "rbxassetid://73281231351055", ["ground_r2c3_1.png"] = "rbxassetid://132180829815320", ["far_ct.png"] = "rbxassetid://97327830237568", ["near_ct.png"] = "rbxassetid://123959722179055", ["ground_ct_1.png"] = "rbxassetid://76598854780556", ["ground_ct_2.png"] = "rbxassetid://75898659253993", ["ground_ct_3.png"] = "rbxassetid://122444051043555", ["props_ct.png"] = "rbxassetid://103403912887244", ["ladder.png"] = "rbxassetid://97882390366255", ["far_port.png"] = "rbxassetid://123435927909095", ["near_port.png"] = "rbxassetid://109231585638799", ["ground_port_1.png"] = "rbxassetid://96286569225918", ["ground_port_2.png"] = "rbxassetid://93446056838006", ["props_port.png"] = "rbxassetid://131650925607849", ["wall_r3a1.png"] = "rbxassetid://129110072342137", ["ground_r3a1_1.png"] = "rbxassetid://87088338783793", ["ground_r3a2_1.png"] = "rbxassetid://110586607494872", ["ground_r3ah_1.png"] = "rbxassetid://128732417142452", ["ground_r3a3_1.png"] = "rbxassetid://121121631436780", ["ground_r3a4_1.png"] = "rbxassetid://78659249870034", ["ground_r3b1_1.png"] = "rbxassetid://128556194381664", ["ground_r3b2_1.png"] = "rbxassetid://72136610127139", ["wall_r3t.png"] = "rbxassetid://83371466762190", ["ground_r3t_1.png"] = "rbxassetid://80779483326638", ["ground_r3c1_1.png"] = "rbxassetid://107949167237091", ["ground_r3c2_1.png"] = "rbxassetid://90516991888429", ["ground_r3cs_1.png"] = "rbxassetid://83930224760652", ["ground_r3c3_1.png"] = "rbxassetid://135669932767298", ["far_r3d1.png"] = "rbxassetid://114699110116551", ["near_r3d1.png"] = "rbxassetid://137859042761236", ["ground_r3d1_1.png"] = "rbxassetid://131514299450626", ["props_r3d1.png"] = "rbxassetid://111207143102895", ["ground_r3d2_1.png"] = "rbxassetid://94076994673843", ["ground_r3d3_1.png"] = "rbxassetid://89817150928070", ["far_r4a1.png"] = "rbxassetid://98546761697916", ["near_r4a1.png"] = "rbxassetid://86561589617474", ["ground_r4a1_1.png"] = "rbxassetid://108280608888790", ["props_r4a1.png"] = "rbxassetid://88769369846274", ["ground_r4a2_1.png"] = "rbxassetid://85486681117642", ["ground_r4a3_1.png"] = "rbxassetid://96575068202180", ["ground_r4a4_1.png"] = "rbxassetid://136066894609962", ["wall_r4b1.png"] = "rbxassetid://98532234413640", ["ground_r4b1_1.png"] = "rbxassetid://88887931673327", ["ground_r4b2_1.png"] = "rbxassetid://79877230107216", ["wall_r4b3.png"] = "rbxassetid://107012347372334", ["ground_r4b3_1.png"] = "rbxassetid://83501151151882", ["ground_r4bh_1.png"] = "rbxassetid://102258199515663", ["ground_r4b4_1.png"] = "rbxassetid://106845009391566", ["wall_r4c1.png"] = "rbxassetid://71375264584180", ["ground_r4c1_1.png"] = "rbxassetid://91599845869889", ["wall_r4c2.png"] = "rbxassetid://88127748464340", ["ground_r4c2_1.png"] = "rbxassetid://129647369434522", ["props_r4c2.png"] = "rbxassetid://70404282297717", ["ground_r4ch_1.png"] = "rbxassetid://103369433709088", ["ground_r4c3_1.png"] = "rbxassetid://123743019321609", ["wall_r4d1.png"] = "rbxassetid://123616397829506", ["ground_r4d1_1.png"] = "rbxassetid://72127690724163", ["ground_r4d2_1.png"] = "rbxassetid://131406388678943", ["far_seat.png"] = "rbxassetid://120679010601692", ["near_seat.png"] = "rbxassetid://100563375056858", ["ground_seat_1.png"] = "rbxassetid://95415409535077", ["props_seat.png"] = "rbxassetid://119293609470834", ["ground_sea1_1.png"] = "rbxassetid://116609311030052", ["ground_sea2_1.png"] = "rbxassetid://93028389629730", ["ground_r3b3_1.png"] = "rbxassetid://103749580294335", ["ground_r3b5_1.png"] = "rbxassetid://96138875389062", ["ground_r3b4_1.png"] = "rbxassetid://122662700242947", ["ground_r4d3_1.png"] = "rbxassetid://80335588821204", ["ground_r4e1_1.png"] = "rbxassetid://71537759534162", ["wall_sea5.png"] = "rbxassetid://121989276042041", ["ground_sea5_1.png"] = "rbxassetid://120770918735711", ["ground_sea6_1.png"] = "rbxassetid://82216607848324", ["ground_r1c4_1.png"] = "rbxassetid://98020574553503", ["ground_r2b5_1.png"] = "rbxassetid://105288065839384", ["ground_wkbox_1.png"] = "rbxassetid://91338045795001", ["ground_wkbox_archer_1.png"] = "rbxassetid://76783003928708", ["ground_wkbox_knight_1.png"] = "rbxassetid://86674566769428", ["ground_wkbox_thief_1.png"] = "rbxassetid://107497770886334", ["ground_wkbox_warden_1.png"] = "rbxassetid://125429445548286", ["ground_wkbox_bell_1.png"] = "rbxassetid://116309926664175", ["ground_wkbox_lava_1.png"] = "rbxassetid://89526117578602", ["ground_r2c4_1.png"] = "rbxassetid://115753437369109", ["ground_r2c5_1.png"] = "rbxassetid://80549291242645", ["ground_r3d4_1.png"] = "rbxassetid://118468232445975", ["ground_r3d5_1.png"] = "rbxassetid://100717555626942", ["ground_r3d6_1.png"] = "rbxassetid://120057668342899", ["ground_r3d7_1.png"] = "rbxassetid://89481600072984", ["ground_r4d4_1.png"] = "rbxassetid://117778839393938", ["ground_sea8_1.png"] = "rbxassetid://100524578086246", ["ground_r4es_1.png"] = "rbxassetid://116527014968544", ["sky_r5t.png"] = "rbxassetid://115094931307777", ["far_r5t.png"] = "rbxassetid://87176302845580", ["near_r5t.png"] = "rbxassetid://107173119210909", ["ground_r5t_1.png"] = "rbxassetid://72343598896697", ["ground_r5t_2.png"] = "rbxassetid://134915391029217", ["props_r5t.png"] = "rbxassetid://74725830594250", ["ground_r5a1_1.png"] = "rbxassetid://104164531855746", ["props_r5a1.png"] = "rbxassetid://105275404792834", ["ground_r5a2_1.png"] = "rbxassetid://134258329528328", ["ground_r5a3_1.png"] = "rbxassetid://138584641470840", ["ground_r5s_1.png"] = "rbxassetid://117873643997862", ["sky_r5b1.png"] = "rbxassetid://87697309527214", ["far_r5b1.png"] = "rbxassetid://114827264150815", ["near_r5b1.png"] = "rbxassetid://121509956508831", ["ground_r5b1_1.png"] = "rbxassetid://80843145668570", ["props_r5b1.png"] = "rbxassetid://116985178699182", ["wall_r5b2.png"] = "rbxassetid://117974200114249", ["ground_r5b2_1.png"] = "rbxassetid://135789367554139", ["sky_r5c1.png"] = "rbxassetid://75179065632782", ["far_r5c1.png"] = "rbxassetid://131778910913423", ["near_r5c1.png"] = "rbxassetid://123549444582364", ["ground_r5c1_1.png"] = "rbxassetid://100837127853989", ["ground_r5c2_1.png"] = "rbxassetid://95795447202239", ["sky_r6t.png"] = "rbxassetid://88713782722808", ["far_r6t.png"] = "rbxassetid://80708526280522", ["near_r6t.png"] = "rbxassetid://128648491074129", ["ground_r6t_1.png"] = "rbxassetid://96203260688789", ["ground_r6t_2.png"] = "rbxassetid://129471345296459", ["ground_r6t_3.png"] = "rbxassetid://72088853396273", ["props_r6t.png"] = "rbxassetid://120353333011119", ["sky_r6a1.png"] = "rbxassetid://114015334008007", ["far_r6a1.png"] = "rbxassetid://124333681312095", ["near_r6a1.png"] = "rbxassetid://136111136359156", ["ground_r6a1_1.png"] = "rbxassetid://76628997477531", ["ground_r6a2_1.png"] = "rbxassetid://103115459704253", ["ground_r6b1_1.png"] = "rbxassetid://118452130259893", ["ground_r6a3_1.png"] = "rbxassetid://132817610945664", ["ground_r6a4_1.png"] = "rbxassetid://126741872953085", ["ground_r6c1_1.png"] = "rbxassetid://138698270231891", ["ground_r6a5_1.png"] = "rbxassetid://81860623263569", ["ground_r6p_1.png"] = "rbxassetid://127992760045470", ["props_r6p.png"] = "rbxassetid://135878478821970", ["ground_r6st_1.png"] = "rbxassetid://135090130191142", ["sky_r6q1.png"] = "rbxassetid://88713782722808", ["far_r6q1.png"] = "rbxassetid://95646304108147", ["near_r6q1.png"] = "rbxassetid://103313202283228", ["ground_r6q1_1.png"] = "rbxassetid://82610004869265", ["ground_r6q2_1.png"] = "rbxassetid://130487348662724", ["ground_r6q3_1.png"] = "rbxassetid://125423185467045", ["ground_r6q4_1.png"] = "rbxassetid://100800453543450", ["ground_r6g1_1.png"] = "rbxassetid://123949144519710", ["ground_r6g2_1.png"] = "rbxassetid://137946647763735", ["ground_r6g3_1.png"] = "rbxassetid://111364312950466", ["ground_r6a6_1.png"] = "rbxassetid://76628997477531", ["wall_r6w1.png"] = "rbxassetid://87549579191898", ["ground_r6w1_1.png"] = "rbxassetid://129095480387554", ["ground_r6w2_1.png"] = "rbxassetid://137203874395095", ["ground_r6w3_1.png"] = "rbxassetid://128608573876114", ["ground_r6w0_1.png"] = "rbxassetid://118939417239048", ["sky_r7t.png"] = "rbxassetid://136638008876878", ["far_r7t.png"] = "rbxassetid://101097164115721", ["near_r7t.png"] = "rbxassetid://92035178340165", ["ground_r7t_1.png"] = "rbxassetid://117922430485946", ["ground_r7t_2.png"] = "rbxassetid://79790504363579", ["props_r7t.png"] = "rbxassetid://124673206894148", ["wall_r7a1.png"] = "rbxassetid://95997094554370", ["ground_r7a1_1.png"] = "rbxassetid://111303562266563", ["ground_r7a2_1.png"] = "rbxassetid://90682085533519", ["ground_r7a3_1.png"] = "rbxassetid://90183720259273", ["ground_r7av_1.png"] = "rbxassetid://79222029198065", ["wall_r7b1.png"] = "rbxassetid://126739031941436", ["ground_r7b1_1.png"] = "rbxassetid://82766062024006", ["ground_r7b2_1.png"] = "rbxassetid://87309854832658", ["ground_r7b3_1.png"] = "rbxassetid://85425405958304", ["ground_r7bv_1.png"] = "rbxassetid://75718229128832", ["ground_r7bl_1.png"] = "rbxassetid://98680507742307", ["ground_r7c0_1.png"] = "rbxassetid://82376442378781", ["ground_r7c1_1.png"] = "rbxassetid://71798359168834", ["ground_r7c2_1.png"] = "rbxassetid://118080836605248", ["ground_r7ck_1.png"] = "rbxassetid://97821175220258", ["wall_r7d1.png"] = "rbxassetid://118756623702794", ["ground_r7d1_1.png"] = "rbxassetid://71384676504970", ["sky_r7d2.png"] = "rbxassetid://96500338615786", ["far_r7d2.png"] = "rbxassetid://102811343395672", ["near_r7d2.png"] = "rbxassetid://117995477701969", ["ground_r7d2_1.png"] = "rbxassetid://73530282662645", ["ground_r7d3_1.png"] = "rbxassetid://134956070393478", ["ground_r7d4_1.png"] = "rbxassetid://137634869891572", ["sky_r8t.png"] = "rbxassetid://138762155342525", ["far_r8t.png"] = "rbxassetid://83199661805216", ["near_r8t.png"] = "rbxassetid://84775247603359", ["ground_r8t_1.png"] = "rbxassetid://86890685524639", ["ground_r8t_2.png"] = "rbxassetid://91438682047781", ["props_r8t.png"] = "rbxassetid://88252502401370", ["sky_r8a1.png"] = "rbxassetid://140666968307330", ["far_r8a1.png"] = "rbxassetid://79102545984490", ["near_r8a1.png"] = "rbxassetid://85733943370433", ["ground_r8a1_1.png"] = "rbxassetid://90917171281271", ["ground_r8a2_1.png"] = "rbxassetid://114647096195230", ["ground_r8a3_1.png"] = "rbxassetid://123616259784431", ["ground_r8av_1.png"] = "rbxassetid://113922391736454", ["sky_r8b1.png"] = "rbxassetid://106611344293310", ["far_r8b1.png"] = "rbxassetid://78182313034494", ["near_r8b1.png"] = "rbxassetid://76367103829134", ["ground_r8b1_1.png"] = "rbxassetid://137159097104108", ["ground_r8b2_1.png"] = "rbxassetid://103446440717922", ["ground_r8b3_1.png"] = "rbxassetid://121172214897805", ["ground_r8bv_1.png"] = "rbxassetid://84580491912199", ["ground_r8bl_1.png"] = "rbxassetid://101315043982083", ["sky_r8c0.png"] = "rbxassetid://107093604665088", ["far_r8c0.png"] = "rbxassetid://95714690552778", ["near_r8c0.png"] = "rbxassetid://112455873204677", ["ground_r8c0_1.png"] = "rbxassetid://125628357868316", ["ground_r8c1_1.png"] = "rbxassetid://125088518600944", ["ground_r8c2_1.png"] = "rbxassetid://102118612723469", ["ground_r8ck_1.png"] = "rbxassetid://107736817847129", ["sky_r8d1.png"] = "rbxassetid://80679732624858", ["far_r8d1.png"] = "rbxassetid://76776207419542", ["near_r8d1.png"] = "rbxassetid://108868670098387", ["ground_r8d1_1.png"] = "rbxassetid://134277962268584", ["ground_r8d2_1.png"] = "rbxassetid://80128027593874", ["ground_r8d3_1.png"] = "rbxassetid://109763608205960", ["ground_r8d4_1.png"] = "rbxassetid://125619595301876", ["ground_r8fd_1.png"] = "rbxassetid://138804052029747", ["ground_wkbox_claw_1.png"] = "rbxassetid://129616730010736", ["sky_r9fd.png"] = "rbxassetid://102827516553643", ["far_r9fd.png"] = "rbxassetid://134738020733815", ["near_r9fd.png"] = "rbxassetid://105892327269169", ["ground_r9fd_1.png"] = "rbxassetid://129754038189964", ["props_r9fd.png"] = "rbxassetid://82807057324680", ["ground_wkbox_tail_1.png"] = "rbxassetid://134261704797843", ["sky_r9wh.png"] = "rbxassetid://137106887647395", ["far_r9wh.png"] = "rbxassetid://137917512341919", ["near_r9wh.png"] = "rbxassetid://132449244147687", ["ground_r9wh_1.png"] = "rbxassetid://130277119247955", ["ground_wkbox_whale_1.png"] = "rbxassetid://82701507923301", ["sky_r9cp.png"] = "rbxassetid://137106887647395", ["far_r9cp.png"] = "rbxassetid://137917512341919", ["near_r9cp.png"] = "rbxassetid://132449244147687", ["ground_r9cp_1.png"] = "rbxassetid://132947497488055", ["ground_wkbox_colossus_1.png"] = "rbxassetid://135413689956513", ["sky_r9t.png"] = "rbxassetid://79587836171727", ["far_r9t.png"] = "rbxassetid://124642761250453", ["near_r9t.png"] = "rbxassetid://102067396289360", ["ground_r9t_1.png"] = "rbxassetid://123294085503752", ["ground_r9t_2.png"] = "rbxassetid://136544735290760", ["ground_r9a1_1.png"] = "rbxassetid://94073460337910", ["ground_r9a2_1.png"] = "rbxassetid://73942752562768", ["ground_r9a3_1.png"] = "rbxassetid://80350736683683", ["ground_r9av_1.png"] = "rbxassetid://131340333522026", ["sky_r9b1.png"] = "rbxassetid://77350317152864", ["far_r9b1.png"] = "rbxassetid://86372687257182", ["near_r9b1.png"] = "rbxassetid://71175755874406", ["ground_r9b1_1.png"] = "rbxassetid://94246416090558", ["ground_r9b2_1.png"] = "rbxassetid://78744642160374", ["ground_r9b3_1.png"] = "rbxassetid://133705565077212", ["ground_r9bv_1.png"] = "rbxassetid://74948077601444", ["ground_r9bl_1.png"] = "rbxassetid://90129763024349", ["ground_r9c0_1.png"] = "rbxassetid://125092543795957", ["ground_r9c1_1.png"] = "rbxassetid://73039429864943", ["ground_r9c2_1.png"] = "rbxassetid://129780630717103", ["ground_r9ck_1.png"] = "rbxassetid://88777029014658", ["ground_r9d1_1.png"] = "rbxassetid://99811099981608", ["ground_r9d2_1.png"] = "rbxassetid://133732580459852", ["ground_r9d3_1.png"] = "rbxassetid://114877360178625", ["ground_r9d4_1.png"] = "rbxassetid://105139155489367", ["ground_r5a4_1.png"] = "rbxassetid://139407789223371", ["ground_r5a5_1.png"] = "rbxassetid://131021935148380", ["ground_r5a6_1.png"] = "rbxassetid://81392000467660", ["ground_r5a8_1.png"] = "rbxassetid://108557592109217", ["ground_r5a7_1.png"] = "rbxassetid://109757841632236", ["ground_r1bl_1.png"] = "rbxassetid://102105250491349", ["ground_r2bl_1.png"] = "rbxassetid://94977117622940", ["ground_r2cl_1.png"] = "rbxassetid://120682725194519", ["ground_r3al_1.png"] = "rbxassetid://84627906941424", ["ground_r3cl_1.png"] = "rbxassetid://81455567612452", ["ground_r4bl_1.png"] = "rbxassetid://103887471752415", ["ground_r4bm_1.png"] = "rbxassetid://116986872706531", ["ground_r4cm_1.png"] = "rbxassetid://124896963552012", ["ground_r4dm_1.png"] = "rbxassetid://92856917737887", ["ground_r5fd_1.png"] = "rbxassetid://106988142771032", ["ground_wkbox_first_1.png"] = "rbxassetid://132230459344069", ["ground_wkbox_wyrm_1.png"] = "rbxassetid://91401129071569", ["ground_r4cl_1.png"] = "rbxassetid://133911299211715", ["ground_r4dl_1.png"] = "rbxassetid://78653230925094", ["ground_r1bh_1.png"] = "rbxassetid://115812173236187", ["ground_r2ah_1.png"] = "rbxassetid://118410034190596", ["ground_r2bh_1.png"] = "rbxassetid://132009986769568", ["ground_r3bh_1.png"] = "rbxassetid://96556557013634", ["ground_r4ah_1.png"] = "rbxassetid://92032601099726", ["ground_r4dh_1.png"] = "rbxassetid://89555109280377", ["ground_sea3_1.png"] = "rbxassetid://73022952797720", ["ground_seaf_1.png"] = "rbxassetid://136179698367792", ["ground_sea4_1.png"] = "rbxassetid://133488858131653", ["ground_sea7_1.png"] = "rbxassetid://124740971075210", ["ground_dg1_1.png"] = "rbxassetid://102570354131734", ["ground_dg2_1.png"] = "rbxassetid://101634884884276", ["ground_dg3_1.png"] = "rbxassetid://132009986769568", ["ground_dg4_1.png"] = "rbxassetid://82381509326127", ["ground_dg5_1.png"] = "rbxassetid://83865675848186", ["ground_dg6_1.png"] = "rbxassetid://118281609363985", ["ground_dg7_1.png"] = "rbxassetid://89481600072984", ["ground_dg8_1.png"] = "rbxassetid://82580668480525", ["ground_dg9_1.png"] = "rbxassetid://73094631804062", ["ground_dg10_1.png"] = "rbxassetid://119381708655579", ["ground_dg11_1.png"] = "rbxassetid://139731007351262", ["ground_dg12_1.png"] = "rbxassetid://139731007351262", ["ground_dg13_1.png"] = "rbxassetid://97450255721297", ["back_ct_store.png"] = "rbxassetid://126366947246540", ["back_ct_smith.png"] = "rbxassetid://136337303330969", ["back_ct_storage.png"] = "rbxassetid://134573437628573", ["back_ct_auction.png"] = "rbxassetid://111002919148565", ["back_ct_office.png"] = "rbxassetid://130229467844565", ["back_ct_harbor.png"] = "rbxassetid://96974337406579", ["back_ct_inn.png"] = "rbxassetid://110896398622871", ["back_ct_fisher.png"] = "rbxassetid://128557373754841", ["back_ct_stable.png"] = "rbxassetid://110252516764726", ["back_ct_spice.png"] = "rbxassetid://117260792010676", ["back_ct_guardpost.png"] = "rbxassetid://77243987648482", ["back_ct_musician.png"] = "rbxassetid://117717247885748", ["back_ct_flower.png"] = "rbxassetid://111657630555738", ["back_ct_oldhouse.png"] = "rbxassetid://98177958007897", ["back_ct_scribe.png"] = "rbxassetid://91218960586498", ["back_ct_maid.png"] = "rbxassetid://129403102377941", ["back_ct_castle.png"] = "rbxassetid://131842355562662", ["back_ct_terrace.png"] = "rbxassetid://82185564261733", ["vista_ct_terrace.png"] = "rbxassetid://72001134778535", ["back_ct_tower.png"] = "rbxassetid://111423026181041", ["back_r5_hut.png"] = "rbxassetid://114987848254757", ["back_r5_fame.png"] = "rbxassetid://85771386359338", ["back_r6_fame.png"] = "rbxassetid://85771386359338", ["back_r7_fame.png"] = "rbxassetid://85771386359338", ["back_r8_fame.png"] = "rbxassetid://85771386359338", ["back_r9_fame.png"] = "rbxassetid://85771386359338", ["sea_ship_out.png"] = "rbxassetid://80754181448263", ["ship_ship_out.png"] = "rbxassetid://92462106500365", ["sea_ship_home.png"] = "rbxassetid://126176094324469", ["ship_ship_home.png"] = "rbxassetid://102557987604449", ["sea_ship_sea_out.png"] = "rbxassetid://126176094324469", ["ship_ship_sea_out.png"] = "rbxassetid://102557987604449", ["sea_ship_sea_home.png"] = "rbxassetid://126176094324469", ["ship_ship_sea_home.png"] = "rbxassetid://102557987604449", ["sea_air_out.png"] = "rbxassetid://112775081132374", ["ship_air_out.png"] = "rbxassetid://108949678734397", ["sea_air_home.png"] = "rbxassetid://112775081132374", ["ship_air_home.png"] = "rbxassetid://108949678734397", ["sea_whale_out.png"] = "rbxassetid://130891657693390", ["ship_whale_out.png"] = "rbxassetid://121703751250679", ["sea_canal_out.png"] = "rbxassetid://126176094324469", ["ship_canal_out.png"] = "rbxassetid://102557987604449", ["sea_canal_home.png"] = "rbxassetid://126176094324469", ["ship_canal_home.png"] = "rbxassetid://102557987604449", ["sea_air_clock.png"] = "rbxassetid://112775081132374", ["ship_air_clock.png"] = "rbxassetid://108949678734397", ["sea_air_capital.png"] = "rbxassetid://112775081132374", ["ship_air_capital.png"] = "rbxassetid://108949678734397", ["sea_air_north.png"] = "rbxassetid://112775081132374", ["ship_air_north.png"] = "rbxassetid://108949678734397", ["sea_air_northhome.png"] = "rbxassetid://112775081132374", ["ship_air_northhome.png"] = "rbxassetid://108949678734397", ["sea_sand_south.png"] = "rbxassetid://124188795229074", ["ship_sand_south.png"] = "rbxassetid://102557987604449", ["sea_sand_north.png"] = "rbxassetid://122722514873105", ["ship_sand_north.png"] = "rbxassetid://102557987604449", ["sea_whale_home.png"] = "rbxassetid://140687238273307", ["ship_whale_home.png"] = "rbxassetid://83495591793026", ["back_ct_guild.png"] = "rbxassetid://72475772917295", ["props_ct_guild.png"] = "rbxassetid://120814372999055", ["back_in_gboss.png"] = "rbxassetid://94505774173047", ["worldmap_r1.png"] = "rbxassetid://102843140318075", ["worldmap_city.png"] = "rbxassetid://122109754685398", ["worldmap_r2.png"] = "rbxassetid://100140236436154", ["worldmap_sea.png"] = "rbxassetid://92576107471427", ["worldmap_r3.png"] = "rbxassetid://139284205415304", ["worldmap_r4.png"] = "rbxassetid://140105596121121", ["worldmap_r5.png"] = "rbxassetid://124153921567943", ["worldmap_r6.png"] = "rbxassetid://140177311731814", ["worldmap_r7.png"] = "rbxassetid://71825796333472", ["worldmap_r8.png"] = "rbxassetid://120634742462263", ["worldmap_r9.png"] = "rbxassetid://129923565762434", ["worldmap_world.png"] = "rbxassetid://83542031867796", ["ui_kit.png"] = "rbxassetid://125977554756948", ["font_small_1.png"] = "rbxassetid://105450659975716", ["font_small_2.png"] = "rbxassetid://107436252829336", ["font_small_o_1.png"] = "rbxassetid://97414893618224", ["font_small_o_2.png"] = "rbxassetid://103679168006398", ["font_body_o_1.png"] = "rbxassetid://111645782980424", ["font_body_o_2.png"] = "rbxassetid://83949705319808", ["font_body_o_3.png"] = "rbxassetid://122937040402111", ["font_more_body.png"] = "rbxassetid://130883842305341", ["font_more_title.png"] = "rbxassetid://131806764318627", ["font_more_title_2.png"] = "rbxassetid://81423911847487", ["font_more_small.png"] = "rbxassetid://108183552852687", ["font_more_small_o.png"] = "rbxassetid://102606667635554", ["font_more_body_o.png"] = "rbxassetid://126974346186880", ["portal.png"] = "rbxassetid://73946472428073", ["title_sky.png"] = "rbxassetid://127573656029589", ["title_clouds.png"] = "rbxassetid://89882326454014", ["title_ridge.png"] = "rbxassetid://129071355183212", ["title_logo.png"] = "rbxassetid://114259324331432", ["title_logo_en.png"] = "rbxassetid://137720983643436", ["cine_mural_axion.png"] = "rbxassetid://75681092154576", ["cine_mural_riven.png"] = "rbxassetid://99331828874405", ["cine_mural_reaper.png"] = "rbxassetid://76473369861673", ["cine_mural_mooni.png"] = "rbxassetid://112784522891949", ["cine_mural_salamander.png"] = "rbxassetid://106361966737710", ["shop_bg.png"] = "rbxassetid://108894476720705", ["bossbar.png"] = "rbxassetid://88141973924954" }
 
 end
 MODULES['ReplicatedStorage/shared/lune/data/attend.generated'] = function(script, game, require, task, os, typeof, Vector2, Random, Color3, UDim2, Enum, Instance, warn, print, workspace, tick)
@@ -8218,8 +8223,8 @@ MODULES['ReplicatedStorage/shared/lune/data/chars.generated'] = function(script,
 -- 캐릭터와 졸개의 동작. 장 하나 = { 판 번호, x, y, w, h, dx, dy } — 판(pages)에서 x · y · w · h를 잘라, 칸(fw x fh)의 (dx, dy)에 놓는다. masks = 같은 자리의 흰 실루엣 판(색을 입혀 잔상을 그린다).
 -- 칸의 (ox, oy)가 발 가운데다. 그림은 오른쪽을 본다 — 왼쪽을 볼 때는 뒤집는다. 빈 장은 false.
 return {
-	pages = { "chars_1.png", "chars_2.png", "chars_3.png", "chars_4.png", "chars_5.png", "chars_6.png", "chars_7.png", "chars_8.png", "chars_9.png", "chars_10.png", "chars_11.png", "chars_12.png", "chars_13.png", "chars_14.png", "chars_15.png", "chars_16.png", "chars_17.png", "chars_18.png", "chars_19.png", "chars_20.png", "chars_21.png", "chars_22.png", "chars_23.png", "chars_24.png", "chars_25.png", "chars_26.png", "chars_27.png", "chars_28.png", "chars_29.png", "chars_30.png", "chars_31.png", "chars_32.png", "chars_33.png", "chars_34.png", "chars_35.png", "chars_36.png", "chars_37.png", "chars_38.png", "chars_39.png", "chars_40.png", "chars_41.png", "chars_42.png", "chars_43.png", "chars_44.png", "chars_45.png", "chars_46.png", "chars_47.png", "chars_48.png", "chars_49.png", "chars_50.png", "chars_51.png", "chars_52.png", "chars_53.png", "chars_54.png", "chars_55.png", "chars_56.png", "chars_57.png", "chars_58.png", "chars_59.png", "chars_60.png", "chars_61.png", "chars_62.png", "chars_63.png", "chars_64.png", "chars_65.png", "chars_66.png", "chars_67.png", "chars_68.png", "chars_69.png", "chars_70.png", "chars_71.png", "chars_72.png", "chars_73.png", "chars_74.png", "chars_75.png", "chars_76.png", "chars_77.png", "chars_78.png", "chars_79.png", "chars_80.png", "chars_81.png", "chars_82.png" },
-	masks = { "chars_mask_1.png", "chars_mask_2.png", "chars_mask_3.png", "chars_mask_4.png", "chars_mask_5.png", "chars_mask_6.png", "chars_mask_7.png", "chars_mask_8.png", "chars_mask_9.png", "chars_mask_10.png", "chars_mask_11.png", "chars_mask_12.png", "chars_mask_13.png", "chars_mask_14.png", "chars_mask_15.png", "chars_mask_16.png", "chars_mask_17.png", "chars_mask_18.png", "chars_mask_19.png", "chars_mask_20.png", "chars_mask_21.png", "chars_mask_22.png", "chars_mask_23.png", "chars_mask_24.png", "chars_mask_25.png", "chars_mask_26.png", "chars_mask_27.png", "chars_mask_28.png", "chars_mask_29.png", "chars_mask_30.png", "chars_mask_31.png", "chars_mask_32.png", "chars_mask_33.png", "chars_mask_34.png", "chars_mask_35.png", "chars_mask_36.png", "chars_mask_37.png", "chars_mask_38.png", "chars_mask_39.png", "chars_mask_40.png", "chars_mask_41.png", "chars_mask_42.png", "chars_mask_43.png", "chars_mask_44.png", "chars_mask_45.png", "chars_mask_46.png", "chars_mask_47.png", "chars_mask_48.png", "chars_mask_49.png", "chars_mask_50.png", "chars_mask_51.png", "chars_mask_52.png", "chars_mask_53.png", "chars_mask_54.png", "chars_mask_55.png", "chars_mask_56.png", "chars_mask_57.png", "chars_mask_58.png", "chars_mask_59.png", "chars_mask_60.png", "chars_mask_61.png", "chars_mask_62.png", "chars_mask_63.png", "chars_mask_64.png", "chars_mask_65.png", "chars_mask_66.png", "chars_mask_67.png", "chars_mask_68.png", "chars_mask_69.png", "chars_mask_70.png", "chars_mask_71.png", "chars_mask_72.png", "chars_mask_73.png", "chars_mask_74.png", "chars_mask_75.png", "chars_mask_76.png", "chars_mask_77.png", "chars_mask_78.png", "chars_mask_79.png", "chars_mask_80.png", "chars_mask_81.png", "chars_mask_82.png" },
+	pages = { "chars_1.png", "chars_2.png", "chars_3.png", "chars_4.png", "chars_5.png", "chars_6.png", "chars_7.png", "chars_8.png", "chars_9.png", "chars_10.png", "chars_11.png", "chars_12.png", "chars_13.png", "chars_14.png", "chars_15.png", "chars_16.png", "chars_17.png", "chars_18.png", "chars_19.png", "chars_20.png", "chars_21.png", "chars_22.png", "chars_23.png", "chars_24.png", "chars_25.png", "chars_26.png", "chars_27.png", "chars_28.png", "chars_29.png", "chars_30.png", "chars_31.png", "chars_32.png", "chars_33.png", "chars_34.png", "chars_35.png", "chars_36.png", "chars_37.png", "chars_38.png", "chars_39.png", "chars_40.png", "chars_41.png", "chars_42.png", "chars_43.png", "chars_44.png", "chars_45.png", "chars_46.png", "chars_47.png", "chars_48.png", "chars_49.png", "chars_50.png", "chars_51.png", "chars_52.png", "chars_53.png", "chars_54.png", "chars_55.png", "chars_56.png", "chars_57.png", "chars_58.png", "chars_59.png", "chars_60.png", "chars_61.png", "chars_62.png", "chars_63.png", "chars_64.png", "chars_65.png", "chars_66.png", "chars_67.png", "chars_68.png", "chars_69.png", "chars_70.png", "chars_71.png", "chars_72.png", "chars_73.png", "chars_74.png", "chars_75.png", "chars_76.png", "chars_77.png", "chars_78.png", "chars_79.png", "chars_80.png", "chars_81.png", "chars_82.png", "chars_83.png", "chars_84.png" },
+	masks = { "chars_mask_1.png", "chars_mask_2.png", "chars_mask_3.png", "chars_mask_4.png", "chars_mask_5.png", "chars_mask_6.png", "chars_mask_7.png", "chars_mask_8.png", "chars_mask_9.png", "chars_mask_10.png", "chars_mask_11.png", "chars_mask_12.png", "chars_mask_13.png", "chars_mask_14.png", "chars_mask_15.png", "chars_mask_16.png", "chars_mask_17.png", "chars_mask_18.png", "chars_mask_19.png", "chars_mask_20.png", "chars_mask_21.png", "chars_mask_22.png", "chars_mask_23.png", "chars_mask_24.png", "chars_mask_25.png", "chars_mask_26.png", "chars_mask_27.png", "chars_mask_28.png", "chars_mask_29.png", "chars_mask_30.png", "chars_mask_31.png", "chars_mask_32.png", "chars_mask_33.png", "chars_mask_34.png", "chars_mask_35.png", "chars_mask_36.png", "chars_mask_37.png", "chars_mask_38.png", "chars_mask_39.png", "chars_mask_40.png", "chars_mask_41.png", "chars_mask_42.png", "chars_mask_43.png", "chars_mask_44.png", "chars_mask_45.png", "chars_mask_46.png", "chars_mask_47.png", "chars_mask_48.png", "chars_mask_49.png", "chars_mask_50.png", "chars_mask_51.png", "chars_mask_52.png", "chars_mask_53.png", "chars_mask_54.png", "chars_mask_55.png", "chars_mask_56.png", "chars_mask_57.png", "chars_mask_58.png", "chars_mask_59.png", "chars_mask_60.png", "chars_mask_61.png", "chars_mask_62.png", "chars_mask_63.png", "chars_mask_64.png", "chars_mask_65.png", "chars_mask_66.png", "chars_mask_67.png", "chars_mask_68.png", "chars_mask_69.png", "chars_mask_70.png", "chars_mask_71.png", "chars_mask_72.png", "chars_mask_73.png", "chars_mask_74.png", "chars_mask_75.png", "chars_mask_76.png", "chars_mask_77.png", "chars_mask_78.png", "chars_mask_79.png", "chars_mask_80.png", "chars_mask_81.png", "chars_mask_82.png", "chars_mask_83.png", "chars_mask_84.png" },
 	chars = {
 		axion = {
 			name = "리틀 액시온",
@@ -27594,43 +27599,49 @@ return {
 					ox = 232,
 					oy = 147,
 					frames = {
-						{ 65, 2, 499, 32, 53, 200, 94 },
-						{ 65, 2, 499, 32, 53, 200, 94 },
-						{ 65, 2, 499, 32, 53, 200, 94 },
-						{ 65, 779, 117, 102, 82, 130, 65 },
-						{ 65, 779, 117, 102, 82, 130, 65 },
-						{ 65, 779, 117, 102, 82, 130, 65 },
-						{ 64, 772, 573, 172, 125, 60, 22 },
-						{ 64, 772, 573, 172, 125, 60, 22 },
-						{ 64, 772, 573, 172, 125, 60, 22 },
-						{ 64, 470, 2, 217, 147, 15, 0 },
-						{ 64, 470, 2, 217, 147, 15, 0 },
-						{ 64, 470, 2, 217, 147, 15, 0 },
-						{ 61, 254, 449, 232, 147, 0, 0 },
-						{ 61, 254, 449, 232, 147, 0, 0 },
-						{ 61, 254, 449, 232, 147, 0, 0 },
-						{ 61, 254, 449, 232, 147, 0, 0 },
-						{ 61, 254, 449, 232, 147, 0, 0 },
-						{ 61, 254, 449, 232, 147, 0, 0 },
-						{ 61, 254, 449, 232, 147, 0, 0 },
-						{ 61, 254, 449, 232, 147, 0, 0 },
+						{ 66, 2, 623, 32, 53, 200, 94 },
+						{ 66, 2, 623, 32, 53, 200, 94 },
+						{ 66, 2, 623, 32, 53, 200, 94 },
+						{ 66, 779, 241, 102, 82, 130, 65 },
+						{ 66, 779, 241, 102, 82, 130, 65 },
+						{ 66, 779, 241, 102, 82, 130, 65 },
+						{ 65, 772, 722, 172, 125, 60, 22 },
+						{ 65, 772, 722, 172, 125, 60, 22 },
+						{ 65, 772, 722, 172, 125, 60, 22 },
+						{ 65, 470, 151, 217, 147, 15, 0 },
+						{ 65, 470, 151, 217, 147, 15, 0 },
+						{ 65, 470, 151, 217, 147, 15, 0 },
+						{ 62, 758, 300, 232, 147, 0, 0 },
+						{ 62, 758, 300, 232, 147, 0, 0 },
+						{ 62, 758, 300, 232, 147, 0, 0 },
+						{ 62, 758, 300, 232, 147, 0, 0 },
+						{ 62, 758, 300, 232, 147, 0, 0 },
+						{ 62, 758, 300, 232, 147, 0, 0 },
+						{ 62, 758, 300, 232, 147, 0, 0 },
+						{ 62, 758, 300, 232, 147, 0, 0 },
 					},
 				},
 				idle = {
-					fps = 4,
+					fps = 7,
 					fw = 232,
 					fh = 149,
 					ox = 232,
 					oy = 149,
 					frames = {
-						{ 61, 254, 449, 232, 147, 0, 2 },
-						{ 61, 488, 449, 232, 147, 0, 2 },
-						{ 61, 722, 449, 232, 147, 0, 2 },
-						{ 60, 501, 308, 232, 148, 0, 1 },
-						{ 60, 711, 156, 232, 149, 0, 0 },
-						{ 60, 501, 308, 232, 148, 0, 1 },
-						{ 61, 722, 449, 232, 147, 0, 2 },
-						{ 61, 488, 449, 232, 147, 0, 2 },
+						{ 62, 758, 300, 232, 147, 0, 2 },
+						{ 62, 2, 449, 232, 147, 0, 2 },
+						{ 62, 236, 449, 232, 147, 0, 2 },
+						{ 62, 470, 449, 232, 147, 0, 2 },
+						{ 62, 704, 449, 232, 147, 0, 2 },
+						{ 62, 2, 598, 232, 147, 0, 2 },
+						{ 61, 2, 307, 232, 148, 0, 1 },
+						{ 61, 237, 155, 232, 149, 0, 0 },
+						{ 61, 2, 307, 232, 148, 0, 1 },
+						{ 62, 2, 598, 232, 147, 0, 2 },
+						{ 62, 704, 449, 232, 147, 0, 2 },
+						{ 62, 470, 449, 232, 147, 0, 2 },
+						{ 62, 236, 449, 232, 147, 0, 2 },
+						{ 62, 2, 449, 232, 147, 0, 2 },
 					},
 				},
 				slamL = {
@@ -27640,28 +27651,28 @@ return {
 					ox = 240,
 					oy = 177,
 					frames = {
-						{ 61, 2, 598, 232, 147, 8, 30 },
-						{ 61, 2, 598, 232, 147, 8, 30 },
-						{ 61, 236, 598, 232, 147, 8, 30 },
-						{ 61, 236, 598, 232, 147, 8, 30 },
-						{ 59, 688, 667, 230, 154, 10, 23 },
-						{ 59, 688, 667, 230, 154, 10, 23 },
-						{ 60, 2, 156, 235, 150, 5, 11 },
-						{ 60, 2, 156, 235, 150, 5, 11 },
-						{ 64, 252, 831, 238, 117, 2, 0 },
-						{ 64, 252, 831, 238, 117, 2, 0 },
-						{ 64, 602, 298, 240, 131, 0, 16 },
-						{ 61, 470, 598, 232, 147, 8, 30 },
-						{ 61, 470, 598, 232, 147, 8, 30 },
-						{ 61, 704, 598, 232, 147, 8, 30 },
-						{ 61, 704, 598, 232, 147, 8, 30 },
-						{ 61, 2, 747, 232, 147, 8, 30 },
-						{ 61, 2, 747, 232, 147, 8, 30 },
-						{ 61, 236, 747, 232, 147, 8, 30 },
-						{ 61, 236, 747, 232, 147, 8, 30 },
-						{ 61, 470, 747, 232, 147, 8, 30 },
-						{ 61, 470, 747, 232, 147, 8, 30 },
-						{ 61, 704, 747, 232, 147, 8, 30 },
+						{ 62, 236, 598, 232, 147, 8, 30 },
+						{ 62, 236, 598, 232, 147, 8, 30 },
+						{ 62, 470, 598, 232, 147, 8, 30 },
+						{ 62, 470, 598, 232, 147, 8, 30 },
+						{ 60, 466, 661, 230, 154, 10, 23 },
+						{ 60, 466, 661, 230, 154, 10, 23 },
+						{ 61, 474, 2, 235, 150, 5, 11 },
+						{ 61, 474, 2, 235, 150, 5, 11 },
+						{ 66, 252, 2, 238, 117, 2, 0 },
+						{ 66, 252, 2, 238, 117, 2, 0 },
+						{ 65, 602, 447, 240, 131, 0, 16 },
+						{ 62, 704, 598, 232, 147, 8, 30 },
+						{ 62, 704, 598, 232, 147, 8, 30 },
+						{ 62, 2, 747, 232, 147, 8, 30 },
+						{ 62, 2, 747, 232, 147, 8, 30 },
+						{ 62, 236, 747, 232, 147, 8, 30 },
+						{ 62, 236, 747, 232, 147, 8, 30 },
+						{ 62, 470, 747, 232, 147, 8, 30 },
+						{ 62, 470, 747, 232, 147, 8, 30 },
+						{ 62, 704, 747, 232, 147, 8, 30 },
+						{ 62, 704, 747, 232, 147, 8, 30 },
+						{ 63, 2, 2, 232, 147, 8, 30 },
 					},
 				},
 				palmL = {
@@ -27671,25 +27682,25 @@ return {
 					ox = 250,
 					oy = 158,
 					frames = {
-						{ 62, 2, 2, 232, 147, 18, 11 },
-						{ 62, 236, 2, 232, 147, 18, 11 },
-						{ 64, 2, 151, 234, 145, 16, 10 },
-						{ 64, 358, 298, 242, 137, 8, 7 },
-						{ 64, 2, 573, 248, 129, 2, 3 },
-						{ 64, 176, 704, 248, 123, 2, 1 },
-						{ 64, 676, 704, 248, 122, 2, 0 },
-						{ 64, 426, 704, 248, 123, 2, 0 },
-						{ 64, 568, 440, 249, 129, 1, 4 },
-						{ 61, 257, 2, 250, 147, 0, 11 },
-						{ 61, 509, 2, 250, 147, 0, 11 },
-						{ 61, 761, 2, 250, 147, 0, 11 },
-						{ 61, 2, 151, 250, 147, 0, 11 },
-						{ 61, 254, 151, 250, 147, 0, 11 },
-						{ 61, 506, 151, 250, 147, 0, 11 },
-						{ 61, 2, 747, 232, 147, 18, 11 },
-						{ 62, 470, 2, 232, 147, 18, 11 },
-						{ 61, 704, 747, 232, 147, 18, 11 },
-						{ 61, 704, 747, 232, 147, 18, 11 },
+						{ 63, 236, 2, 232, 147, 18, 11 },
+						{ 63, 470, 2, 232, 147, 18, 11 },
+						{ 65, 2, 300, 234, 145, 16, 10 },
+						{ 65, 358, 447, 242, 137, 8, 7 },
+						{ 65, 2, 722, 248, 129, 2, 3 },
+						{ 65, 176, 853, 248, 123, 2, 1 },
+						{ 65, 676, 853, 248, 122, 2, 0 },
+						{ 65, 426, 853, 248, 123, 2, 0 },
+						{ 65, 568, 589, 249, 129, 1, 4 },
+						{ 61, 767, 755, 250, 147, 0, 11 },
+						{ 62, 2, 2, 250, 147, 0, 11 },
+						{ 62, 254, 2, 250, 147, 0, 11 },
+						{ 62, 506, 2, 250, 147, 0, 11 },
+						{ 62, 758, 2, 250, 147, 0, 11 },
+						{ 62, 2, 151, 250, 147, 0, 11 },
+						{ 62, 236, 747, 232, 147, 18, 11 },
+						{ 63, 704, 2, 232, 147, 18, 11 },
+						{ 63, 2, 2, 232, 147, 18, 11 },
+						{ 63, 2, 2, 232, 147, 18, 11 },
 					},
 				},
 				flickL = {
@@ -27699,23 +27710,23 @@ return {
 					ox = 237,
 					oy = 149,
 					frames = {
-						{ 62, 704, 2, 232, 147, 5, 2 },
-						{ 62, 2, 151, 232, 147, 5, 2 },
-						{ 62, 236, 151, 232, 147, 5, 2 },
-						{ 62, 470, 151, 232, 147, 5, 2 },
-						{ 62, 704, 151, 232, 147, 5, 2 },
-						{ 60, 265, 308, 234, 148, 3, 1 },
-						{ 64, 474, 151, 237, 141, 0, 0 },
-						{ 64, 474, 151, 237, 141, 0, 0 },
-						{ 62, 2, 300, 232, 147, 5, 2 },
-						{ 62, 2, 300, 232, 147, 5, 2 },
-						{ 62, 236, 300, 232, 147, 5, 2 },
-						{ 62, 470, 300, 232, 147, 5, 2 },
-						{ 62, 704, 300, 232, 147, 5, 2 },
-						{ 62, 2, 449, 232, 147, 5, 2 },
-						{ 62, 236, 449, 232, 147, 5, 2 },
-						{ 62, 470, 449, 232, 147, 5, 2 },
-						{ 62, 704, 449, 232, 147, 5, 2 },
+						{ 63, 2, 151, 232, 147, 5, 2 },
+						{ 63, 236, 151, 232, 147, 5, 2 },
+						{ 63, 470, 151, 232, 147, 5, 2 },
+						{ 63, 704, 151, 232, 147, 5, 2 },
+						{ 63, 2, 300, 232, 147, 5, 2 },
+						{ 61, 734, 155, 234, 148, 3, 1 },
+						{ 65, 474, 300, 237, 141, 0, 0 },
+						{ 65, 474, 300, 237, 141, 0, 0 },
+						{ 63, 236, 300, 232, 147, 5, 2 },
+						{ 63, 236, 300, 232, 147, 5, 2 },
+						{ 63, 470, 300, 232, 147, 5, 2 },
+						{ 63, 704, 300, 232, 147, 5, 2 },
+						{ 63, 2, 449, 232, 147, 5, 2 },
+						{ 63, 236, 449, 232, 147, 5, 2 },
+						{ 63, 470, 449, 232, 147, 5, 2 },
+						{ 63, 704, 449, 232, 147, 5, 2 },
+						{ 63, 2, 598, 232, 147, 5, 2 },
 					},
 				},
 				throwR = {
@@ -27725,24 +27736,24 @@ return {
 					ox = 250,
 					oy = 161,
 					frames = {
-						{ 62, 2, 598, 232, 147, 18, 14 },
-						{ 60, 735, 308, 232, 148, 18, 13 },
-						{ 60, 325, 2, 234, 151, 16, 10 },
-						{ 59, 752, 504, 242, 157, 8, 4 },
-						{ 59, 770, 2, 250, 161, 0, 0 },
-						{ 59, 2, 178, 250, 161, 0, 0 },
-						{ 59, 254, 178, 250, 161, 0, 0 },
-						{ 59, 506, 178, 250, 161, 0, 0 },
-						{ 59, 758, 178, 250, 161, 0, 0 },
-						{ 59, 2, 341, 250, 161, 0, 0 },
-						{ 59, 254, 341, 250, 161, 0, 0 },
-						{ 59, 506, 341, 250, 161, 0, 0 },
-						{ 59, 254, 504, 249, 160, 1, 1 },
-						{ 59, 505, 504, 245, 159, 5, 2 },
-						{ 59, 446, 667, 240, 155, 10, 6 },
-						{ 60, 476, 156, 233, 150, 17, 11 },
-						{ 62, 236, 598, 232, 147, 18, 14 },
-						{ 62, 470, 598, 232, 147, 18, 14 },
+						{ 63, 236, 598, 232, 147, 18, 14 },
+						{ 61, 236, 307, 232, 148, 18, 13 },
+						{ 61, 2, 2, 234, 151, 16, 10 },
+						{ 60, 500, 499, 242, 157, 8, 4 },
+						{ 60, 385, 2, 250, 161, 0, 0 },
+						{ 60, 637, 2, 250, 161, 0, 0 },
+						{ 60, 2, 173, 250, 161, 0, 0 },
+						{ 60, 254, 173, 250, 161, 0, 0 },
+						{ 60, 506, 173, 250, 161, 0, 0 },
+						{ 60, 758, 173, 250, 161, 0, 0 },
+						{ 60, 2, 336, 250, 161, 0, 0 },
+						{ 60, 254, 336, 250, 161, 0, 0 },
+						{ 60, 2, 499, 249, 160, 1, 1 },
+						{ 60, 253, 499, 245, 159, 5, 2 },
+						{ 60, 224, 661, 240, 155, 10, 6 },
+						{ 61, 2, 155, 233, 150, 17, 11 },
+						{ 63, 470, 598, 232, 147, 18, 14 },
+						{ 63, 704, 598, 232, 147, 18, 14 },
 					},
 				},
 				boil = {
@@ -27752,8 +27763,8 @@ return {
 					ox = 250,
 					oy = 161,
 					frames = {
-						{ 60, 325, 2, 234, 151, 16, 10 },
-						{ 59, 506, 178, 250, 161, 0, 0 },
+						{ 61, 2, 2, 234, 151, 16, 10 },
+						{ 60, 254, 173, 250, 161, 0, 0 },
 					},
 				},
 				stagger = {
@@ -27763,14 +27774,14 @@ return {
 					ox = 255,
 					oy = 147,
 					frames = {
-						{ 62, 704, 598, 232, 147, 23, 0 },
-						{ 62, 2, 747, 232, 147, 23, 0 },
-						{ 60, 236, 459, 255, 147, 0, 0 },
-						{ 60, 750, 459, 253, 147, 2, 0 },
-						{ 60, 2, 609, 253, 147, 2, 0 },
-						{ 60, 257, 609, 253, 147, 2, 0 },
-						{ 60, 512, 609, 253, 147, 2, 0 },
-						{ 60, 767, 609, 253, 147, 2, 0 },
+						{ 63, 2, 747, 232, 147, 23, 0 },
+						{ 63, 236, 747, 232, 147, 23, 0 },
+						{ 61, 704, 307, 255, 147, 0, 0 },
+						{ 61, 259, 457, 253, 147, 2, 0 },
+						{ 61, 514, 457, 253, 147, 2, 0 },
+						{ 61, 769, 457, 253, 147, 2, 0 },
+						{ 61, 2, 606, 253, 147, 2, 0 },
+						{ 61, 257, 606, 253, 147, 2, 0 },
 					},
 				},
 				shift2 = {
@@ -27780,26 +27791,26 @@ return {
 					ox = 250,
 					oy = 161,
 					frames = {
-						{ 59, 770, 2, 250, 161, 0, 0 },
-						{ 59, 770, 2, 250, 161, 0, 0 },
-						{ 59, 770, 2, 250, 161, 0, 0 },
-						{ 59, 770, 2, 250, 161, 0, 0 },
-						{ 59, 2, 667, 220, 157, 30, 4 },
-						{ 59, 2, 667, 220, 157, 30, 4 },
-						{ 59, 2, 667, 220, 157, 30, 4 },
-						{ 59, 2, 667, 220, 157, 30, 4 },
-						{ 64, 244, 440, 160, 130, 90, 31 },
-						{ 64, 244, 440, 160, 130, 90, 31 },
-						{ 64, 244, 440, 160, 130, 90, 31 },
-						{ 64, 244, 440, 160, 130, 90, 31 },
-						{ 65, 346, 2, 90, 108, 160, 53 },
-						{ 65, 346, 2, 90, 108, 160, 53 },
-						{ 65, 346, 2, 90, 108, 160, 53 },
-						{ 65, 346, 2, 90, 108, 160, 53 },
-						{ 65, 284, 209, 20, 73, 230, 83 },
-						{ 65, 284, 209, 20, 73, 230, 83 },
-						{ 65, 284, 209, 20, 73, 230, 83 },
-						{ 65, 284, 209, 20, 73, 230, 83 },
+						{ 60, 385, 2, 250, 161, 0, 0 },
+						{ 60, 385, 2, 250, 161, 0, 0 },
+						{ 60, 385, 2, 250, 161, 0, 0 },
+						{ 60, 385, 2, 250, 161, 0, 0 },
+						{ 60, 744, 499, 220, 157, 30, 4 },
+						{ 60, 744, 499, 220, 157, 30, 4 },
+						{ 60, 744, 499, 220, 157, 30, 4 },
+						{ 60, 744, 499, 220, 157, 30, 4 },
+						{ 65, 244, 589, 160, 130, 90, 31 },
+						{ 65, 244, 589, 160, 130, 90, 31 },
+						{ 65, 244, 589, 160, 130, 90, 31 },
+						{ 65, 244, 589, 160, 130, 90, 31 },
+						{ 66, 346, 126, 90, 108, 160, 53 },
+						{ 66, 346, 126, 90, 108, 160, 53 },
+						{ 66, 346, 126, 90, 108, 160, 53 },
+						{ 66, 346, 126, 90, 108, 160, 53 },
+						{ 66, 284, 333, 20, 73, 230, 83 },
+						{ 66, 284, 333, 20, 73, 230, 83 },
+						{ 66, 284, 333, 20, 73, 230, 83 },
+						{ 66, 284, 333, 20, 73, 230, 83 },
 					},
 				},
 				spawn2 = {
@@ -27809,43 +27820,49 @@ return {
 					ox = 0,
 					oy = 147,
 					frames = {
-						{ 65, 36, 499, 32, 53, 0, 94 },
-						{ 65, 36, 499, 32, 53, 0, 94 },
-						{ 65, 36, 499, 32, 53, 0, 94 },
-						{ 65, 883, 117, 102, 82, 0, 65 },
-						{ 65, 883, 117, 102, 82, 0, 65 },
-						{ 65, 883, 117, 102, 82, 0, 65 },
-						{ 64, 2, 704, 172, 125, 0, 22 },
-						{ 64, 2, 704, 172, 125, 0, 22 },
-						{ 64, 2, 704, 172, 125, 0, 22 },
-						{ 64, 689, 2, 217, 147, 0, 0 },
-						{ 64, 689, 2, 217, 147, 0, 0 },
-						{ 64, 689, 2, 217, 147, 0, 0 },
-						{ 62, 236, 747, 232, 147, 0, 0 },
-						{ 62, 236, 747, 232, 147, 0, 0 },
-						{ 62, 236, 747, 232, 147, 0, 0 },
-						{ 62, 236, 747, 232, 147, 0, 0 },
-						{ 62, 236, 747, 232, 147, 0, 0 },
-						{ 62, 236, 747, 232, 147, 0, 0 },
-						{ 62, 236, 747, 232, 147, 0, 0 },
-						{ 62, 236, 747, 232, 147, 0, 0 },
+						{ 66, 36, 623, 32, 53, 0, 94 },
+						{ 66, 36, 623, 32, 53, 0, 94 },
+						{ 66, 36, 623, 32, 53, 0, 94 },
+						{ 66, 883, 241, 102, 82, 0, 65 },
+						{ 66, 883, 241, 102, 82, 0, 65 },
+						{ 66, 883, 241, 102, 82, 0, 65 },
+						{ 65, 2, 853, 172, 125, 0, 22 },
+						{ 65, 2, 853, 172, 125, 0, 22 },
+						{ 65, 2, 853, 172, 125, 0, 22 },
+						{ 65, 689, 151, 217, 147, 0, 0 },
+						{ 65, 689, 151, 217, 147, 0, 0 },
+						{ 65, 689, 151, 217, 147, 0, 0 },
+						{ 63, 470, 747, 232, 147, 0, 0 },
+						{ 63, 470, 747, 232, 147, 0, 0 },
+						{ 63, 470, 747, 232, 147, 0, 0 },
+						{ 63, 470, 747, 232, 147, 0, 0 },
+						{ 63, 470, 747, 232, 147, 0, 0 },
+						{ 63, 470, 747, 232, 147, 0, 0 },
+						{ 63, 470, 747, 232, 147, 0, 0 },
+						{ 63, 470, 747, 232, 147, 0, 0 },
 					},
 				},
 				idle2 = {
-					fps = 4,
+					fps = 7,
 					fw = 232,
 					fh = 149,
 					ox = 0,
 					oy = 149,
 					frames = {
-						{ 62, 236, 747, 232, 147, 0, 2 },
-						{ 62, 470, 747, 232, 147, 0, 2 },
-						{ 62, 704, 747, 232, 147, 0, 2 },
-						{ 60, 2, 459, 232, 148, 0, 1 },
-						{ 60, 2, 308, 232, 149, 0, 0 },
-						{ 60, 2, 459, 232, 148, 0, 1 },
-						{ 62, 704, 747, 232, 147, 0, 2 },
-						{ 62, 470, 747, 232, 147, 0, 2 },
+						{ 63, 470, 747, 232, 147, 0, 2 },
+						{ 63, 704, 747, 232, 147, 0, 2 },
+						{ 64, 2, 2, 232, 147, 0, 2 },
+						{ 64, 236, 2, 232, 147, 0, 2 },
+						{ 64, 470, 2, 232, 147, 0, 2 },
+						{ 64, 704, 2, 232, 147, 0, 2 },
+						{ 61, 470, 307, 232, 148, 0, 1 },
+						{ 61, 471, 155, 232, 149, 0, 0 },
+						{ 61, 470, 307, 232, 148, 0, 1 },
+						{ 64, 704, 2, 232, 147, 0, 2 },
+						{ 64, 470, 2, 232, 147, 0, 2 },
+						{ 64, 236, 2, 232, 147, 0, 2 },
+						{ 64, 2, 2, 232, 147, 0, 2 },
+						{ 63, 704, 747, 232, 147, 0, 2 },
 					},
 				},
 				slamR = {
@@ -27855,28 +27872,28 @@ return {
 					ox = 0,
 					oy = 177,
 					frames = {
-						{ 63, 2, 2, 232, 147, 0, 30 },
-						{ 63, 2, 2, 232, 147, 0, 30 },
-						{ 63, 236, 2, 232, 147, 0, 30 },
-						{ 63, 236, 2, 232, 147, 0, 30 },
-						{ 59, 2, 826, 230, 154, 0, 23 },
-						{ 59, 2, 826, 230, 154, 0, 23 },
-						{ 60, 239, 156, 235, 150, 0, 11 },
-						{ 60, 239, 156, 235, 150, 0, 11 },
-						{ 64, 492, 831, 238, 117, 0, 0 },
-						{ 64, 492, 831, 238, 117, 0, 0 },
-						{ 64, 2, 440, 240, 131, 0, 16 },
-						{ 63, 470, 2, 232, 147, 0, 30 },
-						{ 63, 470, 2, 232, 147, 0, 30 },
-						{ 63, 704, 2, 232, 147, 0, 30 },
-						{ 63, 704, 2, 232, 147, 0, 30 },
-						{ 63, 2, 151, 232, 147, 0, 30 },
-						{ 63, 2, 151, 232, 147, 0, 30 },
-						{ 63, 236, 151, 232, 147, 0, 30 },
-						{ 63, 236, 151, 232, 147, 0, 30 },
-						{ 63, 470, 151, 232, 147, 0, 30 },
-						{ 63, 470, 151, 232, 147, 0, 30 },
-						{ 63, 704, 151, 232, 147, 0, 30 },
+						{ 64, 2, 151, 232, 147, 0, 30 },
+						{ 64, 2, 151, 232, 147, 0, 30 },
+						{ 64, 236, 151, 232, 147, 0, 30 },
+						{ 64, 236, 151, 232, 147, 0, 30 },
+						{ 60, 698, 661, 230, 154, 0, 23 },
+						{ 60, 698, 661, 230, 154, 0, 23 },
+						{ 61, 711, 2, 235, 150, 0, 11 },
+						{ 61, 711, 2, 235, 150, 0, 11 },
+						{ 66, 492, 2, 238, 117, 0, 0 },
+						{ 66, 492, 2, 238, 117, 0, 0 },
+						{ 65, 2, 589, 240, 131, 0, 16 },
+						{ 64, 470, 151, 232, 147, 0, 30 },
+						{ 64, 470, 151, 232, 147, 0, 30 },
+						{ 64, 704, 151, 232, 147, 0, 30 },
+						{ 64, 704, 151, 232, 147, 0, 30 },
+						{ 64, 2, 300, 232, 147, 0, 30 },
+						{ 64, 2, 300, 232, 147, 0, 30 },
+						{ 64, 236, 300, 232, 147, 0, 30 },
+						{ 64, 236, 300, 232, 147, 0, 30 },
+						{ 64, 470, 300, 232, 147, 0, 30 },
+						{ 64, 470, 300, 232, 147, 0, 30 },
+						{ 64, 704, 300, 232, 147, 0, 30 },
 					},
 				},
 				grabR = {
@@ -27886,23 +27903,23 @@ return {
 					ox = 0,
 					oy = 173,
 					frames = {
-						{ 63, 2, 2, 232, 147, 0, 26 },
-						{ 63, 2, 2, 232, 147, 0, 26 },
-						{ 63, 2, 300, 232, 147, 0, 26 },
-						{ 59, 2, 826, 230, 154, 0, 19 },
-						{ 59, 2, 826, 230, 154, 0, 19 },
-						{ 64, 502, 573, 239, 128, 0, 2 },
-						{ 64, 732, 831, 240, 115, 0, 0 },
-						{ 64, 732, 831, 240, 115, 0, 0 },
-						{ 64, 2, 440, 240, 131, 0, 12 },
-						{ 63, 470, 2, 232, 147, 0, 26 },
-						{ 63, 236, 300, 232, 147, 0, 26 },
-						{ 63, 470, 300, 232, 147, 0, 26 },
-						{ 63, 470, 300, 232, 147, 0, 26 },
-						{ 63, 704, 300, 232, 147, 0, 26 },
-						{ 63, 2, 449, 232, 147, 0, 26 },
-						{ 63, 2, 449, 232, 147, 0, 26 },
-						{ 63, 704, 151, 232, 147, 0, 26 },
+						{ 64, 2, 151, 232, 147, 0, 26 },
+						{ 64, 2, 151, 232, 147, 0, 26 },
+						{ 64, 2, 449, 232, 147, 0, 26 },
+						{ 60, 698, 661, 230, 154, 0, 19 },
+						{ 60, 698, 661, 230, 154, 0, 19 },
+						{ 65, 502, 722, 239, 128, 0, 2 },
+						{ 66, 732, 2, 240, 115, 0, 0 },
+						{ 66, 732, 2, 240, 115, 0, 0 },
+						{ 65, 2, 589, 240, 131, 0, 12 },
+						{ 64, 470, 151, 232, 147, 0, 26 },
+						{ 64, 236, 449, 232, 147, 0, 26 },
+						{ 64, 470, 449, 232, 147, 0, 26 },
+						{ 64, 470, 449, 232, 147, 0, 26 },
+						{ 64, 704, 449, 232, 147, 0, 26 },
+						{ 64, 2, 598, 232, 147, 0, 26 },
+						{ 64, 2, 598, 232, 147, 0, 26 },
+						{ 64, 704, 300, 232, 147, 0, 26 },
 					},
 				},
 				grab = {
@@ -27912,10 +27929,10 @@ return {
 					ox = 0,
 					oy = 173,
 					frames = {
-						{ 64, 502, 573, 239, 128, 0, 2 },
-						{ 64, 502, 573, 239, 128, 0, 2 },
-						{ 64, 732, 831, 240, 115, 0, 0 },
-						{ 64, 732, 831, 240, 115, 0, 0 },
+						{ 65, 502, 722, 239, 128, 0, 2 },
+						{ 65, 502, 722, 239, 128, 0, 2 },
+						{ 66, 732, 2, 240, 115, 0, 0 },
+						{ 66, 732, 2, 240, 115, 0, 0 },
 					},
 				},
 				throwR2 = {
@@ -27925,24 +27942,24 @@ return {
 					ox = 0,
 					oy = 149,
 					frames = {
-						{ 63, 236, 449, 232, 147, 0, 2 },
-						{ 63, 470, 449, 232, 147, 0, 2 },
-						{ 63, 704, 449, 232, 147, 0, 2 },
-						{ 63, 2, 598, 232, 147, 0, 2 },
-						{ 64, 713, 151, 237, 141, 0, 0 },
-						{ 64, 713, 151, 237, 141, 0, 0 },
-						{ 64, 713, 151, 237, 141, 0, 0 },
-						{ 64, 713, 151, 237, 141, 0, 0 },
-						{ 64, 713, 151, 237, 141, 0, 0 },
-						{ 64, 713, 151, 237, 141, 0, 0 },
-						{ 64, 713, 151, 237, 141, 0, 0 },
-						{ 64, 713, 151, 237, 141, 0, 0 },
-						{ 63, 236, 598, 232, 147, 0, 2 },
-						{ 63, 470, 598, 232, 147, 0, 2 },
-						{ 63, 704, 598, 232, 147, 0, 2 },
-						{ 63, 2, 747, 232, 147, 0, 2 },
-						{ 63, 236, 747, 232, 147, 0, 2 },
-						{ 63, 470, 747, 232, 147, 0, 2 },
+						{ 64, 236, 598, 232, 147, 0, 2 },
+						{ 64, 470, 598, 232, 147, 0, 2 },
+						{ 64, 704, 598, 232, 147, 0, 2 },
+						{ 64, 2, 747, 232, 147, 0, 2 },
+						{ 65, 713, 300, 237, 141, 0, 0 },
+						{ 65, 713, 300, 237, 141, 0, 0 },
+						{ 65, 713, 300, 237, 141, 0, 0 },
+						{ 65, 713, 300, 237, 141, 0, 0 },
+						{ 65, 713, 300, 237, 141, 0, 0 },
+						{ 65, 713, 300, 237, 141, 0, 0 },
+						{ 65, 713, 300, 237, 141, 0, 0 },
+						{ 65, 713, 300, 237, 141, 0, 0 },
+						{ 64, 236, 747, 232, 147, 0, 2 },
+						{ 64, 470, 747, 232, 147, 0, 2 },
+						{ 64, 704, 747, 232, 147, 0, 2 },
+						{ 65, 2, 2, 232, 147, 0, 2 },
+						{ 65, 236, 2, 232, 147, 0, 2 },
+						{ 65, 470, 2, 232, 147, 0, 2 },
 					},
 				},
 				fount = {
@@ -27952,25 +27969,25 @@ return {
 					ox = 0,
 					oy = 158,
 					frames = {
-						{ 63, 704, 747, 232, 147, 0, 11 },
-						{ 64, 238, 151, 234, 145, 0, 10 },
-						{ 64, 252, 573, 248, 129, 0, 3 },
-						{ 64, 2, 831, 248, 122, 0, 0 },
-						{ 61, 758, 151, 250, 147, 0, 11 },
-						{ 61, 758, 151, 250, 147, 0, 11 },
-						{ 61, 2, 300, 250, 147, 0, 11 },
-						{ 61, 254, 300, 250, 147, 0, 11 },
-						{ 61, 506, 300, 250, 147, 0, 11 },
-						{ 61, 758, 300, 250, 147, 0, 11 },
-						{ 61, 2, 449, 250, 147, 0, 11 },
-						{ 61, 2, 449, 250, 147, 0, 11 },
-						{ 61, 2, 449, 250, 147, 0, 11 },
-						{ 61, 2, 449, 250, 147, 0, 11 },
-						{ 63, 2, 151, 232, 147, 0, 11 },
-						{ 63, 2, 449, 232, 147, 0, 11 },
-						{ 63, 704, 151, 232, 147, 0, 11 },
-						{ 63, 704, 151, 232, 147, 0, 11 },
-						{ 63, 704, 151, 232, 147, 0, 11 },
+						{ 65, 704, 2, 232, 147, 0, 11 },
+						{ 65, 238, 300, 234, 145, 0, 10 },
+						{ 65, 252, 722, 248, 129, 0, 3 },
+						{ 66, 2, 2, 248, 122, 0, 0 },
+						{ 62, 254, 151, 250, 147, 0, 11 },
+						{ 62, 254, 151, 250, 147, 0, 11 },
+						{ 62, 506, 151, 250, 147, 0, 11 },
+						{ 62, 758, 151, 250, 147, 0, 11 },
+						{ 62, 2, 300, 250, 147, 0, 11 },
+						{ 62, 254, 300, 250, 147, 0, 11 },
+						{ 62, 506, 300, 250, 147, 0, 11 },
+						{ 62, 506, 300, 250, 147, 0, 11 },
+						{ 62, 506, 300, 250, 147, 0, 11 },
+						{ 62, 506, 300, 250, 147, 0, 11 },
+						{ 64, 2, 300, 232, 147, 0, 11 },
+						{ 64, 2, 598, 232, 147, 0, 11 },
+						{ 64, 704, 300, 232, 147, 0, 11 },
+						{ 64, 704, 300, 232, 147, 0, 11 },
+						{ 64, 704, 300, 232, 147, 0, 11 },
 					},
 				},
 				boil2 = {
@@ -27980,8 +27997,8 @@ return {
 					ox = 0,
 					oy = 161,
 					frames = {
-						{ 60, 561, 2, 234, 151, 0, 10 },
-						{ 59, 758, 341, 250, 161, 0, 0 },
+						{ 61, 238, 2, 234, 151, 0, 10 },
+						{ 60, 506, 336, 250, 161, 0, 0 },
 					},
 				},
 				stagger2 = {
@@ -27991,14 +28008,14 @@ return {
 					ox = 0,
 					oy = 147,
 					frames = {
-						{ 64, 2, 2, 232, 147, 0, 0 },
-						{ 64, 236, 2, 232, 147, 0, 0 },
-						{ 60, 493, 459, 255, 147, 0, 0 },
-						{ 60, 2, 758, 253, 147, 0, 0 },
-						{ 60, 257, 758, 253, 147, 0, 0 },
-						{ 60, 512, 758, 253, 147, 0, 0 },
-						{ 60, 767, 758, 253, 147, 0, 0 },
-						{ 61, 2, 2, 253, 147, 0, 0 },
+						{ 65, 2, 151, 232, 147, 0, 0 },
+						{ 65, 236, 151, 232, 147, 0, 0 },
+						{ 61, 2, 457, 255, 147, 0, 0 },
+						{ 61, 512, 606, 253, 147, 0, 0 },
+						{ 61, 767, 606, 253, 147, 0, 0 },
+						{ 61, 2, 755, 253, 147, 0, 0 },
+						{ 61, 257, 755, 253, 147, 0, 0 },
+						{ 61, 512, 755, 253, 147, 0, 0 },
 					},
 				},
 				shift3 = {
@@ -28008,26 +28025,26 @@ return {
 					ox = 0,
 					oy = 161,
 					frames = {
-						{ 59, 2, 504, 250, 161, 0, 0 },
-						{ 59, 2, 504, 250, 161, 0, 0 },
-						{ 59, 2, 504, 250, 161, 0, 0 },
-						{ 59, 2, 504, 250, 161, 0, 0 },
-						{ 59, 224, 667, 220, 157, 0, 4 },
-						{ 59, 224, 667, 220, 157, 0, 4 },
-						{ 59, 224, 667, 220, 157, 0, 4 },
-						{ 59, 224, 667, 220, 157, 0, 4 },
-						{ 64, 406, 440, 160, 130, 0, 31 },
-						{ 64, 406, 440, 160, 130, 0, 31 },
-						{ 64, 406, 440, 160, 130, 0, 31 },
-						{ 64, 406, 440, 160, 130, 0, 31 },
-						{ 65, 438, 2, 90, 108, 0, 53 },
-						{ 65, 438, 2, 90, 108, 0, 53 },
-						{ 65, 438, 2, 90, 108, 0, 53 },
-						{ 65, 438, 2, 90, 108, 0, 53 },
-						{ 65, 306, 209, 20, 73, 0, 83 },
-						{ 65, 306, 209, 20, 73, 0, 83 },
-						{ 65, 306, 209, 20, 73, 0, 83 },
-						{ 65, 306, 209, 20, 73, 0, 83 },
+						{ 60, 758, 336, 250, 161, 0, 0 },
+						{ 60, 758, 336, 250, 161, 0, 0 },
+						{ 60, 758, 336, 250, 161, 0, 0 },
+						{ 60, 758, 336, 250, 161, 0, 0 },
+						{ 60, 2, 661, 220, 157, 0, 4 },
+						{ 60, 2, 661, 220, 157, 0, 4 },
+						{ 60, 2, 661, 220, 157, 0, 4 },
+						{ 60, 2, 661, 220, 157, 0, 4 },
+						{ 65, 406, 589, 160, 130, 0, 31 },
+						{ 65, 406, 589, 160, 130, 0, 31 },
+						{ 65, 406, 589, 160, 130, 0, 31 },
+						{ 65, 406, 589, 160, 130, 0, 31 },
+						{ 66, 438, 126, 90, 108, 0, 53 },
+						{ 66, 438, 126, 90, 108, 0, 53 },
+						{ 66, 438, 126, 90, 108, 0, 53 },
+						{ 66, 438, 126, 90, 108, 0, 53 },
+						{ 66, 306, 333, 20, 73, 0, 83 },
+						{ 66, 306, 333, 20, 73, 0, 83 },
+						{ 66, 306, 333, 20, 73, 0, 83 },
+						{ 66, 306, 333, 20, 73, 0, 83 },
 					},
 				},
 				spawn3 = {
@@ -28037,48 +28054,70 @@ return {
 					ox = 157,
 					oy = 180,
 					frames = {
-						{ 65, 500, 434, 173, 56, 71, 124 },
-						{ 65, 500, 434, 173, 56, 71, 124 },
-						{ 65, 500, 434, 173, 56, 71, 124 },
-						{ 65, 500, 434, 173, 56, 71, 124 },
-						{ 65, 562, 2, 279, 100, 18, 80 },
-						{ 65, 562, 2, 279, 100, 18, 80 },
-						{ 65, 562, 2, 279, 100, 18, 80 },
-						{ 65, 562, 2, 279, 100, 18, 80 },
-						{ 64, 2, 298, 315, 140, 0, 40 },
-						{ 64, 2, 298, 315, 140, 0, 40 },
-						{ 64, 2, 298, 315, 140, 0, 40 },
-						{ 64, 2, 298, 315, 140, 0, 40 },
-						{ 59, 420, 2, 315, 168, 0, 12 },
-						{ 59, 420, 2, 315, 168, 0, 12 },
-						{ 59, 420, 2, 315, 168, 0, 12 },
-						{ 59, 420, 2, 315, 168, 0, 12 },
-						{ 58, 636, 378, 315, 180, 0, 0 },
-						{ 58, 636, 378, 315, 180, 0, 0 },
-						{ 58, 636, 378, 315, 180, 0, 0 },
-						{ 58, 636, 378, 315, 180, 0, 0 },
-						{ 58, 636, 378, 315, 180, 0, 0 },
-						{ 58, 636, 378, 315, 180, 0, 0 },
-						{ 58, 636, 378, 315, 180, 0, 0 },
-						{ 58, 636, 378, 315, 180, 0, 0 },
-						{ 58, 636, 378, 315, 180, 0, 0 },
+						{ 66, 500, 558, 173, 56, 71, 124 },
+						{ 66, 500, 558, 173, 56, 71, 124 },
+						{ 66, 500, 558, 173, 56, 71, 124 },
+						{ 66, 500, 558, 173, 56, 71, 124 },
+						{ 66, 562, 126, 279, 100, 18, 80 },
+						{ 66, 562, 126, 279, 100, 18, 80 },
+						{ 66, 562, 126, 279, 100, 18, 80 },
+						{ 66, 562, 126, 279, 100, 18, 80 },
+						{ 65, 2, 447, 315, 140, 0, 40 },
+						{ 65, 2, 447, 315, 140, 0, 40 },
+						{ 65, 2, 447, 315, 140, 0, 40 },
+						{ 65, 2, 447, 315, 140, 0, 40 },
+						{ 60, 35, 2, 315, 168, 0, 12 },
+						{ 60, 35, 2, 315, 168, 0, 12 },
+						{ 60, 35, 2, 315, 168, 0, 12 },
+						{ 60, 35, 2, 315, 168, 0, 12 },
+						{ 59, 2, 375, 315, 180, 0, 0 },
+						{ 59, 2, 375, 315, 180, 0, 0 },
+						{ 59, 2, 375, 315, 180, 0, 0 },
+						{ 59, 2, 375, 315, 180, 0, 0 },
+						{ 59, 2, 375, 315, 180, 0, 0 },
+						{ 59, 2, 375, 315, 180, 0, 0 },
+						{ 59, 2, 375, 315, 180, 0, 0 },
+						{ 59, 2, 375, 315, 180, 0, 0 },
+						{ 59, 2, 375, 315, 180, 0, 0 },
 					},
 				},
 				idle3 = {
-					fps = 4,
+					fps = 15,
 					fw = 315,
 					fh = 217,
 					ox = 157,
 					oy = 217,
 					frames = {
-						{ 58, 636, 378, 315, 180, 0, 37 },
-						{ 58, 444, 191, 315, 184, 0, 33 },
-						{ 57, 642, 2, 315, 194, 0, 23 },
-						{ 55, 626, 2, 315, 207, 0, 10 },
+						{ 59, 2, 375, 315, 180, 0, 37 },
+						{ 59, 319, 375, 315, 180, 0, 37 },
+						{ 59, 444, 2, 315, 184, 0, 33 },
+						{ 59, 2, 189, 315, 184, 0, 33 },
+						{ 58, 2, 582, 315, 188, 0, 29 },
+						{ 58, 2, 197, 315, 191, 0, 26 },
+						{ 58, 319, 197, 315, 191, 0, 26 },
+						{ 57, 642, 603, 315, 194, 0, 23 },
+						{ 57, 2, 203, 315, 198, 0, 19 },
+						{ 56, 327, 623, 315, 200, 0, 17 },
+						{ 56, 634, 417, 315, 203, 0, 14 },
+						{ 55, 626, 213, 315, 207, 0, 10 },
+						{ 54, 635, 688, 315, 210, 0, 7 },
+						{ 54, 319, 470, 315, 213, 0, 4 },
+						{ 54, 2, 470, 315, 216, 0, 1 },
 						{ 54, 522, 240, 315, 217, 0, 0 },
-						{ 55, 626, 2, 315, 207, 0, 10 },
-						{ 57, 642, 2, 315, 194, 0, 23 },
-						{ 58, 444, 191, 315, 184, 0, 33 },
+						{ 54, 2, 470, 315, 216, 0, 1 },
+						{ 54, 319, 470, 315, 213, 0, 4 },
+						{ 54, 635, 688, 315, 210, 0, 7 },
+						{ 55, 626, 213, 315, 207, 0, 10 },
+						{ 56, 634, 417, 315, 203, 0, 14 },
+						{ 56, 327, 623, 315, 200, 0, 17 },
+						{ 57, 2, 203, 315, 198, 0, 19 },
+						{ 57, 642, 603, 315, 194, 0, 23 },
+						{ 58, 319, 197, 315, 191, 0, 26 },
+						{ 58, 2, 197, 315, 191, 0, 26 },
+						{ 58, 2, 582, 315, 188, 0, 29 },
+						{ 59, 2, 189, 315, 184, 0, 33 },
+						{ 59, 444, 2, 315, 184, 0, 33 },
+						{ 59, 319, 375, 315, 180, 0, 37 },
 					},
 				},
 				flinch = {
@@ -28088,28 +28127,28 @@ return {
 					ox = 164,
 					oy = 207,
 					frames = {
-						{ 58, 2, 564, 315, 180, 7, 27 },
-						{ 58, 2, 564, 315, 180, 7, 27 },
-						{ 58, 2, 564, 315, 180, 7, 27 },
-						{ 58, 2, 378, 315, 184, 7, 23 },
-						{ 58, 125, 191, 317, 184, 6, 23 },
-						{ 58, 125, 191, 317, 184, 6, 23 },
-						{ 58, 125, 191, 317, 184, 6, 23 },
-						{ 58, 125, 191, 317, 184, 6, 23 },
-						{ 57, 2, 784, 321, 188, 4, 19 },
-						{ 57, 2, 784, 321, 188, 4, 19 },
-						{ 57, 2, 784, 321, 188, 4, 19 },
-						{ 58, 321, 2, 329, 186, 0, 21 },
-						{ 57, 638, 784, 330, 187, 0, 20 },
-						{ 57, 630, 591, 328, 189, 1, 18 },
-						{ 56, 2, 209, 315, 204, 7, 3 },
-						{ 56, 2, 209, 315, 204, 7, 3 },
-						{ 55, 2, 630, 315, 206, 7, 1 },
-						{ 55, 2, 630, 315, 206, 7, 1 },
-						{ 55, 2, 212, 315, 207, 7, 0 },
-						{ 55, 319, 212, 315, 207, 7, 0 },
-						{ 55, 319, 212, 315, 207, 7, 0 },
-						{ 56, 327, 617, 315, 198, 7, 9 },
+						{ 59, 636, 375, 315, 180, 7, 27 },
+						{ 59, 636, 375, 315, 180, 7, 27 },
+						{ 59, 636, 375, 315, 180, 7, 27 },
+						{ 59, 319, 189, 315, 184, 7, 23 },
+						{ 59, 125, 2, 317, 184, 6, 23 },
+						{ 59, 125, 2, 317, 184, 6, 23 },
+						{ 59, 125, 2, 317, 184, 6, 23 },
+						{ 59, 125, 2, 317, 184, 6, 23 },
+						{ 58, 643, 390, 321, 188, 4, 19 },
+						{ 58, 643, 390, 321, 188, 4, 19 },
+						{ 58, 643, 390, 321, 188, 4, 19 },
+						{ 58, 321, 772, 329, 186, 0, 21 },
+						{ 58, 632, 582, 330, 187, 0, 20 },
+						{ 58, 313, 390, 328, 189, 1, 18 },
+						{ 56, 2, 417, 315, 204, 7, 3 },
+						{ 56, 2, 417, 315, 204, 7, 3 },
+						{ 56, 2, 2, 315, 206, 7, 1 },
+						{ 56, 2, 2, 315, 206, 7, 1 },
+						{ 55, 2, 423, 315, 207, 7, 0 },
+						{ 55, 319, 423, 315, 207, 7, 0 },
+						{ 55, 319, 423, 315, 207, 7, 0 },
+						{ 57, 319, 203, 315, 198, 7, 9 },
 					},
 				},
 				flinchL = {
@@ -28119,28 +28158,28 @@ return {
 					ox = 169,
 					oy = 207,
 					frames = {
-						{ 58, 2, 564, 315, 180, 12, 27 },
-						{ 58, 2, 564, 315, 180, 12, 27 },
-						{ 58, 2, 564, 315, 180, 12, 27 },
-						{ 58, 2, 378, 315, 184, 7, 23 },
-						{ 58, 125, 191, 317, 184, 6, 23 },
-						{ 58, 125, 191, 317, 184, 6, 23 },
-						{ 58, 125, 191, 317, 184, 6, 23 },
-						{ 58, 125, 191, 317, 184, 6, 23 },
-						{ 57, 2, 784, 321, 188, 4, 19 },
-						{ 57, 2, 784, 321, 188, 4, 19 },
-						{ 57, 2, 784, 321, 188, 4, 19 },
-						{ 58, 321, 2, 329, 186, 0, 21 },
-						{ 57, 638, 784, 330, 187, 0, 20 },
-						{ 57, 630, 591, 328, 189, 1, 18 },
-						{ 56, 2, 209, 315, 204, 7, 3 },
-						{ 56, 2, 209, 315, 204, 7, 3 },
-						{ 55, 2, 630, 315, 206, 7, 1 },
-						{ 55, 2, 630, 315, 206, 7, 1 },
-						{ 55, 2, 212, 315, 207, 7, 0 },
-						{ 55, 319, 212, 315, 207, 7, 0 },
-						{ 55, 319, 212, 315, 207, 7, 0 },
-						{ 56, 327, 617, 315, 198, 7, 9 },
+						{ 59, 636, 375, 315, 180, 12, 27 },
+						{ 59, 636, 375, 315, 180, 12, 27 },
+						{ 59, 636, 375, 315, 180, 12, 27 },
+						{ 59, 319, 189, 315, 184, 10, 23 },
+						{ 59, 125, 2, 317, 184, 8, 23 },
+						{ 59, 125, 2, 317, 184, 8, 23 },
+						{ 59, 125, 2, 317, 184, 8, 23 },
+						{ 59, 125, 2, 317, 184, 8, 23 },
+						{ 58, 643, 390, 321, 188, 4, 19 },
+						{ 58, 643, 390, 321, 188, 4, 19 },
+						{ 58, 643, 390, 321, 188, 4, 19 },
+						{ 58, 321, 772, 329, 186, 0, 21 },
+						{ 58, 632, 582, 330, 187, 0, 20 },
+						{ 58, 313, 390, 328, 189, 1, 18 },
+						{ 56, 2, 417, 315, 204, 8, 3 },
+						{ 56, 2, 417, 315, 204, 8, 3 },
+						{ 56, 2, 2, 315, 206, 9, 1 },
+						{ 56, 2, 2, 315, 206, 9, 1 },
+						{ 55, 2, 423, 315, 207, 10, 0 },
+						{ 55, 319, 423, 315, 207, 11, 0 },
+						{ 55, 319, 423, 315, 207, 11, 0 },
+						{ 57, 319, 203, 315, 198, 12, 9 },
 					},
 				},
 				flinchR = {
@@ -28150,28 +28189,28 @@ return {
 					ox = 159,
 					oy = 207,
 					frames = {
-						{ 58, 2, 564, 315, 180, 2, 27 },
-						{ 58, 2, 564, 315, 180, 2, 27 },
-						{ 58, 2, 564, 315, 180, 2, 27 },
-						{ 58, 2, 378, 315, 184, 7, 23 },
-						{ 58, 125, 191, 317, 184, 6, 23 },
-						{ 58, 125, 191, 317, 184, 6, 23 },
-						{ 58, 125, 191, 317, 184, 6, 23 },
-						{ 58, 125, 191, 317, 184, 6, 23 },
-						{ 57, 2, 784, 321, 188, 4, 19 },
-						{ 57, 2, 784, 321, 188, 4, 19 },
-						{ 57, 2, 784, 321, 188, 4, 19 },
-						{ 58, 321, 2, 329, 186, 0, 21 },
-						{ 57, 638, 784, 330, 187, 0, 20 },
-						{ 57, 630, 591, 328, 189, 1, 18 },
-						{ 56, 2, 209, 315, 204, 7, 3 },
-						{ 56, 2, 209, 315, 204, 7, 3 },
-						{ 55, 2, 630, 315, 206, 7, 1 },
-						{ 55, 2, 630, 315, 206, 7, 1 },
-						{ 55, 2, 212, 315, 207, 7, 0 },
-						{ 55, 319, 212, 315, 207, 7, 0 },
-						{ 55, 319, 212, 315, 207, 7, 0 },
-						{ 56, 327, 617, 315, 198, 7, 9 },
+						{ 59, 636, 375, 315, 180, 2, 27 },
+						{ 59, 636, 375, 315, 180, 2, 27 },
+						{ 59, 636, 375, 315, 180, 2, 27 },
+						{ 59, 319, 189, 315, 184, 4, 23 },
+						{ 59, 125, 2, 317, 184, 4, 23 },
+						{ 59, 125, 2, 317, 184, 4, 23 },
+						{ 59, 125, 2, 317, 184, 4, 23 },
+						{ 59, 125, 2, 317, 184, 4, 23 },
+						{ 58, 643, 390, 321, 188, 4, 19 },
+						{ 58, 643, 390, 321, 188, 4, 19 },
+						{ 58, 643, 390, 321, 188, 4, 19 },
+						{ 58, 321, 772, 329, 186, 0, 21 },
+						{ 58, 632, 582, 330, 187, 0, 20 },
+						{ 58, 313, 390, 328, 189, 1, 18 },
+						{ 56, 2, 417, 315, 204, 6, 3 },
+						{ 56, 2, 417, 315, 204, 6, 3 },
+						{ 56, 2, 2, 315, 206, 5, 1 },
+						{ 56, 2, 2, 315, 206, 5, 1 },
+						{ 55, 2, 423, 315, 207, 4, 0 },
+						{ 55, 319, 423, 315, 207, 3, 0 },
+						{ 55, 319, 423, 315, 207, 3, 0 },
+						{ 57, 319, 203, 315, 198, 2, 9 },
 					},
 				},
 				pulse = {
@@ -28181,50 +28220,50 @@ return {
 					ox = 157,
 					oy = 211,
 					frames = {
-						{ 58, 319, 564, 315, 180, 0, 31 },
-						{ 58, 319, 378, 315, 182, 0, 29 },
-						{ 58, 652, 2, 315, 185, 0, 26 },
-						{ 57, 325, 784, 311, 188, 2, 23 },
-						{ 57, 319, 591, 309, 190, 3, 21 },
-						{ 57, 319, 591, 309, 190, 3, 21 },
-						{ 57, 632, 396, 310, 192, 3, 19 },
-						{ 57, 319, 396, 311, 192, 2, 19 },
-						{ 57, 319, 200, 313, 194, 1, 17 },
-						{ 57, 319, 200, 313, 194, 1, 17 },
-						{ 57, 634, 200, 313, 194, 1, 17 },
-						{ 57, 325, 2, 315, 196, 0, 15 },
-						{ 57, 325, 2, 315, 196, 0, 15 },
-						{ 56, 315, 817, 315, 197, 0, 14 },
-						{ 56, 315, 817, 315, 197, 0, 14 },
-						{ 56, 632, 817, 315, 197, 0, 14 },
-						{ 56, 632, 817, 315, 197, 0, 14 },
-						{ 56, 644, 617, 313, 198, 1, 13 },
-						{ 56, 644, 617, 313, 198, 1, 13 },
-						{ 56, 2, 817, 311, 198, 2, 13 },
-						{ 56, 630, 415, 309, 199, 3, 12 },
-						{ 56, 630, 415, 309, 199, 3, 12 },
-						{ 56, 2, 415, 309, 200, 3, 11 },
-						{ 56, 319, 209, 313, 204, 1, 7 },
-						{ 56, 319, 2, 313, 205, 1, 6 },
-						{ 56, 319, 2, 313, 205, 1, 6 },
-						{ 56, 2, 2, 315, 205, 0, 6 },
-						{ 56, 2, 2, 315, 205, 0, 6 },
-						{ 55, 319, 630, 315, 206, 0, 5 },
-						{ 55, 319, 630, 315, 206, 0, 5 },
-						{ 55, 636, 630, 315, 206, 0, 5 },
-						{ 55, 636, 630, 315, 206, 0, 5 },
-						{ 55, 636, 212, 315, 207, 0, 4 },
-						{ 55, 636, 212, 315, 207, 0, 4 },
-						{ 55, 636, 212, 315, 207, 0, 4 },
-						{ 55, 2, 421, 312, 207, 2, 4 },
-						{ 55, 2, 2, 310, 208, 3, 3 },
-						{ 55, 2, 2, 310, 208, 3, 3 },
-						{ 55, 314, 2, 310, 208, 3, 3 },
-						{ 55, 316, 421, 310, 207, 3, 4 },
-						{ 54, 321, 683, 312, 209, 2, 2 },
-						{ 54, 636, 470, 314, 211, 1, 0 },
-						{ 54, 2, 470, 315, 211, 0, 0 },
-						{ 54, 319, 470, 315, 211, 0, 0 },
+						{ 59, 2, 557, 315, 180, 0, 31 },
+						{ 59, 636, 189, 315, 182, 0, 29 },
+						{ 58, 652, 772, 315, 185, 0, 26 },
+						{ 58, 319, 582, 311, 188, 2, 23 },
+						{ 58, 2, 390, 309, 190, 3, 21 },
+						{ 58, 2, 390, 309, 190, 3, 21 },
+						{ 58, 632, 2, 310, 192, 3, 19 },
+						{ 58, 319, 2, 311, 192, 2, 19 },
+						{ 57, 319, 801, 313, 194, 1, 17 },
+						{ 57, 319, 801, 313, 194, 1, 17 },
+						{ 57, 634, 801, 313, 194, 1, 17 },
+						{ 57, 325, 603, 315, 196, 0, 15 },
+						{ 57, 325, 603, 315, 196, 0, 15 },
+						{ 57, 315, 403, 315, 197, 0, 14 },
+						{ 57, 315, 403, 315, 197, 0, 14 },
+						{ 57, 632, 403, 315, 197, 0, 14 },
+						{ 57, 632, 403, 315, 197, 0, 14 },
+						{ 57, 636, 203, 313, 198, 1, 13 },
+						{ 57, 636, 203, 313, 198, 1, 13 },
+						{ 57, 2, 403, 311, 198, 2, 13 },
+						{ 57, 319, 2, 309, 199, 3, 12 },
+						{ 57, 319, 2, 309, 199, 3, 12 },
+						{ 56, 644, 623, 309, 200, 3, 11 },
+						{ 56, 319, 417, 313, 204, 1, 7 },
+						{ 56, 319, 210, 313, 205, 1, 6 },
+						{ 56, 319, 210, 313, 205, 1, 6 },
+						{ 56, 2, 210, 315, 205, 0, 6 },
+						{ 56, 2, 210, 315, 205, 0, 6 },
+						{ 56, 319, 2, 315, 206, 0, 5 },
+						{ 56, 319, 2, 315, 206, 0, 5 },
+						{ 56, 636, 2, 315, 206, 0, 5 },
+						{ 56, 636, 2, 315, 206, 0, 5 },
+						{ 55, 636, 423, 315, 207, 0, 4 },
+						{ 55, 636, 423, 315, 207, 0, 4 },
+						{ 55, 636, 423, 315, 207, 0, 4 },
+						{ 55, 2, 632, 312, 207, 2, 4 },
+						{ 55, 2, 213, 310, 208, 3, 3 },
+						{ 55, 2, 213, 310, 208, 3, 3 },
+						{ 55, 314, 213, 310, 208, 3, 3 },
+						{ 55, 316, 632, 310, 207, 3, 4 },
+						{ 55, 321, 2, 312, 209, 2, 2 },
+						{ 54, 319, 688, 314, 211, 1, 0 },
+						{ 54, 636, 470, 315, 211, 0, 0 },
+						{ 54, 2, 688, 315, 211, 0, 0 },
 					},
 				},
 				boil3 = {
@@ -28234,8 +28273,8 @@ return {
 					ox = 164,
 					oy = 187,
 					frames = {
-						{ 58, 2, 2, 317, 187, 6, 0 },
-						{ 58, 321, 2, 329, 186, 0, 1 },
+						{ 58, 2, 772, 317, 187, 6, 0 },
+						{ 58, 321, 772, 329, 186, 0, 1 },
 					},
 				},
 				stagger3 = {
@@ -28245,14 +28284,14 @@ return {
 					ox = 161,
 					oy = 209,
 					frames = {
-						{ 58, 636, 564, 315, 180, 4, 29 },
-						{ 57, 2, 2, 321, 196, 1, 13 },
-						{ 56, 2, 617, 323, 198, 0, 11 },
-						{ 56, 634, 209, 323, 201, 0, 8 },
-						{ 56, 634, 2, 322, 204, 1, 5 },
-						{ 55, 628, 421, 320, 206, 2, 3 },
-						{ 54, 635, 683, 319, 208, 2, 1 },
-						{ 54, 2, 683, 317, 209, 3, 0 },
+						{ 59, 319, 557, 315, 180, 4, 29 },
+						{ 57, 2, 603, 321, 196, 1, 13 },
+						{ 57, 630, 2, 323, 198, 0, 11 },
+						{ 56, 2, 623, 323, 201, 0, 8 },
+						{ 56, 634, 210, 322, 204, 1, 5 },
+						{ 55, 628, 632, 320, 206, 2, 3 },
+						{ 55, 635, 2, 319, 208, 2, 1 },
+						{ 55, 2, 2, 317, 209, 3, 0 },
 					},
 				},
 				sink = {
@@ -28262,18 +28301,18 @@ return {
 					ox = 157,
 					oy = 180,
 					frames = {
-						{ 58, 636, 378, 315, 180, 0, 0 },
-						{ 58, 636, 378, 315, 180, 0, 0 },
-						{ 64, 2, 298, 315, 140, 0, 40 },
-						{ 64, 2, 298, 315, 140, 0, 40 },
-						{ 64, 2, 298, 315, 140, 0, 40 },
-						{ 65, 2, 117, 270, 90, 20, 90 },
-						{ 65, 2, 117, 270, 90, 20, 90 },
-						{ 65, 2, 117, 270, 90, 20, 90 },
-						{ 65, 500, 434, 173, 56, 71, 124 },
-						{ 65, 500, 434, 173, 56, 71, 124 },
-						{ 65, 500, 434, 173, 56, 71, 124 },
-						{ 65, 500, 434, 173, 56, 71, 124 },
+						{ 59, 2, 375, 315, 180, 0, 0 },
+						{ 59, 2, 375, 315, 180, 0, 0 },
+						{ 65, 2, 447, 315, 140, 0, 40 },
+						{ 65, 2, 447, 315, 140, 0, 40 },
+						{ 65, 2, 447, 315, 140, 0, 40 },
+						{ 66, 2, 241, 270, 90, 20, 90 },
+						{ 66, 2, 241, 270, 90, 20, 90 },
+						{ 66, 2, 241, 270, 90, 20, 90 },
+						{ 66, 500, 558, 173, 56, 71, 124 },
+						{ 66, 500, 558, 173, 56, 71, 124 },
+						{ 66, 500, 558, 173, 56, 71, 124 },
+						{ 66, 500, 558, 173, 56, 71, 124 },
 					},
 				},
 				under = {
@@ -28283,8 +28322,8 @@ return {
 					ox = 112,
 					oy = 64,
 					frames = {
-						{ 65, 500, 434, 173, 56, 26, 8 },
-						{ 65, 562, 364, 223, 64, 0, 0 },
+						{ 66, 500, 558, 173, 56, 26, 8 },
+						{ 66, 562, 488, 223, 64, 0, 0 },
 					},
 				},
 				rise = {
@@ -28294,16 +28333,16 @@ return {
 					ox = 157,
 					oy = 180,
 					frames = {
-						{ 65, 2, 117, 270, 90, 20, 90 },
-						{ 65, 2, 117, 270, 90, 20, 90 },
-						{ 65, 2, 117, 270, 90, 20, 90 },
-						{ 64, 2, 298, 315, 140, 0, 40 },
-						{ 64, 2, 298, 315, 140, 0, 40 },
-						{ 64, 2, 298, 315, 140, 0, 40 },
-						{ 58, 636, 378, 315, 180, 0, 0 },
-						{ 58, 636, 378, 315, 180, 0, 0 },
-						{ 58, 636, 378, 315, 180, 0, 0 },
-						{ 58, 636, 378, 315, 180, 0, 0 },
+						{ 66, 2, 241, 270, 90, 20, 90 },
+						{ 66, 2, 241, 270, 90, 20, 90 },
+						{ 66, 2, 241, 270, 90, 20, 90 },
+						{ 65, 2, 447, 315, 140, 0, 40 },
+						{ 65, 2, 447, 315, 140, 0, 40 },
+						{ 65, 2, 447, 315, 140, 0, 40 },
+						{ 59, 2, 375, 315, 180, 0, 0 },
+						{ 59, 2, 375, 315, 180, 0, 0 },
+						{ 59, 2, 375, 315, 180, 0, 0 },
+						{ 59, 2, 375, 315, 180, 0, 0 },
 					},
 				},
 				death = {
@@ -28313,35 +28352,35 @@ return {
 					ox = 160,
 					oy = 199,
 					frames = {
-						{ 58, 2, 746, 315, 180, 3, 19 },
-						{ 57, 2, 591, 315, 191, 3, 8 },
-						{ 57, 2, 591, 315, 191, 3, 8 },
-						{ 56, 313, 415, 315, 199, 3, 0 },
-						{ 56, 313, 415, 315, 199, 3, 0 },
-						{ 57, 2, 200, 315, 194, 3, 5 },
-						{ 57, 2, 200, 315, 194, 3, 5 },
-						{ 57, 2, 396, 315, 193, 3, 6 },
-						{ 57, 2, 396, 315, 193, 3, 6 },
-						{ 59, 234, 826, 321, 153, 0, 46 },
-						{ 59, 234, 826, 321, 153, 0, 46 },
-						{ 60, 2, 2, 321, 152, 0, 47 },
-						{ 60, 2, 2, 321, 152, 0, 47 },
-						{ 59, 557, 826, 321, 153, 0, 46 },
-						{ 65, 2, 2, 321, 113, 0, 86 },
-						{ 65, 2, 2, 321, 113, 0, 86 },
-						{ 65, 2, 2, 321, 113, 0, 86 },
-						{ 65, 2, 2, 321, 113, 0, 86 },
-						{ 65, 2, 2, 321, 113, 0, 86 },
-						{ 65, 2, 434, 264, 63, 28, 136 },
-						{ 65, 2, 434, 264, 63, 28, 136 },
-						{ 65, 2, 434, 264, 63, 28, 136 },
-						{ 65, 2, 434, 264, 63, 28, 136 },
-						{ 65, 2, 434, 264, 63, 28, 136 },
-						{ 65, 2, 736, 144, 29, 88, 170 },
-						{ 65, 2, 736, 144, 29, 88, 170 },
-						{ 65, 2, 736, 144, 29, 88, 170 },
-						{ 65, 2, 736, 144, 29, 88, 170 },
-						{ 65, 2, 736, 144, 29, 88, 170 },
+						{ 59, 636, 557, 315, 180, 3, 19 },
+						{ 58, 636, 197, 315, 191, 3, 8 },
+						{ 58, 636, 197, 315, 191, 3, 8 },
+						{ 57, 2, 2, 315, 199, 3, 0 },
+						{ 57, 2, 2, 315, 199, 3, 0 },
+						{ 57, 2, 801, 315, 194, 3, 5 },
+						{ 57, 2, 801, 315, 194, 3, 5 },
+						{ 58, 2, 2, 315, 193, 3, 6 },
+						{ 58, 2, 2, 315, 193, 3, 6 },
+						{ 60, 2, 820, 321, 153, 0, 46 },
+						{ 60, 2, 820, 321, 153, 0, 46 },
+						{ 60, 648, 820, 321, 152, 0, 47 },
+						{ 60, 648, 820, 321, 152, 0, 47 },
+						{ 60, 325, 820, 321, 153, 0, 46 },
+						{ 66, 2, 126, 321, 113, 0, 86 },
+						{ 66, 2, 126, 321, 113, 0, 86 },
+						{ 66, 2, 126, 321, 113, 0, 86 },
+						{ 66, 2, 126, 321, 113, 0, 86 },
+						{ 66, 2, 126, 321, 113, 0, 86 },
+						{ 66, 2, 558, 264, 63, 28, 136 },
+						{ 66, 2, 558, 264, 63, 28, 136 },
+						{ 66, 2, 558, 264, 63, 28, 136 },
+						{ 66, 2, 558, 264, 63, 28, 136 },
+						{ 66, 2, 558, 264, 63, 28, 136 },
+						{ 66, 2, 860, 144, 29, 88, 170 },
+						{ 66, 2, 860, 144, 29, 88, 170 },
+						{ 66, 2, 860, 144, 29, 88, 170 },
+						{ 66, 2, 860, 144, 29, 88, 170 },
+						{ 66, 2, 860, 144, 29, 88, 170 },
 					},
 				},
 				fx_slam = {
@@ -28351,36 +28390,36 @@ return {
 					ox = 89,
 					oy = 89,
 					frames = {
-						{ 65, 268, 434, 87, 61, 46, 36 },
-						{ 65, 584, 499, 56, 45, 61, 52 },
-						{ 65, 433, 499, 75, 45, 52, 52 },
-						{ 65, 728, 434, 113, 53, 33, 44 },
-						{ 65, 357, 434, 141, 60, 19, 37 },
-						{ 65, 787, 364, 179, 64, 0, 33 },
-						{ 65, 126, 364, 183, 67, 1, 30 },
-						{ 65, 2, 291, 160, 71, 25, 23 },
-						{ 65, 120, 209, 162, 77, 25, 17 },
-						{ 65, 396, 117, 128, 88, 25, 6 },
-						{ 65, 843, 2, 126, 94, 27, 0 },
-						{ 65, 2, 209, 116, 80, 25, 14 },
-						{ 65, 662, 117, 115, 84, 28, 10 },
-						{ 65, 526, 117, 115, 86, 29, 7 },
-						{ 65, 274, 117, 120, 89, 26, 4 },
-						{ 65, 2, 364, 122, 68, 26, 25 },
-						{ 65, 436, 364, 124, 66, 26, 24 },
-						{ 65, 311, 364, 123, 67, 23, 23 },
-						{ 65, 892, 291, 129, 69, 20, 21 },
-						{ 65, 609, 291, 135, 70, 17, 20 },
-						{ 65, 467, 291, 140, 71, 14, 19 },
-						{ 65, 318, 291, 147, 71, 10, 19 },
-						{ 65, 164, 291, 152, 71, 7, 19 },
-						{ 65, 328, 209, 145, 72, 4, 18 },
-						{ 65, 475, 209, 124, 72, 26, 18 },
-						{ 65, 601, 209, 107, 72, 23, 18 },
-						{ 65, 819, 209, 105, 72, 23, 18 },
-						{ 65, 710, 209, 107, 72, 21, 18 },
-						{ 65, 746, 291, 71, 70, 55, 18 },
-						{ 65, 819, 291, 71, 70, 55, 18 },
+						{ 66, 268, 558, 87, 61, 46, 36 },
+						{ 66, 584, 623, 56, 45, 61, 52 },
+						{ 66, 433, 623, 75, 45, 52, 52 },
+						{ 66, 728, 558, 113, 53, 33, 44 },
+						{ 66, 357, 558, 141, 60, 19, 37 },
+						{ 66, 787, 488, 179, 64, 0, 33 },
+						{ 66, 126, 488, 183, 67, 1, 30 },
+						{ 66, 2, 415, 160, 71, 25, 23 },
+						{ 66, 120, 333, 162, 77, 25, 17 },
+						{ 66, 396, 241, 128, 88, 25, 6 },
+						{ 66, 843, 126, 126, 94, 27, 0 },
+						{ 66, 2, 333, 116, 80, 25, 14 },
+						{ 66, 662, 241, 115, 84, 28, 10 },
+						{ 66, 526, 241, 115, 86, 29, 7 },
+						{ 66, 274, 241, 120, 89, 26, 4 },
+						{ 66, 2, 488, 122, 68, 26, 25 },
+						{ 66, 436, 488, 124, 66, 26, 24 },
+						{ 66, 311, 488, 123, 67, 23, 23 },
+						{ 66, 892, 415, 129, 69, 20, 21 },
+						{ 66, 609, 415, 135, 70, 17, 20 },
+						{ 66, 467, 415, 140, 71, 14, 19 },
+						{ 66, 318, 415, 147, 71, 10, 19 },
+						{ 66, 164, 415, 152, 71, 7, 19 },
+						{ 66, 328, 333, 145, 72, 4, 18 },
+						{ 66, 475, 333, 124, 72, 26, 18 },
+						{ 66, 601, 333, 107, 72, 23, 18 },
+						{ 66, 819, 333, 105, 72, 23, 18 },
+						{ 66, 710, 333, 107, 72, 21, 18 },
+						{ 66, 746, 415, 71, 70, 55, 18 },
+						{ 66, 819, 415, 71, 70, 55, 18 },
 					},
 				},
 				fx_splash = {
@@ -28390,26 +28429,26 @@ return {
 					ox = 36,
 					oy = 56,
 					frames = {
-						{ 65, 287, 736, 33, 29, 25, 31 },
-						{ 65, 516, 792, 30, 22, 19, 38 },
-						{ 65, 322, 736, 41, 28, 14, 32 },
-						{ 65, 788, 599, 55, 32, 8, 28 },
-						{ 65, 651, 599, 69, 33, 1, 26 },
-						{ 65, 722, 599, 64, 32, 2, 24 },
-						{ 65, 846, 554, 71, 37, 0, 19 },
-						{ 65, 263, 554, 72, 41, 0, 15 },
-						{ 65, 510, 499, 72, 45, 0, 11 },
-						{ 65, 843, 434, 68, 53, 0, 3 },
-						{ 65, 675, 434, 51, 56, 7, 0 },
-						{ 65, 285, 499, 51, 47, 9, 9 },
-						{ 65, 179, 499, 52, 49, 12, 7 },
-						{ 65, 70, 499, 53, 52, 12, 5 },
-						{ 65, 913, 434, 54, 53, 13, 4 },
-						{ 65, 337, 554, 41, 41, 14, 15 },
-						{ 65, 98, 554, 40, 42, 14, 14 },
-						{ 65, 140, 554, 40, 42, 14, 14 },
-						{ 65, 642, 499, 39, 44, 15, 12 },
-						{ 65, 683, 499, 37, 44, 16, 12 },
+						{ 66, 287, 860, 33, 29, 25, 31 },
+						{ 66, 516, 916, 30, 22, 19, 38 },
+						{ 66, 322, 860, 41, 28, 14, 32 },
+						{ 66, 788, 723, 55, 32, 8, 28 },
+						{ 66, 651, 723, 69, 33, 1, 26 },
+						{ 66, 722, 723, 64, 32, 2, 24 },
+						{ 66, 846, 678, 71, 37, 0, 19 },
+						{ 66, 263, 678, 72, 41, 0, 15 },
+						{ 66, 510, 623, 72, 45, 0, 11 },
+						{ 66, 843, 558, 68, 53, 0, 3 },
+						{ 66, 675, 558, 51, 56, 7, 0 },
+						{ 66, 285, 623, 51, 47, 9, 9 },
+						{ 66, 179, 623, 52, 49, 12, 7 },
+						{ 66, 70, 623, 53, 52, 12, 5 },
+						{ 66, 913, 558, 54, 53, 13, 4 },
+						{ 66, 337, 678, 41, 41, 14, 15 },
+						{ 66, 98, 678, 40, 42, 14, 14 },
+						{ 66, 140, 678, 40, 42, 14, 14 },
+						{ 66, 642, 623, 39, 44, 15, 12 },
+						{ 66, 683, 623, 37, 44, 16, 12 },
 					},
 				},
 				fx_geyser = {
@@ -28419,32 +28458,32 @@ return {
 					ox = 32,
 					oy = 172,
 					frames = {
-						{ 65, 643, 117, 17, 85, 25, 91 },
-						{ 65, 530, 2, 30, 106, 20, 70 },
-						{ 64, 743, 573, 27, 127, 20, 49 },
-						{ 60, 236, 308, 27, 149, 19, 27 },
-						{ 59, 387, 2, 31, 169, 17, 7 },
-						{ 59, 143, 2, 37, 174, 14, 2 },
-						{ 59, 100, 2, 41, 174, 12, 2 },
-						{ 59, 53, 2, 45, 174, 10, 2 },
-						{ 59, 2, 2, 49, 174, 8, 2 },
-						{ 58, 891, 746, 53, 174, 6, 2 },
-						{ 58, 835, 746, 54, 174, 6, 2 },
-						{ 58, 776, 746, 57, 174, 4, 2 },
-						{ 58, 946, 746, 50, 174, 5, 2 },
-						{ 58, 659, 746, 51, 175, 6, 1 },
-						{ 58, 436, 746, 53, 176, 5, 0 },
-						{ 58, 319, 746, 57, 176, 3, 0 },
-						{ 58, 545, 746, 51, 176, 11, 0 },
-						{ 58, 491, 746, 52, 176, 11, 0 },
-						{ 58, 378, 746, 56, 176, 9, 0 },
-						{ 58, 598, 746, 59, 175, 7, 1 },
-						{ 58, 712, 746, 62, 174, 5, 2 },
-						{ 59, 182, 2, 64, 173, 4, 3 },
-						{ 59, 248, 2, 54, 172, 2, 3 },
-						{ 59, 304, 2, 42, 172, 0, 3 },
-						{ 59, 348, 2, 30, 171, 11, 4 },
-						{ 65, 855, 891, 24, 11, 12, 164 },
+						{ 66, 643, 241, 17, 85, 25, 91 },
+						{ 66, 530, 126, 30, 106, 20, 70 },
+						{ 65, 743, 722, 27, 127, 20, 49 },
+						{ 61, 705, 155, 27, 149, 19, 27 },
+						{ 60, 2, 2, 31, 169, 17, 7 },
+						{ 59, 763, 739, 37, 174, 14, 2 },
+						{ 59, 720, 739, 41, 174, 12, 2 },
+						{ 59, 673, 739, 45, 174, 10, 2 },
+						{ 59, 622, 739, 49, 174, 8, 2 },
+						{ 59, 515, 739, 53, 174, 6, 2 },
+						{ 59, 459, 739, 54, 174, 6, 2 },
+						{ 59, 400, 739, 57, 174, 4, 2 },
+						{ 59, 570, 739, 50, 174, 5, 2 },
+						{ 59, 283, 739, 51, 175, 6, 1 },
+						{ 59, 60, 739, 53, 176, 5, 0 },
+						{ 59, 953, 557, 57, 176, 3, 0 },
+						{ 59, 169, 739, 51, 176, 11, 0 },
+						{ 59, 115, 739, 52, 176, 11, 0 },
+						{ 59, 2, 739, 56, 176, 9, 0 },
+						{ 59, 222, 739, 59, 175, 7, 1 },
+						{ 59, 336, 739, 62, 174, 5, 2 },
+						{ 59, 802, 739, 64, 173, 4, 3 },
+						{ 59, 868, 739, 54, 172, 2, 3 },
+						{ 59, 924, 739, 42, 172, 0, 3 },
+						{ 59, 968, 739, 30, 171, 11, 4 },
+						{ 67, 855, 2, 24, 11, 12, 164 },
 					},
 				},
 				fx_erupt = {
@@ -28454,10 +28493,10 @@ return {
 					ox = 28,
 					oy = 227,
 					frames = {
-						{ 65, 325, 2, 19, 111, 19, 120 },
-						{ 64, 319, 298, 37, 139, 10, 92 },
-						{ 59, 737, 2, 31, 166, 13, 65 },
-						{ 57, 949, 200, 26, 194, 16, 37 },
+						{ 66, 325, 126, 19, 111, 19, 120 },
+						{ 65, 319, 447, 37, 139, 10, 92 },
+						{ 60, 352, 2, 31, 166, 13, 65 },
+						{ 57, 949, 801, 26, 194, 16, 37 },
 						{ 54, 489, 240, 31, 222, 13, 9 },
 						{ 54, 295, 240, 37, 228, 10, 3 },
 						{ 54, 212, 240, 41, 228, 8, 3 },
@@ -28479,7 +28518,7 @@ return {
 						{ 54, 375, 240, 35, 227, 14, 4 },
 						{ 54, 412, 240, 37, 226, 13, 5 },
 						{ 54, 451, 240, 36, 226, 13, 5 },
-						{ 65, 325, 599, 36, 34, 13, 195 },
+						{ 66, 325, 723, 36, 34, 13, 195 },
 					},
 				},
 				fx_sky = {
@@ -28489,7 +28528,7 @@ return {
 					ox = 39,
 					oy = 232,
 					frames = {
-						{ 59, 380, 2, 5, 171, 37, 0 },
+						{ 59, 1000, 739, 5, 171, 37, 0 },
 						{ 54, 614, 2, 17, 233, 31, 0 },
 						{ 54, 134, 2, 17, 236, 31, 0 },
 						{ 54, 153, 2, 17, 236, 31, 0 },
@@ -28502,17 +28541,17 @@ return {
 						{ 54, 320, 2, 72, 233, 3, 0 },
 						{ 54, 394, 2, 72, 233, 3, 0 },
 						{ 54, 541, 2, 71, 233, 4, 0 },
-						{ 58, 2, 191, 68, 185, 3, 47 },
-						{ 58, 72, 191, 51, 185, 12, 47 },
-						{ 65, 233, 499, 50, 49, 15, 183 },
-						{ 65, 125, 499, 52, 51, 15, 181 },
-						{ 65, 969, 434, 52, 53, 16, 180 },
-						{ 65, 43, 554, 53, 42, 17, 191 },
-						{ 65, 98, 554, 40, 42, 17, 190 },
-						{ 65, 140, 554, 40, 42, 17, 190 },
-						{ 65, 2, 554, 39, 43, 18, 189 },
-						{ 65, 642, 499, 39, 44, 18, 188 },
-						{ 65, 683, 499, 37, 44, 19, 188 },
+						{ 59, 2, 2, 68, 185, 3, 47 },
+						{ 59, 72, 2, 51, 185, 12, 47 },
+						{ 66, 233, 623, 50, 49, 15, 183 },
+						{ 66, 125, 623, 52, 51, 15, 181 },
+						{ 66, 969, 558, 52, 53, 16, 180 },
+						{ 66, 43, 678, 53, 42, 17, 191 },
+						{ 66, 98, 678, 40, 42, 17, 190 },
+						{ 66, 140, 678, 40, 42, 17, 190 },
+						{ 66, 2, 678, 39, 43, 18, 189 },
+						{ 66, 642, 623, 39, 44, 18, 188 },
+						{ 66, 683, 623, 37, 44, 19, 188 },
 					},
 				},
 				fx_floor = {
@@ -28522,36 +28561,36 @@ return {
 					ox = 57,
 					oy = 42,
 					frames = {
-						{ 65, 585, 956, 55, 6, 39, 37 },
-						{ 65, 516, 956, 67, 7, 32, 36 },
-						{ 65, 516, 817, 77, 18, 29, 27 },
-						{ 65, 434, 736, 84, 26, 28, 19 },
-						{ 65, 363, 599, 117, 33, 0, 12 },
-						{ 65, 845, 599, 117, 31, 0, 12 },
-						{ 65, 2, 637, 93, 31, 24, 12 },
-						{ 65, 482, 599, 93, 33, 24, 12 },
-						{ 65, 155, 599, 93, 34, 24, 11 },
-						{ 65, 338, 499, 93, 45, 24, 0 },
-						{ 65, 722, 499, 89, 43, 24, 0 },
-						{ 65, 813, 499, 88, 43, 24, 0 },
-						{ 65, 903, 499, 87, 43, 24, 0 },
-						{ 65, 919, 554, 83, 36, 24, 9 },
-						{ 65, 520, 736, 65, 26, 24, 19 },
-						{ 65, 219, 736, 66, 29, 24, 16 },
-						{ 65, 365, 736, 67, 27, 24, 16 },
-						{ 65, 148, 736, 69, 29, 24, 14 },
-						{ 65, 852, 703, 70, 31, 24, 12 },
-						{ 65, 577, 599, 72, 33, 24, 10 },
-						{ 65, 250, 599, 73, 34, 24, 9 },
-						{ 65, 79, 599, 74, 35, 24, 8 },
-						{ 65, 2, 599, 75, 36, 24, 7 },
-						{ 65, 768, 554, 76, 37, 24, 6 },
-						{ 65, 540, 554, 77, 38, 24, 5 },
-						{ 65, 460, 554, 78, 39, 24, 5 },
-						{ 65, 380, 554, 78, 40, 24, 5 },
-						{ 65, 182, 554, 79, 41, 24, 4 },
-						{ 65, 687, 554, 79, 37, 24, 8 },
-						{ 65, 619, 554, 66, 38, 38, 7 },
+						{ 67, 585, 67, 55, 6, 39, 37 },
+						{ 67, 516, 67, 67, 7, 32, 36 },
+						{ 66, 516, 941, 77, 18, 29, 27 },
+						{ 66, 434, 860, 84, 26, 28, 19 },
+						{ 66, 363, 723, 117, 33, 0, 12 },
+						{ 66, 845, 723, 117, 31, 0, 12 },
+						{ 66, 2, 761, 93, 31, 24, 12 },
+						{ 66, 482, 723, 93, 33, 24, 12 },
+						{ 66, 155, 723, 93, 34, 24, 11 },
+						{ 66, 338, 623, 93, 45, 24, 0 },
+						{ 66, 722, 623, 89, 43, 24, 0 },
+						{ 66, 813, 623, 88, 43, 24, 0 },
+						{ 66, 903, 623, 87, 43, 24, 0 },
+						{ 66, 919, 678, 83, 36, 24, 9 },
+						{ 66, 520, 860, 65, 26, 24, 19 },
+						{ 66, 219, 860, 66, 29, 24, 16 },
+						{ 66, 365, 860, 67, 27, 24, 16 },
+						{ 66, 148, 860, 69, 29, 24, 14 },
+						{ 66, 852, 827, 70, 31, 24, 12 },
+						{ 66, 577, 723, 72, 33, 24, 10 },
+						{ 66, 250, 723, 73, 34, 24, 9 },
+						{ 66, 79, 723, 74, 35, 24, 8 },
+						{ 66, 2, 723, 75, 36, 24, 7 },
+						{ 66, 768, 678, 76, 37, 24, 6 },
+						{ 66, 540, 678, 77, 38, 24, 5 },
+						{ 66, 460, 678, 78, 39, 24, 5 },
+						{ 66, 380, 678, 78, 40, 24, 5 },
+						{ 66, 182, 678, 79, 41, 24, 4 },
+						{ 66, 687, 678, 79, 37, 24, 8 },
+						{ 66, 619, 678, 66, 38, 38, 7 },
 					},
 				},
 				fx_laser = {
@@ -28561,20 +28600,20 @@ return {
 					ox = 256,
 					oy = 11,
 					frames = {
-						{ 65, 2, 965, 512, 5, 0, 9 },
-						{ 65, 2, 817, 512, 21, 0, 1 },
-						{ 65, 2, 767, 512, 23, 0, 0 },
-						{ 65, 2, 792, 512, 23, 0, 0 },
-						{ 65, 2, 840, 512, 17, 0, 3 },
-						{ 65, 2, 859, 512, 15, 0, 4 },
-						{ 65, 2, 876, 512, 13, 0, 5 },
-						{ 65, 170, 891, 512, 12, 0, 4 },
-						{ 65, 2, 906, 512, 9, 0, 6 },
-						{ 65, 2, 917, 512, 8, 0, 6 },
-						{ 65, 2, 927, 512, 8, 0, 6 },
-						{ 65, 2, 937, 512, 8, 0, 5 },
-						{ 65, 2, 947, 512, 7, 0, 6 },
-						{ 65, 2, 956, 512, 7, 0, 6 },
+						{ 67, 2, 76, 512, 5, 0, 9 },
+						{ 66, 2, 941, 512, 21, 0, 1 },
+						{ 66, 2, 891, 512, 23, 0, 0 },
+						{ 66, 2, 916, 512, 23, 0, 0 },
+						{ 66, 2, 964, 512, 17, 0, 3 },
+						{ 66, 2, 983, 512, 15, 0, 4 },
+						{ 66, 2, 1000, 512, 13, 0, 5 },
+						{ 67, 170, 2, 512, 12, 0, 4 },
+						{ 67, 2, 17, 512, 9, 0, 6 },
+						{ 67, 2, 28, 512, 8, 0, 6 },
+						{ 67, 2, 38, 512, 8, 0, 6 },
+						{ 67, 2, 48, 512, 8, 0, 5 },
+						{ 67, 2, 58, 512, 7, 0, 6 },
+						{ 67, 2, 67, 512, 7, 0, 6 },
 					},
 				},
 				fx_wave = {
@@ -28584,15 +28623,15 @@ return {
 					ox = 29,
 					oy = 12,
 					frames = {
-						{ 65, 575, 876, 56, 13, 0, 1 },
-						{ 65, 516, 876, 57, 13, 0, 1 },
-						{ 65, 2, 891, 54, 13, 3, 1 },
-						{ 65, 58, 891, 54, 13, 3, 1 },
-						{ 65, 114, 891, 54, 13, 3, 1 },
-						{ 65, 516, 859, 54, 14, 3, 0 },
-						{ 65, 572, 859, 54, 14, 3, 0 },
-						{ 65, 628, 859, 54, 14, 3, 0 },
-						{ 65, 684, 859, 54, 14, 3, 0 },
+						{ 66, 575, 1000, 56, 13, 0, 1 },
+						{ 66, 516, 1000, 57, 13, 0, 1 },
+						{ 67, 2, 2, 54, 13, 3, 1 },
+						{ 67, 58, 2, 54, 13, 3, 1 },
+						{ 67, 114, 2, 54, 13, 3, 1 },
+						{ 66, 516, 983, 54, 14, 3, 0 },
+						{ 66, 572, 983, 54, 14, 3, 0 },
+						{ 66, 628, 983, 54, 14, 3, 0 },
+						{ 66, 684, 983, 54, 14, 3, 0 },
 						false,
 					},
 				},
@@ -28603,15 +28642,15 @@ return {
 					ox = 28,
 					oy = 11,
 					frames = {
-						{ 65, 684, 891, 55, 12, 0, 1 },
-						{ 65, 741, 891, 55, 12, 0, 1 },
-						{ 65, 798, 891, 55, 12, 0, 1 },
-						{ 65, 633, 876, 55, 13, 0, 0 },
-						{ 65, 690, 876, 55, 13, 0, 0 },
-						{ 65, 747, 876, 55, 13, 0, 0 },
-						{ 65, 804, 876, 55, 13, 0, 0 },
-						{ 65, 861, 876, 55, 13, 0, 0 },
-						{ 65, 918, 876, 55, 13, 0, 0 },
+						{ 67, 684, 2, 55, 12, 0, 1 },
+						{ 67, 741, 2, 55, 12, 0, 1 },
+						{ 67, 798, 2, 55, 12, 0, 1 },
+						{ 66, 633, 1000, 55, 13, 0, 0 },
+						{ 66, 690, 1000, 55, 13, 0, 0 },
+						{ 66, 747, 1000, 55, 13, 0, 0 },
+						{ 66, 804, 1000, 55, 13, 0, 0 },
+						{ 66, 861, 1000, 55, 13, 0, 0 },
+						{ 66, 918, 1000, 55, 13, 0, 0 },
 						false,
 					},
 				},
@@ -28622,38 +28661,38 @@ return {
 					ox = 41,
 					oy = 15,
 					frames = {
-						{ 65, 97, 637, 83, 31, 0, 0 },
-						{ 65, 182, 637, 83, 31, 0, 0 },
-						{ 65, 267, 637, 83, 31, 0, 0 },
-						{ 65, 352, 637, 83, 31, 0, 0 },
-						{ 65, 437, 637, 83, 31, 0, 0 },
-						{ 65, 522, 637, 83, 31, 0, 0 },
-						{ 65, 607, 637, 83, 31, 0, 0 },
-						{ 65, 692, 637, 83, 31, 0, 0 },
-						{ 65, 777, 637, 83, 31, 0, 0 },
-						{ 65, 862, 637, 83, 31, 0, 0 },
-						{ 65, 2, 670, 83, 31, 0, 0 },
-						{ 65, 87, 670, 83, 31, 0, 0 },
-						{ 65, 172, 670, 83, 31, 0, 0 },
-						{ 65, 257, 670, 83, 31, 0, 0 },
-						{ 65, 342, 670, 83, 31, 0, 0 },
-						{ 65, 427, 670, 83, 31, 0, 0 },
-						{ 65, 512, 670, 83, 31, 0, 0 },
-						{ 65, 597, 670, 83, 31, 0, 0 },
-						{ 65, 682, 670, 83, 31, 0, 0 },
-						{ 65, 767, 670, 83, 31, 0, 0 },
-						{ 65, 852, 670, 83, 31, 0, 0 },
-						{ 65, 937, 670, 83, 31, 0, 0 },
-						{ 65, 2, 703, 83, 31, 0, 0 },
-						{ 65, 87, 703, 83, 31, 0, 0 },
-						{ 65, 172, 703, 83, 31, 0, 0 },
-						{ 65, 257, 703, 83, 31, 0, 0 },
-						{ 65, 342, 703, 83, 31, 0, 0 },
-						{ 65, 427, 703, 83, 31, 0, 0 },
-						{ 65, 512, 703, 83, 31, 0, 0 },
-						{ 65, 597, 703, 83, 31, 0, 0 },
-						{ 65, 682, 703, 83, 31, 0, 0 },
-						{ 65, 767, 703, 83, 31, 0, 0 },
+						{ 66, 97, 761, 83, 31, 0, 0 },
+						{ 66, 182, 761, 83, 31, 0, 0 },
+						{ 66, 267, 761, 83, 31, 0, 0 },
+						{ 66, 352, 761, 83, 31, 0, 0 },
+						{ 66, 437, 761, 83, 31, 0, 0 },
+						{ 66, 522, 761, 83, 31, 0, 0 },
+						{ 66, 607, 761, 83, 31, 0, 0 },
+						{ 66, 692, 761, 83, 31, 0, 0 },
+						{ 66, 777, 761, 83, 31, 0, 0 },
+						{ 66, 862, 761, 83, 31, 0, 0 },
+						{ 66, 2, 794, 83, 31, 0, 0 },
+						{ 66, 87, 794, 83, 31, 0, 0 },
+						{ 66, 172, 794, 83, 31, 0, 0 },
+						{ 66, 257, 794, 83, 31, 0, 0 },
+						{ 66, 342, 794, 83, 31, 0, 0 },
+						{ 66, 427, 794, 83, 31, 0, 0 },
+						{ 66, 512, 794, 83, 31, 0, 0 },
+						{ 66, 597, 794, 83, 31, 0, 0 },
+						{ 66, 682, 794, 83, 31, 0, 0 },
+						{ 66, 767, 794, 83, 31, 0, 0 },
+						{ 66, 852, 794, 83, 31, 0, 0 },
+						{ 66, 937, 794, 83, 31, 0, 0 },
+						{ 66, 2, 827, 83, 31, 0, 0 },
+						{ 66, 87, 827, 83, 31, 0, 0 },
+						{ 66, 172, 827, 83, 31, 0, 0 },
+						{ 66, 257, 827, 83, 31, 0, 0 },
+						{ 66, 342, 827, 83, 31, 0, 0 },
+						{ 66, 427, 827, 83, 31, 0, 0 },
+						{ 66, 512, 827, 83, 31, 0, 0 },
+						{ 66, 597, 827, 83, 31, 0, 0 },
+						{ 66, 682, 827, 83, 31, 0, 0 },
+						{ 66, 767, 827, 83, 31, 0, 0 },
 					},
 				},
 			},
@@ -28668,42 +28707,42 @@ return {
 				play = {
 					fps = 10,
 					frames = {
-						{ 66, 736, 699, 57, 32, 48, 25 },
-						{ 66, 836, 522, 58, 58, 47, 11 },
-						{ 66, 66, 522, 62, 62, 45, 9 },
-						{ 66, 803, 645, 52, 52, 50, 14 },
-						{ 66, 857, 645, 52, 52, 50, 14 },
-						{ 66, 911, 645, 52, 52, 50, 14 },
-						{ 66, 630, 645, 56, 52, 50, 14 },
-						{ 66, 512, 645, 57, 52, 50, 14 },
-						{ 66, 746, 645, 55, 52, 50, 14 },
-						{ 66, 571, 645, 57, 52, 50, 14 },
-						{ 66, 143, 587, 60, 56, 50, 14 },
-						{ 66, 267, 522, 52, 59, 50, 14 },
-						{ 66, 956, 522, 52, 57, 50, 14 },
-						{ 66, 534, 587, 52, 53, 50, 14 },
-						{ 66, 345, 587, 52, 55, 50, 14 },
-						{ 66, 965, 645, 52, 52, 50, 14 },
-						{ 66, 2, 699, 52, 52, 50, 14 },
-						{ 66, 452, 645, 58, 52, 44, 14 },
-						{ 66, 56, 699, 52, 52, 50, 14 },
-						{ 66, 110, 699, 52, 52, 50, 14 },
-						{ 66, 110, 699, 52, 52, 50, 14 },
-						{ 66, 110, 699, 52, 52, 50, 14 },
-						{ 66, 164, 699, 52, 52, 50, 14 },
-						{ 66, 218, 699, 52, 52, 50, 14 },
-						{ 66, 272, 699, 52, 52, 50, 14 },
-						{ 66, 2, 522, 62, 63, 44, 6 },
-						{ 66, 712, 194, 80, 81, 36, 1 },
-						{ 66, 606, 194, 104, 82, 23, 2 },
-						{ 66, 546, 364, 129, 76, 12, 8 },
-						{ 66, 307, 364, 145, 78, 4, 6 },
-						{ 66, 452, 194, 152, 84, 0, 0 },
-						{ 66, 452, 282, 152, 80, 0, 5 },
-						{ 66, 606, 282, 152, 80, 0, 5 },
-						{ 66, 2, 783, 152, 6, 0, 79 },
-						{ 66, 156, 783, 143, 5, 9, 80 },
-						{ 66, 301, 783, 101, 5, 48, 80 },
+						{ 68, 736, 699, 57, 32, 48, 25 },
+						{ 68, 836, 522, 58, 58, 47, 11 },
+						{ 68, 66, 522, 62, 62, 45, 9 },
+						{ 68, 803, 645, 52, 52, 50, 14 },
+						{ 68, 857, 645, 52, 52, 50, 14 },
+						{ 68, 911, 645, 52, 52, 50, 14 },
+						{ 68, 630, 645, 56, 52, 50, 14 },
+						{ 68, 512, 645, 57, 52, 50, 14 },
+						{ 68, 746, 645, 55, 52, 50, 14 },
+						{ 68, 571, 645, 57, 52, 50, 14 },
+						{ 68, 143, 587, 60, 56, 50, 14 },
+						{ 68, 267, 522, 52, 59, 50, 14 },
+						{ 68, 956, 522, 52, 57, 50, 14 },
+						{ 68, 534, 587, 52, 53, 50, 14 },
+						{ 68, 345, 587, 52, 55, 50, 14 },
+						{ 68, 965, 645, 52, 52, 50, 14 },
+						{ 68, 2, 699, 52, 52, 50, 14 },
+						{ 68, 452, 645, 58, 52, 44, 14 },
+						{ 68, 56, 699, 52, 52, 50, 14 },
+						{ 68, 110, 699, 52, 52, 50, 14 },
+						{ 68, 110, 699, 52, 52, 50, 14 },
+						{ 68, 110, 699, 52, 52, 50, 14 },
+						{ 68, 164, 699, 52, 52, 50, 14 },
+						{ 68, 218, 699, 52, 52, 50, 14 },
+						{ 68, 272, 699, 52, 52, 50, 14 },
+						{ 68, 2, 522, 62, 63, 44, 6 },
+						{ 68, 712, 194, 80, 81, 36, 1 },
+						{ 68, 606, 194, 104, 82, 23, 2 },
+						{ 68, 546, 364, 129, 76, 12, 8 },
+						{ 68, 307, 364, 145, 78, 4, 6 },
+						{ 68, 452, 194, 152, 84, 0, 0 },
+						{ 68, 452, 282, 152, 80, 0, 5 },
+						{ 68, 606, 282, 152, 80, 0, 5 },
+						{ 68, 2, 783, 152, 6, 0, 79 },
+						{ 68, 156, 783, 143, 5, 9, 80 },
+						{ 68, 301, 783, 101, 5, 48, 80 },
 						false,
 					},
 				},
@@ -28720,24 +28759,24 @@ return {
 					fps = 30,
 					frames = {
 						false,
-						{ 68, 680, 556, 21, 48, 162, 28 },
-						{ 68, 632, 556, 22, 48, 161, 28 },
-						{ 68, 656, 556, 22, 48, 161, 28 },
-						{ 68, 605, 556, 25, 48, 158, 28 },
-						{ 68, 572, 556, 31, 48, 149, 28 },
-						{ 68, 532, 556, 38, 48, 133, 28 },
-						{ 68, 484, 556, 46, 48, 112, 28 },
-						{ 68, 378, 556, 55, 48, 84, 28 },
-						{ 68, 311, 556, 65, 48, 50, 28 },
-						{ 68, 231, 556, 78, 48, 9, 28 },
-						{ 68, 801, 498, 22, 56, 0, 20 },
-						{ 68, 207, 556, 22, 49, 0, 27 },
-						{ 68, 568, 610, 16, 43, 4, 25 },
-						{ 68, 998, 498, 19, 53, 7, 17 },
-						{ 68, 372, 424, 23, 63, 9, 8 },
-						{ 68, 749, 345, 28, 73, 10, 0 },
-						{ 68, 464, 345, 32, 74, 12, 1 },
-						{ 68, 586, 610, 33, 39, 17, 35 },
+						{ 70, 680, 556, 21, 48, 162, 28 },
+						{ 70, 632, 556, 22, 48, 161, 28 },
+						{ 70, 656, 556, 22, 48, 161, 28 },
+						{ 70, 605, 556, 25, 48, 158, 28 },
+						{ 70, 572, 556, 31, 48, 149, 28 },
+						{ 70, 532, 556, 38, 48, 133, 28 },
+						{ 70, 484, 556, 46, 48, 112, 28 },
+						{ 70, 378, 556, 55, 48, 84, 28 },
+						{ 70, 311, 556, 65, 48, 50, 28 },
+						{ 70, 231, 556, 78, 48, 9, 28 },
+						{ 70, 801, 498, 22, 56, 0, 20 },
+						{ 70, 207, 556, 22, 49, 0, 27 },
+						{ 70, 568, 610, 16, 43, 4, 25 },
+						{ 70, 998, 498, 19, 53, 7, 17 },
+						{ 70, 372, 424, 23, 63, 9, 8 },
+						{ 70, 749, 345, 28, 73, 10, 0 },
+						{ 70, 464, 345, 32, 74, 12, 1 },
+						{ 70, 586, 610, 33, 39, 17, 35 },
 						false,
 					},
 				},
@@ -28753,21 +28792,21 @@ return {
 				play = {
 					fps = 30,
 					frames = {
-						{ 66, 795, 753, 16, 16, 28, 22 },
-						{ 66, 622, 753, 24, 24, 24, 18 },
-						{ 66, 697, 699, 37, 36, 17, 12 },
-						{ 66, 388, 699, 50, 46, 9, 5 },
-						{ 66, 326, 699, 60, 51, 5, 3 },
-						{ 66, 469, 587, 63, 53, 3, 1 },
-						{ 66, 276, 587, 67, 55, 1, 1 },
-						{ 66, 2, 587, 69, 56, 0, 0 },
-						{ 66, 73, 587, 68, 56, 1, 0 },
-						{ 66, 205, 587, 69, 55, 0, 1 },
-						{ 66, 399, 587, 68, 53, 1, 2 },
-						{ 66, 688, 645, 56, 52, 8, 3 },
-						{ 66, 896, 522, 58, 58, 7, 0 },
-						{ 66, 771, 522, 63, 58, 4, 1 },
-						{ 66, 130, 522, 63, 61, 3, 0 },
+						{ 68, 795, 753, 16, 16, 28, 22 },
+						{ 68, 622, 753, 24, 24, 24, 18 },
+						{ 68, 697, 699, 37, 36, 17, 12 },
+						{ 68, 388, 699, 50, 46, 9, 5 },
+						{ 68, 326, 699, 60, 51, 5, 3 },
+						{ 68, 469, 587, 63, 53, 3, 1 },
+						{ 68, 276, 587, 67, 55, 1, 1 },
+						{ 68, 2, 587, 69, 56, 0, 0 },
+						{ 68, 73, 587, 68, 56, 1, 0 },
+						{ 68, 205, 587, 69, 55, 0, 1 },
+						{ 68, 399, 587, 68, 53, 1, 2 },
+						{ 68, 688, 645, 56, 52, 8, 3 },
+						{ 68, 896, 522, 58, 58, 7, 0 },
+						{ 68, 771, 522, 63, 58, 4, 1 },
+						{ 68, 130, 522, 63, 61, 3, 0 },
 					},
 				},
 			},
@@ -28782,21 +28821,21 @@ return {
 				play = {
 					fps = 30,
 					frames = {
-						{ 66, 648, 753, 22, 22, 32, 27 },
-						{ 66, 795, 699, 31, 30, 28, 23 },
-						{ 66, 440, 699, 51, 45, 19, 15 },
-						{ 66, 195, 522, 70, 60, 10, 7 },
-						{ 66, 857, 445, 78, 68, 6, 3 },
-						{ 66, 239, 445, 83, 72, 4, 1 },
-						{ 66, 2, 445, 86, 75, 3, 0 },
-						{ 66, 677, 364, 89, 76, 1, 0 },
-						{ 66, 454, 364, 90, 77, 1, 0 },
-						{ 66, 768, 364, 89, 76, 0, 0 },
-						{ 66, 859, 364, 88, 75, 1, 1 },
-						{ 66, 937, 445, 76, 67, 5, 2 },
-						{ 66, 324, 445, 81, 70, 2, 1 },
-						{ 66, 153, 445, 84, 72, 1, 1 },
-						{ 66, 90, 445, 61, 75, 23, 1 },
+						{ 68, 648, 753, 22, 22, 32, 27 },
+						{ 68, 795, 699, 31, 30, 28, 23 },
+						{ 68, 440, 699, 51, 45, 19, 15 },
+						{ 68, 195, 522, 70, 60, 10, 7 },
+						{ 68, 857, 445, 78, 68, 6, 3 },
+						{ 68, 239, 445, 83, 72, 4, 1 },
+						{ 68, 2, 445, 86, 75, 3, 0 },
+						{ 68, 677, 364, 89, 76, 1, 0 },
+						{ 68, 454, 364, 90, 77, 1, 0 },
+						{ 68, 768, 364, 89, 76, 0, 0 },
+						{ 68, 859, 364, 88, 75, 1, 1 },
+						{ 68, 937, 445, 76, 67, 5, 2 },
+						{ 68, 324, 445, 81, 70, 2, 1 },
+						{ 68, 153, 445, 84, 72, 1, 1 },
+						{ 68, 90, 445, 61, 75, 23, 1 },
 					},
 				},
 			},
@@ -28811,25 +28850,25 @@ return {
 				play = {
 					fps = 30,
 					frames = {
-						{ 75, 821, 649, 19, 18, 33, 27 },
-						{ 75, 789, 258, 55, 55, 0, 6 },
-						{ 75, 524, 197, 132, 58, 24, 4 },
-						{ 75, 2, 133, 197, 62, 22, 4 },
-						{ 75, 784, 68, 220, 62, 33, 2 },
-						{ 75, 549, 68, 233, 62, 35, 2 },
-						{ 75, 2, 68, 241, 63, 30, 3 },
-						{ 74, 2, 941, 265, 65, 30, 2 },
-						{ 74, 2, 805, 266, 67, 31, 1 },
-						{ 74, 546, 874, 266, 65, 34, 0 },
-						{ 75, 391, 133, 280, 60, 24, 1 },
-						{ 75, 673, 133, 286, 59, 21, 1 },
-						{ 75, 231, 258, 252, 56, 19, 2 },
-						{ 75, 2, 373, 212, 52, 59, 4 },
-						{ 75, 2, 427, 180, 50, 91, 6 },
-						{ 75, 260, 427, 156, 49, 115, 7 },
-						{ 75, 418, 427, 140, 49, 131, 7 },
-						{ 75, 2, 479, 124, 48, 147, 8 },
-						{ 75, 128, 479, 116, 48, 155, 8 },
+						{ 77, 821, 649, 19, 18, 33, 27 },
+						{ 77, 789, 258, 55, 55, 0, 6 },
+						{ 77, 524, 197, 132, 58, 24, 4 },
+						{ 77, 2, 133, 197, 62, 22, 4 },
+						{ 77, 784, 68, 220, 62, 33, 2 },
+						{ 77, 549, 68, 233, 62, 35, 2 },
+						{ 77, 2, 68, 241, 63, 30, 3 },
+						{ 76, 2, 941, 265, 65, 30, 2 },
+						{ 76, 2, 805, 266, 67, 31, 1 },
+						{ 76, 546, 874, 266, 65, 34, 0 },
+						{ 77, 391, 133, 280, 60, 24, 1 },
+						{ 77, 673, 133, 286, 59, 21, 1 },
+						{ 77, 231, 258, 252, 56, 19, 2 },
+						{ 77, 2, 373, 212, 52, 59, 4 },
+						{ 77, 2, 427, 180, 50, 91, 6 },
+						{ 77, 260, 427, 156, 49, 115, 7 },
+						{ 77, 418, 427, 140, 49, 131, 7 },
+						{ 77, 2, 479, 124, 48, 147, 8 },
+						{ 77, 128, 479, 116, 48, 155, 8 },
 					},
 				},
 			},
@@ -28844,21 +28883,21 @@ return {
 				play = {
 					fps = 30,
 					frames = {
-						{ 75, 431, 677, 41, 11, 0, 31 },
-						{ 75, 474, 677, 32, 11, 15, 31 },
-						{ 75, 155, 573, 48, 38, 25, 16 },
-						{ 75, 717, 573, 49, 35, 24, 14 },
-						{ 75, 376, 573, 71, 37, 24, 14 },
-						{ 75, 766, 529, 78, 40, 22, 14 },
-						{ 75, 600, 479, 82, 44, 22, 13 },
-						{ 75, 560, 427, 86, 49, 22, 10 },
-						{ 75, 358, 317, 88, 54, 23, 7 },
-						{ 75, 927, 197, 92, 57, 23, 6 },
-						{ 75, 768, 573, 49, 35, 24, 14 },
-						{ 75, 937, 613, 28, 27, 36, 9 },
-						{ 75, 760, 613, 30, 30, 35, 6 },
-						{ 75, 423, 613, 32, 32, 34, 3 },
-						{ 75, 924, 573, 34, 34, 33, 0 },
+						{ 77, 431, 677, 41, 11, 0, 31 },
+						{ 77, 474, 677, 32, 11, 15, 31 },
+						{ 77, 155, 573, 48, 38, 25, 16 },
+						{ 77, 717, 573, 49, 35, 24, 14 },
+						{ 77, 376, 573, 71, 37, 24, 14 },
+						{ 77, 766, 529, 78, 40, 22, 14 },
+						{ 77, 600, 479, 82, 44, 22, 13 },
+						{ 77, 560, 427, 86, 49, 22, 10 },
+						{ 77, 358, 317, 88, 54, 23, 7 },
+						{ 77, 927, 197, 92, 57, 23, 6 },
+						{ 77, 768, 573, 49, 35, 24, 14 },
+						{ 77, 937, 613, 28, 27, 36, 9 },
+						{ 77, 760, 613, 30, 30, 35, 6 },
+						{ 77, 423, 613, 32, 32, 34, 3 },
+						{ 77, 924, 573, 34, 34, 33, 0 },
 					},
 				},
 			},
@@ -28873,21 +28912,21 @@ return {
 				play = {
 					fps = 30,
 					frames = {
-						{ 75, 240, 677, 60, 16, 0, 38 },
-						{ 75, 302, 677, 48, 16, 18, 38 },
-						{ 75, 79, 258, 74, 57, 29, 15 },
-						{ 75, 513, 373, 75, 52, 28, 13 },
-						{ 75, 658, 197, 111, 58, 26, 11 },
-						{ 75, 428, 68, 119, 63, 25, 11 },
-						{ 74, 661, 805, 126, 66, 25, 11 },
-						{ 74, 537, 583, 132, 74, 25, 7 },
-						{ 74, 655, 339, 135, 81, 26, 2 },
-						{ 73, 699, 698, 140, 87, 27, 0 },
-						{ 75, 773, 373, 75, 51, 28, 14 },
-						{ 75, 415, 529, 40, 41, 49, 12 },
-						{ 75, 504, 479, 46, 45, 46, 8 },
-						{ 75, 246, 479, 48, 48, 45, 5 },
-						{ 75, 850, 373, 52, 51, 43, 2 },
+						{ 77, 240, 677, 60, 16, 0, 38 },
+						{ 77, 302, 677, 48, 16, 18, 38 },
+						{ 77, 79, 258, 74, 57, 29, 15 },
+						{ 77, 513, 373, 75, 52, 28, 13 },
+						{ 77, 658, 197, 111, 58, 26, 11 },
+						{ 77, 428, 68, 119, 63, 25, 11 },
+						{ 76, 661, 805, 126, 66, 25, 11 },
+						{ 76, 537, 583, 132, 74, 25, 7 },
+						{ 76, 655, 339, 135, 81, 26, 2 },
+						{ 75, 699, 698, 140, 87, 27, 0 },
+						{ 77, 773, 373, 75, 51, 28, 14 },
+						{ 77, 415, 529, 40, 41, 49, 12 },
+						{ 77, 504, 479, 46, 45, 46, 8 },
+						{ 77, 246, 479, 48, 48, 45, 5 },
+						{ 77, 850, 373, 52, 51, 43, 2 },
 					},
 				},
 			},
@@ -28902,23 +28941,23 @@ return {
 				play = {
 					fps = 30,
 					frames = {
-						{ 75, 846, 529, 60, 38, 139, 30 },
-						{ 75, 245, 68, 181, 63, 140, 11 },
-						{ 74, 264, 734, 221, 69, 88, 5 },
-						{ 74, 530, 941, 312, 64, 0, 8 },
-						{ 74, 376, 805, 283, 66, 28, 7 },
-						{ 74, 487, 734, 284, 67, 25, 8 },
-						{ 74, 2, 874, 272, 65, 24, 9 },
-						{ 75, 271, 2, 262, 64, 23, 10 },
-						{ 75, 535, 2, 260, 64, 22, 10 },
-						{ 74, 269, 941, 259, 65, 27, 10 },
-						{ 75, 2, 2, 267, 64, 18, 10 },
-						{ 74, 276, 874, 268, 65, 16, 9 },
-						{ 74, 2, 734, 260, 69, 23, 6 },
-						{ 74, 570, 659, 259, 71, 22, 3 },
-						{ 74, 285, 583, 250, 74, 29, 0 },
-						{ 75, 2, 529, 248, 42, 28, 33 },
-						{ 75, 38, 613, 212, 33, 51, 42 },
+						{ 77, 846, 529, 60, 38, 139, 30 },
+						{ 77, 245, 68, 181, 63, 140, 11 },
+						{ 76, 264, 734, 221, 69, 88, 5 },
+						{ 76, 530, 941, 312, 64, 0, 8 },
+						{ 76, 376, 805, 283, 66, 28, 7 },
+						{ 76, 487, 734, 284, 67, 25, 8 },
+						{ 76, 2, 874, 272, 65, 24, 9 },
+						{ 77, 271, 2, 262, 64, 23, 10 },
+						{ 77, 535, 2, 260, 64, 22, 10 },
+						{ 76, 269, 941, 259, 65, 27, 10 },
+						{ 77, 2, 2, 267, 64, 18, 10 },
+						{ 76, 276, 874, 268, 65, 16, 9 },
+						{ 76, 2, 734, 260, 69, 23, 6 },
+						{ 76, 570, 659, 259, 71, 22, 3 },
+						{ 76, 285, 583, 250, 74, 29, 0 },
+						{ 77, 2, 529, 248, 42, 28, 33 },
+						{ 77, 38, 613, 212, 33, 51, 42 },
 					},
 				},
 			},
@@ -28933,23 +28972,23 @@ return {
 				play = {
 					fps = 30,
 					frames = {
-						{ 75, 365, 479, 60, 47, 201, 42 },
-						{ 73, 677, 787, 257, 85, 202, 9 },
-						{ 73, 307, 505, 317, 93, 117, 0 },
-						{ 74, 469, 172, 437, 81, 0, 11 },
-						{ 73, 2, 698, 408, 87, 28, 12 },
-						{ 73, 494, 606, 405, 88, 25, 13 },
-						{ 73, 2, 787, 385, 85, 24, 13 },
-						{ 74, 2, 2, 364, 83, 26, 14 },
-						{ 74, 2, 172, 359, 82, 26, 15 },
-						{ 74, 426, 87, 362, 82, 29, 15 },
-						{ 74, 2, 256, 368, 81, 22, 15 },
-						{ 74, 372, 256, 368, 81, 20, 15 },
-						{ 74, 270, 422, 363, 78, 24, 18 },
-						{ 74, 2, 339, 363, 81, 23, 15 },
-						{ 74, 368, 2, 356, 83, 28, 12 },
-						{ 75, 2, 317, 354, 54, 27, 41 },
-						{ 75, 457, 529, 307, 40, 61, 55 },
+						{ 77, 365, 479, 60, 47, 201, 42 },
+						{ 75, 677, 787, 257, 85, 202, 9 },
+						{ 75, 307, 505, 317, 93, 117, 0 },
+						{ 76, 469, 172, 437, 81, 0, 11 },
+						{ 75, 2, 698, 408, 87, 28, 12 },
+						{ 75, 494, 606, 405, 88, 25, 13 },
+						{ 75, 2, 787, 385, 85, 24, 13 },
+						{ 76, 2, 2, 364, 83, 26, 14 },
+						{ 76, 2, 172, 359, 82, 26, 15 },
+						{ 76, 426, 87, 362, 82, 29, 15 },
+						{ 76, 2, 256, 368, 81, 22, 15 },
+						{ 76, 372, 256, 368, 81, 20, 15 },
+						{ 76, 270, 422, 363, 78, 24, 18 },
+						{ 76, 2, 339, 363, 81, 23, 15 },
+						{ 76, 368, 2, 356, 83, 28, 12 },
+						{ 77, 2, 317, 354, 54, 27, 41 },
+						{ 77, 457, 529, 307, 40, 61, 55 },
 					},
 				},
 			},
@@ -28964,12 +29003,12 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 75, 529, 649, 24, 19, 1, 0 },
-						{ 75, 286, 649, 25, 19, 0, 0 },
-						{ 75, 659, 649, 25, 18, 0, 0 },
-						{ 75, 842, 649, 25, 17, 0, 1 },
-						{ 75, 869, 649, 25, 17, 0, 1 },
-						{ 75, 110, 677, 24, 17, 1, 1 },
+						{ 77, 529, 649, 24, 19, 1, 0 },
+						{ 77, 286, 649, 25, 19, 0, 0 },
+						{ 77, 659, 649, 25, 18, 0, 0 },
+						{ 77, 842, 649, 25, 17, 0, 1 },
+						{ 77, 869, 649, 25, 17, 0, 1 },
+						{ 77, 110, 677, 24, 17, 1, 1 },
 					},
 				},
 			},
@@ -28984,20 +29023,20 @@ return {
 				play = {
 					fps = 30,
 					frames = {
-						{ 75, 2, 649, 39, 26, 21, 20 },
-						{ 75, 296, 479, 67, 47, 0, 3 },
-						{ 75, 851, 197, 74, 58, 0, 0 },
-						{ 75, 161, 197, 74, 59, 0, 0 },
-						{ 75, 237, 197, 74, 59, 0, 0 },
-						{ 75, 313, 197, 74, 59, 0, 0 },
-						{ 75, 389, 197, 74, 59, 0, 0 },
-						{ 75, 859, 317, 52, 53, 22, 0 },
-						{ 75, 154, 649, 22, 23, 26, 24 },
-						{ 75, 909, 613, 26, 28, 24, 22 },
-						{ 75, 491, 613, 31, 32, 22, 21 },
-						{ 75, 339, 573, 35, 38, 20, 19 },
-						{ 75, 798, 479, 41, 43, 17, 18 },
-						{ 75, 255, 573, 43, 38, 14, 17 },
+						{ 77, 2, 649, 39, 26, 21, 20 },
+						{ 77, 296, 479, 67, 47, 0, 3 },
+						{ 77, 851, 197, 74, 58, 0, 0 },
+						{ 77, 161, 197, 74, 59, 0, 0 },
+						{ 77, 237, 197, 74, 59, 0, 0 },
+						{ 77, 313, 197, 74, 59, 0, 0 },
+						{ 77, 389, 197, 74, 59, 0, 0 },
+						{ 77, 859, 317, 52, 53, 22, 0 },
+						{ 77, 154, 649, 22, 23, 26, 24 },
+						{ 77, 909, 613, 26, 28, 24, 22 },
+						{ 77, 491, 613, 31, 32, 22, 21 },
+						{ 77, 339, 573, 35, 38, 20, 19 },
+						{ 77, 798, 479, 41, 43, 17, 18 },
+						{ 77, 255, 573, 43, 38, 14, 17 },
 					},
 				},
 			},
@@ -29012,20 +29051,20 @@ return {
 				play = {
 					fps = 30,
 					frames = {
-						{ 75, 553, 573, 54, 36, 29, 29 },
-						{ 74, 908, 805, 94, 66, 0, 5 },
-						{ 74, 363, 172, 104, 82, 0, 0 },
-						{ 74, 2, 87, 104, 83, 0, 0 },
-						{ 74, 108, 87, 104, 83, 0, 0 },
-						{ 74, 214, 87, 104, 83, 0, 0 },
-						{ 74, 320, 87, 104, 83, 0, 0 },
-						{ 74, 795, 583, 73, 74, 31, 0 },
-						{ 75, 616, 613, 30, 31, 37, 34 },
-						{ 75, 300, 573, 37, 38, 34, 31 },
-						{ 75, 753, 479, 43, 44, 31, 29 },
-						{ 75, 721, 373, 50, 52, 28, 26 },
-						{ 75, 465, 197, 57, 59, 24, 24 },
-						{ 75, 740, 317, 59, 53, 20, 21 },
+						{ 77, 553, 573, 54, 36, 29, 29 },
+						{ 76, 908, 805, 94, 66, 0, 5 },
+						{ 76, 363, 172, 104, 82, 0, 0 },
+						{ 76, 2, 87, 104, 83, 0, 0 },
+						{ 76, 108, 87, 104, 83, 0, 0 },
+						{ 76, 214, 87, 104, 83, 0, 0 },
+						{ 76, 320, 87, 104, 83, 0, 0 },
+						{ 76, 795, 583, 73, 74, 31, 0 },
+						{ 77, 616, 613, 30, 31, 37, 34 },
+						{ 77, 300, 573, 37, 38, 34, 31 },
+						{ 77, 753, 479, 43, 44, 31, 29 },
+						{ 77, 721, 373, 50, 52, 28, 26 },
+						{ 77, 465, 197, 57, 59, 24, 24 },
+						{ 77, 740, 317, 59, 53, 20, 21 },
 					},
 				},
 			},
@@ -29040,57 +29079,57 @@ return {
 				play = {
 					fps = 30,
 					frames = {
-						{ 73, 158, 505, 147, 97, 90, 142 },
-						{ 75, 700, 258, 87, 55, 139, 162 },
-						{ 75, 660, 573, 55, 35, 157, 169 },
-						{ 75, 708, 613, 50, 30, 155, 169 },
-						{ 75, 853, 613, 54, 29, 153, 177 },
-						{ 75, 216, 373, 202, 52, 0, 158 },
-						{ 75, 448, 317, 201, 53, 2, 158 },
-						{ 75, 201, 133, 188, 61, 18, 157 },
-						{ 73, 841, 698, 168, 86, 35, 136 },
-						{ 73, 181, 874, 170, 85, 53, 143 },
-						{ 74, 484, 503, 146, 76, 73, 150 },
-						{ 74, 2, 503, 209, 78, 9, 151 },
-						{ 73, 494, 874, 201, 84, 22, 147 },
-						{ 73, 2, 874, 177, 85, 38, 149 },
-						{ 73, 626, 505, 163, 92, 54, 148 },
-						{ 73, 485, 394, 155, 102, 71, 147 },
-						{ 71, 748, 661, 224, 189, 0, 58 },
-						{ 72, 534, 187, 190, 164, 37, 91 },
-						{ 72, 2, 356, 186, 162, 44, 98 },
-						{ 73, 793, 140, 200, 121, 19, 108 },
-						{ 73, 2, 394, 158, 109, 64, 120 },
-						{ 73, 2, 505, 154, 99, 72, 132 },
-						{ 73, 563, 272, 214, 111, 15, 122 },
-						{ 73, 162, 394, 188, 106, 44, 133 },
-						{ 73, 779, 272, 184, 110, 57, 138 },
-						{ 71, 582, 661, 164, 194, 72, 59 },
-						{ 72, 2, 2, 142, 183, 90, 77 },
-						{ 72, 782, 2, 121, 169, 108, 86 },
-						{ 72, 569, 830, 216, 138, 13, 97 },
-						{ 73, 2, 140, 209, 130, 28, 108 },
-						{ 73, 336, 140, 194, 125, 44, 119 },
-						{ 69, 281, 2, 181, 241, 61, 12 },
-						{ 69, 2, 2, 166, 260, 80, 0 },
-						{ 69, 464, 2, 129, 235, 99, 0 },
-						{ 69, 170, 2, 109, 244, 118, 0 },
-						{ 71, 433, 661, 147, 212, 107, 45 },
-						{ 72, 473, 2, 136, 176, 114, 76 },
-						{ 72, 262, 830, 172, 141, 100, 107 },
-						{ 73, 367, 272, 194, 112, 82, 134 },
-						{ 73, 642, 394, 227, 101, 67, 137 },
-						{ 74, 726, 2, 251, 83, 54, 143 },
-						{ 74, 2, 422, 266, 79, 47, 147 },
-						{ 74, 286, 659, 282, 72, 39, 154 },
-						{ 74, 2, 659, 282, 73, 39, 153 },
-						{ 74, 2, 583, 281, 74, 40, 152 },
-						{ 74, 632, 503, 281, 75, 40, 151 },
-						{ 74, 635, 422, 287, 78, 37, 151 },
-						{ 74, 367, 339, 286, 81, 37, 151 },
-						{ 73, 389, 787, 286, 85, 37, 151 },
-						{ 73, 412, 698, 285, 87, 37, 153 },
-						{ 73, 2, 606, 285, 90, 37, 154 },
+						{ 75, 158, 505, 147, 97, 90, 142 },
+						{ 77, 700, 258, 87, 55, 139, 162 },
+						{ 77, 660, 573, 55, 35, 157, 169 },
+						{ 77, 708, 613, 50, 30, 155, 169 },
+						{ 77, 853, 613, 54, 29, 153, 177 },
+						{ 77, 216, 373, 202, 52, 0, 158 },
+						{ 77, 448, 317, 201, 53, 2, 158 },
+						{ 77, 201, 133, 188, 61, 18, 157 },
+						{ 75, 841, 698, 168, 86, 35, 136 },
+						{ 75, 181, 874, 170, 85, 53, 143 },
+						{ 76, 484, 503, 146, 76, 73, 150 },
+						{ 76, 2, 503, 209, 78, 9, 151 },
+						{ 75, 494, 874, 201, 84, 22, 147 },
+						{ 75, 2, 874, 177, 85, 38, 149 },
+						{ 75, 626, 505, 163, 92, 54, 148 },
+						{ 75, 485, 394, 155, 102, 71, 147 },
+						{ 73, 748, 661, 224, 189, 0, 58 },
+						{ 74, 534, 187, 190, 164, 37, 91 },
+						{ 74, 2, 356, 186, 162, 44, 98 },
+						{ 75, 793, 140, 200, 121, 19, 108 },
+						{ 75, 2, 394, 158, 109, 64, 120 },
+						{ 75, 2, 505, 154, 99, 72, 132 },
+						{ 75, 563, 272, 214, 111, 15, 122 },
+						{ 75, 162, 394, 188, 106, 44, 133 },
+						{ 75, 779, 272, 184, 110, 57, 138 },
+						{ 73, 582, 661, 164, 194, 72, 59 },
+						{ 74, 2, 2, 142, 183, 90, 77 },
+						{ 74, 782, 2, 121, 169, 108, 86 },
+						{ 74, 569, 830, 216, 138, 13, 97 },
+						{ 75, 2, 140, 209, 130, 28, 108 },
+						{ 75, 336, 140, 194, 125, 44, 119 },
+						{ 71, 281, 2, 181, 241, 61, 12 },
+						{ 71, 2, 2, 166, 260, 80, 0 },
+						{ 71, 464, 2, 129, 235, 99, 0 },
+						{ 71, 170, 2, 109, 244, 118, 0 },
+						{ 73, 433, 661, 147, 212, 107, 45 },
+						{ 74, 473, 2, 136, 176, 114, 76 },
+						{ 74, 262, 830, 172, 141, 100, 107 },
+						{ 75, 367, 272, 194, 112, 82, 134 },
+						{ 75, 642, 394, 227, 101, 67, 137 },
+						{ 76, 726, 2, 251, 83, 54, 143 },
+						{ 76, 2, 422, 266, 79, 47, 147 },
+						{ 76, 286, 659, 282, 72, 39, 154 },
+						{ 76, 2, 659, 282, 73, 39, 153 },
+						{ 76, 2, 583, 281, 74, 40, 152 },
+						{ 76, 632, 503, 281, 75, 40, 151 },
+						{ 76, 635, 422, 287, 78, 37, 151 },
+						{ 76, 367, 339, 286, 81, 37, 151 },
+						{ 75, 389, 787, 286, 85, 37, 151 },
+						{ 75, 412, 698, 285, 87, 37, 153 },
+						{ 75, 2, 606, 285, 90, 37, 154 },
 					},
 				},
 			},
@@ -29105,24 +29144,24 @@ return {
 				play = {
 					fps = 30,
 					frames = {
-						{ 75, 801, 317, 56, 53, 6, 110 },
-						{ 73, 289, 606, 93, 90, 10, 70 },
-						{ 73, 871, 394, 101, 100, 17, 55 },
-						{ 73, 839, 2, 160, 131, 33, 0 },
-						{ 73, 839, 2, 160, 131, 33, 0 },
-						{ 73, 384, 606, 108, 89, 57, 22 },
-						{ 73, 352, 394, 131, 103, 44, 18 },
-						{ 73, 169, 272, 139, 114, 40, 15 },
-						{ 73, 532, 140, 146, 125, 36, 12 },
-						{ 73, 213, 2, 151, 136, 34, 10 },
-						{ 72, 530, 678, 159, 147, 32, 9 },
-						{ 72, 2, 520, 169, 156, 27, 7 },
-						{ 72, 218, 678, 180, 150, 21, 7 },
-						{ 72, 423, 520, 193, 153, 15, 6 },
-						{ 72, 371, 356, 206, 158, 8, 5 },
-						{ 72, 2, 678, 214, 150, 4, 7 },
-						{ 72, 711, 356, 222, 156, 0, 7 },
-						{ 73, 2, 2, 209, 136, 14, 7 },
+						{ 77, 801, 317, 56, 53, 6, 110 },
+						{ 75, 289, 606, 93, 90, 10, 70 },
+						{ 75, 871, 394, 101, 100, 17, 55 },
+						{ 75, 839, 2, 160, 131, 33, 0 },
+						{ 75, 839, 2, 160, 131, 33, 0 },
+						{ 75, 384, 606, 108, 89, 57, 22 },
+						{ 75, 352, 394, 131, 103, 44, 18 },
+						{ 75, 169, 272, 139, 114, 40, 15 },
+						{ 75, 532, 140, 146, 125, 36, 12 },
+						{ 75, 213, 2, 151, 136, 34, 10 },
+						{ 74, 530, 678, 159, 147, 32, 9 },
+						{ 74, 2, 520, 169, 156, 27, 7 },
+						{ 74, 218, 678, 180, 150, 21, 7 },
+						{ 74, 423, 520, 193, 153, 15, 6 },
+						{ 74, 371, 356, 206, 158, 8, 5 },
+						{ 74, 2, 678, 214, 150, 4, 7 },
+						{ 74, 711, 356, 222, 156, 0, 7 },
+						{ 75, 2, 2, 209, 136, 14, 7 },
 					},
 				},
 			},
@@ -29137,18 +29176,18 @@ return {
 				play = {
 					fps = 30,
 					frames = {
-						{ 75, 431, 677, 41, 11, 0, 25 },
-						{ 75, 474, 677, 32, 11, 15, 25 },
-						{ 75, 155, 573, 48, 38, 25, 10 },
-						{ 75, 2, 573, 49, 38, 24, 8 },
-						{ 75, 53, 573, 49, 38, 24, 8 },
-						{ 75, 908, 529, 51, 38, 22, 8 },
-						{ 75, 961, 529, 51, 38, 22, 8 },
-						{ 75, 449, 573, 50, 37, 23, 9 },
-						{ 75, 501, 573, 50, 37, 23, 9 },
-						{ 75, 104, 573, 49, 38, 24, 8 },
-						{ 75, 43, 649, 26, 26, 37, 4 },
-						{ 75, 792, 613, 30, 30, 35, 0 },
+						{ 77, 431, 677, 41, 11, 0, 25 },
+						{ 77, 474, 677, 32, 11, 15, 25 },
+						{ 77, 155, 573, 48, 38, 25, 10 },
+						{ 77, 2, 573, 49, 38, 24, 8 },
+						{ 77, 53, 573, 49, 38, 24, 8 },
+						{ 77, 908, 529, 51, 38, 22, 8 },
+						{ 77, 961, 529, 51, 38, 22, 8 },
+						{ 77, 449, 573, 50, 37, 23, 9 },
+						{ 77, 501, 573, 50, 37, 23, 9 },
+						{ 77, 104, 573, 49, 38, 24, 8 },
+						{ 77, 43, 649, 26, 26, 37, 4 },
+						{ 77, 792, 613, 30, 30, 35, 0 },
 					},
 				},
 			},
@@ -29163,28 +29202,28 @@ return {
 				play = {
 					fps = 30,
 					frames = {
-						{ 75, 240, 677, 60, 16, 0, 37 },
-						{ 75, 302, 677, 48, 16, 18, 37 },
-						{ 75, 155, 258, 74, 57, 28, 14 },
-						{ 75, 2, 258, 75, 57, 26, 12 },
-						{ 75, 82, 197, 77, 59, 23, 10 },
-						{ 75, 2, 197, 78, 59, 21, 10 },
-						{ 75, 771, 197, 78, 58, 21, 11 },
-						{ 74, 270, 805, 104, 67, 30, 10 },
-						{ 74, 831, 659, 114, 71, 28, 9 },
-						{ 74, 671, 583, 122, 74, 27, 8 },
-						{ 74, 352, 503, 130, 78, 25, 7 },
-						{ 74, 213, 503, 137, 78, 24, 3 },
-						{ 73, 353, 874, 139, 85, 26, 0 },
-						{ 75, 590, 373, 75, 52, 28, 12 },
-						{ 75, 184, 427, 74, 50, 29, 14 },
-						{ 75, 732, 427, 72, 49, 31, 15 },
-						{ 75, 806, 427, 72, 49, 31, 15 },
-						{ 75, 880, 427, 72, 49, 31, 15 },
-						{ 75, 252, 529, 42, 42, 48, 10 },
-						{ 75, 552, 479, 46, 45, 46, 7 },
-						{ 75, 954, 427, 48, 49, 45, 3 },
-						{ 75, 667, 373, 52, 52, 43, 0 },
+						{ 77, 240, 677, 60, 16, 0, 37 },
+						{ 77, 302, 677, 48, 16, 18, 37 },
+						{ 77, 155, 258, 74, 57, 28, 14 },
+						{ 77, 2, 258, 75, 57, 26, 12 },
+						{ 77, 82, 197, 77, 59, 23, 10 },
+						{ 77, 2, 197, 78, 59, 21, 10 },
+						{ 77, 771, 197, 78, 58, 21, 11 },
+						{ 76, 270, 805, 104, 67, 30, 10 },
+						{ 76, 831, 659, 114, 71, 28, 9 },
+						{ 76, 671, 583, 122, 74, 27, 8 },
+						{ 76, 352, 503, 130, 78, 25, 7 },
+						{ 76, 213, 503, 137, 78, 24, 3 },
+						{ 75, 353, 874, 139, 85, 26, 0 },
+						{ 77, 590, 373, 75, 52, 28, 12 },
+						{ 77, 184, 427, 74, 50, 29, 14 },
+						{ 77, 732, 427, 72, 49, 31, 15 },
+						{ 77, 806, 427, 72, 49, 31, 15 },
+						{ 77, 880, 427, 72, 49, 31, 15 },
+						{ 77, 252, 529, 42, 42, 48, 10 },
+						{ 77, 552, 479, 46, 45, 46, 7 },
+						{ 77, 954, 427, 48, 49, 45, 3 },
+						{ 77, 667, 373, 52, 52, 43, 0 },
 						false,
 						false,
 					},
@@ -29201,18 +29240,18 @@ return {
 				play = {
 					fps = 30,
 					frames = {
-						{ 75, 508, 677, 19, 6, 0, 19 },
-						{ 75, 529, 677, 16, 6, 9, 19 },
-						{ 75, 178, 649, 25, 20, 15, 11 },
-						{ 75, 313, 649, 25, 19, 15, 10 },
-						{ 75, 340, 649, 25, 19, 15, 10 },
-						{ 75, 367, 649, 25, 19, 15, 10 },
-						{ 75, 394, 649, 25, 19, 15, 10 },
-						{ 75, 686, 649, 25, 18, 15, 11 },
-						{ 75, 205, 649, 24, 20, 16, 9 },
-						{ 75, 128, 649, 24, 23, 16, 6 },
-						{ 75, 417, 677, 12, 13, 22, 2 },
-						{ 75, 401, 677, 14, 14, 21, 0 },
+						{ 77, 508, 677, 19, 6, 0, 19 },
+						{ 77, 529, 677, 16, 6, 9, 19 },
+						{ 77, 178, 649, 25, 20, 15, 11 },
+						{ 77, 313, 649, 25, 19, 15, 10 },
+						{ 77, 340, 649, 25, 19, 15, 10 },
+						{ 77, 367, 649, 25, 19, 15, 10 },
+						{ 77, 394, 649, 25, 19, 15, 10 },
+						{ 77, 686, 649, 25, 18, 15, 11 },
+						{ 77, 205, 649, 24, 20, 16, 9 },
+						{ 77, 128, 649, 24, 23, 16, 6 },
+						{ 77, 417, 677, 12, 13, 22, 2 },
+						{ 77, 401, 677, 14, 14, 21, 0 },
 					},
 				},
 			},
@@ -29227,28 +29266,28 @@ return {
 				play = {
 					fps = 30,
 					frames = {
-						{ 75, 431, 677, 41, 11, 0, 31 },
-						{ 75, 474, 677, 32, 11, 15, 31 },
-						{ 75, 205, 573, 48, 38, 24, 16 },
-						{ 75, 2, 573, 49, 38, 23, 14 },
-						{ 75, 53, 573, 49, 38, 22, 14 },
-						{ 75, 908, 529, 51, 38, 19, 14 },
-						{ 75, 961, 529, 51, 38, 19, 14 },
-						{ 75, 684, 479, 67, 44, 26, 14 },
-						{ 75, 427, 479, 75, 46, 23, 14 },
-						{ 75, 648, 427, 82, 49, 21, 13 },
-						{ 75, 651, 317, 87, 53, 20, 11 },
-						{ 75, 420, 373, 91, 52, 20, 8 },
-						{ 75, 485, 258, 93, 56, 21, 6 },
-						{ 75, 819, 573, 51, 34, 22, 15 },
-						{ 75, 872, 573, 50, 34, 23, 15 },
-						{ 75, 252, 613, 47, 33, 26, 16 },
-						{ 75, 301, 613, 47, 33, 26, 16 },
-						{ 75, 609, 573, 49, 36, 24, 13 },
-						{ 75, 967, 613, 28, 27, 36, 9 },
-						{ 75, 648, 613, 30, 31, 35, 5 },
-						{ 75, 457, 613, 32, 32, 34, 3 },
-						{ 75, 960, 573, 34, 34, 33, 0 },
+						{ 77, 431, 677, 41, 11, 0, 31 },
+						{ 77, 474, 677, 32, 11, 15, 31 },
+						{ 77, 205, 573, 48, 38, 24, 16 },
+						{ 77, 2, 573, 49, 38, 23, 14 },
+						{ 77, 53, 573, 49, 38, 22, 14 },
+						{ 77, 908, 529, 51, 38, 19, 14 },
+						{ 77, 961, 529, 51, 38, 19, 14 },
+						{ 77, 684, 479, 67, 44, 26, 14 },
+						{ 77, 427, 479, 75, 46, 23, 14 },
+						{ 77, 648, 427, 82, 49, 21, 13 },
+						{ 77, 651, 317, 87, 53, 20, 11 },
+						{ 77, 420, 373, 91, 52, 20, 8 },
+						{ 77, 485, 258, 93, 56, 21, 6 },
+						{ 77, 819, 573, 51, 34, 22, 15 },
+						{ 77, 872, 573, 50, 34, 23, 15 },
+						{ 77, 252, 613, 47, 33, 26, 16 },
+						{ 77, 301, 613, 47, 33, 26, 16 },
+						{ 77, 609, 573, 49, 36, 24, 13 },
+						{ 77, 967, 613, 28, 27, 36, 9 },
+						{ 77, 648, 613, 30, 31, 35, 5 },
+						{ 77, 457, 613, 32, 32, 34, 3 },
+						{ 77, 960, 573, 34, 34, 33, 0 },
 						false,
 						false,
 					},
@@ -29265,12 +29304,12 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 75, 555, 649, 24, 19, 1, 0 },
-						{ 75, 421, 649, 25, 19, 0, 0 },
-						{ 75, 713, 649, 25, 18, 0, 0 },
-						{ 75, 896, 649, 25, 17, 0, 1 },
-						{ 75, 923, 649, 25, 17, 0, 1 },
-						{ 75, 136, 677, 24, 17, 1, 1 },
+						{ 77, 555, 649, 24, 19, 1, 0 },
+						{ 77, 421, 649, 25, 19, 0, 0 },
+						{ 77, 713, 649, 25, 18, 0, 0 },
+						{ 77, 896, 649, 25, 17, 0, 1 },
+						{ 77, 923, 649, 25, 17, 0, 1 },
+						{ 77, 136, 677, 24, 17, 1, 1 },
 					},
 				},
 			},
@@ -29285,12 +29324,12 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 75, 581, 649, 24, 19, 1, 0 },
-						{ 75, 448, 649, 25, 19, 0, 0 },
-						{ 75, 740, 649, 25, 18, 0, 0 },
-						{ 75, 950, 649, 25, 17, 0, 1 },
-						{ 75, 977, 649, 25, 17, 0, 1 },
-						{ 75, 162, 677, 24, 17, 1, 1 },
+						{ 77, 581, 649, 24, 19, 1, 0 },
+						{ 77, 448, 649, 25, 19, 0, 0 },
+						{ 77, 740, 649, 25, 18, 0, 0 },
+						{ 77, 950, 649, 25, 17, 0, 1 },
+						{ 77, 977, 649, 25, 17, 0, 1 },
+						{ 77, 162, 677, 24, 17, 1, 1 },
 					},
 				},
 			},
@@ -29305,12 +29344,12 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 75, 607, 649, 24, 19, 1, 0 },
-						{ 75, 475, 649, 25, 19, 0, 0 },
-						{ 75, 767, 649, 25, 18, 0, 0 },
-						{ 75, 2, 677, 25, 17, 0, 1 },
-						{ 75, 29, 677, 25, 17, 0, 1 },
-						{ 75, 188, 677, 24, 17, 1, 1 },
+						{ 77, 607, 649, 24, 19, 1, 0 },
+						{ 77, 475, 649, 25, 19, 0, 0 },
+						{ 77, 767, 649, 25, 18, 0, 0 },
+						{ 77, 2, 677, 25, 17, 0, 1 },
+						{ 77, 29, 677, 25, 17, 0, 1 },
+						{ 77, 188, 677, 24, 17, 1, 1 },
 					},
 				},
 			},
@@ -29325,12 +29364,12 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 75, 633, 649, 24, 19, 1, 0 },
-						{ 75, 502, 649, 25, 19, 0, 0 },
-						{ 75, 794, 649, 25, 18, 0, 0 },
-						{ 75, 56, 677, 25, 17, 0, 1 },
-						{ 75, 83, 677, 25, 17, 0, 1 },
-						{ 75, 214, 677, 24, 17, 1, 1 },
+						{ 77, 633, 649, 24, 19, 1, 0 },
+						{ 77, 502, 649, 25, 19, 0, 0 },
+						{ 77, 794, 649, 25, 18, 0, 0 },
+						{ 77, 56, 677, 25, 17, 0, 1 },
+						{ 77, 83, 677, 25, 17, 0, 1 },
+						{ 77, 214, 677, 24, 17, 1, 1 },
 					},
 				},
 			},
@@ -29345,40 +29384,40 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 75, 352, 677, 47, 16, 42, 150 },
-						{ 75, 231, 649, 53, 19, 42, 150 },
-						{ 75, 71, 649, 55, 25, 42, 146 },
-						{ 75, 524, 613, 55, 31, 42, 143 },
-						{ 74, 930, 339, 59, 80, 42, 94 },
-						{ 73, 310, 272, 55, 113, 42, 61 },
-						{ 73, 96, 272, 71, 118, 38, 56 },
-						{ 73, 2, 272, 92, 120, 29, 54 },
-						{ 73, 680, 140, 111, 124, 22, 50 },
-						{ 73, 213, 140, 121, 129, 14, 45 },
-						{ 73, 590, 2, 126, 134, 14, 40 },
-						{ 72, 436, 830, 131, 139, 12, 35 },
-						{ 72, 787, 830, 121, 137, 8, 37 },
-						{ 72, 2, 830, 124, 146, 5, 28 },
-						{ 72, 825, 678, 126, 146, 3, 28 },
-						{ 72, 400, 678, 128, 149, 2, 25 },
-						{ 72, 128, 830, 132, 143, 0, 31 },
-						{ 72, 173, 520, 132, 156, 2, 18 },
-						{ 72, 740, 520, 131, 152, 5, 22 },
-						{ 72, 691, 678, 132, 147, 5, 27 },
-						{ 72, 579, 356, 130, 158, 5, 16 },
-						{ 72, 618, 520, 120, 153, 6, 21 },
-						{ 72, 355, 187, 120, 165, 6, 9 },
-						{ 72, 307, 520, 114, 156, 8, 18 },
-						{ 72, 726, 187, 106, 163, 16, 11 },
-						{ 72, 271, 356, 98, 160, 24, 14 },
-						{ 72, 190, 356, 79, 161, 42, 13 },
-						{ 72, 834, 187, 66, 163, 42, 11 },
-						{ 72, 477, 187, 55, 165, 42, 9 },
-						{ 72, 2, 187, 65, 167, 42, 7 },
-						{ 72, 905, 2, 55, 169, 42, 5 },
-						{ 72, 725, 2, 55, 171, 42, 3 },
-						{ 72, 668, 2, 55, 172, 42, 2 },
-						{ 72, 611, 2, 55, 174, 42, 0 },
+						{ 77, 352, 677, 47, 16, 42, 150 },
+						{ 77, 231, 649, 53, 19, 42, 150 },
+						{ 77, 71, 649, 55, 25, 42, 146 },
+						{ 77, 524, 613, 55, 31, 42, 143 },
+						{ 76, 930, 339, 59, 80, 42, 94 },
+						{ 75, 310, 272, 55, 113, 42, 61 },
+						{ 75, 96, 272, 71, 118, 38, 56 },
+						{ 75, 2, 272, 92, 120, 29, 54 },
+						{ 75, 680, 140, 111, 124, 22, 50 },
+						{ 75, 213, 140, 121, 129, 14, 45 },
+						{ 75, 590, 2, 126, 134, 14, 40 },
+						{ 74, 436, 830, 131, 139, 12, 35 },
+						{ 74, 787, 830, 121, 137, 8, 37 },
+						{ 74, 2, 830, 124, 146, 5, 28 },
+						{ 74, 825, 678, 126, 146, 3, 28 },
+						{ 74, 400, 678, 128, 149, 2, 25 },
+						{ 74, 128, 830, 132, 143, 0, 31 },
+						{ 74, 173, 520, 132, 156, 2, 18 },
+						{ 74, 740, 520, 131, 152, 5, 22 },
+						{ 74, 691, 678, 132, 147, 5, 27 },
+						{ 74, 579, 356, 130, 158, 5, 16 },
+						{ 74, 618, 520, 120, 153, 6, 21 },
+						{ 74, 355, 187, 120, 165, 6, 9 },
+						{ 74, 307, 520, 114, 156, 8, 18 },
+						{ 74, 726, 187, 106, 163, 16, 11 },
+						{ 74, 271, 356, 98, 160, 24, 14 },
+						{ 74, 190, 356, 79, 161, 42, 13 },
+						{ 74, 834, 187, 66, 163, 42, 11 },
+						{ 74, 477, 187, 55, 165, 42, 9 },
+						{ 74, 2, 187, 65, 167, 42, 7 },
+						{ 74, 905, 2, 55, 169, 42, 5 },
+						{ 74, 725, 2, 55, 171, 42, 3 },
+						{ 74, 668, 2, 55, 172, 42, 2 },
+						{ 74, 611, 2, 55, 174, 42, 0 },
 					},
 				},
 			},
@@ -29393,46 +29432,46 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 77, 101, 215, 56, 38, 66, 22 },
-						{ 77, 54, 215, 45, 50, 72, 10 },
-						{ 77, 2, 215, 50, 53, 71, 10 },
-						{ 77, 945, 2, 48, 60, 71, 0 },
-						{ 77, 881, 2, 62, 63, 66, 0 },
-						{ 77, 740, 2, 139, 68, 29, 0 },
-						{ 77, 441, 2, 187, 131, 5, 0 },
-						{ 76, 2, 2, 192, 214, 0, 0 },
-						{ 76, 196, 2, 187, 211, 5, 0 },
-						{ 76, 385, 2, 184, 211, 7, 0 },
-						{ 76, 571, 2, 184, 211, 7, 0 },
-						{ 76, 757, 2, 184, 211, 7, 0 },
-						{ 76, 2, 218, 184, 211, 7, 0 },
-						{ 76, 188, 218, 184, 211, 7, 0 },
-						{ 76, 374, 218, 184, 211, 7, 0 },
-						{ 76, 560, 218, 184, 211, 7, 0 },
-						{ 76, 746, 218, 184, 211, 7, 0 },
-						{ 76, 2, 431, 184, 211, 7, 0 },
-						{ 76, 188, 431, 184, 211, 7, 0 },
-						{ 76, 374, 431, 184, 211, 7, 0 },
-						{ 76, 560, 431, 184, 211, 7, 0 },
-						{ 76, 746, 431, 184, 211, 7, 0 },
-						{ 76, 2, 644, 184, 211, 7, 0 },
-						{ 76, 188, 644, 183, 211, 8, 0 },
-						{ 76, 373, 644, 170, 211, 14, 0 },
-						{ 76, 545, 644, 123, 211, 37, 0 },
-						{ 77, 2, 2, 74, 211, 70, 0 },
-						{ 77, 78, 2, 74, 211, 70, 0 },
-						{ 76, 905, 644, 75, 211, 70, 0 },
-						{ 76, 749, 644, 76, 211, 70, 0 },
-						{ 76, 827, 644, 76, 211, 70, 0 },
-						{ 76, 670, 644, 77, 211, 70, 0 },
-						{ 77, 154, 2, 77, 190, 70, 21 },
-						{ 77, 233, 2, 76, 182, 70, 29 },
-						{ 77, 311, 2, 73, 177, 70, 34 },
-						{ 77, 386, 2, 53, 175, 70, 36 },
-						{ 77, 630, 2, 53, 131, 70, 80 },
-						{ 77, 685, 2, 53, 131, 70, 80 },
-						{ 77, 159, 215, 53, 27, 70, 184 },
-						{ 77, 214, 215, 49, 13, 70, 198 },
+						{ 79, 101, 215, 56, 38, 66, 22 },
+						{ 79, 54, 215, 45, 50, 72, 10 },
+						{ 79, 2, 215, 50, 53, 71, 10 },
+						{ 79, 945, 2, 48, 60, 71, 0 },
+						{ 79, 881, 2, 62, 63, 66, 0 },
+						{ 79, 740, 2, 139, 68, 29, 0 },
+						{ 79, 441, 2, 187, 131, 5, 0 },
+						{ 78, 2, 2, 192, 214, 0, 0 },
+						{ 78, 196, 2, 187, 211, 5, 0 },
+						{ 78, 385, 2, 184, 211, 7, 0 },
+						{ 78, 571, 2, 184, 211, 7, 0 },
+						{ 78, 757, 2, 184, 211, 7, 0 },
+						{ 78, 2, 218, 184, 211, 7, 0 },
+						{ 78, 188, 218, 184, 211, 7, 0 },
+						{ 78, 374, 218, 184, 211, 7, 0 },
+						{ 78, 560, 218, 184, 211, 7, 0 },
+						{ 78, 746, 218, 184, 211, 7, 0 },
+						{ 78, 2, 431, 184, 211, 7, 0 },
+						{ 78, 188, 431, 184, 211, 7, 0 },
+						{ 78, 374, 431, 184, 211, 7, 0 },
+						{ 78, 560, 431, 184, 211, 7, 0 },
+						{ 78, 746, 431, 184, 211, 7, 0 },
+						{ 78, 2, 644, 184, 211, 7, 0 },
+						{ 78, 188, 644, 183, 211, 8, 0 },
+						{ 78, 373, 644, 170, 211, 14, 0 },
+						{ 78, 545, 644, 123, 211, 37, 0 },
+						{ 79, 2, 2, 74, 211, 70, 0 },
+						{ 79, 78, 2, 74, 211, 70, 0 },
+						{ 78, 905, 644, 75, 211, 70, 0 },
+						{ 78, 749, 644, 76, 211, 70, 0 },
+						{ 78, 827, 644, 76, 211, 70, 0 },
+						{ 78, 670, 644, 77, 211, 70, 0 },
+						{ 79, 154, 2, 77, 190, 70, 21 },
+						{ 79, 233, 2, 76, 182, 70, 29 },
+						{ 79, 311, 2, 73, 177, 70, 34 },
+						{ 79, 386, 2, 53, 175, 70, 36 },
+						{ 79, 630, 2, 53, 131, 70, 80 },
+						{ 79, 685, 2, 53, 131, 70, 80 },
+						{ 79, 159, 215, 53, 27, 70, 184 },
+						{ 79, 214, 215, 49, 13, 70, 198 },
 					},
 				},
 			},
@@ -29447,7 +29486,7 @@ return {
 				idle = {
 					fps = 1,
 					frames = {
-						{ 77, 265, 215, 28, 21, 0, 0 },
+						{ 79, 265, 215, 28, 21, 0, 0 },
 					},
 				},
 			},
@@ -29462,7 +29501,7 @@ return {
 				idle = {
 					fps = 1,
 					frames = {
-						{ 77, 295, 215, 28, 18, 0, 0 },
+						{ 79, 295, 215, 28, 18, 0, 0 },
 					},
 				},
 			},
@@ -29477,7 +29516,7 @@ return {
 				idle = {
 					fps = 1,
 					frames = {
-						{ 77, 325, 215, 26, 15, 0, 0 },
+						{ 79, 325, 215, 26, 15, 0, 0 },
 					},
 				},
 			},
@@ -29492,7 +29531,7 @@ return {
 				idle = {
 					fps = 1,
 					frames = {
-						{ 77, 353, 215, 24, 20, 0, 0 },
+						{ 79, 353, 215, 24, 20, 0, 0 },
 					},
 				},
 			},
@@ -29507,7 +29546,7 @@ return {
 				idle = {
 					fps = 1,
 					frames = {
-						{ 77, 379, 215, 29, 19, 0, 0 },
+						{ 79, 379, 215, 29, 19, 0, 0 },
 					},
 				},
 			},
@@ -29522,7 +29561,7 @@ return {
 				idle = {
 					fps = 1,
 					frames = {
-						{ 77, 410, 215, 22, 19, 0, 0 },
+						{ 79, 410, 215, 22, 19, 0, 0 },
 					},
 				},
 			},
@@ -29537,7 +29576,7 @@ return {
 				idle = {
 					fps = 1,
 					frames = {
-						{ 77, 434, 215, 26, 20, 0, 0 },
+						{ 79, 434, 215, 26, 20, 0, 0 },
 					},
 				},
 			},
@@ -29552,7 +29591,7 @@ return {
 				idle = {
 					fps = 1,
 					frames = {
-						{ 77, 462, 215, 16, 22, 0, 0 },
+						{ 79, 462, 215, 16, 22, 0, 0 },
 					},
 				},
 			},
@@ -29567,7 +29606,7 @@ return {
 				idle = {
 					fps = 1,
 					frames = {
-						{ 77, 480, 215, 19, 13, 0, 1 },
+						{ 79, 480, 215, 19, 13, 0, 1 },
 					},
 				},
 			},
@@ -29582,14 +29621,14 @@ return {
 				idle = {
 					fps = 8,
 					frames = {
-						{ 77, 501, 215, 9, 13, 1, 2 },
-						{ 77, 512, 215, 9, 13, 1, 2 },
-						{ 77, 523, 215, 9, 13, 1, 2 },
-						{ 77, 534, 215, 9, 13, 1, 2 },
-						{ 77, 545, 215, 9, 13, 1, 2 },
-						{ 77, 556, 215, 9, 13, 1, 2 },
-						{ 77, 567, 215, 9, 13, 1, 2 },
-						{ 77, 556, 215, 9, 13, 1, 2 },
+						{ 79, 501, 215, 9, 13, 1, 2 },
+						{ 79, 512, 215, 9, 13, 1, 2 },
+						{ 79, 523, 215, 9, 13, 1, 2 },
+						{ 79, 534, 215, 9, 13, 1, 2 },
+						{ 79, 545, 215, 9, 13, 1, 2 },
+						{ 79, 556, 215, 9, 13, 1, 2 },
+						{ 79, 567, 215, 9, 13, 1, 2 },
+						{ 79, 556, 215, 9, 13, 1, 2 },
 					},
 				},
 			},
@@ -29604,12 +29643,12 @@ return {
 				idle = {
 					fps = 12,
 					frames = {
-						{ 77, 611, 215, 30, 13, 4, 1 },
-						{ 77, 643, 215, 30, 13, 4, 1 },
-						{ 77, 675, 215, 30, 13, 4, 1 },
-						{ 77, 578, 215, 31, 14, 3, 0 },
-						{ 77, 707, 215, 30, 13, 4, 1 },
-						{ 77, 739, 215, 30, 13, 4, 1 },
+						{ 79, 611, 215, 30, 13, 4, 1 },
+						{ 79, 643, 215, 30, 13, 4, 1 },
+						{ 79, 675, 215, 30, 13, 4, 1 },
+						{ 79, 578, 215, 31, 14, 3, 0 },
+						{ 79, 707, 215, 30, 13, 4, 1 },
+						{ 79, 739, 215, 30, 13, 4, 1 },
 					},
 				},
 			},
@@ -29624,18 +29663,18 @@ return {
 				idle = {
 					fps = 6,
 					frames = {
-						{ 77, 892, 215, 25, 9, 12, 0 },
-						{ 77, 945, 215, 23, 9, 12, 0 },
-						{ 77, 47, 270, 19, 9, 13, 0 },
-						{ 77, 994, 215, 21, 9, 14, 0 },
-						{ 77, 970, 215, 22, 9, 13, 0 },
-						{ 77, 25, 270, 20, 9, 13, 0 },
-						{ 77, 2, 270, 21, 9, 13, 0 },
-						{ 77, 919, 215, 24, 9, 12, 0 },
-						{ 77, 834, 215, 27, 9, 11, 0 },
-						{ 77, 863, 215, 27, 9, 12, 0 },
-						{ 77, 771, 215, 30, 9, 10, 0 },
-						{ 77, 803, 215, 29, 9, 10, 0 },
+						{ 79, 892, 215, 25, 9, 12, 0 },
+						{ 79, 945, 215, 23, 9, 12, 0 },
+						{ 79, 47, 270, 19, 9, 13, 0 },
+						{ 79, 994, 215, 21, 9, 14, 0 },
+						{ 79, 970, 215, 22, 9, 13, 0 },
+						{ 79, 25, 270, 20, 9, 13, 0 },
+						{ 79, 2, 270, 21, 9, 13, 0 },
+						{ 79, 919, 215, 24, 9, 12, 0 },
+						{ 79, 834, 215, 27, 9, 11, 0 },
+						{ 79, 863, 215, 27, 9, 12, 0 },
+						{ 79, 771, 215, 30, 9, 10, 0 },
+						{ 79, 803, 215, 29, 9, 10, 0 },
 					},
 				},
 			},
@@ -29650,16 +29689,16 @@ return {
 				idle = {
 					fps = 12,
 					frames = {
-						{ 77, 237, 270, 5, 3, 11, 2 },
-						{ 77, 227, 270, 8, 3, 9, 2 },
-						{ 77, 215, 270, 10, 3, 8, 2 },
-						{ 77, 201, 270, 12, 3, 7, 2 },
-						{ 77, 185, 270, 14, 5, 6, 1 },
-						{ 77, 167, 270, 16, 5, 5, 1 },
-						{ 77, 146, 270, 19, 5, 4, 1 },
-						{ 77, 122, 270, 22, 7, 2, 0 },
-						{ 77, 96, 270, 24, 7, 1, 0 },
-						{ 77, 68, 270, 26, 7, 0, 0 },
+						{ 79, 237, 270, 5, 3, 11, 2 },
+						{ 79, 227, 270, 8, 3, 9, 2 },
+						{ 79, 215, 270, 10, 3, 8, 2 },
+						{ 79, 201, 270, 12, 3, 7, 2 },
+						{ 79, 185, 270, 14, 5, 6, 1 },
+						{ 79, 167, 270, 16, 5, 5, 1 },
+						{ 79, 146, 270, 19, 5, 4, 1 },
+						{ 79, 122, 270, 22, 7, 2, 0 },
+						{ 79, 96, 270, 24, 7, 1, 0 },
+						{ 79, 68, 270, 26, 7, 0, 0 },
 					},
 				},
 			},
@@ -29674,22 +29713,22 @@ return {
 				idle = {
 					fps = 5,
 					frames = {
-						{ 77, 244, 270, 96, 12, 0, 2 },
-						{ 77, 686, 284, 86, 12, 0, 2 },
-						{ 77, 342, 270, 96, 12, 0, 2 },
-						{ 77, 440, 270, 96, 12, 0, 2 },
-						{ 77, 538, 270, 96, 12, 0, 2 },
-						{ 77, 636, 270, 96, 12, 0, 2 },
-						{ 77, 734, 270, 96, 12, 0, 2 },
-						{ 77, 590, 284, 94, 12, 1, 2 },
-						{ 77, 832, 270, 96, 12, 0, 2 },
-						{ 77, 774, 284, 96, 11, 0, 3 },
-						{ 77, 2, 284, 96, 12, 0, 2 },
-						{ 77, 100, 284, 96, 12, 0, 2 },
-						{ 77, 198, 284, 96, 12, 0, 2 },
-						{ 77, 296, 284, 96, 12, 0, 2 },
-						{ 77, 394, 284, 96, 12, 0, 2 },
-						{ 77, 492, 284, 96, 12, 0, 2 },
+						{ 79, 244, 270, 96, 12, 0, 2 },
+						{ 79, 686, 284, 86, 12, 0, 2 },
+						{ 79, 342, 270, 96, 12, 0, 2 },
+						{ 79, 440, 270, 96, 12, 0, 2 },
+						{ 79, 538, 270, 96, 12, 0, 2 },
+						{ 79, 636, 270, 96, 12, 0, 2 },
+						{ 79, 734, 270, 96, 12, 0, 2 },
+						{ 79, 590, 284, 94, 12, 1, 2 },
+						{ 79, 832, 270, 96, 12, 0, 2 },
+						{ 79, 774, 284, 96, 11, 0, 3 },
+						{ 79, 2, 284, 96, 12, 0, 2 },
+						{ 79, 100, 284, 96, 12, 0, 2 },
+						{ 79, 198, 284, 96, 12, 0, 2 },
+						{ 79, 296, 284, 96, 12, 0, 2 },
+						{ 79, 394, 284, 96, 12, 0, 2 },
+						{ 79, 492, 284, 96, 12, 0, 2 },
 					},
 				},
 			},
@@ -29704,22 +29743,22 @@ return {
 				idle = {
 					fps = 8,
 					frames = {
-						{ 77, 890, 284, 14, 31, 0, 2 },
-						{ 77, 127, 317, 14, 21, 0, 12 },
-						{ 77, 110, 317, 15, 22, 0, 11 },
-						{ 77, 92, 317, 16, 23, 0, 10 },
-						{ 77, 56, 317, 16, 24, 0, 9 },
-						{ 77, 38, 317, 16, 25, 0, 8 },
-						{ 77, 20, 317, 16, 26, 0, 7 },
-						{ 77, 995, 284, 16, 27, 0, 6 },
-						{ 77, 2, 317, 16, 27, 0, 6 },
-						{ 77, 977, 284, 16, 28, 0, 5 },
-						{ 77, 924, 284, 16, 29, 0, 4 },
-						{ 77, 906, 284, 16, 30, 0, 3 },
-						{ 77, 872, 284, 16, 31, 0, 2 },
-						{ 77, 942, 284, 16, 29, 0, 4 },
-						{ 77, 960, 284, 15, 29, 1, 4 },
-						{ 77, 74, 317, 16, 24, 0, 9 },
+						{ 79, 890, 284, 14, 31, 0, 2 },
+						{ 79, 127, 317, 14, 21, 0, 12 },
+						{ 79, 110, 317, 15, 22, 0, 11 },
+						{ 79, 92, 317, 16, 23, 0, 10 },
+						{ 79, 56, 317, 16, 24, 0, 9 },
+						{ 79, 38, 317, 16, 25, 0, 8 },
+						{ 79, 20, 317, 16, 26, 0, 7 },
+						{ 79, 995, 284, 16, 27, 0, 6 },
+						{ 79, 2, 317, 16, 27, 0, 6 },
+						{ 79, 977, 284, 16, 28, 0, 5 },
+						{ 79, 924, 284, 16, 29, 0, 4 },
+						{ 79, 906, 284, 16, 30, 0, 3 },
+						{ 79, 872, 284, 16, 31, 0, 2 },
+						{ 79, 942, 284, 16, 29, 0, 4 },
+						{ 79, 960, 284, 15, 29, 1, 4 },
+						{ 79, 74, 317, 16, 24, 0, 9 },
 					},
 				},
 			},
@@ -29734,10 +29773,10 @@ return {
 				idle = {
 					fps = 10,
 					frames = {
-						{ 77, 152, 317, 7, 3, 0, 2 },
-						{ 77, 143, 317, 7, 4, 0, 1 },
-						{ 77, 161, 317, 7, 3, 0, 0 },
-						{ 77, 143, 317, 7, 4, 0, 1 },
+						{ 79, 152, 317, 7, 3, 0, 2 },
+						{ 79, 143, 317, 7, 4, 0, 1 },
+						{ 79, 161, 317, 7, 3, 0, 0 },
+						{ 79, 143, 317, 7, 4, 0, 1 },
 					},
 				},
 			},
@@ -29752,16 +29791,16 @@ return {
 				idle = {
 					fps = 10,
 					frames = {
-						{ 77, 170, 317, 7, 10, 1, 2 },
-						{ 77, 188, 317, 7, 9, 1, 3 },
-						{ 77, 197, 317, 7, 9, 1, 3 },
-						{ 77, 206, 317, 7, 9, 1, 3 },
-						{ 77, 179, 317, 7, 10, 1, 2 },
-						{ 77, 215, 317, 7, 9, 1, 3 },
-						{ 77, 224, 317, 7, 9, 1, 3 },
-						{ 77, 233, 317, 7, 9, 1, 3 },
-						{ 77, 242, 317, 7, 9, 1, 3 },
-						{ 77, 251, 317, 7, 9, 1, 3 },
+						{ 79, 170, 317, 7, 10, 1, 2 },
+						{ 79, 188, 317, 7, 9, 1, 3 },
+						{ 79, 197, 317, 7, 9, 1, 3 },
+						{ 79, 206, 317, 7, 9, 1, 3 },
+						{ 79, 179, 317, 7, 10, 1, 2 },
+						{ 79, 215, 317, 7, 9, 1, 3 },
+						{ 79, 224, 317, 7, 9, 1, 3 },
+						{ 79, 233, 317, 7, 9, 1, 3 },
+						{ 79, 242, 317, 7, 9, 1, 3 },
+						{ 79, 251, 317, 7, 9, 1, 3 },
 					},
 				},
 			},
@@ -29776,22 +29815,22 @@ return {
 				idle = {
 					fps = 8,
 					frames = {
-						{ 77, 341, 317, 1, 1, 3, 3 },
-						{ 77, 260, 317, 7, 7, 0, 0 },
-						{ 77, 269, 317, 7, 7, 0, 0 },
-						{ 77, 278, 317, 7, 7, 0, 0 },
-						{ 77, 287, 317, 7, 7, 0, 0 },
-						{ 77, 296, 317, 7, 7, 0, 0 },
-						{ 77, 305, 317, 7, 7, 0, 0 },
-						{ 77, 314, 317, 7, 7, 0, 0 },
-						{ 77, 323, 317, 7, 7, 0, 0 },
-						{ 77, 332, 317, 7, 7, 0, 0 },
-						{ 77, 341, 317, 1, 1, 3, 3 },
-						{ 77, 341, 317, 1, 1, 3, 3 },
-						{ 77, 341, 317, 1, 1, 3, 3 },
-						{ 77, 341, 317, 1, 1, 3, 3 },
-						{ 77, 341, 317, 1, 1, 3, 3 },
-						{ 77, 341, 317, 1, 1, 3, 3 },
+						{ 79, 341, 317, 1, 1, 3, 3 },
+						{ 79, 260, 317, 7, 7, 0, 0 },
+						{ 79, 269, 317, 7, 7, 0, 0 },
+						{ 79, 278, 317, 7, 7, 0, 0 },
+						{ 79, 287, 317, 7, 7, 0, 0 },
+						{ 79, 296, 317, 7, 7, 0, 0 },
+						{ 79, 305, 317, 7, 7, 0, 0 },
+						{ 79, 314, 317, 7, 7, 0, 0 },
+						{ 79, 323, 317, 7, 7, 0, 0 },
+						{ 79, 332, 317, 7, 7, 0, 0 },
+						{ 79, 341, 317, 1, 1, 3, 3 },
+						{ 79, 341, 317, 1, 1, 3, 3 },
+						{ 79, 341, 317, 1, 1, 3, 3 },
+						{ 79, 341, 317, 1, 1, 3, 3 },
+						{ 79, 341, 317, 1, 1, 3, 3 },
+						{ 79, 341, 317, 1, 1, 3, 3 },
 					},
 				},
 			},
@@ -29806,22 +29845,22 @@ return {
 				idle = {
 					fps = 8,
 					frames = {
-						{ 77, 425, 317, 1, 1, 3, 3 },
-						{ 77, 344, 317, 7, 7, 0, 0 },
-						{ 77, 353, 317, 7, 7, 0, 0 },
-						{ 77, 362, 317, 7, 7, 0, 0 },
-						{ 77, 371, 317, 7, 7, 0, 0 },
-						{ 77, 380, 317, 7, 7, 0, 0 },
-						{ 77, 389, 317, 7, 7, 0, 0 },
-						{ 77, 398, 317, 7, 7, 0, 0 },
-						{ 77, 407, 317, 7, 7, 0, 0 },
-						{ 77, 416, 317, 7, 7, 0, 0 },
-						{ 77, 425, 317, 1, 1, 3, 3 },
-						{ 77, 425, 317, 1, 1, 3, 3 },
-						{ 77, 425, 317, 1, 1, 3, 3 },
-						{ 77, 425, 317, 1, 1, 3, 3 },
-						{ 77, 425, 317, 1, 1, 3, 3 },
-						{ 77, 425, 317, 1, 1, 3, 3 },
+						{ 79, 425, 317, 1, 1, 3, 3 },
+						{ 79, 344, 317, 7, 7, 0, 0 },
+						{ 79, 353, 317, 7, 7, 0, 0 },
+						{ 79, 362, 317, 7, 7, 0, 0 },
+						{ 79, 371, 317, 7, 7, 0, 0 },
+						{ 79, 380, 317, 7, 7, 0, 0 },
+						{ 79, 389, 317, 7, 7, 0, 0 },
+						{ 79, 398, 317, 7, 7, 0, 0 },
+						{ 79, 407, 317, 7, 7, 0, 0 },
+						{ 79, 416, 317, 7, 7, 0, 0 },
+						{ 79, 425, 317, 1, 1, 3, 3 },
+						{ 79, 425, 317, 1, 1, 3, 3 },
+						{ 79, 425, 317, 1, 1, 3, 3 },
+						{ 79, 425, 317, 1, 1, 3, 3 },
+						{ 79, 425, 317, 1, 1, 3, 3 },
+						{ 79, 425, 317, 1, 1, 3, 3 },
 					},
 				},
 			},
@@ -29836,18 +29875,18 @@ return {
 				idle = {
 					fps = 10,
 					frames = {
-						{ 77, 449, 317, 1, 1, 3, 3 },
-						{ 77, 437, 317, 5, 5, 1, 1 },
-						{ 77, 437, 317, 5, 5, 1, 1 },
-						{ 77, 428, 317, 7, 7, 0, 0 },
-						{ 77, 428, 317, 7, 7, 0, 0 },
-						{ 77, 428, 317, 7, 7, 0, 0 },
-						{ 77, 437, 317, 5, 5, 1, 1 },
-						{ 77, 444, 317, 3, 3, 2, 2 },
-						{ 77, 449, 317, 1, 1, 3, 3 },
-						{ 77, 449, 317, 1, 1, 3, 3 },
-						{ 77, 449, 317, 1, 1, 3, 3 },
-						{ 77, 449, 317, 1, 1, 3, 3 },
+						{ 79, 449, 317, 1, 1, 3, 3 },
+						{ 79, 437, 317, 5, 5, 1, 1 },
+						{ 79, 437, 317, 5, 5, 1, 1 },
+						{ 79, 428, 317, 7, 7, 0, 0 },
+						{ 79, 428, 317, 7, 7, 0, 0 },
+						{ 79, 428, 317, 7, 7, 0, 0 },
+						{ 79, 437, 317, 5, 5, 1, 1 },
+						{ 79, 444, 317, 3, 3, 2, 2 },
+						{ 79, 449, 317, 1, 1, 3, 3 },
+						{ 79, 449, 317, 1, 1, 3, 3 },
+						{ 79, 449, 317, 1, 1, 3, 3 },
+						{ 79, 449, 317, 1, 1, 3, 3 },
 					},
 				},
 			},
@@ -29862,12 +29901,12 @@ return {
 				idle = {
 					fps = 10,
 					frames = {
-						{ 77, 452, 317, 3, 3, 0, 0 },
-						{ 77, 452, 317, 3, 3, 0, 0 },
-						{ 77, 457, 317, 1, 1, 1, 1 },
-						{ 77, 457, 317, 1, 1, 1, 1 },
-						{ 77, 460, 317, 1, 1, 1, 1 },
-						{ 77, 460, 317, 1, 1, 1, 1 },
+						{ 79, 452, 317, 3, 3, 0, 0 },
+						{ 79, 452, 317, 3, 3, 0, 0 },
+						{ 79, 457, 317, 1, 1, 1, 1 },
+						{ 79, 457, 317, 1, 1, 1, 1 },
+						{ 79, 460, 317, 1, 1, 1, 1 },
+						{ 79, 460, 317, 1, 1, 1, 1 },
 					},
 				},
 			},
@@ -29882,14 +29921,14 @@ return {
 				idle = {
 					fps = 8,
 					frames = {
-						{ 77, 463, 317, 17, 18, 1, 0 },
-						{ 77, 482, 317, 17, 18, 1, 0 },
-						{ 77, 463, 317, 17, 18, 1, 0 },
-						{ 77, 501, 317, 17, 18, 1, 0 },
-						{ 77, 482, 317, 17, 18, 1, 0 },
-						{ 77, 520, 317, 17, 16, 1, 2 },
-						{ 77, 463, 317, 17, 18, 1, 0 },
-						{ 77, 482, 317, 17, 18, 1, 0 },
+						{ 79, 463, 317, 17, 18, 1, 0 },
+						{ 79, 482, 317, 17, 18, 1, 0 },
+						{ 79, 463, 317, 17, 18, 1, 0 },
+						{ 79, 501, 317, 17, 18, 1, 0 },
+						{ 79, 482, 317, 17, 18, 1, 0 },
+						{ 79, 520, 317, 17, 16, 1, 2 },
+						{ 79, 463, 317, 17, 18, 1, 0 },
+						{ 79, 482, 317, 17, 18, 1, 0 },
 					},
 				},
 			},
@@ -29904,10 +29943,10 @@ return {
 				idle = {
 					fps = 16,
 					frames = {
-						{ 77, 539, 317, 3, 10, 0, 0 },
-						{ 77, 544, 317, 3, 10, 0, 0 },
-						{ 77, 549, 317, 3, 10, 0, 0 },
-						{ 77, 554, 317, 3, 10, 0, 0 },
+						{ 79, 539, 317, 3, 10, 0, 0 },
+						{ 79, 544, 317, 3, 10, 0, 0 },
+						{ 79, 549, 317, 3, 10, 0, 0 },
+						{ 79, 554, 317, 3, 10, 0, 0 },
 					},
 				},
 			},
@@ -29922,21 +29961,21 @@ return {
 				idle = {
 					fps = 14,
 					frames = {
-						{ 77, 109, 375, 13, 5, 22, 26 },
-						{ 77, 97, 375, 10, 9, 23, 24 },
-						{ 77, 74, 375, 21, 21, 18, 18 },
-						{ 77, 41, 375, 31, 31, 13, 13 },
-						{ 77, 2, 375, 37, 36, 10, 10 },
-						{ 77, 966, 317, 39, 38, 9, 9 },
-						{ 77, 921, 317, 43, 42, 6, 8 },
-						{ 77, 836, 317, 48, 47, 4, 7 },
-						{ 77, 779, 317, 55, 51, 0, 5 },
-						{ 77, 724, 317, 53, 52, 2, 4 },
-						{ 77, 669, 317, 53, 54, 0, 1 },
-						{ 77, 559, 317, 52, 56, 4, 0 },
-						{ 77, 613, 317, 54, 55, 1, 1 },
-						{ 77, 886, 317, 33, 45, 23, 7 },
-						{ 77, 124, 375, 1, 1, 55, 53 },
+						{ 79, 109, 375, 13, 5, 22, 26 },
+						{ 79, 97, 375, 10, 9, 23, 24 },
+						{ 79, 74, 375, 21, 21, 18, 18 },
+						{ 79, 41, 375, 31, 31, 13, 13 },
+						{ 79, 2, 375, 37, 36, 10, 10 },
+						{ 79, 966, 317, 39, 38, 9, 9 },
+						{ 79, 921, 317, 43, 42, 6, 8 },
+						{ 79, 836, 317, 48, 47, 4, 7 },
+						{ 79, 779, 317, 55, 51, 0, 5 },
+						{ 79, 724, 317, 53, 52, 2, 4 },
+						{ 79, 669, 317, 53, 54, 0, 1 },
+						{ 79, 559, 317, 52, 56, 4, 0 },
+						{ 79, 613, 317, 54, 55, 1, 1 },
+						{ 79, 886, 317, 33, 45, 23, 7 },
+						{ 79, 124, 375, 1, 1, 55, 53 },
 						false,
 					},
 				},
@@ -29952,21 +29991,21 @@ return {
 				idle = {
 					fps = 14,
 					frames = {
-						{ 77, 692, 375, 13, 5, 22, 26 },
-						{ 77, 681, 375, 9, 11, 24, 23 },
-						{ 77, 658, 375, 21, 21, 18, 18 },
-						{ 77, 520, 375, 31, 31, 13, 13 },
-						{ 77, 481, 375, 37, 36, 10, 11 },
-						{ 77, 440, 375, 39, 39, 9, 9 },
-						{ 77, 397, 375, 41, 43, 8, 8 },
-						{ 77, 348, 375, 47, 49, 5, 6 },
-						{ 77, 238, 375, 53, 53, 2, 3 },
-						{ 77, 293, 375, 53, 53, 0, 2 },
-						{ 77, 185, 375, 51, 54, 3, 1 },
-						{ 77, 127, 375, 56, 54, 0, 1 },
-						{ 77, 553, 375, 50, 29, 6, 0 },
-						{ 77, 605, 375, 51, 26, 5, 0 },
-						{ 77, 460, 317, 1, 1, 48, 7 },
+						{ 79, 692, 375, 13, 5, 22, 26 },
+						{ 79, 681, 375, 9, 11, 24, 23 },
+						{ 79, 658, 375, 21, 21, 18, 18 },
+						{ 79, 520, 375, 31, 31, 13, 13 },
+						{ 79, 481, 375, 37, 36, 10, 11 },
+						{ 79, 440, 375, 39, 39, 9, 9 },
+						{ 79, 397, 375, 41, 43, 8, 8 },
+						{ 79, 348, 375, 47, 49, 5, 6 },
+						{ 79, 238, 375, 53, 53, 2, 3 },
+						{ 79, 293, 375, 53, 53, 0, 2 },
+						{ 79, 185, 375, 51, 54, 3, 1 },
+						{ 79, 127, 375, 56, 54, 0, 1 },
+						{ 79, 553, 375, 50, 29, 6, 0 },
+						{ 79, 605, 375, 51, 26, 5, 0 },
+						{ 79, 460, 317, 1, 1, 48, 7 },
 						false,
 					},
 				},
@@ -29982,21 +30021,21 @@ return {
 				idle = {
 					fps = 14,
 					frames = {
-						{ 77, 320, 432, 13, 5, 22, 26 },
-						{ 77, 294, 432, 10, 9, 24, 24 },
-						{ 77, 271, 432, 21, 21, 18, 18 },
-						{ 77, 182, 432, 31, 31, 13, 13 },
-						{ 77, 87, 432, 37, 37, 10, 10 },
-						{ 77, 46, 432, 39, 39, 9, 9 },
-						{ 77, 2, 432, 42, 41, 8, 9 },
-						{ 77, 931, 375, 50, 47, 4, 7 },
-						{ 77, 875, 375, 54, 51, 2, 5 },
-						{ 77, 820, 375, 53, 53, 1, 3 },
-						{ 77, 707, 375, 55, 55, 1, 1 },
-						{ 77, 764, 375, 54, 53, 1, 3 },
-						{ 77, 215, 432, 54, 29, 2, 2 },
-						{ 77, 126, 432, 54, 32, 0, 0 },
-						{ 77, 306, 432, 12, 8, 44, 2 },
+						{ 79, 320, 432, 13, 5, 22, 26 },
+						{ 79, 294, 432, 10, 9, 24, 24 },
+						{ 79, 271, 432, 21, 21, 18, 18 },
+						{ 79, 182, 432, 31, 31, 13, 13 },
+						{ 79, 87, 432, 37, 37, 10, 10 },
+						{ 79, 46, 432, 39, 39, 9, 9 },
+						{ 79, 2, 432, 42, 41, 8, 9 },
+						{ 79, 931, 375, 50, 47, 4, 7 },
+						{ 79, 875, 375, 54, 51, 2, 5 },
+						{ 79, 820, 375, 53, 53, 1, 3 },
+						{ 79, 707, 375, 55, 55, 1, 1 },
+						{ 79, 764, 375, 54, 53, 1, 3 },
+						{ 79, 215, 432, 54, 29, 2, 2 },
+						{ 79, 126, 432, 54, 32, 0, 0 },
+						{ 79, 306, 432, 12, 8, 44, 2 },
 						false,
 					},
 				},
@@ -30012,10 +30051,10 @@ return {
 				idle = {
 					fps = 3,
 					frames = {
-						{ 77, 335, 432, 1, 1, 0, 1 },
-						{ 77, 338, 432, 1, 1, 0, 1 },
-						{ 77, 341, 432, 1, 1, 0, 1 },
-						{ 77, 344, 432, 1, 1, 0, 1 },
+						{ 79, 335, 432, 1, 1, 0, 1 },
+						{ 79, 338, 432, 1, 1, 0, 1 },
+						{ 79, 341, 432, 1, 1, 0, 1 },
+						{ 79, 344, 432, 1, 1, 0, 1 },
 					},
 				},
 			},
@@ -30030,12 +30069,12 @@ return {
 				idle = {
 					fps = 4,
 					frames = {
-						{ 77, 347, 432, 3, 3, 0, 0 },
-						{ 77, 352, 432, 3, 3, 0, 0 },
-						{ 77, 357, 432, 3, 3, 0, 0 },
-						{ 77, 357, 432, 3, 3, 0, 0 },
-						{ 77, 352, 432, 3, 3, 0, 0 },
-						{ 77, 347, 432, 3, 3, 0, 0 },
+						{ 79, 347, 432, 3, 3, 0, 0 },
+						{ 79, 352, 432, 3, 3, 0, 0 },
+						{ 79, 357, 432, 3, 3, 0, 0 },
+						{ 79, 357, 432, 3, 3, 0, 0 },
+						{ 79, 352, 432, 3, 3, 0, 0 },
+						{ 79, 347, 432, 3, 3, 0, 0 },
 					},
 				},
 			},
@@ -30050,10 +30089,10 @@ return {
 				idle = {
 					fps = 2,
 					frames = {
-						{ 77, 362, 432, 4, 4, 0, 0 },
-						{ 77, 368, 432, 4, 4, 0, 0 },
-						{ 77, 374, 432, 4, 4, 0, 0 },
-						{ 77, 368, 432, 4, 4, 0, 0 },
+						{ 79, 362, 432, 4, 4, 0, 0 },
+						{ 79, 368, 432, 4, 4, 0, 0 },
+						{ 79, 374, 432, 4, 4, 0, 0 },
+						{ 79, 368, 432, 4, 4, 0, 0 },
 					},
 				},
 			},
@@ -30068,12 +30107,12 @@ return {
 				idle = {
 					fps = 3,
 					frames = {
-						{ 77, 380, 432, 15, 22, 0, 0 },
-						{ 77, 397, 432, 15, 22, 0, 0 },
-						{ 77, 380, 432, 15, 22, 0, 0 },
-						{ 77, 397, 432, 15, 22, 0, 0 },
-						{ 77, 414, 432, 15, 22, 0, 0 },
-						{ 77, 397, 432, 15, 22, 0, 0 },
+						{ 79, 380, 432, 15, 22, 0, 0 },
+						{ 79, 397, 432, 15, 22, 0, 0 },
+						{ 79, 380, 432, 15, 22, 0, 0 },
+						{ 79, 397, 432, 15, 22, 0, 0 },
+						{ 79, 414, 432, 15, 22, 0, 0 },
+						{ 79, 397, 432, 15, 22, 0, 0 },
 					},
 				},
 			},
@@ -30088,10 +30127,10 @@ return {
 				idle = {
 					fps = 3,
 					frames = {
-						{ 77, 431, 432, 61, 87, 0, 0 },
-						{ 77, 494, 432, 61, 87, 0, 0 },
-						{ 77, 557, 432, 61, 87, 0, 0 },
-						{ 77, 620, 432, 61, 87, 0, 0 },
+						{ 79, 431, 432, 61, 87, 0, 0 },
+						{ 79, 494, 432, 61, 87, 0, 0 },
+						{ 79, 557, 432, 61, 87, 0, 0 },
+						{ 79, 620, 432, 61, 87, 0, 0 },
 					},
 				},
 			},
@@ -30106,10 +30145,10 @@ return {
 				idle = {
 					fps = 6,
 					frames = {
-						{ 77, 683, 432, 117, 35, 1, 0 },
-						{ 77, 802, 432, 117, 35, 1, 0 },
-						{ 77, 121, 521, 114, 35, 4, 0 },
-						{ 77, 2, 521, 117, 35, 1, 0 },
+						{ 79, 683, 432, 117, 35, 1, 0 },
+						{ 79, 802, 432, 117, 35, 1, 0 },
+						{ 79, 121, 521, 114, 35, 4, 0 },
+						{ 79, 2, 521, 117, 35, 1, 0 },
 					},
 				},
 			},
@@ -30124,10 +30163,10 @@ return {
 				idle = {
 					fps = 5,
 					frames = {
-						{ 77, 291, 521, 52, 58, 0, 2 },
-						{ 77, 237, 521, 52, 59, 0, 1 },
-						{ 77, 291, 521, 52, 58, 0, 2 },
-						{ 77, 237, 521, 52, 59, 0, 1 },
+						{ 79, 291, 521, 52, 58, 0, 2 },
+						{ 79, 237, 521, 52, 59, 0, 1 },
+						{ 79, 291, 521, 52, 58, 0, 2 },
+						{ 79, 237, 521, 52, 59, 0, 1 },
 					},
 				},
 			},
@@ -30142,8 +30181,8 @@ return {
 				idle = {
 					fps = 6,
 					frames = {
-						{ 77, 399, 521, 52, 59, 0, 2 },
-						{ 77, 345, 521, 52, 60, 0, 1 },
+						{ 79, 399, 521, 52, 59, 0, 2 },
+						{ 79, 345, 521, 52, 60, 0, 1 },
 					},
 				},
 			},
@@ -30158,10 +30197,10 @@ return {
 				idle = {
 					fps = 4,
 					frames = {
-						{ 77, 528, 521, 73, 63, 0, 2 },
-						{ 77, 678, 521, 73, 62, 0, 3 },
-						{ 77, 603, 521, 73, 63, 0, 2 },
-						{ 77, 453, 521, 73, 64, 0, 1 },
+						{ 79, 528, 521, 73, 63, 0, 2 },
+						{ 79, 678, 521, 73, 62, 0, 3 },
+						{ 79, 603, 521, 73, 63, 0, 2 },
+						{ 79, 453, 521, 73, 64, 0, 1 },
 					},
 				},
 			},
@@ -30176,40 +30215,40 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 78, 289, 383, 94, 97, 108, 66 },
-						{ 78, 385, 383, 223, 93, 110, 62 },
-						{ 78, 553, 142, 326, 114, 122, 62 },
-						{ 78, 2, 267, 214, 114, 202, 62 },
-						{ 78, 811, 267, 124, 103, 228, 74 },
-						{ 79, 563, 405, 123, 63, 229, 115 },
-						{ 79, 688, 405, 171, 53, 181, 127 },
-						{ 79, 312, 405, 249, 65, 133, 116 },
-						{ 79, 2, 405, 308, 65, 92, 117 },
-						{ 79, 412, 2, 352, 66, 59, 116 },
-						{ 79, 2, 338, 385, 65, 41, 117 },
-						{ 79, 424, 204, 411, 65, 30, 117 },
-						{ 79, 444, 70, 431, 65, 15, 117 },
-						{ 79, 432, 137, 427, 65, 0, 117 },
-						{ 79, 2, 204, 420, 65, 14, 117 },
-						{ 79, 2, 137, 428, 65, 14, 117 },
-						{ 79, 2, 70, 440, 65, 7, 117 },
-						{ 79, 402, 271, 397, 65, 14, 117 },
-						{ 79, 2, 271, 398, 65, 14, 117 },
-						{ 79, 389, 338, 382, 65, 30, 117 },
-						{ 78, 442, 801, 382, 69, 29, 113 },
-						{ 78, 2, 729, 385, 70, 29, 112 },
-						{ 78, 414, 568, 390, 79, 30, 103 },
-						{ 78, 423, 485, 398, 81, 27, 101 },
-						{ 78, 2, 568, 410, 79, 21, 103 },
-						{ 78, 2, 485, 419, 81, 16, 101 },
-						{ 78, 2, 649, 430, 78, 10, 104 },
-						{ 78, 2, 801, 438, 69, 6, 113 },
-						{ 78, 389, 729, 446, 69, 1, 113 },
-						{ 78, 2, 872, 424, 68, 8, 113 },
-						{ 78, 428, 872, 422, 68, 9, 113 },
-						{ 78, 2, 942, 422, 67, 9, 114 },
-						{ 78, 426, 942, 421, 67, 10, 114 },
-						{ 79, 2, 2, 408, 66, 10, 115 },
+						{ 80, 289, 383, 94, 97, 108, 66 },
+						{ 80, 385, 383, 223, 93, 110, 62 },
+						{ 80, 553, 142, 326, 114, 122, 62 },
+						{ 80, 2, 267, 214, 114, 202, 62 },
+						{ 80, 811, 267, 124, 103, 228, 74 },
+						{ 81, 563, 405, 123, 63, 229, 115 },
+						{ 81, 688, 405, 171, 53, 181, 127 },
+						{ 81, 312, 405, 249, 65, 133, 116 },
+						{ 81, 2, 405, 308, 65, 92, 117 },
+						{ 81, 412, 2, 352, 66, 59, 116 },
+						{ 81, 2, 338, 385, 65, 41, 117 },
+						{ 81, 424, 204, 411, 65, 30, 117 },
+						{ 81, 444, 70, 431, 65, 15, 117 },
+						{ 81, 432, 137, 427, 65, 0, 117 },
+						{ 81, 2, 204, 420, 65, 14, 117 },
+						{ 81, 2, 137, 428, 65, 14, 117 },
+						{ 81, 2, 70, 440, 65, 7, 117 },
+						{ 81, 402, 271, 397, 65, 14, 117 },
+						{ 81, 2, 271, 398, 65, 14, 117 },
+						{ 81, 389, 338, 382, 65, 30, 117 },
+						{ 80, 442, 801, 382, 69, 29, 113 },
+						{ 80, 2, 729, 385, 70, 29, 112 },
+						{ 80, 414, 568, 390, 79, 30, 103 },
+						{ 80, 423, 485, 398, 81, 27, 101 },
+						{ 80, 2, 568, 410, 79, 21, 103 },
+						{ 80, 2, 485, 419, 81, 16, 101 },
+						{ 80, 2, 649, 430, 78, 10, 104 },
+						{ 80, 2, 801, 438, 69, 6, 113 },
+						{ 80, 389, 729, 446, 69, 1, 113 },
+						{ 80, 2, 872, 424, 68, 8, 113 },
+						{ 80, 428, 872, 422, 68, 9, 113 },
+						{ 80, 2, 942, 422, 67, 9, 114 },
+						{ 80, 426, 942, 421, 67, 10, 114 },
+						{ 81, 2, 2, 408, 66, 10, 115 },
 					},
 				},
 			},
@@ -30226,17 +30265,17 @@ return {
 					frames = {
 						false,
 						false,
-						{ 78, 632, 649, 128, 71, 285, 109 },
-						{ 78, 434, 649, 196, 76, 239, 96 },
-						{ 78, 610, 383, 244, 90, 204, 77 },
-						{ 78, 536, 267, 273, 103, 175, 60 },
-						{ 78, 2, 383, 285, 100, 146, 47 },
-						{ 78, 218, 267, 316, 110, 123, 34 },
-						{ 78, 285, 142, 266, 118, 178, 24 },
-						{ 78, 2, 142, 281, 123, 167, 18 },
-						{ 78, 538, 2, 260, 129, 159, 12 },
-						{ 78, 266, 2, 270, 135, 152, 7 },
-						{ 78, 2, 2, 262, 138, 161, 4 },
+						{ 80, 632, 649, 128, 71, 285, 109 },
+						{ 80, 434, 649, 196, 76, 239, 96 },
+						{ 80, 610, 383, 244, 90, 204, 77 },
+						{ 80, 536, 267, 273, 103, 175, 60 },
+						{ 80, 2, 383, 285, 100, 146, 47 },
+						{ 80, 218, 267, 316, 110, 123, 34 },
+						{ 80, 285, 142, 266, 118, 178, 24 },
+						{ 80, 2, 142, 281, 123, 167, 18 },
+						{ 80, 538, 2, 260, 129, 159, 12 },
+						{ 80, 266, 2, 270, 135, 152, 7 },
+						{ 80, 2, 2, 262, 138, 161, 4 },
 						false,
 					},
 				},
@@ -30252,11 +30291,11 @@ return {
 				play = {
 					fps = 14,
 					frames = {
-						{ 66, 493, 699, 202, 36, 16, 10 },
-						{ 66, 452, 753, 168, 24, 47, 16 },
-						{ 66, 813, 753, 113, 10, 100, 23 },
-						{ 66, 404, 783, 92, 4, 122, 26 },
-						{ 66, 498, 783, 35, 1, 162, 28 },
+						{ 68, 493, 699, 202, 36, 16, 10 },
+						{ 68, 452, 753, 168, 24, 47, 16 },
+						{ 68, 813, 753, 113, 10, 100, 23 },
+						{ 68, 404, 783, 92, 4, 122, 26 },
+						{ 68, 498, 783, 35, 1, 162, 28 },
 					},
 				},
 			},
@@ -30271,18 +30310,18 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 66, 672, 753, 121, 16, 164, 146 },
-						{ 66, 2, 753, 448, 28, 0, 140 },
-						{ 66, 452, 103, 448, 86, 0, 109 },
-						{ 66, 2, 194, 448, 86, 0, 109 },
-						{ 66, 321, 522, 448, 58, 0, 124 },
-						{ 66, 2, 645, 448, 52, 0, 133 },
-						{ 66, 407, 445, 448, 68, 0, 125 },
-						{ 66, 2, 282, 448, 80, 0, 119 },
-						{ 66, 2, 103, 448, 89, 0, 114 },
-						{ 66, 307, 2, 436, 95, 0, 111 },
-						{ 66, 2, 2, 303, 99, 91, 109 },
-						{ 66, 2, 364, 303, 79, 90, 119 },
+						{ 68, 672, 753, 121, 16, 164, 146 },
+						{ 68, 2, 753, 448, 28, 0, 140 },
+						{ 68, 452, 103, 448, 86, 0, 109 },
+						{ 68, 2, 194, 448, 86, 0, 109 },
+						{ 68, 321, 522, 448, 58, 0, 124 },
+						{ 68, 2, 645, 448, 52, 0, 133 },
+						{ 68, 407, 445, 448, 68, 0, 125 },
+						{ 68, 2, 282, 448, 80, 0, 119 },
+						{ 68, 2, 103, 448, 89, 0, 114 },
+						{ 68, 307, 2, 436, 95, 0, 111 },
+						{ 68, 2, 2, 303, 99, 91, 109 },
+						{ 68, 2, 364, 303, 79, 90, 119 },
 					},
 				},
 			},
@@ -30297,17 +30336,17 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 67, 2, 728, 333, 156, 11, 26 },
-						{ 67, 441, 370, 427, 178, 11, 4 },
-						{ 67, 2, 370, 437, 182, 11, 0 },
-						{ 67, 2, 2, 448, 182, 0, 0 },
-						{ 67, 452, 2, 447, 182, 1, 0 },
-						{ 67, 2, 186, 447, 182, 1, 0 },
-						{ 67, 451, 186, 445, 182, 3, 0 },
-						{ 67, 498, 554, 445, 166, 3, 11 },
-						{ 67, 337, 728, 445, 153, 3, 11 },
-						{ 68, 2, 2, 446, 151, 2, 11 },
-						{ 68, 450, 2, 191, 145, 2, 17 },
+						{ 69, 2, 728, 333, 156, 11, 26 },
+						{ 69, 441, 370, 427, 178, 11, 4 },
+						{ 69, 2, 370, 437, 182, 11, 0 },
+						{ 69, 2, 2, 448, 182, 0, 0 },
+						{ 69, 452, 2, 447, 182, 1, 0 },
+						{ 69, 2, 186, 447, 182, 1, 0 },
+						{ 69, 451, 186, 445, 182, 3, 0 },
+						{ 69, 498, 554, 445, 166, 3, 11 },
+						{ 69, 337, 728, 445, 153, 3, 11 },
+						{ 70, 2, 2, 446, 151, 2, 11 },
+						{ 70, 450, 2, 191, 145, 2, 17 },
 						false,
 						false,
 						false,
@@ -30325,15 +30364,15 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 82, 690, 515, 281, 11, 50, 75 },
-						{ 82, 277, 515, 356, 14, 50, 72 },
-						{ 82, 199, 487, 356, 19, 50, 67 },
-						{ 82, 247, 455, 356, 27, 50, 59 },
-						{ 82, 2, 418, 356, 35, 50, 51 },
-						{ 82, 503, 334, 356, 40, 50, 46 },
-						{ 82, 360, 289, 356, 42, 50, 44 },
-						{ 82, 2, 289, 356, 43, 50, 43 },
-						{ 82, 178, 242, 356, 44, 50, 42 },
+						{ 84, 690, 515, 281, 11, 50, 75 },
+						{ 84, 277, 515, 356, 14, 50, 72 },
+						{ 84, 199, 487, 356, 19, 50, 67 },
+						{ 84, 247, 455, 356, 27, 50, 59 },
+						{ 84, 2, 418, 356, 35, 50, 51 },
+						{ 84, 503, 334, 356, 40, 50, 46 },
+						{ 84, 360, 289, 356, 42, 50, 44 },
+						{ 84, 2, 289, 356, 43, 50, 43 },
+						{ 84, 178, 242, 356, 44, 50, 42 },
 					},
 				},
 			},
@@ -30348,17 +30387,17 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 80, 2, 2, 356, 178, 50, 0 },
-						{ 80, 360, 2, 356, 178, 50, 0 },
-						{ 80, 2, 182, 356, 178, 50, 0 },
-						{ 80, 360, 182, 356, 178, 50, 0 },
-						{ 80, 2, 362, 360, 177, 49, 0 },
-						{ 80, 2, 541, 358, 176, 53, 0 },
-						{ 80, 364, 362, 362, 176, 49, 0 },
-						{ 82, 2, 2, 366, 66, 47, 94 },
-						{ 81, 153, 935, 370, 74, 46, 90 },
-						{ 81, 591, 846, 372, 83, 45, 86 },
-						{ 81, 598, 755, 372, 87, 45, 83 },
+						{ 82, 2, 2, 356, 178, 50, 0 },
+						{ 82, 360, 2, 356, 178, 50, 0 },
+						{ 82, 2, 182, 356, 178, 50, 0 },
+						{ 82, 360, 182, 356, 178, 50, 0 },
+						{ 82, 2, 362, 360, 177, 49, 0 },
+						{ 82, 2, 541, 358, 176, 53, 0 },
+						{ 82, 364, 362, 362, 176, 49, 0 },
+						{ 84, 2, 2, 366, 66, 47, 94 },
+						{ 83, 153, 935, 370, 74, 46, 90 },
+						{ 83, 591, 846, 372, 83, 45, 86 },
+						{ 83, 598, 755, 372, 87, 45, 83 },
 						false,
 						false,
 						false,
@@ -30376,15 +30415,15 @@ return {
 				play = {
 					fps = 14,
 					frames = {
-						{ 75, 580, 258, 118, 55, 48, 36 },
-						{ 75, 296, 529, 117, 41, 49, 43 },
-						{ 74, 789, 805, 117, 66, 53, 30 },
-						{ 75, 350, 613, 35, 33, 117, 42 },
-						{ 75, 2, 613, 34, 34, 118, 39 },
-						{ 75, 387, 613, 34, 32, 117, 37 },
-						{ 75, 581, 613, 33, 31, 117, 35 },
-						{ 75, 824, 613, 27, 30, 117, 34 },
-						{ 75, 680, 613, 26, 31, 117, 32 },
+						{ 77, 580, 258, 118, 55, 48, 36 },
+						{ 77, 296, 529, 117, 41, 49, 43 },
+						{ 76, 789, 805, 117, 66, 53, 30 },
+						{ 77, 350, 613, 35, 33, 117, 42 },
+						{ 77, 2, 613, 34, 34, 118, 39 },
+						{ 77, 387, 613, 34, 32, 117, 37 },
+						{ 77, 581, 613, 33, 31, 117, 35 },
+						{ 77, 824, 613, 27, 30, 117, 34 },
+						{ 77, 680, 613, 26, 31, 117, 32 },
 					},
 				},
 			},
@@ -30399,33 +30438,33 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 74, 792, 339, 136, 80, 167, 168 },
-						{ 73, 366, 2, 222, 135, 114, 113 },
-						{ 72, 146, 2, 325, 179, 62, 69 },
-						{ 71, 2, 226, 430, 217, 9, 31 },
-						{ 70, 435, 2, 430, 231, 9, 5 },
-						{ 70, 2, 235, 430, 231, 9, 5 },
-						{ 70, 2, 701, 429, 231, 10, 5 },
-						{ 70, 434, 235, 430, 231, 9, 5 },
-						{ 69, 435, 264, 431, 231, 9, 5 },
-						{ 69, 2, 498, 431, 231, 9, 5 },
-						{ 69, 435, 498, 431, 231, 9, 5 },
-						{ 69, 2, 731, 431, 231, 9, 5 },
-						{ 69, 2, 264, 431, 232, 9, 5 },
-						{ 69, 435, 731, 431, 231, 9, 5 },
-						{ 70, 2, 2, 431, 231, 9, 5 },
-						{ 70, 2, 468, 430, 231, 9, 5 },
-						{ 70, 433, 701, 430, 230, 9, 5 },
-						{ 70, 434, 468, 430, 231, 9, 5 },
-						{ 71, 2, 661, 429, 213, 10, 24 },
-						{ 71, 431, 445, 430, 213, 9, 24 },
-						{ 71, 434, 226, 430, 216, 10, 20 },
-						{ 71, 433, 2, 429, 220, 10, 16 },
-						{ 71, 2, 2, 429, 222, 10, 15 },
-						{ 71, 2, 445, 427, 214, 11, 14 },
-						{ 72, 69, 187, 140, 166, 190, 28 },
-						{ 72, 211, 187, 142, 165, 188, 29 },
-						{ 73, 718, 2, 119, 134, 207, 61 },
+						{ 76, 792, 339, 136, 80, 167, 168 },
+						{ 75, 366, 2, 222, 135, 114, 113 },
+						{ 74, 146, 2, 325, 179, 62, 69 },
+						{ 73, 2, 226, 430, 217, 9, 31 },
+						{ 72, 435, 2, 430, 231, 9, 5 },
+						{ 72, 2, 235, 430, 231, 9, 5 },
+						{ 72, 2, 701, 429, 231, 10, 5 },
+						{ 72, 434, 235, 430, 231, 9, 5 },
+						{ 71, 435, 264, 431, 231, 9, 5 },
+						{ 71, 2, 498, 431, 231, 9, 5 },
+						{ 71, 435, 498, 431, 231, 9, 5 },
+						{ 71, 2, 731, 431, 231, 9, 5 },
+						{ 71, 2, 264, 431, 232, 9, 5 },
+						{ 71, 435, 731, 431, 231, 9, 5 },
+						{ 72, 2, 2, 431, 231, 9, 5 },
+						{ 72, 2, 468, 430, 231, 9, 5 },
+						{ 72, 433, 701, 430, 230, 9, 5 },
+						{ 72, 434, 468, 430, 231, 9, 5 },
+						{ 73, 2, 661, 429, 213, 10, 24 },
+						{ 73, 431, 445, 430, 213, 9, 24 },
+						{ 73, 434, 226, 430, 216, 10, 20 },
+						{ 73, 433, 2, 429, 220, 10, 16 },
+						{ 73, 2, 2, 429, 222, 10, 15 },
+						{ 73, 2, 445, 427, 214, 11, 14 },
+						{ 74, 69, 187, 140, 166, 190, 28 },
+						{ 74, 211, 187, 142, 165, 188, 29 },
+						{ 75, 718, 2, 119, 134, 207, 61 },
 						false,
 					},
 				},
@@ -30441,19 +30480,19 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 82, 455, 377, 157, 36, 50, 1 },
-						{ 82, 455, 377, 157, 36, 50, 45 },
-						{ 81, 391, 296, 157, 124, 50, 1 },
-						{ 81, 2, 846, 164, 87, 46, 45 },
-						{ 81, 830, 154, 180, 133, 38, 1 },
-						{ 81, 629, 154, 199, 134, 26, 1 },
-						{ 81, 423, 154, 204, 136, 26, 1 },
-						{ 81, 350, 658, 174, 90, 26, 45 },
-						{ 82, 609, 188, 184, 48, 21, 89 },
-						{ 82, 2, 455, 153, 30, 13, 105 },
-						{ 82, 612, 418, 168, 32, 6, 105 },
-						{ 82, 758, 487, 178, 18, 1, 119 },
-						{ 82, 2, 515, 60, 18, 69, 119 },
+						{ 84, 455, 377, 157, 36, 50, 1 },
+						{ 84, 455, 377, 157, 36, 50, 45 },
+						{ 83, 391, 296, 157, 124, 50, 1 },
+						{ 83, 2, 846, 164, 87, 46, 45 },
+						{ 83, 830, 154, 180, 133, 38, 1 },
+						{ 83, 629, 154, 199, 134, 26, 1 },
+						{ 83, 423, 154, 204, 136, 26, 1 },
+						{ 83, 350, 658, 174, 90, 26, 45 },
+						{ 84, 609, 188, 184, 48, 21, 89 },
+						{ 84, 2, 455, 153, 30, 13, 105 },
+						{ 84, 612, 418, 168, 32, 6, 105 },
+						{ 84, 758, 487, 178, 18, 1, 119 },
+						{ 84, 2, 515, 60, 18, 69, 119 },
 						false,
 					},
 				},
@@ -30469,15 +30508,15 @@ return {
 				play = {
 					fps = 14,
 					frames = {
-						{ 82, 404, 188, 45, 52, 49, 35 },
-						{ 81, 463, 548, 86, 97, 33, 14 },
-						{ 81, 758, 296, 107, 122, 24, 2 },
-						{ 81, 832, 426, 97, 109, 28, 8 },
-						{ 81, 526, 658, 104, 90, 19, 16 },
-						{ 81, 208, 548, 120, 104, 11, 9 },
-						{ 81, 700, 426, 130, 112, 6, 5 },
-						{ 81, 354, 426, 136, 116, 3, 3 },
-						{ 81, 212, 426, 140, 120, 1, 1 },
+						{ 84, 404, 188, 45, 52, 49, 35 },
+						{ 83, 463, 548, 86, 97, 33, 14 },
+						{ 83, 758, 296, 107, 122, 24, 2 },
+						{ 83, 832, 426, 97, 109, 28, 8 },
+						{ 83, 526, 658, 104, 90, 19, 16 },
+						{ 83, 208, 548, 120, 104, 11, 9 },
+						{ 83, 700, 426, 130, 112, 6, 5 },
+						{ 83, 354, 426, 136, 116, 3, 3 },
+						{ 83, 212, 426, 140, 120, 1, 1 },
 					},
 				},
 			},
@@ -30492,17 +30531,17 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 82, 496, 188, 40, 52, 13, 16 },
-						{ 82, 2, 242, 57, 45, 5, 25 },
-						{ 82, 924, 289, 65, 42, 1, 28 },
-						{ 82, 614, 377, 65, 36, 1, 33 },
-						{ 82, 938, 188, 55, 46, 6, 22 },
-						{ 82, 551, 70, 48, 55, 9, 12 },
-						{ 82, 370, 2, 44, 65, 11, 1 },
-						{ 82, 824, 418, 40, 31, 13, 12 },
-						{ 82, 866, 418, 36, 31, 15, 1 },
-						{ 82, 155, 535, 32, 8, 17, 12 },
-						{ 82, 189, 535, 28, 8, 19, 1 },
+						{ 84, 496, 188, 40, 52, 13, 16 },
+						{ 84, 2, 242, 57, 45, 5, 25 },
+						{ 84, 924, 289, 65, 42, 1, 28 },
+						{ 84, 614, 377, 65, 36, 1, 33 },
+						{ 84, 938, 188, 55, 46, 6, 22 },
+						{ 84, 551, 70, 48, 55, 9, 12 },
+						{ 84, 370, 2, 44, 65, 11, 1 },
+						{ 84, 824, 418, 40, 31, 13, 12 },
+						{ 84, 866, 418, 36, 31, 15, 1 },
+						{ 84, 155, 535, 32, 8, 17, 12 },
+						{ 84, 189, 535, 28, 8, 19, 1 },
 					},
 				},
 			},
@@ -30517,18 +30556,18 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 82, 202, 455, 43, 28, 12, 77 },
-						{ 82, 451, 188, 43, 52, 12, 53 },
-						{ 81, 592, 935, 43, 72, 12, 33 },
-						{ 81, 330, 548, 43, 104, 12, 1 },
-						{ 81, 192, 658, 66, 92, 1, 13 },
-						{ 81, 525, 935, 65, 72, 1, 33 },
-						{ 82, 416, 2, 43, 65, 12, 40 },
-						{ 82, 601, 70, 43, 55, 12, 50 },
-						{ 82, 110, 242, 43, 45, 12, 60 },
-						{ 82, 387, 377, 55, 38, 6, 67 },
-						{ 82, 567, 418, 43, 33, 12, 72 },
-						{ 82, 157, 455, 43, 29, 12, 77 },
+						{ 84, 202, 455, 43, 28, 12, 77 },
+						{ 84, 451, 188, 43, 52, 12, 53 },
+						{ 83, 592, 935, 43, 72, 12, 33 },
+						{ 83, 330, 548, 43, 104, 12, 1 },
+						{ 83, 192, 658, 66, 92, 1, 13 },
+						{ 83, 525, 935, 65, 72, 1, 33 },
+						{ 84, 416, 2, 43, 65, 12, 40 },
+						{ 84, 601, 70, 43, 55, 12, 50 },
+						{ 84, 110, 242, 43, 45, 12, 60 },
+						{ 84, 387, 377, 55, 38, 6, 67 },
+						{ 84, 567, 418, 43, 33, 12, 72 },
+						{ 84, 157, 455, 43, 29, 12, 77 },
 					},
 				},
 			},
@@ -30543,12 +30582,12 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 82, 783, 455, 75, 26, 3, 1 },
-						{ 82, 860, 455, 67, 26, 1, 1 },
-						{ 82, 2, 487, 65, 26, 3, 1 },
-						{ 82, 704, 455, 77, 26, 1, 1 },
-						{ 82, 69, 487, 65, 26, 3, 1 },
-						{ 82, 929, 455, 67, 26, 1, 1 },
+						{ 84, 783, 455, 75, 26, 3, 1 },
+						{ 84, 860, 455, 67, 26, 1, 1 },
+						{ 84, 2, 487, 65, 26, 3, 1 },
+						{ 84, 704, 455, 77, 26, 1, 1 },
+						{ 84, 69, 487, 65, 26, 3, 1 },
+						{ 84, 929, 455, 67, 26, 1, 1 },
 					},
 				},
 			},
@@ -30563,19 +30602,19 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 81, 559, 846, 30, 84, 1, 1 },
-						{ 81, 550, 296, 83, 124, 12, 1 },
-						{ 80, 190, 719, 131, 163, 23, 1 },
-						{ 80, 580, 541, 132, 165, 33, 1 },
-						{ 80, 2, 719, 186, 163, 30, 1 },
-						{ 80, 714, 541, 202, 163, 25, 1 },
-						{ 80, 362, 541, 216, 166, 22, 1 },
-						{ 81, 2, 296, 174, 128, 67, 41 },
-						{ 81, 168, 846, 183, 86, 62, 80 },
-						{ 82, 557, 487, 191, 19, 59, 146 },
-						{ 82, 64, 515, 132, 17, 121, 147 },
-						{ 82, 2, 535, 103, 10, 118, 154 },
-						{ 82, 107, 535, 46, 10, 178, 154 },
+						{ 83, 559, 846, 30, 84, 1, 1 },
+						{ 83, 550, 296, 83, 124, 12, 1 },
+						{ 82, 190, 719, 131, 163, 23, 1 },
+						{ 82, 580, 541, 132, 165, 33, 1 },
+						{ 82, 2, 719, 186, 163, 30, 1 },
+						{ 82, 714, 541, 202, 163, 25, 1 },
+						{ 82, 362, 541, 216, 166, 22, 1 },
+						{ 83, 2, 296, 174, 128, 67, 41 },
+						{ 83, 168, 846, 183, 86, 62, 80 },
+						{ 84, 557, 487, 191, 19, 59, 146 },
+						{ 84, 64, 515, 132, 17, 121, 147 },
+						{ 84, 2, 535, 103, 10, 118, 154 },
+						{ 84, 107, 535, 46, 10, 178, 154 },
 					},
 				},
 			},
@@ -30590,15 +30629,15 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 82, 61, 242, 47, 45, 52, 56 },
-						{ 81, 632, 658, 89, 90, 31, 31 },
-						{ 81, 635, 296, 121, 122, 15, 15 },
-						{ 81, 284, 154, 137, 138, 7, 7 },
-						{ 81, 635, 2, 149, 148, 1, 2 },
-						{ 80, 871, 719, 149, 150, 1, 1 },
-						{ 81, 786, 2, 147, 148, 2, 2 },
-						{ 81, 2, 154, 139, 140, 6, 6 },
-						{ 81, 143, 154, 139, 140, 6, 6 },
+						{ 84, 61, 242, 47, 45, 52, 56 },
+						{ 83, 632, 658, 89, 90, 31, 31 },
+						{ 83, 635, 296, 121, 122, 15, 15 },
+						{ 83, 284, 154, 137, 138, 7, 7 },
+						{ 83, 635, 2, 149, 148, 1, 2 },
+						{ 82, 871, 719, 149, 150, 1, 1 },
+						{ 83, 786, 2, 147, 148, 2, 2 },
+						{ 83, 2, 154, 139, 140, 6, 6 },
+						{ 83, 143, 154, 139, 140, 6, 6 },
 					},
 				},
 			},
@@ -30613,18 +30652,18 @@ return {
 				play = {
 					fps = 14,
 					frames = {
-						{ 81, 939, 2, 1, 148, 26, 1 },
-						{ 80, 836, 719, 33, 159, 10, 1 },
-						{ 81, 274, 2, 127, 150, 4, 1 },
-						{ 80, 323, 719, 146, 159, 1, 1 },
-						{ 81, 144, 2, 128, 150, 25, 1 },
-						{ 80, 725, 719, 109, 159, 60, 1 },
-						{ 80, 471, 719, 131, 159, 54, 1 },
-						{ 81, 2, 2, 140, 150, 51, 1 },
-						{ 80, 604, 719, 119, 159, 75, 1 },
-						{ 81, 403, 2, 89, 150, 80, 1 },
-						{ 81, 582, 2, 51, 149, 77, 1 },
-						{ 81, 935, 2, 2, 148, 101, 1 },
+						{ 83, 939, 2, 1, 148, 26, 1 },
+						{ 82, 836, 719, 33, 159, 10, 1 },
+						{ 83, 274, 2, 127, 150, 4, 1 },
+						{ 82, 323, 719, 146, 159, 1, 1 },
+						{ 83, 144, 2, 128, 150, 25, 1 },
+						{ 82, 725, 719, 109, 159, 60, 1 },
+						{ 82, 471, 719, 131, 159, 54, 1 },
+						{ 83, 2, 2, 140, 150, 51, 1 },
+						{ 82, 604, 719, 119, 159, 75, 1 },
+						{ 83, 403, 2, 89, 150, 80, 1 },
+						{ 83, 582, 2, 51, 149, 77, 1 },
+						{ 83, 935, 2, 2, 148, 101, 1 },
 					},
 				},
 			},
@@ -30639,20 +30678,20 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 82, 750, 487, 6, 19, 24, 48 },
-						{ 82, 444, 377, 9, 37, 21, 30 },
-						{ 82, 155, 242, 21, 45, 16, 20 },
-						{ 82, 586, 188, 21, 49, 16, 16 },
-						{ 82, 538, 188, 22, 49, 16, 16 },
-						{ 82, 657, 242, 48, 44, 1, 21 },
-						{ 82, 793, 242, 34, 44, 15, 21 },
-						{ 82, 829, 242, 34, 44, 15, 21 },
-						{ 82, 756, 242, 35, 44, 14, 21 },
-						{ 82, 995, 188, 22, 46, 14, 19 },
-						{ 82, 740, 70, 40, 54, 13, 11 },
-						{ 82, 237, 70, 32, 58, 13, 7 },
-						{ 82, 204, 70, 31, 60, 12, 6 },
-						{ 82, 461, 2, 36, 65, 5, 1 },
+						{ 84, 750, 487, 6, 19, 24, 48 },
+						{ 84, 444, 377, 9, 37, 21, 30 },
+						{ 84, 155, 242, 21, 45, 16, 20 },
+						{ 84, 586, 188, 21, 49, 16, 16 },
+						{ 84, 538, 188, 22, 49, 16, 16 },
+						{ 84, 657, 242, 48, 44, 1, 21 },
+						{ 84, 793, 242, 34, 44, 15, 21 },
+						{ 84, 829, 242, 34, 44, 15, 21 },
+						{ 84, 756, 242, 35, 44, 14, 21 },
+						{ 84, 995, 188, 22, 46, 14, 19 },
+						{ 84, 740, 70, 40, 54, 13, 11 },
+						{ 84, 237, 70, 32, 58, 13, 7 },
+						{ 84, 204, 70, 31, 60, 12, 6 },
+						{ 84, 461, 2, 36, 65, 5, 1 },
 						false,
 						false,
 					},
@@ -30669,18 +30708,18 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 82, 750, 487, 6, 19, 54, 48 },
-						{ 82, 486, 334, 15, 41, 46, 24 },
-						{ 82, 562, 188, 22, 49, 45, 17 },
-						{ 82, 782, 70, 52, 53, 29, 16 },
-						{ 82, 471, 70, 78, 55, 15, 16 },
-						{ 82, 646, 70, 92, 54, 9, 18 },
-						{ 82, 102, 70, 100, 60, 5, 13 },
-						{ 81, 747, 935, 104, 69, 3, 4 },
-						{ 82, 801, 2, 106, 63, 2, 11 },
-						{ 81, 637, 935, 108, 70, 1, 4 },
-						{ 82, 764, 2, 35, 64, 39, 1 },
-						{ 82, 865, 242, 23, 44, 38, 22 },
+						{ 84, 750, 487, 6, 19, 54, 48 },
+						{ 84, 486, 334, 15, 41, 46, 24 },
+						{ 84, 562, 188, 22, 49, 45, 17 },
+						{ 84, 782, 70, 52, 53, 29, 16 },
+						{ 84, 471, 70, 78, 55, 15, 16 },
+						{ 84, 646, 70, 92, 54, 9, 18 },
+						{ 84, 102, 70, 100, 60, 5, 13 },
+						{ 83, 747, 935, 104, 69, 3, 4 },
+						{ 84, 801, 2, 106, 63, 2, 11 },
+						{ 83, 637, 935, 108, 70, 1, 4 },
+						{ 84, 764, 2, 35, 64, 39, 1 },
+						{ 84, 865, 242, 23, 44, 38, 22 },
 						false,
 						false,
 					},
@@ -30697,15 +30736,15 @@ return {
 				play = {
 					fps = 14,
 					frames = {
-						{ 82, 360, 418, 89, 35, 7, 46 },
-						{ 82, 795, 188, 141, 48, 1, 39 },
-						{ 81, 178, 296, 211, 124, 1, 1 },
-						{ 81, 2, 426, 208, 120, 2, 3 },
-						{ 81, 492, 426, 206, 114, 2, 6 },
-						{ 81, 2, 548, 204, 108, 2, 9 },
-						{ 81, 551, 548, 196, 95, 4, 16 },
-						{ 81, 749, 548, 193, 95, 7, 16 },
-						{ 81, 2, 658, 188, 95, 12, 16 },
+						{ 84, 360, 418, 89, 35, 7, 46 },
+						{ 84, 795, 188, 141, 48, 1, 39 },
+						{ 83, 178, 296, 211, 124, 1, 1 },
+						{ 83, 2, 426, 208, 120, 2, 3 },
+						{ 83, 492, 426, 206, 114, 2, 6 },
+						{ 83, 2, 548, 204, 108, 2, 9 },
+						{ 83, 551, 548, 196, 95, 4, 16 },
+						{ 83, 749, 548, 193, 95, 7, 16 },
+						{ 83, 2, 658, 188, 95, 12, 16 },
 						false,
 					},
 				},
@@ -30721,17 +30760,17 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 82, 635, 515, 53, 12, 34, 35 },
-						{ 82, 605, 455, 97, 27, 12, 18 },
-						{ 82, 2, 334, 119, 41, 1, 4 },
-						{ 82, 718, 289, 119, 42, 1, 3 },
-						{ 82, 123, 334, 119, 41, 1, 4 },
-						{ 82, 244, 334, 119, 41, 1, 4 },
-						{ 82, 536, 242, 119, 44, 1, 1 },
-						{ 82, 365, 334, 119, 41, 1, 4 },
-						{ 82, 861, 334, 119, 40, 1, 5 },
-						{ 82, 839, 289, 83, 42, 19, 3 },
-						{ 82, 938, 487, 75, 18, 23, 28 },
+						{ 84, 635, 515, 53, 12, 34, 35 },
+						{ 84, 605, 455, 97, 27, 12, 18 },
+						{ 84, 2, 334, 119, 41, 1, 4 },
+						{ 84, 718, 289, 119, 42, 1, 3 },
+						{ 84, 123, 334, 119, 41, 1, 4 },
+						{ 84, 244, 334, 119, 41, 1, 4 },
+						{ 84, 536, 242, 119, 44, 1, 1 },
+						{ 84, 365, 334, 119, 41, 1, 4 },
+						{ 84, 861, 334, 119, 40, 1, 5 },
+						{ 84, 839, 289, 83, 42, 19, 3 },
+						{ 84, 938, 487, 75, 18, 23, 28 },
 					},
 				},
 			},
@@ -30746,14 +30785,14 @@ return {
 				play = {
 					fps = 10,
 					frames = {
-						{ 82, 271, 70, 48, 57, 1, 7 },
-						{ 82, 2, 70, 48, 62, 1, 2 },
-						{ 82, 321, 70, 48, 57, 1, 7 },
-						{ 82, 909, 2, 48, 63, 1, 1 },
-						{ 82, 371, 70, 48, 56, 1, 8 },
-						{ 82, 959, 2, 48, 63, 1, 1 },
-						{ 82, 421, 70, 48, 56, 1, 8 },
-						{ 82, 52, 70, 48, 62, 1, 2 },
+						{ 84, 271, 70, 48, 57, 1, 7 },
+						{ 84, 2, 70, 48, 62, 1, 2 },
+						{ 84, 321, 70, 48, 57, 1, 7 },
+						{ 84, 909, 2, 48, 63, 1, 1 },
+						{ 84, 371, 70, 48, 56, 1, 8 },
+						{ 84, 959, 2, 48, 63, 1, 1 },
+						{ 84, 421, 70, 48, 56, 1, 8 },
+						{ 84, 52, 70, 48, 62, 1, 2 },
 					},
 				},
 			},
@@ -30768,14 +30807,14 @@ return {
 				play = {
 					fps = 8,
 					frames = {
-						{ 82, 2, 134, 199, 52, 1, 1 },
-						{ 82, 203, 134, 199, 52, 1, 1 },
-						{ 82, 404, 134, 199, 52, 1, 1 },
-						{ 82, 605, 134, 199, 52, 1, 1 },
-						{ 82, 806, 134, 199, 52, 1, 1 },
-						{ 82, 2, 188, 199, 52, 1, 1 },
-						{ 82, 203, 188, 199, 52, 1, 1 },
-						{ 82, 60, 377, 199, 38, 1, 15 },
+						{ 84, 2, 134, 199, 52, 1, 1 },
+						{ 84, 203, 134, 199, 52, 1, 1 },
+						{ 84, 404, 134, 199, 52, 1, 1 },
+						{ 84, 605, 134, 199, 52, 1, 1 },
+						{ 84, 806, 134, 199, 52, 1, 1 },
+						{ 84, 2, 188, 199, 52, 1, 1 },
+						{ 84, 203, 188, 199, 52, 1, 1 },
+						{ 84, 60, 377, 199, 38, 1, 15 },
 					},
 				},
 			},
@@ -30790,16 +30829,16 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 82, 742, 377, 29, 36, 17, 21 },
-						{ 81, 90, 935, 61, 76, 1, 1 },
-						{ 81, 853, 935, 55, 68, 4, 5 },
-						{ 82, 499, 2, 51, 64, 6, 7 },
-						{ 82, 552, 2, 51, 64, 6, 7 },
-						{ 82, 605, 2, 51, 64, 6, 7 },
-						{ 82, 658, 2, 51, 64, 6, 7 },
-						{ 82, 711, 2, 51, 64, 6, 7 },
-						{ 82, 711, 2, 51, 64, 6, 7 },
-						{ 81, 910, 935, 55, 68, 4, 5 },
+						{ 84, 742, 377, 29, 36, 17, 21 },
+						{ 83, 90, 935, 61, 76, 1, 1 },
+						{ 83, 853, 935, 55, 68, 4, 5 },
+						{ 84, 499, 2, 51, 64, 6, 7 },
+						{ 84, 552, 2, 51, 64, 6, 7 },
+						{ 84, 605, 2, 51, 64, 6, 7 },
+						{ 84, 658, 2, 51, 64, 6, 7 },
+						{ 84, 711, 2, 51, 64, 6, 7 },
+						{ 84, 711, 2, 51, 64, 6, 7 },
+						{ 83, 910, 935, 55, 68, 4, 5 },
 					},
 				},
 			},
@@ -30814,17 +30853,17 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 82, 198, 515, 60, 16, 1, 89 },
-						{ 82, 136, 487, 61, 24, 1, 80 },
-						{ 82, 511, 418, 54, 35, 2, 68 },
-						{ 82, 451, 418, 58, 35, 1, 56 },
-						{ 82, 261, 377, 61, 38, 1, 45 },
-						{ 82, 324, 377, 61, 38, 2, 35 },
-						{ 82, 681, 377, 59, 36, 4, 26 },
-						{ 82, 2, 377, 56, 39, 6, 11 },
-						{ 82, 707, 242, 47, 44, 13, 1 },
-						{ 82, 782, 418, 40, 32, 18, 7 },
-						{ 82, 260, 515, 15, 16, 24, 15 },
+						{ 84, 198, 515, 60, 16, 1, 89 },
+						{ 84, 136, 487, 61, 24, 1, 80 },
+						{ 84, 511, 418, 54, 35, 2, 68 },
+						{ 84, 451, 418, 58, 35, 1, 56 },
+						{ 84, 261, 377, 61, 38, 1, 45 },
+						{ 84, 324, 377, 61, 38, 2, 35 },
+						{ 84, 681, 377, 59, 36, 4, 26 },
+						{ 84, 2, 377, 56, 39, 6, 11 },
+						{ 84, 707, 242, 47, 44, 13, 1 },
+						{ 84, 782, 418, 40, 32, 18, 7 },
+						{ 84, 260, 515, 15, 16, 24, 15 },
 					},
 				},
 			},
@@ -30839,18 +30878,18 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 81, 867, 296, 86, 122, 35, 0 },
-						{ 81, 494, 2, 86, 150, 35, 18 },
-						{ 81, 375, 548, 86, 99, 35, 117 },
-						{ 81, 260, 658, 88, 91, 35, 115 },
-						{ 81, 353, 846, 116, 86, 21, 115 },
-						{ 81, 460, 755, 136, 88, 11, 115 },
-						{ 81, 160, 755, 148, 89, 5, 115 },
-						{ 81, 723, 658, 156, 89, 1, 115 },
-						{ 81, 310, 755, 148, 89, 5, 115 },
-						{ 81, 2, 755, 156, 89, 1, 115 },
-						{ 81, 471, 846, 86, 84, 35, 116 },
-						{ 81, 2, 935, 86, 83, 35, 117 },
+						{ 83, 867, 296, 86, 122, 35, 0 },
+						{ 83, 494, 2, 86, 150, 35, 18 },
+						{ 83, 375, 548, 86, 99, 35, 117 },
+						{ 83, 260, 658, 88, 91, 35, 115 },
+						{ 83, 353, 846, 116, 86, 21, 115 },
+						{ 83, 460, 755, 136, 88, 11, 115 },
+						{ 83, 160, 755, 148, 89, 5, 115 },
+						{ 83, 723, 658, 156, 89, 1, 115 },
+						{ 83, 310, 755, 148, 89, 5, 115 },
+						{ 83, 2, 755, 156, 89, 1, 115 },
+						{ 83, 471, 846, 86, 84, 35, 116 },
+						{ 83, 2, 935, 86, 83, 35, 117 },
 					},
 				},
 			},
@@ -30865,21 +30904,21 @@ return {
 				idle = {
 					fps = 8,
 					frames = {
-						{ 68, 476, 656, 33, 30, 6, 3 },
-						{ 68, 511, 656, 33, 30, 6, 3 },
-						{ 68, 546, 656, 33, 30, 6, 3 },
-						{ 68, 581, 656, 33, 30, 6, 3 },
-						{ 68, 616, 656, 33, 30, 6, 3 },
-						{ 68, 651, 656, 33, 30, 6, 3 },
+						{ 70, 476, 656, 33, 30, 6, 3 },
+						{ 70, 511, 656, 33, 30, 6, 3 },
+						{ 70, 546, 656, 33, 30, 6, 3 },
+						{ 70, 581, 656, 33, 30, 6, 3 },
+						{ 70, 616, 656, 33, 30, 6, 3 },
+						{ 70, 651, 656, 33, 30, 6, 3 },
 					},
 				},
 				atk = {
 					fps = 12,
 					frames = {
-						{ 68, 686, 656, 31, 30, 6, 3 },
-						{ 68, 719, 656, 31, 30, 5, 3 },
-						{ 68, 402, 656, 36, 30, 6, 3 },
-						{ 68, 440, 656, 34, 30, 6, 3 },
+						{ 70, 686, 656, 31, 30, 6, 3 },
+						{ 70, 719, 656, 31, 30, 5, 3 },
+						{ 70, 402, 656, 36, 30, 6, 3 },
+						{ 70, 440, 656, 34, 30, 6, 3 },
 					},
 				},
 			},
@@ -30894,21 +30933,21 @@ return {
 				idle = {
 					fps = 8,
 					frames = {
-						{ 68, 621, 610, 39, 37, 2, 2 },
-						{ 68, 868, 610, 39, 33, 2, 4 },
-						{ 68, 752, 656, 38, 28, 3, 6 },
-						{ 68, 792, 656, 39, 26, 2, 8 },
-						{ 68, 361, 656, 39, 30, 2, 5 },
-						{ 68, 827, 610, 39, 35, 2, 3 },
+						{ 70, 621, 610, 39, 37, 2, 2 },
+						{ 70, 868, 610, 39, 33, 2, 4 },
+						{ 70, 752, 656, 38, 28, 3, 6 },
+						{ 70, 792, 656, 39, 26, 2, 8 },
+						{ 70, 361, 656, 39, 30, 2, 5 },
+						{ 70, 827, 610, 39, 35, 2, 3 },
 					},
 				},
 				atk = {
 					fps = 12,
 					frames = {
-						{ 68, 833, 656, 39, 25, 1, 9 },
-						{ 68, 874, 656, 38, 24, 6, 10 },
-						{ 68, 874, 656, 38, 24, 8, 10 },
-						{ 68, 320, 656, 39, 31, 4, 5 },
+						{ 70, 833, 656, 39, 25, 1, 9 },
+						{ 70, 874, 656, 38, 24, 6, 10 },
+						{ 70, 874, 656, 38, 24, 8, 10 },
+						{ 70, 320, 656, 39, 31, 4, 5 },
 					},
 				},
 			},
@@ -30923,23 +30962,23 @@ return {
 				idle = {
 					fps = 8,
 					frames = {
-						{ 68, 231, 610, 42, 44, 13, 5 },
-						{ 68, 275, 610, 42, 44, 13, 5 },
-						{ 68, 319, 610, 42, 44, 13, 5 },
-						{ 68, 363, 610, 42, 44, 13, 5 },
-						{ 68, 407, 610, 42, 44, 13, 5 },
-						{ 68, 451, 610, 42, 44, 13, 5 },
+						{ 70, 231, 610, 42, 44, 13, 5 },
+						{ 70, 275, 610, 42, 44, 13, 5 },
+						{ 70, 319, 610, 42, 44, 13, 5 },
+						{ 70, 363, 610, 42, 44, 13, 5 },
+						{ 70, 407, 610, 42, 44, 13, 5 },
+						{ 70, 451, 610, 42, 44, 13, 5 },
 					},
 				},
 				atk = {
 					fps = 12,
 					frames = {
-						{ 68, 169, 556, 36, 49, 10, 1 },
-						{ 68, 495, 610, 71, 43, 1, 7 },
-						{ 68, 435, 556, 47, 48, 9, 2 },
-						{ 68, 435, 556, 47, 48, 9, 2 },
-						{ 68, 176, 610, 53, 44, 12, 6 },
-						{ 68, 176, 610, 53, 44, 12, 6 },
+						{ 70, 169, 556, 36, 49, 10, 1 },
+						{ 70, 495, 610, 71, 43, 1, 7 },
+						{ 70, 435, 556, 47, 48, 9, 2 },
+						{ 70, 435, 556, 47, 48, 9, 2 },
+						{ 70, 176, 610, 53, 44, 12, 6 },
+						{ 70, 176, 610, 53, 44, 12, 6 },
 					},
 				},
 			},
@@ -30954,21 +30993,21 @@ return {
 				idle = {
 					fps = 8,
 					frames = {
-						{ 68, 779, 345, 59, 72, 2, 7 },
-						{ 68, 840, 345, 59, 72, 3, 7 },
-						{ 68, 901, 345, 59, 72, 3, 7 },
-						{ 68, 122, 424, 57, 72, 4, 7 },
-						{ 68, 962, 345, 58, 72, 3, 7 },
-						{ 68, 2, 424, 58, 72, 2, 7 },
+						{ 70, 779, 345, 59, 72, 2, 7 },
+						{ 70, 840, 345, 59, 72, 3, 7 },
+						{ 70, 901, 345, 59, 72, 3, 7 },
+						{ 70, 122, 424, 57, 72, 4, 7 },
+						{ 70, 962, 345, 58, 72, 3, 7 },
+						{ 70, 2, 424, 58, 72, 2, 7 },
 					},
 				},
 				atk = {
 					fps = 12,
 					frames = {
-						{ 68, 62, 424, 58, 72, 3, 7 },
-						{ 68, 181, 424, 58, 71, 3, 8 },
-						{ 68, 303, 424, 67, 64, 3, 15 },
-						{ 68, 241, 424, 60, 70, 3, 9 },
+						{ 70, 62, 424, 58, 72, 3, 7 },
+						{ 70, 181, 424, 58, 71, 3, 8 },
+						{ 70, 303, 424, 67, 64, 3, 15 },
+						{ 70, 241, 424, 60, 70, 3, 9 },
 					},
 				},
 			},
@@ -30983,14 +31022,14 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 68, 66, 690, 29, 13, 3, 1 },
-						{ 68, 914, 656, 30, 13, 2, 1 },
-						{ 68, 946, 656, 30, 13, 1, 1 },
-						{ 68, 978, 656, 30, 13, 1, 1 },
-						{ 68, 97, 690, 28, 12, 3, 1 },
-						{ 68, 127, 690, 28, 12, 3, 1 },
-						{ 68, 2, 690, 30, 13, 2, 1 },
-						{ 68, 34, 690, 30, 13, 2, 1 },
+						{ 70, 66, 690, 29, 13, 3, 1 },
+						{ 70, 914, 656, 30, 13, 2, 1 },
+						{ 70, 946, 656, 30, 13, 1, 1 },
+						{ 70, 978, 656, 30, 13, 1, 1 },
+						{ 70, 97, 690, 28, 12, 3, 1 },
+						{ 70, 127, 690, 28, 12, 3, 1 },
+						{ 70, 2, 690, 30, 13, 2, 1 },
+						{ 70, 34, 690, 30, 13, 2, 1 },
 					},
 				},
 			},
@@ -31005,14 +31044,14 @@ return {
 				play = {
 					fps = 14,
 					frames = {
-						{ 68, 157, 690, 66, 6, 2, 26 },
-						{ 68, 662, 610, 163, 36, 1, 11 },
-						{ 68, 2, 656, 186, 32, 3, 13 },
-						{ 68, 2, 610, 172, 44, 5, 7 },
-						{ 68, 2, 556, 165, 52, 10, 3 },
-						{ 68, 648, 498, 151, 56, 22, 1 },
-						{ 68, 340, 498, 152, 56, 8, 1 },
-						{ 68, 494, 498, 152, 56, 8, 1 },
+						{ 70, 157, 690, 66, 6, 2, 26 },
+						{ 70, 662, 610, 163, 36, 1, 11 },
+						{ 70, 2, 656, 186, 32, 3, 13 },
+						{ 70, 2, 610, 172, 44, 5, 7 },
+						{ 70, 2, 556, 165, 52, 10, 3 },
+						{ 70, 648, 498, 151, 56, 22, 1 },
+						{ 70, 340, 498, 152, 56, 8, 1 },
+						{ 70, 494, 498, 152, 56, 8, 1 },
 					},
 				},
 			},
@@ -31027,14 +31066,14 @@ return {
 				play = {
 					fps = 14,
 					frames = {
-						{ 68, 926, 155, 85, 88, 1, 1 },
-						{ 68, 2, 255, 85, 88, 1, 1 },
-						{ 68, 89, 255, 85, 88, 1, 1 },
-						{ 68, 176, 255, 85, 88, 1, 1 },
-						{ 68, 263, 255, 85, 88, 1, 1 },
-						{ 68, 350, 255, 85, 88, 1, 1 },
-						{ 68, 314, 345, 73, 75, 7, 8 },
-						{ 68, 389, 345, 73, 75, 7, 8 },
+						{ 70, 926, 155, 85, 88, 1, 1 },
+						{ 70, 2, 255, 85, 88, 1, 1 },
+						{ 70, 89, 255, 85, 88, 1, 1 },
+						{ 70, 176, 255, 85, 88, 1, 1 },
+						{ 70, 263, 255, 85, 88, 1, 1 },
+						{ 70, 350, 255, 85, 88, 1, 1 },
+						{ 70, 314, 345, 73, 75, 7, 8 },
+						{ 70, 389, 345, 73, 75, 7, 8 },
 					},
 				},
 			},
@@ -31049,17 +31088,17 @@ return {
 				play = {
 					fps = 12,
 					frames = {
-						{ 67, 996, 554, 2, 166, 52, 1 },
-						{ 67, 870, 370, 89, 173, 9, 1 },
-						{ 67, 2, 554, 105, 172, 1, 1 },
-						{ 67, 109, 554, 101, 171, 3, 1 },
-						{ 67, 212, 554, 91, 170, 8, 1 },
-						{ 67, 305, 554, 79, 169, 14, 1 },
-						{ 67, 386, 554, 65, 168, 18, 1 },
-						{ 67, 453, 554, 43, 167, 35, 1 },
-						{ 67, 945, 554, 25, 166, 36, 1 },
-						{ 67, 972, 554, 22, 166, 38, 1 },
-						{ 67, 1000, 554, 1, 166, 53, 1 },
+						{ 69, 996, 554, 2, 166, 52, 1 },
+						{ 69, 870, 370, 89, 173, 9, 1 },
+						{ 69, 2, 554, 105, 172, 1, 1 },
+						{ 69, 109, 554, 101, 171, 3, 1 },
+						{ 69, 212, 554, 91, 170, 8, 1 },
+						{ 69, 305, 554, 79, 169, 14, 1 },
+						{ 69, 386, 554, 65, 168, 18, 1 },
+						{ 69, 453, 554, 43, 167, 35, 1 },
+						{ 69, 945, 554, 25, 166, 36, 1 },
+						{ 69, 972, 554, 22, 166, 38, 1 },
+						{ 69, 1000, 554, 1, 166, 53, 1 },
 					},
 				},
 			},
@@ -31074,18 +31113,18 @@ return {
 				play = {
 					fps = 16,
 					frames = {
-						{ 68, 643, 2, 328, 100, 3, 3 },
-						{ 68, 2, 155, 316, 98, 8, 3 },
-						{ 68, 320, 155, 272, 90, 36, 5 },
-						{ 68, 498, 345, 249, 73, 41, 15 },
-						{ 68, 825, 498, 171, 54, 80, 25 },
-						{ 68, 667, 424, 76, 60, 134, 22 },
-						{ 68, 190, 656, 128, 32, 105, 36 },
-						{ 68, 703, 556, 208, 47, 65, 30 },
-						{ 68, 397, 424, 268, 62, 35, 21 },
-						{ 68, 2, 345, 310, 77, 14, 10 },
-						{ 68, 594, 155, 330, 89, 4, 1 },
-						{ 68, 2, 498, 336, 56, 1, 34 },
+						{ 70, 643, 2, 328, 100, 3, 3 },
+						{ 70, 2, 155, 316, 98, 8, 3 },
+						{ 70, 320, 155, 272, 90, 36, 5 },
+						{ 70, 498, 345, 249, 73, 41, 15 },
+						{ 70, 825, 498, 171, 54, 80, 25 },
+						{ 70, 667, 424, 76, 60, 134, 22 },
+						{ 70, 190, 656, 128, 32, 105, 36 },
+						{ 70, 703, 556, 208, 47, 65, 30 },
+						{ 70, 397, 424, 268, 62, 35, 21 },
+						{ 70, 2, 345, 310, 77, 14, 10 },
+						{ 70, 594, 155, 330, 89, 4, 1 },
+						{ 70, 2, 498, 336, 56, 1, 34 },
 					},
 				},
 			},
@@ -31100,16 +31139,16 @@ return {
 				play = {
 					fps = 15,
 					frames = {
-						{ 68, 725, 255, 8, 82, 10, 1 },
-						{ 68, 670, 255, 19, 84, 1, 1 },
-						{ 68, 555, 255, 41, 84, 1, 1 },
-						{ 68, 598, 255, 34, 84, 10, 1 },
-						{ 68, 497, 255, 56, 84, 10, 1 },
-						{ 68, 437, 255, 58, 84, 10, 1 },
-						{ 68, 634, 255, 34, 84, 34, 1 },
-						{ 68, 691, 255, 32, 82, 34, 1 },
-						{ 68, 735, 255, 8, 82, 58, 1 },
-						{ 68, 745, 255, 8, 82, 58, 1 },
+						{ 70, 725, 255, 8, 82, 10, 1 },
+						{ 70, 670, 255, 19, 84, 1, 1 },
+						{ 70, 555, 255, 41, 84, 1, 1 },
+						{ 70, 598, 255, 34, 84, 10, 1 },
+						{ 70, 497, 255, 56, 84, 10, 1 },
+						{ 70, 437, 255, 58, 84, 10, 1 },
+						{ 70, 634, 255, 34, 84, 34, 1 },
+						{ 70, 691, 255, 32, 82, 34, 1 },
+						{ 70, 735, 255, 8, 82, 58, 1 },
+						{ 70, 745, 255, 8, 82, 58, 1 },
 					},
 				},
 			},
@@ -36740,6 +36779,7 @@ return {
 						stagger3 = { 2, 8 },
 						under = { 1, 2 },
 					},
+					back = { spawn = 1, slamL = 2, palmL = 2, flickL = 1, throwR = 2, boil = 8, stagger = 4, shift2 = 1, spawn2 = 1, slamR = 2, grabR = 2, grab = 8, throwR2 = 1, fount = 2, boil2 = 8, stagger2 = 4, shift3 = 1, spawn3 = 1, flinch = 3, flinchL = 3, flinchR = 3, pulse = 3, boil3 = 2, stagger3 = 1, sink = 1, under = 1, rise = 1 },
 				},
 				fall = 4.3,
 				mark = "lava",
@@ -238719,6 +238759,7 @@ function MobsView:update(now: number)
 			local stand
 			local ph = if S.gimmick and S.gimmick.parts then BossFx.phaseOf(m.hp, m.info.maxHp, S.gimmick.parts) else nil -- 부위가 있는 보스(용암 거인): 페이즈마다 그림이 다르다
 			m.flow = m.flow or {} -- 동작 사이를 잇는 기억(BossFx.body — anim.back이 있는 보스: 2026-12-08)
+			m.flow.ph = ph -- (용암 거인: 페이즈마다 서기가 다르다 — 닮은 장을 그 페이즈의 것으로)
 			clip, frame, stand = BossFx.body(m.state, p, t, now, if ph then BossFx.phaseClips(char.clips, ph) else char.clips, S.anim, m.tail, m.flow)
 			if ph then
 				clip = BossFx.phaseName(char.clips, clip, ph)
@@ -268377,5643 +268418,6 @@ end
 return WhaleView
 
 end
-runTest('103_lune_shadowarcher', function()
--- 「달의 계승자」 — 그림자 사수(그림자 허수아비): 문으로 들어가는 보스전(2026-10-27).
---  사용자: "필드보스라는건 없어요 다 보스전입니다. 파티로 들어가서 하는 레이드에요 / 무너진아치를 문으로 씁시다 빠른이동 포탈을 옮기고"
---   · "혼자도 가능합니다. 못깨면 재도전은 가능하지만 노말,하드 둘중에 하나만 한주에 한번입니다." · "그림자사수는 이 그림자 허수아비로 만들어주세요"
---  보는 것: ① 자료(문 = 그림자 능선 꼭대기의 아치 · 빠른이동 포탈은 그 곁을 비킨다 · 보스 방 · 보스 퀘스트 · 동작 그림 아홉) ② 들어가기(퀘스트 · 레벨 · 한 주에 노말이나 하드 하나)
---   ③ 새 셈 둘: 물러서기(leap.back — 겨눈 사람에게서 멀어지는 쪽으로 뛴다) · 높은 화살(wave.lift — 서 있으면 지나가고 뛰면 맞는다) ④ 낮은 화살은 뛰어서 넘는다
-local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
-local Buffs = req("ReplicatedStorage/shared/lune/sim/buffs")
-local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
-local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-local Room = req("ReplicatedStorage/shared/lune/sim/room")
-local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
-local Weekly = req("ReplicatedStorage/shared/lune/sim/weekly")
-local BossPat = req("ReplicatedStorage/shared/lune/sim/bosspat")
-local DT = 1 / 20
-
--- ---- ① 자료 ----
-local b = Weekly.boss("shadowarcher")
-expect(b ~= nil and b.room == "r2b5" and b.quest == "wq05" and b.door.scene == "r2b4", "그림자 사수: 방 능선 너머 · 보스 퀘스트 · 문은 그림자 능선")
-local ridge = SCENES.scenes.r2b4
-local door
-for _, p in ridge.portals do
-	if p.weekly == "shadowarcher" then
-		door = p
-	end
-end
-expect(door ~= nil and math.abs(door.x - 554) <= 2 and door.y == 7 * 16, "문 = 꼭대기 단(7줄)의 무너진 아치 자리(34.6칸)")
-expect(door ~= nil and door.done == "wq05", "그 문은 보스 퀘스트를 끝내야 열린다")
-for _, w in ridge.warps do
-	if w.y == door.y then
-		expect(math.abs(w.x - door.x) >= 60, ("꼭대기의 빠른이동 포탈은 아치에서 비켜 있다(%d점)"):format(math.abs(w.x - door.x)))
-	end
-end
-for _, m in ridge.mobs do
-	expect(not (m.y == door.y and math.abs(m.x - door.x) < 48), "아치 곁에 몬스터가 없다")
-end
-local room0 = SCENES.scenes.r2b5
-expect(room0 ~= nil and room0.bosses ~= nil and room0.bosses[1].kind == "shadowarcher" and #room0.mobs == 0, "보스 방에는 그 보스만")
-local def = COMBAT.mobs.shadowarcher
-expect(def ~= nil and def.boss and def.story and def.story.week and def.story.week.normal and def.story.week.hard, "싸움 자료와 노말 · 하드")
-local char = CHARS.chars[def.sprite]
-for _, clip in { "idle", "run", "shot", "sky", "trap", "leap", "pierce", "roar", "death" } do
-	expect(char and char.clips[clip] ~= nil, "동작 그림 " .. clip)
-end
-local P = {}
-for _, p in def.story.patterns do
-	P[p.id] = p
-	if p.clip then
-		expect(char.clips[p.clip] ~= nil and def.story.anim[p.clip] ~= nil and def.story.anim[p.clip].hit ~= nil, ("%s: 동작 %s과 그 치는 장"):format(p.id, p.clip))
-	end
-end
-for _, id in { "shot", "volley", "rain", "trap", "thorns", "hop", "retreat", "pierce", "pierceHigh", "hunt" } do
-	expect(P[id] ~= nil, "패턴 " .. id)
-end
-expect(P.hop.only and P.hop.leap.back > 0 and not P.hop.zone, "물러서기는 연속기 안에서만 · 뒤로 뛴다 · 치지 않는다")
-expect(P.retreat.chain[1] == "hop" and P.retreat.chain[2] == "volley" and P.retreat.reach ~= nil, "가까이 붙으면: 물러서기 → 네 발 연사(2026-10-27)")
-expect(P.pierceHigh.wave.lift > 0 and P.pierceHigh.wave.fly > P.pierceHigh.wave.lift, "높은 관통 화살: 뜬 발만 맞는다 · 머리 높이로 그린다")
-expect((def.story.fall or 0) > 0, "쓰러지는 동작이 다 보일 때까지 치우지 않는다")
-local q = Quests.def("wq05")
-expect(q ~= nil and q.big and q.after == "r2m7" and q.steps[1].type == "use", "보스 퀘스트: 「그림자 능선」 뒤 · 아치에 손 대기")
-
--- ---- ② 들어가기 ----
-local now = 1_800_000_000
-local h = Hero.new(1, "riven")
-Hero.setLevel(h, 52)
-h.rift = h.rift or {}
-eq(Weekly.canEnter(h, b, "normal", now), Weekly.DATA.words.closed, "보스 퀘스트를 끝내기 전에는 문이 닫혀 있다")
-h.quests.wq05 = { done = true, c = {} }
-eq(Weekly.canEnter(h, b, "normal", now), nil, "끝냈으면 노말에 들어간다(혼자도)")
-expect(Weekly.canEnter(h, b, "hard", now) ~= nil, "하드는 레벨이 모자라다(Lv." .. b.hard.need .. ")")
-Hero.setLevel(h, b.hard.need)
-eq(Weekly.canEnter(h, b, "hard", now), nil, "레벨이 되면 하드도")
--- 실패하면 다시 들어간다(격파를 적지 않는다) · 격파는 노말이나 하드 하나로 그 주에 끝
-eq(Weekly.canEnter(h, b, "normal", now), nil, "실패한 뒤에도 다시 들어간다")
-expect(Weekly.mark(h.rift, b.id, "normal", now), "노말 격파를 적는다")
-eq(Weekly.canEnter(h, b, "hard", now), Weekly.DATA.words.done, "노말을 격파한 주에는 하드도 끝")
-eq(Weekly.canEnter(h, b, "normal", now + 7 * 86400), nil, "다음 주(목요일 0시 뒤)에는 다시")
-
--- ---- ③ 새 셈 ----
-do -- 물러서기: 겨눈 사람의 반대쪽으로 back점(방 안으로 당긴다) · 보는 쪽은 겨눈 쪽 그대로
-	local land, d = BossPat.leapTo(P.hop, 400, -1, 460, 96, 704)
-	eq(land, 400 - P.hop.leap.back, "오른쪽의 사람에게서 왼쪽으로 뛴다")
-	eq(d, 1, "내려앉아서도 사람을 본다")
-	land = BossPat.leapTo(P.hop, 150, 1, 90, 96, 704)
-	eq(land, math.min(704, 150 + P.hop.leap.back), "왼쪽의 사람에게서 오른쪽으로")
-	land = BossPat.leapTo(P.hop, 120, 1, 200, 96, 704)
-	eq(land, 96, "벽 밖으로는 뛰지 않는다")
-end
-
-local scene = SCENES.scenes.r2b5
-local FLOOR = scene.spawn.y
-local function bossOf(room)
-	for _, m in room.bosses do
-		if m.kind == "shadowarcher" then
-			return m
-		end
-	end
-	return nil
-end
-local function hurts(events, id): number
-	local n = 0
-	for _, e in events do
-		if e.type == "hurt" and e.hero == id then
-			n += 1
-		end
-	end
-	return n
-end
-local function idx(id: string): number
-	for i, p in def.story.patterns do
-		if p.id == id then
-			return i
-		end
-	end
-	error(id)
-end
--- 방을 열고 보스가 서서 쉬는 때까지(사람은 멀리 — 다가오지 않게 keep 밖)
-local function open(seed: number, hx: number)
-	local room = Room.new("r2b5#wn" .. seed, scene, Random.new(seed))
-	local p = Hero.new(seed, "riven")
-	Hero.setLevel(p, 52)
-	p.x, p.y = hx, FLOOR
-	p.invuln = 0
-	local heroes = { [seed] = p }
-	for _ = 1, 30 do
-		room:step(heroes, DT)
-	end
-	local m = bossOf(room)
-	return room, p, heroes, m
-end
--- 그 패턴을 지금 시작해 seconds 동안(사람의 높이는 y로 붙잡아 둔다 — 뛰는 중 · 서 있음)
-local function play(room, p, heroes, m, id: string, y: number, seconds: number)
-	room:bossBegin(m, idx(id), nil, p)
-	local events = {}
-	for _ = 1, math.floor(seconds / DT) do
-		p.y = y
-		p.invuln = 0
-		p.hp = p.maxHp or p.hp
-		for _, e in room:step(heroes, DT) do
-			table.insert(events, e)
-		end
-		if m.state == "idle" and m.rest > 0 and #(room.waves or {}) == 0 then
-			break
-		end
-		if m.state == "idle" then
-			m.rest = math.max(m.rest, 5) -- 그 패턴 하나만 본다(쉬는 틈이 화살이 날아가는 시간보다 짧다 — 2026-10-27)
-		end
-	end
-	return events
-end
-do
-	local room, p, heroes, m = open(11, 260)
-	expect(m ~= nil and not m.away, "주간의 방에 들어서면 보스가 선다")
-	eq(room.weekly and room.weekly.mode, "normal", "#wn = 노말")
-	-- 물러서기: 가까이 붙은 사람에게서 뒤로
-	p.x = m.x - 60
-	local x0 = m.x
-	play(room, p, heroes, m, "hop", FLOOR, 1.6)
-	expect(m.x >= x0 + P.hop.leap.back - 2 or m.x >= m.b - 1, ("뒤로 크게 뛰었다(%.0f → %.0f)"):format(x0, m.x))
-end
-do -- 낮은 화살(조준 사격): 서 있으면 맞고, 떠 있으면 넘는다
-	local room, p, heroes, m = open(12, 260)
-	local ev = play(room, p, heroes, m, "shot", FLOOR, 4)
-	eq(hurts(ev, 12), 1, "서 있으면 낮은 화살에 한 번 맞는다")
-	room, p, heroes, m = open(13, 260)
-	ev = play(room, p, heroes, m, "shot", FLOOR - 30, 4)
-	eq(hurts(ev, 13), 0, "뛰어 떠 있으면 넘는다")
-end
-do -- 높은 화살(높은 관통 화살 — 새 셈): 서 있으면 머리 위로 지나가고, 뛰면 맞는다
-	local room, p, heroes, m = open(14, 260)
-	m.hp = m.maxHp * 0.4 -- 체력 절반 아래의 패턴
-	m.raged = true
-	local ev = play(room, p, heroes, m, "pierceHigh", FLOOR, 4)
-	eq(hurts(ev, 14), 0, "서 있으면 머리 위로 지나간다")
-	room, p, heroes, m = open(15, 260)
-	m.hp, m.raged = m.maxHp * 0.4, true
-	ev = play(room, p, heroes, m, "pierceHigh", FLOOR - 30, 4)
-	eq(hurts(ev, 15), 1, "뛰어 떠 있으면 맞는다")
-end
-do -- 네 발 연사(2026-10-27): 화살 넷(서 있으면 넷 다 맞는다 — 간격이 맞은 뒤 다시 맞지 않는 시간보다 길다)
-	local room, p, heroes, m = open(16, 260)
-	local ev = play(room, p, heroes, m, "volley", FLOOR, 5)
-	eq(hurts(ev, 16), 4, "화살 넷")
-	expect(P.volley.wave.gap > COMBAT.rules.invuln, ("연사의 간격 %.2f초 > 맞은 뒤 무적 %.2f초(넷이 다 들어간다)"):format(P.volley.wave.gap, COMBAT.rules.invuln))
-end
-
--- ---- 검은 가시밭(즉사 — 2026-10-27 사용자: "보스가 화살이 안맞는 안쪽라인이있잖아 그 안쪽라인을 때리는 즉사패턴도 있어야해") ----
---  안쪽 줄 = 화살이 떠나는 자리(앞 80점)보다 안 · 몸의 뒤. 거기 있으면 체력과 상관없이 쓰러진다 · 뛰어도 못 넘는다 · 밖이면 맞지 않는다 · 생존기(무적)는 막는다
-do
-	local T = P.thorns
-	expect(T.kill == true and T.zone.from <= -P.shot.wave.at and T.zone.to >= P.shot.wave.at, "가시밭은 즉사 · 화살이 떠나는 자리(앞 80점)와 몸의 뒤를 다 덮는다")
-	expect(T.reach ~= nil and T.reach >= P.shot.wave.at and T.reach <= T.zone.to, "안쪽 줄에 붙은 사람이 있을 때 쓴다")
-	expect(T.zone.up > 57, "가시가 뛰는 높이(57점)보다 높다 — 뛰어서는 못 넘는다")
-	expect(T.tell * 92 >= T.zone.to + 5, ("예고 %.1f초 동안 달리면(초당 92점) 가운데에서도 밖으로 나간다"):format(T.tell))
-	local function dead(ev, id)
-		for _, e in ev do
-			if e.type == "hurt" and e.hero == id and e.dead then
-				return true
-			end
-		end
-		return false
-	end
-	local function try(seed: number, dx: number, y: number, guard: boolean?)
-		local room, p, heroes, m = open(seed, 260)
-		p.maxHp, p.hp = 1000000, 1000000 -- 체력이 아무리 많아도
-		p.x = m.x + dx
-		if guard then
-			Buffs.give(p, "rv_slip", 1, p.x, p.y) -- 리븐의 그림자 숨기(3초 무적)
-		end
-		local ev = play(room, p, heroes, m, "thorns", y, 3)
-		return dead(ev, seed), hurts(ev, seed)
-	end
-	local d, n = try(31, -60, FLOOR)
-	expect(d, "앞의 안쪽 줄(60점)에서는 체력이 백만이어도 쓰러진다")
-	d = try(32, 90, FLOOR)
-	expect(d, "몸의 뒤(90점)에서도 쓰러진다")
-	d = try(33, -40, FLOOR - 50)
-	expect(d, "뛰어 50점 떠 있어도 쓰러진다")
-	d, n = try(34, -130, FLOOR)
-	expect(not d and n == 0, "안쪽 줄 밖(130점)이면 맞지 않는다")
-	d, n = try(35, -40, FLOOR, true)
-	expect(d, "생존기(무적)가 걸려 있어도 쓰러진다(2026-11-05 사용자 \"유틸들로 보스 기믹을 씹는경우는 없어야한다 트루데미지로\" — 그 전: 막았다)")
-end
-
--- ---- ⑤ 예고(2026-11-09 사용자: "그냥 단색 희미한 영역만 보이는거야" — 예고 = 맞을 자리의 희미한 단색 칠 하나 · 보스마다 다른 것은 머리 위 표시뿐) ----
---  그 전(2026-10-27 "너무 똑같잖아 달라야지")의 조준선 · 조준경 · 수정 씨앗 · 가시밭의 모양은 뺐다 — 머리 위의 조준 십자선만 남았다
-do
-	local BossFx = req("ReplicatedStorage/shared/lune/bossfx")
-	eq(def.story.mark, "archer", "그림자 사수의 머리 위 표시")
-	local function canvas()
-		local c = { rects = {}, color = 0, a = 1 }
-		function c:style(v)
-			self.color = v
-		end
-		function c:alpha(v)
-			self.a = v
-		end
-		function c:rect(x, y, w, hh)
-			table.insert(self.rects, { x = x, y = y, w = w, h = hh, c = self.color, a = self.a })
-		end
-		return c
-	end
-	local floorY = 176
-	for _, id in { "shot", "pierceHigh" } do
-		local p = P[id]
-		local c = canvas()
-		BossFx.tell(c, 400, floorY, -1, p, 0.5, 96, 704, nil, nil, "archer")
-		local band = c.rects[1]
-		expect(#c.rects == 1 and band.y == floorY - p.wave.up and band.y + band.h == floorY - BossFx.liftDrawn(p.wave.lift) and band.a < 0.3, ("%s: 날아갈 길의 희미한 칠 하나 = 몸이 닿으면 맞는 높이(발 %d ~ %d — 2026-12-02 아래 끝 = lift + 몸 17)"):format(id, p.wave.lift or 0, p.wave.up))
-	end
-	for _, grid in { false, true } do
-		local c = canvas()
-		BossFx.spot(c, 300, floorY, 14, 50, 0.6, nil, nil, "archer", grid)
-		local r = c.rects[1]
-		expect(#c.rects == 1 and r.x == 300 - 14 and r.w == 28 and r.y == floorY - 50 and r.h == 50, (if grid then "수정 덫" else "화살비") .. ": 표시된 자리 = 기둥 칠 하나(x ± r · 높이 up)")
-	end
-	-- 검은 가시밭(즉사): 판정의 넓이(몸의 양쪽 104점 · 높이 90) 그대로 칠 하나
-	do
-		local T = P.thorns
-		local c = canvas()
-		BossFx.tell(c, 400, floorY, -1, T, 0.5, 96, 704, nil, nil, "archer")
-		local lo, hi = 400 - T.zone.to, 400 - T.zone.from
-		local r = c.rects[1]
-		expect(#c.rects == 1 and r.x == lo and r.w == hi - lo and r.y == floorY - T.zone.up and r.h == T.zone.up, ("가시밭: 판정의 넓이(%d ~ %d · 높이 %d) 그대로 칠 하나"):format(lo, hi, T.zone.up))
-	end
-	do -- 머리 위: 조준 십자선(다른 보스의 「!」와 다르다)
-		local c, cA = canvas(), canvas()
-		BossFx.tell(c, 400, floorY, -1, P.shot, 0.5, 96, 704, 100, nil, "archer")
-		BossFx.tell(cA, 400, floorY, -1, P.shot, 0.5, 96, 704, 100, nil, nil)
-		expect(#c.rects > 1 and #c.rects ~= #cA.rects, "머리 위의 표시가 다른 보스와 다르다")
-	end
-end
-
-end)
-runTest('108_lune_fallenknight', function()
--- 「달의 계승자」 — 타락한 부단장(망령 기사): 문으로 들어가는 둘째 보스전(2026-10-28).
---  사용자: "다음보스 작업 들어가자" → 고른 것 「① 타락한 부단장 (추천)」(민트 눈 · 곧은 대검 · 뿔피리 · 찢긴 망토)
---  보는 것: ① 자료(문 = 성당 제단 앞의 타는 제단 · 보스 방 기사단 납골당 · 보스 퀘스트 · 동작 열 · 이펙트 · 메인 「타락한 부단장」은 그대로 할 수 있다)
---   ② 들어가기(퀘스트 · 레벨 · 한 주에 노말이나 하드 하나) ③ 패턴마다 피하는 법(물러선다 · 뛴다 · 그대로 선다 · 표시 밖으로) ④ 그 보스만의 예고(mark "knight")
-local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
-local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
-local ITEMS = req("ReplicatedStorage/shared/lune/data/items.generated")
-local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-local Room = req("ReplicatedStorage/shared/lune/sim/room")
-local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
-local Weekly = req("ReplicatedStorage/shared/lune/sim/weekly")
-local BossPat = req("ReplicatedStorage/shared/lune/sim/bosspat")
-local DT = 1 / 20
-
--- ---- ① 자료 ----
-local b = Weekly.boss("fallenknight")
-expect(b ~= nil and b.room == "r2c5" and b.quest == "wq01" and b.door.scene == "r2c4", "타락한 부단장: 방 기사단 납골당 · 보스 퀘스트 · 문은 성당 제단 앞")
-local altar = SCENES.scenes.r2c4
-local door
-for _, p in altar.portals do
-	if p.weekly == "fallenknight" then
-		door = p
-	end
-end
-expect(door ~= nil and math.abs(door.x - 582) <= 2 and door.y == 10 * 16, "문 = 두 단 위의 타는 제단 자리(36.4칸 · 10줄)")
-expect(door ~= nil and door.done == "wq01", "그 문은 보스 퀘스트를 끝내야 열린다")
-local room0 = SCENES.scenes.r2c5
-expect(room0 ~= nil and room0.bosses ~= nil and room0.bosses[1].kind == "fallenknight" and #room0.mobs == 0, "보스 방에는 그 보스만")
-local back
-for _, p in room0.portals do
-	if p.to == "r2c4" then
-		back = p
-	end
-end
-expect(back ~= nil, "보스 방의 왼쪽 문 = 성당 제단 앞으로")
-local def = COMBAT.mobs.fallenknight
-expect(def ~= nil and def.boss and def.story and def.story.week and def.story.week.normal and def.story.week.hard, "싸움 자료와 노말 · 하드")
-eq(def.story.week.normal.lv, 60, "노말 보스 Lv.60")
-eq(def.story.week.hard.lv, 80, "하드 보스 Lv.80")
-local char = CHARS.chars[def.sprite]
-for _, clip in { "idle", "run", "thrust", "cleave", "sweep", "horn", "pages", "leap", "roar", "death" } do
-	expect(char and char.clips[clip] ~= nil, "동작 그림 " .. clip)
-end
-for _, clip in { "fx_thrust", "fx_cleave", "fx_sweep", "fx_horn", "fx_shock", "fx_blade", "fx_bladeHigh", "fx_launch", "fx_page", "fx_pyre", "fx_plunge", "fx_roar", "fx_jump", "fx_land" } do
-	expect(char and char.clips[clip] ~= nil, "이펙트 그림 " .. clip)
-end
-local P = {}
-for _, p in def.story.patterns do
-	P[p.id] = p
-	if p.clip then
-		expect(char.clips[p.clip] ~= nil and def.story.anim[p.clip] ~= nil and def.story.anim[p.clip].hit ~= nil, ("%s: 동작 %s과 그 치는 장"):format(p.id, p.clip))
-	end
-end
-for _, id in { "thrust", "cleave", "sweep", "horn", "pages", "leap", "waveLow", "waveHigh", "waves", "judgement", "pyre" } do
-	expect(P[id] ~= nil, "패턴 " .. id)
-end
-expect(P.waveLow.only and P.waveHigh.only, "낮은 · 높은 검기는 연속기 안에서만")
-expect(P.waves.chain[1] == "waveLow" and P.waves.chain[2] == "waveHigh" and P.waves.chain[3] == "waveLow" and P.waves.from == 0.5, "검기 세 줄 = 낮게 · 높게 · 낮게(체력 절반 아래)")
-expect(P.judgement.chain[1] == "thrust" and P.judgement.chain[2] == "cleave" and P.judgement.chain[3] == "leap", "심판 = 찌르기 → 내려베기 → 도약")
-expect(P.waveHigh.wave.lift > 0 and not P.waveLow.wave.lift, "높은 검기는 뜬 발만 맞는다")
-expect(P.sweep.zone.from < 0 and P.sweep.zone.up < 57, "땅 가르기: 등 뒤도 치고 · 뛰는 높이(57점)보다 낮다")
-expect(P.thrust.zone.up > 57, "찌르기는 뛰어서 넘지 못한다(물러선다)")
-expect(P.leap.act >= P.leap.leap.time, "도약: 굳는 시간이 공중에 있는 시간보다 길다(공중에서 끝나지 않는다)")
-eq(def.story.mark, "knight", "그 보스만의 예고 모양")
-expect((def.story.fall or 0) > 0, "쓰러지는 동작이 다 보일 때까지 치우지 않는다")
-local q = Quests.def("wq01")
-expect(q ~= nil and q.big and q.after == "r2m9" and q.steps[1].type == "use", "보스 퀘스트: 「타락한 부단장」(메인) 뒤 · 타는 제단에 손 대기")
-local main = Quests.def("r2m9")
-expect(main ~= nil and main.steps[1].type ~= "boss", "메인 「타락한 부단장」은 보스와 싸우지 않는다(이야기만 — 2026-10-24 규칙)")
-local pv
-for _, u in ITEMS.UNIQUES or {} do
-	if u.id == "vice_pauldron" then
-		pv = u
-	end
-end
-expect(pv ~= nil and pv.slot == "shoulder" and pv.stage == 80, "하드의 귀한 장신구 = 검은 맹세 견장(견장 · Lv.80)")
-
--- ---- ② 들어가기 ----
-local now = 1_800_000_000
-local h = Hero.new(1, "riven")
-Hero.setLevel(h, 58)
-h.rift = h.rift or {}
-eq(Weekly.canEnter(h, b, "normal", now), Weekly.DATA.words.closed, "보스 퀘스트를 끝내기 전에는 문이 닫혀 있다")
-h.quests.wq01 = { done = true, c = {} }
-eq(Weekly.canEnter(h, b, "normal", now), nil, "끝냈으면 노말에 들어간다(혼자도)")
-expect(Weekly.canEnter(h, b, "hard", now) ~= nil, "하드는 레벨이 모자라다(Lv." .. b.hard.need .. ")")
-Hero.setLevel(h, b.hard.need)
-eq(Weekly.canEnter(h, b, "hard", now), nil, "레벨이 되면 하드도")
-expect(Weekly.mark(h.rift, b.id, "hard", now), "하드 격파를 적는다")
-eq(Weekly.canEnter(h, b, "normal", now), Weekly.DATA.words.done, "하드를 격파한 주에는 노말도 끝")
-local ws = Weekly.boss("shadowarcher")
-h.quests.wq05 = { done = true, c = {} }
-eq(Weekly.canEnter(h, ws, "normal", now), nil, "다른 보스(그림자 사수)의 한 주와는 따로")
-eq(Weekly.canEnter(h, b, "normal", now + 7 * 86400), nil, "다음 주(목요일 0시 뒤)에는 다시")
-
--- ---- ③ 패턴마다 피하는 법 ----
-local scene = SCENES.scenes.r2c5
-local FLOOR = scene.spawn.y
-local function bossOf(room)
-	for _, m in room.bosses do
-		if m.kind == "fallenknight" then
-			return m
-		end
-	end
-	return nil
-end
-local function hurts(events, id): number
-	local n = 0
-	for _, e in events do
-		if e.type == "hurt" and e.hero == id then
-			n += 1
-		end
-	end
-	return n
-end
-local function idx(id: string): number
-	for i, p in def.story.patterns do
-		if p.id == id then
-			return i
-		end
-	end
-	error(id)
-end
-local function open(seed: number, hx: number)
-	local room = Room.new("r2c5#wn" .. seed, scene, Random.new(seed))
-	local p = Hero.new(seed, "riven")
-	Hero.setLevel(p, 60)
-	p.x, p.y = hx, FLOOR
-	p.invuln = 0
-	local heroes = { [seed] = p }
-	for _ = 1, 30 do
-		room:step(heroes, DT)
-	end
-	return room, p, heroes, bossOf(room)
-end
--- 그 패턴을 지금 시작해 seconds 동안(사람은 그 자리 · 그 높이에 붙잡아 둔다 — 뛰는 중 · 서 있음)
-local function play(room, p, heroes, m, id: string, x: number, y: number, seconds: number)
-	p.x = x
-	room:bossBegin(m, idx(id), nil, p)
-	local events = {}
-	for _ = 1, math.floor(seconds / DT) do
-		p.x, p.y = x, y
-		p.invuln = 0
-		p.hp = p.maxHp or p.hp
-		for _, e in room:step(heroes, DT) do
-			table.insert(events, e)
-		end
-		if m.state == "idle" then
-			m.rest = math.max(m.rest, 5) -- 그 패턴 하나만 본다
-		end
-	end
-	return events
-end
--- (보스는 오른쪽 560점에서 왼쪽을 본다 — 「앞」 = 보스의 왼쪽)
-do
-	local room, p, heroes, m = open(21, 260)
-	expect(m ~= nil and not m.away, "주간의 방에 들어서면 보스가 선다")
-	eq(room.weekly and room.weekly.mode, "normal", "#wn = 노말")
-end
-local function front(m, d: number): number
-	return m.x + (if m.dir > 0 then d else -d)
-end
-do -- 대검 찌르기: 앞의 긴 띠(가슴 높이) — 띠 안이면 맞고 · 뛰어도 맞고 · 띠 끝 밖이면 안 맞는다
-	local room, p, heroes, m = open(22, 260)
-	eq(hurts(play(room, p, heroes, m, "thrust", front(m, 100), FLOOR, 2.5), 22), 1, "찌르기: 앞 100점에서 맞는다")
-	room, p, heroes, m = open(23, 260)
-	eq(hurts(play(room, p, heroes, m, "thrust", front(m, 100), FLOOR - 30, 2.5), 23), 1, "찌르기: 뛰어 30점 떠 있어도 맞는다")
-	room, p, heroes, m = open(24, 260)
-	eq(hurts(play(room, p, heroes, m, "thrust", front(m, 215), FLOOR, 2.5), 24), 0, "찌르기: 띠 끝 밖(앞 215점)이면 안 맞는다")
-end
-do -- 땅 가르기: 낮게 · 등 뒤도 — 서 있으면 맞고 뛰면 넘는다
-	local room, p, heroes, m = open(25, 260)
-	eq(hurts(play(room, p, heroes, m, "sweep", front(m, 60), FLOOR, 2.5), 25), 1, "땅 가르기: 서 있으면 맞는다")
-	room, p, heroes, m = open(26, 260)
-	eq(hurts(play(room, p, heroes, m, "sweep", front(m, -30), FLOOR, 2.5), 26), 1, "땅 가르기: 등 뒤 30점에서도 맞는다")
-	room, p, heroes, m = open(27, 260)
-	eq(hurts(play(room, p, heroes, m, "sweep", front(m, 60), FLOOR - 30, 2.5), 27), 0, "땅 가르기: 뛰어 떠 있으면 넘는다")
-end
-do -- 뿔피리: 몸 둘레(양쪽 50점) + 바닥을 따라 양쪽으로 퍼지는 충격파(낮다 — 뛰어넘는다)
-	local room, p, heroes, m = open(28, 260)
-	eq(hurts(play(room, p, heroes, m, "horn", front(m, 200), FLOOR, 4), 28), 1, "뿔피리: 멀리 서 있어도 충격파에 한 번 맞는다")
-	room, p, heroes, m = open(29, 260)
-	eq(hurts(play(room, p, heroes, m, "horn", front(m, 200), FLOOR - 30, 4), 29), 0, "뿔피리: 충격파는 뛰어 넘는다")
-	room, p, heroes, m = open(30, 260)
-	eq(hurts(play(room, p, heroes, m, "horn", front(m, -150), FLOOR, 4), 30), 1, "뿔피리: 등 뒤로도 퍼진다")
-end
-do -- 검기(체력 절반 아래의 「검기 세 줄」의 조각): 낮은 것은 뛰어넘고 · 높은 것은 그대로 서서 보낸다
-	local room, p, heroes, m = open(31, 260)
-	eq(hurts(play(room, p, heroes, m, "waveLow", front(m, 220), FLOOR, 3), 31), 1, "낮은 검기: 서 있으면 맞는다")
-	room, p, heroes, m = open(32, 260)
-	eq(hurts(play(room, p, heroes, m, "waveLow", front(m, 220), FLOOR - 30, 3), 32), 0, "낮은 검기: 뛰면 넘는다")
-	room, p, heroes, m = open(33, 260)
-	eq(hurts(play(room, p, heroes, m, "waveHigh", front(m, 220), FLOOR, 3), 33), 0, "높은 검기: 그대로 서 있으면 머리 위로 지나간다")
-	room, p, heroes, m = open(34, 260)
-	eq(hurts(play(room, p, heroes, m, "waveHigh", front(m, 220), FLOOR - 30, 3), 34), 1, "높은 검기: 뛰면 맞는다")
-end
-do -- 불타는 장부: 내 발밑에 떨어지는 종이 — 그 자리에 서 있으면 맞는다
-	local room, p, heroes, m = open(35, 260)
-	eq(hurts(play(room, p, heroes, m, "pages", 260, FLOOR, 3), 35), 1, "불타는 장부: 발밑의 종이에 맞는다")
-end
-do -- 망령 도약: 멀리 있어도 내가 선 자리에 내리꽂는다
-	local room, p, heroes, m = open(36, 260)
-	local x0 = m.x
-	eq(hurts(play(room, p, heroes, m, "leap", 260, FLOOR, 3.5), 36), 1, "망령 도약: 내가 선 자리에 꽂힌다")
-	expect(math.abs(m.x - x0) > 100, ("도약해서 다가왔다(%.0f → %.0f)"):format(x0, m.x))
-end
-do -- 금서의 불(방 전체 · 두 번): 불씨의 자리에 서 있으면 맞고, 불씨 사이(32점)에 서면 안 맞는다
-	local lo = BossPat.bounds(scene)
-	local sp = P.pyre.spots
-	local room, p, heroes, m = open(37, 260)
-	m.hp, m.raged = m.maxHp * 0.4, true
-	eq(hurts(play(room, p, heroes, m, "pyre", lo + sp.gap / 2 + sp.gap * 3, FLOOR, 4), 37), 1, "금서의 불: 불씨 자리에서 맞는다")
-	room, p, heroes, m = open(38, 260)
-	m.hp, m.raged = m.maxHp * 0.4, true
-	eq(hurts(play(room, p, heroes, m, "pyre", lo + sp.gap * 3 + sp.gap, FLOOR, 4), 38), 0, "금서의 불: 불씨 사이에 서면 안 맞는다")
-end
-
--- ---- ④ 예고(2026-11-09 사용자: "그냥 단색 희미한 영역만 보이는거야" — 예고 = 맞을 자리의 희미한 단색 칠 하나 · 보스마다 다른 것은 머리 위 표시뿐) — 판정의 칠 = 맞는 자리 그대로 ----
-do
-	local BossFx = req("ReplicatedStorage/shared/lune/bossfx")
-	local function canvas()
-		local c = { rects = {}, color = 0, a = 1 }
-		function c:style(v)
-			self.color = v
-		end
-		function c:alpha(v)
-			self.a = v
-		end
-		function c:rect(x, y, w, hh)
-			table.insert(self.rects, { x = x, y = y, w = w, h = hh, c = self.color, a = self.a })
-		end
-		return c
-	end
-	local floorY, X = 176, 400
-	local function fill(c, lo: number, hi: number, top: number, bottom: number)
-		for _, r in c.rects do
-			if r.a > 0.15 and r.a < 0.3 and r.x == lo and r.w == hi - lo and r.y == top and r.y + r.h == bottom then
-				return true
-			end
-		end
-		return false
-	end
-	for _, id in { "thrust", "cleave", "sweep", "horn" } do
-		local p = P[id]
-		local c = canvas()
-		BossFx.tell(c, X, floorY, -1, p, 0.5, 112, 704, 100, nil, "knight")
-		local lo, hi = X - p.zone.to, X - p.zone.from
-		expect(fill(c, lo, hi, floorY - p.zone.up, floorY), ("%s: 판정의 칠 = 맞는 자리(%d ~ %d · 높이 %d)"):format(id, lo, hi, p.zone.up))
-		local cOnly = canvas()
-		BossFx.tell(cOnly, X, floorY, -1, p, 0.5, 112, 704, nil, nil, "knight")
-		eq(#cOnly.rects, 1, id .. ": 칠 하나뿐(칼 · 초승달 같은 모양이 없다)")
-	end
-	for _, id in { "waveLow", "waveHigh" } do
-		local p = P[id]
-		local c = canvas()
-		BossFx.tell(c, X, floorY, -1, p, 0.5, 112, 704, 100, nil, "knight")
-		-- 맞는 몸(가운데 = 떠난 자리 + cx · ± w)이 지나가는 길 전부(2026-12-02 S586 — 왼쪽을 본다)
-		local c0 = X - (p.wave.at + (p.wave.cx or 0))
-		local x0 = math.clamp(c0 + p.wave.w, 112 - 20, 704 + 20)
-		local x1 = math.clamp(c0 - p.wave.range - p.wave.w, 112 - 20, 704 + 20)
-		expect(fill(c, math.floor(math.min(x0, x1) + 0.5), math.floor(math.max(x0, x1) + 0.5), floorY - p.wave.up, floorY - BossFx.liftDrawn(p.wave.lift)), ("%s: 검기의 칠 = 몸이 닿으면 맞는 높이(발 %d ~ %d — 2026-12-02 아래 끝 = lift + 몸 17)"):format(id, p.wave.lift or 0, p.wave.up))
-	end
-	do -- 도약: 꽂힐 자리(겨눈 사람에게서 aim만큼 못 미친 몸의 앞)
-		local p = P.leap
-		local c = canvas()
-		BossFx.tell(c, X, floorY, -1, p, 0.5, 112, 704, 100, 200, "knight")
-		local land = math.clamp(200 + p.leap.aim, 112, 704)
-		expect(fill(c, land - p.zone.to, land - p.zone.from, floorY - p.zone.up, floorY), "도약: 꽂힐 자리의 칠")
-	end
-	for _, grid in { false, true } do
-		local c = canvas()
-		BossFx.spot(c, 300, floorY, 14, 56, 0.6, nil, nil, "knight", grid)
-		expect(#c.rects == 1 and c.rects[1].x == 300 - 14 and c.rects[1].w == 28 and c.rects[1].h == 56, (if grid then "금서의 불" else "불타는 장부") .. ": 표시된 자리 = 기둥 칠 하나(x ± r · 높이 up)")
-	end
-	do -- 머리 위: 칼 표시(다른 보스의 「!」 · 그림자 사수의 조준 십자선과 다르다)
-		local c, cA, cX = canvas(), canvas(), canvas()
-		local p = P.cleave
-		BossFx.tell(c, X, floorY, -1, p, 0.5, 112, 704, 100, nil, "knight")
-		BossFx.tell(cA, X, floorY, -1, p, 0.5, 112, 704, 100, nil, nil)
-		BossFx.tell(cX, X, floorY, -1, p, 0.5, 112, 704, 100, nil, "archer")
-		local above = function(cc)
-			local n = 0
-			for _, r in cc.rects do
-				if r.y < floorY - 100 - 6 then
-					n += 1
-				end
-			end
-			return n
-		end
-		expect(above(c) > 0 and above(c) ~= above(cA) and above(c) ~= above(cX), "머리 위의 표시가 다른 보스들과 다르다")
-	end
-end
-
-end)
-runTest('110_lune_thiefboss', function()
--- 「달의 계승자」 — 불씨 도둑 두목: 문으로 들어가는 셋째 보스전 · 처음으로 기믹이 있는 보스(2026-10-28).
---  사용자: "오케이 불씨 도둑 두목으로 하고 여기서부터는 재밌는 기믹같은것도 넣어보자" → "다넣어보자" → "아니 바인드 잘거는것도 실력이야 그렇게 하고 기믹은 맘에든다 이대로 작업해보자"
---  보는 것: ① 자료(문 = 불씨 도둑의 소굴의 두목의 천막 · 보스 방 두목의 불씨 창고 · 보스 퀘스트 · 동작 열넷 · 기믹 · 폭탄 · 가짜 · 버프)
---   ② 들어가기 ③ 기믹 — 되받아치기(폭탄을 쳐서 되돌리면 휘청 · 단지가 깨진다) · 단지 털기(단지마다 덜 받는다 · 되찾은 불씨 = 모두에게 데미지 + · 다시 채우기) ·
---   연막 분신(진짜를 다섯 번 · 가짜를 치면 그을음 · 못 찾으면 불단지) · 낚아채기(끌어오고 버프를 턴다) · 큰 불단지(되돌린 폭탄으로 끊긴다)
---   ④ 바인드는 기믹 동작 중에도 걸린다 ⑤ 그 보스만의 예고(mark "thief")
-local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
-local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
-local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-local Room = req("ReplicatedStorage/shared/lune/sim/room")
-local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
-local Weekly = req("ReplicatedStorage/shared/lune/sim/weekly")
-local Buffs = req("ReplicatedStorage/shared/lune/sim/buffs")
-local Gim = req("ReplicatedStorage/shared/lune/sim/thiefgim")
-local DT = 1 / 20
-local PK = req("ReplicatedStorage/shared/lune/net/packets")
-expect(PK.Gim ~= nil and PK.Gim.Direction == "ServerToClient" and PK.Pull ~= nil and PK.Pull.Direction == "ServerToClient", "기믹의 신호 Gim · Pull이 신호 목록에 있다(없으면 화면이 「정의되지 않은 패킷」으로 멈춘다 — 2026-10-28 Play에서 났다)")
-
--- ---- ① 자료 ----
-local b = Weekly.boss("thiefboss")
-expect(b ~= nil and b.room == "r3b5" and b.quest == "wq06" and b.door.scene == "r3b3", "불씨 도둑 두목: 방 두목의 불씨 창고 · 보스 퀘스트 · 문은 불씨 도둑의 소굴")
-local den = SCENES.scenes.r3b3
-local door
-local thieves = 0
-for _, p in den.portals do
-	if p.weekly == "thiefboss" then
-		door = p
-	end
-end
-for _, m in den.mobs do
-	if m.kind == "thief" then
-		thieves += 1
-	end
-end
-expect(door ~= nil and math.abs(door.x - 437) <= 2 and door.y == 10 * 16, "문 = 오른쪽 낮은 단의 두목의 천막(27.3칸 · 10줄)")
-expect(door ~= nil and door.done == "wq06", "그 문은 보스 퀘스트를 끝내야 열린다")
-eq(thieves, 10, "소굴의 불씨 도둑은 문을 세운 뒤에도 열")
-local room0 = SCENES.scenes.r3b5
-expect(room0 ~= nil and room0.bosses ~= nil and room0.bosses[1].kind == "thiefboss" and #room0.mobs == 0, "보스 방에는 그 보스만")
-local back
-for _, p in room0.portals do
-	if p.to == "r3b3" then
-		back = p
-	end
-end
-expect(back ~= nil, "보스 방의 왼쪽 문 = 불씨 도둑의 소굴로")
-local def = COMBAT.mobs.thiefboss
-expect(def ~= nil and def.boss and def.story and def.story.week and def.story.week.normal and def.story.week.hard, "싸움 자료와 노말 · 하드")
-eq(def.story.week.normal.lv, 78, "노말 보스 Lv.78")
-eq(def.story.week.hard.lv, 98, "하드 보스 Lv.98")
-local char = CHARS.chars[def.sprite]
-for _, clip in { "idle", "run", "slash", "spin", "throw", "hook", "roll", "lift", "stagger", "roar", "refill", "smoke", "upcut", "death" } do
-	expect(char and char.clips[clip] ~= nil, "동작 그림 " .. clip)
-end
-local P = {}
-for _, p in def.story.patterns do
-	P[p.id] = p
-	if p.clip then
-		expect(char.clips[p.clip] ~= nil and def.story.anim[p.clip] ~= nil and def.story.anim[p.clip].hit ~= nil, ("%s: 동작 %s과 그 치는 장"):format(p.id, p.clip))
-	end
-end
-for _, id in { "slash", "spin", "bombs", "hook", "carpet", "roll", "rain", "bigjar", "smoke", "combo" } do
-	expect(P[id] ~= nil, "패턴 " .. id)
-end
-expect(P.combo.chain[1] == "slash" and P.combo.chain[2] == "spin" and P.combo.chain[3] == "bombs" and P.combo.from == 0.5, "도둑의 연속기 = 갈고리 베기 → 자루 돌리기 → 폭탄(체력 절반 아래)")
-expect(P.bigjar.from == 0.5 and P.smoke.from == 0.5 and P.rain.from == 0.5, "큰 불단지 · 연막 분신 · 화약 비는 체력 절반 아래")
-local loops = def.story.anim.loops
-expect(loops and loops.stagger and loops.refill, "휘청 · 다시 채우기는 그 동작의 장을 되풀이한다(loops)")
-eq(def.story.mark, "thief", "그 보스만의 예고 모양")
-local G = def.story.gimmick
-expect(G ~= nil and G.jars.n == 3 and G.bomb.kind == "thiefbomb" and G.decoy.kind == "thiefdecoy", "기믹: 단지 셋 · 불씨 폭탄 · 가짜 두목")
-expect(COMBAT.mobs.thiefbomb and COMBAT.mobs.thiefbomb.gim == "bomb" and CHARS.chars.thiefbomb ~= nil, "불씨 폭탄(졸개)과 그 그림")
-expect(COMBAT.mobs.thiefdecoy and COMBAT.mobs.thiefdecoy.gim == "decoy" and COMBAT.mobs.thiefdecoy.sprite == def.sprite, "가짜 두목 = 두목의 그림 그대로")
-local EB = Buffs.data[G.ember.buff]
-expect(EB ~= nil and EB.gim and EB.who == "none" and EB.fx.dmg > 0, "「화롯골의 불씨」 = 기믹만 거는 버프(배울 수 없다)")
-local q = Quests.def("wq06")
-expect(q ~= nil and q.big and q.after == "r3m5" and q.steps[1].type == "use", "보스 퀘스트: 「불씨 도둑의 소굴」(메인) 뒤 · 천막 걷기")
-local main = Quests.def("r3m5")
-expect(main ~= nil and main.steps[1].type ~= "boss", "메인 「불씨 도둑의 소굴」은 보스와 싸우지 않는다(이야기만 — 2026-10-24 규칙)")
-
--- ---- ② 들어가기 ----
-do
-	local now = 1_800_000_000
-	local h = Hero.new(1, "riven")
-	Hero.setLevel(h, 76)
-	h.rift = h.rift or {}
-	eq(Weekly.canEnter(h, b, "normal", now), Weekly.DATA.words.closed, "보스 퀘스트를 끝내기 전에는 문이 닫혀 있다")
-	h.quests.wq06 = { done = true, c = {} }
-	eq(Weekly.canEnter(h, b, "normal", now), nil, "끝냈으면 노말에 들어간다(혼자도)")
-	expect(Weekly.canEnter(h, b, "hard", now) ~= nil, "하드는 레벨이 모자라다(Lv." .. b.hard.need .. ")")
-	Hero.setLevel(h, b.hard.need)
-	eq(Weekly.canEnter(h, b, "hard", now), nil, "레벨이 되면 하드도")
-end
-
--- ---- ③ 기믹 ----
-local scene = SCENES.scenes.r3b5
-local FLOOR = scene.spawn.y
-local function bossOf(room)
-	for _, m in room.bosses do
-		if m.kind == "thiefboss" then
-			return m
-		end
-	end
-	return nil
-end
-local function idx(id: string): number
-	for i, p in def.story.patterns do
-		if p.id == id then
-			return i
-		end
-	end
-	error(id)
-end
-local function open(seed: number, hx: number)
-	local room = Room.new("r3b5#wn" .. seed, scene, Random.new(seed))
-	local p = Hero.new(seed, "riven")
-	Hero.setLevel(p, 78)
-	p.x, p.y = hx, FLOOR
-	p.invuln = 0
-	local heroes = { [seed] = p }
-	for _ = 1, 30 do
-		room:step(heroes, DT)
-	end
-	return room, p, heroes, bossOf(room)
-end
--- seconds 동안 방을 돌린다(사람은 x · y에 붙잡아 둔다 — x가 nil이면 가로는 그대로) · 보스는 그 패턴 하나만(쉬는 동안 다른 것을 고르지 않게)
-local function run(room, p, heroes, m, x: number?, y: number, seconds: number, events)
-	for _ = 1, math.floor(seconds / DT + 0.5) do
-		if x then
-			p.x = x
-		end
-		p.y = y
-		p.invuln = 0
-		p.hp = p.maxHp or p.hp
-		for _, e in room:step(heroes, DT) do
-			table.insert(events, e)
-		end
-		if m.state == "idle" then
-			m.rest = math.max(m.rest, 5)
-		end
-	end
-	return events
-end
-local function count(events, f): number
-	local n = 0
-	for _, e in events do
-		if f(e) then
-			n += 1
-		end
-	end
-	return n
-end
-local function gimOf(events, k: string): number
-	return count(events, function(e)
-		return e.type == "gim" and e.k == k
-	end)
-end
-local function hurtsOf(events, id): number
-	return count(events, function(e)
-		return e.type == "hurt" and e.hero == id
-	end)
-end
-local function liveBombs(m)
-	local list = {}
-	for _, a in m.gim.bombs do
-		if not a.away then
-			table.insert(list, a)
-		end
-	end
-	return list
-end
-local function front(m, d: number): number
-	return m.x + (if m.dir > 0 then d else -d)
-end
-
-do -- 들어서면: 단지 셋 · 폭탄 · 가짜는 아직 없다 · 단지 셋이면 받는 피해 x0.7
-	local room, _, _, m = open(40, 300)
-	expect(m ~= nil and m.gim ~= nil and m.gim.jars == 3, "들어서면 두목 등에 단지 셋")
-	eq(#liveBombs(m), 0, "처음에는 바닥에 폭탄이 없다")
-	eq(Gim.dmgIn(room, m, 1000, {}), 700, "단지 셋: 받는 피해 x0.7(단지 하나마다 −10%)")
-end
-do -- 불씨 폭탄: 던진 폭탄은 발밑에 떨어져 3초 뒤 터진다 — 그 자리에 서 있으면 맞는다
-	local room, p, heroes, m = open(41, 300)
-	room:bossBegin(m, idx("bombs"), nil, p)
-	local ev = run(room, p, heroes, m, 300, FLOOR, P.bombs.tell + G.bomb.fly + 0.2, {})
-	eq(gimOf(ev, "throw"), P.bombs.bombs.n, "폭탄 셋을 던진다")
-	eq(#liveBombs(m), P.bombs.bombs.n, "떨어진 폭탄 셋이 바닥에서 도화선이 탄다")
-	ev = run(room, p, heroes, m, 300, FLOOR, G.bomb.fuse + 0.3, {})
-	expect(gimOf(ev, "boom") == P.bombs.bombs.n and hurtsOf(ev, 41) >= 1, "치지 않으면 터진다 — 발밑의 폭탄에 맞는다")
-	eq(#liveBombs(m), 0, "터진 폭탄은 사라진다")
-end
-local emberRoom
-do -- 되받아치기: 폭탄을 치면 두목에게 되날아가 터진다 → 휘청(받는 피해 x1.3) · 단지 하나가 깨져 되찾은 불씨가 바닥에 · 두목 체력의 1%
-	local room, p, heroes, m = open(42, 300)
-	local mate = Hero.new(4200, "axion")
-	Hero.setLevel(mate, 78)
-	mate.x, mate.y = 150, FLOOR
-	heroes[4200] = mate
-	room:bossBegin(m, idx("bombs"), nil, p)
-	run(room, p, heroes, m, 300, FLOOR, P.bombs.tell + G.bomb.fly + 0.2, {})
-	local bomb = liveBombs(m)[1]
-	local hp0 = m.hp
-	local ok = room:strike(p, bomb, 10, p.x, {}, { hits = {} })
-	expect(ok and bomb.away, "폭탄을 치면 한 대에 쳐 낸다(체력 1)")
-	local ev = run(room, p, heroes, m, 300, FLOOR, G.bomb.back + 0.15, {})
-	expect(gimOf(ev, "bat") == 1 and gimOf(ev, "backhit") == 1, "쳐 낸 폭탄이 두목에게 되날아가 터진다")
-	eq(m.state, "stagger", "두목이 휘청한다")
-	eq(m.gim.jars, 2, "등의 단지 하나가 깨진다")
-	eq(hp0 - m.hp, math.floor(m.maxHp * G.bomb.self + 0.5), "두목 체력의 1%")
-	eq(#room.embers, 1, "깨진 단지에서 되찾은 불씨가 바닥에 떨어진다")
-	eq(Gim.dmgIn(room, m, 1000, {}), math.floor(1000 * (1 - G.jars.cut * 2) * G.stagger.mul + 0.5), "휘청 동안 x1.3 · 단지 둘 x0.8")
-	ev = run(room, p, heroes, m, 300, FLOOR, G.stagger.time + 0.2, {})
-	expect(gimOf(ev, "recover") == 1 and m.state ~= "stagger", "2.5초 뒤 일어선다")
-	-- 되찾은 불씨: 밟으면 방의 모두에게 「화롯골의 불씨」(데미지 +10% — 셋까지 겹친다)
-	local e = room.embers[1]
-	ev = run(room, p, heroes, m, e.x, FLOOR, 0.2, {})
-	expect(gimOf(ev, "ember") == 1 and #room.embers == 0, "되찾은 불씨를 밟으면 줍는다")
-	expect(p.buffs[G.ember.buff] ~= nil and p.buffs[G.ember.buff].pow == 1, "밟은 사람에게 「화롯골의 불씨」")
-	expect(mate.buffs[G.ember.buff] ~= nil and mate.buffs[G.ember.buff].pow == 1, "멀리 있는 파티원에게도(방의 모두)")
-	expect(math.abs(Buffs.dmg(mate) - 1.1) < 1e-6, "데미지 x1.1")
-	for _ = 1, 3 do
-		table.insert(room.embers, { id = 900 + #room.embers, x = e.x, y = FLOOR, t = 10 })
-		run(room, p, heroes, m, e.x, FLOOR, 0.1, {})
-	end
-	eq(p.buffs[G.ember.buff].pow, G.ember.max, "셋까지만 겹친다")
-	emberRoom = room
-end
-expect(emberRoom ~= nil, "되받아치기를 끝까지 봤다")
-do -- 다시 채우기: 체력 60% 아래로 쉬고 있으면 뒤쪽 불씨 더미로 달려가 3초 동안 단지를 다시 채운다(포효 없이)
-	local room, p, heroes, m = open(44, 300)
-	m.gim.jars = 1
-	m.hp = math.floor(m.maxHp * 0.55)
-	m.raged = true
-	m.state, m.rest = "idle", 5
-	local ev = run(room, p, heroes, m, 300, FLOOR, 0.1, {})
-	eq(gimOf(ev, "refill"), 1, "체력 60% 아래 — 다시 채우러 간다")
-	local fillX
-	for _ = 1, math.floor(((G.jars.stash - 560) / G.jars.run + G.jars.time + 0.5) / DT) do
-		run(room, p, heroes, m, 300, FLOOR, DT, ev)
-		if m.state == "refill" then
-			fillX = m.x
-		end
-	end
-	expect(fillX ~= nil and math.abs(fillX - G.jars.stash) <= 4, ("불씨 더미(%d점)에서 채웠다 — %s"):format(G.jars.stash, tostring(fillX)))
-	eq(m.gim.jars, G.jars.n, "단지가 다시 셋")
-	eq(gimOf(ev, "filled"), 1, "다 채웠다")
-	eq(count(ev, function(x) return x.type == "roar" end), 0, "포효 없이")
-end
-do -- 다시 채우는 중 바인드: 끊긴다(채운 만큼 그대로 — 여기서는 하나도 못 채웠다)
-	local room, p, heroes, m = open(45, 300)
-	m.gim.jars = 1
-	m.hp = math.floor(m.maxHp * 0.55)
-	m.raged = true
-	m.state, m.rest = "idle", 5
-	run(room, p, heroes, m, 300, FLOOR, (G.jars.stash - 560) / G.jars.run + 1.0, {})
-	expect(m.gim.refill ~= nil and m.state == "refill", "채우는 중")
-	m.bind = 1.5
-	local ev = run(room, p, heroes, m, 300, FLOOR, 0.1, {})
-	expect(m.gim.refill == nil and m.gim.jars == 1 and m.state == "idle", "바인드에 묶이면 채우기가 끊긴다(단지 하나 그대로)")
-	expect(gimOf(ev, "filled") == 1, "끊긴 것을 화면에 알린다")
-end
-do -- 연막 분신: 진짜에게 다섯 번 맞히면 연기가 걷히고 휘청 · 가짜를 치면 그을음(친 사람의 화면이 2초 어둡다)
-	local room, p, heroes, m = open(46, 300)
-	room:bossBegin(m, idx("smoke"), nil, p)
-	local ev = run(room, p, heroes, m, 300, FLOOR, P.smoke.tell + 0.2, {})
-	expect(gimOf(ev, "smoke") == 1 and m.gim.smoke ~= nil and m.state == "sneak", "연막탄을 내리치면 연기 속에 셋 — 진짜도 걷는다")
-	local decoys = {}
-	for _, d in m.gim.decoys do
-		if not d.away then
-			table.insert(decoys, d)
-		end
-	end
-	eq(#decoys, G.decoy.n, "가짜 둘")
-	local x0 = m.x
-	run(room, p, heroes, m, 300, FLOOR, 1.5, {})
-	expect(m.x ~= x0 and decoys[1].state == "run", "진짜와 가짜가 똑같이 걷는다(서 있는 것이 진짜가 아니다)")
-	local xs = { m.x, decoys[1].x, decoys[2].x }
-	table.sort(xs)
-	expect(xs[2] - xs[1] > 100 and xs[3] - xs[2] > 100, "셋이 방에 흩어진다")
-	room:strike(p, decoys[1], 10, p.x, {}, { hits = {} })
-	ev = run(room, p, heroes, m, 300, FLOOR, 0.1, {})
-	local pop
-	for _, e in ev do
-		if e.type == "gim" and e.k == "pop" then
-			pop = e
-		end
-	end
-	expect(pop ~= nil and pop.hero == 46 and pop.blind == G.decoy.blind and decoys[1].away, "가짜를 치면 그을음이 터진다 — 친 사람의 화면이 2초 어둡다")
-	for i = 1, G.decoy.need do
-		room:damageMob(m, 100, p.x, p.id)
-		if i < G.decoy.need then
-			expect(m.gim.smoke ~= nil, ("진짜를 %d번 — 아직 연기 속"):format(i))
-		end
-	end
-	expect(m.gim.smoke == nil and m.state == "stagger" and m.gim.stagger >= G.decoy.stagger - 0.01, "진짜를 다섯 번 맞히면 연기가 걷히고 3초 휘청")
-	eq(#(function()
-		local l = {}
-		for _, d in m.gim.decoys do
-			if not d.away then
-				table.insert(l, d)
-			end
-		end
-		return l
-	end)(), 0, "남은 가짜도 사라진다")
-end
-do -- 연막 분신: 8초 안에 못 찾으면 진짜가 겨눈 사람 둘레에 불단지를 떨어뜨린다
-	local room, p, heroes, m = open(47, 300)
-	room:bossBegin(m, idx("smoke"), nil, p)
-	local ev = run(room, p, heroes, m, 300, FLOOR, P.smoke.tell + G.decoy.time + G.decoy.drop.tell + 0.4, {})
-	expect(gimOf(ev, "clear") == 1 and gimOf(ev, "drop") == 1, "못 찾았다 — 불단지가 떨어진다")
-	expect(hurtsOf(ev, 47) >= 1, "그 자리에 서 있으면 맞는다")
-end
-do -- 연막 속 바인드: 진짜가 드러난다(찾은 것과 같다 — 휘청)
-	local room, p, heroes, m = open(48, 300)
-	room:bossBegin(m, idx("smoke"), nil, p)
-	run(room, p, heroes, m, 300, FLOOR, P.smoke.tell + 0.5, {})
-	expect(m.gim.smoke ~= nil, "연기 속")
-	m.bind = 1
-	local ev = run(room, p, heroes, m, 300, FLOOR, 0.1, {})
-	local clear
-	for _, e in ev do
-		if e.type == "gim" and e.k == "clear" then
-			clear = e
-		end
-	end
-	expect(m.gim.smoke == nil and clear ~= nil and clear.found, "바인드에 묶이면 연기가 걷히고 진짜가 드러난다")
-end
-do -- 낚아채기: 갈고리가 처음 닿은 사람을 두목 앞으로 끌어오고 버프 하나를 턴다 → 두목이 10초 동안 세진다
-	local room, p, heroes, m = open(49, 300)
-	local bid
-	for id, d in Buffs.data do
-		if not d.gim and (d.dur or 0) > 0 and d.fx and d.fx.dmg and not d.fx.guard then -- (생존기면 맞지 않는다 — 데미지 버프로)
-			bid = id
-			break
-		end
-	end
-	Buffs.give(p, bid, 1, p.x, p.y)
-	local x = front(m, 200)
-	room:bossBegin(m, idx("hook"), nil, p)
-	local ev = run(room, p, heroes, m, nil, FLOOR, 0.0, {})
-	p.x = x
-	ev = run(room, p, heroes, m, nil, FLOOR, P.hook.tell + 1.2, ev)
-	local pull
-	for _, e in ev do
-		if e.type == "pull" and e.hero == 49 then
-			pull = e
-		end
-	end
-	expect(pull ~= nil and math.abs(p.x - (m.x + m.dir * P.hook.hook.pull)) <= 1, ("끌려왔다(두목 앞 %d점) — 지금 %.0f · 두목 %.0f"):format(P.hook.hook.pull, p.x, m.x))
-	expect(hurtsOf(ev, 49) + count(ev, function(e) return e.type == "dodge" and e.hero == 49 end) == 1, "갈고리에 한 번 맞는다(리븐은 피하기도 한다)")
-	expect(p.buffs[bid] == nil and gimOf(ev, "steal") == 1, "걸린 버프 하나를 털렸다")
-	expect(math.abs(Gim.hitMul(room, m) - (1 + P.hook.hook.boost.dmg)) < 1e-6, "두목이 10% 세진다")
-	run(room, p, heroes, m, nil, FLOOR, P.hook.hook.boost.time + 0.2, {})
-	eq(Gim.hitMul(room, m), 1, "10초 뒤 원래대로")
-end
-do -- 낚아채기: 뛰어 떠 있으면 갈고리를 넘는다
-	local room, p, heroes, m = open(50, 300)
-	local x = front(m, 200)
-	room:bossBegin(m, idx("hook"), nil, p)
-	local ev = run(room, p, heroes, m, x, FLOOR - 40, P.hook.tell + 1.2, {})
-	expect(count(ev, function(e) return e.type == "pull" end) == 0 and hurtsOf(ev, 50) == 0, "뛰면 넘는다")
-end
-do -- 큰 불단지: 모으는 동안 던진 폭탄을 되돌리면 단지가 두목 위에서 깨져 끊긴다(4초 휘청 · 두목 체력의 1% + 3%)
-	local room, p, heroes, m = open(51, 300)
-	room:bossBegin(m, idx("bigjar"), nil, p)
-	run(room, p, heroes, m, 300, FLOOR, P.bigjar.bigjar.throwAt + G.bomb.fly + 0.2, {})
-	local list = liveBombs(m)
-	eq(#list, P.bigjar.bigjar.bombs, "모으는 동안 작은 폭탄 둘을 던진다")
-	local hp0 = m.hp
-	room:strike(p, list[1], 10, p.x, {}, { hits = {} })
-	local ev = run(room, p, heroes, m, 300, FLOOR, G.bomb.back + 0.15, {})
-	local bh
-	for _, e in ev do
-		if e.type == "gim" and e.k == "backhit" then
-			bh = e
-		end
-	end
-	expect(bh ~= nil and bh.jar, "되돌린 폭탄이 큰 불단지를 깼다")
-	eq(m.state, "stagger", "큰 불단지가 끊기고 휘청")
-	eq(hp0 - m.hp, math.floor(m.maxHp * G.bomb.self + 0.5) + math.floor(m.maxHp * P.bigjar.bigjar.self + 0.5), "두목 체력의 1% + 3%")
-	expect(m.gim.stagger >= G.stagger.jar - 0.2, "큰 불단지를 끊으면 4초 휘청")
-	ev = run(room, p, heroes, m, 300, FLOOR, P.bigjar.tell, ev)
-	eq(gimOf(ev, "bigjar"), 0, "방 전체가 터지지 않는다")
-end
-do -- 큰 불단지: 바인드로도 끊긴다
-	local room, p, heroes, m = open(52, 300)
-	room:bossBegin(m, idx("bigjar"), nil, p)
-	run(room, p, heroes, m, 300, FLOOR, 2.0, {})
-	m.bind = 1
-	local ev = run(room, p, heroes, m, 300, FLOOR, P.bigjar.tell, {})
-	eq(gimOf(ev, "bigjar"), 0, "바인드에 묶이면 큰 불단지가 끊긴다")
-end
-do -- 큰 불단지: 끊지 못하면 방 전체가 터진다(어디 서 있어도 맞는다)
-	local room, p, heroes, m = open(53, 140)
-	room:bossBegin(m, idx("bigjar"), nil, p)
-	local ev = run(room, p, heroes, m, 140, FLOOR, P.bigjar.tell + 0.5, {})
-	expect(gimOf(ev, "bigjar") == 1 and hurtsOf(ev, 53) >= 1, "5초를 다 모으면 방 전체가 터진다")
-end
-
--- ---- ⑤ 예고(2026-11-09 사용자: "그냥 단색 희미한 영역만 보이는거야" — 예고 = 맞을 자리의 희미한 단색 칠 하나 · 보스마다 다른 것은 머리 위 표시뿐) — 판정의 칠 = 맞는 자리 그대로 ----
-do
-	local BossFx = req("ReplicatedStorage/shared/lune/bossfx")
-	local function canvas()
-		local c = { rects = {}, color = 0, a = 1 }
-		function c:style(v)
-			self.color = v
-		end
-		function c:alpha(v)
-			self.a = v
-		end
-		function c:rect(x, y, w, hh)
-			table.insert(self.rects, { x = x, y = y, w = w, h = hh, c = self.color, a = self.a })
-		end
-		return c
-	end
-	local floorY, X = 176, 400
-	local function fill(c, lo: number, hi: number, top: number, bottom: number)
-		for _, r in c.rects do
-			if r.a > 0.15 and r.a < 0.3 and r.x == lo and r.w == hi - lo and r.y == top and r.y + r.h == bottom then
-				return true
-			end
-		end
-		return false
-	end
-	for _, id in { "slash", "spin" } do
-		local p = P[id]
-		local c = canvas()
-		BossFx.tell(c, X, floorY, -1, p, 0.5, 112, 704, 100, nil, "thief")
-		local lo, hi = X - p.zone.to, X - p.zone.from
-		expect(fill(c, lo, hi, floorY - p.zone.up, floorY), ("%s: 판정의 칠 = 맞는 자리(%d ~ %d · 높이 %d)"):format(id, lo, hi, p.zone.up))
-		local cOnly = canvas()
-		BossFx.tell(cOnly, X, floorY, -1, p, 0.5, 112, 704, nil, nil, "thief")
-		eq(#cOnly.rects, 1, id .. ": 칠 하나뿐(갈고리 · 자루 같은 모양이 없다)")
-	end
-	do -- 낚아채기: 갈고리가 날아갈 길(높이 0 ~ up)
-		local p = P.hook
-		local c = canvas()
-		BossFx.tell(c, X, floorY, -1, p, 0.5, 112, 704, 100, nil, "thief")
-		local x0 = X - p.hook.at
-		local x1 = math.clamp(x0 - p.hook.range, 112 - 20, 704 + 20)
-		expect(fill(c, math.floor(math.min(x0, x1) + 0.5), math.floor(math.max(x0, x1) + 0.5), floorY - p.hook.up, floorY), "낚아채기: 갈고리 길의 칠 = 맞는 높이")
-	end
-	do -- 굴러 박치기: 방 끝까지의 낮은 띠
-		local p = P.roll
-		local c = canvas()
-		BossFx.tell(c, X, floorY, -1, p, 0.5, 112, 704, 100, nil, "thief")
-		expect(fill(c, 112, X, floorY - p.dash.up, floorY), "굴러 박치기: 방 끝까지 · 높이 " .. p.dash.up)
-	end
-	do -- 큰 불단지: 방 전체(±999)는 방의 둘레까지(112 - 20 ~ 704 + 20) 칠 하나
-		local p = P.bigjar
-		local c = canvas()
-		BossFx.tell(c, X, floorY, -1, p, 0.5, 112, 704, nil, nil, "thief")
-		expect(#c.rects == 1 and c.rects[1].x == 92 and c.rects[1].x + c.rects[1].w == 724, "큰 불단지: 방의 둘레까지 칠 하나")
-	end
-	for _, grid in { false, true } do
-		local c = canvas()
-		BossFx.spot(c, 300, floorY, 14, 56, 0.6, nil, nil, "thief", grid)
-		expect(#c.rects == 1 and c.rects[1].x == 300 - 14 and c.rects[1].w == 28 and c.rects[1].h == 56, (if grid then "화약 비" else "폭탄 깔기") .. ": 표시된 자리 = 기둥 칠 하나(x ± r · 높이 up)")
-	end
-	do -- 머리 위: 불붙은 폭탄(다른 보스의 「!」 · 조준 십자선 · 칼과 다르다)
-		local c, cA, cK = canvas(), canvas(), canvas()
-		local p = P.slash
-		BossFx.tell(c, X, floorY, -1, p, 0.5, 112, 704, 100, nil, "thief")
-		BossFx.tell(cA, X, floorY, -1, p, 0.5, 112, 704, 100, nil, nil)
-		BossFx.tell(cK, X, floorY, -1, p, 0.5, 112, 704, 100, nil, "knight")
-		local above = function(cc)
-			local n = 0
-			for _, r in cc.rects do
-				if r.y < floorY - 100 - 6 then
-					n += 1
-				end
-			end
-			return n
-		end
-		expect(above(c) > 0 and above(c) ~= above(cA) and above(c) ~= above(cK), "머리 위의 표시가 다른 보스들과 다르다")
-	end
-end
-
--- ---- ⑥ 화면(client/lune/thiefView.luau): 서버의 Gim 신호마다 그림을 건다 — 신호 종류를 모두 넣어 오류 없이 돌고, 이 보스의 이펙트 그림을 트는가 ----
---  (2026-10-28: 신호 목록에 Gim이 없어 Play에서 화면이 멈췄다 — 그 뒤로 화면 쪽도 여기서 돌려 본다)
-do
-	-- 화면 틀 · 글씨 층 · UI 부품은 가짜(24_lune_mobsview와 같다) — 그리는 mobsView · bossView · thiefView는 진짜
-	local function label(name)
-		local l = { Name = name, Visible = false, ZIndex = 1, ImageTransparency = 0, Image = "" }
-		function l:Destroy() end
-		return l
-	end
-	local any = setmetatable({}, { __index = function() return "c" end })
-	MOCK("Client/lune/stage", { image = function(_, name) return label(name) end })
-	MOCK("Client/lune/overlay", { x = function(v) return v end, y = function(v) return v end, len = function(v) return v end })
-	MOCK("Client/lune/ui/ui", {
-		COLOR = any,
-		bar = function()
-			local b = { frame = label("bar"), fill = label("fill"), ratio = nil }
-			function b.set(_, r) b.ratio = r end
-			return b
-		end,
-		box = function() return label("box") end,
-		tag = function() local t = { Frame = label("tag"), Width = 40 } function t:Destroy() end return t end,
-	})
-	MOCK("Client/lune/ui/kit", { COLOR = any, box = function() return label("box") end })
-	MOCK("Client/lune/ui/itemCell", {})
-	MOCK("Client/modules/ui/pixelText", {})
-	local MobsView = req("Client/lune/mobsView")
-	local BossView = req("Client/lune/bossView")
-	local TV = req("Client/lune/thiefView")
-	local room3 = { mobs = {}, snap = {} }
-	for i, bb in room0.bosses do
-		room3.mobs[i] = { id = i, kind = bb.kind, lv = bb.lv, y = bb.y, maxHp = 1000, name = def.name, boss = true }
-		room3.snap[i] = { i, bb.x, -1, "idle", 0, 1000, 0, 0, 0 }
-	end
-	local v3 = MobsView.new({}, room3, {})
-	local adds3, sprites3 = {}, {}
-	local fx = setmetatable({
-		add = function(life, fn, opts)
-			table.insert(adds3, { life = life, fn = fn })
-		end,
-	}, {
-		__index = function()
-			return function() end
-		end,
-	})
-	local effectsFake = {
-		ghost = function() end,
-		play = function(_, who, clip, x, y, dir, opts)
-			local rec = { who = who, clip = clip, t = 0, life = 1 }
-			table.insert(sprites3, rec)
-			return rec
-		end,
-	}
-	local sounds = {} -- 보스의 소리(2026-10-28 — hooks.sfx로 부른 이름)
-	local bv = BossView.new(v3, { fx = fx, shakeA = 0, shakeT = 0 }, effectsFake, room0, { sfx = function(k) table.insert(sounds, k) end })
-	v3:apply({ { 1, 560, -1, "idle", 0, 1000, 0, 0, 0 } }, 10)
-	v3:update(10)
-	bv:update(0.016)
-	local floats, dims = 0, 0
-	local tv = TV.new(bv, {
-		me = 7,
-		words = G.words,
-		float = function() floats += 1 end,
-		dim = function() dims += 1 end,
-		body = function() return { x = 300, y = FLOOR } end,
-	})
-	local canvas = { style = function() end, alpha = function() end, rect = function() end }
-	local ok, err = pcall(function()
-		for _, e in {
-			{ k = "jars", jars = 3, smoke = false }, { k = "throw", x0 = 550, x = 320, y = FLOOR, t = 0.6 }, { k = "boom", x = 320, y = FLOOR },
-			{ k = "bat", x = 320, y = FLOOR, to = 560, toY = FLOOR, t = 0.4, hero = 7 }, { k = "backhit", x = 560, jar = false },
-			{ k = "stagger", t = 2.5 }, { k = "jar", jars = 2, ember = 1, x = 520, y = FLOOR }, { k = "ember", id = 1, hero = 7 },
-			{ k = "jar", jars = 1, ember = 2, x = 500, y = FLOOR }, { k = "emberGone", id = 2 }, { k = "recover" },
-			{ k = "refill", x = 680 }, { k = "filled", jars = 3 }, { k = "smoke", t = 8, x = 400, y = FLOOR }, { k = "jars", jars = 3, smoke = true },
-			{ k = "pop", x = 200, y = FLOOR, hero = 7, blind = 2 }, { k = "clear", found = true }, { k = "drop", x = 300, y = FLOOR, spread = 40, t = 1.2 },
-			{ k = "hook", id = 5, x = 544, y = FLOOR - 30, dir = -1, speed = 320, range = 360 }, { k = "hookEnd", id = 5, hero = 7 },
-			{ k = "steal", hero = 7, buff = "x" }, { k = "bigjar", x = 560 },
-		} do
-			TV.event(tv, e)
-		end
-		for _, a in adds3 do -- 건 그림들을 한 장씩 그려 본다(가운데쯤 · 끝 무렵)
-			a.fn(canvas, 0.5)
-			a.fn(canvas, 0.95)
-		end
-	end)
-	expect(ok, "신호를 모두 받아 그림을 그려도 오류가 없다 — " .. tostring(err))
-	local played = {}
-	for _, r in sprites3 do
-		played[r.clip] = (played[r.clip] or 0) + 1
-	end
-	for _, clip in { "fx_boom", "fx_jar", "fx_ember", "fx_smoke", "fx_soot" } do
-		expect((played[clip] or 0) > 0 and char.clips[clip] ~= nil, "기믹이 이 보스의 이펙트 그림을 튼다 — " .. clip)
-	end
-	expect(floats >= 4 and dims >= 2, ("말이 뜨고(%d) · 화면이 어두워진다(%d — 연막 · 그을음)"):format(floats, dims))
-	eq(tv.jars, 3, "머리 위의 남은 단지 = 서버가 알린 수")
-	expect(tv.hide == false, "연막이 걷히면 단지 칸이 다시 보인다")
-	local emberRec
-	for _, r in sprites3 do
-		if r.clip == "fx_ember" then
-			emberRec = r
-		end
-	end
-	expect(emberRec ~= nil and emberRec.t >= emberRec.life, "주운(또는 사라진) 바닥 불씨의 그림은 끝낸다")
-	local heard = {}
-	for _, k in sounds do
-		heard[k] = true
-	end
-	for _, k in { "boss_boom", "boss_glass", "boss_smoke", "boss_shot" } do
-		expect(heard[k], "기믹의 소리 " .. k)
-	end
-	-- 치는 순간의 소리: 갈고리 베기(예고 → 침) = 휘두르기 · 큰 불단지 = 터짐 · 쓰러짐
-	table.clear(sounds)
-	local t9 = 20
-	for _, st in { { "tell", "slash" }, { "act", "slash" }, { "idle", nil }, { "tell", "bigjar" }, { "act", "bigjar" }, { "dead", nil } } do
-		t9 += 0.5
-		v3:apply({ { 1, 560, -1, st[1], 0, if st[1] == "dead" then 0 else 1000, 0, 0, if st[2] then idx(st[2]) else 0 } }, t9)
-		v3:update(t9)
-		bv:update(0.016)
-	end
-	eq(table.concat(sounds, " "), "boss_swing boss_boom boss_down", "보스의 소리: 갈고리 베기 = 휘두르기 · 큰 불단지 = 터짐 · 쓰러짐")
-	eq(P.slash.sfx, "boss_swing", "패턴에 소리가 적혀 온다(공방 bosses.js BOSS_SFX)")
-	eq(P.carpet.spots.sfx, "boss_boom", "표시된 자리가 터질 때의 소리")
-end
-
-end)
-runTest('163_lune_twinboss', function()
--- 「달의 계승자」 — 쌍둥이 수문장: 빈 장신구 구간의 보스 · 같은 보스 둘이 한 방에 선다(2026-11-14 — 관리자만).
---  사용자: "지금 장신구 비어있는구간 저렙이랑 용암거인 사이에 빈 보스들 채우고 퀄리티도 훌륭해야한다"
---  보는 것: ① 자료(문 = 옛 수로의 쌍둥이 수문 · 방 = 수문 안 저수조에 둘 · 보스 퀘스트 = 도담의 「수문 열쇠」 뒤 · 관리자만 · 동작 여덟 · 패턴 여섯)
---   ② 하나가 쓰러지면 격파가 아니다 — 남은 쪽에 15초 시계 → 그 안에 남은 쪽도 쓰러뜨리면 격파
---   ③ 못 하면 쓰러진 짝이 절반의 체력으로 다시 선다(남은 쪽은 포효) ④ 홀로 남은 동안 쉬는 틈 0.7배
---   2026-11-27(사용자 "… 패턴도 독창적인 기막과 파훼하는 재미가 있어야해"): ⑤ 맞부딪히는 물막이 — 가운데에서 뛰어넘으면 둘이 맞부딪혀 한 무릎(더 아프다) · 서 있으면 맞고 둘 다 선다
---   ⑥ 수문 잠그기 — 쓰러진 수문장 곁에 서면 잠긴다(다시 서지 못한다 · 남은 쪽만 쓰러뜨리면 격파) ⑦ 이야기: 보스 퀘스트 → 「물이 돌아온 우물」
-local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
-local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
-local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-local Room = req("ReplicatedStorage/shared/lune/sim/room")
-local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
-local Weekly = req("ReplicatedStorage/shared/lune/sim/weekly")
-local Twin = req("ReplicatedStorage/shared/lune/sim/twingim")
-local DT = 1 / 20
-
--- ---- ① 자료 ----
-local b = Weekly.boss("sluicekeeper")
-expect(b ~= nil and b.room == "r4bm" and b.quest == "wq08" and b.door.scene == "r4bl", "쌍둥이 수문장: 방 수문 안 저수조 · 보스 퀘스트 · 문은 옛 수로")
-expect(b ~= nil and not b.dev and b.reveal == nil, "공개 — 퍼블리시하면 바로 열린다(2026-11-26 사용자: 일반 보스 라인)")
-local door
-for _, p in SCENES.scenes.r4bl.portals do
-	if p.weekly == "sluicekeeper" then
-		door = p
-	end
-end
-expect(door ~= nil and door.done == "wq08", "옛 수로의 쌍둥이 수문 = 보스의 문(보스 퀘스트를 끝내야 열린다)")
-local scene = SCENES.scenes.r4bm
-expect(scene ~= nil and scene.bosses ~= nil and #scene.bosses == 2 and #scene.mobs == 0, "보스 방에는 수문장 둘만")
-local def = COMBAT.mobs.sluicekeeper
-local G = def.story.gimmick
-expect(G ~= nil and G.mod == "twin" and G.revive == 15 and G.hp == 0.5 and G.haste == 0.7, "기믹: 쌍둥이(15초 · 절반 · 0.7배)")
-eq(scene.bosses[1].kind, "sluicekeeper", "첫째 수문장")
-eq(scene.bosses[2].x - scene.bosses[1].x, G.gap * 2, "둘은 방 가운데에서 gap씩 떨어져 선다")
-eq(def.story.week.normal.lv, 112, "노말 보스 Lv.112")
-eq(def.story.week.hard.lv, 127, "하드 보스 Lv.127")
-local char = CHARS.chars[def.sprite]
-for _, clip in { "idle", "run", "thrust", "slam", "wheel", "dash", "roar", "death" } do
-	expect(char and char.clips[clip] ~= nil, "동작 그림 " .. clip)
-end
-local P = {}
-for _, p in def.story.patterns do
-	P[p.id] = p
-	if p.clip then
-		expect(char.clips[p.clip] ~= nil and def.story.anim[p.clip] ~= nil, ("%s: 동작 %s"):format(p.id, p.clip))
-	end
-end
-for _, id in { "thrust", "slam", "flood", "dash", "spouts", "combo" } do
-	expect(P[id] ~= nil, "패턴 " .. id)
-end
-local q = Quests.def("wq08")
-expect(q ~= nil and q.big and q.after == "r4s4" and q.giver == "mason" and q.steps[1].type == "use", "보스 퀘스트: 도담의 「수문 열쇠」 뒤 · 수문 열쇠 꽂기")
-expect(q ~= nil and q.playable == true and q.reveal == false, "보스 퀘스트를 받을 수 있다(공개)")
-
--- ---- 방 ----
-local FLOOR = scene.spawn.y
-local function open(seed: number)
-	local room = Room.new("r4bm#wn" .. seed, scene, Random.new(seed))
-	local p = Hero.new(seed, "riven")
-	Hero.setLevel(p, 112)
-	p.x, p.y = 40, FLOOR
-	local heroes = { [seed] = p }
-	local twins = {}
-	for _ = 1, 30 do
-		room:step(heroes, DT)
-	end
-	for _, m in room.bosses do
-		if m.kind == "sluicekeeper" then
-			table.insert(twins, m)
-		end
-	end
-	return room, p, heroes, twins
-end
-local function run(room, p, heroes, seconds: number, events)
-	for _ = 1, math.floor(seconds / DT + 0.5) do
-		p.x, p.y = 40, FLOOR
-		p.invuln = 1
-		p.hp = p.maxHp or p.hp
-		for _, e in room:step(heroes, DT) do
-			if events then
-				table.insert(events, e)
-			end
-		end
-	end
-end
-
--- ---- ② 둘을 함께 ----
-do
-	local room, p, heroes, tw = open(1)
-	eq(#tw, 2, "방에 수문장 둘이 선다")
-	expect(room.weekly ~= nil and room.weekly.state == "fight", "싸움이 시작됐다")
-	expect(tw[1].state ~= "gone" and tw[2].state ~= "gone", "둘 다 나와 있다")
-	room:damageMob(tw[1], tw[1].hp + 10, p.x, p.id)
-	eq(tw[1].state, "dead", "하나가 쓰러졌다")
-	eq(room.weekly.state, "fight", "하나만 쓰러뜨리면 격파가 아니다")
-	eq(tw[2].alone, G.revive, "남은 쪽에 15초 시계")
-	eq(Twin.haste(tw[2]), G.haste, "홀로 남은 동안 쉬는 틈 0.7배")
-	local ev = {}
-	run(room, p, heroes, 1, ev)
-	local alone = false
-	for _, e in ev do
-		if e.type == "gim" and e.k == "alone" and e.mob == tw[2].id then
-			alone = true
-		end
-	end
-	expect(alone, "화면에 「짝을 잃었다」를 알린다(Gim alone)")
-	expect(tw[2].alone ~= nil and tw[2].alone < G.revive and tw[2].alone > G.revive - 2, "시계가 흐른다")
-	room:damageMob(tw[2], tw[2].hp + 10, p.x, p.id)
-	eq(room.weekly.state, "clear", "시계 안에 남은 쪽도 쓰러뜨리면 격파")
-end
-
--- ---- ③ 못 하면 일으켜 세운다 ----
-do
-	local room, p, heroes, tw = open(2)
-	room:damageMob(tw[2], tw[2].hp + 10, p.x, p.id)
-	local ev = {}
-	run(room, p, heroes, G.revive + 0.5, ev)
-	local revived = false
-	for _, e in ev do
-		if e.type == "gim" and e.k == "revive" and e.mob == tw[2].id then
-			revived = true
-		end
-	end
-	expect(revived, "15초가 지나면 쓰러진 짝을 일으켜 세운다(Gim revive)")
-	expect(tw[2].state ~= "dead" and tw[2].state ~= "gone", "쓰러진 짝이 다시 섰다")
-	expect(tw[2].hp <= math.floor(tw[2].maxHp * G.hp + 0.5) and tw[2].hp > 0, "절반의 체력으로")
-	eq(tw[1].alone, nil, "시계는 끝났다")
-	eq(Twin.haste(tw[1]), 1, "다시 둘이면 쉬는 틈이 돌아온다")
-	eq(room.weekly.state, "fight", "싸움은 이어진다")
-	-- 다시 하나를 쓰러뜨리면 시계가 다시 걸린다
-	room:damageMob(tw[1], tw[1].hp + 10, p.x, p.id)
-	eq(tw[2].alone, G.revive, "다시 쓰러뜨리면 다시 15초")
-	room:damageMob(tw[2], tw[2].hp + 10, p.x, p.id)
-	eq(room.weekly.state, "clear", "둘 다 눕히면 격파")
-end
-
--- ---- ⑤ 맞부딪히는 물막이 ----
-local function clashRun(room, p, heroes, tw, jump: boolean)
-	local mid = (tw[1].a + tw[1].b) / 2
-	room.clash.st, room.clash.t = "wait", 0
-	for _, m in tw do
-		m.state, m.rest, m.chain, m.pat = "idle", 99, nil, 0 -- (맞부딪히기 앞에 다른 패턴을 쓰지 않게)
-	end
-	local ev = {}
-	for _ = 1, math.floor(9 / DT) do
-		p.x = mid
-		-- 뛰어넘는다: 달려드는 동안만 발이 높다(그 전에는 바닥)
-		p.y = if jump and room.clash.st == "run" then FLOOR - 40 else FLOOR
-		p.invuln = 0
-		p.hp = p.maxHp or p.hp
-		local going = room.clash.st ~= "wait"
-		for _, e in room:step(heroes, DT) do
-			if going or e.type == "gim" then
-				table.insert(ev, e) -- (맞음은 맞부딪히기 동안의 것만 센다)
-			end
-		end
-		if room.clash.st == "wait" and room.clash.t > 1 then
-			break
-		end
-	end
-	return ev
-end
-do
-	local room, p, heroes, tw = open(4)
-	expect(G.clash and G.clash.every == 22 and G.lock and G.lock.need == 3, "기믹 자료: 맞부딪히기(22초마다) · 잠그기(3초)")
-	expect(def.story.anim.poses and def.story.anim.poses.reel and def.story.anim.poses.reel[1] == "death", "한 무릎의 자세(쓰러지는 동작의 한 장)")
-	local ev = clashRun(room, p, heroes, tw, true)
-	local phases, clashed = {}, false
-	for _, e in ev do
-		if e.type == "gim" and e.k == "clash" then
-			phases[e.phase] = true
-		elseif e.type == "gim" and e.k == "clashed" then
-			clashed = true
-		end
-	end
-	expect(phases.back and phases.tell and phases.run, "물러서기 · 웅크리기 · 내달리기를 화면에 알린다")
-	expect(clashed, "가운데에서 뛰어넘으면 둘이 맞부딪힌다(Gim clashed)")
-	expect((tw[1].reel or 0) > 0 and (tw[2].reel or 0) > 0 and tw[1].state == "reel", "둘 다 한 무릎(state reel)")
-	local hp0 = tw[1].hp
-	room:damageMob(tw[1], 100, p.x, p.id)
-	eq(hp0 - tw[1].hp, math.floor(100 * G.clash.mul + 0.5), "한 무릎 꿇은 동안 더 아프다")
-	local hurt = false
-	for _, e in ev do
-		if e.type == "hurt" and e.hero == p.id then
-			hurt = true
-		end
-	end
-	expect(not hurt, "뛰어넘은 사람은 맞지 않는다")
-end
-do
-	local room, p, heroes, tw = open(5)
-	local ev = clashRun(room, p, heroes, tw, false)
-	local hurt, clashed = false, false
-	for _, e in ev do
-		if e.type == "hurt" and e.hero == p.id then
-			hurt = true
-		elseif e.type == "gim" and e.k == "clashed" then
-			clashed = true
-		end
-	end
-	expect(hurt, "가운데에 서 있기만 하면 맞는다")
-	expect(not clashed and (tw[1].reel or 0) <= 0, "사람에게 부딪혀 선다 — 맞부딪히지 않는다")
-end
-
--- ---- ⑥ 수문 잠그기 ----
-do
-	local room, p, heroes, tw = open(6)
-	room.clash.t = 999 -- (맞부딪히기는 이 셈에서 빼 둔다)
-	room:damageMob(tw[1], tw[1].hp + 10, p.x, p.id)
-	eq(tw[2].alone, G.revive, "남은 쪽에 시계")
-	local ev = {}
-	for _ = 1, math.floor((G.lock.need + 0.5) / DT) do
-		p.x, p.y = tw[1].x, FLOOR
-		p.invuln = 1
-		p.hp = p.maxHp or p.hp
-		for _, e in room:step(heroes, DT) do
-			table.insert(ev, e)
-		end
-	end
-	local locked = false
-	for _, e in ev do
-		if e.type == "gim" and e.k == "locked" and e.mob == tw[1].id then
-			locked = true
-		end
-	end
-	expect(locked and tw[1].locked == true, "쓰러진 수문장 곁에 3초 서 있으면 수문이 잠긴다(Gim locked)")
-	eq(tw[2].alone, nil, "잠그면 시계가 멈춘다")
-	eq(Twin.haste(tw[2]), G.haste, "남은 쪽은 끝까지 몰아친다")
-	run(room, p, heroes, G.revive + 1)
-	expect(tw[1].state == "dead" or tw[1].state == "gone", "잠긴 수문장은 다시 서지 못한다")
-	room:damageMob(tw[2], tw[2].hp + 10, p.x, p.id)
-	eq(room.weekly.state, "clear", "남은 쪽만 쓰러뜨리면 격파")
-end
-
--- ---- ⑦ 이야기 ----
-do
-	local q1 = Quests.def("wq08")
-	eq(q1.chain, "wq08b", "보스 퀘스트가 끝나면 「물이 돌아온 우물」을 바로 받는다")
-	local q2 = Quests.def("wq08b")
-	expect(q2 ~= nil and q2.giver == "mason" and q2.endNpc == "mason" and q2.steps[1].type == "beat" and q2.steps[1].mob == "sluicekeeper", "쓰러뜨리고 도담에게 알린다")
-	local h = Hero.new(88, "riven")
-	Hero.setLevel(h, 110)
-	h.quests.r4s4 = { done = true, c = {} }
-	h.quests.wq08 = { done = false, c = { 1 } }
-	expect(Hero.questDone(h, "wq08") ~= nil and h.quests.wq08b ~= nil, "문에서 끝나자마자 받는다")
-	eq(#Quests.onBeat(h.quests, "sluicekeeper"), 1, "격파로 센다")
-	expect(Quests.isReady(h.quests, "wq08b"), "도담에게 돌려줄 수 있다")
-end
-
-end)
-runTest('164_lune_bellringer', function()
--- 「달의 계승자」 — 종지기: 빈 장신구 구간의 둘째 보스 · 기믹 「멈춘 시각」(2026-11-14 — 관리자만).
---  사용자: "지금 장신구 비어있는구간 저렙이랑 용암거인 사이에 빈 보스들 채우고 퀄리티도 훌륭해야한다"
---  보는 것: ① 자료(문 = 멈춘 종탑의 큰 종 · 방 = 종의 방 · 보스 퀘스트 = 새봄의 「멈춘 태엽」 뒤 · 관리자만 · 걷지 않는다 · 동작 · 패턴)
---   ② 체력 60%에서 시계 속으로 숨는다(맞지 않는다) → 태엽 상자 넷 → 다 부수면 떨어져 휘청(더 아프다)
---   ③ 못 부수면 남은 상자마다 체력을 되찾는다
-local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
-local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
-local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-local Room = req("ReplicatedStorage/shared/lune/sim/room")
-local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
-local Weekly = req("ReplicatedStorage/shared/lune/sim/weekly")
-local Clock = req("ReplicatedStorage/shared/lune/sim/clockgim")
-local DT = 1 / 20
--- 2026-11-27(사용자 "… 패턴도 독창적인 기막과 파훼하는 재미가 있어야해"): 아래 끝에 ⑤ 바늘이 가리키는 상자만 부서진다 · ⑥ 거꾸로 도는 바늘(3초 전 자리로 · 자명종) · ⑦ 이야기
-
--- ---- ① 자료 ----
-local b = Weekly.boss("bellringer")
-expect(b ~= nil and b.room == "r4cm" and b.quest == "wq09" and b.door.scene == "r4cl", "종지기: 방 종의 방 · 보스 퀘스트 · 문은 멈춘 종탑")
-expect(b ~= nil and not b.dev and b.reveal == nil, "공개 — 퍼블리시하면 바로 열린다(2026-11-26 사용자: 일반 보스 라인)")
-local door
-for _, p in SCENES.scenes.r4cl.portals do
-	if p.weekly == "bellringer" then
-		door = p
-	end
-end
-expect(door ~= nil and door.done == "wq09", "멈춘 종탑의 큰 종 = 보스의 문(보스 퀘스트를 끝내야 열린다)")
-local scene = SCENES.scenes.r4cm
-expect(scene ~= nil and scene.bosses ~= nil and #scene.bosses == 1 and #scene.mobs == 0, "보스 방에는 종지기만")
-local def = COMBAT.mobs.bellringer
-local G = def.story.gimmick
-expect(G ~= nil and G.mod == "clock" and G.at[1] == 0.6 and G.at[2] == 0.3 and G.boxes.n == 4, "기믹: 60% · 30%에 숨는다 · 태엽 상자 넷")
-expect(COMBAT.mobs[G.boxes.kind] ~= nil and COMBAT.mobs[G.boxes.kind].gim == "clockbox" and CHARS.chars[G.boxes.kind] ~= nil, "태엽 상자(졸개)와 그 그림")
-eq(def.speed, 0, "걷지 않는다(종 밑을 지킨다)")
-local char = CHARS.chars[def.sprite]
-for _, clip in { "idle", "slam", "sweep", "alarm", "ring", "stagger", "roar", "death" } do
-	expect(char and char.clips[clip] ~= nil, "동작 그림 " .. clip)
-end
-local P = {}
-for _, p in def.story.patterns do
-	P[p.id] = p
-end
-for _, id in { "slam", "sweep", "alarm", "toll", "ring", "combo" } do
-	expect(P[id] ~= nil, "패턴 " .. id)
-end
-local q = Quests.def("wq09")
-expect(q ~= nil and q.after == "r4s7" and q.giver == "clockgirl" and q.playable == true and q.reveal == false, "보스 퀘스트: 새봄의 「멈춘 태엽」 뒤 · 받을 수 있다(공개)")
-
--- ---- 방 ----
-local FLOOR = scene.spawn.y
-local function open(seed: number)
-	local room = Room.new("r4cm#wn" .. seed, scene, Random.new(seed))
-	local p = Hero.new(seed, "riven")
-	Hero.setLevel(p, 127)
-	p.x, p.y = 60, FLOOR
-	local heroes = { [seed] = p }
-	for _ = 1, 30 do
-		room:step(heroes, DT)
-	end
-	local boss
-	for _, m in room.bosses do
-		if m.kind == "bellringer" then
-			boss = m
-		end
-	end
-	return room, p, heroes, boss
-end
-local function run(room, p, heroes, seconds: number, events)
-	for _ = 1, math.floor(seconds / DT + 0.5) do
-		p.x, p.y = 60, FLOOR
-		p.invuln = 1
-		p.hp = p.maxHp or p.hp
-		for _, e in room:step(heroes, DT) do
-			if events then
-				table.insert(events, e)
-			end
-		end
-	end
-end
-local function boxes(m)
-	local out = {}
-	for _, a in m.clock.boxes do
-		if not a.away and a.state ~= "dead" and a.state ~= "gone" then
-			table.insert(out, a)
-		end
-	end
-	return out
-end
-
--- ---- ② 숨기 → 상자를 다 부순다 → 휘청 ----
-do
-	local room, p, heroes, m = open(1)
-	expect(m ~= nil and m.state ~= "gone", "종지기가 선다")
-	local x0 = m.x
-	run(room, p, heroes, 3)
-	eq(m.x, x0, "걷지 않는다")
-	room:damageMob(m, math.floor(m.maxHp * 0.45), p.x, p.id)
-	local ev = {}
-	run(room, p, heroes, 0.5, ev)
-	eq(m.state, "hide", "60% 아래 — 시계 속으로 숨는다")
-	local hid = false
-	for _, e in ev do
-		if e.type == "gim" and e.k == "hide" then
-			hid = true
-		end
-	end
-	expect(hid, "화면에 알린다(Gim hide)")
-	eq(#boxes(m), 4, "태엽 상자 넷이 놓인다")
-	expect(Clock.immune(room, m), "숨은 동안은 맞지 않는다")
-	local hp0 = m.hp
-	run(room, p, heroes, 0.6)
-	for _, a in boxes(m) do
-		room:damageMob(a, a.hp + 10, p.x, p.id)
-	end
-	run(room, p, heroes, 0.2)
-	eq(m.state, "stagger", "넷을 다 부수면 시계에서 떨어져 휘청")
-	eq(m.hp, hp0, "되찾은 체력 없음")
-	expect(Clock.dmgIn(room, m, 100) == math.floor(100 * G.stagger.mul + 0.5), "휘청인 동안 더 아프다")
-	run(room, p, heroes, G.stagger.time + 0.5)
-	expect(m.state ~= "stagger", "휘청이 끝난다")
-end
-
--- ---- ③ 못 부수면 되찾는다 ----
-do
-	local room, p, heroes, m = open(2)
-	room:damageMob(m, math.floor(m.maxHp * 0.45), p.x, p.id)
-	run(room, p, heroes, 0.5)
-	eq(m.state, "hide", "숨었다")
-	local one = boxes(m)[1]
-	room:damageMob(one, one.hp + 10, p.x, p.id)
-	local hp0 = m.hp
-	local ev = {}
-	run(room, p, heroes, G.time + 0.5, ev)
-	expect(m.state ~= "hide", "시간이 다 되면 나온다")
-	eq(m.hp, math.min(m.maxHp, hp0 + math.floor(m.maxHp * G.heal * 3 + 0.5)), "남은 상자 셋만큼 되찾는다")
-	eq(#boxes(m), 0, "남은 상자는 사라진다")
-end
-
--- ---- ⑤ 바늘 · ⑥ 거꾸로 도는 바늘 · ⑦ 이야기(2026-11-27) ----
-do
-	local Clock = req("ReplicatedStorage/shared/lune/sim/clockgim")
-	local G2 = COMBAT.mobs.bellringer.story.gimmick
-	expect(G2.hand == 3 and G2.rewind and G2.rewind.lag == 3 and G2.rewind.tell == 5, "기믹 자료: 바늘 3초 · 되감기(예고 5초 · 3초 전)")
-	local sc = SCENES.scenes.r4cm
-	local FL = sc.spawn.y
-	local room = Room.new("r4cm#wn77", sc, Random.new(77))
-	local p = Hero.new(77, "riven")
-	Hero.setLevel(p, 127)
-	p.x, p.y = 200, FL
-	local heroes = { [77] = p }
-	for _ = 1, 30 do
-		room:step(heroes, DT)
-	end
-	local m
-	for _, b in room.bosses do
-		if b.kind == "bellringer" then
-			m = b
-		end
-	end
-	-- 바늘: 숨게 하고 가리키는 상자만 맞는다
-	m.clock.rwT = 999
-	m.hp = math.floor(m.maxHp * 0.59)
-	m.state = "idle"
-	local ev = {}
-	for _ = 1, 3 do
-		p.invuln, p.hp = 1, p.maxHp or p.hp
-		for _, e in room:step(heroes, DT) do
-			table.insert(ev, e)
-		end
-	end
-	expect(m.clock.hide ~= nil and m.clock.hide.order ~= nil, "숨으면 바늘의 차례가 섞인다")
-	local pointed = m.clock.hide.order[m.clock.hide.hand]
-	local other = nil
-	for _, add in m.clock.boxes do
-		if add ~= pointed then
-			other = add
-		end
-	end
-	expect(not Clock.boxImmune(room, pointed) and Clock.boxImmune(room, other), "바늘이 가리키는 상자만 맞는다")
-	local hand = false
-	for _, e in ev do
-		if e.type == "gim" and e.k == "hand" then
-			hand = true
-		end
-	end
-	expect(hand, "바늘이 가리키는 상자를 화면에 알린다(Gim hand)")
-	local before = m.clock.hide.hand
-	room:damageMob(pointed, pointed.hp + 5, p.x, p.id)
-	room:step(heroes, DT)
-	expect(m.clock.hide == nil or m.clock.hide.hand ~= before, "가리키던 상자가 부서지면 바늘이 다음 상자로")
-	-- 되감기: 숨지 않은 채로 시작
-	local room2 = Room.new("r4cm#wn78", sc, Random.new(78))
-	local q = Hero.new(78, "riven")
-	Hero.setLevel(q, 127)
-	q.x, q.y = 150, FL
-	local h2 = { [78] = q }
-	for _ = 1, 30 do
-		room2:step(h2, DT)
-	end
-	local m2
-	for _, b in room2.bosses do
-		if b.kind == "bellringer" then
-			m2 = b
-		end
-	end
-	m2.clock.rwT, m2.state, m2.rest = 0, "idle", 5
-	local ev2 = {}
-	local t = 0
-	local spots = nil
-	local warped = nil
-	for _ = 1, math.floor(6 / DT) do
-		-- 처음 2.5초는 x 150 → 그 뒤 x 600으로 옮겨 간다(되감기면 3초 전 = 150으로 돌아온다)
-		q.x = if t < 2.5 then 150 else 600 -- (되감기는 예고 5초 끝에 3초 전 = 2초 때의 자리로)
-		q.y = FL
-		q.invuln, q.hp = 1, q.maxHp or q.hp
-		for _, e in room2:step(h2, DT) do
-			table.insert(ev2, e)
-			if e.type == "gim" and e.k == "rewind" then
-				spots = e.spots
-			elseif e.type == "warp" and e.hero == 78 then
-				warped = e
-			end
-		end
-		t += DT
-		if warped then
-			break
-		end
-	end
-	expect(spots ~= nil and #spots >= 3, "되감기 예고: 바닥에 자명종 자리 " .. tostring(spots and #spots))
-	expect(warped ~= nil and math.abs(warped.x - 150) < 1, "예고가 끝나면 3초 전 자리로 돌아온다(x 600 → " .. tostring(warped and warped.x) .. ")")
-	eq(q.x, 150, "서버의 자리도 그 자리")
-	local rewound = false
-	for _, e in ev2 do
-		if e.type == "gim" and e.k == "rewound" then
-			rewound = true
-		end
-	end
-	expect(rewound and m2.state == "idle", "자명종이 터지고 다시 싸운다(Gim rewound)")
-	-- 자명종 자리에서 3초 전을 보냈으면 맞는다
-	m2.clock.rwT, m2.state, m2.rest = 0, "idle", 5
-	local sx = nil
-	local hurt = false
-	t = 0
-	warped = nil
-	for _ = 1, math.floor(6 / DT) do
-		for _, e in room2:step(h2, DT) do
-			if e.type == "gim" and e.k == "rewind" then
-				sx = e.spots[1]
-			elseif e.type == "warp" and e.hero == 78 then
-				warped = e
-			elseif e.type == "hurt" and e.hero == 78 then
-				hurt = true
-			end
-		end
-		q.x = if sx and t < 2.5 then sx else 600
-		q.y = FL
-		q.invuln, q.hp = 0, q.maxHp or q.hp
-		t += DT
-		if warped and hurt then
-			break
-		end
-	end
-	expect(hurt, "3초 전에 자명종 위에 있었으면 되돌아가 맞는다")
-	-- 이야기
-	local qd = Quests.def("wq09")
-	eq(qd.chain, "wq09b", "보스 퀘스트가 끝나면 「시각을 알리는 종」을 바로 받는다")
-	eq(qd.name, "다시 감기는 태엽", "퀘스트 이름(인형은 오천 년 동안 시각마다 종을 쳤다 — 「오천 년 만의 종소리」에서)")
-	local q2 = Quests.def("wq09b")
-	expect(q2 ~= nil and q2.endNpc == "clockgirl" and q2.steps[1].type == "beat" and q2.steps[1].mob == "bellringer", "쓰러뜨리고 새봄에게 알린다")
-end
-
--- ---- ⑧ 실제 공격(기술의 타)으로 상자가 부서진다(2026-11-28) ----
---  사용자 "지금 상자 안부서진다던데?": 상자가 놓일 때의 「spawn」에 그대로 머물러(기믹 졸개는 방의 걸음이 움직이지 않는다 — Room:stepMob)
---  기술 · 평타의 범위(Room:mobsInBox — spawn은 건너뛴다)에 한 번도 들지 않았다. 위의 ② · ③ · ⑤는 damageMob으로 피해를 바로 넣어 이것을 보지 못했다
---  → 여기서는 기술의 타(Room:skillHit)로 친다
-do
-	local room, p, heroes, m = open(8)
-	m.clock.rwT = 999
-	room:damageMob(m, math.floor(m.maxHp * 0.45), p.x, p.id)
-	run(room, p, heroes, 1.0)
-	eq(m.state, "hide", "⑧ 숨었다")
-	local function swing(at, mul: number)
-		return room:skillHit(p, { box = { -20, 20, 40, 10 }, mul = mul, seg = 1, at = 0 }, at.x, at.y, 1, 1)
-	end
-	local h = m.clock.hide
-	local pointed = h.order[h.hand]
-	local other = nil
-	for _, add in m.clock.boxes do
-		if add ~= pointed then
-			other = add
-		end
-	end
-	expect(pointed.state ~= "spawn", "⑧ 놓인 지 1초 — 상자가 맞을 수 있는 상태(지금 " .. tostring(pointed.state) .. ")")
-	local o0 = other.hp
-	swing(other, 1)
-	eq(other.hp, o0, "⑧ 바늘이 가리키지 않는 상자는 기술에도 맞지 않는다")
-	local p0 = pointed.hp
-	swing(pointed, 1)
-	expect(pointed.hp < p0, "⑧ 바늘이 가리키는 상자는 기술에 깎인다(" .. p0 .. " → " .. pointed.hp .. ")")
-	expect(pointed.state ~= "spawn" and pointed.state ~= "dead", "⑧ 맞은 상자는 다시 맞을 수 있다(지금 " .. tostring(pointed.state) .. ")")
-	-- 바늘을 따라 넷을 다 부순다
-	for _ = 1, 4 do
-		local hh = m.clock.hide
-		if not hh then
-			break
-		end
-		swing(hh.order[hh.hand], 1e9)
-		run(room, p, heroes, 0.2)
-	end
-	eq(m.state, "stagger", "⑧ 기술로 바늘을 따라 넷을 다 부수면 시계에서 떨어져 휘청")
-end
-
-end)
-runTest('165_lune_olddragon', function()
--- 「달의 계승자」 — 묵은 용: 빈 장신구 구간의 셋째 보스 · 기믹 「세 머리 꺾기」(2026-11-14 — 관리자만).
---  사용자: "지금 장신구 비어있는구간 저렙이랑 용암거인 사이에 빈 보스들 채우고 퀄리티도 훌륭해야한다"
---  보는 것: ① 자료(문 = 용의 둥지의 큰 둥지 · 방 = 묵은 용의 둥지 속 · 보스 퀘스트 = 솔뫼의 「용 비늘 피리」 뒤 · 관리자만 · 걷지도 돌아보지도 않는다 · 동작 · 패턴)
---   ② 2026-11-27 헛친 머리(사용자 "… 패턴도 독창적인 기막과 파훼하는 재미가 있어야해"): 머리의 공격이 아무도 못 맞히면 그 머리가 드러난다(gape) · 맞히면 드러나지 않는다 ·
---      드러나지 않은 머리는 아무리 쳐도 꺾이지 않는다 · 드러난 머리만 게이지가 찬다 · 꺾인 머리의 패턴은 쓰지 않는다 · 셋을 다 꺾으면 쓰러진다(더 아프다)
---   ③ window초 안에 못 꺾으면 다시 고개를 든다 · ④ 이야기: 쓰러뜨리고 알리는 퀘스트(wq10b — 보스 퀘스트가 끝나면 바로 받는다 · 격파로 센다)
-local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
-local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
-local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-local Room = req("ReplicatedStorage/shared/lune/sim/room")
-local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
-local Weekly = req("ReplicatedStorage/shared/lune/sim/weekly")
-local Heads = req("ReplicatedStorage/shared/lune/sim/headsgim")
-local DT = 1 / 20
-
--- ---- ① 자료 ----
-local b = Weekly.boss("olddragon")
-expect(b ~= nil and b.room == "r4dm" and b.quest == "wq10" and b.door.scene == "r4dl", "묵은 용: 방 둥지 속 · 보스 퀘스트 · 문은 용의 둥지")
-expect(b ~= nil and not b.dev and b.reveal == nil, "공개 — 퍼블리시하면 바로 열린다(2026-11-26 사용자: 일반 보스 라인)")
-local door
-for _, p in SCENES.scenes.r4dl.portals do
-	if p.weekly == "olddragon" then
-		door = p
-	end
-end
-expect(door ~= nil and door.done == "wq10", "용의 둥지의 큰 둥지 = 보스의 문")
-local def = COMBAT.mobs.olddragon
-local G = def.story.gimmick
-expect(G ~= nil and G.mod == "heads" and G.window == 30 and G.open == 4 and G.slump.time == 12, "기믹: 헛친 머리(드러남 4초 · 셋을 30초 안에 · 쓰러짐 12초)")
-expect(def.story.anim.poses and def.story.anim.poses.gape1 and def.story.anim.poses.gape1[1] == "bite" and def.story.anim.poses.gape3[1] == "spit", "드러난 머리의 자세(물기 · 숨 · 불덩이의 한 장)")
-expect(def.story.fixed == true and def.speed == 0, "걷지도 돌아보지도 않는다")
-expect(def.story.face == -1, "그림은 문 쪽(왼쪽)을 본다(face -1 — 그림은 오른쪽을 보고 그렸다: 뒤집지 않으면 사람에게 등을 보인다)")
-local _, wn = req("ReplicatedStorage/shared/lune/ui/worldmap").nodeOf("r4dm")
-local _, wl = req("ReplicatedStorage/shared/lune/ui/worldmap").nodeOf("r4dl")
-eq(wn, wl, "월드맵: 보스 방은 그 굴(용의 둥지)과 같은 자리")
-local char = CHARS.chars[def.sprite]
-for _, clip in { "idle", "bite", "breath", "spit", "tail", "gust", "fly", "roar", "slump", "death" } do
-	expect(char and char.clips[clip] ~= nil, "동작 그림 " .. clip)
-end
-local P = {}
-for _, p in def.story.patterns do
-	P[p.id] = p
-end
-expect(P.bite and P.bite.head == 1 and P.breathLow and P.breathLow.head == 2 and P.spit and P.spit.head == 3, "머리마다의 패턴(앞 = 물기 · 가운데 = 숨 · 뒤 = 불덩이)")
-local q = Quests.def("wq10")
-expect(q ~= nil and q.after == "r4s9" and q.giver == "ranger" and q.playable == true and q.reveal == false, "보스 퀘스트: 솔뫼의 「세머리 비늘 피리」 뒤 · 받을 수 있다(공개)")
-eq(q and q.chain, "wq10b", "보스 퀘스트가 끝나면 「다시 잠든 뒷산」을 바로 받는다")
-local q2 = Quests.def("wq10b")
-expect(q2 ~= nil and q2.giver == "ranger" and q2.endNpc == "ranger" and q2.steps[1].type == "beat" and q2.steps[1].mob == "olddragon" and #q2.done >= 5, "쓰러뜨리고 솔뫼에게 알린다(격파 한 번 · 뒷이야기)")
-
--- ---- 방 ----
-local scene = SCENES.scenes.r4dm
-local FLOOR = scene.spawn.y
-local function open(seed: number)
-	local room = Room.new("r4dm#wn" .. seed, scene, Random.new(seed))
-	local p = Hero.new(seed, "riven")
-	Hero.setLevel(p, 142)
-	p.x, p.y = 300, FLOOR
-	local heroes = { [seed] = p }
-	for _ = 1, 30 do
-		room:step(heroes, DT)
-	end
-	local boss
-	for _, m in room.bosses do
-		if m.kind == "olddragon" then
-			boss = m
-		end
-	end
-	return room, p, heroes, boss
-end
-local function run(room, p, heroes, seconds: number, events)
-	for _ = 1, math.floor(seconds / DT + 0.5) do
-		p.x, p.y = 300, FLOOR
-		p.invuln = 1
-		p.hp = p.maxHp or p.hp
-		for _, e in room:step(heroes, DT) do
-			if events then
-				table.insert(events, e)
-			end
-		end
-	end
-end
-
--- ---- ② 헛친 머리 → 꺾는다 → 쓰러진다 ----
-local function idxOf(id: string): number
-	for i, p in def.story.patterns do
-		if p.id == id then
-			return i
-		end
-	end
-	return 0
-end
-do
-	local room, p, heroes, m = open(1)
-	expect(m ~= nil and m.state ~= "gone", "묵은 세머리가 선다")
-	local dir0 = m.dir
-	run(room, p, heroes, 2)
-	eq(m.dir, dir0, "돌아보지 않는다")
-	local need = math.ceil(m.maxHp * G.gauge) + 1
-	-- 드러나지 않은 머리는 꺾이지 않는다
-	room:damageMob(m, need, p.x, p.id)
-	expect(not m.heads.broken[1] and not m.heads.broken[2], "드러나지 않은 머리는 아무리 쳐도 꺾이지 않는다")
-	-- 앞 머리의 물기를 헛치게 한다(멀리 서 있다)
-	m.state, m.rest, m.chain = "idle", 0, nil
-	room:bossBegin(m, idxOf("bite"), nil, p)
-	local ev = {}
-	for _ = 1, math.floor(6 / DT) do
-		p.x, p.y = 200, FLOOR
-		p.invuln = 1
-		p.hp = p.maxHp or p.hp
-		for _, e in room:step(heroes, DT) do
-			table.insert(ev, e)
-		end
-		if m.heads.gape then
-			break
-		end
-	end
-	expect(m.heads.gape ~= nil and m.heads.gape.head == 1 and m.state == "gape1", "물기가 헛치면 앞 머리가 드러난다(state gape1)")
-	local said = false
-	for _, e in ev do
-		if e.type == "gim" and e.k == "gape" and e.head == 1 then
-			said = true
-		end
-	end
-	expect(said, "화면에 알린다(Gim gape)")
-	expect(not Heads.can(room, m, P.breathLow), "드러난 동안 세머리는 아무것도 하지 않는다")
-	room:damageMob(m, need, p.x, p.id)
-	expect(m.heads.broken[1] and not m.heads.broken[2], "드러난 앞 머리를 치면 꺾인다")
-	expect(not Heads.can(room, m, P.bite) and Heads.can(room, m, P.breathLow), "꺾인 앞 머리의 물기는 쓰지 않는다 · 가운데 머리는 쓴다")
-	eq(m.heads.window, G.window, "첫 머리를 꺾으면 시계가 돈다")
-	-- 가운데 · 뒤(드러난 것으로 두고 친다)
-	m.heads.gape = { head = 2, t = 4 }
-	room:damageMob(m, need, p.x, p.id)
-	m.heads.gape = { head = 3, t = 4 }
-	room:damageMob(m, need, p.x, p.id)
-	eq(m.state, "slump", "셋을 다 꺾으면 쓰러진다")
-	local hp0 = m.hp
-	room:damageMob(m, 100, p.x, p.id)
-	eq(hp0 - m.hp, math.floor(100 * G.slump.mul + 0.5), "쓰러져 있는 동안 더 아프다")
-	ev = {}
-	run(room, p, heroes, G.slump.time + 0.5, ev)
-	expect(m.state ~= "slump", "쓰러짐이 끝난다")
-	expect(not m.heads.broken[1] and m.heads.gauge[1] == 0, "세 머리가 다시 선다(처음부터)")
-	local up = false
-	for _, e in ev do
-		if e.type == "gim" and e.k == "up" then
-			up = true
-		end
-	end
-	expect(up, "화면에 알린다(Gim up)")
-end
--- 맞히면 드러나지 않는다(물기에 맞았다)
-do
-	local room, p, heroes, m = open(3)
-	run(room, p, heroes, 1)
-	m.state, m.rest, m.chain = "idle", 0, nil
-	room:bossBegin(m, idxOf("bite"), nil, p)
-	local hit = false
-	for _ = 1, math.floor(6 / DT) do
-		p.x, p.y = m.x + m.dir * 80, FLOOR -- 물기의 띠 안(앞 40 ~ 140)
-		p.invuln = 0
-		p.hp = p.maxHp or p.hp
-		for _, e in room:step(heroes, DT) do
-			if e.type == "hurt" and e.hero == p.id then
-				hit = true
-			end
-		end
-		if m.state == "idle" and not m.heads.pend then
-			break
-		end
-	end
-	expect(hit, "(물기에 맞았다)")
-	expect(m.heads.gape == nil and not string.find(m.state, "gape", 1, true), "공격이 맞으면 그 머리는 드러나지 않는다")
-end
-
--- ---- ③ 늦으면 다시 고개를 든다 ----
-do
-	local room, p, heroes, m = open(2)
-	local need = math.ceil(m.maxHp * G.gauge) + 1
-	m.heads.gape = { head = 1, t = 4 }
-	room:damageMob(m, need, p.x, p.id)
-	expect(m.heads.broken[1], "앞 머리가 꺾였다")
-	local ev = {}
-	run(room, p, heroes, G.window + 0.5, ev)
-	local regrow = false
-	for _, e in ev do
-		if e.type == "gim" and e.k == "regrow" then
-			regrow = true
-		end
-	end
-	expect(regrow and not m.heads.broken[1], "30초 안에 셋을 못 꺾으면 꺾인 머리가 다시 고개를 든다")
-end
-
--- ---- ④ 이야기: 보스 퀘스트 → 쓰러뜨리고 알리기 ----
-do
-	local h = Hero.new(77, "riven")
-	Hero.setLevel(h, 140)
-	h.quests.r4s9 = { done = true, c = {} }
-	h.quests.wq10 = { done = false, c = { 1 } }
-	local reward = Hero.questDone(h, "wq10")
-	expect(reward ~= nil, "보스 퀘스트를 끝낸다(문 앞)")
-	expect(h.quests.wq10b ~= nil and not h.quests.wq10b.done, "끝나자마자 「다시 잠든 뒷산」을 받는다")
-	eq(#Quests.onBeat(h.quests, "bellringer"), 0, "다른 보스의 격파는 세지 않는다")
-	eq(#Quests.onBeat(h.quests, "olddragon"), 1, "묵은 세머리를 격파하면 센다")
-	expect(Quests.isReady(h.quests, "wq10b"), "이제 솔뫼에게 돌려줄 수 있다")
-end
-
-end)
-runTest('166_lune_firstdragon', function()
--- 「달의 계승자」 — 잠든 첫 용: 용암 거인 뒤의 첫 보스 · 기믹 「만월의 숨」 · 「마지막 한 수」(2026-11-14 — 닫아 둔다 = 관리자만).
---  사용자: "이것도 다만들면 용암거인 이후 보스도 설계하고 만들고있어라 용암거인 이후는 공개는안하고 미리 만들어만 두자"
---  보는 것: ① 자료(문 = 용의 무덤의 첫 용의 머리뼈 · 방 = 첫 용의 잠자리 · 보스 퀘스트 = 이슬의 「달이 다시 찰 때」(5편 끝 뒤) · 관리자만 · 동작)
---   ② 만월의 숨: 무덤돌 그림자 안은 맞지 않고 밖은 최대 체력의 85%
---   ③ 마지막 한 수: 체력 25% 아래로 내려가지 않다가 심장이 열린다 · 열린 동안 보통의 피해는 0 · 각성기를 맞힌 사람마다 봉인 한 칸(같은 사람은 한 번) · 다 차면 격파
---   ④ 못 채우면 봉인이 풀려 몰아친다
-local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
-local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
-local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-local Room = req("ReplicatedStorage/shared/lune/sim/room")
-local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
-local Weekly = req("ReplicatedStorage/shared/lune/sim/weekly")
-local Seal = req("ReplicatedStorage/shared/lune/sim/sealgim")
-local Awaken = req("ReplicatedStorage/shared/lune/sim/awaken")
-local WM = req("ReplicatedStorage/shared/lune/ui/worldmap")
-local DT = 1 / 20
-
--- ---- ① 자료 ----
-local b = Weekly.boss("firstdragon")
-expect(b ~= nil and b.room == "r5fd" and b.quest == "wq11" and b.door.scene == "r5c1", "잠든 첫 용: 방 첫 용의 잠자리 · 보스 퀘스트 · 문은 용의 무덤")
-expect(b ~= nil and not b.dev, "release false를 지웠다(2026-11-26 — 금요일 저녁에 열린다)")
--- 못 박은 출현 시각(2026-11-26 사용자 "잔재만 금요일 저녁에 공개되면된다"): 2026-11-27(금) 20:00 KST = 11:00 UTC
-local RV = req("ReplicatedStorage/shared/lune/sim/reveal")
-eq(b.reveal and b.reveal.at, 1795788000, "출현 시각 = 2026-11-27 23:00 KST")
-eq(os.date("!%Y-%m-%d %H:%M", 1795788000 + 9 * 3600), "2026-11-27 23:00", "(KST로 읽으면 금요일 23:00)")
-expect(b.reveal.open ~= nil and #b.reveal.lines >= 6 and #b.reveal.marks >= 5, "출현의 안내 글 · 떡밥의 말 · 알림의 때")
-local savedAt = RV.at.firstdragon
-RV.at.firstdragon = nil -- (서버가 아직 보내지 않았어도 자료의 시각으로 센다)
-expect(not RV.open("firstdragon", 1795788000 - 1), "그 1초 전에는 닫혀 있다")
-expect(RV.open("firstdragon", 1795788000), "그 시각에 열린다")
-eq(RV.left("firstdragon", 1795788000 - 3600), 3600, "남은 시간 = 자료의 시각에서")
-RV.at.firstdragon = savedAt
-local door
-for _, p in SCENES.scenes.r5c1.portals do
-	if p.weekly == "firstdragon" then
-		door = p
-	end
-end
-expect(door ~= nil and door.done == "wq11", "용의 무덤의 첫 용의 머리뼈 = 보스의 문")
-local def = COMBAT.mobs.firstdragon
-local G = def.story.gimmick
-expect(G ~= nil and G.mod == "seal" and G.heart.at == 0.25 and G.heart.time == 30 and #G.moon.safe == 3, "기믹: 만월의 숨(그림자 셋) · 마지막 한 수(25% · 30초)")
-expect(def.speed == 0 and not def.story.fixed, "걷지 않고 돌아보기만 한다")
-local char = CHARS.chars[def.sprite]
-for _, clip in { "idle", "breath", "wing", "rain", "pillar", "moon", "open", "roar", "death" } do
-	expect(char and char.clips[clip] ~= nil, "동작 그림 " .. clip)
-end
-local q = Quests.def("wq11")
-expect(q ~= nil and q.after == "r5m15" and q.giver == "shrinekeeper" and q.playable == true and q.reveal == "firstdragon", "보스 퀘스트: 이슬의 「달이 다시 찰 때」(5편 끝 뒤) · 출현한 뒤에 받는다")
-local _, wn = WM.nodeOf("r5fd")
-local _, wl = WM.nodeOf("r5c1")
-eq(wn, wl, "월드맵: 보스 방은 용의 무덤과 같은 자리")
-
--- ---- 방 ----
-local scene = SCENES.scenes.r5fd
-local FLOOR = scene.spawn.y
-local function open(seed: number, xs)
-	local room = Room.new("r5fd#wn" .. seed, scene, Random.new(seed))
-	local heroes = {}
-	for i, x in xs do
-		local p = Hero.new(seed * 10 + i, "riven")
-		Hero.setLevel(p, 165)
-		p.x, p.y = x, FLOOR
-		heroes[p.id] = p
-	end
-	for _ = 1, 30 do
-		room:step(heroes, DT)
-	end
-	local boss
-	for _, m in room.bosses do
-		if m.kind == "firstdragon" then
-			boss = m
-		end
-	end
-	return room, heroes, boss
-end
-local function run(room, heroes, seconds: number, events, keep)
-	for _ = 1, math.floor(seconds / DT + 0.5) do
-		for _, p in heroes do
-			if keep then
-				p.x, p.y = keep[p.id] or p.x, FLOOR
-			end
-		end
-		for _, e in room:step(heroes, DT) do
-			if events then
-				table.insert(events, e)
-			end
-		end
-	end
-end
-
--- ---- ② 만월의 숨: 그림자 안 / 밖 ----
-do
-	local room, heroes, m = open(1, { G.moon.safe[1], 200 })
-	expect(m ~= nil and m.seal ~= nil, "첫 용이 선다(봉인의 셈이 붙었다)")
-	local inS, outS
-	for _, p in heroes do
-		if p.x == G.moon.safe[1] then
-			inS = p
-		else
-			outS = p
-		end
-	end
-	m.state, m.rest = "idle", 99
-	m.seal.moonT = 0
-	local keep = { [inS.id] = inS.x, [outS.id] = outS.x }
-	local ev = {}
-	run(room, heroes, 0.1, ev, keep)
-	expect(m.seal.moon ~= nil and (m.state == "mooncall" or m.state == "moon"), "만월을 부른다(예고)")
-	local sent
-	for _, e in ev do
-		if e.type == "gim" and e.k == "moon" then
-			sent = e
-		end
-	end
-	expect(sent ~= nil and sent.safe and #sent.safe == 3, "화면에 그림자 셋을 보낸다")
-	inS.invuln, outS.invuln = 0, 0
-	inS.hp, outS.hp = inS.maxHp, outS.maxHp
-	local hp0 = outS.hp
-	run(room, heroes, G.moon.tell + 0.2, ev, keep)
-	eq(inS.hp, inS.maxHp, "무덤돌 그림자 안은 맞지 않는다")
-	expect(hp0 - outS.hp >= math.floor(outS.maxHp * G.moon.dmg) - 1, "그림자 밖은 최대 체력의 85%(막을 수 없는 피해)")
-	expect(m.seal.moon == nil and m.seal.moonT > 0, "만월이 지나고 다음 만월까지의 시계가 돈다")
-end
-
--- ---- ③ 마지막 한 수: 25%에서 멈춤 → 심장 → 각성기로 봉인 → 격파 ----
-do
-	local room, heroes, m = open(2, { 250, 650 })
-	local list = {}
-	for _, p in heroes do
-		table.insert(list, p)
-	end
-	room:damageMob(m, m.maxHp * 2, list[1].x, list[1].id)
-	eq(m.hp, math.ceil(m.maxHp * G.heart.at), "심장이 열리기 전에는 체력 25% 아래로 내려가지 않는다")
-	local ev = {}
-	run(room, heroes, 0.2, ev)
-	eq(m.state, "open", "심장이 열린다(state open)")
-	eq(m.seal.need, 2, "봉인 칸 = 그때 방에 있던 사람 수")
-	local hp1 = m.hp
-	room:damageMob(m, 5000, list[1].x, list[1].id)
-	eq(m.hp, hp1, "열린 동안 보통의 피해는 닿지 않는다")
-	expect(Seal.immune(room, m), "열린 동안 맞지 않는다(Room:strike)")
-	local aw = Awaken.idOf("riven")
-	expect(not Seal.awaken(room, m, list[1], "riven_q1"), "각성기가 아닌 기술은 봉인을 채우지 않는다")
-	eq(m.seal.n, 0, "(봉인 0칸 그대로)")
-	expect(not Seal.awaken(room, m, list[1], aw), "첫 사람의 각성기 = 봉인 한 칸")
-	expect(not Seal.awaken(room, m, list[1], aw), "같은 사람은 한 번만 센다")
-	eq(m.seal.n, 1, "봉인 1칸")
-	expect(Seal.awaken(room, m, list[2], aw), "둘째 사람의 각성기 = 봉인이 다 찼다")
-	eq(m.hp, 0, "첫 용이 다시 물 밑에 묶여 쓰러진다(격파)")
-	local sealed = false
-	for _, e in room.gimQ or {} do
-		if e.k == "sealed" then
-			sealed = true
-		end
-	end
-	expect(sealed, "화면에 알린다(sealed)")
-end
-
--- ---- ④ 못 채우면 몰아친다 ----
-do
-	local room, heroes, m = open(3, { 250 })
-	room:damageMob(m, m.maxHp, 250, nil)
-	local ev = {}
-	run(room, heroes, 0.2, ev)
-	eq(m.state, "open", "심장이 열린다")
-	run(room, heroes, G.heart.time + 0.5, ev)
-	local fail = false
-	for _, e in ev do
-		if e.type == "gim" and e.k == "fail" then
-			fail = true
-		end
-	end
-	expect(fail and m.state ~= "open" and m.seal.rage, "30초 안에 못 채우면 봉인이 풀린다")
-	eq(Seal.haste(m), G.heart.rest, "풀린 뒤에는 쉬는 틈이 짧다(몰아친다)")
-	local hp0 = m.hp
-	room:damageMob(m, 100, 250, nil)
-	eq(hp0 - m.hp, 100, "그 뒤에는 보통의 피해가 다시 닿는다")
-end
-
--- ---- ⑤ 수정 비: 박힌 수정이 6초 남는다(닿으면 아프다) ----
-do
-	local room, heroes, m = open(4, { 600 })
-	local P = {}
-	for _, q in def.story.patterns do
-		P[q.id] = q
-	end
-	expect(P.rain and P.rain.spots.stay == 6, "수정 비의 수정은 6초 박혀 남는다(stay)")
-	room.blasts = room.blasts or {}
-	table.insert(room.blasts, { mob = m, x = 600, y = FLOOR, t = 0.01, def = P.rain.spots, mul = 1 })
-	run(room, heroes, 0.2)
-	expect(room.stays ~= nil and #room.stays == 1, "떨어진 자리에 수정이 박혀 남는다")
-	run(room, heroes, P.rain.spots.stay + 0.2)
-	local left = 0
-	for _, st in room.stays do
-		if st.x == 600 then
-			left += 1 -- (그동안 첫 용이 새로 쓴 수정 비의 수정은 세지 않는다 — 2026-12-02부터 수정 비가 정말 떨어진다)
-		end
-	end
-	eq(left, 0, "6초 뒤 사라진다")
-end
-
--- ---- ⑥ 검은 맥박(회복 금지 — 2026-11-27 사용자 "그리고 잔재에 회복금지패턴 재밌게넣어봐 기믹도넣고") ----
---  핏줄이 붙는다 → 아무 회복도 못 받는다(물약은 가방에 그대로) → 심장이 마신다(쓰러뜨리지 않는다) → 달빛 줄기에 서면 끊어진다 → 다 끊으면 심장이 멎는다 / 남으면 잔재가 체력을 되찾는다
-do
-	local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
-	local Buffs = req("ReplicatedStorage/shared/lune/sim/buffs")
-	local P = G.pulse
-	expect(P ~= nil and P.time > 0 and P.beams.n >= 3 and P.choke.mul > 1 and G.words.banned ~= nil, "검은 맥박의 자료(핏줄 · 달빛 줄기 · 멎은 심장 · 말)")
-	expect(def.story.anim and def.story.anim.poses and def.story.anim.poses.pulse and def.story.anim.poses.choke, "자세: 예고(pulse) · 멎은 심장(choke)")
-	local room, heroes, m = open(5, { 200, 600 })
-	local list = {}
-	for _, p in heroes do
-		table.insert(list, p)
-	end
-	table.sort(list, function(x, y)
-		return x.id < y.id
-	end)
-	local a, c = list[1], list[2]
-	a.x, c.x = 200, 600
-	local keep = { [a.id] = 200, [c.id] = 600 }
-	local function begin(ev)
-		m.state, m.rest = "idle", 99
-		m.seal.moonT, m.seal.pulseT = 999, 0
-		run(room, heroes, 0.1, ev, keep)
-		expect(m.seal.pulse ~= nil and m.state == "pulse", "심장이 크게 뛴다(예고 — state pulse)")
-		m.seal.pulse.nextBeam = 999 -- (자동 검사는 달빛 줄기를 손으로 놓는다)
-	end
-	local function beam(x: number)
-		local p = m.seal.pulse
-		table.insert(p.beams, { x = x, lit = p.age, till = p.age + 2 })
-	end
-	-- 만월과 겹치지 않는다
-	m.state, m.rest = "idle", 99
-	m.seal.moonT, m.seal.pulseT = 10, 0
-	run(room, heroes, 0.1, nil, keep)
-	expect(m.seal.pulse == nil and m.seal.pulseT > 10, "만월까지 맥박이 다 뛸 틈이 없으면 만월 뒤로 미룬다")
-	-- 핏줄 · 회복 금지
-	local ev = {}
-	begin(ev)
-	expect(Seal.latched(m, a) and Seal.latched(m, c), "살아 있는 사람마다 검은 핏줄")
-	local sent
-	for _, e in ev do
-		if e.type == "gim" and e.k == "pulse" then
-			sent = e
-		end
-	end
-	expect(sent ~= nil and #sent.who == 2, "화면에 핏줄이 붙은 사람들을 보낸다")
-	a.hp = math.floor(a.maxHp * 0.5)
-	expect(not Hero.canHeal(a), "핏줄이 붙은 사람은 회복할 수 없다")
-	Bag.give(a, "potion4", 3)
-	a.potionWait = 0
-	local healed, why = Hero.drink(a, "potion4")
-	expect(healed == nil and why == G.words.banned, "물약을 마시지 못한다 — " .. tostring(why))
-	eq(Bag.count(a, "potion4"), 3, "물약은 가방에 그대로")
-	local hp0 = a.hp
-	a.buffs = a.buffs or {}
-	eq(Buffs.regen(a, 5), 0, "지속 회복도 차지 않는다")
-	eq(a.hp, hp0, "(체력 그대로)")
-	-- 예고가 끝나면 패턴을 다시 고른다(맥박은 그대로)
-	run(room, heroes, P.tell, ev, keep)
-	expect(m.state ~= "pulse" and m.seal.pulse ~= nil, "예고 뒤에는 다시 싸운다(맥박은 그대로 뛴다)")
-	m.rest = 99
-	-- 심장이 마신다(쓰러뜨리지 않는다)
-	c.hp = 2
-	local a0 = a.hp
-	run(room, heroes, P.beat + 0.1, ev, keep)
-	m.rest = 99
-	eq(a0 - a.hp, math.floor(a.maxHp * P.drain + 0.5), "beat초마다 최대 체력의 drain몫을 마신다")
-	expect(c.alive and c.hp == 1, "마셔도 쓰러뜨리지 않는다(1이 남는다)")
-	local soft = false
-	for _, e in ev do
-		if e.type == "hurt" and e.hero == a.id and e.soft then
-			soft = true
-		end
-	end
-	expect(soft, "맞은 것이 아니다(soft — 깜박임 · 무적 틈 없음)")
-	-- 달빛 줄기에 서면 그 사람의 핏줄만 끊어진다
-	beam(200)
-	run(room, heroes, 0.1, ev, keep)
-	m.rest = 99
-	expect(not Seal.latched(m, a) and Hero.canHeal(a), "달빛 줄기에 선 사람의 핏줄이 끊어진다 → 회복이 된다")
-	expect(Seal.latched(m, c) and not Hero.canHeal(c), "줄기 밖의 사람은 그대로")
-	healed = Hero.drink(a, "potion4")
-	expect(healed ~= nil and healed > 0, "끊어진 뒤에는 물약을 마신다")
-	-- 남은 채 끝나면 잔재가 체력을 되찾는다
-	m.hp = math.floor(m.maxHp * 0.8)
-	local mh = m.hp
-	ev = {}
-	run(room, heroes, P.time, ev, keep)
-	local gorge
-	for _, e in ev do
-		if e.type == "gim" and e.k == "gorge" then
-			gorge = e
-		end
-	end
-	expect(gorge ~= nil and gorge.n == 1, "끝까지 남은 사람 1 — 잔재가 그 숨을 마신다")
-	expect(m.hp - mh >= math.floor(m.maxHp * P.gorge) - 1, "남은 사람마다 최대 체력의 gorge몫을 되찾는다")
-	expect(m.seal.pulse == nil and Hero.canHeal(c), "맥박이 끝나면 회복이 된다")
-	-- 다 끊으면 심장이 멎는다(받는 피해 mul배)
-	begin({})
-	run(room, heroes, P.tell, nil, keep)
-	beam(200)
-	beam(600)
-	ev = {}
-	run(room, heroes, 0.1, ev, keep)
-	expect(m.seal.choke ~= nil and m.state == "choke", "핏줄을 다 끊으면 심장이 멎는다(state choke)")
-	m.hp = math.floor(m.maxHp * 0.8)
-	eq(Seal.dmgIn(room, m, 1000), 1300, "멎은 동안 받는 피해 1.3배")
-	run(room, heroes, P.choke.time + 0.1, nil, keep)
-	expect(m.seal.choke == nil and m.state ~= "choke", "멎은 시간이 지나면 다시 선다")
-	-- 심장이 열리면 맥박은 벌칙 없이 거둔다
-	begin({})
-	room:damageMob(m, m.maxHp * 2, 200, a.id)
-	run(room, heroes, 0.2, nil, keep)
-	expect(m.state == "open" and m.seal.pulse == nil and Hero.canHeal(a) and Hero.canHeal(c), "마지막 한 수(심장이 열림)에서 맥박을 거둔다")
-end
-
--- ---- ⑦ 몸에 붙어 치는 사람(2026-12-02 사용자 "가운데 딱붙어서 때리는데 클리어나오면안되지") ----
---  그 전: 달빛 숨은 몸에서 30 · 뼈 날개는 20점부터라 몸에 붙으면 아무 패턴도 맞지 않았다 → 둘 다 0부터 + 「수정 가시」(몸 둘레 좌우 110 · 뛰어도 맞는다)
-do
-	local P = {}
-	for _, q in def.story.patterns do
-		P[q.id] = q
-	end
-	expect(P.spike ~= nil and P.spike.zone.from < 0 and P.spike.zone.to > 0 and P.spike.zone.up >= 999, "수정 가시: 몸 양쪽 · 뛰어도 맞는다")
-	expect(P.breath.zone.from <= 0 and P.wing.zone.from <= 0, "달빛 숨 · 뼈 날개가 몸에 붙은 사람도 친다")
-	local room, heroes, m = open(6, { 400, 460, 700 })
-	local list = {}
-	for _, p in heroes do
-		table.insert(list, p)
-	end
-	table.sort(list, function(x, y)
-		return x.id < y.id
-	end)
-	local function hitBy(p, who)
-		for _, h in heroes do
-			h.invuln, h.hp, h.alive = 0, h.maxHp, true
-		end
-		local ev = {}
-		room:bossStrike(m, p, heroes, ev)
-		local got = {}
-		for _, e in ev do
-			if e.hero then
-				got[e.hero] = true
-			end
-		end
-		return got
-	end
-	m.dir = 1
-	list[1].x, list[2].x, list[3].x = m.x - 20, m.x + 20, m.x + 300
-	list[1].y, list[2].y, list[3].y = FLOOR - 40, FLOOR, FLOOR -- 왼쪽 사람은 뛰어 있다
-	local got = hitBy(P.spike)
-	expect(got[list[1].id] and got[list[2].id], "수정 가시: 몸 양쪽에 붙은 사람(뛰어 있어도)을 친다")
-	expect(not got[list[3].id], "수정 가시: 멀리 물러난 사람은 맞지 않는다")
-	list[1].y = FLOOR
-	list[2].x = m.x + 5
-	got = hitBy(P.breath)
-	expect(got[list[2].id], "달빛 숨: 앞쪽으로 몸에 붙은 사람도 맞는다")
-	expect(not got[list[1].id], "달빛 숨: 등 뒤는 그대로 피할 자리")
-	got = hitBy(P.wing)
-	expect(got[list[2].id], "뼈 날개: 앞쪽으로 몸에 붙은 사람도 맞는다")
-end
-
-end)
-runTest('226_lune_boss_perch', function()
--- 성벽 거인 · 쇠사슬 간수 — 몸에 붙거나 공중 발판에 서서 잡던 것(2026-12-02 유저 의견 → 사용자 "보스개선은하고")
---  ① 앞쪽이면 몸에 붙어도 맞는다(zone.from 0) · 등 뒤는 그대로 피할 자리
---  ② 성벽 돌 던지기: 발판 위의 사람에게만 · 그 발판의 높이에서 터진다 · 뛰어내리면 피한다
---  ③ 등롱 불꽃: 터지기 0.4초 전까지 겨눈 사람을 따라간다 · 그 뒤에 비키면 피한다 · 발판 위에서는 더 자주
---  ④ 화면에 보내는 겨눈 발판의 높이(열다섯째) · BossPat.floorBelow
-local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
-local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-local Room = req("ReplicatedStorage/shared/lune/sim/room")
-local BossPat = req("ReplicatedStorage/shared/lune/sim/bosspat")
-local DT = 1 / 20
-local KEY = "r1c4"
-local scene = SCENES.scenes[KEY]
-local FLOOR = scene.spawn.y
-local PLAT = FLOOR - 48 -- 망루 꼭대기의 공중 발판(칸 11 ~ 14 · 30 ~ 33)
-local PLAT_X = 13 * 16 -- 왼쪽 발판의 가운데쯤
-
-local function hero(id: number, quest: string)
-	local h = Hero.new(id, "riven")
-	Hero.setLevel(h, 28)
-	h.x, h.y = scene.spawn.x, FLOOR
-	h.quests[quest] = { done = false, c = {} }
-	return h
-end
-local function run(room, heroes, seconds: number, each)
-	local events = {}
-	for _ = 1, math.floor(seconds / DT + 0.5) do
-		for _, e in room:step(heroes, DT) do
-			table.insert(events, e)
-		end
-		if each then
-			each()
-		end
-	end
-	return events
-end
-local function hurts(events, id): number
-	local n = 0
-	for _, e in events do
-		if e.type == "hurt" and e.hero == id then
-			n += 1
-		end
-	end
-	return n
-end
-local function bossOf(room, kind: string)
-	for _, m in room.bosses do
-		if m.kind == kind then
-			return m
-		end
-	end
-	return nil
-end
-local function patOf(def, id: string)
-	for i, p in def.story.patterns do
-		if p.id == id then
-			return p, i
-		end
-	end
-	error("없는 패턴 " .. id)
-end
-
--- ---- ④ 바닥 · 발판 ----
-eq(BossPat.floorBelow(scene, PLAT_X, PLAT), PLAT, "발판 위에 선 사람 = 그 발판의 높이")
-eq(BossPat.floorBelow(scene, PLAT_X, PLAT - 30), PLAT, "발판 위로 뛰어오른 사람 = 내려설 발판의 높이")
-eq(BossPat.floorBelow(scene, PLAT_X, FLOOR - 20), FLOOR, "발판 아래에서 뛴 사람 = 바닥")
-eq(BossPat.floorBelow(scene, 400, PLAT), FLOOR, "발판이 없는 곳 = 바닥")
--- 발판 끝에 몸 가운데가 허공에 걸쳐 선 사람(2026-12-02 전면 점검 — 그 전: 몸 가운데 칸 하나만 봐서 아래 바닥에서 터졌다 · 발판이 up보다 높으면 안 맞았다)
-eq(BossPat.floorBelow(scene, 15 * 16 + 3, PLAT), PLAT, "발판 오른쪽 끝에 걸쳐 선 사람 = 그 발판")
-eq(BossPat.floorBelow(scene, 11 * 16 - 4, PLAT), PLAT, "발판 왼쪽 끝에 걸쳐 선 사람 = 그 발판")
-eq(BossPat.floorBelow(scene, 15 * 16 + 6, PLAT), FLOOR, "몸이 발판에서 다 벗어나면 = 바닥")
-
--- ---- 자료 ----
-for _, kind in { "towerlieutenant", "scoutcaptain" } do
-	local def = COMBAT.mobs[kind]
-	for _, p in def.story.patterns do
-		if p.zone then
-			eq(p.zone.from <= 0, true, ("%s %s: 앞쪽이면 몸에 붙어도 맞는다(zone.from %d)"):format(kind, p.id, p.zone.from))
-		end
-	end
-end
-do
-	local p = patOf(COMBAT.mobs.towerlieutenant, "rubble")
-	expect(p.high and p.high >= 16 and p.spots.aim == "perch" and p.spots.look == "rock" and p.spots.fx ~= nil and p.tell >= 1.2, "성벽 돌 던지기: 발판 위에서만 · 발판의 높이 · 돌 · 터지는 그림 · 예고 1.2초 넘게")
-	local f = patOf(COMBAT.mobs.scoutcaptain, "flame")
-	expect(f.spots.aim == "perch" and f.spots.follow and f.spots.follow >= 0.3 and f.spots.look == "flame" and f.spots.fx ~= nil and f.tell - f.spots.follow >= 1, "등롱 불꽃: 따라가다 멈춘다(멈춘 뒤 비킬 틈) · 그림")
-	local fh = patOf(COMBAT.mobs.scoutcaptain, "flameHigh")
-	expect(fh.high ~= nil and fh.every < f.every, "등롱 불꽃: 발판 위에서는 더 자주")
-end
-
--- ---- ① · ② 성벽 거인 ----
-do
-	local room = Room.new(KEY, scene, Random.new(5))
-	local h = hero(1, "r1m7")
-	local heroes = { [1] = h }
-	run(room, heroes, 1.5)
-	local lt = bossOf(room, "towerlieutenant")
-	expect(lt ~= nil and lt.state ~= "gone", "성벽 거인이 선다")
-	local function force(id: string, target)
-		local _, i = patOf(lt.def, id)
-		lt.rest, lt.state = 0, "idle"
-		room:bossSpotsOff(lt)
-		room.blasts = nil
-		room:bossStart(lt, i, target)
-	end
-	-- 몸에 붙어 서 있으면(앞쪽 10점) 내려찍기에 맞는다
-	lt.x, lt.dir = 400, 1
-	h.x, h.y, h.invuln = lt.x + 10, FLOOR, 0
-	force("smash", h)
-	eq(hurts(run(room, heroes, 1.4), 1), 1, "내려찍기: 몸에 붙어 서 있어도 맞는다")
-	-- 등 뒤는 그대로 피할 자리
-	lt.state, lt.pat = "idle", 0
-	force("smash", nil)
-	lt.dir = 1
-	h.x, h.invuln = lt.x - 20, 0
-	eq(hurts(run(room, heroes, 1.4), 1), 0, "내려찍기: 등 뒤에서는 안 맞는다")
-	-- 성벽 돌 던지기는 발판 위의 사람에게만 고른다
-	lt.state, lt.pat, lt.used, lt.lastPat = "idle", 0, {}, 0
-	lt.tgtUp = 0
-	expect(not room:bossCan(lt, (patOf(lt.def, "rubble")), 200), "바닥에 선 사람에게는 던지지 않는다")
-	lt.tgtUp = 48
-	expect(room:bossCan(lt, (patOf(lt.def, "rubble")), 200), "발판 위의 사람에게는 던진다")
-	-- 실제로 고른다: 발판 위에 서 있으면 몇 번 안에 성벽 돌 던지기가 나온다
-	lt.x = 420
-	h.x, h.y = PLAT_X, PLAT
-	local seen = false
-	for _ = 1, 12 do
-		lt.state, lt.pat, lt.rest = "idle", 0, 0
-		run(room, heroes, 6, function()
-			h.x, h.y = PLAT_X, PLAT
-			if lt.state == "tell" and lt.def.story.patterns[lt.pat].id == "rubble" then
-				seen = true
-			end
-		end)
-		if seen then
-			break
-		end
-	end
-	expect(seen, "발판 위에 서 있으면 성벽 돌 던지기를 쓴다")
-	-- 던진 자리 = 그 발판의 높이(화면에도 그 높이를 보낸다) · 그 자리에 서 있으면 맞는다
-	lt.state, lt.pat = "idle", 0
-	h.x, h.y, h.invuln = PLAT_X, PLAT, 0
-	force("rubble", h)
-	local row = room:snapshot()[lt.id]
-	eq(row[15], PLAT, "화면에 겨눈 발판의 높이를 보낸다(열다섯째)")
-	expect(row[13] == false and row[14] == false, "그 앞의 칸은 false로 채운다(빈칸이 없게)")
-	local ok = true
-	for _, b in room.blasts do
-		ok = ok and b.y == PLAT
-	end
-	expect(#room.blasts == 2 and ok, ("돌 둘이 발판의 높이에 떨어진다(%d)"):format(#room.blasts))
-	local p = patOf(lt.def, "rubble")
-	local hp0 = h.hp
-	eq(hurts(run(room, heroes, p.tell + 0.2, function()
-		h.x, h.y = PLAT_X, PLAT
-	end), 1), 1, "발판에 서 있으면 맞는다")
-	expect(h.hp < hp0, "체력이 깎였다")
-	-- 뛰어내리면(바닥으로) 피한다
-	lt.state, lt.pat = "idle", 0
-	h.x, h.y, h.invuln = PLAT_X, PLAT, 0
-	force("rubble", h)
-	h.y = FLOOR
-	eq(hurts(run(room, heroes, p.tell + 0.2, function()
-		h.y = FLOOR
-	end), 1), 0, "발판에서 뛰어내리면 피한다")
-end
-
--- ---- ③ 쇠사슬 간수 ----
-do
-	local room = Room.new(KEY, scene, Random.new(6))
-	local h = hero(1, "r1m8")
-	local heroes = { [1] = h }
-	run(room, heroes, 1.5)
-	local cap = bossOf(room, "scoutcaptain")
-	expect(cap ~= nil and cap.state ~= "gone", "쇠사슬 간수가 선다")
-	local function force(id: string, target)
-		local _, i = patOf(cap.def, id)
-		cap.rest, cap.state = 0, "idle"
-		room:bossSpotsOff(cap)
-		room.blasts = nil
-		cap.target = target and target.id or cap.target
-		room:bossStart(cap, i, target)
-	end
-	-- 몸에 붙어도 쇠공 내려치기에 맞는다
-	cap.x, cap.dir = 400, 1
-	h.x, h.y, h.invuln = cap.x + 10, FLOOR, 0
-	force("slash", h)
-	eq(hurts(run(room, heroes, 1.4), 1), 1, "쇠공 내려치기: 몸에 붙어 서 있어도 맞는다")
-	-- 등롱 불꽃: 따라온다
-	local f = patOf(cap.def, "flame")
-	cap.state, cap.pat = "idle", 0
-	h.x, h.y, h.invuln = 600, FLOOR, 0
-	force("flame", h)
-	eq(room.blasts[1].x, 600, "불꽃이 겨눈 사람의 자리에")
-	-- 따라가는 동안 발판 위로 옮겨 간다
-	h.x, h.y = PLAT_X, PLAT
-	run(room, heroes, 0.5)
-	expect(room.blasts[1] and room.blasts[1].x == PLAT_X and room.blasts[1].y == PLAT, "따라온다 — 발판 위로 옮겨 가면 그 자리 · 그 높이로")
-	eq(room:snapshot()[cap.id][15], PLAT, "화면에 그 높이를 보낸다")
-	-- 멈춘 뒤에 비키면 피한다
-	run(room, heroes, f.tell - f.spots.follow - 0.5 + 0.1)
-	local stopX = room.blasts[1].x
-	h.x = PLAT_X + 120
-	h.y = FLOOR
-	run(room, heroes, 0.1)
-	eq(room.blasts[1] and room.blasts[1].x, stopX, "터지기 직전에는 더 따라오지 않는다")
-	eq(hurts(run(room, heroes, f.spots.follow + 0.2), 1), 0, "멈춘 뒤에 비키면 맞지 않는다")
-	-- 비키지 않으면 맞는다
-	cap.state, cap.pat = "idle", 0
-	h.x, h.y, h.invuln = 600, FLOOR, 0
-	force("flame", h)
-	eq(hurts(run(room, heroes, f.tell + 0.2), 1), 1, "그대로 있으면 맞는다")
-	-- 발판 위에서는 flameHigh도 고를 수 있다 · 바닥에서는 아니다
-	cap.tgtUp = 0
-	expect(not room:bossCan(cap, (patOf(cap.def, "flameHigh")), 100), "바닥에서는 flameHigh를 고르지 않는다")
-	cap.tgtUp = 48
-	cap.used = {}
-	expect(room:bossCan(cap, (patOf(cap.def, "flameHigh")), 100), "발판 위에서는 flameHigh")
-end
-
--- ---- 날아가는 것의 그림(화면 — BossFx.thrown): 돌 · 불꽃이 예고 내내 그려지고 끝에 표시된 자리로 간다 ----
-do
-	local BossFx = req("ReplicatedStorage/shared/lune/bossfx")
-	for _, look in { "rock", "flame" } do
-		for _, k in { 0, 0.3, 0.6, 0.9, 1 } do
-			local n, lastX, lastY = 0, 0, 0
-			local ctx = {
-				style = function() end,
-				alpha = function() end,
-				rect = function(_, x, y)
-					n += 1
-					lastX, lastY = x, y
-				end,
-			}
-			BossFx.thrown(ctx, look, 300, 100, 500, 128, k)
-			expect(n > 40, ("%s k=%.1f: 그린다(%d점)"):format(look, k, n))
-			if k == 1 then
-				expect(math.abs(lastX - 500) <= 8 and math.abs(lastY - 128) <= 8, ("%s: 끝에는 표시된 자리(%d, %d)"):format(look, lastX, lastY))
-			end
-		end
-	end
-end
-
-end)
-runTest('228_lune_bossbar', function()
--- 보스 체력 줄의 틀(2026-12-02 — 유저 의견 「보스마다 체력바 꾸미기」 → 사용자 "체력줄은 다 꾸며" · 공방 assetpack/lune/ui/bossbar)
---  ① 모든 보스(boss = true)에 틀이 있다 · PC · 폰 ② 그림판 안 · 안쪽 칸이 체력 줄의 폭과 높이 그대로 ③ 그림을 올렸다
---  ④ 화면(BossView.setFrame): 체력 줄 뒤에 그 자리로 · 이름 · 패턴 줄을 테만큼 비킨다 · 틀이 없는 보스는 감춘다
-local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
-local BAR = req("ReplicatedStorage/shared/lune/data/bossbar.generated")
-local ASSETS = req("ReplicatedStorage/shared/lune/data/assets.generated")
-local Layout = req("ReplicatedStorage/shared/lune/ui/layout")
-local B = Layout.BOSS
-
-expect(typeof(ASSETS[BAR.sheet]) == "string" and ASSETS[BAR.sheet] ~= "", "틀의 그림판을 올렸다(" .. BAR.sheet .. ")")
-eq(BAR.h, B.h, "안쪽 칸의 높이 = 체력 줄의 높이")
-local n = 0
-for kind, def in COMBAT.mobs do
-	if def.boss then
-		n += 1
-		local set = BAR.list[def.sprite]
-		expect(set ~= nil, ("%s(%s): 틀이 있다"):format(def.name, kind))
-		if set then
-			for key, w in { pc = B.w, touch = B.wTouch or B.w } do
-				local r = set[key]
-				expect(r ~= nil and #r == 6, ("%s %s: 자리"):format(kind, key))
-				expect(r[1] >= 0 and r[2] >= 0 and r[1] + r[3] <= 1024 and r[2] + r[4] <= 1024, ("%s %s: 그림판 안(한 변 1024)"):format(kind, key))
-				expect(r[5] >= 0 and r[5] + w <= r[3] and r[6] >= 0 and r[6] + BAR.h <= r[4], ("%s %s: 체력 줄(%d x %d)이 틀 안에 든다"):format(kind, key, w, BAR.h))
-				expect(r[3] - w <= 140 and r[4] <= 60, ("%s %s: 끝 장식이 너무 크지 않다(%d x %d)"):format(kind, key, r[3], r[4]))
-			end
-			expect(set.top >= 0 and set.top <= 16 and set.bot >= 0 and set.bot <= 14, kind .. ": 위 · 아래 테")
-		end
-	end
-end
-expect(n >= 10, ("보스 %d"):format(n))
-
--- ---- 화면 ----
-do
-	-- (화면 부품은 가짜 — 시험 24 · 110과 같게)
-	local function label(name)
-		return { Name = name, Visible = false, ZIndex = 1, Image = "", Destroy = function() end }
-	end
-	local any = setmetatable({}, { __index = function() return "c" end })
-	MOCK("Client/lune/stage", { image = function(_, name) return label(name) end })
-	MOCK("Client/lune/overlay", { x = function(v) return v end, y = function(v) return v end, len = function(v) return v end })
-	MOCK("Client/lune/ui/ui", { COLOR = any, M = any, bar = function() return { frame = label("bar") } end, box = function() return label("box") end })
-	MOCK("Client/lune/ui/kit", { COLOR = any, box = function() return label("box") end })
-	MOCK("Client/lune/ui/itemCell", {})
-	MOCK("Client/modules/ui/pixelText", {})
-	local BossView = req("Client/lune/bossView")
-	local function item()
-		return { x = 0, y = 0, move = function(self, x, y) self.x, self.y = x, y end }
-	end
-	BossView.frame = { Visible = false }
-	BossView.name, BossView.pat, BossView.week, BossView.lives = item(), item(), item(), item()
-	BossView.layoutTouch = false
-	BossView.setFrame("shadowarcher")
-	local r, set = BAR.list.shadowarcher.pc, BAR.list.shadowarcher
-	expect(BossView.frame.Visible == true and BossView.frame.Image == ASSETS[BAR.sheet], "그림자 사수의 틀을 놓는다")
-	expect(BossView.frame.ImageRectOffset == Vector2.new(r[1], r[2]) and BossView.frame.ImageRectSize == Vector2.new(r[3], r[4]), "그림판 안의 자리")
-	expect(BossView.frame.Position.X.Offset == -r[5] and BossView.frame.Position.Y.Offset == B.barY - r[6], "체력 줄(0, barY)이 틀의 안쪽 칸에 온다")
-	-- 이름의 아래 끝(12점)이 위 테보다 위 · 패턴 줄이 아래 테보다 아래
-	expect(BossView.name.y + 12 <= B.barY - set.top + 1, ("이름이 위 테에 걸리지 않는다(이름 y %d · 테 %d)"):format(BossView.name.y, set.top))
-	expect(BossView.pat.y >= B.barY + B.h + set.bot, ("패턴의 이름이 아래 테에 걸리지 않는다(%d)"):format(BossView.pat.y))
-	eq(BossView.week.y - Layout.WEEKLY.timeY, BossView.pat.y - B.patY, "남은 시간 줄도 같이 비킨다")
-	-- 폰: 좁은 틀
-	BossView.layoutTouch = true
-	BossView.setFrame("lavagiant")
-	eq(BossView.frame.ImageRectSize, Vector2.new(BAR.list.lavagiant.touch[3], BAR.list.lavagiant.touch[4]), "폰은 좁은 줄의 틀")
-	-- 틀이 없는 것: 감추고 줄은 제자리
-	BossView.setFrame("nobody")
-	expect(BossView.frame.Visible == false and BossView.name.y == 0 and BossView.pat.y == B.patY, "틀이 없으면 맨 체력 줄 · 글 줄은 제자리")
-	BossView.frame, BossView.name, BossView.pat, BossView.week, BossView.lives = nil, nil, nil, nil, nil
-end
-
-end)
-runTest('229_lune_boss_tell_match', function()
--- 보스 공격의 경고 장판 = 실제 판정(2026-12-02 사용자 "지금보스 공격들 실제판정이랑 보이는경고장판이랑 일치안할텐데")
---  ① 모든 스토리 보스의 「치는 자리」(zone · 끓는 숨의 띠 band): 방의 벽에서 벽까지 · 발 높이마다 사람을 세워 서버의 진짜 판정(Room:bossStrike)을 돌리고,
---     화면이 그리는 장판(BossFx.tell — 기록하는 가짜 붓)과 맞댄다: 「몸(발에서 위로 17 · 가로 ±5)이 장판에 닿는다」 = 「맞는다」
---     (그 전: 장판을 보스가 움직이는 범위 ± 20까지만 칠해서 벽 곁 40 ~ 60점은 장판 밖으로 보이는데 맞았다 — 홍수 · 큰 단지 · 숨 · 돌풍 · 용암 바닥)
---  ② 사람마다 · 가장 먼 사람 · 방 곳곳의 자리(spots.aim each · far · rand): 용암 거인 밖의 보스도 자리가 생기고(서버) 화면에 그 자리를 보낸다
---     (그 전: 종지기 자명종 · 묵은 세머리 뒤 머리의 불덩이 · 하늘의 숨 · 잠든 첫 용 수정 비 · 물기둥은 몸짓만 — 장판도 판정도 없었다)
---  ③ 높은 것(발이 lift 넘게 떠야 맞는 화살 · 검기 · 끓는 숨): 서 있는 몸이 장판에 닿지 않고 · lift까지 뛴 몸은 닿는다
---  ④ 내달리기: 장판이 몸의 반 너비만큼 앞뒤로 더(서버는 달리는 몸 ± 반 너비에 닿은 사람을 친다)
-local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
-local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-local Room = req("ReplicatedStorage/shared/lune/sim/room")
-local BossFx = req("ReplicatedStorage/shared/lune/bossfx")
-local BossPat = req("ReplicatedStorage/shared/lune/sim/bosspat")
-local HW, HH = 5, BossFx.HERO_H
-
--- 기록하는 가짜 붓: rect만 모은다(그 밖의 것은 아무것도 하지 않는다)
-local function recorder()
-	local rects = {}
-	local c = setmetatable({ rects = rects }, { __index = function()
-		return function() end
-	end })
-	function c:rect(x, y, w, h)
-		table.insert(rects, { x, y, w, h })
-	end
-	return c
-end
--- 몸(가운데 x · 발 높이 f — 바닥 fy에서 위로)이 장판 가운데 하나에 닿는가(화면의 점은 정수 — 1점 너그럽게)
-local function touches(rects, fy: number, x: number, f: number, slack: number): boolean
-	local bx0, bx1, by0, by1 = x - HW, x + HW, fy - f - HH, fy - f
-	for _, r in rects do
-		if bx1 >= r[1] - slack and bx0 <= r[1] + r[3] + slack and by1 >= r[2] - slack and by0 <= r[2] + r[4] + slack then
-			return true
-		end
-	end
-	return false
-end
-
--- 방의 벽(화면 bossView와 같은 셈: 보스가 선 바닥 바로 위 줄의 막힌 칸 사이)
-local function walls(sc, b)
-	local row = sc.rows[math.floor((b.y - 1) / 16) + 1]
-	local mid = math.floor(b.x / 16)
-	local a, c = mid, mid
-	while a > 0 and string.sub(row, a, a) ~= "#" do
-		a -= 1
-	end
-	while c < sc.w - 1 and string.sub(row, c + 2, c + 2) ~= "#" do
-		c += 1
-	end
-	return a * 16, (c + 1) * 16
-end
-
-local where = {} -- [보스] = { 장면, 자리 }
-for key, sc in SCENES.scenes do
-	for _, b in sc.bosses or {} do
-		local def = COMBAT.mobs[b.kind]
-		if def and def.story and not where[b.kind] then
-			where[b.kind] = { key = key, sc = sc, b = b }
-		end
-	end
-end
-
-local function openRoom(kind: string)
-	local w = where[kind]
-	local room = Room.new(w.key .. "#wn1", w.sc, Random.new(7))
-	local h = Hero.new(1, "axion")
-	Hero.setLevel(h, 200)
-	h.x, h.y = w.b.x - 120, w.b.y
-	local heroes = { [h.id] = h }
-	for _ = 1, 10 do
-		room:step(heroes, 1 / 20)
-	end
-	local m
-	for _, mm in room.bosses do
-		if mm.kind == kind then
-			m = mm
-		end
-	end
-	return room, heroes, h, m
-end
-
--- ---- ① 치는 자리 · 끓는 숨의 띠: 서버의 진짜 판정 = 화면의 장판 ----
-local checked, bad = 0, {}
-for kind, w in where do
-	local def = COMBAT.mobs[kind]
-	local wl, wr = walls(w.sc, w.b)
-	for _, p in def.story.patterns do
-		if (p.zone or p.band) and not p.leap and not p.summon and not p.grab and not p.hook then
-			local room, heroes, h, m = openRoom(kind)
-			if m.lava then
-				m.lava.heroes = heroes
-			end
-			local fy = m.y
-			for _, dir in { 1, -1 } do
-				m.x, m.dir, m.alt = (w.b.range[1] + w.b.range[2]) / 2, dir, 0
-				local ctx = recorder()
-				BossFx.tell(ctx, m.x, fy, dir, p, 1, w.b.range[1], w.b.range[2], nil, nil, def.story.mark, wl, wr, def.body[1] / 2)
-				local miss = 0
-				for x = wl + HW, wr - HW, 6 do
-					for _, f in { 0, 8, 16, 30, 46, 60, 80, 120 } do
-						h.x, h.y, h.hp, h.alive, h.invuln = x, fy - f, h.maxHp, true, 0
-						local ev = {}
-						room:bossStrike(m, p, heroes, ev)
-						local hit = h.hp < h.maxHp
-						local seen = touches(ctx.rects, fy, x, f, 1)
-						local seenTight = touches(ctx.rects, fy, x, f, -1)
-						checked += 1
-						-- 맞았는데 장판에 닿지 않았다 · 장판에 확실히 닿았는데 맞지 않았다
-						if (hit and not seen) or (not hit and seenTight) then
-							miss += 1
-							if miss <= 2 then
-								table.insert(bad, ("%s %s(dir %d): x %d · 발 %d — 맞음 %s · 장판 %s"):format(kind, p.id, dir, x, f, tostring(hit), tostring(seen)))
-							end
-						end
-					end
-				end
-			end
-		end
-	end
-end
-expect(checked > 5000, ("서버의 판정과 장판을 맞댄 자리 %d"):format(checked))
-expect(#bad == 0, "치는 자리 · 띠: 맞는 곳 = 장판이 닿는 곳 — " .. table.concat(bad, " / "))
-
--- ---- ② 사람마다 · 가장 먼 사람 · 방 곳곳의 자리 ----
-local nOwn = 0
-for kind, w in where do
-	local def = COMBAT.mobs[kind]
-	for i, p in def.story.patterns do
-		if p.spots and (p.spots.aim == "each" or p.spots.aim == "far" or p.spots.aim == "rand") then
-			local room, heroes, h, m = openRoom(kind)
-			if m.lava then
-				m.lava.heroes = heroes
-			end
-			room.blasts, room.gimQ = {}, {}
-			room.heroes = heroes
-			room:bossBegin(m, i, 1, h)
-			local want = if p.spots.aim == "rand" then p.spots.n else 1
-			eq(#room.blasts, want, ("%s 「%s」(%s): 서버가 고른 자리"):format(kind, p.name or p.id, p.spots.aim))
-			local sent = nil
-			for _, e in room.gimQ do
-				if e.k == "spots" and e.mob == m.id and e.pat == i then
-					sent = e
-				end
-			end
-			expect(sent ~= nil and #sent.list == #room.blasts, ("%s 「%s」: 화면에 그 자리를 보낸다"):format(kind, p.name or p.id))
-			if p.spots.aim == "each" and room.blasts[1] then
-				expect(math.abs(room.blasts[1].x - math.clamp(h.x, 32 + p.spots.r, w.sc.w * 16 - 32 - p.spots.r)) < 0.01, kind .. ": 사람의 발밑")
-			end
-			nOwn += 1
-		end
-	end
-end
-expect(nOwn >= 13, ("서버가 고르는 자리의 패턴 %d(용암 거인 8 · 종지기 1 · 묵은 세머리 2 · 잠든 첫 용 2)"):format(nOwn))
--- (잠든 첫 용의 수정 비: 고른 자리가 터지면 그대로 박혀 남는다)
-do
-	local room, heroes, h, m = openRoom("firstdragon")
-	for i, p in COMBAT.mobs.firstdragon.story.patterns do
-		if p.id == "rain" then
-			room.blasts = {}
-			room.heroes = heroes
-			room:bossBegin(m, i, 1, h)
-			for _, b in room.blasts do
-				b.t = 0.01
-			end
-			h.x = 9999 -- (맞지 않게 비켜 둔다)
-			room:step(heroes, 1 / 20)
-			eq(#(room.stays or {}), p.spots.n, "수정 비: 떨어진 일곱 자리에 수정이 박힌다")
-		end
-	end
-end
-
--- ---- ③ 높은 것: 서 있으면 장판에 닿지 않고 · lift까지 뛰면 닿는다 ----
-local nHigh = 0
-for kind, def in COMBAT.mobs do
-	if def.story then
-		for _, p in def.story.patterns do
-			local lift = (p.wave and p.wave.dir == "front" and not p.zone and p.wave.lift) or (p.band and p.band.lo)
-			if lift and lift > 0 then
-				local ctx = recorder()
-				BossFx.tell(ctx, 400, 300, 1, p, 1, 0, 800, nil, nil, nil, 0, 800, 10)
-				local ahead = if p.wave then 400 + p.wave.at + 40 else math.clamp(400 + (p.band.from + p.band.to) / 2, 10, 790)
-				expect(not touches(ctx.rects, 300, ahead, 0, 0), ("%s %s: 서 있는 몸은 장판에 닿지 않는다(맞지 않는다)"):format(kind, p.id))
-				expect(touches(ctx.rects, 300, ahead, lift, 0), ("%s %s: 발이 %d 뜬 몸은 장판에 닿는다(맞는다)"):format(kind, p.id, lift))
-				nHigh += 1
-			end
-		end
-	end
-end
-expect(nHigh >= 4, ("높은 것 %d(높은 화살 · 높은 검기 · 높은 숨 · 끓는 숨)"):format(nHigh))
-
--- ---- ④ 내달리기: 끝에서 몸의 반 너비만큼 더 ----
-for kind, def in COMBAT.mobs do
-	if def.story then
-		for _, p in def.story.patterns do
-			if p.dash then
-				local hw = def.body[1] / 2
-				local ctx = recorder()
-				BossFx.tell(ctx, 300, 300, 1, p, 1, 100, 600, nil, nil, nil, 32, 736, hw)
-				local r = ctx.rects[#ctx.rects]
-				expect(r ~= nil and r[1] <= 300 - hw + 1 and r[1] + r[3] >= 600 + hw - 1, ("%s %s: 내달리기의 장판 = 처음 몸의 뒤 끝 ~ 끝에 닿은 몸의 앞 끝(반 너비 %d)"):format(kind, p.id, hw))
-			end
-		end
-	end
-end
-
-end)
-runTest('230_lune_boss_wave_fit', function()
--- 보스의 물결 · 화살: 판정 = 그림(2026-12-02 사용자 "맞춰" — S585 보고의 「그림이 판정보다 크다」 표에)
---  그 전: 그림과 판정을 따로 정해 — 그림자 사수의 「높은 관통 화살」은 바닥에서 53 ~ 69에 날아가는데 발이 12만 떠도 맞았고(화살보다 한참 아래),
---         「관통 화살」은 서 있는 머리(17) 위 21부터 그려졌는데 서 있으면 맞았다. 수문장의 물살은 34점 높이로 그려졌는데 18 아래만 맞았다 …
---  이제: 그림의 또렷한 몸(tools/wave_core.py가 잰다 — 옅은 연기 · 흩날리는 몇 점은 뺀다)이 맞는 곳 —
---        가로 = 가운데 cx · 반 너비 w · 위 끝 = up(발이 그보다 낮으면 맞는다) · 높은 것의 아래 끝 = lift + 몸 17
---  ① 자료: 모든 스토리 보스의 그림 있는 물결이 아래 CORE와 맞는다(1점 너그럽게)
---  ② 서버의 진짜 판정(Room의 물결 — room.waves): 몸이 그림에 닿는 곳 = 맞는 곳
--- 그림을 바꾸면: python tools/wave_core.py → 아래 CORE · 공방 design/weekboss.js · bosses.js의 wave(w · cx · up · fly)
-local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
-local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-local Room = req("ReplicatedStorage/shared/lune/sim/room")
-local BossFx = req("ReplicatedStorage/shared/lune/bossfx")
-local HW, HH = 5, BossFx.HERO_H
-
--- { 가로 뒤 끝, 앞 끝, 세로 아래 끝, 위 끝 } — 그림의 발에서(fly 빼고)
-local CORE = {
-	["fallenknight/fx_shock"] = { -15, 18, 3, 21 },
-	["fallenknight/fx_blade"] = { -10, 15, 4, 30 },
-	["fallenknight/fx_bladeHigh"] = { -17, 25, 6, 51 },
-	["shadowarcher/fx_bolt"] = { -28, 28, 3, 8 },
-	["shadowarcher/fx_pierce"] = { -37, 38, 3, 19 },
-	["sluicekeeper/fx_wave"] = { -28, 22, 1, 34 },
-	["towerlieutenant/fx_wave"] = { -9, 13, 1, 22 },
-	["lavagiant/fx_wave"] = { -21, 19, 1, 10 },
-	["scoutcaptain/fx_shock"] = { -11, 15, -1, 18 },
-	["olddragon/fx_breath"] = { -27, 60, 1, 17 },
-	["blackclaw/fx_avalanche"] = { -43, 37, 2, 41 }, -- (2026-12-03 얼어붙은 검은 발톱의 눈사태)
-	["blacktail/fx_storm"] = { -31, 26, 1, 48 }, -- (2026-12-03 모래에 묻힌 검은 꼬리의 모래 폭풍)
-	["sandwhale/fx_swell"] = { -30, 30, 1, 34 }, -- (2026-12-04 S625 늙은 모래고래의 모래 너울 · 고래의 노래)
-}
-
--- ---- ① 자료 ----
-local n = 0
-local list = {}
-for kind, def in COMBAT.mobs do
-	if def.story then
-		for _, p in def.story.patterns do
-			local W = p.wave
-			if W and W.fx then
-				local c = CORE[kind .. "/" .. W.fx]
-				expect(c ~= nil, ("%s %s: 그림 %s의 또렷한 몸을 잰 값이 있다(tools/wave_core.py)"):format(kind, p.id, W.fx))
-				if c then
-					local fly = W.fly or 0
-					local cx, half = (c[1] + c[2]) / 2, (c[2] - c[1]) / 2
-					expect(math.abs((W.cx or 0) - cx) <= 1, ("%s %s: 맞는 가운데 %s = 그림의 가운데 %.1f"):format(kind, p.id, tostring(W.cx or 0), cx))
-					expect(math.abs(W.w - half) <= 1, ("%s %s: 맞는 반 너비 %d = 그림의 반 너비 %.1f"):format(kind, p.id, W.w, half))
-					expect(math.abs(W.up - (c[4] + fly)) <= 1, ("%s %s: 맞는 위 끝 %d = 그림의 위 끝 %d"):format(kind, p.id, W.up, c[4] + fly))
-					if (W.lift or 0) > 0 then
-						expect(math.abs(BossFx.liftDrawn(W.lift) - (c[3] + fly)) <= 1, ("%s %s: 높은 것 — 그림의 아래 끝 %d = 발 %d + 몸 %d"):format(kind, p.id, c[3] + fly, W.lift, HH))
-					else
-						expect(c[3] + fly <= HH, ("%s %s: 서 있는 몸(머리 %d)이 그림(아래 끝 %d)에 닿는다 — 서 있으면 맞는다"):format(kind, p.id, HH, c[3] + fly))
-					end
-					if (W.lift or 0) == 0 then
-						expect(W.up <= 50, ("%s %s: 한 번 뛰어(57) 넘을 수 있다 — 위 끝 %d"):format(kind, p.id, W.up))
-					end
-					table.insert(list, { kind = kind, p = p, c = c })
-					n += 1
-				end
-			end
-		end
-	end
-end
-expect(n >= 15, ("그림 있는 물결 · 화살 %d개(15)"):format(n))
-
--- ---- ② 서버의 진짜 판정: 몸이 그림에 닿는 곳 = 맞는 곳 ----
-local where = {}
-for key, sc in SCENES.scenes do
-	for _, b in sc.bosses or {} do
-		if COMBAT.mobs[b.kind] and COMBAT.mobs[b.kind].story and not where[b.kind] then
-			where[b.kind] = { key = key, sc = sc, b = b }
-		end
-	end
-end
-local bad = {}
-for _, it in list do
-	local w = where[it.kind]
-	if w then
-		local room = Room.new(w.key .. "#wn1", w.sc, Random.new(7))
-		local h = Hero.new(1, "axion")
-		Hero.setLevel(h, 200)
-		local heroes = { [h.id] = h }
-		room:step(heroes, 1 / 20)
-		local m
-		for _, mm in room.bosses do
-			if mm.kind == it.kind then
-				m = mm
-			end
-		end
-		local W, c, fly = it.p.wave, it.c, it.p.wave.fly or 0
-		local fy = m.y
-		local miss = 0
-		for _, dir in { 1, -1 } do
-			local X = (w.b.range[1] + w.b.range[2]) / 2
-			for dx = -80, 80, 2 do
-				for _, f in { 0, 4, 10, 14, 20, 26, 30, 36, 44, 52, 60, 72 } do
-					-- 그림의 또렷한 몸(dir 쪽으로 뒤집힌다)
-					local gx0, gx1 = if dir > 0 then X + c[1] else X - c[2], if dir > 0 then X + c[2] else X - c[1]
-					local gb, gt = c[3] + fly, c[4] + fly
-					local hx = X + dx
-					local touch = hx + HW >= gx0 - 1 and hx - HW <= gx1 + 1 and f <= gt + 1 and f + HH >= gb - 1
-					local touchTight = hx + HW >= gx0 + 1 and hx - HW <= gx1 - 1 and f <= gt - 1 and f + HH >= gb + 1
-					-- (물결의 주인 = 그 보스의 몸을 빌린 것 — 보스가 방을 떠나도(gone) 물결이 지워지지 않게)
-					local wave = { mob = setmetatable({ state = "idle" }, { __index = m }), x = X, y = fy, dir = dir, wait = 0, left = 9999, def = W, mul = 0, hit = {}, pat = "fit" }
-					room.waves = { wave }
-					h.x, h.y, h.hp, h.alive, h.invuln = hx, fy - f, h.maxHp, true, 0
-					m.x = X + 400 -- (보스의 몸 · 치는 자리는 멀리)
-					room:step(heroes, 0.0001)
-					local hit = wave.hit[h.id] == true
-					if (hit and not touch) or (not hit and touchTight) then
-						miss += 1
-						if miss <= 2 then
-							table.insert(bad, ("%s %s(dir %d): 그림에서 %d · 발 %d — 맞음 %s · 그림에 닿음 %s"):format(it.kind, it.p.id, dir, dx, f, tostring(hit), tostring(touch)))
-						end
-					end
-				end
-			end
-		end
-	end
-end
-expect(#bad == 0, "물결 · 화살: 맞는 곳 = 몸이 그림에 닿는 곳 — " .. table.concat(bad, " / "))
-
-end)
-runTest('234_lune_region8', function()
--- 「달의 계승자」 — 8지역 얼음 산맥(2026-12-03 — 공방 design/snowPlan.js · world.js의 r8 · questplay.js의 PLAY8 · maps.js의 r8t ~ r8d4 · LUNE_PLAN S599)
---  사용자: "추가지역, 보스,스토리 개발해 수직으로 확장하지않고, 태엽마을이랑 동일밸류지역추가, 잔재랑 동급 보스 추가, 스토리 추가야" → 「A」(북쪽 설원)
---   → 지역은 지어져 있고(맵 열여덟 · 몬스터 열하나 · 메인 열 · 사이드 여섯), 처음에는 닫힌 지역(공방 world.js CLOSED_REGIONS)이었다.
---   2026-12-03 S606 사용자 "탈것들도 수정하고, 8,9지역, 보스도 바로 공개여" → 열었다: 7지역을 연 뒤의 검사(197)와 같은 것을 본다.
-local D = req("ReplicatedStorage/shared/lune/data/quests.generated")
-local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-local WM = req("ReplicatedStorage/shared/lune/data/worldmap.generated")
-local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
-local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
-local Voyage = req("ReplicatedStorage/shared/lune/sim/voyage")
-local WMU = req("ReplicatedStorage/shared/lune/ui/worldmap")
-local Place = req("ReplicatedStorage/shared/lune/ui/partyPlace")
-
-local Q = {}
-for _, def in D.list do
-	Q[def.id] = def
-end
-
--- ① 맵 열여덟: 모두 8지역 · 사냥터 열하나는 한 맵에 한 종류 여덟 마리 · 싸움 수치 · 그림 · 동작
-local MAPS = { "r8t", "r8a1", "r8a2", "r8a3", "r8av", "r8b1", "r8b2", "r8b3", "r8bv", "r8bl", "r8c0", "r8c1", "r8c2", "r8ck", "r8d1", "r8d2", "r8d3", "r8d4" }
-local HUNT = {
-	r8a1 = "iciclebat", r8a2 = "icecrab", r8a3 = "frostbeetle", r8b1 = "snowwolf", r8b2 = "frostboar", r8b3 = "yeti",
-	r8c1 = "hollowdigger", r8c2 = "icelantern", r8d1 = "frozensentry", r8d2 = "iceknight", r8d3 = "blackicewraith",
-}
-local isR8 = {}
-for _, key in MAPS do
-	isR8[key] = true
-	local scene = SCENES.scenes[key]
-	expect(scene ~= nil, "장면 " .. key)
-	if scene then
-		eq(scene.region, "r8", key .. "는 8지역")
-		local want = HUNT[key]
-		if want then
-			eq(#scene.mobs, 8, key .. "의 마릿수")
-			for _, m in scene.mobs do
-				eq(m.kind, want, key .. "의 몬스터는 한 종류")
-			end
-			local mob = COMBAT.mobs[want]
-			expect(mob ~= nil and mob.bare == true, "싸움 수치 " .. want)
-			local char = mob and CHARS.chars[mob.sprite]
-			expect(char ~= nil, "그림 " .. want)
-			if char then
-				for _, c in { "idle", "run", "atk" } do
-					expect(char.clips[c] ~= nil and #char.clips[c].frames > 0, ("동작 %s.%s"):format(want, c))
-				end
-			end
-		else
-			eq(#scene.mobs, 0, key .. "는 마을 · 쉼터 · 이야기의 방 — 몬스터가 없다")
-		end
-	end
-end
--- 사냥터의 레벨: 태엽 고원과 같은 Lv.170~180(사용자 "태엽마을이랑 동일밸류")
-do
-	local n = 0
-	for key in HUNT do
-		for _, m in (SCENES.scenes[key] and SCENES.scenes[key].mobs) or {} do
-			n += 1
-			expect(typeof(m.lv) == "number" and m.lv >= 170 and m.lv <= 180, ("%s의 몬스터 레벨 170~180 — %s"):format(key, tostring(m.lv)))
-		end
-	end
-	eq(n, 88, "8지역 사냥터 열하나 x 여덟 마리")
-end
-
--- ② 문: 8지역의 문은 8지역 안에서만 이어진다 · 다른 지역의 어느 문도 8지역으로 가지 않는다(가는 길은 비행선 하나)
---  보스의 방 · 보상의 방(얼어붙은 검은 발톱 — 2026-12-03)도 8지역의 것이다(맵 열여덟에는 세지 않는다) · 보스의 문(weekly)은 장면이 아니라 보스로 간다
-for _, key in { "r8fd", "wkbox_claw", "r8_fame" } do -- (r8_fame = 눈마루 마을의 명예의 전당 — 2026-12-04 S617)
-	expect(SCENES.scenes[key] ~= nil, "보스의 방 " .. key)
-	isR8[key] = true
-end
-for key, scene in SCENES.scenes do
-	for _, p in scene.portals or {} do
-		if p.weekly then
-			expect(not isR8[key] or p.weekly == "blackclaw", ("8지역의 보스 문은 검은 발톱의 것(%s)"):format(key))
-		elseif isR8[key] then
-			expect(isR8[p.to] == true, ("%s의 문 「%s」은 8지역 안으로"):format(key, tostring(p.label)))
-		else
-			expect(not isR8[p.to], ("다른 지역의 문이 8지역으로 가지 않는다(%s → %s)"):format(key, tostring(p.to)))
-		end
-	end
-end
-for _, key in MAPS do
-	local scene = SCENES.scenes[key]
-	for _, p in (scene and scene.portals) or {} do
-		if p.weekly then
-			continue -- (보스의 문 — 보스의 방에서는 끝나면 문 앞으로 돌아온다: 위의 「8지역 안으로」가 본다)
-		end
-		local back = false
-		for _, q in (SCENES.scenes[p.to] and SCENES.scenes[p.to].portals) or {} do
-			if q.to == key then
-				back = true
-			end
-		end
-		expect(back, ("%s → %s: 돌아오는 문이 있다"):format(key, tostring(p.to)))
-	end
-end
-
--- ③ 메인 열 · 사이드 여섯: 있다 · 8지역의 것 · 열린 지역이라 받을 수 있다 · 메인은 보스를 잡지 않는다(이야기 — 사용자 2026-10-24)
-local sides = 0
-for i = 1, 10 do
-	local q = Q["r8m" .. i]
-	expect(q ~= nil, "메인 r8m" .. i .. "가 있다")
-	if q then
-		expect(q.kind == "main" and q.region == "r8", q.id .. ": 8지역의 메인")
-		expect(q.playable, q.id .. ": 열린 지역 — 받을 수 있는 메인(2026-12-03 S606)")
-		expect(q.lv >= 170 and q.lv <= 180, q.id .. ": Lv.170~180 — " .. tostring(q.lv))
-		for _, st in q.steps do
-			if st.type == "kill" then
-				local mob = COMBAT.mobs[st.mob]
-				expect(mob ~= nil and not mob.story and not mob.boss, q.id .. ": 메인이 잡는 것은 여느 몬스터 — " .. tostring(st.mob))
-			end
-		end
-	end
-end
-for _, def in D.list do
-	if def.region == "r8" and def.kind ~= "main" and string.sub(def.id, 1, 2) ~= "wq" then -- (wq12 = 보스 퀘스트 — 아래 시험 235가 본다)
-		sides += 1
-		expect(def.playable, def.id .. ": 열린 지역 — 받을 수 있는 퀘스트")
-	end
-end
-eq(sides, 6, "8지역의 사이드 여섯")
-eq(Q.r8m1 and Q.r8m1.after, "r6m10", "첫 메인 r8m1은 6편의 끝 「궁의 외벽」 뒤(태엽 고원과 나란히)")
-
--- ④ 8지역을 열었다(2026-12-03 S606 — 그 전: 닫힌 지역): 지도의 탭 · 6지역 지도의 출구 · 「세계」 보기 · 찾기 · 비행선(6편의 끝 뒤) · 파티의 자리
-expect(WM.regions.r8 ~= nil and not WM.regions.r8.closed, "얼음 산맥은 열린 지역")
-do
-	local tab, world, exit = false, false, false
-	for _, rid in WMU.arted() do
-		tab = tab or rid == "r8"
-	end
-	for _, rid in WMU.worldRegions() do
-		world = world or rid == "r8"
-	end
-	for _, ex in WMU.exits("r6") do
-		exit = exit or ex.to == "r8"
-	end
-	expect(tab, "월드맵의 탭에 얼음 산맥이 있다")
-	expect(world, "「세계」 보기에 얼음 산맥의 칸이 있다")
-	expect(exit, "백석 도성의 지도에 얼음 산맥으로 가는 출구가 있다(비행선)")
-	local found = false
-	for _, e in WMU.search("눈마루", 50) do
-		found = found or e.region == "r8"
-	end
-	expect(found, "찾기 「눈마루」에 8지역의 것이 나온다")
-	expect(WM.regions.r8.art ~= nil and WM.regions.r8.art.out.r6 ~= nil, "얼음 산맥의 지도 그림 · 백석 도성으로 나가는 곳")
-end
-do
-	local out = Voyage.route("r6st", "r8conductor")
-	local home = Voyage.route("r8t", "r8conductor")
-	local book = { r6m10 = { done = true, c = {} } }
-	expect(out ~= nil and out.to == "r8t" and out.need == "r6m10", "가는 비행선: 승강장의 설매 · 6편의 마지막 메인 뒤")
-	expect(out ~= nil and out.closed == nil, "가는 비행선: 닫혀 있지 않다")
-	expect(out ~= nil and typeof(out.locked) == "string" and string.find(out.locked, "궁의 외벽", 1, true) ~= nil, "아직 못 타는 사람에게: 「궁의 외벽」 일부터(닫혀 있던 때의 말이 아니다)")
-	expect(not Voyage.open({}, out), "6편을 끝내지 않으면 태우지 않는다")
-	expect(Voyage.open(book, out), "6편을 끝내면 태운다")
-	expect(home ~= nil and home.to == "r6st" and home.closed == nil and Voyage.open({}, home), "돌아오는 비행선: 열려 있다")
-	expect(out ~= nil and home ~= nil and out.ship ~= home.ship and out.ship ~= "air_out" and home.ship ~= "air_home", "갑판은 제 것(은달 항구의 비행선 갑판을 같이 쓰지 않는다)")
-	local routes = 0
-	for _, r in Voyage.ROUTES do
-		if isR8[r.to] or isR8[r.from] then
-			routes += 1
-		end
-	end
-	eq(routes, 2, "8지역을 오가는 탈것은 그 둘뿐")
-	-- 승강장의 해솔(태엽 고원 비행선)은 그대로다
-	local r7 = Voyage.route("r6st", "r6conductor")
-	expect(r7 ~= nil and r7.to == "r7t", "승강장의 해솔은 그대로 태엽 고원으로")
-end
-for _, key in MAPS do
-	expect(not Place.hidden(key), "열린 지역의 맵은 파티에 알리는 자리 " .. key)
-end
-
--- ⑤ 이름이 새지 않는다(관리자가 아닌 사람이 여는 화면의 자료): 업적 · 출석 · 칭호 · 상점 · 이벤트 · 아이템 · 역마차
---  (열고 나서 뺀 것: 일일 의뢰 = 8지역의 게시판이 생겼다 · 보스 수첩 = 검은 발톱이 공개되어 문의 자리가 8지역 · 세계 보기 · 찾기 = 나온다 — 위 ④와 아래)
-local names, ids = {}, {}
-for _, key in MAPS do
-	ids[key] = true
-	local scene = SCENES.scenes[key]
-	if scene and typeof(scene.name) == "string" then
-		table.insert(names, scene.name)
-	end
-end
-for _, kind in HUNT do
-	ids[kind] = true
-	local mob = COMBAT.mobs[kind]
-	if mob and typeof(mob.name) == "string" then
-		table.insert(names, mob.name)
-	end
-end
-for _, id in { "r8conductor", "snowelder", "axehunter", "icefisher", "campworker", "snowkid", "oldfisher", "icehauler" } do -- (게시판 이름표 mtnboard는 items의 NPCDO에 「일일 의뢰 창을 연다」로만 있다 — 화면에 나오는 글이 아니다 · 197의 clockboard와 같다)
-	ids[id] = true
-end
-table.insert(names, "얼음 산맥")
-eq(#names, 18 + 11 + 1, "찾을 이름: 맵 열여덟 · 몬스터 열하나 · 지역")
-local function leak(v, seen): string?
-	if typeof(v) == "string" then
-		if ids[v] then
-			return v
-		end
-		for _, w in names do
-			if string.find(v, w, 1, true) ~= nil then
-				return w
-			end
-		end
-	elseif typeof(v) == "table" then
-		if seen[v] then
-			return nil
-		end
-		seen[v] = true
-		if v.boss == "blackclaw" then
-			return nil -- 공개 전 보스(관리자만)의 것: 서리 주화 묶음(흑빙 결정이 나오는 맵 — 서버가 떨어뜨릴 곳을 안다 · 화면의 「나오는 곳」 글에는 맵 이름이 없다) · 서리 발톱 훈장
-		end
-		for k, x in v do
-			local hit = leak(k, seen) or leak(x, seen)
-			if hit then
-				return hit
-			end
-		end
-	end
-	return nil
-end
-for _, file in { "achieve", "attend", "title", "bm", "event", "items" } do
-	local data = req("ReplicatedStorage/shared/lune/data/" .. file .. ".generated")
-	local hit = leak(data, {})
-	expect(hit == nil, ("%s 자료에 8지역의 이름이 없다(%s)"):format(file, tostring(hit)))
-end
-do
-	-- 보스 수첩(주간 보스): 공개 전 보스(dev — release false)가 없다(검은 발톱 · 검은 꼬리를 함께 열었다 — 2026-12-03 S606)
-	local CITY = req("ReplicatedStorage/shared/lune/data/city.generated")
-	local claw = false
-	for _, b in CITY.weekly.bosses or {} do
-		expect(not b.dev, "공개 전 보스가 없다 — " .. tostring(b.id))
-		claw = claw or b.id == "blackclaw"
-	end
-	expect(claw, "보스 수첩에 얼어붙은 검은 발톱이 있다")
-	-- 일일 의뢰: 눈마루 마을의 「눈마루 의뢰 게시판」(Lv.170부터 — 공방 daily.js · 닫힌 동안에는 게임 자료에 싣지 않았다)
-	local DAILY = req("ReplicatedStorage/shared/lune/data/daily.generated")
-	local b = DAILY.boards and DAILY.boards.r8
-	expect(b ~= nil and b.scene == "r8t" and b.npc == "mtnboard" and b.from == 170, "일일 의뢰: 눈마루 마을의 게시판(Lv.170부터)")
-	local mobs = 0
-	for _, q in (b and b.pool) or {} do
-		if isR8[q.scene] then
-			mobs += 1
-		end
-	end
-	expect(mobs >= 2, "일일 의뢰: 얼음 산맥의 사냥터에서 뽑는다 — " .. mobs)
-end
--- 역마차: 다른 땅의 정류장에서 8지역의 정류장으로 가는 삯이 없다 · 8지역 안에서는 서로 오간다(눈마루 마을 · 얼음 낚시터 · 사냥꾼 오두막)
-do
-	local Coach = req("ReplicatedStorage/shared/lune/sim/coach")
-	local inside = 0
-	for key in SCENES.scenes do
-		if Coach.isStation(key) then
-			for _, e in Coach.from(key) do
-				if isR8[key] then
-					expect(isR8[e.scene] == true, ("8지역의 정류장 %s에서는 8지역 안으로만 간다(%s)"):format(key, tostring(e.scene)))
-					inside += 1
-				else
-					expect(not isR8[e.scene], ("정류장 %s의 목록에 8지역의 정류장이 없다(%s)"):format(key, tostring(e.scene)))
-				end
-			end
-		end
-	end
-	expect(inside > 0, "8지역 안의 정류장끼리는 오간다")
-end
-
-end)
-runTest('235_lune_blackclaw', function()
--- 「달의 계승자」 — 얼어붙은 검은 발톱: 8지역 얼음 산맥의 보스(잔재와 같은 급 · 2026-12-03 · 닫아 둔다 = 관리자만)
---  사용자: "추가지역, 보스,스토리 개발해 … 잔재랑 동급 보스 추가"
---  보는 것: ① 자료(문 = 얼음 금고 앞 · 메인의 「금고 살피기」 자리와 떨어짐 · 방 · 보스 퀘스트 = 억새의 「얼어붙은 산맥」(메인 끝 뒤) · 관리자만 · 동작 · 보상 · 칭호 · 주화)
---   ② 꺼져 가는 화톳불: 추위가 쌓이고 · 켜진 화톳불 곁에서 녹고 · 다섯 칸이면 얼어붙어 최대 체력의 60% · 켜진 쪽이 바뀐다
---   ③ 얼음 감옥: 갇히면 iced · 동료가 곁에 1.5초 서면 풀린다 · 못 풀면 깨지며 80% · 혼자면 가두지 않는다 · 시간이 지나면 저절로 풀린다(방을 떠나도 묶이지 않는다)
---   ④ 얼어붙음: 서리 숨에 맞으면 걸린다 · 용사의 의지(Buffs.cleanse)로 풀리고 화면에 「풀림」 · 시간이 지나면 풀린다
-local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
-local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
-local ITEMS = req("ReplicatedStorage/shared/lune/data/items.generated")
-local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-local Room = req("ReplicatedStorage/shared/lune/sim/room")
-local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
-local Weekly = req("ReplicatedStorage/shared/lune/sim/weekly")
-local Frost = req("ReplicatedStorage/shared/lune/sim/frostgim")
-local Buffs = req("ReplicatedStorage/shared/lune/sim/buffs")
-local DT = 1 / 20
-
--- ---- ① 자료 ----
-local b = Weekly.boss("blackclaw")
-expect(b ~= nil and b.room == "r8fd" and b.quest == "wq12" and b.door.scene == "r8d4" and b.boxRoom == "wkbox_claw", "검은 발톱: 방 얼음 금고 · 보스 퀘스트 · 문은 얼음 금고 앞 · 보상의 방")
-expect(b ~= nil and not b.dev, "공개된 보스(2026-12-03 S606 사용자 \"8,9지역, 보스도 바로 공개여\" — 그 전: release false · 관리자만)")
-expect(b ~= nil and b.normal.need == 170 and b.hard.need == 175, "노말 Lv.170 · 하드 Lv.175")
--- 윤슬 조각(2026-12-03 S612 사용자 "175보스는 보상을 윤슬조각을 좀 더주자"): 확률은 다른 보스와 같고 수만 노말 2~6 · 하드 3~7(다른 보스는 1~5 그대로)
-do
-	local function rollOf(bb, mode)
-		for _, g in (bb and bb.pay and bb.pay[mode] and bb.pay[mode].goods) or {} do
-			if g.id == "yunseul" then
-				return g.roll
-			end
-		end
-		return nil
-	end
-	local function avg(roll)
-		local rng, sum = Random.new(1203), 0
-		for _ = 1, 20000 do
-			sum += Weekly.rollCount(roll, rng)
-		end
-		return sum / 20000
-	end
-	for _, row in { { "normal", 2, 6, 3.2 }, { "hard", 3, 7, 4.2 } } do
-		local r = rollOf(b, row[1])
-		local w = 0
-		for _, e in r or {} do
-			w += e[2]
-		end
-		expect(r ~= nil and r[1][1] == row[2] and r[#r][1] == row[3] and w == 100, ("윤슬 조각 %s: %d~%d개(확률의 합 100) — %s"):format(row[1], row[2], row[3], tostring(r and (r[1][1] .. "~" .. r[#r][1]))))
-		if r then
-			local a = avg(r)
-			expect(math.abs(a - row[4]) < 0.1, ("윤슬 조각 %s: 평균 %.1f개(굴려 본 것 %.2f)"):format(row[1], row[4], a))
-		end
-	end
-	local lava = Weekly.boss("lavagiant")
-	local lr = rollOf(lava, "normal")
-	expect(lr ~= nil and lr[1][1] == 1 and lr[#lr][1] == 5, "다른 보스(용암 거인)는 1~5개 그대로")
-end
-local fd = Weekly.boss("firstdragon")
-expect(fd ~= nil and b ~= nil and b.normal.hp == fd.normal.hp and b.hard.hp == fd.hard.hp and b.normal.hit == fd.normal.hit and b.hard.hit == fd.hard.hit, "체력 · 세기 배수 = 잔재와 같다(잔재와 같은 급)")
-local door
-for _, p in SCENES.scenes.r8d4.portals do
-	if p.weekly == "blackclaw" then
-		door = p
-	end
-end
-expect(door ~= nil and door.done == "wq12", "얼음 금고 앞의 보스 문")
-do
-	local spot = nil
-	for _, d in req("ReplicatedStorage/shared/lune/data/quests.generated").list do
-		if d.id == "r8m10" then
-			for _, st in d.steps do
-				if st.type == "use" then
-					spot = st
-				end
-			end
-		end
-	end
-	expect(spot ~= nil and door ~= nil and math.abs(spot.x - door.x) >= 48, ("보스 문과 메인 「금고 살피기」 자리는 3칸 넘게 떨어져 있다(↑가 가장 가까운 것을 잡는다) — %s · %s"):format(tostring(spot and spot.x), tostring(door and door.x)))
-end
-local def = COMBAT.mobs.blackclaw
-local G = def.story.gimmick
-expect(G ~= nil and G.mod == "frost" and #G.cold.fires == 2 and G.prison.min == 2, "기믹: 화톳불 둘 · 얼음 감옥(둘부터)")
-expect(def.speed == 0, "걷지 않고 돌아보기만 한다")
-local scene = SCENES.scenes.r8fd
-for _, fx in G.cold.fires do
-	expect(fx > 32 and fx < scene.w * 16 - 32, "화톳불은 방 안 — " .. fx)
-end
-local char = CHARS.chars[def.sprite]
-for _, clip in { "idle", "swipe", "breath", "cast", "slam", "roar", "death" } do
-	expect(char and char.clips[clip] ~= nil, "동작 그림 " .. clip)
-end
-for _, p in def.story.patterns do
-	if p.clip then
-		expect(char and char.clips[p.clip] ~= nil, ("패턴 %s의 동작 %s"):format(p.id, p.clip))
-	end
-end
-local chill = 0
-for _, p in def.story.patterns do
-	if (p.chill or 0) > 0 then
-		chill += 1
-	end
-end
-expect(chill >= 1, "얼어붙음을 거는 패턴(서리 숨)이 있다")
-local q = Quests.def("wq12")
-expect(q ~= nil and q.after == "r8m1" and q.giver == "snowelder" and q.lv == 170 and q.playable == true, "보스 퀘스트: 촌장 백운의 「얼어붙은 산맥」 — 산맥에 닿은 뒤(r8m1) Lv.170부터 = 노말 입장 레벨(2026-12-03 S609 — 그 전: 억새 · 메인 끝 r8m10 Lv.180 뒤라 실제 입장이 Lv.180)")
--- 실제 입장 레벨 = 표의 입장 레벨(2026-12-03 S609 사용자 "보스퀘스트를 따로빼서 입장컷을 맞춰야지"): 첫 메인(r8m1)만 끝낸 책으로 Lv.170에 보스 퀘스트를 받고 노말에 들어간다 · Lv.169은 못 받는다 · 하드는 Lv.175부터
-do
-	local book = { r8m1 = { done = true, c = {} } }
-	eq(Quests.state(book, 169, "wq12"), Quests.state({}, 169, "wq12"), "Lv.169: 보스 퀘스트를 아직 받지 못한다(첫 메인을 끝냈어도)")
-	expect(Quests.state(book, 169, "wq12") ~= "open", "Lv.169에는 「받을 수 있음」이 아니다")
-	eq(Quests.state(book, 170, "wq12"), "open", "Lv.170 · 첫 메인만 끝냄: 보스 퀘스트를 받을 수 있다")
-	local hero = { alive = true, level = 170, quests = { r8m1 = { done = true, c = {} }, wq12 = { done = true, c = {} } }, rift = {} }
-	local bb = Weekly.boss("blackclaw")
-	eq(Weekly.canEnter(hero, bb, "normal", os.time()), nil, "얼어붙은 검은 발톱: 보스 퀘스트를 끝낸 Lv.170은 노말에 들어간다")
-	expect(Weekly.canEnter(hero, bb, "hard", os.time()) ~= nil, "Lv.170은 하드에 못 들어간다(하드 Lv.175)")
-	hero.level = 175
-	eq(Weekly.canEnter(hero, bb, "hard", os.time()), nil, "Lv.175은 하드에 들어간다")
-end
-local function findId(t, id: string, seen)
-	if typeof(t) ~= "table" or seen[t] then
-		return nil
-	end
-	seen[t] = true
-	if t.id == id then
-		return t
-	end
-	for _, v in t do
-		local hit = findId(v, id, seen)
-		if hit then
-			return hit
-		end
-	end
-	return nil
-end
-local medal = findId(ITEMS, "claw_medal", {})
-expect(medal ~= nil and medal.slot == "medal" and medal.stage == 170, "서리 발톱 훈장(Lv.170 훈장)")
-
--- ---- 방 ----
-local FLOOR = scene.spawn.y
-local function open(seed: number, xs, hard: boolean?)
-	local room = Room.new((if hard then "r8fd#wh" else "r8fd#wn") .. seed, scene, Random.new(seed))
-	local heroes = {}
-	for i, x in xs do
-		local p = Hero.new(seed * 10 + i, "riven")
-		Hero.setLevel(p, 175)
-		p.x, p.y = x, FLOOR
-		heroes[p.id] = p
-	end
-	for _ = 1, 5 do
-		room:step(heroes, DT)
-	end
-	local boss
-	for _, m in room.bosses do
-		if m.kind == "blackclaw" then
-			boss = m
-		end
-	end
-	return room, heroes, boss
-end
-local function run(room, heroes, seconds: number, events, keep, boss)
-	for _ = 1, math.floor(seconds / DT + 0.5) do
-		for _, p in heroes do
-			if keep and keep[p.id] then
-				p.x, p.y = keep[p.id], FLOOR
-			end
-			p.hp = if p.alive then math.max(p.hp, 1) else p.hp
-		end
-		if boss then
-			boss.state, boss.rest = "idle", 99 -- (패턴이 끼어들지 않게 — 기믹만 본다)
-		end
-		for _, e in room:step(heroes, DT) do
-			if events then
-				table.insert(events, e)
-			end
-		end
-	end
-end
-local function find(ev, k: string, hero)
-	for _, e in ev do
-		if e.type == "gim" and e.k == k and (hero == nil or e.hero == hero) then
-			return e
-		end
-	end
-	return nil
-end
-
--- ---- ② 꺼져 가는 화톳불 ----
-do
-	local room, heroes, m = open(1, { 448 })
-	expect(m ~= nil and m.frost ~= nil, "검은 발톱이 선다(기믹의 셈이 붙었다)")
-	local p
-	for _, h in heroes do
-		p = h
-	end
-	m.frost.prisonT = 999
-	local ev = {}
-	run(room, heroes, 0.2, ev, { [p.id] = 448 }, m)
-	local fire = find(ev, "fire")
-	expect(fire ~= nil and fire.lit == 1 and fire.x == G.cold.fires[1], "처음 켜진 화톳불 = 왼쪽")
-	ev = {}
-	run(room, heroes, G.cold.every + 0.2, ev, { [p.id] = 448 }, m)
-	local cold = find(ev, "cold")
-	expect(cold ~= nil and cold.n[tostring(p.id)] == 1, "불에서 먼 사람은 추위 한 칸")
-	-- 켜진 화톳불 곁에 warm초 → 녹는다
-	ev = {}
-	run(room, heroes, G.cold.warm + 0.3, ev, { [p.id] = G.cold.fires[1] }, m)
-	expect(find(ev, "warm", p.id) ~= nil and (m.frost.cold[p.id] or 0) == 0, "켜진 화톳불 곁에 2초 — 녹았다")
-	-- 꺼진 쪽(오른쪽)에서는 녹지 않는다
-	m.frost.cold[p.id] = 2
-	ev = {}
-	run(room, heroes, G.cold.warm + 0.3, ev, { [p.id] = G.cold.fires[2] }, m)
-	expect(find(ev, "warm", p.id) == nil and (m.frost.cold[p.id] or 0) >= 2, "꺼진 화톳불 곁에서는 녹지 않는다")
-	-- 다섯 칸이면 얼어붙는다(최대 체력의 60% — 트루 데미지)
-	m.frost.cold[p.id] = G.cold.max - 1
-	m.frost.coldT = 0.05
-	p.hp = p.maxHp
-	ev = {}
-	run(room, heroes, 0.2, ev, { [p.id] = 448 }, m)
-	local hurt = 0
-	for _, e in ev do
-		if e.type == "hurt" and e.hero == p.id then
-			hurt += e.dmg
-		end
-	end
-	expect(find(ev, "freeze", p.id) ~= nil, "다섯 칸 — 얼어붙었다")
-	expect(math.abs(hurt - math.floor(p.maxHp * G.cold.dmg)) <= 2, ("얼어붙으면 최대 체력의 60%% — %d / %d"):format(hurt, p.maxHp))
-	-- 켜진 쪽이 바뀐다
-	m.frost.swapT = 0.05
-	ev = {}
-	run(room, heroes, 0.2, ev, { [p.id] = 448 }, m)
-	local f2 = find(ev, "fire")
-	expect(f2 ~= nil and f2.lit == 2 and f2.x == G.cold.fires[2], "켜진 화톳불이 오른쪽으로 바뀐다")
-	expect(Frost.nearFire(G, 2, { x = G.cold.fires[2] + G.cold.r }) and not Frost.nearFire(G, 2, { x = G.cold.fires[2] + G.cold.r + 1 }), "화톳불 곁 = 반폭 r 안")
-end
-
--- ---- ③ 얼음 감옥 ----
-do
-	-- 풀어 준다
-	local room, heroes, m = open(2, { 300, 600 })
-	local a, c
-	for _, h in heroes do
-		if h.x == 300 then
-			a = h
-		else
-			c = h
-		end
-	end
-	m.frost.coldT, m.frost.prisonT = 999, 0.05
-	local keep = { [a.id] = 300, [c.id] = 600 }
-	local ev = {}
-	run(room, heroes, 0.2, ev, keep, m)
-	local pr = find(ev, "prison")
-	expect(pr ~= nil and pr.t == G.prison.time, "한 사람이 얼음 감옥에 갇힌다")
-	local who = pr and heroes[pr.hero]
-	local other = if who == a then c else a
-	expect(who ~= nil and (who.iced or 0) > 0, "갇힌 사람은 iced(서버는 기술을 받지 않는다)")
-	-- 곁에 서서 녹인다(need초)
-	keep[other.id] = who.x + 10
-	keep[who.id] = who.x
-	ev = {}
-	run(room, heroes, G.prison.need + 0.3, ev, keep, m)
-	expect(find(ev, "free", who.id) ~= nil and (who.iced or 0) == 0, "동료가 곁에 1.5초 — 얼음이 녹았다")
-	expect(find(ev, "rescue", who.id) ~= nil, "녹는 몫이 화면에 간다")
-	-- 못 풀면 깨진다(80%)
-	m.frost.prisonT = 0.05
-	keep[a.id], keep[c.id] = 300, 700
-	ev = {}
-	run(room, heroes, 0.2, ev, keep, m)
-	local pr2 = find(ev, "prison")
-	local who2 = pr2 and heroes[pr2.hero]
-	expect(who2 ~= nil, "다시 갇힌다")
-	if who2 then
-		who2.hp = who2.maxHp
-		ev = {}
-		run(room, heroes, G.prison.time + 0.3, ev, keep, m)
-		local hurt = 0
-		for _, e in ev do
-			if e.type == "hurt" and e.hero == who2.id then
-				hurt += e.dmg
-			end
-		end
-		expect(find(ev, "shatter", who2.id) ~= nil and (who2.iced or 0) == 0, "아무도 오지 않으면 깨진다(풀린다)")
-		expect(math.abs(hurt - math.floor(who2.maxHp * G.prison.dmg)) <= 2, ("깨지면 최대 체력의 80%% — %d / %d"):format(hurt, who2.maxHp))
-	end
-end
-do
-	-- 혼자면 가두지 않는다
-	local room, heroes, m = open(3, { 400 })
-	m.frost.coldT, m.frost.prisonT = 999, 0.05
-	local ev = {}
-	run(room, heroes, 1, ev, nil, m)
-	expect(find(ev, "prison") == nil, "혼자면 얼음 감옥이 없다(풀어 줄 사람이 없다)")
-	-- 방이 다시 걸지 않으면 저절로 풀린다(방을 떠난 사람)
-	local p = Hero.new(99, "riven")
-	p.iced = 3
-	Hero.tick(p, 3.1)
-	eq(p.iced, 0, "얼음 감옥은 방이 다시 걸지 않으면 저절로 풀린다")
-end
-
--- ---- ④ 얼어붙음 ----
-do
-	local room, heroes, m = open(4, { 500 })
-	local p
-	for _, h in heroes do
-		p = h
-	end
-	m.frost.coldT, m.frost.prisonT = 999, 999
-	local ev = {}
-	Frost.chill(room, m, p, "breath", ev)
-	local ch = find(ev, "chill", p.id)
-	expect(ch ~= nil and (p.frost or 0) > 0, "서리 숨에 맞으면 얼어붙음")
-	expect(Buffs.ailing(p), "얼어붙음은 상태 이상이다(용사의 의지로 푼다)")
-	ev = {}
-	Frost.chill(room, m, p, "swipe", ev)
-	expect(find(ev, "chill", p.id) == nil, "chill이 없는 패턴은 얼리지 않는다")
-	Buffs.cleanse(p)
-	ev = {}
-	run(room, heroes, 0.1, ev, nil, m)
-	expect((p.frost or 0) == 0 and find(ev, "thaw", p.id) ~= nil, "용사의 의지로 풀면 화면에도 「풀림」이 간다")
-	local q2 = Hero.new(98, "riven")
-	q2.frost = 3
-	Hero.tick(q2, 3.1)
-	eq(q2.frost, 0, "얼어붙음은 시간이 지나면 풀린다")
-end
-
--- ---- ⑤ 서리 낙인(하드만 — 2026-12-04 S619 — 사용자 "175보스는 힐금지 패턴같은거 엄청 살벌하게 넣어라 계속 무니 끼고 패턴다맞으면서 그냥 보스가 깨지잖아") ----
-do
-	local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
-	local B = G.brand
-	expect(B ~= nil and B.hard == true and B.time > 0 and B.add > 0 and B.max >= B.time and B.drain > 0, "서리 낙인: 하드만 · 시간 · 맞으면 길어짐 · 최대 · 빼앗는 몫")
-	local roomN, heroesN, mN = open(6, { 400, 500 })
-	run(roomN, heroesN, 0.1, nil, nil, mN) -- (하드인지는 기믹의 첫 걸음에서 본다)
-	expect(mN ~= nil and mN.frost.brandT == nil, "노말(Lv.170)에는 서리 낙인이 없다")
-	local room, heroes, m = open(7, { 300, 600 }, true)
-	local a, c
-	for _, h in heroes do
-		if h.x == 300 then a = h else c = h end
-	end
-	m.frost.coldT, m.frost.prisonT = 999, 999
-	local keep = { [a.id] = 300, [c.id] = 600 }
-	run(room, heroes, 0.1, nil, keep, m)
-	expect(m ~= nil and m.frost.brandT ~= nil and m.frost.brandT <= B.first and m.frost.brandT > B.first - 1, ("하드: 싸움 %d초 뒤 첫 낙인"):format(B.first))
-	m.frost.brandT = 0.05
-	local ev = {}
-	run(room, heroes, 0.2, ev, keep, m)
-	local tell = find(ev, "brandTell")
-	expect(tell ~= nil and tell.t == B.tell, "발톱이 울부짖는다(예고)")
-	expect(next(m.frost.branded) == nil and Hero.canHeal(a), "예고 동안은 아직 낙인이 없다")
-	ev = {}
-	run(room, heroes, B.tell + 0.1, ev, keep, m)
-	local br = find(ev, "brand")
-	expect(br ~= nil and #br.heroes == 2 and br.t == B.time, "살아 있는 사람마다 낙인(둘)")
-	expect(not Hero.canHeal(a) and not Hero.canHeal(c), "낙인 = 회복을 받지 못한다(Hero.canHeal)")
-	-- 물약도 막힌다(까닭 = 서리 낙인)
-	Bag.give(a, "potion3", 3)
-	a.hp = math.floor(a.maxHp / 2)
-	a.potionWait = 0
-	local got, why = Hero.drink(a, "potion3")
-	expect(got == nil and why == G.words.brandWhy, "물약도 막힌다 — " .. tostring(why))
-	-- 용사의 의지로 지워도 방이 다시 건다
-	Buffs.cleanse(a)
-	run(room, heroes, 0.1, nil, keep, m)
-	expect(not Hero.canHeal(a), "용사의 의지로도 풀리지 않는다(방이 다시 건다)")
-	-- 얼음이 체온을 빼앗는다: beat초마다 최대 체력의 drain몫 · 쓰러뜨리지 않는다
-	a.hp = a.maxHp
-	m.frost.beatT = 0.05
-	ev = {}
-	run(room, heroes, 0.1, ev, keep, m)
-	local took = 0
-	for _, e in ev do
-		if e.type == "hurt" and e.hero == a.id then
-			took += e.dmg
-		end
-	end
-	expect(math.abs(took - math.floor(a.maxHp * B.drain + 0.5)) <= 1, ("beat마다 최대 체력의 %d%% — %d / %d"):format(B.drain * 100, took, a.maxHp))
-	a.hp = 2
-	m.frost.beatT = 0.05
-	-- (run은 체력을 1 아래로 두지 않으니 직접 걸음을 돌린다)
-	for _ = 1, 3 do
-		room:step(heroes, DT)
-	end
-	expect(a.alive and a.hp == 1, "빼앗아도 쓰러뜨리지는 않는다(1이 남는다)")
-	-- 맞으면 길어진다(최대 max)
-	local left = m.frost.branded[a.id]
-	ev = {}
-	Frost.brandHit(room, m, a, false, ev)
-	expect(m.frost.branded[a.id] == left and find(ev, "brandAdd") == nil, "맞지 않았으면(피했다) 그대로")
-	Frost.brandHit(room, m, a, true, ev)
-	local add = find(ev, "brandAdd", a.id)
-	expect(add ~= nil and math.abs(m.frost.branded[a.id] - math.min(B.max, left + B.add)) < 1e-6, ("맞으면 +%d초"):format(B.add))
-	for _ = 1, 20 do
-		Frost.brandHit(room, m, a, true, ev)
-	end
-	expect(math.abs(m.frost.branded[a.id] - B.max) < 1e-6, ("길어져도 최대 %d초"):format(B.max))
-	-- 보스의 패턴이 정말 맞으면(Room:hurtHero) 길어진다
-	c.hp, c.hurtT, c.inv = c.maxHp, 0, 0
-	local before = m.frost.branded[c.id]
-	ev = {}
-	room:hurtHero(ev, c, m, 1, false, false, "swipe")
-	expect(c.hp < c.maxHp and m.frost.branded[c.id] > before, "패턴에 맞은 사람의 낙인이 길어진다(Room:hurtHero)")
-	-- 끝나면 풀린다 · 다음 낙인까지 every초
-	m.frost.branded[a.id], m.frost.branded[c.id] = 0.05, 0.05
-	ev = {}
-	run(room, heroes, 0.2, ev, keep, m)
-	expect(find(ev, "brandOff", a.id) ~= nil and find(ev, "brandOff", c.id) ~= nil and Hero.canHeal(a) and Hero.canHeal(c), "낙인이 끝나면 다시 회복을 받는다")
-	expect(m.frost.brandT ~= nil and math.abs(m.frost.brandT - B.every) < 0.5, ("다음 낙인까지 %d초"):format(B.every))
-	-- 싸움이 끝나면 바로 거둔다
-	m.frost.brandT = 0.05
-	run(room, heroes, B.tell + 0.3, nil, keep, m)
-	expect(not Hero.canHeal(a), "다시 낙인")
-	ev = {}
-	Frost.stop(room, m, ev)
-	expect(Hero.canHeal(a) and Hero.canHeal(c) and next(m.frost.branded) == nil and find(ev, "brandOff") ~= nil, "싸움이 끝나면 낙인을 거둔다")
-end
-
-end)
-runTest('237_lune_blacktail', function()
--- 「달의 계승자」 — 모래에 묻힌 검은 꼬리: 9지역 은모래 사막의 보스(용암 거인과 같은 값 · 2026-12-03 · 닫아 둔다 = 관리자만)
---  사용자: "165 지역하나 만들고 / 용암거인이랑 동일밸류로" · 같은 날 "내가 그림찢어서 애니메이션만들지말라고 몇번말했냐 … 보스마저만들고"
---  보는 것: ① 자료(문 = 꼬리가 잠든 곳 · 메인의 「봉인석 살피기」 자리와 떨어짐 · 방 · 보스 퀘스트 = 바람솔의 「꺼지는 사막」(메인 끝 뒤) · 관리자만 · 값 = 용암 거인 ·
---   동작(대기도 통째로 그린 장) · 기믹의 자세 · 보상 · 칭호 · 주화)
---   ② 마르는 샘: 꼬리가 숨는다(맞지 않는다) · 두 사람이 양쪽 물길 돌을 함께 밟으면 물이 돌아와 휘청(받는 피해 1.3배) · 못 하면 바닥이 꺼져 최대 체력의 85% · 혼자면 돌 하나
---   ③ 검은 모래 표식: 표식이 붙은 사람 자리에서 가시가 솟는다 — 곁의 사람도 맞고 · 멀리 떨어진 사람은 맞지 않는다
---   ④ 하드는 샘이 더 빨리 마른다(gimmick.hard)
-local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
-local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
-local ITEMS = req("ReplicatedStorage/shared/lune/data/items.generated")
-local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-local Room = req("ReplicatedStorage/shared/lune/sim/room")
-local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
-local Weekly = req("ReplicatedStorage/shared/lune/sim/weekly")
-local Sand = req("ReplicatedStorage/shared/lune/sim/sandgim")
-local DT = 1 / 20
-
--- ---- ① 자료 ----
-local b = Weekly.boss("blacktail")
-expect(b ~= nil and b.room == "r9fd" and b.quest == "wq13" and b.door.scene == "r9d4" and b.boxRoom == "wkbox_tail", "검은 꼬리: 방 꺼진 샘의 바닥 · 보스 퀘스트 · 문은 꼬리가 잠든 곳 · 보상의 방")
-expect(b ~= nil and not b.dev, "공개된 보스(2026-12-03 S606 사용자 \"8,9지역, 보스도 바로 공개여\" — 그 전: release false · 관리자만)")
-expect(b ~= nil and b.normal.need == 160 and b.hard.need == 165, "노말 Lv.160 · 하드 Lv.165")
-local lg = Weekly.boss("lavagiant")
-expect(lg ~= nil and b ~= nil and b.normal.hp == lg.normal.hp and b.hard.hp == lg.hard.hp and b.hard.hit == lg.hard.hit and b.hard.tempo == lg.hard.tempo,
-	"체력 배수 · 하드의 세기 · 쉬는 틈 = 용암 거인과 같다")
--- 노말의 세기: 거인 노말(보스 Lv.150 · 들어오는 Lv.120 — 세기 1에 리븐 25.9%)과 같은 아픔을 같은 레벨(세기 1에 약 5.3%)에서 = 1.3 x 25.9 / 5.3
-expect(b ~= nil and math.abs(b.normal.hit - 1.3 * 25.9 / 5.3) < 0.01, "노말의 세기 6.35 = 거인 노말의 아픔을 같은 레벨에서 — " .. tostring(b and b.normal.hit))
-local door
-for _, p in SCENES.scenes.r9d4.portals do
-	if p.weekly == "blacktail" then
-		door = p
-	end
-end
-expect(door ~= nil and door.done == "wq13", "꼬리가 잠든 곳의 보스 문")
-do
-	local spot = nil
-	for _, d in req("ReplicatedStorage/shared/lune/data/quests.generated").list do
-		if d.id == "r9m10" then
-			for _, st in d.steps do
-				if st.type == "use" then
-					spot = st
-				end
-			end
-		end
-	end
-	expect(spot ~= nil and door ~= nil and math.abs(spot.x - door.x) >= 48, ("보스 문과 메인 「봉인석 살피기」 자리는 3칸 넘게 떨어져 있다(↑가 가장 가까운 것을 잡는다) — %s · %s"):format(tostring(spot and spot.x), tostring(door and door.x)))
-end
-local def = COMBAT.mobs.blacktail
-local G = def.story.gimmick
-expect(G ~= nil and G.mod == "sand" and #G.spring.stones == 2, "기믹: 물길 돌 둘 · 검은 모래 표식")
-expect(def.speed == 0, "걷지 않고 돌아보기만 한다")
-local scene = SCENES.scenes.r9fd
-for _, sx in G.spring.stones do
-	expect(sx > 32 and sx < scene.w * 16 - 32, "물길 돌은 방 안 — " .. sx)
-end
-local char = CHARS.chars[def.sprite]
-for _, clip in { "idle", "slam", "sweep", "cast", "pit", "burrow", "emerge", "roar", "death" } do
-	expect(char and char.clips[clip] ~= nil, "동작 그림 " .. clip)
-end
-expect(char and char.clips.idle and #char.clips.idle.frames >= 4, "대기 = 통째로 그린 네 자세(조각내 옮기지 않는다)")
-for _, p in def.story.patterns do
-	if p.clip then
-		expect(char and char.clips[p.clip] ~= nil, ("패턴 %s의 동작 %s"):format(p.id, p.clip))
-	end
-end
-local A = def.story.anim
-expect(A.poses and A.poses.dry and A.poses.dry[1] == "burrow" and A.poses.stagger and A.poses.stagger[1] == "death", "기믹의 자세: 숨음 = 잠행의 끝 장 · 휘청 = 쓰러짐의 첫 장")
-local q = Quests.def("wq13")
-expect(q ~= nil and q.after == "r9m1" and q.giver == "oasiselder" and q.lv == 160 and q.playable == true, "보스 퀘스트: 촌장 하랑의 「꺼지는 사막」 — 사막에 닿은 뒤(r9m1) Lv.160부터 = 노말 입장 레벨(2026-12-03 S609 — 그 전: 바람솔 · 메인 끝 r9m10 Lv.170 뒤라 실제 입장이 Lv.170)")
--- 실제 입장 레벨 = 표의 입장 레벨(2026-12-03 S609 사용자 "보스퀘스트를 따로빼서 입장컷을 맞춰야지"): 첫 메인(r9m1)만 끝낸 책으로 Lv.160에 보스 퀘스트를 받고 노말에 들어간다 · Lv.159은 못 받는다 · 하드는 Lv.165부터
-do
-	local book = { r9m1 = { done = true, c = {} } }
-	eq(Quests.state(book, 159, "wq13"), Quests.state({}, 159, "wq13"), "Lv.159: 보스 퀘스트를 아직 받지 못한다(첫 메인을 끝냈어도)")
-	expect(Quests.state(book, 159, "wq13") ~= "open", "Lv.159에는 「받을 수 있음」이 아니다")
-	eq(Quests.state(book, 160, "wq13"), "open", "Lv.160 · 첫 메인만 끝냄: 보스 퀘스트를 받을 수 있다")
-	local hero = { alive = true, level = 160, quests = { r9m1 = { done = true, c = {} }, wq13 = { done = true, c = {} } }, rift = {} }
-	local bb = Weekly.boss("blacktail")
-	eq(Weekly.canEnter(hero, bb, "normal", os.time()), nil, "모래에 묻힌 검은 꼬리: 보스 퀘스트를 끝낸 Lv.160은 노말에 들어간다")
-	expect(Weekly.canEnter(hero, bb, "hard", os.time()) ~= nil, "Lv.160은 하드에 못 들어간다(하드 Lv.165)")
-	hero.level = 165
-	eq(Weekly.canEnter(hero, bb, "hard", os.time()), nil, "Lv.165은 하드에 들어간다")
-end
-local function findId(t, id: string, seen)
-	if typeof(t) ~= "table" or seen[t] then
-		return nil
-	end
-	seen[t] = true
-	if t.id == id then
-		return t
-	end
-	for _, v in t do
-		local hit = findId(v, id, seen)
-		if hit then
-			return hit
-		end
-	end
-	return nil
-end
-local medal = findId(ITEMS, "tail_medal", {})
-expect(medal ~= nil and medal.slot == "medal" and medal.stage == 160, "모래 꼬리 훈장(Lv.160 훈장)")
-for _, id in { "etc_bt_scale", "etc_bt_sand", "etc_bt_coin" } do
-	expect(findId(ITEMS, id, {}) ~= nil, "보스 주화의 아이템 " .. id)
-end
-
--- ---- 방 ----
-local FLOOR = scene.spawn.y
-local function open(seed: number, xs, mode: string?)
-	local room = Room.new("r9fd#wn" .. seed, scene, Random.new(seed))
-	room.weeklyMode = mode
-	local heroes = {}
-	for i, x in xs do
-		local p = Hero.new(seed * 10 + i, "riven")
-		Hero.setLevel(p, 165)
-		p.x, p.y = x, FLOOR
-		heroes[p.id] = p
-	end
-	for _ = 1, 5 do
-		room:step(heroes, DT)
-	end
-	local boss
-	for _, m in room.bosses do
-		if m.kind == "blacktail" then
-			boss = m
-		end
-	end
-	if boss then
-		boss.state, boss.t = "idle", 0 -- (나타나는 동안(spawn)은 기믹이 돌지 않는다 — 다 나타난 뒤부터 본다)
-	end
-	return room, heroes, boss
-end
--- 패턴이 끼어들지 않게(쉬는 틈만 늘린다 — 숨음 · 휘청은 기믹이 이끈다)
-local function run(room, heroes, seconds: number, events, keep, boss)
-	for _ = 1, math.floor(seconds / DT + 0.5) do
-		for _, p in heroes do
-			if keep and keep[p.id] then
-				p.x, p.y = keep[p.id], FLOOR
-			end
-			p.hp = if p.alive then math.max(p.hp, 1) else p.hp
-		end
-		if boss then
-			boss.rest = 99
-		end
-		for _, e in room:step(heroes, DT) do
-			if events then
-				table.insert(events, e)
-			end
-		end
-	end
-end
-local function find(ev, k: string, hero)
-	for _, e in ev do
-		if e.type == "gim" and e.k == k and (hero == nil or e.hero == hero) then
-			return e
-		end
-	end
-	return nil
-end
-local function hurtOf(ev, id): number
-	local n = 0
-	for _, e in ev do
-		if e.type == "hurt" and e.hero == id then
-			n += e.dmg
-		end
-	end
-	return n
-end
-local S1, S2 = G.spring.stones[1], G.spring.stones[2]
-
--- ---- ② 마르는 샘 ----
-do
-	-- 둘이 함께 밟는다
-	local room, heroes, m = open(1, { 300, 600 })
-	expect(m ~= nil and m.sand ~= nil, "검은 꼬리가 선다(기믹의 셈이 붙었다)")
-	local a, c
-	for _, h in heroes do
-		if h.x == 300 then
-			a = h
-		else
-			c = h
-		end
-	end
-	m.sand.markT = 999
-	m.sand.springT = 0.05
-	local keep = { [a.id] = 300, [c.id] = 600 }
-	local ev = {}
-	run(room, heroes, 0.2, ev, keep, m)
-	local dry = find(ev, "dry")
-	expect(dry ~= nil and dry.need == 2 and m.state == "dry", "샘이 마른다 — 꼬리가 숨고 돌 둘이 필요하다")
-	expect(Sand.immune(room, m), "숨은 동안은 맞지 않는다")
-	-- 한쪽만 밟으면 차지 않는다
-	keep[a.id] = S1
-	ev = {}
-	run(room, heroes, G.spring.hold + 0.3, ev, keep, m)
-	expect(m.sand.dry ~= nil and find(ev, "wet") == nil, "한 사람만 밟으면 물이 돌아오지 않는다")
-	-- 둘이 함께
-	keep[c.id] = S2
-	ev = {}
-	run(room, heroes, G.spring.hold + 0.3, ev, keep, m)
-	local wet = find(ev, "wet")
-	expect(wet ~= nil and m.state == "stagger" and m.sand.dry == nil, "양쪽 물길 돌을 함께 1.5초 — 물이 돌아와 꼬리가 휘청인다")
-	expect(not Sand.immune(room, m), "드러난 꼬리는 맞는다")
-	eq(Sand.dmgIn(room, m, 100), math.floor(100 * G.spring.stagger.mul + 0.5), "휘청이는 동안 받는 피해 1.3배")
-	local spr = find(ev, "spring")
-	expect(spr ~= nil and spr.on and spr.on[1] == true and spr.on[2] == true, "밟은 돌이 화면에 간다")
-	ev = {}
-	run(room, heroes, G.spring.stagger.time + 0.3, ev, keep, m)
-	expect(find(ev, "back") ~= nil and m.state == "idle", "휘청이 끝나면 다시 선다")
-end
-do
-	-- 못 하면 바닥이 꺼진다(85% — 트루 데미지)
-	local room, heroes, m = open(2, { 300, 600 })
-	m.sand.markT = 999
-	m.sand.springT = 0.05
-	local keep = {}
-	for id, h in heroes do
-		keep[id] = h.x
-		h.hp = h.maxHp
-	end
-	local ev = {}
-	run(room, heroes, G.spring.time + 0.5, ev, keep, m)
-	expect(find(ev, "flood") ~= nil and m.sand.dry == nil, "샘이 말랐다 — 바닥이 꺼진다")
-	for id, h in heroes do
-		local hurt = hurtOf(ev, id)
-		expect(math.abs(hurt - math.floor(h.maxHp * G.spring.dmg)) <= 2, ("바닥이 꺼지면 최대 체력의 85%% — %d / %d"):format(hurt, h.maxHp))
-	end
-end
-do
-	-- 혼자면 돌 하나
-	local room, heroes, m = open(3, { 400 })
-	local p
-	for _, h in heroes do
-		p = h
-	end
-	m.sand.markT = 999
-	m.sand.springT = 0.05
-	local ev = {}
-	run(room, heroes, 0.2, ev, { [p.id] = 400 }, m)
-	local dry = find(ev, "dry")
-	expect(dry ~= nil and dry.need == 1, "혼자면 물길 돌 하나")
-	ev = {}
-	run(room, heroes, G.spring.hold + 0.3, ev, { [p.id] = S2 }, m)
-	expect(find(ev, "wet") ~= nil, "혼자서 돌 하나를 1.5초 — 물이 돌아온다")
-end
-
--- ---- ③ 검은 모래 표식 ----
-do
-	local room, heroes, m = open(4, { 300, 320, 700 })
-	local near, mid, far
-	for _, h in heroes do
-		if h.x == 300 then
-			near = h
-		elseif h.x == 320 then
-			mid = h
-		else
-			far = h
-		end
-	end
-	m.sand.springT = 999
-	m.sand.markT = 0.05
-	local keep = { [near.id] = 300, [mid.id] = 320, [far.id] = 700 }
-	local ev = {}
-	run(room, heroes, 0.2, ev, keep, m)
-	local mk = find(ev, "mark")
-	expect(mk ~= nil and mk.t == G.mark.time, "한 사람의 머리 위에 검은 모래 표식")
-	-- 표식이 붙은 사람을 왼쪽 무리(300)에 둔다
-	m.sand.mark.id = near.id
-	for _, h in heroes do
-		h.hp = h.maxHp
-	end
-	ev = {}
-	run(room, heroes, G.mark.time + 0.2, ev, keep, m)
-	local sp = find(ev, "spike")
-	expect(sp ~= nil and sp.x == 300, "표식이 끝나면 그 사람이 선 자리에서 가시가 솟는다")
-	expect(hurtOf(ev, near.id) > 0, "표식이 붙은 사람이 맞는다")
-	expect(hurtOf(ev, mid.id) > 0, "곁(반폭 40 안)의 동료도 맞는다")
-	eq(hurtOf(ev, far.id), 0, "멀리 떨어진 동료는 맞지 않는다")
-	expect(m.sand.mark == nil and m.sand.markT > 0, "표식이 끝나고 다음 표식을 기다린다")
-end
-
--- ---- ④ 하드 ----
-do
-	local room, heroes, m = open(5, { 300, 600 }, "hard")
-	m.sand.markT = 999
-	m.sand.springT = 0.05
-	local ev = {}
-	run(room, heroes, 0.2, ev, nil, m)
-	local dry = find(ev, "dry")
-	expect(dry ~= nil and dry.t == G.hard.spring.time, "하드: 샘이 더 빨리 마른다(" .. tostring(G.hard.spring.time) .. "초)")
-end
-
-end)
-runTest('238_lune_boss_safespot', function()
--- 「달의 계승자」 — 보스방에 패턴이 하나도 닿지 않는 자리(무적 자리)가 없는가(2026-12-03 S610)
---  사용자: "저번 잔재처럼 무적자리가있는거아니야?" — 2026-12-02 잔재는 몸에 붙어 치면 패턴이 하나도 맞지 않았다(S576 — 판정이 몸에서 20 · 30점부터).
---  보는 법(진짜 서버의 셈 Room:step 위에서): 한 사람이 방의 왼쪽 벽에서 오른쪽 벽까지 STEP점마다 한 자리에 가만히 서서(쓰러지지 않게 체력만 채운다)
---   SECS초 동안 싸움을 돌리고, 그 사람에게 닿은 「패턴」의 타를 센다(기믹의 피해 — 표식 · 샘 · 추위 · 감옥 — 는 세지 않는다).
---   보스 체력 100% · 40%(체력 절반 아래에서 쓰는 패턴까지) × 혼자 · 동료 하나가 보스 앞(+200) · 뒤(-200)에 서 있을 때(보스가 그 동료를 볼 수도 있다).
---  한 번도 맞지 않은 자리가 있으면 실패 — 그 자리를 적는다. 방에는 발판이 없다(바닥 한 줄 — 위로 피할 곳이 없다).
---  비교: 잔재(S576에 고친 것)도 같이 본다.
-local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
-local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-local Room = req("ReplicatedStorage/shared/lune/sim/room")
-local DT = 1 / 20
-local SECS = 120
-local STEP = 32
-
-local BOSSES = { { id = "blackclaw", room = "r8fd", lv = 175 }, { id = "blacktail", room = "r9fd", lv = 165 }, { id = "firstdragon", room = "r5fd", lv = 165 } }
-
-local function runAt(B, x: number, hpFrac: number, anchorDx: number?, seed: number)
-	local scene = SCENES.scenes[B.room]
-	local FLOOR = scene.spawn.y
-	local room = Room.new(B.room .. "#wn" .. seed, scene, Random.new(seed))
-	room.weeklyMode = "normal"
-	local probe = Hero.new(seed * 10 + 1, "riven")
-	Hero.setLevel(probe, B.lv)
-	probe.x, probe.y = x, FLOOR
-	local heroes = { [probe.id] = probe }
-	for _ = 1, 5 do
-		room:step(heroes, DT)
-	end
-	local boss
-	for _, m in room.bosses do
-		if m.kind == B.id then
-			boss = m
-		end
-	end
-	if not boss then
-		return nil
-	end
-	boss.state, boss.t = "idle", 0
-	boss.hp = math.max(1, math.floor(boss.maxHp * hpFrac))
-	local anchor, ax = nil, nil
-	if anchorDx then
-		anchor = Hero.new(seed * 10 + 2, "riven")
-		Hero.setLevel(anchor, B.lv)
-		ax = math.clamp(boss.x + anchorDx, 24, scene.w * 16 - 24)
-		anchor.x, anchor.y = ax, FLOOR
-		heroes[anchor.id] = anchor
-	end
-	-- 보스방에서 Room:hurtHero를 부르는 것 = 패턴뿐이다(치는 자리 bossStrike · 내달리기는 pat 없이 · 물결 · 떨어지는 자리는 pat과 함께).
-	--  기믹의 트루 데미지(추위 · 감옥 · 꺼지는 바닥)는 이 함수를 지나지 않는다 — 검은 모래 표식의 가시만 pat "mark"로 지나간다(그것은 빼고 센다)
-	local hits, other = 0, {}
-	local orig = Room.hurtHero
-	room.hurtHero = function(self, events, h, mob, mul, kill, pierce, pat)
-		if h == probe then
-			if pat == "mark" then
-				other.mark = (other.mark or 0) + 1
-			else
-				hits += 1
-			end
-		end
-		return orig(self, events, h, mob, mul, kill, pierce, pat)
-	end
-	for _ = 1, math.floor(SECS / DT + 0.5) do
-		for _, p in heroes do
-			p.x, p.y = (p == probe) and x or ax, FLOOR
-			p.alive, p.hp, p.invuln = true, p.maxHp, 0
-		end
-		if boss.hp < boss.maxHp * hpFrac * 0.98 then
-			boss.hp = math.floor(boss.maxHp * hpFrac) -- (치지 않는다 — 체력의 몫을 그대로 둔다)
-		end
-		room:step(heroes, DT)
-	end
-	return hits, other, boss.x
-end
-
-for _, B in BOSSES do
-	local scene = SCENES.scenes[B.room]
-	expect(scene ~= nil and COMBAT.mobs[B.id] ~= nil, B.id .. ": 방 · 싸움 자료")
-	if scene and COMBAT.mobs[B.id] then
-		local W = scene.w * 16
-		local seed = 0
-		local summary = {}
-		for _, hpFrac in { 1, 0.4 } do
-			for _, anchorDx in { false, 200, -200 } do
-				local zero, n, minHits, bx, minX = {}, 0, math.huge, nil, nil
-				-- 설 수 있는 곳만(방의 양 끝 두 칸 = 「#」 벽 · 몸 상자의 반 너비 5) — 벽에 붙은 두 자리도 꼭 본다
-				--  (처음에는 24부터 돌려 벽 속 24에서 「0타」가 나왔다 — 사람은 거기 설 수 없다)
-				local edgeL, edgeR = 32 + 5, W - 32 - 5
-				local xs = { edgeL }
-				for x = edgeL + STEP, edgeR - 1, STEP do
-					table.insert(xs, x)
-				end
-				table.insert(xs, edgeR)
-				for _, x in xs do
-					seed += 1
-					local hits, _, bossX = runAt(B, x, hpFrac, if anchorDx then anchorDx else nil, seed + #B.id * 1000)
-					bx = bossX
-					if hits then
-						n += 1
-						if hits < minHits then
-							minHits, minX = hits, x
-						end
-						if hits == 0 then
-							table.insert(zero, x)
-						end
-					end
-				end
-				local tag = ("%s 체력 %d%% · %s"):format(B.id, hpFrac * 100, if anchorDx then ("동료 보스 %+d"):format(anchorDx) else "혼자")
-				expect(n > 10, tag .. ": 자리를 다 돌렸다 " .. n)
-				expect(#zero == 0, ("%s: %d초 동안 패턴이 하나도 닿지 않는 자리가 없다(보스 x %s) — 없어야 하는데 %s"):format(tag, SECS, tostring(bx), table.concat(zero, ", ")))
-				table.insert(summary, ("%s 가장 적게 맞은 자리 x %s · %d타"):format(tag, tostring(minX), minHits))
-			end
-		end
-		print("[SAFE] " .. table.concat(summary, " / "))
-	end
-end
-
-end)
-runTest('240_lune_desert_bosses', function()
--- 「달의 계승자」 — 9지역 은모래 사막의 보스 둘 더(2026-12-04 S625 · 노말만): 늙은 모래고래 · 발굴단의 모래 거상
---  사용자: "160레벨에도 컨텐츠좀 더 쌓자 스토리에 어울리는 보스 만들고 160대에 보스 2마리정도 만들고 노말만 만들고 악세서리같은거 주고 낮은확률로 이쁜 코디아이템같은거주고 귀여운 일반펫이나" → "진행해"
---  보는 것: ① 자료(방 · 문 · 보스 퀘스트 · 노말만 · 입장 레벨 · 보상 = 장신구 · 펫 · 꾸밈의 쿠폰 · 동작 그림 · 기믹의 자세)
---   ② 막히는 숨구멍(고래): 숨이 막힌다(패턴을 쓰지 않는다) · 바닥의 사람만 검은 모래에 아프다(발판 위는 괜찮다) · 게이지를 다 깎으면 휘청(받는 피해 1.3배) ·
---      못 깎으면 검은 물보라(최대 체력의 80%) + 고래가 체력 3%를 되찾는다
---   ③ 모래 수레꾼(거상): 양쪽 끝에서 꼭두각시 둘이 나와 거상에게 걸어간다 · 닿으면 몸을 고친다(체력 · 모래 갑옷 — 받는 피해 0.7배씩 · 둘까지) · 둘 다 쓰러뜨리면 금(받는 피해 1.2배)
---   ④ 보상의 쿠폰은 확률로(pct x 드롭률 배율) — Weekly.goodsN
-local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
-local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
-local ITEMS = req("ReplicatedStorage/shared/lune/data/items.generated")
-local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-local Room = req("ReplicatedStorage/shared/lune/sim/room")
-local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
-local Weekly = req("ReplicatedStorage/shared/lune/sim/weekly")
-local Items = req("ReplicatedStorage/shared/lune/sim/items")
-local Gacha = req("ReplicatedStorage/shared/lune/sim/gacha")
-local Whale = req("ReplicatedStorage/shared/lune/sim/whalegim")
-local Cart = req("ReplicatedStorage/shared/lune/sim/cartgim")
-local DT = 1 / 20
-
-local function findId(t, id: string, seen)
-	if typeof(t) ~= "table" or seen[t] then
-		return nil
-	end
-	seen[t] = true
-	if t.id == id then
-		return t
-	end
-	for _, v in t do
-		local hit = findId(v, id, seen)
-		if hit then
-			return hit
-		end
-	end
-	return nil
-end
-
--- ---- ① 자료 ----
-local SPEC = {
-	{ id = "sandwhale", room = "r9wh", box = "wkbox_whale", quest = "wq14", door = "r9av", need = 162, lv = 164, after = "r9m3", giver = "wellkeeper", acc = "whale_eye", slot = "eye",
-		pet = "pet_whalecalf", look = "bub_sandsea", lookKind = "bubble", mod = "whale",
-		clips = { "idle", "slam", "spout", "dive", "bite", "breach", "roar", "death" } },
-	{ id = "sandcolossus", room = "r9cp", box = "wkbox_colossus", quest = "wq15", door = "r9c2", need = 166, lv = 168, after = "r9m7", giver = "digworker", acc = "sigil_pauldron", slot = "shoulder",
-		pet = "pet_puppet", look = "ntag_sigil", lookKind = "ntag", mod = "cart",
-		clips = { "idle", "run", "slam", "sweep", "cast", "dig", "dash", "roar", "death" } },
-}
-for _, s in SPEC do
-	local b = Weekly.boss(s.id)
-	expect(b ~= nil and b.room == s.room and b.boxRoom == s.box and b.quest == s.quest and b.door.scene == s.door, s.id .. ": 방 · 보상의 방 · 보스 퀘스트 · 문")
-	expect(b ~= nil and not b.dev, s.id .. ": 공개된 보스")
-	expect(b ~= nil and b.normal ~= nil and b.hard == nil, s.id .. ": 노말만(하드 없음 — 사용자 「노말만 만들고」)")
-	expect(b ~= nil and b.normal.need == s.need and b.normal.lv == s.lv, ("%s: 노말 입장 Lv.%d · 보스 Lv.%d"):format(s.id, s.need, s.lv))
-	local door
-	for _, p in SCENES.scenes[s.door].portals do
-		if p.weekly == s.id then
-			door = p
-		end
-	end
-	expect(door ~= nil and door.done == s.quest, s.id .. ": 보스의 문(" .. s.door .. ")")
-	local q = Quests.def(s.quest)
-	expect(q ~= nil and q.after == s.after and q.giver == s.giver and q.lv == s.need and q.playable == true, s.id .. ": 보스 퀘스트 — 그 메인 뒤 · 입장 레벨에(늦게 열리지 않는다)")
-	do
-		local book = { [s.after] = { done = true, c = {} } }
-		eq(Quests.state(book, s.need, s.quest), "open", s.id .. ": 그 메인을 끝낸 입장 레벨에 보스 퀘스트를 받는다")
-		local hero = { alive = true, level = s.need, quests = { [s.after] = { done = true, c = {} }, [s.quest] = { done = true, c = {} } }, rift = {} }
-		eq(Weekly.canEnter(hero, b, "normal", os.time()), nil, s.id .. ": 보스 퀘스트를 끝낸 입장 레벨은 노말에 들어간다")
-		expect(Weekly.canEnter(hero, b, "hard", os.time()) ~= nil, s.id .. ": 하드는 없다")
-	end
-	-- 보상: 장신구(10%) · 펫 · 꾸밈의 쿠폰(확률) — 쿠폰을 쓰면 계정에 들어간다(상자 결과물과 같은 길 — 갈래를 읽는 상자가 있다)
-	local p = b and b.pay and b.pay.normal
-	local acc = findId(ITEMS, s.acc, {})
-	expect(acc ~= nil and acc.slot == s.slot and acc.stage == 160 and p and p.drop and p.drop.u == s.acc and p.drop.pct == 10, s.id .. ": 장신구 " .. s.acc .. "(Lv.160) 10%")
-	local pets, looks = 0, 0
-	for _, g in (p and p.goods) or {} do
-		local def = Items.goods(g.id)
-		if g.pct then
-			expect(def ~= nil and def.kind == "bmCos" and Gacha.box(def.box) ~= nil, s.id .. ": 쿠폰 " .. g.id .. "은 쓰면 계정에 들어간다")
-			if def and def.cos == s.pet then
-				pets += 1
-				expect(Gacha.box(def.box).kind == "pet" and g.pct == 3, s.id .. ": 펫 쿠폰 3%")
-			elseif def and def.cos == s.look then
-				looks += 1
-				expect(Gacha.box(def.box).kind == s.lookKind and g.pct == 2, s.id .. ": 꾸밈 쿠폰 2%")
-			end
-		end
-	end
-	expect(pets == 1 and looks == 1, s.id .. ": 펫 하나 · 꾸밈 하나")
-	-- 늘 받는 것 줄에는 확률의 쿠폰을 적지 않는다(보스 창)
-	local line = Weekly.goodsText(p.goods)
-	expect(not string.find(line, "쿠폰", 1, true) and not string.find(line, Items.goods("bm_cos_" .. s.pet).name, 1, true), s.id .. ": 보스 창의 「늘 받는 것」 줄에 펫 · 꾸밈이 없다 — " .. line)
-	-- 그림
-	local def = COMBAT.mobs[s.id]
-	expect(def ~= nil and def.story.gimmick and def.story.gimmick.mod == s.mod, s.id .. ": 기믹 " .. s.mod)
-	local char = def and CHARS.chars[def.sprite]
-	for _, clip in s.clips do
-		expect(char and char.clips[clip] ~= nil, s.id .. ": 동작 그림 " .. clip)
-	end
-	expect(char and char.clips.idle and #char.clips.idle.frames >= 4, s.id .. ": 대기 = 통째로 그린 네 자세(조각내 옮기지 않는다)")
-	for _, pt in (def and def.story.patterns) or {} do
-		if pt.clip then
-			expect(char and char.clips[pt.clip] ~= nil, ("%s: 패턴 %s의 동작 %s"):format(s.id, pt.id, pt.clip))
-		end
-	end
-end
-local WA = COMBAT.mobs.sandwhale.story.anim
-expect(WA.poses and WA.poses.choke and WA.poses.stagger, "고래: 숨이 막힘 · 휘청의 자세")
-expect(COMBAT.mobs.sandwhale.speed == 0, "고래는 걷지 않는다(솟구쳐 덮치기로만 자리를 옮긴다)")
-
--- ---- 방 ----
-local function open(roomId: string, kind: string, seed: number, spots)
-	local scene = SCENES.scenes[roomId]
-	local room = Room.new(roomId .. "#wn" .. seed, scene, Random.new(seed))
-	room.weeklyMode = "normal"
-	local heroes = {}
-	for i, at in spots do
-		local p = Hero.new(seed * 10 + i, "riven")
-		Hero.setLevel(p, 168)
-		p.x, p.y = at[1], at[2] or scene.spawn.y
-		heroes[p.id] = p
-	end
-	for _ = 1, 5 do
-		room:step(heroes, DT)
-	end
-	local boss
-	for _, m in room.bosses do
-		if m.kind == kind then
-			boss = m
-		end
-	end
-	if boss then
-		boss.state, boss.t = "idle", 0
-	end
-	return room, heroes, boss, scene
-end
-local function run(room, heroes, seconds: number, events, keep, boss)
-	for _ = 1, math.floor(seconds / DT + 0.5) do
-		for _, p in heroes do
-			if keep and keep[p.id] then
-				p.x, p.y = keep[p.id][1], keep[p.id][2]
-			end
-			p.hp = if p.alive then math.max(p.hp, p.maxHp * 0.95) else p.hp
-		end
-		if boss then
-			boss.rest = 99
-		end
-		for _, e in room:step(heroes, DT) do
-			if events then
-				table.insert(events, e)
-			end
-		end
-	end
-end
-local function find(ev, k: string)
-	for _, e in ev do
-		if e.type == "gim" and e.k == k then
-			return e
-		end
-	end
-	return nil
-end
-local function count(ev, k: string): number
-	local n = 0
-	for _, e in ev do
-		if e.type == "gim" and e.k == k then
-			n += 1
-		end
-	end
-	return n
-end
-local function hurtOf(ev, id): number
-	local n = 0
-	for _, e in ev do
-		if e.type == "hurt" and e.hero == id then
-			n += e.dmg
-		end
-	end
-	return n
-end
-
--- ---- ② 막히는 숨구멍 ----
-do
-	local sc = SCENES.scenes.r9wh
-	local FLOOR = sc.spawn.y
-	-- 발판(모래 턱 — 12칸 8줄)의 윗면
-	local slabX, slabY = 12 * 16 + 8, 8 * 16
-	local room, heroes, m = open("r9wh", "sandwhale", 1, { { 600 }, { slabX, slabY } })
-	expect(m ~= nil and m.whale ~= nil, "고래가 선다(기믹의 셈이 붙었다)")
-	local floorH, slabH
-	for _, h in heroes do
-		if h.y == slabY then
-			slabH = h
-		else
-			floorH = h
-		end
-	end
-	local C = COMBAT.mobs.sandwhale.story.gimmick.choke
-	m.whale.chokeT = 0.05
-	local keep = { [floorH.id] = { 600, FLOOR }, [slabH.id] = { slabX, slabY } }
-	local ev = {}
-	run(room, heroes, 0.2, ev, keep, m)
-	local ch = find(ev, "choke")
-	expect(ch ~= nil and m.state == "choke" and m.whale.choke ~= nil, "숨이 막힌다(패턴을 쓰지 않는다)")
-	expect(ch ~= nil and ch.need == math.floor(m.maxHp * C.gauge + 0.5), "막힌 숨구멍의 게이지 = 최대 체력의 " .. C.gauge)
-	ev = {}
-	run(room, heroes, 2.0, ev, keep, m)
-	expect(hurtOf(ev, floorH.id) > 0, "바닥의 사람은 검은 모래에 아프다 — " .. hurtOf(ev, floorH.id))
-	eq(hurtOf(ev, slabH.id), 0, "발판(모래 턱) 위의 사람은 괜찮다")
-	expect(find(ev, "gauge") ~= nil, "남은 게이지를 화면에 알린다")
-	-- 게이지를 다 깎는다 → 휘청
-	room:damageMob(m, m.whale.choke.left + 10, slabH.x, slabH.id)
-	ev = {}
-	run(room, heroes, 0.2, ev, keep, m)
-	expect(find(ev, "clear") ~= nil and m.state == "stagger", "게이지를 다 깎으면 숨을 토하며 휘청")
-	local hp0 = m.hp
-	room:damageMob(m, 1000, slabH.x, slabH.id)
-	eq(hp0 - m.hp, math.floor(1000 * C.stagger.mul + 0.5), "휘청 동안 받는 피해 x" .. C.stagger.mul)
-	ev = {}
-	run(room, heroes, C.stagger.time + 0.3, ev, keep, m)
-	expect(find(ev, "back") ~= nil and m.state == "idle", "휘청이 끝나면 다시 싸운다")
-end
-do
-	-- 못 깎는다 → 검은 물보라 + 체력을 되찾는다
-	local room, heroes, m = open("r9wh", "sandwhale", 2, { { 600 } })
-	local C = COMBAT.mobs.sandwhale.story.gimmick.choke
-	local h
-	for _, x in heroes do
-		h = x
-	end
-	m.hp = math.floor(m.maxHp * 0.5)
-	m.whale.chokeT = 0.05
-	local ev = {}
-	run(room, heroes, 0.2, ev, nil, m)
-	expect(m.whale.choke ~= nil, "숨이 막힌다")
-	local before = m.hp
-	ev = {}
-	run(room, heroes, C.time + 0.3, ev, nil, m)
-	local burst = find(ev, "burst")
-	expect(burst ~= nil, "검은 물보라(실패)")
-	local big = 0
-	for _, e in ev do
-		if e.type == "hurt" and e.hero == h.id and e.dmg > big then
-			big = e.dmg
-		end
-	end
-	expect(math.abs(big - h.maxHp * C.fail) <= 2, ("최대 체력의 %d%%(트루) — %d / %d"):format(C.fail * 100, big, h.maxHp))
-	expect(m.hp - before >= math.floor(m.maxHp * C.regain + 0.5) - 1, "고래가 체력 " .. C.regain * 100 .. "%를 되찾는다")
-end
-
--- ---- ③ 모래 수레꾼 ----
-do
-	local sc = SCENES.scenes.r9cp
-	local FLOOR = sc.spawn.y
-	local room, heroes, m = open("r9cp", "sandcolossus", 3, { { 448 } })
-	expect(m ~= nil and m.cart ~= nil and #m.cart.adds == 2, "거상이 선다 · 꼭두각시 자리 둘")
-	local C = COMBAT.mobs.sandcolossus.story.gimmick.carts
-	local h
-	for _, x in heroes do
-		h = x
-	end
-	m.cart.t = 0.05
-	local keep = { [h.id] = { m.x, FLOOR } }
-	local ev = {}
-	run(room, heroes, 0.2, ev, keep, m)
-	local cs = find(ev, "carts")
-	expect(cs ~= nil and #cs.adds == 2, "모래 수레꾼 둘이 나온다")
-	local a1, a2 = m.cart.adds[1], m.cart.adds[2]
-	expect(math.abs(a1.x - C.from[1]) < 20 and math.abs(a2.x - C.from[2]) < 20 and a1.state == "run", "양쪽 끝에서 걸어온다")
-	-- 닿을 때까지
-	local hp0 = math.floor(m.maxHp * 0.5)
-	m.hp = hp0
-	ev = {}
-	keep[h.id] = { m.x, FLOOR }
-	run(room, heroes, 20, ev, keep, m)
-	eq(count(ev, "fix"), 2, "둘 다 닿아 몸을 고쳤다")
-	expect(#m.cart.armor == 2, "모래 갑옷 두 겹")
-	expect(m.hp > hp0, "체력을 고쳤다")
-	eq(Cart.dmgIn(room, m, 1000), math.floor(1000 * C.armor.mul * C.armor.mul + 0.5), "모래 갑옷 두 겹 = 받는 피해 x" .. C.armor.mul .. " x" .. C.armor.mul)
-end
-do
-	-- 둘 다 쓰러뜨린다 → 금
-	local sc = SCENES.scenes.r9cp
-	local room, heroes, m = open("r9cp", "sandcolossus", 4, { { 448 } })
-	local C = COMBAT.mobs.sandcolossus.story.gimmick.carts
-	local h
-	for _, x in heroes do
-		h = x
-	end
-	m.cart.t = 0.05
-	local keep = { [h.id] = { m.x, sc.spawn.y } }
-	run(room, heroes, 0.2, nil, keep, m)
-	for _, add in m.cart.adds do
-		room:damageMob(add, add.maxHp + 5, add.x, h.id)
-	end
-	local ev = {}
-	run(room, heroes, 1.2, ev, keep, m)
-	expect(find(ev, "crack") ~= nil and m.cart.crack > 0, "모래 수레꾼을 모두 쓰러뜨리면 거상의 몸에 금이 간다")
-	eq(Cart.dmgIn(room, m, 1000), math.floor(1000 * C.crack.mul + 0.5), "금 = 받는 피해 x" .. C.crack.mul)
-	eq(count(ev, "fix"), 0, "쓰러진 꼭두각시는 몸을 고치지 않는다")
-end
-
--- ---- ④ 쿠폰의 확률 ----
-do
-	local g = { id = "bm_cos_pet_whalecalf", n = 1, pile = 1, pct = 3 }
-	local rng, hit = Random.new(7), 0
-	for _ = 1, 20000 do
-		if Weekly.goodsN(g, rng, 1) > 0 then
-			hit += 1
-		end
-	end
-	expect(hit > 20000 * 0.025 and hit < 20000 * 0.035, "펫 쿠폰 3% — " .. hit .. " / 20000")
-	local hit2 = 0
-	for _ = 1, 20000 do
-		if Weekly.goodsN(g, rng, 2) > 0 then
-			hit2 += 1
-		end
-	end
-	expect(hit2 > 20000 * 0.055 and hit2 < 20000 * 0.065, "드롭률 2배면 6% — " .. hit2 .. " / 20000")
-	eq(Weekly.goodsN({ id = "potion4", n = 30 }, rng, 1), 30, "확률이 없는 것은 늘 그 수")
-end
-
--- 2026-12-04 사용자 "너무 120제, 140제가 너무 빨리 대체되잖아" · "렙제 제일낮은 부위부터 대체되야지":
---  새 Lv.160 장신구 둘은 귀걸이 · 목걸이가 아니라, 보스 장신구 가운데 착용 레벨이 가장 낮은 두 부위(눈장식 Lv.70 · 견장 Lv.80)를 바꾼다
-do
-	local best = {}
-	for _, u in ITEMS.UNIQUES do
-		if u.slot ~= "weapon" and u.id ~= "whale_eye" and u.id ~= "sigil_pauldron" and u.id ~= "whale_ear" and u.id ~= "sigil_neck" and not u.roll then
-			best[u.slot] = math.max(best[u.slot] or 0, u.stage)
-		end
-	end
-	local slots = {}
-	for slot, lv in best do
-		table.insert(slots, { slot, lv })
-	end
-	table.sort(slots, function(a, b)
-		return a[2] < b[2]
-	end)
-	local low = {}
-	low[slots[1][1]], low[slots[2][1]] = true, true
-	expect(low.eye and low.shoulder, ("가장 낮은 두 부위 = 눈장식 · 견장(%s %d · %s %d)"):format(slots[1][1], slots[1][2], slots[2][1], slots[2][2]))
-	eq(best.ear, 120, "귀걸이는 수문의 물방울 귀걸이(Lv.120)가 그대로 가장 좋다")
-	eq(best.neck, 140, "목걸이는 세 머리의 송곳니 목걸이(Lv.140)가 그대로 가장 좋다")
-	-- 처음의 귀걸이 · 목걸이는 남아 있지만(이미 받은 것) 어느 보스도 주지 않는다
-	for _, b in Weekly.DATA.bosses do
-		for _, m in { "normal", "hard" } do
-			local p = b.pay and b.pay[m]
-			expect(not (p and p.drop and (p.drop.u == "whale_ear" or p.drop.u == "sigil_neck")), b.id .. " " .. m .. ": 처음의 귀걸이 · 목걸이는 더 나오지 않는다")
-		end
-	end
-end
-
--- 드문 것의 금빛 기둥(2026-12-04 사용자 "확률낮은 아이템 나올때 이펙트 화려하게 나와야하고" → 후보판에서 "2번" = pixelfx holy/holy-pillar):
---  보스 상자에서 확률(pct ≤ Weekly.RARE_PCT)로 나온 물건 · 보스 장신구만 rare — 확률 없는 물약 · 귀환 주문서 · 달가루 · 달돈은 아니다 · 화면에 보내는 꼴(Room.dropBase)에 실린다 · 그림 pfx_rare_drop
-do
-	local Room = req("ReplicatedStorage/shared/lune/sim/room")
-	expect(Weekly.isRare({ pct = 3 }) and Weekly.isRare({ pct = Weekly.RARE_PCT }), "확률 3% · 10%는 드문 것")
-	expect(not Weekly.isRare({ pct = 30 }) and not Weekly.isRare({ n = 30 }) and not Weekly.isRare(nil), "30% · 확률 없음은 드문 것이 아니다")
-	local lucky = setmetatable({}, { __index = function(_, k)
-		if k == "NextNumber" then
-			return function(_, a)
-				return a or 0 -- (늘 가장 작은 값 — 확률은 모두 붙는다)
-			end
-		end
-		return function(_, a)
-			return a or 0
-		end
-	end })
-	local got = {}
-	local fake = {
-		scene = SCENES.scenes[Weekly.boxScene("sandwhale")],
-		box = { boss = "sandwhale", mode = "normal", who = { [1] = true }, mul = 1, test = nil },
-		addDrop = function(_, d, x, y)
-			table.insert(got, d)
-			return d
-		end,
-	}
-	Weekly.openBox(fake, lucky)
-	local rare, plain = {}, {}
-	for _, d in got do
-		local key = d.goods or (d.item and d.item.u) or d.kind
-		if d.rare then
-			rare[key] = true
-		else
-			plain[key] = true
-		end
-		eq(Room.dropBase(d).rare, d.rare, "화면에 보내는 꼴에 rare가 실린다 " .. tostring(key))
-	end
-	expect(rare.bm_cos_pet_whalecalf and rare.bm_cos_bub_sandsea and rare.whale_eye, "늙은 모래고래: 펫 쿠폰 · 말풍선 쿠폰 · 눈장식은 드문 것")
-	expect(plain.potion4 and plain.scroll_return and plain.dust and plain.money and not rare.potion4, "물약 · 귀환 주문서 · 달가루 · 달돈은 드문 것이 아니다")
-	local char = CHARS.chars.pfx_rare_drop
-	expect(char ~= nil and char.clips.play ~= nil and #char.clips.play.frames == 40, "금빛 「성스러운 기둥」 그림(40장)")
-end
-
-end)
-runTest('244_lune_warm_pages', function()
--- 「달의 계승자」 — 캐릭터 그림판을 미리 받아 띄워 두기(2026-12-05 S643 — client/lune/warm.luau · sprite.luau의 Sprite.new)
---  사용자: "보스 왜이렇게 깜빡거리냐 보스전하면 계속 보스 나왔다가 안나왔다가 … 동작 전환할때 로드속도가 안나오는거같은데 최적화를 좀 해야겠는데 방식을"
---  까닭: 보스 하나의 장이 그림판 16 ~ 31장에 흩어져(키 순서로 섞어 채웠다) 동작이 바뀔 때마다 아직 받지 않은 판으로 넘어갔다.
---  보는 것: ① 판을 캐릭터끼리 모았다 — 보스 하나가 쓰는 판의 수(용암 거인 말고 4장 이하 — 12-08 S678 동작 사이를 잇느라 Aether의 장을 더 써서 3 → 4) · 영웅 2장 이하
---   ② 그림이 생기면 그 캐릭터의 판을 모두 1점짜리 조각으로 띄운다(판마다 하나 · 같은 판을 두 번 놓지 않는다) · 실루엣 그림은 실루엣 판
---   ③ 같은 캐릭터의 그림이 둘이면 하나가 없어져도 판을 쥐고 있다 · 다 없어지면 LINGER초 뒤에 조각을 치운다
---   ④ 화면이 없으면(시험 · Stage.gui 없음) 아무것도 하지 않는다
-local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
-local ASSETS = req("ReplicatedStorage/shared/lune/data/assets.generated")
-
-local gui = { Name = "LuneStage" }
-local stageMock = { gui = gui }
-function stageMock.image(parent, name)
-	return { Name = name, Parent = parent, Visible = false, ZIndex = 1, ImageTransparency = 0, Image = "" }
-end
-MOCK("Client/lune/stage", stageMock)
-local Sprite = req("Client/lune/sprite")
-local Warm = req("Client/lune/warm")
-
-local function pagesUsed(who)
-	local seen, n = {}, 0
-	for _, c in CHARS.chars[who].clips do
-		for _, f in c.frames do
-			if f and not seen[f[1]] then
-				seen[f[1]] = true
-				n += 1
-			end
-		end
-	end
-	return n
-end
-
-runTest("화면이 없으면 아무것도 하지 않는다", function()
-	stageMock.gui = nil
-	local before = Warm.count()
-	eq(before, 0, "처음에는 쥔 판이 없다")
-	Sprite.new({ Name = "layer" }, "axion", 2)
-	eq(Warm.count(), before, "Stage.gui가 없으면 판을 쥐지 않는다")
-	stageMock.gui = gui
-	local _ = ASSETS
-end)
-
-runTest("판을 캐릭터끼리 모았다 — 보스 하나가 쓰는 판의 수", function()
-	local bosses = { "sandcolossus", "towerlieutenant", "shadowarcher", "scoutcaptain", "fallenknight", "thiefboss", "sluicekeeper", "bellringer", "blackclaw", "blacktail", "sandwhale", "firstdragon", "olddragon" }
-	for _, b in bosses do
-		local n = pagesUsed(b)
-		expect(n >= 1 and n <= 4, ("%s: 판 %d장(4장 이하 — 전에는 16 ~ 23장)"):format(b, n))
-	end
-	local lava = pagesUsed("lavagiant")
-	expect(lava <= 14, ("용암 거인: 판 %d장(14장 이하 — 전에는 31장)"):format(lava))
-	for _, h in { "axion", "riven", "reaper", "mooni", "salamander" } do
-		expect(pagesUsed(h) <= 2, ("%s: 판 %d장(2장 이하)"):format(h, pagesUsed(h)))
-	end
-end)
-
-runTest("그림이 생기면 그 캐릭터의 판을 모두 띄운다", function()
-	local layer = { Name = "layer" }
-	local want = Sprite.pagesOf("thiefboss")
-	eq(#want, pagesUsed("thiefboss"), "pagesOf = 그 캐릭터가 쓰는 판의 수")
-	for _, id in want do
-		expect(string.match(id, "^rbxassetid://%d+$") ~= nil, "판마다 올린 에셋 id: " .. tostring(id))
-	end
-	local a = Sprite.new(layer, "thiefboss", 2)
-	eq(Warm.count(), #want, "쥔 판 = 도둑 두목의 판")
-	-- 조각: 판마다 하나 · 1점 · 판의 왼쪽 위 한 점
-	local pieces = {}
-	for _, inst in CREATED do
-		if inst.ClassName == "ImageLabel" and inst.Name == "Page" then
-			pieces[inst.Image] = (pieces[inst.Image] or 0) + 1
-			expect(inst.Size.X.Offset == 1 and inst.Size.Y.Offset == 1, "조각의 크기 1점")
-			expect(inst.ImageRectSize.X == 1 and inst.ImageRectSize.Y == 1 and inst.ImageRectOffset.X == 0 and inst.ImageRectOffset.Y == 0, "판의 왼쪽 위 한 점만 그린다(투명한 띠)")
-		end
-	end
-	for _, id in want do
-		eq(pieces[id], 1, "판마다 조각 하나: " .. id)
-	end
-	-- 같은 캐릭터의 그림이 하나 더 · 실루엣 그림(흰 번쩍임 · 예고 윤곽)
-	local b = Sprite.new(layer, "thiefboss", 2)
-	eq(Warm.count(), #want, "같은 캐릭터의 그림이 둘이어도 판은 그대로")
-	local m = Sprite.new(layer, "thiefboss", 3, true)
-	local masks = Sprite.pagesOf("thiefboss", true)
-	eq(#masks, #want, "실루엣 판도 같은 수")
-	eq(Warm.count(), #want * 2, "실루엣 판까지 쥔다")
-	local function giveDestroy() -- (흉내 인스턴스에는 Destroy가 없다 — 조각을 치울 때 부른다)
-		for _, inst in CREATED do
-			if inst.ClassName == "ImageLabel" and rawget(inst, "Destroy") == nil then
-				inst.Destroy = function(self)
-					self.destroyed = true
-				end
-			end
-		end
-	end
-	giveDestroy()
-	-- 하나가 없어진다(부모가 없어짐 → 다음 훑기에 놓는다): 다른 하나가 있어 판은 그대로
-	a.label.Parent = nil
-	advance(2.5)
-	eq(Warm.count(), #want * 2, "같은 캐릭터의 그림이 남아 있으면 판을 쥔다")
-	-- 다 없어진다: LINGER초 동안은 쥐고, 그 뒤에 치운다
-	b.label.Parent = nil
-	m.label.Parent = nil
-	advance(2.5)
-	eq(Warm.count(), #want * 2, "다 없어진 바로 뒤에도 잠시(LINGER) 쥐고 있다")
-	advance(Warm.LINGER + 3)
-	eq(Warm.count(), 0, "LINGER초 뒤에 치운다")
-	local gone = 0
-	for _, inst in CREATED do
-		if inst.ClassName == "ImageLabel" and inst.Name == "Page" and inst.destroyed then
-			gone += 1
-		end
-	end
-	eq(gone, #want * 2, "조각을 지웠다")
-	-- 다시 생기면 다시 띄운다
-	local c = Sprite.new(layer, "thiefboss", 2)
-	giveDestroy()
-	eq(Warm.count(), #want, "다시 생기면 다시 쥔다")
-	c.label.Parent = nil
-	advance(2.5 + Warm.LINGER + 3)
-	eq(Warm.count(), 0, "다시 치운다")
-end)
-
--- 미리 받기(2026-12-05 S644 — 사용자 "맵도, 스킬도 모든것들이 이런식으로 최적화하자": client/lune/preload.luau)
-runTest("내 직업의 스킬 이펙트 판 — 직업끼리 모았다", function()
-	local Preload = req("Client/lune/preload")
-	local Warm, Sprite = req("Client/lune/warm"), req("Client/lune/sprite") -- (시험마다 모듈을 새로 부른다 — Preload가 쓰는 것과 같은 것)
-	local most = { axion = 3, riven = 2, reaper = 3, mooni = 4, salamander = 8 }
-	for cls, cap in most do
-		local pages = Preload.kitPages(cls)
-		expect(#pages >= 1 and #pages <= cap, ("%s: 스킬 이펙트 판 %d장(%d장 이하 — 전에는 직업 하나가 2 ~ 9장에 흩어져 있었다)"):format(cls, #pages, cap))
-	end
-	-- 그 직업의 이펙트(이름 머리)는 모두 그 판들 안에 있다
-	local pages = {}
-	for _, id in Preload.kitPages("salamander") do
-		pages[id] = true
-	end
-	for name in CHARS.chars do
-		if string.sub(name, 1, 7) == "pfx_sl_" or string.sub(name, 1, 7) == "or3_sl_" then
-			for _, id in Sprite.pagesOf(name) do
-				expect(pages[id] == true, "살라맨더의 이펙트 " .. name .. "의 판을 미리 받는다")
-			end
-		end
-	end
-	Preload.kit("mooni")
-	eq(#Warm.groupOf("kit"), #Preload.kitPages("mooni"), "kit 무리 = 무니의 이펙트 판")
-	Preload.kit("riven")
-	eq(#Warm.groupOf("kit"), #Preload.kitPages("riven"), "직업이 바뀌면 그 직업의 것으로 바꾼다")
-end)
-
-runTest("장면: 지금 장면을 쥐고 이웃 장면을 미리 받는다", function()
-	local Preload = req("Client/lune/preload")
-	local Warm, Sprite = req("Client/lune/warm"), req("Client/lune/sprite") -- (시험마다 모듈을 새로 부른다 — Preload가 쓰는 것과 같은 것)
-	local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-	-- 모든 장면: 그림 파일을 하나 이상 찾는다(땅 · 배경) · 이웃은 있는 장면만
-	local withNext, key = 0, nil
-	for k in SCENES.scenes do
-		local pngs = Preload.sceneImages(k)
-		local sc = SCENES.scenes[k]
-		if #(sc.ground or {}) > 0 or #(sc.layers or {}) > 0 then -- (감옥처럼 그림 없는 검은 방은 빼고)
-			expect(#pngs >= 1, k .. ": 장면의 그림 파일을 찾는다")
-		end
-		local near = Preload.neighbors(k)
-		for _, n in near do
-			expect(SCENES.scenes[n] ~= nil and n ~= k, k .. " → " .. n .. ": 이웃은 있는 장면")
-		end
-		if #near > 0 then
-			withNext += 1
-			key = key or k
-		end
-	end
-	expect(withNext > 100, ("문으로 이어진 장면 %d개"):format(withNext))
-	-- 장면이 열렸다: 지금 장면의 그림 = scene 무리 · 이웃의 그림 = next 무리(지금 장면에 있는 것은 빼고 · 한도 안)
-	local cur = Preload.sceneImages(key)
-	Preload.scene(key, cur)
-	eq(#Warm.groupOf("scene"), #cur, "scene 무리 = 막이 기다린 그림")
-	local nxt = Warm.groupOf("next")
-	expect(#nxt >= 1 and #nxt <= Preload.NEXT_PNG + Preload.NEXT_CHARS, ("next 무리 %d장(한도 %d)"):format(#nxt, Preload.NEXT_PNG + Preload.NEXT_CHARS))
-	local inCur = {}
-	for _, id in cur do
-		inCur[id] = true
-	end
-	for _, id in nxt do
-		expect(not inCur[id], "이웃 무리에 지금 장면의 그림은 없다")
-	end
-	-- 다른 장면으로: 앞 장면의 무리를 놓고 새것을 쥔다(놓은 것은 LINGER초 뒤에 치운다)
-	local before = Warm.count()
-	local other = Preload.neighbors(key)[1]
-	Preload.scene(other, (Preload.sceneImages(other)))
-	advance(Warm.LINGER + 5)
-	expect(Warm.count() <= before + 60, "장면을 옮겨도 쥔 판이 쌓이지 않는다")
-end)
-
-runTest("UI의 그림 — 시작할 때 늘 쥔다", function()
-	local Preload = req("Client/lune/preload")
-	local Warm, Sprite = req("Client/lune/warm"), req("Client/lune/sprite") -- (시험마다 모듈을 새로 부른다 — Preload가 쓰는 것과 같은 것)
-	local ui = Preload.uiImages()
-	local want = { "ui_kit.png", "bossbar.png", "shop_bg.png", "font_body_o_1.png", "font_small_1.png" }
-	local has = {}
-	for _, id in ui do
-		has[id] = true
-	end
-	for _, f in want do
-		expect(ASSETS[f] ~= nil and has[ASSETS[f]] == true, "UI 무리에 " .. f)
-	end
-	local maps = 0
-	for f, id in ASSETS do
-		if string.sub(f, 1, 9) == "worldmap_" then
-			maps += 1
-			expect(has[id] == true, "UI 무리에 " .. f)
-		end
-	end
-	expect(maps >= 8, "월드맵 그림 " .. maps .. "장")
-	for f, id in ASSETS do
-		if string.sub(f, 1, 6) == "chars_" or string.sub(f, 1, 7) == "ground_" then
-			expect(not has[id], "UI 무리에 캐릭터 · 땅의 판은 없다: " .. f)
-		end
-	end
-	Preload.ui()
-	eq(#Warm.groupOf("ui"), #ui, "ui 무리")
-end)
-
-finish()
-
-end)
-runTest('24_lune_mobsview', function()
--- 「달의 계승자」 — 화면 쪽의 몬스터 그리기를 화면 없이 돌려 본다(mobsView · sprite · effects의 화살과 마법 그림).
---  화면 모듈은 GUI가 있어야 해서 지금까지 컴파일만 검사했다 — 2026-10-08에 없는 이름 하나가 6만 개의 검사를 지나 Play에서 화면을 멈췄다.
---  2026-10-09 새 몬스터(맞음 · 나타남 · 쓰러짐 그림이 없는 것 · 나는 것 · 쏘는 것 · 마법)를 넣으면서, 그 그리는 코드만은 가짜 화면 틀을 끼워 실제로 돌린다:
---   모든 종류 × 모든 상태에서 오류 없이 그려지는가 · 그림 없는 동작의 번쩍임과 사라짐 · 나는 높이 · 머리 위 높이 · 날아가는 그림 · 마법 그림
---  가짜로 끼우는 것: 화면 틀(stage) · 글씨의 층(overlay) · UI 부품(ui · kit · itemCell · pixelText). 그림을 자르는 sprite와 그리는 mobsView · effects는 진짜다.
-local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
-local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
-
-local made = {} -- 만들어진 그림 딱지들
-local function label(name)
-	local l = { Name = name, Visible = false, ZIndex = 1, ImageTransparency = 0, Image = "" }
-	function l:Destroy()
-		self.destroyed = true
-	end
-	table.insert(made, l)
-	return l
-end
-local any = setmetatable({}, { __index = function() return "c" end })
-MOCK("Client/lune/stage", { image = function(_, name) return label(name) end })
-MOCK("Client/lune/overlay", { x = function(v) return v end, y = function(v) return v end, len = function(v) return v end })
-MOCK("Client/lune/ui/ui", {
-	COLOR = any,
-	bar = function()
-		local b = { frame = label("bar"), fill = label("fill"), ratio = nil }
-		function b.set(_, r) b.ratio = r end
-		return b
-	end,
-	box = function(parent, x, y, w, h, color)
-		local l = label("box")
-		l.Size = { X = { Offset = w }, Y = { Offset = h } }
-		l.BackgroundTransparency = 0
-		return l
-	end,
-	tag = function() local t = { Frame = label("tag"), Width = 40 } function t:Destroy() end return t end,
-})
-MOCK("Client/lune/ui/kit", { COLOR = any, box = function() return label("box") end })
-MOCK("Client/lune/ui/itemCell", {})
-MOCK("Client/modules/ui/pixelText", {})
-
-local Sprite = req("Client/lune/sprite")
-local MobsView = req("Client/lune/mobsView")
-local Effects = req("Client/lune/effects")
-
--- ---- 1) 모든 종류 × 모든 상태: 오류 없이 그려진다 ----
-local kinds = {}
-for kind in COMBAT.mobs do
-	table.insert(kinds, kind)
-end
-table.sort(kinds)
-local room = { mobs = {}, snap = {} }
-for i, kind in kinds do
-	table.insert(room.mobs, { id = i, kind = kind, lv = 5, y = 200, maxHp = 100, name = COMBAT.mobs[kind].name })
-	table.insert(room.snap, { i, 100 + i * 40, 1, "idle", 0, 100, 0, 0 })
-end
-local view = MobsView.new({}, room, {})
-local now = 10
-local function show(state, t, hp, dir)
-	local rows = {}
-	for i in kinds do
-		table.insert(rows, { i, 100 + i * 40, dir or 1, state, t, hp or 100, 0, 0 })
-	end
-	view:apply(rows, now)
-	view:update(now)
-	now += 0.05
-	view:update(now)
-end
-for _, state in { "spawn", "idle", "run", "atk", "hit", "dead", "gone" } do
-	for _, t in { 0, 0.05, 0.2, 0.5, 1.0, 3.0 } do
-		for _, dir in { 1, -1 } do
-			show(state, t, 60, dir)
-			for i, kind in kinds do
-				local m = view:get(i)
-				local def = COMBAT.mobs[kind]
-				if state == "gone" then
-					expect(m.sprite.label.Visible == false, ("%s: 사라진 것은 보이지 않는다"):format(kind))
-				elseif state == "idle" or state == "run" then
-					expect(m.sprite.label.Visible == true, ("%s %s: 보인다"):format(kind, state))
-					expect(m.sprite.label.Image ~= "", ("%s: 그림 판이 있다"):format(kind))
-				end
-				expect(MobsView.topOf(m) >= (if def.body then def.body[2] else 16), ("%s: 머리 위 높이"):format(kind))
-			end
-			view:tags()
-		end
-	end
-end
-
--- ---- 2) 그림 없는 동작(새 몬스터): 맞으면 번쩍 · 나타날 때 서서히 보임 · 쓰러지면 서서히 사라짐 ----
-local function idOf(kind)
-	for i, k in kinds do
-		if k == kind then
-			return i
-		end
-	end
-	error("없는 종류 " .. kind)
-end
-local function one(kind, state, t, hp)
-	local id = idOf(kind)
-	view:apply({ { id, 300, 1, state, t, hp or 60, 0, 0 } }, now)
-	view:update(now)
-	return view:get(id)
-end
-for _, kind in kinds do
-	local def = COMBAT.mobs[kind]
-	if def.story then
-		-- 스토리 보스(2026-10-11): 예고하는 동안 분홍 윤곽이 깜박이고, 동작 그림이 없어 대기 그림을 움직여 대신한다. 머리 위의 체력 띠 · 이름표는 없다(화면 위의 넓은 바)
-		local id = idOf(kind)
-		local function boss(state, t, pat)
-			view:apply({ { id, 300, 1, state, t, 60, 0, 0, pat } }, now)
-			view:update(now)
-			return view:get(id)
-		end
-		local m = boss("idle", 0, 0)
-		expect(m.warn ~= nil and #m.warn == 4, kind .. ": 예고 윤곽의 그림이 있다")
-		expect(m.sprite.label.Visible == true and m.warn[1].label.Visible == false, kind .. ": 서 있을 때는 윤곽이 없다")
-		expect(m.hurt == false, kind .. ": 다쳐도 머리 위의 체력 띠 · 이름표는 띄우지 않는다")
-		eq(m.px, 300, kind .. ": 서 있을 때는 제자리")
-		for i, p in def.story.patterns do
-			if p.chain then
-				continue -- 연속기: 그 자체는 예고도 판정도 없다(적힌 패턴들을 차례로 쓴다 — 화면에는 그 패턴의 차례가 온다)
-			end
-			m = boss("tell", p.tell * 0.9, i)
-			expect(m.pat == i and m.warn[1].label.Visible == true, ("%s %s: 예고하는 동안 윤곽이 보인다"):format(kind, p.id))
-			expect(m.sprite.label.Visible == true and m.tNow >= p.tell * 0.9, ("%s %s: 몸이 보이고, 예고가 얼마나 찼는지 안다"):format(kind, p.id))
-			m = boss("act", 0, i)
-			expect(m.warn[1].label.Visible == false, ("%s %s: 치는 순간에는 윤곽이 없다"):format(kind, p.id))
-			m = boss("dash", 0.1, i)
-			expect(m.sprite.label.Visible == true, ("%s %s: 내달리는 모습도 오류 없이 그려진다"):format(kind, p.id))
-		end
-		-- 받은 동작 그림(2026-10-11 — 사용자가 넣은 idle · walk · attack): 그 동작의 그림이 있는 패턴은 그림을 패턴의 시간에 맞춰 틀고(몸을 옮기지 않는다), 없는 패턴은 대기 그림을 움직여 대신한다
-		-- 동작이 바뀌는 자리(2026-12-08 — anim.back이 있는 보스): 앞 장을 새 장 위에 흐리게 얹었다가 XFADE(0.12)초 뒤에 없앤다
-		if def.story.anim and def.story.anim.back then
-			local pi
-			for i, p in def.story.patterns do
-				if p.clip and def.story.anim[p.clip] and not p.dash and not p.chain then
-					pi = i
-					break
-				end
-			end
-			boss("idle", 2, 0)
-			local m2 = boss("tell", def.story.patterns[pi].tell * 0.9, pi)
-			expect(m2.ghost ~= nil and m2.ghost.label.Visible == true and m2.ghost.label.ImageTransparency < 1, kind .. ": 서기 → 예고의 동작으로 바뀌는 자리에 앞 장이 흐리게 얹힌다")
-			view:update(now + 0.2)
-			expect(view:get(id).ghost.label.Visible == false, kind .. ": 0.12초 뒤에는 앞 장이 없다")
-			view:update(now)
-		else
-			expect(m.ghost == nil, kind .. ": anim.back이 없는 보스는 흐린 앞 장의 그림을 만들지 않는다")
-		end
-		local BossFx = req("ReplicatedStorage/shared/lune/bossfx")
-		local clips, anim = CHARS.chars[def.sprite].clips, def.story.anim
-		expect(anim ~= nil and anim.fps > 0, kind .. ": 동작을 패턴의 시간에 맞추는 자료가 있다")
-		local played = 0
-		for i, p in def.story.patterns do
-			if p.chain then
-				continue
-			end
-			local a = if not p.dash and clips[p.clip] then anim[p.clip] else nil
-			local c, f, stand = BossFx.body("tell", p, p.tell, 0, clips, anim, nil)
-			if a then
-				played += 1
-				expect(a.hit >= 1 and a.to > a.hit and a.to < #clips[p.clip].frames, ("%s %s: 닿는 장 · 끝 장이 그 동작의 장 안에 있다"):format(kind, p.id))
-				expect(c == p.clip and f == a.hit and stand == false, ("%s %s: 예고의 끝 = 치기 바로 앞의 장(%s %d)"):format(kind, p.id, c, f))
-				c, f = BossFx.body("tell", p, 0, 0, clips, anim, nil)
-				eq(f, 1, ("%s %s: 예고의 처음 = 첫 장"):format(kind, p.id))
-				-- swing = 예고의 끝에 차례로 보여 주는 휘두르는 도중의 장 수(공방 bosses.js의 BOSS_SHEET — 2026-10-15 성벽 거인 · 쇠사슬 간수의 내려치기는 둘). 없으면 하나
-				local s = a.swing or 1
-				c, f = BossFx.body("tell", p, p.tell - s / anim.fps - 0.02, 0, clips, anim, nil)
-				eq(f, a.hit - s, ("%s %s: 예고의 끝 가까이 = 다 치켜든 자세에서 멈춰 있다(휘두르는 도중의 장에서 멈추지 않는다)"):format(kind, p.id))
-				c, f = BossFx.body("tell", p, p.tell - s / anim.fps + 0.001, 0, clips, anim, nil)
-				eq(f, a.hit - s + 1, ("%s %s: 휘두르는 도중의 첫 장이 예고의 마지막 %d장 시간에 온다"):format(kind, p.id, s))
-				c, f = BossFx.body("act", p, 0, 0, clips, anim, nil)
-				eq(f, a.hit + 1, ("%s %s: 치는 순간 = 무기가 닿는 장"):format(kind, p.id))
-				c, f = BossFx.body("act", p, p.act, 0, clips, anim, nil)
-				expect(f > a.hit + 1 and f <= a.to + 1, ("%s %s: 굳어 있는 동안 그 뒤의 장이 흐른다"):format(kind, p.id))
-				-- 굳은 것이 풀린 뒤: 동작이 아직 남았으면(굳어 있는 시간보다 긴 동작) 서 있는 동안 이어서 틀고, 다 틀었으면 대기로 돌아온다
-				local left = a.hit + math.floor(p.act * anim.fps) <= a.to
-				local c2, f2 = BossFx.body("idle", nil, 0, 0, clips, anim, { clip = p.clip, t = p.act })
-				expect(if left then c2 == p.clip and f2 == f else c2 == "idle", ("%s %s: 굳은 것이 풀린 뒤 — 남은 장이 있으면 이어서, 없으면 대기"):format(kind, p.id))
-				c2 = BossFx.body("idle", nil, 0, 0, clips, anim, { clip = p.clip, t = 0.05 })
-				eq(c2, p.clip, ("%s %s: 친 직후에 서 있으면 그 동작을 이어서 튼다"):format(kind, p.id))
-				c2 = BossFx.body("idle", nil, 0, 0, clips, anim, { clip = p.clip, t = 99 })
-				eq(c2, "idle", ("%s %s: 다 틀면 대기 그림으로 돌아온다"):format(kind, p.id))
-				c2 = BossFx.body("run", nil, 0, 0, clips, anim, { clip = p.clip, t = p.act })
-				eq(c2, if clips.run then "run" else "idle", ("%s %s: 걷기 시작하면 그 동작을 그만둔다(걷는 그림이 있으면 그것으로)"):format(kind, p.id))
-				m = boss("tell", p.tell, i)
-				eq(m.px, 300, ("%s %s: 그림이 있으면 몸을 옮기지 않는다"):format(kind, p.id))
-				m = boss("act", 0, i)
-				expect(m.tail ~= nil and m.tail.clip == p.clip, ("%s %s: 친 동작을 적어 둔다"):format(kind, p.id))
-				m = boss("idle", 0.1, 0)
-				expect(m.tail ~= nil and math.abs(m.tail.t - (p.act + 0.1)) < 0.05, ("%s %s: 서 있는 동안 친 뒤 흐른 시간을 잰다"):format(kind, p.id))
-				m = boss("run", 0, 0)
-				expect(m.tail == nil, ("%s %s: 걸으면 남은 장을 버린다"):format(kind, p.id))
-			elseif not (p.dash and clips.run) then
-				expect(c == "idle" and stand == true, ("%s %s: 그림이 없는 패턴은 대기 그림을 움직여 대신한다"):format(kind, p.id))
-			end
-			if p.dash and clips.run then
-				c, f, stand = BossFx.body("dash", p, 0.1, 0.1, clips, anim, nil)
-				if anim.loops and anim.loops[p.clip] then -- 제 동작에 되풀이하는 장이 있는 내달리기(2026-10-28 불씨 도둑 두목의 굴러 박치기 = 공 두 장)
-					expect(c == p.clip and stand == false, ("%s %s: 내달릴 때는 그 동작의 되풀이 장을 돌린다"):format(kind, p.id))
-				else
-					expect(c == "run" and stand == false, ("%s %s: 내달릴 때는 걷는 그림을 돌린다"):format(kind, p.id))
-				end
-			end
-		end
-		expect(played >= 1 or anim.attack == nil, kind .. ": 공격 그림이 있으면 그것을 쓰는 패턴이 있다")
-		-- 쓰러지는 동작 그림이 있는 보스(2026-10-12): 쓰러지면 그 동작을 한 번 틀고(마지막 장 = 쓰러져 누운 장) 누워 있다가 서서히 사라진다. 없는 보스는 선 채로 서서히 사라진다
-		if clips.death and anim.fall then
-			local n, fps = #clips.death.frames, clips.death.fps
-			local c, f, a = BossFx.fall(0, clips, anim)
-			expect(c == "death" and f == 1 and a == 1, kind .. ": 쓰러지는 순간 = 그 동작의 첫 장")
-			c, f, a = BossFx.fall(n / fps + anim.fall.hold * 0.5, clips, anim)
-			expect(f == n and a == 1, kind .. ": 다 틀면 쓰러져 누운 장에서 또렷이 멈춰 있다")
-			c, f, a = BossFx.fall(n / fps + anim.fall.hold + anim.fall.fade * 0.5, clips, anim)
-			expect(f == n and a > 0.4 and a < 0.6, kind .. ": 그 뒤 서서히 사라진다")
-			expect(math.abs(def.story.fall - (n / fps + anim.fall.hold + anim.fall.fade)) < 0.011, kind .. ": 서버가 치우기까지의 시간 = 동작 + 누워 있는 시간 + 사라지는 시간")
-			m = boss("dead", 0, 0)
-			expect(m.sprite.label.Visible == true and m.sprite.label.ImageTransparency == 0, kind .. ": 쓰러지는 동안 몸이 또렷이 보인다")
-			m = boss("dead", def.story.fall - anim.fall.fade * 0.5, 0)
-			expect(m.sprite.label.Visible == true and m.sprite.label.ImageTransparency > 0.3, kind .. ": 누운 뒤 서서히 사라진다")
-			m = boss("dead", def.story.fall + 0.1, 0)
-			expect(m.sprite.label.Visible == false, kind .. ": 다 사라지면 보이지 않는다")
-		else
-			expect(BossFx.fall(0, clips, anim) == nil, kind .. ": 쓰러지는 동작 그림이 없으면 선 채로 사라진다(전처럼)")
-			expect(def.story.fall == nil, kind .. ": 그런 보스는 서버도 전처럼 0.9초 뒤에 치운다")
-		end
-		-- 게임에서 그리는 크기(2026-10-11 — 사용자: "게임에서 표현되어지는 크기를 줄이라는거에요 스프라이트를 건드리라는게아니라"): 받은 그림은 화소 그대로 싣고(동작의 k) 작게 · 부드럽게 줄여 그린다
-		do
-			local c = clips.idle
-			expect(def.story.show ~= nil and def.story.show <= 1, kind .. ": 그리는 크기가 적혀 있다")
-			m = boss("idle", 0, 0)
-			local lab = m.sprite.label
-			if not c.k then
-				-- 2026-10-12부터: 보스의 동작은 Codex로 만든 도트 그림 — 한 점 = 세계의 한 점으로 또렷하게 그린다(k 없음)
-				expect(lab.ResampleMode ~= Enum.ResamplerMode.Default and lab.Size.X.Offset == math.abs(lab.ImageRectSize.X), kind .. ": 도트 그림은 점 그대로 또렷하게 그린다")
-				c = { k = 1 }
-			else
-			local fw, fh = math.abs(lab.ImageRectSize.X), lab.ImageRectSize.Y -- 지금 그려진 장의 화소(판에서 자른 크기)
-			expect(math.abs(lab.Size.X.Offset - fw * c.k) < 0.01 and math.abs(lab.Size.Y.Offset - fh * c.k) < 0.01, ("%s: 그리는 크기 = 그림의 화소 x %.3f(%.1f x %.1f)"):format(kind, c.k, lab.Size.X.Offset, lab.Size.Y.Offset))
-			expect(lab.ResampleMode == Enum.ResamplerMode.Default, kind .. ": 고운 그림은 부드럽게 줄여 그린다")
-			local was = Sprite.preview
-			Sprite.preview = 0.5
-			m = boss("idle", 0, 0)
-			expect(math.abs(m.sprite.label.Size.X.Offset - math.abs(m.sprite.label.ImageRectSize.X) * c.k * 0.5) < 0.01, kind .. ": 관리 창의 미리보기 배율만큼 더 줄여 그린다")
-			Sprite.preview = was
-			end
-			expect(CHARS.chars[def.sprite].fh <= def.body[2] * 2, kind .. ": 몸의 판정이 그림의 크기와 맞는다")
-		end
-		expect(clips.idle ~= nil and #clips.idle.frames >= 2, kind .. ": 대기 그림이 있다")
-		m = boss("run", 0, 0)
-		expect(m.sprite.label.Visible == true and m.px == 300, kind .. ": 걷는 모습이 그려진다")
-		m = boss("spawn", 0, 0)
-		if def.story.fixed and clips.spawn then
-			-- 들어서는 동작 그림이 있는 보스(2026-11-04 용암 거인 — 손이 굴 끝에서 밀고 들어온다 · 몸통이 바닥 아래에서 솟는다): 흐려지지 않고 그 그림의 첫 장부터
-			expect(m.sprite.label.Visible == true and m.sprite.label.ImageTransparency < 0.1, kind .. ": 나타날 때 들어서는 동작을 첫 장부터 또렷하게")
-		else
-			expect(m.sprite.label.ImageTransparency > 0.9, kind .. ": 나타날 때 처음에는 안 보인다")
-		end
-		m = boss("dead", (def.story.fall or 0.8) + 0.05, 0) -- 쓰러지는 동작 그림이 있는 보스는 그 그림이 다 보인 뒤에(story.fall초), 없는 보스는 0.45초에 걸쳐 사라진다
-		expect(m.sprite.label.Visible == false, kind .. ": 쓰러지면 사라진다")
-		m = boss("gone", 0, 0)
-		expect(m.sprite.label.Visible == false and m.warn[1].label.Visible == false, kind .. ": 없을 때는 아무것도 안 보인다")
-	elseif def.bare then
-		local m = one(kind, "hit", 0)
-		expect(m.white ~= nil, kind .. ": 흰 번쩍임의 그림이 있다")
-		expect(m.white.label.Visible == true, kind .. ": 맞은 순간 번쩍인다")
-		expect(m.sprite.label.Visible == true and m.sprite.label.ImageTransparency == 0, kind .. ": 맞을 때 몸은 또렷하다")
-		m = one(kind, "hit", 0.2)
-		expect(m.white.label.Visible == false, kind .. ": 번쩍임은 잠깐이다")
-		m = one(kind, "spawn", 0)
-		expect(m.sprite.label.ImageTransparency > 0.9, kind .. ": 나타날 때 처음에는 안 보인다")
-		m = one(kind, "spawn", 0.6)
-		expect(m.sprite.label.ImageTransparency == 0, kind .. ": 나타난 뒤에는 또렷하다")
-		m = one(kind, "dead", 0.2, 0)
-		expect(m.sprite.label.Visible == true and m.sprite.label.ImageTransparency > 0.2, kind .. ": 쓰러지면 흐려진다")
-		m = one(kind, "dead", 0.8, 0)
-		expect(m.sprite.label.Visible == false, kind .. ": 다 사라진다")
-		m = one(kind, "idle", 0)
-		expect(m.sprite.label.ImageTransparency == 0 and m.white.label.Visible == false, kind .. ": 서 있을 때는 그대로다")
-	else
-		local m = one(kind, "hit", 0)
-		expect(m.white ~= nil and m.white.label.Visible == false, kind .. ": 병사는 제 맞는 그림을 쓴다(서버가 알린 모습만으로는 번쩍이지 않는다 — 번쩍임은 맞은 알림이 건다)")
-		expect(m.sprite.label.Visible == true, kind .. ": 병사의 맞는 그림")
-	end
-end
-
--- ---- 타격감(2026-10-11 — 사용자: "타격감이 너무 없음 어느정도는 구현해야할듯") ----
---  맞은 알림(MobsView.hit)이 오면: 모든 몬스터가 하얗게 번쩍이고(HIT.flash초), 때린 쪽의 반대로 밀렸다가(HIT.push점 — 그림만) HIT.pushT초에 걸쳐 돌아온다
-do
-	local MV = req("Client/lune/mobsView")
-	local HIT = COMBAT.rules.hit
-	expect(HIT.flash > 0 and HIT.flash <= 0.15 and HIT.push >= 1 and HIT.push <= 5 and HIT.pushT > HIT.flash, "타격감의 숫자")
-	expect(HIT.hold > 0 and HIT.hold <= 0.06 and HIT.holdBig >= HIT.hold and HIT.holdBig <= 0.1 and HIT.gap >= 0.15, "멈칫은 짧고(연타가 굼떠지지 않게) 틈을 둔다")
-	for _, kind in kinds do
-		local m = one(kind, "idle", 0)
-		view:update(now + 1)
-		expect(m.white ~= nil and m.white.label.Visible == false, kind .. ": 맞기 전에는 번쩍이지 않는다")
-		eq(m.px, m.x, kind .. ": 맞기 전에는 제자리에 그린다")
-		for _, dir in { 1, -1 } do
-			local t0 = now + 2 + (if dir > 0 then 0 else 1)
-			MV.hit(m, t0, dir)
-			view:update(t0)
-			expect(m.white.label.Visible == true, kind .. ": 맞은 순간 하얗게 번쩍인다")
-			local far = if m.def.boss or m.info.boss then HIT.pushBoss else HIT.push
-			eq(m.px - m.x, dir * far, kind .. ": 맞은 순간 때린 쪽의 반대로 밀린다")
-			view:update(t0 + HIT.flash + 0.01)
-			expect(m.white.label.Visible == false, kind .. ": 번쩍임은 잠깐이다")
-			local mid = math.abs(m.px - m.x)
-			expect(mid <= far, kind .. ": 밀린 것이 돌아오는 중")
-			view:update(t0 + HIT.pushT + 0.01)
-			eq(m.px, m.x, kind .. ": 제자리로 돌아온다")
-			expect(m.sprite.label.Visible == true, kind .. ": 몸은 그대로 보인다")
-		end
-	end
-end
-
--- ---- 3) 터뜨리는 것(폭탄병 · 포자 주머니): 터진 뒤의 장들에는 서 있는 몸을 밑에 그린다(터뜨려도 사라지지 않는다 — 사용자 2026-10-11) ----
-for _, kind in { "bomber", "puff" } do
-	local def = COMBAT.mobs[kind]
-	local m = one(kind, "atk", 0)
-	expect(m.under ~= nil, kind .. ": 밑에 그리는 몸이 있다")
-	expect(m.sprite.label.Visible == true and m.under.label.Visible == false, kind .. ": 터지기 전에는 터뜨리는 그림만")
-	m = one(kind, "atk", (def.atk.frame + 1) / def.atk.fps)
-	expect(m.sprite.label.Visible == true and m.under.label.Visible == true, kind .. ": 터진 뒤에는 그 밑에 서 있는 몸이 보인다")
-	m = one(kind, "idle", 0)
-	expect(m.sprite.label.Visible == true and m.under.label.Visible == false, kind .. ": 동작이 끝나면 그냥 서 있다")
-end
-
--- ---- 3-1) 그림을 빌려 쓰는 몬스터의 겉모습(2026-10-11 — 사용자: "정예검병 이런 그냥 검병이랑 같은 몬스터 디자인을 돌려쓰는 경우에 … 주위에 화려한 이펙트라던가 좀 구분되어지게") ----
-for kind, def in COMBAT.mobs do
-	if def.sprite ~= kind and not def.decoyOf then -- (가짜 두목 — 2026-10-28 불씨 도둑 두목의 연막 분신 — 은 진짜와 똑같아야 한다: 진짜는 발밑의 불티로 가린다)
-		expect(def.look ~= nil and (def.look.tint ~= nil or def.look.aura ~= nil), kind .. ": 그림을 빌려 쓰면 가르는 겉모습이 있다")
-	end
-end
-for _, kind in { "ewarrior", "espearman", "earcher" } do
-	local def = COMBAT.mobs[kind]
-	expect(def.look.aura ~= nil and def.look.embers ~= nil and def.look.tint ~= nil, kind .. ": 정예는 윤곽의 빛 · 불티 · 물든 색")
-	local m = one(kind, "idle", 0)
-	expect(m.glow ~= nil and #m.glow == 4 and m.embers ~= nil and #m.embers == 5, kind .. ": 빛 넷과 불티 다섯")
-	do
-		-- 불티는 피어오를 때 두 점, 올라가며 한 점이다(시간을 흘려 보며 둘 다 나온다)
-		local big, small = false, false
-		for step = 0, 12 do
-			local mm = one(kind, "idle", step * 0.1)
-			for _, e in mm.embers do
-				local s = e.Size.X.Offset
-				expect(s == 1 or s == 2, kind .. ": 불티의 크기는 한 점이나 두 점")
-				big = big or s == 2
-				small = small or s == 1
-			end
-		end
-		expect(big and small, kind .. ": 불티가 두 점으로 피어 한 점으로 잦아든다")
-	end
-	expect(m.tinted == true, kind .. ": 몸의 그림에 색을 곱했다")
-	for _, g in m.glow do
-		expect(g.label.Visible == true and g.label.ImageTransparency >= 0.15 and g.label.ImageTransparency <= 0.75, kind .. ": 윤곽의 빛이 보인다")
-	end
-	for _, e in m.embers do
-		expect(e.Visible == true, kind .. ": 불티가 보인다")
-	end
-	-- 걷고 치고 맞을 때에도 빛이 몸을 따라간다 · 쓰러지면 꺼진다
-	for _, state in { "run", "atk", "hit" } do
-		m = one(kind, state, 0.1)
-		expect(m.glow[1].label.Visible == true, kind .. ": " .. state .. "에도 빛이 있다")
-	end
-	m = one(kind, "dead", 0.2)
-	expect(m.glow[1].label.Visible == false and m.embers[1].Visible == false, kind .. ": 쓰러지면 빛과 불티가 꺼진다")
-end
-do
-	local m = one("trainee", "idle", 0)
-	expect(m.tinted == true and m.glow == nil and m.embers == nil, "수습 검병: 색만 다르다(빛나는 것은 없다)")
-	m = one("warrior", "idle", 0)
-	expect(m.tinted == nil and m.glow == nil and m.embers == nil, "검병: 본디 그림 그대로")
-end
-
--- ---- 4) 나는 몬스터: 떠 있고(오르내림), 덮칠 때 내려왔다 올라간다 — 서버(sim/room.luau)와 같은 식 ----
-do
-	local def = COMBAT.mobs.bat
-	local m = one("bat", "idle", 0)
-	expect(math.abs(m.alt - def.fly.alt) <= def.fly.bob + 0.01, "박쥐: 제 높이에서 조금 오르내린다")
-	local yIdle = m.sprite.label.Position.Y.Offset
-	m = one("bat", "atk", def.atk.windup)
-	expect(math.abs(m.alt - def.fly.low) < 0.01, ("박쥐: 덮치는 순간 가장 낮다(%.2f)"):format(m.alt))
-	expect(m.sprite.label.Position.Y.Offset > yIdle, "박쥐: 덮칠 때 그림이 내려온다")
-	m = one("bat", "atk", def.atk.time)
-	expect(math.abs(m.alt - def.fly.alt) < 0.01, "박쥐: 다 올라오면 제 높이")
-	expect(MobsView.topOf(m) > def.body[2], "박쥐: 머리 위 높이에 뜬 높이가 든다")
-	local w = one("warrior", "idle", 0)
-	eq(w.alt, 0, "병사는 뜨지 않는다")
-	eq(MobsView.topOf(w), 16, "병사의 머리 위 높이는 그대로다")
-end
-
--- ---- 5) 제 기준점이 있는 그림(마법 = 발밑 가운데 · 날아가는 것 = 한가운데) ----
-do
-	local s = Sprite.new({}, "torch", 1)
-	s:set("cast", 5, 100, 200, 1)
-	local clip = CHARS.chars.torch.clips.cast
-	local f = clip.frames[5]
-	expect(s.label.Visible == true, "마법 그림이 보인다")
-	eq(s.label.Position.X.Offset, 100 - (clip.ox - f[6]), "마법 그림: 가운데가 그 자리에")
-	eq(s.label.Position.Y.Offset, 200 - (clip.oy - f[7]), "마법 그림: 발밑이 땅에")
-	eq(s.label.Position.Y.Offset + f[5], 200, "마법 그림: 맞는 장(불기둥)의 아래 끝이 땅에 닿는다")
-	local h = Sprite.new({}, "helm", 1)
-	h:set("shot", 1, 50, 80, 1)
-	local sc = CHARS.chars.helm.clips.shot
-	expect(math.abs((h.label.Position.X.Offset + sc.frames[1][4] / 2) - 50) <= 1.5, "날아가는 그림: 가운데가 그 자리에")
-	h:set("shot", 1, 50, 80, -1)
-	expect(math.abs((h.label.Position.X.Offset + sc.frames[1][4] / 2) - 50) <= 1.5, "날아가는 그림: 뒤집어도 가운데")
-end
-
--- ---- 6) 효과: 제 그림으로 날아가는 것 · 흰 줄 화살 · 마법 그림 ----
-do
-	local fx = Effects.new({}, {}, {})
-	fx:addShot({ id = 1, x = 10, y = 20, dir = 1, speed = 110, range = 150, kind = "helm" }, 0)
-	fx:addShot({ id = 2, x = 10, y = 20, dir = -1, speed = 170, range = 140, kind = "archer" }, 0)
-	fx:addShot({ id = 3, x = 10, y = 20, dir = 1, speed = 170, range = 140 }, 0) -- 종류가 없던 때의 화살도 그대로
-	expect(fx.shots[1].sprite ~= nil, "빈 투구의 덩어리는 제 그림으로 난다")
-	expect(fx.shots[2].frame ~= nil and fx.shots[2].sprite == nil, "궁병의 화살은 흰 줄이다")
-	expect(fx.shots[3].frame ~= nil, "종류가 없는 화살")
-	fx:update(0.5, 0.05)
-	expect(fx.shots[1].sprite.label.Visible == true, "덩어리가 보인다")
-	expect(fx.shots[1].sprite.label.Position.X.Offset > 10, "덩어리가 앞으로 간다")
-	fx:endShot(1)
-	fx:endShot(2)
-	expect(fx.shots[1] == nil and fx.shots[2] == nil, "끝난 화살은 지운다")
-	fx:update(9, 0.05)
-	expect(fx.shots[3] == nil, "멀리 간 화살은 사라진다")
-	-- 날아가는 것이 떠 있는 채로 장면을 떠난다(문을 지난다): 그림으로 나는 것도 흰 줄도 오류 없이 치운다
-	--  사용자 2026-10-13: "장면을 그리지 못했다 r1c2: … effects:406: attempt to index nil with 'Destroy'" — 빈 투구의 덩어리가 날아가는 동안 문을 지나면 났다
-	do
-		local leave = Effects.new({}, {}, {})
-		leave:addShot({ id = 1, x = 10, y = 20, dir = 1, speed = 110, range = 150, kind = "helm" }, 0)
-		leave:addShot({ id = 2, x = 10, y = 20, dir = -1, speed = 170, range = 140, kind = "archer" }, 0)
-		leave:update(0.2, 0.05)
-		local ok, err = pcall(leave.destroy, leave)
-		expect(ok, "날아가는 것이 떠 있어도 이펙트를 치울 수 있다 — " .. tostring(err))
-		expect(next(leave.shots) == nil, "날아가던 것이 남지 않는다")
-		-- 날아가는 것을 쏘는 몬스터 모두(제 그림으로 나는 것): 떠 있는 채로 치워도 된다
-		local n = 0
-		for kind, def in COMBAT.mobs do
-			if def.atk and def.atk.shot then
-				local one = Effects.new({}, {}, {})
-				one:addShot({ id = 7, x = 30, y = 40, dir = 1, speed = 100, range = 120, kind = kind }, 0)
-				one:update(0.1, 0.05)
-				local fine, why = pcall(one.destroy, one)
-				expect(fine and next(one.shots) == nil, ("%s의 날아가는 것이 떠 있어도 치운다 — %s"):format(kind, tostring(why)))
-				n += 1
-			end
-		end
-		expect(n >= 2, "날아가는 것을 쏘는 몬스터들을 보았다 " .. n)
-	end
-
-	local cast = COMBAT.mobs.torch.atk.cast
-	fx:addMobCast("torch", 120, 200)
-	eq(#fx.sprites, 1, "마법 그림이 뜬다")
-	local sp = fx.sprites[1]
-	local t, seen = 9, 0
-	while #fx.sprites > 0 and t < 20 do
-		t += 0.05
-		fx:update(t, 0.05)
-		if sp.sprite.label.Visible then
-			seen += 1
-		end
-	end
-	expect(seen >= 5, "마법 그림이 장마다 보인다 " .. seen)
-	expect(sp.sprite.label.destroyed == true, "다 돈 마법 그림은 지운다")
-	expect(math.abs((t - 9) - cast.life) <= 0.11, ("마법 그림의 길이(%.2f초)"):format(t - 9))
-	fx:addMobCast("warrior", 0, 0) -- 마법이 없는 종류는 아무 일도 없다
-	eq(#fx.sprites, 0, "마법이 없는 종류")
-end
-
--- ---- 7) 치우기 ----
-view:destroy()
-for _, kind in kinds do
-	if COMBAT.mobs[kind].bare then
-		expect(true, kind)
-	end
-end
-
--- ---- 스토리 보스의 화면(bossView.luau — 2026-10-11): 서버가 보낸 모습이 바뀌는 때에 예고 · 이펙트 · 물결을 건다 ----
-do
-	local BossView = req("Client/lune/bossView")
-	local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-	local scene = SCENES.scenes.r1c4
-	local room2 = { mobs = {}, snap = {} }
-	for i, b in scene.bosses do
-		room2.mobs[i] = { id = i, kind = b.kind, lv = b.lv, y = b.y, maxHp = 1000, name = COMBAT.mobs[b.kind].name, boss = true }
-		room2.snap[i] = { i, b.x, -1, "gone", 0, 1000, 0, 0, 0 }
-	end
-	local v2 = MobsView.new({}, room2, {})
-	local calls = {}
-	local fx = setmetatable({}, {
-		__index = function(_, name)
-			return function(...)
-				table.insert(calls, { name = name, args = { ... } })
-			end
-		end,
-	})
-	local castFake = { fx = fx, shakeA = 0, shakeT = 0 }
-	local ghosts = 0
-	-- 장면의 효과(가짜): 잔상을 세고, 패턴의 이펙트 그림(스프라이트)을 트는 것을 받아 적는다 — calls에 이름 "sprite" · { 누구의, 동작, x, y, 보는 쪽, opts }
-	local effectsFake = {
-		ghost = function() ghosts += 1 end,
-		play = function(_, who, clip, x, y, dir, opts)
-			table.insert(calls, { name = "sprite", args = { who, clip, x, y, dir, opts or {} } })
-		end,
-	}
-	local bv = BossView.new(v2, castFake, effectsFake, scene)
-	eq(#bv.list, 2, "그 방의 보스 둘을 본다")
-	expect(bv.lo == 32 and bv.hi == scene.w * 16 - 32, ("방의 양 끝(벽 안쪽) %s ~ %s"):format(tostring(bv.lo), tostring(bv.hi)))
-	local t = 50
-	local function snap(id, state, st, pat)
-		v2:apply({ { id, 400, -1, state, st, 900, 0, 0, pat } }, t)
-		v2:update(t)
-		bv:update(0.016)
-	end
-	local function count(name)
-		local n = 0
-		for _, c in calls do
-			n += if c.name == name then 1 else 0
-		end
-		return n
-	end
-	local function adds()
-		local list = {}
-		for _, c in calls do
-			if c.name == "add" then
-				table.insert(list, c)
-			end
-		end
-		return list
-	end
-	-- 그 동작(이펙트 그림)을 튼 것들
-	local function sprs(clip)
-		local list = {}
-		for _, c in calls do
-			if c.name == "sprite" and c.args[2] == clip then
-				table.insert(list, c)
-			end
-		end
-		return list
-	end
-	local function spr(clip)
-		return #sprs(clip)
-	end
-	local OLD = { "beam", "ring", "spike", "shards", "rise", "cut", "slash", "pop", "streaks" } -- 캐릭터 기술의 이펙트 부품 — 보스의 패턴은 이제 쓰지 않는다
-	local function patOf(kind, id)
-		for i, p in COMBAT.mobs[kind].story.patterns do
-			if p.id == id then
-				return i, p
-			end
-		end
-		error("없는 패턴 " .. id)
-	end
-	local drawn = 0
-	local ctx = setmetatable({}, {
-		__index = function()
-			return function()
-				drawn += 1
-			end
-		end,
-	})
-	snap(1, "idle", 0, 0)
-	eq(#calls, 0, "서 있을 때는 아무것도 걸지 않는다")
-	local qi, q = patOf("towerlieutenant", "quake")
-	snap(1, "tell", 0.1, qi)
-	eq(count("add"), 1, "예고가 시작되면 맞을 자리를 한 번 건다")
-	snap(1, "tell", 0.5, qi)
-	eq(count("add"), 1, "같은 예고에는 다시 걸지 않는다")
-	adds()[1].args[2](ctx, 0.5)
-	expect(drawn > 5, "예고하는 동안 맞을 자리를 그린다")
-	snap(1, "act", 0.05, qi)
-	-- 치는 순간: 그 패턴의 이펙트 그림(공방 design/bosses.js의 BOSS_FX)을 튼다 — 사용자 2026-10-12 밤: "패턴 이팩트들 스킬이펙트 재사용하지말고 새로 만드세요"
-	expect(#q.fx >= 1 and q.wave.fx ~= nil, "땅 울림의 자료에 이펙트 그림이 적혀 있다")
-	local hit = sprs(q.fx[1].clip)
-	expect(#hit == 1 and castFake.shakeT > 0 and castFake.shakeA >= 2, "치는 순간: 내려찍는 이펙트 그림 하나 + 화면 흔들림")
-	eq(hit[1].args[1], "towerlieutenant", "그림은 그 보스의 동작 묶음에서")
-	expect(CHARS.chars.towerlieutenant.clips[q.fx[1].clip] ~= nil, "그 그림이 캐릭터 판에 실려 있다")
-	eq(hit[1].args[3], 400 + hit[1].args[5] * q.fx[1].dx, "돌망치가 떨어지는 자리(보는 쪽으로 dx)에")
-	local wv = sprs(q.wave.fx)
-	eq(#wv, 2, "땅 울림: 물결 둘(양쪽)을 튼다")
-	expect(wv[1].args[5] == -wv[2].args[5], "물결은 서로 반대쪽으로")
-	for _, w in wv do
-		local o = w.args[6]
-		expect(o.loop == q.wave.range / q.wave.speed and o.vx == w.args[5] * q.wave.speed, "물결: 가는 동안 돌려 틀고(거리 / 빠르기) 그 빠르기로 간다")
-		expect(o.lo == bv.lo and o.hi == bv.hi, "물결: 방의 벽 밖으로는 그리지 않는다")
-	end
-	for _, name in OLD do
-		eq(count(name), 0, "기술의 이펙트 부품(" .. name .. ")은 쓰지 않는다")
-	end
-	eq(count("add"), 1, "판에 거는 것은 예고뿐이다")
-	drawn = 0
-	adds()[1].args[2](ctx, 0.9)
-	eq(drawn, 0, "치고 난 뒤에는 예고를 그리지 않는다")
-	snap(1, "idle", 0, 0)
-	local n0 = #adds()
-	snap(1, "tell", 0.1, qi)
-	snap(1, "idle", 0, 0) -- 묶여서 끊겼다
-	eq(spr(q.fx[1].clip), 1, "예고가 끊기면(묶임) 치는 이펙트가 없다")
-	drawn = 0
-	adds()[n0 + 1].args[2](ctx, 0.3)
-	eq(drawn, 0, "끊긴 예고는 그리지 않는다")
-	-- 이펙트 그림을 트는 것(effects.luau의 play — 진짜): 한 번 틀고 사라진다 · 가는 것은 방의 벽 밖에서 보이지 않는다 · 늦게 뜨는 것은 그때까지 안 보인다
-	do
-		local ef = Effects.new({}, {}, {})
-		local clip = CHARS.chars.towerlieutenant.clips[q.fx[1].clip]
-		ef:play("towerlieutenant", q.fx[1].clip, 300, 200, -1)
-		eq(#ef.sprites, 1, "이펙트 그림이 뜬다")
-		local sp = ef.sprites[1]
-		expect(math.abs(sp.life - #clip.frames / clip.fps) < 1e-6, "그 동작의 길이만큼(장 수 / 빠르기)")
-		ef:update(0, 0.01)
-		expect(sp.sprite.label.Visible == true, "첫 장이 보인다")
-		local tt = 0
-		while #ef.sprites > 0 and tt < 5 do
-			tt += 0.05
-			ef:update(tt, 0.05)
-		end
-		expect(#ef.sprites == 0 and tt < #clip.frames / clip.fps + 0.11, "다 틀면 사라진다")
-		-- 물결: 벽(lo = 32) 곁 60 - 40 = 20에서 왼쪽으로 떠나면 처음부터 벽 밖이다 → 보이지 않는다. 오른쪽으로 가는 것은 보인다
-		ef:play("towerlieutenant", q.wave.fx, 20, 200, -1, { loop = q.wave.range / q.wave.speed, vx = -q.wave.speed, lo = 32, hi = 700, fade = 0.15 })
-		ef:play("towerlieutenant", q.wave.fx, 100, 200, 1, { loop = q.wave.range / q.wave.speed, vx = q.wave.speed, lo = 32, hi = 700, fade = 0.15 })
-		ef:update(0, 0.1)
-		expect(ef.sprites[1].sprite.label.Visible == false, "벽 밖으로 나간 물결은 보이지 않는다")
-		expect(ef.sprites[2].sprite.label.Visible == true, "방 안의 물결은 보인다")
-		local x0 = ef.sprites[2].sprite.label.Position.X.Offset
-		ef:update(0, 0.5)
-		expect(ef.sprites[2].sprite.label.Position.X.Offset - x0 >= q.wave.speed * 0.5 - 2, "물결이 제 빠르기로 간다")
-		for _ = 1, 60 do
-			ef:update(0, 0.05)
-		end
-		eq(#ef.sprites, 0, "끝까지 가면 사라진다")
-		-- 늦게 뜨는 것(연속 검기의 둘째 · 셋째)
-		ef:play("towerlieutenant", q.wave.fx, 100, 200, 1, { loop = 1, vx = 10, delay = 0.4 })
-		ef:update(0, 0.2)
-		expect(ef.sprites[1].sprite.label.Visible == false, "제 때가 되기 전에는 보이지 않는다")
-		ef:update(0, 0.3)
-		expect(ef.sprites[1].sprite.label.Visible == true, "제 때가 되면 뜬다")
-		-- 없는 그림은 아무 일도 없다
-		ef:play("towerlieutenant", "fx_none", 0, 0, 1)
-		eq(#ef.sprites, 1, "없는 그림을 틀라고 하면 아무것도 뜨지 않는다")
-		ef:destroy()
-	end
-	-- 정찰대장: 호령(뿔나팔의 소리 + 졸개가 나오는 두 자리의 빛기둥) · 내달리기(박차는 먼지 · 달리는 동안의 먼지 · 벽에 부딪침)
-	snap(1, "gone", 0, 0)
-	local ci, cp = patOf("scoutcaptain", "call")
-	snap(2, "tell", 0.1, ci)
-	snap(2, "act", 0.05, ci)
-	eq(spr(cp.summon.fx), #cp.summon.at, "호령: 졸개가 나오는 두 자리에 빛기둥")
-	eq(spr(cp.fx[1].clip), 1, "호령: 뿔나팔의 소리")
-	expect(sprs(cp.summon.fx)[1].args[3] == cp.summon.at[1] and sprs(cp.summon.fx)[2].args[3] == cp.summon.at[2], "빛기둥은 졸개가 나오는 자리에")
-	snap(2, "idle", 0, 0)
-	local di, dp = patOf("scoutcaptain", "charge")
-	snap(2, "tell", 0.1, di)
-	n0 = spr(dp.dash.trail.clip)
-	snap(2, "dash", 0.02, di)
-	expect(spr(dp.dash.trail.clip) - n0 >= 2, "내달리기: 박차는 순간과 달리기 시작할 때의 먼지")
-	local n1 = spr(dp.dash.trail.clip)
-	for _ = 1, 20 do
-		bv:update(0.02)
-	end
-	local more = spr(dp.dash.trail.clip) - n1
-	expect(more >= 2 and more <= 3, ("달리는 동안 먼지가 %.2f초마다 이어진다(0.4초에 %d번)"):format(dp.dash.trail.every, more))
-	expect(ghosts >= 2, "내달리는 동안 잔상이 남는다 " .. ghosts)
-	castFake.shakeT = 0
-	snap(2, "idle", 0, 0)
-	expect(spr(dp.dash.crash.clip) == 1 and castFake.shakeT > 0, "내달리기가 끝나면(벽) 부딪치는 그림이 뜨고 화면이 흔들린다")
-	eq(BossView.hpLabel(1234.2, 53640, 288, function(t) return #t * 6 end), "1235/53640", "체력의 숫자: 지금/최대")
-	eq(BossView.hpLabel(-5, 53640, 288, function(t) return #t * 6 end), "0/53640", "체력이 다하면 0")
-	expect(BossView.hpLabel(53640, 53640, 30, function(t) return #t * 6 end) ~= "53640/53640", "칸이 좁으면 짧게 적는다")
-	-- 물약 제한(2026-11-07 — 용암 거인 한 레이드에 20병): 보스 체력 바 아래 줄의 「물약 남은/처음」 — 내 쓴 수로 · 다 쓰면 0 · 제한이 없는 보스면 nil
-	SERVICE("Players", { LocalPlayer = { UserId = 77 } })
-	BossView.setWeekly({ state = "fight", livesMax = 5, lives = {}, potionCap = 20, potions = { ["77"] = 3, ["78"] = 19 } })
-	eq(BossView.potionsLeft(), 17, "내가 3병 썼으면 17 남았다(남의 수와 따로)")
-	BossView.setWeekly({ state = "fight", livesMax = 5, lives = {}, potionCap = 20, potions = { ["77"] = 25 } })
-	eq(BossView.potionsLeft(), 0, "다 쓰면 0")
-	BossView.setWeekly({ state = "fight", livesMax = 5, lives = {} })
-	eq(BossView.potionsLeft(), nil, "제한이 없는 보스는 물약 표시가 없다")
-	BossView.setWeekly(nil)
-	-- ---- 새 패턴(2026-10-12 밤 — 공방 STORYBOSS_NEXT): 표시된 자리 · 도약 · 포효 · 검기 · 연속기 ----
-	local BossPat = req("ReplicatedStorage/shared/lune/sim/bosspat")
-	local BossFx = req("ReplicatedStorage/shared/lune/bossfx")
-	local pushed = nil
-	bv:destroy()
-	local tracks = {} -- 보스의 곡을 바꾸라는 알림(이름표 또는 false = 맵의 곡으로)
-	bv = BossView.new(v2, castFake, effectsFake, scene, { push = function(x, dist) pushed = { x, dist } end, music = function(track) table.insert(tracks, track or false) end })
-	local function snap2(id, x, state, st, pat, aim, chain, quick)
-		v2:apply({ { id, x, -1, state, st, 900, 0, 0, pat, aim or 0, chain or 0, quick or 0 } }, t)
-		v2:update(t)
-		bv:update(0.016)
-	end
-	snap2(2, 400, "gone", 0, 0)
-	eq(#tracks, 0, "보스가 없으면 곡을 바꾸지 않는다")
-	snap2(1, 600, "idle", 0, 0)
-	expect(#tracks == 1 and tracks[1] == COMBAT.mobs.towerlieutenant.story.music and tracks[1] ~= nil, "보스가 나타나면 그 보스의 곡으로 바꾸라고 알린다(한 번)")
-	snap2(1, 600, "idle", 0, 0)
-	eq(#tracks, 1, "같은 보스가 서 있는 동안에는 다시 알리지 않는다")
-	-- 불씨 뿌리기: 예고가 시작되면 맞을 자리(느낌표) + 표시된 자리 넷을 건다. 자리는 서버와 같은 식 — 겨눈 사람의 발밑과 그 좌우
-	local ei, e = patOf("towerlieutenant", "embers")
-	n0 = count("add")
-	snap2(1, 600, "tell", 0.05, ei, 300)
-	eq(count("add") - n0, 1 + e.spots.n, "불씨: 예고 + 표시된 자리 넷")
-	eq(#bv.spots, e.spots.n, "표시된 자리를 적어 둔다")
-	local want = BossPat.spots(e, 300, bv.roomLo, bv.roomHi)
-	for i, sp in bv.spots do
-		eq(sp.x, want[i][1], "불씨의 자리(서버와 같은 식)")
-	end
-	eq(bv.spots[1].x, 300, "첫 자리 = 겨눈 사람의 발밑")
-	drawn = 0
-	adds()[#adds()].args[2](ctx, 0.5)
-	expect(drawn >= 1, "표시된 자리를 그린다(희미한 칠 하나 — 2026-11-09 경고 장판 = 단색 영역)")
-	local blast0 = spr(e.spots.fx)
-	snap2(1, 600, "act", 0.05, ei, 300)
-	eq(spr(e.spots.fx), blast0, "예고가 끝난 순간에는 아직 솟지 않는다(자리마다 제 때에)")
-	eq(spr(e.fx[1].clip), 1, "불씨를 뿌리는 순간: 등의 화로가 타오른다")
-	for _, sp in bv.spots do
-		sp.at -= 5 -- 시간이 흘렀다
-	end
-	bv:update(0.016)
-	eq(spr(e.spots.fx) - blast0, e.spots.n, "때가 되면 자리마다 불씨가 터진다")
-	local at300 = false
-	for _, c in sprs(e.spots.fx) do
-		at300 = at300 or c.args[3] == 300
-	end
-	expect(at300, "불씨는 표시된 그 자리에서 터진다")
-	eq(#bv.spots, 0, "솟고 나면 자리가 사라진다")
-	-- 예고하던 중에 끊기면(묶임) 자리도 사라지고 솟지 않는다
-	snap2(1, 600, "idle", 0, 0)
-	snap2(1, 600, "tell", 0.05, ei, 300)
-	local live = bv.spots[1]
-	snap2(1, 600, "idle", 0, 0)
-	blast0 = spr(e.spots.fx)
-	expect(#bv.spots == 0 and live.live == false, "예고가 끊기면 표시된 자리도 사라진다")
-	bv:update(0.016)
-	eq(spr(e.spots.fx), blast0, "끊긴 자리는 솟지 않는다")
-	-- 봉화 불기둥: 방 전체에 깔린다(두 번에 나눠 솟는다)
-	local bi, bp = patOf("towerlieutenant", "beacon")
-	snap2(1, 400, "tell", 0.05, bi, 300)
-	expect(#bv.spots >= 8, ("불기둥의 자리가 방 전체에 깔린다(%d곳)"):format(#bv.spots))
-	local early, lateN = 0, 0
-	for _, sp in bv.spots do
-		if sp.T > bp.tell + 0.01 then
-			lateN += 1
-		else
-			early += 1
-		end
-	end
-	expect(early >= 4 and lateN >= 4 and math.abs(early - lateN) <= 1, "먼저 솟는 칸과 나중 칸이 번갈아 있다")
-	snap2(1, 400, "act", 0.05, bi, 300)
-	snap2(1, 400, "idle", 0, 0)
-	expect(#bv.spots >= 8, "예고가 끝난 뒤에는 보스가 다른 것을 해도 자리가 남는다(제 때에 솟는다)")
-	snap2(1, 400, "dead", 0, 0)
-	eq(#bv.spots, 0, "보스가 쓰러지면 표시된 자리도 사라진다")
-	expect(tracks[#tracks] == false, "보스가 쓰러지면 맵의 곡으로 돌아가라고 알린다")
-	-- 도약 찍기: 뛰어오를 때는 박차는 고리만, 내려앉을 때 치는 이펙트 · 몸은 공중에 뜬다(서버와 같은 식)
-	snap2(1, 600, "idle", 0, 0)
-	local li, lp = patOf("towerlieutenant", "leap")
-	snap2(1, 600, "tell", 0.05, li, 300)
-	drawn = 0
-	adds()[#adds()].args[2](ctx, 0.5)
-	expect(drawn > 5, "도약: 내려앉을 자리를 그린다")
-	local beam0, ring0 = spr(lp.fx[1].clip), spr(lp.leap.fx)
-	snap2(1, 600, "act", 0.05, li, 300)
-	expect(spr(lp.fx[1].clip) == beam0 and spr(lp.leap.fx) == ring0 + 1, "도약: 뛰어오르는 순간에는 박차는 먼지만(아직 치지 않는다)")
-	snap2(1, 480, "act", lp.leap.time / 2, li, 300)
-	local mm = v2:get(1)
-	expect(mm.jump > lp.leap.peak * 0.9, ("도약: 몸이 공중에 떠 있다(%.0f점)"):format(mm.jump))
-	drawn = 0
-	adds()[#adds()].args[2](ctx, 0.5)
-	expect(drawn >= 1, "도약: 날아가는 동안에도 내려앉을 자리가 보인다(칠 하나)")
-	snap2(1, 366, "act", lp.leap.time + 0.02, li, 300)
-	expect(spr(lp.fx[1].clip) == beam0 + 1 and v2:get(1).jump == 0, "도약: 내려앉으면 치는 이펙트 · 몸은 바닥에")
-	snap2(1, 366, "act", lp.leap.time + 0.1, li, 300)
-	eq(spr(lp.fx[1].clip), beam0 + 1, "한 번만 친다")
-	-- 포효(체력 구간): 큰 고리 · 긴 흔들림 · 가까운 사람을 밀어낸다(boot가 받는다) · 바 아래에 그 이름
-	snap2(1, 366, "idle", 0, 0)
-	local ph = COMBAT.mobs.towerlieutenant.story.phase
-	ring0 = spr(ph.fx)
-	castFake.shakeT = 0
-	snap2(1, 366, "roar", 0.02, 0)
-	expect(spr(ph.fx) - ring0 == 1 and castFake.shakeT >= 0.3, "포효: 그 그림 하나와 긴 흔들림")
-	expect(sprs(ph.fx)[1].args[6].back == true and sprs(ph.fx)[1].args[3] == 366, "포효의 그림은 몸의 뒤에 · 보스의 자리에")
-	expect(pushed ~= nil and pushed[1] == 366 and pushed[2] == ph.push, "포효: 밀어내라고 알린다(보스의 자리 · 거리)")
-	local c1, f1 = BossFx.body("roar", nil, 0, 0, CHARS.chars.towerlieutenant.clips, COMBAT.mobs.towerlieutenant.story.anim, nil)
-	expect(c1 == "roar" and f1 == 1, "포효하는 동안 그 동작을 튼다")
-	snap2(1, 366, "roar", 0.5, 0)
-	eq(spr(ph.fx) - ring0 == 1 and pushed[1], 366, "포효의 이펙트는 한 번")
-	-- 연속기: 둘째부터는 예고가 quick배로 짧다(화면의 그림 · 동작의 박자가 서버의 시간과 맞게)
-	local combI, comb = patOf("towerlieutenant", "combo")
-	local si, sm = patOf("towerlieutenant", "smash")
-	snap2(1, 366, "idle", 0, 0)
-	snap2(1, 366, "tell", 0.05, si, 300, combI, 0)
-	eq(MobsView.patOf(v2:get(1)).tell, sm.tell, "연속기의 첫 번째는 제 예고대로")
-	snap2(1, 366, "act", 0.05, si, 300, combI, 0)
-	snap2(1, 366, "tell", 0.05, si, 300, combI, 1)
-	expect(math.abs(MobsView.patOf(v2:get(1)).tell - sm.tell * comb.quick) < 1e-6, "연속기의 둘째부터는 예고가 quick배")
-	expect(MobsView.patOf(v2:get(1)) ~= sm and sm.tell == COMBAT.mobs.towerlieutenant.story.patterns[si].tell, "설계의 패턴은 건드리지 않는다(줄인 것은 따로 만든 것)")
-	-- 정찰대장의 검기: 보는 쪽으로 물결 하나 · 연속 검기는 셋(뒤의 둘은 늦게 떠난다)
-	snap2(1, 366, "gone", 0, 0)
-	local wi, wp = patOf("scoutcaptain", "bladewave")
-	snap2(2, 600, "idle", 0, 0)
-	snap2(2, 600, "tell", 0.05, wi, 300)
-	drawn = 0
-	adds()[#adds()].args[2](ctx, 0.5)
-	expect(drawn > 5, "검기: 날아갈 길을 그린다")
-	n0 = spr(wp.wave.fx)
-	local a0 = count("add")
-	snap2(2, 600, "act", 0.02, wi, 300)
-	eq(spr(wp.wave.fx) - n0, 1, "검기: 제 그림 하나가 날아간다")
-	eq(count("add"), a0, "검기를 판에 그리지 않는다(그림을 튼다)")
-	local bw = sprs(wp.wave.fx)[spr(wp.wave.fx)]
-	expect(bw.args[5] == -1 and bw.args[6].vx == -wp.wave.speed and bw.args[3] == 600 - wp.wave.at, "검기는 보는 쪽으로(왼쪽) 제 빠르기로 · 칼끝에서 떠난다")
-	eq(spr(wp.fx[1].clip), 1, "검기를 날리는 순간: 칼을 내리긋는 그림")
-	snap2(2, 600, "idle", 0, 0)
-	local sti, stp = patOf("scoutcaptain", "storm")
-	snap2(2, 600, "tell", 0.05, sti, 300)
-	n0 = spr(stp.wave.fx)
-	snap2(2, 600, "act", 0.02, sti, 300)
-	eq(spr(stp.wave.fx) - n0, stp.wave.n, "연속 검기: 검기 셋")
-	local delays = {}
-	local all = sprs(stp.wave.fx)
-	for i = #all - stp.wave.n + 1, #all do
-		table.insert(delays, all[i].args[6].delay)
-	end
-	table.sort(delays)
-	expect(delays[1] <= 0 and math.abs(delays[2] - delays[1] - stp.wave.gap) < 1e-6 and math.abs(delays[3] - delays[1] - stp.wave.gap * 2) < 1e-6, "뒤의 둘은 gap초씩 늦게 떠난다")
-	bv:destroy()
-	eq(#bv.list, 0, "장면이 바뀌면 치운다")
-end
-
--- ---- 체력 띠의 효과(client/lune/ui/hpBar.luau — 플레이어의 체력 바와 같은 셈) ----
---  사용자 2026-10-13: "몬스터 체력바도  유저 체력바처럼 고도화 되어야합니다."
-do
-	local HpFx = req("ReplicatedStorage/shared/lune/ui/hpFx")
-	local F = HpFx.F
-	local kind = nil
-	for k, def in COMBAT.mobs do
-		if not def.story and not kind then
-			kind = k
-		end
-	end
-	local function newView(hp)
-		local rm = { mobs = { { id = 1, kind = kind, lv = 5, y = 200, maxHp = 100, name = "시험" } }, snap = {} }
-		local v = MobsView.new({}, rm, {})
-		return v, v:get(1)
-	end
-	local t = 100
-	local function feed(v, state, hp, dt)
-		v:apply({ { 1, 200, 1, state, 0, hp, 0, 0 } }, t)
-		v:update(t)
-		t += dt or 1 / 60
-	end
-	-- 없다가 나타난 몬스터: 띠는 가득 찬 채로 준비돼 있다(차오르는 효과 없이)
-	local v, m = newView()
-	feed(v, "gone", 100)
-	feed(v, "spawn", 100)
-	feed(v, "idle", 100)
-	local st = m.barFx.st
-	expect(st.fill == 1 and HpFx.idle(st) and m.bar.frame.Visible == false, "다치지 않은 몬스터: 띠가 없다 · 효과도 없다")
-	-- 첫 타: 빨간 띠는 바로 줄고, 닳은 자리(가득 찼던 데까지)가 밝게 남는다 · 희게 번쩍인다
-	feed(v, "hit", 60)
-	st = m.barFx.st
-	expect(m.bar.frame.Visible == true and st.fill == 0.6 and st.lag == 1 and st.kind == "hurt" and st.flash > 0, "첫 타에도 닳은 자리가 남는다")
-	eq(m.bar.ratio, 0.6, "빨간 띠는 바로 줄어든다")
-	expect(m.barFx.lag.Size.X.Offset > 0 and m.barFx.flash.BackgroundTransparency < 1, "닳은 자리의 띠와 번쩍임이 그려진다")
-	-- 잠깐 남아 있다가 따라 줄어든다
-	for _ = 1, math.ceil(F.hold * 60 * 0.5) do
-		feed(v, "idle", 60)
-	end
-	expect(m.barFx.st.lag == 1, "잠깐은 그대로 남아 있다")
-	for _ = 1, 120 do
-		feed(v, "idle", 60)
-	end
-	expect(HpFx.idle(m.barFx.st) and m.barFx.st.lag == 0.6 and m.barFx.lag.Size.X.Offset == 0 and m.barFx.flash.BackgroundTransparency == 1, "조금 뒤에는 효과가 끝난다(띠만 남는다)")
-	expect(m.bar.frame.Visible == true, "다친 몬스터의 띠는 그대로 보인다")
-	-- 마지막 타: 쓰러지는 동안에도 띠가 비워지는 것이 보인다 → 효과가 끝나면 사라진다
-	feed(v, "dead", 0)
-	expect(m.bar.frame.Visible == true and m.barFx.st.fill == 0 and m.barFx.st.lag == 0.6 and m.bar.ratio == 0, "쓰러뜨린 타: 띠가 비고 닳은 자리가 남아 보인다")
-	for _ = 1, 150 do
-		feed(v, "dead", 0)
-	end
-	expect(m.bar.frame.Visible == false, "효과가 끝나면 띠가 사라진다")
-	-- 다시 나타난다: 가득 찬 채로(차오르는 효과 없이) · 다시 맞으면 또 효과
-	feed(v, "gone", 0)
-	feed(v, "spawn", 100)
-	feed(v, "idle", 100)
-	expect(m.barFx.st.fill == 1 and HpFx.idle(m.barFx.st) and m.bar.frame.Visible == false, "다시 나타난 몬스터: 차오르는 효과가 없다")
-	feed(v, "hit", 80)
-	expect(m.barFx.st.fill == 0.8 and m.barFx.st.lag == 1, "다시 맞으면 또 닳은 자리가 남는다")
-	-- 잇달아 맞으면: 닳은 자리는 처음 높이에서 이어진다
-	feed(v, "hit", 50)
-	expect(m.barFx.st.fill == 0.5 and m.barFx.st.lag == 1, "잇달아 맞으면 닳은 자리가 이어진다")
-	-- 이미 다친 몬스터를 처음 봤을 때(다른 사람이 치던 것): 효과 없이 그대로
-	local v2, m2 = newView()
-	feed(v2, "idle", 40)
-	expect(m2.barFx.st.fill == 0.4 and HpFx.idle(m2.barFx.st) and m2.bar.frame.Visible == true, "이미 다친 몬스터: 효과 없이 그 체력으로")
-	-- 스토리 보스: 머리 위의 띠는 없다(화면 위의 넓은 바에 뜬다) — 쓰러질 때도
-	for k, def in COMBAT.mobs do
-		if def.story then
-			local rm = { mobs = { { id = 1, kind = k, lv = 5, y = 200, maxHp = 100, name = "보스" } }, snap = {} }
-			local vb = MobsView.new({}, rm, {})
-			vb:apply({ { 1, 200, 1, "idle", 0, 100, 0, 0 } }, t)
-			vb:update(t)
-			vb:apply({ { 1, 200, 1, "dead", 0, 0, 0, 0 } }, t + 0.02)
-			vb:update(t + 0.02)
-			expect(vb:get(1).bar.frame.Visible == false, "스토리 보스는 머리 위의 띠가 없다 " .. k)
-			break
-		end
-	end
-end
-
--- 정예의 겉모습은 「#rrggbb」 글로 적혀 있다(토벌 · 사냥터 정예 — city.js RIFT.elite.look): 윤곽 · 불티가 그 색이다(2026-10-18 검토: 배열로만 읽어 검게 나왔다)
-do
-	local CITY = req("ReplicatedStorage/shared/lune/data/city.generated")
-	local look = CITY.rift.elite.look
-	expect(typeof(look.aura) == "string", "토벌 정예의 겉모습은 글(#rrggbb)로 적혀 있다")
-	local someKind
-	for kind, def in COMBAT.mobs do
-		if def.sprite and not def.boss then
-			someKind = kind
-			break
-		end
-	end
-	local def = table.clone(COMBAT.mobs[someKind])
-	def.look = look
-	local glow = MobsView.glowOf(Instance.new("Frame"), def)
-	local c = glow and glow[1].label.ImageColor3
-	expect(c ~= nil and math.abs(c.R - 0xff / 255) < 0.01 and math.abs(c.G - 0x3e / 255) < 0.01 and math.abs(c.B - 0x9f / 255) < 0.01, "윤곽의 빛이 분홍(#ff3e9f)")
-	local embers = MobsView.embersOf(Instance.new("Frame"), def)
-	local e = embers and embers[1].BackgroundColor3
-	expect(e ~= nil and math.abs(e.R - 0xff / 255) < 0.01 and math.abs(e.G - 0x7e / 255) < 0.01, "불티가 분홍(#ff7ea2)")
-end
-
--- (2026-11-19 new-player review) which drops may I pick up right now - the same rule as the server's Room:pickup (Effects.mine / dropNear with my id)
-do
-	local me, other = 11, 22
-	expect(Effects.mine({ owner = me, freeAt = 99 }, me, 0), "mine: my own drop")
-	expect(not Effects.mine({ owner = other, freeAt = 30 }, me, 10), "mine: someone else's drop inside its owner time")
-	expect(Effects.mine({ owner = other, freeAt = 30 }, me, 30), "mine: anyone after the owner time")
-	expect(Effects.mine({ owner = other, freeAt = 30, who = { other, me } }, me, 0), "mine: a party mate's drop")
-	expect(not Effects.mine({ owner = other, freeAt = 0, lock = "only" }, me, 999), "mine: an item locked to its owner never frees")
-	expect(Effects.mine({ owner = me, freeAt = 0, lock = "only" }, me, 0), "mine: locked to me")
-	expect(not Effects.mine({ freeAt = 0, lock = "party", who = { other } }, me, 999), "mine: box-room loot of another party")
-	expect(Effects.mine({ freeAt = 0, lock = "party", who = { me } }, me, 0), "mine: box-room loot of my party")
-	expect(Effects.mine({ owner = other, freeAt = 30 }, nil, 0), "mine: without an id nothing is filtered (old behaviour)")
-	-- dropNear skips what I may not pick up, even when it is nearer
-	local fake = setmetatable({ now = 5, drops = {
-		[1] = { x = 100, y = 50, owner = other, freeAt = 30 },
-		[2] = { x = 112, y = 50, owner = me, freeAt = 30 },
-	} }, { __index = Effects })
-	eq(fake:dropNear(101, 50, 20, me), 2, "dropNear: my own drop, not the nearer one that belongs to someone else")
-	eq(fake:dropNear(101, 50, 20), 1, "dropNear without an id: the nearest, as before")
-	fake.now = 31
-	eq(fake:dropNear(101, 50, 20, me), 1, "dropNear: after the owner time the nearer one counts again")
-	fake.drops[2] = nil
-	fake.now = 5
-	eq(fake:dropNear(101, 50, 20, me), nil, "dropNear: only someone else's drop nearby - nothing to pick up (the phone button stays 'interact')")
-end
-
-end)
 runTest('251_lune_boss_flow', function()
 -- 보스의 동작 사이를 잇는다(2026-12-08 사용자 "보스몬스터 패턴에서 다음패턴으로 진행될때 너무 부자연스러워 시트가 뚝뚝 끊기는 느낌이라고 해야하나 동작 사이사이가 자연스러워야해")
 --  anim.back이 있는 보스(Aether의 36장을 다 쓴 시트 — 공방 aether_try/build_aether_boss.py --fine · 처음 = 얼어붙은 검은 발톱)에서 BossFx.body가:
@@ -274144,849 +268548,23 @@ for kind, d in COMBAT.mobs do
 	end
 end
 
-end)
-runTest('33_lune_boss', function()
--- 「달의 계승자」 — 스토리 보스 둘(망루의 부관 · 정찰대장): 등장 · 패턴 · 물결 · 호령 · 내달리기 · 보상 없음 · 퀘스트.
---  사용자 2026-10-11: "리워드 없는 스토리보스로넘기고 스토리가 끝나면 재도전 하거나 재격파없이 그냥 이야기에서 지나치는 스토리보스로".
---  설계: 공방 js/lune/design/bosses.js의 STORYBOSS → COMBAT.mobs[보스].story · 장면의 bosses. 셈: sim/room.luau의 stepBoss.
-local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
-local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
-local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-local Room = req("ReplicatedStorage/shared/lune/sim/room")
-local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
-local N = req("ReplicatedStorage/shared/lune/config/numbers")
-local DT = 1 / 20
-local KEY = "r1c4"
-local scene = SCENES.scenes[KEY]
-local FLOOR = scene.spawn.y
-
--- ---- 1) 자료 ----
-expect(scene.bosses ~= nil and #scene.bosses == 2, "망루 꼭대기에 스토리 보스 둘의 자리가 있다")
-eq(scene.bosses[1].kind, "towerlieutenant", "첫째 = 망루의 부관")
-eq(scene.bosses[2].kind, "scoutcaptain", "둘째 = 정찰대장")
-eq(#scene.mobs, 0, "졸개의 목록에는 넣지 않는다(월드맵 · 사냥터의 셈이 보스를 졸개로 세지 않는다)")
-for _, b in scene.bosses do
-	local def = COMBAT.mobs[b.kind]
-	expect(def ~= nil and def.boss == true and def.story ~= nil and def.bare == true, "보스의 싸움 자료 " .. b.kind)
-	expect(CHARS.chars[def.sprite] ~= nil and CHARS.chars[def.sprite].clips.idle ~= nil, "보스의 그림(대기) " .. b.kind)
-	local q = Quests.def(def.story.quest)
-	expect(q ~= nil and q.kind == "main" and q.scene == KEY and #q.steps == 1 and q.steps[1].type == "kill" and q.steps[1].mob == b.kind and q.steps[1].n == 1, "그 보스를 한 번 잡는 메인 퀘스트 " .. b.kind)
-	expect(b.range[1] >= 32 + def.body[1] / 2 and b.range[2] <= scene.w * 16 - 32 - def.body[1] / 2 and b.x >= b.range[1] and b.x <= b.range[2], "움직이는 범위가 방 안(양 끝의 벽 안쪽)")
-	eq(b.y, FLOOR, "바닥에 선다")
-	local ids = {}
-	for _, p in def.story.patterns do
-		ids[p.id] = p
-	end
-	for _, p in def.story.patterns do
-		expect(typeof(p.name) == "string" and #p.name > 0, ("%s %s: 화면에 띄울 패턴의 이름"):format(b.kind, p.id))
-		if p.chain then
-			-- 연속기: 적힌 패턴들을 쉬지 않고 잇는다 — 그 자체는 예고도 판정도 없다
-			expect(#p.chain >= 2 and p.quick >= 0.6 and p.quick <= 1, ("%s %s: 연속기는 둘 넘게 잇고, 둘째부터의 예고는 0.6배보다 짧아지지 않는다"):format(b.kind, p.id))
-			for _, id in p.chain do
-				expect(ids[id] ~= nil and ids[id].chain == nil, ("%s %s: 잇는 패턴 %s가 있다"):format(b.kind, p.id, id))
-				expect(ids[id].tell * p.quick >= 0.8, ("%s %s: 이어지는 %s의 예고도 0.8초는 된다"):format(b.kind, p.id, id))
-			end
-			continue
-		end
-		-- 예고: 맞기까지 1.2초는 된다(도약은 뛰어올라 내려앉는 시간까지) — 기술을 쓰던 중에도 보고 피할 만큼
-		local warn = p.tell + (if p.leap then p.leap.time else 0)
-		expect(warn >= 1.2 and p.tell <= 1.8, ("%s %s: 예고가 기술을 쓰던 중에도 보고 피할 만큼 길다(%.1f초)"):format(b.kind, p.id, warn))
-		expect(p.act + p.rest >= 1.4, ("%s %s: 친 뒤 다음 패턴까지 한두 번 칠 틈이 있다(굳어 있는 %.2f + %.2f초)"):format(b.kind, p.id, p.act, p.rest))
-		expect((p.zone ~= nil or p.wave ~= nil or p.summon ~= nil or p.dash ~= nil or p.spots ~= nil) and p.mul >= 0, ("%s %s: 하는 일이 있다"):format(b.kind, p.id))
-		if p.zone then
-			expect(p.zone.to > p.zone.from and p.zone.up > 0, ("%s %s: 맞는 자리"):format(b.kind, p.id))
-		end
-		if p.summon then
-			expect(COMBAT.mobs[p.summon.kind] ~= nil and p.summon.n <= p.summon.max, "부르는 졸개")
-		end
-		if p.leap then
-			expect(p.zone ~= nil and p.far ~= nil and p.leap.time >= 0.4, ("%s %s: 도약은 멀리 있을 때 쓰고, 내려앉아 찍는 자리가 있다"):format(b.kind, p.id))
-		end
-		if p.spots then
-			expect(p.spots.r >= 8 and p.spots.up > 12, ("%s %s: 표시된 자리의 크기"):format(b.kind, p.id))
-		end
-	end
-	-- 패턴의 수 · 체력 구간: 처음부터 서넛, 체력 구간(포효) 뒤에 둘 넘게 더 열린다 · 멀리 있을 때 쓰는 것이 처음부터 있다(멀리 도망가도 쉴 수 없다)
-	local early, late, far = 0, 0, 0
-	for _, p in def.story.patterns do
-		if p.from then
-			late += 1
-		else
-			early += 1
-			far += if p.far then 1 else 0
-		end
-	end
-	expect(early >= 3 and late >= 2 and far >= 1, ("%s: 패턴 처음 %d개 + 체력 구간 뒤 %d개 · 멀리 있을 때 쓰는 것 %d개"):format(b.kind, early, late, far))
-	local ph = def.story.phase
-	expect(ph ~= nil and ph.at > 0.3 and ph.at < 0.8 and ph.time >= 0.8 and ph.rage <= 1 and #ph.name > 0, b.kind .. ": 체력 구간의 포효")
-end
--- 세기(사용자 2026-10-11: 처음 값은 "깰수가 없는 수준"): 한 방이 맨몸 체력의 3~10% — 열 번을 맞아도 선다 · 그래도 일반 몬스터보다는 아프다
-for _, b in scene.bosses do
-	for _, p in COMBAT.mobs[b.kind].story.patterns do
-		if p.mul and p.mul > 0 then
-			local share = N.rawHit("mob", b.lv) * p.mul / N.baseHp(b.lv)
-			expect(share >= 0.03 and share <= 0.1 and p.mul > 1, ("%s %s: 한 방 = 맨몸 체력의 %.0f%%"):format(b.kind, p.id, share * 100))
-		end
-	end
-end
-
--- ---- 2) 방 ----
-local function hero(id: number, level: number, quest: string?)
-	local h = Hero.new(id, "riven")
-	Hero.setLevel(h, level)
-	h.x, h.y = scene.spawn.x, FLOOR
-	if quest then
-		h.quests[quest] = { done = false, c = {} }
-	end
-	return h
-end
-local function run(room, heroes, seconds: number, each)
-	local events = {}
-	for _ = 1, math.floor(seconds / DT + 0.5) do
-		for _, e in room:step(heroes, DT) do
-			table.insert(events, e)
-		end
-		if each and each() then
-			break
-		end
-	end
-	return events
-end
-local function bossOf(room, kind: string)
-	for _, m in room.bosses do
-		if m.kind == kind then
-			return m
-		end
-	end
-	return nil
-end
-local function hurts(events, id): number
-	local n = 0
-	for _, e in events do
-		if e.type == "hurt" and e.hero == id then
-			n += 1
-		end
-	end
-	return n
-end
-
--- 퀘스트가 없는 사람만 있으면 보스가 없다
+-- 페이즈가 있는 보스(용암 거인 — 2026-12-08 S679): 왼손 · 오른손 · 몸통의 서기가 다르다(idle · idle2 · idle3)
+--  휘청(stagger → 그 페이즈의 stagger2 · stagger3)이 끝나면 그 페이즈 서기의 닮은 장(anim.back의 stagger · stagger2 · stagger3)부터 잇는다
 do
-	local room = Room.new(KEY, scene, Random.new(1))
-	local h = hero(1, 30)
-	run(room, { [1] = h }, 2)
-	for _, m in room.mobs do
-		expect(m.state == "gone", "퀘스트를 하지 않는 사람에게는 보스도 졸개도 없다 " .. m.kind)
-	end
-	eq(#room:describe(1).mobs, 2 + 4, "자리는 여섯(보스 둘 + 대장이 부르는 검병 넷)")
-	expect(room:describe(1).mobs[1].boss == true and room:describe(1).mobs[3].boss == nil, "화면에 보스인지 알린다")
-end
-
--- 「망루의 부관」을 하는 중이면 부관이 선다 — 대장은 없다
-local room = Room.new(KEY, scene, Random.new(2))
-local h = hero(1, 25, "r1m7")
-local heroes = { [1] = h }
-h.x = 140
-run(room, heroes, 0.1)
-local lt, cap = bossOf(room, "towerlieutenant"), bossOf(room, "scoutcaptain")
-expect(lt.state == "spawn" and not lt.away and lt.hp == lt.maxHp, "부관이 나타난다(체력 가득)")
-expect(cap.state == "gone" and cap.away, "대장은 아직 없다")
-expect(lt.maxHp >= 8 * N.mobHp(25) * COMBAT.rules.dmgScale * 1.5 and lt.maxHp <= 20 * N.mobHp(25) * COMBAT.rules.dmgScale * 1.5, "체력은 일반 몬스터의 8~20배(쉬지 않고 쳐서 20~50초)")
-run(room, heroes, 1)
-expect(lt.state == "run" or lt.state == "idle", "나타난 뒤 다가온다 — " .. lt.state)
--- 멀리 있으면 걸어온다
-local x0 = lt.x
-run(room, heroes, 2)
--- 2초 동안 걷는 빠르기의 절반 넘게 다가온다(쉬는 틈이 있다) — 2026-10-15 두 보스를 느리게(사용자: 「더 느릿느릿」 — 성벽 거인 20점/초)
-expect(lt.x < x0 - COMBAT.mobs.towerlieutenant.speed * 0.5, ("사람 쪽으로 걸어온다 %.0f → %.0f"):format(x0, lt.x))
-eq(lt.dir, -1, "사람을 본다")
--- 닿을 거리가 되면 예고한다
-local saw = {}
-run(room, heroes, 30, function()
-	saw[lt.state] = true
-	return lt.state == "tell"
-end)
-eq(lt.state, "tell", "쉬는 틈이 지나면 패턴을 예고한다")
-local P = lt.def.story.patterns
-local p = P[lt.pat]
-expect(p ~= nil and p.from == nil and p.chain == nil, "체력이 많을 때는 처음부터 쓰는 패턴 — " .. tostring(p and p.id))
-eq(room:snapshot()[lt.id][9], lt.pat, "화면에 패턴의 차례를 보낸다")
-eq(room:snapshot()[lt.id][4], "tell", "화면에 예고를 보낸다")
-eq(#room:snapshot()[lt.id], 12, "화면에 겨눈 자리 · 연속기 · 빠른 패턴인지도 보낸다")
-
--- 패턴을 시킨다: id의 패턴을 예고부터(보는 쪽 dir · target = 겨눈 사람 — 없으면 보는 쪽 앞을 겨눈다). 연속기는 그 첫 패턴부터 시작한다
-local function force(mob, id: string, dir: number, target)
-	for i, q in mob.def.story.patterns do
-		if q.id == id then
-			mob.dir, mob.rest = dir, 0
-			mob.target = if target then target.id else mob.target
-			room:bossSpotsOff(mob)
-			room.blasts = nil
-			local first = room:bossStart(mob, i, target)
-			if not target then
-				mob.dir = dir
-			end
-			return q, first
-		end
-	end
-	error("없는 패턴 " .. id)
-end
--- 예고 동안에는 맞지 않는다 · 그 자리에 서 있으면 예고가 끝날 때 맞는다
-lt.x = 400
-p = force(lt, "smash", -1)
-h.x = lt.x + lt.dir * (p.zone.from + p.zone.to) / 2
-h.invuln = 0
-local hp0 = h.hp
-local ev = run(room, heroes, p.tell - lt.t - DT)
-eq(hurts(ev, 1), 0, "예고 동안에는 맞지 않는다")
-eq(h.hp, hp0, "체력 그대로")
-ev = run(room, heroes, DT * 3)
-eq(hurts(ev, 1), 1, "예고가 끝나면 그 자리의 사람이 맞는다")
-expect(h.hp < hp0 and h.hp > hp0 * 0.85, ("한 방에 체력의 15%% 넘게 깎이지 않는다 %d → %d"):format(hp0, h.hp))
-expect(lt.state == "act" or lt.state == "idle", "친다")
-run(room, heroes, p.act + 0.1)
--- 굳어 있는 시간(act)이 끝나면 다음 패턴까지 쉰다(rest) — 그동안은 돌아서거나 다가올 뿐 치지 않는다(맞는 자리의 가운데가 서는 거리 keep보다 멀면 그새 다가온다)
-expect((lt.state == "idle" or lt.state == "run") and lt.pat == 0 and lt.rest > 0.3, "친 뒤에는 다음 패턴까지 틈이 있다(때릴 틈) — " .. lt.state)
-
--- 패턴마다: 피하는 법대로 하면 맞지 않는다
-do
-	-- 내려찍기: 뒤로 물러나면 · 등 뒤로 돌아가면 안 맞는다 / 발판 위(48점)에 서 있어도 맞는다(안전한 자리가 없게)
-	lt.x = 400
-	local q = force(lt, "smash", 1)
-	h.x, h.y, h.invuln = lt.x + q.zone.to + 12, FLOOR, 0
-	eq(hurts(run(room, heroes, q.tell + 0.1), 1), 0, "내려찍기: 뒤로 물러나면 안 맞는다")
-	q = force(lt, "smash", 1)
-	h.x, h.invuln = lt.x - 20, 0
-	eq(hurts(run(room, heroes, q.tell + 0.1), 1), 0, "내려찍기: 등 뒤에서는 안 맞는다")
-	q = force(lt, "smash", 1)
-	h.x, h.y, h.invuln = lt.x + 30, FLOOR - 48, 0
-	eq(hurts(run(room, heroes, q.tell + 0.1), 1), 1, "내려찍기: 발판 높이(48점)에서도 맞는다")
-	-- 휩쓸기: 낮다 — 뛰어 있으면 넘는다 · 서 있으면 맞는다
-	q = force(lt, "sweep", 1)
-	h.x, h.y, h.invuln = lt.x + 50, FLOOR - 20, 0
-	eq(hurts(run(room, heroes, q.tell + 0.1), 1), 0, "휩쓸기: 뛰어 있으면 넘는다")
-	q = force(lt, "sweep", 1)
-	h.x, h.y, h.invuln = lt.x + 50, FLOOR, 0
-	eq(hurts(run(room, heroes, q.tell + 0.1), 1), 1, "휩쓸기: 서 있으면 맞는다")
-	-- 고르기: 가까이 있으면 내려찍기와 휩쓸기를 번갈아(방금 쓴 것은 다시 뽑지 않는다) · 체력 구간 뒤의 것(땅 울림 · 연속 찍기 · 봉화 불기둥)은 아직 쓰지 않는다
-	lt.state, lt.pat, lt.rest, lt.used, lt.lastPat, lt.raged = "idle", 0, 0, {}, 0, false
-	h.x, h.y = lt.x + 30, FLOOR
-	lt.hp = lt.maxHp
-	local function picks(n: number, far: boolean?)
-		local seen, order = {}, {}
-		for _ = 1, n do
-			if far then
-				h.x = if lt.x > 384 then lt.x - 200 else lt.x + 200 -- 멀리 선다(보스가 다가오면 다시 물러난다)
-			end
-			run(room, heroes, 20, function()
-				if far and math.abs(h.x - lt.x) < 130 and lt.state ~= "tell" and lt.state ~= "act" then
-					h.x = if lt.x > 384 then lt.x - 200 else lt.x + 200
-				end
-				return lt.state == "tell"
-			end)
-			local id = if (lt.chainPat or 0) > 0 then lt.def.story.patterns[lt.chainPat].id else lt.def.story.patterns[lt.pat].id
-			seen[id] = true
-			table.insert(order, id)
-			h.invuln = 99
-			run(room, heroes, 12, function()
-				return lt.state == "idle" and lt.rest <= 0.05
-			end)
-		end
-		return seen, order
-	end
-	local seen, order = picks(6)
-	expect(seen.smash and seen.sweep and not (seen.quake or seen.combo or seen.beacon or seen.embers or seen.leap), "체력이 많고 가까이: 내려찍기와 휩쓸기만")
-	for k = 2, #order do
-		expect(order[k] ~= order[k - 1], "같은 것을 연달아 쓰지 않는다 — " .. table.concat(order, " "))
-	end
-	expect(not lt.raged, "체력이 많을 때는 포효하지 않는다")
-	-- 멀리 있으면: 불씨 뿌리기 · 도약 찍기(멀리 도망가도 쉴 수 없다)
-	lt.state, lt.pat, lt.rest, lt.used, lt.lastPat = "idle", 0, 0, {}, 0
-	seen = picks(4, true)
-	expect(seen.embers and seen.leap and not (seen.smash or seen.sweep), "멀리 있으면 불씨 뿌리기와 도약 찍기를 쓴다")
-	-- 체력 구간: 체력이 60% 아래로 내려가면 한 번 포효한다(그동안은 치지 않는다) → 그 뒤로 땅 울림 · 연속 찍기 · 봉화 불기둥이 열린다
-	lt.state, lt.pat, lt.rest, lt.used, lt.lastPat = "idle", 0, 0, {}, 0
-	lt.hp = math.floor(lt.maxHp * 0.4)
-	h.x, h.y, h.invuln = lt.x + 30, FLOOR, 0
-	ev = run(room, heroes, 0.2)
-	local ph = lt.def.story.phase
-	expect(lt.state == "roar" and lt.raged == true, "체력 구간: 포효한다 — " .. lt.state)
-	eq(room:snapshot()[lt.id][4], "roar", "화면에 포효를 보낸다")
-	ev = run(room, heroes, ph.time - 0.3)
-	expect(lt.state == "roar" and hurts(ev, 1) == 0, "포효하는 동안은 치지 않는다(때릴 틈)")
-	run(room, heroes, 0.4)
-	expect(lt.state ~= "roar", "포효가 끝난다")
-	seen = picks(14)
-	expect(seen.quake and seen.combo and seen.beacon, "체력 구간 뒤: 땅 울림 · 연속 찍기 · 봉화 불기둥을 쓴다")
-	expect(lt.raged and lt.state ~= "roar", "포효는 한 번뿐이다")
-	lt.state, lt.pat, lt.rest, lt.chain, lt.chainPat, lt.quick = "idle", 0, 0, nil, 0, 1
-	lt.bind = 0.3
-	run(room, heroes, 0.4)
-	-- 불씨 뿌리기: 겨눈 사람의 발밑과 그 좌우에 자리 넷 — 예고가 끝나면 솟는다. 발밑에 그대로 서 있으면 맞고, 자리 사이로 옮기면 안 맞는다
-	lt.x, h.x, h.y, h.invuln = 600, 300, FLOOR, 0
-	local q = force(lt, "embers", -1, h)
-	eq(#room.blasts, q.spots.n, "불씨가 떨어질 자리 넷")
-	eq(room.blasts[1].x, 300, "첫 자리는 겨눈 사람의 발밑")
-	eq(room:snapshot()[lt.id][10], 300, "화면에 겨눈 자리를 보낸다")
-	ev = run(room, heroes, q.tell - DT)
-	eq(hurts(ev, 1), 0, "불씨: 예고 동안에는 안 맞는다")
-	ev = run(room, heroes, 0.5)
-	eq(hurts(ev, 1), 1, "불씨: 발밑에 그대로 서 있으면 맞는다")
-	eq(#room.blasts, 0, "솟고 나면 자리가 사라진다")
-	lt.state, lt.pat, lt.rest = "idle", 0, 9
-	lt.x, h.x, h.invuln = 600, 300, 0
-	q = force(lt, "embers", -1, h)
-	h.x = 300 + q.spots.spread / 2 -- 두 자리의 한가운데
-	expect(q.spots.spread / 2 > q.spots.r + 5, "자리 사이에 설 틈이 있다")
-	ev = run(room, heroes, q.tell + 0.6)
-	eq(hurts(ev, 1), 0, "불씨: 자리 사이로 옮기면 안 맞는다")
-	-- 예고하던 중에 묶이면 표시된 자리도 사라진다
-	lt.state, lt.pat, lt.rest = "idle", 0, 9
-	lt.x, h.x, h.invuln = 600, 300, 0
-	q = force(lt, "embers", -1, h)
-	lt.bind = 2
-	ev = run(room, heroes, q.tell + 0.6)
-	expect(hurts(ev, 1) == 0 and (room.blasts == nil or #room.blasts == 0), "묶이면 불씨의 자리도 사라진다")
-	lt.bind = 0
-	-- 도약 찍기: 뛰어올라 겨눈 자리에 내려앉으며 찍는다. 붉은 자리는 뛰기 0.25초 전까지 따라온다 → 그 뒤에 밖으로 나가면 안 맞는다
-	lt.state, lt.pat, lt.rest = "idle", 0, 9
-	lt.x, h.x, h.y, h.invuln = 600, 300, FLOOR, 0
-	q = force(lt, "leap", -1, h)
-	run(room, heroes, 0.4)
-	h.x = 260 -- 예고하는 동안 움직이면 겨눈 자리가 따라온다
-	run(room, heroes, 0.2)
-	eq(lt.aim, 260, "도약: 겨눈 자리가 사람을 따라온다")
-	ev = run(room, heroes, 2, function()
-		return lt.state == "act"
-	end)
-	expect(lt.state == "act" and lt.x == 600 and hurts(ev, 1) == 0, "도약: 예고가 끝나면 뛰어오른다(아직 안 맞는다)")
-	run(room, heroes, q.leap.time / 2)
-	expect(lt.alt > q.leap.peak * 0.8 and lt.x < 600 and lt.x > 260, ("도약: 공중을 날아간다(높이 %.0f · x %.0f)"):format(lt.alt, lt.x))
-	ev = run(room, heroes, q.leap.time / 2 + DT * 2)
-	eq(hurts(ev, 1), 1, "도약: 그 자리에 그대로 서 있으면 내려앉을 때 맞는다")
-	expect(lt.alt == 0 and math.abs(lt.x - (260 + q.leap.aim)) < 1, ("도약: 겨눈 자리 앞에 내려앉는다(x %.0f)"):format(lt.x))
-	lt.state, lt.pat, lt.rest = "idle", 0, 9
-	lt.x, h.x, h.invuln = 600, 300, 0
-	q = force(lt, "leap", -1, h)
-	run(room, heroes, q.tell - 0.2) -- 겨눈 자리가 멈춘 뒤(뛰기 0.25초 전)
-	h.x = 300 + q.zone.to + 80 -- 붉은 자리 밖으로(보스 쪽으로 지나쳐 나간다)
-	ev = run(room, heroes, 0.2 + q.leap.time + 0.2)
-	eq(hurts(ev, 1), 0, "도약: 붉은 자리 밖으로 나가면 안 맞는다")
-	-- 봉화 불기둥: 방 전체에 한 칸 걸러 한 칸 — 먼저 터지는 칸에 서 있으면 맞고, 나중 칸에 서 있다가 첫 불기둥이 꺼진 뒤 옮기면 안 맞는다
-	lt.state, lt.pat, lt.rest = "idle", 0, 9
-	lt.x, h.invuln = 400, 0
-	q = force(lt, "beacon", -1, h)
-	local first, second = nil, nil
-	for _, bl in room.blasts do
-		if math.abs(bl.t - q.tell) < 0.01 then
-			first = first or bl.x
-		else
-			second = second or bl.x
-		end
-	end
-	expect(first ~= nil and second ~= nil and math.abs(second - first) == q.spots.gap, "불기둥의 자리: 먼저 터지는 칸과 나중 칸이 번갈아 있다")
-	expect(#room.blasts >= 8, ("방 전체에 깔린다(%d곳)"):format(#room.blasts))
-	h.x = first
-	ev = run(room, heroes, q.tell + 0.1)
-	eq(hurts(ev, 1), 1, "불기둥: 먼저 터지는 칸에 서 있으면 맞는다")
-	lt.state, lt.pat, lt.rest = "idle", 0, 9
-	h.invuln = 0
-	q = force(lt, "beacon", -1, h)
-	h.x = second
-	ev = run(room, heroes, q.tell + 0.2)
-	eq(hurts(ev, 1), 0, "불기둥: 나중 칸에 서 있으면 첫 번에는 안 맞는다")
-	h.x = first -- 방금 터진 칸으로 옮긴다
-	ev = run(room, heroes, q.spots.lag + 0.2)
-	eq(hurts(ev, 1), 0, "불기둥: 첫 불기둥이 꺼진 칸으로 옮기면 둘째 번도 안 맞는다")
-	eq(#room.blasts, 0, "다 터지면 자리가 사라진다")
-	-- 연속 찍기: 내려찍기 → 내려찍기 → 땅 울림을 쉬지 않고 잇는다. 첫 번째는 제 예고대로, 둘째부터 quick배. 다 끝나면 길게 쉰다
-	lt.state, lt.pat, lt.rest = "idle", 0, 9
-	lt.x, h.x, h.y, h.invuln = 400, 300, FLOOR, 99
-	local combo, sub = force(lt, "combo", -1, h)
-	local smash = sub
-	expect(smash.id == "smash" and lt.chainPat > 0 and lt.quick == 1, "연속기: 첫 패턴(내려찍기)부터 — 제 예고대로")
-	eq(room:snapshot()[lt.id][11], lt.chainPat, "화면에 연속기의 차례를 보낸다")
-	eq(room:snapshot()[lt.id][12], 0, "첫 번째는 빠르지 않다")
-	run(room, heroes, smash.tell + smash.act + DT * 2)
-	expect(lt.state == "tell" and lt.def.story.patterns[lt.pat].id == "smash" and lt.quick == combo.quick, "연속기: 쉬지 않고 둘째(내려찍기 — 빠르게)를 예고한다")
-	eq(room:snapshot()[lt.id][12], 1, "화면에 빠른 패턴임을 보낸다")
-	run(room, heroes, smash.tell * combo.quick - lt.t - DT)
-	expect(lt.state == "tell" and math.abs(lt.x - (400 - combo.chainStep)) < 0.5, ("연속기: 예고하면서 한 걸음(%d점) 다가선다(400 → %.0f)"):format(combo.chainStep, lt.x))
-	run(room, heroes, DT * 2 + math.max(0.25, smash.act * combo.quick))
-	expect(lt.state == "tell" and lt.def.story.patterns[lt.pat].id == "quake", "연속기: 셋째(땅 울림)")
-	run(room, heroes, 3, function()
-		return lt.state == "idle"
-	end)
-	expect(lt.state == "idle" and lt.chainPat == 0 and lt.rest > 1.2, ("연속기가 끝나면 길게 쉰다(%.2f초)"):format(lt.rest))
-	room.waves = nil
-	lt.raged = false
-	-- 물결: 내려찍은 자리에서 양쪽으로 — 멀리 서 있으면 물결이 와서 맞고, 뛰어 있으면 넘는다
-	room.waves = nil
-	lt.x = 400
-	q = force(lt, "quake", 1)
-	h.x, h.y, h.invuln = lt.x - 120, FLOOR, 0 -- 등 뒤 멀리
-	ev = run(room, heroes, q.tell + 0.05)
-	eq(hurts(ev, 1), 0, "땅 울림: 내려찍는 자리 밖은 그 순간에는 안 맞는다")
-	expect(room.waves ~= nil and #room.waves == 2, "물결 둘이 생긴다")
-	local travel = (q.wave.at + 120) / q.wave.speed -- 물결이 생기는 자리(보는 쪽으로 wave.at)에서 등 뒤 120점의 사람까지
-	ev = run(room, heroes, travel + 0.3)
-	eq(hurts(ev, 1), 1, "물결이 와서 맞는다(한 번)")
-	q = force(lt, "quake", 1)
-	room.waves = nil
-	h.x, h.y, h.invuln = lt.x - 120, FLOOR - 30, 0
-	ev = run(room, heroes, q.tell + travel + 0.4)
-	eq(hurts(ev, 1), 0, "물결: 뛰어 있으면 넘는다")
-	lt.bind = 9 -- 기다리는 동안 새 패턴을 고르지 않게 묶어 둔다
-	run(room, heroes, 3)
-	lt.bind = 0
-	eq(#room.waves, 0, "물결은 끝까지 가면 사라진다")
-end
-
--- 맞아도 멈칫하지 않고 밀리지 않는다 · 쓰러뜨리면 경험치도 물건도 없다 · 방에 있는 모두의 퀘스트가 찬다
-do
-	h.y, h.invuln = FLOOR, 99
-	lt.hp = lt.maxHp
-	local q = force(lt, "smash", 1)
-	local x = lt.x
-	local out = { hits = {}, kills = {} }
-	room:strike(h, lt, 50, h.x, nil, out)
-	expect(lt.state == "tell" and lt.x == x and lt.hp == lt.maxHp - 50, "맞아도 예고를 멈추지 않고 밀리지 않는다")
-	eq(#out.kills, 0, "아직 살아 있다")
-	-- 함께 온 사람(퀘스트를 하는 중) 하나 더
-	local mate = hero(2, 26, "r1m7")
-	heroes[2] = mate
-	mate.invuln = 99
-	run(room, heroes, DT)
-	local xp0, lv0 = h.xp, h.level
-	out = { hits = {}, kills = {} }
-	local dead = room:strike(h, lt, lt.hp, h.x, nil, out)
-	expect(dead and lt.state == "dead", "쓰러진다")
-	eq(#out.kills, 1, "잡은 것 하나")
-	local kill = out.kills[1]
-	expect(kill.xp == 0 and kill.drop == nil and #kill.loot == 0, "경험치도 떨어지는 것도 없다")
-	expect(h.xp == xp0 and h.level == lv0, "경험치가 오르지 않는다")
-	eq(#kill.gains, 2, "방에 있는 둘 모두에게 잡은 것으로 친다")
-	for _, g in kill.gains do
-		eq(g.xp, 0, "몫도 0")
-	end
-	eq(next(room.drops), nil, "바닥에 떨어진 것이 없다")
-	-- 서버가 하는 대로 퀘스트를 센다
-	for _, g in kill.gains do
-		local who = heroes[g.hero]
-		expect(#Quests.onKill(who.quests, kill.kind, KEY) > 0, "퀘스트의 숫자가 오른다")
-		expect(Quests.isReady(who.quests, "r1m7"), "「망루의 부관」의 할 일이 끝났다")
-		expect(not Quests.wantsKill(who.quests, "towerlieutenant", KEY), "더 잡을 것이 없다")
-	end
-	-- 쓰러지는 동작 그림이 있는 보스는 그 그림이 다 보일 때까지(story.fall초 — 동작 + 누워 있는 시간 + 사라지는 시간) 쓰러진 채 남는다. 없는 보스는 0.9초
-	local fall = lt.def.story.fall
-	if fall then
-		expect(fall > 1 and fall < 4, ("쓰러져 사라지기까지 %.2f초 — 1~4초"):format(fall))
-		run(room, heroes, fall - 0.2)
-		eq(lt.state, "dead", "쓰러지는 동작이 다 보일 때까지는 쓰러진 채 있다")
-		run(room, heroes, 0.4)
-	else
-		run(room, heroes, 1.5)
-	end
-	expect(lt.state == "gone" and lt.away, "쓰러진 뒤 사라진다")
-	run(room, heroes, 30)
-	expect(lt.state == "gone" and lt.away, "다시 나오지 않는다(다시 싸울 수 없다)")
-	expect(cap.state == "gone", "「정찰대장」을 받기 전에는 대장도 없다")
-	heroes[2] = nil
-end
-
--- 「정찰대장」: 호령 · 내달리기
-do
-	h.quests.r1m7.done = true
-	h.quests.r1m8 = { done = false, c = {} }
-	Hero.setLevel(h, 28)
-	h.x, h.y, h.invuln = 140, FLOOR, 0
-	run(room, heroes, 1.2)
-	expect(not cap.away and cap.state ~= "gone" and cap.hp == cap.maxHp, "「정찰대장」을 하는 중이면 대장이 선다")
-	expect(lt.away, "부관은 없다")
-	local adds = cap.adds
-	eq(#adds, 4, "부르는 검병의 자리 넷")
-	for _, a in adds do
-		expect(a.away and a.state == "gone" and a.kind == "warrior", "아직 아무도 없다")
-	end
-	-- 호령: 둘이 방의 양 끝에서 나온다 · 한 번 더 부르면 넷 · 넷이 서 있으면 더 부르지 않는다
-	cap.x = 400
-	h.invuln = 99
-	local q = force(cap, "call", -1)
-	run(room, heroes, q.tell + 0.1)
-	local outN, xs = 0, {}
-	for _, a in adds do
-		if not a.away then
-			outN += 1
-			table.insert(xs, a.x)
-		end
-	end
-	eq(outN, 2, "검병 둘이 나온다")
-	table.sort(xs)
-	expect(xs[1] < 100 and xs[2] > 660, ("방의 양 끝에서 %.0f · %.0f"):format(xs[1], xs[2]))
-	q = force(cap, "call", -1)
-	run(room, heroes, q.tell + 0.1)
-	outN = 0
-	for _, a in adds do
-		outN += if a.away then 0 else 1
-	end
-	eq(outN, 4, "두 번 부르면 넷")
-	cap.state, cap.pat, cap.rest, cap.used = "idle", 0, 0, {}
-	local best = room:bossPick(cap, 30)
-	expect(best ~= nil and best.id ~= "call", "넷이 서 있으면 호령은 고르지 않는다 — " .. tostring(best and best.id))
-	-- 불려 나온 검병: 잡아도 경험치도 물건도 없다 · 저절로 다시 나오지 않는다
-	run(room, heroes, 1.5)
-	local a1 = adds[1]
-	expect(a1.state ~= "gone" and a1.state ~= "spawn", "나와서 움직인다 — " .. a1.state)
-	local xp0 = h.xp
-	local out = { hits = {}, kills = {} }
-	expect(room:strike(h, a1, a1.hp, h.x, nil, out), "검병을 잡는다")
-	expect(#out.kills == 1 and out.kills[1].xp == 0 and #out.kills[1].gains == 0 and out.kills[1].drop == nil and #out.kills[1].loot == 0, "아무것도 주지 않는다")
-	eq(h.xp, xp0, "경험치 그대로")
-	cap.bind = 30 -- 기다리는 동안 다시 호령하지 않게 묶어 둔다
-	run(room, heroes, 12)
-	cap.bind = 0
-	expect(a1.away and a1.state == "gone", "저절로 다시 나오지 않는다")
-	-- 내달리기: 보는 쪽의 벽까지 달린다 — 길 위에 서 있으면 한 번 맞고, 뛰어 있으면 넘는다
-	for _, a in adds do
-		a.state, a.away = "gone", true
-	end
-	cap.x = 600
-	q = force(cap, "charge", -1)
-	h.x, h.y, h.invuln = 300, FLOOR, 0
-	local ev = run(room, heroes, q.tell - DT)
-	expect(cap.x == 600 and hurts(ev, 1) == 0, "예고 동안에는 서 있다")
-	ev = run(room, heroes, 3, function()
-		return cap.state == "idle"
-	end)
-	eq(hurts(ev, 1), 1, "내달리는 길 위에 서 있으면 맞는다(한 번)")
-	eq(cap.x, cap.a, "보는 쪽의 벽까지 달린다")
-	expect(cap.rest > 0.5, "달린 뒤에는 굳어 있다")
-	cap.x = 600
-	q = force(cap, "charge", -1)
-	h.x, h.y, h.invuln = 300, FLOOR - 48, 0
-	ev = run(room, heroes, 4, function()
-		return cap.state == "idle"
-	end)
-	eq(hurts(ev, 1), 0, "발판 위(48점)에 있으면 달려오는 것을 넘긴다")
-	-- 검기: 보는 쪽으로만 초승달이 날아간다 — 서 있으면 맞고, 뛰어 있으면 넘고, 등 뒤는 안 맞는다
-	room.waves = nil
-	cap.x = 600
-	q = force(cap, "bladewave", -1)
-	h.x, h.y, h.invuln = 300, FLOOR, 0
-	ev = run(room, heroes, q.tell + DT)
-	expect(room.waves ~= nil and #room.waves == 1 and room.waves[1].dir == -1, "검기 하나가 보는 쪽으로 떠난다")
-	eq(hurts(ev, 1), 0, "검기: 떠나는 순간에는 멀리 있는 사람이 안 맞는다")
-	ev = run(room, heroes, (600 - q.wave.at - 300) / q.wave.speed + 0.3)
-	eq(hurts(ev, 1), 1, "검기가 와서 맞는다(한 번)")
-	cap.state, cap.pat, cap.rest = "idle", 0, 9
-	room.waves = nil
-	q = force(cap, "bladewave", -1)
-	h.x, h.y, h.invuln = 300, FLOOR - 30, 0
-	ev = run(room, heroes, q.tell + (600 - q.wave.at - 300) / q.wave.speed + 0.4)
-	eq(hurts(ev, 1), 0, "검기: 뛰어 있으면 넘는다")
-	cap.state, cap.pat, cap.rest = "idle", 0, 9
-	room.waves = nil
-	q = force(cap, "bladewave", -1)
-	h.x, h.y, h.invuln = 700, FLOOR, 0
-	ev = run(room, heroes, q.tell + 2)
-	eq(hurts(ev, 1), 0, "검기: 등 뒤에서는 안 맞는다")
-	-- 연속 검기: 셋이 gap초 간격으로 — 서 있으면 맞는다(맞은 뒤의 짧은 무적 때문에 셋을 다 맞지는 않는다)
-	cap.state, cap.pat, cap.rest = "idle", 0, 9
-	room.waves = nil
-	q = force(cap, "storm", -1)
-	run(room, heroes, q.tell + DT)
-	eq(#room.waves, q.wave.n, "연속 검기: 물결 셋")
-	local waits = {}
-	for _, w in room.waves do
-		table.insert(waits, w.wait or 0)
-	end
-	table.sort(waits)
-	expect(waits[1] <= 0 and math.abs(waits[2] - q.wave.gap) < DT * 3 and math.abs(waits[3] - q.wave.gap * 2) < DT * 3, "하나씩 gap초 간격으로 떠난다")
-	cap.bind = 9
-	run(room, heroes, 6)
-	cap.bind = 0
-	eq(#room.waves, 0, "검기는 끝까지 가면 사라진다")
-	-- 몰아치기: 내리베기 → 내리베기 → 내달리기를 쉬지 않고 잇는다(벽까지 달린 뒤 길게 쉰다)
-	cap.state, cap.pat, cap.rest = "idle", 0, 9
-	cap.x, h.x, h.y, h.invuln = 500, 400, FLOOR, 99
-	local triple, sub = force(cap, "triple", -1, h)
-	expect(sub.id == "slash" and cap.chainPat > 0, "몰아치기: 내리베기부터")
-	local chainIds = { sub.id }
-	local lastPat = cap.pat
-	run(room, heroes, 12, function()
-		if cap.pat ~= 0 and (cap.pat ~= lastPat or (cap.state == "tell" and cap.t <= DT * 1.5 and #chainIds < 2)) then
-			if cap.state == "tell" and cap.t <= DT * 1.5 then
-				table.insert(chainIds, cap.def.story.patterns[cap.pat].id)
-			end
-			lastPat = cap.pat
-		end
-		return cap.state == "idle"
-	end)
-	expect(cap.state == "idle" and cap.chainPat == 0 and cap.rest > 1.2, "몰아치기가 끝나면 길게 쉰다")
-	expect(chainIds[#chainIds] == "charge" and (cap.x == cap.a or cap.x == cap.b), ("몰아치기의 끝은 내달리기 — 벽까지(%s)"):format(table.concat(chainIds, " ")))
-	-- 체력이 많고 가까이 있으면: 내리베기와 호령
-	cap.hp, cap.used, cap.rest, cap.lastPat, cap.raged, cap.chain, cap.chainPat, cap.quick = cap.maxHp, {}, 0, 0, false, nil, 0, 1
-	for _, a in cap.adds do
-		a.state, a.away = "gone", true
-	end
-	local saw = {}
-	h.x, h.y, h.invuln = cap.x + 40, FLOOR, 99
-	for _ = 1, 5 do
-		run(room, heroes, 20, function()
-			return cap.state == "tell"
-		end)
-		saw[cap.def.story.patterns[cap.pat].id] = true
-		run(room, heroes, 5, function()
-			return cap.state == "idle" and cap.rest <= 0.05
-		end)
-	end
-	expect(saw.slash and saw.call and not (saw.charge or saw.bladewave or saw.storm or saw.triple), "체력이 많고 가까이: 내리베기와 호령(멀리 있을 때 쓰는 검기 · 내달리기는 쓰지 않는다)")
-end
-
--- 방을 비우면(쓰러져 마을로 돌아갔다) 보스가 사라지고, 다시 들어오면 체력이 가득한 채 새로 선다
-do
-	cap.hp = math.floor(cap.maxHp * 0.3)
-	expect(not cap.away, "싸우는 중")
-	room:idle() -- 서버: 아무도 없는 방
-	expect(cap.away and cap.state == "gone", "아무도 없으면 사라진다")
-	for _, a in cap.adds do
-		expect(a.away and a.state == "gone", "부른 검병도 같이 사라진다")
-	end
-	h.x, h.invuln = 140, 0
-	run(room, heroes, 0.2)
-	expect(not cap.away and cap.state == "spawn" and cap.hp == cap.maxHp and cap.x == cap.homeX, "다시 들어오면 체력이 가득한 채 제자리에 선다")
-	-- 묶이면(바인드) 하던 것을 그만둔다
-	run(room, heroes, 1)
-	local q = force(cap, "slash", -1)
-	cap.bind = 2
-	h.x, h.invuln = cap.x - 30, 0
-	local ev = run(room, heroes, q.tell + 0.3)
-	expect(cap.state == "idle" and cap.pat == 0 and hurts(ev, 1) == 0, "묶이면 예고하던 것을 그만둔다(맞지 않는다)")
-	-- 퀘스트를 끝낸 사람만 남으면 사라진다
-	h.quests.r1m8.done = true
-	run(room, heroes, 0.2)
-	expect(cap.away, "퀘스트를 끝내면 다시 나오지 않는다")
-end
-
--- 부관과 대장을 따로 하는 두 사람이 같이 있으면: 이야기의 차례로 부관이 먼저, 한 번에 하나만 선다
-do
-	local r2 = Room.new(KEY, scene, Random.new(5))
-	local a, b = hero(11, 28, "r1m8"), hero(12, 25, "r1m7")
-	a.invuln, b.invuln = 99, 99
-	local both = { [11] = a, [12] = b }
-	run(r2, both, 0.2)
-	local l2, c2 = bossOf(r2, "towerlieutenant"), bossOf(r2, "scoutcaptain")
-	expect(not l2.away and c2.away, "부관이 먼저 선다(대장은 아직)")
-	local out = { hits = {}, kills = {} }
-	r2:strike(a, l2, l2.hp, a.x, nil, out)
-	eq(#out.kills[1].gains, 2, "둘 다 잡은 것으로 친다")
-	Quests.onKill(b.quests, "towerlieutenant", KEY)
-	eq(#Quests.onKill(a.quests, "towerlieutenant", KEY), 0, "그 퀘스트가 없는 사람은 오르는 것이 없다")
-	run(r2, both, 0.2)
-	expect(c2.away, "쓰러지는 부관 위에 대장이 서지 않는다(쓰러지는 동작이 끝날 때까지 — 2026-10-18 검토)")
-	run(r2, both, (l2.def.story.fall or 0.9) + 0.6) -- 쓰러지는 동작이 다 보인 뒤에 사라진다(story.fall초 — 없으면 0.9초)
-	expect(l2.away and not c2.away, "부관이 사라진 뒤에 대장이 선다")
-end
-
--- 싸우는 중인 보스는 앞 퀘스트의 사람이 들어와도 그대로 선다(2026-10-18 검토: 이야기의 차례로 늘 다시 골라, 대장을 20%까지 깎았는데 부관 퀘스트의 사람이 들어오면 대장이 사라지고 부관이 섰다)
-do
-	local r3 = Room.new(KEY, scene, Random.new(6))
-	local a = hero(21, 28, "r1m8")
-	a.invuln = 99
-	run(r3, { [21] = a }, 0.5)
-	local l3, c3 = bossOf(r3, "towerlieutenant"), bossOf(r3, "scoutcaptain")
-	expect(not c3.away and l3.away, "대장 퀘스트의 사람만 있으면 대장이 선다")
-	c3.hp = math.floor(c3.maxHp * 0.2)
-	local hpWas = c3.hp
-	local b = hero(22, 25, "r1m7")
-	b.invuln = 99
-	run(r3, { [21] = a, [22] = b }, 0.5)
-	expect(not c3.away and c3.hp <= hpWas and l3.away, "부관 퀘스트의 사람이 들어와도 싸우던 대장이 그대로 선다")
-	-- 대장을 쓰러뜨리면(대장 퀘스트의 사람만 있는 것이 아니다) 그 뒤에 부관이 선다
-	local out = { hits = {}, kills = {} }
-	r3:strike(a, c3, c3.hp, a.x, nil, out)
-	run(r3, { [21] = a, [22] = b }, (c3.def.story.fall or 0.9) + 0.6)
-	expect(c3.away and not l3.away, "대장이 쓰러진 뒤에 부관 퀘스트의 사람을 위해 부관이 선다")
-end
-
--- ---- 3) 서버: 퀘스트를 하는 사람이 방에 들어오면 보스가 서고, 쓰러뜨리면 퀘스트만 찬다(경험치 알림 없음) · 방을 비우면 새로 선다 ----
-do
-	local handlers, sent = {}, {}
-	MOCK("ReplicatedStorage/shared/lune/net/net", {
-		FireClient = function(name, player, ...)
-			table.insert(sent, { name = name, player = player, args = { ... } })
-		end,
-		OnServer = function(name, fn)
-			handlers[name] = fn
-		end,
-	})
-	local function signal()
-		return { Connect = function() end }
-	end
-	SERVICE("Players", { PlayerAdded = signal(), PlayerRemoving = signal(), GetPlayers = function() return {} end })
-	SERVICE("RunService", { Heartbeat = signal() })
-	SERVICE("TextService", { FilterStringAsync = function(_, text) return { GetNonChatStringForBroadcastAsync = function() return text end } end })
-	local disk, names = {}, {}
-	MOCK("ServerScriptService/server/lune/modules/store", {
-		loadAccount = function(id) return disk[id] end,
-		saveAccount = function(id, data) disk[id] = data; return true end,
-		loadOld = function() return nil end,
-		nameOwner = function(key) return names[key] end,
-		claimName = function(key, id) names[key] = id; return true end,
-		freeName = function(key) names[key] = nil end,
-		rankSet = function() end,
-		rankRaise = function() end,
-		rankRemove = function() end,
-		rankTop = function() return {} end,
-		rankInfoSet = function() end,
-		rankInfoGet = function() return nil end,
-		rankInfoRemove = function() end,
-		isOffline = function() return false end,
-	})
-	local World = req("ServerScriptService/server/lune/modules/world")
-	World.start()
-	local p = { UserId = 4301, Name = "보스4301", attrs = {}, SetAttribute = function(self, k, v) self.attrs[k] = v end }
-	handlers.Ready(p)
-	local made = handlers.Chars(p, "create", "망루4301", "riven")
-	handlers.Chars(p, "enter", made.id)
-	local s = World.session(p)
-	local wh = s.hero
-	Hero.setLevel(wh, 25)
-	Quests.finishBefore(wh.quests, "r1m7") -- 줄에서 「망루의 부관」 앞의 것을 모두 끝냈다
-	local function tick(seconds: number)
-		for _ = 1, math.floor(seconds / DT + 0.5) do
-			World.tick(DT)
-		end
-	end
-	local function count(name: string): number
-		local n = 0
-		for _, e in sent do
-			n += if e.name == name then 1 else 0
-		end
-		return n
-	end
-	-- 퀘스트 없이 올라가면 빈 방이다. 망루 꼭대기는 파티마다 따로 들어가는 방(r1c4#번호 — 2026-10-21 사용자 "파티마다 따로 되어야합니다")
-	expect(World.jump(p, KEY), "망루 꼭대기로")
-	expect(s.scene ~= KEY and SCENES.base(s.scene) == KEY, "따로 된 방에 들어간다 — " .. s.scene)
-	expect(not World.hasRoom(KEY), "모두가 같이 쓰는 방은 열리지 않는다")
-	handlers.Move(p, wh.x, wh.y, 1)
-	tick(1)
-	local wroom = World.room(s.scene)
-	local wlt, wcap = wroom.bosses[1], wroom.bosses[2]
-	expect(wlt.away and wcap.away, "퀘스트가 없으면 보스가 없다")
-	-- 「망루의 부관」을 받고 올라오면 선다
-	World.jump(p, "r1cc")
-	handlers.Move(p, wh.x, wh.y, 1)
-	tick(0.2)
-	expect(Quests.accept(wh.quests, wh.level, "r1m7"), "차돌에게 「망루의 부관」을 받는다(Lv.25 · 앞의 메인 여섯을 끝냈다)")
-	World.jump(p, KEY)
-	handlers.Move(p, wh.x, wh.y, 1)
-	tick(1.2)
-	wroom = World.room(s.scene) -- (방을 비웠다가 다시 왔다 — 새 방)
-	wlt, wcap = wroom.bosses[1], wroom.bosses[2]
-	expect(not wlt.away and wlt.state ~= "gone" and wlt.hp == wlt.maxHp, "퀘스트를 하는 중이면 부관이 서 있다")
-	local desc = wroom:describe(wh.id)
-	expect(desc.mobs[wlt.id].boss == true and desc.snap[wlt.id][4] ~= "gone", "방의 모습에 보스가 실린다")
-	-- 싸우다 나가면(쓰러져 마을로 · 문으로) 방이 비어 닫히고(보스도 함께), 다시 오면 새 방에 체력이 가득한 보스
-	wlt.hp = math.floor(wlt.maxHp / 2)
-	local was = s.scene
-	World.jump(p, "r1c3")
-	handlers.Move(p, wh.x, wh.y, 1)
-	tick(0.3)
-	expect(not World.hasRoom(was), "방을 비우면 그 방이 닫힌다")
-	World.jump(p, KEY)
-	handlers.Move(p, wh.x, wh.y, 1)
-	tick(1.2)
-	expect(s.scene ~= was, "다시 올라오면 새 방")
-	wroom = World.room(s.scene)
-	wlt, wcap = wroom.bosses[1], wroom.bosses[2]
-	expect(not wlt.away and wlt.hp == wlt.maxHp, "다시 올라오면 체력이 가득한 채 서 있다")
-	-- 기술로 쓰러뜨린다(서버의 길 그대로): 퀘스트의 숫자가 오르고, 경험치 알림(Gain)은 없고, 바닥에 떨어지는 것도 없다
-	wh.invuln = 9999
-	wlt.hp = 1
-	wh.x, wh.dir = wlt.x - 20, 1
-	handlers.Move(p, wh.x, wh.y, 1)
-	table.clear(sent)
-	local xp0, money0 = wh.xp, wh.money
-	local skill
-	for id, sk in COMBAT.skills do
-		if sk.who == "riven" and sk.type == "boss" and (sk.job or 1) == 1 then
-			skill = id
-		end
-	end
-	expect(skill ~= nil, "리븐의 1차 보스기")
-	handlers.Skill(p, skill, 1, wh.x, wh.y, 1)
-	tick(1.5)
-	expect(wlt.state == "dead" or wlt.state == "gone", "부관이 쓰러졌다 — " .. wlt.state)
-	expect(Quests.isReady(wh.quests, "r1m7"), "「망루의 부관」의 할 일이 끝났다")
-	eq(count("Gain"), 0, "경험치 알림이 없다")
-	expect(count("Quests") >= 1, "퀘스트의 숫자를 알린다")
-	eq(count("DropAdd"), 0, "떨어지는 것이 없다")
-	expect(wh.xp == xp0 and wh.money == money0, "경험치도 달돈도 그대로다")
-	tick(2)
-	expect(wlt.away, "사라졌다")
-	tick(20)
-	expect(wlt.away and wcap.away, "다시 나오지 않는다 · 대장은 「정찰대장」을 받아야 선다")
-	-- 차돌에게 돌려주고 「정찰대장」을 받으면 대장이 선다
-	Quests.complete(wh.quests, "r1m7")
-	expect(Quests.accept(wh.quests, wh.level, "r1m8") == nil, "「정찰대장」은 Lv.28부터")
-	Hero.setLevel(wh, 28)
-	Quests.finishBefore(wh.quests, "r1m8") -- (줄에서 그 사이의 「마을 문 고치기」도 끝냈다)
-	expect(Quests.accept(wh.quests, wh.level, "r1m8"), "「정찰대장」을 받는다")
-	tick(1.2)
-	expect(not wcap.away and wlt.away, "대장이 선다(부관은 없다)")
-end
-
--- ---- 4) 난이도(사용자 2026-10-11: "난이도는 2차수준이 깰수가 없는 수준인데요?") ----
---  피하지 않는 사람(보스 앞에 붙어 서서 1차 보스기만 되풀이한다 · 예고를 봐도 비키지 않는다)도 깰 수 있어야 한다:
---  그 레벨의 캐릭터(본보기 장비)가 1분 안에 쓰러뜨리고, 그동안 받는 피해가 제 체력의 두 배를 넘지 않는다(물약 몇 병).
-do
-	local Items = req("ReplicatedStorage/shared/lune/sim/items")
-	for _, b in scene.bosses do
-		local def = COMBAT.mobs[b.kind]
-		local q = Quests.def(def.story.quest)
-		local r3 = Room.new(KEY, scene, Random.new(9))
-		local hh = Hero.new(21, "riven")
-		Hero.setLevel(hh, b.lv)
-		for _, slot in Items.data.SLOTS do
-			hh.equip[slot.id] = Items.make(slot.id, hh.level, nil, hh.class)
-		end
-		Hero.setLevel(hh, b.lv) -- 장비를 낀 체력으로
-		hh.quests[q.id] = { done = false, c = {} }
-		hh.x, hh.y = b.x - 60, FLOOR
-		local all = { [21] = hh }
-		local boss = bossOf(r3, b.kind)
-		local sk = COMBAT.skills.rv_double
-		local t, lost, casts, nextCast, dead = 0, 0, 0, 1.2, false
-		while t < 120 and not dead do
-			-- 보스 앞 30점에 붙어 선다(보스가 움직이면 따라간다) — 피하지 않는다
-			if boss.state ~= "gone" and boss.state ~= "spawn" then
-				hh.x = boss.x + boss.dir * 30 -- 보스가 보는 쪽 앞(맞는 자리 안)
-			end
-			if hh.hp < hh.maxHp * 0.5 then -- 물약: 절반 아래면 다 채운 것으로 치고 받은 피해만 센다
-				hh.hp = hh.maxHp
-			end
-			local before = hh.hp
-			Hero.tick(hh, DT) -- 맞은 뒤의 짧은 무적 시간이 흐른다(서버가 하는 일)
-			r3:step(all, DT)
-			lost += math.max(0, before - hh.hp)
-			t += DT
-			if t >= nextCast and boss.state ~= "gone" and boss.state ~= "spawn" and boss.state ~= "dead" then
-				nextCast = t + sk.time
-				casts += 1
-				for _, hit in sk.hits do
-					local res = r3:skillHit(hh, hit, hh.x, hh.y, if boss.x >= hh.x then 1 else -1, nil, nil, "boss", "rv_double")
-					for _, e in res.hits do
-						dead = dead or (e.mob == boss.id and e.dead == true)
-					end
-				end
-			end
-		end
-		print(("[BOSS] %s: 피하지 않고 서서 쳐서 %.0f초(이중 베기 %d번) · 받은 피해 = 내 체력의 %.0f%%(체력 %d)"):format(def.name, t, casts, lost / hh.maxHp * 100, hh.maxHp))
-		expect(dead, def.name .. ": 피하지 않아도 2분 안에 쓰러뜨린다")
-		expect(t <= 60, ("%s: 쓰러뜨리는 데 %.0f초 — 1분을 넘지 않는다"):format(def.name, t))
-		expect(lost <= hh.maxHp * 2, ("%s: 피하지 않고 받는 피해가 내 체력의 두 배를 넘지 않는다(%.0f%%)"):format(def.name, lost / hh.maxHp * 100))
+	local L = COMBAT.mobs.lavagiant
+	local LA = L.story.anim
+	local LC = CHARS.chars[L.sprite or "lavagiant"].clips
+	expect(LA.back ~= nil, "용암 거인에 anim.back이 있다")
+	for ph = 1, 3 do
+		local PC = BossFx.phaseClips(LC, ph)
+		local name = if ph > 1 then "stagger" .. ph else "stagger"
+		local idle = if ph > 1 then "idle" .. ph else "idle"
+		local flow = { ph = ph }
+		BossFx.body("stagger", nil, 0.5, 50, PC, LA, nil, flow)
+		local clip, f = BossFx.body("idle", nil, 0, 50.01, PC, LA, nil, flow)
+		local want = LA.back[name]
+		expect(want ~= nil and want >= 1 and want <= #LC[idle].frames, `용암 거인 {ph}페이즈: back.{name} = {want}가 {idle}의 {#LC[idle].frames}장 안`)
+		expect(clip == "idle" and f == want, `용암 거인 {ph}페이즈: 휘청이 끝나면 서기를 back.{name}({want})째 장부터 — 받은 것 {clip} {f}`)
 	end
 end
 

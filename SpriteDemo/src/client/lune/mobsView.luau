@@ -329,6 +329,7 @@ function MobsView:update(now: number)
 			local stand
 			local ph = if S.gimmick and S.gimmick.parts then BossFx.phaseOf(m.hp, m.info.maxHp, S.gimmick.parts) else nil -- 부위가 있는 보스(용암 거인): 페이즈마다 그림이 다르다
 			m.flow = m.flow or {} -- 동작 사이를 잇는 기억(BossFx.body — anim.back이 있는 보스: 2026-12-08)
+			m.flow.ph = ph -- (용암 거인: 페이즈마다 서기가 다르다 — 닮은 장을 그 페이즈의 것으로)
 			clip, frame, stand = BossFx.body(m.state, p, t, now, if ph then BossFx.phaseClips(char.clips, ph) else char.clips, S.anim, m.tail, m.flow)
 			if ph then
 				clip = BossFx.phaseName(char.clips, clip, ph)

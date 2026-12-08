@@ -126,3 +126,23 @@ for kind, d in COMBAT.mobs do
 		end
 	end
 end
+
+-- 페이즈가 있는 보스(용암 거인 — 2026-12-08 S679): 왼손 · 오른손 · 몸통의 서기가 다르다(idle · idle2 · idle3)
+--  휘청(stagger → 그 페이즈의 stagger2 · stagger3)이 끝나면 그 페이즈 서기의 닮은 장(anim.back의 stagger · stagger2 · stagger3)부터 잇는다
+do
+	local L = COMBAT.mobs.lavagiant
+	local LA = L.story.anim
+	local LC = CHARS.chars[L.sprite or "lavagiant"].clips
+	expect(LA.back ~= nil, "용암 거인에 anim.back이 있다")
+	for ph = 1, 3 do
+		local PC = BossFx.phaseClips(LC, ph)
+		local name = if ph > 1 then "stagger" .. ph else "stagger"
+		local idle = if ph > 1 then "idle" .. ph else "idle"
+		local flow = { ph = ph }
+		BossFx.body("stagger", nil, 0.5, 50, PC, LA, nil, flow)
+		local clip, f = BossFx.body("idle", nil, 0, 50.01, PC, LA, nil, flow)
+		local want = LA.back[name]
+		expect(want ~= nil and want >= 1 and want <= #LC[idle].frames, `용암 거인 {ph}페이즈: back.{name} = {want}가 {idle}의 {#LC[idle].frames}장 안`)
+		expect(clip == "idle" and f == want, `용암 거인 {ph}페이즈: 휘청이 끝나면 서기를 back.{name}({want})째 장부터 — 받은 것 {clip} {f}`)
+	end
+end
