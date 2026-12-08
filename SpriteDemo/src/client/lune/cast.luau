@@ -151,8 +151,8 @@ end
 -- 달 수정(무니 — 2026-11-23 · 서버 sim/caster.luau Caster:runKit과 같은 방식): 묶음의 스킬이 하는 일(fn)을 한 번 돌린 뒤, 묶음이 수정을 내주면(kit.echo) 그 자리를 기준으로 한 번 더 돌린다.
 --  그동안(a.echo = 수정의 자리) 손잡이의 g.x · g.y · g.fwd · g.hit · g.nearest가 그 자리를 기준으로 한다 · 화면 흔들림 · 멈칫 · 몸을 옮기는 것은 없다.
 --  늦게 터지는 것(g.after) · 날아가는 것(g.shot)은 시작된 때의 자리를 기억한다(아래 Cast:update가 되돌려 준다). id = 그 스킬의 이름표(「가호」의 얼굴은 <이름표>_g)
-local function runKit(a, fn, id: string?)
-	fn(a.g)
+local function runKit(a, fn, id: string?): any
+	local r = fn(a.g) -- (돌려준 것 — 되풀이 타(every)가 true면 그 타가 나갔다: 아래 Cast:update의 용권)
 	local c = if id and a.kit and a.kit.echo and not a.echo then a.kit.echo(a.g, id) else nil
 	if c then
 		a.echo = { x = c.x, y = c.y }
@@ -162,6 +162,7 @@ local function runKit(a, fn, id: string?)
 			warn("[lune] " .. tostring(id) .. " (crystal): " .. tostring(err))
 		end
 	end
+	return r
 end
 
 -- 용권(살라맨더의 강화판 — 2026-11-30 연환): 그 판의 첫 타의 장에서 한 번, 묶음의 enhStrike(주먹에서 뛰쳐나가는 불의 용)를 낸다.
@@ -1009,7 +1010,11 @@ function Cast:update(dt: number)
 				sk.acc += dt * haste
 				while sk.acc >= s.every[1] do
 					sk.acc -= s.every[1]
-					runKit(a, s.every[2], sk.def.id)
+					-- 되풀이 타가 나갔다(묶음이 true를 돌려준다)면 그것도 「첫 타」다(2026-12-08 제보 "폭주 후 난타 1타, 해일로 캔슬하면 용권 안나가용 … 폭주 불덩이는 1타에도 용권이 잘 나간다":
+					--  그 전에는 장(ev)의 타에서만 용을 내어, 발톱이 되풀이 타인 난타는 마무리에서야 용이 나왔다 — 첫 발톱에서 끊으면 용권의 용이 한 번도 나오지 않았다)
+					if runKit(a, s.every[2], sk.def.id) == true then
+						enhStrike(a)
+					end
 				end
 			end
 			-- 끝: 보통 구간은 마지막 장을 넘기면. 누르고 있는 구간 · 모으는 구간 · 조건을 기다리는 구간은 다음 구간이 시작되면 바뀐다(안 오면 max에서 끝난다)

@@ -143,9 +143,10 @@ end
 --  "조금더 찐하게 만들고 3타만 용이 깨무는걸로" · "깨무는게 너무 빨라서 깨무는게 안보여 조금더 이펙트 찐하게하고 3타 깨무는게 잘보이게 조금조절해" · "크기좀 줄여 염왕권이펙트크기":
 --  누를 때마다 주먹 하나 — 손앞의 초승달 자국(smear) + 주먹이 뻗는 끝(내 앞 KING.at점)에 옅은(KING.alpha) 용 머리 하나. 1 · 2타 = 물지 않는 작은 머리(pfx_sl_headroar_s · 1타는 조금 위 · 2타는 조금 아래) ·
 --  3타 = 느리게 무는 가운데 머리(pfx_sl_headbite_m — 판정도 무는 때 KING.bite초에) · 강화판은 한 단계씩 큰 머리(pfx_sl_headroar · pfx_sl_headbite). at · at3 = { 보통, 강화판 }의 내 앞 자리.
---  판정(앞으로 날아가는 상자)은 그림 없이 그대로 — 빠르기 270 → 420점/초 · 0.55 → 0.35초(닿는 거리는 약 147점 그대로: 2026-11-10 사용자 "살라 4차 보스기 가로 사거리 조금더 길어져야한다"). 수는 공방과 같다
-local FIST = { speed = 420, life = 0.35 }
-local KING = { at = { 18, 26 }, at3 = { 30, 40 }, alpha = 0.85, bite = 0.23 }
+--  1 · 2타의 판정 = 그 머리가 그려진 곳까지(KING.reach = { 보통, 강화판 } — 내 앞 0 ~ 30점 · 강화판 0 ~ 49점 · 높이 = 머리의 위 끝까지 up).
+--   2026-12-08 제보 "염왕권 사거리가 이상해용(아마도 리매전 사거리 같아용)": 그 전에는 그림 없이 앞으로 날아가는 상자(420점/초 x 0.35초 — 내 앞 7 ~ 168점)가 맞아,
+--   머리가 그려진 곳(30점)보다 다섯 배 넘게 먼 허수아비가 맞았다(11-29 날아가는 용 머리 판의 판정을 11-30 머리를 주먹 끝에 두며 그대로 둔 것). 머리 끝 = 그림 pfx_sl_headroar_s · pfx_sl_headroar의 모든 장의 앞 끝 · 위 끝(chars.generated에서 잰 것 — 보통 앞 30 · 위 32 · 강화판 앞 49 · 위 40)
+local KING = { at = { 18, 26 }, at3 = { 30, 40 }, alpha = 0.85, bite = 0.23, reach = { 30, 49 }, up = { 32, 40 } }
 local function kingHead(g, enh: boolean, dy: number?, bite: boolean?)
 	local at = if bite then KING.at3 else KING.at
 	g.play(if bite then (if enh then "pfx_sl_headbite" else "pfx_sl_headbite_m") else (if enh then "pfx_sl_headroar" else "pfx_sl_headroar_s"), "play", g.fwd(at[if enh then 2 else 1]), g.y - 9 + (dy or 0), g.dir, { alpha = KING.alpha })
@@ -155,9 +156,9 @@ local function fist(g, dmg: number, alt: boolean?)
 	local y = g.y - 9
 	smear(g, g.fwd(10), y, dir, if enh then 13 else 10)
 	kingHead(g, enh, if alt then 1 else -1)
-	g.shot({ x = g.fwd(14), y = y, vx = dir * FIST.speed, life = FIST.life, w = if enh then 20 else 14, h = if enh then 24 else 18, dmg = dmg, o = { kb = 60 }, finish = function(p)
-		g.fx.shards(p.x, p.y, 3, tone, flameWith({ speed = 40, life = 0.3 }))
-	end })
+	local i = if enh then 2 else 1
+	g.hit(0, KING.reach[i], KING.up[i], 4, dmg, { kb = 60 })
+	g.fx.shards(g.fwd(KING.reach[i] - 4), y, 3, tone, flameWith({ dir = dir, speed = 40, life = 0.3 })) -- (머리 앞 끝의 불티 — 그 전: 날아간 상자가 끝난 168점에)
 end
 
 -- 불덩이 던지기의 불덩이 하나(2026-10-27 — 공방 kits/salamander.js의 meteorOrb를 줄마다 옮긴 것): 손 높이로 곧게 140점 날아갔다가 0.6초 만에 손으로 돌아온다
@@ -824,7 +825,7 @@ local more = {
 		--  (2026-12-04 사용자 "지금 살라 난타가 1타에서 캔슬이 안되는데?" · sim/caster.luau Caster.cutOpen) — 그때 끊으면 나머지 발톱 · 마무리는 나가지 않는다
 		{ clip = "punch", from = 0, to = 12, loopFrom = 6, fps = 36, hold = true, max = 3, min = 0.4, cut = 0.16, every = { 0.08, function(g) -- 앞에 겹쳐 찍히는 용의 발톱 자국들(2026-11-30 — 그 전: 작은 고리 · 강화판 불주먹)
 			if g.held < 0.16 then
-				return
+				return false
 			end
 			local x, y, dir, tone = g.fwd(20 + g.rnd() * 18), g.y - 4 - g.rnd() * 15, g.dir, g.tone
 			clawMark(g, x, y, dir, if g.s.enh then 1.4 else 1)
@@ -832,6 +833,7 @@ local more = {
 				g.fx.shards(x, y, 2, tone, flameWith({ dir = dir, spread = 0.6 }))
 			end
 			g.hit(0, 44, 26, 4, 2, {})
+			return true -- 발톱이 나갔다: 용권이면 첫 발톱에서 불의 용(client/lune/cast.luau Cast:update — 2026-12-08 · 그 전: 마무리에서만)
 		end } },
 		{ clip = "punch", from = 11, fps = 18, ev = { [12] = function(g) -- 마무리: 용의 발톱 세 줄 + 불꽃 결정 가시(pfx_sl_claw · 강화판 pfx_sl_claw2 — 2026-11-30 · 그 전: 꽃 모양 불꽃 갈래 · 고리 · 별 섬광) — 그때의 열기만큼 세다(강화판은 열기 가득의 세기 · 더 넓게)
 			local enh = g.s.enh == true

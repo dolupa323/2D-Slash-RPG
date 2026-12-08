@@ -1313,7 +1313,11 @@ local function trySkill(id: string, action: string?)
 				sk.imp = { v = state.dir * def.speed, t = def.dist / def.speed }
 				state.fx:streaks(state.body.x, state.body.y, def.speed, state.dir, CLASSES.classes[state.who].tone)
 			end
-			return -- 2~4차의 스킬을 쓰는 중이다
+			-- 2~4차의 스킬을 쓰는 중이다. 공격 기술이면 기억해 둔다(아래 skillBuf — 살라맨더: 잇기가 열리는 장에 나간다).
+			--  2026-12-08 제보 "불주먹연타로 난타 캔슬 안됨"(영상: 난타를 누르고 0.07초 뒤 불주먹 연타 — 난타의 잇기는 첫 발톱 0.16초 뒤부터):
+			--  그 전에는 이 길만 「busy」를 적지 않아 1차 기술(불주먹 연타 · 불덩이 던지기)의 키가 버려졌다 — 2~4차 기술끼리(위 castDef의 길)는 기억해 두어 이어졌다
+			state.lastTry = if def.type == "move" then nil else "busy"
+			return
 		end
 		-- 같은 키를 한 번 더: 이어지는 구간이 있으면 예약한다
 		local nextSeg = def.segs[sk.seg + 1]

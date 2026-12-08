@@ -948,6 +948,11 @@ do
 	do
 		local _, hits = run("sl_king", 14)
 		eq(#hits, 3, "염왕권: 주먹 셋 = 세 타(셋째에 날아가던 빈 주먹은 없다)")
+		-- 2026-12-08 제보 "염왕권 사거리가 이상해용": 1 · 2타는 머리가 그려진 곳(내 앞 30점)까지 — 그 전에는 그림 없이 날아가는 상자가 168점까지 맞았다. 셋째(무는 머리 · 앞 8 ~ 132점)는 그대로
+		local _, far = run("sl_king", 80)
+		eq(#far, 1, "염왕권: 80점 떨어진 적은 셋째(무는 머리)만 맞는다 — 1 · 2타의 머리는 30점까지")
+		local _, out = run("sl_king", 170)
+		eq(#out, 0, "염왕권: 170점 떨어진 적(제보 영상의 허수아비)은 맞지 않는다")
 	end
 end
 
@@ -1260,6 +1265,7 @@ do -- 살라맨더 리마스터의 그림(2026-11-30): 모든 기술 · 몸을 �
 		local mob = { x = 160, y = 100, h = 16, boss = true }
 		local g = setmetatable({
 			x = 100, y = 100, dir = 1, clock = 1.23, held = 1, ground = true, floorY = 100, toggle = false, riding = false, wskin = wskin, fx = fx, authority = false,
+			own = true, -- (내 캐릭터 — 파공권의 화면 깨짐 · 주먹 자국은 쓴 사람의 화면에만: 2026-12-08 S676 kits/salamander.luau pagong의 mine)
 			tone = { d = 1, n = 2, l = 3, w = 4 },
 			s = { heat = heat, enh = enh, lastHit = 0, emberAt = 0, aura = 0, step = 0, fullOn = heat >= 100, enhAt = -9, links = 0 },
 			hero = { scale = 1, vx = 0 }, pose = { clip = "idle", f = 0 }, cam = { x = -92, y = -38 },

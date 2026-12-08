@@ -295,5 +295,31 @@ do
 	expect(t2 < 0.16, ("(서버의 시계 %.2f초 — 첫 발톱 전)"):format(t2))
 	eq(id2, "sl_beam", "서버의 시계가 조금 늦어도(0.15초 안) 잇기를 받는다")
 	eq(early, 1, "그때 화면이 그린 첫 발톱 한 번은 들어간다(빠지지도 · 더 들어가지도 않는다)")
+	-- (2026-12-08 디스코드 제보 「살라 버그」: "불주먹연타로 난타 캔슬 안됨(난타로 불주먹 캔슬도 안되는듯 해용)") — 서버가 두 방향을 받는가.
+	--  서버는 그때도 두 방향을 받았다 — 막힌 곳은 화면이었다(client/lune/boot.luau trySkill: 2~4차 기술을 쓰는 중에 누른 1차 기술의 키를 기억해 두지 않아,
+	--  난타를 누르고 0.07초 뒤 누른 불주먹 연타가 버려졌다 — 영상 2.80 · 2.87초). 화면은 시험이 돌리지 못해 여기서는 서버 쪽만 본다
+	do
+		fresh()
+		handlers.Skill(p, "sl_punch", 1, s.hero.x, s.hero.y, 1)
+		local at = s.skill.parts[1].cutAt
+		while World.now < at + 0.02 do
+			step(1)
+		end
+		hold()
+		handlers.Skill(p, "sl_barrage", 1, s.hero.x, s.hero.y, 1)
+		local a = room.caster.actors[s.hero]
+		eq(a and a.skill and a.skill.id, "sl_barrage", "불주먹 연타의 첫 주먹 뒤에 누른 난타를 서버가 받는다")
+		step(40)
+	end
+	do
+		fresh()
+		handlers.Skill(p, "sl_barrage", 1, s.hero.x, s.hero.y, 1)
+		step(7)
+		hold()
+		handlers.Skill(p, "sl_punch", 1, s.hero.x, s.hero.y, 1)
+		eq(s.skill and s.skill.id, "sl_punch", "난타의 첫 발톱 뒤에 누른 불주먹 연타를 서버가 받는다")
+		eq(room.caster:busy(s.hero), false, "... 그때 난타는 닫힌다")
+		step(40)
+	end
 end
 World.removePlayer(p)
