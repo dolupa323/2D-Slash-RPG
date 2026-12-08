@@ -30,39 +30,12 @@ end
 
 -- 산타 레이드의 줄(2026-12-02 — sim/santa.luau): 선물 칸 아래 · 언제 어디(두 줄까지) · 어떻게 무엇을(두 줄까지) · 내 수(한 줄)
 --  (한 줄씩이면 넘쳤다 — 시험 213: 한국어 434 / 388 · 영문 602 / 388)
---  (2026-12-08 S680: 72 → 68 — 아래에 루돌프 레이싱의 줄이 들어와 폰의 틀(높이 368)에 맞췄다 · 글 자리 4 · 28 · 52)
-XmasWindow.RAIDH = 68
+XmasWindow.RAIDH = 72
 local RW = require(lune.sim.santa).WORDS
 local RD = require(lune.sim.santa).DATA
--- 루돌프 레이싱의 줄(2026-12-08 S680 — sim/race.luau · 서버 raceGame.luau): 산타 레이드 아래 한 줄 · 이름(금빛) · 내 일 · 오른쪽 「참가」/「그만」
---  내 일 = 기다리는 동안 「기다리는 사람 3/8 · 출발까지 12초」(매 그림마다) · 아니면 「오늘 2/5판 · 내 최고 기록 1:45.20」 · 닫혀 있으면 「크리스마스에만 열린다」
-XmasWindow.RACEH = Ui.M.button
-XmasWindow.RACEBTN = 64
-local RaceW = require(lune.sim.race).WORDS
-local Race = require(lune.sim.race)
 
 function XmasWindow.size()
-	return L.w, L.headH + 8 + L.cardH + 8 + XmasWindow.RAIDH + 6 + XmasWindow.RACEH + 6 + Ui.M.button + 4 + Ui.M.small
-end
-
--- 레이스 줄의 글(서버가 준 판 v · 줄에 선 동안의 q = { n, max, leftAt } · now = q의 시계) · 색
-function XmasWindow.raceLine(v, q, now: number?): (string, Color3)
-	if q then
-		return Format.fill(RaceW.waiting, { n = q.n, max = q.max, s = math.max(0, math.ceil((q.leftAt or 0) - (now or 0))) }), hex(LOOK.gold)
-	elseif not v then
-		return RaceW.line, C.dim
-	elseif v.racing then
-		return RaceW.racing, C.text
-	elseif v.queued then
-		return RaceW.joined, hex(LOOK.gold)
-	elseif not v.on then
-		return RaceW.closed, C.dim
-	end
-	local line = Format.fill(RaceW.today, { n = v.today or 0, d = v.daily or Race.DATA.reward.daily })
-	if (v.best or 0) > 0 then
-		line ..= " · " .. Format.fill(RaceW.best, { time = Race.clock(v.best / 100) })
-	end
-	return line, C.text
+	return L.w, L.headH + 8 + L.cardH + 8 + XmasWindow.RAIDH + 8 + Ui.M.button + 4 + Ui.M.small
 end
 
 -- 칸의 상태 글 · 색
@@ -108,51 +81,10 @@ function XmasWindow.build(body: Frame, ctx, w: number, _h: number)
 	Ui.box(raidEdge, 1, 1, w - 2, XmasWindow.RAIDH - 2, hex(LOOK.chip))
 	local sleighName = (string.match(Winter.partText({ k = "mount", id = RD.sleigh }), "「(.-)」")) or RD.sleigh
 	Ui.text(raidEdge, RW.info, 6, 4, w - 12, { color = hex(LOOK.gold), lines = 2, line = 11 })
-	Ui.text(raidEdge, Format.fill(RW.infoSub, { n = RD.minHits, d = RD.daily, s = RD.sleighAt, name = sleighName }), 6, 28, w - 12, { color = C.dim, lines = 2, line = 11 })
-	local raidMine = Ui.text(raidEdge, "", 6, 52, w - 12, { color = C.text })
-	-- 루돌프 레이싱의 줄(산타 레이드 아래)
-	local cy = ry + XmasWindow.RAIDH + 6
-	local rbw = XmasWindow.RACEBTN
-	local raceEdge = Ui.box(body, 0, cy, w - rbw - 6, XmasWindow.RACEH, C.line)
-	raceEdge.Name = "RudolphRace"
-	Ui.box(raceEdge, 1, 1, w - rbw - 8, XmasWindow.RACEH - 2, hex(LOOK.chip))
-	local ty = math.floor((XmasWindow.RACEH - Ui.M.small) / 2)
-	local nameW = math.min(130, Ui.measure(RaceW.name))
-	Ui.text(raceEdge, RaceW.name, 6, ty, nameW, { color = hex(LOOK.gold) })
-	local raceMine = Ui.text(raceEdge, "", 6 + nameW + 10, ty, w - rbw - 6 - (6 + nameW + 10) - 6, { color = C.text })
-	local raceShown = ""
-	local function raceState()
-		local v, q, now = nil, nil, nil
-		if ctx.race then
-			v, q, now = ctx.race()
-		end
-		return v, q, now
-	end
-	local raceBtn = Ui.button(body, RaceW.join, w - rbw, cy, rbw, function()
-		if ctx.raceDo then
-			local v, q = raceState()
-			local res = ctx.raceDo(if q or (v and v.queued) then "cancel" else "join")
-			if res and res.msg then
-				note, noteTone = res.msg, if res.ok then C.green else C.red
-			end
-		end
-		view.refresh()
-	end)
-	raceBtn.frame.Name = "RaceJoin"
-	local function raceRefresh()
-		local v, q, now = raceState()
-		local text, tone = XmasWindow.raceLine(v, q, now)
-		if text ~= raceShown then
-			raceShown = text
-			raceMine:set(text)
-			raceMine:color(tone)
-		end
-		local queued = q ~= nil or (v ~= nil and v.queued == true)
-		raceBtn:setText(if queued then RaceW.cancel else RaceW.join)
-		raceBtn:setEnabled(v ~= nil and (queued or (v.on == true and not v.racing)))
-	end
+	Ui.text(raidEdge, Format.fill(RW.infoSub, { n = RD.minHits, d = RD.daily, s = RD.sleighAt, name = sleighName }), 6, 30, w - 12, { color = C.dim, lines = 2, line = 11 })
+	local raidMine = Ui.text(raidEdge, "", 6, 56, w - 12, { color = C.text })
 	-- 아래 줄: 「받기」 · 결과
-	local by = cy + XmasWindow.RACEH + 6
+	local by = ry + XmasWindow.RAIDH + 8
 	local take = Ui.button(body, W.take, w - 90, by, 90, function()
 		if ctx.xmasDo then
 			local res = ctx.xmasDo("claim")
@@ -168,9 +100,6 @@ function XmasWindow.build(body: Frame, ctx, w: number, _h: number)
 	pcall(RunService.UnbindFromRenderStep, RunService, BIND)
 	RunService:BindToRenderStep(BIND, Enum.RenderPriority.Last.Value, function()
 		scene.step(os.clock() - t0)
-		if ctx.race and select(2, ctx.race()) then -- (줄에 선 동안만 — 출발까지의 초가 줄어든다)
-			raceRefresh()
-		end
 	end)
 	function view.destroy()
 		pcall(RunService.UnbindFromRenderStep, RunService, BIND)
@@ -183,7 +112,6 @@ function XmasWindow.build(body: Frame, ctx, w: number, _h: number)
 		end
 		holder = Ui.group(body, 0, K.h + 8, w, L.cardH, "Gifts")
 		local f = holder :: Frame
-		raceRefresh()
 		if not v then
 			take:setEnabled(false)
 			noteText:set(note or "")
@@ -233,9 +161,6 @@ function XmasWindow.build(body: Frame, ctx, w: number, _h: number)
 	end
 	if ctx.xmasFetch then
 		ctx.xmasFetch()
-	end
-	if ctx.raceFetch then
-		ctx.raceFetch()
 	end
 	view.refresh()
 	return view

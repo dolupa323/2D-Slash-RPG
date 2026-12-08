@@ -29,7 +29,7 @@ end
 
 -- ① 자료
 do
-	eq(#T.list, 4, "이벤트 넷(겨울 카운트다운 · 눈꽃 달밤 · 크리스마스 — 2026-11-28 · 병아리 지원 — 2026-12-05)")
+	eq(#T.list, 5, "이벤트 다섯(겨울 카운트다운 · 눈꽃 달밤 · 루돌프 레이싱 — 2026-12-08 · 크리스마스 — 2026-11-28 · 병아리 지원 — 2026-12-05)")
 	local seen = {}
 	for _, e in T.list do
 		expect(not seen[e.id], "이벤트의 이름표가 겹치지 않는다 " .. e.id)
@@ -101,7 +101,7 @@ do
 	s = EventTab.state(cd, at(2026, 12, 31, 23))
 	expect(s ~= nil and s.span == 2 and s.left == 0, "12월 31일 밤: 보상 받기 · 오늘까지")
 	eq(EventTab.state(cd, at(2027, 1, 1)), nil, "1월 1일: 카운트다운 배너가 사라진다")
-	eq(#EventTab.list(at(2027, 1, 1)), 1, "1월 1일: 배너 하나(겨울 이벤트)")
+	eq(#EventTab.list(at(2027, 1, 1)), 2, "1월 1일: 배너 둘(겨울 이벤트 · 루돌프 레이싱)")
 	s = EventTab.state(wn, at(2027, 1, 27, 23))
 	expect(s ~= nil and s.left == 0, "1월 27일 밤: 겨울 이벤트 · 오늘까지")
 	s = EventTab.state(wn, at(2027, 1, 28))
@@ -112,14 +112,29 @@ do
 	local xm = EventTab.find("xmas")
 	expect(xm ~= nil and xm.win == "xmas", "크리스마스 배너 → 크리스마스 창")
 	eq(EventTab.state(xm, at(2026, 12, 23, 23)), nil, "12월 23일 밤: 크리스마스 배너가 아직 없다")
-	eq(#EventTab.list(at(2026, 12, 23, 23)), 2, "12월 23일: 배너 둘")
+	eq(#EventTab.list(at(2026, 12, 23, 23)), 3, "12월 23일: 배너 셋(카운트다운의 보상 받기 · 겨울 이벤트 · 루돌프 레이싱)")
 	s = EventTab.state(xm, at(2026, 12, 24))
 	expect(s ~= nil and s.span == 1 and s.left == 2, "12월 24일 0시: 크리스마스 · 2일 남음")
-	eq(#EventTab.list(at(2026, 12, 24)), 3, "12월 24일: 배너 셋")
+	eq(#EventTab.list(at(2026, 12, 24)), 4, "12월 24일: 배너 넷(+ 크리스마스)")
 	s = EventTab.state(xm, at(2026, 12, 26, 23))
 	expect(s ~= nil and s.left == 0, "12월 26일 밤: 크리스마스 · 오늘까지")
 	eq(EventTab.state(xm, at(2026, 12, 27)), nil, "12월 27일: 크리스마스 배너가 사라진다")
-	eq(#EventTab.list(at(2026, 12, 27)), 2, "12월 27일: 배너 둘")
+	eq(#EventTab.list(at(2026, 12, 27)), 3, "12월 27일: 배너 셋")
+	-- 루돌프 레이싱(2026-12-08 S680 — 사용자 "그냥 바로열리는 추가이벤트개념으로"): 12월 8일 0시 ~ 1월 27일 끝 · 배너 → 레이스 창 · 레이스의 셈(Race.on)과 같은 날들
+	do
+		local rc = EventTab.find("race")
+		local Race = req("ReplicatedStorage/shared/lune/sim/race")
+		expect(rc ~= nil and rc.win == "race" and #rc.spans == 1, "루돌프 레이싱 배너 → 레이스 창")
+		eq(EventTab.dayAt(rc.spans[1].from), Race.dayAt(Race.DATA.from), "레이스 배너의 첫날 = 레이스가 열리는 날")
+		eq(EventTab.dayAt(rc.spans[1].to), Race.dayAt(Race.DATA.to), "레이스 배너의 끝 = 레이스의 마지막 날")
+		eq(rc.spans[1].from[2] * 100 + rc.spans[1].from[3], 1208, "레이스는 12월 8일에 연다(바로 — 사용자)")
+		eq(EventTab.dayAt(rc.spans[1].to), EventTab.dayAt(WN.event.to), "레이스의 끝 = 겨울 이벤트의 끝(보상이 눈꽃)")
+		for _, c in { { at(2026, 12, 7, 23), false, "12월 7일 밤" }, { at(2026, 12, 8), true, "12월 8일 0시" }, { at(2026, 12, 25, 12), true, "12월 25일" }, { at(2027, 1, 27, 23), true, "1월 27일 밤" }, { at(2027, 1, 28), false, "1월 28일 0시" } } do
+			eq(EventTab.state(rc, c[1]) ~= nil, c[2], c[3] .. ": 레이스 배너")
+			eq(Race.on(c[1]), c[2], c[3] .. ": 레이스가 열렸나(서버의 셈)")
+		end
+		eq(#EventTab.list(at(2026, 12, 8)), 3, "12월 8일: 배너 셋(+ 루돌프 레이싱)")
+	end
 	local XM = req("ReplicatedStorage/shared/lune/sim/xmas")
 	eq(EventTab.dayAt(xm.spans[1].from), EventTab.dayAt(XM.DATA.from), "배너의 첫날 = 선물의 첫날")
 	eq(EventTab.dayAt(xm.spans[1].to), EventTab.dayAt(XM.DATA.to), "배너의 끝 = 선물의 마지막 날")
@@ -195,6 +210,12 @@ do
 			return p
 		end,
 		hit = function(parent) return { Activated = { Connect = function(_, fn) parent.press = fn end } } end,
+		scroll = function(parent, x, y, w, h, contentH)
+			local f = frame("Scroll")
+			f.parent, f.x, f.y, f.w, f.h, f.contentH = parent, x, y, w, h, contentH
+			table.insert(groups, f)
+			return f
+		end,
 		button = function(parent, text, x, y, w, onClick, opts)
 			local b = { frame = frame("Button"), parent = parent, text = text, x = x, y = y, w = w, enabled = true, click = onClick, opts = opts or {} }
 			table.insert(buttons, b)
@@ -385,28 +406,67 @@ do
 		end
 		-- 그 뒤의 날들
 		build(at(2026, 12, 31, 12))
-		eq(#banners(), 2, code .. ": 12월 31일 — 배너 둘")
+		eq(#banners(), 3, code .. ": 12월 31일 — 배너 셋")
 		fits(code .. " 12월 31일")
-		-- 크리스마스(2026-11-28): 12월 25일 = 배너 셋 · 셋째 = 크리스마스(펫 둘) · 「참여하기」 = 크리스마스 창
+		-- 크리스마스(2026-11-28): 12월 25일 = 배너 넷(2026-12-08 루돌프 레이싱이 셋째) · 넷째 = 크리스마스(펫 둘) · 「참여하기」 = 크리스마스 창
+		--  (배너가 S.maxN(셋)보다 많으면 창은 셋의 높이 그대로 · 배너 칸이 스크롤 — 폰의 높이 368점 안)
 		do
 			local _, _, h3 = build(at(2026, 12, 25, 12))
 			local b3 = banners()
-			eq(#b3, 3, code .. ": 12월 25일 — 배너 셋")
-			eq(h3, 3 * S.h + 2 * S.gap + S.foot, code .. ": 배너 셋의 높이")
-			eq(b3[3].Name, "Banner_xmas", code .. ": 셋째 배너 = 크리스마스")
+			eq(#b3, 4, code .. ": 12월 25일 — 배너 넷")
+			eq(h3, 3 * S.h + 2 * S.gap + S.foot, code .. ": 창의 높이 = 배너 셋(넷째부터는 스크롤)")
+			local scroll = nil
+			for _, g in groups do
+				if g.Name == "Scroll" and not g.gone then
+					scroll = g
+				end
+			end
+			expect(scroll ~= nil and scroll.h == 3 * S.h + 2 * S.gap and scroll.contentH == 4 * S.h + 3 * S.gap, code .. ": 배너 칸이 스크롤한다(보이는 셋 · 속 넷)")
+			for _, b in b3 do
+				eq(b.parent, scroll, code .. ": 배너는 스크롤 칸 안에 " .. b.Name)
+			end
+			eq(b3[3].Name, "Banner_race", code .. ": 셋째 배너 = 루돌프 레이싱")
+			eq(b3[4].Name, "Banner_xmas", code .. ": 넷째 배너 = 크리스마스")
 			fits(code .. " 12월 25일")
-			eq(#sprites, #EventTab.find("winter").pets + #EventTab.find("xmas").pets, code .. ": 눈꽃 달밤 · 크리스마스 배너에 펫이 선다")
+			eq(#sprites, #EventTab.find("winter").pets + #EventTab.find("race").pets + #EventTab.find("xmas").pets, code .. ": 눈꽃 달밤 · 루돌프 레이싱 · 크리스마스 배너에 펫이 선다")
 			opened = nil
+			for _, b in buttons do
+				if b.parent == b3[4] then
+					b.click()
+				end
+			end
+			expect(opened ~= nil and opened.id == "xmas" and opened.win == "xmas", code .. ": 크리스마스 배너의 「참여하기」 = 크리스마스 창")
 			for _, b in buttons do
 				if b.parent == b3[3] then
 					b.click()
 				end
 			end
-			expect(opened ~= nil and opened.id == "xmas" and opened.win == "xmas", code .. ": 크리스마스 배너의 「참여하기」 = 크리스마스 창")
+			expect(opened ~= nil and opened.id == "race" and opened.win == "race", code .. ": 루돌프 레이싱 배너의 「참여하기」 = 레이스 창")
+			-- 레이스 배너의 그림(꼬마 루돌프 · 선물 상자)이 설명 줄 아래 · 눈 덮인 땅 위에 선다(설명 줄과 겹치지 않게 — 키 lineY + 12까지)
+			for _, sp in sprites do
+				if sp.parent and (sp.who == "pet_xm_rudolph" or sp.who == "amb_xr_box") then
+					local f1 = sp.char.clips.idle.frames[1]
+					expect(S.h - S.ground - f1[5] >= S.lineY + 12, ("%s: 레이스 배너의 그림이 설명 줄 아래에 선다 %s(위 %d)"):format(code, sp.who, S.h - S.ground - f1[5]))
+				end
+			end
+		end
+		-- 12월 8일(레이스를 연 날): 배너 셋 · 스크롤 없음
+		do
+			build(at(2026, 12, 8, 12))
+			eq(#banners(), 3, code .. ": 12월 8일 — 배너 셋(카운트다운의 보상 받기 · 겨울 이벤트 · 루돌프 레이싱)")
+			local scroll = nil
+			for _, g in groups do
+				if g.Name == "Scroll" and not g.gone then
+					scroll = g
+				end
+			end
+			eq(scroll, nil, code .. ": 셋이면 스크롤하지 않는다")
+			fits(code .. " 12월 8일")
 		end
 		build(at(2027, 1, 10, 12))
-		eq(#banners(), 1, code .. ": 1월 10일 — 배너 하나")
-		eq(banners()[1].Name, "Banner_winter", code .. ": 그 배너 = 겨울 이벤트")
+		eq(#banners(), 2, code .. ": 1월 10일 — 배너 둘")
+		eq(banners()[1].Name, "Banner_winter", code .. ": 첫 배너 = 겨울 이벤트")
+		eq(banners()[2].Name, "Banner_race", code .. ": 둘째 배너 = 루돌프 레이싱")
 		fits(code .. " 1월 10일")
 		build(at(2027, 2, 1, 12))
 		eq(#banners(), 0, code .. ": 2월 1일 — 배너 없음")
@@ -436,7 +496,10 @@ do
 			expect(btn("DateOff") == nil and btn("DateReset") == nil, code .. ": 관리자가 아니면 미리 보기 줄이 없다")
 			EW.admin = true
 			local v2, _, h2 = build(at(2026, 12, 3, 0))
-			eq(h2, h1 + S.adminH, code .. ": 관리자의 창은 줄 하나만큼 높다")
+			eq(h2, h1 + EW.adminH(), code .. ": 관리자의 창은 관리자 줄만큼 높다")
+			-- (2026-12-08 S680: 날짜가 열 개(레이스의 첫날 12-08이 더해졌다)면 날짜 단추가 두 줄 — 관리자 줄이 한 줄만큼 높다)
+			local nd = #EventTab.keyDates()
+			eq(EW.adminH(), S.adminH + (if EW.datesPerRow(nd) < nd then S.adminBtnH + 4 else 0), code .. ": 관리자 줄의 높이 = 날짜 단추의 줄 수만큼")
 			fits(code .. " 관리자 줄(꺼짐)")
 			local days = EventTab.keyDates()
 			for _, day in days do

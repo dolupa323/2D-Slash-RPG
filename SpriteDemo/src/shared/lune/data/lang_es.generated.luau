@@ -9137,5 +9137,13 @@ return {
 		["아이템 눈덩이"] = "Objeto: Bola de nieve",
 		["아이템 빙판"] = "Objeto: Hielo",
 		["아이템 방울 방패"] = "Objeto: Escudo de Campana",
+		["{ma}월 {da}일 ~ {mb}월 {db}일"] = "{1}/{2} ~ {3}/{4}",
+		["레이스"] = "Carrera",
+		["보상(하루 {d}판): 들어오면 눈꽃 {fin} · 못 들어오면 {dnf} · 둘 이상 들어온 판의 # · # · #등 +{a} · +{b} · +{c}"] = "Premios ({1} carreras/día): al llegar {2} Copos de Nieve · sin llegar {3} · puestos # · # · # ganan +{4} · +{5} · +{6} si llegan 2 o más",
+		["칭호 「{ta}」 완주 {f}/{fn} · 「{tb}」 #등 {w}/{wn}"] = "Título '{1}' llegadas {2}/{3} · '{4}' puesto # {5}/{6}",
+		["선물 상자의 아이템: 당근(빨라진다) · 눈덩이(앞사람을 멈춘다) · 빙판(뒤에 깐다) · 방울 방패(한 번 막는다)"] = "Objetos de las cajas: Zanahoria (acelera) · Bola de nieve (frena al de delante) · Hielo (se deja detrás) · Escudo de Campana (bloquea una vez)",
+		["루돌프 레이싱이 열려 있지 않다"] = "La Carrera de Rodolfo no está abierta",
+		["지금은 열려 있지 않다"] = "No está abierta ahora",
+		["썰매로 세 바퀴 — 아이템 · 눈꽃 · 칭호"] = "3 vueltas en trineo — objetos · Copos de Nieve · títulos",
 	},
 }

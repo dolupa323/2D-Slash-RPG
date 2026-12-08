@@ -9138,5 +9138,13 @@ return {
 		["아이템 눈덩이"] = "Item: Snowball",
 		["아이템 빙판"] = "Item: Ice",
 		["아이템 방울 방패"] = "Item: Bell Shield",
+		["{ma}월 {da}일 ~ {mb}월 {db}일"] = "{1}/{2} ~ {3}/{4}",
+		["레이스"] = "Race",
+		["보상(하루 {d}판): 들어오면 눈꽃 {fin} · 못 들어오면 {dnf} · 둘 이상 들어온 판의 # · # · #등 +{a} · +{b} · +{c}"] = "Rewards ({1} races/day): finish {2} Snowflakes · not finished {3} · places # · # · # get +{4} · +{5} · +{6} when 2+ finish",
+		["선물 상자의 아이템: 당근(빨라진다) · 눈덩이(앞사람을 멈춘다) · 빙판(뒤에 깐다) · 방울 방패(한 번 막는다)"] = "Gift box items: Carrot (speed up) · Snowball (stops the racer ahead) · Ice (drop behind) · Bell Shield (blocks once)",
+		["루돌프 레이싱이 열려 있지 않다"] = "Rudolph Race is not open",
+		["지금은 열려 있지 않다"] = "Not open right now",
+		["썰매로 세 바퀴 — 아이템 · 눈꽃 · 칭호"] = "3 laps by sleigh — items · Snowflakes · titles",
+		["칭호 「{ta}」 완주 {f}/{fn} · 「{tb}」 #등 {w}/{wn}"] = "Title '{1}' finishes {2}/{3} · '{4}' #st place {5}/{6}",
 	},
 }

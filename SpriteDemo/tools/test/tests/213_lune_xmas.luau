@@ -239,7 +239,6 @@ do
 		button = function(parent, text, x, y, w, onClick, opts)
 			local b = { frame = frame("Button"), parent = parent, text = text, x = x, y = y, w = w, enabled = true, click = onClick, opts = opts or {} }
 			function b.setEnabled(_, on) b.enabled = on end
-			function b.setText(_, v) b.text = v end
 			table.insert(buttons, b)
 			return b
 		end,
@@ -259,30 +258,12 @@ do
 		local acct, h, t = account()
 		local now = at(2026, 12, 25, 9)
 		local did = 0
-		-- 루돌프 레이싱의 줄(2026-12-08 S680): 서버가 준 판 · 줄에 선 동안의 q · 그 시계
-		local RACE_W = req("ReplicatedStorage/shared/lune/sim/race").WORDS
-		local rv = { on = true, queued = false, racing = false, today = 2, daily = 5, best = 10520 } :: any
-		local rq = nil :: any
-		local raceDid = {}
 		local ctx = {
 			xmas = function() return Xmas.view(t, now) end,
 			xmasDo = function(what)
 				did += 1
 				local n = Xmas.claim(t, acct, h, now)
 				return { ok = n > 0, msg = if n > 0 then D.words.done else D.words.none, what = what }
-			end,
-			race = function() return rv, rq, 100 end,
-			raceFetch = function() end,
-			raceDo = function(what)
-				table.insert(raceDid, what)
-				if what == "join" then
-					rq = { n = 8, max = 8, leftAt = 120, at = 1 }
-					rv.queued = true
-					return { ok = true, msg = RACE_W.joined, view = rv }
-				end
-				rq = nil
-				rv.queued = false
-				return { ok = true, msg = RACE_W.left, view = rv }
 			end,
 		}
 		table.clear(texts)
@@ -326,51 +307,6 @@ do
 			end
 		end
 		fits(code .. " 25일")
-		-- 루돌프 레이싱의 줄: 이름 · 오늘 n/5판 · 내 최고 기록 · 「참가」 → 「그만」(출발까지의 초) → 「참가」 · 닫힘 · 달리는 중
-		local raceRow, raceBtn = nil, nil
-		for _, b in boxes do
-			if b.Name == "RudolphRace" then
-				raceRow = b
-			end
-		end
-		for _, b in buttons do
-			if b.frame.Name == "RaceJoin" then
-				raceBtn = b
-			end
-		end
-		expect(raceRow ~= nil and raceBtn ~= nil, code .. ": 크리스마스 창에 루돌프 레이싱의 줄 · 「참가」")
-		local function raceText()
-			for _, it in texts do
-				if it.parent == raceRow and it.value ~= RACE_W.name then
-					return it.value
-				end
-			end
-			return nil
-		end
-		local function has(text, part)
-			return type(text) == "string" and string.find(text, part, 1, true) ~= nil
-		end
-		expect(has(raceText(), "2/5") and has(raceText(), "1:45.20") and raceBtn.text == RACE_W.join and raceBtn.enabled, code .. ": 오늘 2/5판 · 내 최고 기록 1:45.20 · 「참가」 켜짐 — " .. tostring(raceText()))
-		raceBtn.click()
-		eq(raceDid[1], "join", code .. ": 「참가」 = 서버에 join")
-		expect(raceBtn.text == RACE_W.cancel and raceBtn.enabled and has(raceText(), "8/8") and has(raceText(), "20"), code .. ": 줄에 서면 「그만」 · 기다리는 사람 8/8 · 출발까지 20초 — " .. tostring(raceText()))
-		fits(code .. " 레이스 줄에 섬")
-		rq.leftAt = 105
-		bound.LuneXmasWindow()
-		expect(has(raceText(), "5"), code .. ": 출발까지의 초가 줄어든다(그림마다) — " .. tostring(raceText()))
-		raceBtn.click()
-		eq(raceDid[2], "cancel", code .. ": 「그만」 = 서버에 cancel")
-		expect(raceBtn.text == RACE_W.join, code .. ": 그만두면 다시 「참가」")
-		rv.on = false
-		view.refresh()
-		expect(not raceBtn.enabled and raceText() == RACE_W.closed, code .. ": 크리스마스가 아니면 「참가」 꺼짐 · 크리스마스에만 열린다")
-		fits(code .. " 레이스 닫힘")
-		rv.on, rv.racing = true, true
-		view.refresh()
-		expect(not raceBtn.enabled and raceText() == RACE_W.racing, code .. ": 달리는 동안 「참가」 꺼짐")
-		fits(code .. " 레이스 달리는 중")
-		rv.racing = false
-		view.refresh()
 		-- 칸 안의 자리: 보상 그림 한 줄이 보상 글 위에서 끝난다 · 칸 밖으로 나가지 않는다
 		for _, p in pics do
 			local card = p.parent

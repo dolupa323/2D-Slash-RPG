@@ -8117,7 +8117,7 @@ function World.start()
 				return home, sc.spawn.x, sc.spawn.y
 			end,
 			open = function(s): boolean
-				return s.acct ~= nil and s.acct.wn ~= nil and Xmas.on(Xmas.nowOf(s.acct.wn)) -- (관리자의 이벤트 미리 보기면 그 날짜 — Winter.nowOf)
+				return s.acct ~= nil and s.acct.wn ~= nil and require(lune.sim.race).on(Xmas.nowOf(s.acct.wn)) -- (12월 8일 ~ 1월 27일 — 크리스마스와 따로 · 관리자의 이벤트 미리 보기면 그 날짜: Winter.nowOf)
 			end,
 			at = function(s): number
 				return Xmas.nowOf(s.acct and s.acct.wn)

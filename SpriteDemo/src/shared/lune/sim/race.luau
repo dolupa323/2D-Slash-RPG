@@ -510,6 +510,23 @@ end
 function Race.day(at: number): number
 	return math.floor((at + WN.xmas.tz * 3600) / 86400)
 end
+-- [연, 월, 일]의 날 번호(한국 시간 — Race.day와 같은 셈)
+function Race.dayAt(ymd): number
+	local y, m, d = ymd[1], ymd[2], ymd[3]
+	if m <= 2 then
+		y -= 1
+	end
+	local era = math.floor(y / 400)
+	local yoe = y - era * 400
+	local doy = math.floor((153 * (m + (if m > 2 then -3 else 9)) + 2) / 5) + d - 1
+	return era * 146097 + yoe * 365 + math.floor(yoe / 4) - math.floor(yoe / 100) + doy - 719468
+end
+-- 레이스가 열렸나(2026-12-08 사용자 "그냥 바로열리는 추가이벤트개념으로" — 크리스마스 사흘이 아니라 D.from 0시 ~ D.to 끝 · 한국 시간)
+--  at = 그 계정의 지금(관리자의 이벤트 미리 보기면 옮긴 시계 — 서버 world.luau가 준다)
+function Race.on(at: number): boolean
+	local day = Race.day(at)
+	return day >= Race.dayAt(D.from) and day <= Race.dayAt(D.to)
+end
 -- 오늘 보상을 받은 판 수(날이 바뀌었으면 0)
 function Race.today(t, at: number): number
 	local rc = Race.rec(t)

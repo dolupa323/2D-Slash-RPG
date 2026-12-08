@@ -30,9 +30,25 @@ end
 -- 창의 속(폭 · 높이): 지금 보이는 배너의 수만큼(없으면 한 칸의 높이에 「열린 이벤트가 없습니다」)
 -- 관리자인가(boot가 내 상태를 받을 때 정한다): 관리자에게만 창 맨 아래에 「관리자 미리 보기」 줄(2026-11-24 밤 — 날짜와 상관없이 이벤트를 열어 본다 · 이 계정만)
 EventWindow.admin = false
+-- 배너 칸의 높이(n개) · 보이는 칸의 높이(S.maxN개까지 — 그보다 많으면 배너 칸이 세로로 스크롤한다: 2026-12-08 S680 루돌프 레이싱이 늘어 폰의 높이를 넘었다)
+function EventWindow.listH(n: number): number
+	return n * S.h + math.max(0, n - 1) * S.gap
+end
+-- 관리자 줄의 날짜 단추: 한 줄에 몇 개(단추 하나가 34점보다 좁아지면 두 줄 — 2026-12-08 S680: 레이스의 첫날 12-08이 더해져 열 개가 되자 「12-24」가 단추에 들지 않았다)
+function EventWindow.datesPerRow(n: number): number
+	if n > 1 and (S.w - (n - 1) * 4) / n < 34 then
+		return math.ceil(n / 2)
+	end
+	return math.max(1, n)
+end
+-- 관리자 줄의 높이(날짜 단추가 두 줄이면 한 줄만큼 높다)
+function EventWindow.adminH(): number
+	local n = #EventTab.keyDates()
+	return S.adminH + (if EventWindow.datesPerRow(n) < n then S.adminBtnH + 4 else 0)
+end
 function EventWindow.size()
 	local n = math.max(1, #EventTab.list())
-	return S.w, n * S.h + (n - 1) * S.gap + S.foot + (if EventWindow.admin then S.adminH else 0)
+	return S.w, EventWindow.listH(math.min(n, S.maxN or n)) + S.foot + (if EventWindow.admin then EventWindow.adminH() else 0)
 end
 
 -- 날짜 단추의 글 「12-03」 · 서버에 보내는 글 「2026-12-03」
@@ -163,15 +179,18 @@ function EventWindow.build(body: Frame, ctx, w: number, h: number)
 		local label = if on and today then Format.fill(W.adminOn, { ma = today[2], da = today[3] }) elseif on then "…" else W.adminNone
 		Ui.text(parent, label, 134, y, w - 134, { align = "right", color = if on then C.gold else C.dim })
 		local n = #days
-		local bw = math.floor((w - (n - 1) * 4) / math.max(1, n))
+		local per = EventWindow.datesPerRow(n)
+		local bw = math.floor((w - (per - 1) * 4) / per)
 		for i, day in days do
-			local b = Ui.button(parent, EventWindow.dateLabel(day), (i - 1) * (bw + 4), y + 14, bw, function()
+			local col, row = (i - 1) % per, math.floor((i - 1) / per)
+			local b = Ui.button(parent, EventWindow.dateLabel(day), col * (bw + 4), y + 14 + row * (S.adminBtnH + 4), bw, function()
 				if ctx.eventPreview then
 					ctx.eventPreview(EventWindow.dateText(day))
 				end
 			end, { h = S.adminBtnH, font = "small", main = today == day })
 			b.frame.Name = "Date_" .. EventWindow.dateLabel(day)
 		end
+		y += math.floor((n - 1) / per) * (S.adminBtnH + 4) -- (두 줄이면 「끔」 · 「기록 지우기」가 한 줄 아래로)
 		local off = Ui.button(parent, W.adminOff, 0, y + 14 + S.adminBtnH + 4, 60, function()
 			if ctx.eventPreview then
 				ctx.eventPreview("")
@@ -238,10 +257,15 @@ function EventWindow.build(body: Frame, ctx, w: number, h: number)
 		if #list == 0 then
 			Ui.text(holder :: Frame, W.empty, 0, math.floor((S.h - Ui.M.small) / 2), w, { align = "center", color = C.dim })
 		end
-		for i, st in list do
-			banner(holder :: Frame, st, (i - 1) * (S.h + S.gap))
+		-- 배너가 S.maxN개보다 많으면 배너 칸만 스크롤(아래 안내 줄 · 관리자 줄은 그대로 · 오른쪽 끝 3점 = 민트 막대)
+		local into: Instance = holder :: Frame
+		if S.maxN and #list > S.maxN then
+			into = Ui.scroll(holder :: Frame, 0, 0, w, EventWindow.listH(S.maxN), EventWindow.listH(#list))
 		end
-		local adminH = if EventWindow.admin then S.adminH else 0
+		for i, st in list do
+			banner(into :: any, st, (i - 1) * (S.h + S.gap))
+		end
+		local adminH = if EventWindow.admin then EventWindow.adminH() else 0
 		Ui.text(holder :: Frame, W.foot, 0, h - adminH - Ui.M.small - 1, w, { color = C.dim })
 		if EventWindow.admin then
 			adminRow(holder :: Frame, h - adminH + 4)
