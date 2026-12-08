@@ -1601,6 +1601,13 @@ return {
 				check = { "#F2F2F2", "#2B2B35" },
 			},
 			marks = { start = "gate", cp = "axebanner" },
+			art = {
+				cp = { "amb_xr_cp1", "amb_xr_cp2", "amb_xr_cp3", "amb_xr_cp4" },
+				box = "amb_xr_box",
+				ball = "amb_xr_ball",
+				trap = "amb_xr_trap",
+				item = { carrot = "amb_xr_carrot", snowball = "amb_xr_snowball", ice = "amb_xr_ice", bell = "amb_xr_bell" },
+			},
 			flash = { every = 0.5, on = 0.12 },
 			words = {
 				name = "루돌프 레이싱",

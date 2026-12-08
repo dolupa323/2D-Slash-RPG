@@ -9130,5 +9130,13 @@ return {
 		["{n}바퀴"] = "Lap {1}",
 		["아직 기록이 없다"] = "No records yet",
 		["칭호 「{name}」을 받았다!"] = "Title '{1}' earned!",
+		["레이스 깃발 #"] = "Race Flag #",
+		["레이스 선물 상자"] = "Race Gift Box",
+		["레이스 눈덩이"] = "Race Snowball",
+		["레이스 빙판"] = "Race Ice Patch",
+		["아이템 당근"] = "Item: Carrot",
+		["아이템 눈덩이"] = "Item: Snowball",
+		["아이템 빙판"] = "Item: Ice",
+		["아이템 방울 방패"] = "Item: Bell Shield",
 	},
 }

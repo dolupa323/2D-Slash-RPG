@@ -9129,5 +9129,13 @@ return {
 		["{n}바퀴"] = "Vuelta {1}",
 		["아직 기록이 없다"] = "Aún no hay récords",
 		["칭호 「{name}」을 받았다!"] = "¡Obtuviste el título '{1}'!",
+		["레이스 깃발 #"] = "Bandera de carrera #",
+		["레이스 선물 상자"] = "Caja de regalo de carrera",
+		["레이스 눈덩이"] = "Bola de nieve de carrera",
+		["레이스 빙판"] = "Placa de hielo de carrera",
+		["아이템 당근"] = "Objeto: Zanahoria",
+		["아이템 눈덩이"] = "Objeto: Bola de nieve",
+		["아이템 빙판"] = "Objeto: Hielo",
+		["아이템 방울 방패"] = "Objeto: Escudo de Campana",
 	},
 }
