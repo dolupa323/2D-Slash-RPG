@@ -81,7 +81,7 @@ for _, s in SPEC do
 				expect(Gacha.box(def.box).kind == "pet" and g.pct == 3, s.id .. ": 펫 쿠폰 3%")
 			elseif def and def.cos == s.look then
 				looks += 1
-				expect(Gacha.box(def.box).kind == s.lookKind and g.pct == 2, s.id .. ": 꾸밈 쿠폰 2%")
+				expect(Gacha.box(def.box).kind == s.lookKind and g.pct == 5, s.id .. ": 꾸밈 쿠폰 5%(2026-12-09 S688 — 전에는 2%)")
 			end
 		end
 	end
