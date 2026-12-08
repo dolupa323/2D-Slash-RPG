@@ -230,7 +230,7 @@ function Winter.pack(t)
 		snow = t.snow or 0, -- 마을 눈싸움에서 맞힌 수(2026-11-28 — sim/snowball.luau)
 		xm = require(script.Parent.xmas).pack(t.xm), -- 크리스마스의 받은 선물(2026-11-28 — sim/xmas.luau)
 		sr = require(script.Parent.santa).pack(t.sr), -- 산타 레이드(2026-12-02 — sim/santa.luau: 그날 받은 수 · 쓰러뜨린 수 · 썰매)
-		rc = require(script.Parent.race).pack(t.rc), -- 루돌프 레이싱(2026-12-08 S680 — sim/race.luau: 그날 받은 판 · 완주 · 1등 · 가장 빠른 기록)
+		rc = require(script.Parent.race).pack(t.rc), -- 루돌프 레이싱(2026-12-08 S680 · 2026-12-09 S686 혼자 달리기 — sim/race.luau: 그날 받은 판 · 달린 판 · 가장 높은 점수)
 		mo = More.pack(t.mo), -- 겨울 내내(2026-12-01 — sim/winterMore.luau)
 	}
 end

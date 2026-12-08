@@ -1,355 +1,285 @@
--- 「달의 계승자」 — 루돌프 레이싱의 서버(server/lune/modules/raceGame.luau — 2026-12-08 S680 사용자 "루돌프레이싱 개발들어가고 … 크레이지아케이드 레이싱맵같은거").
---  ① 줄(참가 · 이미 · 닫힘 · 데려갈 수 없는 곳 · 그만)
---  ② 모으기(20초 — 혼자라도) → 한 방으로 한꺼번에 · 출발 자리 · 썰매 · 「start」 · 줄이 빈다
---  ③ 화면이 열릴 때까지 기다림 → 3 · 2 · 1 → 출발 전에는 앞으로 못 감
---  ④ 둘이 진짜 움직임으로 3바퀴 → 골인 → 결과 · 눈꽃(1등 · 2등의 덤) · 오늘의 판 · 기록판 → 20초 뒤 들어오기 전의 자리로
---  ⑤ 가득 차면 5초 뒤 출발 · 아홉째는 다음 판
---  ⑥ 도중에 「나가기」 · 다른 길로 방을 떠남 · 접속 끊김 = 나간 것(보상 없음) · 모두 나가면 판을 닫는다
---  ⑦ 가방이 차면 눈꽃 없이 그 판을 되돌린다 ⑧ 출발할 때 데려갈 수 없는 곳이면 줄에서 뺀다
+-- 「달의 계승자」 — 루돌프 레이싱의 서버(server/lune/modules/raceGame.luau) — 혼자 달리는 미니게임
+--  (2026-12-09 S686 사용자 "지금 루돌프레이싱 맵구조가 이상해 그냥 혼자하는 미니게임으로 고군분투,쿠키런같은느낌으로만들어" — 2026-12-08 S680의 줄 · 방 · 세 바퀴 시험은 뺐다)
+--  ① 창의 판(view) ② 판 열기(닫힘 · 마을 밖 · 죽음 · 씨앗) ③ 판 끝: 서버가 같은 씨앗 · 같은 기록으로 다시 달린 점수 → 눈꽃 · 오늘의 판 · 최고 · 기록판
+--  ④ 받지 않는 기록(다른 판 번호 · 틀린 기록 · 차례가 거꾸로 · 빨리 감은 판 · 이미 끝낸 판) ⑤ 하루 5판 · 다음 날 · 짧은 판 · 가방이 찼을 때
+--  ⑥ 칭호(한 판 1500점 · 10판) ⑦ 게임을 끄면 판을 버린다 ⑧ 기록판은 오늘 것만 · 이름마다 하나
 local Race = req("ReplicatedStorage/shared/lune/sim/race")
 local Winter = req("ReplicatedStorage/shared/lune/sim/winter")
-local Xmas = req("ReplicatedStorage/shared/lune/sim/xmas")
-local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-local P = req("ReplicatedStorage/shared/lune/sim/physics")
-local G = req("ReplicatedStorage/shared/lune/config/game")
 local RG = req("ServerScriptService/server/lune/modules/raceGame")
 local D = Race.DATA
 local W = D.words
-local sc = SCENES.scenes[D.scene]
+local HZ = Race.HZ
+local DAY0 = Race.dayAt(D.from)
+local function atDay(k: number): number -- 이벤트 k일째의 낮(한국 시간으로 그날)
+	return (DAY0 + k) * 86400 + 3 * 3600
+end
 
-local now = 0
-local AT = Xmas.FROM + 3600
-local seed = 11
-local function rnd()
-	seed = (seed * 48271) % 2147483647
-	return seed / 2147483647
-end
-local fired, roomFired, titled, coins, sess = {}, {}, {}, {}, {}
-local rooms = 0
-local function person(uid: number, name: string, scene: string?)
-	local s = { player = { UserId = uid }, name = name, hero = { id = uid, class = "riven", alive = true, x = 300 + uid, y = 176, home = "town" }, acct = { wn = Winter.new() }, scene = scene or "r1a1" }
-	sess[uid] = s
-	return s
-end
-local deps
-deps = {
-	session = function(uid)
-		return sess[uid]
-	end,
-	fire = function(name, player, kind, v)
-		table.insert(fired, { name = name, uid = player.UserId, kind = kind, v = v })
-	end,
-	toRoom = function(key, name, kind, v)
-		table.insert(roomFired, { key = key, kind = kind, v = v })
-		for uid, s in sess do
-			if s.scene == key then
-				table.insert(fired, { name = name, uid = uid, kind = kind, v = v })
+-- 시험 252와 같은 손: 다음 발판의 jumpAt에서 누르고 · 넓은 틈이면 오래 누르고 · 아니면 내려올 때 한 번 더 · 땅의 장애물은 jumpAt에서 뛴다
+local function bot(seed: number, maxT: number, opts: any?)
+	opts = opts or {}
+	local st = Race.new(seed)
+	local log = {}
+	local holding, twice = false, false
+	local doneObs = {}
+	while not st.over and st.t < maxT and not (opts.untilX and st.x >= opts.untilX) do
+		local codes = {}
+		local c = st.c
+		if st.ground and holding then
+			table.insert(codes, 2)
+			holding, twice = false, false
+		end
+		if st.ground then
+			local np = c.plats[st.pi + 1]
+			local want = np ~= nil and st.x >= np.jumpAt
+			for i = st.oi, math.min(#c.obs, st.oi + 3) do
+				local o = c.obs[i]
+				if o.k ~= "roof" and not doneObs[i] and st.x >= o.jumpAt and st.x < o.x + o.w then
+					doneObs[i] = true
+					want = true
+				end
 			end
+			if want then
+				table.insert(codes, 1)
+				holding = true
+				twice = not (np ~= nil and np.wide and st.x >= np.jumpAt)
+			end
+		elseif holding and not twice and st.vy >= 0 then
+			table.insert(codes, 2)
+			table.insert(codes, 1)
+			twice = true
 		end
-	end,
-	moveGroup = function(list)
-		for _, m in list do
-			m[1].scene, m[1].hero.x, m[1].hero.y = m[2], m[3], m[4]
+		for _, code in codes do
+			table.insert(log, Race.encode(st.t, code))
 		end
+		Race.tick(st, codes)
+	end
+	return st, log
+end
+
+local T, AT = 0, atDay(2)
+local rv = 0.25
+local gave, titled = {}, {}
+local saved = 0
+local function person(uid: number, name: string)
+	return { player = { UserId = uid }, name = name, acct = { wn = Winter.new() }, town = true, alive = true, full = false }
+end
+local deps = {
+	open = function(_s)
+		return Race.on(AT)
 	end,
-	-- (world.luau place: 레이스의 방이 아닌 곳으로 옮기면 그 판에서 나간 것 — 같은 법)
-	moveTo = function(s, key, x, y)
-		if s.race and SCENES.base(key) ~= "xm_race" then
-			RG.left(s, deps)
-		end
-		s.scene, s.hero.x, s.hero.y = key, x, y
+	canRun = function(s)
+		return s.town and s.alive
 	end,
-	newRoom = function()
-		rooms += 1
-		return "xm_race#" .. rooms
-	end,
-	canPull = function(s)
-		return s.hero.alive and not s.blocked and not s.race
-	end,
-	placeOk = function(key)
-		return not string.find(key, "xm_race", 1, true)
-	end,
-	home = function(s)
-		return "town", 100, 176
-	end,
-	open = function(s)
-		return not s.closed
-	end,
-	at = function(s)
-		return AT + now
+	at = function(_s)
+		return AT
 	end,
 	clock = function()
-		return now
+		return T
 	end,
-	rng = rnd,
+	rng = function()
+		return rv
+	end,
 	give = function(s, n)
 		if s.full then
 			return false
 		end
-		coins[s.player.UserId] = (coins[s.player.UserId] or 0) + n
+		gave[s.player.UserId] = (gave[s.player.UserId] or 0) + n
 		return true
 	end,
 	title = function(s, id)
 		table.insert(titled, { uid = s.player.UserId, id = id })
 	end,
-	saveSoon = function() end,
-	sendWho = function() end,
+	saveSoon = function()
+		saved += 1
+	end,
+	name = function(s)
+		return s.name
+	end,
 }
-local function reset()
-	table.clear(RG.queue)
-	RG.queueAt, RG.fullAt = nil, nil
-	table.clear(RG.races)
-	table.clear(RG.at)
-	table.clear(RG.board)
-	table.clear(fired)
-	table.clear(roomFired)
-	table.clear(titled)
-	table.clear(coins)
-	table.clear(sess)
-end
-local function lastTo(uid, kind)
-	for i = #fired, 1, -1 do
-		if fired[i].uid == uid and fired[i].kind == kind then
-			return fired[i].v
+local function titledOf(uid: number, id: string): number
+	local n = 0
+	for _, e in titled do
+		if e.uid == uid and e.id == id then
+			n += 1
 		end
 	end
-	return nil
+	return n
 end
-local function step(secs: number)
-	local t = 0
-	while t < secs - 1e-9 do
-		now += 0.2
-		t += 0.2
-		RG.step(deps)
-	end
+-- 판을 열고 손(bot)으로 달린 뒤 끝을 보낸다 → 서버의 대답 · 손이 달린 판(st)
+local function play(s, seedPick: number?, maxT: number?)
+	rv = seedPick or rv
+	local r = RG.on(s, "start", nil, deps)
+	assert(r.ok, "판이 열리지 않았다: " .. tostring(r.msg))
+	local st, log = bot(r.seed, maxT or HZ * D.limit)
+	T += D.ready + st.t / HZ + 0.5
+	local e = RG.on(s, "end", { id = r.id, n = st.t, log = log }, deps)
+	return e, st, r
 end
 
--- ① 줄
+-- ① 창의 판: 처음엔 아무것도 없다
 do
-	reset()
-	now = 0
-	local a, b = person(1, "가람"), person(2, "나래")
-	local v = RG.on(a, "view", nil, deps)
-	expect(v.ok and v.view.on and v.view.queued == false and v.view.today == 0 and v.view.daily == D.reward.daily, "창의 레이스 칸")
-	local j = RG.on(a, "join", nil, deps)
-	expect(j.ok and j.view.queued == 1, "참가 → 줄의 첫째")
-	eq(lastTo(1, "queue").n, 1, "기다리는 사람에게 줄의 수")
-	eq(RG.on(a, "join", nil, deps).msg, W.already, "이미 줄에 섰다")
-	b.closed = true
-	eq(RG.on(b, "join", nil, deps).msg, W.off, "열리지 않은 때")
-	b.closed, b.blocked = false, true
-	eq(RG.on(b, "join", nil, deps).msg, W.cant, "보스 · 던전 · 이야기의 방에서는 줄을 서지 못한다")
-	b.blocked = false
-	local c = RG.on(a, "cancel", nil, deps)
-	expect(c.ok and c.view.queued == false, "그만 → 줄에서 빠진다")
-	eq(RG.queueAt, nil, "빈 줄")
+	local s = person(1, "Garam")
+	local v = RG.on(s, "view", nil, deps).view
+	expect(v.on == true and v.running == false and v.today == 0 and v.daily == D.reward.daily and v.best == 0 and v.f == 0 and #v.board == 0, "처음의 창: 열림 · 오늘 0판 · 최고 0 · 기록판 빔")
 end
 
--- 썰매 한 대(시험 252와 같은 몸놀림): 언덕에서는 오른쪽 · 굴에서는 왼쪽 · 막히면 뛴다
-local function newBot(s)
-	return { s = s, body = { x = s.hero.x, y = s.hero.y, vx = 0, vy = 0, ground = true, air = 0 }, rejects = 0 }
+-- ② 판 열기
+do
+	local s = person(2, "Daon")
+	AT = atDay(-1)
+	local r = RG.on(s, "start", nil, deps)
+	expect(not r.ok and r.msg == W.off and RG.runs[2] == nil, "이벤트 전날: 「" .. W.off .. "」")
+	AT = atDay(Race.dayAt(D.to) - DAY0 + 1)
+	r = RG.on(s, "start", nil, deps)
+	expect(not r.ok and r.msg == W.off, "이벤트가 끝난 다음 날: 열지 않는다")
+	AT = atDay(2)
+	s.town = false
+	r = RG.on(s, "start", nil, deps)
+	expect(not r.ok and r.msg == W.town and RG.runs[2] == nil, "마을 밖: 「" .. W.town .. "」")
+	s.town, s.alive = true, false
+	r = RG.on(s, "start", nil, deps)
+	expect(not r.ok and r.msg == W.town, "죽어 있으면 열지 않는다")
+	s.alive = true
+	rv = 0.25
+	r = RG.on(s, "start", nil, deps)
+	expect(r.ok and typeof(r.id) == "number" and typeof(r.seed) == "number" and r.seed >= 1 and r.seed < 2147483647 and r.seed == math.floor(r.seed), "마을에서 연다: 판 번호 · 씨앗(1 ~ 2147483646)")
+	expect(r.view.running == true and RG.runs[2] and RG.runs[2].id == r.id and RG.runs[2].seed == r.seed and RG.runs[2].at == T, "서버가 판을 적어 둔다(번호 · 씨앗 · 연 때)")
+	rv = 0.75
+	local r2 = RG.on(s, "start", nil, deps)
+	expect(r2.ok and r2.id ~= r.id and r2.seed ~= r.seed and RG.runs[2].id == r2.id, "다시 열면(「한 번 더」) 새 판 · 다른 씨앗 — 앞의 판은 버린다")
+	local e = RG.on(s, "end", { id = r.id, n = 10, log = {} }, deps)
+	expect(not e.ok and e.msg == W.lost and RG.runs[2] and RG.runs[2].id == r2.id, "버린 판의 끝은 받지 않는다(지금 판은 그대로)")
+	RG.left(s, deps)
 end
-local function drive(b, r)
-	local body = b.body
-	local dir = if body.y <= 200 then 1 else -1
-	local blocked = P.solidBox(sc, body.x + dir * 3, body.y)
-	local jump = (blocked and body.ground) or (blocked and not body.ground and (body.air or 0) < G.AIR_JUMPS and body.vy > -40)
-	local frozen = r and now < r.stunTill and now - r.stunAt > 0.3
-	local mul = if r then Race.speedMul(r, now) else D.speed
-	return { mx = if frozen then 0 else dir, jump = jump and not frozen, speed = mul }
+
+-- ③ 판 끝: 서버가 다시 달려 정한다
+local firstScore = 0
+do
+	local s = person(3, "Narae")
+	local e, st = play(s, 0.31)
+	expect(e.ok and e.res, "끝: 받았다")
+	local res = e.res
+	firstScore = res.score
+	eq(res.score, Race.score(st), "서버가 다시 달린 점수 = 화면(손)이 달린 점수")
+	eq(res.m, Race.meters(st), "거리(m)")
+	eq(res.flakes, st.flakes, "눈송이")
+	expect(res.score >= D.titles.score.n, ("손은 한 판에 %d점을 넘긴다(%d점 · %dm · %.0f초)"):format(D.titles.score.n, res.score, res.m, st.t / HZ))
+	eq(res.coin, Race.coin(res.score), "눈꽃 = 점수 / " .. D.reward.per .. "(" .. D.reward.min .. " ~ " .. D.reward.max .. ")")
+	eq(gave[3], res.coin, "그 눈꽃이 가방에 들어갔다")
+	expect(res.cut == false and res.newBest == true and res.best == res.score and res.today == 1 and res.daily == D.reward.daily, "첫 판: 최고 기록 · 오늘 1판")
+	eq(res.board, 1, "오늘의 기록 1등")
+	expect(s.dirty == true and saved > 0, "저장을 부른다")
+	expect(RG.runs[3] == nil and e.view.running == false and e.view.today == 1 and e.view.best == res.score and e.view.f == 1, "판이 닫히고 창의 판이 바뀐다")
+	expect(#e.view.board == 1 and e.view.board[1].name == "Narae" and e.view.board[1].score == res.score, "기록판에 이름 · 점수")
+	eq(titledOf(3, D.titles.score.id), 1, "칭호 「" .. D.titles.score.id .. "」(한 판 " .. D.titles.score.n .. "점)")
+	eq(titledOf(3, D.titles.runs.id), 0, "10판 칭호는 아직")
+	local again = RG.on(s, "end", { id = 1, n = 10, log = {} }, deps)
+	expect(not again.ok and again.msg == W.lost and gave[3] == res.coin, "끝낸 판을 다시 보내도 받지 않는다(눈꽃 그대로)")
+	-- 더 낮은 점수의 판: 최고 · 기록판의 자리는 그대로
+	local e2 = play(s, 0.5, HZ * 20)
+	expect(e2.ok and e2.res.score < res.score and e2.res.newBest == false and e2.res.best == res.score and e2.res.board == false, "낮은 판: 최고 · 기록판 그대로")
+	eq(e2.res.today, 2, "그래도 오늘 2판(보상)")
 end
--- 0.1초 동안 모두를 움직이고 자리를 알린다(서버가 받지 않으면 서버가 아는 자리로 되돌아간다 — Warp)
-local function tick(bots, st, go: boolean)
-	for _ = 1, 6 do
-		for _, b in bots do
-			if go and b.s.scene == st.key then
-				P.step(sc, b.body, drive(b, st.racers[b.s.player.UserId]), 1 / 60)
-			end
+
+-- ④ 받지 않는 기록
+do
+	local s = person(4, "Bora")
+	local function open()
+		local r = RG.on(s, "start", nil, deps)
+		assert(r.ok)
+		return r
+	end
+	local r = open()
+	local e = RG.on(s, "end", { id = r.id + 1, n = 10, log = {} }, deps)
+	expect(not e.ok and e.msg == W.lost and RG.runs[4] ~= nil, "다른 판 번호: 받지 않는다(판은 그대로)")
+	e = RG.on(s, "end", "x", deps)
+	expect(not e.ok and RG.runs[4] ~= nil, "표가 아닌 것: 받지 않는다")
+	e = RG.on(s, "end", { id = r.id, n = 10, log = { "a" } }, deps)
+	expect(not e.ok and e.msg == W.lost and RG.runs[4] == nil, "틀린 기록: 받지 않고 판을 버린다")
+	r = open()
+	e = RG.on(s, "end", { id = r.id, n = 100, log = { Race.encode(50, 1), Race.encode(20, 2) } }, deps)
+	expect(not e.ok and RG.runs[4] == nil, "차례가 거꾸로인 기록: 받지 않는다")
+	r = open()
+	e = RG.on(s, "end", { id = r.id, n = 100, log = { Race.encode(120, 1) } }, deps)
+	expect(not e.ok and RG.runs[4] == nil, "끝보다 뒤에 누른 기록: 받지 않는다")
+	r = open()
+	e = RG.on(s, "end", { id = r.id, n = D.limit * HZ + 1, log = {} }, deps)
+	expect(not e.ok and RG.runs[4] == nil, "제한 시간보다 긴 판: 받지 않는다")
+	-- 빨리 감기: 연 뒤 (준비 + 10초)가 흘렀으면 (10 + 넉넉히 " .. RG.SLACK .. "초) x 60셈까지만
+	r = open()
+	T += D.ready + 10
+	local most = math.floor((10 + RG.SLACK) * HZ)
+	e = RG.on(s, "end", { id = r.id, n = most + 1, log = {} }, deps)
+	expect(not e.ok and e.msg == W.lost and RG.runs[4] == nil and (gave[4] or 0) == 0, ("빨리 감은 판(%d셈 > %d): 받지 않는다"):format(most + 1, most))
+	r = open()
+	T += D.ready + 10
+	e = RG.on(s, "end", { id = r.id, n = most, log = {} }, deps)
+	expect(e.ok, ("흐른 시간 안의 판(%d셈): 받는다"):format(most))
+	r = open()
+	RG.left(s, deps)
+	e = RG.on(s, "end", { id = r.id, n = 10, log = {} }, deps)
+	expect(RG.runs[4] == nil and not e.ok and e.msg == W.lost, "⑦ 게임을 끄면 달리던 판을 버린다")
+end
+
+-- ⑤ 하루 5판 · 다음 날 · 짧은 판 · 가방
+do
+	local s = person(5, "Haru")
+	local coins = 0
+	for k = 1, D.reward.daily do
+		local e = play(s, 0.1 + k * 0.07, HZ * 30)
+		expect(e.ok and e.res.coin >= D.reward.min and e.res.cut == false and e.res.today == k, ("오늘 %d판째: 눈꽃 %d"):format(k, e.ok and e.res.coin or -1))
+		coins += e.ok and e.res.coin or 0
+	end
+	eq(gave[5], coins, "다섯 판의 눈꽃이 모두 들어갔다")
+	local e = play(s, 0.9, HZ * 30)
+	expect(e.ok and e.res.coin == 0 and e.res.cut == "capped" and e.res.today == D.reward.daily and gave[5] == coins, "여섯째 판: 눈꽃 없음(「" .. W.capped .. "」)")
+	eq(Race.rec(s.acct.wn).f, D.reward.daily + 1, "달린 판(칭호)은 여섯째도 센다")
+	-- 짧은 판(minM m 미만): 세지 않는다
+	local r = RG.on(s, "start", nil, deps)
+	T += D.ready + 1
+	local e2 = RG.on(s, "end", { id = r.id, n = 30, log = {} }, deps)
+	expect(e2.ok and e2.res.m < D.reward.minM and e2.res.cut == "short" and e2.res.coin == 0 and e2.res.board == false and e2.res.newBest == false, ("%dm 못 간 판: 세지 않는다(%dm)"):format(D.reward.minM, e2.ok and e2.res.m or -1))
+	eq(Race.rec(s.acct.wn).f, D.reward.daily + 1, "짧은 판은 달린 판에도 들지 않는다")
+	-- 다음 날
+	AT = atDay(3)
+	local v = RG.on(s, "view", nil, deps).view
+	eq(v.today, 0, "다음 날: 오늘 0판")
+	eq(#v.board, 0, "⑧ 다음 날의 기록판은 빈다(어제 것은 보이지 않는다)")
+	-- 가방이 찼다: 눈꽃 없이 · 오늘의 판도 되돌린다 · 기록은 남는다
+	s.full = true
+	local e3 = play(s, 0.44, HZ * 30)
+	expect(e3.ok and e3.res.coin == 0 and e3.res.cut == "full" and e3.res.today == 0, "가방이 참: 눈꽃 없음 · 오늘의 판도 세지 않는다")
+	expect(e3.res.board == 1, "가방이 차도 기록판에는 오른다")
+	s.full = false
+	local e4 = play(s, 0.45, HZ * 30)
+	expect(e4.ok and e4.res.coin > 0 and e4.res.today == 1, "가방을 비우면 다시 받는다(오늘 1판)")
+	AT = atDay(2)
+end
+
+-- ⑥ 10판 칭호
+do
+	local s = person(6, "Sora")
+	for k = 1, D.titles.runs.n do
+		play(s, 0.05 + k * 0.03, HZ * 12)
+	end
+	expect(Race.rec(s.acct.wn).f >= D.titles.runs.n, "열 판을 달렸다")
+	expect(titledOf(6, D.titles.runs.id) >= 1, "칭호 「" .. D.titles.runs.id .. "」(" .. D.titles.runs.n .. "판)")
+end
+
+-- ⑧ 기록판: 이름마다 가장 높은 것 하나 · 높은 차례
+do
+	local list = RG.board
+	local names = {}
+	for _, e in list do
+		if e.day == Race.day(AT) then
+			expect(not names[e.name], "기록판에 한 이름은 한 번 " .. e.name)
+			names[e.name] = true
 		end
 	end
-	now += 0.1
-	for _, b in bots do
-		local s = b.s
-		if s.scene == st.key then
-			if RG.move(s, s.hero.x, s.hero.y, b.body.x, b.body.y, deps) then
-				s.hero.x, s.hero.y = b.body.x, b.body.y
-			else
-				b.rejects += 1
-				b.body.x, b.body.y = s.hero.x, s.hero.y
-			end
-		end
+	for i = 2, #list do
+		expect(list[i - 1].score >= list[i].score, "기록판은 점수가 높은 차례")
 	end
-	if math.floor(now * 10 + 0.5) % 2 == 0 then
-		RG.step(deps)
-	end
-end
-
--- ② ~ ④ 둘이 한 판
-do
-	reset()
-	now = 0
-	local a, b = person(1, "가람", "r1a1"), person(2, "나래", "town")
-	a.hero.x, b.hero.x = 410, 777
-	RG.on(a, "join", nil, deps)
-	now = 3
-	RG.on(b, "join", nil, deps)
-	step(D.gather - 3 - 0.4)
-	eq(next(RG.races), nil, "모으는 " .. D.gather .. "초 동안은 출발하지 않는다")
-	step(0.6)
-	local id, st = next(RG.races)
-	expect(st ~= nil, D.gather .. "초가 지나면 출발")
-	if not st then
-		return
-	end
-	eq(a.scene, st.key, "가람이 레이스의 방으로")
-	eq(b.scene, st.key, "나래도 같은 방으로")
-	eq(a.race, id, "달리는 판의 표시")
-	eq(a.raceRide, D.sleigh, "모두가 보는 탈것 = 루돌프 썰매")
-	local gx1 = Race.grid(1)
-	eq(a.hero.x, gx1, "먼저 선 사람이 앞자리")
-	local sv = lastTo(1, "start")
-	expect(sv and sv.me == 1 and #sv.racers == 2 and sv.key == st.key, "「start」 — 나 · 달리는 사람들")
-	eq(#RG.queue, 0, "줄이 비었다")
-	eq(RG.on(a, "join", nil, deps).msg, W.racing, "달리는 중에는 다시 줄을 서지 못한다")
-	-- ③ 화면이 열릴 때까지(둘 다 자리를 알릴 때까지)
-	step(1)
-	eq(st.phase, "load", "화면이 열리기를 기다린다")
-	local bots = { newBot(a), newBot(b) }
-	tick(bots, st, false)
-	step(0.2)
-	eq(st.phase, "count", "둘의 화면이 열렸다 → 3 · 2 · 1")
-	eq(lastTo(2, "count").go, D.count, "「count」")
-	expect(not RG.move(a, a.hero.x, a.hero.y, a.hero.x + 30, a.hero.y, deps), "출발 전에는 앞으로 나가지 못한다")
-	step(D.count + 0.2)
-	eq(st.phase, "run", "출발!")
-	-- ④ 3바퀴
-	local guard = 0
-	while st.phase ~= "end" and guard < 3000 * 10 do
-		guard += 1
-		tick(bots, st, true)
-	end
-	eq(st.phase, "end", "판이 끝났다")
-	for i, bt in bots do
-		eq(bt.rejects, 0, "썰매 " .. i .. "의 걸음을 서버가 모두 받았다")
-	end
-	local res = lastTo(1, "result")
-	expect(res ~= nil and #res.rows == 2, "결과판")
-	if res then
-		local r1, r2 = res.rows[1], res.rows[2]
-		expect(r1.fin and r2.fin, "둘 다 골인")
-		eq(r1.coin, D.reward.finish + D.reward.rank[1], "1등 = 완주 + 1등의 덤")
-		eq(r2.coin, D.reward.finish + D.reward.rank[2], "2등 = 완주 + 2등의 덤")
-		eq(coins[r1.uid], r1.coin, "눈꽃이 가방에")
-		eq(r1.today, 1, "오늘 1판")
-		eq(r1.board, 1, "기록판 1위")
-		eq(#res.board, 2, "기록판에 둘")
-		expect(r1.best and r1.best > 0, "가장 빠른 기록")
-		eq(sess[r1.uid].acct.wn.rc.f, 1, "완주 1판이 계정에")
-	end
-	eq(#titled, 0, "칭호는 아직(완주 10판 · 셋 이상의 판에서 1등 3번)")
-	step(D.result - 0.4)
-	eq(a.scene, st.key, "결과를 보는 동안은 방에")
-	step(0.6)
-	eq(a.scene, "r1a1", "가람이 들어오기 전의 맵으로")
-	eq(a.hero.x, 410, "들어오기 전의 자리")
-	eq(b.scene, "town", "나래도")
-	eq(a.race, nil, "판의 표시가 걷혔다")
-	eq(a.raceRide, nil, "썰매도")
-	eq(RG.races[id], nil, "판이 닫혔다")
-	expect(lastTo(1, "bye") ~= nil, "「bye」")
-	local v = RG.on(a, "view", nil, deps).view
-	eq(v.today, 1, "창: 오늘 1판")
-	eq(#v.board, 2, "창: 오늘의 기록판")
-end
-
--- ⑤ 가득 차면 5초 뒤 · 아홉째는 다음 판
-do
-	reset()
-	now = 0
-	local ps = {}
-	for i = 1, D.max + 1 do
-		ps[i] = person(10 + i, "p" .. i)
-		RG.on(ps[i], "join", nil, deps)
-	end
-	expect(RG.fullAt ~= nil, "가득 찼다")
-	step(D.fullWait - 0.2)
-	eq(next(RG.races), nil, "가득 차고 " .. D.fullWait .. "초까지는 기다린다")
-	step(0.4)
-	local _, st = next(RG.races)
-	expect(st ~= nil and #st.list == D.max, "가득 차고 " .. D.fullWait .. "초 → " .. D.max .. "명이 출발")
-	eq(#RG.queue, 1, "아홉째는 줄에 남는다")
-	eq(RG.queue[1], 10 + D.max + 1, "그 사람")
-	expect(RG.queueAt ~= nil and math.abs(RG.queueAt - now) < 0.3, "다음 판을 새로 모은다")
-	eq(lastTo(10 + D.max + 1, "queue").at, 1, "남은 사람에게 줄의 첫째라고")
-end
-
--- ⑥ 도중에 나감
-do
-	reset()
-	now = 0
-	local a, b, c = person(1, "가람"), person(2, "나래"), person(3, "다온")
-	for _, s in { a, b, c } do
-		RG.on(s, "join", nil, deps)
-	end
-	step(D.gather + 0.2)
-	local id, st = next(RG.races)
-	local bots = { newBot(a), newBot(b), newBot(c) }
-	tick(bots, st, false)
-	step(0.2)
-	step(D.count + 0.2)
-	eq(st.phase, "run", "출발")
-	for _ = 1, 50 do
-		tick(bots, st, true)
-	end
-	-- 「나가기」
-	local o = RG.on(a, "out", nil, deps)
-	expect(o.ok, "나가기")
-	eq(a.scene, "r1a1", "들어오기 전의 맵으로")
-	eq(a.race, nil, "판의 표시가 걷혔다")
-	expect(st.racers[1].left, "판에서는 나간 사람")
-	expect(lastTo(2, "gone").uid == 1, "남은 사람에게 「나갔다」")
-	-- 다른 길로 방을 떠남(귀환 주문서 …)
-	deps.moveTo(b, "town", 100, 176)
-	expect(st.racers[2].left and b.race == nil, "다른 길로 떠나면 나간 것")
-	-- 접속 끊김
-	RG.left(c, deps)
-	sess[3] = nil
-	expect(st.racers[3].left, "끊기면 나간 것")
-	step(0.4)
-	eq(RG.races[id], nil, "모두 나가면 판을 닫는다")
-	eq(next(coins), nil, "나간 사람은 아무것도 받지 않는다")
-end
-
--- ⑦ 가방이 차면 · ⑧ 출발할 때 데려갈 수 없는 곳
-do
-	reset()
-	now = 0
-	local a, b = person(1, "가람"), person(2, "나래")
-	a.full = true
-	RG.on(a, "join", nil, deps)
-	RG.on(b, "join", nil, deps)
-	b.blocked = true -- (줄을 선 뒤에 보스의 방에 들어갔다)
-	step(D.gather + 0.2)
-	local _, st = next(RG.races)
-	eq(#st.list, 1, "데려갈 수 없는 사람은 빼고 출발")
-	eq(lastTo(2, "msg").text, W.cant, "뺀 사람에게 알림")
-	eq(b.scene, "r1a1", "그 사람은 그대로")
-	eq(b.race, nil, "판의 표시 없음")
-	local bots = { newBot(a) }
-	tick(bots, st, false)
-	step(0.2)
-	step(D.count + 0.2)
-	local guard = 0
-	while st.phase ~= "end" and guard < 30000 do
-		guard += 1
-		tick(bots, st, true)
-	end
-	local res = lastTo(1, "result")
-	expect(res and res.rows[1].fin, "혼자 골인")
-	eq(res and res.rows[1].coin, 0, "가방이 차서 눈꽃을 받지 못했다")
-	eq(res and res.rows[1].why, "full", "그 까닭")
-	eq(Race.today(a.acct.wn, AT + now), 0, "그 판은 오늘의 수에서 되돌린다")
-	eq(a.acct.wn.rc.f, 1, "완주는 센다(칭호)")
-	-- 아이템이 없는데 쓰기
-	eq(RG.on(a, "use", 1, deps).ok, false, "든 아이템이 없다")
+	expect(names.Sora and not names.Haru, "기록판에는 그날 것만 — 다른 날(⑤의 다음 날 · Haru)의 기록은 지운다")
+	expect(firstScore > 0, "③의 첫 판 점수 " .. firstScore)
+	expect(#list <= D.board, "기록판은 " .. D.board .. "줄까지")
 end

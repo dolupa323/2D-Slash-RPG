@@ -1,15 +1,14 @@
--- 루돌프 레이싱의 화면(2026-12-08 S680 사용자: "루돌프레이싱 개발들어가고 다른 래이싱게임들 참고해서만들면된다 크레이지아케이드 레이싱맵같은거").
---  셈 = shared/lune/sim/race.luau · 서버 = server/lune/modules/raceGame.luau(RaceEv 패킷) · 수 · 말 · 화면의 치수 = 공방 design/winter.js WINTER.xmas.race(hud · look · marks · words).
---  화면 틀(HUD):
---   위 가운데의 판 = 내 등수(크게) · 「바퀴 2/3」 · 「다음 1」(마지막 바퀴의 끝이면 「다음 Final」) · 시간 / 그 아래 아이템 칸(그림 · 이름 · 「Z 쓰기」 — 폰은 칸을 누른다)
---   오른쪽 = 등수 목록(크레이지아케이드처럼 등수대로 — 0.5초마다 서버가 알린다 · 나는 금빛 · 골인한 사람은 기록 · 나간 사람은 흐리게)
---   가운데 큰 글 = 3 · 2 · 1 · 출발! · 「마지막 바퀴!」 · 「골인! 1등 · 1:45.00」 · 맞음 · 미끄러짐 · 방패가 막음(작은 줄)
---   끝 = 결과판(등수 · 이름 · 기록 · 눈꽃 · 오늘의 판 · 오늘의 기록) · 「나가기」 · 「n초 뒤 돌아간다」 / 기다리는 동안 = 위 가운데의 띠(「기다리는 사람 2/8 · 출발까지 12초」 · 「그만」)
---  맵 위(레이스의 방 — 캐릭터 뒤 · 땅 앞 층 21): 체크포인트(Start = 문 · 1 ~ 4 = 깃발 — 코스 맵의 소품 그림) · 다음 것 위에 금빛 마름모 · Start가 Final이 되면 체크 무늬 띠 ·
---   선물 상자(빨간 상자 · 금빛 끈 — 주우면 boxBack초 뒤 다시) · 깔린 빙판 · 얼음길의 반짝임 · 날아가는 눈덩이.
---  몸놀림(boot.luau가 부른다 — RaceView.input): 출발 전에는 서 있는다 · 맞으면 멈칫 · 빠르기 = 레이스의 빠르기 x (당근 · 얼음길). 기술 · 탄 채 대쉬 · 탈것 내리기는 막는다(boot)
---  마지막 바퀴: 내 캐릭터가 하얗게 깜빡인다(RaceView.flashing — boot가 그리는 몸에 흰 실루엣)
+-- 루돌프 레이싱의 화면 — 혼자 달리는 미니게임(2026-12-09 S686 사용자: "지금 루돌프레이싱 맵구조가 이상해 그냥 혼자하는 미니게임으로 고군분투,쿠키런같은느낌으로만들어").
+--  (2026-12-08 S680의 여럿이 달리는 레이스 화면 — 줄 · 등수 목록 · 아이템 칸 · 맵 위의 깃발 — 은 모두 뺐다)
+--  셈 = shared/lune/sim/race.luau(서버와 같은 셈 — 화면은 누른 때를 적어 끝에 보낸다) · 서버 = server/lune/modules/raceGame.luau(「Race」 요청: "start" · "end")
+--  수 · 말 · 치수 = 공방 design/winter.js WINTER.xmas.race(art · look · hud · words).
+--  화면을 통째로 덮는 판(게임 화면 · 화면 틀 위 — 그 동안 캐릭터는 마을에 서 있고 키는 이 판만 받는다: boot.luau의 step이 RaceView.active()면 쉰다):
+--   게임 그림(보이는 판 192 x 108점을 zoom배로 — 쿠키런처럼 캐릭터가 크게): 하늘 · 먼 산 · 가까운 숲(얼음 산맥의 배경 층이 천천히 흐른다) ·
+--    발판(레이스 코스 땅 그림의 눈 덮인 돌 띠를 잘라 잇는다) · 눈사람 · 얼음 결정 · 고드름 천장(돌 기둥 + 소품 판의 고드름 띠) · 눈송이(점 여섯) · 당근 · 방울 · 선물 상자 · 자기 캐릭터
+--   화면 틀: 왼쪽 위 = 체력 줄(+ 방울의 남은 때) · 가운데 위 = 점수 · 그 아래 거리 · 눈송이 · 오른쪽 위 = 「그만」 · 가운데 큰 글(준비 · 출발! · 떨어졌다!) · 끝 = 결과판(「한 번 더」 · 「나가기」)
+--  누름: PC = 점프 키 · ↑ · 스페이스(누르고 있는 동안 높이) / 폰 · 마우스 = 화면 아무 데나(누르고 있는 동안 높이)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 local lune = ReplicatedStorage.shared.lune
 local Race = require(lune.sim.race)
 local Format = require(lune.ui.format)
@@ -21,847 +20,789 @@ local Ui = require(script.Parent.ui.ui)
 local RaceView = {}
 local D = Race.DATA
 local W = D.words
-local H = D.hud
+local A = D.art
 local LK = D.look
+local H = D.hud
 local C = Ui.COLOR
 local M = Ui.M
-local ART = D.art or {} -- 그림(design/ambient.js의 amb_xr_* — 체크포인트 깃발 1 ~ 4 · 선물 상자 · 눈덩이 · 빙판 · 아이템 칸 그림 · 2026-12-08)
-RaceView.Z = 21 -- 맵 틀 안의 층(땅 20 위 · 캐릭터 50 아래 — 「맵의 것은 캐릭터 앞에 그리지 않는다」)
-RaceView.clock = function(): number
-	return os.clock()
-end
+local CO = D.course
+local VW, VH = D.view[1], D.view[2]
+local ZOOM = D.zoom
+local HX = D.heroX
+local DT = Race.DT
+local TITLE_H = 22 -- 큰 글씨(title)의 한 줄 높이
+RaceView.Z = 40 -- 화면 틀(Holder) 안의 차례: 게임 화면 View · 화면 틀 Ui(10) 위
 
 local function hex(h: string): Color3
 	return Color3.fromHex(h)
 end
+local EDGE = hex(LK.edge)
+local FLAKE = hex(LK.flake)
+local CORE = hex(LK.flakeCore)
 
--- 지금의 판(레이스의 방에 들어간 뒤 · 결과를 본 뒤 「bye」까지)
-local R = nil
-RaceView.queue = nil :: any -- 줄에 선 동안: { n, max, leftAt, at }
-local opts = nil -- init이 받은 것: { invoke(action, a) → 서버의 대답, keyText() → 줍기 키의 이름, touch() → 폰인가, note(글) }
-local hud = nil
-local world = nil -- 맵 위의 그림(레이스의 방에 들어설 때 짓는다)
+local opts = nil -- init이 받은 것: { invoke(action, a) → 서버의 대답, hero() → { who, look }, touch() → 폰인가, keyName() → 점프 키의 이름, closeWins(), sfx(key), after(view) }
+local R = nil -- 지금 판(아래 RaceView.open)
+local ui = nil -- 그려 둔 것(판이 열린 동안)
+local conns = {} -- 키 · 손가락의 연결
 
 -- ---------- 셈 ----------
+function RaceView.active(): boolean
+	return ui ~= nil
+end
 function RaceView.state()
 	return R
 end
--- 레이스의 방 안인가(그 방의 장면이 열려 있다)
-function RaceView.active(): boolean
-	return R ~= nil and world ~= nil and world.key == R.key
-end
--- 내 거울(서버의 셈과 같은 칸 — Race.speedMul이 읽는다)
-local function me()
-	return R
-end
--- 지금 달리는 중인가(출발 신호 뒤 · 골인 전)
-local function running(now: number): boolean
-	return R ~= nil and R.goAt ~= nil and now >= R.goAt and R.phase ~= "end" and not R.fin
-end
--- 맞아서 멈칫한 동안인가
-local function stunned(now: number): boolean
-	return R ~= nil and now >= (R.stunAt or -1) and now < (R.stunTill or 0)
-end
-RaceView.stunned = function(): boolean
-	return stunned(RaceView.clock())
-end
--- 마지막 바퀴의 하얀 깜빡임(골인 전까지)
-function RaceView.flashing(): boolean
-	if not RaceView.active() or not R.finalAt or R.fin then
-		return false
-	end
-	local t = RaceView.clock() - R.finalAt
-	return t >= 0 and (t % D.flash.every) < D.flash.on
-end
 
--- 몸놀림(boot의 걸음 — 기술 · 밀림을 뺀 보통 걸음일 때): input을 고쳐 돌려준다
-function RaceView.input(input, body)
-	if not RaceView.active() then
-		return input
-	end
-	local now = RaceView.clock()
-	input.vx = nil
-	input.float = false
-	if R.phase == "end" or R.fin then
-		input.speed = D.speed
-		return input
-	end
-	if not running(now) or stunned(now) then
-		input.mx = 0 -- 출발 전 · 멈칫: 서 있는다(뛰기는 된다 — 출발 전에는 제자리에서)
-		if stunned(now) then
-			input.jump = false
-		end
-		input.speed = D.speed
-		return input
-	end
-	-- 얼음길(서버와 같은 셈 — 발이 그 줄 위)
-	for _, p in D.pads do
-		if body.x >= p[1] and body.x <= p[2] and math.abs(body.y - p[3]) <= 1 then
-			R.padTill = now + D.pad.t
-		end
-	end
-	input.speed = Race.speedMul(me(), now)
-	return input
-end
-
--- 든 아이템을 쓴다(줍기 키 · 폰의 상호작용 단추 · 아이템 칸)
-function RaceView.use(dir: number)
-	if not RaceView.active() or not R.item or R.using then
+-- 누름(한 손가락 · 한 키라도 누르고 있으면 「누르는 중」 — 처음 누를 때 1 · 모두 뗄 때 2)
+local function hold(src: any, on: boolean)
+	if not R then
 		return
 	end
-	R.using = true
-	task.spawn(function()
-		local res = opts and opts.invoke("use", dir)
-		if R then
-			R.using = false
-			if res and res.ok then
-				local now = RaceView.clock()
-				R.item = nil
-				if res.k == "carrot" and res.t then
-					R.boostTill = now + res.t
-				elseif res.k == "bell" and res.t then
-					R.bellTill = now + res.t
-				end
-			elseif res and res.msg then
-				RaceView.say(res.msg, nil, 1.2)
-			end
-		end
-	end)
-end
-function RaceView.hasItem(): boolean
-	return RaceView.active() and R.item ~= nil
-end
-
--- 가운데 큰 글(text · 아래 작은 줄 sub · secs초)
-function RaceView.say(text: string, sub: string?, secs: number?, color: Color3?)
-	if not hud then
+	if R.phase ~= "run" then
+		R.holds[src] = nil -- (달리기 전 · 끝난 뒤의 누름은 받지 않는다 — 뗌만 지운다)
 		return
 	end
-	hud.msgUntil = RaceView.clock() + (secs or 1.5)
-	hud.msgShade:set(text)
-	hud.msg:set(text)
-	hud.msg:color(color or hex(LK.gold))
-	hud.msgSub:set(sub or "")
-end
-
--- ---------- 화면 틀 ----------
-local function nameOf(uid: any): string
-	local r = R and R.racers[uid]
-	return if r then r.name else "?"
-end
-local function itemName(k: string?): string
-	return if k then (W[k] or k) else W.noItem
-end
--- 아이템의 색(이름의 글 색 · 그림이 없을 때의 칸 안 표시 — 제가 정한 것)
-local ITEM_COLOR = { carrot = "#FF9F43", snowball = "#F4F8FF", ice = "#9FD8FF", bell = "#FFD27A" }
--- 그림이 실렸으면 그 이름(없으면 nil — 색 상자로 그린다)
-local function artOf(id: string?): string?
-	return if id and Sprite.has(id) then id else nil
-end
-
-function RaceView.init(root: Frame, options)
-	opts = options
-	hud = {}
-	-- 위 가운데의 판
-	local T = H.top
-	local top = Stage.place(root, "RaceTop", "tc", math.floor((Stage.REF_W - T.w) / 2), T.y, T.w, T.h)
-	top.Visible = false
-	Ui.panel(top, 0, 0, T.w, T.h)
-	hud.top = top
-	-- 세 칸: 내 등수(크게) / 「/ 4」 · 바퀴 / 다음 체크포인트 · 시간 / 끝까지 남은 초(1등이 들어온 뒤)
-	hud.place = Ui.text(top, "", 6, 6, 50, { font = "body", color = hex(LK.gold), align = "center" })
-	hud.placeOf = Ui.text(top, "", 6, 22, 50, { color = C.dim, align = "center" })
-	hud.lap = Ui.text(top, "", 60, 6, 82, { font = "body" })
-	hud.next = Ui.text(top, "", 60, 22, 82, { color = hex(LK.gold) })
-	hud.time = Ui.text(top, "", T.w - 94, 6, 86, { font = "body", align = "right" })
-	hud.after = Ui.text(top, "", T.w - 94, 22, 86, { align = "right", color = hex(LK.red) })
-	-- 아이템 칸(판 아래 가운데) — 폰은 칸을 눌러 쓴다
-	local I = H.item
-	local iw = I.s + 4 + 120
-	local item = Stage.place(root, "RaceItem", "tc", math.floor((Stage.REF_W - iw) / 2), T.y + T.h + I.gap, iw, I.s)
-	item.Visible = false
-	hud.item = item
-	local slot = Ui.box(item, 0, 0, I.s, I.s, C.line)
-	hud.slotBack = Ui.box(slot, 1, 1, I.s - 2, I.s - 2, C.panel)
-	hud.slotIn = Ui.box(slot, 7, 7, I.s - 14, I.s - 14, C.line)
-	hud.itemPics = {} -- 아이템 칸의 그림(24점 — 칸 가운데 · 든 것만 보인다)
-	for k, id in ART.item or {} do
-		local a = artOf(id)
-		if a then
-			local sp = Sprite.new(slot, a, 2)
-			sp:set("idle", 1, math.floor(I.s / 2), math.floor(I.s / 2), 1)
-			sp.label.Visible = false
-			hud.itemPics[k] = sp
-		end
-	end
-	hud.itemName = Ui.text(item, "", I.s + 6, 3, 118, { font = "body", outline = true })
-	hud.itemKey = Ui.text(item, "", I.s + 6, 19, 118, { outline = true, color = C.dim })
-	local hit = Ui.hit(slot)
-	hit.Activated:Connect(function()
-		RaceView.use(if R and R.dir then R.dir else 1)
-	end)
-	-- 오른쪽 등수 목록
-	local K = H.rank
-	local rows = D.max
-	local rh = K.pad * 2 + rows * K.row
-	local rank = Stage.place(root, "RaceRank", "tr", Stage.REF_W - K.w - 6, K.y, K.w, rh)
-	rank.Visible = false
-	hud.rankPanel = Ui.part(rank, "uPanel", 0, 0, K.w, rh) -- (판 그림을 따로 쥔다 — 달리는 사람 수만큼 줄인다: fitRank)
-	hud.rank = rank
-	hud.rows = {}
-	for i = 1, rows do
-		local y = K.pad + (i - 1) * K.row
-		hud.rows[i] = {
-			n = Ui.text(rank, tostring(i), K.pad, y, 14, { color = C.dim, align = "right" }),
-			name = Ui.text(rank, "", K.pad + 18, y, K.w - K.pad * 2 - 18 - 44, { raw = true }), -- (사람의 이름은 옮기지 않는다 — 영문 화면에서 「루나」가 「Luna」가 됐다: 오프라인 그림)
-			tail = Ui.text(rank, "", K.w - K.pad - 44, y, 44, { align = "right", color = C.dim }),
-		}
-	end
-	-- 가운데 큰 글
-	local mw = 420
-	local msgBox = Stage.place(root, "RaceMsg", "tc", math.floor((Stage.REF_W - mw) / 2), H.msg.y, mw, 48)
-	msgBox.Visible = false
-	hud.msgBox = msgBox
-	hud.msgShade = Ui.text(msgBox, "", 1, 1, mw, { font = "title", align = "center", color = Color3.fromRGB(20, 16, 30) })
-	hud.msg = Ui.text(msgBox, "", 0, 0, mw, { font = "title", align = "center" })
-	hud.msgSub = Ui.text(msgBox, "", 0, 28, mw, { font = "body", align = "center", outline = true })
-	hud.msgUntil = 0
-	-- 결과판
-	local E = H.result
-	local eh = E.pad * 2 + M.body + 6 + (D.max + 1) * E.row + 8 + M.small + 4 + (E.board + 1) * E.row + 8 + M.button
-	local res = Stage.place(root, "RaceResult", "tc", math.floor((Stage.REF_W - E.w) / 2), math.max(4, math.floor((Stage.REF_H - eh) / 2)), E.w, eh)
-	res.Visible = false
-	hud.resPanel = Ui.part(res, "uPanel", 0, 0, E.w, eh) -- (판 그림을 따로 쥔다 — 들어온 줄 수만큼 줄인다: fitResult)
-	hud.res, hud.resH = res, eh
-	hud.resTitle = Ui.text(res, W.result, 0, E.pad, E.w, { font = "body", align = "center", color = hex(LK.gold) })
-	hud.resRows = {}
-	local ry = E.pad + M.body + 6
-	local cols = { place = E.pad, name = E.pad + 40, time = E.w - E.pad - 160, coin = E.w - E.pad - 80 } -- (영문 「Rank 8」 33점 · 「Snowflake ×150」 74점이 들도록 — 시험 254)
-	for i = 1, D.max do
-		local y = ry + i * E.row
-		hud.resRows[i] = {
-			place = Ui.text(res, "", cols.place, y, 36, { align = "right" }),
-			name = Ui.text(res, "", cols.name, y, cols.time - cols.name - 6, { raw = true }),
-			time = Ui.text(res, "", cols.time, y, 74),
-			coin = Ui.text(res, "", cols.coin, y, 80, { align = "right", color = hex(LK.gold) }),
-		}
-	end
-	local my = ry + (D.max + 1) * E.row + 4
-	hud.resMine = Ui.text(res, "", E.pad, my, E.w - E.pad * 2, { color = C.text, lines = 1 })
-	local by = my + M.small + 8
-	hud.boardHead = Ui.text(res, W.board, E.pad, by, E.w - E.pad * 2, { color = hex(LK.gold) })
-	hud.boardRows = {}
-	for i = 1, E.board do
-		hud.boardRows[i] = Ui.text(res, "", E.pad, by + i * E.row, E.w - E.pad * 2, { color = C.dim, raw = true }) -- (이름 · 기록 — 옮기지 않는다)
-	end
-	hud.boardNone = Ui.text(res, "", E.pad, by + E.row, E.w - E.pad * 2, { color = C.dim }) -- 「아직 기록이 없다」(옮기는 글)
-	local fy = eh - E.pad - M.button
-	hud.resBack = Ui.text(res, "", E.pad, fy + math.floor((M.button - M.small) / 2), E.w - 200, { color = C.dim })
-	hud.again = Ui.button(res, W.again, E.w - E.pad - 180, fy, 86, function()
-		RaceView.again()
-	end)
-	hud.out = Ui.button(res, W.out, E.w - E.pad - 86, fy, 86, function()
-		RaceView.leave()
-	end, { main = true })
-	-- 기다리는 동안의 띠
-	local Q = H.queue
-	local q = Stage.place(root, "RaceQueue", "tc", math.floor((Stage.REF_W - Q.w) / 2), Q.y, Q.w, Q.h)
-	q.Visible = false
-	Ui.panel(q, 0, 0, Q.w, Q.h)
-	hud.queue = q
-	hud.qName = Ui.text(q, W.name, 8, math.floor((Q.h - M.small) / 2), 90, { color = hex(LK.gold) })
-	hud.qText = Ui.text(q, "", 96, math.floor((Q.h - M.small) / 2), Q.w - 96 - 70)
-	hud.qCancel = Ui.button(q, W.cancel, Q.w - 64, 2, 60, function()
-		task.spawn(function()
-			if opts then
-				opts.invoke("cancel")
-			end
-			RaceView.queue = nil
-		end)
-	end, { h = Q.h - 4 })
-end
-
--- 등수 목록의 높이 = 달리는 사람 수(여덟 줄 그대로면 다섯 명일 때 아래가 비어 보였다 — 2026-12-08 오프라인 그림으로 봄)
-local function fitRank(n: number)
-	local K = H.rank
-	local rh = K.pad * 2 + math.max(1, n) * K.row
-	hud.rank.Size = UDim2.fromOffset(K.w, rh)
-	hud.rankPanel.Size = UDim2.fromOffset(K.w, rh)
-end
--- 결과판의 높이 = 줄 수(n명 · 오늘의 기록 nb줄): 내 줄 · 오늘의 기록 · 단추를 그 아래로 당긴다(자리는 위쪽 그대로)
-local function fitResult(n: number, nb: number)
-	local E = H.result
-	local ry = E.pad + M.body + 6
-	local my = ry + (math.max(1, n) + 1) * E.row + 4
-	local by = my + M.small + 8
-	local fy = by + (math.max(1, nb) + 1) * E.row + 8
-	local eh = fy + M.button + E.pad
-	hud.resMine:move(E.pad, my)
-	hud.boardHead:move(E.pad, by)
-	for i, t in hud.boardRows do
-		t:move(E.pad, by + i * E.row)
-	end
-	hud.boardNone:move(E.pad, by + E.row)
-	hud.resBack:move(E.pad, fy + math.floor((M.button - M.small) / 2))
-	hud.again.frame.Position = UDim2.fromOffset(E.w - E.pad - 180, fy)
-	hud.out.frame.Position = UDim2.fromOffset(E.w - E.pad - 86, fy)
-	hud.res.Size = UDim2.fromOffset(E.w, eh)
-	hud.resPanel.Size = UDim2.fromOffset(E.w, eh)
-	hud.resH = eh
-end
-
--- 결과판의 「한 번 더」: 다시 줄을 선다(돌아간 뒤 다음 판으로)
-function RaceView.again()
-	task.spawn(function()
-		local res = opts and opts.invoke("join")
-		if res and res.msg then
-			RaceView.say(res.msg, nil, 1.5, if res.ok then hex(LK.green) else hex(LK.red))
-		end
-		if hud and res and res.ok then
-			hud.again:setEnabled(false)
-		end
-	end)
-end
--- 「나가기」(도중이면 그 판에서 나간다 — 보상 없음)
-function RaceView.leave()
-	task.spawn(function()
-		if opts then
-			opts.invoke("out")
-		end
-	end)
-end
-
--- ---------- 맵 위 ----------
-local function clearWorld()
-	if world then
-		world.group:Destroy()
-		world = nil
+	local had = next(R.holds) ~= nil
+	R.holds[src] = if on then true else nil
+	local has = next(R.holds) ~= nil
+	if has and not had then
+		table.insert(R.pending, 1)
+	elseif had and not has then
+		table.insert(R.pending, 2)
 	end
 end
 
--- 장면에 들어섰다(맵 틀이 새로 지어졌다): 레이스의 방이면 맵 위의 것을 짓는다 · 아니면 걷는다
-function RaceView.enter(view, key: string, scene)
-	clearWorld()
-	RaceView.view = view
-	if not view or not scene or not scene.race then
-		if R and R.key ~= key then
-			RaceView.bye() -- (레이스의 방을 떠났다 — 서버의 bye가 늦어도 화면을 걷는다)
-		end
-		return
-	end
-	local group = Stage.group(view.world, "Race", RaceView.Z)
-	world = { key = key, group = group, gates = {}, boxes = {}, traps = {}, flies = {}, pads = {} }
-	local sheet = ASSETS[scene.props] or ""
-	local function prop(id: string, x: number, y: number, name: string): ImageLabel?
-		local r = scene.rects and scene.rects[id]
-		if not r then
-			return nil
-		end
-		local label = Stage.image(group, name, sheet, r.w, r.h)
-		label.ImageRectOffset = Vector2.new(r.x, r.y)
-		label.ImageRectSize = Vector2.new(r.w, r.h)
-		label.Position = UDim2.fromOffset(math.floor(x - r.w / 2 + 0.5), y - r.h + 1)
-		label.ZIndex = 1
-		return label
-	end
-	-- 체크포인트
-	for i, cp in D.cps do
-		local y = if cp.lane == "top" then D.path.upTop else D.path.upBottom
-		local flagArt = if i > 1 then artOf(ART.cp and ART.cp[i - 1]) else nil
-		local pic, gh = nil, 40
-		if flagArt then
-			local sp = Sprite.new(group, flagArt, 1)
-			sp:set("idle", 1, cp.x, y, 1)
-			pic, gh = sp, sp.char.oy or 46
-		else
-			pic = prop(if i == 1 then D.marks.start else D.marks.cp, cp.x, y, "Gate" .. i)
-			local r = scene.rects and scene.rects[if i == 1 then D.marks.start else D.marks.cp]
-			gh = if r then r.h else 40
-		end
-		-- 다음 체크포인트 위의 금빛 마름모
-		local mark = Ui.box(group, cp.x - 3, y - gh - 12, 6, 6, hex(LK.gold))
-		mark.Rotation = 45
-		mark.ZIndex = 3
-		mark.Visible = false
-		-- Final의 체크 무늬 띠(Start 문 위)
-		local checks = nil
-		if i == 1 then
-			checks = Ui.group(group, cp.x - 24, y - gh - 4, 48, 6, "Checks")
-			checks.ZIndex = 2
-			for k = 0, 11 do
-				for row = 0, 1 do
-					local c = Ui.box(checks, k * 4, row * 3, 4, 3, hex(if (k + row) % 2 == 0 then LK.check[1] else LK.check[2]))
-					c.ZIndex = 2
-				end
-			end
-			checks.Visible = false
-		end
-		world.gates[i] = { pic = pic, mark = mark, checks = checks, x = cp.x, y = y, top = y - gh - 12 }
-	end
-	-- 선물 상자(그림 — 없으면 빨간 상자 + 금빛 끈)
-	local boxArt = artOf(ART.box)
-	for i, b in D.boxes do
-		if boxArt then
-			local sp = Sprite.new(group, boxArt, 2)
-			sp:set("idle", 1, b[1], b[2], 1)
-			world.boxes[i] = { sp = sp, x = b[1], y = b[2] }
-		else
-			local w, h = D.boxW, D.boxH
-			local f = Ui.box(group, b[1] - w / 2, b[2] - h, w, h, hex(LK.box))
-			f.Name = "Box" .. i
-			f.ZIndex = 2
-			local v = Ui.box(f, math.floor(w / 2) - 1, 0, 2, h, hex(LK.ribbon))
-			v.ZIndex = 3
-			local hz = Ui.box(f, 0, math.floor(h / 2) - 1, w, 2, hex(LK.ribbon))
-			hz.ZIndex = 3
-			world.boxes[i] = { f = f, x = b[1], y = b[2] }
+local function jumpKey(key: Enum.KeyCode): boolean
+	local bind = if opts and opts.keys then opts.keys() else {}
+	for _, k in bind do
+		if k == key then
+			return true
 		end
 	end
-	-- 얼음길(발밑의 얇은 띠)
-	for i, p in D.pads do
-		local f = Ui.box(group, p[1], p[3] - 1, p[2] - p[1], 2, hex(LK.pad), 0.35)
-		f.Name = "Pad" .. i
-		f.ZIndex = 2
-		world.pads[i] = f
-	end
-	if R and R.key == key then
-		RaceView.showHud(true)
-	end
+	return key == Enum.KeyCode.Space or key == Enum.KeyCode.Up
 end
 
--- 깔린 빙판 · 날아가는 눈덩이
-local function addTrap(id: any, x: number, y: number, till: number)
-	if not world then
-		return
-	end
-	local trapArt = artOf(ART.trap)
-	if trapArt then
-		local sp = Sprite.new(world.group, trapArt, 2)
-		sp:set("idle", 1, x, y + 1, 1)
-		world.traps[id] = { sp = sp, till = till }
-		return
-	end
-	local w = D.items.ice.w
-	local f = Ui.box(world.group, x - w / 2, y - 3, w, 3, hex(LK.ice), 0.1)
-	f.Name = "Trap" .. tostring(id)
+-- ---------- 그리기: 게임 그림 ----------
+local function piece(parent: Instance, name: string, img: string, rect, x: number, y: number, w: number?, h: number?): ImageLabel
+	local label = Stage.image(parent, name, ASSETS[img] or "", w or rect[3], h or rect[4])
+	label.ImageRectOffset = Vector2.new(rect[1], rect[2])
+	label.ImageRectSize = Vector2.new(w or rect[3], h or rect[4])
+	label.Position = UDim2.fromOffset(x, y)
+	return label
+end
+
+-- 발판 하나(눈 덮인 돌 띠를 가로로 잇고 · 아래를 돌로 메운다 · 양 끝에 어두운 한 점)
+local GT, GF = A.ground.top, A.ground.fill
+local LIP = A.ground.lip
+local BOTTOM = VH + 90 -- 발판 · 천장이 내려가는 끝(카메라가 위로 가도 비지 않게)
+local function drawPlat(parent: Instance, p)
+	local w = p.x1 - p.x0
+	local top = p.top - LIP
+	local h = BOTTOM - top
+	local f = Instance.new("Frame")
+	f.Name = "Plat"
+	f.BackgroundTransparency = 1
+	f.BorderSizePixel = 0
+	f.ClipsDescendants = true
+	f.Position = UDim2.fromOffset(p.x0, top)
+	f.Size = UDim2.fromOffset(w, h)
 	f.ZIndex = 2
-	world.traps[id] = { f = f, till = till }
-end
-local function dropTrap(id: any)
-	local t = world and world.traps[id]
-	if t then
-		if t.sp then
-			t.sp:destroy()
-		else
-			t.f:Destroy()
+	f.Parent = parent
+	for col = 0, math.ceil(w / GT[3]) - 1 do
+		local x = col * GT[3]
+		piece(f, "Top", A.ground.img, GT, x, 0).ZIndex = 2
+		local y = GT[4]
+		while y < h do
+			piece(f, "Fill", A.ground.img, GF, x, y).ZIndex = 2
+			y += GF[4]
 		end
-		world.traps[id] = nil
 	end
-	if R then
-		R.traps[id] = nil
+	for _, ex in { 0, w - 1 } do
+		local e = Ui.box(f, ex, LIP + 2, 1, h, EDGE)
+		e.ZIndex = 3
+	end
+	return f
+end
+
+-- 고드름 천장(위에서 내려오는 돌 기둥 + 아래의 고드름 띠 — 띠의 끝 = 부딪히는 선)
+local SH = A.shelf
+local function drawRoof(parent: Instance, o)
+	local top = -BOTTOM
+	local h = o.bottom - top
+	local f = Instance.new("Frame")
+	f.Name = "Roof"
+	f.BackgroundTransparency = 1
+	f.BorderSizePixel = 0
+	f.ClipsDescendants = true
+	f.Position = UDim2.fromOffset(o.x, top)
+	f.Size = UDim2.fromOffset(o.w, h)
+	f.ZIndex = 3
+	f.Parent = parent
+	local stoneH = h - SH[4] + 6
+	for col = 0, math.ceil(o.w / GF[3]) - 1 do
+		local y = 0
+		while y < stoneH do
+			local ph = math.min(GF[4], stoneH - y)
+			local lab = piece(f, "Stone", A.ground.img, GF, col * GF[3], y, nil, ph)
+			lab.Size = UDim2.fromOffset(GF[3], ph)
+			lab.ZIndex = 3
+			y += GF[4]
+		end
+	end
+	for _, ex in { 0, o.w - 1 } do
+		local e = Ui.box(f, ex, 0, 1, stoneH, EDGE)
+		e.ZIndex = 4
+	end
+	for sx = 0, o.w - 1, SH[3] do
+		piece(f, "Shelf", A.props, SH, sx, h - SH[4]).ZIndex = 5
+	end
+	return f
+end
+
+-- 눈송이(점 여섯 — 흰 십자 + 하늘빛 네 귀)
+local function drawFlake(parent: Instance)
+	local f = Instance.new("Frame")
+	f.Name = "Flake"
+	f.BackgroundTransparency = 1
+	f.BorderSizePixel = 0
+	f.Size = UDim2.fromOffset(5, 5)
+	f.ZIndex = 6
+	f.Parent = parent
+	for _, b in { { 0, 2, 5, 1, FLAKE }, { 2, 0, 1, 5, FLAKE }, { 1, 1, 1, 1, CORE }, { 3, 1, 1, 1, CORE }, { 1, 3, 1, 1, CORE }, { 3, 3, 1, 1, CORE } } do
+		local px = Ui.box(f, b[1], b[2], b[3], b[4], b[5])
+		px.ZIndex = 6
+	end
+	return f
+end
+
+-- 지금 보이는 구간(달린 거리 기준 — 왼쪽 · 오른쪽 끝)
+local function viewRange(): (number, number)
+	local camX = R.camX
+	return camX - HX - 24, camX - HX + VW + 24
+end
+
+-- 발판 · 장애물 · 아이템: 보이는 것만 짓고 지나간 것은 지운다
+local function syncWorld(now: number)
+	local st = R.st
+	local c = st.c
+	local x0, x1 = viewRange()
+	local world = ui.world
+	-- 발판(지금 발판의 조금 앞부터 — 지나간 것은 이미 지웠다)
+	for i = math.max(1, st.pi - 3), #c.plats do
+		local p = c.plats[i]
+		local on = p.x1 >= x0 and p.x0 <= x1
+		local f = ui.plats[i]
+		if on and not f then
+			ui.plats[i] = drawPlat(world, p)
+		elseif not on and f then
+			f:Destroy()
+			ui.plats[i] = nil
+		end
+		if p.x0 > x1 then
+			break
+		end
+	end
+	-- 장애물
+	for i = math.max(1, st.oi - 6), #c.obs do
+		local o = c.obs[i]
+		if o.x > x1 then
+			break
+		end
+		local on = o.x + o.w >= x0
+		local v = ui.obs[i]
+		if on and not v then
+			if o.k == "roof" then
+				v = { frame = drawRoof(world, o) }
+			else
+				local sp = Sprite.new(world, CO.obs[o.k].art, 5)
+				v = { sp = sp }
+			end
+			ui.obs[i] = v
+		elseif not on and v then
+			if v.frame then
+				v.frame:Destroy()
+			else
+				v.sp:destroy()
+			end
+			ui.obs[i] = nil
+			v = nil
+		end
+		if v and v.sp then
+			local cx = o.x + o.w / 2
+			if o.k == "snowman" then
+				v.sp:set("idle", Sprite.frameAt(v.sp.char, "idle", now + i * 0.37), cx, o.bottom, 1)
+			else
+				v.sp:set("idle", 1, cx, o.bottom - 12, 1)
+			end
+		end
+	end
+	-- 아이템
+	for i = math.max(1, st.ii - 40), #c.items do
+		local it = c.items[i]
+		if it.x > x1 then
+			break
+		end
+		local on = it.x >= x0 and not it.got
+		local v = ui.items[i]
+		if on and not v then
+			if it.k == "flake" then
+				v = { frame = drawFlake(world) }
+			else
+				v = { sp = Sprite.new(world, A[it.k], 6) }
+			end
+			ui.items[i] = v
+		elseif not on and v then
+			if v.frame then
+				v.frame:Destroy()
+			else
+				v.sp:destroy()
+			end
+			ui.items[i] = nil
+			v = nil
+		end
+		if v then
+			local bob = math.floor(math.sin(now * 5 + i * 0.6) * 1.5 + 0.5)
+			if v.frame then
+				v.frame.Position = UDim2.fromOffset(math.floor(it.x - 2), math.floor(it.y - 2 + bob))
+			else
+				local dy = if it.k == "box" then 4 else 0 -- (선물 상자의 기준점 = 발밑 · 당근 · 방울 = 가운데)
+				v.sp:set("idle", 1, it.x, it.y + dy + bob, 1, A.itemScale)
+			end
+		end
 	end
 end
 
--- ---------- 서버의 알림(RaceEv) ----------
-function RaceView.showHud(on: boolean)
-	if not hud then
+-- 주운 것이 몸으로 날아온다(방울의 자석 · 0.15초 — 그림만)
+local function flyTo(it)
+	if not ui then
 		return
 	end
-	local board = on and not (R and R.phase == "end") -- (결과판이 떠 있으면 위의 판 · 아이템 칸 · 등수 목록은 숨긴다 — 결과판에 다 있다)
-	hud.top.Visible = board
-	hud.item.Visible = board
-	hud.rank.Visible = board
-	if not on then
-		hud.res.Visible = false
-		hud.msgBox.Visible = false
-	end
+	local f = drawFlake(ui.world)
+	table.insert(ui.fly, { f = f, x = it.x, y = it.y, t = 0 })
 end
 
-function RaceView.bye()
-	R = nil
-	RaceView.showHud(false)
-	if opts and opts.final then
-		opts.final(false)
-	end
-	if RaceView.view and RaceView.view.camLead then
-		RaceView.view.camLead = 0
-	end
-end
-
-function RaceView.on(kind: string, v: any)
-	local now = RaceView.clock()
-	if typeof(v) ~= "table" then
-		v = {}
-	end
-	if kind == "queue" then
-		RaceView.queue = if v.at then { n = v.n, max = v.max, leftAt = now + (v.left or 0), at = v.at } else nil
-	elseif kind == "msg" then
-		if opts and opts.note and v.text then
-			opts.note(v.text)
-		end
-	elseif kind == "start" then
-		RaceView.queue = nil
-		R = { id = v.id, key = v.key, me = v.me, racers = {}, order = {}, stand = {}, phase = "load", goAt = nil, k = 0, item = nil, boostTill = 0, padTill = 0, stunAt = -9, stunTill = 0, bellTill = 0,
-			fin = nil, place = nil, finalAt = nil, result = nil, closeAt = nil, boxes = {}, traps = {}, afterAt = nil, dir = 1 }
-		for _, r in v.racers or {} do
-			R.racers[r.uid] = { name = r.name, cls = r.cls, gx = r.gx }
-			table.insert(R.order, r.uid)
-			R.stand[r.uid] = { k = 0 }
-		end
-		if hud then
-			hud.again:setEnabled(true)
-			fitRank(#R.order)
-		end
-		if world and world.key == R.key then
-			RaceView.showHud(true)
-		end
-		RaceView.say(W.start, W.loading, 3)
-	elseif not R then
+-- ---------- 그리기: 화면 틀 ----------
+local function bigText(text: string, sub: string?, color: Color3?, secs: number?)
+	if not ui then
 		return
-	elseif kind == "count" then
-		R.phase = "count"
-		R.goAt = now + (v.go or D.count)
-	elseif kind == "st" then
-		if R.goAt and now >= R.goAt then
-			R.phase = "run"
+	end
+	ui.msg:set(text)
+	ui.msgShade:set(text)
+	ui.msg:color(color or C.text)
+	ui.msgSub:set(sub or "")
+	ui.msgUntil = if secs then os.clock() + secs else math.huge
+	ui.msgBox.Visible = true
+end
+
+local function buildHud()
+	if ui.hud then
+		ui.hud:Destroy()
+	end
+	local uw, uh = Stage.uiW, Stage.uiH
+	local hud = Instance.new("Frame")
+	hud.Name = "Hud"
+	hud.BackgroundTransparency = 1
+	hud.BorderSizePixel = 0
+	hud.Size = UDim2.fromOffset(uw, uh)
+	hud.ZIndex = 5
+	hud.Parent = ui.root
+	local sc = Instance.new("UIScale")
+	sc.Scale = Stage.uiScale
+	sc.Parent = hud
+	ui.hud = hud
+	-- 누르는 판(화면 가득 — 단추보다 아래)
+	local tap = Instance.new("TextButton")
+	tap.Name = "Tap"
+	tap.Text = ""
+	tap.AutoButtonColor = false
+	tap.BackgroundTransparency = 1
+	tap.Size = UDim2.fromScale(1, 1)
+	tap.ZIndex = 1
+	tap.Parent = hud
+	tap.InputBegan:Connect(function(input)
+		local t = input.UserInputType
+		if t == Enum.UserInputType.Touch or t == Enum.UserInputType.MouseButton1 then
+			hold(input, true)
 		end
-		R.order = {}
-		for _, e in v.list or {} do
-			table.insert(R.order, e.uid)
-			R.stand[e.uid] = { k = e.k, place = e.place, fin = e.fin, left = e.left }
-		end
-		R.afterAt = if v.after then now + v.after else nil
-	elseif kind == "me" then
-		if v.k == "cp" then
-			R.k += 1
-		elseif v.k == "lap" then
-			if (v.n or 1) > 1 then
-				RaceView.say(Format.fill(W.lap, { n = v.n, m = D.laps }), nil, 1.2, C.text)
-			end
-		elseif v.k == "final" then
-			R.finalAt = now
-			RaceView.say(W.final, nil, 2, hex(LK.red))
-			if opts and opts.final then
-				opts.final(true)
-			end
-		elseif v.k == "box" then
-			R.item = v.item
-			RaceView.say(itemName(v.item), W[(v.item or "") .. "Tip"], 1.2, hex(ITEM_COLOR[v.item] or LK.gold))
-		end
-	elseif kind == "box" then
-		R.boxes[v.i] = now + (v.back or D.boxBack)
-	elseif kind == "trap" then
-		dropTrap(v.id)
-		if v.uid == R.me then
-			if v.res == "blocked" then
-				R.bellTill = 0
-				RaceView.say(W.blocked, nil, 1.2, hex(LK.green))
-			else
-				R.stunAt, R.stunTill = now, now + D.items.ice.slip
-				R.boostTill = 0
-				RaceView.say(W.slip, nil, 1.2, hex(LK.red))
-			end
-		end
-	elseif kind == "ice" then
-		R.traps[v.id] = true
-		addTrap(v.id, v.x or 0, v.y or 0, now + (v.life or D.items.ice.life))
-	elseif kind == "throw" then
-		if world then
-			local fl = { t0 = now, fly = v.fly or 0.4, x0 = v.x0 or 0, y0 = (v.y0 or 0) - 10, x1 = v.x1 or 0, y1 = (v.y1 or 0) - 10 }
-			local ballArt = artOf(ART.ball)
-			if ballArt then
-				fl.sp = Sprite.new(world.group, ballArt, 4)
-				fl.sp:set("idle", 1, fl.x0, fl.y0, 1)
-			else
-				local f = Ui.box(world.group, 0, 0, 5, 5, hex(LK.snow))
-				f.Name = "Snowball"
-				f.ZIndex = 4
-				fl.f = f
-			end
-			table.insert(world.flies, fl)
-		end
-		if v.to == R.me then
-			local at = now + (v.fly or 0.4)
-			if v.res == "blocked" then
-				task.delay(v.fly or 0.4, function()
-					if R then
-						R.bellTill = 0
-						RaceView.say(W.blocked, nil, 1.2, hex(LK.green))
-					end
-				end)
-			elseif v.res == "hit" then
-				R.stunAt, R.stunTill = at, at + D.items.snowball.stun
-				task.delay(v.fly or 0.4, function()
-					if R then
-						R.boostTill = 0
-						RaceView.say(Format.fill(W.hit, { name = nameOf(v.from) }), nil, 1.2, hex(LK.red))
-					end
-				end)
-			end
-		elseif v.from == R.me and not v.to then
-			RaceView.say(W.miss, nil, 1, C.dim)
-		end
-	elseif kind == "item" then
-		if v.uid == R.me then
-			if v.k == "carrot" then
-				R.boostTill = now + (v.t or D.items.carrot.t)
-			elseif v.k == "bell" then
-				R.bellTill = now + (v.t or D.items.bell.t)
-			end
-		end
-	elseif kind == "fin" then
-		local st = R.stand[v.uid] or {}
-		st.fin, st.place = v.time, v.place
-		R.stand[v.uid] = st
-		if v.place == 1 then
-			R.afterAt = now + (v.after or D.after)
-		end
-		if v.uid == R.me then
-			R.fin, R.place = v.time, v.place
-			R.item = nil
-			RaceView.say(Format.fill(W.finish, { rank = v.place, time = Race.clock(v.time) }), nil, 3, hex(LK.gold))
-			if opts and opts.final then
-				opts.final(false)
-			end
-		end
-	elseif kind == "gone" then
-		local st = R.stand[v.uid] or {}
-		st.left = true
-		R.stand[v.uid] = st
-	elseif kind == "result" then
-		R.phase = "end"
-		R.result = v
-		R.closeAt = now + (v.close or D.result)
-		if opts and opts.final then
-			opts.final(false)
-		end
+	end)
+	local pad = H.pad
+	local left = math.max(pad, Stage.insetLeft + 6)
+	local top = pad + Stage.insetTop
+	-- 체력 줄 · 방울
+	local hpLabelW = math.max(Ui.measure(W.hp), 24) + 6
+	ui.hpLabel = Ui.text(hud, W.hp, left, top + math.floor((H.hp.h - M.small) / 2), hpLabelW, { outline = true })
+	ui.hpBar = Ui.bar(hud, left + hpLabelW, top, H.hp.w, H.hp.h, hex(LK.hp[1]))
+	ui.hpBar.frame.ZIndex = 3
+	ui.magBar = Ui.bar(hud, left + hpLabelW, top + H.hp.h + 3, H.hp.w, 4, hex(LK.gold))
+	ui.magBar.frame.Visible = false
+	-- 점수 · 거리 · 눈송이
+	ui.scoreShade = Ui.text(hud, "", 1, pad + 1, uw, { font = "title", align = "center", color = Color3.fromRGB(20, 16, 30) })
+	ui.score = Ui.text(hud, "", 0, pad, uw, { font = "title", align = "center", color = hex(LK.gold) })
+	ui.sub = Ui.text(hud, "", 0, pad + TITLE_H + 4, uw, { align = "center", outline = true })
+	ui.shown = {}
+	-- 「그만」
+	local qw = H.quit
+	ui.quit = Ui.button(hud, W.quit, uw - pad - qw, top, qw, function()
+		RaceView.quit()
+	end, { h = M.button })
+	ui.quit.frame.ZIndex = 4
+	-- 도움말(처음 몇 초)
+	local tip = if opts and opts.touch and opts.touch() then W.tipTouch else Format.fill(W.tipKey, { key = if opts and opts.keyName then opts.keyName() else "Space" })
+	ui.tip = Ui.text(hud, tip, 0, uh - pad - M.small - 6, uw, { align = "center", outline = true })
+	-- 가운데 큰 글
+	local mw = math.min(uw - 20, 420)
+	local msgBox = Ui.group(hud, math.floor((uw - mw) / 2), math.floor(uh * 0.34), mw, 60, "Msg")
+	msgBox.ZIndex = 4
+	msgBox.Visible = false
+	ui.msgBox = msgBox
+	ui.msgShade = Ui.text(msgBox, "", 1, 1, mw, { font = "title", align = "center", color = Color3.fromRGB(20, 16, 30) })
+	ui.msg = Ui.text(msgBox, "", 0, 0, mw, { font = "title", align = "center" })
+	ui.msgSub = Ui.text(msgBox, "", 0, TITLE_H + 8, mw, { font = "body", align = "center", outline = true })
+	ui.msgUntil = 0
+	-- 결과판(끝에 채운다)
+	ui.result = nil
+	if R and R.res and R.phase == "result" then
 		RaceView.drawResult()
-	elseif kind == "bye" then
-		RaceView.bye()
 	end
 end
 
--- 결과판을 채운다
+-- 결과판: 제목 · 점수 · 거리 · 눈송이 · 눈꽃 · 내 최고 · 오늘 · 한 줄(최고 기록 · 받지 못한 까닭 · 칭호) · 「한 번 더」 · 「나가기」
 function RaceView.drawResult()
-	if not hud or not R or not R.result then
+	if not ui or not R then
 		return
 	end
-	local v = R.result
-	hud.res.Visible = true
-	hud.msgBox.Visible = false
-	hud.top.Visible, hud.item.Visible, hud.rank.Visible = false, false, false
-	local nb = 0
-	for i = 1, #hud.boardRows do
-		if v.board and v.board[i] then
-			nb = i
+	if ui.result then
+		ui.result:Destroy()
+	end
+	local E = H.result
+	local res = R.res
+	local rows = {}
+	if res then
+		table.insert(rows, { W.rScore, Format.fill(W.score, { n = res.score }), hex(LK.gold) })
+		table.insert(rows, { W.rDist, Format.fill(W.dist, { m = res.m }), C.text })
+		table.insert(rows, { W.rFlakes, tostring(res.flakes), C.text })
+		table.insert(rows, { W.rCoin, if (res.coin or 0) > 0 then "+" .. res.coin else "-", if (res.coin or 0) > 0 then hex(LK.green) else C.dim })
+		table.insert(rows, { W.rBest, Format.fill(W.score, { n = res.best or 0 }), C.text })
+		table.insert(rows, { W.rToday, ("%d/%d"):format(res.today or 0, res.daily or D.reward.daily), C.text }) -- (이름 칸이 「오늘」이라 값은 수만 — 「오늘 | 오늘 1/5판」이 겹쳤다)
+	end
+	local notes = {}
+	if res then
+		if res.newBest then
+			table.insert(notes, { W.newBest, hex(LK.gold) })
+		end
+		if res.cut == "short" then
+			table.insert(notes, { Format.fill(W.short, { m = D.reward.minM }), C.dim })
+		elseif res.cut == "capped" then
+			table.insert(notes, { Format.fill(W.capped, { n = res.daily or D.reward.daily }), C.dim })
+		elseif res.cut == "full" then
+			table.insert(notes, { W.full, hex(LK.red) })
+		end
+		if res.board then
+			table.insert(notes, { Format.fill(W.boardAt, { n = res.board }), hex(LK.gold) })
+		end
+	elseif R.err then
+		table.insert(notes, { R.err, hex(LK.red) })
+	end
+	local uw, uh = Stage.uiW, Stage.uiH
+	local w = E.w
+	local h = E.pad * 2 + M.body + 8 + #rows * E.row + 4 + #notes * (M.small + 4) + 6 + M.button
+	local panel = Ui.panel(ui.hud, math.floor((uw - w) / 2), math.max(4, math.floor((uh - h) / 2)), w, h)
+	panel.ZIndex = 6
+	panel.Name = "Result"
+	ui.result = panel
+	local y = E.pad
+	Ui.text(panel, W.result, 0, y, w, { font = "body", align = "center", color = hex(LK.gold) })
+	y += M.body + 8
+	for _, r in rows do
+		Ui.text(panel, r[1], E.pad, y, 120, { color = C.dim })
+		Ui.text(panel, r[2], w - E.pad - 150, y, 150, { align = "right", color = r[3] })
+		y += E.row
+	end
+	y += 4
+	for _, n in notes do
+		Ui.text(panel, n[1], E.pad, y, w - E.pad * 2, { align = "center", color = n[2] })
+		y += M.small + 4
+	end
+	y += 6
+	local bw = math.floor((w - E.pad * 2 - 8) / 2)
+	Ui.button(panel, W.again, E.pad, y, bw, function()
+		RaceView.again()
+	end, { main = true })
+	Ui.button(panel, W.out, E.pad + bw + 8, y, bw, function()
+		RaceView.close()
+	end)
+	ui.quit.frame.Visible = false
+	ui.tip:show(false)
+end
+
+-- ---------- 판 열기 · 닫기 ----------
+local function disconnect()
+	for _, c in conns do
+		c:Disconnect()
+	end
+	table.clear(conns)
+end
+
+function RaceView.close()
+	disconnect()
+	if ui then
+		ui.root:Destroy()
+		if ui.hero then
+			ui.hero:destroy()
 		end
 	end
-	fitResult(if v.rows then #v.rows else 1, nb)
-	local mine = nil
-	for i, row in hud.resRows do
-		local e = v.rows and v.rows[i]
-		local show = e ~= nil
-		row.place:show(show)
-		row.name:show(show)
-		row.time:show(show)
-		row.coin:show(show)
-		if e then
-			local isMe = e.uid == R.me
-			if isMe then
-				mine = e
-			end
-			local tone = if isMe then hex(LK.me) elseif e.left then C.dim else C.text
-			row.place:set(Format.fill(W.rank, { n = e.place }))
-			row.place:color(tone)
-			row.name:set(e.name or "?")
-			row.name:color(tone)
-			row.time:set(if e.left then W.quit elseif e.fin and e.time then Race.clock(e.time) else W.dnf)
-			row.time:color(if e.fin then tone else C.dim)
-			row.coin:set(if (e.coin or 0) > 0 then Format.fill(W.got, { n = e.coin }) else "")
-		end
-	end
-	local line = ""
-	if mine then
-		if mine.why == "capped" then
-			line = Format.fill(W.capped, { n = v.daily or D.reward.daily })
-		elseif mine.why == "full" then
-			line = W.full
-		elseif mine.today then
-			line = Format.fill(W.today, { n = mine.today, d = v.daily or D.reward.daily })
-		end
-		if mine.best and mine.best > 0 then
-			line ..= "  ·  " .. Format.fill(W.best, { time = Race.clock(mine.best / 100) })
-		end
-	end
-	hud.resMine:set(line)
-	hud.boardNone:set(if nb == 0 then W.none else "")
-	for i, t in hud.boardRows do
-		local e = v.board and v.board[i]
-		t:set(if e then string.format("%d. %s  %s", i, e.name, Race.clock(e.time)) else "")
+	ui = nil
+	R = nil
+	if opts and opts.closed then
+		opts.closed()
 	end
 end
 
--- ---------- 매 장 ----------
--- dir = 내가 보는 쪽 · body = 내 몸(카메라를 앞으로 — 달리는 쪽이 더 보이게)
-function RaceView.update(dt: number, body, dir: number)
-	local now = RaceView.clock()
-	-- 기다리는 띠(레이스의 방 밖)
-	if hud then
-		local q = RaceView.queue
-		hud.queue.Visible = q ~= nil and not RaceView.active()
-		if q then
-			hud.qText:set(Format.fill(W.waiting, { n = q.n, max = q.max, s = math.max(0, math.ceil(q.leftAt - now)) }))
+-- 판을 연다(서버가 준 판 번호 · 씨앗)
+function RaceView.open(id: number, seed: number)
+	if ui then
+		RaceView.close()
+	end
+	if opts and opts.closeWins then
+		opts.closeWins()
+	end
+	R = {
+		id = id,
+		seed = seed,
+		st = Race.new(seed),
+		phase = "ready",
+		readyT = D.ready,
+		acc = 0,
+		log = {},
+		pending = {},
+		holds = {},
+		camX = 0,
+		camY = 0,
+		runT = 0,
+		hitT = 0,
+		endT = 0,
+	}
+	R.st.ev = {}
+	local holder = Stage.view and Stage.view.Parent
+	local root = Instance.new("Frame")
+	root.Name = "LuneRace"
+	root.BackgroundColor3 = hex(LK.sky)
+	root.BorderSizePixel = 0
+	root.Size = UDim2.fromScale(1, 1)
+	root.ZIndex = RaceView.Z
+	root.Active = true
+	root.Parent = holder
+	ui = { root = root, plats = {}, obs = {}, items = {}, fly = {} }
+	-- 게임 그림(보이는 판 VW x VH를 zoom배)
+	local play = Instance.new("Frame")
+	play.Name = "Play"
+	play.BackgroundColor3 = hex(LK.sky)
+	play.BorderSizePixel = 0
+	play.ClipsDescendants = true
+	play.Size = UDim2.fromOffset(VW, VH)
+	play.ZIndex = 1
+	play.Parent = root
+	local ps = Instance.new("UIScale")
+	ps.Scale = Stage.scale * ZOOM
+	ps.Parent = play
+	ui.play, ui.playScale = play, ps
+	ui.layers = {}
+	for i, l in A.layers do
+		local g = Instance.new("Frame")
+		g.Name = "Layer" .. i
+		g.BackgroundTransparency = 1
+		g.BorderSizePixel = 0
+		g.Size = UDim2.fromOffset(VW, VH)
+		g.ZIndex = 1
+		g.Parent = play
+		local tiles = {}
+		for k = 1, math.ceil(VW / l.w) + 1 do
+			local t = Stage.image(g, "Tile" .. k, ASSETS[l.img] or "", l.w, l.h)
+			t.ZIndex = 1
+			tiles[k] = t
+		end
+		ui.layers[i] = { def = l, tiles = tiles }
+	end
+	local world = Instance.new("Frame")
+	world.Name = "World"
+	world.BackgroundTransparency = 1
+	world.BorderSizePixel = 0
+	world.Size = UDim2.fromOffset(1, 1)
+	world.ZIndex = 2
+	world.Parent = play
+	ui.world = world
+	-- 맞으면 붉게 번쩍(화면 가득)
+	local flash = Instance.new("Frame")
+	flash.Name = "Flash"
+	flash.BackgroundColor3 = hex(LK.red)
+	flash.BackgroundTransparency = 1
+	flash.BorderSizePixel = 0
+	flash.Size = UDim2.fromOffset(VW, VH)
+	flash.ZIndex = 9
+	flash.Parent = play
+	ui.flash = flash
+	-- 캐릭터
+	local hero = if opts and opts.hero then opts.hero() else nil
+	if hero and hero.who then
+		ui.hero = Sprite.new(world, hero.who, 8)
+		if hero.look then
+			ui.hero:setLook(hero.look)
 		end
 	end
-	if not RaceView.active() then
+	buildHud()
+	bigText(W.ready, nil, C.text, nil)
+	-- 키(PC) · 손가락을 뗌(판 밖으로 미끄러져 나가도)
+	table.insert(conns, UserInputService.InputBegan:Connect(function(input, processed)
+		if processed then
+			return
+		end
+		if input.UserInputType == Enum.UserInputType.Keyboard and jumpKey(input.KeyCode) then
+			hold(input.KeyCode, true)
+		end
+	end))
+	table.insert(conns, UserInputService.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Keyboard then
+			hold(input.KeyCode, false)
+		elseif R then
+			hold(input, false)
+		end
+	end))
+end
+
+-- 서버에 판을 연다 → 열면 판을 띄운다. 돌려주는 것 = 서버의 대답(창이 글을 적는다)
+function RaceView.begin()
+	if not opts or not opts.invoke then
+		return nil
+	end
+	local res = opts.invoke("start")
+	if res and res.ok and typeof(res.seed) == "number" then
+		RaceView.open(res.id, res.seed)
+	end
+	return res
+end
+function RaceView.again()
+	local res = RaceView.begin()
+	if res and not res.ok and res.msg and ui and R then
+		R.err = res.msg
+		RaceView.drawResult()
+	end
+end
+
+-- 끝(떨어짐 · 체력 · 시간 · 「그만」): 서버에 기록을 보낸다 → 결과판
+local function send()
+	if not R or R.phase == "send" or R.phase == "result" then
 		return
 	end
-	R.dir = dir
-	-- 카메라: 달리는 쪽으로 앞당긴다(부드럽게)
-	local view = RaceView.view
-	if view then
-		local want = if running(now) and body and math.abs(body.vx or 0) > 1 then (if (body.vx or 0) > 0 then 1 else -1) * 70 else 0
-		view.camLead = (view.camLead or 0) + (want - (view.camLead or 0)) * math.min(1, dt * 2.5)
-	end
-	-- 위 가운데의 판
-	if hud then
-		local total = #R.order
-		local myPlace = 0
-		for i, uid in R.order do
-			if uid == R.me then
-				myPlace = i
-			end
+	R.phase = "send"
+	R.holds = {}
+	local mine = R
+	task.spawn(function()
+		local res = opts and opts.invoke and opts.invoke("end", { id = mine.id, n = mine.st.t, log = mine.log })
+		if R ~= mine then
+			return
 		end
-		hud.place:set(if R.place then Format.fill(W.rank, { n = R.place }) elseif myPlace > 0 then Format.fill(W.rank, { n = myPlace }) else "-")
-		hud.placeOf:set("/ " .. total)
-		local lap = Race.lapOf(R.k)
-		hud.lap:set(Format.fill(W.lap, { n = if R.k <= 0 then 1 else lap, m = D.laps }))
-		if R.fin then
-			hud.next:set(W.fin)
+		if res and res.ok and res.res then
+			mine.res = res.res
+			if opts and opts.sfx and res.res.newBest then
+				opts.sfx("success")
+			end
 		else
-			local nxt = Race.nextOf(R.k)
-			local label = if nxt == 1 and R.k >= D.laps * Race.CPN then W.fin else W.cp[nxt]
-			hud.next:set(Format.fill(W.next, { cp = label }))
+			mine.err = (res and res.msg) or W.lost
 		end
-		local t = if R.fin then R.fin elseif R.goAt and now >= R.goAt then now - R.goAt else 0
-		hud.time:set(Race.clock(t))
-		hud.after:set(if R.afterAt and not R.fin and R.phase ~= "end" then Format.fill(W.after, { s = math.max(0, math.ceil(R.afterAt - now)) }) else "")
-		-- 아이템 칸
-		local key = if opts and opts.touch and opts.touch() then "" else (if opts and opts.keyText then opts.keyText() else "Z")
-		hud.itemName:set(itemName(R.item))
-		hud.itemName:color(if R.item then hex(ITEM_COLOR[R.item] or LK.gold) else C.dim)
-		hud.itemKey:set(if R.item then (if key ~= "" then Format.fill(W.use, { key = key }) else W.act) else "")
-		hud.slotIn.BackgroundColor3 = if R.item then hex(ITEM_COLOR[R.item] or LK.gold) else C.line
-		hud.slotIn.BackgroundTransparency = if R.item then 0 else 0.6
-		local pic = R.item and hud.itemPics[R.item]
-		for k, sp in hud.itemPics do
-			sp.label.Visible = k == R.item
+		mine.phase = "result"
+		if opts and opts.after and res and res.view then
+			opts.after(res.view)
 		end
-		hud.slotIn.Visible = pic == nil -- (그림이 있으면 색 네모 대신 그림 — 빈 칸은 흐린 네모)
-		-- 등수 목록
-		for i, row in hud.rows do
-			local uid = R.order[i]
-			local st = uid and R.stand[uid]
-			row.n:show(uid ~= nil)
-			row.name:show(uid ~= nil)
-			row.tail:show(uid ~= nil)
-			if uid then
-				local isMe = uid == R.me
-				local tone = if isMe then hex(LK.me) elseif st and st.left then C.dim else C.text
-				row.name:set(nameOf(uid))
-				row.name:color(tone)
-				row.n:color(if isMe then hex(LK.me) else C.dim)
-				local tail = ""
-				if st and st.left then
-					tail = W.quit
-				elseif st and st.fin then
-					tail = Race.clock(st.fin)
-				elseif st then
-					tail = Format.fill(W.laps, { n = Race.lapOf(st.k or 0) })
-				end
-				row.tail:set(tail)
-				row.tail:color(if st and st.fin then hex(LK.gold) else C.dim)
+		-- (끝을 알리는 큰 글이 다 보인 뒤에 결과판 — update가 띄운다)
+	end)
+end
+
+function RaceView.quit()
+	if not R then
+		RaceView.close()
+		return
+	end
+	if R.phase == "ready" then
+		RaceView.close() -- (아직 달리지 않았다 — 판을 버린다)
+		return
+	end
+	if R.phase == "run" then
+		R.quitAsk = true
+		bigText(W.quitDone, nil, C.text, 1.0)
+		R.endT = 0.6
+		send()
+	end
+end
+
+-- ---------- 매 장면 ----------
+local OVER_TEXT = { fall = "fell", hp = "tired", limit = "limit" }
+function RaceView.update(dt: number)
+	if not ui or not R then
+		return
+	end
+	local now = os.clock()
+	local st = R.st
+	-- 준비 → 출발
+	if R.phase == "ready" then
+		R.readyT -= dt
+		if R.readyT <= 0 then
+			R.phase = "run"
+			R.acc = 0
+			bigText(W.go, nil, hex(LK.gold), 0.7)
+		end
+	elseif R.phase == "run" then
+		R.acc += dt
+		local steps = 0
+		while R.acc >= DT and steps < 6 and not st.over do
+			local codes = R.pending
+			R.pending = {}
+			for _, code in codes do
+				table.insert(R.log, Race.encode(st.t, code))
 			end
+			Race.tick(st, codes)
+			R.acc -= DT
+			steps += 1
 		end
-		-- 가운데 큰 글: 3 · 2 · 1 · 출발!
-		if R.goAt and R.phase ~= "end" then
-			local left = R.goAt - now
-			if left > 0 then
-				local n = math.ceil(left)
-				hud.msgShade:set(tostring(n))
-				hud.msg:set(tostring(n))
-				hud.msg:color(hex(LK.gold))
-				hud.msgSub:set("")
-				hud.msgUntil = now + 0.05
-			elseif left > -0.8 and not R.goSaid then
-				R.goSaid = true
-				RaceView.say(W.go, nil, 0.9, hex(LK.green))
+		if steps >= 6 then
+			R.acc = 0 -- (화면이 많이 밀렸다 — 그만큼은 늦게 달린다. 서버는 진짜 시간보다 긴 판만 막는다)
+		end
+		R.runT += dt
+		if st.over then
+			R.overAt = now
+			local key = OVER_TEXT[st.over]
+			bigText(if key then W[key] else W.quitDone, nil, hex(LK.red), 1.2)
+			if opts and opts.sfx then
+				opts.sfx("gameover")
 			end
-		end
-		hud.msgBox.Visible = now < hud.msgUntil and not hud.res.Visible
-		if R.phase == "end" and R.closeAt then
-			hud.resBack:set(Format.fill(W.backIn, { s = math.max(0, math.ceil(R.closeAt - now)) }))
+			R.endT = 1.1
+			send()
 		end
 	end
-	-- 맵 위
-	if world then
-		local nxt = Race.nextOf(R.k)
-		local final = nxt == 1 and R.k >= D.laps * Race.CPN and not R.fin
-		for i, g in world.gates do
-			local on = i == nxt and not R.fin and R.phase ~= "end"
-			g.mark.Visible = on and (now % 0.6) < 0.45
-			if on then
-				g.mark.Position = UDim2.fromOffset(g.x - 3, g.top + math.floor(math.sin(now * 5) * 2 + 0.5))
-			end
-			if g.checks then
-				g.checks.Visible = final or (R.k >= D.laps * Race.CPN)
-			end
+	if R.phase == "send" or R.phase == "result" then
+		R.endT -= dt
+		if R.phase == "result" and R.endT <= 0 and not ui.result then
+			ui.msgBox.Visible = false
+			RaceView.drawResult()
+		elseif R.phase == "send" and R.endT <= -0.3 then
+			bigText(W.saving, nil, C.dim, nil)
 		end
-		for i, b in world.boxes do
-			local on = now >= (R.boxes[i] or 0)
-			local bob = math.floor(math.sin(now * 3 + i) * 1.5 + 0.5)
-			if b.sp then
-				if on then
-					b.sp:set("idle", 1, b.x, b.y + bob, 1)
-				else
-					b.sp.label.Visible = false
-				end
-			else
-				b.f.Visible = on
-				if on then
-					b.f.Position = UDim2.fromOffset(math.floor(b.x - D.boxW / 2), b.y - D.boxH + bob)
+	end
+	-- 일(주움 · 맞음)
+	for _, e in st.ev do
+		if e.k == "got" then
+			local it = st.c.items[e.i]
+			if it then
+				if it.k == "flake" then
+					if math.abs(it.x - st.x) > 10 or math.abs(it.y - (st.y - D.body.h / 2)) > 12 then
+						flyTo(it)
+					end
+				elseif opts and opts.sfx then
+					opts.sfx(if it.k == "box" then "coin" else "pick")
 				end
 			end
-		end
-		for id, t in world.traps do
-			if now >= t.till then
-				dropTrap(id)
-			end
-		end
-		for i, p in world.pads do
-			p.BackgroundTransparency = 0.35 + 0.25 * math.sin(now * 4 + i)
-		end
-		for k = #world.flies, 1, -1 do
-			local fl = world.flies[k]
-			local p = (now - fl.t0) / math.max(0.05, fl.fly)
-			if p >= 1 then
-				if fl.sp then
-					fl.sp:destroy()
-				else
-					fl.f:Destroy()
-				end
-				table.remove(world.flies, k)
-			else
-				local x = fl.x0 + (fl.x1 - fl.x0) * p
-				local y = fl.y0 + (fl.y1 - fl.y0) * p - math.sin(p * math.pi) * 28
-				if fl.sp then
-					fl.sp:set("idle", 1, x, y, 1)
-				else
-					fl.f.Position = UDim2.fromOffset(math.floor(x - 2), math.floor(y - 2))
-				end
+		elseif e.k == "hit" then
+			R.hitT = 0.25
+			if opts and opts.sfx then
+				opts.sfx("damage")
 			end
 		end
 	end
+	table.clear(st.ev)
+	-- 카메라: 몸이 화면의 HX에 · 머리가 위 끝에 닿으면 따라 올라간다
+	R.camX = st.x
+	local want = math.min(0, (st.y - D.body.h) - 12)
+	if st.y > VH then
+		want = R.camY -- (떨어지는 몸은 따라가지 않는다)
+	end
+	R.camY += (want - R.camY) * math.min(1, dt * 8)
+	local ox, oy = math.floor(HX - R.camX + 0.5), math.floor(-R.camY + 0.5)
+	ui.world.Position = UDim2.fromOffset(ox, oy)
+	for _, L in ui.layers do
+		local l = L.def
+		local shift = (R.camX * l.f) % l.w
+		local ly = l.y + math.floor(-R.camY * l.f + 0.5)
+		for k, t in L.tiles do
+			t.Position = UDim2.fromOffset(math.floor((k - 1) * l.w - shift + 0.5), ly)
+		end
+	end
+	syncWorld(now)
+	-- 날아오는 눈송이
+	for i = #ui.fly, 1, -1 do
+		local f = ui.fly[i]
+		f.t += dt
+		local k = math.min(1, f.t / 0.15)
+		local tx, ty = st.x, st.y - D.body.h / 2
+		f.f.Position = UDim2.fromOffset(math.floor(f.x + (tx - f.x) * k - 2), math.floor(f.y + (ty - f.y) * k - 2))
+		if k >= 1 then
+			f.f:Destroy()
+			table.remove(ui.fly, i)
+		end
+	end
+	-- 캐릭터
+	if ui.hero then
+		local char = ui.hero.char
+		local clip, frame
+		if st.over == "hp" then
+			clip = "hurt"
+			frame = Sprite.frameAt(char, "hurt", now - (R.overAt or now), true)
+		elseif st.ground then
+			clip = "run"
+			frame = Sprite.frameAt(char, "run", R.runT * (Race.speedAt(st.x) / D.speed.start))
+		elseif st.vy < 0 then
+			clip = "jump"
+			frame = Sprite.frameAt(char, "jump", 0.05, true)
+		else
+			clip = "fall"
+			frame = Sprite.frameAt(char, "fall", 0.05, true)
+		end
+		if R.phase == "ready" then
+			clip, frame = "idle", Sprite.frameAt(char, "idle", now)
+		end
+		ui.hero:set(clip, frame, st.x, st.y, 1)
+		ui.hero.label.Visible = not (st.inv > 0 and math.floor(now * 12) % 2 == 0)
+	end
+	-- 맞음의 번쩍
+	if R.hitT > 0 then
+		R.hitT -= dt
+		ui.flash.BackgroundTransparency = 1 - math.max(0, R.hitT / 0.25) * 0.45
+	else
+		ui.flash.BackgroundTransparency = 1
+	end
+	-- 화면 틀
+	local hpR = math.clamp(st.hp / D.hp.max, 0, 1)
+	ui.hpBar:set(hpR)
+	ui.hpBar:setColor(hex(if hpR > 0.5 then LK.hp[1] elseif hpR > 0.25 then LK.hp[2] else LK.hp[3]))
+	local mag = st.magnet / (D.items.bell * Race.HZ)
+	ui.magBar.frame.Visible = st.magnet > 0
+	if st.magnet > 0 then
+		ui.magBar:set(mag)
+	end
+	local score = Race.score(st)
+	if ui.shown.score ~= score then
+		ui.shown.score = score
+		ui.score:set(Format.fill(W.score, { n = score }))
+		ui.scoreShade:set(Format.fill(W.score, { n = score }))
+	end
+	local sub = Format.fill(W.dist, { m = Race.meters(st) }) .. " · " .. Format.fill(W.flakes, { n = st.flakes }) -- (가운데 점의 앞뒤는 한 칸 — 번역이 「 · 」로 글을 나눠 「눈송이 {n}」의 틀을 찾는다. 두 칸이면 영문이 「Snowflake 14」(화폐 이름)로 나왔다: 2026-12-09 오프라인 그림)
+	if ui.shown.sub ~= sub then
+		ui.shown.sub = sub
+		ui.sub:set(sub)
+	end
+	ui.tip:show(R.phase == "ready" or (R.phase == "run" and R.runT < H.tip))
+	if ui.msgBox.Visible and now > ui.msgUntil then
+		ui.msgBox.Visible = false
+	end
+end
+
+-- ---------- 처음 ----------
+function RaceView.init(_root: Frame?, options)
+	opts = options
+	Stage.onResize(function()
+		if ui then
+			ui.playScale.Scale = Stage.scale * ZOOM
+			buildHud()
+		end
+	end)
 end
 
 return RaceView

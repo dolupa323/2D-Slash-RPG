@@ -1,512 +1,530 @@
--- 루돌프 레이싱(2026-12-08 S680 사용자: "루돌프레이싱 개발들어가고 다른 래이싱게임들 참고해서만들면된다 크레이지아케이드 레이싱맵같은거").
---  셈만 한다(화면을 모른다 — 서버 server/lune/modules/raceGame.luau · 화면 client/lune/raceView.luau · 시험 252가 같이 쓴다).
---  수 · 자리 = 공방 design/winter.js의 WINTER.xmas.race(winter.generated의 xmas.race). 코스 = maps.js의 xm_race(옆에서 본 고리 — 언덕 → 구덩이 → 얼음 굴 → 계단).
---  크레이지아케이드 카트 맵의 규칙: Start를 먼저 밟고 1 · 2 · 3 · 4를 차례로 → 다시 Start = 한 바퀴. laps바퀴를 돌면 Start가 Final(밟으면 골인).
---   k = 지나간 체크포인트의 수(처음 Start = 1 · 한 바퀴마다 다섯) → 골인 = k가 laps x 5 + 1에 닿을 때.
---  한 판 st = { id, key(방), phase("load" · "count" · "run" · "end"), made, goAt, firstAt, places(골인한 수), racers = { [uid] = r }, list = { uid … }(들어온 차례),
---    boxes = { [번호] = 다시 나오는 때(0 = 있다) }, traps = { { id, x, y, owner, at, till } }, trapN, n(시작한 사람 수) }
---  달리는 사람 r = { uid, name, cls, k, x, y, item, boostTill, padTill, stunAt, stunTill, bellTill, fin(골인한 초), place, left(나갔다), bud, budAt, gx(출발 자리) }
+-- 루돌프 레이싱 — 혼자 달리는 미니게임(2026-12-09 S686 사용자: "지금 루돌프레이싱 맵구조가 이상해 그냥 혼자하는 미니게임으로 고군분투,쿠키런같은느낌으로만들어").
+--  (2026-12-08 S680에는 여럿이 고리 코스를 세 바퀴 도는 레이스였다 — 그 셈은 이 파일에서 뺐다)
+--  셈만 한다(화면을 모른다 — 서버 server/lune/modules/raceGame.luau · 화면 client/lune/raceView.luau · 시험 252 · 253이 같이 쓴다).
+--  수 = 공방 design/winter.js의 WINTER.xmas.race(winter.generated의 xmas.race).
+--  길: 판마다 서버가 준 씨앗(seed)으로 발판 · 틈 · 장애물 · 아이템을 앞으로 지어 나간다(Race.course · Race.grow — 같은 씨앗이면 어디서나 같은 길).
+--   틈과 장애물은 지을 때 「잘 뛴 사람」(ghost — 진짜 셈과 같은 몸놀림)으로 한 번 뛰어 보고, 넘지 못하면 틈을 줄인다 — 넘을 수 없는 길은 없다.
+--   눈송이는 그 뛴 줄을 따라 놓인다(쿠키런의 젤리처럼 — 어디서 뛰면 되는지 보인다).
+--  달리기: 1초에 hz번 셈한다(Race.tick). 누름 = 1(누름) · 2(뗌) — 화면은 몇 번째 셈에 눌렀는지 적어 두었다가 끝에 서버로 보내고(Race.encode),
+--   서버는 같은 씨앗 · 같은 기록으로 처음부터 다시 달려(Race.run) 점수를 정한다. 셈은 + - * / 와 floor만 쓴다(어디서나 같은 수).
+--  좌표 = 화면의 점(보이는 판 192 x 108 — 아래로 갈수록 y가 크다) · x = 달린 거리(점). 몸 = 발밑 가운데(x, y)
 local WN = require(script.Parent.Parent.data["winter.generated"])
-local G = require(script.Parent.Parent.config.game)
 
 local Race = {}
 local D = WN.xmas.race
+local C = D.course
 Race.DATA = D
 Race.WORDS = D.words
-local CPN = #D.cps
-Race.CPN = CPN
-local P = D.path
-local HALF = G.BOX_W / 2
+local HZ = D.hz
+local DT = 1 / HZ
+Race.HZ = HZ
+Race.DT = DT
+local HW = D.body.w / 2 -- 몸의 반 폭
+local BH = D.body.h -- 몸의 키
+local FOOT = 3 -- 발판에 서는 폭(가운데에서 좌우 — 발판 끝에 발끝만 걸쳐도 선다)
+local HOLD = math.floor(D.hold.t * HZ + 0.5) -- 길게 누를 수 있는 셈 수
+local COYOTE = math.floor(D.coyote * HZ + 0.5)
+Race.AHEAD = 420 -- 몸 앞으로 이만큼은 길을 지어 둔다(보이는 판 192 + 넉넉히)
+
+-- ---------- 씨앗의 수(MINSTD — 정수만: 48271 x 2147483646 < 2^53) ----------
+local MOD = 2147483647
+local function rnd(c): number -- 0 이상 1 미만
+	c.s = (c.s * 48271) % MOD
+	return (c.s - 1) / (MOD - 1)
+end
+function Race.seed(n: number): number -- 서버가 뽑은 아무 수 → 씨앗(1 ~ MOD-1)
+	local s = math.floor(math.abs(n)) % (MOD - 1)
+	return s + 1
+end
+local function lerp(a: number, b: number, t: number): number
+	return a + (b - a) * t
+end
+local function clamp(v: number, lo: number, hi: number): number
+	return if v < lo then lo elseif v > hi then hi else v
+end
+
+-- 그 자리(달린 거리)의 빠르기(점/초)
+function Race.speedAt(x: number): number
+	local S = D.speed
+	return S.start + (S.max - S.start) * clamp(x / S.ramp, 0, 1)
+end
+-- 그 자리의 어려움(0 ~ 1)
+local function hardAt(x: number): number
+	return clamp(x / C.hard, 0, 1)
+end
+
+-- ---------- 몸놀림(진짜 달리기 · 길을 지을 때의 ghost가 같이 쓴다) ----------
+-- 누름: 땅(또는 발판 끝을 막 지난 coyote 동안)이면 뛰고, 공중이면 한 번 더(두 번까지)
+local function press(st)
+	if st.ground or st.coyote > 0 then
+		st.vy = -D.jump
+		st.ground = false
+		st.air = 1
+		st.hold = HOLD
+		st.coyote = 0
+	elseif st.air < 2 then
+		st.vy = -D.jump2
+		st.air = 2
+		st.hold = 0
+	end
+	st.holding = true
+end
+-- 한 셈의 몸놀림(가로 · 세로 · 발판에 서기 · 벽): plats = 지은 발판들(st.pi = 지금 발판의 번호)
+local function move(st, plats)
+	local v = Race.speedAt(st.x)
+	local x0 = st.x
+	local nx = x0 + v * DT
+	-- 다음 발판의 벽: 발이 그 윗면보다 아래에 있으면 지나가지 못한다(틈에 빠졌다 — 그대로 떨어진다).
+	--  서는 폭(FOOT)과 같은 자리에서 본다 — 벽을 지난 몸은 늘 그 발판 위에 내려설 수 있다(조금 아래로 걸쳐 지나도 윗면으로 올려 세운다)
+	local np = plats[st.pi + 1]
+	if np and st.y > np.top + 2 and x0 + FOOT <= np.x0 and nx + FOOT > np.x0 then
+		nx = np.x0 - FOOT
+		st.wall = true
+	end
+	st.x = nx
+	while plats[st.pi + 1] and plats[st.pi + 1].x0 <= st.x + FOOT do
+		st.pi += 1
+	end
+	-- 세로: 누르고 있는 동안(hold 셈까지 · 오르는 동안)은 중력이 약하다 — 길게 누르면 높이 뛴다
+	local g = D.gravity
+	if st.holding and st.hold > 0 and st.vy < 0 then
+		g = D.gravity * D.hold.g
+	end
+	if st.hold > 0 then
+		st.hold -= 1
+	end
+	local yPrev = st.y
+	if not st.ground then
+		st.vy += g * DT
+		st.y += st.vy * DT
+	end
+	local p = plats[st.pi]
+	local on = p ~= nil and st.x + FOOT > p.x0 and st.x - FOOT < p.x1
+	if st.ground then
+		if not on then
+			st.ground = false -- 발판 끝을 지났다(뛰지 않고) — coyote 셈 동안은 아직 땅에서 뛴다
+			st.air = 1
+			st.coyote = COYOTE
+		end
+	elseif on and st.vy >= 0 and yPrev <= p.top + 2 and st.y >= p.top then
+		st.y = p.top
+		st.vy = 0
+		st.ground = true
+		st.air = 0
+		st.hold = 0
+	end
+	if st.coyote > 0 and not st.ground then
+		st.coyote -= 1
+	end
+end
 
 -- ---------- 길 ----------
--- 발밑 y가 어느 길인가("top" = 언덕 위 · "cave" = 얼음 굴 · nil = 그 사이 — 구덩이 · 계단에서 떨어지거나 오르는 중)
-function Race.lane(y: number): string?
-	if y >= D.lanes.top[1] and y <= D.lanes.top[2] then
-		return "top"
-	end
-	if y >= D.lanes.cave[1] and y <= D.lanes.cave[2] then
-		return "cave"
-	end
-	return nil
+-- 발판 p = { x0, x1, top, land(틈을 뛰어 내려서는 자리) } · 장애물 o = { k("snowman" · "ice" · "roof"), x(왼쪽), w, top(맨 위 y), bottom(맨 아래 y), hit } ·
+-- 아이템 i = { k("flake" · "box" · "carrot" · "bell"), x, y(가운데), got }
+local function obsBox(k: string): (number, number)
+	local o = C.obs[k]
+	return o.w, o.h
 end
 
--- 체크포인트 cp를 지나갔나: (x0, y0) → (x1, y1)의 걸음이 cp.x를 cp.dir 쪽으로 넘었고 새 자리가 그 길 위
-function Race.crossed(cp, x0: number, y0: number, x1: number, y1: number): boolean
-	if Race.lane(y1) ~= cp.lane then
-		return false
-	end
-	if cp.dir > 0 then
-		return x0 < cp.x and x1 >= cp.x
-	end
-	return x0 > cp.x and x1 <= cp.x
-end
-
--- 고리 한 바퀴에서 Start부터 얼마나 갔나(점): 언덕(Start → 구덩이) · 구덩이에서 떨어짐 · 굴(오른쪽 → 왼쪽) · 계단 오름 · 언덕(왼쪽 → Start)
-local SA = P.holeX - P.start
-local SB = P.holeBottom - P.holeTop
-local SC = P.caveR - P.caveL
-local SD = P.upBottom - P.upTop
-local SE = P.start - P.topL
-local LAP = SA + SB + SC + SD + SE
-Race.LAP = LAP
-function Race.along(x: number, y: number): number
-	if y <= D.lanes.top[2] then
-		if x >= P.start then
-			return math.min(x, P.holeX) - P.start
+-- 잘 뛴 사람(ghost): from = 뛰는 발판의 번호에서 x에서 눌러(길게) · wide면 꼭대기에서 한 번 더 → 지나간 자리들 { {x, y} … } · 내려선 발판의 번호(못 내려서면 nil)
+local function ghost(plats, from: number, x: number, wide: boolean, stopAt: number?)
+	local g = { x = x, y = plats[from].top, vy = 0, ground = true, air = 0, hold = 0, holding = false, coyote = 0, pi = from }
+	press(g)
+	local path = {}
+	local twice = false
+	for _ = 1, HZ * 3 do
+		move(g, plats)
+		table.insert(path, { g.x, g.y })
+		if wide and not twice and g.vy >= 0 then
+			twice = true
+			g.holding = false
+			press(g)
 		end
-		return LAP - (P.start - math.max(x, P.topL)) -- Start 앞의 언덕(계단을 올라온 뒤 — 바퀴의 끝)
+		if g.ground then
+			return path, g.pi
+		end
+		if g.y > D.fall or (stopAt and g.x > stopAt) then
+			break
+		end
 	end
-	if x >= P.holeX - 16 and y < P.holeBottom - 4 then
-		return SA + math.clamp(y - P.holeTop, 0, SB) -- 오른쪽 구덩이에서 떨어지는 중
-	end
-	if x <= P.stairX and y < P.upBottom - 4 then
-		return SA + SB + SC + math.clamp(P.upBottom - y, 0, SD) -- 왼쪽 계단을 오르는 중
-	end
-	return SA + SB + math.clamp(P.caveR - x, 0, SC)
+	return path, nil
 end
--- 체크포인트마다의 자리(얼마나 갔나 — Start = 0)
-local CPS = {}
-for i, cp in D.cps do
-	local y = if cp.lane == "top" then P.upTop else P.upBottom
-	CPS[i] = if i == 1 then 0 else Race.along(cp.x, y)
-end
-Race.CPS = CPS
 
--- 지금 도는 바퀴(1 ~ laps) · 다음 체크포인트(1 = Start · 2 ~ 5 = 1 ~ 4) · 다음이 Final인가
-function Race.lapOf(k: number): number
-	if k <= 0 then
-		return 1
+-- 뛴 줄을 따라 눈송이(flake점마다 — 몸의 가운데 높이 · 이미 있는 것과 너무 가까우면 건너뛴다)
+local function arcFlakes(list, path, x0: number, x1: number)
+	local nextX = x0
+	for _, pt in path do
+		if pt[1] >= nextX and pt[1] <= x1 then
+			table.insert(list, { k = "flake", x = pt[1], y = pt[2] - BH / 2 })
+			nextX = pt[1] + C.flake
+		end
 	end
-	return math.min(D.laps, math.floor((k - 1) / CPN) + 1)
 end
-function Race.nextOf(k: number): number
-	return (k % CPN) + 1
-end
-function Race.finalNext(k: number): boolean
-	return k > 0 and Race.nextOf(k) == 1 and Race.lapOf(k) == D.laps and k >= D.laps * CPN
-end
-function Race.lastLap(k: number): boolean
-	return k >= (D.laps - 1) * CPN + 1
-end
-Race.GOAL = D.laps * CPN + 1 -- 골인한 k
 
--- 등수를 가리는 수(클수록 앞): 골인한 사람 → 골인 차례 · 아직 Start 전 → x(음수) · 그 밖 → 다 돈 바퀴 x 한 바퀴 + 지금 바퀴에서 간 만큼(지나간 체크포인트와 다음 체크포인트 사이로 묶는다)
--- 체크포인트 k를 지난 뒤의 구간(그 체크포인트의 자리 ~ 다음 체크포인트의 자리)
-local function segOf(k: number): (number, number)
-	local last = (k - 1) % CPN + 1
-	local nxt = last % CPN + 1
-	return CPS[last], if nxt == 1 then LAP else CPS[nxt]
+-- 무게 표에서 하나(차례를 고정 — 표의 열쇠 차례는 정해져 있지 않다)
+local KINDS = { "snowman", "ice", "roof", "none" }
+local function pick(c): string
+	local total = 0
+	for _, k in KINDS do
+		total += C.kinds[k] or 0
+	end
+	local r = rnd(c) * total
+	for _, k in KINDS do
+		r -= C.kinds[k] or 0
+		if r < 0 then
+			return k
+		end
+	end
+	return "none"
 end
---  같은 구간 안에서는 가장 멀리 간 곳(r.hi — Race.step이 적는다)을 쓴다: 계단에서 뛰었다 내려앉을 때마다 등수가 깜빡이지 않게(시험 252 — 35점씩 오르내렸다)
-function Race.progress(r): number
-	if r.fin then
-		return 1e9 - (r.place or 0)
+
+-- 아이템(당근 · 방울 · 선물 상자)을 놓을 자리: want 뒤의 이 발판 위 · 장애물의 구간(busy)을 피해서 → x(없으면 nil)
+local function freeX(p, busy, want: number): number?
+	local x = math.max(want, p.x0 + 20)
+	for _ = 1, 8 do
+		local moved = false
+		for _, b in busy do
+			if x >= b[1] - 8 and x <= b[2] + 8 then
+				x = b[2] + 10
+				moved = true
+			end
+		end
+		if not moved then
+			break
+		end
 	end
-	if (r.k or 0) <= 0 then
-		return (r.x or 0) - P.start
+	if x > p.x1 - 20 then
+		return nil
 	end
-	local lap = math.floor((r.k - 1) / CPN)
-	local s0, s1 = segOf(r.k)
-	local a = math.clamp(Race.along(r.x or 0, r.y or 0), s0, s1)
-	if r.hk == r.k and r.hi and r.hi > a then
-		a = r.hi
-	end
-	return lap * LAP + a
+	return x
 end
-local function mark(r)
-	if r.k > 0 and not r.fin then
-		local s0, s1 = segOf(r.k)
-		local a = math.clamp(Race.along(r.x, r.y), s0, s1)
-		if r.hk ~= r.k then
-			r.hk, r.hi = r.k, a
+
+-- 다음 발판 하나(앞의 발판 뒤에 틈 · 높이 · 길이 → 그 위의 장애물 · 눈송이 · 아이템)
+local function addPlat(c)
+	local plats = c.plats
+	local li = #plats
+	local last = plats[li]
+	local d = hardAt(last.x1)
+	local v = Race.speedAt(last.x1)
+	local wide = rnd(c) < lerp(C.wideOdds[1], C.wideOdds[2], d)
+	local gt = if wide then lerp(C.wide[1], C.wide[2], rnd(c)) else lerp(C.gap[1], C.gap[2], rnd(c))
+	local step = C.steps[1 + math.floor(rnd(c) * #C.steps)]
+	local top = clamp(last.top + step, C.top[1], C.top[2])
+	local len = math.floor(v * lerp(C.len[1], C.len[2], rnd(c)))
+	local gap = math.floor(v * gt)
+	-- 잘 뛴 사람이 넘을 수 있을 때까지 틈을 줄인다(누르는 자리 = 발판 끝에서 lead초 앞)
+	local takeoff = last.x1 - math.floor(v * C.lead)
+	local path, landed = nil, nil
+	local p = nil
+	for _ = 1, 12 do
+		p = { x0 = last.x1 + gap, x1 = last.x1 + gap + len, top = top }
+		plats[li + 1] = p
+		path, landed = ghost(plats, li, takeoff, wide, p.x1)
+		if landed == li + 1 then
+			break
+		end
+		gap = math.floor(gap * 0.85)
+		top = math.max(top, last.top) -- (높아서 못 올랐을 수도 — 앞의 발판보다 높지 않게)
+	end
+	assert(p and landed == li + 1, "race: gap cannot be crossed") -- (gap이 줄면 언제나 넘는다 — 시험 252)
+	local landX = path[#path][1]
+	p.land = landX
+	p.jumpAt = takeoff -- (잘 뛴 사람이 누른 자리 · 넓은 틈이면 꼭대기에서 한 번 더 — 시험 252의 달리는 사람이 따라 한다)
+	p.wide = wide
+	local items = {}
+	arcFlakes(items, path, takeoff, p.x0 + 200)
+	-- 장애물: 내려선 뒤 land초 · 발판 앞 끝 edge[1]초 뒤부터 · 뒤 끝 edge[2]초 앞까지 · 사이 = beat초(어려울수록 좁게)
+	local busy = { { takeoff, landX } } -- 눈송이를 바닥에 깔지 않는 구간(뛰는 줄이 있는 곳)
+	local roofs = {} -- 고드름 천장의 구간(공중의 선물 상자를 그 안에 두지 않는다)
+	local x = math.max(p.x0 + v * C.edge[1], landX + v * C.land)
+	local xEnd = p.x1 - v * C.edge[2]
+	while true do
+		local kind = pick(c)
+		local w = 0
+		if kind == "roof" then
+			w = if rnd(c) < 0.5 then C.roof.w[1] else C.roof.w[2]
+		elseif kind ~= "none" then
+			w = (obsBox(kind))
 		else
-			r.hi = math.max(r.hi or a, a)
+			w = math.floor(v * 0.4)
 		end
+		if x + w > xEnd then
+			break
+		end
+		local ox = math.floor(x)
+		if kind == "roof" then
+			table.insert(c.obs, { k = "roof", x = ox, w = w, top = -1000, bottom = top - C.roof.gap })
+			table.insert(roofs, { ox, ox + w })
+		elseif kind ~= "none" then
+			local ow, oh = obsBox(kind)
+			-- 넘는 줄(꼭대기가 장애물 위에 오게 누른다 — 꼭대기까지 걸리는 초 ≈ 길게 누른 뛰기)
+			local apexT = D.hold.t + (D.jump - (D.gravity * D.hold.g) * D.hold.t) / D.gravity
+			local tx = ox + ow / 2 - v * apexT
+			table.insert(c.obs, { k = kind, x = ox, w = ow, top = top - oh, bottom = top, jumpAt = tx })
+			local jumpPath = ghost(plats, li + 1, tx, false, nil)
+			arcFlakes(items, jumpPath, tx, p.x1)
+			table.insert(busy, { tx, jumpPath[#jumpPath][1] })
+		end
+		x += w + v * lerp(C.beat[1], C.beat[2], rnd(c)) * (1 - C.tight * d)
+	end
+	-- 바닥의 눈송이(뛰는 줄이 없는 곳 — 고드름 천장 밑에도: 뛰지 않고 지나가는 길)
+	local fx = landX + C.flake
+	while fx < p.x1 - 16 do
+		local free = true
+		for _, b in busy do
+			if fx >= b[1] - 4 and fx <= b[2] + 4 then
+				free = false
+				break
+			end
+		end
+		if free then
+			table.insert(items, { k = "flake", x = fx, y = top - BH / 2 })
+		end
+		fx += C.flake
+	end
+	-- 아이템(정해진 사이마다 — 그 자리가 틈이면 다음 발판으로 미룬다)
+	for _, k in { "carrot", "bell", "box" } do
+		local want = c.next[k]
+		if want <= p.x1 - 20 then
+			local at = freeX(p, if k == "box" then table.move(roofs, 1, #roofs, #busy + 1, table.clone(busy)) else busy, want)
+			if at then
+				local y = if k == "box" then top - BH - 22 else top - 8 -- (선물 상자 = 뛰어야 닿는 높이)
+				-- 그 자리의 눈송이는 뺀다(겹쳐 보이지 않게)
+				for i = #items, 1, -1 do
+					local it = items[i]
+					if it.k == "flake" and math.abs(it.x - at) < 8 then
+						table.remove(items, i)
+					end
+				end
+				table.insert(items, { k = k, x = at, y = y })
+				local r = C[k]
+				c.next[k] = at + lerp(r[1], r[2], rnd(c))
+			end
+		end
+	end
+	table.sort(items, function(a, b)
+		return a.x < b.x
+	end)
+	for _, it in items do
+		table.insert(c.items, it)
+	end
+	c.endX = p.x1
+end
+
+-- 한 판의 길(seed = Race.seed의 씨앗)
+function Race.course(seed: number)
+	local S = C.start
+	local c = { s = seed, plats = {}, obs = {}, items = {}, endX = 0, next = {} }
+	local p = { x0 = S.x0, x1 = S.x0 + S.len, top = S.top, land = S.x0 }
+	table.insert(c.plats, p)
+	for x = 40, p.x1 - 16, C.flake do
+		table.insert(c.items, { k = "flake", x = x, y = S.top - BH / 2 })
+	end
+	c.endX = p.x1
+	for _, k in { "carrot", "bell", "box" } do
+		c.next[k] = p.x1 + lerp(C[k][1], C[k][2], rnd(c))
+	end
+	return c
+end
+-- 지어 둔 길이 upto에 닿을 때까지 발판을 더 짓는다
+function Race.grow(c, upto: number)
+	while c.endX < upto do
+		addPlat(c)
 	end
 end
 
 -- ---------- 한 판 ----------
--- 출발 자리(들어온 차례 i — 1부터): 첫 사람이 Start에 가장 가깝다
-function Race.grid(i: number): (number, number)
-	return D.grid.x - (i - 1) * D.grid.step, D.grid.y
+-- st = { c(길), t(셈 수), x, y, vy, ground, air(뛴 수), hold, holding, coyote, pi, hp, inv(안 맞는 셈), magnet(셈), pts(아이템 점수), flakes, boxes, carrots, hits, over(끝난 까닭), oi · ii(지나간 장애물 · 아이템의 번호), ev(화면만 — 줍기 · 맞음) }
+function Race.new(seed: number)
+	local c = Race.course(seed)
+	local st = {
+		c = c,
+		t = 0,
+		x = 0,
+		y = C.start.top,
+		vy = 0,
+		ground = true,
+		air = 0,
+		hold = 0,
+		holding = false,
+		coyote = 0,
+		pi = 1,
+		hp = D.hp.max,
+		inv = 0,
+		magnet = 0,
+		pts = 0,
+		flakes = 0,
+		boxes = 0,
+		carrots = 0,
+		hits = 0,
+		over = nil :: string?,
+		oi = 1,
+		ii = 1,
+		ev = nil :: any,
+	}
+	Race.grow(c, st.x + Race.AHEAD)
+	return st
 end
--- people = { { uid, name, cls } … } — 들어온 차례대로 출발 자리
-function Race.new(id: any, key: string, people, now: number)
-	local st = { id = id, key = key, phase = "load", made = now, goAt = nil, firstAt = nil, places = 0, racers = {}, list = {}, boxes = {}, traps = {}, trapN = 0, n = #people }
-	for i, p in people do
-		local gx, gy = Race.grid(i)
-		st.racers[p.uid] = { uid = p.uid, name = p.name, cls = p.cls, k = 0, x = gx, y = gy, gx = gx, item = nil, boostTill = 0, padTill = 0, stunAt = 0, stunTill = 0, bellTill = 0, bud = 0, budAt = now }
-		table.insert(st.list, p.uid)
+
+local function note(st, e)
+	if st.ev then
+		table.insert(st.ev, e)
 	end
-	for i = 1, #D.boxes do
-		st.boxes[i] = 0
+end
+
+-- 한 셈(codes = 이 셈에 들어온 누름들 — 1 누름 · 2 뗌)
+function Race.tick(st, codes: { number }?)
+	if st.over then
+		return
+	end
+	local c = st.c
+	Race.grow(c, st.x + Race.AHEAD)
+	if codes then
+		for _, code in codes do
+			if code == 1 then
+				press(st)
+				note(st, { k = "jump", air = st.air })
+			elseif code == 2 then
+				st.holding = false
+			end
+		end
+	end
+	move(st, c.plats)
+	st.t += 1
+	local x, y = st.x, st.y
+	-- 체력: 달린 초만큼 더 빨리 준다
+	local secs = st.t * DT
+	st.hp -= (D.hp.drain + D.hp.more * secs) * DT
+	if st.inv > 0 then
+		st.inv -= 1
+	end
+	if st.magnet > 0 then
+		st.magnet -= 1
+	end
+	-- 장애물(몸 상자 ↔ 장애물 상자 — 장애물을 1점씩 좁혀 너그럽게): 한 장애물에는 한 번만 · 안 맞는 동안은 지나간다
+	local l, r, t, b = x - HW, x + HW, y - BH, y
+	while c.obs[st.oi] and c.obs[st.oi].x + c.obs[st.oi].w < l - 2 do
+		st.oi += 1
+	end
+	local k = st.oi
+	while c.obs[k] and c.obs[k].x <= r + 2 do
+		local o = c.obs[k]
+		if not o.hit and r > o.x + 1 and l < o.x + o.w - 1 and b > o.top + 1 and t < o.bottom - 1 then
+			o.hit = true
+			if st.inv <= 0 then
+				st.hp -= D.hp.hit
+				st.hits += 1
+				st.inv = math.floor(D.hp.guard * HZ + 0.5)
+				note(st, { k = "hit", o = k })
+			end
+		end
+		k += 1
+	end
+	-- 아이템(방울 동안은 눈송이를 magnet점 안에서 끌어온다)
+	local I = D.items
+	local reach = I.reach
+	local pull = if st.magnet > 0 then I.magnet else 0
+	local far = math.max(reach, pull) + 8
+	while c.items[st.ii] and (c.items[st.ii].got or c.items[st.ii].x < x - far - 24) do
+		st.ii += 1
+	end
+	local cy = y - BH / 2
+	k = st.ii
+	while c.items[k] and c.items[k].x <= x + far + 24 do
+		local it = c.items[k]
+		if not it.got then
+			local dx, dy = it.x - x, it.y - cy
+			local near = math.abs(dx) <= HW + reach and math.abs(dy) <= BH / 2 + reach
+			if not near and pull > 0 and it.k == "flake" then
+				near = dx * dx + dy * dy <= pull * pull
+			end
+			if near then
+				it.got = true
+				if it.k == "flake" then
+					st.pts += I.flake
+					st.flakes += 1
+				elseif it.k == "box" then
+					st.pts += I.box
+					st.boxes += 1
+				elseif it.k == "carrot" then
+					st.hp = math.min(D.hp.max, st.hp + I.carrot)
+					st.carrots += 1
+				elseif it.k == "bell" then
+					st.magnet = math.floor(I.bell * HZ + 0.5)
+				end
+				note(st, { k = "got", i = k })
+			end
+		end
+		k += 1
+	end
+	-- 끝
+	if st.y > D.fall then
+		st.over = "fall"
+	elseif st.hp <= 0 then
+		st.hp = 0
+		st.over = "hp"
+	elseif st.t >= D.limit * HZ then
+		st.over = "limit"
+	end
+end
+
+-- 달린 거리(m) · 점수
+function Race.meters(st): number
+	return math.floor(math.max(0, st.x) / D.meter)
+end
+function Race.score(st): number
+	return Race.meters(st) + st.pts
+end
+-- 결과(서버가 정한 것 — 화면 · 보상이 쓴다)
+function Race.result(st)
+	return { score = Race.score(st), m = Race.meters(st), flakes = st.flakes, boxes = st.boxes, carrots = st.carrots, hits = st.hits, why = st.over or "quit", t = st.t }
+end
+
+-- ---------- 누른 기록 ----------
+-- 기록 = { 셈 x 4 + 누름 } … (셈의 차례대로). 화면이 끝에 서버로 보낸다
+function Race.encode(t: number, code: number): number
+	return t * 4 + code
+end
+-- 받은 기록이 바른가(수 · 차례 · 누름의 종류 · 길이) → 바르면 true
+Race.MAX_LOG = 8000
+function Race.valid(log: any, n: any): boolean
+	if typeof(n) ~= "number" or n ~= math.floor(n) or n < 0 or n > D.limit * HZ then
+		return false
+	end
+	if typeof(log) ~= "table" or #log > Race.MAX_LOG then
+		return false
+	end
+	local last = -1
+	for i, e in log do
+		if typeof(i) ~= "number" or typeof(e) ~= "number" or e ~= math.floor(e) or e < 0 then
+			return false
+		end
+		local code = e % 4
+		local t = (e - code) / 4
+		if code < 1 or code > 2 or t < last or t > n then
+			return false
+		end
+		last = t
+	end
+	return true
+end
+-- 처음부터 다시 달린다(서버): 기록대로 누르며 n셈까지(그 전에 끝나면 거기까지) → st
+function Race.run(seed: number, log: { number }, n: number)
+	local st = Race.new(seed)
+	local i = 1
+	local codes = {}
+	while not st.over and st.t < n do
+		table.clear(codes)
+		while log[i] and math.floor(log[i] / 4) == st.t do
+			table.insert(codes, log[i] % 4)
+			i += 1
+		end
+		Race.tick(st, codes)
 	end
 	return st
 end
--- 출발: count초 뒤에 달린다
-function Race.count(st, now: number)
-	st.phase = "count"
-	st.goAt = now + D.count
-end
--- 지금 달리는 중인가(출발 신호 뒤 · 끝나기 전)
-function Race.running(st, now: number): boolean
-	return (st.phase == "count" or st.phase == "run") and st.goAt ~= nil and now >= st.goAt
-end
 
--- 달리고 있는 사람(나가지 않았고 골인하지 않았다)
-local function active(st)
-	local out = {}
-	for _, uid in st.list do
-		local r = st.racers[uid]
-		if r and not r.left and not r.fin then
-			table.insert(out, r)
-		end
-	end
-	return out
-end
-Race.active = active
-
--- 등수의 차례(골인한 사람 → 골인 차례 · 그다음 얼마나 갔나 · 나간 사람은 맨 뒤)
-function Race.standings(st)
-	local list = {}
-	for _, uid in st.list do
-		table.insert(list, st.racers[uid])
-	end
-	table.sort(list, function(a, b)
-		if (a.left == true) ~= (b.left == true) then
-			return not a.left
-		end
-		local pa, pb = Race.progress(a), Race.progress(b)
-		if pa ~= pb then
-			return pa > pb
-		end
-		return a.uid < b.uid
-	end)
-	return list
-end
--- 그 사람의 지금 등수(1부터)
-function Race.rankOf(st, r): number
-	for i, q in Race.standings(st) do
-		if q == r then
-			return i
-		end
-	end
-	return #st.list
-end
-
--- ---------- 한 걸음 ----------
--- 그 걸음(서버가 받은 자리 보고)을 받아도 되는가: 출발 전에는 출발 자리에서 8점 안 · 멈칫한 동안(맞은 뒤 0.35초부터)은 옆으로 6점 안 ·
---  옆으로 가는 몫 = 지금의 빠르기 x 1.3 (몫은 70점까지 모인다 — 보고 사이의 늦음을 받는다). 몸을 옮기는 기술 · 탄 채 대쉬는 레이스에서 쓰지 않는다
-Race.BUD_CAP = 70
-function Race.allow(st, r, x0: number, x1: number, now: number): boolean
-	local dx = math.abs(x1 - x0)
-	if not st.goAt or now < st.goAt then
-		return math.abs(x1 - r.gx) <= 8
-	end
-	if now < r.stunTill and now - r.stunAt > 0.35 and dx > 6 then
-		return false
-	end
-	local dt = math.clamp(now - (r.budAt or now), 0, 1)
-	r.budAt = now
-	r.bud = math.min(Race.BUD_CAP, (r.bud or 0) + dt * G.RUN * Race.speedMul(r, now) * 1.3)
-	if dx > r.bud + 4 then
-		return false
-	end
-	r.bud = math.max(0, r.bud - dx)
-	return true
-end
-
--- 빠르기(달리기 92의 배수): 레이스의 빠르기 x (당근 · 얼음길 가운데 큰 것)
-function Race.speedMul(r, now: number): number
-	local m = 1
-	if (r.boostTill or 0) > now then
-		m = math.max(m, D.items.carrot.mul)
-	end
-	if (r.padTill or 0) > now then
-		m = math.max(m, D.pad.mul)
-	end
-	return D.speed * m
-end
-
--- 걸음 하나를 셈한다(받은 뒤): 체크포인트 · 골인 · 상자 · 빙판 · 얼음길 → 일어난 일 { { k = "cp", n } · { k = "lap", n } · { k = "final" } · { k = "fin", place, time } ·
---  { k = "box", i, item } · { k = "trap", id, res("hit" · "blocked") } · { k = "pad" } }. 상자의 아이템은 roll(u)로 굴린다(u = 0 ~ 1)
-function Race.step(st, r, x1: number, y1: number, now: number, u: number?)
-	local ev = {}
-	local x0, y0 = r.x, r.y
-	r.x, r.y = x1, y1
-	if r.fin or r.left or not Race.running(st, now) then
-		return ev
-	end
-	-- 체크포인트(차례대로 — 다음 것만)
-	local nxt = Race.nextOf(r.k)
-	if Race.crossed(D.cps[nxt], x0, y0, x1, y1) then
-		r.k += 1
-		if r.k >= Race.GOAL then
-			st.places += 1
-			r.place = st.places
-			r.fin = math.floor((now - st.goAt) * 100 + 0.5) / 100
-			r.item = nil
-			if r.place == 1 then
-				st.firstAt = now
-			end
-			table.insert(ev, { k = "fin", place = r.place, time = r.fin })
-			return ev
-		end
-		table.insert(ev, { k = "cp", n = nxt })
-		if nxt == 1 then
-			table.insert(ev, { k = "lap", n = Race.lapOf(r.k) })
-			if Race.lapOf(r.k) == D.laps then
-				table.insert(ev, { k = "final" })
-			end
-		end
-	end
-	-- 선물 상자(한 번에 하나만 든다)
-	if r.item == nil then
-		local i = Race.boxTouch(st, x0, y0, x1, y1, now)
-		if i then
-			st.boxes[i] = now + D.boxBack
-			r.item = Race.roll(st, r, u or 0.5)
-			table.insert(ev, { k = "box", i = i, item = r.item })
-		end
-	end
-	-- 빙판
-	for idx = #st.traps, 1, -1 do
-		local tr = st.traps[idx]
-		if tr.till <= now then
-			table.remove(st.traps, idx)
-		elseif not (tr.owner == r.uid and now - tr.at < D.items.ice.guard) and math.abs(x1 - tr.x) <= D.items.ice.w / 2 + HALF and math.abs(y1 - tr.y) <= 6 then
-			table.remove(st.traps, idx)
-			table.insert(ev, { k = "trap", id = tr.id, res = Race.hit(r, now, D.items.ice.slip) })
-		end
-	end
-	-- 얼음길(발이 그 줄 위)
-	for _, p in D.pads do
-		if x1 >= p[1] and x1 <= p[2] and math.abs(y1 - p[3]) <= 1 then
-			if r.padTill <= now then
-				table.insert(ev, { k = "pad" })
-			end
-			r.padTill = now + D.pad.t
-		end
-	end
-	mark(r)
-	return ev
-end
-
--- 걸음 (x0, y0) → (x1, y1)이 닿은, 지금 있는 선물 상자의 번호(몸 상자 10 x 17 · 상자 boxW x boxH — 걸음 사이를 6점마다 본다)
-function Race.boxTouch(st, x0: number, y0: number, x1: number, y1: number, now: number): number?
-	local n = math.max(1, math.ceil(math.max(math.abs(x1 - x0), math.abs(y1 - y0)) / 6))
-	for i, b in D.boxes do
-		if (st.boxes[i] or 0) <= now then
-			for j = 0, n do
-				local x = x0 + (x1 - x0) * j / n
-				local y = y0 + (y1 - y0) * j / n
-				if math.abs(x - b[1]) <= D.boxW / 2 + HALF and y > b[2] - D.boxH - 2 and y - G.BOX_H < b[2] + 2 then
-					return i
-				end
-			end
-		end
-	end
-	return nil
-end
-
--- 상자의 아이템: 등수의 자리(1등 0 ~ 꼴찌 1)로 first와 last의 무게를 섞는다 · 달리는 사람이 혼자면 solo
-function Race.weights(st, r)
-	local act = active(st)
-	local w = {}
-	if #act <= 1 then
-		for _, k in D.order do
-			w[k] = D.odds.solo[k] or 0
-		end
-		return w
-	end
-	local rank, n = 1, #act
-	local me = Race.progress(r)
-	for _, q in act do
-		if q ~= r and Race.progress(q) > me then
-			rank += 1
-		end
-	end
-	local f = (rank - 1) / (n - 1)
-	for _, k in D.order do
-		w[k] = (D.odds.first[k] or 0) * (1 - f) + (D.odds.last[k] or 0) * f
-	end
-	return w
-end
-function Race.roll(st, r, u: number): string
-	local w = Race.weights(st, r)
-	local sum = 0
-	for _, k in D.order do
-		sum += w[k]
-	end
-	local v = u * sum
-	for _, k in D.order do
-		v -= w[k]
-		if v < 0 then
-			return k
-		end
-	end
-	for i = #D.order, 1, -1 do
-		if w[D.order[i]] > 0 then
-			return D.order[i]
-		end
-	end
-	return D.order[1]
-end
-
--- 맞았다(눈덩이 · 빙판): 방울 방패가 있으면 그것이 막고 사라진다 → "blocked" · 아니면 secs초 멈칫 → "hit"
-function Race.hit(r, now: number, secs: number): string
-	if (r.bellTill or 0) > now then
-		r.bellTill = 0
-		return "blocked"
-	end
-	r.stunAt = now
-	r.stunTill = math.max(r.stunTill or 0, now + secs)
-	r.boostTill = 0
-	return "hit"
-end
-
--- 눈덩이의 과녁: 앞(얼마나 갔나로 range 안)에서 가장 가까운, 달리고 있는 사람
-function Race.ahead(st, r)
-	local me = Race.progress(r)
-	local best, bp = nil, math.huge
-	for _, q in active(st) do
-		if q ~= r then
-			local p = Race.progress(q)
-			if p > me and p - me <= D.items.snowball.range and p < bp then
-				best, bp = q, p
-			end
-		end
-	end
-	return best
-end
-
--- 든 아이템을 쓴다 → 일어난 일 { k = 아이템, … }: carrot = { till } · bell = { till } · ice = { trap } · snowball = { to = 맞은 사람(없으면 nil), res, fly = 날아가는 초 }
---  dir = 보는 쪽(빙판은 그 뒤에 깐다)
-function Race.use(st, r, dir: number, now: number)
-	local it = r.item
-	if not it or r.fin or r.left or not Race.running(st, now) then
-		return nil
-	end
-	r.item = nil
-	local I = D.items
-	if it == "carrot" then
-		r.boostTill = now + I.carrot.t
-		return { k = it, till = r.boostTill }
-	elseif it == "bell" then
-		r.bellTill = now + I.bell.t
-		return { k = it, till = r.bellTill }
-	elseif it == "ice" then
-		st.trapN += 1
-		local tr = { id = st.trapN, x = r.x - (if dir < 0 then -1 else 1) * I.ice.back, y = r.y, owner = r.uid, at = now, till = now + I.ice.life }
-		table.insert(st.traps, tr)
-		return { k = it, trap = tr }
-	elseif it == "snowball" then
-		local q = Race.ahead(st, r)
-		if not q then
-			return { k = it, to = nil }
-		end
-		local dist = math.sqrt((q.x - r.x) ^ 2 + (q.y - r.y) ^ 2)
-		local fly = math.clamp(dist / I.snowball.fly, 0.15, 1.2)
-		return { k = it, to = q, res = Race.hit(q, now + fly, I.snowball.stun), fly = fly } -- (멈칫은 눈덩이가 닿는 때부터 — 화면의 날아가는 눈덩이와 같이)
-	end
-	return nil
-end
-
--- 나갔다(그만 · 맵을 옮김 · 접속을 끊음)
-function Race.leave(st, uid)
-	local r = st.racers[uid]
-	if r then
-		r.left = true
-		r.item = nil
-	end
-end
-
--- 끝났는가: 달리는 사람이 없다 · 1등이 들어온 뒤 after초 · 출발에서 limit초
-function Race.over(st, now: number): boolean
-	if st.phase ~= "run" and st.phase ~= "count" then
-		return st.phase == "end"
-	end
-	if not st.goAt or now < st.goAt then
-		return #active(st) == 0 and #st.list > 0 and (function()
-			for _, uid in st.list do
-				if not st.racers[uid].left then
-					return false
-				end
-			end
-			return true
-		end)()
-	end
-	if #active(st) == 0 then
-		return true
-	end
-	if st.firstAt and now >= st.firstAt + D.after then
-		return true
-	end
-	return now >= st.goAt + D.limit
-end
-
--- 결과의 줄들(등수 차례): { uid, name, cls, place, time(골인한 초 · 못 들어오면 nil), fin, left }
-function Race.results(st)
-	local rows = {}
-	for i, r in Race.standings(st) do
-		table.insert(rows, { uid = r.uid, name = r.name, cls = r.cls, place = i, time = r.fin, fin = r.fin ~= nil, left = r.left == true })
-	end
-	return rows
-end
--- 골인한 사람의 수
-function Race.finishers(st): number
-	local n = 0
-	for _, uid in st.list do
-		if st.racers[uid].fin then
-			n += 1
-		end
-	end
-	return n
-end
-
--- 시간의 글(1:05.32)
-function Race.clock(t: number?): string
-	if not t then
-		return "-"
-	end
-	local m = math.floor(t / 60)
-	local s = t - m * 60
-	return string.format("%d:%05.2f", m, s)
-end
-
--- ---------- 기록 · 보상 ----------
--- 계정의 기록(겨울 기록 t = acct.wn 안의 rc = { d = 한국 시간의 날 번호, n = 그날 보상을 받은 판, f = 완주한 판, w = 셋 이상 들어온 판의 1등, b = 가장 빠른 기록(0.01초 — 0 = 없음) })
-function Race.rec(t)
-	local r = if typeof(t.rc) == "table" then t.rc else {}
-	r.d = if typeof(r.d) == "number" then r.d else -1
-	r.n = if typeof(r.n) == "number" then r.n else 0
-	r.f = if typeof(r.f) == "number" then r.f else 0
-	r.w = if typeof(r.w) == "number" then r.w else 0
-	r.b = if typeof(r.b) == "number" then r.b else 0
-	t.rc = r
-	return r
-end
-function Race.pack(r)
-	if typeof(r) ~= "table" then
-		return nil
-	end
-	return { d = r.d, n = r.n, f = r.f, w = r.w, b = r.b }
-end
-function Race.unpack(v: any)
-	local r = { d = -1, n = 0, f = 0, w = 0, b = 0 }
-	if typeof(v) == "table" then
-		local function whole(x, lo, hi)
-			return typeof(x) == "number" and x == math.floor(x) and x >= lo and x <= hi
-		end
-		r.d = if whole(v.d, -1, 1e7) then v.d else -1
-		r.n = if whole(v.n, 0, 1000) then v.n else 0
-		r.f = if whole(v.f, 0, 1e6) then v.f else 0
-		r.w = if whole(v.w, 0, 1e6) then v.w else 0
-		r.b = if whole(v.b, 0, 1e7) then v.b else 0
-	end
-	return r
-end
--- 한국 시간의 날 번호
+-- ---------- 날 ----------
 function Race.day(at: number): number
 	return math.floor((at + WN.xmas.tz * 3600) / 86400)
 end
@@ -521,43 +539,74 @@ function Race.dayAt(ymd): number
 	local doy = math.floor((153 * (m + (if m > 2 then -3 else 9)) + 2) / 5) + d - 1
 	return era * 146097 + yoe * 365 + math.floor(yoe / 4) - math.floor(yoe / 100) + doy - 719468
 end
--- 레이스가 열렸나(2026-12-08 사용자 "그냥 바로열리는 추가이벤트개념으로" — 크리스마스 사흘이 아니라 D.from 0시 ~ D.to 끝 · 한국 시간)
+-- 열렸나(2026-12-08 사용자 "그냥 바로열리는 추가이벤트개념으로" — D.from 0시 ~ D.to 끝 · 한국 시간)
 --  at = 그 계정의 지금(관리자의 이벤트 미리 보기면 옮긴 시계 — 서버 world.luau가 준다)
 function Race.on(at: number): boolean
 	local day = Race.day(at)
 	return day >= Race.dayAt(D.from) and day <= Race.dayAt(D.to)
+end
+
+-- ---------- 기록 · 보상 ----------
+-- 계정의 기록(겨울 기록 t = acct.wn 안의 rc = { d = 한국 시간의 날 번호, n = 그날 보상을 받은 판, f = 달린 판, s = 가장 높은 점수 })
+--  (2026-12-08 S680의 w(1등 수) · b(가장 빠른 기록 0.01초)는 여럿이 달리던 레이스의 것 — 읽을 때 버린다. 달린 판 f · 오늘의 판 n은 그대로 이어 센다)
+local function whole(x: any, lo: number, hi: number): boolean
+	return typeof(x) == "number" and x == math.floor(x) and x >= lo and x <= hi
+end
+function Race.rec(t)
+	local r = if typeof(t.rc) == "table" then t.rc else {}
+	r.d = if whole(r.d, -1, 1e7) then r.d else -1
+	r.n = if whole(r.n, 0, 1000) then r.n else 0
+	r.f = if whole(r.f, 0, 1e6) then r.f else 0
+	r.s = if whole(r.s, 0, 1e7) then r.s else 0
+	r.w, r.b = nil, nil
+	t.rc = r
+	return r
+end
+function Race.pack(r)
+	if typeof(r) ~= "table" then
+		return nil
+	end
+	return { d = r.d, n = r.n, f = r.f, s = r.s }
+end
+function Race.unpack(v: any)
+	local r = { d = -1, n = 0, f = 0, s = 0 }
+	if typeof(v) == "table" then
+		r.d = if whole(v.d, -1, 1e7) then v.d else -1
+		r.n = if whole(v.n, 0, 1000) then v.n else 0
+		r.f = if whole(v.f, 0, 1e6) then v.f else 0
+		r.s = if whole(v.s, 0, 1e7) then v.s else 0
+	end
+	return r
 end
 -- 오늘 보상을 받은 판 수(날이 바뀌었으면 0)
 function Race.today(t, at: number): number
 	local rc = Race.rec(t)
 	return if rc.d == Race.day(at) then rc.n else 0
 end
-
--- 한 판의 보상: row = 결과의 한 줄 · fins = 골인한 사람 수 → (눈꽃, 새로 받을 칭호들, 까닭 "capped" | nil)
---  완주 · 1등의 수 · 가장 빠른 기록은 보상의 수와 상관없이 늘 센다(칭호). 눈꽃은 하루 daily판까지. 나간 사람은 아무것도 받지 않는다
---  등수의 덤 = 골인한 사람이 minRacers 이상인 판만(시작한 사람 수가 아니라 — 다른 계정을 데리고 들어가 바로 나가게 하고 1등의 덤을 받지 못하게: 제가 정한 것)
-function Race.reward(t, row, fins: number, at: number): (number, { string }, string?)
-	if row.left then
-		return 0, {}, nil
-	end
+-- 한 판의 눈꽃(점수 / per · min ~ max)
+function Race.coin(score: number): number
 	local R = D.reward
+	return clamp(math.floor(score / R.per), R.min, R.max)
+end
+-- 한 판의 보상: res = Race.result → (눈꽃, 새로 받을 칭호들, 까닭 "short" | "capped" | nil)
+--  minM m를 못 간 판은 세지 않는다(바로 그만두기를 되풀이해 눈꽃을 받지 못하게 — 제가 정한 것).
+--  달린 판 · 가장 높은 점수는 보상의 수와 상관없이 센다(칭호). 눈꽃은 하루 daily판까지
+function Race.reward(t, res, at: number): (number, { string }, string?)
+	local R, T = D.reward, D.titles
+	if res.m < R.minM then
+		return 0, {}, "short"
+	end
 	local rc = Race.rec(t)
 	local titles = {}
-	if row.fin then
-		rc.f += 1
-		local b = math.floor((row.time or 0) * 100 + 0.5)
-		if b > 0 and (rc.b == 0 or b < rc.b) then
-			rc.b = b
-		end
-		if row.place == 1 and fins >= D.titles.win.minFinish then
-			rc.w += 1
-		end
-		if rc.f == D.titles.finish.n then
-			table.insert(titles, D.titles.finish.id)
-		end
-		if row.place == 1 and fins >= D.titles.win.minFinish and rc.w == D.titles.win.n then
-			table.insert(titles, D.titles.win.id)
-		end
+	rc.f += 1
+	if res.score > rc.s then
+		rc.s = res.score
+	end
+	if rc.f >= T.runs.n then
+		table.insert(titles, T.runs.id) -- (이미 가진 칭호면 서버가 건너뛴다)
+	end
+	if res.score >= T.score.n then
+		table.insert(titles, T.score.id)
 	end
 	local d = Race.day(at)
 	if rc.d ~= d then
@@ -567,44 +616,49 @@ function Race.reward(t, row, fins: number, at: number): (number, { string }, str
 		return 0, titles, "capped"
 	end
 	rc.n += 1
-	local coin = if row.fin then R.finish else R.dnf
-	if row.fin and fins >= R.minRacers and R.rank[row.place] then
-		coin += R.rank[row.place]
-	end
-	return coin, titles, nil
+	return Race.coin(res.score), titles, nil
 end
--- 눈꽃을 주지 못했다(가방이 찼다): 그날의 판 수만 되돌린다(완주 · 기록은 그대로)
+-- 눈꽃을 주지 못했다(가방이 찼다): 그날의 판 수만 되돌린다(달린 판 · 기록은 그대로)
 function Race.undo(t)
 	local rc = Race.rec(t)
 	rc.n = math.max(0, rc.n - 1)
 end
 
--- 서버의 오늘 기록(빠른 차례 board개): list = { { name, time, day } } · 새 기록을 넣고 오늘 것만 남긴다 → 들어갔으면 그 자리(1부터)
-function Race.boardAdd(list, name: string, time: number, at: number): number?
+-- 서버의 오늘 기록(점수가 높은 차례 board개): list = { { name, score, day } } · 새 기록을 넣고 오늘 것만 남긴다 → 들어갔으면 그 자리(1부터)
+--  한 사람(이름)은 가장 높은 것 하나만
+function Race.boardAdd(list, name: string, score: number, at: number): number?
 	local d = Race.day(at)
 	for i = #list, 1, -1 do
 		if list[i].day ~= d then
 			table.remove(list, i)
 		end
 	end
-	table.insert(list, { name = name, time = time, day = d })
+	for i = #list, 1, -1 do
+		if list[i].name == name then
+			if list[i].score >= score then
+				return nil
+			end
+			table.remove(list, i)
+		end
+	end
+	table.insert(list, { name = name, score = score, day = d })
 	table.sort(list, function(a, b)
-		return a.time < b.time
+		return a.score > b.score
 	end)
-	local at2 = nil
+	local place = nil
 	for i, e in list do
-		if e.name == name and e.time == time then
-			at2 = i
+		if e.name == name then
+			place = i
 			break
 		end
 	end
 	while #list > D.board do
 		table.remove(list)
 	end
-	if at2 and at2 > D.board then
+	if place and place > D.board then
 		return nil
 	end
-	return at2
+	return place
 end
 
 return Race

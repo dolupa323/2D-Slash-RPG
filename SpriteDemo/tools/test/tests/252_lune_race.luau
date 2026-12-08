@@ -1,406 +1,438 @@
--- 「달의 계승자」 — 루돌프 레이싱(2026-12-08 S680 사용자: "루돌프레이싱 개발들어가고 다른 래이싱게임들 참고해서만들면된다 크레이지아케이드 레이싱맵같은거").
---  보는 것:
---   ① 코스(scenes.generated의 xm_race): 혼자 쓰는 방 · 출발 자리 · 체크포인트 · 선물 상자 · 얼음길이 땅 위 · 썰매가 있다
---   ② 길의 셈: 한 바퀴를 따라 「얼마나 갔나」가 줄지 않는다 · 체크포인트의 자리가 차례대로
---   ③ 가상의 썰매 셋이 진짜 움직임(physics)으로 3바퀴를 돈다: 체크포인트를 차례대로 · 마지막 바퀴 · 골인 차례 · 서버의 걸음 검사에 한 번도 걸리지 않는다
---   ④ 걸음 검사: 순간이동 · 출발 전 · 멈칫한 동안
---   ⑤ 아이템: 등수에 따른 무게 · 혼자면 당근 · 눈덩이 · 방울 방패 · 빙판 · 당근
---   ⑥ 끝나는 때 ⑦ 보상(하루 다섯 판 · 칭호) ⑧ 저장(acct.wn.rc) ⑨ 오늘의 기록판
-local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
-local RIDE = req("ReplicatedStorage/shared/lune/data/ride.generated")
+-- 「달의 계승자」 — 루돌프 레이싱: 혼자 달리는 미니게임의 셈(2026-12-09 S686 사용자: "지금 루돌프레이싱 맵구조가 이상해 그냥 혼자하는 미니게임으로 고군분투,쿠키런같은느낌으로만들어").
+--  보는 것(shared/lune/sim/race.luau):
+--   ① 길: 같은 씨앗 = 같은 길 · 발판의 높이 · 틈의 폭 · 장애물은 발판 위(내려선 자리 · 끝을 비움) · 고드름 천장의 높이 · 눈송이 · 아이템의 자리
+--   ② 몸놀림: 뛰지 않으면 첫 틈에 떨어진다 · 짧게 누름 < 길게 누름 · 공중에서 한 번 더(두 번까지) · 고드름 밑에서 뛰면 맞는다 · 벽에 막히면 떨어진다
+--   ③ 잘 뛰는 사람(길을 지을 때 쓴 자리에서 누른다)이 씨앗 서른 개 모두 떨어지지 않고 한 번도 맞지 않는다 — 넘을 수 없는 틈 · 피할 수 없는 장애물이 없다
+--   ④ 서버의 다시 달리기(Race.run)가 화면의 한 셈씩과 같은 결과 · 기록의 검사(Race.valid)
+--   ⑤ 체력(줄어드는 빠르기 · 부딪힘 · 당근) · 방울(자석) · 점수 ⑥ 보상(하루 다섯 판 · 짧은 판 · 칭호) ⑦ 저장(acct.wn.rc) ⑧ 오늘의 기록판
 local Race = req("ReplicatedStorage/shared/lune/sim/race")
 local Winter = req("ReplicatedStorage/shared/lune/sim/winter")
 local Titles = req("ReplicatedStorage/shared/lune/sim/titles")
-local P = req("ReplicatedStorage/shared/lune/sim/physics")
-local G = req("ReplicatedStorage/shared/lune/config/game")
+local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
 local D = Race.DATA
-local T = G.TILE
+local C = D.course
+local HZ = Race.HZ
 
-local sc = SCENES.scenes[D.scene]
-
--- 발밑(그 자리의 한 점 아래 칸)이 막혀 있거나 발판인가 · 몸이 막힌 칸에 끼지 않았나
-local function stands(x: number, y: number): boolean
-	local under = P.cell(sc, math.floor(x / T), math.floor(y / T))
-	return y % T == 0 and not P.solidBox(sc, x, y) and (under == "#" or under == "=")
+local function at(y, m, d, hour)
+	return (Race.dayAt({ y, m, d }) * 86400 - 9 * 3600) + (hour or 0) * 3600
 end
 
--- ① 코스
-do
-	expect(sc ~= nil, "코스 맵이 있다 " .. tostring(D.scene))
-	eq(sc.race, true, "레이스의 맵 표시")
-	eq(sc.inst, "solo", "판마다 따로인 방(파티원을 따라 들어가지 않는다)")
-	eq(#sc.warps + #sc.portals, 0, "문 · 포탈이 없다(나가는 길 = 「나가기」 · 끝)")
-	eq(SCENES.homes[D.scene], nil, "마을이 아니다(쓰러졌을 때 돌아가는 곳이 되지 않는다)")
-	for i = 1, D.max do
-		local x, y = Race.grid(i)
-		expect(stands(x, y), "출발 자리 " .. i .. "가 땅 위 (" .. x .. ", " .. y .. ")")
-		expect(x < D.cps[1].x, "출발 자리 " .. i .. "가 Start 앞")
-	end
-	for i, cp in D.cps do
-		local y = if cp.lane == "top" then D.path.upTop else D.path.upBottom
-		expect(stands(cp.x, y), "체크포인트 " .. i .. "가 그 길의 땅 위")
-		eq(Race.lane(y), cp.lane, "체크포인트 " .. i .. "의 길")
-	end
-	for i, b in D.boxes do
-		-- 상자 바로 밑이 땅이거나(바닥의 상자), 48점 아래가 땅(뛰어서 닿는 상자 — 한 번 뛰기 57점)
-		expect(stands(b[1], b[2]) or stands(b[1], b[2] + 48), "선물 상자 " .. i .. "가 땅 위거나 뛰어서 닿는 높이")
-	end
-	for i, p in D.pads do
-		for x = p[1], p[2], 8 do
-			expect(stands(x, p[3]), "얼음길 " .. i .. "이 땅 위 x " .. x)
+-- 잘 뛰는 사람: 길을 지을 때 쓴 자리(발판의 jumpAt · 장애물의 jumpAt)에서 길게 누르고, 넓은 틈이면 꼭대기에서 한 번 더 · 땅에 서면 뗀다
+local function bot(seed: number, maxT: number, opts: any?)
+	opts = opts or {}
+	local st = Race.new(seed)
+	local log = {}
+	local holding, twice = false, false
+	local doneObs = {}
+	while not st.over and st.t < maxT and not (opts.untilX and st.x >= opts.untilX) do
+		local codes = {}
+		local c = st.c
+		if st.ground and holding then
+			table.insert(codes, 2)
+			holding, twice = false, false
 		end
-	end
-	local sleigh = nil
-	for _, m in RIDE.mounts or {} do
-		if m.id == D.sleigh then
-			sleigh = m
+		if st.ground then
+			local np = c.plats[st.pi + 1]
+			local want = np ~= nil and st.x >= np.jumpAt
+			for i = st.oi, math.min(#c.obs, st.oi + 3) do
+				local o = c.obs[i]
+				if o.k ~= "roof" and not doneObs[i] and st.x >= o.jumpAt and st.x < o.x + o.w then
+					doneObs[i] = true
+					want = true
+				end
+			end
+			if opts.press and opts.press(st) then
+				want = true
+			end
+			if want then
+				table.insert(codes, 1)
+				holding = true
+				twice = not (np ~= nil and np.wide and st.x >= np.jumpAt)
+			end
+		elseif holding and not twice and st.vy >= 0 then
+			table.insert(codes, 2)
+			table.insert(codes, 1)
+			twice = true
 		end
-	end
-	expect(sleigh ~= nil, "빌려 타는 루돌프 썰매가 있다 " .. tostring(D.sleigh))
-	local have = {}
-	for _, t in Titles.LIST do
-		have[t.id] = true
-	end
-	expect(have[D.titles.finish.id] and have[D.titles.win.id], "칭호 둘(루돌프 레이서 · 썰매왕)이 칭호 목록에")
-	eq(Race.GOAL, D.laps * Race.CPN + 1, "골인 = Start를 밟고 다섯 체크포인트를 세 바퀴")
-end
-
--- ② 길의 셈
-do
-	for i = 2, Race.CPN do
-		expect(Race.CPS[i] > Race.CPS[i - 1], "체크포인트 " .. i .. "가 앞의 것보다 멀리")
-	end
-	expect(Race.CPS[Race.CPN] < Race.LAP, "마지막 체크포인트가 한 바퀴 안")
-	-- 고리를 따라 점을 찍어 「얼마나 갔나」가 줄지 않는지
-	local P2 = D.path
-	local pts = {}
-	for x = P2.start, 2270, 16 do
-		table.insert(pts, { x, P2.upTop })
-	end
-	for y = P2.holeTop, P2.holeBottom, 8 do
-		table.insert(pts, { 2350, y })
-	end
-	for x = 2350, 130, -16 do
-		table.insert(pts, { x, P2.upBottom })
-	end
-	for _, s in { { 112, 320 }, { 80, 272 }, { 56, 256 }, { 40, 224 }, { 40, 190 } } do
-		table.insert(pts, s)
-	end
-	for x = 64, P2.start - 1, 16 do
-		table.insert(pts, { x, P2.upTop })
-	end
-	local last, bad = -1, nil
-	for _, p in pts do
-		local a = Race.along(p[1], p[2])
-		if a < last - 0.001 then
-			bad = p[1] .. "," .. p[2]
-			break
+		for _, code in codes do
+			table.insert(log, Race.encode(st.t, code))
 		end
-		last = a
+		Race.tick(st, codes)
 	end
-	eq(bad, nil, "한 바퀴를 따라 얼마나 갔나가 줄지 않는다")
-	expect(last <= Race.LAP and last > Race.LAP - 40, "한 바퀴의 끝 = 길이의 끝")
+	return st, log
 end
 
--- ③ 가상의 썰매 셋이 3바퀴를 돈다(진짜 움직임 · 1/60초씩 · 0.1초마다 서버에 자리를 알린다)
-local function newRace(n: number, now: number)
-	local people = {}
-	for i = 1, n do
-		table.insert(people, { uid = 100 + i, name = "racer" .. i, cls = "axion" })
-	end
-	local st = Race.new(1, D.scene .. "#r1", people, now)
-	return st
-end
-
--- 길 위의 썰매 한 대: 언덕(y가 200 위)에서는 오른쪽 · 그 아래는 왼쪽 · 앞이 막히면 뛴다(땅에서 · 꼭대기 곁에서 한 번 더)
-local function bot(st, uid)
-	local r = st.racers[uid]
-	local body = { x = r.x, y = r.y, vx = 0, vy = 0, ground = true, air = 0 }
-	return { r = r, body = body, rejects = 0, events = {}, minProg = -math.huge, dip = 0 }
-end
-local function drive(b, now: number)
-	local body = b.body
-	local dir = if body.y <= 200 then 1 else -1
-	local blocked = P.solidBox(sc, body.x + dir * 3, body.y)
-	local jump = false
-	if blocked and body.ground then
-		jump = true
-	elseif blocked and not body.ground and (body.air or 0) < G.AIR_JUMPS and body.vy > -40 then
-		jump = true
-	end
-	local frozen = now < b.r.stunTill and now - b.r.stunAt > 0.3
-	return { mx = if frozen then 0 else dir, jump = jump and not frozen, speed = Race.speedMul(b.r, now) }
-end
-
+-- ① 길
 do
-	local now = 5000
-	local st = newRace(3, now)
-	local bots = {}
-	for _, uid in st.list do
-		table.insert(bots, bot(st, uid))
+	local a = Race.new(Race.seed(12345))
+	local b = Race.new(Race.seed(12345))
+	Race.grow(a.c, 30000)
+	Race.grow(b.c, 30000)
+	eq(#a.c.plats, #b.c.plats, "같은 씨앗 = 같은 수의 발판")
+	local same = #a.c.items == #b.c.items and #a.c.obs == #b.c.obs
+	for i, p in a.c.plats do
+		local q = b.c.plats[i]
+		same = same and p.x0 == q.x0 and p.x1 == q.x1 and p.top == q.top
 	end
-	st.phase = "count"
-	st.goAt = now -- 바로 출발
-	st.phase = "run"
-	local rng = Random.new(7)
-	local frame = 0
-	local dt = 1 / 60
-	local items = {}
-	local x0s = {}
-	while now < st.goAt + D.limit and not Race.over(st, now) do
-		frame += 1
-		now += dt
-		for i, b in bots do
-			if not b.r.fin then
-				local x0 = b.body.x
-				P.step(sc, b.body, drive(b, now), dt)
-				x0s[i] = x0s[i] or x0
+	expect(same, "같은 씨앗 = 같은 길(발판 · 장애물 · 아이템)")
+	local other = Race.new(Race.seed(999))
+	Race.grow(other.c, 30000)
+	expect(other.c.plats[3].x0 ~= a.c.plats[3].x0 or other.c.plats[3].top ~= a.c.plats[3].top, "다른 씨앗 = 다른 길")
+	eq(Race.seed(0) >= 1 and Race.seed(-5) >= 1 and Race.seed(2 ^ 40) < 2147483647, true, "씨앗은 1 ~ 2147483646")
+
+	local bad = {}
+	local kinds = { snowman = 0, ice = 0, roof = 0 }
+	local wides = 0
+	for s = 1, 30 do
+		local st = Race.new(Race.seed(s * 7919))
+		local c = st.c
+		Race.grow(c, 20000)
+		for i, p in c.plats do
+			p.i = i
+			if p.top < C.top[1] or p.top > C.top[2] then
+				table.insert(bad, ("씨앗 %d 발판 %d 높이 %d"):format(s, i, p.top))
+			end
+			if i > 1 then
+				local gap = p.x0 - c.plats[i - 1].x1
+				local v = Race.speedAt(c.plats[i - 1].x1)
+				if gap < 12 or gap > v * C.wide[2] + 1 then
+					table.insert(bad, ("씨앗 %d 틈 %d = %d점"):format(s, i, gap))
+				end
+				if p.wide then
+					wides += 1
+				end
+				expect(p.land >= p.x0 - 3 and p.land < p.x1, "내려선 자리는 발판 위")
 			end
 		end
-		if frame % 6 == 0 then
-			for i, b in bots do
-				if not b.r.fin then
-					local rx0, ry0 = b.r.x, b.r.y
-					if not Race.allow(st, b.r, rx0, b.body.x, now) then
-						b.rejects += 1
-					end
-					local ev = Race.step(st, b.r, b.body.x, b.body.y, now, rng:NextNumber())
-					for _, e in ev do
-						table.insert(b.events, e)
-						if e.k == "box" then
-							items[e.item] = (items[e.item] or 0) + 1
-						end
-					end
-					-- 든 아이템은 바로 쓴다(빙판은 뒤에)
-					if b.r.item then
-						Race.use(st, b.r, if b.body.y <= 200 then 1 else -1, now)
-					end
-					if not b.r.fin then
-						local p = Race.progress(b.r)
-						if p < b.minProg then
-							b.dip = math.max(b.dip, b.minProg - p)
-						end
-						b.minProg = math.max(b.minProg, p)
-					end
+		for _, o in c.obs do
+			kinds[o.k] += 1
+			-- 장애물은 한 발판 위(앞 · 뒤 끝을 비움 · 내려선 자리 뒤)
+			local host = nil
+			for _, p in c.plats do
+				if o.x >= p.x0 and o.x + o.w <= p.x1 then
+					host = p
+				end
+			end
+			if not host then
+				table.insert(bad, ("씨앗 %d 장애물 %s %d가 발판 밖"):format(s, o.k, o.x))
+			else
+				if o.x < host.land then
+					table.insert(bad, ("씨앗 %d 장애물 %s가 내려서는 자리 %d 앞(%d)"):format(s, o.k, host.land, o.x))
+				end
+				if host.x1 - (o.x + o.w) < Race.speedAt(c.plats[math.max(1, host.i - 1)].x1) * C.edge[2] - 1 then -- (길을 지을 때의 빠르기 = 앞 발판 끝의 것)
+					table.insert(bad, ("씨앗 %d 장애물 %s가 발판 끝에 붙었다"):format(s, o.k))
+				end
+				if o.k == "roof" then
+					eq(o.bottom, host.top - C.roof.gap, "고드름 천장의 아래 = 윗면에서 gap점 위")
+				else
+					eq(o.bottom, host.top, "땅의 장애물은 윗면에 선다")
 				end
 			end
 		end
-	end
-	for i, b in bots do
-		expect(b.r.fin ~= nil, "썰매 " .. i .. "가 골인했다 (k " .. b.r.k .. " · 자리 " .. math.floor(b.body.x) .. ", " .. math.floor(b.body.y) .. ")")
-		eq(b.rejects, 0, "썰매 " .. i .. "의 걸음이 서버 검사에 걸리지 않았다")
-		expect(b.dip <= 24, "썰매 " .. i .. "의 등수 셈이 뒤로 크게 가지 않는다(가장 크게 준 것 " .. math.floor(b.dip) .. "점)")
-		local cps, laps, finals = {}, 0, 0
-		for _, e in b.events do
-			if e.k == "cp" then
-				table.insert(cps, e.n)
-			elseif e.k == "lap" then
-				laps += 1
-			elseif e.k == "final" then
-				finals += 1
+		-- 아이템: 순서대로(조금의 앞뒤는 괜찮다) · 눈송이 · 당근 · 방울 · 선물 상자가 다 나온다
+		local n = { flake = 0, carrot = 0, bell = 0, box = 0 }
+		for i, it in c.items do
+			n[it.k] += 1
+			if i > 1 and it.x < c.items[i - 1].x - 30 then
+				table.insert(bad, ("씨앗 %d 아이템 차례 %d"):format(s, i))
 			end
 		end
-		local want = {}
-		for _ = 1, D.laps do
-			for n = 1, Race.CPN do
-				table.insert(want, n)
+		if n.flake < 200 or n.carrot < 8 or n.bell < 3 or n.box < 10 then
+			table.insert(bad, ("씨앗 %d 아이템 수 눈송이 %d 당근 %d 방울 %d 상자 %d"):format(s, n.flake, n.carrot, n.bell, n.box))
+		end
+	end
+	eq(#bad, 0, "길의 짜임: " .. table.concat(bad, " · ", 1, math.min(#bad, 6)))
+	expect(kinds.snowman > 30 and kinds.ice > 30 and kinds.roof > 30 and wides > 20, ("장애물이 고루 나온다(눈사람 %d · 얼음 %d · 고드름 %d · 넓은 틈 %d)"):format(kinds.snowman, kinds.ice, kinds.roof, wides))
+	-- 그림이 있다
+	for _, k in { "snowman", "ice" } do
+		expect(CHARS.chars[C.obs[k].art] ~= nil, "장애물 그림 " .. C.obs[k].art)
+	end
+	for _, k in { "carrot", "bell", "box" } do
+		expect(CHARS.chars[D.art[k]] ~= nil, "아이템 그림 " .. D.art[k])
+	end
+end
+
+-- ② 몸놀림
+do
+	-- 뛰지 않으면 첫 틈에서 떨어진다
+	local st = Race.new(Race.seed(5))
+	while not st.over do
+		Race.tick(st, nil)
+	end
+	eq(st.over, "fall", "뛰지 않으면 첫 틈에 떨어진다")
+	expect(st.x < st.c.plats[2].x0 + 1, "떨어진 몸은 다음 발판의 벽 앞")
+	expect(st.t < HZ * 8, "떨어지기까지 8초 안")
+	-- 짧게 누름 < 길게 누름(꼭대기의 높이)
+	local function peak(holdTicks: number, second: boolean?)
+		local s2 = Race.new(Race.seed(5))
+		local y0 = s2.y
+		local top = y0
+		Race.tick(s2, { 1 })
+		local twice = false
+		for i = 1, HZ do
+			local codes = {}
+			if i == holdTicks then
+				table.insert(codes, 2)
+			end
+			if second and not twice and s2.vy >= 0 then
+				table.insert(codes, 1)
+				twice = true
+			end
+			Race.tick(s2, codes)
+			top = math.min(top, s2.y)
+		end
+		return y0 - top, s2
+	end
+	local short = peak(1)
+	local long = peak(HZ)
+	local double, s3 = peak(HZ, true)
+	expect(short > 12 and short < 30, ("짧게 누르면 낮게(%.1f점)"):format(short))
+	expect(long > 40 and long < 60, ("길게 누르면 높이(%.1f점)"):format(long))
+	expect(double > long + 20, ("공중에서 한 번 더(%.1f점)"):format(double))
+	eq(s3.air <= 2, true, "공중에서 뛰는 것은 두 번까지")
+	-- 세 번째 누름은 뛰지 않는다
+	local s4 = Race.new(Race.seed(5))
+	Race.tick(s4, { 1 })
+	for _ = 1, 10 do
+		Race.tick(s4, nil)
+	end
+	Race.tick(s4, { 2, 1 })
+	local vy2 = s4.vy
+	for _ = 1, 5 do
+		Race.tick(s4, nil)
+	end
+	Race.tick(s4, { 2, 1 })
+	expect(s4.vy > vy2, "세 번째 누름은 뛰지 않는다")
+	-- 발판 끝을 막 지나도 coyote 동안은 땅에서 뛴다
+	local s5 = Race.new(Race.seed(5))
+	local p1 = s5.c.plats[1]
+	while s5.ground do
+		Race.tick(s5, nil)
+	end
+	expect(s5.x > p1.x1 - 4, "발판 끝을 지나 떨어지기 시작")
+	Race.tick(s5, { 1 })
+	eq(s5.air, 1, "발판 끝을 막 지난 뒤의 누름 = 땅에서 뛰기(한 번 더가 남는다)")
+	-- 고드름 천장 밑에서 뛰면 맞는다 · 그냥 지나가면 안 맞는다(잘 뛰는 사람으로 천장 끝까지 — 한 번은 천장 밑에서 한 번 더 누른다)
+	local roof, seed = nil, nil
+	for s = 1, 60 do
+		local r = Race.new(Race.seed(s))
+		Race.grow(r.c, 9000)
+		for _, o in r.c.obs do
+			if o.k == "roof" then
+				roof, seed = o, Race.seed(s)
+				break
 			end
 		end
-		eq(table.concat(cps, ","), table.concat(want, ","), "썰매 " .. i .. "가 체크포인트를 차례대로(Start → 1 → 2 → 3 → 4)")
-		eq(laps, D.laps, "썰매 " .. i .. "의 바퀴 알림 " .. D.laps .. "번")
-		eq(finals, 1, "썰매 " .. i .. "의 「마지막 바퀴!」 한 번")
-		if b.r.fin then
-			expect(b.r.fin > 60 and b.r.fin < D.limit - 30, "썰매 " .. i .. "의 기록이 알맞다(" .. Race.clock(b.r.fin) .. ")")
+		if roof then
+			break
 		end
 	end
-	local places = {}
-	for _, b in bots do
-		places[b.r.place or 0] = true
+	expect(roof ~= nil, "첫 9000점 안에 고드름 천장이 있다")
+	if roof then
+		local b1 = bot(seed, HZ * 200, { untilX = roof.x + roof.w + 20 })
+		local pressed = false
+		local b2 = bot(seed, HZ * 200, {
+			untilX = roof.x + roof.w + 20,
+			press = function(st)
+				if not pressed and st.x >= roof.x + 4 then
+					pressed = true
+					return true
+				end
+				return false
+			end,
+		})
+		eq(b1.over, nil, "천장까지 잘 달린다")
+		eq(b1.hits, 0, "고드름 밑을 뛰지 않고 지나가면 안 맞는다")
+		eq(b2.hits, 1, "고드름 밑에서 뛰면 맞는다")
+		expect(b2.hp < b1.hp - D.hp.hit + 1, "맞으면 체력이 hit만큼 준다")
 	end
-	expect(places[1] and places[2] and places[3], "골인 차례 1 · 2 · 3")
-	expect(next(items) ~= nil, "길을 돌며 선물 상자를 주웠다")
-	local rows = Race.results(st)
-	eq(rows[1].place, 1, "결과의 첫 줄 = 1등")
-	expect(rows[1].time <= rows[2].time and rows[2].time <= rows[3].time, "결과가 기록 차례")
-	print(string.format("  [레이싱] 3바퀴 기록 %s · %s · %s · 주운 아이템 %s", Race.clock(rows[1].time), Race.clock(rows[2].time), Race.clock(rows[3].time), (function()
-		local out = {}
-		for k, n in items do
-			table.insert(out, k .. " " .. n)
+end
+
+-- ③ 잘 뛰는 사람
+local bestRun = nil
+do
+	local bad = {}
+	local far = 0
+	for s = 1, 30 do
+		local st, log = bot(Race.seed(s * 104729), HZ * 360)
+		if st.over == "fall" or st.hits > 0 then
+			table.insert(bad, ("씨앗 %d: %s · 맞음 %d · x %d"):format(s, tostring(st.over), st.hits, st.x))
 		end
-		table.sort(out)
-		return table.concat(out, " · ")
-	end)()))
-end
-
--- ④ 걸음 검사
-do
-	local now = 7000
-	local st = newRace(2, now)
-	local r = st.racers[st.list[1]]
-	Race.count(st, now)
-	expect(not Race.allow(st, r, r.x, r.x + 30, now + 1), "출발 전에는 앞으로 나가지 못한다")
-	expect(Race.allow(st, r, r.x, r.x + 3, now + 1), "출발 전에도 제자리에서 조금은 움직인다")
-	st.phase = "run"
-	local t = st.goAt + 1
-	r.budAt = t
-	expect(not Race.allow(st, r, r.x, r.x + 400, t + 0.1), "순간이동은 받지 않는다")
-	r.bud, r.budAt = 0, t
-	expect(Race.allow(st, r, r.x, r.x + G.RUN * D.speed * 0.5, t + 0.5), "레이스의 빠르기로 0.5초 = 받는다")
-	Race.hit(r, t + 1, 1.2)
-	r.bud, r.budAt = Race.BUD_CAP, t + 1
-	expect(not Race.allow(st, r, r.x, r.x + 30, t + 1.5), "맞아서 멈칫한 동안에는 앞으로 나가지 못한다")
-	expect(Race.allow(st, r, r.x, r.x + 30, t + 2.3), "멈칫이 끝나면 다시")
-end
-
--- ⑤ 아이템
-do
-	local now = 8000
-	local st = newRace(4, now)
-	st.phase, st.goAt = "run", now
-	local a, b, c, d = st.racers[101], st.racers[102], st.racers[103], st.racers[104]
-	a.k, a.x, a.y = 1, 1000, 176
-	b.k, b.x, b.y = 1, 900, 176
-	c.k, c.x, c.y = 1, 600, 176
-	d.k, d.x, d.y = 1, 400, 176
-	local w1, w4 = Race.weights(st, a), Race.weights(st, d)
-	expect(w1.ice + w1.bell > w1.carrot + w1.snowball, "1등은 빙판 · 방울 방패가 잘 나온다")
-	expect(w4.carrot + w4.snowball > w4.ice + w4.bell, "꼴찌는 당근 · 눈덩이가 잘 나온다")
-	eq(Race.roll(st, d, 0), "carrot", "무게의 첫 칸 = 당근")
-	-- 눈덩이: 앞에서 가장 가까운 사람(c → b)
-	d.item = "snowball"
-	local e = Race.use(st, d, 1, now + 1)
-	eq(e and e.to, c, "눈덩이가 바로 앞사람에게")
-	eq(e.res, "hit", "맞았다")
-	expect(c.stunTill > now + 1, "맞은 사람이 멈칫")
-	-- 방울 방패가 막는다
-	b.item = "bell"
-	Race.use(st, b, 1, now + 1)
-	c.item = "snowball"
-	local e2 = Race.use(st, c, 1, now + 2)
-	eq(e2.to, b, "눈덩이가 앞사람 b에게")
-	eq(e2.res, "blocked", "방울 방패가 막았다")
-	eq(b.bellTill, 0, "막은 방패는 사라진다")
-	-- 앞에 아무도 없으면 빗나간다
-	a.item = "snowball"
-	local e3 = Race.use(st, a, 1, now + 2)
-	eq(e3.to, nil, "1등의 눈덩이는 빗나간다")
-	-- 빙판: 쓴 사람의 뒤에 깔린다 · 쓴 사람은 곧바로는 밟지 않는다 · 뒤의 사람이 밟으면 멈칫
-	a.item = "ice"
-	local e4 = Race.use(st, a, 1, now + 3)
-	eq(e4.trap.x, a.x - D.items.ice.back, "빙판은 보는 쪽의 뒤")
-	local tx = e4.trap.x
-	local ev = Race.step(st, a, tx, 176, now + 3.1)
-	eq(#ev, 0, "쓴 사람은 곧바로 밟지 않는다")
-	local ev2 = Race.step(st, b, tx, 176, now + 3.2)
-	local trapHit = false
-	for _, x in ev2 do
-		if x.k == "trap" and x.res == "hit" then
-			trapHit = true
+		far = math.max(far, st.x)
+		if s == 1 then
+			bestRun = { seed = Race.seed(s * 104729), log = log, st = st }
 		end
 	end
-	expect(trapHit, "뒤의 사람이 빙판을 밟아 멈칫")
-	eq(#st.traps, 0, "밟힌 빙판은 사라진다")
-	-- 당근: 빨라진다
-	d.item = "carrot"
-	Race.use(st, d, 1, now + 4)
-	eq(Race.speedMul(d, now + 4.5), D.speed * D.items.carrot.mul, "당근 = 빨라짐")
-	eq(Race.speedMul(d, now + 4 + D.items.carrot.t + 0.1), D.speed, "시간이 지나면 그대로")
-	-- 혼자 달리면 당근만
-	local solo = newRace(1, now)
-	solo.phase, solo.goAt = "run", now
-	eq(Race.roll(solo, solo.racers[101], 0.99), "carrot", "혼자 달리면 당근")
+	eq(#bad, 0, "잘 뛰는 사람이 떨어지거나 맞았다: " .. table.concat(bad, " · ", 1, math.min(#bad, 5)))
+	print(("[252] 잘 뛰는 사람(씨앗 1): %s · %d초 · %dm · 눈송이 %d · 상자 %d · 당근 %d · 점수 %d"):format(
+		tostring(bestRun.st.over), math.floor(bestRun.st.t / HZ), Race.meters(bestRun.st), bestRun.st.flakes, bestRun.st.boxes, bestRun.st.carrots, Race.score(bestRun.st)))
+	expect(bestRun.st.over == "hp", "끝내는 체력이 다 되어 끝난다(줄어드는 빠르기가 커진다)")
+	expect(bestRun.st.t > HZ * 60 and bestRun.st.t < HZ * 200, "잘 뛰면 1 ~ 3분쯤 달린다")
+	expect(bestRun.st.flakes > 150 and bestRun.st.carrots >= 5, "가는 길의 눈송이 · 당근을 줍는다")
+	expect(Race.score(bestRun.st) >= D.titles.score.n, ("잘 뛰면 「썰매왕」의 점수(%d)에 닿는다(%d점)"):format(D.titles.score.n, Race.score(bestRun.st)))
 end
 
--- ⑥ 끝나는 때
+-- ④ 서버의 다시 달리기
 do
-	local now = 9000
-	local st = newRace(2, now)
-	st.phase, st.goAt = "run", now
-	expect(not Race.over(st, now + 10), "달리는 중")
-	st.racers[101].fin, st.racers[101].place, st.places, st.firstAt = 90, 1, 1, now + 90
-	expect(not Race.over(st, now + 90 + D.after - 1), "1등이 들어온 뒤 " .. D.after .. "초까지는 기다린다")
-	expect(Race.over(st, now + 90 + D.after), "1등이 들어온 뒤 " .. D.after .. "초면 끝")
-	local st2 = newRace(2, now)
-	st2.phase, st2.goAt = "run", now
-	Race.leave(st2, 101)
-	expect(not Race.over(st2, now + 5), "한 사람이 남아 달린다")
-	Race.leave(st2, 102)
-	expect(Race.over(st2, now + 5), "모두 나가면 끝")
-	local st3 = newRace(2, now)
-	st3.phase, st3.goAt = "run", now
-	expect(Race.over(st3, now + D.limit), D.limit .. "초면 끝")
-	local rows = Race.results(st2)
-	expect(rows[1].left and rows[2].left, "나간 사람은 결과에 나갔다고")
+	local r = Race.run(bestRun.seed, bestRun.log, bestRun.st.t)
+	eq(r.t, bestRun.st.t, "다시 달려도 같은 셈 수")
+	eq(r.x, bestRun.st.x, "다시 달려도 같은 자리")
+	eq(Race.score(r), Race.score(bestRun.st), "다시 달려도 같은 점수")
+	eq(r.over, bestRun.st.over, "다시 달려도 같은 끝")
+	-- 중간에 그만두면 그 셈까지
+	local half = math.floor(bestRun.st.t / 2)
+	local h = Race.run(bestRun.seed, bestRun.log, half)
+	eq(h.t, half, "그만둔 셈까지만 달린다")
+	eq(h.over, nil, "그만두면 끝난 까닭이 없다(quit)")
+	eq(Race.result(h).why, "quit", "결과의 까닭 = quit")
+	-- 기록의 검사
+	expect(Race.valid(bestRun.log, bestRun.st.t), "바른 기록")
+	expect(not Race.valid({ Race.encode(5, 1), Race.encode(3, 1) }, 10), "셈이 거꾸로 가면 안 된다")
+	expect(not Race.valid({ Race.encode(5, 3) }, 10), "모르는 누름")
+	expect(not Race.valid({ Race.encode(50, 1) }, 10), "끝난 셈 뒤의 누름")
+	expect(not Race.valid({ 1.5 }, 10), "정수가 아닌 수")
+	expect(not Race.valid({ "x" }, 10), "수가 아닌 것")
+	expect(not Race.valid({}, D.limit * HZ + 1), "한 판의 가장 긴 초를 넘는 셈")
+	expect(not Race.valid(nil, 10), "기록이 없다")
+	local long = {}
+	for i = 1, Race.MAX_LOG + 1 do
+		long[i] = Race.encode(i, 1)
+	end
+	expect(not Race.valid(long, D.limit * HZ), "너무 긴 기록")
 end
 
--- ⑦ 보상
+-- ⑤ 체력 · 방울 · 점수
 do
-	local t = Winter.new()
-	local at = 1766534400 + 3600 -- (아무 날)
-	local row1 = { place = 1, fin = true, time = 95.5, left = false }
-	local row4 = { place = 4, fin = true, time = 120, left = false }
-	local coin, titles = Race.reward(t, row1, 4, at)
-	eq(coin, D.reward.finish + D.reward.rank[1], "1등 = 완주 + 1등의 덤")
+	local st = Race.new(Race.seed(77))
+	local hp0 = st.hp
+	Race.tick(st, nil)
+	expect(st.hp < hp0 and hp0 - st.hp < 0.1, "체력은 셈마다 조금씩 준다")
+	-- 달린 초가 길수록 빨리 준다
+	local early = (D.hp.drain + D.hp.more * 1) * Race.DT
+	local late = (D.hp.drain + D.hp.more * 100) * Race.DT
+	expect(late > early * 2, "100초 뒤에는 처음보다 두 배 넘게 빨리 준다")
+	-- 당근 · 방울 · 선물 상자를 주우면
+	local it = { k = "carrot", x = st.x + 2, y = st.y - 9 }
+	table.insert(st.c.items, st.ii, it)
+	st.hp = 50
+	Race.tick(st, nil)
+	expect(it.got and st.hp > 70, "당근 = 체력 +" .. D.items.carrot)
+	local bell = { k = "bell", x = st.x + 2, y = st.y - 9 }
+	table.insert(st.c.items, st.ii, bell)
+	Race.tick(st, nil)
+	expect(bell.got and st.magnet > 0, "방울 = 자석")
+	local farFlake = { k = "flake", x = st.x + 30, y = st.y - 40 }
+	table.insert(st.c.items, st.ii, farFlake)
+	local pts = st.pts
+	Race.tick(st, nil)
+	expect(farFlake.got and st.pts >= pts + D.items.flake, "자석이면 멀리 있는 눈송이도 끌려온다")
+	st.magnet = 0
+	local farFlake2 = { k = "flake", x = st.x + 30, y = st.y - 40 }
+	table.insert(st.c.items, st.ii, farFlake2)
+	Race.tick(st, nil)
+	expect(not farFlake2.got, "자석이 없으면 멀리 있는 눈송이는 그대로")
+	eq(Race.score(st), Race.meters(st) + st.pts, "점수 = 달린 m + 아이템의 점수")
+	eq(Race.meters({ x = 1234 }), 123, "1m = " .. D.meter .. "점")
+	-- 체력이 다 되면 끝
+	st.hp = 0.01
+	Race.tick(st, nil)
+	eq(st.over, "hp", "체력이 다 되면 끝")
+	eq(st.hp, 0, "끝난 체력은 0")
+end
+
+-- ⑥ 보상
+do
+	local t = {}
+	local day1 = at(2026, 12, 10, 12)
+	local res = { score = 900, m = 600 }
+	local coin, titles, why = Race.reward(t, res, day1)
+	eq(coin, math.floor(900 / D.reward.per), "눈꽃 = 점수 / per")
+	eq(why, nil, "첫 판은 받는다")
 	eq(#titles, 0, "칭호는 아직")
-	eq(Race.reward(t, row4, 4, at), D.reward.finish, "4등 = 완주만")
-	eq(Race.reward(t, { place = 2, fin = false, left = false }, 1, at), D.reward.dnf, "못 들어옴 = 조금")
-	eq(Race.reward(t, { place = 3, fin = true, time = 99, left = true }, 3, at), 0, "나간 사람 = 없음")
-	eq(Race.reward(t, row1, 1, at), D.reward.finish, "혼자 들어온 판의 1등 = 완주만(덤 없음 — 다른 사람이 나가 버린 판도)")
-	Race.reward(t, row4, 4, at) -- (다섯째 판)
-	eq(Race.today(t, at), D.reward.daily, "오늘 " .. D.reward.daily .. "판")
-	local c6, _, why = Race.reward(t, row1, 4, at)
-	eq(c6, 0, "하루 " .. D.reward.daily .. "판을 넘으면 눈꽃 없음")
-	eq(why, "capped", "그 까닭")
-	eq(Race.today(t, at + 86400), 0, "다음 날 다시")
-	eq(t.rc.b, 9550, "가장 빠른 기록(0.01초)")
-	-- 칭호: 완주 10판 · 셋 이상 들어온 판의 1등 3번
-	local t2 = Winter.new()
+	eq(Race.coin(10), D.reward.min, "점수가 낮아도 min은 받는다")
+	eq(Race.coin(999999), D.reward.max, "한 판에 max까지")
+	local c2, t2, w2 = Race.reward(t, { score = 300, m = D.reward.minM - 1 }, day1)
+	eq(c2, 0, "minM m를 못 간 판은 받지 않는다")
+	eq(w2, "short", "까닭 = short")
+	eq(#t2, 0, "짧은 판은 칭호에도 세지 않는다")
+	eq(t.rc.f, 1, "짧은 판은 달린 판으로 세지 않는다")
+	for _ = 2, D.reward.daily do
+		Race.reward(t, res, day1)
+	end
+	eq(Race.today(t, day1), D.reward.daily, "하루 " .. D.reward.daily .. "판")
+	local c3, _, w3 = Race.reward(t, res, day1)
+	eq(c3, 0, "여섯째 판은 눈꽃이 없다")
+	eq(w3, "capped", "까닭 = capped")
+	eq(t.rc.f, D.reward.daily + 1, "보상이 없는 판도 달린 판으로 센다")
+	local c4 = Race.reward(t, res, at(2026, 12, 11, 0))
+	expect(c4 > 0 and Race.today(t, at(2026, 12, 11, 1)) == 1, "한국 시간 0시에 하루가 바뀐다")
+	Race.undo(t)
+	eq(Race.today(t, at(2026, 12, 11, 1)), 0, "가방이 차서 못 받은 판은 하루의 수에서 되돌린다")
+	-- 칭호: 열 판째 · 한 판의 점수
+	local tt = {}
 	local got = {}
-	for i = 1, 12 do
-		local _, ts = Race.reward(t2, row1, if i <= 2 then 2 else 3, at + i * 86400)
+	for i = 1, D.titles.runs.n do
+		local _, ts = Race.reward(tt, res, day1)
 		for _, id in ts do
-			got[id] = (got[id] or 0) + 1
-		end
-		if i == 4 then
-			eq(got[D.titles.win.id], nil, "둘만 들어온 판의 1등은 세지 않는다(3판 중 2판)")
-		end
-		if i == 5 then
-			eq(got[D.titles.win.id], 1, "셋 이상 들어온 판의 1등 3번 = 썰매왕")
+			got[id] = i
 		end
 	end
-	eq(got[D.titles.finish.id], 1, "완주 10판 = 루돌프 레이서(한 번만)")
-	eq(got[D.titles.win.id], 1, "썰매왕도 한 번만")
-	Race.undo(t2)
-	expect(Race.today(t2, at + 12 * 86400) == 0, "가방이 차서 주지 못하면 그 판을 되돌린다")
+	eq(got[D.titles.runs.id], D.titles.runs.n, "열째 판에 「루돌프 레이서」")
+	local _, ts2 = Race.reward(tt, { score = D.titles.score.n, m = 2000 }, day1)
+	expect(table.find(ts2, D.titles.score.id) ~= nil, "한 판의 점수가 " .. D.titles.score.n .. "이면 「썰매왕」")
+	eq(tt.rc.s, D.titles.score.n, "가장 높은 점수")
+	for _, id in { D.titles.runs.id, D.titles.score.id } do
+		expect(Titles.def(id) ~= nil, "칭호가 있다 " .. id)
+	end
 end
 
--- ⑧ 저장
+-- ⑦ 저장(겨울 기록 안의 rc) · 앞의 레이스(S680)의 기록 이어 받기
 do
-	local t = Winter.new()
-	Race.reward(t, { place = 1, fin = true, time = 80.25, left = false }, 3, 1766534400)
-	local back = Winter.unpack(Winter.pack(t))
-	eq(back.rc.f, 1, "완주 수가 저장된다")
-	eq(back.rc.w, 1, "1등 수가 저장된다")
-	eq(back.rc.b, 8025, "가장 빠른 기록이 저장된다")
-	eq(back.rc.n, 1, "그날의 판 수가 저장된다")
-	local bad = Race.unpack({ d = "x", n = -3, f = 1.5, w = 2, b = 9e9 })
-	expect(bad.d == -1 and bad.n == 0 and bad.f == 0 and bad.w == 2 and bad.b == 0, "이상한 저장은 그 칸만 처음 값")
-	local old = Winter.pack(Winter.new())
-	old.rc = nil
-	eq(Winter.unpack(old).rc.f, 0, "레이싱 전의 저장 = 기록 없음")
+	local wn = Winter.new and Winter.new() or {}
+	wn.rc = { d = 20, n = 3, f = 7, w = 2, b = 10520 }
+	Race.rec(wn)
+	eq(wn.rc.f, 7, "S680의 완주 수는 달린 판으로 이어진다")
+	eq(wn.rc.n, 3, "오늘의 판은 이어진다")
+	eq(wn.rc.s, 0, "가장 빠른 기록(시간)은 점수가 아니다 — 0부터")
+	eq(wn.rc.b, nil, "S680의 b는 버린다")
+	local packed = Race.pack(wn.rc)
+	eq(packed.s, 0, "저장되는 칸 s")
+	eq(packed.b, nil, "저장에 b가 없다")
+	local back = Race.unpack({ d = 21, n = 2, f = 9, s = 1234 })
+	expect(back.d == 21 and back.n == 2 and back.f == 9 and back.s == 1234, "읽어 들이기")
+	local bad = Race.unpack({ d = "x", n = -3, f = 1.5, s = 9e9 })
+	expect(bad.d == -1 and bad.n == 0 and bad.f == 0 and bad.s == 0, "이상한 값은 버린다")
+	if Winter.pack and Winter.unpack then
+		local w = Winter.unpack(nil)
+		w.rc = { d = 5, n = 1, f = 2, s = 300 }
+		local again = Winter.unpack(Winter.pack(w))
+		expect(again.rc and again.rc.s == 300 and again.rc.f == 2, "겨울 기록과 함께 저장 · 읽기")
+	end
 end
 
--- ⑨ 오늘의 기록판
+-- ⑧ 오늘의 기록판
 do
 	local list = {}
-	local at = 1766534400
-	for i = 1, 12 do
-		Race.boardAdd(list, "p" .. i, 100 - i, at)
+	local day1 = at(2026, 12, 10, 12)
+	eq(Race.boardAdd(list, "A", 500, day1), 1, "첫 기록 = 1등")
+	eq(Race.boardAdd(list, "B", 900, day1), 1, "더 높은 점수가 위")
+	eq(Race.boardAdd(list, "A", 400, day1), nil, "자기 기록보다 낮으면 들어가지 않는다")
+	eq(#list, 2, "한 사람 하나")
+	eq(Race.boardAdd(list, "A", 1000, day1), 1, "자기 기록을 넘으면 바뀐다")
+	eq(#list, 2, "바뀌어도 한 사람 하나")
+	for i = 1, D.board + 3 do
+		Race.boardAdd(list, "P" .. i, 10 + i, day1)
 	end
 	eq(#list, D.board, "기록판은 " .. D.board .. "줄")
-	eq(list[1].name, "p12", "가장 빠른 것이 위")
-	eq(Race.boardAdd(list, "slow", 999, at), nil, "느린 기록은 들어가지 못한다")
-	eq(Race.boardAdd(list, "fast", 10, at), 1, "빠른 기록은 1위로")
-	Race.boardAdd(list, "next", 50, at + 86400)
-	eq(#list, 1, "날이 바뀌면 어제의 기록은 지운다")
+	eq(Race.boardAdd(list, "Z", 1, day1), nil, "낮은 기록은 기록판에 없다")
+	eq(Race.boardAdd(list, "N", 5, at(2026, 12, 11, 1)), 1, "다음 날 = 새 기록판")
+	eq(#list, 1, "어제 것은 지운다")
+end
+
+-- 열리는 날(이벤트 창의 배너와 같은 날 — 시험 201도 본다)
+do
+	eq(Race.on(at(2026, 12, 7, 23)), false, "12월 7일 밤: 닫힘")
+	eq(Race.on(at(2026, 12, 8)), true, "12월 8일 0시: 열림")
+	eq(Race.on(at(2027, 1, 27, 23)), true, "1월 27일 밤: 열림")
+	eq(Race.on(at(2027, 1, 28)), false, "1월 28일: 닫힘")
 end

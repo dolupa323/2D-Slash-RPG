@@ -1,7 +1,7 @@
--- 루돌프 레이싱의 창(2026-12-08 S680 — client ui/raceWindow.luau · 공방 js/lune/design/winter.js의 WINTER.xmas.race.win).
---  사용자: "그냥 바로열리는 추가이벤트개념으로" — 크리스마스 창의 한 줄이 아니라 이벤트 창의 배너 「루돌프 레이싱」 → 이 창(12월 8일 ~ 1월 27일)
---  ① 창이 폰의 틀에 든다 · 그림 띠(썰매 · 깃발 · 선물 상자)와 글이 겹치지 않는다 ② 제목 · 기간 · D-n · 규칙 넷(차례 · 아이템 · 보상 · 칭호의 내 수)
---  ③ 오늘의 기록(이름은 옮기지 않는다 · 없으면 「아직 기록이 없다」) ④ 「참가」 → 「그만」(출발까지의 초가 그림마다 준다) → 「참가」 · 닫힘 · 달리는 중
+-- 루돌프 레이싱의 창(client ui/raceWindow.luau · 공방 js/lune/design/winter.js의 WINTER.xmas.race.win) — 이벤트 창의 배너 「루돌프 레이싱」 → 이 창(12월 8일 ~ 1월 27일).
+--  2026-12-09 S686 사용자 "그냥 혼자하는 미니게임으로 고군분투,쿠키런같은느낌으로만들어": 「참가」(줄) → 「달리기」(혼자 달리는 판 — client/lune/raceView.luau)
+--  ① 창이 폰의 틀에 든다 · 그림 띠(썰매 · 눈사람 · 당근 · 선물 상자)와 글이 겹치지 않는다 ② 제목 · 기간 · D-n · 규칙 넷(조작 · 아이템 · 보상 · 칭호의 내 수)
+--  ③ 오늘의 기록(점수 · 이름은 옮기지 않는다 · 없으면 「아직 기록이 없다」) ④ 「달리기」 → 서버(start) · 못 열면 까닭 한 줄 · 닫힘
 --  ⑤ 글이 칸에 든다(한국어 · 영문 — 영문 화면에 한글은 사람 이름뿐) ⑥ 창을 닫으면 멈춘다
 local WN = req("ReplicatedStorage/shared/lune/data/winter.generated")
 local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
@@ -102,26 +102,19 @@ for _, id in K.stand do
 	expect(CHARS.chars[id] ~= nil, "그림 띠에 세울 그림이 있다 " .. id)
 end
 
-for _, code in { "ko", "en" } do
+for _, code in { "ko", "en", "es", "th", "ja" } do
 	Lang.set(code)
 	pixelText.SetTranslator(Lang.t)
 	EventTab.clock = function() return at(2026, 12, 8, 12) end
-	local rv = { on = true, queued = false, racing = false, today = 2, daily = 5, best = 10520, f = 3, w = 1, board = { { name = "가나다라마바", time = 103.37 }, { name = "Moon", time = 105.1 } } } :: any
-	local rq = nil :: any
+	local rv = { on = true, running = false, today = 2, daily = 5, best = 2496, f = 3, board = { { name = "가나다라마바", score = 3120 }, { name = "Moon", score = 2500 } } } :: any
+	local reply = { ok = false, msg = W.town } :: any
 	local did = {}
 	local ctx = {
-		race = function() return rv, rq, 100 end,
+		race = function() return rv end,
 		raceFetch = function() table.insert(did, "fetch") end,
 		raceDo = function(what)
 			table.insert(did, what)
-			if what == "join" then
-				rq = { n = 8, max = 8, leftAt = 120, at = 1 }
-				rv.queued = true
-				return { ok = true, msg = W.joined, view = rv }
-			end
-			rq = nil
-			rv.queued = false
-			return { ok = true, msg = W.left, view = rv }
+			return reply
 		end,
 	}
 	table.clear(texts)
@@ -196,13 +189,13 @@ for _, code in { "ko", "en" } do
 	local when = string.gsub(string.gsub(string.gsub(string.gsub(W.when, "{ma}", tostring(D.from[2])), "{da}", tostring(D.from[3])), "{mb}", tostring(D.to[2])), "{db}", tostring(D.to[3]))
 	expect(textOf(when) ~= nil, code .. ": 기간 「" .. when .. "」")
 	expect(textOf("D-50") ~= nil, code .. ": 12월 8일 = 끝(1월 27일)까지 D-50")
-	-- 규칙 넷: 차례 · 아이템 · 보상(하루 5판 · 60 · 20 · 90) · 칭호(내 완주 3/10 · 1등 1/3)
+	-- 규칙 넷: 조작 · 아이템 · 보상(하루 5판 · 점수 10점마다 눈꽃 1 · 20 ~ 150) · 칭호(내 달린 판 3/10 · 한 판 1500점)
 	local rules = named("Rules")
 	local rl = textsIn(rules)
 	eq(#rl, 4, code .. ": 규칙 넷")
-	expect(rl[1] == W.how and rl[2] == W.items, code .. ": 차례 · 아이템")
-	expect(has(rl[3], "5") and has(rl[3], tostring(D.reward.finish)) and has(rl[3], tostring(D.reward.dnf)) and has(rl[3], tostring(D.reward.rank[1])), code .. ": 보상 — " .. tostring(rl[3]))
-	expect(has(rl[4], "3/" .. D.titles.finish.n) and has(rl[4], "1/" .. D.titles.win.n), code .. ": 칭호의 내 수 — " .. tostring(rl[4]))
+	expect(rl[1] == W.how and rl[2] == W.items, code .. ": 조작 · 아이템")
+	expect(has(rl[3], tostring(D.reward.daily)) and has(rl[3], tostring(D.reward.per)) and has(rl[3], tostring(D.reward.min)) and has(rl[3], tostring(D.reward.max)), code .. ": 보상 — " .. tostring(rl[3]))
+	expect(has(rl[4], "3/" .. D.titles.runs.n) and has(rl[4], tostring(D.titles.score.n)), code .. ": 칭호의 내 수 — " .. tostring(rl[4]))
 	-- 규칙의 글: 칸 안 · 저마다의 줄 수만큼 쌓여 서로 겹치지 않는다(2026-12-08 — 칸마다 두 줄이면 한 줄짜리 아래가 비었다)
 	local prevBottom = 0
 	for _, it in texts do
@@ -215,10 +208,10 @@ for _, code in { "ko", "en" } do
 		end
 	end
 	expect(rules.h - prevBottom <= 8, ("%s: 규칙 칸의 아래가 비지 않는다(%d)"):format(code, rules.h - prevBottom))
-	-- ③ 오늘의 기록: 이름은 옮기지 않는다 · 시간
+	-- ③ 오늘의 기록: 이름은 옮기지 않는다 · 점수
 	local board = named("Board")
 	local bl = table.concat(textsIn(board), "|")
-	expect(has(bl, "가나다라마바") and has(bl, "Moon") and has(bl, "1:43.37") and has(bl, "1:45.10"), code .. ": 오늘의 기록 — " .. bl)
+	expect(has(bl, "가나다라마바") and has(bl, "Moon") and has(bl, "3120") and has(bl, "2500"), code .. ": 오늘의 기록 — " .. bl)
 	for _, it in texts do
 		if it.parent == board and (it.value == "가나다라마바" or it.value == "Moon") then
 			expect(it.opts.raw == true, code .. ": 사람 이름은 옮기지 않는다 " .. it.value)
@@ -230,10 +223,10 @@ for _, code in { "ko", "en" } do
 			expect(it.y + 11 <= RW.boardH(), code .. ": 기록의 글이 칸 안에")
 		end
 	end
-	-- ④ 내 일 · 「참가」
+	-- ④ 내 일 · 「달리기」
 	local btn = nil
 	for _, b in buttons do
-		if b.frame.Name == "RaceJoin" then
+		if b.frame.Name == "RaceRun" then
 			btn = b
 		end
 	end
@@ -245,28 +238,18 @@ for _, code in { "ko", "en" } do
 		end
 		return nil
 	end
-	expect(btn ~= nil and btn.text == W.join and btn.enabled, code .. ": 「참가」 켜짐")
-	expect(has(mine(), "2/5") and has(mine(), "1:45.20"), code .. ": 오늘 2/5판 · 내 최고 기록 1:45.20 — " .. tostring(mine()))
+	expect(btn ~= nil and btn.text == W.run and btn.enabled, code .. ": 「달리기」 켜짐")
+	expect(has(mine(), "2/5") and has(mine(), "2496"), code .. ": 오늘 2/5판 · 내 최고 2496점 — " .. tostring(mine()))
 	btn.click()
-	eq(did[#did], "join", code .. ": 「참가」 = 서버에 join")
-	expect(btn.text == W.cancel and btn.enabled and has(mine(), "8/8") and has(mine(), "20"), code .. ": 줄에 서면 「그만」 · 기다리는 사람 8/8 · 출발까지 20초 — " .. tostring(mine()))
-	expect(textOf(W.joined) ~= nil, code .. ": 결과 한 줄 「" .. W.joined .. "」")
-	fits(code .. " 줄에 섬")
-	rq.leftAt = 105
-	bound.LuneRaceWindow()
-	expect(has(mine(), "5") and not has(mine(), "20"), code .. ": 출발까지의 초가 그림마다 준다 — " .. tostring(mine()))
-	btn.click()
-	eq(did[#did], "cancel", code .. ": 「그만」 = 서버에 cancel")
-	expect(btn.text == W.join, code .. ": 그만두면 다시 「참가」")
-	-- 닫힘(레이스의 날이 아니다) · 달리는 중
+	eq(did[#did], "start", code .. ": 「달리기」 = 서버에 start(열리면 화면 가득 달리는 판)")
+	expect(textOf(W.town) ~= nil, code .. ": 못 열면 까닭 한 줄 「" .. W.town .. "」")
+	fits(code .. " 못 엶")
+	-- 닫힘(레이스의 날이 아니다)
 	rv.on = false
 	view.refresh()
-	expect(not btn.enabled and mine() == W.closed, code .. ": 닫혀 있으면 「참가」 꺼짐 · 「" .. W.closed .. "」")
+	expect(not btn.enabled and mine() == W.closed, code .. ": 닫혀 있으면 「달리기」 꺼짐 · 「" .. W.closed .. "」")
 	fits(code .. " 닫힘")
-	rv.on, rv.racing = true, true
-	view.refresh()
-	expect(not btn.enabled and mine() == W.racing, code .. ": 달리는 동안 「참가」 꺼짐")
-	rv.racing = false
+	rv.on = true
 	-- 기록이 없으면 「아직 기록이 없다」
 	rv.board = {}
 	view.refresh()
