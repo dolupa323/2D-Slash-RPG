@@ -1115,8 +1115,11 @@ end
 --  hudOnly = 스킬 칸(화면 아래 줄)을 숨기는가 · 「기술을 배웠다」를 알리는가만 볼 때: 매크로 확인은 빼고 새 캐릭터의 잠금만(2026-11-07 — 매크로 확인이 떠 있는 동안 스킬 칸이 사라졌다가
 --   확인을 끝내도 다음 내 상태가 올 때까지 돌아오지 않았다: 사용자 "매크로 확인 떠서 하고나서 스킬버튼 누르면 스킬창 안뜨는 버그")
 local function skillsLocked(hudOnly: boolean?): boolean
-	if require(script.Parent.raceView).active() then
-		return true -- 루돌프 레이싱(2026-12-09 S686 혼자 달리기): 달리는 판이 화면을 덮은 동안은 기술을 쓰지 않는다
+	if not hudOnly and require(script.Parent.raceView).active() then
+		-- 눈길 질주(2026-12-09 S686 혼자 달리기): 달리는 판이 화면을 덮은 동안은 기술을 쓰지 않는다.
+		--  스킬 칸 · 폰의 기술 단추는 숨기지 않는다(hudOnly 제외 — 2026-12-09 S696 사용자 "질주 플레이하고나서 아예 스킬아이콘이 날아가거나 버튼이 날아가는경우가잇어":
+		--  달리는 동안 내 상태가 오면(판 끝의 눈꽃 등) 스킬 칸이 숨었고 판을 닫아도 다음 내 상태가 올 때까지 돌아오지 않았다 · 달리는 판(RaceView.Z 40)이 화면 틀(10)을 덮으니 숨길 까닭이 없다)
+		return true
 	end
 	if not hudOnly and require(script.Parent.ui.macroWindow).isOpen() then
 		return true -- 매크로 확인 문제가 떠 있는 동안은 스킬을 쓰지 못한다(서버도 받지 않는다 — 2026-10-24)
@@ -6039,6 +6042,7 @@ function Boot.start()
 		end,
 		closed = function()
 			Input.flush() -- (판을 닫은 단추의 누름이 게임으로 새지 않게)
+			Hud.setLocked(skillsLocked(true)) -- (S696: 판을 닫으면 스킬 칸 · 폰의 기술 단추를 바로 맞춘다 — 다음 내 상태를 기다리지 않는다)
 		end,
 	})
 	VoyageView.init(Hud.root)
