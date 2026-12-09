@@ -9440,5 +9440,9 @@ return {
 		["@map 검은 바람 회랑"] = "Corredor Negro",
 		["@map 날개가 잠든 곳"] = "Ala Dormida",
 		["이 비행선은 아직 뜨지 않아요. 뜨는 날이 오면 알려 드릴게요."] = "Esta aeronave aún no vuela. Te avisaré cuando lo haga.",
+		["전체 순위"] = "Ranking global",
+		["전체 순위 {n}등"] = "Puesto {1} del ranking global",
+		["내 순위 {n}등"] = "Mi puesto: {1}",
+		["내 순위 {n}등 밖"] = "Mi puesto: más allá del {1}",
 	},
 }

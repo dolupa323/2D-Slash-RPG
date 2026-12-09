@@ -9441,5 +9441,9 @@ return {
 		["@map 검은 바람 회랑"] = "Black Wind Hall",
 		["@map 날개가 잠든 곳"] = "Wing's Rest",
 		["이 비행선은 아직 뜨지 않아요. 뜨는 날이 오면 알려 드릴게요."] = "This airship isn't flying yet. I'll tell you when it does.",
+		["전체 순위"] = "Overall Ranking",
+		["전체 순위 {n}등"] = "Rank {1} Overall",
+		["내 순위 {n}등"] = "My Rank: {1}",
+		["내 순위 {n}등 밖"] = "My Rank: Below {1}",
 	},
 }

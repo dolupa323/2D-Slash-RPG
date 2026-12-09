@@ -254,7 +254,7 @@ do
 	local bad = {}
 	local far = 0
 	for s = 1, 30 do
-		local st, log = bot(Race.seed(s * 104729), HZ * 360)
+		local st, log = bot(Race.seed(s * 104729), HZ * D.limit)
 		if st.over == "fall" or st.hits > 0 then
 			table.insert(bad, ("씨앗 %d: %s · 맞음 %d · x %d"):format(s, tostring(st.over), st.hits, st.x))
 		end
@@ -267,14 +267,20 @@ do
 	print(("[252] 잘 뛰는 사람(씨앗 1): %s · %d초 · %dm · 눈송이 %d · 상자 %d · 당근 %d · 점수 %d"):format(
 		tostring(bestRun.st.over), math.floor(bestRun.st.t / HZ), Race.meters(bestRun.st), bestRun.st.flakes, bestRun.st.boxes, bestRun.st.carrots, Race.score(bestRun.st)))
 	expect(bestRun.st.over == "hp", "끝내는 체력이 다 되어 끝난다(줄어드는 빠르기가 커진다)")
-	expect(bestRun.st.t > HZ * 60 and bestRun.st.t < HZ * 200, "잘 뛰면 1 ~ 3분쯤 달린다")
+	-- (2026-12-09 S695 사용자 "체력 줄어드는거 속도 줄여야해 … 3000쯤에서 고정": 전에는 1 ~ 3분(약 128초 · 3,000점에서 끝) → 5분 넘게 · 시간 제한 전에 끝)
+	expect(bestRun.st.t > HZ * 300 and bestRun.st.t < HZ * D.limit, ("잘 뛰면 5분 넘게 달리고 시간 제한(%d초) 전에 체력이 다 된다"):format(D.limit))
+	expect(Race.score(bestRun.st) > 6000, "잘 뛰면 3,000점에서 멈추지 않는다(6,000점 넘게)")
 	expect(bestRun.st.flakes > 150 and bestRun.st.carrots >= 5, "가는 길의 눈송이 · 당근을 줍는다")
 	expect(Race.score(bestRun.st) >= D.titles.score.n, ("잘 뛰면 「썰매왕」의 점수(%d)에 닿는다(%d점)"):format(D.titles.score.n, Race.score(bestRun.st)))
 end
 
 -- ④ 서버의 다시 달리기
 do
+	local c0 = os.clock()
 	local r = Race.run(bestRun.seed, bestRun.log, bestRun.st.t)
+	local cost = os.clock() - c0
+	print(("[252] 서버가 다시 달리는 데 걸린 시간: %d초짜리 판 → %.0fms"):format(math.floor(bestRun.st.t / HZ), cost * 1000))
+	expect(cost < 1, "S695: 판이 길어져도(약 6분 30초) 서버가 다시 달리는 데 1초가 안 걸린다")
 	eq(r.t, bestRun.st.t, "다시 달려도 같은 셈 수")
 	eq(r.x, bestRun.st.x, "다시 달려도 같은 자리")
 	eq(Race.score(r), Race.score(bestRun.st), "다시 달려도 같은 점수")
@@ -310,7 +316,8 @@ do
 	-- 달린 초가 길수록 빨리 준다
 	local early = (D.hp.drain + D.hp.more * 1) * Race.DT
 	local late = (D.hp.drain + D.hp.more * 100) * Race.DT
-	expect(late > early * 2, "100초 뒤에는 처음보다 두 배 넘게 빨리 준다")
+	expect(late > early, "100초 뒤에는 처음보다 빨리 준다")
+	expect(late < early * 1.5, "S695: 100초 뒤에도 처음의 1.5배가 안 된다(전에는 2배 넘게 — 2분쯤에 끝났다)")
 	-- 당근 · 방울 · 선물 상자를 주우면
 	local it = { k = "carrot", x = st.x + 2, y = st.y - 9 }
 	table.insert(st.c.items, st.ii, it)
@@ -410,23 +417,25 @@ do
 	end
 end
 
--- ⑧ 오늘의 기록판
+-- ⑧ 전체 순위(모든 서버 — S695: 전에는 서버마다의 오늘 기록판 · 읽어 둔 줄에 내 기록을 넣는 셈)
 do
-	local list = {}
-	local day1 = at(2026, 12, 10, 12)
-	eq(Race.boardAdd(list, "A", 500, day1), 1, "첫 기록 = 1등")
-	eq(Race.boardAdd(list, "B", 900, day1), 1, "더 높은 점수가 위")
-	eq(Race.boardAdd(list, "A", 400, day1), nil, "자기 기록보다 낮으면 들어가지 않는다")
-	eq(#list, 2, "한 사람 하나")
-	eq(Race.boardAdd(list, "A", 1000, day1), 1, "자기 기록을 넘으면 바뀐다")
-	eq(#list, 2, "바뀌어도 한 사람 하나")
-	for i = 1, D.board + 3 do
-		Race.boardAdd(list, "P" .. i, 10 + i, day1)
+	local rows = {}
+	eq(Race.rankPut(rows, 1, 500), 1, "첫 기록 = 1등")
+	eq(Race.rankPut(rows, 2, 900), 1, "더 높은 점수가 위")
+	eq(Race.rankOf(rows, 1), 2, "앞의 1등은 2등으로")
+	eq(Race.rankPut(rows, 1, 400), 2, "자기 기록보다 낮으면 그대로(자리만 알려 준다)")
+	eq(rows[2].score, 500, "낮은 점수로 바뀌지 않는다")
+	eq(#rows, 2, "한 사람 하나")
+	eq(Race.rankPut(rows, 1, 1000), 1, "자기 기록을 넘으면 오른다")
+	eq(#rows, 2, "바뀌어도 한 사람 하나")
+	eq(Race.rankPut(rows, 3, 900), 3, "같은 점수면 먼저 낸 사람이 위")
+	for i = 1, D.rank.top + 3 do
+		Race.rankPut(rows, 100 + i, 10 + i)
 	end
-	eq(#list, D.board, "기록판은 " .. D.board .. "줄")
-	eq(Race.boardAdd(list, "Z", 1, day1), nil, "낮은 기록은 기록판에 없다")
-	eq(Race.boardAdd(list, "N", 5, at(2026, 12, 11, 1)), 1, "다음 날 = 새 기록판")
-	eq(#list, 1, "어제 것은 지운다")
+	eq(#rows, D.rank.top, "읽어 두는 줄은 " .. D.rank.top .. "줄")
+	eq(Race.rankPut(rows, 999, 1), nil, "낮은 기록은 읽어 둔 줄 밖")
+	eq(Race.rankOf(rows, 999), nil, "줄 밖이면 자리가 없다")
+	expect(D.board <= D.rank.top, "창에 보내는 줄은 읽어 둔 줄 안에서")
 end
 
 -- 열리는 날(이벤트 창의 배너와 같은 날 — 시험 201도 본다)

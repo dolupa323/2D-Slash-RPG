@@ -630,41 +630,41 @@ function Race.undo(t)
 	rc.n = math.max(0, rc.n - 1)
 end
 
--- 서버의 오늘 기록(점수가 높은 차례 board개): list = { { name, score, day } } · 새 기록을 넣고 오늘 것만 남긴다 → 들어갔으면 그 자리(1부터)
---  한 사람(이름)은 가장 높은 것 하나만
-function Race.boardAdd(list, name: string, score: number, at: number): number?
-	local d = Race.day(at)
-	for i = #list, 1, -1 do
-		if list[i].day ~= d then
-			table.remove(list, i)
-		end
-	end
-	for i = #list, 1, -1 do
-		if list[i].name == name then
-			if list[i].score >= score then
-				return nil
+-- ---------- 전체 순위(모든 서버 — 2026-12-09 S695 사용자 "지금 눈길질주 기록 순위 왜 서버안에서만 돌아가? 전체여야지 모든게임에서 순위를해야지") ----------
+--  (전에는 서버마다의 오늘 기록 Race.boardAdd — 서버의 메모리에만 있어 서버마다 달랐고 서버가 닫히면 사라졌다)
+--  순위판 = 이벤트 동안 계정(UserId)마다 가장 높은 점수(서버 raceGame.luau가 저장소의 순위판에 올리고 위에서 rank.top줄을 읽어 둔다)
+--  rows = { { uid, score } … }(높은 차례 · 읽어 둔 것) — 내 새 최고를 넣는다(내 줄은 하나 · 낮아지지 않는다) → 내 자리(1부터 · top줄 밖이면 nil)
+function Race.rankPut(rows, uid: number, score: number): number?
+	local top = D.rank.top
+	for i = #rows, 1, -1 do
+		if rows[i].uid == uid then
+			if rows[i].score >= score then
+				score = rows[i].score
 			end
-			table.remove(list, i)
+			table.remove(rows, i)
 		end
 	end
-	table.insert(list, { name = name, score = score, day = d })
-	table.sort(list, function(a, b)
-		return a.score > b.score
-	end)
-	local place = nil
-	for i, e in list do
-		if e.name == name then
-			place = i
+	local at = #rows + 1
+	for i, e in rows do
+		if score > e.score then
+			at = i
 			break
 		end
 	end
-	while #list > D.board do
-		table.remove(list)
+	table.insert(rows, at, { uid = uid, score = score })
+	while #rows > top do
+		table.remove(rows)
 	end
-	if place and place > D.board then
-		return nil
+	return if at <= top then at else nil
+end
+-- 읽어 둔 줄에서 내 자리(없으면 nil)
+function Race.rankOf(rows, uid: number): number?
+	for i, e in rows do
+		if e.uid == uid then
+			return i
+		end
 	end
-	return place
+	return nil
 end
 
 return Race

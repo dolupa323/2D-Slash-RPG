@@ -122,7 +122,7 @@ for _, code in { "ko", "en", "es", "th", "ja" } do
 	Lang.set(code)
 	pixelText.SetTranslator(Lang.t)
 	EventTab.clock = function() return at(2026, 12, 8, 12) end
-	local rv = { on = true, running = false, today = 2, daily = 5, best = 2496, f = 3, board = { { name = "가나다라마바", score = 3120 }, { name = "Moon", score = 2500 } } } :: any
+	local rv = { on = true, running = false, today = 2, daily = 5, best = 2496, f = 3, board = { { name = "가나다라마바", score = 3120 }, { name = "Moon", score = 2500 } }, place = 37, top = 100 } :: any
 	local reply = { ok = false, msg = W.town } :: any
 	local did = {}
 	local ctx = {
@@ -239,6 +239,37 @@ for _, code in { "ko", "en", "es", "th", "ja" } do
 			expect(it.y + 11 <= RW.boardH(), code .. ": 기록의 글이 칸 안에")
 		end
 	end
+	-- 전체 순위의 머리 줄(S695): 왼쪽 「전체 순위」 · 오른쪽 「내 순위 37등」 — 둘이 겹치지 않는다
+	local function headPair(tag)
+		local title, place = nil, nil
+		for _, it in texts do
+			if it.parent == board and it.y == 6 and it.value ~= "" then
+				if it.value == W.board then
+					title = it
+				else
+					place = it
+				end
+			end
+		end
+		expect(title ~= nil, tag .. ": 머리 줄 「" .. W.board .. "」")
+		if title and place then
+			local tw, pw = pixelText.Measure(title.value, "small"), pixelText.Measure(place.value, "small")
+			expect(place.opts.align == "right" and tw + 8 + pw <= place.width, ("%s: 「%s」와 「%s」가 겹치지 않는다(%d + 8 + %d / %d)"):format(tag, Lang.t(title.value), Lang.t(place.value), tw, pw, place.width))
+		end
+		return place
+	end
+	local p1 = headPair(code .. " 내 순위")
+	expect(p1 ~= nil and has(p1.value, "37"), code .. ": 내 순위 37등 — " .. tostring(p1 and p1.value))
+	rv.place = false
+	view.refresh()
+	local p2 = headPair(code .. " 순위 밖")
+	expect(p2 ~= nil and p2.value == RW.placeLine(rv) and has(p2.value, "100"), code .. ": 읽어 둔 100줄 밖이면 「내 순위 100등 밖」 — " .. tostring(p2 and p2.value))
+	fits(code .. " 순위 밖")
+	rv.best = 0
+	view.refresh()
+	eq(RW.placeLine(rv), "", code .. ": 기록이 없으면 내 순위를 쓰지 않는다")
+	rv.best, rv.place = 2496, 37
+	view.refresh()
 	-- ④ 내 일 · 「달리기」
 	local btn = nil
 	for _, b in buttons do

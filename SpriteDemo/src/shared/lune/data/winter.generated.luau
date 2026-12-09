@@ -1520,7 +1520,7 @@ return {
 			heroX = 64,
 			camTop = -52,
 			ready = 1.5,
-			limit = 360,
+			limit = 600,
 			speed = { start = 96, max = 168, ramp = 9000 },
 			gravity = 900,
 			jump = 200,
@@ -1528,7 +1528,7 @@ return {
 			jump2 = 230,
 			coyote = 0.1,
 			body = { w = 10, h = 18 },
-			hp = { max = 100, drain = 2.2, more = 0.025, hit = 20, guard = 1.2 },
+			hp = { max = 100, drain = 1.8, more = 0.006, hit = 20, guard = 1.2 },
 			fall = 150,
 			meter = 10,
 			course = {
@@ -1566,6 +1566,7 @@ return {
 				score = { n = 1500, id = "xmsleighking" },
 			},
 			board = 10,
+			rank = { top = 100, refresh = 60, nameKeep = 600 },
 			art = {
 				layers = {
 					{ img = "sky_r8b1.png", w = 384, h = 216, f = 0.03, y = -36 },
@@ -1621,7 +1622,7 @@ return {
 				},
 				stand = { "me@run", "amb_snowman", "amb_xr_ice", "amb_xr_carrot", "amb_xr_box" },
 			},
-			words = { name = "눈길 질주", line = "눈 덮인 바위 길을 혼자 달린다 — 틈을 뛰어넘고 눈송이를 모은다", when = "{ma}월 {da}일 ~ {mb}월 {db}일", span = "달리기", banner = "혼자 달리는 미니게임 — 점프 · 눈송이 · 칭호", how = "저절로 달린다 · 누르면 점프(길게 누르면 높이) · 공중에서 한 번 더 · 틈에 떨어지면 끝", items = "눈송이 +1점 · 선물 상자 +20점 · 당근 = 체력 · 방울 = 눈송이를 끌어온다 · 고드름 밑에서는 뛰지 않는다", reward = "보상(하루 {d}판): 점수 {per}점마다 눈꽃 1(한 판에 {min} ~ {max})", titleLine = "칭호 「{ta}」 {f}/{fn}판 · 「{tb}」 한 판에 {sn}점", run = "달리기", running = "달리는 중", joined = "눈길 질주 — 출발!", off = "눈길 질주가 열려 있지 않다", closed = "지금은 열려 있지 않다", town = "마을에서만 달릴 수 있다", cant = "지금은 달릴 수 없다", ready = "준비", go = "출발!", quit = "그만", score = "{n}점", dist = "{m}m", flakes = "눈송이 {n}", hp = "체력", tipKey = "{key} 점프 — 길게 누르면 높이 · 공중에서 한 번 더", tipTouch = "화면을 누르면 점프 — 길게 누르면 높이 · 공중에서 한 번 더", fell = "떨어졌다!", tired = "체력이 다 됐다", limit = "시간이 다 됐다", quitDone = "그만두었다", saving = "기록하는 중…", lost = "기록을 보내지 못했다", result = "눈길 질주 결과", rScore = "점수", rDist = "거리", rFlakes = "모은 눈송이", rCoin = "눈꽃", rBest = "내 최고", rToday = "오늘", again = "한 번 더", out = "나가기", newBest = "최고 기록!", short = "{m}m 이상 달려야 판으로 센다", got = "눈꽃 {n}", capped = "오늘 보상 판은 다 했다(하루 {n}판)", full = "가방이 차서 눈꽃을 받지 못했다", best = "내 최고 {n}점", board = "오늘의 기록", today = "오늘 {n}/{d}판", none = "아직 기록이 없다", points = "{n}점", boardAt = "오늘의 기록 {n}등" },
+			words = { name = "눈길 질주", line = "눈 덮인 바위 길을 혼자 달린다 — 틈을 뛰어넘고 눈송이를 모은다", when = "{ma}월 {da}일 ~ {mb}월 {db}일", span = "달리기", banner = "혼자 달리는 미니게임 — 점프 · 눈송이 · 칭호", how = "저절로 달린다 · 누르면 점프(길게 누르면 높이) · 공중에서 한 번 더 · 틈에 떨어지면 끝", items = "눈송이 +1점 · 선물 상자 +20점 · 당근 = 체력 · 방울 = 눈송이를 끌어온다 · 고드름 밑에서는 뛰지 않는다", reward = "보상(하루 {d}판): 점수 {per}점마다 눈꽃 1(한 판에 {min} ~ {max})", titleLine = "칭호 「{ta}」 {f}/{fn}판 · 「{tb}」 한 판에 {sn}점", run = "달리기", running = "달리는 중", joined = "눈길 질주 — 출발!", off = "눈길 질주가 열려 있지 않다", closed = "지금은 열려 있지 않다", town = "마을에서만 달릴 수 있다", cant = "지금은 달릴 수 없다", ready = "준비", go = "출발!", quit = "그만", score = "{n}점", dist = "{m}m", flakes = "눈송이 {n}", hp = "체력", tipKey = "{key} 점프 — 길게 누르면 높이 · 공중에서 한 번 더", tipTouch = "화면을 누르면 점프 — 길게 누르면 높이 · 공중에서 한 번 더", fell = "떨어졌다!", tired = "체력이 다 됐다", limit = "시간이 다 됐다", quitDone = "그만두었다", saving = "기록하는 중…", lost = "기록을 보내지 못했다", result = "눈길 질주 결과", rScore = "점수", rDist = "거리", rFlakes = "모은 눈송이", rCoin = "눈꽃", rBest = "내 최고", rToday = "오늘", again = "한 번 더", out = "나가기", newBest = "최고 기록!", short = "{m}m 이상 달려야 판으로 센다", got = "눈꽃 {n}", capped = "오늘 보상 판은 다 했다(하루 {n}판)", full = "가방이 차서 눈꽃을 받지 못했다", best = "내 최고 {n}점", board = "전체 순위", today = "오늘 {n}/{d}판", none = "아직 기록이 없다", points = "{n}점", boardAt = "전체 순위 {n}등", myRank = "내 순위 {n}등", myOut = "내 순위 {n}등 밖" },
 		},
 	},
 	tab = {

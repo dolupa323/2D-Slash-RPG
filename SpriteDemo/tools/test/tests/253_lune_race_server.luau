@@ -2,7 +2,8 @@
 --  (2026-12-09 S686 사용자 "지금 루돌프레이싱 맵구조가 이상해 그냥 혼자하는 미니게임으로 고군분투,쿠키런같은느낌으로만들어" — 2026-12-08 S680의 줄 · 방 · 세 바퀴 시험은 뺐다)
 --  ① 창의 판(view) ② 판 열기(닫힘 · 마을 밖 · 죽음 · 씨앗) ③ 판 끝: 서버가 같은 씨앗 · 같은 기록으로 다시 달린 점수 → 눈꽃 · 오늘의 판 · 최고 · 기록판
 --  ④ 받지 않는 기록(다른 판 번호 · 틀린 기록 · 차례가 거꾸로 · 빨리 감은 판 · 이미 끝낸 판) ⑤ 하루 5판 · 다음 날 · 짧은 판 · 가방이 찼을 때
---  ⑥ 칭호(한 판 1500점 · 10판) ⑦ 게임을 끄면 판을 버린다 ⑧ 기록판은 오늘 것만 · 이름마다 하나
+--  ⑥ 칭호(한 판 1500점 · 10판) ⑦ 게임을 끄면 판을 버린다
+--  ⑧ 전체 순위(2026-12-09 S695 — 전에는 서버마다의 오늘 기록판): 다른 서버의 기록 · 계정마다 하나 · 날이 바뀌어도 그대로 · 계정에 있던 최고 기록 올리기 · 못 읽을 때 · 저장소가 늦을 때 · 가방이 찼을 때
 local Race = req("ReplicatedStorage/shared/lune/sim/race")
 local Winter = req("ReplicatedStorage/shared/lune/sim/winter")
 local RG = req("ServerScriptService/server/lune/modules/raceGame")
@@ -96,6 +97,32 @@ local deps = {
 		return s.name
 	end,
 }
+-- 모든 서버가 같이 쓰는 순위판의 흉내(저장소 — 점수는 오르기만 한다)
+local store, storeNames = {}, {}
+deps.rankRaise = function(uid, score, name)
+	if (store[uid] or 0) < score then
+		store[uid], storeNames[uid] = score, name
+		return true
+	end
+	return false
+end
+deps.rankTop = function(n)
+	local rows = {}
+	for uid, sc in store do
+		table.insert(rows, { key = tostring(uid), score = sc })
+	end
+	table.sort(rows, function(a, b)
+		return a.score > b.score
+	end)
+	while #rows > n do
+		table.remove(rows)
+	end
+	return true, rows
+end
+deps.rankName = function(uid)
+	return storeNames[uid]
+end
+RG.top, RG.mine, RG.names = nil, {}, {}
 local function titledOf(uid: number, id: string): number
 	local n = 0
 	for _, e in titled do
@@ -120,7 +147,8 @@ end
 do
 	local s = person(1, "Garam")
 	local v = RG.on(s, "view", nil, deps).view
-	expect(v.on == true and v.running == false and v.today == 0 and v.daily == D.reward.daily and v.best == 0 and v.f == 0 and #v.board == 0, "처음의 창: 열림 · 오늘 0판 · 최고 0 · 기록판 빔")
+	expect(v.on == true and v.running == false and v.today == 0 and v.daily == D.reward.daily and v.best == 0 and v.f == 0 and #v.board == 0, "처음의 창: 열림 · 오늘 0판 · 최고 0 · 순위 빔")
+	expect(v.place == false and v.top == D.rank.top, "기록이 없으면 내 순위가 없다")
 end
 
 -- ② 판 열기
@@ -167,17 +195,19 @@ do
 	eq(res.coin, Race.coin(res.score), "눈꽃 = 점수 / " .. D.reward.per .. "(" .. D.reward.min .. " ~ " .. D.reward.max .. ")")
 	eq(gave[3], res.coin, "그 눈꽃이 가방에 들어갔다")
 	expect(res.cut == false and res.newBest == true and res.best == res.score and res.today == 1 and res.daily == D.reward.daily, "첫 판: 최고 기록 · 오늘 1판")
-	eq(res.board, 1, "오늘의 기록 1등")
+	eq(res.board, 1, "전체 순위 1등")
+	eq(store[3], res.score, "모든 서버가 같이 쓰는 순위판에 올렸다")
 	expect(s.dirty == true and saved > 0, "저장을 부른다")
 	expect(RG.runs[3] == nil and e.view.running == false and e.view.today == 1 and e.view.best == res.score and e.view.f == 1, "판이 닫히고 창의 판이 바뀐다")
-	expect(#e.view.board == 1 and e.view.board[1].name == "Narae" and e.view.board[1].score == res.score, "기록판에 이름 · 점수")
+	expect(#e.view.board == 1 and e.view.board[1].name == "Narae" and e.view.board[1].score == res.score and e.view.place == 1, "순위에 이름 · 점수 · 내 순위 1등")
 	eq(titledOf(3, D.titles.score.id), 1, "칭호 「" .. D.titles.score.id .. "」(한 판 " .. D.titles.score.n .. "점)")
 	eq(titledOf(3, D.titles.runs.id), 0, "10판 칭호는 아직")
 	local again = RG.on(s, "end", { id = 1, n = 10, log = {} }, deps)
 	expect(not again.ok and again.msg == W.lost and gave[3] == res.coin, "끝낸 판을 다시 보내도 받지 않는다(눈꽃 그대로)")
 	-- 더 낮은 점수의 판: 최고 · 기록판의 자리는 그대로
 	local e2 = play(s, 0.5, HZ * 20)
-	expect(e2.ok and e2.res.score < res.score and e2.res.newBest == false and e2.res.best == res.score and e2.res.board == false, "낮은 판: 최고 · 기록판 그대로")
+	expect(e2.ok and e2.res.score < res.score and e2.res.newBest == false and e2.res.best == res.score and e2.res.board == false, "낮은 판: 최고 · 순위 그대로")
+	eq(store[3], res.score, "낮은 판은 순위판의 점수를 내리지 않는다")
 	eq(e2.res.today, 2, "그래도 오늘 2판(보상)")
 end
 
@@ -244,12 +274,12 @@ do
 	AT = atDay(3)
 	local v = RG.on(s, "view", nil, deps).view
 	eq(v.today, 0, "다음 날: 오늘 0판")
-	eq(#v.board, 0, "⑧ 다음 날의 기록판은 빈다(어제 것은 보이지 않는다)")
+	expect(#v.board >= 2 and v.place ~= false, "⑧ 다음 날에도 전체 순위는 그대로(이벤트 동안 — S695 전에는 날마다 비었다)")
 	-- 가방이 찼다: 눈꽃 없이 · 오늘의 판도 되돌린다 · 기록은 남는다
 	s.full = true
 	local e3 = play(s, 0.44, HZ * 30)
 	expect(e3.ok and e3.res.coin == 0 and e3.res.cut == "full" and e3.res.today == 0, "가방이 참: 눈꽃 없음 · 오늘의 판도 세지 않는다")
-	expect(e3.res.board == 1, "가방이 차도 기록판에는 오른다")
+	expect((e3.res.board ~= false) == e3.res.newBest, "가방이 차도 새 최고면 순위에 오른다(아니면 false)")
 	s.full = false
 	local e4 = play(s, 0.45, HZ * 30)
 	expect(e4.ok and e4.res.coin > 0 and e4.res.today == 1, "가방을 비우면 다시 받는다(오늘 1판)")
@@ -266,20 +296,58 @@ do
 	expect(titledOf(6, D.titles.runs.id) >= 1, "칭호 「" .. D.titles.runs.id .. "」(" .. D.titles.runs.n .. "판)")
 end
 
--- ⑧ 기록판: 이름마다 가장 높은 것 하나 · 높은 차례
+-- ⑧ 전체 순위: 모든 서버 · 계정마다 가장 높은 것 하나 · 높은 차례 · 이벤트 동안
 do
-	local list = RG.board
-	local names = {}
-	for _, e in list do
-		if e.day == Race.day(AT) then
-			expect(not names[e.name], "기록판에 한 이름은 한 번 " .. e.name)
-			names[e.name] = true
+	expect(firstScore > 0, "③의 첫 판 점수 " .. firstScore)
+	-- 다른 서버에서 올린 기록(이 서버는 모른다) — rank.refresh초 안에 보인다
+	store[777], storeNames[777] = firstScore + 50000, "Faraway"
+	local s = person(8, "Mina")
+	T += D.rank.refresh + 1
+	local v = RG.on(s, "view", nil, deps).view
+	expect(v.board[1] ~= nil and v.board[1].name == "Faraway" and v.board[1].score == firstScore + 50000, ("다른 서버의 기록도 보인다(%d초 안에)"):format(D.rank.refresh))
+	local seen = {}
+	for i, e in v.board do
+		expect(not seen[e.name], "한 사람은 한 번 " .. e.name)
+		seen[e.name] = true
+		if i > 1 then
+			expect(v.board[i - 1].score >= e.score, "점수가 높은 차례")
 		end
 	end
-	for i = 2, #list do
-		expect(list[i - 1].score >= list[i].score, "기록판은 점수가 높은 차례")
+	expect(#v.board <= D.board, "창에 보내는 줄은 " .. D.board .. "줄까지")
+	expect(seen.Narae and seen.Haru and seen.Sora, "날이 바뀌어도 이벤트 동안의 기록이 남는다(Haru = ⑤ · 다른 날)")
+	eq(v.place, false, "기록이 없는 사람(Mina)은 내 순위가 없다")
+	-- 전체 순위가 생기기 전의 최고 기록(계정에만 있던 것)은 이 접속에서 처음 창을 열 때 한 번 올린다
+	local old = person(9, "Yeon")
+	Race.rec(old.acct.wn).s = firstScore + 1
+	local v9 = RG.on(old, "view", nil, deps).view
+	eq(store[9], firstScore + 1, "계정에 있던 최고 기록을 순위판에 올렸다")
+	expect(typeof(v9.place) == "number" and v9.place >= 2, "그 자리가 내 순위로 보인다")
+	store[9] = nil
+	RG.on(old, "view", nil, deps)
+	eq(store[9], nil, "한 접속에 한 번만 올린다")
+	-- 순위판을 못 읽으면 읽어 둔 것을 보인다
+	local realTop = deps.rankTop
+	deps.rankTop = function()
+		return false, nil
 	end
-	expect(names.Sora and not names.Haru, "기록판에는 그날 것만 — 다른 날(⑤의 다음 날 · Haru)의 기록은 지운다")
-	expect(firstScore > 0, "③의 첫 판 점수 " .. firstScore)
-	expect(#list <= D.board, "기록판은 " .. D.board .. "줄까지")
+	T += D.rank.refresh + 1
+	local vf = RG.on(old, "view", nil, deps).view
+	expect(#vf.board > 0 and vf.board[1].name == "Faraway", "못 읽어도 읽어 둔 순위를 보인다")
+	deps.rankTop = realTop
+	-- 저장소가 아직 모르는(늦은) 내 기록도 이 서버에서는 보인다
+	local realRaise = deps.rankRaise
+	deps.rankRaise = function()
+		return true
+	end
+	local late = person(10, "Ian")
+	Race.rec(late.acct.wn).s = firstScore + 2
+	T += D.rank.refresh + 1
+	local vl = RG.on(late, "view", nil, deps).view
+	expect(store[10] == nil and vl.place ~= false, "순위판이 아직 몰라도 막 올린 내 기록은 보인다")
+	deps.rankRaise = realRaise
+	-- 가방이 찬 첫 판: 눈꽃은 없어도 순위에는 오른다
+	local f = person(11, "Ara")
+	f.full = true
+	local ef = play(f, 0.62, HZ * 30)
+	expect(ef.ok and ef.res.cut == "full" and ef.res.newBest and typeof(ef.res.board) == "number" and store[11] == ef.res.score, "가방이 차도 새 최고면 전체 순위에 오른다")
 end

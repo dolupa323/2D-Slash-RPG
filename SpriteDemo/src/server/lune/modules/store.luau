@@ -15,7 +15,7 @@ local function studio(): boolean
 	return ok and yes == true
 end
 
-local NAME = { account = "LuneAccount_v1", names = "LuneNames_v1", old = "LuneHero_v1", rankInfo = "LuneRankInfo_v1", market = "LuneMarket_v2", world = "LuneWorld_v1", guild = "LuneGuild_v1", friend = "LuneFriend_v1" } -- world = 세계의 기록(만렙 최초 달성 — 2026-10-24) · friend = 친구 신청함(2026-11-28)
+local NAME = { account = "LuneAccount_v1", names = "LuneNames_v1", old = "LuneHero_v1", rankInfo = "LuneRankInfo_v1", market = "LuneMarket_v2", world = "LuneWorld_v1", guild = "LuneGuild_v1", friend = "LuneFriend_v1", raceName = "LuneRaceName_v1" } -- world = 세계의 기록(만렙 최초 달성 — 2026-10-24) · friend = 친구 신청함(2026-11-28) · raceName = 눈길 질주 전체 순위의 이름(2026-12-09 S695 — 열쇠 UserId)
 local RANK = { level = "LuneRankLevel_v1", power = "LuneRankPower_v1", robux = "LuneRankRobux_v1", macro = "LuneRankMacro_v1", play = "LuneRankPlay_v1" } -- 순위판(OrderedDataStore): 열쇠 → 점수 · play = 플레이 시간(초 — 2026-11-21 · 캐릭터마다) · macro = 매크로 종합 점수(열쇠 UserId — 2026-11-09 관리 창 「위험 순위」)
 local RETRIES = 3
 local WAIT = 1
@@ -1380,6 +1380,103 @@ function Store.guildRankTop(week: number, n: number): (boolean, { any })
 		table.remove(rows)
 	end
 	return read, rows
+end
+
+-- 눈길 질주의 전체 순위(2026-12-09 S695 사용자 "지금 눈길질주 기록 순위 왜 서버안에서만 돌아가? 전체여야지 모든게임에서 순위를해야지"):
+--  모든 서버가 같이 쓰는 순위판(OrderedDataStore — 이름 board = 이벤트마다: server world.luau가 「LuneRace_<시작하는 날>」로 준다) · 열쇠 = UserId · 점수 = 그 계정의 가장 높은 점수.
+--  raceRaise = 점수가 올라갈 때만 쓴다(UpdateAsync — 두 서버가 같이 써도 높은 쪽이 남는다) → 올렸나. 올렸으면 이름(LuneRaceName_v1 · 열쇠 UserId → { n = 그 판을 달린 캐릭터의 이름 })도 적는다
+--  raceTop = 위에서 n개 → 읽었나, { { key = UserId 글, score } } · raceName = 순위판의 이름(없으면 nil)
+local raceDsKept = {} -- [판] = 순위판
+local raceMem = {} -- [판] = { [UserId 글] = 점수 }(Studio · 저장소가 없을 때)
+local raceNameMem = {} -- [UserId 글] = 이름(적은 것 · 읽은 것)
+local function raceDs(board: string)
+	if raceDsKept[board] or offline then
+		return raceDsKept[board]
+	end
+	local ok, result = pcall(function()
+		return DataStoreService:GetOrderedDataStore(board)
+	end)
+	if ok then
+		raceDsKept[board] = result
+	end
+	return raceDsKept[board]
+end
+function Store.raceRaise(board: string, uid: number, score: number, name: string): boolean
+	score = math.floor(score)
+	local key = tostring(uid)
+	local raised = false
+	local ds = raceDs(board)
+	if not ds or offline then
+		raceMem[board] = raceMem[board] or {}
+		local old = raceMem[board][key]
+		if old == nil or old < score then
+			raceMem[board][key] = score
+			raised = true
+		end
+	else
+		local ok, err = try(function()
+			ds:UpdateAsync(key, function(old)
+				if typeof(old) == "number" and old >= score then
+					raised = false
+					return nil -- 이미 같거나 높다: 쓰지 않는다
+				end
+				raised = true
+				return score
+			end)
+		end)
+		if not ok then
+			warn(("[lune] 눈길 질주 순위판에 적지 못했다(%s): %s"):format(key, tostring(err)))
+			return false
+		end
+	end
+	if raised then
+		raceNameMem[key] = name
+		local nds = getStore("raceName")
+		if nds and not offline then
+			try(function()
+				nds:SetAsync(key, { n = name })
+			end)
+		end
+	end
+	return raised
+end
+function Store.raceTop(board: string, n: number): (boolean, { any })
+	local rows = {}
+	local read = true
+	local ds = raceDs(board)
+	if ds and not offline then
+		local ok, pages = try(function()
+			return ds:GetSortedAsync(false, n)
+		end)
+		if ok and pages then
+			for _, entry in pages:GetCurrentPage() do
+				table.insert(rows, { key = entry.key, score = entry.value })
+			end
+		else
+			read = false
+		end
+	end
+	for key, score in raceMem[board] or {} do
+		table.insert(rows, { key = key, score = score })
+	end
+	table.sort(rows, function(a, b)
+		if a.score ~= b.score then
+			return a.score > b.score
+		end
+		return a.key < b.key
+	end)
+	while #rows > n do
+		table.remove(rows)
+	end
+	return read, rows
+end
+function Store.raceName(uid: number): string?
+	local key = tostring(uid)
+	local ok, result = read("raceName", key)
+	if ok and typeof(result) == "table" and typeof(result.n) == "string" then
+		raceNameMem[key] = result.n
+	end
+	return raceNameMem[key]
 end
 
 function Store.isOffline(): boolean

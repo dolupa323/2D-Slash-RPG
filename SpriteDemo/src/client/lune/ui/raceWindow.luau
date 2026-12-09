@@ -2,7 +2,8 @@
 --  사용자: "루돌프레이싱 개발들어가고 다른 래이싱게임들 참고해서만들면된다 크레이지아케이드 레이싱맵같은거" → "그냥 바로열리는 추가이벤트개념으로"
 --   → 2026-12-09 S686 "지금 루돌프레이싱 맵구조가 이상해 그냥 혼자하는 미니게임으로 고군분투,쿠키런같은느낌으로만들어": 혼자 달리는 미니게임(client/lune/raceView.luau)
 --  위 = 그림 띠(푸른 밤 · 루돌프 썰매 · 눈사람 · 당근 · 선물 상자 — 크리스마스 창과 같은 그림 판 ui/winterScene.luau) · 큰 제목 · 한 줄 · 「12월 8일 ~ 1월 27일」 · D-n
---  가운데 = 규칙 칸(조작 · 아이템 · 보상 · 칭호 — 줄마다 두 줄까지) · 오늘의 기록(이 서버 · 점수가 높은 차례 다섯 — 이름은 옮기지 않는다)
+--  가운데 = 규칙 칸(조작 · 아이템 · 보상 · 칭호 — 줄마다 두 줄까지) · 전체 순위(모든 서버 · 이벤트 동안 계정마다 최고 점수 — 2026-12-09 S695
+--   사용자: "왜 서버안에서만 돌아가? 전체여야지 모든게임에서 순위를해야지" · 이름은 옮기지 않는다 · 머리 줄 오른쪽 = 「내 순위 n등」)
 --  아래 = 내 일(「오늘 2/5판 · 내 최고 1234점」) + 「달리기」(마을에서만 — 서버가 본다) · 결과 한 줄
 --  하는 일은 모두 서버(server/lune/modules/raceGame.luau — ctx.raceDo) · 셈 = shared/lune/sim/race.luau
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -28,7 +29,7 @@ local function hex(h: string): Color3
 	return Color3.fromHex(h)
 end
 
--- 오늘의 기록 칸의 높이: 위 6 · 머리 한 줄 · 4 · 줄들 · 아래 6
+-- 전체 순위 칸의 높이: 위 6 · 머리 한 줄 · 4 · 줄들 · 아래 6
 function RaceWindow.boardH(): number
 	return 6 + Ui.M.small + 4 + K.boardRows * (K.line + 1) + 6
 end
@@ -63,6 +64,17 @@ function RaceWindow.raceLine(v): (string, Color3)
 		line ..= " · " .. Format.fill(W.best, { n = v.best })
 	end
 	return line, C.text
+end
+
+-- 전체 순위의 내 자리(기록이 있을 때만): 「내 순위 n등」 · 읽어 둔 줄(top) 밖이면 「내 순위 top등 밖」
+function RaceWindow.placeLine(v): string
+	if not v or (v.best or 0) <= 0 then
+		return ""
+	end
+	if v.place then
+		return Format.fill(W.myRank, { n = v.place })
+	end
+	return Format.fill(W.myOut, { n = v.top or D.rank.top })
 end
 
 -- 칭호의 이름(없으면 이름표)
@@ -112,13 +124,14 @@ function RaceWindow.build(body: Frame, ctx, w: number, _h: number)
 	for i, y in ruleYs do
 		ruleTexts[i] = Ui.text(rulesF, "", 6, y, w - 12, { color = if i == 1 then hex(LOOK.gold) else C.text, lines = 2, line = K.line })
 	end
-	-- 오늘의 기록
+	-- 전체 순위(모든 서버 — 2026-12-09 S695: 전에는 이 서버의 오늘 기록) · 머리 줄 오른쪽 = 내 순위
 	local by = ry + rulesH + K.gap
 	local bh = RaceWindow.boardH()
 	local boardF = Ui.box(body, 0, by, w, bh, C.line)
 	boardF.Name = "Board"
 	Ui.box(boardF, 1, 1, w - 2, bh - 2, hex(LOOK.chip))
 	Ui.text(boardF, W.board, 6, 6, w - 12, { color = hex(LOOK.gold) })
+	local placeText = Ui.text(boardF, "", 6, 6, w - 12, { align = "right", color = C.text })
 	local rows = {}
 	for i = 1, K.boardRows do
 		local y = 6 + Ui.M.small + 4 + (i - 1) * (K.line + 1)
@@ -188,6 +201,7 @@ function RaceWindow.build(body: Frame, ctx, w: number, _h: number)
 			r.score:set(if e then Format.fill(W.points, { n = e.score }) else "")
 		end
 		noneText:set(if #board == 0 then W.none else "")
+		placeText:set(RaceWindow.placeLine(v))
 		mineRefresh()
 		noteText:set(note or (if v and not v.on then W.off else ""))
 		noteText:color(noteTone or C.dim)

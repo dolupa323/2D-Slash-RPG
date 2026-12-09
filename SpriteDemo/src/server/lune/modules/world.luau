@@ -8232,6 +8232,16 @@ function World.start()
 				return if t.hero and typeof(t.hero.name) == "string" then t.hero.name else (t.name or "?")
 			end,
 		}
+		-- 전체 순위(2026-12-09 S695 — 모든 서버가 같이 쓰는 순위판 · 이벤트마다 이름: LuneRace_<시작하는 날>)
+		local RD = require(lune.sim.race).DATA
+		local raceBoard = ("LuneRace_%04d%02d%02d"):format(RD.from[1], RD.from[2], RD.from[3])
+		raceDeps.rankRaise = function(uid: number, score: number, name: string): boolean
+			return Store.raceRaise(raceBoard, uid, score, name)
+		end
+		raceDeps.rankTop = function(n: number)
+			return Store.raceTop(raceBoard, n)
+		end
+		raceDeps.rankName = Store.raceName
 		return raceDeps
 	end
 	Net.OnServer("Race", Analytics.wrap("Race", function(player, action: string, a: any)
