@@ -29,11 +29,11 @@ local playable, mains = 0, 0
 for _, def in D.list do
 	expect(def.kind == "main" or def.kind == "side" or def.kind == "job", "갈래 " .. def.id)
 	expect(def.lv >= 1 and (def.reward.xp > 0 or def.kind == "job"), "레벨과 경험치 " .. def.id) -- 전직 퀘스트는 경험치가 아니라 다음 차수를 준다
-	if def.kind == "main" and string.sub(def.id, 1, 2) == "r1" then
+	if def.kind == "main" and string.match(def.id, "^r%d+") == "r1" then -- (2026-12-09: 앞 두 글자로 자르면 r10이 r1로 셌다)
 		mains += 1
 	end
 	-- 이름표 = 지역 + m(메인) / s(부탁) + 차례
-	expect(string.match(def.id, "^r%d[ms]%d+$") ~= nil or (def.city and (string.match(def.id, "^cq%d%d$") ~= nil or string.match(def.id, "^dq%d%d$") ~= nil or string.match(def.id, "^wq%d%db?$") ~= nil)) or (def.kind == "job" and def.id == "job" .. tostring(def.reward.job)), "이름표의 꼴 " .. def.id) -- cq = 2편의 흩어진 퀘스트(2026-10-16)
+	expect(string.match(def.id, "^r%d+[ms]%d+$") ~= nil or (def.city and (string.match(def.id, "^cq%d%d$") ~= nil or string.match(def.id, "^dq%d%d$") ~= nil or string.match(def.id, "^wq%d%db?$") ~= nil)) or (def.kind == "job" and def.id == "job" .. tostring(def.reward.job)), "이름표의 꼴 " .. def.id) -- cq = 2편의 흩어진 퀘스트(2026-10-16)
 	if def.after then
 		expect(Q.def(def.after) ~= nil, "앞 퀘스트가 있다 " .. def.id)
 	end
@@ -211,10 +211,10 @@ do
 		return table.find(list, id) ~= nil
 	end
 	for _, def in D.list do
-		expect(def.region == string.sub(def.id, 1, 2) or def.kind == "job" or (def.city and (def.region == false or def.region == "r1" or def.region == "r2" or ((string.match(def.id, "^wq") ~= nil or string.match(def.id, "^dq") ~= nil) and (def.region == "r3" or def.region == "r4" or def.region == "r5" or def.region == "r8" or def.region == "r9")))), "퀘스트의 지역 " .. def.id) -- (r9 — wq13 모래에 묻힌 검은 꼬리 2026-12-03 S605) -- (r8 — wq12 얼어붙은 검은 발톱 · 2026-12-03) -- 2편의 퀘스트: 도시(false) · 반달 나루(r2) · 주간 보스의 퀘스트(wq — 주는 사람이 선 지역) · 던전의 문 퀘스트(dq — 같은 꼴 · 2026-12-01 Lv.50 ~ 160의 열하나)
+		expect(def.region == string.match(def.id, "^r%d+") or def.kind == "job" or (def.city and (def.region == false or def.region == "r1" or def.region == "r2" or ((string.match(def.id, "^wq") ~= nil or string.match(def.id, "^dq") ~= nil) and (def.region == "r3" or def.region == "r4" or def.region == "r5" or def.region == "r8" or def.region == "r9")))), "퀘스트의 지역 " .. def.id) -- (r9 — wq13 모래에 묻힌 검은 꼬리 2026-12-03 S605) -- (r8 — wq12 얼어붙은 검은 발톱 · 2026-12-03) -- 2편의 퀘스트: 도시(false) · 반달 나루(r2) · 주간 보스의 퀘스트(wq — 주는 사람이 선 지역) · 던전의 문 퀘스트(dq — 같은 꼴 · 2026-12-01 Lv.50 ~ 160의 열하나)
 	end
 	for key, scene in SCENES.scenes do
-		expect(scene.region == false or scene.region == "r1" or scene.region == "r2" or scene.region == "r3" or scene.region == "r4" or scene.region == "r5" or scene.region == "r6" or scene.region == "r7" or scene.region == "r8" or scene.region == "r9", "장면의 지역 " .. key) -- (r9 — 은모래 사막 2026-12-03) -- (r8 — 얼음 산맥 2026-12-03) -- (r7 — 태엽 고원 2026-11-21) -- (r6 — 백석 도성 2026-11-14) -- (r5 — 윤슬 호수: 2026-11-12 전에는 지역 없음으로 내보내져 호수 주민이 퀘스트를 주지 못했다)
+		expect(scene.region == false or scene.region == "r1" or scene.region == "r2" or scene.region == "r3" or scene.region == "r4" or scene.region == "r5" or scene.region == "r6" or scene.region == "r7" or scene.region == "r8" or scene.region == "r9" or scene.region == "r10", "장면의 지역 " .. key) -- (r10 — 구름 군도 2026-12-09) -- (r9 — 은모래 사막 2026-12-03) -- (r8 — 얼음 산맥 2026-12-03) -- (r7 — 태엽 고원 2026-11-21) -- (r6 — 백석 도성 2026-11-14) -- (r5 — 윤슬 호수: 2026-11-12 전에는 지역 없음으로 내보내져 호수 주민이 퀘스트를 주지 못했다)
 	end
 	eq(SCENES.scenes.town.region, "r1", "마을은 1지역")
 	eq(SCENES.scenes.port.region, "r3", "등불 포구는 3지역의 들머리")

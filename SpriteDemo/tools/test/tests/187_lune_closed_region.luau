@@ -30,7 +30,8 @@ expect(closed.r6 == nil, "6지역 백석 도성은 열렸다(2026-11-27)")
 expect(closed.r7 == nil, "7지역 태엽 고원은 열렸다(2026-12-01 밤 S573 사용자 \"시계태엽맵도 공개될거야\")")
 expect(closed.r8 == nil, "8지역 얼음 산맥은 열렸다(2026-12-03 S606 사용자 \"탈것들도 수정하고, 8,9지역, 보스도 바로 공개여\")")
 expect(closed.r9 == nil, "9지역 은모래 사막은 열렸다(2026-12-03 S606 — 같은 말)")
-eq(closedN, 0, "지금 닫힌 지역은 없다(2026-12-03 S606)")
+expect(closed.r10 == true, "10지역 구름 군도는 닫힌 지역(2026-12-09 — 짓는 동안 · 사용자가 확인하고 연다)")
+eq(closedN, 1, "지금 닫힌 지역은 구름 군도 하나(2026-12-09 · 그 전 12-03 S606부터 없었다)")
 -- 아래 ①~⑨는 닫힌 지역이 있을 때만 본다(다음 지역을 닫힌 채 더하면 world.js CLOSED_REGIONS → 지도 자료의 closed — 그때 위의 수와 아래의 「닫힌 맵」 목록을 그 지역의 것으로 바꾼다)
 if closedN > 0 then
 
@@ -274,7 +275,7 @@ do
 			end
 		end
 	end
-	for _, q in { "눈마루", "얼음 굴", "얼음 낚시터", "눈보라", "설인", "도끼 집안", "감독관", "얼음 금고", "Snowcrest", "Ice Cave", "Yeti", "모래샘", "은모래", "바람 우물", "발굴단", "봉인석", "Sandspring", "Silver Sand", "Antlion" } do -- (얼음 산맥 — 2026-12-03 · 그 전: 태엽 고원의 이름들)
+	for _, q in { "눈마루", "얼음 굴", "얼음 낚시터", "눈보라", "설인", "도끼 집안", "감독관", "얼음 금고", "Snowcrest", "Ice Cave", "Yeti", "모래샘", "은모래", "바람 우물", "발굴단", "봉인석", "Sandspring", "Silver Sand", "Antlion", "바람개비", "구름 군도", "징검다리", "항로단", "Pinwheel", "Cloud Isles", "Cloud Sheep" } do -- (얼음 산맥 — 2026-12-03 · 그 전: 태엽 고원의 이름들)
 		ask(q)
 	end
 	expect(asked >= 40, "닫힌 지역의 이름들을 다 찾아 봤다: " .. asked)
@@ -301,9 +302,15 @@ do
 		end
 	end
 	local mobWords = #words
+	local openNames = {} :: { [string]: boolean } -- 열린 맵도 쓰는 이름(「명예의 전당」 · 「비행선 갑판」처럼 지역마다 같은 이름)은 닫힌 지역을 드러내지 않는다(2026-12-09 — r10_fame)
+	for key, sc in SCENES.scenes do
+		if not shut[key] and typeof(sc.name) == "string" then
+			openNames[sc.name] = true
+		end
+	end
 	for key in shut do
 		local name = SCENES.scenes[key].name
-		if #name >= 10 then -- 넉 자쯤부터(「수도교 길 I」 · 「측백 공원」 · 「구름다리 승강장」 … — 「옛 샘」처럼 짧은 이름은 다른 글에 우연히 들 수 있어 뺀다)
+		if #name >= 10 and not openNames[name] then -- 넉 자쯤부터(「수도교 길 I」 · 「측백 공원」 · 「구름다리 승강장」 … — 「옛 샘」처럼 짧은 이름은 다른 글에 우연히 들 수 있어 뺀다)
 			table.insert(words, name)
 		end
 	end
