@@ -9445,5 +9445,6 @@ return {
 		["내 순위 {n}등"] = "Mi puesto: {1}",
 		["내 순위 {n}등 밖"] = "Mi puesto: más allá del {1}",
 		["바인드 면역 {t}"] = "Inmune a Atadura {1}",
+		["날아가기"] = "Volar",
 	},
 }

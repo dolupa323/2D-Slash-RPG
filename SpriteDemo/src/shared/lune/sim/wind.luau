@@ -87,8 +87,9 @@ function Wind.pre(scene, body, input, dt: number)
 	end
 	if not body.lift and not body.fly and (body.windLock or 0) <= 0 then
 		for i, l in list do
-			-- 잡는 때: 풍구 위에 섰다(↓를 누르고 있지 않으면) · 올라가는 중에 들어왔다(뛰어 들어옴). 위에서 떨어지는 사람 · 날개 발판으로 나는 사람은 잡지 않는다
-			if l.k == "lift" and Wind.inLift(l, body.x, body.y) and ((body.ground and not input.down) or (not body.ground and (body.vy or 0) < 0)) then
+			-- 잡는 때: 올라가는 중에 들어왔다(풍구 위에서 뛰었다 · 뛰어 들어왔다). 위에서 떨어지는 사람 · 날개 발판으로 나는 사람은 잡지 않는다
+			--  (2026-12-10 S700 — 전에는 풍구 위에 서기만 해도 잡았다: 풍구를 길에 두면 지나가는 사람이 끌려 올라가고 위층에서 내려온 사람이 다시 끌려 올라갔다. 공방 js/lune/wind.js와 같다)
+			if l.k == "lift" and Wind.inLift(l, body.x, body.y) and not body.ground and (body.vy or 0) < 0 then
 				body.lift, body.fly = i, nil
 				body.ground, body.air = false, 0
 				break
