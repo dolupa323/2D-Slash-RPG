@@ -25,10 +25,10 @@ local Account = {}
 Account.VERSION = 1
 -- Lv.170 ~ 199의 필요 경험치를 줄였다(2026-12-09 S689 사용자 "170~200 구간 경험치좀 줄이고 적용되면서 비율로 원래 가지고있던 경험치 다 비율맞춰서 적용해주고" —
 --  공방 numbers.js XP_CUT: 170 ~ 179 x 0.9 · 180 ~ 189 x 0.85 · 190 ~ 199 x 0.8 · 그 전에는 Lv.160부터 모두 x 1).
---  저장된 캐릭터의 경험치도 같은 몫(N.xpCut)을 곱해 그 레벨의 몇 %에 있었는지가 그대로 남게 한다 — 계정을 읽을 때 한 번.
---  한 번 했다는 표시 = evGift[XPCUT_ID](접속 선물의 받은 해 칸: 옛 서버도 이 칸은 읽은 그대로 다시 적는다 — 퍼블리시 직후 옛 서버를 오가도 두 번 줄지 않는다).
---  새 계정은 처음부터 표시를 가진다(새 곡선으로 쌓은 경험치를 다시 줄이지 않게).
-Account.XPCUT_ID, Account.XPCUT_YEAR, Account.XPCUT_FROM = "xpcut1209", 2026, 170
+--  ★ 가진 경험치는 그대로 둔다(같은 날 사용자 "가지고있는경험치를 없애면 어떻게해") — 필요한 양만 줄어 막대가 그만큼 올라가고, 넘치면 들어올 때 레벨이 오른다(Hero.unpack의 gainXp(0)).
+--    (처음 판(커밋 37a8d15)은 저장된 경험치에도 같은 몫을 곱해 줄였다 — 뺐다. 그 판이 퍼블리시되어 줄어든 계정이 있으면 아래 Account.xpCutUndo가 한 번 되돌린다:
+--     그 판이 남긴 표시 evGift[XPCUT_ID]가 있는 계정의 Lv.170 ~ 199 경험치 ÷ 그 몫 · 되돌렸다는 표시 evGift[XPBACK_ID] — 접속 선물 칸이라 옛 서버도 그대로 다시 적는다)
+Account.XPCUT_ID, Account.XPBACK_ID, Account.XPCUT_YEAR, Account.XPCUT_FROM = "xpcut1209", "xpback1209", 2026, 170
 Account.MAX = 6 -- 한 계정의 캐릭터 수(내 제안 — 직업 다섯에 하나 더)
 -- 이름의 길이: 한글은 한 글자가 2칸, 영문 · 숫자는 1칸 — 모두 4~12칸(한글 2~6자 · 영문 4~12자. 메이플스토리의 셈과 같다)
 Account.NAME_MIN, Account.NAME_MAX = NAMES.min, NAMES.max
@@ -166,7 +166,7 @@ end
 function Account.new()
 	-- spent = 이 계정이 게임에 쓴 로벅스(명예의 전당의 후원 판) · sound = 소리 설정
 	-- market = 경매장에 맡긴 것(올린 물건 · 아직 찾지 않은 것 — sim/market.luau). 창고처럼 계정의 캐릭터들이 같이 본다
-	return { next = 1, last = false, chars = {}, store = false, storeGot = {}, broken = {}, spent = 0, sound = Account.soundDefault(), market = Market.newBook(), tutDone = false, att = Attend.new(), ach = Achieve.new(), bm = Cash.new(), macro = Macro.newSaved(), menu = false, keys = false, evGift = { [Account.XPCUT_ID] = Account.XPCUT_YEAR }, cd = Countdown.new(), wn = Winter.new(), keyType = false, titleBox = {}, ck = false, yut = { w = 0, p = 0 } } -- (ck = 병아리 지원의 기록 — false = 받지 않는 계정 · 첫 캐릭터를 만들 때 생긴다: sim/chick.luau · 2026-12-05) -- (titleBox = 창고에 맡긴 칭호 { [id] = true } — 2026-12-05 · sim/titles.luau) -- (keyType = 조작 타입 "arrow" · "wasd" · 고르지 않았으면 false — 2026-11-24 저녁) -- evGift = 접속 선물을 받은 해 { [선물] = 해 }(2026-11-10 빼빼로 데이 — sim/event.luau) -- menu = 메뉴 단추의 차례(끌어 옮긴 것 — 없으면 처음 차례) · att = 출석(sim/attend.luau) · ach = 업적(sim/achieve.luau) — 계정의 것(2026-10-15) -- tutDone = 이 계정의 캐릭터가 튜토리얼 「달빛 꿈」을 한 번 끝냈다(그 뒤의 새 캐릭터는 건너뛸 수 있다)
+	return { next = 1, last = false, chars = {}, store = false, storeGot = {}, broken = {}, spent = 0, sound = Account.soundDefault(), market = Market.newBook(), tutDone = false, att = Attend.new(), ach = Achieve.new(), bm = Cash.new(), macro = Macro.newSaved(), menu = false, keys = false, evGift = {}, cd = Countdown.new(), wn = Winter.new(), keyType = false, titleBox = {}, ck = false, yut = { w = 0, p = 0 } } -- (ck = 병아리 지원의 기록 — false = 받지 않는 계정 · 첫 캐릭터를 만들 때 생긴다: sim/chick.luau · 2026-12-05) -- (titleBox = 창고에 맡긴 칭호 { [id] = true } — 2026-12-05 · sim/titles.luau) -- (keyType = 조작 타입 "arrow" · "wasd" · 고르지 않았으면 false — 2026-11-24 저녁) -- evGift = 접속 선물을 받은 해 { [선물] = 해 }(2026-11-10 빼빼로 데이 — sim/event.luau) -- menu = 메뉴 단추의 차례(끌어 옮긴 것 — 없으면 처음 차례) · att = 출석(sim/attend.luau) · ach = 업적(sim/achieve.luau) — 계정의 것(2026-10-15) -- tutDone = 이 계정의 캐릭터가 튜토리얼 「달빛 꿈」을 한 번 끝냈다(그 뒤의 새 캐릭터는 건너뛸 수 있다)
 end
 
 -- 이름을 견줄 때의 꼴(영문은 소문자로 — Moon과 moon은 같은 이름이다)
@@ -602,21 +602,21 @@ function Account.packYut(y: any)
 	return { w = n(type(y) == "table" and y.w), p = n(type(y) == "table" and y.p) }
 end
 
--- 저장된 경험치를 Lv.170 ~ 199의 새 필요 경험치에 맞춘다(2026-12-09 S689 — 위 XPCUT_ID): 그 레벨의 N.xpCut을 곱한다(그 전의 몫은 Lv.160부터 1이었다 →
---  그 레벨의 몇 %에 있었는지가 그대로). 이미 했으면(evGift의 표시) 아무것도 하지 않는다. 바꾼 캐릭터 수를 돌려준다
-function Account.xpCutFix(acct): number
-	if acct.evGift[Account.XPCUT_ID] then
+-- 처음 판(37a8d15)이 줄인 경험치를 되돌린다(2026-12-09 S689 — 위 XPCUT_ID): 그 판의 표시가 있고 아직 되돌리지 않은 계정만 · Lv.170 ~ 199의 경험치 ÷ N.xpCut.
+--  표시가 없는 계정(그 판을 거치지 않은 저장)은 건드리지 않는다. 되돌린 캐릭터 수를 돌려준다
+function Account.xpCutUndo(acct): number
+	if not acct.evGift[Account.XPCUT_ID] or acct.evGift[Account.XPBACK_ID] then
 		return 0
 	end
 	local n = 0
 	for _, c in acct.chars do
 		local h = c.hero
 		if typeof(h) == "table" and typeof(h.level) == "number" and typeof(h.xp) == "number" and h.level >= Account.XPCUT_FROM and h.level < N.LEVEL_CAP and h.xp > 0 then
-			h.xp = math.floor(h.xp * N.xpCut(h.level))
+			h.xp = math.floor(h.xp / N.xpCut(h.level) + 0.5)
 			n += 1
 		end
 	end
-	acct.evGift[Account.XPCUT_ID] = Account.XPCUT_YEAR
+	acct.evGift[Account.XPBACK_ID] = Account.XPCUT_YEAR
 	return n
 end
 
@@ -665,7 +665,7 @@ function Account.unpack(data: any)
 			end
 		end
 	end
-	Account.xpCutFix(acct) -- Lv.170 ~ 199의 경험치를 새 곡선의 몫으로(2026-12-09 S689 — 위 XPCUT_ID · 한 번)
+	Account.xpCutUndo(acct) -- 처음 판(37a8d15)이 줄인 경험치를 되돌린다(2026-12-09 S689 — 가진 경험치는 그대로: 위 XPCUT_ID)
 	acct.market = Market.unpackBook(data.market) -- 경매장이 생기기 전의 저장 = 맡긴 것 없음
 	acct.att = Attend.unpack(data.att) -- 출석 · 업적이 생기기 전(2026-10-15)의 저장 = 새 판 · 아무것도 안 함
 	acct.cd = Countdown.unpack(data.cd) -- 겨울 카운트다운(2026-11-24 — 없거나 다른 해의 것이면 새 판)
