@@ -436,3 +436,29 @@ do
 	eq(Race.on(at(2027, 1, 27, 23)), true, "1월 27일 밤: 열림")
 	eq(Race.on(at(2027, 1, 28)), false, "1월 28일: 닫힘")
 end
+
+-- 뛰는 일(화면의 소리 — 2026-12-09 S693): 땅에서 = air 1 · 공중에서 한 번 더 = air 2 · 두 번 뛴 뒤의 누름은 뛰지 않으니 일도 없다
+do
+	local s = Race.new(Race.seed(4242))
+	s.ev = {}
+	Race.tick(s, { 1 })
+	Race.tick(s, { 2 })
+	Race.tick(s, { 1 })
+	Race.tick(s, { 2 })
+	local vy = s.vy
+	Race.tick(s, { 1 })
+	local jumps = {}
+	for _, e in s.ev do
+		if e.k == "jump" then
+			table.insert(jumps, e.air)
+		end
+	end
+	eq(table.concat(jumps, ","), "1,2", "뛰는 일 = 땅에서(1) · 한 번 더(2) — 세 번째 누름은 일이 없다")
+	expect(s.vy > vy, "세 번째 누름은 몸을 다시 올리지 않는다(떨어지는 쪽으로 빨라진다)")
+	-- 같은 누름을 화면 없이(ev 없이) 달린 몸과 같다 — 서버가 다시 달리는 셈은 그대로
+	local q = Race.new(Race.seed(4242))
+	for _, codes in { { 1 }, { 2 }, { 1 }, { 2 }, { 1 } } do
+		Race.tick(q, codes)
+	end
+	expect(q.x == s.x and q.y == s.y and q.vy == s.vy and q.air == s.air, "일을 적어도 적지 않아도 몸은 같다")
+end

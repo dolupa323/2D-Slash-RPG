@@ -7187,6 +7187,18 @@ function Boot.start()
 				Music.scene(state.sceneKey)
 			end
 		end
+		-- 눈길 질주(2026-12-09 S693 Aether로 만든 곡): 판이 열린 동안은 질주의 곡 · 닫으면 그 장면의 곡으로
+		local racing = require(script.Parent.raceView).active()
+		if racing ~= (state.raceMusic == true) then
+			state.raceMusic = racing
+			if racing then
+				Music.play("bgm_snowdash")
+			elseif state.shopMusic then
+				Music.play("bgm_shop")
+			elseif state.sceneKey then
+				Music.scene(state.sceneKey)
+			end
+		end
 		state.acc = math.min(state.acc + dt, STEP * MAX_STEPS)
 		while state.acc >= STEP do
 			state.acc -= STEP

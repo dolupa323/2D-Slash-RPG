@@ -55,7 +55,9 @@ end
 
 -- ---------- 몸놀림(진짜 달리기 · 길을 지을 때의 ghost가 같이 쓴다) ----------
 -- 누름: 땅(또는 발판 끝을 막 지난 coyote 동안)이면 뛰고, 공중이면 한 번 더(두 번까지)
-local function press(st)
+--  돌려주는 것 = 정말 뛰었는가(두 번 뛴 뒤의 누름은 뛰지 않는다 — 화면의 뛰는 소리만 쓴다: 2026-12-09 S693)
+local function press(st): boolean
+	local jumped = true
 	if st.ground or st.coyote > 0 then
 		st.vy = -D.jump
 		st.ground = false
@@ -66,8 +68,11 @@ local function press(st)
 		st.vy = -D.jump2
 		st.air = 2
 		st.hold = 0
+	else
+		jumped = false
 	end
 	st.holding = true
+	return jumped
 end
 -- 한 셈의 몸놀림(가로 · 세로 · 발판에 서기 · 벽): plats = 지은 발판들(st.pi = 지금 발판의 번호)
 local function move(st, plats)
@@ -382,8 +387,9 @@ function Race.tick(st, codes: { number }?)
 	if codes then
 		for _, code in codes do
 			if code == 1 then
-				press(st)
-				note(st, { k = "jump", air = st.air })
+				if press(st) then
+					note(st, { k = "jump", air = st.air })
+				end
 			elseif code == 2 then
 				st.holding = false
 			end

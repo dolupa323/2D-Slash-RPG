@@ -329,6 +329,10 @@ for _, code in { "ko", "en", "es", "th", "ja" } do
 	local tag = code .. ": "
 
 	-- ① 판 열기
+	local snd0 = table.clone(sfx) -- (2026-12-09 S693 질주의 소리: 이 판에서 난 소리 = 지금 수 - snd0)
+	local function more(k: string): number
+		return (sfx[k] or 0) - (snd0[k] or 0)
+	end
 	local wins0 = winsN
 	local res = RV.begin()
 	expect(res and res.ok and RV.active(), tag .. "「달리기」 → 서버가 판을 열고 화면이 뜬다")
@@ -337,6 +341,7 @@ for _, code in { "ko", "en", "es", "th", "ja" } do
 	expect(root ~= nil and rawget(root, "Parent") == holder and root.ZIndex == RV.Z and root.Active == true, tag .. "화면 틀(게임 화면 · 화면 틀 위)을 통째로 덮는다")
 	local R = RV.state()
 	expect(R.phase == "ready" and hasText(W.ready), tag .. "「" .. W.ready .. "」")
+	eq(more("rc_ready"), 1, tag .. "「" .. W.ready .. "」 소리 한 번(rc_ready)")
 	expect(hasText(Format.fill(W.tipKey, { key = "Space" })), tag .. "도움말: 키 · 길게 · 두 번")
 	local play = named("Play")
 	local scaleOk = false
@@ -352,6 +357,8 @@ for _, code in { "ko", "en", "es", "th", "ja" } do
 	expect(#R.pending == 0 and #R.log == 0, tag .. "준비 동안의 누름은 받지 않는다")
 	pass(D.ready)
 	expect(R.phase == "run" and hasText(W.go), tag .. "「" .. W.go .. "」")
+	eq(more("rc_go"), 1, tag .. "「" .. W.go .. "」 소리 한 번(rc_go)")
+	eq(more("rc_jump") + more("rc_jump2"), 0, tag .. "준비 동안 누른 키는 뛰는 소리도 없다")
 
 	-- ② 키로 달린다: 시험 252의 손(다음 발판의 jumpAt · 넓은 틈 = 오래 · 아니면 내려올 때 한 번 더 · 땅의 장애물)
 	local st = R.st
@@ -391,6 +398,25 @@ for _, code in { "ko", "en", "es", "th", "ja" } do
 	end
 	expect(not st.over, tag .. ("25초를 떨어지지 않고 달렸다(%dm · 눈송이 %d · 맞음 %d)"):format(Race.meters(st), st.flakes, st.hits))
 	expect(#R.log > 10, tag .. "누른 때를 적었다(" .. #R.log .. ")")
+	-- 질주의 소리(2026-12-09 S693): 뛰기 · 한 번 더 · 내려섬 · 주움 · 맞음
+	local presses = 0
+	for _, e in R.log do
+		presses += if e % 4 == 1 then 1 else 0 -- (Race.encode = 셈 x 4 + 누름의 종류 — 1 누름 · 2 뗌)
+	end
+	expect(more("rc_jump") > 0, tag .. ("뛰는 소리 %d · 한 번 더 뛰는 소리 %d"):format(more("rc_jump"), more("rc_jump2")))
+	expect(more("rc_jump") + more("rc_jump2") <= presses, tag .. ("뛰는 소리(%d)는 누른 수(%d)보다 많지 않다"):format(more("rc_jump") + more("rc_jump2"), presses))
+	expect(more("rc_land") > 0 and more("rc_land") <= more("rc_jump"), tag .. ("내려서는 소리 %d(뛴 수 %d 이하)"):format(more("rc_land"), more("rc_jump")))
+	eq(more("rc_flake"), st.flakes, tag .. "눈송이 소리 = 주운 눈송이 수")
+	eq(more("rc_box"), st.boxes, tag .. "선물 상자 소리 = 주운 상자 수")
+	eq(more("rc_carrot"), st.carrots, tag .. "당근 소리 = 주운 당근 수")
+	eq(more("rc_hit"), st.hits, tag .. "부딪힘 소리 = 맞은 수")
+	eq((sfx.coin or 0) - (snd0.coin or 0) + (sfx.pick or 0) - (snd0.pick or 0) + (sfx.damage or 0) - (snd0.damage or 0), 0, tag .. "옛 소리(달돈 줍기 · 물건 줍기 · 데미지)는 내지 않는다")
+	do -- 한 번 더 뛴 일(air 2) → rc_jump2 (씨앗에 따라 위 25초에 한 번 더 뛰지 않는 판도 있다 — 일을 하나 넣어 본다)
+		local j2 = more("rc_jump2")
+		table.insert(st.ev, { k = "jump", air = 2 })
+		frame()
+		eq(more("rc_jump2"), j2 + 1, tag .. "공중에서 한 번 더 뛰면 rc_jump2")
+	end
 	local score = Race.score(st)
 	expect(hasText(Format.fill(W.score, { n = score })), tag .. "화면 위 가운데에 점수 " .. score)
 	local subLine = Format.fill(W.dist, { m = Race.meters(st) }) .. " · " .. Format.fill(W.flakes, { n = st.flakes })
@@ -464,7 +490,8 @@ for _, code in { "ko", "en", "es", "th", "ja" } do
 		guard += 1
 	end
 	eq(R3.st.over, "fall", tag .. "누르지 않으면 첫 틈에 떨어진다")
-	expect(hasText(W.fell) and (sfx.gameover or 0) > 0, tag .. "「" .. W.fell .. "」 · 끝나는 소리")
+	local fall0 = snd0.rc_fall or 0
+	expect(hasText(W.fell) and (sfx.rc_fall or 0) > fall0, tag .. "「" .. W.fell .. "」 · 떨어지는 소리(rc_fall — 2026-12-09 S693, 그 앞: gameover)")
 	pass(1.5)
 	local short = lastEnd and lastEnd.res.cut == "short"
 	if short then

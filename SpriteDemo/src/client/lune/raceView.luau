@@ -46,6 +46,15 @@ local R = nil -- 지금 판(아래 RaceView.open)
 local ui = nil -- 그려 둔 것(판이 열린 동안)
 local conns = {} -- 키 · 손가락의 연결
 
+-- 소리(2026-12-09 S693 사용자 "지금 질주게임 소리들 더 넣어야해 에테르 통해서 만들어서 넣고" — Aether로 만든 rc_* · 곡 bgm_snowdash는 boot가 판이 열린 동안 튼다)
+local function sfx(key: string)
+	if opts and opts.sfx then
+		opts.sfx(key)
+	end
+end
+local LAND_AIR = 0.15 -- 이만큼(초) 공중에 있다가 내려서야 「내려섬」 소리(낮은 발판으로 걸어 내려가는 작은 턱에는 내지 않는다 — 제가 정한 것)
+local LOW_HP, LOW_HP_AGAIN = 0.25, 0.3 -- 체력이 25% 밑으로 내려가면 경고 한 번 · 당근으로 30% 넘게 오르면 다음에 또
+
 -- ---------- 셈 ----------
 function RaceView.active(): boolean
 	return ui ~= nil
@@ -482,6 +491,8 @@ function RaceView.open(id: number, seed: number)
 		runT = 0,
 		hitT = 0,
 		endT = 0,
+		airN = 0, -- 공중에 있던 셈 수(내려섬 소리)
+		low = false, -- 체력 경고를 냈는가
 	}
 	R.st.ev = {}
 	local holder = Stage.view and Stage.view.Parent
@@ -552,6 +563,7 @@ function RaceView.open(id: number, seed: number)
 	end
 	buildHud()
 	bigText(W.ready, nil, C.text, nil)
+	sfx("rc_ready")
 	-- 키(PC) · 손가락을 뗌(판 밖으로 미끄러져 나가도)
 	table.insert(conns, UserInputService.InputBegan:Connect(function(input, processed)
 		if processed then
@@ -604,8 +616,8 @@ local function send()
 		end
 		if res and res.ok and res.res then
 			mine.res = res.res
-			if opts and opts.sfx and res.res.newBest then
-				opts.sfx("success")
+			if res.res.newBest then
+				sfx("rc_newbest")
 			end
 		else
 			mine.err = (res and res.msg) or W.lost
@@ -650,10 +662,12 @@ function RaceView.update(dt: number)
 			R.phase = "run"
 			R.acc = 0
 			bigText(W.go, nil, hex(LK.gold), 0.7)
+			sfx("rc_go")
 		end
 	elseif R.phase == "run" then
 		R.acc += dt
 		local steps = 0
+		local landed = false
 		while R.acc >= DT and steps < 6 and not st.over do
 			local codes = R.pending
 			R.pending = {}
@@ -661,8 +675,28 @@ function RaceView.update(dt: number)
 				table.insert(R.log, Race.encode(st.t, code))
 			end
 			Race.tick(st, codes)
+			-- 내려섬(공중에 LAND_AIR초 넘게 있다가 발판에 섰다)
+			if not st.ground then
+				R.airN += 1
+			else
+				if R.airN * DT >= LAND_AIR and not st.over then
+					landed = true
+				end
+				R.airN = 0
+			end
 			R.acc -= DT
 			steps += 1
+		end
+		if landed then
+			sfx("rc_land")
+		end
+		-- 체력 경고(25% 밑으로 처음 내려갈 때 한 번)
+		local hpK = st.hp / D.hp.max
+		if not R.low and hpK < LOW_HP and not st.over then
+			R.low = true
+			sfx("rc_lowhp")
+		elseif R.low and hpK >= LOW_HP_AGAIN then
+			R.low = false
 		end
 		if steps >= 6 then
 			R.acc = 0 -- (화면이 많이 밀렸다 — 그만큼은 늦게 달린다. 서버는 진짜 시간보다 긴 판만 막는다)
@@ -672,9 +706,8 @@ function RaceView.update(dt: number)
 			R.overAt = now
 			local key = OVER_TEXT[st.over]
 			bigText(if key then W[key] else W.quitDone, nil, hex(LK.red), 1.2)
-			if opts and opts.sfx then
-				opts.sfx("gameover")
-			end
+			-- 떨어짐 · 지침은 질주의 소리(2026-12-09 S693) · 시간이 다 됨은 전처럼 쓰러짐 소리
+			sfx(if st.over == "fall" then "rc_fall" elseif st.over == "hp" then "rc_tired" else "gameover")
 			R.endT = 1.1
 			send()
 		end
@@ -688,24 +721,25 @@ function RaceView.update(dt: number)
 			bigText(W.saving, nil, C.dim, nil)
 		end
 	end
-	-- 일(주움 · 맞음)
+	-- 일(뛰기 · 주움 · 맞음) — 소리는 2026-12-09 S693 Aether로 만든 질주의 소리(그 앞: 상자 = 달돈 줍기 · 당근 · 방울 = 물건 줍기 · 맞음 = 데미지 · 뛰기 · 눈송이는 소리 없음)
 	for _, e in st.ev do
-		if e.k == "got" then
+		if e.k == "jump" then
+			sfx(if e.air == 2 then "rc_jump2" else "rc_jump")
+		elseif e.k == "got" then
 			local it = st.c.items[e.i]
 			if it then
 				if it.k == "flake" then
 					if math.abs(it.x - st.x) > 10 or math.abs(it.y - (st.y - D.body.h / 2)) > 12 then
 						flyTo(it)
 					end
-				elseif opts and opts.sfx then
-					opts.sfx(if it.k == "box" then "coin" else "pick")
+					sfx("rc_flake")
+				else
+					sfx(if it.k == "box" then "rc_box" elseif it.k == "carrot" then "rc_carrot" else "rc_bell")
 				end
 			end
 		elseif e.k == "hit" then
 			R.hitT = 0.25
-			if opts and opts.sfx then
-				opts.sfx("damage")
-			end
+			sfx("rc_hit")
 		end
 	end
 	table.clear(st.ev)
