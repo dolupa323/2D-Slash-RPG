@@ -3,6 +3,8 @@
 --  바람개비 마을 = 네 층(1층 42줄 · 2층 32줄 · 3층 22줄 · 4층 10줄 — 공방 design/maps.js의 r10t) · 바람 기둥 셋 · 튀는 구름 둘 · 날개 발판 둘.
 --  여기서 보는 것: ① 장면의 바람 ② 바람 기둥(풍구 위에서 뛰면 탄다 · 서기만 해서는 · 지나가기만 해서는 · 위에서 내려와서는 타지 않는다)
 --   ③ 튀는 구름(뛰기를 누르고 있으면 더 높이) ④ 날개 발판(정해진 곳에 내려선다) ⑤ 화살표만 따라가도 모든 문 · 주민에 닿고 돌아온다 ⑥ 서버의 이동 몫
+--   ⑦ 10지역 세로 사냥터 열하나(2026-12-10 S701 — 공방 maps.js skyVert: 네 층 32 · 23 · 14 · 5줄 · 바람 기둥 셋 · 튀는 구름 하나):
+--     기둥마다 서기만 해서는 안 타고 뛰면 꼭대기에 선다 · 구름이 튄다 · 화살표만 따라가도 모든 문과 몬스터의 자리에 닿고 돌아온다
 local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
 local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
 local G = req("ReplicatedStorage/shared/lune/config/game")
@@ -15,6 +17,7 @@ local W = COMBAT.rules.wind
 local DT = 1 / 60
 
 local sc = SCENES.scenes.r10t
+local mapId = "r10t" -- ⑦에서 10지역 세로 사냥터로 바꿔 끼운다(아래 함수들이 이 둘을 쓴다)
 expect(sc ~= nil and sc.tall == true and sc.h == 46, "바람개비 마을은 높은 맵이다(46줄)")
 
 -- ① 장면의 바람
@@ -161,7 +164,7 @@ local function follow(x: number, y: number, tx: number, ty: number): (boolean, s
 	local input = { mx = 0 }
 	for _ = 1, 60 * 90 do
 		if b.ground then
-			local edge = Mesh.route("r10t", b.x, b.y, tx, ty)
+			local edge = Mesh.route(mapId, b.x, b.y, tx, ty)
 			if edge == nil then
 				return false, ("길이 없다(%d, %d)"):format(b.x, b.y)
 			elseif edge == "same" then
@@ -214,3 +217,60 @@ for i, w in pads do
 	expect(Wind.within(sc, x0, w.y, w.tx, w.ty), ("발판 %d: 날아가는 길 전체가 넓이 안"):format(i))
 end
 eq(W.rise, 150, "기둥의 오르는 빠르기(공방 combat.js의 wind)")
+
+-- ⑦ 10지역 세로 사냥터(2026-12-10 S701)
+local HUNTS = { "r10a1", "r10a2", "r10a3", "r10b1", "r10b2", "r10b3", "r10c1", "r10c2", "r10d1", "r10d2", "r10d3" }
+for _, id in HUNTS do
+	sc, mapId = SCENES.scenes[id], id
+	expect(sc ~= nil and sc.tall == true and sc.h == 36, id .. ": 세로 맵(36줄)")
+	if not sc then
+		continue
+	end
+	local ls, cs = {}, {}
+	for _, w in sc.winds or {} do
+		if w.k == "lift" then
+			table.insert(ls, w)
+		elseif w.k == "cloud" then
+			table.insert(cs, w)
+		end
+	end
+	eq(#ls, 3, id .. ": 바람 기둥 셋(1 → 2층 · 2 → 3층 · 3 → 4층)")
+	eq(#cs, 1, id .. ": 튀는 구름 하나(2 → 3층)")
+	for i, l in ls do
+		local cx = (l.x1 + l.x2) / 2
+		local b = body(cx, l.bottom)
+		run(b, { mx = 0 }, 60)
+		expect(b.ground and b.lift == nil and b.y == l.bottom, ("%s 기둥 %d: 서 있기만 하면 타지 않는다"):format(id, i))
+		local landed, rode = untilGround(b, { mx = 0, jump = true }, 1)
+		if not landed then
+			landed = untilGround(b, { mx = 0 }, 4)
+		end
+		expect(rode and landed and math.abs(b.y - l.top) < 0.5, ("%s 기둥 %d: 뛰면 타고 꼭대기(%d)에 선다 — 선 곳 %d"):format(id, i, l.top, b.y))
+	end
+	for i, w in cs do
+		local b = body((w.x1 + w.x2) / 2, w.y - 40)
+		b.ground = false
+		local top = b.y
+		for _ = 1, 200 do
+			P.step(sc, b, { mx = 0 }, DT)
+			top = math.min(top, b.y)
+		end
+		expect((b.bounced or 0) >= 1 and w.y - top > 100, ("%s 구름 %d: 튄다(%d점)"):format(id, i, w.y - top))
+	end
+	expect(Mesh.work(id), id .. ": 다 쟀다")
+	local x0, y0 = sc.spawn.x, sc.spawn.y
+	local gs = {}
+	for _, p in sc.portals or {} do
+		table.insert(gs, { "문 " .. p.to, p.x, p.y })
+	end
+	for k, m in sc.mobs or {} do
+		table.insert(gs, { ("몬스터 %d"):format(k), m.x, m.y })
+	end
+	expect(#gs >= 9, id .. ": 문 · 몬스터 자리 아홉 넘게")
+	for _, g in gs do
+		local ok, why = follow(x0, y0, g[2], g[3])
+		expect(ok, ("%s: 시작 자리 → %s (%d, %d) — %s"):format(id, g[1], g[2], g[3], why or ""))
+		local back, why2 = follow(g[2], g[3], x0, y0)
+		expect(back, ("%s: %s → 시작 자리 — %s"):format(id, g[1], why2 or ""))
+	end
+end
