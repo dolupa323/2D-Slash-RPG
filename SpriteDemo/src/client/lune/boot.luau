@@ -9,6 +9,7 @@ local Players = game:GetService("Players")
 
 local lune = ReplicatedStorage.shared.lune
 local P = require(lune.sim.physics)
+local Wind = require(lune.sim.wind) -- 바람 기둥 · 튀는 구름 · 날개 발판(2026-12-09 S698 — 날개 발판 위의 ↑ · 폰의 상호작용 단추 = 난다)
 local Net = require(lune.net.net)
 -- 언어(2026-10-27 사용자 "한국어유저가 아닌 유저들이 들어왔을때 모든게 영문번역 되어야해"): 로블록스의 언어 설정이 한국어가 아니면 영문 — 화면의 모든 글이 그리기 전에 바뀐다(shared/lune/lang.luau).
 --  설정 창에서 고른 것(계정의 sound.lang — "auto" · "ko" · "en")이 오면 그것으로 다시 정한다(아래 applyLang)
@@ -584,6 +585,8 @@ local function enterScene(key: string, x: number, y: number, room)
 		Chat.note(text)
 	end
 	state.ambient.enter(state.view, scene)
+	require(script.Parent.windView).enter(state.view, scene) -- 바람 기둥 · 날개 발판의 모습(2026-12-09 S698 — 바람이 없는 장면이면 아무것도 짓지 않는다)
+	state.windSeen = nil
 	require(script.Parent.santaView).enter(state.view, key) -- 산타 레이드(2026-12-02 — 산타가 내려오는 마을이면 그릴 층을 둔다 · 판은 서버의 Santa 패킷)
 	-- 지난 보스 방의 장치 화면(그 방의 보스 · 몬스터 · 장면을 붙들고 있다 — 쓸 때 그 방의 것으로 다시 짓는다 · 2026-11-19)
 	state.lava, state.twin, state.clockView, state.heads, state.seal, state.thief = nil, nil, nil, nil, nil, nil
@@ -1094,6 +1097,8 @@ local function actKind(x: number, y: number): string?
 		return "pickup"
 	elseif require(script.Parent.boxView).near(x, y) then
 		return "chest"
+	elseif state.body and SCENES.scenes[state.sceneKey] and Wind.padAt(SCENES.scenes[state.sceneKey], state.body) then
+		return "wind" -- 날개 발판 위(2026-12-09 S698): 단추 = 「날아가기」(↑와 같은 길 — 위 wantUp)
 	end
 	local upKind = upNearest(x, y, false) -- (↑가 잡을 것과 같은 셈 — 가장 가까운 것: 2026-12-01)
 	local vista = SCENES.scenes[state.sceneKey] and SCENES.scenes[state.sceneKey].vista
@@ -1466,13 +1471,13 @@ local function step()
 		end
 	end
 	if state.dead or state.busy then
-		P.step(scene, body, { mx = 0 }, STEP)
+		P.step(scene, body, { mx = 0, calm = true }, STEP)
 		return
 	end
 	-- 루돌프 레이싱(2026-12-09 S686 혼자 달리기 — raceView.luau): 달리는 판이 화면을 덮은 동안 캐릭터는 그 자리에 서 있고 게임의 키는 모두 버린다(기술 · 물약 · 창 · 줍기 · 문 — 키는 달리는 판만 받는다)
 	if require(script.Parent.raceView).active() then
 		Input.flush()
-		P.step(scene, body, { mx = 0 }, STEP)
+		P.step(scene, body, { mx = 0, calm = true }, STEP)
 		return
 	end
 	-- 퀘스트 연출(장면)이 도는 동안: 걷지 않고 스킬도 쓰지 않는다. ↑ · 스페이스 = 넘기기(스페이스를 누르고 있으면 쭉) · Esc = 건너뛰기(cineView.luau)
@@ -1486,7 +1491,7 @@ local function step()
 		if go then
 			CineView.input("next")
 		end
-		P.step(scene, body, { mx = 0 }, STEP)
+		P.step(scene, body, { mx = 0, calm = true }, STEP)
 		state.reportMove(body, false)
 		return
 	end
@@ -1514,7 +1519,7 @@ local function step()
 		if Input.take("up") then
 			Talk.next(Talk.npc)
 		end
-		P.step(scene, body, { mx = 0 }, STEP)
+		P.step(scene, body, { mx = 0, calm = true }, STEP)
 		state.reportMove(body, false)
 		return
 	end
@@ -1535,6 +1540,11 @@ local function step()
 	-- 룬이 1순위(2026-11-12 사용자 "룬 떠있을때 전리품 주워진다고 룬 바로 못하는거 문제있어 무조건 룬이 1순위로 판정들어가야해"): 룬 곁의 ↑는 간이 포탈 · 상자 · 문 · 주민보다 먼저 해방
 	if wantUp and require(script.Parent.runeView).tryStart(body.x, body.y) then
 		wantUp = false
+	end
+	-- 날개 발판(2026-12-09 S698 — 바람): 그 위에서 ↑(폰 = 상호작용 단추)를 누르면 정해진 곳까지 난다. 발판은 문 · 주민 곁에 두지 않는다(공방 maps.js)
+	if wantUp and Wind.launch(scene, body) then
+		wantUp = false
+		Music.sfx("wind_pad")
 	end
 	-- 문 · 간이 포탈을 막 지나왔으면 portalCalm까지 다시 지나지 않는다(넘어오자마자 되돌아가지 않게 — 2026-11-09 · 1초는 제가 정한 것 · goScene · Warp가 세운다)
 	local calm = os.clock() < (state.portalCalm or 0)
@@ -1938,7 +1948,7 @@ local function step()
 		if mx ~= 0 then
 			state.dir = mx
 		end
-		input = { mx = mx, jump = Input.take("jump"), down = Input.held("down"), up = Input.held("up") or Input.held("climb") } -- up = 사다리를 오른다(2026-10-16 밤 · climb = 폰의 조이스틱을 위로 — 2026-10-17)
+		input = { mx = mx, jump = Input.take("jump"), down = Input.held("down"), up = Input.held("up") or Input.held("climb"), hold = Input.held("jump") } -- up = 사다리를 오른다(2026-10-16 밤 · climb = 폰의 조이스틱을 위로 — 2026-10-17) · hold = 튀는 구름을 더 높이(2026-12-09 S698)
 		-- 탄 동안은 더 빨리(2026-10-21 사용자 "속도도 더 빨라야함" — ride.generated의 mountSpeed · 사다리 위에서는 탈것을 감추고 제 빠르기)
 		--  탈것에 speed가 있으면 그것(쿠폰 탈것 「떠도는 책」 = 1 — 사용자 "이동속도는 유료보다 느리게 그냥 플레이어 이동속도로")
 		if state.ride and state.ride:riding() and body.climb == nil then
@@ -1984,6 +1994,24 @@ local function step()
 	local jumpAsk = input.jump == true
 	local dropAsk = jumpAsk and input.down == true and body.ground == true and P.onPlatform(scene, body) == true
 	P.step(scene, body, input, STEP)
+	-- 바람의 소리 · 자국(2026-12-09 S698): 튀는 구름에서 튕겼다 · 날개 발판에서 날았다 · 바람 기둥에 올라탔다(바뀐 것을 본다 — wind.luau의 셈)
+	do
+		local seen = state.windSeen or {}
+		state.windSeen = seen
+		if (body.bounced or 0) ~= (seen.bounce or 0) then
+			seen.bounce = body.bounced
+			Music.sfx("wind_bounce")
+			require(script.Parent.windView).puff(body.x, body.y)
+		end
+		if (body.launched or 0) ~= (seen.launch or 0) then
+			seen.launch = body.launched
+			require(script.Parent.windView).puff(body.x, body.y)
+		end
+		if body.lift and not seen.lift then
+			Music.sfx("wind_lift")
+		end
+		seen.lift = body.lift
+	end
 	do
 		local key, takeoff = Music.moveSound(moveWas, { ground = body.ground == true, y = body.y, air = body.air or 0 }, jumpAsk, dropAsk, state.takeoffY)
 		state.takeoffY = takeoff
@@ -2272,7 +2300,7 @@ local function draw(dt: number)
 		local hex, a = Cine.lookAt(state.sceneKey, active)
 		CineView.setLook(if hex then Color3.fromHex(hex) else nil, a)
 	end
-	state.view:update(body.x, body.y, state.now, body.ground)
+	state.view:update(body.x, body.y, state.now, body.ground, body.lift ~= nil) -- (바람 기둥을 타는 동안은 위를 넓게 — 2026-12-09 S698)
 	HallStones.update()
 	require(script.Parent.rankStatues).update()
 	-- 스마트폰의 상호작용 단추가 지금 할 일: 떨어진 물건 → 문 → 주민의 차례로 가까운 것
@@ -2467,6 +2495,7 @@ local function draw(dt: number)
 		state.ambient.update(dt) -- 맵의 움직이는 장식(2026-11-10)
 	end
 	require(script.Parent.santaView).update(dt) -- 산타 레이드(2026-12-02)
+	require(script.Parent.windView).update(dt, state.body) -- 바람(2026-12-09 S698)
 	require(script.Parent.raceView).update(dt) -- 루돌프 레이싱(2026-12-09 S686 혼자 달리기): 달리는 판(셈 · 그림 · 화면 틀)
 	-- 주민의 혼잣말(2026-10-14 — 머리 위 말풍선은 이것만): 가까이(IDLE.near) 있는 주민이 IDLE.gap초마다 한 줄. 한 번에 한 명 · 대화창이 떠 있으면 쉰다
 	--  장면(퀘스트 연출)이 도는 동안도 쉰다(2026-10-29 제보 — 장의 제목 「제3장 · … / 제4편 · …」 띠 위에 주민의 말풍선이 먼저 보였다)

@@ -221,7 +221,7 @@ end
 --  (2026-10-31 사용자 "캐릭터가 순간적으로 이동할때도 이동하는건 보여주되, 카메라가 동일속도로 정확하게 따라갈 필요는없어" — 전에는 순간이동마다 화면이 툭툭 끊겨 흔들리는 것처럼 보였다).
 --  CAM_JUMP도트보다 벌어지면 따라붙기 시작해 초당 CAM_RATE의 빠르기로 좁힌다 · 캐릭터는 화면 끝에서 CAM_EDGE도트 안으로는 늘 들어온다 · 400도트 넘게(장면 · 문)는 곧바로. 숫자는 제가 정한 것
 local CAM_JUMP, CAM_RATE, CAM_EDGE = 24, 12, 28
-function SceneView:update(heroX: number, heroY: number, clock: number, grounded: boolean?)
+function SceneView:update(heroX: number, heroY: number, clock: number, grounded: boolean?, lookUp: boolean?)
 	local want = self.camOverride or (heroX + (self.camLead or 0)) -- camLead = 달리는 쪽으로 앞당김(루돌프 레이싱 — raceView.luau가 부드럽게 바꾼다 · 2026-12-08 S680)
 	local cdt = if self.camClock then math.clamp(clock - self.camClock, 0, 0.1) else 0
 	self.camClock = clock
@@ -250,6 +250,8 @@ function SceneView:update(heroX: number, heroY: number, clock: number, grounded:
 		local want = self.camYf
 		if grounded then
 			want = heroY - Kit.GROUND
+		elseif lookUp then
+			want = heroY - (G.VIEW_H - 64) -- 바람 기둥을 타고 오르는 중(2026-12-09 S698): 발밑을 화면 아래 64점에 — 오를 데(위)를 넓게 본다
 		elseif heroY - self.camYf > G.VIEW_H - 36 then
 			want = heroY - (G.VIEW_H - 36)
 		elseif heroY - self.camYf < 48 then

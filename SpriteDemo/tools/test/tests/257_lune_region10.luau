@@ -1,7 +1,7 @@
 -- 「달의 계승자」 — 10지역 구름 군도(2026-12-09 — 공방 design/skyPlan.js · world.js의 r10 · questplay.js의 PLAY10 · maps.js의 r10t ~ r10d4 · LUNE_PLAN S694)
 --  사용자: "이제 180~190 지역 만들자" → Lv.180~190 · 백석 도성의 구름다리 승강장에서 비행선(8지역과 같은 자리)
---   → 지역은 지어져 있고(맵 열여덟 · 몬스터 열하나 · 메인 열 · 사이드 여섯), 여느 사람에게는 보이지도 닿지도 않는다(닫힌 지역 — 공방 world.js CLOSED_REGIONS).
---   9지역이 닫혀 있던 때의 시험(236 — d02b0be)과 같은 것을 본다. 보스는 아직 없다 — 생기면 보스의 방 · 보상의 방을 ②에 더한다.
+--   → 지역은 지어져 있고(맵 열여덟 · 몬스터 열하나 · 메인 열 · 사이드 여섯) · S694 ~ S696에는 닫힌 지역(관리자만)이었다.
+--   → 2026-12-09 S697 사용자 "바로 열리면 되는거야 이지역은": 열었다 — 9지역을 연 뒤의 시험(236)과 같은 것을 본다. 보스는 아직 없다 — 생기면 보스의 방 · 보상의 방을 ②에 더한다.
 local D = req("ReplicatedStorage/shared/lune/data/quests.generated")
 local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
 local WM = req("ReplicatedStorage/shared/lune/data/worldmap.generated")
@@ -89,14 +89,14 @@ for _, key in MAPS do
 	end
 end
 
--- ③ 메인 열 · 사이드 여섯: 있다 · 10지역의 것 · 닫힌 지역이라 받지 못한다 · 메인은 보스를 잡지 않는다(이야기 — 사용자 2026-10-24)
+-- ③ 메인 열 · 사이드 여섯: 있다 · 10지역의 것 · 열린 지역이라 받을 수 있다 · 메인은 보스를 잡지 않는다(이야기 — 사용자 2026-10-24)
 local sides = 0
 for i = 1, 10 do
 	local q = Q["r10m" .. i]
 	expect(q ~= nil, "메인 r10m" .. i .. "가 있다")
 	if q then
 		expect(q.kind == "main" and q.region == "r10", q.id .. ": 10지역의 메인")
-		expect(not q.playable, q.id .. ": 닫힌 지역 — 받지 못하는 메인")
+		expect(q.playable, q.id .. ": 열린 지역 — 받을 수 있는 메인(2026-12-09 S697)")
 		expect(q.lv >= 180 and q.lv <= 190, q.id .. ": Lv.180~190 — " .. tostring(q.lv))
 		for _, st in q.steps do
 			if st.type == "kill" then
@@ -109,35 +109,46 @@ end
 for _, def in D.list do
 	if def.region == "r10" and def.kind ~= "main" and string.sub(def.id, 1, 2) ~= "wq" then -- (보스 퀘스트는 보스를 지을 때)
 		sides += 1
-		expect(not def.playable, def.id .. ": 닫힌 지역 — 받지 못하는 퀘스트")
+		expect(def.playable, def.id .. ": 열린 지역 — 받을 수 있는 퀘스트")
 	end
 end
 eq(sides, 6, "10지역의 사이드 여섯")
 eq(Q.r10m1 and Q.r10m1.after, "r6m10", "첫 메인 r10m1은 6편 「궁의 외벽」 뒤(8지역 얼음 산맥과 나란히 — 같은 승강장의 비행선)")
 
--- ④ 닫힌 지역: 지도의 탭 · 출구에 없다 · 비행선은 관리자만 · 돌아오는 비행선은 열려 있다 · 파티의 자리 표시에서 빠진다
-expect(WM.regions.r10 ~= nil and WM.regions.r10.closed == true, "구름 군도는 닫힌 지역(지도 자료는 있다 — 관리자가 본다)")
-expect(WM.regions.r10 ~= nil and WM.regions.r10.art ~= nil and WM.regions.r10.art.out.r6 ~= nil, "구름 군도의 지도 그림 · 백석 도성으로 나가는 곳(비행선)")
-for _, rid in WMU.arted() do
-	expect(rid ~= "r10", "월드맵의 탭에 구름 군도가 없다")
-end
-for _, rid in WM.order do
-	if rid ~= "r10" then
-		for _, ex in WMU.exits(rid) do
-			expect(ex.to ~= "r10", rid .. "의 지도에 구름 군도로 가는 출구가 없다")
-		end
+-- ④ 10지역을 열었다(2026-12-09 S697 사용자 "바로 열리면 되는거야 이지역은" — 그 전 S694 ~ S696: 닫힌 지역):
+--  지도의 탭 · 6지역 지도의 출구 · 「세계」 보기 · 찾기 · 비행선(6편 「궁의 외벽」 뒤) · 파티의 자리
+expect(WM.regions.r10 ~= nil and not WM.regions.r10.closed, "구름 군도는 열린 지역")
+do
+	local tab, world, exit = false, false, false
+	for _, rid in WMU.arted() do
+		tab = tab or rid == "r10"
 	end
+	for _, rid in WMU.worldRegions() do
+		world = world or rid == "r10"
+	end
+	for _, ex in WMU.exits("r6") do
+		exit = exit or ex.to == "r10"
+	end
+	expect(tab, "월드맵의 탭에 구름 군도가 있다")
+	expect(world, "「세계」 보기에 구름 군도의 칸이 있다(대륙 그림의 자리 — 공방 journey.js WORLDVIEW)")
+	expect(exit, "백석 도성의 지도에 구름 군도로 가는 출구가 있다(비행선)")
+	local found = false
+	for _, e in WMU.search("바람개비", 50) do
+		found = found or e.region == "r10"
+	end
+	expect(found, "찾기 「바람개비」에 10지역의 것이 나온다")
+	expect(WM.regions.r10.art ~= nil and WM.regions.r10.art.out.r6 ~= nil, "구름 군도의 지도 그림 · 백석 도성으로 나가는 곳(비행선)")
 end
 do
 	local out = Voyage.route("r6st", "r10conductor")
 	local home = Voyage.route("r10t", "r10conductor")
 	local book = { r6m10 = { done = true, c = {} } }
 	expect(out ~= nil and out.to == "r10t" and out.need == "r6m10", "가는 비행선: 구름다리 승강장의 높새 · 6편 「궁의 외벽」 뒤")
-	expect(out ~= nil and typeof(out.closed) == "string" and out.closed ~= "", "가는 비행선: 닫혔다(높새의 말이 있다)")
-	expect(out ~= nil and typeof(out.closed) == "string" and string.find(out.closed, "구름 군도", 1, true) == nil and string.find(out.closed, "바람개비", 1, true) == nil, "닫힌 말에 가는 곳의 이름이 없다(닫힌 동안 승강장의 누구에게나 나오는 말)")
-	expect(not Voyage.open(book, out), "6편을 끝내도 태우지 않는다")
-	expect(Voyage.open(book, out, true), "관리자는 탄다")
-	expect(home ~= nil and home.to == "r6st" and home.closed == nil and Voyage.open({}, home), "돌아오는 비행선: 열린 6지역으로 가는 길이라 닫혀 있지 않다")
+	expect(out ~= nil and out.closed == nil, "가는 비행선: 닫혀 있지 않다")
+	expect(out ~= nil and typeof(out.locked) == "string" and out.locked ~= "", "아직 못 타는 사람에게 하는 말이 있다(닫혀 있던 때의 말이 아니다)")
+	expect(not Voyage.open({}, out), "6편을 끝내지 않으면 태우지 않는다")
+	expect(Voyage.open(book, out), "6편을 끝내면 태운다")
+	expect(home ~= nil and home.to == "r6st" and home.closed == nil and Voyage.open({}, home), "돌아오는 비행선: 열려 있다")
 	expect(out ~= nil and home ~= nil and out.ship ~= home.ship and out.kind == "airship" and home.kind == "airship", "갑판은 제 것 둘(비행선)")
 	local routes = 0
 	for _, r in Voyage.ROUTES do
@@ -153,10 +164,11 @@ do
 	expect(north ~= nil and north.to == "r8t", "승강장의 설매는 그대로 눈마루 마을로")
 end
 for _, key in MAPS do
-	expect(Place.hidden(key) and Place.hidden(key .. "#c2"), "닫힌 지역의 맵은 알리지 않는 자리 " .. key)
+	expect(not Place.hidden(key), "열린 지역의 맵은 파티에 알리는 자리 " .. key)
 end
 
--- ⑤ 이름이 새지 않는다(관리자가 아닌 사람이 여는 화면의 자료): 업적 · 출석 · 칭호 · 상점 · 이벤트 · 아이템 · 일일 의뢰 · 보스 수첩 · 세계 보기 · 찾기 · 역마차
+-- ⑤ 이름이 새지 않는다(관리자가 아닌 사람이 여는 화면의 자료): 업적 · 출석 · 칭호 · 상점 · 이벤트 · 아이템 · 역마차
+--  (열고 나서 뺀 것: 일일 의뢰 = 10지역의 게시판이 생겼다 · 세계 보기 · 찾기 = 나온다 — 위 ④와 아래)
 local names, ids = {}, {}
 for _, key in MAPS do
 	ids[key] = true
@@ -201,38 +213,23 @@ local function leak(v, seen): string?
 	end
 	return nil
 end
-for _, file in { "daily", "achieve", "attend", "title", "bm", "event", "items" } do
+for _, file in { "achieve", "attend", "title", "bm", "event", "items" } do
 	local data = req("ReplicatedStorage/shared/lune/data/" .. file .. ".generated")
 	local hit = leak(data, {})
 	expect(hit == nil, ("%s 자료에 10지역의 이름이 없다(%s)"):format(file, tostring(hit)))
 end
 do
-	-- 보스 수첩(주간 보스): 공개 전 보스(dev — release false)는 빼고 본다(스케줄러 · 파티 찾기 · 입장이 dev를 관리자에게만 보인다)
-	local CITY = req("ReplicatedStorage/shared/lune/data/city.generated")
-	local open = {}
-	for k, v in CITY.weekly do
-		open[k] = v
-	end
-	local list = {}
-	for _, b in CITY.weekly.bosses or {} do
-		if not b.dev then
-			table.insert(list, b)
+	-- 일일 의뢰: 바람개비 마을의 「바람개비 의뢰 게시판」(Lv.180부터 — 공방 daily.js · 닫힌 동안에는 게임 자료에 싣지 않았다)
+	local DAILY = req("ReplicatedStorage/shared/lune/data/daily.generated")
+	local b = DAILY.boards and DAILY.boards.r10
+	expect(b ~= nil and b.scene == "r10t" and b.npc == "skyboard10" and b.from == 180, "일일 의뢰: 바람개비 마을의 게시판(Lv.180부터)")
+	local mobs = 0
+	for _, q in (b and b.pool) or {} do
+		if isR10[q.scene] then
+			mobs += 1
 		end
 	end
-	open.bosses = list
-	local hit = leak(open, {})
-	expect(hit == nil, "보스 수첩(주간 보스)의 자료에 10지역의 이름이 없다(" .. tostring(hit) .. ")")
-	-- 일일 의뢰: 바람개비 마을의 게시판은 닫힌 동안 게임 자료에 싣지 않는다(열 때 싣는다 — 공방 daily.js의 r10)
-	local DAILY = req("ReplicatedStorage/shared/lune/data/daily.generated")
-	expect(DAILY.boards == nil or DAILY.boards.r10 == nil, "일일 의뢰: 닫힌 동안 바람개비 마을의 게시판이 없다")
-end
-for _, rid in WMU.worldRegions() do
-	expect(rid ~= "r10", "「세계」 보기에 구름 군도의 칸이 없다")
-end
-for _, q in { "구름 군도", "바람개비", "징검다리", "바위섬", "새둥지", "높바람", "과수원", "등대", "공사판", "말뚝", "사당", "높새", "창포", "cloud", "pinwheel", "sheep" } do
-	for _, e in WMU.search(q, 50) do
-		expect(e.region ~= "r10", ("찾기 「%s」에 10지역의 것이 나오지 않는다(%s)"):format(q, tostring(e.text)))
-	end
+	expect(mobs >= 2, "일일 의뢰: 구름 군도의 사냥터에서 뽑는다 — " .. mobs)
 end
 -- 역마차: 다른 땅의 정류장에서 10지역의 정류장으로 가는 삯이 없다 · 10지역 안에서는 서로 오간다(바람개비 마을 · 새둥지 섬 · 바람 등대)
 do

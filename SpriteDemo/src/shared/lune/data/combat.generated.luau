@@ -17,6 +17,7 @@ return {
 		invuln = 0.6,
 		arrive = 2.5,
 		sea = { run = 0.85, grav = 0.34, jump = 0.74, fall = 90 },
+		wind = { rise = 150, pop = 240, lock = 0.5, bounce = 382, bounceHi = 468, flyMax = 4 },
 		stagger = 0.25,
 		hit = { flash = 0.08, flashGap = 0.4, flashBoss = 0.45, push = 3, pushBoss = 1, pushT = 0.14, spark = 4, sparkBig = 6, shards = 3, shardsBig = 6, hold = 0.035, holdBig = 0.06, gap = 0.22 },
 		respawn = 8,
@@ -1638,8 +1639,8 @@ return {
 						reach = 110,
 						w = 4,
 						zone = { from = -110, to = 110, up = 999 },
-						sfx = "boss_boom",
 						jumpDodge = true,
+						sfx = "boss_boom",
 						fx = {
 							{ clip = "fx_crystal", dx = -90 },
 							{ clip = "fx_crystal", dx = -45 },
@@ -1659,8 +1660,8 @@ return {
 						reach = 150,
 						w = 3,
 						zone = { from = 0, to = 160, up = 28 },
-						sfx = "boss_swing",
 						jumpDodge = true,
+						sfx = "boss_swing",
 						fx = {
 							{ clip = "fx_wing", dx = 90 },
 						},

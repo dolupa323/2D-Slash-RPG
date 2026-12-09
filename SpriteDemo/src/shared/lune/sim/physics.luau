@@ -2,7 +2,9 @@
 --  공방 「횡스크롤 시험」 탭(dino-workshop/js/lune/luneTab.js)의 step()을 그대로 옮겼다.
 --  장면의 칸(rows): "#" 막힌 칸 · "=" 아래에서 올라탈 수 있는 얇은 발판(↓를 누른 채 뛰기를 누르면 내려간다 — 하단 점프) · "^" 가시 · "." 빈 칸.
 --  body = { x, y, vx, vy, ground, air = 땅을 떠난 뒤 공중에서 뛴 수(2단 점프 — 땅에 닿으면 0) } — (x, y)는 발밑 가운데.  input = { mx = -1 | 0 | 1, jump = 이번 걸음에 뛰기를 눌렀나, down = ↓를 누르고 있나, speed = 빠르기 배수(없으면 1),
---          vx = 가로 빠르기를 직접 준다(대쉬 · 기술 중의 이동), float = 떨어지지 않는다(대쉬), up = ↑를 누르고 있나(사다리) }
+--          vx = 가로 빠르기를 직접 준다(대쉬 · 기술 중의 이동), float = 떨어지지 않는다(대쉬), up = ↑를 누르고 있나(사다리),
+--          hold = 뛰기를 누르고 있나(튀는 구름을 더 높이), calm = 바람이 몸을 잡지 않는다(쓰러짐 · 대화 · 장면 — wind.luau) }
+--  바람(2026-12-09 S698): body.lift = 타고 있는 바람 기둥 · body.fly = 날개 발판으로 나는 중({ vx, t }) — wind.luau가 걸음 앞뒤에 센다
 --  사다리(scene.ladders = { { x, top, bottom } } — 도트, 2026-10-16 밤): ↑를 누르면 잡고 곧게 오르고, ↓로 내린다. 처음에는 "올라가는 모션없이" 서 있는 모습이었고,
 --   같은 밤 사용자: "사다리 올라가는 모션 만들어서 적용해줘" → 오르기 동작(climb — 등을 보이고 팔다리를 번갈아, tools/build_lune_climb.py). 꼭대기의 발판 위에서 ↓(뛰기 없이)를 누르면
 --   잡고 내려간다(메이플처럼 — ↓ + 뛰기는 그대로 하단 점프). 뛰기 = 놓고 뛰어내린다
@@ -10,6 +12,9 @@ local G = require(script.Parent.Parent.config.game)
 local COMBAT = require(script.Parent.Parent.data["combat.generated"])
 -- 바닷속(scene.sea): 걷기는 조금 느리고, 뛰면 느리게 높이 떴다가 천천히 가라앉는다(공방 combat.js의 sea — 시험 탭과 같은 숫자)
 local SEA = COMBAT.rules.sea
+-- 바람(scene.winds — 바람 기둥 · 튀는 구름 · 날개 발판: wind.luau · 2026-12-09 S698)
+local Wind = require(script.Parent.wind)
+local WIND = COMBAT.rules.wind
 
 local T = G.TILE
 local HALF = G.BOX_W / 2
@@ -135,6 +140,7 @@ end
 function P.respawn(scene, body)
 	body.x, body.y, body.vx, body.vy, body.ground = scene.spawn.x, scene.spawn.y, 0, 0, false
 	body.air = 0
+	body.lift, body.fly = nil, nil
 end
 
 -- 한 걸음(dt초). 맵 아래로 떨어져 시작 자리로 돌아갔으면 "respawn"을 돌려준다.
@@ -183,8 +189,10 @@ function P.step(scene, body, input, dt: number): string?
 			return nil
 		end
 	end
+	Wind.pre(scene, body, input, dt) -- 바람 기둥을 잡고 놓는다 · 날기를 센다(2026-12-09 S698)
 	-- body.run · body.jump = 걸음 · 뛰는 힘의 배수(패시브 — 리븐의 날랜 몸 · 살라맨더의 뜨거운 피. 없으면 1)
-	body.vx = if input.vx ~= nil then input.vx else mx * G.RUN * (input.speed or 1) * (body.run or 1) * (if sea then sea.run else 1)
+	--  날개 발판으로 나는 동안(body.fly)은 그 빠르기 그대로 간다(방향을 바꾸지 못한다)
+	body.vx = if input.vx ~= nil then input.vx elseif body.fly then body.fly.vx else mx * G.RUN * (input.speed or 1) * (body.run or 1) * (if sea then sea.run else 1)
 	if input.jump and not body.ground and not input.float and (body.air or 0) < G.AIR_JUMPS then
 		-- 2단 점프: 공중에서 뛰기를 한 번 더 누르면 그 자리에서 다시 뛰어오른다(전 직업 — 사용자 2026-10-11). 발판에서 걸어 떨어진 뒤에도 한 번 된다.
 		--  땅에 닿으면 다시 센다. 바닷속에서도 같다(뛰는 힘만 바닷속의 것)
@@ -210,7 +218,7 @@ function P.step(scene, body, input, dt: number): string?
 		body.x = nx
 	end
 
-	body.vy = if input.float then 0 else math.min(body.vy + G.GRAVITY * (if sea then sea.grav else 1) * dt, if sea then sea.fall else G.MAX_FALL) -- 대쉬 중에는 높이를 지킨다
+	body.vy = if input.float then 0 elseif body.lift then -WIND.rise else math.min(body.vy + G.GRAVITY * (if sea then sea.grav else 1) * dt, if sea then sea.fall else G.MAX_FALL) -- 대쉬 중에는 높이를 지킨다
 	local ny = body.y + body.vy * dt
 	if input.float then
 		-- 떨어지지 않는다
@@ -240,6 +248,7 @@ function P.step(scene, body, input, dt: number): string?
 		body.y, body.ground = ny, false
 	end
 
+	Wind.post(scene, body, input) -- 튀는 구름에 내려섰으면 튕긴다 · 땅에 닿으면 날기가 끝난다
 	if body.y > scene.h * T + G.FALL_OUT then
 		P.respawn(scene, body)
 		return "respawn"

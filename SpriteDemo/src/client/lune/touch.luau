@@ -34,7 +34,7 @@ local PIC = 24 -- 그림 한 장(화면 틀의 점)
 local STICK = { walk = 0.35, side = 70, ud = 40 }
 local HOLD_FIRST, HOLD_NEXT = 0.3, 0.12 -- 공격 스킬을 누르고 있을 때: 처음 다시 누르기까지 · 그 뒤의 간격(초)
 local DRAG = Quick.DATA.drag -- 이만큼 움직이면 끌기로 본다(화면 틀의 점)
-local ACT_WORDS = { rune = "룬 해방", pickup = "줍기", portal = "들어가기", npc = "말 걸기", spot = "살펴보기", vista = "둘러보기", chest = "상자 열기", snow = "눈 줍기", race = "아이템 쓰기" } -- race = 루돌프 레이싱의 든 아이템(2026-12-08 S680) -- snow = 마을 눈싸움(2026-11-28) -- spot = 맵에 놓인 것 앞(퀘스트의 자리) · vista = 경관의 자리(성의 테라스 — 2026-10-18) · chest = 보상의 방의 상자(2026-10-28)
+local ACT_WORDS = { wind = "날아가기", rune = "룬 해방", pickup = "줍기", portal = "들어가기", npc = "말 걸기", spot = "살펴보기", vista = "둘러보기", chest = "상자 열기", snow = "눈 줍기", race = "아이템 쓰기" } -- wind = 날개 발판 위(2026-12-09 S698 — 바람) -- race = 루돌프 레이싱의 든 아이템(2026-12-08 S680) -- snow = 마을 눈싸움(2026-11-28) -- spot = 맵에 놓인 것 앞(퀘스트의 자리) · vista = 경관의 자리(성의 테라스 — 2026-10-18) · chest = 보상의 방의 상자(2026-10-28)
 
 local Touch = {}
 Touch.STICK = STICK -- (시험이 본다)

@@ -88,6 +88,10 @@ do
 	for key, sc in SCENES.scenes do
 		-- (개인 연무장은 뺀다 — 2026-10-26: 나가는 문이 들어온 마을(@home)이라 어느 마을의 마디인지 장면만으로는 모른다 · 연무장에서는 월드맵에 「내가 있는 곳」이 없다 — 제가 정한 것)
 		if WM.nodeOf(key) == nil and not sc.dojo and not sc.jail then -- (검정 방 — 매크로 감옥 2026-11-11: 문이 없다 · 서버가 옮겨 넣는다)
+			-- (루돌프 레이싱 코스 xm_race — 2026-12-08 S680: 문이 없고 서버가 옮겨 넣던 방 · S686부터 눈길 질주는 혼자 달려 이 방을 쓰지 않는다 — 2026-12-10 S697에 뺐다)
+			if key == "xm_race" then
+				continue
+			end
 			outside += 1
 		end
 	end

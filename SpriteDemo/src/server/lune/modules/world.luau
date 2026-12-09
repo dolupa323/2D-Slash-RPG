@@ -1995,7 +1995,11 @@ local function onMove(player, x: number, y: number, dir: number, key: any)
 	local trusted = s.trust == true
 	s.trust = nil
 	local up = math.max(0, hero.y - y) -- 위로 간 만큼(화면의 y는 아래로 는다)
-	if not trusted and not jumpedOk and not atSpawn and (dx > MOVE_SLACK or dy > MOVE_SLACK * 2 or dx > s.moveBudget or up > s.upBudget) then
+	-- 바람(2026-12-09 S698 — scene.winds의 zone): 앞 자리와 새 자리가 같은 바람의 넓이 안이면 이동 몫을 보지도 빼지도 않는다(한 번의 보고에 가는 거리의 한도는 그대로).
+	--  바람 기둥은 1초에 150점을 오르고 · 날개 발판은 1초 남짓에 열 칸 넘게 날고 · 튀는 구름은 171점을 튀어 오른다 — 몫(위로 1초에 240점 · 160점까지)을 이어 쓰면 다 쓰고 되돌려졌다.
+	--  넓이 = 그 바람이 몸을 옮길 수 있는 데뿐(공방 build_lune_maps.mjs가 날아갈 길을 따라가 잰다) — 그 밖으로 나가는 보고는 보통처럼 센다
+	local windOk = require(lune.sim.wind).within(scene, hero.x, hero.y, x, y) -- (맨 위의 local로 두지 않는다 — 이 파일은 맨 위 이름이 200개에 닿아 있다)
+	if not trusted and not jumpedOk and not atSpawn and (dx > MOVE_SLACK or dy > MOVE_SLACK * 2 or (not windOk and (dx > s.moveBudget or up > s.upBudget))) then
 		-- 순간이동하는 스킬을 쓴 직후에는 받는다(그 스킬이 갈 수 있는 거리 안에서) — 한 번 쓰면 한 번만(2026-10-18 검토: 보고마다 받아 1.5초 동안 끝없이 갔다)
 		local warped = hero.warpAt ~= nil and World.now - hero.warpAt <= WARP_TIME and math.abs(x - hero.x) <= WARP_SLACK and math.abs(y - hero.y) <= MOVE_SLACK * 2
 		if warped then
@@ -2012,8 +2016,10 @@ local function onMove(player, x: number, y: number, dir: number, key: any)
 		end
 	end
 	s.jumped = false
-	s.moveBudget = math.max(0, s.moveBudget - dx)
-	s.upBudget = math.max(0, s.upBudget - up)
+	if not windOk then
+		s.moveBudget = math.max(0, s.moveBudget - dx)
+		s.upBudget = math.max(0, s.upBudget - up)
+	end
 	hero.x, hero.y, hero.dir = x, y, dir
 	if World.grounded(scene, x, y) then
 		s.groundAt = World.now -- 땅을 디뎠다(World.hoverStep이 본다 — 2026-11-19)
@@ -6766,6 +6772,9 @@ function World.hoverStep(s): boolean
 	--  (2026-11-19 밤 검토: 처음에는 스킬 중이면 세던 것을 지웠다 — 고친 화면이 공중에서 스킬을 연달아 쓰면 1초마다 지워져 내내 걸리지 않았다. 사냥하는 사람은 늘 스킬을 쓴다)
 	local casting = (s.skill ~= nil and World.now < (s.skill.free or 0) + 1) or (room ~= nil and room.caster:busy(hero))
 	local limit = if casting then H.cast else H.max
+	if require(lune.sim.wind).zoneAt(scene, hero.x, hero.y) then
+		limit = math.max(limit, H.cast) -- 바람의 넓이 안(2026-12-09 S698): 바람 기둥을 타고 오르는 중 · 구름에서 튀는 중 — 땅을 디디지 않는 때가 길다(가장 긴 기둥 40줄 = 4.3초)
+	end
 	-- 땅속(몸 상자가 막힌 칸에 걸렸다 · 사다리는 아니다): 자리 보고는 막힌 칸을 보지 않는다 → 조금씩 내려가 땅속에 있으면 몬스터가 보지 못한다(위아래 28점 밖 — 공중에 뜨는 것의 반대편).
 	--  화면은 끼면 스스로 꺼낸다(physics.unstick — 한 장면 안에) → limit초를 내내 땅속이면 서버가 가장 가까운 빈 자리로 꺼낸다(끼인 사람에게도 같은 도움)
 	--  (검토 ⑥: 화면은 자리를 0.1점으로 맞춰 보낸다 — 오른쪽 벽에 붙어 선 정직한 자리가 0.05점쯤 올림되어 벽 안으로 읽힐 수 있다 → 0.1점 왼쪽 · 위에서도 걸릴 때만 땅속으로 친다)
