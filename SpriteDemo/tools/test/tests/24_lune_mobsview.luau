@@ -421,6 +421,22 @@ do
 	fx:endShot(1)
 	fx:endShot(2)
 	expect(fx.shots[1] == nil and fx.shots[2] == nil, "끝난 화살은 지운다")
+	-- 레벨 업 효과(2026-12-10 S703 — client/lune/cast.luau Cast:levelUp): 뒤(빛기둥) · 앞(글자) 두 그림 · 3초쯤 · 영웅을 따라간다(follow)
+	do
+		local lv = Effects.new({}, {}, {})
+		local hero = { x = 100, y = 200 }
+		local rb = lv:play("pfx_levelup_back", "play", hero.x, hero.y, 1, { back = true, follow = hero })
+		local rf = lv:play("pfx_levelup", "play", hero.x, hero.y, 1, { follow = hero })
+		expect(rb ~= nil and rf ~= nil, "레벨 업의 두 그림을 튼다")
+		if rb and rf then
+			expect(rb.life > 2.8 and rb.life < 3.2 and rf.life > 2.8 and rf.life < 3.2, ("레벨 업은 3초쯤(%.2f · %.2f)"):format(rb.life, rf.life))
+			hero.x, hero.y = 160, 180
+			lv:update(0.5, 0.5)
+			expect(rb.x == 160 and rf.x == 160 and rb.y == 180 and rf.y == 180, "움직인 영웅을 따라간다")
+			lv:update(4, 3)
+			expect(#lv.sprites == 0, "끝나면 사라진다")
+		end
+	end
 	fx:update(9, 0.05)
 	expect(fx.shots[3] == nil, "멀리 간 화살은 사라진다")
 	-- 날아가는 것이 떠 있는 채로 장면을 떠난다(문을 지난다): 그림으로 나는 것도 흰 줄도 오류 없이 치운다

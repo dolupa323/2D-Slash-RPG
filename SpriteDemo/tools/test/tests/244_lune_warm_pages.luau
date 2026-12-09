@@ -217,6 +217,32 @@ runTest("UI의 그림 — 시작할 때 늘 쥔다", function()
 	eq(#Warm.groupOf("ui"), #ui, "ui 무리")
 end)
 
+-- 레벨 업 효과(2026-12-10 S703 — 사용자 "레벨업 이펙트도 좀더 화려하게"): 모든 직업이 보는 그림이라 시작할 때 「fx」 무리로 쥔다 · 뒤 · 앞 두 그림
+runTest("레벨 업 효과의 판 — 시작할 때 늘 쥔다", function()
+	local Preload = req("Client/lune/preload")
+	local Warm, Sprite = req("Client/lune/warm"), req("Client/lune/sprite")
+	for _, name in { "pfx_levelup_back", "pfx_levelup" } do
+		local c = CHARS.chars[name]
+		expect(c ~= nil and c.clips.play ~= nil, name .. "이 그림판에 있다")
+		if c then
+			expect(#c.clips.play.frames >= 40 and c.clips.play.fps == 15, ("%s: %d장 · 1초에 %d장(3초쯤)"):format(name, #c.clips.play.frames, c.clips.play.fps))
+		end
+	end
+	local pages = Preload.commonPages()
+	expect(#pages >= 1 and #pages <= 2, ("레벨 업의 판 %d장(1 ~ 2장)"):format(#pages))
+	local has = {}
+	for _, id in pages do
+		has[id] = true
+	end
+	for _, name in { "pfx_levelup_back", "pfx_levelup" } do
+		for _, id in Sprite.pagesOf(name) do
+			expect(has[id] == true, name .. "의 판을 미리 받는다")
+		end
+	end
+	Preload.ui()
+	eq(#Warm.groupOf("fx"), #pages, "fx 무리 = 레벨 업의 판")
+end)
+
 -- 2026-12-08 누수 고침(사용자 "게임이점점 무거워서 플레이시 랙이걸리는데"): 장면의 그림 목록(Curtain.images)에 Warm의 조각이 섞이면
 --  「scene」 무리가 미리 받아 쥔 판(이웃 장면 · 캐릭터 · 남은 20초의 것)을 다시 쥐어 맵을 옮길 때마다 쥔 판이 쌓이기만 했다 — skip으로 Warm의 틀 아래를 뺀다
 runTest("장면의 그림 목록은 Warm의 조각을 빼고 센다", function()

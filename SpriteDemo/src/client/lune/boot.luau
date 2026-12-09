@@ -3600,9 +3600,9 @@ local function listen()
 			if state.cast and state.actor then
 				state.cast:levelUp(state.actor)
 			end
-			state.fx:float("레벨 업! Lv." .. e.level, state.body.x, state.body.y - 48, Effects.GOLD, 1.8)
+			-- (머리 위의 「레벨 업! Lv.N」 글은 뺐다 — 2026-12-10 S703: 새 효과의 「LEVEL UP!」 글자와 같은 높이에 겹쳤다 · 레벨은 위쪽 가운데의 알림이 보인다 · 시험 탭에도 없다)
 			if state.me and state.me.burnOn and (e.ups or 0) >= 2 then
-				state.fx:float(require(lune.sim.winter).WORDS.burnUp, state.body.x, state.body.y - 62, Effects.MINT, 1.8) -- 달빛 버닝의 덤 레벨(2026-11-24 겨울 이벤트)
+				state.fx:float(require(lune.sim.winter).WORDS.burnUp, state.body.x, state.body.y - 100, Effects.MINT, 1.8) -- 달빛 버닝의 덤 레벨(2026-11-24 겨울 이벤트) · 2026-12-10: 「LEVEL UP!」 글자 위로(전에는 62 — 글자에 겹쳤다)
 			end
 			Music.jingle("victory")
 			-- 레벨이 올라 가방의 장비를 낄 수 있게 되었으면 가방 단추의 노란 점(2026-12-02 전면 점검 — 그 전: 다음에 무언가 주워 Bag이 와야 켜졌다) · 새 레벨(Self)이 온 뒤에 센다

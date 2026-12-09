@@ -108,6 +108,7 @@ end
 --        lo · hi 그 밖에서는 보이지 않는다(방의 벽) · fade 끝에서 사라지는 몫(0~1)
 --        alpha 비치는 정도(0~1 — 없으면 또렷하다 · 2026-11-30 살라맨더 염왕권의 연한 용 머리: 사용자 "훨씬 용머리가 연하게 출력되고")
 --        hold = { 장(0부터), 초 } 그 장에 그만큼 머문 뒤 이어서 튼다(2026-11-14 잠든 첫 용의 박힌 수정 — 6초 남았다 부서진다)
+--        follow = x · y를 가진 것(그 영웅의 actor) — 장마다 그 자리를 따라간다(2026-12-10 레벨 업 · 공방 fx.sprite의 follow와 같다)
 function Effects:play(who: string, clip: string, x: number, y: number, dir: number, opts)
 	opts = opts or {}
 	if not Sprite.has(who) then
@@ -138,6 +139,7 @@ function Effects:play(who: string, clip: string, x: number, y: number, dir: numb
 		hi = opts.hi,
 		fade = opts.fade or 0,
 		alpha = opts.alpha,
+		follow = opts.follow,
 	}
 	if opts.alpha then
 		sprite.label.ImageTransparency = 1 - opts.alpha
@@ -466,6 +468,9 @@ function Effects:update(now: number, dt: number)
 				end
 			end
 			local f = math.floor(tt * sp.fps)
+			if sp.follow then
+				sp.x, sp.y = sp.follow.x or sp.x, sp.follow.y or sp.y -- 따라가는 것(레벨 업)
+			end
 			local x = sp.x + (sp.vx or 0) * sp.t
 			if (sp.lo and x < sp.lo) or (sp.hi and x > sp.hi) then
 				sp.sprite.label.Visible = false -- 방의 벽 밖

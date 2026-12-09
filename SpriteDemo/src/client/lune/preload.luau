@@ -22,6 +22,7 @@ Preload.KIT_FX = {
 	salamander = { "sl_", "or3_sl_", "pfx_sl_" },
 }
 Preload.UI = { "font_", "ui_kit", "bossbar", "worldmap_", "shop_bg", "cine_", "portal", "ladder" } -- 그림 파일 이름의 머리
+Preload.COMMON_FX = { "pfx_levelup" } -- 모든 직업이 보는 이펙트(캐릭터 이름의 머리 — 레벨 업 2026-12-10 S703): 시작할 때 「fx」 무리로 늘 쥔다(처음 레벨이 오를 때 비어 보이지 않게)
 Preload.NEXT_PNG = 48 -- 이웃 장면의 그림 파일은 이만큼까지
 Preload.NEXT_CHARS = 8 -- 이웃 장면의 몬스터 · 장식 판은 이만큼까지(한 판 1024 x 1024)
 
@@ -171,8 +172,25 @@ function Preload.uiImages(): { string }
 	return list
 end
 
+-- 모든 직업이 보는 이펙트의 판(COMMON_FX)
+function Preload.commonPages(): { string }
+	local list, seen = {}, {}
+	for name in CHARS.chars do
+		for _, p in Preload.COMMON_FX do
+			if startsWith(name, p) then
+				for _, id in Sprite.pagesOf(name) do
+					add(list, seen, id)
+				end
+				break
+			end
+		end
+	end
+	return list
+end
+
 function Preload.ui()
 	Warm.group("ui", Preload.uiImages())
+	Warm.group("fx", Preload.commonPages())
 end
 
 return Preload

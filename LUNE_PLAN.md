@@ -1612,6 +1612,30 @@
                   · 되돌리기: assetpack/lune/dev/lava_before_flow_1208(빌더 · picks · clips · 시트 · bosses.js · bossfx.js · luneTab.js).
                   · 보지 못한 것: 게임 화면(Play 확인 부탁).
                   · 같은 날 앞서: 얼어붙은 검은 발톱의 모닥불 = 예전 살라맨더 「화로」 그림(커밋 7782b7b — client/lune/frostView.luau · Studio도 같음).
+          ◐ S703 **2026-12-10 레벨 업 효과를 더 화려하게(빛기둥 + 「LEVEL UP!」) — 퍼블리시 + 확인 기다림**
+                  · 말씀(10지역 요청 ⑤): "레벨업 이펙트도 좀더 화려하게 바꾸자" · "커밋푸시 알아서하고 신지역 마저해".
+                  · 언제 → 전에는 → 이제는:
+                    - 레벨이 오를 때(사냥 · 퀘스트 · 던전 보상 등 모두) 캐릭터 둘레 → 직업 색의 기운 · 발밑 고리 · 오르는 점 0.9초(2026-10-18) →
+                      금색 3초: 발밑으로 금빛이 모였다가(0.3초) 빛기둥이 캐릭터를 감싸고 솟고(78점 높이 · 고리 넷이 기둥을 타고 오른다 · 바닥에 고리 둘이 퍼진다) →
+                      머리 위에 「LEVEL UP!」 글자가 한 자씩 떨어져 튕기고 · 빛이 글자를 훑고 · 빛살과 반짝임 → 2.3초에 글자가 한 자씩 터지며 사라진다.
+                    - 빛기둥 · 먼 쪽 고리 · 빛살은 캐릭터 뒤, 가까운 쪽 고리 · 글자 · 반짝임은 앞 — 캐릭터는 가려지지 않는다. 걷거나 뛰어도 효과가 캐릭터를 따라간다.
+                    - 머리 위에 떠오르던 「레벨 업! Lv.N」 글 → 뺐다(새 글자와 같은 높이에 겹쳤다 · 시험 탭에도 없다). 화면 위쪽 가운데의 「레벨 업! Lv.N」 알림 · 소리는 그대로.
+                    - 달빛 버닝의 덤 레벨 글(한 번에 2레벨 이상) → 「LEVEL UP!」 글자 위(발에서 100점)로 올렸다(전에는 62점 — 글자에 겹쳤다).
+                  · 만든 길(우리 도구 · 새로 그린 모양 없음): pixelfx 카탈로그의 ui/level-up을 그대로 가져와(공방 vendor/pixelfx/src/fx/lune/levelup.js) 바꾼 것은 넷뿐 —
+                    금색(pfx_try.py의 gold — 드문 드롭 후보와 같은 색) · 뒤/앞 두 장으로 나눔 · pixelfx 인형의 몸에 칠하던 것(인형 모양이라 우리 캐릭터와 다르다) 뺌 ·
+                    크기(pixelfx 인형은 키 38점 · 우리 영웅은 20점쯤 → 빛기둥 100 → 78점 · 글자 윗면 68 → 46점 · 몸 둘레 0.55배 · 바닥 고리 0.8배).
+                  · 제가 정한 것:
+                    - 후보 중 ui/level-up(레벨 업 효과로 만들어진 것 — 메이플의 레벨 업처럼 빛기둥 + 글자). 다른 후보(보기: 공방 assetpack/lune/fx/pfx_try/levelup_cand.png · 스크래치의 lv_cands.png):
+                      pixelfx 마법진 → 빛기둥(arcane/magic-circle-cast — 4초로 길다) · 빛살 기둥(holy/holy-pillar) · 날개(holy/resurrection) · Codixel 빛기둥(cx_pillar) · 연꽃 날개(cx_wings) · Pixelbolt 분수(pb_fountain).
+                    - 글자는 영어 「LEVEL UP!」(pixelfx 글꼴 — 그림이라 언어마다 같다). 한국어 「레벨 업! Lv.N」은 위쪽 알림에 그대로. 한글 글자로 바꾸려면 말씀해 주세요.
+                    - 색 = 모든 직업 금색(전에는 직업 색).
+                  · 게임: client/lune/cast.luau Cast:levelUp · effects.luau Effects:play에 follow(따라가기) · boot.luau(머리 위 글) · preload.luau(레벨 업의 판을 시작할 때 「fx」 무리로 늘 쥔다 — 처음 오를 때 비어 보이지 않게).
+                    시험 탭: js/lune/luneTab.js gainXp + fx.sprite의 follow.
+                  · 그림 판: 레벨 업 90장이 한 판(chars_80) · 85장 → 86장 · 바뀐 판 14장(chars_80 ~ 86 · mask) 올림 · ids 적음 · 새로 올릴 것 0장.
+                  · 시험: 244 넓힘(레벨 업의 판을 늘 쥔다: 8개) · 24 넓힘(두 그림 · 3초쯤 · 움직인 영웅을 따라간다: 4개) · 21 · 99 통과(검사 30,467개 · 실패 0).
+                  · Studio: 고친 스크립트 4개 + 데이터 2개(chars · assets)가 디스크와 같다(길이 · 지문).
+                  · 보지 못한 것: 게임 화면(Play) — 우리 영웅(액시온) 그림에 겹친 미리보기로만 봤다: 공방 assetpack/lune/dev/LEVELUP_1210_a.png · _b.png(세 배) · _1x.png(게임 크기).
+                  · 되돌리기: 공방 assetpack/lune/dev/build_lune_pfx.py_before_s703_1210.txt · luneTab.js_before_s703_1210.txt · 게임은 git(이 커밋).
           ◐ S702 **2026-12-10 10지역 몬스터 열하나의 동작을 Aether로 — 퍼블리시 + 확인 기다림**
                   · 말씀(10지역 요청 ④): 새 몬스터들의 동작을 Aether로(크레딧이 모자라면 말할 것) · "커밋푸시 알아서하고 신지역 마저해".
                   · 언제 → 전에는 → 이제는:

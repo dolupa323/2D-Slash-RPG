@@ -700,12 +700,12 @@ function Cast:chargeUp(a, lv: number, full: boolean?)
 	end
 end
 
--- 레벨이 올랐다(2026-10-18 — 메이플스토리처럼 캐릭터 둘레로 빛이 솟는다. 전에는 머리 위의 글씨와 소리뿐이었다): 큰 기운 · 발밑의 넓은 고리 · 위로 흩어지는 점(직업 색)
---  시험 탭 js/lune/luneTab.js의 gainXp가 같은 값으로 그린다
+-- 레벨이 올랐다(2026-12-10 S703 — 사용자 10지역 요청 ⑤ "레벨업 이펙트도 좀더 화려하게 바꾸자" · 그 전(2026-10-18): 직업 색의 기운 · 발밑 고리 · 오르는 점 0.9초):
+--  발밑에 금빛이 모였다가 빛기둥이 솟고, 고리가 오르고, 「LEVEL UP!」 글자가 한 자씩 떨어지며 반짝인다(3초) — 공방 pixelfx lune/levelup(ui/level-up을 가져온 것 · 금색)
+--  뒤(pfx_levelup_back — 빛기둥 · 먼 고리 · 빛살)는 몸들의 층 맨 아래, 앞(pfx_levelup — 가까운 고리 · 글자 · 반짝임)은 위 · 둘 다 영웅을 따라간다. 시험 탭 js/lune/luneTab.js의 gainXp와 같다
 function Cast:levelUp(a)
-	self.fx.aura(a.x, a.y, a.tone, { r = 18, h = 46, life = 0.9 })
-	self.fx.ring(a.x, a.y - 2, 4, 34, a.tone, { squash = 0.35, back = true, life = 0.7 })
-	self.fx.shards(a.x, a.y - 10, 14, a.tone, { speed = 30, up = 90, kind = "dot", grav = -80, life = 0.9 })
+	self.effects:play("pfx_levelup_back", "play", a.x, a.y, 1, { back = true, follow = a })
+	self.effects:play("pfx_levelup", "play", a.x, a.y, 1, { follow = a })
 end
 
 -- 사냥터 정예가 나왔다(2026-10-18 — 시험 탭의 spawnElite와 같다): 그 자리에서 분홍 기운이 솟고 고리가 퍼지며 불티가 오른다
