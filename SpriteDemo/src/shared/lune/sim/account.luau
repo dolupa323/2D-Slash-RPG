@@ -36,9 +36,91 @@ Account.XPCUT_ID, Account.XPBACK_ID, Account.XPCUT_YEAR, Account.XPCUT_FROM = "x
 --  옛 필요량 = 퍼블리시된 2026-12-09 전의 곡선(Lv.150부터 1억 5,500만 x 1.149^(L - 150) · Lv.150 ~ 159는 x 0.85 — 그때의 공방 jobs.js XP_TOP · numbers.js XP_CUT)을 여기에 박아 둔다(Account.xpNeedBefore).
 --  한 계정에 한 번 — 표시 evGift[XPFIX_ID](접속 선물 칸: 옛 서버도 그대로 다시 적는다) · 새 계정은 처음부터 표시(새 기준으로만 올린다).
 --  (S690의 표시 "xpfix1209"(Lv.170부터)는 퍼블리시하지 않았다 — 새 이름표로 바꿨다)
+--  ★ S692(같은 날 사용자 "정확히해야지"): Lv.150 위의 곡선은 그 전에도 네 번 바뀌었다 — 레벨마다 「그 레벨을 지난 때의 값」을 냈다(모두 12-01 뒤의 값으로 치면 일찍 지난 사람에게 수십억을 더 준다).
+--   그때의 값(공지를 올린 때 — 한국 시각 · 공지 원문 notices.generated):
+--    A 11-11 20:21 ~ 23:41  1억 x 1.122^(L - 150)                 (Lv.200을 향한 길 · 그 전은 한 레벨 720억의 벽 — 아무도 넘지 못했다)
+--    B 11-11 23:41 ~ 11-27 04:14  1억 5,500만 x 1.122^(L - 150)    (윤슬 호수 준비 S403)
+--    C 11-27 04:14 ~ 11-28 00:30  B x 0.85(Lv.150 ~ 159만)        (요구량 15% 줄임 S525)
+--    D 11-28 00:30 ~ 12-01 23:03  1억 5,500만 x 1.136^(L - 150) x 0.85(150 ~ 159)   (백석 도성 S539)
+--    E 12-01 23:03 ~ 이번 퍼블리시  1억 5,500만 x 1.149^(L - 150) x 0.85(150 ~ 159) = Account.xpNeedBefore (태엽 고원 S573)
+--   그 레벨을 언제 지났는가 = 그 네 때의 저장본(로블록스 저장소가 키마다 한 시간에 한 판 · 덮어쓰인 날부터 30일 남긴다 — DataStore:GetVersionAtTimeAsync)의 캐릭터 레벨.
+--    서버가 들어올 때 읽는다(Account.xpHist — server world.luau). 값이 오른 때(A→B · C→D · D→E)는 한 시간 앞의 판(그때 덜 지난 것으로 → 비싼 쪽), 내린 때(B→C)는 그때의 판(→ 비싼 쪽) — 덜 주지 않게.
+--   읽지 못하면(저장소 오류 · Studio) 모두 E로 친다(S691 그대로 — 넉넉한 쪽). 다시 센 것이 지금보다 낮으면 지금 그대로(줄이지 않는다 — 사용자 "경험치도 자산").
 Account.XPFIX_ID = "xpfix150"
 function Account.xpNeedBefore(L: number): number
 	return math.floor(155000000 * 1.149 ^ (L - 150) * (if L < 160 then 0.85 else 1) + 0.5)
+end
+Account.XP_ERA_AT = { 1794408060, 1795720440, 1795793400, 1796133780 } -- A→B 11-11 23:41 · B→C 11-27 04:14 · C→D 11-28 00:30 · D→E 12-01 23:03(한국 시각 · 유닉스 초)
+Account.XP_READ_AT = { 1794408060 - 3600, 1795720440, 1795793400 - 3600, 1796133780 - 3600 } -- 저장본을 읽는 때(위 「덜 주지 않게」)
+function Account.xpNeedEra(era: number, L: number): number -- era 1 ~ 5 = A ~ E의 한 레벨(그때의 config/numbers.luau와 같은 셈)
+	local k = L - 150
+	local cut = if L < 160 then 0.85 else 1
+	if era == 1 then
+		return math.floor(100000000 * 1.122 ^ k + 0.5)
+	elseif era == 2 then
+		return math.floor(155000000 * 1.122 ^ k + 0.5)
+	elseif era == 3 then
+		return math.floor(155000000 * 1.122 ^ k * cut + 0.5)
+	elseif era == 4 then
+		return math.floor(155000000 * 1.136 ^ k * cut + 0.5)
+	end
+	return Account.xpNeedBefore(L)
+end
+-- 저장된 계정(아직 풀지 않은 것)에 보정할 캐릭터가 있는가: 표시가 없고 Lv.151 ~ 199인 캐릭터가 있다 → 서버가 저장본을 읽을지 정한다
+function Account.xpFixNeeded(data: any): boolean
+	if typeof(data) ~= "table" or typeof(data.chars) ~= "table" then
+		return false
+	end
+	if typeof(data.evGift) == "table" and data.evGift[Account.XPFIX_ID] ~= nil then
+		return false
+	end
+	for _, raw in data.chars do
+		local h = typeof(raw) == "table" and raw.hero
+		if typeof(h) == "table" and typeof(h.level) == "number" and h.level > N.MAX_LEVEL and h.level < N.LEVEL_CAP then
+			return true
+		end
+	end
+	return false
+end
+-- 네 때의 저장본에서 캐릭터마다 레벨을 모은다 — readAt(유닉스 초) → 읽었는가, 그때의 저장(없으면 nil = 그때 계정이 없었다)
+--  → { lv = { [1 ~ 4] = { [캐릭터 번호] = 레벨 } } } · 하나라도 읽지 못했으면 { fallback = true }
+function Account.xpHist(readAt: (number) -> (boolean, any)): any
+	local lv = {}
+	for i, at in Account.XP_READ_AT do
+		local ok, old = readAt(at)
+		if not ok then
+			return { fallback = true }
+		end
+		local m = {}
+		if typeof(old) == "table" and typeof(old.chars) == "table" then
+			for _, raw in old.chars do
+				if typeof(raw) == "table" and typeof(raw.id) == "number" and typeof(raw.hero) == "table" and typeof(raw.hero.level) == "number" then
+					m[raw.id] = math.floor(raw.hero.level)
+				end
+			end
+		end
+		lv[i] = m
+	end
+	return { lv = lv }
+end
+-- 캐릭터 하나의 보정: 지나온 레벨(150 ~ level - 1)마다 「그때 낸 값 - 새 필요량」의 합(0보다 작으면 0) · at = 네 때의 레벨 { [1 ~ 4] = 레벨 }(없으면 모두 E)
+function Account.xpCredit(level: number, at: { number }?): number
+	local credit = 0
+	for L = N.MAX_LEVEL, math.floor(level) - 1 do
+		local era = 5
+		if at then
+			local seen = 0
+			for i = 1, 4 do
+				seen = math.max(seen, at[i] or 0) -- (뒤의 때일수록 레벨이 낮지 않다)
+				if L < seen then
+					era = i
+					break
+				end
+			end
+		end
+		credit += Account.xpNeedEra(era, L) - N.xpNeed(L)
+	end
+	return math.max(0, credit)
 end
 -- 처음 판(37a8d15)이 곱한 몫 — 되돌릴 때 쓴다(그 뒤 S690에 Lv.175부터의 필요 경험치를 다시 바꿔 지금의 N.xpCut과 다르다: 그 판의 숫자를 여기에 박아 둔다)
 function Account.xpCutOld(L: number): number
@@ -635,19 +717,28 @@ function Account.xpCutUndo(acct): number
 	return n
 end
 
--- 위 XPFIX_ID의 보정: Lv.151 ~ 199 캐릭터에 지나온 레벨(150 ~ 지금 - 1)마다 옛 필요량 - 새 필요량을 더한다. 더해 준 캐릭터 수를 돌려준다
-function Account.xpFix(acct): number
-	if acct.evGift[Account.XPFIX_ID] then
+-- 위 XPFIX_ID의 보정: Lv.151 ~ 199 캐릭터에 Account.xpCredit(레벨마다 그때 낸 값 - 새 필요량)을 더한다. 더해 준 캐릭터 수를 돌려준다
+--  hist = 서버가 읽은 네 때의 레벨(Account.xpHist) · { fallback = true }면 모두 E로 · nil이면 하지 않는다(표시도 하지 않는다 — 들어올 때가 아닌 읽기:
+--  선물 · 관리 창이 계정을 읽고 저장해도 보정은 그 사람이 들어올 때 저장본과 함께 한 번)
+function Account.xpFix(acct, hist: any?): number
+	if acct.evGift[Account.XPFIX_ID] or typeof(hist) ~= "table" then
 		return 0
 	end
 	local n = 0
 	for _, c in acct.chars do
 		local h = c.hero
 		if typeof(h) == "table" and typeof(h.level) == "number" and typeof(h.xp) == "number" and h.level > N.MAX_LEVEL and h.level < N.LEVEL_CAP then
-			local credit = 0
-			for L = N.MAX_LEVEL, math.floor(h.level) - 1 do
-				credit += math.max(0, Account.xpNeedBefore(L) - N.xpNeed(L))
+			local at = nil
+			if typeof(hist.lv) == "table" then
+				at = {}
+				for i = 1, 4 do
+					at[i] = (hist.lv[i] or {})[c.id] or 0
+				end
 			end
+			local credit = Account.xpCredit(h.level, at)
+			-- 기록(저장하지 않는 칸 — 서버가 세계 기록 xpfix_1209에 옮겨 적는다: 누구의 어느 캐릭터가 몇 레벨에서 얼마를 받았나 · 네 때의 레벨)
+			acct.xpFixRows = acct.xpFixRows or {}
+			table.insert(acct.xpFixRows, { id = c.id, name = c.name, lv = math.floor(h.level), xp = math.floor(h.xp), add = credit, at = at or false })
 			if credit > 0 then
 				h.xp = math.floor(h.xp) + credit
 				n += 1
@@ -658,7 +749,7 @@ function Account.xpFix(acct): number
 	return n
 end
 
-function Account.unpack(data: any)
+function Account.unpack(data: any, xpHist: any?) -- xpHist = 경험치 보정의 네 때 레벨(들어올 때 서버가 읽은 것 — Account.xpHist · 아니면 nil)
 	if typeof(data) ~= "table" or typeof(data.chars) ~= "table" then
 		return nil
 	end
@@ -704,7 +795,7 @@ function Account.unpack(data: any)
 		end
 	end
 	Account.xpCutUndo(acct) -- 처음 판(37a8d15)이 줄인 경험치를 되돌린다(2026-12-09 S689 — 가진 경험치는 그대로: 위 XPCUT_ID)
-	Account.xpFix(acct) -- 이미 Lv.151 ~ 199인 캐릭터: 옛 필요량으로 올린 몫을 새 곡선으로 다시 세어 더 준다(S690 → S691 Lv.150부터 — 위 XPFIX_ID · 한 번)
+	Account.xpFix(acct, xpHist) -- 이미 Lv.151 ~ 199인 캐릭터: 지나온 레벨마다 그때 낸 값으로 다시 세어 더 준다(S690 → S691 Lv.150부터 → S692 그때의 값 — 위 XPFIX_ID · 들어올 때 한 번)
 	acct.market = Market.unpackBook(data.market) -- 경매장이 생기기 전의 저장 = 맡긴 것 없음
 	acct.att = Attend.unpack(data.att) -- 출석 · 업적이 생기기 전(2026-10-15)의 저장 = 새 판 · 아무것도 안 함
 	acct.cd = Countdown.unpack(data.cd) -- 겨울 카운트다운(2026-11-24 — 없거나 다른 해의 것이면 새 판)

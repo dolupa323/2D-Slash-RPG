@@ -1077,14 +1077,44 @@ function World.addPlayer(player)
 	end
 	-- 계정을 푸는 데서 오류가 나면(망가진 저장) 읽지 못한 것으로 친다 — 덮어쓰지 않고 다시 들어오라고 알린다(2026-10-18 검토: 오류로 멈춰 40초 동안 검은 화면이었다)
 	local acct = nil
+	-- 경험치 보정(2026-12-09 S692 — 사용자 "정확히해야지"): Lv.151 ~ 199 캐릭터가 있고 아직 보정하지 않은 계정은 곡선이 바뀐 네 때의 저장본을 읽어
+	--  레벨마다 그때 낸 값으로 다시 센다(shared sim/account.luau Account.xpHist · xpFix — 읽지 못하면 넉넉한 쪽)
+	local xpHist = nil
+	if data and Account.xpFixNeeded(data) then
+		local okH, res = pcall(Account.xpHist, function(at: number)
+			return Store.accountAt(player.UserId, at)
+		end)
+		xpHist = if okH then res else { fallback = true }
+		if xpHist.fallback then
+			warn(("[lune] %d의 경험치 보정: 저장본을 읽지 못해 12-01 뒤의 값으로 셌다"):format(player.UserId))
+		end
+		if sessions[player] ~= s then
+			return -- 읽는 사이에 나갔다(아무것도 저장하지 않았다 — 다음에 들어올 때 다시)
+		end
+	end
 	if data then
-		local okU, res = pcall(Account.unpack, data)
+		local okU, res = pcall(Account.unpack, data, xpHist)
 		if not okU then
 			warn("[lune] 계정을 풀지 못했다: " .. tostring(res))
 			cannotRead()
 			return
 		end
 		acct = res
+		-- 경험치 보정의 기록(S692): 세계 기록 xpfix_1209 = { { u = 사용자 번호, t = 때, fb = 저장본을 읽지 못했나, c = { { id, name, lv = 보정 전 레벨, xp = 보정 전 막대, add = 더한 경험치, at = 네 때의 레벨 } } } }
+		--  (관리자가 대시보드 「데이터 저장소」 LuneWorld_v1에서 본다 · 2,000줄까지)
+		if acct.xpFixRows then
+			local rows, fb, uid = acct.xpFixRows, xpHist and xpHist.fallback == true, player.UserId
+			acct.xpFixRows = nil
+			task.spawn(function()
+				Store.logAdd("xpfix_1209", function(old)
+					local list = if typeof(old) == "table" then old else {}
+					if #list < 2000 then
+						table.insert(list, { u = uid, t = os.time(), fb = fb, c = rows })
+					end
+					return list
+				end)
+			end)
+		end
 	end
 	local adopted = false
 	if not acct and not data then

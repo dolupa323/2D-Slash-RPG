@@ -95,6 +95,22 @@ function Store.loadAccount(userId: number): (any, boolean)
 	return memory.account[userId], false
 end
 
+-- 그 때(유닉스 초)의 계정 저장본을 읽는다(로블록스 저장소가 키마다 한 시간에 한 판 · 덮어쓰인 날부터 30일 남긴다 — GetVersionAtTimeAsync · 읽기 한도는 GetAsync와 같은 몫)
+--  → 읽었는가, 그때의 저장(그때 없었으면 nil). 저장소를 쓸 수 없으면(Studio의 메모리 모드) 읽지 못한 것(false) — 경험치 보정 S692(shared sim/account.luau Account.xpHist)
+function Store.accountAt(userId: number, at: number): (boolean, any)
+	local ds = getStore("account")
+	if not ds or offline then
+		return false, nil
+	end
+	local ok, result = try(function()
+		return (ds:GetVersionAtTimeAsync("acct_" .. userId, math.floor(at * 1000)))
+	end)
+	if not ok then
+		warn(("[lune] %d의 %d 때 저장본을 읽지 못했다: %s"):format(userId, at, tostring(result)))
+	end
+	return ok, if ok then result else nil
+end
+
 -- 계정을 저장한다. 됐으면 true.
 -- 저장의 차례(계정마다): 다시 해 보는 사이에 더 새로운 저장이 나왔으면 옛 것은 그만 쓴다 — 늦게 다시 쓴 옛 것이 새 것을 덮지 않게(2026-10-18 검토)
 local saveSeq: { [number]: number } = {}

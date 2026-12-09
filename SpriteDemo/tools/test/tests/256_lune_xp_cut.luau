@@ -4,10 +4,14 @@
 --  ★ 가진 경험치는 그대로(같은 날 사용자 "가지고있는경험치를 없애면 어떻게해" · "경험치도 자산") — 처음 판(37a8d15)이 줄여 둔 계정(evGift 표시 xpcut1209)은 한 번 되돌린다(Account.xpCutUndo)
 --  보정(S690 "이미 176을 찍은사람은 보정이 안들어가면 …" → S691 Lv.150부터): Lv.151 ~ 199 캐릭터에 지나온 레벨(150 ~ 지금 - 1)마다 옛 필요량 - 새 필요량을 더 준다(Account.xpFix)
 --   → Lv.150부터 번 경험치를 새 곡선으로 다시 센 레벨 · 남은 몫
+--  ★ S692(같은 날 사용자 "정확히해야지"): 지나온 레벨마다 「그 레벨을 지난 때의 값」(곡선이 바뀐 네 때 A ~ E — Account.xpNeedEra)으로 센다. 그때의 레벨은 서버가 저장본에서 읽는다(Account.xpHist).
+--   읽지 못하면 { fallback = true } = 모두 E(12-01 뒤의 값 — ③ ~ ⑥은 이것으로 본다) · hist 없이 읽은 계정(선물 · 관리 창)은 보정도 표시도 하지 않는다.
 --  ① 새 곡선 ② 역전 없음(필요 경험치 · 실제 시간) ③ 옛 저장 = 번 경험치를 새 곡선으로 다시 센 자리 ④ 사용자의 176 ⑤ 처음 판이 줄인 저장 · 두 번 하지 않는다 ⑥ 새 계정
+--  ⑦ 그때의 값 ⑧ 저장본에서 레벨 모으기 ⑨ 그때 값이 새 값보다 싸면 지금 그대로(줄이지 않는다) ⑩ hist 없이 읽으면 하지 않는다
 local N = req("ReplicatedStorage/shared/lune/config/numbers")
 local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
 local Account = req("ReplicatedStorage/shared/lune/sim/account")
+local FALLBACK = { fallback = true } -- (저장본을 읽지 못했을 때 — 모두 E)
 
 -- 퍼블리시된 2026-12-09 전의 필요 경험치(Lv.150부터 1억 5,500만 x 1.149^(L - 150) · Lv.150 ~ 159는 x 0.85 — 그때의 config/numbers.luau와 같은 셈)
 local function oldNeed(L: number): number
@@ -99,7 +103,7 @@ end
 
 -- ③ 옛 저장(표시 없음): 보정을 더하고, 들어오면 새 곡선으로 다시 센 레벨
 do
-	local acct = Account.unpack(save())
+	local acct = Account.unpack(save(), FALLBACK)
 	expect(acct ~= nil, "옛 저장을 읽는다")
 	eq(#acct.chars, #LEVELS, "캐릭터를 다 읽었다")
 	eq(acct.evGift[Account.XPBACK_ID], nil, "37a8d15를 거치지 않은 저장은 되돌릴 것도 없다")
@@ -122,7 +126,7 @@ do
 			eq(h.level, c[1], ("Lv.%d는 레벨 그대로"):format(c[1]))
 		end
 	end
-	local again = Account.unpack(Account.pack(acct))
+	local again = Account.unpack(Account.pack(acct), FALLBACK)
 	for i, c in acct.chars do
 		eq(again.chars[i].hero.xp, c.hero.xp, ("다시 읽어도 보정은 한 번 — %s"):format(c.name))
 	end
@@ -136,7 +140,7 @@ do
 	Account.add(before, "xpcold", "riven", Hero.pack(h), 0)
 	local data = Account.pack(before)
 	data.evGift = {} -- (패치 전의 저장)
-	local a = Account.unpack(data)
+	local a = Account.unpack(data, FALLBACK)
 	local ha = Hero.unpack(a.chars[1].id, a.chars[1].hero)
 	local paidOld, paidNew = 0, 0
 	for l = 150, 175 do
@@ -179,13 +183,13 @@ do
 			h.xp = math.floor(h.xp * Account.xpCutOld(h.level))
 		end
 	end
-	local acct = Account.unpack(data)
+	local acct = Account.unpack(data, FALLBACK)
 	eq(acct.evGift[Account.XPBACK_ID], Account.XPCUT_YEAR, "되돌렸다는 표시")
 	for i, c in LEVELS do
 		local want = oldXp(c) + (if c[1] > N.MAX_LEVEL and c[1] < N.LEVEL_CAP then credit(c[1]) else 0)
 		expect(math.abs(acct.chars[i].hero.xp - want) <= 2, ("Lv.%d: 줄었던 경험치가 돌아오고 보정까지(%d → %d)"):format(c[1], want, acct.chars[i].hero.xp))
 	end
-	local again = Account.unpack(Account.pack(acct))
+	local again = Account.unpack(Account.pack(acct), FALLBACK)
 	for i, c in acct.chars do
 		eq(again.chars[i].hero.xp, c.hero.xp, ("다시 읽어도 그대로 — %s"):format(c.name))
 	end
@@ -200,7 +204,7 @@ do
 	eq(kept[Account.XPBACK_ID], Account.XPCUT_YEAR, "옛 서버의 거르기를 지나도 되돌린 표시가 남는다")
 	eq(kept[Account.XPFIX_ID], Account.XPCUT_YEAR, "옛 서버의 거르기를 지나도 보정 표시가 남는다")
 	packed.evGift = kept
-	local third = Account.unpack(packed)
+	local third = Account.unpack(packed, FALLBACK)
 	for i, c in acct.chars do
 		eq(third.chars[i].hero.xp, c.hero.xp, ("옛 서버를 거친 저장도 그대로 — %s"):format(c.name))
 	end
@@ -216,5 +220,124 @@ do
 	local back = Account.unpack(Account.pack(acct))
 	eq(back.chars[1].hero.xp, 12345678, "새 계정의 Lv.185 경험치 그대로")
 	eq(Account.xpCutUndo(back), 0, "되돌릴 것이 없다")
-	eq(Account.xpFix(back), 0, "보정할 것이 없다")
+	eq(Account.xpFix(back, FALLBACK), 0, "보정할 것이 없다")
+end
+
+-- ⑦ 그때의 값(공지 원문의 다섯 때 — 그때의 config/numbers.luau와 같은 셈)
+do
+	eq(Account.xpNeedEra(1, 150), 100000000, "A(11-11 20:21 ~ 23:41) Lv.150 = 1억")
+	eq(Account.xpNeedEra(2, 150), 155000000, "B(~ 11-27 04:14) Lv.150 = 1억 5,500만")
+	eq(Account.xpNeedEra(3, 150), 131750000, "C(~ 11-28 00:30) Lv.150 = 1억 5,500만 x 0.85")
+	eq(Account.xpNeedEra(3, 160), Account.xpNeedEra(2, 160), "C의 Lv.160은 B와 같다(15%는 159까지)")
+	eq(Account.xpNeedEra(4, 165), math.floor(155000000 * 1.136 ^ 15 + 0.5), "D(~ 12-01 23:03) Lv.165 = 1억 5,500만 x 1.136^15")
+	eq(Account.xpNeedEra(5, 175), Account.xpNeedBefore(175), "E = 12-01 뒤의 값")
+	for i = 2, 4 do
+		expect(Account.XP_ERA_AT[i] > Account.XP_ERA_AT[i - 1], "때의 차례")
+	end
+	eq(Account.XP_READ_AT[1], Account.XP_ERA_AT[1] - 3600, "값이 오른 때는 한 시간 앞의 판을 읽는다")
+	eq(Account.XP_READ_AT[2], Account.XP_ERA_AT[2], "값이 내린 때(15%)는 그때의 판")
+	-- 캐릭터: 11-11 23:41에 152 · 11-27 04:14에 163 · 11-28 00:30에 166 · 12-01 23:03에 171 → 지금 176
+	local at = { 152, 163, 166, 171 }
+	local paid, want = 0, 0
+	for l = 150, 175 do
+		local era = if l < 152 then 1 elseif l < 163 then 2 elseif l < 166 then 3 elseif l < 171 then 4 else 5
+		paid += Account.xpNeedEra(era, l)
+		want += Account.xpNeedEra(era, l) - N.xpNeed(l)
+	end
+	eq(Account.xpCredit(176, at), want, ("176: 레벨마다 그때 낸 값 - 새 값 = %.1f억"):format(want / 1e8))
+	local eAll = Account.xpCredit(176, nil)
+	expect(Account.xpCredit(176, at) < eAll, ("그때의 값으로 세면 모두 12-01 뒤의 값으로 센 것(%.1f억)보다 적다(%.1f억)"):format(eAll / 1e8, want / 1e8))
+	-- 들어오면: 150부터 그때 낸 값의 합(paid)을 새 곡선으로 번 사람과 같은 자리
+	local acct = Account.new()
+	local h = Hero.new(1, "riven")
+	h.level, h.xp = 176, 0
+	Account.add(acct, "xpcera", "riven", Hero.pack(h), 0)
+	local data = Account.pack(acct)
+	data.evGift = {}
+	local id = data.chars[1].id
+	local hist = { lv = { { [id] = 152 }, { [id] = 163 }, { [id] = 166 }, { [id] = 171 } } }
+	local a = Account.unpack(data, hist)
+	eq(a.evGift[Account.XPFIX_ID], Account.XPCUT_YEAR, "보정 표시")
+	eq(a.xpFixRows and a.xpFixRows[1].add, want, "기록: 더한 경험치")
+	eq(a.xpFixRows[1].lv, 176, "기록: 보정 전 레벨")
+	eq(a.xpFixRows[1].at[2], 163, "기록: 네 때의 레벨")
+	eq(Account.pack(a).xpFixRows, nil, "기록은 계정에 저장하지 않는다(서버가 세계 기록에 옮긴다)")
+	local ha = Hero.unpack(a.chars[1].id, a.chars[1].hero)
+	local hc = Hero.new(1, "riven")
+	hc.level, hc.xp = 150, 0
+	Hero.gainXp(hc, paid)
+	eq(ha.level, hc.level, ("그때 낸 %.1f억을 새 곡선으로 → Lv.%d"):format(paid / 1e8, hc.level))
+	expect(math.abs(ha.xp - hc.xp) <= 1, ("같은 남은 몫(%.1f%%)"):format(ha.xp / N.xpNeed(ha.level) * 100))
+	expect(ha.level >= 176, "176보다 내려가지 않는다")
+end
+
+-- ⑧ 저장본에서 레벨 모으기(Account.xpHist) · 보정할 계정인가(Account.xpFixNeeded)
+do
+	local reads = {}
+	local function fake(at: number)
+		table.insert(reads, at)
+		if at == Account.XP_READ_AT[1] then
+			return true, nil -- 그때 계정이 없었다
+		end
+		return true, { chars = { { id = 1, hero = { level = 150 + #reads } }, { id = 2, hero = { level = 120 } }, { id = "x", hero = {} } } }
+	end
+	local hist = Account.xpHist(fake)
+	eq(#reads, 4, "네 때를 읽는다")
+	eq(reads[3], Account.XP_READ_AT[3], "읽는 때의 차례")
+	eq(next(hist.lv[1]), nil, "그때 없던 계정 = 빈 칸")
+	eq(hist.lv[2][1], 152, "캐릭터 1의 둘째 때 레벨")
+	eq(hist.lv[4][2], 120, "캐릭터 2")
+	local bad = Account.xpHist(function(at: number)
+		if at == Account.XP_READ_AT[2] then
+			return false, nil
+		end
+		return true, nil
+	end)
+	eq(bad.fallback, true, "하나라도 읽지 못하면 넉넉한 쪽(모두 E)")
+	-- 빈 칸(그때 없던 캐릭터) = 그 뒤에 지난 레벨 → 뒤의 때의 값
+	eq(Account.xpCredit(160, { 0, 0, 0, 0 }), Account.xpCredit(160, nil), "네 때 모두 없으면 모두 E")
+	local d = save()
+	expect(Account.xpFixNeeded(d), "Lv.151 ~ 199가 있고 표시가 없으면 읽는다")
+	d.evGift = { [Account.XPFIX_ID] = Account.XPCUT_YEAR }
+	expect(not Account.xpFixNeeded(d), "표시가 있으면 읽지 않는다")
+	local low = Account.new()
+	local hl = Hero.new(1, "riven")
+	hl.level = 150
+	Account.add(low, "xpclow", "riven", Hero.pack(hl), 0)
+	local dl = Account.pack(low)
+	dl.evGift = {}
+	expect(not Account.xpFixNeeded(dl), "Lv.150까지만 있으면 읽지 않는다")
+end
+
+-- ⑨ 그때 값이 새 값보다 쌌으면(A — 1억 x 1.122) 다시 센 것이 지금보다 낮다 → 지금 그대로(줄이지 않는다)
+do
+	local acct = Account.new()
+	local h = Hero.new(1, "riven")
+	h.level, h.xp = 170, 12345
+	Account.add(acct, "xpccheap", "riven", Hero.pack(h), 0)
+	local data = Account.pack(acct)
+	data.evGift = {}
+	local id = data.chars[1].id
+	local paid, newSum = 0, 0
+	for l = 150, 169 do
+		paid += Account.xpNeedEra(1, l)
+		newSum += N.xpNeed(l)
+	end
+	expect(paid < newSum, ("A로 낸 %.1f억 < 새 곡선 150 → 170 %.1f억"):format(paid / 1e8, newSum / 1e8))
+	eq(Account.xpCredit(170, { 170, 170, 170, 170 }), 0, "보정 0(빼지 않는다)")
+	local a = Account.unpack(data, { lv = { { [id] = 170 }, { [id] = 170 }, { [id] = 170 }, { [id] = 170 } } })
+	local ha = Hero.unpack(a.chars[1].id, a.chars[1].hero)
+	eq(ha.level, 170, "Lv.170 그대로")
+	eq(ha.xp, 12345, "경험치 그대로")
+end
+
+-- ⑩ hist 없이 읽은 계정(선물 · 관리 창이 저장된 계정을 읽을 때): 보정도 표시도 하지 않는다 — 그 사람이 들어올 때 한 번
+do
+	local a = Account.unpack(save())
+	eq(a.evGift[Account.XPFIX_ID], nil, "표시 없음")
+	for i, c in LEVELS do
+		eq(a.chars[i].hero.xp, oldXp(c), ("Lv.%d 경험치 그대로"):format(c[1]))
+	end
+	local b = Account.unpack(Account.pack(a), FALLBACK)
+	eq(b.evGift[Account.XPFIX_ID], Account.XPCUT_YEAR, "그 뒤 들어올 때 보정")
 end
