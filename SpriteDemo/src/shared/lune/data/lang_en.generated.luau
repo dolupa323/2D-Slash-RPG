@@ -9447,5 +9447,7 @@ return {
 		["내 순위 {n}등 밖"] = "My Rank: Below {1}",
 		["바인드 면역 {t}"] = "Bind Immune {1}",
 		["날아가기"] = "Fly",
+		["레벨 업 — 캐릭터 앞(글자 · 반짝임)"] = "Level Up — in front of the hero (title · sparkles)",
+		["레벨 업 — 캐릭터 뒤(빛기둥)"] = "Level Up — behind the hero (pillar of light)",
 	},
 }

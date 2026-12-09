@@ -28,4 +28,9 @@ end
 table.sort(miss)
 expect(count > 3000, ("훑은 한국어 글 %d개"):format(count))
 expect(#miss == 0, ("영문이 나오지 않는 데이터의 글 %d개(데이터의 한국어 글 %d개 가운데): %s"):format(#miss, count, table.concat(miss, " | ", 1, math.min(#miss, 12))))
+local cut = {}
+for s in Lang.cut do
+	table.insert(cut, s)
+end
+expect(#cut == 0, ("데이터의 글은 일의 끝(Lang.BUDGET — 2026-12-10)에 닿지 않는다: %d개 %s"):format(#cut, table.concat(cut, " | ", 1, math.min(#cut, 5))))
 Lang.set("ko")

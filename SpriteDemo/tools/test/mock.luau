@@ -217,6 +217,10 @@ local function requireMock(target)
 					SWEEP_MISSING[k] = SWEEP_MISSING[k] or SWEEP_TEST
 				end
 			end
+			for k in Lang.cut do -- 일의 끝(Lang.BUDGET — 2026-12-10)에 닿아 찾다가 그만둔 글: 게임의 글이면 끝이 너무 낮다
+				SWEEP_LANGCUT = SWEEP_LANGCUT or {}
+				SWEEP_LANGCUT[k] = SWEEP_LANGCUT[k] or SWEEP_TEST
+			end
 			if Lang.hasHangul(out) and not Lang.missing[text] then -- 반만 바뀐 글(2026-11-16): 틀은 맞았는데 채운 값이 한글로 남았다
 				SWEEP_PART = SWEEP_PART or {}
 				SWEEP_PART[text] = SWEEP_PART[text] or (SWEEP_TEST .. " | " .. text .. "  =>  " .. out)
@@ -423,6 +427,17 @@ function runTest(name, fn)
 	print(("[%s] 검사 %d개, 실패 %d개"):format(name, total - before, failed - beforeFailed))
 end
 function finish()
+	if LANG_SWEEP then
+		local lc = {}
+		for k, where in SWEEP_LANGCUT or {} do
+			table.insert(lc, where .. " | " .. (string.gsub(k, "\n", "\\n")))
+		end
+		table.sort(lc)
+		print(("== 바꾸다 일의 끝에 닿은 글 %d개(Lang.BUDGET) =="):format(#lc))
+		for _, line in lc do
+			print("  LANGCUT " .. line)
+		end
+	end
 	if LANG_SWEEP or CUT_SWEEP then
 		local cuts = {}
 		for k, where in SWEEP_CUT do

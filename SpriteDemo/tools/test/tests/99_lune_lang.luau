@@ -55,6 +55,24 @@ eq(Lang.t("클라 — 영구 정지했다"), "클라 — permanently banned", "�
 eq(Lang.missing["클라"], nil, "채운 사람 이름은 못 바꾼 것으로 적지 않는다")
 eq(Lang.t("빼어난 큰 도끼 8마리"), "Superb Greataxe ×8", "숫자 자리({n})는 숫자만 — 이름 자리가 「빼어난 큰 도끼」 모두를 잡는다(「포자 ×주머니 8」이 되지 않게)")
 eq(Lang.t("큰 도끼 달래!"), "Dallae's Greataxe!", "짧게 잡아 못 바꾸면(「큰」 · 「도끼 달래」) 길게 잡아 다시")
+-- 다시 찾지 않는다 · 일의 끝(2026-12-10 — 대시보드 오류 「lang:229 · 264 · 300 · 307: Script timeout」 12-08부터): 못 바꾼 글은 그릴 때마다 처음부터 다시 찾았고
+--  사전에 없는 긴 글은 글이 길수록 제곱으로 오래 걸렸다(폰이 15초 넘게 멈췄다)
+do
+	local long = string.rep("오늘 같이 사냥 가실 분 구해요 ", 30) -- (사전에 없는 180낱말 — 끝이 없으면 낱말 묶음만 13만 바이트를 본다)
+	local t0 = os.clock()
+	local first = Lang.t(long)
+	local t1 = os.clock()
+	for _ = 1, 50 do
+		Lang.t(long)
+	end
+	local t2 = os.clock()
+	eq(first, long, "사전에 없는 긴 글은 그대로")
+	expect(Lang.cut[long] == true, "긴 글은 일의 끝에 닿아 그만둔다(Lang.cut)")
+	expect(t2 - t1 < 0.01, ("못 바꾼 글을 50번 더 그려도 다시 찾지 않는다 — %.4f초"):format(t2 - t1))
+	expect(t1 - t0 < 0.5, ("처음 한 번도 오래 걸리지 않는다 — %.3f초"):format(t1 - t0))
+	eq(Lang.t("빼어난 Lv.20 큰 도끼"), "Superb Lv.20 Greataxe", "끝에 닿은 뒤에도 다른 글은 처음부터 다 찾는다")
+	eq(Lang.cut["빼어난 Lv.20 큰 도끼"], nil, "짧은 글은 끝에 닿지 않는다")
+end
 local Format = req("ReplicatedStorage/shared/lune/ui/format")
 eq(Format.short(12000), "12K", "영문의 큰 수: 1.2만 → 12K")
 eq(Format.short(1500000), "1.5M", "150만 → 1.5M")

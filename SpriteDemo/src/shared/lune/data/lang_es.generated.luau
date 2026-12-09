@@ -9446,5 +9446,7 @@ return {
 		["내 순위 {n}등 밖"] = "Mi puesto: más allá del {1}",
 		["바인드 면역 {t}"] = "Inmune a Atadura {1}",
 		["날아가기"] = "Volar",
+		["레벨 업 — 캐릭터 앞(글자 · 반짝임)"] = "Subida de nivel: delante del héroe (título · destellos)",
+		["레벨 업 — 캐릭터 뒤(빛기둥)"] = "Subida de nivel: detrás del héroe (columna de luz)",
 	},
 }

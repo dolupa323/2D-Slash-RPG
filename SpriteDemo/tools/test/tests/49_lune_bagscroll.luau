@@ -178,6 +178,7 @@ do
 	-- 소비 탭의 물약
 	expect(BagWindow.canPeek(true, false, false, nil, "bag", "use", false, false), "셈: 마우스 · 빈 상세 · 소비 탭")
 	expect(not BagWindow.canPeek(true, false, false, nil, "bag", "cash", false, false), "셈: 캐시 탭은 아니다")
+	expect(not BagWindow.canPeek(true, false, false, nil, "bag", "title", false, false), "셈: 칭호 탭은 아니다(가방의 칸 목록이 없다 — 2026-12-10 대시보드 오류 bagWindow:942)")
 	expect(not BagWindow.canPeek(true, false, false, nil, "bag", "gear", true, false), "셈: 끄는 중은 아니다")
 	expect(not BagWindow.canPeek(true, false, true, nil, "bag", "gear", false, false), "셈: 여러 개 분해 중은 아니다")
 	expect(not BagWindow.canPeek(true, true, false, "bag", "bag", "gear", false, false), "셈: 고른 것이 있으면 아니다")

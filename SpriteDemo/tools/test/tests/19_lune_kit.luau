@@ -192,6 +192,21 @@ do
 	eq(Kit.chargeTime(hc, "ax_slam"), core.per.ax_slam * core.levels, "대지 강타를 끝까지 모으는 시간")
 	eq(Kit.chargeTime(hc, "ax_combo"), core.per.ax_combo * core.levels, "도끼 내려찍기를 끝까지 모으는 시간")
 	eq(Kit.chargeTime(hc, "ax_dash"), 0, "돌진은 모을 수 없다")
+	-- 다른 직업(2026-12-10 — 대시보드 오류 「kit:413: attempt to index number with 'rv_fan'」 하루 800번 남짓): 리븐의 core.per는 숫자(표식의 세기)라
+	--  폰의 단추를 누르고 있을 때 이어 쓸지 묻는 셈(boot repeats → chargeTime)이 끊겼다 — 어느 직업의 어느 1차 기술이든 끊기지 않고 0 · 0단계
+	for class, kd in KIT do
+		local ho = Hero.new(2, class)
+		ho.skills[kd.core.id] = 10
+		for _, id in kd.skills do
+			local okT, tm = pcall(Kit.chargeTime, ho, id)
+			local okC, lvC = pcall(Kit.charge, ho, id, 5)
+			local okA, mulA = pcall(Kit.chargeAt, ho, 2, id)
+			expect(okT and okC and okA, ("%s %s: 모으기 셈이 끊기지 않는다 — %s"):format(class, id, tostring(if not okT then tm elseif not okC then lvC else mulA)))
+			if class ~= "axion" then
+				expect(okT and tm == 0 and okC and lvC == 0, ("%s %s: 모을 수 없다(0초 · 0단계)"):format(class, id))
+			end
+		end
+	end
 	-- 모은 한 방 = 모으지 않은 한 방 x (쓰는 시간 + 단계 x per) ÷ 쓰는 시간 x (1 + 단계 x bonus) — 끝까지 모으면 초당 피해가 1 + 단계 x bonus배(2026-10-28 사용자 "시간을 생각해서 dps 계산을해서")
 	local function timeOf(id)
 		local t = 0

@@ -133,7 +133,8 @@ BagWindow.purse = purse
 -- 마우스를 올린 칸의 정보를 띄우는가(셈만 — 시험이 본다 · 장비 창도 쓴다): 칸에 것이 있고 · 고른 것 · 여러 개 분해가 없고 · 다른 창(owner가 아닌 것)의 상세가 떠 있지 않고 ·
 --  캐시 탭이 아니고 · 끌지 않고 · 마우스(손가락 아님)
 function BagWindow.canPeek(has: boolean, selected: boolean, bulkOn: boolean, detailOwner: string?, owner: string, tabKey: string, dragging: boolean, touch: boolean): boolean
-	return has and not selected and not bulkOn and (detailOwner == nil or detailOwner == owner) and tabKey ~= "cash" and not dragging and not touch
+	-- (칭호 탭도 아니다 — 2026-12-10 대시보드 오류 「bagWindow:942: attempt to index nil with number」: 칭호 탭(12-05)은 가방의 칸 목록이 없어 bag.title이 없다)
+	return has and not selected and not bulkOn and (detailOwner == nil or detailOwner == owner) and tabKey ~= "cash" and tabKey ~= "title" and not dragging and not touch
 end
 
 BagWindow.onOpen = nil :: (() -> ())? -- 창을 열었다(boot — 새로 들어온 더 좋은 장비를 본 것으로 적고 가방 단추의 점을 끈다: 2026-12-02)
@@ -939,7 +940,8 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 			end
 			-- 마우스를 올린 칸(위의 peek): 정보만(단추 없음 · 닫기 = 올린 것을 푼다)
 			local pin = ItemDetail.pinned()
-			local pe = if peek and peek.tab == key() and ui.detail == nil and (pin == nil or pin == "bag") then bag[peek.tab][peek.slot] else nil
+			local plist = if peek then bag[peek.tab] else nil -- (가방의 칸 목록이 있는 탭만 — 위 canPeek)
+			local pe = if peek and plist and peek.tab == key() and ui.detail == nil and (pin == nil or pin == "bag") then plist[peek.slot] else nil
 			if pe then
 				local pspec = { item = pe, buttons = {}, peek = true, onClose = function()
 					peek = nil

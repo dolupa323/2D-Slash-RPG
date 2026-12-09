@@ -18,6 +18,13 @@ local templates = nil :: { any }?
 local fragPre, fragSuf = {} :: { any }, {} :: { any } -- 앞 조각 · 뒤 조각(load가 채운다)
 local memo = {} :: { [string]: string }
 local memoN = 0
+-- 한 글을 바꾸는 데 쓰는 일의 끝(2026-12-10 — 크리에이터 대시보드 오류 보고: lang:218 · 229 · 264 · 300 · 307의 「Script timeout: exhausted allowed execution time」가
+--  12-08부터 하루 스무 번 넘게 — 폰이 15초 넘게 멈췄다가 끊겼다): 사전에 없는 긴 한국어 글(사람이 지은 이름 · 길드의 글 …)은 틀 · 나누기 · 낱말 묶음을 모두 거쳐
+--  글이 길수록 제곱으로 오래 걸렸다(60낱말 = PC에서 0.17초 · 폰은 몇 배). one()이 본 글의 길이(바이트)를 더해 이 끝을 넘으면 더 찾지 않는다(그때까지 나온 버금 · 없으면 그대로).
+--  게임 자료의 글은 가장 많이 든 것이 3,447 — 끝은 그 6배쯤(제가 정한 것)
+Lang.BUDGET = 20000
+local work = 0
+Lang.cut = {} :: { [string]: boolean } -- 끝에 닿아 그만둔 글(시험이 본다)
 
 local function hasHangul(s: string): boolean
 	return string.find(s, "[\234-\237][\128-\191][\128-\191]") ~= nil or string.find(s, "\227\132[\177-\191]") ~= nil or string.find(s, "\227\133[\128-\163]") ~= nil
@@ -187,6 +194,10 @@ local translate
 local try -- (아래에서 채운다 — 틀의 채운 값을 바꿀 때 쓴다)
 -- 한 조각(나누지 않고): 사전 → 앞뒤를 뗀 사전 → 틀
 local function one(s: string): string?
+	work += #s
+	if work > Lang.BUDGET then
+		return nil
+	end
 	local key, vals = norm(s)
 	local en = D.words[key]
 	if en then
@@ -285,6 +296,9 @@ try = function(s: string): string?
 	if hit and not hasHangul(hit) then
 		return hit
 	end
+	if work > Lang.BUDGET then
+		return nil -- (끝에 닿았다 — 위 Lang.BUDGET)
+	end
 	-- 답을 고른다(2026-11-16): 한글이 남지 않는 답이 나오면 그것 — 한글이 남는 답(반만 바뀐 글)은 버금으로 두고 다음 길을 더 본다
 	local second = nil :: string?
 	local function take(c: string?): string?
@@ -351,7 +365,7 @@ try = function(s: string): string?
 		end
 	end
 	out = out or second
-	if out then
+	if out and work <= Lang.BUDGET then -- (끝에 닿은 뒤의 답은 외우지 않는다 — 그 조각만 따로 그릴 때는 처음부터 다 찾게)
 		memoN += 1
 		if memoN > 20000 then
 			table.clear(memo)
@@ -366,8 +380,18 @@ translate = function(s: string): string
 	if Lang.code == "ko" or s == "" or Lang.KEEP[s] or not hasHangul(s) then
 		return s
 	end
+	-- 한 번 바꾼 글은 다시 찾지 않는다 — 못 바꿔 그대로 둔 글도(2026-12-10: 전에는 위 try가 한글이 남는 답을 건너뛰어, 못 바꾼 글은 그릴 때마다
+	--  처음부터 다시 찾았다 — 한 칸을 그리는 데 줄이기 · 재기 · 나누기로 6~7번)
+	local hit = memo[s]
+	if hit then
+		return hit
+	end
 	load()
+	work = 0
 	local out = try(s)
+	if work > Lang.BUDGET then
+		Lang.cut[s] = true
+	end
 	if not out then
 		Lang.missing[s] = true
 		out = s

@@ -375,11 +375,19 @@ local function firstTime(skillId: string): number
 	return t
 end
 
+-- 그 기술의 한 단계가 모이는 시간(힘 모으기 — 액시온의 core.per = { 기술 = 초 }). 모을 수 없으면 nil
+--  (2026-12-10 — 크리에이터 대시보드 오류 보고: 「kit:413: attempt to index number with 'rv_fan' · 'rv_double'」 하루 800번 남짓): 리븐의 core.per는 숫자(터질 때 표식 하나의 세기 — 다른 뜻)라
+--  폰의 스킬 단추를 누르고 있을 때 이어 쓸지 묻는 셈(boot repeats → chargeTime)이 그 숫자를 표로 읽다 끊겼다 — 리븐은 폰에서 초승 베기 · 이중 베기를 누르고 있어도 한 번만 나갔다
+local function perOf(core, skillId: string): number?
+	local per = core.per
+	return if type(per) == "table" then per[skillId] else nil
+end
+
 -- 그 기술을 held초 동안 모았을 때: 단계 · 피해의 배수 · 더 닿는 거리(도트). 모을 수 없는 기술 · 배우지 않았으면 0 · 1 · 0
 --  from = 이 단계에서 모으기 시작한다(넘치는 힘 — 끝까지 모은 강타를 맞힌 직후의 강타는 2단계부터 · 2026-10-28)
 function Kit.charge(h, skillId: string, held: number, from: number?): (number, number, number)
 	local core = KIT[h.class].core
-	local per = core.per and core.per[skillId]
+	local per = perOf(core, skillId)
 	local lv = h.skills[core.id] or 0
 	if not per or lv < 1 then
 		return 0, 1, 0
@@ -410,7 +418,7 @@ end
 -- 그 기술을 가장 오래 모으는 시간(초 — 모을 수 없으면 0)
 function Kit.chargeTime(h, skillId: string): number
 	local core = KIT[h.class].core
-	local per = core.per and core.per[skillId]
+	local per = perOf(core, skillId)
 	if not per or (h.skills[core.id] or 0) < 1 then
 		return 0
 	end
@@ -420,7 +428,7 @@ end
 -- 1차의 그 기술을 그 단계로 쳤을 때의 피해의 배수 · 더 닿는 거리(서버가 단계를 따로 정했을 때 — 넘치는 힘)
 function Kit.chargeAt(h, level: number, skillId: string): (number, number)
 	local core = KIT[h.class].core
-	local per = core.per and core.per[skillId]
+	local per = perOf(core, skillId)
 	if not per then
 		return 1, 0
 	end
