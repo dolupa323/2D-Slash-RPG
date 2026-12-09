@@ -77,9 +77,19 @@ do
 	local old = Account.pack(Account.new())
 	old.evGift = nil
 	local b2 = Account.unpack(old)
-	expect(b2 ~= nil and next(b2.evGift) == nil, "그 전의 저장 = 아직 안 받음")
+	-- (evGift에는 경험치 보정을 한 번 했다는 표시 xpfix150 · xpcut1209 · xpback1209도 든다 — 2026-12-09 S689 · S690 · S691 sim/account.luau: 선물만 센다)
+	local function gifts(t)
+		local n = 0
+		for id in t do
+			if id ~= Account.XPFIX_ID and id ~= Account.XPCUT_ID and id ~= Account.XPBACK_ID then
+				n += 1
+			end
+		end
+		return n
+	end
+	expect(b2 ~= nil and gifts(b2.evGift) == 0, "그 전의 저장 = 아직 안 받음")
 	local bad = Account.pack(Account.new())
 	bad.evGift = { pepero = "x", [string.rep("a", 30)] = 2026 }
 	local b3 = Account.unpack(bad)
-	expect(b3 ~= nil and next(b3.evGift) == nil, "이상한 값은 버린다")
+	expect(b3 ~= nil and gifts(b3.evGift) == 0, "이상한 값은 버린다")
 end

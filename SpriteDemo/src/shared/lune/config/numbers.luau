@@ -10,7 +10,7 @@ local N = {}
 N.MAX_LEVEL = MAX
 -- 레벨의 진짜 상한(2026-11-05 사용자 "만렙은 200 이고 절대 레벨업이 불가능한수준으로 151을 찍는것도 불가능하게") · Lv.150부터 다음 레벨까지의 경험치. MAX_LEVEL(150)은 만렙의 기록 · 칭호 · 순위 · 곡선의 기준 그대로
 N.LEVEL_CAP = D.LEVEL_CAP or MAX
-N.XP_TOP = D.XP_TOP or { first = 1e8, ratio = 1.122 } -- Lv.150부터 한 레벨 = first x ratio^(L - 150)(2026-11-11 벽을 풀었다 — 공방 jobs.js: 별 · 룬 · 쿠폰 · 패스를 다 쓰는 24시간 사냥으로 150 → 200 약 90일 · 그 전 XP_WALL 720억)
+N.XP_TOP = D.XP_TOP or { first = 1e8, ratio = 1.122 } -- Lv.150부터 한 레벨 = first x ratio^(L - 150) · knee부터 앞 레벨 x ratio2(2026-12-09 S691 — 아래 N.xpNeed) (2026-11-11 벽을 풀었다 — 공방 jobs.js: 별 · 룬 · 쿠폰 · 패스를 다 쓰는 24시간 사냥으로 150 → 200 약 90일 · 그 전 XP_WALL 720억)
 N.data = D
 
 local function round(v: number): number
@@ -91,9 +91,17 @@ function N.xpCut(L: number): number
 	end
 	return 1
 end
-function N.xpNeed(L: number): number -- 다음 레벨까지 필요한 경험치(Lv.150부터는 XP_TOP의 곡선 — 2026-11-11 · 공방 numbers.js xpTop과 같은 셈)
+-- Lv.150부터 한 레벨(2026-12-09 S691 사용자 "150이후부터 200이 엄청 빡세 그냥 전체적으로 줄이고 … 200찍는데 한 3개월 … 역전현상은 벌어져서는 안되는거고" — 공방 jobs.js XP_TOP):
+--  first(1억) x ratio(1.138)^(L - 150) · knee(178)부터는 앞 레벨 x ratio2(1.068). 150 1.0억 · 160 3.6억 · 170 13.3억 · 180 40.0억 · 190 77.1억 · 199 139.5억(그 전 1,399.6억)
+--  실제 사냥 하루 6시간으로 150 → 200 약 91일(그 전 약 477일) · 매 레벨 앞 레벨보다 크다. XP_CUT은 Lv.149까지만(150부터는 이 곡선 그대로).
+--  이미 지난 레벨은 sim/account.luau Account.xpFix가 옛 필요량과의 차이를 경험치로 더해 새 곡선으로 다시 센다
+function N.xpNeed(L: number): number -- 다음 레벨까지 필요한 경험치(공방 numbers.js xpNeed · xpTop과 같은 셈)
 	if L >= MAX then
-		return round(N.XP_TOP.first * N.XP_TOP.ratio ^ (L - MAX) * N.xpCut(L))
+		local T = N.XP_TOP
+		if T.knee and L >= T.knee then
+			return round(N.xpNeed(T.knee - 1) * T.ratio2 ^ (L - T.knee + 1))
+		end
+		return round(T.first * T.ratio ^ (L - MAX))
 	end
 	return round(N.killsAt(L) * N.mobXp(L) * (D.XP_EASE or 1) * N.xpCut(L)) -- XP_EASE = Lv.1 ~ 149의 몫(2026-11-06 「150레벨까지 조금 완화」 — 0.8 · 공방 numbers.js)
 end
