@@ -10,6 +10,10 @@ return {
 	XP_CUT = {
 		{ below = 120, k = 0.75 },
 		{ below = 160, k = 0.85 },
+		{ below = 170, k = 1 },
+		{ below = 180, k = 0.9 },
+		{ below = 190, k = 0.85 },
+		{ below = 200, k = 0.8 },
 	},
 	CURVE = {
 		T0 = 0.5,
