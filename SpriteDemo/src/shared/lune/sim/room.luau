@@ -944,6 +944,9 @@ function Room:stepPresence(heroes)
 	end
 end
 
+-- 경고를 보고 뛰면 피하는 패턴(jumpDodge)에서 「뛰었다」로 치는 높이(바닥에서 몇 점 — 2026-12-10 S699 · 제가 정한 것: 한 번 뛰면 0.03초 만에 넘는다)
+local HOP_UP = 8
+
 -- 그 자리(바닥 mob.y · 가로 lo~hi · 바닥에서 위로 up)에 그 사람의 발이 걸리는가 — 발이 up보다 높이 떠 있으면 걸리지 않는다(낮은 것은 뛰어서 넘는다)
 local function inZone(mob, h, lo: number, hi: number, up: number): boolean
 	return h.alive and h.x >= lo - HERO_W and h.x <= hi + HERO_W and mob.y - h.y < up and h.y <= mob.y + 4
@@ -955,7 +958,7 @@ function Room:bossStrike(mob, p, heroes, events)
 		local x0, x1 = mob.x + mob.dir * p.zone.from, mob.x + mob.dir * p.zone.to
 		local lo, hi = math.min(x0, x1), math.max(x0, x1)
 		for _, h in heroes do
-			if inZone(mob, h, lo, hi, p.zone.up) then
+			if inZone(mob, h, lo, hi, p.zone.up) and not (p.jumpDodge and mob.hopped and mob.hopped[h.id]) then
 				self:hurtHero(events, h, mob, p.mul, p.kill)
 			end
 		end
@@ -1069,6 +1072,7 @@ function Room:bossBegin(mob, i: number, quick: number?, target)
 	end
 	mob.state, mob.t, mob.pat, mob.quick = "tell", 0, i, quick or 1
 	mob.landed, mob.alt = false, 0
+	mob.hopped = nil -- 경고가 뜬 동안 뛰어오른 사람(jumpDodge — 2026-12-10 S699)
 	mob.slide = if quick then mob.chainStep or 0 else 0
 	if S.fixed then
 		mob.dir = p.side or mob.dir -- 걷지도 돌아보지도 않는 보스(용암 거인): 패턴이 쪽을 정한다(왼팔 · 오른팔)
@@ -1216,6 +1220,16 @@ function Room:stepBoss(mob, heroes, dt: number, events)
 		end
 		if p.leap and mob.t < tell - 0.25 and target and target.alive then
 			mob.aim = target.x -- 도약: 뛰기 0.25초 전까지 겨눈 사람을 따라간다
+		end
+		if p.jumpDodge then
+			-- 경고를 보고 뛰면 피한다(2026-12-10 S699 사용자 "근거리 패턴 경고장판보고 점프하면 피해져야지" — 잔재의 뼈 날개 · 수정 가시):
+			--  경고가 뜬 동안 한 번이라도 보스의 바닥에서 HOP_UP점 넘게 떠올랐으면 그 패턴에 맞지 않는다(bossStrike)
+			for _, h in heroes do
+				if h.alive and mob.y - h.y > HOP_UP then
+					mob.hopped = mob.hopped or {}
+					mob.hopped[h.id] = true
+				end
+			end
 		end
 		if p.spots and p.spots.follow and mob.t < tell - p.spots.follow and target and target.alive and self.blasts then
 			-- 따라가는 자리(쇠사슬 간수의 등롱 불꽃 — 2026-12-02): 터지기 follow초 전까지 겨눈 사람의 자리 · 발판 높이로 옮긴다(그 뒤로는 멈춘다 — 그때 비켜서면 피한다)
@@ -3327,6 +3341,12 @@ function Room:snapshot()
 			list[i][13] = list[i][13] or false
 			list[i][14] = list[i][14] or false
 			list[i][15] = math.floor(mob.aimY + 0.5)
+		end
+		if mob.def.boss and (mob.bindImm or 0) > 0 then -- 열여섯째 = 보스가 다시 묶이지 않는 남은 초(2026-12-10 S699 — 보스 체력 바 밑의 「바인드 면역 1:23」 · 그 앞의 칸은 false로 채운다)
+			list[i][13] = list[i][13] or false
+			list[i][14] = list[i][14] or false
+			list[i][15] = list[i][15] or false
+			list[i][16] = math.ceil(mob.bindImm)
 		end
 		if mob.afk or mob.y0 then
 			list[i][13] = math.floor(mob.y * 10 + 0.5) / 10 -- 열셋째 = 높이(잠수 방지 날파리는 하늘을 난다 · 그림자 흡혈에 다른 높이로 끌려간 졸개 — 다른 몬스터는 제 발판의 높이 그대로라 보내지 않는다)

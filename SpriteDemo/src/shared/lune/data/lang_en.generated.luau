@@ -9445,5 +9445,6 @@ return {
 		["전체 순위 {n}등"] = "Rank {1} Overall",
 		["내 순위 {n}등"] = "My Rank: {1}",
 		["내 순위 {n}등 밖"] = "My Rank: Below {1}",
+		["바인드 면역 {t}"] = "Bind Immune {1}",
 	},
 }

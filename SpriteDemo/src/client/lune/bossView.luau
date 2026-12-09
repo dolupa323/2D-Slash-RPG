@@ -20,6 +20,8 @@ local M = Ui.M
 local TRAIL = 0.05 -- 내달리는 동안 발밑의 먼지를 내는 간격(초 — 그 패턴에 적힌 것이 없을 때)
 local GHOST = 0.07 -- 내달리는 동안 잔상을 남기는 간격(초)
 local PINK = Color3.fromRGB(255, 126, 162) -- 패턴의 이름 · 잔상(적의 분홍)
+local IMM_GAP = 16 -- 「바인드 면역」 줄: 데스 카운트 · 남은 시간 줄(Layout.WEEKLY.timeY)에서 몇 점 아래(2026-12-10 S699)
+local IMM_COLOR = Color3.fromRGB(140, 220, 255) -- 바인드 면역(묶는 기술의 하늘빛 — 빨강 · 분홍과 섞이지 않게)
 
 local BossView = {}
 BossView.__index = BossView
@@ -32,7 +34,7 @@ function BossView.init(root: Frame)
 	local touch = Stage.touchLike()
 	local bw, by = if touch then B.wTouch or B.w else B.w, if touch then B.yTouch or B.y else B.y
 	BossView.root, BossView.layoutTouch, BossView.top = root, touch, by
-	local box = Stage.place(root, "Boss", "tc", math.floor((Stage.REF_W - bw) / 2), by, bw, math.max(B.patY, Layout.WEEKLY.timeY) + 16) -- (데스 카운트 · 남은 시간 줄은 패턴 이름 아래 — 2026-11-07)
+	local box = Stage.place(root, "Boss", "tc", math.floor((Stage.REF_W - bw) / 2), by, bw, math.max(B.patY, Layout.WEEKLY.timeY) + 16 + IMM_GAP) -- (데스 카운트 · 남은 시간 줄은 패턴 이름 아래 — 2026-11-07 · 그 아래 바인드 면역 줄 — 2026-12-10)
 	box.Visible = false
 	BossView.box = box
 	BossView.name = Ui.text(box, "", 0, 0, bw, { font = "body", color = C.gold, align = "center", outline = true })
@@ -49,6 +51,9 @@ function BossView.init(root: Frame)
 	BossView.week = Ui.text(box, "", 0, Layout.WEEKLY.timeY, bw, { align = "right", color = C.dim, outline = true })
 	-- 데스 카운트(2026-10-27): 같은 줄의 왼쪽 끝에 「데스 카운트 5」(내 것 — 1이 남으면 빨갛게). 그 밖의 방에서는 비어 있다
 	BossView.lives = Ui.text(box, "", 0, Layout.WEEKLY.timeY, bw, { align = "left", color = C.dim, outline = true })
+	-- 바인드 면역(2026-12-10 S699 사용자 "면역 90초는 보스 체력바 밑에 떠야하는거고"): 그 아래 줄 가운데에 「바인드 면역 1:23」 — 묶인 10초 + 90초 동안(서버 snapshot의 열여섯째). 없으면 비어 있다
+	BossView.imm = Ui.text(box, "", 0, Layout.WEEKLY.timeY + IMM_GAP, bw, { align = "center", color = IMM_COLOR, outline = true })
+	BossView.shownImm = nil
 	BossView.shownName, BossView.shownHp, BossView.shownPat = nil, nil, nil
 end
 
@@ -74,6 +79,9 @@ function BossView.setFrame(kind: string?)
 	BossView.pat:move(0, B.patY + down)
 	BossView.week:move(0, Layout.WEEKLY.timeY + down)
 	BossView.lives:move(0, Layout.WEEKLY.timeY + down)
+	if BossView.imm then
+		BossView.imm:move(0, Layout.WEEKLY.timeY + IMM_GAP + down)
+	end
 	if not on then
 		f.Visible = false
 		return
@@ -460,6 +468,13 @@ function BossView:update(dt: number)
 			end
 			BossView.lives:set(text)
 			BossView.lives:color(if left and (left <= 1 or pot == 0) then C.red else C.dim)
+		end
+		-- 바인드 면역: 남은 초(올림)가 바뀔 때만 다시 쓴다
+		local immLeft = math.ceil(shown.bindImm or 0)
+		if BossView.imm and BossView.shownImm ~= immLeft then
+			BossView.shownImm = immLeft
+			local W = require(ReplicatedStorage.shared.lune.sim.weekly).DATA
+			BossView.imm:set(if immLeft > 0 then (string.gsub(W.words.bindImm, "{t}", ("%d:%02d"):format(immLeft // 60, immLeft % 60))) else "")
 		end
 		BossView.barFx:step(dt)
 	else

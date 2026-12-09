@@ -187,6 +187,18 @@ do
 		P[q.id] = q
 	end
 	expect(P.rain and P.rain.spots.stay == 6, "수정 비의 수정은 6초 박혀 남는다(stay)")
+	-- (2026-12-10 S699 사용자 "지금 수정위치 공중에뜨는거 알아?": 박힌 장 hold가 옛 그림의 2째 그대로라 에테르로 다시 그린 11장에서는 떨어지던 수정이 바닥 17점 위에 6초 멈춰 있었다)
+	local fx = CHARS.chars[def.sprite].clips[P.rain.spots.fx]
+	local fr = fx and fx.frames[P.rain.spots.hold + 1] -- (hold = 0부터 센 장)
+	expect(fr ~= nil and fr[7] + fr[5] >= fx.fh - 2, "박힌 수정의 장이 바닥에 닿아 있다(장의 아래 끝 = 칸의 아래 끝 · 공중에 뜨지 않는다)")
+	local fall = 0
+	for i = 1, P.rain.spots.hold do
+		local f = fx.frames[i]
+		if f[7] + f[5] < fx.fh - 2 then
+			fall += 1
+		end
+	end
+	expect(fall / fx.fps <= 0.25, ("수정이 떨어지는 동안(바닥에 닿기 전의 장) %.2f초 ≤ 0.25초"):format(fall / fx.fps))
 	room.blasts = room.blasts or {}
 	table.insert(room.blasts, { mob = m, x = 600, y = FLOOR, t = 0.01, def = P.rain.spots, mul = 1 })
 	run(room, heroes, 0.2)
@@ -352,7 +364,7 @@ do
 	list[1].x, list[2].x, list[3].x = m.x - 20, m.x + 20, m.x + 300
 	list[1].y, list[2].y, list[3].y = FLOOR - 40, FLOOR, FLOOR -- 왼쪽 사람은 뛰어 있다
 	local got = hitBy(P.spike)
-	expect(got[list[1].id] and got[list[2].id], "수정 가시: 몸 양쪽에 붙은 사람(뛰어 있어도)을 친다")
+	expect(got[list[1].id] and got[list[2].id], "수정 가시: 몸 양쪽에 붙은 사람을 친다(경고 동안 뛴 적이 없으면 치는 순간 떠 있어도 — 뛴 사람은 ⑧)")
 	expect(not got[list[3].id], "수정 가시: 멀리 물러난 사람은 맞지 않는다")
 	list[1].y = FLOOR
 	list[2].x = m.x + 5
@@ -361,4 +373,83 @@ do
 	expect(not got[list[1].id], "달빛 숨: 등 뒤는 그대로 피할 자리")
 	got = hitBy(P.wing)
 	expect(got[list[2].id], "뼈 날개: 앞쪽으로 몸에 붙은 사람도 맞는다")
+end
+
+-- ---- ⑧ 경고를 보고 뛰면 피한다(2026-12-10 S699 사용자 "근거리 패턴 경고장판보고 점프하면 피해져야지") ----
+--  전에는 치는 그 순간에 발이 up보다 높아야만 피했다: 경고를 보자마자 뛰면 0.84초 뒤 내려앉아 뼈 날개(예고 1.0초)를 맞았고,
+--  수정 가시(1.2초 · 뛰어도 맞음)는 달리기 92점/초로 몸 가운데에서 범위 끝까지 갈 수 없었다 → jumpDodge: 경고가 뜬 동안 한 번이라도 바닥에서 8점 넘게 떠올랐으면 맞지 않는다
+do
+	local P, idx = {}, {}
+	for i, q in def.story.patterns do
+		P[q.id], idx[q.id] = q, i
+	end
+	expect(P.spike.jumpDodge and P.wing.jumpDodge, "수정 가시 · 뼈 날개 = 경고를 보고 뛰면 피한다(jumpDodge)")
+	expect(not P.breath.jumpDodge and not P.rain.jumpDodge and not P.pillar.jumpDodge, "다른 패턴은 그대로")
+	for _, id in { "spike", "wing" } do
+		local room, heroes, m = open(7, { 300, 300 })
+		local list = {}
+		for _, h in heroes do
+			table.insert(list, h)
+		end
+		table.sort(list, function(x, y)
+			return x.id < y.id
+		end)
+		local stay, hop = list[1], list[2]
+		m.seal.moonT, m.seal.pulseT = 999, 999
+		m.dir = 1
+		stay.x, hop.x = m.x + 30, m.x + 30 -- 둘 다 몸 앞에 붙어 있다
+		for _, h in heroes do
+			h.invuln, h.hp, h.alive = 0, h.maxHp, true
+		end
+		room:bossBegin(m, idx[id], nil, stay)
+		local tell = P[id].tell
+		local t = 0
+		for _ = 1, math.floor((tell + 0.15) / DT + 0.5) do
+			t += DT
+			stay.y = FLOOR
+			-- 경고가 뜨자마자(0.1초) 뛰어 0.84초 동안 떠 있다가 내려앉는다 — 치는 순간에는 바닥에 서 있다
+			hop.y = if t >= 0.1 and t < 0.94 then FLOOR - 40 else FLOOR
+			stay.x, hop.x = m.x + 30, m.x + 30
+			room:step(heroes, DT)
+		end
+		expect(stay.hp < stay.maxHp, P[id].name .. ": 경고 동안 서 있던 사람은 맞는다")
+		eq(hop.hp, hop.maxHp, P[id].name .. ": 경고를 보고 뛰었다가 치기 전에 내려앉은 사람도 맞지 않는다")
+	end
+end
+
+-- ---- ⑨ 바인드 면역을 화면에 보낸다(2026-12-10 S699 사용자 "면역 90초는 보스 체력바 밑에 떠야하는거고") ----
+do
+	local room, heroes, m = open(8, { 300 })
+	m.bindImm = 55.2
+	local row
+	for _, r in room:snapshot() do
+		if r[1] == m.id then
+			row = r
+		end
+	end
+	expect(row ~= nil and row[16] == 56, "스냅샷의 열여섯째 = 보스가 다시 묶이지 않는 남은 초(올림)")
+	expect(row ~= nil and row[13] == false and row[14] == false and row[15] == false, "그 앞의 칸은 false로 채운다(배열에 구멍이 없다)")
+	m.bindImm = 0
+	for _, r in room:snapshot() do
+		if r[1] == m.id then
+			row = r
+		end
+	end
+	expect(row[16] == nil, "면역이 없으면 보내지 않는다")
+	local W = Weekly.DATA.words
+	expect(W.bindImm ~= nil and string.find(W.bindImm, "{t}", 1, true) ~= nil, "보스 바 밑의 글 「바인드 면역 {t}」")
+	local EN = req("ReplicatedStorage/shared/lune/data/lang_en.generated")
+	local ES = req("ReplicatedStorage/shared/lune/data/lang_es.generated")
+	local TH = req("ReplicatedStorage/shared/lune/data/lang_th.generated")
+	local JA = req("ReplicatedStorage/shared/lune/data/lang_ja.generated")
+	for name, D in { en = EN, es = ES, th = TH, ja = JA } do
+		local dict = D.words or D
+		local hit = false
+		for k, v in dict do
+			if k == W.bindImm and type(v) == "string" and string.find(v, "{1}", 1, true) then
+				hit = true
+			end
+		end
+		expect(hit, "「바인드 면역 {t}」의 " .. name .. " 번역")
+	end
 end

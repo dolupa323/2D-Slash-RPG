@@ -222,6 +222,10 @@ function MobsView:apply(list, now: number)
 			if (row[7] or 0) > 0 or os.clock() - (m.bindAt or -9) > 0.6 then
 				m.bind = row[7] or 0
 			end
+			-- 보스가 다시 묶이지 않는 남은 초(열여섯째 — 2026-12-10 S699: 보스 체력 바 밑의 「바인드 면역 1:23」 · bossView). 사이의 프레임은 cast.luau가 줄여 간다
+			if m.def and m.def.boss and (row[16] or os.clock() - (m.bindAt or -9) > 0.6) then
+				m.bindImm = row[16] or 0
+			end
 			m.stun = row[8] or 0
 			m.burn = row[14] or 0 -- 화상의 남은 초(살라맨더 꺼지지 않는 불 — 2026-12-01 밤 S574)
 			m.aimY = row[15] or nil -- 스토리 보스: 겨눈 발판의 높이(발판 위의 사람을 겨누는 자리 — 성벽 돌 던지기 · 등롱 불꽃 2026-12-02)

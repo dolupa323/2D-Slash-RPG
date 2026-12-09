@@ -1639,6 +1639,7 @@ return {
 						w = 4,
 						zone = { from = -110, to = 110, up = 999 },
 						sfx = "boss_boom",
+						jumpDodge = true,
 						fx = {
 							{ clip = "fx_crystal", dx = -90 },
 							{ clip = "fx_crystal", dx = -45 },
@@ -1659,6 +1660,7 @@ return {
 						w = 3,
 						zone = { from = 0, to = 160, up = 28 },
 						sfx = "boss_swing",
+						jumpDodge = true,
 						fx = {
 							{ clip = "fx_wing", dx = 90 },
 						},
@@ -1673,7 +1675,7 @@ return {
 						rest = 1.1,
 						every = 8,
 						w = 2,
-						spots = { aim = "rand", n = 7, r = 16, up = 999, lag = 0.4, stay = 6, hold = 2, stayR = 10, stayUp = 40, stayMul = 0.5, sfx = "boss_boom", fx = "fx_crystal" },
+						spots = { aim = "rand", n = 7, r = 16, up = 999, lag = 0.4, stay = 6, hold = 6, stayR = 10, stayUp = 40, stayMul = 0.5, sfx = "boss_boom", fx = "fx_crystal" },
 						sfx = "boss_shot",
 						mul = 6,
 					},

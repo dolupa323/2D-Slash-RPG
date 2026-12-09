@@ -48,6 +48,7 @@ do
 	end
 	BossView.frame = { Visible = false }
 	BossView.name, BossView.pat, BossView.week, BossView.lives = item(), item(), item(), item()
+	BossView.imm = item() -- 바인드 면역 줄(2026-12-10 S699)
 	BossView.layoutTouch = false
 	BossView.setFrame("shadowarcher")
 	local r, set = BAR.list.shadowarcher.pc, BAR.list.shadowarcher
@@ -58,6 +59,7 @@ do
 	expect(BossView.name.y + 12 <= B.barY - set.top + 1, ("이름이 위 테에 걸리지 않는다(이름 y %d · 테 %d)"):format(BossView.name.y, set.top))
 	expect(BossView.pat.y >= B.barY + B.h + set.bot, ("패턴의 이름이 아래 테에 걸리지 않는다(%d)"):format(BossView.pat.y))
 	eq(BossView.week.y - Layout.WEEKLY.timeY, BossView.pat.y - B.patY, "남은 시간 줄도 같이 비킨다")
+	eq(BossView.imm.y - Layout.WEEKLY.timeY - 16, BossView.week.y - Layout.WEEKLY.timeY, "바인드 면역 줄(남은 시간 줄의 16점 아래)도 같이 비킨다")
 	-- 폰: 좁은 틀
 	BossView.layoutTouch = true
 	BossView.setFrame("lavagiant")
@@ -65,5 +67,5 @@ do
 	-- 틀이 없는 것: 감추고 줄은 제자리
 	BossView.setFrame("nobody")
 	expect(BossView.frame.Visible == false and BossView.name.y == 0 and BossView.pat.y == B.patY, "틀이 없으면 맨 체력 줄 · 글 줄은 제자리")
-	BossView.frame, BossView.name, BossView.pat, BossView.week, BossView.lives = nil, nil, nil, nil, nil
+	BossView.frame, BossView.name, BossView.pat, BossView.week, BossView.lives, BossView.imm = nil, nil, nil, nil, nil, nil
 end
