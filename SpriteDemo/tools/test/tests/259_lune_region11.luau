@@ -1,6 +1,7 @@
 -- 「달의 계승자」 — 11지역 단풍 계곡(2026-12-10 — 공방 world.js의 r11 · questplay.js · maps.js의 r11t ~ r11d4 · city.js의 r10t_r11t · LUNE_PLAN)
 --  사용자: "190~200지역설계및개발로넘어가" → Lv.190~200 · 바람개비 마을(10지역)의 부두에서 비행선(선장 갈바람)
---   → 맵 열여덟 · 몬스터 열하나 · 메인 열 · 사이드 여섯 · 보스는 아직 없다 · 짓는 동안 닫힌 지역(관리자만 — 257의 10지역이 닫혀 있던 때와 같은 것을 본다)
+--   → 맵 열여덟 · 몬스터 열하나 · 메인 열 · 사이드 여섯 · 짓는 동안 닫힌 지역(관리자만 — 257의 10지역이 닫혀 있던 때와 같은 것을 본다)
+--   → 보스(2026-12-10 S710 — 사용자 "설계마치면 바로작업도 들어가"): 「깨어난 검은 뿔」 · 공개 전(dev — 관리자만) · 문은 r11d4 하나 · 방 r11fd · 상자 방 wkbox_horn(260이 본다)
 --   → 열면: ③의 playable · ④ · ⑤를 257(열린 10지역)처럼 바꾼다.
 local D = req("ReplicatedStorage/shared/lune/data/quests.generated")
 local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
@@ -62,13 +63,20 @@ do
 end
 
 -- ② 문: 11지역의 문은 11지역 안에서만 이어진다 · 다른 지역의 어느 문도 11지역으로 가지 않는다(가는 길은 비행선 하나)
---  명예의 전당(r11_fame — 단풍골 마을의 건물)도 11지역의 것이다(맵 열여덟에는 세지 않는다) · 보스의 방은 아직 없다
+--  명예의 전당(r11_fame — 단풍골 마을의 건물)도 11지역의 것이다(맵 열여덟에는 세지 않는다)
+--  보스의 방(r11fd) · 상자 방(wkbox_horn)도 11지역의 것이다(2026-12-10 S710) · 보스 문은 r11d4의 하나(→ 깨어난 검은 뿔)
 isR11.r11_fame = true
+isR11.r11fd = true
+isR11.wkbox_horn = true
 expect(SCENES.scenes.r11_fame ~= nil, "단풍골 마을의 명예의 전당")
+local bossDoors = 0
 for key, scene in SCENES.scenes do
 	for _, p in scene.portals or {} do
 		if p.weekly then
-			expect(not isR11[key], ("11지역에는 아직 보스 문이 없다(%s)"):format(key))
+			if isR11[key] then
+				bossDoors += 1
+				expect(key == "r11d4" and p.to == "blackhorn", ("11지역의 보스 문은 r11d4 → 깨어난 검은 뿔 하나(%s → %s)"):format(key, tostring(p.to)))
+			end
 		elseif isR11[key] then
 			expect(isR11[p.to] == true, ("%s의 문 「%s」은 11지역 안으로"):format(key, tostring(p.label)))
 		else
@@ -76,9 +84,13 @@ for key, scene in SCENES.scenes do
 		end
 	end
 end
+eq(bossDoors, 1, "11지역의 보스 문 하나")
 for _, key in MAPS do
 	local scene = SCENES.scenes[key]
 	for _, p in (scene and scene.portals) or {} do
+		if p.weekly then
+			continue -- (보스 문은 장면이 아니라 보스로 간다 — 돌아오는 문은 보스 방 r11fd의 것: 260이 본다)
+		end
 		local back = false
 		for _, q in (SCENES.scenes[p.to] and SCENES.scenes[p.to].portals) or {} do
 			if q.to == key then
@@ -199,8 +211,35 @@ local function leak(v, seen): string?
 	end
 	return nil
 end
+-- (보스 주화 BOSSCOIN: 공개 전 보스(dev)의 세트 — 단풍 주화 — 는 빼고 본다. 그 교환 창은 11지역의 「옛 칼 제단」에게 말을 걸 때만 열리고(boot의 coinshop)
+--  sub.maps는 서버가 떨어뜨릴 사냥터일 뿐 화면에 나오지 않는다 — 2026-12-10 S710 · 보스 수첩과 같은 방식)
+local devBoss = {}
+for _, b in req("ReplicatedStorage/shared/lune/data/city.generated").weekly.bosses or {} do
+	if b.dev then
+		devBoss[b.id] = true
+	end
+end
 for _, file in { "daily", "achieve", "attend", "title", "bm", "event", "items" } do
 	local data = req("ReplicatedStorage/shared/lune/data/" .. file .. ".generated")
+	if file == "items" and data.BOSSCOIN then
+		local open = {}
+		for k, v in data do
+			open[k] = v
+		end
+		local coin = {}
+		for k, v in data.BOSSCOIN do
+			coin[k] = v
+		end
+		local sets = {}
+		for _, st in data.BOSSCOIN.sets or {} do
+			if not devBoss[st.boss] then
+				table.insert(sets, st)
+			end
+		end
+		coin.sets = sets
+		open.BOSSCOIN = coin
+		data = open
+	end
 	local hit = leak(data, {})
 	expect(hit == nil, ("%s 자료에 11지역의 이름이 없다(%s)"):format(file, tostring(hit)))
 end

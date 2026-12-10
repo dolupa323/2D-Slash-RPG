@@ -595,6 +595,7 @@ local function enterScene(key: string, x: number, y: number, room)
 	end
 	state.frost = nil
 	state.sand = nil -- (모래에 묻힌 검은 꼬리의 장치 화면 — 2026-12-03)
+	state.root = nil -- (깨어난 검은 뿔의 장치 화면 — 2026-12-10 S710)
 	state.whale, state.cartView = nil, nil -- (늙은 모래고래 · 발굴단의 모래 거상의 장치 화면 — 2026-12-04 S625)
 	if state.attendLater and not Tutorial.isDream(key) then -- 미뤄 둔 첫날의 출석 창(2026-11-19): 장면이 열리고 3초 뒤 — 그때도 장면 연출 중이면 다음 장면에서
 		task.delay(3, function()
@@ -3389,6 +3390,37 @@ local function listen()
 				})
 			end
 			SDV.event(state.sand, e)
+			return
+		end
+		-- 깨어난 검은 뿔(2026-12-10 S710 — sim/rootgim.luau): 뿌리 다시 감기 · 붉은 낙인(rootView.luau)
+		if LG and LG.mod == "root" then
+			local RTV = require(script.Parent.rootView)
+			if not state.root or state.root.bv ~= state.boss then
+				state.root = RTV.new(state.boss, {
+					words = LG.words,
+					sprouts = LG.bind and LG.bind.sprouts,
+					r = LG.bind and LG.bind.r,
+					me = state.myId,
+					float = function(text: string, x: number, y: number)
+						if text ~= "" then
+							state.fx:float(text, x, y, Effects.PINK, 1.6)
+						end
+					end,
+					people = function()
+						local out = {}
+						if state.body then
+							table.insert(out, { id = state.myId or "me", x = state.body.x, y = state.body.y, me = true })
+						end
+						for id, o in (state.others and state.others.list) or {} do
+							if o.placed and not o.fallen then
+								table.insert(out, { id = id, x = o.x, y = o.y })
+							end
+						end
+						return out
+					end,
+				})
+			end
+			RTV.event(state.root, e)
 			return
 		end
 		-- 늙은 모래고래 · 발굴단의 모래 거상(2026-12-04 S625 — sim/whalegim.luau · sim/cartgim.luau): 막히는 숨구멍 · 모래 수레꾼(whaleView.luau · cartView.luau)

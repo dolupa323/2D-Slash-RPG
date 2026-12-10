@@ -396,6 +396,8 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 				-- 2026-12-04 S625: 9지역의 보스 둘 더(노말만) — 늙은 모래고래(바람 우물의 검게 물든 우물) · 발굴단의 모래 거상(신전 바깥뜰의 기중기)
 				{ text = "고래", id = "wkwhale", w = 40, on = function() ask("week", "sandwhale") end },
 				{ text = "거상", id = "wkcolossus", w = 40, on = function() ask("week", "sandcolossus") end },
+				-- 2026-12-10 S710: 11지역 단풍 계곡의 보스 — 깨어난 검은 뿔(천년 단풍 아래의 드러난 검은 뿔 · 닫힌 지역이라 관리자만)
+				{ text = "뿔", id = "wkhorn", w = 32, on = function() ask("week", "blackhorn") end },
 			})
 			Ui.text(p, "레벨 · 차수를 바꾸면 능력치와 스킬을 다시 찍는다.", 0, y + 4, w, { color = C.off })
 		elseif tab == "item" then
@@ -1177,7 +1179,7 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 			local bs = {}
 			-- (2026-12-04 S625 — 보스가 열넷이 되어 전체 이름으로는 영문에서 줄이 하나 더 생겨 아래 표가 창 밖으로 밀렸다: 「성장 → 보스전」 줄과 같은 짧은 이름 · 없으면 전체 이름)
 			local SHORT = { shadowarcher = "사수", fallenknight = "부단장", thiefboss = "두목", lavagiant = "용암", sluicekeeper = "수문", bellringer = "종지기", olddragon = "세머리",
-				firstdragon = "잔재", blackclaw = "발톱", blacktail = "꼬리", sandwhale = "고래", sandcolossus = "거상" }
+				firstdragon = "잔재", blackclaw = "발톱", blacktail = "꼬리", sandwhale = "고래", sandcolossus = "거상", blackhorn = "뿔" }
 			for _, b in Weekly.DATA.bosses do
 				table.insert(bs, { text = SHORT[b.id] or b.name, id = "bossPick_" .. b.id, w = 40, main = got.boss == b.id, on = function() view.bossAsk(got.back, b.id, got.mode, got.class, 1) end })
 			end
