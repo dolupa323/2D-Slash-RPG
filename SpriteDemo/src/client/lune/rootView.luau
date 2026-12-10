@@ -9,9 +9,12 @@
 local floor, max, min = math.floor, math.max, math.min
 
 local RootView = {}
-local ROOT = { k = 0x232931, c = 0x393e46, g = 0x515864, r = 0x5a3530, m = 0x7a4a3a, l = 0x9c6a4c, w = 0xffffff }
+-- 파편(fx.shards · fx.rise)에 넘기는 색 묶음은 n(조각 셋 중 둘) · l(셋 중 하나)이 꼭 있어야 한다 — 2026-12-11 S712: ROOT에 n이 · LEAF에 l이 없어
+--  뿌리가 솟을 때(bind)와 뿌리가 끊길 때(cry)의 조각 색이 비어 Play에서 매 장 「canvas:60 rshift … got nil」 오류가 났다(사용자 "오류가 몇개가터지는거야")
+local ROOT = { k = 0x232931, c = 0x393e46, g = 0x515864, r = 0x5a3530, m = 0x7a4a3a, n = 0x7a4a3a, l = 0x9c6a4c, w = 0xffffff }
 local RED = { d = 0x8e1e2a, n = 0xe0443a, l = 0xffb09a, w = 0xffffff }
-local LEAF = { k = 0x232931, c = 0x393e46, g = 0x515864, d = 0x8e1e2a, n = 0xe0443a, w = 0xffb09a }
+local LEAF = { k = 0x232931, c = 0x393e46, g = 0x515864, d = 0x232931, n = 0x393e46, l = 0xe0443a, w = 0xffb09a } -- 검은 잎(셋 중 둘) · 붉은 잎(셋 중 하나)
+RootView.TONES = { ROOT = ROOT, RED = RED, LEAF = LEAF } -- (시험 260이 본다)
 
 local function mobOf(bv, id)
 	for _, b in bv.list do

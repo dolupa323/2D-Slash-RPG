@@ -303,3 +303,87 @@ do
 		expect((h.healBan or 0) > G.hard.brand.ban - 1 and not Hero.canHeal(h), "하드: 낙인에 맞은 사람은 8초 동안 회복을 받지 못한다")
 	end
 end
+
+-- ---- ⑤ 화면(client/lune/rootView.luau): 서버의 Gim 신호를 모두 받아 그려도 오류가 없고, 조각에 넘기는 색 묶음에 n · l이 다 있다 ----
+--  (2026-12-11 S712: ROOT에 n이 · LEAF에 l이 없어 뿌리가 솟을 때 · 끊길 때 조각의 색이 비어 Play에서 매 장 「canvas:60 rshift … got nil」 오류가 났다.
+--   그때는 이 화면을 돌려 보는 시험이 없었다 — 그래서 여기서 화면을 신호마다 돌리고, 가짜 그림판은 빈 색을 받으면 바로 실패한다)
+do
+	local RootView = req("Client/lune/rootView")
+	for name, t in RootView.TONES do
+		expect(typeof(t.n) == "number" and typeof(t.l) == "number", "조각에 넘기는 색 묶음 " .. name .. "에 n · l이 있다")
+	end
+	local bad = {}
+	local function strictStyle(_, c)
+		if typeof(c) ~= "number" then
+			table.insert(bad, tostring(c))
+		end
+	end
+	local canvas = setmetatable({ style = strictStyle }, { __index = function() return function() end end })
+	local adds, shards = {}, 0
+	local function checkTone(tone, what: string)
+		if typeof(tone) ~= "table" or typeof(tone.n) ~= "number" or typeof(tone.l) ~= "number" then
+			table.insert(bad, what .. "의 색 묶음에 n · l이 없다")
+		end
+	end
+	local fx = {
+		add = function(life, fn) table.insert(adds, fn) end,
+		shards = function(_, _, _, tone) shards += 1 checkTone(tone, "fx.shards") end,
+		rise = function(_, _, _, tone) checkTone(tone, "fx.rise") end,
+	}
+	local boss = { id = 1, x = 520, info = { y = FLOOR }, def = def }
+	local bv = { list = { { m = boss } }, fx = fx, sound = function() end }
+	local floats = 0
+	local sv = RootView.new(bv, {
+		me = 7,
+		words = G.words,
+		sprouts = G.bind.sprouts,
+		r = G.bind.r,
+		float = function() floats += 1 end,
+		people = function() return { { id = 7, x = 300, y = FLOOR, me = true }, { id = 8, x = 340, y = FLOOR } } end,
+	})
+	local ok, err = pcall(function()
+		local function drawAll()
+			for _, fn in adds do
+				fn(canvas, 0.5)
+			end
+		end
+		RootView.event(sv, { k = "bind", mob = 1, t = 10, need = 2, sprouts = G.bind.sprouts, r = G.bind.r })
+		RootView.event(sv, { k = "roots", mob = 1, on = { true, false, false }, n = { 1, 0.5, 0 }, done = 1, need = 2, t = 8 })
+		drawAll()
+		RootView.event(sv, { k = "bound", mob = 1 })
+		RootView.event(sv, { k = "bind", mob = 1, t = 10, need = 2 })
+		RootView.event(sv, { k = "cry", mob = 1 })
+		RootView.event(sv, { k = "brand", mob = 1, hero = 7, t = 5, r = 48 })
+		drawAll()
+		RootView.event(sv, { k = "burst", mob = 1, x = 300, y = FLOOR, n = 2 })
+		RootView.event(sv, { k = "brand", mob = 1, hero = 8, t = 5, r = 48 })
+		drawAll()
+		RootView.event(sv, { k = "unbrand", mob = 1 })
+		drawAll()
+	end)
+	expect(ok, "신호를 모두 받아 그려도 오류가 없다 — " .. tostring(err))
+	expect(#bad == 0, "빈 색이 그림판이나 조각에 가지 않는다 — " .. table.concat(bad, " · "))
+	expect(shards >= 4 and floats >= 3, ("뿌리 · 잎 · 낙인의 조각이 튀고(%d) · 말이 뜬다(%d)"):format(shards, floats))
+end
+
+-- ---- ⑥ 조각의 색(shared/lune/fx.luau): 한쪽이 빠진 색 묶음이 와도 그림판에는 늘 색이 간다(S712 — 다른 화면이 같은 실수를 해도 매 장 오류가 나지 않게) ----
+do
+	local Fx = req("ReplicatedStorage/shared/lune/fx")
+	local f = Fx.new()
+	f.shards(100, 100, 9, { n = 0x112233 }, { kind = "mix" })
+	f.shards(100, 100, 9, { l = 0x445566 }, { kind = "dot" })
+	f.rise(100, 100, 6, { n = 0x778899 })
+	f.update(0.05)
+	local got, bad = 0, 0
+	local canvas = setmetatable({
+		style = function(_, c)
+			if typeof(c) == "number" then
+				got += 1
+			else
+				bad += 1
+			end
+		end,
+	}, { __index = function() return function() end end })
+	local ok, err = pcall(function() f.draw(canvas, false) end)
+	expect(ok and bad == 0 and got > 0, ("빠진 색 묶음의 조각도 있는 색으로 그린다(색 %d · 빈 색 %d) — %s"):format(got, bad, tostring(err)))
+end

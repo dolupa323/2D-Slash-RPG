@@ -283,6 +283,14 @@ end
 local POP = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 0.7, 0.7 }, { -0.7, 0.7 }, { 0.7, -0.7 }, { -0.7, -0.7 } }
 local MIX = { "tri", "dot", "tri", "bar" }
 
+-- 파편 · 떠오르는 점의 색: light면 tone.l, 아니면 tone.n — 한쪽이 빠진 색 묶음이어도 있는 색으로 그린다
+--  (2026-12-11 S712: 깨어난 검은 뿔의 화면이 n · l이 빠진 묶음을 넘겨 빈 색이 그림판까지 가서 매 장 오류가 났다 — 묶음은 rootView에서 고쳤고,
+--   여기서는 빈 색이 그리기까지 가지 않게 막는다. 빠진 묶음을 찾는 것은 시험 260 ⑤)
+local function pick(tone, light: boolean): number
+	local c = if light then tone.l else tone.n
+	return c or tone.n or tone.l or tone.w or tone.d or 0xffffff
+end
+
 -- 이펙트 한 벌(화면마다 하나). 부르는 법은 fx.js의 createFx()가 돌려주는 것과 같다 — fx.ring(x, y, …)처럼 점으로 부른다
 function Fx.new()
 	local list, parts = {}, {}
@@ -444,7 +452,7 @@ function Fx.new()
 				size = if kd == "tri" then 2 + random() * 3 else 1 + (if random() < 0.3 then 1 else 0),
 				rot = random() * 6,
 				vr = (random() - 0.5) * 12,
-				c = if i % 3 == 0 then tone.l else tone.n,
+				c = pick(tone, i % 3 == 0),
 			}
 		end
 	end
@@ -465,7 +473,7 @@ function Fx.new()
 				size = 1,
 				rot = 0,
 				vr = 0,
-				c = if i % 2 == 1 then tone.l else tone.n,
+				c = pick(tone, i % 2 == 1),
 			}
 		end
 	end
@@ -477,7 +485,7 @@ function Fx.new()
 		for _ = 1, n do
 			local sx, sy, l = x + (random() - 0.5) * w, y - random() * h, len * (0.5 + random())
 			add(life * (0.6 + random() * 0.6), function(ctx, k)
-				ctx:style(if k < 0.5 then tone.l else tone.n)
+				ctx:style(pick(tone, k < 0.5))
 				ctx:rect(R(sx - dir * k * S.slide - (if dir > 0 then l * (1 - k) else 0)), R(sy), max(1, R(l * (1 - k))), 1)
 			end, { delay = random() * S.delay })
 		end
