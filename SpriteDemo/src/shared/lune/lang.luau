@@ -56,7 +56,7 @@ local function refill(en: string, vals: { string }): string
 end
 
 local MAGIC = "[%^%$%(%)%%%.%[%]%*%+%-%?]"
-local NUMPAT = "(%-?[%d%.,]+[KMB]?)" -- (숫자 자리: 큰 수는 영문에서 K · M · B가 붙는다 — format.short)
+local NUMPAT = "(%-?[%d%.,]+[KMB]?~?[%d%.,]*[KMB]?)" -- (숫자 자리: 큰 수는 영문에서 K · M · B가 붙는다 — format.short · 2026-12-10: 「1~5」처럼 범위도 한 자리 — 주간 보스 창의 「윤슬 조각 1~5개」가 틀 「{item} {n}개」에 맞지 않아 모든 길을 다 찾았다(PC에서도 10분 넘게))
 local NUMSLOT = { n = true, lv = true, pct = true, max = true, a = true, b = true, cap = true, days = true, fee = true, hi = true, lo = true, hp = true, job = true, level = true, m = true, month = true, need = true, p = true, power = true, price = true, ratio = true, s = true, today = true, left = true, sec = true } -- (sec: 2026-12-07 S670 윷놀이 「{sec}초」 — 글 자리로 보면 「Narae 승리! · 13초 …」의 앞 글까지 잡아 영문이 뒤섞였다)
 -- 언어마다 사전(2026-12-06 S663 — 사용자 "인게임 언어전환 태국어,스페인어 만들고"): 영문 사전을 바탕으로 그 언어의 번역을 덮는다 —
 --  번역이 아직 없는 글(새로 더한 글 · 검사를 못 지난 글)은 영문으로 보인다. 공방 lang/loc → tools/lang_export.mjs가 lang_<언어>.generated.luau를 쓴다
@@ -258,6 +258,9 @@ end
 
 local SEPS = { "\n", " · ", " — ", " / ", " → ", ": ", ", " }
 
+-- 칸에 안 드는 글의 짧은 말을 찾는 열쇠의 머리(pixelText.SHORT와 같다)
+Lang.SHORT = "@short "
+
 -- 바꾸지 않는 글: 제 말로 적는 언어 이름(설정 창의 「한국어」 — 어느 언어에서도 그대로)
 Lang.KEEP = { ["한국어"] = true } :: { [string]: boolean }
 
@@ -387,6 +390,17 @@ translate = function(s: string): string
 		return hit
 	end
 	load()
+	if string.sub(s, 1, #Lang.SHORT) == Lang.SHORT then
+		-- 칸에 안 드는 글의 짧은 말(pixelText.Shorten — 2026-12-06 S663): 사전에 그대로 있는 열쇠만(열쇠 27개 모두 자리 · 숫자가 없다).
+		--  틀 · 나누기로 찾지 않는다(2026-12-10: 긴 스킬 설명의 「@short …」가 일의 끝까지 찾았다 — 시험 114)
+		local en = D.words[s]
+		if not en then
+			Lang.missing[s] = true
+		end
+		memo[s] = en or s
+		memoN += 1
+		return en or s
+	end
 	work = 0
 	local out = try(s)
 	if work > Lang.BUDGET then

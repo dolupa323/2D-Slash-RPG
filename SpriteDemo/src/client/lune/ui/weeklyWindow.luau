@@ -125,15 +125,25 @@ function WeeklyWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 		for i, t in lines do
 			-- 칸(w - payLabelW)을 넘는 줄(소비 아이템이 넷 — 용암 거인 · 2026-11-07 윤슬 조각을 더하며): 뒤에서부터 덜어 내고 「 외 n가지」(글은 칸을 넘지 않는다)
 			local avail = w - S.payLabelW
-			if Ui.measure(t) > avail and string.find(t, " · ", 1, true) then
+			-- (연습의 한 줄 「없음 — 연습은 보상 · 격파 기록이 없다」는 이름의 목록이 아니라 한 문장 — 덜어 내지 않는다: 2026-12-10 영문 훑기에서 「None — 연습은 보상 +1 more」로 갈렸다)
+			if not prac and Ui.measure(t) > avail and string.find(t, " · ", 1, true) then
+				-- 조각마다 먼저 바꿔 둔다(riftWindow.mobsShown과 같다 — 2026-12-10: 한국어 조각에 「 외 n가지」를 붙인 글은 사전의 틀에 없어 영문 화면에서 한국어로 남았고,
+				--  덜어 낼 때마다 새 글을 처음부터 찾았다 — 대시보드 「Script timeout」의 하나). 한국어 화면이면 Lang.t는 그대로 돌려준다
+				local Lang = require(game:GetService("ReplicatedStorage").shared.lune.lang)
 				local parts = string.split(t, " · ")
+				for k, part in parts do
+					parts[k] = Lang.t(part)
+				end
+				local function more(n: number): string
+					return Lang.t(Format.fill(W.payMore or " 외 {n}가지", { n = n }))
+				end
 				local cut = 0
-				while #parts > 1 and Ui.measure(table.concat(parts, " · ") .. Format.fill(W.payMore or " 외 {n}가지", { n = cut + 1 })) > avail do
+				while #parts > 1 and Ui.measure(table.concat(parts, " · ") .. more(cut + 1)) > avail do
 					table.remove(parts)
 					cut += 1
 				end
 				if cut > 0 then
-					t = table.concat(parts, " · ") .. Format.fill(W.payMore or " 외 {n}가지", { n = cut })
+					t = table.concat(parts, " · ") .. more(cut)
 				end
 			end
 			payRows[i]:set(t)
