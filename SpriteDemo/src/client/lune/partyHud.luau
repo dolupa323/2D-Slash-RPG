@@ -7,6 +7,7 @@ local lune = ReplicatedStorage.shared.lune
 local UI = require(lune.data["ui.generated"])
 local Layout = require(lune.ui.layout)
 local Place = require(lune.ui.partyPlace)
+local HpFx = require(lune.ui.hpFx) -- 보호막 · 받는 피해 감소의 칸(2026-12-10 — 내 체력 바와 같은 셈)
 local Stage = require(script.Parent.stage)
 local Ui = require(script.Parent.ui.ui)
 
@@ -60,7 +61,19 @@ function PartyHud.set(info, myId: any, scene: string)
 			Ui.text(frame, m.name, 0, 0, r.w, { color = if here then C.accent else C.dim, outline = true })
 			if here then
 				local bar = Ui.bar(frame, 0, P.barY, P.barW, P.barH, C.hp)
-				bar:set(m.hp / math.max(1, m.maxHp))
+				-- 보호막(흰빛) · 받는 피해 감소(하늘빛)를 빨간 띠 뒤에(2026-12-10 — 서버가 1초마다 보낸다)
+				local r, s, e = HpFx.guard(m.hp, math.max(1, m.maxHp), m.shield, m.cut)
+				bar:set(r)
+				local G = HpFx.GUARD
+				local x, sw, ew = HpFx.cells(P.barW - 2, r, s, e)
+				if sw > 0 then
+					Ui.box(bar.frame, 1 + x, 1, sw, P.barH - 2, Color3.fromRGB(G.shield[1], G.shield[2], G.shield[3])).Name = "Shield"
+				end
+				if ew > 0 then
+					local cutBox = Ui.box(bar.frame, 1 + x + sw, 1, ew, P.barH - 2, Color3.fromRGB(G.cut[1], G.cut[2], G.cut[3]))
+					cutBox.Name = "Cut"
+					cutBox.BackgroundTransparency = G.cutAlpha
+				end
 			else
 				Ui.text(frame, Place.fit(Place.name(m.scene), r.w, Ui.measure), 0, PartyHud.PLACE_Y, r.w, { color = C.dim, outline = true, lines = 1 }) -- 다른 맵: 그 맵의 이름(한 줄 — 넘으면 줄인다)
 			end

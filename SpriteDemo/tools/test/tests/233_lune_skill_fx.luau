@@ -96,12 +96,60 @@ do
 	end
 	expect(m.shield < sh and blocked, "무니가 맞으면 보호막이 먼저 막는다(화면에 「보호막」)")
 	eq(m.hp, m.maxHp, "보호막이 다 막으면 체력은 그대로")
-	-- 무니 혼자(파티원이 없다)면 보호막이 쌓이지 않는다
+	-- 무니 혼자여도 제 몸이 덜 받은 것이 보호막이 된다(2026-12-10 — 설명 「나와 원 안의 파티원이 받는 피해 -. 줄인 피해는 내 보호막이 된다」대로 · 전에는 파티원의 것만)
 	local m3 = hero(13, "mooni", { mn_wall = 5 })
 	room.heroes = { [m3.id] = m3 }
 	Buffs.give(m3, "mn_wall", 1, m3.x, m3.y)
 	room:hurtHero({}, m3, mob, 1)
-	eq(m3.shield or 0, 0, "제 몸이 덜 받은 것은 보호막이 되지 않는다(「대신 받는」 것만)")
+	expect(m3.hp < m3.maxHp, "첫 한 대는 체력이 닳는다(이 한 대가 제가 만든 보호막을 먹지 않는다)")
+	expect((m3.shield or 0) > 0, ("혼자서도 맞자 보호막이 쌓였다(%d)"):format(m3.shield or 0))
+	local hp3, sh3 = m3.hp, m3.shield
+	m3.invuln = 0
+	room:hurtHero({}, m3, mob, 1)
+	expect(m3.hp == hp3 or m3.shield < sh3 + 1, "다음 한 대는 보호막이 먼저 막는다")
+	-- 체력 바에 보일 것(Room:guardOf): 보호막 · 받는 피해 감소(방벽 30% · 지키는 마음 …)
+	local gs, gc = room:guardOf(m3)
+	eq(math.floor(gs + 0.5), math.floor(m3.shield + 0.5), "체력 바의 보호막 = 쌓인 보호막")
+	expect(gc >= 0.3 and gc < 0.95, ("체력 바의 받는 피해 감소 %.1f%%(방벽 30%% 이상)"):format(gc * 100))
+	local ratio = room:cutMul(m3)
+	expect(math.abs((1 - gc) - ratio) < 1e-9, "체력 바의 감소 = 맞을 때 쓰는 곱(Room:cutMul)과 같다")
+	m3.buffs = {}
+	room:step({ m3 }, 0.05)
+	eq(m3.shield or 0, 0, "방벽이 끝나면 보호막도 사라진다")
+	local _, gc2 = room:guardOf(m3)
+	expect(gc2 < gc, ("방벽이 끝나면 감소가 준다(%.1f%% → %.1f%%)"):format(gc * 100, gc2 * 100))
+end
+
+-- ---- 체력 바의 칸(2026-12-10 — shared/lune/ui/hpFx.luau HpFx.guard · HpFx.cells · format.luau F.hp) ----
+do
+	local HpFx = req("ReplicatedStorage/shared/lune/ui/hpFx")
+	local Format = req("ReplicatedStorage/shared/lune/ui/format")
+	local r, s, e = HpFx.guard(500, 1000, 0, 0)
+	eq(r, 0.5, "보호막 · 감소가 없으면 그대로 체력 / 최대")
+	eq(s + e, 0, "칸 없음")
+	r, s, e = HpFx.guard(500, 1000, 200, 0)
+	eq(r, 0.5, "보호막 200: 빨간 띠는 그대로")
+	eq(s, 0.2, "보호막 = 200 / 1000")
+	r, s, e = HpFx.guard(1000, 1000, 300, 0)
+	expect(math.abs(r + s - 1) < 1e-9 and math.abs(s - 300 / 1300) < 1e-9, "가득 찬 체력 + 보호막이면 바를 합(1300)에 맞춘다")
+	r, s, e = HpFx.guard(700, 1000, 0, 0.3)
+	expect(math.abs(e - 300 / 1000) < 1e-6, ("감소 30%%: 체력 700이 더 버티는 몫 = 300(%.3f)"):format(e))
+	local x, sw, ew = HpFx.cells(100, 0.5, 0.2, 0.3)
+	eq(x, 50, "보호막은 빨간 띠의 끝에서")
+	eq(sw, 20, "보호막 폭")
+	eq(ew, 30, "감소 폭")
+	x, sw, ew = HpFx.cells(99, 0.333, 0.333, 0.334)
+	expect(x + sw + ew <= 99, "반올림해도 바를 넘지 않는다")
+	local function measure(t: string): number
+		return #t * 5
+	end
+	eq(Format.hp(1200, 2000, 200, measure, 300), "1200+300/2000", "보호막이 있으면 「지금+보호막/최대」")
+	eq(Format.hp(1200, 2000, 200, measure, 0), "1200/2000", "보호막이 없으면 그대로")
+	local st = HpFx.new()
+	HpFx.set(st, 0.5, 500)
+	HpFx.set(st, 0.4, 500)
+	eq(st.flash, 0, "체력은 그대로이고 눈금만 바뀌면 번쩍이지 않는다")
+	eq(st.fill, 0.4, "눈금이 바뀐 자리로 옮긴다")
 end
 
 -- ---- 달의 축복: 상태 이상(회복 금지)이 빨리 풀린다 ----

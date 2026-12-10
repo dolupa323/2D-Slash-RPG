@@ -43,7 +43,17 @@ function F.comma(n: number): string
 end
 
 -- 체력 글: "지금/최대"가 들어가면 그대로, 안 들어가면 짧게, 그래도 안 들어가면 지금 것만
-function F.hp(cur: number, max: number, width: number, measure: (string) -> number): string
+--  보호막이 있으면 "지금+보호막/최대"(2026-12-10 — 「1,200+300/2,000」의 꼴: 쉼표 없이 「1200+300/2000」 · 안 들어가면 짧게 · 그래도 안 들어가면 "지금+보호막")
+function F.hp(cur: number, max: number, width: number, measure: (string) -> number, shield: number?): string
+	local sh = math.floor((shield or 0) + 0.5)
+	if sh > 0 then
+		local withShield = { ("%d+%d/%d"):format(cur, sh, max), F.short(cur) .. "+" .. F.short(sh) .. "/" .. F.short(max), F.short(cur) .. "+" .. F.short(sh) }
+		for _, t in withShield do
+			if measure(t) <= width then
+				return t
+			end
+		end
+	end
 	local full = ("%d/%d"):format(cur, max)
 	if measure(full) <= width then
 		return full

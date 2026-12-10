@@ -72,6 +72,14 @@ function Hud.init()
 		Hud.hpGain.Name = "Gain"
 		Hud.hp.fill.ZIndex = 2 -- 빨간 띠는 그 둘 위에
 		Hud.hpLag.ZIndex, Hud.hpGain.ZIndex = 1, 1
+		-- 보호막(흰빛) · 받는 피해 감소(하늘빛)의 칸: 빨간 띠 바로 뒤(2026-12-10 — 셈은 HpFx.guard · HpFx.cells)
+		local G = HpFx.GUARD
+		Hud.hpShield = Ui.box(Hud.hp.frame, 1, 1, 0, Hud.hpIn.h, Color3.fromRGB(G.shield[1], G.shield[2], G.shield[3]))
+		Hud.hpShield.Name = "Shield"
+		Hud.hpCut = Ui.box(Hud.hp.frame, 1, 1, 0, Hud.hpIn.h, Color3.fromRGB(G.cut[1], G.cut[2], G.cut[3]))
+		Hud.hpCut.Name = "Cut"
+		Hud.hpCut.BackgroundTransparency = G.cutAlpha
+		Hud.hpShield.ZIndex, Hud.hpCut.ZIndex = 2, 2
 		Hud.hpFlash = Ui.box(Hud.hp.frame, 1, 1, Hud.hpIn.w, Hud.hpIn.h, Color3.new(1, 1, 1))
 		Hud.hpFlash.Name = "Flash"
 		Hud.hpFlash.ZIndex = 3
@@ -80,7 +88,7 @@ function Hud.init()
 		Hud.hpDelta = Ui.text(box, "", 0, L.hpY - M.small - 1, V.barW, { align = "right", outline = true })
 		Hud.hpFx = HpFx.new()
 	end
-	Hud.hpText = Ui.text(box, "", V.hpPad, L.hpY + math.floor((V.hpH - M.small) / 2), L.hpTextW, { align = "center" })
+	Hud.hpText = Ui.text(box, "", V.hpPad, L.hpY + math.floor((V.hpH - M.small) / 2), L.hpTextW, { align = "center", outline = true }) -- (테두리: 흰 보호막 칸 위에서도 읽히게 — 2026-12-10)
 	Hud.hpText.label.Frame.ZIndex = 6
 	Hud.hpTextWidth = L.hpTextW
 	Hud.xp = Ui.bar(box, 0, L.xpY, V.barW, V.xpH, C.accent)
@@ -1124,6 +1132,14 @@ function Hud.drawHp()
 		return math.floor(I.w * math.clamp(v, 0, 1) + 0.5)
 	end
 	Hud.hp:set(st.fill)
+	do -- 보호막 · 받는 피해 감소(2026-12-10): 지금의 체력(st.to) 끝에서부터
+		local g = Hud.hpGuard or { s = 0, e = 0 }
+		local x, sw, ew = HpFx.cells(I.w, st.to, g.s, g.e)
+		Hud.hpShield.Position = UDim2.fromOffset(1 + x, 1)
+		Hud.hpShield.Size = UDim2.fromOffset(sw, I.h)
+		Hud.hpCut.Position = UDim2.fromOffset(1 + x + sw, 1)
+		Hud.hpCut.Size = UDim2.fromOffset(ew, I.h)
+	end
 	Hud.hpLag.Size = UDim2.fromOffset(if st.lag > st.fill then px(st.lag) else 0, I.h)
 	Hud.hpGain.Size = UDim2.fromOffset(if st.gain > st.fill then px(st.gain) else 0, I.h)
 	Hud.hpFlash.BackgroundColor3 = if st.kind == "heal" then Hud.hpFlashHeal else Color3.new(1, 1, 1)
@@ -1247,9 +1263,12 @@ function Hud.showXpTip(box: Instance)
 end
 
 -- 체력의 글 · 띠(내 상태가 올 때 · 체력만 찼을 때 — 2026-12-08 Hp 패킷)
-function Hud.setHp(hp: number, maxHp: number)
-	Hud.hpText:set(Format.hp(hp, maxHp, Hud.hpTextWidth, Ui.measure))
-	HpFx.set(Hud.hpFx, math.clamp(hp / math.max(1, maxHp), 0, 1), hp) -- 띠는 Hud.step이 효과와 함께 그린다
+--  shield · cut = 보호막 · 받는 피해 감소(2026-12-10 — 바에 그 수치만큼 잇고, 보호막은 글에도 「지금+보호막/최대」)
+function Hud.setHp(hp: number, maxHp: number, shield: number?, cut: number?)
+	local r, s, e = HpFx.guard(hp, maxHp, shield, cut)
+	Hud.hpGuard = { s = s, e = e }
+	Hud.hpText:set(Format.hp(hp, maxHp, Hud.hpTextWidth, Ui.measure, shield))
+	HpFx.set(Hud.hpFx, math.clamp(r, 0, 1), hp) -- 띠는 Hud.step이 효과와 함께 그린다
 	Hud.drawHp()
 end
 
@@ -1262,7 +1281,7 @@ function Hud.setSelf(me)
 	Hud.level:set(level)
 	Hud.name:move(Ui.measure(level) + V.nameGap, V.nameY) -- 이름은 레벨 글 바로 뒤에
 	Hud.name.label:SetMaxWidth(UI.hud.vitals.w - Ui.measure(level) - V.nameGap, 1)
-	Hud.setHp(me.hp, me.maxHp)
+	Hud.setHp(me.hp, me.maxHp, me.shield, me.cut)
 	Hud.xp:set(me.xp / math.max(1, me.need))
 	Hud.xpText:set(Hud.xpLabel(me.xp, me.need))
 	Hud.markMenu("stat", me.ap > 0)

@@ -3032,10 +3032,12 @@ local function listen()
 	end)
 	-- 체력만 찼다(2026-12-08 최적화 — 서버 World.sendHp): 지속 회복은 틱마다 오므로 내 상태 전체(위 Self — 열린 창까지 다시 그린다) 대신 체력의 글 · 띠만 고친다.
 	--  체력을 보는 다른 곳(낮은 체력의 심장 소리 · 안내 · 시험의 속성)은 state.me를 읽는다. 최대 체력이 바뀌는 일(능력치 · 장비 · 레벨)은 Self로 온다
-	Net.OnClient("Hp", function(hp, maxHp)
+	Net.OnClient("Hp", function(hp, maxHp, shield, cut)
 		if state.me and typeof(hp) == "number" and typeof(maxHp) == "number" then
 			state.me.hp, state.me.maxHp = hp, maxHp
-			Hud.setHp(hp, maxHp)
+			state.me.shield = if typeof(shield) == "number" then shield else 0 -- 보호막 · 받는 피해 감소(2026-12-10 — 체력 바에 그 수치만큼)
+			state.me.cut = if typeof(cut) == "number" then cut else 0
+			Hud.setHp(hp, maxHp, state.me.shield, state.me.cut)
 		end
 	end)
 	-- 장치만 바뀌었다(2026-12-08 최적화 — 서버 World.sendKit): 살라맨더의 열기 · 리퍼의 게이지 · 무니의 달 · 넘치는 힘은 칠 때마다 바뀐다.

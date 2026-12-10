@@ -23,6 +23,11 @@ function HpFx.set(st, ratio: number, hp: number)
 	if d == 0 and ratio == st.to then
 		return
 	end
+	if d == 0 then
+		-- 체력은 그대로인데 바의 눈금만 바뀌었다(보호막 · 받는 피해 감소가 바를 늘리거나 줄였다 · 최대 체력이 바뀌었다 — 2026-12-10): 번쩍임 없이 옮긴다
+		st.fill, st.lag, st.gain, st.to = ratio, ratio, ratio, ratio
+		return
+	end
 	if ratio < st.to then
 		st.lag = math.max(st.lag, st.fill)
 		st.fill = math.min(st.fill, ratio)
@@ -62,6 +67,29 @@ function HpFx.step(st, dt: number)
 	if st.lag < st.fill then
 		st.lag = st.fill
 	end
+end
+
+-- 보호막 · 받는 피해 감소를 바에(2026-12-10 사용자 "무니 수정방벽 보호막이 적용되는지 확인하고 체력바에 보호막수치가 표기되는지 확인하기,
+--  모든 보호막, 피해감소 기능은 그 수치만큼 체력바에 즉각적으로 보여지게하기"): 빨간 띠 뒤에 보호막(흰빛) · 그 뒤에 피해 감소(하늘빛)를 잇는다.
+--  shield = 보호막(체력보다 먼저 닳는 수) · cut = 받는 피해 감소(0 ~ 1 — 서버 Room:guardOf).
+--  피해 감소는 「그만큼 더 버티는 체력」으로 그린다: (체력 + 보호막) x cut / (1 - cut) — 감소 30%면 (체력 + 보호막)의 43%만큼 더 버틴다(제가 정한 것).
+--  셋의 합이 최대 체력을 넘으면 바 전체를 그 합에 맞춘다(빨간 띠가 그만큼 짧아진다 — 보호막을 바에 잇는 게임들의 흔한 꼴).
+--  돌려주는 것: 빨간 띠 · 보호막 · 더 버티는 몫이 바에서 차지하는 몫(0 ~ 1)
+HpFx.GUARD = { shield = { 236, 240, 245 }, cut = { 111, 183, 240 }, cutAlpha = 0.25 } -- 색(제가 정한 것): 보호막 = 흰빛 · 피해 감소 = 하늘빛(조금 비친다 — 아직 닳지 않은 「버틸 몫」)
+function HpFx.guard(hp: number, maxHp: number, shield: number?, cut: number?): (number, number, number)
+	local h = math.max(0, hp)
+	local s = math.max(0, shield or 0)
+	local c = math.clamp(cut or 0, 0, 0.95)
+	local extra = if c > 0 then (h + s) * c / (1 - c) else 0
+	local total = math.max(maxHp, h + s + extra, 1)
+	return h / total, s / total, extra / total
+end
+-- 바 안의 칸(안쪽 폭 w 점)에 놓을 자리: 보호막이 시작하는 점(빨간 띠의 끝) · 보호막의 폭 · 피해 감소의 폭 — 반올림이 바를 넘지 않게
+function HpFx.cells(w: number, r: number, s: number, e: number): (number, number, number)
+	local x = math.clamp(math.floor(w * r + 0.5), 0, w)
+	local sw = math.clamp(math.floor(w * (r + s) + 0.5) - x, 0, w - x)
+	local ew = math.clamp(math.floor(w * (r + s + e) + 0.5) - x - sw, 0, w - x - sw)
+	return x, sw, ew
 end
 
 -- 효과가 다 끝났는가(그릴 것이 없다)

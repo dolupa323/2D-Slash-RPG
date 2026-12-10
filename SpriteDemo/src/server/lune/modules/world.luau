@@ -217,7 +217,8 @@ local function sendParty(ids)
 				for _, m in party.members do
 					local ms = byUser[m]
 					if ms and ms.hero then
-						table.insert(info.members, { id = m, name = ms.name, class = ms.hero.class, level = ms.hero.level, hp = ms.hero.hp, maxHp = ms.hero.maxHp, scene = World.placeFor(ms.scene, s) }) -- (닫힌 지역 · 비공개 보스의 방은 관리자에게만 — 아래 World.placeFor)
+						local shield, cut = World.guardOf(ms) -- 보호막 · 받는 피해 감소(파티 창의 체력 바 — 2026-12-10)
+						table.insert(info.members, { id = m, name = ms.name, class = ms.hero.class, level = ms.hero.level, hp = ms.hero.hp, maxHp = ms.hero.maxHp, shield = shield, cut = cut, scene = World.placeFor(ms.scene, s) }) -- (닫힌 지역 · 비공개 보스의 방은 관리자에게만 — 아래 World.placeFor)
 					end
 				end
 			end
@@ -235,6 +236,8 @@ local function selfView(s)
 	view.haste = Buffs.haste(s.hero)
 	view.chargeCut = Kit.chargeCut(s.hero) -- 힘이 모이는 시간을 줄이는 몫(액시온 「전투 호흡」 — 2026-10-28)
 	local here = s.scene and rooms[s.scene] -- (방을 새로 짓지 않는다 — 옮기는 중이면 없다)
+	view.shield, view.cut = World.guardOf(s) -- 보호막 · 받는 피해 감소(체력 바 — 2026-12-10)
+	s.guardKey = World.guardKey(view.shield, view.cut)
 	view.surge = if here and s.hero.pass then math.max(0, s.hero.pass.surge - here.time) else 0 -- 넘치는 힘의 남은 초(화면이 2단계에서 모으기 시작한다 — 2026-10-28)
 	view.rekindle = if here and s.hero.pass then math.max(0, s.hero.pass.rekindle - here.time) else 0 -- 재점화가 다시 버틸 수 있을 때까지의 초(살라맨더 — 버프 줄에 · 2026-11-03 사용자 "재사용 쿨 알수가 없어서 버프처럼 위에 보여야하고")
 	view.guild, view.gname = s.hero.guild or false, s.hero.gname or false -- 든 길드(2026-11-24 — 길드 창 · 내 이름표)
@@ -333,9 +336,24 @@ function World.snapDelta(room, list, now: number)
 	return out
 end
 -- 체력만 찼다(2026-12-08 최적화 — 지속 회복): 내 상태 전체 대신 체력 둘만(packets.luau Hp)
+--  보호막 · 받는 피해 감소도 같이(2026-12-10 사용자 "모든 보호막, 피해감소 기능은 그 수치만큼 체력바에 즉각적으로 보여지게하기" — 화면의 체력 바가 그 수치만큼 늘려 그린다)
 function World.sendHp(s)
 	s.dirty = true
-	fire("Hp", s.player, s.hero.hp, s.hero.maxHp)
+	local shield, cut = World.guardOf(s)
+	s.guardKey = World.guardKey(shield, cut)
+	fire("Hp", s.player, s.hero.hp, s.hero.maxHp, shield, cut)
+end
+-- 그 사람의 보호막 · 받는 피해 감소(그 방의 Room:guardOf — 방이 없으면(옮기는 중) 0, 0)
+function World.guardOf(s): (number, number)
+	local here = s.scene and rooms[s.scene]
+	if not here or not s.hero then
+		return 0, 0
+	end
+	return here:guardOf(s.hero)
+end
+-- 화면에 보낸 보호막 · 피해 감소가 바뀌었는가를 보는 열쇠(보호막은 1 단위 · 감소는 0.1% 단위)
+function World.guardKey(shield: number, cut: number): string
+	return math.floor(shield + 0.5) .. ":" .. math.floor(cut * 1000 + 0.5)
 end
 -- 장치만 바뀌었다(2026-12-08 최적화): 살라맨더의 열기 · 리퍼의 게이지 · 무니의 달 · 넘치는 힘은 칠 때마다 바뀐다 — 전에는 그때마다 내 상태 전체(Self)를 보냈다.
 --  화면(boot.luau의 Kit)은 장치의 모습만 고친다. 넘치는 힘의 남은 초는 selfView와 같은 셈
@@ -7065,6 +7083,13 @@ function World.stepSession(s, dt: number)
 			sendSelf(s)
 		elseif healed > 0 then
 			World.sendHp(s) -- 체력만 찼다(2026-12-08 — 전에는 내 상태 전체를 초당 20번)
+		end
+	end
+	-- 보호막 · 받는 피해 감소가 바뀌었으면 바로(2026-12-10 — 버프를 걸거나 풀 때 · 맞아 보호막이 닳을 때 · 기술을 쓰는 동안의 굳센 자세 · 힘을 모으는 동안의 깊은 호흡)
+	if s.hero and s.player then
+		local shield, cut = World.guardOf(s)
+		if World.guardKey(shield, cut) ~= s.guardKey then
+			World.sendHp(s)
 		end
 	end
 	if s.hero then

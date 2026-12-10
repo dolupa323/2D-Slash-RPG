@@ -141,7 +141,7 @@ local packets = {
 	Self = { Kind = "Event", Direction = "ServerToClient", Doc = "내 상태(sim/hero.luau의 view)" },
 	-- 체력만 찼다(2026-12-08 최적화): 지속 회복(살라맨더 「뜨거운 피」 · 무니 「만월의 기도」 · 「달의 요람」)이 틱마다(초당 20번) 내 상태 전체(약 1.9KB)를 다시 보내고
 	--  화면은 받을 때마다 열린 창까지 다시 그렸다 — 체력이 찬 것뿐이면 이것만 보낸다(hp, maxHp)
-	Hp = { Kind = "Event", Direction = "ServerToClient", Doc = "체력만 바뀌었다(hp, maxHp) — 지속 회복" },
+	Hp = { Kind = "Event", Direction = "ServerToClient", Doc = "체력만 바뀌었다(hp, maxHp, shield, cut) — 지속 회복 · 보호막 · 받는 피해 감소(0~1 — 2026-12-10 체력 바)" },
 	Kit = { Kind = "Event", Direction = "ServerToClient", Doc = "장치만 바뀌었다(Kit.view, 넘치는 힘의 남은 초) — 칠 때마다 오르는 열기 · 게이지 · 달" },
 	CashGot = { Kind = "Event", Direction = "ServerToClient", Doc = "유료 상품을 받았다(구매 보관함이 바뀌었다) — 상품 이름표(2026-10-20) · 선물이면 { to = 받는 사람 } · { from = 보낸 사람 }(2026-10-31)" },
 	Snap = { Kind = "Event", Direction = "ServerToClient", Doc = "장면 이름, 졸개 목록 { id, x, dir, 상태, 상태가 된 뒤 흐른 시간, 체력 }" },
@@ -160,7 +160,7 @@ local packets = {
 	Santa = { Kind = "Event", Direction = "ServerToClient", Doc = "산타 레이드(2026-12-02 — sim/santa.luau Santa.snap): 장면, 산타의 판 { id, ph, t, x, dir, y, from, to, hp, max } — 처음 들어설 때 · 바뀔 때 · 2초마다" },
 	SnowHave = { Kind = "Event", Direction = "ServerToClient", Doc = "마을 눈싸움: 내가 든 눈덩이의 수(뭉치거나 던진 뒤 · 맵을 옮기면 0) · 이번에 맞힌 누적 수(칭호까지 — 없으면 nil)" },
 	Act = { Kind = "Event", Direction = "ServerToClient", Doc = "다른 사람이 기술을 쓴다: 누구, 기술, 구간, x, y, 보는 쪽, 모은 단계(힘 모으기 — 없으면 0), 살라맨더의 강화판인가, 사출기의 모습(0 안 배움 · 1 켬 · 2 끔 — 무니의 모드, 2026-11-19)" },
-	PartyInfo = { Kind = "Event", Direction = "ServerToClient", Doc = "내 파티 { leader, members = { { id, name, class, level, hp, maxHp, scene } … } } — 파티가 없으면 members가 비어 있다" },
+	PartyInfo = { Kind = "Event", Direction = "ServerToClient", Doc = "내 파티 { leader, members = { { id, name, class, level, hp, maxHp, shield, cut, scene } … } } — 파티가 없으면 members가 비어 있다" },
 	PartyAsk = { Kind = "Event", Direction = "ServerToClient", Doc = "파티 초대 { from, name } — 초대가 사라졌으면 from = false" },
 	PartyWho = { Kind = "Event", Direction = "ServerToClient", Doc = "이 서버의 사람들 { { id, name, class, level, scene } … } — 파티 창이 Party \"who\"로 물으면(2026-11-21: 초대는 이 서버의 누구에게나)" },
 	Quests = { Kind = "Event", Direction = "ServerToClient", Doc = "내 퀘스트의 상태 { [id] = { done, c = { 할 일마다의 수 } } } — 바뀔 때마다. 둘째 값 = 방금 끝낸 퀘스트의 id(없으면 nil)" },

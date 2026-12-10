@@ -344,8 +344,7 @@ function Room:hurtHeroRaw(events, h, mob, mul: number, kill: boolean?, pierce: b
 		return
 	end
 	-- 끼고 있는 방어구만큼 덜 아프다. 무니의 지키는 마음은 거기에 더 줄인다(제 수정 곁에서는 두 배). 버프(달의 축복 · 수정 방벽 · 달의 성역)도 줄인다
-	-- 패시브(굳센 자세 — 기술을 쓰는 동안에는 더 · 달궈진 몸 — 달아오름 동안)도 줄인다
-	local casting = (h.actUntil or 0) > self.time or self.caster:acting(h)
+	-- 패시브(굳센 자세 — 기술을 쓰는 동안에는 더 · 달궈진 몸 — 달아오름 동안)도 줄인다 — 방어구 말고는 모두 Room:cutMul(체력 바도 같은 셈 — Room:guardOf)
 	if mob.fieldElite then
 		mul *= FE.hit -- 사냥터 정예
 	elseif self.scene and self.scene.dungeon then
@@ -358,7 +357,7 @@ function Room:hurtHeroRaw(events, h, mob, mul: number, kill: boolean?, pierce: b
 	end
 	local raw = if true_
 		then N.rawHit("mob", mob.lv) * mul -- 트루 데미지: 방어구 · 피해 감소를 거치지 않는다
-		else N.rawHit("mob", mob.lv) * (1 - Hero.cut(h, mob.lv) / 100) * mul * Kit.cut(h, self:nearCrystal(h)) * Buffs.cut(h) * Passives.cut(h, casting)
+		else N.rawHit("mob", mob.lv) * (1 - Hero.cut(h, mob.lv) / 100) * mul * self:cutMul(h)
 	if kill then
 		raw = h.hp + h.maxHp -- 즉사: 남은 체력을 넘게
 	end
@@ -369,27 +368,37 @@ function Room:hurtHeroRaw(events, h, mob, mul: number, kill: boolean?, pierce: b
 			Passives.breathSave(h, raw * bc)
 			raw *= 1 - bc
 		end
-		-- 수정 방벽(무니 — 2026-12-03 사용자 "피해 실제로 넣어야"): 원 안의 파티원이 방벽으로 덜 받은 피해만큼 방벽을 건 무니에게 보호막(최대 체력의 shield까지 · 방벽이 끝나면 사라진다 — Room:step)
+		-- 수정 방벽(무니 — 2026-12-03 사용자 "피해 실제로 넣어야"): 원 안의 사람이 방벽으로 덜 받은 피해만큼 방벽을 건 무니에게 보호막(최대 체력의 shield까지 · 방벽이 끝나면 사라진다 — Room:step)
+		--  무니 제 몸이 덜 받은 것도(2026-12-10 — 설명 「나와 원 안의 파티원이 받는 피해 -. 줄인 피해는 내 보호막이 된다」대로: 전에는 파티원의 것만이라 혼자서는 보호막이 생기지 않았다).
+		--  제 몸의 것은 이 한 대를 보호막이 막은 뒤에 쌓는다(이 한 대가 제가 만든 보호막을 먹지 않게)
 		local wc, cap = Buffs.wall(h)
-		if wc > 0 and wc < 1 then
-			local giver = self:wallOwner(h)
-			if giver and giver ~= h then
-				local most = giver.maxHp * cap
-				giver.shield = math.min(most, (giver.shield or 0) + raw * wc / (1 - wc))
+		local giver = if wc > 0 and wc < 1 then self:wallOwner(h) else nil
+		local saved = if giver then raw * wc / (1 - wc) else 0
+		local function fillWall()
+			if giver and saved > 0 then
+				giver.shield = math.min(giver.maxHp * cap, (giver.shield or 0) + saved)
 			end
 		end
+		if giver ~= h then
+			fillWall()
+		end
 		-- 보호막이 먼저 막는다
+		local blocked = false
 		if (h.shield or 0) > 0 and raw > 0 then
 			local take = math.min(h.shield, raw)
 			h.shield -= take
 			raw -= take
+			blocked = raw <= 0
 			if (h.shieldTold or -1) < self.time then
 				h.shieldTold = self.time + 0.6
 				table.insert(events, { type = "shield", hero = h.id })
 			end
-			if raw <= 0 then
-				return
-			end
+		end
+		if giver == h then
+			fillWall()
+		end
+		if blocked then
+			return
 		end
 	end
 	-- 죽음의 가호: 쓰러질 피해를 한 번 버틴다(체력 1로 남는다) — 기믹은 버티지 못한다
@@ -440,6 +449,21 @@ function Room:crossCounter(h, mob, c: number, events)
 	self:proc(h, mob, power * N.data.POWER.dps * c * RULES.dmgScale * (1 + RULES.targetBonus / 100), "flame", mob.x, mob.y - 12, self.matesOf and self.matesOf(h), result)
 	self.noteSkill = noteWas
 	table.insert(events, { type = "kit", hero = h.id, result = result })
+end
+-- 받는 피해 감소의 곱(방어구 말고 모두 — 무니의 지키는 마음(제 수정 곁에서는 두 배) · 버프(달의 축복 · 수정 방벽 · 달의 성역 …) ·
+--  패시브(굳센 자세 — 기술을 쓰는 동안에는 더 · 달궈진 몸 — 달아오름 동안) · 장비 추가 옵션): Room:hurtHero와 체력 바(Room:guardOf)가 같이 쓴다
+function Room:cutMul(h): number
+	local casting = (h.actUntil or 0) > self.time or (self.caster ~= nil and self.caster:acting(h))
+	return Kit.cut(h, self:nearCrystal(h)) * Buffs.cut(h) * Passives.cut(h, casting)
+end
+-- 체력 바에 보일 것(2026-12-10 사용자 "모든 보호막, 피해감소 기능은 그 수치만큼 체력바에 즉각적으로 보여지게하기"):
+--  보호막(수정 방벽 — 체력보다 먼저 닳는 수)과 받는 피해 감소(0 ~ 1 — 위 cutMul에 깊은 호흡(액시온 · 힘을 모으는 동안)을 더한 것 · 방어구는 뺀다 — 치는 몬스터의 레벨에 따라 달라 하나로 못 적는다)
+function Room:guardOf(h): (number, number)
+	if not h or not h.alive then
+		return 0, 0
+	end
+	local mul = self:cutMul(h) * (1 - Passives.breathCut(h, self.time))
+	return math.max(0, h.shield or 0), math.clamp(1 - mul, 0, 0.95)
 end
 -- 그 사람에게 수정 방벽을 걸어 준 무니(같은 방 · 방벽이 걸린 무니 가운데 가장 가까운 — 없으면 nil)
 function Room:wallOwner(h)
