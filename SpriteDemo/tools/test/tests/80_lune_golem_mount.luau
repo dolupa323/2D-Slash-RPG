@@ -28,9 +28,10 @@ expect(c ~= nil, "그림이 있다")
 for _, clip in { "idle", "run", "jump", "idle_front", "run_front", "jump_front" } do
 	expect(c.clips[clip] ~= nil and #c.clips[clip].frames >= 1, clip .. " 동작")
 end
--- (2026-12-10 S707 사용자 "아직 에테르로 안된 … 탈것들 에테르로": 서기 · 걷기 = Aether 여덟 장(그 전 10-22 손으로 짠 네 장) · 걷기는 발을 거의 그대로 두고 앞팔만 흔든다)
-eq(#c.clips.run.frames, 8, "걷기 여덟 장")
-eq(#c.clips.idle.frames, 8, "서기 여덟 장")
+-- (2026-12-11 S714 사용자 "골렘 라이딩 엄청이상하거든? 다시 에테르작업해": 걷기 = 새 Aether 영상의 한 걸음 열두 장(앞 주먹이 한 걸음 앞에 내려앉고 뒤 주먹이 따라온다) ·
+--  서기 = 숨쉬기 열 장(어깨가 오르내린다). 그 전 12-10 S707: 여덟 장씩 — 걷기는 발을 거의 그대로 두고 앞팔만 내밀었다 거뒀다 · 그 전 10-22 손으로 짠 네 장)
+eq(#c.clips.run.frames, 12, "걷기 열두 장")
+eq(#c.clips.idle.frames, 10, "서기 열 장")
 local f1 = c.clips.idle.frames[1]
 expect(f1[5] >= 65 and f1[5] <= 80, ("서기 그림의 키 %d점(약 70)"):format(f1[5]))
 local tallest = 0

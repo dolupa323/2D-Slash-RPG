@@ -68,7 +68,10 @@ for _, m in RIDE.mounts do
 	-- (거대 탈것 「이끼 골렘」은 질주가 아니라 느린 걷기 네 장 — 2026-10-22 · 시험 80)
 	-- (2026-12-10 S707: 이끼 골렘 · 황금 골렘의 걷기 = Aether 여덟 장 / 2026-12-11 S711 사용자 "당연한거아니야?" — 달빛 늑대 · 쇠 멧돼지의 달리기 = Aether 질주 여덟 장 ·
 	--  수정 사슴 = 일곱 장(Aether 영상에서 한 걸음이 7장) — 색만 바꾼 늑대 · 사슴 · 멧돼지 · 황금 골렘도 같은 장. 그 전: 10-21 Codex 질주 여섯 장 · 골렘 걷기 네 장)
-	local runN = if string.find(m.id, "^mount_golem") then 8
+	-- (2026-12-11 S714: 이끼 골렘 · 황금 골렘의 걷기 = 새 Aether 한 걸음 열두 장 · 서리 비룡의 날기 = 날개가 등 위에서만 오르내리는 여덟 장
+	--  — 사용자 "골렘 라이딩 엄청이상하거든?" · "빙룡 팔이없어져서" — 그 전: 골렘 여덟 장 · 비룡 여섯 장(날개를 배 아래로 내리칠 때 배 밑 발이 가려졌다))
+	local runN = if string.find(m.id, "^mount_golem") then 12
+		elseif m.id == "mount_deer_ice" then 8
 		elseif (string.find(m.id, "^mount_wolf") or string.find(m.id, "^mount_boar")) and not WINTER_NEW0[m.id] then 8
 		elseif string.find(m.id, "^mount_deer") and not WINTER_NEW0[m.id] then 7
 		else 6
