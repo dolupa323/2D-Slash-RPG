@@ -71,7 +71,7 @@ for _, m in RIDE.mounts do
 	-- (2026-12-11 S714: 이끼 골렘 · 황금 골렘의 걷기 = 새 Aether 한 걸음 열두 장 · 서리 비룡의 날기 = 날개가 등 위에서만 오르내리는 여덟 장
 	--  — 사용자 "골렘 라이딩 엄청이상하거든?" · "빙룡 팔이없어져서" — 그 전: 골렘 여덟 장 · 비룡 여섯 장(날개를 배 아래로 내리칠 때 배 밑 발이 가려졌다))
 	local runN = if string.find(m.id, "^mount_golem") then 20
-		elseif m.id == "mount_deer_ice" then 8
+		elseif m.id == "mount_deer_ice" then 12
 		elseif (string.find(m.id, "^mount_wolf") or string.find(m.id, "^mount_boar")) and not WINTER_NEW0[m.id] then 8
 		elseif string.find(m.id, "^mount_deer") and not WINTER_NEW0[m.id] then 7
 		else 6
