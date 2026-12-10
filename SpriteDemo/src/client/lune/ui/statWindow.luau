@@ -62,7 +62,7 @@ function StatWindow.build(body: Frame, ctx, w: number, _h: number)
 		end
 		hideTip()
 		local sh = last.sheet
-		local t = Format.statTip(last.class, id, last.level, if sh then sh.attack * (1 + sh.dmg / 100) * (1 + sh.final / 100) else nil) -- 1점의 값 = 스탯 공격력이 오르는 만큼(지금 낀 무기로 — 2026-10-15)
+		local t = Format.statTip(last.class, id, last.level, if sh then sh.attack * (1 + sh.dmg / 100) * (1 + sh.final / 100) else nil, last.spec) -- 1점의 값 = 스탯 공격력이 오르는 만큼(지금 낀 무기로 — 2026-10-15) · 전투력이 오르는 만큼(last.spec — 2026-12-10 S708)
 		local color = TIPCOLOR[t.kind]
 		local inner = TIP.w - TIP.pad * 2
 		local frame = Ui.group(body, 0, 0, TIP.w, 10, "Tip")
@@ -200,7 +200,7 @@ function StatWindow.build(body: Frame, ctx, w: number, _h: number)
 			spent = spent or n > 0
 		end
 		reset:setEnabled(spent) -- 찍은 능력치가 있을 때만
-		power:set(("전투력 %s"):format(Format.short(me.power)))
+		power:set(("전투력 %s"):format(Format.power(me.power))) -- (2026-12-10 S708 — 백만 아래는 끝자리까지: 그 전 「5.7만」은 천 아래가 바뀌어도 그대로라 「전투력이 안 오른다」로 보였다. 메이플도 끝자리까지 적는다)
 		hp:set(("최대 체력 %s"):format(Format.short(me.maxHp))) -- 「체력」은 능력치의 이름이라 「최대 체력」(2026-10-15)
 		local worn = Titles.def(me.title)
 		local titleText = if worn then worn.name else TW.none

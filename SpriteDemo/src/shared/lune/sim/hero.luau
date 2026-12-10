@@ -206,9 +206,10 @@ function Hero.attackBase(h): number
 	return N.statAtk(sp.main, sp.sub, sp.atk)
 end
 -- 크리티컬의 기댓값(1 + 확률 x (데미지 배수 - 1)) — 전투력에 넣는다
+--  확률은 100%까지만 센다(2026-12-10 S708 — 실제 타는 100%를 넘어도 늘 치명타일 뿐이다: 그 전에는 넘는 몫만큼 전투력이 더 올랐다)
 local function critExp(h): number
 	local chance, mul = Passives.crit(h, false, nil, true) -- (버프의 크리티컬은 넣지 않는다 — 전투력은 버프를 뺀 힘: 2026-11-29 길드 스킬 「수호목의 눈」이 랭킹을 올리던 것)
-	return 1 + chance / 100 * (mul - 1)
+	return 1 + math.clamp(chance, 0, 100) / 100 * (mul - 1)
 end
 -- 전투력 = 버프를 뺀 스탯 공격력 x 크리티컬의 기댓값 — 한 숫자로 견주는 힘(명예의 전당 · 「장착하면 전투력 +n」). 영혼 · 피의 계약처럼 싸우는 동안 변하는 것은 넣지 않는다
 --  sp = 이미 셈한 Hero.spec(내 상태를 보낼 때 한 번만 셈한다)
@@ -222,9 +223,13 @@ function Hero.powerRaw(h): number
 	return Hero.attackBase(h) * (h.dmgBoost or 1)
 end
 -- 아이템 상세의 「장착하면 전투력 +n」을 셈하는 재료(화면에 보낸다 — shared/lune/ui/itemInfo.luau): 주스탯 · 부스탯 · 공격력 · k(전투력 = statAtk x k)
+--  2026-12-10 S708(사용자 "적용되지 않는 스펙도있고"): k를 이루는 낱낱도 보낸다 — pct 공격력% · fin 최종 데미지(배수 - 1) · dmg 데미지 % · cc 크리티컬 확률 % · cm 크리티컬 데미지 배수.
+--   상세가 추가 옵션의 크리티컬 확률 · 크리티컬 데미지까지, 데미지 % · 최종 데미지 %는 이미 가진 것에 더해 셈한다(그 전: 크리티컬 줄은 +0 · 데미지 %는 곱해 많게 보였다)
 function Hero.specView(h, spec: any?)
 	local sp = spec or Hero.spec(h)
-	return { main = sp.main, sub = sp.sub, atk = sp.atk, k = (1 + Passives.atkPct(h)) * (1 + Passives.sumOf(h, "final")) * (1 + Items.exOf(h, "dmg") / 100) * critExp(h) }
+	local cc, cm = Passives.crit(h, false, nil, true)
+	local pct, fin, dmg = Passives.atkPct(h), Passives.sumOf(h, "final"), Items.exOf(h, "dmg")
+	return { main = sp.main, sub = sp.sub, atk = sp.atk, k = (1 + pct) * (1 + fin) * (1 + dmg / 100) * critExp(h), pct = pct, fin = fin, dmg = dmg, cc = cc, cm = cm }
 end
 
 -- 끼고 있는 방어구가 줄여 주는 피해 %(그 레벨의 몬스터에게 맞을 때)

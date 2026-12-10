@@ -215,4 +215,46 @@ do
 	end
 	expect(string.find(o.head[2], "7.1429", 1, true) ~= nil, "첫 줄 = 14가지 가운데 하나 — 각 7.1429%")
 end
+
+-- ⑨ 「장착하면 전투력 ±n」 = 실제로 바뀌는 전투력(2026-12-10 S708 — 사용자 "적용되지 않는 스펙도있고"):
+--  그 전에는 크리티컬 확률 · 크리티컬 데미지 줄을 +0으로 · 데미지 %를 이미 가진 것에 곱해 많게 · 세트 효과는 빼고 적었다
+do
+	local cls = "riven"
+	local hh = Hero.new(70801, cls)
+	Hero.setLevel(hh, 150, Hero.jobAt(150))
+	Hero.autoStat(hh)
+	for _, s in Items.data.SLOTS do
+		local e = Items.make(s.id, 140, Items.NORMAL, if s.id == "weapon" then cls else nil)
+		e.ex = {}
+		hh.equip[s.id] = e
+	end
+	hh.equip.eye = Items.makeUnique("archer_eye")
+	hh.equip.shoulder = Items.makeUnique("vice_pauldron")
+	hh.equip.ring = Items.makeUnique("lava_ring")
+	for _, slot in { "eye", "shoulder", "ring" } do
+		hh.equip[slot].ex = {}
+	end
+	hh.equip.ring.ex = { { k = "dmg", v = 20 }, { k = "crit", v = 3 } }
+	Hero.recalc(hh)
+	local P = Hero.power(hh)
+	local view = Hero.specView(hh)
+	local function check(slot: string, alt, label: string)
+		local pre = ItemInfo.wearDiff(alt, hh.equip[slot], view, cls, hh.equip)
+		local was = hh.equip[slot]
+		hh.equip[slot] = alt
+		local real = Hero.power(hh) - P
+		hh.equip[slot] = was
+		expect(math.abs(pre - real) <= 1 and real ~= 0, ("%s: 상세 %+d · 실제 %+d"):format(label, pre, real))
+	end
+	for _, ex in { { { k = "critDmg", v = 5 } }, { { k = "crit", v = 3 } }, { { k = "dmg", v = 4 } }, { { k = "final", v = 2 } }, { { k = "luk", v = 50 }, { k = "atk", v = 10 } } } do
+		local alt = table.clone(hh.equip.weapon)
+		alt.ex = ex
+		check("weapon", alt, "무기의 추가 옵션 " .. ex[1].k)
+	end
+	local belt = Items.makeUnique("thief_belt")
+	belt.ex = {}
+	check("belt", belt, "보스 장신구 세트의 넷째(허리띠)")
+	local d = ItemInfo.wearDiff(belt, hh.equip.belt, view, cls) -- (equip을 안 주면 세트의 몫은 빠진다 — 본보기 · 상점)
+	expect(d < ItemInfo.wearDiff(belt, hh.equip.belt, view, cls, hh.equip), "세트의 몫이 더해진다")
+end
 shared.LUNE_NOEXTRA = true

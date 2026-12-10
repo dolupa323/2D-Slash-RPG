@@ -72,7 +72,7 @@ function Sheet.values(me)
 		return out
 	end
 	out.atk = ("%s ~ %s"):format(num(s.atk[1]), num(s.atk[2])) -- 스탯 공격력
-	out.power = Format.short(me.power)
+	out.power = Format.power(me.power) -- (2026-12-10 S708 — 백만 아래는 끝자리까지: 「5.7만」은 장비 한 줄 · 능력치 몇 점이 바뀌어도 그대로였다)
 	out.maxHp = num(me.maxHp)
 	out.attack = num(s.attack or 0) -- 공격력(무기 x 공격력% — 2026-10-15)
 	out.def = num(s.def or 0) -- 방어력(방어구의 합)

@@ -120,7 +120,7 @@ function BagWindow.better(me, bag, it): boolean
 	if not it or it.item or typeof(it.stage) ~= "number" or typeof(it.q) ~= "number" or typeof(it.star) ~= "number" or not BagWindow.canWear(me, it) then
 		return false -- (장비의 꼴이 다 갖춰지지 않은 것 — 셈하지 않는다)
 	end
-	return ItemInfo.wearDiff(it, (bag.equip or {})[it.slot], me.spec or ItemInfo.refSpec(me.level or 1), me.class) > 0 -- (장착한 것의 표가 없으면 빈 몸으로 셈한다)
+	return ItemInfo.wearDiff(it, (bag.equip or {})[it.slot], me.spec or ItemInfo.refSpec(me.level or 1), me.class, if me.spec then bag.equip else nil) > 0 -- (장착한 것의 표가 없으면 빈 몸으로 셈한다 · 세트 효과의 몫 — 2026-12-10 S708)
 end
 
 -- 그림과 숫자(달돈 · 달가루 · 정수). (x, y) = 그림의 왼쪽 위 — 숫자는 그 오른쪽에

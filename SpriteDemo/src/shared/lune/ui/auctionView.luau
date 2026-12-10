@@ -88,7 +88,7 @@ function V.sub(it, me, worn: any): (string, string)
 	if it.star > 0 then
 		head = ("★%d %s"):format(it.star, head)
 	end
-	local d = ItemInfo.wearDiff(it, worn, me.spec or ItemInfo.refSpec(me.level), me.class)
+	local d = ItemInfo.wearDiff(it, worn, me.spec or ItemInfo.refSpec(me.level), me.class, if me.spec then me.equip else nil) -- (me.equip가 있으면 세트 효과의 몫 — 2026-12-10 S708)
 	if d > 0 then
 		return head .. " · " .. Format.fill(IW.wearUp, { n = Format.short(d) }), "accent"
 	elseif d < 0 then

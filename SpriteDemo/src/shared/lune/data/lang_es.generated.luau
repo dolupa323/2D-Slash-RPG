@@ -9448,5 +9448,7 @@ return {
 		["날아가기"] = "Volar",
 		["레벨 업 — 캐릭터 앞(글자 · 반짝임)"] = "Subida de nivel: delante del héroe (título · destellos)",
 		["레벨 업 — 캐릭터 뒤(빛기둥)"] = "Subida de nivel: detrás del héroe (columna de luz)",
+		["#점 찍으면 전투력 +{cp}"] = "# punto = Poder +{1}",
+		["#점 찍으면 전투력 +#"] = "# punto = Poder +#",
 	},
 }

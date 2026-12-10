@@ -42,6 +42,12 @@ function F.comma(n: number): string
 	return (string.gsub(out, "^,", ""))
 end
 
+-- 전투력의 글(2026-12-10 S708 — 사용자 "전투력이라는 지표가 제대로 동작하지않고"): 백만 아래는 끝자리까지 쉼표로(57,356 — 그 전 「5.7만」은 천 아래가 바뀌어도 그대로였다) ·
+--  백만부터는 짧게(장비 창 능력치 표의 칸 78점에 「9,999,999」가 들지 않는다 — Lv.170 · 17성 보통 차림이 6만쯤이라 한참 뒤의 일)
+function F.power(n: number): string
+	return if n < 1e6 then F.comma(n) else F.short(n)
+end
+
 -- 체력 글: "지금/최대"가 들어가면 그대로, 안 들어가면 짧게, 그래도 안 들어가면 지금 것만
 --  보호막이 있으면 "지금+보호막/최대"(2026-12-10 — 「1,200+300/2,000」의 꼴: 쉼표 없이 「1200+300/2000」 · 안 들어가면 짧게 · 그래도 안 들어가면 "지금+보호막")
 function F.hp(cur: number, max: number, width: number, measure: (string) -> number, shield: number?): string
@@ -267,14 +273,21 @@ end
 --  사용자 2026-10-07: "능력치에 각각 스텟별로 마우스 올리면 호버로 스텟 효과를 보여줘야합니다. 뭔지알고 스텟을찍으라는건지"
 --  그 직업에게 무엇을 해 주는지와, 지금 레벨에서 1점에 얼마가 오르는지를 실제 숫자로 적는다(공방 js/lune/ui/paint.js의 statTip과 같은 글 — 테스트 14가 맞춰 본다)
 --  atk = 1점의 값을 셈할 공격력(지금의 공격력 x 데미지 x 최종 데미지 — 2026-10-15 · 안 주면 그 레벨의 기준 무기)
-function F.statTip(class: string, id: string, level: number, atk: number?)
+--  spec = 내 스펙(서버의 Hero.specView — 2026-12-10 S708): 「1점 찍으면 전투력 +n」(전투력 = 버프를 뺀 스탯 공격력 x 크리티컬의 기댓값 — 창 아래의 전투력이 오르는 만큼).
+--   사용자 "스탯공격력이라고 되어있어서 전투력을 말하는건지?" — 그 전에는 스탯 공격력(버프까지)만 적어 창 아래 전투력의 오름과 맞지 않았다. 없으면 그 레벨의 기준 무기 · 기본 크리티컬로
+function F.statTip(class: string, id: string, level: number, atk: number?, spec: any?)
 	local N = require(script.Parent.Parent.config.numbers)
 	local CLASSES = require(script.Parent.Parent.data["classes.generated"])
 	local TIP = require(script.Parent.Parent.data["ui.generated"]).statTip
 	local STATS = N.data.STATS
+	local SPEC = N.data.SPEC
 	local pair = STATS.classes[class]
 	local kind = if id == "hp" then "hp" elseif id == pair[1] then "main" elseif id == pair[2] then "sub" else "none"
 	local gain = N.statGain(class, level, atk)
+	local cpGain = if typeof(spec) == "table" and typeof(spec.atk) == "number" and typeof(spec.k) == "number"
+		then N.statGain(class, level, spec.atk * spec.k)
+		else N.statGain(class, level, nil)
+	local cpK = if typeof(spec) == "table" and typeof(spec.k) == "number" then 1 else 1 + SPEC.crit.chance / 100 * (SPEC.crit.mul - 1)
 	local users = {}
 	for _, c in TIP.order do
 		local q = STATS.classes[c]
@@ -287,6 +300,7 @@ function F.statTip(class: string, id: string, level: number, atk: number?)
 		main = STATS.names[pair[1]],
 		ratio = STATS.mainW / STATS.subW,
 		power = F.gain(if kind == "main" then gain.main else gain.sub),
+		cp = F.gain((if kind == "main" then cpGain.main else cpGain.sub) * cpK),
 		hp = F.gain(gain.hp),
 		users = table.concat(users, " · "),
 	}

@@ -37,8 +37,13 @@ function I.refSpec(level: number)
 end
 
 -- 지금 장착한 것(worn — 없으면 nil)을 it로 바꾸면 달라지는 전투력. sp = 내 스펙 { main, sub, atk, k } · cls = 내 직업(추가 옵션의 힘 · 민첩 · 지능 · 운이 주스탯 · 부스탯인가 — 없으면 올스탯만)
---  추가 옵션(2026-11-07): 올스탯 · 공격력 · 그 직업의 주 · 부스탯 · 데미지 % · 최종 데미지 %를 넣는다(크리티컬 확률 · 데미지는 넣지 않는다 — 내 지금 크리티컬을 화면이 모른다)
-function I.wearDiff(it, worn, sp, cls: string?): number
+--  추가 옵션(2026-11-07): 올스탯 · 공격력 · 그 직업의 주 · 부스탯 · 데미지 % · 최종 데미지 %를 넣는다
+--  2026-12-10 S708(사용자 "적용되지 않는 스펙도있고"): 서버의 전투력(sim/hero.luau Hero.power)과 같은 셈으로 —
+--   · 크리티컬 확률 · 크리티컬 데미지도 넣는다(sp.cc · sp.cm — 그 전: 넣지 않아 그 줄만 바뀌는 장비는 「장착해도 전투력은 같다」였는데 실제로는 올랐다)
+--   · 데미지 % · 최종 데미지 %는 이미 가진 것에 더한다(sp.dmg · sp.fin — 그 전: 곱해서 이미 데미지 +20%면 +4% 한 줄을 약 20% 많게 적었다)
+--   · equip(내가 낀 것 { [부위] = 장비 } — 있으면)으로 세트 효과가 바뀌는 몫도 넣는다(그 전: 세트의 넷째를 껴도 세트의 올스탯 · 공격력은 빠졌다)
+--  sp에 낱낱(pct …)이 없으면(본보기 · 옛 서버) 예전처럼 k를 곱한다 — 추가 옵션이 없으면 두 셈은 같다
+function I.wearDiff(it, worn, sp, cls: string?, equip: any?): number
 	local a = Items.options(it).total
 	local b = if worn then Items.options(worn).total else {}
 	local ea = Items.exSum({ it })
@@ -47,10 +52,33 @@ function I.wearDiff(it, worn, sp, cls: string?): number
 		return (ea[k] or 0) - (eb[k] or 0)
 	end
 	local ds, da = (a.stat or 0) - (b.stat or 0) + dx("all"), (a.atk or 0) - (b.atk or 0) + dx("atk")
+	if typeof(equip) == "table" and it.slot then
+		local before, after = {}, {}
+		for slot, e in equip do
+			table.insert(before, e)
+			if slot ~= it.slot then
+				table.insert(after, e)
+			end
+		end
+		table.insert(after, it)
+		local sa, sb = Items.setBonus(after), Items.setBonus(before)
+		ds += sa.stat - sb.stat
+		da += sa.atk - sb.atk
+	end
 	local pair = cls and STATS.classes and STATS.classes[cls]
 	local dm, dsub = ds + (if pair then dx(pair[1]) else 0), ds + (if pair then dx(pair[2]) else 0)
-	local mul = (1 + dx("dmg") / 100) * (1 + dx("final") / 100)
-	local raw = (N.statAtk(sp.main + dm, sp.sub + dsub, sp.atk + da) * mul - N.statAtk(sp.main, sp.sub, sp.atk)) * sp.k
+	local was = N.statAtk(sp.main, sp.sub, sp.atk)
+	local now = N.statAtk(sp.main + dm, sp.sub + dsub, sp.atk + da)
+	local raw
+	if sp.pct and sp.fin and sp.dmg and sp.cc and sp.cm then
+		local function k(fin, dmg, cc, cm)
+			return (1 + sp.pct) * (1 + fin) * (1 + dmg / 100) * (1 + math.clamp(cc, 0, 100) / 100 * (cm - 1))
+		end
+		raw = now * k(sp.fin + dx("final") / 100, sp.dmg + dx("dmg"), sp.cc + dx("crit"), sp.cm + dx("critDmg") / 100) - was * k(sp.fin, sp.dmg, sp.cc, sp.cm)
+	else
+		local mul = (1 + dx("dmg") / 100) * (1 + dx("final") / 100)
+		raw = (now * mul - was) * sp.k
+	end
 	return math.sign(raw) * math.floor(math.abs(raw) + 0.5)
 end
 
@@ -132,7 +160,7 @@ function I.gear(it, me, worn: any, isWorn: boolean?)
 	elseif me.level < need then
 		table.insert(notes, { Format.fill(W.needLv, { n = need }), "red" })
 	else
-		local d = I.wearDiff(it, worn, me.spec or I.refSpec(me.level), me.class)
+		local d = I.wearDiff(it, worn, me.spec or I.refSpec(me.level), me.class, if me.spec then me.equip else nil) -- (me.equip = 세트 효과가 바뀌는 몫 — 2026-12-10 S708)
 		if d > 0 then
 			table.insert(notes, { Format.fill(W.wearUp, { n = Format.short(d) }), "accent" })
 		elseif d < 0 then

@@ -9449,5 +9449,7 @@ return {
 		["날아가기"] = "Fly",
 		["레벨 업 — 캐릭터 앞(글자 · 반짝임)"] = "Level Up — in front of the hero (title · sparkles)",
 		["레벨 업 — 캐릭터 뒤(빛기둥)"] = "Level Up — behind the hero (pillar of light)",
+		["#점 찍으면 전투력 +{cp}"] = "# point = Power +{1}",
+		["#점 찍으면 전투력 +#"] = "# point = Power +#",
 	},
 }
