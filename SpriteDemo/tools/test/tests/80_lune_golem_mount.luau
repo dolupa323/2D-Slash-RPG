@@ -28,8 +28,9 @@ expect(c ~= nil, "그림이 있다")
 for _, clip in { "idle", "run", "jump", "idle_front", "run_front", "jump_front" } do
 	expect(c.clips[clip] ~= nil and #c.clips[clip].frames >= 1, clip .. " 동작")
 end
-eq(#c.clips.run.frames, 4, "걷기 네 장")
-eq(#c.clips.idle.frames, 4, "서기 네 장")
+-- (2026-12-10 S707 사용자 "아직 에테르로 안된 … 탈것들 에테르로": 서기 · 걷기 = Aether 여덟 장(그 전 10-22 손으로 짠 네 장) · 걷기는 발을 거의 그대로 두고 앞팔만 흔든다)
+eq(#c.clips.run.frames, 8, "걷기 여덟 장")
+eq(#c.clips.idle.frames, 8, "서기 여덟 장")
 local f1 = c.clips.idle.frames[1]
 expect(f1[5] >= 65 and f1[5] <= 80, ("서기 그림의 키 %d점(약 70)"):format(f1[5]))
 local tallest = 0
@@ -38,8 +39,13 @@ for _, id in { "mount_wolf", "mount_deer", "mount_boar" } do
 	tallest = math.max(tallest, g[5])
 end
 expect(f1[5] >= tallest * 1.8, ("다른 탈것 가운데 가장 큰 것(키 %d점 — 수정 사슴의 뿔까지)의 1.8배 넘게 크다"):format(tallest))
+-- (2026-12-10 S707: Aether 서기는 숨 쉬며 키가 71 ~ 74점으로 오르내린다 → 걷기의 키는 서기의 키 범위 ±2점 안 — 서기 첫 장과만 견주던 것을 범위로)
+local lo, hi = math.huge, -math.huge
+for _, fr in c.clips.idle.frames do
+	lo, hi = math.min(lo, fr[5]), math.max(hi, fr[5])
+end
 for _, fr in c.clips.run.frames do
-	expect(fr and math.abs(fr[5] - f1[5]) <= 2, ("걷기의 장마다 키가 서기와 같다(%d점 — 몸이 줄었다 커졌다 하지 않게)"):format(fr and fr[5] or -1))
+	expect(fr and fr[5] >= lo - 2 and fr[5] <= hi + 2, ("걷기의 장마다 키가 서기와 같다(%d점 · 서기 %d ~ %d — 몸이 줄었다 커졌다 하지 않게)"):format(fr and fr[5] or -1, lo, hi))
 end
 
 -- ③ 상품

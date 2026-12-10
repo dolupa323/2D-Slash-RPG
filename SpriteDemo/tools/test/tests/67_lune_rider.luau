@@ -2,7 +2,7 @@
 --  사용자: "캐릭터가 탑승한모습이 자연스럽지않아요" — 골라 주신 것: 앉은 자리가 어긋남 · 영웅이 너무 큼 · 상반신만 꽂혀 보임 · 영웅이 굳어 있음 ·
 --   "탑승할때 플레이어도 idle 재생하면될듯 그 위치에서"
 --  보는 것: ① 탄 동안 영웅의 크기 = 원래 크기(riderSize 1 — 사용자 "캐릭터가 탈것 탔을때 너무작다 크기는 원래대로해야겠네") ② update가 자리와 그 배를 돌려준다(내리면 nil)
---   ③ 영웅의 발 = 기준점 + seat + 그 장의 bob — 동작마다 한 자리(사용자 "플레이어 흔들림 없애고") ④ 달리기는 질주 여섯 장 · 장마다 _front(등 아래만 영웅 앞에)
+--   ③ 영웅의 발 = 기준점 + seat + 그 장의 bob — 동작마다 한 자리(사용자 "플레이어 흔들림 없애고") ④ 달리기의 장 수(질주 · 걷기 — 12-10 · 12-11부터 Aether) · 장마다 _front(등 아래만 영웅 앞에)
 local RIDE = req("ReplicatedStorage/shared/lune/data/ride.generated")
 local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
 local stage = { scale = 5 }
@@ -36,6 +36,8 @@ end
 stage.scale = 5
 eq(Real.sizeOn(RIDE.riderSize), 1, "1080p: 원래 크기(한 점 5화소)")
 
+-- (아래 ⑤의 WINTER_NEW와 같은 표 — 늑대 · 사슴 · 멧돼지의 id를 쓰지만 그림은 전용 시안의 새 탈것)
+local WINTER_NEW0 = { mount_boar_frost = true, mount_wolf_snow = true, mount_wolf_aurora = true, mount_deer_ice = true, mount_deer_snow = true }
 -- ② · ③ 자리와 크기
 for _, m in RIDE.mounts do
 	local rv = RideView.new({}, 4, nil)
@@ -64,8 +66,13 @@ for _, m in RIDE.mounts do
 	-- ④ 질주 여섯 장 · 장마다 영웅 앞에 다시 그리는 등
 	local c = CHARS.chars[m.id]
 	-- (거대 탈것 「이끼 골렘」은 질주가 아니라 느린 걷기 네 장 — 2026-10-22 · 시험 80)
-	local runN = if string.find(m.id, "^mount_golem") then 4 else 6 -- (거대 탈것: 이끼 골렘 · 황금 골렘(같은 그림 — 2026-10-29)은 느린 걷기 네 장)
-	eq(#c.clips.run.frames, runN, m.id .. (if runN == 6 then ": 달리기 = 질주 여섯 장" else ": 달리기 = 느린 걷기 네 장"))
+	-- (2026-12-10 S707: 이끼 골렘 · 황금 골렘의 걷기 = Aether 여덟 장 / 2026-12-11 S711 사용자 "당연한거아니야?" — 달빛 늑대 · 쇠 멧돼지의 달리기 = Aether 질주 여덟 장 ·
+	--  수정 사슴 = 일곱 장(Aether 영상에서 한 걸음이 7장) — 색만 바꾼 늑대 · 사슴 · 멧돼지 · 황금 골렘도 같은 장. 그 전: 10-21 Codex 질주 여섯 장 · 골렘 걷기 네 장)
+	local runN = if string.find(m.id, "^mount_golem") then 8
+		elseif (string.find(m.id, "^mount_wolf") or string.find(m.id, "^mount_boar")) and not WINTER_NEW0[m.id] then 8
+		elseif string.find(m.id, "^mount_deer") and not WINTER_NEW0[m.id] then 7
+		else 6
+	eq(#c.clips.run.frames, runN, m.id .. (": 달리기 = %d장"):format(runN))
 	eq(#c.clips.run_front.frames, runN, m.id .. ": 장마다 등(_front)")
 	eq(#m.bob.run, runN, m.id .. ": 장마다 영웅의 높이")
 	rv:destroy()
@@ -81,12 +88,11 @@ for _, m in RIDE.mounts do
 		sum += v
 	end
 	local mean = sum / #m.bobx.run
-	if (string.find(m.id, "^mount_wolf") or string.find(m.id, "^mount_boar")) and not WINTER_NEW[m.id] then -- (호박불 늑대 = 달빛 늑대의 그림 그대로 — 2026-10-29)
-		expect(mean <= -2, ("%s: 달리는 동안 영웅이 어깨를 따라 뒤로(평균 %.1f점)"):format(m.id, mean))
-	else
-		expect(math.abs(mean) <= 1, ("%s: 사슴은 그대로(평균 %.1f점)"):format(m.id, mean))
-	end
-	eq(m.bobx.idle[1], 0, m.id .. ": 서 있을 때는 서 있는 그림의 자리")
+	-- (2026-12-11 S711: 늑대 · 멧돼지의 달리기가 Aether 질주 — 장마다 안장 둘레의 몸통을 서 있는 그림에 맞춰 그려 어깨가 뒤로 가지 않는다 → 영웅도 서 있을 때의 자리(1점 안).
+	--  그 전 10-21 Codex 질주는 어깨가 서 있는 그림보다 3~4점 뒤라 영웅도 뒤로(평균 -2 아래)였다. 「영웅이 어깨를 따른다」는 뜻은 같다 — 빌드가 어깨 표식의 자리로 센다)
+	expect(math.abs(mean) <= 1, ("%s: 달리는 동안 영웅은 어깨를 따라 서 있을 때의 자리(평균 %.1f점)"):format(m.id, mean))
+	-- (2026-12-10 S707: 서기도 Aether 그림 — 어깨 표식이 기본 그림보다 1점 옮겨 그려진 탈것(쇠 멧돼지)은 영웅도 1점까지 따라간다)
+	expect(math.abs(m.bobx.idle[1]) <= 1, ("%s: 서 있을 때는 서 있는 그림의 자리(1점 안 — %d)"):format(m.id, m.bobx.idle[1]))
 end
 
 -- ⑥ 탈것의 크기 · 빠르기(2026-10-21 사용자 "탈것들의 크기가 좀더 커야하고, 속도도 더 빨라야함")
