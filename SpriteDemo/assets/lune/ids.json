@@ -8,8 +8,8 @@
   "id": "rbxassetid://70389067240845"
  },
  "villagers.png": {
-  "hash": "2027c469e939928ff157aa0a6aa72e0e",
-  "id": "rbxassetid://106647721827675"
+  "hash": "b7757847e920da25962f5a82a011cddf",
+  "id": "rbxassetid://115815179740697"
  },
  "ground_town_2.png": {
   "hash": "194550519172b6f52d4ec0a61d0607b5",
@@ -880,36 +880,36 @@
   "id": "rbxassetid://102843140318075"
  },
  "chars_3.png": {
-  "hash": "6bf9bb3e75f259532408c3eabc69b3d0",
-  "id": "rbxassetid://87786856992096"
+  "hash": "b08647838ab34dca81acff242b823d06",
+  "id": "rbxassetid://132597676680730"
  },
  "chars_4.png": {
-  "hash": "bc3db05e032a69978fa6e44c92795e73",
-  "id": "rbxassetid://139087658951425"
+  "hash": "da3101b3201af577c9685cb84e38bf30",
+  "id": "rbxassetid://119242996669183"
  },
  "chars_5.png": {
-  "hash": "ae52959fd10f1438a4a55785cce7ad83",
-  "id": "rbxassetid://97529883879532"
+  "hash": "d24714940b735aa79725f7c804548dbb",
+  "id": "rbxassetid://136609912010801"
  },
  "chars_mask_3.png": {
-  "hash": "d3069a7dfd9caa3ad1570a0f404aac73",
-  "id": "rbxassetid://99736311512907"
+  "hash": "259e1d8d61be4f4bb51e3e09158227d2",
+  "id": "rbxassetid://94578368930164"
  },
  "chars_mask_4.png": {
-  "hash": "b5be5f34e11bea6141ea649434b66f40",
-  "id": "rbxassetid://92368610068575"
+  "hash": "31a2665b50377a4d99e180ed9d961160",
+  "id": "rbxassetid://95452996319332"
  },
  "chars_mask_5.png": {
-  "hash": "ba2f508962e9c436d541445347d5947d",
-  "id": "rbxassetid://108789179690018"
+  "hash": "75bb67b1757346b7080cfca499673d80",
+  "id": "rbxassetid://116334532978687"
  },
  "chars_6.png": {
-  "hash": "2b1a96b62996987a3aa7f0ec1298163b",
-  "id": "rbxassetid://79650063952896"
+  "hash": "c0586bb5eebc1987ac52e27e646bfc36",
+  "id": "rbxassetid://113417698840887"
  },
  "chars_mask_6.png": {
-  "hash": "ab7e2a5921b962edc8c24885ffc80f72",
-  "id": "rbxassetid://99077201433092"
+  "hash": "6b36eb5c38d90d45c65b558906620406",
+  "id": "rbxassetid://136649523487917"
  },
  "chars_7.png": {
   "hash": "fc2cb8f77a58da41f4262be4d5a331cc",
@@ -3042,5 +3042,169 @@
  "chars_86.png": {
   "hash": "4e50c9150edebdf0a0a92af4d4f603de",
   "id": "rbxassetid://72074889190698"
+ },
+ "ground_r11t_2.png": {
+  "hash": "ca941611a1c40d61ee4781fe50175cde",
+  "id": "rbxassetid://124198982121904"
+ },
+ "sky_r11t.png": {
+  "hash": "7a984ab715b306f6fe9de5ec344fda73",
+  "id": "rbxassetid://136388261830014"
+ },
+ "far_r11b1.png": {
+  "hash": "692c2968a2e542c31c030af717c87ccd",
+  "id": "rbxassetid://121456936023967"
+ },
+ "props_r11t.png": {
+  "hash": "9486fc861822ebaa96b43f37f6765725",
+  "id": "rbxassetid://119968234874906"
+ },
+ "sky_r11a1.png": {
+  "hash": "7a984ab715b306f6fe9de5ec344fda73",
+  "id": "rbxassetid://87731364101949"
+ },
+ "ground_r11av_1.png": {
+  "hash": "a73e5871e69d1e05f8eb4bfc3f92917a",
+  "id": "rbxassetid://93057579056222"
+ },
+ "far_r11a1.png": {
+  "hash": "792383b341ed98be94ca883ac49b0ffd",
+  "id": "rbxassetid://130858109725691"
+ },
+ "near_r11a1.png": {
+  "hash": "e2d2642d82f33bbe56b7b65921fcb918",
+  "id": "rbxassetid://80786296593913"
+ },
+ "sky_r11b1.png": {
+  "hash": "7a984ab715b306f6fe9de5ec344fda73",
+  "id": "rbxassetid://104283699396008"
+ },
+ "ground_r11a3_1.png": {
+  "hash": "393964518fa8dfb1c2276c09069c869e",
+  "id": "rbxassetid://104621254879808"
+ },
+ "near_r11b1.png": {
+  "hash": "7cb510c0efde121db32fef27a70c8d70",
+  "id": "rbxassetid://112827864692109"
+ },
+ "ground_r11a2_1.png": {
+  "hash": "13c20c355f8d97837dcd8f7a00f86250",
+  "id": "rbxassetid://126751702511899"
+ },
+ "near_r11t.png": {
+  "hash": "c5932f74bde671e28c6e6ae0eac590ee",
+  "id": "rbxassetid://109710518261375"
+ },
+ "ground_r11t_1.png": {
+  "hash": "dddfeb4d186f0fd22b84a2228cc27baf",
+  "id": "rbxassetid://103301378283627"
+ },
+ "far_r11t.png": {
+  "hash": "84b24fc79dc254d32323ceefdc8c05c3",
+  "id": "rbxassetid://118012054243175"
+ },
+ "ground_r11a1_1.png": {
+  "hash": "b108e39d741bcb1e07b69e7696054ff6",
+  "id": "rbxassetid://118997826945846"
+ },
+ "back_r11_fame.png": {
+  "hash": "25a37c8dae7241de5d5fe9797cbc4a52",
+  "id": "rbxassetid://85771386359338"
+ },
+ "ground_r11b2_1.png": {
+  "hash": "d1b8bfee134b230a06d3c6bdca356387",
+  "id": "rbxassetid://112017409646416"
+ },
+ "ground_r11bl_1.png": {
+  "hash": "231aac18936f87148450d7f8d855f5cd",
+  "id": "rbxassetid://113706504616975"
+ },
+ "ground_r11d4_1.png": {
+  "hash": "5e4b9285370b11e9b81ed429140274e3",
+  "id": "rbxassetid://123928490196007"
+ },
+ "far_r11d1.png": {
+  "hash": "3a359c56e7886c30f1fe5c71a0bd0983",
+  "id": "rbxassetid://73409688602066"
+ },
+ "ship_air_leaf.png": {
+  "hash": "8fb6a3f337c7089b0d8d56c9ee86912f",
+  "id": "rbxassetid://108949678734397"
+ },
+ "ground_r11b1_1.png": {
+  "hash": "a3369a972d8361d360baee1ef5d8aefb",
+  "id": "rbxassetid://130783684973035"
+ },
+ "ground_r11c2_1.png": {
+  "hash": "b7fa630cf6062c4eaa83b987e00ac4c3",
+  "id": "rbxassetid://130337980352267"
+ },
+ "far_r11c0.png": {
+  "hash": "792383b341ed98be94ca883ac49b0ffd",
+  "id": "rbxassetid://123801912325916"
+ },
+ "ground_r11b3_1.png": {
+  "hash": "2d4f8f7d6c9d54970a42f6946d5e0668",
+  "id": "rbxassetid://77040563147130"
+ },
+ "ground_r11d2_1.png": {
+  "hash": "1aa18c67b50e1ba7f4512c33238f815e",
+  "id": "rbxassetid://92238551973734"
+ },
+ "ground_r11c1_1.png": {
+  "hash": "dadee500dee23a8b758af6ea19db9d0b",
+  "id": "rbxassetid://99576523158659"
+ },
+ "ground_r11ck_1.png": {
+  "hash": "0441a507a6fcf475c86e26e95856f43b",
+  "id": "rbxassetid://103216300622576"
+ },
+ "near_r11d1.png": {
+  "hash": "881df81666050ced866080065d696085",
+  "id": "rbxassetid://71536411426059"
+ },
+ "worldmap_r11.png": {
+  "hash": "374d81317944fbb73c5ae4d0ef7bb241",
+  "id": "rbxassetid://91735973927760"
+ },
+ "ship_air_leafhome.png": {
+  "hash": "8fb6a3f337c7089b0d8d56c9ee86912f",
+  "id": "rbxassetid://108949678734397"
+ },
+ "ground_r11d3_1.png": {
+  "hash": "4b0e22270200bb5ebb26d015ca12770a",
+  "id": "rbxassetid://73433676144281"
+ },
+ "ground_r11bv_1.png": {
+  "hash": "231aac18936f87148450d7f8d855f5cd",
+  "id": "rbxassetid://136457635525907"
+ },
+ "sea_air_leaf.png": {
+  "hash": "acd597c5cbf2b24bad497c33e03ad050",
+  "id": "rbxassetid://112775081132374"
+ },
+ "sky_r11c0.png": {
+  "hash": "7a984ab715b306f6fe9de5ec344fda73",
+  "id": "rbxassetid://136388261830014"
+ },
+ "sky_r11d1.png": {
+  "hash": "77f997ff0ebfc6cd43e221761b48d0c4",
+  "id": "rbxassetid://91964714806566"
+ },
+ "near_r11c0.png": {
+  "hash": "e2d2642d82f33bbe56b7b65921fcb918",
+  "id": "rbxassetid://101484836069101"
+ },
+ "ground_r11d1_1.png": {
+  "hash": "5f4f5ffe1ddac5d9f3d0d47c7ab8d0db",
+  "id": "rbxassetid://120453602195016"
+ },
+ "ground_r11c0_1.png": {
+  "hash": "45011f308cc223c3d0bf1df96ca116d1",
+  "id": "rbxassetid://138276654235651"
+ },
+ "sea_air_leafhome.png": {
+  "hash": "acd597c5cbf2b24bad497c33e03ad050",
+  "id": "rbxassetid://112775081132374"
  }
 }

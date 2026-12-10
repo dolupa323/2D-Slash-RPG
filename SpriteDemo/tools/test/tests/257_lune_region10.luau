@@ -152,11 +152,11 @@ do
 	expect(out ~= nil and home ~= nil and out.ship ~= home.ship and out.kind == "airship" and home.kind == "airship", "갑판은 제 것 둘(비행선)")
 	local routes = 0
 	for _, r in Voyage.ROUTES do
-		if isR10[r.to] or isR10[r.from] then
+		if (isR10[r.to] or isR10[r.from]) and string.sub(r.to, 1, 3) ~= "r11" and string.sub(r.from, 1, 3) ~= "r11" then -- (바람개비 마을 ↔ 단풍골 마을 비행선 둘은 259에서 본다 — 2026-12-10)
 			routes += 1
 		end
 	end
-	eq(routes, 2, "10지역을 오가는 탈것은 그 둘뿐")
+	eq(routes, 2, "10지역과 백석 도성을 오가는 탈것은 그 둘뿐")
 	-- 승강장의 해솔(태엽 마을) · 설매(눈마루 마을)는 그대로다
 	local clock = Voyage.route("r6st", "r6conductor")
 	local north = Voyage.route("r6st", "r8conductor")

@@ -17,8 +17,8 @@ local N = req("ReplicatedStorage/shared/lune/config/numbers")
 pixelText.Register("small", KIT.font.small, {})
 
 -- ---- 1) 자료의 꼴 ----
-eq(#D.order, 12, "지역 열(2026-11-14 백석 도성 · 2026-11-21 태엽 고원 · 2026-12-03 얼음 산맥 · 은모래 사막 · 2026-12-09 구름 군도 — 닫힌 지역)과 은달 항구 · 물마루 바다")
-eq(table.concat(D.order, " "), "r1 city r2 r3 r4 sea r5 r6 r7 r8 r9 r10", "탭의 차례: 초승 고개 → 은달 항구 → 수정 숲 → 땅속 화롯골 → 만월성 → 물마루 바다 → 윤슬 호수 → 백석 도성 → 태엽 고원 → 얼음 산맥 → 은모래 사막 → 구름 군도(닫힌 지역은 관리자만 — 탭에서는 빠진다)")
+eq(#D.order, 13, "지역 열하나(2026-11-14 백석 도성 · 2026-11-21 태엽 고원 · 2026-12-03 얼음 산맥 · 은모래 사막 · 2026-12-09 구름 군도 · 2026-12-10 단풍 계곡 — 닫힌 지역)과 은달 항구 · 물마루 바다")
+eq(table.concat(D.order, " "), "r1 city r2 r3 r4 sea r5 r6 r7 r8 r9 r10 r11", "탭의 차례: 초승 고개 → 은달 항구 → 수정 숲 → 땅속 화롯골 → 만월성 → 물마루 바다 → 윤슬 호수 → 백석 도성 → 태엽 고원 → 얼음 산맥 → 은모래 사막 → 구름 군도 → 단풍 계곡(닫힌 지역은 관리자만 — 탭에서는 빠진다)")
 expect(D.regions.r7 and D.regions.r7.closed == nil, "태엽 고원은 열린 지역(2026-11-21에 닫아 두었다가 2026-12-01 밤 S573에 열었다 — world.js CLOSED_REGIONS)")
 expect(D.regions.r6 and D.regions.r6.closed == nil, "백석 도성은 열린 지역(2026-11-14에 닫아 두었다가 2026-11-27에 열었다 — world.js CLOSED_REGIONS)")
 for _, rid in D.order do

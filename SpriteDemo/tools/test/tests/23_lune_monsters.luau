@@ -38,6 +38,8 @@ local PLACE = {
 	r9a1 = { sandray = 8 }, r9a2 = { jerboa = 8 }, r9a3 = { antlion = 8 }, r9b1 = { hyena = 8 }, r9b2 = { sandvulture = 8 }, r9b3 = { pangolin = 8 }, r9c1 = { sandpuppet = 8 }, r9c2 = { sarcophagus = 8 }, r9d1 = { templecobra = 8 }, r9d2 = { mummypriest = 8 }, r9d3 = { blacksandwraith = 8 },
 	-- 10지역 구름 군도(2026-12-09 — 닫힌 지역 · 맵마다 한 종류 여덟)
 	r10a1 = { cloudsheep = 8 }, r10a2 = { skysquirrel = 8 }, r10a3 = { featherserpent = 8 }, r10b1 = { galehawk = 8 }, r10b2 = { clouddeer = 8 }, r10b3 = { thundergoat = 8 }, r10c1 = { hollowsailor = 8 }, r10c2 = { balloonmine = 8 }, r10d1 = { stonewing = 8 }, r10d2 = { stormspirit = 8 }, r10d3 = { blackwindwraith = 8 },
+	-- 11지역 단풍 계곡(2026-12-10 — 닫힌 지역 · 맵마다 한 종류 여덟)
+	r11a1 = { leaftanuki = 8 }, r11a2 = { streamotter = 8 }, r11a3 = { maplemonkey = 8 }, r11b1 = { redhornet = 8 }, r11b2 = { orchardbadger = 8 }, r11b3 = { mapletiger = 8 }, r11c1 = { hollowlogger = 8 }, r11c2 = { timberbeaver = 8 }, r11d1 = { guardtotem = 8 }, r11d2 = { rootspirit = 8 }, r11d3 = { blackleafwraith = 8 },
 	r6a1 = { bronzecrab = 8 }, r6a2 = { hollowgladiator = 8 }, r6a3 = { vinesprite = 8 }, r6a4 = { marbleguard = 8 }, r6a5 = { goldlegion = 8 }, -- (6지역 백석 도성 — 2026-11-14 · 닫힌 지역) -- (연잎 늪 · 이무기 굴 — 2026-11-13 · 이끼 여울 — 밤) -- (달빛 버드나무 — 2026-11-11 저녁)
 }
 -- 1지역의 사냥터: 한 맵에 한 종류 · 한 종류는 한 맵(사용자 2026-10-14: "퀘스트에는 등장하지도않는 폭탄병이랑 큰 달버섯이 맵구조의 절반 젠을 담당해버리는겁니다 … 궁병이 중복으로 등장할 이유가없음")
@@ -49,7 +51,7 @@ local BENCH = { shroom = 2, bigshroom = 5, piglet = 12, goat = 15, bat = 16, tor
 -- 7지역(태엽 고원 — 다른 작업이 짓는 중 · 2026-11-21)의 새 몬스터 수: 자리표(PLACE)에서 r7로 시작하는 맵의 종류를 센다 — 그 작업이 표에 제 줄을 넣으면 저절로 맞는다
 local NEW_R7 = 0
 for scene, kinds in PLACE do
-	if string.sub(scene, 1, 2) == "r7" or string.sub(scene, 1, 2) == "r8" or string.sub(scene, 1, 2) == "r9" or string.sub(scene, 1, 3) == "r10" then -- (r8 — 얼음 산맥 · r9 — 은모래 사막 2026-12-03)
+	if string.sub(scene, 1, 2) == "r7" or string.sub(scene, 1, 2) == "r8" or string.sub(scene, 1, 2) == "r9" or string.sub(scene, 1, 3) == "r10" or string.sub(scene, 1, 3) == "r11" then -- (r8 — 얼음 산맥 · r9 — 은모래 사막 2026-12-03 · r11 — 단풍 계곡 2026-12-10)
 		for _ in kinds do
 			NEW_R7 += 1
 		end
