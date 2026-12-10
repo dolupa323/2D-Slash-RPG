@@ -72,7 +72,7 @@ function Hud.init()
 		Hud.hpGain.Name = "Gain"
 		Hud.hp.fill.ZIndex = 2 -- 빨간 띠는 그 둘 위에
 		Hud.hpLag.ZIndex, Hud.hpGain.ZIndex = 1, 1
-		-- 보호막(흰빛) · 받는 피해 감소(하늘빛)의 칸: 빨간 띠 바로 뒤(2026-12-10 — 셈은 HpFx.guard · HpFx.cells)
+		-- 보호막(노란빛) · 받는 피해 감소(하늘빛)의 칸: 빨간 띠 바로 뒤(2026-12-10 — 셈은 HpFx.guard · HpFx.cells)
 		local G = HpFx.GUARD
 		Hud.hpShield = Ui.box(Hud.hp.frame, 1, 1, 0, Hud.hpIn.h, Color3.fromRGB(G.shield[1], G.shield[2], G.shield[3]))
 		Hud.hpShield.Name = "Shield"

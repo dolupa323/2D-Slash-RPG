@@ -1,9 +1,9 @@
 -- 「달의 계승자」 — 바람(shared/lune/sim/wind.luau · physics.luau · 10지역 바람개비 마을 r10t — 2026-12-10 S700):
 --  사용자: "마을에서 바람타고 다니는 재미있는 요소들도 만들고" · "위로 높은 새로운 방식의 마을(날개 · 날기)".
---  바람개비 마을 = 네 층(1층 42줄 · 2층 32줄 · 3층 22줄 · 4층 10줄 — 공방 design/maps.js의 r10t) · 바람 기둥 셋 · 튀는 구름 둘 · 날개 발판 둘.
+--  바람개비 마을 = 네 층(1층 36줄 · 2층 28줄 · 3층 20줄 · 4층 10줄 — 공방 design/maps.js의 r10t · 2026-12-10 S706: 42 · 32 · 22 · 10에서 좁혔다) · 바람 기둥 셋 · 튀는 구름 둘 · 날개 발판 둘.
 --  여기서 보는 것: ① 장면의 바람 ② 바람 기둥(풍구 위에서 뛰면 탄다 · 서기만 해서는 · 지나가기만 해서는 · 위에서 내려와서는 타지 않는다)
 --   ③ 튀는 구름(뛰기를 누르고 있으면 더 높이) ④ 날개 발판(정해진 곳에 내려선다) ⑤ 화살표만 따라가도 모든 문 · 주민에 닿고 돌아온다 ⑥ 서버의 이동 몫
---   ⑦ 10지역 세로 사냥터 열하나(2026-12-10 S701 — 공방 maps.js skyVert: 네 층 32 · 23 · 14 · 5줄 · 바람 기둥 셋 · 튀는 구름 하나):
+--   ⑦ 10지역 세로 사냥터 열하나(2026-12-10 S701 — 공방 maps.js skyVert: 네 층 26 · 19 · 12 · 5줄(2026-12-10 S706 — 전에는 32 · 23 · 14 · 5) · 바람 기둥 셋 · 튀는 구름 하나):
 --     기둥마다 서기만 해서는 안 타고 뛰면 꼭대기에 선다 · 구름이 튄다 · 화살표만 따라가도 모든 문과 몬스터의 자리에 닿고 돌아온다
 local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
 local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
@@ -18,7 +18,7 @@ local DT = 1 / 60
 
 local sc = SCENES.scenes.r10t
 local mapId = "r10t" -- ⑦에서 10지역 세로 사냥터로 바꿔 끼운다(아래 함수들이 이 둘을 쓴다)
-expect(sc ~= nil and sc.tall == true and sc.h == 46, "바람개비 마을은 높은 맵이다(46줄)")
+expect(sc ~= nil and sc.tall == true and sc.h == 40, "바람개비 마을은 높은 맵이다(40줄 — 2026-12-10 S706: 46에서 층 사이를 좁혔다)")
 
 -- ① 장면의 바람
 local lifts, clouds, pads = {}, {}, {}
@@ -155,7 +155,7 @@ do
 	for _, w in pads do
 		rows[math.floor(w.y / T + 0.5)] = w.ty
 	end
-	expect(rows[41] ~= nil and rows[9] ~= nil, "날개 발판: 1층(41줄 — 땅 위 한 칸) · 4층(9줄)")
+	expect(rows[35] ~= nil and rows[9] ~= nil, "날개 발판: 1층(35줄 — 땅 위 한 칸) · 4층(9줄)")
 end
 
 -- ⑤ 화살표만 따라가도 모든 문 · 주민에 닿는다(시작 자리에서 가고 · 거기서 시작 자리로 돌아온다 — 시험 39의 follow와 같은 식)
@@ -218,11 +218,41 @@ for i, w in pads do
 end
 eq(W.rise, 150, "기둥의 오르는 빠르기(공방 combat.js의 wind)")
 
+-- ⑧ 하단 점프(2026-12-10 S706 — 사용자 "구름군도 사냥터 … 하단점프 가능하게하기 / 마을도 마찬가지, 지금 아래에 땅이있는데도 하단점프가 안되는현상이 있음"):
+--  섬(2 · 3 · 4층)의 윗줄은 얇은 발판(=) · 그 밑은 빈 칸 — 윗줄(열 칸 넘게 이어진 = )의 가운데에서 ↓ + 점프를 누르면 섬을 지나 아래층(또는 1층)에 내려선다
+local function dropAll(label: string)
+	local n = 0
+	for y, row in sc.rows do
+		local x = 1
+		while x <= #row do
+			if string.sub(row, x, x) == "=" then
+				local x0 = x
+				while x <= #row and string.sub(row, x, x) == "=" do
+					x += 1
+				end
+				if x - x0 >= 10 then
+					n += 1
+					local cx = ((x0 - 1) + (x - x0) / 2) * T
+					local b = body(cx, (y - 1) * T)
+					local landed = untilGround(b, { mx = 0, down = true, jump = true }, 3)
+					local under = sc.rows[math.floor(b.y / T) + 1]
+					local k = under and string.sub(under, math.floor(cx / T) + 1, math.floor(cx / T) + 1)
+					expect(landed and b.y > (y - 1) * T + T and (k == "#" or k == "="), ("%s: %d줄 섬(%d ~ %d칸)에서 ↓ + 점프 → 아래층에 내려선다(선 곳 %d줄)"):format(label, y - 1, x0 - 1, x - 2, math.floor(b.y / T)))
+				end
+			else
+				x += 1
+			end
+		end
+	end
+	return n
+end
+expect(dropAll("바람개비 마을") == 3, "바람개비 마을: 하단 점프로 내려갈 섬 셋(2 · 3 · 4층)")
+
 -- ⑦ 10지역 세로 사냥터(2026-12-10 S701)
 local HUNTS = { "r10a1", "r10a2", "r10a3", "r10b1", "r10b2", "r10b3", "r10c1", "r10c2", "r10d1", "r10d2", "r10d3" }
 for _, id in HUNTS do
 	sc, mapId = SCENES.scenes[id], id
-	expect(sc ~= nil and sc.tall == true and sc.h == 36, id .. ": 세로 맵(36줄)")
+	expect(sc ~= nil and sc.tall == true and sc.h == 30, id .. ": 세로 맵(30줄 — 2026-12-10 S706: 36에서 층 사이를 좁혔다)")
 	if not sc then
 		continue
 	end
@@ -257,6 +287,7 @@ for _, id in HUNTS do
 		end
 		expect((b.bounced or 0) >= 1 and w.y - top > 100, ("%s 구름 %d: 튄다(%d점)"):format(id, i, w.y - top))
 	end
+	expect(dropAll(id) == 3, id .. ": 하단 점프로 내려갈 섬 셋(2 · 3 · 4층)")
 	expect(Mesh.work(id), id .. ": 다 쟀다")
 	local x0, y0 = sc.spawn.x, sc.spawn.y
 	local gs = {}

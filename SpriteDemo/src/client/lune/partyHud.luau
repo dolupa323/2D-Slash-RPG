@@ -61,7 +61,7 @@ function PartyHud.set(info, myId: any, scene: string)
 			Ui.text(frame, m.name, 0, 0, r.w, { color = if here then C.accent else C.dim, outline = true })
 			if here then
 				local bar = Ui.bar(frame, 0, P.barY, P.barW, P.barH, C.hp)
-				-- 보호막(흰빛) · 받는 피해 감소(하늘빛)를 빨간 띠 뒤에(2026-12-10 — 서버가 1초마다 보낸다)
+				-- 보호막(노란빛) · 받는 피해 감소(하늘빛)를 빨간 띠 뒤에(2026-12-10 — 서버가 1초마다 보낸다)
 				local r, s, e = HpFx.guard(m.hp, math.max(1, m.maxHp), m.shield, m.cut)
 				bar:set(r)
 				local G = HpFx.GUARD

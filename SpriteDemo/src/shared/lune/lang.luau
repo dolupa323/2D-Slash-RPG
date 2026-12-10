@@ -403,6 +403,26 @@ translate = function(s: string): string
 	end
 	work = 0
 	local out = try(s)
+	if work > Lang.BUDGET and string.find(s, " · ", 1, true) then
+		-- 끝에 닿은 「 · 」로 이은 글(2026-12-10 S706 — 시험 202: 겨울 이벤트 버닝 보상 「Lv.30 장비 한 벌 ★5 · 물약 100 · 달가루 200 · 경험쿠폰 1개」가
+		--  영문 화면에 한국어로 남았다): 통째로 틀에 맞추면 틀의 자리마다 남은 글을 다시 나누어 찾느라 끝에 닿았다. 조각마다 따로 한 번 더 —
+		--  일의 끝을 처음으로 돌려 조각들이 함께 쓴다(더 드는 일은 많아야 Lang.BUDGET 한 번). 끝에 닿지 않은 글은 전과 같다
+		work = 0
+		local parts = {}
+		for piece in (s .. " · "):gmatch("(.-) · ") do
+			local p = try(piece)
+			if not p or work > Lang.BUDGET then
+				parts = nil
+				break
+			end
+			table.insert(parts, p)
+		end
+		local whole = parts and table.concat(parts, " · ")
+		out = whole or out -- (조각마다 다 찾은 답 — 사람의 이름처럼 그대로 둔 한글이 있어도 끝에 닿아 그만둔 답보다 낫다)
+		if not whole or hasHangul(whole) then
+			work = Lang.BUDGET + 1 -- (다 바뀌지 않았으면 끝에 닿은 글로 적는다)
+		end
+	end
 	if work > Lang.BUDGET then
 		Lang.cut[s] = true
 	end
