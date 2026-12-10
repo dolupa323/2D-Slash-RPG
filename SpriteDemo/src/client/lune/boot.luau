@@ -1130,8 +1130,11 @@ local function skillsLocked(hudOnly: boolean?): boolean
 	if not hudOnly and require(script.Parent.ui.macroWindow).isOpen() then
 		return true -- 매크로 확인 문제가 떠 있는 동안은 스킬을 쓰지 못한다(서버도 받지 않는다 — 2026-10-24)
 	end
-	if state.icedTill and os.clock() < state.icedTill then
-		return true -- 얼음 감옥에 갇힌 동안(얼어붙은 검은 발톱 — frostView · 2026-12-03 · 서버도 받지 않는다)
+	if not hudOnly and state.icedTill and os.clock() < state.icedTill then
+		-- 얼음 감옥에 갇힌 동안(얼어붙은 검은 발톱 — frostView · 2026-12-03 · 서버도 받지 않는다): 기술만 막는다.
+		--  스킬 칸 · 폰의 기술 단추는 숨기지 않는다(hudOnly 제외 — 2026-12-11 사용자 "모바일에서 눈길질주 말고도 스킬아이콘이 사라지는문제가 있는지 확인해봐":
+		--  갇힌 동안 내 상태가 오면 칸이 숨었고, 풀려나도 다음 내 상태가 올 때까지 돌아오지 않았다 — 눈길 질주(S696)와 같은 꼴)
+		return true
 	end
 	if Tutorial.isDream(state.sceneKey) then
 		return false -- 꿈(튜토리얼)에서는 첫 사냥기를 써 본다(사제에게 배우기 전이어도)
