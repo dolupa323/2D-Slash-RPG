@@ -4,6 +4,7 @@
 --   ② 꺼져 가는 화톳불: 추위가 쌓이고 · 켜진 화톳불 곁에서 녹고 · 다섯 칸이면 얼어붙어 최대 체력의 60% · 켜진 쪽이 바뀐다
 --   ③ 얼음 감옥: 갇히면 iced · 동료가 곁에 1.5초 서면 풀린다 · 못 풀면 깨지며 80% · 혼자면 가두지 않는다 · 시간이 지나면 저절로 풀린다(방을 떠나도 묶이지 않는다)
 --   ④ 얼어붙음: 서리 숨에 맞으면 걸린다 · 용사의 의지(Buffs.cleanse)로 풀리고 화면에 「풀림」 · 시간이 지나면 풀린다
+--   ⑥ 패턴 점검(2026-12-11 S712): 얼음 가시밭은 몸에서 200까지 — 어디에 서 있어도 달려서 피할 길이 있고 화톳불 곁은 안전 · 가시 그림은 판정 안 · 얼음 감옥 안의 사람은 패턴에 맞지 않는다 · 고드름 비는 사람마다 발밑에 하나
 local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
 local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
 local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
@@ -410,4 +411,80 @@ do
 	ev = {}
 	Frost.stop(room, m, ev)
 	expect(Hero.canHeal(a) and Hero.canHeal(c) and next(m.frost.branded) == nil and find(ev, "brandOff") ~= nil, "싸움이 끝나면 낙인을 거둔다")
+end
+
+-- ---- ⑥ 패턴 점검(2026-12-11 S712 — 사용자 "지금 검은발톱 하드 깰수있게 만든거맞아?" → "패턴이 합리적인지 점검하라는거야" → "발톱패턴은 개선하고") ----
+--  그 전: 얼음 가시밭이 등 뒤 · 앞 절반을 방 끝까지(±999) 쳐서, 두 판 사이에 달려 건널 수 있는 사람(보스에서 약 110도트 안) 말고는 반드시 맞았다 —
+--   화톳불(보스에서 376도트)에 녹이러 간 사람 · 멀리서 치는 사람. 얼음 감옥에 갇힌 사람(움직이지도 뛰지도 못한다)도 패턴을 그대로 맞았다.
+do
+	local GAME = req("ReplicatedStorage/shared/lune/config/game")
+	local P = {}
+	for _, p in def.story.patterns do
+		P[p.id] = p
+	end
+	local HW = 5 -- (room.luau HERO_W — 판정은 몸 반폭만큼 넓다)
+	local room, heroes, m = open(31, { 300, 600 }, true)
+	local boss = m.x
+	for _, id in { "spikeBack", "spikeFront" } do
+		local z = P[id].zone
+		local edge = math.max(math.abs(z.from), math.abs(z.to))
+		expect(edge <= 200, ("%s: 몸에서 200까지(%d)"):format(id, edge))
+		for _, fx in P[id].fx or {} do
+			expect(math.abs(fx.dx) - 21 >= -1 and math.abs(fx.dx) + 21 <= edge + HW + 2, ("%s: 가시 그림(%d)이 판정 안"):format(id, fx.dx))
+		end
+		for _, fire in G.cold.fires do
+			expect(math.abs(fire - boss) - G.cold.r > edge + HW, ("%s: 화톳불(%d) 곁은 가시밭 밖"):format(id, fire))
+		end
+	end
+	-- 첫 판(등 뒤)은 예고 동안에만 움직일 수 있다: 보스에서 d도트 등 뒤에 선 사람이 앞으로 건너거나(d + 몸) 200 밖으로(200 + 몸 - d) 달아날 수 있는가 — 모든 d에서
+	local back = P.spikeBack
+	local reach = GAME.RUN * back.tell
+	local stuck = {}
+	for d = 0, 400, 5 do
+		local cross = d + HW + 1 <= reach
+		local away = (math.abs(back.zone.from) + HW + 1) - d <= reach
+		if not cross and not away then
+			table.insert(stuck, d)
+		end
+	end
+	expect(#stuck == 0, ("가시밭(등 뒤): 어디에 서 있어도 %.1f초에 %.0f도트 — 피할 수 없는 자리 %s"):format(back.tell, reach, table.concat(stuck, " · ")))
+	-- 둘째 판(앞)은 첫 판의 예고부터 셋째까지 시간이 있다: 첫 판 동안 밖으로(물러나기) · 첫 판이 친 뒤 건너기(굳는 시간 + 둘째 예고)
+	local chain = P.spikes
+	local front = P.spikeFront
+	local after = math.max(0.25, back.act) + front.tell * chain.quick
+	local stuckF = {}
+	for d = 0, 400, 5 do
+		local cross = d + HW + 1 <= GAME.RUN * after
+		local away = (front.zone.to + HW + 1) - d <= GAME.RUN * (back.tell + after)
+		if not cross and not away then
+			table.insert(stuckF, d)
+		end
+	end
+	expect(#stuckF == 0, "가시밭(앞): 어디에 서 있어도 피할 길이 있다 — " .. table.concat(stuckF, " · "))
+	-- 얼음 감옥 안의 사람은 패턴에 맞지 않는다 · 풀리면 다시 맞는다 · 감옥의 벌(깨지면 80%)은 그대로(③)
+	local a
+	for _, h in heroes do
+		a = a or h
+	end
+	a.hp, a.hurtT, a.inv, a.iced = a.maxHp, 0, 0, 5
+	local ev = {}
+	room:hurtHero(ev, a, m, P.stomp.mul, false, false, "stomp")
+	eq(a.hp, a.maxHp, "얼음 감옥에 갇힌 사람은 패턴에 맞지 않는다")
+	a.iced = 0
+	a.hp, a.hurtT, a.inv = a.maxHp, 0, 0
+	ev = {}
+	room:hurtHero(ev, a, m, P.stomp.mul, false, false, "stomp")
+	expect(a.hp < a.maxHp, "감옥에서 풀리면 다시 맞는다")
+	-- 고드름 비: 일곱 가운데 하나씩은 사람마다 그 발밑에(가시밭을 줄이자 등 뒤 벽 곁이 패턴이 닿지 않는 자리가 되어 — 시험 238) · 남은 것은 방 곳곳
+	local BossPat = req("ReplicatedStorage/shared/lune/sim/bosspat")
+	local lo, hi = BossPat.bounds(scene)
+	local who = { { alive = true, x = 859, y = FLOOR }, { alive = true, x = 200, y = FLOOR }, { alive = false, x = 400, y = FLOOR } }
+	local list = BossPat.pick(P.icicle, m, who, Random.new(7), lo, hi)
+	expect(P.icicle.spots.mine == true and list ~= nil and #list == P.icicle.spots.n, "고드름 비: 자리 일곱")
+	local onWall, onB = false, false
+	for _, sp in list or {} do
+		onWall = onWall or (math.abs(sp[1] - 859) <= P.icicle.spots.r + HW and sp[2] == 0)
+		onB = onB or (math.abs(sp[1] - 200) < 1 and sp[2] == 0)
+	end
+	expect(onWall and onB, "고드름 비: 살아 있는 사람마다 발밑에 하나(벽 곁 859에도 닿는다 · 먼저 떨어진다)")
 end

@@ -84,7 +84,18 @@ function BossPat.pick(p, mob, heroes, rng, lo: number, hi: number): { { number }
 			table.insert(list, { math.clamp(best.x, lo + sp.r, hi - sp.r), 0, best.y })
 		end
 	elseif sp.aim == "rand" then
-		for i = 1, sp.n do
+		-- mine = n개 가운데 하나씩은 살아 있는 사람마다 그 발밑에(먼저 떨어진다 — 기다림 0) · 남은 것은 방 곳곳(2026-12-11 S712 얼어붙은 검은 발톱 「고드름 비」 —
+		--  얼음 가시밭을 몸 둘레 200으로 줄이자 보스 등 뒤의 벽 곁(859)이 120초 동안 패턴이 하나도 닿지 않는 자리가 되었다(시험 238): 그 자리에도 예고를 보고 비키면 되는 고드름 하나)
+		local mine = 0
+		if sp.mine then
+			for _, h in heroes or {} do
+				if h.alive and mine < sp.n then
+					table.insert(list, { math.clamp(h.x, lo + sp.r, hi - sp.r), 0, h.y })
+					mine += 1
+				end
+			end
+		end
+		for i = mine + 1, sp.n do
 			table.insert(list, { rng:NextNumber(lo + sp.r, hi - sp.r), if i > sp.n / 2 then (sp.lag or 0) else 0 })
 		end
 	else

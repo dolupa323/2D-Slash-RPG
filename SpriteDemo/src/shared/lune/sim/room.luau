@@ -296,6 +296,11 @@ function Room.causeOf(mob, pat: string?): string -- (지역 이름을 늘리지 
 	return "add:" .. tostring(mob.kind)
 end
 function Room:hurtHero(events, h, mob, mul: number, kill: boolean?, pierce: boolean?, pat: string?)
+	if mob.frost and (h.iced or 0) > 0 then
+		-- 얼음 감옥에 갇힌 사람은 보스의 패턴에 맞지 않는다(2026-12-11 S712 사용자 "발톱패턴은 개선하고" — 그 전: 움직이지도 뛰지도 못하는 채 패턴을 그대로 맞아 피할 길이 없었다).
+		--  벌은 기믹의 몫 그대로 — 동료가 곁에 서 주지 못하면 깨지며 최대 체력의 80%(frostgim의 트루 데미지는 이 길을 지나지 않는다)
+		return
+	end
 	if self.weekly and h.alive then
 		-- (보스 기록 — 이 타에 쓰러지면 무엇이 쓰러뜨렸는지 적는다: 아래 끝에서 본다)
 		local wasAlive = true
