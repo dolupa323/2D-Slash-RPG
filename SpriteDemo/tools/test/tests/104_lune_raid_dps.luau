@@ -901,7 +901,9 @@ local function fight(classes: { string }, mode: string, holds: { [string]: strin
 	while if RAID_TL then (t0 == nil or t - t0 < secs - 1e-9) else t < total do
 		m, room = bossIn(key)
 		local now = World.now
-		if m and m.state ~= "spawn" then
+		-- (LUNE_RAID_TL: 들어간 첫 걸음의 보스는 아직 「gone」 — 그다음 0.8초가 등장(spawn)이다. 그 걸음을 시작으로 치면 손이 각성기를 쓰고 등장 동안 멈춰,
+		--  짧은 구간의 살라맨더 천붕권이 둘째 구간을 받지 못해 피해 0 · 리븐 만영일섬의 앞 세 타가 빗나갔다 — 2026-12-12 S729: 칠 수 있게 된 걸음부터)
+		if m and m.state ~= "spawn" and not (RAID_TL and t0 == nil and m.state == "gone") then
 			if t0 == nil then
 				t0 = t
 			end
