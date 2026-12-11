@@ -11,6 +11,7 @@ local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local packets = require(script.Parent.packets)
+local Pace = require(script.Parent.pace) -- 요청 빈도의 셈(서버의 통 · 클라이언트가 기다릴 초 — 2026-12-11 S721)
 
 local IS_SERVER = RunService:IsServer()
 local FOLDER_NAME = "LuneRemotes"
@@ -59,19 +60,12 @@ local function takeToken(player: Player, name: string, limit): boolean
 		perPlayer = {}
 		buckets[player.UserId] = perPlayer
 	end
-	local now = os.clock()
 	local bucket = perPlayer[name]
 	if not bucket then
-		bucket = { tokens = limit.Burst, last = now }
+		bucket = {}
 		perPlayer[name] = bucket
 	end
-	bucket.tokens = math.min(limit.Burst, bucket.tokens + (now - bucket.last) * limit.PerSecond)
-	bucket.last = now
-	if bucket.tokens < 1 then
-		return false
-	end
-	bucket.tokens -= 1
-	return true
+	return Pace.allow(bucket, limit, os.clock()) -- (셈은 pace.luau — 2026-12-11 S721: 클라이언트의 Pace.wait와 같은 곳에 두어 시험 262가 함께 본다)
 end
 
 local function validArgs(def, ...): boolean
@@ -144,8 +138,22 @@ function Net.FireServer(name: string, ...: any)
 	getRemote(name):FireServer(...)
 end
 
+-- 서버에 묻고 답을 받는다. 패킷의 빈도를 넘길 만큼 빨리 부르면 서버가 버리는 대신 조금 기다렸다 보낸다(2026-12-11 S721 — pace.luau)
+local paced: { [string]: any } = {} -- [이름] = 클라이언트의 통 { tokens, last }
 function Net.Invoke(name: string, ...: any): any
 	assert(not IS_SERVER)
+	local def = packets[name]
+	if def and def.RateLimit then
+		local state = paced[name]
+		if not state then
+			state = {}
+			paced[name] = state
+		end
+		local delay = Pace.wait(state, def.RateLimit, os.clock())
+		if delay > 0 then
+			task.wait(delay)
+		end
+	end
 	return getRemote(name):InvokeServer(...)
 end
 

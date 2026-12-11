@@ -47,6 +47,9 @@ def bundle():
     parts.append('PLAY150_SECS = %g' % float(os.environ.get('LUNE_PLAY150_SECS', '420')))
     parts.append('PLAY150_LOG = %s' % ('true' if os.environ.get('LUNE_PLAY150_LOG') else 'false'))
     parts.append('PLAY150_DEBUG = %s' % ('true' if os.environ.get('LUNE_PLAY150_DEBUG') else 'false'))
+    # LUNE_NAVI_MAPS=r10,r11: tests/39_lune_navimesh.luau runs its "follows only the arrow" player over every map of those regions (a region id matches r10t, r10a1 ... but not r100; "all" = every map) instead of its fixed 7 maps (2026-12-11 S721)
+    nm = os.environ.get('LUNE_NAVI_MAPS', '')
+    parts.append('NAVI_MAPS = ' + ('"' + ''.join(c for c in nm if c.isalnum() or c in ',_') + '"' if nm else 'nil'))
     # LUNE_PLAY_NODODGE=1: the virtual player does NOT dodge story-boss attacks (it stands and hits) - measures whether the bosses can be beaten without dodging
     parts.append('PLAY_NODODGE = %s' % ('true' if os.environ.get('LUNE_PLAY_NODODGE') else 'false'))
     # LUNE_RAID=1: tests/104_lune_raid_dps.luau measures the 4-player max DPS against the weekly boss for real (about 2 minutes); unset = it only checks the recorded numbers against the boss HP

@@ -537,7 +537,21 @@ do
 	end
 	local HALF = G.BOX_W / 2
 	local routes, bad = 0, 0
-	for _, key in { "r2b3", "hunt", "r2c1", "r3b3", "r1b2", "r3a4", "r2b4" } do
+	-- 맵: 늘 = 전에 틀리던 7곳 · LUNE_NAVI_MAPS=r10,r11(run.py의 NAVI_MAPS) = 그 지역의 모든 맵(지역 id 뒤가 숫자가 아닌 것 — r10t · r10a1 …) · all = 모든 맵(2026-12-11 S721)
+	local keys = { "r2b3", "hunt", "r2c1", "r3b3", "r1b2", "r3a4", "r2b4" }
+	if NAVI_MAPS then
+		keys = {}
+		for key in SCENES.scenes do
+			for p in string.gmatch(NAVI_MAPS, "[^,]+") do
+				if p == "all" or key == p or (key:sub(1, #p) == p and not key:sub(#p + 1, #p + 1):match("%d")) then
+					table.insert(keys, key)
+					break
+				end
+			end
+		end
+		table.sort(keys)
+	end
+	for _, key in keys do
 		local sc = SCENES.scenes[key]
 		expect(sc ~= nil and Mesh.work(key), "맵을 다 쟀다 " .. key)
 		local goals = {}
@@ -570,5 +584,5 @@ do
 		end
 	end
 	expect(routes >= 1000, "따라가 본 길 " .. routes)
-	print(("[MESH] 화살표만 보고 가는 사람: 맵 7곳 · 길 %d · 못 간 길 %d"):format(routes, bad))
+	print(("[MESH] 화살표만 보고 가는 사람: 맵 %d곳 · 길 %d · 못 간 길 %d"):format(#keys, routes, bad))
 end
