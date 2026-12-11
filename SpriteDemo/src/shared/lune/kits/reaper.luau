@@ -831,6 +831,13 @@ local skills = {
 		g.fx.ring(g.x, g.y, 22, 6, g.tone, { life = 0.3 })
 		g.fx.shards(g.x, g.y - 8, 8, g.tone, { kind = "dot", up = 40, speed = 30 })
 	end },
+	-- 사신의 시간(2026-12-12 S730 — 리퍼의 2분 극딜 버프: 20초 동안 리퍼와 소환수가 주는 데미지 + · 사용자 "120초 극딜버프를 만들던가해야지")
+	--  시전의 모습은 리퍼의 소환과 같은 부품: 기운 + 솟는 넋(버프 동안의 모습은 후보를 골라 정한다 — LUNE_PLAN S730)
+	{ id = "rp_hour", key = "2", instant = true, shot = 0.6, cast = function(g)
+		g.buff("rp_hour")
+		g.fx.aura(g.x, g.y, g.tone, { r = 20, h = 34 })
+		g.fx.rise(g.x, g.y, 12, g.tone, { w = 22 })
+	end },
 	{ id = "rp_harvest", key = "R", shot = 0.34, segs = { { clip = "dslash", fps = 18, ev = { [1] = function(g) -- 큰 사신의 세로 베기(위 harvest — 2026-11-03)
 		harvest(g)
 	end } } } },
@@ -937,7 +944,7 @@ end
 local reaper = {
 	tone = "reaper", -- (2026-12-01 밤 pink → reaper: 소환수의 공격 그림과 같은 한 벌 — 공방 fx.js TONE.reaper · 직업의 색은 pink 그대로)
 	toggle = "rp_wisp",
-	icons = { c_hero = "moon", rp_wisp = "flame", rp_chill = "haste", rp_fade = "shield" },
+	icons = { c_hero = "moon", rp_wisp = "flame", rp_chill = "haste", rp_fade = "shield", rp_hour = "scythe" },
 	init = function(g)
 		g.s = { gate = nil, ghosts = {} }
 	end,

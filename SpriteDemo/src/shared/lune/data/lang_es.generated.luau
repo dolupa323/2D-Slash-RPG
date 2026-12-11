@@ -9913,5 +9913,7 @@ return {
 		["별만 옮긴다 — 성능 · 추가 옵션은 옮기지 않는다 · 옮길 장비는 사라진다"] = "Solo pasan las estrellas, no Calidad ni Opciones Extra. El origen se consume",
 		["정말 계승?"] = "¿Seguro?",
 		["별만 옮기고 옮길 장비는 사라진다 — #초 안에 한 번 더 누르면 계승한다"] = "Solo pasan las estrellas y el origen se consume. Pulsa otra vez (# s)",
+		["사신의 시간"] = "Hora de la Parca",
+		["#초 동안 리퍼와 소환수가 주는 데미지가 오른다. 다시 쓰기 #초."] = "Durante # s, la Reaper y las invocaciones infligen más daño. Reutilización # s.",
 	},
 }

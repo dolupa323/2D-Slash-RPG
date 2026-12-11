@@ -1130,6 +1130,7 @@ return {
 				etc_bw_plume = { 0, 552 },
 				etc_bw_gust = { 24, 552 },
 				etc_bw_coin = { 48, 552 },
+				skill_rp_hour = { 72, 552 },
 			},
 			size = 24,
 		},

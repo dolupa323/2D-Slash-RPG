@@ -204,6 +204,7 @@ return {
 		sk_rp_reap = { id = "rbxassetid://81985446788762", volume = 0.22, gap = 0.12, upto = 1.015 },
 		sk_rp_wisp2 = { id = "rbxassetid://89144711275695", volume = 0.152, gap = 0.12, upto = 0.815, from = 0.02 },
 		sk_rp_chill = { id = "rbxassetid://133444430915121", volume = 0.496, gap = 0.12, upto = 0.575 },
+		sk_rp_hour = { id = "rbxassetid://137401120972979", volume = 0.305, gap = 0.12, upto = 1.275 },
 		sk_rp_hands = { id = "rbxassetid://115767428688521", volume = 0.104, gap = 0.12, upto = 0.98, from = 0.02 },
 		sk_rp_judge = { id = "rbxassetid://97703297534421", volume = 0.192, gap = 0.12, upto = 1.1, from = 0.015 },
 		sk_rp_ghost = { id = "rbxassetid://111312746878445", volume = 0.183, gap = 0.12, upto = 1.02, from = 0.02 },

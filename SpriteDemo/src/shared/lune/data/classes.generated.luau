@@ -227,6 +227,7 @@ return {
 						{ id = "rp_parade", name = "백귀야행", ["type"] = "attack", max = 10, text = "망령 떼가 쏟아져 나와 화면 양쪽 끝까지 휩쓸고 지나간다. 맵의 모든 적이 그 순간 한꺼번에 맞고 영혼이 뽑혀 나온다. 다시 쓰기 12초.", cd = 12 },
 						{ id = "rp_chains", name = "저승 사슬", ["type"] = "bind", max = 15, text = "저승의 기운이 사슬처럼 휘감아 앞의 적을 10초 동안 꼼짝 못 하게 묶는다(우두머리도 묶인다). 다시 쓰기 120초.", dur = 10, cd = 120 },
 						{ id = "rp_gate", name = "저승문", ["type"] = "install", max = 15, text = "10초 동안 저승문을 연다. 둘레의 적을 계속 끌어당긴다. 다시 쓰기 60초.", dur = 10, cd = 60 },
+						{ id = "rp_hour", name = "사신의 시간", ["type"] = "burst", max = 10, text = "20초 동안 리퍼와 소환수가 주는 데미지가 오른다. 다시 쓰기 120초.", dur = 20, cd = 120, start = true },
 						{ id = "rp_expert", name = "낫 달인", ["type"] = "passive", max = 10, text = "최종 데미지 +, 공격력 +, 크리티컬 데미지 +.", needs = "rp_mastery" },
 						{ id = "rp_ghost2", name = "망령 군주", ["type"] = "summon", max = 10, text = "망령 군주를 60초 부린다. 스스로 멀리까지 적을 찾아가 달빛 기둥을 내리꽂아 둘레를 친다.", needs = "rp_ghost", dur = 60 },
 						{ id = "rp_touch", name = "죽음의 손길", ["type"] = "passive", max = 10, text = "최종 데미지와 두 사냥기 · 약한 적에게 주는 피해 +.", needs = "rp_soul2" },
