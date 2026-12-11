@@ -70,8 +70,8 @@ for _, m in RIDE.mounts do
 	--  수정 사슴 = 일곱 장(Aether 영상에서 한 걸음이 7장) — 색만 바꾼 늑대 · 사슴 · 멧돼지 · 황금 골렘도 같은 장. 그 전: 10-21 Codex 질주 여섯 장 · 골렘 걷기 네 장)
 	-- (2026-12-11 S714: 이끼 골렘 · 황금 골렘의 걷기 = 새 Aether 한 걸음 열두 장 · 서리 비룡의 날기 = 날개가 등 위에서만 오르내리는 여덟 장
 	--  — 사용자 "골렘 라이딩 엄청이상하거든?" · "빙룡 팔이없어져서" — 그 전: 골렘 여덟 장 · 비룡 여섯 장(날개를 배 아래로 내리칠 때 배 밑 발이 가려졌다))
+	--  (같은 날 S714e 사용자 "비룡은 내가 팔요청 하기 이전으로 롤백" — 서리 비룡은 S714 전 그대로(날기 여섯 장 = 아래의 else). 골렘은 S714b 스무 장)
 	local runN = if string.find(m.id, "^mount_golem") then 20
-		elseif m.id == "mount_deer_ice" then 12
 		elseif (string.find(m.id, "^mount_wolf") or string.find(m.id, "^mount_boar")) and not WINTER_NEW0[m.id] then 8
 		elseif string.find(m.id, "^mount_deer") and not WINTER_NEW0[m.id] then 7
 		else 6

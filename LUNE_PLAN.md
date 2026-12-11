@@ -1851,6 +1851,14 @@
                     S714c 영상 = aether_try/ride_mount_deer_ice/s714c/.
                   · 보는 그림: scratchpad PREVIEW_s714d_wyvern_legs.png · PREVIEW_s714d_mount_deer_ice_idle.gif · _run.gif.
                   · 보지 못한 것: 게임 화면(Play)에서 탄 채 서기 · 날기 · 점프.
+          ● S714e **2026-12-11 서리 비룡 되돌림 — S714 전(커밋 a98a8c5 바로 앞) 그대로 · 끝냄**
+                  · 말씀: "비룡은 내가 팔요청 하기 이전으로 롤백" → S714 · S714b · S714c · S714d의 비룡 일을 모두 되돌림(골렘은 S714b 그대로).
+                  · 한 것: bm/ride/aether2/clips.json에서 mount_deer_ice 항목을 뺌(S714 전에는 없었다 — 겨울 탈것 장 bm/ride/winter/frames/wn_wyvern_*을 씀) ·
+                    bm/ride/aether_1205.json의 mount_deer_ice = S714 전 값(pad [26, 2, 11, 24] · 띄움 24 · 서기 8장 · 날기 6장) · ride_aether.py PROMPT의 비룡 글 = S714 전 글 · 시험 67의 비룡 장 수 줄 뺌(날기 6장).
+                  · 맞춰 본 것: 내보낸 ride.generated의 mount_deer_ice 항목이 a98a8c5 바로 앞과 글자까지 같다 · 그 40장이 점 · 자리까지 같다(40 / 40).
+                  · 그림 판 6장(chars_5 ~ 7 · 가림 판 5 ~ 7) 새로 올림 · ids 적음 · Studio의 자료 셋 = 디스크. 시험 67 한 번 통과(1,168 · 실패 0) · 공방 규칙 검사 통과.
+                  · 남겨 둔 것(게임에는 안 씀): 앞다리를 그린 기본 그림 bm/ride/aether2/dots_mount_deer_ice.png · 그 영상들 aether_try/ride_mount_deer_ice/s714 · s714b · s714c · 지금 폴더 ·
+                    되돌리기 전 표 = dev/aether2_clips_before_wyvrollback_1211.json · aether_1205_before_wyvrollback_1211.json · ride_aether_before_wyvrollback_1211.py.
           ● **2026-12-10 ⑦ 디스코드 가입 방식 되돌리기 — 2026-12-11 끝냄**
                   · 12-11 말씀: "디스코드 그거 아까 못한거 스페이스 다른스페이스에 멀쩡히 로그인되있는데 왜 지랄한거냐? 정신안차려?" — 제 잘못: 허용 창 하나에 멈춰 기다리게 했다.
                   · 한 것: ego 새 스페이스(같은 로그인 · 허용 창 없음 · 사용자의 음성 채널 스페이스는 건드리지 않음) → 서버 설정 → 접근 권한 → 「참가 신청하기」 → 「초대 전용」.
