@@ -231,6 +231,13 @@ end
 local function selfView(s)
 	local view = Hero.view(s.hero)
 	view.buffs = Buffs.view(s.hero, World.now)
+	-- 1차 기술의 다시 쓰기(리퍼 「저승문」 60초 — 이 세션의 s.cds · onSkill)도 남은 시간을 얹는다(2026-12-11 S722).
+	--  전에는 보내지 않아, 캐릭터 고르기를 오가면 화면은 다시 쓰기를 지우고(adopt) 「쓸 수 있음」으로 보였는데 서버는 남은 시간 동안 말없이 버렸다
+	for id, at in s.cds or {} do
+		if at > World.now then
+			view.buffs.cds[id] = math.max(view.buffs.cds[id] or 0, at - World.now)
+		end
+	end
 	view.tut = Tutorial.pack(s.hero.tut) -- 튜토리얼의 진행(꿈의 미션 판)
 	view.tutSkip = s.acct ~= nil and s.acct.tutDone == true -- 「건너뛰기」를 보일까(이 계정이 한 번 끝냈다)
 	view.haste = Buffs.haste(s.hero)
@@ -3270,11 +3277,11 @@ local function onItem(player, action: string, a: any, b: any, c: any, d: any)
 			ok = result ~= nil
 		end
 	elseif action == "buyback" then
-		-- 되산다(2026-10-18): 잡화 상인 앞에서 · a = 되사기 목록의 차례
+		-- 되산다(2026-10-18): 잡화 상인 앞에서 · a = 되사기 목록의 차례 · b = 화면이 본 그 줄의 번호표(2026-12-11 S722 — Bag.buyBack)
 		if not nearSeller() then
 			why = "파는 사람 앞이 아니다"
 		else
-			ok, why = Bag.buyBack(h, a)
+			ok, why = Bag.buyBack(h, a, b)
 		end
 	elseif action == "buy" then
 		local stock = if typeof(a) == "string" then Items.stock(a) else nil
@@ -3392,8 +3399,10 @@ local function onItem(player, action: string, a: any, b: any, c: any, d: any)
 	else
 		why = "모르는 일이다"
 	end
-	if ok and (action == "equip" or action == "unequip") then
-		Hero.recalc(h) -- 최대 체력(장비 추가 옵션의 최대 체력 % — 2026-11-07)
+	if ok then
+		-- 최대 체력(장비 추가 옵션의 최대 체력 % — 2026-11-07). 장착 · 해제만이 아니다(2026-12-11 S722): 낀 장비가 강화 중 부서지면 장비 칸에서 빠지는데
+		--  전에는 다시 셈하지 않아, 그 장비의 「최대 체력 %」가 레벨 업 · 장착까지 서버의 체력과 장비 · 능력치 창에 그대로 남았다
+		Hero.recalc(h)
 	end
 	fire("ItemDone", player, { action = action, ok = ok == true, why = why, result = result })
 	sendBag(s) -- (받지 않았어도 — 화면이 먼저 옮긴 칸을 서버의 차례로 되돌린다: 위 · 2026-12-03)
@@ -7744,7 +7753,13 @@ local function onCash(player, a: any, b: any)
 		end)
 		s.renameBusy = nil
 		if not passed or not ok or s.hero ~= h then
-			Bag.give(h, "bm_rename", 1) -- 못 바꿨다: 주문서를 돌려준다
+			-- 못 바꿨다: 주문서를 돌려준다 — 이 캐릭터의 가방에(들어가면) · 아니면 계정의 구매 보관함에
+			--  (2026-12-11 S722: 전에는 돌려준 결과를 보지 않았다 — 이름을 묻는 사이 소비 탭이 차거나 캐릭터를 바꾸면(바꾸기 전 캐릭터는 이미 주문서 없이 저장됐다) 유료 주문서가 사라졌다)
+			if not (s.hero == h and Bag.give(h, "bm_rename", 1)) then
+				Cash.toBox(s.acct.bm, "bm_rename", 1)
+			end
+			s.dirty = true
+			saveSoon(s)
 			sendBag(s)
 			return { ok = false, why = if passed and typeof(why) == "string" then why else "잠시 뒤에 다시 확인해 주세요" }
 		end
@@ -8657,7 +8672,9 @@ function World.start()
 				table.insert(members, w)
 			end
 			table.insert(rooms, { id = r.leader, mode = r.mode, title = r.title, lv = r.minLv, same = r.sameClass, n = r.n, leader = who(r.leader).name, members = members,
-				applied = fb.app[me] == r.leader, mine = P.leader(me) == r.leader, can = Finder.canApply(fb, P, me, r.leader, myInfo) })
+				applied = fb.app[me] == r.leader, mine = P.leader(me) == r.leader,
+				-- (2026-12-11 S722) 신청할 때 서버가 보는 것(이번 주 격파 · 문이 열렸나 — Weekly.canEnter)도 본다: 전에는 방의 조건만 보아 「참가 신청」이 켜졌고, 누르면 그제야 거절됐다
+				can = Finder.canApply(fb, P, me, r.leader, myInfo) or Weekly.canEnter(s.hero, boss, r.mode, os.time()) })
 		end
 		local mine = nil
 		if mineR then

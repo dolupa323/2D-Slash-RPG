@@ -209,7 +209,7 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 				if res.msg then
 					note, noteTone = res.msg, if res.ok then C.green else C.red
 				elseif res.ok then
-					note, noteTone = W.take, C.green
+					note, noteTone = Winter.More.WORDS.got, C.green -- 「받음」(2026-12-11 S722 — 전에는 단추의 글 「받기」를 적어 받았다는 말이 아니었다)
 				end
 			end
 			asking = nil
@@ -929,7 +929,9 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 				local _, b = Winter.phaseSpan(headPart)
 				left = math.max(0, v.left - (Winter.END - b)) -- (v.left = 이벤트의 끝까지 — 그 축제의 끝까지로)
 			end
-			subText:set(endText .. " · " .. Format.fill(W.dLeft, { n = math.ceil(left / 86400) }))
+			-- (D-n = 끝나는 날까지 남은 날 — 이벤트 창(EventTab.state의 left = 끝나는 날 − 오늘 · 마지막 날 = 0)과 같게 내린다: 끝 = 그 나라 시각의 자정(Winter.at).
+			--  끝난 뒤 상점만 여는 날에는 적지 않는다. 2026-12-11 S722 — 전에는 올려서 이벤트 창보다 하루 많았고(12-29에 「D-2」 · 「1일 남음」), 끝난 뒤에는 「D-0」에 머물렀다)
+			subText:set(if v.left > 0 then endText .. " · " .. Format.fill(W.dLeft, { n = math.floor(left / 86400) }) else endText)
 		end
 		noteText:set(note or "")
 		noteText:color(noteTone or C.dim)

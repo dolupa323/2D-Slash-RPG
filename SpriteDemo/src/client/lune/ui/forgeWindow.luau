@@ -44,6 +44,7 @@ ForgeWindow.W = W
 ForgeWindow.TABS = { { "craft", "제작" }, { "enhance", "강화" } }
 ForgeWindow.COST, ForgeWindow.LINE = COST, LINE
 -- 결과의 글과 색(연출이 끝난 뒤 결과 줄에 남는다)
+ForgeWindow.NEED_ROOM = "가방에 빈 칸이 하나 있어야 한다" -- (서버 Bag.enhance의 말 그대로 — 낀 장비가 부서질 수 있는데 가방의 장비 칸이 가득 · 2026-12-11 S722)
 ForgeWindow.RESULT = {
 	ok = { "강화 성공 — 별이 하나 켜졌다", C.gold },
 	fail = { "강화 실패 — 별은 그대로다", C.dim },
@@ -109,7 +110,9 @@ function ForgeWindow.lines(it, info, bag): { string }
 		("★%d → ★%d  %s"):format(it.star, it.star + 1, odds),
 		ForgeWindow.gainText(it),
 		note,
-		("달가루 %s (가진 것 %s)"):format(Format.short(info.dust), Format.short(bag.dust)),
+		-- (모자란데 줄여 적은 둘이 같아 보이면 정확한 수 — 2026-12-11 S722: 「달가루 31.3만 (가진 것 31.3만)」인데 단추가 꺼져 있었다(313,000 / 312,600))
+		if bag.dust < info.dust and Format.short(info.dust) == Format.short(bag.dust) then ("달가루 %s (가진 것 %s)"):format(Format.comma(info.dust), Format.comma(bag.dust))
+			else ("달가루 %s (가진 것 %s)"):format(Format.short(info.dust), Format.short(bag.dust)),
 	}
 end
 
@@ -639,21 +642,26 @@ function ForgeWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 		line3:set(texts[3])
 		costText:set(texts[4])
 		costIcon.Visible = texts[4] ~= ""
+		local needRoom = false
 		if shown.broken then
 			local mat = findIn(bag, ui.forgeMat)
 			go:setText("되살리기")
-			go:setEnabled(mat ~= nil and not anim)
+			go:setEnabled(mat ~= nil and not mat.lock and not anim) -- (잠근 재료는 서버가 거절한다 — 아래 결과 줄에 그 말 · 2026-12-11 S722)
+			needRoom = mat ~= nil and mat.lock == true
 			shield.frame.Visible = false
 		else
 			go:setText("강화")
-			go:setEnabled(info.can and bag.dust >= info.dust and not anim)
+			-- 낀 장비가 부서질 수 있으면 부서진 것이 들어갈 가방의 빈 칸이 있어야 한다(서버 Bag.enhance와 같은 조건 — 2026-12-11 S722:
+			--  전에는 단추가 켜져 망치 연출 뒤에야 거절의 빨간 글이 떴다)
+			needRoom = info.can and info.boom > 0 and bag.equip[shown.slot] ~= nil and bag.equip[shown.slot].id == shown.id and table.find(Bag.fullTabs(bag), "gear") ~= nil
+			go:setEnabled(info.can and bag.dust >= info.dust and not needRoom and not anim)
 			shield.frame.Visible = info.can and info.guard == true
 			shield:setText(if guard then "파괴 방지 켬" else "파괴 방지 끔")
 			shield:setMain(guard)
 		end
 		local last = if anim and not anim.revealed then nil else ui.forgeResult
 		local show = last and ForgeWindow.RESULT[last]
-		result:set(if show then show[1] elseif ui.forgeWhy then ui.forgeWhy else "")
+		result:set(if show then show[1] elseif ui.forgeWhy then ui.forgeWhy elseif needRoom then (if shown.broken then Bag.LOCKED else ForgeWindow.NEED_ROOM) else "")
 		result:color(if show then show[2] else C.red)
 	end
 

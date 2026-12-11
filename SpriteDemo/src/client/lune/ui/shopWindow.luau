@@ -614,7 +614,7 @@ local function buildEvent(body: Frame, ctx, w: number, h: number, e)
 		elseif k == "dskin" then
 			return v ~= nil and has(v.dskins, item.dskin), 0, nil
 		elseif k == "title" then
-			return me.titles ~= nil and table.find(me.titles, item.title) ~= nil, 0, nil
+			return Titles.hasInView(me, item.title), 0, nil -- (이 계정의 어디에든 — 창고 · 다른 캐릭터: 서버의 교환(Titles.has)과 같다. 전에는 이 캐릭터의 칭호만 보아, 창고에 맡겼거나 다른 캐릭터가 가진 칭호에 「구매」가 켜지고 누르면 거절됐다 · 2026-12-11 S722)
 		elseif item.limit then
 			local n = (v and v.ev and v.ev[Event.countKey(e, item)]) or 0
 			return n >= item.limit, n, item.limit
@@ -747,7 +747,7 @@ function ShopWindow.build(body: Frame, ctx, w: number, h: number, arg: string)
 		local coin = Ui.smallIcon(list, "coin", bx - 8 - ShopWindow.PRICE_W - 19, y + 4)
 		local price = Ui.text(list, "", bx - 8 - ShopWindow.PRICE_W, y + 8, ShopWindow.PRICE_W, { align = "right", color = C.gold })
 		local buy = Ui.button(list, ShopWindow.BACK_BUY, bx, y, ShopWindow.BUY_W, function()
-			ctx.send("Item", "buyback", i)
+			ctx.send("Item", "buyback", i, backs[i].key) -- (그 줄의 번호표 — 서버는 번호표로 찾는다 · 2026-12-11 S722)
 		end)
 		backs[i] = { cell = cell, icon = icon, name = name, coin = coin, price = price, buy = buy }
 	end
@@ -796,6 +796,7 @@ function ShopWindow.build(body: Frame, ctx, w: number, h: number, arg: string)
 				b.name:color(if e.gear then ItemCell.color(e.gear) else C.text)
 				b.price:set(Format.short(e.price))
 				b.buy:setEnabled(me.money >= e.price)
+				b.key = e.key
 			end
 		end
 		list.CanvasSize = UDim2.fromOffset(0, math.max(h - 32, #stocks * ROW + (if #sold > 0 then ROW * (#sold + 1) else 0)))

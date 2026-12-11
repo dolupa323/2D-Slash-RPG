@@ -164,7 +164,9 @@ function War.board(s, last: boolean?)
 		if r.score > 0 then
 			local ok, doc = Guild.raw.fetch(r.key)
 			if ok and doc then
-				table.insert(out, { r = #out + 1, name = doc.name, score = r.score, pts = GW.points(#out + 1), mine = r.key == gid })
+				-- 순위 = 판의 줄 번호 i(포인트를 줄 때의 settle과 같은 셈 — 2026-12-11 S722). 전에는 읽지 못한 줄(해체된 길드 · 잠깐 읽기 실패)을 빼고 다시 매겨,
+				--  지난주 2위 길드가 해체되면 3위 길드의 판에 「2위 · 38」이 떴는데 실제로는 3위로 36포인트를 받았다
+				table.insert(out, { r = i, name = doc.name, score = r.score, pts = GW.points(i), mine = r.key == gid })
 			end
 		end
 		if i % 8 == 0 then

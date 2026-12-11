@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local lune = ReplicatedStorage.shared.lune
 local Market = require(lune.sim.market)
 local Items = require(lune.sim.items) -- (로벅스로 산 아이템인가 — paid · 2026-10-30)
+local Bag = require(lune.sim.bag) -- (잠긴 물건의 말 — Bag.LOCKED · 2026-12-11 S722)
 local Format = require(lune.ui.format)
 local Layout = require(lune.ui.layout)
 local View = require(lune.ui.auctionView)
@@ -538,6 +539,11 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 	local function locked(it): boolean
 		return paidLock and it ~= nil and it.item ~= nil and (Items.goods(it.item) or {}).paid == true
 	end
+	-- 가방에서 잠근 물건(2026-11-11 아이템 잠금): 서버는 등록을 「잠긴 물건이다 — 먼저 잠금을 푼다」로 거절한다 → 화면도 그 말을 적고 「등록」을 끈다
+	--  (2026-12-11 S722 — 전에는 목록에 나와 「등록」이 켜졌고, 값을 적고 누르면 그제야 거절됐다)
+	local function held(it): boolean
+		return it ~= nil and it.lock == true
+	end
 	-- 고른 칸의 물건(가방이 그 사이에 달라졌으면 nil)
 	local function picked()
 		local bag = ctx.bag()
@@ -636,9 +642,11 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 		end
 		if locked(it) then
 			sub = W.paidLock
+		elseif held(it) then
+			sub = Bag.LOCKED
 		end
 		formSub:set(sub)
-		formSub:color(if locked(it) then C.red else C.dim)
+		formSub:color(if locked(it) or held(it) then C.red else C.dim)
 		countLabel:show(stack)
 		showField(countBox, stack)
 		countOf:show(stack)
@@ -653,7 +661,7 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 		depositText:color(if form.short then C.red else C.dim)
 		getIcon.Visible = form.price ~= nil
 		getText:set(if form.price then Format.comma(form.pay) else "")
-		register:setEnabled(not busy and it ~= nil and form.ok and count >= 1 and used < max and not locked(it))
+		register:setEnabled(not busy and it ~= nil and form.ok and count >= 1 and used < max and not locked(it) and not held(it))
 		for _, c in bagCells do
 			c.cell:setOn(pick ~= nil and c.tab == pick.tab and c.slot == pick.slot)
 		end
@@ -688,6 +696,8 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 				local sub, tone = View.sub(e.it, me, if bag and not e.it.item then bag.equip[e.it.slot] else nil)
 				if locked(e.it) then
 					sub, tone = W.paidLock, "red"
+				elseif held(e.it) then
+					sub, tone = Bag.LOCKED, "red"
 				end
 				Ui.text(row, sub, nx, 15, rw - nx, { color = C[tone] or C.dim })
 				Ui.hit(row).Activated:Connect(function()

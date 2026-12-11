@@ -157,6 +157,9 @@ local function activeCount(book): number
 	end
 	return n
 end
+-- 받아 둔(아직 끝내지 않은) 퀘스트의 수 — 화면도 같은 셈으로 「가득」을 먼저 알린다(Q.view의 꼴에도 쓴다 · 2026-12-11 S722)
+Q.activeCount = activeCount
+Q.FULL = "퀘스트를 더 받을 수 없다"
 
 -- 그 지역의 퀘스트 줄에서 아직 끝내지 않은 퀘스트가 잡게 하는 몬스터 { [몬스터] = true } — 일일 의뢰가 피한다(sim/daily.luau — 2026-10-15
 --  사용자: "메인퀘스트에서 궁병잡는거 중간에 일일퀘스트도 자연스럽게하면 너무 반복됩니다")
@@ -186,7 +189,7 @@ function Q.accept(book, level: number, id: any): (boolean?, string?)
 	elseif state ~= "open" then
 		return nil, "이미 받은 퀘스트다"
 	elseif activeCount(book) >= Q.MAX_ACTIVE then
-		return nil, "퀘스트를 더 받을 수 없다"
+		return nil, Q.FULL
 	end
 	book[id] = { done = false, c = {} }
 	return true

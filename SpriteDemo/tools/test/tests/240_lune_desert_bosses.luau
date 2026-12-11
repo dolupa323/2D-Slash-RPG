@@ -254,6 +254,9 @@ do
 	local room, heroes, m = open("r9cp", "sandcolossus", 3, { { 448 } })
 	expect(m ~= nil and m.cart ~= nil and #m.cart.adds == 2, "거상이 선다 · 꼭두각시 자리 둘")
 	local C = COMBAT.mobs.sandcolossus.story.gimmick.carts
+	-- (2026-12-11 S722) 나오기 전부터 최대 체력이 내보낼 때의 값 — 화면은 방에 들어올 때 받은 최대 체력으로 체력 띠를 그린다(전에는 1이라 띠가 뜨지 않았다)
+	local want = math.max(1, math.floor(m.maxHp * C.hp + 0.5))
+	expect(m.cart.adds[1].maxHp == want and m.cart.adds[2].maxHp == want and want > 1, "나오기 전의 수레꾼도 최대 체력 = 거상 x " .. C.hp)
 	local h
 	for _, x in heroes do
 		h = x

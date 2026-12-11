@@ -96,6 +96,8 @@ def bundle():
     parts.append('SWEEP_LANG = "%s"' % (sl if sl in ('es', 'th', 'ja') else 'en'))
     # LUNE_CUT_SWEEP=1 (2026-11-24): record every text the dot-font module cuts (… / a word broken mid-way) without translating - the Korean baseline for the English sweep
     parts.append('CUT_SWEEP = %s; SWEEP_CUT = {}' % ('true' if os.environ.get('LUNE_CUT_SWEEP') else 'false'))
+    # LUNE_BAD_SWEEP=1 (2026-12-11 S722): collect texts drawn on screen and values the server sends that look like errors (nil · nan · inf · leftover %d / {slot} / # · table: · error text); finish() prints BAD lines (mock.luau)
+    parts.append('BAD_SWEEP = %s' % ('true' if os.environ.get('LUNE_BAD_SWEEP') else 'false'))
     count = 0
     for folder, mount in MOUNTS:
         base = os.path.join(SRC, folder)

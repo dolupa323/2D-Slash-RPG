@@ -27,7 +27,9 @@ end
 -- root = 늘 보이는 화면의 틀 · onReturn = 「마을로 돌아간다」를 눌렀을 때 · weakMin = 되살아난 뒤 약해짐이 남는 분(0이면 그 줄을 비운다 — Lv.10 아래는 벌칙이 없다)
 --  lives = 주간 보스의 방에서 싸우는 동안의 내 남은 데스 카운트(2026-10-27 — 없으면 여느 상자): 묻는 글 「일어나면 데스 카운트 3 → 2」 · 단추 「일어나기」(1이면 「모두 썼다」 · 「나가기」) ·
 --   안내 「파티원의 소생으로 일어나면 줄지 않는다」(글은 design/weekboss.js의 words — 자리는 이 상자 그대로)
-function DeathBox.show(root: Instance, onReturn: () -> (), weakMin: number?, lives: number?)
+--  here = 마을로 가지 않고 그 자리(그 방의 처음 자리)에서 일어난다(2026-12-11 S722 — 서버 onReturn과 같은 갈래: 주간 보스를 깬 뒤의 방 · 튜토리얼의 꿈):
+--   묻는 글을 비우고 단추를 「일어나기」로(그 전에는 「마을로 돌아갈까요?」 · 「마을로 돌아가기」였지만 마을로 가지 않았다)
+function DeathBox.show(root: Instance, onReturn: () -> (), weakMin: number?, lives: number?, here: boolean?)
 	DeathBox.hide()
 	local holder = Stage.place(root, "DeathBox", D.at, D.x, D.y, D.w, D.h)
 	holder.ZIndex = 40
@@ -38,6 +40,8 @@ function DeathBox.show(root: Instance, onReturn: () -> (), weakMin: number?, liv
 		local W = require(ReplicatedStorage.shared.lune.sim.weekly).DATA.words
 		text = if lives > 1 then (string.gsub(string.gsub(W.deathText, "{n}", tostring(lives)), "{m}", tostring(lives - 1))) else W.deathLast
 		hint, yes = W.deathHint, if lives > 1 then W.deathYes else W.deathOut
+	elseif here then
+		text, yes = "", require(ReplicatedStorage.shared.lune.sim.weekly).DATA.words.deathYes
 	end
 	Ui.text(panel, D.title, D.pad, D.titleY, inner, { font = "body", color = C.gold })
 	Ui.text(panel, text, D.pad, D.textY, inner)

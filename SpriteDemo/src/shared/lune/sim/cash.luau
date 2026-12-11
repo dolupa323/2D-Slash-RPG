@@ -444,6 +444,10 @@ local function addBox(c, id: string, n: number)
 	end
 	table.insert(c.box, { id = id, n = n })
 end
+-- 유료 물건을 구매 보관함에 돌려준다(2026-12-11 S722 — 가방에 돌려주지 못할 때: 이름 바꾸기 주문서가 실패했는데 소비 탭이 찼다 · 기다리는 사이 캐릭터를 바꿨다)
+function Cash.toBox(c, id: string, n: number)
+	addBox(c, id, n)
+end
 
 -- 뽑기 상자의 것 하나를 계정에 준다(bid = 상자 · got = 그것): 가진 것이면 하나 더(가진 수 — 2026-11-10) · 아니면 계정에(낀 것 · 꺼낸 펫이 없으면 바로) → 하나 더였으면 그 뒤의 가진 수
 local function giveBoxItem(c, bid: string, got: string): number?

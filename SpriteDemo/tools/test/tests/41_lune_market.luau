@@ -1890,6 +1890,43 @@ do
 		sa.policy = nil
 		RULES.market.paidPolicy = false
 	end
+	-- 가방에서 잠근 물건(2026-12-11 S722 — 서버는 등록을 「잠긴 물건이다 — 먼저 잠금을 푼다」로 거절한다): 판매 목록의 그 줄에 그 말 · 골라도 「등록」이 눌리지 않는다 · 풀면 된다
+	do
+		local hs = sa.hero
+		hs.money = math.max(hs.money, 10 ^ 6) -- (보증금이 모자라 꺼지는 것과 섞이지 않게)
+		local lk = Items.make("hat", 10, 3)
+		Bag.add(hs, lk)
+		local at
+		for i, g in hs.gear do
+			if g == lk then
+				at = i
+			end
+		end
+		Bag.lock(hs, "gear", at, true)
+		local nth
+		for i, e in View.sellables(Bag.view(hs)) do
+			if e.tab == "gear" and e.slot == at then
+				nth = i
+			end
+		end
+		local wk, vk = open(pa, sa)
+		press(wk, "tab", W.tabs[2])
+		press(wk, "button", W.sell)
+		expect(nth ~= nil and has(wk, Bag.LOCKED), "잠근 모자의 줄에 「" .. Bag.LOCKED .. "」")
+		press(wk, "hit", nil, nth)
+		typeIn(find(wk, "field"), "700")
+		expect(find(wk, "button", W.register).enabled == false, "잠근 모자를 골라도 「등록」이 눌리지 않는다")
+		vk.destroy()
+		Bag.lock(hs, "gear", at, false)
+		local wu, vu = open(pa, sa)
+		press(wu, "tab", W.tabs[2])
+		press(wu, "button", W.sell)
+		expect(not has(wu, Bag.LOCKED), "잠금을 풀면 그 말이 없다")
+		press(wu, "hit", nil, nth)
+		typeIn(find(wu, "field"), "700")
+		expect(find(wu, "button", W.register).enabled == true, "풀면 같은 모자에 「등록」이 눌린다(위의 꺼짐은 잠금 때문)")
+		vu.destroy()
+	end
 	eq(#overflow, 0, "칸을 넘는 글이 없다: " .. table.concat(overflow, " / "))
 	eq(#warnings, 0, "경고가 없다: " .. table.concat(warnings, " / "))
 end

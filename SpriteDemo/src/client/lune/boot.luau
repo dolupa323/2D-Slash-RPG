@@ -132,6 +132,19 @@ local RULES = COMBAT.rules
 require(lune.sim.winter).clock = function(): number
 	return math.floor(workspace:GetServerTimeNow())
 end
+-- 카운트다운 · 이벤트 창 · 이벤트 상점 · 병아리 지원의 시계도 서버의 시각(2026-12-11 S722 — 겨울만 바꿨었다: 카운트다운 메뉴가 기기의 시계로 보일지 정해,
+--  시계가 틀린 폰에서는 서버가 아직 받게 하는 메뉴가 사라지거나 열리기 전에 보였다). 관리자의 날짜 미리 보기(EventTab.shiftClock)도 이 시각에서 옮긴다
+do
+	local function serverNow(): number
+		return math.floor(workspace:GetServerTimeNow())
+	end
+	local EventTabSim = require(lune.sim.eventTab)
+	EventTabSim.baseClock = serverNow
+	EventTabSim.clock = serverNow
+	require(lune.sim.countdown).clock = serverNow
+	require(lune.sim.event).clock = serverNow
+	require(lune.sim.chick).clock = serverNow
+end
 local LINES = RULES.lines -- 타수 나누기: 줄이 뜨는 사이(stagger초) · 줄 사이의 높이(rise점) — 공방 design/combat.js의 COMBAT.lines
 local UI_HUD = require(lune.data["ui.generated"]).hud
 local UI_DATA = require(lune.data["ui.generated"]) -- 창의 목록(키 없이 「메뉴」 안에 두는 창 — menu · need)
@@ -1472,7 +1485,8 @@ local function step()
 		if state.deadT >= RULES.reviveWait and not DeathBox.shown() then
 			DeathBox.show(Hud.root, function()
 				Net.FireServer("Return")
-			end, math.ceil(((state.me and state.me.weak) or 0) / 60), BossView.livesLeft()) -- 주간 보스의 방이면 데스 카운트(2026-10-27)
+			end, math.ceil(((state.me and state.me.weak) or 0) / 60), BossView.livesLeft(), -- 주간 보스의 방이면 데스 카운트(2026-10-27)
+				(BossView.weekly ~= nil and BossView.weekly.state == "clear") or Tutorial.isDream(state.sceneKey)) -- 마을로 가지 않고 그 방의 처음 자리에서 일어난다(서버 onReturn — 2026-12-11 S722: 「일어나기」)
 		end
 	end
 	if state.dead or state.busy then
@@ -2654,8 +2668,9 @@ end
 -- 그 스킬의 효과 한 줄: 내가 배운 스킬이면 그 레벨의 「지금」 글(스킬 창과 같다), 아니면(파티원이 건 버프) 스킬의 설명
 -- 그 레벨의 효과 글은 스킬과 레벨로만 정해진다 — 기억해 두고 다시 쓴다(버프 줄이 매 장면 부른다 · 2026-10-18 검토)
 local effectMemo: { [string]: string } = {}
-local function effectOf(id: string): string
-	local lv = state.me and state.me.skills and state.me.skills[id] or 0
+local function effectOf(id: string, b: any?): string
+	-- (남이 걸어 준 버프 — b.other: 건 사람의 레벨(b.lv — 서버가 세기에서 되짚는다)로 적는다 · 모르면 스킬의 설명. 2026-12-11 S722: 전에는 늘 내 레벨의 수치였다)
+	local lv = if b and b.other then (b.lv or 0) else (state.me and state.me.skills and state.me.skills[id] or 0)
 	local key = id .. ":" .. lv
 	local memo = effectMemo[key]
 	if memo then
@@ -2758,7 +2773,7 @@ paintBuffs = function()
 			local eff = Format.fill(gb.text, { p = pv, n = pow }) -- (cut = 받는 피해 − — 2026-11-21 무니의 만월의 보호)
 			table.insert(list, { pic = gb.icon, text = buffTime(left), hot = left < 5, tip = { kind = "sub", title = gb.name, tag = "", lines = { eff, leftText(left) } } })
 		elseif left > 0 then
-			table.insert(list, { pic = Quick.skillPic(b.id), text = buffTime(left), hot = left < 5, tip = { kind = "sub", title = nameOf(b.id), tag = "", lines = { effectOf(b.id), leftText(left) } }, off = offBy(b.id) })
+			table.insert(list, { pic = Quick.skillPic(b.id), text = buffTime(left), hot = left < 5, tip = { kind = "sub", title = nameOf(b.id), tag = "", lines = { effectOf(b.id, b), leftText(left) } }, off = offBy(b.id) })
 		end
 	end
 	-- 리퍼의 소환수(2026-12-01 밤 S570 — 사용자 "소환수 지속시간이 … 버프창에 보여야해 그래야 언제다시 소환해야하는지알지"): 나와 있는 소환수마다 그 스킬 그림 · 남은 초(1분이 넘어도 초 · 5초 아래면 노랑) ·
@@ -3907,6 +3922,10 @@ local function listen()
 		if state.guildBusy then
 			return -- 앞의 일을 기다리는 중
 		end
+		if state.dead then
+			Guide.toast("쓰러져 있다", "bad") -- 서버는 쓰러진 사람의 길드 일에 대답하지 않는다(guild.luau onRemote의 alive) — 그 전에는 「처리하지 못했다」만 떠 까닭을 알 수 없었다(S722)
+			return
+		end
 		local mine = guildBusy(GUILD_BUSY[action] or GWW.busyOther)
 		task.spawn(function()
 			local ok, res = pcall(Net.Invoke, "Guild", action, a, b)
@@ -3941,6 +3960,10 @@ local function listen()
 		if action ~= "rank" then -- (랭킹의 판을 읽는 것은 덮지 않는다 — 판 자리에 「…」가 뜬다)
 			if state.guildBusy then
 				return -- 앞의 일을 기다리는 중
+			end
+			if state.dead then
+				Guide.toast("쓰러져 있다", "bad") -- (길드 일과 같다 — 서버 guildWar.luau onRemote의 alive · S722)
+				return
 			end
 			mine = guildBusy(if action == "enter" then GWW.busyEnter else GWW.busyOther)
 		end
@@ -4544,6 +4567,8 @@ function Boot.start()
 		state.dead, state.skill, state.party = false, nil, nil
 		table.clear(state.partySet) -- (앞 캐릭터의 파티원이 민트 이름으로 남지 않게 — 2026-11-19 검토 ③)
 		state.held = nil
+		state.reroll = nil -- (2026-12-11 S722: 굴려 둔 추가 옵션은 그 캐릭터의 것 — 서버는 캐릭터에서 나갈 때 지운다. 전에는 화면에 남아, 다음 캐릭터의 같은 번호 장비에서 큐브 창이
+		--  앞 캐릭터의 BEFORE · AFTER를 띄우고 「AFTER 적용」이 아무 말 없이 되지 않았다 — 장비 번호는 캐릭터마다 1부터다)
 		table.clear(state.cds)
 		-- 캐릭터마다 다른 것(2026-10-18 검토): 본 장면(새 캐릭터가 첫 장면을 못 보던 것) · 약해짐의 남은 시간 · 꿈의 미션 판 · 메뉴의 점
 		table.clear(state.cineSeen)
@@ -4813,6 +4838,12 @@ function Boot.start()
 		end
 		local function offer(id)
 			local def = Quests.def(id)
+			if Quests.activeCount(state.quests or {}) >= Quests.MAX_ACTIVE then
+				-- 받아 둔 퀘스트가 가득(10개 — 서버 Q.accept는 받지 않는다): 대화를 열지 않고 그 까닭을 먼저 알린다(2026-12-11 S722 —
+				--  전에는 대화를 끝까지 넘기고 「수락」을 누른 뒤에야 빨간 알림이 떴다 · 제가 정한 것: 대화 대신 알림)
+				Guide.toast(Quests.FULL, "bad")
+				return
+			end
 			Talk.start(npc, def.offer, def.name, function()
 				Net.FireServer("Quest", "accept", def.id)
 				Music.sfx("secret2") -- 퀘스트 수락
@@ -5145,6 +5176,11 @@ function Boot.start()
 		-- 퀵슬롯에 스킬을 놓는 일(스킬 창이 스킬을 고르거나 끌 때 부른다 — ui/quickEdit.luau)
 		quick = QuickEdit,
 		send = function(name: string, ...)
+			-- 쓰러져 있으면 서버가 말없이 거절하는 것(S722): 스킬 창의 「-」 · 스킬 초기화 · 능력치 초기화 — 눌러도 아무 일이 없던 까닭을 알린다(서버 SkillDown · onSkillReset · StatReset의 alive)
+			if state.dead and (name == "SkillDown" or name == "SkillReset" or name == "StatReset") then
+				Guide.toast("쓰러져 있다", "bad")
+				return
+			end
 			Net.FireServer(name, ...)
 		end,
 		-- 기간 이벤트의 상점에서 하나를 산다(2026-10-29 — 서버 EventTrade): 알림을 머리 위에 · 계정의 상점 상태(가진 탈것 · 펫 · 스킨 · 산 수)를 새로
@@ -5472,6 +5508,7 @@ function Boot.start()
 			task.spawn(function()
 				local ok, res = pcall(Net.Invoke, "Schedule")
 				if ok and typeof(res) == "table" then
+					res.at = os.clock() -- (받은 때 — 창이 「다음 초기화까지」를 1초마다 줄여 적는다 · 2026-12-11 S722)
 					state.schedule = res
 					Windows.refresh(state.me)
 				end
@@ -5501,7 +5538,9 @@ function Boot.start()
 			task.spawn(function()
 				local ok, res = pcall(Net.Invoke, "Finder", "view", boss, nil, nil)
 				if ok and typeof(res) == "table" then
-					res.why = if state.finder then state.finder.why else nil -- (물어본 대답은 까닭이 없다 — 앞의 까닭을 잠깐 남긴다)
+					-- (물어본 대답은 까닭이 없다 — 앞의 까닭을 잠깐(4초) 남긴다. 2026-12-11 S722: 전에는 3초마다 오는 새 판에 앞의 까닭을 끝없이 다시 붙여,
+					--  거절의 빨간 줄이 다른 방을 골라도 다음 성공까지 남았다)
+					res.why = if state.finder and state.finderWhyAt and os.clock() - state.finderWhyAt < 4 then state.finder.why else nil
 					state.finder = res
 					Windows.refresh(state.me)
 				end
@@ -5512,6 +5551,7 @@ function Boot.start()
 				local ok, res = pcall(Net.Invoke, "Finder", action, a, b, c)
 				if ok and typeof(res) == "table" then
 					state.finder = res
+					state.finderWhyAt = if res.why then os.clock() else nil
 					Windows.refresh(state.me)
 				end
 			end)

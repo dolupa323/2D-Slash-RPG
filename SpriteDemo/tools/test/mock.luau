@@ -188,6 +188,74 @@ warnings = {}
 local function warnMock(...) table.insert(warnings, table.concat({ ... }, " ")) end
 local quietPrint = function() end
 
+-- LUNE_BAD_SWEEP=1 (2026-12-11 S722 — 사용자 "화면에 보이는오류도 확인해야해"): 화면에 그려지는 글 · 서버가 보내는 값에 오류의 모양이 있는지 모은다(finish가 BAD 줄로).
+--  nil · nan · inf(값이 비었거나 0으로 나눈 숫자) · 남은 %d · %s(채우지 못한 틀) · {이름}(채우지 못한 자리) · #(언어 틀의 숫자 자리) · table: · 오류 문구 · 1e+ · 소수 넷째 자리 이상
+local BAD_PATTERNS = {
+	{ "%f[%w]nil%f[%W]", "nil" },
+	{ "%f[%w][Nn]a[Nn]%f[%W]", "nan" },
+	{ "%f[%w]inf%f[%W]", "inf" },
+	{ "%%[%-%+#0]*%d*%.?%d*[dsfgxXiq]", "format" },
+	{ "{[%w_]+}", "slot" },
+	{ "#", "hash" },
+	{ "table: ", "table" },
+	{ "function: ", "function" },
+	{ "userdata", "userdata" },
+	{ "attempt to ", "error" },
+	{ "%.luau:%d", "error" },
+	{ "stack traceback", "error" },
+	{ "%de[%+%-]%d", "exp" },
+	{ "%d%.%d%d%d%d", "float" },
+}
+SWEEP_BAD = {}
+local BAD_SEEN = {}
+local BAD_COUNT = {} -- (본 글의 수 — 어디서 본 것인지: TEXT = 도트 글씨 · UI = 창 시험의 가짜 Ui · Text = Roblox 글씨 · NET:이름 = 서버가 보낸 값)
+local function badText(text, where)
+	if type(text) ~= "string" or text == "" or BAD_SEEN[text] then
+		return
+	end
+	BAD_SEEN[text] = true
+	BAD_COUNT[where or "TEXT"] = (BAD_COUNT[where or "TEXT"] or 0) + 1
+	local isId = string.find(text, "^[%w_]+#[%w_]+$") ~= nil -- (방 · 채널의 이름표 「dream#3」 「r2b5#wn1」 — 화면에 적는 글이 아니다)
+	for _, p in BAD_PATTERNS do
+		if not (isId and p[2] == "hash") and string.find(text, p[1]) then
+			local key = p[2] .. " | " .. (string.gsub(string.sub(text, 1, 160), "\n", "\\n"))
+			SWEEP_BAD[key] = SWEEP_BAD[key] or (SWEEP_TEST .. (if where then " " .. where else ""))
+		end
+	end
+end
+local function badValue(name, v, depth, seen)
+	depth = depth or 0
+	if type(v) == "string" then
+		if #v < 400 then
+			BAD_SEEN[v] = nil -- (같은 글이 화면에서 먼저 보였어도 서버의 값으로 한 번 더 — 어디서 왔는지 적는다)
+			badText(v, "NET:" .. tostring(name))
+		end
+	elseif type(v) == "number" then
+		if v ~= v or v == math.huge or v == -math.huge then
+			local key = "number | " .. tostring(v) .. " in NET:" .. tostring(name)
+			SWEEP_BAD[key] = SWEEP_BAD[key] or SWEEP_TEST
+		end
+	elseif type(v) == "table" and depth < 6 then
+		seen = seen or {}
+		if seen[v] then
+			return
+		end
+		seen[v] = true
+		local n = 0
+		for k, x in v do
+			n += 1
+			if n > 300 then
+				break
+			end
+			if type(k) == "number" and (k ~= k or k == math.huge) then
+				local key = "number | key " .. tostring(k) .. " in NET:" .. tostring(name)
+				SWEEP_BAD[key] = SWEEP_BAD[key] or SWEEP_TEST
+			end
+			badValue(name, x, depth + 1, seen)
+		end
+	end
+end
+
 local function requireMock(target)
 	local path = if type(target) == "string" then target else rawget(target, "__path")
 	if LOADED[path] ~= nil then return LOADED[path] end
@@ -201,6 +269,22 @@ local function requireMock(target)
 			local key = ("%s | %sx%s %s | %s"):format(kind, tostring(w), tostring(lines or "-"), tostring(font or "body"), (string.gsub(text, "\n", "\\n")))
 			SWEEP_CUT[key] = SWEEP_CUT[key] or SWEEP_TEST
 		end
+	end
+	-- LUNE_BAD_SWEEP=1(S722): 도트 글씨의 모든 글은 clean → 바꾸는 것(translator)을 지난다 — 바꾼 뒤의 글(= 화면에 그려질 글)을 본다.
+	--  시험이 · 언어 훑기가 바꾸는 것을 새로 걸어도 이 검사가 감싼다(없으면 그대로 돌려준다 — Shorten은 「바꾼 글이 처음과 같으면 그대로」라 결과가 같다)
+	if BAD_SWEEP and path == "Client/ui/pixelText" then
+		local set0 = result.SetTranslator
+		local function wrapT(fn)
+			return function(text)
+				local out = if fn then fn(text) else text
+				badText(out)
+				return out
+			end
+		end
+		result.SetTranslator = function(fn)
+			return set0(wrapT(fn))
+		end
+		set0(wrapT(nil))
 	end
 	-- LUNE_LANG_SWEEP=1(2026-10-27 영문): 도트 글씨가 그리는 글을 모두 영문으로 바꿔 보고, 못 바꾼 글을 모은다(finish가 적는다)
 	if LANG_SWEEP and path == "Client/ui/pixelText" then
@@ -264,12 +348,20 @@ local function sweepNet(name, v, depth, seen)
 	end
 end
 function MOCK(path, value)
-	if LANG_SWEEP and type(value) == "table" and string.find(path, "lune/net/net$") then
+	if (LANG_SWEEP or BAD_SWEEP) and type(value) == "table" and string.find(path, "lune/net/net$") then
+		local function look(name, v)
+			if LANG_SWEEP then
+				pcall(sweepNet, name, v)
+			end
+			if BAD_SWEEP then -- (S722: 서버가 보내는 글 · 숫자의 오류 모양 — nil · nan · inf …)
+				pcall(badValue, name, v)
+			end
+		end
 		for _, fnName in { "FireClient", "FireAllClients" } do
 			local f = value[fnName]
 			if type(f) == "function" then
 				value[fnName] = function(name, ...)
-					pcall(sweepNet, name, { ... })
+					look(name, { ... })
 					return f(name, ...)
 				end
 			end
@@ -282,7 +374,7 @@ function MOCK(path, value)
 				end
 				return on(name, function(...)
 					local res = table.pack(fn(...))
-					pcall(sweepNet, name, res)
+					look(name, res)
 					return table.unpack(res, 1, res.n)
 				end, ...)
 			end
@@ -290,7 +382,7 @@ function MOCK(path, value)
 	end
 	-- (2026-11-24) 창 시험의 가짜 Ui(시험마다 제 것 — 43개)가 적는 글 · 단추의 글도 진짜 글씨 모듈로 칸에 맞춰 본다 — 잘리면 CUT 줄로 나온다.
 	--  그 전: 가짜 Ui는 글씨 모듈을 부르지 않아 창 안의 글이 영문에서 칸을 넘는지 훑기가 보지 못했다. 게임의 Ui.text · Ui.button과 같은 셈(폭 · 줄 수 · 글씨 · 단추는 폭 - 6)
-	if (LANG_SWEEP or CUT_SWEEP) and type(value) == "table" and string.find(path, "lune/ui/ui$") then
+	if (LANG_SWEEP or CUT_SWEEP or BAD_SWEEP) and type(value) == "table" and string.find(path, "lune/ui/ui$") then
 		local function sweepText()
 			local P = requireMock("Client/ui/pixelText")
 			if not rawget(P, "__sweepFonts") then -- (the game's fonts - client/lune/ui/kit.luau registers them at boot; a test that never measured text has not)
@@ -305,6 +397,12 @@ function MOCK(path, value)
 			return P
 		end
 		local function fit(text, width, lines, font, raw)
+			if BAD_SWEEP and not raw then
+				badText(text, "UI")
+			end
+			if not (LANG_SWEEP or CUT_SWEEP) then
+				return
+			end
 			if type(text) ~= "string" or text == "" or type(width) ~= "number" or raw then
 				return
 			end
@@ -324,7 +422,13 @@ function MOCK(path, value)
 		local function fontOf(opts)
 			return if type(opts) == "table" and opts.font == "body" then "body" else "small"
 		end
-		local text0 = value.text
+		local function field(k) -- (창 시험의 가짜 Ui는 없는 칸을 읽으면 멈춘다 — 205 · 248)
+			local ok, v = pcall(function()
+				return value[k]
+			end)
+			return if ok then v else nil
+		end
+		local text0 = field("text")
 		if type(text0) == "function" then
 			value.text = function(parent, text, x, y, width, opts, ...)
 				local o = if type(opts) == "table" then opts else {}
@@ -344,8 +448,8 @@ function MOCK(path, value)
 		-- 탭 줄: 탭은 글의 폭만큼 자리를 차지한다(Ui.tab — 작은 글씨) → 한 줄에 놓인 탭들의 글 폭의 합을 모은다(finish가 TABROW 줄로 — 창의 폭과 견주는 것은 사람이)
 		-- (2026-12-06 S663) the fake Ui's measure counts bytes - a window that sizes a button or chooses two lines by the width of its words
 		--  (friendWindow.pickW · menuGrid names) would be judged by the Korean width. On a language sweep it measures the shown words like the game's Ui.measure.
-		if LANG_SWEEP and type(value.measure) == "function" then
-			local measure0 = value.measure
+		if LANG_SWEEP and type(field("measure")) == "function" then
+			local measure0 = field("measure")
 			value.measure = function(text, font, ...)
 				local ok, wd = pcall(function()
 					return (sweepText().Measure(text, font or "small"))
@@ -356,7 +460,7 @@ function MOCK(path, value)
 				return measure0(text, font, ...)
 			end
 		end
-		local tab0 = value.tab
+		local tab0 = field("tab")
 		if type(tab0) == "function" then
 			value.tab = function(parent, text, x, y, ...)
 				pcall(function()
@@ -371,7 +475,7 @@ function MOCK(path, value)
 				return tab0(parent, text, x, y, ...)
 			end
 		end
-		local button0 = value.button
+		local button0 = field("button")
 		if type(button0) == "function" then
 			value.button = function(parent, text, x, y, w, onClick, opts, ...)
 				local o = if type(opts) == "table" then opts else {}
@@ -424,9 +528,39 @@ function runTest(name, fn)
 		failed += 1; total += 1
 		print(("  FAIL [%s] 실행 중 오류: %s"):format(name, tostring(err)))
 	end
+	if BAD_SWEEP then -- (S722) Roblox 글씨로 그린 글(TextLabel · TextButton의 Text)도 본다
+		for _, inst in CREATED do
+			local t = rawget(inst, "Text")
+			if type(t) == "string" then
+				badText(t, "Text")
+			end
+		end
+	end
 	print(("[%s] 검사 %d개, 실패 %d개"):format(name, total - before, failed - beforeFailed))
 end
 function finish()
+	if BAD_SWEEP then
+		local list = {}
+		for k, where in SWEEP_BAD do
+			table.insert(list, k .. "  @ " .. where)
+		end
+		table.sort(list)
+		local seenBy, nNet, nAll = {}, 0, 0
+		for k, n in BAD_COUNT do
+			nAll += n
+			if string.sub(k, 1, 4) == "NET:" then
+				nNet += n
+			else
+				table.insert(seenBy, k .. " " .. n)
+			end
+		end
+		table.sort(seenBy)
+		print(("== 본 글 %d개(%s · 서버가 보낸 값 %d개) =="):format(nAll, table.concat(seenBy, " · "), nNet))
+		print(("== 화면 · 서버 값의 오류 모양 %d개 =="):format(#list))
+		for _, line in list do
+			print("  BAD " .. line)
+		end
+	end
 	if LANG_SWEEP then
 		local lc = {}
 		for k, where in SWEEP_LANGCUT or {} do

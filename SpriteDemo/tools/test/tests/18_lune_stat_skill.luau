@@ -922,3 +922,31 @@ do
 	fresh.resets = nil
 	eq(Hero2.unpack(951, fresh).resets, 0, "a job-1 character gets none")
 end
+
+-- ---- S722: 능력치 창의 「체력 1점 +n」 = 실제로 오르는 최대 체력 ----
+--  전에는 직업 · 레벨만으로 셈해 액시온의 묵직한 몸(최대 체력 %)과 장비 추가 옵션의 최대 체력 %를 빼고 적었다 — 창의 값이 실제 오름보다 작았다.
+--  이제는 서버가 보내는 내 스펙(Hero.specView)의 hpK(최대 체력의 배수)를 곱한다. spec이 없으면(공방의 본보기) 예전과 같다
+do
+	local Kit = req("ReplicatedStorage/shared/lune/sim/kit")
+	local h4 = Hero.new(953, "axion")
+	Hero.setLevel(h4, 120)
+	local pid = COMBAT.kit.axion.passive.id
+	h4.skills[pid] = COMBAT.kitSkill[pid].max
+	Hero.recalc(h4)
+	local k = Kit.maxHp(h4)
+	expect(k > 1, "액시온의 묵직한 몸이 최대 체력을 키운다 " .. tostring(k))
+	local spec = Hero.specView(h4)
+	eq(spec.hpK, k, "내 스펙에 최대 체력의 배수가 실린다")
+	local before = Hero.maxHpOf(h4)
+	h4.stats.hp += 1
+	local real = Hero.maxHpOf(h4) - before
+	h4.stats.hp -= 1
+	local want = F.gain(N.statGain("axion", 120).hp * k)
+	local plainHp = F.gain(N.statGain("axion", 120).hp)
+	expect(want ~= plainHp, "배수를 곱한 값과 곱하지 않은 값이 다르다(검사가 뜻이 있다)")
+	local tip = table.concat(F.statTip("axion", "hp", 120, nil, spec).lines, "\n")
+	expect(tip:find(want, 1, true) ~= nil, "창의 글에 실제로 오르는 값 " .. want .. ": " .. tip)
+	expect(math.abs(tonumber(want) - real) <= 1, ("창의 값 %s ≈ 실제 오름 %d"):format(want, real))
+	local plain = table.concat(F.statTip("axion", "hp", 120).lines, "\n")
+	expect(plain:find(plainHp, 1, true) ~= nil, "spec이 없으면 예전 값(공방의 본보기와 같다)")
+end

@@ -108,11 +108,14 @@ function EventTab.shiftOf(text: any): number?
 	return civil(tonumber(y) :: number, tonumber(m) :: number, tonumber(d) :: number) * 86400 - D.tz * 3600 + 12 * 3600 - os.time()
 end
 -- (화면만 부른다 — 화면은 한 사람의 것이다. 서버는 기록의 shift를 쓴다) 세 시계를 shift초만큼 옮긴다 · nil이면 제자리로
+--  (바탕 = EventTab.baseClock — 화면은 서버의 시각으로 바꿔 둔다(boot · 2026-12-11 S722). 전에는 기기의 시계(os.time)로 되돌려, 미리 보기를 끄면 겨울 시계까지 기기의 시계가 됐다)
+EventTab.baseClock = os.time
 function EventTab.shiftClock(shift: number?)
-	local clock = os.time
+	local base = EventTab.baseClock
+	local clock = base
 	if typeof(shift) == "number" and shift ~= 0 then
 		clock = function(): number
-			return os.time() + shift
+			return base() + shift
 		end
 	end
 	EventTab.clock = clock

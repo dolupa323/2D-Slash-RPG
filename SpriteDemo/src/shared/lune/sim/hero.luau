@@ -229,7 +229,7 @@ function Hero.specView(h, spec: any?)
 	local sp = spec or Hero.spec(h)
 	local cc, cm = Passives.crit(h, false, nil, true)
 	local pct, fin, dmg = Passives.atkPct(h), Passives.sumOf(h, "final"), Items.exOf(h, "dmg")
-	return { main = sp.main, sub = sp.sub, atk = sp.atk, k = (1 + pct) * (1 + fin) * (1 + dmg / 100) * critExp(h), pct = pct, fin = fin, dmg = dmg, cc = cc, cm = cm }
+	return { main = sp.main, sub = sp.sub, atk = sp.atk, k = (1 + pct) * (1 + fin) * (1 + dmg / 100) * critExp(h), pct = pct, fin = fin, dmg = dmg, cc = cc, cm = cm, hpK = Kit.maxHp(h) }
 end
 
 -- 끼고 있는 방어구가 줄여 주는 피해 %(그 레벨의 몬스터에게 맞을 때)

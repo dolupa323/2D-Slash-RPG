@@ -208,6 +208,40 @@ expect(bigShown, "칸 위에 크게 「강화 성공」")
 view.step(1)
 expect(not view.animating(), "연출이 끝난다")
 expect(go.enabled, "끝나면 다시 누를 수 있다")
+-- (2026-12-11 S722) 낀 장비가 부서질 수 있는데(★15 → 16) 가방의 장비 칸이 가득: 「강화」가 꺼지고 「가방에 빈 칸이 하나 있어야 한다」(서버 Bag.enhance와 같은 조건 —
+--  전에는 단추가 켜져 망치 연출 뒤에야 거절됐다) · 칸이 생기면 다시 켜진다 · 모자란 달가루는 정확한 수로 적는다
+do
+	local Format = req("ReplicatedStorage/shared/lune/ui/format")
+	local keepW, keepGear, keepDust, keepResult = bag.equip.weapon, bag.gear, bag.dust, ui.forgeResult
+	local w15 = table.clone(keepW)
+	w15.star = 15
+	bag.equip.weapon = w15
+	bag.dust = 10 ^ 12
+	local full = {}
+	for i = 1, bag.size do
+		full[i] = Items.make("hat", 10, 3)
+		full[i].id = 90000 + i
+	end
+	bag.gear = full
+	ui.forgeResult = nil
+	view.refresh()
+	expect(Items.enhanceInfo(w15, false, false).boom > 0, "★15 → 16은 부서질 수 있다")
+	expect(not go.enabled and textAt(Forge.NEED_ROOM) ~= nil, "가방이 가득: 「강화」가 꺼지고 「" .. Forge.NEED_ROOM .. "」")
+	bag.gear = keepGear
+	view.refresh()
+	expect(go.enabled and textAt(Forge.NEED_ROOM) == nil, "칸이 있으면 다시 누를 수 있다")
+	-- (달가루가 만 단위를 넘는 장비 — 시험 무기는 단계가 낮아 1이 든다)
+	local w150 = table.clone(w15)
+	w150.stage = 150
+	bag.equip.weapon = w150
+	local need = Items.enhanceInfo(w150, false, false).dust
+	bag.dust = need - 1
+	view.refresh()
+	expect(Format.short(need) == Format.short(need - 1), "줄여 적으면 둘이 같아 보인다: " .. Format.short(need))
+	expect(not go.enabled and textAt(("달가루 %s (가진 것 %s)"):format(Format.comma(need), Format.comma(need - 1))) ~= nil, "그때는 정확한 수로 적는다")
+	bag.equip.weapon, bag.dust, ui.forgeResult = keepW, keepDust, keepResult
+	view.refresh()
+end
 -- 건너뛰기: 칸을 누르면 결과로
 go.click()
 ui.forgeResult, ui.forgeSeq = "fail", ui.forgeSeq + 1

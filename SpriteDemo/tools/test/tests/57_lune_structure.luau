@@ -20,6 +20,7 @@ local function frame(name: string?, parent, x, y, w, h)
 	return f
 end
 local texts = {}
+local lastButton = nil -- (마지막으로 지은 단추와 그 글 — 쓰러진 상자의 단추)
 MOCK("Client/lune/ui/ui", {
 	COLOR = setmetatable({}, { __index = function(_, k) return k end }),
 	M = { small = 10, body = 12 },
@@ -32,7 +33,10 @@ MOCK("Client/lune/ui/ui", {
 		return item
 	end,
 	panel = function(parent, x, y, w, h) return frame("Panel", parent, x, y, w, h) end,
-	button = function(parent, label) return { frame = frame("Button", parent) } end,
+	button = function(parent, label)
+		lastButton = { frame = frame("Button", parent), label = label }
+		return lastButton
+	end,
 })
 MOCK("Client/lune/stage", { REF_W = 960, place = function(root, name, at, x, y, w, h) return frame(name, root, x, y, w, h) end })
 
@@ -56,6 +60,22 @@ do
 	for _, t in texts do
 		expect(string.find(t.text, "약해짐", 1, true) == nil, "벌칙이 없으면(Lv.10 아래) 그 줄을 띄우지 않는다")
 	end
+	eq(lastButton and lastButton.label, Layout.DEATH.yes, "여느 때의 단추 = 「" .. Layout.DEATH.yes .. "」")
+	-- (2026-12-11 S722) 마을로 가지 않고 그 방의 처음 자리에서 일어나는 곳(주간 보스를 깬 뒤의 방 · 튜토리얼의 꿈 — 서버 onReturn): 「마을로 돌아갈까요?」를 비우고 단추는 「일어나기」
+	local WW = req("ReplicatedStorage/shared/lune/sim/weekly").DATA.words
+	table.clear(texts)
+	DeathBox.show(frame("Root"), function() end, 0, nil, true)
+	eq(lastButton and lastButton.label, WW.deathYes, "그 자리에서 일어나는 곳의 단추 = 「" .. WW.deathYes .. "」")
+	for _, t in texts do
+		expect(t.text ~= Layout.DEATH.text, "「" .. Layout.DEATH.text .. "」를 묻지 않는다")
+	end
+	table.clear(texts)
+	DeathBox.show(frame("Root"), function() end, 0, 3, true)
+	local counted = false
+	for _, t in texts do
+		counted = counted or string.find(t.text, "3", 1, true) ~= nil
+	end
+	expect(counted and lastButton.label == WW.deathYes, "싸우는 중(데스 카운트가 있다)이면 데스 카운트의 글이 앞선다")
 	DeathBox.hide()
 	-- 벌칙의 값은 서버의 영웅 자료가 그대로 화면에 간다(selfView의 weak — 초)
 	local N = req("ReplicatedStorage/shared/lune/config/numbers")
@@ -255,6 +275,16 @@ do
 	h.money = 0
 	expect(Bag.buyBack(h, 1) == nil, "달돈이 모자라면 되사지 못한다")
 	eq(Bag.buyBack(h, 99), nil, "없는 차례")
+	-- 화면이 본 줄의 번호표(2026-12-11 S722): 같은 줄을 빠르게 두 번 보내면 두 번째는 거절 — 전에는 한 칸 당겨진 다음 줄을 되사고 그 값이 나갔다
+	h.money = 10 ^ 9
+	local v = Bag.view(h).buyback
+	expect(v[1].key ~= nil and v[2].key ~= nil and v[1].key ~= v[2].key, "되사기 줄마다 번호표가 화면에 간다")
+	local m0, n0 = h.money, #h.buyback
+	expect(Bag.buyBack(h, 1, v[1].key) == true, "본 줄을 되산다")
+	eq(Bag.buyBack(h, 1, v[1].key), nil, "같은 줄을 한 번 더 보내면(새 목록이 오기 전) 거절 — 다음 줄을 사지 않는다")
+	eq(h.money, m0 - v[1].price, "달돈은 한 번만 나갔다")
+	eq(#h.buyback, n0 - 1, "목록에서 하나만 빠졌다")
+	expect(Bag.buyBack(h, 1, v[3].key) == true and #h.buyback == n0 - 2, "밀린 차례(1)로 보내도 번호표의 줄(본래 3번째)을 되산다")
 	local packed = Hero.pack(h)
 	eq(packed.buyback, nil, "저장하지 않는다(나갔다 들어오면 비어 있다)")
 	expect(pixelText.Measure("되사기 — 이번 접속에 판 것(판 값 그대로)", "small") <= 300, "되사기 머리 줄(shopWindow.BACK_HEAD)이 상점 창의 폭에 든다")

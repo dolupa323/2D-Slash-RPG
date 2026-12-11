@@ -379,11 +379,24 @@ function Buffs.echo(h): (number, number)
 	return 0, 0
 end
 
+-- 세기(scaleOf의 값)에서 그 스킬의 레벨을 되짚는다 — 남이 걸어 준 버프의 설명을 건 사람의 레벨로 적으려고(2026-12-11 S722). scaleOf로 만든 세기가 아니면 nil
+function Buffs.levelOfPow(id: string, pow: any): number?
+	local def = BUFF[id]
+	if not def or typeof(pow) ~= "number" or pow <= 0 or typeof(def.max) ~= "number" or def.max < 1 then
+		return nil
+	end
+	local lv = if def.max > 1 then math.floor((pow - FLOOR) / (1 - FLOOR) * (def.max - 1) + 1 + 0.5) else 1
+	lv = math.clamp(lv, 1, def.max)
+	return if math.abs(scaleOf(lv, def.max) - pow) < 1e-6 then lv else nil
+end
+
 -- 화면에 보내는 것: list = 걸린 버프들(건 차례로) { id, t, dur } · cds = 다시 쓰기까지 남은 시간 { [스킬] = 초 }
+--  other = 남이 걸어 준 것 · lv = 그 사람의 스킬 레벨(세기에서 — 모르면 nil): 버프 칸의 설명이 내 레벨이 아니라 건 사람의 레벨로 적는다(2026-12-11 S722 — 전에는 늘 내 레벨의 수치였다)
 function Buffs.view(h, now: number)
 	local list, cds = {}, {}
 	for id, b in h.buffs do
-		table.insert(list, { id = id, t = b.t, dur = b.dur, n = b.n, x = b.x, y = b.y, pow = b.pow }) -- pow = 세기(보스 기믹의 버프는 겹친 수 — 화면의 버프 칸이 적는다)
+		local other = b.by ~= nil
+		table.insert(list, { id = id, t = b.t, dur = b.dur, n = b.n, x = b.x, y = b.y, pow = b.pow, other = if other then true else nil, lv = if other then Buffs.levelOfPow(id, b.pow) else nil }) -- pow = 세기(보스 기믹의 버프는 겹친 수 — 화면의 버프 칸이 적는다)
 	end
 	table.sort(list, function(a, b)
 		return a.n < b.n

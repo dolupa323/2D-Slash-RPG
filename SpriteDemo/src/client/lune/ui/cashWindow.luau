@@ -180,6 +180,9 @@ end
 -- 선물할 수 있는 상품인가(서버의 Cash.giftable과 같다 — 개발자 상품만 · 확률형은 뺀다 · 영구 게임 패스는 로벅스로 따로 산다: 로블록스가 남에게 사 주지 못하게 한다)
 function CashWindow.giftable(id: string): boolean
 	local p = BY[id]
+	if p ~= nil and typeof(p.stock) == "number" and p.stock > 0 then
+		return false -- (수량이 정해진 상품(황금 골렘 20개)은 선물하지 못한다 — 서버는 2026-11-19부터 막았는데 화면은 「선물」 단추를 켜 두어, 이름을 적고 보내면 「이 상품은 선물할 수 없다」가 떴다 · 2026-12-11 S722)
+	end
 	return p ~= nil and p.kind == "product" -- (뽑기 상자 · 윤슬 조각도 — 2026-11-11 · 뽑기 제한 계정은 rows가 「선물 불가」)
 end
 -- 그 상품의 루나 값(2026-11-11 — 서버의 Cash.view의 luna · 없으면 설계의 값)
@@ -653,7 +656,7 @@ function CashWindow.build(body: Frame, ctx, w: number, h: number, arg: any, grid
 	-- 지금 루나(2026-12-01 밤 사용자 "달빛상점에서 루나 얼마나 가지고있는지 너무 안보여 좀 가시성 좋게"): 루나 그림 + 금색 큰 숫자(본문 글꼴) · 그 옆에 작게 안내 — 그 전: 흐린 한 줄 「루나 n — 산 것은 …」
 	local lunaPic = Ui.pic(body, (BM.luna and BM.luna.icon) or "bm_luna", 0, -4)
 	local lunaNum = Ui.text(body, "", 26, 1, 120, { font = "body", color = C.gold, outline = true })
-	local head = Ui.text(body, W.head, 0, 2, w - S.giftW - 8, { color = C.dim })
+	local head = Ui.text(body, "", 0, 2, w - S.giftW - 8, { color = C.dim }) -- (글은 refresh가 적는다 — 처음에 채우지 않은 틀 「루나 {n} — …」을 두지 않는다 · 2026-12-11 S722)
 	local giftBtn = Ui.button(body, W.giftMode, w - S.giftW, 0, S.giftW, function()
 		giftMode = not giftMode
 		giftId, note, noteTone, pick = nil, nil, nil, nil

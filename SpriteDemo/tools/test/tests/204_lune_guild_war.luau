@@ -353,6 +353,22 @@ do
 	expect(r.ok and r.board ~= nil and #r.board.rows == 2, "two guilds on the board")
 	expect(r.board.rows[1].name == "달빛단" and r.board.rows[1].score == 15000 and r.board.rows[1].pts == 40 and r.board.rows[1].mine == true, "1st: guild 1 (40 points next week)")
 	expect(r.board.rows[2].name == "별빛단" and r.board.rows[2].score == 2000 and r.board.rows[2].pts == 38 and not r.board.rows[2].mine, "2nd: guild 2 (38 points)")
+	-- (2026-12-11 S722) a guild whose document can't be read (disbanded / a failed read) keeps its place: the next guild shows the rank and points
+	--  it is really paid (settle counts the board's rows the same way). Before, the board renumbered: guild 2 showed "1st · 40" but was paid as 2nd (38)
+	do
+		local GuildMod = req("ServerScriptService/server/lune/modules/guild")
+		local fetch0 = GuildMod.raw.fetch
+		local gone = a.hero.guild
+		GuildMod.raw.fetch = function(gid, ...)
+			if gid == gone then
+				return true, nil
+			end
+			return fetch0(gid, ...)
+		end
+		local r2 = X(pd, "rank")
+		GuildMod.raw.fetch = fetch0
+		expect(r2.board ~= nil and #r2.board.rows == 1 and r2.board.rows[1].name == "별빛단" and r2.board.rows[1].r == 2 and r2.board.rows[1].pts == 38, "guild 1 missing: guild 2 still shows 2nd · 38 points (what settle pays)")
+	end
 	-- the town's ranking stones (hall of fame) get the same ranking: boards.guild from the Rank remote (2026-11-24 night)
 	local stones = handlers.Rank(pd)
 	expect(stones ~= nil and typeof(stones.guild) == "table" and #stones.guild == 2, "the Rank remote carries the guild board")

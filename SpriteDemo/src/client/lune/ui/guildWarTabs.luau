@@ -95,7 +95,14 @@ function Tabs.boss(p: Frame, ctx, w: number, env)
 	local war = env.war
 	local y = L.top
 	Ui.text(p, D.boss.name, 0, y, w - 114, { font = "body", color = C.gold })
-	Ui.text(p, Format.fill(W.joined, { n = war.joined, max = war.count }), w - 110, y + 2, 110, { align = "right", color = C.dim })
+	-- 참여 n/max명: n = 지금 길드원 가운데 이번 주에 들어간 수(2026-12-11 S722 — joined는 나간 사람의 이번 주 기록도 세어(길드 점수에는 들어간다) 「4/3명」처럼 max를 넘었다)
+	local joinedNow = 0
+	for _, r in war.rows or {} do
+		if r.done then
+			joinedNow += 1
+		end
+	end
+	Ui.text(p, Format.fill(W.joined, { n = joinedNow, max = war.count }), w - 110, y + 2, 110, { align = "right", color = C.dim })
 	Ui.text(p, Format.fill(W.bossHead, { n = Format.short(war.total) }), 0, y + 18, w, {})
 	Ui.text(p, if war.entered then Format.fill(W.bossMine, { n = Format.short(war.mine) }) else W.bossNone, 0, y + 32, w, { color = if war.entered then C.accent else C.dim })
 	local town = ctx.inTown == nil or ctx.inTown() == true

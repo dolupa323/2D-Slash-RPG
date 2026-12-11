@@ -527,6 +527,12 @@ do
 	local card = f.view.found
 	expect(f.ok and card and card.name == "신청길드" and card.n == 1 and card.master == d.name, "apply: found guild card")
 	-- 신청 → 길드장의 화면 → 거절 → 신청한 쪽이 안다
+	-- (2026-12-11 S722) 레벨이 모자란 가입 신청: 만들기의 글(「Lv.30부터 길드를 만든다」)이 아니라 신청의 글
+	local keepLv = c.hero.level
+	c.hero.level = RULE.from - 1
+	local low = handlers.Guild(pc, "apply", card.gid)
+	eq(low.why, ("Lv.%d부터 신청한다"):format(RULE.from), "apply: low level reason")
+	c.hero.level = keepLv
 	local ap = handlers.Guild(pc, "apply", card.gid)
 	expect(ap.ok and c.hero.gapply ~= nil and ap.view.apply and ap.view.apply.name == "신청길드", "apply: sent - " .. tostring(ap.why))
 	expect(not handlers.Guild(pc, "apply", card.gid).ok, "apply: not twice to the same guild")

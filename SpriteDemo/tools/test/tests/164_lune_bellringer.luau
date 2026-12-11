@@ -91,6 +91,10 @@ end
 do
 	local room, p, heroes, m = open(1)
 	expect(m ~= nil and m.state ~= "gone", "종지기가 선다")
+	-- (2026-12-11 S722) 상자 자리는 숨기 전(놓이기 전)부터 최대 체력이 놓일 때의 값 — 화면은 방에 들어올 때 받은 최대 체력으로 체력 띠를 그린다(전에는 1이라 띠가 뜨지 않았다)
+	for _, a in m.clock.boxes do
+		expect(a.away and a.maxHp == math.max(1, math.floor(m.maxHp * G.boxes.hp + 0.5)) and a.maxHp > 1, "놓이기 전의 태엽 상자도 최대 체력 = 종지기 x " .. G.boxes.hp)
+	end
 	local x0 = m.x
 	run(room, p, heroes, 3)
 	eq(m.x, x0, "걷지 않는다")

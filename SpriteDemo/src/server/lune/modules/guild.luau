@@ -901,7 +901,7 @@ local function apply(s, gid: any)
 	elseif h.guild then
 		return false, WHY.have
 	elseif h.level < RULE.from then
-		return false, (string.gsub(WHY.level, "{n}", tostring(RULE.from)))
+		return false, ("Lv.%d부터 신청한다"):format(RULE.from) -- (가입 신청 — 2026-12-11 S722: 전에는 만들기의 글 「Lv.30부터 길드를 만든다」가 떴다 · 파티 찾기와 같은 글이라 번역이 있다)
 	elseif rejoinLeft(h) > 0 then
 		return false, rejoinText(rejoinLeft(h))
 	elseif typeof(gid) ~= "string" or #gid > 40 then

@@ -195,3 +195,30 @@ for _, t in texts do
 end
 expect(beaten, "격파한 보스 = 「하드 격파」 민트")
 ScheduleWindow.tab = "daily"
+
+-- (2026-12-11 S722) 다음 초기화까지: 대답을 받은 때(at — boot)부터 흐른 시간을 빼서 적는다 · 초기화 시각이 지나면 한 번 다시 묻는다
+--  (전에는 창을 연 때의 숫자에 멈춰 있었고, 열어 둔 채 자정이 지나면 어제의 체크가 남았다)
+do
+	local Format = req("ReplicatedStorage/shared/lune/ui/format")
+	texts = {}
+	-- (시계 = 시험 틀의 가짜 시계 clock.now — 창의 os.clock이 이 값을 돌려준다)
+	answer = Schedule.view(h, acct, NOW)
+	answer.dayLeft = 3600
+	answer.at = clock.now - 1800
+	ScheduleWindow.tab = "daily"
+	local v2 = ScheduleWindow.build(frame("Body2"), ctx, w, hgt)
+	local rl
+	for _, t in texts do
+		if t.y == S.resetY then
+			rl = t
+		end
+	end
+	expect(rl ~= nil and rl.value == Format.fill(UIG.schedule.resetDay, { t = Schedule.leftText(1800) }), "받은 뒤 30분이 흘렀다: 「" .. Schedule.leftText(1800) .. "」")
+	local f0 = fetched
+	answer.at = clock.now - 3700
+	v2.refresh()
+	expect(fetched == f0 + 1, "초기화 시각이 지나면 다시 묻는다")
+	v2.refresh()
+	eq(fetched, f0 + 1, "다시 묻는 것은 한 번")
+	v2.destroy()
+end

@@ -6,6 +6,7 @@
 --  2026-11-27 줄마다 오른쪽 끝 「→」 = 바로가기(ctx.scheduleGo → 서버 "ScheduleGo") · 줄이 많으면 목록이 스크롤한다.
 --  모양은 공방 시험 탭 js/lune/ui/paint.js의 paintSchedule과 같다(치수 = 공방 design/ui.js UILAYOUT.schedule · 글 = SCHEDULE). 화면 오른쪽의 옆 판(ui/windows.luau)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local lune = ReplicatedStorage.shared.lune
 local UI = require(lune.data["ui.generated"])
 local Schedule = require(lune.sim.schedule)
@@ -46,10 +47,41 @@ function ScheduleWindow.build(body: Frame, ctx, w: number, _h: number)
 	local reset = Ui.text(body, "", 0, S.resetY, w, { color = C.dim })
 	Ui.text(body, W.note, 0, S.noteY, w, { color = C.dim })
 
+	-- 다음 초기화까지(2026-12-11 S722): 대답을 받은 때(got.at — boot)부터 흐른 시간을 빼서 1초마다 다시 적는다 · 초기화 시각이 지나면 한 번 다시 묻는다.
+	--  전에는 창을 연 때의 숫자에 멈춰 있었고, 열어 둔 채 자정이 지나면 어제의 체크가 남았다
+	local function resetLine()
+		local got = ctx.schedule and ctx.schedule() or nil
+		if not got then
+			return
+		end
+		local weekly = ScheduleWindow.tab == "weekly"
+		local base = if weekly then got.weekLeft or 0 else got.dayLeft or 0
+		local left = base - (os.clock() - (got.at or os.clock()))
+		if left <= 0 and base > 0 and not got.asked then
+			got.asked = true
+			if ctx.scheduleFetch then
+				ctx.scheduleFetch()
+			end
+		end
+		reset:set(Format.fill(if weekly then W.resetWeek else W.resetDay, { t = Schedule.leftText(math.max(0, left)) }))
+	end
+	local BIND = "LuneScheduleTick"
+	local tickAt = 0
+	pcall(RunService.UnbindFromRenderStep, RunService, BIND)
+	pcall(function()
+		RunService:BindToRenderStep(BIND, Enum.RenderPriority.Last.Value, function()
+			if os.clock() - tickAt >= 1 then
+				tickAt = os.clock()
+				resetLine()
+			end
+		end)
+	end)
+
 	local drawnGot, drawnTab = false, nil -- 지난번에 그린 대답 · 탭(같으면 다시 짓지 않는다 — 내 상태가 올 때마다 다시 지으면 「→」를 누르는 손 · 스크롤 자리를 잃는다: 2026-11-27)
 	function view.refresh()
 		local now = ctx.schedule and ctx.schedule() or nil
 		if holder and now == drawnGot and ScheduleWindow.tab == drawnTab then
+			resetLine()
 			return
 		end
 		drawnGot, drawnTab = now, ScheduleWindow.tab
@@ -104,8 +136,10 @@ function ScheduleWindow.build(body: Frame, ctx, w: number, _h: number)
 			go.frame.Name = "Go_" .. id
 			go:setEnabled(r.go == true)
 		end
-		local weekly = ScheduleWindow.tab == "weekly"
-		reset:set(Format.fill(if weekly then W.resetWeek else W.resetDay, { t = Schedule.leftText(if weekly then got.weekLeft or 0 else got.dayLeft or 0) }))
+		resetLine()
+	end
+	function view.destroy()
+		pcall(RunService.UnbindFromRenderStep, RunService, BIND)
 	end
 	view.refresh()
 	if ctx.scheduleFetch then

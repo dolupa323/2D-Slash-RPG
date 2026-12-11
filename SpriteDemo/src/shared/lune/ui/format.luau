@@ -301,7 +301,7 @@ function F.statTip(class: string, id: string, level: number, atk: number?, spec:
 		ratio = STATS.mainW / STATS.subW,
 		power = F.gain(if kind == "main" then gain.main else gain.sub),
 		cp = F.gain((if kind == "main" then cpGain.main else cpGain.sub) * cpK),
-		hp = F.gain(gain.hp),
+		hp = F.gain(gain.hp * (if typeof(spec) == "table" and typeof(spec.hpK) == "number" then spec.hpK else 1)), -- 최대 체력의 배수(액시온의 묵직한 몸 · 장비 추가 옵션의 체력 % — S722: 전에는 빼고 적어 실제로 오르는 것보다 작았다)
 		users = table.concat(users, " · "),
 	}
 	local lines = {}

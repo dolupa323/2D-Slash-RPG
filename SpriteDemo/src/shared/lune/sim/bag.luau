@@ -458,15 +458,31 @@ end
 Bag.BUYBACK = 10
 local function remember(h, tab: string, thing, price: number)
 	h.buyback = h.buyback or {}
-	table.insert(h.buyback, 1, { tab = tab, thing = thing, price = price })
+	h.buybackSeq = (h.buybackSeq or 0) + 1 -- (줄의 번호표 — Bag.buyBack의 key · 2026-12-11 S722)
+	table.insert(h.buyback, 1, { tab = tab, thing = thing, price = price, key = h.buybackSeq })
 	while #h.buyback > Bag.BUYBACK do
 		table.remove(h.buyback)
 	end
 end
 
--- 되산다: i = 되사기 목록의 차례(1 = 가장 최근에 판 것)
-function Bag.buyBack(h, i: any): (boolean?, string?)
+-- 되산다: i = 되사기 목록의 차례(1 = 가장 최근에 판 것) · key = 화면이 본 그 줄의 번호표(있으면 그것으로 찾는다)
+--  (2026-12-11 S722 — 차례는 하나를 되사거나 새로 팔 때마다 당겨지고 밀린다. 전에는 차례만 보아, 되사기를 빠르게 두 번 누르거나
+--   팔자마자 누르면 새 목록이 화면에 오기 전이라 화면에 없던 다음 줄을 되사고 그 값이 나갔다. 이제 번호표가 없으면 「없는 것이다」)
+function Bag.buyBack(h, i: any, key: any): (boolean?, string?)
 	local list = h.buyback or {}
+	if key ~= nil then
+		local at = nil
+		for j, b in list do
+			if b.key == key then
+				at = j
+				break
+			end
+		end
+		if not at then
+			return nil, "없는 것이다"
+		end
+		i = at
+	end
 	if not whole(i, 1, #list) then
 		return nil, "없는 것이다"
 	end
@@ -896,6 +912,8 @@ function Bag.restore(h, brokenId: any, spareId: any): (boolean?, string?)
 	local spare, spareWhere, spareIndex = Bag.find(h, spareId)
 	if not it or not spare or where ~= "gear" or spareWhere ~= "gear" or it == spare then
 		return nil, "가방에 없는 장비다"
+	elseif spare.lock then
+		return nil, Bag.LOCKED -- (재료로 쓰면 사라진다 — 잠금은 손을 떠나는 일을 막는다(분해 · 팔기와 같다). 2026-12-11 S722: 전에는 잠근 장비도 재료로 사라졌다 — 계승은 이미 막았다)
 	elseif not Items.restore(it, spare) then
 		return nil, "같은 장비가 아니다"
 	end
@@ -1200,7 +1218,7 @@ function Bag.view(h)
 	-- 되사기 목록(가장 최근에 판 것부터): 장비 = gear(그 장비) · 소비 · 기타 = item · n · 값
 	out.buyback = {}
 	for i, b in h.buyback or {} do
-		out.buyback[i] = if b.tab == "gear" then { gear = viewItem(b.thing), price = b.price } else { item = b.thing.item, n = b.thing.n, price = b.price }
+		out.buyback[i] = if b.tab == "gear" then { gear = viewItem(b.thing), price = b.price, key = b.key } else { item = b.thing.item, n = b.thing.n, price = b.price, key = b.key }
 	end
 	return out
 end

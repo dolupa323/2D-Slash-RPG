@@ -23,9 +23,12 @@ end
 -- 기믹의 졸개 자리(처음에는 없다 — state "gone" · away): 용암 거인의 심장과 같은 꼴(sim/lavagim.luau newAdd)
 local function newAdd(room, boss, kind: string)
 	local def = COMBAT.mobs[kind]
+	-- (최대 체력은 처음부터 내보낼 때의 값 — 보스의 최대 체력은 방이 생긴 뒤 바뀌지 않는다. 2026-12-11 S722: 전에는 1로 두었다가 내보낼 때 바꿔,
+	--  화면은 방에 들어올 때 받은 최대 체력 1을 그대로 써서 이 졸개의 체력 띠가 한 번도 뜨지 않았다(mobsView — 체력 < 최대 체력일 때만))
+	local hp = math.max(1, math.floor(boss.maxHp * G(boss).carts.hp + 0.5)) -- (sendWave와 같은 셈)
 	local add = {
 		id = #room.mobs + 1, kind = kind, def = def, lv = boss.lv, homeX = boss.x, y = boss.y, a = boss.a, b = boss.b, x = boss.x, dir = 1,
-		state = "gone", t = 0, hp = 1, maxHp = 1, cd = 0, wait = 0, goal = boss.x, target = nil :: any, aggro = 0, struck = false, respawn = math.huge,
+		state = "gone", t = 0, hp = hp, maxHp = hp, cd = 0, wait = 0, goal = boss.x, target = nil :: any, aggro = 0, struck = false, respawn = math.huge,
 		add = true, away = true, gimAdd = "cart", hpAdd = true,
 	}
 	table.insert(room.mobs, add)
