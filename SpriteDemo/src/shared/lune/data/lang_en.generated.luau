@@ -9910,5 +9910,6 @@ return {
 		["아직 이르다"] = "Too early",
 		["다음 이야기 · 단풍 계곡"] = "Next story · Maple Valley",
 		["Lv.#은 경험치를 더 얻을 수 없다"] = "Lv.# can't gain more EXP",
+		["날개"] = "Wing",
 	},
 }

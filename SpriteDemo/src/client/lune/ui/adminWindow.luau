@@ -24,6 +24,33 @@ local C = Ui.COLOR
 local AdminWindow = {}
 AdminWindow.LANG_W = 60 -- 아래 줄 오른쪽의 언어 단추(2026-10-27)
 
+-- 주간 보스의 짧은 이름(한 줄에 많이 들게 — 「성장 → 보스전」 줄 · 「보스」 탭의 보스 고르기). 없는 보스는 자료의 이름 그대로
+AdminWindow.BOSS_SHORT = { shadowarcher = "사수", fallenknight = "부단장", thiefboss = "두목", lavagiant = "용암", sluicekeeper = "수문", bellringer = "종지기", olddragon = "세머리",
+	firstdragon = "잔재", blackclaw = "발톱", blacktail = "꼬리", sandwhale = "고래", sandcolossus = "거상", blackhorn = "뿔", blackwing = "날개" } -- 없는 보스는 전체 이름(새 보스도 단추는 생긴다). 짧은 이름은 번역이 있어야 한다(S725 「날개」 추가 — 「바람」은 사람 이름 Baram으로 옮겨져 있다)
+-- 주간 보스마다 단추 하나 { id, text, w } — 보스 자료(city weekly.bosses)를 그대로 돈다(노말 입장 레벨 차례).
+--  2026-12-12 사용자 "지금 그 바람쪽 보스 들어갈수가없는데? 관리탭에도없고?": S719에 「풀려난 검은 날개」를 지으며 손으로 적은 이 줄에 넣지 않았다(S611 발톱 · 꼬리와 같은 실수) →
+--  이제 손으로 적지 않는다: 새 보스는 자료에 들어가는 순간 단추가 생긴다(시험 266이 본다)
+function AdminWindow.bossPicks(): { { id: string, text: string, w: number } }
+	local Weekly = require(lune.sim.weekly)
+	local list = {}
+	for i, b in Weekly.DATA.bosses do
+		table.insert(list, { b = b, i = i })
+	end
+	table.sort(list, function(x, y)
+		local a, c = x.b.normal and x.b.normal.need or 0, y.b.normal and y.b.normal.need or 0
+		if a ~= c then
+			return a < c
+		end
+		return x.i < y.i
+	end)
+	local out = {}
+	for _, e in list do
+		local text = AdminWindow.BOSS_SHORT[e.b.id] or e.b.name
+		table.insert(out, { id = e.b.id, text = text, w = math.max(32, 16 + 12 * (utf8.len(text) or #text)) })
+	end
+	return out
+end
+
 -- 언어 단추의 글 = 누르면 바뀔 말(지금 한국어면 「English」 · 영문이면 「한국어」 — 「한국어」는 영문으로 바꾸지 않는다: Lang.KEEP)
 function AdminWindow.langLabel(): string
 	return if Lang.code ~= "ko" then "한국어" else "English" -- (스페인어 · 태국어 화면에서도 「한국어」 — 2026-12-06)
@@ -380,25 +407,14 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 				{ text = "불타는 마을", id = "qcellar", w = 86, on = function() ask("quests", "to", "r1m9") end }, -- 사당 지하(달의 사당 안의 포탈로 내려간다 — 2026-10-13)
 			})
 			-- 문으로 들어가는 보스전(2026-10-27 그림자 사수): 보스 퀘스트를 끝낸 것으로 · 레벨 · 이번 주 기록을 지우고 그 보스의 문 앞으로
-			y = row(p, y, "보스전", {
-				{ text = "사수", id = "wkshadow", w = 40, on = function() ask("week", "shadowarcher") end },
-				{ text = "부단장", id = "wkvice", w = 52, on = function() ask("week", "fallenknight") end }, -- 2026-10-28
-				{ text = "두목", id = "wkthief", w = 40, on = function() ask("week", "thiefboss") end }, -- 2026-10-28 셋째(기믹 보스) — 셋이 한 줄에 들도록 폭은 글자에 맞춘다(넓으면 줄이 넘어 창 밖으로 나간다)
-				{ text = "용암", id = "wklava", w = 40, on = function() ask("week", "lavagiant") end }, -- 2026-11-04 넷째(용암 거인 · Lv.150) — 넷이 한 줄에 들도록 넷 모두 짧게(사수 · 부단장 · 두목 · 용암)
-
-				{ text = "수문", id = "wkwarden", w = 40, on = function() ask("week", "sluicekeeper") end }, -- 2026-11-14 쌍둥이 수문장 · 종지기(관리자만인 보스 — 줄이 넘으면 다음 줄로: row)
-				{ text = "종지기", id = "wkbell", w = 52, on = function() ask("week", "bellringer") end },
-				{ text = "세머리", id = "wkwyrm", w = 56, on = function() ask("week", "olddragon") end }, -- 2026-11-14 묵은 용 → 2026-11-25 묵은 세머리(관리자만)
-				{ text = "잔재", id = "wkfirst", w = 44, on = function() ask("week", "firstdragon") end }, -- 2026-11-14 잠든 첫 용(용암 거인 뒤 · 관리자만 — 보스 퀘스트를 끝낸 것으로 · Lv.165로 · 용의 무덤의 머리뼈 앞으로)
-				-- 2026-12-03 S611(사용자 "관리자로 보스 테스트를 해볼수가없는데?" — S600 · S605에 보스를 지으며 이 줄에 넣지 않았다): 얼어붙은 검은 발톱(얼음 금고 앞) · 모래에 묻힌 검은 꼬리(꼬리가 잠든 곳)
-				{ text = "발톱", id = "wkclaw", w = 40, on = function() ask("week", "blackclaw") end },
-				{ text = "꼬리", id = "wktail", w = 40, on = function() ask("week", "blacktail") end },
-				-- 2026-12-04 S625: 9지역의 보스 둘 더(노말만) — 늙은 모래고래(바람 우물의 검게 물든 우물) · 발굴단의 모래 거상(신전 바깥뜰의 기중기)
-				{ text = "고래", id = "wkwhale", w = 40, on = function() ask("week", "sandwhale") end },
-				{ text = "거상", id = "wkcolossus", w = 40, on = function() ask("week", "sandcolossus") end },
-				-- 2026-12-10 S710: 11지역 단풍 계곡의 보스 — 깨어난 검은 뿔(천년 단풍 아래의 드러난 검은 뿔 · 닫힌 지역이라 관리자만)
-				{ text = "뿔", id = "wkhorn", w = 32, on = function() ask("week", "blackhorn") end },
-			})
+			-- (2026-12-12: 단추를 손으로 적지 않고 보스 자료에서 — AdminWindow.bossPicks. 단추의 이름표 wk_<보스> · 줄이 넘으면 다음 줄로: row)
+			do
+				local picks = {}
+				for _, bp in AdminWindow.bossPicks() do
+					table.insert(picks, { text = bp.text, id = "wk_" .. bp.id, w = bp.w, on = function() ask("week", bp.id) end })
+				end
+				y = row(p, y, "보스전", picks)
+			end
 			Ui.text(p, "레벨 · 차수를 바꾸면 능력치와 스킬을 다시 찍는다.", 0, y + 4, w, { color = C.off })
 		elseif tab == "item" then
 			y = row(p, y, "달돈", {
@@ -1178,10 +1194,10 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 			y = row(p, y, "주 · 난이도", top)
 			local bs = {}
 			-- (2026-12-04 S625 — 보스가 열넷이 되어 전체 이름으로는 영문에서 줄이 하나 더 생겨 아래 표가 창 밖으로 밀렸다: 「성장 → 보스전」 줄과 같은 짧은 이름 · 없으면 전체 이름)
-			local SHORT = { shadowarcher = "사수", fallenknight = "부단장", thiefboss = "두목", lavagiant = "용암", sluicekeeper = "수문", bellringer = "종지기", olddragon = "세머리",
-				firstdragon = "잔재", blackclaw = "발톱", blacktail = "꼬리", sandwhale = "고래", sandcolossus = "거상", blackhorn = "뿔" }
+			local SHORT = AdminWindow.BOSS_SHORT
 			for _, b in Weekly.DATA.bosses do
-				table.insert(bs, { text = SHORT[b.id] or b.name, id = "bossPick_" .. b.id, w = 40, main = got.boss == b.id, on = function() view.bossAsk(got.back, b.id, got.mode, got.class, 1) end })
+				local bt = SHORT[b.id] or b.name
+				table.insert(bs, { text = bt, id = "bossPick_" .. b.id, w = math.max(40, 16 + 12 * (utf8.len(bt) or #bt)), main = got.boss == b.id, on = function() view.bossAsk(got.back, b.id, got.mode, got.class, 1) end })
 			end
 			y = row(p, y, "보스", bs)
 			local vs = { { text = "요약", id = "bossView_sum", w = 44, main = got.class == nil, on = function() view.bossAsk(got.back, got.boss, got.mode, nil, 1) end } }
