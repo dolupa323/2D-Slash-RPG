@@ -9911,5 +9911,8 @@ return {
 		["다음 이야기 · 단풍 계곡"] = "Next story · Maple Valley",
 		["Lv.#은 경험치를 더 얻을 수 없다"] = "Lv.# can't gain more EXP",
 		["날개"] = "Wing",
+		["별만 옮긴다 — 성능 · 추가 옵션은 옮기지 않는다 · 옮길 장비는 사라진다"] = "Only stars move, not Quality or Bonus Options. The source gear is used up",
+		["정말 계승?"] = "Confirm?",
+		["별만 옮기고 옮길 장비는 사라진다 — #초 안에 한 번 더 누르면 계승한다"] = "Only stars move. The source gear is used up. Press again within #s",
 	},
 }

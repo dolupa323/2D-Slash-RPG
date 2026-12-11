@@ -409,6 +409,9 @@ MOCK("Client/lune/ui/ui", {
 		function it.setEnabled(_, on)
 			it.enabled = on
 		end
+		function it.setText(_, v) -- (2026-12-12 S726: 「계승」 → 「정말 계승?」)
+			it.text = v
+		end
 		table.insert(buttons, it)
 		return it
 	end,
@@ -761,11 +764,50 @@ do
 		expect(go ~= nil and go.enabled, "두 칸을 고르면 「계승」이 켜진다")
 		local lines = CW.inheritLines(cs, cd, 5000000)
 		eq(lines[1], Format.fill(BossCoin.IWORDS.stars, { a = 0, b = 18 }), "「받을 장비 ★0 → ★18」")
+		-- 경고(2026-12-12 S726 — 사용자 "계승할때 경고줘야지 별만옮겨진다고"): 두 칸을 고르면 붉게 · 한 번 누르면 「정말 계승?」 · 3초 안에 다시 눌러야 보낸다
+		local IW = BossCoin.IWORDS
+		local function lineOf(value)
+			for _, t in texts do
+				if t.value == value then
+					return t
+				end
+			end
+			return nil
+		end
+		expect(IW.warn ~= nil and string.find(IW.warn, "별만", 1, true) ~= nil and IW.sure ~= nil and IW.sureLine ~= nil, "경고의 말이 자료에 있다(공방 design/bosscoin.js)")
+		local warnLine = lineOf(IW.warn)
+		expect(warnLine ~= nil and warnLine.tint == "red", "두 칸을 고르면 붉게 「" .. tostring(IW.warn) .. "」")
+		if go then
+			go.click()
+		end
+		eq(#sent2, 0, "한 번 누르면 아직 보내지 않는다")
+		eq(go and go.text, IW.sure, "한 번 누르면 단추가 「정말 계승?」")
+		local sureLine = lineOf(IW.sureLine)
+		expect(sureLine ~= nil and sureLine.tint == "red", "줄이 「… 3초 안에 한 번 더 누르면 계승한다」(붉게)")
+		-- 3초가 지나면 처음으로
+		advance(CW.SURE_WAIT + 0.2)
+		eq(go and go.text, IW.go, "3초가 지나면 단추가 다시 「계승」")
+		expect(lineOf(IW.warn) ~= nil, "줄도 다시 「별만 옮긴다 …」")
+		if go then
+			go.click()
+		end
+		eq(#sent2, 0, "3초가 지난 뒤의 누름은 다시 첫 누름")
+		-- 다른 장비를 고르면 처음으로
+		CW.pick(ui2, cd)
+		CW.pick(ui2, cd)
+		v2.refresh()
+		eq(go and go.text, IW.go, "받을 장비를 내렸다 다시 올리면 「계승」부터")
+		if go then
+			go.click()
+		end
+		advance(1)
 		if go then
 			go.click()
 		end
 		local last = sent2[#sent2]
+		eq(#sent2, 1, "3초 안에 두 번 눌러야 한 번 보낸다")
 		expect(last and last[2] == "inherit" and last[3] == "frostcoin" and last[4] == cs.id and last[5] == cd.id, "계승 = 서버에 inherit(세트, 옮길, 받을)")
+		eq(go and go.text, IW.go, "보낸 뒤 단추는 다시 「계승」")
 		v2.destroy()
 	end
 end

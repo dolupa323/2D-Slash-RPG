@@ -7,6 +7,9 @@
 --  2026-12-11 S715(사용자 "로스트아크처럼 계승방식을 사용해서 계승할수있게"): 위에 탭 둘 「교환」 · 「계승」. 계승 = 대장장이의 「강화」 탭과 같은 짜임 —
 --   위 = [옮길 장비] · [받을 장비] 칸(누르면 내린다) / 「받을 장비 ★15 → ★18」 · 오르는 옵션(두 줄까지) · 「높은 단계 — …」 · [달돈] 값 · 「계승」 / 결과(없으면 흐리게 「옮길 장비는 사라진다」) ·
 --   아래 = 가방의 보스 주화 장비(내 직업 — 누르면 빈 칸부터 올린다 · 올린 것을 누르면 내린다). 셈 = sim/bosscoin.luau의 inheritInfo · 서버 = Item "inherit"(그 곳 곁에서만).
+--  2026-12-12 S726(사용자 "계승할때 경고줘야지 별만옮겨진다고"): 두 칸을 고르면 결과 줄(두 줄)에 붉게 「별만 옮긴다 — 성능 · 추가 옵션은 옮기지 않는다 · 옮길 장비는 사라진다」 ·
+--   「계승」을 한 번 누르면 단추가 「정말 계승?」 · 줄이 「… 3초 안에 한 번 더 누르면 계승한다」 — 3초 안에 다시 눌러야 서버에 보낸다(퀘스트 「정말 포기」 · 스킬 「정말 초기화?」와 같은 짜임).
+--   다른 장비를 고르거나 내리거나 탭을 바꾸면 처음으로.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local lune = ReplicatedStorage.shared.lune
 local Items = require(lune.sim.items)
@@ -38,6 +41,13 @@ end
 local CoinWindow = {}
 CoinWindow.ROWS = 6 -- 주화 한 줄 + 장비 다섯 줄(무기 · 방어구 넷)
 CoinWindow.TABS = { { "buy", IW.tabBuy or "교환" }, { "inherit", IW.tab or "계승" } } -- (2026-12-11 S715)
+CoinWindow.SURE_WAIT = 3 -- 「정말 계승?」을 다시 누를 수 있는 초(2026-12-12 S726 — 퀘스트 포기의 DROP_WAIT와 같다)
+
+-- 「계승」을 한 번 눌러 둔 채인가: 그때 고른 두 장비가 그대로이고 3초가 지나지 않았다
+function CoinWindow.armed(ui, now: number): boolean
+	local a = ui and ui.inheritArmed
+	return a ~= nil and a.from == ui.inheritFrom and a.to == ui.inheritTo and now - a.at <= CoinWindow.SURE_WAIT
+end
 
 function CoinWindow.size(): (number, number)
 	return S.w, S.h
@@ -147,7 +157,7 @@ function CoinWindow.pick(ui, it)
 	else
 		ui.inheritTo = it.id
 	end
-	ui.inheritWhy, ui.coinResult = nil, nil
+	ui.inheritWhy, ui.coinResult, ui.inheritArmed = nil, nil, nil
 end
 
 function CoinWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
@@ -168,7 +178,7 @@ function CoinWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 			if tab ~= t[1] then
 				tab = t[1]
 				ItemDetail.hide("coinshop")
-				ui.coinResult, ui.inheritWhy = nil, nil
+				ui.coinResult, ui.inheritWhy, ui.inheritArmed = nil, nil, nil
 				view.refresh()
 			end
 		end)
@@ -219,7 +229,7 @@ function CoinWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 	local CS = ItemCell.size()
 	local iy = TOP
 	local fromCell = ItemCell.new(inRoot, 0, iy, function()
-		ui.inheritFrom, ui.inheritWhy, ui.coinResult = nil, nil, nil
+		ui.inheritFrom, ui.inheritWhy, ui.coinResult, ui.inheritArmed = nil, nil, nil, nil
 		view.refresh()
 	end, CS)
 	fromCell.frame.Name = "From"
@@ -227,7 +237,7 @@ function CoinWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 	local fromName = Ui.text(inRoot, "", CS + 8, iy + 18, w - CS - 8, { font = "body" })
 	iy += CS + 4
 	local toCell = ItemCell.new(inRoot, 0, iy, function()
-		ui.inheritTo, ui.inheritWhy, ui.coinResult = nil, nil, nil
+		ui.inheritTo, ui.inheritWhy, ui.coinResult, ui.inheritArmed = nil, nil, nil, nil
 		view.refresh()
 	end, CS)
 	toCell.frame.Name = "To"
@@ -241,21 +251,37 @@ function CoinWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 		Ui.text(inRoot, "", 0, iy + 3 * LINE + 2, w, { color = C.dim }),
 	}
 	iy += 4 * LINE + 6
-	local goW = 64 -- 값 글의 칸 = w - 21 - 64 - 8 = 207(스페인어 「Monedas Lunares 680,000 (tienes 12.3M)」 200)
+	local goW = 68 -- 값 글의 칸 = w - 21 - 68 - 8 = 203(스페인어 「Monedas Lunares 680,000 (tienes 12.3M)」 200) · 단추 글 62(「정말 계승?」 59 — 2026-12-12 S726: 64 → 68)
 	local costIcon = Ui.smallIcon(inRoot, "coin", 0, iy)
 	local costText = Ui.text(inRoot, "", 21, iy + 4, w - 21 - goW - 8)
 	local go = Ui.button(inRoot, IW.go, w - goW, iy, goW, function()
 		if os.clock() - busyAt <= 0.8 or not set or not ui.inheritFrom or not ui.inheritTo then
 			return
 		end
+		-- 한 번 누르면 「정말 계승?」(경고 줄) — 3초 안에 다시 눌러야 보낸다(2026-12-12 S726)
+		if not CoinWindow.armed(ui, os.clock()) then
+			local mine = { from = ui.inheritFrom, to = ui.inheritTo, at = os.clock() }
+			ui.inheritArmed = mine
+			ui.coinResult, ui.inheritWhy = nil, nil
+			view.refresh()
+			task.delay(CoinWindow.SURE_WAIT + 0.05, function()
+				if ui.inheritArmed == mine then
+					ui.inheritArmed = nil
+					view.refresh()
+				end
+			end)
+			return
+		end
+		ui.inheritArmed = nil
 		busyAt = os.clock()
 		ui.coinResult, ui.inheritWhy = nil, nil
 		ctx.send("Item", "inherit", set.id, ui.inheritFrom, ui.inheritTo)
+		view.refresh()
 	end, { main = true })
 	go.frame.Name = "Inherit"
 	iy += ((Ui.M and Ui.M.button) or 24) + 4
-	local iResult = Ui.text(inRoot, "", 0, iy, w)
-	iy += LINE + 6
+	local iResult = Ui.text(inRoot, "", 0, iy, w, { lines = 2 }) -- (경고 · 「한 번 더」 줄은 두 줄 — 2026-12-12 S726: 네 말 모두 두 줄 안)
+	iy += 2 * LINE + 6
 	if Ui.line then
 		Ui.line(inRoot, 0, iy - 3, w)
 	end
@@ -309,10 +335,13 @@ function CoinWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 		costText:set(texts[4])
 		costIcon.Visible = texts[4] ~= ""
 		go:setEnabled(can)
+		local armed = can and CoinWindow.armed(ui, os.clock())
+		go:setText(if armed then IW.sure or IW.go else IW.go)
 		local done = ui.coinResult
 		local bad = ui.inheritWhy or why
-		iResult:set(if done then done elseif bad then bad elseif texts[1] ~= "" then IW.gone else "")
-		iResult:color(if done then C.accent elseif bad then C.red else C.dim)
+		-- 경고(2026-12-12 S726): 두 장비를 골랐으면 「별만 옮긴다 …」 · 한 번 눌렀으면 「… 3초 안에 한 번 더 누르면 계승한다」 — 둘 다 붉게
+		iResult:set(if done then done elseif bad then bad elseif armed then IW.sureLine or IW.gone elseif texts[1] ~= "" then IW.warn or IW.gone else "")
+		iResult:color(if done then C.accent else C.red)
 	end
 
 	function view.refresh()
@@ -376,7 +405,7 @@ function CoinWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 	function view.destroy()
 		ItemDetail.hide("coinshop")
 		if ui then
-			ui.coinResult, ui.inheritFrom, ui.inheritTo, ui.inheritWhy = nil, nil, nil, nil
+			ui.coinResult, ui.inheritFrom, ui.inheritTo, ui.inheritWhy, ui.inheritArmed = nil, nil, nil, nil, nil
 		end
 	end
 	return view
