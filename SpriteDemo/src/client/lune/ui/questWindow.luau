@@ -12,6 +12,7 @@ local lune = ReplicatedStorage.shared.lune
 local Quests = require(lune.sim.quests)
 local Navi = require(lune.ui.navi) -- (길찾기 단추: 그 퀘스트에 갈 곳이 있는가 — 2026-11-28)
 local Items = require(lune.sim.items)
+local N = require(lune.config.numbers) -- 레벨 상한(Lv.200이면 경험치를 받지 않는다 — 2026-12-11 S721)
 local Format = require(lune.ui.format)
 local Ui = require(script.Parent.ui)
 local Stage = require(script.Parent.Parent.stage)
@@ -47,7 +48,7 @@ function QuestWindow.rewardParts(reward, level: number, class: string)
 	if reward.job then
 		table.insert(parts, { text = ("%d차 전직"):format(reward.job) })
 	end
-	if reward.xp > 0 then
+	if reward.xp > 0 and level < N.LEVEL_CAP then -- (2026-12-11 S721: Lv.200이면 경험치는 들어오지 않는다(Hero.gainXp) — 그 전에는 11지역 「검은 잎」 · 「천년 단풍 아래」(Lv.200)에 「경험치 4897만」이 적혀 있었다)
 		table.insert(parts, { text = ("경험치 %s"):format(Format.short(reward.xp)) })
 	end
 	if reward.money > 0 then

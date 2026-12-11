@@ -101,7 +101,7 @@ function DailyWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 			end
 		end
 		local pay = board and board.pay
-		local xpText = if pay then ("%s %s"):format(W.xp, Format.short(pay.xp)) else ""
+		local xpText = if pay and (pay.xp or 0) > 0 then ("%s %s"):format(W.xp, Format.short(pay.xp)) else "" -- (Lv.200 = 경험치 0: 적지 않는다 — 2026-12-11 S721)
 		xp:set(xpText)
 		local mx = S.labelW + Ui.measure(xpText) + 12
 		local hasMoney = pay ~= nil and (pay.money or 0) > 0 -- 기도 탑은 달돈이 없다(2026-10-25)

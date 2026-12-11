@@ -8,6 +8,7 @@
 --   st = 0 안 받음 · 1 하는 중(have가 n이 되면 낼 수 있다) · 2 냈다
 local DATA = require(script.Parent.Parent.data["daily.generated"])
 local Quests = require(script.Parent.quests) -- 줄의 몬스터를 피한다(Quests.lineMobs)
+local N = require(script.Parent.Parent.config.numbers) -- 레벨 상한(Lv.200이면 경험치 0 — 2026-12-11 S721)
 
 local Daily = {}
 Daily.DATA = DATA
@@ -157,7 +158,7 @@ function Daily.turnIn(h, region: string, i: any, now: number)
 	local pay = board.pay or DATA.pay -- 게시판마다의 보상(기도 탑 = 경험치 + 의뢰마다 달가루 — 2026-10-25)
 	local level = math.clamp(h.level, 1, #pay.xp)
 	local q = entry(region, t.scene, t.mob)
-	local reward = { xp = pay.xp[level], money = pay.money[level], dust = 0, all = true, name = if q then q.name else "" }
+	local reward = { xp = if h.level >= N.LEVEL_CAP then 0 else pay.xp[level], money = pay.money[level], dust = 0, all = true, name = if q then q.name else "" } -- (Lv.200은 경험치를 받지 않는다 — 2026-12-11 S721)
 	h.money += reward.money
 	for _, x in st.tasks do
 		reward.all = reward.all and x.st == Daily.DONE
@@ -189,7 +190,7 @@ function Daily.view(h, now: number)
 				tasks[i] = { scene = t.scene, mob = t.mob, name = if q then q.name else "", place = if q then q.place else "", n = t.n, have = t.have, st = t.st }
 			end
 			local pay = DATA.boards[region].pay or DATA.pay
-			out.boards[region] = { tasks = tasks, bonus = st.bonus, pay = { xp = pay.xp[level], money = pay.money[level], dust = pay.dust[level], each = DATA.boards[region].dustEach == true } }
+			out.boards[region] = { tasks = tasks, bonus = st.bonus, pay = { xp = if h.level >= N.LEVEL_CAP then 0 else pay.xp[level], money = pay.money[level], dust = pay.dust[level], each = DATA.boards[region].dustEach == true } }
 		end
 	end
 	return out, fresh

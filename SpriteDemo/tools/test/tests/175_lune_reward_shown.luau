@@ -303,7 +303,7 @@ do
 	local NOW = 1795000000
 	local turned = 0
 	for region, board in Daily.DATA.boards do
-		for _, level in { math.max(board.from or Daily.DATA.from, Daily.DATA.from), 60, 120, 170 } do
+		for _, level in { math.max(board.from or Daily.DATA.from, Daily.DATA.from), 60, 120, 170, N.LEVEL_CAP } do -- (Lv.200 — 2026-12-11 S721: 경험치를 받지 않으니 창도 0)
 			local h = Hero.new(178000 + level, "salamander")
 			h.level = level
 			h.quests = h.quests or {}
@@ -323,6 +323,12 @@ do
 						if r then
 							turned += 1
 							eq(r.xp, bv.pay.xp, ("일일 의뢰 %s Lv.%d: 창의 경험치 = 받는 경험치"):format(region, level))
+							if level >= N.LEVEL_CAP then -- (2026-12-11 S721)
+								local xp0 = h.xp
+								Hero.gainXp(h, r.xp)
+								eq(bv.pay.xp, 0, ("일일 의뢰 %s Lv.%d: 상한이라 창의 경험치 0(적지 않는다)"):format(region, level))
+								eq(h.xp - xp0, 0, ("일일 의뢰 %s Lv.%d: 실제로도 경험치 0"):format(region, level))
+							end
 							eq(h.money - money0, bv.pay.money, ("일일 의뢰 %s Lv.%d: 창의 달돈 = 받은 달돈"):format(region, level))
 							if bv.pay.each then
 								eq(h.dust - dust0, bv.pay.dust, ("일일 의뢰 %s Lv.%d: 의뢰마다의 달가루 = 받은 달가루"):format(region, level))

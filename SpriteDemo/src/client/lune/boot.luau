@@ -3656,8 +3656,12 @@ local function listen()
 		end
 	end)
 	Net.OnClient("Gain", function(e)
-		state.fx:float("+" .. e.xp, state.body.x, state.body.y - 34, Effects.MINT)
-		GainLog.xp(e.xp)
+		-- 이미 Lv.200이었다(이번에 오른 레벨이 없고 지금 상한): 경험치는 들어오지 않았다(Hero.gainXp) — 「+숫자」 · 획득 기록의 경험치를 띄우지 않는다(2026-12-11 S721 — 그 전에는 잡을 때마다 떴다)
+		local capped = e.ups == 0 and typeof(e.level) == "number" and e.level >= require(lune.config.numbers).LEVEL_CAP
+		if not capped and e.xp > 0 then
+			state.fx:float("+" .. e.xp, state.body.x, state.body.y - 34, Effects.MINT)
+		end
+		GainLog.xp(if capped then 0 else e.xp)
 		if typeof(e.money) == "number" and e.money > 0 then
 			GainLog.money(e.money) -- 퀘스트 · 일일 의뢰 · 토벌 보상의 달돈(2026-10-18)
 		end
