@@ -9907,5 +9907,6 @@ return {
 		["창 집안"] = "Clan de la Lanza",
 		["우리 집안이 창을 벼리던 대장간이오."] = "Esta es la herrería donde mi clan forjaba sus lanzas.",
 		["아직 이르다"] = "Muy pronto",
+		["다음 이야기 · 단풍 계곡"] = "Siguiente historia · Valle de los Arces",
 	},
 }
