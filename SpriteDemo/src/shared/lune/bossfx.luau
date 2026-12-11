@@ -514,6 +514,10 @@ local function pick(state: string, p, t: number, now: number, clips, anim, tail,
 		local c = clips.moon -- 예고의 끝: 앞으로 큰 숨(둘째 자세부터 — 첫 자세의 장 수를 건너뛴다)
 		local skip = (anim and anim.first and anim.first.moon) or 1
 		return "moon", min(#c.frames, skip + floor(t * (c.fps or fps)) + 1), false
+	elseif state == "soar" and clips.soar then
+		return hold("soar") -- 하늘로 솟는다(풀려난 검은 날개의 「폭풍의 눈」 — 2026-12-11 S719 · 박차고 오르는 장을 한 번 → 날갯짓 구간을 되풀이(anim.loops.soar) · 몸은 mobsView가 BossPat.soarAlt만큼 올린다)
+	elseif state == "crash" and clips.crash then
+		return hold("crash") -- 떨어져 휘청: 떨어지는 장을 한 번 → 땅에 늘어진 장들을 되풀이(anim.loops.crash)
 	elseif state == "walk" and clips.run then
 		return loop("run", 1.5)
 	elseif state == "sneak" and clips.run then

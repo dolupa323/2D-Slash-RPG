@@ -322,6 +322,9 @@ function MobsView:update(now: number)
 			local S = m.def.story
 			local p = MobsView.patOf(m) -- 지금 하는 패턴(연속기 안에서는 예고 · 굳는 시간이 줄어든 것)
 			m.jump = if p and m.state == "act" then BossPat.leapAlt(p, t) else 0 -- 도약: 뛰어오른 높이(서버와 같은 식)
+			if (m.state == "soar" or m.state == "crash") and S.gimmick and S.gimmick.eye then
+				m.jump = BossPat.soarAlt(m.state, t, S.gimmick.eye.rise or 1, S.gimmick.eye.fall or 0.4) -- 풀려난 검은 날개: 하늘로 솟음 · 눈의 자리로 떨어짐(2026-12-11 S719 — sim/winggim.luau)
+			end
 			-- 친 뒤에 남은 장: 굳어 있는 동안(act)의 동작을 적어 두었다가, 그 뒤 서 있는 동안 이어서 끝까지 튼다(걷거나 다음 패턴을 예고하면 그만둔다)
 			if m.state == "act" and p and not p.dash then
 				m.tail = { clip = p.clip, act = p.act, t = t }

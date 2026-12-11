@@ -31,6 +31,7 @@ local Sand = require(script.Parent.sandgim) -- 모래에 묻힌 검은 꼬리(20
 local Whale = require(script.Parent.whalegim) -- 늙은 모래고래(2026-12-04 S625): 막히는 숨구멍
 local Cart = require(script.Parent.cartgim) -- 발굴단의 모래 거상(2026-12-04 S625): 모래 수레꾼 · 모래 갑옷 · 금
 local Root = require(script.Parent.rootgim) -- 깨어난 검은 뿔(2026-12-10 S710): 뿌리 다시 감기 · 붉은 낙인
+local Wing = require(script.Parent.winggim) -- 풀려난 검은 날개(2026-12-11 S719): 폭풍의 눈 · 검은 깃 바람길
 -- 그 보스(또는 그 보스의 졸개)의 기믹 모듈: gimmick.mod로 고른다(없으면 불씨 도둑 두목의 것)
 local function gimOf(mob)
 	return if mob.gimMod == "lava" then LavaGim else Gim
@@ -204,7 +205,7 @@ function Room.new(key: string, scene, rng)
 			end
 		end
 		if kind.story.gimmick then
-			(if kind.story.gimmick.mod == "lava" then LavaGim elseif kind.story.gimmick.mod == "twin" then Twin elseif kind.story.gimmick.mod == "clock" then Clock elseif kind.story.gimmick.mod == "heads" then Heads elseif kind.story.gimmick.mod == "seal" then Seal elseif kind.story.gimmick.mod == "frost" then Frost elseif kind.story.gimmick.mod == "sand" then Sand elseif kind.story.gimmick.mod == "whale" then Whale elseif kind.story.gimmick.mod == "cart" then Cart elseif kind.story.gimmick.mod == "root" then Root else Gim).init(self, boss) -- 기믹의 자리(폭탄 · 가짜 두목 · 마그마 혹 · 심장 — 처음에는 없다 · 쌍둥이 = 표시만)
+			(if kind.story.gimmick.mod == "lava" then LavaGim elseif kind.story.gimmick.mod == "twin" then Twin elseif kind.story.gimmick.mod == "clock" then Clock elseif kind.story.gimmick.mod == "heads" then Heads elseif kind.story.gimmick.mod == "seal" then Seal elseif kind.story.gimmick.mod == "frost" then Frost elseif kind.story.gimmick.mod == "sand" then Sand elseif kind.story.gimmick.mod == "whale" then Whale elseif kind.story.gimmick.mod == "cart" then Cart elseif kind.story.gimmick.mod == "root" then Root elseif kind.story.gimmick.mod == "wing" then Wing else Gim).init(self, boss) -- 기믹의 자리(폭탄 · 가짜 두목 · 마그마 혹 · 심장 — 처음에는 없다 · 쌍둥이 = 표시만)
 		end
 	end
 	-- 잠수 방지 날파리(2026-10-28 사용자: "사냥터에서 잠수방지 몬스터 나오게해 몬스터는 hp1인데 날아다니면서 날파리로 유저를 쫓아와서 계속 툭툭쳐"):
@@ -1212,6 +1213,9 @@ function Room:stepBoss(mob, heroes, dt: number, events)
 	if mob.root and Root.boss(self, mob, heroes, dt, events) then
 		return -- 깨어난 검은 뿔: 뿌리 다시 감기(울부짖음 · 휘청) · 붉은 낙인(sim/rootgim.luau — 2026-12-10 S710)
 	end
+	if mob.wing and Wing.boss(self, mob, heroes, dt, events) then
+		return -- 풀려난 검은 날개: 폭풍의 눈(솟음 · 떨어져 휘청) · 검은 깃 바람길(sim/winggim.luau — 2026-12-11 S719)
+	end
 	if mob.cart then
 		Cart.boss(self, mob, heroes, dt, events) -- 발굴단의 모래 거상: 모래 수레꾼 · 모래 갑옷 · 금(sim/cartgim.luau · 2026-12-04 S625 — 패턴은 그대로 돈다)
 	end
@@ -1926,6 +1930,8 @@ function Room:damageMob(mob, dmg: number, fromX: number, byId: any): boolean
 		dmg = Cart.dmgIn(self, mob, dmg) -- 모래 갑옷이면 덜 · 금이 갔으면 더 받는다(발굴단의 모래 거상 — 2026-12-04 S625)
 	elseif mob.root then
 		dmg = Root.dmgIn(self, mob, dmg) -- 뿌리가 다시 감아 휘청이면 더 받는다 · 울부짖는 동안 0(깨어난 검은 뿔 — 2026-12-10 S710)
+	elseif mob.wing then
+		dmg = Wing.dmgIn(self, mob, dmg) -- 떨어져 휘청이면 더 받는다 · 솟은 동안 0(풀려난 검은 날개 — 2026-12-11 S719)
 	end
 	local took = math.min(dmg, mob.hp)
 	mob.hp = math.max(0, mob.hp - dmg)
@@ -1962,6 +1968,10 @@ function Room:damageMob(mob, dmg: number, fromX: number, byId: any): boolean
 		if mob.root then
 			self.gimQ = self.gimQ or {}
 			Root.stop(self, mob, self.gimQ) -- (붉은 낙인을 거둔다 — 2026-12-10 S710)
+		end
+		if mob.wing then
+			self.gimQ = self.gimQ or {}
+			Wing.stop(self, mob, self.gimQ) -- (검은 깃을 거둔다 — 2026-12-11 S719)
 		end
 		if mob.boss and self.weekly and mob.kind == self.weekly.boss then
 			-- 쌍둥이(2026-11-14): 짝이 살아 있으면 아직 격파가 아니다 — 짝에게 시계가 걸린다(sim/twingim.luau)
@@ -2059,6 +2069,9 @@ function Room:strike(hero, mob, dmg: number, fromX: number, mates, out, extra, l
 	end
 	if mob.root and Root.immune(self, mob) then
 		return false, 0 -- 울부짖는 검은 뿔(뿌리 다시 감기 — 2026-12-10 S710)
+	end
+	if mob.wing and Wing.immune(self, mob) then
+		return false, 0 -- 하늘로 솟은 검은 날개(폭풍의 눈 — 2026-12-11 S719)
 	end
 	-- 갈라짐(액시온의 쪼개기)이 걸린 적은 누구에게 맞든 더 아프다
 	if (mob.rend or 0) > 0 then

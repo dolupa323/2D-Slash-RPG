@@ -596,6 +596,7 @@ local function enterScene(key: string, x: number, y: number, room)
 	state.frost = nil
 	state.sand = nil -- (모래에 묻힌 검은 꼬리의 장치 화면 — 2026-12-03)
 	state.root = nil -- (깨어난 검은 뿔의 장치 화면 — 2026-12-10 S710)
+	state.wing = nil -- (풀려난 검은 날개의 장치 화면 — 2026-12-11 S719)
 	state.whale, state.cartView = nil, nil -- (늙은 모래고래 · 발굴단의 모래 거상의 장치 화면 — 2026-12-04 S625)
 	if state.attendLater and not Tutorial.isDream(key) then -- 미뤄 둔 첫날의 출석 창(2026-11-19): 장면이 열리고 3초 뒤 — 그때도 장면 연출 중이면 다음 장면에서
 		task.delay(3, function()
@@ -3424,6 +3425,39 @@ local function listen()
 				})
 			end
 			RTV.event(state.root, e)
+			return
+		end
+		-- 풀려난 검은 날개(2026-12-11 S719 — sim/winggim.luau): 폭풍의 눈 · 검은 깃 바람길(wingView.luau)
+		if LG and LG.mod == "wing" then
+			local WGV = require(script.Parent.wingView)
+			if not state.wing or state.wing.bv ~= state.boss then
+				state.wing = WGV.new(state.boss, {
+					words = LG.words,
+					me = state.myId,
+					span = function(): (number, number)
+						local sc = SCENES.scenes[state.sceneKey]
+						return 32, ((sc and sc.w) or 56) * 16 - 32 -- (방의 안쪽 — sim/bosspat.luau BossPat.bounds와 같다)
+					end,
+					float = function(text: string, x: number, y: number)
+						if text ~= "" then
+							state.fx:float(text, x, y, Effects.PINK, 1.6)
+						end
+					end,
+					people = function()
+						local out = {}
+						if state.body then
+							table.insert(out, { id = state.myId or "me", x = state.body.x, y = state.body.y, me = true })
+						end
+						for id, o in (state.others and state.others.list) or {} do
+							if o.placed and not o.fallen then
+								table.insert(out, { id = id, x = o.x, y = o.y })
+							end
+						end
+						return out
+					end,
+				})
+			end
+			WGV.event(state.wing, e)
 			return
 		end
 		-- 늙은 모래고래 · 발굴단의 모래 거상(2026-12-04 S625 — sim/whalegim.luau · sim/cartgim.luau): 막히는 숨구멍 · 모래 수레꾼(whaleView.luau · cartView.luau)

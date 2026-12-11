@@ -1484,6 +1484,68 @@ return {
 				dev = true,
 				first = { parties = 3, title = "fc_blackhorn", mode = "hard" },
 			},
+			{
+				id = "blackwing",
+				name = "풀려난 검은 날개",
+				room = "r10fd",
+				boxRoom = "wkbox_wing",
+				door = { scene = "r10d4", x = 336 },
+				quest = "wq17",
+				story = nil,
+				text = "하늘 항로단이 사당의 마지막 창을 반쯤 뽑은 뒤로 검은 날개가 풀렸다. 날개가 하늘로 솟으면 방이 폭풍에 잠긴다 — 떠도는 폭풍의 눈 안에 있어야 산다. 검은 깃이 꽂힌 사람은 동료가 없는 쪽으로 간다.",
+				normal = { need = 180, lv = 180, hp = 67600, hit = 2.7, tempo = 0.85 },
+				hard = { need = 185, lv = 185, hp = 127500, hit = 3.5, tempo = 0.75 },
+				pay = {
+					normal = {
+						dust = 73000,
+						money = 2450000,
+						goods = {
+							{
+								id = "yunseul",
+								roll = {
+									{ 2, 40 },
+									{ 3, 25 },
+									{ 4, 17 },
+									{ 5, 11 },
+									{ 6, 7 },
+								},
+								pile = 1,
+							},
+							{ id = "potion4", n = 60, pile = 5 },
+							{ id = "scroll_return", n = 3, pile = 1 },
+							{ id = "etc_bw_plume", n = 1, pile = 1 },
+						},
+						drop = { u = "wing_medal", pct = 1.5 },
+					},
+					hard = {
+						dust = 146000,
+						money = 4900000,
+						goods = {
+							{
+								id = "yunseul",
+								roll = {
+									{ 3, 40 },
+									{ 4, 25 },
+									{ 5, 17 },
+									{ 6, 11 },
+									{ 7, 7 },
+								},
+								pile = 1,
+							},
+							{ id = "potion4", n = 60, pile = 5 },
+							{ id = "scroll_return", n = 3, pile = 1 },
+							{ id = "etc_bw_plume", n = 2, pile = 1 },
+						},
+						drop = { u = "wing_medal", pct = 3 },
+						more = {
+							{ pick = "windcoin", pct = 0.8 },
+						},
+					},
+				},
+				time = 1200,
+				potionCap = 20,
+				first = { parties = 3, title = "fc_blackwing", mode = "hard" },
+			},
 		},
 	},
 }

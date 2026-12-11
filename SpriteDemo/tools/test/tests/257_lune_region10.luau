@@ -62,13 +62,19 @@ do
 end
 
 -- ② 문: 10지역의 문은 10지역 안에서만 이어진다 · 다른 지역의 어느 문도 10지역으로 가지 않는다(가는 길은 비행선 하나)
---  명예의 전당(r10_fame — 바람개비 마을의 건물)도 10지역의 것이다(맵 열여덟에는 세지 않는다) · 보스의 방은 아직 없다
+--  명예의 전당(r10_fame — 바람개비 마을의 건물)도 10지역의 것이다(맵 열여덟에는 세지 않는다)
+--  2026-12-11 S719: 보스 풀려난 검은 날개 — 보스의 방(r10fd 창이 뽑힌 제단) · 보상의 방(wkbox_wing)도 10지역의 것 · 보스의 문(weekly)은 장면이 아니라 보스로 간다(9지역의 236과 같다)
 isR10.r10_fame = true
 expect(SCENES.scenes.r10_fame ~= nil, "바람개비 마을의 명예의 전당")
+local R10BOSS = { blackwing = true }
+for _, key in { "r10fd", "wkbox_wing" } do
+	expect(SCENES.scenes[key] ~= nil, "보스의 방 " .. key)
+	isR10[key] = true
+end
 for key, scene in SCENES.scenes do
 	for _, p in scene.portals or {} do
 		if p.weekly then
-			expect(not isR10[key], ("10지역에는 아직 보스 문이 없다(%s)"):format(key))
+			expect(not isR10[key] or R10BOSS[p.weekly] == true, ("10지역의 보스 문은 10지역 보스의 것(%s → %s)"):format(key, tostring(p.weekly)))
 		elseif isR10[key] then
 			expect(isR10[p.to] == true, ("%s의 문 「%s」은 10지역 안으로"):format(key, tostring(p.label)))
 		else
@@ -79,6 +85,9 @@ end
 for _, key in MAPS do
 	local scene = SCENES.scenes[key]
 	for _, p in (scene and scene.portals) or {} do
+		if p.weekly then
+			continue -- (보스의 문 — 보스의 방에서는 끝나면 문 앞으로 돌아온다: 위의 「10지역 안으로」가 본다)
+		end
 		local back = false
 		for _, q in (SCENES.scenes[p.to] and SCENES.scenes[p.to].portals) or {} do
 			if q.to == key then
@@ -215,6 +224,24 @@ local function leak(v, seen): string?
 end
 for _, file in { "achieve", "attend", "title", "bm", "event", "items" } do
 	local data = req("ReplicatedStorage/shared/lune/data/" .. file .. ".generated")
+	if file == "items" and data.BOSSCOIN then
+		-- (2026-12-11 S719: 10지역 보스 풀려난 검은 날개의 주화 세트(흑풍 · 바람 주화)는 조각을 주는 10지역 사냥터(r10d1 ~ d3)를 적는다 — 그 보스의 것이라 뺀다)
+		local open, coin, sets = {}, {}, {}
+		for k, v in data do
+			open[k] = v
+		end
+		for k, v in data.BOSSCOIN do
+			coin[k] = v
+		end
+		for _, st in data.BOSSCOIN.sets or {} do
+			if not R10BOSS[st.boss] then
+				table.insert(sets, st)
+			end
+		end
+		coin.sets = sets
+		open.BOSSCOIN = coin
+		data = open
+	end
 	local hit = leak(data, {})
 	expect(hit == nil, ("%s 자료에 10지역의 이름이 없다(%s)"):format(file, tostring(hit)))
 end

@@ -599,8 +599,9 @@ do
 	local fs, lf = BossCoin.set("frostcoin"), BossCoin.set("leafcoin")
 	expect(fs ~= nil and not fs.gearOf and fs.stage == 170 and fs.boss == "blackclaw", "서리 주화 = 검은 발톱 · 제 장비(흑빙) · Lv.170")
 	expect(lf ~= nil and not lf.gearOf and lf.stage == 190 and lf.boss == "blackhorn", "단풍 주화 = 검은 뿔 · 제 장비(홍엽) · Lv.190")
-	eq(BossCoin.set("windcoin"), nil, "바람 주화(구름 군도 — 보스가 아직 없다)는 게임에 없다")
-	for _, st in { fs, lf } do
+	local ws = BossCoin.set("windcoin") -- (2026-12-11 S719: 구름 군도의 보스 「풀려난 검은 날개」를 지어 게임에 넣었다 — 그 전에는 없었다)
+	expect(ws ~= nil and not ws.gearOf and ws.stage == 180 and ws.boss == "blackwing", "바람 주화 = 검은 날개 · 제 장비(흑풍) · Lv.180")
+	for _, st in { fs, ws, lf } do
 		local list = BossCoin.gear(st, nil)
 		eq(#list, 25, st.name .. ": 장비 스물다섯")
 		for _, u in list do
@@ -632,8 +633,10 @@ do
 	local c, d = Items.options(at(fhH, 22)).total.stat, Items.options(at(fsH, 18)).total.stat
 	expect(math.abs(c - d) / c < 0.02, ("투구 올스탯: 화심 22성 %d ≈ 흑빙 18성 %d"):format(c, d))
 	expect(Items.options(at(lfW, 0)).total.atk > Items.options(at(fsW, 0)).total.atk, "같은 별이면 홍엽 > 흑빙")
+	local wsW = u1("windcoin", "weapon", "riven")
+	expect(Items.options(at(wsW, 0)).total.atk > Items.options(at(fsW, 0)).total.atk and Items.options(at(lfW, 0)).total.atk > Items.options(at(wsW, 0)).total.atk, "같은 별이면 흑빙 < 흑풍 < 홍엽")
 	-- 하드의 완제: 검은 발톱 = 흑빙 · 검은 뿔 = 홍엽 · 용암 거인 = 화심 그대로
-	for boss, want in { blackclaw = "frostcoin", blackhorn = "leafcoin", lavagiant = "fireheart" } do
+	for boss, want in { blackclaw = "frostcoin", blackwing = "windcoin", blackhorn = "leafcoin", lavagiant = "fireheart" } do
 		local bb = Weekly.boss(boss)
 		local seen, n = {}, 0
 		for i = 1, 60 do

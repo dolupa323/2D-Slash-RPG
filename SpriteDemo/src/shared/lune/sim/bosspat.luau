@@ -123,6 +123,20 @@ function BossPat.floorBelow(scene, x: number, y: number): number
 end
 
 -- 도약(leap): 뛰어오른 뒤 t초째에 몸이 바닥에서 떠 있는 높이(포물선 — time초에 내려앉는다)
+-- 하늘로 솟은 보스의 높이(풀려난 검은 날개의 「폭풍의 눈」 — 2026-12-11 S719 · sim/winggim.luau): soar = rise초에 걸쳐 SOAR_UP까지(점점 빠르게 — 화면 위 150 밖으로 나간다) ·
+--  crash = 눈의 자리에서 fall초에 걸쳐 떨어진다(점점 빠르게) · 그 밖은 0. 화면(mobsView)만 쓴다 — 서버는 솟은 동안 맞지 않게만 한다
+BossPat.SOAR_UP = 240
+function BossPat.soarAlt(state: string, t: number, rise: number, fall: number): number
+	if state == "soar" then
+		local k = math.clamp(t / math.max(0.05, rise), 0, 1)
+		return BossPat.SOAR_UP * k * k
+	elseif state == "crash" and t < fall then
+		local k = math.clamp(t / math.max(0.05, fall), 0, 1)
+		return BossPat.SOAR_UP * (1 - k * k)
+	end
+	return 0
+end
+
 function BossPat.leapAlt(p, t: number): number
 	local L = p.leap
 	if not L or t >= L.time then
