@@ -133,4 +133,108 @@ function BossCoin.buy(h, setId: any, uid: any, rng)
 	return it
 end
 
+-- ---------- 계승(2026-12-11 S715 — 사용자 "로스트아크처럼 계승방식을 사용해서 계승할수있게 설계한다" · 공방 design/bosscoin.js의 inherit) ----------
+--  보스 주화 장비(화심 · 흑빙 · 홍엽) 둘: 옮길 장비(별이 높은 것)의 별을 받을 장비로 옮기고, 옮길 장비는 사라진다.
+--  같은 단계 = 별 그대로 · 높은 단계 = 옮길 장비의 세기(무기 = 공격력 · 방어구 = 올스탯)에 닿는 가장 낮은 별(로스트아크의 상위 계승처럼 별은 줄고 세기는 줄지 않는다).
+--  대장장이의 「별 옮기기」(2026-10-15에 뺐다 — Items.transfer · Bag.transfer는 없다)와 다르다: 보스 장비끼리만 · 보스 주화의 곳에서만(서버 world.luau Item "inherit").
+local IN = DATA.inherit or { money = {}, words = { why = {} } }
+BossCoin.INHERIT = IN
+local IW = IN.words or { why = {} }
+BossCoin.IWORDS = IW
+
+-- 보스 주화 장비인가(이름표의 set이 주화 세트 — 화심 · 흑빙 · 홍엽. 보스 전리품 장신구 bossacc는 아니다)
+function BossCoin.isGear(it): boolean
+	local u = it and it.u and Items.unique(it.u)
+	return u ~= nil and u.set ~= nil and BY[u.set] ~= nil and not BY[u.set].gearOf -- (내보낸 자료의 gearOf는 없으면 false)
+end
+
+-- 받을 장비의 계승 값(달돈 — 받을 장비의 단계마다)
+function BossCoin.inheritCost(stage: number): number
+	local m = IN.money or {}
+	return m[stage] or m[tostring(stage)] or 0
+end
+
+-- 계승한 뒤 받을 장비의 별: 같은 단계 = 옮길 장비의 별 · 높은 단계 = 세기에 닿는 가장 낮은 별(옮길 장비의 별까지)
+function BossCoin.inheritStar(src, dst): number
+	if dst.stage == src.stage then
+		return src.star
+	end
+	local key = if src.slot == "weapon" then "atk" else "stat"
+	local want = Items.options(src).total[key] or 0
+	local probe = table.clone(dst)
+	probe.broken = false
+	for s = 0, src.star do
+		probe.star = s
+		if (Items.options(probe).total[key] or 0) >= want then
+			return s
+		end
+	end
+	return src.star
+end
+
+-- 계승할 수 있나 → { star(뒤의 별), money } · 또는 nil과 까닭. src · dst = 장비(가방의 것 — h가 있으면 가방에 있는지도 본다)
+function BossCoin.inheritInfo(h, src, dst): (any, string?)
+	local why = IW.why or {}
+	if not src or not dst then
+		return nil, why.none
+	end
+	if h then
+		local a, wa = Bag.find(h, src.id)
+		local b, wb = Bag.find(h, dst.id)
+		if not a or not b then
+			return nil, why.none
+		elseif wa == "equip" or wb == "equip" then
+			return nil, why.worn
+		elseif wa ~= "gear" or wb ~= "gear" then
+			return nil, why.none -- (창고의 것은 꺼내서)
+		end
+	end
+	if src.id ~= nil and src.id == dst.id then
+		return nil, why.self
+	elseif not BossCoin.isGear(src) or not BossCoin.isGear(dst) then
+		return nil, why.boss
+	elseif src.slot ~= dst.slot then
+		return nil, why.slot
+	elseif Items.classOf(src) ~= Items.classOf(dst) then
+		return nil, why.cls
+	elseif src.broken or dst.broken then
+		return nil, why.broken
+	elseif src.lock or dst.lock then
+		return nil, why.locked
+	elseif dst.stage < src.stage then
+		return nil, why.down
+	elseif (src.star or 0) <= (dst.star or 0) then
+		return nil, why.star
+	end
+	local star = BossCoin.inheritStar(src, dst)
+	if star <= (dst.star or 0) then
+		return nil, why.strong
+	end
+	local money = BossCoin.inheritCost(dst.stage)
+	if h and (h.money or 0) < money then
+		return { star = star, money = money, same = dst.stage == src.stage }, why.money
+	end
+	return { star = star, money = money, same = dst.stage == src.stage }, nil
+end
+
+-- 계승한다(달돈을 내고 · 옮길 장비를 없애고 · 받을 장비의 별을 바꾼다) → 받을 장비 · 또는 nil과 까닭
+function BossCoin.inherit(h, srcId: any, dstId: any)
+	local src, ws, si = Bag.find(h, srcId)
+	local dst = Bag.find(h, dstId)
+	local info, why = BossCoin.inheritInfo(h, src, dst)
+	if not info or why then
+		return nil, why or (IW.why or {}).none
+	end
+	h.money -= info.money
+	dst.star = info.star
+	dst.fails = 0
+	if src.nt then
+		dst.nt = true -- 강화권으로 올린 별(교환 불가 — Items.bound)은 옮겨도 교환 불가
+	end
+	if ws == "gear" and si then
+		h.gear[si] = false
+	end
+	return dst
+end
+
 return BossCoin

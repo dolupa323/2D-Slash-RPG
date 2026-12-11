@@ -400,7 +400,7 @@ return {
 		dungeon = { w = 300, infoY = 22, textY = 40, textLines = 3, lineY = 88, payY = 95, payLabelW = 64, noteY = 113, noteLines = 2, resetY = 143, btnY = 162, btnGap = 8, footY = 194, h = 210, portalScale = 1.5, portalLift = 6, comboGap = 4 },
 		weekly = { w = 300, textY = 22, textLines = 2, lineY = 56, modeY = 64, modeGap = 8, kindY = 94, infoY = 122, payY = 140, payLabelW = 64, payGap = 14, noteY = 186, resetY = 204, btnY = 224, btnGap = 8, footY = 256, h = 272, timeY = 54 },
 		schedule = { w = 324, listY = 26, rowH = 24, box = 11, nameX = 18, statusW = 112, goW = 20, goH = 18, rows = 7, resetY = 200, noteY = 216, h = 232 },
-		coinshop = { w = 300, row = 44, btnW = 58, btnH = 22, matW = 135, noteY = 8, h = 316 },
+		coinshop = { w = 300, row = 44, btnW = 58, btnH = 22, matW = 135, noteY = 8, h = 340, tabH = 24 },
 		odds = { w = 300, h = 300, rowH = 16, valueW = 96 },
 		cube = { w = 330, h = 214, headH = 40, rowH = 16, colGap = 12, btnW = 96, btnH = 22 },
 		finder = { w = 540, h = 300, barH = 22, regW = 104, tabX = 116, searchW = 150, listW = 318, listY = 32, rowH = 36, rows = 6, sideX = 332, sideW = 208, sideY = 32, sideMembersY = 112, sideMemberH = 30, btnY = 250, whyY = 282, formLabelW = 76, formY = 36, formH = 32, segW = 72, checkS = 11, formNoteY = 168, formBtnY = 200, formBtnW = 120, roomY = 32, roomMemberY = 70, roomMemberH = 40, appY = 54, appH = 44, appBtnW = 46 },

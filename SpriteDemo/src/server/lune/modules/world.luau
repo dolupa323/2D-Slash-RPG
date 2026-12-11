@@ -3298,8 +3298,9 @@ local function onItem(player, action: string, a: any, b: any, c: any, d: any)
 			ok = made ~= nil
 			result = if made then { slot = made.slot, stage = made.stage, q = made.q, star = made.star, who = made.who } else nil
 		end
-	elseif action == "coinMake" or action == "coinBuy" then
+	elseif action == "coinMake" or action == "coinBuy" or action == "inherit" then
 		-- 보스 주화(2026-11-05 — design/bosscoin.js · sim/bosscoin.luau): 숯돌(NPCDO coinshop) 곁에서. coinMake(세트, 수) = 보스의 핵 + 사냥의 핵 → 주화 · coinBuy(세트, 장비의 이름표) = 주화 → 그 장비
+		--  inherit(세트, 옮길 장비의 번호, 받을 장비의 번호) = 계승(2026-12-11 S715 — 로스트아크처럼: 별을 옮기고 옮길 장비는 사라진다 · 값 = 달돈)
 		local BossCoin = require(lune.sim.bosscoin) -- (world.luau의 지역 이름이 한도에 닿아 여기서 부른다)
 		local cset = BossCoin.set(a)
 		local near = false -- 그 세트의 곳 곁인가(숯돌의 화로 · 등롱 사당의 달불 — 2026-11-27: 그 전에는 아무 주화의 곳이나 보았다)
@@ -3313,6 +3314,16 @@ local function onItem(player, action: string, a: any, b: any, c: any, d: any)
 		elseif action == "coinMake" then
 			ok, why = BossCoin.make(h, a, b)
 			result = if ok then { made = a, n = if typeof(b) == "number" then b else 1 } else nil
+		elseif action == "inherit" then
+			local src = Bag.find(h, b)
+			local fromStar, fromU = if src then src.star else 0, if src then src.u else nil
+			local got
+			got, why = BossCoin.inherit(h, b, c)
+			ok = got ~= nil
+			result = if got then { slot = got.slot, stage = got.stage, q = got.q, star = got.star, who = got.who, u = got.u, inherit = true } else nil
+			if got then
+				Analytics.custom(s, "Inherit", got.star, ("%s*%d>%s"):format(tostring(fromU), fromStar, tostring(got.u)))
+			end
 		else
 			local made
 			made, why = BossCoin.buy(h, a, b, itemRng) -- (성능은 교환할 때 굴린다 — 사냥터 드롭과 같은 비율)

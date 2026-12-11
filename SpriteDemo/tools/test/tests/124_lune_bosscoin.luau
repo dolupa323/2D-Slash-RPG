@@ -366,7 +366,7 @@ local __ = p3
 local ___ = p4
 
 -- ---- ⑦ 숯돌의 화로 창(client/lune/ui/coinWindow.luau)을 화면 없이 지어 본다 ----
-local texts, buttons, icons = {}, {}, {}
+local texts, buttons, icons, tabsMade, cellsMade = {}, {}, {}, {}, {}
 local function frame(name)
 	return { Name = name, Visible = true }
 end
@@ -412,6 +412,23 @@ MOCK("Client/lune/ui/ui", {
 		table.insert(buttons, it)
 		return it
 	end,
+	-- (2026-12-11 S715: 탭 「교환 · 계승」 · 계승 칸 · 목록)
+	tab = function(parent, label, x, y, onClick)
+		local t = { frame = frame("Tab"), width = 40, text = label, click = onClick, on = false }
+		function t.setOn(_, on)
+			t.on = on
+		end
+		table.insert(tabsMade, t)
+		return t
+	end,
+	group = function(parent, x, y, w, h, name)
+		return frame(name or "Group")
+	end,
+	scroll = function()
+		return frame("Scroll")
+	end,
+	line = function() end,
+	M = { button = 24 },
 })
 MOCK("Client/lune/ui/itemCell", {
 	icon = function(it)
@@ -423,6 +440,17 @@ MOCK("Client/lune/ui/itemCell", {
 	end,
 	label = function(it)
 		return Items.name(it)
+	end,
+	size = function()
+		return 40
+	end,
+	new = function(parent, x, y, onClick)
+		local c = { frame = frame("Cell"), click = onClick }
+		function c.set(_, it, opts)
+			c.it, c.opts = it, opts
+		end
+		table.insert(cellsMade, c)
+		return c
 	end,
 })
 MOCK("Client/lune/ui/itemDetail", { show = function() end, hide = function() end })
@@ -562,4 +590,179 @@ do
 	expect(W2.title == "등롱 사당의 달불" and W2.make == "맺기" and W2.buy == BossCoin.WORDS.buy, "창의 말: 제 것이 먼저 · 없는 것은 숯돌의 화로의 말")
 	-- 경매장: 파편 · 주화는 못 올린다 · 흑월 수정은 올린다(화심과 같다)
 	expect(Items.goods(bm.core).bound == true and Items.goods(bm.coin.id).bound == true and Items.goods(bm.sub.id).bound ~= true, "파편 · 주화는 교환 불가 · 흑월 수정은 사고판다")
+end
+
+-- ---- ⑧ 170 · 190제 보스 장비 · 계승(2026-12-11 S715 — 사용자 "검은발톱은 170제 장비, 바람신지역은 180제장비, 단풍지역은 190제 장비 이렇게 보스들을 통해 만들수 있고,
+--  로스트아크처럼 계승방식을 사용해서 계승할수있게 설계한다") ----
+do
+	local Format = req("ReplicatedStorage/shared/lune/ui/format")
+	local fs, lf = BossCoin.set("frostcoin"), BossCoin.set("leafcoin")
+	expect(fs ~= nil and not fs.gearOf and fs.stage == 170 and fs.boss == "blackclaw", "서리 주화 = 검은 발톱 · 제 장비(흑빙) · Lv.170")
+	expect(lf ~= nil and not lf.gearOf and lf.stage == 190 and lf.boss == "blackhorn", "단풍 주화 = 검은 뿔 · 제 장비(홍엽) · Lv.190")
+	eq(BossCoin.set("windcoin"), nil, "바람 주화(구름 군도 — 보스가 아직 없다)는 게임에 없다")
+	for _, st in { fs, lf } do
+		local list = BossCoin.gear(st, nil)
+		eq(#list, 25, st.name .. ": 장비 스물다섯")
+		for _, u in list do
+			expect(u.stage == st.stage and u.bound and u.roll and u.who ~= nil and string.find(u.icon, "^u_" .. st.id) ~= nil, u.name .. " — 단계 · 교환 불가 · 굴림 · 직업 · 제 그림")
+		end
+		local G = Items.gearSet(st.id)
+		expect(G ~= nil and #G.steps == 4, st.name .. ": 세트 효과 넷")
+		eq(Items.data.NPCDO[st.npc], "coinshop", st.name .. "의 곳 = 주화의 곳")
+		expect(BossCoin.words(st).note ~= BossCoin.WORDS.note, st.name .. ": 창의 안내가 제 장비의 것(화심이 아니다)")
+	end
+	local function u1(setId, slot, who)
+		for _, u in Items.data.UNIQUES do
+			if u.set == setId and u.slot == slot and u.who == who then
+				return Items.makeUnique(u.id, Items.data.NORMAL)
+			end
+		end
+		return nil
+	end
+	local function at(it, star)
+		local c = table.clone(it)
+		c.star = star
+		return c
+	end
+	-- 세기: 앞 단계 22성 = 다음 단계 18성(보통 성능 — 2% 안)
+	local fhW, fsW, lfW = u1("fireheart", "weapon", "riven"), u1("frostcoin", "weapon", "riven"), u1("leafcoin", "weapon", "riven")
+	local a, b = Items.options(at(fhW, 22)).total.atk, Items.options(at(fsW, 18)).total.atk
+	expect(math.abs(a - b) / a < 0.02, ("무기: 화심 22성 %d ≈ 흑빙 18성 %d"):format(a, b))
+	local fhH, fsH = u1("fireheart", "hat", "riven"), u1("frostcoin", "hat", "riven")
+	local c, d = Items.options(at(fhH, 22)).total.stat, Items.options(at(fsH, 18)).total.stat
+	expect(math.abs(c - d) / c < 0.02, ("투구 올스탯: 화심 22성 %d ≈ 흑빙 18성 %d"):format(c, d))
+	expect(Items.options(at(lfW, 0)).total.atk > Items.options(at(fsW, 0)).total.atk, "같은 별이면 홍엽 > 흑빙")
+	-- 하드의 완제: 검은 발톱 = 흑빙 · 검은 뿔 = 홍엽 · 용암 거인 = 화심 그대로
+	for boss, want in { blackclaw = "frostcoin", blackhorn = "leafcoin", lavagiant = "fireheart" } do
+		local bb = Weekly.boss(boss)
+		local seen, n = {}, 0
+		for i = 1, 60 do
+			for _, it in Weekly.rollMore(bb, "hard", Random.new(i), 100, { "riven" }) do
+				local s = Items.unique(it.u).set
+				if not seen[s] then
+					seen[s] = true
+					n += 1
+				end
+			end
+		end
+		expect(seen[want] == true and n == 1, boss .. " 하드의 완제 = " .. want .. "만")
+	end
+	-- 계승
+	local h = Hero.new(51, "riven")
+	h.level = 190
+	h.money = 5000000
+	local function put(it)
+		Bag.add(h, it)
+		return it
+	end
+	local src = put(at(fhW, 22))
+	local dst = put(at(fsW, 0))
+	local info, why = BossCoin.inheritInfo(h, src, dst)
+	expect(info ~= nil and why == nil and info.star == 18 and not info.same, ("화심 22성 → 흑빙 18성(별은 줄고 세기는 같다): %s %s"):format(tostring(info and info.star), tostring(why)))
+	eq(info and info.money, 530000, "값 = 받을 장비(Lv.170)의 달돈")
+	local beforeAtk = Items.options(src).total.atk
+	local got, gotWhy = BossCoin.inherit(h, src.id, dst.id)
+	expect(got ~= nil and got.star == 18, "계승했다 — 흑빙 창 ★18 " .. tostring(gotWhy))
+	expect(Bag.find(h, src.id) == nil, "옮길 장비는 사라졌다")
+	eq(h.money, 5000000 - 530000, "달돈을 냈다")
+	expect(Items.options(got).total.atk >= beforeAtk, "세기는 줄지 않았다")
+	-- 같은 단계 = 별 그대로
+	local s2 = put(at(fhW, 17))
+	local d2 = put(at(fhW, 3))
+	local i2 = BossCoin.inheritInfo(h, s2, d2)
+	expect(i2 ~= nil and i2.star == 17 and i2.same, "화심 17성 → 화심: 17성 그대로")
+	-- 안 되는 것들
+	local W = BossCoin.IWORDS.why
+	local _, w1 = BossCoin.inheritInfo(h, put(at(fsW, 20)), put(at(fhW, 0)))
+	eq(w1, W.down, "높은 단계 → 낮은 단계는 안 된다")
+	local _, w2 = BossCoin.inheritInfo(h, put(at(fhW, 5)), put(at(fsW, 9)))
+	eq(w2, W.star, "옮길 장비의 별이 낮으면 안 된다")
+	local _, w3 = BossCoin.inheritInfo(h, put(at(fhW, 20)), put(at(fsH, 0)))
+	eq(w3, W.slot, "부위가 다르면 안 된다")
+	local _, w4 = BossCoin.inheritInfo(h, put(at(fhW, 20)), put(at(u1("frostcoin", "weapon", "axion"), 0)))
+	eq(w4, W.cls, "직업이 다르면 안 된다")
+	local _, w5 = BossCoin.inheritInfo(h, put(at(fhW, 20)), put(Items.make("weapon", 170, Items.data.NORMAL, "riven")))
+	eq(w5, W.boss, "사냥 장비로는 안 된다(보스 장비끼리만 — 대장장이의 별 옮기기는 없다)")
+	local _, w6 = BossCoin.inheritInfo(h, put(at(fhW, 22)), put(at(fsW, 18)))
+	eq(w6, W.strong, "받을 장비가 이미 그만큼 세면 안 된다")
+	local lockSrc = put(at(fhW, 20))
+	lockSrc.lock = true
+	local _, w7 = BossCoin.inheritInfo(h, lockSrc, put(at(fsW, 0)))
+	eq(w7, W.locked, "잠긴 장비는 안 된다")
+	local wornSrc = put(at(fhW, 20))
+	local wornDst = put(at(fsW, 0))
+	Bag.equip(h, wornDst.id)
+	local _, w8 = BossCoin.inheritInfo(h, wornSrc, wornDst)
+	eq(w8, W.worn, "장착한 장비는 벗고 한다")
+	local poor = Hero.new(52, "riven")
+	poor.money = 100
+	local ps, pd = at(fhW, 20), at(fsW, 0)
+	Bag.add(poor, ps)
+	Bag.add(poor, pd)
+	local _, w9 = BossCoin.inherit(poor, ps.id, pd.id)
+	eq(w9, W.money, "달돈이 모자라면 안 된다")
+	expect(Bag.find(poor, ps.id) ~= nil and pd.star == 0, "안 됐으면 아무것도 바뀌지 않는다")
+	expect(Items.transfer == nil and Bag.transfer == nil, "대장장이의 별 옮기기는 여전히 없다(2026-10-15)")
+	-- 강화권 표시(교환 불가)도 옮긴다
+	local ts, td = put(at(fhW, 17)), put(at(fsW, 0))
+	ts.nt = true
+	h.money = 5000000
+	local tgot = BossCoin.inherit(h, ts.id, td.id)
+	expect(tgot ~= nil and tgot.nt == true, "강화권으로 올린 별의 교환 불가 표시도 옮긴다")
+	-- 창: 탭 「교환 · 계승」 · 계승 탭에서 두 칸을 고르면 「계승」이 켜지고 서버에 inherit(세트, 옮길, 받을)
+	texts, buttons, tabsMade, cellsMade = {}, {}, {}, {}
+	local hc = Hero.new(53, "riven")
+	hc.level = 190
+	local cs, cd = at(fhW, 22), at(fsW, 0)
+	Bag.add(hc, cs)
+	Bag.add(hc, cd)
+	local bv = { gear = {}, use = {}, etc = {}, equip = {} }
+	for i = 1, Bag.size(hc) do
+		bv.gear[i] = hc.gear[i]
+	end
+	local sent2, ui2 = {}, {}
+	local ctx2 = {
+		me = function()
+			return { level = 190, class = "riven", money = 5000000 }
+		end,
+		bag = function()
+			return bv
+		end,
+		send = function(...)
+			table.insert(sent2, { ... })
+		end,
+		ui = ui2,
+	}
+	local okW, v2 = pcall(CW.build, frame("Body"), ctx2, cw, chh, "frostcoin")
+	expect(okW, "계승이 든 창을 짓는다 " .. tostring(v2))
+	if okW then
+		v2.refresh()
+		expect(#tabsMade == 2 and tabsMade[1].text == BossCoin.IWORDS.tabBuy and tabsMade[2].text == BossCoin.IWORDS.tab, "탭 둘 「교환 · 계승」")
+		tabsMade[2].click()
+		local choice = {}
+		for _, cl in cellsMade do
+			if cl.it then
+				table.insert(choice, cl)
+			end
+		end
+		expect(#choice >= 2, "가방의 보스 장비가 목록에 보인다")
+		CW.pick(ui2, cs)
+		CW.pick(ui2, cd)
+		v2.refresh()
+		local go = nil
+		for _, bt in buttons do
+			if bt.text == BossCoin.IWORDS.go then
+				go = bt
+			end
+		end
+		expect(go ~= nil and go.enabled, "두 칸을 고르면 「계승」이 켜진다")
+		local lines = CW.inheritLines(cs, cd, 5000000)
+		eq(lines[1], Format.fill(BossCoin.IWORDS.stars, { a = 0, b = 18 }), "「받을 장비 ★0 → ★18」")
+		if go then
+			go.click()
+		end
+		local last = sent2[#sent2]
+		expect(last and last[2] == "inherit" and last[3] == "frostcoin" and last[4] == cs.id and last[5] == cd.id, "계승 = 서버에 inherit(세트, 옮길, 받을)")
+		v2.destroy()
+	end
 end

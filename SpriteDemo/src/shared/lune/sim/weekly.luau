@@ -210,11 +210,15 @@ function Weekly.payLines(b, mode: string): ({ string }, number)
 		table.insert(out, Weekly.goodsText(p.goods)) -- 소비 아이템(2026-10-28 타락한 부단장 — 칭호가 없는 보스의 둘째 줄)
 	end
 	-- 화심 장비 완제도 나오는 난이도(용암 거인 하드 — 2026-11-09 · pay.more의 pick fireheart): 셋째 줄 = payFireheart(부위 대신 「화심 장비 완제」)
-	local fire = false
+	--  (2026-12-11 S715: 검은 발톱 하드 = 흑빙 · 검은 뿔 하드 = 홍엽 장비 완제 — words.payGear[그 세트] · 화심은 payFireheart)
+	local fire, pick = false, nil
 	for _, e in p.more or {} do
-		fire = fire or e.pick == "fireheart"
+		if e.pick then
+			fire, pick = true, e.pick
+		end
 	end
-	table.insert(out, if u and fire and words.payFireheart then Format.fill(words.payFireheart, { item = u.name }) elseif u then Format.fill(words.payDrop, { item = u.name, part = SLOTNAME[u.slot] }) elseif hardDrop then words.payHardOnly else "")
+	local fireWord = (words.payGear and pick and words.payGear[pick]) or words.payFireheart
+	table.insert(out, if u and fire and fireWord then Format.fill(fireWord, { item = u.name }) elseif u then Format.fill(words.payDrop, { item = u.name, part = SLOTNAME[u.slot] }) elseif hardDrop then words.payHardOnly else "")
 	local itemAt = #out
 	while #out < 3 do
 		table.insert(out, "")
@@ -251,12 +255,12 @@ function Weekly.rollMore(b, mode: string, rng, mul: number?, classes: { string }
 	local p = b and b.pay and b.pay[mode]
 	local out = {}
 	for _, e in (p and p.more) or {} do
-		if e.pick == "fireheart" and rng:NextNumber(0, 100) < (e.pct or 0) * (mul or 1) then
+		if typeof(e.pick) == "string" and rng:NextNumber(0, 100) < (e.pct or 0) * (mul or 1) then -- (2026-12-11 S715: pick = 그 보스의 세트 — fireheart · frostcoin(흑빙) · leafcoin(홍엽))
 			local pool = if classes and #classes > 0 then classes else { "axion", "riven", "reaper", "mooni", "salamander" }
 			local who = pool[rng:NextInteger(1, #pool)]
 			local cands, total = {}, 0
 			for _, u in Items.data.UNIQUES or {} do
-				if u.set == "fireheart" and u.who == who then
+				if u.set == e.pick and u.who == who then
 					local w = 1 / math.max(1, u.cost or 1)
 					table.insert(cands, { id = u.id, w = w })
 					total += w

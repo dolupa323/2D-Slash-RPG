@@ -4164,6 +4164,18 @@ local function listen()
 				task.spawn(cashInvoke, "view") -- 상자 결과물을 계정에 넣었다(2026-11-11): 가방 캐시 탭의 가진 수를 다시 받는다
 			end
 			state.fx:float(e.why, state.body.x, state.body.y - 46, Effects.MINT, 1.6) -- 달빛 부적 · 능력치 초기화 주문서를 썼다(「약해짐이 풀렸다」 · 「능력치를 모두 되돌렸다」 — 2026-10-18 검토: 전에는 실패만 띄웠다)
+		elseif e.action == "inherit" then
+			-- 계승(2026-12-11 S715 — 보스 주화 창의 「계승」 탭): 됐으면 「계승했다 — 흑빙 투구 ★15」(창의 결과 줄 · 머리 위) · 옮길 장비는 사라졌다 · 안 됐으면 까닭(빨강)
+			local BC = require(lune.sim.bosscoin)
+			if e.ok and e.result then
+				local label = Format.fill(BC.IWORDS.done or "{name} ★{n}", { name = ItemCell.label(e.result), n = e.result.star })
+				state.ui.coinResult, state.ui.inheritWhy, state.ui.inheritFrom = label, nil, nil
+				if state.fx then
+					state.fx:float(label, state.body.x, state.body.y - 34, Effects.GOLD, 1.8)
+				end
+			else
+				state.ui.coinResult, state.ui.inheritWhy = nil, e.why
+			end
 		elseif (e.action == "coinMake" or e.action == "coinBuy") and e.ok and e.result then
 			-- 숯돌의 화로(2026-11-05): 벼린 것 — 창의 아래 줄 · 머리 위
 			local label = if e.result.made then nil else ItemCell.label(e.result)

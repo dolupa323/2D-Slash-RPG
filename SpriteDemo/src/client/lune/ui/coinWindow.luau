@@ -4,6 +4,9 @@
 --   첫 줄 = 「화심 주화」(거인의 심장핵 1 + 거인의 불씨핵 20 → [벼리기]) · 그 아래 = 화심 세트(내 직업의 무기 · 투구 · 갑옷 · 건틀릿 · 장화 — 화심 주화 5 · 2 → [교환]) · 장비 그림을 누르면 상세 판.
 --   맨 아래 = 방금 벼린 것 · 안내(Lv.150부터 · 경매장에 올릴 수 없다). 셈 = sim/bosscoin.luau · 서버 = world.luau의 Item "coinMake" · "coinBuy"(숯돌 곁에서만).
 --  모양은 공방 시험 탭 js/lune/ui/paint.js의 paintCoinShop과 같다(치수 = UILAYOUT.coinshop).
+--  2026-12-11 S715(사용자 "로스트아크처럼 계승방식을 사용해서 계승할수있게"): 위에 탭 둘 「교환」 · 「계승」. 계승 = 대장장이의 「강화」 탭과 같은 짜임 —
+--   위 = [옮길 장비] · [받을 장비] 칸(누르면 내린다) / 「받을 장비 ★15 → ★18」 · 오르는 옵션(두 줄까지) · 「높은 단계 — …」 · [달돈] 값 · 「계승」 / 결과(없으면 흐리게 「옮길 장비는 사라진다」) ·
+--   아래 = 가방의 보스 주화 장비(내 직업 — 누르면 빈 칸부터 올린다 · 올린 것을 누르면 내린다). 셈 = sim/bosscoin.luau의 inheritInfo · 서버 = Item "inherit"(그 곳 곁에서만).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local lune = ReplicatedStorage.shared.lune
 local Items = require(lune.sim.items)
@@ -21,6 +24,8 @@ local S = Layout.COINSHOP
 local IC = Layout.SHOP.iconS
 local TX = IC + 6
 local WD = BossCoin.WORDS
+local IW = BossCoin.IWORDS -- 계승의 말(2026-12-11 S715)
+local LINE = 16
 
 -- 재료의 글을 칸에 맞춘다(2026-11-24 영문 — 셈 shared/lune/ui/format.luau Format.fitTail): 이름이 길면 끝을 …로 · 수는 남긴다
 local function fitMat(text: string, width: number): string
@@ -32,6 +37,7 @@ end
 
 local CoinWindow = {}
 CoinWindow.ROWS = 6 -- 주화 한 줄 + 장비 다섯 줄(무기 · 방어구 넷)
+CoinWindow.TABS = { { "buy", IW.tabBuy or "교환" }, { "inherit", IW.tab or "계승" } } -- (2026-12-11 S715)
 
 function CoinWindow.size(): (number, number)
 	return S.w, S.h
@@ -68,18 +74,112 @@ local function part(bag, id: string, need: number, W)
 	return Format.fill((W or WD).part, { name = if g then g.name else id, have = math.min(have, 9999), need = need }), have >= need, if g then g.icon else ""
 end
 
-function CoinWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
+-- 계승: 고를 수 있는 장비 = 가방(장착하지 않은 것)의 보스 주화 장비 가운데 내 직업의 것(칸 차례)
+function CoinWindow.inheritChoices(bag, class: string?): { any }
+	local out = {}
+	for i = 1, #((bag and bag.gear) or {}) do
+		local it = bag.gear[i]
+		if it and BossCoin.isGear(it) and (class == nil or Items.classOf(it) == nil or Items.classOf(it) == class) then
+			table.insert(out, it)
+		end
+	end
+	return out
+end
+local function gearIn(bag, id: any)
+	if not bag or id == nil then
+		return nil
+	end
+	for _, it in bag.gear or {} do
+		if it and it.id == id then
+			return it
+		end
+	end
+	return nil
+end
+CoinWindow.gearIn = gearIn
+-- 계승으로 오르는 옵션의 글: 「공격력 300 → 420」 · 방어구는 「올스탯 … · 공격력 … · 방어력 …」(받을 장비의 별이 star가 되면)
+function CoinWindow.gainText(dst, star: number): string
+	local now = Items.options(dst).total
+	local nextIt = table.clone(dst)
+	nextIt.star = star
+	local after = Items.options(nextIt).total
+	local W2 = Items.data.WORDS
+	local parts = {}
+	for _, k in ItemInfo.ORDER do
+		if now[k] ~= nil then
+			table.insert(parts, ("%s %s → %s"):format(W2[k], Format.short(now[k]), Format.short(after[k])))
+		end
+	end
+	return table.concat(parts, " · ")
+end
+-- 계승 칸에 적는 줄들(화면 없이 셈할 수 있게): { 별, 오르는 옵션, 안내, 값 } · 단추를 켤까 · 까닭(빨강)
+--  「옮길 장비는 사라진다」는 안내 줄에 이어 쓰면 영어 · 스페인어에서 창(300)을 넘어서(2026-12-11 잼) 결과 줄에 흐리게 적는다(까닭 · 결과가 없을 때)
+function CoinWindow.inheritLines(src, dst, money: number): ({ string }, boolean, string?)
+	if not src or not dst then
+		return { "", "", "", "" }, false, nil
+	end
+	local info, why = BossCoin.inheritInfo(nil, src, dst)
+	if not info then
+		return { "", "", "", "" }, false, why
+	end
+	local lines = {
+		Format.fill(IW.stars, { a = dst.star, b = info.star }),
+		CoinWindow.gainText(dst, info.star),
+		if info.same then IW.same else IW.up,
+		Format.fill(IW.cost, { n = Format.comma(info.money), have = Format.short(money) }),
+	}
+	if money < info.money then
+		return lines, false, (IW.why or {}).money
+	end
+	return lines, true, nil
+end
+-- 계승 목록의 칸을 눌렀다: 올린 것이면 내린다 · 아니면 빈 칸(옮길 → 받을)부터 · 둘 다 차 있으면 받을 장비를 바꾼다
+function CoinWindow.pick(ui, it)
+	if not it then
+		return
+	end
+	if ui.inheritFrom == it.id then
+		ui.inheritFrom = nil
+	elseif ui.inheritTo == it.id then
+		ui.inheritTo = nil
+	elseif ui.inheritFrom == nil then
+		ui.inheritFrom = it.id
+	else
+		ui.inheritTo = it.id
+	end
+	ui.inheritWhy, ui.coinResult = nil, nil
+end
+
+function CoinWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 	local view = {}
 	local set = BossCoin.set(arg) or BossCoin.DATA.sets[1]
 	local WD = BossCoin.words(set) -- 그 세트의 말(흑월 = 사당의 달불 · 「맺기」 — 2026-11-27)
-	local ui = ctx.ui
+	local ui = ctx.ui or {}
 	local rows = {}
 	local bw = S.btnW
 	local busyAt = -9
+	local TOP = S.tabH or 0
+	local tab = "buy"
+	-- ---- 위: 탭 둘(2026-12-11 S715) ----
+	local tabs = {}
+	local tx = 0
+	for i, t in CoinWindow.TABS do
+		tabs[i] = Ui.tab(body, t[2], tx, 2, function()
+			if tab ~= t[1] then
+				tab = t[1]
+				ItemDetail.hide("coinshop")
+				ui.coinResult, ui.inheritWhy = nil, nil
+				view.refresh()
+			end
+		end)
+		tabs[i].frame.Name = "Tab_" .. t[1]
+		tx += tabs[i].width + 16
+	end
+	local buyRoot = Ui.group(body, 0, 0, w, h, "Buy")
 	for i = 1, CoinWindow.ROWS do
-		local y = (i - 1) * S.row
+		local y = TOP + (i - 1) * S.row
 		local row = {}
-		row.cell = Ui.slot(body, 0, y, IC)
+		row.cell = Ui.slot(buyRoot, 0, y, IC)
 		row.cell.frame.Name = "Icon"
 		row.icon = Ui.smallIcon(row.cell.frame, "coin", 3, 3)
 		Ui.hit(row.cell.frame).Activated:Connect(function()
@@ -89,8 +189,8 @@ function CoinWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 				ItemDetail.show("coinshop", { key = "coin:" .. row.u.id, info = info, item = item, buttons = {} })
 			end
 		end)
-		row.name = Ui.text(body, "", TX, y + 5, w - TX - bw - 8, { font = "body" })
-		row.btn = Ui.button(body, if i == 1 then WD.make else WD.buy, w - bw, y + 1, bw, function()
+		row.name = Ui.text(buyRoot, "", TX, y + 5, w - TX - bw - 8, { font = "body" })
+		row.btn = Ui.button(buyRoot, if i == 1 then WD.make else WD.buy, w - bw, y + 1, bw, function()
 			-- 빨리 두 번 누르면 두 번 쓴다 — 0.8초 안의 다시 누름은 받지 않는다(대장장이의 제작과 같다)
 			if os.clock() - busyAt <= 0.8 or not set then
 				return
@@ -106,17 +206,127 @@ function CoinWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 		row.mats = {}
 		for k = 1, 2 do
 			local mx = TX + (k - 1) * S.matW
-			row.mats[k] = { icon = Ui.smallIcon(body, "coin", mx, y + 25), text = Ui.text(body, "", mx + 21, y + 29, S.matW - 25, { color = C.dim }) }
+			row.mats[k] = { icon = Ui.smallIcon(buyRoot, "coin", mx, y + 25), text = Ui.text(buyRoot, "", mx + 21, y + 29, S.matW - 25, { color = C.dim }) }
 		end
 		rows[i] = row
 	end
-	local ny = CoinWindow.ROWS * S.row + S.noteY
-	local result = Ui.text(body, "", 0, ny, w, { color = C.accent })
-	Ui.text(body, WD.note, 0, ny + 16, w, { color = C.dim, lines = 2 })
+	local ny = TOP + CoinWindow.ROWS * S.row + S.noteY
+	local result = Ui.text(buyRoot, "", 0, ny, w, { color = C.accent })
+	Ui.text(buyRoot, WD.note, 0, ny + 16, w, { color = C.dim, lines = 2 })
+
+	-- ---- 계승(2026-12-11 S715) ----
+	local inRoot = Ui.group(body, 0, 0, w, h, "Inherit")
+	local CS = ItemCell.size()
+	local iy = TOP
+	local fromCell = ItemCell.new(inRoot, 0, iy, function()
+		ui.inheritFrom, ui.inheritWhy, ui.coinResult = nil, nil, nil
+		view.refresh()
+	end, CS)
+	fromCell.frame.Name = "From"
+	Ui.text(inRoot, IW.from, CS + 8, iy + 2, w - CS - 8, { color = C.dim })
+	local fromName = Ui.text(inRoot, "", CS + 8, iy + 18, w - CS - 8, { font = "body" })
+	iy += CS + 4
+	local toCell = ItemCell.new(inRoot, 0, iy, function()
+		ui.inheritTo, ui.inheritWhy, ui.coinResult = nil, nil, nil
+		view.refresh()
+	end, CS)
+	toCell.frame.Name = "To"
+	Ui.text(inRoot, IW.to, CS + 8, iy + 2, w - CS - 8, { color = C.dim })
+	local toName = Ui.text(inRoot, "", CS + 8, iy + 18, w - CS - 8, { font = "body" })
+	iy += CS + 4
+	-- 오르는 옵션은 두 줄까지(방어구 = 올스탯 · 공격력 · 방어력 셋 — 영어 · 스페인어 · 태국어 · 일본어는 한 줄을 넘는다, 2026-12-11 잼)
+	local iLines = {
+		Ui.text(inRoot, "", 0, iy, w, { font = "body", color = C.gold }),
+		Ui.text(inRoot, "", 0, iy + LINE + 2, w, { color = C.accent, lines = 2 }),
+		Ui.text(inRoot, "", 0, iy + 3 * LINE + 2, w, { color = C.dim }),
+	}
+	iy += 4 * LINE + 6
+	local goW = 64 -- 값 글의 칸 = w - 21 - 64 - 8 = 207(스페인어 「Monedas Lunares 680,000 (tienes 12.3M)」 200)
+	local costIcon = Ui.smallIcon(inRoot, "coin", 0, iy)
+	local costText = Ui.text(inRoot, "", 21, iy + 4, w - 21 - goW - 8)
+	local go = Ui.button(inRoot, IW.go, w - goW, iy, goW, function()
+		if os.clock() - busyAt <= 0.8 or not set or not ui.inheritFrom or not ui.inheritTo then
+			return
+		end
+		busyAt = os.clock()
+		ui.coinResult, ui.inheritWhy = nil, nil
+		ctx.send("Item", "inherit", set.id, ui.inheritFrom, ui.inheritTo)
+	end, { main = true })
+	go.frame.Name = "Inherit"
+	iy += ((Ui.M and Ui.M.button) or 24) + 4
+	local iResult = Ui.text(inRoot, "", 0, iy, w)
+	iy += LINE + 6
+	if Ui.line then
+		Ui.line(inRoot, 0, iy - 3, w)
+	end
+	Ui.text(inRoot, IW.list, 0, iy, w, { color = C.dim, lines = 2 }) -- 영어 363 · 스페인어 356 · 태국어 291 > 300 → 두 줄
+	iy += 28
+	local cols = math.max(1, math.floor(w / CS))
+	local listH = math.max(CS, h - iy)
+	local list = Ui.scroll(inRoot, 0, iy, w + 6, listH, listH, 3)
+	list.Name = "Choices"
+	local picks = {}
+	local function makePick(i: number)
+		local col, r = (i - 1) % cols, math.floor((i - 1) / cols)
+		local p = {}
+		p.cell = ItemCell.new(list, col * CS, r * CS, function(it)
+			CoinWindow.pick(ui, it)
+			view.refresh()
+		end, CS)
+		picks[i] = p
+		return p
+	end
+
+	local function refreshInherit(bag, me)
+		local choices = CoinWindow.inheritChoices(bag, me.class)
+		local rowsN = math.max(1, math.ceil(#choices / cols))
+		for i = #picks + 1, math.max(#choices, cols * math.max(1, math.floor(listH / CS))) do
+			makePick(i)
+		end
+		list.CanvasSize = UDim2.fromOffset(0, rowsN * CS)
+		for i, p in picks do
+			local it = choices[i]
+			p.cell.frame.Visible = i <= math.max(rowsN, math.floor(listH / CS)) * cols
+			p.cell:set(it, { selected = it ~= nil and (it.id == ui.inheritFrom or it.id == ui.inheritTo) })
+		end
+		local src, dst = gearIn(bag, ui.inheritFrom), gearIn(bag, ui.inheritTo)
+		if not src then
+			ui.inheritFrom = nil
+		end
+		if not dst then
+			ui.inheritTo = nil
+		end
+		fromCell:set(src)
+		toCell:set(dst)
+		fromName:set(if src then ItemCell.label(src) else IW.pickFrom)
+		fromName:color(if src then ItemCell.color(src) else C.dim)
+		toName:set(if dst then ItemCell.label(dst) else IW.pickTo)
+		toName:color(if dst then ItemCell.color(dst) else C.dim)
+		local texts, can, why = CoinWindow.inheritLines(src, dst, me.money or 0)
+		for k = 1, 3 do
+			iLines[k]:set(texts[k])
+		end
+		costText:set(texts[4])
+		costIcon.Visible = texts[4] ~= ""
+		go:setEnabled(can)
+		local done = ui.coinResult
+		local bad = ui.inheritWhy or why
+		iResult:set(if done then done elseif bad then bad elseif texts[1] ~= "" then IW.gone else "")
+		iResult:color(if done then C.accent elseif bad then C.red else C.dim)
+	end
 
 	function view.refresh()
 		local bag, me = ctx.bag(), ctx.me()
 		if not bag or not me or not set then
+			return
+		end
+		for i, t in tabs do
+			t:setOn(CoinWindow.TABS[i][1] == tab)
+		end
+		buyRoot.Visible = tab == "buy"
+		inRoot.Visible = tab == "inherit"
+		if tab == "inherit" then
+			refreshInherit(bag, me)
 			return
 		end
 		-- 첫 줄: 주화
@@ -166,7 +376,7 @@ function CoinWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 	function view.destroy()
 		ItemDetail.hide("coinshop")
 		if ui then
-			ui.coinResult = nil
+			ui.coinResult, ui.inheritFrom, ui.inheritTo, ui.inheritWhy = nil, nil, nil, nil
 		end
 	end
 	return view
