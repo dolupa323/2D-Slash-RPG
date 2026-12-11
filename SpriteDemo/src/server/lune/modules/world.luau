@@ -1117,8 +1117,28 @@ function World.addPlayer(player)
 			return -- 읽는 사이에 나갔다(아무것도 저장하지 않았다 — 다음에 들어올 때 다시)
 		end
 	end
+	-- 검은 발톱의 보상을 바뀐 보상으로(2026-12-11 S724 — 사용자 "발톱은 바뀐보상으로 지급을해야지" · shared sim/bcFix.luau): 새 버전에 처음 들어올 때 계정마다 한 번.
+	--  검은 발톱을 깬 캐릭터가 있으면 첫 주가 끝난 때(12-10 0시)의 저장본을 읽어 첫 주의 격파를 센다 · 없으면 읽지 않고 「셌다」만 적는다(뒤에 새 보상으로 깬 것을 다시 세지 않게)
+	local bcHist = nil
 	if data then
-		local okU, res = pcall(Account.unpack, data, xpHist)
+		local BcFix = require(lune.sim.bcFix)
+		if BcFix.needed(data) then
+			local okB, res = pcall(BcFix.hist, function(at: number)
+				return Store.accountAt(player.UserId, at)
+			end)
+			bcHist = if okB then res else { fallback = true }
+			if bcHist.fallback then
+				warn(("[lune] %d의 검은 발톱 보상: 12-10 저장본을 읽지 못해 첫 주를 하드로 쳤다"):format(player.UserId))
+			end
+			if sessions[player] ~= s then
+				return -- 읽는 사이에 나갔다(아무것도 저장하지 않았다 — 다음에 들어올 때 다시)
+			end
+		else
+			bcHist = { w1 = {} }
+		end
+	end
+	if data then
+		local okU, res = pcall(Account.unpack, data, xpHist, bcHist)
 		if not okU then
 			warn("[lune] 계정을 풀지 못했다: " .. tostring(res))
 			cannotRead()
@@ -1127,6 +1147,23 @@ function World.addPlayer(player)
 		acct = res
 		-- 경험치 보정의 기록(S692): 세계 기록 xpfix_1209 = { { u = 사용자 번호, t = 때, fb = 저장본을 읽지 못했나, c = { { id, name, lv = 보정 전 레벨, xp = 보정 전 막대, add = 더한 경험치, at = 네 때의 레벨 } } } }
 		--  (관리자가 대시보드 「데이터 저장소」 LuneWorld_v1에서 본다 · 2,000줄까지)
+		-- 검은 발톱의 보상(S724)의 기록: 세계 기록 bcfix_1211 = { { u = 사용자 번호, t = 때, give = 돌려줄 서리 주화, got = 받은 조각, shard · coin = 남은 것, gear = 화심 장비의 주화 값, fb, c = 캐릭터마다 } }
+		--  (깬 캐릭터가 있는 계정만 · 관리자가 대시보드 「데이터 저장소」 LuneWorld_v1에서 본다 · 2,000줄까지)
+		if acct.bcFixRow then
+			local row, uid = acct.bcFixRow, player.UserId
+			acct.bcFixRow = nil
+			if #row.c > 0 then
+				task.spawn(function()
+					Store.logAdd("bcfix_1211", function(old)
+						local list = if typeof(old) == "table" then old else {}
+						if #list < 2000 then
+							table.insert(list, { u = uid, t = os.time(), give = row.give, got = row.got, shard = row.shard, coin = row.coin, gear = row.gear, fb = row.fb, c = row.c })
+						end
+						return list
+					end)
+				end)
+			end
+		end
 		if acct.xpFixRows then
 			local rows, fb, uid = acct.xpFixRows, xpHist and xpHist.fallback == true, player.UserId
 			acct.xpFixRows = nil
@@ -7059,6 +7096,19 @@ function World.stepSession(s, dt: number)
 			if #full > 0 and not s.evGiftFull then
 				s.evGiftFull = true
 				fire("Megaphone", s.player, full[1].words.full)
+			end
+			do -- 검은 발톱의 보상을 바뀐 보상으로(2026-12-11 S724 — sim/bcFix.luau): 돌려줄 서리 주화를 그때 하는 캐릭터의 가방(기타 탭)에 · 자리가 없으면 10초 뒤에 다시(알림은 한 번)
+				local BcFix = require(lune.sim.bcFix)
+				local n, short = BcFix.give(s.acct, s.hero)
+				local coinName = Items.goods(BcFix.COIN).name
+				if n > 0 then
+					s.dirty = true
+					sendBag(s)
+					fire("Megaphone", s.player, Format.fill(require(script.Parent.gifts).WORDS.got, { what = ("%s +%d"):format(coinName, n) }))
+				elseif short and not s.bcFixFull then
+					s.bcFixFull = true
+					fire("Megaphone", s.player, Format.fill(BcFix.FULL, { item = coinName, n = BcFix.left(s.acct) }))
+				end
 			end
 		end
 		-- 칭호(2026-10-26 — server/lune/modules/titles.luau): 처음 만렙 · 만렙 열 사람의 기록에 있는 캐릭터면 준다(받았으면 알림 · 이름표). 기록에 적는 것은 만렙 최초 달성과 같은 사람만

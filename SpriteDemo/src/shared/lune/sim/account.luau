@@ -20,6 +20,7 @@ local NAMES = require(lune.data["names.generated"]) -- 이름의 규칙(공방�
 local NameChars = require(lune.sim.nameChars) -- 이름에 쓸 수 있는 글자(한글 · 영문 · 숫자 · 일본어 — 2026-12-07 S666)
 local SOUND = require(lune.data["ui.generated"]).layout.sound -- 소리 설정의 칸 수(steps) · 처음 크기(start)
 local N = require(lune.config.numbers) -- 레벨의 필요 경험치(xpCut — 아래 Account.XPCUT_ID)
+local BcFix = require(lune.sim.bcFix) -- 검은 발톱의 보상을 바뀐 보상으로(2026-12-11 S724 — 들어올 때 한 번: 서리 주화를 화심 장비에 쓴 만큼 돌려준다)
 
 local Account = {}
 Account.VERSION = 1
@@ -263,7 +264,7 @@ end
 function Account.new()
 	-- spent = 이 계정이 게임에 쓴 로벅스(명예의 전당의 후원 판) · sound = 소리 설정
 	-- market = 경매장에 맡긴 것(올린 물건 · 아직 찾지 않은 것 — sim/market.luau). 창고처럼 계정의 캐릭터들이 같이 본다
-	return { next = 1, last = false, chars = {}, store = false, storeGot = {}, broken = {}, spent = 0, sound = Account.soundDefault(), market = Market.newBook(), tutDone = false, att = Attend.new(), ach = Achieve.new(), bm = Cash.new(), macro = Macro.newSaved(), menu = false, keys = false, evGift = { [Account.XPFIX_ID] = Account.XPCUT_YEAR }, cd = Countdown.new(), wn = Winter.new(), keyType = false, titleBox = {}, ck = false, yut = { w = 0, p = 0 } } -- (ck = 병아리 지원의 기록 — false = 받지 않는 계정 · 첫 캐릭터를 만들 때 생긴다: sim/chick.luau · 2026-12-05) -- (titleBox = 창고에 맡긴 칭호 { [id] = true } — 2026-12-05 · sim/titles.luau) -- (keyType = 조작 타입 "arrow" · "wasd" · 고르지 않았으면 false — 2026-11-24 저녁) -- evGift = 접속 선물을 받은 해 { [선물] = 해 }(2026-11-10 빼빼로 데이 — sim/event.luau) -- menu = 메뉴 단추의 차례(끌어 옮긴 것 — 없으면 처음 차례) · att = 출석(sim/attend.luau) · ach = 업적(sim/achieve.luau) — 계정의 것(2026-10-15) -- tutDone = 이 계정의 캐릭터가 튜토리얼 「달빛 꿈」을 한 번 끝냈다(그 뒤의 새 캐릭터는 건너뛸 수 있다)
+	return { next = 1, last = false, chars = {}, store = false, storeGot = {}, broken = {}, spent = 0, sound = Account.soundDefault(), market = Market.newBook(), tutDone = false, att = Attend.new(), ach = Achieve.new(), bm = Cash.new(), macro = Macro.newSaved(), menu = false, keys = false, evGift = { [Account.XPFIX_ID] = Account.XPCUT_YEAR, [BcFix.ID] = BcFix.YEAR }, cd = Countdown.new(), wn = Winter.new(), keyType = false, titleBox = {}, ck = false, yut = { w = 0, p = 0 } } -- (evGift의 BcFix.ID = 새 계정은 검은 발톱의 옛 보상을 받은 적이 없다 — 2026-12-11 S724) -- (ck = 병아리 지원의 기록 — false = 받지 않는 계정 · 첫 캐릭터를 만들 때 생긴다: sim/chick.luau · 2026-12-05) -- (titleBox = 창고에 맡긴 칭호 { [id] = true } — 2026-12-05 · sim/titles.luau) -- (keyType = 조작 타입 "arrow" · "wasd" · 고르지 않았으면 false — 2026-11-24 저녁) -- evGift = 접속 선물을 받은 해 { [선물] = 해 }(2026-11-10 빼빼로 데이 — sim/event.luau) -- menu = 메뉴 단추의 차례(끌어 옮긴 것 — 없으면 처음 차례) · att = 출석(sim/attend.luau) · ach = 업적(sim/achieve.luau) — 계정의 것(2026-10-15) -- tutDone = 이 계정의 캐릭터가 튜토리얼 「달빛 꿈」을 한 번 끝냈다(그 뒤의 새 캐릭터는 건너뛸 수 있다)
 end
 
 -- 이름을 견줄 때의 꼴(영문은 소문자로 — Moon과 moon은 같은 이름이다)
@@ -749,7 +750,7 @@ function Account.xpFix(acct, hist: any?): number
 	return n
 end
 
-function Account.unpack(data: any, xpHist: any?) -- xpHist = 경험치 보정의 네 때 레벨(들어올 때 서버가 읽은 것 — Account.xpHist · 아니면 nil)
+function Account.unpack(data: any, xpHist: any?, bcHist: any?) -- xpHist = 경험치 보정의 네 때 레벨(들어올 때 서버가 읽은 것 — Account.xpHist · 아니면 nil) · bcHist = 검은 발톱 첫 주의 기록(BcFix.hist · 아니면 nil)
 	if typeof(data) ~= "table" or typeof(data.chars) ~= "table" then
 		return nil
 	end
@@ -796,6 +797,7 @@ function Account.unpack(data: any, xpHist: any?) -- xpHist = 경험치 보정의
 	end
 	Account.xpCutUndo(acct) -- 처음 판(37a8d15)이 줄인 경험치를 되돌린다(2026-12-09 S689 — 가진 경험치는 그대로: 위 XPCUT_ID)
 	Account.xpFix(acct, xpHist) -- 이미 Lv.151 ~ 199인 캐릭터: 지나온 레벨마다 그때 낸 값으로 다시 세어 더 준다(S690 → S691 Lv.150부터 → S692 그때의 값 — 위 XPFIX_ID · 들어올 때 한 번)
+	acct.bcFixRow = BcFix.apply(acct, data, bcHist) -- 검은 발톱의 보상을 바뀐 보상으로(S724 — sim/bcFix.luau · 들어올 때 한 번 · 저장하지 않는 칸: 서버가 세계 기록 bcfix_1211에 옮겨 적는다)
 	acct.market = Market.unpackBook(data.market) -- 경매장이 생기기 전의 저장 = 맡긴 것 없음
 	acct.att = Attend.unpack(data.att) -- 출석 · 업적이 생기기 전(2026-10-15)의 저장 = 새 판 · 아무것도 안 함
 	acct.cd = Countdown.unpack(data.cd) -- 겨울 카운트다운(2026-11-24 — 없거나 다른 해의 것이면 새 판)
