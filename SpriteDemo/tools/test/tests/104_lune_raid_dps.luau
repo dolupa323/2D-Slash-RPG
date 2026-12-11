@@ -109,6 +109,20 @@ do
 	end
 end
 
+if RAID_ECRIT then
+	-- (LUNE_RAID_ECRIT — 2026-12-12: every hit takes the crit EXPECTATION (1 + chance x (mul - 1)) instead of a roll, so short windows (the first 10-30 s,
+	--  where a few awakening hits decide the number) do not swing with luck. A sure crit (riven's 흘리기) keeps its full multiplier. Hero.power reads the same expectation)
+	local rawCrit = Passives.crit
+	Passives.crit = function(h, marked, now, noBuff)
+		local chance, mul, sure = rawCrit(h, marked, now, noBuff)
+		if sure then
+			return chance, mul, sure
+		end
+		local p = math.clamp(chance, 0, 100) / 100
+		return 100, 1 + p * (mul - 1), sure
+	end
+end
+
 local B = Weekly.boss("shadowarcher")
 if RAID_LV then
 	-- (LUNE_RAID_LV — 새 보스의 체력을 볼 때: 그 입장 레벨 + 2의 보스로 · 재는 동안 쓰러지지 않게 체력을 아주 크게 — 2026-10-29 용암 거인)
@@ -644,6 +658,9 @@ function Hand:pick(now: number): string?
 		if RAID_AWAKEN_PLAIN then
 			burst = not burst and (self.tNow or 0) > 5 -- (plain: the first moment after 5 s with no burst buff on)
 		end
+		if RAID_TL then
+			burst = true -- (LUNE_RAID_TL: every class opens with it at the first free moment — the burst packed at the start · the same moment with or without mooni's buffs, 2026-12-12)
+		end
 		if burst or (self.tNow or 0) > 130 then
 			self.awUsed = true
 			self.awAt = self.tNow
@@ -798,7 +815,55 @@ function Hand:step(m, room, now: number)
 	end
 end
 
+-- ---------- 무니가 파티에 있다(LUNE_RAID_MOON — 2026-12-12 사용자: "지금 솔플밸런스만 맞춰놨어 이게임은 파티게임이야 무니버프를 넣었을때를 계산을 해야해
+--   그래서 극딜압축이나 극딜시간에따라 유저랑 우리랑 밸런스인식 차이가나는거야") ----------
+--  잰 캐릭터(무니가 아닌 직업)에게 마스터 무니의 파티 버프를 서버가 파티원에게 거는 그대로 건다(Buffs.give — server world.luau 버프의 갈래 · World.haloCheer):
+--   tide  = 달의 숨결(공격 속도 +25% · 「가호」에서 건 것만 파티에게) — 늘(60초마다 다시)
+--   crit  = 달빛 고취(크리티컬 확률 +10%p · 60초) — 늘
+--   sanct = 성역(데미지 +30% · 건 자리에서 96 안 · 20초 · 다시 쓰기 120초) — 싸움을 시작할 때(딜러의 극딜 버프와 같은 때) · 그 뒤 120초마다. 딜러는 그 안에 있다(건 자리를 딜러에게 붙인다)
+--   halo  = 만월의 고취(3버블: 데미지 +15% · 16초) — 시작할 때 · 그 뒤 24초마다(설계 combat.js KIT1.mooni.halo의 셈: 공격만 하며 버블 셋에 약 24초 → 가동률 약 2/3)
+--  때를 맞추는 법(시작할 때 · 120초 · 24초)은 제가 정한 것 — 무니가 버프만 맡아 끊기지 않게 돌린다고 친 것(가장 잘 맞춘 파티)
+local MOON_BY = -404 -- (건 사람 = 이 시험의 무니 — 남이 건 버프로 적힌다)
+local function moonBuffs(hand, tt: number)
+	local h = hand.h
+	if not RAID_MOON or h.class == "mooni" then
+		return
+	end
+	local function keep(id: string)
+		local b = h.buffs[id]
+		if not b or b.t < 2 then
+			Buffs.give(h, id, 1, h.x, h.y, MOON_BY)
+		end
+	end
+	if RAID_MOON.tide then
+		keep("mn_tide")
+	end
+	if RAID_MOON.crit then
+		keep("mn_smash_g")
+	end
+	if RAID_MOON.sanct then
+		local k = math.floor(tt / 120)
+		if (hand.sanctK or -1) < k then
+			hand.sanctK = k
+			Buffs.give(h, "mn_sanct", 1, h.x, h.y, MOON_BY)
+			hand.moonN = (hand.moonN or 0) + 1
+		end
+		local b = h.buffs.mn_sanct
+		if b then
+			b.x, b.y = h.x, h.y -- (딜러가 성역 안에 있다)
+		end
+	end
+	if RAID_MOON.halo then
+		local j = math.floor(tt / 24)
+		if (hand.haloK or -1) < j then
+			hand.haloK = j
+			Buffs.give(h, "mn_halo", 1, h.x, h.y, MOON_BY)
+		end
+	end
+end
+
 -- ---------- 한 판: 들어가서 warm초 뒤부터 secs초 동안 보스에게 들어간 피해 ----------
+--  LUNE_RAID_TL: 몸 풀기 없이 보스를 칠 수 있게 된 첫 걸음부터 secs초 — 초마다 들어간 피해(tl)도 적는다(극딜 구간 · 2026-12-12)
 local function fight(classes: { string }, mode: string, holds: { [string]: string }?, secs: number, warm: number)
 	local m0 = B[mode]
 	local level = (RAID_LV and RAID_LV[mode]) or m0.need -- (LUNE_RAID_LV — 새 보스의 체력을 볼 때 그 입장 레벨로: 2026-10-29)
@@ -830,14 +895,23 @@ local function fight(classes: { string }, mode: string, holds: { [string]: strin
 	local dealt, t = 0, 0
 	local by = {} -- 혼자일 때: 그 걸음에 쓰고 있던 기술마다 들어간 피해(늦게 터지는 것 · 사출기도 그때의 기술에 붙는다 — 대강의 몫)
 	local total = warm + secs
+	local t0, tl = nil, {} -- (LUNE_RAID_TL: 보스를 칠 수 있게 된 첫 때 · 그때부터 초마다 들어간 피해)
 	local m, room = bossIn(key)
 	assert(m, "보스가 없다")
-	while t < total do
+	while if RAID_TL then (t0 == nil or t - t0 < secs - 1e-9) else t < total do
 		m, room = bossIn(key)
 		local now = World.now
 		if m and m.state ~= "spawn" then
+			if t0 == nil then
+				t0 = t
+			end
 			for _, hand in hands do
-				hand.measuring, hand.tNow = t > warm, t - warm
+				if RAID_TL then
+					hand.measuring, hand.tNow = true, t - t0
+				else
+					hand.measuring, hand.tNow = t > warm, t - warm
+				end
+				moonBuffs(hand, t - t0)
 				hand:step(m, room, now)
 			end
 		end
@@ -852,9 +926,13 @@ local function fight(classes: { string }, mode: string, holds: { [string]: strin
 			if #hands == 1 then
 				hands[1].total += math.max(0, hold - m.hp) -- (잘하는 손이 기술마다의 피해를 잰다 — 몸 풀기 동안에도)
 			end
-			if t > warm then
+			if (if RAID_TL then t0 ~= nil else t > warm) then
 				local d = math.max(0, hold - m.hp)
 				dealt += d
+				if RAID_TL then
+					local i = math.floor(t - TICK - t0 + 1e-9) + 1
+					tl[i] = (tl[i] or 0) + d
+				end
 				if #hands == 1 then
 					local id = hands[1].act and hands[1].act.id or "-"
 					by[id] = (by[id] or 0) + d
@@ -863,7 +941,7 @@ local function fight(classes: { string }, mode: string, holds: { [string]: strin
 			m.hp = hold
 		end
 	end
-	local out = { dps = dealt / secs, maxHp = m and m.maxHp or 0, heroes = {}, by = by, total = dealt, hand = hands[1] }
+	local out = { dps = dealt / secs, maxHp = m and m.maxHp or 0, heroes = {}, by = by, total = dealt, hand = hands[1], tl = tl }
 	for i, e in ps do
 		local h = e.s.hero
 		out.heroes[i] = { class = h.class, power = Hero.power(h), uses = hands[i].uses, filler = hands[i].plan.filler }
@@ -887,7 +965,7 @@ end
 -- ---------- 재기 ----------
 local SECS, WARM = RAID_SECS or RAID.secs, if RAID_EXPERT then math.max(RAID.warm, 40) else RAID.warm -- (잘하는 손은 처음 40초 동안 기술마다 써 보며 잰다 · LUNE_RAID_SECS)
 local result = {}
-for _, mode in (if RAID_EXPERT and RAID_ONLY then { "normal" } else { "normal", "hard" }) do -- (잘하는 손 · 한 직업만이면 한 번 — 난이도는 보스의 레벨만 다르다)
+for _, mode in (if RAID_MODE then { RAID_MODE } elseif RAID_EXPERT and RAID_ONLY then { "normal" } else { "normal", "hard" }) do -- (잘하는 손 · 한 직업만이면 한 번 — 난이도는 보스의 레벨만 다르다 · LUNE_RAID_MODE=hard면 그것만)
 	local m0 = B[mode]
 	result[mode] = { solo = {}, party = {} }
 	-- 혼자(제 버프만): 누르고 있는 기술은 짧게 · 길게 둘 다 재서 센 쪽을 파티에서 쓴다
@@ -975,6 +1053,41 @@ for _, mode in (if RAID_EXPERT and RAID_ONLY then { "normal" } else { "normal", 
 			print(("[EXPERT]   상태의 시간 %s · 판이 없는 피해(설치 · 소환 · 사출기 · 덧) %.0f%% · 강화판 %d번(평균 x%.3f) · 판마다 센 합 / 체력으로 잰 합 %.3f"):format(table.concat(stParts, " · "), (hd.by.other or 0) / math.max(1, all) * 100, hd.enhN, hd.enhSum / math.max(1, hd.enhN), all / math.max(1, hd.total)))
 		end
 		print(("[RAID] %s Lv.%d 혼자 %-10s | 초당 %7.0f | 전투력 %d | 보스기 %s(누르기 %s) | %s"):format(mode, (RAID_LV and RAID_LV[mode]) or m0.need, class, best.dps, h.power, tostring(h.filler), best.hold, usesText(h.uses)))
+		if RAID_TL then
+			-- 싸움을 시작하고 첫 n초의 초당 피해(극딜 구간) · 10초마다의 초당 피해
+			local function upTo(n: number): number
+				local s = 0
+				for i = 1, math.min(n, SECS) do
+					s += best.tl[i] or 0
+				end
+				return s / math.min(n, SECS)
+			end
+			local wins = {}
+			for i, n in { 10, 20, 30, 60, 120, SECS } do
+				if n <= SECS and (i < 6 or n > 120) then
+					table.insert(wins, ("%ds %.0f"):format(n, upTo(n)))
+				end
+			end
+			local per10 = {}
+			for b = 0, math.ceil(SECS / 10) - 1 do
+				local s = 0
+				for i = b * 10 + 1, math.min(SECS, b * 10 + 10) do
+					s += best.tl[i] or 0
+				end
+				table.insert(per10, ("%.0f"):format(s / 10))
+			end
+			local moon = "-"
+			if RAID_MOON then
+				local on = {}
+				for k in RAID_MOON do
+					table.insert(on, k)
+				end
+				table.sort(on)
+				moon = table.concat(on, ",")
+			end
+			print(("[TL] %s %-10s moon=%s | %s | aw@%.1f"):format(mode, class, moon, table.concat(wins, " · "), (best.hand and best.hand.awAt) or -1))
+			print(("[TL10] %s %-10s moon=%s | %s"):format(mode, class, moon, table.concat(per10, ",")))
+		end
 		-- 보스기 한 번에 들어간 피해 ÷ 설계의 한 번(전투력 x rate x (쓰는 시간 + 다시 쓰기 몫) x 스킬 레벨의 세기 x 보스기 1.5) — 1을 크게 넘으면 설계보다 세다
 		if RAID_AWAKEN then
 			-- awakening: damage dealt while it was the running skill (one use) -- and how many seconds of this class's own dps that is
@@ -1046,6 +1159,9 @@ for _, mode in { "normal", "hard" } do
 		break
 	end
 	local r = result[mode]
+	if not r then
+		continue -- (LUNE_RAID_MODE — 재지 않은 난이도)
+	end
 	local hp = r.party[1].maxHp
 	local loMin = hp / r.lo / 60
 	expect(RAID_LV ~= nil or loMin * 60 <= Weekly.DATA.time, ("%s: 가장 약한 직업 조합도 최대 출력이면 제한 시간 안에 깬다(%.1f분 ≤ %d분)"):format(mode, loMin, Weekly.DATA.time / 60))
