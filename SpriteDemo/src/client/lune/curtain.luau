@@ -5,6 +5,7 @@
 local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
+local ImgRetry = require(script.Parent.imgRetry)
 
 local Curtain = {}
 Curtain.OUT, Curtain.IN = 0.16, 0.26 -- 덮는 시간 · 걷는 시간(초)
@@ -112,6 +113,7 @@ function Curtain.images(roots: { Instance }, skip: Instance?): { string }
 				continue
 			end
 			if d:IsA("ImageLabel") or d:IsA("ImageButton") then
+				ImgRetry.fix(d) -- (받지 못해 다시 받은 그림을 ASSETS의 처음 주소로 지었으면 새 주소로 — 2026-12-11 S723 imgRetry.luau)
 				local image = (d :: any).Image
 				if image ~= "" and not seen[image] and not failed[image] then
 					seen[image] = true
@@ -153,7 +155,12 @@ function Curtain.load(roots: { Instance }, timeout: number?): (number, number, n
 	if not finished then
 		task.spawn(function()
 			pcall(function()
-				ContentProvider:PreloadAsync(pieces)
+				-- 받기에 실패한 그림(Failure · TimedOut): 주소를 바꿔 다시 받는다(2026-12-11 S723 — imgRetry.luau · 그 전에는 접속 내내 그 그림이 비었다)
+				ContentProvider:PreloadAsync(pieces, function(id, status)
+					if ImgRetry.bad(status) then
+						task.defer(ImgRetry.fail, id)
+					end
+				end)
 			end)
 			finished = true
 		end)

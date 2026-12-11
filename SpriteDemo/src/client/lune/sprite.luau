@@ -7,6 +7,7 @@ local ASSETS = require(data["assets.generated"])
 local DYE = require(data["dye.generated"])
 local Stage = require(script.Parent.stage)
 local Warm = require(script.Parent.warm)
+local ImgRetry = require(script.Parent.imgRetry) -- 받지 못해 다시 받은 판의 새 주소(2026-12-11 S723)
 
 -- 무기 · 로브 색(염색 — 2026-10-22 · 공방 design/dye.js): 영웅의 장에는 염색 판에서의 자리(8 · 9번째 수)가 있다.
 --  로브 = 몸의 점만 흰색으로 담은 판(DYE.body)에 그 색을 입혀 · 무기 = 그 색의 판(DYE.point[].page)을 그대로, 캐릭터 그림의 아이로 겹친다(자리 · 크기 · 보이기를 따른다)
@@ -118,7 +119,7 @@ local function layer(self, key: string, image: string?, color: Color3?)
 		o.Parent = self.label
 		self[key] = o
 	end
-	o.Image = ASSETS[image] or ""
+	o.Image = ImgRetry.of(ASSETS[image] or "")
 	self[key .. "C"] = color or WHITE
 	self.tint = nil -- 색 · 투명도를 다시 맞춘다
 end
@@ -193,7 +194,7 @@ function Sprite:set(clip: string, frame: number, x: number, y: number, dir: numb
 	end
 	if self.page ~= f[1] then
 		self.page = f[1]
-		label.Image = ASSETS[self.pages[f[1]]] or ""
+		label.Image = ImgRetry.of(ASSETS[self.pages[f[1]]] or "")
 	end
 	local w, h, dx, dy = f[4], f[5], f[6], f[7]
 	local px, py = math.floor(x + 0.5), math.floor(y + 0.5)
