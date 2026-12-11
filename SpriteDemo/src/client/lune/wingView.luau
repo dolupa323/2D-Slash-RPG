@@ -216,7 +216,20 @@ function WingView.event(sv, e)
 			if e.t then
 				ey.till = os.clock() + e.t
 			end
+		elseif e.r and e.lo and e.hi and (e.t or 0) > 0 then
+			-- 폭풍 중에 「일어나기」로 방에 다시 들어왔다(이 화면이 새로 생겼다): 눈을 지금 자리에서 그린다(2026-12-11 S719 점검)
+			sv.eye = { x = e.x or x, v = e.v or 0, r = e.r, lo = e.lo, hi = e.hi, at = os.clock(), till = os.clock() + e.t }
 		end
+	elseif k == "laneAt" then
+		local mk = sv.lane
+		if mk and tostring(mk.hero) == tostring(e.hero) then
+			mk.till = os.clock() + (e.t or 0)
+		elseif (e.t or 0) > 0 then
+			-- (위와 같다 — 다시 들어온 사람의 화면에 깃 · 바람길을 그린다)
+			sv.lane = { hero = e.hero, mob = e.mob, t = e.T or e.t, till = os.clock() + e.t, up = e.up or 80 }
+		end
+	elseif k == "calm" then
+		sv.eye, sv.lane = nil, nil
 	elseif k == "storm" then
 		local me = false
 		for _, p in (if sv.ctx.people then sv.ctx.people() else {}) do

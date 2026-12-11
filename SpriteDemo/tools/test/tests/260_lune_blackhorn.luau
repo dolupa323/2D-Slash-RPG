@@ -373,6 +373,15 @@ do
 	expect(ok, "신호를 모두 받아 그려도 오류가 없다 — " .. tostring(err))
 	expect(#bad == 0, "빈 색이 그림판이나 조각에 가지 않는다 — " .. table.concat(bad, " · "))
 	expect(shards >= 4 and floats >= 3, ("뿌리 · 잎 · 낙인의 조각이 튀고(%d) · 말이 뜬다(%d)"):format(shards, floats))
+	-- 뿌리 감기 중에 「일어나기」로 다시 들어왔다(화면이 새로 생겼다 — 2026-12-11 S719 점검 · 날개와 같은 실수): 다음 roots 신호로 막대를 새로 그린다
+	local sv2 = RootView.new(bv, { me = 7, words = G.words, sprouts = G.bind.sprouts, r = G.bind.r, float = function() end, people = function() return {} end })
+	local ok2, err2 = pcall(function()
+		RootView.event(sv2, { k = "roots", mob = 1, on = { true, false, false }, n = { 0.5, 0, 0 }, done = 0, need = 2, t = 6, T = 10 })
+		for _, fn in adds do
+			fn(canvas, 0.5)
+		end
+	end)
+	expect(ok2 and sv2.bind ~= nil and sv2.bind.t == 10 and sv2.need == 2, "다시 들어온 화면: 뿌리 신호로 뿌리 감기 막대를 새로 그린다 — " .. tostring(err2))
 end
 
 -- ---- ⑥ 조각의 색(shared/lune/fx.luau): 한쪽이 빠진 색 묶음이 와도 그림판에는 늘 색이 간다(S712 — 다른 화면이 같은 실수를 해도 매 장 오류가 나지 않게) ----

@@ -206,6 +206,11 @@ function RootView.event(sv, e)
 			bv:sound("boss_boom")
 		end
 	elseif k == "roots" then
+		if not sv.bind and (e.t or 0) > 0 then
+			-- 뿌리 감기 중에 「일어나기」로 방에 다시 들어왔다(이 화면이 새로 생겼다): 남은 초로 다시 그린다(2026-12-11 S719 점검 — 날개와 같은 실수)
+			sv.bind = { t = e.T or e.t, till = os.clock() + e.t }
+			sv.on, sv.n, sv.done, sv.need = {}, {}, 0, e.need or 1
+		end
 		if sv.bind then
 			sv.on, sv.n, sv.done, sv.need = e.on or {}, e.n or {}, e.done or 0, e.need or sv.need
 			if e.t then

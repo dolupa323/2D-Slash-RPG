@@ -149,7 +149,7 @@ function Root.boss(room, mob, heroes, dt: number, events): boolean
 			for i, f in b.fill do
 				n[i] = f / B.hold
 			end
-			table.insert(events, { type = "gim", k = "roots", mob = mob.id, on = on, n = n, done = done, t = math.max(0, b.t), need = need })
+			table.insert(events, { type = "gim", k = "roots", mob = mob.id, on = on, n = n, done = done, t = math.max(0, b.t), T = B.time, need = need }) -- (T = 전체 초: 다시 들어온 사람의 화면이 막대를 새로 그린다 — 2026-12-11)
 		end
 		if done >= need then
 			s.bind, s.bindT = nil, B.every

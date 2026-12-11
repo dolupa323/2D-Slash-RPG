@@ -9,13 +9,15 @@
 --    깃이 꽂힌 사람은 최대 체력의 self몫 · 다른 사람은 hit몫(트루 — 깃이 꽂힌 사람은 동료가 없는 쪽으로 · 동료는 그 반대쪽으로)
 --  · 날개의 분노(체력 20%)는 기믹이 아니라 phase(rage — 쉬는 틈이 짧아진다 · sim/room.luau)
 --  화면에 보내는 것(events type "gim"): eye(폭풍 — 초 · 눈의 자리 · 빠르기 · 반폭 · 방의 끝) · eyeAt(눈의 자리 · 빠르기 — SAY초마다 맞춘다) · storm(바람이 친 사람들) · crash(떨어짐 — 자리 · 휘청 초) ·
---   back(휘청이 끝남) · lane(깃 — 사람 · 초) · gust(바람길 — 사람 · 쪽 · 가운데 · 휩쓸린 수) · unlane(깃이 거둬짐) — client/lune/wingView.luau
+--   back(휘청이 끝남) · lane(깃 — 사람 · 초) · laneAt(깃 — 남은 초를 0.5초마다) · gust(바람길 — 사람 · 쪽 · 가운데 · 휩쓸린 수) · unlane(깃이 거둬짐) ·
+--   calm(보스가 사라져 폭풍이 걷힘) — client/lune/wingView.luau
 --  숫자는 모두 제가 정한 것(밸런스는 사용자 몫)
 local Hero = require(script.Parent.hero)
 local BossPat = require(script.Parent.bosspat)
 
 local Wing = {}
 local SAY = 0.25 -- 눈의 자리를 화면에 다시 알리는 틈(초)
+local LANE_SAY = 0.5 -- 검은 깃(남은 초)을 화면에 다시 알리는 틈(초)
 local HERO_W = 5
 local SPREAD = 120 -- 눈이 생기는 자리: 방 가운데에서 ± 이만큼
 
@@ -156,7 +158,8 @@ function Wing.boss(room, mob, heroes, dt: number, events): boolean
 		eye.sayT -= dt
 		if eye.sayT <= 0 then
 			eye.sayT = SAY
-			table.insert(events, { type = "gim", k = "eyeAt", mob = mob.id, x = eye.x, v = eye.v, t = math.max(0, eye.t) })
+			-- (반폭 · 방의 끝도 함께 — 폭풍 중에 「일어나기」로 방에 다시 들어온 사람의 화면이 이것으로 눈을 새로 그린다 · 2026-12-11 S719 점검)
+			table.insert(events, { type = "gim", k = "eyeAt", mob = mob.id, x = eye.x, v = eye.v, t = math.max(0, eye.t), r = eye.r, lo = eye.lo, hi = eye.hi })
 		end
 		if eye.t <= 0 then
 			-- 폭풍이 걷힌다: 날개가 눈의 자리로 떨어져 휘청
@@ -178,6 +181,12 @@ function Wing.boss(room, mob, heroes, dt: number, events): boolean
 			s.laneT = L.every
 		else
 			m.t -= dt
+			m.sayT = (m.sayT or LANE_SAY) - dt
+			if m.sayT <= 0 and m.t > 0 then
+				-- (깃이 꽂힌 사람 · 남은 초를 다시 알린다 — 「일어나기」로 다시 들어온 사람의 화면이 깃 · 바람길을 새로 그린다)
+				m.sayT = LANE_SAY
+				table.insert(events, { type = "gim", k = "laneAt", mob = mob.id, hero = m.id, t = m.t, T = L.time, up = L.up })
+			end
 			if m.t <= 0 then
 				local side = Wing.sideOf(mob.x, h.x, mob.dir)
 				local n = 0
@@ -207,7 +216,7 @@ function Wing.boss(room, mob, heroes, dt: number, events): boolean
 					return tostring(a) < tostring(c)
 				end)
 				local id = pick[room.rng:NextInteger(1, #pick)]
-				s.lane = { id = id, t = L.time }
+				s.lane = { id = id, t = L.time, sayT = LANE_SAY }
 				table.insert(events, { type = "gim", k = "lane", mob = mob.id, hero = id, t = L.time, up = L.up })
 			end
 		end
@@ -221,14 +230,24 @@ function Wing.boss(room, mob, heroes, dt: number, events): boolean
 	return false
 end
 
--- 솟은 동안은 맞지 않는다(직접 맞히는 것도 — sim/room.luau의 strike)
-function Wing.immune(room, mob): boolean
-	return mob.wing ~= nil and mob.wing.eye ~= nil
+-- 떨어지는 중인가: 폭풍이 걷힌 뒤 fall초(화면 위에서 바닥으로 내려오는 동안 — 그림 = BossPat.soarAlt)
+local function falling(room, mob): boolean
+	local s = mob.wing
+	return s ~= nil and s.crash > 0 and s.crash > part(room, mob, "eye").stagger.time
 end
 
--- 받는 피해: 떨어져 휘청이면 더 · 솟은 동안 0
+-- 솟은 동안 · 떨어지는 동안은 맞지 않는다(직접 맞히는 것도 — sim/room.luau의 strike)
+--  (2026-12-11 S719 점검: 떨어지는 0.4초에 하늘에 그려진 날개가 맞았다 — 바닥에 닿은 뒤부터 맞는다)
+function Wing.immune(room, mob): boolean
+	return mob.wing ~= nil and (mob.wing.eye ~= nil or falling(room, mob))
+end
+
+-- 받는 피해: 떨어져 휘청이면 더 · 솟은 동안 · 떨어지는 동안 0
 function Wing.dmgIn(room, mob, dmg: number): number
 	local s = mob.wing
+	if s and falling(room, mob) then
+		return 0
+	end
 	if s and s.crash > 0 then
 		return math.max(1, math.floor(dmg * part(room, mob, "eye").stagger.mul + 0.5))
 	end
@@ -245,6 +264,10 @@ function Wing.stop(room, mob, events)
 		return
 	end
 	clearLane(mob, events)
+	if s.eye then
+		-- (폭풍이 걷혔다고 화면에 알린다 — 시간이 다 돼 보스가 사라질 때 폭풍 그림이 남지 않게 · 2026-12-11 S719 점검)
+		table.insert(events, { type = "gim", k = "calm", mob = mob.id })
+	end
 	s.eye = nil
 	s.crash = 0
 end

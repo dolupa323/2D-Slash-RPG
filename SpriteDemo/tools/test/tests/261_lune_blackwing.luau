@@ -203,7 +203,13 @@ do
 	expect(math.abs(hurtOf(ev, outside.id) - per * ticks) <= ticks * 2, ("눈 밖의 사람은 tick마다 최대 체력의 22%% — %d / %d x %d"):format(hurtOf(ev, outside.id), per, ticks))
 	local cr = find(ev, "crash")
 	expect(cr ~= nil and m.state == "crash" and math.abs(m.x - 400) <= 1, "폭풍이 걷히면 날개가 눈의 자리(400)로 떨어진다")
-	expect(not Wing.immune(room, m), "떨어진 날개는 맞는다")
+	local at = find(ev, "eyeAt")
+	expect(at ~= nil and at.r == G.eye.r and at.lo ~= nil and at.hi ~= nil, "눈의 자리 신호에 반폭 · 방의 끝도 간다(다시 들어온 사람의 화면이 눈을 새로 그린다 — S719 점검)")
+	-- 떨어지는 fall초는 화면 위에서 내려오는 중 — 맞지 않는다(S719 점검: 하늘에 그려진 날개가 맞았다)
+	expect(Wing.immune(room, m), "떨어지는 동안(화면 위에서 내려오는 중)은 맞지 않는다")
+	eq(Wing.dmgIn(room, m, 100), 0, "떨어지는 동안 받는 피해 0")
+	run(room, heroes, G.eye.fall, nil, keep, m, nil, true)
+	expect(m.state == "crash" and not Wing.immune(room, m), "바닥에 닿은 날개는 맞는다")
 	eq(Wing.dmgIn(room, m, 100), math.floor(100 * G.eye.stagger.mul + 0.5), "휘청이는 동안 받는 피해 1.3배")
 	ev = {}
 	run(room, heroes, G.eye.fall + G.eye.stagger.time + 0.3, ev, keep, m, nil, true)
@@ -237,6 +243,8 @@ do
 	run(room, heroes, G.lane.time + 0.2, ev, keep, m, 450, true)
 	local gu = find(ev, "gust")
 	expect(gu ~= nil and gu.side == -1 and gu.n == 1, "바람이 깃이 꽂힌 사람 쪽(왼쪽)으로 — 한 사람만 휩쓸렸다")
+	local la = find(ev, "laneAt")
+	expect(count(ev, "laneAt") >= 8 and la.hero == a.id and la.T == G.lane.time and la.t > 0 and la.t < G.lane.time, ("깃의 남은 초를 0.5초마다 다시 알린다(%d번 — 다시 들어온 사람의 화면이 깃을 새로 그린다 · S719 점검)"):format(count(ev, "laneAt")))
 	expect(math.abs(hurtOf(ev, a.id) - math.floor(a.maxHp * G.lane.self)) <= 2, "깃이 꽂힌 사람은 최대 체력의 30%")
 	eq(hurtOf(ev, c.id), 0, "반대쪽의 동료는 맞지 않는다")
 	expect(m.wing.lane == nil and m.wing.laneT > G.lane.every - 1, "깃이 끝나고 다음 깃을 기다린다")
@@ -266,6 +274,17 @@ do
 	expect(gu ~= nil and gu.n == 2, "같은 쪽의 두 사람이 휩쓸렸다(높이 뜬 사람은 빼고)")
 	expect(math.abs(hurtOf(ev, mate.id) - math.floor(mate.maxHp * G.lane.hit)) <= 2, "같은 쪽에 선 동료는 최대 체력의 70%")
 	eq(hurtOf(ev, high.id), 0, "바람길 위(80점 넘게) 뜬 사람은 지나간다")
+end
+do
+	-- 시간이 다 돼(또는 사라져) 보스를 치우면 폭풍 · 깃을 거두고 화면에 알린다(S719 점검: 폭풍 그림이 9초까지 남았다)
+	local room, heroes, m = open(7, { 300, 600 })
+	m.wing.laneT = 999
+	m.wing.eyeT = 0.05
+	run(room, heroes, 0.3, nil, nil, m, 450, true)
+	expect(m.wing.eye ~= nil, "(폭풍이 일었다)")
+	room:bossAway(m)
+	local ev = room:step(heroes, DT)
+	expect(find(ev, "calm") ~= nil and m.wing.eye == nil, "보스를 치우면 폭풍이 걷혔다고 알린다")
 end
 do
 	-- 혼자면 깃이 없다
@@ -351,6 +370,22 @@ do
 		drawAll()
 	end)
 	expect(ok, "신호를 모두 받아 그려도 오류가 없다 — " .. tostring(err))
+	-- 폭풍 · 깃 중에 「일어나기」로 다시 들어왔다(화면이 새로 생겼다 — S719 점검): 다음 eyeAt · laneAt으로 눈 · 깃을 새로 그린다 · calm이면 지운다
+	local sv2 = WingView.new(bv, { me = 7, words = G.words, span = function() return 40, 860 end, float = function() end, people = function() return {} end })
+	local ok2, err2 = pcall(function()
+		WingView.event(sv2, { k = "eyeAt", mob = 1, x = 410, v = 36, t = 5, r = 40, lo = 72, hi = 824 })
+		expect(sv2.eye ~= nil and sv2.eye.r == 40 and sv2.eye.x == 410, "다시 들어온 화면: 눈의 자리 신호로 눈을 새로 그린다")
+		WingView.event(sv2, { k = "calm", mob = 1 })
+		expect(sv2.eye == nil, "폭풍이 걷혔다는 신호에 눈을 지운다")
+		WingView.event(sv2, { k = "laneAt", mob = 1, hero = 8, t = 3, T = 5, up = 80 })
+		expect(sv2.lane ~= nil and sv2.lane.hero == 8 and sv2.lane.t == 5, "다시 들어온 화면: 깃의 남은 초 신호로 깃 · 바람길을 새로 그린다")
+		WingView.event(sv2, { k = "laneAt", mob = 1, hero = 8, t = 2.5, T = 5, up = 80 })
+		expect(sv2.lane ~= nil and sv2.lane.t == 5, "같은 깃이면 남은 초만 맞춘다")
+		for _, fn in adds do
+			fn(canvas, 0.5)
+		end
+	end)
+	expect(ok2, "다시 들어온 화면도 오류가 없다 — " .. tostring(err2))
 	expect(#bad == 0, "빈 색이 그림판이나 조각에 가지 않는다 — " .. table.concat(bad, " · "))
 	expect(shards >= 4 and floats >= 4, ("폭풍 · 추락 · 바람길의 조각이 튀고(%d) · 말이 뜬다(%d)"):format(shards, floats))
 end

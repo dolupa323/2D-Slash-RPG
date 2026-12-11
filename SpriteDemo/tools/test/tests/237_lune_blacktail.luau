@@ -287,4 +287,26 @@ do
 	run(room, heroes, 0.2, ev, nil, m)
 	local dry = find(ev, "dry")
 	expect(dry ~= nil and dry.t == G.hard.spring.time, "하드: 샘이 더 빨리 마른다(" .. tostring(G.hard.spring.time) .. "초)")
+	ev = {}
+	run(room, heroes, 0.6, ev, nil, m)
+	local sp = find(ev, "spring")
+	expect(sp ~= nil and sp.T == G.hard.spring.time and sp.t > 0, "샘 신호에 전체 초(T)도 간다(다시 들어온 사람의 화면이 막대를 새로 그린다 — 2026-12-11 S719 점검)")
+end
+
+-- ---- ⑤ 화면: 샘이 마르는 중에 「일어나기」로 다시 들어왔다(화면이 새로 생겼다 — 2026-12-11 S719 점검 · 날개와 같은 실수) ----
+do
+	local SandView = req("Client/lune/sandView")
+	local adds = {}
+	local fx = { add = function(_, fn) table.insert(adds, fn) end, shards = function() end, rise = function() end }
+	local boss = { id = 1, x = 450, info = { y = FLOOR }, def = def }
+	local bv = { list = { { m = boss } }, fx = fx, sound = function() end }
+	local sv = SandView.new(bv, { me = 7, words = G.words, stones = G.spring.stones, r = G.spring.r, float = function() end, people = function() return {} end })
+	local canvas = setmetatable({}, { __index = function() return function() end end })
+	local ok, err = pcall(function()
+		SandView.event(sv, { k = "spring", mob = 1, on = { true, false }, n = 0.3, t = 6, T = 10, need = 2 })
+		for _, fn in adds do
+			fn(canvas, 0.5)
+		end
+	end)
+	expect(ok and sv.dry ~= nil and sv.dry.t == 10 and sv.count == 1, "다시 들어온 화면: 샘 신호로 마른 샘 막대를 새로 그린다 — " .. tostring(err))
 end

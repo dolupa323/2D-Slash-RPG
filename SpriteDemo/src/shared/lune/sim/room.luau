@@ -760,6 +760,11 @@ function Room:bossAway(mob)
 	end
 	self:bossSpotsOff(mob)
 	mob.chain, mob.chainPat, mob.quick, mob.aim, mob.alt = nil, 0, 1, 0, 0
+	if mob.wing then
+		-- 풀려난 검은 날개: 시간이 다 돼 사라질 때 폭풍 · 검은 깃을 거둔다(그림이 남지 않게 — 2026-12-11 S719 점검)
+		self.gimQ = self.gimQ or {}
+		Wing.stop(self, mob, self.gimQ)
+	end
 end
 
 -- 그 보스가 표시해 둔 자리들을 거둔다(묶여서 예고가 끊겼다 · 쓰러졌다 · 사라졌다)

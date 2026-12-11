@@ -135,7 +135,7 @@ function Sand.boss(room, mob, heroes, dt: number, events): boolean
 		d.sayT -= dt
 		if d.sayT <= 0 then
 			d.sayT = SAY
-			table.insert(events, { type = "gim", k = "spring", mob = mob.id, on = on, n = math.min(1, d.on / S.hold), t = math.max(0, d.t), need = need })
+			table.insert(events, { type = "gim", k = "spring", mob = mob.id, on = on, n = math.min(1, d.on / S.hold), t = math.max(0, d.t), T = S.time, need = need }) -- (T = 전체 초: 다시 들어온 사람의 화면이 막대를 새로 그린다 — 2026-12-11)
 		end
 		if d.on >= S.hold then
 			s.dry, s.springT = nil, S.every
