@@ -2272,7 +2272,6 @@ return {
 				{ "r11d2", "r11d3" },
 				{ "r11d3", "r11d4" },
 			},
-			closed = true,
 			art = {
 				img = "worldmap_r11.png",
 				at = {
@@ -2692,7 +2691,9 @@ return {
 			r6 = { 238, 190 },
 			r9 = { 340, 197 },
 			r10 = { 40, 132 },
+			r11 = { 183, 285 },
 		},
+		size = { w = 384, h = 336 },
 	},
 	artSize = { w = 384, h = 256 },
 	coach = {

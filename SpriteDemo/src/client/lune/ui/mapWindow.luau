@@ -361,7 +361,7 @@ function MapWindow.build(body: Frame, ctx, w: number, _h: number)
 		head:set(WM.WORLD.words.title)
 		headLv:set("")
 		name:set(info.name)
-		sub:set(info.sub)
+		sub:set(if info.subShort and Ui.measure(Lang.t(info.sub)) > sw then info.subShort else info.sub) -- (칸을 넘으면 짧은 줄 — 2026-12-11 S720)
 		link:set(linkShown(info))
 		mobHead:set("이 지역")
 		mobHead:show(info.mobs ~= "")
@@ -396,12 +396,15 @@ function MapWindow.build(body: Frame, ctx, w: number, _h: number)
 	-- 그림 위의 표시들을 다시 그린다(지역을 바꿨다 · 퀘스트나 내 자리가 바뀌었다 · 다른 장소를 골랐다)
 	-- 세계 보기(2026-11-19): 열린 지역을 모두 한 화면에
 	local function drawWorld()
+		local keepY = nil -- (세계 보기를 그대로 다시 그릴 때 — 파티원이 옮겼다 · 퀘스트가 바뀌었다 — 사람이 스크롤해 둔 자리를 지킨다. 새로 열 때만 내 지역으로)
 		if layer then
+			if layer.Name == "WorldScroll" then
+				keepY = (layer :: any).CanvasPosition.Y
+			end
 			layer:Destroy()
 		end
-		local group = Ui.group(art, 0, 0, MapWindow.ART_W, MapWindow.ART_H, "World")
-		group.ZIndex = 2
-		layer = group
+		local group: Frame -- (아래에서 그림의 높이를 안 뒤에 짓는다 — 그림이 틀보다 크면 세로로 스크롤하는 칸 안에)
+		local scroll: ScrollingFrame? = nil
 		worldTab:setOn(true)
 		if curTab then
 			if curTab.frame then
@@ -426,7 +429,40 @@ function MapWindow.build(body: Frame, ctx, w: number, _h: number)
 		local WA = WM.worldArt()
 		local artImg = if WA then ASSETS[WA.img] else nil
 		local T, Wd = if artImg then { w = WA.zone[1], h = WA.zone[2] } else WM.WORLD.tile, WM.WORLD.words
-		art.Image = artImg or ""
+		-- 세계 보기의 속 높이(2026-12-11 S720 — 대륙 그림이 4 x 3 칸으로 차서 아래로 한 줄 넓혔다 · 사용자 "이제 지역 다열릴거야"):
+		--  그림이 틀(ART_H)보다 크면(WA.size) · 그림이 없을 때 칸의 줄이 틀을 넘으면 세로로 스크롤한다(마우스 휠 · 손가락으로 끌기 — Ui.scroll). 아니면 그 전과 같다
+		local contentH = MapWindow.ART_H
+		if artImg then
+			contentH = math.max(contentH, if WA.size then WA.size.h else 0)
+		else
+			for _, t in tiles do
+				contentH = math.max(contentH, t.y + T.h + WM.WORLD.plateH + 6)
+			end
+		end
+		if contentH > MapWindow.ART_H then
+			art.Image = ""
+			local sc = Ui.scroll(art, 0, 0, MapWindow.ART_W, MapWindow.ART_H, contentH, 3)
+			sc.Name = "WorldScroll"
+			sc.ZIndex = 2
+			if artImg then
+				local pic = Instance.new("ImageLabel")
+				pic.Name = "WorldArt"
+				pic.BackgroundTransparency = 1
+				pic.BorderSizePixel = 0
+				pic.ResampleMode = Enum.ResamplerMode.Pixelated
+				pic.Size = UDim2.fromOffset(MapWindow.ART_W, contentH)
+				pic.Image = artImg
+				pic.Parent = sc
+			end
+			group = Ui.group(sc, 0, 0, MapWindow.ART_W, contentH, "World")
+			scroll = sc
+			layer = sc
+		else
+			art.Image = artImg or ""
+			group = Ui.group(art, 0, 0, MapWindow.ART_W, MapWindow.ART_H, "World")
+			layer = group
+		end
+		group.ZIndex = 2
 		local byId = {}
 		for _, t in tiles do
 			byId[t.id] = t
@@ -452,6 +488,7 @@ function MapWindow.build(body: Frame, ctx, w: number, _h: number)
 			plateX = WM.worldPlates(list, MapWindow.ART_W)
 		end
 		local mineId = nil
+		local focusY = nil -- (스크롤할 때 처음 보여 줄 칸의 위 끝 — 내가 있는 지역 · 없으면 가야 할 지역)
 		for _, t in tiles do
 			local tx, ty = t.x, t.y
 			if artImg then
@@ -463,6 +500,9 @@ function MapWindow.build(body: Frame, ctx, w: number, _h: number)
 			end
 			local cell = Ui.group(group, tx, ty, T.w, T.h + WM.WORLD.plateH, "Region_" .. t.id)
 			cell.ZIndex = 3
+			if t.here or (t.goal and focusY == nil) then
+				focusY = ty
+			end
 			local edge = if t.here then C.accent elseif t.goal then C.gold else C.lineHot
 			local pad = if t.here or t.goal then 2 else 1
 			local nameX, nameW = 0, T.w -- name / level text box (art mode: the plate width)
@@ -545,6 +585,13 @@ function MapWindow.build(body: Frame, ctx, w: number, _h: number)
 			end
 		end
 		showWorldSide(pickedRegion or mineId or tiles[1].id)
+		if scroll and keepY then
+			scroll.CanvasPosition = Vector2.new(0, math.clamp(keepY, 0, contentH - MapWindow.ART_H))
+		elseif scroll and focusY then
+			-- 처음 보여 줄 자리: 내가 있는 지역(없으면 가야 할 지역)의 칸과 이름표가 틀의 가운데쯤에 오게
+			local want = focusY + math.floor((T.h + WM.WORLD.plateH) / 2) - math.floor(MapWindow.ART_H / 2)
+			scroll.CanvasPosition = Vector2.new(0, math.clamp(want, 0, contentH - MapWindow.ART_H))
+		end
 		local bestText, bestNode = "", nil
 		if mineId then
 			bestText, bestNode = WM.recommendShort(mineId, level)

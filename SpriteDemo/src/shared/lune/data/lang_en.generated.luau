@@ -9907,5 +9907,6 @@ return {
 		["옛 대장간"] = "Old Smithy",
 		["창 집안"] = "Spear Clan",
 		["우리 집안이 창을 벼리던 대장간이오."] = "This is the smithy where my clan forged its spears.",
+		["아직 이르다"] = "Too early",
 	},
 }

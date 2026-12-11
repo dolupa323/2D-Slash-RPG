@@ -9906,5 +9906,6 @@ return {
 		["옛 대장간"] = "Vieja Herrería",
 		["창 집안"] = "Clan de la Lanza",
 		["우리 집안이 창을 벼리던 대장간이오."] = "Esta es la herrería donde mi clan forjaba sus lanzas.",
+		["아직 이르다"] = "Muy pronto",
 	},
 }

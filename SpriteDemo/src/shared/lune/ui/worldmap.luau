@@ -795,8 +795,8 @@ end
 WM.WORLD = {
 	tile = { w = 90, h = 60 }, -- 지역의 그림을 줄인 칸
 	plateH = 28, -- 칸 아래의 글(이름 · 레벨대)
-	at = { r1 = { 5, 8 }, city = { 100, 8 }, r2 = { 195, 8 }, r3 = { 290, 8 }, sea = { 5, 134 }, r6 = { 100, 134 }, r5 = { 195, 134 }, r4 = { 290, 134 }, r7 = { 5, 260 }, r9 = { 100, 260 }, r8 = { 195, 260 }, r10 = { 290, 260 } }, -- (r10 — 2026-12-10 S697 10지역을 열며 · r7 — 2026-12-01 밤 S573 7지역을 열며: 칸이 없으면 「세계」 보기 · 찾기에서 빠진다 · 대륙 그림이 있으면 그 자리는 그림의 spots · r9 · r8 — 2026-12-03 S606 8 · 9지역을 열며)
-	words = { title = "세계", here = "지금 여기", goal = "가야 할 곳", fit = "내 레벨에 맞는 지역", high = "아직 이르다 — Lv.%d부터", low = "지나온 지역", none = "마을", pick = "지역을 누르면 그 지역의 지도가 열린다",
+	at = { r1 = { 5, 8 }, city = { 100, 8 }, r2 = { 195, 8 }, r3 = { 290, 8 }, sea = { 5, 134 }, r6 = { 100, 134 }, r5 = { 195, 134 }, r4 = { 290, 134 }, r7 = { 5, 260 }, r9 = { 100, 260 }, r8 = { 195, 260 }, r10 = { 290, 260 }, r11 = { 5, 386 } }, -- (r11 — 2026-12-11 S720 11지역을 열며: 넷째 줄 · 칸의 줄이 틀을 넘으면 세계 보기가 세로로 스크롤한다 · r10 — 2026-12-10 S697 10지역을 열며 ·r7 — 2026-12-01 밤 S573 7지역을 열며: 칸이 없으면 「세계」 보기 · 찾기에서 빠진다 · 대륙 그림이 있으면 그 자리는 그림의 spots · r9 · r8 — 2026-12-03 S606 8 · 9지역을 열며)
+	words = { title = "세계", here = "지금 여기", goal = "가야 할 곳", fit = "내 레벨에 맞는 지역", high = "아직 이르다 — Lv.%d부터", highShort = "아직 이르다", low = "지나온 지역", none = "마을", pick = "지역을 누르면 그 지역의 지도가 열린다",
 		towns = "마을 · 쉼터 %d곳", hunts = "사냥터 %d곳", noArt = "지도 준비 중", hereLine = "지금: %s · %s", search = "찾기", noResult = "찾는 것이 없다", back = "세계" },
 }
 -- 세계 보기의 한 장(대륙의 그림 — 2026-11-19 · 공방 design/journey.js WORLDART.world): { img, zone = { 폭, 높이 }, spots = { [지역] = { x, y } } } · 그림이 없으면 nil(그때는 지역 지도의 축소 그림을 칸으로)
@@ -968,7 +968,9 @@ function WM.worldCard(rid: string, level: number, sceneKey: any)
 	if rests > 0 then
 		table.insert(counts, Wd.towns:format(rests))
 	end
-	return { name = r.name, sub = if lv ~= "" then ("%s · %s"):format(lv, word) else word, link = link, linkRoute = linkRoute, mobs = table.concat(counts, " · "), npcs = table.concat(towns, " · ") }
+	-- subShort = 칸에 다 들지 않을 때의 짧은 줄(2026-12-11 S720 — 11지역을 열자 영문 「Lv.190~200 · Too early — from Lv.190」이 칸 190점을 1점 넘었다: 레벨대가 이미 시작 레벨을 보여 주므로 뒤의 「— Lv.190부터」를 뺀다)
+	local short = if fit == "high" and lv ~= "" then ("%s · %s"):format(lv, Wd.highShort) else nil
+	return { name = r.name, sub = if lv ~= "" then ("%s · %s"):format(lv, word) else word, subShort = short, link = link, linkRoute = linkRoute, mobs = table.concat(counts, " · "), npcs = table.concat(towns, " · ") }
 end
 
 -- ---------- 찾기(2026-11-19 — 메이플 월드맵의 찾기: 맵 · 몬스터 · 주민의 이름으로) ----------

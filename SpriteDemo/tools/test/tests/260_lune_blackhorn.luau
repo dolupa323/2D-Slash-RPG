@@ -1,6 +1,6 @@
--- 「달의 계승자」 — 깨어난 검은 뿔: 11지역 단풍 계곡의 주간 보스(2026-12-10 S710 · 닫아 둔다 = 관리자만)
+-- 「달의 계승자」 — 깨어난 검은 뿔: 11지역 단풍 계곡의 주간 보스(2026-12-10 S710 · 2026-12-11 S720 사용자 "단풍도 바로열리는거야"로 지역과 함께 열었다 — 그 전: 관리자만)
 --  사용자 2026-12-10: (물음 「11지역에 보스를 넣을까요?」에) "설계마치면 바로작업도 들어가"
---  보는 것: ① 자료(문 = 단풍 아래(r11d4) · 방 잘린 뿌리 밑 · 보스 퀘스트 = 촌장 홍엽의 「깨어나는 골짜기」(첫 메인 뒤 Lv.190) · 관리자만 · 동작(Aether) · 기믹의 자세 · 보상 · 칭호 · 주화)
+--  보는 것: ① 자료(문 = 단풍 아래(r11d4) · 방 잘린 뿌리 밑 · 보스 퀘스트 = 촌장 홍엽의 「깨어나는 골짜기」(첫 메인 뒤 Lv.190) · 공개 · 동작(Aether) · 기믹의 자세 · 보상 · 칭호 · 주화)
 --   ② 뿌리 다시 감기: 뿔이 울부짖는 동안 맞지 않는다 · 살아 있는 사람 수만큼(셋까지) 뿌리 곁에 1.5초 — 뿔이 휘청(받는 피해 1.3배) · 못 하면 최대 체력의 85%(트루) · 혼자면 뿌리 하나
 --   ③ 붉은 낙인: 터지는 자리 안의 사람 수로 나눠 맞는다(모이면 산다) · 멀리 떨어진 사람은 맞지 않는다 · 혼자면 낙인이 없다
 --   ④ 하드: 뿌리 시간이 짧고 · 낙인에 맞은 사람은 8초 동안 회복을 받지 못한다
@@ -18,7 +18,7 @@ local DT = 1 / 20
 -- ---- ① 자료 ----
 local b = Weekly.boss("blackhorn")
 expect(b ~= nil and b.room == "r11fd" and b.quest == "wq16" and b.door.scene == "r11d4" and b.boxRoom == "wkbox_horn", "검은 뿔: 방 잘린 뿌리 밑 · 보스 퀘스트 · 문은 단풍 아래 · 보상의 방")
-expect(b ~= nil and b.dev == true, "닫아 둔 보스(release false — 관리자만 · 11지역이 닫혀 있다)")
+expect(b ~= nil and not b.dev, "공개한 보스(2026-12-11 S720 — 그 전 S710 ~ S719: release false = 관리자만)")
 expect(b ~= nil and b.normal.need == 190 and b.hard.need == 195, "노말 Lv.190 · 하드 Lv.195")
 local door
 for _, p in SCENES.scenes.r11d4.portals do
@@ -57,10 +57,10 @@ local A = def.story.anim
 expect(A.poses and A.poses.cry and A.poses.cry[1] == "roar" and A.poses.stagger and A.poses.stagger[1] == "death", "기믹의 자세: 울부짖음 = 포효의 한 장 · 휘청 = 쓰러짐의 한 장")
 local q = Quests.def("wq16")
 expect(q ~= nil and q.after == "r11m1" and q.giver == "leafelder" and q.lv == 190, "보스 퀘스트: 촌장 홍엽의 「깨어나는 골짜기」 — 첫 메인(r11m1) 뒤 Lv.190부터")
-expect(q ~= nil and q.playable == false, "닫아 둔 보스의 퀘스트는 받을 수 없다(release false)")
+expect(q ~= nil and q.playable ~= false, "보스 퀘스트를 받을 수 있다(2026-12-11 S720 — 그 전: 받을 수 없었다)")
 do
 	local hero = { alive = true, level = 190, quests = { r11m1 = { done = true, c = {} }, wq16 = { done = true, c = {} } }, rift = {} }
-	eq(Weekly.canEnter(hero, b, "normal", os.time()), nil, "보스 퀘스트를 끝낸 Lv.190은 노말에 들어간다(관리자가 열 때)")
+	eq(Weekly.canEnter(hero, b, "normal", os.time()), nil, "보스 퀘스트를 끝낸 Lv.190은 노말에 들어간다")
 	expect(Weekly.canEnter(hero, b, "hard", os.time()) ~= nil, "Lv.190은 하드에 못 들어간다(하드 Lv.195)")
 	hero.level = 195
 	eq(Weekly.canEnter(hero, b, "hard", os.time()), nil, "Lv.195은 하드에 들어간다")

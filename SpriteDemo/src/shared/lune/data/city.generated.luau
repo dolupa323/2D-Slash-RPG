@@ -268,7 +268,6 @@ return {
 				ask = "단풍골 마을로 가실래요?",
 				locked = "등대지기 창포 아저씨의 일부터 마치고 오세요. 그때 태워 드릴게요.",
 				soon = "이 비행선은 아직 뜨지 않아요. 뜨는 날이 오면 알려 드릴게요.",
-				closed = "이 비행선은 아직 뜨지 않아요. 뜨는 날이 오면 알려 드릴게요.",
 			},
 			{
 				id = "r11t_r10t",
@@ -1481,7 +1480,6 @@ return {
 				},
 				time = 1200,
 				potionCap = 20,
-				dev = true,
 				first = { parties = 3, title = "fc_blackhorn", mode = "hard" },
 			},
 			{

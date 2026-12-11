@@ -17,8 +17,8 @@ local N = req("ReplicatedStorage/shared/lune/config/numbers")
 pixelText.Register("small", KIT.font.small, {})
 
 -- ---- 1) 자료의 꼴 ----
-eq(#D.order, 13, "지역 열하나(2026-11-14 백석 도성 · 2026-11-21 태엽 고원 · 2026-12-03 얼음 산맥 · 은모래 사막 · 2026-12-09 구름 군도 · 2026-12-10 단풍 계곡 — 닫힌 지역)과 은달 항구 · 물마루 바다")
-eq(table.concat(D.order, " "), "r1 city r2 r3 r4 sea r5 r6 r7 r8 r9 r10 r11", "탭의 차례: 초승 고개 → 은달 항구 → 수정 숲 → 땅속 화롯골 → 만월성 → 물마루 바다 → 윤슬 호수 → 백석 도성 → 태엽 고원 → 얼음 산맥 → 은모래 사막 → 구름 군도 → 단풍 계곡(닫힌 지역은 관리자만 — 탭에서는 빠진다)")
+eq(#D.order, 13, "지역 열하나(2026-11-14 백석 도성 · 2026-11-21 태엽 고원 · 2026-12-03 얼음 산맥 · 은모래 사막 · 2026-12-09 구름 군도 · 2026-12-10 단풍 계곡 — 2026-12-11 S720에 열었다)과 은달 항구 · 물마루 바다")
+eq(table.concat(D.order, " "), "r1 city r2 r3 r4 sea r5 r6 r7 r8 r9 r10 r11", "탭의 차례: 초승 고개 → 은달 항구 → 수정 숲 → 땅속 화롯골 → 만월성 → 물마루 바다 → 윤슬 호수 → 백석 도성 → 태엽 고원 → 얼음 산맥 → 은모래 사막 → 구름 군도 → 단풍 계곡(닫힌 지역이 생기면 관리자만 — 탭에서는 빠진다)")
 expect(D.regions.r7 and D.regions.r7.closed == nil, "태엽 고원은 열린 지역(2026-11-21에 닫아 두었다가 2026-12-01 밤 S573에 열었다 — world.js CLOSED_REGIONS)")
 expect(D.regions.r6 and D.regions.r6.closed == nil, "백석 도성은 열린 지역(2026-11-14에 닫아 두었다가 2026-11-27에 열었다 — world.js CLOSED_REGIONS)")
 for _, rid in D.order do
@@ -755,6 +755,7 @@ do
 	local texts = {} -- 만들어진 글들(이름 → 값)
 	local hits = {} -- 누를 수 있는 것들: [틀의 이름] = 눌렀을 때 부르는 것
 	local mapButtons = {} -- 단추들(길찾기 — 2026-11-19)
+	local scrolls = {} -- 세로로 스크롤하는 칸들(세계 보기 — 2026-12-11 S720)
 	local made = 0
 	local partyDots = 0 -- 파티원의 금빛 점(2026-10-18)
 	local function frame(name: string?, parent)
@@ -775,6 +776,12 @@ do
 		measure = function(text: string, font: string?) return (pixelText.Measure(text, font or "small")) end,
 		box = function(parent, x, y, w, h) expect(w > 0 and h > 0, "네모의 크기가 0보다 크다") return frame("Box", parent) end,
 		group = function(parent, x, y, w, h, name) return frame(name, parent) end,
+		scroll = function(parent, x, y, w, h, contentH) -- (세계 보기가 세로로 스크롤한다 — 2026-12-11 S720 대륙 그림을 한 줄 넓힘)
+			local f = frame("Scroll", parent)
+			f.view, f.contentH, f.CanvasPosition = h, contentH, Vector2.new(0, 0)
+			table.insert(scrolls, f)
+			return f
+		end,
 		text = function(parent, text, x, y, width, opts)
 			local item = { value = text, shown = true, width = width, lines = (opts and opts.lines) or 1, font = (opts and opts.font) or "small" }
 			function item.set(_, v) item.value = v end
@@ -872,6 +879,34 @@ do
 		hits["tab:세계"]()
 		for _, id in WM.worldRegions() do
 			expect(hits["Hit_" .. id] ~= nil, "세계 보기: 누를 수 있는 지역 칸 " .. id)
+		end
+		-- 대륙 그림이 틀보다 길다(2026-12-11 S720 — 4 x 3 칸이 차서 아래로 한 줄 넓혔다 · 단풍 계곡은 넷째 줄): 세로로 스크롤하고, 처음에는 내가 있는 지역이 보인다
+		do
+			local ASSETS3 = req("ReplicatedStorage/shared/lune/data/assets.generated")
+			local W = WM.worldArt()
+			expect(W ~= nil and W.size ~= nil and W.size.h > WM.ART_H and W.size.w == WM.ART_W, "대륙 그림은 폭이 지역 그림과 같고 더 길다(" .. tostring(W and W.size and W.size.h) .. ")")
+			expect(ASSETS3[W and W.img or ""] ~= nil, "대륙 그림이 올라가 있다")
+			local sc = scrolls[#scrolls]
+			expect(sc ~= nil and not sc.destroyed and sc.view == WM.ART_H and sc.contentH == (W and W.size and W.size.h), "세계 보기: 틀(256) 안에서 그림 높이만큼 세로로 스크롤한다")
+			eq(sc and sc.CanvasPosition.Y, 0, "초승달 마을에 있으면 맨 위(초승 고개는 첫 줄)")
+			expect(hits["Hit_r11"] ~= nil, "세계 보기: 단풍 계곡의 칸(넷째 줄)")
+			-- 사람이 스크롤해 둔 자리: 다시 그려도(파티원이 옮겼다 · 퀘스트가 바뀌었다 — view.refresh) 그대로
+			sc.CanvasPosition = Vector2.new(0, 40)
+			view.draw() -- (refresh는 바뀐 것이 있을 때만 그린다 — 바뀐 셈 치고 바로 그린다)
+			local sc2 = scrolls[#scrolls]
+			expect(sc2 ~= sc and sc.destroyed and sc2.CanvasPosition.Y == 40, "다시 그려도 스크롤해 둔 자리를 지킨다(" .. tostring(sc2 and sc2.CanvasPosition.Y) .. ")")
+			-- 새로 열 때는 내가 있는 지역으로: 단풍골 마을에서 지역 지도 → 「세계」
+			state.scene = "r11t"
+			hits["Hit_r1"]()
+			hits["tab:세계"]()
+			sc = scrolls[#scrolls]
+			local s11 = W and W.spots.r11
+			local want = s11 and math.clamp(s11[2] - W.zone[2] / 2 + math.floor((W.zone[2] + WM.WORLD.plateH) / 2) - WM.ART_H / 2, 0, W.size.h - WM.ART_H)
+			expect(sc ~= sc2 and want ~= nil and want > 0 and math.abs(sc.CanvasPosition.Y - want) <= 1, ("단풍골 마을에서 세계 보기를 열면 단풍 계곡이 보이게 내려서 연다(%s · 바라는 %s)"):format(tostring(sc and sc.CanvasPosition.Y), tostring(want)))
+			state.scene = "town"
+			hits["Hit_r1"]()
+			hits["tab:세계"]()
+			eq(scrolls[#scrolls].CanvasPosition.Y, 0, "초승달 마을로 돌아와 다시 열면 맨 위")
 		end
 		eq(sideName(), WM.region("r1").name, "세계 보기: 오른쪽 글 칸은 내가 있는 지역")
 		hits["enter:Hit_r3"]()

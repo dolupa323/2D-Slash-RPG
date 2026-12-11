@@ -31,8 +31,8 @@ expect(closed.r7 == nil, "7지역 태엽 고원은 열렸다(2026-12-01 밤 S573
 expect(closed.r8 == nil, "8지역 얼음 산맥은 열렸다(2026-12-03 S606 사용자 \"탈것들도 수정하고, 8,9지역, 보스도 바로 공개여\")")
 expect(closed.r9 == nil, "9지역 은모래 사막은 열렸다(2026-12-03 S606 — 같은 말)")
 expect(closed.r10 == nil, "10지역 구름 군도는 열렸다(2026-12-09 S697 사용자 \"바로 열리면 되는거야 이지역은\")")
-expect(closed.r11 == true, "11지역 단풍 계곡은 닫힌 지역(2026-12-10 — 짓는 동안 · 사용자가 확인하고 연다)")
-eq(closedN, 1, "지금 닫힌 지역은 단풍 계곡 하나(2026-12-10 · 그 전 12-09 S697부터 없었다 · S694 ~ S696 = 구름 군도 하나)")
+expect(closed.r11 == nil, "11지역 단풍 계곡은 열렸다(2026-12-11 S720 사용자 \"단풍도 바로열리는거야 이제 지역 다열릴거야\")")
+eq(closedN, 0, "지금 닫힌 지역은 없다(2026-12-11 S720 · 그 전 12-10 ~ 12-11 = 단풍 계곡 하나 · 앞으로 새 지역은 짓는 대로 바로 연다)")
 -- 아래 ①~⑨는 닫힌 지역이 있을 때만 본다(다음 지역을 닫힌 채 더하면 world.js CLOSED_REGIONS → 지도 자료의 closed — 그때 위의 수와 아래의 「닫힌 맵」 목록을 그 지역의 것으로 바꾼다)
 if closedN > 0 then
 
@@ -390,7 +390,8 @@ do
 			if s and W then
 				local h = W.zone[2]
 				expect(s[1] - W.zone[1] / 2 >= 0 and s[1] + W.zone[1] / 2 <= D.artSize.w + 6 and s[2] - h / 2 >= 0, "누르는 칸이 그림 안에: " .. rid)
-				expect(s[2] - h / 2 + h + 1 + WM.WORLD.plateH - 2 <= D.artSize.h, ("이름표가 그림의 아래 끝 안에: %s (%d)"):format(rid, s[2] - h / 2 + h + 1 + WM.WORLD.plateH - 2))
+				local artH = if W.size then W.size.h else D.artSize.h -- (2026-12-11 S720: 대륙 그림이 지역 그림보다 길 수 있다 — 세계 보기가 세로로 스크롤한다)
+				expect(s[2] - h / 2 + h + 1 + WM.WORLD.plateH - 2 <= artH, ("이름표가 그림의 아래 끝 안에: %s (%d)"):format(rid, s[2] - h / 2 + h + 1 + WM.WORLD.plateH - 2))
 			end
 		end
 	end
