@@ -310,8 +310,88 @@ do
 	local ev = {}
 	run(room, heroes, 0.2, ev, nil, m, 450, true)
 	local eye = find(ev, "eye")
-	expect(eye ~= nil and eye.r == G.hard.eye.r and math.abs(eye.v) == G.hard.eye.speed, ("하드: 눈이 좁고(%d) 빠르다(%d)"):format(G.hard.eye.r, G.hard.eye.speed))
+	expect(eye ~= nil and eye.r == G.hard.eye.r and m.wing.eye ~= nil and math.abs(m.wing.eye.v) == G.hard.eye.speed, ("하드: 눈이 좁고(%d) 빠르다(%d)"):format(G.hard.eye.r, G.hard.eye.speed))
 	eq(Wing.part(room, m, "lane").every, G.hard.lane.every, "하드: 깃이 더 자주")
+end
+
+-- ---- ⑦ 어디에 서 있었든 피할 수 있다(2026-12-11 사용자 "피할수있게 패턴만들어야해") ----
+--  폭풍의 눈: 사람들이 눈을 보고 곧장 달려간다(0.6초 뒤부터 · 달리기 92점/초 · 눈 안이면 눈의 가운데를 따라간다) → 폭풍 내내 한 번도 맞지 않는다
+do
+	local GAME = req("ReplicatedStorage/shared/lune/config/game")
+	local cases = { { 37 }, { 859 }, { 37, 859 }, { 37, 120, 859 }, { 300, 859 }, { 37, 448 } }
+	local worst = 0
+	for _, mode in { "normal", "hard" } do
+		for ci, xs in cases do
+			for seed = 1, 6 do
+				local room, heroes, m = open(100 + ci * 10 + seed, xs, if mode == "hard" then "hard" else nil)
+				m.wing.laneT = 999
+				m.wing.eyeT = 0.01
+				local hurt, seen, wait = 0, false, 0
+				for _ = 1, math.floor((G.eye.time + 1) / DT) do
+					local e = m.wing.eye
+					if e then
+						seen = true
+						wait += DT
+					end
+					for _, p in heroes do
+						p.hp = p.maxHp
+						p.invuln = math.max(0, p.invuln - DT)
+						if e and wait > 0.6 then
+							local d = e.x - p.x
+							local step = GAME.RUN * DT
+							p.x += if math.abs(d) <= step then d else (if d > 0 then step else -step)
+						end
+					end
+					m.rest = 99
+					for _, ev in room:step(heroes, DT) do
+						if ev.type == "hurt" then
+							hurt += ev.dmg
+						end
+					end
+				end
+				expect(seen, "(폭풍이 일었다)")
+				if hurt > 0 then
+					worst += 1
+					expect(false, ("%s · 처음 자리 %s · 씨앗 %d: 눈으로 곧장 달려갔는데 %d 맞았다"):format(mode, table.concat(xs, ","), seed, hurt))
+				end
+			end
+		end
+	end
+	eq(worst, 0, "방 끝 · 양 끝에 갈라 서 있어도 눈으로 곧장 달려가면 한 번도 맞지 않는다(노말 · 하드 · 여섯 가지 자리 · 씨앗 여섯)")
+end
+--  바람길 + 급강하: 급강하(예고 · 날아오는 중)에는 깃이 터지지 않고, 내려앉은 뒤 1.2초는 남는다
+do
+	local room, heroes, m = open(8, { 120, 700 })
+	local a = pair(heroes, 120)
+	m.wing.eyeT = 999
+	m.wing.lane = { id = a.id, t = 0.2, sayT = 0.5 }
+	local dive
+	for i, p in def.story.patterns do
+		if p.id == "dive" then
+			dive = i
+		end
+	end
+	room:bossBegin(m, dive, nil, a)
+	expect(Wing.leapBusy(m), "(급강하 예고 중)")
+	local gust, minT = nil, 99
+	for _ = 1, math.floor(3 / DT) do
+		for _, p in heroes do
+			p.hp = p.maxHp
+			p.invuln = 99 -- (급강하에 맞아 쓰러지면 깃이 걷힌다 — 여기서는 깃의 초만 본다)
+		end
+		for _, ev in room:step(heroes, DT) do
+			if ev.type == "gim" and ev.k == "gust" then
+				gust = ev
+			end
+		end
+		if Wing.leapBusy(m) and m.wing.lane then
+			minT = math.min(minT, m.wing.lane.t)
+		end
+		if not Wing.leapBusy(m) then
+			break
+		end
+	end
+	expect(gust == nil and m.wing.lane ~= nil and m.wing.lane.t >= 1.2 - 1e-6 and minT >= 1.2 - 1e-6, ("급강하가 끝날 때까지 깃이 터지지 않고 1.2초가 남는다(남은 %.2f초 · 바람길 %s · 가장 적게 남은 %.2f초)"):format(m.wing.lane and m.wing.lane.t or -1, tostring(gust ~= nil), minT))
 end
 
 -- ---- ⑤ 화면(client/lune/wingView.luau) ----
