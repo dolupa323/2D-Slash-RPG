@@ -9826,5 +9826,11 @@ return {
 		["낮은 단계로는 옮기지 못한다"] = "No se puede pasar a un nivel inferior",
 		["옮길 장비의 별이 더 높아야 한다"] = "El equipo de origen debe tener más estrellas",
 		["받을 장비가 이미 그만큼 세다"] = "El equipo de destino ya es así de fuerte",
+		["뿔 올려치기"] = "Gancho de Cuerno",
+		["뿔 돌진"] = "Embestida de Cuerno",
+		["박힌 뿔"] = "Cuerno Atascado",
+		["도약 내려찍기"] = "Aplastamiento en Salto",
+		["되돌아 돌진"] = "Embestida de Vuelta",
+		["땅울림 도약"] = "Salto Sísmico",
 	},
 }

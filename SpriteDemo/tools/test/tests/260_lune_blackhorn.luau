@@ -30,13 +30,22 @@ expect(door ~= nil and door.done == "wq16", "단풍 아래의 보스 문")
 local def = COMBAT.mobs.blackhorn
 local G = def.story.gimmick
 expect(G ~= nil and G.mod == "root" and #G.bind.sprouts == 3, "기믹: 뿌리 셋 · 붉은 낙인")
-expect(def.speed == 0, "걷지 않고 돌아보기만 한다")
+expect(def.speed > 0 and def.story.keep < 999, "걷는다 — 땅에 박혀 서 있지 않다(2026-12-11 S718 사용자 \"보스들 다 땅에박혀있고 다 잔재랑똑같아\")")
+do
+	local kinds = {}
+	for _, p in def.story.patterns do
+		if p.dash then kinds.dash = true end
+		if p.leap then kinds.leap = true end
+		expect(not p.spots, "서서 바닥에 표시를 뿌리는 패턴(잔재의 꼴)이 없다 — " .. p.id)
+	end
+	expect(kinds.dash and kinds.leap, "내달리고(돌진) · 뛰어오른다(도약)")
+end
 local scene = SCENES.scenes.r11fd
 for _, sx in G.bind.sprouts do
 	expect(sx > 32 and sx < scene.w * 16 - 32, "뿌리는 방 안 — " .. sx)
 end
 local char = CHARS.chars[def.sprite]
-for _, clip in { "idle", "gore", "whip", "cast", "stomp", "roar", "death" } do
+for _, clip in { "idle", "run", "gore", "upper", "charge", "stuck", "leap", "roar", "death" } do
 	expect(char and char.clips[clip] ~= nil, "동작 그림 " .. clip)
 end
 for _, p in def.story.patterns do
@@ -185,7 +194,7 @@ do
 	expect(roots ~= nil and roots.need == 2, "뿌리의 찬 몫이 화면에 간다")
 	ev = {}
 	run(room, heroes, G.bind.stagger.time + 0.3, ev, keep, m)
-	expect(find(ev, "back") ~= nil and m.state == "idle", "휘청이 끝나면 다시 선다")
+	expect(find(ev, "back") ~= nil and (m.state == "idle" or m.state == "run"), "휘청이 끝나면 다시 선다(S718부터 걷는다 — 곧바로 다가오기도 한다)")
 end
 do
 	-- 못 하면 「검은 울음」(85% — 트루 데미지)
@@ -386,4 +395,60 @@ do
 	}, { __index = function() return function() end end })
 	local ok, err = pcall(function() f.draw(canvas, false) end)
 	expect(ok and bad == 0 and got > 0, ("빠진 색 묶음의 조각도 있는 색으로 그린다(색 %d · 빈 색 %d) — %s"):format(got, bad, tostring(err)))
+end
+
+-- ---- ⑦ 다시 지은 몸(2026-12-11 S718 — 사용자 "보스들 다 땅에박혀있고 다 잔재랑똑같아"): 걷는다 · 돌진은 벽까지 가서 뿔이 박힌다(돌아보지 않는다) · 도약은 겨눈 사람의 자리에 내려앉는다 ----
+do
+	local function patIdx(id: string): number
+		for i, p in def.story.patterns do
+			if p.id == id then
+				return i
+			end
+		end
+		error("없는 패턴 " .. id)
+	end
+	-- 걷기: 쉬는 동안 가장 가까운 사람에게 다가간다(서는 거리 keep 앞에서 멈춘다)
+	local room, heroes, m = open(7, { 700 })
+	m.root.brandT, m.root.bindT = 999, 999
+	local hero = next(heroes) and heroes[next(heroes)]
+	local x0 = m.x
+	run(room, heroes, 2, nil, { [hero.id] = 700 }, m)
+	expect(m.x > x0 + 40, ("쉬는 동안 걸어 다가온다(%d → %d)"):format(x0, m.x))
+	-- 돌진 → 박힌 뿔
+	room, heroes, m = open(8, { 250 })
+	m.root.brandT, m.root.bindT = 999, 999
+	hero = heroes[next(heroes)]
+	m.x, m.dir, m.rest = 600, 1, 0
+	room:bossStart(m, patIdx("rush"), hero)
+	local sawDash, stuckDir, wall = false, nil, nil
+	for _ = 1, math.floor(6 / DT) do
+		hero.x, hero.y = 250, FLOOR
+		hero.hp = math.max(hero.hp, 1)
+		room:step(heroes, DT)
+		local p = def.story.patterns[m.pat]
+		if m.state == "dash" then
+			sawDash = true
+		elseif p and p.id == "stuck" and stuckDir == nil then
+			stuckDir, wall = m.dir, m.x
+		end
+	end
+	expect(sawDash, "돌진: 내달린다")
+	expect(wall ~= nil and math.abs(wall - m.a) <= 1, ("돌진은 사람을 지나 벽(%d)까지 간다 — 멈춘 자리 %s"):format(m.a, tostring(wall)))
+	expect(stuckDir == -1, "박힌 뿔은 사람이 등 뒤에 있어도 돌아보지 않는다(내달린 쪽을 본다)")
+	-- 도약: 겨눈 사람의 자리에 내려앉는다
+	room, heroes, m = open(9, { 300 })
+	m.root.brandT, m.root.bindT = 999, 999
+	hero = heroes[next(heroes)]
+	m.x, m.rest = 600, 0
+	room:bossStart(m, patIdx("leap"), hero)
+	local landed = nil
+	for _ = 1, math.floor(3 / DT) do
+		hero.x, hero.y = 300, FLOOR
+		hero.hp = math.max(hero.hp, 1)
+		room:step(heroes, DT)
+		if m.landed and landed == nil then
+			landed = m.x
+		end
+	end
+	expect(landed ~= nil and math.abs(landed - 300) <= 2, ("도약은 겨눈 사람의 자리(300)에 내려앉는다 — %s"):format(tostring(landed)))
 end

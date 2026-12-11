@@ -9827,5 +9827,11 @@ return {
 		["옮길 장비의 별이 더 높아야 한다"] = "The source gear needs more stars",
 		["받을 장비가 이미 그만큼 세다"] = "The target gear is already that strong",
 		["깊은 골짜기를 소리 없이 걷는다는 장화. 밟은 자리에 붉은 잎이 떨어진다."] = "Boots said to cross the deep valley without a sound. Red leaves fall wherever you step.",
+		["뿔 올려치기"] = "Horn Uppercut",
+		["뿔 돌진"] = "Horn Charge",
+		["박힌 뿔"] = "Stuck Horn",
+		["도약 내려찍기"] = "Leaping Crash",
+		["되돌아 돌진"] = "Return Charge",
+		["땅울림 도약"] = "Quake Leap",
 	},
 }

@@ -1106,7 +1106,7 @@ function Room:bossBegin(mob, i: number, quick: number?, target)
 	mob.slide = if quick then mob.chainStep or 0 else 0
 	if S.fixed then
 		mob.dir = p.side or mob.dir -- 걷지도 돌아보지도 않는 보스(용암 거인): 패턴이 쪽을 정한다(왼팔 · 오른팔)
-	elseif target then
+	elseif target and not p.still then -- (still = 돌아보지 않는 패턴 — 깨어난 검은 뿔의 「박힌 뿔」: 내달린 쪽을 본 채 뿔을 뽑는다 · 2026-12-11 S718)
 		local dx = target.x - mob.x
 		if dx ~= 0 then
 			mob.dir = sign(dx)
