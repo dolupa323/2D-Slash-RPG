@@ -24,6 +24,7 @@ local Pass = require(script.Parent.pass)
 local RIDE = require(lune.data["ride.generated"])
 local Gacha = require(script.Parent.gacha) -- 뽑기 상자(2026-11-07)
 local Tele = require(script.Parent.tele) -- 순간이동의 돌(2026-12-07 S674)
+local N = require(lune.config.numbers) -- 레벨 상한(Lv.200은 경험치 쿠폰을 쓰지 않는다 — 2026-12-11 S721)
 
 local Cash = {}
 Cash.REC_KEEP = 200
@@ -889,6 +890,11 @@ function Cash.use(h, acct, def): (boolean?, string?)
 		c.store += 1
 		return true, "창고가 늘었다"
 	elseif def.kind == "bmExp" then
+		if h.level >= N.LEVEL_CAP then
+			-- (2026-12-11 S721: Lv.200은 경험치가 들어오지 않는다(Hero.gainXp) — 전에는 써지고 30분이 그냥 흘렀다(루나로 산 것이 헛되이 없어졌다).
+			--  쓰지 않으면 쿠폰은 가방에 남는다 — 창고에 넣어 다른 캐릭터가 쓸 수 있다)
+			return nil, "Lv.200은 경험치를 더 얻을 수 없다"
+		end
 		if (h.expLeft or 0) + R.exp.add > R.exp.cap then
 			return nil, ("더 쌓을 수 없다(%d시간까지)"):format(R.exp.cap // 3600)
 		end

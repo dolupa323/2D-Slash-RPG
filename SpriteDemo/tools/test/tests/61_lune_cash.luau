@@ -156,6 +156,18 @@ end
 local over = Cash.use(h2, acct, Items.goods("bm_exp"))
 expect(not over, "3시간을 넘게 쌓지 않는다")
 expect(h2.expLeft <= Cash.RULES.exp.cap, "3시간 안")
+-- Lv.200(상한)은 경험치를 받지 않는다(Hero.gainXp) — 쿠폰을 쓰지 않는다(쓰면 루나로 산 것이 헛되이 없어졌다 · 2026-12-11 S721)
+do
+	local capN = req("ReplicatedStorage/shared/lune/config/numbers").LEVEL_CAP
+	local top = Hero.new("cap200", "axion")
+	top.level, top.expLeft = capN, 0
+	local okTop, whyTop = Cash.use(top, acct, Items.goods("bm_exp"))
+	expect(not okTop and whyTop ~= nil and string.find(whyTop, "Lv.200", 1, true) ~= nil, "Lv.200은 경험치 쿠폰을 쓰지 않는다: " .. tostring(whyTop))
+	eq(top.expLeft, 0, "Lv.200: 쿠폰의 시간이 붙지 않는다")
+	top.level = capN - 1
+	expect(Cash.use(top, acct, Items.goods("bm_exp")), "Lv.199는 쓴다")
+	eq(top.expLeft, Cash.RULES.exp.add, "Lv.199: 30분")
+end
 -- 드롭률 쿠폰(2026-10-27 사용자: "달빛상점에 경험치 쿠폰같이 드롭률 쿠폰도똑같이 살수있게 만들자") — 경험치 쿠폰과 같은 꼴 · 드롭률 패스와 더한다
 eq(Cash.dropMul(h2), 1, "드롭률 쿠폰 없이는 1배")
 expect(Cash.use(h2, acct, Items.goods("bm_drop")), "드롭률 쿠폰")

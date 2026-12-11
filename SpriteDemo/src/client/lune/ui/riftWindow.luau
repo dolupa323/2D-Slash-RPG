@@ -66,6 +66,8 @@ function RiftWindow.build(body: Frame, ctx, w: number, _h: number)
 	local left = Ui.text(body, "", 0, 2, w, { align = "right", color = C.accent })
 	local rows = {}
 	local entering = false -- 「입장」의 답을 기다리는 중
+	local me0 = ctx.me()
+	local level0 = if me0 then me0.level else 1 -- (창을 열 때의 레벨 — 보상 줄은 그때 한 번 짓는다)
 	for i, t in D.tiers do
 		local y = S.top + (i - 1) * S.row
 		local by = y - 3 -- 「입장」은 이름 줄의 오른쪽(아래 두 줄 = 몬스터 · 보상이 창의 폭을 다 쓴다)
@@ -87,11 +89,14 @@ function RiftWindow.build(body: Frame, ctx, w: number, _h: number)
 		local my = by + Ui.M.button + 3
 		Ui.text(body, RiftWindow.mobsShown(t, w), 0, my, w, { color = C.dim })
 		local py = my + 16
-		-- 완료 보상: 경험치 · [달돈] · [달가루] · 장비 n%
-		local xpText = ("%s %s"):format(XP, Format.short(t.pay.xp))
+		-- 완료 보상: 경험치 · [달돈] · [달가루] · 장비 n% (Lv.200은 경험치를 받지 않는다 — 그 조각을 적지 않는다 · 2026-12-11 S721)
 		local x = 0
-		Ui.text(body, xpText, x, py, w, { color = C.gold })
-		x += Ui.measure(xpText) + 10
+		local xpN = Rift.riftXp(t, level0)
+		if xpN > 0 then
+			local xpText = ("%s %s"):format(XP, Format.short(xpN))
+			Ui.text(body, xpText, x, py, w, { color = C.gold })
+			x += Ui.measure(xpText) + 10
+		end
 		Ui.smallIcon(body, "coin", x - 3, py - 4)
 		x += 16
 		local money = Format.short(t.pay.money)

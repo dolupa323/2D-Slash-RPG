@@ -4149,7 +4149,8 @@ local function riftPay(key: string, room)
 			continue
 		end
 		local pay = t.pay
-		local ups = Hero.gainXp(h, pay.xp)
+		local xp = Rift.riftXp(t, h.level) -- (Lv.200이면 0 — 받지 못하는 경험치를 화면에 적지 않게 · 2026-12-11 S721)
+		local ups = Hero.gainXp(h, xp)
 		h.money += pay.money
 		h.dust += pay.dust
 		local gear = Rift.rollGear(t, room.lootRng, h.class)
@@ -4161,14 +4162,14 @@ local function riftPay(key: string, room)
 				gear, full = nil, true
 			end
 		end
-		fire("Gain", s.player, { xp = pay.xp, ups = ups, level = h.level, money = pay.money, dust = pay.dust }) -- 달돈 · 달가루도 획득 알림에(2026-10-18 검토)
+		fire("Gain", s.player, { xp = xp, ups = ups, level = h.level, money = pay.money, dust = pay.dust }) -- 달돈 · 달가루도 획득 알림에(2026-10-18 검토)
 		if ups > 0 then
 			fire("Quests", s.player, Quests.view(h.quests))
 			sendWho(key)
 		end
 		sendSelf(s)
 		sendBag(s)
-		fire("RiftPay", s.player, { xp = pay.xp, money = pay.money, dust = pay.dust, gear = gear, gearName = if gear then Items.name(gear) else nil, full = full, left = Rift.left(h.rift, now) })
+		fire("RiftPay", s.player, { xp = xp, money = pay.money, dust = pay.dust, gear = gear, gearName = if gear then Items.name(gear) else nil, full = full, left = Rift.left(h.rift, now) })
 	end
 end
 

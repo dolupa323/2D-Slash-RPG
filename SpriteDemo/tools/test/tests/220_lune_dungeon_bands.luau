@@ -174,6 +174,13 @@ for _, lv in { 35, 55, 75, 95, 115, 135, 149 } do
 end
 eq(Rift.dungeonXp(155), Rift.dungeonXp(149), "Lv.155의 보상 = Lv.149의 셈")
 expect(Rift.dungeonXp(145) > Rift.dungeonXp(135) and Rift.dungeonXp(135) > Rift.dungeonXp(55), "보상은 레벨을 따라 커진다")
+-- Lv.200(상한)은 경험치를 받지 않는다(Hero.gainXp) — 던전 · 토벌의 창과 완료 판에 받지 못하는 수를 적지 않는다(2026-12-11 S721)
+eq(Rift.dungeonXp(N.LEVEL_CAP), 0, "Lv.200의 던전 보상 경험치 = 0(「거울 호수」 Lv.150~200)")
+expect(Rift.dungeonXp(N.LEVEL_CAP - 1) > 0, "Lv.199는 그대로 받는다")
+for _, t in Rift.DATA.tiers do
+	eq(Rift.riftXp(t, N.LEVEL_CAP - 1), t.pay.xp, t.id .. " 토벌: Lv.199는 pay.xp 그대로")
+	eq(Rift.riftXp(t, N.LEVEL_CAP), 0, t.id .. " 토벌: Lv.200은 경험치 0")
+end
 
 -- 스케줄러(sim/schedule.luau): 던전의 줄은 지금 레벨의 구간 것 · 오늘 끝낸 것만(열셋을 다 적지 않는다) · Lv.30 아래에는 첫 던전 하나
 do

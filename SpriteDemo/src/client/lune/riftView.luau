@@ -180,13 +180,17 @@ function RiftView.draw()
 		if p.none then
 			row(1, nil, W.noPay, C.dim)
 		else
-			row(1, nil, ("경험치 %s"):format(Format.short(p.xp)))
-			row(2, "coin", Format.short(p.money))
-			row(3, "dust", Format.short(p.dust))
+			local k = 0 -- (Lv.200은 경험치 0 — 그 줄을 빼고 위로 붙인다 · 2026-12-11 S721)
+			if (p.xp or 0) > 0 then
+				k += 1
+				row(k, nil, ("경험치 %s"):format(Format.short(p.xp)))
+			end
+			row(k + 1, "coin", Format.short(p.money))
+			row(k + 2, "dust", Format.short(p.dust))
 			if p.gear then
-				row(4, nil, p.gearName or "")
+				row(k + 3, nil, p.gearName or "")
 			else
-				row(4, nil, if p.full then W.full else W.nogear, C.dim)
+				row(k + 3, nil, if p.full then W.full else W.nogear, C.dim)
 			end
 		end
 	end

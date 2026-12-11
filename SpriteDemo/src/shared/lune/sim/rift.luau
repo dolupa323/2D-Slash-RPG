@@ -120,8 +120,16 @@ function Rift.dungeonMark(r, id: string, now: number): boolean
 	return true
 end
 -- 완료 보상의 경험치: 그 레벨의 한 레벨 경험치의 pay.need배
+--  Lv.200(N.LEVEL_CAP)이면 0: 경험치가 들어오지 않는다(Hero.gainXp) — 창 · 완료 판에 받지 못하는 수를 적지 않게(2026-12-11 S721 — 그 전에는 「거울 호수」(Lv.150~200)에 「경험치 N」이 적혔다)
 function Rift.dungeonXp(level: number): number
+	if level >= N.LEVEL_CAP then
+		return 0
+	end
 	return math.max(1, math.floor(N.xpNeed(math.min(level, N.MAX_LEVEL - 1)) * DG.pay.need + 0.5)) -- (Lv.150부터의 한 레벨은 XP_WALL — 기준은 Lv.149까지: 2026-11-05)
+end
+-- 토벌 완료의 경험치: 그 단계의 pay.xp · Lv.200(N.LEVEL_CAP)이면 0(위와 같은 까닭 — 2026-12-11 S721)
+function Rift.riftXp(t, level: number): number
+	return if level >= N.LEVEL_CAP then 0 else t.pay.xp
 end
 -- 그 던전에 들어갈 수 있는가. 맞으면 nil, 아니면 까닭(문이 열렸는가 = 그 퀘스트를 끝냈는가 · 레벨 · 오늘)
 function Rift.canDungeon(h, t, now: number): string?
