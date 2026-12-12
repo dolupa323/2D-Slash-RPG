@@ -51,9 +51,9 @@ return {
 		words = { head = "정예 {name}", sub = "강한 기운이 이 맵에 퍼졌다" },
 	},
 	mobs = {
-		guildturtle = {
-			name = "달빛 현무",
-			sprite = "guildturtle",
+		guildhaetae = {
+			name = "금방울 해태",
+			sprite = "guildhaetae",
 			speed = 0,
 			chase = 0,
 			see = 0,
@@ -6322,7 +6322,7 @@ return {
 			fx = { dmg = 0.15 },
 			cast = "none",
 			gim = true,
-			name = "현무의 힘",
+			name = "해태의 힘",
 			icon = "skill_c_hero",
 			text = "데미지 +{p}%",
 		},
@@ -6336,7 +6336,7 @@ return {
 			fx = { crit = 10 },
 			cast = "none",
 			gim = true,
-			name = "현무의 눈",
+			name = "해태의 눈",
 			icon = "skill_c_will",
 			text = "크리티컬 확률 +{p}%",
 		},

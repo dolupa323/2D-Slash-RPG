@@ -299,7 +299,7 @@ do
 			MV.hit(m, t0, dir)
 			view:update(t0)
 			expect(m.white.label.Visible == true, kind .. ": 맞은 순간 하얗게 번쩍인다")
-			local far = if m.def.boss or m.info.boss or m.def.flinch then HIT.pushBoss else HIT.push -- (flinch = 길드 보스 「달빛 현무」 — 큰 몸이라 보스처럼 조금만 밀린다 · 2026-12-13 S739)
+			local far = if m.def.boss or m.info.boss or m.def.flinch then HIT.pushBoss else HIT.push -- (flinch = 길드 보스 「금방울 해태」 — 큰 몸이라 보스처럼 조금만 밀린다 · 2026-12-13 S739)
 			eq(m.px - m.x, dir * far, kind .. ": 맞은 순간 때린 쪽의 반대로 밀린다")
 			view:update(t0 + HIT.flash + 0.01)
 			expect(m.white.label.Visible == false, kind .. ": 번쩍임은 잠깐이다")

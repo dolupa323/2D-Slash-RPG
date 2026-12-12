@@ -1031,7 +1031,7 @@ local M = {
 					y = 176,
 					dir = 1,
 					h = 88,
-					lines = { "현무 앞에서 가장 큰 힘을 보인 길드의 이름이 새겨져 있다." },
+					lines = { "해태 앞에서 가장 큰 힘을 보인 길드의 이름이 새겨져 있다." },
 					stone = true,
 					face = { 317, 80, 373, 134 },
 					pad = 2,
@@ -66302,7 +66302,7 @@ local M = {
 			ret = "ct",
 		},
 		in_gboss = {
-			name = "현무의 빈터",
+			name = "해태의 빈터",
 			region = false,
 			also = false,
 			w = 24,
@@ -66333,10 +66333,10 @@ local M = {
 			warpAlpha = 0.28,
 			mobs = {
 				{
-					kind = "guildturtle",
-					x = 244,
+					kind = "guildhaetae",
+					x = 256,
 					y = 176,
-					range = { 244, 244 },
+					range = { 256, 256 },
 					lv = 1,
 				},
 			},

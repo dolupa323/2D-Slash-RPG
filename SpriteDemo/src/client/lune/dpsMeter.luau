@@ -13,12 +13,12 @@ local D = Layout.DOJO
 local W = D.words
 
 local Meter = {}
--- 길드 보스의 방 「현무의 빈터」(scene.gboss — 2026-11-24 저녁 · 공방 design/guildwar.js): 같은 판을 쓰되 — 제목 = 방의 이름 · 「초기화」가 없다 · 멈추지 않는다 ·
+-- 길드 보스의 방 「해태의 빈터」(scene.gboss — 2026-11-24 저녁 · 공방 design/guildwar.js): 같은 판을 쓰되 — 제목 = 방의 이름 · 「초기화」가 없다 · 멈추지 않는다 ·
 --  첫 타부터(치지 않아도 들어와 wait초 뒤부터) time초를 잰다 · 맨 아래 줄 = 남은 시간 → 끝나면 이번 주 기록(누적 ÷ time — 서버가 적는 값과 같은 셈). 그 뒤의 타는 세지 않는다
 local GB = require(ReplicatedStorage.shared.lune.data["guildwar.generated"])
 local boss: { time: number, wait: number, at: number }? = nil
 local title
--- 길드 보스는 크다(달빛 현무 214 x 120점 — 화면 가운데 위까지 온다): 그 방에서는 판을 그림의 왼쪽에 둔다(왼쪽 위의 파티 칸 오른쪽 · 보스 그림의 왼쪽 끝 앞). bossLeft = 그 그림의 왼쪽 끝이 화면 폭의 몇 분의 몇인가
+-- 길드 보스는 크다(금방울 해태 168 x 133점 — 화면 가운데 위까지 온다): 그 방에서는 판을 그림의 왼쪽에 둔다(왼쪽 위의 파티 칸 오른쪽 · 보스 그림의 왼쪽 끝 앞). bossLeft = 그 그림의 왼쪽 끝이 화면 폭의 몇 분의 몇인가
 local bossLeftK: number? = nil
 local function bossLeft(): number
 	if not bossLeftK then

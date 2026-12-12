@@ -9925,5 +9925,13 @@ return {
 		["현무의 빈터로 들어간다"] = "Entrando al Claro de la Tortuga",
 		["현무의 빈터로 들어가는 중…"] = "Entrando al Claro de la Tortuga…",
 		["현무 앞에서 가장 큰 힘을 보인 길드의 이름이 새겨져 있다."] = "Aquí están grabados los gremios que mostraron mayor fuerza ante la Tortuga Lunar.",
+		["금방울 해태"] = "Haetae de la Campana",
+		["해태의 힘"] = "Poderío del Haetae",
+		["해태의 눈"] = "Ojo del Haetae",
+		["해태의 빈터"] = "Claro del Haetae",
+		["가슴에 금방울을 단 돌 해태. 아무리 쳐도 쓰러지지 않는다 — 길드의 이름을 걸고 힘을 잰다."] = "Un haetae de piedra con una campana de oro en el pecho. Nunca cae — pon a prueba tu fuerza en nombre de tu gremio.",
+		["해태의 빈터로 들어간다"] = "Entrando al Claro del Haetae",
+		["해태의 빈터로 들어가는 중…"] = "Entrando al Claro del Haetae…",
+		["해태 앞에서 가장 큰 힘을 보인 길드의 이름이 새겨져 있다."] = "Aquí están grabados los gremios que mostraron mayor fuerza ante el Haetae de la Campana.",
 	},
 }

@@ -79,8 +79,8 @@ for kind, m in COMBAT.mobs do
 		expect(CHARS.chars[m.sprite] ~= nil, "기믹 물건의 그림 " .. kind)
 		continue
 	end
-	if kind == "guildturtle" then
-		-- 길드 보스 「달빛 현무」(2026-12-13 S739 · 그 전 「숲의 수호목」 2026-11-24 저녁 — 공방 design/guildwar.js): 피해를 재는 과녁이다 — 움직이지도 치지도 않고, 방에 처음부터 서 있고, 쓰러지지 않는다.
+	if kind == "guildhaetae" then
+		-- 길드 보스 「금방울 해태」(2026-12-13 S742 · 그 전 「숲의 수호목」 2026-11-24 저녁 — 공방 design/guildwar.js): 피해를 재는 과녁이다 — 움직이지도 치지도 않고, 방에 처음부터 서 있고, 쓰러지지 않는다.
 		--  그래서 대기 · 맞음 그림만 있다(달리기 · 공격 · 나타남 · 쓰러짐 그림이 없다 — 화면 client/lune/mobsView.luau는 없는 동작을 대기 그림으로 그린다). 방의 셈은 204_lune_guild_war.luau가 본다
 		local c = CHARS.chars[m.sprite].clips
 		expect(c.idle ~= nil and c.hit ~= nil, "길드 보스의 대기 · 맞음 그림")

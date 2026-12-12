@@ -357,7 +357,7 @@ function MobsView:update(now: number)
 			end
 			flash = m.bareOn == true and t < HIT.flash
 		elseif m.def.flinch then
-			-- 길드 보스 「달빛 현무」(2026-12-13 S739): 움찔하는 동작을 한 번 시작하면 끝까지 틀고, gap초 쉬고 나서 다시 맞으면 또 튼다. 그 사이 · 끝난 뒤에는 숨 쉬는 그림을 처음부터
+			-- 길드 보스 「금방울 해태」(2026-12-13 S742 · 처음 S739): 움찔하는 동작을 한 번 시작하면 끝까지 틀고, gap초 쉬고 나서 다시 맞으면 또 튼다. 그 사이 · 끝난 뒤에는 숨 쉬는 그림을 처음부터
 			--  (그 전: 맞을 때마다 t가 0으로 돌아가, 빠르게 맞는 동안 움찔의 첫 장에 굳은 채 서 있었다)
 			local c = char.clips.hit
 			local n = #c.frames

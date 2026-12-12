@@ -9926,5 +9926,13 @@ return {
 		["현무의 빈터로 들어간다"] = "Entering the Tortoise's Glade",
 		["현무의 빈터로 들어가는 중…"] = "Entering the Tortoise's Glade…",
 		["현무 앞에서 가장 큰 힘을 보인 길드의 이름이 새겨져 있다."] = "Carved here are the guilds that showed the greatest strength before the Moonlit Tortoise.",
+		["금방울 해태"] = "Golden Bell Haetae",
+		["해태의 힘"] = "Haetae's Might",
+		["해태의 눈"] = "Haetae's Eye",
+		["해태의 빈터"] = "Haetae's Glade",
+		["가슴에 금방울을 단 돌 해태. 아무리 쳐도 쓰러지지 않는다 — 길드의 이름을 걸고 힘을 잰다."] = "A stone haetae with a golden bell on its chest. It never falls — test your strength in your guild's name.",
+		["해태의 빈터로 들어간다"] = "Entering the Haetae's Glade",
+		["해태의 빈터로 들어가는 중…"] = "Entering the Haetae's Glade…",
+		["해태 앞에서 가장 큰 힘을 보인 길드의 이름이 새겨져 있다."] = "Carved here are the guilds that showed the greatest strength before the Golden Bell Haetae.",
 	},
 }
