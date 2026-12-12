@@ -7246,7 +7246,16 @@ function World.stepRoom(key, room, dt: number)
 			if e.type == "hurt" then
 				local s = byId[e.hero]
 				if s then
-					fire("Hurt", s.player, { dmg = e.dmg, hp = e.hp, from = e.from, dead = e.dead, soft = e.soft == true }) -- (soft = 맞은 것이 아니다: 검은 맥박이 핏줄로 마심 — 깜박임 · 맞는 동작 없이 · 2026-11-27)
+					if e.dead then
+						-- 쓰러진 자리 = 그 아래의 땅(2026-12-13 S743): 화면의 몸은 땅으로 떨어지는데 서버는 뛰어 있던 높이를 그대로 알아, 다른 사람에게 비석이 공중에 떠 보였고
+						--  소생을 받으면 그 높이로 도로 올라갔다(높은 데서 떨어졌을 때). 발밑이 뚫렸으면 그대로
+						local sc = SCENES.scenes[s.scene]
+						local floor = if sc then require(lune.sim.bosspat).floorBelow(sc, s.hero.x, s.hero.y) else nil
+						if floor and floor < sc.h * G.TILE then
+							s.hero.y = floor
+						end
+					end
+					fire("Hurt", s.player, { dmg = e.dmg, hp = e.hp, from = e.from, dead = e.dead, x = if e.dead then s.hero.x else nil, y = if e.dead then s.hero.y else nil, soft = e.soft == true }) -- (soft = 맞은 것이 아니다: 검은 맥박이 핏줄로 마심 — 깜박임 · 맞는 동작 없이 · 2026-11-27)
 					sendSelf(s)
 				end
 			elseif e.type == "shot" then

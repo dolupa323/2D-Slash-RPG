@@ -300,7 +300,12 @@ function RideView:petStep(now: number, hero, drops: any?, onPick: ((number, numb
 		return
 	end
 	-- 주우러 갈 것: 영웅에게서 reach점 안 · 펫의 높이에서 위아래 magnet점 안(턱 · 발판 위에 놓여 펫이 오르지 못해도 원 안이면 줍는다) · 펫에게서 가장 가까운 것
+	--  self.can(그것) = 내가 주울 수 있는가(boot.luau — 주인 · 가방의 자리): 아닌 것은 고르지 않는다 · 가다가 아니게 되면(가방이 찼다) 만다(2026-12-13 S743)
+	local can = self.can
 	local goal = if self.goal and drops then drops[self.goal] else nil
+	if goal and can and not can(goal) then
+		goal = nil
+	end
 	local climb = P.climb or P.magnet -- 주우러 갈 높이 차(2026-10-22: 24 → 40)
 	-- 높이는 펫이 마지막으로 디딘 땅에서 잰다(2026-12-13 S743): 전에는 지금 높이로 재서, 벽 · 구덩이를 뛰어넘는 꼭대기(한 번에 55점쯤)에서 같은 높이의 물건을 「다른 층의 것」으로 보고
 	--  포기했다 → 공중에서 되돌아서고 · 내려서서 다시 고르고 · 또 뛰기를 물건이 사라질 때까지 되풀이했다(벽 · 구덩이 건너의 것은 영영 줍지 못했다)
@@ -317,7 +322,7 @@ function RideView:petStep(now: number, hero, drops: any?, onPick: ((number, numb
 	if not goal and drops and onPick and b.ground and now >= self.nextPick then
 		local bd = math.huge
 		for id, d in drops do
-			if not d.nopet and math.abs(d.x - hero.x) <= P.reach and math.abs(d.y - b.y) <= climb and (self.tried[id] or 0) <= now and not gaveUp(self.fail[id], hero) then -- (nopet = 보상의 방의 것 — 직접 주워야 한다 · 2026-10-28)
+			if not d.nopet and math.abs(d.x - hero.x) <= P.reach and math.abs(d.y - b.y) <= climb and (self.tried[id] or 0) <= now and not gaveUp(self.fail[id], hero) and (not can or can(d)) then -- (nopet = 보상의 방의 것 — 직접 주워야 한다 · 2026-10-28)
 				local dd = math.abs(d.x - b.x)
 				if dd < bd then
 					self.goal, goal, bd = id, d, dd
@@ -332,7 +337,8 @@ function RideView:petStep(now: number, hero, drops: any?, onPick: ((number, numb
 	else
 		local side = if hero.moving then -hero.dir elseif b.x < hero.x then -1 else 1
 		-- 영웅이 달리는 동안은 늘 영웅의 뒤(2026-10-21 — 뒤에 설 땅이 없으면 영웅의 앞으로 갈 곳이 바뀌어 곧게 달리는데도 펫이 앞뒤로 튀었다) · 서 있으면 설 수 있는 곳
-		tx = if hero.air or hero.moving then hero.x + side * self.behind else self:spotNear(scene, hero.x, hero.y, side)
+		--  (맵의 끝을 넘지 않게 — 2026-12-13 S743: 왼쪽 끝 가까이에서 오른쪽으로 걸으면 갈 곳이 맵 밖이라 펫이 맵 끝의 벽에 대고 뛰었다)
+		tx = if hero.air or hero.moving then math.clamp(hero.x + side * self.behind, HALF + 1, math.max(HALF + 1, scene.w * T - HALF - 1)) else self:spotNear(scene, hero.x, hero.y, side)
 		speed = math.min(P.max, P.base + P.per * math.abs(tx - b.x))
 	end
 	local d = tx - b.x
@@ -478,7 +484,7 @@ function RideView:petStep(now: number, hero, drops: any?, onPick: ((number, numb
 			local ddx, ddy = d.x - b.x, d.y - 4 - cy
 			local dist = math.sqrt(ddx * ddx + ddy * ddy)
 			local settled = not suck or (now - (d.born or -math.huge)) >= (SK.wait or 0) -- 빨아들이는 펫: 떨어진 뒤 wait초가 지난 것만(2026-11-10 사용자 "성능좋은 희귀 펫들 빨아들이는게 그냥 아이템 나오자마자 띡띡 없어져서 체감 자체가 안되잖아 드롭이 되면 기다렸다가 먹는다는 느낌이 있어야지 피드백적으로")
-			if settled and not d.nopet and dist <= radius and dist < pd and (self.tried[id] or 0) <= now and math.abs(d.x - hero.x) <= far then
+			if settled and not d.nopet and dist <= radius and dist < pd and (self.tried[id] or 0) <= now and math.abs(d.x - hero.x) <= far and (not can or can(d)) then
 				pick, pd = id, dist
 			end
 		end
@@ -499,13 +505,18 @@ end
 --   2026-10-21 사용자 "캐릭터가 탑승한모습이 자연스럽지않아요" · "탑승할때 플레이어도 idle 재생하면될듯 그 위치에서" → 탄 동안 영웅은 서기 그림 그대로 작게 · 안장 자리의 등 위에(장마다 잰 높이)
 function RideView:update(now: number, dt: number, x: number, y: number, dir: number, moving: boolean, air: boolean, hide: boolean, drops: any?, onPick: ((number, number, number, number) -> ())?): (number?, number?, number?)
 	for _, e in self.extra do
+		e.can = self.can
 		e:update(now, dt, x, y, dir, moving, air, hide, drops, onPick) -- 둘째 · 셋째 펫(탈것이 없는 판 — 펫만)
 	end
 	if self.pet and self.scene then
 		if not self.body then
 			self:warp(x, y, dir) -- 처음 · 펫을 꺼낸 때: 영웅의 뒤
 		end
-		local hero = { x = x, y = y, dir = dir, moving = moving, air = air }
+		-- 벽을 밀고 서 있는 것(빠르기는 있는데 자리가 그대로)은 걷는 것이 아니다(2026-12-13 S743 — 전에는 벽에 대고 방향키를 누르고 있는 내내 펫이 영웅의 뒤로 가려고 턱 · 벽 앞에서 끝없이 뛰었다)
+		if math.abs(x - (self.heroX or x + 1)) > 0.01 then
+			self.heroX, self.wentAt = x, now
+		end
+		local hero = { x = x, y = y, dir = dir, moving = moving and now - self.wentAt < 0.15, air = air }
 		-- 1/60초씩 걷는다(웅크림 · 다시 줍기의 초는 화면의 시각 now로 잰다) · 끊겼다 이어진 화면에서 한꺼번에 몰아 걷지 않게 여덟 걸음까지
 		self.acc = math.min(self.acc + dt, STEP * 8)
 		while self.acc >= STEP do

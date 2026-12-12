@@ -15,6 +15,7 @@ local Kit = require(script.Parent.ui.kit)
 local Ui = require(script.Parent.ui.ui)
 local Overlay = require(script.Parent.overlay)
 local ItemCell = require(script.Parent.ui.itemCell)
+local Bag = require(ReplicatedStorage.shared.lune.sim.bag)
 
 local C = Kit.COLOR -- 피해 숫자의 색
 local U = Ui.COLOR -- 글의 색
@@ -353,6 +354,7 @@ function Effects:addDrop(d)
 	--  ownLeft = 주인만 줍는 남은 시간(초) → freeAt = 그때(화면의 시계)부터는 누구나
 	local rec = self.drops[d.id]
 	rec.owner, rec.who, rec.lock = d.owner, d.who, d.lock
+	rec.goods, rec.share = d.goods, d.share -- (아래 Effects.fits — 가방에 들어가는가)
 	rec.freeAt = (self.now or 0) + (if typeof(d.ownLeft) == "number" then d.ownLeft else 0)
 	-- 드문 것(2026-12-04 사용자 "확률낮은 아이템 나올때 이펙트 화려하게 나와야하고" → 후보판에서 "2번" = pixelfx holy/holy-pillar · 금빛 · 그림 pfx_rare_drop):
 	--  보스 상자에서 확률로 나온 장신구 · 쿠폰(서버 sim/weekly.luau Weekly.isRare가 rare를 붙인다)이 땅에 닿는 자리에서 「성스러운 기둥」을 한 번(상자에서 튀어나오면 다 떨어진 뒤 · 물건보다 뒤에)
@@ -399,6 +401,26 @@ function Effects.mine(d, me: any, now: number): boolean
 	return now >= (d.freeAt or 0)
 end
 
+-- 그것이 내 가방에 들어가는가(2026-12-13 S743 — 서버의 Room:pickup과 같은 셈). bag = 보낸 가방(sim/bag.luau의 Bag.view) — 없으면 들어간다고 본다.
+--  달돈 · 달가루 · 보상의 방의 나눠 받는 덩이(share)는 늘 들어간다.
+--  까닭: 가방이 가득 차면 펫이 넣지 못하는 장비 앞으로 3초마다 다시 달려가 뛰었고, Z 키 · 폰의 「줍기」는 가장 가까운 장비에만 걸려 그 뒤의 달돈을 줍지 못했다
+local roomOf = { bag = nil :: any, list = {} } -- 그 가방의 남은 자리(장비 = "@gear" · 아이템 이름 → 수). 서버가 가방을 새로 보내면 새 표라 다시 센다
+function Effects.fits(d, bag: any): boolean
+	if not bag or d.share or (d.kind ~= "gear" and not d.goods) then
+		return true
+	end
+	if roomOf.bag ~= bag then
+		roomOf.bag, roomOf.list = bag, {}
+	end
+	local key = if d.kind == "gear" then "@gear" else d.goods
+	local n = roomOf.list[key]
+	if not n then
+		n = if d.kind == "gear" then (if table.find(Bag.fullTabs(bag), "gear") then 0 else 1) else Bag.roomInView(bag, d.goods)
+		roomOf.list[key] = n
+	end
+	return n >= (if d.kind == "gear" then 1 else d.amount or 1)
+end
+
 -- 주울 수 있는 거리 안에서 가장 가까운 것의 번호. me = 내 번호(주면 내가 주울 수 있는 것만 — 2026-11-19 새 플레이어 조사: 남이 떨군 것(30초 동안 주인만 줍는다)이 가장 가까우면
 --  줍기가 그것만 되풀이해 청해 조금 먼 내 것을 줍지 못했고, 폰에서는 「줍기」 단추가 떠 있는 동안 곁의 문 · 주민에게 ↑를 보낼 수 없었다)
 -- 내가 주울 수 있는 떨어진 것이 이 방에 몇 개 남았나(보상의 방을 나가기 전의 경고 — 2026-12-03 사용자 "보스전 보상 안 받고 나가면 경고 띄워")
@@ -412,15 +434,19 @@ function Effects:dropsLeft(me: any?, kind: string?): number -- kind = 그 갈래
 	return n
 end
 
-function Effects:dropNear(x: number, y: number, reach: number, me: any?): number?
-	local best, bestD = nil, reach
+--  bag = 내 가방(주면 가방에 들어가는 것이 먼저 — 하나도 없을 때만 들어가지 않는 것: 누르면 서버가 「가득 찼다」고 알린다 · 2026-12-13 S743). 둘째 = 가방에 들어가는 것인가
+function Effects:dropNear(x: number, y: number, reach: number, me: any?, bag: any?): (number?, boolean)
+	local best, bestD, bestFits = nil, reach, false
 	for id, d in self.drops do
 		local dist = math.abs(d.x - x)
-		if dist <= bestD and math.abs(d.y - y) <= reach + 12 and Effects.mine(d, me, self.now or 0) then
-			best, bestD = id, dist
+		if dist <= reach and math.abs(d.y - y) <= reach + 12 and (dist <= bestD or not bestFits) and Effects.mine(d, me, self.now or 0) then
+			local fits = Effects.fits(d, bag)
+			if (fits and not bestFits) or (fits == bestFits and dist <= bestD) then
+				best, bestD, bestFits = id, dist, fits
+			end
 		end
 	end
-	return best
+	return best, bestFits
 end
 
 function Effects:update(now: number, dt: number)

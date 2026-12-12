@@ -628,8 +628,9 @@ local function makeG(self, a)
 		end
 	end
 	-- y = 그 높이로(높은 땅 위에 내린다 — 리븐 무영 섬 · 2026-10-31) · 없으면 지금 높이
+	--  쓰러졌으면 옮기지 않는다(2026-12-13 S743): 나눠 옮기는 스킬(리븐 천지 가르기 — 좌우로 여섯 번)은 걸어 둔 뒤의 것이 쓰러진 뒤에도 몸을 160점까지 옮겼다
 	function g.teleport(x: number, y: number?): boolean
-		if echoing() then
+		if echoing() or not (hero.alive or self.dry) then
 			return false
 		end
 		local scene = room.scene

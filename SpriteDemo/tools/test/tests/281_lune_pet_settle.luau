@@ -5,6 +5,7 @@
 --  ② 영웅보다 두 칸 위에서 뛰어도 「너무 멀다」며 순간 이동하지 않는다
 --  ③ 영웅이 턱 위에 서 있으면 펫은 그 밑에서 쉰다(끝없이 뛰지 않는다) · 영웅이 움직이면 다시 따라온다
 --  ④ 못 가는 물건은 두 번 가 보고 만다 · 영웅이 자리를 옮기면 다시 가 본다
+--  ⑥ 벽을 밀고 서 있는 영웅 · 맵 끝에서 걷는 영웅: 펫이 벽에 대고 뛰지 않는다
 --  ⑤ 모든 맵: 영웅이 서면 6초 안에(물건이 있으면 12초) 펫이 멈추고 · 멀리 남지 않고 · 순간 이동을 되풀이하지 않는다
 local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
 local P = req("ReplicatedStorage/shared/lune/sim/physics")
@@ -140,6 +141,56 @@ do
 	hero.x = 200
 	go(v, hero, 0.2, 0.1, drops, function() end)
 	eq(v.goal, 1, "영웅이 자리를 옮기면 다시 가 본다")
+end
+
+-- ⑥ 영웅이 벽을 밀고 있는 동안(빠르기는 있고 자리는 그대로) · 맵의 끝 가까이에서 걷는 동안: 펫이 맵 끝 · 벽에 대고 되풀이해 뛰지 않는다
+--  (던전 「수정 틈」을 도는 검사에서 나왔다: 왼쪽 끝 가까운 바위를 오른쪽으로 밀고 있으면 둘째 · 셋째 펫이 왼쪽 끝에서 끝없이 뛰었다)
+do
+	local sc = map({
+		"........................",
+		"........................",
+		"........................",
+		"........................",
+		"........................",
+		".....###................",
+		"########################",
+	})
+	local flat = map({ "........................", "........................", "........................", "........................", "........................", "........................", "########################" })
+	for _, behind in { 64, 90, 116 } do
+		local v = pet(sc, behind, 10, 96)
+		v.pet = { char = { id = "x" }, set = function() end, destroy = function() end }
+		v.petClip = function()
+			return "idle", 1
+		end
+		local airs, now = 0, 100
+		for i = 1, 60 * 12 do
+			now += STEP
+			v:update(now, STEP, 75, 96, 1, true, false, false, nil, nil)
+			if i > 60 * 5 and not v.body.ground then
+				airs += 1
+			end
+		end
+		eq(airs, 0, ("벽을 밀고 서 있으면 %d점 뒤의 펫도 선다"):format(behind))
+		eq(v.warps, 0, "순간 이동도 하지 않는다")
+		-- 맵 끝에서 걷기: 왼쪽 끝에서 두 걸음 앞까지 오간다 — 갈 곳은 맵 안
+		v = pet(flat, behind, 20, 96)
+		v.pet = { char = { id = "x" }, set = function() end, destroy = function() end }
+		v.petClip = function()
+			return "idle", 1
+		end
+		local x, dir = 10, 1
+		airs = 0
+		for _ = 1, 60 * 8 do
+			now += STEP
+			x += dir * 1.5
+			if x > 70 or x < 8 then
+				dir = -dir
+			end
+			v:update(now, STEP, x, 96, dir, true, false, false, nil, nil)
+			airs += if v.body.ground then 0 else 1
+		end
+		eq(airs, 0, ("맵 끝에서 오갈 때 %d점 뒤의 펫이 벽에 대고 뛰지 않는다"):format(behind))
+	end
 end
 
 -- ⑤ 모든 맵의 설 자리(네 칸마다 한 곳)

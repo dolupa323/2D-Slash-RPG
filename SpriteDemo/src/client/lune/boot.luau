@@ -654,6 +654,10 @@ local function enterScene(key: string, x: number, y: number, room)
 	state.ride = RideView.new(state.view.heroLayer, RideView.Z.me, scene) -- 내 펫 · 탈것(영웅의 ZIndex = RideView.Z.me — 탈것 · 펫은 그 뒤, 탈것의 등은 그 앞 · 펫은 이 맵의 땅 위를 걷는다)
 	state.ride:setPets(state.myPets or {})
 	state.ride:setRide(state.myRide)
+	-- 펫이 주우러 갈 것 = 내가 주울 수 있고(남이 떨군 것 · 남의 퀘스트 물건이 아니고) 가방에 들어가는 것(2026-12-13 S743 — 전에는 가리지 않아, 주울 수 없는 것 앞에서 3초마다 다시 뛰었다)
+	state.ride.can = function(d): boolean
+		return Effects.mine(d, state.myId, state.now) and Effects.fits(d, state.bag)
+	end
 	state.mobs = MobsView.new(state.view.mobLayer, room, state.over)
 	RiftView.enter(room.rift) -- 토벌의 방이면 위 가운데의 판(아니면 숨긴다)
 	BossView.setWeekly(room.weekly) -- 주간 보스의 방이면 보스 체력 바 위에 난이도 · 남은 시간(아니면 숨긴다 — 2026-10-24)
@@ -744,6 +748,8 @@ local function enterScene(key: string, x: number, y: number, room)
 	end
 	state.actor.haste = state.haste or 1
 	-- 직업 묶음의 스킬이 내 몸을 옮긴다(밀고 나가기 · 뛰기 · 돌아보기 · 순간이동). 자리는 여기(화면)가 정하고 서버에 알린다
+	--  쓰러지면 옮기지 않는다(2026-12-13 S743): 여러 번에 나눠 옮기는 스킬(리븐 무영 섬 — 50점씩 여섯 번)은 시작할 때 뒤의 것까지 걸어 두어, 도중에 쓰러지면 쓰러진 몸이 화면에서만
+	--   200점쯤 더 날아갔다(서버는 쓰러진 자리를 안다 → 제자리 소생을 받으면 도로 튕겨 갔다)
 	state.cast.control = {
 		move = function(v: number, t: number)
 			local sk = state.skill
@@ -752,12 +758,19 @@ local function enterScene(key: string, x: number, y: number, room)
 			end
 		end,
 		hop = function(v: number)
-			state.body.vy, state.body.ground = -v, false
+			if not state.dead then
+				state.body.vy, state.body.ground = -v, false
+			end
 		end,
 		face = function(d: number)
-			state.dir = d
+			if not state.dead then
+				state.dir = d
+			end
 		end,
 		teleport = function(tx: number, ty: number?): number? -- ty = 그 높이로(높은 땅 위에 내린다 — 2026-10-31 리븐 무영 섬)
+			if state.dead then
+				return nil
+			end
 			local sceneNow = SCENES.scenes[state.sceneKey]
 			tx = math.clamp(tx, 8, sceneNow.w * 16 - 8)
 			if P.solidBox(sceneNow, tx, ty or state.body.y) then
@@ -1171,7 +1184,12 @@ local function actKind(x: number, y: number): string?
 		return nil -- 루돌프 레이싱(2026-12-09 S686 혼자 달리기): 달리는 판이 화면을 덮은 동안은 할 일이 없다
 	elseif require(script.Parent.runeView).ready(x, y) then
 		return "rune"
-	elseif state.fx and state.fx:dropNear(x, y, RULES.pickup, state.myId) then
+	end
+	local dropId, fits = nil, false
+	if state.fx then
+		dropId, fits = state.fx:dropNear(x, y, RULES.pickup, state.myId, state.bag)
+	end
+	if dropId and fits then
 		return "pickup"
 	elseif require(script.Parent.boxView).near(x, y) then
 		return "chest"
@@ -1188,6 +1206,8 @@ local function actKind(x: number, y: number): string?
 		return "npc"
 	elseif vista and vista.x and math.abs(x - vista.x) <= 40 then
 		return "vista"
+	elseif dropId then
+		return "pickup" -- 가방이 가득 차 넣지 못하는 것: 곁의 문 · 주민 · 상자보다 뒤(2026-12-13 S743 — 전에는 그것이 떠 있는 동안 문 · 주민을 누를 수 없었다). 누르면 「가득 찼다」고 알린다
 	elseif require(script.Parent.snowFight).can(state.sceneKey) then
 		return "snow" -- 마을 눈싸움의 「눈 줍기」(2026-11-28 — 곁에 아무것도 없을 때)
 	end
@@ -1980,7 +2000,7 @@ local function step()
 	-- 줍기: 누르고 있으면 가까운 것부터 차례로
 	state.pickT -= STEP
 	if Input.held("pickup") and state.pickT <= 0 then
-		local id = state.fx:dropNear(body.x, body.y, RULES.pickup, state.myId)
+		local id = state.fx:dropNear(body.x, body.y, RULES.pickup, state.myId, state.bag)
 		if id then
 			Net.FireServer("Pickup", id)
 			state.pickT = 0.15
@@ -3774,6 +3794,11 @@ local function listen()
 				Talk.close() -- 대화창이 떠 있으면 닫는다(대화창이 늘 보이는 화면을 가려 쓰러진 상자가 보이지 않았다 — 2026-10-18 검토)
 			end
 			state.skill = nil
+			-- 서버가 아는 쓰러진 자리(x, y)와 멀면 그리로(2026-12-13 S743): 순간이동하며 베는 스킬 도중이면 화면이 앞서 가 있을 수 있다 — 그대로 두면 다른 사람에게는 비석이 딴 데 서고,
+			--  제자리 소생을 받은 뒤 첫 자리 보고에서 도로 튕겼다
+			if typeof(e.x) == "number" and typeof(e.y) == "number" and math.abs(state.body.x - e.x) > 40 and not P.solidBox(SCENES.scenes[state.sceneKey], e.x, e.y) then
+				state.body.x, state.body.y, state.body.vx, state.body.vy = e.x, e.y, 0, 0
+			end
 			state.body.climb, state.push = nil, nil -- 사다리 위에서 쓰러지면 비석이 공중에 남지 않게(2026-10-18 검토)
 			state.fx:float("쓰러졌다", state.body.x, state.body.y - 46, Effects.PINK, 2.2)
 			Music.sfx("gameover") -- 효과음(배경 음악은 줄이지 않는다 — 사용자 2026-10-14: 사망 징글은 없다)

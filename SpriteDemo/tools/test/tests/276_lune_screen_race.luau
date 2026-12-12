@@ -12,6 +12,7 @@
 --  ⑪ 바람개비 마을에서 길찾기를 켜고 화면의 화살표대로만 키를 눌러 가면 문에 닿는다(바람 기둥 · 날개 발판 — 2026-12-13 S740)
 --  ⑫ 튀는 구름에서 40초를 튀어도 서버가 몸을 끌어내리지 않는다 · ↓를 누르고 있어도 튄다 · 꺼내 둔 펫은 튀지 않는다 · 다른 맵에 들어서면 구름 소리가 나지 않는다(2026-12-13 S741)
 --  ⑬ 걷다가 보스에게 끌려가면 끌려간 자리에 있다(도로 튕겨 나오지 않는다 — 2026-12-13 S743)
+--  ⑭ 주울 수 없는 것(남이 떨군 것 · 파티원의 퀘스트 물건 · 가득 찬 가방에 못 넣는 장비)에 펫이 달려가지 않는다 · Z 키는 그 뒤의 달돈을 줍는다 · 폰의 단추는 곁의 문 · 주민이 먼저다(2026-12-13 S743)
 local g = SCREEN_GAME({ seed = 276, who = "mooni", levels = { mooni = 120, riven = 150 } })
 local rig, state, World, SCENES, Weekly, Windows, Stage, Input = g.rig, g.state, g.World, g.SCENES, g.Weekly, g.Windows, g.Stage, g.Input
 local session = g.session
@@ -480,6 +481,124 @@ do
 	rig.upAll()
 	session().hero.god = nil
 	Net.FireClient = fire0
+	World.jump(ME, "town")
+	settle()
+end
+
+-- ⑭ 주울 수 없는 것(2026-12-13 S743): 그 전에는 펫이 남이 떨군 것 · 가득 찬 가방에 못 넣는 장비 앞으로 3초마다 다시 달려가 뛰었고, Z 키 · 폰의 「줍기」는 가장 가까운 그것에만 걸렸다
+do
+	local Room = g.sreq("ReplicatedStorage/shared/lune/sim/room")
+	local Items = g.sreq("ReplicatedStorage/shared/lune/sim/items")
+	World.jump(ME, FIELD)
+	settle()
+	local s = session()
+	local h, room = s.hero, World.room(s.scene)
+	for _, m in room.mobs do
+		m.away, m.state, m.respawn = true, "gone", math.huge
+	end
+	local PET1 = g.sreq("ReplicatedStorage/shared/lune/data/ride.generated").pets[1].id
+	s.acct.bm.petsOut, s.acct.bm.petOut = { PET1 }, PET1
+	state.ride:setPets({ PET1 })
+	rig.upAll()
+	rig.run(3)
+	local x0, y0 = state.body.x, state.body.y
+	local function put(drop, dx: number, owner: any)
+		local d = room:addDrop(drop, x0 + dx, y0, owner)
+		Net.FireClient("DropAdd", ME, Room.dropView(d, room.time))
+		return d
+	end
+	-- 펫이 그것을 고르거나 줍기를 청한 횟수
+	local function watch(sec: number): number
+		local chosen = 0
+		for _ = 1, math.floor(sec * 30) do
+			rig.run(1 / 30)
+			if state.ride.goal then
+				chosen += 1
+			end
+		end
+		return chosen
+	end
+	-- 남이 떨군 달돈(30초 동안 그 사람만) · 남의 퀘스트 물건(파티원도 줍지 못한다)
+	local theirs = put({ kind = "money", amount = 5 }, 70, 999001)
+	local quest = put({ kind = "quest", goods = "dust", name = "x", icon = "gem", amount = 1, friends = { [h.id] = true, [999001] = true } }, 90, 999001)
+	eq(watch(6), 0, "펫이 남이 떨군 것으로 달려가지 않는다")
+	expect(room.drops[theirs.id] ~= nil and room.drops[quest.id] ~= nil, "그것은 그대로 있다")
+	room.drops[theirs.id], room.drops[quest.id] = nil, nil
+	Net.FireClient("DropGone", ME, theirs.id, 999001)
+	Net.FireClient("DropGone", ME, quest.id, 999001)
+	-- 내 것이면 달려가 줍는다
+	local mine = put({ kind = "money", amount = 7 }, 80, h.id)
+	watch(5)
+	eq(room.drops[mine.id], nil, "내 달돈은 펫이 줍는다")
+	-- 장비 탭이 가득 찼다
+	local Bag = g.sreq("ReplicatedStorage/shared/lune/sim/bag")
+	local gear0 = table.clone(h.gear)
+	for i = 1, Bag.size(h) do
+		h.gear[i] = h.gear[i] or Items.make("hat", 1, 1)
+	end
+	Net.FireClient("Bag", ME, Bag.view(h))
+	rig.run(0.3)
+	local hat = put({ kind = "gear", item = Items.make("hat", 1, 4), amount = 1 }, 60, h.id)
+	eq(watch(6), 0, "가방이 가득 차면 펫이 장비로 달려가지 않는다")
+	-- Z 키: 바로 곁의 장비 대신 조금 먼 달돈을 줍는다
+	s.acct.bm.petsOut, s.acct.bm.petOut = {}, false
+	state.ride:setPets({})
+	room.drops[hat.id] = nil
+	Net.FireClient("DropGone", ME, hat.id, 999001)
+	hat = put({ kind = "gear", item = Items.make("hat", 1, 4), amount = 1 }, 2, h.id)
+	local coin = put({ kind = "money", amount = 9 }, -16, h.id)
+	rig.run(0.3)
+	rig.key(Input.BIND.pickup.Name, true)
+	rig.run(1)
+	rig.key(Input.BIND.pickup.Name, false)
+	eq(room.drops[coin.id], nil, "가방이 가득 찬 채 Z를 누르면 장비 뒤의 달돈을 줍는다")
+	expect(room.drops[hat.id] ~= nil, "장비는 그대로 있다")
+	-- 자리가 나면 그 장비를 줍는다
+	for i = 1, Bag.size(h) do
+		h.gear[i] = gear0[i]
+	end
+	Net.FireClient("Bag", ME, Bag.view(h))
+	rig.run(0.3)
+	rig.key(Input.BIND.pickup.Name, true)
+	rig.run(1)
+	rig.key(Input.BIND.pickup.Name, false)
+	eq(room.drops[hat.id], nil, "자리가 나면 장비를 줍는다")
+	-- 문 앞에 못 넣는 장비가 놓여 있어도 폰의 단추는 문이다
+	local gate = nil
+	for _, p in SCENES.scenes[FIELD].portals or {} do
+		if p.to and not p.hidden then
+			gate = gate or p
+		end
+	end
+	expect(gate ~= nil, "사냥터에 문이 있다")
+	local Touch = g.creq("Client/lune/touch")
+	local setAct0, act = Touch.setAct, nil
+	Touch.setAct = function(kind)
+		act = kind
+		return setAct0(kind)
+	end
+	rig.touchMode(true)
+	for i = 1, Bag.size(h) do
+		h.gear[i] = h.gear[i] or Items.make("hat", 1, 1)
+	end
+	Net.FireClient("Bag", ME, Bag.view(h))
+	x0 = gate.x
+	s.trust = true
+	state.body.x, state.body.vx = x0, 0
+	rig.run(0.5)
+	local label = act
+	hat = put({ kind = "gear", item = Items.make("hat", 1, 4), amount = 1 }, 0, h.id)
+	rig.run(0.5)
+	eq(label, "portal", "폰: 문 앞의 단추는 「들어가기」")
+	eq(act, "portal", "폰: 가방에 못 넣는 장비가 문 앞에 놓여도 「들어가기」")
+	for i = 1, Bag.size(h) do
+		h.gear[i] = gear0[i]
+	end
+	Net.FireClient("Bag", ME, Bag.view(h))
+	rig.run(0.5)
+	eq(act, "pickup", "폰: 넣을 수 있으면 「줍기」가 먼저")
+	Touch.setAct = setAct0
+	rig.touchMode(false)
 	World.jump(ME, "town")
 	settle()
 end

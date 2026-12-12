@@ -1602,6 +1602,59 @@ function SCREEN_RIG()
 		UIS.InputEnded:Fire(i, t ~= nil)
 		return t
 	end
+	-- 화면에 대고 있는 손가락 하나(여럿을 함께 댈 수 있다 — 조이스틱을 민 채 점프 · 기술을 누른다): 대자마자 돌아온다 → { move(x, y) · up() }. 시간은 부른 쪽이 흘린다
+	function rig.finger(x: number, y: number)
+		local t = rig.hit(x, y)
+		rig.lastInput = Enum.UserInputType.Touch
+		local i = inputOf({ UserInputType = Enum.UserInputType.Touch, UserInputState = Enum.UserInputState.Begin, Position = Vector3Rig(x, y, 0), KeyCode = NOKEY, Delta = Vector3Rig(0, 0, 0) })
+		local idp = rawget(i, "__d").props
+		local function chain(sig: string, ...)
+			local p = t
+			while p and rawget(p, "__d").def.is.GuiObject do
+				local d = rawget(p, "__d")
+				if d.destroyed then
+					break
+				end
+				local up = d.parent
+				if d.sig[sig] then
+					d.sig[sig]:Fire(...)
+				end
+				p = up
+			end
+		end
+		chain("InputBegan", i)
+		UIS.InputBegan:Fire(i, t ~= nil)
+		local F = { hit = t, down = true }
+		function F.move(mx: number, my: number)
+			idp.UserInputState = Enum.UserInputState.Change
+			idp.Position = Vector3Rig(mx, my, 0)
+			x, y = mx, my
+			chain("InputChanged", i)
+			UIS.InputChanged:Fire(i, t ~= nil)
+		end
+		function F.up()
+			if not F.down then
+				return
+			end
+			F.down = false
+			idp.UserInputState = Enum.UserInputState.End
+			chain("InputEnded", i)
+			if t and not rawget(t, "__d").destroyed and rawget(t, "__d").def.is.GuiButton and rig.hit(x, y) == t then
+				for _, sig in { "MouseButton1Up", "MouseButton1Click", "Activated" } do
+					local d = rawget(t, "__d")
+					if d.sig[sig] and not d.destroyed then
+						if sig == "Activated" then
+							d.sig[sig]:Fire(i, 1)
+						else
+							d.sig[sig]:Fire(x, y)
+						end
+					end
+				end
+			end
+			UIS.InputEnded:Fire(i, t ~= nil)
+		end
+		return F
+	end
 	-- 손가락으로 하는 기기로(화면 크기도 폰으로)
 	function rig.touchMode(on: boolean)
 		raw(UIS, "TouchEnabled", on)

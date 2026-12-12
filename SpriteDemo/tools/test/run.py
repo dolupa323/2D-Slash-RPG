@@ -177,6 +177,9 @@ def bundle(only=None, out=None):
     # LUNE_SCREEN=<calls>[:<seed>[:<class>]]: test 275 plays the real client + server with that many random inputs (2026-12-12 S735)
     sc = os.environ.get('LUNE_SCREEN', '').split(':')
     parts.append('SCREEN_N = %s; SCREEN_SEED = %s; SCREEN_WHO = %s' % (str(int(sc[0])) if sc[0] else 'nil', str(int(sc[1])) if len(sc) > 1 and sc[1] else 'nil', '"%s"' % ''.join(c for c in sc[2] if c.isalnum()) if len(sc) > 2 else 'nil'))
+    # LUNE_SWEEP=field|touch|rift|boss|santa: test 285 walks every map / dungeon / boss room with real controls and measures odd movement (part 1-8 = the first number of LUNE_SCREEN, 2026-12-13 S743)
+    sw = os.environ.get('LUNE_SWEEP', '')
+    parts.append('SWEEP_MODE = %s' % (('"%s"' % sw) if sw in ('field', 'touch', 'rift', 'boss', 'santa') else 'nil'))
     if any('SCREEN_RIG' in src or 'SCREEN_GAME' in src for _, src in picked):  # the fake Roblox screen (official API list + instances) - only for the tests that use it
         for extra in ('roblox_api', 'screen_rig', 'screen_game'):
             add('do', open(os.path.join(HERE, extra + '.luau'), encoding='utf-8').read(), f'tools/test/{extra}.luau')

@@ -3331,11 +3331,16 @@ function Room.dropView(d, now: number?)
 	end
 	local view = Room.dropBase(d)
 	view.owner, view.who, view.lock = d.owner, who, if d.party then "party" elseif d.only then "only" else nil
+	if d.kind == "quest" then
+		-- 퀘스트의 물건은 주인만 줍는다(아래 Room:pickup — 파티원도 · 시간이 지나도). 2026-12-13 S743: 전에는 파티원 · 30초 뒤의 남에게 「주울 수 있다」고 보내, 그 사람의 펫이 달려가 헛되이 뛰고
+		--  Z 키 · 폰의 「줍기」가 그것에 걸려 곁의 달돈 · 문 · 주민에 닿지 못했다
+		view.who, view.lock = nil, "only"
+	end
 	view.ownLeft = math.max(0, RULES.dropOwn - (if now and d.born then now - d.born else 0))
 	return view
 end
 function Room.dropBase(d)
-	return { id = d.id, kind = d.kind, amount = d.amount, x = d.x, y = d.y, name = d.name, icon = d.icon, item = if d.item then { slot = d.item.slot, stage = d.item.stage, q = d.item.q, star = d.item.star, who = d.item.who, u = d.item.u } else nil,
+	return { id = d.id, kind = d.kind, goods = d.goods, amount = d.amount, x = d.x, y = d.y, name = d.name, icon = d.icon, item = if d.item then { slot = d.item.slot, stage = d.item.stage, q = d.item.q, star = d.item.star, who = d.item.who, u = d.item.u } else nil,
 		fromX = d.fromX, fromY = d.fromY, delay = d.delay, popT = d.popT, share = d.share, nopet = d.nopet, rare = d.rare } -- (rare = 드문 것 — 화면이 금빛 기둥을 세운다 · sim/weekly.luau Weekly.isRare · 2026-12-04)
 end
 
