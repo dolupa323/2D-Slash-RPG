@@ -7335,14 +7335,16 @@ function World.stepRoom(key, room, dt: number)
 			elseif e.type == "pull" then
 				local s = byId[e.hero]
 				if s then
-					s.hero.warpAt = World.now -- 갈고리에 끌려왔다: 그 뒤 잠깐은 멀리 간 자리 보고도 받는다(끌려오기 전에 보낸 자리 · 끌려온 뒤의 자리)
+					-- 끌려오기 전에 보낸 옛 자리 보고는 버린다(간이 포탈과 같은 s.stale — 2026-12-13 S743). 전에는 「잠깐은 먼 보고도 받는다」(warpAt)여서,
+					--  걷다가 끌려가면 늦게 온 옛 자리를 받아 버리고 끌려간 새 자리는 멀다고 되돌려 — 화면이 끌려갔다가 도로 튕겨 나왔다
+					s.stale = World.now
 					fire("Pull", s.player, e.x)
 				end
 			elseif e.type == "warp" then
 				-- 기믹이 사람을 옮겼다(2026-11-27 — 종지기 「거꾸로 도는 바늘」: 3초 전의 자리로 · sim/clockgim.luau): 그 사람의 화면도 그 자리로
 				local s = byId[e.hero]
 				if s then
-					s.hero.warpAt = World.now
+					s.stale = World.now -- (위 pull과 같다 — 되감기기 전에 보낸 자리를 받으면 도로 튕겨 나간다)
 					fire("Warp", s.player, e.x, e.y)
 				end
 			end

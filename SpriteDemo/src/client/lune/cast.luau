@@ -246,6 +246,9 @@ local function makeG(self, a)
 			return if get then get() else nil
 		end,
 	})
+	function g.settleY(x: number, y: number): number -- 땅에 놓는 것이 설 높이(2026-12-13 S743 — 서버 sim/room.luau place와 같은 셈)
+		return BossPat.settleY(self.scene, x, y)
+	end
 	function g.fwd(d: number): number
 		return ox() + a.dir * d
 	end

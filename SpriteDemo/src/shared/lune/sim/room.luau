@@ -2344,6 +2344,9 @@ function Room:place(hero, id: string, pow: number, out)
 	if def.kind == "roam" then -- 떠도는 것(리퍼의 망령 — 2026-11-01)은 주인 등 뒤에서 나온다
 		x = hero.x - hero.dir * (def.back or 0)
 	end
+	if def.kind == "crystal" or def.kind == "spring" then
+		y = BossPat.settleY(self.scene, x, y) -- 뛰는 동안 놓아도 발밑의 땅에 선다(2026-12-13 S743 · 화면 kits/mooni.luau와 같은 셈)
+	end
 	if def.kind == "crystal" then
 		self:addCrystal(hero, x, y, out, def.life)
 		return nil

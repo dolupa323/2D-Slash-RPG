@@ -26,12 +26,14 @@ local P = {}
 -- 칸 하나. 맵 위는 빈 칸, 맵 아래와 좌우 밖은 막힌 칸이다.
 --  맨 윗줄이 막힌 칸(천장 · 벽)이면 그 위도 막힌 칸이다(2026-12-12 S732 — 디스코드 🐛버그・제보 「영자님」: 리븐이 「추의 방」 벽 옆에서 뛰어올라 무영 섬을 쓰면
 --   천장 위의 「빈 칸」에 내려 맵 지붕 위에 섰다 — 몬스터에게 맞지 않고 스킬은 아래에 다 맞았다. 천장이 있는 맵은 30장)
+--  좌우 밖은 맵 위의 하늘에서도 막힌 칸이다(2026-12-13 S743): 전에는 맵 위(ty < 0)만은 좌우가 열려 있어, 맨 위 발판의 끝에서 두 번 뛰면 맵 밖에 섰다 —
+--   화면에서 사라지고 서버는 그 자리를 받지 않아 어긋났다(그렇게 나갈 수 있던 맵 23곳: 구름 군도의 세로 사냥터 열하나 · 바닷속 여섯 · 그 밖 여섯)
 function P.cell(scene, tx: number, ty: number): string
-	if ty < 0 then
-		return if tx >= 0 and tx < scene.w and string.sub(scene.rows[1], tx + 1, tx + 1) == "#" then "#" else "."
-	end
-	if ty >= scene.h or tx < 0 or tx >= scene.w then
+	if tx < 0 or tx >= scene.w or ty >= scene.h then
 		return "#"
+	end
+	if ty < 0 then
+		return if string.sub(scene.rows[1], tx + 1, tx + 1) == "#" then "#" else "."
 	end
 	return string.sub(scene.rows[ty + 1], tx + 1, tx + 1)
 end

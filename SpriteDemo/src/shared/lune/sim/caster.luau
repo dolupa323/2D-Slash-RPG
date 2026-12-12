@@ -514,6 +514,9 @@ local function makeG(self, a)
 	function g.rnd(): number
 		return room.rng:NextNumber()
 	end
+	function g.settleY(x: number, y: number): number -- (화면 cast.luau와 같은 셈)
+		return BossPat.settleY(room.scene, x, y)
+	end
 	function g.fwd(d: number): number
 		return ox() + hero.dir * d
 	end

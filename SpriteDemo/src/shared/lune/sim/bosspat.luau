@@ -122,6 +122,17 @@ function BossPat.floorBelow(scene, x: number, y: number): number
 	return scene.h * 16
 end
 
+-- 땅에 놓는 것(달 수정 · 치유의 샘)이 설 높이(2026-12-13 S743): 뛰는 동안 놓아도 발밑의 땅 · 발판 위에 선다 — 전에는 뛰어 있던 그 높이에 뜬 채 60초(샘 20초)를 있었다.
+--  발밑이 뚫렸거나 땅이 SETTLE점보다 아래면(바람 기둥 · 높은 맵) 그 높이 그대로
+BossPat.SETTLE = 240
+function BossPat.settleY(scene, x: number, y: number): number
+	if not scene or not scene.rows then
+		return y
+	end
+	local f = BossPat.floorBelow(scene, x, y)
+	return if f - y <= BossPat.SETTLE and f < scene.h * 16 then f else y
+end
+
 -- 도약(leap): 뛰어오른 뒤 t초째에 몸이 바닥에서 떠 있는 높이(포물선 — time초에 내려앉는다)
 -- 하늘로 솟은 보스의 높이(풀려난 검은 날개의 「폭풍의 눈」 — 2026-12-11 S719 · sim/winggim.luau): soar = rise초에 걸쳐 SOAR_UP까지(점점 빠르게 — 화면 위 150 밖으로 나간다) ·
 --  crash = 눈의 자리에서 fall초에 걸쳐 떨어진다(점점 빠르게) · 그 밖은 0. 화면(mobsView)만 쓴다 — 서버는 솟은 동안 맞지 않게만 한다

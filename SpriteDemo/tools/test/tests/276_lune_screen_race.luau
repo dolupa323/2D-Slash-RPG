@@ -11,6 +11,7 @@
 --  ⑩ 루나로 사는 중에는 재화를 쓰는 물약 요청을 받지 않는다
 --  ⑪ 바람개비 마을에서 길찾기를 켜고 화면의 화살표대로만 키를 눌러 가면 문에 닿는다(바람 기둥 · 날개 발판 — 2026-12-13 S740)
 --  ⑫ 튀는 구름에서 40초를 튀어도 서버가 몸을 끌어내리지 않는다 · ↓를 누르고 있어도 튄다 · 꺼내 둔 펫은 튀지 않는다 · 다른 맵에 들어서면 구름 소리가 나지 않는다(2026-12-13 S741)
+--  ⑬ 걷다가 보스에게 끌려가면 끌려간 자리에 있다(도로 튕겨 나오지 않는다 — 2026-12-13 S743)
 local g = SCREEN_GAME({ seed = 276, who = "mooni", levels = { mooni = 120, riven = 150 } })
 local rig, state, World, SCENES, Weekly, Windows, Stage, Input = g.rig, g.state, g.World, g.SCENES, g.Weekly, g.Windows, g.Stage, g.Input
 local session = g.session
@@ -435,6 +436,52 @@ do
 	settle()
 	eq(rang, 0, "다른 맵에 들어설 때 구름 소리가 나지 않는다")
 	Net.FireClient, Music.sfx = fire0, sfx0
+end
+
+-- ⑬ 걷다가 보스에게 끌려가면(도둑 두목의 갈고리 · 용암 거인의 손 — 2026-12-13 S743) 끌려간 자리에 있다: 그 전에는 끌려가기 직전에 보낸 자리를 서버가 받아 버리고
+--  끌려간 새 자리는 「너무 멀다」며 되돌려, 화면이 끌려갔다가 도로 튕겨 나왔다(보스방을 쓸어 찾았다)
+do
+	World.enterWeekly({ session() }, Weekly.boss("thiefboss"), "normal", true)
+	settle()
+	local room = World.room(session().scene)
+	expect(room ~= nil and room.weekly ~= nil, "도둑 두목의 방에 들어왔다")
+	local fire0, back = Net.FireClient, 0
+	Net.FireClient = function(name, p, ...)
+		if name == "Warp" and p == ME then
+			back += 1
+		end
+		return fire0(name, p, ...)
+	end
+	local W = SCENES.scenes[base(session().scene)].w * 16
+	for n = 1, 8 do
+		local h = session().hero
+		h.alive, h.hp, h.god = true, h.maxHp, true
+		rig.upAll()
+		rig.run(0.6)
+		h.hp = h.maxHp
+		local left = state.body.x > W / 2
+		rig.key(Input.BIND[if left then "left" else "right"].Name, true)
+		rig.run(0.5 + n * 0.033) -- (자리 보고와 어긋나는 때를 바꿔 가며)
+		local goal = state.body.x + (if left then -180 else 180)
+		local step = room.step
+		room.step = function(self, ...)
+			self.step = nil
+			local ev = step(self, ...)
+			h.x = goal
+			table.insert(ev, { type = "pull", hero = h.id, x = goal })
+			return ev
+		end
+		rig.run(0.4)
+		local moved = (state.body.x - goal) * (if left then -1 else 1)
+		expect(moved > -8 and moved < 90, ("끌려감 %d: 끌려간 자리에서 이어 걷는다(끌려간 곳 %.0f · 화면 %.0f)"):format(n, goal, state.body.x))
+		expect(math.abs(h.x - state.body.x) < 40, ("끌려감 %d: 서버가 아는 자리도 곁이다(서버 %.0f · 화면 %.0f)"):format(n, h.x, state.body.x))
+	end
+	eq(back, 0, "서버가 자리를 되돌리지 않는다")
+	rig.upAll()
+	session().hero.god = nil
+	Net.FireClient = fire0
+	World.jump(ME, "town")
+	settle()
 end
 
 -- 오류가 하나도 없다

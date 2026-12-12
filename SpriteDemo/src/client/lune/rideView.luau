@@ -70,6 +70,7 @@ function RideView.freeBand(used: any): number
 end
 local P = RIDE.pet
 local STEP = 1 / 60 -- 펫의 걸음(영웅과 같은 1/60초)
+local SETTLE = 4 -- 영웅이 서면 이 초 안에 펫도 자리를 잡는다(가장 먼 384점도 걸어 3초 안)
 local T = G.TILE
 local HALF = G.BOX_W / 2
 
@@ -77,7 +78,7 @@ local HALF = G.BOX_W / 2
 function RideView.new(layer: Instance, z: number, scene: any)
 	return setmetatable({
 		layer = layer, z = z, scene = scene, petId = nil, pet = nil, rideId = nil, mount = nil, front = nil,
-		body = nil, acc = 0, pdir = 1, goal = nil, tried = {}, nextPick = 0, windT = nil, prog = nil, warps = 0,
+		body = nil, acc = 0, pdir = 1, goal = nil, tried = {}, fail = {}, nextPick = 0, windT = nil, prog = nil, warps = 0,
 		slot = 1, behind = P.behind, extra = {}, -- slot = 꺼내 둔 펫의 차례 · behind = 영웅 뒤로 서는 거리 · extra = 둘째 · 셋째 펫의 판
 	}, RideView)
 end
@@ -209,7 +210,7 @@ function RideView:warp(x: number, y: number, dir: number)
 		gx, gy = x, y -- 그 자리가 막힌 칸이면 영웅이 선 자리(영웅의 발밑은 늘 비어 있다)
 	end
 	b.x, b.y, b.vx, b.vy, b.ground, b.air, b.climb = gx, gy, 0, 0, true, 0, nil
-	self.goal, self.windT, self.prog = nil, nil, nil
+	self.goal, self.windT, self.prog, self.rest = nil, nil, nil, nil
 	self.warps += 1
 end
 
@@ -273,25 +274,50 @@ function RideView:petClip(now: number, dt: number, char, b): (string, number)
 	return "idle", Sprite.frameAt(char, "idle", now, false)
 end
 
+-- 못 간 물건(2026-12-13 S743): fail[번호] = { 영웅이 있던 자리 x, y · n = 가 보다 만 횟수 } — 두 번이면 영웅이 24점 넘게 옮길 때까지 다시 가 보지 않는다
+local function near24(f, hero): boolean
+	return math.abs(f.x - hero.x) <= 24 and math.abs(f.y - hero.y) <= 24
+end
+local function gaveUp(f, hero): boolean
+	return f ~= nil and f.n >= 2 and near24(f, hero)
+end
+local function failed(list, id, hero, n: number)
+	local f = list[id]
+	list[id] = { x = hero.x, y = hero.y, n = (if f and near24(f, hero) then f.n else 0) + n }
+end
+
 -- 펫의 한 걸음(1/60초). hero = { x, y, dir, moving, air }
 function RideView:petStep(now: number, hero, drops: any?, onPick: ((number, number, number, number) -> ())?)
 	local scene, b = self.scene, self.body
 	-- 순간 이동: 영웅이 땅에 서 있을 때 멀면(사다리 · 공중에서는 기다린다 — 영웅의 발밑 땅이 아직 정해지지 않았다)
-	if not hero.air and (math.abs(hero.x - b.x) > P.warpX or math.abs(hero.y - b.y) > P.warpY) then
+	--  펫이 위에 있는 것은 땅에 섰을 때만 잰다(2026-12-13 S743 — 전에는 뛰어오른 높이까지 세어, 영웅보다 두 칸 위에서 뛰면 그 꼭대기에서 「너무 멀다」며 순간 이동했다)
+	local apart = hero.y - b.y
+	if not hero.air and (math.abs(hero.x - b.x) > P.warpX or -apart > P.warpY or (b.ground and apart > P.warpY)) then
+		if self.goal then
+			failed(self.fail, self.goal, hero, 1) -- 쫓다가 영웅에게서 너무 멀어졌다(아래층으로 떨어졌다) — 곁에 왔다가 또 같은 데로 떨어지기를 되풀이하지 않게
+		end
 		self:warp(hero.x, hero.y, hero.dir)
 		return
 	end
 	-- 주우러 갈 것: 영웅에게서 reach점 안 · 펫의 높이에서 위아래 magnet점 안(턱 · 발판 위에 놓여 펫이 오르지 못해도 원 안이면 줍는다) · 펫에게서 가장 가까운 것
 	local goal = if self.goal and drops then drops[self.goal] else nil
 	local climb = P.climb or P.magnet -- 주우러 갈 높이 차(2026-10-22: 24 → 40)
-	if goal and (math.abs(goal.x - hero.x) > P.reach + P.slack or math.abs(goal.y - b.y) > climb) then
+	-- 높이는 펫이 마지막으로 디딘 땅에서 잰다(2026-12-13 S743): 전에는 지금 높이로 재서, 벽 · 구덩이를 뛰어넘는 꼭대기(한 번에 55점쯤)에서 같은 높이의 물건을 「다른 층의 것」으로 보고
+	--  포기했다 → 공중에서 되돌아서고 · 내려서서 다시 고르고 · 또 뛰기를 물건이 사라질 때까지 되풀이했다(벽 · 구덩이 건너의 것은 영영 줍지 못했다)
+	if b.ground then
+		self.standY = b.y
+	end
+	if goal and (math.abs(goal.x - hero.x) > P.reach + P.slack or math.abs(goal.y - (self.standY or b.y)) > climb) then
+		if math.abs(goal.x - hero.x) <= P.reach + P.slack then
+			failed(self.fail, self.goal, hero, 1) -- 쫓다가 다른 높이의 발판에 섰다(두 번 그러면 그만둔다 — 전에는 오르내리며 끝없이 다시 골랐다)
+		end
 		goal = nil -- 영웅이 멀어졌다 · 펫이 다른 높이로 갔다
 	end
 	self.goal = if goal then self.goal else nil
 	if not goal and drops and onPick and b.ground and now >= self.nextPick then
 		local bd = math.huge
 		for id, d in drops do
-			if not d.nopet and math.abs(d.x - hero.x) <= P.reach and math.abs(d.y - b.y) <= climb and (self.tried[id] or 0) <= now then -- (nopet = 보상의 방의 것 — 직접 주워야 한다 · 2026-10-28)
+			if not d.nopet and math.abs(d.x - hero.x) <= P.reach and math.abs(d.y - b.y) <= climb and (self.tried[id] or 0) <= now and not gaveUp(self.fail[id], hero) then -- (nopet = 보상의 방의 것 — 직접 주워야 한다 · 2026-10-28)
 				local dd = math.abs(d.x - b.x)
 				if dd < bd then
 					self.goal, goal, bd = id, d, dd
@@ -311,16 +337,38 @@ function RideView:petStep(now: number, hero, drops: any?, onPick: ((number, numb
 	end
 	local d = tx - b.x
 	local mx = if math.abs(d) <= (if goal then 1 else 2) then 0 elseif d > 0 then 1 else -1
+	-- 쉬기(2026-12-13 S743): 영웅이 바로 위 턱에 서 있고 펫이 그리 오르지 못해 걸렸다 → 영웅이 움직일 때까지 · 주우러 갈 것이 생길 때까지 그 밑에 가만히 선다
+	--  (전에는 영웅이 서 있는 내내 턱 밑에서 끝없이 제자리 뛰기를 했다)
+	local rest = self.rest
+	if rest and (goal or hero.moving or hero.air or math.abs(hero.x - rest.x) > 4 or math.abs(hero.y - rest.y) > 4) then
+		self.rest, rest = nil, nil
+	end
+	if rest then
+		mx = 0
+	end
 	-- calm = 바람이 몸을 잡지 않는다(sim/wind.luau): 튀는 구름은 펫에게 그냥 발판이고 바람 기둥에도 실리지 않는다(2026-12-13 S741 사용자 "구름에서 뛰면 사이에 펫끼면 펫 고장나버려" —
 	--  전에는 펫도 구름에서 튕겼다: 영웅이 구름에 있으면 펫은 튕겨 올랐다가 72점 넘게 멀어져 되돌아오기를 10초에 35번 되풀이했다)
 	local input = { mx = mx, speed = speed / G.RUN, calm = true }
 	-- 영웅이 위(한 칸 턱 위)에 섰는데 펫이 턱 바로 밑에서 갈 곳과 2점 안이라 멈췄다: 그쪽으로 한 걸음 더(아래의 걸어 오르기가 턱 위로 올린다 — 2026-10-28)
-	if mx == 0 and b.ground and not goal and not hero.air and hero.y < b.y - 4 then
+	if mx == 0 and not rest and b.ground and not goal and not hero.air and hero.y < b.y - 4 then
 		local s = if tx >= b.x then 1 else -1
 		if Physics.solidBox(scene, b.x + s * 2, b.y) then
 			mx = s
 			input.mx = s
 		end
+	end
+	-- 영웅이 선 채(주우러 갈 것도 없이) SETTLE초가 지났는데 아직 자리를 잡지 못했다: 되풀이하는 것이다(턱 앞에서 뛰어 얇은 발판에 올랐다가 영웅이 아래라 도로 내려오기 …) → 거기서 쉰다
+	--  · 멀면 곁으로 옮긴다(2026-12-13 S743 — 걸림은 「나아가지 못함」만 잡아서, 오르내리기를 되풀이하는 것은 몰랐다)
+	local hold = self.hold
+	if not hold or goal or hero.moving or hero.air or math.abs(hero.x - hold.x) > 4 or math.abs(hero.y - hold.y) > 4 then
+		self.hold = { x = hero.x, y = hero.y, t = now }
+	elseif not rest and b.ground and mx ~= 0 and now - hold.t >= SETTLE then
+		if math.abs(hero.x - b.x) > self.behind + 24 then
+			self:warp(hero.x, hero.y, hero.dir)
+			return
+		end
+		rest = { x = hero.x, y = hero.y }
+		self.rest, mx, input.mx = rest, 0, 0
 	end
 	local heroBelow = not hero.air and hero.y > b.y + 8
 	local goalUp = goal ~= nil and goal.y < b.y - 6 and math.abs(goal.x - b.x) <= (P.hop or 0) -- 고른 것이 머리 위(턱 · 떠 있는 발판 위)
@@ -374,7 +422,7 @@ function RideView:petStep(now: number, hero, drops: any?, onPick: ((number, numb
 	elseif b.ground then
 		self.windT = nil
 	end
-	local x0 = b.x
+	local x0, stood = b.x, b.ground
 	if Physics.step(scene, b, input, STEP) == "respawn" then
 		self:warp(hero.x, hero.y, hero.dir) -- 맵 아래로 떨어졌다
 		return
@@ -383,18 +431,33 @@ function RideView:petStep(now: number, hero, drops: any?, onPick: ((number, numb
 	--  (한 걸음씩 세면 웅크림 · 뛰기 사이에 끊겨 키보다 높은 벽에서 영영 세지 못한다)
 	--  2026-10-21 사용자 "마을을 일자로 달리면 계속 팅기듯이 프레임드랍 일어나는것처럼 보여요": 전에는 「갈 곳까지의 거리가 4점 줄었나」로 쟀다 —
 	--   영웅이 달리면 펫은 갈 곳에서 같은 거리를 두고 따라가므로 거리가 줄지 않아 1.2초마다 「걸렸다」며 영웅 뒤로 순간 이동했다 → 펫이 실제로 움직인 만큼으로 잰다
-	if mx == 0 then
+	--  2026-12-13 S743: 갈 곳 바로 옆(2점 안)이 벽이면 땅에서만 가려 하고(mx) 공중에서는 0이라, 뛸 때마다 이 시계가 지워져 영영 걸린 줄 모르고 끝없이 뛰었다
+	--   → 땅에 서서 갈 곳이 없을 때만 지운다(공중에서는 세던 것을 잇는다)
+	--   · 영웅이 서 있으면 갈 곳이 그대로이므로 「갈 곳까지 남은 거리가 4점 줄었나」로 잰다: 좁은 틈 앞에서 뛰어 지나쳤다가 되돌아오기를 되풀이하는 펫은 두 쪽으로 다 움직여 걸린 줄 몰랐다
+	local prog = self.prog
+	local fixed = if goal or hero.moving or hero.air then nil else tx
+	local left = math.abs(tx - b.x)
+	if mx == 0 and (stood or not prog) then
 		self.prog = nil
-	elseif not self.prog or (b.x - self.prog.x) * mx >= 4 then
-		self.prog = { x = b.x, t = now }
-	elseif now - self.prog.t >= P.stuck then
+	elseif not prog or prog.tx ~= fixed or (if fixed then left <= prog.left - 4 else mx ~= 0 and (b.x - prog.x) * mx >= 4) then
+		self.prog = { x = b.x, t = now, tx = fixed, left = left }
+	elseif now - prog.t >= P.stuck then
 		self.prog = nil
 		if self.goal then
 			self.tried[self.goal] = now + 3 -- 막혀 못 가는 것: 3초 동안 빼고 영웅에게 돌아간다
+			-- 그 뒤로도 영웅이 자리를 옮기기 전에는 다시 가 보지 않는다(2026-12-13 S743 — 전에는 3초마다 다시 가서 같은 벽 앞에서 뛰었다 · 지나가다 닿으면 줍는 것은 그대로)
+			failed(self.fail, self.goal, hero, 1)
 			self.goal = nil
-		elseif not hero.air and math.abs(hero.x - b.x) > self.behind then
+			if not hero.air and math.abs(hero.x - b.x) > P.behind then
+				-- 영웅과 떨어져 있으면 바로 곁으로(2026-12-13 S743): 영웅 둘레에 떨어진 것이 여럿이면 못 가는 것을 하나씩 바꿔 가며 해 보느라 건너편에 선 채 돌아오지 않았다
+				self:warp(hero.x, hero.y, hero.dir)
+				return
+			end
+		elseif not hero.air and math.abs(hero.x - b.x) > (if hero.moving then self.behind else P.behind) then
 			self:warp(hero.x, hero.y, hero.dir) -- 지형에 걸려 영웅에게 가지 못한다(영웅이 바로 위의 발판 · behind점 안이면 기다린다 — 메이플의 일반 펫)
-			return
+			return -- (영웅이 서 있으면 둘째 · 셋째 펫도 첫째의 behind로 잰다 — 제 자리가 멀어(90 · 116점) 구덩이에 빠진 채 남았다 · 2026-12-13 S743)
+		elseif not hero.air and not hero.moving then
+			self.rest = { x = hero.x, y = hero.y }
 		end
 	end
 	if math.abs(b.x - x0) > 0.01 then

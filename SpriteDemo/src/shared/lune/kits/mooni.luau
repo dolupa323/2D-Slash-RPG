@@ -1136,7 +1136,8 @@ local GRACE = {
 	end },
 	-- 치유의 샘(수정 심기의 가호 쪽 — 설치): 발 앞에 치유의 수정이 선다(20초) — 곁의 아군이 2초마다 조금 찬다(서버 sim/room.luau의 spring)
 	{ id = "mn_plant_g", key = "Z", instant = true, shot = 0.8, cast = function(g)
-		local x, y, tone = g.fwd(14), g.y, g.tone
+		local x, tone = g.fwd(14), g.tone
+		local y = g.settleY(x, g.y) -- 뛰는 동안 놓아도 발밑의 땅에 선다(2026-12-13 S743 — 전에는 그 높이에 20초 떠 있었다)
 		g.fx.hex(x, y, 4, 26, tone, { squash = 0.35 })
 		g.fx.rise(x, y, 8, tone, { w = 24, life = 0.9 })
 		g.shot({ x = x, y = y, life = 20, back = true, acc = 0, update = function(p, dt)
