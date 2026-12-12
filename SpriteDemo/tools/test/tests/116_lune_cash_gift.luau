@@ -69,6 +69,7 @@ local function account(uid: number, name: string)
 	return acct
 end
 local sessions, saveOk, events = {}, true, {}
+local saveHook: any = nil
 sessions[201] = { player = { UserId = 201 }, acct = account(201, "보내는이"), loaded = true, name = "보내는이" }
 sessions[202] = { player = { UserId = 202 }, acct = account(202, "받는이"), loaded = true, name = "받는이" }
 data["acct_203"] = Account.pack(account(203, "멀리있는이"))
@@ -77,6 +78,9 @@ CashServer.start({
 		return sessions[uid]
 	end,
 	saveNow = function()
+		if saveHook then
+			return saveHook()
+		end
 		return saveOk
 	end,
 	afterSpent = function() end,
@@ -200,6 +204,56 @@ expect(me.acct.bm.luna == lunaBefore and me.acct.bm.giftOut == false and #boxOf(
 saveOk = true
 ok = CashServer.gift(me, "dust", "받는이")
 expect(ok and #boxOf(202) == 1, "다시 보내면 간다")
+
+-- ⑤-2 (2026-12-12 S735) 값을 치른 것을 저장하는 중(lunaBusy)에는 1초마다의 일이 먼저 넣지 않는다 · 저장에 실패하면 받는 사람에게도 가지 않는다
+do
+	local adds = 0
+	Store.bmGiftAdd = function(...)
+		adds += 1
+		return realAdd(...)
+	end
+	local box0, luna0 = #boxOf(202), me.acct.bm.luna
+	local realTick = CashServer.giftTick
+	local during = nil
+	saveOk = false
+	saveHook = function()
+		me.giftOutNext = nil
+		realTick(me) -- (저장을 기다리는 사이에 1초마다의 일이 돌았다)
+		during = adds
+		return false
+	end
+	local okS, whyS = CashServer.gift(me, "dust", "받는이")
+	saveHook, saveOk = nil, true
+	expect(not okS and string.find(whyS or "", "저장하지 못했다", 1, true) ~= nil, "저장에 실패했다")
+	eq(during, 0, "저장이 끝나기 전에는 선물 상자에 넣지 않는다(전: 넣었다 — 루나는 되돌려 주고 선물도 갔다)")
+	expect(#boxOf(202) == box0 and me.acct.bm.luna == luna0, "받는 상자 · 루나 그대로")
+	Store.bmGiftAdd = realAdd
+end
+-- ⑤-3 (S735) 상자를 여는 사이에 둘째 선물이 왔다: 끝나고 한 번 더 연다(전: 다음 접속까지 오지 않았다)
+do
+	local realRemove = Store.bmGiftRemove
+	you.bmGiftDone, you.bmGiftNext = nil, 0
+	Store.bmGiftRemove = function(uid, rids)
+		Store.bmGiftRemove = realRemove
+		local r = realRemove(uid, rids)
+		Store.bmGiftAdd(uid, { k = "exp", rid = "SECOND", from = "보내는이", to = "받는이", at = NOW })
+		CashServer.ping(uid)
+		return r
+	end
+	CashServer.giftTick(you)
+	expect(you.bmGiftDone == nil, "여는 사이에 소식이 왔다 — 다시 열어 본다")
+	local exp0 = count(you.acct, "bm_exp")
+	CashServer.giftTick(you)
+	eq(count(you.acct, "bm_exp"), exp0 + 1, "둘째 선물도 그 자리에서 받는다")
+	expect(you.bmGiftDone == true and #boxOf(202) == 0, "다 열었다")
+	for i = #you.acct.bm.box, 1, -1 do -- (받은 달가루 상자는 치운다 — 아래 ⑥이 센다)
+		if string.sub(you.acct.bm.box[i].id, 1, 8) == "bm_dust_" then
+			table.remove(you.acct.bm.box, i)
+		end
+	end
+	ok = CashServer.gift(me, "dust", "받는이") -- (아래 ⑥이 쓰는 선물)
+	expect(ok and #boxOf(202) == 1, "다음 선물")
+end
 
 -- ⑥ 받는 쪽이 저장하지 못했다 → 상자에 남는다 · 다음에 받는다
 saveOk = false

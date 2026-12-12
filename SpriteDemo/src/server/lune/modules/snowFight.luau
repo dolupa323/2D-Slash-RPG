@@ -157,6 +157,7 @@ local function teamOf(m, s, deps): number
 		local MW = Snow.MATCH.words
 		deps.fire("SnowMatch", s.player, Format.fill(MW.join, { team = MW.teams[t] }), t)
 	end
+	m.sess[uid] = s -- (2026-12-12 S735: 판 도중에 다시 접속했다 — 전에는 앞 접속을 쥐고 있어 점수 소식도 · 판의 눈꽃도 오지 않았다)
 	return t
 end
 -- s가 t를 맞혔다: 한 판 중인 방이면 두 사람을 팀에 넣고(처음이면) 다른 팀일 때 점수

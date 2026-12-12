@@ -234,10 +234,31 @@ function CashShop.enter(ctx)
 	end
 	task.spawn(function()
 		local t0 = os.clock()
-		Curtain.cover()
-		local res = ctx.invoke("enter")
+		-- (2026-12-12 S735) 서버의 대답을 기다리는 사이에 서버가 나를 다른 맵으로 옮겼으면(파티장이 던전으로 데려갔다 · 관리 이동): 맵을 다 그릴 때까지 기다렸다가, 들어가도 되면 한 번 더 묻는다.
+		--  전에는 맵을 그린 쪽이 막과 조작을 풀어, 상점이 떠 있는 채 캐릭터가 그 밑에서 걸어 다녔다(서버는 「상점 안」으로 알아 문 · 이동을 모두 버렸다)
+		local res: any = nil
+		local mine = true -- 막이 내 것인가(맵을 옮기는 쪽이 걷었으면 아니다)
+		for _ = 1, 3 do
+			if ctx.hold then
+				ctx.hold(true)
+			end
+			Curtain.cover()
+			res = ctx.invoke("enter")
+			mine = not (ctx.moving and ctx.moving())
+			if mine then
+				break
+			end
+			repeat
+				task.wait()
+			until not ctx.moving()
+			if not (res and res.ok) then
+				break
+			end
+		end
 		if not (res and res.ok) then
-			Curtain.lift()
+			if mine then
+				Curtain.lift()
+			end
 			busy = false
 			if ctx.hold then
 				ctx.hold(false)
@@ -306,6 +327,32 @@ function CashShop.relayout(ctx)
 	end
 end
 
+-- 공간을 치운다: 공간 안에서 연 창(「확률 보기」)까지 닫고 게임 화면을 되돌린다
+local function shut(ctx)
+	if unResize then
+		unResize()
+		unResize = nil
+	end
+	clearParts()
+	while Windows.anyOpen() do
+		if not Windows.closeTop() then
+			break
+		end
+	end
+	Windows.raise(false)
+	ctx.onClose()
+end
+
+-- 상점 안에 있는데 서버가 나를 다른 맵으로 옮겼다(2026-12-12 S735 — boot의 goScene이 막 뒤에서 부른다): 공간만 치운다. 전에는 새 맵이 상점 뒤에 그려지고 캐릭터만 풀려났다.
+--  서버도 옮기면서 「상점 안」을 풀지만(world.luau place), 들어간다는 말이 옮긴 뒤에 닿았을 수도 있어 나왔다고 한 번 알린다(이미 나와 있으면 서버는 아무 일도 하지 않는다)
+function CashShop.moved(ctx)
+	if not root then
+		return
+	end
+	shut(ctx)
+	task.spawn(ctx.invoke, "leave")
+end
+
 -- 나온다: 막 → 공간을 치운다 → 서버가 들어간 자리로 다시 보낸다(Revive → boot의 goScene이 맵을 다시 그리고 막을 걷는다)
 function CashShop.leave(ctx)
 	if not root or busy then
@@ -315,19 +362,19 @@ function CashShop.leave(ctx)
 	task.spawn(function()
 		sayLoading(W.back)
 		Curtain.cover()
-		if unResize then
-			unResize()
-			unResize = nil
+		if not root then
+			busy = false -- (막을 치는 사이에 서버가 나를 옮겨 이미 치웠다 — 나왔다고도 알렸다)
+			return
 		end
-		clearParts()
-		while Windows.anyOpen() do -- (공간 안에서 연 창 — 「확률 보기」 — 을 닫는다)
-			if not Windows.closeTop() then
+		shut(ctx)
+		for k = 1, 3 do -- (2026-12-12 S735: 대답이 오지 않으면 다시 — 서버에 「상점 안」으로 남으면 화면만 나와서 걸어도 제자리로 친다)
+			local res = ctx.invoke("leave")
+			if typeof(res) == "table" and res.ok then
 				break
 			end
+			task.wait(0.5 * k)
 		end
-		Windows.raise(false)
-		ctx.onClose()
-		ctx.invoke("leave") -- 서버가 Revive를 보낸다 → boot의 goScene이 맵을 다시 그리고 막을 걷는다
+		-- 서버가 Revive를 보낸다 → boot의 goScene이 맵을 다시 그리고 막을 걷는다
 		ctx.afterLeave() -- (끝내 Revive가 오지 않으면 막을 걷는다 — 검은 화면에 멈추지 않게)
 		busy = false
 	end)

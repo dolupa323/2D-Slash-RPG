@@ -551,6 +551,7 @@ function CashServer.ping(uid: number)
 	local t = W.sessionOf(uid)
 	if t then
 		t.bmGiftDone = nil -- (이 서버에 있다 — 다음 1초에)
+		t.bmGiftPing = (t.bmGiftPing or 0) + 1
 	end
 	task.spawn(function()
 		require(script.Parent.gifts).ping(uid)
@@ -582,6 +583,9 @@ function CashServer.deliverGift(s): boolean
 		return false
 	end
 	-- (같은 번호는 상자에 한 번만 든다 · 받는 쪽은 번호로 한 번만 받는다 — 지운 것이 저장되기 전에 서버가 꺼져 다시 넣어도 두 번 받지 않는다)
+	if s.acct.bm.giftOut ~= go then
+		return true -- (넣는 사이에 다른 길 — giftTick · 방금 보낸 길 — 이 먼저 넣고 지웠다 · 그 뒤에 새 선물을 보냈을 수도 있다: 남의 것을 지우지 않는다 — 2026-12-12 S735)
+	end
 	s.acct.bm.giftOut = false
 	s.dirty = true
 	CashServer.ping(go.uid)
@@ -838,13 +842,14 @@ end
 -- 받은 선물을 계정에 넣는다(그 계정이 있는 서버 — giftTick이 부른다)
 local function claimGifts(s)
 	local uid = s.player.UserId
+	local ping = s.bmGiftPing or 0 -- (2026-12-12 S735: 상자를 여는 사이에 온 소식 — 끝나고 한 번 더 연다. 전에는 「다 열었다」로 덮여 둘째 선물이 다음 접속까지 오지 않았다)
 	local ok, list = Store.bmGiftList(uid)
 	if not ok then
 		s.bmGiftNext = os.clock() + 30
 		return
 	end
 	if #list == 0 or W.sessionOf(uid) ~= s then
-		s.bmGiftDone = #list == 0 or nil
+		s.bmGiftDone = (#list == 0 and (s.bmGiftPing or 0) == ping) or nil
 		return
 	end
 	if s.lunaBusy and lunaHeld(s) then
@@ -887,7 +892,7 @@ local function claimGifts(s)
 	if next(done) then
 		Store.bmGiftRemove(uid, done)
 	end
-	s.bmGiftDone = true
+	s.bmGiftDone = (s.bmGiftPing or 0) == ping or nil
 	if wnGot and s.hero and acct.wn then
 		Winter.apply(acct.wn, s.hero, s.cid) -- 프리미엄의 덤(사냥 경험치)을 바로 붙인다
 	end
@@ -975,7 +980,8 @@ function CashServer.giftTick(s)
 		end
 	end
 	-- 루나를 낸 선물을 아직 넣지 못했으면 다시 넣어 본다(2026-11-11 — 15초마다)
-	if s.acct.bm.giftOut and not s.giftOutBusy and os.clock() >= (s.giftOutNext or 0) then
+	--  (2026-12-12 S735: 값을 치른 것을 저장하는 중 — lunaHeld — 이면 기다린다. 전에는 저장이 끝나기 전에 넣을 수 있어, 저장에 실패해 루나를 되돌려 준 선물도 받는 사람에게 갔다)
+	if s.acct.bm.giftOut and not s.giftOutBusy and not lunaHeld(s) and os.clock() >= (s.giftOutNext or 0) then
 		s.giftOutBusy = true
 		task.spawn(function()
 			local ok, err = pcall(CashServer.deliverGift, s)

@@ -51,6 +51,15 @@ end
 -- ① 열쇠 · 받는 셈
 eq(Winter.giftKey(1), "wnprem:1", "열쇠 = wnprem:<장>")
 expect(Winter.giftOf("wnprem:1") == 1 and Winter.giftOf("wnprem:2") == (if P2 then 2 else nil), "열쇠 → 장")
+do -- (2026-12-12 S735) 아직 넣지 못한 프리미엄 선물을 저장했다 읽어도 남는다(전: 버려져 루나만 나가고 선물이 사라졌다)
+	local CashS = req("ReplicatedStorage/shared/lune/sim/cash")
+	local c = CashS.new()
+	c.giftOut = { k = "wnprem:1", uid = 9, to = "나", rid = "L1_2_3", at = 1 }
+	local back = CashS.unpack(CashS.pack(c))
+	expect(back.giftOut and back.giftOut.k == "wnprem:1" and back.giftOut.rid == "L1_2_3", "「보낼 선물」(겨울 패스 프리미엄) 그대로")
+	c.giftOut.k = "wnprem:x"
+	expect(CashS.unpack(CashS.pack(c)).giftOut == false, "모르는 열쇠는 버린다")
+end
 expect(Winter.giftOf("wnprem:9") == nil and Winter.giftOf("bagx") == nil and Winter.giftOf(nil) == nil, "없는 장 · 다른 선물은 아니다")
 expect(not Winter.hasPremium(nil, 1), "표가 없으면 프리미엄도 없다")
 local t0 = Winter.new()

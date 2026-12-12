@@ -572,6 +572,9 @@ local function place(s, key: string, x: number, y: number, pushed: boolean?)
 	if s.hero and s.scene and s.scene ~= key and rooms[s.scene] and rooms[s.scene].box then
 		World.boxLeave(s, s.scene) -- 보상의 방을 떠난다(문 · 마을 귀환 주문서 · 관리 이동 — 2026-12-03): 그 사람의 몫을 그 자리에서
 	end
+	if s.hero and s.scene and s.scene ~= key and rooms[s.scene] and rooms[s.scene].weekly then
+		World.clearLeave(s, s.scene) -- 격파하고 보상의 방이 열리기 전에(2026-12-12 S735)
+	end
 	if s.hero then
 		s.hero.airFree = nil -- (2026-11-19 검토 ②: 보스에게 쥐인 채 방을 떠나면 — 방이 비어 더 돌지 않는다 — 표시가 남아 그 뒤로 공중 검사를 받지 않았다)
 		s.buried = nil
@@ -587,6 +590,11 @@ local function place(s, key: string, x: number, y: number, pushed: boolean?)
 		Hero.shiftClock(s.hero, roomOf(key).time - fromRoom.time)
 		carrySums = fromRoom:takeRoam(s.hero) -- 리퍼의 소환수는 데리고 간다(2026-12-01 사용자 "맵을 옮겨도 따라와야지" — 아래에서 새 방에 놓는다)
 		forgetIn(fromRoom, s.scene, s.hero) -- 떠난 방에 남은 늦은 타를 버린다(Room:forget)
+	end
+	if s.shop then -- 달빛 상점 안에 있는데 옮겨졌다(관리 이동 등 — 2026-12-12 S735): 상점에서 나온 것으로. 전에는 「상점 안」이 남아 새 맵에서 걷기 · 기술 · 문이 모두 버려졌다
+		s.shop = nil
+		carrySums = s.carrySums or carrySums -- 맡아 둔 소환수도 데리고 간다
+		s.carrySums = nil
 	end
 	local movedRoom = s.scene ~= key
 	s.scene = key
@@ -1233,8 +1241,14 @@ end
 
 local KEEP_TIME = 600 -- 캐릭터 고르기로 나갔다가 이 시간(초) 안에 같은 캐릭터로 다시 들어오면 체력 · 다시 쓰기 · 물약 대기를 이어 간다
 local function leaveWorld(s)
+	if s.hero and s.gbRun and World.gbossFinish then
+		pcall(World.gbossFinish, s) -- 길드 보스의 방에서 캐릭터 고르기로(2026-12-12 S735): 그때까지의 기록을 적는다(게임을 끌 때 · 문으로 나갈 때와 같게 — 전에는 다음 캐릭터로 넘어가 게임을 끌 때에야 적혔다)
+	end
 	if s.hero and s.scene and rooms[s.scene] and rooms[s.scene].box then
 		World.boxLeave(s, s.scene, true) -- 보상의 방에서 캐릭터 고르기로(2026-12-03): 그 캐릭터의 몫을 저장하기 전에 가방에
+	end
+	if s.hero and s.scene and rooms[s.scene] and rooms[s.scene].weekly then
+		World.clearLeave(s, s.scene, true) -- 격파하고 보상의 방이 열리기 전에(2026-12-12 S735)
 	end
 	if s.hero then
 		Analytics.finish(s) -- 모아 둔 달돈의 기록을 보낸다
@@ -1296,6 +1310,9 @@ function World.removePlayer(player)
 	if s and s.hero and s.scene and rooms[s.scene] then
 		if rooms[s.scene].box then
 			pcall(World.boxLeave, s, s.scene, true) -- 보상의 방에서 게임을 껐다(2026-12-03): 그 사람의 몫을 저장하기 전에 가방에
+		end
+		if rooms[s.scene].weekly then
+			pcall(World.clearLeave, s, s.scene, true) -- 격파하고 보상의 방이 열리기 전에 게임을 껐다(2026-12-12 S735)
 		end
 		forgetIn(rooms[s.scene], s.scene, s.hero) -- 나간 사람의 늦게 드는 타를 버린다(Room:forget)
 	end
@@ -3465,7 +3482,9 @@ local function onPotion(player, id: any)
 			return
 		end
 		local ok, msg = nil, nil
-		if goods.kind == "bmRename" then
+		if World.lunaHeld(s) then
+			msg = "앞의 구매를 처리하는 중이다" -- (2026-12-12 S735: 보관함을 저장하는 사이 — 저장에 실패하면 그 전의 보관함으로 되돌려, 그 사이에 연 상자 · 쓴 쿠폰의 것이 사라졌다)
+		elseif goods.kind == "bmRename" then
 			msg = "가방에서 쓰면 새 이름을 적는 칸이 열린다" -- 이름은 Cash "rename"이 바꾼다(그때 주문서를 쓴다)
 		elseif goods.kind == "bmDyePoint" or goods.kind == "bmDyeRobe" then
 			msg = "가방에서 쓰면 색을 고르는 창이 열린다" -- 색은 Cash "dye"가 바꾼다(그때 염색약을 쓴다 — 2026-10-22)
@@ -6505,7 +6524,9 @@ function World.firstClear(b, here, mode: string?)
 		local Titles = require(lune.sim.titles)
 		for _, m in entry.members do
 			local s = byKey[m.key]
-			if s and s.hero and s.hero.titles and Titles.give(s.hero, b.first.title) then
+			-- (2026-12-12 S735: 기록을 적는 사이에 다른 캐릭터로 바꿔 들어왔으면 그 캐릭터에게 주지 않는다 — 그 칭호는 잡은 캐릭터가 다음에 들어올 때 받는다)
+			local same = s and s.hero and Rank.charKey(s.player.UserId, s.cid) == m.key
+			if same and s.hero.titles and Titles.give(s.hero, b.first.title) then
 				s.dirty = true
 				fire("TitleGot", s.player, { b.first.title })
 			end
@@ -6645,6 +6666,39 @@ function World.boxLeave(s, key: string, quiet: boolean?)
 	bx.gone[h.id] = true
 	bx.changed = true -- (남은 사람들의 화면: 방에 남은 받을 사람 목록이 바뀌었다)
 	World.boxPay(s, share, quiet)
+end
+
+-- 보스를 쓰러뜨린 뒤 보상의 방으로 옮겨지기 전(weekboss.js box.after초)에 떠난다(2026-12-12 S735 — 위 World.boxLeave와 같은 까닭):
+--  그 주의 격파는 쓰러뜨릴 때 이미 적혔는데 상자는 아직 없어, 그 사이에 게임을 끄거나 · 캐릭터 고르기 · 주문서로 나가거나 · 서버가 닫히면 그 주의 보상이 통째로 사라졌다.
+--  이제는 떠나는 그 자리에서 그 사람의 몫을 넣는다 — 값은 보상의 방과 같은 셈: 이 사람만의 상자를 그 자리에서 열어(Weekly.startBox)
+--   방에 남은 받을 사람이 없으면 = 모두(장비까지) · 있으면 = 달가루 · 달돈 · 소비 아이템의 몫만(장비는 남은 사람들의 상자에서)
+function World.clearLeave(s, key: string, quiet: boolean?)
+	local room = rooms[key]
+	local wk = room and room.weekly
+	local h = s.hero
+	if not wk or wk.state ~= "clear" or not wk.boxAt or not h or not wk.who or not wk.who[h.id] then
+		return
+	end
+	local others = false
+	for _, o in sessions do
+		if o ~= s and o.hero and o.scene == key and wk.who[o.hero.id] then
+			others = true
+			break
+		end
+	end
+	wk.who[h.id] = nil -- (한 번만 · 남은 사람들의 상자에서는 빠진다)
+	local Weekly = require(lune.sim.weekly)
+	World.boxSerial += 1
+	local bkey = Weekly.boxKey(World.boxSerial, wk.boss)
+	local broom = roomOf(bkey)
+	Weekly.startBox(broom, wk.boss, wk.mode, { [h.id] = true }, wk.mul, wk.test)
+	broom.heroes = { h } -- (하드의 화심 장비 = 이 사람의 직업으로 — Weekly.openBox)
+	if others then
+		World.boxPay(s, Weekly.boxShare(broom, broom.lootRng or broom.rng), quiet)
+	else
+		World.boxSettle(broom, { extra = s, quiet = quiet })
+	end
+	rooms[bkey] = nil -- (아무도 들어가지 않는 방이다)
 end
 
 -- 매크로로 보이는 사람에게 날파리를 보낸다(1초마다 — World.tick · 2026-10-28 사용자 "그냥 뜨는게 아니라 어느정도 매크로라고 판명되면 뜨는걸로하자"). 보냈으면 true
@@ -7979,6 +8033,7 @@ function World.start()
 		if t then
 			t.giftKey = nil
 			t.bmGiftDone = nil -- (달빛 상점의 선물 상자도 — 2026-10-31)
+			t.bmGiftPing = (t.bmGiftPing or 0) + 1
 		end
 	end)
 	-- 관리자의 조치(2026-11-12 — adminCmd.luau): 다른 서버에서 「그 계정의 상자에 적었다」 — 이 서버에 있으면 다음 1초에 꺼내 한다
@@ -9613,6 +9668,11 @@ function World.stop()
 	for _, room in rooms do
 		if room.box and not room.box.settled then
 			pcall(World.boxSettle, room, { all = true })
+		end
+	end
+	for _, s in sessions do -- 격파하고 보상의 방이 열리기 전이던 사람들(2026-12-12 S735)
+		if s.hero and s.scene and rooms[s.scene] and rooms[s.scene].weekly then
+			pcall(World.clearLeave, s, s.scene, true)
 		end
 	end
 	for _, s in sessions do

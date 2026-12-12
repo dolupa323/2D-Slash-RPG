@@ -14,7 +14,7 @@ local A = require(ReplicatedStorage.shared.lune.ui.layout).PARTY.ask -- partyHud
 local GuildAsk = {}
 GuildAsk.prompt = nil
 
-function GuildAsk.show(root: Instance, ask, answer: (string) -> ())
+function GuildAsk.show(root: Instance, ask, answer: (string) -> any)
 	if GuildAsk.prompt then
 		GuildAsk.prompt:Destroy()
 		GuildAsk.prompt = nil
@@ -27,13 +27,17 @@ function GuildAsk.show(root: Instance, ask, answer: (string) -> ())
 	local panel = Ui.panel(holder, 0, 0, A.w, A.h)
 	Ui.text(panel, GuildWindow.askText(ask.name, ask.guild), A.pad, 12, A.w - A.pad * 2, { lines = 2, raw = true })
 	local bw = math.floor((A.w - A.pad * 2 - 8) / 2)
+	-- (2026-12-12 S735: 서버에 보낸 때에만 상자를 걷는다 — 쓰러져 있거나 다른 길드 일을 기다리는 중이면 남겨 둔다. 전에는 상자만 사라지고 초대에 답한 것이 없었다)
+	local function say(what: string)
+		if answer(what) ~= false and GuildAsk.prompt == holder then
+			GuildAsk.show(root, nil, answer)
+		end
+	end
 	Ui.button(panel, WORDS.yes, A.pad, 52, bw, function()
-		GuildAsk.show(root, nil, answer)
-		answer("accept")
+		say("accept")
 	end, { main = true }).frame.Name = "Accept"
 	Ui.button(panel, WORDS.no, A.pad + bw + 8, 52, bw, function()
-		GuildAsk.show(root, nil, answer)
-		answer("decline")
+		say("decline")
 	end).frame.Name = "Decline"
 	GuildAsk.prompt = holder
 	task.delay(RULE.askLife, function()

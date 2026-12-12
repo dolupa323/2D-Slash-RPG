@@ -1439,8 +1439,8 @@ function Cash.unpack(data: any, baseChars: number?)
 	-- 루나 · 보내는 선물(2026-11-11)
 	c.luna = if whole(data.luna, 0, Cash.LUNA_MAX) then data.luna else 0
 	c.tele = if whole(data.tele, 0, 2 ^ 40) then data.tele else 0 -- 순간이동의 돌이 끝나는 때(2026-12-07 S674)
-	local go = data.giftOut
-	if typeof(go) == "table" and (PRODUCT[go.k] or Cash.cosGiftOf(go.k) or Cash.boxGiftOf(go.k)) and whole(go.uid, 1, 1e15) and typeof(go.to) == "string" and #go.to <= 60 and typeof(go.rid) == "string" and #go.rid <= 80 and whole(go.at, 0, 1e10) then
+	local go = data.giftOut -- (2026-12-12 S735: 겨울 패스 프리미엄의 선물 "wnprem:<장>"도 — 전에는 다시 읽을 때 버려져, 넣지 못한 채 나간 선물은 루나만 나가고 사라졌다)
+	if typeof(go) == "table" and (PRODUCT[go.k] or Cash.cosGiftOf(go.k) or Cash.boxGiftOf(go.k) or (typeof(go.k) == "string" and string.match(go.k, "^wnprem:%d+$") ~= nil)) and whole(go.uid, 1, 1e15) and typeof(go.to) == "string" and #go.to <= 60 and typeof(go.rid) == "string" and #go.rid <= 80 and whole(go.at, 0, 1e10) then
 		c.giftOut = { k = go.k, uid = go.uid, to = go.to, rid = go.rid, at = go.at }
 	end
 	-- 관리자가 준 영구 패스(2026-12-06): 영구 패스의 열쇠 → 준 때만

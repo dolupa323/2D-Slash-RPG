@@ -173,11 +173,15 @@ def bundle(only=None, out=None):
             count += 1
     tests = sorted(glob.glob(os.path.join(HERE, 'tests', '*.luau')))
     only = wanted() if only is None else only
-    for t in tests:
-        tname = os.path.basename(t)[:-5]
-        if only and tname not in only:
-            continue
-        add(f'runTest({tname!r}, function()', open(t, encoding='utf-8').read(), f'tests/{tname}.luau')
+    picked = [(os.path.basename(t)[:-5], open(t, encoding='utf-8').read()) for t in tests if not only or os.path.basename(t)[:-5] in only]
+    # LUNE_SCREEN=<calls>[:<seed>[:<class>]]: test 275 plays the real client + server with that many random inputs (2026-12-12 S735)
+    sc = os.environ.get('LUNE_SCREEN', '').split(':')
+    parts.append('SCREEN_N = %s; SCREEN_SEED = %s; SCREEN_WHO = %s' % (str(int(sc[0])) if sc[0] else 'nil', str(int(sc[1])) if len(sc) > 1 and sc[1] else 'nil', '"%s"' % ''.join(c for c in sc[2] if c.isalnum()) if len(sc) > 2 else 'nil'))
+    if any('SCREEN_RIG' in src or 'SCREEN_GAME' in src for _, src in picked):  # the fake Roblox screen (official API list + instances) - only for the tests that use it
+        for extra in ('roblox_api', 'screen_rig', 'screen_game'):
+            add('do', open(os.path.join(HERE, extra + '.luau'), encoding='utf-8').read(), f'tools/test/{extra}.luau')
+    for tname, src in picked:
+        add(f'runTest({tname!r}, function()', src, f'tests/{tname}.luau')
     parts.append('finish()' + NL + 'print("[BUNDLE END]")')  # (이 줄이 나와야 끝까지 돈 것이다 — run_tests가 본다)
     open(out or OUT, 'w', encoding='utf-8', newline=NL).write(NL.join(parts))
     LINES[out or OUT] = rows

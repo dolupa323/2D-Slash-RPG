@@ -1,0 +1,322 @@
+-- 「달의 계승자」 — 2026-12-12 S735에서 고친 것들을 하나씩 일부러 일으킨다(진짜 화면 코드 + 진짜 서버 코드 — tools/test/screen_game.luau)
+--  ① 잇달아 두 번 옮겨져도 화면과 서버가 같은 맵에 있다(두 번째가 언제 오든)
+--  ② 달빛 상점에 들어가려는 사이 · 안에 있는 동안 옮겨져도 상점과 맵이 겹치지 않는다(상점 안이면 서버도 상점 안 · 아니면 걷는다)
+--  ③ 맵을 옮겨도 무니의 달의 위상 · 가호의 버블이 화면에서 사라지지 않는다
+--  ④ 보스의 방에 들어서면 파티 찾기 창이 닫힌다
+--  ⑤ 막이 닫히는 사이에 먼저 온 명단의 사람이 새 맵에 보인다
+--  ⑥ 간이 포탈로 옮기는 사이에 맵이 바뀌어도 화면이 새 맵이다
+--  ⑦ 쓰러진 동안 길드 초대에 답하면 초대 상자가 남는다
+--  ⑧ 길드 보스를 치다 캐릭터 고르기로 나가도 기록이 남는다 · 캐릭터를 바꾸면 앞 캐릭터의 것이 남지 않는다
+--  ⑨ 눈싸움 판 도중에 다시 들어온 사람도 점수 소식을 받는다
+--  ⑩ 루나로 사는 중에는 재화를 쓰는 물약 요청을 받지 않는다
+local g = SCREEN_GAME({ seed = 276, who = "mooni", levels = { mooni = 120, riven = 150 } })
+local rig, state, World, SCENES, Weekly, Windows, Stage, Input = g.rig, g.state, g.World, g.SCENES, g.Weekly, g.Windows, g.Stage, g.Input
+local session = g.session
+local CashShop = g.creq("Client/lune/cashShop")
+local Curtain = g.creq("Client/lune/curtain")
+local Net = g.sreq("ReplicatedStorage/shared/lune/net/net")
+local ME = rig.player
+local FIELD = "r3d2" -- 사냥터
+expect(SCENES.scenes[FIELD] ~= nil and SCENES.scenes.town ~= nil, "옮겨 다닐 맵이 있다")
+
+local function base(key): string
+	return (string.gsub(tostring(key), "#.*$", ""))
+end
+local function walks(): boolean
+	rig.upAll()
+	rig.run(0.3)
+	for _, dir in { "right", "left" } do
+		local x0 = state.body.x
+		rig.key(Input.BIND[dir].Name, true)
+		rig.run(0.7)
+		rig.key(Input.BIND[dir].Name, false)
+		if math.abs(state.body.x - x0) > 8 then
+			return true
+		end
+	end
+	return false
+end
+local function settle()
+	rig.run(5)
+end
+local function same(label: string)
+	local s = session()
+	expect(base(state.sceneKey) == base(s.scene), ("%s: 같은 맵(화면 %s · 서버 %s)"):format(label, tostring(state.sceneKey), tostring(s.scene)))
+	expect(CashShop.isOpen() == (s.shop ~= nil and s.shop ~= false), ("%s: 상점 안이 같다(화면 %s · 서버 %s)"):format(label, tostring(CashShop.isOpen()), tostring(s.shop)))
+	expect(not Curtain.covered(), label .. ": 막이 걷혔다")
+	if CashShop.isOpen() then
+		expect(state.busy == true and Stage.view.Visible == false, label .. ": 상점 안에서는 게임 화면이 숨고 캐릭터가 멈춰 있다")
+	else
+		expect(Stage.view.Visible == true, label .. ": 게임 화면이 보인다")
+		expect(walks(), label .. ": 걷는다")
+	end
+end
+local function leaveShop()
+	if CashShop.isOpen() then
+		rig.ctask.spawn(CashShop.leave, state.shopCtx)
+		settle()
+	end
+end
+settle()
+World.jump(ME, FIELD)
+settle()
+expect(base(session().scene) == FIELD and base(state.sceneKey) == FIELD, "사냥터로 옮긴다")
+
+-- ① 잇달아 두 번 옮긴다
+for _, ping in { 0.033, 0.2 } do
+	rig.ping = ping
+	for _, gap in { 0.05, 0.35, 0.45, 0.7 } do
+		World.jump(ME, FIELD)
+		rig.run(gap)
+		World.jump(ME, "town")
+		settle()
+		same(("두 번 옮기기 %.2f초 뒤(오가는 데 %.2f초)"):format(gap, ping))
+	end
+end
+
+-- ② 달빛 상점과 맵 옮기기
+World.jump(ME, "town")
+settle()
+for _, ping in { 0.033, 0.2 } do
+	rig.ping = ping
+	for _, to in { "town", FIELD } do
+		for _, gap in { -0.2, -0.05, 0.1, 0.3, 0.6, 2.5 } do -- (빼기 = 옮기는 것이 먼저)
+			World.jump(ME, "town")
+			settle()
+			if gap < 0 then
+				World.jump(ME, to)
+				rig.run(-gap)
+				rig.ctask.spawn(state.openWin, "cash")
+			else
+				rig.ctask.spawn(state.openWin, "cash")
+				rig.run(gap)
+				World.jump(ME, to)
+			end
+			settle()
+			same(("상점 · %s로 %.2f초(오가는 데 %.2f초)"):format(to, gap, ping))
+			leaveShop()
+			same("나온 뒤")
+		end
+	end
+end
+rig.ping = 0.033
+-- (들어가는 것 자체는 그대로 된다)
+World.jump(ME, "town")
+settle()
+rig.ctask.spawn(state.openWin, "cash")
+settle()
+expect(CashShop.isOpen() and session().shop ~= nil, "달빛 상점에 들어간다")
+leaveShop()
+expect(not CashShop.isOpen() and session().shop == nil, "달빛 상점에서 나온다")
+same("상점에서 나온 뒤")
+
+-- ③ 무니의 달의 위상 · 가호의 버블
+do
+	local h = session().hero
+	h.kit.phase, h.kit.phaseT = 2, -60 -- (찬 달은 얼마 뒤 저절로 빈다 — 재는 동안 비지 않게)
+	World.jump(ME, FIELD)
+	settle()
+	expect(state.me.kit and state.me.kit.phase == 2, "서버가 달의 위상 2를 보낸다(지금 " .. tostring(state.me.kit and state.me.kit.phase) .. ")")
+	expect(state.actor.g.s.orbs == 2, "맵을 옮긴 뒤에도 화면의 달의 위상이 2다(지금 " .. tostring(state.actor.g.s.orbs) .. ")")
+end
+
+-- ④ 보스의 방 — 파티 찾기 창
+do
+	World.jump(ME, "town")
+	settle()
+	rig.ctask.spawn(Windows.open, "finder", nil, true)
+	rig.run(0.6)
+	expect(Windows.isOpen("finder"), "파티 찾기 창이 열려 있다")
+	World.enterWeekly({ session() }, Weekly.DATA.bosses[1], "normal", true)
+	settle()
+	expect(World.room(session().scene).weekly ~= nil, "보스의 방에 들어왔다")
+	expect(not Windows.isOpen("finder"), "보스의 방에 들어서면 파티 찾기 창이 닫힌다")
+	World.jump(ME, "town")
+	settle()
+end
+
+-- ⑤ 막이 닫히는 사이에 먼저 온 명단
+do
+	local o = g.addOther(900201, "reaper", "짝")
+	World.jump(o.p, FIELD)
+	World.jump(ME, "town")
+	settle()
+	World.jump(ME, FIELD)
+	settle()
+	local oid = World.session(o.p).hero.id
+	expect(state.others.list[oid] ~= nil, "같은 맵의 사람이 보인다")
+	World.jump(o.p, "town")
+	World.jump(ME, "town")
+	settle()
+	World.jump(o.p, "town") -- (다른 사람은 이미 마을에)
+	World.jump(ME, FIELD)
+	rig.run(0.06) -- 화면은 막을 치는 중이다
+	World.jump(o.p, FIELD) -- 그 사이에 그 사람이 들어왔다
+	settle()
+	expect(base(state.sceneKey) == FIELD and state.others.list[oid] ~= nil, "막이 닫히는 사이에 들어온 사람도 보인다")
+	World.jump(o.p, "town")
+	rig.run(1)
+end
+
+-- ⑪ 막이 닫히는 사이에 먼저 온 새 맵의 소식: 떨어진 것이 생기고 사라진 것
+do
+	local Room = g.sreq("ReplicatedStorage/shared/lune/sim/room")
+	World.jump(ME, "town")
+	settle()
+	World.jump(ME, FIELD)
+	local room = World.room(session().scene)
+	settle()
+	World.jump(ME, "town")
+	settle()
+	local function coin(id: number)
+		return { id = id, kind = "coin", amount = 5, x = 120, y = 100, owner = g.UID, born = room.time }
+	end
+	local old, new = coin(990001), coin(990002)
+	table.insert(room.drops, old) -- 들어갈 때 이미 있던 것
+	World.jump(ME, FIELD)
+	expect(World.room(session().scene) == room, "같은 방으로 들어갔다")
+	rig.run(0.05)
+	table.remove(room.drops, table.find(room.drops, old))
+	Net.FireClient("DropGone", ME, old.id, nil, 0) -- 그 사이에 사라졌다
+	table.insert(room.drops, new)
+	Net.FireClient("DropAdd", ME, Room.dropView(new)) -- 그 사이에 떨어졌다
+	settle()
+	expect(state.fx.drops[old.id] == nil, "막이 닫히는 사이에 사라진 것이 바닥에 남지 않는다")
+	expect(state.fx.drops[new.id] ~= nil, "막이 닫히는 사이에 떨어진 것이 보인다")
+	table.remove(room.drops, table.find(room.drops, new))
+end
+
+-- ⑥ 간이 포탈 · 맵 옮기기
+for _, gap in { 0.03, 0.08, 0.15, 0.3 } do
+	World.jump(ME, "town")
+	settle()
+	Net.FireClient("Warp", ME, session().hero.x + 60, session().hero.y, true)
+	rig.run(gap)
+	World.jump(ME, FIELD)
+	settle()
+	same(("간이 포탈 %.2f초 뒤에 맵이 바뀌었다"):format(gap))
+end
+
+-- ⑦ 쓰러진 동안의 길드 초대
+do
+	World.jump(ME, "town")
+	settle()
+	local Ask = g.creq("Client/lune/guildAsk")
+	Net.FireClient("GuildAsk", ME, { name = "짝1", guild = "달빛모임" })
+	rig.run(0.5)
+	expect(Ask.prompt ~= nil, "길드 초대 상자가 떴다")
+	state.dead = true
+	local b = g.findButton("GuildAsk") and g.findButton("Accept")
+	if b then
+		rig.press(b.x, b.y)
+		rig.run(0.5)
+	end
+	expect(b ~= nil and Ask.prompt ~= nil, "쓰러진 동안 누르면 상자가 남는다")
+	state.dead = false
+	b = g.findButton("GuildAsk") and g.findButton("Decline")
+	if b then
+		rig.press(b.x, b.y)
+		rig.run(0.5)
+	end
+	expect(b ~= nil and Ask.prompt == nil, "일어나서 누르면 답하고 걷힌다")
+end
+
+-- ⑨ 눈싸움: 판 도중에 다시 들어온 사람
+do
+	local Snow = g.sreq("ReplicatedStorage/shared/lune/sim/snowball")
+	local Winter = g.sreq("ReplicatedStorage/shared/lune/sim/winter")
+	local Fight = g.sreq("ServerScriptService/server/lune/modules/snowFight")
+	local at, scene = nil, nil
+	for k = 0, 4 * 3600, 20 do
+		local t = Winter.clock() + k
+		if Winter.on(t) and Snow.matchAt(t) then
+			at = at or t
+		end
+	end
+	for key in SCENES.scenes do
+		if Snow.matchScene(key) and (scene == nil or key < scene) then
+			scene = key
+		end
+	end
+	expect(at ~= nil and scene ~= nil, "눈싸움 한 판의 때와 마을")
+	local told = {}
+	local deps = { fire = function(_name, p)
+		told[p] = (told[p] or 0) + 1
+	end }
+	local function person(uid: number)
+		return { scene = scene, player = { UserId = uid } }
+	end
+	local a, b = person(1), person(2)
+	Fight.matchHit(a, b, at, deps)
+	local back = person(2) -- 나갔다 다시 들어왔다: 세션도 플레이어도 새것
+	Fight.matchHit(back, a, at, deps)
+	told = {}
+	Fight.matchHit(a, back, at, deps)
+	expect((told[back.player] or 0) == 1 and told[b.player] == nil, "다시 들어온 사람이 점수 소식을 받는다(앞 접속이 아니라)")
+	Fight.matches[scene] = nil
+end
+
+-- ⑩ 루나로 사는 중
+do
+	local s = session()
+	s.lunaBusy, s.lunaSeen = true, os.clock()
+	local money = s.hero.money
+	local Items = g.sreq("ReplicatedStorage/shared/lune/sim/items")
+	local Bag = g.sreq("ReplicatedStorage/shared/lune/sim/bag")
+	local paid = nil
+	for _, it in Items.data.GOODS do
+		if it.paid and it.kind == "bmMoney" then
+			paid = paid or it
+		end
+	end
+	expect(paid ~= nil, "달빛 주머니가 있다")
+	Bag.give(s.hero, paid.id, 1)
+	rig.from(ME, "Potion", paid.id)
+	rig.run(0.5)
+	expect(s.hero.money == money and Bag.count(s.hero, paid.id) >= 1, "루나로 사는 중(보관함을 저장하는 사이)에는 달빛 주머니가 열리지 않는다")
+	s.lunaBusy, s.lunaSeen = nil, nil
+	rig.from(ME, "Potion", paid.id)
+	rig.run(0.5)
+	expect(s.hero.money > money, "끝나면 열린다")
+end
+
+-- ⑧ 길드 보스를 치다 캐릭터 고르기로 나갔다 다른 캐릭터로
+do
+	expect(g.makeGuild("시험길드"), "길드를 만들었다")
+	rig.from(ME, "GuildWar", "enter")
+	settle()
+	local s = session()
+	expect(s.gbRun ~= nil and base(s.scene) == "in_gboss", "길드 보스의 방에 들어왔다 " .. tostring(s.scene))
+	local War = g.sreq("ServerScriptService/server/lune/modules/guildWar")
+	local finish, wrote = War.finish, nil
+	War.finish = function(who, sum)
+		if who == s then
+			wrote = sum
+		end
+		return finish(who, sum)
+	end
+	local room = World.room(s.scene)
+	if room.gb then
+		room.gb.sum = 123456
+	end
+	state.bossSeen, state.seqRun, state.skillBuf = { x = true }, { list = {}, i = 1, t = 0 }, { id = "x", at = 0 }
+	rig.ctask.spawn(state.toSelect)
+	rig.run(3)
+	War.finish = finish
+	expect(g.atTitle(), "캐릭터 고르기 화면")
+	expect(wrote ~= nil and wrote >= 123456, "치던 길드 보스의 기록이 남는다(" .. tostring(wrote) .. ")")
+	expect(g.enterAs("riven"), "리븐으로 들어왔다")
+	settle()
+	expect(session().hero.class == "riven" and (state.bossSeen == nil or state.bossSeen.x == nil) and state.seqRun == nil and state.skillBuf == nil, "앞 캐릭터의 시퀀스 · 눌러 둔 기술 · 보스 알림 기억이 남지 않는다")
+	same("캐릭터를 바꾼 뒤")
+end
+
+-- 오류가 하나도 없다
+local bad = {}
+for _, e in rig.order do
+	if not string.find(e, "^붙이기") then
+		table.insert(bad, string.sub(e, 1, 300))
+	end
+end
+expect(#bad == 0, "오류가 없다: " .. table.concat(bad, "\n      "))
+g.close()

@@ -510,6 +510,7 @@ end
 shared = { LUNE_NOEXTRA = true } -- 장비 추가 옵션(2026-11-07 — sim/items.luau의 Items.ensureExtra)을 굴리지 않는다: 옛 검사들이 정한 숫자를 그대로 본다 · tests/133이 켜 본다
 function RESET() shared.LUNE_NOEXTRA = true; table.clear(LOADED); table.clear(timers); table.clear(services); table.clear(warnings); table.clear(CREATED); clock.now = 1000 end
 V = vec
+NODE, VECTOR2, RANDOM = node, Vector2, Random -- (tools/test/screen_rig.luau가 쓴다 — 화면 전체를 돌려 보는 틀: 2026-12-12 S735)
 RandomNew = Random.new
 
 -- ---------- 테스트 도구 ----------

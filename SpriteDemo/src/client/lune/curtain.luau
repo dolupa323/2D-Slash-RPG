@@ -72,7 +72,10 @@ local function showDots(on: boolean, now: number?)
 	end
 end
 
+local fadeN = 0 -- (2026-12-12 S735) 몇째 번짐인가: 걷는 사이에 다시 치면(맵을 잇달아 옮길 때) 앞의 번짐은 그만둔다 — 전에는 둘이 함께 돌아 덮인 막을 앞의 것이 다시 걷었다
 local function fade(to: number, seconds: number)
+	fadeN += 1
+	local mine = fadeN
 	local from = level
 	if seconds <= 0 or from == to then
 		setLevel(to)
@@ -81,6 +84,9 @@ local function fade(to: number, seconds: number)
 	local t = 0
 	while t < seconds do
 		t += RunService.Heartbeat:Wait()
+		if fadeN ~= mine then
+			return
+		end
 		setLevel(from + (to - from) * math.min(1, t / seconds))
 	end
 	setLevel(to)

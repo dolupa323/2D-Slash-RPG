@@ -1025,6 +1025,79 @@ do
 	World.removePlayer(p)
 	eq(h.dust - dust0, 2200, "그 뒤 게임을 꺼도 두 번 받지 않는다")
 end
+-- ⑫ 쓰러뜨린 뒤 보상의 방이 열리기 전(BOX.after초)에 떠난다(2026-12-12 S735 — server World.clearLeave): 그 주의 격파는 이미 적혔는데 상자가 아직 없어 보상이 통째로 사라졌다
+for _, way in { "끄기", "고르기", "주문서" } do
+	local p, s = join(52)
+	local h = s.hero
+	local dust0, money0 = h.dust, h.money
+	clear(p, s, "normal")
+	local key = s.scene
+	expect(not Weekly.isBox(key) and World.room(key).weekly.state == "clear", "아직 보스의 방(" .. way .. ")")
+	if way == "끄기" then
+		World.removePlayer(p)
+		expect(holds(disk[p.UserId], "money", money0 + 100000), "저장된 계정에도 달돈이 들어 있다(" .. way .. ")")
+	elseif way == "고르기" then
+		handlers.Chars(p, "leave")
+	else
+		World.jump(p, "town")
+	end
+	eq(h.dust - dust0, 2200, "보상의 방이 열리기 전에 나갔다(" .. way .. "): 달가루 +2,200(전: 0)")
+	eq(h.money - money0, 100000, "달돈 +100,000(" .. way .. ")")
+	run(BOX.after + 0.3)
+	eq(h.dust - dust0, 2200, "한 번만(" .. way .. ")")
+	expect(not World.hasRoom(key), "보스의 방은 닫힌다(" .. way .. ")")
+	if way ~= "끄기" then
+		World.removePlayer(p)
+	end
+	eq(h.dust - dust0, 2200, "나간 뒤에도 그대로(" .. way .. ")")
+end
+-- 혼자 · 하드: 장비까지 · 파티: 나간 사람 = 달가루 · 달돈의 몫(장비는 남은 사람의 상자에서 · 그 상자의 받을 사람에서 빠진다)
+do
+	local pctH = B.pay.hard.drop.pct
+	B.pay.hard.drop.pct = 100
+	local p, s = join(72)
+	local h = s.hero
+	clear(p, s, "hard")
+	World.removePlayer(p)
+	eq(eyes(h), 1, "혼자였으니 장비(흑수정 마안)도 가방에")
+	local pa, a, pb, b = pairUp()
+	local da, db, mb = a.hero.dust, b.hero.dust, b.hero.money
+	clear(pa, a, "hard", true)
+	World.removePlayer(pb)
+	eq(b.hero.dust - db, 6400, "보상의 방이 열리기 전에 나간 B: 달가루 +6,400")
+	eq(b.hero.money - mb, 300000, "B: 달돈 +300,000")
+	eq(eyes(b.hero), 0, "B에게 장비는 없다")
+	run(BOX.after + 0.2)
+	local room = World.room(a.scene)
+	expect(Weekly.isBox(a.scene) and room.box.who[a.hero.id] == true and room.box.who[b.hero.id] == nil, "A는 보상의 방으로 · 받을 사람 = A뿐")
+	open(pa, a)
+	pickAll(pa, a, room)
+	eq(a.hero.dust - da, 6400, "A: 상자에서 달가루 +6,400")
+	eq(eyes(a.hero), 1, "장비는 A에게")
+	eq(b.hero.dust - db, 6400, "B는 그대로(두 번 받지 않는다)")
+	World.removePlayer(pa)
+	B.pay.hard.drop.pct = pctH
+end
+-- 연습 · 그 주의 둘째 격파는 보상이 없다: 나가도 아무것도 들어오지 않는다
+do
+	local p, s = join(52)
+	local h = s.hero
+	clear(p, s, "normal")
+	run(BOX.after + BOX.stay + 0.5)
+	s.trust, s.stale = true, nil
+	h.x = B.door.x
+	local again = handlers.Week(p, "enter", B.id, "normal", false)
+	if again and again.ok then
+		run(1)
+		local dust1 = h.dust
+		Weekly.cleared(World.room(s.scene))
+		run(0.2)
+		World.removePlayer(p)
+		eq(h.dust, dust1, "그 주의 둘째 격파: 나가도 보상은 없다")
+	else
+		World.removePlayer(p)
+	end
+end
 -- ⑪-6 보상의 방이 남은 채 서버가 닫힌다(World.stop — 업데이트 등): 저장하기 전에 몫을 넣는다(이 파일의 마지막 — 그 뒤로는 서버가 닫힌 상태)
 do
 	local p, s = join(52)
@@ -1032,7 +1105,12 @@ do
 	local dust0, money0 = h.dust, h.money
 	clear(p, s, "normal")
 	run(BOX.after + 0.2)
+	local p2, s2 = join(52) -- (막 쓰러뜨려 아직 보스의 방에 있는 사람도 — 2026-12-12 S735)
+	local h2 = s2.hero
+	local dust2 = h2.dust
+	clear(p2, s2, "normal")
 	World.stop()
+	eq(h2.dust - dust2, 2200, "서버가 닫히며(보상의 방이 열리기 전): 달가루 +2,200")
 	eq(h.dust - dust0, 2200, "서버가 닫히며: 달가루 +2,200")
 	expect(holds(disk[p.UserId], "money", money0 + 100000), "저장된 계정에도 달돈")
 end

@@ -294,6 +294,14 @@ local function syncKit()
 	if s.heat ~= nil then
 		s.hotOn = kit.hot == true -- 서버의 달아오름(강화판으로 열기를 써도 꺼지지 않는다 — 2026-11-07 sim/kit.luau Kit.hot)
 	end
+	-- 무니의 달의 위상 · 가호의 버블(2026-12-12 S735): 맵을 옮기면 몸을 새로 만들어 0에서 시작한다 — 서버의 값은 그대로라 화면에만 빈 채로 남았고,
+	--  그 동안 세 번째 대검 기술을 화면이 월광 일격으로 쓰지 않아(g.s.enh) 서버도 올려 주지 않았다(다음에 칸이 바뀔 때까지)
+	if s.orbs ~= nil and kit.phase ~= nil then
+		s.orbs = kit.phase
+	end
+	if s.halo ~= nil and kit.halo ~= nil then
+		s.halo = kit.halo
+	end
 end
 -- 살라맨더의 강화판(2026-11-04 사용자 "게이지를 가득채우면 … 사냥기, 보스기 가 강화되고 … 그 스킬을 사용하면 열기가 모두 소모되면서 원래스킬이아니라 더 강력한 스킬이 나가는거라고"):
 --  이 판을 강화판으로 쓰는가 — 첫 구간 · 사냥기 · 보스기 · 묶음의 ready(열기가 가득 · 폭주). 서버에 함께 보낸다(sim/kit.luau Kit.empower: 화면이 강화판으로 그리지 않은 판은 강화하지 않는다)
@@ -648,6 +656,9 @@ local function enterScene(key: string, x: number, y: number, room)
 	state.mobs = MobsView.new(state.view.mobLayer, room, state.over)
 	RiftView.enter(room.rift) -- 토벌의 방이면 위 가운데의 판(아니면 숨긴다)
 	BossView.setWeekly(room.weekly) -- 주간 보스의 방이면 보스 체력 바 위에 난이도 · 남은 시간(아니면 숨긴다 — 2026-10-24)
+	if room.weekly then
+		Windows.close("finder") -- 파티장이 시작을 눌러 보스의 방으로 들어왔다: 파티 찾기 창을 닫는다(2026-12-12 S735 — 전투가 시작됐는데 창이 화면을 덮은 채였다)
+	end
 	state.bossRoom = room.weekly ~= nil -- 보스 전투에서는 버프 시퀀스를 쓸 수 없다(메이플 — 2026-10-30)
 	if not Voyage.onShip(key) then
 		VoyageView.stop() -- 배에서 내렸다
@@ -665,7 +676,8 @@ local function enterScene(key: string, x: number, y: number, room)
 	end
 	state.others = Others.new(state.view.heroLayer, state.over, state.myId, scene.ladders, scene) -- 사다리 위의 다른 사람은 오르기 동작으로(2026-10-16 밤) · 그 사람의 펫도 이 맵의 땅 위를 걷는다
 	state.others.graveLayer = state.view.graveLayer
-	state.others:setWho(room.who or {})
+	state.others:setWho(if state.whoNext and state.whoNext.key == key then state.whoNext.roster else room.who or {}) -- (막이 닫히는 사이에 온 명단이 있으면 그것이 더 새 것 — 2026-12-12 S735)
+	state.whoNext = nil
 	state.grave = Grave.new(state.view.graveLayer) -- 내 비석(쓰러졌을 때만 보인다)
 	state.tag = Ui.tag(state.over, Others.tagText(if state.me then state.me.level else 1, state.myName), Ui.COLOR.text, 220, true, Others.levelText(if state.me then state.me.level else 1)) -- 판 바깥 왼쪽에 레벨(2026-10-21)
 	Ui.tagSkin(state.tag, state.myNtag) -- 내 이름표 테두리(2026-11-10)
@@ -785,35 +797,84 @@ local function showLoaded()
 		Preload.scene(state.sceneKey, Curtain.images({ Stage.gui }, require(script.Parent.warm).rootFrame()))
 	end)
 end
+-- 새 맵의 소식이 그 맵을 그리기 전(막을 치는 사이)에 왔으면 쥐어 두었다가 그린 다음에 듣는다(2026-12-12 S735). 전에는 앞 맵에 적고 버려서,
+--  그 사이에 누가 주운 달돈이 새 맵의 바닥에 남거나(아무도 주울 수 없다 — 그 맵을 나갈 때까지) · 그 사이에 떨어진 것이 보이지 않았다. 한 번만 오는 소식(떨어진 것 · 수정 · 방의 상태)에 쓴다
+--  state.roomWait = 접속 · 캐릭터 고르기 화면에 있는 동안(그 뒤 첫 맵을 그릴 때까지)
+state.roomHeld, state.roomWait = {}, true
+state.roomFlush = function()
+	local held = state.roomHeld
+	state.roomHeld, state.roomWait = {}, false
+	for _, e in held do
+		local ok, err = pcall(e[1], table.unpack(e, 2, e.n))
+		if not ok then
+			warn("[lune] 맵의 소식: " .. tostring(err))
+		end
+	end
+end
+state.onRoom = function(name: string, fn: (...any) -> ())
+	Net.OnClient(name, function(...)
+		if state.roomWait or typeof(sceneNext) == "table" then
+			table.insert(state.roomHeld, table.pack(fn, ...))
+		else
+			fn(...)
+		end
+	end)
+end
 local function goScene(want: any)
 	sceneNext = want
+	table.clear(state.roomHeld) -- (앞서 쥔 것은 들르지 않고 지나친 맵의 것)
 	state.busy = true
 	if sceneRunning then
 		return -- 돌고 있는 것이 이어서 처리한다
 	end
 	sceneRunning = true
 	task.spawn(function()
-		Curtain.cover()
-		while sceneNext ~= nil do
-			local job = sceneNext
-			sceneNext = nil
-			if typeof(job) == "function" then
-				local ok, got = pcall(job)
-				job = if ok then got else nil
-			end
-			if typeof(job) == "table" and job.scene then
-				local ok, err = pcall(enterScene, job.scene, job.x, job.y, job.room)
-				if not ok then
-					warn("[lune] 장면을 그리지 못했다 " .. tostring(job.scene) .. ": " .. tostring(err))
+		-- (2026-12-12 S735) 막을 걷는 사이(Curtain.IN초)에 또 옮겨진 것도 이어서 그린다: 전에는 그때 온 것은 sceneNext에 남기만 하고 아무도 그리지 않아,
+		--  화면은 앞의 맵 · 서버는 새 맵인 채로 남았다(몬스터가 맞지 않고 걸어도 자리가 안 바뀐다 — 다음에 맵을 옮길 때까지). 문을 지나자마자 파티장이 보스의 방으로 데려갈 때 같은 때다
+		repeat
+			Curtain.cover()
+			while sceneNext ~= nil do
+				local job = sceneNext
+				sceneNext = nil
+				if typeof(job) == "function" then
+					local ok, got = pcall(job)
+					job = if ok then got else nil
 				end
-				showLoaded()
+				if typeof(job) == "table" and job.scene then
+					if CashShop.isOpen() then -- (2026-12-12 S735) 달빛 상점 안에 있는데 서버가 옮겼다: 공간을 치우고 새 맵을 그린다
+						pcall(CashShop.moved, state.shopCtx)
+						state.busy = true -- (치우면서 풀린 조작을 막을 걷을 때까지 다시 멈춘다)
+					end
+					local ok, err = pcall(enterScene, job.scene, job.x, job.y, job.room)
+					if not ok then
+						warn("[lune] 장면을 그리지 못했다 " .. tostring(job.scene) .. ": " .. tostring(err))
+					end
+					state.roomFlush()
+					showLoaded()
+				end
 			end
-		end
-		Curtain.lift()
+			Curtain.lift()
+		until sceneNext == nil
 		state.portalCalm = os.clock() + 1 -- 막 지나온 문으로 바로 되돌아가지 않게(2026-11-09 — 위 「문 앞에서 ↑」)
-		pcall(afterLift) -- 막이 걷히면 맵 이름(2026-10-18) · 경관이 있는 곳이면 경관
-		sceneRunning = false
+		sceneRunning = false -- (afterLift보다 먼저 — 그 안에서 쉬더라도 그 사이에 온 이동은 새로 시작한다)
+		task.spawn(pcall, afterLift) -- 막이 걷히면 맵 이름(2026-10-18) · 경관이 있는 곳이면 경관
 		Input.flush() -- 까만 동안 누른 것은 버린다
+		state.busy = false
+	end)
+end
+-- 들어온 첫 장면(접속 · 캐릭터 고르기 뒤): 그림이 다 불러와지면 막을 걷는다 — 그때까지 캐릭터는 멈춰 있다.
+--  (2026-12-12 S735) 그 사이에 서버가 또 옮겼으면 막 · 조작은 goScene이 맡는다(전에는 여기서 막을 걷고 움직이게 해, 새 맵이 그려지기 전에 드러났다)
+state.firstLift = function()
+	task.spawn(function()
+		showLoaded()
+		if not sceneRunning then
+			Curtain.lift()
+		end
+		if sceneRunning then
+			return
+		end
+		pcall(afterLift)
+		Input.flush()
 		state.busy = false
 	end)
 end
@@ -1754,7 +1815,8 @@ local function step()
 			elseif npc.fire then
 				-- 마을의 축포 상자(2026-11-10 — ambient.luau · 공방 design/ambient.js의 launch): ↑ = 불꽃 쏘기 → 서버가 같은 맵 모두에게. 한 사람 gap초에 한 번(이르면 「채우는 중」)
 				local L = SCENES.ambLaunch
-				if state.fireAt and os.clock() - state.fireAt < L.gap then
+				local shot = state.fireRoom -- (2026-12-12 S735: 바로 앞에 다른 사람이 쏘았다 — 서버가 맵마다 roomGap초에 한 번만 받는다. 전에는 아무 일도 없고 gap초를 기다려야 했다)
+				if (state.fireAt and os.clock() - state.fireAt < L.gap) or (shot and shot.key == state.sceneKey and os.clock() - shot.at < L.roomGap) then
 					if state.fx then
 						state.fx:float(L.wait, npc.x, npc.y - 30, Effects.MINT, 1.2)
 					end
@@ -3199,7 +3261,7 @@ local function listen()
 		end
 	end)
 	-- 무니의 달 수정이 서고 사라진다
-	Net.OnClient("Crystal", function(e)
+	state.onRoom("Crystal", function(e)
 		if not state.fx then
 			return
 		end
@@ -3605,6 +3667,9 @@ local function listen()
 				task.spawn(function()
 					state.busy = true
 					Curtain.cover(0.1)
+					if sceneRunning then
+						return -- (2026-12-12 S735) 막을 치는 사이에 다른 맵으로 옮겨지기 시작했다: 자리 · 막 · 조작은 맵을 옮기는 쪽이 맡는다
+					end
 					if state.body then
 						state.body.x, state.body.y, state.body.vx, state.body.vy = x, y, 0, 0
 						P.unstick(SCENES.scenes[state.sceneKey], state.body)
@@ -3613,6 +3678,9 @@ local function listen()
 					end
 					RunService.Heartbeat:Wait() -- (카메라가 새 자리로 간 뒤에 그림을 센다)
 					pcall(Curtain.load, { Stage.gui }, 1.5)
+					if sceneRunning then
+						return -- (그림을 기다리는 사이에 — 전에는 여기서 막을 걷어, 맵이 그려지기도 전에 화면이 드러나고 움직일 수 있었다)
+					end
 					Curtain.lift(0.15)
 					state.portalCalm = os.clock() + 1
 					Input.flush()
@@ -3666,6 +3734,7 @@ local function listen()
 		if e.dead then
 			state.dead = true
 			state.deadT = 0
+			state.seqRun, state.skillBuf = nil, nil -- 쓰던 시퀀스 · 미리 눌러 둔 기술은 여기서 끝난다(2026-12-12 S735: 쓰러진 동안은 아래의 「쓰러지면 멈춘다」까지 가지 않아, 일어나자마자 남은 버프가 이어서 나갔다)
 			-- (2026-11-19 검토 ③: 열린 창 · 룬 해방 판도 닫는다 — 지도 · 스킬 창처럼 넓은 창(층 150)이 「마을로 돌아가기」 상자(HUD의 층 100)를 가렸고, 쓰러진 동안은 창의 키도 듣지 않아 × 를 눌러야 했다)
 			for _ = 1, 12 do
 				if not Windows.closeTop() then
@@ -3729,12 +3798,12 @@ local function listen()
 			end
 		end
 	end)
-	Net.OnClient("DropAdd", function(d)
+	state.onRoom("DropAdd", function(d)
 		if state.fx then
 			state.fx:addDrop(d)
 		end
 	end)
-	Net.OnClient("DropGone", function(id, taker, amount, paid)
+	state.onRoom("DropGone", function(id, taker, amount, paid)
 		local d = state.fx and state.fx:removeDrop(id)
 		-- paid = 함께 받은 사람들(보상의 방의 달가루 · 달돈 덩이는 누가 주워도 받을 사람 모두에게 — 2026-10-28): 나도 받았으면 내가 주운 것처럼 알린다
 		if d and taker ~= myId and typeof(paid) == "table" and table.find(paid, myId) then
@@ -3802,10 +3871,13 @@ local function listen()
 				end
 			end
 			Windows.refresh(state.me)
+		elseif key ~= state.sceneKey then
+			state.whoNext = { key = key, roster = roster } -- (2026-12-12 S735) 옮겨 가는 맵의 명단이 막이 닫히는 사이에 먼저 왔다: 그 맵을 그릴 때 쓴다 — 전에는 버려서, 그 사이에 들어온 사람이 다음 명단까지 보이지 않았다
 		end
 	end)
 	-- 마을의 축포 상자에서 누군가 불꽃을 쏘았다(2026-11-10 — 같은 맵 모두 · 같은 씨앗)
 	Net.OnClient("Fireworks", function(key, x, y, seed)
+		state.fireRoom = { key = key, at = os.clock() }
 		if key == state.sceneKey and state.ambient then
 			state.ambient.burst(x, y, seed)
 		end
@@ -3937,11 +4009,11 @@ local function listen()
 	local GUILD_BUSY = { house = GWW.busyHouse, enter = GWW.busyGoHouse, create = GWW.busyCreate }
 	state.guildDo = function(action: string, a: any, b: any)
 		if state.guildBusy then
-			return -- 앞의 일을 기다리는 중
+			return false -- 앞의 일을 기다리는 중
 		end
 		if state.dead then
 			Guide.toast("쓰러져 있다", "bad") -- 서버는 쓰러진 사람의 길드 일에 대답하지 않는다(guild.luau onRemote의 alive) — 그 전에는 「처리하지 못했다」만 떠 까닭을 알 수 없었다(S722)
-			return
+			return false
 		end
 		local mine = guildBusy(GUILD_BUSY[action] or GWW.busyOther)
 		task.spawn(function()
@@ -4010,10 +4082,11 @@ local function listen()
 				Windows.refresh(state.me)
 			end
 		end)
+		return true -- 서버에 보냈다
 	end
 	Net.OnClient("GuildAsk", function(ask)
 		require(script.Parent.guildAsk).show(Hud.root, ask, function(answer: string)
-			state.guildDo(answer)
+			return state.guildDo(answer)
 		end)
 	end)
 	-- 친구 · 귓속말(2026-11-27 — ui/friendWindow.luau · 서버 modules/friend.luau): 화면을 다시 읽는다 · 일을 부탁한다 · 받은 친구 신청 · 내 목록이 바뀌었다는 소식 · 귓속말 채널
@@ -4584,6 +4657,8 @@ function Boot.start()
 		state.dead, state.skill, state.party = false, nil, nil
 		table.clear(state.partySet) -- (앞 캐릭터의 파티원이 민트 이름으로 남지 않게 — 2026-11-19 검토 ③)
 		state.held = nil
+		state.bossSeen = nil -- (2026-12-12 S735: 「새 보스 퀘스트」를 알린 것도 그 캐릭터의 것 — 남아 있으면 바꿔 들어온 캐릭터가 같은 퀘스트를 받을 수 있게 되어도 알리지 않았다)
+		state.seqRun, state.skillBuf = nil, nil -- (앞 캐릭터가 쓰던 시퀀스 · 미리 눌러 둔 기술)
 		state.reroll = nil -- (2026-12-11 S722: 굴려 둔 추가 옵션은 그 캐릭터의 것 — 서버는 캐릭터에서 나갈 때 지운다. 전에는 화면에 남아, 다음 캐릭터의 같은 번호 장비에서 큐브 창이
 		--  앞 캐릭터의 BEFORE · AFTER를 띄우고 「AFTER 적용」이 아무 말 없이 되지 않았다 — 장비 번호는 캐릭터마다 1부터다)
 		table.clear(state.cds)
@@ -4597,7 +4672,7 @@ function Boot.start()
 		TutView.reset()
 		do
 			local me = got.self
-			local mark = (me.attReady or 0) + (me.achReady or 0) + (me.cdReady or 0) + (me.wnReady or 0) + (me.xmReady or 0) > 0 or (got.bond ~= nil and Bond.ready(got.bond)) or noticeUnread()
+			local mark = (me.attReady or 0) + (me.achReady or 0) + (me.cdReady or 0) + (me.wnReady or 0) + (me.xmReady or 0) + (me.ckReady or 0) > 0 or (got.bond ~= nil and Bond.ready(got.bond)) or noticeUnread()
 			Hud.markMenu("more", mark)
 			state.moreMark = mark
 			phoneMark()
@@ -4704,7 +4779,7 @@ function Boot.start()
 			end
 			local me = state.me
 			local marks = {
-				attend = me ~= nil and (me.attReady or 0) > 0, event = me ~= nil and (me.cdReady or 0) + (me.wnReady or 0) + (me.xmReady or 0) > 0, achieve = me ~= nil and (me.achReady or 0) > 0, tome = state.bond ~= nil and Bond.ready(state.bond),
+				attend = me ~= nil and (me.attReady or 0) > 0, event = me ~= nil and (me.cdReady or 0) + (me.wnReady or 0) + (me.xmReady or 0) + (me.ckReady or 0) > 0, achieve = me ~= nil and (me.achReady or 0) > 0, tome = state.bond ~= nil and Bond.ready(state.bond),
 				notice = noticeUnread(), -- (안 읽은 공지 — 2026-11-14)
 				bag = Hud.marks.bag == true, auction = Hud.marks.auction == true, stat = Hud.marks.stat == true, skill = Hud.marks.skill == true,
 			}
@@ -4752,7 +4827,7 @@ function Boot.start()
 		--  (메뉴 단추의 점이 켜지는 까닭과 같다 — 출석 · 업적 받을 것 · 모험의 서 · 가방이 가득 참 · 경매장에서 팔림 · 찍을 능력치 · 스킬 포인트)
 		local me = state.me
 		local dotOn = {
-			attend = me ~= nil and (me.attReady or 0) > 0, event = me ~= nil and (me.cdReady or 0) + (me.wnReady or 0) + (me.xmReady or 0) > 0,
+			attend = me ~= nil and (me.attReady or 0) > 0, event = me ~= nil and (me.cdReady or 0) + (me.wnReady or 0) + (me.xmReady or 0) + (me.ckReady or 0) > 0,
 			achieve = me ~= nil and (me.achReady or 0) > 0,
 			tome = state.bond ~= nil and Bond.ready(state.bond),
 			bag = Hud.marks.bag == true,
@@ -5909,7 +5984,7 @@ function Boot.start()
 			ViewOpts.notice = id
 			Net.FireServer("Sound", ViewOpts.into(Music.export()))
 			local me = state.me
-			local mark = (me ~= nil and ((me.attReady or 0) + (me.achReady or 0) + (me.cdReady or 0) + (me.wnReady or 0) + (me.xmReady or 0) > 0)) or (state.bond ~= nil and Bond.ready(state.bond)) or noticeUnread()
+			local mark = (me ~= nil and ((me.attReady or 0) + (me.achReady or 0) + (me.cdReady or 0) + (me.wnReady or 0) + (me.xmReady or 0) + (me.ckReady or 0) > 0)) or (state.bond ~= nil and Bond.ready(state.bond)) or noticeUnread()
 			Hud.markMenu("more", mark)
 			state.moreMark = mark
 			phoneMark()
@@ -5955,6 +6030,9 @@ function Boot.start()
 		end,
 		setCash = function(res)
 			state.cash = res
+		end,
+		moving = function(): boolean -- 맵을 옮기는 중인가(막을 치고 새 맵을 그리는 사이 — 2026-12-12 S735)
+			return sceneRunning
 		end,
 		hold = function(on: boolean) -- 달빛 상점에 들어가는 중(막을 치고 서버에 묻는 사이): 조작을 멈춘다 · 거절되면 푼다(2026-11-19 검토 ③)
 			state.busy = on
@@ -6450,7 +6528,7 @@ function Boot.start()
 			if state.eventTold or Tutorial.isDream(state.sceneKey) then
 				return false
 			end
-			local list = Event.active(os.time())
+			local list = Event.active() -- (서버가 알려 준 시각으로 — 2026-12-12 S735: 컴퓨터의 시계가 틀린 사람에게는 끝난 이벤트가 떴다)
 			for _, e in list do
 				local a, b = Event.span(e)
 				pcall(Guide.banner, e.name, Format.fill(e.words.bannerSub, { from = a, to = b }), 8)
@@ -6491,7 +6569,7 @@ function Boot.start()
 		if state.drawQuests then
 			state.drawQuests() -- 자리 · 달조각을 다시
 		end
-		local mark = Bond.ready(view) or (state.me ~= nil and ((state.me.attReady or 0) + (state.me.achReady or 0) + (state.me.cdReady or 0) + (state.me.wnReady or 0) + (state.me.xmReady or 0) > 0)) or noticeUnread()
+		local mark = Bond.ready(view) or (state.me ~= nil and ((state.me.attReady or 0) + (state.me.achReady or 0) + (state.me.cdReady or 0) + (state.me.wnReady or 0) + (state.me.xmReady or 0) + (state.me.ckReady or 0) > 0)) or noticeUnread()
 		Hud.markMenu("more", mark)
 		state.moreMark = mark
 		phoneMark()
@@ -6647,14 +6725,14 @@ function Boot.start()
 		end
 	end)
 	-- 수정 틈 토벌(2026-10-16): 방의 상태가 바뀌었다 · 완료의 보상
-	Net.OnClient("RiftView", function(view)
+	state.onRoom("RiftView", function(view)
 		RiftView.set(view)
 		if view and view.state == "clear" then
 			Music.sfx("success")
 		end
 	end)
 	-- 주간 보스(2026-10-24): 방의 상태(싸움 · 격파 · 시간 끝) · 격파했다(보상은 아래 WeekPay — 2026-10-27)
-	Net.OnClient("WeekView", function(view)
+	state.onRoom("WeekView", function(view)
 		BossView.setWeekly(view)
 		if view and view.state == "clear" then
 			Music.sfx("success")
@@ -6706,7 +6784,7 @@ function Boot.start()
 		end
 	end)
 	-- 보상의 방의 상자(2026-10-28 — sim/weekly.luau의 boxView): 열렸다 · 남은 시간
-	Net.OnClient("BoxView", function(view)
+	state.onRoom("BoxView", function(view)
 		local BoxView = require(script.Parent.boxView)
 		local was = BoxView.active() and BoxView.opened()
 		BoxView.set(view, state.now)
@@ -6967,7 +7045,7 @@ function Boot.start()
 		local me = state.me
 		return {
 			stat = Hud.marks.stat == true, skill = Hud.marks.skill == true, bag = Hud.marks.bag == true, auction = Hud.marks.auction == true,
-			attend = me ~= nil and (me.attReady or 0) > 0, event = me ~= nil and (me.cdReady or 0) + (me.wnReady or 0) + (me.xmReady or 0) > 0, achieve = me ~= nil and (me.achReady or 0) > 0, tome = state.bond ~= nil and Bond.ready(state.bond),
+			attend = me ~= nil and (me.attReady or 0) > 0, event = me ~= nil and (me.cdReady or 0) + (me.wnReady or 0) + (me.xmReady or 0) + (me.ckReady or 0) > 0, achieve = me ~= nil and (me.achReady or 0) > 0, tome = state.bond ~= nil and Bond.ready(state.bond),
 			notice = noticeUnread(), -- (안 읽은 공지 — 2026-11-14)
 		}
 	end
@@ -7262,6 +7340,7 @@ function Boot.start()
 	-- 게임에 들어온다: 처음 화면(캐릭터 고르기) 위로 막을 치고 → 그 뒤에서 게임 화면을 그리고 → 그림이 다 불러와지면 막을 걷는다(아래 — 화면이 돌기 시작한 뒤)
 	Curtain.cover()
 	enterScene(first.scene, first.x, first.y, first.room)
+	state.roomFlush()
 	Title.close() -- 게임 화면이 그려졌다: 처음 화면을 걷는다
 	state.busy = true
 
@@ -7301,6 +7380,8 @@ function Boot.start()
 		PartyHud.ask(nil) -- 앞 캐릭터가 받은 파티 초대는 지운다(서버는 이미 지웠다 — 2026-10-18 검토)
 		closeMenus()
 		Music.play(MUSIC.title)
+		table.clear(state.roomHeld)
+		state.roomWait = true -- (앞 캐릭터의 맵을 떠났다 — 이제부터 오는 방의 소식은 다음 캐릭터의 첫 맵의 것)
 		local got = Title.run(left.select, {
 			skipLoading = true,
 			invoke = function(action: string, a: any, b: any, c: any) -- c = 만들 때 「달빛 버닝 캐릭터로」(2026-11-27)
@@ -7316,12 +7397,18 @@ function Boot.start()
 			state.fetchCountdown() -- 겨울 카운트다운의 판(2026-11-24)
 		end
 		Windows.resetLevel(got.self.level)
+		local keyType = if got.self.keyType == "wasd" then "wasd" else "arrow"
+		if keyType ~= state.keyType then -- (2026-12-12 S735: 고르기 화면에서 조작 타입을 골랐다 — 전에는 다시 접속할 때까지 앞의 타입 그대로였다)
+			state.keyType = keyType
+			state.applyKeyType(keyType)
+		end
 		Input.reset()
 		Input.import(got.self.keys)
 		drawKeyHints()
 		Touch.setCounts()
 		Curtain.cover() -- 고르기 화면 위로 막을 치고, 그 뒤에서 게임 화면을 그린다
 		enterScene(got.scene, got.x, got.y, got.room)
+		state.roomFlush()
 		Hud.root.Visible = true
 		Overlay.root.Visible = true
 		if Touch.root then
@@ -7331,13 +7418,7 @@ function Boot.start()
 		state.acc = 0
 		state.busy = true
 		state.paused, Input.paused = false, false
-		task.spawn(function()
-			showLoaded() -- 그 장면의 그림이 다 불러와진 뒤에 막을 걷는다
-			Curtain.lift()
-			pcall(afterLift)
-			Input.flush()
-			state.busy = false
-		end)
+		state.firstLift() -- 그 장면의 그림이 다 불러와진 뒤에 막을 걷는다
 	end
 
 	local markT = 0
@@ -7470,13 +7551,7 @@ function Boot.start()
 		end
 	end)
 	-- 처음 장면의 그림이 다 불러와지면 막을 걷는다(그때까지 캐릭터는 멈춰 있다)
-	task.spawn(function()
-		showLoaded()
-		Curtain.lift()
-		pcall(afterLift)
-		Input.flush()
-		state.busy = false
-	end)
+	state.firstLift()
 	print(("[lune] 시작 — 장면 %s · 캐릭터 %s · 배율 x%s"):format(state.sceneKey, state.who, tostring(math.floor(Stage.scale * 100 + 0.5) / 100)))
 end
 
