@@ -324,18 +324,58 @@ do
 end
 
 -- ⑪ 소환수의 그림(2026-12-01 사용자 "소환수들 투명도 살짝 높여서 플레이하는데 안거슬리게만들고 기사 공격스프라이트 시트 똑바로 만들던가"):
---   치는 동작의 장 수(설계 atkN — 없으면 4) = 그 그림의 atk 띠의 장 수(다르면 화면이 없는 장을 그린다) · 서 있기 6장 · 비치는 정도 0.7 · 망령 기사의 치기 = 온몸을 새로 그린 6장
+--   2026-12-12 S731 사용자 "리퍼 소환수 움직임도 에테르 써서 넣고": 서 있기 · 치기를 온몸으로 새로 그렸다 — 설계의 장 수 · 빠르기(atkN · atkFps · idleN · idleFps) = 그 그림의 띠(다르면 화면이 없는 장을 그린다) ·
+--   치는 동작은 다음 공격 전에 끝난다(가장 빠를 때 = 서늘한 손 1.25 x 군주의 호령 1.2) · 비치는 정도 0.7
 do
 	local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
 	for _, id in SUMS do
 		local d = COMBAT.placed[id]
 		local ch = CHARS.chars[d.look]
 		expect(ch ~= nil and ch.clips.idle ~= nil and ch.clips.atk ~= nil, id .. ": 그림에 서 있기 · 치기 띠가 있다")
-		eq(#ch.clips.atk.frames, d.atkN or 4, id .. ": 치는 동작의 장 수 = 그림의 장 수")
-		eq(#ch.clips.idle.frames, 6, id .. ": 서 있기 6장")
+		eq(#ch.clips.atk.frames, d.atkN, id .. ": 치는 동작의 장 수 = 그림의 장 수")
+		eq(#ch.clips.idle.frames, d.idleN, id .. ": 서 있기의 장 수 = 그림의 장 수")
+		eq(ch.clips.atk.fps, d.atkFps, id .. ": 치기의 빠르기 = 그림의 빠르기")
+		eq(ch.clips.idle.fps, d.idleFps, id .. ": 서 있기의 빠르기 = 그림의 빠르기")
+		expect(d.atkN >= 8 and d.idleN >= 11, id .. ": 부드러운 동작(치기 8장 · 서 있기 11장 이상)")
+		expect(d.atkN / d.atkFps + 0.007 < d.every / (1.25 * 1.2), id .. ": 치는 동작이 다음 공격 전에 끝난다")
 		eq(d.alpha, 0.7, id .. ": 비치는 정도 0.7")
 	end
-	eq(COMBAT.placed.rp_ghost.atkN, 6, "망령 기사의 치기 = 6장(0.5초)")
+end
+
+-- ⑪-2 사신의 시간의 모습(2026-12-12 S731 사용자 "사신의 시간 이펙트는 3번으로 하면된다" = 넋 소용돌이 rq_soulswirl): 켜져 있는 동안 등 뒤에서 돈다 · 꺼지면 없다 · 끝나기 전에 흐려진다 · 그림의 장을 넘지 않는다
+do
+	local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
+	local KIT = req("ReplicatedStorage/shared/lune/kits/reaper")
+	local n = #CHARS.chars.rq_soulswirl.clips.play.frames
+	eq(n, 12, "넋 소용돌이 = 12장")
+	local on, left, drawn = true, 10, {}
+	local g = { x = 100, y = 50, dir = 1, clock = 0, s = { ghosts = {} }, has = function(id)
+		return on and id == "rp_hour"
+	end, left = function()
+		return left
+	end, spriteOf = function(who, clip, i, x, y, dir, o)
+		table.insert(drawn, { who = who, clip = clip, i = i, o = o })
+	end }
+	for k = 0, 60 do
+		g.clock = k / 30
+		KIT.drawBack(nil, g)
+	end
+	eq(#drawn, 61, "켜져 있으면 장마다 하나씩 그린다")
+	local seen = {}
+	for _, d in drawn do
+		expect(d.who == "rq_soulswirl" and d.clip == "play" and d.i >= 0 and d.i < n and d.o.back == true, "넋 소용돌이의 장을 등 뒤에")
+		eq(d.o.alpha, 1, "한창때는 또렷하다")
+		seen[d.i] = true
+	end
+	for i = 0, n - 1 do
+		expect(seen[i], "소용돌이의 " .. i .. "째 장이 나온다")
+	end
+	drawn, left = {}, 0.25
+	KIT.drawBack(nil, g)
+	expect(drawn[1].o.alpha > 0.4 and drawn[1].o.alpha < 0.6, "끝나기 0.25초 전 = 반쯤 흐리다")
+	drawn, on = {}, false
+	KIT.drawBack(nil, g)
+	eq(#drawn, 0, "꺼지면 그리지 않는다")
 end
 
 -- ⑫ 타수 나누기(2026-12-02 사용자 "리퍼 순수 소환수딜을 타수분할하고 데미지도 올려서 엑시온이랑 비슷한수준까지맞춰"):

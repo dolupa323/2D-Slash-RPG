@@ -437,15 +437,16 @@ end
 --  저마다 스스로 넓게 흩어져 싸운다: sight 안의 적을 찾아 날아가(높이를 가리지 않는다) range 안에서 제 공격 · 서로 다른 적을 맡는다 · 「지목」(사출기)을 켜 두면 리퍼가 마지막으로 친 적을 모두가 먼저 ·
 --  적이 없으면 리퍼 둘레 ±wander를 떠돈다 · leash보다 멀어지면 돌아온다. 치는 것은 서버가 정한다(sim/room.luau stepPlaced) — 서버가 친 때(procs.summon의 o.sum = 어느 소환수) 그 소환수가 그 적에게 제 공격을 그린다.
 --  어느 소환수가 나와 있는가도 서버가 알린다(Sums → 아래 syncSums): 맵을 옮겨도 · 쓰러졌다 일어나도 · 남의 화면에서도 그 표에 맞춘다.
---  그림 = 공방 fx/reaper_eye(Codex 시안 → 점 → 동작: rs_eye · rs_raven · rs_knight · rs_lord의 idle 6장 · atk 4장) · 공격 = 사용자가 고른 VFX(rq_eyeshot · rq_pierce · rq_crescent · rq_twinring)
+--  그림 = 공방 fx/reaper_eye(Codex 시안 → 점 → 동작: rs_eye · rs_raven · rs_knight · rs_lord · 서 있기와 치기 = Aether로 온몸을 새로 그린 장 2026-12-12 S731) · 공격 = 사용자가 고른 VFX(rq_eyeshot · rq_pierce · rq_crescent · rq_twinring)
 local SUM_IDS = { "rp_form", "rp_wisp2", "rp_ghost", "rp_ghost2" }
 local SUM = {}
 for _, id in SUM_IDS do
 	SUM[id] = COMBAT.placed[id]
 end
--- 치는 동작의 길이(1초에 12장 · 장 수 = 설계 PLACED의 atkN — 없으면 4장 0.34초 · 망령 기사는 6장 0.5초: 2026-12-01 사용자 "기사 공격스프라이트 시트 똑바로 만들던가" → 온몸을 새로 그린 장)
+-- 치는 동작의 길이 = 장 수 ÷ 1초의 장 수(설계 PLACED의 atkN · atkFps — 0.57 ~ 0.79초 · 2026-12-12 S731). 치는 순간 멈추는 것은 전과 같이 SUM_HOLD초 — 남은 동작은 다음 적에게 떠가면서 잇는다(서버의 소환수는 멈추지 않는다: 오래 멈추면 자리가 어긋난다)
+local SUM_HOLD = 0.34
 local function sumSw(S): number
-	return (S.atkN or 4) / 12 + 0.007
+	return S.atkN / S.atkFps + 0.007
 end
 -- 패시브의 그 값 x 배운 세기(화면의 어림 — 진짜는 서버 sim/kit.luau · 레벨 1에서 0.7 · 마스터에서 1)
 local function passK(g, id: string, key: string): number
@@ -523,11 +524,11 @@ local function roamSummon(g, p, dt: number)
 	end
 	local dx, dy = tx - p.x, ty - p.y
 	local d = math.sqrt(dx * dx + dy * dy)
-	if d > 1 and p.sw <= 0 then
+	if d > 1 and (p.sw <= 0 or sumSw(S) - p.sw >= SUM_HOLD) then
 		local step = min(1, S.speed * k * dt / d)
 		p.x += dx * step
 		p.y += dy * step
-		if abs(dx) > 2 then
+		if p.sw <= 0 and abs(dx) > 2 then
 			p.face = if dx > 0 then 1 else -1
 		end
 	end
@@ -563,9 +564,9 @@ function summonGhost(g, id: string, left: number?)
 		local k = min(1, p.t * 3, (p.life - p.t) * 3) -- (비치는 정도 S.alpha = 설계 PLACED의 것 — 2026-12-01 사용자 "소환수들 투명도 살짝 높여서 플레이하는데 안거슬리게": 0.95 → 0.7)
 		local bob = if p.sw > 0 then 0 else R(sin(g.clock * 2.4 + p.ph) * 1.5) -- (둥실 떠 있다)
 		if p.sw > 0 then
-			g.spriteOf(S.look, "atk", min((S.atkN or 4) - 1, floor((sumSw(S) - p.sw) * 12)), R(p.x), R(p.y) - S.hy, p.face, { scale = S.scale, alpha = (S.alpha or 0.95) * k, back = true })
+			g.spriteOf(S.look, "atk", min(S.atkN - 1, floor((sumSw(S) - p.sw) * S.atkFps)), R(p.x), R(p.y) - S.hy, p.face, { scale = S.scale, alpha = (S.alpha or 0.95) * k, back = true })
 		else
-			g.spriteOf(S.look, "idle", floor(p.t * 8) % 6, R(p.x), R(p.y) - S.hy + bob, p.face, { scale = S.scale, alpha = (S.alpha or 0.95) * k, back = true }) -- (back = 리퍼의 탈것 뒤 — 2026-12-04 S613: 전에는 영웅 바로 앞이라 탈것 위를 덮고 영웅 둘레의 등 띠만 네모로 남았다)
+			g.spriteOf(S.look, "idle", floor(p.t * S.idleFps) % S.idleN, R(p.x), R(p.y) - S.hy + bob, p.face, { scale = S.scale, alpha = (S.alpha or 0.95) * k, back = true }) -- (back = 리퍼의 탈것 뒤 — 2026-12-04 S613: 전에는 영웅 바로 앞이라 탈것 위를 덮고 영웅 둘레의 등 띠만 네모로 남았다)
 		end
 	end }))
 end
@@ -941,6 +942,7 @@ for _, s in Common.commons do
 	table.insert(skills, s)
 end
 
+local HOUR = { dur = COMBAT.buffs.rp_hour.dur, n = 12, fps = 12 } -- 사신의 시간의 넋 소용돌이(장 수 · 빠르기 = 공방 VFX 모음 rq_soulswirl)
 local reaper = {
 	tone = "reaper", -- (2026-12-01 밤 pink → reaper: 소환수의 공격 그림과 같은 한 벌 — 공방 fx.js TONE.reaper · 직업의 색은 pink 그대로)
 	toggle = "rp_wisp",
@@ -974,6 +976,12 @@ local reaper = {
 		g.hero.alpha = if g.has("rp_fade") then 0.4 else 1
 	end,
 	drawBack = function(ctx, g)
+		-- 사신의 시간(2026-12-12 S731 사용자 "사신의 시간 이펙트는 3번으로 하면된다" — 넋 소용돌이 rq_soulswirl): 켜져 있는 동안 등 뒤에서 돈다 · 0.25초에 나타나고 끝나기 0.5초 전부터 흐려진다
+		if g.has("rp_hour") and g.spriteOf then
+			local left = g.left("rp_hour")
+			local a = max(0, min(1, (HOUR.dur - left) * 4, left * 2))
+			g.spriteOf("rq_soulswirl", "play", floor(g.clock * HOUR.fps) % HOUR.n, R(g.x), R(g.y), g.dir, { alpha = a, back = true })
+		end
 		if g.has("rp_fade") then -- 저승 걸음: 발밑의 어두운 웅덩이
 			ctx:alpha(0.6)
 			ctx:style(0x12161c)
