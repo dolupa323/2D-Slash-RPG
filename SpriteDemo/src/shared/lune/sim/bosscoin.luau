@@ -148,10 +148,19 @@ function BossCoin.isGear(it): boolean
 	return u ~= nil and u.set ~= nil and BY[u.set] ~= nil and not BY[u.set].gearOf -- (내보낸 자료의 gearOf는 없으면 false)
 end
 
--- 받을 장비의 계승 값(달돈 — 받을 장비의 단계마다)
-function BossCoin.inheritCost(stage: number): number
+-- 계승 값(달돈) = 옮긴 뒤의 별의 값(money.star = { { 그 별까지, 달돈 } … }) x 받을 장비의 단계(money.stage — 170제 = 1)
+--  2026-12-13 S737(사용자 "너무 적잖아 어느정도 달돈 소각역할도해야해") — 전에는 단계마다 하나(410,000 ~ 680,000 = 실제 사냥 10분쯤)
+function BossCoin.inheritCost(stage: number, star: number): number
 	local m = IN.money or {}
-	return m[stage] or m[tostring(stage)] or 0
+	local list, by = m.star or {}, m.stage or {}
+	local base = 0
+	for _, row in list do
+		base = row[2]
+		if star <= row[1] then
+			break
+		end
+	end
+	return math.floor(base * (by[stage] or by[tostring(stage)] or 1) + 0.5)
 end
 
 -- 계승한 뒤 받을 장비의 별: 같은 단계 = 옮길 장비의 별 · 높은 단계 = 세기에 닿는 가장 낮은 별(옮길 장비의 별까지)
@@ -210,7 +219,7 @@ function BossCoin.inheritInfo(h, src, dst): (any, string?)
 	if star <= (dst.star or 0) then
 		return nil, why.strong
 	end
-	local money = BossCoin.inheritCost(dst.stage)
+	local money = BossCoin.inheritCost(dst.stage, star)
 	if h and (h.money or 0) < money then
 		return { star = star, money = money, same = dst.stage == src.stage }, why.money
 	end

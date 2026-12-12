@@ -159,7 +159,7 @@ expect(Bag.find(h, src.id) == nil, "옮길 장비는 사라졌다")
 eq(dst.q, 3, "성능은 받을 장비의 것(보통) 그대로 — 옮기지 않는다")
 eq(exText(dst.ex), dstEx0, "추가 옵션은 받을 장비의 것 그대로 — 옮기지 않는다")
 eq(dst.fails or 0, 0, "받을 장비의 실패 수 0")
-eq(money0 - h.money, BossCoin.inheritCost(170), "달돈 530,000")
+eq(money0 - h.money, BossCoin.inheritCost(170, wantStar), "달돈 = 흑빙 ★" .. wantStar .. "의 값")
 expect(s.dirty == true, "계승하면 저장할 것으로 적힌다(1분마다의 저장에 들어간다)")
 local bagView = sent[UID] and sent[UID].Bag
 expect(bagView ~= nil, "계승한 뒤 화면에 가방을 다시 보냈다")

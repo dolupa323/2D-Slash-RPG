@@ -79,6 +79,8 @@ local function moneyKind(name: string, action: any, gain: boolean): (string, str
 			return "Shop", "BagExpand"
 		elseif action == "craft" then
 			return "Gameplay", "Craft"
+		elseif action == "inherit" then
+			return "Gameplay", "Inherit" -- 보스 장비 계승(2026-12-13 S737 — 달돈을 얼마나 없애는지 대시보드에서 따로 본다)
 		elseif action == "enhance" or action == "transfer" or action == "restore" then
 			return "Gameplay", "Smith"
 		end

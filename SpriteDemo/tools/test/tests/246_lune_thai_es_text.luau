@@ -161,3 +161,26 @@ do
 	end
 	Lang.set("ko")
 end
+
+-- 계승의 값 줄(2026-12-13 S737): 어느 값 · 어느 말이든 값 칸(coinWindow — 300 - 21 - 68 - 8 = 203점)에 든다
+do
+	local Format = req("ReplicatedStorage/shared/lune/ui/format")
+	local IN = req("ReplicatedStorage/shared/lune/data/items.generated").BOSSCOIN.inherit
+	for _, code in { "ko", "en", "es", "th", "ja" } do
+		Lang.set(code)
+		local worst, at = 0, ""
+		for _, row in IN.money.star do
+			for _, mul in IN.money.stage do
+				for _, have in { 9999999, 88888888, 103961187, 888888888, 8888888888 } do
+					local t = Lang.t(Format.fill(IN.words.cost, { n = Format.short(math.floor(row[2] * mul + 0.5)), have = Format.short(have) }))
+					local w = text.Measure(t, "small", true)
+					if w > worst then
+						worst, at = w, t
+					end
+				end
+			end
+		end
+		expect(worst > 0 and worst <= 203, ("%s: 계승 값 줄 %d점 「%s」"):format(code, worst, at))
+	end
+	Lang.set("ko")
+end

@@ -132,11 +132,18 @@ function CoinWindow.inheritLines(src, dst, money: number): ({ string }, boolean,
 	if not info then
 		return { "", "", "", "" }, false, why
 	end
+	-- 값은 짧게(1200만 · 12M — 값이 모두 짧게 적어도 딱 떨어지는 수라 잃는 자리가 없다 · 2026-12-13 S737: 쉼표로 적으면 스페인어가 칸 203을 넘는다).
+	--  조금 모자라 가진 것이 값과 같은 글로 반올림되면 가진 것을 내림해 적는다(「1.4억 (가진 것 1.4억)」인데 모자란다고 하지 않게)
+	local costText, haveText = Format.short(info.money), Format.short(money)
+	if money < info.money and haveText == costText then
+		local step = 10 ^ (math.floor(math.log10(money)) - 1)
+		haveText = Format.short(math.floor(money / step) * step)
+	end
 	local lines = {
 		Format.fill(IW.stars, { a = dst.star, b = info.star }),
 		CoinWindow.gainText(dst, info.star),
 		if info.same then IW.same else IW.up,
-		Format.fill(IW.cost, { n = Format.comma(info.money), have = Format.short(money) }),
+		Format.fill(IW.cost, { n = costText, have = haveText }),
 	}
 	if money < info.money then
 		return lines, false, (IW.why or {}).money

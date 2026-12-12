@@ -656,7 +656,7 @@ do
 	-- 계승
 	local h = Hero.new(51, "riven")
 	h.level = 190
-	h.money = 5000000
+	h.money = 200000000
 	local function put(it)
 		Bag.add(h, it)
 		return it
@@ -665,12 +665,29 @@ do
 	local dst = put(at(fsW, 0))
 	local info, why = BossCoin.inheritInfo(h, src, dst)
 	expect(info ~= nil and why == nil and info.star == 18 and not info.same, ("화심 22성 → 흑빙 18성(별은 줄고 세기는 같다): %s %s"):format(tostring(info and info.star), tostring(why)))
-	eq(info and info.money, 530000, "값 = 받을 장비(Lv.170)의 달돈")
+	eq(info and info.money, 50000000, "값 = 흑빙 ★18의 달돈")
 	local beforeAtk = Items.options(src).total.atk
 	local got, gotWhy = BossCoin.inherit(h, src.id, dst.id)
 	expect(got ~= nil and got.star == 18, "계승했다 — 흑빙 창 ★18 " .. tostring(gotWhy))
 	expect(Bag.find(h, src.id) == nil, "옮길 장비는 사라졌다")
-	eq(h.money, 5000000 - 530000, "달돈을 냈다")
+	eq(h.money, 200000000 - 50000000, "달돈을 냈다")
+	-- 계승 값(2026-12-13 S737 — 사용자 "너무 적잖아 어느정도 달돈 소각역할도해야해"): 옮긴 뒤의 별 · 받을 장비의 단계가 높을수록 비싸다
+	for stage, row in {
+		[150] = { [1] = 700000, [10] = 700000, [12] = 2100000, [15] = 8400000, [17] = 17500000, [18] = 35000000, [22] = 70000000 },
+		[170] = { [1] = 1000000, [10] = 1000000, [11] = 3000000, [13] = 6000000, [14] = 6000000, [15] = 12000000, [16] = 12000000, [17] = 25000000, [18] = 50000000, [19] = 70000000, [20] = 100000000, [22] = 100000000 },
+		[180] = { [14] = 7200000, [15] = 14400000, [17] = 30000000, [18] = 60000000, [22] = 120000000 },
+		[190] = { [9] = 1400000, [14] = 8400000, [15] = 16800000, [17] = 35000000, [18] = 70000000, [22] = 140000000 },
+	} do
+		for star, want in row do
+			eq(BossCoin.inheritCost(stage, star), want, ("계승 값 — Lv.%d 장비 ★%d"):format(stage, star))
+		end
+		for star = 2, 22 do
+			expect(BossCoin.inheritCost(stage, star) >= BossCoin.inheritCost(stage, star - 1), ("별이 높을수록 싸지지 않는다 Lv.%d ★%d"):format(stage, star))
+		end
+	end
+	for _, set in BossCoin.DATA.sets do
+		expect((BossCoin.INHERIT.money.stage or {})[tostring(set.stage)] ~= nil, "모든 보스 주화 장비의 단계에 계승 값이 있다: " .. tostring(set.stage))
+	end
 	expect(Items.options(got).total.atk >= beforeAtk, "세기는 줄지 않았다")
 	-- 같은 단계 = 별 그대로
 	local s2 = put(at(fhW, 17))
@@ -712,7 +729,7 @@ do
 	-- 강화권 표시(교환 불가)도 옮긴다
 	local ts, td = put(at(fhW, 17)), put(at(fsW, 0))
 	ts.nt = true
-	h.money = 5000000
+	h.money = 200000000
 	local tgot = BossCoin.inherit(h, ts.id, td.id)
 	expect(tgot ~= nil and tgot.nt == true, "강화권으로 올린 별의 교환 불가 표시도 옮긴다")
 	-- 창: 탭 「교환 · 계승」 · 계승 탭에서 두 칸을 고르면 「계승」이 켜지고 서버에 inherit(세트, 옮길, 받을)
@@ -729,7 +746,7 @@ do
 	local sent2, ui2 = {}, {}
 	local ctx2 = {
 		me = function()
-			return { level = 190, class = "riven", money = 5000000 }
+			return { level = 190, class = "riven", money = 200000000 }
 		end,
 		bag = function()
 			return bv
@@ -762,7 +779,12 @@ do
 			end
 		end
 		expect(go ~= nil and go.enabled, "두 칸을 고르면 「계승」이 켜진다")
-		local lines = CW.inheritLines(cs, cd, 5000000)
+		local lines = CW.inheritLines(cs, cd, 200000000)
+		eq(lines[4], "달돈 5000만 (가진 것 2억)", "값 줄 — 짧게")
+		local few, can, red = CW.inheritLines(cs, cd, 49999999)
+		expect(few[4] == "달돈 5000만 (가진 것 4900만)" and not can and red == BossCoin.IWORDS.why.money, "조금 모자라면 가진 것을 내림해 적는다(값과 같은 글이 되지 않게): " .. few[4])
+		local none = CW.inheritLines(cs, cd, 0)
+		eq(none[4], "달돈 5000만 (가진 것 0)", "하나도 없을 때")
 		eq(lines[1], Format.fill(BossCoin.IWORDS.stars, { a = 0, b = 18 }), "「받을 장비 ★0 → ★18」")
 		-- 경고(2026-12-12 S726 — 사용자 "계승할때 경고줘야지 별만옮겨진다고"): 두 칸을 고르면 붉게 · 한 번 누르면 「정말 계승?」 · 3초 안에 다시 눌러야 보낸다
 		local IW = BossCoin.IWORDS
