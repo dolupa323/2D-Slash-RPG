@@ -9918,5 +9918,13 @@ return {
 		["#초 동안 리퍼와 소환수가 주는 데미지가 오른다. 다시 쓰기 #초."] = "For #s the Reaper and the summons deal more damage. Cooldown #s.",
 		["#초 동안 분신이 뒤따르며 내 공격 스킬을 각성기까지 모두 반 박자 늦게 따라 친다(피해 #%). 분신이 준 피해도 숫자로 뜨고, 표식도 남긴다."] = "For #s, a clone follows you and copies every attack skill half a beat later, even the Awakening (#% DMG). Its damage numbers show too, and its hits leave Marks.",
 		["분신이 둘. 둘째 분신도 내 공격을 모두 따라 치고, 피해 숫자가 하나 더 뜬다."] = "Two clones. The second clone also copies all your attacks, and one more damage number appears.",
+		["달빛 현무"] = "Moonlit Tortoise",
+		["현무의 힘"] = "Tortoise's Might",
+		["현무의 눈"] = "Tortoise's Eye",
+		["현무의 빈터"] = "Tortoise's Glade",
+		["등에 달을 지고 천 년을 버텨 온 현무. 아무리 쳐도 쓰러지지 않는다 — 길드의 이름을 걸고 힘을 잰다."] = "A tortoise that has carried the moon for a thousand years. It never falls — test your strength in your guild's name.",
+		["현무의 빈터로 들어간다"] = "Entering the Tortoise's Glade",
+		["현무의 빈터로 들어가는 중…"] = "Entering the Tortoise's Glade…",
+		["현무 앞에서 가장 큰 힘을 보인 길드의 이름이 새겨져 있다."] = "Carved here are the guilds that showed the greatest strength before the Moonlit Tortoise.",
 	},
 }

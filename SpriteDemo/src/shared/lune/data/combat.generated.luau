@@ -51,15 +51,17 @@ return {
 		words = { head = "정예 {name}", sub = "강한 기운이 이 맵에 퍼졌다" },
 	},
 	mobs = {
-		guildtree = {
-			name = "숲의 수호목",
-			sprite = "guildtree",
+		guildturtle = {
+			name = "달빛 현무",
+			sprite = "guildturtle",
 			speed = 0,
 			chase = 0,
 			see = 0,
 			hp = 1,
 			body = { 64, 80 },
 			lift = 0,
+			face = -1,
+			flinch = { gap = 0.5 },
 			atk = { fps = 1, frame = 0, reach = 0, up = 0, cd = 99, mul = 0, windup = 0, time = 1 },
 		},
 		towerlieutenant = {
@@ -6320,7 +6322,7 @@ return {
 			fx = { dmg = 0.15 },
 			cast = "none",
 			gim = true,
-			name = "수호목의 힘",
+			name = "현무의 힘",
 			icon = "skill_c_hero",
 			text = "데미지 +{p}%",
 		},
@@ -6334,7 +6336,7 @@ return {
 			fx = { crit = 10 },
 			cast = "none",
 			gim = true,
-			name = "수호목의 눈",
+			name = "현무의 눈",
 			icon = "skill_c_will",
 			text = "크리티컬 확률 +{p}%",
 		},

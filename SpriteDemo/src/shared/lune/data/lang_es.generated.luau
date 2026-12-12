@@ -9917,5 +9917,13 @@ return {
 		["#초 동안 리퍼와 소환수가 주는 데미지가 오른다. 다시 쓰기 #초."] = "Durante # s, la Reaper y las invocaciones infligen más daño. Reutilización # s.",
 		["#초 동안 분신이 뒤따르며 내 공격 스킬을 각성기까지 모두 반 박자 늦게 따라 친다(피해 #%). 분신이 준 피해도 숫자로 뜨고, 표식도 남긴다."] = "Durante # s, un clon te sigue y copia todas tus habilidades de ataque medio compás después, incluso el Despertar (#% DMG). Su daño también se muestra y deja Marcas.",
 		["분신이 둘. 둘째 분신도 내 공격을 모두 따라 치고, 피해 숫자가 하나 더 뜬다."] = "Dos clones. El segundo clon también copia todos tus ataques y aparece un número de daño más.",
+		["달빛 현무"] = "Tortuga Lunar",
+		["현무의 힘"] = "Poderío de la Tortuga",
+		["현무의 눈"] = "Ojo de la Tortuga",
+		["현무의 빈터"] = "Claro de la Tortuga",
+		["등에 달을 지고 천 년을 버텨 온 현무. 아무리 쳐도 쓰러지지 않는다 — 길드의 이름을 걸고 힘을 잰다."] = "Una tortuga que carga la luna desde hace mil años. Nunca cae: pon a prueba tu fuerza en nombre de tu gremio.",
+		["현무의 빈터로 들어간다"] = "Entrando al Claro de la Tortuga",
+		["현무의 빈터로 들어가는 중…"] = "Entrando al Claro de la Tortuga…",
+		["현무 앞에서 가장 큰 힘을 보인 길드의 이름이 새겨져 있다."] = "Aquí están grabados los gremios que mostraron mayor fuerza ante la Tortuga Lunar.",
 	},
 }

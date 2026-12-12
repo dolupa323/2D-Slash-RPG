@@ -356,6 +356,27 @@ function MobsView:update(now: number)
 				end
 			end
 			flash = m.bareOn == true and t < HIT.flash
+		elseif m.def.flinch then
+			-- 길드 보스 「달빛 현무」(2026-12-13 S739): 움찔하는 동작을 한 번 시작하면 끝까지 틀고, gap초 쉬고 나서 다시 맞으면 또 튼다. 그 사이 · 끝난 뒤에는 숨 쉬는 그림을 처음부터
+			--  (그 전: 맞을 때마다 t가 0으로 돌아가, 빠르게 맞는 동안 움찔의 첫 장에 굳은 채 서 있었다)
+			local c = char.clips.hit
+			local n = #c.frames
+			if m.flinchAt and now < m.flinchAt then
+				m.flinchAt = nil -- (시계가 뒤로 맞춰졌다 — 없는 장을 그려 몸이 사라지지 않게)
+			end
+			if m.flinchAt and now - m.flinchAt >= n / c.fps then
+				m.calmAt = m.flinchAt + n / c.fps
+				m.flinchAt = nil
+			end
+			if not m.flinchAt and m.state == "hit" and now - (m.calmAt or -9) >= m.def.flinch.gap then
+				m.flinchAt = now
+			end
+			if m.flinchAt then
+				clip = "hit"
+				frame = math.min(n, math.floor((now - m.flinchAt) * c.fps) + 1)
+			else
+				frame = Sprite.frameAt(char, "idle", math.max(0, now - (m.calmAt or 0)), false)
+			end
 		elseif m.state == "dead" and char.clips.death then -- (2026-11-24: a mob without that clip — the guild boss tree has only idle / hit — falls through to idle)
 			clip = "death"
 			frame = math.min(#char.clips.death.frames, math.floor(t * char.clips.death.fps) + 1)
@@ -391,12 +412,12 @@ function MobsView:update(now: number)
 		local px = m.x
 		if hitAge >= 0 and hitAge < HIT.pushT and m.state ~= "gone" then
 			local k = 1 - hitAge / HIT.pushT
-			px += math.floor((m.pushDir or 0) * (if m.def.boss or m.info.boss then HIT.pushBoss else HIT.push) * k * k + 0.5)
+			px += math.floor((m.pushDir or 0) * (if m.def.boss or m.info.boss or m.def.flinch then HIT.pushBoss else HIT.push) * k * k + 0.5)
 		end
 		px += m.dir * poseX
 		local py = m.info.y - m.alt - poseY - math.floor((m.jump or 0) + 0.5)
 		m.px = px
-		local face = if m.def.story and m.def.story.fixed then (m.def.story.face or 1) else m.dir -- 걷지도 돌아보지도 않는 보스(용암 거인)는 그림을 뒤집지 않는다(패턴마다 dir만 바뀐다) · face = 그 보스가 보는 쪽(2026-11-14 묵은 용 -1 — 그림은 오른쪽을 보고 그렸고 사람은 왼쪽 문에서 온다)
+		local face = if m.def.story and m.def.story.fixed then (m.def.story.face or 1) else (m.def.face or m.dir) -- 걷지도 돌아보지도 않는 보스(용암 거인)는 그림을 뒤집지 않는다(패턴마다 dir만 바뀐다) · face = 그 보스가 보는 쪽(2026-11-14 묵은 용 -1 — 그림은 오른쪽을 보고 그렸고 사람은 왼쪽 문에서 온다)
 		if m.under then
 			-- 터진 장부터(atk.frame 다음)는 서 있는 몸을 밑에 그린다
 			if show and m.state == "atk" and clip == "atk" and frame > m.def.atk.frame then
@@ -432,7 +453,7 @@ function MobsView:update(now: number)
 		if m.white then
 			if show and flash then
 				m.white:set(clip, frame, px, py, face)
-				if m.def.boss or m.info.boss then
+				if m.def.boss or m.info.boss or m.def.flinch then
 					m.white.label.ImageTransparency = 1 - (HIT.flashBoss or 1) -- 보스는 흰 실루엣을 옅게 덮는다(2026-11-26 — 공방 COMBAT.hit.flashBoss)
 				end
 			else

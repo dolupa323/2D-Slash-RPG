@@ -3326,5 +3326,13 @@
  "ground_wkbox_wing_1.png": {
   "hash": "cbfedab7513e8ef6bd3197ec7c9a2b3c",
   "id": "rbxassetid://124915895866068"
+ },
+ "chars_96.png": {
+  "hash": "e7e68c337fcaa1190098bb06c6e0c7bd",
+  "id": "rbxassetid://88186032820140"
+ },
+ "chars_mask_96.png": {
+  "hash": "fffb81712241e4d1ccecdf27f307364f",
+  "id": "rbxassetid://102958035791138"
  }
 }
