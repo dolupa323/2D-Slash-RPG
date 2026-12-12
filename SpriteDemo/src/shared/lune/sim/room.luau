@@ -1887,6 +1887,23 @@ function Room:groundUnder(x: number, y: number): number
 	end
 	return y
 end
+-- 사람의 몸((x, y)가 발밑 가운데)이 서 있는 · 떨어지면 서게 될 땅: 그 땅 위의 가로 자리와 높이 · 발밑이 뚫렸으면(떨어져 나간다) nil
+--  몸의 가운데와 양 발 끝을 다 본다(발판 끝에 발 하나만 걸치고 선 사람도 그 발판 — 셋 가운데 가장 높은 땅)
+function Room:standUnder(x: number, y: number): (number?, number?)
+	local scene = self.scene
+	if not (scene and scene.rows) then
+		return nil, nil
+	end
+	local bx, by = nil, nil
+	for _, dx in { 0, -5, 4 } do
+		local fy = self:groundUnder(x + dx, y)
+		local l, r = floorSpan(scene, x + dx, fy)
+		if l and r and (by == nil or fy < by) then
+			bx, by = math.clamp(x, l, r), fy
+		end
+	end
+	return bx, by
+end
 function Room:pullMob(mob, x: number)
 	local lo, hi = self:footSpan(mob)
 	x = math.clamp(x, lo, hi)

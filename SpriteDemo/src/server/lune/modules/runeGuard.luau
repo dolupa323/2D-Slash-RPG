@@ -203,18 +203,27 @@ function RuneGuard.tick(s, key: string?)
 		require(script.Parent.macroGuard).bait(s, false) -- 계정의 매크로 기록: 놓쳤다(2026-11-09)
 	elseif what == "drop" and ctx and key then
 		local room = ctx.roomOf(key)
+		-- 떨어지는 높이는 발밑의 땅이다(2026-12-12 S736 — 디스코드 🐛버그・제보 「별똥별」: "공중에 스폰 되네요 자꾸" · "캐릭터가 있던 높이에 스폰 되던디"): 전에는 그 순간의 몸의 높이(h.y)라
+		--  뛰어오른 때에 떨어지면 공중에 떠 줍지 못했고(몸에서 위아래 28점 안이어야 줍는다 · 놓친 수에도 적혔다), 공중이라 발판의 끝도 재지 못해 벽 속 · 발판 밖에도 놓였다
+		if not room then
+			return
+		end
+		local fx, fy = room:standUnder(h.x, h.y)
+		if not fx or not fy then
+			p.bait.nextAt = now + 1 -- 발밑이 뚫린 곳을 지나는 중: 1초 뒤에 다시
+			return
+		end
 		-- 다니지 않던 자리에(2026-11-13 — design/rune.js BAIT.route): 지난 route.sec초 동안 서 본 가로 범위 밖 · 같은 층 · 곁에서 route.far점 안
-		local x, route = RuneGuard.offRoute(room, mst, h, now)
+		local x, route = RuneGuard.offRoute(room, mst, { x = fx, y = fy }, now)
 		if not x then
 			route = true -- (그런 자리가 없다 — 발판 전체를 다닌다: 전처럼 곁에 · 길 위로 적는다)
 			local side = if rng:NextNumber() < 0.5 then -1 else 1
-			local want = h.x + side * rng:NextInteger(B.dist[1], B.dist[2])
-			x = if room and room.onFloor then room:onFloor(want, h.x, h.y) else want
-			if math.abs(x - h.x) < B.dist[1] * 0.5 then -- 그쪽 땅이 짧다: 반대쪽으로
-				x = if room and room.onFloor then room:onFloor(h.x - side * rng:NextInteger(B.dist[1], B.dist[2]), h.x, h.y) else x
+			x = room:onFloor(fx + side * rng:NextInteger(B.dist[1], B.dist[2]), fx, fy)
+			if math.abs(x - fx) < B.dist[1] * 0.5 then -- 그쪽 땅이 짧다: 반대쪽으로
+				x = room:onFloor(fx - side * rng:NextInteger(B.dist[1], B.dist[2]), fx, fy)
 			end
 		end
-		local c = Rune.baitDrop(p, mst.bait, now, math.floor(x + 0.5), h.y, route)
+		local c = Rune.baitDrop(p, mst.bait, now, math.floor(x + 0.5), fy, route)
 		Net.FireClient("Bait", s.player, { id = c.id, x = c.x, y = c.y, life = B.life })
 	end
 end

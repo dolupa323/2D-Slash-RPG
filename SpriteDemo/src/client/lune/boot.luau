@@ -889,6 +889,7 @@ local function sendSkill(...)
 			state.ride:setRide(nil)
 		end
 	end
+	state.castAt = state.clock -- (아래 reportMove — 기술을 쓴 뒤에는 자리가 그대로여도 다시 알린다)
 	Net.FireServer("Skill", ...)
 end
 -- 스킬을 쓰는 소리(2026-12-04 사용자 "스킬효과음같은거 넣고" — Aether로 만든 기술마다의 소리 · 공방 js/lune/design/skillSfx.js의 sk_<기술>):
@@ -1512,15 +1513,23 @@ end
 -- ---------- 한 걸음 ----------
 -- 내 자리를 서버에 알린다(바뀌었을 때만 · REPORT초마다). now = 사이를 두지 않고 바로(착지한 장 — 연달아 뛰는 사람은 땅에 한두 장만 머문다).
 --  걸음 함수가 일찍 끝나는 때(대화창 · 장면)에도 부른다(2026-11-19 검토 ⑤ — 뛰어오른 채 대화가 열리면 내려선 자리를 알리지 않아, 서버가 아는 자리가 공중에 남았다)
+--  기술을 쓰는 동안과 쓴 뒤 AGAIN초까지는 자리가 그대로여도 AGAIN / 2초마다 다시 알린다(2026-12-12 S736 — 제보 「영자님」의 손놀림을 다시 해 보다 찾았다):
+--   몸을 옮기는 기술(무영 섬 · 순간이동)은 서버도 따로 돌려 자리를 적는다. 공중에서 쓰고 바로 내려서면 서버의 마지막 칸이 「내려섰다」는 보고보다 늦게 돌아 옛 높이로 덮어썼고,
+--   화면은 자리가 바뀌지 않아 다시 알리지 않았다 → 걸을 때까지 서버가 아는 자리가 20~50도트 공중(그동안 남의 화면에 떠 있고 · 몬스터와 말 걸기가 그 자리로 셈했다)
+local AGAIN = 0.8
 state.reportMove = function(body, now: boolean?)
 	state.reportT += STEP
+	if state.skill then
+		state.castAt = state.clock
+	end
 	-- (실제 시간으로도 0.08초 사이를 둔다 — 화면이 멈췄다가 밀린 걸음을 한꺼번에 따라잡을 때 한 장면에 여러 번 보내 서버의 빈도 제한(초당 20)을 넘지 않게)
 	if now or (state.reportT >= REPORT and os.clock() - (state.reportClock or -9) >= 0.08) then
 		state.reportClock = os.clock()
 		state.reportT = 0
 		local x, y = math.floor(body.x * 10 + 0.5) / 10, math.floor(body.y * 10 + 0.5) / 10
-		if x ~= state.sentX or y ~= state.sentY or state.dir ~= state.sentDir then
-			state.sentX, state.sentY, state.sentDir = x, y, state.dir
+		local again = state.clock - (state.castAt or -9) <= AGAIN and state.clock - (state.sentAt or -9) >= AGAIN / 2
+		if again or x ~= state.sentX or y ~= state.sentY or state.dir ~= state.sentDir then
+			state.sentX, state.sentY, state.sentDir, state.sentAt = x, y, state.dir, state.clock
 			Net.FireServer("Move", x, y, state.dir, state.sceneKey) -- 어느 맵의 자리인가(2026-10-21 — 서버는 다른 맵의 늦은 보고를 받지 않는다)
 		end
 	end
