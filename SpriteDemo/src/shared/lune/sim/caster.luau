@@ -408,6 +408,11 @@ function Caster:follow(a, landed, o)
 	room.noteSkill = a.ctx.id or noteWas
 	room:kitAfter(hero, landed, hero.x, hero.y, nil, power, a.ctx.mates, a.out, { mark = o.mark == true, charge = a.ctx.lv or 0, id = a.ctx.id, enh = a.ctx.enh ~= nil, cast = a.ctx }) -- id = 그 기술(리퍼의 영혼 수확) · enh = 살라맨더의 강화판(열기를 채우지 않는다 — 2026-11-04) · cast = 그 판(열기는 한 판에 한 번) · charge = 모은 단계(액시온의 메아리 도끼는 끝까지 모은 타에만 — 2026-10-28)
 	room.noteSkill = noteWas
+	for _, l in landed do
+		if not l.dead and not aliveMob(l.mob) then
+			l.mob.dead = 0 -- 따라붙은 타(잔영 베기 …)가 마무리했다: 묶음이 「쓰러졌나」를 바로 안다(2026-12-12 S732 — 종결의 다시 쓰기가 돌아오지 않았다)
+		end
+	end
 	if o.mark and hero.class == "riven" then
 		for _, l in landed do
 			local m = l.mob
@@ -1178,13 +1183,15 @@ function Caster:sub(h: number)
 			end
 		end
 		if p.dmg ~= 0 then
+			-- (날아가는 것의 맞는 높이: up이 있으면 그 자리에서 위로 up · 아래로 down — 땅에 붙은 것(달빛 파도 · 저승문) · 없으면 가운데에서 위아래로 h의 반씩 · 2026-12-12 S732)
+			local boxUp, boxDown = p.up or p.h / 2, if p.up then p.down or 6 else p.h / 2
 			for _, m in room.mobs do
 				-- 몸의 크기: 병사는 반폭 7 · 높이 12. 새 몬스터는 종류마다 다르다(def.body · lift) · 나는 몬스터는 뜬 높이만큼 위에 있다
 				local hh, hw, up = if m.def.boss then 26 else 12, 7, 0
 				if m.def.body then
 					hw, up, hh = m.def.body[1] / 2 + 1, (m.def.lift or 0) + (m.alt or 0), m.def.body[2]
 				end
-				if not aliveMob(m) or abs(m.x - p.x) > p.w / 2 + hw or m.y - up < p.y - p.h / 2 - 2 or m.y - up - hh > p.y + p.h / 2 then
+				if not aliveMob(m) or abs(m.x - p.x) > p.w / 2 + hw or m.y - up < p.y - boxUp - 2 or m.y - up - hh > p.y + boxDown then
 					continue
 				end
 				local was = p.hitSet[m]

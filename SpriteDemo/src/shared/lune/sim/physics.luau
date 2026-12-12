@@ -24,9 +24,11 @@ local GRAB = 7 -- 사다리 가운데에서 이만큼 안이면 잡는다(점)
 local P = {}
 
 -- 칸 하나. 맵 위는 빈 칸, 맵 아래와 좌우 밖은 막힌 칸이다.
+--  맨 윗줄이 막힌 칸(천장 · 벽)이면 그 위도 막힌 칸이다(2026-12-12 S732 — 디스코드 🐛버그・제보 「영자님」: 리븐이 「추의 방」 벽 옆에서 뛰어올라 무영 섬을 쓰면
+--   천장 위의 「빈 칸」에 내려 맵 지붕 위에 섰다 — 몬스터에게 맞지 않고 스킬은 아래에 다 맞았다. 천장이 있는 맵은 30장)
 function P.cell(scene, tx: number, ty: number): string
 	if ty < 0 then
-		return "."
+		return if tx >= 0 and tx < scene.w and string.sub(scene.rows[1], tx + 1, tx + 1) == "#" then "#" else "."
 	end
 	if ty >= scene.h or tx < 0 or tx >= scene.w then
 		return "#"
@@ -77,6 +79,19 @@ function P.freeSpot(scene, x: number, y: number): (number, number)
 			end
 			if found then
 				break
+			end
+		end
+	end
+	if best == math.huge then
+		-- 위 · 옆에 빈 자리가 없다(지붕 위 · 천장 속 — 2026-12-12 S732): 아래로 내려가며 찾는다
+		for cy = base + T, scene.h * T, T do
+			for d = 0, P.FREE_SIDE * T, 2 do
+				for _, side in { 1, -1 } do
+					local cx = x + side * d
+					if cx >= HALF and cx <= scene.w * T - HALF and not P.solidBox(scene, cx, cy) then
+						return cx, cy
+					end
+				end
 			end
 		end
 	end

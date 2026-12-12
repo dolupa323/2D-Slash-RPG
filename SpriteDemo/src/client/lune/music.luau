@@ -14,6 +14,7 @@ local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MUSIC = require(ReplicatedStorage.shared.lune.data["music.generated"])
 local SOUND = require(ReplicatedStorage.shared.lune.data["ui.generated"]).layout.sound -- 칸 수(steps) · 처음 크기(start)
+local SndRetry = require(script.Parent.sndRetry) -- 받지 못한 소리를 다시 받는다(2026-12-12 S732)
 
 local Music = {}
 Music.on = true -- 모두 켰는가(소리 설정의 「모두 끄기 / 켜기」)
@@ -41,6 +42,7 @@ local function ensure()
 	folder = f
 	-- 크기를 장마다 조금씩 옮긴다(넘어가기 · 징글 동안 줄이기)
 	RunService.Heartbeat:Connect(function(dt)
+		SndRetry.step(os.clock())
 		duckT = math.max(0, duckT - dt)
 		local duck = if duckT > 0 then MUSIC.duck else 1
 		local master = gain("music")
@@ -76,11 +78,12 @@ function Music.play(key: string?)
 	end
 	local sound = Instance.new("Sound")
 	sound.Name = key
-	sound.SoundId = def.id
+	sound.SoundId = SndRetry.of(def.id)
 	sound.Looped = true
 	sound.Volume = 0
 	sound.Parent = folder
 	sound:Play()
+	SndRetry.watch(sound, def.id, key, true)
 	playing[key] = { sound = sound, want = 1, at = 0, base = def.volume }
 end
 
@@ -105,13 +108,14 @@ function Music.jingle(key: string)
 	end
 	local sound = Instance.new("Sound")
 	sound.Name = "Jingle_" .. key
-	sound.SoundId = def.id
+	sound.SoundId = SndRetry.of(def.id)
 	sound.Volume = def.volume * gain("sfx")
 	sound.Parent = folder
 	sound.Ended:Connect(function()
 		sound:Destroy()
 	end)
 	sound:Play()
+	SndRetry.watch(sound, def.id, key, false)
 	duckT = math.max(duckT, def.sec)
 end
 
@@ -150,7 +154,7 @@ function Music.sfx(key: string, whole: boolean?): (boolean, Sound?)
 	ensure()
 	local sound = Instance.new("Sound")
 	sound.Name = "Sfx_" .. key
-	sound.SoundId = id
+	sound.SoundId = SndRetry.of(id)
 	sound.Volume = volume * gain("sfx")
 	if (def.upto or def.from) and not whole then
 		-- 앞에서부터 upto초까지만 튼다(데미지 소리 — 사용자 2026-10-14: "이 음성파일의 절반 만 재생합니다")
@@ -172,6 +176,7 @@ function Music.sfx(key: string, whole: boolean?): (boolean, Sound?)
 		sound:Destroy()
 	end)
 	sound:Play()
+	SndRetry.watch(sound, id, key, false)
 	return true, sound
 end
 

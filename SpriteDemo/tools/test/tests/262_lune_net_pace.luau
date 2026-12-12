@@ -127,3 +127,18 @@ do
 	eq(Pace.wait(st, L, 60), 0, "⑤ 1분 쉬면 통이 다시 차 바로 보낸다")
 	expect(waitMax < 40, ("⑤ 모든 패킷의 30번째 기다림이 40초 안(가장 긴 것 %.1f초)"):format(waitMax))
 end
+
+-- ⑥ 문(2026-12-12 S732 — 제보 「아딕도 가끔 화면만 깜빡거려요」): 인터넷이 4초 끊겼다 이어져 밀린 자리 보고(초당 10번) 40개가 한꺼번에 닿으면 뒤의 것이 버려져
+--  서버는 옛 자리를 안다(문에서 멀다 → 거절). 화면이 0.25초 뒤 다시 알리면 받는다(boot.luau의 문)
+do
+	local limit, bucket = packets.Move.RateLimit, {}
+	Pace.allow(bucket, limit, 0)
+	local last = 0
+	for i = 1, 40 do
+		if Pace.allow(bucket, limit, 4) then
+			last = i
+		end
+	end
+	expect(last < 40, ("밀린 보고 40개 가운데 %d번째까지만 받는다(마지막 자리 = 문 앞이 버려진다)"):format(last))
+	expect(Pace.allow(bucket, limit, 4.25), "0.25초 뒤의 보고는 받는다")
+end

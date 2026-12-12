@@ -142,6 +142,16 @@ do
 	clock += 1
 	SF.on(a, "throw", 1, deps)
 	expect(#titled == 1 and titled[1] == D.title and a.hero.titles and a.hero.titles[D.title], "100번째에 칭호 「눈싸움 대장」")
+	-- 100번을 넘긴 계정의 다른 캐릭터(2026-12-12 S732 — 제보 「본캐에선 안얻어지네요」): 그 캐릭터로 한 번 맞히면 받는다 · 받은 캐릭터는 다시 받지 않는다
+	local main, oldTitles = a.hero, a.hero.titles
+	titled = {}
+	a.hero.titles = {}
+	a.acct.wn.snow = D.titleAt + 30
+	clock += 1
+	SF.on(a, "throw", 1, deps)
+	expect(a.hero.titles[D.title] ~= nil, "100번을 채운 계정의 다른 캐릭터도 한 번 맞히면 칭호를 받는다")
+	eq(Titles.give(a.hero, D.title), false, "가진 캐릭터는 다시 받지 않는다")
+	main.titles = oldTitles
 	-- 그새 비키면 맞지 않는다(늦게 닿는 셈 — deps.now 없이 task.delay를 바로 부른다)
 	local depsLate = table.clone(deps)
 	depsLate.now = nil

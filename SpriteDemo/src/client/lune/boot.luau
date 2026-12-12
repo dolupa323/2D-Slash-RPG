@@ -1660,6 +1660,19 @@ local function step()
 				while not answered and os.clock() - t0 < 10 do
 					task.wait()
 				end
+				-- 서버가 받지 않았는데 나는 아직 그 문 앞이다: 자리를 다시 알리고 한 번 더 묻는다(2026-12-12 S732 — 디스코드 🐛버그・제보 「업뎃내용」(12-04) "아딕도 가끔 화면만 깜빡거려요":
+				--  인터넷이 잠깐 끊겼다 이어지면 밀린 자리 보고가 한꺼번에 닿아 빈도 제한(초당 20)에 버려진다 → 서버는 옛 자리로 셈해 거절하고 막만 쳤다 걷혔다.
+				--  화면은 보낸 줄 알고 같은 자리를 다시 보내지 않으므로 sentX를 지우고 보낸다)
+				if answered and not reply and state.sceneKey == from and state.body and state.view and state.view:portalNear(state.body.x, state.body.y) == portal then
+					state.sentX = nil
+					state.reportMove(state.body, true)
+					task.wait(0.25) -- (버려지던 빈도의 통이 다시 차게)
+					local ok, result = pcall(Net.Invoke, "Travel", portal.to)
+					reply = if ok then result else nil
+					if not reply then
+						warn(("[lune] 문이 열리지 않았다 %s → %s"):format(tostring(from), tostring(portal.to))) -- (오류 보고에 남긴다 — 어느 문인지)
+					end
+				end
 				return if reply and state.sceneKey == from then reply else nil
 			end)
 			return
@@ -1859,7 +1872,7 @@ local function step()
 				else 0
 			if goods and left <= 0 and Bag.countIn(state.bag, id) > 0 then
 				state.sendPotion(id)
-				wait = SD.item
+				wait = SD.itemGap
 			end
 		elseif id then
 			-- (2026-11-25 mooni's two faces: the face of the current mode goes out - an entry this mode cannot cast as a buff (its Blade face is an attack) is skipped, never swung)

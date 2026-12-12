@@ -272,8 +272,9 @@ local function wave(g, x: number, dir: number, first: boolean, y: number?) -- �
 		y = y or g.y,
 		vx = dir * 170,
 		life = 0.9,
-		w = 18,
-		h = 40, -- (26 → 40: 낮은 발판 위의 적도 — 2026-11-19 「2,3차 라인 사냥기 개선」)
+		w = if first then 36 else 22,
+		up = if first then 48 else 37, -- 맞는 자리 = 그림의 크기(2026-12-12 S732 — 플레이어 제보 「달빛 파도의 판정이 이펙트보다 작다」: 그림은 땅에서 49점까지 서고 앞으로 18점 나오는데 h = 40이 땅을 가운데로 위 20 · 땅 밑 20으로 갈려 위쪽 절반이 빗나갔다)
+		down = 20, -- (아래는 전과 같다)
 		dmg = if first then 7 else 4,
 		ghost = true,
 		o = { lift = 90 },

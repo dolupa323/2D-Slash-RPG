@@ -1083,9 +1083,10 @@ function Cast:update(dt: number)
 			end
 		end
 		if p.dmg ~= 0 then
+			local boxUp, boxDown = p.up or p.h / 2, if p.up then p.down or 6 else p.h / 2 -- (서버 sim/caster.luau와 같은 셈 — S732)
 			for _, m in self.mobView.mobs do
 				local hh = if m.boss then 26 else 12
-				if m.dead >= 0 or abs(m.x - p.x) > p.w / 2 + 7 or m.y - m.h < p.y - p.h / 2 - 2 or m.y - m.h - hh > p.y + p.h / 2 then
+				if m.dead >= 0 or abs(m.x - p.x) > p.w / 2 + 7 or m.y - m.h < p.y - boxUp - 2 or m.y - m.h - hh > p.y + boxDown then
 					continue
 				end
 				local was = p.hitSet[m]

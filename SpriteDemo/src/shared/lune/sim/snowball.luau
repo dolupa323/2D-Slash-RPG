@@ -70,10 +70,12 @@ function Snow.hit(x0: number, y0: number, dir: number, targets): (any, number?, 
 	return nil
 end
 
--- 맞힌 수를 센다(계정의 겨울 기록 t = acct.wn) → 지금의 수 · 이번에 칭호에 닿았는가
+-- 맞힌 수를 센다(계정의 겨울 기록 t = acct.wn) → 지금의 수 · 칭호를 받을 수인가
+--  (2026-12-12 S732 — 디스코드 🐛버그・제보 「눈싸움」(12-04) "칭호를 버닝캐에선 얻었는데 본캐에선 안얻어지네요": 수는 계정이 세는데 딱 titleAt번째에만 주어,
+--   다른 캐릭터로 채운 계정의 본 캐릭터는 다시 받을 길이 없었다 → 채운 뒤로는 맞힐 때마다 묻는다. 이미 가진 캐릭터에게는 다시 주지 않는다: Titles.give)
 function Snow.count(t): (number, boolean)
 	t.snow = (typeof(t.snow) == "number" and t.snow or 0) + 1
-	return t.snow, t.snow == D.titleAt
+	return t.snow, t.snow >= D.titleAt
 end
 
 return Snow
