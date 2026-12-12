@@ -26,6 +26,13 @@ local TICK = 10 -- 들어온 사람의 신청함을 처음 읽고 · 답을 기�
 
 local Friend = {}
 local hooks = nil
+-- 일이 끝날 때까지 캐릭터가 나가지 않게(world.luau의 World.held — 2026-12-12 S734)
+local function hold(s, fn, ...)
+	if hooks.held then
+		return hooks.held(s, fn, ...)
+	end
+	return fn(...)
+end
 local seenCache = {} -- [캐릭터의 열쇠] = { v = 값 | false, at }
 local mem = {} -- MemoryStore를 쓸 수 없을 때
 local boxes = {} -- 신청함 — 저장소 함수가 없을 때(시험의 가짜 저장소)
@@ -186,11 +193,11 @@ local function tell(uid: number)
 end
 -- 신청함을 읽는다: 내가 보낸 신청에 온 답을 받아 목록에 넣고(지운다) · 새로 온 신청을 알린다
 drain = function(s)
-	if not hooks or not canShow(s) or s.fboxBusy then
+	if not hooks or not canShow(s) or s.fboxBusy or s.leaving then
 		return
 	end
 	s.fboxBusy = true
-	local ok, err = pcall(function()
+	local ok, err = pcall(hold, s, function() -- (hold = 답을 목록에 넣을 때까지 캐릭터가 나가지 않는다 — 2026-12-12 S734: 전에는 나가는 사이에 읽은 「받았다」는 답이 지워지기만 했다)
 		local uid, key, at = s.player.UserId, keyOf(s), now()
 		local got, doc = bread(boxKey(uid))
 		if not got then

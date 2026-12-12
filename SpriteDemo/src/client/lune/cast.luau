@@ -223,9 +223,6 @@ local function makeG(self, a)
 		hero = function()
 			return a
 		end,
-		pose = function()
-			return a.pose
-		end,
 		wskin = function() -- 장착한 캐시 무기(살라맨더의 가득 찬 열기 불꽃 갓이 그 재질의 색 — 2026-11-04)
 			return a.wskin
 		end,

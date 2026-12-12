@@ -413,6 +413,12 @@ function Caster:follow(a, landed, o)
 			l.mob.dead = 0 -- 따라붙은 타(잔영 베기 …)가 마무리했다: 묶음이 「쓰러졌나」를 바로 안다(2026-12-12 S732 — 종결의 다시 쓰기가 돌아오지 않았다)
 		end
 	end
+	-- 그림자 분신이 조금 뒤에 따라 친다(2026-12-12 S733 — 그 전에는 1차의 베기만: sim/room.luau Room:cloneAfter). 분신이 마무리해도 그 스킬의 일(종결의 다시 쓰기 — 묶음의 cloneKill)이 된다
+	local id, cloneKill = a.ctx.id, a.kit and a.kit.cloneKill
+	room:cloneAfter(hero, landed, {
+		x = hero.x, y = hero.y, dir = hero.dir, mark = o.mark == true, mates = a.ctx.mates,
+		killed = if cloneKill then function() cloneKill(a.g, id) end else nil,
+	})
 	if o.mark and hero.class == "riven" then
 		for _, l in landed do
 			local m = l.mob

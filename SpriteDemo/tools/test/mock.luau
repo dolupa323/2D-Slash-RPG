@@ -57,7 +57,7 @@ function Random.new(seed)
 end
 
 -- ---------- 가짜 시계 · task ----------
-clock = { now = 1000 }
+clock = { now = 1000, base = 1700000000 } -- base = 검사의 날짜(바꾼 검사는 끝에 되돌린다 — 273)
 local timers = {}
 local task = {}
 function task.delay(t, fn, ...)
@@ -96,7 +96,13 @@ function advance(seconds)
 	end
 	clock.now = target
 end
-local osMock = setmetatable({ clock = function() return clock.now end, time = function() return 1700000000 + math.floor(clock.now) end }, { __index = os })
+-- 시계를 건너뛴다(2026-12-12 S734): 하루 · 한 해 뒤를 만들 때. advance는 그 사이의 서버 반복 일을 모두 돌려 41번 시험의 「1년 뒤」 한 줄이 전체 검사의 절반 넘는 시간을 썼다.
+--  기다리던 일은 건너뛴 뒤 한 번씩만 깨어난다(서버가 그동안 멎어 있었던 것과 같다).
+function leap(seconds)
+	clock.now += seconds
+	advance(10)
+end
+local osMock = setmetatable({ clock = function() return clock.now end, time = function() return clock.base + math.floor(clock.now) end }, { __index = os })
 
 -- ---------- 인스턴스 흉내(경로 노드) ----------
 local nodeMeta = {}
@@ -522,7 +528,7 @@ function runTest(name, fn)
 	current = name
 	SWEEP_TEST = name
 	RESET()
-	local before, beforeFailed = total, failed
+	local before, beforeFailed, began = total, failed, os.clock()
 	local ok, err = pcall(fn)
 	if not ok then
 		failed += 1; total += 1
@@ -537,6 +543,7 @@ function runTest(name, fn)
 		end
 	end
 	print(("[%s] 검사 %d개, 실패 %d개"):format(name, total - before, failed - beforeFailed))
+	print(("[TIME] %s %.2f"):format(name, os.clock() - began)) -- 걸린 초(run.py가 읽고 지운다 — 다음 번에 고르게 나눈다: 2026-12-12 S734)
 end
 function finish()
 	if BAD_SWEEP then

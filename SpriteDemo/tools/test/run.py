@@ -4,7 +4,12 @@
 #  가짜 환경(tools/test/mock.luau: game · script · require · Vector2 · Random · task(가짜 시계) …) 위에서
 #  tools/test/tests/*.luau 를 차례로 실행한다. 실행은 tools/luau/luau.exe(공식 Luau).
 # 클라이언트 화면 모듈(src/client)은 GUI가 필요해서 묶지 않는다 — 컴파일 검사(luau-compile)만 한다.
-import os, subprocess, sys, glob
+# 빠르게(2026-12-12 S734 — 사용자 "개발효율화도 해봐"): 시험이 여럿이면 프로그램 여러 개로 나눠 함께 돌린다.
+#   python tools/test/run.py -j 1       예전처럼 하나로 · -j 4 넷으로(안 적으면 시험 수와 코어 수로 정한다 — LUNE_JOBS=4도 같다)
+#   나눈 묶음 파일과 시험마다 걸린 초(다음 번에 고르게 나누는 데 쓴다)는 임시 폴더의 lune_test/에 둔다.
+import sys; sys.dont_write_bytecode = True  # (lint_tables의 __pycache__를 만들지 않는다)
+import bisect, os, subprocess, glob, json, re, tempfile, time
+from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
@@ -18,18 +23,62 @@ NL = chr(10)
 MOUNTS = [('shared', 'ReplicatedStorage/shared'), ('server', 'ServerScriptService/server'), ('client/modules/ui', 'Client/ui'), ('client/lune', 'Client/lune')]
 PARAMS = 'script, game, require, task, os, typeof, Vector2, Random, Color3, UDim2, Enum, Instance, warn, print, workspace, tick'
 
+CORES = os.cpu_count() or 4
+TMP = os.path.join(tempfile.gettempdir(), 'lune_test')
+TIMES = os.path.join(TMP, 'times.json')  # { 시험 이름: 지난번에 걸린 초 }
+
+def each(fn, items):
+    """파일마다 부르는 일을 여러 개 함께 한다(차례는 그대로)."""
+    with ThreadPoolExecutor(max(2, CORES - 2)) as ex:
+        return list(ex.map(fn, items))
+
 def compile_all():
-    bad = 0; n = 0
-    for f in glob.glob(os.path.join(SRC, '**', '*.luau'), recursive=True):
-        n += 1
+    files = glob.glob(os.path.join(SRC, '**', '*.luau'), recursive=True)
+    def one(f):
         r = subprocess.run([COMPILE, '--null', f], capture_output=True, text=True, encoding='utf-8', errors='replace')
-        if 'Compiled' not in (r.stdout + r.stderr) or 'Error' in (r.stdout + r.stderr) or r.returncode != 0:  # 문법 오류가 있어도 'Compiled 0 KLOC'이 찍힌다
-            bad += 1; print('  컴파일 실패', os.path.relpath(f, SRC), (r.stdout + r.stderr).strip())
-    print(f'[컴파일] {n}개 파일, 실패 {bad}개')
+        out = r.stdout + r.stderr
+        return None if ('Compiled' in out and 'Error' not in out and r.returncode == 0) else out.strip()  # 문법 오류가 있어도 'Compiled 0 KLOC'이 찍힌다
+    bad = 0
+    for f, err in zip(files, each(one, files)):
+        if err is not None:
+            bad += 1; print('  컴파일 실패', os.path.relpath(f, SRC), err)
+    print(f'[컴파일] {len(files)}개 파일, 실패 {bad}개')
     return bad
 
-def bundle():
+def wanted():
+    """명령줄에 적은 시험 이름들(없으면 빈 목록 = 모두)"""
+    args, names, skip = sys.argv[1:], [], False
+    for a in args:
+        if skip:
+            skip = False
+        elif a == '-j':
+            skip = True
+        elif not a.startswith('-'):
+            names.append(a)
+    return names
+
+LINES = {}  # { 묶음 파일: [(그 파일이 시작하는 줄, 원래 파일), …] } — 오류의 줄 번호를 원래 파일로 되돌린다(2026-12-12 S734)
+
+def real_place(text, out):
+    """글 속의 「…/bundle_1_0.luau:208882」를 「server/lune/modules/world.luau:512」로 바꾼다"""
+    rows = LINES.get(out, [])
+    starts = [r[0] for r in rows]
+    def one(m):
+        n = int(m.group(1))
+        k = bisect.bisect_right(starts, n) - 1
+        return f'{rows[k][1]}:{n - rows[k][0] + 1}' if k >= 0 else m.group(0)
+    return re.sub(r'[^\s\["]*' + re.escape(os.path.basename(out)) + r':(\d+)', one, text)
+
+def bundle(only=None, out=None):
+    """only = 넣을 시험 이름들(안 주면 명령줄의 것) · out = 적을 파일(안 주면 OUT)"""
     parts = [open(os.path.join(HERE, 'mock.luau'), encoding='utf-8').read()]
+    rows = [(1, 'tools/test/mock.luau')]  # (이 파일의 첫 줄이 묶음의 몇째 줄인가, 이름)
+    upto = [0, 0]  # 줄을 센 조각의 수, 거기까지의 줄 수
+    def add(head, src, name):
+        upto[1] += sum(p.count(NL) + 1 for p in parts[upto[0]:])
+        upto[0] = len(parts)
+        rows.append((upto[1] + 2, name))  # 머리(한 줄)의 다음 줄부터
+        parts.append(head + NL + src + NL + 'end' + (')' if head.startswith('runTest') else ''))
     # LUNE_PLAY=axion,salamander: tests/29_lune_playthrough.luau that plays to the 2nd job with those classes (unset = its short check only)
     play = os.environ.get('LUNE_PLAY', '')  # a trailing 0 ("axion0") = never visits the smith
     parts.append('PLAY_FULL = ' + ('"' + ''.join(c for c in play if c.isalnum() or c == ',') + '"' if play else 'nil'))
@@ -108,6 +157,10 @@ def bundle():
     parts.append('CUT_SWEEP = %s; SWEEP_CUT = {}' % ('true' if os.environ.get('LUNE_CUT_SWEEP') else 'false'))
     # LUNE_BAD_SWEEP=1 (2026-12-11 S722): collect texts drawn on screen and values the server sends that look like errors (nil · nan · inf · leftover %d / {slot} / # · table: · error text); finish() prints BAD lines (mock.luau)
     parts.append('BAD_SWEEP = %s' % ('true' if os.environ.get('LUNE_BAD_SWEEP') else 'false'))
+    # LUNE_FUZZ=<calls>[:<seed>[:deep]]: test 273 sends that many random requests to the server (short and fixed seed without it - 2026-12-12 S734)
+    fz = os.environ.get('LUNE_FUZZ', '').split(':')
+    parts.append('FUZZ_N = %s; FUZZ_SEED = %s' % (str(int(fz[0])) if fz[0] else 'nil', str(int(fz[1])) if len(fz) > 1 else 'nil'))
+    parts.append('FUZZ_DEEP = %s' % ('true' if len(fz) > 2 else 'nil'))  # :deep at the end lists how often each request succeeded
     count = 0
     for folder, mount in MOUNTS:
         base = os.path.join(SRC, folder)
@@ -116,18 +169,18 @@ def bundle():
             name = rel[:-len('.luau')]
             if name.endswith('.server') or name.endswith('.client'):
                 continue  # 스크립트(모듈이 아님)는 묶지 않는다
-            src = open(f, encoding='utf-8').read()
-            parts.append(f'MODULES[{mount + "/" + name!r}] = function({PARAMS})' + NL + src + NL + 'end')
+            add(f'MODULES[{mount + "/" + name!r}] = function({PARAMS})', open(f, encoding='utf-8').read(), f'{folder}/{rel}')
             count += 1
     tests = sorted(glob.glob(os.path.join(HERE, 'tests', '*.luau')))
-    only = [a for a in sys.argv[1:] if not a.startswith('-')]
+    only = wanted() if only is None else only
     for t in tests:
         tname = os.path.basename(t)[:-5]
         if only and tname not in only:
             continue
-        parts.append(f'runTest({tname!r}, function()' + NL + open(t, encoding='utf-8').read() + NL + 'end)')
-    parts.append('finish()')
-    open(OUT, 'w', encoding='utf-8', newline=NL).write(NL.join(parts))
+        add(f'runTest({tname!r}, function()', open(t, encoding='utf-8').read(), f'tests/{tname}.luau')
+    parts.append('finish()' + NL + 'print("[BUNDLE END]")')  # (이 줄이 나와야 끝까지 돈 것이다 — run_tests가 본다)
+    open(out or OUT, 'w', encoding='utf-8', newline=NL).write(NL.join(parts))
+    LINES[out or OUT] = rows
     return count, len(tests)
 
 def lint_ui_names():
@@ -268,24 +321,124 @@ def lint_control_chars():
     print(f'[깨진 글자] 파일 {n}개, 제어 문자가 든 파일 {bad}개')
     return bad
 
-def lint_globals():
-    """새 게임(lune) 코드에서 정의되지 않은 이름을 쓰는 곳을 찾는다(luau-analyze의 "Unknown global").
-    아래쪽에서 정의한 지역 변수를 위쪽 함수가 쓰면 Luau는 그것을 전역(nil)으로 본다 — 컴파일은 되고 실행 중에야 터지므로 여기서 잡는다."""
-    import re
-    known = {'script', 'game', 'workspace', 'Enum', 'Instance', 'task', 'UDim2', 'UDim', 'Color3', 'Vector2', 'Vector3', 'Random', 'warn', 'tick',
-             'CFrame', 'TweenInfo', 'Rect', 'NumberSequence', 'ColorSequence', 'NumberRange', 'Font', 'shared', 'time', 'wait', 'spawn', 'delay', 'Content'}
-    analyze = os.path.join(ROOT, 'tools', 'luau', 'luau-analyze.exe')
-    files = [f for d in ('shared', 'server', 'client') for f in glob.glob(os.path.join(SRC, d, 'lune', '**', '*.luau'), recursive=True) if not f.endswith('.generated.luau')]
-    if not os.path.exists(analyze) or not files:
-        print('[전역 이름] luau-analyze가 없어 건너뜀'); return 0
-    r = subprocess.run([analyze] + files, capture_output=True, text=True, encoding='utf-8', errors='replace')
+def lint_tables():
+    """한 표에 같은 이름표 두 번 · 값이 여럿인 자리에 if 식 하나(lint_tables.py — 2026-12-12 S734)"""
+    import lint_tables as L
+    files = glob.glob(os.path.join(SRC, '**', '*.luau'), recursive=True)
     bad = 0
-    for line in (r.stdout + r.stderr).split(NL):
-        m = re.search(r"^(.*?\(\d+,\d+\)).*Unknown global '([^']+)'", line)
-        if m and m.group(2) not in known:
-            bad += 1; print(f'  정의되지 않은 이름 {m.group(2)} — {os.path.relpath(m.group(1).split("(")[0], SRC)}({m.group(1).split("(")[1]}')
+    for f, found in zip(files, each(lambda f: L.scan(open(f, encoding='utf-8').read()), files)):
+        for line, text in found:
+            bad += 1; print(f'  {text} ({os.path.relpath(f, SRC)}:{line})')
+    print(f'[표 · if 식] 파일 {len(files)}개, 잘못된 곳 {bad}개')
+    return bad
+
+# Luau가 처음부터 아는 이름들 + Roblox가 주는 이름들(이 밖의 전역을 쓰면 「정의되지 않은 이름」)
+KNOWN_GLOBALS = set('''
+    _G _VERSION assert error getmetatable ipairs loadstring newproxy next pairs pcall print rawequal rawget rawlen rawset require select setmetatable
+    tonumber tostring type typeof unpack xpcall bit32 buffer coroutine debug math os string table utf8 vector gcinfo
+    script game workspace Enum Instance task UDim2 UDim Color3 Vector2 Vector3 Random warn tick CFrame TweenInfo Rect NumberSequence NumberSequenceKeypoint
+    ColorSequence ColorSequenceKeypoint NumberRange Font shared time wait spawn delay Content DateTime Ray Region3 PhysicalProperties OverlapParams RaycastParams
+'''.split())
+
+def lint_globals():
+    """새 게임(lune) 코드에서 정의되지 않은 이름을 쓰는 곳을 찾는다.
+    아래쪽에서 정의한 지역 변수를 위쪽 함수가 쓰면 Luau는 그것을 전역(nil)으로 본다 — 컴파일은 되고 실행 중에야 터지므로 여기서 잡는다.
+    (2026-12-12 S734: luau-analyze는 world.luau 하나의 타입을 셈하는 데 222초를 썼다 → 컴파일러가 적은 명령 목록(luau-compile --text)에서
+     전역을 읽는 줄(GETGLOBAL · SETGLOBAL · GETIMPORT)을 본다 — 같은 것을 0.2초에 찾는다.)"""
+    files = [f for d in ('shared', 'server', 'client') for f in glob.glob(os.path.join(SRC, d, 'lune', '**', '*.luau'), recursive=True) if not f.endswith('.generated.luau')]
+    op = re.compile(r"^(?:GETIMPORT|GETGLOBAL|SETGLOBAL) .*\['?([A-Za-z_]\w*)")
+    at = re.compile(r'^\s*(\d+): ')
+    def one(f):
+        r = subprocess.run([COMPILE, '--text', '-O0', f], capture_output=True, text=True, encoding='utf-8', errors='replace')
+        found, line, n = [], 0, 0
+        for row in r.stdout.split(NL):
+            m = at.match(row)
+            if m:
+                line = int(m.group(1)); continue
+            m = op.match(row)
+            if m:
+                n += 1
+                if m.group(1) not in KNOWN_GLOBALS and (m.group(1), line) not in found:
+                    found.append((m.group(1), line))
+        return n, found
+    bad, reads = 0, 0
+    for f, (n, found) in zip(files, each(one, files)):
+        reads += n
+        for name, line in found:
+            bad += 1; print(f'  정의되지 않은 이름 {name} — {os.path.relpath(f, SRC)}:{line}')
+    if files and reads == 0:
+        bad += 1; print('  명령 목록에서 전역을 하나도 읽지 못했다 — luau-compile --text의 모양이 바뀌었는지 볼 것')
     print(f'[전역 이름] 파일 {len(files)}개, 정의되지 않은 이름 {bad}개')
     return bad
+
+def jobs_for(count):
+    """몇으로 나눌까: -j 4 · -j4 · LUNE_JOBS=4 · 안 적으면 시험 8개마다 하나(코어 - 4 · 많아야 8 — 하나가 메모리 0.3 ~ 1GB를 쓴다)"""
+    n = os.environ.get('LUNE_JOBS')
+    for k, a in enumerate(sys.argv[1:], 1):
+        if a == '-j' and k + 1 < len(sys.argv):
+            n = sys.argv[k + 1]
+        elif re.fullmatch(r'-j\d+', a):
+            n = a[2:]
+    if n:
+        return max(1, min(int(n), count))
+    return max(1, min(8, CORES - 4, -(-count // 8)))
+
+def run_tests(names, jobs):
+    """시험을 jobs개로 나눠 함께 돌린다. 지난번에 오래 걸린 것부터 가장 덜 찬 묶음에 넣는다. 돌려주는 것 = 실패 수"""
+    os.makedirs(TMP, exist_ok=True)
+    try:
+        took = json.load(open(TIMES, encoding='utf-8'))
+    except (OSError, ValueError):
+        took = {}
+    piles = [[0.0, []] for _ in range(jobs)]
+    for t in sorted(names, key=lambda t: -took.get(t, 2.0)):
+        p = min(piles, key=lambda p: p[0])
+        p[0] += took.get(t, 2.0); p[1].append(t)
+    def one(k):
+        out = os.path.join(TMP, f'bundle_{os.getpid()}_{k}.luau')
+        bundle(sorted(piles[k][1]), out)
+        r = subprocess.run([LUAU, out], capture_output=True, text=True, encoding='utf-8', errors='replace')
+        os.remove(out)
+        r.stdout, r.stderr = real_place(r.stdout, out), real_place(r.stderr, out)
+        return r
+    t0 = time.time()
+    with ThreadPoolExecutor(jobs) as ex:
+        runs = list(ex.map(one, range(jobs)))
+    blocks, tail, total, failed, broke, now = {}, [], 0, 0, 0, {}
+    for k, r in enumerate(runs):
+        hold, ended, sums = [], False, (0, 0)
+        for line in r.stdout.rstrip().split(NL):
+            m = re.match(r'^\[TIME\] (.+) ([\d.]+)$', line)
+            if m:
+                if m.group(1) in names:
+                    now[m.group(1)] = float(m.group(2))
+                continue
+            m = re.match(r'^== 전체 검사 (\d+)개, 실패 (\d+)개 ==$', line)
+            if m:  # (시험 244 · 264 ~ 267은 제 끝에서도 이 줄을 적는다 — 그때까지의 합이므로 마지막 것만 센다)
+                sums = (int(m.group(1)), int(m.group(2))); continue
+            if line == '[BUNDLE END]':
+                ended = True; continue
+            m = re.match(r'^\[(\w+)\] 검사 \d+개, 실패 \d+개$', line)
+            hold.append(line)
+            if m and m.group(1) in names:
+                blocks[m.group(1)] = hold; hold = []
+        total += sums[0]; failed += sums[1]
+        tail += hold
+        if r.stderr.strip():
+            tail.append(r.stderr.rstrip())
+        if not ended or r.returncode != 0:
+            broke += 1
+            tail.append(f'  FAIL 묶음 {k + 1}이 끝까지 돌지 못했다(끝낸 시험 {sum(t in blocks for t in piles[k][1])}/{len(piles[k][1])}): ' + ' '.join(t for t in sorted(piles[k][1]) if t not in blocks))
+    for t in sorted(blocks):
+        print(NL.join(blocks[t]))
+    if tail:
+        print(NL.join(tail))
+    took.update(now)
+    json.dump(took, open(TIMES, 'w', encoding='utf-8'), ensure_ascii=False)
+    slow = sorted(now.items(), key=lambda x: -x[1])[:5]
+    print(f'[나눠 돌림] 묶음 {jobs}개 · {time.time() - t0:.0f}초(하나로 돌리면 {sum(now.values()):.0f}초쯤) · 오래 걸린 시험 ' + ' · '.join(f'{t} {v:.0f}초' for t, v in slow))
+    print(f'== 전체 검사 {total}개, 실패 {failed + broke}개 ==')
+    return failed + broke
 
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
@@ -293,13 +446,16 @@ if __name__ == '__main__':
     bad += lint_ui_names()
     bad += lint_globals()
     bad += lint_control_chars()
+    bad += lint_tables()
     bad += lint_render_step()
     bad += lint_windows()
     bad += lint_packets()
-    mods, tests = bundle()
-    print(f'[묶음] 모듈 {mods}개 · 테스트 파일 {tests}개')
-    r = subprocess.run([LUAU, OUT], capture_output=True, text=True, encoding='utf-8', errors='replace')
-    print(r.stdout.rstrip())
-    if r.stderr.strip():
-        print(r.stderr.rstrip())
-    sys.exit(1 if (bad or r.returncode != 0 or 'FAIL' in r.stdout) else 0)
+    every = sorted(os.path.basename(t)[:-5] for t in glob.glob(os.path.join(HERE, 'tests', '*.luau')))
+    names = wanted()
+    for t in names:
+        if t not in every:  # (2026-12-12 S734: 이름을 잘못 적으면 「검사 0개, 실패 0개」로 끝나 다 된 것처럼 보였다)
+            bad += 1; print(f'  그런 시험이 없다: {t}' + ''.join(f' · {x}' for x in every if x[:4] == t[:4]))
+    names = [t for t in every if not names or t in names]
+    print(f'[묶음] 시험 {len(names)}개(모두 {len(every)}개)')
+    bad += run_tests(names, jobs_for(len(names))) if names else 0
+    sys.exit(1 if bad else 0)

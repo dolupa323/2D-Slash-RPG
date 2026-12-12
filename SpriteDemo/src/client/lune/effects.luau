@@ -27,6 +27,7 @@ Effects.WHITE, Effects.MINT, Effects.PINK, Effects.GOLD = U.text, U.accent, U.pi
 Effects.DEAL, Effects.HURT, Effects.FADE = C.dmg, U.red, C.dmgFade
 Effects.BIG = { mint = C.dmgBig, pink = C.dmgBigPink }
 local NUM_LIFE, NUM_RISE, NUM_JITTER, NUM_POP, NUM_POP_T, NUM_FADE = 0.7, 16, 4, 2, 0.15, 0.8 -- dino-workshop/js/lune/fx.js의 num과 같은 값
+local NUM_SIDE = 6 -- 옆줄의 숫자(side)가 가운데의 숫자와 떨어지는 점(가운데의 숫자는 한 자리 더 길고 NUM_JITTER만큼 흔들린다)
 local GHOST, STREAK = COMBAT.fx.dash.ghost, COMBAT.fx.dash.streak
 -- 직업 색(mint · pink): n = 직업 색 · l = 밝은 색
 Effects.TONE = {}
@@ -80,7 +81,8 @@ end
 -- 피해 숫자. (x, y) = 숫자들의 가운데 · 윗줄이 처음 뜨는 자리. big = 센 타격(처음 잠깐 두 점 더 높이 뜬다)
 --  시험 탭처럼 좌우로 조금씩 흩어져 뜬다(겹쳐도 밀어 올리지 않는다).
 --  skin = 때린 사람의 데미지 스킨(UI 키트의 숫자판 이름 — 2026-10-29 · 없으면 보통의 흰 숫자 · 크리티컬 = big)
-function Effects:number(value: number, x: number, y: number, color: Color3, big: boolean?, skin: string?)
+-- side = 1 · -1: 가운데의 숫자를 가리지 않게 그 옆의 줄에 띄운다(그림자 분신의 피해 — 2026-12-12 S733)
+function Effects:number(value: number, x: number, y: number, color: Color3, big: boolean?, skin: string?, side: number?)
 	self.numPool = self.numPool or {} -- 쉬는 숫자 틀(이 층에 붙은 채 숨어 있다 — 층을 치울 때 같이 지운다)
 	local num = Kit.dmgTake(self.layer, tostring(math.max(0, math.floor(value + 0.5))), color, skin, big, self.numPool) -- (쉬는 틀을 돌려 쓴다 — ui/kit.luau · 2026-11-19)
 	num.frame.ZIndex = 11
@@ -90,7 +92,7 @@ function Effects:number(value: number, x: number, y: number, color: Color3, big:
 		big = big == true,
 		faded = false,
 		width = num.width - 2, -- 테두리를 뺀 숫자의 폭(가운데를 맞출 때 쓴다)
-		x = x + (math.random() - 0.5) * NUM_JITTER * 2,
+		x = if side then x + side * (num.width * 1.15 + NUM_SIDE) else x + (math.random() - 0.5) * NUM_JITTER * 2,
 		y = y,
 		t = 0,
 		life = NUM_LIFE,

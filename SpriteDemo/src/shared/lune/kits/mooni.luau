@@ -272,7 +272,7 @@ local function wave(g, x: number, dir: number, first: boolean, y: number?) -- �
 		y = y or g.y,
 		vx = dir * 170,
 		life = 0.9,
-		w = if first then 36 else 22,
+		w = if first then 36 else 18, -- (뒤의 작은 파도는 전과 같은 18 — 22로 넓혔더니 앞에 붙은 보스가 뒤 파도까지 맞아 보스 한 마리의 피해가 44% 올랐다 · 2026-12-12 S733)
 		up = if first then 48 else 37, -- 맞는 자리 = 그림의 크기(2026-12-12 S732 — 플레이어 제보 「달빛 파도의 판정이 이펙트보다 작다」: 그림은 땅에서 49점까지 서고 앞으로 18점 나오는데 h = 40이 땅을 가운데로 위 20 · 땅 밑 20으로 갈려 위쪽 절반이 빗나갔다)
 		down = 20, -- (아래는 전과 같다)
 		dmg = if first then 7 else 4,

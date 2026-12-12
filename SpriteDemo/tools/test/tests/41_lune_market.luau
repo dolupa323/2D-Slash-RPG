@@ -1074,7 +1074,7 @@ do
 	ha7.money = 1000
 	r = sv7.h.Market(pa7, "list", "gear", 1, 1, { 9000, 24 })
 	expect(r.ok == true, "다시 올린다")
-	advance(24 * 3600 + sv7.Market.KEEP + 10)
+	leap(24 * 3600 + sv7.Market.KEEP)
 	r = sv7.h.Market(pa7, "mine", true)
 	expect(#r.mine == 0 and r.used == 0, "보관 기간(1년)이 지난 것은 사라진다")
 	-- 다른 캐릭터로 바꿔 들어가도 맡긴 것은 계정의 것이다

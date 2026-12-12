@@ -1,6 +1,8 @@
 -- 「달의 계승자」의 네트워크 패킷 정의(단 하나의 출처). 짜임은 shared/net/packets.luau와 같다.
 --  Direction: "ClientToServer" / "ServerToClient" · Kind: "Event" / "Function"
 --  Args · RateLimit은 ClientToServer만 — net.luau가 인자 형식과 빈도를 검사한 뒤에야 핸들러를 부른다.
+--  Queue = 보내기만 하는 요청 가운데, 빈도를 넘길 만큼 빨리 눌러도 버려지지 않고 차례로 조금 늦게 가는 것(2026-12-12 S734 — net.luau FireServer · pace.luau Pace.hold):
+--   찍기 · 설정 저장 · 퀘스트처럼 늦어도 뜻이 같은 것만. 이동 · 기술 · 줍기는 늦으면 쓸모가 없고, 가방(Item)은 늦게 닿으면 그사이 자리가 바뀐 다른 물건에 쓰일 수 있어 뺐다.
 --  원칙: 클라이언트는 "하고 싶다"만 보낸다. 체력 · 경험치 · 돈 · 졸개 · 떨어진 것의 진실은 서버가 갖는다.
 local t = {}
 
@@ -43,17 +45,17 @@ local packets = {
 	Friend = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any }, RateLimit = { PerSecond = 3, Burst = 6 } },
 	Finder = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any, t.any, t.any }, RateLimit = { PerSecond = 4, Burst = 8 } }, -- 파티 찾기(2026-11-05): view · make(보스, 난이도, 조건 단계) · apply(방장) · withdraw · accept · deny(사람) · ready(켜기) · start · leave — sim/finder.luau -- 스케줄러 창(2026-11-03): 그 캐릭터의 일일 · 주간 할 일 { daily, weekly, dayLeft, weekLeft } — sim/schedule.luau
 	-- 능력치에 점수를 찍는다(능력치 이름, 점수) · 남은 점수를 모두 주 능력치에
-	StatAdd = { Kind = "Event", Direction = "ClientToServer", Args = { t.string, t.number }, RateLimit = { PerSecond = 10, Burst = 20 } },
-	StatAuto = { Kind = "Event", Direction = "ClientToServer", Args = {}, RateLimit = { PerSecond = 2, Burst = 3 } },
+	StatAdd = { Kind = "Event", Direction = "ClientToServer", Queue = true, Args = { t.string, t.number }, RateLimit = { PerSecond = 10, Burst = 20 } },
+	StatAuto = { Kind = "Event", Direction = "ClientToServer", Queue = true, Args = {}, RateLimit = { PerSecond = 2, Burst = 3 } },
 	-- 스킬을 올린다(스킬 id, 몇 레벨 — 2026-11-10 스킬 창의 「한 번에」 칸: 그만큼 · 포인트 · 마스터에서 멈춘다) · 남은 포인트를 추천대로
-	SkillUp = { Kind = "Event", Direction = "ClientToServer", Args = { t.string, t.number }, RateLimit = { PerSecond = 10, Burst = 20 } },
-	SkillDown = { Kind = "Event", Direction = "ClientToServer", Args = { t.string, t.any }, RateLimit = { PerSecond = 10, Burst = 20 } }, -- 스킬 레벨을 내린다(2026-10-31 — 스킬 창의 「-」 · 둘째 = 한 번에 내릴 레벨: 없으면 1 — 2026-11-19)
-	SkillAuto = { Kind = "Event", Direction = "ClientToServer", Args = {}, RateLimit = { PerSecond = 2, Burst = 3 } },
+	SkillUp = { Kind = "Event", Direction = "ClientToServer", Queue = true, Args = { t.string, t.number }, RateLimit = { PerSecond = 10, Burst = 20 } },
+	SkillDown = { Kind = "Event", Direction = "ClientToServer", Queue = true, Args = { t.string, t.any }, RateLimit = { PerSecond = 10, Burst = 20 } }, -- 스킬 레벨을 내린다(2026-10-31 — 스킬 창의 「-」 · 둘째 = 한 번에 내릴 레벨: 없으면 1 — 2026-11-19)
+	SkillAuto = { Kind = "Event", Direction = "ClientToServer", Queue = true, Args = {}, RateLimit = { PerSecond = 2, Burst = 3 } },
 	-- 전직하며 받은 공짜 초기화를 쓴다(스킬 창의 「초기화」 — 찍은 스킬을 모두 되돌린다)
 	SkillReset = { Kind = "Event", Direction = "ClientToServer", Args = {}, RateLimit = { PerSecond = 1, Burst = 2 } },
 	StatReset = { Kind = "Event", Direction = "ClientToServer", Args = {}, RateLimit = { PerSecond = 1, Burst = 2 } }, -- 찍은 능력치를 모두 되돌린다(공짜 — 2026-10-21)
 	BuffOff = { Kind = "Event", Direction = "ClientToServer", Args = { t.string }, RateLimit = { PerSecond = 4, Burst = 6 } }, -- 버프 줄의 칸을 오른쪽 클릭 — 그 스킬의 버프 · 리퍼의 소환수를 푼다(이름표 — 2026-12-05)
-	Title = { Kind = "Event", Direction = "ClientToServer", Args = { t.string }, RateLimit = { PerSecond = 3, Burst = 5 } }, -- 칭호를 단다(가진 칭호의 이름표 · ""이면 뗀다 — 2026-10-26)
+	Title = { Kind = "Event", Direction = "ClientToServer", Queue = true, Args = { t.string }, RateLimit = { PerSecond = 3, Burst = 5 } }, -- 칭호를 단다(가진 칭호의 이름표 · ""이면 뗀다 — 2026-10-26)
 	Coupon = { Kind = "Function", Direction = "ClientToServer", Args = { t.string }, RateLimit = { PerSecond = 1, Burst = 2 } }, -- 쿠폰 번호를 적었다 → { ok, why?, pet? }(2026-10-21 · 서버 modules/cash.luau의 CashServer.coupon)
 	EventTrade = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.string }, RateLimit = { PerSecond = 2, Burst = 4 } }, -- 기간 이벤트의 교환(이벤트 이름표 · 바꿀 것의 이름표) → { ok, msg }(2026-10-29 할로윈 — 서버가 기간 · 주민 곁 · 사탕 · 가방을 다시 본다: sim/event.luau)
 	Channel = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any }, RateLimit = { PerSecond = 2, Burst = 4 } }, -- 채널(2026-11-12 — server World.onChannel): "list" · "go"(채널 번호) → { ok, why, now, counts, count, wait, splits }
@@ -64,12 +66,12 @@ local packets = {
 	-- 파티: 하는 일(invite · accept · decline · leave)과 대상(초대할 사람의 번호)
 	Party = { Kind = "Event", Direction = "ClientToServer", Args = { t.string, t.any }, RateLimit = { PerSecond = 4, Burst = 6 } },
 	-- 퀘스트: 하는 일(accept · complete · drop)과 퀘스트 id — 받기와 돌려주기는 그 주민 앞에서만
-	Quest = { Kind = "Event", Direction = "ClientToServer", Args = { t.string, t.any }, RateLimit = { PerSecond = 4, Burst = 6 } },
+	Quest = { Kind = "Event", Direction = "ClientToServer", Queue = true, Args = { t.string, t.any }, RateLimit = { PerSecond = 4, Burst = 6 } },
 	-- 바꾼 키를 저장한다 { [하는 일] = 키 이름 } — 꼴은 서버가 다시 본다
-	Keys = { Kind = "Event", Direction = "ClientToServer", Args = { t.table }, RateLimit = { PerSecond = 2, Burst = 4 } },
+	Keys = { Kind = "Event", Direction = "ClientToServer", Queue = true, Args = { t.table }, RateLimit = { PerSecond = 2, Burst = 4 } },
 	-- 길드 보스 · 랭킹 · 스킬 · 직급(2026-11-24 저녁 — modules/guildWar.luau): "view" · "rank" · "enter" · "skill" 스킬, ±1 · "use" · "gradeAdd" 이름 · "gradeName" 번호, 이름 · "gradePerm" 번호, 권한 · "gradeDel" 번호 · "assign" 길드원, 번호
 	GuildWar = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any, t.any }, RateLimit = { PerSecond = 3, Burst = 6 } },
-	KeyType = { Kind = "Event", Direction = "ClientToServer", Args = { t.string }, RateLimit = { PerSecond = 2, Burst = 4 } }, -- 조작 타입을 바꿨다("arrow" · "wasd" — 키 설정 창 · 2026-11-24 저녁): 계정에 적고 바꿔 둔 키를 지운다
+	KeyType = { Kind = "Event", Direction = "ClientToServer", Queue = true, Args = { t.string }, RateLimit = { PerSecond = 2, Burst = 4 } }, -- 조작 타입을 바꿨다("arrow" · "wasd" — 키 설정 창 · 2026-11-24 저녁): 계정에 적고 바꿔 둔 키를 지운다
 	-- 일일 의뢰: 하는 일(view 보기 · accept 받기 · turn 내기)과 지역 · 몇째 의뢰. 받기와 내기는 그 게시판 앞에서만.
 	--  돌려주는 값 { ok, why, reward = { xp, money, dust, all, name }, view = sim/daily.luau의 view }
 	Daily = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any, t.any }, RateLimit = { PerSecond = 4, Burst = 8 } },
@@ -100,13 +102,13 @@ local packets = {
 	-- 유료 상품의 창(2026-10-20): "view" · "buy"(상품 — 2026-11-11부터 루나로 산다) · "charge"(루나 묶음 — 로블록스의 구매 창 · 루나는 ProcessReceipt가 더한다) · "gift" · "take"(보관함의 줄) · "rename"(새 이름) (server/lune/modules/cash.luau)
 	Cash = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any }, RateLimit = { PerSecond = 3, Burst = 6 } },
 	-- 매크로 확인(2026-10-23): "answer"(문제의 번호, 고른 칸 셋) · "again"(보상 멈춤에서 다시 확인) → { result = pass · wrong · fail · bad, check?, stopped, retryIn } (server modules/macroGuard.luau)
-	Sequence = { Kind = "Event", Direction = "ClientToServer", Args = { t.string, t.number, t.any }, RateLimit = { PerSecond = 4, Burst = 8 } }, -- 시퀀스 하나를 바꾼다(가지 "skill" · "buff", 번호, 넣은 것들 — 2026-10-30 · sim/sequence.luau)
+	Sequence = { Kind = "Event", Direction = "ClientToServer", Queue = true, Args = { t.string, t.number, t.any }, RateLimit = { PerSecond = 4, Burst = 8 } }, -- 시퀀스 하나를 바꾼다(가지 "skill" · "buff", 번호, 넣은 것들 — 2026-10-30 · sim/sequence.luau)
 	Macro = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any, t.any }, RateLimit = { PerSecond = 3, Burst = 6 } },
 	Rune = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any, t.any }, RateLimit = { PerSecond = 4, Burst = 8 } }, -- 룬 · 별똥별 조각(2026-11-07 — modules/runeGuard.luau): ("start") → 화살표 | ("answer", { 화살표 … }) → 결과 | ("bait", 번호) → 주웠나
 	-- 소리 설정을 저장한다 { music = 0~10, sfx = 0~10, on = 켰는가 } — 꼴은 서버가 다시 본다(계정에 저장 — sim/account.luau의 setSound)
-	Sound = { Kind = "Event", Direction = "ClientToServer", Args = { t.table }, RateLimit = { PerSecond = 4, Burst = 12 } },
+	Sound = { Kind = "Event", Direction = "ClientToServer", Queue = true, Args = { t.table }, RateLimit = { PerSecond = 4, Burst = 12 } },
 	-- 화면 아래 메뉴 단추의 차례를 저장한다(끌어 옮겼다 — 2026-11-06) { 창 이름표 … } — 꼴은 서버가 다시 본다(sim/account.luau의 setMenu)
-	MenuOrder = { Kind = "Event", Direction = "ClientToServer", Args = { t.table }, RateLimit = { PerSecond = 2, Burst = 6 } },
+	MenuOrder = { Kind = "Event", Direction = "ClientToServer", Queue = true, Args = { t.table }, RateLimit = { PerSecond = 2, Burst = 6 } },
 	Snow = { Kind = "Event", Direction = "ClientToServer", Args = { t.string, t.dir }, RateLimit = { PerSecond = 6, Burst = 8 } }, -- 마을 눈싸움(2026-11-28 — sim/snowball.luau): "scoop"(눈덩이 하나 뭉치기) · "throw"(보는 쪽으로 던지기) · 보는 쪽 — 때 · 곳 · 든 수 · 사이는 서버가 다시 본다
 	Firework = { Kind = "Event", Direction = "ClientToServer", Args = {}, RateLimit = { PerSecond = 1, Burst = 2 } }, -- 마을의 축포 상자 앞에서 ↑(2026-11-10 — 공방 design/ambient.js의 launch): 서버가 그 앞인지 · 한 사람 gap초 · 한 맵 roomGap초를 보고 같은 맵 모두에게 Fireworks
 	-- 퀵슬롯을 바꿨다: 칸들 전체 { "potion" · 스킬의 이름표 · false … } — 꼴과 놓아도 되는 스킬인지는 서버가 다시 본다. 돌려주는 값 = 서버가 가진 칸들(받아들였으면 보낸 것, 아니면 예전 것)
@@ -123,7 +125,7 @@ local packets = {
 	-- 간이 포탈(2026-10-15): 사냥터 안의 그 포탈(id)로 짝의 자리에 간다 — 서버가 옮기고 Warp로 알린다(같은 맵 · 막 없이)
 	Hop = { Kind = "Event", Direction = "ClientToServer", Args = { t.string }, RateLimit = { PerSecond = 2, Burst = 3 } },
 	-- 퀘스트 연출(2026-10-15 — shared/lune/cine.luau): "on" = 장면이 시작됐다(그동안 맞지 않는다 — 90초 뒤 저절로 풀린다) · "off" = 끝났다 · "seen" id = 그 장면을 봤다(다시 틀지 않게 캐릭터에 적는다)
-	Cine = { Kind = "Event", Direction = "ClientToServer", Args = { t.string, t.any }, RateLimit = { PerSecond = 4, Burst = 8 } },
+	Cine = { Kind = "Event", Direction = "ClientToServer", Queue = true, Args = { t.string, t.any }, RateLimit = { PerSecond = 4, Burst = 8 } },
 	-- 기술을 쓴다: 기술 id, 몇째 구간, 쓴 자리(x, y), 보는 쪽
 	Skill = { Kind = "Event", Direction = "ClientToServer", Args = { t.string, t.number, t.number, t.number, t.dir, t.any }, RateLimit = { PerSecond = 14, Burst = 20 } }, -- (2026-12-03 점검: 8 · 10이면 버프 시퀀스(0.12초마다)와 공격을 같이 쓸 때 넘쳐 서버가 조용히 버렸다 — 화면에는 걸리고 다시 쓰기가 돌았다. 받을지는 서버가 스킬마다 본다) -- (여섯째 = 화면이 그 판을 살라맨더의 강화판으로 그렸는가 — true · false · 없음, 받는 쪽 world.luau가 boolean만 쓴다 · 2026-11-04)
 	-- 떨어진 것을 줍는다(물건 번호)

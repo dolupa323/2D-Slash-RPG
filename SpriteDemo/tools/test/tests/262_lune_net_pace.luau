@@ -142,3 +142,47 @@ do
 	expect(last < 40, ("밀린 보고 40개 가운데 %d번째까지만 받는다(마지막 자리 = 문 앞이 버려진다)"):format(last))
 	expect(Pace.allow(bucket, limit, 4.25), "0.25초 뒤의 보고는 받는다")
 end
+
+-- ⑦ 보내기만 하는 요청 가운데 Queue가 적힌 것(2026-12-12 S734 — 라이브 하루 반에 SkillAuto · StatAuto · SkillUp · StatAdd 10번이 버려졌다): 0.04초마다 60번 눌러도 버려지지 않고 차례로 간다
+do
+	local bad, n, tested = {}, 0, {}
+	for name, def in packets do
+		if def.Queue then
+			n += 1
+			tested[name] = true
+			expect(def.Kind == "Event" and def.Direction == "ClientToServer" and def.RateLimit ~= nil, ("⑦ %s: Queue는 보내기만 하는 요청에만"):format(name))
+			local st, sends, cut, order = {}, {}, 0, true
+			for i = 1, 60 do
+				local now = i * 0.04
+				local w = Pace.hold(st, def.RateLimit, now)
+				if w then
+					order = order and now + w >= (sends[#sends] or 0)
+					table.insert(sends, now + w)
+					expect(w <= Pace.MAX, ("⑦ %s: 기다림이 %d초를 넘지 않는다"):format(name, Pace.MAX))
+				else
+					cut += 1
+				end
+			end
+			if drops(def.RateLimit, sends) > 0 or not order then
+				table.insert(bad, name)
+			end
+			expect(#sends + cut == 60 and #sends >= def.RateLimit.Burst - 1, ("⑦ %s: 60번 가운데 %d번을 보낸다(밀린 %d번은 보내지 않는다)"):format(name, #sends, cut))
+		end
+	end
+	eq(table.concat(bad, " · "), "", "⑦ Queue 패킷: 빠르게 눌러도 서버가 버리지 않고 차례도 바뀌지 않는다")
+	expect(n >= 13, ("⑦ Queue 패킷 %d개"):format(n))
+	for _, name in { "StatAdd", "StatAuto", "SkillUp", "SkillDown", "SkillAuto", "Keys", "Sound", "Quest", "Cine" } do
+		expect(tested[name], "⑦ " .. name .. "은(는) 줄을 선다")
+	end
+	for _, name in { "Move", "Skill", "Pickup", "PetPick", "Item", "Potion" } do
+		expect(not tested[name], "⑦ " .. name .. "은(는) 늦게 보내지 않는다")
+	end
+	-- 찍기 한 번 · 설정 저장 한 번은 바로 간다
+	eq(Pace.hold({}, packets.SkillUp.RateLimit, 5), 0, "⑦ 한 번 누르면 바로 보낸다")
+	-- 보내지 않은 것은 통을 더 비우지 않는다: 오래 눌러도 쉬면 바로 돌아온다
+	local st = {}
+	for _ = 1, 500 do
+		Pace.hold(st, packets.StatAuto.RateLimit, 0)
+	end
+	eq(Pace.hold(st, packets.StatAuto.RateLimit, 6), 0, "⑦ 500번을 한꺼번에 눌러도 6초 뒤에는 바로 보낸다")
+end

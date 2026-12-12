@@ -9916,5 +9916,7 @@ return {
 		["별만 옮기고 옮길 장비는 사라진다 — #초 안에 한 번 더 누르면 계승한다"] = "Only stars move. The source gear is used up. Press again within #s",
 		["사신의 시간"] = "Reaper's Hour",
 		["#초 동안 리퍼와 소환수가 주는 데미지가 오른다. 다시 쓰기 #초."] = "For #s the Reaper and the summons deal more damage. Cooldown #s.",
+		["#초 동안 분신이 뒤따르며 내 공격 스킬을 각성기까지 모두 반 박자 늦게 따라 친다(피해 #%). 분신이 준 피해도 숫자로 뜨고, 표식도 남긴다."] = "For #s, a clone follows you and copies every attack skill half a beat later, even the Awakening (#% DMG). Its damage numbers show too, and its hits leave Marks.",
+		["분신이 둘. 둘째 분신도 내 공격을 모두 따라 치고, 피해 숫자가 하나 더 뜬다."] = "Two clones. The second clone also copies all your attacks, and one more damage number appears.",
 	},
 }

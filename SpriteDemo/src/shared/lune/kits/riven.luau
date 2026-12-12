@@ -18,6 +18,10 @@ local R = Fx.R -- 반올림(그림의 점 자리)
 
 local riven
 
+-- 그림자 분신(설계 = 공방 combat.js BUFF.rv_clone · 쌍영): echo 그 타 피해의 몫 · after 몇 초 뒤에 · twin 둘째 분신의 몫(첫째의 몇 배) · gap 둘째가 더 늦는 초(화면만)
+local CLONE_FX = COMBAT.buffs and COMBAT.buffs.rv_clone and COMBAT.buffs.rv_clone.fx or {}
+local TWIN_FX = COMBAT.passive and COMBAT.passive.rv_clone2 and COMBAT.passive.rv_clone2.fx or {}
+local CLONE = { echo = CLONE_FX.echo or 0.4, after = CLONE_FX.after or 0.25, twin = TWIN_FX.clones or 0.5, gap = 0.08 }
 -- 표식 다섯(2026-11-26 — 공방 design/combat.js KIT1.riven.core · 서버 Room:mark와 같은 셈): 셋까지(깊은 표식) · 월식 동안은 한 번에 둘씩 다섯까지 · 쌓인 것은 줄이지 않는다
 local CORE = COMBAT.kit and COMBAT.kit.riven and COMBAT.kit.riven.core or {}
 local ECL = CORE.eclipse or { cap = 3, add = 2 }
@@ -910,16 +914,18 @@ riven = {
 			shade(g, t, if low then g.x - g.dir * 40 else g.x)
 		end,
 		clone = function(g, m, dmg, marks)
-			g.after(0.15, function()
-				if m.dead >= 0 then
-					return
-				end
-				g.fx.cut(m.x, m.y - m.h - 8, 20, (g.rnd() - 0.5) * 120, g.tone, { life = 0.14, th = 2 })
-				g.hurt(m, ceil(dmg * 0.4), { proc = true })
-				if marks then
-					mark(g, m)
-				end
-			end)
+			for i = 0, if g.sk("rv_clone2") > 0 then 1 else 0 do
+				g.after(CLONE.after + i * CLONE.gap, function()
+					if m.dead >= 0 then
+						return
+					end
+					g.fx.cut(m.x, m.y - m.h - 8, 20, (g.rnd() - 0.5) * 120, g.tone, { life = 0.14, th = 2 })
+					g.hurt(m, ceil(dmg * CLONE.echo * (if i == 1 then CLONE.twin else 1)), { proc = true })
+					if marks and i == 0 then
+						mark(g, m)
+					end
+				end)
+			end
 		end,
 	},
 	-- 지금의 서버(1차 — sim/kit.luau)가 알리는 따로 나가는 타. o = { sx, sy(날아오는 자리) · land(닿은 순간에 부를 것) }
@@ -936,11 +942,25 @@ riven = {
 			end
 		end,
 		-- 그림자 분신이 반 박자 늦게 따라 벤 타(sim/room.luau의 skillHit — COMBAT.buffs.rv_clone)
+		--  (2026-12-12 S733: 2~4차 · 각성기의 타에도 · 분신마다 하나 — 둘째 분신(쌍영)의 것은 조금 더 늦게. 숫자의 자리는 client/lune/boot.luau의 Hits)
 		clone = function(g, m, o)
-			g.fx.cut(m.x, m.y - m.h - 8, 20, (g.rnd() - 0.5) * 120, g.tone, { life = 0.14, th = 2 })
-			o.land()
+			local function go()
+				g.fx.cut(m.x, m.y - m.h - 8, 20, (g.rnd() - 0.5) * 120, g.tone, { life = 0.14, th = 2 })
+				o.land()
+			end
+			if o.i == 1 then
+				g.after(CLONE.gap, go)
+			else
+				go()
+			end
 		end,
 	},
+	-- 분신이 쓰러뜨렸을 때(서버 sim/caster.luau Caster:follow): 종결은 쓰러뜨리면 바로 다시 쓴다 — 분신이 마무리해도 같다(2026-12-12 S733)
+	cloneKill = function(g, id)
+		if id == "rv_execute" then
+			g.resetCd("rv_execute")
+		end
+	end,
 	skills = skills,
 }
 

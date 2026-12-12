@@ -3139,7 +3139,11 @@ local function listen()
 					local mine = by == state.myId
 					if (mine and ViewOpts.myNums) or (not mine and ViewOpts.nums and state.fx:crowded() == false) then -- (남의 숫자는 떠 있는 것이 Effects.OTHERS_CAP을 넘으면 건너뛴다 — 2026-11-19) -- 다른 사람의 피해 숫자(2026-10-18) · 내 피해 숫자(2026-10-30)는 설정의 「화면」에서 끌 수 있다
 						-- (부위가 있는 보스 — 용암 거인의 팔: 손 위에 뜬다 · 2026-11-10 사용자 "손에있어야해 거기에 데미지가떠야하는거고" — 전에는 보스의 자리(벽 = 겨드랑이) 위)
-						state.fx:number(lines[line], m.aimX or m.x, m.info.y - (m.aimTop or MobsView.topOf(m)) - LINES.rise * (line - 1), if crit then Effects.BIG[tone] else Effects.DEAL, crit, dpart)
+						-- (그림자 분신의 숫자 — 2026-12-12 S733 사용자 "데미지표기도되어야하고": 내 숫자를 가리지 않게 적의 뒤쪽(분신이 온 쪽의 반대) 옆줄에 · 둘째 분신(h.i = 1)은 첫 분신의 바로 아래)
+						local clone = h.proc == "clone"
+						local under = if clone and h.i == 1 then LINES.rise + 1 else 0
+						local side = if clone then (if m.x >= (h.sx or m.x) then 1 else -1) else nil
+						state.fx:number(lines[line], m.aimX or m.x, m.info.y - (m.aimTop or MobsView.topOf(m)) - LINES.rise * (line - 1) + under, if crit then Effects.BIG[tone] else Effects.DEAL, crit, dpart, side)
 					end
 					-- 타격감(공방 combat.js의 hit): 몬스터가 하얗게 번쩍이며 때린 쪽의 반대로 조금 밀리고, 맞은 자리에 불꽃과 파편이 튄다.
 					--  내가 직접 때린 타(따로 나가는 사출기 · 장치의 타는 빼고)에는 그림이 잠깐 멈칫한다 — gap초에 한 번만(연타가 굼떠지지 않게)
@@ -3160,7 +3164,7 @@ local function listen()
 					--  3타 기술이 한 마리에 맞으면 타타타 세 번, 세 마리에 같이 맞으면 마리마다 — 그래서 이 소리는 틈(gap)이 0이다). 다른 사람의 타는 소리 없이 숫자만(내 판단)
 					--  줄마다는 짧게(다다다다) 내다가 그 타의 마지막 줄은 끝까지 낸다(사용자 2026-10-14: "데미지 출력음 다다다다 하다가 마지막 출력음은 끝까지 출력")
 					if by == state.myId then
-						Music.sfx("damage", last)
+						Music.sfx("damage", last and h.proc ~= "clone") -- (분신의 타는 짧게만 — 숫자가 둘 더 떠도 소리의 꼬리가 겹쳐 커지지 않게: 2026-12-12 S733)
 					end
 				end
 				-- 따로 나가는 타(사출기 · 장치): 그 직업의 이펙트가 날아가 닿는 순간에 숫자가 뜬다(달빛 도끼 · 표창 · 도깨비불 · 수정 조각 · 불티 · 불꽃).
@@ -5088,9 +5092,6 @@ function Boot.start()
 				QuestHud.onNavi(key)
 			end
 		end,
-		daily = function()
-			return state.daily
-		end,
 		-- 월드맵의 「순간이동」(2026-12-07 S674 — sim/tele.luau): 서버가 돌 · 떠나는 곳 · 가는 곳을 다시 본다 → 갔으면 지도 창을 닫는다 · 못 가면 까닭을 머리 위에
 		teleport = function(key: string)
 			task.spawn(function()
@@ -5143,9 +5144,6 @@ function Boot.start()
 		-- 내가 있는 장면(월드맵이 내 자리를 찍는다)
 		scene = function()
 			return state.sceneKey
-		end,
-		myId = function()
-			return state.myId
 		end,
 		-- 같은 맵에 있는 다른 사람들(파티 창의 초대 목록 — 서버의 목록을 받기 전에 대신 쓴다)
 		others = function()

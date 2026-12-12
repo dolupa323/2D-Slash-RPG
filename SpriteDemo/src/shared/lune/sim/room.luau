@@ -2100,7 +2100,9 @@ function Room:strike(hero, mob, dmg: number, fromX: number, mates, out, extra, l
 			for i, d in parts do
 				if self.rng:NextNumber(0, 100) < crit.chance then
 					parts[i] = math.max(1, math.floor(d * crit.mul + 0.5))
-					crits = crits or {}
+					-- 크리티컬이 아닌 줄은 false로 채운다(2026-12-12 S734): 로블록스의 통신은 1부터 이어지지 않는 번호를 글자로 바꾸거나 버린다 — { [2] = true } → { ["2"] = true }.
+					--  그래서 첫 줄이 크리티컬이 아니면 뒷줄의 크리티컬이 화면에서 보통 숫자(흰색)로 떴다
+					crits = crits or table.create(#parts, false)
 					crits[i] = true
 				end
 				total += parts[i]
@@ -2851,25 +2853,45 @@ function Room:skillHit(hero, hit, x: number, y: number, dir: number, scale: numb
 	end
 	if follows then
 		self:kitAfter(hero, landed, x, y, sweep, power, mates, out, { mark = true, charge = if opts then opts.level or 0 else 0, id = skillId, enh = opts ~= nil and opts.enh == true, cast = opts }) -- (mark = true: 그 전처럼 opts 없이 부른 것과 같다 — 리븐의 표식 · id = 그 기술 — 리퍼의 영혼 수확 · enh = 살라맨더의 강화판 · cast = 그 판(열기는 한 판에 한 번))
-		-- 그림자 분신(리븐의 버프): 분신이 내 베기를 조금 뒤에 따라 벤다 — 맞은 적마다 그 타 피해의 일부. 표식을 남기는 베기였으면 분신의 것도 남긴다
-		local share, after = Buffs.echo(hero)
-		if share > 0 and #landed > 0 then
-			local marks = hero.class == "riven" and Kit.level(hero, "core") > 0
-			local fromX, fromY = x - dir * 13, y - 12
-			self:later(hero, after, function(res)
-				for _, l in landed do
-					if alive(l.mob) then
-						self:proc(hero, l.mob, l.dmg * share, "clone", fromX, fromY, mates, res)
-						if marks and alive(l.mob) then
-							self:mark(hero, l.mob, res)
-						end
-					end
-				end
-			end)
-		end
+		self:cloneAfter(hero, landed, { x = x, y = y, dir = dir, mark = true, mates = mates }) -- 그림자 분신(리븐의 버프)
 	end
 	self.noteSkill = noteWas
 	return out
+end
+
+-- 그림자 분신(리븐 3차 버프 · 4차 쌍영이면 둘): 분신이 내 공격을 조금 뒤에 따라 친다 — 맞은 적마다 그 타 피해의 일부. 표식을 남기는 타였으면 (첫) 분신의 것도 남긴다.
+--  2026-12-12 S733 사용자 "A로해야지 데미지표기도되어야하고": 그 전에는 1차의 베기(Room:skillHit)에만 있어 2~4차 스킬 · 각성기는 분신이 따라 치지 않았다 →
+--   이제 2~4차 · 각성기(sim/caster.luau Caster:follow)도 이 한 곳을 부른다. 분신마다 제 피해 숫자가 하나씩(i = 0 첫째 · 1 둘째) · 보스 기록의 스킬 몫도 「그림자 분신」의 줄(그 전: 그 밖)
+--  o = { x · y · dir = 친 자리 · 쪽, mark = 표식을 남기는 타인가, mates, killed = 분신이 쓰러뜨렸을 때 부를 것(종결의 다시 쓰기) }
+function Room:cloneAfter(hero, landed, o)
+	local share, after, twin = Buffs.echo(hero)
+	if share <= 0 or #landed == 0 then
+		return
+	end
+	local marks = o.mark and hero.class == "riven" and Kit.level(hero, "core") > 0
+	local fromX, fromY = o.x - o.dir * 13, o.y - 12
+	self:later(hero, after, function(res)
+		if not hero.alive then
+			return -- 쓰러진 사람의 늦은 타는 치지 않는다(Caster:strike와 같다)
+		end
+		local noteWas = self.noteSkill
+		self.noteSkill = "rv_clone"
+		for _, l in landed do
+			if alive(l.mob) then
+				self:proc(hero, l.mob, l.dmg * (share - twin), "clone", fromX, fromY, o.mates, res, { i = 0 })
+				if marks and alive(l.mob) then
+					self:mark(hero, l.mob, res)
+				end
+				if twin > 0 and alive(l.mob) then
+					self:proc(hero, l.mob, l.dmg * twin, "clone", fromX - o.dir * 11, fromY, o.mates, res, { i = 1 })
+				end
+				if o.killed and not alive(l.mob) then
+					o.killed(l.mob)
+				end
+			end
+		end
+		self.noteSkill = noteWas
+	end)
 end
 
 -- 1차의 사출기 · 장치 · 패시브가 따라 나간다(그 직업의 도끼질 · 베기 · 낫질 · 대검 · 주먹의 한 타 뒤에). landed = 그 타에 맞은 것들 · sweep = 같은 상자를 다른 자리에서 푸는 함수(수정의 공명)

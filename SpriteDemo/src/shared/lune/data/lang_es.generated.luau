@@ -9915,5 +9915,7 @@ return {
 		["별만 옮기고 옮길 장비는 사라진다 — #초 안에 한 번 더 누르면 계승한다"] = "Solo pasan las estrellas y el origen se consume. Pulsa otra vez (# s)",
 		["사신의 시간"] = "Hora de la Parca",
 		["#초 동안 리퍼와 소환수가 주는 데미지가 오른다. 다시 쓰기 #초."] = "Durante # s, la Reaper y las invocaciones infligen más daño. Reutilización # s.",
+		["#초 동안 분신이 뒤따르며 내 공격 스킬을 각성기까지 모두 반 박자 늦게 따라 친다(피해 #%). 분신이 준 피해도 숫자로 뜨고, 표식도 남긴다."] = "Durante # s, un clon te sigue y copia todas tus habilidades de ataque medio compás después, incluso el Despertar (#% DMG). Su daño también se muestra y deja Marcas.",
+		["분신이 둘. 둘째 분신도 내 공격을 모두 따라 치고, 피해 숫자가 하나 더 뜬다."] = "Dos clones. El segundo clon también copia todos tus ataques y aparece un número de daño más.",
 	},
 }

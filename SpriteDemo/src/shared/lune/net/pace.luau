@@ -3,7 +3,8 @@
 --  클라이언트: 서버에 묻는 요청(RemoteFunction — Net.Invoke)은 어차피 답을 기다린다. 그래서 통이 빌 만큼 빨리 부르면 버려지는 대신 조금 기다렸다 보낸다(Pace.wait).
 --   그 전에는 버려져 nil이 돌아왔다 — 경매장에서 빠르게 누르면 「지금은 경매장을 쓸 수 없다」는 빨간 글이 떴다(V3400 하루 'Market' 버려짐 14번).
 --   서버보다 조금 느리게 채운다(초당 RATE배 · 통은 SPARE개 덜): 오는 길에 요청들이 몰려 닿아도 서버의 통이 비지 않게.
---  보내기만 하는 요청(RemoteEvent — Net.FireServer)은 부른 쪽이 기다리지 않으므로 여기서 늦추지 않는다(이동 · 줍기 · 물약은 저마다 클라이언트에서 간격을 둔다).
+--  보내기만 하는 요청(RemoteEvent — Net.FireServer): 패킷에 Queue가 적힌 것(찍기 · 설정 저장 · 퀘스트 …)만 같은 셈으로 조금 늦게 보낸다(Pace.hold — 2026-12-12 S734: 라이브 하루 반에
+--   SkillAuto 3 · StatAuto 3 · SkillUp 2 · StatAdd 2번이 버려졌다). 그 밖(이동 · 줍기 · 물약)은 저마다 클라이언트에서 간격을 둔다.
 local Pace = {}
 
 Pace.RATE = 0.9 -- 클라이언트가 채우는 빠르기 = 서버의 0.9배
@@ -38,6 +39,17 @@ function Pace.wait(state, limit, now: number): number
 		return 0
 	end
 	return -state.tokens / rate
+end
+
+-- 클라이언트: 보내기만 하는 요청(Queue) — 보내기 전에 기다릴 초. MAX초 넘게 밀렸으면 nil(보내지 않는다 — 누르고 있는 매크로가 끝없이 쌓이지 않게)
+Pace.MAX = 3
+function Pace.hold(state, limit, now: number): number?
+	local delay = Pace.wait(state, limit, now)
+	if delay > Pace.MAX then
+		state.tokens += 1 -- 보내지 않았으니 되돌린다
+		return nil
+	end
+	return delay
 end
 
 return Pace

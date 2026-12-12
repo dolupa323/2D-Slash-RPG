@@ -19,6 +19,13 @@ local CHECK = 300 -- 캐릭터에 적힌 길드를 문서와 맞춰 보는 간�
 
 local Guild = {}
 local hooks = nil
+-- 일이 끝날 때까지 캐릭터가 나가지 않게(world.luau의 World.held — 2026-12-12 S734)
+local function hold(s, fn, ...)
+	if hooks.held then
+		return hooks.held(s, fn, ...)
+	end
+	return fn(...)
+end
 local cache = {} -- [길드 번호] = { doc = 문서 | false(없다), at }
 local asks = {} -- [받은 사람의 번호] = { gid, guild 이름, from 초대한 사람의 번호, by 그 사람의 열쇠, name 그 사람의 이름, at }
 local mem = {} -- 저장소 함수가 없을 때(시험)
@@ -368,7 +375,7 @@ local function viewOf(s, fresh: boolean?)
 	local h = s.hero
 	local out = { guild = false, rule = RULE, ask = false, money = h.money }
 	local ask = asks[s.player.UserId]
-	if ask and now() - ask.at <= RULE.askLife then
+	if ask and now() - ask.at <= RULE.askLife and ask.cid == s.cid then
 		out.ask = { name = ask.name, guild = ask.guild }
 	end
 	if h.guild then
@@ -554,7 +561,7 @@ local function invite(s, target: any)
 	if (s.guildWait[target] or 0) > at then
 		return false, WHY.wait
 	end
-	asks[target] = { gid = doc.id, guild = doc.name, from = s.player.UserId, by = keyOf(s), name = s.name, at = at }
+	asks[target] = { gid = doc.id, guild = doc.name, from = s.player.UserId, by = keyOf(s), name = s.name, at = at, cid = o.cid } -- cid = 초대받은 캐릭터(2026-12-12 S734 — 다른 캐릭터로 바꿔 받으면 레벨 · 길드를 본 그 캐릭터가 아니다)
 	hooks.fire("GuildAsk", o.player, { name = s.name, guild = doc.name })
 	return true, WORDS.invited
 end
@@ -562,7 +569,7 @@ end
 local function accept(s)
 	local uid = s.player.UserId
 	local ask = asks[uid]
-	if not ask or now() - ask.at > RULE.askLife then
+	if not ask or now() - ask.at > RULE.askLife or ask.cid ~= s.cid then
 		asks[uid] = nil
 		return false, WHY.noAsk
 	elseif s.hero.guild then
@@ -1146,7 +1153,7 @@ function Guild.tick(s)
 		local cid = s.cid
 		task.spawn(function()
 			if s.cid == cid and s.hero then
-				pcall(applyCheck, s)
+				pcall(hold, s, applyCheck, s)
 			end
 			s.guildChecking = nil
 		end)

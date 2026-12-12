@@ -133,23 +133,41 @@ end
 
 -- ===== 클라이언트 =====
 
+local paced: { [string]: any } = {} -- [이름] = 클라이언트의 통 { tokens, last }
+local function paceOf(name: string)
+	local state = paced[name]
+	if not state then
+		state = {}
+		paced[name] = state
+	end
+	return state
+end
+
+-- 서버에 보내기만 한다. Queue가 적힌 패킷(찍기 · 설정 저장 · 퀘스트 …)은 빈도를 넘길 만큼 빨리 부르면 버려지는 대신 차례로 조금 늦게 간다(2026-12-12 S734 — pace.luau)
 function Net.FireServer(name: string, ...: any)
 	assert(not IS_SERVER)
+	local def = packets[name]
+	if def and def.Queue and def.RateLimit then
+		local delay = Pace.hold(paceOf(name), def.RateLimit, os.clock())
+		if not delay then
+			return
+		elseif delay > 0 then
+			local args = table.pack(...)
+			task.delay(delay, function()
+				getRemote(name):FireServer(table.unpack(args, 1, args.n))
+			end)
+			return
+		end
+	end
 	getRemote(name):FireServer(...)
 end
 
 -- 서버에 묻고 답을 받는다. 패킷의 빈도를 넘길 만큼 빨리 부르면 서버가 버리는 대신 조금 기다렸다 보낸다(2026-12-11 S721 — pace.luau)
-local paced: { [string]: any } = {} -- [이름] = 클라이언트의 통 { tokens, last }
 function Net.Invoke(name: string, ...: any): any
 	assert(not IS_SERVER)
 	local def = packets[name]
 	if def and def.RateLimit then
-		local state = paced[name]
-		if not state then
-			state = {}
-			paced[name] = state
-		end
-		local delay = Pace.wait(state, def.RateLimit, os.clock())
+		local delay = Pace.wait(paceOf(name), def.RateLimit, os.clock())
 		if delay > 0 then
 			task.wait(delay)
 		end

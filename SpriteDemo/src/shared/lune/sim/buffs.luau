@@ -362,21 +362,21 @@ function Buffs.big(h): number
 	return mul
 end
 
--- 분신의 따라 베기(그림자 분신): 그 타 피해의 몫 · 몇 초 뒤에. 없으면 0. 쌍영(2~4차의 패시브)을 배웠으면 둘째 분신의 몫이 더해진다
-function Buffs.echo(h): (number, number)
+-- 분신의 따라 베기(그림자 분신): 그 타 피해의 몫 · 몇 초 뒤에 · 그 몫 가운데 둘째 분신의 것. 없으면 0. 쌍영(2~4차의 패시브)을 배웠으면 둘째 분신의 몫이 더해진다
+function Buffs.echo(h): (number, number, number)
 	for id, b in h.buffs do
 		local fx = BUFF[id].fx
 		if fx.echo then
-			local share = fx.echo * b.pow
+			local share, second = fx.echo * b.pow, 0
 			local twin = COMBAT.passive.rv_clone2
 			local lv = h.skills.rv_clone2 or 0
 			if twin and lv > 0 and h.class == twin.who then
-				share *= 1 + twin.fx.clones * scaleOf(lv, twin.max)
+				second = share * twin.fx.clones * scaleOf(lv, twin.max)
 			end
-			return share, fx.after or 0.25
+			return share + second, fx.after or 0.25, second
 		end
 	end
-	return 0, 0
+	return 0, 0, 0
 end
 
 -- 세기(scaleOf의 값)에서 그 스킬의 레벨을 되짚는다 — 남이 걸어 준 버프의 설명을 건 사람의 레벨로 적으려고(2026-12-11 S722). scaleOf로 만든 세기가 아니면 nil

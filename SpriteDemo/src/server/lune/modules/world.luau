@@ -1263,9 +1263,11 @@ end
 
 -- 경매장의 일(저장소를 기다리는 중)이 끝나기를 기다린다: 값을 치른 물건 · 받은 대금이 가방에 들어오기 전에 저장하고 나가지 않게(길어도 MARKET_WAIT초)
 local MARKET_WAIT = 120 -- (2026-10-18 검토: 15초면 「모두 받기」 여럿 · 느린 저장소에서 경매장의 일이 끝나기 전에 저장하고 나가, 물건 · 달돈을 잃거나 서버를 옮기면 둘이 될 수 있었다)
+--  2026-12-12 S734: 그 밖의 요청도 기다린다(s.holdN — World.held). 전에는 경매장 · 길드 만들기 · 이름 바꾸기만 기다려, 친구 신청을 받자마자(길드 초대를 받자마자) 캐릭터 고르기로
+--   나가면 저장소의 답이 온 뒤의 일이 없는 캐릭터에 적혔다 — 신청은 지워졌는데 친구 목록에는 없고 · 길드원 명단에는 있는데 캐릭터는 길드가 없고 · 요청은 오류로 끝났다
 local function marketIdle(s)
 	local waited = 0
-	while (s.marketBusy or s.guildBusy) and waited < MARKET_WAIT do -- (guildBusy = 길드 만들기 · 하우스의 값을 치르는 중 — 2026-11-24)
+	while (s.marketBusy or s.guildBusy or (s.holdN or 0) > 0) and waited < MARKET_WAIT do -- (guildBusy = 길드 만들기 · 하우스의 값을 치르는 중 — 2026-11-24)
 		waited += task.wait(0.1) or 0.1
 	end
 end
@@ -7611,7 +7613,12 @@ local function onCash(player, a: any, b: any)
 			return { ok = false, why = "캐릭터로 들어간 뒤에 받는다" }
 		end
 		-- b = 줄(그 줄을 모두) · { i = 줄, n = 몇 개 }(나눠 받기 — 2026-11-06) · 없으면 모두
-		local moved, left = if typeof(b) == "table" then Cash.take(s.hero, s.acct.bm, b.i, b.n) else Cash.take(s.hero, s.acct.bm, b)
+		--  (2026-12-12 S734: 「local moved, left = if … then 함수 else 함수」는 값을 하나만 받아 left가 늘 비었다 — 가방이 가득 찼을 때 · 받을 것이 없을 때 오류가 나 화면에 까닭이 뜨지 않았다)
+		local row, part = b, nil
+		if typeof(b) == "table" then
+			row, part = b.i, b.n
+		end
+		local moved, left = Cash.take(s.hero, s.acct.bm, row, part)
 		if moved > 0 then
 			s.dirty = true
 			sendBag(s)
@@ -7882,6 +7889,16 @@ function World.lunaHeld(s): boolean
 	return os.clock() - s.lunaSeen < 60
 end
 
+-- 하는 동안 그 캐릭터가 나가지 않게 세어 둔다(2026-12-12 S734): 저장소를 기다리는 일이 끝난 뒤에 캐릭터를 저장하고 내보낸다(marketIdle). 오류는 그대로 다시 던진다
+function World.held(s, fn, ...)
+	s.holdN = (s.holdN or 0) + 1
+	local out = table.pack(pcall(fn, ...))
+	s.holdN -= 1
+	if not out[1] then
+		error(out[2], 0)
+	end
+	return table.unpack(out, 2, out.n)
+end
 -- 요청을 받는 문(2026-11-19 검토): 캐릭터 고르기로 나가는 중(s.leaving — 저장소에 쓰는 사이)인 사람의 요청은 버린다. World.start가 이 문을 거쳐 등록한다
 function World.gated(net)
 	return setmetatable({
@@ -7891,7 +7908,10 @@ function World.gated(net)
 				if s and s.leaving then
 					return nil
 				end
-				return fn(player, ...)
+				if not s or name == "Chars" or name == "Ready" then -- (나가는 일 자신은 세지 않는다 — 저를 기다리게 된다)
+					return fn(player, ...)
+				end
+				return World.held(s, fn, player, ...)
 			end)
 		end,
 	}, { __index = net })
@@ -9079,6 +9099,7 @@ function World.start()
 	end
 	-- 길드(2026-11-24 — modules/guild.luau · 셈 sim/guild.luau): 여기는 이음매만(맨 위 지역 변수를 더하지 않는다)
 	require(script.Parent.guild).start({
+		held = World.held,
 		sessions = function()
 			return sessions
 		end,
@@ -9112,6 +9133,7 @@ function World.start()
 	})
 	-- 친구 · 귓속말(2026-11-27 — modules/friend.luau · 셈 sim/friend.luau · 공방 design/ui.js FRIEND): 여기는 이음매만
 	require(script.Parent.friend).start({
+		held = World.held,
 		sessions = function()
 			return sessions
 		end,

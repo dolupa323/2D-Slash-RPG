@@ -461,6 +461,12 @@ function Hero.autoSkill(h): number
 			end
 			return index[a.id] < index[b.id]
 		end)
+		-- first(공방 jobs.js) = 그 레벨까지는 그 차수에서 가장 먼저: 리븐의 쌍영 1(2026-12-12 S733 — 분신이 2~4차 스킬도 따라 치게 되어, 레벨 1의 둘째 분신(35%)이 4차 첫 포인트의 값이 가장 크다)
+		for _, s in list do
+			while s.first and Hero.skillLevel(h, s.id) < s.first and Hero.skillUp(h, s.id) do
+				spent += 1
+			end
+		end
 		for _ = 1, 2 do
 			for _, s in list do
 				while Hero.skillUp(h, s.id) do

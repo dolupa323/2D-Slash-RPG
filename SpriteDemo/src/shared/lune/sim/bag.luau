@@ -718,7 +718,7 @@ function Bag.dismantleMany(h, ids: any): (number?, string?, number?)
 	end
 	local seen, total, n, locked = {}, 0, 0, 0
 	for _, id in ids do
-		if (typeof(id) == "number" or typeof(id) == "string") and not seen[id] then
+		if (typeof(id) == "number" or typeof(id) == "string") and id == id and not seen[id] then -- (id == id: 수가 아닌 수(NaN)는 표의 열쇠가 되지 못해 오류가 난다 — 2026-12-12 S734)
 			seen[id] = true
 			local it, where, index = Bag.find(h, id)
 			if it and where == "gear" and it.lock then
@@ -752,7 +752,7 @@ function Bag.sellMany(h, ids: any): (number?, string?, number?)
 	end
 	local seen, total, n, locked = {}, 0, 0, 0
 	for _, id in ids do
-		if (typeof(id) == "number" or typeof(id) == "string") and not seen[id] then
+		if (typeof(id) == "number" or typeof(id) == "string") and id == id and not seen[id] then
 			seen[id] = true
 			local it, where, index = Bag.find(h, id)
 			if it and where == "gear" and it.lock then
