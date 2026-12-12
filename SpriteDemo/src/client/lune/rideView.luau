@@ -311,7 +311,9 @@ function RideView:petStep(now: number, hero, drops: any?, onPick: ((number, numb
 	end
 	local d = tx - b.x
 	local mx = if math.abs(d) <= (if goal then 1 else 2) then 0 elseif d > 0 then 1 else -1
-	local input = { mx = mx, speed = speed / G.RUN }
+	-- calm = 바람이 몸을 잡지 않는다(sim/wind.luau): 튀는 구름은 펫에게 그냥 발판이고 바람 기둥에도 실리지 않는다(2026-12-13 S741 사용자 "구름에서 뛰면 사이에 펫끼면 펫 고장나버려" —
+	--  전에는 펫도 구름에서 튕겼다: 영웅이 구름에 있으면 펫은 튕겨 올랐다가 72점 넘게 멀어져 되돌아오기를 10초에 35번 되풀이했다)
+	local input = { mx = mx, speed = speed / G.RUN, calm = true }
 	-- 영웅이 위(한 칸 턱 위)에 섰는데 펫이 턱 바로 밑에서 갈 곳과 2점 안이라 멈췄다: 그쪽으로 한 걸음 더(아래의 걸어 오르기가 턱 위로 올린다 — 2026-10-28)
 	if mx == 0 and b.ground and not goal and not hero.air and hero.y < b.y - 4 then
 		local s = if tx >= b.x then 1 else -1

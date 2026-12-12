@@ -155,7 +155,7 @@ end
 function P.respawn(scene, body)
 	body.x, body.y, body.vx, body.vy, body.ground = scene.spawn.x, scene.spawn.y, 0, 0, false
 	body.air = 0
-	body.lift, body.fly = nil, nil
+	body.lift, body.fly, body.cloud, body.through, body.early = nil, nil, nil, nil, nil
 end
 
 -- 한 걸음(dt초). 맵 아래로 떨어져 시작 자리로 돌아갔으면 "respawn"을 돌려준다.
@@ -204,10 +204,10 @@ function P.step(scene, body, input, dt: number): string?
 			return nil
 		end
 	end
-	Wind.pre(scene, body, input, dt) -- 바람 기둥을 잡고 놓는다 · 날기를 센다(2026-12-09 S698)
+	input = Wind.pre(scene, body, input, dt) -- 바람 기둥을 잡고 놓는다 · 날기를 센다(2026-12-09 S698) · 튀는 구름에서 누른 뛰기를 읽는다(2026-12-13 S741)
 	-- body.run · body.jump = 걸음 · 뛰는 힘의 배수(패시브 — 리븐의 날랜 몸 · 살라맨더의 뜨거운 피. 없으면 1)
 	--  날개 발판으로 나는 동안(body.fly)은 그 빠르기 그대로 간다(방향을 바꾸지 못한다)
-	body.vx = if input.vx ~= nil then input.vx elseif body.fly then body.fly.vx else mx * G.RUN * (input.speed or 1) * (body.run or 1) * (if sea then sea.run else 1)
+	body.vx = if input.vx ~= nil then input.vx elseif body.fly then (body.fly.now or body.fly.vx) else mx * G.RUN * (input.speed or 1) * (body.run or 1) * (if sea then sea.run else 1)
 	if input.jump and not body.ground and not input.float and (body.air or 0) < G.AIR_JUMPS then
 		-- 2단 점프: 공중에서 뛰기를 한 번 더 누르면 그 자리에서 다시 뛰어오른다(전 직업 — 사용자 2026-10-11). 발판에서 걸어 떨어진 뒤에도 한 번 된다.
 		--  땅에 닿으면 다시 센다. 바닷속에서도 같다(뛰는 힘만 바닷속의 것)

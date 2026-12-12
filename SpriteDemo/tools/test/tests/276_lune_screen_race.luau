@@ -10,6 +10,7 @@
 --  ⑨ 눈싸움 판 도중에 다시 들어온 사람도 점수 소식을 받는다
 --  ⑩ 루나로 사는 중에는 재화를 쓰는 물약 요청을 받지 않는다
 --  ⑪ 바람개비 마을에서 길찾기를 켜고 화면의 화살표대로만 키를 눌러 가면 문에 닿는다(바람 기둥 · 날개 발판 — 2026-12-13 S740)
+--  ⑫ 튀는 구름에서 40초를 튀어도 서버가 몸을 끌어내리지 않는다 · ↓를 누르고 있어도 튄다 · 꺼내 둔 펫은 튀지 않는다 · 다른 맵에 들어서면 구름 소리가 나지 않는다(2026-12-13 S741)
 local g = SCREEN_GAME({ seed = 276, who = "mooni", levels = { mooni = 120, riven = 150 } })
 local rig, state, World, SCENES, Weekly, Windows, Stage, Input = g.rig, g.state, g.World, g.SCENES, g.Weekly, g.Windows, g.Stage, g.Input
 local session = g.session
@@ -378,6 +379,62 @@ do
 		print(("[화면의 길찾기] 바람개비 마을 → %s: %.1f초 · 본 화살표 %s"):format(go, t, table.concat(list, " ")))
 		state.navi = nil
 	end
+end
+
+-- ⑫ 튀는 구름에서 오래 튄다
+--  (전에는 밟는 그 걸음에 다시 떠서 「땅을 디뎠다」는 보고가 가지 않아, 8초가 지나면 서버가 「공중에 떠 있다」로 읽고 구름으로 끌어내렸다 — 800초에 다섯 번)
+do
+	World.jump(ME, "r10t")
+	settle()
+	local pulled = 0
+	local fire0 = Net.FireClient
+	Net.FireClient = function(name, player, ...)
+		pulled += if name == "Warp" and player == ME then 1 else 0
+		return fire0(name, player, ...)
+	end
+	local Music = g.creq("Client/lune/music")
+	local rang, sfx0 = 0, Music.sfx
+	Music.sfx = function(key, ...)
+		rang += if key == "wind_bounce" then 1 else 0
+		return sfx0(key, ...)
+	end
+	local pets = {}
+	for _, p in g.creq("ReplicatedStorage/shared/lune/data/ride.generated").pets do
+		table.insert(pets, p.id)
+	end
+	state.ride:setPets({ pets[1], pets[2], pets[3] })
+	for n, w in SCENES.scenes.r10t.winds do
+		if w.k == "cloud" then
+			for label, key in { ["그냥"] = false, ["↓를 누른 채"] = "down", ["뛰기를 누른 채"] = "jump" } do
+				local s, x, y = session(), (w.x1 + w.x2) / 2, w.y - 2
+				s.hero.x, s.hero.y, s.trust = x, y, true
+				fire0("Warp", ME, x, y)
+				rig.run(0.2)
+				pulled = 0
+				local b0, r0 = state.body.bounced or 0, rang
+				if key then
+					rig.key(Input.BIND[key].Name, true)
+				end
+				rig.run(40)
+				rig.upAll()
+				local hops = (state.body.bounced or 0) - b0
+				expect(hops >= 20, ("구름 %d · %s: 40초 내내 튄다(%d번)"):format(n, label, hops))
+				expect(rang - r0 >= hops - 1, ("구름 %d · %s: 튈 때마다 소리가 난다(%d번)"):format(n, label, rang - r0))
+				eq(pulled, 0, ("구름 %d · %s: 서버가 끌어내리지 않는다"):format(n, label))
+				local h = session().hero
+				expect(math.abs(h.x - state.body.x) < 20 and math.abs(h.y - state.body.y) < 80, ("구름 %d · %s: 서버가 아는 자리가 화면 곁이다"):format(n, label))
+				for i, p in { state.ride, state.ride.extra[2], state.ride.extra[3] } do
+					eq(p.body and p.body.bounced or 0, 0, ("구름 %d · %s: 펫 %d은 튀지 않는다"):format(n, label, i))
+				end
+			end
+		end
+	end
+	expect((state.body.bounced or 0) > 0, "튄 채로 다른 맵에 들어선다")
+	rang = 0
+	World.jump(ME, "town")
+	settle()
+	eq(rang, 0, "다른 맵에 들어설 때 구름 소리가 나지 않는다")
+	Net.FireClient, Music.sfx = fire0, sfx0
 end
 
 -- 오류가 하나도 없다

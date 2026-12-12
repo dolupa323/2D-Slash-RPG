@@ -590,6 +590,7 @@ local function enterScene(key: string, x: number, y: number, room)
 		end
 	end
 	state.body = P.newBody(scene)
+	state.windSeen = nil -- (새 몸은 튄 수 · 난 수를 0부터 센다 — 2026-12-13 S741: 전에는 구름에서 튄 뒤 다른 맵에 들어서면 구름 소리가 한 번 났다)
 	state.body.x, state.body.y = x, y
 	P.unstick(scene, state.body) -- 들어선 자리가 땅 속이면 꺼낸다(2026-10-21)
 	if state.me then
@@ -2003,6 +2004,7 @@ local function step()
 			sk.air = false
 		end
 		local vx: number? = nil
+		local pushed = sk.imp ~= nil -- 기술이 몸을 밀고 나간다(아래 cast — 2026-12-13 S741)
 		if sk.imp then
 			local use = math.min(STEP * state.haste, sk.imp.t) -- 공격 속도를 탄다: 더 빨리 가고 그만큼 일찍 끝난다(거리는 같다)
 			vx = sk.imp.v * use / STEP
@@ -2025,6 +2027,7 @@ local function step()
 		else
 			input = { mx = 0, vx = 0, float = s.float == true, down = false }
 		end
+		input.cast = not pushed -- 제자리에서 쓰는 기술: 날개 발판으로 날던 길을 잇는다(sim/wind.luau)
 		Input.take("jump")
 	elseif sk then
 		-- 기술 중: 걷지 않는다(걸으며 쓰는 기술은 느리게 걷는다). 이동기(대쉬)는 보는 쪽으로 밀고 나가며 떨어지지 않는다
@@ -2046,6 +2049,7 @@ local function step()
 		else
 			input = { mx = 0, vx = 0, down = false }
 		end
+		input.cast = not moving
 		Input.take("jump")
 	else
 		if mx ~= 0 then
@@ -2091,18 +2095,22 @@ local function step()
 			state.chillTill = nil
 		end
 	end
+	if input.hold == nil then
+		input.hold = Input.held("jump") -- 기술을 쓰는 동안에도 뛰기를 누르고 있으면 구름에서 높이 튄다(2026-12-13 S741)
+	end
 	local airWas = body.air or 0
 	-- 뛰고 내려서는 소리(2026-11-24 — Music.moveSound): 이 걸음의 앞뒤를 견준다
 	local moveWas = { ground = body.ground == true, y = body.y, air = airWas }
 	local jumpAsk = input.jump == true
 	local dropAsk = jumpAsk and input.down == true and body.ground == true and P.onPlatform(scene, body) == true
 	P.step(scene, body, input, STEP)
+	local bounced = false -- 이 걸음에 구름을 밟고 튀었다
 	-- 바람의 소리 · 자국(2026-12-09 S698): 튀는 구름에서 튕겼다 · 날개 발판에서 날았다 · 바람 기둥에 올라탔다(바뀐 것을 본다 — wind.luau의 셈)
 	do
 		local seen = state.windSeen or {}
 		state.windSeen = seen
 		if (body.bounced or 0) ~= (seen.bounce or 0) then
-			seen.bounce = body.bounced
+			seen.bounce, bounced = body.bounced, true
 			Music.sfx("wind_bounce")
 			require(script.Parent.windView).puff(body.x, body.y)
 		end
@@ -2114,6 +2122,10 @@ local function step()
 			Music.sfx("wind_lift")
 		end
 		seen.lift = body.lift
+		if body.through and not seen.through then
+			Music.sfx("act_downjump") -- 튀는 구름을 지나 내려간다(↓ + 뛰기 — 발판의 하단 점프와 같은 소리 · 2026-12-13 S741)
+		end
+		seen.through = body.through
 	end
 	do
 		local key, takeoff = Music.moveSound(moveWas, { ground = body.ground == true, y = body.y, air = body.air or 0 }, jumpAsk, dropAsk, state.takeoffY)
@@ -2151,7 +2163,8 @@ local function step()
 	-- 내 자리를 서버에 알린다(바뀌었을 때만 — state.reportMove) · 착지한 그 장에는 사이를 두지 않고 바로(서버의 공중 검사 World.hoverStep이 「땅을 디딘 보고」를 본다 — 2026-11-19 검토 ⑤)
 	local landed = body.ground == true and state.wasGround == false
 	state.wasGround = body.ground == true
-	state.reportMove(body, landed)
+	--  튀는 구름은 밟는 그 걸음에 다시 뜨므로 「땅에 섰다」가 되지 않는다 — 밟은 자리를 바로 알린다(2026-12-13 S741: 전에는 8초 넘게 튀면 서버가 「공중에 떠 있다」로 읽어 몸을 끌어내릴 수 있었다)
+	state.reportMove(body, landed or bounced)
 end
 
 local paintBuffs: () -> () -- 버프 자리를 그린다(아래에서 짓는다)
@@ -3700,6 +3713,7 @@ local function listen()
 			state.body.x, state.body.y, state.body.vx, state.body.vy = x, y, 0, 0
 			P.unstick(SCENES.scenes[state.sceneKey], state.body) -- 되돌려 준 자리가 땅 속이면 꺼낸다(2026-10-21 — 폰에서 끼임)
 			state.body.climb = nil -- 사다리를 잡고 있었으면 놓는다(그대로면 다음 장에 사다리로 끌려가 서버와 엇갈렸다 — 2026-10-18 검토)
+			state.body.lift, state.body.fly, state.body.cloud, state.body.through, state.body.early = nil, nil, nil, nil, nil -- 바람도 놓는다(그대로면 옮겨진 자리에서 날던 쪽으로 더 밀려갔다 — 2026-12-13 S741)
 			state.push = nil -- 밀려나는 중 · 스킬이 몸을 밀고 나가는 중이면 멈춘다(그대로면 다시 멀어져 한 번 더 되돌려졌다 — 2026-10-18 검토)
 			if state.skill then
 				state.skill.imp = nil

@@ -132,10 +132,13 @@ for i, w in clouds do
 		htop = math.min(htop, h.y)
 	end
 	expect(w.y - htop > 150, ("구름 %d: 뛰기를 누르고 있으면 더 높이(%d점 — 기대 171쯤)"):format(i, w.y - htop))
-	-- ↓를 누르고 있으면 그 위에 선다
+	-- ↓를 누르고 있어도 튄다(2026-12-13 S741 — 사용자 "구름에서 아래키누르면 안튀고" · 전에는 그 위에 섰다). 대화 · 장면 · 쓰러진 동안(calm)은 선다 · 지나 내려가기는 시험 280
 	local s = body(cx, w.y)
 	run(s, { mx = 0, down = true }, 30)
-	expect(s.ground and math.abs(s.y - w.y) < 0.5, ("구름 %d: ↓를 누르고 있으면 그 위에 선다"):format(i))
+	expect((s.bounced or 0) >= 1 and not s.ground, ("구름 %d: ↓를 누르고 있어도 튄다"):format(i))
+	local c = body(cx, w.y)
+	run(c, { mx = 0, calm = true }, 30)
+	expect(c.ground and math.abs(c.y - w.y) < 0.5, ("구름 %d: 대화 · 장면 동안은 그 위에 선다"):format(i))
 end
 
 -- ④ 날개 발판: 그 위에서 ↑ → 정해진 곳에 내려선다 · 발판 밖에서는 날지 않는다
