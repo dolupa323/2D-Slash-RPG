@@ -8,10 +8,15 @@
 --   ③ 가는 길(route): 내가 선 발판에서 갈 곳의 발판까지 가장 빨리 가는 길(걷는 시간 + 뛰는 시간). 화살표는 그 길의 첫 걸음을 가리킨다:
 --        뛸 자리까지 왼쪽 · 오른쪽 → 그 자리에 서면 위(뛴다) · 아래(하단 점프) · 옆(끝에서 내려선다 · 건너뛴다)
 --  맵 하나를 다 재는 데 시간이 걸려 조금씩 나눠 잰다(Mesh.work — 다 잴 때까지는 navi가 예전의 셈으로 가리킨다).
+--  바람(scene.winds — 10지역 구름 군도 · 2026-12-13 S740 사용자 "지금 바람지역 바람기구에서 길찾기 아예고장나버리는데 방향 반대로나오고 걍 개지랄을 해버리잖아"):
+--   전에는 바람을 몰랐다 — 옆을 누른 채 뛰어 바람 기둥을 스쳐 가는 길이 가장 빠르다고 골라, 기둥을 지나쳐 가게 한 뒤 기둥 밖에서 「위」를 띄웠다(맵 열둘 · 길 7,395개 중 3,622개를 화살표만 보고는 못 갔다).
+--   이제: 바람 기둥 = 그 안에서 제자리로 뛰어 꼭대기까지 실려 가는 길만(스쳐 가는 뜀은 길로 치지 않는다) · 튀는 구름 = 따로 된 발판(내려서면 튕긴다 — 거기서 나가는 길은 hop) ·
+--   날개 발판 = ↑로 나는 길(pad — 화살표는 「들어가기」와 같은 빠른 위쪽)
 local lune = script.Parent.Parent
 local G = require(lune.config.game)
 local SCENES = require(lune.data["scenes.generated"])
 local P = require(lune.sim.physics)
+local Wind = require(lune.sim.wind)
 
 local T = G.TILE
 local HALF = G.BOX_W / 2
@@ -21,12 +26,17 @@ Mesh.DT = 1 / 60 -- 뛰어 볼 때의 한 걸음(게임과 같은 잘기)
 Mesh.SPACING = 8 -- 발판 위에서 뛰어 보는 자리의 간격(도트)
 Mesh.HOLDS = { 0.1, 0.2, 0.32, 0.46, 9 } -- 옆으로 뛸 때 방향을 누르고 있는 시간(초 — 9 = 내려설 때까지)
 Mesh.MAX_AIR = 3 -- 이보다 오래 떠 있으면 버린다(초)
+Mesh.MAX_FLY = 6 -- 날개 발판으로 나는 길은 이만큼까지(초)
 Mesh.TAKE = 8 -- 뛸 자리에서 이만큼 안이면 「다 왔다 — 뛴다」(그 길의 움직임 그대로 거기서도 닿을 때 — 재는 간격과 같다: 되는 두 자리 사이는 어디서든 뛴다. 좁게 잡으면 걸어가는 동안 화살표가 옆 · 위 · 옆 · 위로 번갈아 바뀐다)
 Mesh.TAKE_EDGE = 0.75 -- 뛸 수 있는 구간을 잴 때 처음 뛰어 보는 어긋남(점) — 여기서도 안 되면 그쪽은 0(뛸 자리 그 점부터) · 구간 밖에 서서 뛰라고 하지 않는다(2026-12-07 재어서 정함)
 Mesh.NUDGE = 2 -- 뛸 수 있는 구간을 잴 때 이만큼씩 옆으로 옮겨 가며 그 길의 움직임 그대로 다시 뛰어 본다(TAKE까지 — 2026-12-07)
 Mesh.NARROW = 3 -- 뛸 수 있는 구간이 이보다 좁은 뜀은 안내하지 않는다(걷는 한 걸음이 1.5점이다 — 그 자리에 설 수가 없다)
 Mesh.NEAR_FIRST = 0.05 -- 값이 같은 길이 여럿이면(아래층 어디로든 하단 점프를 해도 걸리는 시간이 같다) 지금 선 자리에서 가까운 뜀을 고른다: 첫 걸음까지 걷는 시간에 이만큼 덤
-Mesh.COST = { hop = 0.25, double = 0.2, side = 0.1, solo = 0.8 } -- 길을 고를 때의 덤(초): 건너갈 때마다 · 2단 점프 · 옆으로 뛰기 · 딱 한 자리에서만 되는 뜀(조금만 어긋나도 못 간다) — 같은 값이면 쉬운 길을 고른다
+Mesh.COST = { hop = 0.25, double = 0.2, side = 0.1, solo = 0.8, cloud = 3, tall = 0.3, steer = 2, brink = 2 } -- 길을 고를 때의 덤(초): 건너갈 때마다 · 2단 점프 · 옆으로 뛰기 · 딱 한 자리에서만 되는 뜀(조금만 어긋나도 못 간다) — 같은 값이면 쉬운 길을 고른다
+--  cloud = 튀는 구름에 오르는 길(튕기는 채로 방향을 잡아야 해 어렵다 — 바람 기둥이 있으면 그쪽을 먼저) · tall = 뛰기를 누르고 있어야 하는 높은 튕김
+--  steer = (바람 맵에서만) 화살표는 「위」 · 「아래」인데 옆을 누르고 있어야 닿는 길 — 제자리로 뛰거나 내려서는 길이 있으면 그쪽을 먼저
+--  brink = (바람 맵에서만) 가던 쪽의 발판 끝에서 BRINK점 안에 내려서는 길 — 손을 떼기 전에 그대로 걸어 떨어진다
+Mesh.BRINK = 28
 
 -- ---------- ① 발판 ----------
 -- 그 칸 위에 설 수 있는가: 막힌 칸이거나 얇은 발판이고, 그 위에 몸이 들어간다
@@ -45,18 +55,28 @@ local function standable(scene, tx: number, ty: number): boolean
 	return not P.solidBox(scene, tx * T + T / 2, ty * T)
 end
 
--- 발판들: { id, ty, y(윗면), x0, x1(가운데가 설 수 있는 가로 구간), edges = {} }
+-- 그 칸이 튀는 구름인가(그 구름의 번호)
+local function cloudAt(scene, tx: number, ty: number): number?
+	for i, w in scene.winds or {} do
+		if w.k == "cloud" and w.y == ty * T and tx * T + T / 2 > w.x1 and tx * T + T / 2 < w.x2 then
+			return i
+		end
+	end
+	return nil
+end
+
+-- 발판들: { id, ty, y(윗면), x0, x1(가운데가 설 수 있는 가로 구간), edges = {}, cloud = 튀는 구름의 번호 }
 local function surfacesOf(scene)
 	local list, at = {}, {}
 	for ty = 1, scene.h - 1 do
 		local tx = 0
 		while tx < scene.w do
 			if standable(scene, tx, ty) then
-				local from = tx
-				while tx + 1 < scene.w and standable(scene, tx + 1, ty) do
+				local from, cloud = tx, cloudAt(scene, tx, ty)
+				while tx + 1 < scene.w and standable(scene, tx + 1, ty) and cloudAt(scene, tx + 1, ty) == cloud do
 					tx += 1
 				end
-				local s = { id = #list + 1, ty = ty, y = ty * T, x0 = from * T, x1 = (tx + 1) * T, edges = {} }
+				local s = { id = #list + 1, ty = ty, y = ty * T, x0 = from * T, x1 = (tx + 1) * T, edges = {}, cloud = cloud }
 				table.insert(list, s)
 				for k = from, tx do
 					at[ty * 4096 + k] = s
@@ -93,12 +113,19 @@ local function below(mesh, x: number, y: number)
 end
 
 -- ---------- ② 건너가는 길 ----------
--- 한 번 움직여 본다. move = { jump, double, down, dir, hold } → 내려선 자리 x, y, 걸린 시간(못 내려서면 nil)
+-- 한 번 움직여 본다. move = { kind, jump, double, down, dir, hold, tall } → 내려선 자리 x, y, 걸린 시간(못 내려서면 nil), 바람 기둥에 실려 갔는가
+--  kind = "pad"(날개 발판에서 ↑) · "hop"(튀는 구름에서 튕기며 dir쪽으로 · tall = 뛰기를 누르고 있어 더 높이)
 local function try(scene, x: number, y: number, move)
-	local body = { x = x, y = y, vx = 0, vy = 0, ground = true, air = 0 }
-	local input = { mx = 0, jump = false, down = false }
-	local t, left, doubled = 0, false, false
+	local body = { x = x, y = y, vx = 0, vy = 0, ground = true, air = 0 } :: any
+	local input = { mx = 0, jump = false, down = false, hold = move.tall or false }
+	local t, left, doubled, rode, bounced = 0, false, false, false, 0
 	local limit = Mesh.MAX_AIR
+	if move.kind == "pad" then
+		if not Wind.launch(scene, body) then
+			return nil
+		end
+		left, limit = true, Mesh.MAX_FLY
+	end
 	for step = 1, math.ceil(limit / Mesh.DT) do
 		input.mx = if t < move.hold then move.dir else 0
 		input.jump, input.down = false, false
@@ -113,10 +140,22 @@ local function try(scene, x: number, y: number, move)
 			return nil
 		end
 		t += Mesh.DT
+		if body.lift then
+			if move.kind == "jump" and (move.dir ~= 0 or move.double) then
+				return nil -- 옆으로 · 2단으로 뛰어 바람 기둥을 스쳐 가는 길은 안내하지 않는다(사람은 「위」를 보면 그 자리에서 뛴다 — 기둥은 안에서 제자리로 뛰어 탄다)
+			end
+			rode = true
+		end
+		if (body.bounced or 0) ~= bounced then
+			if left then
+				return body.x, body.y, t, rode -- 튀는 구름에 내려섰다(튕긴다 — 거기서부터는 구름에서 나가는 길)
+			end
+			bounced = body.bounced
+		end
 		if not body.ground then
 			left = true
 		elseif left then
-			return body.x, body.y, t
+			return body.x, body.y, t, rode
 		elseif not move.jump and not move.down and body.x == px then
 			return nil -- 걸어서 끝까지 갔는데 벽에 막혔다
 		elseif step > 1 and (move.jump or move.down) then
@@ -141,9 +180,18 @@ do
 end
 local DROP = { kind = "drop", down = true, dir = 0, hold = 0 }
 local DROPS = { DROP, { kind = "drop", down = true, dir = -1, hold = 9 }, { kind = "drop", down = true, dir = 1, hold = 9 } }
+-- 튀는 구름 위(서 있지 못하고 튕긴다): 옆으로 나간다 · 그대로 튕겨 위의 발판에 오른다 · 뛰기를 누르고 있어 더 높이
+local HOPS = { { kind = "hop", dir = -1, hold = 9 }, { kind = "hop", dir = 1, hold = 9 }, { kind = "hop", dir = 0, hold = 0 }, { kind = "hop", dir = 0, hold = 0, tall = true } }
+local PAD = { kind = "pad", dir = 0, hold = 0 }
+
+-- 그 길의 움직임(길을 적을 때의 것 그대로 — 자동 검사도 쓴다)
+local function moveOf(edge)
+	return { kind = edge.kind, jump = edge.kind == "jump", down = edge.kind == "drop", double = edge.double, dir = edge.dir, hold = edge.hold, tall = edge.tall }
+end
+Mesh.moveOf = moveOf
 
 -- 길 하나를 적는다(같은 자리 · 같은 발판 · 같은 갈래의 길은 빠른 것 하나만)
-local function note(mesh, s, x: number, move, lx: number?, ly: number?, t: number?)
+local function note(mesh, s, x: number, move, lx: number?, ly: number?, t: number?, rode: boolean?)
 	if not lx or not ly or not t then
 		return
 	end
@@ -151,14 +199,21 @@ local function note(mesh, s, x: number, move, lx: number?, ly: number?, t: numbe
 	if not to or to == s then
 		return
 	end
-	local cost = t + Mesh.COST.hop + (if move.double then Mesh.COST.double else 0) + (if move.dir ~= 0 and move.kind == "jump" then Mesh.COST.side else 0)
-	local key = to.id * 100000 + math.floor(x) * 4 + (if move.kind == "jump" then 0 elseif move.kind == "drop" then 1 else 2)
+	local cost = t + Mesh.COST.hop + (if move.double then Mesh.COST.double else 0) + (if move.dir ~= 0 and move.kind == "jump" then Mesh.COST.side else 0) + (if to.cloud then Mesh.COST.cloud else 0) + (if move.tall then Mesh.COST.tall else 0)
+	if mesh.scene.winds and move.dir ~= 0 and (move.kind == "drop" or (move.kind == "jump" and not (if move.dir > 0 then to.x0 >= s.x1 - T / 2 else to.x1 <= s.x0 + T / 2))) then
+		cost += Mesh.COST.steer
+	end
+	if mesh.scene.winds and move.dir ~= 0 and (if move.dir > 0 then to.x1 - lx else lx - to.x0) < Mesh.BRINK then
+		cost += Mesh.COST.brink
+	end
+	local key = to.id * 100000 + math.floor(x) * 4 + (if move.kind == "jump" then 0 elseif move.kind == "drop" then 1 elseif move.kind == "walk" then 2 else 3)
 	local old = s.byKey[key]
 	if old and old.cost <= cost then
 		return
 	end
 	local e = old or {}
 	e.to, e.x, e.lx, e.kind, e.dir, e.double, e.hold, e.cost = to.id, x, lx, move.kind, move.dir, move.double or false, move.hold, cost
+	e.tall, e.lift = move.tall or nil, rode or nil
 	if not old then
 		s.byKey[key] = e
 		table.insert(s.edges, e)
@@ -169,6 +224,11 @@ end
 local function sample(mesh, s, x: number)
 	local scene = mesh.scene
 	if P.solidBox(scene, x, s.y) then
+		return
+	elseif s.cloud then
+		for _, move in HOPS do
+			note(mesh, s, x, move, try(scene, x, s.y, move))
+		end
 		return
 	end
 	for _, move in MOVES do
@@ -213,9 +273,18 @@ function Mesh.of(sceneKey: string)
 		if not free and not P.solidBox(scene, (s.x0 + s.x1) / 2, s.y) then
 			table.insert(mesh.todo, { s, (s.x0 + s.x1) / 2 })
 		end
-		-- 끝에서 걸어 떨어진다(왼쪽 · 오른쪽)
-		table.insert(mesh.todo, { s, s.x0 + Mesh.SPACING / 2, -1 })
-		table.insert(mesh.todo, { s, s.x1 - Mesh.SPACING / 2, 1 })
+		-- 끝에서 걸어 떨어진다(왼쪽 · 오른쪽) — 튀는 구름은 걷지 못한다(튕겨 나가는 길이 따로 있다)
+		if not s.cloud then
+			table.insert(mesh.todo, { s, s.x0 + Mesh.SPACING / 2, -1 })
+			table.insert(mesh.todo, { s, s.x1 - Mesh.SPACING / 2, 1 })
+		end
+	end
+	-- 날개 발판: 그 가운데에서 ↑
+	for _, w in scene.winds or {} do
+		local s = if w.k == "pad" then standingOn(mesh, (w.x1 + w.x2) / 2, w.y) else nil
+		if s then
+			table.insert(mesh.todo, { s, (w.x1 + w.x2) / 2, 0 })
+		end
 	end
 	mesh.total = #mesh.todo
 	cache[sceneKey] = mesh
@@ -266,7 +335,7 @@ function Mesh.work(sceneKey: string, budget: number?): boolean
 		if edge then
 			-- 구간을 잰다: TAKE_EDGE(0.75점) · 두 점(NUDGE)씩 옆으로 옮겨 가며 「이 길의 움직임 그대로」 뛰어 보고, 같은 발판에 닿는 데까지(TAKE까지 — 끊기면 거기서 멈춘다)
 			--  (0.75점도 뛰어 보고 정한다 — 2026-12-07 r2a2: 156에서만 되는 제자리 뜀을 155.25부터 된다고 쳐서 155.5에서 「위」를 띄웠다)
-			local move = { kind = edge.kind, jump = edge.kind == "jump", down = edge.kind == "drop", double = edge.double, dir = edge.dir, hold = edge.hold }
+			local move = moveOf(edge)
 			for _, side in { -1, 1 } do
 				local d = Mesh.TAKE_EDGE
 				while d <= Mesh.TAKE do
@@ -292,7 +361,7 @@ function Mesh.work(sceneKey: string, budget: number?): boolean
 				edge.cost += Mesh.COST.solo
 			end
 		elseif walk then
-			local move = { kind = "walk", dir = walk, hold = 9 }
+			local move = if walk == 0 then PAD else { kind = "walk", dir = walk, hold = 9 }
 			note(mesh, s, x, move, try(mesh.scene, x, s.y, move))
 		else
 			sample(mesh, s, x)
@@ -383,6 +452,84 @@ function Mesh.route(sceneKey: string, x: number, y: number, tx: number, ty: numb
 		return nil
 	end
 	return bestEdge, best
+end
+
+-- 그 자리에서 맵의 여러 곳까지 걸리는 시간(초)을 한 번에: 돌려준 함수에 (tx, ty)를 주면 그 시간(길이 없으면 nil). 아직 다 못 쟀거나 공중이면 nil
+--  (2026-12-13 S740 — 바람 맵에서 가까운 몬스터를 고를 때: 층 사이가 112점이라 「가로 + 세로 × 2」로 고르면 기둥까지 멀리 돌아가야 하는 위층의 몬스터를 같은 층의 몬스터보다 먼저 겨눴다)
+local reach = { key = nil :: string?, at = nil :: any }
+function Mesh.costs(sceneKey: string, x: number, y: number): ((number, number) -> number?)?
+	local mesh = Mesh.of(sceneKey)
+	local from = if mesh and mesh.ready then standingOn(mesh, x, y) else nil
+	if not from then
+		return nil
+	end
+	local key = ("%s|%d|%d"):format(mesh.key, from.id, math.floor(x / 8))
+	if reach.key ~= key then
+		local seen, open, at = {}, {}, {}
+		local function push(sid: number, px: number, cost: number)
+			local k = sid * 4096 + math.floor(px / 8)
+			local old = seen[k]
+			if old == nil or cost < old[3] then
+				seen[k] = { sid, px, cost }
+				open[k] = true
+			end
+		end
+		push(from.id, x, 0)
+		while true do
+			local k, low = nil, math.huge
+			for o in open do
+				if seen[o][3] < low then
+					k, low = o, seen[o][3]
+				end
+			end
+			if not k then
+				break
+			end
+			open[k] = nil
+			local sid, px = seen[k][1], seen[k][2]
+			at[sid] = at[sid] or {}
+			table.insert(at[sid], seen[k])
+			for _, e in mesh.surfaces[sid].edges do
+				local take = math.clamp(px, e.x - (e.lo or 0), e.x + (e.hi or 0))
+				push(e.to, e.lx + (take - e.x), low + math.abs(take - px) / G.RUN + e.cost)
+			end
+		end
+		reach.key, reach.at = key, at
+	end
+	local at = reach.at
+	return function(tx: number, ty: number): number?
+		local goal = below(mesh, tx, ty)
+		local best = nil
+		for _, n in goal and at[goal.id] or {} do
+			local c = n[3] + math.abs(tx - n[2]) / G.RUN
+			if best == nil or c < best then
+				best = c
+			end
+		end
+		return best
+	end
+end
+
+-- 바람 기둥에 실려 올라가는 중이다((x, y) = 그 기둥의 바닥): 그대로 꼭대기까지 타고 가는 것이 맞는가
+--  (내려서 다른 쪽으로 가는 것이 1초 넘게 빠르면 아니다 — 그때는 내려서 갈 쪽을 가리킨다)
+function Mesh.rideOn(sceneKey: string, x: number, y: number, tx: number, ty: number): boolean
+	local mesh = Mesh.of(sceneKey)
+	local s = if mesh and mesh.ready then standingOn(mesh, x, y) else nil
+	if not s then
+		return false
+	end
+	local ride = nil
+	for _, e in s.edges do
+		if e.lift and math.abs(e.x - x) <= 2 * T and (ride == nil or math.abs(e.x - x) < math.abs(ride.x - x)) then
+			ride = e
+		end
+	end
+	if not ride then
+		return false
+	end
+	local _, up = Mesh.route(sceneKey, ride.lx, mesh.surfaces[ride.to].y, tx, ty)
+	local _, stay = Mesh.route(sceneKey, x, y, tx, ty)
+	return up ~= nil and (stay == nil or ride.cost + up <= stay + 1)
 end
 
 -- 그 길을 뛸 자리에 서 있는가(뛸 수 있는 구간 안)
@@ -506,10 +653,12 @@ local function sideAt(mesh, x: number, y: number, edge): string?
 	return if walkJump(mesh, s, side, edge, x) then (if side < 0 then "left" else "right") else nil
 end
 function Mesh.actAt(sceneKey: string, x: number, y: number, edge): string
-	if edge.kind == "walk" then
+	if edge.kind == "walk" or (edge.kind == "hop" and edge.dir ~= 0) then
 		return if edge.dir < 0 then "left" else "right"
 	elseif edge.kind == "drop" then
 		return "down"
+	elseif edge.kind == "pad" then
+		return "enter" -- 날개 발판: ↑를 누른다
 	end
 	return sideAt(Mesh.of(sceneKey), x, y, edge) or "up"
 end
@@ -543,7 +692,7 @@ function Mesh.arrowDir(sceneKey: string, x: number, y: number, edge, near: numbe
 		return toward
 	end
 	-- 위 · 아래: 여기서 그 길의 움직임으로 정말 닿을 때만(뛸 자리 안에서도 — 구간은 두 점 간격으로 재서 그 사이의 자리는 재지 않았다: sea4 (263, 112))
-	local act = if edge.kind == "drop" then "down" else "up"
+	local act = if edge.kind == "drop" then "down" elseif edge.kind == "pad" then "enter" elseif edge.kind == "hop" and edge.dir ~= 0 then (if edge.dir < 0 then "left" else "right") else "up"
 	-- 그 자리 그대로 기억한다(묶지 않는다 — 1점 단위로 묶으면 333.9에서 된 것을 333.2에서도 된다고 쳤고, 8분의 1점으로 묶어도 sea4 (263.82, 112)는 안 되는데 263.9에서 된 것을 썼다).
 	--  서 있으면 같은 자리라 다시 뛰어 보지 않는다 · 너무 쌓이면 비운다
 	if edge.worksAt == nil or (edge.worksN or 0) > 256 then
@@ -551,7 +700,7 @@ function Mesh.arrowDir(sceneKey: string, x: number, y: number, edge, near: numbe
 	end
 	local ok = edge.worksAt[x]
 	if ok == nil then
-		local lx, ly = try(mesh.scene, x, y, { kind = edge.kind, jump = edge.kind == "jump", down = edge.kind == "drop", double = edge.double, dir = edge.dir, hold = edge.hold })
+		local lx, ly = try(mesh.scene, x, y, moveOf(edge))
 		local to = if lx then standingOn(mesh, lx, ly) else nil
 		ok = to ~= nil and to.id == edge.to
 		edge.worksAt[x], edge.worksN = ok, edge.worksN + 1
@@ -562,7 +711,7 @@ end
 -- 자동 검사용: 캐시를 비운다 · 발판과 길을 그대로 내준다
 function Mesh.reset()
 	table.clear(cache)
-	memo.key = nil
+	memo.key, reach.key = nil, nil
 end
 Mesh.try = try
 

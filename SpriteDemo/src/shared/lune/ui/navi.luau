@@ -15,6 +15,7 @@ local Quests = require(lune.sim.quests)
 local Daily = require(lune.sim.daily)
 local Voyage = require(lune.sim.voyage) -- 배(초승달 마을 ↔ 은달 항구 — 문 대신 선장에게 말을 건다 · 2026-10-16)
 local Mesh = require(script.Parent.naviMesh) -- 그 맵의 발판과 건너가는 길(화살표가 맵을 알고 가리킨다)
+local G = require(lune.config.game)
 
 local Navi = {}
 Navi.NEAR_X = 20 -- 이 안이면 가로로는 다 왔다(위 · 아래를 가리킨다)
@@ -191,10 +192,15 @@ function Navi.aim(sceneKey: string, x: number, y: number, target, book, mobs: an
 	end
 	-- 사냥터에 왔다: 가장 가까운 그 몬스터(없으면 — 다시 나오기를 기다린다 — 그 자리)
 	--  한 번 겨눈 몬스터는 살아 있는 동안 그대로 겨눈다(다른 것이 KEEP점 넘게 더 가까워지기 전에는) — 둘이 비슷한 거리에서 오가면 화살표가 이쪽저쪽으로 흔들린다
+	--  바람 맵(10지역)에서는 거기까지 실제로 가는 시간으로 고른다(층마다 바람 기둥까지 돌아가야 한다 — naviMesh.luau Mesh.costs · 2026-12-13 S740)
+	local costs = if SCENES.scenes[sceneKey].winds then Mesh.costs(sceneKey, x, y) else nil
 	local best, bd, kept, kd = nil, math.huge, nil, math.huge
 	for _, m in mobs or {} do
 		if m.kind == target.mob then
 			local d = math.abs(m.x - x) + math.abs(m.y - y) * 2 -- 다른 층의 것은 멀게 친다
+			if costs then
+				d = (costs(m.x, m.y) or 99) * G.RUN
+			end
 			if d < bd then
 				best, bd = m, d
 			end
@@ -234,10 +240,48 @@ end
 -- 한 번에: 그 줄(key)의 길찾기가 지금 가리키는 방향과 겨눈 자리. 안내할 것이 없으면(끝났다 · 길이 없다) nil
 --  dir = 화살표의 방향 · edge = 발판을 건너가는 첫 걸음(같은 발판이거나 맵을 아직 다 못 쟀으면 nil) · mapped = 맵을 알고 가리킨 것인가
 --  내가 공중에 떠 있을 때는(선 발판이 없다) 맵을 아는 셈을 못 한다 — 부르는 쪽(boot)이 땅에 있을 때의 방향을 그대로 둔다
-function Navi.arrow(key: any, sceneKey: string, x: number, y: number, book, level: number, daily: any, mobs: any)
+--  on = 무엇 위인가(Navi.footing의 셋째 — 안 주면 땅에 선 것)
+function Navi.arrow(key: any, sceneKey: string, x: number, y: number, book, level: number, daily: any, mobs: any, on: string?)
 	local target = Navi.target(key, book, level, daily)
 	if not target then
 		return nil
+	end
+	return Navi.arrowTo(target, sceneKey, x, y, book, mobs, on)
+end
+
+-- 몸이 지금 「어느 발판에서」 길을 이어 가는가(화면이 화살표를 다시 셈할 때 쓴다): x, y, 무엇 위인가 — 셈할 수 없으면 nil(여느 뜀 · 떨어짐 — 땅에 있을 때의 방향을 그대로 둔다)
+--  "ground" = 땅 · "lift" = 바람 기둥에 실려 올라가는 중(그 기둥의 바닥) · "cloud번호" = 튀는 구름에서 튕겨 떠 있다(튕긴 자리) · "fly" = 날개 발판으로 나는 중(x 없음 — 방향을 못 바꾼다 · 화살표를 감춘다)
+--  2026-12-13 S740 사용자 "지금 바람지역 바람기구에서 길찾기 아예고장나버리는데 방향 반대로나오고": 전에는 땅에 선 동안에만 다시 셈해서, 구름에서 튕기는 동안(땅에 한 번도 서지 않는다)
+--   그 앞 발판에서의 방향이 그대로 남았다
+function Navi.footing(sceneKey: string, body: any): (number?, number?, string?)
+	if body.ground then
+		return body.x, body.y, "ground"
+	end
+	local scene = SCENES.scenes[SCENES.base(sceneKey) :: string]
+	local winds = scene and scene.winds
+	if not winds then
+		return nil, nil, nil
+	elseif body.fly then
+		return nil, nil, "fly"
+	end
+	local l = body.lift and winds[body.lift]
+	if l and l.k == "lift" then
+		return math.clamp(body.x, l.x1, l.x2), l.bottom, "lift"
+	end
+	local c = body.cloud and winds[body.cloud]
+	if c and c.k == "cloud" then
+		return math.clamp(body.cloudX or body.x, c.x1 + 1, c.x2 - 1), c.y, "cloud" .. tostring(body.bounced)
+	end
+	return nil, nil, nil
+end
+
+-- 갈 곳(Navi.target이 준 것)을 바로 주고 묻는다(Navi.arrow · 자동 검사가 쓴다)
+function Navi.arrowTo(target: any, sceneKey: string, x: number, y: number, book, mobs: any, on: string?)
+	if on == nil and Mesh.ready(sceneKey) and not Mesh.standing(sceneKey, x, y) then
+		local under = Mesh.below(sceneKey, x, y) -- 떠 있는 동안 길찾기를 켰다: 발밑의 발판에 선 것으로 친다(2026-12-13 S740 — 전에는 갈 곳의 가로만 보고 가리켰다)
+		if under then
+			x, y = math.clamp(x, under.x0 + 1, under.x1 - 1), under.y
+		end
 	end
 	local ax, ay, what, portal = Navi.aim(sceneKey, x, y, target, book, mobs)
 	if not ax then
@@ -246,6 +290,9 @@ function Navi.arrow(key: any, sceneKey: string, x: number, y: number, book, leve
 	local dir = Navi.dir(x, y, ax, ay, what)
 	local out = { dir = dir, x = ax, y = ay, what = what, portal = portal, target = target, edge = nil, mapped = false }
 	if dir == "none" then
+		return out
+	elseif on == "lift" and Mesh.rideOn(sceneKey, x, y, ax, ay) then
+		out.dir, out.mapped = "up", true -- 바람 기둥에 실려 올라가는 중: 꼭대기까지 그대로 「위」
 		return out
 	end
 	-- 맵을 알고 가리킨다: 겨눈 자리의 발판까지 가는 길의 첫 걸음

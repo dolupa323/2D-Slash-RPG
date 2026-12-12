@@ -7492,8 +7492,14 @@ function Boot.start()
 			if state.navi and not state.dead and not state.busy and state.me and not CineView.active() then -- 장면이 도는 동안은 화살표를 숨긴다
 				Navi.prepare(state.sceneKey) -- 이 맵의 발판과 길을 조금씩 잰다(다 재면 화살표가 발판을 따라 가리킨다)
 				-- 땅에 서 있는 동안 1초에 10번만 다시 셈한다(맵이 바뀌었거나 방향이 없으면 바로 — 2026-10-18 검토: 매 장면 맵 사이의 길 · 발판 길을 다시 셈했다)
-				if state.naviDir == nil or state.naviScene ~= state.sceneKey or (state.body.ground and state.now - (state.naviAt or -9) >= 0.1) then
-					state.naviAt = state.now
+				--  바람(2026-12-13 S740): 바람 기둥에 실려 가는 동안 · 튀는 구름에서 튕기는 동안에도 셈한다(Navi.footing — 올라타거나 튕긴 때는 바로) · 날개 발판으로 나는 동안은 감춘다
+				local footX, footY, footOn = Navi.footing(state.sceneKey, state.body)
+				if footOn == "fly" then
+					state.naviDir, state.naviScene, state.naviOn = "none", state.sceneKey, footOn
+				elseif footOn == nil and state.naviDir ~= nil and state.naviScene == state.sceneKey then
+					state.naviOn = nil -- 여느 뜀 · 떨어지는 중: 그대로 두고, 내려서는 때 바로 다시 셈한다(아래 footOn ~= naviOn)
+				elseif state.naviDir == nil or state.naviScene ~= state.sceneKey or (footX and (footOn ~= state.naviOn or state.now - (state.naviAt or -9) >= 0.1)) then
+					state.naviAt, state.naviOn = state.now, footOn
 					local mobs = {}
 					if state.mobs then
 						for id, m in state.mobs.mobs do
@@ -7503,7 +7509,7 @@ function Boot.start()
 							end
 						end
 					end
-					local arrow = Navi.arrow(state.navi, state.sceneKey, state.body.x, state.body.y, state.quests, state.me.level, state.daily, mobs)
+					local arrow = Navi.arrow(state.navi, state.sceneKey, footX or state.body.x, footY or state.body.y, state.quests, state.me.level, state.daily, mobs, footOn)
 					state.naviDir, state.naviScene = if arrow then arrow.dir else "none", state.sceneKey
 				end
 				-- 뛰어오른 동안에는 땅에 있을 때의 방향을 그대로 둔다(공중에서는 선 발판이 없어 길을 셈하지 못한다 — 화살표가 깜빡이지 않게)

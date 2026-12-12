@@ -9,6 +9,7 @@
 --  ⑧ 길드 보스를 치다 캐릭터 고르기로 나가도 기록이 남는다 · 캐릭터를 바꾸면 앞 캐릭터의 것이 남지 않는다
 --  ⑨ 눈싸움 판 도중에 다시 들어온 사람도 점수 소식을 받는다
 --  ⑩ 루나로 사는 중에는 재화를 쓰는 물약 요청을 받지 않는다
+--  ⑪ 바람개비 마을에서 길찾기를 켜고 화면의 화살표대로만 키를 눌러 가면 문에 닿는다(바람 기둥 · 날개 발판 — 2026-12-13 S740)
 local g = SCREEN_GAME({ seed = 276, who = "mooni", levels = { mooni = 120, riven = 150 } })
 local rig, state, World, SCENES, Weekly, Windows, Stage, Input = g.rig, g.state, g.World, g.SCENES, g.Weekly, g.Windows, g.Stage, g.Input
 local session = g.session
@@ -309,6 +310,74 @@ do
 	settle()
 	expect(session().hero.class == "riven" and (state.bossSeen == nil or state.bossSeen.x == nil) and state.seqRun == nil and state.skillBuf == nil, "앞 캐릭터의 시퀀스 · 눌러 둔 기술 · 보스 알림 기억이 남지 않는다")
 	same("캐릭터를 바꾼 뒤")
+end
+
+-- ⑪ 바람개비 마을의 길찾기: 화면(boot)이 띄운 화살표대로만 키를 누른다
+do
+	rig.ping = 0.033
+	leaveShop()
+	for _, go in { "r10_fame", "r10b1", "r10c0", "r10a1" } do
+		World.jump(ME, "r10t")
+		settle()
+		expect(base(state.sceneKey) == "r10t", "바람개비 마을로 옮긴다")
+		local door = nil
+		for _, p in SCENES.scenes.r10t.portals do
+			door = if p.to == go then p else door
+		end
+		rig.upAll()
+		state.navi, state.naviDir = "map:" .. go, nil
+		local held, reached, seen, wait = nil, false, {}, 0
+		local K = Input.BIND
+		local t = 0
+		while t < 40 and not reached and base(state.sceneKey) == "r10t" do
+			local dir = state.naviDir
+			seen[tostring(dir)] = true
+			local want = if dir == "left" or dir == "right" then dir else nil
+			if want ~= held then
+				if held then
+					rig.key(K[held].Name, false)
+				end
+				if want then
+					rig.key(K[want].Name, true)
+				end
+				held = want
+			end
+			wait = if state.body.ground then wait + 1 else 0
+			if not want and wait >= 5 then
+				wait = 0
+				if dir == "up" then
+					rig.key(K.jump.Name, true)
+					rig.run(0.03)
+					rig.key(K.jump.Name, false)
+				elseif dir == "down" then
+					rig.key(K.down.Name, true)
+					rig.key(K.jump.Name, true)
+					rig.run(0.05)
+					rig.key(K.jump.Name, false)
+					rig.key(K.down.Name, false)
+				elseif dir == "enter" then
+					if math.abs(state.body.x - door.x) <= 20 and math.abs(state.body.y - door.y) < 2 then
+						reached = true
+					else
+						rig.key(K.up.Name, true)
+						rig.run(0.05)
+						rig.key(K.up.Name, false)
+					end
+				end
+			end
+			rig.run(0.05)
+			t += 0.05
+		end
+		rig.upAll()
+		local list = {}
+		for d in seen do
+			table.insert(list, d)
+		end
+		table.sort(list)
+		expect(reached, ("바람개비 마을 → 문 %s: 화살표대로 가면 닿는다(%.1f초 · 지금 (%d, %d) · 본 화살표 %s)"):format(go, t, state.body.x, state.body.y, table.concat(list, " ")))
+		print(("[화면의 길찾기] 바람개비 마을 → %s: %.1f초 · 본 화살표 %s"):format(go, t, table.concat(list, " ")))
+		state.navi = nil
+	end
 end
 
 -- 오류가 하나도 없다

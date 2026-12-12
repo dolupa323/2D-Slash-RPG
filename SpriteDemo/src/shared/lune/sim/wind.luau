@@ -90,7 +90,7 @@ function Wind.pre(scene, body, input, dt: number)
 			-- 잡는 때: 올라가는 중에 들어왔다(풍구 위에서 뛰었다 · 뛰어 들어왔다). 위에서 떨어지는 사람 · 날개 발판으로 나는 사람은 잡지 않는다
 			--  (2026-12-10 S700 — 전에는 풍구 위에 서기만 해도 잡았다: 풍구를 길에 두면 지나가는 사람이 끌려 올라가고 위층에서 내려온 사람이 다시 끌려 올라갔다. 공방 js/lune/wind.js와 같다)
 			if l.k == "lift" and Wind.inLift(l, body.x, body.y) and not body.ground and (body.vy or 0) < 0 then
-				body.lift, body.fly = i, nil
+				body.lift, body.fly, body.cloud = i, nil, nil
 				body.ground, body.air = false, 0
 				break
 			end
@@ -103,15 +103,16 @@ function Wind.post(scene, body, input)
 	if not scene.winds or not body.ground then
 		return
 	end
-	body.fly = nil
+	body.fly, body.cloud = nil, nil
 	if input.down or input.calm or input.float then
 		return
 	end
-	for _, w in scene.winds do
+	for i, w in scene.winds do
 		if w.k == "cloud" and standOn(w, body) then
 			body.vy = -(if input.hold then W.bounceHi else W.bounce)
 			body.ground, body.air = false, 0
 			body.bounced = (body.bounced or 0) + 1 -- 화면이 구름을 누르고 소리를 낸다(바뀐 것을 본다)
+			body.cloud, body.cloudX = i, body.x -- 튕겨 떠 있는 동안 길찾기가 본다(어느 구름의 어디서 튕겼나 — ui/navi.luau Navi.footing · 2026-12-13 S740). 다른 데 내려서면 지운다
 			return
 		end
 	end
