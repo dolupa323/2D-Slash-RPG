@@ -642,15 +642,23 @@ local function enterScene(key: string, x: number, y: number, room)
 	state.wfx = state.wfx or WeaponFx.new() -- 캐시 무기의 점(장면이 바뀌어도 하나 — 없어진 그림의 점은 스스로 거둔다)
 	-- 내 펫 · 탈것: 들어선 방의 이름표(room.who)에서 읽는다(2026-10-21 사용자 "펫은 게임 종료할때 소환되어있는게 게임 종료하고 재접속하면 그대로 소환 되어야하고" —
 	--  서버는 꺼내 둔 펫을 저장하고 이름표에 실어 보냈지만, 화면은 따로 오는 Who에서만 읽어 접속한 뒤 누가 드나들기 전까지 펫이 없었다)
-	for _, w in (room and room.who) or {} do
-		if state.myId ~= nil and w.id == state.myId then
-			state.myPet, state.myRide = w.pet or nil, w.ride or nil
-			state.myPets = if typeof(w.pets) == "table" then w.pets elseif w.pet then { w.pet } else {} -- 꺼내 둔 펫들(셋까지 — 2026-10-30)
-			state.mySkin = w.wskin or nil -- 장착한 캐시 무기(계정의 것 — 2026-10-23)
-			state.myDskin = w.dskin or nil -- 장착한 데미지 스킨(2026-10-29)
-			state.myBubble = w.bubble or nil -- 장착한 말풍선 꾸밈(2026-11-07)
-			state.myNtag = w.ntag or nil -- 장착한 이름표 테두리(2026-11-10)
+	local function readMine(list)
+		for _, w in list or {} do
+			if state.myId ~= nil and w.id == state.myId then
+				state.myPet, state.myRide = w.pet or nil, w.ride or nil
+				state.myPets = if typeof(w.pets) == "table" then w.pets elseif w.pet then { w.pet } else {} -- 꺼내 둔 펫들(셋까지 — 2026-10-30)
+				state.mySkin = w.wskin or nil -- 장착한 캐시 무기(계정의 것 — 2026-10-23)
+				state.myDskin = w.dskin or nil -- 장착한 데미지 스킨(2026-10-29)
+				state.myBubble = w.bubble or nil -- 장착한 말풍선 꾸밈(2026-11-07)
+				state.myNtag = w.ntag or nil -- 장착한 이름표 테두리(2026-11-10)
+			end
 		end
+	end
+	readMine(room and room.who)
+	-- 막이 닫히는 사이에 그 맵의 명단(Who)이 먼저 왔으면 그것이 더 새 것(아래 다른 사람의 명단과 같다 — 2026-12-14 S749, 길게 마구 누르는 시험 275가 찾음):
+	--  전에는 옮겨 질 때 실려 온 옛 이름표로 덮어, 막이 닫히는 사이에 탄 탈것이 화면에서만 내려졌다(서버는 탄 채 — 다음 Who가 올 때까지 둘이 달랐다)
+	if state.whoNext and state.whoNext.key == key then
+		readMine(state.whoNext.roster)
 	end
 	state.sprite:setLook(state.lookOf(state.me and state.me.look)) -- 무기 · 로브 색(염색 — 2026-10-22) · 캐시 무기(2026-10-23)
 	state.ride = RideView.new(state.view.heroLayer, RideView.Z.me, scene) -- 내 펫 · 탈것(영웅의 ZIndex = RideView.Z.me — 탈것 · 펫은 그 뒤, 탈것의 등은 그 앞 · 펫은 이 맵의 땅 위를 걷는다)

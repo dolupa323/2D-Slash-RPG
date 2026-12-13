@@ -133,7 +133,10 @@ function SkillWindow.build(body: Frame, ctx, _w: number, h: number)
 				else
 					resetArmed = os.clock()
 					task.delay(3.1, function()
-						drawReset(ctx.me())
+						-- (그 사이에 창이 닫혀 부서졌으면 그리지 않는다 — 전에는 부서진 틀에 새 단추를 붙였다: 2026-12-14 S749, 길게 마구 누르는 시험 275가 찾음)
+						if resetHolder.Parent then
+							drawReset(ctx.me())
+						end
 					end)
 				end
 				drawReset(ctx.me())

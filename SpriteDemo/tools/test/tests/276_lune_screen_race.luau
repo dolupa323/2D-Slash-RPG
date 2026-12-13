@@ -15,6 +15,8 @@
 --  ⑭ 주울 수 없는 것(남이 떨군 것 · 파티원의 퀘스트 물건 · 가득 찬 가방에 못 넣는 장비)에 펫이 달려가지 않는다 · Z 키는 그 뒤의 달돈을 줍는다 · 폰의 단추는 곁의 문 · 주민이 먼저다(2026-12-13 S743)
 --  ⑮ 퀘스트를 받는 마지막 장에서 ↑를 쉬지 않고 눌러도 같은 퀘스트를 다시 권하지 않는다(서버의 답이 오기 전 — 2026-12-13 S744 디버그 AI가 찾음)
 --  ⑯ 들를 맵에 선 채로 받은 퀘스트는 받자마자 「들르기」가 된다(백석 대광장의 가람이 주는 「수문 너머」 — 2026-12-13 S745 디버그 AI가 찾음)
+--  ⑰ 맵을 옮기는 막이 닫히는 사이에 탈것에 타도 새 맵에서 화면 · 서버 둘 다 탄 채다(2026-12-14 S749 — 길게 마구 누르는 시험 275가 찾음)
+--  ⑱ 스킬 창의 「초기화」를 한 번 누르고 3초 안에 창을 닫아도 부서진 창의 틀에 단추를 붙이지 않는다(2026-12-14 S749 — 같은 시험이 찾음)
 local g = SCREEN_GAME({ seed = 276, who = "mooni", levels = { mooni = 120, riven = 150 } })
 local rig, state, World, SCENES, Weekly, Windows, Stage, Input = g.rig, g.state, g.World, g.SCENES, g.Weekly, g.Windows, g.Stage, g.Input
 local session = g.session
@@ -709,6 +711,71 @@ do
 	h.level, h.quests = lv0, q0
 	World.jump(ME, "town")
 	settle()
+end
+
+-- ⑰ 막이 닫히는 사이에 탔다(2026-12-14 S749): 그 전에는 옮겨 질 때 실려 온 옛 이름표(room.who — 안 탐)로 화면의 탈것을 덮어,
+--  막 사이에 탄 것이 화면에서만 내려졌다(서버는 탄 채 — 다음 Who가 올 때까지 둘이 달랐다: 275 씨앗 7481 리븐, 창고 방으로 옮겨지는 사이에 N)
+do
+	local s = session()
+	s.acct.bm.mounts.mount_wolf = true
+	World.jump(ME, "town")
+	settle()
+	rig.from(ME, "Cash", "ride", false)
+	settle()
+	expect(session().riding ~= true and state.myRide == nil, "내린 채로 시작한다")
+	for _, gap in { 0.05, 0.08 } do -- (0.15초면 화면이 이미 새 맵을 그렸다 — 그 사이만)
+		World.jump(ME, if base(state.sceneKey) == FIELD then "town" else FIELD)
+		rig.run(gap) -- 화면은 막을 치는 중이다
+		expect(base(state.sceneKey) ~= base(session().scene), ("%.2f초: 화면은 아직 앞의 맵이다(막을 치는 중)"):format(gap))
+		rig.from(ME, "Cash", "ride", "mount_wolf") -- 그 사이에 탔다(서버가 새 맵의 Who를 보낸다)
+		settle()
+		expect(session().riding == true, ("%.2f초: 새 맵에서 서버는 탄 채다"):format(gap))
+		expect(state.myRide == "mount_wolf", ("%.2f초: 화면도 탄 채다(지금 %s)"):format(gap, tostring(state.myRide)))
+		rig.from(ME, "Cash", "ride", false)
+		settle()
+		expect(session().riding ~= true and state.myRide == nil, ("%.2f초: 내리면 둘 다 내린다"):format(gap))
+	end
+	World.jump(ME, "town")
+	settle()
+end
+
+-- ⑱ 스킬 창의 「초기화」를 한 번 누르고(「정말 초기화?」) 3초 안에 창을 닫는다(2026-12-14 S749): 그 전에는 3.1초 뒤 단추를 다시 그리며
+--  부서진 창의 틀에 새 단추를 붙였다(Roblox에서는 오류 없이 보이지 않는 단추가 남는다 — 이 틀은 「붙이기」로 적는다)
+do
+	rig.ctask.spawn(Windows.open, "skill", nil, true)
+	rig.run(0.6)
+	local reset = nil
+	for _, b in rig.buttons() do
+		if string.find(rig.fullName(b.t), "Do_reset", 1, true) then
+			reset = b
+		end
+	end
+	expect(reset ~= nil, "스킬 창에 「초기화」 단추가 보인다")
+	if reset then
+		local before = {}
+		for key, e in rig.errors do
+			before[key] = e.n
+		end
+		rig.press(reset.x, reset.y) -- 한 번 = 「정말 초기화?」(3초 안에 또 눌러야 초기화된다)
+		rig.run(0.3)
+		local again = nil
+		for _, b in rig.buttons() do
+			if string.find(rig.fullName(b.t), "Do_reset", 1, true) then
+				again = b
+			end
+		end
+		expect(again ~= nil and again.t ~= reset.t, "한 번 누르면 단추가 「정말 초기화?」로 다시 그려진다")
+		Windows.close("skill")
+		rig.run(3.5) -- (3.1초 뒤의 다시 그리기가 지나간다)
+		local bad = {}
+		for key, e in rig.errors do
+			if string.find(key, "부순 것에 붙였다", 1, true) and string.find(key, "→ Reset", 1, true) and e.n > (before[key] or 0) then -- (「초기화」 단추의 틀 이름 = Reset)
+				table.insert(bad, string.sub(key, 1, 200))
+			end
+		end
+		expect(#bad == 0, "창을 닫은 뒤 스킬 창이 부서진 틀에 단추를 붙이지 않는다: " .. table.concat(bad, " | "))
+		expect(not Windows.isOpen("skill"), "스킬 창이 닫혀 있다")
+	end
 end
 
 -- 오류가 하나도 없다
