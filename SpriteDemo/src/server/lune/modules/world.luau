@@ -3295,136 +3295,10 @@ local function nearNpcId(s, npcId: any): boolean
 	return false
 end
 
--- 퀘스트: 받기 · 돌려주기 · 그만두기
-local function onQuest(player, action: string, id: any)
-	local s = sessions[player]
-	if not s or not s.hero or not s.hero.alive then
-		return
-	end
-	local h = s.hero
-	local def = Quests.def(id)
-	local ok, why, done = nil, nil, nil
-	if not def then
-		why = "없는 퀘스트다"
-	elseif action == "accept" then
-		if not nearNpcId(s, def.giver) then
-			why = "퀘스트를 주는 사람 앞이 아니다"
-		elseif not Quests.givesIn(def, SCENES.scenes[s.scene].region, SCENES.scenes[s.scene].also) then
-			why = "여기서는 받을 수 없는 퀘스트다" -- 주민은 제가 선 지역(과 also — 은달 항구 = 수정 숲)의 퀘스트만 준다(전직 퀘스트는 사제가 어디서든 준다)
-		else
-			ok, why = Quests.accept(h.quests, h.level, id)
-			if ok then
-				for npc in h.bond.met do
-					Quests.onMeet(h.quests, npc) -- 받기 전에 이미 인사를 나눈 사람(「항구의 첫날」의 만나기 — 2026-10-16)
-				end
-				-- 들를 맵에 선 채로 받았다: 받자마자 「들르기」가 된다(들르기는 맵에 들어설 때만 셌다).
-				--  (2026-12-13 S745 디버그 AI가 찾음 — 「수문 너머」(백석 대광장에 가기)는 백석 대광장의 가람이 준다: 받은 뒤 0/1 그대로 · 길찾기 화살표도 없어 맵을 나갔다 와야 했다)
-				Quests.onVisit(h.quests, s.scene)
-			end
-		end
-	elseif action == "complete" then
-		if not nearNpcId(s, def.endNpc) then
-			why = "돌려줄 사람 앞이 아니다"
-		else
-			local reward, ups = Hero.questDone(h, id)
-			if reward then
-				ok, done = true, id
-				if (reward.store or 0) > 0 and s.acct and not s.acct.storeGot[id] then
-					s.acct.storeGot[id] = true -- 창고는 계정의 것 — 같은 부탁을 다른 캐릭터가 또 해도 한 번만 늘어난다
-					Bag.growStore(h, Account.storeExtra(s.acct))
-				end
-				if reward.open == "tome" then
-					fire("BondView", player, Bond.view(h, os.time()), { kind = "open" })
-				end
-				fire("Gain", player, { xp = reward.xp, ups = ups, level = h.level, quest = def.name, money = reward.money }) -- money = 보상의 달돈(획득 알림 — 2026-10-18)
-				if ups > 0 then
-					sendWho(s.scene)
-				end
-			else
-				why = ups
-			end
-		end
-	elseif action == "use" then
-		-- 맵에 놓인 것 앞에서 ↑를 눌렀다(샘에서 물을 뜬다 · 깃발을 꺼낸다): 그 자리 가까이에 서 있어야 한다
-		ok, why = Quests.use(h.quests, id, s.scene, h.x, h.y)
-		-- 돌려주는 사람이 없는 퀘스트(endNpc false — 던전의 문 「수정 틈의 문」 2026-10-21): 다 했으면 그 자리에서 끝난다
-		if ok and def.endNpc == false and Quests.isReady(h.quests, id) then
-			local reward, ups = Hero.questDone(h, id)
-			if reward then
-				done = id
-				fire("Gain", player, { xp = reward.xp, ups = ups, level = h.level, quest = def.name, money = reward.money })
-				if ups > 0 then
-					sendWho(s.scene)
-				end
-			end
-		end
-	elseif action == "drop" then
-		ok, why = Hero.questDrop(h, id) -- 모으던 물건도 가방에서 사라진다
-	else
-		why = "모르는 일이다"
-	end
-	if ok then
-		s.dirty = true
-		fire("Quests", player, Quests.view(h.quests), done)
-		sendBag(s) -- 돌려준 물건이 빠지고 보상의 물약이 들어왔다
-	else
-		fire("ItemDone", player, { action = "quest", ok = false, why = why })
-	end
-end
-
--- 일일 의뢰: 보기(어디서든 — 알리미와 게시판 위의 표시가 쓴다) · 받기 · 내기(그 게시판 앞에 서 있어야 한다).
---  사용자 2026-10-13: "게시판이랑 상호작용해서 일퀘받는거 좋습니다". 돌려주는 것 { ok, why, reward, view }
-local function onDaily(player, action: string, region: any, i: any)
-	local s = sessions[player]
-	if not s or not s.hero then
-		return nil
-	end
-	local h, now = s.hero, os.time()
-	local function reply(ok: boolean?, why: string?, reward: any)
-		local view, fresh = Daily.view(h, now)
-		if ok or fresh then
-			s.dirty = true -- 받았다 · 냈다 · 날이 바뀌어 새 의뢰를 뽑았다
-		end
-		return { ok = ok == true, why = why, reward = reward, view = view }
-	end
-	if action == "view" then
-		return reply(true, nil, nil)
-	end
-	local board = if typeof(region) == "string" then Daily.DATA.boards[region] else nil
-	if not board or (action ~= "accept" and action ~= "turn") then
-		return reply(nil, "모르는 일이다", nil)
-	elseif not h.alive or s.scene ~= board.scene or not nearNpcId(s, board.npc) then
-		return reply(nil, Daily.WORDS.far, nil)
-	elseif not Bond.opened(h.bond, board.npc) then
-		return reply(nil, "먼저 인사를 나눠야 한다", nil) -- 만나면 열리는 사람(의뢰 접수원 — 2026-10-16)
-	elseif h.level < Daily.FROM then
-		return reply(nil, Daily.WORDS.early, nil)
-	end
-	if action == "accept" then
-		local ok, why = Daily.accept(h, region, i, now)
-		return reply(ok, why, nil)
-	end
-	local reward, why = Daily.turnIn(h, region, i, now)
-	if not reward then
-		return reply(nil, why, nil)
-	end
-	local ups = Hero.gainXp(h, reward.xp)
-	Analytics.custom(s, "DailyDone", 1, region)
-	if s.acct then
-		Achieve.add(s.acct.ach, "daily") -- 업적: 일일 의뢰를 n개
-		Cash.passAdd(s.acct, "daily", os.time()) -- 달빛 패스: 일일 의뢰 하나 = 달빛 3
-		require(lune.sim.winter).count(s.acct.wn, "daily", 1) -- 겨울 패스의 미션(2026-11-24 — 이벤트 동안만 센다)
-		World.winterMark(s, "daily") -- 눈꽃 여정(2026-11-27)
-	end
-	fire("Gain", player, { xp = reward.xp, ups = ups, level = h.level, money = reward.money, dust = reward.dust }) -- 달돈 · 달가루도 획득 알림에(2026-10-18 검토)
-	if ups > 0 then
-		fire("Quests", player, Quests.view(h.quests)) -- 레벨이 되어 받을 수 있게 된 퀘스트
-		sendWho(s.scene)
-	end
-	sendSelf(s) -- 달돈 · 레벨
-	sendBag(s) -- 달가루(덤)
-	return reply(true, nil, reward)
-end
+-- ---------- 퀘스트 · 일일 의뢰(onQuest · onDaily) → server/lune/modules/questOps.luau(2026-12-14 S748 — 큰 파일을 기능별로) ----------
+local QuestOps = require(script.Parent.questOps).install(World, {
+	fire = fire, nearNpcId = nearNpcId, sendBag = sendBag, sendSelf = sendSelf, sendWho = sendWho, sessions = sessions,
+})
 
 -- ---------- 출석 · 업적(2026-10-15) ----------
 --  사용자: "출석보상, 업적 만들어야합니다". 셈은 shared/lune/sim/attend.luau · achieve.luau, 표는 계정의 것(acct.att · acct.ach — 어느 캐릭터로 들어가도 같다).
@@ -5368,8 +5242,8 @@ function World.start()
 	end
 	World.outside = outside
 	onMove, onTravel, onTut, onCine, onHop, onSkill, onReturn = outside(onMove), outside(onTravel), outside(onTut), outside(onCine), outside(onHop), outside(onSkill), outside(onReturn)
-	onPickup, onPetPick, ItemOps.onPotion, onDaily, onBond, onRift, onSail = outside(onPickup), outside(onPetPick), outside(ItemOps.onPotion), outside(onDaily), outside(onBond), outside(onRift), outside(onSail)
-	ItemOps.onItem, onQuest = outside(ItemOps.onItem), outside(onQuest)
+	onPickup, onPetPick, ItemOps.onPotion, QuestOps.onDaily, onBond, onRift, onSail = outside(onPickup), outside(onPetPick), outside(ItemOps.onPotion), outside(QuestOps.onDaily), outside(onBond), outside(onRift), outside(onSail)
+	ItemOps.onItem, QuestOps.onQuest = outside(ItemOps.onItem), outside(QuestOps.onQuest)
 	Net.OnServer("Ready", onReady)
 	Net.OnServer("Move", onMove)
 	Net.OnServer("Travel", Analytics.wrap("Travel", onTravel, World.session))
@@ -5551,7 +5425,7 @@ function World.start()
 			toRoom(s.scene, "Fireworks", s.scene, npc.x, npc.y, math.random(1, 2000000000))
 		end
 	end)
-	Net.OnServer("Daily", Analytics.wrap("Daily", onDaily, World.session))
+	Net.OnServer("Daily", Analytics.wrap("Daily", QuestOps.onDaily, World.session))
 	Net.OnServer("Attend", Analytics.wrap("Attend", onAttend, World.session))
 	-- 겨울 카운트다운(2026-11-24 — sim/countdown.luau): "view" = 판(오늘 처음 도장이 찍혔으면 fresh — 화면이 창을 한 번 띄운다) · "claim" = 받지 않은 칸을 앞에서부터 모두(겨울 이벤트가 시작한 뒤에만)
 	--  돌려주는 것 { view, fresh?, got?, why?("early" · "late" · 가방의 까닭), title?(받은 칭호의 이름표) }. 받은 것은 그 캐릭터의 기록(Analytics)에 남는다
@@ -6681,7 +6555,7 @@ function World.start()
 	end, World.session))
 	Net.OnServer("Item", Analytics.wrap("Item", ItemOps.onItem, World.session))
 	Net.OnServer("Party", onParty)
-	Net.OnServer("Quest", Analytics.wrap("Quest", onQuest, World.session))
+	Net.OnServer("Quest", Analytics.wrap("Quest", QuestOps.onQuest, World.session))
 	onSkill2 = onSkill
 	Net.OnServer("Slots", onSlots)
 	Net.OnServer("TouchSlots", onTouchSlots)
