@@ -368,7 +368,7 @@ def lint_globals():
     (2026-12-12 S734: luau-analyze는 world.luau 하나의 타입을 셈하는 데 222초를 썼다 → 컴파일러가 적은 명령 목록(luau-compile --text)에서
      전역을 읽는 줄(GETGLOBAL · SETGLOBAL · GETIMPORT)을 본다 — 같은 것을 0.2초에 찾는다.)"""
     files = [f for d in ('shared', 'server', 'client') for f in glob.glob(os.path.join(SRC, d, 'lune', '**', '*.luau'), recursive=True) if not f.endswith('.generated.luau')]
-    op = re.compile(r"^(?:GETIMPORT|GETGLOBAL|SETGLOBAL) .*\['?([A-Za-z_]\w*)")
+    op = re.compile(r"^(?:L\d+: )?(?:GETIMPORT|GETGLOBAL|SETGLOBAL) .*\['?([A-Za-z_]\w*)") # (L12: = 뛰어 오는 자리의 꼬리표 — 2026-12-14 S748 전에는 이 줄들을 건너뛰었다)
     at = re.compile(r'^\s*(\d+): ')
     def one(f):
         r = subprocess.run([COMPILE, '--text', '-O0', f], capture_output=True, text=True, encoding='utf-8', errors='replace')
