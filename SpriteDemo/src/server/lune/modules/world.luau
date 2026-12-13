@@ -562,6 +562,11 @@ local function roomKeyFor(s, key: string): string
 	instSerial += 1
 	return key .. "#" .. instSerial
 end
+-- 새 방의 번호를 하나 늘려 준다(길드 하우스 · 길드 보스의 방 — server/lune/modules/guildOps.luau가 위 roomKeyFor와 같은 수를 쓴다: 2026-12-14 S748)
+local function nextInst(): number
+	instSerial += 1
+	return instSerial
+end
 
 -- 그 사람을 그 장면(방)의 (x, y)에 둔다. 파티마다 따로 들어가는 장면이면 그 파티의 방으로 — 부른 쪽은 옮긴 뒤 s.scene을 쓴다(넘긴 key와 다를 수 있다)
 local function place(s, key: string, x: number, y: number, pushed: boolean?)
@@ -5004,6 +5009,13 @@ local BossEntry = require(script.Parent.bossEntry).install(World, {
 	toRoom = toRoom,
 })
 
+-- ---------- 길드의 이음매(길드 하우스 · 길드 · 길드 보스 · 싸움의 기록) → server/lune/modules/guildOps.luau(2026-12-14 S748 — 큰 파일을 기능별로) ----------
+--  여기서 world.luau의 것들을 받아 두고, 서버가 뜰 때 World.start가 원래 자리에서 GuildOps.bind(Net)을 부른다
+local GuildOps = require(script.Parent.guildOps).install(World, {
+	byUser = byUser, filtered = filtered, fire = fire, isBot = isBot, moveTo = moveTo, nearNpcId = nearNpcId, nextInst = nextInst, rooms = rooms, saveNow = saveNow,
+	sendBuffs = sendBuffs, sendSelf = sendSelf, sendWho = sendWho, sessions = sessions,
+})
+
 function World.start()
 	local Net = World.gated(Net) -- (이 함수 안의 Net.OnServer는 모두 문을 거친다)
 	-- Studio에서만(2026-11-24): Workspace의 속성 LuneDate("2026-12-05")가 있으면 이벤트 창 · 겨울 카운트다운 · 겨울 이벤트의 시계를 그 날로 — 날짜가 되기 전에 미리 본다(sim/eventTab.luau)
@@ -5322,83 +5334,6 @@ function World.start()
 		end,
 		now = os.time,
 	})
-	-- 길드 하우스(2026-11-24): 길드마다 방 하나 `ct_guild#<번호>`(이 서버에서 — 번호는 인스턴스의 것 · 방이 비면 닫히고 다시 들어오면 새로 열린다: 방에는 아무것도 남기지 않는다).
-	--  들어가기 = 다솜에게서(modules/guild.luau가 길드 · 하우스를 본 뒤 부른다) · 나오기 = 문(밖으로 → 은달 항구의 다솜 곁) · 길드에서 빠지면 바로 밖으로
-	function World.guildSpot()
-		local sc = SCENES.scenes.ct
-		for _, n in sc.npcs or {} do
-			if n.id == "guildclerk" then
-				return n.x - 24, n.y
-			end
-		end
-		return sc.spawn.x, sc.spawn.y
-	end
-	function World.guildEnter(s, gid)
-		local Guild = require(script.Parent.guild)
-		local key = Guild.houses[gid]
-		if not key or not rooms[key] then
-			instSerial += 1
-			key = "ct_guild#" .. instSerial
-			Guild.houses[gid] = key
-		end
-		local sc = SCENES.scenes.ct_guild
-		if s.scene and SCENES.base(s.scene) ~= "ct_guild" then
-			s.guildBack = { scene = s.scene, x = s.hero.x, y = s.hero.y } -- 들어온 자리(2차 — 마을 어디서든 들어온다: 나오면 여기로)
-		end
-		s.guildIn = gid
-		moveTo(s, key, sc.spawn.x, sc.spawn.y)
-	end
-	-- 하우스에서 나갈 곳: 들어온 자리(아직 마을일 때) · 없으면 은달 항구의 다솜 곁
-	function World.guildOut(s)
-		local b = s.guildBack
-		s.guildBack = nil
-		if b and typeof(b.scene) == "string" and rawget(SCENES.scenes, b.scene) ~= nil and Town.is(b.scene) and SCENES.base(b.scene) ~= "ct_guild" then
-			return b.scene, b.x, b.y
-		end
-		local x, y = World.guildSpot()
-		return "ct", x, y
-	end
-	function World.guildLeave(s, gid)
-		if s.scene and SCENES.base(s.scene) == "ct_guild" then
-			local to, x, y = World.guildOut(s)
-			s.guildIn = nil
-			moveTo(s, to, x, y)
-		end
-	end
-	-- 길드(2026-11-24 — modules/guild.luau · 셈 sim/guild.luau): 여기는 이음매만(맨 위 지역 변수를 더하지 않는다)
-	require(script.Parent.guild).start({
-		held = World.held,
-		sessions = function()
-			return sessions
-		end,
-		byUser = function(userId)
-			return byUser[userId]
-		end,
-		fire = fire,
-		sendSelf = sendSelf,
-		sendWho = sendWho,
-		saveNow = saveNow,
-		nearClerk = function(s)
-			return nearNpcId(s, "guildclerk")
-		end,
-		inTown = function(s) -- 마을인가(달빛 상점 · 경매장과 같은 잣대 — sim/town.luau)
-			return typeof(s.scene) == "string" and SCENES.base(s.scene) ~= "ct_guild" and Town.is(s.scene)
-		end,
-		inHouse = function(s)
-			return typeof(s.scene) == "string" and SCENES.base(s.scene) == "ct_guild"
-		end,
-		filtered = filtered,
-		clock = os.time,
-		spent = function(s, what, cost)
-			Analytics.custom(s, what, cost)
-		end,
-		enterHouse = function(s, gid)
-			World.guildEnter(s, gid)
-		end,
-		leaveHouse = function(s, gid)
-			World.guildLeave(s, gid)
-		end,
-	})
 	-- 친구 · 귓속말(2026-11-27 — modules/friend.luau · 셈 sim/friend.luau · 공방 design/ui.js FRIEND): 여기는 이음매만
 	require(script.Parent.friend).start({
 		held = World.held,
@@ -5418,194 +5353,6 @@ function World.start()
 		clock = os.time,
 		store = if World.noStore then false else nil, -- (자동 검사: MemoryStore를 쓰지 않는다)
 	})
-	-- 길드 보스 · 랭킹 · 스킬 · 직급(2026-11-24 저녁 — modules/guildWar.luau · 셈 sim/guildWar.luau · 공방 design/guildwar.js): 여기는 이음매만
-	--  방 = in_gboss#<번호>(그 사람만의 방) · 들어온 자리(s.gbBack)로 돌아간다 · 재는 것은 방(sim/room.luau의 self.gb)이 한다
-	function World.gbossEnter(s)
-		local sc = SCENES.scenes.in_gboss
-		if not sc then
-			return
-		end
-		s.gbBack = { scene = s.scene, x = s.hero.x, y = s.hero.y }
-		s.gbSum = 0
-		s.gbAt = World.now -- 들어간 때(안전망 — 아래 World.gbossGuard)
-		-- 남이 걸어 준 버프(파티원 · 무니의 버프 …)는 걷는다 — 제가 건 버프만 든다(2026-12-08 사용자: "무니버프받고 들어가고 … 자기가쓰는버프만 적용되야해" · sim/buffs.luau Buffs.dropOthers)
-		World.gbossOwnOnly(s)
-		instSerial += 1
-		moveTo(s, "in_gboss#" .. instSerial, sc.spawn.x + 30, sc.spawn.y)
-	end
-	-- 길드 보스의 방: 남이 걸어 준 버프를 걷는다(들어갈 때 · 방이 돌 때마다 — 혹시 들어온 것도). 걷었으면 화면에 알린다
-	function World.gbossOwnOnly(s): boolean
-		local h = s.hero
-		if not h or not h.buffs or #Buffs.dropOthers(h) == 0 then
-			return false
-		end
-		sendSelf(s)
-		sendBuffs(s)
-		return true
-	end
-	function World.gbossOut(s)
-		local b = s.gbBack
-		s.gbBack = nil
-		if b and typeof(b.scene) == "string" and rawget(SCENES.scenes, SCENES.base(b.scene) or b.scene) ~= nil and Town.is(b.scene) then
-			return b.scene, b.x, b.y
-		end
-		local home = if s.hero.home and SCENES.homes[s.hero.home] and rawget(SCENES.scenes, s.hero.home) then s.hero.home else SCENES.start
-		return home, SCENES.scenes[home].spawn.x, SCENES.scenes[home].spawn.y
-	end
-	-- 기록을 적는다(한 번만 — s.gbRun이 있을 때): 방의 합(없으면 마지막으로 본 합)
-	function World.gbossFinish(s)
-		if not s.gbRun then
-			return
-		end
-		local room = s.scene and rooms[s.scene]
-		local sum = if room and room.gb then room.gb.sum else (s.gbSum or 0)
-		local h, cid, uid, guest = s.hero, s.cid, s.player and s.player.UserId, s.guest == true
-		task.spawn(function()
-			local dps = require(script.Parent.guildWar).finish(s, sum)
-			pcall(Analytics.custom, s, "GuildBoss", dps, tostring(h.level))
-			pcall(World.dpsLog, h, uid, cid, guest, dps) -- 밸런스 지표로 모은다(2026-11-25)
-		end)
-	end
-	-- 길드 보스 한 판의 기록을 모은다(2026-11-25 사용자: "이걸 다 수집해서 이게 약간 밸런스지표로 삼으면되는거야 … 어떤 스펙에서 어느정도 dps 가 나오는지 정확하게 파악할수있는거지"
-	--  — shared sim/dpsLog.luau · 저장 store.luau Store.dpsAdd · 보기 = 관리 창 「DPS」 탭 → 아래 onAdmin "dps").
-	--  적지 않는 것: 손님 · 관리자의 피해 배율 / 무적이 켜진 판 · 피해 0. 그 주(목요일 0시) · 그 직업의 문서에 캐릭터마다 가장 높은 한 줄
-	function World.dpsLog(h, uid: any, cid: any, guest: boolean, dps: number): boolean
-		if guest or not h or h.dmgBoost or h.god or typeof(uid) ~= "number" or typeof(cid) ~= "number" or not Store.dpsAdd then
-			return false
-		end
-		local DpsLog = require(lune.sim.dpsLog)
-		local Awaken = require(lune.sim.awaken)
-		local aw = Awaken.idOf(h.class)
-		local row = DpsLog.row(h, Hero.power(h), aw ~= nil and (h.skills[aw] or 0) > 0, dps, os.time())
-		if not row then
-			return false
-		end
-		local key = Rank.charKey(uid, cid)
-		return Store.dpsAdd(require(lune.sim.guildWar).weekOf(os.time()), h.class, function(old)
-			return DpsLog.put(old, key, row)
-		end)
-	end
-	-- 레이드 보스 기록(2026-11-29 사용자: "보스에서 찍히는 dps도 수집해야하고 우리가 밸런스패치할수있는 근거자료를 계속수집해야해 다른 상용rpg처럼" — shared sim/bossLog.luau):
-	--  주간 보스(노말 · 하드 · 연습)의 싸움이 끝날 때 한 번 — kind = "clear" 격파 · "fail" 시간 초과 · "quit" 싸우던 방이 비었다(모두 나갔다 · 데스 카운트를 다 썼다).
-	--  격파면 그 자리의 사람마다 한 줄(그 주 · 보스 · 난이도 · 직업의 문서 — 캐릭터마다 가장 높은 것) + 스킬의 몫(늘 더한다). 끝날 때마다 판의 문서에 한 판.
-	--  적지 않는 것: 아무도 치지 않은 방 · 관리자의 피해 배율 / 무적이 한 번이라도 있었던 판(통째로 — 시간이 진짜가 아니다: wk.taint) · 손님 · 봇의 줄. 보기 = 관리 창 「보스 DPS」 탭(onAdmin "boss")
-	function World.bossLog(room, here, kind: string): boolean
-		local wk = room and room.weekly
-		if not wk or wk.logged then
-			return false
-		end
-		wk.logged = true
-		if not wk.hit0 or wk.taint or not Store.logAdd then
-			return false
-		end
-		local BossLog = require(lune.sim.bossLog)
-		local Awaken = require(lune.sim.awaken)
-		local now = os.time()
-		local week = require(lune.sim.weekly).weekOf(now)
-		local secs = BossLog.secs(wk)
-		local stats = wk.stats or {}
-		local deaths = 0
-		for _, st in stats do
-			deaths += tonumber(st.deaths) or 0
-		end
-		local classes, people, byClass = {}, {}, {}
-		if kind == "clear" then
-			for _, s in here do
-				if s.hero and not isBot(s.player) then
-					table.insert(people, s)
-					table.insert(classes, s.hero.class)
-				end
-			end
-			for _, s in people do
-				local h = s.hero
-				local st = stats[tostring(h.id)]
-				local uid, cid = s.player and s.player.UserId, s.cid
-				if st and not s.guest and typeof(uid) == "number" and typeof(cid) == "number" then
-					local aw = Awaken.idOf(h.class)
-					local list = byClass[h.class] or {}
-					byClass[h.class] = list
-					table.insert(list, {
-						key = Rank.charKey(uid, cid),
-						row = BossLog.row(h, Hero.power(h), aw ~= nil and (h.skills[aw] or 0) > 0, st, secs, #people, wk.practice, now),
-						sk = if typeof(st.sk) == "table" then table.clone(st.sk) else nil,
-					})
-				end
-			end
-		end
-		local ev = { kind = kind, secs = secs, deaths = deaths, classes = classes, practice = wk.practice == true, dp = if wk.dp then table.clone(wk.dp) else nil } -- dp = 쓰러뜨린 패턴마다의 수(2026-11-29)
-		local boss, mode = wk.boss, wk.mode
-		task.spawn(function()
-			for class, list in byClass do
-				pcall(Store.logAdd, BossLog.docName(week, boss, mode, class), function(old)
-					return BossLog.put(old, list)
-				end)
-			end
-			pcall(Store.logAdd, BossLog.runName(week, boss, mode), function(old)
-				return BossLog.run(old, ev)
-			end)
-		end)
-		return true
-	end
-	-- 안전망(2026-11-24 밤 — 사용자: "길드보스 그냥 들어가서 무한으로 패는거면 무슨 기준으로 랭킹을 상정한다는거야 1분이나 이렇게 시간제한을 걸어야"):
-	--  방의 시계(sim/room.luau의 self.gb — 첫 타격부터 time초 · 치지 않아도 wait초 뒤부터)가 어떤 까닭으로든 끝을 알리지 못해도, 들어간 지 time + wait + 10초가 지나면
-	--  그때까지의 합으로 기록을 적고 들어온 자리로 돌려보낸다. 1초마다 World.stepSession이 부른다
-	function World.gbossGuard(s)
-		if not s.gbAt or not s.hero or typeof(s.scene) ~= "string" or SCENES.base(s.scene) ~= "in_gboss" then
-			return
-		end
-		local B = require(lune.data["guildwar.generated"]).boss
-		if World.now - s.gbAt < B.time + B.wait + 10 then
-			return
-		end
-		s.gbAt = nil
-		World.gbossFinish(s)
-		local to, x, y = World.gbossOut(s)
-		moveTo(s, to, x, y)
-	end
-	function World.gbossStep(key, room, here)
-		local g = room.gb
-		for _, s in here do
-			s.gbSum = g.sum
-			World.gbossOwnOnly(s) -- (남이 건 버프가 어떤 길로든 들어왔으면 걷는다 — 2026-12-08)
-		end
-		if g.t < g.time or g.done then
-			return
-		end
-		g.done = true
-		for _, s in here do
-			World.gbossFinish(s)
-			local to, x, y = World.gbossOut(s)
-			moveTo(s, to, x, y)
-		end
-	end
-	function World.guildBuff(s, id, pow, dur)
-		local h = s.hero
-		Buffs.give(h, id, pow, h.x, h.y)
-		if h.buffs[id] then
-			h.buffs[id].t, h.buffs[id].dur = dur, dur
-		end
-		sendSelf(s)
-		sendBuffs(s)
-	end
-	require(script.Parent.guildWar).start({
-		inTown = function(s)
-			return typeof(s.scene) == "string" and SCENES.base(s.scene) ~= "ct_guild" and SCENES.base(s.scene) ~= "in_gboss" and Town.is(s.scene)
-		end,
-		enterBoss = function(s)
-			World.gbossEnter(s)
-		end,
-		giveBuff = function(s, id, pow, dur)
-			World.guildBuff(s, id, pow, dur)
-		end,
-		filtered = filtered,
-	})
-	Net.OnServer("GuildWar", Analytics.wrap("GuildWar", function(player, action, a, b)
-		local s = sessions[player]
-		if not s or s.shop then
-			return nil
-		end
-		return require(script.Parent.guildWar).onRemote(s, action, a, b)
-	end, World.session))
 	Net.OnServer("Friend", Analytics.wrap("Friend", function(player, action, a)
 		local s = sessions[player]
 		if not s or s.shop then
@@ -5613,13 +5360,8 @@ function World.start()
 		end
 		return require(script.Parent.friend).onRemote(s, action, a)
 	end, World.session))
-	Net.OnServer("Guild", Analytics.wrap("Guild", function(player, action, a, b)
-		local s = sessions[player]
-		if not s or s.shop then
-			return nil
-		end
-		return require(script.Parent.guild).onRemote(s, action, a, b)
-	end, World.session))
+	-- 길드 하우스 · 길드 · 길드 보스 · 싸움의 기록(dpsLog · bossLog) → server/lune/modules/guildOps.luau(2026-12-14 S748)
+	GuildOps.bind(Net)
 	Net.OnServer("Item", Analytics.wrap("Item", ItemOps.onItem, World.session))
 	Net.OnServer("Party", onParty)
 	Net.OnServer("Quest", Analytics.wrap("Quest", QuestOps.onQuest, World.session))
