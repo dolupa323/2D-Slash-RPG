@@ -2298,6 +2298,8 @@
                     토벌에서 나와 서는 곳(riftExitSpot) · 옮기기(moveTo · World.moveGroup)는 다른 곳도 써서 world.luau에 남겼다. 전체 1,059,527개 실패 0.
                   · ⑫ Studio에서만 듣는 확인용 명령(onDebug — 192줄) → server/lune/modules/debugOps.luau. world.luau 5,497 → 5,310줄. 원래 줄과 한 글자도 다르지 않다.
                     「Studio인가」(inStudio)는 World.start도 써서 world.luau에 남겼다. 전체 1,059,724개 실패 0.
+                  · ⑬ 파티(onParty와 World.partyShut · placeFor · partyWho · sameParty · sceneOf — 121줄) → server/lune/modules/partyOps.luau. world.luau 5,310 → 5,193줄.
+                    원래 줄과 다른 곳: World 값 · 함수의 정의 줄 일곱뿐. 파티에서 빼기(partyLeave)는 나가기 · 접속 끊김이 같이 써서 world.luau에 남겼다. 전체 1,059,997개 실패 0.
                   · 덤으로 찾아 고친 것(시험 도구): 「전역 이름」 검사(정의되지 않은 이름 — run.py)가 꼬리표가 붙은 명령 줄(L12: …)을 건너뛰어 일부 이름을 보지 못했다 → 본다.
                     고친 뒤 프로젝트 전체에서 새로 나온 것 0(옮기던 파일의 두 이름만 — 넘김에 더함).
                   · 시험: 30 · 157 · 71 · 184 · 208 · 214 · 216 · 전체 1,059,649개 실패 0.
