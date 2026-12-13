@@ -14,6 +14,7 @@
 --  ⑬ 걷다가 보스에게 끌려가면 끌려간 자리에 있다(도로 튕겨 나오지 않는다 — 2026-12-13 S743)
 --  ⑭ 주울 수 없는 것(남이 떨군 것 · 파티원의 퀘스트 물건 · 가득 찬 가방에 못 넣는 장비)에 펫이 달려가지 않는다 · Z 키는 그 뒤의 달돈을 줍는다 · 폰의 단추는 곁의 문 · 주민이 먼저다(2026-12-13 S743)
 --  ⑮ 퀘스트를 받는 마지막 장에서 ↑를 쉬지 않고 눌러도 같은 퀘스트를 다시 권하지 않는다(서버의 답이 오기 전 — 2026-12-13 S744 디버그 AI가 찾음)
+--  ⑯ 들를 맵에 선 채로 받은 퀘스트는 받자마자 「들르기」가 된다(백석 대광장의 가람이 주는 「수문 너머」 — 2026-12-13 S745 디버그 AI가 찾음)
 local g = SCREEN_GAME({ seed = 276, who = "mooni", levels = { mooni = 120, riven = 150 } })
 local rig, state, World, SCENES, Weekly, Windows, Stage, Input = g.rig, g.state, g.World, g.SCENES, g.Weekly, g.Windows, g.Stage, g.Input
 local session = g.session
@@ -671,6 +672,43 @@ do
 		end
 		settle()
 	end
+end
+
+-- ⑯ 들를 맵에 선 채로 받는다(2026-12-13 S745 디버그 AI가 찾음): 「수문 너머」(백석 대광장에 가기)를 주는 가람은 백석 대광장에 서 있다(윤슬 호수의 가람은
+--  「주민은 제 지역의 퀘스트만」이라 주지 않는다 — 배로 먼저 건너온다). 그 전에는 받은 뒤 0/1 그대로라 맵을 나갔다 다시 들어와야 했다
+do
+	local Quests = g.sreq("ReplicatedStorage/shared/lune/sim/quests")
+	local s = session()
+	local h = s.hero
+	local lv0, q0 = h.level, table.clone(h.quests)
+	h.level = 160
+	for _, d in g.sreq("ReplicatedStorage/shared/lune/data/quests.generated").list do
+		if d.lv < 160 and d.kind == "main" then
+			h.quests[d.id] = h.quests[d.id] or { done = true, c = {} }
+		end
+	end
+	h.quests.r6m1 = nil
+	World.jump(ME, "r6t")
+	settle()
+	expect(Quests.state(h.quests, h.level, "r6m1") == "open", "「수문 너머」를 받을 수 있다")
+	local guard = nil
+	for _, n in SCENES.scenes.r6t.npcs do
+		guard = if n.id == "lakeguard" then n else guard
+	end
+	expect(guard ~= nil, "백석 대광장에 가람이 있다")
+	if guard then
+		s.trust = true
+		h.x, h.y = guard.x + 4, guard.y
+		state.body.x, state.body.y, state.body.vx, state.body.vy = guard.x + 4, guard.y, 0, 0
+		rig.run(0.5)
+		rig.from(ME, "Quest", "accept", "r6m1")
+		rig.run(1)
+		eq(Quests.state(h.quests, h.level, "r6m1"), "ready", "백석 대광장에서 받자마자 「백석 대광장에 가기」가 되어 돌려줄 수 있다")
+		expect(state.quests.r6m1 ~= nil and state.quests.r6m1.c[1] == 1, "화면의 퀘스트도 1/1")
+	end
+	h.level, h.quests = lv0, q0
+	World.jump(ME, "town")
+	settle()
 end
 
 -- 오류가 하나도 없다

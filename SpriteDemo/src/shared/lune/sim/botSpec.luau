@@ -6,8 +6,8 @@
 --   직업을 안 적으면 리븐(제가 정한 것) · 레벨을 안 적으면 임시 캐릭터의 처음 레벨(Lv.22쯤).
 local BotSpec = {}
 
-BotSpec.MODES = { quest = "퀘스트", hunt = "사냥", tour = "맵 돌기" }
-BotSpec.ORDER = { "quest", "hunt", "tour" }
+BotSpec.MODES = { quest = "퀘스트", hunt = "사냥", tour = "맵 돌기", content = "콘텐츠" } -- content = 던전 · 토벌 · 주간 보스(2026-12-13 S745)
+BotSpec.ORDER = { "quest", "hunt", "tour", "content" }
 BotSpec.CLASS = "riven"
 
 -- LuneGuest의 글 → (직업 또는 "new" · "select", 레벨, 모드). 못 읽으면 nil

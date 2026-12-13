@@ -159,6 +159,13 @@ function Navi.aim(sceneKey: string, x: number, y: number, target, book, mobs: an
 	if not here then
 		local path = Navi.path(sceneKey, target.scene, book)
 		if not path or not path[2] then
+			-- 들어온 곳으로만 나가는 방(개인 연무장 — 「밖으로」 문의 행선지가 "@home"이라 문 길로 셈하지 못한다): 그 문을 가리킨다(나가면 거기서 다시 셈한다).
+			--  전에는 화살표가 뜨지 않았다(2026-12-13 S745 디버그 AI가 찾음 — 맵 돌기가 연무장에 들어가 54분 동안 나오지 못했다)
+			for _, p in SCENES.scenes[sceneKey].portals or {} do
+				if p.to == "@home" and Quests.portalOpen(book, p) then
+					return p.x, p.y, "portal", p
+				end
+			end
 			return nil
 		end
 		for _, p in SCENES.scenes[sceneKey].portals do

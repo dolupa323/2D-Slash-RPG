@@ -3759,6 +3759,9 @@ local function onQuest(player, action: string, id: any)
 				for npc in h.bond.met do
 					Quests.onMeet(h.quests, npc) -- 받기 전에 이미 인사를 나눈 사람(「항구의 첫날」의 만나기 — 2026-10-16)
 				end
+				-- 들를 맵에 선 채로 받았다: 받자마자 「들르기」가 된다(들르기는 맵에 들어설 때만 셌다).
+				--  (2026-12-13 S745 디버그 AI가 찾음 — 「수문 너머」(백석 대광장에 가기)는 백석 대광장의 가람이 준다: 받은 뒤 0/1 그대로 · 길찾기 화살표도 없어 맵을 나갔다 와야 했다)
+				Quests.onVisit(h.quests, s.scene)
 			end
 		end
 	elseif action == "complete" then

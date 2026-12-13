@@ -32,16 +32,70 @@ do
 end
 
 local RUN = BOT_RUN
-local g = SCREEN_GAME({ seed = SCREEN_SEED or 286, who = SCREEN_WHO or "riven", long = true, levels = { axion = 30, riven = 30, reaper = 30, salamander = 30, mooni = 30 } })
+local LV = if RUN and RUN.level then math.clamp(RUN.level, 1, 200) else 30
+local g = SCREEN_GAME({ seed = SCREEN_SEED or 286, who = SCREEN_WHO or "riven", long = true, levels = { axion = LV, riven = LV, reaper = LV, salamander = LV, mooni = LV } })
 local rig, state, World, SCENES = g.rig, g.state, g.World, g.SCENES
 local Bot = g.creq("Client/lune/debugBot")
+-- 어디서 시작하나(길게 돌릴 때 — LUNE_BOT의 넷째 칸): 장면 이름이면 거기 · 지역(r5)이면 그 지역에서 처음 받을 퀘스트를 주는 사람이 선 맵
+if RUN and RUN.at then
+	local at = RUN.at
+	if not SCENES.scenes[at] then
+		local Quests = g.sreq("ReplicatedStorage/shared/lune/sim/quests")
+		local QD = g.sreq("ReplicatedStorage/shared/lune/data/quests.generated")
+		local first = nil
+		for _, q in QD.list do
+			if q.playable and tostring(q.region) == at and Quests.state(state.quests or {}, state.me.level, q.id) == "open" and (first == nil or q.lv < first.lv) then
+				first = q
+			end
+		end
+		local keys = {}
+		for key, sc in SCENES.scenes do
+			if typeof(key) == "string" and not string.find(key, "#", 1, true) and not sc.ship then -- (배 · 비행선의 갑판에서는 시작하지 않는다 — 떠나지 않는 배에 선다)
+				table.insert(keys, key)
+			end
+		end
+		table.sort(keys)
+		local where, spare = nil, nil
+		for _, key in keys do
+			local sc = SCENES.scenes[key]
+			for _, n in sc.npcs or {} do
+				if first and n.id == first.giver and (where == nil or tostring(sc.region) == at) then
+					where = key
+				end
+			end
+			if not spare and tostring(sc.region) == at and sc.npcs and #sc.npcs > 0 then
+				spare = key
+			end
+		end
+		where = where or spare
+		print(("[시작] %s의 첫 퀘스트 %s → %s"):format(at, first and first.name or "없음", tostring(where)))
+		at = where
+	end
+	if at then
+		World.jump(rig.player, at)
+		rig.run(3)
+	end
+end
 local errors0 = #rig.order
 
 local function play(bot, secs: number)
+	if RUN and RUN.trace and not bot.traced then
+		bot.traced = true
+		local line0 = bot.line
+		bot.line = function(self, text)
+			print(("  %d:%02d %s"):format(self.t // 60, self.t % 60, text))
+			return line0(self, text)
+		end
+	end
 	for i = 1, secs do
 		rig.run(1)
 		if i % 15 == 0 then
 			bot:drawPanel()
+		end
+		-- LUNE_BOT_TRACE=초: 그 간격마다 AI가 무엇을 · 어디서(그 사이의 일 줄도)
+		if RUN and RUN.trace and i % RUN.trace == 0 then
+			local b = state.body
+			print(("~ %d:%02d %s (%d, %d)%s Lv.%s · %s"):format(i // 60, i % 60, tostring(state.sceneKey), b.x, b.y, if b.ground then "" else " 공중", tostring(state.me and state.me.level), bot.doing))
 		end
 	end
 end
@@ -56,6 +110,7 @@ end
 
 if RUN then
 	local bot = Bot.start(state, RUN.mode, {})
+	bot.weekMode = if RUN.hard then "hard" else "normal"
 	play(bot, RUN.secs)
 	print(bot:report())
 	eq(bot:issueCount(), 0, "디버그 AI가 적은 이상한 것: " .. issues(bot))

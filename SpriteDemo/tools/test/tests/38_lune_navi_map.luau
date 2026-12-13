@@ -332,6 +332,22 @@ do
 			end
 		end
 	end
+	-- 들어온 곳으로만 나가는 방(개인 연무장 — 「밖으로」 문의 행선지가 「@home」): 길이 없어도 그 문을 가리킨다
+	-- (2026-12-13 S745 디버그 AI가 찾음 — 연무장 안에서는 화살표가 뜨지 않아 맵 돌기가 54분 동안 나오지 못했다)
+	for key, sc in SCENES.scenes do
+		local exit = nil
+		for _, p in sc.portals or {} do
+			if p.to == "@home" then
+				exit = p
+			end
+		end
+		if exit then
+			local _, _, kind4, door4 = Navi.aim(key, 100, 176, { scene = "town", kind = "npc", npc = "elder" }, done, {})
+			expect(kind4 == "portal" and door4 == exit, ("%s 안에서는 「%s」 문을 가리킨다"):format(key, tostring(exit.label)))
+			local arrow4 = Navi.arrowTo({ scene = "town", kind = "npc", npc = "elder" }, key, 100, 176, done, {})
+			expect(arrow4 ~= nil and arrow4.dir ~= nil, ("%s 안에서도 화살표가 뜬다"):format(key))
+		end
+	end
 end
 
 -- 방향: 멀면 왼쪽 · 오른쪽, 가로로 다 왔으면 위 · 아래, 문 · 주민 앞이면 ↑(enter), 그 몬스터 곁이면 거둔다

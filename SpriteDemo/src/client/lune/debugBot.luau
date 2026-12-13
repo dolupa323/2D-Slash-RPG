@@ -8,9 +8,10 @@
 --   뜀 = 그 길의 움직임(ui/naviMesh.luau의 길 — 뛰는 쪽 · 누르는 시간 · 2단) · 대화 = ↑(고르는 말이면 돌려줄 것 → 받을 것) · 싸움 = 그 직업의 사냥기 · 보스기 키 ·
 --   줍기 = Z · 물약 = 체력 35% 아래 · 쓰러지면 「마을로」 · 창이 열리면 닫는다.
 --  할 일: quest = 퀘스트를 차례로(돌려줄 것 → 하는 것 → 받을 것 — 없으면 사냥) · hunt = 이 맵에서 사냥 · tour = 갈 수 있는 맵을 모두 문으로 걸어 돌며 맵마다 잠깐 싸운다.
+--   content = 들어갈 수 있는 던전 · 토벌 · 주간 보스(보통 · 하드)를 차례로 — 문 · 토벌대장 앞에서 ↑ → 창의 「입장」 → 안에서 싸운다 → 돌아오면 다음 것(결과 = 보상 · 쓰러짐 · 거절의 까닭).
 --  적는 것(이상한 것): 오류(화면 · 서버) · 같은 자리에서 못 움직임 · 화살표가 좌우로 오락가락 · 몸이 벽 속 · 맵 밖 · 한 장에 멀리 옮겨짐 · 서버가 자리를 되돌림 ·
 --   퀘스트가 오래 진행되지 않음 · 갈 길이 없음 → 화면 왼쪽의 판 · Studio의 출력 창([디버그 AI] 줄 — 이상한 것은 노란 줄).
---  하지 않는 것: 스킬 · 능력치 찍기 · 장비 바꾸기 · 상점 · 던전의 문(창이 열리면 닫는다) · 캐릭터 만들기(LuneGuest = "new"면 그 화면은 사람이 넘긴다).
+--  하지 않는 것: 스킬 · 능력치 찍기 · 장비 바꾸기 · 상점 · 피하기 · 파티 · 콘텐츠 밖에서 뜬 창(닫는다) · 캐릭터 만들기(LuneGuest = "new"면 그 화면은 사람이 넘긴다).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Players = game:GetService("Players")
@@ -32,6 +33,9 @@ local Windows = require(script.Parent.ui.windows)
 local CineView = require(script.Parent.cineView)
 local DeathBox = require(script.Parent.ui.deathBox)
 local Effects = require(script.Parent.effects)
+local Rift = require(lune.sim.rift)
+local Weekly = require(lune.sim.weekly)
+local Daily = require(lune.sim.daily)
 
 local T = 16
 local RULES = COMBAT.rules
@@ -61,6 +65,8 @@ Bot.TUNE = {
 	mobStall = 12,
 	mobSkip = 20,
 	lines = 8,
+	contentMax = 900, -- 던전 · 토벌 · 주간 보스 안에서 이만큼(초) 넘게 끝나지 않으면 적는다(보상의 방 · 쓰러진 것은 빼고 — AI가 가장 느렸던 것: 액시온 Lv.200 모래 거상 611초 · 2026-12-13 S745)
+	dodgeHp = 0.5, -- 체력이 이만큼 아래일 때만 보스의 예고에 물러선다
 }
 Bot.active = nil :: any -- 지금 도는 AI(하나뿐)
 
@@ -74,6 +80,8 @@ end
 local function questName(id: any): string
 	if typeof(id) == "string" and string.sub(id, 1, 4) == "map:" then
 		return sceneName(string.sub(id, 5)) .. "에 가기"
+	elseif typeof(id) == "string" and string.sub(id, 1, 8) == "content:" then
+		return "콘텐츠 " .. string.sub(id, 9)
 	end
 	local def = Quests.def(id)
 	return if def then ("「%s」"):format(def.name) else tostring(id)
@@ -95,7 +103,8 @@ function Bot.new(state, mode: string)
 	self.plan = nil :: any
 	self.skip = {} :: { [string]: boolean }
 	self.visited = {} :: { [string]: number }
-	self.stats = { kills = 0, quests = 0, maps = 0, deaths = 0, levels = 0, warps = 0, errors = 0, bagFull = 0 }
+	self.stats = { kills = 0, quests = 0, maps = 0, deaths = 0, levels = 0, warps = 0, errors = 0, bagFull = 0, lost = 0 }
+	self.lostList = {} :: { [string]: boolean } -- 세 번 쓰러져 미룬 퀘스트
 	self.anchorX, self.anchorY, self.stillT = nil :: number?, nil :: number?, 0
 	self.flipsAt = {} :: { number }
 	self.lastSide = nil :: string?
@@ -106,6 +115,7 @@ function Bot.new(state, mode: string)
 	self.doneSet = {} :: { [string]: boolean }
 	self.dropSkip = {} :: { [any]: boolean }
 	self.mobSkip = {} :: { [any]: number }
+	self.results = {} :: { any } -- 콘텐츠의 결과(차례대로)
 	for id, st in state.quests or {} do
 		if st.done then
 			self.doneSet[id] = true
@@ -175,6 +185,14 @@ function Bot:report(): string
 		("디버그 AI %s · %d분 %d초 · 처치 %d · 퀘스트 완료 %d · 레벨업 %d · 들른 맵 %d · 쓰러짐 %d"):format(BotSpec.MODES[self.mode] or self.mode, math.floor(self.t / 60), math.floor(self.t % 60), s.kills, s.quests, s.levels, s.maps, s.deaths),
 		("이상한 것 %d가지"):format(#self.order),
 	}
+	if s.lost > 0 then
+		local names = {}
+		for key in self.lostList do
+			table.insert(names, questName(key))
+		end
+		table.sort(names)
+		table.insert(out, 2, ("세 번 쓰러져 미룬 퀘스트 %d개(AI가 이기지 못함 — 피하기가 서툴다): %s"):format(s.lost, table.concat(names, " · ")))
+	end
 	if s.bagFull > 0 then
 		-- 게임은 맞게 막았다(보상이 가방에 들어가지 않는다 — 사람이면 가방을 비운다). AI는 가방을 비우지 않아 그 퀘스트를 미뤘다
 		table.insert(out, 2, ("가방이 가득 차 돌려주지 못하고 미룬 퀘스트 %d번(게임은 맞게 막음 — AI는 가방을 비우지 않는다)"):format(s.bagFull))
@@ -182,6 +200,12 @@ function Bot:report(): string
 	for _, key in self.order do
 		local r = self.issues[key]
 		table.insert(out, ("  · %s ×%d — %s · %s"):format(r.kind, r.n, sceneName(r.scene), r.first))
+	end
+	if #self.results > 0 then
+		table.insert(out, ("콘텐츠 %d가지:"):format(#self.results))
+		for _, j in self.results do
+			table.insert(out, ("  - %s(%s) — %s · %d초"):format(j.name, j.id, j.result, j.secs))
+		end
 	end
 	return table.concat(out, "\n")
 end
@@ -193,7 +217,8 @@ function Bot:mobList()
 	if mv and mv.mobs then
 		for id, m in mv.mobs do
 			if m.state ~= "gone" and m.state ~= "dead" and m.info and (self.mobSkip[id] or 0) <= self.t then
-				table.insert(out, { id = id, kind = m.info.kind, x = m.x, y = m.info.y, hp = m.hp })
+				local def = COMBAT.mobs[m.info.kind]
+				table.insert(out, { id = id, kind = m.info.kind, x = m.x, y = m.info.y, hp = m.hp, state = m.state, boss = def ~= nil and def.story ~= nil })
 			end
 		end
 	end
@@ -212,6 +237,16 @@ local function nearest(list, x: number, y: number, kind: string?)
 	return best
 end
 
+-- 들어온 곳으로만 나가는 방(개인 연무장 — 문의 행선지가 "@home")인가
+local function homeExit(scene): boolean
+	for _, p in scene.portals or {} do
+		if p.to == "@home" then
+			return true
+		end
+	end
+	return false
+end
+
 -- 이상한 것을 잰다(장마다)
 function Bot:watch(dt: number)
 	local st = self.state
@@ -220,6 +255,9 @@ function Bot:watch(dt: number)
 	local scene = SCENES.scenes[baseOf(key)]
 	if key ~= self.scene then
 		self.scene, self.sceneAt = key, self.t
+		if scene and not homeExit(scene) then
+			self.outside = baseOf(key) -- 마지막으로 선 「보통 맵」(들어온 곳으로만 나가는 방에서는 여기서부터 길을 셈한다)
+		end
 		self.anchorX, self.lastX = nil, nil
 		self.stillT, self.wallT = 0, 0
 		table.clear(self.flipsAt)
@@ -245,7 +283,7 @@ function Bot:watch(dt: number)
 		return
 	end
 	-- 한 장에 멀리(문 · 기술 · 서버가 되돌린 것이 아닌데): 맵을 막 바꾼 1초는 빼고
-	if self.lastX and not st.skill and self.t - (self.sceneAt or 0) > 1 and math.abs(b.x - self.lastX) + math.abs(b.y - self.lastY) > Bot.TUNE.jumpBig then
+	if self.lastX and not st.skill and self.t - (self.sceneAt or 0) > 1 and self.t - (self.movedAt or -10) > 1 and math.abs(b.x - self.lastX) + math.abs(b.y - self.lastY) > Bot.TUNE.jumpBig then
 		self:issue("한 장에 멀리 옮겨짐", ("(%d, %d) → (%d, %d)"):format(self.lastX, self.lastY, b.x, b.y))
 	end
 	self.lastX, self.lastY = b.x, b.y
@@ -335,6 +373,9 @@ function Bot:toKey(key: string, label: string)
 		return { dir = "lost" }
 	end
 	self.doing = ("%s → %s"):format(label, arrow.dir)
+	if arrow.what == "here" then
+		return { dir = "none", here = true } -- (배 · 비행선의 갑판: 닿기를 기다린다)
+	end
 	if arrow.what == "mob" and arrow.dir == "none" then
 		return { dir = "fight", mob = nearest(mobs, arrow.x, arrow.y, nil) }
 	end
@@ -368,6 +409,50 @@ function Bot:hunt(label: string)
 	return { dir = arrow.dir, edge = arrow.edge }
 end
 
+-- 할 것이 없을 때: 내 레벨에 맞는 사냥터로 가서 잡는다(퀘스트가 없을 때 · 콘텐츠를 다 돌았을 때 — 한 곳)
+function Bot:goHunt(why: string)
+	local place = self:huntPlace()
+	if place and baseOf(self.state.sceneKey) ~= place then
+		self.goalKey = "map:" .. place
+		return self:toKey(self.goalKey, why .. " — 사냥터로 " .. sceneName(place))
+	end
+	return self:hunt(why .. " — 사냥")
+end
+
+-- 내 레벨에 맞는 사냥터: 몬스터 레벨이 내 레벨 + 2를 넘지 않는 가장 높은 맵(같으면 가까운 것) — 레벨이 바뀔 때만 다시 고른다
+function Bot:huntPlace(): string?
+	local st = self.state
+	local level = st.me.level
+	if self.placeLv == level and self.place and not self.skip["map:" .. self.place] then
+		return self.place
+	end
+	local cur = baseOf(st.sceneKey)
+	local here = SCENES.scenes[cur]
+	if here and homeExit(here) and self.outside then
+		cur = self.outside
+	end
+	local best, bestLv, bestLen = nil, -1, math.huge
+	for key, sc in SCENES.scenes do
+		if typeof(key) == "string" and not string.find(key, "#", 1, true) and sc.mobs and #sc.mobs > 0 and not (sc.rift or sc.dungeon or sc.jail or sc.tut or sc.race or sc.vista or sc.story or sc.rest or sc.dojo) and not (sc.bosses and #sc.bosses > 0) and not self.skip["map:" .. key] then
+			local lv = 0
+			for _, m in sc.mobs do
+				lv = math.max(lv, m.lv or 0)
+			end
+			if lv <= level + 2 and lv >= bestLv - 2 then
+				local path = Navi.path(cur, key, st.quests)
+				if path and (lv > bestLv + 2 or #path < bestLen) then
+					best, bestLv, bestLen = key, lv, #path
+				end
+			end
+		end
+	end
+	self.place, self.placeLv = best, level
+	if best then
+		self:line(("사냥터: %s(몬스터 Lv.%d)"):format(sceneName(best), bestLv))
+	end
+	return best
+end
+
 -- 갈 수 있는 맵을 모두(가까운 것부터) — 맵마다 잠깐 싸우고 다음 맵으로
 function Bot:tour()
 	local st = self.state
@@ -382,9 +467,13 @@ function Bot:tour()
 	end
 	if not self.tourGoal or self.visited[self.tourGoal] or self.skip["map:" .. self.tourGoal] then
 		local best, bl = nil, math.huge
-		for key in SCENES.scenes do
-			if typeof(key) == "string" and not string.find(key, "#", 1, true) and not self.visited[key] and not self.skip["map:" .. key] then
-				local path = Navi.path(cur, key, st.quests)
+		local here = SCENES.scenes[cur]
+		local from = if here and homeExit(here) and self.outside then self.outside else cur -- (연무장 안: 들어온 맵에서부터 — 길찾기는 「밖으로」 문을 가리킨다)
+		for key, sc in SCENES.scenes do
+			-- (던전 · 토벌의 방은 문 앞의 창으로 들어간다 — 「콘텐츠」가 한다. 감옥 · 꿈 · 달리기 판 · 풍경도 걸어 들어가는 맵이 아니다)
+			local walkIn = not (sc.rift or sc.dungeon or sc.jail or sc.tut or sc.race or sc.vista)
+			if typeof(key) == "string" and walkIn and not string.find(key, "#", 1, true) and not self.visited[key] and not self.skip["map:" .. key] then
+				local path = Navi.path(from, key, st.quests)
 				if path and #path < bl then
 					best, bl = key, #path
 				end
@@ -405,6 +494,298 @@ function Bot:tour()
 	return self:toKey(self.goalKey, "맵 돌기 " .. sceneName(self.tourGoal))
 end
 
+-- ---------- 콘텐츠(던전 · 토벌 · 주간 보스 — 2026-12-13 S745) ----------
+--  사용자 2026-12-13: "디버그 ai로 전지역 전컨탠츠 탐색하고 문제찾아서고쳐"
+--  사람이 하는 그대로: 그 문(던전 · 보스) · 토벌대장 앞까지 길찾기로 걸어가 ↑ → 뜬 창의 「입장」과 같은 일(창의 ctx.riftDo · ctx.weekDo) → 안에서 싸운다 → 끝나 돌아오면 다음 것.
+--  들어갈 수 있는 것만 고른다(퀘스트 · 레벨 — 오늘 · 이번 주에 이미 했는가 · 아직 출현하지 않았는가는 서버의 거절로 안다). 결과 = 보상(서버의 RiftPay · WeekPay) · 쓰러짐 · 거절의 까닭
+local function doorAt(scene: string, field: string, id: string, x: number?, y: number?): (number?, number?)
+	local sc = SCENES.scenes[scene]
+	if not sc then
+		return nil, nil
+	end
+	for _, p in sc.portals or {} do
+		if p[field] == id then
+			return p.x, p.y
+		end
+	end
+	if x then
+		return x, y or sc.spawn.y
+	end
+	return nil, nil
+end
+function Bot:contentJobs()
+	local st = self.state
+	local book, level = st.quests or {}, st.me.level
+	local jobs = {}
+	-- 일일 의뢰(게시판마다 — 열리는 레벨부터)
+	local boards = {}
+	for region, board in Daily.DATA.boards do
+		if level >= math.max(Daily.FROM, board.from or 0) then
+			table.insert(boards, { region = region, board = board })
+		end
+	end
+	table.sort(boards, function(a, b)
+		return (a.board.from or 0) < (b.board.from or 0)
+	end)
+	for _, e in boards do
+		table.insert(jobs, { kind = "daily", id = "daily_" .. e.region, region = e.region, name = "일일 의뢰 " .. tostring(e.board.name) .. "(" .. e.region .. ")", scene = e.board.scene, npc = e.board.npc, win = "daily" })
+	end
+	for _, t in Rift.DUNGEON.tiers do
+		local q = book[t.quest]
+		if q and q.done and level >= t.lv and level <= t.lvMax and t.door then
+			local x, y = doorAt(t.door.scene, "dungeon", t.id, t.door.x, t.door.y)
+			if x then
+				table.insert(jobs, { kind = "dungeon", id = t.id, name = t.name, scene = t.door.scene, x = x, y = y, win = "dungeon" })
+			end
+		end
+	end
+	local top = nil
+	for _, t in Rift.DATA.tiers do
+		if level >= t.lv then
+			top = t
+		end
+	end
+	if top then
+		table.insert(jobs, { kind = "rift", id = top.id, name = top.name, scene = Rift.DATA.scene, npc = Rift.DATA.npc, win = "rift" })
+	end
+	for _, b in Weekly.DATA.bosses do
+		local q = book[b.quest]
+		if q and q.done and b.door then
+			-- 보스 하나는 한 주에 한 번(보통 · 하드 어느 것이든): 하드가 있고 self.weekMode == "hard"면 하드, 아니면 보통
+			local want = if self.weekMode == "hard" and b.hard and level >= b.hard.need then "hard" else "normal"
+			for _, mode in { want } do
+				local m = b[mode]
+				if m and level >= m.need then
+					local x, y = doorAt(b.door.scene, "weekly", b.id, b.door.x, nil)
+					if x then
+						table.insert(jobs, { kind = "week", id = b.id, mode = mode, name = tostring(b.name) .. (if mode == "hard" then " 하드" else ""), scene = b.door.scene, x = x, y = y, win = "weekly" })
+					end
+				end
+			end
+		end
+	end
+	return jobs
+end
+
+-- 콘텐츠 하나를 끝낸다(결과를 적는다)
+function Bot:endJob(result: string)
+	local job = self.job
+	if not job then
+		return
+	end
+	job.result = result
+	job.secs = if job.inAt then math.floor(self.t - job.inAt) else 0
+	if Windows.isOpen(job.win) then
+		Windows.close(job.win) -- (거절된 창이 남으면 다음 것을 그 창으로 묻게 된다 — 문 앞이 아니라고 거절)
+	end
+	table.insert(self.results, job)
+	self:line(("콘텐츠 %s — %s(%d초)"):format(job.name, result, job.secs))
+	self.job = nil
+	self.goalKey = nil
+end
+
+-- 일일 의뢰 하나의 게시판: 게시판 앞에서 ↑ → 창에서 받을 것은 받고 · 다 한 것은 돌려준다 → 하는 중인 의뢰는 길찾기(daily:지역:번호)로 가서 잡는다 → 다 하면 게시판으로
+function Bot:dailyJob(job)
+	local st = self.state
+	local view = st.daily and st.daily.boards and st.daily.boards[job.region]
+	local tasks = view and view.tasks
+	if job.pressed and Windows.isOpen("daily") then
+		self.doing = "일일 의뢰 — 게시판"
+		if not tasks or job.busy then
+			return { dir = "none" } -- (서버의 의뢰 · 답을 기다린다)
+		end
+		local todo = {}
+		for i, t in tasks do
+			if t.st == Daily.OPEN then
+				table.insert(todo, { "accept", i })
+			elseif t.st == Daily.ON and Daily.isReady(t) then
+				table.insert(todo, { "turn", i })
+			end
+		end
+		if #todo == 0 then
+			Windows.close("daily")
+			job.pressed = false
+			return { dir = "none" }
+		end
+		job.busy = true
+		local wc = Windows.context()
+		task.spawn(function()
+			for _, a in todo do
+				pcall(wc.dailyDo, a[1], job.region, a[2])
+				if a[1] == "turn" then
+					job.turned = (job.turned or 0) + 1
+				else
+					job.taken = (job.taken or 0) + 1
+				end
+			end
+			job.busy = false
+		end)
+		return { dir = "none" }
+	end
+	if job.busy then
+		return { dir = "none" }
+	end
+	if tasks then
+		local open, on = 0, 0
+		-- 아직 잡는 중인 것부터(다 잡은 것은 마지막에 한꺼번에 돌려준다 — 사람처럼)
+		local order = {}
+		for i, t in tasks do
+			table.insert(order, i)
+		end
+		table.sort(order, function(a, b)
+			local ra, rb = Daily.isReady(tasks[a]), Daily.isReady(tasks[b])
+			if ra ~= rb then
+				return rb
+			end
+			return a < b
+		end)
+		for _, i in order do
+			local t = tasks[i]
+			if t.st == Daily.OPEN then
+				open += 1
+			elseif t.st == Daily.ON then
+				on += 1
+				local key = Navi.dailyKey(job.region, i)
+				if not self.skip[key] then
+					self.goalKey = key
+					local intent = self:toKey(key, ("일일 의뢰 %s %d/%d"):format(tostring(t.mob), t.have or 0, t.n or 0))
+					if intent.here then
+						return intent
+					elseif intent.dir == "enter" or intent.dir == "none" then
+						job.pressed = baseOf(st.sceneKey) == job.scene
+						intent = { dir = "enter" }
+					end
+					return intent
+				end
+			end
+		end
+		if on == 0 and (open == 0 or (job.taken or 0) > 0) then
+			self:endJob(if (job.turned or 0) > 0 then ("의뢰 %d개 돌려줌"):format(job.turned) else (if open == 0 then "오늘 할 의뢰 없음" else "받지 못함"))
+			return { dir = "none" }
+		end
+	end
+	-- 게시판으로(받으러)
+	local fx, fy, on = Navi.footing(st.sceneKey, st.body)
+	if fx == nil then
+		return { dir = "keep" }
+	end
+	Navi.prepare(st.sceneKey, 12)
+	local arrow = Navi.arrowTo({ scene = job.scene, kind = "npc", npc = job.npc }, st.sceneKey, fx, fy :: number, st.quests, self:mobList(), on)
+	if not arrow then
+		return { dir = "lost" }
+	end
+	self.doing = ("%s → %s"):format(job.name, arrow.dir)
+	if arrow.what == "here" then
+		return { dir = "none" }
+	end
+	if arrow.dir == "none" or arrow.dir == "enter" then
+		job.pressed = baseOf(st.sceneKey) == job.scene
+		return { dir = "enter" }
+	end
+	return { dir = arrow.dir, edge = arrow.edge }
+end
+
+function Bot:content()
+	local st = self.state
+	if not self.jobs then
+		self.jobs, self.jobI = self:contentJobs(), 0
+		self:line(("콘텐츠 %d가지: Lv.%d"):format(#self.jobs, st.me.level))
+	end
+	local key = st.sceneKey or ""
+	local inside = string.find(key, "#", 1, true) ~= nil
+	local job = self.job
+	if job and inside and job.asked then
+		if not job.inAt then
+			job.inAt, job.deaths0 = self.t, self.stats.deaths
+			self:line("들어감: " .. job.name .. " — " .. sceneName(key))
+		end
+		self.goalKey = "content:" .. job.id
+		-- (보상을 받은 뒤의 보상의 방 · 쓰러졌다 다시 선 것은 빼고 — AI가 이기지 못한 것은 결과에 「쓰러져 나옴」으로 적는다: 2026-12-13 S745)
+		if self.t - job.inAt > Bot.TUNE.contentMax and not job.long and not job.paid and self.stats.deaths == job.deaths0 then
+			job.long = true
+			self:issue("콘텐츠가 끝나지 않음", ("%s %d초 · 맵 %s"):format(job.name, Bot.TUNE.contentMax, key))
+		end
+		return self:hunt(job.name)
+	end
+	if job and job.inAt then -- 안에 있다가 나왔다
+		self:endJob(if job.paid then "보상 받음" elseif self.stats.deaths > job.deaths0 then "쓰러져 나옴" else "보상 없이 나옴")
+		job = nil
+	end
+	if job and self.skip["content:" .. job.id] then
+		self:endJob("포기(길)")
+		job = nil
+	end
+	if job and job.res and not job.res.ok then
+		self:endJob("들어가지 못함: " .. tostring(job.res.why))
+		job = nil
+	end
+	if job and job.res and job.res.ok and self.t - job.askedAt > 15 then
+		self:issue("들어간다더니 들어가지 않음", ("%s · 지금 %s"):format(job.name, key))
+		self:endJob("들어가지 않음")
+		job = nil
+	end
+	if not job then
+		self.jobI += 1
+		job = self.jobs[self.jobI]
+		self.job = job
+		if not job then
+			if self:every("contentDone", 60) then
+				self:line(("콘텐츠를 모두 돌았다(%d가지)"):format(#self.results))
+			end
+			return self:goHunt("콘텐츠 끝")
+		end
+		job.since = self.t
+		self:line("다음 콘텐츠: " .. job.name)
+	end
+	self.goalKey = "content:" .. job.id
+	if job.kind == "daily" then
+		return self:dailyJob(job)
+	end
+	-- 그 문 · 토벌대장 앞에서 ↑로 연 창이 떴다: 「입장」(창의 단추와 같은 일 — 서버에 묻는 동안 기다린다)
+	if not job.pressed and Windows.isOpen(job.win) then
+		Windows.close(job.win) -- (앞의 것이 남긴 창)
+	end
+	if job.pressed and Windows.isOpen(job.win) then
+		if not job.asked then
+			job.asked, job.askedAt = true, self.t
+			local wc = Windows.context()
+			task.spawn(function()
+				local ok, res = pcall(function()
+					if job.kind == "week" then
+						return wc.weekDo("enter", job.id, job.mode, false, false)
+					end
+					return wc.riftDo("enter", job.id, false)
+				end)
+				job.res = if ok and typeof(res) == "table" then res else { ok = false, why = if ok then "답 없음" else tostring(res) }
+			end)
+		end
+		self.doing = "콘텐츠 " .. job.name .. " — 입장"
+		return { dir = "none" }
+	end
+	if job.asked and not job.res then
+		return { dir = "none" } -- (서버의 답을 기다린다)
+	end
+	local fx, fy, on = Navi.footing(st.sceneKey, st.body)
+	if fx == nil then
+		return { dir = "keep" }
+	end
+	Navi.prepare(st.sceneKey, 12)
+	local target = if job.npc then { scene = job.scene, kind = "npc", npc = job.npc } else { scene = job.scene, kind = "spot", x = job.x, y = job.y }
+	local arrow = Navi.arrowTo(target, st.sceneKey, fx, fy :: number, st.quests, self:mobList(), on)
+	if not arrow then
+		return { dir = "lost" }
+	end
+	self.doing = ("콘텐츠 %s → %s"):format(job.name, arrow.dir)
+	if arrow.what == "here" then
+		return { dir = "none" } -- (배 · 비행선 위: 닿기를 기다린다)
+	end
+	if arrow.dir == "none" or arrow.dir == "enter" then
+		job.pressed = baseOf(st.sceneKey) == job.scene
+		return { dir = "enter" }
+	end
+	return { dir = arrow.dir, edge = arrow.edge }
+end
+
 function Bot:decide()
 	local st = self.state
 	self.goalKey = nil
@@ -418,6 +799,19 @@ function Bot:decide()
 					self:line("퀘스트 " .. questName(key) .. " — " .. Quests.state(st.quests or {}, st.me.level, key))
 				end
 				self.questId, self.questSig, self.questAt = key, sig, self.t
+				if key ~= self.lostKey then
+					self.lostKey, self.lostDeaths = key, self.stats.deaths
+				end
+			elseif self.stats.deaths > (self.questDeaths or 0) and key == self.lostKey then
+				-- 쓰러졌다(이야기 보스 · 센 몬스터 — AI는 잘 피하지 못한다): 진행이 멈춘 것으로 치지 않는다. 같은 퀘스트에서 세 번 쓰러지면 미룬다(게임 결함이 아니라 AI가 이기지 못한 것 — 보고에 따로)
+				self.questDeaths, self.questAt = self.stats.deaths, self.t
+				if self.stats.deaths - (self.lostDeaths or 0) >= 3 then
+					self.stats.lost += 1
+					self.lostList[key] = true
+					self:line("이기지 못해 미룸: " .. questName(key))
+					self:giveUp(key)
+					return { dir = "none" }
+				end
 			elseif self.t - self.questAt > Bot.TUNE.questStall then
 				self:issue("퀘스트가 오래 진행되지 않음", ("%s %d초 · %s"):format(questName(key), Bot.TUNE.questStall, sig))
 				self:giveUp(key)
@@ -425,9 +819,13 @@ function Bot:decide()
 			end
 			return self:toKey(key, "퀘스트 " .. questName(key))
 		end
-		return self:hunt("할 퀘스트가 없다 — 사냥")
+		-- 받을 퀘스트가 없다(다음 퀘스트는 레벨이 더 있어야 — 사냥으로 올리는 구간): 사람처럼 내 레벨에 맞는 사냥터로 가서 잡는다.
+		--  전에는 그 자리(마을 · 포구 — 몬스터가 없다)에서 「몬스터를 기다림」으로 서 있었다(2026-12-13 S745 — 3지역 Lv.65 · 4지역 Lv.105에서 50분 넘게)
+		return self:goHunt("할 퀘스트가 없다")
 	elseif self.mode == "tour" then
 		return self:tour()
+	elseif self.mode == "content" then
+		return self:content()
 	end
 	return self:hunt("사냥")
 end
@@ -570,7 +968,11 @@ function Bot:act(intent, dt: number)
 		if scene and P.ladderAt(scene, b.x, b.y) then
 			self:hold("up", true) -- 사다리: ↑를 누르고 있으면 오른다
 		elseif edge and edge.lift then
-			-- 바람 기둥: 서 있으면 실어 올린다
+			-- 바람 기둥: 땅에 선 채로는 실리지 않는다 — 뛰어 들어가면 실어 올린다(시험 279의 「화살표만 보고 가는 사람」과 같은 손. 전에는 서서 기다려
+			--  바람개비 마을 · 구름 징검다리 · 떠도는 바위섬에서 「위」 앞에 멈춰 있었다 — 2026-12-13 S745 10지역 퀘스트 60분)
+			if b.ground and not b.lift and self:every("lift", 0.5) then
+				self:tap("jump")
+			end
 		elseif edge and (edge.kind == "jump" or edge.kind == "hop") then
 			self:startPlan(Mesh.moveOf(edge))
 		elseif b.ground then
@@ -672,6 +1074,24 @@ function Bot:fight(mob, dt: number)
 		self:hold("right", dx > 0)
 		return
 	end
+	-- 이야기 · 주간 보스가 예고하는 동안(tell — 바닥에 그 자리가 보인다): 체력이 절반 아래면 예고마다 한 번 0.9초 반대쪽으로 물러선다(사람처럼 — 피하는 자리까지 재지는 않는다).
+	--  (늘 물러서면 예고가 잦은 보스 — 망루 꼭대기 「쇠사슬 간수」 — 앞에서 치지 못하고 물러서기만 했다: 2분 30초에 0번 · 2026-12-13 S745)
+	local me = st.me
+	if mob.boss and mob.state == "tell" then
+		if self.dodgeTell ~= mob.id and b.ground and me.hp and me.maxHp and me.hp < me.maxHp * Bot.TUNE.dodgeHp then
+			self.dodgeTell = mob.id
+			self.dodgeUntil = self.t + 0.9
+			self.dodgeDir = if dx < 0 then "right" else "left"
+		end
+	else
+		self.dodgeTell = nil
+	end
+	if self.dodgeUntil and self.t < self.dodgeUntil then
+		self.doing = "보스의 예고 — 물러섬"
+		self:hold("left", self.dodgeDir == "left")
+		self:hold("right", self.dodgeDir == "right")
+		return
+	end
 	self:hold("left", false)
 	self:hold("right", false)
 	local face = if dx < 0 then -1 else 1
@@ -756,8 +1176,9 @@ function Bot:talk()
 end
 
 function Bot:closeWindows()
+	local keep = self.job and not self.job.asked and self.job.win -- (콘텐츠의 「입장」을 누를 창은 닫지 않는다)
 	for _, w in Windows.all() do
-		if Windows.isOpen(w.id) then
+		if Windows.isOpen(w.id) and w.id ~= keep then
 			self:line("창 닫기: " .. tostring(w.id))
 			Windows.close(w.id)
 		end
@@ -1048,6 +1469,25 @@ function Bot:listen()
 			end
 		end))
 	end)
+	-- 서버가 옮긴 것(보스의 갈고리 · 기믹의 되감기 · 간이 포탈 — Pull · Warp): 그 한 장의 먼 움직임은 이상한 것이 아니다
+	--  (2026-12-13 S745 — 불씨 도둑 두목의 갈고리에 끌려간 것을 「한 장에 멀리 옮겨짐」으로 적었다)
+	for _, ev in { "Pull", "Warp" } do
+		pcall(function()
+			table.insert(self.conns, Net.OnClient(ev, function()
+				self.movedAt = self.t
+			end))
+		end)
+	end
+	-- 콘텐츠의 보상(던전 · 토벌 완료 = RiftPay · 주간 보스 = WeekPay)
+	for _, ev in { "RiftPay", "WeekPay" } do
+		pcall(function()
+			table.insert(self.conns, Net.OnClient(ev, function()
+				if self.job then
+					self.job.paid = true
+				end
+			end))
+		end)
+	end
 	pcall(function()
 		table.insert(self.conns, Net.OnClient("Gain", function(data)
 			if typeof(data) == "table" and data.quest == nil and (data.xp or 0) > 0 then

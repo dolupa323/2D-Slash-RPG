@@ -389,6 +389,13 @@ end
 
 -- ---------- ③ 가는 길 ----------
 local memo = { key = nil :: string?, edge = nil :: any, cost = nil :: number? }
+-- 걸어가는 동안 고른 길(첫 걸음이 오르는 발판)은 다른 길이 이만큼(초) 넘게 빠르지 않으면 그대로 간다 — (선 발판 · 갈 발판)마다 · 그 자리에서 KEEP_X점 안을 걷는 동안만.
+--  (2026-12-13 S745 디버그 AI가 찾음 — 고갯길 초입(r1b1)의 구덩이(176 ~ 240, 192)에서 머리 위 발판(176 ~ 224, 96)으로: 왼쪽 턱으로 올라 가는 길과 오른쪽 턱으로 올라 가는 길의 값이
+--   내려설 자리에 따라 몇 점마다 엎치락뒤치락해 화살표가 두 점마다 좌우로 바뀌었다)
+Mesh.KEEP = 0.25
+Mesh.KEEP_X = 24
+local kept: { [string]: { to: number, x: number } } = {}
+local keptN = 0
 -- (x, y)에 서서 (tx, ty)로 가는 가장 빠른 길의 첫 걸음.
 --  돌려주는 것: "same"(같은 발판이다) | 길의 첫 걸음(edge — { to, x(뛸 자리), lx(내려설 자리), kind = "jump" | "drop" | "walk", dir, double, hold }), 걸리는 시간 | nil(길이 없다 · 아직 다 못 쟀다 · 공중이다)
 function Mesh.route(sceneKey: string, x: number, y: number, tx: number, ty: number)
@@ -404,7 +411,15 @@ function Mesh.route(sceneKey: string, x: number, y: number, tx: number, ty: numb
 	end
 	-- 방금 셈한 것과 같은 물음이면(서 있을 때 · 두 점 안쪽으로 움직였을 때) 그 답을 그대로 — 장마다 부른다
 	local memoKey = ("%s|%d|%d|%d|%d"):format(sceneKey, from.id, math.floor(x / 2), goal.id, math.floor(tx / 4))
+	local keepKey = ("%s|%d|%d"):format(sceneKey, from.id, goal.id)
+	local was = kept[keepKey]
+	if was and math.abs(x - was.x) > Mesh.KEEP_X then
+		was = nil -- (멀리서 다시 물었다 — 걸어온 것이 아니다)
+	end
 	if memo.key == memoKey then
+		if was then
+			was.x = x
+		end
 		return memo.edge, memo.cost
 	end
 	-- 가장 빠른 길(다익스트라): 상태 = 발판 + 그 발판에 내려선 자리(여덟 점 단위)
@@ -418,6 +433,8 @@ function Mesh.route(sceneKey: string, x: number, y: number, tx: number, ty: numb
 	end
 	push(from.id, x, 0, nil)
 	local best, bestEdge = math.huge, nil
+	local slack = if was then Mesh.KEEP else 0
+	local keepCost, keepEdge = math.huge, nil -- (지난번에 고른 발판으로 오르는 길 가운데 가장 빠른 것)
 	while true do
 		local key, low = nil, math.huge
 		for k in open do
@@ -425,7 +442,7 @@ function Mesh.route(sceneKey: string, x: number, y: number, tx: number, ty: numb
 				key, low = k, dist[k]
 			end
 		end
-		if not key or low >= best then
+		if not key or low >= best + slack then
 			break
 		end
 		open[key] = nil
@@ -434,6 +451,9 @@ function Mesh.route(sceneKey: string, x: number, y: number, tx: number, ty: numb
 			local total = low + math.abs(tx - px) / G.RUN
 			if total < best then
 				best, bestEdge = total, first[key]
+			end
+			if was and first[key].to == was.to and total < keepCost then
+				keepCost, keepEdge = total, first[key]
 			end
 		else
 			local head = first[key] == nil -- 첫 걸음을 고르는 중인가
@@ -447,10 +467,21 @@ function Mesh.route(sceneKey: string, x: number, y: number, tx: number, ty: numb
 			end
 		end
 	end
+	if keepEdge and keepCost <= best + Mesh.KEEP then
+		bestEdge, best = keepEdge, keepCost
+	end
 	memo.key, memo.edge, memo.cost = memoKey, bestEdge, if bestEdge then best else nil
 	if not bestEdge then
 		return nil
 	end
+	if not kept[keepKey] then
+		keptN += 1
+		if keptN > 64 then
+			table.clear(kept)
+			keptN = 1
+		end
+	end
+	kept[keepKey] = { to = bestEdge.to, x = x }
 	return bestEdge, best
 end
 
@@ -711,6 +742,8 @@ end
 -- 자동 검사용: 캐시를 비운다 · 발판과 길을 그대로 내준다
 function Mesh.reset()
 	table.clear(cache)
+	table.clear(kept)
+	keptN = 0
 	memo.key, reach.key = nil, nil
 end
 Mesh.try = try
