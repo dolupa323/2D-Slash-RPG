@@ -3300,71 +3300,10 @@ local QuestOps = require(script.Parent.questOps).install(World, {
 	fire = fire, nearNpcId = nearNpcId, sendBag = sendBag, sendSelf = sendSelf, sendWho = sendWho, sessions = sessions,
 })
 
--- ---------- 출석 · 업적(2026-10-15) ----------
---  사용자: "출석보상, 업적 만들어야합니다". 셈은 shared/lune/sim/attend.luau · achieve.luau, 표는 계정의 것(acct.att · acct.ach — 어느 캐릭터로 들어가도 같다).
---  보상은 「받기」를 누른 캐릭터에게(물약은 그 캐릭터의 레벨의 것). 해낸 업적은 화면 위의 띠(AchDone)로 알리고, 받을 것의 수는 내 상태(attReady · achReady)로 보낸다(「메뉴」의 점).
-
--- 업적을 셀 때의 사정: 계정의 캐릭터들 가운데 가장 높은 레벨 · 차수, 직업마다의 레벨, 지금 캐릭터의 퀘스트, 지금 가진 장비의 가장 높은 별, 출석의 표
-local function achCtx(s)
-	local h = s.hero
-	local ctx = { level = h.level, job = h.job, classes = { [h.class] = h.level }, quests = h.quests, star = 0, att = s.acct.att }
-	for _, c in s.acct.chars do
-		if c.id ~= s.cid and typeof(c.hero) == "table" then
-			local lv = if typeof(c.hero.level) == "number" then c.hero.level else 1
-			local job = if typeof(c.hero.job) == "number" then c.hero.job else 1
-			ctx.level = math.max(ctx.level, lv)
-			ctx.job = math.max(ctx.job, job)
-			ctx.classes[c.class] = math.max(ctx.classes[c.class] or 0, lv)
-		end
-	end
-	for _, it in h.equip do
-		ctx.star = math.max(ctx.star, it.star or 0)
-	end
-	for _, it in h.gear do
-		if it then
-			ctx.star = math.max(ctx.star, it.star or 0)
-		end
-	end
-	return ctx
-end
-
--- 새로 해낸 업적을 적고 알린다(화면 위의 띠 · 메뉴의 점)
-local function achCheck(s)
-	if not s.hero or not s.acct then
-		return
-	end
-	local fresh = Achieve.check(s.acct.ach, achCtx(s))
-	if #fresh > 0 then
-		s.dirty = true
-		fire("AchDone", s.player, fresh)
-		sendSelf(s)
-	end
-end
-
--- 출석: "view" = 판(오늘 처음 들어와 칸이 찼으면 fresh — 화면이 창을 한 번 띄운다) · "claim", 칸 = 그 칸 하나만 받는다
---  (2026-11-30 사용자: "출석체크나, 패스나 아이템을 한번에 받는게 아니라 내가 받고싶은것만 눌러서 받을수 있어야해" — 그 전: 받지 않은 칸을 앞에서부터 모두).
---  돌려주는 것 { view, got = 받은 칸 수(0 · 1), why = 못 받은 까닭("none" = 받을 수 없는 칸 · 그 밖 = 가방이 찼다) }
-local function onAttend(player, action: string, k: any)
-	local s = sessions[player]
-	if not s or not s.hero or not s.acct then
-		return nil
-	end
-	local now = os.time()
-	local att = s.acct.att
-	if action == "claim" then
-		local ok, why = Attend.claim(att, s.hero, k)
-		if ok then
-			s.dirty = true
-			sendBag(s) -- 가방 · 달돈 · 달가루 · 메뉴의 점
-		end
-		return { view = Attend.view(att, now), got = if ok then 1 else 0, why = why }
-	end
-	local fresh = s.attFresh == true
-	s.attFresh = nil
-	local mail = s.attMail -- 출석의 우편으로 방금 받은 것(아래 사람마다의 일 — 화면이 알린다 · 2026-12-03)
-	s.attMail = nil
-	return { view = Attend.view(att, now), fresh = fresh, mail = mail }
-end
+-- ---------- 출석 · 업적(onAttend · onAchieve · achTick) → server/lune/modules/attendOps.luau(2026-12-14 S748 — 큰 파일을 기능별로) ----------
+local AttendOps = require(script.Parent.attendOps).install(World, {
+	fire = fire, sendBag = sendBag, sendSelf = sendSelf, sessions = sessions,
+})
 
 -- 2편의 도시 생활(2026-10-16 — sim/bond.luau): "view" · "meet" 사람(처음 인사 — 그 사람 앞: 그 사람의 기능이 열리고 「만나기」가 찬다) ·
 --  "read" 이야기(숨은 이야기 — 그 앞에서 ↑) · "tome" 곳, %(모험의 서의 보상). 돌려주는 것 { ok, why, view, note }
@@ -3419,7 +3358,6 @@ local function onBond(player, action: string, a: any, b: any)
 	return { ok = ok, why = why, view = Bond.view(h, now), note = note }
 end
 
--- 업적: "view" = 점수와 업적마다의 진행 · "claim" id = 그 업적의 보상 · "all" = 받을 것을 모두
 -- ---------- 수정 틈 토벌(2026-10-16 — sim/rift.luau · 공방 design/city.js의 RIFT) ----------
 --  광장의 토벌대장 앞에서 「입장」: 같은 맵에 있는 파티원(그 단계의 레벨이 되는 사람)이 함께 rf1#번호의 따로 된 방으로 간다.
 --  방이 완료되면 그 방의 사람마다 보상(하루 횟수가 남았으면) · back초 뒤 광장으로. 실패하면 조금 뒤 광장으로. 빈 토벌의 방은 치운다
@@ -3704,71 +3642,6 @@ local function onSail(player, npcId: any)
 	fire("Voyage", player, { left = Voyage.DATA.time, dest = r.dest, to = r.to })
 	Analytics.custom(s, "Sail", 1, r.to)
 	return { ok = true, time = Voyage.DATA.time, dest = r.dest }
-end
-
-local function onAchieve(player, action: string, id: any)
-	local s = sessions[player]
-	if not s or not s.hero or not s.acct then
-		return nil
-	end
-	local a = s.acct.ach
-	achCheck(s) -- 창을 연 그때의 것으로
-	local got, why = 0, nil
-	if action == "claim" then
-		local ok
-		ok, why = Achieve.claim(a, s.hero, id)
-		got = if ok then 1 else 0
-	elseif action == "all" then
-		got, why = Achieve.claimAll(a, s.hero)
-	end
-	if got > 0 then
-		s.dirty = true
-		sendBag(s)
-	end
-	return { view = Achieve.view(a, achCtx(s)), got = got, why = why }
-end
-
--- 시계(1초마다): 업적을 보고, 쓰러졌는지 보고, 게임 중에 자정이 지났으면 출석 칸을 채운다
-local function achTick(s, dt: number)
-	if not s.hero or not s.acct then
-		return
-	end
-	s.achT = (s.achT or 0) + dt
-	if s.achT < 1 then
-		return
-	end
-	s.achT = 0
-	local alive = s.hero.alive
-	if s.achAlive and not alive then
-		Achieve.add(s.acct.ach, "death") -- 업적(숨김): 처음으로 쓰러진다
-	end
-	s.achAlive = alive
-	if Attend.checkIn(s.acct.att, os.time()) then
-		Achieve.add(s.acct.ach, "attend")
-		Cash.passAdd(s.acct, "attend", os.time()) -- 달빛 패스
-		s.dirty = true
-		fire("AttendNew", s.player)
-		sendSelf(s)
-	end
-	-- 출석의 우편(2026-12-03 사용자 "우편으로주고" — sim/attend.luau Attend.mailOut): 지난달의 받지 않은 칸을 이 캐릭터의 가방에. 가방이 차면 30초 뒤에 다시 본다
-	if #(s.acct.att.mail or {}) > 0 and alive and os.time() >= (s.attMailAt or 0) then
-		s.attMailAt = os.time() + 30
-		local got, left = Attend.mailOut(s.acct.att, s.hero)
-		if got > 0 then
-			s.attMail = { got = got, left = left }
-			s.dirty = true
-			sendBag(s)
-			fire("AttendNew", s.player) -- (화면이 판을 다시 묻고 mail을 받아 알린다)
-		end
-	end
-	s.acct.cd = s.acct.cd or require(lune.sim.countdown).new()
-	if require(lune.sim.countdown).checkIn(s.acct.cd) then -- 겨울 카운트다운의 도장(2026-11-24 — 출석과 같은 때 · 계정에 하루 하나)
-		s.cdFresh = true
-		s.dirty = true
-		fire("AttendNew", s.player) -- (화면이 출석과 카운트다운의 판을 같이 다시 묻는다)
-		sendSelf(s)
-	end
-	achCheck(s)
 end
 
 -- 계정을 지금 저장한다 → 됐는가(저장소를 못 쓰는 Studio에서는 메모리에 둔 것으로 친다). 안 됐으면 틈틈이 도는 저장이 다시 한다
@@ -4719,7 +4592,7 @@ function World.stepSession(s, dt: number)
 			s.hero.played = (s.hero.played or 0) + dt -- 이 캐릭터로 논 시간(저장한다)
 		end
 		Analytics.tick(s, dt) -- 레벨 · 퀘스트 · 쓰러짐을 1초마다 보고, 달돈을 60초마다 보낸다
-		achTick(s, dt) -- 업적 · 출석(1초마다)
+		AttendOps.achTick(s, dt) -- 업적 · 출석(1초마다)
 	end
 end
 
@@ -5426,7 +5299,7 @@ function World.start()
 		end
 	end)
 	Net.OnServer("Daily", Analytics.wrap("Daily", QuestOps.onDaily, World.session))
-	Net.OnServer("Attend", Analytics.wrap("Attend", onAttend, World.session))
+	Net.OnServer("Attend", Analytics.wrap("Attend", AttendOps.onAttend, World.session))
 	-- 겨울 카운트다운(2026-11-24 — sim/countdown.luau): "view" = 판(오늘 처음 도장이 찍혔으면 fresh — 화면이 창을 한 번 띄운다) · "claim" = 받지 않은 칸을 앞에서부터 모두(겨울 이벤트가 시작한 뒤에만)
 	--  돌려주는 것 { view, fresh?, got?, why?("early" · "late" · 가방의 까닭), title?(받은 칭호의 이름표) }. 받은 것은 그 캐릭터의 기록(Analytics)에 남는다
 	Net.OnServer("Countdown", Analytics.wrap("Countdown", function(player, action: string)
@@ -5784,7 +5657,7 @@ function World.start()
 		saveSoon(s)
 		sendSelf(s)
 	end)
-	Net.OnServer("Achieve", Analytics.wrap("Achieve", onAchieve, World.session))
+	Net.OnServer("Achieve", Analytics.wrap("Achieve", AttendOps.onAchieve, World.session))
 	Net.OnServer("Bond", Analytics.wrap("Bond", onBond, World.session))
 	Net.OnServer("Rift", Analytics.wrap("Rift", onRift, World.session))
 	-- 주간 보스(2026-10-24 — sim/weekly.luau · 공방 design/weekboss.js): "view" → 보스마다 이번 주의 격파 · "enter" 보스 · 난이도 · 파티인가 → 그 보스의 문 앞(같은 맵 · 가로 60점 안)에서,
