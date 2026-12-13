@@ -2294,6 +2294,8 @@
                   · ⑩ World.start 안의 길드의 이음매(길드 하우스 · 길드 · 길드 보스 · 싸움의 기록 dpsLog · bossLog — 272줄) → server/lune/modules/guildOps.luau의 bind(Net). world.luau 5,916 → 5,658줄.
                     원래 줄과 다른 곳: 새 방의 번호를 늘리던 두 곳(instSerial += 1 — 길드 하우스 · 길드 보스의 방)이 world.luau의 새 함수 nextInst()를 부른다(숫자는 넘길 수 없어 — 번호는 roomKeyFor와 같은 수 그대로).
                     사이에 있던 친구 · 귓속말의 이음매는 길드와 따로인 기능이라 world.luau에 남겼다(friend.luau는 길드를 보지 않는다 — 시작 차례가 길드 앞으로 왔을 뿐). 전체 1,059,756개 실패 0.
+                  · ⑪ 수정 틈 토벌 · 던전의 입장(onRift)과 토벌의 보상(riftPay — 166줄) → server/lune/modules/riftOps.luau. world.luau 5,658 → 5,497줄. 원래 줄과 다른 곳: World.CHECK_FIRST의 정의 줄뿐(install이 World에 단다).
+                    토벌에서 나와 서는 곳(riftExitSpot) · 옮기기(moveTo · World.moveGroup)는 다른 곳도 써서 world.luau에 남겼다. 전체 1,059,527개 실패 0.
                   · 덤으로 찾아 고친 것(시험 도구): 「전역 이름」 검사(정의되지 않은 이름 — run.py)가 꼬리표가 붙은 명령 줄(L12: …)을 건너뛰어 일부 이름을 보지 못했다 → 본다.
                     고친 뒤 프로젝트 전체에서 새로 나온 것 0(옮기던 파일의 두 이름만 — 넘김에 더함).
                   · 시험: 30 · 157 · 71 · 184 · 208 · 214 · 216 · 전체 1,059,649개 실패 0.
