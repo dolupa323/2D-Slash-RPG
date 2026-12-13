@@ -20,6 +20,7 @@ local Event = require(ReplicatedStorage.shared.lune.sim.event) -- 기간 이벤�
 local Ui = require(script.Parent.ui.ui)
 local Overlay = require(script.Parent.overlay)
 local Layout = require(lune.ui.layout) -- 이름표 한 줄의 높이(랭킹 석상의 tagRow — 2026-11-03)
+local SKY_TOP = require(script.Parent.skyTop) -- 배경 겹 그림의 맨 윗줄 색(tools/make_sky_top.py — 층이 없는 맵에서 카메라가 위로 따라갈 때 · 2026-12-14 S747)
 
 local C = Ui.COLOR
 
@@ -69,6 +70,27 @@ function SceneView.new(view: Frame, key: string, scene, tagLayer: Frame)
 			labels[c] = Stage.image(holder, "Tile" .. c, ASSETS[l.img] or "", l.w, l.h)
 		end
 		self.layers[i] = { def = l, labels = labels }
+	end
+	-- 층이 없는 맵에서 카메라가 위로 따라가면(update의 lift — 2026-12-14 S747) 가장 위 배경 겹의 윗변 위가 드러난다: 그 자리를 그 그림 맨 윗줄의 색으로 채운다
+	--  (맵의 하늘 색 scene.sky는 대부분 기본값이라 그림과 다르다). 같은 높이의 겹이 여럿이면 앞의 것부터 — 윗줄이 비어 있는 그림은 색이 없다(뒤의 것 · 없으면 하늘 색).
+	--  올라가지 않은 때는 숨긴다 — 평소 화면은 전과 같다
+	if not scene.tall and #scene.layers > 0 then
+		local topY = math.huge
+		for _, l in scene.layers do
+			topY = math.min(topY, l.y)
+		end
+		local color = scene.sky
+		for i = #scene.layers, 1, -1 do
+			local l = scene.layers[i]
+			if l.y == topY and SKY_TOP[l.img] then
+				color = SKY_TOP[l.img]
+				break
+			end
+		end
+		self.topFill = Kit.box(root, 0, 0, G.VIEW_W, G.VIEW_H, hexColor(color))
+		self.topFill.Name = "TopFill"
+		self.topFill.ZIndex = 0
+		self.topFill.Visible = false
 	end
 
 	-- 맵 틀: 카메라만큼 통째로 민다
@@ -221,6 +243,11 @@ end
 --  (2026-10-31 사용자 "캐릭터가 순간적으로 이동할때도 이동하는건 보여주되, 카메라가 동일속도로 정확하게 따라갈 필요는없어" — 전에는 순간이동마다 화면이 툭툭 끊겨 흔들리는 것처럼 보였다).
 --  CAM_JUMP도트보다 벌어지면 따라붙기 시작해 초당 CAM_RATE의 빠르기로 좁힌다 · 캐릭터는 화면 끝에서 CAM_EDGE도트 안으로는 늘 들어온다 · 400도트 넘게(장면 · 문)는 곧바로. 숫자는 제가 정한 것
 local CAM_JUMP, CAM_RATE, CAM_EDGE = 24, 12, 28
+-- 층이 없는 맵의 세로(2026-12-14 S747 — 사용자 "따라가는게맞아"): 평소에는 따라가지 않는다. 영웅의 발밑이 화면 위끝에서 CAM_TOP점 안으로 들어오면
+--  (높은 발판에서 2단 점프 — 전에는 맵 60곳 넘게에서 0.2 ~ 1.2초 화면 위로 나가 보이지 않았다) 그만큼만 위로 따라가고, 내려오면 제자리로 돌아온다.
+--  CAM_TOP = 층이 있는 맵의 공중 여유와 같은 48점 · 따라가는 빠르기도 같다(오를 때 14 · 돌아올 때 7) · 늦어도 발밑은 CAM_TOP_HARD점 아래(머리가 화면 안 — 머리 위 글이 46점).
+--  장면(camOverride — 퀘스트 연출)에서는 따라가지 않는다. 숫자는 제가 정한 것
+local CAM_TOP, CAM_TOP_HARD = 48, 40
 function SceneView:update(heroX: number, heroY: number, clock: number, grounded: boolean?, lookUp: boolean?)
 	local want = self.camOverride or (heroX + (self.camLead or 0)) -- camLead = 달리는 쪽으로 앞당김(루돌프 레이싱 — raceView.luau가 부드럽게 바꾼다 · 2026-12-08 S680)
 	local cdt = if self.camClock then math.clamp(clock - self.camClock, 0, 0.1) else 0
@@ -240,6 +267,21 @@ function SceneView:update(heroX: number, heroY: number, clock: number, grounded:
 	end
 	local cx = round(math.clamp(self.camXf - G.VIEW_W / 2, 0, math.max(0, self.width - G.VIEW_W)))
 	local cy = G.GROUND_Y - Kit.GROUND - (self.scene.camUp or 0) -- camUp = 그 맵의 카메라를 아래로(2026-11-06 끓는 분화구 속 — 커진 용암 거인이 머리까지 보이게 · 공방 maps.js)
+	local cy0, lift = cy, 0 -- 층이 없는 맵: cy0 = 늘 그 자리 · lift = 위로 따라간 점(위의 CAM_TOP)
+	if not self.scene.tall then
+		local want = if self.camOverride then 0 else math.max(0, cy0 + CAM_TOP - heroY)
+		local f = self.liftF or 0
+		f += (want - f) * math.min(1, cdt * (if want > f then 14 else 7))
+		if not self.camOverride then
+			f = math.max(f, cy0 + CAM_TOP_HARD - heroY)
+		end
+		if want == 0 and f < 0.5 then
+			f = 0
+		end
+		self.liftF = f
+		lift = round(f)
+		cy = cy0 - lift
+	end
 	if self.scene.tall then
 		local top = math.max(0, self.height - Kit.GROUND - (G.GROUND_Y - Kit.GROUND)) -- 카메라가 내려갈 수 있는 끝
 		local dt = if self.lastClock then math.clamp(clock - self.lastClock, 0, 0.1) else 0
@@ -284,6 +326,7 @@ function SceneView:update(heroX: number, heroY: number, clock: number, grounded:
 		r.x, r.y, r.w = left, top, t.label.Width
 	end
 
+	local minTop = math.huge
 	for _, layer in self.layers do
 		local l = layer.def
 		-- f 2 = 맵과 똑같이 움직이는 벽(망루 · 종탑의 안 — 세로로 쌓인 벽 / 회랑 — 가로로 이어 붙는 벽): 카메라와 1:1로 민다
@@ -293,9 +336,18 @@ function SceneView:update(heroX: number, heroY: number, clock: number, grounded:
 			ox = -((round(cx * l.f) - math.floor(clock * l.d)) % l.w) -- 흘러가는 겹(배의 갑판 뒤의 바다 — d = 1초에 미는 점, 음수면 왼쪽으로 · 2026-10-16)
 		end
 		-- 층이 있는 맵 · 실내는 공방 시험 탭의 식 그대로(멀수록 세로로도 덜 따라온다 — 실내의 방 그림은 f = 0이라 화면에 붙어 있다)
-		local oy = if lock then l.y - cy elseif self.scene.tall or self.scene.indoor then round(l.y - cy * l.f * 0.5) else l.y - cy
+		--  층이 없는 맵이 위로 따라간 동안(lift)은 배경도 맵과 함께 그만큼 내린다(땅과 배경 사이가 벌어지지 않게 — 실내도)
+		local oy = if lock then l.y - cy elseif self.scene.tall or self.scene.indoor then round(l.y - (if self.scene.tall then cy else cy0) * l.f * 0.5) + lift else l.y - cy
+		minTop = math.min(minTop, oy)
 		for c, label in layer.labels do
 			label.Position = UDim2.fromOffset(ox + (c - 1) * l.w, oy)
+		end
+	end
+	local fill = self.topFill
+	if fill then
+		fill.Visible = lift > 0 and minTop > 0
+		if fill.Visible then
+			fill.Position = UDim2.fromOffset(0, minTop - G.VIEW_H)
 		end
 	end
 

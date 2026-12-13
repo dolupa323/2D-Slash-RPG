@@ -6,7 +6,7 @@
 --  그냥 돌리면 짧게(맵 여섯 · 던전 하나 · 보스 하나). 길게(다섯 직업을 모두 돌리면 한 갈래에 2 ~ 4분 — 조각 여덟을 나란히):
 --   LUNE_SWEEP=field · touch(폰 조작) · rift(던전 · 수정 틈) · boss(주간 보스) · santa 가운데 하나
 --   LUNE_SCREEN=<조각 1 ~ 8>:<씨앗>:<직업> LUNE_BUNDLE=_bundle_sw1.luau LUNE_SWEEP=touch python tools/test/run.py 285_lune_move_sweep
---  알려진 것(세기만 하고 실패로 치지 않는다): 「영웅이 화면 위로 나감」 — 층이 없는 맵은 카메라가 위로 따라가지 않는다(LUNE_PLAN S743의 물음)
+--  「영웅이 화면 위로 나감」: 전에는 알려진 것(세기만)이었다 — 층이 없는 맵도 카메라가 위로 따라가게 된 뒤(2026-12-14 S747 · 시험 288) 실패로 친다
 local MODE = SWEEP_MODE
 local PART, SEED, WHO = if MODE then SCREEN_N or 1 else 1, SCREEN_SEED or 285, SCREEN_WHO or "riven"
 local PARTS = if MODE then 8 else 50
@@ -20,7 +20,7 @@ local Physics = g.sreq("ReplicatedStorage/shared/lune/sim/physics")
 local G = g.sreq("ReplicatedStorage/shared/lune/config/game")
 local RIDE = g.creq("ReplicatedStorage/shared/lune/data/ride.generated")
 local T = 16
-local KNOWN = { ["영웅이 화면 위로 나감"] = true }
+local KNOWN = {}
 
 local function base(key): string
 	return (string.gsub(tostring(key), "#.*$", ""))
