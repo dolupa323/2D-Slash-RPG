@@ -35,9 +35,38 @@ local RUN = BOT_RUN
 local LV = if RUN and RUN.level then math.clamp(RUN.level, 1, 200) else 30
 local g = SCREEN_GAME({ seed = SCREEN_SEED or 286, who = SCREEN_WHO or "riven", long = true, levels = { axion = LV, riven = LV, reaper = LV, salamander = LV, mooni = LV } })
 local rig, state, World, SCENES = g.rig, g.state, g.World, g.SCENES
+-- LUNE_BOT_HP=몫: 이 시험에서만 이야기 · 주간 보스의 체력을 그만큼(2026-12-14 S746 — AI의 아무 장비 · 혼자로는 파티용 보스의 뒤쪽 기믹(체력 절반 · 25%)까지 가지 못한다.
+--  게임의 수는 그대로 — 서버가 읽는 이 시험의 표만 바꾼다. 보고에 적어 둔다)
+if RUN and RUN.hp then
+	local COMBAT = g.sreq("ReplicatedStorage/shared/lune/data/combat.generated")
+	local n = 0
+	for _, kind in COMBAT.mobs do
+		if kind.story then
+			if kind.hp then
+				kind.hp *= RUN.hp
+			end
+			for _, wk in kind.story.week or {} do
+				if wk.hp then
+					wk.hp *= RUN.hp
+				end
+			end
+			n += 1
+		end
+	end
+	print(("[시험] 보스 %d마리의 체력 ×%g(이 시험에서만)"):format(n, RUN.hp))
+end
 local Bot = g.creq("Client/lune/debugBot")
+-- 손가락(client/lune/finger.luau): 시험 틀에서는 진짜 마우스 누름으로 단추를 누른다(그 점의 맨 위 것만 받는다 — 덮인 단추는 눌리지 않는다)
+local Finger = g.creq("Client/lune/finger")
+Finger.rig = { buttons = rig.buttons, press = rig.press }
+Bot.say = print -- (블랙박스 같은 여러 줄 — 화면 코드의 print는 시험 틀이 받지 않는다)
 -- 어디서 시작하나(길게 돌릴 때 — LUNE_BOT의 넷째 칸): 장면 이름이면 거기 · 지역(r5)이면 그 지역에서 처음 받을 퀘스트를 주는 사람이 선 맵
-if RUN and RUN.at then
+-- 콘텐츠 하나만(LUNE_BOT=content:초:레벨:<보스 id · 던전 · 토벌 · daily_지역>[:hard]): 그 자리에서 그것만 한다(2026-12-14 S746 — 기믹을 하나씩 본다)
+local ONLY = nil
+if RUN and RUN.mode == "content" and RUN.at and not SCENES.scenes[RUN.at] and not string.match(RUN.at, "^r%d+$") and RUN.at ~= "ct" then
+	ONLY = RUN.at
+end
+if RUN and RUN.at and not ONLY then
 	local at = RUN.at
 	if not SCENES.scenes[at] then
 		local Quests = g.sreq("ReplicatedStorage/shared/lune/sim/quests")
@@ -95,7 +124,35 @@ local function play(bot, secs: number)
 		-- LUNE_BOT_TRACE=초: 그 간격마다 AI가 무엇을 · 어디서(그 사이의 일 줄도)
 		if RUN and RUN.trace and i % RUN.trace == 0 then
 			local b = state.body
-			print(("~ %d:%02d %s (%d, %d)%s Lv.%s · %s"):format(i // 60, i % 60, tostring(state.sceneKey), b.x, b.y, if b.ground then "" else " 공중", tostring(state.me and state.me.level), bot.doing))
+			local lead = state.boss and state.boss.list and state.boss.list[1]
+			local boss = if lead then (" · 보스 %s %.1f%% %s"):format(tostring(lead.m.info.kind), 100 * math.max(0, lead.m.hp or 0) / (lead.m.info.maxHp or 1), tostring(lead.m.state)) else ""
+			local me = state.me
+			-- 몸의 상태(움직이지 못하는 까닭을 찾는다): 묶임(held) · 얼음(icedTill) · 기술 중 · 뛰는 중(AI의 계획) · 바쁨 · 누르는 키
+			local flags = {}
+			if state.held then
+				table.insert(flags, "묶임")
+			end
+			if state.icedTill and state.icedTill > os.clock() then
+				table.insert(flags, "얼음")
+			end
+			if state.skill then
+				table.insert(flags, "기술 중")
+			end
+			if bot.plan then
+				table.insert(flags, "뛰는 중")
+			end
+			if state.busy then
+				table.insert(flags, "바쁨")
+			end
+			local keys = {}
+			for a in bot.held do
+				table.insert(keys, a)
+			end
+			table.sort(keys)
+			if #keys > 0 then
+				table.insert(flags, "키 " .. table.concat(keys, "+"))
+			end
+			print(("~ %d:%02d %s (%d, %d)%s Lv.%s 체력 %s/%s%s%s · %s"):format(i // 60, i % 60, tostring(state.sceneKey), b.x, b.y, if b.ground then "" else " 공중", tostring(me and me.level), tostring(me and me.hp), tostring(me and me.maxHp), boss, if #flags > 0 then " [" .. table.concat(flags, " · ") .. "]" else "", bot.doing))
 		end
 	end
 end
@@ -111,6 +168,7 @@ end
 if RUN then
 	local bot = Bot.start(state, RUN.mode, {})
 	bot.weekMode = if RUN.hard then "hard" else "normal"
+	bot.only = ONLY
 	play(bot, RUN.secs)
 	print(bot:report())
 	eq(bot:issueCount(), 0, "디버그 AI가 적은 이상한 것: " .. issues(bot))

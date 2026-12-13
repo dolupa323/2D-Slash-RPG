@@ -182,13 +182,19 @@ def bundle(only=None, out=None):
     parts.append('SWEEP_MODE = %s' % (('"%s"' % sw) if sw in ('field', 'touch', 'rift', 'boss', 'santa') else 'nil'))
     # LUNE_BOT=<quest|hunt|tour|content>:<game seconds>[:<level>[:<region or scene>]]: test 286 lets the debug AI (client/lune/debugBot.luau) play that long in one mode (2026-12-13 S744)
     #  level = every character starts at that level (quests below level-4 done) · region (r5) = start where the first open quest of that region is given · scene key = start there · 5th 'hard' = weekly bosses on hard (content)
+    #  content + a content id in the 4th field (weekly boss id · dungeon/rift tier id · daily_<region>) = only that one (S746 — one gimmick at a time)
     bot = os.environ.get('LUNE_BOT', '').split(':')
     bot_lv = int(bot[2]) if len(bot) > 2 and bot[2].isdigit() else None
     bot_at = ''.join(c for c in bot[3] if c.isalnum() or c == '_') if len(bot) > 3 else ''
     bot_hard = 'true' if len(bot) > 4 and bot[4] == 'hard' else 'false'
     bot_trace = os.environ.get('LUNE_BOT_TRACE', '')  # seconds between trace lines (what the AI is doing, where)
     bot_trace = bot_trace if bot_trace.isdigit() else 'nil'
-    parts.append('BOT_RUN = %s' % (('{ mode = "%s", secs = %d, level = %s, at = %s, hard = %s, trace = %s }' % (bot[0], int(bot[1]) if len(bot) > 1 and bot[1].isdigit() else 600, str(bot_lv) if bot_lv else 'nil', ('"%s"' % bot_at) if bot_at else 'nil', bot_hard, bot_trace)) if bot[0] in ('quest', 'hunt', 'tour', 'content') else 'nil'))
+    # LUNE_BOT_HP=<fraction>: story/weekly boss HP x fraction in that run only (S746 — the AI's random gear is far below a party; reach the later gimmicks)
+    try:
+        bot_hp = '%g' % float(os.environ.get('LUNE_BOT_HP', ''))
+    except ValueError:
+        bot_hp = 'nil'
+    parts.append('BOT_RUN = %s' % (('{ mode = "%s", secs = %d, level = %s, at = %s, hard = %s, trace = %s, hp = %s }' % (bot[0], int(bot[1]) if len(bot) > 1 and bot[1].isdigit() else 600, str(bot_lv) if bot_lv else 'nil', ('"%s"' % bot_at) if bot_at else 'nil', bot_hard, bot_trace, bot_hp)) if bot[0] in ('quest', 'hunt', 'tour', 'content') else 'nil'))
     if any('SCREEN_RIG' in src or 'SCREEN_GAME' in src for _, src in picked):  # the fake Roblox screen (official API list + instances) - only for the tests that use it
         for extra in ('roblox_api', 'screen_rig', 'screen_game'):
             add('do', open(os.path.join(HERE, extra + '.luau'), encoding='utf-8').read(), f'tools/test/{extra}.luau')

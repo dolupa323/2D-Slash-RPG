@@ -12,6 +12,7 @@ local buttons, scrolls, cells, presses, madeTabs, shown = {}, {}, {}, {}, {}, {}
 local function frame(name)
 	local f = { Name = name, Visible = true, children = {}, AbsolutePosition = Vector2.new(0, 0), AbsoluteSize = Vector2.new(100, 100) }
 	function f:Destroy() end
+	function f:SetAttribute() end -- (속성 — 디버그 AI의 손가락이 찾는 이름표: 2026-12-14 S746)
 	return f
 end
 local any = setmetatable({}, { __index = function() return Color3.fromRGB(1, 2, 3) end })

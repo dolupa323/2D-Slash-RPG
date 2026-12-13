@@ -624,7 +624,7 @@ local function enterScene(key: string, x: number, y: number, room)
 	state.whale, state.cartView = nil, nil -- (늙은 모래고래 · 발굴단의 모래 거상의 장치 화면 — 2026-12-04 S625)
 	if state.attendLater and not Tutorial.isDream(key) then -- 미뤄 둔 첫날의 출석 창(2026-11-19): 장면이 열리고 3초 뒤 — 그때도 장면 연출 중이면 다음 장면에서
 		task.delay(3, function()
-			if state.attendLater and not Tutorial.isDream(state.sceneKey) and not CineView.active() and not state.dead then
+			if state.attendLater and not Tutorial.isDream(state.sceneKey) and not CineView.active() and not state.dead and not Windows.anyOpen() then -- (다른 창을 쓰는 중이면 다음 장면에서 — 카운트다운 창과 같은 까닭 · 2026-12-14 S746)
 				state.attendLater = nil
 				if not Windows.isOpen("attend") then
 					pcall(Windows.open, "attend")
@@ -6568,7 +6568,9 @@ function Boot.start()
 			task.wait(2) -- (the attendance window of the same first entry opens first)
 			for _ = 1, 600 do -- (열 분까지 기다린다 — 그동안 못 띄웠으면 메뉴의 칸으로 남는다)
 				task.wait(1)
-				if not Tutorial.isDream(state.sceneKey) and not CineView.active() and not state.dead and not state.attendLater and not Windows.isOpen("attend") then
+				-- (다른 창을 쓰는 동안은 기다린다 — 2026-12-14 S746 디버그 AI가 찾음: 들어오고 몇 초 뒤 이 창이 스스로 뜨면서 그때 열어 둔 스킬 창(넓은 창)을 닫았다.
+				--  스킬을 칸에 끌어 놓던 사람의 창이 갑자기 사라진다)
+				if not Tutorial.isDream(state.sceneKey) and not CineView.active() and not state.dead and not state.attendLater and not Windows.anyOpen() then
 					local W, D = Countdown.WORDS, Countdown.DATA
 					local now = state.cd or v
 					local date = Format.fill(W.date, { m = D.open[2], d = D.open[3] })

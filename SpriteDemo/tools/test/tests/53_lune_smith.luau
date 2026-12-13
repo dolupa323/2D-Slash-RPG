@@ -18,6 +18,7 @@ local made, buttons, tabs, starSets, hits = {}, {}, {}, {}, {}
 local function frame(name)
 	local f = { Name = name, Visible = true, Position = UDim2.fromOffset(0, 0), Size = UDim2.fromOffset(0, 0), BackgroundTransparency = 1 }
 	function f:Destroy() end
+	function f:SetAttribute() end -- (속성 — 디버그 AI의 손가락이 찾는 이름표: 2026-12-14 S746)
 	return f
 end
 local COLOR = setmetatable({}, { __index = function(_, k) return k end })

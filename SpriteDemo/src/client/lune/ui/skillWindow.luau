@@ -68,7 +68,7 @@ local function picker(parent: Instance, x: number, y: number, w: number, h: numb
 	hit.Size = UDim2.fromOffset(w, h)
 	hit.ZIndex = 4
 	hit.Parent = parent
-	hit.Activated:Connect(onClick)
+	Ui.onTap(hit, onClick) -- (디버그 AI의 손가락도 Studio에서 누른다 — client/lune/finger.luau)
 	if onPress then
 		hit.InputBegan:Connect(onPress)
 	end

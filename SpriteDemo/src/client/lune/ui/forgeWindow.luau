@@ -377,6 +377,7 @@ function ForgeWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 			ui.forgeWhy = nil -- 다른 것을 골랐다: 지난 「안 된 까닭」을 지운다(2026-10-18 검토)
 			view.refresh()
 		end, S)
+		p.cell.frame:SetAttribute("forgePick", i) -- (디버그 AI의 손가락이 몇째 칸인지 안다 — client/lune/botTown.luau)
 		p.tag = Ui.text(p.cell.frame, "장착", 3, 2, S - 6, { outline = true, color = C.accent, z = 7 })
 		picks[i] = p
 		return p

@@ -160,7 +160,7 @@ function ItemCell.new(parent: Instance, x: number, y: number, onClick: (any) -> 
 	veil.Visible = false
 	local cell = { frame = outer, item = nil :: any, size = S }
 	cell.hit = Ui.hit(outer) -- 누르는 자리(가방은 여기서 끌기도 받는다)
-	cell.hit.Activated:Connect(function()
+	Ui.onTap(cell.hit, function() -- (디버그 AI의 손가락도 Studio에서 누른다 — client/lune/finger.luau)
 		onClick(cell.item)
 	end)
 	-- it = 장비 · 묶음(없으면 빈 칸). opts = { locked 아직 열리지 않은 칸, selected 고른 칸, hot 끌던 것을 놓을 칸, better 지금 낀 것보다 좋은 장비(▲) }

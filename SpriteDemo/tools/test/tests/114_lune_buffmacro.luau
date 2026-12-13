@@ -131,6 +131,7 @@ MOCK("Client/lune/ui/ui", {
 	pic = function(_, name) local p = frame("Pic"); p.pic = name; return p end,
 	setPic = function(label, name) label.pic = name; label.Visible = name ~= nil end,
 	measure = function(t) return #t * 4 end,
+	onTap = function(hit, fn) hit.Activated:Connect(fn) end, -- (누르면 하는 일 — 디버그 AI의 손가락도 같은 것을 부른다: 2026-12-14 S746)
 	numberField = function(_, x, y, w, h2, value) -- (스킬 창의 「한 번에」 칸 — 2026-11-10)
 		local it = { box = { Parent = frame("Field") }, value = value }
 		function it.get()

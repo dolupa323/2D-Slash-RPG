@@ -552,6 +552,15 @@ function Label:Destroy()
 	self.Frame:Destroy()
 end
 
+-- 지금 그려 둔 글들 { [틀] = 원래 글 } — 디버그 AI의 손가락(client/lune/finger.luau)이 단추의 글을 읽는다(그림 글씨라 Roblox의 글 칸이 없다 · 2026-12-14 S746)
+function exports.Texts(): { [Instance]: string }
+	local out = {}
+	for label in live do
+		out[label.Frame] = label._text
+	end
+	return out
+end
+
 function exports.new(parent: Instance, props)
 	local fontKey = props.Font or "body"
 	local frame = Instance.new("Frame")

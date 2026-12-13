@@ -1380,7 +1380,7 @@ do
 	local made = {} -- 지금 창에 놓인 것들 { kind, x, y, w, h, … }
 	local tabClicks = {}
 	local function frame(name: string?)
-		return { Name = name or "Frame", Visible = true }
+		return { Name = name or "Frame", Visible = true, SetAttribute = function() end } -- (속성 — 디버그 AI의 손가락이 찾는 이름표: 2026-12-14 S746)
 	end
 	local any = setmetatable({}, { __index = function() return "c" end })
 	MOCK("Client/lune/stage", { ratio = 1, touchLike = function() return false end })
@@ -1590,7 +1590,7 @@ do
 	local made = {}
 	local tabClicks = {}
 	local function frame(name: string?)
-		return { Name = name or "Frame", Visible = true }
+		return { Name = name or "Frame", Visible = true, SetAttribute = function() end } -- (속성 — 디버그 AI의 손가락이 찾는 이름표: 2026-12-14 S746)
 	end
 	local any = setmetatable({}, { __index = function() return "c" end })
 	MOCK("Client/lune/ui/ui", {

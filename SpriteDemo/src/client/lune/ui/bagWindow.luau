@@ -393,6 +393,7 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 			redraw()
 		end, S)
 		cells[i] = cell
+		cell.frame:SetAttribute("bagSlot", i) -- (몇째 칸인가 — 디버그 AI의 손가락이 그 칸을 찾는다: client/lune/botSlots.luau)
 		local right = (cell.hit :: any).MouseButton2Click -- (시험의 가짜 화면에는 없을 수 있다)
 		if right then
 			right:Connect(function()

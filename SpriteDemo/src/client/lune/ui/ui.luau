@@ -499,6 +499,13 @@ function Ui.tagGuild(label, text: string)
 end
 
 -- ---------- 누르는 것 ----------
+-- 누르면 하는 일(단추마다 — 디버그 AI의 손가락(client/lune/finger.luau)이 Studio에서 화면의 단추를 누를 때 이것을 부른다 · 2026-12-14 S746).
+--  시험 틀에서는 진짜 마우스 누름(rig.press)으로 누르므로 여기 없는 단추도 눌린다. 약한 표(단추가 사라지면 같이 사라진다)
+Ui.taps = setmetatable({}, { __mode = "k" }) :: { [Instance]: () -> () }
+function Ui.onTap(hit: GuiButton, fn: () -> ())
+	Ui.taps[hit] = fn
+	hit.Activated:Connect(fn)
+end
 function Ui.hit(parent: Instance): TextButton
 	local hit = Instance.new("TextButton")
 	hit.Name = "Hit"
@@ -568,7 +575,11 @@ function Ui.button(parent: Instance, text: string, x: number, y: number, w: numb
 	local item = { frame = outer, enabled = true, main = opts.main == true, hot = false }
 	local back = Ui.part(outer, if item.main then "uBtnMain" else "uBtn", 0, 0, w, h)
 	local label = Ui.text(outer, text, 3, math.floor((h - fh) / 2), w - 6, { align = "center", font = font, color = if item.main then C.ink else C.text })
+	local hit: TextButton
 	local function paint()
+		if hit then
+			hit:SetAttribute("off", not item.enabled or nil) -- (흐린 단추 — 디버그 AI의 손가락이 「눌러도 안 되는 단추」를 안다)
+		end
 		if not item.enabled then
 			Ui.swap(back, "uBtnOff")
 			label:color(C.off)
@@ -580,7 +591,7 @@ function Ui.button(parent: Instance, text: string, x: number, y: number, w: numb
 			label:color(C.text)
 		end
 	end
-	local hit = Ui.hit(outer)
+	hit = Ui.hit(outer)
 	-- opts.pad = { l, r, u, d }: 눌리는 영역을 그림 밖으로 넓히는 폭(점 — 그림은 그대로). 폰의 화면 틀에서 26점 단추는 4mm가 안 된다(2026-11-19 폰 검토 — 닫기 ×의 Ui.CLOSE_PAD · 탭의 Ui.TAB_PAD와 같은 방식).
 	--  옆 단추 · 옆 줄과 겹치지 않는 만큼만 준다(부르는 쪽이 정한다)
 	if opts.pad then
@@ -588,7 +599,7 @@ function Ui.button(parent: Instance, text: string, x: number, y: number, w: numb
 		hit.Position = UDim2.fromOffset(-pl, -pu)
 		hit.Size = UDim2.new(1, pl + pr, 1, pu + pd)
 	end
-	hit.Activated:Connect(function()
+	Ui.onTap(hit, function()
 		if item.enabled then
 			onClick()
 		end
@@ -628,7 +639,7 @@ function Ui.closeButton(parent: Instance, x: number, y: number, onClick: () -> (
 	-- (2026-11-19 검토: 그림은 11x11 그대로 · 눌리는 영역만 사방으로 넓힌다 — 폰의 화면 틀에서 11점은 2mm가 안 돼 손가락으로 누르기 어려웠다)
 	hit.Position = UDim2.fromOffset(-Ui.CLOSE_PAD, -Ui.CLOSE_PAD)
 	hit.Size = UDim2.new(1, Ui.CLOSE_PAD * 2, 1, Ui.CLOSE_PAD * 2)
-	hit.Activated:Connect(onClick)
+	Ui.onTap(hit, onClick)
 	hit.MouseEnter:Connect(function()
 		Ui.swap(back, "uCloseHot")
 	end)
@@ -726,7 +737,7 @@ function Ui.tab(parent: Instance, text: string, x: number, y: number, onClick: (
 	-- (2026-11-19 검토: 눌리는 영역을 글 밖으로 넓힌다 — 높이 16점의 글만 눌려 폰에서 탭을 자주 헛눌렀다. 옆은 탭 사이(12점)의 절반까지라 이웃 탭과 겹치지 않는다)
 	hit.Position = UDim2.fromOffset(-Ui.TAB_PAD.side, -Ui.TAB_PAD.up)
 	hit.Size = UDim2.new(1, Ui.TAB_PAD.side * 2, 1, Ui.TAB_PAD.up + Ui.TAB_PAD.down)
-	hit.Activated:Connect(onClick)
+	Ui.onTap(hit, onClick)
 	function item.setOn(_, on: boolean)
 		if item.on ~= on then
 			item.on = on

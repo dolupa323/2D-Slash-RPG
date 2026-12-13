@@ -137,7 +137,9 @@ function LavaView.new(bv, ctx)
 					bv:sound(sp.def.sfx)
 				end
 			else
+				BossFx.left = sp.T - age -- (디버그 AI의 눈 — 터지기까지 남은 초)
 				BossFx.spot(c, sp.x, sp.y, sp.def.r, sp.def.up, age / sp.T, nil, nil, "lava")
+				BossFx.left = nil
 			end
 		end
 		-- 보스 창의 패턴 줄: 「대분화까지 n초」

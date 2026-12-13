@@ -5,13 +5,19 @@
 --   화면 왼쪽의 판에서 할 일을 바꾸거나 멈춘다(판도 Studio에서만 · 한국어만 — 플레이어가 보는 글이 아니다: 제가 정한 것).
 --  어떻게 하는가: 사람이 누르는 키를 그대로 누른다(Input.press — 폰 단추와 같은 길). 그래서 걷기 · 뛰기 · 문 · 대화 · 기술 · 줍기가 모두 게임의 진짜 코드를 지난다.
 --   길 = 화면의 길찾기 화살표와 같은 셈(ui/navi.luau Navi.arrow — 머리 위 화살표도 켠다: AI가 어디로 가는지 화면에서 보인다) ·
---   뜀 = 그 길의 움직임(ui/naviMesh.luau의 길 — 뛰는 쪽 · 누르는 시간 · 2단) · 대화 = ↑(고르는 말이면 돌려줄 것 → 받을 것) · 싸움 = 그 직업의 사냥기 · 보스기 키 ·
+--   뜀 = 그 길의 움직임(ui/naviMesh.luau의 길 — 뛰는 쪽 · 누르는 시간 · 2단) · 대화 = ↑(고르는 말이면 돌려줄 것 → 받을 것) ·
+--   싸움 = 퀵슬롯의 키(botSlots.luau — 한가할 때 스킬 창 · 능력치 창의 「추천대로 찍기」 · 「자동으로 찍기」를 누르고, 배운 2~4차 · 각성 스킬을 창에서 골라 칸에 놓는다 · 2026-12-14 S746) ·
+--   보스 = 칠해진 장판을 보고 피하고 기믹 자리에 선다(botBoss.luau) · 콘텐츠 입장 = 창의 단추를 손가락으로(finger.luau) ·
 --   줍기 = Z · 물약 = 체력 35% 아래 · 쓰러지면 「마을로」 · 창이 열리면 닫는다.
 --  할 일: quest = 퀘스트를 차례로(돌려줄 것 → 하는 것 → 받을 것 — 없으면 사냥) · hunt = 이 맵에서 사냥 · tour = 갈 수 있는 맵을 모두 문으로 걸어 돌며 맵마다 잠깐 싸운다.
---   content = 들어갈 수 있는 던전 · 토벌 · 주간 보스(보통 · 하드)를 차례로 — 문 · 토벌대장 앞에서 ↑ → 창의 「입장」 → 안에서 싸운다 → 돌아오면 다음 것(결과 = 보상 · 쓰러짐 · 거절의 까닭).
+--   content = 마을 일(잡화 상인에게서 물약 사기 · 대장장이에게서 강화 — botTown.luau) → 일일 의뢰 → 들어갈 수 있는 던전 · 토벌 · 주간 보스(보통 · 하드)를 차례로 —
+--    문 · 토벌대장 앞에서 ↑ → 창의 「입장」 → 안에서 싸운다 → 돌아오면 다음 것(결과 = 보상 · 쓰러짐 · 거절의 까닭).
 --  적는 것(이상한 것): 오류(화면 · 서버) · 같은 자리에서 못 움직임 · 화살표가 좌우로 오락가락 · 몸이 벽 속 · 맵 밖 · 한 장에 멀리 옮겨짐 · 서버가 자리를 되돌림 ·
---   퀘스트가 오래 진행되지 않음 · 갈 길이 없음 → 화면 왼쪽의 판 · Studio의 출력 창([디버그 AI] 줄 — 이상한 것은 노란 줄).
---  하지 않는 것: 스킬 · 능력치 찍기 · 장비 바꾸기 · 상점 · 피하기 · 파티 · 콘텐츠 밖에서 뜬 창(닫는다) · 캐릭터 만들기(LuneGuest = "new"면 그 화면은 사람이 넘긴다).
+--   퀘스트가 오래 진행되지 않음 · 갈 길이 없음 · 창의 단추를 누를 수 없음 → 화면 왼쪽의 판 · Studio의 출력 창([디버그 AI] 줄 — 이상한 것은 노란 줄).
+--   보스전은 블랙박스(0.1초마다 나 | 보스의 상태 · 패턴 | 내 자리의 장판 | 하려는 것 — 쓰러지면 그 직전 몇 초를 출력 창에 · 판에는 마지막 줄) ·
+--   오락가락은 바뀐 걸음마다 그때의 자리 · 하던 일을 함께 적는다.
+--   장비 = 가방(I)에서 더 좋은 것(초록 ▲)을 「장착」 · 장비 탭이 거의 차면 가장 낮은 것을 「분해」(botSlots.luau).
+--  하지 않는 것: 상점에 팔기 · 창고 · 경매장 · 큐브 · 파티 · 콘텐츠 밖에서 뜬 창(닫는다) · 캐릭터 만들기(LuneGuest = "new"면 그 화면은 사람이 넘긴다).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Players = game:GetService("Players")
@@ -36,6 +42,10 @@ local Effects = require(script.Parent.effects)
 local Rift = require(lune.sim.rift)
 local Weekly = require(lune.sim.weekly)
 local Daily = require(lune.sim.daily)
+local Finger = require(script.Parent.finger) -- 화면의 단추를 글로 찾아 누른다(2026-12-14 S746)
+local BotBoss = require(script.Parent.botBoss) -- 보스 · 기믹을 사람처럼(칠해진 장판을 보고 피한다 · 기믹 자리에 선다 — 2026-12-14 S746)
+local BotSlots = require(script.Parent.botSlots) -- 스킬 찍기 · 퀵슬롯에 놓기 · 칸의 키로 싸우기(2026-12-14 S746)
+local BotTown = require(script.Parent.botTown) -- 마을 일: 잡화 상인에게서 물약 사기 · 대장장이에게서 강화(2026-12-14 S746)
 
 local T = 16
 local RULES = COMBAT.rules
@@ -66,9 +76,9 @@ Bot.TUNE = {
 	mobSkip = 20,
 	lines = 8,
 	contentMax = 900, -- 던전 · 토벌 · 주간 보스 안에서 이만큼(초) 넘게 끝나지 않으면 적는다(보상의 방 · 쓰러진 것은 빼고 — AI가 가장 느렸던 것: 액시온 Lv.200 모래 거상 611초 · 2026-12-13 S745)
-	dodgeHp = 0.5, -- 체력이 이만큼 아래일 때만 보스의 예고에 물러선다
 }
 Bot.active = nil :: any -- 지금 도는 AI(하나뿐)
+Bot.say = print -- 출력 창에 적는 손(시험 틀은 화면 코드의 print를 받지 않아 제 print를 단다 — 시험 286)
 
 local function baseOf(key: string): string
 	return SCENES.base(key) or key
@@ -107,6 +117,7 @@ function Bot.new(state, mode: string)
 	self.lostList = {} :: { [string]: boolean } -- 세 번 쓰러져 미룬 퀘스트
 	self.anchorX, self.anchorY, self.stillT = nil :: number?, nil :: number?, 0
 	self.flipsAt = {} :: { number }
+	self.flipLog = {} :: { string } -- 바뀐 걸음의 자리 · 하던 일(오락가락을 적을 때 함께 — 왜 바뀌었는지)
 	self.lastSide = nil :: string?
 	self.skillI = 0
 	self.skillAt = -9
@@ -116,6 +127,8 @@ function Bot.new(state, mode: string)
 	self.dropSkip = {} :: { [any]: boolean }
 	self.mobSkip = {} :: { [any]: number }
 	self.results = {} :: { any } -- 콘텐츠의 결과(차례대로)
+	self.answers = {} :: { [string]: any } -- 창의 단추가 서버에 물은 답(엿들은 것 — Bot:spy)
+	self.spied = {} :: { [string]: any } -- 엿듣는 창의 일(멈출 때 돌려 놓는다)
 	for id, st in state.quests or {} do
 		if st.done then
 			self.doneSet[id] = true
@@ -201,6 +214,33 @@ function Bot:report(): string
 		local r = self.issues[key]
 		table.insert(out, ("  · %s ×%d — %s · %s"):format(r.kind, r.n, sceneName(r.scene), r.first))
 	end
+	local ss = self.slotHand and self.slotHand.stats
+	if ss and (ss.placed + ss.spAuto + ss.apAuto + ss.presses) > 0 then
+		table.insert(out, ("퀵슬롯: 놓음 %d · 스킬 찍기 %d · 능력치 찍기 %d · 칸의 키 %d번(아무 일 없던 것 %d%s)"):format(ss.placed, ss.spAuto, ss.apAuto, ss.presses, ss.fails, if ss.fails > 0 then " — " .. self.slotHand:failText() else ""))
+		table.insert(out, "  칸: " .. self.slotHand:slotText())
+		if ss.equipped + ss.dismantled > 0 then
+			table.insert(out, ("장비: 장착 %d · 분해 %d(가방의 단추로)"):format(ss.equipped, ss.dismantled))
+		end
+	end
+	local ts = self.townHand and self.townHand.stats
+	if ts and (ts.bought + ts.tries) > 0 then
+		table.insert(out, ("마을: 물약 %d개 삼 · 강화 %d번 누름(성공 %d)"):format(ts.bought, ts.tries, ts.enhanced))
+	end
+	local bs = self.bossHand and self.bossHand.stats
+	if bs and (bs.dodges + bs.jumps + bs.hitsIn + bs.hitsOut) > 0 then
+		table.insert(out, ("보스: 장판 걸어 피함 %d · 이동기로 빠짐 %d · 뛰어 넘음 %d · 경고 보고 뜀 %d · 맞음(장판 안 %d · 장판 밖 %d)"):format(bs.dodges, bs.dashes or 0, bs.jumps, bs.hops or 0, bs.hitsIn, bs.hitsOut))
+		if next(bs.hitBy) then
+			table.insert(out, "  맞은 때 보스의 패턴: " .. self.bossHand:hitText())
+		end
+		for mod, what in bs.gim do
+			local list = {}
+			for w in what do
+				table.insert(list, w)
+			end
+			table.sort(list)
+			table.insert(out, ("  기믹 %s: %s"):format(mod, table.concat(list, " · ")))
+		end
+	end
 	if #self.results > 0 then
 		table.insert(out, ("콘텐츠 %d가지:"):format(#self.results))
 		for _, j in self.results do
@@ -282,8 +322,8 @@ function Bot:watch(dt: number)
 		self.lastX = nil
 		return
 	end
-	-- 한 장에 멀리(문 · 기술 · 서버가 되돌린 것이 아닌데): 맵을 막 바꾼 1초는 빼고
-	if self.lastX and not st.skill and self.t - (self.sceneAt or 0) > 1 and self.t - (self.movedAt or -10) > 1 and math.abs(b.x - self.lastX) + math.abs(b.y - self.lastY) > Bot.TUNE.jumpBig then
+	-- 한 장에 멀리(문 · 기술 · 서버가 되돌린 것이 아닌데): 맵을 막 바꾼 1초 · 기술을 누른 1초는 빼고(순보 · 섬영처럼 몸을 옮기는 기술 — 2026-12-14 S746: 2~4차 기술을 쓰게 되어 불씨 길에서 65점)
+	if self.lastX and not st.skill and self.t - self.skillAt > 1 and self.t - (self.sceneAt or 0) > 1 and self.t - (self.movedAt or -10) > 1 and math.abs(b.x - self.lastX) + math.abs(b.y - self.lastY) > Bot.TUNE.jumpBig then
 		self:issue("한 장에 멀리 옮겨짐", ("(%d, %d) → (%d, %d)"):format(self.lastX, self.lastY, b.x, b.y))
 	end
 	self.lastX, self.lastY = b.x, b.y
@@ -517,6 +557,12 @@ function Bot:contentJobs()
 	local st = self.state
 	local book, level = st.quests or {}, st.me.level
 	local jobs = {}
+	-- 마을 일(물약 사기 · 강화 — 사람은 사냥 · 보스 전에 한다: botTown.luau)
+	if self.townHand then
+		for _, j in self.townHand:jobs() do
+			table.insert(jobs, j)
+		end
+	end
 	-- 일일 의뢰(게시판마다 — 열리는 레벨부터)
 	local boards = {}
 	for region, board in Daily.DATA.boards do
@@ -564,6 +610,16 @@ function Bot:contentJobs()
 			end
 		end
 	end
+	-- 하나만(시험 · 판에서 고른 것 — 콘텐츠의 id: 보스 id · 던전 · 토벌 · daily_지역): 그것만 한다(기믹을 하나씩 볼 때 — 2026-12-14 S746)
+	if self.only then
+		local picked = {}
+		for _, j in jobs do
+			if j.id == self.only then
+				table.insert(picked, j)
+			end
+		end
+		jobs = picked
+	end
 	return jobs
 end
 
@@ -591,7 +647,7 @@ function Bot:dailyJob(job)
 	local tasks = view and view.tasks
 	if job.pressed and Windows.isOpen("daily") then
 		self.doing = "일일 의뢰 — 게시판"
-		if not tasks or job.busy then
+		if not tasks or job.busy or (job.waitTill or 0) > self.t then
 			return { dir = "none" } -- (서버의 의뢰 · 답을 기다린다)
 		end
 		local todo = {}
@@ -607,19 +663,31 @@ function Bot:dailyJob(job)
 			job.pressed = false
 			return { dir = "none" }
 		end
-		job.busy = true
-		local wc = Windows.context()
-		task.spawn(function()
-			for _, a in todo do
-				pcall(wc.dailyDo, a[1], job.region, a[2])
-				if a[1] == "turn" then
-					job.turned = (job.turned or 0) + 1
-				else
-					job.taken = (job.taken or 0) + 1
-				end
+		-- 창의 단추를 사람처럼 하나씩(0.35초 간격 — 「받기」 · 「보상」 · 위의 줄부터). 그 전(S745)에는 창 뒤의 일(ctx.dailyDo)을 바로 불렀다 — 단추가 가려지거나 꺼져도 몰랐다
+		if not self:every("dailyBtn", 0.35) then
+			return { dir = "none" }
+		end
+		local W = Daily.WORDS
+		local want = if todo[1][1] == "accept" then W.accept else W.turn
+		local ok, why = Finger.press(want)
+		if not ok then
+			ok, why = Finger.press(if want == W.accept then W.turn else W.accept)
+		end
+		if ok then
+			if todo[1][1] == "turn" then
+				job.turned = (job.turned or 0) + 1
+			else
+				job.taken = (job.taken or 0) + 1
 			end
-			job.busy = false
-		end)
+			job.waitTill = self.t + 0.3 -- (서버의 답 · 창이 다시 그려지기를 잠깐 기다린다)
+		else
+			job.btnFail = (job.btnFail or 0) + 1
+			if job.btnFail >= 3 then
+				self:issue("창의 단추를 누를 수 없음", ("일일 의뢰 「%s」 — %s"):format(want, tostring(why)))
+				Windows.close("daily")
+				self:endJob("단추를 누르지 못함")
+			end
+		end
 		return { dir = "none" }
 	end
 	if job.busy then
@@ -685,8 +753,71 @@ function Bot:dailyJob(job)
 	return { dir = arrow.dir, edge = arrow.edge }
 end
 
+-- 그 콘텐츠의 창에서 들어가는 단추들(차례로 — 사람이 누르는 그대로). 한 장에 하나씩 · 0.35초 간격
+function Bot:entrySteps(job)
+	if job.kind == "week" then
+		local WD = Weekly.DATA
+		return { { text = WD.modes[job.mode].name }, { text = WD.words.kindClear }, { text = WD.words.solo, final = true } }
+	elseif job.kind == "dungeon" then
+		return { { text = Rift.DUNGEON.words.solo, final = true } }
+	end
+	-- 토벌: 단계마다 한 줄 — 그 단계의 줄(위에서 몇째)의 [입장]
+	local row = 1
+	for i, t in Rift.DATA.tiers do
+		if t.id == job.id then
+			row = i
+		end
+	end
+	return { { text = Rift.DATA.words.enter, row = row, final = true } }
+end
+function Bot:enterByButtons(job)
+	if not self:every("entry", 0.35) then
+		return
+	end
+	job.stepI = (job.stepI or 0) + 1
+	local stepDef = self:entrySteps(job)[job.stepI]
+	if not stepDef then
+		return
+	end
+	local e = nil
+	if stepDef.row then
+		local all = {}
+		for _, b in Finger.buttons() do
+			if b.text == stepDef.text then
+				table.insert(all, b)
+			end
+		end
+		table.sort(all, function(a, b)
+			return a.y < b.y
+		end)
+		e = all[stepDef.row]
+	else
+		e = Finger.find(stepDef.text)
+	end
+	local ok, why = Finger.tap(e)
+	if not ok then
+		-- 창은 열렸는데 그 단추를 누를 수 없다(없음 · 흐림 · 덮임): 사람도 못 누른다 — 적고 그 콘텐츠는 그만둔다
+		self:issue("창의 단추를 누를 수 없음", ("%s 「%s」 — %s"):format(job.name, stepDef.text, tostring(why)))
+		job.asked, job.askedAt = true, self.t
+		job.res = { ok = false, why = "단추 「" .. stepDef.text .. "」 " .. tostring(why) }
+		return
+	end
+	self:line(("누름: 「%s」 (%s)"):format(stepDef.text, job.name))
+	if stepDef.final then
+		job.asked, job.askedAt = true, self.t
+		self.answers.enter = nil
+		job.waitAnswer = true
+	end
+end
+
 function Bot:content()
 	local st = self.state
+	-- 「입장」의 서버 답(창의 그 일을 엿들은 것)
+	if self.job and self.job.waitAnswer and self.answers.enter then
+		self.job.res = self.answers.enter
+		self.job.waitAnswer = nil
+		self.answers.enter = nil
+	end
 	if not self.jobs then
 		self.jobs, self.jobI = self:contentJobs(), 0
 		self:line(("콘텐츠 %d가지: Lv.%d"):format(#self.jobs, st.me.level))
@@ -716,8 +847,19 @@ function Bot:content()
 		job = nil
 	end
 	if job and job.res and not job.res.ok then
-		self:endJob("들어가지 못함: " .. tostring(job.res.why))
-		job = nil
+		-- 아직 깨어나지 않은 보스(용암 거인 — 「출현까지 02:13」): 사람처럼 문 앞에서 기다렸다가 다시 누른다(10분 안이면 · 한 번)
+		local mm, ss = string.match(tostring(job.res.why), "(%d+):(%d%d)")
+		local wait = if mm then tonumber(mm) * 60 + tonumber(ss) else nil
+		if wait and wait <= 600 and not job.waited then
+			job.waited = true
+			job.retryAt = self.t + wait + 2
+			job.res, job.asked, job.askedAt, job.waitAnswer, job.stepI, job.pressed = nil, nil, nil, nil, nil, false
+			Windows.close(job.win)
+			self:line(("%s — 깨어나기를 기다림 %d초"):format(job.name, wait))
+		else
+			self:endJob("들어가지 못함: " .. tostring(job.res.why))
+			job = nil
+		end
 	end
 	if job and job.res and job.res.ok and self.t - job.askedAt > 15 then
 		self:issue("들어간다더니 들어가지 않음", ("%s · 지금 %s"):format(job.name, key))
@@ -741,23 +883,42 @@ function Bot:content()
 	if job.kind == "daily" then
 		return self:dailyJob(job)
 	end
+	if job.retryAt and self.t < job.retryAt then
+		self.doing = ("콘텐츠 %s — 깨어나기를 기다림 %d초"):format(job.name, math.ceil(job.retryAt - self.t))
+		return { dir = "none" }
+	end
 	-- 그 문 · 토벌대장 앞에서 ↑로 연 창이 떴다: 「입장」(창의 단추와 같은 일 — 서버에 묻는 동안 기다린다)
 	if not job.pressed and Windows.isOpen(job.win) then
 		Windows.close(job.win) -- (앞의 것이 남긴 창)
 	end
+	-- 마을 일: 주민 앞에서 ↑로 연 창(상점 · 대장장이)의 단추를 마을 손이 누른다(botTown.luau)
+	if job.errand and job.pressed and Windows.isOpen(job.win) then
+		self.doing = job.name .. " — 창의 단추"
+		local done, problem = self.townHand:work(job)
+		if done then
+			if problem then
+				self:issue(done, problem)
+			end
+			Windows.close(job.win)
+			Windows.close("bag")
+			self:endJob(done)
+		end
+		return { dir = "none" }
+	end
+	if job.errand and job.pressed and not Windows.isOpen(job.win) then
+		-- ↑를 눌렀는데 창이 열리지 않는다(말이 먼저 열린 것은 talk가 넘긴다): 몇 번 해 보고 적는다
+		job.ups = (job.ups or 0) + 1
+		if job.ups > 240 then
+			self:issue("주민 앞에서 ↑를 눌러도 창이 열리지 않음", ("%s — %s의 %s"):format(job.name, sceneName(job.scene), tostring(job.npc)))
+			self:endJob("창이 열리지 않음")
+			return { dir = "none" }
+		end
+	end
+	-- (사람처럼 창의 단추를 차례로 누른다 — 주간 보스: [노말 · 하드] → [격파] → [혼자 입장] · 던전: [혼자 입장] · 토벌: 그 줄의 [입장].
+	--  누른 단추가 서버에 물은 답은 창의 그 일(ctx.weekDo · riftDo)을 엿들어 안다 — Bot:spy · 2026-12-14 S746. 전에는 그 일을 바로 불렀다)
 	if job.pressed and Windows.isOpen(job.win) then
 		if not job.asked then
-			job.asked, job.askedAt = true, self.t
-			local wc = Windows.context()
-			task.spawn(function()
-				local ok, res = pcall(function()
-					if job.kind == "week" then
-						return wc.weekDo("enter", job.id, job.mode, false, false)
-					end
-					return wc.riftDo("enter", job.id, false)
-				end)
-				job.res = if ok and typeof(res) == "table" then res else { ok = false, why = if ok then "답 없음" else tostring(res) }
-			end)
+			self:enterByButtons(job)
 		end
 		self.doing = "콘텐츠 " .. job.name .. " — 입장"
 		return { dir = "none" }
@@ -920,15 +1081,21 @@ function Bot:walk(side: string, edge: any?)
 			end
 		end
 	end
-	-- 좌우가 자주 바뀐다(길찾기가 오락가락)
+	-- 좌우가 자주 바뀐다(길찾기가 오락가락) — 바뀐 때마다 그때의 자리 · 하던 일을 적어 둔다(왜 바뀌었는지 보이게 · 2026-12-14 S746)
 	if self.lastSide and self.lastSide ~= side then
 		table.insert(self.flipsAt, self.t)
+		table.insert(self.flipLog, ("%.1f초 %d,%d %s(%s)"):format(self.t, self.state.body.x, self.state.body.y, if side == "left" then "←" else "→", self.doing))
 		while self.flipsAt[1] and self.t - self.flipsAt[1] > Bot.TUNE.flipWin do
 			table.remove(self.flipsAt, 1)
 		end
+		while #self.flipLog > #self.flipsAt do
+			table.remove(self.flipLog, 1)
+		end
 		if #self.flipsAt >= Bot.TUNE.flips then
 			self:issue("화살표가 좌우로 오락가락", ("(%d, %d) %d초에 %d번 · %s"):format(self.state.body.x, self.state.body.y, Bot.TUNE.flipWin, #self.flipsAt, self.doing))
+			Bot.say("[디버그 AI] 오락가락한 걸음: " .. table.concat(self.flipLog, " / "))
 			table.clear(self.flipsAt)
+			table.clear(self.flipLog)
 		end
 	end
 	self.lastSide = side
@@ -958,7 +1125,45 @@ function Bot:act(intent, dt: number)
 		self.entering = false
 	end
 	if d == "fight" and intent.mob then
-		self:fight(intent.mob, dt)
+		self:fight(intent.mob, dt, intent.stay)
+	elseif d == "cast" and intent.skill then
+		-- 그 기술 하나(보스 손 — 각성기처럼 아껴 둔 것): 그쪽을 보고 누른다
+		self:hold("left", false)
+		self:hold("right", false)
+		local face = if intent.mob and intent.mob.x < b.x then -1 else 1
+		if intent.mob and st.dir ~= face then
+			self:tap(if face < 0 then "left" else "right")
+		end
+		local key = self.slotHand and self.slotHand:actionOf(intent.skill)
+		if key then
+			self:tap(key)
+			self:line("기술: " .. tostring(intent.skill))
+		elseif self:every("castMissing", 5) then
+			self:issue("그 기술이 퀵슬롯에 없어 쓰지 못함", tostring(intent.skill))
+		end
+	elseif d == "dash" then
+		-- 이동기로 장판에서 빠진다(보스 손): 그쪽으로 돌아서 있으면 누르고, 아니면 이 장은 돌아서기만
+		local side = if intent.side < 0 then "left" else "right"
+		self:hold("left", side == "left")
+		self:hold("right", side == "right")
+		if st.dir == intent.side and (st.cds[intent.skill] or 0) <= st.clock then
+			self:tap("skill:" .. intent.skill)
+			if self.bossHand then
+				self.bossHand.stats.dashes = (self.bossHand.stats.dashes or 0) + 1
+			end
+		end
+	elseif d == "jump" then
+		-- 장판 · 물결을 뛰어 넘는다(보스 손이 때를 잰다 — double = 꼭대기에서 한 번 더)
+		self:hold("left", false)
+		self:hold("right", false)
+		if b.ground then
+			self:startPlan({ kind = "jump", jump = true, double = intent.double == true, dir = 0, hold = 0 })
+			self:runPlan(0)
+		end
+	elseif (d == "left" or d == "right") and intent.dodge then
+		-- 장판에서 걸어 나간다(보스 손 — 길찾기 화살표가 아니므로 좌우 바뀜을 세지 않는다)
+		self:hold("left", d == "left")
+		self:hold("right", d == "right")
 	elseif d == "left" or d == "right" then
 		self:walk(d, intent.edge)
 	elseif d == "up" then
@@ -1044,11 +1249,23 @@ function Bot:nextSkill(): string?
 	return nil
 end
 
-function Bot:fight(mob, dt: number)
+function Bot:fight(mob, dt: number, stay: boolean?)
 	local st = self.state
 	local b = st.body
 	local dx = mob.x - b.x
 	self.entering = false
+	if stay then
+		-- 이 자리에서 친다(기믹 자리 · 발판 위 — 다가가지 않는다): 그쪽을 보고 기술만
+		self:hold("left", false)
+		self:hold("right", false)
+		local face = if dx < 0 then -1 else 1
+		if math.abs(dx) > 6 and st.dir ~= face and not st.skill then
+			self:tap(if face < 0 then "left" else "right")
+			return
+		end
+		self:useSkill(true)
+		return
+	end
 	-- 때리는데 체력이 그대로다(닿지 않는다): 그 몬스터는 잠깐 건너뛴다
 	if mob.id ~= self.fightId or mob.hp ~= self.fightHp then
 		self.fightId, self.fightHp, self.fightSince = mob.id, mob.hp, self.t
@@ -1074,24 +1291,8 @@ function Bot:fight(mob, dt: number)
 		self:hold("right", dx > 0)
 		return
 	end
-	-- 이야기 · 주간 보스가 예고하는 동안(tell — 바닥에 그 자리가 보인다): 체력이 절반 아래면 예고마다 한 번 0.9초 반대쪽으로 물러선다(사람처럼 — 피하는 자리까지 재지는 않는다).
-	--  (늘 물러서면 예고가 잦은 보스 — 망루 꼭대기 「쇠사슬 간수」 — 앞에서 치지 못하고 물러서기만 했다: 2분 30초에 0번 · 2026-12-13 S745)
-	local me = st.me
-	if mob.boss and mob.state == "tell" then
-		if self.dodgeTell ~= mob.id and b.ground and me.hp and me.maxHp and me.hp < me.maxHp * Bot.TUNE.dodgeHp then
-			self.dodgeTell = mob.id
-			self.dodgeUntil = self.t + 0.9
-			self.dodgeDir = if dx < 0 then "right" else "left"
-		end
-	else
-		self.dodgeTell = nil
-	end
-	if self.dodgeUntil and self.t < self.dodgeUntil then
-		self.doing = "보스의 예고 — 물러섬"
-		self:hold("left", self.dodgeDir == "left")
-		self:hold("right", self.dodgeDir == "right")
-		return
-	end
+	-- (보스의 예고는 보스 손(botBoss.luau)이 칠해진 장판을 보고 먼저 피한다 — 여기 오면 지금 선 자리는 안전하다 · 2026-12-14 S746.
+	--  그 전 S745: 체력이 절반 아래면 예고마다 0.9초 물러서기만 했다 — 장판의 자리를 보지 않았다)
 	self:hold("left", false)
 	self:hold("right", false)
 	local face = if dx < 0 then -1 else 1
@@ -1099,12 +1300,37 @@ function Bot:fight(mob, dt: number)
 		self:tap(if face < 0 then "left" else "right")
 		return
 	end
-	if not st.skill and self.t - self.skillAt >= Bot.TUNE.skillGap then
-		local id = self:nextSkill()
-		if id then
-			self.skillAt = self.t
-			self:tap("skill:" .. id)
+	self:useSkill()
+end
+
+-- 기술 하나를 쓴다: 퀵슬롯의 키(botSlots.luau — 버프 · 공격의 차례) · 칸에 쓸 것이 없으면 1차 기술의 키
+function Bot:useSkill(stay: boolean?)
+	local st = self.state
+	if st.skill or self.t - self.skillAt < Bot.TUNE.skillGap then
+		return
+	end
+	local hand = self.slotHand
+	if hand then
+		local _, lead, mod = nil, nil, nil
+		if self.bossHand then
+			_, lead, mod = self.bossHand:boss()
 		end
+		local id = hand:pick(lead ~= nil, mod, stay)
+		if id and hand:press(id) then
+			self.skillAt = self.t
+			return
+		end
+	end
+	if stay and hand then
+		return -- (자리를 지키는 동안은 잰 기술만 — 1차 기술의 키도 아직 몸을 옮기는지 모른다)
+	end
+	if hand and self.bossHand and self.bossHand:strikeIn() then
+		return -- (보스가 예고하는 동안은 퀵슬롯 손이 고른 것만 — 1차 기술의 키로 메우면 묶여 피하지 못한다)
+	end
+	local id = self:nextSkill()
+	if id then
+		self.skillAt = self.t
+		self:tap("skill:" .. id)
 	end
 end
 
@@ -1116,6 +1342,12 @@ function Bot:dropToWalk()
 		return nil, nil
 	end
 	local b = st.body
+	-- 쫓던 것은 발판 길에서 잠깐 높이가 벌어져도(내려갔다 다시 오르는 길) 그대로 쫓는다 — 사람도 그렇다(2026-12-14 S746 디버그 AI가 찾음:
+	--  빛나는 연못(r2a3) (269, 160)에서 그 발판으로 가는 길이 → 아래(308, 192)로 내려서자 높이가 24점을 넘어 줍기를 놓고 퀘스트 화살표 ←로 돌아오기를 되풀이했다)
+	local chase = self.dropId and fx.drops[self.dropId]
+	if chase and not self.dropSkip[self.dropId] and math.abs(chase.x - b.x) < Bot.TUNE.dropReach and Effects.mine(chase, st.myId, fx.now or 0) and Effects.fits(chase, st.bag) then
+		return chase, self.dropId
+	end
 	local best, bestId, bd = nil, nil, Bot.TUNE.dropReach
 	for id, d in fx.drops do
 		local dx = math.abs(d.x - b.x)
@@ -1176,9 +1408,13 @@ function Bot:talk()
 end
 
 function Bot:closeWindows()
+	if self.slotHand and self.slotHand.chore then
+		return -- (퀵슬롯 손이 스킬 · 능력치 · 가방 창으로 일하는 중 — 뛰는 중이라 그 일이 잠깐 멈춘 장에 닫으면 「골랐는데 반짝이지 않음」이 된다: 2026-12-14)
+	end
 	local keep = self.job and not self.job.asked and self.job.win -- (콘텐츠의 「입장」을 누를 창은 닫지 않는다)
+	local keepBag = self.job and self.job.errand -- (마을 일: 상점 · 대장장이 창은 가방과 짝이다)
 	for _, w in Windows.all() do
-		if Windows.isOpen(w.id) and w.id ~= keep then
+		if Windows.isOpen(w.id) and w.id ~= keep and not (keepBag and w.id == "bag") then
 			self:line("창 닫기: " .. tostring(w.id))
 			Windows.close(w.id)
 		end
@@ -1204,6 +1440,14 @@ function Bot:step(dt: number)
 		return
 	end
 	self:watch(dt)
+	if self.slotHand then
+		self.slotHand:observe()
+	end
+	-- 블랙박스는 한 장의 맨 앞에서 적는다(앞 장에 한 것 — 보스 손까지 가지 않고 끝난 장(줍기 · 뛰는 중 · 바쁨 …)도 「하던 일」로 보이게)
+	if self.bossHand then
+		self.bossHand:record(self.bossIntent)
+		self.bossIntent = nil
+	end
 	if st.dead or st.busy or CineView.active() or Talk.npc then
 		self.anchorX, self.stillT, self.entering, self.wantsMove = nil, 0, false, false -- 움직이지 않는 게 맞는 동안은 「막힘」 · 「맴돎」을 세지 않는다
 	end
@@ -1215,6 +1459,14 @@ function Bot:step(dt: number)
 			self.deadSeen = true
 			self.stats.deaths += 1
 			self:line("쓰러짐 — " .. sceneName(st.sceneKey))
+			-- 보스전이면 블랙박스(쓰러지기 전 몇 초 — 0.1초마다 나 · 보스 · 장판 · 하려던 것)를 출력 창에
+			local box = self.bossHand and self.bossHand:dump()
+			if box and #box > 0 then
+				Bot.say("[디버그 AI] 쓰러지기 직전(0.1초마다 — 나 | 보스 | 내 자리의 장판 | 하려던 것):")
+				for _, l in box do
+					Bot.say("    " .. l)
+				end
+			end
 		end
 		if DeathBox.shown() and self:every("revive", 2) then
 			Net.FireServer("Return") -- 「마을로 돌아갈까요?」 상자의 단추와 같은 것
@@ -1225,6 +1477,7 @@ function Bot:step(dt: number)
 	if st.busy then
 		self:releaseAll()
 		self.plan = nil
+		self.doing = "바쁨(서버의 일)"
 		return
 	end
 	if CineView.active() then
@@ -1241,11 +1494,26 @@ function Bot:step(dt: number)
 		self:talk()
 		return
 	end
+	-- 창 일(스킬 · 능력치 찍기 · 퀵슬롯에 놓기 — botSlots.luau): 한가할 때 사람처럼 창을 열어 고친다. 하는 동안은 서서 기다린다
+	if self.slotHand and not self.plan then
+		local boss = self.bossHand and self.bossHand:boss() ~= nil
+		if self.slotHand:busy(boss == true) then
+			self:hold("left", false)
+			self:hold("right", false)
+			return
+		end
+	end
 	if Windows.anyOpen() and self:every("windows", 1) then
 		self:closeWindows()
 	end
 	local me, b = st.me, st.body
-	if me.hp and me.maxHp and me.hp < me.maxHp * Bot.TUNE.potion and self:every("potion", 1) then
+	-- 물약: 체력이 35% 아래 — 보스전에서는 그 보스의 가장 큰 한 방 + 10%보다 낮으면(한 방에 60%를 깎는 보스에게 40%로 버티다 쓰러졌다 — 2026-12-14 검은 뿔 블랙박스)
+	local potionAt = Bot.TUNE.potion
+	local big = self.bossHand and self.bossHand.bigHit
+	if big and self.bossHand:boss() then
+		potionAt = math.clamp(big + 0.1, Bot.TUNE.potion, 0.85)
+	end
+	if me.hp and me.maxHp and me.hp < me.maxHp * potionAt and self:every("potion", 1) then
 		self:tap("potion")
 	end
 	if st.fx and self:every("pick", 0.2) then
@@ -1255,6 +1523,7 @@ function Bot:step(dt: number)
 		end
 	end
 	if self.plan then
+		self.doing = ("뛰는 중(%s)"):format(tostring(self.plan.kind))
 		self:runPlan(dt)
 		return
 	end
@@ -1301,6 +1570,15 @@ function Bot:step(dt: number)
 		return
 	end
 	local intent = self:decide()
+	-- 보스전: 보스 손이 할 것이 있으면 그것(장판 피하기 · 기믹 — 콘텐츠 · 퀘스트의 셈은 위 decide가 그대로 한다)
+	if self.bossHand then
+		local bi = self.bossHand:step()
+		self.bossIntent = bi
+		if bi then
+			intent = bi
+			self.goalKey = self.goalKey -- (그대로)
+		end
+	end
 	self.intent = intent
 	local d = intent.dir
 	self.wantsMove = d == "left" or d == "right" or d == "up" or d == "down" or d == "enter" or (d == "keep" and self.wantsMove == true)
@@ -1391,6 +1669,11 @@ function Bot:drawPanel()
 		("%s · Lv.%s · 처치 %d · 퀘스트 %d · 맵 %d · 쓰러짐 %d"):format(sceneName(st.sceneKey or "?"), tostring(me and me.level or "?"), self.stats.kills, self.stats.quests, self.stats.maps, self.stats.deaths),
 		("이상한 것 %d가지"):format(#self.order),
 	}
+	-- 보스전: 블랙박스의 마지막 줄(나 | 보스의 상태 · 패턴 | 내 자리의 장판 | 하려는 것 — 2026-12-14 S746)
+	local box = self.bossHand and self.bossHand:boss() and self.bossHand.box
+	if box and #box > 0 then
+		table.insert(rows, 3, "보스: " .. box[#box])
+	end
 	for i = math.max(1, #self.order - 3), #self.order do
 		local r = self.issues[self.order[i]]
 		table.insert(rows, ("  · %s ×%d — %s %s"):format(r.kind, r.n, r.scene, r.first))
@@ -1478,6 +1761,17 @@ function Bot:listen()
 			end))
 		end)
 	end
+	-- 창의 단추가 서버에 묻는 일을 엿듣는다(단추는 사람처럼 누르고 · 답은 여기서 안다 — 창에는 빨간 글로만 뜬다)
+	self:spy("weekDo", function(res, what)
+		if what == "enter" then
+			self.answers.enter = res
+		end
+	end)
+	self:spy("riftDo", function(res, what)
+		if what == "enter" then
+			self.answers.enter = res
+		end
+	end)
 	-- 콘텐츠의 보상(던전 · 토벌 완료 = RiftPay · 주간 보스 = WeekPay)
 	for _, ev in { "RiftPay", "WeekPay" } do
 		pcall(function()
@@ -1488,6 +1782,14 @@ function Bot:listen()
 			end))
 		end)
 	end
+	-- 맞았다: 그때 칠해진 장판 안이었나(보스 손이 센다 — 밖이면 장판과 판정이 어긋났을 수 있다)
+	pcall(function()
+		table.insert(self.conns, Net.OnClient("Hurt", function(e)
+			if self.bossHand and typeof(e) == "table" and not e.soft then
+				self.bossHand:hurt()
+			end
+		end))
+	end)
 	pcall(function()
 		table.insert(self.conns, Net.OnClient("Gain", function(data)
 			if typeof(data) == "table" and data.quest == nil and (data.xp or 0) > 0 then
@@ -1497,8 +1799,33 @@ function Bot:listen()
 	end)
 end
 
+-- 창의 일(Windows.context()의 그 이름)을 감싸 답을 듣는다(단추가 부르는 그 일 그대로 — 답만 함께 받는다)
+function Bot:spy(name: string, onAnswer: (any, any) -> ())
+	local ok, wc = pcall(Windows.context)
+	if not ok or typeof(wc) ~= "table" or typeof(wc[name]) ~= "function" or self.spied[name] then
+		return
+	end
+	local real = wc[name]
+	self.spied[name] = real
+	wc[name] = function(what, ...)
+		local res = real(what, ...)
+		pcall(onAnswer, if typeof(res) == "table" then res else { ok = false, why = "답 없음" }, what)
+		return res
+	end
+end
+
 function Bot:stop()
 	self.on = false
+	local ok, wc = pcall(Windows.context)
+	if ok and typeof(wc) == "table" then
+		for name, real in self.spied do
+			wc[name] = real
+		end
+	end
+	table.clear(self.spied)
+	if self.bossHand then
+		self.bossHand:stop()
+	end
 	self:releaseAll()
 	for _, c in self.conns do
 		c:Disconnect()
@@ -1521,6 +1848,9 @@ function Bot.start(state, mode: string, opts: any?)
 	local bot = Bot.new(state, mode)
 	Bot.active = bot
 	state.bot = bot
+	bot.bossHand = BotBoss.new(bot)
+	bot.slotHand = BotSlots.new(bot)
+	bot.townHand = BotTown.new(bot)
 	bot:listen()
 	if not (opts and opts.panel == false) then
 		bot:makePanel()

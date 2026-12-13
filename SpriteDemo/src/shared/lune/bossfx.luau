@@ -120,7 +120,16 @@ end
 --   이펙트 · 몸의 금 · 바닥의 용암이 모두 분홍이라 분홍 장판이 묻혔다 → 누그러뜨린 호박색 · 세기 0.18 → 0.32(공방 bossfx.js의 TELL과 같다 · 제가 정한 것)
 local TELL = { lava = { c = 0xe9a86a, a0 = 0.18, a1 = 0.14 } }
 BossFx.TELL = TELL
+-- 디버그 AI의 눈(2026-12-14 S746 — 사용자 "기믹도하게 설계해야지 … 실제 유저처럼"): 켜져 있으면(client/lune/botBoss.luau가 단다) 그린 장판 · 물결을 그대로 적는다.
+--  AI는 화면에 칠해진 이 장판만 보고 피한다(서버의 판정을 몰래 읽지 않는다 — 그래서 장판과 판정이 어긋나면 AI가 맞고 그것을 적는다).
+--  left = 그 장판이 터지기까지 남은 초(부르는 쪽 bossView가 그리기 바로 전에 적는다 — 사람은 장판이 짙어지는 것으로 안다)
+BossFx.watch = nil :: any
+BossFx.left = nil :: number?
 function BossFx.area(ctx, lo: number, hi: number, y: number, up: number, k: number, lift: number?, mark: string?)
+	local w = BossFx.watch
+	if w then
+		table.insert(w.areas, { lo = lo, hi = hi, y = y, up = up, lift = lift or 0, k = k, left = BossFx.left, at = os.clock() })
+	end
 	lo, hi = R(lo), R(hi)
 	local b0, b1 = R(y - (lift or 0)), R(y - up)
 	if hi <= lo or b0 <= b1 then
@@ -389,6 +398,10 @@ end
 --  lo · hi = 방의 양 끝(벽 안쪽) — 그 밖으로는 그리지 않는다(서버의 판정도 벽에서 멈춘다) · age = 이미 흐른 시간(화면이 조금 늦게 알았을 때 — 음수면 그만큼 늦게 떠난다: 연속 검기)
 --  fly = 그 그림을 바닥에서 몇 점 위에 그리는가(날아가는 화살 — 2026-10-27 그림자 사수 · 판정은 up · lift 그대로)
 function BossFx.wave(fx, who: string, x0: number, y: number, dir: number, def, age: number?, lo: number?, hi: number?)
+	local w = BossFx.watch
+	if w then -- (디버그 AI의 눈 — 위 area: 날아가는 것의 떠난 자리 · 빠르기 · 맞는 높이를 적는다. 그림과 같은 셈으로 지금 자리를 센다)
+		table.insert(w.waves, { x0 = x0, y = y, dir = dir, speed = def.speed, range = def.range, w = def.w or 8, up = def.up or 16, lift = def.lift or 0, t0 = os.clock() - (age or 0), lo = lo, hi = hi })
+	end
 	y -= def.fly or 0
 	if def.fx then
 		fx.sprite(who, def.fx, x0, y, dir, { loop = def.range / def.speed, vx = dir * def.speed, lo = lo, hi = hi, fade = 0.15, delay = -(age or 0), drop = def.drop, dropT = def.dropT }) -- drop = 쇠뇌 높이에서 날아가는 높이로 내려오는 점(2026-10-27)

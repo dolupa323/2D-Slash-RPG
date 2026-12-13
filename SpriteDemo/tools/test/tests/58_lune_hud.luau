@@ -69,6 +69,7 @@ MOCK("Client/lune/ui/ui", {
 	keycap = function(parent, text) local k = { value = text or "", frame = frame("Key", parent) } function k.set(_, v) k.value = v end function k.color() end return k end,
 	button = function(parent, label, x, y, w, fn) local b = { frame = frame("Button", parent), label = label, click = fn } function b.setEnabled() end function b.setText() end table.insert(madeButtons, b) return b end,
 	hit = function(f) return { Activated = { Connect = function(_, fn) f.click = fn end }, MouseEnter = { Connect = function(_, fn) f.enter = fn end }, MouseLeave = { Connect = function(_, fn) f.leave = fn end } } end,
+	onTap = function(hit, fn) hit.Activated:Connect(fn) end, -- (누르면 하는 일 — 디버그 AI의 손가락도 같은 것을 부른다: 2026-12-14 S746)
 })
 local lastInput: any = Enum.UserInputType.MouseMovement
 SERVICE("UserInputService", { GetLastInputType = function() return lastInput end, GetMouseLocation = function() return Vector2.new(5, 5) end })

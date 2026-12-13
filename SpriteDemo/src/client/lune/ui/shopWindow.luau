@@ -730,6 +730,7 @@ function ShopWindow.build(body: Frame, ctx, w: number, h: number, arg: string)
 			})
 		end)
 		one.frame.Name = "Buy"
+		one.frame:SetAttribute("stock", stock.id) -- (디버그 AI의 손가락이 그 물건의 줄을 찾는다 — client/lune/botTown.luau)
 		-- 아직 살 수 없는 것은 값과 단추 자리에 "Lv.10부터"
 		local lock = Ui.text(list, "", TX + ShopWindow.NAME_W, y + 8, w - TX - ShopWindow.NAME_W, { align = "right", color = C.dim })
 		rows[i] = { stock = stock, icon = icon, coin = coin, name = name, price = price, one = one, lock = lock }

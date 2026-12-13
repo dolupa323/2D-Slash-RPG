@@ -185,8 +185,26 @@ local function signalMock()
 	return sig
 end
 CREATED = {} -- 화면 모듈이 Instance.new로 만든 것들(테스트가 이름으로 찾아 사건을 부른다 — RESET이 비운다)
+-- 속성(SetAttribute · GetAttribute — 2026-12-14 S746: 디버그 AI의 손가락이 칸 · 줄을 찾는 이름표를 화면 코드가 단다)
+local function setAttr(t, name, v)
+	local a = rawget(t, "__attrs")
+	if not a then
+		a = {}
+		rawset(t, "__attrs", a)
+	end
+	a[name] = v
+end
+local function getAttr(t, name)
+	local a = rawget(t, "__attrs")
+	return a and a[name]
+end
 local Instance = { new = function(class)
-	local inst = setmetatable({ ClassName = class }, { __index = function(t, k) if SIGNALS[k] then local sig = signalMock(); rawset(t, k, sig); return sig end return nil end })
+	local inst = setmetatable({ ClassName = class }, { __index = function(t, k)
+		if SIGNALS[k] then local sig = signalMock(); rawset(t, k, sig); return sig end
+		if k == "SetAttribute" then return setAttr end
+		if k == "GetAttribute" then return getAttr end
+		return nil
+	end })
 	table.insert(CREATED, inst)
 	return inst
 end }

@@ -167,7 +167,7 @@ function Hud.init()
 		hit.Size = UDim2.fromOffset(SLOT, SLOT + KEY_UP)
 		hit.ZIndex = 9
 		hit.Parent = cell.frame
-		hit.Activated:Connect(function()
+		Ui.onTap(hit, function() -- (디버그 AI의 손가락도 Studio에서 누른다 — client/lune/finger.luau)
 			if Hud.onSlotClick then
 				Hud.onSlotClick(i)
 			end

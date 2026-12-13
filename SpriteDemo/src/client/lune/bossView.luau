@@ -216,7 +216,9 @@ function BossView:addSpot(m, p, pat: number, x: number, y: number, wait: number,
 				spot.x = math.clamp((m.aim or spot.x) + spot.off, self.roomLo + spot.def.r, self.roomHi - spot.def.r)
 				spot.y = m.aimY or spot.y
 			end
+			BossFx.left = spot.T - (os.clock() - spot.at) -- (디버그 AI의 눈 — 터지기까지 남은 초)
 			BossFx.spot(ctx, spot.x, spot.y, spot.def.r, spot.def.up, k, fromX, fromY, S.mark)
+			BossFx.left = nil
 			if spot.def.look then
 				BossFx.thrown(ctx, spot.def.look, sx, sy, spot.x, spot.y, k)
 			end
@@ -261,9 +263,13 @@ function BossView:update(dt: number)
 			b.x = m.toX
 			self.fx.add(p.tell + (if p.leap then p.leap.time else 0) + 0.5, function(ctx)
 				if m.state == "tell" and m.pat == pat then
+					BossFx.left = p.tell - (m.tNow or 0) + (if p.leap then p.leap.time else 0) -- (디버그 AI의 눈 — 터지기까지 남은 초 · 도약은 내려앉을 때)
 					BossFx.tell(ctx, m.x, y, m.dir, p, math.clamp((m.tNow or 0) / p.tell, 0, 1), b.a, b.b, top, m.aim, S.mark, self.lo, self.hi, m.def.body[1] / 2)
+					BossFx.left = nil
 				elseif p.leap and m.state == "act" and m.pat == pat and (m.tNow or 0) < p.leap.time then
+					BossFx.left = p.leap.time - (m.tNow or 0)
 					BossFx.tell(ctx, b.leapX or m.x, y, b.leapDir or m.dir, p, 1, b.a, b.b, nil, m.aim, S.mark, self.lo, self.hi, m.def.body[1] / 2)
+					BossFx.left = nil
 				end
 			end, { back = true })
 			if p.spots then
