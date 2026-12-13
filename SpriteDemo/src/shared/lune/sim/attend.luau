@@ -7,6 +7,7 @@
 --  하루 · 달은 한국 시간(세계 표준시 +9)으로 센다 — 일일 의뢰와 같다.
 local D = require(script.Parent.Parent.data["attend.generated"])
 local Gift = require(script.Parent.gift)
+local Days = require(script.Parent.days) -- 날짜 셈(한 곳 — 2026-12-13 S744)
 
 local Attend = {}
 Attend.DATA = D
@@ -18,7 +19,7 @@ end
 
 -- 날 번호(한국 시간의 자정마다 하나씩)
 function Attend.dayOf(now: number): number
-	return math.floor((now + D.offset * 3600) / 86400)
+	return Days.dayOf(now, D.offset)
 end
 
 -- 달(연*100 + 월 · 한국 시간)

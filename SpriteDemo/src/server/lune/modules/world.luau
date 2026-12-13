@@ -657,24 +657,20 @@ end
 --  "new"를 적으면 처음 온 사람처럼 로딩 화면 · 캐릭터 만들기부터 Lv.1로 시작한다(게임의 첫 5분을 볼 때 — 2026-10-10).
 --  "select"를 적으면 캐릭터가 셋 있는 임시 계정으로 캐릭터 고르기 화면부터 본다(삭제 · 이름 짓기 · 캐릭터를 바꿔 창고를 같이 쓰는지).
 --  레벨을 같이 적으면("riven:120") 그 레벨로 들어온다 — 그 레벨까지 열린 차수의 스킬을 모두 마스터한다(2~4차를 본다). 안 적으면 Lv.22쯤(1차).
+--  "직업:레벨:cast" = 2~4차의 쓰는 스킬을 퀵슬롯에 차례로 놓는다(Ctrl · Q · A · W · S · E · D · R · F · 1 · 2).
+--  디버그 AI(2026-12-13 S744 — Workspace의 속성 LuneBot = "quest:직업:레벨" · client/lune/debugBot.luau): LuneGuest가 없으면 그 직업 · 레벨의 임시 캐릭터로 들어온다.
+--  글을 읽는 셈은 sim/botSpec.luau 한 곳(화면의 디버그 AI도 같은 것으로 임시 캐릭터인지 본다)
 function World.guest(): (string?, number?, string?)
-	local ok, value = pcall(function()
-		return RunService:IsStudio() and workspace:GetAttribute("LuneGuest")
+	local ok, guest, bot = pcall(function()
+		if not RunService:IsStudio() then
+			return nil, nil
+		end
+		return workspace:GetAttribute("LuneGuest"), workspace:GetAttribute("LuneBot")
 	end)
-	if not ok or typeof(value) ~= "string" then
+	if not ok then
 		return nil, nil, nil
 	end
-	if value == "new" or value == "select" then
-		-- LuneGuest = "new": 처음 온 사람(아래 addPlayer) — 빈 계정으로 로딩 화면 · 캐릭터 만들기부터 Lv.1로 시작한다. 저장을 읽지도 쓰지도 않는다
-		-- LuneGuest = "select": 캐릭터가 셋 있는 임시 계정(그 가운데 하나는 이름이 없다) — 캐릭터 고르기 · 삭제 · 이름 짓기 · 같이 쓰는 창고를 본다
-		return value, nil, nil
-	end
-	-- "직업" · "직업:레벨" · "직업:레벨:cast"(2~4차의 쓰는 스킬을 퀵슬롯에 차례로 놓는다 — Ctrl · Q · A · W · S · E · D · R · F · 1 · 2)
-	local class, level, mode = string.match(value, "^(%a+):?(%d*):?(%a*)$")
-	if not class or CLASSES.classes[class] == nil then
-		return nil, nil, nil
-	end
-	return class, tonumber(level), mode
+	return require(lune.sim.botSpec).pick(guest, bot, CLASSES.classes) -- (맨 위에 두지 않는다: 이 파일은 지역 이름이 한도 200개에 닿아 있다)
 end
 
 local function guestHero(userId: number, class: string, level: number?, mode: string?)

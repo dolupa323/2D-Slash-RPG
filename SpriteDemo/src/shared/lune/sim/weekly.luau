@@ -10,6 +10,7 @@ local W = CITY.weekly
 local Items = require(script.Parent.items) -- 이름 붙은 장비(격파 보상 — 2026-10-27)
 local Titles = require(script.Parent.titles) -- 첫 격파 칭호
 local Format = require(lune.ui.format)
+local Days = require(script.Parent.days) -- 날짜 셈(한 곳 — 2026-12-13 S744)
 
 local Weekly = {}
 Weekly.DATA = W
@@ -30,7 +31,7 @@ end
 
 -- 한국 시간으로 몇째 주인가(목요일 0시에 바뀐다)
 function Weekly.weekOf(now: number): number
-	local day = math.floor((now + W.reset.offset * 3600) / 86400) -- 1970-01-01(목)이 0
+	local day = Days.dayOf(now, W.reset.offset) -- 1970-01-01(목)이 0
 	return math.floor(day / 7)
 end
 
@@ -54,7 +55,7 @@ local PRAC = W.practice or { perDay = 20, back = 10 }
 Weekly.PRACTICE = PRAC
 -- 연습을 세는 날(한국 시간 자정에 바뀐다 — 일일 의뢰 · 던전과 같은 날)
 function Weekly.practiceDay(now: number): number
-	return math.floor((now + W.reset.offset * 3600) / 86400)
+	return Days.dayOf(now, W.reset.offset)
 end
 -- 오늘 남은 연습 수(r = 캐릭터의 rift — prac = { d = 날, n = 쓴 수 })
 function Weekly.practiceLeft(r, now: number): number

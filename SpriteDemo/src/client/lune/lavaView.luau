@@ -12,6 +12,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Fx = require(ReplicatedStorage.shared.lune.fx)
 local BossFx = require(ReplicatedStorage.shared.lune.bossfx)
+local Kit = require(script.Parent.bossViewKit) -- 보스 화면이 같이 쓰는 작은 셈(한 곳 — 2026-12-13 S744)
 local disc, poly, starPts = Fx.disc, Fx.poly, Fx.starPts
 local sin, min, max, floor = math.sin, math.min, math.max, math.floor
 
@@ -20,14 +21,8 @@ local LavaView = {}
 local PINK = { d = 0xa63562, n = 0xd35c8f, l = 0xe28ea6, w = 0xffe8de }
 local ROCK = { d = 0x232931, n = 0x393e46, l = 0x515864, w = 0x7c8ea2 }
 
-local function bossOf(bv)
-	local b = bv.list[1]
-	return b and b.m
-end
-local function whoOf(bv): string?
-	local m = bossOf(bv)
-	return m and m.sprite and m.sprite.who
-end
+local bossOf = Kit.bossOf
+local whoOf = Kit.whoOf
 local function floorY(bv): number
 	local m = bossOf(bv)
 	return (m and m.info and m.info.y) or 176

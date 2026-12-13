@@ -15,6 +15,7 @@ local Quests = require(lune.sim.quests)
 local Daily = require(lune.sim.daily)
 local Voyage = require(lune.sim.voyage) -- 배(초승달 마을 ↔ 은달 항구 — 문 대신 선장에게 말을 건다 · 2026-10-16)
 local Mesh = require(script.Parent.naviMesh) -- 그 맵의 발판과 건너가는 길(화살표가 맵을 알고 가리킨다)
+local Pick = require(script.Parent.pick) -- ↑가 잡는 것(가장 가까운 것 — 화살표의 「↑」가 정말 그것을 잡는 자리에서만: Navi.grabs)
 local G = require(lune.config.game)
 
 local Navi = {}
@@ -310,7 +311,38 @@ function Navi.arrowTo(target: any, sceneKey: string, x: number, y: number, book,
 		--   가는 길(왼쪽 포탈)은 맞게 셈했는데, 위의 발판으로 뛸 자리가 열두 점 오른쪽이라 「오른쪽」을 가리켰다 — 화살표는 가는 방향으로 읽힌다. 멀리 돌아가야 할 때만 그쪽을 가리킨다
 		out.dir = Mesh.arrowDir(sceneKey, x, y, edge, Navi.TAKE_NEAR)
 	end
+	-- 「↑」는 여기서 ↑를 누르면 정말 그 문 · 그 주민이 잡힐 때만(아니면 한 걸음 더 그쪽으로 — 아래 Navi.grabs).
+	--  겨눈 것 앞의 「↑」만(out.edge == nil): 가는 길의 첫 걸음이 날개 발판(pad)이면 그 「↑」는 발판을 타는 것이다(바람개비 마을 r10t — 시험 279)
+	if out.dir == "enter" and out.edge == nil and (what == "portal" or what == "npc") and math.abs(ax - x) >= 1 then
+		local kind, item = Navi.grabs(sceneKey, x, y, book)
+		local aimed = kind == (if what == "portal" then "gate" else "npc") and item ~= nil and (item == portal or (math.abs(item.x - ax) < 1 and math.abs(item.y - ay) < 1))
+		if not aimed then
+			out.dir = if ax < x then "left" else "right"
+		end
+	end
 	return out
+end
+
+-- 그 자리에서 ↑가 잡는 것(화면 boot.luau upNearest와 같은 셈 — ui/pick.luau: 닿는 간이 포탈 · 열린 문 · 주민 가운데 가장 가까운 것): 가지, 그것 — 없으면 nil
+--  2026-12-13 S744 디버그 AI가 찾은 것: 「무너진 다리」(r1b3)의 오른쪽 문(504 → 수비대 야영지) 곁 13 ~ 32점에 간이 포탈(472 → 왼쪽 끝)이 있다.
+--   화살표는 문에서 20점 안(484)부터 「↑」를 띄웠는데 484 ~ 488점에서 ↑를 누르면 더 가까운 간이 포탈이 잡혀 맵 왼쪽 끝으로 옮겨졌다 — 화살표를 따라가면 문과 왼쪽 끝 사이를 끝없이 돌았다.
+--   (퀘스트의 자리는 세지 않는다: 자리를 겨눌 때는 그것이 잡히고, 문 · 주민을 겨눌 때 자리가 더 가까우면 ↑가 그 자리의 일을 한 번 할 뿐 옮겨지지 않는다)
+function Navi.grabs(sceneKey: string, x: number, y: number, book): (string?, any)
+	local sc = SCENES.scenes[SCENES.base(sceneKey) :: string]
+	if not sc then
+		return nil, nil
+	end
+	local found = {
+		warp = Pick.near("warp", sc.warps, x, y),
+		gate = Pick.near("gate", sc.portals, x, y, function(p)
+			return Quests.portalOpen(book, p)
+		end),
+		npc = Pick.near("npc", sc.npcs, x, y, function(n)
+			return not (n.stone and typeof(n.face) == "table") -- (순위가 새겨진 비석에는 말을 걸지 않는다 — sceneView.luau npcNear)
+		end),
+	}
+	local kind = Pick.first(x, found)
+	return kind, if kind then (found :: any)[kind] else nil
 end
 
 -- 그 맵의 발판과 길을 조금씩 잰다(그리는 고리가 길찾기를 켠 동안 장마다 부른다 — 한 번에 다 재면 화면이 잠깐 멈춘다). 다 쟀으면 true

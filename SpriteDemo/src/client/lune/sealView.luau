@@ -7,6 +7,7 @@
 --    바 아래 줄 「회복 불가 · 핏줄 n · t초」 / beam = 그 자리에 위에서 내려오는 가는 빛(예고 warn초 · 깜박) → 너비 w의 달빛 기둥(lit초 — 바닥에 빛 고리) /
 --    burn = 「핏줄이 끊어졌다」(그 사람 머리 위) · choke = 「핏줄이 다 끊어졌다 — 심장이 멎었다!」 + 바 아래 「멎은 심장 · t초」 · gorge = 「잔재가 n명의 숨을 마셨다」
 --  말(words)은 설계의 gimmick.words(영문은 lang) — {t} = 남은 초 · {n} · {need} = 찬 칸 · 칸 · {name} = 맞힌 사람
+local Kit = require(script.Parent.bossViewKit) -- 보스 화면이 같이 쓰는 작은 셈(한 곳 — 2026-12-13 S744)
 local floor, max, sin = math.floor, math.max, math.sin
 
 local SealView = {}
@@ -42,26 +43,10 @@ local function veinLine(c, ax: number, ay: number, bx: number, by: number, f: nu
 	c:alpha(1)
 end
 
-local function mobOf(bv, id)
-	for _, b in bv.list do
-		if b.m.id == id then
-			return b.m
-		end
-	end
-	return nil
-end
-local function bossOf(bv)
-	local b = bv.list[1]
-	return b and b.m
-end
-local function whoOf(bv): string?
-	local m = bossOf(bv)
-	return m and m.sprite and m.sprite.who or nil
-end
-local function hOf(m): number
-	local S = m and m.def and m.def.story
-	return (S and S.body and S.body[2]) or 70
-end
+local mobOf = Kit.mobOf
+local bossOf = Kit.bossOf
+local whoOf = Kit.whoOf
+local hOf = Kit.hOf
 local function floorY(bv): number
 	local m = bossOf(bv)
 	return (m and m.info and m.info.y) or 176

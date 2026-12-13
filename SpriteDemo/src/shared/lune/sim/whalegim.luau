@@ -10,17 +10,14 @@
 --  화면에 보내는 것(events type "gim"): choke(막힘 · 초 · 게이지) · gauge(남은 몫 · 남은 초) · clear(숨을 토함 — 휘청) · burst(실패 — 검은 물보라) · back(휘청이 끝남) — client/lune/whaleView.luau
 --  숫자는 모두 제가 정한 것(밸런스는 사용자 몫)
 local Hero = require(script.Parent.hero)
+local GimKit = require(script.Parent.gimKit) -- 기믹이 같이 쓰는 작은 셈(한 곳 — 2026-12-13 S744)
 
 local Whale = {}
 local SAY = 0.25 -- 남은 몫을 화면에 알리는 틈(초)
 
-local function G(mob)
-	return mob.def.story.gimmick
-end
+local G = GimKit.G
 
-local function alive(h): boolean
-	return h.alive and not h.inCine
-end
+local alive = GimKit.alive
 
 function Whale.is(mob): boolean
 	local g = mob and mob.def and mob.def.story and mob.def.story.gimmick
@@ -33,12 +30,7 @@ function Whale.init(room, boss)
 	boss.whale = { chokeT = g.choke.first, choke = nil, stagger = 0 }
 end
 
-local function trueHit(events, h, mob, frac: number)
-	local dmg = Hero.hurt(h, h.maxHp * frac, true) -- (기믹 = 트루 데미지)
-	if dmg > 0 then
-		table.insert(events, { type = "hurt", hero = h.id, dmg = dmg, hp = h.hp, from = mob.x, dead = not h.alive })
-	end
-end
+local trueHit = GimKit.trueHit
 
 -- 바닥(고래가 선 높이)에서 발이 up점 안인가 — 발판 위의 사람은 아니다
 function Whale.onFloor(mob, h, up: number): boolean

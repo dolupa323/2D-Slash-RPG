@@ -3,34 +3,19 @@
 --  · fix(닿아 몸을 고침): 거상의 몸에 모래 조각 · 큰 말 「모래 갑옷 n겹」 · 거상 머리 위에 갑옷의 겹(모래빛 방패 점)과 남은 초의 띠 · 바 아래 줄 「모래 갑옷 n겹 — 받는 피해가 줄었다 · t초」
 --  · crack(그 판을 모두 쓰러뜨림): 붉은 금 조각 · 큰 말 「거상의 몸에 금이 갔다!」 · 바 아래 줄 「금이 갔다 — 받는 피해가 늘었다 · t초」 · armorOff · mend: 거둔다
 --  말(words)은 설계의 gimmick.words(영문은 lang)
+local Kit = require(script.Parent.bossViewKit) -- 보스 화면이 같이 쓰는 작은 셈(한 곳 — 2026-12-13 S744)
+local Format = require(game:GetService("ReplicatedStorage").shared.lune.ui.format) -- 글 속의 {이름} 채우기(한 곳)
 local floor, max = math.floor, math.max
 
 local CartView = {}
 local SAND = { k = 0x232931, c = 0x393e46, g = 0x515864, d = 0x9a8f80, n = 0xbfb4a2, l = 0xddd4c4, w = 0xffffff }
 local RED = { d = 0x8a1f2a, n = 0xe04848, l = 0xff9a8a, w = 0xffffff }
 
-local function mobOf(bv, id)
-	for _, b in bv.list do
-		if b.m.id == id then
-			return b.m
-		end
-	end
-	return nil
-end
-local function posOf(m): (number, number)
-	return m.x or 0, (m.info and m.info.y) or 0
-end
-local function hOf(m): number
-	local S = m and m.def and m.def.story
-	return (S and S.body and S.body[2]) or 70
-end
+local mobOf = Kit.mobOf
+local posOf = Kit.posOf
+local hOf = Kit.hOf
 
-local function fill(s: string, t: { [string]: string }): string
-	for k, v in t do
-		s = string.gsub(s, "{" .. k .. "}", v)
-	end
-	return s
-end
+local fill = Format.fill
 
 -- ctx = { words · float(글, x, y) · add(번호) → { x, y, dir, alive } 또는 nil(그 졸개의 지금 자리) }
 function CartView.new(bv, ctx)

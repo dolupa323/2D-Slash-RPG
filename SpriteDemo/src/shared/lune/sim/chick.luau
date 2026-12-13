@@ -16,6 +16,7 @@
 --  화면을 모르는 셈 — 서버(world.luau) · 창(client ui/chickWindow.luau) · 시험(245)이 같이 쓴다.
 local D = require(script.Parent.Parent.data["chick.generated"])
 local Winter = require(script.Parent.winter)
+local Days = require(script.Parent.days) -- 날짜 셈(한 곳 — 2026-12-13 S744)
 
 local Chick = {}
 Chick.DATA = D
@@ -240,7 +241,7 @@ end
 -- ---------- 병아리 출석 ----------
 -- 한국 시간의 날 번호
 function Chick.dayOf(now: number): number
-	return math.floor((now + D.attend.tz * 3600) / 86400)
+	return Days.dayOf(now, D.attend.tz)
 end
 -- 들어와 있는 동안 부른다(10초 틱): 오늘을 아직 세지 않았으면 한 칸 → 늘었으면 true
 function Chick.tick(acct, now: number?): boolean

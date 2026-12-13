@@ -6,6 +6,8 @@
 --    내가 붙었으면 바 아래 줄 「붉은 낙인 — 동료와 함께 맞아라 n초」, 아니면 「붉은 낙인 — 낙인 찍힌 동료 곁으로 모여라!」
 --  · burst: 그 자리에 붉은 조각 · 검은 잎 조각 · 말 「붉은 낙인 — n명이 나눠 맞았다」 · unbrand: 낙인을 거둔다
 --  말(words)은 설계의 gimmick.words(영문은 lang) — {t} = 남은 초 · {n} · {need} = 감긴 뿌리 · 필요한 뿌리(burst의 {n} = 나눠 맞은 사람 수)
+local Kit = require(script.Parent.bossViewKit) -- 보스 화면이 같이 쓰는 작은 셈(한 곳 — 2026-12-13 S744)
+local Format = require(game:GetService("ReplicatedStorage").shared.lune.ui.format) -- 글 속의 {이름} 채우기(한 곳)
 local floor, max, min = math.floor, math.max, math.min
 
 local RootView = {}
@@ -16,28 +18,11 @@ local RED = { d = 0x8e1e2a, n = 0xe0443a, l = 0xffb09a, w = 0xffffff }
 local LEAF = { k = 0x232931, c = 0x393e46, g = 0x515864, d = 0x232931, n = 0x393e46, l = 0xe0443a, w = 0xffb09a } -- 검은 잎(셋 중 둘) · 붉은 잎(셋 중 하나)
 RootView.TONES = { ROOT = ROOT, RED = RED, LEAF = LEAF } -- (시험 260이 본다)
 
-local function mobOf(bv, id)
-	for _, b in bv.list do
-		if b.m.id == id then
-			return b.m
-		end
-	end
-	return nil
-end
-local function posOf(m): (number, number)
-	return m.x or 0, (m.info and m.info.y) or 0
-end
-local function hOf(m): number
-	local S = m and m.def and m.def.story
-	return (S and S.body and S.body[2]) or 70
-end
+local mobOf = Kit.mobOf
+local posOf = Kit.posOf
+local hOf = Kit.hOf
 
-local function fill(s: string, t: { [string]: string }): string
-	for k, v in t do
-		s = string.gsub(s, "{" .. k .. "}", v)
-	end
-	return s
-end
+local fill = Format.fill
 
 -- 잘린 뿌리 그루터기(늘) · 솟은 뿌리(울부짖는 동안 — up = 솟은 높이 · lit = 감겼다)
 local function stump(c, x: number, fy: number, up: number, lit: boolean, now: number)

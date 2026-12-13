@@ -5,25 +5,15 @@
 --  기록 = 계정의 겨울 기록 t = acct.wn의 xm = { got = { [선물] = true } }(겨울 기록과 같이 저장 · 같이 지운다)
 local WN = require(script.Parent.Parent.data["winter.generated"])
 local Winter = require(script.Parent.winter)
+local Days = require(script.Parent.days) -- 날짜 셈(한 곳 — 2026-12-13 S744)
 
 local Xmas = {}
 local D = WN.xmas
 Xmas.DATA = D
 Xmas.WORDS = D.words
 
--- [연, 월, 일](한국 시간의 0시)를 세계 표준시의 초로(sim/countdown.luau와 같은 셈)
-local function civil(y: number, m: number, d: number): number
-	if m <= 2 then
-		y -= 1
-	end
-	local era = math.floor(y / 400)
-	local yoe = y - era * 400
-	local doy = math.floor((153 * (m + (if m > 2 then -3 else 9)) + 2) / 5) + d - 1
-	local doe = yoe * 365 + math.floor(yoe / 4) - math.floor(yoe / 100) + doy
-	return era * 146097 + doe - 719468
-end
 function Xmas.at(ymd): number
-	return civil(ymd[1], ymd[2], ymd[3]) * 86400 - D.tz * 3600
+	return Days.at(ymd, D.tz)
 end
 Xmas.FROM = Xmas.at(D.from)
 Xmas.END = Xmas.at(D.to) + 86400

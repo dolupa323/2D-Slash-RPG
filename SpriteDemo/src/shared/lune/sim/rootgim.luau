@@ -12,17 +12,14 @@
 --   back(휘청이 끝남) · brand(낙인 — 사람 · 초 · 반폭) · burst(터짐 — 자리 · 반폭 · 나눈 사람 수) · unbrand(낙인이 거둬짐) — client/lune/rootView.luau
 --  숫자는 모두 제가 정한 것(밸런스는 사용자 몫)
 local Hero = require(script.Parent.hero)
+local GimKit = require(script.Parent.gimKit) -- 기믹이 같이 쓰는 작은 셈(한 곳 — 2026-12-13 S744)
 
 local Root = {}
 local SAY = 0.25 -- 뿌리의 찬 몫을 화면에 알리는 틈(초)
 
-local function G(mob)
-	return mob.def.story.gimmick
-end
+local G = GimKit.G
 
-local function alive(h): boolean
-	return h.alive and not h.inCine
-end
+local alive = GimKit.alive
 
 function Root.is(mob): boolean
 	local g = mob and mob.def and mob.def.story and mob.def.story.gimmick
@@ -30,19 +27,7 @@ function Root.is(mob): boolean
 end
 
 -- 하드의 수(gimmick.hard가 한 겹 덮는다 — 모래에 묻힌 검은 꼬리와 같은 법)
-local function part(room, mob, key: string)
-	local g = G(mob)
-	local base = g[key]
-	local hard = g.hard and g.hard[key]
-	if hard and room.weeklyMode == "hard" then
-		local out = table.clone(base)
-		for k, v in hard do
-			out[k] = v
-		end
-		return out
-	end
-	return base
-end
+local part = GimKit.part
 Root.part = part
 
 function Root.init(room, boss)
@@ -51,22 +36,9 @@ function Root.init(room, boss)
 	boss.root = { bindT = g.bind.first, bind = nil, stagger = 0, brandT = g.brand.first, brand = nil }
 end
 
-local function trueHit(events, h, mob, frac: number)
-	local dmg = Hero.hurt(h, h.maxHp * frac, true) -- (기믹 = 트루 데미지)
-	if dmg > 0 then
-		table.insert(events, { type = "hurt", hero = h.id, dmg = dmg, hp = h.hp, from = mob.x, dead = not h.alive })
-	end
-end
+local trueHit = GimKit.trueHit
 
-local function aliveN(heroes): number
-	local n = 0
-	for _, h in heroes do
-		if alive(h) then
-			n += 1
-		end
-	end
-	return n
-end
+local aliveN = GimKit.aliveN
 
 -- 감아야 하는 뿌리의 수: 살아 있는 사람의 수(셋까지 · 적어도 하나)
 function Root.need(g, heroes): number

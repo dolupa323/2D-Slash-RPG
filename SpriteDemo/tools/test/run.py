@@ -180,6 +180,9 @@ def bundle(only=None, out=None):
     # LUNE_SWEEP=field|touch|rift|boss|santa: test 285 walks every map / dungeon / boss room with real controls and measures odd movement (part 1-8 = the first number of LUNE_SCREEN, 2026-12-13 S743)
     sw = os.environ.get('LUNE_SWEEP', '')
     parts.append('SWEEP_MODE = %s' % (('"%s"' % sw) if sw in ('field', 'touch', 'rift', 'boss', 'santa') else 'nil'))
+    # LUNE_BOT=<quest|hunt|tour>:<game seconds>: test 286 lets the debug AI (client/lune/debugBot.luau) play that long in one mode (2026-12-13 S744)
+    bot = os.environ.get('LUNE_BOT', '').split(':')
+    parts.append('BOT_RUN = %s' % (('{ mode = "%s", secs = %d }' % (bot[0], int(bot[1]) if len(bot) > 1 and bot[1].isdigit() else 600)) if bot[0] in ('quest', 'hunt', 'tour') else 'nil'))
     if any('SCREEN_RIG' in src or 'SCREEN_GAME' in src for _, src in picked):  # the fake Roblox screen (official API list + instances) - only for the tests that use it
         for extra in ('roblox_api', 'screen_rig', 'screen_game'):
             add('do', open(os.path.join(HERE, extra + '.luau'), encoding='utf-8').read(), f'tools/test/{extra}.luau')

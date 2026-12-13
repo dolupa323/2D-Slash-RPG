@@ -4,32 +4,22 @@
 --  이벤트마다 기간(spans — 이름 · 시작하는 날 · 끝나는 날)이 하나 이상. 배너는 첫 기간이 시작하는 날 0시(한국 시간)부터 마지막 기간이 끝나는 날의 끝까지만 보인다.
 --  화면을 모르는 셈 — 창(client ui/eventWindow.luau) · 시험이 같이 쓴다.
 local D = require(script.Parent.Parent.data["winter.generated"]).tab
+local Days = require(script.Parent.days) -- 날짜 셈(한 곳 — 2026-12-13 S744)
 
 local EventTab = {}
 EventTab.DATA = D
 EventTab.WORDS = D.words
 EventTab.clock = os.time -- (the automatic tests replace it)
 
--- [연, 월, 일]의 날 번호(1970-01-01 = 0) — os.time(표)는 컴퓨터의 시간대를 타서 쓰지 않는다(sim/countdown.luau와 같은 셈)
-local function civil(y: number, m: number, d: number): number
-	if m <= 2 then
-		y -= 1
-	end
-	local era = math.floor(y / 400)
-	local yoe = y - era * 400
-	local doy = math.floor((153 * (m + (if m > 2 then -3 else 9)) + 2) / 5) + d - 1
-	local doe = yoe * 365 + math.floor(yoe / 4) - math.floor(yoe / 100) + doy
-	return era * 146097 + doe - 719468
-end
 
 -- [연, 월, 일]의 날 번호(한국 시간의 날)
 function EventTab.dayAt(ymd): number
-	return civil(ymd[1], ymd[2], ymd[3])
+	return Days.civil(ymd[1], ymd[2], ymd[3])
 end
 
 -- 지금의 날 번호(한국 시간의 자정마다 하나씩)
 function EventTab.dayOf(now: number): number
-	return math.floor((now + D.tz * 3600) / 86400)
+	return Days.dayOf(now, D.tz)
 end
 
 -- 그 이벤트의 지금: 보이지 않으면 nil.
@@ -85,7 +75,7 @@ function EventTab.previewDate(text: any): number?
 	if not y then
 		return nil
 	end
-	local shift = civil(tonumber(y) :: number, tonumber(m) :: number, tonumber(d) :: number) * 86400 - D.tz * 3600 + 12 * 3600 - os.time()
+	local shift = Days.civil(tonumber(y) :: number, tonumber(m) :: number, tonumber(d) :: number) * 86400 - D.tz * 3600 + 12 * 3600 - os.time()
 	local function clock(): number
 		return os.time() + shift
 	end
@@ -105,7 +95,7 @@ function EventTab.shiftOf(text: any): number?
 	if not y or mn < 1 or mn > 12 or dn < 1 or dn > 31 then
 		return nil
 	end
-	return civil(tonumber(y) :: number, tonumber(m) :: number, tonumber(d) :: number) * 86400 - D.tz * 3600 + 12 * 3600 - os.time()
+	return Days.civil(tonumber(y) :: number, tonumber(m) :: number, tonumber(d) :: number) * 86400 - D.tz * 3600 + 12 * 3600 - os.time()
 end
 -- (화면만 부른다 — 화면은 한 사람의 것이다. 서버는 기록의 shift를 쓴다) 세 시계를 shift초만큼 옮긴다 · nil이면 제자리로
 --  (바탕 = EventTab.baseClock — 화면은 서버의 시각으로 바꿔 둔다(boot · 2026-12-11 S722). 전에는 기기의 시계(os.time)로 되돌려, 미리 보기를 끄면 겨울 시계까지 기기의 시계가 됐다)

@@ -14,16 +14,13 @@
 --  숫자는 모두 제가 정한 것(밸런스는 사용자 몫)
 local Hero = require(script.Parent.hero)
 local Buffs = require(script.Parent.buffs)
+local GimKit = require(script.Parent.gimKit) -- 기믹이 같이 쓰는 작은 셈(한 곳 — 2026-12-13 S744)
 
 local Frost = {}
 
-local function G(mob)
-	return mob.def.story.gimmick
-end
+local G = GimKit.G
 
-local function alive(h): boolean
-	return h.alive and not h.inCine
-end
+local alive = GimKit.alive
 
 function Frost.is(mob): boolean
 	local g = mob and mob.def and mob.def.story and mob.def.story.gimmick
@@ -173,12 +170,7 @@ function Frost.nearFire(g, lit: number, h): boolean
 	return math.abs(h.x - Frost.fireX(g, lit)) <= g.cold.r
 end
 
-local function trueHit(events, h, mob, frac: number)
-	local dmg = Hero.hurt(h, h.maxHp * frac, true) -- (기믹 = 트루 데미지)
-	if dmg > 0 then
-		table.insert(events, { type = "hurt", hero = h.id, dmg = dmg, hp = h.hp, from = mob.x, dead = not h.alive })
-	end
-end
+local trueHit = GimKit.trueHit
 
 local function freePrison(room, mob, events, k: string)
 	local f = mob.frost

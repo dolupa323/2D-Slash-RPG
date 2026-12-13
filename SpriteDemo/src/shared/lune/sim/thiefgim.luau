@@ -14,13 +14,12 @@
 --  숫자는 모두 설계(weekboss.js)의 것. 바인드는 언제나 걸린다(사용자 "바인드 잘거는것도 실력이야" — 보스의 셈 room.luau가 먼저 본다)
 local COMBAT = require(script.Parent.Parent.data["combat.generated"])
 local Buffs = require(script.Parent.buffs)
+local GimKit = require(script.Parent.gimKit) -- 기믹이 같이 쓰는 작은 셈(한 곳 — 2026-12-13 S744)
 
 local Gim = {}
 local HERO_W = 5
 
-local function alive(h): boolean
-	return h.alive and not h.inCine
-end
+local alive = GimKit.alive
 
 -- 그 사람이 (x0 ~ x1) 땅의 띠(높이 up) 안에 있는가 — 두목이 선 땅(y) 기준
 local function near(h, y: number, x0: number, x1: number, up: number): boolean

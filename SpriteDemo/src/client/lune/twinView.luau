@@ -6,25 +6,16 @@
 --  · clashed: 맞부딪힌 자리에 물보라 · 「맞부딪혔다! 한 무릎을 꿇었다」 / stop: 사람에게 부딪혀 섰다(띠를 거둔다)
 --  · lock: 쓰러진 수문장 발밑에 잠그는 자리(물빛 칸)와 머리 위 게이지 · 「수문을 잠그는 중」 / locked: 「수문이 잠겼다 — 다시 일어서지 못한다」(그 뒤 그 자리에 잠긴 표시)
 --  말(words)은 설계의 gimmick.words(영문은 lang) — {t} = 초
+local Kit = require(script.Parent.bossViewKit) -- 보스 화면이 같이 쓰는 작은 셈(한 곳 — 2026-12-13 S744)
 local floor, max, min = math.floor, math.max, math.min
 
 local TwinView = {}
 local CYAN = { d = 0x128a9e, n = 0x2fd3e6, l = 0xa6f3fb, w = 0xffffff }
 
-local function mobOf(bv, id)
-	for _, b in bv.list do
-		if b.m.id == id then
-			return b.m
-		end
-	end
-	return nil
-end
-local function posOf(m): (number, number)
-	return m.x or 0, (m.info and m.info.y) or 0
-end
+local mobOf = Kit.mobOf
+local posOf = Kit.posOf
 local function hOf(m): number
-	local S = m and m.def and m.def.story
-	return (S and S.body and S.body[2]) or 60
+	return Kit.hOf(m, 60)
 end
 
 local function bar(c, x: number, top: number, w: number, f: number, color: number)

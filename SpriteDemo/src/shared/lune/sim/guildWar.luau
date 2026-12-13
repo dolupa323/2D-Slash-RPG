@@ -9,6 +9,7 @@
 --     grades = { { id, name, base = "officer" | "member", skill, manage } … } · mg = { [길드원의 열쇠] = 직급의 번호 }(member 자리의 길드원만) · gid = 직급 번호의 다음 값 }
 --  주 = 목요일 0시(한국 시간)부터(주간 보스 · 겨울 이벤트와 같다). 화면을 모르는 셈 — 서버(modules/guildWar.luau) · 창 · 시험이 같이 쓴다.
 local D = require(script.Parent.Parent.data["guildwar.generated"])
+local Days = require(script.Parent.days) -- 날짜 셈(한 곳 — 2026-12-13 S744)
 
 local GW = {}
 GW.DATA = D
@@ -20,7 +21,7 @@ local function whole(v: any, lo: number, hi: number): boolean
 end
 
 function GW.weekOf(now: number): number
-	return math.floor(math.floor((now + GW.KST) / 86400) / 7)
+	return Days.weekOf(now, GW.KST / 3600)
 end
 -- 다음 주가 시작하는 때(세계 표준시의 초)
 function GW.nextWeek(now: number): number

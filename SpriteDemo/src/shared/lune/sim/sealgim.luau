@@ -17,17 +17,14 @@
 local Hero = require(script.Parent.hero)
 local Awaken = require(script.Parent.awaken)
 local Buffs = require(script.Parent.buffs) -- (용사의 의지가 걸린 동안은 회복 금지가 걸리지 않는다 — 2026-12-01)
+local GimKit = require(script.Parent.gimKit) -- 기믹이 같이 쓰는 작은 셈(한 곳 — 2026-12-13 S744)
 
 local Seal = {}
 Seal.CALL_END = 0.9 -- 예고의 마지막 몇 초에 숨을 뿜는 그림으로(state "moon" — 그 앞은 "mooncall": 날개를 펴고 달을 부르는 그림)
 
-local function G(mob)
-	return mob.def.story.gimmick
-end
+local G = GimKit.G
 
-local function alive(h): boolean
-	return h.alive and not h.inCine
-end
+local alive = GimKit.alive
 
 function Seal.is(mob): boolean
 	local g = mob and mob.def and mob.def.story and mob.def.story.gimmick

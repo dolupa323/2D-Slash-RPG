@@ -4,6 +4,8 @@
 --  · mark: 표식이 붙은 사람의 머리 위에 검은 모래 고리(남은 초의 띠 — 그 사람을 따라간다) · 내가 붙었으면 바 아래 줄 「검은 모래 표식 — 동료에게서 떨어져라 n초」
 --  · spike: 그 자리에 검은 가시 조각 · unmark: 표식을 거둔다
 --  말(words)은 설계의 gimmick.words(영문은 lang) — {t} = 남은 초 · {n} · {need} = 밟은 돌 · 필요한 돌
+local Kit = require(script.Parent.bossViewKit) -- 보스 화면이 같이 쓰는 작은 셈(한 곳 — 2026-12-13 S744)
+local Format = require(game:GetService("ReplicatedStorage").shared.lune.ui.format) -- 글 속의 {이름} 채우기(한 곳)
 local floor, max, min = math.floor, math.max, math.min
 
 local SandView = {}
@@ -11,28 +13,11 @@ local SAND = { k = 0x232931, c = 0x393e46, g = 0x515864, d = 0x9a8f80, n = 0xbfb
 local WATER = { d = 0x3f9a94, n = 0x86d2c6, l = 0xd8f4ee, w = 0xffffff }
 local GOLD = { d = 0xb8862a, n = 0xf6c062, l = 0xffe7a3, w = 0xffffff }
 
-local function mobOf(bv, id)
-	for _, b in bv.list do
-		if b.m.id == id then
-			return b.m
-		end
-	end
-	return nil
-end
-local function posOf(m): (number, number)
-	return m.x or 0, (m.info and m.info.y) or 0
-end
-local function hOf(m): number
-	local S = m and m.def and m.def.story
-	return (S and S.body and S.body[2]) or 70
-end
+local mobOf = Kit.mobOf
+local posOf = Kit.posOf
+local hOf = Kit.hOf
 
-local function fill(s: string, t: { [string]: string }): string
-	for k, v in t do
-		s = string.gsub(s, "{" .. k .. "}", v)
-	end
-	return s
-end
+local fill = Format.fill
 
 -- ctx = { words · stones = { 왼 x, 오른 x } · r(돌의 반폭) · float(글, x, y) · me = 내 번호 · people() → { { id, x, y, me } … } }
 function SandView.new(bv, ctx)

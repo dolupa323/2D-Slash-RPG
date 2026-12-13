@@ -13,12 +13,11 @@
 --  화면에 보내는 것(events type "gim"): alone · revive · twinclear · clash(phase back · tell · run — 양 끝 · 남은 초) · clashed(맞부딪힌 자리 · 초) · stop(한쪽이 사람에게 부딪혀 멈춤) ·
 --   lock(잠그는 몫 0~1) · locked — client/lune/twinView.luau
 --  숫자는 모두 제가 정한 것(밸런스는 사용자 몫)
+local GimKit = require(script.Parent.gimKit) -- 기믹이 같이 쓰는 작은 셈(한 곳 — 2026-12-13 S744)
 local Twin = {}
 local HERO_W = 5
 
-local function G(mob)
-	return mob.def.story.gimmick
-end
+local G = GimKit.G
 
 function Twin.is(mob): boolean
 	local g = mob and mob.def and mob.def.story and mob.def.story.gimmick

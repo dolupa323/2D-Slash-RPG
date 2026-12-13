@@ -15,6 +15,7 @@
 --  숫자는 모두 제가 정한 것(밸런스는 사용자 몫)
 local root = script.Parent.Parent
 local COMBAT = require(root.data["combat.generated"])
+local GimKit = require(script.Parent.gimKit) -- 기믹이 같이 쓰는 작은 셈(한 곳 — 2026-12-13 S744)
 
 local Clock = {}
 local HERO_W = 5
@@ -23,9 +24,7 @@ local HERO_W = 5
 --  기술 · 평타의 범위(Room:mobsInBox)는 spawn을 건너뛰어 상자가 한 번도 맞지 않았다 → 숨은 동안 여기서 세운다(Clock.boss)
 local BOX_UP, BOX_HIT = 0.6, 0.15
 
-local function G(mob)
-	return mob.def.story.gimmick
-end
+local G = GimKit.G
 
 -- 졸개(태엽 상자): 처음에는 없다(away) — 숨을 때 놓인다. 체력이 있는 졸개(hpAdd — 보통의 졸개처럼 맞는다 · 경험치 · 물건 없음)
 local function newAdd(room, boss, kind: string)

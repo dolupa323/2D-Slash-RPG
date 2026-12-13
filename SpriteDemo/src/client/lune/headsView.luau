@@ -4,22 +4,15 @@
 --  · gape: 큰 말 「앞 머리가 드러났다 — 꺾어라!」 + 세머리 위에 연두 게이지(그 머리를 꺾기까지 · 남은 시간 띠)와 꺾인 머리 셋의 칸
 --  · 큰 말: broke 「앞 머리를 꺾었다!」 · all 「세 머리를 모두 꺾었다!」 · regrow 「꺾인 머리가 다시 고개를 든다」 · last 「세 머리가 성 쪽을 보며 고개를 떨군다」
 --  말은 설계의 gimmick.words(영문은 lang)
+local Kit = require(script.Parent.bossViewKit) -- 보스 화면이 같이 쓰는 작은 셈(한 곳 — 2026-12-13 S744)
 local floor, max, min = math.floor, math.max, math.min
 
 local HeadsView = {}
 local LIME = { d = 0x5f9a14, n = 0xb6f03a, l = 0xe6ffa6, w = 0xffffff }
 
-local function mobOf(bv, id)
-	for _, b in bv.list do
-		if b.m.id == id then
-			return b.m
-		end
-	end
-	return nil
-end
+local mobOf = Kit.mobOf
 local function hOf(m): number
-	local S = m and m.def and m.def.story
-	return (S and S.body and S.body[2]) or 60
+	return Kit.hOf(m, 60)
 end
 local function nameOf(W, k: number?): string
 	return (W.names or {})[k or 1] or ""

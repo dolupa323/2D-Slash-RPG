@@ -5,6 +5,7 @@
 --  산타 하나의 판 st = { id, key(장면), spot, ph("land" · "walk" · "down" · "flee" · "over"), t(그 단계에서 흐른 초), x, dir, hp, max, hits = { [사람] = 수 }, n(맞힌 사람 수), throwT, forced }
 local WN = require(script.Parent.Parent.data["winter.generated"])
 local SCENES = require(script.Parent.Parent.data["scenes.generated"])
+local Days = require(script.Parent.days) -- 날짜 셈(한 곳 — 2026-12-13 S744)
 
 local Santa = {}
 local D = WN.xmas.raid
@@ -198,7 +199,7 @@ function Santa.unpack(v: any)
 end
 -- 한국 시간의 날 번호
 function Santa.day(at: number): number
-	return math.floor((at + WN.xmas.tz * 3600) / 86400)
+	return Days.dayOf(at, WN.xmas.tz)
 end
 -- 그 판의 선물을 받을 수 있는가 — 받을 수 있으면 하루의 수를 하나 센다(가방이 차서 못 주면 Santa.undo) → (true) / (false, "few" · "capped")
 function Santa.take(t, hits: number, at: number): (boolean, string?)

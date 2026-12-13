@@ -213,6 +213,7 @@ local packets = {
 	RideDashed = { Kind = "Event", Direction = "ServerToClient", Doc = "같은 방의 누가 탄 채 대쉬를 썼다: 영웅 번호, x, y, dir — 그 사람이 내달리는 동안 탈것 · 탄 영웅의 잔상(그 직업의 색 · 2026-11-03)" },
 	Return = { Kind = "Event", Direction = "ClientToServer", Args = {}, RateLimit = { PerSecond = 1, Burst = 3 }, Doc = "쓰러진 뒤 마을로 돌아간다(「마을로 돌아갈까요?」 상자의 단추) — 쓰러지고 조금 지난 뒤부터 받는다" },
 	Raise = { Kind = "Event", Direction = "ServerToClient", Doc = "소생을 받아 그 자리에서 일어났다 { hp }" },
+	BotLog = { Kind = "Event", Direction = "ServerToClient", Doc = "디버그 AI(Studio에서만 — LuneBot · server/lune/modules/botWatch.luau): 서버에서 본 이상한 것 — 갈래(\"error\" 오류 · \"warp\" 자리 보고를 받지 않고 되돌림), 글(2026-12-13 S744)" },
 	Warp = { Kind = "Event", Direction = "ServerToClient", Doc = "서버가 내 자리를 바로잡는다: x, y — 너무 멀리 간 자리 보고를 받지 않았을 때(그대로 두면 서버가 아는 자리와 영영 어긋난다)" },
 	Healed = { Kind = "Event", Direction = "ServerToClient", Doc = "체력을 되찾았다: 양(누군가의 회복 스킬 — 무니의 달빛 치유)" },
 	Cool = { Kind = "Event", Direction = "ServerToClient", Doc = "스킬의 다시 쓰기가 바뀌었다: 스킬, 남은 초(0 = 바로 다시 쓴다 — 리븐의 종결이 적을 쓰러뜨렸다)" },

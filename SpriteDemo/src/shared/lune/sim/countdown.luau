@@ -11,6 +11,7 @@ local D = require(script.Parent.Parent.data["winter.generated"]).countdown
 local Gift = require(script.Parent.gift)
 local Items = require(script.Parent.items)
 local Titles = require(script.Parent.titles)
+local Days = require(script.Parent.days) -- 날짜 셈(한 곳 — 2026-12-13 S744)
 
 local Countdown = {}
 Countdown.DATA = D
@@ -26,21 +27,10 @@ local function whole(v: any, lo: number, hi: number): boolean
 	return typeof(v) == "number" and v == math.floor(v) and v >= lo and v <= hi
 end
 
--- [연, 월, 일]의 날 번호(1970-01-01 = 0) — os.time(표)는 컴퓨터의 시간대를 타서 쓰지 않는다
-local function civil(y: number, m: number, d: number): number
-	if m <= 2 then
-		y -= 1
-	end
-	local era = math.floor(y / 400)
-	local yoe = y - era * 400
-	local doy = math.floor((153 * (m + (if m > 2 then -3 else 9)) + 2) / 5) + d - 1
-	local doe = yoe * 365 + math.floor(yoe / 4) - math.floor(yoe / 100) + doy
-	return era * 146097 + doe - 719468
-end
 
 -- 그 날(한국 시간)의 0시 = 세계 표준시의 초
 function Countdown.at(ymd): number
-	return civil(ymd[1], ymd[2], ymd[3]) * 86400 - D.tz * 3600
+	return Days.at(ymd, D.tz)
 end
 
 Countdown.FROM = Countdown.at(D.from) -- 출석이 시작하는 때
@@ -49,7 +39,7 @@ Countdown.END = Countdown.at(D.claimTo) + 86400 -- 받는 기간이 끝나는 �
 
 -- 날 번호(한국 시간의 자정마다 하나씩)
 function Countdown.dayOf(now: number): number
-	return math.floor((now + D.tz * 3600) / 86400)
+	return Days.dayOf(now, D.tz)
 end
 
 -- 지금: "before"(아직) · "count"(출석하는 날들) · "claim"(받는 기간) · "over" — 둘째 값 = 겨울 이벤트까지 남은 날(count일 때: 첫날 8 … 마지막 날 1)

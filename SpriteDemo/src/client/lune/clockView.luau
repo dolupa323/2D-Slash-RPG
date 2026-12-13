@@ -6,30 +6,16 @@
 --  · rewind(거꾸로 도는 바늘): 바닥의 자명종 자리마다 금빛 기둥(끝에 깜박인다) · 사람마다(나 · 같은 방의 다른 사람) lag초 전의 자리에 「잔상」(금빛 테두리 + 「3초 전」) ·
 --    바 아래 줄 「되감기까지 n초」 · rewound: 자명종 자리마다 터짐 + 「시각이 되감겼다」 · last: 쓰러지며 「…시각을… 알린다.」
 --  말(words)은 설계의 gimmick.words(영문은 lang) — {n} = 남은 상자 · {t} = 남은 초
+local Kit = require(script.Parent.bossViewKit) -- 보스 화면이 같이 쓰는 작은 셈(한 곳 — 2026-12-13 S744)
 local floor, max, min = math.floor, math.max, math.min
 
 local ClockView = {}
 local GOLD = { d = 0xb9771a, n = 0xffc23e, l = 0xffe7a3, w = 0xffffff }
 
-local function mobOf(bv, id)
-	for _, b in bv.list do
-		if b.m.id == id then
-			return b.m
-		end
-	end
-	return nil
-end
-local function whoOf(bv): string?
-	local b = bv.list[1]
-	return b and b.m.sprite and b.m.sprite.who or nil
-end
-local function posOf(m): (number, number)
-	return m.x or 0, (m.info and m.info.y) or 0
-end
-local function hOf(m): number
-	local S = m and m.def and m.def.story
-	return (S and S.body and S.body[2]) or 70
-end
+local mobOf = Kit.mobOf
+local whoOf = Kit.whoOf
+local posOf = Kit.posOf
+local hOf = Kit.hOf
 
 -- ctx = { words(설계의 gimmick.words) · float(글, x, y) · people() → { { id, x, y, me } … }(나와 같은 방의 사람들 — 잔상) }
 function ClockView.new(bv, ctx)

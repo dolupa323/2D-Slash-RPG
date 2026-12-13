@@ -9,11 +9,10 @@
 --  (그 전: 아무 피해나 지금 머리의 게이지를 채웠다 — 딜만 넣으면 됐다)
 --  화면에 보내는 것(events type "gim"): gape(드러난 머리 · 초) · broke(꺾인 머리 · 남은 초) · all(쓰러짐) · regrow(다시 섬) · up(쓰러짐이 끝남) — client/lune/headsView.luau
 --  숫자는 모두 제가 정한 것(밸런스는 사용자 몫)
+local GimKit = require(script.Parent.gimKit) -- 기믹이 같이 쓰는 작은 셈(한 곳 — 2026-12-13 S744)
 local Heads = {}
 
-local function G(mob)
-	return mob.def.story.gimmick
-end
+local G = GimKit.G
 
 function Heads.is(mob): boolean
 	local g = mob and mob.def and mob.def.story and mob.def.story.gimmick

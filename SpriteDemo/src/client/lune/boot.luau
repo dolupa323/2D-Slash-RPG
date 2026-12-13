@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 
 local lune = ReplicatedStorage.shared.lune
+require(lune.sim.tune).client() -- 실시간 숫자(2026-12-13 S744 — 서버가 Configs의 「lune_tune」으로 덮은 표를 화면도 같게 · 다른 모듈이 표를 읽기 전에)
 local P = require(lune.sim.physics)
 local Wind = require(lune.sim.wind) -- 바람 기둥 · 튀는 구름 · 날개 발판(2026-12-09 S698 — 날개 발판 위의 ↑ · 폰의 상호작용 단추 = 난다)
 local Net = require(lune.net.net)
@@ -115,6 +116,7 @@ local GainLog = require(script.Parent.gainLog) -- 얻은 것을 줄로 쌓는 �
 local QuestWindow = require(script.Parent.ui.questWindow)
 local Grave = require(script.Parent.grave) -- 쓰러진 자리의 비석
 local DeathBox = require(script.Parent.ui.deathBox) -- 쓰러졌을 때 묻는 상자(마을로 돌아갈까요?)
+local DebugBot = require(script.Parent.debugBot) -- 디버그 AI(Studio에서만 — Workspace의 LuneBot · 2026-12-13 S744): 사람이 누르는 키를 그대로 눌러 게임을 해 보며 이상한 것을 적는다
 local HallWindow = require(script.Parent.ui.hallWindow) -- 명예의 전당(순위판 셋)
 local MapWindow = require(script.Parent.ui.mapWindow) -- 월드맵(지역의 맵들)
 local BossView = require(script.Parent.bossView) -- 스토리 보스: 예고 · 이펙트 · 화면 위의 체력 바
@@ -1560,6 +1562,9 @@ local function step()
 	if state.flushNext then -- 대화창이 방금 닫혔다: 그 사이에 적힌 키를 버린다(2026-11-19 검토 ⑤)
 		state.flushNext = nil
 		Input.flush()
+	end
+	if state.bot then
+		state.bot:step(STEP) -- 디버그 AI(Studio에서만): 이 걸음이 키를 읽기 전에 누른다(사람의 키와 같은 길 — debugBot.luau)
 	end
 	local scene = SCENES.scenes[state.sceneKey]
 	local body = state.body
@@ -7606,6 +7611,7 @@ function Boot.start()
 	end)
 	-- 처음 장면의 그림이 다 불러와지면 막을 걷는다(그때까지 캐릭터는 멈춰 있다)
 	state.firstLift()
+	DebugBot.auto(state) -- Studio + Workspace의 LuneBot이면 디버그 AI를 켠다(실제 서버 · 속성이 없으면 아무 일도 하지 않는다)
 	print(("[lune] 시작 — 장면 %s · 캐릭터 %s · 배율 x%s"):format(state.sceneKey, state.who, tostring(math.floor(Stage.scale * 100 + 0.5) / 100)))
 end
 

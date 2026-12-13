@@ -1,5 +1,7 @@
 -- 「달의 계승자」(횡스크롤 MMORPG) 서버의 시작점. shared/config/features.luau의 GAME이 "lune"일 때 server/main.server.luau가 부른다.
 --  server/lune/modules 아래의 모듈을 차례로 켠다. 지금은 world(사람 · 방 · 싸움) 하나다.
+-- 실시간 숫자(Configs의 「lune_tune」 — 2026-12-13 S744 · modules/liveTune.luau): 다른 모듈이 표를 읽기 전에 덮는다(처음 한 번 읽어 두는 값까지 새 서버에서 듣게)
+require(script.Parent.modules.liveTune).boot()
 local World = require(script.Parent.modules.world)
 local Chat = require(script.Parent.modules.chat)
 
@@ -26,6 +28,8 @@ function Boot.start()
 		end
 	end
 	World.guard = true -- 걸음에서 한 사람 · 한 방의 오류가 서버 전체를 멈추지 않게(world.luau의 World.guarded — 자동 검사는 켜지 않는다 · 2026-11-19)
+	-- 디버그 AI의 서버 쪽 귀(Studio + Workspace의 LuneBot일 때만 — 2026-12-13 S744 · modules/botWatch.luau)
+	require(script.Parent.modules.botWatch).start(require(game:GetService("ReplicatedStorage").shared.lune.net.net))
 	World.start()
 	Chat.start(World)
 	print("[lune] 서버 시작")

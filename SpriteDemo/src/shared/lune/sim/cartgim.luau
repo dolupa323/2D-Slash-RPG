@@ -8,12 +8,11 @@
 --  화면에 보내는 것(events type "gim"): carts(나옴 — 졸개 번호들) · fix(닿아 고침 — 겹 · 초) · crack(모두 쓰러뜨림 — 초) · armorOff(갑옷이 다 풀림) · mend(금이 아묾) — client/lune/cartView.luau
 --  숫자는 모두 제가 정한 것(밸런스는 사용자 몫)
 local COMBAT = require(script.Parent.Parent.data["combat.generated"])
+local GimKit = require(script.Parent.gimKit) -- 기믹이 같이 쓰는 작은 셈(한 곳 — 2026-12-13 S744)
 
 local Cart = {}
 
-local function G(mob)
-	return mob.def.story.gimmick
-end
+local G = GimKit.G
 
 function Cart.is(mob): boolean
 	local g = mob and mob.def and mob.def.story and mob.def.story.gimmick

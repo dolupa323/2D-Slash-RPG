@@ -10,17 +10,14 @@
 --   back(휘청이 끝남) · mark(표식 — 사람 · 초 · 반폭) · spike(가시 — 자리 · 반폭) · unmark(표식이 거둬짐) — client/lune/sandView.luau
 --  숫자는 모두 제가 정한 것(밸런스는 사용자 몫)
 local Hero = require(script.Parent.hero)
+local GimKit = require(script.Parent.gimKit) -- 기믹이 같이 쓰는 작은 셈(한 곳 — 2026-12-13 S744)
 
 local Sand = {}
 local SAY = 0.25 -- 밟은 몫을 화면에 알리는 틈(초)
 
-local function G(mob)
-	return mob.def.story.gimmick
-end
+local G = GimKit.G
 
-local function alive(h): boolean
-	return h.alive and not h.inCine
-end
+local alive = GimKit.alive
 
 function Sand.is(mob): boolean
 	local g = mob and mob.def and mob.def.story and mob.def.story.gimmick
@@ -28,19 +25,7 @@ function Sand.is(mob): boolean
 end
 
 -- 하드의 수(gimmick.hard가 한 겹 덮는다 — 용암 거인의 withHard와 같은 법)
-local function part(room, mob, key: string)
-	local g = G(mob)
-	local base = g[key]
-	local hard = g.hard and g.hard[key]
-	if hard and room.weeklyMode == "hard" then
-		local out = table.clone(base)
-		for k, v in hard do
-			out[k] = v
-		end
-		return out
-	end
-	return base
-end
+local part = GimKit.part
 Sand.part = part
 
 function Sand.init(room, boss)
@@ -49,12 +34,7 @@ function Sand.init(room, boss)
 	boss.sand = { springT = g.spring.first, dry = nil, stagger = 0, markT = g.mark.first, mark = nil }
 end
 
-local function trueHit(events, h, mob, frac: number)
-	local dmg = Hero.hurt(h, h.maxHp * frac, true) -- (기믹 = 트루 데미지)
-	if dmg > 0 then
-		table.insert(events, { type = "hurt", hero = h.id, dmg = dmg, hp = h.hp, from = mob.x, dead = not h.alive })
-	end
-end
+local trueHit = GimKit.trueHit
 
 -- 물길 돌 곁(반폭 r · 바닥에서 up점 안)에 선 사람이 있는 돌의 수와 그 목록
 function Sand.onStones(g, mob, heroes): (number, { boolean })

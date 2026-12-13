@@ -7,6 +7,8 @@
 --    내가 꽂혔으면 바 아래 줄 「검은 깃 — 동료가 없는 쪽으로 t초」, 아니면 「검은 깃 — 깃이 꽂힌 동료와 다른 쪽으로!」
 --  · gust: 그 길을 따라 검은 깃 · 보랏빛 조각 · 말 「검은 깃 바람길 — n명이 휩쓸렸다」 · unlane: 깃을 거둔다
 --  말(words)은 설계의 gimmick.words(영문은 lang) — {t} = 남은 초 · {n} = 휩쓸린 사람 수
+local Kit = require(script.Parent.bossViewKit) -- 보스 화면이 같이 쓰는 작은 셈(한 곳 — 2026-12-13 S744)
+local Format = require(game:GetService("ReplicatedStorage").shared.lune.ui.format) -- 글 속의 {이름} 채우기(한 곳)
 local floor, max, min = math.floor, math.max, math.min
 
 local WingView = {}
@@ -16,28 +18,11 @@ local FEATHER = { k = 0x232931, c = 0x393e46, g = 0x515864, n = 0x393e46, l = 0x
 WingView.TONES = { VIO = VIO, FEATHER = FEATHER } -- (시험 261이 본다)
 local SKY = 200 -- 폭풍의 막이 바닥에서 위로 덮는 높이(화면은 바닥 위 150까지 보인다)
 
-local function mobOf(bv, id)
-	for _, b in bv.list do
-		if b.m.id == id then
-			return b.m
-		end
-	end
-	return nil
-end
-local function posOf(m): (number, number)
-	return m.x or 0, (m.info and m.info.y) or 0
-end
-local function hOf(m): number
-	local S = m and m.def and m.def.story
-	return (S and S.body and S.body[2]) or 70
-end
+local mobOf = Kit.mobOf
+local posOf = Kit.posOf
+local hOf = Kit.hOf
 
-local function fill(s: string, t: { [string]: string }): string
-	for k, v in t do
-		s = string.gsub(s, "{" .. k .. "}", v)
-	end
-	return s
-end
+local fill = Format.fill
 
 -- 눈이 떠돈다(서버 sim/winggim.luau Wing.drift와 같은 셈)
 local function drift(eye, dt: number)

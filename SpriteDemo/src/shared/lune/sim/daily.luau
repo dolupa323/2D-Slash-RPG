@@ -9,6 +9,7 @@
 local DATA = require(script.Parent.Parent.data["daily.generated"])
 local Quests = require(script.Parent.quests) -- 줄의 몬스터를 피한다(Quests.lineMobs)
 local N = require(script.Parent.Parent.config.numbers) -- 레벨 상한(Lv.200이면 경험치 0 — 2026-12-11 S721)
+local Days = require(script.Parent.days) -- 날짜 셈(한 곳 — 2026-12-13 S744)
 
 local Daily = {}
 Daily.DATA = DATA
@@ -44,7 +45,7 @@ Daily.entry = entry
 
 -- 그 시각(os.time)의 날짜 번호 — 자정(한국 시간)에 넘어간다 · 다음 자정까지 남은 초
 function Daily.dayOf(now: number): number
-	return math.floor((now + DATA.offset * 3600) / 86400)
+	return Days.dayOf(now, DATA.offset)
 end
 function Daily.left(now: number): number
 	return 86400 - (now + DATA.offset * 3600) % 86400

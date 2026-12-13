@@ -2,6 +2,7 @@
 --  캐릭터가 갖는다(h.titles = { [id] = true } — 저장한다) · 이름표 아래에 하나를 단다(h.title = id — 없으면 nil · 다른 사람에게도 보인다).
 --  자료 = 공방 js/lune/design/achieve.js의 TITLES(data/achieve.generated.luau의 titles — 목록의 앞일수록 높다). 주는 것은 서버(server/lune/modules/titles.luau)가 세계 기록을 보고 한다 — 여기는 셈만.
 local AC = require(script.Parent.Parent.data["achieve.generated"])
+local Days = require(script.Parent.days) -- 날짜 셈(한 곳 — 2026-12-13 S744)
 
 local Titles = {}
 Titles.LIST = AC.titles.list
@@ -31,7 +32,7 @@ end
 -- 황금왕(후원 순위 1위 — 2026-10-29)의 주: 목요일 0시(한국 시간)에 바뀐다. 1970-01-01은 목요일이라 한국 시간으로 옮긴 초를 7일로 나누면 목요일 0시마다 1씩 오른다(제가 정한 때)
 Titles.KST = 9 * 3600
 function Titles.goldWeek(now: number): number
-	return (math.floor(now) + Titles.KST) // (7 * 86400)
+	return Days.weekOf(now, Titles.KST / 3600)
 end
 -- 그 주가 시작한 때(os.time — 목요일 0시 한국 시간)
 function Titles.goldWeekStart(week: number): number

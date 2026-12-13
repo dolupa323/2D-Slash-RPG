@@ -17,6 +17,7 @@ local Hero = require(script.Parent.hero)
 local BossPat = require(script.Parent.bosspat)
 
 local GAME = require(script.Parent.Parent.config.game)
+local GimKit = require(script.Parent.gimKit) -- 기믹이 같이 쓰는 작은 셈(한 곳 — 2026-12-13 S744)
 
 local Wing = {}
 local SAY = 0.25 -- 눈의 자리를 화면에 다시 알리는 틈(초)
@@ -31,13 +32,9 @@ local JIT = 16
 local REACT = 1.0 -- 보고 달리기 시작하는 데 드는 틈(초 — 0.6초 + 여유 0.4초)
 local HOLD_MAX = 5.5 -- 눈이 멈춰 있는 가장 긴 시간(방 양 끝에 갈라 서 있어도 5.2초 안에 닿는다)
 
-local function G(mob)
-	return mob.def.story.gimmick
-end
+local G = GimKit.G
 
-local function alive(h): boolean
-	return h.alive and not h.inCine
-end
+local alive = GimKit.alive
 
 function Wing.is(mob): boolean
 	local g = mob and mob.def and mob.def.story and mob.def.story.gimmick
@@ -45,19 +42,7 @@ function Wing.is(mob): boolean
 end
 
 -- 하드의 수(gimmick.hard가 한 겹 덮는다 — 검은 뿔 · 꼬리와 같은 법)
-local function part(room, mob, key: string)
-	local g = G(mob)
-	local base = g[key]
-	local hard = g.hard and g.hard[key]
-	if hard and room.weeklyMode == "hard" then
-		local out = table.clone(base)
-		for k, v in hard do
-			out[k] = v
-		end
-		return out
-	end
-	return base
-end
+local part = GimKit.part
 Wing.part = part
 
 function Wing.init(room, boss)
@@ -66,22 +51,9 @@ function Wing.init(room, boss)
 	boss.wing = { eyeT = g.eye.first, eye = nil, crash = 0, laneT = g.lane.first, lane = nil }
 end
 
-local function trueHit(events, h, mob, frac: number)
-	local dmg = Hero.hurt(h, h.maxHp * frac, true) -- (기믹 = 트루 데미지)
-	if dmg > 0 then
-		table.insert(events, { type = "hurt", hero = h.id, dmg = dmg, hp = h.hp, from = mob.x, dead = not h.alive })
-	end
-end
+local trueHit = GimKit.trueHit
 
-local function aliveN(heroes): number
-	local n = 0
-	for _, h in heroes do
-		if alive(h) then
-			n += 1
-		end
-	end
-	return n
-end
+local aliveN = GimKit.aliveN
 
 -- 눈 안인가(가로만 — 방이 평평하다: 뛰어도 눈 안이면 안전)
 function Wing.inEye(eye, h): boolean

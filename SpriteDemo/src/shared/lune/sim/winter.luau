@@ -18,6 +18,7 @@ local Gift = require(script.Parent.gift)
 local Items = require(script.Parent.items)
 local Bag = require(script.Parent.bag)
 local Titles = require(script.Parent.titles)
+local Days = require(script.Parent.days) -- 날짜 셈(한 곳 — 2026-12-13 S744)
 local Format = require(script.Parent.Parent.ui.format)
 local More = require(script.Parent.winterMore) -- 겨울 내내(2026-12-01 — 주간 테마 · 눈꽃 사냥터 · 모두 함께 눈사람 · 겨울 등급 · 눈꽃 달력 · 마무리)
 
@@ -41,21 +42,10 @@ local function whole(v: any, lo: number, hi: number): boolean
 	return typeof(v) == "number" and v == math.floor(v) and v >= lo and v <= hi
 end
 
--- [연, 월, 일]의 날 번호(1970-01-01 = 0) — os.time(표)는 컴퓨터의 시간대를 타서 쓰지 않는다(sim/countdown.luau와 같은 셈)
-local function civil(y: number, m: number, d: number): number
-	if m <= 2 then
-		y -= 1
-	end
-	local era = math.floor(y / 400)
-	local yoe = y - era * 400
-	local doy = math.floor((153 * (m + (if m > 2 then -3 else 9)) + 2) / 5) + d - 1
-	local doe = yoe * 365 + math.floor(yoe / 4) - math.floor(yoe / 100) + doy
-	return era * 146097 + doe - 719468
-end
 
 -- 그 날(한국 시간)의 0시 = 세계 표준시의 초
 function Winter.at(ymd): number
-	return civil(ymd[1], ymd[2], ymd[3]) * 86400 - D.tz * 3600
+	return Days.at(ymd, D.tz)
 end
 Winter.FROM = Winter.at(D.from)
 Winter.END = Winter.at(D.to) + 86400
@@ -65,7 +55,7 @@ function Winter.on(at: number?): boolean
 	return now >= Winter.FROM and now < Winter.END
 end
 function Winter.dayOf(now: number): number
-	return math.floor((now + D.tz * 3600) / 86400)
+	return Days.dayOf(now, D.tz)
 end
 function Winter.weekOf(now: number): number
 	return math.floor(Winter.dayOf(now) / 7)

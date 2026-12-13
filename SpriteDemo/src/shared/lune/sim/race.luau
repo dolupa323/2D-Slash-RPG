@@ -9,6 +9,7 @@
 --   서버는 같은 씨앗 · 같은 기록으로 처음부터 다시 달려(Race.run) 점수를 정한다. 셈은 + - * / 와 floor만 쓴다(어디서나 같은 수).
 --  좌표 = 화면의 점(보이는 판 192 x 108 — 아래로 갈수록 y가 크다) · x = 달린 거리(점). 몸 = 발밑 가운데(x, y)
 local WN = require(script.Parent.Parent.data["winter.generated"])
+local Days = require(script.Parent.days) -- 날짜 셈(한 곳 — 2026-12-13 S744)
 
 local Race = {}
 local D = WN.xmas.race
@@ -532,18 +533,11 @@ end
 
 -- ---------- 날 ----------
 function Race.day(at: number): number
-	return math.floor((at + WN.xmas.tz * 3600) / 86400)
+	return Days.dayOf(at, WN.xmas.tz)
 end
 -- [연, 월, 일]의 날 번호(한국 시간 — Race.day와 같은 셈)
 function Race.dayAt(ymd): number
-	local y, m, d = ymd[1], ymd[2], ymd[3]
-	if m <= 2 then
-		y -= 1
-	end
-	local era = math.floor(y / 400)
-	local yoe = y - era * 400
-	local doy = math.floor((153 * (m + (if m > 2 then -3 else 9)) + 2) / 5) + d - 1
-	return era * 146097 + yoe * 365 + math.floor(yoe / 4) - math.floor(yoe / 100) + doy - 719468
+	return Days.civil(ymd[1], ymd[2], ymd[3])
 end
 -- 열렸나(2026-12-08 사용자 "그냥 바로열리는 추가이벤트개념으로" — D.from 0시 ~ D.to 끝 · 한국 시간)
 --  at = 그 계정의 지금(관리자의 이벤트 미리 보기면 옮긴 시계 — 서버 world.luau가 준다)

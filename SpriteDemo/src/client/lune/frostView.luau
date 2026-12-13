@@ -10,6 +10,7 @@
 local floor, max, min = math.floor, math.max, math.min
 local abs, sin = math.abs, math.sin
 local poly = require(game:GetService("ReplicatedStorage").shared.lune.fx).poly
+local Kit = require(script.Parent.bossViewKit) -- 보스 화면이 같이 쓰는 작은 셈(한 곳 — 2026-12-13 S744)
 
 local FrostView = {}
 local ICE = { k = 0x232931, d = 0x2a7fb0, n = 0x6fe3ff, l = 0xd4f7ff, w = 0xffffff, s = 0xa9bccb, e = 0xcfdde6 }
@@ -39,21 +40,9 @@ local function brazier(c, x: number, y: number, lit: boolean, t: number)
 	end
 end
 
-local function mobOf(bv, id)
-	for _, b in bv.list do
-		if b.m.id == id then
-			return b.m
-		end
-	end
-	return nil
-end
-local function posOf(m): (number, number)
-	return m.x or 0, (m.info and m.info.y) or 0
-end
-local function hOf(m): number
-	local S = m and m.def and m.def.story
-	return (S and S.body and S.body[2]) or 70
-end
+local mobOf = Kit.mobOf
+local posOf = Kit.posOf
+local hOf = Kit.hOf
 
 -- ctx = { words · fires = { 왼 x, 오른 x } · float(글, x, y) · me = 내 번호 · people() → { { id, x, y, me } … } ·
 --         iced(초, x, y) — 내가 갇혔다(0 = 풀림) · chill(초) — 내가 얼어붙었다(0 = 풀림) }

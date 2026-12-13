@@ -3,34 +3,19 @@
 --    바 아래 줄 「숨구멍이 막혔다 — 발판에 올라 쳐라 · 검은 모래 n% · t초」
 --  · gauge: 남은 몫 · 초를 고친다 · clear: 숨구멍에서 청록 물줄기 조각 · 큰 말 「숨을 토했다 — 휘청!」 · burst: 사람마다 검은 모래 조각 · 큰 말 「검은 물보라!」 · back: 거둔다
 --  말(words)은 설계의 gimmick.words(영문은 lang) — {t} = 남은 초 · {n} = 남은 몫(%)
+local Kit = require(script.Parent.bossViewKit) -- 보스 화면이 같이 쓰는 작은 셈(한 곳 — 2026-12-13 S744)
+local Format = require(game:GetService("ReplicatedStorage").shared.lune.ui.format) -- 글 속의 {이름} 채우기(한 곳)
 local floor, max, min = math.floor, math.max, math.min
 
 local WhaleView = {}
 local SAND = { k = 0x232931, c = 0x393e46, g = 0x515864, d = 0x9a8f80, n = 0xbfb4a2, l = 0xddd4c4, w = 0xffffff }
 local TEAL = { d = 0x128a9e, n = 0x2fd3e6, l = 0xa6f3fb, w = 0xffffff }
 
-local function mobOf(bv, id)
-	for _, b in bv.list do
-		if b.m.id == id then
-			return b.m
-		end
-	end
-	return nil
-end
-local function posOf(m): (number, number)
-	return m.x or 0, (m.info and m.info.y) or 0
-end
-local function hOf(m): number
-	local S = m and m.def and m.def.story
-	return (S and S.body and S.body[2]) or 70
-end
+local mobOf = Kit.mobOf
+local posOf = Kit.posOf
+local hOf = Kit.hOf
 
-local function fill(s: string, t: { [string]: string }): string
-	for k, v in t do
-		s = string.gsub(s, "{" .. k .. "}", v)
-	end
-	return s
-end
+local fill = Format.fill
 
 -- ctx = { words · float(글, x, y) · people() → { { id, x, y, me } … } }
 function WhaleView.new(bv, ctx)

@@ -16,6 +16,7 @@
 local Hero = require(script.Parent.hero)
 local Buffs = require(script.Parent.buffs)
 local COMBAT = require(script.Parent.Parent.data["combat.generated"])
+local GimKit = require(script.Parent.gimKit) -- 기믹이 같이 쓰는 작은 셈(한 곳 — 2026-12-13 S744)
 
 local Gim = {}
 local HERO_W = 5
@@ -44,9 +45,7 @@ local function withHard(G)
 end
 Gim.withHard = withHard
 
-local function alive(h): boolean
-	return h.alive and not h.inCine
-end
+local alive = GimKit.alive
 
 -- 부위(지금 페이즈)의 체력 구간: lo ~ hi(전체 체력 기준) · 그 부위
 local function partOf(mob, ph: number?)

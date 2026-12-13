@@ -5,6 +5,7 @@
 --  + 갈고리(hook · hookEnd — 곧게 날아가는 갈고리 칼과 두목의 손까지 이어진 줄) · 버프 털림(steal) · 휘청(stagger · recover — 머리 위를 도는 별) · 큰 불단지(bigjar — 방 전체의 섬광)
 --  그림은 지금 코드로 그린다(겹친 빛 · 연기 · 조각). 보스의 이펙트 시트(Codex)가 나오면 터짐 · 연기 · 그을음을 그 그림으로 바꾼다. 말(words)은 설계의 gimmick.words(영문은 lang)
 local Fx = require(game:GetService("ReplicatedStorage").shared.lune.fx)
+local Kit = require(script.Parent.bossViewKit) -- 보스 화면이 같이 쓰는 작은 셈(한 곳 — 2026-12-13 S744)
 local disc, poly, line, starPts = Fx.disc, Fx.poly, Fx.line, Fx.starPts
 local sin, cos, min, max, floor, random = math.sin, math.cos, math.min, math.max, math.floor, math.random
 
@@ -15,17 +16,11 @@ local SMOKE = { 0x393e46, 0x515864, 0x7c8ea2 }
 local SOOT = { 0x232931, 0x393e46 }
 
 -- 그 방의 보스(화면의 몬스터): 지금 그려지는 자리
-local function bossOf(bv)
-	local b = bv.list[1]
-	return b and b.m
-end
-local function posOf(m): (number, number)
-	return m.x or 0, (m.info and m.info.y) or 0
-end
+local bossOf = Kit.bossOf
+local posOf = Kit.posOf
 -- 보스의 키(맞는 몸의 높이 — 2026-10-28 0.8배로 줄인 뒤 64점). 머리 위 · 등의 단지 · 손의 높이는 이것의 몫으로 잡는다(본래 80점일 때의 자리 그대로)
 local function hOf(m): number
-	local S = m and m.def and m.def.story
-	return (S and S.body and S.body[2]) or 64
+	return Kit.hOf(m, 64)
 end
 -- 보스가 있으면 그 자리, 없으면 (x, y)
 local function bpos(m, x: number, y: number): (number, number)
@@ -58,10 +53,7 @@ local function puff(fx, x: number, y: number, r: number, life: number, cols, o)
 end
 
 -- 그 보스의 그림 묶음 이름(이펙트 그림 fx_* 은 보스의 동작 묶음에 있다 — bossView와 같다)
-local function whoOf(bv): string?
-	local m = bossOf(bv)
-	return m and m.sprite and m.sprite.who
-end
+local whoOf = Kit.whoOf
 
 -- 터짐: 그 보스의 폭탄 터짐 그림(fx_boom — 분홍 불 · 검은 화약 연기 · 쇠 조각) · 큰 것은 양옆에 둘 더 · 바닥의 그을음.
 --  (그림이 아직 없으면: 흰 · 분홍 별빛 → 겹친 연기 — 코드로 그린 처음 판)
