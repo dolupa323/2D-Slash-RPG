@@ -2316,6 +2316,10 @@
                   · ⑮ 명예의 전당의 줄 바로잡기(World.rankSync — 접속하지 않은 사람의 레벨 줄 · 전투력 판 rankSyncPower)와 마을의 랭킹 석상(World.statueRows, 157줄) → server/lune/modules/rankSync.luau.
                     world.luau 4,894 → 4,740줄. 줄은 World. → Ops.world.만 다르다. 판을 읽어 두는 rankBoards · onRank · 후원 판(addSpent)은 읽어 둔 판(rankCache)을 같이 써서 world.luau에 남겼다.
                     전체 1,059,948개 실패 0(그 함수들을 부르는 120 랭킹 석상 93개 · 88 만렙 최초 61개 · 215 33개 모두 통과).
+                  · ⑯ 문 · 포탈을 지나 다른 장면으로 가기(onTravel)와 쓰러진 뒤 마을로 돌아가기(onReturn, 125줄) → server/lune/modules/travelOps.luau. world.luau 4,740 → 4,621줄.
+                    먼저 두 함수를 moveTo가 채워지는 자리(world.luau 2,811줄) 다음으로 옮겨 놓고 나눴다(그대로 두면 install 때 moveTo · riftExitSpot이 아직 비어 있다 — 그 사이에 같은 이름이 새로 생기지 않는 것을 셈해 봄).
+                    줄은 한 글자도 다르지 않다. World.start가 TravelOps.onTravel · onReturn을 outside()로 감싸 신호에 단다(옮기기 전과 같다). 전체 1,059,839개 실패 0(105 보스 목숨 45개 — 마을로 돌아가기) ·
+                    디버그 AI 퀘스트 판(리퍼 · 15분)이 앞과 같은 숫자(처치 149 · 퀘스트 14 · 레벨업 15 · 칸의 키 280번).
                   · 화면 ① boot.luau(7,633줄)의 listen() 안의 보스 기믹(Net "Gim" — 용암 거인 · 쌍둥이 · 종지기 · 묵은 용 · 검은 발톱 · 검은 꼬리 · 검은 뿔 · 검은 날개 · 모래고래 · 모래 거상 · 첫 용 · 불씨 도둑, 344줄)
                     → client/lune/bossGim.luau의 bind(Net, { state }). boot.luau 7,633 → 7,293줄. 줄은 들여쓰기까지 한 글자도 다르지 않다(바깥 이름은 state · Effects · SCENES 셋뿐 — 컴파일해서 셈).
                     시험: 전체 1,059,522개 실패 0 · 보스 방 쓸기(285 boss) 4곳 오류 0 · 디버그 AI(286)가 「깨어난 검은 뿔」에서 「뿌리 자리 밟기」를 해냄(그 뿌리 그림은 이 처리기만 만든다 → 옮긴 처리기가 실제로 돈 것).
