@@ -13,6 +13,7 @@
 --  ⑫ 튀는 구름에서 40초를 튀어도 서버가 몸을 끌어내리지 않는다 · ↓를 누르고 있어도 튄다 · 꺼내 둔 펫은 튀지 않는다 · 다른 맵에 들어서면 구름 소리가 나지 않는다(2026-12-13 S741)
 --  ⑬ 걷다가 보스에게 끌려가면 끌려간 자리에 있다(도로 튕겨 나오지 않는다 — 2026-12-13 S743)
 --  ⑭ 주울 수 없는 것(남이 떨군 것 · 파티원의 퀘스트 물건 · 가득 찬 가방에 못 넣는 장비)에 펫이 달려가지 않는다 · Z 키는 그 뒤의 달돈을 줍는다 · 폰의 단추는 곁의 문 · 주민이 먼저다(2026-12-13 S743)
+--  ⑮ 퀘스트를 받는 마지막 장에서 ↑를 쉬지 않고 눌러도 같은 퀘스트를 다시 권하지 않는다(서버의 답이 오기 전 — 2026-12-13 S744 디버그 AI가 찾음)
 local g = SCREEN_GAME({ seed = 276, who = "mooni", levels = { mooni = 120, riven = 150 } })
 local rig, state, World, SCENES, Weekly, Windows, Stage, Input = g.rig, g.state, g.World, g.SCENES, g.Weekly, g.Windows, g.Stage, g.Input
 local session = g.session
@@ -601,6 +602,75 @@ do
 	rig.touchMode(false)
 	World.jump(ME, "town")
 	settle()
+end
+
+-- ⑮ 퀘스트를 받는 마지막 장에서 ↑를 쉬지 않고 누른다(2026-12-13 S744 디버그 AI가 찾음): 그 전에는 서버의 답이 오기 전이라 같은 퀘스트의 말이 다시 열렸고,
+--  그것도 넘기면 서버가 「이미 받은 퀘스트다」로 거절했다(빨간 알림)
+do
+	local Quests = g.sreq("ReplicatedStorage/shared/lune/sim/quests")
+	local CNet = g.creq("ReplicatedStorage/shared/lune/net/net")
+	local Talk = g.creq("Client/lune/ui/talk")
+	-- 이 캐릭터가 받을 수 있는 퀘스트를 주는 주민(문 곁이 아닌)이 선 맵
+	local pick, want, where = nil, nil, nil
+	local keys = {}
+	for key in SCENES.scenes do
+		if typeof(key) == "string" and not string.find(key, "#", 1, true) then
+			table.insert(keys, key)
+		end
+	end
+	table.sort(keys)
+	for _, key in keys do
+		local sc = SCENES.scenes[key]
+		for _, n in sc.npcs or {} do
+			local at = Quests.atNpc(state.quests or {}, state.me.level, n.id, sc.region, sc.also)
+			local nearDoor = false
+			for _, p in sc.portals or {} do
+				if math.abs(p.x - n.x) < 48 then
+					nearDoor = true
+				end
+			end
+			if not pick and #at.offer >= 1 and #at.ready == 0 and #at.wait == 0 and not nearDoor and typeof(n.x) == "number" then
+				pick, want, where = n, at.offer[1], key
+			end
+		end
+	end
+	expect(pick ~= nil, "받을 수 있는 퀘스트를 주는 주민이 있다")
+	if where then
+		World.jump(ME, where)
+		settle()
+	end
+	local s = session()
+	if pick then
+		local refused = {}
+		local conn = CNet.OnClient("ItemDone", function(r)
+			if typeof(r) == "table" and r.action == "quest" and r.ok == false then
+				table.insert(refused, tostring(r.why))
+			end
+		end)
+		local ping0 = rig.ping
+		rig.ping = 0.2
+		s.trust = true
+		state.body.x, state.body.y, state.body.vx, state.body.vy = pick.x, (pick.y or state.body.y) - 4, 0, 0
+		rig.run(1)
+		expect(state.view:npcNear(state.body.x, state.body.y) ~= nil, "그 주민 앞에 섰다")
+		for _ = 1, 50 do -- 5초 동안 0.1초마다 ↑
+			rig.key(Input.BIND.up.Name, true)
+			rig.run(0.05)
+			rig.key(Input.BIND.up.Name, false)
+			rig.run(0.05)
+		end
+		rig.run(1)
+		expect(state.quests[want] ~= nil, ("↑를 누르고 있으면 퀘스트를 받는다(%s)"):format(tostring(want)))
+		eq(#refused, 0, "받은 바로 뒤의 ↑로 같은 퀘스트를 또 받으려 하지 않는다: " .. table.concat(refused, " · "))
+		if conn then
+			conn:Disconnect()
+		end
+		rig.ping = ping0
+		if Talk.npc then
+			Talk.close()
+		end
+		settle()
+	end
 end
 
 -- 오류가 하나도 없다

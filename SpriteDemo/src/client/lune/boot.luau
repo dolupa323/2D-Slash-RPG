@@ -4974,10 +4974,22 @@ function Boot.start()
 		local level = if state.me then state.me.level else 1
 		local here = SCENES.scenes[state.sceneKey]
 		local at = Quests.atNpc(state.quests or {}, level, npc.id, here.region, here.also)
+		-- 보낸 퀘스트(수락 · 완료)는 서버의 답이 올 때까지(늦어도 2초) 다시 권하지도 돌려주지도 않는다(2026-12-13 S744 디버그 AI가 찾음 —
+		--  마지막 장에서 ↑를 한 번 더 누르면 답이 오기 전이라 같은 퀘스트의 말이 다시 열렸고, 그것도 넘기면 서버가 「이미 받은 퀘스트다」로 빨갛게 거절했다)
+		local sent = state.questSent or {}
+		state.questSent = sent
+		for _, list in { at.ready, at.offer } do
+			for i = #list, 1, -1 do
+				if (sent[list[i]] or 0) > os.clock() then
+					table.remove(list, i)
+				end
+			end
+		end
 		local function ready(id)
 			local def = Quests.def(id)
 			Talk.start(npc, def.done, def.name, function()
 				state.chain = { npc = npc, scene = state.sceneKey, done = def.id, till = os.clock() + 3 }
+				sent[def.id] = os.clock() + 2
 				Net.FireServer("Quest", "complete", def.id)
 			end, "완료")
 		end
@@ -4990,6 +5002,7 @@ function Boot.start()
 				return
 			end
 			Talk.start(npc, def.offer, def.name, function()
+				sent[def.id] = os.clock() + 2
 				Net.FireServer("Quest", "accept", def.id)
 				Music.sfx("secret2") -- 퀘스트 수락
 			end, "수락")

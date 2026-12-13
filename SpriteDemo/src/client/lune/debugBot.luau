@@ -95,7 +95,7 @@ function Bot.new(state, mode: string)
 	self.plan = nil :: any
 	self.skip = {} :: { [string]: boolean }
 	self.visited = {} :: { [string]: number }
-	self.stats = { kills = 0, quests = 0, maps = 0, deaths = 0, levels = 0, warps = 0, errors = 0 }
+	self.stats = { kills = 0, quests = 0, maps = 0, deaths = 0, levels = 0, warps = 0, errors = 0, bagFull = 0 }
 	self.anchorX, self.anchorY, self.stillT = nil :: number?, nil :: number?, 0
 	self.flipsAt = {} :: { number }
 	self.lastSide = nil :: string?
@@ -175,6 +175,10 @@ function Bot:report(): string
 		("디버그 AI %s · %d분 %d초 · 처치 %d · 퀘스트 완료 %d · 레벨업 %d · 들른 맵 %d · 쓰러짐 %d"):format(BotSpec.MODES[self.mode] or self.mode, math.floor(self.t / 60), math.floor(self.t % 60), s.kills, s.quests, s.levels, s.maps, s.deaths),
 		("이상한 것 %d가지"):format(#self.order),
 	}
+	if s.bagFull > 0 then
+		-- 게임은 맞게 막았다(보상이 가방에 들어가지 않는다 — 사람이면 가방을 비운다). AI는 가방을 비우지 않아 그 퀘스트를 미뤘다
+		table.insert(out, 2, ("가방이 가득 차 돌려주지 못하고 미룬 퀘스트 %d번(게임은 맞게 막음 — AI는 가방을 비우지 않는다)"):format(s.bagFull))
+	end
 	for _, key in self.order do
 		local r = self.issues[key]
 		table.insert(out, ("  · %s ×%d — %s · %s"):format(r.kind, r.n, sceneName(r.scene), r.first))
@@ -716,7 +720,7 @@ function Bot:talk()
 		local menu = Quests.talkMenu(at, Talk.LINES) or {}
 		local want = nil
 		for i, m in menu do
-			if m.kind == "ready" then
+			if m.kind == "ready" and not self.skip[m.id] then
 				want = i
 				break
 			end
@@ -1020,6 +1024,27 @@ function Bot:listen()
 			elseif kind == "warp" then
 				self.stats.warps += 1
 				self:issue("서버가 자리를 되돌림", tostring(text))
+			end
+		end))
+	end)
+	-- 서버가 퀘스트를 받지 않았다(돌려주기 · 받기): 까닭을 적는다. 가방이 모자라 보상이 들어가지 않으면(게임은 맞다 — 사람이면 가방을 비운다)
+	--  AI는 가방을 비우지 않으니 그 퀘스트는 미루고 다음 것으로(2026-12-13 S744 — 살라맨더 씨앗 62: 「그루터기 수프」를 여관에서 3분 넘게 되풀이해 돌려주려 했다)
+	pcall(function()
+		table.insert(self.conns, Net.OnClient("ItemDone", function(r)
+			if typeof(r) ~= "table" or r.action ~= "quest" or r.ok ~= false then
+				return
+			end
+			local why = tostring(r.why)
+			local chain = self.state.chain
+			local id = if chain and chain.done then chain.done else self.questId
+			self:line(("서버가 퀘스트를 받지 않음(%s): %s"):format(questName(id), why))
+			if id and string.find(why, "가방", 1, true) then
+				self.stats.bagFull += 1
+				if id == self.questId then
+					self:giveUp(id)
+				else
+					self.skip[id] = true
+				end
 			end
 		end))
 	end)
