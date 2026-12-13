@@ -2313,6 +2313,9 @@
                     원래 줄과 다른 곳: World 값 · 함수의 정의 줄 일곱뿐. 파티에서 빼기(partyLeave)는 나가기 · 접속 끊김이 같이 써서 world.luau에 남겼다. 전체 1,059,997개 실패 0.
                   · ⑭ 캐릭터 고르기 화면의 일(onChars — 이름 확인 · 만들기 · 이름 짓기 · 지우기 · 들어가기 · 나오기, 305줄) → server/lune/modules/charsOps.luau. world.luau 5,193 → 4,894줄. 원래 줄과 한 글자도 다르지 않다.
                     이름을 지을 수 있는가(filtered · nameFree · claim)는 관리자 명령 · 길드도 써서 world.luau에 남겼다. 전체 1,059,756개 실패 0.
+                  · ⑮ 명예의 전당의 줄 바로잡기(World.rankSync — 접속하지 않은 사람의 레벨 줄 · 전투력 판 rankSyncPower)와 마을의 랭킹 석상(World.statueRows, 157줄) → server/lune/modules/rankSync.luau.
+                    world.luau 4,894 → 4,740줄. 줄은 World. → Ops.world.만 다르다. 판을 읽어 두는 rankBoards · onRank · 후원 판(addSpent)은 읽어 둔 판(rankCache)을 같이 써서 world.luau에 남겼다.
+                    전체 1,059,948개 실패 0(그 함수들을 부르는 120 랭킹 석상 93개 · 88 만렙 최초 61개 · 215 33개 모두 통과).
                   · 화면 ① boot.luau(7,633줄)의 listen() 안의 보스 기믹(Net "Gim" — 용암 거인 · 쌍둥이 · 종지기 · 묵은 용 · 검은 발톱 · 검은 꼬리 · 검은 뿔 · 검은 날개 · 모래고래 · 모래 거상 · 첫 용 · 불씨 도둑, 344줄)
                     → client/lune/bossGim.luau의 bind(Net, { state }). boot.luau 7,633 → 7,293줄. 줄은 들여쓰기까지 한 글자도 다르지 않다(바깥 이름은 state · Effects · SCENES 셋뿐 — 컴파일해서 셈).
                     시험: 전체 1,059,522개 실패 0 · 보스 방 쓸기(285 boss) 4곳 오류 0 · 디버그 AI(286)가 「깨어난 검은 뿔」에서 「뿌리 자리 밟기」를 해냄(그 뿌리 그림은 이 처리기만 만든다 → 옮긴 처리기가 실제로 돈 것).
