@@ -3687,99 +3687,18 @@ local function listen()
 			end
 		end
 	end)
-	-- 파티
-	Net.OnClient("PartyInfo", function(info)
-		state.party = info
-		table.clear(state.partySet)
-		for _, m in info.members do
-			state.partySet[m.id] = true
-		end
-		PartyHud.set(info, state.myId, state.sceneKey)
-		Windows.refresh(state.me)
-	end)
 	-- 길드 · 길드 보스 · 친구 · 귓속말의 화면 이음매 → client/lune/socialLink.luau(2026-12-14 S748 — 큰 파일을 기능별로)
 	require(script.Parent.socialLink).bind(Net, {
 		state = state,
 	})
-	Net.OnClient("PartyAsk", function(ask)
-		PartyHud.ask(ask)
-	end)
-	-- 이 서버의 사람들(2026-11-21 — 파티 창이 열려 있는 동안 5초마다 묻는다: 아래 LuneFrame)
-	Net.OnClient("PartyWho", function(list)
-		if typeof(list) == "table" then
-			state.serverWho = list
-			if Windows.isOpen("party") then
-				Windows.refresh(state.me)
-			end
-		end
-	end)
-	-- 파티 찾기(2026-11-05): 내 방이 바뀌었다(신청 · 수락 · 거절 · 닫힘 · 입장 — 서버가 먼저 보낸다)
-	Net.OnClient("FinderView", function(v)
-		if typeof(v) == "table" then
-			v.why = nil
-			state.finder = v
-			Windows.refresh(state.me)
-		end
-	end)
-	-- 퀘스트: 바뀐 상태. doneId = 방금 끝낸 퀘스트
-	Net.OnClient("Quests", function(book, doneId)
-		local lockedWas = skillsLocked(true)
-		-- 방금 받은 퀘스트: 머리 위에 「○○ 수락」
-		for id, st in book do
-			local q = Quests.def(id)
-			if q and not st.done and not (state.quests or {})[id] then
-				if state.fx then
-					state.fx:float(("「%s」 수락"):format(q.name), state.body.x, state.body.y - 84, Effects.MINT, 2)
-				end
-				-- 메인 · 전직 퀘스트는 받으면 길찾기가 켜진다(사용자 2026-10-13: "메인 퀘스트는 수락하면  길찾기가 활성화가 되는게 디폴트입니다") — 알리미의 화살표 단추로 끈다
-				if q.kind == "main" or q.kind == "job" then
-					state.navi = id
-				end
-			end
-		end
-		-- 퀘스트 연출: 받은 퀘스트(장의 이름 · 받은 뒤의 장면) · 할 일을 다 한 퀘스트 · 돌려준 퀘스트의 장면을 줄 세운다(들어올 때의 첫 상태는 거른다)
-		if state.quests then
-			local old, seen = state.quests, cineSeen()
-			for id, st in book do
-				if not st.done and not old[id] then
-					queueCine(Cine.findAll("accept", id, nil, seen))
-				end
-				if old[id] and Quests.isReady(book, id) and not Quests.isReady(old, id) then
-					queueCine(Cine.findAll("goal", id, state.sceneKey, seen))
-				end
-			end
-			if doneId then
-				queueCine(Cine.findAll("complete", doneId, nil, seen))
-			end
-		end
-		state.quests = book
-		if state.drawQuests then
-			state.drawQuests()
-		end
-		local def = doneId and Quests.def(doneId)
-		if def and state.fx and def.kind ~= "job" then -- 전직은 화면 가운데의 큰 알림이 알린다
-			state.fx:float(("「%s」 완료"):format(def.name), state.body.x, state.body.y - 84, Effects.GOLD, 2.2) -- 쌓인 이름표 · 레벨 업 글씨보다 위에
-			GainLog.quest(def.name)
-			Music.sfx("success") -- 효과음(사용자 2026-10-14: 퀘스트 완료 징글은 없다)
-		end
-		-- 사제에게 첫 기술을 배웠다: 스킬 칸이 생긴다
-		if lockedWas and not skillsLocked(true) then
-			Hud.setLocked(false)
-			Guide.banner("기술을 배웠다", "화면 아래에 스킬 칸이 생겼다", 4)
-		end
-		-- 그 퀘스트를 끝내야 열리는 문이 열렸다(초승달 마을의 작은 나루 — 「불타는 마을」): 어디에 무엇이 열렸는지 알린다
-		if def then
-			for _, o in Quests.opens(def.id) do
-				Guide.banner(Quests.OPENED.head, Quests.OPENED.line:format(o.place, o.label), 7)
-			end
-		end
-		-- 전직 퀘스트: 받을 수 있게 됐다("달이 부른다") · 돌려줘서 전직했다
-		jobCall()
-		if def and def.kind == "job" and def.reward.job then
-			Guide.banner(("%d차 전직"):format(def.reward.job), "스킬 창에 새 스킬이 열렸다 — 사냥기와 보스기가 새것으로 바뀌었다", 6)
-			Music.jingle("jobup")
-		end
-	end)
+	-- 파티(내 파티 · 초대 · 이 서버의 사람들 · 파티 찾기의 내 방) → client/lune/partyLink.luau(2026-12-14 S748 — 큰 파일을 기능별로)
+	require(script.Parent.partyLink).bind(Net, {
+		state = state,
+	})
+	-- 퀘스트의 상태(Net "Quests") → client/lune/questLink.luau(2026-12-14 S748 — 큰 파일을 기능별로)
+	require(script.Parent.questLink).bind(Net, {
+		cineSeen = cineSeen, jobCall = jobCall, queueCine = queueCine, skillsLocked = skillsLocked, state = state,
+	})
 	-- 가방 · 새로 들어온 더 좋은 장비의 점 · 물건을 다룬 결과(ItemDone) → client/lune/bagLink.luau(2026-12-14 S748 — 큰 파일을 기능별로)
 	require(script.Parent.bagLink).bind(Net, {
 		cashInvoke = cashInvoke, phoneMark = phoneMark, state = state,
