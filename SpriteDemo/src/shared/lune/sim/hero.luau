@@ -1178,6 +1178,8 @@ function Hero.pack(h)
 		played = math.floor(h.played or 0),
 		cen = if h.cen then 1 else nil, -- 직업별 인구에 세었다(2026-11-21 — server world.luau World.censusOf)
 		actWk = h.actWk, -- 이번 주에 논 캐릭터로 센 주(2026-11-29 — sim/statLog.luau · server World.activeOf)
+		curWk = h.curWk, -- 「지금 레벨」로 센 주 · 그 구간(2026-12-14 S760 — sim/statLog.luau cur · server World.curOf)
+		curB = h.curB,
 		lvL = h.lvL, -- 레벨 시간의 시계(2026-11-29): 그 레벨에 오른 때의 논 시간(lvAt) · 그 레벨(lvL)
 		lvAt = h.lvAt,
 		maxAt = h.maxAt, -- 만렙에 오른 때(2026-10-24)
@@ -1268,6 +1270,11 @@ function Hero.unpack(id: any, data: any)
 	h.played = if whole(data.played, 0, 1e10) then data.played else 0 -- (이것이 생기기 전의 저장 = 0부터 센다)
 	h.cen = data.cen == 1 -- 직업별 인구에 세었는가(2026-11-21)
 	h.actWk = if whole(data.actWk, 0, 1e7) then data.actWk else nil -- (2026-11-29 — 이것이 생기기 전의 저장 = 이번 주에 처음 보면 센다)
+	h.curWk = if whole(data.curWk, 0, 1e7) then data.curWk else nil -- (2026-12-14 S760 — 없으면 이번 주에 처음 보면 지금 구간에 센다)
+	h.curB = if whole(data.curB, 1, 99) then data.curB else nil
+	if not h.curB then
+		h.curWk = nil
+	end
 	h.lvL = if whole(data.lvL, 1, 1000) then data.lvL else nil -- (2026-11-29 — 없으면 다음 레벨업이 시계를 건다)
 	h.lvAt = if whole(data.lvAt, 0, 1e10) then data.lvAt else nil
 	h.maxAt = if whole(data.maxAt, 1, 1e11) and h.level >= N.MAX_LEVEL then data.maxAt else nil -- 만렙에 오른 때(이것이 생기기 전에 만렙이 된 캐릭터 = 없음 — 서버가 처음 본 때로 채운다: world.luau pushRank)

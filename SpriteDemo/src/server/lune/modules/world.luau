@@ -781,7 +781,7 @@ function World.censusOf(s)
 end
 -- 밸런스 근거 더(2026-11-29 사용자 "밸런스 근거 수집좋다" — shared sim/statLog.luau): 이번 주에 논 캐릭터(직업 x 레벨 구간) · 레벨 하나에 걸린 시간(직업 x 레벨).
 --  서버는 모아 두었다가(World.statBuf) 1분마다 한 번 저장소에 더한다(World.statFlush — World.tick이 부른다). 손님 · 관리자(pushRank가 거른다) · 봇(분석이 보지 않는다)은 세지 않는다
-World.statBuf = { act = {}, lvt = {} }
+World.statBuf = { act = {}, lvt = {}, cur = {} } -- cur = { [주] = { [직업] = { [구간] = ±n } } }(2026-12-14 S760 — 주가 바뀌는 때 옛 주의 것이 새 주 문서에 들어가지 않게 주마다)
 World.statT = 0
 function World.activeOf(s)
 	local h = s.hero
@@ -795,6 +795,28 @@ function World.activeOf(s)
 	h.actWk = week
 	s.dirty = true
 	require(lune.sim.statLog).bufAct(World.statBuf.act, h.class, h.level)
+end
+-- 이번 주에 논 캐릭터를 「지금 레벨 구간」으로(2026-12-14 S760 — 공식 사이트 「직업별 인원」: act는 그 주에 처음 본 레벨에 머물러 레벨이 올라도 표가 바뀌지 않았다)
+--  그 주에 처음 보면 지금 구간 +1 · 그 뒤 pushRank(저장 뒤마다)가 다른 구간에서 보면 옛 구간 −1 · 새 구간 +1. 손님 · 봇 · 관리자는 act처럼 세지 않는다
+function World.curOf(s)
+	local h = s.hero
+	if not h or s.guest or isBot(s.player) then
+		return
+	end
+	local Stat = require(lune.sim.statLog)
+	local week = require(lune.sim.weekly).weekOf(os.time())
+	local band = Stat.band(h.level)
+	if h.curWk == week and h.curB == band then
+		return
+	end
+	local buf = World.statBuf.cur
+	buf[week] = buf[week] or {}
+	if h.curWk == week and h.curB then
+		Stat.bufCur(buf[week], h.class, h.curB, -1)
+	end
+	Stat.bufCur(buf[week], h.class, band, 1)
+	h.curWk, h.curB = week, band
+	s.dirty = true
 end
 -- 레벨이 올랐다(server analytics.luau Analytics.watch가 본 때 — 관리자 · 손님 · 봇은 보지 않는다)
 function World.statLevel(s, from: number, to: number)
@@ -814,10 +836,10 @@ end
 function World.statFlush()
 	local buf = World.statBuf
 	local Stat = require(lune.sim.statLog)
-	if (Stat.empty(buf.act) and Stat.empty(buf.lvt)) or not Store.logAdd then
+	if (Stat.empty(buf.act) and Stat.empty(buf.lvt) and Stat.empty(buf.cur)) or not Store.logAdd then
 		return
 	end
-	World.statBuf = { act = {}, lvt = {} }
+	World.statBuf = { act = {}, lvt = {}, cur = {} }
 	local week = require(lune.sim.weekly).weekOf(os.time())
 	task.spawn(function()
 		if not Stat.empty(buf.act) then
@@ -828,6 +850,11 @@ function World.statFlush()
 		if not Stat.empty(buf.lvt) then
 			pcall(Store.logAdd, Stat.lvtName(week), function(old)
 				return Stat.addLvt(old, buf.lvt)
+			end)
+		end
+		for wk, adds in buf.cur do
+			pcall(Store.logAdd, Stat.curName(wk), function(old)
+				return Stat.addCur(old, adds, os.time())
 			end)
 		end
 	end)
@@ -852,6 +879,7 @@ local function pushRank(s)
 	end
 	World.censusOf(s) -- 직업별 인구(2026-11-21): 아직 세지 않은 캐릭터면 한 번 센다
 	World.activeOf(s) -- 이번 주에 논 캐릭터(2026-11-29 — sim/statLog.luau): 이번 주에 처음이면 그 직업 · 레벨 구간에 하나
+	World.curOf(s) -- 같은 것을 지금 레벨 구간으로(2026-12-14 S760 — cur_<주>)
 	local sent = s.rankSent or {}
 	s.rankSent = sent
 	local fixAt = Rank.MAX_FIX[key] -- 저장본에서 찾은 오른 때(2026-10-24 — sim/rank.luau)

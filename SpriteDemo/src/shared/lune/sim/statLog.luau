@@ -27,6 +27,13 @@ end
 function Stat.lvtName(week: number): string
 	return ("lvt_%d"):format(week)
 end
+-- cur (2026-12-14 S760 - the official site's 「직업별 인원」 asked for it: act stays at the level a character had when first seen that week,
+--  so the table never moved when people levelled up): the characters that played this week, at their CURRENT level band.
+--  cur_<week> = { since = os.time() when the document was first written, [class] = { [band] = n } } - a character is +1 in its band when first seen
+--  that week (h.curWk · h.curB - saved) and moves (-1 old band · +1 new band) when pushRank sees it in another band. Same people not counted as act.
+function Stat.curName(week: number): string
+	return ("cur_%d"):format(week)
+end
 
 local function num(v): number
 	return if typeof(v) == "number" and v == v and v >= 0 and v < 1e12 then v else 0
@@ -43,6 +50,29 @@ function Stat.addAct(old: any, adds): any
 				local k = tostring(band)
 				if num(n) > 0 then
 					row[k] = num(row[k]) + math.floor(n)
+					any = true
+				end
+			end
+			d[class] = row
+		end
+	end
+	return if any then d else nil
+end
+
+-- cur: add a buffer { [class] = { [band] = +n or -n } } (moves can be negative - never below 0) · since = when the document was first written
+function Stat.addCur(old: any, adds, now: number): any
+	local d = if typeof(old) == "table" then table.clone(old) else {}
+	if typeof(d.since) ~= "number" then
+		d.since = math.floor(now)
+	end
+	local any = false
+	for class, bands in adds do
+		if typeof(class) == "string" and class ~= "since" and typeof(bands) == "table" then
+			local row = if typeof(d[class]) == "table" then table.clone(d[class]) else {}
+			for band, n in bands do
+				local k = tostring(band)
+				if typeof(n) == "number" and n == n and n ~= 0 and math.abs(n) < 1e9 then
+					row[k] = math.max(0, num(row[k]) + math.floor(n))
 					any = true
 				end
 			end
@@ -94,6 +124,11 @@ function Stat.bufAct(buf, class: string, level: number)
 	buf[class] = buf[class] or {}
 	local b = Stat.band(level)
 	buf[class][b] = (buf[class][b] or 0) + 1
+end
+-- cur: +d in that band (d = 1 · -1)
+function Stat.bufCur(buf, class: string, band: number, d: number)
+	buf[class] = buf[class] or {}
+	buf[class][band] = (buf[class][band] or 0) + d
 end
 function Stat.bufLvt(buf, class: string, level: number, secs: number)
 	buf[class] = buf[class] or {}

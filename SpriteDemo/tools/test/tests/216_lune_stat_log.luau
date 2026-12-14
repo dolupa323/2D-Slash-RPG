@@ -185,6 +185,61 @@ do
 	World.activeOf(s)
 	expect(s.hero.actWk == nil, "a guest is not counted")
 	s.guest = nil
+	-- (S760 2026-12-14 - the official site's 「직업별 인원」) cur_<week>: the same characters at their CURRENT level band
+	do
+		local cn = nil
+		World.curOf(s) -- entering counted it at Lv.1 (written by the flush above) · it is Lv.40 now → moves
+		eq(s.hero.curWk, WEEK, "cur: marked for this week")
+		eq(s.hero.curB, Stat.band(40), "cur: its band now")
+		World.statFlush()
+		for n in docs do
+			cn = string.match(n, "^cur_%d+$") and n or cn
+		end
+		expect(cn == Stat.curName(WEEK), "cur: the week's cur document is written · " .. tostring(cn))
+		local cd = docs[cn or ""] or {}
+		eq(cd.riven and cd.riven[tostring(Stat.band(40))], 1, "cur: counted in its current band")
+		eq((cd.riven and cd.riven[tostring(Stat.band(1))]) or 0, 0, "cur: not left in the band it had when it entered")
+		expect(typeof(cd.since) == "number", "cur: since = when the document was first written")
+		local since = cd.since
+		World.curOf(s)
+		World.curOf(s)
+		expect(Stat.empty(World.statBuf.cur), "cur: same band again = nothing to add")
+		Hero.setLevel(s.hero, 160, Hero.jobAt(160))
+		World.curOf(s)
+		World.statFlush()
+		cd = docs[cn or ""] or {}
+		eq(cd.riven[tostring(Stat.band(40))], 0, "cur: a level-up into another band takes it out of the old band")
+		eq(cd.riven[tostring(Stat.band(160))], 1, "cur: … and puts it in the new one")
+		eq(cd.since, since, "cur: since stays")
+		local back = Hero.unpack(uid, Hero.pack(s.hero))
+		expect(back.curWk == WEEK and back.curB == Stat.band(160), "cur: the week and band are saved")
+		-- a new week: only +1 in the band (no -1 from last week's band)
+		s.hero.curWk = WEEK - 1
+		World.curOf(s)
+		local wb = World.statBuf.cur[WEEK]
+		expect(wb and wb.riven and wb.riven[Stat.band(160)] == 1 and wb.riven[Stat.band(40)] == nil, "cur: first seen in a week = +1 only")
+		World.statFlush()
+		-- a guest is not counted
+		s.guest = true
+		s.hero.curWk = nil
+		World.curOf(s)
+		expect(s.hero.curWk == nil and Stat.empty(World.statBuf.cur), "cur: a guest is not counted")
+		s.guest = nil
+		-- the sim side
+		local d1 = Stat.addCur(nil, { riven = { [3] = 1 } }, 5000)
+		expect(d1.since == 5000 and d1.riven["3"] == 1, "addCur: a new document gets since")
+		local d2 = Stat.addCur(d1, { riven = { [3] = -2, [4] = 1 } }, 9000)
+		expect(d2.since == 5000 and d2.riven["3"] == 0 and d2.riven["4"] == 1 and d1.riven["3"] == 1, "addCur: never below 0 · since kept · old document untouched")
+		expect(Stat.addCur(d2, { riven = { [3] = 0 } }, 9000) == nil, "addCur: nothing to add = nil")
+		local saved = Hero.unpack(uid, (function()
+			local pk = Hero.pack(s.hero)
+			pk.curB = nil
+			return pk
+		end)())
+		expect(saved.curWk == nil, "cur: a save without the band is counted again (week dropped)")
+		Hero.setLevel(s.hero, 40, Hero.jobAt(40))
+		s.hero.curWk, s.hero.curB = WEEK, Stat.band(40)
+	end
 	-- the level clock through the real level-up path (Analytics.watch → Analytics.levelHook)
 	local Analytics = req("ServerScriptService/server/lune/modules/analytics")
 	expect(type(Analytics.levelHook) == "function", "world hooks into the analytics level-up")
