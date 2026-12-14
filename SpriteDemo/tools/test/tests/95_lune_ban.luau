@@ -202,12 +202,13 @@ do
 			expect(#asked >= 1 and asked[#asked][1] == "awaken", "누르면 서버에 각성기를 배운다고 묻는다")
 		end
 	end
-	-- 탭 줄이 창 너비에 들어간다(정지 탭까지 일곱)
-	local tx = 0
+	-- 탭 줄이 창 너비에 들어간다(정지 탭까지 일곱 — 2026-12-14 S754: 탭 사이는 창과 같이 AdminWindow.tabGap — 16점, 넘치면 12점까지)
+	local sum = 0
 	for _, t in AdminWindow.TABS do
-		tx += (pixelText.Measure(t.name, "small")) + 16
+		sum += (pixelText.Measure(t.name, "small"))
 	end
-	expect(tx - 16 <= w, ("탭 일곱이 창 너비에 들어간다(%d / %d)"):format(tx - 16, w))
+	local tx = sum + AdminWindow.tabGap(sum, #AdminWindow.TABS, w) * (#AdminWindow.TABS - 1)
+	expect(tx <= w, ("탭 줄이 창 너비에 들어간다(%d / %d)"):format(tx, w))
 	expect(tabClicks["정지"] ~= nil, "「정지」 탭이 있다")
 	if ok and tabClicks["정지"] then
 		local ok2, err = pcall(tabClicks["정지"])

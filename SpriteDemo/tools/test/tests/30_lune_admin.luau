@@ -108,6 +108,7 @@ local before = snap(hu, sUser)
 local tries = {
 	{ "xp", 100 }, { "dmg", 100 }, { "god", true }, { "heal" }, { "level", 150 }, { "level", 30 }, { "job", 2 }, { "skills", "max" }, { "skills", "reset" }, { "stats", "reset" },
 	{ "money", 100000000 }, { "dust", 1000000 }, { "gear", 30, 5, 5 }, { "goods", "potion1", 999 }, { "quests", "fill" }, { "goto", "r1c3" }, { "awaken" }, { "없는 일" },
+	{ "setGear", "leafcoin|all", 5, 22 }, { "setGear", "frostcoin|weapon", 3, 0 }, { "accAll" }, { "unique", "claw_medal" }, -- (「장비」 탭 — 2026-12-14 S754)
 }
 for _, t in tries do
 	table.clear(sent)
@@ -229,10 +230,76 @@ refused("gear", 31, 3, 0, "없는 단계")
 refused("gear", 30, 6, 0, "없는 성능")
 refused("gear", 30, 3, Items.starCap(30) + 1, "그 단계의 상한을 넘는 별")
 refused("gear", 30, 3, -1, "음수의 별")
+-- 「장비」 탭의 보스 장비(2026-12-14 S754 — 사용자 "그리고 관리자탭에 왜 신장비들지급탭없냐"): 보스 세트 한 벌 · 한 부위(내 직업의 것 · 고른 성능 · 별) · 보스 장신구 모두
+local SET_GEAR = {} -- 세트 → 부위 → 내 직업의 이름 붙은 장비
+for _, u in Items.data.UNIQUES do
+	if u.set and table.find(Items.data.GEAR, u.slot) and (u.who == nil or u.who == h.class) then
+		SET_GEAR[u.set] = SET_GEAR[u.set] or {}
+		SET_GEAR[u.set][u.slot] = u
+	end
+end
+local function bagUniques(): { any }
+	local list = {}
+	for i = 1, Bag.size(h) do
+		if h.gear[i] then
+			table.insert(list, h.gear[i])
+		end
+	end
+	return list
+end
+local nSets = 0
+for setId, bySlot in SET_GEAR do
+	nSets += 1
+	table.clear(h.gear)
+	r = ask("setGear", setId .. "|all", 4, 18)
+	expect(r.ok, "보스 세트 한 벌 — " .. setId)
+	local got = bagUniques()
+	eq(#got, #Items.data.GEAR, "한 벌 = 무기 + 방어구 넷 — " .. setId)
+	for _, it in got do
+		local u = Items.unique(it.u)
+		expect(u ~= nil and u.set == setId and bySlot[it.slot] == u and it.stage == u.stage and it.q == 4 and it.star == 18,
+			("한 벌의 한 부위 — 그 세트 · 내 직업 · 고른 성능 · 별(%s ★%s)"):format(tostring(it.u), tostring(it.star)))
+		expect(Items.classOf(it) == nil or Items.classOf(it) == h.class, "내 직업이 낄 수 있다 — " .. tostring(it.u))
+	end
+end
+expect(nSets >= 4 and SET_GEAR.fireheart and SET_GEAR.frostcoin and SET_GEAR.windcoin and SET_GEAR.leafcoin, ("보스 세트를 모두 봤다(화심 · 흑빙 · 흑풍 · 홍엽 — %d)"):format(nSets))
+table.clear(h.gear)
+r = ask("setGear", "leafcoin|weapon", 5, 22)
+local one = bagUniques()
+expect(r.ok and #one == 1 and one[1].u == SET_GEAR.leafcoin.weapon.id and one[1].q == 5 and one[1].star == 22, "한 부위만 — 홍엽 무기(내 직업 · 빼어난 · 22성)")
+for _, bad in {
+	{ "nosuch|all", 3, 0, "없는 세트" }, { "leafcoin|neck", 3, 0, "세트에 없는 부위" }, { "bossacc|all", 3, 0, "장신구 세트는 무기 · 방어구가 아니다" },
+	{ "leafcoin", 3, 0, "부위가 없다" }, { "leafcoin|all|x", 3, 0, "칸이 셋" }, { 123, 3, 0, "글이 아니다" }, { "leafcoin|all", 6, 0, "없는 성능" }, { "leafcoin|all", 0, 0, "성능 0" },
+	{ "leafcoin|all", 3, Items.starCap(190) + 1, "상한을 넘는 별" }, { "leafcoin|all", 3, -1, "음수의 별" }, { "leafcoin|all", 3, 1.5, "별이 정수가 아니다" }, { "leafcoin|all", "3", 0, "성능이 글" },
+} do
+	refused("setGear", bad[1], bad[2], bad[3], bad[4])
+	eq(#bagUniques(), 1, "거절하면 가방은 그대로 — " .. bad[4])
+end
+table.clear(h.gear)
+local ACCS = {}
+for _, u in Items.data.UNIQUES do
+	if not table.find(Items.data.GEAR, u.slot) then
+		ACCS[u.id] = true
+	end
+end
+r = ask("accAll")
+local accGot, accSeen = bagUniques(), {}
+for _, it in accGot do
+	expect(ACCS[it.u] == true and accSeen[it.u] == nil and it.q == Items.unique(it.u).q and (it.star or 0) == 0, "보스 장신구 하나씩 — " .. tostring(it.u))
+	accSeen[it.u] = true
+end
+local accN = 0
+for _ in ACCS do
+	accN += 1
+end
+expect(r.ok and #accGot == accN and accN >= 16, ("보스 장신구를 모두 하나씩(%d / %d)"):format(#accGot, accN))
+table.clear(h.gear)
 for _ = 1, 20 do
 	ask("gear", 1, 1, 0)
 end
 refused("gear", 1, 1, 0, "가방이 가득 차면")
+refused("setGear", "frostcoin|all", 3, 0, "가방이 가득 차면 보스 세트도")
+refused("accAll", nil, nil, nil, "가방이 가득 차면 장신구도")
 -- 소비 · 기타 아이템
 local p0 = Bag.count(h, "potion1")
 r = ask("goods", "potion1", 50)
@@ -386,11 +453,11 @@ do
 				expect(b.y >= 0 and b.y + 22 <= hgt - 52, ("단추가 창의 속 안이다(위아래) 「%s」(%d)"):format(b.text, b.y))
 			end
 			-- 「정지」 탭의 글(2026-12-06 S657 — 아래에 「길드장 옮기기」를 넣었다): 글이 칸에 들어가고 창의 속(위아래) 안이다 — 한국어 · 영문(그리는 때 옮긴 글)
-			if t.id == "ban" then
+			if t.id == "ban" or t.id == "bgear" then -- (「장비」 탭 — 2026-12-14 S754)
 				for _, x in texts do
 					local wide = pixelText.Measure(x.text, "small")
-					expect(wide <= x.width * x.lines, ("정지 탭: 「%s」가 칸에 들어간다(%d / %d)"):format(x.text, wide, x.width * x.lines))
-					expect(x.y >= 0 and x.y + 12 * x.lines <= hgt - 52, ("정지 탭: 「%s」가 창의 속 안이다(y %d)"):format(x.text, x.y))
+					expect(wide <= x.width * x.lines, ("%s 탭: 「%s」가 칸에 들어간다(%d / %d)"):format(t.name, x.text, wide, x.width * x.lines))
+					expect(x.y >= 0 and x.y + 12 * x.lines <= hgt - 52, ("%s 탭: 「%s」가 창의 속 안이다(y %d)"):format(t.name, x.text, x.y))
 				end
 			end
 			-- 그려진 단추를 차례로 모두 누른다(누르면 다시 그려지는 단추도 있어 이름으로 다시 찾는다)
@@ -471,13 +538,19 @@ do
 			eq(lang.text, "English", "한국어일 때 단추는 「English」")
 		end
 		view.destroy()
-		-- 영문일 때 탭 줄(이름 + 사이 16)이 창 폭에 들어간다
-		Lang.set("en")
-		local total = 0
-		for i, t in AdminWindow.TABS do
-			total += pixelText.Measure(Lang.t(t.name), "small") + (if i > 1 then 16 else 0)
+		-- 한국어 · 영문일 때 탭 줄(이름 + 사이 — 넘치면 16 → 12점까지 줄인다: S754 AdminWindow.tabGap)이 창 폭에 들어간다
+		for _, code in { "ko", "en" } do
+			Lang.set(code)
+			local sum = 0
+			for _, t in AdminWindow.TABS do
+				sum += pixelText.Measure(Lang.t(t.name), "small")
+			end
+			local gap = AdminWindow.tabGap(sum, #AdminWindow.TABS, w)
+			local total = sum + gap * (#AdminWindow.TABS - 1)
+			expect(gap >= AdminWindow.TAB_GAP.min and gap <= AdminWindow.TAB_GAP.max, ("%s 탭 사이 %d점(12 ~ 16)"):format(code, gap))
+			expect(total <= w, ("%s 탭 줄이 창 폭에 들어간다(%d / %d · 사이 %d)"):format(code, total, w, gap))
 		end
-		expect(total <= w, ("영문 탭 줄이 창 폭에 들어간다(%d / %d)"):format(total, w))
+		eq(AdminWindow.tabGap(100, 5, 480), 16, "자리가 남으면 탭 사이는 그대로 16점")
 		Lang.set("ko")
 		ViewOpts.lang = "auto"
 	end
@@ -728,6 +801,89 @@ do
 		end
 	end
 	eq(fixSent, #AdminWindow.FIX_N, "「뽑기 보상」의 횟수 단추마다 선물 상자에 겹침 보상")
+	-- 「장비」 탭(2026-12-14 S754): 손으로 적은 줄이 아니라 자료에서 — 모든 보스 세트(무기 · 방어구가 있는 세트)에 단추 · 모든 보스 장신구에 쪽을 넘겨 닿는다 ·
+	--  한 벌 · 부위 단추는 고른 세트 · 성능 · 별을 그대로 보낸다(서버가 다시 본다)
+	do
+		local ITEMS30 = req("ReplicatedStorage/shared/lune/data/items.generated")
+		local wantSets, wantAccs = {}, {}
+		for _, u in ITEMS30.UNIQUES do
+			if table.find(ITEMS30.GEAR, u.slot) then
+				if u.set then
+					wantSets[u.set] = true
+				end
+			else
+				wantAccs[u.name] = u.id
+			end
+		end
+		local sets = AdminWindow.gearSets()
+		local seenSet = {}
+		for _, gs in sets do
+			expect(wantSets[gs.id] == true and seenSet[gs.id] == nil and typeof(gs.name) == "string" and gs.stage >= 150, "「장비」 탭의 보스 세트 " .. gs.id)
+			seenSet[gs.id] = true
+		end
+		for id in wantSets do
+			expect(seenSet[id] == true, "무기 · 방어구가 있는 세트는 모두 「장비」 탭에 — " .. id)
+		end
+		local sent30 = {}
+		local view = AdminWindow.build(frame("Body"), {
+			me = function() return { level = 200, job = 4, admin = { xp = 1, dmg = 1, god = false } } end,
+			admin = function(what, a, b, c)
+				table.insert(sent30, { what, a, b, c })
+				return { ok = true, msg = "ok" }
+			end,
+		}, w, hgt)
+		tabClicks["장비"]()
+		local function press30(text: string): boolean
+			for _, b in buttons do
+				if b.text == text then
+					b.click()
+					return true
+				end
+			end
+			return false
+		end
+		for _, gs in sets do
+			expect(press30(gs.name), "세트를 고른다 — " .. gs.name)
+			table.clear(sent30)
+			expect(press30("한 벌"), "「한 벌」 단추 — " .. gs.name)
+			expect(#sent30 == 1 and sent30[1][1] == "setGear" and sent30[1][2] == gs.id .. "|all" and sent30[1][3] == 3 and sent30[1][4] == 0, "한 벌 = 그 세트 · 보통 · 별 0을 보낸다 — " .. gs.id)
+			table.clear(sent30)
+			expect(press30("무기"), "「무기」 단추 — " .. gs.name)
+			expect(#sent30 == 1 and sent30[1][2] == gs.id .. "|weapon", "부위 단추 = 그 세트의 그 부위 — " .. gs.id)
+		end
+		-- 성능 · 별을 바꾸면 그 값으로
+		expect(press30("보통") and press30("좋은") and press30("별 0") and press30("별 5"), "성능 · 별을 고른다(보통 → 좋은 → 빼어난 · 별 0 → 5 → 10)")
+		table.clear(sent30)
+		press30("한 벌")
+		expect(#sent30 == 1 and sent30[1][3] == 5 and sent30[1][4] == 10, ("고른 성능 · 별을 보낸다(%s · %s)"):format(tostring(sent30[1] and sent30[1][3]), tostring(sent30[1] and sent30[1][4])))
+		-- 보스 장신구: 「다음」으로 쪽을 넘기며 모두 본다(쪽마다 누르면 그 장신구 하나 — unique)
+		local seenAcc, askedAcc = {}, {}
+		for _ = 1, 10 do
+			local names = {}
+			for _, b in buttons do
+				if wantAccs[b.text] then
+					table.insert(names, b.text)
+				end
+			end
+			for _, name in names do
+				seenAcc[name] = true
+				table.clear(sent30)
+				press30(name)
+				if #sent30 == 1 and sent30[1][1] == "unique" and sent30[1][2] == wantAccs[name] then
+					askedAcc[name] = true
+				end
+			end
+			press30("다음")
+		end
+		for name, id in wantAccs do
+			expect(seenAcc[name] == true, "보스 장신구는 모두 「장비」 탭에 — " .. id)
+			expect(askedAcc[name] == true, "장신구 단추 = 그 장신구 하나(unique) — " .. id)
+		end
+		table.clear(sent30)
+		expect(press30("모두 받기"), "「모두 받기」 단추")
+		expect(#sent30 == 1 and sent30[1][1] == "accAll", "「모두 받기」 = accAll")
+		view.destroy()
+	end
 	-- 영문(관리 창의 언어 단추 — 2026-10-27): 글을 영문으로 바꿔 재고 그리는 게임과 같이 — 모든 탭의 단추 글이 단추에, 단추가 창 안에 든다
 	do
 		local Lang = req("ReplicatedStorage/shared/lune/lang")

@@ -65,7 +65,7 @@ function AdminWindow.switchLang(ctx)
 	end
 end
 AdminWindow.W, AdminWindow.H = 480, 360 -- (356 x 300 → 480 x 360 — 2026-11-09 매크로 탭의 계정 기록 · 폰 화면 틀 768 x 432에 들어가는 만큼)
-AdminWindow.TABS = { { id = "grow", name = "성장" }, { id = "item", name = "아이템" }, { id = "move", name = "이동" }, { id = "fight", name = "전투" }, { id = "acct", name = "계정" }, { id = "macro", name = "매크로" }, { id = "ban", name = "정지" }, { id = "event", name = "이벤트" }, { id = "comp", name = "뽑기 보상" }, { id = "dps", name = "DPS" }, { id = "boss", name = "보스 DPS" } } -- 뽑기 보상 = 뽑기 겹침 보상 보내기(2026-11-10) · 계정 = 쿠폰 기록 지우기(2026-10-21) · 매크로 = 매크로 확인(2026-10-23) · 정지 = 닉네임으로 영구 정지(2026-10-26) · 이벤트 = 기간 이벤트의 사탕 지급(2026-10-29)
+AdminWindow.TABS = { { id = "grow", name = "성장" }, { id = "item", name = "아이템" }, { id = "bgear", name = "장비" }, { id = "move", name = "이동" }, { id = "fight", name = "전투" }, { id = "acct", name = "계정" }, { id = "macro", name = "매크로" }, { id = "ban", name = "정지" }, { id = "event", name = "이벤트" }, { id = "comp", name = "뽑기 보상" }, { id = "dps", name = "DPS" }, { id = "boss", name = "보스 DPS" } } -- 뽑기 보상 = 뽑기 겹침 보상 보내기(2026-11-10) · 계정 = 쿠폰 기록 지우기(2026-10-21) · 매크로 = 매크로 확인(2026-10-23) · 정지 = 닉네임으로 영구 정지(2026-10-26) · 이벤트 = 기간 이벤트의 사탕 지급(2026-10-29)
 AdminWindow.XP = { 1, 2, 5, 10, 50, 100 } -- 경험치 배율(서버가 같은 표로 다시 본다)
 AdminWindow.DMG = { 1, 5, 20, 100 } -- 피해 배율
 AdminWindow.BOSS_SHOW = { 100, 75, 60, 50, 40 } -- 보스의 그림 크기 미리보기(서 있는 그림의 몇 %)
@@ -78,6 +78,53 @@ AdminWindow.CANDY_TO = { 10, 100, 1000 } -- 이벤트 탭: 닉네임에게 주�
 AdminWindow.FIX_N = { 1, 2, 3, 5, 10 } -- 보상 탭: 한 번에 보내는 겹침 보상의 횟수(서버가 다시 본다 — 1~99)
 AdminWindow.fix = { name = "", box = 1, look = nil } -- 보상 탭: 적은 닉네임 · 고른 상자(차례) · 조회한 것 { head, lines }
 AdminWindow.LINES = 5 -- 이동 탭의 한 쪽 = 다섯 줄(한 줄에 맵 셋 — 영문의 긴 이름이면 둘)
+-- 탭 사이(2026-12-14 S754 「장비」 탭을 더하며): 16점 — 탭 줄이 창 폭을 넘으면 12점까지 줄인다(Ui.TAB_PAD.side 6 x 2 = 눌리는 영역이 이웃 탭과 겹치지 않는 가장 작은 값)
+AdminWindow.TAB_GAP = { max = 16, min = 12 }
+function AdminWindow.tabGap(sum: number, n: number, w: number): number
+	if n <= 1 then
+		return AdminWindow.TAB_GAP.max
+	end
+	return math.clamp(math.floor((w - sum) / (n - 1)), AdminWindow.TAB_GAP.min, AdminWindow.TAB_GAP.max)
+end
+
+-- 「장비」 탭(2026-12-14 S754 — 사용자 "그리고 관리자탭에 왜 신장비들지급탭없냐"): 보스 주화 세트 장비 · 보스 장신구를 바로 받는다.
+--  손으로 적지 않는다 — 아이템 자료(items.generated의 GEARSETS · UNIQUES)를 그대로 돈다: 새 세트 · 새 보스 장신구는 자료에 들어가는 순간 단추가 생긴다(시험 30이 본다)
+local function isGearSlot(slot: any): boolean
+	return table.find(ITEMS.GEAR, slot) ~= nil
+end
+-- 보스 세트(무기 · 방어구 부위의 이름 붙은 장비가 있는 세트 — 화심 · 흑빙 · 흑풍 · 홍엽 …): { id, name, stage } — 세트 자료의 차례
+function AdminWindow.gearSets(): { { id: string, name: string, stage: number } }
+	local out = {}
+	for _, gs in ITEMS.GEARSETS or {} do
+		for _, u in ITEMS.UNIQUES or {} do
+			if u.set == gs.id and isGearSlot(u.slot) then
+				table.insert(out, { id = gs.id, name = gs.name, stage = u.stage })
+				break
+			end
+		end
+	end
+	return out
+end
+-- 보스 장신구(무기 · 방어구가 아닌 이름 붙은 장비 — 흑수정 마안 · 서리 발톱 훈장 …): { id, name } — 자료의 차례
+function AdminWindow.accs(): { { id: string, name: string } }
+	local out = {}
+	for _, u in ITEMS.UNIQUES or {} do
+		if not isGearSlot(u.slot) then
+			table.insert(out, { id = u.id, name = u.name })
+		end
+	end
+	return out
+end
+-- 부위의 이름(무기 · 모자 · 옷 · 장갑 · 신발 — 아이템 자료의 SLOTS)
+function AdminWindow.slotName(slot: string): string
+	for _, s in ITEMS.SLOTS do
+		if s.id == slot then
+			return s.name
+		end
+	end
+	return slot
+end
+AdminWindow.ACC_LINES = 3 -- 「장비」 탭의 보스 장신구: 한 쪽 = 세 줄(한 줄에 셋 — 영문의 긴 이름이면 둘)
 -- 「DPS」 탭의 칸(2026-11-25): { 왼쪽 끝, 폭 } — 첫 칸(직업)만 왼쪽 맞춤 · 나머지는 오른쪽 맞춤. 요약 여섯 칸 · 기록 일곱 칸(창의 폭 480 안)
 AdminWindow.DPS_COL = { { 0, 70 }, { 70, 60 }, { 130, 90 }, { 220, 90 }, { 310, 90 }, { 400, 80 } }
 AdminWindow.DPS_COL2 = { { 0, 40 }, { 40, 80 }, { 120, 60 }, { 180, 70 }, { 250, 50 }, { 300, 100 }, { 400, 80 } }
@@ -215,6 +262,7 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 	local quality, star = 3, 0 -- 받을 장비의 성능(1 낡은 ~ 5 빼어난) · 별
 	local placeGroup, placePage = 1, 1
 	local goodsPage = 1
+	local gearSet, accPage = 1, 1 -- 「장비」 탭(S754): 고른 보스 세트(gearSets의 차례) · 보스 장신구의 쪽
 	local macroGot = nil -- 매크로 탭: 서버가 보낸 이 서버의 사람들 · 최근 일(탭을 열 때 · 「이 서버」)
 	local macroMode, macroName, macroRec, macroTop = "list", "", nil, nil -- 매크로 탭(2026-11-09): "list" 이 서버 · "top" 위험 순위 · "rec" 한 계정의 기록 · 적은 닉네임
 	local macroAll, macroAllPage = nil, 1 -- 매크로 탭 「접속자」(2026-11-12): 모든 서버의 접속자(점수 높은 차례) · 쪽
@@ -242,6 +290,11 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 		end
 		table.clear(tabs)
 		local tx = 0
+		local sum = 0
+		for _, t in AdminWindow.TABS do
+			sum += Ui.measure(t.name)
+		end
+		local gap = AdminWindow.tabGap(sum, #AdminWindow.TABS, w) -- (넘치면 사이를 줄인다 — S754)
 		for _, t in AdminWindow.TABS do
 			local item
 			item = Ui.tab(body, t.name, tx, 0, function()
@@ -252,7 +305,7 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 				item.frame.Name = "Tab_" .. t.id -- 탭마다 이름(Play에서 가려 누를 수 있게)
 			end
 			tabs[t.id] = item
-			tx += item.width + 16
+			tx += item.width + gap
 		end
 	end
 	layTabs()
@@ -469,6 +522,73 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 				{ text = "시험 물건 올리기", id = "mkfill", w = 112, on = function() ask("market", "fill") end },
 				{ text = "치우기", id = "mkclear", w = 56, on = function() ask("market", "clear") end },
 			})
+		elseif tab == "bgear" then
+			-- 「장비」 탭(2026-12-14 S754 — 사용자 "그리고 관리자탭에 왜 신장비들지급탭없냐"): 사냥 장비 한 벌은 「아이템」 탭 · 여기는 보스 장비
+			--  보스 세트: 세트를 고르고 · 성능과 별(「아이템」 탭과 같은 값)을 고르고 · 한 벌 또는 한 부위 — 내 직업의 것(서버 adminOps "setGear")
+			local sets = AdminWindow.gearSets()
+			gearSet = math.clamp(gearSet, 1, math.max(1, #sets))
+			local ps = {}
+			for i, gs in sets do
+				table.insert(ps, { text = gs.name, id = "gs_" .. gs.id, main = i == gearSet, on = function()
+					gearSet = i
+					view.draw()
+				end })
+			end
+			y = row(p, y, "보스 세트", ps)
+			y = row(p, y, "성능 · 별", {
+				{ text = ITEMS.QUALITY[quality].name, id = "gq", w = 70, on = function()
+					quality = quality % #ITEMS.QUALITY + 1
+					view.draw()
+				end },
+				{ text = ("별 %d"):format(star), id = "gstar", w = 56, on = function()
+					star = if star >= 22 then 0 elseif star >= 20 then 22 else star + 5 -- (「아이템」 탭의 별과 같은 차례: 0 → 5 → 10 → 15 → 20 → 22 → 0)
+					view.draw()
+				end },
+			})
+			local cur = sets[gearSet]
+			if cur then
+				local parts = { { text = "한 벌", id = "gsAll", w = 48, on = function() ask("setGear", cur.id .. "|all", quality, star) end } }
+				for _, slot in ITEMS.GEAR do
+					table.insert(parts, { text = AdminWindow.slotName(slot), id = "gsp_" .. slot, on = function() ask("setGear", cur.id .. "|" .. slot, quality, star) end })
+				end
+				y = row(p, y, ("Lv.%d 받기"):format(cur.stage), parts)
+			end
+			-- 보스 장신구: 하나씩(서버 "unique" — 보스가 주는 그대로) · 「모두 받기」 = 하나씩 모두(서버 "accAll")
+			local accs = AdminWindow.accs()
+			local cols = 3
+			for _, a in accs do
+				if Ui.measure(a.name) + 8 > math.floor((w - 8) / 3) then
+					cols = 2
+					break
+				end
+			end
+			local per = AdminWindow.ACC_LINES * cols
+			local pages = math.max(1, math.ceil(#accs / per))
+			accPage = math.clamp(accPage, 1, pages)
+			Ui.text(p, ("보스 장신구(%d/%d)"):format(accPage, pages), 0, y + 6, 160, { color = C.dim })
+			local allW = math.max(70, Ui.measure("모두 받기") + 8)
+			local nextW = math.max(44, Ui.measure("다음") + 8)
+			Ui.button(p, "다음", w - nextW, y, nextW, function()
+				accPage = accPage % pages + 1
+				view.draw()
+			end, { h = 22 }).frame.Name = "Do_accNext"
+			Ui.button(p, "모두 받기", w - nextW - 4 - allW, y, allW, function()
+				ask("accAll")
+			end, { h = 22 }).frame.Name = "Do_accAll"
+			y += 28
+			local bw = math.floor((w - (cols - 1) * 4) / cols)
+			for i = 1, per do
+				local a = accs[(accPage - 1) * per + i]
+				if a then
+					local col, line = (i - 1) % cols, math.floor((i - 1) / cols)
+					Ui.button(p, a.name, col * (bw + 4), y + line * 26, bw, function()
+						ask("unique", a.id)
+					end, { h = 22, font = "small" }).frame.Name = "Do_acc_" .. a.id
+				end
+			end
+			y += AdminWindow.ACC_LINES * 26 + 4
+			Ui.text(p, "보스 세트는 내 직업의 것을 고른 성능 · 별로 준다.", 0, y + 4, w, { color = C.off })
+			Ui.text(p, "장신구는 보스가 주는 그대로다(별 0).", 0, y + 18, w, { color = C.off })
 		elseif tab == "move" then
 			local groups = AdminWindow.places()
 			placeGroup = math.clamp(placeGroup, 1, #groups)

@@ -808,6 +808,68 @@ local function onAdmin(player, what: string, a: any, b: any, c: any)
 		end
 		sendBag(s)
 		return done(("Lv.%d 장비 한 벌(%s · 별 %d)"):format(a, Items.data.QUALITY[b].name, c))
+	elseif what == "setGear" then
+		-- 보스 세트 장비(2026-12-14 S754 「장비」 탭 — 사용자 "그리고 관리자탭에 왜 신장비들지급탭없냐"): a = "<세트>|<부위 또는 all>" · b = 성능 · c = 별 — 내 직업의 것
+		--  세트 = 이름 붙은 장비(UNIQUES)의 set(화심 · 흑빙 · 흑풍 · 홍엽 …) · 무기 · 방어구 부위만(장신구는 "unique" · "accAll")
+		local setId, slot = nil, nil
+		if typeof(a) == "string" and #a <= 64 then
+			setId, slot = string.match(a, "^([%w_]+)|([%w_]+)$")
+		end
+		local list = {}
+		if setId then
+			for _, u in Items.data.UNIQUES or {} do
+				if u.set == setId and table.find(Items.data.GEAR, u.slot) and (u.who == nil or u.who == h.class) and (slot == "all" or u.slot == slot) then
+					table.insert(list, u)
+				end
+			end
+		end
+		if #list == 0 then
+			return no("모르는 장비다")
+		elseif not wholeIn(b, 1, #Items.data.QUALITY) then
+			return no("없는 성능이다")
+		elseif not wholeIn(c, 0, Items.starCap(list[1].stage)) then
+			return no(("그 단계의 별은 0~%d"):format(Items.starCap(list[1].stage)))
+		elseif Bag.free(h, "gear") < #list then
+			return no(("가방의 장비 칸이 %d칸 비어 있어야 한다"):format(#list))
+		end
+		local last
+		for _, u in list do
+			last = Items.makeUnique(u.id, b)
+			last.star = c
+			Bag.add(h, last)
+		end
+		s.dirty = true
+		sendBag(s)
+		local qname = Items.data.QUALITY[b].name
+		if slot == "all" then
+			local setName = setId
+			for _, gs in Items.data.GEARSETS or {} do
+				if gs.id == setId then
+					setName = gs.name
+				end
+			end
+			return done(("%s 한 벌(%s · 별 %d)"):format(setName, qname, c))
+		end
+		return done(("「%s」(%s · 별 %d)"):format(Items.name(last), qname, c))
+	elseif what == "accAll" then
+		-- 보스 장신구를 하나씩 모두(2026-12-14 S754 「장비」 탭): 무기 · 방어구가 아닌 이름 붙은 장비 — 보스가 주는 그대로(Items.makeUnique · 별 0)
+		local list = {}
+		for _, u in Items.data.UNIQUES or {} do
+			if not table.find(Items.data.GEAR, u.slot) then
+				table.insert(list, u)
+			end
+		end
+		if #list == 0 then
+			return no("모르는 장비다")
+		elseif Bag.free(h, "gear") < #list then
+			return no(("가방의 장비 칸이 %d칸 비어 있어야 한다"):format(#list))
+		end
+		for _, u in list do
+			Bag.add(h, Items.makeUnique(u.id))
+		end
+		s.dirty = true
+		sendBag(s)
+		return done(("보스 장신구 %d개를 가방에"):format(#list))
 	elseif what == "goods" then
 		-- 소비 · 기타 아이템: a = 그 아이템의 이름표 · b = 수
 		local goods = if typeof(a) == "string" then Items.goods(a) else nil
