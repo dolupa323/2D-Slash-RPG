@@ -3858,18 +3858,36 @@ function World.start()
 			rankCache = nil
 		end,
 		-- 선물(2026-10-31): 보낸 사람에게 「보냈다」 · 받은 사람에게 「누가 보낸 선물」(CashGot의 셋째 값) — 산 펫 · 탈것을 바로 꺼냈으면 방 사람들의 화면에도
+		--  (수를 적은 선물 "x<n>:<열쇠>"는 안의 열쇠로 알리고 qty = n — 2026-12-14 S753)
 		giftSent = function(s, key, to)
-			fire("CashGot", s.player, key, { to = to })
+			local q, inner = Cash.qtyOf(key)
+			fire("CashGot", s.player, inner, { to = to, qty = if q > 1 then q else nil })
 		end,
 		giftGot = function(s, key, from, more) -- (more = { luna } — 겨울 패스 프리미엄을 이미 가져 루나로 받았다 · 2026-12-04 S615)
-			fire("CashGot", s.player, key, { from = from, luna = typeof(more) == "table" and more.luna or nil })
-			if (Cash.PET[key] or Cash.MOUNT[key]) and s.scene then
+			local q, inner = Cash.qtyOf(key)
+			fire("CashGot", s.player, inner, { from = from, luna = typeof(more) == "table" and more.luna or nil, qty = if q > 1 then q else nil })
+			if (Cash.PET[inner] or Cash.MOUNT[inner]) and s.scene then
+				sendWho(s.scene)
+			end
+		end,
+		-- 가방의 안 연 상자를 여러 개 열었다(2026-12-14 S753 — CashServer.openBag): 뽑기 연출(나온 것들) · 바로 꺼낸 펫 · 낀 탈것은 방 사람들에게도
+		boxesOpened = function(s, bid, list)
+			fire("CashGot", s.player, bid, { boxes = list })
+			if s.scene and not s.shop then
 				sendWho(s.scene)
 			end
 		end,
 		notify = function(s, key)
 			-- 뽑기 상자(2026-11-07 — sim/cash.luau의 lastBox): 무엇이 나왔는지 함께 보낸다(CashGot의 셋째 값 { box = 이름 · false = 가진 것뿐이라 윤슬 조각으로 })
 			local lb = s.acct and s.acct.bm and s.acct.bm.lastBox
+			if lb and lb.k == key and typeof(lb.many) == "table" then
+				s.acct.bm.lastBox = nil
+				fire("CashGot", s.player, key, { boxes = lb.many }) -- 여러 개를 한 번에 샀다(2026-12-14 S753): 나온 것들 { { got, n } … } — 한 화면에 모아 보인다
+				if s.scene then
+					sendWho(s.scene)
+				end
+				return
+			end
 			if lb and lb.k == key then
 				s.acct.bm.lastBox = nil
 				fire("CashGot", s.player, key, { box = lb.got, n = lb.n }) -- (n = 가진 것이 나와 하나 더 받은 뒤의 가진 수 — 2026-11-10)

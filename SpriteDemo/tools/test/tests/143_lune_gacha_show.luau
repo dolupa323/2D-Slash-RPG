@@ -341,3 +341,101 @@ local cn = GachaView.open(ntag)
 expect(made.tagLabel and made.tagLabel.text == "달빛나무" and made.tagLabel.skin == "ntag_royal", "이름표 테두리: 내 이름을 그 테두리로")
 expect(cn.big ~= nil, "크게 보인다")
 GachaView.close()
+
+-- ⑤ 여러 개를 한 번에(2026-12-14 S753 — 사용자: "여러개한번에깔수있고"): 서버가 알린 { boxes = { { got, n } … } } → 칸들(GachaView.specMany)
+local Format = req("ReplicatedStorage/shared/lune/ui/format")
+local MANY = G.many
+local spareN = BM.rules.random.spare
+local petBox = BM.boxes.petbox
+local rareId = petBox.rare[1]
+local normals = {}
+for _, e in petBox.pool do
+	if not table.find(petBox.rare, e[1]) and not table.find(normals, e[1]) then
+		table.insert(normals, e[1])
+	end
+end
+local listM = { { got = normals[1], n = 1 }, { got = false, n = 2 }, { got = rareId, n = 3 }, { got = normals[1], n = 4 }, { got = false, n = 5 }, { got = normals[2], n = 6 } }
+local sm = GachaView.specMany("petbox", listM)
+expect(sm and sm.kind == "many" and sm.n == 6 and sm.rareN == 1 and sm.rare == true, "6개를 열었다 · 유니크 1개")
+expect(sm and #sm.many == 4, "같은 것은 한 칸(4칸: 유니크 · 보통 둘 · 윤슬 조각)")
+expect(sm and sm.many[1].id == rareId and sm.many[1].rare, "유니크가 맨 앞")
+expect(sm and sm.many[2].id == normals[1] and sm.many[2].count == 2 and sm.many[2].shown == 2, "두 번 나온 것 = 한 칸에 x2")
+local spareCell
+for _, e in (sm and sm.many) or {} do
+	if e.id == "-" then
+		spareCell = e
+	end
+end
+expect(spareCell and spareCell.count == 2 and spareCell.shown == 2 * spareN, "다 가진 상자 둘 = 윤슬 조각 칸에 받은 조각의 수(x" .. 2 * spareN .. ")")
+local Items = req("ReplicatedStorage/shared/lune/sim/items")
+expect(sm and sm.many[1].icon == Items.goods("bm_cos_" .. rareId).icon, "칸의 그림 = 그 결과물의 아이콘")
+local boxP
+for _, p in BM.products do
+	if p.id == "petbox" then
+		boxP = p
+	end
+end
+eq(sm and sm.name, Format.fill(G.words.manyName, { box = boxP.name, n = 6 }), "제목 「「상자」 6개를 열었다」")
+eq(GachaView.specMany("money", listM), nil, "뽑기 상자가 아니면 nil")
+eq(GachaView.specMany("petbox", {}), nil, "빈 목록이면 nil")
+-- 화면 없이: 열고 공개 뒤 칸의 판이 제 크기 · 글이 화면 안 · 가장 많은 갈래(데미지 스킨 상자: 모든 것 + 윤슬 조각)도 든다
+local text = req("Client/ui/pixelText")
+text.Register("small", req("ReplicatedStorage/shared/lune/data/kit.generated").font.small, {}) -- (칸의 이름 = 작은 글씨 · 갈무리9)
+local widest = 0
+for key, b in BM.boxes do
+	if b.boss then
+		continue
+	end
+	for _, e in b.pool do
+		local sp = GachaView.specOf(key, e[1])
+		if sp then
+			local wrapped = text.Wrap(sp.name, MANY.cellW - 4, "small")
+			local w, _ = text.Measure(wrapped, "small")
+			local _, lines = string.gsub(wrapped, "\n", "")
+			widest = math.max(widest, w)
+			expect(w <= MANY.cellW - 4 and lines + 1 <= MANY.nameLines, ("칸의 이름이 칸(%d점 · %d줄) 안: %s (%d점 · %d줄)"):format(MANY.cellW - 4, MANY.nameLines, sp.name, w, lines + 1))
+		end
+	end
+end
+local _, lineH = text.Measure("가", "small")
+expect(MANY.iconY + 24 * MANY.icon <= MANY.nameY and MANY.nameY + lineH * MANY.nameLines <= MANY.countY + 1 and MANY.countY + lineH <= MANY.cellH - 1, ("칸 안: 그림(%d까지) · 이름 두 줄(%d ~ %d) · 수(%d ~ %d) · 칸 %d"):format(MANY.iconY + 24 * MANY.icon, MANY.nameY, MANY.nameY + lineH * MANY.nameLines, MANY.countY, MANY.countY + lineH, MANY.cellH))
+local cm = GachaView.open(sm)
+expect(cm and cm.many ~= nil and cm.pic == nil and cm.sprite == nil, "여럿: 칸의 판(하나짜리 그림은 없다)")
+advance(T.tPop + G.pop + 0.05)
+bound()
+expect(cm.many.Visible and math.abs(cm.manyScale.Scale - 1) < 1e-6, "공개 뒤 칸의 판이 제 크기")
+local cy = 540 // 2 + S.cy
+expect(cm.nameY0 >= 0 and cm.lineY0 + 12 <= 540, ("제목 · 한 줄이 화면 안(%d · %d)"):format(cm.nameY0, cm.lineY0))
+GachaView.close()
+local most, mostKey = 0, nil
+for key, b in BM.boxes do
+	if b.boss then
+		continue
+	end
+	local ids = {}
+	for _, e in b.pool do
+		if not table.find(ids, e[1]) then
+			table.insert(ids, e[1])
+		end
+	end
+	if #ids > most then
+		most, mostKey = #ids, key
+	end
+end
+local big = {}
+for _, e in BM.boxes[mostKey].pool do
+	table.insert(big, { got = e[1], n = #big + 1 })
+end
+table.insert(big, { got = false, n = #big + 1 })
+local smBig = GachaView.specMany(mostKey, big)
+local rowsN = math.ceil(#smBig.many / MANY.cols)
+local gridH = rowsN * MANY.cellH + (rowsN - 1) * MANY.gap
+local half = gridH // 2
+local rareTop = cy - half - MANY.titleGap - MANY.rareGap
+local okBottom = cy + half + MANY.okGap + 24
+expect(rareTop >= 0 and okBottom <= 540, ("가장 많은 갈래(%s · %d칸 · %d줄)도 화면(540) 안: 위 %d · [확인] 아래 %d"):format(mostKey, #smBig.many, rowsN, rareTop, okBottom))
+local gridW = math.min(MANY.cols, #smBig.many) * MANY.cellW + (math.min(MANY.cols, #smBig.many) - 1) * MANY.gap
+expect(gridW <= 960 - 24, ("칸의 판 폭 %d점 ≤ 화면 960"):format(gridW))
+local cb = GachaView.open(smBig)
+expect(cb and cb.gridH == gridH and cb.nameY0 == cy - half - MANY.titleGap, "그린 칸의 판 = 위의 셈")
+GachaView.close()

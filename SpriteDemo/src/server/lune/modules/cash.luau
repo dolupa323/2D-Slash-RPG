@@ -351,7 +351,8 @@ end
 -- 루나로 산다(2026-11-11 사용자: "지금 로벅스 물품들 모두 루나로 구매하는식으로" — 상점의 「구매」 · 로블록스의 구매 창은 뜨지 않는다).
 --  서버가 본다: 계정 · 확률형의 로블록스 정책(ArePaidRandomItemsRestricted — 루나로도 막는다) · 로블록스에서 산 영구 패스 · 한도와 루나(sim Cash.buyLuna) ·
 --  한정 판매(하나를 잡아 둔 뒤 판 것으로 적는다). 준 것 · 쓴 루나를 한 번의 저장으로 적고, 저장에 실패하면 모두 되돌린다(루나도 그대로). → true · 쓴 루나 / false · 까닭
-function CashServer.buy(s, key: any): (boolean, any)
+--  qty = 몇 개(없으면 1 · 2026-12-14 S753 — sim Cash.buyLuna의 qty): n개도 루나 한 번 · 저장 한 번 · 실패하면 n개 모두 그대로
+function CashServer.buy(s, key: any, qty: any?): (boolean, any)
 	local p = Cash.product(key)
 	if not p then
 		return false, "없는 상품이다"
@@ -369,13 +370,17 @@ function CashServer.buy(s, key: any): (boolean, any)
 	if p.kind ~= "product" then
 		return false, Cash.WORDS.passRobux or "영구 패스는 로벅스로 산다" -- (루나와 따로 — CashServer.promptPass)
 	end
+	local n = Cash.qtyArg(qty, Cash.qtyCap(key))
+	if not n then
+		return false, Cash.qtyOverWord(Cash.qtyCap(key))
+	end
 	local uid = s.player.UserId
 	local now = W.now()
 	-- 미리 본다(한정 판매의 하나를 잡기 전에 — 루나가 모자라거나 한도가 찼으면 잡지 않는다)
-	local ok0, why0 = Cash.canBuy(s.acct, key, now, 0, Account.MAX)
+	local ok0, why0 = Cash.canBuy(s.acct, key, now, n - 1, Account.MAX)
 	if not ok0 then
 		return false, why0
-	elseif (s.acct.bm.luna or 0) < (Cash.lunaPrice(key) or 0) then
+	elseif (s.acct.bm.luna or 0) < (Cash.lunaPrice(key) or 0) * n then
 		return false, Cash.WORDS.lunaShort
 	end
 	s.lunaBusy, s.lunaSeen = true, os.clock()
@@ -403,7 +408,7 @@ function CashServer.buy(s, key: any): (boolean, any)
 	end
 	local before = Cash.pack(s.acct.bm)
 	local wskinBefore = s.hero and s.hero.wskin
-	local ok, got = Cash.buyLuna(s.acct, key, now, Cash.lunaRid(now, uid), Account.MAX, s.hero and s.hero.level)
+	local ok, got = Cash.buyLuna(s.acct, key, now, Cash.lunaRid(now, uid), Account.MAX, s.hero and s.hero.level, n)
 	if not ok then
 		release()
 		s.lunaBusy = false
@@ -594,10 +599,14 @@ function CashServer.deliverGift(s): boolean
 end
 
 -- 루나로 선물한다 → 보냈는가 · 까닭 · 받는 사람의 닉네임 · 쓴 루나
-function CashServer.gift(s, key: any, to: any): (boolean, string?, string?, number?)
+--  qty = 몇 개(없으면 1 · 2026-12-14 S753): 받는 사람의 한도를 그 수로 본다(아직 받지 않은 같은 선물의 수도 더해) · 값 x qty · 받는 상자에 하나("x<n>:<열쇠>")
+function CashServer.gift(s, key: any, to: any, qty: any?): (boolean, string?, string?, number?)
 	local p = Cash.product(key)
+	local n = Cash.qtyArg(qty, Cash.qtyCap(key))
 	if not p or not Cash.giftable(key) then
 		return false, GW.giftCant
+	elseif not n then
+		return false, Cash.qtyOverWord(Cash.qtyCap(key))
 	elseif not s.acct or not s.loaded or s.guest then
 		return false, "계정을 읽지 못했다"
 	elseif CashServer.giftLocked(s) then
@@ -620,7 +629,7 @@ function CashServer.gift(s, key: any, to: any): (boolean, string?, string?, numb
 	local buyer = s.player.UserId
 	if uid == buyer then
 		return false, GW.giftSelf
-	elseif (s.acct.bm.luna or 0) < (Cash.lunaPrice(key) or 0) then
+	elseif (s.acct.bm.luna or 0) < (Cash.lunaPrice(key) or 0) * n then
 		return false, GW.lunaShort
 	end
 	local acct, failed = giftAccount(uid)
@@ -641,11 +650,12 @@ function CashServer.gift(s, key: any, to: any): (boolean, string?, string?, numb
 	end
 	local wait = 0
 	for _, g in list do
-		if g.k == key then
-			wait += 1 -- (아직 받지 않은 같은 선물도 한도에 센다)
+		local gq, gk = Cash.qtyOf(g.k)
+		if gk == key then
+			wait += gq -- (아직 받지 않은 같은 선물도 한도에 센다 — 수를 적은 선물은 그 수만큼 · 2026-12-14 S753)
 		end
 	end
-	local ok, why = Cash.canBuy(acct, key, W.now(), wait, Account.MAX)
+	local ok, why = Cash.canBuy(acct, key, W.now(), wait + n - 1, Account.MAX)
 	if not ok then
 		return false, Format.fill(GW.giftTo, { why = why or "" })
 	end
@@ -657,7 +667,7 @@ function CashServer.gift(s, key: any, to: any): (boolean, string?, string?, numb
 	s.lunaBusy, s.lunaSeen = true, os.clock()
 	local before = Cash.pack(s.acct.bm)
 	local now = W.now()
-	local paid, spent = Cash.payGift(s.acct, key, uid, name, Cash.lunaRid(now, buyer), now)
+	local paid, spent = Cash.payGift(s.acct, key, uid, name, Cash.lunaRid(now, buyer), now, n)
 	if not paid then
 		s.lunaBusy = false
 		return false, spent
@@ -672,14 +682,54 @@ function CashServer.gift(s, key: any, to: any): (boolean, string?, string?, numb
 	return true, nil, name, spent
 end
 
+-- 가방의 안 연 상자를 여러 개 한 번에 연다(2026-12-14 S753 — 사용자 "여러개한번에깔수있고" · 가방 상세 판의 「여러 개 열기」 → 수량 창 → Cash "open" { id, n }):
+--  sim Cash.openBoxes(하나씩 여는 것과 같은 셈) → 바로 저장(그동안 표시 — 다른 캐시 · 아이템 요청이 보관함을 건드리지 않게) → 뽑기 연출(CashGot <상자> { boxes = 나온 것들 }).
+--  저장하지 못하면 계정의 것을 그 전으로 되돌리고 상자를 가방에 돌려준다(그 사이 가방이 찼으면 구매 보관함에 — 잃지 않는다). → true · 나온 것들 / false · 까닭
+function CashServer.openBag(s, itemId: any, qty: any): (boolean, any)
+	if not s.hero or not s.acct or not s.loaded or s.guest then
+		return false, "계정을 읽지 못했다"
+	elseif not s.hero.alive then
+		return false, "쓰러져 있을 때는 열 수 없다"
+	elseif lunaHeld(s) then
+		return false, "앞의 구매를 처리하는 중이다"
+	end
+	local def = if typeof(itemId) == "string" then Items.goods(itemId) else nil
+	local before = Cash.pack(s.acct.bm)
+	s.lunaBusy, s.lunaSeen = true, os.clock()
+	local ok, list = Cash.openBoxes(s.hero, s.acct, itemId, qty)
+	if not ok then
+		s.lunaBusy = false
+		return false, list
+	end
+	s.dirty = true
+	local saved = W.saveNow(s)
+	if not saved then
+		s.acct.bm = Cash.unpack(before, Account.MAX)
+		if not Bag.give(s.hero, itemId, #list) then
+			Cash.toBox(s.acct.bm, itemId, #list)
+		end
+		s.lunaBusy = false
+		return false, Cash.WORDS.openSave or "저장하지 못했다 — 상자는 그대로다(잠시 뒤에 다시)"
+	end
+	s.lunaBusy = false
+	if W.boxesOpened then
+		W.boxesOpened(s, def.box, list)
+	end
+	return true, list
+end
+
 -- 꺼낸 상자 결과물을 선물한다 (2026-11-11 사용자: "꺼내팔기 한다음에 경매장에 거래가능하게만들면된다 선물하기도 가능하게"):
 --  가방의 bm_cos_<이름> 하나 → 받는 사람의 선물 상자("cos:<이름>") → 받으면 보관함에 그 물건(쓰면 계정 · 경매장).
 --  막는 것: 로블록스 정책 — 보내는 쪽 · 받는 쪽 모두 유료 아이템 거래 제한(lock) · 뽑기 제한(rlock) · 나에게 · 없는 닉네임 · 받는 상자가 가득 · 앞의 선물을 넣는 중.
 --  가방에서 빼고 「보낼 선물」을 적어 저장한 뒤 넣는다(저장에 실패하면 가방 · 계정을 되돌린다 · 못 넣으면 giftTick이 다시) → 보냈는가 · 까닭 · 받는 사람의 닉네임
-function CashServer.giftItem(s, itemId: any, to: any): (boolean, string?, string?)
+--  qty = 몇 개(없으면 1 · 2026-12-14 S753): 가방에서 n개 · 받는 상자에 하나("x<n>:cos:<이름>") · 받으면 보관함에 n개
+function CashServer.giftItem(s, itemId: any, to: any, qty: any?): (boolean, string?, string?)
 	local g = if typeof(itemId) == "string" then Items.goods(itemId) else nil
+	local n = Cash.qtyArg(qty, Cash.QTY_MAX)
 	if not g or g.kind ~= "bmCos" then
 		return false, GW.giftCant
+	elseif not n then
+		return false, Cash.qtyOverWord(Cash.QTY_MAX)
 	elseif not s.hero or not s.acct or not s.loaded or s.guest then
 		return false, "계정을 읽지 못했다"
 	elseif CashServer.giftLocked(s) then
@@ -688,9 +738,9 @@ function CashServer.giftItem(s, itemId: any, to: any): (boolean, string?, string
 		return false, GW.giftRandom
 	elseif s.acct.bm.giftOut or lunaHeld(s) then
 		return false, GW.giftSending or GW.giftBusy
-	elseif Bag.count(s.hero, itemId) < 1 then
+	elseif Bag.count(s.hero, itemId) < n then
 		return false, GW.giftNoItem
-	elseif Bag.countFree(s.hero, itemId) < 1 then
+	elseif Bag.countFree(s.hero, itemId) < n then
 		return false, Bag.LOCKED -- (잠긴 것뿐이다 — 2026-11-11)
 	end
 	local name = if typeof(to) == "string" then string.gsub(string.gsub(to, "^[ \t]+", ""), "[ \t]+$", "") else ""
@@ -729,14 +779,16 @@ function CashServer.giftItem(s, itemId: any, to: any): (boolean, string?, string
 	s.lunaBusy, s.lunaSeen = true, os.clock()
 	local before = Cash.pack(s.acct.bm)
 	local now = W.now()
-	local ok, why = Cash.giftItemOut(s.acct, s.hero, itemId, uid, name, Cash.lunaRid(now, sender), now)
+	local ok, why = Cash.giftItemOut(s.acct, s.hero, itemId, uid, name, Cash.lunaRid(now, sender), now, n)
 	if not ok then
 		s.lunaBusy = false
 		return false, why
 	end
 	if not W.saveNow(s) then
 		s.acct.bm = Cash.unpack(before, Account.MAX)
-		Bag.give(s.hero, itemId, 1)
+		if not Bag.give(s.hero, itemId, n) then
+			Cash.toBox(s.acct.bm, itemId, n) -- (그 사이 가방이 찼으면 구매 보관함으로 — 잃지 않는다)
+		end
 		s.lunaBusy = false
 		return false, "저장하지 못했다 — 물건은 그대로다(잠시 뒤에 다시)"
 	end
@@ -864,14 +916,15 @@ local function claimGifts(s)
 	local rlocked = typeof(s.policy) == "table" and s.policy.ArePaidRandomItemsRestricted == true
 	for _, g in list do
 		local put, why = nil, "hold" -- (뽑기 제한 계정은 상자 결과물을 받지 않는다 — 상자에 남는다 · 2026-11-11)
-		local pg = Cash.product(g.k)
+		local _, gk = Cash.qtyOf(g.k) -- (수를 적은 선물 "x<n>:<열쇠>"는 안의 열쇠로 본다 — 2026-12-14 S753)
+		local pg = Cash.product(gk)
 		local wnN = Winter.giftOf(g.k)
 		if wnN then
 			local luna
 			put, why, luna = claimPremium(acct, g, wnN) -- (겨울 패스 프리미엄 — 위)
 			g.luna = luna
 			wnGot = wnGot or (put == true and luna == 0)
-		elseif not (rlocked and (Cash.cosGiftOf(g.k) or Cash.boxGiftOf(g.k) or (pg and pg.random))) then -- (뽑기 상자 · 윤슬 조각 · 상자 결과물)
+		elseif not (rlocked and (Cash.cosGiftOf(gk) or Cash.boxGiftOf(gk) or (pg and pg.random))) then -- (뽑기 상자 · 윤슬 조각 · 상자 결과물)
 			put, why = Cash.grant(acct, g.k, "g" .. g.rid, W.now(), Account.MAX, s.hero and s.hero.level)
 		end
 		if put then

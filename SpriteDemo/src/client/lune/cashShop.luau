@@ -304,6 +304,9 @@ end
 -- 화면 크기가 바뀌었다: 공간을 지금 화면에 맞춰 다시 짓는다(서버에는 묻지 않는다 — 들어올 때 받은 상점의 것 그대로)
 local function clearParts()
 	if parts then
+		if parts.view and parts.view.destroy then
+			pcall(parts.view.destroy) -- (그 판이 띄운 수량 창 — 2026-12-14 S753)
+		end
 		if parts.pet then
 			parts.pet.sprite:destroy()
 		end

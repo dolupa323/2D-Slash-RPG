@@ -4655,6 +4655,23 @@ function Boot.start()
 			local W = CashWindow.WORDS
 			local have = if typeof(gift) == "table" and typeof(gift.luna) == "number" then gift.luna else 0
 			Guide.banner(W.chargedHead or "", Format.fill(W.charged or "", { n = Format.comma(lunaPack.n), have = Format.comma(have) }), 5)
+		elseif p and typeof(gift) == "table" and typeof(gift.boxes) == "table" and #gift.boxes > 0 then
+			-- 뽑기 상자를 여러 개 한 번에(2026-12-14 S753 — 수를 적어 산 것 · 가방의 「여러 개 열기」): 같은 떨어짐 · 떨림 · 번쩍(하나라도 유니크면 금빛) → 나온 것을 칸으로 모아(ui/gachaView.luau GachaView.specMany)
+			--  연출을 못 띄우면 위 가운데 알림 「「상자」 n개를 열었다」
+			local GachaView = require(script.Parent.ui.gachaView)
+			local spec = GachaView.specMany(key, gift.boxes)
+			local shown = false
+			if spec then
+				local ok, err = pcall(GachaView.open, spec)
+				shown = ok
+				if not ok then
+					warn("[lune] 뽑기 연출(여러 개)을 띄우지 못했다: " .. tostring(err))
+					GachaView.close()
+				end
+			end
+			if not shown then
+				Guide.banner(p.name, Format.fill(GachaView.WORDS.manyName or "", { box = p.name, n = #gift.boxes }), 5)
+			end
 		elseif p and typeof(gift) == "table" and gift.box ~= nil then
 			-- 뽑기 상자(2026-11-07 → 2026-11-10 연출): 사자마자 화면 가득 뽑기 연출(ui/gachaView.luau — 상자가 떨어져 떨리다 번쩍 · 나온 것 · 드문 것이면 금빛) →
 			--  닫으면 달빛 상점의 미리보기에 나온 펫 · 탈것을. 연출을 못 띄우면 예전처럼 위 가운데 알림(「「윤슬 여우」이(가) 나왔다!」 · 가진 것뿐이면 윤슬 조각)
@@ -4703,6 +4720,9 @@ function Boot.start()
 			local W = CashWindow.WORDS
 			local bid = CashSim.boxGiftOf(key)
 			local nm = if bid then ((CashWindow.product(bid) or {}).name or bid) else CashSim.itemName(CashSim.cosGiftOf(key))
+			if typeof(gift.qty) == "number" and gift.qty > 1 then
+				nm = Format.fill(W.qtyName or "{name} x{n}", { name = nm, n = gift.qty }) -- (수를 적은 선물 — 2026-12-14 S753)
+			end
 			if typeof(gift.to) == "string" then
 				Guide.banner(W.giftSentHead, Format.fill(W.giftSent, { name = nm, to = gift.to }), 4)
 			elseif typeof(gift.from) == "string" then
@@ -4733,12 +4753,13 @@ function Boot.start()
 				end)
 			end
 		elseif p and typeof(gift) == "table" and (typeof(gift.to) == "string" or typeof(gift.from) == "string") then
-			-- 선물(2026-10-31 — 달빛 상점의 「선물하기」): 보낸 사람 = 「선물을 보냈다」 · 받은 사람 = 「선물이 왔다 — 누가 보낸 무엇」
+			-- 선물(2026-10-31 — 달빛 상점의 「선물하기」): 보낸 사람 = 「선물을 보냈다」 · 받은 사람 = 「선물이 왔다 — 누가 보낸 무엇」(n개면 「이름 xn」 — 2026-12-14 S753)
 			local W = CashWindow.WORDS
+			local nm = if typeof(gift.qty) == "number" and gift.qty > 1 then CashWindow.qtyName(key, gift.qty) else p.name
 			if typeof(gift.to) == "string" then
-				Guide.banner(W.giftSentHead, Format.fill(W.giftSent, { name = p.name, to = gift.to }), 4)
+				Guide.banner(W.giftSentHead, Format.fill(W.giftSent, { name = nm, to = gift.to }), 4)
 			else
-				Guide.banner(W.giftGotHead, Format.fill(W.giftGot, { name = p.name, from = gift.from }), 5)
+				Guide.banner(W.giftGotHead, Format.fill(W.giftGot, { name = nm, from = gift.from }), 5)
 			end
 		elseif p and (p.free == "max" or p.free == "max2" or p.free == "max3") then
 			local W = CashWindow.WORDS

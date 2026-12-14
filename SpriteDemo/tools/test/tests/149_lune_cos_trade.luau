@@ -137,6 +137,23 @@ do
 		expect(w <= L.detailButtonW(K.btnCols) - 6, ("%s: 단추 「%s」(폭 %d)이 셋씩 놓인 단추의 칸(%d)에"):format(code, tr(BMW.cosOut), w, L.detailButtonW(K.btnCols) - 6))
 	end
 	Lang.set("ko")
+	-- 가방 상세 판의 「여럿 열기」 · 「선물하기」(2026-12-14 S753 — 셋씩 놓인 단추 65점 · 글 59점): 다섯 언어 모두. 한국어가 아니면 본문 글씨가 넘칠 때 작은 글씨로 그린다(pixelText.ShrinkWhen — 게임과 같다)
+	pixelText.Register("small", KIT.font.small, {})
+	for key, meta in KIT.font.more or {} do
+		pixelText.RegisterMore(key, meta, "")
+	end
+	local room = L.detailButtonW(K.btnCols) - 6
+	for _, code in { "ko", "en", "es", "th", "ja" } do
+		Lang.set(code)
+		for _, word in { BMW.openMany, BMW.giftItem } do
+			local t = if code == "ko" then word else Lang.t(word)
+			local wb = (pixelText.Measure(t, "body"))
+			local ws = (pixelText.Measure(t, "small"))
+			local shown = if code ~= "ko" and wb > room then ws else wb
+			expect(shown <= room and (code == "ko" or not string.find(t, "[\234-\237]")), ("%s: 단추 「%s」(본문 %d · 작은 %d)이 셋씩 놓인 단추의 글 칸(%d)에"):format(code, t, wb, ws, room))
+		end
+	end
+	Lang.set("ko")
 end
 
 -- ⑧ 꺼낸 것을 선물한다(2026-11-11 사용자: "꺼내팔기 한다음에 경매장에 거래가능하게만들면된다 선물하기도 가능하게") — 셈:

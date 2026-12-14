@@ -321,6 +321,7 @@ Lang.set("ko")
 -- ④ 창 — 가방의 칭호 탭 · 창고의 칭호 탭(화면 없이 짓는다)
 local WORDS = req("ReplicatedStorage/shared/lune/data/ui.generated").words
 local madeTabs, texts, shown, hitsMade = {}, {}, {}, {}
+local cellsMade, countSpec = {}, nil -- (가방의 칸 · 수량 창 — 아래 ⑤ 2026-12-14 S753)
 local function frame(name)
 	local f = { Name = name, Visible = true, children = {}, AbsolutePosition = Vector2.new(0, 0), AbsoluteSize = Vector2.new(100, 100), BackgroundColor3 = Color3.new(0, 0, 0) }
 	function f:Destroy() end
@@ -385,11 +386,13 @@ MOCK("Client/lune/ui/itemCell", {
 		local c = { frame = frame("Cell"), onClick = onClick }
 		c.hit = { InputBegan = { Connect = function() end }, MouseEnter = { Connect = function() end }, MouseLeave = { Connect = function() end }, MouseButton2Click = { Connect = function() end } }
 		function c.set(_, item) c.item = item end
+		table.insert(cellsMade, c)
 		return c
 	end,
 })
 MOCK("Client/lune/ui/itemDetail", { show = function(_, spec) shown.spec = spec end, hide = function() shown.spec = nil end, pinned = function() return nil end })
 MOCK("Client/lune/ui/windows", { refresh = function() end })
+MOCK("Client/lune/ui/countBox", { open = function(spec) countSpec = spec return true end, hide = function() end, isOpen = function() return countSpec ~= nil end })
 local BagWindow = req("Client/lune/ui/bagWindow")
 local ShopWindow = req("Client/lune/ui/shopWindow")
 local TitleListMod = req("Client/lune/ui/titleList")
@@ -534,3 +537,74 @@ sview.refresh()
 expect(ST.frame.Visible == false, "창고의 다른 탭에서는 칭호의 줄이 숨는다")
 sview.destroy()
 bview.destroy()
+
+-- ⑤ 가방의 달빛 상점 물건 여럿(2026-12-14 S753 — 사용자: "상자,이런거도 좀 수량입력해서 선물할수있고, 여러개한번에깔수있고"):
+--  안 연 상자 2개 이상 = 상세 판에 「여러 개 열기」 → 수량 창(최대 = 가진 수) → 그 수를 연다 / 1개 = 그 단추 없음
+--  꺼낸 상자 결과물 2개 이상의 「선물하기」 → 수량 창 → 그 수로 닉네임 칸 / 1개 = 바로 닉네임 칸
+do
+	local BMW = req("ReplicatedStorage/shared/lune/data/bm.generated").shop.words
+	local opened, giftAsk = {}, {}
+	ctx.openBoxes = function(id, n) table.insert(opened, { id, n }) end
+	ctx.openGiftItem = function(id, n) table.insert(giftAsk, { id, n }) end
+	bag.use = { { item = "bm_box_petbox", n = 4 }, { item = "bm_cos_pet_fox", n = 3 }, { item = "bm_box_mountbox", n = 1 }, { item = "bm_cos_pet_jelly", n = 1 } }
+	table.clear(madeTabs)
+	table.clear(cellsMade)
+	shown.spec = nil
+	local bw, bh = BagWindow.size()
+	local bv = BagWindow.build(frame("Body"), ctx, bw, bh)
+	bv.refresh()
+	madeTabs[2].click()
+	bv.refresh()
+	local function pick(id)
+		shown.spec = nil
+		for _, c in cellsMade do
+			if c.item and c.item.item == id then
+				c.onClick(c.item)
+				bv.refresh()
+				return shown.spec
+			end
+		end
+		return nil
+	end
+	local function btn(sp, label)
+		for _, b in (sp and sp.buttons) or {} do
+			if b.text == label then
+				return b
+			end
+		end
+		return nil
+	end
+	local sp4 = pick("bm_box_petbox")
+	local many = btn(sp4, BMW.openMany)
+	expect(many ~= nil, "안 연 상자 4개: 상세 판에 「" .. BMW.openMany .. "」")
+	if many then
+		countSpec = nil
+		many.onClick()
+		expect(countSpec and countSpec.kind == "openBox" and countSpec.owner == "bag" and countSpec.hi == 4, "→ 수량 창(열기 · 가진 4개까지)")
+		if countSpec then
+			countSpec.onYes(3)
+			expect(opened[1] and opened[1][1] == "bm_box_petbox" and opened[1][2] == 3, "3을 고르면 그 상자 3개를 연다")
+		end
+	end
+	expect(btn(pick("bm_box_mountbox"), BMW.openMany) == nil, "안 연 상자 1개: 「여러 개 열기」 없음(「사용」으로 하나)")
+	local g3 = btn(pick("bm_cos_pet_fox"), BMW.giftItem)
+	expect(g3 ~= nil, "꺼낸 결과물 3개: 「" .. BMW.giftItem .. "」")
+	if g3 then
+		countSpec = nil
+		g3.onClick()
+		expect(countSpec and countSpec.kind == "giftItem" and countSpec.hi == 3, "→ 수량 창(선물 · 가진 3개까지)")
+		if countSpec then
+			countSpec.onYes(2)
+			expect(giftAsk[1] and giftAsk[1][1] == "bm_cos_pet_fox" and giftAsk[1][2] == 2, "2를 고르면 2개로 닉네임 칸")
+		end
+	end
+	local g1 = btn(pick("bm_cos_pet_jelly"), BMW.giftItem)
+	if g1 then
+		countSpec = nil
+		g1.onClick()
+		expect(countSpec == nil and giftAsk[2] and giftAsk[2][1] == "bm_cos_pet_jelly" and giftAsk[2][2] == nil, "1개뿐이면 수량 창 없이 바로 닉네임 칸")
+	else
+		expect(false, "꺼낸 결과물 1개에도 「선물하기」")
+	end
+	bv.destroy()
+end

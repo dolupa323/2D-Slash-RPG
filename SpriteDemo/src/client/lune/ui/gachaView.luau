@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
 local lune = ReplicatedStorage.shared.lune
 local BM = require(lune.data["bm.generated"])
 local GachaFx = require(lune.ui.gachaFx)
+local Format = require(lune.ui.format) -- (여러 개의 칸 · 글 — 2026-12-14 S753: open이 쓰므로 위로)
 local Ui = require(script.Parent.ui)
 local Stage = require(script.Parent.Parent.stage)
 local Sprite = require(script.Parent.Parent.sprite)
@@ -30,6 +31,8 @@ local T = GachaFx.times(G)
 
 local GachaView = {}
 GachaView.Z = 600
+GachaView.WORDS = G.words
+local MANY = G.many or { cellW = 104, cellH = 96, gap = 6, cols = 7, icon = 2, iconY = 4, nameY = 55, nameLines = 2, countY = 81, titleGap = 30, rareGap = 20, lineGap = 12, okGap = 34 }
 GachaView.LINE_W = 560 -- (2026-11-19: 400 → 560 — English lines measure up to 500; the box is clamped to the screen width below)
 local cur = nil -- 열린 연출(한 번에 하나)
 
@@ -167,6 +170,9 @@ local function step(c, t: number)
 		c.big.Visible = show
 		c.bigScale.Scale = math.max(0.01, c.bigK * o.itemK)
 		c.big.Position = UDim2.fromOffset(cx, cy + o.itemY)
+	elseif c.many then -- 여러 개를 한 번에(2026-12-14 S753): 나온 것의 칸들이 함께 튀어나오며 커진다
+		c.many.Visible = show
+		c.manyScale.Scale = math.max(0.01, o.itemK)
 	elseif c.pic then
 		c.pic.Visible = show
 		if show then
@@ -209,8 +215,8 @@ local function step(c, t: number)
 	if o.name then
 		local k = math.max(0, math.min(1, (t - T.tName) / G.fadeIn))
 		local dy = math.floor(6 * (1 - k) + 0.5) -- 이름이 아래에서 올라온다
-		c.nameT:move(0, cy + S.nameY + dy)
-		c.lineT:move(cx - c.lineW // 2, cy + S.lineY + dy)
+		c.nameT:move(0, c.nameY0 + dy)
+		c.lineT:move(cx - c.lineW // 2, c.lineY0 + dy)
 	end
 	c.tapT:show(o.tap)
 	c.ok.frame.Visible = o.ok
@@ -287,7 +293,40 @@ function GachaView.open(spec)
 		label.Frame.Position = UDim2.fromOffset(-math.floor((label.Width or 0) / 2), -6)
 		c.big, c.bigScale, c.bigK = g, sc, 3
 	end
-	if not c.sprite and not c.bubble and not c.big then
+	if spec.kind == "many" and typeof(spec.many) == "table" then
+		-- 여러 개를 한 번에(2026-12-14 S753): 나온 것을 칸으로 — 같은 것은 한 칸에 「x수」(윤슬 조각은 받은 조각의 수) · 유니크는 금빛 테두리 · 이름 · 한 줄에 MANY.cols칸까지(마지막 줄은 가운데로)
+		local cells = spec.many
+		local cols = math.max(1, math.min(MANY.cols, #cells, math.floor((uiW - 24 + MANY.gap) / (MANY.cellW + MANY.gap))))
+		local rows = math.max(1, math.ceil(#cells / cols))
+		local gridH = rows * MANY.cellH + (rows - 1) * MANY.gap
+		local g = Ui.group(layer, cx, cy, 1, 1, "Many")
+		g.ZIndex = 6
+		local sc = Instance.new("UIScale")
+		sc.Scale = 0.01
+		sc.Parent = g
+		for i, e in cells do
+			local row, col = (i - 1) // cols, (i - 1) % cols
+			local inRow = math.min(cols, #cells - row * cols)
+			local rowW = inRow * MANY.cellW + (inRow - 1) * MANY.gap
+			local x = -math.floor(rowW / 2) + col * (MANY.cellW + MANY.gap)
+			local y = -math.floor(gridH / 2) + row * (MANY.cellH + MANY.gap)
+			local cell = Ui.group(g, x, y, MANY.cellW, MANY.cellH, "Cell" .. i)
+			Ui.box(cell, 0, 0, MANY.cellW, MANY.cellH, C.panel, 0.1)
+			local ec = if e.rare then C.gold else C.line
+			for _, r in { { 0, 0, MANY.cellW, 1 }, { 0, MANY.cellH - 1, MANY.cellW, 1 }, { 0, 0, 1, MANY.cellH }, { MANY.cellW - 1, 0, 1, MANY.cellH } } do
+				Ui.box(cell, r[1], r[2], r[3], r[4], ec, 0)
+			end
+			local pic = Ui.pic(cell, e.icon, 0, 0)
+			local base = if typeof(pic.Size) == "UDim2" and pic.Size.X.Offset > 0 then pic.Size.X.Offset else 24 -- (Ui.pic의 크기 = 그림 판의 한 칸 24점)
+			local side = base * MANY.icon
+			pic.Size = UDim2.fromOffset(side, side)
+			pic.Position = UDim2.fromOffset(math.floor((MANY.cellW - side) / 2), MANY.iconY)
+			Ui.text(cell, e.name or "", 2, MANY.nameY, MANY.cellW - 4, { align = "center", lines = MANY.nameLines or 2, color = if e.rare then C.gold else C.text }) -- (작은 글씨 두 줄까지 — 「황금 왕관 데미지 스킨」)
+			Ui.text(cell, Format.fill(G.words.manyCount or "x{n}", { n = e.shown or e.count }), 2, MANY.countY, MANY.cellW - 4, { align = "center", color = if e.rare then C.gold else C.dim })
+		end
+		c.many, c.manyScale, c.gridH = g, sc, gridH
+	end
+	if not c.sprite and not c.bubble and not c.big and not c.many then
 		c.pic = Ui.pic(layer, spec.icon or spec.box, 0, 0)
 		c.pic.ZIndex = 6
 	end
@@ -295,10 +334,20 @@ function GachaView.open(spec)
 	c.confetti = pool(layer, S.confetti, 7, 2, 3)
 	c.flash = Ui.box(layer, 0, 0, uiW, uiH, WHITE, 1)
 	c.flash.ZIndex = 8
-	c.rareT = Ui.text(layer, G.words.rare, 0, cy + S.rareY, uiW, { align = "center", font = "body", outline = true, color = C.gold, z = 9 })
-	c.nameT = Ui.text(layer, spec.name or "", 0, cy + S.nameY, uiW, { align = "center", font = "body", outline = true, color = if c.rare then C.gold else C.text, z = 9 })
+	-- 글의 자리: 하나 = 설계의 S.rareY · nameY · lineY · okY / 여럿 = 칸의 판 위아래(MANY의 titleGap · rareGap · lineGap · okGap)
+	local rareY, okY = cy + S.rareY, cy + S.okY
+	c.nameY0, c.lineY0 = cy + S.nameY, cy + S.lineY
+	if c.many then
+		local half = math.floor(c.gridH / 2)
+		c.nameY0 = cy - half - MANY.titleGap
+		rareY = c.nameY0 - MANY.rareGap
+		c.lineY0 = cy + half + MANY.lineGap
+		okY = cy + half + MANY.okGap
+	end
+	c.rareT = Ui.text(layer, if c.many then Format.fill(G.words.manyRare or G.words.rare, { n = spec.rareN or 0 }) else G.words.rare, 0, rareY, uiW, { align = "center", font = "body", outline = true, color = C.gold, z = 9 })
+	c.nameT = Ui.text(layer, spec.name or "", 0, c.nameY0, uiW, { align = "center", font = "body", outline = true, color = if c.rare then C.gold else C.text, z = 9 })
 	c.lineW = math.floor(math.min(GachaView.LINE_W, uiW - 16) / 2) * 2
-	c.lineT = Ui.text(layer, spec.line or "", cx - c.lineW // 2, cy + S.lineY, c.lineW, { align = "center", outline = true, color = if spec.dup then C.accent else C.dim, z = 9 }) -- (가진 것이 나왔으면 민트로 「이미 가진 것 — 윤슬 조각 n개로」 · 가장 긴 한 줄 「윤슬 탈것 상자의 탈것 — …」이 본문 글씨로 362점)
+	c.lineT = Ui.text(layer, spec.line or "", cx - c.lineW // 2, c.lineY0, c.lineW, { align = "center", outline = true, color = if spec.dup then C.accent else C.dim, z = 9 }) -- (가진 것이 나왔으면 민트로 「이미 가진 것 — 윤슬 조각 n개로」 · 가장 긴 한 줄 「윤슬 탈것 상자의 탈것 — …」이 본문 글씨로 362점)
 	c.tapT = Ui.text(layer, G.words.tap, 0, cy + S.tapY, uiW, { align = "center", outline = true, color = C.dim, z = 9 })
 	-- 누름: 공개 전 = 공개로 건너뛴다 · [확인]이 뜬 뒤 = 닫는다
 	local hit = Ui.hit(layer)
@@ -314,7 +363,7 @@ function GachaView.open(spec)
 			GachaView.close()
 		end
 	end)
-	c.ok = Ui.button(layer, G.words.ok, cx - math.floor(S.okW / 2), cy + S.okY, S.okW, function()
+	c.ok = Ui.button(layer, G.words.ok, cx - math.floor(S.okW / 2), okY, S.okW, function()
 		if cur == c then
 			GachaView.close()
 		end
@@ -333,7 +382,6 @@ end
 -- 서버가 알린 뽑기(CashGot의 key · { box = 나온 것 | false })를 연출의 spec으로(boot가 쓴다 · 자동 검사가 본다). 뽑기 상자가 아니면 nil
 --  나온 것 = 펫 · 탈것(ride.generated의 이름 · 한 줄) · 말풍선 꾸밈(bm.generated의 bubbles) · false = 다 가진 상자 → 윤슬 조각 rules.random.spare개
 local Gacha = require(lune.sim.gacha)
-local Format = require(lune.ui.format)
 local RIDE = require(lune.data["ride.generated"])
 local NAMED = {} -- [이름표] = { name, line }
 for _, list in { RIDE.pets, RIDE.mounts, (BM.bubbles and BM.bubbles.list) or {}, (BM.dskins and BM.dskins.list) or {}, (BM.nametags and BM.nametags.list) or {} } do -- (데미지 스킨 · 이름표 테두리 — 2026-11-10)
@@ -371,6 +419,51 @@ function GachaView.specOf(key: string, got: any, dup: any)
 		spec.line = G.words.spare
 	end
 	return spec
+end
+
+-- 여러 개를 한 번에 연 것(2026-12-14 S753 — CashGot의 { boxes = { { got = 이름표 | false, n } … } })을 연출의 spec으로(boot가 쓴다 · 자동 검사가 본다). 뽑기 상자가 아니면 nil
+--  칸 = 나온 것마다 하나(같은 것은 셈 · 윤슬 조각은 받은 조각의 수) — 유니크를 앞에 · 같은 등급은 처음 나온 차례(제가 정한 것) · 그림 = 그 결과물의 아이콘(bm_cos_<이름>의 그림)
+--  { kind = "many", box, many = { { id, icon, name, rare, count, shown } … }, n = 연 수, rareN = 유니크의 수, rare = 하나라도 유니크, name = 「「상자」 n개를 열었다」, line }
+local Items = require(lune.sim.items)
+function GachaView.specMany(key: string, list: any)
+	local b = Gacha.box(key)
+	if not b or typeof(list) ~= "table" or #list == 0 then
+		return nil
+	end
+	local p = PROD[key]
+	local spare = (BM.rules.random and BM.rules.random.spare) or 3
+	local cells, at, rareN = {}, {}, 0
+	for _, e in list do
+		local got = if typeof(e) == "table" then e.got else nil
+		local id = if typeof(got) == "string" then got else "-"
+		local cell = at[id]
+		if not cell then
+			if id == "-" then
+				local y = PROD.yunseul
+				cell = { id = id, icon = (y and y.icon) or "yunseul", name = (y and y.name) or "", rare = false, count = 0, each = spare }
+			else
+				local q = NAMED[id]
+				local g = Items.goods("bm_cos_" .. id)
+				cell = { id = id, icon = (g and g.icon) or (p and p.icon) or key, name = (q and q.name) or id, rare = table.find(b.rare or {}, id) ~= nil, count = 0, each = 1 }
+			end
+			cell.order = #cells + 1
+			at[id] = cell
+			table.insert(cells, cell)
+		end
+		cell.count += 1
+		cell.shown = cell.count * cell.each
+		if cell.rare then
+			rareN += 1
+		end
+	end
+	table.sort(cells, function(a, c)
+		if a.rare ~= c.rare then
+			return a.rare
+		end
+		return a.order < c.order
+	end)
+	local boxName = (p and p.name) or key
+	return { kind = "many", box = (p and p.icon) or key, many = cells, n = #list, rareN = rareN, rare = rareN > 0, name = Format.fill(G.words.manyName or "{box}", { box = boxName, n = #list }), line = G.words.manyLine or "" }
 end
 
 -- 자동 검사가 연 지 t초의 모습을 그대로 그려 본다(시간을 흘리지 않는다)

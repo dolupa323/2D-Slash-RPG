@@ -23,9 +23,16 @@ local KW = K.words
 local CountBox = {}
 
 local layer: Frame? = nil
+local tops = {} -- [층] = 그 층의 틀(spec.z — 달빛 상점의 공간(500) 위에 띄울 때 · 2026-12-14 S753)
 local shown = nil -- { owner, holder, field, yes(), no(), n }
 
-local function root(): Frame
+local function root(z: number?): Frame
+	if z then
+		if not tops[z] or not tops[z].Parent then
+			tops[z] = Stage.group(Stage.ui, "CountBoxTop", z)
+		end
+		return tops[z]
+	end
 	if not layer then
 		layer = Stage.group(Stage.ui, "CountBox", 170) -- 상세 판(156) · 메뉴(160) 위
 	end
@@ -52,12 +59,13 @@ end
 -- 띄운다. spec = {
 --   owner = 띄운 창("shop" · "bag" · "store") · kind = 하는 일(WORDS.ask의 이름표) · icon = 그림의 이름 · name = 이름
 --   hi = 고를 수 있는 가장 많은 수(1 이상) · n = 처음 수(없으면 CountPick.first) · each = 하나의 값(살 때 — 합계) · money = 가진 달돈(살 때)
---   gainEach = 하나를 팔 때 받는 달돈(팔 때) · gainDust = function(n) 분해하면 받는 달가루(물약 · 귀환 주문서 — 2026-10-27) · onYes = function(n) 확인했을 때 · onNo = function() 취소했을 때(없어도 된다) }
+--   gainEach = 하나를 팔 때 받는 달돈(팔 때) · gainDust = function(n) 분해하면 받는 달가루(물약 · 귀환 주문서 — 2026-10-27) · onYes = function(n) 확인했을 때 · onNo = function() 취소했을 때(없어도 된다)
+--   z = 띄울 층(없으면 170 — 달빛 상점의 공간(500) 안에서는 그 위 · 2026-12-14 S753) · costWord · shortWord = 합계 · 모자랄 때의 글(없으면 달돈의 것 — 루나로 살 때 「합계 {n} 루나」 · 「루나가 모자란다」) }
 function CountBox.open(spec)
 	CountBox.hide()
 	local words = WORDS.ask[spec.kind]
 	local lo, hi = 1, math.max(1, spec.hi)
-	local holder = Stage.group(root(), "Box", 1)
+	local holder = Stage.group(root(spec.z), "Box", 1)
 	-- 어두운 막: 창 밖을 누르지 못한다(누르면 아무 일도 없다)
 	local veil = Instance.new("TextButton")
 	veil.Name = "Veil"
@@ -156,7 +164,7 @@ function CountBox.open(spec)
 		if spec.each then
 			local total = spec.each * (n or 0)
 			local short = spec.money ~= nil and total > spec.money
-			sum:set(if short then KW.short else Format.fill(KW.cost, { n = Format.comma(total) }))
+			sum:set(if short then (spec.shortWord or KW.short) else Format.fill(spec.costWord or KW.cost, { n = Format.comma(total) }))
 			sum:color(if short then C.red else C.gold)
 			ok = ok and not short
 		elseif spec.gainEach then

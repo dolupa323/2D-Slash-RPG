@@ -31,6 +31,7 @@ local Windows = require(script.Parent.windows)
 local CountBox = require(script.Parent.countBox) -- 수량 창(2026-10-21)
 local CountPick = require(lune.ui.countPick)
 local BMW = require(lune.data["bm.generated"]).shop.words -- 캐시 탭의 글(2026-10-21)
+local BM_QTY = (require(lune.data["bm.generated"]).rules.qty or {}).max or 100 -- 한 번에 여는 · 선물하는 가장 많은 수(2026-12-14 S753 — 공방 bm.js BM_RULES.qty)
 local Titles = require(lune.sim.titles) -- 칭호 탭(2026-12-05)
 local TitleList = require(script.Parent.titleList)
 
@@ -1090,8 +1091,25 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 					end)
 					if def.kind == "bmCos" and ctx.openGiftItem then
 						-- 꺼낸 상자 결과물의 선물 (2026-11-11 사용자: "꺼내팔기 한다음에 경매장에 거래가능하게만들면된다 선물하기도 가능하게"): 닉네임을 적는 창(상점 창의 giftItem 모습)
+						--  (2026-12-14 S753 사용자 "수량입력해서 선물할수있고": 2개 이상 가졌으면 먼저 수량 창 → 그 수로)
 						button(BMW.giftItem, function()
-							ctx.openGiftItem(entry.item)
+							if have >= 2 then
+								CountBox.open({ owner = "bag", kind = "giftItem", icon = def.icon, name = def.name, hi = math.min(have, BM_QTY), n = 1, onYes = function(n: number)
+									ctx.openGiftItem(entry.item, n)
+								end })
+							else
+								ctx.openGiftItem(entry.item)
+							end
+						end)
+					end
+					if def.kind == "bmBox" and have >= 2 and ctx.openBoxes then
+						-- 안 연 상자 여러 개를 한 번에(2026-12-14 S753 사용자 "여러개한번에깔수있고"): 수량 창(처음 = 가진 수 · BM_QTY까지) → 서버가 열고 저장 → 한 화면에 나온 것들
+						button(BMW.openMany, function()
+							CountBox.open({ owner = "bag", kind = "openBox", icon = def.icon, name = def.name, hi = math.min(have, BM_QTY), onYes = function(n: number)
+								ctx.openBoxes(entry.item, n)
+								unselect()
+								redraw()
+							end })
 						end)
 					end
 				end

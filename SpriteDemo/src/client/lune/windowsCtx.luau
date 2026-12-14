@@ -651,8 +651,19 @@ function Ops.bind(d)
 			Windows.open("cash", "rename", true) -- 가방에서 이름 바꾸기 주문서를 썼다 → 이름을 적는 칸
 		end,
 		-- 꺼낸 상자 결과물의 선물(2026-11-11): 가방의 「선물하기」 → 닉네임을 적는 칸
-		openGiftItem = function(id: string)
-			Windows.open("cash", "giftItem:" .. tostring(id), true)
+		--  n = 몇 개(2 이상이면 "giftItem:<물건>*<수>" — 가방의 수량 창에서 고른 수 · 2026-12-14 S753)
+		openGiftItem = function(id: string, n: number?)
+			Windows.open("cash", "giftItem:" .. tostring(id) .. (if typeof(n) == "number" and n > 1 then "*" .. tostring(math.floor(n)) else ""), true)
+		end,
+		-- 가방의 안 연 상자를 여러 개 한 번에(2026-12-14 S753 — 가방 상세 판의 「여러 개 열기」 → 수량 창): 서버가 열고 저장한 뒤 뽑기 연출(CashGot { boxes }) · 못 열면 까닭을 위 가운데 알림으로
+		openBoxes = function(id: string, n: number)
+			task.spawn(function()
+				local ok, res = pcall(Net.Invoke, "Cash", "open", { id = id, n = n })
+				if not ok or not res or not res.ok then
+					local BMW = require(lune.data["bm.generated"]).shop.words
+					Guide.banner(BMW.openMany or "", (ok and res and res.why) or BMW.openSave or "", 4)
+				end
+			end)
 		end,
 		-- 염색약(2026-10-22): 가방 · 퀵슬롯에서 쓰면 색을 고르는 창(part = point · robe) · 내 직업 · 지금 색(창의 미리보기)
 		openDye = function(part: string)

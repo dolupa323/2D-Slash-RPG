@@ -106,6 +106,85 @@ local function whole(v: any, lo: number, hi: number): boolean
 	return typeof(v) == "number" and v == v and v % 1 == 0 and v >= lo and v <= hi
 end
 
+-- 수량(2026-12-14 S753 사용자: "상자,이런거도 좀 수량입력해서 선물할수있고, 여러개한번에깔수있고 그랴야해 지금달빛상점 불편한게 너무많아" — 공방 bm.js BM_RULES.qty):
+--  한 번에 사고 · 선물하고 · 가방에서 여는 가장 많은 수. n개 = 루나를 한 번에 내고(값 x n) · 결제의 기록에 한 줄(q = 수 · m = 상자에서 나온 것의 셈) · 서버가 한 번에 저장한다(못 하면 모두 그대로)
+Cash.QTY_MAX = (D.rules.qty and D.rules.qty.max) or 100
+-- 「한 번에 n개까지」(까닭의 글)
+local function qtyOverWord(hi: number): string
+	return (string.gsub(D.shop.words.qtyOver or "한 번에 {n}개까지", "{n}", tostring(hi)))
+end
+Cash.qtyOverWord = qtyOverWord
+-- 그 상품을 한 번에 몇 개까지(계정을 보지 않는 것 — 선물에도 · 화면도 같은 셈): 펫 · 탈것 · 캐시 무기 · 한정 판매 · 묶음 상품 · 달빛 패스 · 계정에 한 번인 것 = 1 · 나머지 QTY_MAX
+function Cash.qtyCap(key: any): number
+	local p = if typeof(key) == "string" then PRODUCT[key] else nil
+	if not p or p.kind ~= "product" then
+		return 1
+	elseif PET[key] or MOUNT[key] or WSKIN[key] or (typeof(p.stock) == "number" and p.stock > 0) or typeof(p.of) == "string" then
+		return 1
+	elseif p.limit and (p.limit.per == "active" or (p.limit.n or 1) <= 1) then
+		return 1
+	end
+	return Cash.QTY_MAX
+end
+-- 이 계정이 지금 한 번에 몇 개까지 살 수 있나(0 = 하나도 — 까닭은 Cash.canBuy): 위 qtyCap · 캐릭터 칸은 남은 칸 · 횟수 한도는 남은 횟수(루나는 화면이 따로 본다)
+function Cash.qtyMax(acct, key: any, now: number, baseChars: number?): number
+	local p = if typeof(key) == "string" then PRODUCT[key] else nil
+	local c = acct and acct.bm
+	if not p or not c or p.kind ~= "product" then
+		return 0
+	end
+	local cap = Cash.qtyCap(key)
+	if key == "charx" then
+		cap = math.min(cap, D.rules.charCap - (baseChars or 6) - c.slots)
+	end
+	if p.limit and p.limit.per ~= "active" then
+		cap = math.min(cap, (p.limit.n or 1) - Cash.bought(c, key, now))
+	end
+	return math.max(0, cap)
+end
+-- 수를 적은 선물의 열쇠(받는 사람의 선물 상자에 든다 · 보낼 선물 giftOut): n이 2 이상이면 "x<n>:<열쇠>"
+--  (이 꼴을 모르는 옛 서버는 받을 때 「없는 상품」으로 넣지 않고 선물 상자에 남긴다 — 잃지 않고 새 서버에서 받는다)
+function Cash.qtyKey(key: string, n: number): string
+	return if n > 1 then ("x%d:%s"):format(n, key) else key
+end
+-- → 수 · 안의 열쇠(그 꼴이 아니면 1 · 그대로)
+function Cash.qtyOf(key: any): (number, any)
+	if typeof(key) == "string" and string.sub(key, 1, 1) == "x" then
+		local n, inner = string.match(key, "^x(%d+):(.+)$")
+		local k = tonumber(n)
+		if k and inner and whole(k, 2, Cash.QTY_MAX) then
+			return k, inner
+		end
+	end
+	return 1, key
+end
+-- 사는 수 · 여는 수의 검사: 없으면 1 · 1 ~ hi의 정수만(아니면 nil)
+local function qtyArg(n: any, hi: number): number?
+	if n == nil then
+		return 1
+	end
+	return if whole(n, 1, math.max(1, hi)) then n else nil
+end
+Cash.qtyArg = qtyArg
+-- 상자에서 나온 것들 → 기록의 한 줄(m): "이름표:수,…"(처음 나온 차례 · 윤슬 조각 = "-") — 무엇이 몇 개 나왔는지 결제의 기록만으로 다시 센다
+local function boxTally(list): string
+	local order, cnt = {}, {}
+	for _, e in list do
+		local id = if typeof(e.got) == "string" then e.got else "-"
+		if not cnt[id] then
+			cnt[id] = 0
+			table.insert(order, id)
+		end
+		cnt[id] += 1
+	end
+	local parts = {}
+	for _, id in order do
+		table.insert(parts, ("%s:%d"):format(id, cnt[id]))
+	end
+	return table.concat(parts, ",")
+end
+Cash.boxTally = boxTally
+
 -- 한꺼번에 꺼내 둘 수 있는 펫의 수(2026-10-30 사용자: "펫 현재 한마리만 낄수있는데 3마리까지 낄수있게해줘" — 메이플의 멀티펫처럼 셋이 따로 따라다니며 따로 줍는다)
 Cash.PET_MAX = 3
 -- 꺼내 둔 펫들(꺼낸 차례) — 그 전의 저장(petOut 하나)이면 그것 하나
@@ -250,9 +329,10 @@ end
 --  산 것 · 선물로 받은 것(결제 번호 "g…") · 겹침 보상이 모두 남는다 — 무엇을 주었는지 나중에 확인한다(전에는 결제 번호만 남아 겹침을 되짚을 수 없었다)
 Cash.LOG_KEEP = 400 -- (2026-11-11 루나 — 충전 · 쓰기마다 한 줄이라 200에서 늘렸다)
 -- d = 루나가 늘고 준 수(충전 +n · 사기 · 선물 -값) · l = 그 뒤의 루나(2026-11-11 — 루나의 흐름을 계정의 기록만으로 다시 셀 수 있게)
-local function logBuy(c, receiptId: string, key: string, now: number, got: any?, n: any?, d: number?, l: number?)
+-- q = 한 번에 산 · 보낸 · 받은 · 연 수(2 이상일 때만 — 2026-12-14 S753) · m = 상자에서 나온 것의 셈("이름표:수,…" — boxTally)
+local function logBuy(c, receiptId: string, key: string, now: number, got: any?, n: any?, d: number?, l: number?, q: number?, m: string?)
 	c.log = if typeof(c.log) == "table" then c.log else {}
-	table.insert(c.log, { r = string.sub(receiptId, 1, 80), k = string.sub(key, 1, 60), t = math.floor(now), g = if typeof(got) == "string" then got else nil, n = n, d = d, l = l })
+	table.insert(c.log, { r = string.sub(receiptId, 1, 80), k = string.sub(key, 1, 60), t = math.floor(now), g = if typeof(got) == "string" then got else nil, n = n, d = d, l = l, q = if typeof(q) == "number" and q > 1 then q else nil, m = if typeof(m) == "string" and m ~= "" then string.sub(m, 1, 800) else nil })
 	while #c.log > Cash.LOG_KEEP do
 		table.remove(c.log, 1)
 	end
@@ -487,6 +567,33 @@ local function openBox(c, bid: string): (string?, number?)
 	return got, dupN
 end
 
+-- 가방의 안 연 상자를 여러 개 한 번에 연다(2026-12-14 S753 — 사용자 "여러개한번에깔수있고"): 하나씩 여는 것과 같은 셈(openBox — 같은 확률 · 가진 것이면 하나 더) ·
+--  가방에서 n개를 빼고 · 결제의 기록에 한 줄(open:<상자> · q = 수 · m = 나온 것의 셈). 저장 · 되돌리기는 서버(CashServer.openBag)
+--  → true · 나온 것들 { { got = 이름표 | false(윤슬 조각), n = 가진 것이 나왔을 때 그 뒤의 가진 수 } … } / nil · 까닭(바꾼 것이 없다)
+function Cash.openBoxes(h, acct, itemId: any, qty: any): (boolean?, any)
+	local c = acct.bm
+	local def = if typeof(itemId) == "string" then Items.goods(itemId) else nil
+	if not def or def.kind ~= "bmBox" or not Gacha.box(def.box) then
+		return nil, "쓸 수 없는 아이템이다"
+	end
+	local n = qtyArg(qty, Cash.QTY_MAX)
+	if not n then
+		return nil, qtyOverWord(Cash.QTY_MAX)
+	elseif Bag.count(h, itemId) < n then
+		return nil, D.shop.words.openShort or "가진 상자가 모자란다"
+	end
+	Bag.take(h, itemId, n)
+	local list = {}
+	for i = 1, n do
+		local got, dupN = openBox(c, def.box)
+		list[i] = { got = got or false, n = dupN }
+	end
+	c.lastBox = nil
+	local now = os.time()
+	logBuy(c, ("open%d_%s_x%d"):format(now, itemId, n), "open:" .. def.box, now, nil, nil, nil, nil, n, boxTally(list))
+	return true, list
+end
+
 -- 산 것을 준다(결제 하나 = 한 번). 같은 결제 번호를 두 번 받으면 주지 않는다(false, "dup").
 --  준 것: 보관함의 아이템 · 계정의 칸. 구매 창을 띄운 뒤에 한도를 넘었더라도 돈을 받은 것은 반드시 준다(한도는 띄우기 전에 본다).
 -- 이 결제를 이미 주었는가(로블록스가 같은 결제를 다시 보낼 수 있다 — 한정 판매의 수를 두 번 세지 않게 · 2026-10-29)
@@ -628,25 +735,62 @@ function Cash.cosGiftOf(key: any): string?
 	return if g and g.kind == "bmCos" then id else nil
 end
 -- 보내는 쪽: 가방에서 하나를 빼고 「보낼 선물」(giftOut)을 적는다(서버가 받는 상자에 넣으면 지운다 — 루나 선물과 같은 길) · 결제의 기록에 giftcos:<이름>
-function Cash.giftItemOut(acct, h, itemId: any, uid: number, to: string, rid: string, now: number): (boolean, string?)
+--  qty = 몇 개(없으면 1 · 2026-12-14 S753 — 받는 사람의 선물 상자에 "x<n>:cos:<이름>" 하나 · 받으면 보관함에 n개)
+function Cash.giftItemOut(acct, h, itemId: any, uid: number, to: string, rid: string, now: number, qty: any?): (boolean, string?)
 	local c = acct.bm
 	local g = if typeof(itemId) == "string" then Items.goods(itemId) else nil
+	local n = qtyArg(qty, Cash.QTY_MAX)
 	if not g or g.kind ~= "bmCos" or typeof(g.cos) ~= "string" then
 		return false, Cash.WORDS.giftCant
+	elseif not n then
+		return false, qtyOverWord(Cash.QTY_MAX)
 	elseif c.giftOut then
 		return false, Cash.WORDS.giftSending or Cash.WORDS.giftBusy
-	elseif Bag.count(h, itemId) < 1 then
+	elseif Bag.count(h, itemId) < n then
 		return false, Cash.WORDS.giftNoItem
-	elseif Bag.countFree(h, itemId) < 1 then
+	elseif Bag.countFree(h, itemId) < n then
 		return false, Bag.LOCKED -- (잠긴 것뿐이다 — 2026-11-11 아이템 잠금)
 	end
-	Bag.takeFree(h, itemId, 1)
-	c.giftOut = { k = Cash.cosGiftKey(g.cos), uid = uid, to = to, rid = rid, at = now }
-	logBuy(c, rid, "giftcos:" .. g.cos, now, g.cos, 1)
+	Bag.takeFree(h, itemId, n)
+	c.giftOut = { k = Cash.qtyKey(Cash.cosGiftKey(g.cos), n), uid = uid, to = to, rid = rid, at = now }
+	logBuy(c, rid, "giftcos:" .. g.cos, now, g.cos, n)
+	return true
+end
+
+-- 수를 적은 선물을 받는다(2026-12-14 S753 — 열쇠 "x<n>:<안의 열쇠>"): 뽑기 상자 = 보관함에 안 연 상자 n개 · 상자 결과물 = 보관함에 그 물건 n개 · 상품 = giveProduct n번(하나라도 못 주면 모두 그대로) ·
+--  같은 선물은 한 번 · 결제의 기록에 한 줄(q = n)
+local function grantMany(acct, inner: any, n: number, key: string, receiptId: string, now: number, baseChars: number?, live: number?): (boolean, string?)
+	local c = acct.bm
+	if Cash.granted(c, receiptId) then
+		return false, "dup"
+	end
+	local gb, cid = Cash.boxGiftOf(inner), Cash.cosGiftOf(inner)
+	if gb then
+		addBox(c, "bm_box_" .. gb, n)
+	elseif cid then
+		addBox(c, "bm_cos_" .. cid, n)
+	elseif typeof(inner) == "string" and PRODUCT[inner] and not Gacha.box(inner) and n <= Cash.qtyCap(inner) then
+		local before = Cash.pack(c)
+		for _ = 1, n do
+			local ok, why = giveProduct(acct, inner, now, baseChars, live)
+			if not ok then
+				acct.bm = Cash.unpack(before, baseChars)
+				return false, why
+			end
+		end
+	else
+		return false, "없는 상품이다"
+	end
+	Cash.note(c, receiptId)
+	logBuy(c, receiptId, key, now, nil, nil, nil, nil, n)
 	return true
 end
 
 function Cash.grant(acct, key: string, receiptId: string, now: number, baseChars: number?, live: number?): (boolean, string?)
+	local qn, inner = Cash.qtyOf(key)
+	if qn > 1 then
+		return grantMany(acct, inner, qn, key, receiptId, now, baseChars, live) -- (수를 적은 선물 — 위 · 2026-12-14 S753)
+	end
 	local c = acct.bm
 	local giftBox = Cash.boxGiftOf(key)
 	if giftBox then
@@ -733,7 +877,9 @@ end
 
 -- 루나로 산다(2026-11-11 — 상점의 「구매」): 게임에 만들어 둔 상품 · 살 수 있나(Cash.canBuy) · 루나가 넉넉한가 → 준다(giveProduct — 로벅스 결제와 같은 셈) · 루나를 뺀다 ·
 --  결제의 기록에 -값과 남은 루나 → true · 쓴 루나 / false · 까닭(바꾼 것이 없다). 확률형의 로블록스 정책 · 로블록스에서 산 패스 · 한정 판매 · 저장은 서버가 본다(CashServer.buy)
-function Cash.buyLuna(acct, key: any, now: number, rid: string, baseChars: number?, live: number?): (boolean, any)
+--  qty = 몇 개(없으면 1 · 2026-12-14 S753): 한도는 그 수로 본다(canBuy의 pending = qty - 1) · 값 x qty를 한 번에 · giveProduct를 qty번(하나라도 못 주면 모두 그대로) ·
+--  기록은 한 줄(q · 뽑기 상자면 m = 나온 것의 셈) · 뽑기 상자를 여럿 샀으면 c.lastBox = { k, many = { { got, n } … } }(서버가 연출에 싣고 지운다)
+function Cash.buyLuna(acct, key: any, now: number, rid: string, baseChars: number?, live: number?, qty: any?): (boolean, any)
 	local c = acct.bm
 	local p = Cash.product(key)
 	if not p then
@@ -743,40 +889,64 @@ function Cash.buyLuna(acct, key: any, now: number, rid: string, baseChars: numbe
 	elseif not Cash.ready(p) then
 		return false, "판매 준비 중"
 	end
-	local ok, why = Cash.canBuy(acct, key, now, 0, baseChars)
+	local n = qtyArg(qty, Cash.qtyCap(key))
+	if not n then
+		return false, qtyOverWord(Cash.qtyCap(key))
+	end
+	local ok, why = Cash.canBuy(acct, key, now, n - 1, baseChars)
 	if not ok then
 		return false, why
 	end
-	local price = Cash.lunaPrice(key) or 0
+	local price = (Cash.lunaPrice(key) or 0) * n
 	if (c.luna or 0) < price then
 		return false, Cash.WORDS.lunaShort
 	end
-	local done, err = giveProduct(acct, key, now, baseChars, live)
-	if not done then
-		return false, err
+	local before = if n > 1 then Cash.pack(c) else nil
+	local boxes = if n > 1 and Gacha.box(key) then {} else nil
+	for _ = 1, n do
+		local done, err = giveProduct(acct, key, now, baseChars, live)
+		if not done then
+			if before then
+				acct.bm = Cash.unpack(before, baseChars)
+			end
+			return false, err
+		end
+		if boxes and c.lastBox and c.lastBox.k == key then
+			table.insert(boxes, { got = c.lastBox.got, n = c.lastBox.n })
+		end
 	end
 	c.luna -= price
-	local lb = if c.lastBox and c.lastBox.k == key then c.lastBox else nil
-	logBuy(c, rid, key, now, lb and lb.got or nil, lb and lb.n or nil, -price, c.luna)
+	if n == 1 then
+		local lb = if c.lastBox and c.lastBox.k == key then c.lastBox else nil
+		logBuy(c, rid, key, now, lb and lb.got or nil, lb and lb.n or nil, -price, c.luna)
+	else
+		logBuy(c, rid, key, now, nil, nil, -price, c.luna, n, if boxes then boxTally(boxes) else nil)
+		c.lastBox = if boxes then { k = key, many = boxes } else nil
+	end
 	return true, price
 end
 
 -- 루나로 선물한다(2026-11-11): 보내는 계정에서 값을 빼고 「보낼 선물」(giftOut)을 적는다 → 서버가 받는 계정의 선물 상자에 넣으면 지운다(못 넣으면 다시 넣어 본다 — 루나는 이미 냈다).
 --  받는 계정의 한도 · 로블록스 정책은 서버가 먼저 본다(CashServer.gift). → true · 쓴 루나 / false · 까닭
-function Cash.payGift(acct, key: any, uid: number, to: string, rid: string, now: number): (boolean, any)
+--  qty = 몇 개(없으면 1 · 2026-12-14 S753): 값 x qty · 보낼 선물의 열쇠 = Cash.qtyKey(그 열쇠, qty) — 받는 사람의 선물 상자에 하나로 들어가 받으면 qty개
+function Cash.payGift(acct, key: any, uid: number, to: string, rid: string, now: number, qty: any?): (boolean, any)
 	local c = acct.bm
+	local n = qtyArg(qty, Cash.qtyCap(key))
 	if not Cash.giftable(key) then
 		return false, Cash.WORDS.giftCant
+	elseif not n then
+		return false, qtyOverWord(Cash.qtyCap(key))
 	elseif c.giftOut then
 		return false, Cash.WORDS.giftSending or Cash.WORDS.giftBusy
 	end
-	local price = Cash.lunaPrice(key) or 0
+	local price = (Cash.lunaPrice(key) or 0) * n
 	if (c.luna or 0) < price then
 		return false, Cash.WORDS.lunaShort
 	end
 	c.luna -= price
-	c.giftOut = { k = if Gacha.box(key) then Cash.boxGiftKey(key) else key, uid = uid, to = to, rid = rid, at = now } -- (뽑기 상자는 안 연 채로 — 받은 사람이 연다)
-	logBuy(c, rid, "gift:" .. key, now, nil, nil, -price, c.luna)
+	local k = Cash.qtyKey(if Gacha.box(key) then Cash.boxGiftKey(key) else key, n) -- (뽑기 상자는 안 연 채로 — 받은 사람이 연다)
+	c.giftOut = { k = k, uid = uid, to = to, rid = rid, at = now }
+	logBuy(c, rid, "gift:" .. k, now, nil, nil, -price, c.luna, n)
 	return true, price
 end
 
@@ -1321,7 +1491,7 @@ function Cash.pack(c)
 	end
 	local log = {}
 	for _, e in (typeof(c.log) == "table" and c.log) or {} do
-		table.insert(log, { r = e.r, k = e.k, t = e.t, g = e.g, n = e.n, d = e.d, l = e.l })
+		table.insert(log, { r = e.r, k = e.k, t = e.t, g = e.g, n = e.n, d = e.d, l = e.l, q = e.q, m = e.m })
 	end
 	local fixGiven = {}
 	for k, n in (typeof(c.fixGiven) == "table" and c.fixGiven) or {} do
@@ -1404,7 +1574,7 @@ function Cash.unpack(data: any, baseChars: number?)
 	if typeof(data.log) == "table" then
 		for _, e in data.log do
 			if typeof(e) == "table" and typeof(e.r) == "string" and #e.r <= 80 and typeof(e.k) == "string" and #e.k <= 60 and whole(e.t, 0, 1e10) and #c.log < Cash.LOG_KEEP then
-				table.insert(c.log, { r = e.r, k = e.k, t = e.t, g = if typeof(e.g) == "string" and #e.g <= 40 then e.g else nil, n = if whole(e.n, 1, 1e4) then e.n else nil, d = if whole(e.d, -Cash.LUNA_MAX, Cash.LUNA_MAX) then e.d else nil, l = if whole(e.l, 0, Cash.LUNA_MAX) then e.l else nil })
+				table.insert(c.log, { r = e.r, k = e.k, t = e.t, g = if typeof(e.g) == "string" and #e.g <= 40 then e.g else nil, n = if whole(e.n, 1, 1e4) then e.n else nil, d = if whole(e.d, -Cash.LUNA_MAX, Cash.LUNA_MAX) then e.d else nil, l = if whole(e.l, 0, Cash.LUNA_MAX) then e.l else nil, q = if whole(e.q, 2, 1e4) then e.q else nil, m = if typeof(e.m) == "string" and #e.m <= 800 then e.m else nil })
 			end
 		end
 	end
@@ -1440,7 +1610,8 @@ function Cash.unpack(data: any, baseChars: number?)
 	c.luna = if whole(data.luna, 0, Cash.LUNA_MAX) then data.luna else 0
 	c.tele = if whole(data.tele, 0, 2 ^ 40) then data.tele else 0 -- 순간이동의 돌이 끝나는 때(2026-12-07 S674)
 	local go = data.giftOut -- (2026-12-12 S735: 겨울 패스 프리미엄의 선물 "wnprem:<장>"도 — 전에는 다시 읽을 때 버려져, 넣지 못한 채 나간 선물은 루나만 나가고 사라졌다)
-	if typeof(go) == "table" and (PRODUCT[go.k] or Cash.cosGiftOf(go.k) or Cash.boxGiftOf(go.k) or (typeof(go.k) == "string" and string.match(go.k, "^wnprem:%d+$") ~= nil)) and whole(go.uid, 1, 1e15) and typeof(go.to) == "string" and #go.to <= 60 and typeof(go.rid) == "string" and #go.rid <= 80 and whole(go.at, 0, 1e10) then
+	local goQ, goK = Cash.qtyOf(if typeof(go) == "table" then go.k else nil) -- (수를 적은 선물 "x<n>:<열쇠>"도 — 2026-12-14 S753: 그 꼴을 버리면 루나만 나가고 선물이 사라진다)
+	if typeof(go) == "table" and typeof(goK) == "string" and (PRODUCT[goK] or Cash.cosGiftOf(goK) or Cash.boxGiftOf(goK) or (goQ == 1 and string.match(goK, "^wnprem:%d+$") ~= nil)) and whole(go.uid, 1, 1e15) and typeof(go.to) == "string" and #go.to <= 60 and typeof(go.rid) == "string" and #go.rid <= 80 and whole(go.at, 0, 1e10) then
 		c.giftOut = { k = go.k, uid = go.uid, to = go.to, rid = go.rid, at = go.at }
 	end
 	-- 관리자가 준 영구 패스(2026-12-06): 영구 패스의 열쇠 → 준 때만
@@ -1526,7 +1697,7 @@ function Cash.view(acct, now: number, owned: any?, live: number?, prices: any?, 
 	local list = {}
 	for _, p in D.products do
 		local robux = if typeof(prices) == "table" and typeof(prices[p.id]) == "number" then prices[p.id] else p.robux -- 로블록스의 실제 값(대시보드에서 바꾸면 그 값) · 못 읽었으면 설계의 값
-		table.insert(list, { id = p.id, luna = Cash.lunaPrice(p.id), ready = Cash.ready(p), bought = Cash.bought(c, p.id, now), own = (owned ~= nil and owned[p.id] == true) or c.pets[p.id] == true or c.mounts[p.id] == true or c.wskins[p.id] == true, robux = robux, left = if p.stock and typeof(stocks) == "table" and typeof(stocks[p.id]) == "number" then stocks[p.id] else nil, boxLeft = if Gacha.box(p.id) then Gacha.left(p.id, Gacha.ownedOf(c, p.id)) else nil }) -- boxLeft = 뽑기 상자에서 아직 나올 수 있는 것의 수(2026-11-07) -- own = 게임 패스를 가졌다 · 펫 · 탈것을 샀다 · left = 한정 판매의 남은 수
+		table.insert(list, { id = p.id, luna = Cash.lunaPrice(p.id), qmax = Cash.qtyMax(acct, p.id, now) --[[ 한 번에 살 수 있는 수(2026-12-14 S753) ]], ready = Cash.ready(p), bought = Cash.bought(c, p.id, now), own = (owned ~= nil and owned[p.id] == true) or c.pets[p.id] == true or c.mounts[p.id] == true or c.wskins[p.id] == true, robux = robux, left = if p.stock and typeof(stocks) == "table" and typeof(stocks[p.id]) == "number" then stocks[p.id] else nil, boxLeft = if Gacha.box(p.id) then Gacha.left(p.id, Gacha.ownedOf(c, p.id)) else nil }) -- boxLeft = 뽑기 상자에서 아직 나올 수 있는 것의 수(2026-11-07) -- own = 게임 패스를 가졌다 · 펫 · 탈것을 샀다 · left = 한정 판매의 남은 수
 	end
 	local box = {}
 	for _, e in c.box do

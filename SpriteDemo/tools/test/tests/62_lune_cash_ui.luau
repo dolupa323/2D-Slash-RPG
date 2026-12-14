@@ -154,6 +154,17 @@ local function buttonsNamed(label)
 	return out
 end
 local W = BM.shop.words
+-- 수량 창(2026-12-14 S753 — 「구매」 · 「선물」이 여럿을 살 수 있으면 화면 가운데의 수량 창): 띄운 것을 받아 두고 시험이 「확인」(onYes)을 누른다
+local countSpec, countHidden = nil, {}
+MOCK("Client/lune/ui/countBox", {
+	open = function(spec)
+		countSpec = spec
+		return {}
+	end,
+	hide = function(owner)
+		table.insert(countHidden, owner or "*")
+	end,
+})
 
 local CashWindow = req("Client/lune/ui/cashWindow")
 local cw, ch = CashWindow.size()
@@ -375,7 +386,8 @@ all.click()
 eq(calls[#calls][2], nil, "모두 받기 = 줄 없이")
 expect(not all.enabled, "다 받으면 꺼진다")
 expect(textOf(W.boxEmpty) ~= nil, "빈 보관함")
--- 여러 개를 한 번에(2026-11-06 사용자 "여러수량을 한번에 구매요청하고 로벅스도 그 개수에맞춰"): 묶음이 있는 상품(경험치 쿠폰)의 「구매」 → 1개 · 5개 · 10개 → 고른 묶음의 구매 창
+-- 여러 개를 한 번에(2026-11-06 → 2026-12-14 S753 사용자 "상자,이런거도 좀 수량입력해서 …"): 여럿을 살 수 있는 상품(경험치 쿠폰)의 「구매」 → 수량 창
+--  (사기 · 처음 1 · 최대 = 한도와 지금 루나 안 · 하나 값 · 합계 「합계 n 루나」 · 모자라면 「루나가 모자란다」 · 상점의 공간 위) → 「구매」 = 그 수를 한 번에 { id, n }
 do
 	tabs[1].click()
 	local acts = {}
@@ -386,27 +398,106 @@ do
 	end
 	view.luna = 1000 -- (루나가 넉넉하다 — 2026-11-11)
 	local k = table.find(BM.shop.rows.conv, "exp")
+	local price = CashWindow.lunaOf(view, "exp")
 	local n0 = #calls
+	countSpec = nil
 	acts[k].click()
-	eq(#calls, n0, "묶음이 있으면 바로 사지 않고 몇 개를 살지 묻는다")
-	expect(textOf(Format.fill(W.qtyHead, { have = Format.comma(1000) })) ~= nil, "「몇 개를 살까 — 지금 루나 1,000」")
-	for i, n in { 1, 5, 10 } do
-		local b = btnNamed("Pick" .. i)
-		expect(b ~= nil and b.frame.Visible and b.enabled, ("%d개의 「구매」"):format(n))
-		expect(textOf(Format.fill(W.qty, { n = n })) ~= nil, ("「%d개」"):format(n))
-	end
-	expect(textOf(Format.fill(W.price, { n = 245 })) ~= nil, "5개 = 245 로벅스(49 x 5)")
-	expect(textOf(Format.fill(W.price, { n = 490 })) ~= nil, "10개 = 490 로벅스")
-	btnNamed("Pick2").click()
-	eq(calls[#calls][1], "buy", "고른 묶음을 산다")
-	eq(calls[#calls][2], "exp_x5", "경험치 쿠폰 5개")
-	expect(not btnNamed("Pick2").frame.Visible, "구매 창을 띄우면 목록으로")
+	eq(#calls, n0, "여럿을 살 수 있으면 바로 사지 않고 수량 창")
+	expect(countSpec ~= nil and countSpec.kind == "lunaBuy" and countSpec.owner == "cash", "수량 창 = 「몇 개를 살까요?」 · 「구매」")
+	eq(countSpec and countSpec.z, CashWindow.COUNT_Z, "상점의 공간(500) 위의 층")
+	eq(countSpec and countSpec.hi, math.floor(1000 / price), "최대 = 지금 루나로 살 수 있는 수")
+	eq(countSpec and countSpec.n, 1, "처음 = 1개")
+	eq(countSpec and countSpec.each, price, "하나의 값")
+	eq(countSpec and countSpec.money, 1000, "가진 루나")
+	eq(countSpec and countSpec.costWord, W.qtyCost, "합계의 글 = 루나")
+	eq(countSpec and countSpec.shortWord, W.qtyShort, "모자랄 때의 글 = 루나")
+	eq(req("ReplicatedStorage/shared/lune/data/ui.generated").words.ask.lunaBuy[2], W.buy, "수량 창의 확인 단추 = 「구매」")
+	countSpec.onYes(7)
+	eq(calls[#calls][1], "buy", "서버에 구매를 묻는다")
+	expect(typeof(calls[#calls][2]) == "table" and calls[#calls][2].id == "exp" and calls[#calls][2].n == 7, "경험치 쿠폰 7개를 한 번에 { id, n }")
+	expect(textOf(Format.fill(W.bought, { name = Format.fill(W.qtyName, { name = Cash.product("exp").name, n = 7 }), n = "99", have = "901" })) ~= nil, "산 뒤의 알림 = 「경험치 쿠폰 x7」")
+	countSpec = nil
+	acts[k].click()
+	countSpec.onYes(1)
+	eq(calls[#calls][2], "exp", "1개면 예전처럼 상품 이름만(옛 서버와 같은 꼴)")
+	-- 캐릭터 칸 +1: 한도 = 남은 칸(20 - 처음 6 = 14)과 남은 횟수(계정에 6번) 가운데 작은 것 · 루나가 그보다 많아도
+	view.luna = CashWindow.lunaOf(view, "charx") * 30
 	local ck = table.find(BM.shop.rows.conv, "charx")
-	n0 = #calls
+	countSpec = nil
 	acts[ck].click()
-	eq(#calls, n0, "묶음이 없는 상품(캐릭터 칸 +1)도 확인 자리를 거친다(2026-11-11 루나 — 1개만)")
-	btnNamed("Pick1").click()
-	eq(calls[#calls][2], "charx", "확인 자리의 「구매」로 산다")
+	eq(countSpec and countSpec.hi, math.min(BM.rules.charCap - Account.MAX, Cash.product("charx").limit.n), "캐릭터 칸은 남은 칸 · 남은 횟수(계정에 6번)까지")
+	-- 한 번에 하나만 사는 것(첫걸음 묶음 — 계정에 한 번)은 예전처럼 이 자리의 한 줄(값 · 「구매」)
+	countSpec = nil
+	local n1 = #calls
+	acts[1].click()
+	eq(countSpec, nil, "첫걸음 묶음(계정에 한 번)은 수량 창을 띄우지 않는다")
+	eq(#calls, n1, "바로 사지 않는다 — 한 줄의 확인")
+	expect(btnNamed("Pick1") and btnNamed("Pick1").frame.Visible and not btnNamed("Pick2").frame.Visible, "1개의 한 줄만(묶음 1 · 5 · 10 줄은 없다)")
+	btnNamed("GiftBack").click()
+	-- 루나가 하나 값보다 적으면 수량 창 대신 한 줄의 「충전하기」
+	view.luna = price - 1
+	countSpec = nil
+	acts[k].click()
+	eq(countSpec, nil, "루나가 모자라면 수량 창을 띄우지 않는다")
+	expect(btnNamed("Pick1").label == W.toCharge, "그 자리에 「충전하기」")
+	btnNamed("GiftBack").click()
+	view.luna = 1000
+	-- 창이 닫히면 띄운 수량 창도
+	cv.destroy()
+	expect(table.find(countHidden, "cash") ~= nil, "창이 닫히면 이 창의 수량 창을 닫는다")
+end
+-- 선물을 여럿(2026-12-14 S753): 「선물하기」에서 여럿을 보낼 수 있는 상품의 「선물」 → 수량 창(선물 · 「다음」) → 닉네임 칸에 「이름 xn」 · 합계 → 「보내기」 = { id, to, n }
+do
+	local function named(name)
+		for _, b in buttons do
+			if b.frame.Name == name then
+				return b
+			end
+		end
+		return nil
+	end
+	tabs[1].click()
+	view.luna = 1000
+	named("GiftMode").click()
+	local gifts = {}
+	for _, b in buttons do
+		if b.frame.Name == "Act" and b.frame.Visible and b.label == W.gift then
+			table.insert(gifts, b)
+		end
+	end
+	local rowsG = CashWindow.rows(view, 1, true)
+	local ek
+	for i, r in rowsG do
+		if r.id == "exp" then
+			ek = i
+		end
+	end
+	local acts = {}
+	for _, b in buttons do
+		if b.frame.Name == "Act" then
+			table.insert(acts, b)
+		end
+	end
+	countSpec = nil
+	local n0 = #calls
+	acts[ek].click()
+	eq(#calls, n0, "「선물」은 서버에 묻지 않는다")
+	expect(countSpec ~= nil and countSpec.kind == "lunaGift", "여럿을 보낼 수 있으면 수량 창(「몇 개를 선물할까요?」 · 「다음」)")
+	countSpec.onYes(3)
+	local price = CashWindow.lunaOf(view, "exp")
+	expect(textOf(Format.fill(W.qtyName, { name = Cash.product("exp").name, n = 3 })) ~= nil, "닉네임 칸의 이름 = 「경험치 쿠폰 x3」")
+	expect(textOf(Format.fill(W.price, { n = Format.comma(price * 3) })) ~= nil, "닉네임 칸의 값 = 합계")
+	local toField
+	for _, f in fields do
+		if f.Name == "GiftTo" then
+			toField = f
+		end
+	end
+	toField.Text = "받는이"
+	named("GiftGo").click()
+	eq(calls[#calls][1], "gift", "서버에 선물을 묻는다")
+	expect(typeof(calls[#calls][2]) == "table" and calls[#calls][2].id == "exp" and calls[#calls][2].n == 3 and calls[#calls][2].to == "받는이", "그 상품 · 3개 · 그 닉네임")
+	named("GiftMode").click()
 end
 -- 선물하기(2026-10-31 사용자 "달빛상점에 모든 품목을 아이템 선물을 할수있게 해줘"): 「선물하기」 → 줄의 단추가 「선물」(영구 패스 = 「선물 불가」) →
 --  「선물」 → 목록 자리에 닉네임 칸 → 「보내기」 → 서버에 gift { id, to } → 목록으로 · 「구매 창을 띄웠다 — 결제가 끝나면 「받는이」에게 간다」

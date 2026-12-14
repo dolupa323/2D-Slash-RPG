@@ -80,13 +80,18 @@ local function onCash(player, a: any, b: any)
 		if not s.shop then
 			return { ok = false, why = "달빛 상점 안에서 산다" }
 		end
+		-- b = 상품 · { id = 상품, n = 몇 개 }(수를 적어 사기 — 2026-12-14 S753)
+		local qty = nil
+		if typeof(b) == "table" then
+			b, qty = b.id, b.n
+		end
 		local pp = Cash.product(b)
 		if pp and pp.kind == "pass" then
 			-- 영구 게임 패스(2026-11-11 사용자 "패스는 아예 별도입니다 패스는 로벅스로 구매하게하면됩니다"): 로블록스의 게임 패스 구매 창(로벅스) — 산 순간은 PromptGamePassPurchaseFinished
 			local okP, whyP = CashServer.promptPass(s, b)
 			return { ok = okP, why = whyP, prompted = okP or nil }
 		end
-		local ok, got = CashServer.buy(s, b)
+		local ok, got = CashServer.buy(s, b, qty)
 		local view = Cash.view(s.acct, os.time(), s.passes, s.hero and s.hero.level, CashServer.prices(), CashServer.stocks(), s.hero)
 		view.ok, view.why, view.spent = ok == true, if ok then nil else got, if ok then got else nil
 		view.riding = s.riding == true
@@ -105,7 +110,7 @@ local function onCash(player, a: any, b: any)
 			return { ok = false, why = "달빛 상점 안에서 산다" }
 		end
 		local t = if typeof(b) == "table" then b else {}
-		local ok, why, to, spent = CashServer.gift(s, t.id, t.to)
+		local ok, why, to, spent = CashServer.gift(s, t.id, t.to, t.n) -- (n = 몇 개 — 2026-12-14 S753)
 		local view = Cash.view(s.acct, os.time(), s.passes, s.hero and s.hero.level, CashServer.prices(), CashServer.stocks(), s.hero)
 		view.ok, view.why, view.to, view.spent = ok == true, why, to, spent
 		view.riding = s.riding == true
@@ -152,11 +157,20 @@ local function onCash(player, a: any, b: any)
 			return { ok = false, why = "캐릭터로 들어간 뒤에 보낸다" }
 		end
 		local t = if typeof(b) == "table" then b else {}
-		local ok, why, to = CashServer.giftItem(s, t.id, t.to)
+		local ok, why, to = CashServer.giftItem(s, t.id, t.to, t.n) -- (n = 몇 개 — 2026-12-14 S753)
 		if ok then
 			sendBag(s)
 		end
 		return { ok = ok, why = why, to = to }
+	elseif a == "open" then
+		-- 가방의 안 연 상자를 여러 개 한 번에(2026-12-14 S753 — server/lune/modules/cash.luau CashServer.openBag): { id = bm_box_<상자>, n = 몇 개 } → 저장 · 뽑기 연출(CashGot) · 가방
+		local t = if typeof(b) == "table" then b else {}
+		local ok, got = CashServer.openBag(s, t.id, t.n)
+		if ok then
+			sendBag(s)
+			sendSelf(s)
+		end
+		return { ok = ok == true, why = if ok then nil else got, n = if ok then #got else nil }
 	elseif a == "cosOut" then
 		-- 상자 결과물 하나를 경매장에 올리는 물건으로 꺼낸다(2026-11-11 — sim/cash.luau Cash.cosOut · 가방 캐시 탭의 「물건으로 꺼내기」): 바로 저장(못 하면 계정 · 가방을 되돌린다 — 결제와 같은 조심)
 		if not s.hero then

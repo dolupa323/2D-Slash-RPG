@@ -23,6 +23,8 @@ local Stage = require(script.Parent.Parent.stage)
 local Sprite = require(script.Parent.Parent.sprite)
 local Dye = require(lune.sim.dye)
 local Gacha = require(lune.sim.gacha) -- 선택 상자의 고르는 모습(2026-11-10)
+local CashSim = require(lune.sim.cash) -- 한 번에 몇 개까지(Cash.qtyCap — 서버와 같은 셈 · 2026-12-14 S753)
+local CountBox = require(script.Parent.countBox) -- 수를 적는 창(사기 · 선물 — 2026-12-14 S753)
 local DYE = Dye.data
 
 local C = Ui.COLOR
@@ -106,11 +108,18 @@ function CashWindow.pickH(bid: string): number
 	return S.selY + math.min(PICK_ROWS, CashWindow.pickRows(bid)) * (S.selCellH + S.selGap) + S.selBtnY + Ui.M.button
 end
 
--- 상자 결과물을 선물하는 모습이면 그 물건(arg "giftItem:<물건>" — 2026-11-11)
-local function giftItemOf(arg: any): string?
+-- 상자 결과물을 선물하는 모습이면 그 물건 · 몇 개(arg "giftItem:<물건>" · "giftItem:<물건>*<수>" — 2026-11-11 · 수 2026-12-14 S753)
+local function giftItemOf(arg: any): (string?, number)
 	local id = if typeof(arg) == "string" and string.sub(arg, 1, 9) == "giftItem:" then string.sub(arg, 10) else nil
+	local n = 1
+	if id then
+		local base, k = string.match(id, "^(.-)%*(%d+)$")
+		if base and tonumber(k) then
+			id, n = base, math.clamp(math.floor(tonumber(k) :: number), 1, CashSim.QTY_MAX)
+		end
+	end
 	local g = id and Items.goods(id)
-	return if g and g.kind == "bmCos" then id else nil
+	return if g and g.kind == "bmCos" then id else nil, n
 end
 CashWindow.giftItemOf = giftItemOf
 
@@ -194,6 +203,39 @@ function CashWindow.lunaOf(view, id: string): number
 	end
 	local p = BY[id]
 	return (p and (p.luna or p.robux)) or 0
+end
+-- 수를 적어 사기 · 선물하기(2026-12-14 S753 사용자: "상자,이런거도 좀 수량입력해서 선물할수있고, 여러개한번에깔수있고 그랴야해 지금달빛상점 불편한게 너무많아"):
+--  qmaxOf = 이 계정이 한 번에 살 수 있는 수(서버의 Cash.view의 qmax — 펫 · 탈것 · 한정 판매 = 1 · 캐릭터 칸 · 횟수 한도 = 남은 수 · 없으면 1) · affordable = 지금 루나로 살 수 있는 수
+--  qtyName = n개일 때의 이름(「달빛 펫 상자 x10」) · askQty = 수량 창(상점의 공간 위 · 합계 루나 · 모자라면 빨강 — 처음 1 · 최대 = 한도와 루나 안)
+CashWindow.COUNT_Z = 560 -- (상점의 공간 500 위 · 뽑기 연출 600 아래)
+function CashWindow.qmaxOf(view, id: string): number
+	for _, v in (view and view.list) or {} do
+		if v.id == id then
+			return if typeof(v.qmax) == "number" then v.qmax else 1
+		end
+	end
+	return 1
+end
+function CashWindow.affordable(view, id: string): number
+	local price = CashWindow.lunaOf(view, id)
+	local have = (view and view.luna) or 0
+	return if price > 0 then math.floor(have / price) else CashSim.QTY_MAX
+end
+function CashWindow.qtyName(id: string, n: number): string
+	local p = BY[id]
+	local nm = (p and p.name) or id
+	return if n > 1 then Format.fill(W.qtyName or "{name} x{n}", { name = nm, n = n }) else nm
+end
+function CashWindow.askQty(ctx, kind: string, id: string, hi: number, onYes: (number) -> ())
+	local v = ctx.cash()
+	local p = BY[id]
+	local price = CashWindow.lunaOf(v, id)
+	local have = (v and v.luna) or 0
+	return CountBox.open({
+		owner = "cash", z = CashWindow.COUNT_Z, kind = kind, icon = p and p.icon, name = (p and p.name) or id,
+		hi = math.max(1, math.min(hi, CashWindow.affordable(v, id))), n = 1, each = price, money = have, costWord = W.qtyCost, shortWord = W.qtyShort,
+		onYes = onYes,
+	})
 end
 -- 그 상품의 값의 글(「49 루나」)
 function CashWindow.priceOf(view, id: string): string
@@ -352,16 +394,17 @@ local function buildRename(body: Frame, ctx, w: number)
 end
 
 -- 꺼낸 상자 결과물의 선물(2026-11-11 사용자: "꺼내팔기 한다음에 경매장에 거래가능하게만들면된다 선물하기도 가능하게"): 그림 · 이름 · 안내 / [닉네임] 「보내기」 / 알림 · 가진 수
---  → ctx.cashDo("giftItem", { id, to }) — 서버가 가방에서 하나를 빼 받는 사람의 선물 상자에(받으면 보관함)
-local function buildGiftItem(body: Frame, ctx, w: number, id: string)
+--  → ctx.cashDo("giftItem", { id, to, n }) — 서버가 가방에서 n개를 빼 받는 사람의 선물 상자에(받으면 보관함) · n = 가방의 수량 창에서 고른 수(2026-12-14 S753)
+local function buildGiftItem(body: Frame, ctx, w: number, id: string, want: number?)
 	local view = {}
 	local note, tone = nil, nil
 	local busy = false
 	local g = Items.goods(id)
+	local qn = want or 1
 	Ui.slot(body, 0, 0, S.iconS)
 	local icon = Ui.pic(body, nil, 2, 2)
 	Ui.setPic(icon, g and g.icon or nil)
-	Ui.text(body, (g and g.name) or id, S.textX, 1, w - S.textX, { font = "body" })
+	Ui.text(body, if qn > 1 then Format.fill(W.qtyName or "{name} x{n}", { name = (g and g.name) or id, n = qn }) else ((g and g.name) or id), S.textX, 1, w - S.textX, { font = "body" })
 	local have = Ui.text(body, "", S.textX, 17, w - S.textX, {})
 	local fw = w - S.btnW - 8
 	local field = Ui.field(body, 0, S.renameY, fw, Ui.M.button, W.giftPh)
@@ -373,7 +416,7 @@ local function buildGiftItem(body: Frame, ctx, w: number, id: string)
 			return
 		end
 		busy = true
-		local res = ctx.cashDo("giftItem", { id = id, to = to })
+		local res = ctx.cashDo("giftItem", { id = id, to = to, n = if qn > 1 then qn else nil })
 		busy = false
 		if res and res.ok then
 			note, tone = Format.fill(W.giftItemDone or "", { to = res.to or to }), C.green
@@ -392,8 +435,8 @@ local function buildGiftItem(body: Frame, ctx, w: number, id: string)
 	function view.refresh()
 		local n = Bag.countIn(ctx.bag(), id)
 		have:set(Format.fill(W.giftItemHave or "", { n = n }))
-		have:color(if n > 0 then C.gold else C.red)
-		go:setEnabled(n > 0 and field.Text ~= "" and not busy)
+		have:color(if n >= qn then C.gold else C.red)
+		go:setEnabled(n >= qn and field.Text ~= "" and not busy)
 		noteText:set(note or W.giftItemText or "") -- (보내기 전에는 안내 — 받는 사람이 접속하면 보관함에)
 		noteText:color(tone or C.dim)
 	end
@@ -632,9 +675,9 @@ function CashWindow.build(body: Frame, ctx, w: number, h: number, arg: any, grid
 	if arg == "rename" then
 		return buildRename(body, ctx, w)
 	end
-	local giftItem = giftItemOf(arg)
+	local giftItem, giftItemN = giftItemOf(arg)
 	if giftItem then
-		return buildGiftItem(body, ctx, w, giftItem)
+		return buildGiftItem(body, ctx, w, giftItem, giftItemN)
 	end
 	local part = dyePart(arg)
 	if part then
@@ -650,7 +693,8 @@ function CashWindow.build(body: Frame, ctx, w: number, h: number, arg: any, grid
 	local waiting = false -- 답을 기다리는 중(두 번 눌러 구매 창이 둘 뜨지 않게)
 	local giftMode, giftId = false, nil -- 선물하기(2026-10-31): 줄의 단추가 「선물」 · 닉네임 칸을 띄운 상품
 	local giftNote, giftTone = nil, nil
-	-- 수 고르기(2026-11-06): pick = { buy = 상품 }(1개 · 5개 · 10개 — 선물하기면 고른 묶음으로 닉네임 칸) · { box = 보관함의 줄, id, n, icon, name }(나눠 받기 — takeN개)
+	local giftN = 1 -- 닉네임 칸의 상품을 몇 개(수량 창에서 고른 수 — 2026-12-14 S753)
+	-- 수 고르기(2026-11-06): pick = { buy = 상품 }(1개 — 2026-12-14 S753부터 수는 수량 창이 정한다: 여기는 루나가 모자랄 때 · 한 번에 하나만 사는 것의 확인) · { box = 보관함의 줄, id, n, icon, name }(나눠 받기 — takeN개)
 	local pick, takeN = nil, 1
 	local textW = w - S.textX - S.sideW - 8
 	-- 지금 루나(2026-12-01 밤 사용자 "달빛상점에서 루나 얼마나 가지고있는지 너무 안보여 좀 가시성 좋게"): 루나 그림 + 금색 큰 숫자(본문 글꼴) · 그 옆에 작게 안내 — 그 전: 흐린 한 줄 「루나 n — 산 것은 …」
@@ -735,11 +779,18 @@ function CashWindow.build(body: Frame, ctx, w: number, h: number, arg: any, grid
 			return
 		end
 		if r.act.gift then
-			if CashWindow.packs(r.act.gift) then
-				pick, note = { buy = r.act.gift }, nil -- 묶음이 있으면 몇 개를 선물할지 먼저(2026-11-06)
-			else
-				giftId, giftNote, giftTone = r.act.gift, nil, nil -- 닉네임 칸을 띄운다
+			-- (2026-12-14 S753 사용자 "수량입력해서 선물할수있고": 한 번에 여럿을 보낼 수 있는 상품은 먼저 수량 창 → 그 수로 닉네임 칸 · 하나만 되는 것은 바로 닉네임 칸)
+			local gid = r.act.gift
+			local cap = CashSim.qtyCap(gid)
+			local v0 = ctx.cash()
+			if cap > 1 and not (v0 and v0.giftLock) and CashWindow.affordable(v0, gid) >= 1 then
+				CashWindow.askQty(ctx, "lunaGift", gid, cap, function(n: number)
+					giftId, giftN, giftNote, giftTone, note = gid, n, nil, nil, nil
+					view.refresh()
+				end)
+				return
 			end
+			giftId, giftN, giftNote, giftTone = gid, 1, nil, nil -- 닉네임 칸을 띄운다
 			view.refresh()
 			return
 		end
@@ -758,8 +809,31 @@ function CashWindow.build(body: Frame, ctx, w: number, h: number, arg: any, grid
 			return
 		end
 		-- 2026-11-11 루나: 「구매」는 묶음이 없어도 이 자리(1개 · 값 · 지금 루나)에서 한 번 더 누른다 — 로블록스의 구매 창이 없으니 잘못 누른 한 번에 루나가 나가지 않게
+		-- (2026-12-14 S753 사용자 "수량입력해서 …": 여럿을 살 수 있고 루나가 하나 값 이상이면 수량 창(합계 루나 · 모자라면 빨강) → 「구매」 = 그 수를 한 번에.
+		--  한 번에 하나만 사는 것(펫 · 탈것 · 캐시 무기 · 한정 판매 …) · 루나가 모자란 것은 예전처럼 이 자리의 한 줄(값 · 「구매」 / 「충전하기」))
 		if r.act.id then
-			pick, note = { buy = r.act.id }, nil
+			local id = r.act.id
+			local v0 = ctx.cash()
+			local qmax = CashWindow.qmaxOf(v0, id)
+			if qmax > 1 and CashWindow.affordable(v0, id) >= 1 then
+				CashWindow.askQty(ctx, "lunaBuy", id, qmax, function(n: number)
+					if waiting then
+						return
+					end
+					waiting = true
+					local res = ctx.cashDo("buy", if n > 1 then { id = id, n = n } else id)
+					waiting = false
+					note, noteTone = nil, nil
+					if res and res.why then
+						note, noteTone = res.why, C.red
+					elseif res and res.ok then
+						note, noteTone = Format.fill(W.bought, { name = CashWindow.qtyName(id, n), n = Format.comma(res.spent or 0), have = Format.comma(res.luna or 0) }), C.green
+					end
+					view.refresh()
+				end)
+				return
+			end
+			pick, note = { buy = id }, nil
 			view.refresh()
 			return
 		elseif r.act.box and (r.act.n or 1) > 1 then
@@ -1041,10 +1115,10 @@ function CashWindow.build(body: Frame, ctx, w: number, h: number, arg: any, grid
 			return
 		end
 		waiting = true
-		local res = ctx.cashDo("gift", { id = giftId, to = gField.Text })
+		local res = ctx.cashDo("gift", { id = giftId, to = gField.Text, n = if giftN > 1 then giftN else nil })
 		waiting = false
 		if res and res.ok then
-			giftId = nil -- 목록으로 — 아래 알림 줄에 「보냈다 — 루나 n」(2026-11-11 루나)
+			giftId, giftN = nil, 1 -- 목록으로 — 아래 알림 줄에 「보냈다 — 루나 n」(2026-11-11 루나)
 			note, noteTone = Format.fill(W.giftAsked, { to = res.to or gField.Text, n = Format.comma(res.spent or 0) }), C.green
 			gField.Text = ""
 		else
@@ -1177,7 +1251,7 @@ function CashWindow.build(body: Frame, ctx, w: number, h: number, arg: any, grid
 		if pick then
 			pick = nil
 		else
-			giftId = nil
+			giftId, giftN = nil, 1
 		end
 		view.refresh()
 	end)
@@ -1277,7 +1351,7 @@ function CashWindow.build(body: Frame, ctx, w: number, h: number, arg: any, grid
 			pSide:set(if buying then "" else ("x%d"):format(pick.n or 0))
 			local have = (v and v.luna) or 0
 			pHead:set(if not buying then W.takeHead elseif giftMode then Format.fill(W.qtyGift, { have = Format.comma(have) }) else Format.fill(W.qtyHead, { have = Format.comma(have) }))
-			local packs = if buying then (CashWindow.packs(pick.buy) or { { id = pick.buy, n = 1 } }) else {} -- (묶음이 없으면 1개만 — 2026-11-11)
+			local packs = if buying then { { id = pick.buy, n = 1 } } else {} -- (2026-12-14 S753: 여럿은 수량 창이 정한다 — 여기는 1개의 확인 · 루나가 모자라면 「충전하기」)
 			local seen = {}
 			for _, e in (v and v.list) or {} do
 				seen[e.id] = e
@@ -1328,8 +1402,8 @@ function CashWindow.build(body: Frame, ctx, w: number, h: number, arg: any, grid
 		if form then
 			local p = BY[giftId]
 			Ui.setPic(gIcon, p and p.icon or nil)
-			gName:set(p and p.name or giftId)
-			gPrice:set(CashWindow.priceOf(v, giftId))
+			gName:set(CashWindow.qtyName(giftId, giftN))
+			gPrice:set(Format.fill(W.price, { n = Format.comma(CashWindow.lunaOf(v, giftId) * giftN) })) -- (n개면 합계 — 2026-12-14 S753)
 			gNote:set(giftNote or (if lock then W.giftPolicy else ""))
 			gNote:color(giftTone or (if lock then C.red else C.dim))
 			gGo:setEnabled(not lock)
@@ -1455,6 +1529,10 @@ function CashWindow.build(body: Frame, ctx, w: number, h: number, arg: any, grid
 		local randomNote = giftMode and v ~= nil and v.randomLock == true and not note and not form
 		noteText:set(if form then "" elseif randomNote then (W.giftRandomNote or W.giftRandomBox or "") else note or (if key == "box" and n > 0 then W.boxHint elseif key == "luna" then (W.lunaHint or "") else ""))
 		noteText:color(if randomNote then C.red else noteTone or C.dim)
+	end
+	-- 창 · 상점의 공간이 닫히면 이 창이 띄운 수량 창도(2026-12-14 S753)
+	function view.destroy()
+		CountBox.hide("cash")
 	end
 	if ctx.cashFetch then
 		ctx.cashFetch() -- 열 때 서버의 지금 것을 받아 온다(받으면 다시 그린다)
