@@ -192,7 +192,7 @@ function WingView.event(sv, e)
 		sv.lane = nil
 		say(sv, "eye", x, y - hOf(m) - 30)
 		if bv.sound then
-			bv:sound("boss_boom")
+			bv:sound("bs_blackwing_g_eye") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_boom)
 		end
 	elseif k == "eyeAt" then
 		local ey = sv.eye
@@ -235,7 +235,7 @@ function WingView.event(sv, e)
 		bv.fx.shards(cx, (sv.floorY or y) - 10, 10, FEATHER, { kind = "mix", up = 90, speed = 70 })
 		say(sv, "crash", cx, (sv.floorY or y) - hOf(m) - 30)
 		if bv.sound then
-			bv:sound("boss_slam")
+			bv:sound("bs_blackwing_g_crash") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_slam)
 		end
 	elseif k == "lane" then
 		sv.lane = { hero = e.hero, mob = e.mob, t = e.t or 5, till = os.clock() + (e.t or 5), up = e.up or 80 }
@@ -256,7 +256,7 @@ function WingView.event(sv, e)
 		end
 		say(sv, "gust", bx + side * 120, fy - 90, { n = tostring(e.n or 0) })
 		if bv.sound then
-			bv:sound("boss_boom")
+			bv:sound("bs_blackwing_g_gust") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_boom)
 		end
 	elseif k == "unlane" then
 		sv.lane = nil

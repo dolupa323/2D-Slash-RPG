@@ -188,7 +188,7 @@ function RootView.event(sv, e)
 		end
 		say(sv, "bind", x, y - hOf(m) - 30)
 		if bv.sound then
-			bv:sound("boss_boom")
+			bv:sound("bs_blackhorn_g_bind") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_boom)
 		end
 	elseif k == "roots" then
 		if not sv.bind and (e.t or 0) > 0 then
@@ -215,7 +215,7 @@ function RootView.event(sv, e)
 		end
 		say(sv, "cry", x, y - hOf(m) - 30)
 		if bv.sound then
-			bv:sound("boss_slam")
+			bv:sound("bs_blackhorn_g_cry") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_slam)
 		end
 	elseif k == "brand" then
 		sv.brand = { hero = e.hero, t = e.t or 5, till = os.clock() + (e.t or 5), r = e.r or 48 }
@@ -226,7 +226,7 @@ function RootView.event(sv, e)
 		bv.fx.shards(e.x or x, (e.y or y) - 10, 8, LEAF, { kind = "mix", up = 90, speed = 60 })
 		say(sv, "burst", e.x or x, (e.y or y) - 60, { n = tostring(e.n or 1) })
 		if bv.sound then
-			bv:sound("boss_slam")
+			bv:sound("bs_blackhorn_g_burst") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_slam)
 		end
 	elseif k == "unbrand" then
 		sv.brand = nil

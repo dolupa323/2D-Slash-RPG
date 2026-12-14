@@ -154,7 +154,7 @@ function ClockView.event(cv, e)
 		burst(bv, "fx_vanish", x, y)
 		say(cv, "hide", x, y - hOf(m) - 30)
 		if bv.sound then
-			bv:sound("boss_roar")
+			bv:sound("bs_bellringer_g_hide") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_roar)
 		end
 	elseif k == "hand" then
 		cv.hand = { x = e.x or x, y = y, t = e.t or 3, till = os.clock() + (e.t or 3) }
@@ -175,7 +175,7 @@ function ClockView.event(cv, e)
 		cv.rw = { till = os.clock() + (e.t or 5), lag = e.lag or 3, spots = e.spots or {}, r = e.r or 22, y = y, hist = {} }
 		say(cv, "rewind", x, y - hOf(m) - 30)
 		if bv.sound then
-			bv:sound("boss_roar")
+			bv:sound("bs_bellringer_g_rewind") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_roar)
 		end
 	elseif k == "rewound" then
 		local spots = e.spots or (cv.rw and cv.rw.spots) or {}
@@ -185,7 +185,7 @@ function ClockView.event(cv, e)
 		end
 		say(cv, "rewound", x, y - hOf(m) - 30)
 		if bv.sound then
-			bv:sound("boss_slam")
+			bv:sound("bs_bellringer_g_rewound") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_slam)
 		end
 	elseif k == "last" then
 		say(cv, "last", x, y - hOf(m) - 30)

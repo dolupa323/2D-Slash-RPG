@@ -142,7 +142,7 @@ function TwinView.event(tv, e)
 			say(tv, "revive", x, y - hOf(m) - 30)
 		end
 		if bv.sound then
-			bv:sound("boss_roar")
+			bv:sound("bs_sluicekeeper_g_revive") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_roar)
 		end
 	elseif k == "twinclear" then
 		tv.alone, tv.till, tv.lock, tv.clash = nil, 0, nil, nil
@@ -170,7 +170,7 @@ function TwinView.event(tv, e)
 		bv.fx.shards(e.x or 0, y - 24, 16, CYAN, { kind = "dot", up = 110, speed = 110 })
 		say(tv, "clashed", e.x or 0, y - (if a then hOf(a) else 60) - 34, e.t)
 		if bv.sound then
-			bv:sound("boss_slam")
+			bv:sound("bs_sluicekeeper_g_clashed") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_slam)
 		end
 	elseif k == "lock" then
 		if tv.lock and tv.lock.mob == e.mob then
@@ -192,7 +192,7 @@ function TwinView.event(tv, e)
 			say(tv, "locked", x, y - 54)
 		end
 		if bv.sound then
-			bv:sound("boss_slam")
+			bv:sound("bs_sluicekeeper_g_locked") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_slam)
 		end
 	end
 end

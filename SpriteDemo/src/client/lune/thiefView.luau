@@ -60,7 +60,7 @@ local whoOf = Kit.whoOf
 local function boom(bv, x: number, y: number, big: number)
 	local fx = bv.fx
 	if bv.sound then
-		bv:sound("boss_boom") -- 보스의 소리(2026-10-28 — bossView의 hooks.sfx · 공방 music.js boss_boom)
+		bv:sound("bs_thiefboss_g_boom") -- 보스의 소리(bossView의 hooks.sfx · 공방 aetherSound.js BOSS_SND_SFX — 2026-12-14 S758 이 보스만의 소리. 그 앞: 모두가 쓰는 boss_boom)
 	end
 	local who = whoOf(bv)
 	if who and fx.sprite(who, "fx_boom", x, y, 1, {}) then
@@ -134,7 +134,7 @@ function ThiefView.event(tv, e)
 		tv.hide = e.smoke == true
 	elseif k == "throw" then
 		if bv.sound then
-			bv:sound("boss_shot") -- (폭탄 던지기 패턴은 치는 순간에도 같은 소리 — 0.08초 안의 둘째는 나지 않는다)
+			bv:sound("bs_thiefboss_bombs") -- (폭탄 던지기 패턴은 치는 순간에도 같은 소리 — 0.08초 안의 둘째는 나지 않는다)
 		end
 		local y0, x0, x1, y1, T = e.y - 70, e.x0, e.x, e.y, e.t
 		fx.add(T, function(c, q)
@@ -144,7 +144,7 @@ function ThiefView.event(tv, e)
 		boom(bv, e.x, e.y, 1)
 	elseif k == "bat" then
 		if bv.sound then
-			bv:sound("boss_shot") -- 쳐 낸 폭탄이 되날아간다
+			bv:sound("bs_thiefboss_g_bat") -- 쳐 낸 폭탄이 되날아간다
 		end
 		-- 맞혀서 되날아간다: 분홍 꼬리를 끌며 두목의 가슴으로
 		local x0, y0, x1, y1, T = e.x, e.y - 6, e.to, e.toY - hOf(bossOf(bv)) * 0.5, e.t
@@ -180,7 +180,7 @@ function ThiefView.event(tv, e)
 		end
 	elseif k == "jar" then
 		if bv.sound then
-			bv:sound("boss_glass")
+			bv:sound("bs_thiefboss_g_jar") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_glass)
 		end
 		local m = bossOf(bv)
 		if m then
@@ -244,7 +244,7 @@ function ThiefView.event(tv, e)
 		-- 방이 연기로 덮인다: 어둡게 · 흐르는 연기 · 진짜 두목의 발밑에만 분홍 불티(머리 위의 남은 단지는 숨긴다)
 		tv.hide = true
 		if bv.sound then
-			bv:sound("boss_smoke")
+			bv:sound("bs_thiefboss_smoke") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_smoke)
 		end
 		if ctx.dim then
 			ctx.dim(0.45, e.t)
@@ -276,7 +276,7 @@ function ThiefView.event(tv, e)
 		end)
 	elseif k == "pop" then
 		if bv.sound then
-			bv:sound("boss_smoke") -- 가짜가 그을음으로 터진다
+			bv:sound("bs_thiefboss_g_pop") -- 가짜가 그을음으로 터진다
 		end
 		local who = whoOf(bv)
 		if who then

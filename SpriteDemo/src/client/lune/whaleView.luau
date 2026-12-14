@@ -93,7 +93,7 @@ function WhaleView.event(wv, e)
 		wv.choke = { t = e.t or 12, till = os.clock() + (e.t or 12), n = 1, up = e.up or 6, at = os.clock() }
 		say(wv, "choke", x, y - hOf(m) - 34)
 		if bv.sound then
-			bv:sound("boss_boom")
+			bv:sound("bs_sandwhale_g_choke") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_boom)
 		end
 	elseif k == "gauge" then
 		if wv.choke then
@@ -114,7 +114,7 @@ function WhaleView.event(wv, e)
 		end
 		say(wv, "burst", x, y - hOf(m) - 34)
 		if bv.sound then
-			bv:sound("boss_slam")
+			bv:sound("bs_sandwhale_g_burst") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_slam)
 		end
 	elseif k == "back" then
 		wv.choke = nil

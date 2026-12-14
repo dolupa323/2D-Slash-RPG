@@ -120,7 +120,7 @@ function CartView.event(cv, e)
 		cv.adds = e.adds or {}
 		say(cv, "carts", x, y - hOf(m) - 34)
 		if bv.sound then
-			bv:sound("boss_boom")
+			bv:sound("bs_sandcolossus_g_carts") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_boom)
 		end
 	elseif k == "fix" then
 		cv.armor = { n = e.n or 1, t = e.t or 15, till = os.clock() + (e.t or 15) }
@@ -138,7 +138,7 @@ function CartView.event(cv, e)
 		bv.fx.shards(x, y - hOf(m) / 2, 16, RED, { kind = "dot", up = 120, speed = 80 })
 		say(cv, "crack", x, y - hOf(m) - 34)
 		if bv.sound then
-			bv:sound("boss_slam")
+			bv:sound("bs_sandcolossus_g_crack") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_slam)
 		end
 	elseif k == "armorOff" then
 		cv.armor = nil

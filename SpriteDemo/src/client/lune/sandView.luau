@@ -170,7 +170,7 @@ function SandView.event(sv, e)
 		sv.ctx.r = e.r or sv.ctx.r
 		say(sv, "dry", x, y - hOf(m) - 30)
 		if bv.sound then
-			bv:sound("boss_boom")
+			bv:sound("bs_blacktail_g_dry") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_boom)
 		end
 	elseif k == "spring" then
 		if not sv.dry and (e.t or 0) > 0 then
@@ -204,7 +204,7 @@ function SandView.event(sv, e)
 		end
 		say(sv, "flood", x, y - hOf(m) - 30)
 		if bv.sound then
-			bv:sound("boss_slam")
+			bv:sound("bs_blacktail_g_flood") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_slam)
 		end
 	elseif k == "mark" then
 		sv.mark = { hero = e.hero, t = e.t or 4, till = os.clock() + (e.t or 4), r = e.r or 40 }
@@ -216,7 +216,7 @@ function SandView.event(sv, e)
 		bv.fx.shards(e.x or x, (e.y or y) - 8, 14, SAND, { kind = "mix", up = 130, speed = 60 })
 		bv.fx.shards(e.x or x, (e.y or y) - 8, 6, GOLD, { kind = "dot", up = 100, speed = 50 })
 		if bv.sound then
-			bv:sound("boss_slam")
+			bv:sound("bs_blacktail_g_mark") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_slam)
 		end
 	elseif k == "unmark" then
 		sv.mark = nil

@@ -84,7 +84,7 @@ function HeadsView.event(hv, e)
 		hv.gape = { head = e.head or 1, t = e.t or 4, till = os.clock() + (e.t or 4), f = e.f or 0 }
 		say(hv, W.gape and (string.gsub(W.gape, "{name}", nameOf(W, e.head))), m)
 		if hv.bv.sound then
-			hv.bv:sound("boss_slam")
+			hv.bv:sound("bs_olddragon_g_gape") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_slam)
 		end
 	elseif k == "shut" then
 		hv.gape = nil
@@ -94,14 +94,14 @@ function HeadsView.event(hv, e)
 		hv.till = os.clock() + (e.t or 30)
 		say(hv, W.broke and (string.gsub(W.broke, "{name}", nameOf(W, e.head))), m)
 		if hv.bv.sound then
-			hv.bv:sound("boss_slam")
+			hv.bv:sound("bs_olddragon_g_broke") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_slam)
 		end
 	elseif k == "all" then
 		hv.broken = { true, true, true }
 		hv.gape, hv.till, hv.slumpTill = nil, 0, os.clock() + (e.t or 12)
 		say(hv, W.all, m)
 		if hv.bv.sound then
-			hv.bv:sound("boss_down")
+			hv.bv:sound("bs_olddragon_g_all") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_down)
 		end
 	elseif k == "regrow" then
 		hv.broken, hv.gape, hv.till = { false, false, false }, nil, 0

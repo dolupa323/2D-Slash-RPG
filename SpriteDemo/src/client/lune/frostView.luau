@@ -254,7 +254,7 @@ function FrostView.event(fv, e)
 		end
 		say(fv, if me then "prisonIn" else "prison", x, y - hOf(m) - 30)
 		if bv.sound then
-			bv:sound("boss_slam")
+			bv:sound("bs_blackclaw_g_prison") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_slam)
 		end
 	elseif k == "rescue" then
 		if fv.prison then
@@ -290,7 +290,7 @@ function FrostView.event(fv, e)
 		-- 서리 낙인의 예고(하드 — 2026-12-04 S619): 발톱이 울부짖는다
 		say(fv, "brandTell", x, y - hOf(m) - 30)
 		if bv.sound then
-			bv:sound("boss_slam")
+			bv:sound("bs_blackclaw_g_brand") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_slam)
 		end
 	elseif k == "brand" then
 		local till = os.clock() + (e.t or 12)

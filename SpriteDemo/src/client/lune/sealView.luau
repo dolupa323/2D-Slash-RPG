@@ -239,7 +239,7 @@ function SealView.event(sv, e)
 		sv.nextMoon = nil
 		say(sv, W.moonHit, x, y - hOf(m) - 30)
 		if bv.sound then
-			bv:sound("boss_roar")
+			bv:sound("bs_firstdragon_g_moon") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_roar)
 		end
 	elseif k == "moonhit" then
 		-- 그림자 밖 곳곳에 달빛 커튼이 내리꽂힌다
@@ -259,20 +259,20 @@ function SealView.event(sv, e)
 		sv.safe = nil
 		sv.nextMoon = if sv.ctx.every then os.clock() + sv.ctx.every else nil
 		if bv.sound then
-			bv:sound("boss_boom")
+			bv:sound("bs_firstdragon_g_moonfall") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_boom)
 		end
 	elseif k == "open" then
 		sv.heartTill, sv.n, sv.need = os.clock() + (e.t or 30), 0, e.need or 1
 		sv.safe = nil
 		say(sv, W.open, x, y - hOf(m) - 40)
 		if bv.sound then
-			bv:sound("boss_roar")
+			bv:sound("bs_firstdragon_g_open") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_roar)
 		end
 	elseif k == "seal" then
 		sv.n, sv.need = e.n or sv.n, e.need or sv.need
 		say(sv, W.sealOne and e.name and (string.gsub(W.sealOne, "{name}", e.name)), x, y - hOf(m) - 50)
 		if bv.sound then
-			bv:sound("boss_slam")
+			bv:sound("bs_firstdragon_g_seal") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_slam)
 		end
 	elseif k == "sealed" then
 		sv.heartTill = 0
@@ -282,7 +282,7 @@ function SealView.event(sv, e)
 		sv.heartTill = 0
 		say(sv, W.fail, x, y - hOf(m) - 40)
 		if bv.sound then
-			bv:sound("boss_roar")
+			bv:sound("bs_firstdragon_g_fail") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_roar)
 		end
 	-- 검은 맥박(2026-11-27 — 회복 금지)
 	elseif k == "pulse" then
@@ -293,7 +293,7 @@ function SealView.event(sv, e)
 		sv.pulse, sv.beams, sv.chokeTill = { till = os.clock() + (e.t or 16), who = who }, {}, 0
 		say(sv, W.pulse, x, y - hOf(m) - 30)
 		if bv.sound then
-			bv:sound("boss_roar")
+			bv:sound("bs_firstdragon_g_pulse") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_roar)
 		end
 	elseif k == "beam" then
 		table.insert(sv.beams, { x = e.x or x, at = os.clock(), warn = e.warn or 1.2, lit = e.lit or 2.4, w = e.w or 36 })
@@ -316,13 +316,13 @@ function SealView.event(sv, e)
 		sv.chokeTill = os.clock() + (e.t or 6)
 		say(sv, W.choke, x, y - hOf(m) - 40)
 		if bv.sound then
-			bv:sound("boss_boom")
+			bv:sound("bs_firstdragon_g_choke") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_boom)
 		end
 	elseif k == "gorge" then
 		sv.pulse = nil
 		say(sv, W.gorge and (string.gsub(W.gorge, "{n}", tostring(e.n or 0))), x, y - hOf(m) - 40)
 		if bv.sound then
-			bv:sound("boss_roar")
+			bv:sound("bs_firstdragon_g_gorge") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_roar)
 		end
 	elseif k == "pulseOff" then
 		sv.pulse, sv.chokeTill = nil, 0

@@ -90,8 +90,9 @@ return {
 					fall = { hold = 0.8, fade = 0.6 },
 					back = { attack = 31, sweep = 7, toss = 5, beacon = 13, leap = 17, roar = 33, death = 28 },
 				},
+				down = "bs_towerlieutenant_down",
 				fall = 2.29,
-				phase = { at = 0.6, name = "불씨가 타오른다", time = 1.2, push = 56, rage = 0.8, clip = "roar", fx = "fx_roar" },
+				phase = { at = 0.6, name = "불씨가 타오른다", time = 1.2, push = 56, rage = 0.8, clip = "roar", sfx = "bs_towerlieutenant_roar", fx = "fx_roar" },
 				music = "lair",
 				patterns = {
 					{
@@ -104,7 +105,7 @@ return {
 						reach = 112,
 						w = 3,
 						zone = { from = 0, to = 120, up = 60 },
-						sfx = "boss_slam",
+						sfx = "bs_towerlieutenant_smash",
 						fx = {
 							{ clip = "fx_slam", dx = 105 },
 						},
@@ -120,7 +121,7 @@ return {
 						reach = 120,
 						w = 2,
 						zone = { from = -10, to = 130, up = 16 },
-						sfx = "boss_swing",
+						sfx = "bs_towerlieutenant_sweep",
 						fx = {
 							{ clip = "fx_sweep", dx = 62 },
 						},
@@ -136,8 +137,8 @@ return {
 						far = 70,
 						every = 6,
 						w = 3,
-						spots = { n = 4, r = 13, up = 46, aim = "hero", spread = 56, sfx = "boss_boom", fx = "fx_ember" },
-						sfx = "boss_shot",
+						spots = { n = 4, r = 13, up = 46, aim = "hero", spread = 56, sfx = "bs_towerlieutenant_embers_h", fx = "fx_ember" },
+						sfx = "bs_towerlieutenant_embers",
 						fx = {
 							{ clip = "fx_flare", dx = -10, dy = 68 },
 						},
@@ -155,7 +156,7 @@ return {
 						w = 2,
 						leap = { time = 0.6, peak = 40, aim = 85, fx = "fx_jump" },
 						zone = { from = 0, to = 120, up = 60 },
-						sfx = "boss_slam",
+						sfx = "bs_towerlieutenant_leap",
 						fx = {
 							{ clip = "fx_slam", dx = 100 },
 						},
@@ -174,7 +175,7 @@ return {
 						w = 2,
 						zone = { from = 0, to = 120, up = 60 },
 						wave = { at = 105, speed = 120, range = 250, w = 11, cx = 2, up = 22, fx = "fx_wave" },
-						sfx = "boss_slam",
+						sfx = "bs_towerlieutenant_quake",
 						fx = {
 							{ clip = "fx_slam", dx = 105 },
 						},
@@ -202,8 +203,8 @@ return {
 						high = 24,
 						every = 4,
 						w = 5,
-						spots = { n = 2, r = 16, up = 46, aim = "perch", spread = 40, look = "rock", sfx = "boss_boom", fx = "fx_slam" },
-						sfx = "boss_shot",
+						spots = { n = 2, r = 16, up = 46, aim = "perch", spread = 40, look = "rock", sfx = "bs_towerlieutenant_rubble_h", fx = "fx_slam" },
+						sfx = "bs_towerlieutenant_rubble",
 						mul = 1.6,
 					},
 					{
@@ -216,8 +217,8 @@ return {
 						from = 0.6,
 						every = 14,
 						w = 2,
-						spots = { r = 16, up = 72, aim = "grid", gap = 64, lag = 0.8, sfx = "boss_boom", fx = "fx_pillar" },
-						sfx = "boss_shot",
+						spots = { r = 16, up = 72, aim = "grid", gap = 64, lag = 0.8, sfx = "bs_towerlieutenant_beacon_h", fx = "fx_pillar" },
+						sfx = "bs_towerlieutenant_beacon",
 						fx = {
 							{ clip = "fx_jump", dx = 60 },
 						},
@@ -250,8 +251,9 @@ return {
 					fall = { hold = 0.8, fade = 0.6 },
 					back = { attack = 36, shout = 21, roar = 8, death = 13 },
 				},
+				down = "bs_scoutcaptain_down",
 				fall = 2.31,
-				phase = { at = 0.5, name = "간수의 포효", time = 1.2, push = 56, rage = 0.8, clip = "roar", fx = "fx_roar" },
+				phase = { at = 0.5, name = "간수의 포효", time = 1.2, push = 56, rage = 0.8, clip = "roar", sfx = "bs_scoutcaptain_roar", fx = "fx_roar" },
 				music = "lair",
 				patterns = {
 					{
@@ -265,7 +267,7 @@ return {
 						step = 9,
 						w = 3,
 						zone = { from = 0, to = 130, up = 66 },
-						sfx = "boss_slam",
+						sfx = "bs_scoutcaptain_slash",
 						fx = {
 							{ clip = "fx_smash", dx = 113 },
 						},
@@ -282,7 +284,7 @@ return {
 						every = 5,
 						w = 3,
 						wave = { at = 113, speed = 170, range = 460, w = 13, cx = 2, up = 18, dir = "front", look = "shock", fx = "fx_shock" },
-						sfx = "boss_shot",
+						sfx = "bs_scoutcaptain_bladewave",
 						fx = {
 							{ clip = "fx_smash", dx = 113 },
 						},
@@ -305,7 +307,7 @@ return {
 							at = { 48, 720 },
 							fx = "fx_rally",
 						},
-						sfx = "boss_roar",
+						sfx = "bs_scoutcaptain_call",
 						fx = {
 							{ clip = "fx_lantern", dx = -13, dy = 59 },
 						},
@@ -324,10 +326,11 @@ return {
 						dash = {
 							speed = 250,
 							up = 34,
+							sfx = "bs_scoutcaptain_charge_c",
 							trail = { clip = "fx_dust", every = 0.16, dx = -40 },
 							crash = { clip = "fx_crash", dx = 45 },
 						},
-						sfx = "boss_swing",
+						sfx = "bs_scoutcaptain_charge",
 						fx = {
 							{ clip = "fx_dust", dx = -30 },
 						},
@@ -342,8 +345,8 @@ return {
 						rest = 1.2,
 						every = 7,
 						w = 3,
-						spots = { n = 1, r = 14, up = 40, aim = "perch", follow = 0.4, look = "flame", sfx = "boss_boom", fx = "fx_rally" },
-						sfx = "boss_shot",
+						spots = { n = 1, r = 14, up = 40, aim = "perch", follow = 0.4, look = "flame", sfx = "bs_scoutcaptain_flame_h", fx = "fx_rally" },
+						sfx = "bs_scoutcaptain_flame",
 						fx = {
 							{ clip = "fx_lantern", dx = -13, dy = 59 },
 						},
@@ -359,8 +362,8 @@ return {
 						high = 24,
 						every = 4,
 						w = 5,
-						spots = { n = 1, r = 14, up = 40, aim = "perch", follow = 0.4, look = "flame", sfx = "boss_boom", fx = "fx_rally" },
-						sfx = "boss_shot",
+						spots = { n = 1, r = 14, up = 40, aim = "perch", follow = 0.4, look = "flame", sfx = "bs_scoutcaptain_flame_h", fx = "fx_rally" },
+						sfx = "bs_scoutcaptain_flame",
 						fx = {
 							{ clip = "fx_lantern", dx = -13, dy = 59 },
 						},
@@ -377,7 +380,7 @@ return {
 						every = 12,
 						w = 2,
 						wave = { at = 113, speed = 170, range = 460, w = 13, cx = 2, up = 18, dir = "front", look = "shock", n = 3, gap = 0.45, fx = "fx_shock" },
-						sfx = "boss_shot",
+						sfx = "bs_scoutcaptain_bladewave",
 						fx = {
 							{ clip = "fx_smash", dx = 113 },
 						},
@@ -426,9 +429,10 @@ return {
 					fall = { hold = 0.8, fade = 0.6 },
 					back = { shot = 2, sky = 2, trap = 25, leap = 1, pierce = 20, roar = 2, death = 31 },
 				},
+				down = "bs_shadowarcher_down",
 				fall = 2.31,
 				mark = "archer",
-				phase = { at = 0.5, name = "검은 수정이 번진다", time = 1.3, push = 60, rage = 0.65, clip = "roar", fx = "fx_roar" },
+				phase = { at = 0.5, name = "검은 수정이 번진다", time = 1.3, push = 60, rage = 0.65, clip = "roar", sfx = "bs_shadowarcher_roar", fx = "fx_roar" },
 				music = "boss_archer",
 				week = {
 					normal = { need = 50, lv = 52, hp = 35, hit = 1 },
@@ -450,7 +454,7 @@ return {
 						rest = 0.7,
 						w = 3,
 						wave = { at = 80, speed = 360, range = 620, w = 28, up = 22, fly = 14, drop = 48, dropT = 0.12, dir = "front", fx = "fx_bolt" },
-						sfx = "boss_shot",
+						sfx = "bs_shadowarcher_shot",
 						fx = {
 							{ clip = "fx_muzzle", dx = 84, dy = 48 },
 						},
@@ -466,7 +470,7 @@ return {
 						every = 5,
 						w = 3,
 						wave = { at = 80, speed = 360, range = 620, w = 28, up = 22, fly = 14, drop = 48, dropT = 0.12, dir = "front", n = 4, gap = 0.62, fx = "fx_bolt" },
-						sfx = "boss_shot",
+						sfx = "bs_shadowarcher_shot",
 						fx = {
 							{ clip = "fx_muzzle", dx = 84, dy = 48 },
 						},
@@ -481,8 +485,8 @@ return {
 						rest = 0.9,
 						every = 5,
 						w = 3,
-						spots = { n = 7, r = 14, up = 60, aim = "hero", spread = 50, sfx = "boss_boom", fx = "fx_rain" },
-						sfx = "boss_shot",
+						spots = { n = 7, r = 14, up = 60, aim = "hero", spread = 50, sfx = "bs_shadowarcher_rain_h", fx = "fx_rain" },
+						sfx = "bs_shadowarcher_rain",
 						mul = 9,
 					},
 					{
@@ -494,8 +498,8 @@ return {
 						rest = 1.2,
 						every = 10,
 						w = 2,
-						spots = { r = 16, up = 50, aim = "grid", gap = 64, lag = 0.6, sfx = "boss_boom", fx = "fx_trap" },
-						sfx = "boss_shot",
+						spots = { r = 16, up = 50, aim = "grid", gap = 64, lag = 0.6, sfx = "bs_shadowarcher_trap_h", fx = "fx_trap" },
+						sfx = "bs_shadowarcher_trap",
 						mul = 10,
 					},
 					{
@@ -510,7 +514,7 @@ return {
 						every = 6,
 						w = 8,
 						zone = { from = -104, to = 104, up = 90 },
-						sfx = "boss_slam",
+						sfx = "bs_shadowarcher_thorns",
 						fx = {
 							{ clip = "fx_roar", dx = 0 },
 							{ clip = "fx_trap", dx = -40 },
@@ -557,7 +561,7 @@ return {
 						every = 7,
 						w = 2,
 						wave = { at = 80, speed = 460, range = 700, w = 37, up = 33, fly = 14, drop = 44, dropT = 0.1, dir = "front", fx = "fx_pierce" },
-						sfx = "boss_shot",
+						sfx = "bs_shadowarcher_pierce",
 						fx = {
 							{ clip = "fx_blast", dx = 92, dy = 36 },
 						},
@@ -574,7 +578,7 @@ return {
 						every = 7,
 						w = 2,
 						wave = { at = 80, speed = 460, range = 700, w = 37, up = 45, lift = 12, fly = 26, drop = 12, dropT = 0.1, dir = "front", fx = "fx_pierce" },
-						sfx = "boss_shot",
+						sfx = "bs_shadowarcher_pierce",
 						fx = {
 							{ clip = "fx_blast", dx = 92, dy = 36 },
 						},
@@ -621,9 +625,10 @@ return {
 					fall = { hold = 0.8, fade = 0.6 },
 					back = { thrust = 1, cleave = 1, sweep = 1, horn = 20, pages = 1, leap = 1, roar = 11, death = 21 },
 				},
+				down = "bs_fallenknight_down",
 				fall = 2.35,
 				mark = "knight",
-				phase = { at = 0.5, name = "망령의 맹세", time = 1.3, push = 60, rage = 0.7, clip = "roar", fx = "fx_roar" },
+				phase = { at = 0.5, name = "망령의 맹세", time = 1.3, push = 60, rage = 0.7, clip = "roar", sfx = "bs_fallenknight_roar", fx = "fx_roar" },
 				music = "boss_vice",
 				week = {
 					normal = { need = 58, lv = 60, hp = 40, hit = 1 },
@@ -647,7 +652,7 @@ return {
 						step = 24,
 						w = 3,
 						zone = { from = 20, to = 150, up = 60 },
-						sfx = "boss_swing",
+						sfx = "bs_fallenknight_thrust",
 						fx = {
 							{ clip = "fx_thrust", dx = 40, dy = 4 },
 						},
@@ -663,7 +668,7 @@ return {
 						reach = 110,
 						w = 3,
 						zone = { from = 10, to = 120, up = 90 },
-						sfx = "boss_slam",
+						sfx = "bs_fallenknight_cleave",
 						fx = {
 							{ clip = "fx_cleave", dx = 70 },
 						},
@@ -679,7 +684,7 @@ return {
 						reach = 130,
 						w = 2,
 						zone = { from = -40, to = 140, up = 18 },
-						sfx = "boss_swing",
+						sfx = "bs_fallenknight_sweep",
 						fx = {
 							{ clip = "fx_sweep", dx = 50 },
 						},
@@ -696,7 +701,7 @@ return {
 						w = 2,
 						zone = { from = -50, to = 50, up = 70 },
 						wave = { at = 0, speed = 220, range = 480, w = 17, cx = 2, up = 21, fx = "fx_shock" },
-						sfx = "boss_roar",
+						sfx = "bs_fallenknight_horn",
 						fx = {
 							{ clip = "fx_horn", dx = 4, dy = 70 },
 							{ clip = "fx_land", dx = 0 },
@@ -713,8 +718,8 @@ return {
 						far = 90,
 						every = 6,
 						w = 3,
-						spots = { n = 4, r = 14, up = 56, aim = "hero", spread = 46, sfx = "boss_boom", fx = "fx_page" },
-						sfx = "boss_shot",
+						spots = { n = 4, r = 14, up = 56, aim = "hero", spread = 46, sfx = "bs_fallenknight_pages_h", fx = "fx_page" },
+						sfx = "bs_fallenknight_pages",
 						mul = 5.5,
 					},
 					{
@@ -729,7 +734,7 @@ return {
 						w = 2,
 						leap = { time = 0.6, peak = 56, aim = 70, fx = "fx_jump" },
 						zone = { from = 30, to = 110, up = 60 },
-						sfx = "boss_slam",
+						sfx = "bs_fallenknight_leap",
 						fx = {
 							{ clip = "fx_plunge", dx = 70 },
 							{ clip = "fx_land", dx = 0 },
@@ -745,7 +750,7 @@ return {
 						act = 0.4,
 						rest = 0.6,
 						wave = { at = 90, speed = 300, range = 640, w = 13, cx = 3, up = 30, dir = "front", fx = "fx_blade" },
-						sfx = "boss_shot",
+						sfx = "bs_fallenknight_waveLow",
 						fx = {
 							{ clip = "fx_launch", dx = 90, dy = 8 },
 						},
@@ -760,7 +765,7 @@ return {
 						act = 0.4,
 						rest = 0.6,
 						wave = { at = 90, speed = 300, range = 640, w = 21, cx = 4, up = 74, lift = 12, fly = 23, dir = "front", fx = "fx_bladeHigh" },
-						sfx = "boss_shot",
+						sfx = "bs_fallenknight_waveLow",
 						fx = {
 							{ clip = "fx_launch", dx = 90, dy = 50 },
 						},
@@ -798,8 +803,8 @@ return {
 						from = 0.5,
 						every = 13,
 						w = 2,
-						spots = { r = 16, up = 72, aim = "grid", gap = 64, lag = 0.8, sfx = "boss_boom", fx = "fx_pyre" },
-						sfx = "boss_shot",
+						spots = { r = 16, up = 72, aim = "grid", gap = 64, lag = 0.8, sfx = "bs_fallenknight_pyre_h", fx = "fx_pyre" },
+						sfx = "bs_fallenknight_pyre",
 						mul = 8,
 					},
 				},
@@ -840,6 +845,7 @@ return {
 					},
 					back = { slash = 28, spin = 28, throw = 28, hook = 34, roll = 12, lift = 11, stagger = 27, roar = 36, refill = 6, smoke = 6, upcut = 34, death = 19 },
 				},
+				down = "bs_thiefboss_down",
 				fall = 2.36,
 				mark = "thief",
 				gimmick = {
@@ -866,7 +872,7 @@ return {
 					},
 					words = { stagger = "휘청!", ember = "화롯골의 불씨!", refill = "불씨를 다시 채운다!", found = "찾았다!", miss = "놓쳤다!", steal = "버프를 털렸다!" },
 				},
-				phase = { at = 0.5, name = "두목의 성질", time = 1.2, push = 50, rage = 0.75, clip = "roar", fx = "fx_roar" },
+				phase = { at = 0.5, name = "두목의 성질", time = 1.2, push = 50, rage = 0.75, clip = "roar", sfx = "bs_thiefboss_roar", fx = "fx_roar" },
 				music = "boss_thief",
 				week = {
 					normal = { need = 76, lv = 78, hp = 45, hit = 1 },
@@ -890,7 +896,7 @@ return {
 						step = 10,
 						w = 3,
 						zone = { from = 10, to = 90, up = 30 },
-						sfx = "boss_swing",
+						sfx = "bs_thiefboss_slash",
 						fx = {
 							{ clip = "fx_slash", dx = 50 },
 						},
@@ -906,7 +912,7 @@ return {
 						reach = 70,
 						w = 2,
 						zone = { from = -70, to = 70, up = 50 },
-						sfx = "boss_swing",
+						sfx = "bs_thiefboss_spin",
 						fx = {
 							{ clip = "fx_spin", dx = 0 },
 						},
@@ -922,7 +928,7 @@ return {
 						every = 5,
 						w = 3,
 						bombs = { n = 3 },
-						sfx = "boss_shot",
+						sfx = "bs_thiefboss_bombs",
 						mul = 0,
 					},
 					{
@@ -942,7 +948,7 @@ return {
 							pull = 34,
 							boost = { dmg = 0.1, time = 10 },
 						},
-						sfx = "boss_shot",
+						sfx = "bs_thiefboss_hook",
 						mul = 5,
 					},
 					{
@@ -955,8 +961,8 @@ return {
 						far = 80,
 						every = 7,
 						w = 2,
-						spots = { aim = "row", n = 5, start = 40, gap = 34, lag = 0.3, r = 13, up = 40, sfx = "boss_boom", fx = "fx_boom" },
-						sfx = "boss_shot",
+						spots = { aim = "row", n = 5, start = 40, gap = 34, lag = 0.3, r = 13, up = 40, sfx = "bs_thiefboss_carpet_h", fx = "fx_boom" },
+						sfx = "bs_thiefboss_carpet",
 						mul = 6,
 					},
 					{
@@ -972,10 +978,11 @@ return {
 						dash = {
 							speed = 280,
 							up = 26,
+							sfx = "bs_thiefboss_roll_c",
 							trail = { clip = "fx_jump", every = 0.2, dx = -30 },
 							crash = { clip = "fx_land", dx = 30 },
 						},
-						sfx = "boss_swing",
+						sfx = "bs_thiefboss_roll",
 						mul = 7,
 					},
 					{
@@ -988,8 +995,8 @@ return {
 						from = 0.5,
 						every = 11,
 						w = 2,
-						spots = { r = 14, up = 60, aim = "grid", gap = 60, lag = 0.7, sfx = "boss_boom", fx = "fx_boom" },
-						sfx = "boss_shot",
+						spots = { r = 14, up = 60, aim = "grid", gap = 60, lag = 0.7, sfx = "bs_thiefboss_rain_h", fx = "fx_boom" },
+						sfx = "bs_thiefboss_rain",
 						mul = 6,
 					},
 					{
@@ -1004,7 +1011,7 @@ return {
 						w = 2,
 						zone = { from = -999, to = 999, up = 999 },
 						bigjar = { throwAt = 1.2, bombs = 2, self = 0.03 },
-						sfx = "boss_boom",
+						sfx = "bs_thiefboss_bigjar",
 						fx = {
 							{ clip = "fx_bigjar", dx = 0 },
 						},
@@ -1021,7 +1028,7 @@ return {
 						every = 45,
 						w = 3,
 						decoy = true,
-						sfx = "boss_smoke",
+						sfx = "bs_thiefboss_smoke",
 						fx = {
 							{ clip = "fx_smoke", dx = 0 },
 						},
@@ -1074,6 +1081,7 @@ return {
 						reel = { "death", 14 },
 					},
 				},
+				down = "bs_sluicekeeper_down",
 				fall = 2.5,
 				gimmick = {
 					mod = "twin",
@@ -1085,7 +1093,7 @@ return {
 					lock = { r = 30, need = 3 },
 					words = { alone = "짝을 잃었다 — {t}초 안에 쓰러뜨리거나 수문을 잠가라!", left = "짝이 일어서기까지 {t}초", revive = "다시 일어선다!", clear = "「…달의 아이. 늦었구나.」", clash = "양쪽에서 달려든다 — 가운데에서 뛰어넘어라!", clashed = "맞부딪혔다! 한 무릎을 꿇었다", locking = "수문을 잠그는 중", locked = "수문이 잠겼다 — 다시 일어서지 못한다" },
 				},
-				phase = { at = 0.5, name = "물막이의 분노", time = 1.2, push = 50, rage = 0.8, clip = "roar", fx = "fx_roar" },
+				phase = { at = 0.5, name = "물막이의 분노", time = 1.2, push = 50, rage = 0.8, clip = "roar", sfx = "bs_sluicekeeper_roar", fx = "fx_roar" },
 				music = "bgm_boss_sluice",
 				week = {
 					normal = { need = 110, lv = 112, hp = 25, hit = 1 },
@@ -1109,7 +1117,7 @@ return {
 						step = 8,
 						w = 3,
 						zone = { from = 10, to = 120, up = 34 },
-						sfx = "boss_swing",
+						sfx = "bs_sluicekeeper_thrust",
 						fx = {
 							{ clip = "fx_thrust", dx = 30, dy = 0 },
 						},
@@ -1126,7 +1134,7 @@ return {
 						w = 2,
 						zone = { from = 20, to = 80, up = 50 },
 						wave = { at = 70, speed = 220, range = 420, w = 25, cx = -3, up = 34, dir = "front", fx = "fx_wave" },
-						sfx = "boss_swing",
+						sfx = "bs_sluicekeeper_slam",
 						fx = {
 							{ clip = "fx_splash", dx = 50 },
 						},
@@ -1142,7 +1150,7 @@ return {
 						every = 11,
 						w = 2,
 						zone = { from = -999, to = 999, up = 14 },
-						sfx = "boss_boom",
+						sfx = "bs_sluicekeeper_flood",
 						fx = {
 							{ clip = "fx_flood", dx = -256 },
 							{ clip = "fx_flood", dx = -128 },
@@ -1165,10 +1173,11 @@ return {
 						dash = {
 							speed = 260,
 							up = 30,
+							sfx = "bs_sluicekeeper_dash_c",
 							trail = { clip = "fx_jump", every = 0.2, dx = -30 },
 							crash = { clip = "fx_land", dx = 30 },
 						},
-						sfx = "boss_swing",
+						sfx = "bs_sluicekeeper_dash",
 						mul = 6,
 					},
 					{
@@ -1181,8 +1190,8 @@ return {
 						from = 0.5,
 						every = 10,
 						w = 2,
-						spots = { r = 14, up = 90, aim = "grid", gap = 64, lag = 0.7, sfx = "boss_boom", fx = "fx_spout" },
-						sfx = "boss_boom",
+						spots = { r = 14, up = 90, aim = "grid", gap = 64, lag = 0.7, sfx = "bs_sluicekeeper_spouts_h", fx = "fx_spout" },
+						sfx = "bs_sluicekeeper_spouts",
 						mul = 6,
 					},
 					{
@@ -1229,6 +1238,7 @@ return {
 					},
 					back = { slam = 5, sweep = 7, alarm = 7, ring = 6, stagger = 27, roar = 7, death = 23 },
 				},
+				down = "bs_bellringer_down",
 				fall = 2.49,
 				gimmick = {
 					mod = "clock",
@@ -1246,7 +1256,7 @@ return {
 					rewind = { first = 14, every = 26, tell = 5, lag = 3, n = 6, r = 22, hit = 8 },
 					words = { hide = "시계 속으로 숨었다 — 바늘이 가리키는 상자를 부숴라!", left = "태엽 상자 {n} · {t}초", out = "시계에서 떨어졌다!", heal = "멈춘 시각 — 체력을 되찾았다", rewind = "바늘이 거꾸로 돈다 — 3초 전 자리로 돌아간다!", rewindLeft = "되감기까지 {t}초", rewound = "시각이 되감겼다", ghost = "3초 전", hand = "바늘", last = "「…시각을… 알린다.」" },
 				},
-				phase = { at = 0.5, name = "시계가 친다", time = 1.3, push = 60, rage = 0.8, clip = "roar", fx = "fx_roar" },
+				phase = { at = 0.5, name = "시계가 친다", time = 1.3, push = 60, rage = 0.8, clip = "roar", sfx = "bs_bellringer_roar", fx = "fx_roar" },
 				music = "bgm_boss_bell",
 				week = {
 					normal = { need = 125, lv = 127, hp = 55, hit = 1 },
@@ -1269,7 +1279,7 @@ return {
 						reach = 110,
 						w = 3,
 						zone = { from = 10, to = 100, up = 40 },
-						sfx = "boss_swing",
+						sfx = "bs_bellringer_slam",
 						fx = {
 							{ clip = "fx_slam", dx = 60 },
 						},
@@ -1285,7 +1295,7 @@ return {
 						reach = 90,
 						w = 3,
 						zone = { from = -80, to = 90, up = 50 },
-						sfx = "boss_swing",
+						sfx = "bs_bellringer_sweep",
 						fx = {
 							{ clip = "fx_sweep", dx = 0 },
 						},
@@ -1300,8 +1310,8 @@ return {
 						rest = 1,
 						every = 8,
 						w = 2,
-						spots = { aim = "rand", n = 5, r = 14, up = 999, lag = 0.4, sfx = "boss_boom", fx = "fx_alarm" },
-						sfx = "boss_boom",
+						spots = { aim = "rand", n = 5, r = 14, up = 999, lag = 0.4, sfx = "bs_bellringer_alarm_h", fx = "fx_alarm" },
+						sfx = "bs_bellringer_alarm",
 						mul = 6,
 					},
 					{
@@ -1314,8 +1324,8 @@ return {
 						far = 100,
 						every = 9,
 						w = 2,
-						spots = { aim = "row", n = 5, start = 50, gap = 60, lag = 0.25, r = 16, up = 40, sfx = "boss_boom", fx = "fx_slam" },
-						sfx = "boss_slam",
+						spots = { aim = "row", n = 5, start = 50, gap = 60, lag = 0.25, r = 16, up = 40, sfx = "bs_bellringer_toll_h", fx = "fx_slam" },
+						sfx = "bs_bellringer_toll",
 						mul = 5,
 					},
 					{
@@ -1329,7 +1339,7 @@ return {
 						every = 12,
 						w = 2,
 						zone = { from = -90, to = 90, up = 999 },
-						sfx = "boss_boom",
+						sfx = "bs_bellringer_ring",
 						fx = {
 							{ clip = "fx_bell", dx = 0 },
 						},
@@ -1386,6 +1396,7 @@ return {
 						gape3 = { "spit", 25 },
 					},
 				},
+				down = "bs_olddragon_down",
 				fall = 2.4,
 				gimmick = {
 					mod = "heads",
@@ -1408,7 +1419,7 @@ return {
 				},
 				fixed = true,
 				face = -1,
-				phase = { at = 0.5, name = "세 머리의 포효", time = 1.4, push = 80, rage = 0.8, clip = "roar", fx = "fx_gust" },
+				phase = { at = 0.5, name = "세 머리의 포효", time = 1.4, push = 80, rage = 0.8, clip = "roar", sfx = "bs_olddragon_roar", fx = "fx_gust" },
 				music = "bgm_boss_olddragon",
 				week = {
 					normal = { need = 140, lv = 142, hp = 60, hit = 1 },
@@ -1432,7 +1443,7 @@ return {
 						reach = 140,
 						w = 3,
 						zone = { from = 40, to = 140, up = 50 },
-						sfx = "boss_swing",
+						sfx = "bs_olddragon_bite",
 						fx = {
 							{ clip = "fx_bite", dx = 100, dy = 24 },
 						},
@@ -1449,7 +1460,7 @@ return {
 						every = 6,
 						w = 2,
 						wave = { at = 80, speed = 300, range = 700, w = 44, cx = 16, up = 17, dir = "front", fx = "fx_breath" },
-						sfx = "boss_shot",
+						sfx = "bs_olddragon_breathLow",
 						fx = {
 							{ clip = "fx_breath", dx = 80, dy = 4 },
 						},
@@ -1466,7 +1477,7 @@ return {
 						every = 6,
 						w = 2,
 						wave = { at = 80, speed = 300, range = 700, w = 44, cx = 16, up = 45, lift = 12, fly = 28, dir = "front", fx = "fx_breath" },
-						sfx = "boss_shot",
+						sfx = "bs_olddragon_breathLow",
 						fx = {
 							{ clip = "fx_breath", dx = 80, dy = 50 },
 						},
@@ -1482,8 +1493,8 @@ return {
 						rest = 1,
 						every = 7,
 						w = 2,
-						spots = { aim = "each", r = 16, up = 60, lag = 0, sfx = "boss_boom", fx = "fx_fireball" },
-						sfx = "boss_shot",
+						spots = { aim = "each", r = 16, up = 60, lag = 0, sfx = "bs_olddragon_spit_h", fx = "fx_fireball" },
+						sfx = "bs_olddragon_spit",
 						mul = 6,
 					},
 					{
@@ -1496,7 +1507,7 @@ return {
 						every = 6,
 						w = 2,
 						zone = { from = -190, to = -30, up = 40 },
-						sfx = "boss_swing",
+						sfx = "bs_olddragon_tail",
 						fx = {
 							{ clip = "fx_tail", dx = -90 },
 						},
@@ -1513,7 +1524,7 @@ return {
 						every = 11,
 						w = 2,
 						zone = { from = 0, to = 999, up = 999 },
-						sfx = "boss_boom",
+						sfx = "bs_olddragon_gust",
 						fx = {
 							{ clip = "fx_gust", dx = 60 },
 							{ clip = "fx_gust", dx = 200 },
@@ -1531,8 +1542,8 @@ return {
 						from = 0.3,
 						every = 10,
 						w = 2,
-						spots = { aim = "rand", n = 6, r = 16, up = 999, lag = 0.5, sfx = "boss_boom", fx = "fx_sky" },
-						sfx = "boss_boom",
+						spots = { aim = "rand", n = 6, r = 16, up = 999, lag = 0.5, sfx = "bs_olddragon_sky_h", fx = "fx_sky" },
+						sfx = "bs_olddragon_sky",
 						mul = 6,
 					},
 				},
@@ -1572,6 +1583,7 @@ return {
 						choke = { "death", 15 },
 					},
 				},
+				down = "bs_firstdragon_down",
 				fall = 2.4,
 				gimmick = {
 					mod = "seal",
@@ -1598,7 +1610,7 @@ return {
 					},
 					words = { moonIn = "만월까지 {t}초", moon = "만월 — 무덤돌 그림자 속으로! {t}초", moonHit = "만월의 숨", open = "심장이 열렸다 — 각성기를 심장에!", seal = "봉인 {n}/{need} · {t}초", sealOne = "{name}의 마지막 한 수!", sealed = "잔재가 다시 물 밑에 묶였다", fail = "봉인이 풀렸다 — 잔재가 날뛴다", rage = "날뛰는 잔재", pulse = "검은 맥박 — 달빛 줄기에 핏줄을 태워라!", veins = "회복 불가 · 핏줄 {n} · {t}초", burn = "핏줄이 끊어졌다", banned = "검은 핏줄이 회복을 막는다 — 달빛 줄기로!", choke = "핏줄이 다 끊어졌다 — 심장이 멎었다!", chokeLeft = "멎은 심장 · {t}초", gorge = "잔재가 {n}명의 숨을 마셨다" },
 				},
-				phase = { at = 0.5, name = "잔재의 포효", time = 1.4, push = 80, rage = 0.85, clip = "roar", fx = "fx_moonfall" },
+				phase = { at = 0.5, name = "잔재의 포효", time = 1.4, push = 80, rage = 0.85, clip = "roar", sfx = "bs_firstdragon_roar", fx = "fx_moonfall" },
 				music = "bgm_boss_firstdragon",
 				week = {
 					normal = { need = 160, lv = 160, hp = 67600, hit = 2.7, tempo = 0.85 },
@@ -1621,7 +1633,7 @@ return {
 						every = 7,
 						w = 3,
 						zone = { from = 0, to = 999, up = 70 },
-						sfx = "boss_boom",
+						sfx = "bs_firstdragon_breath",
 						fx = {
 							{ clip = "fx_breath", dx = 70, dy = 4 },
 							{ clip = "fx_breath", dx = 170, dy = 4 },
@@ -1642,7 +1654,7 @@ return {
 						w = 4,
 						zone = { from = -110, to = 110, up = 999 },
 						jumpDodge = true,
-						sfx = "boss_boom",
+						sfx = "bs_firstdragon_spike",
 						fx = {
 							{ clip = "fx_crystal", dx = -90 },
 							{ clip = "fx_crystal", dx = -45 },
@@ -1663,7 +1675,7 @@ return {
 						w = 3,
 						zone = { from = 0, to = 160, up = 28 },
 						jumpDodge = true,
-						sfx = "boss_swing",
+						sfx = "bs_firstdragon_wing",
 						fx = {
 							{ clip = "fx_wing", dx = 90 },
 						},
@@ -1678,8 +1690,8 @@ return {
 						rest = 1.1,
 						every = 8,
 						w = 2,
-						spots = { aim = "rand", n = 7, r = 16, up = 999, lag = 0.4, stay = 6, hold = 6, stayR = 10, stayUp = 40, stayMul = 0.5, sfx = "boss_boom", fx = "fx_crystal" },
-						sfx = "boss_shot",
+						spots = { aim = "rand", n = 7, r = 16, up = 999, lag = 0.4, stay = 6, hold = 6, stayR = 10, stayUp = 40, stayMul = 0.5, sfx = "bs_firstdragon_rain_h", fx = "fx_crystal" },
+						sfx = "bs_firstdragon_rain",
 						mul = 6,
 					},
 					{
@@ -1692,8 +1704,8 @@ return {
 						from = 0.5,
 						every = 9,
 						w = 2,
-						spots = { aim = "each", r = 18, up = 120, lag = 0, sfx = "boss_boom", fx = "fx_pillar" },
-						sfx = "boss_boom",
+						spots = { aim = "each", r = 18, up = 120, lag = 0, sfx = "bs_firstdragon_pillar_h", fx = "fx_pillar" },
+						sfx = "bs_firstdragon_pillar",
 						mul = 6,
 					},
 				},
@@ -1725,6 +1737,7 @@ return {
 					fall = { hold = 0.8, fade = 0.6 },
 					back = { swipe = 34, breath = 9, cast = 1, slam = 33, roar = 8, death = 31 },
 				},
+				down = "bs_blackclaw_down",
 				fall = 2.4,
 				gimmick = {
 					mod = "frost",
@@ -1741,7 +1754,7 @@ return {
 					brand = { hard = true, first = 25, every = 40, tell = 2.5, time = 12, add = 4, max = 30, beat = 2, drain = 0.04 },
 					words = { left = "왼쪽", right = "오른쪽", fire = "화톳불이 옮겨 붙었다 — {side} 화톳불로!", coldNote = "추위 {n}/{max} — 켜진 화톳불 곁에 2초", warm = "몸이 녹았다", freeze = "추위에 얼어붙었다!", prison = "얼음 감옥 — 갇힌 동료 곁에 서서 녹여라!", prisonIn = "얼음 감옥에 갇혔다!", prisonMe = "얼음 감옥 — 동료가 곁에 서면 녹는다 {t}초", prisonNote = "얼음 감옥 — 곁에 서서 녹여라 {t}초", free = "얼음이 녹았다", shatter = "얼음 감옥이 깨졌다", chill = "얼어붙음 — 걸음이 느려진다", brandTell = "발톱이 울부짖는다 — 서리 낙인이 온다!", brand = "서리 낙인 — 모두 회복을 받지 못한다", brandMe = "서리 낙인! 회복 불가 — 맞으면 길어진다", brandNote = "서리 낙인 {t}초 — 회복 불가 · 맞으면 +4초", brandAdd = "낙인이 길어졌다 +{n}초", brandOff = "서리 낙인이 풀렸다", brandWhy = "서리 낙인 — 회복을 받지 못한다" },
 				},
-				phase = { at = 0.25, name = "발톱의 포효", time = 1.4, push = 80, rage = 0.85, clip = "roar", fx = "fx_roar" },
+				phase = { at = 0.25, name = "발톱의 포효", time = 1.4, push = 80, rage = 0.85, clip = "roar", sfx = "bs_blackclaw_roar", fx = "fx_roar" },
 				music = "bgm_boss_claw",
 				week = {
 					normal = { need = 170, lv = 170, hp = 67600, hit = 2.7, tempo = 0.85 },
@@ -1764,7 +1777,7 @@ return {
 						reach = 170,
 						w = 3,
 						zone = { from = 0, to = 180, up = 28 },
-						sfx = "boss_swing",
+						sfx = "bs_blackclaw_swipe",
 						fx = {
 							{ clip = "fx_claw", dx = 90 },
 						},
@@ -1781,7 +1794,7 @@ return {
 						w = 3,
 						chill = 3,
 						zone = { from = 0, to = 999, up = 70 },
-						sfx = "boss_boom",
+						sfx = "bs_blackclaw_breath",
 						fx = {
 							{ clip = "fx_breath", dx = 70, dy = 4 },
 							{ clip = "fx_breath", dx = 170, dy = 4 },
@@ -1801,7 +1814,7 @@ return {
 						reach = 110,
 						w = 4,
 						zone = { from = -110, to = 110, up = 999 },
-						sfx = "boss_boom",
+						sfx = "bs_blackclaw_stomp",
 						fx = {
 							{ clip = "fx_spike", dx = -90 },
 							{ clip = "fx_spike", dx = -45 },
@@ -1820,8 +1833,8 @@ return {
 						rest = 1.1,
 						every = 8,
 						w = 2,
-						spots = { aim = "rand", n = 7, r = 16, up = 999, lag = 0.4, mine = true, sfx = "boss_boom", fx = "fx_icicle" },
-						sfx = "boss_shot",
+						spots = { aim = "rand", n = 7, r = 16, up = 999, lag = 0.4, mine = true, sfx = "bs_blackclaw_icicle_h", fx = "fx_icicle" },
+						sfx = "bs_blackclaw_icicle",
 						mul = 6,
 					},
 					{
@@ -1833,7 +1846,7 @@ return {
 						act = 0.5,
 						rest = 0.4,
 						zone = { from = -200, to = 0, up = 999 },
-						sfx = "boss_boom",
+						sfx = "bs_blackclaw_spikeBack",
 						fx = {
 							{ clip = "fx_spike", dx = -21 },
 							{ clip = "fx_spike", dx = -61 },
@@ -1852,7 +1865,7 @@ return {
 						act = 0.5,
 						rest = 0.8,
 						zone = { from = 0, to = 200, up = 999 },
-						sfx = "boss_boom",
+						sfx = "bs_blackclaw_spikeBack",
 						fx = {
 							{ clip = "fx_spike", dx = 21 },
 							{ clip = "fx_spike", dx = 61 },
@@ -1882,7 +1895,7 @@ return {
 						every = 10,
 						w = 2,
 						wave = { at = 60, speed = 260, range = 900, w = 40, cx = -3, up = 41, fx = "fx_avalanche" },
-						sfx = "boss_boom",
+						sfx = "bs_blackclaw_avalanche",
 						fx = {
 							{ clip = "fx_avalanche", dx = 60 },
 						},
@@ -1923,6 +1936,7 @@ return {
 						stagger = { "death", 1 },
 					},
 				},
+				down = "bs_blacktail_down",
 				fall = 2.4,
 				gimmick = {
 					mod = "sand",
@@ -1944,7 +1958,7 @@ return {
 					},
 					words = { dry = "샘이 마른다 — 양쪽 물길 돌을 함께 밟아라!", dryNote = "샘이 마른다 — 물길 돌 {n}/{need} · {t}초", wet = "물이 돌아왔다 — 꼬리가 드러났다!", flood = "샘이 말랐다 — 바닥이 꺼진다!", markIn = "검은 모래 표식 — 동료에게서 떨어져라!", markMe = "검은 모래 표식 — 동료에게서 떨어져라 {t}초" },
 				},
-				phase = { at = 0.2, name = "꼬리의 분노", time = 1.4, push = 80, rage = 0.75, clip = "roar", fx = "fx_roar" },
+				phase = { at = 0.2, name = "꼬리의 분노", time = 1.4, push = 80, rage = 0.75, clip = "roar", sfx = "bs_blacktail_roar", fx = "fx_roar" },
 				music = "bgm_boss_tail",
 				week = {
 					normal = { need = 160, lv = 160, hp = 9000, hit = 6.35 },
@@ -1967,7 +1981,7 @@ return {
 						reach = 240,
 						w = 3,
 						zone = { from = 60, to = 220, up = 999 },
-						sfx = "boss_boom",
+						sfx = "bs_blacktail_slam",
 						fx = {
 							{ clip = "fx_slam", dx = 85 },
 							{ clip = "fx_slam", dx = 140 },
@@ -1985,7 +1999,7 @@ return {
 						reach = 260,
 						w = 3,
 						zone = { from = 0, to = 260, up = 28 },
-						sfx = "boss_swing",
+						sfx = "bs_blacktail_sweep",
 						fx = {
 							{ clip = "fx_sweep", dx = 130 },
 						},
@@ -2000,8 +2014,8 @@ return {
 						rest = 1.1,
 						every = 8,
 						w = 2,
-						spots = { aim = "rand", n = 7, r = 16, up = 999, lag = 0.4, sfx = "boss_boom", fx = "fx_spike" },
-						sfx = "boss_shot",
+						spots = { aim = "rand", n = 7, r = 16, up = 999, lag = 0.4, sfx = "bs_blacktail_spikes_h", fx = "fx_spike" },
+						sfx = "bs_blacktail_spikes",
 						mul = 1.15,
 					},
 					{
@@ -2013,8 +2027,8 @@ return {
 						rest = 1.1,
 						every = 9,
 						w = 2,
-						spots = { aim = "each", r = 22, up = 40, lag = 0, sfx = "boss_boom", fx = "fx_pit" },
-						sfx = "boss_boom",
+						spots = { aim = "each", r = 22, up = 40, lag = 0, sfx = "bs_blacktail_pit_h", fx = "fx_pit" },
+						sfx = "bs_blacktail_pit",
 						mul = 1.55,
 					},
 					{
@@ -2038,8 +2052,8 @@ return {
 						tell = 1.2,
 						act = 0.5,
 						rest = 1,
-						spots = { aim = "far", r = 28, up = 120, lag = 0, sfx = "boss_boom", fx = "fx_rise" },
-						sfx = "boss_boom",
+						spots = { aim = "far", r = 28, up = 120, lag = 0, sfx = "bs_blacktail_rise_h", fx = "fx_rise" },
+						sfx = "bs_blacktail_rise",
 						mul = 1.75,
 					},
 					{
@@ -2062,7 +2076,7 @@ return {
 						every = 10,
 						w = 2,
 						wave = { at = 60, speed = 240, range = 900, w = 28, cx = -2, up = 48, fx = "fx_storm" },
-						sfx = "boss_boom",
+						sfx = "bs_blacktail_storm",
 						fx = {
 							{ clip = "fx_storm", dx = 60 },
 						},
@@ -2102,6 +2116,7 @@ return {
 						stagger = { "death", 5 },
 					},
 				},
+				down = "bs_sandwhale_down",
 				fall = 2.4,
 				gimmick = {
 					mod = "whale",
@@ -2117,7 +2132,7 @@ return {
 					},
 					words = { choke = "숨구멍이 막혔다 — 발판에 올라 숨구멍을 쳐라!", chokeNote = "숨구멍이 막혔다 — 발판에 올라 쳐라 · 검은 모래 {n}% · {t}초", clear = "숨을 토했다 — 휘청!", burst = "검은 물보라!" },
 				},
-				phase = { at = 0.5, name = "고래의 노래", time = 1.4, push = 60, rage = 0.8, clip = "roar", fx = "fx_roar" },
+				phase = { at = 0.5, name = "고래의 노래", time = 1.4, push = 60, rage = 0.8, clip = "roar", sfx = "bs_sandwhale_roar", fx = "fx_roar" },
 				music = "bgm_boss_whale",
 				week = {
 					normal = { need = 162, lv = 164, hp = 80, hit = 1.3 },
@@ -2140,7 +2155,7 @@ return {
 						reach = 230,
 						w = 3,
 						zone = { from = 40, to = 210, up = 999 },
-						sfx = "boss_boom",
+						sfx = "bs_sandwhale_slam",
 						fx = {
 							{ clip = "fx_slam", dx = 90 },
 							{ clip = "fx_slam", dx = 165 },
@@ -2156,8 +2171,8 @@ return {
 						rest = 1,
 						every = 7,
 						w = 2,
-						spots = { aim = "each", r = 18, up = 200, lag = 0, sfx = "boss_boom", fx = "fx_spout" },
-						sfx = "boss_boom",
+						spots = { aim = "each", r = 18, up = 200, lag = 0, sfx = "bs_sandwhale_spout_h", fx = "fx_spout" },
+						sfx = "bs_sandwhale_spout",
 						mul = 6,
 					},
 					{
@@ -2170,7 +2185,7 @@ return {
 						every = 8,
 						w = 2,
 						wave = { at = 50, speed = 230, range = 760, w = 30, cx = 0, up = 34, fx = "fx_swell" },
-						sfx = "boss_boom",
+						sfx = "bs_sandwhale_swell",
 						fx = {
 							{ clip = "fx_slam", dx = 40 },
 						},
@@ -2187,7 +2202,7 @@ return {
 						every = 6,
 						w = 2,
 						zone = { from = 0, to = 130, up = 70 },
-						sfx = "boss_slam",
+						sfx = "bs_sandwhale_bite",
 						fx = {
 							{ clip = "fx_bite", dx = 70 },
 						},
@@ -2205,7 +2220,7 @@ return {
 						w = 2,
 						leap = { time = 0.8, peak = 70, aim = 40 },
 						zone = { from = -70, to = 110, up = 80 },
-						sfx = "boss_boom",
+						sfx = "bs_sandwhale_breach",
 						fx = {
 							{ clip = "fx_breach", dx = 20 },
 						},
@@ -2222,7 +2237,7 @@ return {
 						every = 10,
 						w = 2,
 						wave = { at = 40, speed = 210, range = 700, w = 30, cx = 0, up = 34, n = 3, gap = 0.7, fx = "fx_swell" },
-						sfx = "boss_boom",
+						sfx = "bs_sandwhale_song",
 						fx = {
 							{ clip = "fx_roar", dx = 0 },
 						},
@@ -2258,6 +2273,7 @@ return {
 					fall = { hold = 0.8, fade = 0.6 },
 					back = { slam = 28, sweep = 28, cast = 33, dig = 4, dash = 28, roar = 33, death = 26 },
 				},
+				down = "bs_sandcolossus_down",
 				fall = 2.4,
 				gimmick = {
 					mod = "cart",
@@ -2275,7 +2291,7 @@ return {
 					},
 					words = { carts = "모래 수레꾼이 온다 — 거상에게 닿기 전에 쓰러뜨려라!", fix = "모래 갑옷 {n}겹!", armorNote = "모래 갑옷 {n}겹 — 받는 피해가 줄었다 · {t}초", crack = "거상의 몸에 금이 갔다!", crackNote = "금이 갔다 — 받는 피해가 늘었다 · {t}초" },
 				},
-				phase = { at = 0.5, name = "붉은 표식의 불", time = 1.4, push = 60, rage = 0.8, clip = "roar", fx = "fx_roar" },
+				phase = { at = 0.5, name = "붉은 표식의 불", time = 1.4, push = 60, rage = 0.8, clip = "roar", sfx = "bs_sandcolossus_roar", fx = "fx_roar" },
 				music = "bgm_boss_colossus",
 				week = {
 					normal = { need = 166, lv = 168, hp = 80, hit = 1.3 },
@@ -2298,7 +2314,7 @@ return {
 						reach = 200,
 						w = 3,
 						zone = { from = 30, to = 170, up = 999 },
-						sfx = "boss_boom",
+						sfx = "bs_sandcolossus_slam",
 						fx = {
 							{ clip = "fx_slam", dx = 70 },
 							{ clip = "fx_slam", dx = 140 },
@@ -2315,7 +2331,7 @@ return {
 						reach = 240,
 						w = 3,
 						zone = { from = 0, to = 220, up = 28 },
-						sfx = "boss_slam",
+						sfx = "bs_sandcolossus_sweep",
 						fx = {
 							{ clip = "fx_sweep", dx = 110 },
 						},
@@ -2330,8 +2346,8 @@ return {
 						rest = 1.1,
 						every = 8,
 						w = 2,
-						spots = { aim = "rand", n = 6, r = 16, up = 999, lag = 0.5, sfx = "boss_boom", fx = "fx_dump" },
-						sfx = "boss_shot",
+						spots = { aim = "rand", n = 6, r = 16, up = 999, lag = 0.5, sfx = "bs_sandcolossus_dump_h", fx = "fx_dump" },
+						sfx = "bs_sandcolossus_dump",
 						mul = 5,
 					},
 					{
@@ -2343,8 +2359,8 @@ return {
 						rest = 1.1,
 						every = 8,
 						w = 2,
-						spots = { aim = "row", n = 4, start = 70, gap = 64, lag = 0.3, r = 16, up = 120, sfx = "boss_boom", fx = "fx_dig" },
-						sfx = "boss_boom",
+						spots = { aim = "row", n = 4, start = 70, gap = 64, lag = 0.3, r = 16, up = 120, sfx = "bs_sandcolossus_dig_h", fx = "fx_dig" },
+						sfx = "bs_sandcolossus_dig",
 						mul = 6,
 					},
 					{
@@ -2357,8 +2373,8 @@ return {
 						far = 120,
 						every = 9,
 						w = 2,
-						dash = { speed = 240, up = 30 },
-						sfx = "boss_boom",
+						dash = { speed = 240, up = 30, sfx = "bs_sandcolossus_push_c" },
+						sfx = "bs_sandcolossus_push",
 						fx = {
 							{ clip = "fx_push", dx = 50 },
 						},
@@ -2375,7 +2391,7 @@ return {
 						every = 10,
 						w = 2,
 						zone = { from = -999, to = 999, up = 14 },
-						sfx = "boss_boom",
+						sfx = "bs_sandcolossus_glare",
 						fx = {
 							{ clip = "fx_glare", dx = -240 },
 							{ clip = "fx_glare", dx = -120 },
@@ -2432,6 +2448,7 @@ return {
 					},
 					back = { spawn = 1, slamL = 2, palmL = 2, flickL = 1, throwR = 2, boil = 8, stagger = 4, shift2 = 1, spawn2 = 1, slamR = 2, grabR = 2, grab = 8, throwR2 = 1, fount = 2, boil2 = 8, stagger2 = 4, shift3 = 1, spawn3 = 1, flinch = 3, flinchL = 3, flinchR = 3, pulse = 3, boil3 = 2, stagger3 = 1, sink = 1, under = 1, rise = 1 },
 				},
+				down = "bs_lavagiant_down",
 				fall = 4.3,
 				mark = "lava",
 				gimmick = {
@@ -2546,7 +2563,7 @@ return {
 					words = { vents = "대분화까지", ventsOk = "숨이 막혔다! 휘청!", wipe = "대분화!", flood = "용암이 차오른다 — 발판으로!", heart = "심장이 튀어나왔다!", heartOk = "심장을 깼다!", heartMiss = "심장이 돌아갔다…", grab = "움켜쥐었다!", free = "풀려났다!", thrown = "내던졌다!", crush = "짓눌렸다!", armL = "왼팔이 굴 밖으로 물러났다!", armR = "오른팔이 굴 밖으로 물러났다!" },
 				},
 				fixed = true,
-				phase = { at = 0.1, name = "거인의 분노", time = 1.2, push = 0, rage = 0.75, clip = "boil", fx = "fx_geyser" },
+				phase = { at = 0.1, name = "거인의 분노", time = 1.2, push = 0, rage = 0.75, clip = "boil", sfx = "bs_lavagiant_roar", fx = "fx_geyser" },
 				music = "bgm_boss_lava",
 				week = {
 					normal = { need = 120, lv = 150, hp = 9000, hit = 1.3 },
@@ -2570,7 +2587,7 @@ return {
 						rest = 0.48,
 						w = 3,
 						zone = { from = 130, to = 260, up = 70 },
-						sfx = "boss_swing",
+						sfx = "bs_lavagiant_slamL",
 						fx = {
 							{ clip = "fx_slam", dx = 195 },
 						},
@@ -2587,7 +2604,7 @@ return {
 						rest = 0.48,
 						w = 3,
 						zone = { from = 0, to = 400, up = 16 },
-						sfx = "boss_swing",
+						sfx = "bs_lavagiant_palmL",
 						fx = {
 							{ clip = "fx_smear", dx = 180 },
 							{ clip = "fx_smear", dx = 270 },
@@ -2607,8 +2624,8 @@ return {
 						w = 2,
 						every = 4,
 						flood = true,
-						spots = { aim = "each", r = 14, up = 50, lag = 0.15, sfx = "boss_boom", fx = "fx_splash" },
-						sfx = "boss_shot",
+						spots = { aim = "each", r = 14, up = 50, lag = 0.15, sfx = "bs_lavagiant_flickL_h", fx = "fx_splash" },
+						sfx = "bs_lavagiant_flickL",
 						mul = 1.15,
 					},
 					{
@@ -2623,8 +2640,8 @@ return {
 						w = 2,
 						every = 5,
 						flood = true,
-						spots = { aim = "each", r = 16, up = 60, lag = 0.2, sfx = "boss_boom", fx = "fx_splash" },
-						sfx = "boss_shot",
+						spots = { aim = "each", r = 16, up = 60, lag = 0.2, sfx = "bs_lavagiant_magma_h", fx = "fx_splash" },
+						sfx = "bs_lavagiant_magma",
 						mul = 1.15,
 					},
 					{
@@ -2652,8 +2669,8 @@ return {
 						w = 2,
 						every = 8,
 						flood = true,
-						spots = { aim = "rand", n = 6, r = 16, up = 60, lag = 0.6, sfx = "boss_boom", fx = "fx_splash" },
-						sfx = "boss_shot",
+						spots = { aim = "rand", n = 6, r = 16, up = 60, lag = 0.6, sfx = "bs_lavagiant_magma_h", fx = "fx_splash" },
+						sfx = "bs_lavagiant_magma",
 						mul = 1.15,
 					},
 					{
@@ -2670,7 +2687,7 @@ return {
 						every = 9,
 						zone = { from = 0, to = 400, up = 16 },
 						pull = { to = 190 },
-						sfx = "boss_swing",
+						sfx = "bs_lavagiant_scrape",
 						fx = {
 							{ clip = "fx_smear", dx = 180 },
 							{ clip = "fx_smear", dx = 270 },
@@ -2690,7 +2707,7 @@ return {
 						w = 3,
 						zone = { from = 130, to = 260, up = 70 },
 						wave = { at = 260, speed = 200, range = 260, w = 20, cx = -1, up = 10, dir = "front", fx = "fx_wave" },
-						sfx = "boss_swing",
+						sfx = "bs_lavagiant_slamR",
 						fx = {
 							{ clip = "fx_slam", dx = 195 },
 						},
@@ -2707,7 +2724,7 @@ return {
 						act = 0.7,
 						rest = 0.48,
 						zone = { from = 190, to = 320, up = 70 },
-						sfx = "boss_swing",
+						sfx = "bs_lavagiant_slamR",
 						fx = {
 							{ clip = "fx_slam", dx = 255 },
 						},
@@ -2734,6 +2751,7 @@ return {
 							kill = true,
 							at = { 185, 100 },
 						},
+						sfx = "bs_lavagiant_grab",
 						fx = {
 							{ clip = "fx_splash", dx = 185, dy = 100 },
 						},
@@ -2751,9 +2769,9 @@ return {
 						w = 2,
 						every = 6,
 						flood = true,
-						spots = { aim = "far", r = 18, up = 50, sfx = "boss_boom", fx = "fx_splash" },
+						spots = { aim = "far", r = 18, up = 50, sfx = "bs_lavagiant_rock_h", fx = "fx_splash" },
 						roll = { speed = 160, range = 200, w = 12, up = 18 },
-						sfx = "boss_shot",
+						sfx = "bs_lavagiant_rock",
 						mul = 1.35,
 					},
 					{
@@ -2767,8 +2785,8 @@ return {
 						rest = 0.54,
 						w = 2,
 						every = 6,
-						spots = { aim = "row", n = 3, start = 250, gap = 70, lag = 0.35, r = 16, up = 200, sfx = "boss_boom", fx = "fx_geyser" },
-						sfx = "boss_shot",
+						spots = { aim = "row", n = 3, start = 250, gap = 70, lag = 0.35, r = 16, up = 200, sfx = "bs_lavagiant_fount_h", fx = "fx_geyser" },
+						sfx = "bs_lavagiant_fount",
 						mul = 1.35,
 					},
 					{
@@ -2793,6 +2811,7 @@ return {
 							kill = true,
 							at = { 185, 100 },
 						},
+						sfx = "bs_lavagiant_grab",
 						fx = {
 							{ clip = "fx_splash", dx = 185, dy = 100 },
 						},
@@ -2832,8 +2851,8 @@ return {
 						w = 3,
 						every = 4,
 						flood = true,
-						spots = { aim = "rand", n = 8, r = 14, up = 999, lag = 0.6, sfx = "boss_boom", fx = "fx_sky" },
-						sfx = "boss_shot",
+						spots = { aim = "rand", n = 8, r = 14, up = 999, lag = 0.6, sfx = "bs_lavagiant_sky_h", fx = "fx_sky" },
+						sfx = "bs_lavagiant_sky",
 						mul = 2.6,
 					},
 					{
@@ -2847,8 +2866,8 @@ return {
 						w = 2,
 						every = 5,
 						flood = true,
-						spots = { aim = "each", r = 16, up = 240, lag = 0, sfx = "boss_boom", fx = "fx_geyser" },
-						sfx = "boss_shot",
+						spots = { aim = "each", r = 16, up = 240, lag = 0, sfx = "bs_lavagiant_pillar_h", fx = "fx_geyser" },
+						sfx = "bs_lavagiant_pillar",
 						mul = 2.6,
 					},
 					{
@@ -2862,8 +2881,8 @@ return {
 						w = 2,
 						every = 6,
 						flood = true,
-						spots = { aim = "rand", n = 6, r = 16, up = 60, lag = 0.7, sfx = "boss_boom", fx = "fx_splash" },
-						sfx = "boss_shot",
+						spots = { aim = "rand", n = 6, r = 16, up = 60, lag = 0.7, sfx = "bs_lavagiant_rain_h", fx = "fx_splash" },
+						sfx = "bs_lavagiant_rain",
 						mul = 2.6,
 					},
 					{
@@ -2877,7 +2896,7 @@ return {
 						w = 2,
 						every = 5,
 						wave = { at = 40, speed = 220, range = 380, w = 20, cx = -1, up = 10, n = 3, gap = 0.8, fx = "fx_wave" },
-						sfx = "boss_slam",
+						sfx = "bs_lavagiant_pulse",
 						fx = {
 							{ clip = "fx_slam", dx = 0 },
 						},
@@ -2895,7 +2914,7 @@ return {
 						w = 2,
 						every = 5,
 						zone = { from = -16, to = 999, up = 999 },
-						sfx = "boss_boom",
+						sfx = "bs_lavagiant_halfR",
 						fx = {
 							{ clip = "fx_erupt", dx = 8 },
 							{ clip = "fx_erupt", dx = 56 },
@@ -2918,7 +2937,7 @@ return {
 						w = 2,
 						every = 5,
 						zone = { from = -16, to = 999, up = 999 },
-						sfx = "boss_boom",
+						sfx = "bs_lavagiant_halfR",
 						fx = {
 							{ clip = "fx_erupt", dx = 8 },
 							{ clip = "fx_erupt", dx = 56 },
@@ -2940,7 +2959,7 @@ return {
 						w = 2,
 						every = 6,
 						zone = { from = -999, to = 999, up = 14 },
-						sfx = "boss_boom",
+						sfx = "bs_lavagiant_floor",
 						fx = {
 							{ clip = "fx_floor", dx = -224 },
 							{ clip = "fx_floor", dx = -160 },
@@ -2970,7 +2989,7 @@ return {
 							hi = 999,
 							lines = { 58, 106 },
 						},
-						sfx = "boss_boom",
+						sfx = "bs_lavagiant_lines",
 						fx = {
 							{ clip = "fx_laser", dx = 0, dy = 58 },
 							{ clip = "fx_laser", dx = 0, dy = 106 },
@@ -3001,8 +3020,8 @@ return {
 						w = 3,
 						every = 4,
 						flood = true,
-						spots = { aim = "rand", n = 10, r = 14, up = 999, lag = 0.5, sfx = "boss_boom", fx = "fx_sky" },
-						sfx = "boss_shot",
+						spots = { aim = "rand", n = 10, r = 14, up = 999, lag = 0.5, sfx = "bs_lavagiant_sky_h", fx = "fx_sky" },
+						sfx = "bs_lavagiant_sky",
 						mul = 2.6,
 					},
 					{
@@ -3085,6 +3104,7 @@ return {
 						stagger = { "death", 10 },
 					},
 				},
+				down = "bs_blackhorn_down",
 				fall = 2.4,
 				gimmick = {
 					mod = "root",
@@ -3106,7 +3126,7 @@ return {
 					},
 					words = { bind = "검은 뿔이 울부짖는다 — 솟은 뿌리를 밟아 다시 감아라!", bindNote = "뿌리 다시 감기 — 뿌리 {n}/{need} · {t}초", bound = "뿌리가 뿔을 다시 감았다 — 검은 뿔이 휘청인다!", cry = "검은 울음 — 뿌리가 끊겼다!", brandIn = "붉은 낙인 — 낙인 찍힌 동료 곁으로 모여라!", brandMe = "붉은 낙인 — 동료와 함께 맞아라 {t}초", burst = "붉은 낙인 — {n}명이 나눠 맞았다", banWhy = "붉은 낙인 — 회복을 받지 못한다" },
 				},
-				phase = { at = 0.2, name = "뿔의 분노", time = 1.4, push = 80, rage = 0.75, clip = "roar", fx = "fx_roar" },
+				phase = { at = 0.2, name = "뿔의 분노", time = 1.4, push = 80, rage = 0.75, clip = "roar", sfx = "bs_blackhorn_roar", fx = "fx_roar" },
 				music = "bgm_boss_horn",
 				week = {
 					normal = { need = 190, lv = 190, hp = 67600, hit = 2.7, tempo = 0.85 },
@@ -3129,7 +3149,7 @@ return {
 						reach = 200,
 						w = 3,
 						zone = { from = 0, to = 200, up = 999 },
-						sfx = "boss_slam",
+						sfx = "bs_blackhorn_gore",
 						fx = {
 							{ clip = "fx_gore", dx = 70 },
 							{ clip = "fx_gore", dx = 150 },
@@ -3146,7 +3166,7 @@ return {
 						reach = 120,
 						w = 3,
 						zone = { from = -30, to = 130, up = 999 },
-						sfx = "boss_slam",
+						sfx = "bs_blackhorn_upper",
 						mul = 7,
 					},
 					{
@@ -3160,10 +3180,11 @@ return {
 						dash = {
 							speed = 300,
 							up = 30,
+							sfx = "bs_blackhorn_charge_c",
 							trail = { clip = "fx_jump", every = 0.16, dx = -40 },
 							crash = { clip = "fx_land", dx = 45 },
 						},
-						sfx = "boss_swing",
+						sfx = "bs_blackhorn_charge",
 						mul = 8,
 					},
 					{ id = "stuck", name = "박힌 뿔", only = true, still = true, clip = "stuck", tell = 0.4, act = 2.6, rest = 0.8, mul = 0 },
@@ -3189,7 +3210,7 @@ return {
 						w = 2,
 						leap = { time = 0.7, peak = 80, aim = 0, fx = "fx_jump" },
 						zone = { from = -70, to = 70, up = 40 },
-						sfx = "boss_boom",
+						sfx = "bs_blackhorn_leap",
 						fx = {
 							{ clip = "fx_land", dx = -35 },
 							{ clip = "fx_land", dx = 35 },
@@ -3218,7 +3239,7 @@ return {
 						w = 2,
 						leap = { time = 0.7, peak = 80, aim = 0, fx = "fx_jump" },
 						wave = { at = 0, speed = 240, range = 600, w = 28, cx = 0, up = 50, fx = "fx_gale" },
-						sfx = "boss_boom",
+						sfx = "bs_blackhorn_quake",
 						fx = {
 							{ clip = "fx_land", dx = 0 },
 						},
@@ -3257,6 +3278,7 @@ return {
 					},
 					back = { slash = 8, dive = 9, blade = 9, gust = 11, soar = 12, crash = 6, roar = 15, death = 6 },
 				},
+				down = "bs_blackwing_down",
 				fall = 3.27,
 				gimmick = {
 					mod = "wing",
@@ -3279,7 +3301,7 @@ return {
 					},
 					words = { eye = "검은 날개가 하늘로 솟는다 — 폭풍의 눈 안으로!", eyeNote = "폭풍의 눈 — {t}초", out = "폭풍 — 눈 밖에 있었다", crash = "폭풍이 걷혔다 — 검은 날개가 떨어져 휘청인다!", laneIn = "검은 깃 — 깃이 꽂힌 동료와 다른 쪽으로!", laneMe = "검은 깃 — 동료가 없는 쪽으로 {t}초", gust = "검은 깃 바람길 — {n}명이 휩쓸렸다" },
 				},
-				phase = { at = 0.2, name = "날개의 분노", time = 1.4, push = 80, rage = 0.75, clip = "roar", fx = "fx_roar" },
+				phase = { at = 0.2, name = "날개의 분노", time = 1.4, push = 80, rage = 0.75, clip = "roar", sfx = "bs_blackwing_roar", fx = "fx_roar" },
 				music = "bgm_boss_wing",
 				week = {
 					normal = { need = 180, lv = 180, hp = 67600, hit = 2.7, tempo = 0.85 },
@@ -3302,7 +3324,7 @@ return {
 						reach = 130,
 						w = 3,
 						zone = { from = -40, to = 150, up = 36 },
-						sfx = "boss_slam",
+						sfx = "bs_blackwing_slash",
 						fx = {
 							{ clip = "fx_slash", dx = 20 },
 							{ clip = "fx_slash", dx = 100 },
@@ -3321,7 +3343,7 @@ return {
 						w = 2,
 						leap = { time = 1, peak = 150, aim = 0, fx = "fx_rise" },
 						zone = { from = -55, to = 55, up = 999 },
-						sfx = "boss_boom",
+						sfx = "bs_blackwing_dive",
 						fx = {
 							{ clip = "fx_dive", dx = -28 },
 							{ clip = "fx_dive", dx = 28 },
@@ -3339,7 +3361,7 @@ return {
 						every = 7,
 						w = 3,
 						wave = { at = 60, speed = 260, range = 640, w = 25, lift = 24, up = 49, fly = 38, dir = "front", n = 3, gap = 0.35, fx = "fx_blade" },
-						sfx = "boss_shot",
+						sfx = "bs_blackwing_blades",
 						mul = 6,
 					},
 					{
@@ -3352,7 +3374,7 @@ return {
 						every = 9,
 						w = 2,
 						wave = { at = 0, speed = 220, range = 640, w = 33, cx = 0, up = 38, fx = "fx_gust" },
-						sfx = "boss_boom",
+						sfx = "bs_blackwing_gust",
 						mul = 7,
 					},
 					{

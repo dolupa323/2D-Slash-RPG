@@ -583,7 +583,7 @@ do
 	for _, k in sounds do
 		heard[k] = true
 	end
-	for _, k in { "boss_boom", "boss_glass", "boss_smoke", "boss_shot" } do
+	for _, k in { "bs_thiefboss_g_boom", "bs_thiefboss_g_jar", "bs_thiefboss_smoke", "bs_thiefboss_bombs" } do -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: 모두가 쓰는 boss_boom · glass · smoke · shot)
 		expect(heard[k], "기믹의 소리 " .. k)
 	end
 	-- 치는 순간의 소리: 갈고리 베기(예고 → 침) = 휘두르기 · 큰 불단지 = 터짐 · 쓰러짐
@@ -595,7 +595,7 @@ do
 		v3:update(t9)
 		bv:update(0.016)
 	end
-	eq(table.concat(sounds, " "), "boss_swing boss_boom boss_down", "보스의 소리: 갈고리 베기 = 휘두르기 · 큰 불단지 = 터짐 · 쓰러짐")
-	eq(P.slash.sfx, "boss_swing", "패턴에 소리가 적혀 온다(공방 bosses.js BOSS_SFX)")
-	eq(P.carpet.spots.sfx, "boss_boom", "표시된 자리가 터질 때의 소리")
+	eq(table.concat(sounds, " "), "bs_thiefboss_slash bs_thiefboss_bigjar bs_thiefboss_down", "보스의 소리: 갈고리 베기 · 큰 불단지 · 쓰러짐 — 패턴마다 제 소리(S758)")
+	eq(P.slash.sfx, "bs_thiefboss_slash", "패턴에 소리가 적혀 온다(공방 bosses.js bossSnd — S758)")
+	eq(P.carpet.spots.sfx, "bs_thiefboss_carpet_h", "표시된 자리가 터질 때의 소리(그 패턴의 _h — S758)")
 end

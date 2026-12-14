@@ -147,7 +147,7 @@ end
 -- mobs = 그 장면의 졸개 그림(mobsView) · cast = 기술의 이펙트를 돌리는 것(cast.fx = 이펙트 한 벌 · 화면 흔들기) · effects = 장면의 효과(잔상) · scene = 장면 자료(bosses의 range = 내달리기의 끝)
 --  hooks = { push(x, dist) } — 보스가 포효할 때 부른다(x = 보스의 자리 · dist = 밀어내는 거리): 내 캐릭터가 가까이 있으면 밀려난다(boot.luau)
 --   · sfx(이름) — 보스의 소리(2026-10-28 — 사용자: "모든 보스가 소리가없어서 심심해"): 치는 순간(패턴의 sfx) · 표시된 자리가 터질 때(spots.sfx) · 포효 · 벽에 부딪침 · 쓰러짐
---     이름은 공방 design/bosses.js의 BOSS_SFX · 소리 파일은 design/music.js의 boss_*
+--     이름은 공방 design/bosses.js의 bossSnd — bs_<보스>_<패턴>(_h 터짐 · _c 벽) · bs_<보스>_roar · _down · 기믹 _g_*(2026-12-14 S758 — 그 앞: 모든 보스가 boss_* 여덟 개를 돌려 썼다) · 소리 파일은 design/aetherSound.js의 BOSS_SND_SFX
 --          music(곡의 이름표 또는 nil) — 보스가 나타나 그 곡으로 바꿀 때 · 쓰러지거나 사라져 맵의 곡으로 돌아갈 때(nil)
 -- 보스의 소리 하나(hooks.sfx가 없으면 조용하다 — 시험)
 function BossView:sound(k: string?)
@@ -311,11 +311,11 @@ function BossView:update(dt: number)
 		elseif b.state == "dash" and m.state ~= "dash" and m.state ~= "gone" and m.state ~= "dead" then
 			-- 내달리기가 끝났다(벽에 닿았다)
 			BossFx.crash(self.fx, who, b.dashP, m.toX, y, m.dir, self.shake)
-			self:sound("boss_slam")
+			self:sound(if b.dashP and b.dashP.dash and b.dashP.dash.sfx then b.dashP.dash.sfx else "boss_slam") -- 그 보스 · 그 돌진의 부딪는 소리(2026-12-14 S758 — 그 앞: 모든 보스가 boss_slam)
 		elseif m.state == "roar" and b.state ~= "roar" then
 			-- 체력 구간의 포효: 큰 고리와 긴 흔들림 — 가까이 있는 내 캐릭터는 밀려난다
 			BossFx.roar(self.fx, who, S, m.toX, y, self.shake)
-			self:sound("boss_roar")
+			self:sound(if S.phase and S.phase.sfx then S.phase.sfx else "boss_roar") -- 그 보스의 포효(S758)
 			if self.hooks.push and S.phase then
 				self.hooks.push(m.toX, S.phase.push)
 			end
@@ -355,7 +355,7 @@ function BossView:update(dt: number)
 			end
 		end
 		if m.state == "dead" and b.state ~= "dead" and b.state ~= nil then
-			self:sound("boss_down") -- 쓰러졌다
+			self:sound(S.down or "boss_down") -- 쓰러졌다(그 보스의 소리 — S758)
 		end
 		b.state, b.pat = m.state, pat
 		if m.state ~= "gone" and m.state ~= "dead" then
