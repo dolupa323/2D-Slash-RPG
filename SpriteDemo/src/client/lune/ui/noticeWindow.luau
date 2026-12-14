@@ -51,7 +51,13 @@ function NoticeWindow.layout(text: string, width: number): ({ any }, number)
 			for _ in string.gmatch(wrapped, "\n") do
 				n += 1
 			end
-			local kind = if string.find(t, "Pixel RPG", 1, true) then "head" elseif SECTION[t] then "section" else "text" -- (머리 = 「[Pixel RPG] 달의계승자 업데이트 안내」 줄)
+			-- 갈래 제목 앞의 표(2026-12-15 S764 — 12-03 뒤 공지는 「● 새로운 시스템」 · 「● 길드 보스」처럼 표를 붙여 적었다:
+			--  표로 시작하는 줄은 모두 갈래 제목(본문의 항목은 「- 」로 적는다) · 글은 쓴 그대로)
+			local marked = false
+			for _, mark in { "● ", "■ " } do
+				marked = marked or string.sub(t, 1, #mark) == mark
+			end
+			local kind = if string.find(t, "Pixel RPG", 1, true) then "head" elseif marked or SECTION[t] then "section" else "text" -- (머리 = 「[Pixel RPG] 달의계승자 업데이트 안내」 줄)
 			table.insert(out, { text = t, kind = kind, lines = n, y = y })
 			y += n * S.line + (if kind == "section" then 4 else 0)
 		end
