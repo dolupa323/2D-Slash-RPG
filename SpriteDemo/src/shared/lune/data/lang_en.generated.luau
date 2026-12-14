@@ -9934,5 +9934,6 @@ return {
 		["해태의 빈터로 들어간다"] = "Entering the Haetae's Glade",
 		["해태의 빈터로 들어가는 중…"] = "Entering the Haetae's Glade…",
 		["해태 앞에서 가장 큰 힘을 보인 길드의 이름이 새겨져 있다."] = "Carved here are the guilds that showed the greatest strength before the Golden Bell Haetae.",
+		["@short 장신구"] = "Acc.",
 	},
 }

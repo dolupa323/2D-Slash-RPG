@@ -86,6 +86,7 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 	local me0 = ctx.me()
 	local tab = "buy"
 	local cat, class = "weapon", if me0 then me0.class else "axion"
+	local part = (View.accParts()[1] or { id = "" }).id -- 장신구 분류에서 고른 부위(S750 — 장부는 부위마다)
 	local rows, trades = {}, {} -- 구매 탭의 목록 · 시세(서버가 준 것)
 	local mine = {} -- 내 것(판매 · 완료 탭이 나눠 쓴다)
 	local used, max = 0, M.slots
@@ -106,7 +107,7 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 		return serverNow + math.floor(os.clock() - gotAt)
 	end
 	local function board(): string
-		return View.board(cat, class)
+		return View.board(cat, class, part)
 	end
 
 	local paint -- 아래에서 정한다: 단추의 쓸 수 있음 · 지갑 · 알림 줄
@@ -268,17 +269,23 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 		end
 		call("browse", board(), force == true)
 	end
+	local classButton -- (아래에서 만든다 — 분류를 바꾸면 그 글을 바꾼다)
+	local function pickName(): string -- 그 단추의 글: 무기 = 직업 · 장신구 = 부위
+		return if cat == "acc" then View.partName(part) else View.className(class)
+	end
+	local catW, catGap = View.catSize(S, #cats) -- (S750 — 장신구가 들어와 여덟: 한 줄에 들게 좁힌다)
 	for i, c in cats do
-		catButtons[i] = Ui.button(header, c.name, (i - 1) * (S.catW + S.catGap), 0, S.catW, function()
+		catButtons[i] = Ui.button(header, c.name, (i - 1) * (catW + catGap), 0, catW, function()
 			if cat ~= c.id then
 				cat = c.id
+				classButton:setText(pickName())
 				reload(false)
 			end
 		end, { h = S.catH })
 	end
 	-- 무기의 직업(2026-11-13 — 누를 때마다 다음 직업으로 바뀌던 것을 펼침 목록으로: 단추 = 지금 직업 + 아래 화살 · 누르면 바로 아래에 다섯 직업이 모두(고른 것 민트) ·
-	--  고르면 닫힌다 · 목록 밖(창 안)을 누르거나 단추를 다시 누르면 닫힌다)
-	local classX = #cats * (S.catW + S.catGap)
+	--  고르면 닫힌다 · 목록 밖(창 안)을 누르거나 단추를 다시 누르면 닫힌다). 장신구 분류에서는 같은 자리의 같은 단추가 부위(목걸이 · 반지 …)를 고른다(S750)
+	local classX = #cats * (catW + catGap)
 	local classList: Frame? = nil
 	local function closeClassList()
 		if classList then
@@ -286,13 +293,13 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 			classList = nil
 		end
 	end
-	local classButton
-	classButton = Ui.button(header, View.className(class), classX, 0, S.classW, function()
+	classButton = Ui.button(header, pickName(), classX, 0, S.classW, function()
 		if classList then
 			closeClassList()
 			return
 		end
-		local list = View.classList()
+		local acc = cat == "acc"
+		local list = if acc then View.accParts() else View.classList()
 		local rowH = S.catH + 2
 		local holder = Ui.group(body, 0, 0, w, h, "ClassPick")
 		holder.ZIndex = 40
@@ -304,13 +311,17 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 		for i, c in list do
 			local b = Ui.button(panel, c.name, 3, 3 + (i - 1) * rowH, S.classW - 6, function()
 				closeClassList()
-				if class ~= c.id then
+				if acc and part ~= c.id then
+					part = c.id
+					classButton:setText(pickName())
+					reload(false)
+				elseif not acc and class ~= c.id then
 					class = c.id
-					classButton:setText(View.className(class))
+					classButton:setText(pickName())
 					reload(false)
 				end
-			end, { h = S.catH, main = c.id == class })
-			b.frame.Name = "Class_" .. c.id
+			end, { h = S.catH, main = c.id == (if acc then part else class) })
+			b.frame.Name = (if acc then "Part_" else "Class_") .. c.id
 		end
 		classList = holder
 	end, { h = S.catH })
@@ -778,9 +789,9 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 			catButtons[i]:setMain(c.id == cat)
 			catButtons[i]:setEnabled(not busy)
 		end
-		classButton.frame.Visible = cat == "weapon"
+		classButton.frame.Visible = cat == "weapon" or cat == "acc"
 		classButton:setEnabled(not busy)
-		if busy or cat ~= "weapon" or (tab ~= "buy" and tab ~= "log") then
+		if busy or (cat ~= "weapon" and cat ~= "acc") or (tab ~= "buy" and tab ~= "log") then
 			closeClassList()
 		end
 		refresh:setEnabled(not busy)

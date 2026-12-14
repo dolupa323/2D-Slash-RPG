@@ -42,6 +42,20 @@ local function whole(v: any, lo: number, hi: number): boolean
 	return typeof(v) == "number" and v == math.floor(v) and v >= lo and v <= hi
 end
 
+-- 장부가 있는 장비 부위: 무기 · 방어구(D.GEAR) + 장신구(D.SLOTS에서 D.GEAR에 없는 것 — 목걸이 · 반지 · 귀걸이 · 허리띠 · 견장 · 눈장식 · 얼굴 장식 · 훈장).
+--  2026-12-14 S750 사용자 "지금 경매장에서 장신구류 거래가 불가능한데?": 경매장은 D.GEAR만 보아서 장신구를 올릴 수는 있어도 아무도 볼 · 살 수 없었고(isBoard가 막았다),
+--  판 사람이 다시 들어오면 계정의 「맡긴 것」에서 그 줄이 버려졌다(unpackBook — 물건과 보증금이 사라졌다). 장부의 줄은 남아 있다 → Market.orphans가 되찾는다.
+local SLOT_IDS = {} -- 모든 장비 부위(D.SLOTS의 차례)
+local ACC = {} -- 장신구 부위 { { id, name } … }
+local ACC_NAME = nil -- 장신구 분류의 이름(D.SLOTS의 kind — "장신구")
+for _, def in D.SLOTS do
+	table.insert(SLOT_IDS, def.id)
+	if not table.find(D.GEAR, def.id) then
+		table.insert(ACC, { id = def.id, name = def.name })
+		ACC_NAME = ACC_NAME or def.kind
+	end
+end
+
 -- ---------- 물건의 꼴 ----------
 -- 가방의 것(장비 · 묶음 { item, n }) → 장부에 적는 꼴
 function Market.pack(it: any)
@@ -126,7 +140,7 @@ function Market.boardOf(row: any): string?
 	return "a_" .. it.slot
 end
 
--- 화면의 분류: 무기(직업마다 장부가 다르다) · 방어구의 부위들 · 소비 · 기타 → { { id, name, weapon } … }
+-- 화면의 분류: 무기(직업마다 장부가 다르다) · 방어구의 부위들 · 장신구(부위는 펼침 목록으로 고른다 — 장부는 부위마다) · 소비 · 기타 → { { id, name, weapon, acc } … }
 function Market.cats()
 	local out = {}
 	for _, slot in D.GEAR do
@@ -138,27 +152,45 @@ function Market.cats()
 		end
 		table.insert(out, { id = slot, name = name, weapon = slot == "weapon" })
 	end
+	if #ACC > 0 then
+		table.insert(out, { id = "acc", name = ACC_NAME, weapon = false, acc = true })
+	end
 	table.insert(out, { id = "use", name = D.BAG.tabs[2], weapon = false })
 	table.insert(out, { id = "etc", name = D.BAG.tabs[3], weapon = false })
 	return out
 end
-function Market.catBoard(cat: string, class: string): string
+-- 장신구의 부위들(장신구 분류의 펼침 목록) { { id, name } … }
+function Market.accParts(): { { id: string, name: string } }
+	return ACC
+end
+-- 분류(와 무기의 직업 · 장신구의 부위)의 장부
+function Market.catBoard(cat: string, class: string, part: string?): string
 	if cat == "weapon" then
 		return "w_" .. class
 	elseif cat == "use" then
 		return "u"
 	elseif cat == "etc" then
 		return "e"
+	elseif cat == "acc" then
+		return "a_" .. (part or (ACC[1] and ACC[1].id) or "")
 	end
 	return "a_" .. cat
 end
--- 있는 장부 모두(무기는 직업마다 · 방어구는 부위마다 · 소비 · 기타)
+-- 장신구의 장부들(S750 — Market.orphans가 본다)
+function Market.accBoards(): { string }
+	local out = {}
+	for _, p in ACC do
+		table.insert(out, "a_" .. p.id)
+	end
+	return out
+end
+-- 있는 장부 모두(무기는 직업마다 · 방어구와 장신구는 부위마다 · 소비 · 기타)
 function Market.boards(): { string }
 	local out = {}
 	for _, id in CLASSES.order do
 		table.insert(out, "w_" .. id)
 	end
-	for _, slot in D.GEAR do
+	for _, slot in SLOT_IDS do
 		if slot ~= "weapon" then
 			table.insert(out, "a_" .. slot)
 		end
@@ -178,7 +210,7 @@ function Market.isBoard(key: any): boolean
 	if kind == "w" then
 		return CLASSES.classes[rest] ~= nil
 	elseif kind == "a" and rest ~= "weapon" then
-		for _, slot in D.GEAR do
+		for _, slot in SLOT_IDS do
 			if slot == rest then
 				return true
 			end
@@ -501,6 +533,32 @@ function Market.amount(handle, r)
 		deposit = handle.d or 0
 	end
 	return { gross = gross, fee = fee, pay = gross - fee, deposit = deposit }
+end
+
+-- 장부에 남았는데 계정의 「맡긴 것」에는 없는 내 줄들(S750 — 장신구의 줄은 unpackBook이 버렸다) → { { id, handle, ended } … }
+--  되찾는 줄: 판 사람이 나 · 판 사람이 닫지 않았다(닫힌 줄은 끝내기가 시작된 것 — 이미 돌려받았을 수 있어 둘이 될 수 있다) · 보관 기간 안 · 꼴이 맞다.
+--  got = 0: 그 줄들은 고치기 전에는 아무도 살 수 없었다(사기도 isBoard가 막았다) — 그 뒤에 팔린 것은 대금으로 받는다. d = 그때 낸 보증금.
+--  ended = 기간이 끝났다(아무도 볼 수 없어 안 팔린 것 — 서버가 보증금을 돌려준다)
+function Market.orphans(doc: any, board: string, userId: number, book, now: number)
+	local out = {}
+	if typeof(doc) ~= "table" or typeof(doc.list) ~= "table" then
+		return out
+	end
+	for _, e in doc.list do
+		if typeof(e) == "table" and e.u == userId and typeof(e.id) == "string" and #e.id <= 60 and book.list[e.id] == nil and e.c ~= 1
+			and typeof(e.l) == "number" and whole(e.e, 0, 9e12) and whole(e.t, 0, 9e12) and now < e.e + Market.KEEP
+			and Market.unpack(e.it) and Market.priceOk(e.p) then
+			table.insert(out, {
+				id = e.id,
+				handle = { b = board, it = e.it, p = e.p, t = e.t, e = e.e, got = 0, d = M.deposit },
+				ended = Market.stateOf(e, now) == "ended",
+			})
+		end
+	end
+	table.sort(out, function(a, b)
+		return a.id < b.id
+	end)
+	return out
 end
 
 -- 저장할 꼴 · 읽기(꼴이 맞는 것만)

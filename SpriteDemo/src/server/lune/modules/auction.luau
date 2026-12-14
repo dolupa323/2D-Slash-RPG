@@ -113,7 +113,42 @@ local function marketLook(s, id: string, hd, now: number, force: boolean?)
 end
 -- 내 것의 모습(판매 탭 · 완료 탭이 나눠 쓴다): 줄마다 { id, it, p(개당 — 산 것은 치른 값), t, e, state, n, left, sold, due, pay(지금 받을 대금 — 수수료를 뗀 것), deposit(함께 돌아오는 보증금) }
 --  state = hold(낙찰 — 수령할 것) · selling · ended(미판매 — 반환 / 재등록) · soldout(다 팔렸다) · back(장부에 없다 — 반환). 보관 기간이 지난 것은 여기서 지운다
+-- 장신구 장부에 남았는데 계정의 「맡긴 것」에서 버려진 내 줄을 되찾는다(S750 — 고치기 전에는 판 사람이 다시 들어오면 장신구의 줄이 버려졌다 · Market.orphans).
+--  접속마다 한 번(장부 여덟을 다 읽었을 때). 기간이 끝난 줄(아무도 볼 수 없어 안 팔렸다)의 보증금은 그 자리에서 돌려준다(제가 정한 것 — 우리 잘못으로 못 판 것)
+local function marketOrphans(s, now: number)
+	if s.marketOrphansDone then
+		return
+	end
+	local book, userId, all, found, refund = s.acct.market, s.player.UserId, true, 0, 0
+	for _, board in Market.accBoards() do
+		local got, doc = marketDoc(board, false)
+		if not got then
+			all = false
+			continue
+		end
+		for _, o in Market.orphans(doc, board, userId, book, now) do
+			if o.ended then
+				refund += o.handle.d
+				o.handle.d = 0
+			end
+			book.list[o.id] = o.handle
+			found += 1
+		end
+	end
+	if found > 0 then
+		s.hero.money += refund
+		if not saveNow(s) then -- (바로 저장한다 — 못 했으면 곧 다시: 저장 전에 꺼져도 다음 접속이 같은 셈을 다시 한다)
+			saveSoon(s)
+		end
+		if refund > 0 then
+			sendSelf(s)
+		end
+		print(("[lune] 경매장: 버려졌던 장신구 판매 %d건을 되찾았다(보증금 %d 돌려줌)"):format(found, refund))
+	end
+	s.marketOrphansDone = all
+end
 local function marketMine(s, now: number, force: boolean?)
+	marketOrphans(s, now)
 	local book, rows = s.acct.market, {}
 	local ids = {}
 	for id in book.list do

@@ -90,7 +90,7 @@ do
 	eq(Market.boardOf(Market.pack(axe)), "w_axion", "무기는 직업마다")
 	eq(Market.boardOf(rowPot), "u", "소비")
 	eq(Market.boardOf({ g = mat.id, n = 1 }), "e", "기타")
-	eq(#Market.boards(), 11, "장부는 열하나(무기 다섯 · 방어구 넷 · 소비 · 기타)")
+	eq(#Market.boards(), 19, "장부는 열아홉(무기 다섯 · 방어구 넷 · 장신구 여덟(S750) · 소비 · 기타)")
 	for _, key in Market.boards() do
 		expect(Market.isBoard(key), "있는 장부 " .. key)
 	end
@@ -98,7 +98,7 @@ do
 		expect(not Market.isBoard(key), "없는 장부 " .. tostring(key))
 	end
 	local cats = Market.cats()
-	eq(#cats, 7, "분류 일곱(무기 · 모자 · 옷 · 장갑 · 신발 · 소비 · 기타)")
+	eq(#cats, 8, "분류 여덟(무기 · 모자 · 옷 · 장갑 · 신발 · 장신구(S750) · 소비 · 기타)")
 	for _, c in cats do
 		expect(Market.isBoard(Market.catBoard(c.id, "riven")), "분류의 장부 " .. c.id)
 	end
@@ -1134,12 +1134,17 @@ do
 	expect(width(View.slots(M.slots, M.slots)) <= S.slotsW, "「판매 10 / 10」")
 	expect(width("999.9억") <= S.purseW - 21, "지갑의 달돈")
 	local cats = View.cats()
+	local catW, catGap = View.catSize(S, #cats) -- (S750 — 장신구가 들어와 여덟: 설계의 폭보다 좁힌다)
+	expect(catW <= S.catW and catW >= 46 and catGap >= 3, "분류 단추의 폭 " .. catW .. " · 사이 " .. catGap)
 	for _, c in cats do
-		expect(width(c.name) <= S.catW - 6, "분류의 이름 " .. c.name)
+		expect(width(pixelText.Shorten(c.name, catW - 6, "small")) <= catW - 6, "분류의 이름(칸을 넘으면 사전의 짧은 말 — 게임의 글자판처럼) " .. c.name)
 	end
-	expect(#cats * (S.catW + S.catGap) + S.classW <= S.w - S.refreshW - 4, "분류 단추 · 직업 단추 · 새로 고침이 한 줄에 든다")
+	expect(#cats * (catW + catGap) + S.classW <= S.w - S.refreshW - 4, "분류 단추 · 직업 단추 · 새로 고침이 한 줄에 든다")
 	for _, id in CLASSES.order do
 		expect(width(View.className(id)) <= S.classW - 6, "직업의 이름 " .. View.className(id))
+	end
+	for _, p in View.accParts() do
+		expect(width(p.name) <= S.classW - 18 and View.partName(p.id) == p.name, "장신구 부위의 이름(펼침 단추 — 화살과 겹치지 않게) " .. p.name)
 	end
 	local class = CLASSES.order[1]
 	local seenClass = {}
@@ -1404,7 +1409,7 @@ do
 		return o
 	end
 	local function fits(o)
-		local w = (pixelText.Measure(o.text, o.font))
+		local w = (pixelText.Measure(pixelText.Shorten(o.text, o.width, o.font, false, o.lines), o.font)) -- (게임의 글자판처럼: 칸을 넘으면 사전의 짧은 말 — 「@short」 · S750 장신구)
 		if o.text ~= "" and w > o.width * o.lines then
 			table.insert(overflow, ("%s (%d > %d)"):format(o.text, w, o.width * o.lines))
 		end
@@ -1683,7 +1688,7 @@ do
 
 	-- ---- 사는 사람 ----
 	table.clear(log)
-	local wb, vb = open(pb, sb)
+	local wb, vb, cb = open(pb, sb)
 	expect(table.find(log, "read:w_riven") ~= nil and has(wb, W.empty), "사는 사람의 창: 제 직업의 무기부터")
 	press(wb, "button", "무기")
 	expect(find(wb, "button", View.className("riven")) ~= nil, "무기 분류에서는 직업 단추가 보인다")
@@ -1709,6 +1714,32 @@ do
 	eq(count(wb, "button", View.className("riven")), 0, "목록 밖을 누르면 닫힌다")
 	press(wb, "button", "모자")
 	expect(find(wb, "button", View.className(nextC)) == nil, "다른 분류에서는 직업 단추가 없다")
+	-- 장신구(S750 — 사용자 2026-12-14 "지금 경매장에서 장신구류 거래가 불가능한데?"): 분류 단추 하나 + 직업 단추 자리의 부위 단추(펼침 목록) — 장부는 부위마다
+	local asked = {} -- 창이 서버에 묻는 「browse」의 장부들
+	local plain = cb.market
+	cb.market = function(action, a, ...)
+		if action == "browse" then
+			table.insert(asked, a)
+		end
+		return plain(action, a, ...)
+	end
+	local parts = View.accParts()
+	press(wb, "button", "장신구")
+	expect(find(wb, "button", "장신구").main == true and find(wb, "button", parts[1].name) ~= nil and asked[#asked] == "a_" .. parts[1].id, "장신구 분류: 부위 단추(처음은 목걸이)가 보이고 목걸이 장부를 묻는다 " .. tostring(asked[#asked]))
+	press(wb, "button", parts[1].name)
+	for _, pt in parts do
+		local b = find(wb, "button", pt.name, if pt.id == parts[1].id then 2 else 1)
+		expect(b ~= nil and b.main == (pt.id == parts[1].id), "펼친 목록에 부위가 모두 보이고 지금 부위가 밝다 — " .. pt.id)
+	end
+	press(wb, "button", "반지")
+	expect(count(wb, "button", "반지") == 1 and count(wb, "button", parts[1].name) == 0 and asked[#asked] == "a_ring", "반지를 고르면 목록이 닫히고 반지 장부를 묻는다")
+	press(wb, "button", "무기")
+	expect(find(wb, "button", View.className(nextC)) ~= nil and find(wb, "button", "반지") == nil and asked[#asked] == "w_" .. nextC, "무기로 돌아오면 단추는 다시 직업")
+	press(wb, "button", "장신구")
+	expect(find(wb, "button", "반지") ~= nil and asked[#asked] == "a_ring", "장신구로 돌아오면 고른 부위(반지) 그대로")
+	press(wb, "button", "모자")
+	expect(find(wb, "button", "반지") == nil and find(wb, "button", View.className(nextC)) == nil and asked[#asked] == "a_hat", "다른 분류에서는 부위 단추도 없다")
+	cb.market = plain
 	-- 차례: 둘 다 보이는 단추(고른 것이 밝다)
 	expect(find(wb, "button", W.sortPrice) ~= nil and find(wb, "button", W.sortTime) ~= nil and find(wb, "button", W.sortPrice).main == true and find(wb, "button", W.sortTime).main == false, "차례 단추 둘 · 처음은 가격 낮은 순")
 	press(wb, "button", W.sortTime)
@@ -2051,4 +2082,139 @@ do
 	Bag.lock(sa.hero, "use", slot, false)
 	r = sv.h.Market(pa, "list", "use", slot, 1, { 500, 24 })
 	expect(r.ok == true and Bag.count(sa.hero, "potion1") == 4, "풀면 올린다 " .. tostring(r.why))
+end
+
+-- ================= 9) 장신구(S750 — 사용자 2026-12-14 "지금 경매장에서 장신구류 거래가 불가능한데?") =================
+--  고치기 전: 경매장의 분류 · 장부가 D.GEAR(무기 + 방어구 넷)만 보았다 → 장신구는 올릴 수는 있어도 아무도 보거나 사지 못했고(browse · buy의 isBoard),
+--  판 사람이 다시 들어오면 계정의 「맡긴 것」에서 그 줄이 버려졌다(unpackBook — 물건 · 보증금이 사라졌다. 장부의 줄은 남았다).
+--  이제: 「장신구」 분류(부위는 펼침 목록 — 장부는 부위마다) · 다시 들어와도 남는다 · 버려졌던 줄은 「내 것」을 처음 볼 때 되찾는다(기간이 끝난 것은 보증금도 돌려준다)
+do
+	table.clear(disk)
+	table.clear(boards)
+	table.clear(names)
+	fail.save, fail.update, fail.read = false, false, false
+	slow = 0
+	local sv = server()
+	local Market, Bag, Items = sv.Market, sv.Bag, sv.Items
+	local DEP = Market.DATA.deposit
+	-- 분류 · 장부
+	local parts = Market.accParts()
+	local partIds = {}
+	for _, p in parts do
+		table.insert(partIds, p.id)
+	end
+	expect(table.concat(partIds, ",") == "neck,ring,ear,belt,shoulder,eye,face,medal", "장신구의 부위 여덟(장비 창과 같은 차례) " .. table.concat(partIds, ","))
+	local accCat, order = nil, {}
+	for _, c in Market.cats() do
+		table.insert(order, c.id)
+		if c.id == "acc" then
+			accCat = c
+		end
+	end
+	expect(accCat ~= nil and accCat.name == "장신구" and accCat.acc == true and not accCat.weapon, "경매장의 분류에 「장신구」가 있다")
+	expect(table.concat(order, ",") == "weapon,hat,suit,glove,shoes,acc,use,etc", "분류의 차례: 무기 · 방어구 넷 · 장신구 · 소비 · 기타 " .. table.concat(order, ","))
+	for _, id in partIds do
+		expect(Market.isBoard("a_" .. id) and table.find(Market.boards(), "a_" .. id) ~= nil and Market.catBoard("acc", "axion", id) == "a_" .. id and table.find(Market.accBoards(), "a_" .. id) ~= nil, "장신구 장부 a_" .. id)
+	end
+	expect(Market.catBoard("acc", "axion") == "a_neck" and #Market.accBoards() == 8, "부위를 고르지 않았으면 첫 부위(목걸이)")
+	expect(not Market.isBoard("a_weapon") and not Market.isBoard("a_nothing") and not Market.isBoard("acc"), "없는 부위는 장부가 아니다")
+	expect(#Market.boards() == 5 + 4 + 8 + 2, "장부 모두: 직업 다섯 + 방어구 넷 + 장신구 여덟 + 소비 · 기타 " .. #Market.boards())
+
+	-- 올린다 → 다시 들어와도 남는다 → 다른 사람이 보고 산다 → 판 사람이 대금을 받는다
+	local pa, sa = enter(sv, 9701, "장신판매", "axion")
+	local pb, sb = enter(sv, 9702, "장신구매", "riven")
+	reset(sv, sa.hero, 1000)
+	reset(sv, sb.hero, 50000)
+	local eye = Items.makeUnique("archer_eye") -- 그림자 사수의 「흑수정 마안」(보스 장신구 — 교환 불가가 아니다)
+	expect(eye ~= nil and eye.slot == "eye" and not Items.bound(eye) and Market.sellable(eye) == true, "보스 장신구는 올릴 수 있는 물건이다")
+	local slotEye = Bag.add(sa.hero, eye)
+	local r = sv.h.Market(pa, "list", "gear", slotEye, 1, { 7000, 24 })
+	expect(r.ok == true and sa.hero.gear[slotEye] == false and sa.hero.money == 1000 - DEP, "장신구를 올린다 " .. tostring(r.why))
+	expect(boards.a_eye ~= nil and #boards.a_eye.list == 1, "장신구의 장부(a_eye)에 적힌다")
+	local eyeId = boards.a_eye.list[1].id
+	expect(saved(9701).sales == 1, "계정에 맡긴 것으로 저장됐다")
+
+	sv = server() -- 서버가 바뀐다(판 사람도 다시 들어온다 — 고치기 전에는 여기서 맡긴 것이 버려졌다)
+	pa, sa = enter(sv, 9701, "장신판매", "axion")
+	pb, sb = enter(sv, 9702, "장신구매", "riven")
+	reset(sv, sb.hero, 50000)
+	r = sv.h.Market(pa, "mine")
+	local m = mineOf(r, function(x)
+		return x.id == eyeId
+	end)
+	expect(r.ok == true and m ~= nil and m.state == "selling" and r.used == 1, "다시 들어와도 판매 중으로 남는다 " .. tostring(m and m.state))
+	r = sv.h.Market(pb, "browse", "a_eye")
+	expect(r.ok == true and r.board == "a_eye" and #r.rows == 1 and r.rows[1].id == eyeId and r.rows[1].p == 7000, "사려는 사람의 「장신구 · 눈장식」 목록에 보인다 " .. tostring(r.why))
+	expect(sv.h.Market(pb, "browse", "a_ring").ok == true, "다른 부위(반지)의 목록도 열린다(비어 있다)")
+	r = sv.h.Market(pb, "buy", "a_eye", eyeId, 1, 7000)
+	expect(r.ok == true and sb.hero.money == 50000 - 7000, "장신구를 산다 " .. tostring(r.why))
+	local hold = mineOf(r, function(x)
+		return x.state == "hold"
+	end)
+	expect(hold ~= nil, "산 것이 「완료」에 낙찰로 들어온다")
+	r = sv.h.Market(pb, "settle", hold.id, "take")
+	local got = false
+	for i = 1, Bag.size(sb.hero) do
+		local it = sb.hero.gear[i]
+		got = got or (it and it.slot == "eye" and it.u == "archer_eye")
+	end
+	expect(r.ok == true and got, "산 사람의 가방에 「흑수정 마안」이 들어온다")
+	r = sv.h.Market(pa, "settle", eyeId, "back")
+	expect(r.ok == true and sa.hero.money == 1000 - DEP + Market.payout(7000) + DEP and saved(9701).sales == 0, "판 사람이 대금과 보증금을 받는다 " .. tostring(sa.hero.money))
+
+	-- 고치기 전에 버려진 줄을 되찾는다: 계정의 맡긴 것에는 없고 장부에만 남은 내 줄
+	--  ring = 판매 중 · neck = 기간이 끝났다(아무도 못 봐서 안 팔렸다 → 보증금도 돌려준다) · ear = 판 사람이 닫았다(끝내기를 시작했다 — 되찾지 않는다: 둘이 될 수 있다)
+	reset(sv, sa.hero, 1000)
+	local ring, neck, ear = Items.make("ring", 100, 4), Items.make("neck", 90, 3), Items.make("ear", 80, 3)
+	local sRing, sNeck, sEar = Bag.add(sa.hero, ring), Bag.add(sa.hero, neck), Bag.add(sa.hero, ear)
+	expect(sv.h.Market(pa, "list", "gear", sNeck, 1, { 300, 24 }).ok == true, "목걸이를 올린다")
+	clock.now += 25 * 3600 -- 목걸이의 기간(24시간)이 끝난다
+	expect(sv.h.Market(pa, "list", "gear", sRing, 1, { 500, 48 }).ok == true and sv.h.Market(pa, "list", "gear", sEar, 1, { 400, 48 }).ok == true, "반지 · 귀걸이를 올린다")
+	expect(sa.hero.money == 1000 - DEP * 3 and saved(9701).sales == 3, "보증금 셋")
+	boards.a_ear.list[1].c = 1 -- (귀걸이: 판 사람이 닫았다)
+	local kept = {}
+	for _, row in disk[9701].market.list do
+		if row.hold then
+			table.insert(kept, row)
+		end
+	end
+	disk[9701].market.list = kept -- (고치기 전에 다시 들어온 것: 장신구의 줄이 맡긴 것에서 버려지고 그대로 저장됐다)
+	sv = server()
+	pa, sa = enter(sv, 9701, "장신판매", "axion")
+	expect(saved(9701).sales == 0 and Market.count(sa.acct.market) == 0, "(맡긴 것에 아무것도 없다)")
+	local before = sa.hero.money
+	r = sv.h.Market(pa, "mine")
+	local mr = mineOf(r, function(x)
+		return x.it[1] == "ring"
+	end)
+	local mn = mineOf(r, function(x)
+		return x.it[1] == "neck"
+	end)
+	local me = mineOf(r, function(x)
+		return x.it[1] == "ear"
+	end)
+	expect(r.ok == true and mr ~= nil and mr.state == "selling" and mn ~= nil and mn.state == "ended" and me == nil, "되찾는다: 반지(판매 중) · 목걸이(기간 끝) — 닫힌 귀걸이는 아니다 " .. tostring(mr and mr.state) .. " " .. tostring(mn and mn.state))
+	expect(sa.hero.money == before + DEP and mn.deposit == 0 and mr.deposit == 0, "기간이 끝난 목걸이의 보증금은 바로 돌려준다(반지는 다 팔리면 대금과 함께) " .. tostring(sa.hero.money - before))
+	expect(Market.count(sa.acct.market) == 2 and r.used == 2, "맡긴 것에 둘")
+	r = sv.h.Market(pa, "mine")
+	expect(Market.count(sa.acct.market) == 2 and sa.hero.money == before + DEP, "다시 보아도 둘이 되지 않는다 · 보증금도 한 번만")
+	sv = server()
+	pa, sa = enter(sv, 9701, "장신판매", "axion")
+	before = sa.hero.money
+	r = sv.h.Market(pa, "mine")
+	expect(saved(9701).sales == 2 and Market.count(sa.acct.market) == 2 and sa.hero.money == before, "저장됐다 — 다시 들어와도 그대로(되찾기를 또 하지 않는다)")
+	r = sv.h.Market(pa, "settle", mn.id, "back")
+	local back = false
+	for i = 1, Bag.size(sa.hero) do
+		local it = sa.hero.gear[i]
+		back = back or (it and it.slot == "neck" and it.stage == 90)
+	end
+	expect(r.ok == true and back and sa.hero.money == before and boards.a_neck.list[1] == nil, "목걸이를 돌려받는다(보증금은 이미 받았다 — 두 번 받지 않는다)")
+	pb, sb = enter(sv, 9702, "장신구매", "riven")
+	reset(sv, sb.hero, 5000)
+	r = sv.h.Market(pb, "buy", "a_ring", mr.id, 1, 500)
+	expect(r.ok == true, "되찾은 반지는 다른 사람이 살 수 있다 " .. tostring(r.why))
+	r = sv.h.Market(pa, "settle", mr.id, "back")
+	expect(r.ok == true and sa.hero.money == before + Market.payout(500) + DEP, "판 사람이 반지의 대금과 보증금을 받는다 " .. tostring(sa.hero.money - before))
+	expect(boards.a_ear.list[1] ~= nil and boards.a_ear.list[1].c == 1, "(닫힌 귀걸이 줄은 그대로 — 되찾지 않았다)")
 end

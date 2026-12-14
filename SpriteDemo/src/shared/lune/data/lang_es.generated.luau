@@ -9933,5 +9933,6 @@ return {
 		["해태의 빈터로 들어간다"] = "Entrando al Claro del Haetae",
 		["해태의 빈터로 들어가는 중…"] = "Entrando al Claro del Haetae…",
 		["해태 앞에서 가장 큰 힘을 보인 길드의 이름이 새겨져 있다."] = "Aquí están grabados los gremios que mostraron mayor fuerza ante el Haetae de la Campana.",
+		["@short 장신구"] = "Acces.",
 	},
 }

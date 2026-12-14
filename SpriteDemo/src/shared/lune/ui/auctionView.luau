@@ -19,12 +19,29 @@ V.TABS = { "buy", "sell", "done", "log" } -- 탭의 차례(W.tabs와 같다: 구
 V.SORTS = { "price", "time" } -- 구매 목록의 차례: 가격 낮은 순 · 남은 시간 순
 V.PRICE_DIGITS = #tostring(M.priceMax) -- 값을 적는 칸의 자릿수
 
--- 분류(무기 · 방어구의 부위들 · 소비 · 기타)와, 그 분류의 장부(무기는 직업마다 다르다)
+-- 분류(무기 · 방어구의 부위들 · 장신구 · 소비 · 기타)와, 그 분류의 장부(무기는 직업마다 · 장신구는 부위마다 다르다 — S750)
 function V.cats()
 	return Market.cats()
 end
-function V.board(cat: string, class: string): string
-	return Market.catBoard(cat, class)
+function V.board(cat: string, class: string, part: string?): string
+	return Market.catBoard(cat, class, part)
+end
+-- 분류 단추의 폭 · 사이(S750 — 장신구가 들어와 분류가 여덟): 분류 n개 · 직업/부위 단추 · 새로 고침이 창의 한 줄에 들게, 설계의 폭(catW)보다 넓지 않게(600점 창 → 49점 · 사이 3점)
+function V.catSize(S, n: number): (number, number)
+	local gap = math.min(S.catGap, 3)
+	return math.min(S.catW, math.floor((S.w - S.refreshW - S.classW - gap * 2 + gap) / n) - gap), gap
+end
+-- 장신구의 부위(펼침 목록 — 직업 목록과 같은 꼴 { { id, name } … }) · 그 이름
+function V.accParts(): { { id: string, name: string } }
+	return Market.accParts()
+end
+function V.partName(part: string): string
+	for _, p in Market.accParts() do
+		if p.id == part then
+			return p.name
+		end
+	end
+	return "?"
 end
 -- 무기의 직업: 고를 수 있는 것 모두(2026-11-13 — 누를 때마다 다음 직업으로 바뀌던 단추를 목록으로: 사용자 11-05 "클릭해서 바꾸는게 어디있어 제발 ui 의 기본은 지키자")
 --  { { id, name } … } — 창은 단추를 누르면 이 모두를 펼친 목록을 띄운다(고른 것 민트)
