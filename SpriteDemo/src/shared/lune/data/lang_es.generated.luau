@@ -9965,5 +9965,6 @@ return {
 		["그 사람이 이 맵에 없습니다"] = "Ese jugador no está en este mapa",
 		["불러오지 못했습니다"] = "No se pudo cargar",
 		["@short 전투력"] = "Poder",
+		["사라졌던 장신구 판매 {n}건을 되찾았다 — 「판매」 · 「완료」 탭"] = "Se recuperaron {1} ventas de accesorios perdidas: mira Vender · Listo",
 	},
 }

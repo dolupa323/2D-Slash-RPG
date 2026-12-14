@@ -2217,4 +2217,52 @@ do
 	r = sv.h.Market(pa, "settle", mr.id, "back")
 	expect(r.ok == true and sa.hero.money == before + Market.payout(500) + DEP, "판 사람이 반지의 대금과 보증금을 받는다 " .. tostring(sa.hero.money - before))
 	expect(boards.a_ear.list[1] ~= nil and boards.a_ear.list[1].c == 1, "(닫힌 귀걸이 줄은 그대로 — 되찾지 않았다)")
+
+	-- S757(사용자 2026-12-14 "경매장에 이미 올렸던 장신구들 사라졌는데"): 구매 탭만 열어도 되찾고 알린다 — S750의 되찾기는 판매 · 완료 탭(mine)에서만 돌았다
+	reset(sv, sa.hero, 1000)
+	local belt = Items.make("belt", 100, 3)
+	local sBelt = Bag.add(sa.hero, belt)
+	expect(sv.h.Market(pa, "list", "gear", sBelt, 1, { 100000000, 48 }).ok == true, "허리띠를 1억에 올린다")
+	local beltId = boards.a_belt.list[1].id
+	local Fmt = req("ReplicatedStorage/shared/lune/ui/format")
+	local function dropAcc() -- (고치기 전 서버에 다시 들어온 것: 장신구의 줄이 맡긴 것에서 버려지고 저장됐다)
+		local keep = {}
+		for _, row in disk[9701].market.list do
+			if row.hold or table.find(Market.accBoards(), row.b) == nil then
+				table.insert(keep, row)
+			end
+		end
+		disk[9701].market.list = keep
+	end
+	dropAcc()
+	sv = server()
+	pa, sa = enter(sv, 9701, "장신판매", "axion")
+	expect(Market.count(sa.acct.market) == 0, "(맡긴 것에 허리띠가 없다)")
+	local RESTORED = Market.WORDS.restored
+	expect(typeof(RESTORED) == "string" and string.find(RESTORED, "{n}", 1, true) ~= nil, "되찾은 알림 글이 있다")
+	r = sv.h.Market(pa, "browse", "a_neck") -- 구매 탭(첫 분류의 목록)만 연다
+	local mb = r.mine and mineOf(r, function(x)
+		return x.id == beltId
+	end)
+	expect(r.ok == true and r.board == "a_neck" and r.msg == Fmt.fill(RESTORED, { n = 1 }), "구매 탭만 열어도 되찾고 알린다 " .. tostring(r.msg))
+	expect(mb ~= nil and mb.state == "selling" and mb.p == 100000000 and r.used == 1 and Market.count(sa.acct.market) == 1, "되찾은 허리띠가 판매 중(1억)으로 판매 · 완료 탭의 목록에 바로 들어온다")
+	r = sv.h.Market(pa, "browse", "a_belt")
+	expect(r.ok == true and r.msg == nil and #r.rows == 1 and r.rows[1].id == beltId and r.rows[1].mine == true, "다시 열면 알림이 없고 · 허리띠 목록에 내 것으로 보인다")
+	r = sv.h.Market(pa, "mine")
+	expect(r.ok == true and r.msg == nil and Market.count(sa.acct.market) == 1, "판매 탭을 열어도 둘이 되지 않는다 · 알림도 한 번만")
+	-- 판매 · 완료 탭에서 되찾았을 때도 알린다
+	dropAcc()
+	sv = server()
+	pa, sa = enter(sv, 9701, "장신판매", "axion")
+	r = sv.h.Market(pa, "mine")
+	expect(r.ok == true and r.msg == Fmt.fill(RESTORED, { n = 1 }) and Market.count(sa.acct.market) == 1, "판매 탭에서 되찾아도 알린다 " .. tostring(r.msg))
+	r = sv.h.Market(pa, "browse", "a_belt")
+	expect(r.ok == true and r.msg == nil, "그 뒤 구매 탭은 알리지 않는다")
+	r = sv.h.Market(pa, "settle", beltId, "back")
+	local beltBack = false
+	for i = 1, Bag.size(sa.hero) do
+		local it = sa.hero.gear[i]
+		beltBack = beltBack or (it and it.slot == "belt" and it.stage == 100)
+	end
+	expect(r.ok == true and beltBack and boards.a_belt.list[1] == nil and Market.count(sa.acct.market) == 0, "되찾은 허리띠를 내려 가방으로 돌려받는다 " .. tostring(r.why))
 end

@@ -9966,5 +9966,6 @@ return {
 		["그 사람이 이 맵에 없습니다"] = "That player isn't on this map",
 		["불러오지 못했습니다"] = "Couldn't load",
 		["@short 전투력"] = "Power",
+		["사라졌던 장신구 판매 {n}건을 되찾았다 — 「판매」 · 「완료」 탭"] = "Recovered {1} lost accessory listing(s) — see Sell · Done tabs",
 	},
 }

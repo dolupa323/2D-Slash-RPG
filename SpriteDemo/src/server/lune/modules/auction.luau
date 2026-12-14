@@ -115,9 +115,10 @@ end
 --  state = hold(낙찰 — 수령할 것) · selling · ended(미판매 — 반환 / 재등록) · soldout(다 팔렸다) · back(장부에 없다 — 반환). 보관 기간이 지난 것은 여기서 지운다
 -- 장신구 장부에 남았는데 계정의 「맡긴 것」에서 버려진 내 줄을 되찾는다(S750 — 고치기 전에는 판 사람이 다시 들어오면 장신구의 줄이 버려졌다 · Market.orphans).
 --  접속마다 한 번(장부 여덟을 다 읽었을 때). 기간이 끝난 줄(아무도 볼 수 없어 안 팔렸다)의 보증금은 그 자리에서 돌려준다(제가 정한 것 — 우리 잘못으로 못 판 것)
-local function marketOrphans(s, now: number)
+--  2026-12-14 S757 사용자 "경매장에 이미 올렸던 장신구들 사라졌는데": 처음에는 판매 · 완료 탭(mine)에서만 돌아, 구매 탭만 본 사람은 되찾지 못했다 → 구매 탭(browse)에서도 돈다 · 되찾은 수를 돌려준다(알림)
+local function marketOrphans(s, now: number): number
 	if s.marketOrphansDone then
-		return
+		return 0
 	end
 	local book, userId, all, found, refund = s.acct.market, s.player.UserId, true, 0, 0
 	for _, board in Market.accBoards() do
@@ -146,6 +147,7 @@ local function marketOrphans(s, now: number)
 		print(("[lune] 경매장: 버려졌던 장신구 판매 %d건을 되찾았다(보증금 %d 돌려줌)"):format(found, refund))
 	end
 	s.marketOrphansDone = all
+	return found
 end
 local function marketMine(s, now: number, force: boolean?)
 	marketOrphans(s, now)
@@ -428,7 +430,8 @@ local function onMarket(player, action: string, a: any, b: any, c: any, d: any)
 	end
 	local function work()
 		if action == "mine" then
-			return reply(true, nil, { mine = marketMine(s, now, a == true and canForce(s)) })
+			local found = marketOrphans(s, now) -- (S757 — 되찾았으면 알린다)
+			return reply(true, nil, { mine = marketMine(s, now, a == true and canForce(s)), msg = if found > 0 then Format.fill(MWORDS.restored, { n = found }) else nil })
 		elseif action == "browse" then
 			-- a = 장부 · b = 지금의 것으로(새로 고침). 목록과 시세(그 분류의 최근 거래)를 함께 준다
 			if not Market.isBoard(a) then
@@ -439,7 +442,13 @@ local function onMarket(player, action: string, a: any, b: any, c: any, d: any)
 			if not got then
 				return reply(nil, MWHY.off)
 			end
-			return reply(true, nil, listing(a, doc))
+			local out = listing(a, doc)
+			local found = marketOrphans(s, now) -- (S757 — 구매 탭만 열어도 버려졌던 장신구 판매를 되찾는다 · 접속마다 한 번)
+			if found > 0 then
+				out.msg = Format.fill(MWORDS.restored, { n = found })
+				out.mine = marketMine(s, now, false) -- (판매 · 완료 탭의 목록과 「판매 n / 10」을 바로 맞춘다)
+			end
+			return reply(true, nil, out)
 		elseif action == "list" then
 			-- a = 가방의 탭 · b = 칸 · c = 수(묶음) · d = { 값(개당), 시간 }
 			local price, hours = if typeof(d) == "table" then d[1] else nil, if typeof(d) == "table" then d[2] else nil
