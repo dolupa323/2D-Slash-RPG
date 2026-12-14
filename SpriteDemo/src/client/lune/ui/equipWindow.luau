@@ -112,7 +112,7 @@ function EquipWindow.build(body: Frame, ctx, w: number, _h: number)
 	for _, cell in Sheet.cells(nameW) do
 		local label = Ui.text(body, Sheet.name(cell.id), RX + cell.x, ny + cell.y, cell.w, { color = C.dim })
 		local value = Ui.text(body, "", RX + cell.x, ny + cell.y, cell.w, { color = if cell.id == "power" then C.gold else C.text, align = "right" })
-		sheet[cell.id] = { label = label, value = value }
+		sheet[cell.id] = { label = label, value = value, w = cell.w }
 	end
 	local TONE = { main = C.gold, sub = C.accent, none = C.dim, hp = C.text }
 
@@ -241,6 +241,7 @@ function EquipWindow.build(body: Frame, ctx, w: number, _h: number)
 		local values = Sheet.values(me)
 		for id, cell in sheet do
 			cell.value:set(values[id] or "")
+			cell.label:limit(Sheet.labelW(cell.w, (cell.value:size()))) -- (이름은 값의 왼쪽까지만 — 2026-12-14 S756)
 			local tone = Sheet.tone(me.class, id)
 			if tone then
 				cell.label:color(TONE[tone])

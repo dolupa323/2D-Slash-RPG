@@ -247,6 +247,11 @@ function Ui.text(parent: Instance, text: string, x: number, y: number, width: nu
 	function item.show(_, on: boolean)
 		label.Frame.Visible = on
 	end
+	-- 글이 쓸 수 있는 폭을 바꾼다(같은 칸의 오른쪽에 값이 붙는 이름 — 능력치 표: 2026-12-14 S756). 같은 폭이면 다시 그리지 않는다
+	function item.limit(_, w: number)
+		label:SetMaxWidth(w, opts.lines or 1)
+		place()
+	end
 	-- 지금 그려진 글의 폭 · 높이
 	function item.size(_): (number, number)
 		return label.Width, label.Height

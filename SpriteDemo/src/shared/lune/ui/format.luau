@@ -16,18 +16,19 @@ function F.short(n: number): string
 		return s .. unit
 	end
 	-- 영문 화면(2026-10-27 — shared/lune/lang.luau): 만 · 억 대신 K · M · B(천 · 백만 · 십억 — 1.2만 → 12K). 서버는 늘 한국어 · 스페인어 · 태국어도(2026-12-06 S663)
+	--  (2026-12-14 S756) 반올림하면 다음 단위가 되는 수는 다음 단위로: 999,950 → 「1M」(전에는 「1000K」) · 99,995,000 → 「1억」(전에는 「10000만」)
 	local lang = script.Parent.Parent:FindFirstChild("lang")
 	if lang and require(lang :: any).code ~= "ko" then
-		if n >= 1e9 then
+		if n >= 999.5e6 then
 			return one(n / 1e9, "B")
-		elseif n >= 1e6 then
+		elseif n >= 999.5e3 then
 			return one(n / 1e6, "M")
 		elseif n >= 1e4 then
 			return one(n / 1e3, "K")
 		end
 		return tostring(math.floor(n + 0.5))
 	end
-	if n >= 1e8 then
+	if n >= 9999.5e4 then
 		return one(n / 1e8, "억")
 	elseif n >= 1e4 then
 		return one(n / 1e4, "만")

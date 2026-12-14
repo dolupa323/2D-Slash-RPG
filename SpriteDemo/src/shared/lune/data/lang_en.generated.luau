@@ -9965,5 +9965,6 @@ return {
 		["캐릭터 정보"] = "Character Info",
 		["그 사람이 이 맵에 없습니다"] = "That player isn't on this map",
 		["불러오지 못했습니다"] = "Couldn't load",
+		["@short 전투력"] = "Power",
 	},
 }

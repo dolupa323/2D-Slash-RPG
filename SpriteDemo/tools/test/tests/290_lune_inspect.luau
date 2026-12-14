@@ -194,6 +194,7 @@ local function text(_, value, x, y, width, opts)
 	function t.move(_, nx, ny) t.x, t.y = nx, ny end
 	function t.show(_, on) t.shown = on end
 	function t.color(_, col) t.c = col end
+	function t.limit(_, w) t.limitW = w end
 	function t.size() return #t.text * 4, 10 end
 	table.insert(texts, t)
 	return t
@@ -366,6 +367,7 @@ eq(view.rows.suit.text.text, "옷", "빈 칸 옆: 부위 이름")
 local values = Sheet.values(info)
 for id, cell in view.sheet do
 	eq(cell.value.text, values[id] or "", "능력치 표 — " .. id)
+	eq(cell.label.limitW, Sheet.labelW(cell.w, #cell.value.text * 4), "능력치 표 — 이름은 값의 왼쪽까지(칸 - 값 - 사이 · S756) " .. id)
 end
 expect(values.power ~= nil and view.sheet.power.value.text == values.power, "전투력 칸")
 -- 칸을 누른다 → 상세(보기만)

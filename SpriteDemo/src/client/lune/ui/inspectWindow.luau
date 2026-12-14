@@ -130,7 +130,7 @@ function InspectWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 	for _, cell in Sheet.cells(nameW) do
 		local label = Ui.text(body, Sheet.name(cell.id), RX + cell.x, ny + cell.y, cell.w, { color = C.dim })
 		local value = Ui.text(body, "", RX + cell.x, ny + cell.y, cell.w, { color = if cell.id == "power" then C.gold else C.text, align = "right" })
-		sheet[cell.id] = { label = label, value = value }
+		sheet[cell.id] = { label = label, value = value, w = cell.w }
 	end
 	local TONE = { main = C.gold, sub = C.accent, none = C.dim, hp = C.text }
 	view.rows, view.sheet, view.head = rows, sheet, { lv = lv, name = name, class = class, guild = guild, title = title, note = note } -- (시험이 칸을 눌러 보고 글을 읽는다)
@@ -205,6 +205,7 @@ function InspectWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 		local values = if info then Sheet.values(info) else {}
 		for id, cell in sheet do
 			cell.value:set(values[id] or "")
+			cell.label:limit(Sheet.labelW(cell.w, (cell.value:size()))) -- (이름은 값의 왼쪽까지만 — 2026-12-14 S756)
 			local tone = if info then Sheet.tone(info.class, id) else nil
 			if tone then
 				cell.label:color(TONE[tone])

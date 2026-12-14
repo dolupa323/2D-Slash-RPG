@@ -88,6 +88,8 @@ end
 -- 가장 긴 장비 이름: 아이템 상세 판의 이름 칸(본문 글씨 두 줄 — 그림 칸의 오른쪽)에 별까지 붙여 들어간다
 local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
 pixelText.Register("small", KIT.font.small, {})
+pixelText.RegisterMore("small", KIT.font.more.small, "") -- (일본어 · 태국어 · 스페인어 글자 — 능력치 표를 다섯 언어로 잰다)
+local Lang = req("ReplicatedStorage/shared/lune/lang")
 do
 	local LAY = req("ReplicatedStorage/shared/lune/ui/layout")
 	local longest, longName = 0, ""
@@ -733,12 +735,44 @@ do
 			local worst = { class = "axion", stats = big.stats, power = 9.99e7, maxHp = N.hpOf("axion", MAX, N.apAt(MAX)) * 2,
 				-- 주는 피해 · 최종 피해 · 공격 속도 · 받는 피해는 두 자리까지 본다: 다섯 직업의 스킬을 다 마스터하고 버프를 다 걸어도 56% · 50% · 35% · 66%(2026-10-14에 재 봄)
 				sheet = { atk = { 9.99e8, 9.99e8 }, crit = 99.5, critDmg = 999.5, dmg = 99, final = 99, haste = 99, cut = 99, guard = 99, run = 199, jump = 199 } }
-			local values = Sheet.values(worst)
+			-- 다섯 언어 모두(2026-12-14 S756 — 스페인어 「Ataque por atributos」 · 태국어 「ความเร็ว ATK」가 값과 겹쳤다): 화면이 그리는 말 = 그 언어의 글.
+			--  큰 수는 자릿수마다 넣어 보고 가장 넓은 글로 잰다 — 만 아래는 쉼표(「9,999 ~ 9,999」 · 전투력은 백만 아래까지 「999,999」)라 짧게 적는 큰 수(「999M」)보다 넓다
+			local MAGS = { 9999, 99999, 999999, 9999999, 99999999, 999999999 }
+			local EN_SHORT = {} -- (사전에 그 언어의 짧은 말이 없으면 영문의 짧은 말이 나온다 — 그것은 아니게)
+			Lang.set("en")
 			for _, c in Sheet.cells(ew - rx) do
-				local need = width(Sheet.name(c.id)) + 4 + width(values[c.id] or "")
-				expect(need <= c.w, ("게임 %d배: 능력치 표의 %s(%s)가 제 칸(%d)에 든다 — %d"):format(s, c.id, tostring(values[c.id]), c.w, need))
-				expect(c.x + c.w <= ew - rx, "칸이 오른쪽 덩이 안")
+				EN_SHORT[c.id] = Lang.t(Lang.SHORT .. Sheet.name(c.id))
 			end
+			for _, code in { "ko", "en", "es", "th", "ja" } do
+				Lang.set(code)
+				local widest = {} -- [id] = { 폭, 글 }
+				for _, m in MAGS do
+					local one = table.clone(worst)
+					one.power, one.maxHp = m, math.min(m, worst.maxHp) -- (최대 체력은 Lv.200의 두 배까지 — 그 위는 없는 값)
+					one.sheet = table.clone(worst.sheet)
+					one.sheet.atk, one.sheet.attack, one.sheet.def = { m, m }, m, m
+					for id, text in Sheet.values(one) do
+						if not widest[id] or width(text) > widest[id][1] then
+							widest[id] = { width(text), text }
+						end
+					end
+				end
+				-- 화면처럼(equipWindow · inspectWindow): 이름은 값의 왼쪽까지만(Sheet.labelW) — 넘으면 사전의 짧은 말(pixelText.Shorten). 그 말이 「…」 없이 든다
+				pixelText.SetTranslator(Lang.t)
+				for _, c in Sheet.cells(ew - rx) do
+					local value = widest[c.id] or { 0, "" }
+					local room = Sheet.labelW(c.w, value[1])
+					local label = Lang.t(pixelText.Shorten(Sheet.name(c.id), room, "small", false, 1))
+					expect(width(label) <= room, ("%s · 게임 %d배: 능력치 표의 「%s」가 값(%s)의 왼쪽(%d)에 든다 — %d"):format(code, s, label, value[2], room, width(label)))
+					if code ~= "ko" and code ~= "en" then
+						expect(label == Lang.t(Sheet.name(c.id)) or label ~= EN_SHORT[c.id], ("%s · 게임 %d배: 능력치 표의 짧은 말 「%s」이 그 언어의 말이다(영문이 아니라)"):format(code, s, label))
+					end
+					expect(c.x + c.w <= ew - rx, "칸이 오른쪽 덩이 안")
+				end
+				pixelText.SetTranslator(nil)
+			end
+			Lang.set("ko")
+			expect(Sheet.labelW(78, 40) == 78 - 40 - Sheet.GAP and Sheet.labelW(10, 40) == 0, "이름이 쓸 수 있는 폭 = 칸 - 값 - 사이(0 아래로 가지 않는다)")
 			expect(2 * cell + 12 + Sheet.height() <= eh, ("게임 %d배: 능력치 표가 장비 창 안(%d / %d)"):format(s, 2 * cell + 12 + Sheet.height(), eh))
 		end
 		-- 가방: 탭 셋과 가방 수 글(과 줄 넘기는 단추)이 한 줄에 · 단추 셋의 글이 단추 안에

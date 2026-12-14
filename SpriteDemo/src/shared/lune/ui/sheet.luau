@@ -34,6 +34,13 @@ function Sheet.height(): number
 	return SH.top + #SH.rows * SH.row
 end
 
+-- 이름과 값 사이(점). 이름이 쓸 수 있는 폭 = 칸 - 값의 폭 - 이것(2026-12-14 S756 — 스페인어 · 태국어 이름이 값과 겹쳤다:
+--  넘는 이름은 사전의 짧은 말(pixelText.Shorten · 「@short 전투력」) · 그것도 없으면 끝을 「…」로 — 값 위로 겹치지 않는다)
+Sheet.GAP = 4
+function Sheet.labelW(cellW: number, valueW: number): number
+	return math.max(0, cellW - valueW - Sheet.GAP)
+end
+
 -- 칸의 이름
 function Sheet.name(id: string): string
 	return SH.names[id] or STATS.names[id] or id
