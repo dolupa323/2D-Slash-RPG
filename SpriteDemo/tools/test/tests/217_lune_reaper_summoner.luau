@@ -4,6 +4,8 @@
 --  보는 것(서버 sim/kit.luau · sim/room.luau · sim/passives.luau · 공방 design/combat.js PLACED · PASSIVE · KIT1.reaper):
 --  ① 게이지 · 사신화가 없다 ② 소환수 넷을 저마다 따로 부른다 · 지속(넋의 그릇) ③ 서로 다른 적을 맡아 흩어진다 ④ 「지목」을 켜 두면 리퍼가 마지막으로 친 적을 모두가 먼저
 --  ⑤ 저마다의 공격(눈빛 탄 한 적 · 관통 줄 위 모두 · 십자 베기 앞 · 달빛 기둥 둘레) ⑥ 군주의 호령 ⑦ 주인이 쓰러져도 남는다(그동안은 치지 않는다) ⑧ 맵을 옮겨도 따라온다 ⑨ 망령의 맹세 · 군단 각성
+--  ⑬ 리퍼 둘레에서만 사냥(S752 2026-12-14 사용자 S751 「A좋다」 — 그 전의 「훨씬 넓은 영역」 · 「sight 400 이상」은 이것으로 바뀌었다)
+--  (적은 이 방에서 스스로 걸어 다닌다 — 리퍼 둘레 240점 밖으로 걸어 나가면 소환수가 놓아준다. 그래서 치는 것을 보는 곳은 적을 제자리에 세워 둔다: run의 pin)
 local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
 COMBAT.rules.critChance = 0
 local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
@@ -98,7 +100,10 @@ do
 	for _, id in SUMS do
 		local d = COMBAT.placed[id]
 		expect(d ~= nil and d.kind == "roam" and d.atk ~= nil and d.cast == "instant" and d.who == "reaper", id .. " = 스스로 떠도는 소환수(누르면 바로)")
-		expect(d.sight >= 400 and d.leash > d.sight, id .. ": 넓게 찾는다(sight 400 이상 · leash는 그보다 멀다)")
+		-- (S752 2026-12-14: 리퍼 둘레에서만 — 찾는 거리 200 · 돌아오는 거리 240 · 떠도는 곳 ±120점. 그 전: 420 ~ 520 · 520 ~ 620 · 200 ~ 300점 = 화면 384점 밖까지)
+		eq(d.sight, 200, id .. ": 적을 찾는 거리 200점")
+		eq(d.leash, 240, id .. ": 리퍼에게서 240점 넘게 멀어지면 돌아온다")
+		eq(d.wander, 120, id .. ": 할 일이 없으면 리퍼 ±120점 안을 떠돈다")
 		expect((d.cost or 0) == 0 and d.cd == 0, id .. ": 드는 것 · 다시 쓰기가 없다(그냥 부른다)")
 	end
 	eq(COMBAT.placed.rp_form.job, 1, "두건 쓴 눈 = 1차")
@@ -150,14 +155,15 @@ do
 	eq(Kit.sumN(h), 3, "그대로 셋")
 end
 
--- ③ 서로 다른 적을 맡아 흩어진다(적 넷 — 넷이 한 적에 몰리지 않는다)
+-- ③ 서로 다른 적을 맡아 흩어진다(적 넷 — 넷이 한 적에 몰리지 않는다 · S752: 넷 다 리퍼 둘레 240점 안에 세워 둔다 — 그 전 130 ~ 340점)
 do
 	local room, h = arena(ALL)
+	local pin = {}
 	for i = 1, 4 do
-		room.mobs[i].x = X + 60 + i * 70
+		pin[i] = X + 30 + i * 35
 	end
 	summonAll(room, h)
-	run(room, h, 3)
+	run(room, h, 3, pin)
 	local seen, n = {}, 0
 	for _, p in mine(room, h) do
 		expect(p.tg ~= nil, p.skill .. ": 맡은 적이 있다")
@@ -174,13 +180,14 @@ do
 	local skills = table.clone(ALL)
 	skills.rp_wisp = 10
 	local room, h = arena(skills)
+	local pin = {}
 	for i = 1, 4 do
-		room.mobs[i].x = X + 60 + i * 70
+		pin[i] = X + 30 + i * 35
 	end
 	summonAll(room, h)
 	h.kit.on = true
 	h.kit.mark = room.mobs[3]
-	run(room, h, 4)
+	run(room, h, 4, pin)
 	for _, p in mine(room, h) do
 		expect(p.tg == room.mobs[3], p.skill .. ": 지목된 적을 노린다")
 	end
@@ -189,7 +196,7 @@ do
 	for _, p in mine(room, h) do
 		p.tg = nil
 	end
-	run(room, h, 3)
+	run(room, h, 3, pin)
 	local seen, n = {}, 0
 	for _, p in mine(room, h) do
 		if p.tg and not seen[p.tg] then
@@ -205,7 +212,7 @@ do
 	-- 눈: 한 적만(곁에 다른 적이 있어도)
 	local room, h = arena({ rp_soul = 10, rp_form = 10 })
 	room:place(h, "rp_form", 1, { hits = {}, kills = {} })
-	local got = run(room, h, 14, { X + 200, X + 260 }).rp_form -- (둘째 적은 탄의 그림 밖)
+	local got = run(room, h, 14, { X + 150, X + 210 }).rp_form -- (둘째 적은 탄의 그림 밖 · S752: 둘 다 리퍼 둘레 240점 안 — 그 전 200 · 260점)
 	expect(got ~= nil and got.n >= 5, "두건 쓴 눈이 스스로 찾아가 친다(14초에 다섯 번 넘게 — " .. tostring(got and got.n) .. ")")
 	local kinds = 0
 	for _ in got.mobs do
@@ -216,13 +223,13 @@ do
 	-- 까마귀: 줄 위의 적 셋을 한 번에
 	local room2, h2 = arena({ rp_soul = 10, rp_wisp2 = 10 })
 	room2:place(h2, "rp_wisp2", 1, { hits = {}, kills = {} })
-	local g2 = run(room2, h2, 10, { X + 240, X + 280, X + 320 }).rp_wisp2
+	local g2 = run(room2, h2, 10, { X + 120, X + 160, X + 200 }).rp_wisp2 -- (S752: 리퍼 둘레 240점 안 — 그 전 240 ~ 320점)
 	expect(g2 ~= nil and g2.n > g2.main and g2.main >= 3, "관통 찌르기: 한 번에 줄 위의 여러 적(타 " .. tostring(g2 and g2.n) .. " · 번 " .. tostring(g2 and g2.main) .. ")")
 	-- 군주: 둘레 wide 안의 적 둘 · 밖의 적은 맞지 않는다
 	local room3, h3 = arena({ rp_soul = 10, rp_ghost2 = 10 })
 	local half = COMBAT.placed.rp_ghost2.fxW / 2
 	room3:place(h3, "rp_ghost2", 1, { hits = {}, kills = {} })
-	local g3 = run(room3, h3, 12, { X + 200, X + 200 + half - 10, X + 200 + half + 40 }).rp_ghost2 -- (둘째 = 기둥 그림의 반 폭 안 · 셋째 = 그림 밖)
+	local g3 = run(room3, h3, 12, { X + 100, X + 100 + half - 10, X + 100 + half + 40 }).rp_ghost2 -- (둘째 = 기둥 그림의 반 폭 안 · 셋째 = 그림 밖 · S752: 셋 다 리퍼 둘레 240점 안 — 그 전 첫째가 200점)
 	expect(g3 ~= nil and (g3.mobs[room3.mobs[1].id] or 0) >= 2 and (g3.mobs[room3.mobs[2].id] or 0) >= 2, "달빛 기둥: 그림의 네모 안의 두 적이 함께 맞는다")
 	expect((g3.mobs[room3.mobs[3].id] or 0) == 0 or mine(room3, h3).rp_ghost2.tg == room3.mobs[3], "그림 밖의 적은 맞지 않는다(그 적을 맡은 때가 아니면)")
 	-- 기사: 앞 reach 안의 적
@@ -239,12 +246,11 @@ end
 do
 	local function knightHits(skills, withLord: boolean): number
 		local room, h = arena(skills)
-		room.mobs[1].x = X + 200
 		room:place(h, "rp_ghost", 1, { hits = {}, kills = {} })
 		if withLord then
 			room:place(h, "rp_ghost2", 1, { hits = {}, kills = {} })
 		end
-		local g = run(room, h, 40).rp_ghost
+		local g = run(room, h, 40, { X + 200 }).rp_ghost -- (S752: 적을 세워 둔다 — 걸어서 240점 밖으로 나가면 소환수가 놓아준다)
 		return if g then g.main else 0
 	end
 	local base = knightHits({ rp_soul = 10, rp_ghost = 10, rp_ghost2 = 10 }, true)
@@ -259,11 +265,11 @@ end
 -- ⑦ 주인이 쓰러져도 남는다(그동안은 치지 않는다) → 일어나면 다시 친다
 do
 	local room, h = arena(ALL)
-	room.mobs[1].x = X + 150
+	local pin = { X + 150 } -- (S752: 적을 세워 둔다 — 걸어서 240점 밖으로 나가면 소환수가 놓아준다)
 	summonAll(room, h)
-	run(room, h, 4)
+	run(room, h, 4, pin)
 	h.alive = false
-	local dead = run(room, h, 6)
+	local dead = run(room, h, 6, pin)
 	local n = 0
 	for _ in mine(room, h) do
 		n += 1
@@ -272,7 +278,7 @@ do
 	expect(next(dead) == nil, "쓰러져 있는 동안은 치지 않는다")
 	eq(Kit.sumN(h), 4, "쓰러져 있어도 넷으로 센다")
 	h.alive = true
-	local again = run(room, h, 6)
+	local again = run(room, h, 6, pin)
 	expect(next(again) ~= nil, "일어나면 다시 친다")
 end
 
@@ -396,4 +402,119 @@ do
 	-- 2026-12-04 S622 사용자 "액시온 그대로두고 나머지를 상향해서 맞춰": 리퍼의 4차 · 각성기 · 소환수 넷 x1.407(허수아비 = 액시온 3,645,071)
 	eq(COMBAT.placed.rp_form.rate, 0.6555, "두건 쓴 눈 rate 0.38 → 0.399 → 0.5614(S622) → 0.6555(S728 x1.1677)")
 	eq(COMBAT.placed.rp_ghost2.rate, 2.3987, "망령 군주 rate 1.39 → 1.46 → 2.0542(S622) → 2.3987(S728 x1.1677)")
+end
+
+-- ⑬ 리퍼 둘레에서만 사냥(S752 2026-12-14 사용자 "리퍼 사냥효율이 너무 압도적" → "소환수의 자동사냥 매커니즘이 타직업과 효율차이가나는거라고" → S751 물음의 A 「A좋다」):
+--   찾는 거리 200 · 돌아오는 거리 240 · 떠도는 곳 ±120점 · 리퍼에게서 240점 밖의 적은 맡지 않는다(지목해 둔 적도) · 넓은 사냥터는 빠르기만
+--   그 전: 찾는 거리 420 ~ 520 · 돌아오는 거리 520 ~ 620점(넓은 사냥터 마스터면 둘 다 +30%) — 화면(384점) 밖까지 맵 전체를 넷이 나눠 잡았다
+do
+	local skills = table.clone(ALL)
+	skills.rp_pact, skills.rp_wisp = 10, 10
+	local function watch(room, h, secs: number, pinX: number)
+		local hits, took, off = 0, false, 0
+		for _ = 1, math.floor(secs / SUB) do
+			h.invuln = 5
+			local m = room.mobs[1]
+			m.x, m.y, m.state = pinX, Y, "idle"
+			for _, e in room:step({ h }, SUB) do
+				if e.type == "kit" and e.result then
+					for _, hit in e.result.hits do
+						if hit.proc == "summon" and hit.mob == m.id then
+							hits += 1
+						end
+					end
+				end
+			end
+			for _, p in mine(room, h) do
+				if p.tg == m then
+					took = true
+				end
+				off = math.max(off, math.abs(p.x - h.x))
+			end
+		end
+		return hits, took, off
+	end
+	-- 300점(240 밖)에 세워 둔 적: 넷 다 맡지 않고 치지 않는다 — 넓은 사냥터 마스터 · 지목을 켜 두고 그 적을 지목해도
+	local room, h = arena(skills)
+	summonAll(room, h)
+	h.kit.on = true
+	h.kit.mark = room.mobs[1]
+	local hits, took, off = watch(room, h, 10, X + 300)
+	eq(hits, 0, "리퍼에게서 300점의 적은 소환수가 치지 않는다(넓은 사냥터 마스터 · 지목해 두어도)")
+	expect(not took, "그 적을 맡지도 않는다")
+	expect(off <= 240, "할 일이 없으면 리퍼 둘레에 머문다(가장 멀리 " .. math.floor(off) .. "점)")
+	-- 200점(안)의 적은 친다
+	local room2, h2 = arena(skills)
+	summonAll(room2, h2)
+	local hits2 = watch(room2, h2, 10, X + 200)
+	expect(hits2 > 0, "리퍼에게서 200점의 적은 친다(" .. hits2 .. "타)")
+	-- 리퍼가 옮겨 가면 따라가서 그 둘레의 적을 친다
+	local room3, h3 = arena(skills)
+	summonAll(room3, h3)
+	h3.x = X + 600
+	local hits3 = watch(room3, h3, 10, X + 700)
+	expect(hits3 > 0, "리퍼가 600점 옮겨 가면 따라가서 그 둘레(100점)의 적을 친다(" .. hits3 .. "타)")
+	-- 넓은 사냥터 = 빠르기만(마스터 +30%): 같은 곳에서 0.5초 동안 더 멀리 간다 · 찾는 거리 · 돌아오는 거리는 그대로(위 300점)
+	local _, hp = arena(skills)
+	expect(math.abs(Kit.sumRoam(hp) - (1 + COMBAT.passive.rp_pact.fx.roam)) < 1e-6, "넓은 사냥터(마스터): 소환수의 빠르기 x1.3")
+	local function moved(lv: number): number
+		local sk = { rp_soul = 10, rp_ghost = 10, rp_pact = lv }
+		local r, hh = arena(sk)
+		r:place(hh, "rp_ghost", 1, { hits = {}, kills = {} })
+		local p = mine(r, hh).rp_ghost
+		p.x = hh.x + 400 -- (240 밖 — 리퍼에게 돌아오는 길: 0.5초 안에 다 오지 못한다)
+		local x0 = p.x
+		for _ = 1, 15 do
+			r:step({ hh }, SUB)
+		end
+		return math.abs(p.x - x0)
+	end
+	local slow, fast = moved(0), moved(10)
+	expect(slow > 0 and fast > slow * 1.2, "넓은 사냥터를 배우면 소환수가 더 빨리 돌아온다(0.5초에 " .. math.floor(slow) .. " → " .. math.floor(fast) .. "점)")
+end
+
+-- ⑬-2 화면이 그리는 소환수(kits/reaper.luau roamSummon — 서버와 같은 셈)도 리퍼 둘레에서만: 300점의 적(지목해 두어도)은 맡지 않고 · 150점의 적은 맡는다
+do
+	local KIT = req("ReplicatedStorage/shared/lune/kits/reaper")
+	local function client(mobX: number, toggle: boolean): boolean
+		local made
+		local mob = { x = mobX, y = 50, dead = -1, h = 20 }
+		local g
+		g = { x = 100, y = 50, dir = 1, clock = 0, toggle = toggle, s = { ghosts = {}, mark = if toggle then mob else nil },
+			sk = function(id)
+				return if id == "rp_pact" or id == "rp_soul" or id == "rp_ghost" then 10 else 0
+			end,
+			fx = setmetatable({}, { __index = function()
+				return function() end
+			end }),
+			rnd = function()
+				return 0.5
+			end,
+			mobs = function()
+				return { mob }
+			end,
+			shot = function(o)
+				o.t = 0
+				made = o
+				return o
+			end }
+		KIT.syncSums(g, { rp_ghost = 60 })
+		if not made then
+			return false
+		end
+		local took = false
+		for i = 1, 300 do
+			g.clock = i / 30
+			made.t = g.clock
+			made.update(made, 1 / 30)
+			if made.tg == mob then
+				took = true
+			end
+		end
+		return took
+	end
+	eq(client(100 + 300, false), false, "화면: 리퍼에게서 300점의 적은 맡지 않는다(넓은 사냥터 마스터)")
+	eq(client(100 + 300, true), false, "화면: 지목해 두어도 300점의 적은 맡지 않는다")
+	eq(client(100 + 150, false), true, "화면: 150점의 적은 맡는다")
+	eq(client(100 + 150, true), true, "화면: 지목해 둔 150점의 적을 맡는다")
 end

@@ -9934,5 +9934,11 @@ return {
 		["해태의 빈터로 들어가는 중…"] = "Entrando al Claro del Haetae…",
 		["해태 앞에서 가장 큰 힘을 보인 길드의 이름이 새겨져 있다."] = "Aquí están grabados los gremios que mostraron mayor fuerza ante el Haetae de la Campana.",
 		["@short 장신구"] = "Acces.",
+		["두건 쓴 눈을 #초 부린다. 스스로 리퍼 둘레의 적을 찾아가 눈빛 탄을 쏜다."] = "Invoca al Ojo Encapuchado durante # s. Busca por sí solo enemigos a tu alrededor y dispara rayos de mirada.",
+		["외눈 까마귀를 #초 부린다. 스스로 리퍼 둘레의 적을 찾아가 곧게 꿰뚫고 지나가며 줄 위의 적을 모두 친다."] = "Invoca al Cuervo Tuerto durante # s. Busca por sí solo enemigos a tu alrededor y los atraviesa en línea recta, golpeando a todos los de la línea.",
+		["망령 기사를 #초 부린다. 스스로 리퍼 둘레의 적을 찾아가 대검으로 앞을 십자로 벤다."] = "Invoca al Paladín Espectral durante # s. Busca por sí solo enemigos a tu alrededor y corta una cruz al frente con un mandoble.",
+		["망령 군주를 #초 부린다. 스스로 리퍼 둘레의 적을 찾아가 달빛 기둥을 내리꽂아 둘레를 친다."] = "Invoca al Señor Espectro durante # s. Busca por sí solo enemigos a tu alrededor y hace caer un pilar de luz lunar sobre la zona.",
+		["소환수가 더 빨리 움직인다."] = "Las invocaciones se mueven más rápido.",
+		["소환수의 빠르기 +#%"] = "Velocidad de invocaciones +#%",
 	},
 }

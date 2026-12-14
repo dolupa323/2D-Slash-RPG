@@ -152,7 +152,7 @@ function Kit.sumHaste(h, id: string): number
 	end
 	return 1
 end
--- 소환수의 지속 배수(넋의 그릇) · 빠르기와 적을 찾는 거리의 배수(넓은 사냥터)
+-- 소환수의 지속 배수(넋의 그릇) · 빠르기의 배수(넓은 사냥터 — S752 2026-12-14부터 빠르기만: 적을 찾는 거리 · 돌아오는 거리는 늘리지 않는다)
 function Kit.sumLife(h): number
 	local fx, s = pass(h, "rp_soul2")
 	return 1 + (if fx and fx.sumLife then fx.sumLife * s else 0)

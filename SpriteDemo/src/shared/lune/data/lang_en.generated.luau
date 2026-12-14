@@ -9935,5 +9935,11 @@ return {
 		["해태의 빈터로 들어가는 중…"] = "Entering the Haetae's Glade…",
 		["해태 앞에서 가장 큰 힘을 보인 길드의 이름이 새겨져 있다."] = "Carved here are the guilds that showed the greatest strength before the Golden Bell Haetae.",
 		["@short 장신구"] = "Acc.",
+		["두건 쓴 눈을 #초 부린다. 스스로 리퍼 둘레의 적을 찾아가 눈빛 탄을 쏜다."] = "Summons the Hooded Eye for #s. It seeks foes around you on its own and fires gaze bolts.",
+		["외눈 까마귀를 #초 부린다. 스스로 리퍼 둘레의 적을 찾아가 곧게 꿰뚫고 지나가며 줄 위의 적을 모두 친다."] = "Summons the One-Eyed Raven for #s. It seeks foes around you on its own and pierces straight through, hitting every foe on the line.",
+		["망령 기사를 #초 부린다. 스스로 리퍼 둘레의 적을 찾아가 대검으로 앞을 십자로 벤다."] = "Summons the Wraith Knight for #s. It seeks foes around you on its own and cuts a cross ahead with a greatsword.",
+		["망령 군주를 #초 부린다. 스스로 리퍼 둘레의 적을 찾아가 달빛 기둥을 내리꽂아 둘레를 친다."] = "Summons the Wraith Lord for #s. It seeks foes around you on its own and brings down a pillar of moonlight on the area.",
+		["소환수가 더 빨리 움직인다."] = "Summons move faster.",
+		["소환수의 빠르기 +#%"] = "Summon speed +#%",
 	},
 }
