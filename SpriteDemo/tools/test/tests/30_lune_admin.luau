@@ -108,7 +108,7 @@ local before = snap(hu, sUser)
 local tries = {
 	{ "xp", 100 }, { "dmg", 100 }, { "god", true }, { "heal" }, { "level", 150 }, { "level", 30 }, { "job", 2 }, { "skills", "max" }, { "skills", "reset" }, { "stats", "reset" },
 	{ "money", 100000000 }, { "dust", 1000000 }, { "gear", 30, 5, 5 }, { "goods", "potion1", 999 }, { "quests", "fill" }, { "goto", "r1c3" }, { "awaken" }, { "없는 일" },
-	{ "setGear", "leafcoin|all", 5, 22 }, { "setGear", "frostcoin|weapon", 3, 0 }, { "accAll" }, { "unique", "claw_medal" }, -- (「장비」 탭 — 2026-12-14 S754)
+	{ "setGear", "leafcoin|all", 5, 22 }, { "setGear", "frostcoin|weapon", 3, 0 }, { "accAll" }, { "accAll", 22 }, { "unique", "claw_medal" }, { "unique", "claw_medal", 22 }, -- (「장비」 탭 — 2026-12-14 S754)
 }
 for _, t in tries do
 	table.clear(sent)
@@ -293,6 +293,29 @@ for _ in ACCS do
 	accN += 1
 end
 expect(r.ok and #accGot == accN and accN >= 16, ("보스 장신구를 모두 하나씩(%d / %d)"):format(#accGot, accN))
+-- 장신구도 고른 별로(2026-12-14 사용자 "장신구들은 22성으로 못받네?" — 모든 장비가 22성까지): 성능은 보스가 주는 그대로
+table.clear(h.gear)
+r = ask("accAll", 22)
+accGot = bagUniques()
+local all22 = #accGot == accN
+for _, it in accGot do
+	all22 = all22 and it.star == 22 and it.q == Items.unique(it.u).q and Items.valid(it)
+end
+expect(r.ok and all22, "보스 장신구 모두 22성(성능은 보스의 것 · 저장되는 꼴)")
+table.clear(h.gear)
+r = ask("unique", "claw_medal", 22)
+one = bagUniques()
+expect(r.ok and #one == 1 and one[1].u == "claw_medal" and one[1].star == 22 and one[1].q == Items.unique("claw_medal").q and Items.valid(one[1]), "장신구 하나를 22성으로(서리 발톱 훈장)")
+table.clear(h.gear)
+r = ask("unique", "archer_eye")
+one = bagUniques()
+expect(r.ok and #one == 1 and one[1].star == 0, "별을 보내지 않으면 별 0(「전투」 탭의 단추 셋은 전처럼)")
+table.clear(h.gear)
+for _, bad in { { Items.starCap(190) + 1, "상한을 넘는 별" }, { -1, "음수의 별" }, { 1.5, "별이 정수가 아니다" }, { "22", "별이 글" }, { 0 / 0, "별이 NaN" } } do
+	refused("unique", "claw_medal", bad[1], nil, "장신구 하나 — " .. bad[2])
+	refused("accAll", bad[1], nil, nil, "장신구 모두 — " .. bad[2])
+	eq(#bagUniques(), 0, "거절하면 가방은 그대로 — 장신구 " .. bad[2])
+end
 table.clear(h.gear)
 for _ = 1, 20 do
 	ask("gear", 1, 1, 0)
@@ -869,7 +892,7 @@ do
 				seenAcc[name] = true
 				table.clear(sent30)
 				press30(name)
-				if #sent30 == 1 and sent30[1][1] == "unique" and sent30[1][2] == wantAccs[name] then
+				if #sent30 == 1 and sent30[1][1] == "unique" and sent30[1][2] == wantAccs[name] and sent30[1][3] == 10 then -- (고른 별 10 — 2026-12-14 "장신구들은 22성으로 못받네?")
 					askedAcc[name] = true
 				end
 			end
@@ -877,11 +900,16 @@ do
 		end
 		for name, id in wantAccs do
 			expect(seenAcc[name] == true, "보스 장신구는 모두 「장비」 탭에 — " .. id)
-			expect(askedAcc[name] == true, "장신구 단추 = 그 장신구 하나(unique) — " .. id)
+			expect(askedAcc[name] == true, "장신구 단추 = 그 장신구 하나(unique) · 고른 별 — " .. id)
 		end
 		table.clear(sent30)
 		expect(press30("모두 받기"), "「모두 받기」 단추")
-		expect(#sent30 == 1 and sent30[1][1] == "accAll", "「모두 받기」 = accAll")
+		expect(#sent30 == 1 and sent30[1][1] == "accAll" and sent30[1][2] == 10, "「모두 받기」 = accAll · 고른 별")
+		-- 별을 22까지 돌려 22성으로(별 10 → 15 → 20 → 22)
+		expect(press30("별 10") and press30("별 15") and press30("별 20"), "별을 22로 고른다")
+		table.clear(sent30)
+		press30("모두 받기")
+		expect(#sent30 == 1 and sent30[1][2] == 22, "장신구 모두 22성을 보낸다")
 		view.destroy()
 	end
 	-- 영문(관리 창의 언어 단추 — 2026-10-27): 글을 영문으로 바꿔 재고 그리는 게임과 같이 — 모든 탭의 단추 글이 단추에, 단추가 창 안에 든다

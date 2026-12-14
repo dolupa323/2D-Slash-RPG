@@ -9957,9 +9957,9 @@ return {
 		["Lv.%d 받기"] = "Recibir Lv.{1}",
 		["보스 장신구(%d/%d)"] = "Accesorios de jefe ({1}/{2})",
 		["보스 세트는 내 직업의 것을 고른 성능 · 별로 준다."] = "Los sets de jefe llegan para mi clase con la calidad · estrellas elegidas.",
-		["장신구는 보스가 주는 그대로다(별 #)."] = "Los accesorios llegan tal como los da el jefe (★#).",
+		["장신구는 고른 별로 준다(성능은 보스가 주는 그대로)."] = "Los accesorios llegan con las estrellas elegidas (calidad tal como la da el jefe).",
 		["%s 한 벌(%s · 별 %d)"] = "{1}: set completo ({2} · ★{3})",
 		["「%s」(%s · 별 %d)"] = "'{1}' ({2} · ★{3})",
-		["보스 장신구 %d개를 가방에"] = "{1} accesorios de jefe guardados en tu Inventario",
+		["보스 장신구 %d개(별 %d)를 가방에"] = "{1} accesorios de jefe (★{2}) guardados en tu Inventario",
 	},
 }

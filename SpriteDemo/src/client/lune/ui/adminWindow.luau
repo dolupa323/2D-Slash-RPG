@@ -553,7 +553,7 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 				end
 				y = row(p, y, ("Lv.%d 받기"):format(cur.stage), parts)
 			end
-			-- 보스 장신구: 하나씩(서버 "unique" — 보스가 주는 그대로) · 「모두 받기」 = 하나씩 모두(서버 "accAll")
+			-- 보스 장신구: 하나씩(서버 "unique" — 고른 별 · 성능은 보스가 주는 그대로) · 「모두 받기」 = 하나씩 모두(서버 "accAll" — 고른 별)
 			local accs = AdminWindow.accs()
 			local cols = 3
 			for _, a in accs do
@@ -572,8 +572,9 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 				accPage = accPage % pages + 1
 				view.draw()
 			end, { h = 22 }).frame.Name = "Do_accNext"
+			-- (장신구도 고른 별로 — 2026-12-14 사용자 "장신구들은 22성으로 못받네?": 모든 장비가 22성까지 붙는다. 성능은 보스가 주는 그대로 — 보스는 언제나 빼어난으로 준다)
 			Ui.button(p, "모두 받기", w - nextW - 4 - allW, y, allW, function()
-				ask("accAll")
+				ask("accAll", star)
 			end, { h = 22 }).frame.Name = "Do_accAll"
 			y += 28
 			local bw = math.floor((w - (cols - 1) * 4) / cols)
@@ -582,13 +583,13 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 				if a then
 					local col, line = (i - 1) % cols, math.floor((i - 1) / cols)
 					Ui.button(p, a.name, col * (bw + 4), y + line * 26, bw, function()
-						ask("unique", a.id)
+						ask("unique", a.id, star)
 					end, { h = 22, font = "small" }).frame.Name = "Do_acc_" .. a.id
 				end
 			end
 			y += AdminWindow.ACC_LINES * 26 + 4
 			Ui.text(p, "보스 세트는 내 직업의 것을 고른 성능 · 별로 준다.", 0, y + 4, w, { color = C.off })
-			Ui.text(p, "장신구는 보스가 주는 그대로다(별 0).", 0, y + 18, w, { color = C.off })
+			Ui.text(p, "장신구는 고른 별로 준다(성능은 보스가 주는 그대로).", 0, y + 18, w, { color = C.off })
 		elseif tab == "move" then
 			local groups = AdminWindow.places()
 			placeGroup = math.clamp(placeGroup, 1, #groups)

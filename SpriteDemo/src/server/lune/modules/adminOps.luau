@@ -852,24 +852,34 @@ local function onAdmin(player, what: string, a: any, b: any, c: any)
 		end
 		return done(("「%s」(%s · 별 %d)"):format(Items.name(last), qname, c))
 	elseif what == "accAll" then
-		-- 보스 장신구를 하나씩 모두(2026-12-14 S754 「장비」 탭): 무기 · 방어구가 아닌 이름 붙은 장비 — 보스가 주는 그대로(Items.makeUnique · 별 0)
+		-- 보스 장신구를 하나씩 모두(2026-12-14 S754 「장비」 탭): 무기 · 방어구가 아닌 이름 붙은 장비 — 성능은 보스가 주는 그대로(Items.makeUnique) ·
+		--  a = 별(없으면 0 — 사용자 "장신구들은 22성으로 못받네?": 모든 장비가 22성까지 붙는다)
 		local list = {}
 		for _, u in Items.data.UNIQUES or {} do
 			if not table.find(Items.data.GEAR, u.slot) then
 				table.insert(list, u)
 			end
 		end
+		local st = if a == nil then 0 else a
 		if #list == 0 then
 			return no("모르는 장비다")
-		elseif Bag.free(h, "gear") < #list then
+		end
+		for _, u in list do
+			if not wholeIn(st, 0, Items.starCap(u.stage)) then
+				return no(("그 단계의 별은 0~%d"):format(Items.starCap(u.stage)))
+			end
+		end
+		if Bag.free(h, "gear") < #list then
 			return no(("가방의 장비 칸이 %d칸 비어 있어야 한다"):format(#list))
 		end
 		for _, u in list do
-			Bag.add(h, Items.makeUnique(u.id))
+			local it = Items.makeUnique(u.id)
+			it.star = st
+			Bag.add(h, it)
 		end
 		s.dirty = true
 		sendBag(s)
-		return done(("보스 장신구 %d개를 가방에"):format(#list))
+		return done(("보스 장신구 %d개(별 %d)를 가방에"):format(#list, st))
 	elseif what == "goods" then
 		-- 소비 · 기타 아이템: a = 그 아이템의 이름표 · b = 수
 		local goods = if typeof(a) == "string" then Items.goods(a) else nil
@@ -918,15 +928,25 @@ local function onAdmin(player, what: string, a: any, b: any, c: any)
 	elseif what == "unique" then
 		-- 이름 붙은 장비를 바로 받는다(끼워 보기 · 강화해 보기 — 2026-10-27)
 		local Items_ = require(lune.sim.items) -- (지역 이름의 한도 — 여기서 부른다)
-		if not Items_.unique(a) then
+		local u = Items_.unique(a)
+		if not u then
 			return no("모르는 이름표다")
+		elseif b ~= nil and not wholeIn(b, 0, Items_.starCap(u.stage)) then
+			-- b = 별(2026-12-14 S754 「장비」 탭 — 사용자 "장신구들은 22성으로 못받네?"). 없으면 별 0(「전투」 탭의 단추 셋은 전처럼)
+			return no(("그 단계의 별은 0~%d"):format(Items_.starCap(u.stage)))
 		elseif Bag.free(h, "gear") < 1 then
 			return no("가방의 장비 칸이 한 칸 비어 있어야 한다")
 		end
 		local it = Items_.makeUnique(a)
+		if b ~= nil then
+			it.star = b
+		end
 		Bag.add(h, it)
 		s.dirty = true
 		sendBag(s)
+		if b ~= nil then
+			return done(("「%s」(%s · 별 %d)"):format(Items_.name(it), Items_.data.QUALITY[it.q].name, b))
+		end
 		return done(("「%s」를 가방에"):format(Items_.name(it)))
 	elseif what == "week" then
 		-- 주간 보스를 바로 해 볼 때(2026-10-27 그림자 사수 — 10-24에 「보스」 탭과 같이 뺀 것을 하나만 다시): 그 보스 퀘스트와 그 앞의 메인을 끝낸 것으로 ·
