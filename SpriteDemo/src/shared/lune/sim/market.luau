@@ -570,6 +570,9 @@ function Market.packBook(book)
 	table.sort(rows, function(a, b)
 		return a.id < b.id
 	end)
+	for _, r in book.keep or {} do -- 모르는 분류의 줄은 읽은 그대로 다시 적는다(아래 unpackBook)
+		table.insert(rows, r)
+	end
 	return { seq = book.seq, list = rows }
 end
 function Market.unpackBook(data: any)
@@ -586,6 +589,13 @@ function Market.unpackBook(data: any)
 				elseif Market.isBoard(r.b) and whole(r.e, 0, 9e12) then
 					local n = Market.units(r.it)
 					book.list[r.id] = { b = r.b, it = r.it, p = r.p, t = r.t, e = r.e, got = if whole(r.got, 0, n) then r.got else 0, d = if whole(r.d, 0, 9e9) then r.d else 0 }
+				elseif typeof(r.b) == "string" and r.b ~= "" and #r.b <= 40 and whole(r.e, 0, 9e12) then
+					-- 지금은 없는 분류의 판매(2026-12-14 S761 — S750: 장신구 분류가 없던 판은 장신구 판매를 여기서 버렸다 → 물건과 보증금이 사라졌다).
+					--  쓰지도 보이지도 않고 저장에만 그대로 남긴다(book.keep → packBook이 다시 적는다) — 그 분류가 다시 생기면 그 판이 읽는다. 많아야 20줄
+					book.keep = book.keep or {}
+					if #book.keep < 20 then
+						table.insert(book.keep, { id = r.id, b = r.b, it = r.it, p = r.p, t = r.t, e = r.e, got = if whole(r.got, 0, 9e9) then r.got else 0, d = if whole(r.d, 0, 9e9) then r.d else 0, hold = false })
+					end
 				end
 			end
 		end

@@ -256,6 +256,26 @@ do
 	table.insert(dirty.list, "깨진 줄")
 	local cleaned = Market.unpackBook(dirty)
 	expect(Market.count(cleaned) == 3 and cleaned.list.old1.got == 0 and cleaned.list.old1.d == 0 and cleaned.list.odd1.got == 0 and cleaned.list.odd1.d == 0, "꼴이 틀린 것은 읽지 않는다 · 말이 안 되는 수는 0으로")
+	-- 모르는 분류의 줄(S761): 목록에는 없고 저장에는 그대로 남는다 — 그 분류가 생기면 다시 읽힌다
+	do
+		expect(cleaned.list.bad1 == nil and cleaned.keep ~= nil and #cleaned.keep == 1 and cleaned.keep[1].id == "bad1", "모르는 분류의 줄은 목록에 넣지 않고 따로 둔다")
+		local back = Market.unpackBook(json(Market.packBook(cleaned)))
+		expect(Market.count(back) == 3 and back.keep ~= nil and #back.keep == 1 and back.keep[1].b == "nowhere" and same(back.keep[1].it, rowHat) and back.keep[1].p == 5,
+			"모르는 분류의 줄은 저장했다 읽어도 남는다(물건 · 값까지)")
+		local later = json(Market.packBook(back))
+		for _, r in later.list do
+			if r.id == "bad1" then
+				r.b = "u" -- 그 분류가 다시 생겼다
+			end
+		end
+		local revived = Market.unpackBook(later)
+		expect(revived.list.bad1 ~= nil and revived.list.bad1.b == "u" and (revived.keep == nil or #revived.keep == 0), "그 분류가 다시 생기면 목록으로 돌아온다")
+		local many = json(Market.packBook(Market.newBook()))
+		for i = 1, 30 do
+			table.insert(many.list, { id = "far" .. i, b = "zz", it = rowHat, p = 5, t = 1, e = 2, hold = false })
+		end
+		eq(#(Market.unpackBook(many).keep or {}), 20, "따로 두는 줄은 많아야 20줄")
+	end
 	eq(Market.count(Market.unpackBook(nil)), 0, "경매장이 생기기 전의 저장 = 맡긴 것 없음")
 	local acct = Account.new()
 	expect(acct.market ~= nil and Market.count(acct.market) == 0, "새 계정의 맡긴 것은 비어 있다")
