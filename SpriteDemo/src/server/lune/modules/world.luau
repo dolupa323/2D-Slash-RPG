@@ -2544,6 +2544,8 @@ local Auction = require(script.Parent.auction).install(World, {
 local PartyOps = require(script.Parent.partyOps).install(World, {
 	book = book, byUser = byUser, fire = fire, isBot = isBot, partyLeave = partyLeave, sendParty = sendParty, sessions = sessions,
 })
+-- 다른 사람의 「캐릭터 정보」(Net "Inspect" — 같은 맵의 사람의 장비 · 전투력 · 능력치 표: 2026-12-14 S755) → server/lune/modules/inspectOps.luau
+local InspectOps = require(script.Parent.inspectOps).install(World, { byUser = byUser, sessions = sessions })
 
 -- 확인용 가짜 사람(Studio에서만): 다른 사람이 어떻게 보이는지 · 파티가 되는지를 혼자서 본다. 제자리에서 오가며 사냥기를 쓴다
 local botN = 0
@@ -3940,6 +3942,7 @@ function World.start()
 	GuildOps.bind(Net)
 	Net.OnServer("Item", Analytics.wrap("Item", ItemOps.onItem, World.session))
 	Net.OnServer("Party", PartyOps.onParty)
+	Net.OnServer("Inspect", InspectOps.onInspect) -- (보기만 — 달돈이 오가지 않아 Analytics.wrap을 두르지 않는다)
 	Net.OnServer("Quest", Analytics.wrap("Quest", QuestOps.onQuest, World.session))
 	onSkill2 = SkillOps.onSkill
 	Net.OnServer("Slots", onSlots)

@@ -81,6 +81,10 @@ function Ops.bind(d)
 		rank = function()
 			return Net.Invoke("Rank")
 		end,
+		-- 다른 사람의 「캐릭터 정보」(서버에 묻는다 — 2026-12-14 S755 · ui/inspectWindow.luau): { ok, name, level, class, guild, title, power, maxHp, stats, sheet, equip } · 안 되면 { ok = false, why }
+		inspect = function(id: number)
+			return Net.Invoke("Inspect", id)
+		end,
 		-- 관리자의 시험용 명령(서버가 계정 번호로 가린다 — 관리자가 아니면 nil이 온다)
 		admin = function(what: string, a: any, b: any, c: any)
 			local ok, got = pcall(Net.Invoke, "Admin", what, a, b, c)

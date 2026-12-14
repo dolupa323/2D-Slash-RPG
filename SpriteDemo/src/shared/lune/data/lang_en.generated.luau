@@ -9962,5 +9962,8 @@ return {
 		["「%s」(%s · 별 %d)"] = "'{1}' ({2} · ★{3})",
 		["장신구는 고른 별로 준다(성능은 보스가 주는 그대로)."] = "Accessories come at the chosen stars (quality as the boss gives it).",
 		["보스 장신구 %d개(별 %d)를 가방에"] = "{1} boss accessories (★{2}) put in your Bag",
+		["캐릭터 정보"] = "Character Info",
+		["그 사람이 이 맵에 없습니다"] = "That player isn't on this map",
+		["불러오지 못했습니다"] = "Couldn't load",
 	},
 }

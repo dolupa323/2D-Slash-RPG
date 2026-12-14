@@ -9961,5 +9961,8 @@ return {
 		["%s 한 벌(%s · 별 %d)"] = "{1}: set completo ({2} · ★{3})",
 		["「%s」(%s · 별 %d)"] = "'{1}' ({2} · ★{3})",
 		["보스 장신구 %d개(별 %d)를 가방에"] = "{1} accesorios de jefe (★{2}) guardados en tu Inventario",
+		["캐릭터 정보"] = "Información del personaje",
+		["그 사람이 이 맵에 없습니다"] = "Ese jugador no está en este mapa",
+		["불러오지 못했습니다"] = "No se pudo cargar",
 	},
 }

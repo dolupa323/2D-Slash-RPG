@@ -107,6 +107,7 @@ return {
 		{ id = "coupon", name = "쿠폰", key = false, from = 1, menu = true, need = false },
 		{ id = "odds", name = "확률", key = false, from = 1, menu = false, need = false },
 		{ id = "cube", name = "옵션 재설정", key = false, from = 1, menu = false, need = false },
+		{ id = "inspect", name = "캐릭터 정보", key = false, from = 1, menu = false, need = false },
 	},
 	touch = {
 		{ no = 1, name = "이동 패드", kind = "pad", slot = false, act = false, x = 10, y = 138, w = 64, h = 64 },

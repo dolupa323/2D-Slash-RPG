@@ -65,6 +65,8 @@ local packets = {
 	Item = { Kind = "Event", Direction = "ClientToServer", Args = { t.string, t.any, t.any, t.any, t.any }, RateLimit = { PerSecond = 12, Burst = 20 } }, -- (2026-10-21: 8 · 12 → 12 · 20 — 가방 · 상점에서 빠르게 연달아 누르면 넘쳐 버려졌다 · 일마다 서버가 다시 본다)
 	-- 파티: 하는 일(invite · accept · decline · leave)과 대상(초대할 사람의 번호)
 	Party = { Kind = "Event", Direction = "ClientToServer", Args = { t.string, t.any }, RateLimit = { PerSecond = 4, Burst = 6 } },
+	-- 다른 사람의 「캐릭터 정보」(2026-12-14 S755 — 같은 맵의 사람을 누르면): 그 사람의 번호 → { ok, name, level, class, guild, title, power, maxHp, stats, sheet, equip } · 안 되면 { ok = false, why }(server/lune/modules/inspectOps.luau)
+	Inspect = { Kind = "Function", Direction = "ClientToServer", Args = { t.number }, RateLimit = { PerSecond = 2, Burst = 4 } },
 	-- 퀘스트: 하는 일(accept · complete · drop)과 퀘스트 id — 받기와 돌려주기는 그 주민 앞에서만
 	Quest = { Kind = "Event", Direction = "ClientToServer", Queue = true, Args = { t.string, t.any }, RateLimit = { PerSecond = 4, Burst = 6 } },
 	-- 바꾼 키를 저장한다 { [하는 일] = 키 이름 } — 꼴은 서버가 다시 본다

@@ -3942,6 +3942,19 @@ function Boot.start()
 	Windows.register("hall", HallWindow)
 	Windows.register("admin", AdminWindow) -- 관리(메뉴 → 관리 — 관리자에게만 보인다)
 	Windows.register("map", MapWindow) -- 월드맵(M): 그 지역의 맵들 · 내가 있는 곳 · 퀘스트를 받고 돌려줄 곳 · 내 레벨에 맞는 사냥터
+	Windows.register("inspect", require(script.Parent.ui.inspectWindow)) -- 다른 사람의 「캐릭터 정보」(2026-12-14 S755 — 같은 맵의 사람을 누르면: 장비 · 전투력 · 능력치 표)
+	-- 같은 맵의 다른 사람의 몸 · 이름표를 한 번 누르면(PC 클릭 · 폰 톡) 그 사람의 「캐릭터 정보」 창(inspectTap.luau — 장면의 암전 · 큰 그림 동안은 받지 않는다)
+	require(script.Parent.inspectTap).init({
+		others = function()
+			return state.others
+		end,
+		blocked = function()
+			return CineView.hideTags()
+		end,
+		open = function(id)
+			Windows.open("inspect", id)
+		end,
+	})
 	for _, w in Windows.all() do
 		Input.bind("win:" .. w.id, Enum.KeyCode[w.key])
 	end

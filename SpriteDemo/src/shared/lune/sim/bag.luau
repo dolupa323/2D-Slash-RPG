@@ -1187,6 +1187,17 @@ local function viewItem(it)
 	return { id = it.id, slot = it.slot, stage = it.stage, q = it.q, star = it.star, who = it.who, broken = it.broken, fails = it.fails or 0, u = it.u, ex = Items.viewEx(it), lock = it.lock, nt = it.nt }
 end
 
+-- 낀 장비만 보낼 꼴로 { [부위] = 장비 } — 다른 사람의 「캐릭터 정보」 창(2026-12-14 S755 — server/lune/modules/inspectOps.luau). 잠금(lock)은 그 사람의 가방 일이라 뺀다
+function Bag.viewEquip(h)
+	local out = {}
+	for slot, it in h.equip do
+		local v = viewItem(it)
+		v.lock = nil
+		out[slot] = v
+	end
+	return out
+end
+
 -- 칸들을 보낼 꼴로(길이 size — 빈 칸은 false)
 local function viewSlots(src, size: number)
 	local out = { gear = blank(size), use = blank(size), etc = blank(size) }
