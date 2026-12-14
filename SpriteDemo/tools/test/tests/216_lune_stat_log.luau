@@ -240,6 +240,47 @@ do
 		Hero.setLevel(s.hero, 40, Hero.jobAt(40))
 		s.hero.curWk, s.hero.curB = WEEK, Stat.band(40)
 	end
+	-- (S762 — the official site session's review) the save made when leaving holds what was counted just before it
+	--  (it used to be counted after the save → not saved → counted again on the next visit: old band short by one · new band one too many)
+	do
+		local Account = req("ReplicatedStorage/shared/lune/sim/account")
+		local p2, s2 = join("axion", 40) -- entering counted it at Lv.1
+		local cid = s2.cid
+		World.statFlush()
+		local cn = Stat.curName(WEEK)
+		local before = docs[cn] and docs[cn].axion and docs[cn].axion[tostring(Stat.band(1))] or 0
+		Hero.setLevel(s2.hero, 70, Hero.jobAt(70))
+		World.removePlayer(p2) -- the last save (no save in between)
+		local acct = Account.unpack(disk[p2.UserId])
+		local c = acct and Account.find(acct, cid)
+		local hd = c and c.hero
+		expect(hd ~= nil and hd.curWk == WEEK and hd.curB == Stat.band(70), "leaving: the last save holds the band counted just before it · " .. tostring(hd and hd.curB))
+		expect(hd ~= nil and hd.actWk == WEEK, "leaving: the last save holds the week counted")
+		World.statFlush(true) -- (wait = written before it returns — World.stop uses this)
+		local cd = docs[cn] or {}
+		eq(cd.axion and cd.axion[tostring(Stat.band(70))], 1, "leaving: counted once in the new band")
+		eq(cd.axion and cd.axion[tostring(Stat.band(1))], before - 1, "leaving: taken out of the band it entered with")
+		-- back in the same week: nothing moves again
+		handlers.Ready(p2)
+		handlers.Chars(p2, "enter", cid)
+		World.wake(p2)
+		local s3 = World.session(p2)
+		expect(s3 and s3.hero and s3.hero.curB == Stat.band(70) and s3.hero.actWk == WEEK, "back the same week: the saved week and band come back")
+		World.statFlush(true)
+		cd = docs[cn] or {}
+		eq(cd.axion[tostring(Stat.band(70))], 1, "back the same week: not counted again")
+		eq(Stat.empty(World.statBuf.act) and Stat.empty(World.statBuf.cur), true, "back the same week: nothing waiting to be written")
+		World.removePlayer(p2)
+		World.statFlush(true)
+	end
+	-- the buffers are kept per week (the week it was counted in — not the week when written)
+	do
+		s.hero.actWk = WEEK - 3
+		World.activeOf(s)
+		expect(World.statBuf.act[WEEK] ~= nil and World.statBuf.act[WEEK - 3] == nil, "act: buffered under the week it was counted in")
+		World.statFlush(true)
+		expect(docs[Stat.actName(WEEK)] ~= nil, "act: written to that week's document")
+	end
 	-- the level clock through the real level-up path (Analytics.watch → Analytics.levelHook)
 	local Analytics = req("ServerScriptService/server/lune/modules/analytics")
 	expect(type(Analytics.levelHook) == "function", "world hooks into the analytics level-up")

@@ -781,7 +781,7 @@ function World.censusOf(s)
 end
 -- 밸런스 근거 더(2026-11-29 사용자 "밸런스 근거 수집좋다" — shared sim/statLog.luau): 이번 주에 논 캐릭터(직업 x 레벨 구간) · 레벨 하나에 걸린 시간(직업 x 레벨).
 --  서버는 모아 두었다가(World.statBuf) 1분마다 한 번 저장소에 더한다(World.statFlush — World.tick이 부른다). 손님 · 관리자(pushRank가 거른다) · 봇(분석이 보지 않는다)은 세지 않는다
-World.statBuf = { act = {}, lvt = {}, cur = {} } -- cur = { [주] = { [직업] = { [구간] = ±n } } }(2026-12-14 S760 — 주가 바뀌는 때 옛 주의 것이 새 주 문서에 들어가지 않게 주마다)
+World.statBuf = { act = {}, lvt = {}, cur = {} } -- 셋 다 { [주] = 그 주의 것 }(cur 2026-12-14 S760 · act · lvt S762 — 전에는 쓰는 때의 주 문서에 넣어 수요일 23:59에 센 것이 새 주에 들어갔다)
 World.statT = 0
 function World.activeOf(s)
 	local h = s.hero
@@ -794,7 +794,9 @@ function World.activeOf(s)
 	end
 	h.actWk = week
 	s.dirty = true
-	require(lune.sim.statLog).bufAct(World.statBuf.act, h.class, h.level)
+	local buf = World.statBuf.act
+	buf[week] = buf[week] or {}
+	require(lune.sim.statLog).bufAct(buf[week], h.class, h.level)
 end
 -- 이번 주에 논 캐릭터를 「지금 레벨 구간」으로(2026-12-14 S760 — 공식 사이트 「직업별 인원」: act는 그 주에 처음 본 레벨에 머물러 레벨이 올라도 표가 바뀌지 않았다)
 --  그 주에 처음 보면 지금 구간 +1 · 그 뒤 pushRank(저장 뒤마다)가 다른 구간에서 보면 옛 구간 −1 · 새 구간 +1. 손님 · 봇 · 관리자는 act처럼 세지 않는다
@@ -827,29 +829,32 @@ function World.statLevel(s, from: number, to: number)
 	local Stat = require(lune.sim.statLog)
 	local lv, secs, lvL, lvAt = Stat.levelUp(h.lvL, h.lvAt, h.played or 0, from, to)
 	if lv and secs then
-		Stat.bufLvt(World.statBuf.lvt, h.class, lv, secs)
+		local week = require(lune.sim.weekly).weekOf(os.time())
+		local buf = World.statBuf.lvt
+		buf[week] = buf[week] or {}
+		Stat.bufLvt(buf[week], h.class, lv, secs)
 	end
 	h.lvL, h.lvAt = lvL, lvAt
 	s.dirty = true
 end
--- 모은 것을 저장소에 더한다(1분마다 · 그 주의 문서 act_<주> · lvt_<주>) — 못 적으면 버퍼로 되돌리지 않는다(근거 자료라 조금 잃어도 된다 · 두 번 더하지 않게)
-function World.statFlush()
+-- 모은 것을 저장소에 더한다(1분마다 · 센 때의 주 문서 act_<주> · lvt_<주> · cur_<주>) — 못 적으면 버퍼로 되돌리지 않는다(근거 자료라 조금 잃어도 된다 · 두 번 더하지 않게)
+--  wait = 다 쓸 때까지 기다린다(서버가 닫힐 때 — World.stop. 전에는 닫힐 때 부르지 않아 마지막 1분의 것이 버려졌는데 캐릭터에는 「셌다」가 저장되어 그 주에 다시 세지 않았다 — S762)
+function World.statFlush(wait: boolean?)
 	local buf = World.statBuf
 	local Stat = require(lune.sim.statLog)
 	if (Stat.empty(buf.act) and Stat.empty(buf.lvt) and Stat.empty(buf.cur)) or not Store.logAdd then
 		return
 	end
 	World.statBuf = { act = {}, lvt = {}, cur = {} }
-	local week = require(lune.sim.weekly).weekOf(os.time())
-	task.spawn(function()
-		if not Stat.empty(buf.act) then
-			pcall(Store.logAdd, Stat.actName(week), function(old)
-				return Stat.addAct(old, buf.act)
+	local function write()
+		for wk, adds in buf.act do
+			pcall(Store.logAdd, Stat.actName(wk), function(old)
+				return Stat.addAct(old, adds)
 			end)
 		end
-		if not Stat.empty(buf.lvt) then
-			pcall(Store.logAdd, Stat.lvtName(week), function(old)
-				return Stat.addLvt(old, buf.lvt)
+		for wk, adds in buf.lvt do
+			pcall(Store.logAdd, Stat.lvtName(wk), function(old)
+				return Stat.addLvt(old, adds)
 			end)
 		end
 		for wk, adds in buf.cur do
@@ -857,7 +862,22 @@ function World.statFlush()
 				return Stat.addCur(old, adds, os.time())
 			end)
 		end
-	end)
+	end
+	if wait then
+		write()
+	else
+		task.spawn(write)
+	end
+end
+-- 이번 주에 논 캐릭터로 센다(act · cur) — 저장하기 전에(saveAccount가 계정에 적기 전에 부른다 — S762).
+--  전에는 저장 뒤의 pushRank에서만 세어, 센 것(actWk · curWk · curB)이 다음 저장 때에야 남았다 → 그 전에 나가면 남지 않고 다시 들어올 때 또 셌다.
+--  거르는 것은 pushRank와 같다(캐릭터 · 계정 · 이름 없음 · 관리자) — 손님 · 봇은 activeOf · curOf가 거른다
+local function statMark(s)
+	if not s.hero or not s.acct or not s.cid or s.name == "" or Admin.is(s.player) then
+		return
+	end
+	World.activeOf(s)
+	World.curOf(s)
 end
 local function pushRank(s)
 	if not s.hero or not s.acct or not s.cid or s.name == "" then
@@ -922,6 +942,7 @@ local function saveAccount(s)
 	if not s.acct or not s.loaded then
 		return
 	end
+	pcall(statMark, s) -- 센 것이 이 저장에 들어가게(S762)
 	commit(s)
 	if s.guest then
 		pushRank(s)
@@ -4247,6 +4268,7 @@ function World.stop()
 			end)
 		end
 	end
+	pcall(World.statFlush, true) -- 모아 둔 근거(이번 주에 논 캐릭터 · 레벨 시간)를 쓴다 — 위의 저장들이 센 것까지(S762)
 	-- 나가는 사람의 저장(World.removePlayer — 그 사람은 이미 sessions에서 빠져 위의 saveAll이 보지 못한다)이 아직 쓰이는 중이면 끝날 때까지 기다린다(길어도 STOP_WAIT초).
 	--  혼자 하다가 나가면 서버가 곧바로 닫힌다 — 기다리지 않으면 마지막에 바꾼 것(키 설정처럼 방금 바꾼 것)이 저장되지 못한 채 서버가 닫힐 수 있다
 	local waited = 0
