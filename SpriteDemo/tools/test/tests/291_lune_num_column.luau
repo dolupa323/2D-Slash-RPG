@@ -165,7 +165,13 @@ local function client(hits, s, xs)
 			n.prevTop = Lines.topOf(prev)
 			n.prevX = prev.x
 		end
+		for _, o in live do -- (Lines.stack 4) · 5): 넘친 줄의 옛 숫자를 지웠다 — 이 숫자가 뜨는 때에 사라진다)
+			if o.cut and not o.cutAt then
+				o.cutAt = n.show
+			end
+		end
 		local f = { y = y, t = 0, big = false, at = n.show, x = x }
+		n.f = f
 		Lines.push(c2, f, n.w, n.h)
 		table.insert(live, f)
 	end
@@ -177,7 +183,10 @@ local function slack(a, b): number?
 	if math.abs(a.x - b.x) >= (a.w + b.w) / 2 then
 		return nil
 	end
-	local t0, t1 = math.max(a.show, b.show), math.min(a.show, b.show) + CLEAR
+	local function till(n): number -- (또렷한 끝 — 지운 숫자는 지운 때 바로 앞까지)
+		return if n.f and n.f.cutAt then n.f.cutAt - 1e-6 else n.show + CLEAR
+	end
+	local t0, t1 = math.max(a.show, b.show), math.min(till(a), till(b))
 	if t1 < t0 then
 		return nil
 	end
@@ -462,4 +471,101 @@ do
 	end
 	print(("  ⑥ 데미지 소리: 기술 %d가지 (사냥기 · 보스기) x 몬스터 셋 x 체력 둘 — 청한 소리 %d개 중 낸 것 %d개 · 한꺼번에 울리는 소리 가장 많을 때 그 전 %d개(%s) → 이제 %d개(잦아드는 %.2f초의 앞 소리까지 %d개)")
 		:format(nIds, asked, played, worstOld, worstName, worstNew, S.fade, worstFade))
+end
+
+-- ⑦ 보스전(2026-12-16 S780 — 사용자 "왜 리븐 보스전하면 데미지 여기저기 뜨는거야?"): 리븐이 보스기 · 사냥기를 6초 동안 쉬지 않고 이어 쓴다(분신 · 표식 · 공명까지) —
+--   한 적의 숫자는 늘 그 머리 위 가운데 한 줄(옆 줄로 가지 않는다) · 겹치지 않는다 · 넘쳐서 지운 숫자는 적어도 MIN_SEEN초는 보였다
+--   (그 전: 4차 보스기 · 보통 숫자 144개 중 45개가 19점 옆 줄 · 달빛 스킨 83개가 좌우 42점까지)
+do
+	local function fight(h, ids, secs: number)
+		local room, boss = Caster.makeDry(X + 14, Y)
+		boss.hp, boss.maxHp = 1e12, 1e12
+		boss.poison = { [h.id] = 1e9 }
+		local c = Caster.new(room)
+		c.dry = true
+		local hits = {}
+		local strike = room.strike
+		room.strike = function(self, who, mob, dmg, fromX, mates, out, extra, ...)
+			local dead, dealt = strike(self, who, mob, dmg, fromX, mates, out, extra, ...)
+			local e = out and out.hits and out.hits[#out.hits]
+			if e and mob == boss and e.mob == mob.id then
+				local proc = e.proc
+				local delay = if proc == "clone" and e.i == 1 then SHOW.clone1 elseif proc == "reson" then SHOW.reson else 0
+				table.insert(hits, { at = room.time + delay, mob = 1, e = e, n = #hits + 1 })
+			end
+			return dead, dealt
+		end
+		local function tick()
+			room.time += SUB
+			boss.rend = 0
+			if room.laters then
+				for k = #room.laters, 1, -1 do
+					local job = room.laters[k]
+					if room.time >= job.at then
+						table.remove(room.laters, k)
+						job.fn({ hits = {}, kills = {} })
+					end
+				end
+			end
+			c:sub(SUB)
+		end
+		local k, casts = 0, 0
+		while room.time < secs do
+			k = k % #ids + 1
+			local ok = pcall(c.dryCast, c, h, ids[k], 0, tick, 0.6)
+			casts += 1
+			if not ok then
+				tick()
+			end
+		end
+		local guard = 0
+		while (#c.timers > 0 or #c.shots > 0 or (room.laters and #room.laters > 0)) and guard < 5 do
+			tick()
+			guard += SUB
+		end
+		table.sort(hits, function(a, b)
+			return if a.at == b.at then a.n < b.n else a.at < b.at
+		end)
+		return hits, casts
+	end
+	local MIN_SEEN = 0.2 -- (제가 정한 바닥 — 달빛 스킨 · 초당 24개에서 잰 가장 짧은 것 0.25초)
+	local function report(name, h, ids)
+		local hits, casts = fight(h, ids, 6)
+		for _, sh in SHEETS do
+			local nums = client(hits, sh.s, { 14 })
+			local r = measure("보스전 " .. name .. " · " .. sh.name, nums)
+			eq(r.overlaps, 0, ("보스전 %s · %s: 겹치지 않는다"):format(name, sh.name))
+			local side, far, colsX, heads, cuts, seen = 0, 0, {}, 0, 0, math.huge
+			for _, n in nums do
+				local dx = n.x - (X + 14)
+				if math.abs(dx) > 0.5 then
+					side += 1
+				end
+				far = math.max(far, math.abs(dx))
+				colsX[math.floor(dx + 0.5)] = true
+				if not n.cont then
+					heads += 1
+				end
+				if n.f.cutAt then
+					cuts += 1
+					seen = math.min(seen, n.f.cutAt - n.show)
+				end
+			end
+			eq(side, 0, ("보스전 %s · %s: 숫자가 다 머리 위 가운데 한 줄에"):format(name, sh.name))
+			if cuts > 0 then
+				expect(seen >= MIN_SEEN, ("보스전 %s · %s: 지운 숫자도 %.2f초는 보였다(가장 짧게 %.2f초)"):format(name, sh.name, MIN_SEEN, seen))
+			end
+			local xs = {}
+			for x in colsX do
+				table.insert(xs, x)
+			end
+			table.sort(xs)
+			print(("  ⑦ %s · %s: 6초 · 쓴 횟수 %d · 숫자 %d개(초당 %.1f) · 머리 위 가운데 밖 %d개 · 가장 먼 옆 %d점 · 줄을 새로 세운 것 %d번 · 줄의 x %s · 넘쳐서 지운 것 %d개(가장 짧게 %.2f초 보임)")
+				:format(name, sh.name, casts, #nums, #nums / 6, side, far, heads, table.concat(xs, ","), cuts, if cuts > 0 then seen else 0))
+		end
+	end
+	for _, id in { "rv_kill", "rv_flurry", "rv_cross", "rv_phantom" } do
+		report(id, hero("riven", { [id] = 30, rv_kill = 30, rv_flurry = 20, rv_cross = 20, rv_phantom = 30 }), { id })
+	end
+	report("rv_kill + rv_flurry 번갈아", hero("riven", { rv_kill = 30, rv_flurry = 20 }), { "rv_kill", "rv_flurry" })
 end

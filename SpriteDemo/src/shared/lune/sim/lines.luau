@@ -132,8 +132,11 @@ end
 --   1) 이어 쌓기: 그 적의 줄의 마지막 숫자가 뜬 지 COL.fresh초 안 → 그 숫자의 지금 위 끝 바로 위(새 숫자의 위 끝이 머리 위 첫 자리에서 121점 안 — 15줄 105점 + 오르는 16점)
 --   2) 머리 위 첫 자리에서 새 줄(다음 공격)
 --   3) 머리 위가 아직 차 있으면 이어 쌓기(마지막 숫자가 또렷한 동안 · 121점 안)
---   4) 줄째 옆으로 — 가장 가까운 빈 곳(1점씩 · 때린 쪽의 반대 먼저 · 숫자 폭 x COL.side까지 · 옆 줄과 COL.margin점 띄워): 모여 있는 몬스터
---   5) 어디도 안 맞으면 머리 위 첫 자리(이때만 겹친다 — 시험 291이 센다)
+--   4) · 5) 그 적의 숫자에만 막혔으면(다른 적의 숫자는 그 자리에 없다) 막은 그 적의 옛 숫자를 지우고(r.cut = true — 화면이 곧 치운다) 3)의 자리 · 없으면 머리 위 첫 자리
+--      (2026-12-16 S780 사용자 "왜 리븐 보스전하면 데미지 여기저기 뜨는거야?" — 리븐 4차 보스기를 이어 쓰면 숫자가 초당 24개라 한 줄(121점)이 비기 전에 차서,
+--       그 전에는 6)으로 좌우 19 · 39 · 42점 옆 줄에 번갈아 떴다(시험 291 ⑦: 6초에 144개 중 45개 · 달빛 스킨 83개). 이제 한 적의 숫자는 늘 그 머리 위 한 줄 — 넘치면 오래된 것부터 지운다)
+--   6) 줄째 옆으로 — 가장 가까운 빈 곳(1점씩 · 때린 쪽의 반대 먼저 · 숫자 폭 x COL.side까지 · 옆 줄과 COL.margin점 띄워): 모여 있는 몬스터(다른 적의 숫자에 막혔다)
+--   7) 어디도 안 맞으면 머리 위 첫 자리(이때만 겹친다 — 시험 291이 센다)
 --  닿지 않는다: 새 숫자가 위에 뜨면 뜨는 순간만(같은 빠르기라 사이가 그대로다) · 아래에 뜨면 위의 숫자가 흐려질 때(life x fade초)까지.
 function Lines.stack(cols, key, x: number, w: number, h: number, base: number, dir: number?, pad: number?): (number, number, any)
 	local C = Lines.COL
@@ -148,23 +151,41 @@ function Lines.stack(cols, key, x: number, w: number, h: number, base: number, d
 			end
 		end
 	end
-	local function fits(cx: number, top: number, wide: boolean?): boolean
+	-- own = 그 적의 줄(주면 그 줄의 숫자는 막지 않고 닿는 것을 모은다 — 4) · 5)) → 맞는가 · 닿은 그 적의 숫자들
+	local function fits(cx: number, top: number, wide: boolean?, own: any?): (boolean, { any }?)
 		local more = if wide then pad else 0 -- 새 줄을 세울 때: 숫자가 한 자리 늘어도 옆 줄에 닿지 않게(pad = 한 자리의 폭)
+		local hit = nil
 		for _, o in cols do
 			for _, r in o.rows do
 				if math.abs(r.x - cx) < (r.w + w) / 2 + more + C.margin then -- (옆의 줄과는 margin점 넘게 떨어진다)
 					local rt = Lines.topOf(r)
+					local touch
 					if top <= rt then
-						if rt - top < h - 1e-6 then -- 위: 새 숫자의 아래 끝이 그 숫자의 위 끝에 닿는다
+						touch = rt - top < h - 1e-6 -- 위: 새 숫자의 아래 끝이 그 숫자의 위 끝에 닿는다
+					else
+						touch = top - rt < r.h - 1e-6 or (top - Lines.rise(clear - r.t)) - (r.y - endRise) < r.h - 1e-6 -- 아래: 지금 · 그 숫자가 흐려질 때
+					end
+					if touch then
+						if o ~= own then
 							return false
 						end
-					elseif top - rt < r.h - 1e-6 or (top - Lines.rise(clear - r.t)) - (r.y - endRise) < r.h - 1e-6 then -- 아래: 지금 · 그 숫자가 흐려질 때
-						return false
+						hit = hit or {}
+						table.insert(hit, r)
 					end
 				end
 			end
 		end
-		return true
+		return true, hit
+	end
+	-- 닿은 그 적의 옛 숫자를 지운다(줄에서 빼고 r.cut — 화면은 다음 장에 치운다 · 시험은 그때 사라진 것으로 센다)
+	local function cut(o, list)
+		for _, r in list or {} do
+			r.cut = true
+			local i = table.find(o.rows, r)
+			if i then
+				table.remove(o.rows, i)
+			end
+		end
 	end
 	local col = cols[key]
 	local onTop = if col and col.last and col.last.t < clear then Lines.topOf(col.last) - h else nil
@@ -185,6 +206,20 @@ function Lines.stack(cols, key, x: number, w: number, h: number, base: number, d
 	end
 	if onTop and fits(col.x, onTop) then
 		return col.x, onTop, col
+	end
+	if col then -- 4) · 5) 그 적의 숫자에만 막혔다 → 오래된 그 숫자를 지우고 그 머리 위 한 줄에(옆으로 가지 않는다)
+		if onTop then
+			local ok, hit = fits(col.x, onTop, false, col)
+			if ok then
+				cut(col, hit)
+				return col.x, onTop, col
+			end
+		end
+		local ok, hit = fits(x, base, true, col)
+		if ok then
+			cut(col, hit)
+			return fresh(x)
+		end
 	end
 	local s = if dir and dir < 0 then -1 else 1
 	for d = 1, math.ceil(C.side * (w + pad + C.margin)) do -- 가장 가까운 빈 곳(1점씩 — 때린 쪽의 반대 먼저)

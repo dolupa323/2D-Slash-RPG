@@ -493,6 +493,9 @@ function Effects:update(now: number, dt: number)
 	for i = #self.floats, 1, -1 do
 		local f = self.floats[i]
 		f.t += dt
+		if f.cut then -- (한 적의 숫자 줄이 넘쳐 새 숫자에 자리를 내준 옛 숫자 — sim/lines.luau Lines.stack 4) · 5) · 2026-12-16 S780)
+			f.life = 0
+		end
 		if f.t >= f.life then
 			if f.num then
 				Kit.dmgFree(f.num, self.numPool) -- 피해 숫자의 틀은 지우지 않고 숨겨 둔다(다음 숫자가 다시 쓴다)
