@@ -74,6 +74,7 @@ local function burst(g, m, chain: boolean?, marks: number?) -- marks = 터진 �
 	--  다섯이면 칼날 열 · 엇갈리는 초승달 둘 · 안쪽 칼날 다섯(pfx_rv_burst5). 몸 둘레 가운데에서 — 같은 날 아침의 코드 마름모 · 그 전의 부푸는 초승달 · X자 · 세모 조각은 걷었다
 	local five = (marks or 0) >= (ECL.cap or 5)
 	g.play(if five then "pfx_rv_burst5" else "pfx_rv_burst3", "play", x, m.y - (m.h or 16) / 2, 1, {})
+	m.mkOut = (m.mkOut or 0) + 1 -- (화면에만 있는 기록: 터진 횟수 — 아래 drawMarks가 머리 위 줄을 비운다)
 end
 -- 화면의 표식을 모두 터뜨린다(표식 수만큼 세다)
 local function detonate(g, per: number?)
@@ -469,17 +470,36 @@ local function markIcon(ctx, x0: number, y0: number, tone, full: boolean, white:
 		end
 	end
 end
+-- 보이는 표식 수(2026-12-15 S771 사용자 "표식 매커니즘은 그대로 두고 그냥 쌓이는 표식 개수만 여러개 보여줘도 되는거아니야?"):
+--  표식의 수 · 터지는 것은 그대로 — 머리 위에 그리는 수(m.mkShow — 화면에만 있는 기록)만 따로 센다. 터지면(burst의 mkOut · 수가 0이 되어도) 줄을 비우고 MARK_HOLD초 둔 뒤
+--  실제 수까지 MARK_STEP초에 하나씩 늘리며, 새로 붙는 것마다 하얗게 떠오른다. 그 전에는 섬영으로 터진 뒤 잔영 베기가 0.1 ~ 0.3초 안에 셋을 다시 채워 3 → 3으로만 보였다
+local MARK_HOLD, MARK_STEP = 0.25, 0.12
 local function drawMarks(ctx, g, m, _sc, front, top)
-	if not front or (m.mark or 0) <= 0 or not top then
+	if not front then
 		return
 	end
-	local n, tone = m.mark, g.tone
-	if n ~= m.mkSeen then -- (화면에만 있는 기록: 새로 쌓인 때)
-		if n > (m.mkSeen or 0) then
-			m.mkAt = g.clock
+	local n, shown = m.mark or 0, m.mkShow or 0
+	local out = (m.mkOut or 0) ~= (m.mkOutSeen or 0)
+	if n <= 0 or out then
+		if out or shown > 0 then
+			m.mkHold = g.clock + MARK_HOLD
 		end
-		m.mkSeen = n
+		m.mkOutSeen = m.mkOut
+		shown = 0
 	end
+	if n < shown then
+		shown = n
+	elseif n > shown and g.clock >= (m.mkHold or 0) and g.clock >= (m.mkNext or 0) then
+		shown += 1
+		m.mkNext = g.clock + MARK_STEP
+		m.mkAt = g.clock
+	end
+	m.mkShow = shown
+	if shown <= 0 or not top then
+		return
+	end
+	n = shown
+	local tone = g.tone
 	local pop = g.clock - (m.mkAt or -9) < 0.14
 	local full, five = n >= 3, n >= (ECL.cap or 5)
 	local gap = if five then 12 else 11
@@ -802,6 +822,7 @@ table.insert(skills, {
 		end
 		local k = m.mark
 		m.mark = 0
+		m.mkOut = (m.mkOut or 0) + 1 -- (종결은 burst를 부르지 않는다 — 머리 위 줄을 비우는 기록만)
 		local mx, head = g.spot(m, 8)
 		g.fx.ring(mx, head, 26, 3, g.tone, { squash = 1, back = false, life = 0.12 })
 		g.fx.cut(mx, head - 6, 76, 90, g.tone, { th = 6, life = 0.3, delay = 0.1 })
