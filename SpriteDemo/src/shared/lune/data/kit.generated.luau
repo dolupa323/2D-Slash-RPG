@@ -1131,6 +1131,7 @@ return {
 				etc_bw_gust = { 24, 552 },
 				etc_bw_coin = { 48, 552 },
 				skill_rp_hour = { 72, 552 },
+				skill_rv_poison = { 96, 552 },
 			},
 			size = 24,
 		},
