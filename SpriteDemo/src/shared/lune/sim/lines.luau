@@ -3,7 +3,7 @@
 --   극딜기의 경우 더 높은 타수가 들어가야하구요 100% 데미지로 1타가 아닌 10% 데미지로 10번 이런식이여야합니다."
 --  규칙은 공방 design/combat.js의 COMBAT.lines(→ combat.generated의 rules.lines): 한 번 쓸 때 붙어 있는 적 한 마리가 받는 줄이 per(극딜기 = 큰 기술은 nuke)쯤 되게
 --   타마다의 줄 수 = per ÷ (한 번 쓸 때 그 적이 맞는 타의 수)를 반올림(1 ~ max), 그래도 per - 1보다 적으면 한 줄 더. 공방의 linesFor · firstLines와 같은 셈이다(스킬 창의 글이 같은 수를 적는다).
---  쪼개는 것은 서버(sim/room.luau의 Room:strike — 피해는 한 번에 넣고 숫자만 여러 줄로 적는다), 줄을 하나씩 위로 쌓아 띄우는 것은 화면(client/lune/boot.luau의 Hits).
+--  쪼개는 것은 서버(sim/room.luau의 Room:strike — 피해는 한 번에 넣고 숫자만 여러 줄로 적는다), 줄을 하나씩 위로 쌓아 띄우는 것은 화면(client/lune/hitLink.luau의 Hits · 아래 Lines.schedule · Lines.stack).
 local root = script.Parent.Parent
 local COMBAT = require(root.data["combat.generated"])
 
@@ -79,84 +79,129 @@ function Lines.split(total: number, n: number, rng: Random?): { number }
 	return out
 end
 
--- 피해 숫자의 자리(2026-12-15 S775 — 사용자: "무영섬 설명은 9번에 나눠 283%의 피해인데 왜 타수는 3이야" · "리븐 잔상도 메이플스토리 쉐도우 파트너같은개념이야" ·
---  둘째: "일반몹 사냥할때는 아직도 겹겹이 나오잖아"):
---  새 숫자는 화면에 떠 있는 피해 숫자들(어느 적의 것이든 · 누구의 것이든 — 가로로 겹치는 것만)과 둘 다 또렷한 동안 겹치지 않는 가장 낮은 자리에 뜬다.
---   붙어서 오는 숫자(한 스킬의 여러 타 · 표식이 터진 타 · 그림자 분신의 타)는 위로 쌓이고(메이플처럼 · 분신의 숫자는 쉐도우 파트너처럼 같은 줄에),
---   그 적의 머리 위 첫 자리가 비었으면 다시 첫 자리부터.
---  그 전: 타마다 첫 줄이 머리 위의 같은 자리에서 떠서 무영 섬의 9줄이 3개로 보였다 → 첫 S775: 한 적의 숫자끼리만 피했다(줄 = 7점) —
---   사냥터에서 모여 있는 몬스터들의 숫자끼리 · 데미지 스킨의 큰 숫자(8 ~ 11점)는 여전히 겹겹이 겹쳤다.
---  겹치지 않는다 = 둘 다 또렷한 동안(뜬 뒤 life x fade초 — 그 뒤는 흐린 색) 위의 숫자의 아래 끝이 아래 숫자의 위 끝에 닿지 않는다.
---   새 숫자가 어떤 숫자의 위에 뜨면: 새 숫자가 늘 더 빨리 오르니(처음엔 빠르게 · 끝에선 느리게) 뜨는 순간만 떨어져 있으면 된다.
---   아래에 뜨면: 따라 올라가 좁혀지니 그 숫자가 흐려지기 시작하는 때에도 떨어져 있어야 한다.
---  첫 자리에서 R.max줄(15줄 = 105점 — 보통 몬스터의 머리 위에서 화면 꼭대기 가까이) 안에 자리가 없으면 그 옆에 줄을 세운다(아래 Lines.placeAt) [제가 정한 것]
--- 피해 숫자가 사는 초 · 다 오르는 점 · 흐린 색이 되는 몫(처음엔 빠르게 · 끝에선 느리게 오른다 — client/lune/effects.luau가 이 값으로 띄운다 · 공방 fx.js의 num과 같은 값)
-Lines.NUM = { life = 0.7, rise = 16, fade = 0.8 }
-function Lines.rise(age: number): number -- 뜬 지 age초 된 숫자가 오른 점
-	local k = math.clamp(age / Lines.NUM.life, 0, 1)
-	return Lines.NUM.rise * (1 - (1 - k) * (1 - k))
+-- 피해 숫자 — 메이플처럼 적마다 머리 위 한 줄(2026-12-15 S776)
+--  사용자: "데미지가 사냥터에서 왜이렇게 더럽게나가 메이플처럼 깨끗하게나가야지 지금 보스도 마찬가지고 왜 따로나가
+--   따로나갈거면 한번출력뒤에 타다다 , 타다다, 타다다 이런식으로나가던가 왜 한번에출력되는데 3개뜨고 띄워서 3개뜨고 이러는거야"
+--  메이플(공개된 클라이언트 재현 HeavenClient의 Combat::place_numbers): 한 번 친 줄들을 머리 위에서 숫자 높이만큼씩 위로 붙여 쌓는다 — 좌우로 흔들지 않는다.
+--  ① 차례(Lines.schedule): 한 적에 오는 한 사람의 줄은 하나씩 COL.gap초 사이로 뜬다. 한 타의 줄 = 한 묶음(타다다), 묶음 사이는 COL.pause초 더 쉰다.
+--     그 전: 타마다 줄을 stagger초 사이로 띄워서, 0.05초 사이로 오는 무영 섬의 세 타의 줄이 서로 끼어 거의 같은 때에 3개씩 떴다.
+--  ② 자리(Lines.stack): 새 숫자는 그 적의 줄의 마지막 숫자 바로 위(그 숫자가 지금 오른 자리에 붙여서 — 숫자들이 같은 빠르기로 올라 붙은 채 간다).
+--     줄의 마지막 숫자가 뜬 지 COL.fresh초가 지났거나(다음 공격) · 머리 위 첫 자리에서 R.max x R.rise + NUM.rise(121점)를 넘으면 머리 위 첫 자리부터 새 줄.
+--     어느 자리든 화면의 또렷한 숫자와 닿으면 다음 후보(아래 Lines.stack) — 모여 있는 몬스터면 줄째 옆의 가장 가까운 빈 곳으로(줄끼리 2점 띄워 나란히).
+--     그 전(S775): 화면의 모든 숫자를 피해 숫자마다 「가장 낮은 빈자리」를 따로 골라 차례가 뒤섞였고(먼저 뜬 숫자가 오르면 그 아래 빈자리에 끼었다),
+--      다른 적의 숫자 사이에 끼었고, 105점이 차면 숫자 하나씩 옆으로 갔다 · 숫자마다 좌우 ±4점 흔들렸다.
+--  [제가 정한 것: pause 0.06초 · fresh 0.25초 · 모인 몬스터의 줄을 옆으로 · lag]
+Lines.NUM = { life = 0.7, rise = 16, fade = 0.8, pop = 2, popT = 0.15 } -- 숫자가 사는 초 · 다 오르는 점 · 흐린 색이 되는 몫 · 크리티컬이 처음(사는 초의 popT 몫) 더 솟는 점 — 줄 밖의 숫자만(client/lune/effects.luau · 공방 fx.js num)
+Lines.COL = { gap = R.stagger, pause = 0.06, fresh = 0.25, lag = 0.35, side = 4, margin = 2 } -- 줄 사이 · 묶음 사이 더 · 이어 쌓는 초 · 밀림 · 옆으로 옮기는 끝(숫자 폭의 몇 배) · 옆 줄과의 틈(점)
+-- 줄에 쌓인 피해 숫자가 뜬 지 age초에 오른 점 — 메이플처럼 일정한 빠르기(HeavenClient DamageNumber: vspeed = -0.25 그대로)라 한 줄의 숫자들이 붙은 채 같이 오른다.
+--  (그 전: 처음엔 빠르게 · 끝에선 느리게 — 늦게 뜬 숫자가 더 빨리 올라 줄 사이가 아래쪽일수록 벌어졌다 · 2026-12-15 S776 Studio에서 그려 보고 바꿈)
+function Lines.rise(age: number): number
+	return Lines.NUM.rise * math.clamp(age / Lines.NUM.life, 0, 1)
 end
--- live = 떠 있는 숫자들 { x = 가운데, w = 폭, h = 높이, y = 처음 뜬 높이(화면 위로 갈수록 작다), age = 뜬 지 몇 초 }(effects.luau의 floats)
--- x · w · h = 새 숫자의 가운데 · 폭 · 높이(테두리까지) · base = 그 적의 머리 위 첫 자리의 y · side = 옆줄을 먼저 세울 쪽(1 = 오른쪽 · -1 = 왼쪽 — 때린 사람의 반대쪽)
--- → 새 숫자의 y · 자리가 없어 첫 자리에 겹쳐 띄웠는가 · 새 숫자의 x(옆줄이면 옮긴 것)
---  머리 위 줄(15줄 = 105점)이 차면(사냥터에 모인 몬스터들 · 큰 데미지 스킨 — 한 번에 숫자가 20 ~ 85개) 그 옆에 줄을 세운다: side 쪽부터 번갈아 양옆으로 SIDE_COLS줄까지(숫자의 폭 + 2점씩).
---   (사용자 "일반몹 사냥할때는 아직도 겹겹이 나오잖아" — 모인 다섯 마리에 사냥기를 쓰면 숫자가 한 줄에 다 들어가지 않는다 · 시험 291) [옆줄 · 3줄은 제가 정한 것]
-Lines.SIDE_COLS = 3
-function Lines.placeAt(live: { { x: number, w: number, h: number, y: number, age: number } }, x: number, w: number, h: number, base: number, side: number?): (number, boolean, number)
+-- 떠 있는 숫자 f = { y = 처음 뜬 위 끝(화면 위로 갈수록 작다), t = 뜬 지 몇 초, h = 높이(테두리까지) }의 지금 위 끝
+--  줄에 쌓인 숫자는 크리티컬이어도 솟지 않는다 — 메이플(HeavenClient DamageNumber)도 크리티컬은 숫자판으로만 다르고 같은 빠르기로 오른다.
+--  (그 전: 크리티컬이 처음 0.1초 2점 솟아 그 위에 쌓인 숫자와의 사이가 2점 벌어졌다 — Studio에서 잰 줄 사이 7 · 7 · 7 · 9점 · 2026-12-15 S776 제가 정한 것)
+function Lines.topOf(f): number
+	return f.y - Lines.rise(f.t)
+end
+
+-- ① 줄들이 뜰 때(초): q = 그 적 · 그 사람의 차례 { at = 마지막 줄이 뜨는 때 } · now = 지금 · n줄 · per = 한 타의 줄(그만큼씩 한 묶음)
+--  이 타가 오기 전에 앞 줄들이 lag초 넘게 밀려 있었으면 이 타의 줄은 gap의 반 사이로 · 묶음 사이도 쉬지 않고 · 첫 줄은 2 x lag초보다 늦게 띄우지 않는다(파티 · 아주 많은 타)
+function Lines.schedule(q, now: number, n: number, per: number?): { number }
+	local C = Lines.COL
+	local out = table.create(n)
+	local busy = (q.at or -math.huge) - now > C.lag -- 이 타가 오기 전에 앞 타들의 줄이 lag초 넘게 밀려 있다
+	for i = 1, n do
+		local last = q.at or -math.huge
+		local start = i == 1 or (per ~= nil and per > 0 and (i - 1) % per == 0)
+		local wait = if busy then C.gap * 0.5 else C.gap + (if start then C.pause else 0)
+		local t = math.max(now, last + wait)
+		if i == 1 then
+			t = math.min(t, now + C.lag * 2)
+		end
+		out[i] = t
+		q.at = t
+	end
+	return out
+end
+
+-- ② 새 숫자의 자리: cols = 화면의 줄들 { [열쇠] = 줄 } · key = 그 적 · x = 그 적의 머리 위 가운데 · w · h = 새 숫자의 폭 · 높이 · base = 머리 위 첫 자리(숫자의 위 끝 y)
+--  dir = 때린 쪽의 반대(1 = 오른쪽 — 줄째 옆으로 옮길 때 먼저 가는 쪽) · pad = 숫자 한 자리의 폭(새 줄은 그만큼 넓게 자리를 잡는다)
+--  → 새 숫자의 가운데 x · 위 끝 y · 그 줄(띄운 뒤 Lines.push로 그 숫자를 적는다)
+--  자리의 차례(처음 맞는 것 — 「맞는다」 = 화면의 또렷한 숫자(어느 적의 것이든 · 가로로 겹치는 것)와 닿지 않는다):
+--   1) 이어 쌓기: 그 적의 줄의 마지막 숫자가 뜬 지 COL.fresh초 안 → 그 숫자의 지금 위 끝 바로 위(새 숫자의 위 끝이 머리 위 첫 자리에서 121점 안 — 15줄 105점 + 오르는 16점)
+--   2) 머리 위 첫 자리에서 새 줄(다음 공격)
+--   3) 머리 위가 아직 차 있으면 이어 쌓기(마지막 숫자가 또렷한 동안 · 121점 안)
+--   4) 줄째 옆으로 — 가장 가까운 빈 곳(1점씩 · 때린 쪽의 반대 먼저 · 숫자 폭 x COL.side까지 · 옆 줄과 COL.margin점 띄워): 모여 있는 몬스터
+--   5) 어디도 안 맞으면 머리 위 첫 자리(이때만 겹친다 — 시험 291이 센다)
+--  닿지 않는다: 새 숫자가 위에 뜨면 뜨는 순간만(같은 빠르기라 사이가 그대로다) · 아래에 뜨면 위의 숫자가 흐려질 때(life x fade초)까지.
+function Lines.stack(cols, key, x: number, w: number, h: number, base: number, dir: number?, pad: number?): (number, number, any)
+	local C = Lines.COL
+	local cap = R.max * R.rise + Lines.NUM.rise -- (15줄 105점 + 숫자가 오르는 16점 = 121점)
 	local clear = Lines.NUM.life * Lines.NUM.fade
 	local endRise = Lines.rise(clear)
-	local cap = R.max * R.rise
-	-- 가운데가 cx인 줄에서 들어갈 가장 낮은 높이(첫 자리에서 위로 몇 점) — 없으면 nil
-	local function slotAt(cx: number): number?
-		-- 가로로 겹치는 것만 — 높이는 이 적의 첫 자리에서 위로 잰 점(rel)으로 바꾼다
-		local near = {}
-		for _, L in live do
-			if L.age < clear and math.abs(L.x - cx) < (L.w + w) / 2 then
-				table.insert(near, { rel = base - L.y, age = L.age, h = L.h, cur = base - L.y + Lines.rise(L.age) })
+	pad = pad or 0
+	for _, o in cols do -- (흐려진 숫자는 잊는다)
+		for i = #o.rows, 1, -1 do
+			if o.rows[i].t >= clear then
+				table.remove(o.rows, i)
 			end
 		end
-		local function fits(off: number): boolean
-			for _, L in near do
-				if off >= L.cur then
-					if off - L.cur < h - 1e-6 then -- 새 숫자가 위: 새 숫자의 높이만큼(뒤로는 벌어지기만 한다 — 새 숫자가 늘 더 빨리 오른다)
+	end
+	local function fits(cx: number, top: number, wide: boolean?): boolean
+		local more = if wide then pad else 0 -- 새 줄을 세울 때: 숫자가 한 자리 늘어도 옆 줄에 닿지 않게(pad = 한 자리의 폭)
+		for _, o in cols do
+			for _, r in o.rows do
+				if math.abs(r.x - cx) < (r.w + w) / 2 + more + C.margin then -- (옆의 줄과는 margin점 넘게 떨어진다)
+					local rt = Lines.topOf(r)
+					if top <= rt then
+						if rt - top < h - 1e-6 then -- 위: 새 숫자의 아래 끝이 그 숫자의 위 끝에 닿는다
+							return false
+						end
+					elseif top - rt < r.h - 1e-6 or (top - Lines.rise(clear - r.t)) - (r.y - endRise) < r.h - 1e-6 then -- 아래: 지금 · 그 숫자가 흐려질 때
 						return false
 					end
-				elseif (L.rel + endRise) - (off + Lines.rise(clear - L.age)) < L.h - 1e-6 then -- 아래: L이 흐려지기 시작할 때까지 L의 높이만큼
-					return false
 				end
 			end
-			return true
 		end
-		-- 자리의 후보: 머리 위 첫 자리 · 가로로 겹치는 숫자마다 그 바로 위 — 낮은 것부터
-		local cands = { 0 }
-		for _, L in near do
-			local c = L.cur + h
-			if c > 0 then
-				table.insert(cands, c)
-			end
-		end
-		table.sort(cands)
-		for _, off in cands do
-			if off > cap then
-				break
-			end
-			if fits(off) then
-				return off
-			end
-		end
-		return nil
+		return true
 	end
-	local dir = if side and side < 0 then -1 else 1
-	local step = w + 2
-	for k = 0, Lines.SIDE_COLS * 2 do
-		local dx = if k == 0 then 0 elseif k % 2 == 1 then dir * step * (k + 1) / 2 else -dir * step * k / 2
-		local off = slotAt(x + dx)
-		if off then
-			return base - off, false, x + dx
+	local col = cols[key]
+	local onTop = if col and col.last and col.last.t < clear then Lines.topOf(col.last) - h else nil
+	if onTop and col.base - onTop > cap then
+		onTop = nil -- (머리 위 첫 자리에서 121점 넘게 올라간다)
+	end
+	if onTop and col.last.t < C.fresh and fits(col.x, onTop) then
+		return col.x, onTop, col
+	end
+	local function fresh(cx: number)
+		col = col or { rows = {} }
+		col.x, col.base, col.last = cx, base, nil
+		cols[key] = col
+		return cx, base, col
+	end
+	if fits(x, base, true) then
+		return fresh(x)
+	end
+	if onTop and fits(col.x, onTop) then
+		return col.x, onTop, col
+	end
+	local s = if dir and dir < 0 then -1 else 1
+	for d = 1, math.ceil(C.side * (w + pad + C.margin)) do -- 가장 가까운 빈 곳(1점씩 — 때린 쪽의 반대 먼저)
+		if fits(x + s * d, base, true) then
+			return fresh(x + s * d)
+		end
+		if fits(x - s * d, base, true) then
+			return fresh(x - s * d)
 		end
 	end
-	-- 옆줄까지 다 찼다(아주 드물다): 머리 위 첫 자리에(그 자리의 숫자들은 가장 오래된 것이라 이미 올라가 있다) [제가 정한 것]
-	return base, true, x
+	return fresh(x)
+end
+-- 띄운 숫자 f(Lines.topOf의 f — t는 화면이 늘린다)를 그 줄의 마지막으로 적는다(w · h = 그 숫자의 폭 · 높이)
+function Lines.push(col, f, w: number, h: number)
+	f.w, f.h = w, h
+	col.last = f
+	table.insert(col.rows, f)
 end
 
 return Lines

@@ -28,7 +28,7 @@ Effects.WHITE, Effects.MINT, Effects.PINK, Effects.GOLD = U.text, U.accent, U.pi
 --  내가 받은 피해만 붉게 한다(시험 탭에는 없는 것 — 시험 탭의 캐릭터는 맞지 않는다)
 Effects.DEAL, Effects.HURT, Effects.FADE = C.dmg, U.red, C.dmgFade
 Effects.BIG = { mint = C.dmgBig, pink = C.dmgBigPink }
-local NUM_JITTER, NUM_POP, NUM_POP_T = 4, 2, 0.15 -- dino-workshop/js/lune/fx.js의 num과 같은 값
+local NUM_JITTER, NUM_POP, NUM_POP_T = 4, Lines.NUM.pop, Lines.NUM.popT -- dino-workshop/js/lune/fx.js의 num과 같은 값(솟는 점 · 초는 sim/lines.luau — 숫자 줄의 자리가 같은 값으로 센다)
 -- 사는 초(0.7) · 다 오르는 점(16) · 흐린 색이 되는 몫(0.8)은 sim/lines.luau의 Lines.NUM에 — 피해 숫자의 자리(Lines.placeAt)가 떠 있는 숫자들의 높이를 같은 값으로 센다(2026-12-15 S775)
 local NUM_LIFE, NUM_RISE, NUM_FADE = Lines.NUM.life, Lines.NUM.rise, Lines.NUM.fade
 local NUM_SIDE = 6 -- 옆줄의 숫자(side)가 가운데의 숫자와 떨어지는 점(가운데의 숫자는 한 자리 더 길고 NUM_JITTER만큼 흔들린다)
@@ -82,29 +82,25 @@ function Effects:crowded(): boolean
 	return #self.floats >= Effects.OTHERS_CAP
 end
 
--- 피해 숫자. (x, y) = 숫자들의 가운데 · 윗줄이 처음 뜨는 자리. big = 센 타격(처음 잠깐 두 점 더 높이 뜬다)
---  시험 탭처럼 좌우로 조금씩 흩어져 뜬다(겹쳐도 밀어 올리지 않는다).
+-- 피해 숫자. (x, y) = 숫자들의 가운데 · 윗줄이 처음 뜨는 자리. big = 센 타격(처음 잠깐 두 점 더 높이 뜬다 — 적의 숫자 줄(key)에 쌓인 숫자는 솟지 않는다 · 2026-12-15 S776)
+--  key가 없으면(내가 받은 피해 · 알림 숫자) 시험 탭처럼 좌우로 조금씩 흩어져 뜬다.
 --  skin = 때린 사람의 데미지 스킨(UI 키트의 숫자판 이름 — 2026-10-29 · 없으면 보통의 흰 숫자 · 크리티컬 = big)
 -- side = 1 · -1: 가운데의 숫자를 가리지 않게 그 옆의 줄에 띄운다(그림자 분신의 피해 — 2026-12-12 S733 · 지금은 부르는 곳이 없다)
--- stack = 적이 맞은 피해 숫자(client/lune/hitLink.luau — 1 · -1 = 줄이 차면 옆줄을 먼저 세울 쪽): y = 그 적의 머리 위 첫 자리 — 화면에 떠 있는 다른 피해 숫자들
---  (어느 적의 것이든 · 데미지 스킨마다 다른 폭 · 높이)과 겹치지 않는 가장 낮은 자리에 뜬다 · 15줄이 차면 옆줄(sim/lines.luau Lines.placeAt — 2026-12-15 S775 사용자 "일반몹 사냥할때는 아직도 겹겹이 나오잖아")
-function Effects:number(value: number, x: number, y: number, color: Color3, big: boolean?, skin: string?, side: number?, stack: number?)
+-- key = 적이 맞은 피해 숫자의 줄(그 적 — client/lune/hitLink.luau) · dir = 때린 쪽의 반대(1 · -1): y = 그 적의 머리 위 첫 자리 —
+--  메이플처럼 그 적의 줄의 마지막 숫자 바로 위에 붙여 쌓는다 · 좌우로 흔들지 않는다 · 다음 공격(마지막 숫자가 뜬 지 0.25초 뒤)이면 머리 위 첫 자리부터 새 줄 ·
+--  모여 있는 다른 적의 줄과 겹치면 줄째 옆으로(sim/lines.luau Lines.stack — 2026-12-15 S776 사용자 "메이플처럼 깨끗하게나가야지").
+--  그 전(S775): 화면의 모든 숫자를 피해 숫자마다 가장 낮은 빈자리를 따로 골라 차례가 뒤섞였다(Lines.placeAt — 뺐다)
+function Effects:number(value: number, x: number, y: number, color: Color3, big: boolean?, skin: string?, side: number?, key: any?, dir: number?)
 	self.numPool = self.numPool or {} -- 쉬는 숫자 틀(이 층에 붙은 채 숨어 있다 — 층을 치울 때 같이 지운다)
 	local num = Kit.dmgTake(self.layer, tostring(math.max(0, math.floor(value + 0.5))), color, skin, big, self.numPool) -- (쉬는 틀을 돌려 쓴다 — ui/kit.luau · 2026-11-19)
 	num.frame.ZIndex = 11
-	local fx = if side then x + side * (num.width * 1.15 + NUM_SIDE) else x + (math.random() - 0.5) * NUM_JITTER * 2
-	local fy = y
-	if stack then
-		local live = {}
-		for _, f in self.floats do
-			if f.stack then
-				table.insert(live, { x = f.x, w = f.num.width, h = f.num.height, y = f.y, age = f.t })
-			end
-		end
-		local py, _full, px = Lines.placeAt(live, fx, num.width, num.height, y, stack)
-		fy, fx = py, px
+	local fx, fy, col = if side then x + side * (num.width * 1.15 + NUM_SIDE) else x + (math.random() - 0.5) * NUM_JITTER * 2, y, nil
+	if key ~= nil then
+		self.cols = self.cols or setmetatable({}, { __mode = "k" }) -- 적마다의 숫자 줄(적이 사라지면 같이 잊는다)
+		local digits = #tostring(math.max(0, math.floor(value + 0.5)))
+		fx, fy, col = Lines.stack(self.cols, key, x, num.width, num.height, y, dir, math.ceil(num.width / (digits + 1))) -- (마지막 = 숫자 한 자리쯤의 폭)
 	end
-	table.insert(self.floats, {
+	local rec = {
 		frame = num.frame,
 		num = num,
 		big = big == true,
@@ -114,8 +110,33 @@ function Effects:number(value: number, x: number, y: number, color: Color3, big:
 		y = fy,
 		t = 0,
 		life = NUM_LIFE,
-		stack = stack ~= nil,
-	})
+		col = col ~= nil, -- 적의 숫자 줄에 쌓인 숫자: 일정한 빠르기로 오른다(Lines.rise)
+	}
+	table.insert(self.floats, rec)
+	if col then
+		Lines.push(col, rec, num.width, num.height)
+	end
+end
+
+-- 그 적(key)에 그 사람(by)의 줄 n개가 뜰 때까지의 초(지금부터) — 하나씩 · 한 타의 줄(per)마다 한 묶음(타다다 · 타다다)(sim/lines.luau Lines.schedule — 2026-12-15 S776)
+function Effects:queue(key: any, by: any, n: number, per: number?): { number }
+	self.numQ = self.numQ or setmetatable({}, { __mode = "k" })
+	local qs = self.numQ[key]
+	if not qs then
+		qs = {}
+		self.numQ[key] = qs
+	end
+	local q = qs[by]
+	if not q then
+		q = {}
+		qs[by] = q
+	end
+	local now = os.clock()
+	local at = Lines.schedule(q, now, n, per)
+	for i, t in at do
+		at[i] = t - now
+	end
+	return at
 end
 
 -- 캐릭터 판의 동작 하나를 (x, y)에 한 번 튼다(화염 광선처럼 기술에 딸린 그림)
@@ -483,7 +504,7 @@ function Effects:update(now: number, dt: number)
 			local k = f.t / f.life
 			if f.num then
 				-- 시험 탭의 num과 같은 식: 16도트를 처음엔 빠르게 · 끝에선 느리게 오르고, 마지막 20%는 흐린 색
-				local rise = NUM_RISE * (1 - (1 - k) * (1 - k)) + (if f.big and k < NUM_POP_T then NUM_POP else 0)
+				local rise = (if f.col then Lines.rise(f.t) else NUM_RISE * (1 - (1 - k) * (1 - k))) + (if f.big and not f.col and k < NUM_POP_T then NUM_POP else 0) -- (적의 숫자 줄: 일정한 빠르기 · 크리티컬도 솟지 않는다 — 메이플 · sim/lines.luau Lines.topOf · 2026-12-15 S776)
 				f.frame.Position = UDim2.fromOffset(math.floor(f.x - f.width / 2 + 0.5) - 1, math.floor(f.y - rise + 0.5) - 1)
 				if k > NUM_FADE and not f.faded then
 					f.faded = true
@@ -662,6 +683,7 @@ function Effects:destroy()
 		item.frame:Destroy()
 	end
 	self.numPool = nil
+	self.cols, self.numQ = nil, nil -- 적마다의 숫자 줄 · 차례(2026-12-15 S776)
 	-- 날아가는 것: 흰 줄(frame)이거나 제 그림으로 나는 것(sprite — 빈 투구의 덩어리)이다. 둘 다 지운다
 	--  (2026-10-13 — 전에는 모두 frame이라고 보고 지워서, 그림으로 나는 것이 떠 있는 동안 문을 지나면 여기서 오류가 났고 새 장면이 그려지지 않았다)
 	for _, s in self.shots do
