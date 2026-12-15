@@ -76,7 +76,7 @@ local function burst(g, m, chain: boolean?, marks: number?) -- marks = 터진 �
 	--  다섯이면 칼날 열 · 엇갈리는 초승달 둘 · 안쪽 칼날 다섯(pfx_rv_burst5). 몸 둘레 가운데에서 — 같은 날 아침의 코드 마름모 · 그 전의 부푸는 초승달 · X자 · 세모 조각은 걷었다
 	local five = (marks or 0) >= (ECL.cap or 5)
 	g.play(if five then "pfx_rv_burst5" else "pfx_rv_burst3", "play", x, m.y - (m.h or 16) / 2, 1, {})
-	m.mkOut = (m.mkOut or 0) + 1 -- (화면에만 있는 기록: 터진 횟수 — 아래 drawMarks가 머리 위 줄을 비운다)
+	m.mkOut = (m.mkOut or 0) + 1 -- (화면에만 있는 기록: 터진 횟수 — 아래 drawMarks가 몸에 박힌 조각을 비운다)
 end
 -- 화면의 표식을 모두 터뜨린다(표식 수만큼 세다)
 local function detonate(g, per: number?)
@@ -455,54 +455,72 @@ local function killDive(g)
 		end)
 	end
 end
--- 표식의 그림(머리 위 — 화면 cast.luau가 top을 준다): 표식 하나마다 점으로 찍은 초승달 + 오목한 자리의 작은 별(9x10점 — 그림 MARK_ICON). 위아래로 살짝 흔들린다.
---  2026-11-26 다시(사용자 "리븐 표식 멋지게 만들어달라는건 왜 기각하는거야" → "옛날표식그대로인데?" — 그 전 같은 날의 것은 옛 가는 초승달에 검은 테만 둘러 옛것과 구분이 안 됐다):
---  k 검은 테 · w 빛 받은 바깥 가장자리 · l 등 · n 몸 · d 그늘(아래). 셋 이상이면 그늘이 네온으로 밝아진다 · 새로 쌓인 것은 0.14초 동안 하얗게 2점 떠오른다 · 다섯이면 가운데가 높은 왕관
-local MARK_ICON = { "...kk....", "..kwwk...", ".kwlk....", ".kwlk....", "kwllk..n.", "kwllk.nwn", ".kwlnk.n.", ".kldddkk.", "..kdddddk", "...kkkkk." }
-local MARK_W, MARK_H = 9, 10
-local function markIcon(ctx, x0: number, y0: number, tone, full: boolean, white: boolean)
+-- 표식의 그림 = 몸통에 박힌 칼날 조각(2026-12-15 S772 사용자 "그냥 표식을 12개까지 쌓이게해 표식디자인바꾸고" → 방향을 물음: 「표식 하나하나 따로」 · 「완전히 새 문양」
+--  → Codex 후보 I~P 중 "i 가 디자인은 맞아 근데 저렇게 이쁘게 쌓이는형식이 아니라 몬스터 몸통에 좀 가시처럼 박히는방식으로"):
+--  Codex 후보 I(공방 assetpack/lune/fx/rvmark_s772/raw_rvmark_s772_c.png의 작은 것 — 6px 격자)를 그대로 옮긴 9x10점 MARK_ICON.
+--  k 검은 테 · w 하얀 빛 · l 밝은 끝 · n 몸 · d 그늘. 오른쪽 위가 밝은 끝, 왼쪽 아래가 몸에 박히는 꼬리(MARK_IN 칸).
+--  그 전(2026-11-26 ~ 12-15): 머리 위에 초승달 + 작은 별을 한 줄로(셋 · 월식 다섯)
+local MARK_ICON = { "......kkk", "....kkklk", "..kkknndk", ".kknnwwkk", ".knnnndk.", "kknnnddk.", "kdldddk..", "kdddkkk..", "kdkkk....", "kkkk....." }
+local MARK_W = 9 -- (높이 10 = MARK_ICON의 줄 수)
+local MARK_INX, MARK_INY = 3, 8 -- (1부터) 몸에 박히는 칸 — 이 칸이 몸 둘레의 자리에 온다
+-- 표식 하나마다의 자리(몸 가운데에서 본 각도 · 0 = 오른쪽 · 90 = 위): 몸의 위쪽 둘레 -15 ~ 195도를 12칸으로 나눠, 이어 붙는 것이 서로 떨어지게 차례를 섞었다.
+--  13 ~ 15번째(월식)는 위쪽에 조금 더 밖으로 · 한 단계 밝은 색. 오른쪽 자리는 그림 그대로(/), 왼쪽은 뒤집어(\) 밝은 끝이 늘 밖을 본다 — 자리 · 차례 · 깊이는 제가 정한 것
+--  두 판에 나눠 그린다: 몸 뒤 그림판(fxBack — 몬스터 그림 아래)에 조각 통째 → 꼬리가 몬스터 그림에 가려 몸에 박힌 것처럼 끝만 나온다.
+--   앞 그림판(fxFront)에는 끝 쪽 절반(MARK_CUT 밖)만 → 그림이 맞는 몸보다 큰 보스(묵은 세머리: 그림 높이 89 · 맞는 몸 60)도 날개 · 목 위로 끝이 보인다.
+--   (견준 것 — scratchpad 미리보기: 앞에 통째는 조개(몸 24x18)를 12개가 덮어 몸 위에 얹힌 것처럼 보였고, 뒤에만은 세머리에 3개까지 하나도 보이지 않았다)
+--  깊이: 박히는 칸이 몸 둘레(타원) 바로 위 — 0.8배는 끝이 1 ~ 3점만 보였고 1.15배는 세머리 둘레에서 조각이 몸에서 떠 보였다
+local MARK_SLOTS = { 61, 119, 23, 157, 80, 100, -15, 195, 42, 138, 4, 176, 90, 52, 128 }
+local MARK_R, MARK_R_ECL = 1, 1.1 -- 몸 둘레(타원 — 가로 = 맞는 몸의 반폭 · 세로 = 맞는 몸 높이의 반)의 몇 배 자리에 박히는가
+-- 앞 판에 그리는 끝 쪽: 박히는 칸에서 끝(오른쪽 위 칸 = MARK_W, 1)을 향한 거리 (xx - INX) * 6 + (INY - yy) * 7 이 MARK_CUT보다 큰 칸(끝까지가 85)
+local MARK_TX, MARK_TY = MARK_W - MARK_INX, MARK_INY - 1
+local MARK_CUT = 26
+local function markIcon(ctx, x0: number, y0: number, tone, bright: boolean, white: boolean, flip: boolean, cut: number?)
 	for yy, row in MARK_ICON do
 		for xx = 1, MARK_W do
 			local ch = string.sub(row, xx, xx)
-			if ch ~= "." then
-				local c = if ch == "k" then 0x12161c elseif white then tone.w elseif ch == "w" then tone.w elseif ch == "l" then tone.l elseif ch == "n" then (if full then tone.l else tone.n) else (if full then tone.n else tone.d)
+			if ch ~= "." and (cut == nil or (xx - MARK_INX) * MARK_TX + (MARK_INY - yy) * MARK_TY > cut) then
+				local c = if ch == "k" then 0x12161c elseif white or ch == "w" then tone.w elseif ch == "l" then (if bright then tone.w else tone.l) elseif ch == "n" then (if bright then tone.l else tone.n) else (if bright then tone.n else tone.d)
 				ctx:style(c)
-				ctx:rect(x0 + xx - 1, y0 + yy - 1, 1, 1)
+				ctx:rect(x0 + (if flip then MARK_W - xx else xx - 1), y0 + yy - 1, 1, 1)
 			end
 		end
 	end
 end
 -- 보이는 표식 수 = 실제 수 그대로(2026-12-15 S772 사용자 "표식이 10개던 20개던 쌓이는 족족 보여주면되잖아" — S771의 「비웠다가 하나씩」 늦춤은 걷었다:
 --  그때는 터진 뒤 잔영 베기 한 번이 셋을 되살리는 서버 버그를 하나씩 붙는 것처럼 보여 줬다 · 버그는 sim/caster.luau leave에서 고침).
---  터지면(burst · 종결의 mkOut) 다음에 붙는 것부터 다시 하얗게 떠오른다 — 수가 0일 때도 기록을 고친다(그 전에는 0에서 돌아가 3 → 0 → 3이 떠오르지 않았다)
-local function drawMarks(ctx, g, m, _sc, front, top)
-	if not front then
-		return
-	end
+--  새로 박힌 것은 0.14초 하얗게, 2점 밖에서 박혀 들어간다. 터지면(burst · 종결의 mkOut) 다음에 붙는 것부터 다시 — 수가 0일 때도 기록을 고친다
+--  cast.luau는 한 장면에 뒤(front = false) → 앞(front = true) 차례로 부른다: 기록은 뒤 그림판 차례에 한 번 · 앞은 같은 자리에 끝 쪽만
+local function drawMarks(ctx, g, m, _sc, front)
 	local n = m.mark or 0
-	if (m.mkOut or 0) ~= (m.mkOutSeen or 0) then
-		m.mkOutSeen = m.mkOut
-		m.mkSeen = 0
-	end
-	if n ~= (m.mkSeen or 0) then -- (화면에만 있는 기록: 새로 쌓인 때)
-		if n > (m.mkSeen or 0) then
-			m.mkAt = g.clock
+	if not front then -- (화면에만 있는 기록: 터진 때 · 새로 쌓인 때 — 뒤 차례에 한 번)
+		if (m.mkOut or 0) ~= (m.mkOutSeen or 0) then
+			m.mkOutSeen = m.mkOut
+			m.mkSeen = 0
 		end
-		m.mkSeen = n
+		if n ~= (m.mkSeen or 0) then
+			if n > (m.mkSeen or 0) then
+				m.mkAt = g.clock
+			end
+			m.mkSeen = n
+		end
 	end
-	if n <= 0 or not top then
+	if n <= 0 then
 		return
 	end
-	local tone = g.tone
 	local pop = g.clock - (m.mkAt or -9) < 0.14
-	local full, five = n >= DEEP, n >= (ECL.cap or 5) -- (가득 = 깊은 표식의 상한 · 월식의 상한 — 그림은 새 디자인을 고른 뒤 바꾼다: LUNE_PLAN S772)
-	local gap = if five then 12 else 11
-	for i = 0, n - 1 do
-		local newest = pop and i == n - 1
-		local crown = if five then max(0, 2 - abs(i - (n - 1) / 2)) * 2 else 0 -- 가득 찬 월식: 가운데가 4점 높다
-		local cx = R(m.x - (n - 1) * gap / 2 + i * gap)
-		local cy = R(top - 20 - crown + sin(g.clock * 5 + i * 1.3) * 1.5) - (if newest then 2 else 0) -- (체력 띠 위)
-		markIcon(ctx, cx - floor(MARK_W / 2), cy - floor(MARK_H / 2), tone, full, newest)
+	local hw = max(6, if g.bodyHalf then g.bodyHalf(m) else 6)
+	local hh = max(6, (m.def and m.def.body and m.def.body[2] or 16) / 2) -- (몸 높이 = 맞는 몸 def.body의 세로 · m.h는 나는 몬스터의 뜬 높이다 — cast.luau syncMobs)
+	local cx, cy = m.aimX or m.x, m.y - (m.h or 0) - hh
+	for i = 1, min(n, #MARK_SLOTS) do
+		local a = MARK_SLOTS[i] * RAD
+		local ca, sa = cos(a), sin(a)
+		local r = if i > DEEP then MARK_R_ECL else MARK_R
+		local flip = ca < -0.01
+		local out = if pop and i == n then 2 else 0
+		local px = R(cx + ca * hw * r + (if flip then -out else out))
+		local py = R(cy - sa * hh * r - out)
+		local x0 = if flip then px - (MARK_W - MARK_INX) else px - (MARK_INX - 1)
+		markIcon(ctx, x0, py - (MARK_INY - 1), g.tone, i > DEEP, pop and i == n, flip, if front then MARK_CUT else nil)
 	end
 end
 
@@ -816,7 +834,7 @@ table.insert(skills, {
 		end
 		local k = m.mark
 		m.mark = 0
-		m.mkOut = (m.mkOut or 0) + 1 -- (종결은 burst를 부르지 않는다 — 머리 위 줄을 비우는 기록만)
+		m.mkOut = (m.mkOut or 0) + 1 -- (종결은 burst를 부르지 않는다 — 박힌 조각을 비우는 기록만)
 		local mx, head = g.spot(m, 8)
 		g.fx.ring(mx, head, 26, 3, g.tone, { squash = 1, back = false, life = 0.12 })
 		g.fx.cut(mx, head - 6, 76, 90, g.tone, { th = 6, life = 0.3, delay = 0.1 })

@@ -1200,7 +1200,7 @@ function Cast:draw()
 		local top, mx = R(m.y - m.h) - 13 * sc, R(m.x)
 		if kit then
 			if kit.drawMarks then
-				kit.drawMarks(front, own.g, m, sc, true, top) -- (top = 머리 위 — 리븐의 표식이 쓴다 · 2026-10-30)
+				kit.drawMarks(front, own.g, m, sc, true) -- (리븐의 표식: 뒤 그림판(위 back)에 조각 통째 · 여기 앞에는 끝 쪽만 — 몸에 박힌 칼날 조각 · 2026-12-15 S772)
 			end
 			if m.bind > 0 and kit.drawBind then
 				kit.drawBind(front, own.g, m, sc, true) -- 앞쪽 반
@@ -1216,7 +1216,7 @@ function Cast:draw()
 				front:rect(R(mx + cos(a) * 6), R(top - 3 + sin(a) * 2), 1, 1)
 			end
 		end
-		-- (표식은 리븐 묶음의 drawMarks가 그린다 — 머리 위 민트 초승달 · 2026-10-30. 전에는 여기서 작은 + 셋)
+		-- (표식은 리븐 묶음의 drawMarks가 그린다 — 몸에 박힌 칼날 조각 · 2026-12-15 S772. 그 전: 머리 위 민트 초승달 2026-10-30 · 그보다 전: 여기서 작은 + 셋)
 	end
 	-- 맨 위(p.top — 무니의 달 수정): 캐릭터 · 졸개 · 다른 이펙트 · 맵의 앞 소품 · 이름표에도 가려지지 않게 마지막에(2026-12-07 S665)
 	for _, p in self.shots do
