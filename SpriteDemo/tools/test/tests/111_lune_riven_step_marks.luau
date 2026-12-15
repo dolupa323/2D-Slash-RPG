@@ -1,6 +1,6 @@
 -- 「달의 계승자」 — 리븐의 표식 · 스미는 독 · 섬영(2026-12-15 S774 사용자 "표식을 … 그냥 각개로 생기자마자 터지는방식으로하자" → "1개로 픽스하고 게임에 넣자그럼":
 --  sim/room.luau Room:mark · popMark · poisoned · kitAfter, sim/caster.luau enter · follow, kits/riven.luau flash).
---  보는 것(S774): ① 표식은 쌓이지 않고 POP_AT초 뒤 하나씩 터진다 — 그 타 피해의 core.pop(90% — S788 · 그 전 85%) · 같은 적에 둘이면 POP_GAP초 차례 · 월식 동안에도 하나
+--  보는 것(S774): ① 표식은 쌓이지 않고 POP_AT초 뒤 하나씩 터진다 — 그 타 피해의 core.pop(90% — S788 · 그 전 85%) · 같은 적에 여럿이어도 줄 없이 각자 0.14초 뒤(S789 — 전에는 0.06초 차례) · 월식 동안에도 하나
 --   ② 스미는 독: 리븐이 맞힌 적이 poisonT초 중독(맞은 기록에 psn) · 깊은 표식 = 중독된 적에게서 터지는 표식 + · 표식 공명 = 둘레의 중독된 적도 맞는다
 --   ③ 섬영: 중독된 적을 베면 다시 쓰기가 바로 돌아온다 · 같은 적은 3초 · 중독된 적이 없으면 되돌리지 않는다 · 등 뒤로 순간이동 · 연계 시계 ④ 월식: 섬영을 늘 되돌린다
 --  아래 줄들은 S774 전(연막 순보 · 표식을 터뜨리던 때)의 머리말:
@@ -116,14 +116,30 @@ do
 	room.time += 0.2
 	local pop = sumOf(drain(room).hits, foe.id, "pop")
 	expect(math.abs(pop / hit - CORE.pop) < 0.02, ("0.14초 뒤 터진다 — 그 타의 %.1f%%(%.0f / %.0f)"):format(pop / hit * 100, pop, hit))
-	-- 같은 적에 둘: POP_GAP(0.06)초 차례
+	-- 같은 적에 둘: 줄을 서지 않고 둘 다 0.14초 뒤(2026-12-16 S789 — 전에는 0.06초씩 차례라 보스전에서 수십 초 밀렸다)
 	local r2, h2, foe2 = setup(false)
 	r2:mark(h2, foe2, { hits = {} }, 100)
 	r2:mark(h2, foe2, { hits = {} }, 100)
-	r2.time += 0.15
-	eq(#drain(r2).hits, 1, "둘째 표식은 아직(0.15초)")
-	r2.time += 0.06
-	eq(#drain(r2).hits, 1, "둘째 표식은 0.06초 뒤")
+	r2.time += 0.13
+	eq(#drain(r2).hits, 0, "0.13초에는 아직 둘 다 안 터진다")
+	r2.time += 0.02
+	eq(#drain(r2).hits, 2, "0.15초에 둘 다 터진다(차례 없음)")
+	-- 한 적에 초당 40개(줄의 한도였던 16.7개를 넘게) 3초 동안: 어느 것도 0.14초보다 늦지 않다 · 하나도 빠지지 않는다
+	local rf, hf, foef = setup(false)
+	foef.hp, foef.maxHp = 1e15, 1e15
+	local put, got, late = 0, 0, 0
+	for _ = 1, 120 do
+		rf:mark(hf, foef, { hits = {} }, 1)
+		put += 1
+		rf.time += 0.025
+		local n = #drain(rf).hits
+		got += n
+		late = math.max(late, put - got - 6) -- (0.14초 안의 것 = 0.14 / 0.025 = 5.6개까지는 아직 터지지 않은 게 맞다)
+	end
+	eq(late, 0, "초당 40개여도 밀리지 않는다(아직 안 터진 것은 0.14초 안의 것뿐)")
+	rf.time += 0.2
+	got += #drain(rf).hits
+	eq(got, put, ("초당 40개 · 3초: 붙은 %d개가 모두 터졌다"):format(put))
 	-- 월식 동안에도 하나(S774 사용자 "1개로 픽스하고")
 	local r3, h3, foe3 = setup(false)
 	h3.skills.rv_eclipse = 10

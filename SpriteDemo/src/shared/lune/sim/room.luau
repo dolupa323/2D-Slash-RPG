@@ -526,7 +526,7 @@ function Room:stepMob(mob, heroes, dt: number, events)
 		if mob.respawn <= 0 then
 			mob.state, mob.t, mob.x, mob.hp, mob.target, mob.cd = "spawn", 0, mob.homeX, mob.maxHp, nil, 0
 			self:unpull(mob) -- 끌려가 넓어진 활동 구간 · 옮겨진 높이는 다시 나타나면 처음대로(Room:pullMob · Room:gatherMob)
-			mob.marks, mob.poison, mob.popAt = nil, nil, nil
+			mob.marks, mob.poison = nil, nil
 			mob.bind, mob.bindImm, mob.stun, mob.rend, mob.cracks = 0, 0, 0, 0, 0
 		end
 		return
@@ -2185,7 +2185,7 @@ function Room:strike(hero, mob, dmg: number, fromX: number, mates, out, extra, l
 	if dead then
 		mob.marks = nil
 		mob.burn = nil -- (화상도 — 다시 나오면 없다)
-		mob.poison, mob.popAt = nil, nil -- (중독 · 표식이 터지는 차례도 — 리븐 S774)
+		mob.poison = nil -- (중독도 — 리븐 S774 · 표식이 터지는 차례 popAt은 S789에 없앴다)
 		local hitBy = mob.hitBy or {}
 		mob.hitBy = nil -- 다시 나오면 새로 센다
 		-- 잠수 방지 날파리(2026-10-28): 아무것도 주지 않는다(경험치 · 물건 · 퀘스트와 일일 의뢰의 숫자 · 업적 · 영혼 · 매크로 확인의 처치 수)
@@ -2707,21 +2707,20 @@ function Room:later(hero, after: number, fn)
 end
 
 -- 표식(리븐 — 2026-12-15 S774 사용자 "표식을 달모양으로 다시 바꾸고 그냥 터트리는 무언가가 없어도 그냥 각개로 생기자마자 터지는방식으로하자" → "1개로 픽스하고 게임에 넣자그럼"):
---  표식은 겹치지 않는다 — 남을 때마다 POP_AT초 뒤 하나씩 터진다(같은 적에 여럿이면 POP_GAP초씩 차례로 · 월식 동안에도 하나).
+--  표식은 겹치지 않는다 — 남을 때마다 그 표식이 POP_AT초 뒤 터진다(줄을 서지 않는다 — 같은 적에 여럿이어도 각자 · 월식 동안에도 하나).
+--  (2026-12-16 S789 사용자 "다": 전에는 같은 적에 0.06초씩 차례로 세웠다 — 적 하나 · 리븐 하나에 초당 16.7개가 한도라 보스전에서 줄이 밀려
+--   시험 104 기준(Lv.150 · 240초)에서 평균 28초 · 길게 55초 늦게 터졌고 18%는 끝까지 안 터졌다. 줄을 없애 리븐 보스 DPS +7 ~ 11% — 그대로 둔다)
 --  터질 때의 피해 = 그 표식을 남긴 타의 피해(dmg — 보스 보정을 나눈 것) x core.pop x 표식의 스킬 레벨(Kit.scale — 70 ~ 100%) → Room:popMark.
 --  그 졸개가 이번에 맞은 기록에 mark(초) · markN(이 기록에 남은 표식의 수)을 적는다 — client/lune/hitLink.luau가 머리 위에 초승달을 띄운다(kits/riven.luau drawMarks).
---  세기는 시험 104로 라이브의 리븐(ce005b2)과 같게 맞춘 것(13가지 -3.4 ~ +1.2% — LUNE_PLAN S774).
+--  세기는 시험 104로 라이브의 리븐(ce005b2)과 같게 맞춘 것(13가지 -3.4 ~ +1.2% — LUNE_PLAN S774 · 그 뒤 S788 표식 90% · S789 줄 없앰으로 올라감).
 --  그 전(2026-11-26 ~ S772): 깊은 표식으로 marks까지 겹치고 월식 동안 eclipse.add씩 · 순간이동 기술이 터뜨렸다(mob.marks · markN — 이제 아무도 적지 않는다 · 아래 marksOf는 0)
 --  killed = 그 표식이 터져 그 적이 쓰러졌을 때 부를 것(종결의 쿨타임 — 맞힌 뒤 POP_AT초라 묶음이 그 자리에서 보지 못한다: Caster:follow · cloneAfter의 killed)
-local POP_AT, POP_GAP = 0.14, 0.06
+local POP_AT = 0.14
 function Room:mark(hero, mob, out, dmg: number?, killed: ((any) -> ())?)
 	local core = KIT.riven.core
-	mob.popAt = mob.popAt or {}
-	local at = math.max(self.time, (mob.popAt[hero.id] or -1e9) + POP_GAP)
-	mob.popAt[hero.id] = at
 	local base = (dmg or 0) * (core.pop or 0) * Kit.scale(hero, "core")
 	if base > 0 then
-		self:later(hero, at - self.time + POP_AT, function(res)
+		self:later(hero, POP_AT, function(res)
 			self:popMark(hero, mob, base, res, killed)
 		end)
 	end

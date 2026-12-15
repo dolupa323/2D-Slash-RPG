@@ -23,12 +23,13 @@ local CLONE_FX = COMBAT.buffs and COMBAT.buffs.rv_clone and COMBAT.buffs.rv_clon
 local TWIN_FX = COMBAT.passive and COMBAT.passive.rv_clone2 and COMBAT.passive.rv_clone2.fx or {}
 local CLONE = { echo = CLONE_FX.echo or 0.4, after = CLONE_FX.after or 0.25, twin = TWIN_FX.clones or 0.5, gap = 0.08 }
 -- 표식(2026-12-15 S774 사용자 "표식을 달모양으로 다시 바꾸고 그냥 터트리는 무언가가 없어도 그냥 각개로 생기자마자 터지는방식으로하자" → "1개로 픽스하고 게임에 넣자그럼"):
---  표식은 쌓이지 않는다 — 베기에 맞을 때마다 머리 위에 초승달 하나가 떠서 POP_AT초 뒤 하나씩 터진다(같은 적에 여럿이면 POP_GAP초씩 차례로 · 월식 동안에도 하나).
+--  표식은 쌓이지 않는다 — 베기에 맞을 때마다 머리 위에 초승달 하나가 떠서 POP_AT초 뒤 터진다(같은 적에 여럿이어도 줄을 서지 않고 각자 · 월식 동안에도 하나 —
+--   2026-12-16 S789: 전에는 같은 적에 0.06초씩 차례로 세워 보스전에서 수십 초씩 밀렸다 · 서버 Room:mark와 같이 없앴다).
 --  피해는 서버가 준다(sim/room.luau Room:mark → Room:popMark: 그 표식을 남긴 타의 피해 x core.pop). 화면: 맞은 기록의 markN을 client/lune/hitLink.luau가 m.moonAdd로 세고
 --  → 아래 drawMarks가 초승달로 띄우고 → 서버가 알리는 터지는 타(procs.pop)가 터지는 그림.
 --  스미는 독(1차 패시브): 리븐이 직접 맞힌 적이 중독된다(서버 Room:kitAfter) — 섬영 · 섬광 연참 · 종결이 중독된 적(m.psn — 서버 sim/caster.luau · 화면 client/lune/cast.luau syncMobs)을 찾는다.
 --  그 전(2026-11-26 ~ S772): 표식이 3 → 12(월식 15)까지 쌓였다가 섬영 · 종결 · 암살 연계 · 그림자 난무 · 만영일섬 · 표식 공명이 터뜨렸다(옛 코드는 git 기록에)
-local POP_AT, POP_GAP = 0.14, 0.06 -- (서버 Room:mark와 같은 수)
+local POP_AT = 0.14 -- (서버 Room:mark와 같은 수)
 local RAD = math.pi / 180
 -- 섬영이 찾는 거리(2026-10-31 사용자 "섬영 판정이 너무 안좋아 어느정도 자동추적이랑 좀 멀어도 바로 인식되면서 순간적으로 이동이 되어야해" — 170 · 130 → 260 · 220, 위아래 60 → 72):
 --  STEP_RANGE = 표식이 있는 적(앞뒤) · STEP_NEAR = 표식이 없을 때 가까운 적(뒤는 60도트 더 먼 것으로) · STEP_DY = 위아래 · STEP_LOCK = 같은 적을 다시 터뜨려 다시 쓰기를 되돌릴 수 있기까지(초) — 제가 정한 것
@@ -473,7 +474,7 @@ local function drawPoison(ctx, g, m)
 	ctx:style(VENOM[4])
 	ctx:rect(cx - hw, base - 1, hw * 2 + 1, 1)
 end
--- cast.luau는 한 장면에 뒤(front = false) → 앞(front = true) 차례로 부른다: 뒤 차례에 새 표식(m.moonAdd)을 초승달로 받아 적고(서버 Room:mark와 같은 차례 — 같은 적은 POP_GAP초씩) · 앞에 그린다(몸 앞에만)
+-- cast.luau는 한 장면에 뒤(front = false) → 앞(front = true) 차례로 부른다: 뒤 차례에 새 표식(m.moonAdd)을 초승달로 받아 적고(서버 Room:mark와 같이 받은 때부터 POP_AT초 — 줄 없음 S789) · 앞에 그린다(몸 앞에만)
 local function drawMarks(ctx, g, m, _sc, front)
 	if not front then
 		local add = m.moonAdd or 0
@@ -481,10 +482,8 @@ local function drawMarks(ctx, g, m, _sc, front)
 			m.moonAdd = 0
 			m.moons = m.moons or {}
 			for _ = 1, add do
-				local at = max(g.clock, m.moonNext or 0)
-				m.moonNext = at + POP_GAP
 				m.moonSlot = ((m.moonSlot or 0) % #MOON_SLOTS) + 1
-				table.insert(m.moons, { born = at, slot = m.moonSlot })
+				table.insert(m.moons, { born = g.clock, slot = m.moonSlot })
 			end
 		end
 		return
