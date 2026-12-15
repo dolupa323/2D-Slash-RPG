@@ -8,6 +8,7 @@ local Layout = require(lune.ui.layout)
 local Format = require(lune.ui.format)
 local UI = require(lune.data["ui.generated"])
 local RIDE = require(lune.data["ride.generated"])
+local Items = require(lune.sim.items) -- 쿠폰의 물건 이름(2026-12-16 S785 — 윤슬 조각)
 local Ui = require(script.Parent.ui)
 
 local C = Ui.COLOR
@@ -67,10 +68,21 @@ function CouponWindow.build(body: Frame, ctx, w: number, _h: number)
 			use:setEnabled(true)
 			if ok and typeof(res) == "table" and res.ok then
 				field.Text = ""
-				-- 하나만 주는 쿠폰 = 「이름」을 받았습니다 · 여럿을 주는 쿠폰(탈것 + 이름표 · 말풍선 · 칭호 — 2026-12-16 S782 10만 기념) = 「첫 이름」 외 n개
-				local extra = (if res.ntag then 1 else 0) + (if res.bubble then 1 else 0) + (if res.title then 1 else 0)
+				-- 하나만 주는 쿠폰 = 「이름」을 받았습니다 · 여럿을 주는 쿠폰(탈것 + 이름표 · 말풍선 · 칭호 · 물건 — 2026-12-16 S782 · S785 10만 기념) = 「첫 이름」 외 n개
+				--  물건을 가방이 가득 차 보관함에 넣었으면 = 「…」 외 n개 — 가방이 가득 차 「물건」은(는) 상점의 「보관함」에(gotManyBox)
+				local goods = if typeof(res.goods) == "table" then res.goods else {}
+				local extra = (if res.ntag then 1 else 0) + (if res.bubble then 1 else 0) + (if res.title then 1 else 0) + #goods
 				local first = res.pet or res.mount
-				if first and extra > 0 and W.gotMany then
+				local boxed = nil
+				for _, g in goods do
+					if typeof(g) == "table" and g.box and not boxed then
+						local def = Items.goods(g.id)
+						boxed = if def then def.name else tostring(g.id)
+					end
+				end
+				if first and extra > 0 and boxed and W.gotManyBox then
+					say(Format.fill(W.gotManyBox, { name = petName(first), n = extra, item = boxed }), C.accent)
+				elseif first and extra > 0 and W.gotMany then
 					say(Format.fill(W.gotMany, { name = petName(first), n = extra }), C.accent)
 				else
 					say(Format.fill(W.got, { name = petName(first) }), C.accent)

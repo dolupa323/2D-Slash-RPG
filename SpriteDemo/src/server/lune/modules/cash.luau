@@ -191,6 +191,16 @@ function CashServer.processReceipt(info, key: string?)
 	return Decision.NotProcessedYet
 end
 
+-- 보관함에 그 물건을 더 넣을 수 있나: 같은 물건의 줄이 있으면 거기에 더한다 · 없으면 새 줄(줄 수 Cash.BOX_MAX까지 — 넘는 줄은 저장을 읽을 때 버려진다)
+local function boxFits(c, id: string): boolean
+	for _, e in c.box do
+		if e.id == id then
+			return true
+		end
+	end
+	return Cash.boxCount(c) < Cash.BOX_MAX
+end
+
 -- 쿠폰을 쓴다(2026-10-21 — 메뉴의 「쿠폰」 창): text = 적은 글 → { ok, why?, pet?, mount? }
 --  틀린 번호는 1분에 다섯 번까지(번호를 마구 넣어 맞히지 못하게) · 준 것과 쓴 쿠폰을 한 번의 저장으로 함께 적는다(저장에 실패하면 되돌린다 — 결제와 같다)
 Coupons.TRIES, Coupons.WINDOW = 5, 60
@@ -218,14 +228,40 @@ function CashServer.coupon(s, text: any)
 	if lunaHeld(s) then
 		return { ok = false, why = "앞의 구매를 처리하는 중이다" } -- (2026-11-19 검토 ④: 보관함을 저장하는 사이에는 쿠폰도 받지 않는다 — 서로의 되돌리기가 상대의 것을 지우지 않게)
 	end
+	-- 물건(goods — 2026-12-16 S785): 가방의 그 탭에 자리가 없으면 보관함에 넣는다 — 보관함도 가득 찼으면(그 물건의 줄도 없고 줄 수가 BOX_MAX) 쿠폰을 쓰지 않는다(잃지 않게)
+	local h = s.hero
+	if def.goods and not s.acct.bm.coupons[def.code] then -- (이미 쓴 쿠폰이면 아래 Cash.redeem이 「이미 쓴 쿠폰이다」)
+		for _, g in def.goods do
+			if Items.goods(g.id) and not (h and Bag.room(h, g.id) >= g.n) and not boxFits(s.acct.bm, g.id) then
+				return { ok = false, why = "가방과 보관함이 가득 찼다 — 자리를 비우고 다시 적어 주세요" }
+			end
+		end
+	end
 	local before = Cash.pack(s.acct.bm)
 	local ok, got = Cash.redeem(s.acct, def, now)
 	if not ok then
 		return { ok = false, why = got }
 	end
+	-- 물건: 쓴 캐릭터의 가방에(그 탭에 다 들어가면) · 아니면 그 물건 모두 계정의 「보관함」에(상점 「보관함」 → 「받기」 — 어느 캐릭터든).
+	--  받은 표시(Coupons.goodsKey)를 같은 저장에 적는다 — 이 표시가 없는 쓴 쿠폰은 로그인할 때 보관함에 넣어 준다(syncCoupons). 저장하지 못하면 가방에서 다시 뺀다(보관함 · 표시는 아래 unpack이 되돌린다)
+	local goods, inBag = {}, {}
+	for _, g in def.goods or {} do
+		if Items.goods(g.id) then
+			if h and Bag.room(h, g.id) >= g.n and Bag.give(h, g.id, g.n) then
+				table.insert(inBag, g)
+				table.insert(goods, { id = g.id, n = g.n })
+			else
+				Cash.toBox(s.acct.bm, g.id, g.n)
+				table.insert(goods, { id = g.id, n = g.n, box = true })
+			end
+		end
+	end
+	if def.goods then
+		s.acct.bm.coupons[Coupons.goodsKey(def.code)] = now
+	end
 	-- 칭호(2026-12-16 누적 접속 10만 기념 쿠폰): 지금 캐릭터에 — 이 계정에 이미 있으면(이 캐릭터 · 창고 · 다른 캐릭터) 주지 않는다(Titles.give).
 	--  가방 「칭호」 탭이 찼으면(Titles.MAX) 계정의 칭호 창고에(창고지기에게서 꺼낸다). 같은 저장(saveNow = 계정 + 이 캐릭터)에 들어간다 — 저장하지 못하면 되돌린다
-	local h, title, titleWas, boxed = s.hero, nil, nil, false
+	local title, titleWas, boxed = nil, nil, false
 	if def.title and h and h.titles and Titles.def(def.title) and not Titles.has(h, def.title) then
 		titleWas = h.title
 		if Titles.give(h, def.title) then
@@ -245,21 +281,26 @@ function CashServer.coupon(s, text: any)
 				h.title = titleWas
 			end
 		end
+		for _, g in inBag do
+			Bag.take(h, g.id, g.n)
+		end
 		return { ok = false, why = "저장하지 못했다 — 잠시 뒤에 다시 적어 주세요" }
 	end
 	if got.pet or got.mount then
 		W.notify(s, got.pet or got.mount) -- 화면이 가진 것을 다시 읽고 · 꺼낸 펫을 같은 맵의 사람들에게도
 	end
-	if (title or got.ntag or got.bubble) and W.couponGot then
-		W.couponGot(s, title) -- 칭호 알림 · 이름표(칭호 · 테두리)를 같은 맵의 사람들에게도 · 내 상태
+	if (title or got.ntag or got.bubble or #goods > 0) and W.couponGot then
+		W.couponGot(s, title, #inBag > 0) -- 칭호 알림 · 이름표(칭호 · 테두리)를 같은 맵의 사람들에게도 · 내 상태 · 가방(물건이 들어갔으면)
 	end
-	return { ok = true, pet = got.pet, mount = got.mount, ntag = got.ntag, bubble = got.bubble, title = title } -- (title = 이번에 받은 칭호 — 이미 가졌으면 nil)
+	-- (title = 이번에 받은 칭호 — 이미 가졌으면 nil · goods = 받은 물건 { { id, n, box = 보관함에 넣었다 } … })
+	return { ok = true, pet = got.pet, mount = got.mount, ntag = got.ntag, bubble = got.bubble, title = title, goods = if #goods > 0 then goods else nil }
 end
 
 -- 쓴 쿠폰의 보상을 지금의 목록에 맞춘다(계정을 읽었을 때 — 2026-10-21 사용자: "지금 내 테스트 계정에서 다시 쿠폰을 입력할수없어서 동글이는 사라지고, 재까마귀를 테스트할수도없어").
 --  쿠폰 펫을 까망 동글이 → 아기 재까마귀로 바꾸며, 이미 쓴 계정에는 쓴 기록만 남고 펫이 없었다 → 쓴 쿠폰이 지금 주는 펫이 없으면 넣어 준다(꺼내 둔 펫이 없으면 꺼낸다). 바뀌었으면 true
 function CashServer.syncCoupons(acct): boolean
 	local c, changed = acct.bm, false
+	local owed = {} -- 물건을 아직 받지 않은 쓴 쿠폰(아래 — 기록을 도는 동안 기록에 더하지 않게 따로 모은다)
 	for code in c.coupons do
 		local def = Coupons.find(code)
 		if def and def.pet and Cash.PET[def.pet] and not c.pets[def.pet] then
@@ -278,6 +319,26 @@ function CashServer.syncCoupons(acct): boolean
 		end
 		if def and def.bubble and Cash.BUBBLE[def.bubble] and not c.bubbles[def.bubble] then
 			c.bubbles[def.bubble] = true
+			changed = true
+		end
+		if def and def.goods and not c.coupons[Coupons.goodsKey(code)] then
+			table.insert(owed, def)
+		end
+	end
+	-- 쿠폰의 물건(2026-12-16 S785 — 10만 기념 쿠폰에 윤슬 조각 10개를 더하기 전에 쓴 계정): 계정의 「보관함」에 한 번(받은 표시를 적는다).
+	--  보관함이 가득 차 넣을 수 없는 물건이 있으면 그 쿠폰은 표시하지 않고 다음 로그인에 다시
+	for _, def in owed do
+		local fits = true
+		for _, g in def.goods do
+			fits = fits and (not Items.goods(g.id) or boxFits(c, g.id))
+		end
+		if fits then
+			for _, g in def.goods do
+				if Items.goods(g.id) then
+					Cash.toBox(c, g.id, g.n)
+				end
+			end
+			c.coupons[Coupons.goodsKey(def.code)] = if W then W.now() else os.time()
 			changed = true
 		end
 	end

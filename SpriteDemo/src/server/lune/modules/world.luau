@@ -3922,13 +3922,17 @@ function World.start()
 			end
 		end,
 		-- 쿠폰으로 칭호 · 이름표 테두리 · 말풍선을 받았다(2026-12-16 누적 접속 10만 기념 쿠폰 — CashServer.coupon): 「칭호 획득」 알림 · 이름표(칭호 · 테두리)를 방 사람들에게도 · 내 상태
-		couponGot = function(s, title)
+		couponGot = function(s, title, bag)
 			if title then
 				fire("TitleGot", s.player, { title })
 			end
 			if s.hero then
 				markName(s)
-				sendSelf(s)
+				if bag then
+					sendBag(s) -- 쿠폰의 물건이 가방에 들어갔다(2026-12-16 S785 — 윤슬 조각) · 내 상태도 함께
+				else
+					sendSelf(s)
+				end
 			end
 			if s.scene then
 				task.defer(sendWho, s.scene)

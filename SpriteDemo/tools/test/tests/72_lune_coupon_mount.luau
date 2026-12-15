@@ -291,6 +291,7 @@ end
 -- 누적 접속 10만 기념 쿠폰 LUNE100K(2026-12-16 S782): 탈것 「보라 오리」 + 이름표 · 말풍선(계정) + 칭호 「함께한 10만」(쓴 캐릭터) — 한 번에 · 한 계정에 한 번
 do
 	local Titles = req("ReplicatedStorage/shared/lune/sim/titles")
+	local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
 	local def = nil
 	for _, d in Coupons.LIST do
 		if d.code == "LUNE100K" then
@@ -298,6 +299,7 @@ do
 		end
 	end
 	expect(def ~= nil and def.mount == "mount_k100_duck" and def.ntag == "ntag_k100" and def.bubble == "bub_k100" and def.title == "k100", "쿠폰 LUNE100K = 오리 · 이름표 · 말풍선 · 칭호")
+	expect(def and def.goods and #def.goods == 1 and def.goods[1].id == "yunseul" and def.goods[1].n == 10, "쿠폰 LUNE100K에 윤슬 조각 10개(S785)")
 	expect(Cash.MOUNT.mount_k100_duck ~= nil and Cash.NTAG.ntag_k100 ~= nil and Cash.BUBBLE.bub_k100 ~= nil and Titles.def("k100") ~= nil, "넷 모두 게임 표에 있다")
 	local duck, bookQ = nil, nil
 	for _, q in RIDE.mounts do
@@ -321,6 +323,15 @@ do
 	expect(bm.mounts.mount_k100_duck and bm.ntags.ntag_k100 and bm.bubbles.bub_k100, "계정에 탈것 · 이름표 · 말풍선")
 	expect(bm.ntag == "ntag_k100" and bm.bubble == "bub_k100", "낀 것이 없었으면 바로 낀다")
 	expect(Titles.has(s5.hero, "k100") and s5.hero.title == "k100", "칭호가 이 캐릭터에 · 단 것이 없었으면 바로 단다")
+	-- 윤슬 조각 10개(2026-12-16 S785): 이 캐릭터의 가방 「기타」 탭에 · 받은 표시 · 화면에 가방을 보냄
+	expect(Bag.count(s5.hero, "yunseul") == 10, "윤슬 조각 10개가 가방에 — " .. Bag.count(s5.hero, "yunseul"))
+	expect(r.goods and #r.goods == 1 and r.goods[1].id == "yunseul" and r.goods[1].n == 10 and not r.goods[1].box, "받은 물건을 화면에 알린다(가방)")
+	expect(bm.coupons[Coupons.goodsKey("LUNE100K")] ~= nil and #bm.box == 0, "물건을 받은 표시 · 보관함에는 넣지 않았다")
+	local bagSent = false
+	for i = n0 + 1, #fired do
+		bagSent = bagSent or (fired[i].name == "Bag" and fired[i].player == p5)
+	end
+	expect(bagSent, "가방을 화면에 다시 보낸다")
 	local titleGot = false
 	for i = n0 + 1, #fired do
 		titleGot = titleGot or (fired[i].name == "TitleGot" and fired[i].player == p5)
@@ -329,10 +340,93 @@ do
 	expect(disk[p5.UserId] ~= nil, "바로 저장한다")
 	local again = handlers.Coupon(p5, "LUNE100K")
 	expect(again and not again.ok and again.why == "이미 쓴 쿠폰이다", "두 번째는 안 된다")
+	expect(Bag.count(s5.hero, "yunseul") == 10, "두 번째에 윤슬 조각이 늘지 않는다")
+	expect(Cash.couponCode(Coupons.goodsKey("LUNE100K")) == nil and Coupons.find(Coupons.goodsKey("LUNE100K")) == nil, "받은 표시의 이름은 쿠폰으로 적을 수 없다")
 	local W = req("ReplicatedStorage/shared/lune/data/ui.generated").layout.coupon.words
 	local Format = req("ReplicatedStorage/shared/lune/ui/format")
-	expect(W.gotMany ~= nil and Format.fill(W.gotMany, { name = "보라 오리", n = 3 }) == "「보라 오리」 외 3개를 받았습니다 — 가방의 「캐시」 · 「칭호」 탭", "쿠폰 창 글: 「보라 오리」 외 3개")
+	expect(W.gotMany ~= nil and Format.fill(W.gotMany, { name = "보라 오리", n = 4 }) == "「보라 오리」 외 4개를 받았습니다 — 가방의 「캐시」 · 「칭호」 · 「기타」 탭", "쿠폰 창 글: 「보라 오리」 외 4개")
+	expect(W.gotManyBox ~= nil and Format.fill(W.gotManyBox, { name = "보라 오리", n = 4, item = "윤슬 조각" }) == "「보라 오리」 외 4개를 받았습니다 — 가방이 가득 차 「윤슬 조각」은(는) 상점의 「보관함」에", "쿠폰 창 글: 가방이 가득 차 보관함에")
+	-- 쿠폰 창의 결과 줄(폭 300 · 작은 글씨 · 두 줄 — client/lune/ui/couponWindow.luau)에 들어간다: 한국어 · 네 나라 번역
+	do
+		local pixelText = req("Client/ui/pixelText")
+		pixelText.Register("small", KIT.font.small, {})
+		pixelText.RegisterMore("small", KIT.font.more.small, "") -- (일본어 · 태국어 · 스페인어 글자 — 시험 15와 같다)
+		local CW = req("ReplicatedStorage/shared/lune/data/ui.generated").layout.coupon
+		local function fits(text, tag)
+			local lines = string.split(pixelText.Wrap(text, CW.w, "small"), "\n") -- (Wrap = 줄을 \n으로 이은 글)
+			expect(#lines <= 2, ("쿠폰 창 결과 줄이 두 줄 안에(%s): %s — %d줄"):format(tag, text, #lines))
+		end
+		fits(Format.fill(W.gotMany, { name = "보라 오리", n = 4 }), "ko")
+		fits(Format.fill(W.gotManyBox, { name = "보라 오리", n = 4, item = "윤슬 조각" }), "ko 보관함")
+		fits("가방과 보관함이 가득 찼다 — 자리를 비우고 다시 적어 주세요", "ko 가득")
+		for _, L in { "en", "es", "th", "ja" } do
+			local D = req("ReplicatedStorage/shared/lune/data/lang_" .. L .. ".generated")
+			local dict = D.dict or D.words or D
+			local a = dict[W.gotMany]
+			local b = dict[W.gotManyBox]
+			local c = dict["가방과 보관함이 가득 찼다 — 자리를 비우고 다시 적어 주세요"]
+			expect(typeof(a) == "string" and typeof(b) == "string" and typeof(c) == "string", "번역이 있다 " .. L)
+			-- 게임이 그리는 그대로(shared/lune/lang.luau — 틀에 채운 이름 「보라 오리」 · 「윤슬 조각」도 그 언어로 바뀐다)
+			local Lang = req("ReplicatedStorage/shared/lune/lang")
+			Lang.set(L)
+			local ta = Lang.t(Format.fill(W.gotMany, { name = "보라 오리", n = 4 }))
+			local tb = Lang.t(Format.fill(W.gotManyBox, { name = "보라 오리", n = 4, item = "윤슬 조각" }))
+			local tc = Lang.t("가방과 보관함이 가득 찼다 — 자리를 비우고 다시 적어 주세요")
+			Lang.set("ko")
+			expect(not Lang.hasHangul(ta) and not Lang.hasHangul(tb) and not Lang.hasHangul(tc), ("한글이 남지 않는다 %s: %s / %s / %s"):format(L, ta, tb, tc))
+			fits(ta, L)
+			fits(tb, L .. " 보관함")
+			fits(tc, L .. " 가득")
+		end
+	end
 	World.removePlayer(p5)
+	-- 가방 「기타」 탭이 가득 찼으면 윤슬 조각 10개는 계정의 「보관함」에(S785)
+	do
+		local p6, s6 = person(7503, "가득손님")
+		local etc = s6.hero.etc
+		for i = 1, Bag.size(s6.hero) do
+			etc[i] = { item = "mat_ore1", n = 9999 }
+		end
+		expect(Bag.room(s6.hero, "yunseul") == 0, "(준비) 기타 탭이 가득")
+		local m0 = #fired
+		local r6 = handlers.Coupon(p6, "LUNE100K")
+		expect(r6 and r6.ok and r6.goods and r6.goods[1].box == true, "가방이 가득 차면 보관함에 — " .. tostring(r6 and r6.why))
+		local inBox = 0
+		for _, e in s6.acct.bm.box do
+			if e.id == "yunseul" then
+				inBox += e.n
+			end
+		end
+		expect(inBox == 10 and Bag.count(s6.hero, "yunseul") == 0, "보관함에 윤슬 조각 10개 · 가방에는 0")
+		expect(s6.acct.bm.coupons[Coupons.goodsKey("LUNE100K")] ~= nil, "받은 표시")
+		local bagSent = false
+		for i = m0 + 1, #fired do
+			bagSent = bagSent or (fired[i].name == "Bag" and fired[i].player == p6)
+		end
+		expect(not bagSent, "가방이 그대로면 가방을 다시 보내지 않는다")
+		World.removePlayer(p6)
+	end
+	-- 가방도 보관함도 가득이면 쿠폰을 쓰지 않는다(잃지 않게 — 쓴 기록도 남기지 않는다)
+	do
+		local p7, s7 = person(7504, "꽉찬손님")
+		for i = 1, Bag.size(s7.hero) do
+			s7.hero.etc[i] = { item = "mat_ore1", n = 9999 }
+		end
+		local box = s7.acct.bm.box
+		local i = 0
+		while Cash.boxCount(s7.acct.bm) < Cash.BOX_MAX do -- (보관함의 줄 수만 본다 — 시험용 이름)
+			i += 1
+			table.insert(box, { id = "test_fill" .. i, n = 1 })
+		end
+		local r7 = handlers.Coupon(p7, "LUNE100K")
+		expect(r7 and not r7.ok and r7.why == "가방과 보관함이 가득 찼다 — 자리를 비우고 다시 적어 주세요", "가방 · 보관함이 가득이면 안 된다 — " .. tostring(r7 and r7.why))
+		expect(s7.acct.bm.coupons.LUNE100K == nil and not s7.acct.bm.mounts.mount_k100_duck, "쓴 기록 · 탈것이 남지 않는다")
+		-- 보관함에 윤슬 조각 줄이 이미 있으면 거기에 더할 수 있다(줄이 늘지 않는다)
+		box[1] = { id = "yunseul", n = 3 }
+		local r8 = handlers.Coupon(p7, "LUNE100K")
+		expect(r8 and r8.ok and box[1].n == 13 and Cash.boxCount(s7.acct.bm) == Cash.BOX_MAX, "보관함의 윤슬 조각 줄에 더한다 — " .. tostring(r8 and r8.why))
+		World.removePlayer(p7)
+	end
 	-- 쓴 쿠폰을 지금의 목록에 맞춘다: 이름표 · 말풍선이 없는 계정이면 넣어 준다(칭호는 캐릭터의 것이라 다시 주지 않는다)
 	local old = Account.new()
 	old.bm.coupons.LUNE100K = 1000
@@ -343,6 +437,23 @@ do
 	handlers.Ready(q)
 	local sq = World.session(q)
 	expect(sq.acct.bm.mounts.mount_k100_duck and sq.acct.bm.ntags.ntag_k100 and sq.acct.bm.bubbles.bub_k100, "쓴 쿠폰의 탈것 · 이름표 · 말풍선이 없으면 넣어 준다")
+	-- 윤슬 조각을 더하기 전에 쓴 계정(받은 표시 없음): 로그인할 때 보관함에 10개 · 한 번만(S785)
+	local function boxN(acct)
+		local n = 0
+		for _, e in acct.bm.box do
+			if e.id == "yunseul" then
+				n += e.n
+			end
+		end
+		return n
+	end
+	expect(boxN(sq.acct) == 10 and sq.acct.bm.coupons[Coupons.goodsKey("LUNE100K")] ~= nil, "쓴 쿠폰의 윤슬 조각 10개를 보관함에 · 받은 표시 — " .. boxN(sq.acct))
+	World.removePlayer(q)
+	local saved = disk[7502]
+	expect(saved ~= nil, "로그인 때 넣은 것을 저장했다")
+	handlers.Ready(q)
+	local sq2 = World.session(q)
+	expect(boxN(sq2.acct) == 10, "다시 들어와도 10개 그대로(두 번 주지 않는다) — " .. boxN(sq2.acct))
 	World.removePlayer(q)
 end
 

@@ -10000,5 +10000,8 @@ return {
 		["BEFORE가 전투력 {n} 더 높다"] = "ANTES da {1} más de Poder",
 		["두 옵션의 전투력이 같다"] = "Ambas opciones dan el mismo Poder",
 		["보스 데미지"] = "DMG contra Jefes",
+		["「{name}」 외 {n}개를 받았습니다 — 가방의 「캐시」 · 「칭호」 · 「기타」 탭"] = "Recibiste '{1}' y {2} más: mira las pestañas 'Cash', 'Título' y 'Otros' del Inventario",
+		["「{name}」 외 {n}개를 받았습니다 — 가방이 가득 차 「{item}」은(는) 상점의 「보관함」에"] = "Recibiste '{1}' y {2} más: el Inventario está lleno, así que '{3}' fue al 'Casillero' de la Tienda",
+		["가방과 보관함이 가득 찼다 — 자리를 비우고 다시 적어 주세요"] = "Tu Inventario y tu Casillero están llenos. Haz espacio y vuelve a escribirlo.",
 	},
 }
