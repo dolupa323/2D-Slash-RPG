@@ -103,11 +103,11 @@ local function frame(name)
 	return f
 end
 MOCK("Client/lune/ui/ui", {
-	COLOR = setmetatable({}, { __index = function() return Color3.fromRGB(1, 2, 3) end }),
+	COLOR = setmetatable({}, { __index = function(_, k) return k end }), -- (색의 이름 그대로 — 고르기 줄의 색을 본다, S783)
 	group = function() return frame("Group") end,
 	line = function() return frame("Line") end,
-	text = function(_, t)
-		local o = { value = t }
+	text = function(_, t, x, y, tw, opts)
+		local o = { value = t, x = x, y = y, w = tw, opts = opts or {} }
 		table.insert(texts, o)
 		function o.size() return 10, 14 end
 		return o
@@ -166,3 +166,92 @@ expect(calls[#calls][2] == "rerollPick" and calls[#calls][4] == "before", "「BE
 bag.etc = {}
 view.refresh()
 expect(view.buttons[3].on == false, "조각이 없으면 「한 번 더」를 누를 수 없다")
+
+-- ③ 어느 쪽이 전투력이 높은지(2026-12-16 S783 사용자 "둘중에 뭐가 전투력오르는지 선택하기전에 보였으면 좋겠어")
+local ItemInfo = req("ReplicatedStorage/shared/lune/ui/itemInfo")
+local Format = req("ReplicatedStorage/shared/lune/ui/format")
+local function find(prefixOf)
+	for _, t in texts do
+		if prefixOf(t.value) then
+			return t
+		end
+	end
+	return nil
+end
+local function headOf(word) -- 「{n}」 앞의 글(수가 들어가는 자리 앞)
+	return (string.split(word, "{n}"))[1]
+end
+local function verdict()
+	return find(function(v)
+		return typeof(v) == "string" and (v:sub(1, #headOf(W.cubeAfterUp)) == headOf(W.cubeAfterUp) or v:sub(1, #headOf(W.cubeBeforeUp)) == headOf(W.cubeBeforeUp) or v == W.cubeSame)
+	end)
+end
+local hint = function()
+	return find(function(v) return v == W.cubeHint end)
+end
+expect(W.cubeAfterUp and W.cubeBeforeUp and W.cubeSame and W.cubeAfterUp:find("{n}", 1, true) and W.cubeBeforeUp:find("{n}", 1, true), "고르기 줄의 글 셋(items.js EXTRA.words)")
+bag.etc = { { item = TOOL, n = 2 } }
+-- me가 없으면(창의 ctx가 넘기지 않으면) 고르기 줄이 없다 — 위 ②는 me 없이 돌았다
+table.clear(texts)
+view.refresh()
+expect(verdict() == nil, "me가 없으면 고르기 줄이 없다")
+local me = { level = 150, class = "axion" }
+ctx.me = function() return me end
+-- AFTER가 높다: 공격력 +1 → +60
+local lo, hi = { { k = "atk", v = 1 } }, { { k = "atk", v = 60 } }
+pend = { id = 77, before = lo, after = hi }
+table.clear(texts)
+view.refresh()
+local sp = ItemInfo.refSpec(150)
+local function with(ex)
+	local c = table.clone(wi)
+	c.ex = ex
+	return c
+end
+local want = ItemInfo.wearDiff(with(hi), nil, sp, "axion", nil) - ItemInfo.wearDiff(with(lo), nil, sp, "axion", nil)
+expect(want > 0, "공격력 +60이 +1보다 전투력이 높다(셈의 바탕)")
+eq(Cube.powerDiff(wi, lo, hi, me, bag.equip), want, "powerDiff = 장비 상세와 같은 wearDiff의 차(빈 칸)")
+local v = verdict()
+expect(v ~= nil, "AFTER가 있으면 고르기 줄이 있다")
+if v then
+	eq(v.value, Format.fill(W.cubeAfterUp, { n = Format.power(want) }), "AFTER가 높으면 「AFTER가 전투력 n 더 높다」")
+	eq(v.opts.color, "accent", "AFTER가 높으면 민트")
+	eq(v.opts.font, "body", "본문 글씨")
+	local h0 = hint()
+	expect(h0 and v.y + 18 <= h0.y, "고르기 줄이 안내와 겹치지 않는다")
+	expect(v.y >= 40 + 24 + 3 * 16, "고르기 줄이 옵션 세 줄 아래")
+end
+-- BEFORE가 높다: 거꾸로
+pend = { id = 77, before = hi, after = lo }
+table.clear(texts)
+view.refresh()
+v = verdict()
+expect(v and v.value == Format.fill(W.cubeBeforeUp, { n = Format.power(want) }) and v.opts.color == "red", "BEFORE가 높으면 「BEFORE가 전투력 n 더 높다」 · 빨강")
+-- 같다
+pend = { id = 77, before = hi, after = { { k = "atk", v = 60 } } }
+table.clear(texts)
+view.refresh()
+v = verdict()
+expect(v and v.value == W.cubeSame and v.opts.color == "dim", "같으면 「두 옵션의 전투력이 같다」 · 흐림")
+-- 이 장비를 끼고 있으면: 낀 것 = BEFORE의 이 장비 → AFTER로 바꾸는 차 그대로
+wi.ex = lo
+bag.equip = { [wi.slot] = wi }
+bag.gear = {}
+eq(Cube.powerDiff(wi, lo, hi, me, bag.equip), ItemInfo.wearDiff(with(hi), wi, sp, "axion", nil), "낀 장비 = BEFORE → AFTER로 바꾸는 차")
+expect(Cube.powerDiff(wi, lo, hi, me, bag.equip) > 0 and Cube.powerDiff(wi, hi, lo, me, bag.equip) < 0, "낀 장비여도 방향이 맞다")
+-- 다른 장비를 끼고 있으면: 그 장비를 빼고 넣는 두 경우의 차
+local other = Items.make("weapon", 150, 2, "axion")
+other.id = 78
+other.ex = { { k = "atk", v = 30 } }
+bag.equip = { [wi.slot] = other }
+bag.gear = { wi }
+eq(Cube.powerDiff(wi, lo, hi, me, bag.equip), ItemInfo.wearDiff(with(hi), other, sp, "axion", nil) - ItemInfo.wearDiff(with(lo), other, sp, "axion", nil), "다른 것을 끼고 있으면 그것과 바꾸는 두 경우의 차")
+-- 내 스펙이 있으면 그것으로 센다
+me.spec = ItemInfo.refSpec(180)
+local d180 = Cube.powerDiff(wi, lo, hi, me, bag.equip)
+eq(d180, ItemInfo.wearDiff(with(hi), other, me.spec, "axion", nil) - ItemInfo.wearDiff(with(lo), other, me.spec, "axion", nil), "me.spec이 있으면 그 스펙으로")
+-- 크게 칸이 커져도(폰) 안내 두 줄이 단추 위에서 끝난다: y0 = max(headH, 칸 + 6) · 안내 = y0 + 24 + 3 × rowH + 6 + rowH · 두 줄 14
+for _, cs in { 30, 45, 60 } do
+	local y0 = math.max(40, cs + 6)
+	expect(y0 + 24 + 3 * 16 + 6 + 16 + 2 * 14 <= hh - 22, ("칸 %d: 안내가 단추 위에서 끝난다"):format(cs))
+end

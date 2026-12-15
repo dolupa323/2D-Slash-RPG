@@ -9997,5 +9997,8 @@ return {
 		["「{name}」 외 {n}개를 받았습니다 — 가방의 「캐시」 · 「칭호」 탭"] = "Received '{1}' and {2} more — see the Bag's 'Cash' and 'Title' tabs",
 		["없는 이름표다"] = "No such name tag",
 		["없는 말풍선이다"] = "No such bubble",
+		["AFTER가 전투력 {n} 더 높다"] = "AFTER has {1} more Power",
+		["BEFORE가 전투력 {n} 더 높다"] = "BEFORE has {1} more Power",
+		["두 옵션의 전투력이 같다"] = "Both options give the same Power",
 	},
 }

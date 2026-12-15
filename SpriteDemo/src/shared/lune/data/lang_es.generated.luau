@@ -9996,5 +9996,8 @@ return {
 		["「{name}」 외 {n}개를 받았습니다 — 가방의 「캐시」 · 「칭호」 탭"] = "Recibiste '{1}' y {2} más: mira las pestañas 'Cash' y 'Título' del Inventario",
 		["없는 이름표다"] = "No existe esa placa de nombre",
 		["없는 말풍선이다"] = "No existe esa burbuja",
+		["AFTER가 전투력 {n} 더 높다"] = "DESPUÉS da {1} más de Poder",
+		["BEFORE가 전투력 {n} 더 높다"] = "ANTES da {1} más de Poder",
+		["두 옵션의 전투력이 같다"] = "Ambas opciones dan el mismo Poder",
 	},
 }
