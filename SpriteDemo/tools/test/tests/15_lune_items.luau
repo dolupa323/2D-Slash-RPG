@@ -826,6 +826,14 @@ do
 			expect(width(ask) <= L.detailInner(), ("묻는 글 %s(폭 %d)이 판의 속(%d)에 들어간다"):format(ask, width(ask), L.detailInner()))
 			expect(widthBody(pair[2]) <= two - 6, "하는 단추의 글 " .. pair[2])
 		end
+		-- 윤슬 조각 창(BEFORE | AFTER)의 옵션 이름 칸: 칸 폭 - 값 50점(client/lune/ui/cubeWindow.luau) — 가장 긴 「보스 공격 시 데미지」도(2026-12-16 S784)
+		do
+			local CS = req("ReplicatedStorage/shared/lune/data/ui.generated").layout.cube
+			local nameW = math.floor((CS.w - CS.colGap) / 2) - 50
+			for _, p in Items.EXTRA.pool do
+				expect(width(p.name) <= nameW, ("윤슬 창의 옵션 이름 %s(폭 %d)이 칸(%d)에"):format(p.name, width(p.name), nameW))
+			end
+		end
 		eq(kinds, 15, "수를 고르는 일: 사기(2026-10-21 수량 창) · 버리기 · 맡기기 · 찾기 · 팔기 · 나누기 · 장비 팔기 · 분해(2026-10-18 — 분해도 한 번 묻는다) · 물약 · 귀환 주문서 분해(2026-10-27) · 윤슬 조각의 재설정(2026-11-07) · 17성 강화권(2026-11-24) · 달빛 상점의 루나로 사기 · 선물 · 가방의 상자 여러 개 열기 · 꺼낸 결과물 선물(2026-12-14 S753)")
 		expect(widthBody(WD.askNo) <= two - 6, "그만두는 단추의 글")
 		expect(widthBody(WD.sort) <= L.STORE.sortW - 6, "창고의 정렬 단추의 글")
@@ -860,7 +868,7 @@ do
 					fits(Info.gear(it, { level = 150, class = "salamander" }, nil, false), Items.name(it))
 					fits(Info.gear(it, { level = 1, class = "riven" }, nil, true), Items.name(it) .. " 장착 중")
 					-- 추가 옵션(2026-11-07): 이름이 가장 넓은 셋 · 값이 가장 큰 것(그 레벨 범위의 끝)
-					for _, trio in { { "critDmg", "cut", "crit" }, { "final", "run", "hp" }, { "def", "all", "atk" }, { "str", "dex", "luk" }, { "int", "dmg", "critDmg" } } do
+					for _, trio in { { "critDmg", "cut", "crit" }, { "final", "run", "hp" }, { "def", "all", "atk" }, { "str", "dex", "luk" }, { "int", "dmg", "critDmg" }, { "boss", "critDmg", "cut" } } do -- (보스 공격 시 데미지 = 가장 긴 이름 — 2026-12-16 S784)
 						it.ex = {}
 						for i = 1, math.min(#trio, Items.exCount(stage)) do
 							local _, hi = Items.exRange(trio[i], stage)

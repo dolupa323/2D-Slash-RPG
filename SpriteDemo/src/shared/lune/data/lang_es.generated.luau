@@ -9999,5 +9999,6 @@ return {
 		["AFTER가 전투력 {n} 더 높다"] = "DESPUÉS da {1} más de Poder",
 		["BEFORE가 전투력 {n} 더 높다"] = "ANTES da {1} más de Poder",
 		["두 옵션의 전투력이 같다"] = "Ambas opciones dan el mismo Poder",
+		["보스 데미지"] = "DMG contra Jefes",
 	},
 }

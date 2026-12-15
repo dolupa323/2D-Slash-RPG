@@ -10000,5 +10000,6 @@ return {
 		["AFTER가 전투력 {n} 더 높다"] = "AFTER has {1} more Power",
 		["BEFORE가 전투력 {n} 더 높다"] = "BEFORE has {1} more Power",
 		["두 옵션의 전투력이 같다"] = "Both options give the same Power",
+		["보스 데미지"] = "Boss DMG",
 	},
 }

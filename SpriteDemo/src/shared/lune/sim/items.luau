@@ -304,7 +304,8 @@ end
 --  장비마다 it.ex = { { k = 종류, v = 값 }, … } — 줄 수 = 착용 레벨로(150 이상 3 · 70 이상 2 · 그 아래 1) · 종류는 겹치지 않게 같은 확률 · 값은 범위의 정수 하나(같은 확률).
 --  장비가 가방 · 장비 칸 · 창고에 처음 들어올 때(bag.luau의 stamp) 없으면 굴린다 — 떨어진 것 · 만든 것 · 산 것 · 보스 · 주화 교환 · 이날 전에 생긴 옛 장비 모두.
 --  별(강화)은 추가 옵션에 붙지 않는다(메이플과 같다). 부서진 장비(흔적)의 추가 옵션은 쳐 주지 않는다(되살리면 그대로).
---  값의 뜻: str · dex · int · luk · all · atk · def = 그만큼 더한다 · hp · crit · critDmg · dmg · final · cut · run = % 더한다
+--  값의 뜻: str · dex · int · luk · all · atk · def = 그만큼 더한다 · hp · crit · critDmg · dmg · final · cut · run · boss = % 더한다
+--  slots가 있는 옵션은 그 부위에만 나온다(보스 공격 시 데미지 = 무기 — 2026-12-16 S784 · 공방 extraPool)
 local EX = D.EXTRA or { counts = {}, pool = {}, pctMin = 0.3 }
 local EXPOOL = {}
 for i, p in EX.pool do
@@ -366,11 +367,28 @@ function Items.exRange(id: string, stage: number): (number, number)
 	local lo = math.max(1, round(o.lo * b))
 	return lo, math.max(lo, round(o.hi * b))
 end
--- 새로 굴린다(줄 수는 그 레벨의 것) — { { k, v }, … }
-function Items.rollExtra(stage: number, rng: any?): { any }
+-- 그 부위에 나올 수 있는 옵션인가(slots가 없으면 모든 부위)
+function Items.exFits(p, slot: string?): boolean
+	if typeof(p.slots) ~= "table" then
+		return true
+	end
+	return slot ~= nil and table.find(p.slots, slot) ~= nil
+end
+-- 그 부위에 나올 수 있는 옵션들(풀의 차례대로)
+function Items.exPool(slot: string?): { any }
+	local out = {}
+	for _, p in EX.pool do
+		if Items.exFits(p, slot) then
+			table.insert(out, p)
+		end
+	end
+	return out
+end
+-- 새로 굴린다(줄 수는 그 레벨의 것 · slot = 그 장비의 부위 — 무기에만 나오는 옵션이 있다) — { { k, v }, … }
+function Items.rollExtra(stage: number, rng: any?, slot: string?): { any }
 	local r = rng or EXRNG
 	local left = {}
-	for _, p in EX.pool do
+	for _, p in Items.exPool(slot) do
 		table.insert(left, p.id)
 	end
 	local out = {}
@@ -381,7 +399,7 @@ function Items.rollExtra(stage: number, rng: any?): { any }
 	end
 	return out
 end
--- 꼴이 맞는가: 줄 수가 그 레벨의 것 · 아는 종류 · 겹치지 않는다 · 값은 1 이상의 정수
+-- 꼴이 맞는가: 줄 수가 그 레벨의 것 · 아는 종류 · 그 부위에 나오는 종류 · 겹치지 않는다 · 값은 1 이상의 정수
 function Items.exValid(it): boolean
 	local ex = it.ex
 	if typeof(ex) ~= "table" or #ex ~= Items.exCount(it.stage) then
@@ -389,7 +407,7 @@ function Items.exValid(it): boolean
 	end
 	local seen = {}
 	for _, e in ex do
-		if typeof(e) ~= "table" or not EXPOOL[e.k] or seen[e.k] or typeof(e.v) ~= "number" or e.v ~= math.floor(e.v) or e.v < 1 or e.v > 1e6 then
+		if typeof(e) ~= "table" or not EXPOOL[e.k] or not Items.exFits(EXPOOL[e.k], it.slot) or seen[e.k] or typeof(e.v) ~= "number" or e.v ~= math.floor(e.v) or e.v < 1 or e.v > 1e6 then
 			return false
 		end
 		seen[e.k] = true
@@ -403,7 +421,7 @@ function Items.ensureExtra(it, rng: any?)
 		return it
 	end
 	if typeof(it) == "table" and SLOT[it.slot] and typeof(it.stage) == "number" and not Items.exValid(it) then
-		it.ex = Items.rollExtra(it.stage, rng)
+		it.ex = Items.rollExtra(it.stage, rng, it.slot)
 	end
 	return it
 end
@@ -499,7 +517,7 @@ function Items.exOf(h, key: string): number
 end
 -- 재설정(윤슬 조각): 줄 수 그대로 새로 굴린다
 function Items.reroll(it, rng: any?)
-	it.ex = Items.rollExtra(it.stage, rng)
+	it.ex = Items.rollExtra(it.stage, rng, it.slot)
 	return it.ex
 end
 

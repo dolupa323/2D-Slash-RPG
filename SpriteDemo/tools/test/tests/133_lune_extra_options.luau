@@ -14,10 +14,12 @@ local N = req("ReplicatedStorage/shared/lune/config/numbers")
 local ItemInfo = req("ReplicatedStorage/shared/lune/ui/itemInfo")
 local Odds = req("ReplicatedStorage/shared/lune/ui/odds")
 local EX = Items.EXTRA
-local K = #EX.pool
+local K = #Items.exPool(nil) -- 무기가 아닌 장비에 나오는 종류(무기는 보스 공격 시 데미지까지 하나 더 — 2026-12-16 S784)
 
 -- ① 줄 수: Lv.150 이상 3 · 70 이상 2 · 그 아래 1
 eq(K, 14, "종류는 열네 가지(힘 · 민첩 · 지능 · 운 · 올스탯 · 공격력 · 방어력 · 최대 체력 · 크리티컬 확률 · 크리티컬 데미지 · 데미지 · 최종 데미지 · 받는 피해 감소 · 이동 속도)")
+eq(#EX.pool, 15, "모두 열다섯 가지(보스 공격 시 데미지 = 무기에만 — S784)")
+eq(#Items.exPool("weapon"), 15, "무기 = 열다섯 가지")
 eq(Items.exCount(150), 3, "Lv.150 장비 = 3줄")
 eq(Items.exCount(200), 3, "Lv.200 = 3줄")
 eq(Items.exCount(149), 2, "Lv.149 = 2줄")
@@ -47,7 +49,7 @@ do
 	eq(bad, 0, "7000번 굴려 줄 수 · 겹침 · 범위가 틀린 것")
 	local want = n * 3 / K
 	local worst = 0
-	for _, p in EX.pool do
+	for _, p in Items.exPool(nil) do
 		worst = math.max(worst, math.abs((seen[p.id] or 0) - want) / want)
 	end
 	expect(worst < 0.08, ("종류마다 같은 확률(가장 먼 것이 기대의 %.1f%% 차이 — 8%% 안)"):format(worst * 100))
@@ -256,5 +258,108 @@ do
 	check("belt", belt, "보스 장신구 세트의 넷째(허리띠)")
 	local d = ItemInfo.wearDiff(belt, hh.equip.belt, view, cls) -- (equip을 안 주면 세트의 몫은 빠진다 — 본보기 · 상점)
 	expect(d < ItemInfo.wearDiff(belt, hh.equip.belt, view, cls, hh.equip), "세트의 몫이 더해진다")
+end
+
+-- ⑩ 보스 공격 시 데미지(2026-12-16 S784 사용자 "무기에만 보스공격시 데미지 뜨게하자 밸류 제일높게 그래서 보공+공격력+주스텟 띄우는게 최종으로")
+do
+	local blo, bhi = Items.exRange("boss", 150)
+	eq(blo .. "~" .. bhi, "4~10", "Lv.150 보스 공격 시 데미지 4~10%")
+	-- 무기에만 나온다
+	local rng = Random.new(11)
+	local onWeapon, onOther, n = 0, 0, 6000
+	for _ = 1, n do
+		for _, e in Items.rollExtra(150, rng, "weapon") do
+			if e.k == "boss" then
+				onWeapon += 1
+			end
+		end
+		for _, slot in { "hat", "suit", "ring", "belt" } do
+			for _, e in Items.rollExtra(150, rng, slot) do
+				if e.k == "boss" then
+					onOther += 1
+				end
+			end
+		end
+	end
+	eq(onOther, 0, "무기가 아닌 장비에는 나오지 않는다(6000번 x 네 부위)")
+	local want = n * 3 / 15
+	expect(math.abs(onWeapon - want) / want < 0.1, ("무기에는 15가지 가운데 하나로 나온다(%d번 — 기대 %d)"):format(onWeapon, want))
+	-- 꼴 검사: 무기가 아닌 장비에 보공이 붙어 있으면 틀린 꼴 → 새로 굴린다
+	local wpn = Items.make("weapon", 150, 2, "axion")
+	wpn.ex = { { k = "boss", v = 10 }, { k = "atk", v = 15 }, { k = "int", v = 70 } }
+	expect(Items.exValid(wpn), "무기의 보공 = 맞는 꼴")
+	local arm = Items.make("suit", 150, 2)
+	arm.ex = { { k = "boss", v = 10 }, { k = "atk", v = 15 }, { k = "int", v = 70 } }
+	expect(not Items.exValid(arm), "갑옷의 보공 = 틀린 꼴")
+	Items.ensureExtra(arm)
+	local stillBoss = false
+	for _, e in arm.ex do
+		stillBoss = stillBoss or e.k == "boss"
+	end
+	expect(Items.exValid(arm) and not stillBoss, "틀린 꼴은 새로 굴린다(보공 없이)")
+	-- 재설정도 부위대로
+	local rr = Random.new(3)
+	local bad = 0
+	for _ = 1, 2000 do
+		for _, e in Items.reroll(arm, rr) do
+			if e.k == "boss" then
+				bad += 1
+			end
+		end
+	end
+	eq(bad, 0, "갑옷을 재설정해도 보공은 나오지 않는다")
+	-- 확률 창: 무기 = 15가지(각 6.6667%) · 다른 부위 = 14가지(각 7.1429%)
+	local ow, oa = Odds.reroll(150, "weapon"), Odds.reroll(150, "suit")
+	eq(#ow.rows, 15, "무기의 확률 창 = 15가지")
+	eq(#oa.rows, 14, "갑옷의 확률 창 = 14가지")
+	expect(string.find(ow.head[2], "6.6667", 1, true) ~= nil and string.find(ow.head[2], "15", 1, true) ~= nil, "무기 첫 줄 = 15가지 가운데 하나 — 각 6.6667%")
+	expect(string.find(oa.head[2], "7.1429", 1, true) ~= nil, "갑옷 첫 줄 = 14가지 가운데 하나 — 각 7.1429%")
+	-- 전투력: 보공 10% = 전투력 x 1.10 · 상세의 「장착하면 전투력」 = 실제 바뀌는 수
+	local cls = "axion"
+	local hb = Hero.new(70901, cls)
+	Hero.setLevel(hb, 150, Hero.jobAt(150))
+	Hero.autoStat(hb)
+	for _, sl in Items.data.SLOTS do
+		local e = Items.make(sl.id, 150, Items.NORMAL, if sl.id == "weapon" then cls else nil)
+		e.ex = {}
+		hb.equip[sl.id] = e
+	end
+	Hero.recalc(hb)
+	local P0 = Hero.power(hb)
+	local view = Hero.specView(hb)
+	local alt = table.clone(hb.equip.weapon)
+	alt.ex = { { k = "boss", v = 10 } }
+	local pre = ItemInfo.wearDiff(alt, hb.equip.weapon, view, cls, hb.equip)
+	hb.equip.weapon = alt
+	local P1 = Hero.power(hb)
+	expect(math.abs(P1 / P0 - 1.10) < 0.002, ("보공 10%% = 전투력 x 1.10(%d → %d)"):format(P0, P1))
+	expect(math.abs(pre - (P1 - P0)) <= 1, ("상세의 「장착하면 전투력」 %+d = 실제 %+d"):format(pre, P1 - P0))
+	-- 같은 자리의 가장 센 다른 줄보다 보공이 높다(사용자 "밸류 제일높게")
+	local best, bestK = -math.huge, ""
+	for _, p in Items.exPool("weapon") do
+		if p.id ~= "boss" then
+			local _, hi = Items.exRange(p.id, 150)
+			local a2 = table.clone(alt)
+			a2.ex = { { k = p.id, v = hi } }
+			local d = ItemInfo.wearDiff(a2, alt, view, cls, hb.equip) -- (alt = 보공 10 → 그 줄의 가장 큰 값으로 바꾸면)
+			if d > best then
+				best, bestK = d, p.id
+			end
+		end
+	end
+	expect(best < 0, ("보공 +10%%보다 센 줄이 없다(가장 가까운 것 %s — 보공을 그것으로 바꾸면 %+d)"):format(bestK, best))
+	-- 실제 피해: 보스를 칠 때 Room:bossMul에 x 1.10 · 보스가 아니면 1 · 연무장의 인형에도 보공만
+	local Room = req("ReplicatedStorage/shared/lune/sim/room")
+	local boss, mob = { def = { boss = true } }, { def = {} }
+	local field, dojo = { scene = {} }, { scene = { dojo = true } }
+	hb.equip.weapon.ex = {}
+	local m0 = Room.bossMul(field, hb, boss)
+	hb.equip.weapon.ex = { { k = "boss", v = 10 } }
+	local m1 = Room.bossMul(field, hb, boss)
+	expect(math.abs(m1 / m0 - 1.10) < 1e-9, ("보스: 보정 x 1.10(%.3f → %.3f)"):format(m0, m1))
+	eq(Room.bossMul(field, hb, mob), 1, "보스가 아닌 졸개에게는 그대로")
+	expect(math.abs(Room.bossMul(dojo, hb, mob) - 1.10) < 1e-9, "연무장의 인형에는 보공만 x 1.10")
+	hb.equip.weapon.broken = true
+	expect(math.abs(Room.bossMul(field, hb, boss) - m0) < 1e-9, "부서진 무기의 보공은 쳐 주지 않는다")
 end
 shared.LUNE_NOEXTRA = true

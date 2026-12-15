@@ -634,7 +634,7 @@ function Bag.rerollTry(h, id: any, rng: any?): (any?, string?, any?)
 		return nil, Items.EXTRA.words and Items.EXTRA.words.noTool or "윤슬 조각이 없다", nil
 	end
 	Bag.take(h, tool, 1)
-	return Items.rollExtra(it.stage, rng), nil, it
+	return Items.rollExtra(it.stage, rng, it.slot), nil, it -- (부위 — 무기에만 나오는 보스 공격 시 데미지, S784)
 end
 
 -- 강화권을 쓴다(2026-11-24 — Items.TICKETS): 가방 · 낀 장비 하나를 그 강화권의 별로 만든다. 강화권 하나가 사라진다.

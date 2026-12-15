@@ -13,18 +13,19 @@ function Odds.pct(p: number): string
 	return ("%.4f%%"):format(p)
 end
 
--- 윤슬 조각 — stage = 그 장비의 착용 레벨(줄 수 · 값의 범위가 레벨로 정해진다)
-function Odds.reroll(stage: number)
+-- 윤슬 조각 — stage = 그 장비의 착용 레벨(줄 수 · 값의 범위가 레벨로 정해진다) · slot = 그 장비의 부위(무기에만 나오는 옵션이 있다 — S784)
+function Odds.reroll(stage: number, slot: string?)
 	local EX = Items.EXTRA
 	local W = EX.words
-	local n, k = Items.exCount(stage), #EX.pool
+	local pool = Items.exPool(slot)
+	local n, k = Items.exCount(stage), #pool
 	local head = { W.oddsCount }
 	for i = 1, n do
 		table.insert(head, Format.fill(W.oddsLine, { n = i, k = k - i + 1, p = ("%.4f"):format(100 / (k - i + 1)) }))
 	end
 	table.insert(head, W.oddsValue)
 	local rows = {}
-	for _, p in EX.pool do
+	for _, p in pool do
 		local lo, hi = Items.exRange(p.id, stage)
 		local unit = if p.pct then "%" else ""
 		table.insert(rows, { p.name, ("+%d%s ~ +%d%s"):format(lo, unit, hi, unit), "extra" })

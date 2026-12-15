@@ -24,8 +24,9 @@ function OddsWindow.content(ctx, arg: any)
 	end
 	local kind, rest = string.match(arg, "^(%a+):(.+)$")
 	if kind == "reroll" then
-		local stage = tonumber(rest)
-		return if stage then Odds.reroll(math.clamp(math.floor(stage), 1, 200)) else nil
+		local lv, slot = string.match(rest, "^(%d+):?(%a*)$") -- 「150」 또는 「150:weapon」(부위 — 무기에만 나오는 옵션, S784)
+		local stage = tonumber(lv)
+		return if stage then Odds.reroll(math.clamp(math.floor(stage), 1, 200), if slot ~= "" then slot else nil) else nil
 	elseif kind == "box" and Odds.box then
 		return Odds.box(rest, ctx and ctx.cash and ctx.cash() or nil) -- (가진 펫 · 탈것 = 달빛 상점의 view)
 	end

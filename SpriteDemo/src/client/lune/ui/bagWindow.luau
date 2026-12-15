@@ -72,7 +72,7 @@ function BagWindow.rerollButtons(bag, it, button, onReroll: () -> ())
 		end)
 	end
 	button(EW.odds, function()
-		Windows.open("odds", "reroll:" .. it.stage)
+		Windows.open("odds", "reroll:" .. it.stage .. ":" .. tostring(it.slot)) -- (부위 — 무기에만 나오는 보스 공격 시 데미지, S784)
 	end)
 end
 -- 「140제 17성 확정 강화권」(2026-11-24 — 공방 items.js STAR_TICKETS · sim/items.luau Items.ticketFor): 장비 상세의 단추 「17성 강화권」 —
