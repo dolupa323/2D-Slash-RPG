@@ -526,7 +526,7 @@ function Room:stepMob(mob, heroes, dt: number, events)
 		if mob.respawn <= 0 then
 			mob.state, mob.t, mob.x, mob.hp, mob.target, mob.cd = "spawn", 0, mob.homeX, mob.maxHp, nil, 0
 			self:unpull(mob) -- 끌려가 넓어진 활동 구간 · 옮겨진 높이는 다시 나타나면 처음대로(Room:pullMob · Room:gatherMob)
-			mob.marks = nil
+			mob.marks, mob.poison, mob.popAt = nil, nil, nil
 			mob.bind, mob.bindImm, mob.stun, mob.rend, mob.cracks = 0, 0, 0, 0, 0
 		end
 		return
@@ -1700,19 +1700,22 @@ function Room:step(heroes, dt: number)
 	end
 	-- 2~4차의 쓰는 스킬: 구간의 타 · 늦게 터지는 것 · 날아가는 것
 	self.caster:step(heroes, dt, events)
-	-- 스미는 독(리븐 3차): 표식이 있는 적은 초마다 독 피해를 받는다 — 표식 수만큼 세다
+	-- 스미는 독(리븐 1차 패시브 — 2026-12-15 S774 사용자 "베놈 이런거 넣고 거의 상시지속되는 도트지속형 스킬넣고 패시브자동발동되는걸로"): 1초마다 그 사람에게 중독된 적에게
+	--  power x POWER.dps x poison x 세기(살라맨더 화상과 같은 셈). 그 전(2026-10-30 ~ S772): 「venom」 — 표식 하나마다(이제 그 이름의 패시브는 없다)
 	for _, hero in heroes do
 		if hero.class == "riven" and hero.alive and hero.pass then
-			local fx, s = Passives.get(hero, "venom")
-			if fx and self.time >= hero.pass.venom then
+			local fx, s = Passives.get(hero, "poison")
+			if fx and self.time >= (hero.pass.venom or 0) then
 				hero.pass.venom = self.time + 1
 				local result = nil
 				local power = Hero.powerRaw(hero) * Kit.attack(hero) * Buffs.dmg(hero) * Passives.atk(hero)
 				for _, mob in self.mobs do
-					local n = self:marksOf(hero, mob)
-					if n > 0 and mob.state ~= "dead" and mob.state ~= "gone" and mob.state ~= "spawn" then
+					if self:poisoned(hero, mob) then
 						result = result or { hits = {}, kills = {} }
-						self:proc(hero, mob, power * N.data.POWER.dps * fx.venom * s * n * RULES.dmgScale * (1 + RULES.targetBonus / 100), "venom", mob.x, mob.y - 12, self.matesOf and self.matesOf(hero), result)
+						local noteWas = self.noteSkill -- 보스 기록의 스킬 몫 = 스미는 독
+						self.noteSkill = "rv_poison"
+						self:proc(hero, mob, power * N.data.POWER.dps * fx.poison * s * RULES.dmgScale * (1 + RULES.targetBonus / 100), "venom", mob.x, mob.y - 12, self.matesOf and self.matesOf(hero), result)
+						self.noteSkill = noteWas
 					end
 				end
 				if result then
@@ -2152,6 +2155,7 @@ function Room:strike(hero, mob, dmg: number, fromX: number, mates, out, extra, l
 	if dead then
 		mob.marks = nil
 		mob.burn = nil -- (화상도 — 다시 나오면 없다)
+		mob.poison, mob.popAt = nil, nil -- (중독 · 표식이 터지는 차례도 — 리븐 S774)
 		local hitBy = mob.hitBy or {}
 		mob.hitBy = nil -- 다시 나오면 새로 센다
 		-- 잠수 방지 날파리(2026-10-28): 아무것도 주지 않는다(경험치 · 물건 · 퀘스트와 일일 의뢰의 숫자 · 업적 · 영혼 · 매크로 확인의 처치 수)
@@ -2672,37 +2676,62 @@ function Room:later(hero, after: number, fn)
 	table.insert(self.laters, { at = self.time + after, hero = hero, fn = fn })
 end
 
--- 표식을 남긴다(리븐): 그 졸개에게 time초. 그 졸개가 이번에 맞은 기록에 mark(남은 초)를 적어 화면에 알린다
---  깊은 표식(3차)을 배웠으면 겹친다(marks까지) — 그 졸개의 기록에 markN(겹친 수)도 적는다
---  월식(4차 극딜 버프) 동안은 한 번에 eclipse.add씩 · eclipse.cap(5)까지(2026-11-26 — 공방 design/combat.js KIT1.riven.core: 그 전에는 서버가 월식의 「표식 2」를 셈하지 않았다).
---  월식이 끝나도 쌓인 넷 · 다섯은 그대로 둔다(줄이지 않는다 — 시간만 새로)
-function Room:mark(hero, mob, out)
+-- 표식(리븐 — 2026-12-15 S774 사용자 "표식을 달모양으로 다시 바꾸고 그냥 터트리는 무언가가 없어도 그냥 각개로 생기자마자 터지는방식으로하자" → "1개로 픽스하고 게임에 넣자그럼"):
+--  표식은 겹치지 않는다 — 남을 때마다 POP_AT초 뒤 하나씩 터진다(같은 적에 여럿이면 POP_GAP초씩 차례로 · 월식 동안에도 하나).
+--  터질 때의 피해 = 그 표식을 남긴 타의 피해(dmg — 보스 보정을 나눈 것) x core.pop x 표식의 스킬 레벨(Kit.scale — 70 ~ 100%) → Room:popMark.
+--  그 졸개가 이번에 맞은 기록에 mark(초) · markN(이 기록에 남은 표식의 수)을 적는다 — client/lune/hitLink.luau가 머리 위에 초승달을 띄운다(kits/riven.luau drawMarks).
+--  세기는 시험 104로 라이브의 리븐(ce005b2)과 같게 맞춘 것(13가지 -3.4 ~ +1.2% — LUNE_PLAN S774).
+--  그 전(2026-11-26 ~ S772): 깊은 표식으로 marks까지 겹치고 월식 동안 eclipse.add씩 · 순간이동 기술이 터뜨렸다(mob.marks · markN — 이제 아무도 적지 않는다 · 아래 marksOf는 0)
+--  killed = 그 표식이 터져 그 적이 쓰러졌을 때 부를 것(종결의 쿨타임 — 맞힌 뒤 POP_AT초라 묶음이 그 자리에서 보지 못한다: Caster:follow · cloneAfter의 killed)
+local POP_AT, POP_GAP = 0.14, 0.06
+function Room:mark(hero, mob, out, dmg: number?, killed: ((any) -> ())?)
 	local core = KIT.riven.core
-	local time = core.time
-	local cap, add = Passives.count(hero, "marks", 1), 1
-	if core.eclipse and Buffs.has(hero, "rv_eclipse") then
-		cap, add = math.max(cap, core.eclipse.cap), core.eclipse.add
+	mob.popAt = mob.popAt or {}
+	local at = math.max(self.time, (mob.popAt[hero.id] or -1e9) + POP_GAP)
+	mob.popAt[hero.id] = at
+	local base = (dmg or 0) * (core.pop or 0) * Kit.scale(hero, "core")
+	if base > 0 then
+		self:later(hero, at - self.time + POP_AT, function(res)
+			self:popMark(hero, mob, base, res, killed)
+		end)
 	end
-	local was = self:marksOf(hero, mob)
-	local n = math.max(was, math.min(cap, was + add))
-	if mob.markGain then -- (리븐의 스킬 구간 안 — sim/caster.luau enter · leave: 이 구간에서 새로 붙은 수 · 터뜨린 뒤에는 이 수만 남는다)
-		mob.markGain = math.min(cap, mob.markGain + add)
-	end
-	mob.marks = mob.marks or {}
-	mob.markN = mob.markN or {}
-	mob.marks[hero.id] = self.time + time
-	mob.markN[hero.id] = n
-	-- 남긴 차례(방마다 늘 오른다): 2~4차의 묶음이 표식을 터뜨린 뒤에 같은 타의 그림자 표창이 새로 남긴 표식을 서버가 함께 지우지 않게(sim/caster.luau의 leave — 2026-10-29 제보)
-	self.markSeq = (self.markSeq or 0) + 1
-	mob.markAt = mob.markAt or {}
-	mob.markAt[hero.id] = self.markSeq
 	for i = #out.hits, 1, -1 do
 		if out.hits[i].mob == mob.id then
-			out.hits[i].mark = time
-			out.hits[i].markN = n
+			out.hits[i].mark = core.time
+			out.hits[i].markN = (out.hits[i].markN or 0) + 1
 			break
 		end
 	end
+end
+
+-- 그 사람의 독에 중독되었는가(스미는 독 — 2026-12-15 S774)
+function Room:poisoned(hero, mob): boolean
+	return mob.poison ~= nil and (mob.poison[hero.id] or 0) > self.time and alive(mob)
+end
+
+-- 표식 하나가 터진다: 중독된 적이면 깊은 표식(3차)만큼 세다 · 표식 공명(3차) = 둘레 reson도트의 중독된 다른 적도 그 세기의 resonShare
+function Room:popMark(hero, mob, base: number, res, killed: ((any) -> ())?)
+	if not hero.alive or not alive(mob) then
+		return
+	end
+	local noteWas = self.noteSkill -- 보스 기록의 스킬 몫 = 표식
+	self.noteSkill = "rv_mark"
+	local mates = self.matesOf and self.matesOf(hero)
+	local deep, ds = Passives.get(hero, "deep")
+	local dmg = base * (if deep and self:poisoned(hero, mob) then 1 + deep.deep * ds else 1)
+	self:proc(hero, mob, dmg, "pop", mob.x, mob.y - 20, mates, res)
+	if killed and not alive(mob) then
+		killed(mob) -- 표식이 마무리했다(종결의 쿨타임이 돌아온다 — S774)
+	end
+	local rf, rs = Passives.get(hero, "reson")
+	if rf then
+		for _, o in self.mobs do
+			if o ~= mob and self:poisoned(hero, o) and math.abs(o.x - mob.x) <= rf.reson and math.abs(o.y - mob.y) <= 60 then
+				self:proc(hero, o, dmg * rf.resonShare * rs, "reson", mob.x, mob.y - 20, mates, res)
+			end
+		end
+	end
+	self.noteSkill = noteWas
 end
 
 -- 그 사람이 그 졸개에 남긴 표식의 수(없으면 0)
@@ -2832,7 +2861,7 @@ function Room:skillHit(hero, hit, x: number, y: number, dir: number, scale: numb
 			local mul = hit.mul * (scale or 1) * boost * share * Passives.vs(hero, mob, info)
 			-- 치명타: 모든 직업의 기술 타가 확률로(기본 + 패시브 + 리븐의 표식이 있는 적). 흘리기 = 피한 뒤의 첫 베기는 반드시
 			-- 여러 줄로 쪼개지는 기술의 제 타는 줄마다 따로 굴린다(아래 strike의 crit — 흘리기의 반드시 크리티컬은 그 베기의 줄 모두)
-			local critChance, critMul = Passives.crit(hero, self:marksOf(hero, mob) > 0, self.time)
+			local critChance, critMul = Passives.crit(hero, self:poisoned(hero, mob), self.time)
 			local perLine = not tag and lines > 1 and not sure
 			local crit = sure or (not perLine and critChance > 0 and self.rng:NextNumber(0, 100) < critChance)
 			if crit then
@@ -2908,7 +2937,7 @@ function Room:cloneAfter(hero, landed, o)
 			if alive(l.mob) then
 				self:proc(hero, l.mob, l.dmg * (share - twin), "clone", fromX, fromY, o.mates, res, { i = 0 })
 				if marks and alive(l.mob) then
-					self:mark(hero, l.mob, res)
+					self:mark(hero, l.mob, res, l.dmg * (share - twin), o.killed)
 				end
 				if twin > 0 and alive(l.mob) then
 					self:proc(hero, l.mob, l.dmg * twin, "clone", fromX - o.dir * 11, fromY, o.mates, res, { i = 1 })
@@ -2964,14 +2993,30 @@ function Room:kitAfter(hero, landed, x: number, y: number, sweep, power: number,
 			end
 		end
 	elseif class == "riven" then
-		-- 표식: 베기에 맞은 적에게. 연계(그림자 일격 — 순간이동한 뒤 그 시간 안: caster g.teleport)면 하나 더(2026-10-30)
+		-- 스미는 독(1차 패시브 — 2026-12-15 S774): 리븐이 직접 맞힌 타마다 중독(poisonT초 · 다시 맞히면 새로). 맞은 기록에 psn(초)을 적어 화면에 알린다(client/lune/hitLink.luau)
+		local pfx = Passives.get(hero, "poison")
+		if pfx then
+			for _, l in landed do
+				if not l.dead and alive(l.mob) then
+					l.mob.poison = l.mob.poison or {}
+					l.mob.poison[hero.id] = now + pfx.poisonT
+					for i = #out.hits, 1, -1 do
+						if out.hits[i].mob == l.mob.id then
+							out.hits[i].psn = pfx.poisonT
+							break
+						end
+					end
+				end
+			end
+		end
+		-- 표식: 베기에 맞은 적에게 — 그 타의 피해로 곧 터진다(Room:mark). 연계(그림자 일격 — 순간이동한 뒤 그 시간 안: caster g.teleport)면 하나 더(2026-10-30)
 		if Kit.level(hero, "core") > 0 and (not opts or opts.mark) then
 			local link = hero.pass ~= nil and (hero.pass.link or -1) > self.time and Passives.get(hero, "linkMark") ~= nil
 			for _, l in landed do
 				if not l.dead then
-					self:mark(hero, l.mob, out)
+					self:mark(hero, l.mob, out, l.dmg, opts and opts.killed)
 					if link then
-						self:mark(hero, l.mob, out)
+						self:mark(hero, l.mob, out, l.dmg, opts and opts.killed)
 					end
 				end
 			end
@@ -3091,18 +3136,18 @@ function Room:kitAfter(hero, landed, x: number, y: number, sweep, power: number,
 		-- 그림자 표창: 확률로, 가까운 다른 적(없으면 그 적)에게 — 표식을 남긴다. 쌍표창 = 맞은 적에게도 하나 · 되돌아오는 표창 = 한 번 튕긴다 · 피의 표창 = 확률이 오르고 표식이 있는 적에게 더 세다
 		local chance = tg.chance + (if fastS > 0 then (fast.chance - tg.chance) * fastS else 0)
 		local function throw(target, dmg: number, i: number, fromX: number, fromY: number)
-			local marked = target.marks ~= nil and (target.marks[hero.id] or 0) > self.time
+			local marked = self:poisoned(hero, target) -- 잔영 폭발: 중독된 적에게 +(2026-12-15 S774 — 그 전: 표식이 있는 적에게)
 			local hit = dmg * (if marked then 1 + fast.marked * fastS else 1)
 			self:proc(hero, target, hit, "star", fromX, fromY, mates, out, { i = i, up = bits })
 			if alive(target) and Kit.level(hero, "core") > 0 then
-				self:mark(hero, target, out)
+				self:mark(hero, target, out, hit)
 			end
 			if thirdS > 0 then
 				local nextOne = self:nearestMob(target.x, target.y, third.range, target)
 				if nextOne then
 					self:proc(hero, nextOne, hit * third.share * thirdS, "star", target.x, target.y - 10, mates, out, { i = i, hop = true, up = bits })
 					if alive(nextOne) and Kit.level(hero, "core") > 0 then
-						self:mark(hero, nextOne, out)
+						self:mark(hero, nextOne, out, hit * third.share * thirdS)
 					end
 				end
 			end

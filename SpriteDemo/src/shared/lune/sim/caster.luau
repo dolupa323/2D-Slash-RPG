@@ -183,6 +183,7 @@ function Caster:enter(a)
 			m.markT = max(0, till - now)
 			m.markWas = m.mark
 			m.markSeen = m.markAt and m.markAt[id] or 0 -- 묶음에 비춰 준 표식의 차례(Room:mark)
+			m.psn = aliveMob(m) and self.room:poisoned(a.hero, m) -- 그 사람의 독에 중독되었는가(스미는 독 — 섬영 · 섬광 연참 · 종결이 찾는다: 2026-12-15 S774)
 			m.markGain = 0 -- 이 구간 안에서 새로 붙은 표식의 수(0부터 · 상한까지 — Room:mark가 센다 · 아래 leave)
 		end
 	end
@@ -213,7 +214,7 @@ function Caster:leave(a)
 					end
 				end
 			end
-			m.mark, m.markWas, m.markSeen, m.markGain = 0, nil, nil, nil
+			m.mark, m.markWas, m.markSeen, m.markGain, m.psn = 0, nil, nil, nil, nil
 		end
 	elseif hero.class == "mooni" then
 		for i = #room.crystals, 1, -1 do
@@ -364,7 +365,7 @@ function Caster:strike(a, m, w: number, o, landed): boolean
 	local mul, crit = Passives.vs(hero, m, { skill = ctx.id, charge = ctx.lv, now = room.time, hpAs = if dojo then 0.51 else nil }), false
 	-- 치명타: 모든 직업의 기술 타가 확률로(1차와 같은 셈 — sim/room.luau의 skillHit). 흘리기 = 피한 뒤의 첫 베기는 반드시
 	-- 여러 줄로 쪼개지는 타는 줄마다 따로 굴린다(sim/room.luau의 Room:strike의 crit — 흘리기의 반드시 크리티컬은 그 베기의 줄 모두)
-	local critChance, critMul, sure = Passives.crit(hero, room:marksOf(hero, m) > 0, room.time)
+	local critChance, critMul, sure = Passives.crit(hero, room:poisoned(hero, m), room.time)
 	local perLine = not o.proc and (ctx.lines or 1) > 1 and not sure
 	if sure or (not perLine and critChance > 0 and room.rng:NextNumber(0, 100) < critChance) then
 		crit = true
@@ -417,9 +418,11 @@ function Caster:follow(a, landed, o)
 	end
 	local hero, room = a.hero, self.room
 	local power = Hero.powerRaw(hero) * Kit.attack(hero) * Buffs.dmg(hero) * Passives.atk(hero)
+	local id, cloneKill = a.ctx.id, a.kit and a.kit.cloneKill
+	local killed = if cloneKill then function() cloneKill(a.g, id) end else nil -- 분신 · 늦게 터지는 표식이 마무리했을 때(종결의 쿨타임 — S733 · S774)
 	local noteWas = room.noteSkill -- (따라붙는 타도 그 기술의 몫 — 보스 기록 2026-11-29)
 	room.noteSkill = a.ctx.id or noteWas
-	room:kitAfter(hero, landed, hero.x, hero.y, nil, power, a.ctx.mates, a.out, { mark = o.mark == true, charge = a.ctx.lv or 0, id = a.ctx.id, enh = a.ctx.enh ~= nil, cast = a.ctx }) -- id = 그 기술(리퍼의 영혼 수확) · enh = 살라맨더의 강화판(열기를 채우지 않는다 — 2026-11-04) · cast = 그 판(열기는 한 판에 한 번) · charge = 모은 단계(액시온의 메아리 도끼는 끝까지 모은 타에만 — 2026-10-28)
+	room:kitAfter(hero, landed, hero.x, hero.y, nil, power, a.ctx.mates, a.out, { mark = o.mark == true, charge = a.ctx.lv or 0, id = a.ctx.id, enh = a.ctx.enh ~= nil, cast = a.ctx, killed = killed }) -- killed = 표식이 터져 쓰러뜨렸을 때(S774) · id = 그 기술(리퍼의 영혼 수확) · enh = 살라맨더의 강화판(열기를 채우지 않는다 — 2026-11-04) · cast = 그 판(열기는 한 판에 한 번) · charge = 모은 단계(액시온의 메아리 도끼는 끝까지 모은 타에만 — 2026-10-28)
 	room.noteSkill = noteWas
 	for _, l in landed do
 		if not l.dead and not aliveMob(l.mob) then
@@ -427,11 +430,15 @@ function Caster:follow(a, landed, o)
 		end
 	end
 	-- 그림자 분신이 조금 뒤에 따라 친다(2026-12-12 S733 — 그 전에는 1차의 베기만: sim/room.luau Room:cloneAfter). 분신이 마무리해도 그 스킬의 일(종결의 다시 쓰기 — 묶음의 cloneKill)이 된다
-	local id, cloneKill = a.ctx.id, a.kit and a.kit.cloneKill
 	room:cloneAfter(hero, landed, {
 		x = hero.x, y = hero.y, dir = hero.dir, mark = o.mark == true, mates = a.ctx.mates,
-		killed = if cloneKill then function() cloneKill(a.g, id) end else nil,
+		killed = killed,
 	})
+	if hero.class == "riven" then -- 방금 묻힌 독(묶음이 이어서 읽는다 — 섬영이 같은 판에 다시 고를 때)
+		for _, l in landed do
+			l.mob.psn = room:poisoned(hero, l.mob)
+		end
+	end
 	if o.mark and hero.class == "riven" then
 		for _, l in landed do
 			local m = l.mob

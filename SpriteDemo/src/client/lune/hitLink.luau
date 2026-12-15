@@ -120,11 +120,17 @@ function Ops.bind(Net, d)
 						end)
 					end
 				end
-				-- 표식(리븐): 졸개 머리 위에 남는다
+				-- 표식 · 중독(리븐 — 2026-12-15 S774): 내 것만 — 표식은 머리 위에 초승달로 떴다가 곧 터진다(kits/riven.luau drawMarks가 m.moonAdd를 받아 적는다) ·
+				--  중독은 남은 초(m.psnT — cast.luau syncMobs가 줄인다 · 섬영 · 섬광 연참 · 종결이 m.psn으로 찾는다). 그 전: 누구의 것이든 표식의 수(m.mark)를 적었다
 				if h.dead then
-					m.mark = 0
-				elseif h.mark then
-					m.mark, m.markT = h.markN or 1, h.mark -- 깊은 표식을 배운 리븐의 것은 셋까지 겹친다
+					m.mark, m.psnT, m.moonAdd = 0, 0, 0
+				elseif by == state.myId then
+					if h.mark then
+						m.moonAdd = (m.moonAdd or 0) + (h.markN or 1)
+					end
+					if h.psn then
+						m.psnT, m.psn = h.psn, true
+					end
 				end
 			end
 		end

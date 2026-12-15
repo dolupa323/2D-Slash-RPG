@@ -332,7 +332,7 @@ do
 	expect(again.alive, "다른 사람은 제 것으로 버틴다")
 end
 
--- ---- 5) 리븐: 표식 치명타(확률 · 피해) · 깊은 표식(셋까지) · 표식 공명(전에는 스미는 독) · 쌍영 ----
+-- ---- 5) 리븐: 치명타(확률 · 피해 — 2026-12-15 S774부터 표식 · 중독으로 오르지 않는다) · 표식은 쌓이지 않는다 · 스미는 독 · 쌍영 ----
 do
 	-- 치명타(사용자 2026-10-08: "치명타 확률과 치명타 터지는건 만들겁니다"): 모든 직업의 기술 타가 기본 5%로, 1.5배
 	local core = COMBAT.kit.riven.core
@@ -349,7 +349,8 @@ do
 	chance = Passives.crit(hero("riven", { rv_mastery = 10 }), false)
 	near(chance, BASE + PASS.rv_mastery.fx.crit, 1e-6, "창 숙련: 치명타 확률 +10%p(표식이 없어도)")
 	chance, mul = Passives.crit(hero("riven", { rv_mark = 10, rv_back = 10 }), true)
-	near(chance, BASE + core.crit, 1e-6, "표식이 있는 적에게 치명타 확률 +30%p")
+	expect(core.crit == nil, "표식의 크리티컬 확률 +는 없다(2026-12-15 S774 — 그 전 +30%p)")
+	near(chance, BASE, 1e-6, "중독된 적에게도 기본 확률")
 	eq(mul, MUL, "그림자 일격(2026-10-30 — 전에는 급소): 순간이동하지 않았으면 치명타 피해 그대로")
 	-- 그림자 일격: 순간이동한 뒤 linkTime초(caster g.teleport가 h.pass.link에 적는다) 동안 치명타 피해 +
 	local linked = hero("riven", { rv_mark = 10, rv_back = 10 })
@@ -398,8 +399,8 @@ do
 	near(mulE, MUL + PASS.mn_expert.fx.critMul, 0.03, "대검 달인: 치명타 = 1.7배")
 	local rate0, mul0 = crits("riven", "rv_double", { rv_mark = 10, rv_double = 20 }, true)
 	local rate1, mul1 = crits("riven", "rv_double", { rv_mark = 10, rv_double = 20, rv_mastery = 10, rv_back = 10 }, true)
-	near(rate0, (BASE + core.crit) / 100, 0.08, "표식이 있는 적에게 35%")
-	near(rate1, (BASE + core.crit + PASS.rv_mastery.fx.crit) / 100, 0.08, "창 숙련까지 45%")
+	near(rate0, BASE / 100, 0.25, "표식 · 중독과 상관없이 5%쯤(S774 — 그 전 35%)")
+	near(rate1, (BASE + PASS.rv_mastery.fx.crit) / 100, 0.12, "창 숙련까지 15%쯤")
 	near(mul0, MUL, 0.03, "치명타 = 1.5배")
 	near(mul1, MUL, 0.03, "순간이동하지 않은 1차 보스기의 치명타 = 1.5배(그림자 일격은 연계에만 — 2026-10-30)")
 	-- 2~4차의 스킬도 같은 확률로 터진다
@@ -429,91 +430,46 @@ do
 		near(n / total, BASE / 100, 0.35, "2~4차의 스킬도 치명타 5%쯤")
 	end
 	COMBAT.rules.critChance = 0
-	-- 깊은 표식: 열둘까지 겹친다(2026-12-15 S772 — 그 전 셋)
+	-- 표식은 쌓이지 않는다(2026-12-15 S774 — 그 전: 깊은 표식으로 열둘까지 겹쳤다): 맞을 때마다 하나 · 깊은 표식을 배워도 하나
 	local h = hero("riven", { rv_mark = 10, rv_double = 20 })
 	local room, foe = arena(57, h)
 	local function mark(): number
 		local out = { hits = { { mob = foe.id } } }
-		room:mark(h, foe, out)
+		room:mark(h, foe, out, 100)
 		return out.hits[1].markN
 	end
 	eq(mark(), 1, "표식 하나")
-	eq(mark(), 1, "깊은 표식을 배우지 않으면 겹치지 않는다")
 	h.skills.rv_mark2 = 10
-	eq(mark(), 2, "깊은 표식: 둘")
-	local DEEP = PASS.rv_mark2.fx.marks
-	eq(DEEP, 12, "깊은 표식의 상한 열둘")
-	for k = 3, DEEP do
-		eq(mark(), k, "깊은 표식: " .. k)
-	end
-	eq(mark(), DEEP, "열둘까지")
-	eq(room:marksOf(h, foe), DEEP, "그 졸개의 표식 열둘")
-	room.time += 20
-	eq(room:marksOf(h, foe), 0, "시간이 지나면 사라진다")
-	eq(mark(), 1, "다시 하나부터")
-	-- 2~4차의 스킬이 표식의 수를 읽는다: 암살의 마무리는 표식 수만큼 세다
-	local function finisher(n: number): number
-		local v = hero("riven", { rv_kill = 30, rv_mark = 10, rv_mark2 = 10 })
-		local dry, dummy = Caster.makeDry(X + 14, Y)
-		local c = Caster.new(dry)
-		c.dry = true
-		local a = c:actor(v)
-		local sum = 0
-		for _ = 1, 30 do
-			v.x, v.dir = X, 1
-			dummy.marks, dummy.markN = nil, nil
-			a.out.hits = {}
-			-- 마무리 직전에 표식을 n개로 맞춰 둔다
-			c:begin(v, "rv_kill", 1, nil)
-			for _ = 1, 40 do
-				dry.time += SUB
-				c:sub(SUB)
-			end
-			dummy.marks = if n > 0 then { [v.id] = dry.time + 5 } else nil
-			dummy.markN = if n > 0 then { [v.id] = n } else nil
-			a.out.hits = {}
-			expect(c:begin(v, "rv_kill", 2, nil), "마무리")
-			for _ = 1, 60 do
-				dry.time += SUB
-				c:sub(SUB)
-			end
-			for _, e in a.out.hits do
-				if not e.crit then
-					sum += e.dmg
-				else
-					sum += e.dmg / COMBAT.rules.critMul
-				end
-			end
-			eq(room ~= nil and (dummy.marks == nil or dummy.marks[v.id] == nil), true, "마무리가 표식을 태웠다")
-		end
-		return sum
-	end
-	-- (2026-11-26 표식 다섯: 표식 하나의 세기 per(0.8) — 셋이면 18 → 18 + 3 x 0.8 x 8 = 37.2 · combat.generated kit.riven.core)
-	local RVC = req("ReplicatedStorage/shared/lune/data/combat.generated").kit.riven.core
-	near(finisher(3) / finisher(0), (18 + 3 * RVC.per * 8) / 18, 0.06, "암살의 마무리: 표식 셋이면 18 → 37.2(표식 하나 0.8)")
-	-- 다섯이면 그 전(셋 = 18 + 24 = 42)보다 세다: 18 + 5 x 0.8 x 8 = 50(2026-12-15 S772 — 다 찬 것의 five는 이제 월식의 상한 열다섯에서)
-	local f0, f5 = finisher(0), finisher(5)
-	near(f5 / f0, (18 + 5 * RVC.per * 8) / 18, 0.06, "암살의 마무리: 표식 다섯이면 18 → 50")
-	expect(f5 / f0 > (18 + 3 * 8) / 18, "표식 다섯은 그 전의 셋(42)보다 세다")
-	-- 열다섯(월식으로 가득)이면 five를 더 곱한다: 18 + 15 x 0.8 x 1.25 x 8 = 138
-	near(finisher(15) / f0, (18 + RVC.eclipse.cap * RVC.per * RVC.five * 8) / 18, 0.06, "암살의 마무리: 표식 열다섯이면 18 → 138")
-	-- (스미는 독 — 표식이 있는 적에게 초마다 독 — 은 2026-10-30 리븐 리마스터에서 「표식 공명」이 되었다: 독은 없다 · 공명은 묶음 kits/riven.luau의 burst — 시험 111)
-	expect(PASS.rv_venom.fx.venom == nil and PASS.rv_venom.fx.reson > 0 and PASS.rv_venom.fx.resonShare > 0, "표식 공명: 독이 아니라 둘레의 표식이 함께 터진다")
-	do
-		local v = hero("riven", { rv_mark = 10, rv_venom = 10, rv_mark2 = 10 })
+	eq(mark(), 1, "깊은 표식을 배워도 하나(깊은 표식 = 중독된 적에게서 터지는 표식 + — 시험 111)")
+	eq(room:marksOf(h, foe), 0, "졸개에 쌓이지 않는다")
+	expect(PASS.rv_mark2.fx.marks == nil and PASS.rv_mark2.fx.deep > 0, "깊은 표식: 겹치는 수가 아니라 중독된 적에게 +")
+	-- 스미는 독(1차 패시브 — 2026-12-15 S774): 그 사람에게 중독된 적은 1초마다 독 피해(방의 한 걸음 — Room:step) · 배우지 않았으면 없다
+	expect(PASS.rv_venom.fx.venom == nil and PASS.rv_venom.fx.reson > 0 and PASS.rv_venom.fx.resonShare > 0, "표식 공명: 독이 아니라 둘레의 중독된 적도 맞는다")
+	local function ticks(skills): (number, number)
+		local v = hero("riven", skills)
 		local room2, foe2 = arena(58, v)
-		foe2.marks, foe2.markN = { [v.id] = room2.time + 99 }, { [v.id] = 3 }
-		local quiet = 0
+		foe2.poison = { [v.id] = room2.time + 99 }
+		local n, sum = 0, 0
 		for _ = 1, 60 do
 			for _, e in room2:step({ [v.id] = v }, 0.05) do
 				if e.type == "kit" then
-					quiet += 1
+					for _, x in e.result.hits do
+						if x.proc == "venom" and x.mob == foe2.id then
+							n += 1
+							sum += x.dmg
+						end
+					end
 				end
 			end
 			foe2.state = "idle"
 		end
-		eq(quiet, 0, "표식이 있어도 독은 들지 않는다")
+		return n, sum
 	end
+	local n0 = ticks({ rv_mark = 10 })
+	eq(n0, 0, "스미는 독을 배우지 않았으면 독 피해가 없다")
+	local n1, s1 = ticks({ rv_mark = 10, rv_poison = 10 })
+	expect(n1 >= 2 and n1 <= 4, ("스미는 독: 3초 동안 1초마다 — %d번"):format(n1))
+	expect(s1 > 0, "독 피해가 들어갔다")
 	-- 쌍영: 둘째 분신 — 분신의 몫이 1.5배
 	local c1 = hero("riven", { rv_clone = 15 })
 	local c2 = hero("riven", { rv_clone = 15, rv_clone2 = 10 })

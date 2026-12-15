@@ -82,6 +82,8 @@ function Cast:syncMobs(dt: number)
 		m.bindImm = max(0, (m.bindImm or 0) - dt)
 		m.stun = max(0, (m.stun or 0) - dt)
 		m.burn = max(0, (m.burn or 0) - dt)
+		m.psnT = max(0, (m.psnT or 0) - dt) -- 내 독의 남은 초(리븐 스미는 독 — hitLink.luau · 2026-12-15 S774)
+		m.psn = m.psnT > 0 and m.dead < 0
 		m.rend = max(0, (m.rend or 0) - dt)
 		m.cracks = m.cracks or 0
 		if m.mark > 0 then
@@ -91,7 +93,7 @@ function Cast:syncMobs(dt: number)
 			end
 		end
 		if m.dead >= 0 then
-			m.cracks, m.bind, m.rend, m.stun, m.burn = 0, 0, 0, 0, 0
+			m.cracks, m.bind, m.rend, m.stun, m.burn, m.psnT, m.moons = 0, 0, 0, 0, 0, 0, nil
 		end
 	end
 end
@@ -1200,7 +1202,7 @@ function Cast:draw()
 		local top, mx = R(m.y - m.h) - 13 * sc, R(m.x)
 		if kit then
 			if kit.drawMarks then
-				kit.drawMarks(front, own.g, m, sc, true) -- (리븐의 표식: 뒤 그림판(위 back)에 조각 통째 · 여기 앞에는 끝 쪽만 — 몸에 박힌 칼날 조각 · 2026-12-15 S772)
+				kit.drawMarks(front, own.g, m, sc, true) -- (리븐: 뒤 차례에 새 표식을 받아 적고 · 여기 앞에 중독 · 머리 위 초승달 — 2026-12-15 S774)
 			end
 			if m.bind > 0 and kit.drawBind then
 				kit.drawBind(front, own.g, m, sc, true) -- 앞쪽 반

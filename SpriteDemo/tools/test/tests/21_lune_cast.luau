@@ -607,13 +607,12 @@ do
 	-- (2026-11-20: 땅의 수정이 없다 — 공명 폭발은 내 둘레를 직접 치는 것뿐)
 	eq(#room.crystals, 0, "땅의 수정이 없다")
 
-	-- 표식(리븐): 표식을 남기는 타만 남긴다 · 암살의 마무리는 표식을 태우고 그만큼 세다 · 연막 순보는 표식을 터뜨린다
+	-- 표식(리븐): 표식을 남기는 타만 남긴다 — 표식은 쌓이지 않고 곧 하나씩 터진다(2026-12-15 S774 · 그 전: 암살의 마무리 · 연막 순보 · 섬영이 표식을 태워 그만큼 셌다)
 	local v = hero("riven", { rv_kill = 30, rv_step = 10, rv_mark = 10 })
 	local roomV, foeV, cv, tickV = dry(v)
 	cv:dryCast(v, "rv_kill", 0, tickV)
 	local hits = cv:actor(v).out.hits
 	eq(#hits, 7, "암살: 여섯 번 + 마무리")
-	expect(foeV.marks == nil or (foeV.marks[v.id] or 0) <= roomV.time, "마무리가 표식을 태웠다")
 	local marked = 0
 	for i = 1, 6 do
 		if hits[i].mark then
@@ -621,20 +620,16 @@ do
 		end
 	end
 	eq(marked, 3, "여섯 번 가운데 세 번이 표식을 남긴다")
-	-- 섬영(전에는 연막 순보): 표식이 있으면 터뜨린다(타가 하나 더)
-	roomV:mark(v, foeV, { hits = { { mob = foeV.id } } })
+	expect(hits[7].mark ~= nil, "마무리도 표식을 남긴다(S774)")
+	eq(roomV:marksOf(v, foeV), 0, "표식은 졸개에 쌓이지 않는다")
+	-- 섬영: 베는 타 하나 · 표식을 남긴다(터지는 타는 조금 뒤 방이 따로 — Room:later · 시험 111)
 	local before = #cv:actor(v).out.hits
 	v.x, v.dir = X, 1
 	cv:dryCast(v, "rv_step", 0, tickV)
 	drain(cv, tickV) -- (동작이 없는 기술 — 0.03초 뒤의 베기까지)
-	eq(#cv:actor(v).out.hits - before, 2, "베는 타 + 표식이 터지는 타")
-	expect(foeV.marks[v.id] == nil, "표식이 사라졌다")
-	roomV.time += 20
-	before = #cv:actor(v).out.hits
-	v.x, v.dir, foeV.x = X, 1, X + 14
-	cv:dryCast(v, "rv_step", 0, tickV)
-	drain(cv, tickV)
-	eq(#cv:actor(v).out.hits - before, 1, "표식이 없으면 베는 타만")
+	local outV = cv:actor(v).out.hits
+	eq(#outV - before, 1, "섬영은 베는 타 하나")
+	expect(outV[#outV].mark ~= nil, "섬영이 표식을 남긴다(S774)")
 
 	-- 사출기: 2~4차의 도끼질에도 메아리 도끼가 따라 나간다 — 1차와 같은 셈(2026-10-28 리마스터: 끝까지 모아 친 한 방에만)
 	local e = hero("axion", { ax_rend = 20, ax_echo = 10, ax_charge = 10 })
@@ -768,7 +763,7 @@ do
 		near(h.x - x0, case[2], 1, ("연쇄 순보 Lv.%d: 앞으로 %d도트"):format(case[1], case[2]))
 		eq(#c:actor(h).out.hits, 0, "연쇄 순보는 피해가 없다")
 	end
-	-- 섬광 연참(2026-10-30 리븐 리마스터 — 전에는 그림자 창): 앞 150도트 안 · 같은 층의 적 다섯까지 사이를 순간이동하며 벤다(표식이 있는 적부터) · 끝난 자리에 선다
+	-- 섬광 연참(2026-10-30 리븐 리마스터 — 전에는 그림자 창): 앞 150도트 안 · 같은 층의 적 다섯까지 사이를 순간이동하며 벤다(중독된 적부터 — 2026-12-15 S774 · 그 전: 표식이 있는 적부터) · 끝난 자리에 선다
 	do
 		local h = hero("riven", { rv_lance = 20, rv_mark = 10 })
 		local room, first, c, tick = dry(h)
@@ -778,7 +773,7 @@ do
 			m.id, m.x, m.homeX, m.goal, m.y = i, X + d[1], X + d[1], X + d[1], Y + d[2]
 			room.mobs[i] = m
 		end
-		room:mark(h, room.mobs[8], { hits = {} }) -- 표식이 있는 적(앞 140)이 먼저
+		room.mobs[8].poison = { [h.id] = room.time + 8 } -- 중독된 적(앞 140)이 먼저
 		c:dryCast(h, "rv_lance", 0, tick)
 		drain(c, tick)
 		local hit, order = {}, {}
@@ -793,7 +788,7 @@ do
 			n += 1
 		end
 		eq(n, 5, "섬광 연참: 다섯 마리까지")
-		eq(order[1], 8, "섬광 연참: 표식이 있는 적부터")
+		eq(order[1], 8, "섬광 연참: 중독된 적부터")
 		expect(hit[1] and hit[6] and hit[7] and hit[2], "섬광 연참: 그다음 가까운 차례(앞 30 · 60 · 90 · 120)")
 		expect(not hit[3], "섬광 연참: 다섯이 넘으면 먼 것(앞 180)은 안 맞는다")
 		expect(not hit[4], "섬광 연참: 다른 층(80도트 위)은 안 맞는다")

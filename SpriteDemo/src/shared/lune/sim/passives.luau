@@ -223,7 +223,7 @@ function Passives.onHit(h, mob, now: number)
 end
 
 -- 치명타(사용자 2026-10-08: "치명타 확률과 치명타 터지는건 만들겁니다"): 모든 직업의 기술 타가 확률로 치명타가 된다.
---  돌려주는 것: 확률(%) · 피해의 배수 · 반드시 치명타인가(리븐의 흘리기 — 피한 직후. 쓰면 사라진다). marked = 그 적에게 내 표식이 있는가(리븐)
+--  돌려주는 것: 확률(%) · 피해의 배수 · 반드시 치명타인가(리븐의 흘리기 — 피한 직후. 쓰면 사라진다). marked = 그 적이 내 독에 중독되었는가(리븐 — 2026-12-15 S774 · 그 전: 내 표식이 있는가)
 --   확률 = 기본(RULES.critChance) + 패시브(창 숙련) + 표식이 있는 적이면 표식의 것 · 배수 = 기본(RULES.critMul) + 패시브(달인) + 표식이 있는 적이면 급소
 --   now = 방의 시간(있으면 — 리븐의 연계: 순간이동한 뒤 그 시간 안이면 크리티컬 데미지 + · 2026-10-30 그림자 일격)
 --  noBuff = 버프의 크리티컬 확률은 빼고(전투력 — sim/hero.luau Hero.power: 2026-11-29 사용자 "전투력 랭킹에 길드스킬쓰면 반영되서 올라가버려" —
@@ -231,7 +231,7 @@ end
 function Passives.crit(h, marked: boolean?, now: number?, noBuff: boolean?): (number, number, boolean)
 	local chance, mul = RULES.critChance + sum(h, "crit") + (if noBuff then 0 else Buffs.crit(h)), RULES.critMul + sum(h, "critMul")
 	if marked and h.class == "riven" then
-		chance += COMBAT.kit.riven.core.crit * Kit.scale(h, "core")
+		chance += (COMBAT.kit.riven.core.crit or 0) * Kit.scale(h, "core") -- (2026-12-15 S774: 표식의 crit을 뺐다 — 0)
 		mul += sum(h, "markCritMul")
 	end
 	if now and h.class == "riven" and h.pass and (h.pass.link or -1) > now then

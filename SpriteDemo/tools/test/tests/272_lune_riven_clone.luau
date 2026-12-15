@@ -43,14 +43,16 @@ local function cast(h, id: string, hp: number?)
 	if hp then
 		foe.hp, foe.maxHp = hp, hp
 	end
-	room:mark(h, foe, { hits = {} })
+	foe.poison = { [h.id] = 1e9 } -- 중독된 적(섬영 · 종결이 고르는 적 — 2026-12-15 S774, 그 전: 표식 하나를 남겨 두었다)
 	local c = Caster.new(room)
 	c.dry = true
-	local mine, clone, notes = {}, {}, {}
+	local mine, clone, notes, passive = {}, {}, {}, {}
 	local strike = room.strike
+	local PASSIVE = { pop = true, reson = true, venom = true } -- 표식이 터지는 타 · 표식 공명 · 독(분신이 따라 치지 않는 패시브의 타 — S774)
 	room.strike = function(self, who, mob, dmg, fromX, mates, out, extra, ...)
 		local dead, dealt = strike(self, who, mob, dmg, fromX, mates, out, extra, ...)
-		table.insert(if extra and extra.proc == "clone" then clone else mine, { at = room.time, dmg = dealt, i = extra and extra.i, proc = extra and extra.proc, mark = nil, dead = dead })
+		local proc = extra and extra.proc
+		table.insert(if proc == "clone" then clone elseif proc and PASSIVE[proc] then passive else mine, { at = room.time, dmg = dealt, i = extra and extra.i, proc = proc, mark = nil, dead = dead })
 		if extra and extra.proc == "clone" then
 			notes[tostring(room.noteSkill)] = true
 		end
@@ -80,7 +82,7 @@ local function cast(h, id: string, hp: number?)
 		tick()
 		guard += SUB
 	end
-	return mine, clone, notes, room, foe, c
+	return mine, clone, notes, room, foe, c, passive
 end
 local function sum(list, i: number?): number
 	local s = 0
@@ -128,16 +130,21 @@ for _, e in ATTACK do
 	near(clone2[1].at - mine2[1].at, FX.after, SUB * 1.5, name .. ": 반 박자 늦게")
 end
 
--- ⑤ 종결: 내 타로는 살아남고 분신이 마무리한다 → 다시 쓰기가 바로 돌아온다
+-- ⑤ 종결: 내 타로는 살아남고 표식(0.14초 뒤 — S774) · 분신(0.25초 뒤)이 마무리한다 → 쿨타임이 바로 돌아온다
+--  (피는 실제로 잰 피해로 정한다: 내 타 → 내 표식이 터짐 → 첫 분신의 차례)
 do
-	local skills = { rv_execute = 15, rv_clone = 10, rv_clone2 = 10 }
+	local skills = { rv_execute = 15, rv_clone = 10, rv_clone2 = 10, rv_poison = 10 }
 	local h = hero(skills)
 	Buffs.cast(h, "rv_clone", 0)
-	local own = sum((cast(h, "rv_execute")))
+	local mine, clone, _, _, _, _, passive = cast(h, "rv_execute")
+	local own = sum(mine)
+	expect(#passive > 0 and passive[1].proc == "pop" and passive[1].at < clone[1].at, "종결: 내 표식이 분신보다 먼저 터진다")
+	local pop = passive[1].dmg
 	for _, case in {
 		{ "내 타에 쓰러짐", own * 0.5, true },
-		{ "분신이 마무리", own * 1.25, true },
-		{ "살아남음", own * 3, false },
+		{ "표식이 마무리", own + pop * 0.5, true },
+		{ "분신이 마무리", own + pop + clone[1].dmg * 0.5, true },
+		{ "살아남음", (own + sum(passive) + sum(clone)) * 2, false },
 	} do
 		local who = hero(skills)
 		Buffs.cast(who, "rv_clone", 0)

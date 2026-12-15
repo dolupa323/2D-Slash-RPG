@@ -2,7 +2,7 @@
 --  표식 → 순간이동(섬영 · 배후 교차 …)이 표식으로 날아가 베며 터뜨린다 → 터뜨리면 섬영이 바로 돌아와 다음 표식으로(같은 적 3초) → 순간이동 직후 1초는 연계(그림자 일격 — 서버 caster g.teleport · Passives.crit · Room:kitAfter).
 --  순간이동의 그림(blink): 떠난 자리에 잔상 · 민트 결정 연기, 지나간 길에 가는 빛줄기, 나타난 자리에 세모 조각. 잔영 베기(사출기) = 적 등 뒤에 나타나 베는 내 잔영(procs.star)
 --  공방 시험 탭의 dino-workshop/js/lune/kits/riven.js를 줄마다 옮긴 것. 시험판은 4차까지 다 배운 모습이라 스킬 레벨로 갈리는 곳에만 g.sk(스킬)을 덧붙였다(설계 jobs.js의 글대로):
---   표식 1(1차) → 3까지 겹친다(깊은 표식) · 스미는 독(3차 패시브)
+--   표식(1차) — 2026-12-15 S774부터 생기자마자 하나씩 터진다(아래 POP_AT) · 스미는 독(1차 패시브 — 중독된 적에게 다른 패시브가 이어진다)
 --   그림자 표창: 40%로 하나(1차) → 둘(쌍표창) → 맞힌 뒤 한 번 튕긴다(되돌아오는 표창) → 70% · 표식이 가득한 적에게 터진다(피의 표창)
 --   분신 하나(그림자 분신) → 둘(쌍영)
 --  옮기지 않은 것: hud(월식 동안 하늘의 달을 검게 가린다 — 시험 맵의 달 자리에 맞춘 그림이라 맵마다 달 자리가 다른 게임에는 맞지 않는다. 어두워지는 것은 dim으로 그대로다).
@@ -22,72 +22,24 @@ local riven
 local CLONE_FX = COMBAT.buffs and COMBAT.buffs.rv_clone and COMBAT.buffs.rv_clone.fx or {}
 local TWIN_FX = COMBAT.passive and COMBAT.passive.rv_clone2 and COMBAT.passive.rv_clone2.fx or {}
 local CLONE = { echo = CLONE_FX.echo or 0.4, after = CLONE_FX.after or 0.25, twin = TWIN_FX.clones or 0.5, gap = 0.08 }
--- 표식 다섯(2026-11-26 — 공방 design/combat.js KIT1.riven.core · 서버 Room:mark와 같은 셈): 셋까지(깊은 표식) · 월식 동안은 한 번에 둘씩 다섯까지 · 쌓인 것은 줄이지 않는다
-local CORE = COMBAT.kit and COMBAT.kit.riven and COMBAT.kit.riven.core or {}
-local ECL = CORE.eclipse or { cap = 3, add = 2 }
--- 깊은 표식을 배웠을 때 겹치는 수(서버 Room:mark의 Passives "marks"와 같은 값 — 2026-12-15 S772 사용자 "표식을 12개까지 쌓이게해 … 극딜버프에선 15개": 3 → 12 · 월식 5 → 15)
-local DEEP = COMBAT.passive and COMBAT.passive.rv_mark2 and COMBAT.passive.rv_mark2.fx and COMBAT.passive.rv_mark2.fx.marks or 3
-local function mark(g, m, n: number?)
-	if m.dead >= 0 then
-		return
-	end
-	local cap, add = if g.sk("rv_mark2") > 0 then DEEP else 1, 1
-	if g.has("rv_eclipse") then
-		cap, add = max(cap, ECL.cap), ECL.add
-	end
-	m.mark = max(m.mark, min(cap, m.mark + (n or 1) * add))
-	m.markT = 8
-end
--- 표식 k개가 터질 때의 세기(그 전에는 k 그대로): 하나마다 per · 다섯이 다 차면 five를 더 곱한다(2026-11-26 — 「자체적인 표식의 데미지는 줄이지만 5개를 쌓았을 때 원래보다 더 강한 데미지」)
-local function markW(k: number): number
-	if k <= 0 then
-		return 0
-	end
-	return k * (CORE.per or 1) * (if k >= (ECL.cap or 5) then (CORE.five or 1) else 1)
-end
+-- 표식(2026-12-15 S774 사용자 "표식을 달모양으로 다시 바꾸고 그냥 터트리는 무언가가 없어도 그냥 각개로 생기자마자 터지는방식으로하자" → "1개로 픽스하고 게임에 넣자그럼"):
+--  표식은 쌓이지 않는다 — 베기에 맞을 때마다 머리 위에 초승달 하나가 떠서 POP_AT초 뒤 하나씩 터진다(같은 적에 여럿이면 POP_GAP초씩 차례로 · 월식 동안에도 하나).
+--  피해는 서버가 준다(sim/room.luau Room:mark → Room:popMark: 그 표식을 남긴 타의 피해 x core.pop). 화면: 맞은 기록의 markN을 client/lune/hitLink.luau가 m.moonAdd로 세고
+--  → 아래 drawMarks가 초승달로 띄우고 → 서버가 알리는 터지는 타(procs.pop)가 터지는 그림.
+--  스미는 독(1차 패시브): 리븐이 직접 맞힌 적이 중독된다(서버 Room:kitAfter) — 섬영 · 섬광 연참 · 종결이 중독된 적(m.psn — 서버 sim/caster.luau · 화면 client/lune/cast.luau syncMobs)을 찾는다.
+--  그 전(2026-11-26 ~ S772): 표식이 3 → 12(월식 15)까지 쌓였다가 섬영 · 종결 · 암살 연계 · 그림자 난무 · 만영일섬 · 표식 공명이 터뜨렸다(옛 코드는 git 기록에)
+local POP_AT, POP_GAP = 0.14, 0.06 -- (서버 Room:mark와 같은 수)
 local RAD = math.pi / 180
 -- 섬영이 찾는 거리(2026-10-31 사용자 "섬영 판정이 너무 안좋아 어느정도 자동추적이랑 좀 멀어도 바로 인식되면서 순간적으로 이동이 되어야해" — 170 · 130 → 260 · 220, 위아래 60 → 72):
 --  STEP_RANGE = 표식이 있는 적(앞뒤) · STEP_NEAR = 표식이 없을 때 가까운 적(뒤는 60도트 더 먼 것으로) · STEP_DY = 위아래 · STEP_LOCK = 같은 적을 다시 터뜨려 다시 쓰기를 되돌릴 수 있기까지(초) — 제가 정한 것
 local STEP_RANGE, STEP_NEAR, STEP_DY, STEP_LOCK = 260, 220, 72, 3
--- 표식이 터진다: 머리 위 초승달 표식이 부풀며 하얗게 → X자 칼자국 · 세모 조각.
---  표식 공명(3차 패시브 — 2026-10-30 리마스터 · 전에는 스미는 독): 둘레 reson도트의 다른 표식이 민트 번개로 이어져 함께 터진다(그 표식 수 x 4 x resonShare — 공방 combat.js PASSIVE.rv_venom).
---  chain = false면 잇지 않는다(화면의 표식을 모두 터뜨릴 때 · 이어 터진 것)
-local RESON = COMBAT.passive and COMBAT.passive.rv_venom and COMBAT.passive.rv_venom.fx or { reson = 90, resonShare = 0.5 }
-local function burst(g, m, chain: boolean?, marks: number?) -- marks = 터진 표식의 수(조각의 수 · 다섯이면 크게)
-	local x, y, tone = m.x, m.y - m.h - 8, g.tone
-	if chain ~= false and g.sk("rv_venom") > 0 then
-		for _, n in g.mobs() do
-			if n ~= m and (n.mark or 0) > 0 and abs(n.x - m.x) <= RESON.reson and abs(n.y - m.y) <= 60 then
-				local k = n.mark
-				n.mark = 0
-				g.fx.bolt(x, y, n.x, n.y - n.h - 8, tone, { jag = 4, life = 0.2 })
-				g.after(0.06, function()
-					if n.dead >= 0 then
-						return
-					end
-					g.hurt(n, max(1, R(4 * markW(k) * RESON.resonShare)), { proc = true })
-					burst(g, n, false, k)
-				end)
-			end
-		end
-	end
-	-- 터지는 그림(2026-11-26 — 의견의 손그림 「터질때」 · 같은 날 사용자 "리븐 표식 멋지게 만들어달라는건 왜 기각하는거야"): pixelfx로 그린 우리 효과(공방 vendor/pixelfx/src/fx/lune/rv-markburst.js
-	--  → tools/build_lune_pfx.py char rv_burst3 · rv_burst5): 흰 네 갈래 별 → 굵은 민트 충격파 → 휘감는 초승달 칼날 → 사방으로 뻗는 결정 칼날(표식 하나마다 둘) → 세모 조각.
-	--  다섯이면 칼날 열 · 엇갈리는 초승달 둘 · 안쪽 칼날 다섯(pfx_rv_burst5). 몸 둘레 가운데에서 — 같은 날 아침의 코드 마름모 · 그 전의 부푸는 초승달 · X자 · 세모 조각은 걷었다
-	local five = (marks or 0) >= (ECL.cap or 5)
-	g.play(if five then "pfx_rv_burst5" else "pfx_rv_burst3", "play", x, m.y - (m.h or 16) / 2, 1, {})
-	m.mkOut = (m.mkOut or 0) + 1 -- (화면에만 있는 기록: 터진 횟수 — 아래 drawMarks가 몸에 박힌 조각을 비운다)
+-- 표식이 터지는 그림(서버가 알리는 타 — 아래 procs.pop): pixelfx로 그린 우리 효과(공방 vendor/pixelfx/src/fx/lune/rv-markburst.js → tools/build_lune_pfx.py char rv_burst3 · rv_burst5):
+--  흰 네 갈래 별 → 굵은 민트 충격파 → 휘감는 초승달 칼날 → 사방으로 뻗는 결정 칼날 → 세모 조각. 월식 동안은 큰 것(pfx_rv_burst5) · 맞는 몸의 가운데에서(공방 시험 탭 pop과 같다)
+local function bodyTall(m): number
+	return m.def and m.def.body and m.def.body[2] or 16
 end
--- 화면의 표식을 모두 터뜨린다(표식 수만큼 세다)
-local function detonate(g, per: number?)
-	for _, m in g.mobs() do
-		if m.mark > 0 then
-			local k = m.mark
-			m.mark = 0
-			g.hurt(m, (per or 4) * markW(k), { lift = 120 })
-			burst(g, m, false, k)
-		end
-	end
+local function burst(g, m)
+	g.play(if g.has("rv_eclipse") then "pfx_rv_burst5" else "pfx_rv_burst3", "play", m.aimX or m.x, m.y - (m.h or 0) - bodyTall(m) / 2, 1, {})
 end
 -- 민트 결정 연기(리븐의 special 동작에 그려진 연기와 같은 결): 둥근 덩이들이 둥글게 부풀며 흩어지고 가운데가 하얗게 빛났다가 사라진다
 local function puff(g, x: number, y: number, s: number?)
@@ -142,8 +94,8 @@ local function shade(g, t, fromX: number, land)
 		g.fx.cut(t.x, t.y - t.h - 10, 34, side * 42, tone, { th = 3, life = 0.18 })
 		g.fx.cut(t.x, t.y - t.h - 10, 22, -side * 30, tone, { th = 2, life = 0.14, delay = 0.03 })
 		g.fx.pop(t.x, t.y - t.h - 10, tone)
-		if (t.mark or 0) >= 3 and g.sk("rv_star4") > 0 then
-			g.fx.shards(t.x, t.y - t.h - 10, 6, tone, { kind = "tri", speed = 80 }) -- 잔영 폭발(표식이 가득한 적)
+		if t.psn and g.sk("rv_star4") > 0 then
+			g.fx.shards(t.x, t.y - t.h - 10, 6, tone, { kind = "tri", speed = 80 }) -- 잔영 폭발(중독된 적 — S774 · 그 전: 표식이 가득한 적)
 		end
 		if land then
 			land()
@@ -178,11 +130,12 @@ end
 -- 섬영(2차 — 2026-10-30 리마스터 · 전에는 연막 순보: 화면의 표식을 모두 터뜨렸다): 표식이 있는 가장 가까운 적(STEP_RANGE 안 · 같은 층 · 그 적을 STEP_LOCK초 안에 터뜨린 적이 없는 것)에게
 --  순간이동해 등 뒤에서 X자로 벤다. 그 적의 표식을 터뜨리면(표식 수만큼 세다) 섬영의 다시 쓰기가 바로 돌아온다(서버 g.resetCd → 화면의 다시 쓰기도 지운다) → 다음 표식으로.
 --  표식이 없으면 앞 130 안의 가까운 적에게 · 그것도 없으면 앞으로 80
+--  2026-12-15 S774: 「표식이 있는 적」 → 「중독된 적」(스미는 독) · 터뜨리지 않는다 — 그냥 벤다(맞히면 표식 → 곧 터진다). 중독된 적을 베면 다시 쓰기가 돌아오는 것 · 같은 적 3초는 그대로
 local function flash(g)
 	g.s.lock = g.s.lock or {}
 	local lock, t, bd = g.s.lock, nil, STEP_RANGE
 	for _, m in g.mobs() do
-		if (m.mark or 0) > 0 and abs(m.y - g.y) <= STEP_DY and (lock[m] or -1) <= g.clock then
+		if m.psn and abs(m.y - g.y) <= STEP_DY and (lock[m] or -1) <= g.clock then
 			local d = abs(m.x - g.x)
 			if d <= bd then
 				bd, t = d, m
@@ -220,15 +173,11 @@ local function flashHit(g)
 	g.fx.cut(cx, g.y - 9, 66, 30, tone, { th = 4 })
 	g.fx.cut(cx, g.y - 9, 66, -30, tone, { th = 4, delay = 0.04 })
 	if t and t.dead < 0 then
-		g.hitAt(t.x, t.y, 26, 28, 4, { stop = 0.05 }) -- 맞는 곳 = 그 적의 자리 둘레(2026-10-31 — 내 자리 · 보는 쪽과 상관없이: 옮겨 간 뒤 0.03초 사이에 움직여도 맞는다)
+		g.hitAt(t.x, t.y, 26, 28, 4, { stop = 0.05, mark = true }) -- 맞는 곳 = 그 적의 자리 둘레(2026-10-31 — 내 자리 · 보는 쪽과 상관없이: 옮겨 간 뒤 0.03초 사이에 움직여도 맞는다)
 	else
-		g.hit(-10, 40, 28, 4, 4, { stop = 0.05 })
+		g.hit(-10, 40, 28, 4, 4, { stop = 0.05, mark = true })
 	end
-	if t and t == g.s.marked and t.dead < 0 and (t.mark or 0) > 0 then
-		local k = t.mark
-		t.mark = 0
-		g.hurt(t, 4 * markW(k), { lift = 80 })
-		burst(g, t, nil, k)
+	if t and t == g.s.marked and t.dead < 0 then -- 중독된 적을 벴다: 다시 쓰기가 바로 돌아온다(그 적은 STEP_LOCK초 동안 다시 고르지 않는다)
 		g.s.lock[t] = g.clock + STEP_LOCK
 		for m, till in g.s.lock do -- 지난 것은 치운다(쓰러진 적이 남지 않게)
 			if till <= g.clock then
@@ -253,7 +202,7 @@ local function flashRush(g)
 		end
 	end
 	table.sort(list, function(a, b)
-		local am, bm = (a.mark or 0) > 0, (b.mark or 0) > 0
+		local am, bm = a.psn == true, b.psn == true -- (중독된 적부터 — S774 · 그 전: 표식이 있는 적부터)
 		if am ~= bm then
 			return am
 		end
@@ -455,72 +404,93 @@ local function killDive(g)
 		end)
 	end
 end
--- 표식의 그림 = 몸통에 박힌 칼날 조각(2026-12-15 S772 사용자 "그냥 표식을 12개까지 쌓이게해 표식디자인바꾸고" → 방향을 물음: 「표식 하나하나 따로」 · 「완전히 새 문양」
---  → Codex 후보 I~P 중 "i 가 디자인은 맞아 근데 저렇게 이쁘게 쌓이는형식이 아니라 몬스터 몸통에 좀 가시처럼 박히는방식으로"):
---  Codex 후보 I(공방 assetpack/lune/fx/rvmark_s772/raw_rvmark_s772_c.png의 작은 것 — 6px 격자)를 그대로 옮긴 9x10점 MARK_ICON.
---  k 검은 테 · w 하얀 빛 · l 밝은 끝 · n 몸 · d 그늘. 오른쪽 위가 밝은 끝, 왼쪽 아래가 몸에 박히는 꼬리(MARK_IN 칸).
---  그 전(2026-11-26 ~ 12-15): 머리 위에 초승달 + 작은 별을 한 줄로(셋 · 월식 다섯)
-local MARK_ICON = { "......kkk", "....kkklk", "..kkknndk", ".kknnwwkk", ".knnnndk.", "kknnnddk.", "kdldddk..", "kdddkkk..", "kdkkk....", "kkkk....." }
-local MARK_W = 9 -- (높이 10 = MARK_ICON의 줄 수)
-local MARK_INX, MARK_INY = 3, 8 -- (1부터) 몸에 박히는 칸 — 이 칸이 몸 둘레의 자리에 온다
--- 표식 하나마다의 자리(몸 가운데에서 본 각도 · 0 = 오른쪽 · 90 = 위): 몸의 위쪽 둘레 -15 ~ 195도를 12칸으로 나눠, 이어 붙는 것이 서로 떨어지게 차례를 섞었다.
---  13 ~ 15번째(월식)는 위쪽에 조금 더 밖으로 · 한 단계 밝은 색. 오른쪽 자리는 그림 그대로(/), 왼쪽은 뒤집어(\) 밝은 끝이 늘 밖을 본다 — 자리 · 차례 · 깊이는 제가 정한 것
---  두 판에 나눠 그린다: 몸 뒤 그림판(fxBack — 몬스터 그림 아래)에 조각 통째 → 꼬리가 몬스터 그림에 가려 몸에 박힌 것처럼 끝만 나온다.
---   앞 그림판(fxFront)에는 끝 쪽 절반(MARK_CUT 밖)만 → 그림이 맞는 몸보다 큰 보스(묵은 세머리: 그림 높이 89 · 맞는 몸 60)도 날개 · 목 위로 끝이 보인다.
---   (견준 것 — scratchpad 미리보기: 앞에 통째는 조개(몸 24x18)를 12개가 덮어 몸 위에 얹힌 것처럼 보였고, 뒤에만은 세머리에 3개까지 하나도 보이지 않았다)
---  깊이: 박히는 칸이 몸 둘레(타원) 바로 위 — 0.8배는 끝이 1 ~ 3점만 보였고 1.15배는 세머리 둘레에서 조각이 몸에서 떠 보였다
-local MARK_SLOTS = { 61, 119, 23, 157, 80, 100, -15, 195, 42, 138, 4, 176, 90, 52, 128 }
-local MARK_R, MARK_R_ECL = 1, 1.1 -- 몸 둘레(타원 — 가로 = 맞는 몸의 반폭 · 세로 = 맞는 몸 높이의 반)의 몇 배 자리에 박히는가
--- 앞 판에 그리는 끝 쪽: 박히는 칸에서 끝(오른쪽 위 칸 = MARK_W, 1)을 향한 거리 (xx - INX) * 6 + (INY - yy) * 7 이 MARK_CUT보다 큰 칸(끝까지가 85)
-local MARK_TX, MARK_TY = MARK_W - MARK_INX, MARK_INY - 1
-local MARK_CUT = 26
-local function markIcon(ctx, x0: number, y0: number, tone, bright: boolean, white: boolean, flip: boolean, cut: number?)
-	for yy, row in MARK_ICON do
-		for xx = 1, MARK_W do
+-- 표식의 그림 = 머리 위 초승달(2026-12-15 S774 사용자 "표식을 달모양으로 다시 바꾸고" — 2026-11-26 ~ 12-15의 그림으로 되돌렸다 · 공방 시험 탭 kits/riven.js의 MARK_ICON과 같다):
+--  점으로 찍은 초승달 + 오목한 자리의 작은 별(9x10점) — k 검은 테 · w 빛 받은 바깥 가장자리 · l 등 · n 몸 · d 그늘. 월식 동안은 한 단계 밝게.
+--  뜨는 순간 0.03초 하얗게 → 위로 3점 떠오르며 → 터지기 직전(POP_AT의 마지막 30%) 하얗게 → POP_AT초가 지나면 사라진다(그때 서버의 터지는 타가 온다 — procs.pop).
+--  그 사이(S772 ~ S773): 몸통에 박히는 칼날 조각(12 · 15까지 — 옛 코드는 git 기록에)
+local MOON_ICON = { "...kk....", "..kwwk...", ".kwlk....", ".kwlk....", "kwllk..n.", "kwllk.nwn", ".kwlnk.n.", ".kldddkk.", "..kdddddk", "...kkkkk." }
+local MOON_W, MOON_H = 9, 10
+local MOON_SLOTS = { 0, -11, 11, -22, 22, -33, 33 } -- 머리 위 초승달의 자리(가운데에서 옆으로 몇 점 — 차례로 돌려 쓴다)
+local function moonIcon(ctx, x0: number, y0: number, tone, bright: boolean, white: boolean)
+	for yy, row in MOON_ICON do
+		for xx = 1, MOON_W do
 			local ch = string.sub(row, xx, xx)
-			if ch ~= "." and (cut == nil or (xx - MARK_INX) * MARK_TX + (MARK_INY - yy) * MARK_TY > cut) then
-				local c = if ch == "k" then 0x12161c elseif white or ch == "w" then tone.w elseif ch == "l" then (if bright then tone.w else tone.l) elseif ch == "n" then (if bright then tone.l else tone.n) else (if bright then tone.n else tone.d)
-				ctx:style(c)
-				ctx:rect(x0 + (if flip then MARK_W - xx else xx - 1), y0 + yy - 1, 1, 1)
+			if ch ~= "." then
+				ctx:style(if ch == "k" then 0x12161c elseif white or ch == "w" then tone.w elseif ch == "l" then tone.l elseif ch == "n" then (if bright then tone.l else tone.n) else (if bright then tone.n else tone.d))
+				ctx:rect(x0 + xx - 1, y0 + yy - 1, 1, 1)
 			end
 		end
 	end
 end
--- 보이는 표식 수 = 실제 수 그대로(2026-12-15 S772 사용자 "표식이 10개던 20개던 쌓이는 족족 보여주면되잖아" — S771의 「비웠다가 하나씩」 늦춤은 걷었다:
---  그때는 터진 뒤 잔영 베기 한 번이 셋을 되살리는 서버 버그를 하나씩 붙는 것처럼 보여 줬다 · 버그는 sim/caster.luau leave에서 고침).
---  새로 박힌 것은 0.14초 하얗게, 2점 밖에서 박혀 들어간다. 터지면(burst · 종결의 mkOut) 다음에 붙는 것부터 다시 — 수가 0일 때도 기록을 고친다
---  cast.luau는 한 장면에 뒤(front = false) → 앞(front = true) 차례로 부른다: 기록은 뒤 그림판 차례에 한 번 · 앞은 같은 자리에 끝 쪽만
-local function drawMarks(ctx, g, m, _sc, front)
-	local n = m.mark or 0
-	if not front then -- (화면에만 있는 기록: 터진 때 · 새로 쌓인 때 — 뒤 차례에 한 번)
-		if (m.mkOut or 0) ~= (m.mkOutSeen or 0) then
-			m.mkOutSeen = m.mkOut
-			m.mkSeen = 0
-		end
-		if n ~= (m.mkSeen or 0) then
-			if n > (m.mkSeen or 0) then
-				m.mkAt = g.clock
+-- 중독의 그림(2026-12-15 사용자 "독그림 현재 좋아 대신 색깔만 지금 리븐스킬색이랑 맞춰" — 리븐의 색 g.tone · 공방 시험 탭 drawPoison과 같다):
+--  몸에서 독 방울이 떠올라(4x4 속이 빈 방울 + 흰 빛 한 점 → 작은 마름모 → 점) 옅어지고 · 발밑에 번진 독 두 줄
+local BUB = { { 1, 0 }, { 2, 0 }, { 0, 1 }, { 3, 1 }, { 0, 2 }, { 3, 2 }, { 1, 3 }, { 2, 3 } }
+local DIA = { { 1, 0 }, { 0, 1 }, { 2, 1 }, { 1, 2 } }
+local function drawPoison(ctx, g, m)
+	local hw = max(5, if g.bodyHalf then g.bodyHalf(m) else 6)
+	local tall, tone = bodyTall(m), g.tone
+	local cx, base = R(m.aimX or m.x), R(m.y - (m.h or 0))
+	local VENOM = { tone.w, tone.l, tone.n, tone.d } -- 빛 · 방울 · 마름모 · 점(그늘)
+	for i = 0, 6 do
+		local k = (g.clock * 0.7 + i / 7 + (m.id or 0) * 0.37) % 1
+		local x = cx + R((((i * 3) % 7) - 3) * hw * 0.3 + sin(k * 7 + i) * 1.5)
+		local y = R(base - 4 - k * (tall + 8))
+		ctx:alpha(1 - k * 0.5)
+		ctx:style(VENOM[if k < 0.35 then 2 elseif k < 0.7 then 3 else 4])
+		if k < 0.35 then
+			for _, d in BUB do
+				ctx:rect(x - 2 + d[1], y - 2 + d[2], 1, 1)
 			end
-			m.mkSeen = n
+			ctx:style(VENOM[1])
+			ctx:rect(x - 1, y - 1, 1, 1)
+		elseif k < 0.7 then
+			for _, d in DIA do
+				ctx:rect(x - 1 + d[1], y - 1 + d[2], 1, 1)
+			end
+		else
+			ctx:rect(x, y, 1, 1)
 		end
 	end
-	if n <= 0 then
+	ctx:alpha(1)
+	ctx:style(VENOM[3])
+	ctx:rect(cx - hw + 2, base - 2, hw * 2 - 3, 1)
+	ctx:style(VENOM[4])
+	ctx:rect(cx - hw, base - 1, hw * 2 + 1, 1)
+end
+-- cast.luau는 한 장면에 뒤(front = false) → 앞(front = true) 차례로 부른다: 뒤 차례에 새 표식(m.moonAdd)을 초승달로 받아 적고(서버 Room:mark와 같은 차례 — 같은 적은 POP_GAP초씩) · 앞에 그린다(몸 앞에만)
+local function drawMarks(ctx, g, m, _sc, front)
+	if not front then
+		local add = m.moonAdd or 0
+		if add > 0 then
+			m.moonAdd = 0
+			m.moons = m.moons or {}
+			for _ = 1, add do
+				local at = max(g.clock, m.moonNext or 0)
+				m.moonNext = at + POP_GAP
+				m.moonSlot = ((m.moonSlot or 0) % #MOON_SLOTS) + 1
+				table.insert(m.moons, { born = at, slot = m.moonSlot })
+			end
+		end
 		return
 	end
-	local pop = g.clock - (m.mkAt or -9) < 0.14
-	local hw = max(6, if g.bodyHalf then g.bodyHalf(m) else 6)
-	local hh = max(6, (m.def and m.def.body and m.def.body[2] or 16) / 2) -- (몸 높이 = 맞는 몸 def.body의 세로 · m.h는 나는 몬스터의 뜬 높이다 — cast.luau syncMobs)
-	local cx, cy = m.aimX or m.x, m.y - (m.h or 0) - hh
-	for i = 1, min(n, #MARK_SLOTS) do
-		local a = MARK_SLOTS[i] * RAD
-		local ca, sa = cos(a), sin(a)
-		local r = if i > DEEP then MARK_R_ECL else MARK_R
-		local flip = ca < -0.01
-		local out = if pop and i == n then 2 else 0
-		local px = R(cx + ca * hw * r + (if flip then -out else out))
-		local py = R(cy - sa * hh * r - out)
-		local x0 = if flip then px - (MARK_W - MARK_INX) else px - (MARK_INX - 1)
-		markIcon(ctx, x0, py - (MARK_INY - 1), g.tone, i > DEEP, pop and i == n, flip, if front then MARK_CUT else nil)
+	if m.psn then
+		drawPoison(ctx, g, m)
+	end
+	local list = m.moons
+	if not list or #list == 0 then
+		return
+	end
+	local top = R(m.y - (m.h or 0) - bodyTall(m))
+	local cx, bright = R(m.aimX or m.x), g.has("rv_eclipse")
+	for i = #list, 1, -1 do
+		local mo = list[i]
+		local t = g.clock - mo.born
+		if t > POP_AT then
+			table.remove(list, i)
+		elseif t >= 0 then
+			local k = t / POP_AT
+			moonIcon(ctx, cx + MOON_SLOTS[mo.slot] - floor(MOON_W / 2), top - 16 - R(k * 3) - floor(MOON_H / 2), g.tone, bright, t < 0.03 or k > 0.7)
+		end
 	end
 end
 
@@ -631,15 +601,6 @@ local function rvOriginLance(g)
 	g.invert(0.06)
 	g.shake(6, 0.4)
 	Origin.hitAll(g, RVO.last, { lift = 220, stop = 0.08 })
-	for _, m in g.mobs() do -- 쌓인 표식이 모두 터진다(그림 — 피해는 일섬 한 번에 들어 있다)
-		if (m.mark or 0) > 0 then
-			local k = m.mark
-			m.mark = 0
-			if (m.dead or -1) < 0 then
-				burst(g, m, false, k)
-			end
-		end
-	end
 end
 
 local skills = {
@@ -750,17 +711,10 @@ do
 	end
 	table.insert(skills, { id = "rv_kill", key = "F", shot = 0.86, segs = {
 		{ clip = "dslash", fps = 30, start = killStart, ev = ev },
-		{ clip = "slash", fps = 20, needPress = true, start = killDive, ev = { [5] = function(g) -- 마무리: 머리 위에서 떨어지는 잔영 → 세로 큰 벤 자국 — 표식이 많을수록 세다
+		{ clip = "slash", fps = 20, needPress = true, start = killDive, ev = { [5] = function(g) -- 마무리: 머리 위에서 떨어지는 잔영 → 세로 큰 벤 자국 · 표식(2026-12-15 S774 — 그 전: 쌓인 표식을 터뜨려 표식이 많을수록 셌다)
 			g.fx.cut(g.fwd(24), g.y - 22, 96, 88, g.tone, { th = 6, life = 0.3 })
 			g.shake(1, 0.1)
-			for _, m in g.hit(0, 52, 60, 4, 0, {}) do
-				local k = m.mark
-				m.mark = 0
-				g.hurt(m, 18 + markW(k) * 8, { stop = 0.08 })
-				if k > 0 then
-					burst(g, m, nil, k)
-				end
-			end
+			g.hit(0, 52, 60, 4, 18, { stop = 0.08, mark = true })
 		end } },
 	} })
 end
@@ -794,8 +748,7 @@ do
 		g.fx.cut(g.s.at, g.y - 10, 190, 35, g.tone, { th = 6, life = 0.3 })
 		g.fx.cut(g.s.at, g.y - 10, 190, -35, g.tone, { th = 6, life = 0.3, delay = 0.05 })
 		g.fx.ring(g.s.at, g.y, 10, 90, g.tone)
-		g.hitAt(g.s.at, g.y, 90, 50, 6, { lift = 200 })
-		detonate(g, 6)
+		g.hitAt(g.s.at, g.y, 90, 50, 6, { lift = 200, mark = true }) -- (2026-12-15 S774 — 그 전: 화면의 표식을 모두 터뜨렸다)
 	end
 	table.insert(skills, { id = "rv_shadow", key = "G", shot = 1.74, segs = { { clip = "special", fps = 18, float = true, start = function(g)
 		g.dim(0.55, 2.0)
@@ -809,7 +762,7 @@ table.insert(skills, {
 	shot = 0.3,
 	can = function(g)
 		for _, m in g.mobs() do
-			if m.mark > 0 then
+			if m.psn then
 				return true
 			end
 		end
@@ -818,7 +771,7 @@ table.insert(skills, {
 	segs = { { clip = "smokein", fps = 20, float = true, start = function(g)
 		local t = nil
 		for _, m in g.mobs() do
-			if m.mark > 0 and abs((m.aimX or m.x) - g.x) < 230 and (not t or m.mark > t.mark) then
+			if m.psn and abs((m.aimX or m.x) - g.x) < 230 and (not t or abs((m.aimX or m.x) - g.x) < abs((t.aimX or t.x) - g.x)) then -- (가장 가까운 중독된 적 — S774 · 그 전: 표식이 가장 많은 적)
 				t = m
 			end
 		end
@@ -827,20 +780,17 @@ table.insert(skills, {
 		if t then
 			blink(g, g.spot(t) - g.dir * 12) -- (용암 거인의 팔은 손 앞으로 — 전에는 벽(겨드랑이)으로 순간이동했다: 2026-11-10)
 		end
-	end, ev = { [2] = function(g) -- 표식이 한 점으로 빨려 들었다가 세로로 터진다
+	end, ev = { [2] = function(g) -- 빛이 한 점으로 빨려 들었다가 세로로 내리친다
 		local m = g.s.ex
 		if not m or m.dead >= 0 then
 			return
 		end
-		local k = m.mark
-		m.mark = 0
-		m.mkOut = (m.mkOut or 0) + 1 -- (종결은 burst를 부르지 않는다 — 박힌 조각을 비우는 기록만)
 		local mx, head = g.spot(m, 8)
 		g.fx.ring(mx, head, 26, 3, g.tone, { squash = 1, back = false, life = 0.12 })
 		g.fx.cut(mx, head - 6, 76, 90, g.tone, { th = 6, life = 0.3, delay = 0.1 })
 		g.fx.ring(mx, m.y, 4, 30, g.tone, { delay = 0.1 })
 		g.after(0.1, function()
-			g.hurt(m, 20 + markW(k) * 8, { stop = 0.1 })
+			g.hurt(m, 20, { stop = 0.1, mark = true }) -- (2026-12-15 S774 — 그 전: 20 + 태운 표식의 세기 x 8)
 			g.shake(3, 0.15)
 			if m.dead >= 0 then
 				g.resetCd("rv_execute")
@@ -882,9 +832,6 @@ riven = {
 	onHit = function(g, m, dmg, o)
 		if not dmg or dmg == 0 or o.proc then
 			return
-		end
-		if o.mark then
-			mark(g, m)
 		end
 		if g.has("rv_clone") then
 			g.call("clone", m, dmg, o.mark == true) -- 분신이 반 박자 늦게 따라 벤다
@@ -954,15 +901,22 @@ riven = {
 					end
 					g.fx.cut(m.x, m.y - m.h - 8, 20, (g.rnd() - 0.5) * 120, g.tone, { life = 0.14, th = 2 })
 					g.hurt(m, ceil(dmg * CLONE.echo * (if i == 1 then CLONE.twin else 1)), { proc = true })
-					if marks and i == 0 then
-						mark(g, m)
-					end
 				end)
 			end
 		end,
 	},
 	-- 지금의 서버(1차 — sim/kit.luau)가 알리는 따로 나가는 타. o = { sx, sy(날아오는 자리) · land(닿은 순간에 부를 것) }
 	procs = {
+		-- 표식이 터진 타(2026-12-15 S774 — 서버 sim/room.luau Room:popMark): 터지는 그림과 함께 숫자
+		pop = function(g, m, o)
+			burst(g, m)
+			o.land()
+		end,
+		-- 표식 공명(3차 패시브 — 같은 날): 터진 자리(o.sx, o.sy)에서 둘레의 중독된 적에게 민트 번개 → 0.06초 뒤 숫자
+		reson = function(g, m, o)
+			g.fx.bolt(o.sx or m.x, o.sy or m.y, m.aimX or m.x, m.y - (m.h or 0) - bodyTall(m) / 2, g.tone, { jag = 4, life = 0.2 })
+			g.after(0.06, o.land)
+		end,
 		-- 잔영 베기(2026-10-30 리마스터 — 전에는 표창): 적 등 뒤(o.sx — 서버가 정한 떠나는 자리의 반대쪽)에 잔영이 나타나 벤다. o.hop = 앞의 잔영이 벤 뒤 다음 적으로(잔영 연격 — 조금 늦게)
 		star = function(g, m, o)
 			local function go()
@@ -988,7 +942,7 @@ riven = {
 			end
 		end,
 	},
-	-- 분신이 쓰러뜨렸을 때(서버 sim/caster.luau Caster:follow): 종결은 쓰러뜨리면 바로 다시 쓴다 — 분신이 마무리해도 같다(2026-12-12 S733)
+	-- 분신 · 늦게 터지는 표식이 쓰러뜨렸을 때(서버 sim/caster.luau Caster:follow): 종결은 쓰러뜨리면 바로 다시 쓴다 — 분신(2026-12-12 S733) · 표식(2026-12-15 S774)이 마무리해도 같다
 	cloneKill = function(g, id)
 		if id == "rv_execute" then
 			g.resetCd("rv_execute")

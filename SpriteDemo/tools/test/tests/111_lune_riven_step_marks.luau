@@ -1,3 +1,9 @@
+-- 「달의 계승자」 — 리븐의 표식 · 스미는 독 · 섬영(2026-12-15 S774 사용자 "표식을 … 그냥 각개로 생기자마자 터지는방식으로하자" → "1개로 픽스하고 게임에 넣자그럼":
+--  sim/room.luau Room:mark · popMark · poisoned · kitAfter, sim/caster.luau enter · follow, kits/riven.luau flash).
+--  보는 것(S774): ① 표식은 쌓이지 않고 POP_AT초 뒤 하나씩 터진다 — 그 타 피해의 core.pop(85%) · 같은 적에 둘이면 POP_GAP초 차례 · 월식 동안에도 하나
+--   ② 스미는 독: 리븐이 맞힌 적이 poisonT초 중독(맞은 기록에 psn) · 깊은 표식 = 중독된 적에게서 터지는 표식 + · 표식 공명 = 둘레의 중독된 적도 맞는다
+--   ③ 섬영: 중독된 적을 베면 다시 쓰기가 바로 돌아온다 · 같은 적은 3초 · 중독된 적이 없으면 되돌리지 않는다 · 등 뒤로 순간이동 · 연계 시계 ④ 월식: 섬영을 늘 되돌린다
+--  아래 줄들은 S774 전(연막 순보 · 표식을 터뜨리던 때)의 머리말:
 -- 「달의 계승자」 — 리븐 「섬영」(2026-10-30 리마스터 — 전에는 「연막 순보」)이 표식을 터뜨린 뒤의 표식 · 다시 쓰기 · 순간이동(sim/caster.luau의 enter · leave · room.luau의 Room:mark, kits/riven.luau의 flash).
 --  2026-10-29 사용자 제보(연막 순보 때): "연막순보를 썼을때 표식을 모두 터트리지만 표식이 남아있다고 표시되는 경우가 있습니다 그 이후로 다시 연막순보를 쓰면 표식이 터지는 이펙트는 있지만 데미지는 안들어갑니다"
 --  까닭: 터뜨린 타에 붙은 사출기(지금은 잔영 베기)가 그 적에게 표식을 새로 남기고 화면에 알렸는데, 스킬이 끝날 때 서버가 「묶음이 태운 표식」을 지우며 새 표식까지 지웠다.
@@ -18,7 +24,7 @@ local function setup(starOn: boolean)
 	local room = Room.new("hunt", SCENES.scenes.hunt, Random.new(7))
 	local h = Hero.new(1, "riven")
 	h.level = 60
-	h.skills = { rv_step = 10, rv_mark = 10, rv_star = 10 }
+	h.skills = { rv_step = 10, rv_mark = 10, rv_star = 10, rv_poison = 10 }
 	Hero.recalc(h)
 	h.hp = h.maxHp
 	h.x, h.y, h.dir = X, Y, 1
@@ -55,75 +61,186 @@ local function step(room, h, foe): (boolean, number, number?)
 	return told, hp0 - foe.hp, toldN
 end
 
--- ① 잔영 베기(사출기)가 늘 나갈 때(확률 100): 터뜨린 뒤 잔영이 새 표식을 남긴다 → 서버에도 있다
-do
-	COMBAT.kit.riven.toggle.chance = 100
-	local room, h, foe = setup(true)
-	room:mark(h, foe, { hits = {} })
-	expect(room:marksOf(h, foe) > 0, "처음 표식")
-	local told = step(room, h, foe)
-	expect(told, "터뜨린 타의 잔영이 새 표식을 남겨 화면에 알렸다")
-	expect(room:marksOf(h, foe) > 0, "화면에 알린 표식은 서버에도 남아 있다(전에는 스킬이 끝날 때 함께 지웠다)")
-	-- 다음 섬영(같은 적은 3초 뒤 — 그 사이는 터뜨려도 다시 쓰기를 되돌리지 않는다)은 그 표식을 진짜로 터뜨린다: 표식이 있을 때의 피해가 표식이 없을 때보다 크다
-	room.time += 3.1
-	h.x, h.dir = X, 1
-	local _, withMark = step(room, h, foe)
-	local room2, h2, foe2 = setup(true)
-	local _, noMark = step(room2, h2, foe2) -- 표식 없이(잔영은 터뜨리는 타가 아니라 베기에만 붙는다)
-	expect(noMark > 0, "표식이 없어도 베기는 맞는다 — " .. noMark)
-	expect(withMark > noMark * 1.2, ("두 번째 섬영은 남은 표식을 터뜨린다(피해 %.0f · 표식 없이 %.0f)"):format(withMark, noMark))
+-- 때가 된 「조금 뒤의 타」(Room:later — 표식이 터지는 것)를 푼다(Room:step의 그 자리와 같다). 돌려주는 것: 그 타들의 맞은 기록
+local function drain(room)
+	local res = { hits = {}, kills = {} }
+	if room.laters then
+		for i = #room.laters, 1, -1 do
+			local job = room.laters[i]
+			if room.time >= job.at then
+				table.remove(room.laters, i)
+				job.fn(res)
+			end
+		end
+	end
+	return res
+end
+local function sumOf(hits, mobId: number, kind: string?): number
+	local s = 0
+	for _, e in hits do
+		if e.mob == mobId and (kind == nil or e.proc == kind) then
+			s += e.dmg
+		end
+	end
+	return s
 end
 
--- ② 잔영 베기가 꺼져 있으면: 터뜨린 표식은 서버에서도 사라진다(화면에도 알리지 않는다)
+-- ① 표식은 쌓이지 않고 곧 하나씩 터진다(S774) — 그 타 피해의 core.pop(표식 Lv.10 = 100%)
 do
+	COMBAT.kit.riven.toggle.chance = 0
+	local CORE = COMBAT.kit.riven.core
+	eq(CORE.pop, 0.85, "표식이 터질 때 = 그 타 피해의 85%(사용자가 고른 값 — LUNE_PLAN S774)")
+	expect(CORE.crit == nil and CORE.eclipse == nil, "표식의 크리티컬 확률 + · 월식의 표식 둘은 없다")
 	local room, h, foe = setup(false)
-	room:mark(h, foe, { hits = {} })
-	local told = step(room, h, foe)
-	-- 베기(g.hit)는 표식을 남기지 않는 타 · 잔영이 없다 → 새 표식이 없다
-	expect(not told, "새 표식을 알리지 않았다")
-	eq(room:marksOf(h, foe), 0, "터뜨린 표식은 지워진다")
+	local c = room.caster
+	local a = c:actor(h)
+	a.out = { hits = {}, kills = {} }
+	expect(c:begin(h, "rv_step", 1, nil), "섬영 구간 1")
+	for _ = 1, 8 do -- (0.13초 — 섬영의 베기는 맞았고 표식은 아직 터지지 않았다: 맞은 때 + 0.14초)
+		room.time += SUB
+		c:sub(SUB)
+	end
+	local hit, told = 0, nil
+	for _, e in a.out.hits do
+		if e.mob == foe.id and not e.proc then
+			hit += e.dmg
+		end
+		if e.mob == foe.id and e.mark then
+			told = e.markN
+		end
+	end
+	expect(hit > 0, "섬영의 베기가 맞았다")
+	eq(told, 1, "맞은 기록에 표식 하나를 알렸다(화면 hitLink가 초승달 하나)")
+	eq(room:marksOf(h, foe), 0, "표식은 쌓이지 않는다")
+	eq(sumOf(drain(room).hits, foe.id, "pop"), 0, "0.14초 전에는 터지지 않는다")
+	room.time += 0.2
+	local pop = sumOf(drain(room).hits, foe.id, "pop")
+	expect(math.abs(pop / hit - CORE.pop) < 0.02, ("0.14초 뒤 터진다 — 그 타의 %.1f%%(%.0f / %.0f)"):format(pop / hit * 100, pop, hit))
+	-- 같은 적에 둘: POP_GAP(0.06)초 차례
+	local r2, h2, foe2 = setup(false)
+	r2:mark(h2, foe2, { hits = {} }, 100)
+	r2:mark(h2, foe2, { hits = {} }, 100)
+	r2.time += 0.15
+	eq(#drain(r2).hits, 1, "둘째 표식은 아직(0.15초)")
+	r2.time += 0.06
+	eq(#drain(r2).hits, 1, "둘째 표식은 0.06초 뒤")
+	-- 월식 동안에도 하나(S774 사용자 "1개로 픽스하고")
+	local r3, h3, foe3 = setup(false)
+	h3.skills.rv_eclipse = 10
+	Hero.recalc(h3)
+	local Buffs = req("ReplicatedStorage/shared/lune/sim/buffs")
+	Buffs.cast(h3, "rv_eclipse", r3.time)
+	expect(Buffs.has(h3, "rv_eclipse"), "월식이 걸렸다")
+	local out3 = { hits = { { mob = foe3.id } } }
+	r3:mark(h3, foe3, out3, 100)
+	eq(out3.hits[1].markN, 1, "월식 동안에도 표식 하나")
+	r3.time += 0.5
+	eq(#drain(r3).hits, 1, "월식 동안에도 터지는 것은 하나")
+	-- 표식 Lv.1 = 70%
+	local r4, h4, foe4 = setup(false)
+	h4.skills.rv_mark = 1
+	Hero.recalc(h4)
+	local r5, h5, foe5 = setup(false)
+	r4:mark(h4, foe4, { hits = {} }, 1000)
+	r5:mark(h5, foe5, { hits = {} }, 1000)
+	r4.time += 0.2
+	r5.time += 0.2
+	local lo, hi = sumOf(drain(r4).hits, foe4.id), sumOf(drain(r5).hits, foe5.id)
+	expect(math.abs(lo / hi - 0.7) < 0.02, ("표식 Lv.1은 Lv.10의 70%%(%.0f / %.0f)"):format(lo, hi))
 end
 
--- ③ 섬영: 다시 쓰기를 되돌린다 · 같은 적은 3초 · 등 뒤로 순간이동 · 연계(그림자 일격)
+-- ② 스미는 독: 리븐이 맞힌 적이 중독 · 깊은 표식 · 표식 공명
+do
+	local POISON = COMBAT.passive.rv_poison.fx
+	local room, h, foe = setup(false)
+	expect(not room:poisoned(h, foe), "맞히기 전에는 중독이 아니다")
+	local c = room.caster
+	local a = c:actor(h)
+	a.out = { hits = {}, kills = {} }
+	expect(c:begin(h, "rv_step", 1, nil), "섬영")
+	for _ = 1, 30 do
+		room.time += SUB
+		c:sub(SUB)
+	end
+	expect(room:poisoned(h, foe), "섬영에 맞은 적은 중독")
+	local psn = nil
+	for _, e in a.out.hits do
+		if e.mob == foe.id and e.psn then
+			psn = e.psn
+		end
+	end
+	eq(psn, POISON.poisonT, "맞은 기록에 중독의 초(psn)를 알렸다")
+	room.time += POISON.poisonT + 0.1
+	expect(not room:poisoned(h, foe), "poisonT초가 지나면 풀린다")
+	-- 배우지 않았으면 중독되지 않는다
+	local r2, h2, foe2 = setup(false)
+	h2.skills.rv_poison = nil
+	Hero.recalc(h2)
+	r2.caster:actor(h2).out = { hits = {}, kills = {} }
+	r2.caster:begin(h2, "rv_step", 1, nil)
+	for _ = 1, 30 do
+		r2.time += SUB
+		r2.caster:sub(SUB)
+	end
+	expect(not r2:poisoned(h2, foe2), "스미는 독을 배우지 않았으면 중독되지 않는다")
+	-- 깊은 표식: 중독된 적에게서 터지는 표식 +deep
+	local r3, h3, foe3 = setup(false)
+	h3.skills.rv_mark2 = 10
+	Hero.recalc(h3)
+	r3:mark(h3, foe3, { hits = {} }, 1000)
+	r3.time += 0.2
+	local plain = sumOf(drain(r3).hits, foe3.id)
+	foe3.poison = { [h3.id] = r3.time + 8 }
+	r3:mark(h3, foe3, { hits = {} }, 1000)
+	r3.time += 0.2
+	local deep = sumOf(drain(r3).hits, foe3.id)
+	expect(math.abs(deep / plain - (1 + COMBAT.passive.rv_mark2.fx.deep)) < 0.02, ("깊은 표식: 중독된 적에게서 %.2f배(%.0f / %.0f)"):format(deep / plain, deep, plain))
+	-- 표식 공명: 둘레 90의 중독된 적도 resonShare — 중독되지 않은 적은 맞지 않는다
+	local r4, h4, foe4 = setup(false)
+	h4.skills.rv_venom = 10
+	Hero.recalc(h4)
+	local near, far = r4.mobs[2], r4.mobs[3]
+	expect(near ~= nil and far ~= nil, "사냥터에 졸개가 셋 넘게 있다")
+	for _, m in { near, far } do
+		m.state, m.a, m.b, m.y = "idle", 0, 9000, Y
+		m.hp, m.maxHp = 1e12, 1e12
+	end
+	near.x, far.x = foe4.x + 50, foe4.x - 40
+	near.poison = { [h4.id] = r4.time + 8 }
+	r4:mark(h4, foe4, { hits = {} }, 1000)
+	r4.time += 0.2
+	local res = drain(r4)
+	local main, side = sumOf(res.hits, foe4.id, "pop"), sumOf(res.hits, near.id, "reson")
+	expect(side > 0 and math.abs(side / main - COMBAT.passive.rv_venom.fx.resonShare) < 0.02, ("표식 공명: 둘레의 중독된 적이 %.0f%%(%.0f / %.0f)"):format(side / main * 100, side, main))
+	eq(sumOf(res.hits, far.id), 0, "표식 공명: 중독되지 않은 적은 맞지 않는다")
+end
+
+-- ③ 섬영: 중독된 적을 베면 다시 쓰기를 되돌린다 · 같은 적은 3초 · 등 뒤로 순간이동 · 연계(그림자 일격)
 do
 	local room, h, foe = setup(false)
 	h.skills.rv_back = 10
 	Hero.recalc(h)
-	room:mark(h, foe, { hits = {} })
+	foe.poison = { [h.id] = room.time + 8 }
 	h.cds.rv_step = room.time + 3 -- (세계 world.luau가 쓴 순간 적는 것 — 여기서는 손으로)
 	step(room, h, foe)
-	eq(h.cds.rv_step, nil, "표식을 터뜨리면 섬영의 다시 쓰기가 바로 돌아온다")
+	eq(h.cds.rv_step, nil, "중독된 적을 베면 섬영의 다시 쓰기가 바로 돌아온다")
 	expect(h.x > foe.x, ("적의 등 뒤로 순간이동했다(나 %.0f · 적 %.0f)"):format(h.x, foe.x))
 	eq(h.dir, -1, "돌아서서 적을 본다")
 	expect((h.pass.link or -1) > room.time - 0.5, "그림자 일격: 순간이동한 뒤 연계 시계가 켜졌다(순간이동한 때 + 1초 — 시험은 그 뒤 1초를 돌렸다)")
-	-- 같은 적에게 곧바로 다시: 표식을 새로 얹어도 3초 안이면 되돌리지 않는다
-	room:mark(h, foe, { hits = {} })
+	-- 같은 적에게 곧바로 다시: 3초 안이면 되돌리지 않는다
 	h.cds.rv_step = room.time + 3
 	step(room, h, foe)
-	expect(h.cds.rv_step ~= nil, "같은 적은 3초 안에 다시 터뜨려도 다시 쓰기를 되돌리지 않는다")
-	-- 표식이 없으면 되돌리지 않는다
+	expect(h.cds.rv_step ~= nil, "같은 적은 3초 안에 다시 베어도 다시 쓰기를 되돌리지 않는다")
+	-- 중독된 적이 없으면 되돌리지 않는다
 	local room2, h2, foe2 = setup(false)
 	h2.cds.rv_step = room2.time + 3
 	local _, dmg = step(room2, h2, foe2)
-	expect(dmg > 0, "표식이 없어도 가까운 적에게 가서 벤다")
-	expect(h2.cds.rv_step ~= nil, "표식을 터뜨리지 않았으면 다시 쓰기 그대로")
+	expect(dmg > 0, "중독된 적이 없어도 가까운 적에게 가서 벤다")
+	expect(h2.cds.rv_step ~= nil, "중독되지 않은 적을 벴으면 다시 쓰기 그대로")
 end
 
--- ④ 표식 공명(2026-10-30 — 전에는 스미는 독): 섬영이 터뜨린 표식 둘레(90도트)의 다른 표식도 함께 터진다 · 월식 동안 섬영은 다시 쓰기를 늘 되돌린다
+-- ④ 월식: 섬영은 다시 쓰기를 늘 되돌린다
 do
-	local room, h, foe = setup(false)
-	h.skills.rv_venom = 10
-	Hero.recalc(h)
-	local near = room.mobs[2]
-	near.state, near.a, near.b, near.y = "idle", 0, 9000, Y
-	near.hp, near.maxHp = 1e12, 1e12
-	near.x = foe.x + 50
-	room:mark(h, foe, { hits = {} })
-	room:mark(h, near, { hits = {} })
-	step(room, h, foe)
-	expect(near.hp < 1e12, "표식 공명: 둘레의 표식도 함께 터져 피해를 받는다")
-	eq(room:marksOf(h, near), 0, "표식 공명: 함께 터진 표식은 사라진다")
-	-- 월식: 표식을 터뜨리지 않아도 되돌린다
 	local room2, h2, foe2 = setup(false)
 	h2.skills.rv_eclipse = 10
 	Hero.recalc(h2)
@@ -260,51 +377,3 @@ do
 	expect(not Kitset.skill("rv_cleave").anytime, "다른 스킬은 그대로 동작 중에는 못 쓴다")
 end
 
--- ⑤ 표식의 상한(2026-11-26 다섯 → 2026-12-15 S772 사용자 "그냥 표식을 12개까지 쌓이게해 … 극딜버프에선 15개" — 공방 design/combat.js PASSIVE.rv_mark2.marks · KIT1.riven.core.eclipse · sim/room.luau Room:mark):
---  월식이 아니면 열둘까지(깊은 표식) · 월식 동안은 한 번에 둘씩 열다섯까지 · 월식이 끝나도 쌓인 것을 줄이지 않는다
-do
-	local Buffs = req("ReplicatedStorage/shared/lune/sim/buffs")
-	local DEEP, ECLD = COMBAT.passive.rv_mark2.fx.marks, COMBAT.kit.riven.core.eclipse
-	eq(DEEP, 12, "깊은 표식: 열둘까지(S772 — 그 전 셋)")
-	eq(ECLD.cap, 15, "월식: 열다섯까지(S772 — 그 전 다섯)")
-	local room, h, foe = setup(false)
-	h.skills.rv_mark2 = 10
-	Hero.recalc(h)
-	for _ = 1, DEEP + 3 do
-		room:mark(h, foe, { hits = {} })
-	end
-	eq(room:marksOf(h, foe), DEEP, "월식이 아니면 표식은 열둘까지")
-	h.skills.rv_eclipse = 10
-	Buffs.cast(h, "rv_eclipse", room.time)
-	expect(Buffs.has(h, "rv_eclipse"), "월식이 걸렸다")
-	room:mark(h, foe, { hits = {} })
-	eq(room:marksOf(h, foe), DEEP + ECLD.add, "월식 동안은 한 번에 둘 — 열둘에서 열넷")
-	for _ = 1, 4 do
-		room:mark(h, foe, { hits = {} })
-	end
-	eq(room:marksOf(h, foe), ECLD.cap, "열다섯보다 많아지지 않는다")
-	h.buffs = {}
-	Buffs.init(h)
-	room:mark(h, foe, { hits = {} })
-	eq(room:marksOf(h, foe), ECLD.cap, "월식이 끝나도 쌓인 열다섯은 줄지 않는다")
-end
-
--- ⑥ (2026-12-15 S772 — 사용자 "근데 지금 리븐표식이 계속 그대로있는데" → "버그 고치고"): 터뜨린 타의 잔영이 남긴 새 표식은 「이번에 새로 붙은 수」만 남는다.
---  그 전: 서버가 터뜨린 표식을 스킬이 끝난 뒤(caster leave)에 지우는데, 그 사이 Room:mark가 아직 남은 옛 표식 위에 더해 셈해 잔영 하나가 표식을 가득 되살렸다(화면에는 터져도 그대로)
-do
-	local DEEP = COMBAT.passive.rv_mark2.fx.marks
-	COMBAT.kit.riven.toggle.chance = 100
-	local room, h, foe = setup(true)
-	h.skills.rv_mark2 = 10
-	Hero.recalc(h)
-	for _ = 1, DEEP + 2 do
-		room:mark(h, foe, { hits = {} })
-	end
-	eq(room:marksOf(h, foe), DEEP, "섬영 전 표식 열둘")
-	local told, dmg, toldN = step(room, h, foe)
-	expect(dmg > 0, "섬영이 맞았다")
-	expect(told, "터뜨린 타의 잔영이 새 표식을 남겨 화면에 알렸다")
-	local n = room:marksOf(h, foe)
-	expect(n >= 1 and n <= 2, ("터뜨린 뒤 남은 표식은 이번에 새로 붙은 것만 — %d(전에는 열둘이 그대로)"):format(n))
-	eq(toldN, n, "화면에 알린 수 = 서버의 수")
-end

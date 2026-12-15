@@ -274,8 +274,10 @@ do
 	b.x = 1400 -- 혼자 세운다
 	local first = strike(room, h, "rv_double", 1, nil)
 	expect(#first.hits == 1 and first.hits[1].mark == core.time and first.hits[1].crit == nil, "베기에 맞으면 표식 8초(처음 맞을 때는 표식이 없었다)")
-	expect(a.marks ~= nil and a.marks[h.id] == room.time + core.time, "졸개에 표식이 남는다")
-	-- 표식이 있는 적에게 치명타 30%: 피해 1.5배
+	-- 표식은 쌓이지 않는다 — 곧 하나씩 터진다(2026-12-15 S774 · 그 전: 졸개에 표식 8초가 남았다)
+	eq(room:marksOf(h, a), 0, "표식은 졸개에 남지 않는다(곧 터진다 — 시험 111)")
+	expect(room.laters ~= nil and #room.laters >= 1, "터질 표식이 줄에 섰다(Room:later)")
+	-- 표식으로 크리티컬 확률이 오르지 않는다(2026-12-15 S774 사용자 "크리티컬확률을 없애는방향으로" — 그 전: 표식이 있는 적에게 +30%)
 	--  크리티컬은 줄(숫자 하나)마다 따로 굴린다(타수 나누기 — 2026-10-14) — 줄마다 센다
 	local crits, n = 0, 0
 	for _ = 1, 600 do
@@ -290,15 +292,14 @@ do
 			expect(e.big == true, "치명타는 센 타로 뜬다")
 		end
 	end
-	expect(crits > n * 0.22 and crits < n * 0.38, ("표식이 있는 적에게 치명타 30%% — %d / %d"):format(crits, n))
-	-- 치명타의 피해: 같은 씨앗으로 견준다(표식이 없는 방과)
+	eq(crits, 0, ("표식을 거듭 남겨도 치명타가 없다(이 파일은 기본 확률 0) — %d / %d"):format(crits, n))
 	room.time += core.time + 1
 	local e2 = strike(room, h, "rv_double", 1, nil).hits[1]
-	expect(e2.crit == nil and e2.mark == core.time, "표식이 풀린 뒤에는 치명타가 없다(다시 남는다)")
-	-- 표식은 쓰러지면 지워진다
+	expect(e2.crit == nil and e2.mark == core.time, "맞을 때마다 표식을 알린다")
+	-- 쓰러지면 표식이 터지는 차례 · 중독도 지워진다
 	a.hp = 1
 	local dead = strike(room, h, "rv_double", 1, nil)
-	expect(#dead.kills == 1 and a.marks == nil, "쓰러진 졸개의 표식은 지워진다")
+	expect(#dead.kills == 1 and a.marks == nil and a.poison == nil and a.popAt == nil, "쓰러진 졸개의 표식 · 중독은 지워진다")
 
 	-- 그림자 표창: 40% 확률로, 가까운 다른 적에게(없으면 그 적에게) — 그 타 피해의 45%, 표식을 남긴다
 	local roomS, hS, aS, bS = arena("riven", { rv_star = 10, rv_mark = 10 })
@@ -316,7 +317,7 @@ do
 				toOther += 1
 			end
 			eq(list[1].dmg, math.max(1, math.floor(mains(out)[1].dmg * tg.share + 0.5)), "그 타 피해의 45%")
-			expect(list[1].mark == core.time and bS.marks ~= nil, "표창이 표식을 남긴다")
+			expect(list[1].mark == core.time and list[1].markN == 1, "표창이 표식을 남긴다(맞은 기록에 하나 — 곧 터진다)")
 		end
 	end
 	expect(stars > n * 0.32 and stars < n * 0.48, ("표창이 날아갈 확률 40%% — %d / %d"):format(stars, n))
