@@ -215,7 +215,7 @@ end
 --  sp = 이미 셈한 Hero.spec(내 상태를 보낼 때 한 번만 셈한다)
 function Hero.power(h, sp: any?): number
 	local s = sp or Hero.spec(h)
-	return math.floor(N.statAtk(s.main, s.sub, s.atk) * (1 + Passives.atkPct(h)) * (1 + Passives.sumOf(h, "final")) * (1 + Items.exOf(h, "dmg") / 100) * (1 + Items.exOf(h, "boss") / 100) * critExp(h) + 0.5) -- (장비 추가 옵션의 데미지 % — 2026-11-07: 버프가 아니라 늘 붙는 것이라 넣는다 · 무기의 보스 공격 시 데미지 % — 2026-12-16 S784: 메이플 전투력처럼 보스 데미지도 넣는다 · 실제 피해 = Room:bossMul)
+	return math.floor(N.statAtk(s.main, s.sub, s.atk) * (1 + Passives.atkPct(h)) * (1 + Passives.sumOf(h, "final")) * (1 + (Items.exOf(h, "dmg") + Items.exOf(h, "boss")) / 100) * critExp(h) + 0.5) -- (장비 추가 옵션의 데미지 % — 2026-11-07: 버프가 아니라 늘 붙는 것이라 넣는다 · 무기의 보스 데미지 % — 2026-12-16 S784: 메이플 전투력처럼 보스 데미지도 넣는다 · S787: 메이플처럼 데미지 %와 한 칸에 더한다 · 실제 피해 = Room:bossMul)
 end
 -- 피해의 셈이 쓰는 값(= 곱하기 전의 스탯 공격력). 그 위에 영혼(Kit.attack) · 버프(Buffs.dmg) · 패시브(Passives.atk)를 곱한다
 --  관리자의 시험용 피해 배율(h.dmgBoost — 저장하지 않는다)은 여기에만 곱한다: 보이는 전투력과 순위(Hero.power)는 그대로다
@@ -228,8 +228,8 @@ end
 function Hero.specView(h, spec: any?)
 	local sp = spec or Hero.spec(h)
 	local cc, cm = Passives.crit(h, false, nil, true)
-	local pct, fin, dmg, boss = Passives.atkPct(h), Passives.sumOf(h, "final"), Items.exOf(h, "dmg"), Items.exOf(h, "boss") -- (boss = 무기의 보스 공격 시 데미지 % — S784)
-	return { main = sp.main, sub = sp.sub, atk = sp.atk, k = (1 + pct) * (1 + fin) * (1 + dmg / 100) * (1 + boss / 100) * critExp(h), pct = pct, fin = fin, dmg = dmg, boss = boss, cc = cc, cm = cm, hpK = Kit.maxHp(h) }
+	local pct, fin, dmg, boss = Passives.atkPct(h), Passives.sumOf(h, "final"), Items.exOf(h, "dmg"), Items.exOf(h, "boss") -- (boss = 무기의 보스 데미지 % — S784 · 데미지 %와 한 칸에 더한다 — S787)
+	return { main = sp.main, sub = sp.sub, atk = sp.atk, k = (1 + pct) * (1 + fin) * (1 + (dmg + boss) / 100) * critExp(h), pct = pct, fin = fin, dmg = dmg, boss = boss, cc = cc, cm = cm, hpK = Kit.maxHp(h) }
 end
 
 -- 끼고 있는 방어구가 줄여 주는 피해 %(그 레벨의 몬스터에게 맞을 때)

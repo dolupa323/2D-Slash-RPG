@@ -348,17 +348,39 @@ do
 		end
 	end
 	expect(best < 0, ("보공 +10%%보다 센 줄이 없다(가장 가까운 것 %s — 보공을 그것으로 바꾸면 %+d)"):format(bestK, best))
-	-- 실제 피해: 보스를 칠 때 Room:bossMul에 x 1.10 · 보스가 아니면 1 · 연무장의 인형에도 보공만
+	-- 실제 피해: 보스를 칠 때 Room:bossMul에 x 1.10(다른 데미지 %가 없을 때) · 보스가 아니면 1 · 연무장의 인형에도 보공만
 	local Room = req("ReplicatedStorage/shared/lune/sim/room")
+	local Buffs = req("ReplicatedStorage/shared/lune/sim/buffs")
 	local boss, mob = { def = { boss = true } }, { def = {} }
 	local field, dojo = { scene = {} }, { scene = { dojo = true } }
 	hb.equip.weapon.ex = {}
 	local m0 = Room.bossMul(field, hb, boss)
 	hb.equip.weapon.ex = { { k = "boss", v = 10 } }
 	local m1 = Room.bossMul(field, hb, boss)
-	expect(math.abs(m1 / m0 - 1.10) < 1e-9, ("보스: 보정 x 1.10(%.3f → %.3f)"):format(m0, m1))
+	expect(math.abs(m1 / m0 - 1.10) < 1e-9, ("보스(다른 데미지 %% 없음): 보정 x 1.10(%.3f → %.3f)"):format(m0, m1))
 	eq(Room.bossMul(field, hb, mob), 1, "보스가 아닌 졸개에게는 그대로")
 	expect(math.abs(Room.bossMul(dojo, hb, mob) - 1.10) < 1e-9, "연무장의 인형에는 보공만 x 1.10")
+	-- 메이플식(2026-12-16 S787 사용자 "메이플식으로바꾸고 … 데미지=보스 공격시 데미지 … 데미지는 사냥에서도 적용이되는거고 보스 공격시 데미지는 보스에서만"):
+	--  보공은 데미지 %와 한 칸에 더한다 — 데미지 20% + 보공 10% = 보스에게 x 1.30(따로 곱하면 1.32) · 졸개에게 x 1.20
+	hb.equip.hat.ex = { { k = "dmg", v = 20 } }
+	local dmgMul = Buffs.dmg(hb)
+	expect(math.abs(dmgMul - 1.20) < 1e-9, ("(준비) 데미지 20%% = x 1.20(%.3f)"):format(dmgMul))
+	local onBoss = dmgMul * Room.bossMul(field, hb, boss) / m0 -- (m0 = 직업의 보스 보정 — 보공과 상관없는 몫)
+	expect(math.abs(onBoss - 1.30) < 1e-9, ("보스에게: 데미지 20%% + 보공 10%% = x 1.30 — 한 칸에 더한다(%.4f)"):format(onBoss))
+	expect(math.abs(dmgMul * Room.bossMul(field, hb, mob) - 1.20) < 1e-9, "졸개에게: 데미지 20%만 x 1.20(보공은 보스에서만)")
+	expect(math.abs(dmgMul * Room.bossMul(dojo, hb, mob) - 1.30) < 1e-9, "연무장의 인형에게도 x 1.30")
+	local Pd = Hero.power(hb)
+	local withBoss = hb.equip.weapon
+	local bare = table.clone(withBoss)
+	bare.ex = {}
+	hb.equip.weapon = bare
+	local Pn = Hero.power(hb)
+	local pre2 = ItemInfo.wearDiff(withBoss, bare, Hero.specView(hb), cls, hb.equip)
+	expect(math.abs(Pd / Pn - 1.30 / 1.20) < 0.002, ("전투력도 한 칸에: 데미지 20%%일 때 보공 10%% = x 1.30/1.20(%d → %d)"):format(Pn, Pd))
+	expect(math.abs(pre2 - (Pd - Pn)) <= 1, ("상세의 「장착하면 전투력」도 한 칸에 %+d = 실제 %+d"):format(pre2, Pd - Pn))
+	hb.equip.weapon = withBoss
+	hb.equip.hat.ex = {}
+	hb.equip.weapon.ex = { { k = "boss", v = 10 } }
 	hb.equip.weapon.broken = true
 	expect(math.abs(Room.bossMul(field, hb, boss) - m0) < 1e-9, "부서진 무기의 보공은 쳐 주지 않는다")
 end

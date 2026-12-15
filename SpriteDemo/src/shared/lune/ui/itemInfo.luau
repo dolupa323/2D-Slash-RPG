@@ -72,12 +72,12 @@ function I.wearDiff(it, worn, sp, cls: string?, equip: any?): number
 	local raw
 	if sp.pct and sp.fin and sp.dmg and sp.cc and sp.cm then
 		local function k(fin, dmg, cc, cm, boss)
-			return (1 + sp.pct) * (1 + fin) * (1 + dmg / 100) * (1 + boss / 100) * (1 + math.clamp(cc, 0, 100) / 100 * (cm - 1))
+			return (1 + sp.pct) * (1 + fin) * (1 + (dmg + boss) / 100) * (1 + math.clamp(cc, 0, 100) / 100 * (cm - 1)) -- (보스 데미지 %는 데미지 %와 한 칸에 더한다 — 2026-12-16 S787 메이플식 · 서버 Hero.power와 같다)
 		end
 		local boss0 = sp.boss or 0 -- (무기의 보스 공격 시 데미지 % — 2026-12-16 S784 · 옛 서버의 표에는 없다)
 		raw = now * k(sp.fin + dx("final") / 100, sp.dmg + dx("dmg"), sp.cc + dx("crit"), sp.cm + dx("critDmg") / 100, boss0 + dx("boss")) - was * k(sp.fin, sp.dmg, sp.cc, sp.cm, boss0)
 	else
-		local mul = (1 + dx("dmg") / 100) * (1 + dx("final") / 100) * (1 + dx("boss") / 100)
+		local mul = (1 + (dx("dmg") + dx("boss")) / 100) * (1 + dx("final") / 100)
 		raw = (now * mul - was) * sp.k
 	end
 	return math.sign(raw) * math.floor(math.abs(raw) + 0.5)
