@@ -44,7 +44,7 @@ local function echoCut(g, m, o)
 	local big, tone = g.sk("ax_echo4") > 0, g.tone
 	g.after(ECHO + g.s.echoN * GAP, function()
 		local dir = g.dir
-		local mx, my = m.x, m.y - (m.h or 16) / 2
+		local mx, my = (m.aimX or m.x), m.y - (m.h or 16) / 2
 		local sc = if m.boss then 1.6 else 1
 		g.fx.cut(mx, my, (if big then 60 else 48) * sc, -dir * 55, tone, { th = if big then 6 else 5, life = 0.2 })
 		g.fx.shards(mx, my, 3, tone, { kind = "tri", up = 40, speed = 60, dir = dir, spread = 0.6, life = 0.3 })
@@ -85,7 +85,7 @@ local function slam(g)
 		end
 	end
 	for _, m in g.mobs() do
-		local d = abs(m.x - x)
+		local d = abs((m.aimX or m.x) - x)
 		if not center[m] and d <= reach and abs(m.y - y) <= 30 then
 			g.after(max(1, floor((d - 10) / 15)) * 0.05, function()
 				g.hurt(m, 3, { lift = 150, stun = stun })
@@ -200,7 +200,7 @@ local function pulse(g)
 		end
 	end
 	for _, m in g.mobs() do
-		local dx, dy = m.x - x, m.y - m.h - y
+		local dx, dy = (m.aimX or m.x) - x, m.y - m.h - y
 		if abs(dx) > RX or dy < -PULSE.up or dy > PULSE.down then
 			continue -- 층을 가리지 않는다: 범위 안이면 위층 · 아래층도 맞는다
 		end
@@ -210,7 +210,7 @@ local function pulse(g)
 			if m.dead >= 0 then
 				return
 			end
-			local mx, my, sc = m.x, m.y - m.h - (if m.boss then 20 else 8), if m.boss then 1.6 else 1
+			local mx, my, sc = (m.aimX or m.x), m.y - m.h - (if m.boss then 20 else 8), if m.boss then 1.6 else 1
 			for _, d in { -1, 1 } do
 				g.fx.slash(mx, my, d, 13 * sc, -62, 72, tone, { thick = 5 * sc, life = 0.24 }) -- 맞물리는 초승달 한 쌍
 			end
@@ -296,7 +296,7 @@ local function crack(g)
 	-- 판정은 여기 한 번: 맵의 모든 적 — 솟는 그림은 금이 닿는 차례로
 	for _, m in g.mobs() do
 		g.hurt(m, 12, { lift = 160, stop = 0.08 })
-		local mx, my = m.x, m.y
+		local mx, my = (m.aimX or m.x), m.y
 		local climb = y - my -- 다른 층(위면 +)
 		g.after(min(0.42, abs(mx - x0) / CRACK_SPEED), function()
 			if abs(climb) > 12 then
@@ -509,7 +509,7 @@ local function execute(g)
 	g.fx.ring(x, g.y, 3, 24 + lv * 8, tone, { life = 0.24 })
 	for _, m in g.hit(0, 42 + lv * 10, 44, 4, 12, { stop = 0.06 + lv * 0.02 }) do
 		local sc = if m.boss then 2 else 1
-		local mx, cy = m.x, m.y - m.h - 6 * sc
+		local mx, cy = (m.aimX or m.x), m.y - m.h - 6 * sc
 		g.fx.beam(mx, m.y, (6 + lv * 2) * sc, 90 + lv * 20, tone, { life = 0.3 })
 		g.fx.add(0.2, function(ctx, k)
 			poly(ctx, starPts(mx, cy, (9 + lv * 2) * sc * (1 - k * 0.6), 0.39 + k), if k < 0.5 then tone.w else tone.l)

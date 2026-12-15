@@ -73,9 +73,13 @@ function Cast:syncMobs(dt: number)
 		m.dead = if aliveMob(m) then -1 else 0
 		m.max = m.info.maxHp
 		-- 겨눌 자리(용암 거인의 팔 — 손 · 2026-11-10 · 서버 sim/caster.luau의 dress와 같다): 대상을 고르는 거리 · 그림 · 피해 숫자의 자리
-		local aim = LavaGim.aimAt(m.def, m.hp or m.info.hp or m.info.maxHp, m.info.maxHp)
+		local part = LavaGim.partAt(m.def, m.hp or m.info.hp or m.info.maxHp, m.info.maxHp)
+		local aim = part and part.aim
 		m.aimX = if aim then m.x + aim[1] else nil
 		m.aimTop = if aim then aim[2] else nil
+		-- 맞는 상자(서버 mob.hitBox — 지금 부위: 팔 전체 · 2026-12-15 S775 사용자 "용암거인 손이 있는부분이 히트박스라고 제발"): 아래 Cast:box · 날아가는 것이 그 상자로 본다
+		--  그 전: 화면은 몸(def.body 116점)을 보스의 자리(벽)에 두고 재서 맞은 그림 · 멈칫이 벽 끝 58점 안에서만 났다
+		m.partBox = part and part.box or nil
 		m.mark = m.mark or 0
 		m.markT = m.markT or 0
 		m.bind = max(0, (m.bind or 0) - dt)
@@ -142,7 +146,12 @@ function Cast:box(xa: number, xb: number, ya: number, yb: number)
 				hw, hh = m.def.body[1] / 2 + 1, m.def.body[2]
 				y -= (m.def.lift or 0) + (m.alt or 0)
 			end
-			if m.x + hw > xa and m.x - hw < xb and y > ya and y - hh < yb then
+			local pb = m.partBox
+			if pb then -- 부위가 있는 보스(용암 거인의 팔): 서버 Room:mobsInBox의 hitBox와 같은 상자(위 syncMobs — 2026-12-15 S775)
+				if m.x + pb[1] <= xb and m.x + pb[2] >= xa and m.info.y - pb[3] >= ya and m.info.y - pb[4] <= yb then
+					out[#out + 1] = m
+				end
+			elseif m.x + hw > xa and m.x - hw < xb and y > ya and y - hh < yb then
 				out[#out + 1] = m
 			end
 		end
@@ -1051,7 +1060,7 @@ function Cast:update(dt: number)
 		local gone = false
 		if p.target then -- 쫓아가는 것: 닿으면 onReach
 			local tm = p.target
-			local tx, ty = tm.x, tm.y - tm.h - (if tm.boss then 14 else 7)
+			local tx, ty = tm.aimX or tm.x, tm.y - (tm.aimTop or (tm.h + (if tm.boss then 14 else 7))) -- (용암 거인의 팔: 손으로 — 서버 sim/caster.luau와 같다 · 2026-12-15 S775)
 			local d = sqrt((tx - p.x) ^ 2 + (ty - p.y) ^ 2)
 			if tm.dead >= 0 then
 				table.remove(shots, i)
@@ -1088,7 +1097,12 @@ function Cast:update(dt: number)
 			local boxUp, boxDown = p.up or p.h / 2, if p.up then p.down or 6 else p.h / 2 -- (서버 sim/caster.luau와 같은 셈 — S732)
 			for _, m in self.mobView.mobs do
 				local hh = if m.boss then 26 else 12
-				if m.dead >= 0 or abs(m.x - p.x) > p.w / 2 + 7 or m.y - m.h < p.y - boxUp - 2 or m.y - m.h - hh > p.y + boxDown then
+				local pb = m.partBox
+				if pb then -- 용암 거인의 팔: 서버와 같은 부위 상자(2026-12-15 S775)
+					if m.dead >= 0 or m.x + pb[1] > p.x + p.w / 2 or m.x + pb[2] < p.x - p.w / 2 or m.y - pb[3] < p.y - boxUp - 2 or m.y - pb[4] > p.y + boxDown then
+						continue
+					end
+				elseif m.dead >= 0 or abs(m.x - p.x) > p.w / 2 + 7 or m.y - m.h < p.y - boxUp - 2 or m.y - m.h - hh > p.y + boxDown then
 					continue
 				end
 				local was = p.hitSet[m]
@@ -1199,7 +1213,7 @@ function Cast:draw()
 			continue
 		end
 		local sc = if m.boss then 2 else 1
-		local top, mx = R(m.y - m.h) - 13 * sc, R(m.x)
+		local top, mx = R(m.y - m.h) - 13 * sc, R(m.aimX or m.x) -- (용암 거인의 팔: 손 위 — 2026-12-15 S775)
 		if kit then
 			if kit.drawMarks then
 				kit.drawMarks(front, own.g, m, sc, true) -- (리븐: 뒤 차례에 새 표식을 받아 적고 · 여기 앞에 중독 · 머리 위 초승달 — 2026-12-15 S774)

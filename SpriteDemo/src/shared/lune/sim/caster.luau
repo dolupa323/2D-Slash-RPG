@@ -318,7 +318,42 @@ function Caster:context(a, id: string, lv: number, mates)
 	--  다시 쓰기 없음은 어디서나(2026-11-10 — 11-09의 「사냥터에서만」을 거뒀다). 보스에게는 백귀야행이 1/4이라(위 mob · CAST의 share) 따로 막지 않는다
 	-- firing = 이 판을 시작한 순간의 사출기(무니의 모드 — 2026-11-19 검토): 세기(unit)를 시작할 때의 모드로 셈하므로 킷이 읽는 g.toggle도 그 판 동안은 같은 값이어야 한다 —
 	--  그 전에는 달빛 치유를 「가호」로 시작하고 0.17초 안에 「검」으로 바꾸면 치유의 세기(0)로 응징을 쳐 피해가 1이었다
-	return { id = id, lv = lv, firing = Kit.firing(a.hero), kind = if def.type == "mob" or def.type == "boss" then def.type else nil, mob = def.mob, unit = if self.probe then 1 else unitOf(a.hero, id, lv), lines = if self.probe or lv > 0 then 1 else Caster.lines(id), mates = mates }
+	-- hits = 한 번 쓸 때 붙어 있는 적 한 마리가 맞는 타의 수(빈 방에서 잰 것 — 아래 overkill이 쓰러뜨린 타에 남은 타의 숫자를 잇는다 · 2026-12-15 S775)
+	return { id = id, lv = lv, firing = Kit.firing(a.hero), kind = if def.type == "mob" or def.type == "boss" then def.type else nil, mob = def.mob, unit = if self.probe then 1 else unitOf(a.hero, id, lv), lines = if self.probe or lv > 0 then 1 else Caster.lines(id), hits = if self.probe or lv > 0 then nil else floor(Caster.profile(id, 0).hits + 0.5), mates = mates }
+end
+
+-- 쓰러뜨린 타에 그 판의 남은 타의 숫자를 잇는다(메이플처럼 — 2026-12-15 S775 사용자 "계속 사냥터 몹을 잡으면 무영섬 3번의 데미지 출력만 나온다고"):
+--  한 번 쓸 때 한 적에게 N타인 스킬(ctx.hits — 무영 섬 3타 x 3줄 = 스킬 창 「9번에 나눠」)이 앞의 타에 적을 쓰러뜨리면 뒤의 타는 칠 적이 없어
+--  그 타의 줄만 떴다(사냥터의 몬스터는 거의 첫 타에 쓰러진다 — 무영 섬은 9개가 아니라 3개).
+--  → 쓰러뜨린 타의 칸(out.hits)에 남은 타의 줄을 more · moreCrits로 붙인다 — 보이기만 한다(쓰러진 적에게 피해를 더 넣지 않는다 · 경험치 · 처치 · 표식 · 분신은 그대로).
+--  줄의 값은 그 타와 같은 셈(그 타의 크리티컬 전 피해를 줄마다 흔들어 나누고 · 크리티컬은 줄마다 그 확률로 따로) — 굴림은 방의 lineRng(피해를 굴리는 차례는 그대로)
+local function overkill(room, a, ctx, m, dmg: number, dead: boolean, critChance: number, critMul: number)
+	ctx.hitOn = ctx.hitOn or setmetatable({}, { __mode = "k" })
+	local n = (ctx.hitOn[m] or 0) + 1
+	ctx.hitOn[m] = n
+	if not dead or n >= ctx.hits or not a.out then
+		return
+	end
+	local e = nil
+	for i = #a.out.hits, 1, -1 do
+		if a.out.hits[i].mob == m.id then
+			e = a.out.hits[i]
+			break
+		end
+	end
+	if not e then
+		return
+	end
+	room.lineRng = room.lineRng or Random.new()
+	local more, crits = {}, {}
+	for _ = n + 1, ctx.hits do
+		for _, d in Lines.split(dmg, max(1, ctx.lines or 1), room.lineRng) do
+			local c = critChance > 0 and room.lineRng:NextNumber(0, 100) < critChance
+			more[#more + 1] = if c then max(1, floor(d * critMul + 0.5)) else d
+			crits[#crits + 1] = c -- (크리티컬이 아닌 줄도 false로 채운다 — 통신이 빈 번호를 글자로 바꾸지 않게: S734)
+		end
+	end
+	e.more, e.moreCrits = more, crits
 end
 
 -- 졸개 하나에게 몫 w의 타. 맞았으면 true(landed에 적는다)
@@ -393,6 +428,9 @@ function Caster:strike(a, m, w: number, o, landed): boolean
 	local dead, dealt = room:strike(hero, m, dmg, if o.kb then hero.x else m.x, ctx.mates, a.out, extra, if o.proc then nil else ctx.lines, if perLine then { chance = critChance, mul = critMul } else nil) -- 타수 나누기: 사출기처럼 따라 나가는 타는 한 줄
 	room.noteSkill = noteWas
 	m.dead = if dead then 0 else -1
+	if not o.proc and not ctx.echo and (ctx.hits or 0) > 1 then
+		overkill(room, a, ctx, m, dmg, dead, if perLine then critChance else 0, critMul) -- 쓰러뜨렸으면 남은 타의 숫자를 잇는다(위 overkill — 2026-12-15 S775)
+	end
 	if dead then
 		m.cracks, m.bind, m.rend, m.stun, m.mark = 0, 0, 0, 0, 0
 	end
@@ -1179,7 +1217,7 @@ function Caster:sub(h: number)
 		p.t += h
 		if p.target then -- 쫓아가는 것: 닿으면 onReach
 			local tm = p.target
-			local tx, ty = tm.x, tm.y - (if tm.def.boss then 14 else 7)
+			local tx, ty = tm.aimX or tm.x, tm.y - (tm.aimTop or (if tm.def.boss then 14 else 7)) -- (부위가 있는 보스 — 용암 거인의 팔: 손으로 날아간다 · 2026-12-15 S775 · 그 전: 벽)
 			local d = sqrt((tx - p.x) ^ 2 + (ty - p.y) ^ 2)
 			if not aliveMob(tm) then
 				table.remove(shots, i)
@@ -1221,7 +1259,14 @@ function Caster:sub(h: number)
 				if m.def.body then
 					hw, up, hh = m.def.body[1] / 2 + 1, (m.def.lift or 0) + (m.alt or 0), m.def.body[2]
 				end
-				if not aliveMob(m) or abs(m.x - p.x) > p.w / 2 + hw or m.y - up < p.y - boxUp - 2 or m.y - up - hh > p.y + boxDown then
+				local hb = m.hitBox
+				if hb ~= nil then
+					-- 맞는 곳이 따로 정해진 보스(용암 거인 — 지금 페이즈의 부위: 팔 전체 · sim/room.luau Room:mobsInBox와 같은 상자): 2026-12-15 S775 사용자 "용암거인 손이 있는부분이 히트박스라고 제발"
+					--  그 전: 날아가는 것만 몸(def.body 116점)을 보스의 자리(벽)에 두고 재서, 회전 낫 · 화염 해일 같은 것은 벽 끝 58점 안에 닿아야 맞았다
+					if not aliveMob(m) or hb == false or m.x + hb[1] > p.x + p.w / 2 or m.x + hb[2] < p.x - p.w / 2 or m.y - hb[3] < p.y - boxUp - 2 or m.y - hb[4] > p.y + boxDown then
+						continue
+					end
+				elseif not aliveMob(m) or abs(m.x - p.x) > p.w / 2 + hw or m.y - up < p.y - boxUp - 2 or m.y - up - hh > p.y + boxDown then
 					continue
 				end
 				local was = p.hitSet[m]

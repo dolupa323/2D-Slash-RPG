@@ -2026,13 +2026,27 @@ end
 local function alive(mob): boolean
 	return mob.state ~= "dead" and mob.state ~= "gone" and mob.state ~= "spawn"
 end
+-- 그 졸개를 겨눌 가로 자리: 부위가 있는 보스(용암 거인의 팔)는 손(mob.aimX — sim/caster.luau dress) · 아니면 몸의 자리(2026-12-15 S775 사용자 "용암거인 손이 있는부분이 히트박스라고 제발":
+--  소환수 · 사출기가 고르는 거리 · 날아가는 곳이 벽(보스의 자리)이라 소환수가 벽 끝까지 가서야 쳤다)
+local function aimOf(mob): number
+	if mob.aimX then
+		return mob.aimX
+	end
+	if mob.hitBox ~= nil then -- (아무도 2차 이상의 스킬을 쓰지 않아 caster가 아직 얹지 않았을 때 — 소환수만 싸우는 동안)
+		local aim = LavaGim.aimAt(mob.def, mob.hp, mob.maxHp)
+		if aim then
+			return mob.x + aim[1]
+		end
+	end
+	return mob.x
+end
 
 -- (x, y)에서 가장 가까운, 살아 있는 졸개(range 안 — except는 빼고). 사출기가 날아갈 곳을 찾는다
 function Room:nearestMob(x: number, y: number, range: number, except: any)
 	local best, bestD = nil, math.huge
 	for _, mob in self.mobs do
 		if mob ~= except and alive(mob) and math.abs(mob.y - y) <= 60 then
-			local d = math.abs(mob.x - x)
+			local d = math.abs(aimOf(mob) - x)
 			if d <= range and d < bestD then
 				best, bestD = mob, d
 			end
@@ -2474,20 +2488,20 @@ function Room:stepPlaced(heroes, dt: number, events)
 			-- 소환 리퍼의 소환수(2026-12-01 — 공방 combat.js PLACED의 atk): 맡은 적이 range 안이면 제 공격을 친다. 초당 피해 = power x mul(= rate x POWER.dps) x 스킬 레벨 x 망령 지배 · 망령 숙련 —
 			--  한 번의 피해는 every초어치 · 치는 사이는 every ÷ (버프의 공격 속도 x 군주의 호령)이라 빨라진 만큼 초당 피해가 는다
 			local m = p.tg
-			if self.time >= p.next and (p.dashT or 0) <= 0 and m and alive(m) and math.abs(m.x - p.x) <= def.range and math.abs(m.y - p.y) <= 30 then
+			if self.time >= p.next and (p.dashT or 0) <= 0 and m and alive(m) and math.abs(aimOf(m) - p.x) <= def.range and math.abs(m.y - p.y) <= 30 then
 				p.next = self.time + def.every / (Buffs.haste(hero) * Kit.sumHaste(hero, p.skill))
-				local face = if m.x >= p.x then 1 else -1
+				local face = if aimOf(m) >= p.x then 1 else -1
 				-- 판정 = 그 공격의 그림이 화면에 놓이는 네모 그대로(2026-12-01 사용자 "크기랑 보이는 이펙트범위랑 똑같아야해" — 공방 combat.js PLACED의 fxW · fxH · fxOx · fxOy · fxScale):
 				--  그림을 놓는 자리 = shot 그 적의 가슴 · dive 소환수의 자리(그 적의 가슴 높이) · slash 소환수의 2도트 앞(그 적의 가슴 높이) · pillar 그 적의 발밑. 적은 가슴(발 위 12도트)이 그 네모 안이면 맞는다
 				local sc = def.fxScale or 1
-				local ax = if def.atk == "shot" or def.atk == "pillar" then m.x else p.x + (if def.atk == "slash" then face * 2 else 0)
+				local ax = if def.atk == "shot" or def.atk == "pillar" then aimOf(m) else p.x + (if def.atk == "slash" then face * 2 else 0)
 				local ay = if def.atk == "pillar" then m.y else m.y - 12
 				local xa, xb = ax - face * def.fxOx * sc, ax + face * (def.fxW - def.fxOx) * sc
 				local lo, hi = math.min(xa, xb) - 6, math.max(xa, xb) + 6
 				local top, bottom = ay - def.fxOy * sc - 6, ay + (def.fxH - def.fxOy) * sc + 6
 				local targets = { m }
 				for _, mob in self.mobs do
-					if mob ~= m and alive(mob) and mob.x >= lo and mob.x <= hi and mob.y - 12 >= top and mob.y - 12 <= bottom then
+					if mob ~= m and alive(mob) and aimOf(mob) >= lo and aimOf(mob) <= hi and mob.y - 12 >= top and mob.y - 12 <= bottom then
 						table.insert(targets, mob)
 					end
 				end
@@ -2552,7 +2566,7 @@ end
 --  (S752 2026-12-14 사용자 S751 「A좋다」 — 소환수는 리퍼 둘레에서만 사냥: 리퍼에게서 leash(240) 밖의 적은 맡지 않는다 · 넓은 사냥터는 빠르기만)
 --   그 전: 찾는 거리 420 ~ 520점 · 돌아오는 거리 520 ~ 620점(넓은 사냥터 마스터면 둘 다 +30%) — 화면(384점) 밖까지 맵 전체를 넷이 나눠 잡았다
 local function nearHero(def, hero, m): boolean
-	return math.abs(m.x - hero.x) <= def.leash and math.abs(m.y - hero.y) <= def.leash
+	return math.abs(aimOf(m) - hero.x) <= def.leash and math.abs(m.y - hero.y) <= def.leash
 end
 function Room:roamPick(p, hero, sight: number)
 	local def = p.def
@@ -2561,7 +2575,7 @@ function Room:roamPick(p, hero, sight: number)
 		return mark
 	end
 	local tg = p.tg
-	if tg and alive(tg) and math.abs(tg.x - p.x) <= sight * 1.2 and nearHero(def, hero, tg) then
+	if tg and alive(tg) and math.abs(aimOf(tg) - p.x) <= sight * 1.2 and nearHero(def, hero, tg) then
 		return tg
 	end
 	local taken = {}
@@ -2573,7 +2587,7 @@ function Room:roamPick(p, hero, sight: number)
 	local best, bestD = nil, sight * 2.5
 	for _, mob in self.mobs do
 		if alive(mob) then
-			local d0 = math.abs(mob.x - p.x) + math.abs(mob.y - p.y) * 0.5
+			local d0 = math.abs(aimOf(mob) - p.x) + math.abs(mob.y - p.y) * 0.5
 			if d0 <= sight and nearHero(def, hero, mob) then
 				local d = d0 + (if taken[mob] then sight else 0) -- (sight 안의 빈 적이 있으면 늘 그쪽으로)
 				if d < bestD then
@@ -2600,7 +2614,7 @@ function Room:roam(p, hero, dt: number)
 			local m = self:roamPick(p, hero, def.sight)
 			p.tg = m
 			if m then
-				tx, ty = m.x - (if m.x >= p.x then 1 else -1) * def.range * 0.7, m.y
+				tx, ty = aimOf(m) - (if aimOf(m) >= p.x then 1 else -1) * def.range * 0.7, m.y
 			else
 				if not p.wx or self.time >= (p.wanderAt or 0) then
 					p.wx, p.wanderAt = hero.x + self.rng:NextNumber(-def.wander, def.wander), self.time + def.roamEvery
@@ -2622,7 +2636,7 @@ function Room:roam(p, hero, dt: number)
 	else
 		local m = self:nearestMob(p.x, p.y, def.sight, nil)
 		if m then
-			tx, ty = m.x - (if m.x >= p.x then 1 else -1) * def.range * 0.6, m.y
+			tx, ty = aimOf(m) - (if aimOf(m) >= p.x then 1 else -1) * def.range * 0.6, m.y
 		else
 			if not p.wx or self.time >= (p.wanderAt or 0) then
 				p.wx, p.wanderAt = hero.x + self.rng:NextNumber(-def.wander, def.wander), self.time + def.roamEvery
@@ -3039,8 +3053,8 @@ function Room:kitAfter(hero, landed, x: number, y: number, sweep, power: number,
 				hero.pass.edge += 1
 				if hero.pass.edge % edge.every == 0 then
 					for _, o in self.mobs do
-						if alive(o) and math.abs(o.x - l.mob.x) <= edge.range + BODY_W and math.abs(o.y - l.mob.y) <= 20 then
-							self:proc(hero, o, l.dmg * edge.edge * edgeS, "edge", l.mob.x, l.mob.y - 8, mates, out)
+						if alive(o) and math.abs(aimOf(o) - aimOf(l.mob)) <= edge.range + BODY_W and math.abs(o.y - l.mob.y) <= 20 then
+							self:proc(hero, o, l.dmg * edge.edge * edgeS, "edge", aimOf(l.mob), l.mob.y - 8, mates, out)
 						end
 					end
 				end
@@ -3121,11 +3135,11 @@ function Room:kitAfter(hero, landed, x: number, y: number, sweep, power: number,
 			for _, l in landed do
 				if alive(l.mob) then
 					local base = l.dmg * tg.share * s * more * (1 + (if twoS > 0 then two.share * twoS else 0))
-					self:proc(hero, l.mob, base, "echo", l.mob.x, l.mob.y - 60, mates, out, { i = 0, up = bits })
+					self:proc(hero, l.mob, base, "echo", aimOf(l.mob), l.mob.y - 60, mates, out, { i = 0, up = bits })
 					if thirdS > 0 then
 						for _, o in self.mobs do
-							if o ~= l.mob and alive(o) and math.abs(o.x - l.mob.x) <= third.range + BODY_W and math.abs(o.y - l.mob.y) <= 20 then
-								self:proc(hero, o, base * third.share * thirdS, "splash", l.mob.x, l.mob.y, mates, out)
+							if o ~= l.mob and alive(o) and math.abs(aimOf(o) - aimOf(l.mob)) <= third.range + BODY_W and math.abs(o.y - l.mob.y) <= 20 then
+								self:proc(hero, o, base * third.share * thirdS, "splash", aimOf(l.mob), l.mob.y, mates, out)
 							end
 						end
 					end
@@ -3200,14 +3214,14 @@ function Room:kitAfter(hero, landed, x: number, y: number, sweep, power: number,
 						end
 						local roll = 1 + self.rng:NextNumber(-RULES.spread, RULES.spread) / 100
 						local dmg = power * tg.mul * (cd / tg.cd) * s * more * fit * roll * (if i == 0 then 1 else two.share * twoS)
-						local dirTo = if target.x >= src[1] then 1 else -1
-						local tx, ty = target.x, target.y
+						local dirTo = if aimOf(target) >= src[1] then 1 else -1
+						local tx, ty = aimOf(target), target.y
 						self:proc(hero, target, dmg, "shard", src[1], src[2], mates, out, { i = i, up = bits })
 						if thirdS > 0 then
 							-- 꿰뚫는다: 그 적 뒤(날아가는 쪽)의 적들
 							local behind = {}
 							for _, mob in self.mobs do
-								if mob ~= target and alive(mob) and (mob.x - tx) * dirTo > 0 and math.abs(mob.x - tx) <= third.range and math.abs(mob.y - ty) <= 30 then
+								if mob ~= target and alive(mob) and (aimOf(mob) - tx) * dirTo > 0 and math.abs(aimOf(mob) - tx) <= third.range and math.abs(mob.y - ty) <= 30 then
 									table.insert(behind, mob)
 								end
 							end

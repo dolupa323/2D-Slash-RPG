@@ -98,8 +98,8 @@ local function shade(g, t, fromX: number, land)
 		end
 		return
 	end
-	local side = if t.x >= fromX then 1 else -1
-	local x, tone = t.x + side * (if t.boss then 26 else 14), g.tone
+	local side = if (t.aimX or t.x) >= fromX then 1 else -1
+	local x, tone = (t.aimX or t.x) + side * (if t.boss then 26 else 14), g.tone
 	puff(g, x, t.y, 0.6)
 	for i = 0, 3 do
 		g.after(i * 0.035, function()
@@ -107,11 +107,11 @@ local function shade(g, t, fromX: number, land)
 		end)
 	end
 	g.after(0.08, function()
-		g.fx.cut(t.x, t.y - t.h - 10, 34, side * 42, tone, { th = 3, life = 0.18 })
-		g.fx.cut(t.x, t.y - t.h - 10, 22, -side * 30, tone, { th = 2, life = 0.14, delay = 0.03 })
-		g.fx.pop(t.x, t.y - t.h - 10, tone)
+		g.fx.cut((t.aimX or t.x), t.y - t.h - 10, 34, side * 42, tone, { th = 3, life = 0.18 })
+		g.fx.cut((t.aimX or t.x), t.y - t.h - 10, 22, -side * 30, tone, { th = 2, life = 0.14, delay = 0.03 })
+		g.fx.pop((t.aimX or t.x), t.y - t.h - 10, tone)
 		if t.psn and g.sk("rv_star4") > 0 then
-			g.fx.shards(t.x, t.y - t.h - 10, 6, tone, { kind = "tri", speed = 80 }) -- 잔영 폭발(중독된 적 — S774 · 그 전: 표식이 가득한 적)
+			g.fx.shards((t.aimX or t.x), t.y - t.h - 10, 6, tone, { kind = "tri", speed = 80 }) -- 잔영 폭발(중독된 적 — S774 · 그 전: 표식이 가득한 적)
 		end
 		if land then
 			land()
@@ -138,10 +138,10 @@ end
 local function behind(g)
 	local m = g.nearest(70, { front = true })
 	local side = g.dir
-	if m and blink(g, m.x + side * (if m.boss then 30 else 18)) then
+	if m and blink(g, (m.aimX or m.x) + side * (if m.boss then 30 else 18)) then
 		g.face(-side)
 	end
-	g.s.cx = if m then m.x else g.fwd(26)
+	g.s.cx = if m then (m.aimX or m.x) else g.fwd(26)
 end
 -- 섬영(2차 — 2026-10-30 리마스터 · 전에는 연막 순보: 화면의 표식을 모두 터뜨렸다): 표식이 있는 가장 가까운 적(STEP_RANGE 안 · 같은 층 · 그 적을 STEP_LOCK초 안에 터뜨린 적이 없는 것)에게
 --  순간이동해 등 뒤에서 X자로 벤다. 그 적의 표식을 터뜨리면(표식 수만큼 세다) 섬영의 다시 쓰기가 바로 돌아온다(서버 g.resetCd → 화면의 다시 쓰기도 지운다) → 다음 표식으로.
@@ -152,7 +152,7 @@ local function flash(g)
 	local lock, t, bd = g.s.lock, nil, STEP_RANGE
 	for _, m in g.mobs() do
 		if m.psn and abs(m.y - g.y) <= STEP_DY and (lock[m] or -1) <= g.clock then
-			local d = abs(m.x - g.x)
+			local d = abs((m.aimX or m.x) - g.x)
 			if d <= bd then
 				bd, t = d, m
 			end
@@ -163,8 +163,8 @@ local function flash(g)
 		local bs = STEP_NEAR
 		for _, m in g.mobs() do
 			if abs(m.y - g.y) <= STEP_DY then
-				local d = abs(m.x - g.x)
-				local sc = d + (if (m.x - g.x) * g.dir < -8 then 60 else 0)
+				local d = abs((m.aimX or m.x) - g.x)
+				local sc = d + (if ((m.aimX or m.x) - g.x) * g.dir < -8 then 60 else 0)
 				if d <= STEP_NEAR and sc <= bs then
 					bs, t = sc, m
 				end
@@ -173,8 +173,8 @@ local function flash(g)
 	end
 	g.s.st = t
 	if t then
-		local side = if t.x > g.x then 1 elseif t.x < g.x then -1 else g.dir
-		if blink(g, t.x + side * (if t.boss then 30 else 18)) then
+		local side = if (t.aimX or t.x) > g.x then 1 elseif (t.aimX or t.x) < g.x then -1 else g.dir
+		if blink(g, (t.aimX or t.x) + side * (if t.boss then 30 else 18)) then
 			g.face(-side)
 		else
 			g.face(side)
@@ -185,11 +185,11 @@ local function flash(g)
 end
 local function flashHit(g)
 	local t, tone = g.s.st, g.tone
-	local cx = if t then t.x else g.fwd(20)
+	local cx = if t then (t.aimX or t.x) else g.fwd(20)
 	g.fx.cut(cx, g.y - 9, 66, 30, tone, { th = 4 })
 	g.fx.cut(cx, g.y - 9, 66, -30, tone, { th = 4, delay = 0.04 })
 	if t and t.dead < 0 then
-		g.hitAt(t.x, t.y, 26, 28, 4, { stop = 0.05, mark = true }) -- 맞는 곳 = 그 적의 자리 둘레(2026-10-31 — 내 자리 · 보는 쪽과 상관없이: 옮겨 간 뒤 0.03초 사이에 움직여도 맞는다)
+		g.hitAt((t.aimX or t.x), t.y, 26, 28, 4, { stop = 0.05, mark = true }) -- 맞는 곳 = 그 적의 자리 둘레(2026-10-31 — 내 자리 · 보는 쪽과 상관없이: 옮겨 간 뒤 0.03초 사이에 움직여도 맞는다)
 	else
 		g.hit(-10, 40, 28, 4, 4, { stop = 0.05, mark = true })
 	end
@@ -213,7 +213,7 @@ local function flashRush(g)
 	local dir, x0 = g.dir, g.x
 	local list = {}
 	for _, m in g.mobs() do
-		if abs(m.y - g.y) <= 60 and (m.x - x0) * dir > -8 and abs(m.x - x0) <= RUSH_REACH then
+		if abs(m.y - g.y) <= 60 and ((m.aimX or m.x) - x0) * dir > -8 and abs((m.aimX or m.x) - x0) <= RUSH_REACH then
 			table.insert(list, m)
 		end
 	end
@@ -238,13 +238,13 @@ local function flashRush(g)
 			if m.dead >= 0 then
 				return
 			end
-			local side = if m.x >= g.x then 1 else -1
-			if blink(g, m.x + side * (if m.boss then 26 else 14)) then
+			local side = if (m.aimX or m.x) >= g.x then 1 else -1
+			if blink(g, (m.aimX or m.x) + side * (if m.boss then 26 else 14)) then
 				g.face(-side)
 			end
 			local y = m.y - m.h - 10
-			g.fx.cut(m.x, y, 42, side * (if i % 2 == 0 then -50 else 50), g.tone, { th = 4, life = 0.22 })
-			g.fx.pop(m.x, y, g.tone, { r = 5 })
+			g.fx.cut((m.aimX or m.x), y, 42, side * (if i % 2 == 0 then -50 else 50), g.tone, { th = 4, life = 0.22 })
+			g.fx.pop((m.aimX or m.x), y, g.tone, { r = 5 })
 			g.hurt(m, 4, { mark = true, stop = 0.03 })
 		end)
 	end
@@ -327,7 +327,7 @@ local function phantom(g)
 	local x0, y, dir, tone, cx = g.x, g.y, g.dir, g.tone, g.fwd(PH_REACH / 2)
 	local foes = {}
 	for _, m in g.mobs() do
-		local off = (m.x - x0) * dir
+		local off = ((m.aimX or m.x) - x0) * dir
 		if m.y - y <= 66 and y - m.y <= 72 and off > -8 and off <= PH_REACH - 8 then -- (칼자국을 긋는 적 = 맞는 곳의 적 — 아래 66 · 2026-11-05)
 			table.insert(foes, { m = m, off = off })
 		end
@@ -340,7 +340,7 @@ local function phantom(g)
 	local function cutFoe(k: number)
 		local m = foes[k].m
 		local ang = (if k % 2 == 1 then 1 else -1) * (30 + g.rnd() * 30)
-		local tx, ty = m.x, m.y - m.h - 10 + (g.rnd() - 0.5) * 8
+		local tx, ty = (m.aimX or m.x), m.y - m.h - 10 + (g.rnd() - 0.5) * 8
 		table.insert(cuts, { tx, ty, ang })
 		g.fx.cut(tx, ty, 54, ang, tone, { th = 3, life = 0.4 })
 	end
@@ -408,7 +408,7 @@ local function killStart(g)
 		return
 	end
 	local side = g.dir
-	if blink(g, m.x + side * (if m.boss then 30 else 16)) then
+	if blink(g, (m.aimX or m.x) + side * (if m.boss then 30 else 16)) then
 		g.face(-side)
 	end
 end
@@ -542,7 +542,7 @@ function cleaveRush(g)
 	-- 판정은 여기 한 번: 맵의 모든 적 — 적마다 짧은 X자 벤 자국은 그림만 차례로
 	for i, m in g.mobs() do
 		g.hurt(m, 12, { mark = true, stop = 0.1 })
-		local mx, my = m.x, m.y - (m.h or 16) / 2 - 4
+		local mx, my = (m.aimX or m.x), m.y - (m.h or 16) / 2 - 4
 		local t = min(0.4, (i - 1) * 0.025)
 		g.fx.cut(mx, my, 40, 35, tone, { th = 3, life = 0.18, delay = t })
 		g.fx.cut(mx, my, 40, -35, tone, { th = 3, life = 0.18, delay = t + 0.04 })
@@ -585,7 +585,7 @@ local function rvOriginStart(g)
 	g.dim(0.55, 2.4)
 	local foes = {}
 	for _, m in g.mobs() do
-		if (m.dead or -1) < 0 and abs(m.x - X) <= 200 and abs(m.y - Y) <= 140 then -- (m.dead: the server's live mobs carry no such field)
+		if (m.dead or -1) < 0 and abs((m.aimX or m.x) - X) <= 200 and abs(m.y - Y) <= 140 then -- (m.dead: the server's live mobs carry no such field)
 			table.insert(foes, m)
 		end
 	end
@@ -593,7 +593,7 @@ local function rvOriginStart(g)
 		g.after(RVO.from + i * RVO.gap, function()
 			local m = if #foes > 0 then foes[(i % #foes) + 1] else nil
 			local face = dir * (if i % 2 == 1 then -1 else 1)
-			local tx = if m then m.x else X + dir * RVO.spots[i + 1][1]
+			local tx = if m then (m.aimX or m.x) else X + dir * RVO.spots[i + 1][1]
 			local ty = if m then m.y - (m.h or 16) / 2 else Y + RVO.spots[i + 1][2]
 			local x = tx - face * 98 -- 빛줄기의 가운데가 그 적을 지난다
 			g.shade("dslash", 3, x, ty + 8, face, tone.l) -- 잔영(찌르기 직전의 자세 — 민트 실루엣)
@@ -691,14 +691,14 @@ local skills = {
 			local t = g.nearest(60, { front = true })
 			if t then
 				local spot = ({ { 14, 0 }, { -2, -24 }, { 10, -14 } })[g.s.n % 3 + 1]
-				local x, y = t.x + g.dir * spot[1], t.y + spot[2]
+				local x, y = (t.aimX or t.x) + g.dir * spot[1], t.y + spot[2]
 				local face = if spot[1] > 0 then -g.dir else g.dir
 				for i = 0, 2 do
 					g.after(i * 0.03, function()
 						g.shade("dslash", 4 + i * 2, x, y, face, g.tone.n)
 					end)
 				end
-				g.fx.cut(t.x, t.y - t.h - 8 - g.rnd() * 10, 22 + g.rnd() * 10, (g.rnd() - 0.5) * 140, g.tone, { life = 0.12, th = 2 })
+				g.fx.cut((t.aimX or t.x), t.y - t.h - 8 - g.rnd() * 10, 22 + g.rnd() * 10, (g.rnd() - 0.5) * 140, g.tone, { life = 0.12, th = 2 })
 			end
 		end } },
 		{ clip = "dslash", from = 11, fps = 24 }, -- 떼면 동작을 끝까지 마무리한다
@@ -853,7 +853,7 @@ riven = {
 			g.call("clone", m, dmg, o.mark == true) -- 분신이 반 박자 늦게 따라 벤다
 		end
 		if g.toggle and g.rnd() < (if g.sk("rv_star4") > 0 then 0.7 else 0.4) then
-			g.call("star", g.nearest(150, { from = m.x, ["not"] = m }) or m, false)
+			g.call("star", g.nearest(150, { from = (m.aimX or m.x), ["not"] = m }) or m, false)
 			if g.sk("rv_star2") > 0 then
 				g.call("star", m, true)
 			end
@@ -915,7 +915,7 @@ riven = {
 					if m.dead >= 0 then
 						return
 					end
-					g.fx.cut(m.x, m.y - m.h - 8, 20, (g.rnd() - 0.5) * 120, g.tone, { life = 0.14, th = 2 })
+					g.fx.cut((m.aimX or m.x), m.y - m.h - 8, 20, (g.rnd() - 0.5) * 120, g.tone, { life = 0.14, th = 2 })
 					g.hurt(m, ceil(dmg * CLONE.echo * (if i == 1 then CLONE.twin else 1)), { proc = true })
 				end)
 			end
@@ -930,7 +930,7 @@ riven = {
 		end,
 		-- 표식 공명(3차 패시브 — 같은 날): 터진 자리(o.sx, o.sy)에서 둘레의 중독된 적에게 민트 번개 → 0.06초 뒤 숫자
 		reson = function(g, m, o)
-			g.fx.bolt(o.sx or m.x, o.sy or m.y, m.aimX or m.x, m.y - (m.h or 0) - bodyTall(m) / 2, g.tone, { jag = 4, life = 0.2 })
+			g.fx.bolt(o.sx or (m.aimX or m.x), o.sy or m.y, m.aimX or m.x, m.y - (m.h or 0) - bodyTall(m) / 2, g.tone, { jag = 4, life = 0.2 })
 			g.after(0.06, o.land)
 		end,
 		-- 잔영 베기(2026-10-30 리마스터 — 전에는 표창): 적 등 뒤(o.sx — 서버가 정한 떠나는 자리의 반대쪽)에 잔영이 나타나 벤다. o.hop = 앞의 잔영이 벤 뒤 다음 적으로(잔영 연격 — 조금 늦게)
@@ -948,7 +948,7 @@ riven = {
 		--  (2026-12-12 S733: 2~4차 · 각성기의 타에도 · 분신마다 하나 — 둘째 분신(쌍영)의 것은 조금 더 늦게. 숫자의 자리는 client/lune/boot.luau의 Hits)
 		clone = function(g, m, o)
 			local function go()
-				g.fx.cut(m.x, m.y - m.h - 8, 20, (g.rnd() - 0.5) * 120, g.tone, { life = 0.14, th = 2 })
+				g.fx.cut((m.aimX or m.x), m.y - m.h - 8, 20, (g.rnd() - 0.5) * 120, g.tone, { life = 0.14, th = 2 })
 				o.land()
 			end
 			if o.i == 1 then

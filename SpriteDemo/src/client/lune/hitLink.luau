@@ -62,11 +62,24 @@ function Ops.bind(Net, d)
 				--  타수 나누기(sim/lines.luau): 한 타가 여러 줄(h.lines — 줄마다의 피해, 합 = h.dmg)로 오면 메이플처럼 한 줄씩 stagger초 사이로 rise점씩 위에 쌓여 뜬다(다다다다).
 				--   번쩍임 · 파편 · 멈칫은 첫 줄에, 쓰러지는 파편은 마지막 줄에. 데미지 소리는 줄마다
 				local lines = h.lines or { h.dmg }
+				-- 색: 보통의 타는 흰 숫자, 크리티컬만 때린 사람 직업의 밝은 색 숫자(사용자 2026-10-14: "크리티컬이 아닌 일반공격이 하얀색, 크리티컬이 뜨는게 색깔들어간 데미지 폰트") — 센 타도 크리티컬이 아니면 희다.
+				--  크리티컬은 줄마다 따로 굴린다(h.crits[몇째 줄] — 서버의 Room:strike). crits가 없으면 그 타 전체가 크리티컬인가(h.crit — 흘리기 · 쪼개지 않은 타)
+				local crits = table.create(#lines)
+				for i = 1, #lines do
+					crits[i] = if h.crits then h.crits[i] == true else h.crit == true
+				end
+				-- 쓰러뜨린 타에 이어 뜨는 남은 타의 줄(h.more — 서버 sim/caster.luau overkill · 2026-12-15 S775 사용자 "계속 사냥터 몹을 잡으면 무영섬 3번의 데미지 출력만 나온다고"):
+				--  메이플처럼 한 번 쓴 스킬의 줄이 다 뜬다(무영 섬 = 9개) — 보이기만 하는 숫자(피해는 쓰러뜨린 타까지)
+				if typeof(h.more) == "table" and #h.more > 0 then
+					lines = table.clone(lines)
+					for i, d in h.more do
+						lines[#lines + 1] = d
+						crits[#crits + 1] = typeof(h.moreCrits) == "table" and h.moreCrits[i] == true
+					end
+				end
 				local function land(line: number)
 					local first, last = line == 1, line == #lines
-					-- 색: 보통의 타는 흰 숫자, 크리티컬만 때린 사람 직업의 밝은 색 숫자(사용자 2026-10-14: "크리티컬이 아닌 일반공격이 하얀색, 크리티컬이 뜨는게 색깔들어간 데미지 폰트") — 센 타도 크리티컬이 아니면 희다.
-					--  크리티컬은 줄마다 따로 굴린다(h.crits[몇째 줄] — 서버의 Room:strike). crits가 없으면 그 타 전체가 크리티컬인가(h.crit — 흘리기 · 쪼개지 않은 타)
-					local crit = if h.crits then h.crits[line] == true else h.crit == true
+					local crit = crits[line] == true
 					local mine = by == state.myId
 					local a = actorOf(by)
 					local dir = if (m.aimX or m.x) >= (if a then a.x else state.body.x) then 1 else -1 -- 때린 쪽의 반대(번쩍임 · 숫자의 옆줄이 먼저 서는 쪽)

@@ -66,7 +66,8 @@ Gim.partOf = partOf
 
 -- 지금 부위의 겨눌 자리(2026-11-10 사용자 "용암거인 팔의 히트박스 문제야 … 손에있어야해 거기에 데미지가떠야하는거고"): 보스의 자리(벽)에서 { dx, 땅 위 top } — 부위가 없는 몬스터는 nil.
 --  남은 체력으로 부위를 고른다(화면 bossView의 이름 · 바와 같은 셈 — 화면은 서버의 ph를 모른다). 대상을 고르는 스킬의 거리 · 그림 · 피해 숫자의 자리가 이것을 쓴다(공방 weekboss.js gimmick.parts의 aim)
-function Gim.aimAt(def, hp: number, maxHp: number)
+-- 남은 체력으로 고른 지금 부위(설계의 parts 한 칸 — box · aim) · 부위가 없는 몬스터는 nil
+function Gim.partAt(def, hp: number, maxHp: number)
 	local G = def and def.story and def.story.gimmick
 	local parts = G and G.parts
 	if not parts or not maxHp or maxHp <= 0 then
@@ -79,6 +80,10 @@ function Gim.aimAt(def, hp: number, maxHp: number)
 		end
 		acc += parts[i].share
 	end
+	return pick
+end
+function Gim.aimAt(def, hp: number, maxHp: number)
+	local pick = Gim.partAt(def, hp, maxHp)
 	return pick and pick.aim
 end
 

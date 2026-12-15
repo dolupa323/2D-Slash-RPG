@@ -76,7 +76,7 @@ local function moon(g, list)
 		return
 	end
 	g.s.moonDone = true
-	g.play("ms_moon", "play", m.x, m.y, g.dir, {})
+	g.play("ms_moon", "play", (m.aimX or m.x), m.y, g.dir, {})
 	g.stop(0.12)
 	g.shake(1, 0.12)
 end
@@ -195,7 +195,7 @@ local function shard(g, x: number, y: number, t, o)
 		return
 	end
 	local tone = g.tone
-	local a = atan2(t.y - t.h - 8 - y, t.x - x)
+	local a = atan2(t.y - t.h - 8 - y, (t.aimX or t.x) - x)
 	local c, s = cos(a), sin(a)
 	local sword, pierce = g.sk("mn_shard4") > 0, g.sk("mn_shard3") > 0
 	g.shot({
@@ -220,7 +220,7 @@ local function shard(g, x: number, y: number, t, o)
 			end
 		end,
 		onHit = function(p, m)
-			g.fx.pop(m.x, m.y - m.h - 8, tone, { r = 4 })
+			g.fx.pop((m.aimX or m.x), m.y - m.h - 8, tone, { r = 4 })
 			if o and o.land then
 				o.land()
 				o.land = nil
@@ -346,7 +346,7 @@ local function ray(g) -- 월광선: 한 번 내지르면 굵은 빛줄기가 뻗
 		g.after(t, function()
 			for _, m in g.mobs() do
 				for i = 1, #pts - 1 do
-					if distSeg(m.x, m.y - m.h - 8, pts[i][1], pts[i][2], pts[i + 1][1], pts[i + 1][2]) < (if m.boss then 20 else 13) then
+					if distSeg((m.aimX or m.x), m.y - m.h - 8, pts[i][1], pts[i][2], pts[i + 1][1], pts[i + 1][2]) < (if m.boss then 20 else 13) then
 						g.hurt(m, 6, if t ~= 0 then {} else { stop = 0.05 })
 						break
 					end
@@ -507,7 +507,7 @@ local function fall(g)
 	local spots = {}
 	for _, m in g.mobs() do -- 판정은 여기 한 번: 맵의 모든 적
 		g.hurt(m, 10, { stop = 0.06 })
-		spots[#spots + 1] = { m.x, m.y - 6, abs(m.x - x) + abs(m.y - y) }
+		spots[#spots + 1] = { (m.aimX or m.x), m.y - 6, abs((m.aimX or m.x) - x) + abs(m.y - y) }
 	end
 	table.sort(spots, function(p, q)
 		return p[3] < q[3]
@@ -763,7 +763,7 @@ local SPARK = { { -8, -21 }, { 6, -31 }, { 9, -12 }, { -3, -36 } }
 local CRACK = { { 3, 6 }, { -2, 5 }, { 4, 6 }, { -1, 6 }, { 3, 7 } }
 local function drawPrison(ctx, g, m, sc: number, front: boolean)
 	local age = 10 - m.bind
-	local grow, x, y, tone = min(1, age * 4), m.x + (if m.bind < 1.2 then R(sin(g.clock * 46)) else 0), m.y - m.h + 2, g.tone
+	local grow, x, y, tone = min(1, age * 4), (m.aimX or m.x) + (if m.bind < 1.2 then R(sin(g.clock * 46)) else 0), m.y - m.h + 2, g.tone
 	if not front then
 		crystal(ctx, g.art.mn_crb, "prison", x, y, { sc = sc, grow = grow })
 		return
@@ -945,8 +945,8 @@ local skills = {
 					local m = g.nearest(150, { from = p.x })
 					if m then
 						p.at = 0
-						g.fx.bolt(p.x, p.y, m.x, m.y - m.h - 8, tone, { jag = 2, th = if woke then 3 else 2 })
-						g.fx.pop(m.x, m.y - m.h - 8, tone, { r = if woke then 7 else 5 })
+						g.fx.bolt(p.x, p.y, (m.aimX or m.x), m.y - m.h - 8, tone, { jag = 2, th = if woke then 3 else 2 })
+						g.fx.pop((m.aimX or m.x), m.y - m.h - 8, tone, { r = if woke then 7 else 5 })
 						g.hurt(m, 4, { proc = true })
 					end
 				end
@@ -1075,20 +1075,20 @@ local skills = {
 		local tone = g.tone
 		g.shake(3, 0.15)
 		for _, m in g.mobs() do
-			if abs(m.x - g.x) < 150 and abs(m.y - g.y) < 40 and g.bind(m, 10, "crystal") then
+			if abs((m.aimX or m.x) - g.x) < 150 and abs(m.y - g.y) < 40 and g.bind(m, 10, "crystal") then
 				m.prison = true
 				local sc, my = if m.boss then 2 else 1, m.y - m.h
-				g.fx.hex(m.x, my - 14 * sc, 36 * sc, 12 * sc, tone, { squash = 1, back = false, life = 0.25 })
+				g.fx.hex((m.aimX or m.x), my - 14 * sc, 36 * sc, 12 * sc, tone, { squash = 1, back = false, life = 0.25 })
 				for _, sd in { -1, 1 } do
 					for i = 1, 2 do
-						g.fx.spike(m.x + sd * (10 + i * 7) * sc, my, 8 * sc, (18 - i * 5) * sc, tone, { delay = 0.04 * i, life = 0.55, lean = sd * 3 })
+						g.fx.spike((m.aimX or m.x) + sd * (10 + i * 7) * sc, my, 8 * sc, (18 - i * 5) * sc, tone, { delay = 0.04 * i, life = 0.55, lean = sd * 3 })
 					end
 				end
 				g.after(0.25, function()
 					g.fx.add(0.18, function(ctx, k)
-						poly(ctx, starPts(m.x, my - 24 * sc, 18 * sc * (1 - k * 0.7), k), tone.w)
+						poly(ctx, starPts((m.aimX or m.x), my - 24 * sc, 18 * sc * (1 - k * 0.7), k), tone.w)
 					end)
-					g.fx.shards(m.x, my - 18 * sc, 10, tone, { kind = "tri", speed = 80, up = 60 })
+					g.fx.shards((m.aimX or m.x), my - 18 * sc, 10, tone, { kind = "tri", speed = 80, up = 60 })
 				end)
 			end
 		end
@@ -1258,7 +1258,7 @@ local mooni = {
 			shards(g, m)
 		elseif not g.toggle and g.sk("mn_shard") > 0 and g.clock - g.s.shardAt > 1.5 then -- 「가호」: 달빛 방울(그림 — 누가 얼마나 차는지는 서버 room.luau kitAfter) — 맞은 자리에서 방울이 떠올라 내 쪽으로 든다
 			g.s.shardAt = g.clock
-			g.fx.rise(m.x, m.y - 10, 4, g.tone, { w = 10, speed = 46, life = 0.6 })
+			g.fx.rise((m.aimX or m.x), m.y - 10, 4, g.tone, { w = 10, speed = 46, life = 0.6 })
 			g.fx.rise(g.x, g.y, 5, g.tone, { w = 14, life = 0.8 })
 			g.fx.ring(g.x, g.y, 2, 16, g.tone, { life = 0.3 })
 		end
@@ -1279,7 +1279,7 @@ local mooni = {
 			if m.prison and m.bind <= 0 then
 				m.prison = false
 				local sc, y, tone = if m.boss then 2 else 1, m.y - m.h, g.tone
-				local mx = m.x
+				local mx = (m.aimX or m.x)
 				g.fx.shards(mx, y - 18 * sc, 18, tone, { kind = "tri", speed = 130, up = 50 })
 				g.fx.shards(mx, y - 8 * sc, 8, tone, { kind = "mix", speed = 80, up = 90 })
 				g.fx.add(0.16, function(ctx, k)
@@ -1322,8 +1322,8 @@ local mooni = {
 	-- 서버가 정해 화면에 알리는 것(g.call)
 	calls = {
 		edge = function(g, m)
-			g.fx.ring(m.x, m.y - m.h - 8, 4, 26, g.tone, { squash = 0.6, back = false, life = 0.25 })
-			g.hitAt(m.x, m.y, 26, 28, 3, { proc = true })
+			g.fx.ring((m.aimX or m.x), m.y - m.h - 8, 4, 26, g.tone, { squash = 0.6, back = false, life = 0.25 })
+			g.hitAt((m.aimX or m.x), m.y, 26, 28, 3, { proc = true })
 		end,
 		shard = shard,
 	},

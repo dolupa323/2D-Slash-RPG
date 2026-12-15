@@ -102,10 +102,10 @@ end
 function Common.coilBind(ctx, g, m, sc: number, front: boolean)
 	local y, fade = m.y - m.h, math.min(1, m.bind * 2)
 	ctx:alpha(fade)
-	drawCoil(ctx, m.x, y, 9 * sc, 15 * sc, g.clock, g.tone, front)
+	drawCoil(ctx, (m.aimX or m.x), y, 9 * sc, 15 * sc, g.clock, g.tone, front)
 	if not front then
-		oval(ctx, m.x, m.y, 12 * sc, 3 * sc, g.tone.l, 1, 2, g.clock * 9)
-		oval(ctx, m.x, m.y, 9 * sc, 2 * sc, g.tone.n, 1, 2, -g.clock * 7)
+		oval(ctx, (m.aimX or m.x), m.y, 12 * sc, 3 * sc, g.tone.l, 1, 2, g.clock * 9)
+		oval(ctx, (m.aimX or m.x), m.y, 9 * sc, 2 * sc, g.tone.n, 1, 2, -g.clock * 7)
 	end
 	ctx:alpha(1)
 end
@@ -113,10 +113,10 @@ end
 -- 바인드가 걸리는 순간: 둘레에서 조여 드는 고리 둘 + 아래에서 위로 감아 오르는 빛
 function Common.bindCast(g, m)
 	local y, tone = m.y - m.h - (if m.boss then 14 else 7), g.tone
-	g.fx.ring(m.x, y, 34, 8, tone, { squash = 0.9, back = false, life = 0.3 })
-	g.fx.ring(m.x, y, 24, 6, tone, { squash = 0.9, back = false, life = 0.3, delay = 0.08 })
-	g.fx.aura(m.x, m.y, tone, { r = if m.boss then 18 else 10, h = if m.boss then 40 else 22 })
-	g.fx.shards(m.x, y, 6, tone, { kind = "dot", up = 60, speed = 50 })
+	g.fx.ring((m.aimX or m.x), y, 34, 8, tone, { squash = 0.9, back = false, life = 0.3 })
+	g.fx.ring((m.aimX or m.x), y, 24, 6, tone, { squash = 0.9, back = false, life = 0.3, delay = 0.08 })
+	g.fx.aura((m.aimX or m.x), m.y, tone, { r = if m.boss then 18 else 10, h = if m.boss then 40 else 22 })
+	g.fx.shards((m.aimX or m.x), y, 6, tone, { kind = "dot", up = 60, speed = 50 })
 end
 
 return Common

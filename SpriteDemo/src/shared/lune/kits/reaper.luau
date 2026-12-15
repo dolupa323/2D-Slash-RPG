@@ -41,7 +41,7 @@ local function advent(g)
 		g.fx.slash(x, y, dir, 150, -28, 208, DARK, { thick = 26, life = 0.45 })
 	end
 	for _, m in g.hitAt(x, g.y, 126, 70, 14 * (1 + 0.25 * nSum), { lift = 220 }) do
-		g.fx.rise(m.x, m.y - 6, 9, tone, { life = 1.2 })
+		g.fx.rise((m.aimX or m.x), m.y - 6, 9, tone, { life = 1.2 })
 	end
 end
 
@@ -175,7 +175,7 @@ local function parade(g)
 	-- 판정은 여기 한 번: 맵의 모든 적 — 할퀸 자국 · 뽑혀 나오는 영혼은 망령이 지나가는 차례로
 	for _, m in g.mobs() do
 		g.hurt(m, 12, { stop = 0.08 })
-		local mx, my = m.x, m.y - (m.h or 16) / 2 - 2
+		local mx, my = (m.aimX or m.x), m.y - (m.h or 16) / 2 - 2
 		g.after(min(0.6, abs(mx - x0) / PARADE_SPEED + 0.05), function()
 			for i = -1, 1 do
 				g.fx.cut(mx + i * 4, my, 20, 65, tone, { th = 2, life = 0.2, delay = (i + 1) * 0.03 })
@@ -370,7 +370,7 @@ end
 --  blood면 그 곁으로 핏방울 셋이 그림자 흡혈과 같은 핏빛 줄기로 따라 든다 → 닿는 순간 가슴에 핏빛 고리 · 분홍 알갱이(되찾은 체력 · 영혼 하나). 대수확은 넋만(blood = false)
 function harvestFx(g, m, blood: boolean)
 	local tone = g.tone
-	local mx, my = m.x, m.y - m.h - 10
+	local mx, my = (m.aimX or m.x), m.y - m.h - 10
 	local trail = {}
 	g.fx.ring(mx, my, 2, 9, if blood then BLOOD else tone, { life = 0.2 })
 	if blood then
@@ -496,7 +496,7 @@ local function roamSummon(g, p, dt: number)
 		local m, mark = p.tg, g.s.mark
 		if g.toggle and mark and mark.dead < 0 and near(mark) then
 			m = mark -- 지목(켜 둠): 리퍼가 마지막으로 친 적을 모두가 먼저
-		elseif not (m and m.dead < 0 and abs(m.x - p.x) <= S.sight * 1.2 and near(m)) then
+		elseif not (m and m.dead < 0 and abs((m.aimX or m.x) - p.x) <= S.sight * 1.2 and near(m)) then
 			m = nil
 			local taken = {}
 			for _, q in g.s.ghosts or {} do
@@ -517,7 +517,7 @@ local function roamSummon(g, p, dt: number)
 		end
 		p.tg = m
 		if m then
-			tx, ty = m.x - (if m.x >= p.x then 1 else -1) * S.range * 0.7, m.y
+			tx, ty = (m.aimX or m.x) - (if (m.aimX or m.x) >= p.x then 1 else -1) * S.range * 0.7, m.y
 		else -- 떠돈다
 			if p.wx == nil or g.clock >= p.wanderAt then
 				p.wx, p.wanderAt = g.x + (g.rnd() * 2 - 1) * S.wander, g.clock + S.roamEvery
@@ -608,12 +608,12 @@ local function sumStrike(g, m, o)
 	p.x += (o.sx - p.x) * 0.6 -- (서버의 자리 쪽으로 — 화면의 소환수가 조금 어긋나 있어도 그 적에게 붙는다)
 	p.y += (o.sy + 12 - p.y) * 0.6
 	p.tg, p.sw = m, sumSw(S)
-	p.face = o.face or (if m.x >= p.x then 1 else -1)
+	p.face = o.face or (if (m.aimX or m.x) >= p.x then 1 else -1)
 	local face = p.face
 	if S.atk == "shot" then -- 눈빛 탄: 눈에서 그 적에게 날아가(초당 320점) 닿을 때 숫자
 		local land = o.land
 		g.shot({ x = p.x + face * 6, y = p.y - S.hy + 2, life = 1.2, f = face, update = function(q, dt)
-			local dx, dy = m.x - q.x, m.y - 12 - q.y
+			local dx, dy = (m.aimX or m.x) - q.x, m.y - 12 - q.y
 			local d, st = math.sqrt(dx * dx + dy * dy), 320 * dt
 			if m.dead >= 0 or d <= st + 4 then
 				q.life = q.t
@@ -643,7 +643,7 @@ local function sumStrike(g, m, o)
 	elseif S.atk == "slash" then -- 십자 베기(fxScale배 — 0.5 → 0.75: 2026-12-01 사용자 "십자베기 크기 좀더 커야" · 십자의 가운데가 그 적에 온다 · 판정 = 이 그림의 네모: 서버 sim/room.luau · 2026-12-01 사용자 "기사 이펙트 십자 로 바꾸자" — 그 전: 초승달 베기)
 		playOf(g, S.fx, S.fxN, S.fxFps, p.x + face * 2, m.y - 12, face, S.fxScale)
 	else -- 달빛 기둥(리퍼의 색 · 그 적의 발밑에서 선다 — 2026-12-01 사용자 "군주 … 달빛기둥 vfx 를 리퍼색으로" · 그 전: 쌍고리 파동)
-		playOf(g, S.fx, S.fxN, S.fxFps, m.x, m.y, 1)
+		playOf(g, S.fx, S.fxN, S.fxFps, (m.aimX or m.x), m.y, 1)
 	end
 	if o.land then
 		o.land()
@@ -670,8 +670,8 @@ local function rpOriginStart(g)
 		end })
 	end
 	for _, m in g.mobs() do
-		if math.abs(m.x - g.x) <= 200 then
-			g.fx.rise(m.x, m.y, 5, tone, { w = 14, speed = 45, life = 1.2 })
+		if math.abs((m.aimX or m.x) - g.x) <= 200 then
+			g.fx.rise((m.aimX or m.x), m.y, 5, tone, { w = 14, speed = 45, life = 1.2 })
 		end
 	end
 	g.after(RPO.rise, function()
@@ -713,7 +713,7 @@ local skills = {
 	{ id = "rp_hook", key = "A", shot = 0.42, segs = { { clip = "slash", fps = 16, ev = { -- 갈고리 모양의 짧은 호 + 당기는 가는 줄
 		[4] = function(g)
 			local m = g.nearest(64, { front = true })
-			local tx = if m then m.x else g.fwd(50)
+			local tx = if m then (m.aimX or m.x) else g.fwd(50)
 			g.fx.cut((g.x + tx) / 2, g.y - 9, abs(tx - g.x), 0, g.tone, { th = 1, life = 0.18 })
 			g.fx.slash(tx + g.dir * 6, g.y - 10, -g.dir, 10, -70, 100, g.tone, { thick = 4, life = 0.2 })
 			g.hit(8, 64, 26, 4, 3, { pull = 170 })
@@ -759,7 +759,7 @@ local skills = {
 		{ clip = "sink", from = 0, to = 13, fps = 28, float = true },
 		{ clip = "drop", from = 9, to = 22, fps = 20, float = true, start = function(g)
 			local m = g.nearest(140)
-			g.teleport(if m then m.x - g.dir * 4 else g.fwd(70))
+			g.teleport(if m then (m.aimX or m.x) - g.dir * 4 else g.fwd(70))
 		end, ev = { [14] = function(g)
 			g.fx.ring(g.x, g.y, 6, 44, g.tone)
 			g.fx.slash(g.x - g.dir * 6, g.y - 4, g.dir, 34, 170, -10, g.tone, { thick = 8, life = 0.28 })
@@ -889,7 +889,7 @@ local more = {
 		g.shake(3, 0.15)
 		g.fx.ring(g.x, g.y, 6, 150, g.tone, { squash = 0.12, life = 0.45 })
 		for _, m in g.mobs() do
-			if abs(m.x - g.x) < 150 and abs(m.y - g.y) < 40 and g.bind(m, 10, "coil") then
+			if abs((m.aimX or m.x) - g.x) < 150 and abs(m.y - g.y) < 40 and g.bind(m, 10, "coil") then
 				bindCast(g, m)
 			end
 		end
@@ -911,8 +911,8 @@ local more = {
 			o = { proc = true },
 			update = function(p, dt)
 				for _, m in g.mobs() do
-					if not m.boss and m.bind <= 0 and abs(m.x - p.x) < 120 and abs(m.x - p.x) > 4 then
-						g.drag(m, m.x + (if p.x > m.x then 1 else -1) * 46 * dt)
+					if not m.boss and m.bind <= 0 and abs((m.aimX or m.x) - p.x) < 120 and abs((m.aimX or m.x) - p.x) > 4 then
+						g.drag(m, (m.aimX or m.x) + (if p.x > (m.aimX or m.x) then 1 else -1) * 46 * dt)
 					end
 				end
 			end,
@@ -968,7 +968,7 @@ local reaper = {
 	end,
 	onKill = function(g, m)
 		local gate = g.s.gate
-		local near = gate ~= nil and gate.t < gate.life and abs(gate.x - m.x) < 70
+		local near = gate ~= nil and gate.t < gate.life and abs(gate.x - (m.aimX or m.x)) < 70
 		g.call("soul", m, near)
 	end,
 	-- 화면: 이 리퍼가 적을 쓰러뜨렸다(boot.luau의 Hits → Cast:killed — 서버가 쓰러뜨린 사람을 알려 준다) → 넋 · 피가 빨려 든다(되찾는 체력은 서버가 처치 때)
@@ -1000,7 +1000,7 @@ local reaper = {
 		if not m or m.dead >= 0 or sumCount(g) <= 0 then
 			return
 		end
-		local x, y = R(m.x), R(m.y - (m.h or 0) - 16) + floor(g.clock * 3) % 2
+		local x, y = R((m.aimX or m.x)), R(m.y - (m.h or 0) - 16) + floor(g.clock * 3) % 2
 		ctx:style(g.tone.n)
 		ctx:rect(x - 2, y, 5, 1)
 		ctx:rect(x - 1, y + 1, 3, 1)
@@ -1012,7 +1012,7 @@ local reaper = {
 		soul = function(g, m, near)
 			harvestFx(g, m, true)
 			if near then
-				g.fx.rise(m.x, m.y - 6, 6, g.tone, { life = 0.9 }) -- (저승문 곁 — 영혼 둘)
+				g.fx.rise((m.aimX or m.x), m.y - 6, 6, g.tone, { life = 0.9 }) -- (저승문 곁 — 영혼 둘)
 			end
 		end,
 	},
@@ -1024,8 +1024,8 @@ local reaper = {
 		shade = function(g, m, o)
 			g.after(0.1, function()
 				local y = m.y - m.h - 12
-				g.fx.cut(m.x + 3, y, 36, 70, DARK, { th = 4, life = 0.2 })
-				g.fx.cut(m.x - 2, y, 24, -50, g.tone, { th = 2, life = 0.16, delay = 0.02 })
+				g.fx.cut((m.aimX or m.x) + 3, y, 36, 70, DARK, { th = 4, life = 0.2 })
+				g.fx.cut((m.aimX or m.x) - 2, y, 24, -50, g.tone, { th = 2, life = 0.16, delay = 0.02 })
 				if o.land then
 					o.land()
 				end

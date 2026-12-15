@@ -88,7 +88,7 @@ local function ember(g, x: number, y: number, t, hop: boolean?, side: number?, o
 		curl = 150 * sd,
 		draw = function(ctx, p)
 			if bird then
-				drawBird(ctx, p.x, p.y, 4, sign(t.x - p.x, 1), tone, p.t * 30)
+				drawBird(ctx, p.x, p.y, 4, sign((t.aimX or t.x) - p.x, 1), tone, p.t * 30)
 			else -- 작은 불티: 밝은 점과 짧은 꼬리
 				ctx:style(tone.n)
 				ctx:rect(R(p.x) - 1, R(p.y) - 1, 3, 3)
@@ -104,7 +104,7 @@ local function ember(g, x: number, y: number, t, hop: boolean?, side: number?, o
 				o.land()
 			end
 			if hop then
-				ember(g, p.x, p.y, g.nearest(110, { from = t.x, ["not"] = t }), false, -sd)
+				ember(g, p.x, p.y, g.nearest(110, { from = (t.aimX or t.x), ["not"] = t }), false, -sd)
 			end
 		end,
 	})
@@ -661,7 +661,7 @@ local function pagong(g)
 		g.fx.shards(px, py, 14, tone, flameWith({ speed = 220, up = 60 }))
 		end
 		for _, m in g.mobs() do
-			local mx, my = m.x, m.y
+			local mx, my = (m.aimX or m.x), m.y
 			pillar(g, mx, my, 16, 40 + (if m.boss then 30 else 0), { life = 0.5, seed = mx })
 			g.fx.shards(mx, my - (m.h or 16) / 2, 6, tone, flame)
 		end
@@ -1100,7 +1100,7 @@ local salamander = {
 		if g.toggle and g.clock - g.s.emberAt > 0.25 then
 			g.s.emberAt = g.clock
 			for i = 0, if hot(g) and g.sk("sl_ember2") > 0 then 1 else 0 do
-				g.call("ember", m.x, m.y - m.h - 10, g.nearest(130, { from = m.x, ["not"] = m }) or m, if i ~= 0 then -1 else 1)
+				g.call("ember", (m.aimX or m.x), m.y - m.h - 10, g.nearest(130, { from = (m.aimX or m.x), ["not"] = m }) or m, if i ~= 0 then -1 else 1)
 			end
 		end
 	end,
@@ -1190,7 +1190,7 @@ local salamander = {
 			ember(g, x, y, t, g.sk("sl_ember3") > 0, side)
 		end,
 		flame = function(g, m)
-			g.fx.shards(m.x, m.y - m.h - 8, 3, g.tone, flame)
+			g.fx.shards((m.aimX or m.x), m.y - m.h - 8, 3, g.tone, flame)
 			g.hurt(m, 1, { proc = true, quiet = true })
 		end,
 	},
@@ -1208,7 +1208,7 @@ local salamander = {
 			end
 		end,
 		flame = function(g, m, o)
-			g.fx.shards(m.x, m.y - m.h - 8, 3, g.tone, flame)
+			g.fx.shards((m.aimX or m.x), m.y - m.h - 8, 3, g.tone, flame)
 			o.land()
 		end,
 	},
