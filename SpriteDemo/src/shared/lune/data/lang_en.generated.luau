@@ -10004,5 +10004,7 @@ return {
 		["「{name}」 외 {n}개를 받았습니다 — 가방의 「캐시」 · 「칭호」 · 「기타」 탭"] = "Received '{1}' and {2} more — see the Bag's 'Cash', 'Title' and 'Etc' tabs",
 		["「{name}」 외 {n}개를 받았습니다 — 가방이 가득 차 「{item}」은(는) 상점의 「보관함」에"] = "Received '{1}' and {2} more — Bag full, so '{3}' went to the Shop's 'Locker'",
 		["가방과 보관함이 가득 찼다 — 자리를 비우고 다시 적어 주세요"] = "Your Bag and Locker are full. Make room and enter it again.",
+		["옵션을 재설정할 장비를 누르세요"] = "Click the gear to Reroll",
+		["가방의 「장비」 탭 · 장비 창의 장비 모두 된다"] = "Gear in the Bag's 'Equip' tab or the Equipment window both work",
 	},
 }

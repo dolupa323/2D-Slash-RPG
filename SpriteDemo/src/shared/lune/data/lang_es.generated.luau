@@ -10003,5 +10003,7 @@ return {
 		["「{name}」 외 {n}개를 받았습니다 — 가방의 「캐시」 · 「칭호」 · 「기타」 탭"] = "Recibiste '{1}' y {2} más: mira las pestañas 'Cash', 'Título' y 'Otros' del Inventario",
 		["「{name}」 외 {n}개를 받았습니다 — 가방이 가득 차 「{item}」은(는) 상점의 「보관함」에"] = "Recibiste '{1}' y {2} más: el Inventario está lleno, así que '{3}' fue al 'Casillero' de la Tienda",
 		["가방과 보관함이 가득 찼다 — 자리를 비우고 다시 적어 주세요"] = "Tu Inventario y tu Casillero están llenos. Haz espacio y vuelve a escribirlo.",
+		["옵션을 재설정할 장비를 누르세요"] = "Toca el equipo para Resortear",
+		["가방의 「장비」 탭 · 장비 창의 장비 모두 된다"] = "Sirve el equipo de la pestaña 'Equipo' del Inventario o de la ventana de Equipo",
 	},
 }

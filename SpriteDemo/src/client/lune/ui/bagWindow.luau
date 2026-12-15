@@ -34,6 +34,7 @@ local BMW = require(lune.data["bm.generated"]).shop.words -- 캐시 탭의 글(2
 local BM_QTY = (require(lune.data["bm.generated"]).rules.qty or {}).max or 100 -- 한 번에 여는 · 선물하는 가장 많은 수(2026-12-14 S753 — 공방 bm.js BM_RULES.qty)
 local Titles = require(lune.sim.titles) -- 칭호 탭(2026-12-05)
 local TitleList = require(script.Parent.titleList)
+local GearPick = require(script.Parent.gearPick) -- 윤슬 조각을 들고 장비를 누른다(2026-12-16 S786 — 메이플 환생의 불꽃처럼)
 
 local C = Ui.COLOR
 local D = Items.data
@@ -220,6 +221,25 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 		ask = nil
 		ui.detail = "bag"
 	end
+	-- 윤슬 조각을 든다(2026-12-16 S786 사용자 "윤슬조각 사용 ui가 메이플스토리 환생의 불꽃 사용처럼 되어야해"): 고른 것 · 올린 것 · 여러 개 분해를 풀고 「장비」 탭으로 →
+	--  상세 판에 안내와 「취소」 · 장비(가방 · 장비 창)를 누르면 그 장비의 옵션 재설정 창(gearPick.luau)
+	function view.startPick()
+		if not BagWindow.TOOL then
+			return
+		end
+		unselect()
+		peek = nil
+		bulk, bulkAsk = nil, false
+		local g = table.find(KEYS, "gear")
+		if g and tab ~= g then
+			tab = g
+			gridRoot.CanvasPosition = Vector2.zero
+		end
+		ui.detail = "bag"
+		GearPick.start(BagWindow.TOOL)
+		redraw()
+	end
+	local unlisten = GearPick.listen(redraw) -- (들고 · 그만두면 다시 그린다 — 장비 창 · Esc · 오른쪽 클릭에서 그만두어도)
 
 	local tabs = {}
 	local tx = 0
@@ -228,6 +248,7 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 			if tab ~= i then
 				tab = i
 				unselect()
+				GearPick.stop() -- (윤슬 조각을 들고 다른 탭으로 — 그만둔다)
 				bulk, bulkAsk = nil, false -- 여러 개 분해는 장비 탭에서만
 				gridRoot.CanvasPosition = Vector2.zero -- 다른 탭은 맨 위부터
 				if KEYS[i] == "cash" and not (ctx.cash and ctx.cash()) and ctx.cashFetch then
@@ -339,7 +360,7 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 		return if n and bag and n <= bag.size then n else nil
 	end
 	-- 칸의 것을 바로 쓴다(두 번 누르기 · PC 오른쪽 클릭 — 2026-11-13 사용자 "pc 버전의 ux 를 개선": 많은 PC RPG처럼 오른쪽 클릭 한 번으로 장착 · 사용):
-	--  장비 = 장착(낄 수 있을 때) · 소비 = 사용 · 캐시 탭 = 꺼내기 · 넣기 / 타기 · 내리기 / 장착 · 해제 · 기타 = 아무것도 하지 않는다
+	--  장비 = 장착(낄 수 있을 때) · 소비 = 사용 · 캐시 탭 = 꺼내기 · 넣기 / 타기 · 내리기 / 장착 · 해제 · 기타 = 윤슬 조각만 든다(S786) · 그 밖은 아무것도 하지 않는다
 	local function quickAct(it)
 		if it.ride then
 			if it.kind == "pet" and ctx.togglePet then
@@ -362,6 +383,8 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 			wear(it)
 		elseif key() == "use" then
 			use(it)
+		elseif key() == "etc" and it.item ~= nil and it.item == BagWindow.TOOL then
+			view.startPick() -- 윤슬 조각(2026-12-16 S786): 들고 장비를 누른다
 		end
 	end
 	local function makeCell(i: number)
@@ -372,6 +395,15 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 			local now = os.clock()
 			-- 끌어서 놓은 것은 누른 것이 아니다(끌기를 끝낼 때 놓은 자리의 칸에도 "눌렀다"가 온다 — 그대로 받으면 방금 옮긴 것의 고르기가 풀린다)
 			if ctx.quick.dragging() or now - dragEnd < 0.2 then
+				return
+			end
+			if GearPick.active() then
+				-- 윤슬 조각을 들고 있다(2026-12-16 S786): 장비를 누르면 그 장비의 옵션 재설정 창 · 빈 칸은 아무것도 하지 않는다
+				if it and key() == "gear" then
+					GearPick.take(it, Windows.open)
+				end
+				lastClick = { slot = 0, t = 0 } -- (그 뒤의 한 번 더 누르기가 두 번 누르기 — 장착 — 가 되지 않게)
+				redraw()
 				return
 			end
 			if bulk and key() == "gear" then
@@ -399,8 +431,8 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 		if right then
 			right:Connect(function()
 				local it = cell.item
-				if not it or bulk or ctx.quick.dragging() then
-					return
+				if not it or bulk or ctx.quick.dragging() or GearPick.active() or GearPick.rightEaten() then
+					return -- (윤슬 조각을 든 오른쪽 클릭 = 그만두기 — 그 칸의 것을 장착 · 사용하지 않는다)
 				end
 				peek = nil
 				quickAct(it)
@@ -601,6 +633,30 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 
 	-- 고른 것의 상세 판(창 옆)
 	local function detail(bag, me)
+		if GearPick.active() and (ui.detail ~= "bag" or Bag.countIn(bag, GearPick.tool :: string) <= 0) then
+			GearPick.stop() -- (다른 창이 상세 판을 가져갔다 · 들고 있던 것을 다 썼다)
+		end
+		if GearPick.active() then
+			-- 윤슬 조각을 들고 있다(2026-12-16 S786): 상세 판 = 그 물건 · 「옵션을 재설정할 장비를 누르세요」 · 「취소」
+			local EW = Items.EXTRA.words or {}
+			local tool = GearPick.tool :: string
+			local have = Bag.countIn(bag, tool)
+			unselect()
+			peek = nil
+			local spec = { item = { item = tool, n = have }, buttons = {}, onClose = function()
+				GearPick.stop()
+			end }
+			spec.info = ItemInfo.goods(tool, me, have)
+			spec.info.notes = spec.info.notes or {}
+			table.insert(spec.info.notes, 1, { EW.pickHint or "", "accent" })
+			table.insert(spec.info.notes, 2, { EW.pickNote or "", "dim" })
+			table.insert(spec.buttons, { text = WORDS.askNo, onClick = function()
+				GearPick.stop()
+			end })
+			spec.key = table.concat({ "pick", tool, have, me.level }, "|")
+			ItemDetail.show("bag", spec)
+			return
+		end
 		if ui.detail ~= "bag" then
 			unselect() -- 다른 창에서 골랐다
 			bulk, bulkAsk = nil, false
@@ -1113,6 +1169,11 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 						end)
 					end
 				end
+				if tabKey == "etc" and entry.item == BagWindow.TOOL then
+					button(WORDS.use, function()
+						view.startPick() -- 윤슬 조각(2026-12-16 S786): 들고 장비를 누른다(메이플 환생의 불꽃처럼)
+					end, true)
+				end
 				if Items.goodsDust(entry.item, 1) ~= nil then
 					-- 물약 · 귀환 주문서: 분해하면 소량의 달가루(2026-10-27 사용자 "포션이랑 마을귀환주문서 분해할수있게하고 분해하면 소량의 달가루 주는형식으로")
 					button(WORDS.dismantle, function()
@@ -1253,6 +1314,8 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 	end
 
 	function view.destroy()
+		unlisten()
+		GearPick.stop() -- (윤슬 조각을 든 채 가방을 닫았다 — 그만둔다)
 		CountBox.hide("bag")
 		ItemDetail.hide("bag")
 		if ui.detail == "bag" then

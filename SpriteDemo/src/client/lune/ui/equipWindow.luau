@@ -18,6 +18,7 @@ local Ui = require(script.Parent.ui)
 local ItemCell = require(script.Parent.itemCell)
 local ItemDetail = require(script.Parent.itemDetail)
 local Windows = require(script.Parent.windows)
+local GearPick = require(script.Parent.gearPick) -- 윤슬 조각을 들고 장착한 장비를 누른다(2026-12-16 S786)
 
 local C = Ui.COLOR
 local D = Items.data
@@ -63,6 +64,15 @@ function EquipWindow.build(body: Frame, ctx, w: number, _h: number)
 		end
 		local cell = ItemCell.new(body, x, y, function(it)
 			local now = os.clock()
+			if GearPick.active() then
+				-- 윤슬 조각을 들고 있다(2026-12-16 S786 — 메이플 환생의 불꽃처럼): 장착한 장비를 누르면 그 장비의 옵션 재설정 창(빈 칸은 아무것도 하지 않는다)
+				if it then
+					GearPick.take(it, Windows.open)
+				end
+				lastClick = { slot = "", t = 0 } -- (그 뒤의 한 번 더 누르기가 두 번 누르기 — 해제 — 가 되지 않게)
+				redraw()
+				return
+			end
 			local twice = it ~= nil and lastClick.slot == slot.id and now - lastClick.t < DOUBLE
 			lastClick = { slot = if twice then "" else slot.id, t = now }
 			if twice then
@@ -80,7 +90,7 @@ function EquipWindow.build(body: Frame, ctx, w: number, _h: number)
 		local right = (cell.hit :: any).MouseButton2Click
 		if right then
 			right:Connect(function()
-				if cell.item then
+				if cell.item and not GearPick.active() and not GearPick.rightEaten() then -- (윤슬 조각을 든 오른쪽 클릭 = 그만두기 — 해제하지 않는다 · S786)
 					ctx.send("Item", "unequip", slot.id)
 					selected, peek = nil, nil
 					redraw()

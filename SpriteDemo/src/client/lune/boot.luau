@@ -4520,6 +4520,11 @@ function Boot.start()
 					return
 				end
 				escAt = os.clock()
+				local GearPick = require(script.Parent.ui.gearPick)
+				if GearPick.active() then
+					GearPick.stop() -- 윤슬 조각을 들고 있었다(2026-12-16 S786): Esc는 그것만 그만둔다(창은 닫지 않는다)
+					return
+				end
 				local Arrange = require(script.Parent.ui.arrange)
 				if Arrange.active then
 					Arrange.close(true) -- (화면 배치 중이면 저장하고 끝낸다)
