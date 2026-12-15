@@ -344,7 +344,7 @@ do
 	expect(Cash.couponCode(Coupons.goodsKey("LUNE100K")) == nil and Coupons.find(Coupons.goodsKey("LUNE100K")) == nil, "받은 표시의 이름은 쿠폰으로 적을 수 없다")
 	local W = req("ReplicatedStorage/shared/lune/data/ui.generated").layout.coupon.words
 	local Format = req("ReplicatedStorage/shared/lune/ui/format")
-	expect(W.gotMany ~= nil and Format.fill(W.gotMany, { name = "보라 오리", n = 4 }) == "「보라 오리」 외 4개를 받았습니다 — 가방의 「캐시」 · 「칭호」 · 「기타」 탭", "쿠폰 창 글: 「보라 오리」 외 4개")
+	expect(W.gotMany ~= nil and Format.fill(W.gotMany, { name = "보라 오리", n = 4 }) == "「보라 오리」 외 4개를 받았습니다 — 가방의 「캐시」 · 「칭호」 · 「소비」 탭", "쿠폰 창 글: 「보라 오리」 외 4개(윤슬 조각 = 소비 탭 — S787)")
 	expect(W.gotManyBox ~= nil and Format.fill(W.gotManyBox, { name = "보라 오리", n = 4, item = "윤슬 조각" }) == "「보라 오리」 외 4개를 받았습니다 — 가방이 가득 차 「윤슬 조각」은(는) 상점의 「보관함」에", "쿠폰 창 글: 가방이 가득 차 보관함에")
 	-- 쿠폰 창의 결과 줄(폭 300 · 작은 글씨 · 두 줄 — client/lune/ui/couponWindow.luau)에 들어간다: 한국어 · 네 나라 번역
 	do
@@ -380,14 +380,14 @@ do
 		end
 	end
 	World.removePlayer(p5)
-	-- 가방 「기타」 탭이 가득 찼으면 윤슬 조각 10개는 계정의 「보관함」에(S785)
+	-- 가방 「소비」 탭이 가득 찼으면 윤슬 조각 10개는 계정의 「보관함」에(S785 · S787부터 소비 탭)
 	do
 		local p6, s6 = person(7503, "가득손님")
-		local etc = s6.hero.etc
+		local use = s6.hero.use
 		for i = 1, Bag.size(s6.hero) do
-			etc[i] = { item = "mat_ore1", n = 9999 }
+			use[i] = { item = "potion1", n = 200 }
 		end
-		expect(Bag.room(s6.hero, "yunseul") == 0, "(준비) 기타 탭이 가득")
+		expect(Bag.room(s6.hero, "yunseul") == 0, "(준비) 소비 탭이 가득")
 		local m0 = #fired
 		local r6 = handlers.Coupon(p6, "LUNE100K")
 		expect(r6 and r6.ok and r6.goods and r6.goods[1].box == true, "가방이 가득 차면 보관함에 — " .. tostring(r6 and r6.why))
@@ -410,7 +410,7 @@ do
 	do
 		local p7, s7 = person(7504, "꽉찬손님")
 		for i = 1, Bag.size(s7.hero) do
-			s7.hero.etc[i] = { item = "mat_ore1", n = 9999 }
+			s7.hero.use[i] = { item = "potion1", n = 200 }
 		end
 		local box = s7.acct.bm.box
 		local i = 0
@@ -455,6 +455,63 @@ do
 	local sq2 = World.session(q)
 	expect(boxN(sq2.acct) == 10, "다시 들어와도 10개 그대로(두 번 주지 않는다) — " .. boxN(sq2.acct))
 	World.removePlayer(q)
+
+	-- S787 윤슬 조각이 기타 → 소비 탭(2026-12-16 사용자 "윤슬조각이 기타가 아니라 소비여야하는거아니야?"): 예전 저장(기타 탭)의 것은 들어올 때 소비 탭으로 ·
+	--  소비 탭이 가득하면 계정의 「보관함」으로 곧바로 저장 — 하나도 잃지 않는다
+	local function again(p0)
+		local pp = { UserId = p0.UserId, Name = p0.Name, DisplayName = p0.DisplayName, attrs = {} }
+		pp.SetAttribute = function(self, k, v) self.attrs[k] = v end
+		pp.Kick = function() end
+		handlers.Ready(pp)
+		return pp
+	end
+	do
+		local p9, s9 = person(7505, "옮김손님")
+		local cid = s9.cid
+		s9.hero.etc[3] = { item = "yunseul", n = 7, lock = true } -- (예전 저장의 꼴: 기타 탭의 윤슬 조각 — 잠근 것)
+		s9.hero.use[5] = { item = "yunseul", n = 2 }
+		World.removePlayer(p9)
+		local p9b = again(p9)
+		handlers.Chars(p9b, "enter", cid)
+		local h9 = World.session(p9b).hero
+		local locked, open = 0, 0
+		for i = 1, Bag.size(h9) do
+			local st = h9.use[i]
+			if st and st.item == "yunseul" then
+				if st.lock then
+					locked += st.n
+				else
+					open += st.n
+				end
+			end
+			expect(not (h9.etc[i] and h9.etc[i].item == "yunseul"), "기타 탭에 윤슬 조각이 남지 않는다 " .. i)
+		end
+		expect(locked == 7 and open == 2 and Bag.count(h9, "yunseul") == 9, ("기타 탭의 7개(잠금 그대로) + 소비 탭의 2개 = 소비 탭에 9개 — 잠금 %d · 안 잠금 %d"):format(locked, open))
+		World.removePlayer(p9b)
+	end
+	do
+		local p10, s10 = person(7506, "꽉찬소비")
+		local cid = s10.cid
+		for i = 1, Bag.size(s10.hero) do
+			s10.hero.use[i] = { item = "potion1", n = 200 }
+		end
+		s10.hero.etc[2] = { item = "yunseul", n = 6 }
+		s10.hero.store.etc[1] = { item = "yunseul", n = 4 } -- (창고의 기타 탭 — 창고의 소비 탭은 비어 있다)
+		local box0 = boxN(s10.acct)
+		World.removePlayer(p10)
+		local p10b = again(p10)
+		handlers.Chars(p10b, "enter", cid)
+		local s10b = World.session(p10b)
+		expect(boxN(s10b.acct) == box0 + 6 and not s10b.hero.etc[2] and Bag.count(s10b.hero, "yunseul") == 0, ("소비 탭이 가득하면 보관함에 6개 · 기타 칸은 비운다 — 보관함 %d"):format(boxN(s10b.acct)))
+		local st = s10b.hero.store
+		expect(st.use[1] and st.use[1].item == "yunseul" and st.use[1].n == 4 and not st.etc[1], "창고의 기타 탭 것은 창고의 소비 탭으로")
+		World.removePlayer(p10b)
+		local p10c = again(p10)
+		handlers.Chars(p10c, "enter", cid)
+		local s10c = World.session(p10c)
+		expect(boxN(s10c.acct) == box0 + 6 and not s10c.hero.etc[2], "다시 들어와도 보관함 6개 그대로(두 번 넣지 않는다 · 저장됐다)")
+		World.removePlayer(p10c)
+	end
 end
 
 -- 모든 펫 · 탈것에 아이콘이 있다: 가방 「캐시」 탭 · 상세 판의 18점(세계 아이콘 — parts.icons)과 상점의 24점(parts.pics)

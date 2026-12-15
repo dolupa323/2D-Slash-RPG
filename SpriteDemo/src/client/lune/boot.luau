@@ -5040,7 +5040,7 @@ function Boot.start()
 				end
 			end
 			for _, g in Items.data.GOODS do
-				if g.tab == "use" and (Bag.countIn(state.bag, g.id) > 0 or Quick.find(state.touchSlots, g.id)) then
+				if g.tab == "use" and g.kind ~= "reroll" and (Bag.countIn(state.bag, g.id) > 0 or Quick.find(state.touchSlots, g.id)) then -- (윤슬 조각은 칸 단추에 놓지 않는다 — S787)
 					table.insert(list, { what = g.id, name = g.short })
 				end
 			end

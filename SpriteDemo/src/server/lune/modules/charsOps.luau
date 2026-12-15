@@ -236,6 +236,10 @@ local function onCharsInner(player, action: string, a: any, b: any, burn: any) -
 			hero.home = SCENES.gone[hero.home]
 		end
 		s.hero, s.cid, s.name = hero, c.id, c.name
+		-- 탭이 바뀐 아이템(2026-12-16 S787 — 윤슬 조각 기타 → 소비): 소비 탭이 가득해 기타 탭에 남은 묶음은 계정의 「보관함」으로 → 곧바로 저장(가방 · 보관함이 한 번에)
+		if CashServer.unstick(s, hero) > 0 then
+			saveAccount(s)
+		end
 		task.spawn(function() -- 영구 게임 패스(경험치 · 드롭률 1.25배 — 2026-10-22): 로블록스에 물어 이 캐릭터에 얹는다(묻는 동안 들어서는 것을 기다리지 않게)
 			if CashServer.applyPasses(s) and s.hero == hero then
 				sendSelf(s)

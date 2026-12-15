@@ -1134,14 +1134,15 @@ do
 			expect((x == false and y == false) or (x ~= false and y ~= false and x.item == y.item and x.n == y.n), ("저장한 묶음이 그 칸에 그대로 %s %d"):format(tab, i))
 		end
 	end
-	-- 깨진 묶음은 버린다(없는 아이템 · 다른 탭의 것 · 겹치는 수를 넘는 것 · 이상한 수)
+	-- 깨진 묶음은 버린다(없는 아이템 · 이상한 수) · 겹치는 수를 넘는 것은 나눈다 · 다른 탭의 것은 버리지 않고 맞는 탭으로 옮긴다(2026-12-16 S787 — 전에는 버렸다:
+	--  설계가 아이템의 탭을 바꾸면(윤슬 조각 기타 → 소비) 가진 것이 사라졌다)
 	local broken = Hero.pack(sv)
 	broken.bag.use = { { "no_such", 3 }, { "etc_cloth", 3 }, { P1, 201 }, { P1, 0 }, { P1, 2.5 }, "x", { P1, 9 } }
 	broken.bag.etc = { { P1, 1 } }
 	local fixed = Hero.unpack(34, broken)
 	-- 겹치는 수를 넘는 묶음(201)은 버리지 않고 겹치는 수(200)로 맞추고 넘친 1개는 첫 빈 칸에(2026-10-18 검토: 설계의 겹치는 수가 줄면 묶음째 사라졌다)
-	expect(fixed ~= nil and Bag.used(fixed, "use") == 3 and fixed.use[7].item == P1 and fixed.use[7].n == 9 and fixed.use[3].n == 200 and fixed.use[1].item == P1 and fixed.use[1].n == 1, "꼴이 맞는 묶음만 남는다(그 칸에) · 넘친 묶음은 맞춰 나눈다")
-	eq(Bag.used(fixed, "etc"), 0, "다른 탭의 아이템은 버린다")
+	expect(fixed ~= nil and Bag.used(fixed, "use") == 3 and fixed.use[7].item == P1 and fixed.use[7].n == 9 and fixed.use[3].n == 200 and fixed.use[1].item == P1 and fixed.use[1].n == 2, "꼴이 맞는 묶음만 남는다(그 칸에) · 넘친 묶음은 맞춰 나눈다 · 기타 칸의 물약 1개는 소비 탭의 같은 묶음에 더한다")
+	expect(Bag.used(fixed, "etc") == 1 and fixed.etc[2] and fixed.etc[2].item == "etc_cloth" and fixed.etc[2].n == 3, "다른 탭의 아이템은 버리지 않고 맞는 탭으로 옮긴다(소비 칸의 천 3개 → 기타 탭)")
 	-- 예전 저장(소비 · 기타 칸이 생기기 전): 숫자로만 갖고 있던 물약과 퀘스트의 물건이 가방의 아이템이 된다 — 잃는 것이 없다
 	local Q15 = req("ReplicatedStorage/shared/lune/sim/quests")
 	local old = Hero.new(35, "axion")
@@ -1342,7 +1343,7 @@ do
 			storedUse += e.n
 		end
 	end
-	expect(fixedS ~= nil and fixedS.store.gear[1] == false and fixedS.store.gear[2].slot == "hat" and fixedS.store.use[2].n == 5 and storedUse == 5 + 999 and Bag.stored(fixedS, "etc") == 0, "꼴이 맞는 것만 남는다 · 넘친 묶음(999)은 맞춰 나눠 잃지 않는다 — " .. storedUse)
+	expect(fixedS ~= nil and fixedS.store.gear[1] == false and fixedS.store.gear[2].slot == "hat" and fixedS.store.use[2].n == 5 and storedUse == 5 + 999 and Bag.stored(fixedS, "etc") == 1 and fixedS.store.etc[1].item == "etc_plate" and fixedS.store.etc[1].n == 3, "꼴이 맞는 것만 남는다 · 넘친 묶음(999)은 맞춰 나눠 잃지 않는다 · 창고 소비 칸의 판 3개는 창고 기타 탭으로(S787) — " .. storedUse)
 
 	-- 묶음 나누기
 	local sp = Hero.new(42, "axion")

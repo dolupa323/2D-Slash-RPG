@@ -272,7 +272,7 @@ return {
 		{ id = "etc_bh_shard", tab = "etc", kind = "coin", name = "검은 뿔 조각", short = "검은 뿔 조각", icon = "etc_bh_shard", stack = 9999, sell = 1, text = "잘린 뿌리 밑에 떨어진 검은 뿔의 조각. 쥐면 붉은 금이 손끝에서 꿈틀거린다.", lv = false, heal = false, from = "깨어난 검은 뿔(격파할 때마다)", quest = false, need = false, amount = false, paid = false, dust = false, bound = true, box = false, cos = false, random = false },
 		{ id = "etc_bh_sap", tab = "etc", kind = "coin", name = "검은 진 덩이", short = "검은 진 덩이", icon = "etc_bh_sap", stack = 9999, sell = 1, text = "잘린 뿌리에서 흐른 검은 진이 굳은 덩이. 깊은 곳의 몬스터가 몸에 품었다.", lv = false, heal = false, from = "골짜기 깊은 곳의 사냥터의 몬스터", quest = false, need = false, amount = false, paid = false, dust = false, bound = false, box = false, cos = false, random = false },
 		{ id = "etc_bh_coin", tab = "etc", kind = "coin", name = "단풍 주화", short = "단풍 주화", icon = "etc_bh_coin", stack = 9999, sell = 1, text = "옛 칼 제단에 뿔 조각과 검은 진 덩이를 올려 새긴 주화. 홍엽 장비와 바꾼다.", lv = false, heal = false, from = "검 집안의 옛 칼 제단", quest = false, need = false, amount = false, paid = false, dust = false, bound = true, box = false, cos = false, random = false },
-		{ id = "yunseul", tab = "etc", kind = "reroll", name = "윤슬 조각", short = "윤슬", icon = "yunseul", stack = 9999, sell = 1, text = "물결 위 달빛이 굳은 조각. 장비의 추가 옵션을 새로 굴린다.", lv = false, heal = false, from = false, quest = false, need = false, amount = false, paid = false, dust = false, bound = true, box = false, cos = false, random = false },
+		{ id = "yunseul", tab = "use", kind = "reroll", name = "윤슬 조각", short = "윤슬", icon = "yunseul", stack = 9999, sell = 1, text = "물결 위 달빛이 굳은 조각. 장비의 추가 옵션을 새로 굴린다.", lv = false, heal = false, from = false, quest = false, need = false, amount = false, paid = false, dust = false, bound = true, box = false, cos = false, random = false },
 		{ id = "ticket_star17", tab = "etc", kind = "starTicket", name = "140제 17성 확정 강화권", short = "17성권", icon = "ticket_star17", stack = 9999, sell = 1, text = "Lv.140 장비 하나를 17성으로 만든다. 장비를 눌러 「17성 강화권」으로 쓴다.", lv = false, heal = false, from = false, quest = false, need = false, amount = false, paid = false, dust = false, bound = true, box = false, cos = false, random = false },
 		{ id = "mat_ore1", tab = "etc", kind = "mat", name = "청동 광석", short = "청동 광석", icon = "mat_ore1", stack = 9999, sell = 1, text = "청동이 박힌 돌. 대장장이가 Lv.1 장비를 만드는 데 쓴다.", lv = false, heal = false, from = "Lv.1~9 몬스터", quest = false, need = false, amount = false, paid = false, dust = false, bound = false, box = false, cos = false, random = false },
 		{ id = "mat_ore2", tab = "etc", kind = "mat", name = "강철 광석", short = "강철 광석", icon = "mat_ore2", stack = 9999, sell = 4, text = "강철이 박힌 돌. 대장장이가 Lv.10 장비를 만드는 데 쓴다.", lv = false, heal = false, from = "Lv.10~19 몬스터", quest = false, need = false, amount = false, paid = false, dust = false, bound = false, box = false, cos = false, random = false },
@@ -3416,24 +3416,6 @@ return {
 						notes = {
 							{ "옛 칼 제단에 뿔 조각과 검은 진 덩이를 올려 새긴 주화. 홍엽 장비와 바꾼다.", "text" },
 							{ "검 집안의 옛 칼 제단에게서 나온다", "dim" },
-							{ "교환 불가 — 경매장에 올릴 수 없다", "gold" },
-						},
-					},
-				},
-				{
-					"yunseul",
-					12,
-					3,
-					{
-						name = "윤슬 조각",
-						tone = "text",
-						sub = "기타 아이템",
-						rows = {
-							{ "가진 수", "3개", "text" },
-							{ "한 칸에", "9999개까지", "dim" },
-						},
-						notes = {
-							{ "물결 위 달빛이 굳은 조각. 장비의 추가 옵션을 새로 굴린다.", "text" },
 							{ "교환 불가 — 경매장에 올릴 수 없다", "gold" },
 						},
 					},

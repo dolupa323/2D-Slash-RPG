@@ -1015,7 +1015,7 @@ function Hero.canSlot(h, id: string): boolean
 	end
 	local goods = Items.goods(id)
 	if goods then
-		return goods.tab == "use" -- 소비 아이템은 가진 것이 없어도 놓아 둘 수 있다(다 써도 칸에 남는다 — 숫자가 0)
+		return goods.tab == "use" and goods.kind ~= "reroll" -- 소비 아이템은 가진 것이 없어도 놓아 둘 수 있다(다 써도 칸에 남는다 — 숫자가 0) · 윤슬 조각은 빼낸다(들고 장비를 눌러야 쓰인다 — 2026-12-16 S787 소비 탭으로 옮김)
 	end
 	if Kit.isToggle(h, id) then
 		return true -- 배운 온오프 사출기(칸의 키로 켜고 끈다)

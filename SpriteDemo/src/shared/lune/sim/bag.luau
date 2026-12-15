@@ -1062,7 +1062,9 @@ function Bag.packStore(h)
 	return { gear = packSlots(h.store.gear, storeSize, packItem), use = packSlots(h.store.use, storeSize, packStack), etc = packSlots(h.store.etc, storeSize, packStack) }
 end
 
--- 저장된 묶음 칸들을 읽는다(꼴이 맞는 것만 — 없는 아이템 · 다른 탭의 것 · 겹치는 수를 넘는 것은 버린다)
+-- 저장된 묶음 칸들을 읽는다(꼴이 맞는 것만 — 없는 아이템 · 장비 · 수가 이상한 것은 버린다)
+--  다른 탭의 것(설계가 그 아이템의 탭을 바꿨다 — 2026-12-16 S787 윤슬 조각 기타 → 소비)은 버리지 않고 그 칸에 그대로 읽는다 → 아래 relocate가 맞는 탭으로 옮긴다
+--  (전에는 다른 탭의 것을 버렸다 — 탭을 바꾸면 가진 것이 사라졌다)
 local function unpackStacks(list, size: number, tab: string, rows: any)
 	if typeof(rows) ~= "table" then
 		return
@@ -1072,7 +1074,7 @@ local function unpackStacks(list, size: number, tab: string, rows: any)
 	for i = 1, size do
 		local row = rows[i]
 		local def = if typeof(row) == "table" then Items.goods(row[1]) else nil
-		if def and def.tab == tab and whole(row[2], 1, 1e6) then
+		if def and (def.tab == "use" or def.tab == "etc") and whole(row[2], 1, 1e6) then
 			list[i] = { item = def.id, n = math.min(row[2], def.stack), lock = if row[3] == 1 then true else nil }
 			if row[2] > def.stack then
 				table.insert(over, { def = def, n = row[2] - def.stack })
@@ -1091,6 +1093,73 @@ local function unpackStacks(list, size: number, tab: string, rows: any)
 			end
 		end
 	end
+end
+
+-- 다른 탭에 놓인 묶음을 맞는 탭으로 옮긴다(2026-12-16 S787 — 사용자: "윤슬조각이 기타가 아니라 소비여야하는거아니야?" → 윤슬 조각의 탭을 소비로 바꿨다):
+--  lists = { use = 칸들, etc = 칸들 } · size = 칸 수. 맞는 탭의 같은 묶음에 더하고 → 빈 칸에 새 묶음(잠금은 그대로).
+--  들어가지 못한 것(맞는 탭이 가득)은 놓인 자리에 그대로 둔다 — 잃지 않는다(서버가 들어올 때 계정의 「보관함」으로 보낸다: Bag.stuck · Bag.unstick)
+local function relocate(lists, size: number)
+	for _, tab in { "use", "etc" } do
+		local list = lists[tab]
+		for i = 1, size do
+			local s = list[i]
+			local def = if s then Items.goods(s.item) else nil
+			local dst = if def and def.tab ~= tab then lists[def.tab] else nil
+			if dst then
+				for j = 1, size do
+					local d = dst[j]
+					if s.n > 0 and d and d.item == def.id and d.n < def.stack and (d.lock == true) == (s.lock == true) then
+						local add = math.min(s.n, def.stack - d.n)
+						d.n += add
+						s.n -= add
+					end
+				end
+				for j = 1, size do
+					if s.n > 0 and not dst[j] then
+						local add = math.min(s.n, def.stack)
+						dst[j] = { item = def.id, n = add, lock = s.lock }
+						s.n -= add
+					end
+				end
+				if s.n <= 0 then
+					list[i] = false
+				end
+			end
+		end
+	end
+end
+
+-- 맞는 탭이 가득해 다른 탭에 남은 묶음들(가방 · 창고): { { store = 창고의 것인가, tab, slot, item, n } … } — 없으면 빈 표
+function Bag.stuck(h)
+	local out = {}
+	for _, at in { { false, h }, { true, h.store } } do
+		local inStore, lists = at[1], at[2]
+		local size = if inStore then Bag.storeSize(h) else Bag.size(h)
+		for _, tab in { "use", "etc" } do
+			local list = lists and lists[tab]
+			for i = 1, if list then size else 0 do
+				local s = list[i]
+				local def = if s then Items.goods(s.item) else nil
+				if def and def.tab ~= tab then
+					table.insert(out, { store = inStore, tab = tab, slot = i, item = s.item, n = s.n })
+				end
+			end
+		end
+	end
+	return out
+end
+
+-- 다른 탭에 남은 묶음을 내보낸다: put(아이템, 수)이 true를 돌려준 것만 그 칸을 비운다(서버 — 계정의 「보관함」에 넣는다). 내보낸 묶음 수
+function Bag.unstick(h, put: (string, number) -> boolean): number
+	local moved = 0
+	for _, st in Bag.stuck(h) do
+		local list = if st.store then h.store[st.tab] else h[st.tab]
+		if put(st.item, st.n) then
+			list[st.slot] = false
+			moved += 1
+		end
+	end
+	return moved
 end
 
 -- 저장된 창고를 캐릭터에 얹는다(있던 창고는 비우고 새로 채운다 — 꼴이 이상한 것은 버린다). store가 없으면 빈 창고.
@@ -1129,6 +1198,7 @@ function Bag.loadStore(h, store: any)
 	end
 	unpackStacks(h.store.use, storeSize, "use", store.use)
 	unpackStacks(h.store.etc, storeSize, "etc", store.etc)
+	relocate(h.store, storeSize) -- (탭이 바뀐 아이템 — S787)
 end
 
 -- 저장된 것을 캐릭터에 얹는다. 저장된 것이 없으면(장비가 생기기 전의 캐릭터) 처음 차림 그대로 둔다. 꼴이 이상한 것은 버린다.
@@ -1178,6 +1248,7 @@ function Bag.unpack(h, data: any): boolean
 	if not legacy then
 		unpackStacks(h.use, size, "use", data.use)
 		unpackStacks(h.etc, size, "etc", data.etc)
+		relocate(h, size) -- (탭이 바뀐 아이템 — S787)
 	end
 	return legacy
 end

@@ -345,6 +345,23 @@ function CashServer.syncCoupons(acct): boolean
 	return changed
 end
 
+-- 탭이 바뀐 아이템(2026-12-16 S787 — 윤슬 조각 기타 → 소비): 캐릭터를 읽을 때 맞는 탭으로 옮기고(sim/bag.luau relocate), 맞는 탭이 가득해 남은 묶음은
+--  계정의 「보관함」에 넣는다(상점의 보관함에서 꺼낸다 — 쿠폰의 물건과 같은 곳). 보관함도 가득하면 · 앞의 구매를 저장하는 중이면 그 칸에 그대로 두고 다음에 들어올 때 다시.
+--  넣은 묶음 수(부른 쪽이 저장한다)
+function CashServer.unstick(s, hero): number
+	if not s.acct or lunaHeld(s) then
+		return 0
+	end
+	local c = s.acct.bm
+	return Bag.unstick(hero, function(id: string, n: number): boolean
+		if not boxFits(c, id) then
+			return false
+		end
+		Cash.toBox(c, id, n)
+		return true
+	end)
+end
+
 -- 레벨 순위 1위 선물(2026-10-25 사용자: "사슴 라이딩인데 하얀색+황금색으로 된 사슴라이딩하나 만들자 만렙 축하선물로줄거야" → 바로 "랭킹 1등으로 한사람만주는거야 백금사슴"):
 --  탈것 가운데 free = "max"인 것(백금 사슴)을 레벨 순위 1위 한 사람에게만 — 처음으로 Lv.150에 오른 캐릭터(세계 기록 firstMax — 순위판 1위에 고정된 그 캐릭터)로 게임에 있는 계정.
 --  (2026-10-24 기록 = 강타) · 기록이 아직 없는 서버에서는 처음 만렙이 적히는 순간 그 사람이 받는다. world.luau가 1초마다 부른다.

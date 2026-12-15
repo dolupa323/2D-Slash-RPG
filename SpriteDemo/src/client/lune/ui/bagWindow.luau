@@ -274,7 +274,10 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 	end
 	local function use(entry)
 		local g = Items.goods(entry.item)
-		if g and g.kind == "bmRename" and ctx.openRename then
+		if entry.item ~= nil and entry.item == BagWindow.TOOL then
+			view.startPick() -- 윤슬 조각(2026-12-16 S786 — S787부터 소비 탭): 들고 장비를 누른다(메이플 환생의 불꽃처럼)
+			return
+		elseif g and g.kind == "bmRename" and ctx.openRename then
 			ctx.openRename() -- 이름 바꾸기 주문서: 새 이름을 적는 칸(상점 창 — 이름이 바뀔 때 서버가 주문서를 쓴다)
 			return
 		elseif g and (g.kind == "bmDyePoint" or g.kind == "bmDyeRobe") and ctx.openDye then
@@ -360,7 +363,7 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 		return if n and bag and n <= bag.size then n else nil
 	end
 	-- 칸의 것을 바로 쓴다(두 번 누르기 · PC 오른쪽 클릭 — 2026-11-13 사용자 "pc 버전의 ux 를 개선": 많은 PC RPG처럼 오른쪽 클릭 한 번으로 장착 · 사용):
-	--  장비 = 장착(낄 수 있을 때) · 소비 = 사용 · 캐시 탭 = 꺼내기 · 넣기 / 타기 · 내리기 / 장착 · 해제 · 기타 = 윤슬 조각만 든다(S786) · 그 밖은 아무것도 하지 않는다
+	--  장비 = 장착(낄 수 있을 때) · 소비 = 사용(윤슬 조각은 든다 — S786 · S787) · 캐시 탭 = 꺼내기 · 넣기 / 타기 · 내리기 / 장착 · 해제 · 그 밖은 아무것도 하지 않는다
 	local function quickAct(it)
 		if it.ride then
 			if it.kind == "pet" and ctx.togglePet then
@@ -383,8 +386,6 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 			wear(it)
 		elseif key() == "use" then
 			use(it)
-		elseif key() == "etc" and it.item ~= nil and it.item == BagWindow.TOOL then
-			view.startPick() -- 윤슬 조각(2026-12-16 S786): 들고 장비를 누른다
 		end
 	end
 	local function makeCell(i: number)
@@ -460,7 +461,7 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 			end
 			local from, tabKey = i, key()
 			local moved = false
-			ctx.quick.press(if tabKey == "use" then it.item elseif tabKey == "cash" then it.ride else nil, nil, input, {
+			ctx.quick.press(if tabKey == "use" and it.item ~= BagWindow.TOOL then it.item elseif tabKey == "cash" then it.ride else nil, nil, input, { -- (윤슬 조각은 퀵슬롯에 놓지 않는다 — S787)
 				icon = ItemCell.icon(it),
 				size = S,
 				hold = HOLD, -- 스마트폰: 잠깐 누르고 있다가 밀어야 끈다(그 전에 밀면 스크롤)
@@ -1140,11 +1141,13 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 			if not ask then
 				if tabKey == "use" then
 					button(WORDS.use, function()
-						use(entry)
+						use(entry) -- (윤슬 조각 = 든다 — S786 · S787)
 					end, true, def.lv ~= false and me.level < def.lv)
-					button(WORDS.quick, function()
-						ctx.quick.pick(entry.item) -- 퀵슬롯(스마트폰: 칸 단추)이 반짝인다 — 놓을 칸을 누른다
-					end)
+					if entry.item ~= BagWindow.TOOL then -- (윤슬 조각은 퀵슬롯에 놓지 않는다 — 들고 장비를 눌러야 쓰인다 · S787)
+						button(WORDS.quick, function()
+							ctx.quick.pick(entry.item) -- 퀵슬롯(스마트폰: 칸 단추)이 반짝인다 — 놓을 칸을 누른다
+						end)
+					end
 					if def.kind == "bmCos" and ctx.openGiftItem then
 						-- 꺼낸 상자 결과물의 선물 (2026-11-11 사용자: "꺼내팔기 한다음에 경매장에 거래가능하게만들면된다 선물하기도 가능하게"): 닉네임을 적는 창(상점 창의 giftItem 모습)
 						--  (2026-12-14 S753 사용자 "수량입력해서 선물할수있고": 2개 이상 가졌으면 먼저 수량 창 → 그 수로)
@@ -1168,11 +1171,6 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 							end })
 						end)
 					end
-				end
-				if tabKey == "etc" and entry.item == BagWindow.TOOL then
-					button(WORDS.use, function()
-						view.startPick() -- 윤슬 조각(2026-12-16 S786): 들고 장비를 누른다(메이플 환생의 불꽃처럼)
-					end, true)
 				end
 				if Items.goodsDust(entry.item, 1) ~= nil then
 					-- 물약 · 귀환 주문서: 분해하면 소량의 달가루(2026-10-27 사용자 "포션이랑 마을귀환주문서 분해할수있게하고 분해하면 소량의 달가루 주는형식으로")

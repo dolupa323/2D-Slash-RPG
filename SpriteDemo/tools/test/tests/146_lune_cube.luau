@@ -129,7 +129,7 @@ local Cube = req("Client/lune/ui/cubeWindow")
 local wi = Items.make("weapon", 150, 2, "axion")
 wi.ex = Items.rollExtra(150)
 wi.id = 77
-local bag = { gear = { wi }, equip = {}, use = {}, etc = { { item = TOOL, n = 2 } }, size = 24 } -- (윤슬 조각 = 「기타」 탭)
+local bag = { gear = { wi }, equip = {}, use = { { item = TOOL, n = 2 } }, etc = {}, size = 24 } -- (윤슬 조각 = 「소비」 탭 — 2026-12-16 S787 · 전에는 「기타」)
 local pend = nil
 local calls = {}
 local ctx = {
@@ -163,7 +163,7 @@ view.buttons[2].fn()
 expect(calls[#calls][2] == "rerollPick" and calls[#calls][4] == "after", "「AFTER 적용」 → 서버에 after")
 view.buttons[1].fn()
 expect(calls[#calls][2] == "rerollPick" and calls[#calls][4] == "before", "「BEFORE 유지」 → before")
-bag.etc = {}
+bag.use = {}
 view.refresh()
 expect(view.buttons[3].on == false, "조각이 없으면 「한 번 더」를 누를 수 없다")
 
@@ -190,7 +190,7 @@ local hint = function()
 	return find(function(v) return v == W.cubeHint end)
 end
 expect(W.cubeAfterUp and W.cubeBeforeUp and W.cubeSame and W.cubeAfterUp:find("{n}", 1, true) and W.cubeBeforeUp:find("{n}", 1, true), "고르기 줄의 글 셋(items.js EXTRA.words)")
-bag.etc = { { item = TOOL, n = 2 } }
+bag.use = { { item = TOOL, n = 2 } }
 -- me가 없으면(창의 ctx가 넘기지 않으면) 고르기 줄이 없다 — 위 ②는 me 없이 돌았다
 table.clear(texts)
 view.refresh()

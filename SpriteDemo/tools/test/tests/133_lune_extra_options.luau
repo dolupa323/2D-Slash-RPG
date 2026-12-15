@@ -160,7 +160,7 @@ end
 do
 	local tool = EX.reroll.id
 	local g = Items.goods(tool)
-	expect(g ~= nil and g.tab == "etc" and g.bound == true, "윤슬 조각 = 기타 탭 · 경매장에 올리지 못한다")
+	expect(g ~= nil and g.tab == "use" and g.bound == true, "윤슬 조각 = 소비 탭(2026-12-16 S787 — 전에는 기타) · 경매장에 올리지 못한다")
 	local res, why = Bag.reroll(h, it.id)
 	eq(res, nil, "조각이 없으면 재설정하지 못한다")
 	eq(why, EX.words.noTool, "까닭 = 「윤슬 조각이 없다」")

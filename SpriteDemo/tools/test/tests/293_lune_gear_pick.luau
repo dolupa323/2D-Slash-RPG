@@ -1,7 +1,7 @@
 -- 「달의 계승자」 — 윤슬 조각을 들고 장비를 누른다(2026-12-16 S786 — 메이플 환생의 불꽃처럼).
 --  사용자: "윤슬조각 사용 ui가 메이플스토리 환생의 불꽃 사용처럼 되어야해 지금 장비누르고 옵션재설정 눌러서 하는게 직관적이지않아"
 --  보는 것(화면 없이 가방 창 · 장비 창을 짓고 누른다 — client/lune/ui/gearPick.luau · bagWindow.luau · equipWindow.luau):
---   ① 기타 탭의 윤슬 조각: 상세의 「사용」 · 두 번 누르기 · 오른쪽 클릭 → 든다(장비 탭으로 · 상세 = 안내 두 줄 + 「취소」 · 마우스 곁 그림 · 손가락이면 그림 없음)
+--   ① 소비 탭의 윤슬 조각(2026-12-16 S787 — 전에는 기타 탭): 상세의 「사용」 · 두 번 누르기 · 오른쪽 클릭 → 든다(장비 탭으로 · 상세 = 안내 두 줄 + 「취소」 · 마우스 곁 그림 · 손가락이면 그림 없음)
 --   ② 든 채 가방의 장비를 누르면 그 장비의 옵션 재설정 창(cube) — 장착하지 않는다 · 빈 칸은 아무것도 하지 않는다 ③ 장비 창의 장착한 장비도(해제하지 않는다)
 --   ④ 그만두기: 「취소」 · 상세의 닫기 · 오른쪽 클릭(그 클릭은 장착 · 해제를 하지 않는다 — 조금 뒤에는 전처럼) · 다른 탭 · 창 닫기 · 다 씀 · 다른 창이 상세를 가져감
 --   ⑤ 안내 글이 상세 판에 든다(다섯 언어)
@@ -126,20 +126,20 @@ local EquipWindow = req("Client/lune/ui/equipWindow")
 local hat = { id = 7, slot = "hat", stage = 1, q = 2, star = 0 }
 local hat2 = { id = 8, slot = "hat", stage = 1, q = 2, star = 0 }
 local worn = { id = 9, slot = "weapon", stage = 1, q = 2, star = 0 }
-local bag = { size = 24, gear = { hat, hat2 }, use = {}, etc = { { item = TOOL, n = 5 }, { item = "mat_ore1", n = 3 } }, equip = { weapon = worn },
+local bag = { size = 24, gear = { hat, hat2 }, use = { { item = TOOL, n = 5 }, { item = "potion1", n = 3 } }, etc = { { item = "mat_ore1", n = 3 } }, equip = { weapon = worn },
 	store = { gear = {}, use = {}, etc = {} }, storeSize = 24, growCost = false, dust = 0, essence = 0 }
 local me = { level = 10, money = 100, class = "riven" }
-local sends = {}
+local sends, presses = {}, {}
 local ui = {}
 local ctx = {
 	ui = ui,
 	bag = function() return bag end,
 	me = function() return me end,
 	send = function(...) table.insert(sends, { ... }) end,
-	quick = { dragging = function() return false end, press = function() end },
+	quick = { dragging = function() return false end, press = function(id) table.insert(presses, id or false) end, pick = function() end },
 }
-local GEAR, ETC = table.find(D.BAG.tabs, "장비"), table.find(D.BAG.tabs, "기타")
-expect(GEAR ~= nil and ETC ~= nil, "(준비) 가방의 「장비」 · 「기타」 탭")
+local GEAR, USE = table.find(D.BAG.tabs, "장비"), table.find(D.BAG.tabs, "소비")
+expect(GEAR ~= nil and USE ~= nil, "(준비) 가방의 「장비」 · 「소비」 탭")
 local function btn(label)
 	for _, b in (shown.spec and shown.spec.buttons) or {} do
 		if b.text == label then
@@ -157,16 +157,21 @@ local view = BagWindow.build(frame("Body"), ctx, w, h)
 view.refresh()
 
 -- ① 상세의 「사용」
-madeTabs[ETC].click()
+madeTabs[USE].click()
 view.refresh()
-eq(cells[1].item and cells[1].item.item, TOOL, "(준비) 기타 탭 첫 칸 = 윤슬 조각")
+eq(cells[1].item and cells[1].item.item, TOOL, "(준비) 소비 탭 첫 칸 = 윤슬 조각")
 cells[1].onClick(cells[1].item)
 view.refresh()
 local useB = btn(WORDS.use)
-expect(useB ~= nil and useB.main == true and shown.spec.buttons[1] == useB, "기타 탭 윤슬 조각의 상세: 첫 단추 = 「사용」(큰 단추)")
+expect(useB ~= nil and useB.main == true and shown.spec.buttons[1] == useB, "소비 탭 윤슬 조각의 상세: 첫 단추 = 「사용」(큰 단추)")
+expect(btn(WORDS.quick) == nil, "윤슬 조각에는 「퀵슬롯」 단추가 없다(들고 장비를 눌러야 쓰인다 — S787)")
+cells[1].began({ UserInputType = Enum.UserInputType.MouseButton1, Position = Vector2.new(0, 0) })
+expect(#presses == 1 and presses[1] == false, "윤슬 조각을 끌어도 퀵슬롯에 놓을 것으로 넘기지 않는다")
 cells[2].onClick(cells[2].item)
 view.refresh()
-expect(shown.spec ~= nil and btn(WORDS.use) == nil, "다른 기타 물건(광석)에는 「사용」이 없다")
+expect(shown.spec ~= nil and btn(WORDS.use) ~= nil and btn(WORDS.quick) ~= nil, "다른 소비 물건(물약)에는 「사용」 · 「퀵슬롯」이 그대로")
+cells[2].began({ UserInputType = Enum.UserInputType.MouseButton1, Position = Vector2.new(0, 0) })
+expect(#presses == 2 and presses[2] == "potion1", "물약은 끌면 퀵슬롯에 놓을 것으로 넘긴다")
 cells[1].onClick(cells[1].item)
 view.refresh()
 btn(WORDS.use).onClick()
@@ -201,12 +206,12 @@ view.refresh()
 eq(#sends, 0, "곧바로 한 번 더 눌러도 두 번 누르기(장착)가 되지 않는다")
 
 -- ① 두 번 누르기 · 오른쪽 클릭으로 든다
-madeTabs[ETC].click()
+madeTabs[USE].click()
 view.refresh()
 cells[1].onClick(cells[1].item)
 cells[1].onClick(cells[1].item)
 view.refresh()
-expect(GearPick.active() and cells[1].item == hat, "기타 탭 윤슬 조각을 두 번 누르면 든다(장비 탭으로)")
+expect(GearPick.active() and cells[1].item == hat, "소비 탭 윤슬 조각을 두 번 누르면 든다(장비 탭으로)")
 
 -- ④ 오른쪽 클릭으로 그만둔다 — 그 클릭은 장착하지 않는다
 began:Fire({ UserInputType = Enum.UserInputType.MouseButton2 })
@@ -218,11 +223,11 @@ clock.now += GearPick.RIGHT_EAT + 0.1
 cells[1].right()
 expect(#sends == 1 and sends[1][2] == "equip" and sends[1][3] == 7, "조금 뒤의 오른쪽 클릭은 전처럼 장착")
 table.clear(sends)
-madeTabs[ETC].click()
+madeTabs[USE].click()
 view.refresh()
 cells[1].right()
 view.refresh()
-expect(GearPick.active() and cells[1].item == hat, "기타 탭 윤슬 조각을 오른쪽 클릭하면 든다")
+expect(GearPick.active() and cells[1].item == hat, "소비 탭 윤슬 조각을 오른쪽 클릭하면 든다")
 cells[1].right()
 eq(#sends, 0, "든 채 장비를 오른쪽 클릭해도 장착하지 않는다")
 
@@ -250,11 +255,11 @@ expect(not GearPick.active(), "다른 창이 상세 판을 쓰면 그만둔다")
 -- 다 썼다
 view.startPick()
 view.refresh()
-local keep = bag.etc[1]
-bag.etc[1] = false
+local keep = bag.use[1]
+bag.use[1] = false
 view.refresh()
 expect(not GearPick.active(), "윤슬 조각이 없어지면 그만둔다")
-bag.etc[1] = keep
+bag.use[1] = keep
 -- 손가락: 그림 없이 든다
 lastInput = Enum.UserInputType.Touch
 local nGroups = #groups
