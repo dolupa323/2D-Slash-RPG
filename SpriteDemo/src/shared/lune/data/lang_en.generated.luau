@@ -7109,7 +7109,7 @@ return {
 		["세머리"] = "3-Head",
 		["잔재"] = "Remnant",
 		["표식이 #까지 겹친다(월식 동안 #)"] = "Marks stack up to # (# during Eclipse)",
-		["표식이 #까지 겹친다(월식 동안 #). 터질 때 표식 수만큼 세고, 다섯이면 더 세다."] = "Marks stack up to # (# during Eclipse). Detonations grow stronger with each Mark, and even stronger at five.",
+		["표식이 #까지 겹친다(월식 동안 #). 터질 때 표식 수만큼 세고, 열다섯이면 더 세다."] = "Marks stack up to # (# during Eclipse). Detonations grow stronger with each Mark, and even stronger at fifteen.",
 		["#초 동안 화면이 어두워지고 모든 베기가 표식 #(#까지 겹친다), 최종 데미지 +, 섬영을 다시 쓰기 없이 이어 쓴다. 다시 쓰기 #초."] = "For # s the screen darkens: every slash leaves # Marks (up to #), +final damage, and Flash Shadow has no cooldown. Cooldown # s.",
 		["리븐 표식이 터진다(셋)"] = "Riven Mark Burst (3)",
 		["리븐 표식이 터진다(다섯)"] = "Riven Mark Burst (5)",

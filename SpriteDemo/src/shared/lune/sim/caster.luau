@@ -183,6 +183,7 @@ function Caster:enter(a)
 			m.markT = max(0, till - now)
 			m.markWas = m.mark
 			m.markSeen = m.markAt and m.markAt[id] or 0 -- 묶음에 비춰 준 표식의 차례(Room:mark)
+			m.markGain = 0 -- 이 구간 안에서 새로 붙은 표식의 수(0부터 · 상한까지 — Room:mark가 센다 · 아래 leave)
 		end
 	end
 end
@@ -194,13 +195,25 @@ function Caster:leave(a)
 			-- 묶음이 표식을 태웠다(터뜨렸다). 다만 묶음이 본 뒤에 새로 남은 표식(터뜨린 타에 붙은 그림자 표창 — room.luau kitAfter)은 지우지 않는다:
 			--  2026-10-29 사용자 제보 "연막순보를 썼을때 표식을 모두 터트리지만 표식이 남아있다고 표시되는 경우 … 다시 연막순보를 쓰면 표식이 터지는 이펙트는 있지만 데미지는 안들어갑니다" —
 			--  전에는 새 표식도 함께 지웠다(화면은 그 표창의 맞은 기록으로 표식을 받아 띄웠고, 다음 순보는 화면에서만 터졌다)
-			if (m.markWas or 0) > 0 and m.mark <= 0 and m.marks and (m.markAt and m.markAt[hero.id] or 0) == (m.markSeen or 0) then
-				m.marks[hero.id] = nil
-				if m.markN then
-					m.markN[hero.id] = nil
+			if (m.markWas or 0) > 0 and m.mark <= 0 and m.marks then
+				if (m.markAt and m.markAt[hero.id] or 0) == (m.markSeen or 0) then
+					m.marks[hero.id] = nil
+					if m.markN then
+						m.markN[hero.id] = nil
+					end
+				elseif (m.markGain or 0) > 0 and m.markN then
+					-- 터뜨린 뒤 새로 남은 표식은 이 구간에서 새로 붙은 수만(2026-12-15 S772 — 그 전에는 아직 지우지 않은 옛 표식 위에 더해 셈해서,
+					--  섬영 · 암살 연계로 셋을 터뜨린 타의 잔영 베기 하나가 표식 셋을 되살렸다: 화면에는 터져도 셋이 그대로 보였다). 그 타의 맞은 기록도 고쳐 화면에 알린다
+					local n = m.markGain
+					m.markN[hero.id] = n
+					for i = #a.out.hits, 1, -1 do
+						if a.out.hits[i].mob == m.id and a.out.hits[i].markN then
+							a.out.hits[i].markN = n
+						end
+					end
 				end
 			end
-			m.mark, m.markWas, m.markSeen = 0, nil, nil
+			m.mark, m.markWas, m.markSeen, m.markGain = 0, nil, nil, nil
 		end
 	elseif hero.class == "mooni" then
 		for i = #room.crystals, 1, -1 do

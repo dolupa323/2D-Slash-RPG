@@ -36,7 +36,7 @@ local function setup(starOn: boolean)
 end
 
 -- 섬영 한 번(서버가 돌린다 — 구간 하나: 순간이동 · 베기 · 터뜨리기). 돌려주는 것: 이번에 그 적의 맞은 기록에 화면으로 알린 표식(mark)이 있었는가 · 그 적이 받은 피해 합
-local function step(room, h, foe): (boolean, number)
+local function step(room, h, foe): (boolean, number, number?)
 	local c = room.caster
 	local a = c:actor(h)
 	a.out = { hits = {}, kills = {} }
@@ -46,13 +46,13 @@ local function step(room, h, foe): (boolean, number)
 		room.time += SUB
 		c:sub(SUB)
 	end
-	local told = false
+	local told, toldN = false, nil
 	for _, e in a.out.hits do
 		if e.mob == foe.id and e.mark then
-			told = true
+			told, toldN = true, e.markN -- (마지막으로 알린 수 — 화면 hitLink가 이 수를 띄운다)
 		end
 	end
-	return told, hp0 - foe.hp
+	return told, hp0 - foe.hp, toldN
 end
 
 -- ① 잔영 베기(사출기)가 늘 나갈 때(확률 100): 터뜨린 뒤 잔영이 새 표식을 남긴다 → 서버에도 있다
@@ -260,25 +260,51 @@ do
 	expect(not Kitset.skill("rv_cleave").anytime, "다른 스킬은 그대로 동작 중에는 못 쓴다")
 end
 
--- ⑤ 표식 다섯(2026-11-26 — 공방 design/combat.js KIT1.riven.core · sim/room.luau Room:mark): 월식이 아니면 셋까지(깊은 표식) · 월식 동안은 한 번에 둘씩 다섯까지 · 월식이 끝나도 쌓인 것을 줄이지 않는다
+-- ⑤ 표식의 상한(2026-11-26 다섯 → 2026-12-15 S772 사용자 "그냥 표식을 12개까지 쌓이게해 … 극딜버프에선 15개" — 공방 design/combat.js PASSIVE.rv_mark2.marks · KIT1.riven.core.eclipse · sim/room.luau Room:mark):
+--  월식이 아니면 열둘까지(깊은 표식) · 월식 동안은 한 번에 둘씩 열다섯까지 · 월식이 끝나도 쌓인 것을 줄이지 않는다
 do
 	local Buffs = req("ReplicatedStorage/shared/lune/sim/buffs")
+	local DEEP, ECLD = COMBAT.passive.rv_mark2.fx.marks, COMBAT.kit.riven.core.eclipse
+	eq(DEEP, 12, "깊은 표식: 열둘까지(S772 — 그 전 셋)")
+	eq(ECLD.cap, 15, "월식: 열다섯까지(S772 — 그 전 다섯)")
 	local room, h, foe = setup(false)
 	h.skills.rv_mark2 = 10
 	Hero.recalc(h)
-	for _ = 1, 6 do
+	for _ = 1, DEEP + 3 do
 		room:mark(h, foe, { hits = {} })
 	end
-	eq(room:marksOf(h, foe), 3, "월식이 아니면 표식은 셋까지")
+	eq(room:marksOf(h, foe), DEEP, "월식이 아니면 표식은 열둘까지")
 	h.skills.rv_eclipse = 10
 	Buffs.cast(h, "rv_eclipse", room.time)
 	expect(Buffs.has(h, "rv_eclipse"), "월식이 걸렸다")
 	room:mark(h, foe, { hits = {} })
-	eq(room:marksOf(h, foe), 5, "월식 동안은 한 번에 둘 — 셋에서 다섯")
-	room:mark(h, foe, { hits = {} })
-	eq(room:marksOf(h, foe), 5, "다섯보다 많아지지 않는다")
+	eq(room:marksOf(h, foe), DEEP + ECLD.add, "월식 동안은 한 번에 둘 — 열둘에서 열넷")
+	for _ = 1, 4 do
+		room:mark(h, foe, { hits = {} })
+	end
+	eq(room:marksOf(h, foe), ECLD.cap, "열다섯보다 많아지지 않는다")
 	h.buffs = {}
 	Buffs.init(h)
 	room:mark(h, foe, { hits = {} })
-	eq(room:marksOf(h, foe), 5, "월식이 끝나도 쌓인 다섯은 줄지 않는다")
+	eq(room:marksOf(h, foe), ECLD.cap, "월식이 끝나도 쌓인 열다섯은 줄지 않는다")
+end
+
+-- ⑥ (2026-12-15 S772 — 사용자 "근데 지금 리븐표식이 계속 그대로있는데" → "버그 고치고"): 터뜨린 타의 잔영이 남긴 새 표식은 「이번에 새로 붙은 수」만 남는다.
+--  그 전: 서버가 터뜨린 표식을 스킬이 끝난 뒤(caster leave)에 지우는데, 그 사이 Room:mark가 아직 남은 옛 표식 위에 더해 셈해 잔영 하나가 표식을 가득 되살렸다(화면에는 터져도 그대로)
+do
+	local DEEP = COMBAT.passive.rv_mark2.fx.marks
+	COMBAT.kit.riven.toggle.chance = 100
+	local room, h, foe = setup(true)
+	h.skills.rv_mark2 = 10
+	Hero.recalc(h)
+	for _ = 1, DEEP + 2 do
+		room:mark(h, foe, { hits = {} })
+	end
+	eq(room:marksOf(h, foe), DEEP, "섬영 전 표식 열둘")
+	local told, dmg, toldN = step(room, h, foe)
+	expect(dmg > 0, "섬영이 맞았다")
+	expect(told, "터뜨린 타의 잔영이 새 표식을 남겨 화면에 알렸다")
+	local n = room:marksOf(h, foe)
+	expect(n >= 1 and n <= 2, ("터뜨린 뒤 남은 표식은 이번에 새로 붙은 것만 — %d(전에는 열둘이 그대로)"):format(n))
+	eq(toldN, n, "화면에 알린 수 = 서버의 수")
 end

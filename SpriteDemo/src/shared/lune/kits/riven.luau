@@ -25,11 +25,13 @@ local CLONE = { echo = CLONE_FX.echo or 0.4, after = CLONE_FX.after or 0.25, twi
 -- 표식 다섯(2026-11-26 — 공방 design/combat.js KIT1.riven.core · 서버 Room:mark와 같은 셈): 셋까지(깊은 표식) · 월식 동안은 한 번에 둘씩 다섯까지 · 쌓인 것은 줄이지 않는다
 local CORE = COMBAT.kit and COMBAT.kit.riven and COMBAT.kit.riven.core or {}
 local ECL = CORE.eclipse or { cap = 3, add = 2 }
+-- 깊은 표식을 배웠을 때 겹치는 수(서버 Room:mark의 Passives "marks"와 같은 값 — 2026-12-15 S772 사용자 "표식을 12개까지 쌓이게해 … 극딜버프에선 15개": 3 → 12 · 월식 5 → 15)
+local DEEP = COMBAT.passive and COMBAT.passive.rv_mark2 and COMBAT.passive.rv_mark2.fx and COMBAT.passive.rv_mark2.fx.marks or 3
 local function mark(g, m, n: number?)
 	if m.dead >= 0 then
 		return
 	end
-	local cap, add = if g.sk("rv_mark2") > 0 then 3 else 1, 1
+	local cap, add = if g.sk("rv_mark2") > 0 then DEEP else 1, 1
 	if g.has("rv_eclipse") then
 		cap, add = max(cap, ECL.cap), ECL.add
 	end
@@ -470,42 +472,34 @@ local function markIcon(ctx, x0: number, y0: number, tone, full: boolean, white:
 		end
 	end
 end
--- 보이는 표식 수(2026-12-15 S771 사용자 "표식 매커니즘은 그대로 두고 그냥 쌓이는 표식 개수만 여러개 보여줘도 되는거아니야?"):
---  표식의 수 · 터지는 것은 그대로 — 머리 위에 그리는 수(m.mkShow — 화면에만 있는 기록)만 따로 센다. 터지면(burst의 mkOut · 수가 0이 되어도) 줄을 비우고 MARK_HOLD초 둔 뒤
---  실제 수까지 MARK_STEP초에 하나씩 늘리며, 새로 붙는 것마다 하얗게 떠오른다. 그 전에는 섬영으로 터진 뒤 잔영 베기가 0.1 ~ 0.3초 안에 셋을 다시 채워 3 → 3으로만 보였다
-local MARK_HOLD, MARK_STEP = 0.25, 0.12
+-- 보이는 표식 수 = 실제 수 그대로(2026-12-15 S772 사용자 "표식이 10개던 20개던 쌓이는 족족 보여주면되잖아" — S771의 「비웠다가 하나씩」 늦춤은 걷었다:
+--  그때는 터진 뒤 잔영 베기 한 번이 셋을 되살리는 서버 버그를 하나씩 붙는 것처럼 보여 줬다 · 버그는 sim/caster.luau leave에서 고침).
+--  터지면(burst · 종결의 mkOut) 다음에 붙는 것부터 다시 하얗게 떠오른다 — 수가 0일 때도 기록을 고친다(그 전에는 0에서 돌아가 3 → 0 → 3이 떠오르지 않았다)
 local function drawMarks(ctx, g, m, _sc, front, top)
 	if not front then
 		return
 	end
-	local n, shown = m.mark or 0, m.mkShow or 0
-	local out = (m.mkOut or 0) ~= (m.mkOutSeen or 0)
-	if n <= 0 or out then
-		if out or shown > 0 then
-			m.mkHold = g.clock + MARK_HOLD
-		end
+	local n = m.mark or 0
+	if (m.mkOut or 0) ~= (m.mkOutSeen or 0) then
 		m.mkOutSeen = m.mkOut
-		shown = 0
+		m.mkSeen = 0
 	end
-	if n < shown then
-		shown = n
-	elseif n > shown and g.clock >= (m.mkHold or 0) and g.clock >= (m.mkNext or 0) then
-		shown += 1
-		m.mkNext = g.clock + MARK_STEP
-		m.mkAt = g.clock
+	if n ~= (m.mkSeen or 0) then -- (화면에만 있는 기록: 새로 쌓인 때)
+		if n > (m.mkSeen or 0) then
+			m.mkAt = g.clock
+		end
+		m.mkSeen = n
 	end
-	m.mkShow = shown
-	if shown <= 0 or not top then
+	if n <= 0 or not top then
 		return
 	end
-	n = shown
 	local tone = g.tone
 	local pop = g.clock - (m.mkAt or -9) < 0.14
-	local full, five = n >= 3, n >= (ECL.cap or 5)
+	local full, five = n >= DEEP, n >= (ECL.cap or 5) -- (가득 = 깊은 표식의 상한 · 월식의 상한 — 그림은 새 디자인을 고른 뒤 바꾼다: LUNE_PLAN S772)
 	local gap = if five then 12 else 11
 	for i = 0, n - 1 do
 		local newest = pop and i == n - 1
-		local crown = if five then (2 - abs(i - (n - 1) / 2)) * 2 else 0 -- 다섯: 가운데가 4점 높다
+		local crown = if five then max(0, 2 - abs(i - (n - 1) / 2)) * 2 else 0 -- 가득 찬 월식: 가운데가 4점 높다
 		local cx = R(m.x - (n - 1) * gap / 2 + i * gap)
 		local cy = R(top - 20 - crown + sin(g.clock * 5 + i * 1.3) * 1.5) - (if newest then 2 else 0) -- (체력 띠 위)
 		markIcon(ctx, cx - floor(MARK_W / 2), cy - floor(MARK_H / 2), tone, full, newest)

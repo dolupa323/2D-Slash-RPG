@@ -429,7 +429,7 @@ do
 		near(n / total, BASE / 100, 0.35, "2~4차의 스킬도 치명타 5%쯤")
 	end
 	COMBAT.rules.critChance = 0
-	-- 깊은 표식: 셋까지 겹친다
+	-- 깊은 표식: 열둘까지 겹친다(2026-12-15 S772 — 그 전 셋)
 	local h = hero("riven", { rv_mark = 10, rv_double = 20 })
 	local room, foe = arena(57, h)
 	local function mark(): number
@@ -441,9 +441,13 @@ do
 	eq(mark(), 1, "깊은 표식을 배우지 않으면 겹치지 않는다")
 	h.skills.rv_mark2 = 10
 	eq(mark(), 2, "깊은 표식: 둘")
-	eq(mark(), 3, "셋")
-	eq(mark(), 3, "셋까지")
-	eq(room:marksOf(h, foe), 3, "그 졸개의 표식 셋")
+	local DEEP = PASS.rv_mark2.fx.marks
+	eq(DEEP, 12, "깊은 표식의 상한 열둘")
+	for k = 3, DEEP do
+		eq(mark(), k, "깊은 표식: " .. k)
+	end
+	eq(mark(), DEEP, "열둘까지")
+	eq(room:marksOf(h, foe), DEEP, "그 졸개의 표식 열둘")
 	room.time += 20
 	eq(room:marksOf(h, foe), 0, "시간이 지나면 사라진다")
 	eq(mark(), 1, "다시 하나부터")
@@ -487,10 +491,12 @@ do
 	-- (2026-11-26 표식 다섯: 표식 하나의 세기 per(0.8) — 셋이면 18 → 18 + 3 x 0.8 x 8 = 37.2 · combat.generated kit.riven.core)
 	local RVC = req("ReplicatedStorage/shared/lune/data/combat.generated").kit.riven.core
 	near(finisher(3) / finisher(0), (18 + 3 * RVC.per * 8) / 18, 0.06, "암살의 마무리: 표식 셋이면 18 → 37.2(표식 하나 0.8)")
-	-- 다섯이면 그 전(셋 = 18 + 24 = 42)보다 세다: 18 + 5 x 0.8 x 1.25 x 8 = 58
+	-- 다섯이면 그 전(셋 = 18 + 24 = 42)보다 세다: 18 + 5 x 0.8 x 8 = 50(2026-12-15 S772 — 다 찬 것의 five는 이제 월식의 상한 열다섯에서)
 	local f0, f5 = finisher(0), finisher(5)
-	near(f5 / f0, (18 + 5 * RVC.per * RVC.five * 8) / 18, 0.06, "암살의 마무리: 표식 다섯이면 18 → 58")
+	near(f5 / f0, (18 + 5 * RVC.per * 8) / 18, 0.06, "암살의 마무리: 표식 다섯이면 18 → 50")
 	expect(f5 / f0 > (18 + 3 * 8) / 18, "표식 다섯은 그 전의 셋(42)보다 세다")
+	-- 열다섯(월식으로 가득)이면 five를 더 곱한다: 18 + 15 x 0.8 x 1.25 x 8 = 138
+	near(finisher(15) / f0, (18 + RVC.eclipse.cap * RVC.per * RVC.five * 8) / 18, 0.06, "암살의 마무리: 표식 열다섯이면 18 → 138")
 	-- (스미는 독 — 표식이 있는 적에게 초마다 독 — 은 2026-10-30 리븐 리마스터에서 「표식 공명」이 되었다: 독은 없다 · 공명은 묶음 kits/riven.luau의 burst — 시험 111)
 	expect(PASS.rv_venom.fx.venom == nil and PASS.rv_venom.fx.reson > 0 and PASS.rv_venom.fx.resonShare > 0, "표식 공명: 독이 아니라 둘레의 표식이 함께 터진다")
 	do

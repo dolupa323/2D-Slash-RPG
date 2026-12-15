@@ -2685,6 +2685,9 @@ function Room:mark(hero, mob, out)
 	end
 	local was = self:marksOf(hero, mob)
 	local n = math.max(was, math.min(cap, was + add))
+	if mob.markGain then -- (리븐의 스킬 구간 안 — sim/caster.luau enter · leave: 이 구간에서 새로 붙은 수 · 터뜨린 뒤에는 이 수만 남는다)
+		mob.markGain = math.min(cap, mob.markGain + add)
+	end
 	mob.marks = mob.marks or {}
 	mob.markN = mob.markN or {}
 	mob.marks[hero.id] = self.time + time

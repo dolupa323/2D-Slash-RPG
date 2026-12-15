@@ -1894,7 +1894,7 @@ return {
 		["월영 비수"] = "Filo Sombra Lunar",
 		["발밑에 표식 비수를 꽂는다(#초). 한 번 더 누르면 비수 자리로 순간이동하며 지나간 길의 적을 모두 베고 표식을 남긴다. 다시 쓰기 #초(돌아온 뒤부터)."] = "Clava una daga de Marca a tus pies (# s). Púlsala otra vez para teletransportarte de vuelta a ella, cortando y Marcando a todos los enemigos del camino. Reutilización # s (tras volver).",
 		["#초 동안 그림자가 되어 모든 공격이 나를 지나간다. 다시 쓰기 #초."] = "Te vuelves sombra durante # s: todos los ataques te atraviesan. Reutilización: # s.",
-		["표식이 #까지 겹친다(월식 동안 #). 터질 때 표식 수만큼 세고, 다섯이면 더 세다."] = "Las Marcas se acumulan hasta # (# durante Eclipse). Las detonaciones son más fuertes con cada Marca, y aún más con cinco.",
+		["표식이 #까지 겹친다(월식 동안 #). 터질 때 표식 수만큼 세고, 열다섯이면 더 세다."] = "Las Marcas se acumulan hasta # (# durante Eclipse). Las detonaciones son más fuertes con cada Marca, y aún más con quince.",
 		["표식 공명"] = "Marca Resonante",
 		["표식이 터질 때 둘레(#도트)의 다른 표식이 민트 번개로 이어져 함께 터진다(그 표식 수만큼 · 절반의 세기)."] = "Cuando una Marca revienta, las demás Marcas a menos de # puntos se enlazan con un rayo de menta y también revientan (según su cantidad · mitad de fuerza).",
 		["잔영 연격"] = "Cadena Residual",
