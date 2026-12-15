@@ -1,6 +1,6 @@
 -- 「달의 계승자」 — 리븐의 표식 · 스미는 독 · 섬영(2026-12-15 S774 사용자 "표식을 … 그냥 각개로 생기자마자 터지는방식으로하자" → "1개로 픽스하고 게임에 넣자그럼":
 --  sim/room.luau Room:mark · popMark · poisoned · kitAfter, sim/caster.luau enter · follow, kits/riven.luau flash).
---  보는 것(S774): ① 표식은 쌓이지 않고 POP_AT초 뒤 하나씩 터진다 — 그 타 피해의 core.pop(85%) · 같은 적에 둘이면 POP_GAP초 차례 · 월식 동안에도 하나
+--  보는 것(S774): ① 표식은 쌓이지 않고 POP_AT초 뒤 하나씩 터진다 — 그 타 피해의 core.pop(90% — S788 · 그 전 85%) · 같은 적에 둘이면 POP_GAP초 차례 · 월식 동안에도 하나
 --   ② 스미는 독: 리븐이 맞힌 적이 poisonT초 중독(맞은 기록에 psn) · 깊은 표식 = 중독된 적에게서 터지는 표식 + · 표식 공명 = 둘레의 중독된 적도 맞는다
 --   ③ 섬영: 중독된 적을 베면 다시 쓰기가 바로 돌아온다 · 같은 적은 3초 · 중독된 적이 없으면 되돌리지 않는다 · 등 뒤로 순간이동 · 연계 시계 ④ 월식: 섬영을 늘 되돌린다
 --  아래 줄들은 S774 전(연막 순보 · 표식을 터뜨리던 때)의 머리말:
@@ -89,7 +89,7 @@ end
 do
 	COMBAT.kit.riven.toggle.chance = 0
 	local CORE = COMBAT.kit.riven.core
-	eq(CORE.pop, 0.85, "표식이 터질 때 = 그 타 피해의 85%(사용자가 고른 값 — LUNE_PLAN S774)")
+	eq(CORE.pop, 0.9, "표식이 터질 때 = 그 타 피해의 90%(LUNE_PLAN S774의 85% → S788 사용자 \"리븐 살짝 버프해  표식데미지 조금만올려서\" 90%)")
 	expect(CORE.crit == nil and CORE.eclipse == nil, "표식의 크리티컬 확률 + · 월식의 표식 둘은 없다")
 	local room, h, foe = setup(false)
 	local c = room.caster
