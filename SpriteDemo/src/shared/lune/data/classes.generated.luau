@@ -89,7 +89,7 @@ return {
 			old = "창의 용사",
 			skills = {
 				{ id = "rv_fan", name = "초승 베기", ["type"] = "mob", max = 20, text = "앞을 넓게 초승달 모양으로 베고 맞은 적 모두에게 표식을 남긴다. 벤 자리에 남은 칼자국이 곧 부서진다." },
-				{ id = "rv_double", name = "이중 베기", ["type"] = "boss", max = 20, text = "제자리에서 두 번 베며 표식을 남긴다." },
+				{ id = "rv_double", name = "이중 베기", ["type"] = "boss", max = 20, text = "제자리에서 세 번 벤다(엇갈리는 두 번 사이에 등 뒤까지 닿는 한 번). 맞을 때마다 표식을 남긴다." },
 				{ id = "rv_dash", name = "순보", ["type"] = "move", max = 5, text = "가장 빠르고 짧은 대쉬 — 눈 깜짝할 새 한 걸음, 연달아 쓰기 좋다. 이동만 한다." },
 				{ id = "rv_mark", name = "표식", ["type"] = "core", max = 10, text = "베기에 맞은 적의 머리 위에 초승달 표식이 생기고 곧바로 터져 그 타 피해의 일부를 한 번 더 준다(표식 하나마다 따로)." },
 				{ id = "rv_nimble", name = "날랜 몸", ["type"] = "passive", max = 10, text = "걸음 · 뛰는 높이 +, 회피 +." },
@@ -102,7 +102,7 @@ return {
 					lv = 1,
 					skills = {
 						{ id = "rv_fan", name = "초승 베기", ["type"] = "mob", max = 20, text = "앞을 넓게 초승달 모양으로 베고 맞은 적 모두에게 표식을 남긴다. 벤 자리에 남은 칼자국이 곧 부서진다." },
-						{ id = "rv_double", name = "이중 베기", ["type"] = "boss", max = 20, text = "제자리에서 두 번 베며 표식을 남긴다." },
+						{ id = "rv_double", name = "이중 베기", ["type"] = "boss", max = 20, text = "제자리에서 세 번 벤다(엇갈리는 두 번 사이에 등 뒤까지 닿는 한 번). 맞을 때마다 표식을 남긴다." },
 						{ id = "rv_dash", name = "순보", ["type"] = "move", max = 5, text = "가장 빠르고 짧은 대쉬 — 눈 깜짝할 새 한 걸음, 연달아 쓰기 좋다. 이동만 한다." },
 						{ id = "rv_mark", name = "표식", ["type"] = "core", max = 10, text = "베기에 맞은 적의 머리 위에 초승달 표식이 생기고 곧바로 터져 그 타 피해의 일부를 한 번 더 준다(표식 하나마다 따로)." },
 						{ id = "rv_nimble", name = "날랜 몸", ["type"] = "passive", max = 10, text = "걸음 · 뛰는 높이 +, 회피 +." },
@@ -127,7 +127,7 @@ return {
 					job = 3,
 					lv = 60,
 					skills = {
-						{ id = "rv_lance", name = "섬광 연참", ["type"] = "mob", max = 20, text = "앞 150도트 안의 적 다섯까지 사이를 순간이동하며 차례로 벤다(표식이 있는 적부터). 끝난 자리에 선다. 맞은 적에게 표식을 남긴다.", replaces = "rv_gale" },
+						{ id = "rv_lance", name = "섬광 연참", ["type"] = "mob", max = 20, text = "앞 150도트 안의 적 다섯까지 사이를 순간이동하며 차례로 벤다(중독된 적부터). 끝난 자리에 선다. 맞은 적에게 표식을 남긴다.", replaces = "rv_gale" },
 						{ id = "rv_chain", name = "연쇄 순보", ["type"] = "move", max = 5, text = "연기와 잔상을 남기며 앞으로 순간이동을 세 번 잇는다(레벨이 오를수록 멀리). 공중에서도 된다. 다시 쓰기 5초.", cd = 5 },
 						{ id = "rv_flurry", name = "잔영 난무", ["type"] = "boss", max = 20, text = "누르고 있는 동안 제자리에서 아주 빠르게 벤다(1초에 8번) — 내 잔영이 적의 등 뒤 · 머리 위에 번갈아 나타나 함께 벤다. 네 번마다 표식 1.", replaces = "rv_cross" },
 						{ id = "rv_clone", name = "그림자 분신", ["type"] = "buff", max = 10, text = "60초 동안 분신이 뒤따르며 내 공격 스킬을 각성기까지 모두 반 박자 늦게 따라 친다(피해 40%). 분신이 준 피해도 숫자로 뜨고, 표식도 남긴다.", dur = 60 },
@@ -152,7 +152,7 @@ return {
 						{ id = "rv_clone2", name = "쌍영", ["type"] = "passive", max = 10, text = "분신이 둘. 둘째 분신도 내 공격을 모두 따라 치고, 피해 숫자가 하나 더 뜬다.", needs = "rv_clone", first = 1 },
 						{ id = "rv_expert", name = "창 달인", ["type"] = "passive", max = 10, text = "최종 데미지 +, 공격력 +, 크리티컬 데미지 +.", needs = "rv_mastery" },
 						{ id = "rv_intent", name = "살의", ["type"] = "passive", max = 10, text = "최종 데미지 +. 질풍 일섬 · 섬광 연참의 피해가 크게 오른다(옛 사냥기를 계속 쓴다)." },
-						{ id = "rv_feint", name = "흘리기", ["type"] = "passive", max = 10, text = "회피 +. 공격을 피하면 다음 베기가 반드시 크리티컬이고 표식을 하나 더 남긴다.", needs = "rv_mark" },
+						{ id = "rv_feint", name = "흘리기", ["type"] = "passive", max = 10, text = "회피 +. 공격을 피하면 다음 베기가 반드시 크리티컬.", needs = "rv_mark" },
 						{ id = "c_hero", name = "달의 용사", ["type"] = "party", max = 10, text = "60초 동안 나와 같은 맵의 파티원의 데미지 +. 끝나기 전에 다시 건다.", dur = 60 },
 						{ id = "c_will", name = "용사의 의지", ["type"] = "guard", max = 5, text = "걸려 있는 상태 이상을 모두 풀고 3초 동안 걸리지 않는다. 다시 쓰기 300초.", dur = 3, cd = 300 },
 					},

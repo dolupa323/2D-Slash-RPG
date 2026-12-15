@@ -34,12 +34,28 @@ local RAD = math.pi / 180
 --  STEP_RANGE = 표식이 있는 적(앞뒤) · STEP_NEAR = 표식이 없을 때 가까운 적(뒤는 60도트 더 먼 것으로) · STEP_DY = 위아래 · STEP_LOCK = 같은 적을 다시 터뜨려 다시 쓰기를 되돌릴 수 있기까지(초) — 제가 정한 것
 local STEP_RANGE, STEP_NEAR, STEP_DY, STEP_LOCK = 260, 220, 72, 3
 -- 표식이 터지는 그림(서버가 알리는 타 — 아래 procs.pop): pixelfx로 그린 우리 효과(공방 vendor/pixelfx/src/fx/lune/rv-markburst.js → tools/build_lune_pfx.py char rv_burst3 · rv_burst5):
---  흰 네 갈래 별 → 굵은 민트 충격파 → 휘감는 초승달 칼날 → 사방으로 뻗는 결정 칼날 → 세모 조각. 월식 동안은 큰 것(pfx_rv_burst5) · 맞는 몸의 가운데에서(공방 시험 탭 pop과 같다)
+--  흰 네 갈래 별 → 굵은 민트 충격파 → 휘감는 초승달 칼날 → 사방으로 뻗는 결정 칼날 → 세모 조각. 월식 동안은 큰 것(pfx_rv_burst5)(공방 시험 탭 pop과 같다)
+--  자리(2026-12-15 S775 사용자 "너무 표식 터지는 이펙트가 겹쳐서 출력되는데? 위치가 좀 산발적이거나해야지" — 그 전: 늘 몸의 한가운데 한 점):
+--   같은 적에서 터질 때마다 몸 둘레의 다른 자리 — 황금각(137.5도)씩 돌아가는 자리라 바로 앞의 것과 늘 떨어진다 · ±2점 흔들림 · 좌우를 번갈아 뒤집는다.
+--   둘레의 크기 = 몸의 반 너비 + 6(14점 아래면 14) x 몸 높이의 50%(10점 아래면 10) — 연달아 터지는 두 자리가 20점 넘게 떨어진다(그림은 69x61점이라 작은 적에서 가까우면 겹쳐 보인다). 터진 숫자도 그 자리에 뜬다(아래 procs.pop — 머리 위 줄에는 그 스킬의 숫자만 쌓인다)
+local GOLDEN = 2.399963
 local function bodyTall(m): number
 	return m.def and m.def.body and m.def.body[2] or 16
 end
-local function burst(g, m)
-	g.play(if g.has("rv_eclipse") then "pfx_rv_burst5" else "pfx_rv_burst3", "play", m.aimX or m.x, m.y - (m.h or 0) - bodyTall(m) / 2, 1, {})
+local function burstAt(g, m): (number, number, number)
+	local n = (m.popN or 0) + 1
+	m.popN = n
+	local hw = max(5, if g.bodyHalf then g.bodyHalf(m) else 6)
+	local rx, ry = max(14, hw + 6), max(10, bodyTall(m) * 0.5)
+	local a = n * GOLDEN
+	local x = (m.aimX or m.x) + cos(a) * rx + (g.rnd() - 0.5) * 4
+	local y = m.y - (m.h or 0) - bodyTall(m) / 2 + sin(a) * ry + (g.rnd() - 0.5) * 4
+	return R(x), R(y), if n % 2 == 0 then -1 else 1
+end
+local function burst(g, m): (number, number)
+	local x, y, dir = burstAt(g, m)
+	g.play(if g.has("rv_eclipse") then "pfx_rv_burst5" else "pfx_rv_burst3", "play", x, y, dir, {})
+	return x, y
 end
 -- 민트 결정 연기(리븐의 special 동작에 그려진 연기와 같은 결): 둥근 덩이들이 둥글게 부풀며 흩어지고 가운데가 하얗게 빛났다가 사라진다
 local function puff(g, x: number, y: number, s: number?)
@@ -190,7 +206,7 @@ local function flashHit(g)
 		g.resetCd("rv_step") -- 월식(4차 극딜 버프): 섬영을 다시 쓰기 없이 이어 쓴다
 	end
 end
--- 섬광 연참(3차 사냥기 — 2026-10-30 리마스터 · 전에는 그림자 창 넷): 앞 RUSH_REACH도트 안 · 같은 층의 적 RUSH_N마리까지(표식이 있는 적부터 · 그다음 가까운 차례)에게 RUSH_STEP초마다 순간이동해
+-- 섬광 연참(3차 사냥기 — 2026-10-30 리마스터 · 전에는 그림자 창 넷): 앞 RUSH_REACH도트 안 · 같은 층의 적 RUSH_N마리까지(중독된 적부터 — S774 · 그다음 가까운 차례)에게 RUSH_STEP초마다 순간이동해
 --  등 뒤(지나온 쪽의 반대)에 나타나 몸을 사선으로 가른다 · 표식. 적이 없으면 앞으로 90 순간이동하며 그 길을 벤다. 끝난 자리에 선다 — 숫자는 제가 정한 것
 local RUSH_N, RUSH_REACH, RUSH_STEP = 5, 150, 0.06
 local function flashRush(g)
@@ -909,8 +925,8 @@ riven = {
 	procs = {
 		-- 표식이 터진 타(2026-12-15 S774 — 서버 sim/room.luau Room:popMark): 터지는 그림과 함께 숫자
 		pop = function(g, m, o)
-			burst(g, m)
-			o.land()
+			local x, y = burst(g, m)
+			o.land(x, y - 6) -- 터진 자리에 숫자(S775 — 그 전: 머리 위 줄에 그 스킬의 숫자와 함께 쌓여 스킬 창의 「N번」보다 많아 보였다)
 		end,
 		-- 표식 공명(3차 패시브 — 같은 날): 터진 자리(o.sx, o.sy)에서 둘레의 중독된 적에게 민트 번개 → 0.06초 뒤 숫자
 		reson = function(g, m, o)

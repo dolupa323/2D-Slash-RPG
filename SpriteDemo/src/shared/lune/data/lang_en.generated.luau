@@ -9982,5 +9982,8 @@ return {
 		["중독된 적에게서 터지는 표식의 피해 +#%"] = "+#% damage from Marks bursting on poisoned enemies",
 		["맞은 적이 #초 중독 — 초마다 공격력의 #%"] = "Enemies hit are poisoned for # s — #% of ATK every second",
 		["표식이 터지면 둘레 #도트의 중독된 적도 맞는다 — 그 세기의 #%"] = "When a Mark bursts, poisoned enemies within # dots are hit too — #% of its strength",
+		["제자리에서 세 번 벤다(엇갈리는 두 번 사이에 등 뒤까지 닿는 한 번). 맞을 때마다 표식을 남긴다."] = "Slashes three times in place (between two crossing cuts, one that reaches behind you). Every hit leaves a Mark.",
+		["앞 #도트 안의 적 다섯까지 사이를 순간이동하며 차례로 벤다(중독된 적부터). 끝난 자리에 선다. 맞은 적에게 표식을 남긴다."] = "Teleports between up to five enemies within # dots ahead, cutting each in turn (poisoned ones first). Stays where it ends. Marks enemies hit.",
+		["회피 +. 공격을 피하면 다음 베기가 반드시 크리티컬."] = "Evasion +. After dodging an attack, your next slash always crits.",
 	},
 }

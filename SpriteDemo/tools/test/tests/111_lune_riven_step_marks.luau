@@ -377,3 +377,36 @@ do
 	expect(not Kitset.skill("rv_cleave").anytime, "다른 스킬은 그대로 동작 중에는 못 쓴다")
 end
 
+
+-- ⑦ 표식이 터지는 그림 · 숫자의 자리(2026-12-15 S775 사용자 "너무 표식 터지는 이펙트가 겹쳐서 출력되는데? 위치가 좀 산발적이거나해야지"):
+--  같은 적에서 연달아 터지면 자리가 다르고(바로 앞의 것과 16점 넘게 떨어진다) · 몸 둘레 안 · 좌우를 번갈아 · 터진 숫자는 그 자리에(o.land(x, y)) — 머리 위 줄에는 그 스킬의 숫자만
+do
+	local Riven = req("ReplicatedStorage/shared/lune/kits/riven")
+	local plays, lands = {}, {}
+	local g = {
+		rnd = function() return 0.5 end,
+		has = function() return false end,
+		play = function(who, clip, x, y, dir) table.insert(plays, { who = who, x = x, y = y, dir = dir }) end,
+	}
+	local m = { x = 300, y = 176, h = 0, def = { body = { 20, 24 } } }
+	for _ = 1, 8 do
+		Riven.procs.pop(g, m, { land = function(x, y) table.insert(lands, { x = x, y = y }) end })
+	end
+	eq(#plays, 8, "터질 때마다 그림 하나")
+	eq(#lands, 8, "터질 때마다 숫자 하나")
+	local cy = m.y - 24 / 2
+	for i, p in plays do
+		expect(p.who == "pfx_rv_burst3", "월식이 아니면 작은 그림")
+		expect(math.abs(p.x - m.x) <= 16 and math.abs(p.y - cy) <= 14, ("%d번째: 몸 둘레 안 (%d, %d)"):format(i, p.x - m.x, p.y - cy))
+		eq(lands[i].x, p.x, i .. "번째: 숫자는 터진 자리에(x)")
+		eq(lands[i].y, p.y - 6, i .. "번째: 숫자는 터진 자리 조금 위(y)")
+		if i > 1 then
+			local q = plays[i - 1]
+			expect(math.sqrt((p.x - q.x) ^ 2 + (p.y - q.y) ^ 2) > 16, ("%d번째: 바로 앞의 것과 떨어진 자리(%d, %d → %d, %d)"):format(i, q.x, q.y, p.x, p.y))
+			expect(p.dir ~= q.dir, i .. "번째: 좌우를 번갈아")
+		end
+	end
+	g.has = function(id) return id == "rv_eclipse" end
+	Riven.procs.pop(g, m, { land = function() end })
+	eq(plays[#plays].who, "pfx_rv_burst5", "월식 동안은 큰 그림")
+end

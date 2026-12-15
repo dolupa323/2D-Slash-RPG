@@ -739,7 +739,7 @@ end
 
 -- 서버가 알린 따로 나가는 타(지금의 1차 — 메아리 도끼 · 표창 · 도깨비불 …). 그 직업 묶음에 이펙트가 있으면 돌리고 true(land = 닿은 순간에 부를 것)
 --  e = 그 타의 기록(i 몇째 것 · n 한 번에 나간 수 · hop 튕긴 것 · up 그 사람이 배운 사출기 강화 — 1 하나 더 · 2 셋째 갈래 · 4 넷째 갈래)
-function Cast:proc(a, kind: string, m, sx: number, sy: number, land: () -> (), e): boolean
+function Cast:proc(a, kind: string, m, sx: number, sy: number, land: (number?, number?) -> (), e): boolean -- (land(x, y) = 그 자리에 숫자 — 리븐의 표식이 터진 자리 S775 · 없으면 머리 위 줄)
 	local fn = a and a.kit and a.kit.procs and a.kit.procs[kind]
 	if not fn then
 		return false
