@@ -495,6 +495,7 @@ return {
 			{ id = "frostknight", name = "서리의 기사", color = "#8FD0FF", rule = "event", class = false, boss = false, line = "눈꽃 여정 3장 「서리의 기사」를 마친 사람" },
 			{ id = "winterlegend", name = "겨울의 전설", color = "#C9B6FF", rule = "event", class = false, boss = false, line = "눈꽃 여정 4장 「겨울의 전설」을 마친 사람" },
 			{ id = "snowheir", name = "눈꽃 계승자", color = "#FFE89A", rule = "event", class = false, boss = false, line = "눈꽃 여정 5장 「눈꽃 계승자」를 마친 사람" },
+			{ id = "k100", name = "함께한 10만", color = "#FF8F96", rule = "event", class = false, boss = false, line = "누적 접속 10만을 함께 맞은 사람" },
 		},
 	},
 }

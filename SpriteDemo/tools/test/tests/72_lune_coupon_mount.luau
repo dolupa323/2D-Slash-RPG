@@ -288,6 +288,63 @@ do
 	World.removePlayer(pt)
 end
 
+-- 누적 접속 10만 기념 쿠폰 LUNE100K(2026-12-16 S782): 탈것 「보라 오리」 + 이름표 · 말풍선(계정) + 칭호 「함께한 10만」(쓴 캐릭터) — 한 번에 · 한 계정에 한 번
+do
+	local Titles = req("ReplicatedStorage/shared/lune/sim/titles")
+	local def = nil
+	for _, d in Coupons.LIST do
+		if d.code == "LUNE100K" then
+			def = d
+		end
+	end
+	expect(def ~= nil and def.mount == "mount_k100_duck" and def.ntag == "ntag_k100" and def.bubble == "bub_k100" and def.title == "k100", "쿠폰 LUNE100K = 오리 · 이름표 · 말풍선 · 칭호")
+	expect(Cash.MOUNT.mount_k100_duck ~= nil and Cash.NTAG.ntag_k100 ~= nil and Cash.BUBBLE.bub_k100 ~= nil and Titles.def("k100") ~= nil, "넷 모두 게임 표에 있다")
+	local duck, bookQ = nil, nil
+	for _, q in RIDE.mounts do
+		if q.id == "mount_k100_duck" then
+			duck = q
+		elseif q.id == "mount_book" then
+			bookQ = q
+		end
+	end
+	expect(duck and bookQ and duck.speed == bookQ.speed and duck.speed == 1, "오리의 빠르기 = 걷기(떠도는 책과 같다)")
+	local inShop = false
+	for _, q in BM.products do
+		inShop = inShop or q.id == "mount_k100_duck"
+	end
+	expect(not inShop, "오리는 달빛 상점에서 팔지 않는다")
+	local p5, s5 = person(7501, "오리손님")
+	local n0 = #fired
+	local r = handlers.Coupon(p5, "lune-100k")
+	expect(r and r.ok and r.mount == "mount_k100_duck" and r.ntag == "ntag_k100" and r.bubble == "bub_k100" and r.title == "k100", "받는 것 넷 — " .. tostring(r and r.why))
+	local bm = s5.acct.bm
+	expect(bm.mounts.mount_k100_duck and bm.ntags.ntag_k100 and bm.bubbles.bub_k100, "계정에 탈것 · 이름표 · 말풍선")
+	expect(bm.ntag == "ntag_k100" and bm.bubble == "bub_k100", "낀 것이 없었으면 바로 낀다")
+	expect(Titles.has(s5.hero, "k100") and s5.hero.title == "k100", "칭호가 이 캐릭터에 · 단 것이 없었으면 바로 단다")
+	local titleGot = false
+	for i = n0 + 1, #fired do
+		titleGot = titleGot or (fired[i].name == "TitleGot" and fired[i].player == p5)
+	end
+	expect(titleGot, "「칭호 획득」 알림")
+	expect(disk[p5.UserId] ~= nil, "바로 저장한다")
+	local again = handlers.Coupon(p5, "LUNE100K")
+	expect(again and not again.ok and again.why == "이미 쓴 쿠폰이다", "두 번째는 안 된다")
+	local W = req("ReplicatedStorage/shared/lune/data/ui.generated").layout.coupon.words
+	local Format = req("ReplicatedStorage/shared/lune/ui/format")
+	expect(W.gotMany ~= nil and Format.fill(W.gotMany, { name = "보라 오리", n = 3 }) == "「보라 오리」 외 3개를 받았습니다 — 가방의 「캐시」 · 「칭호」 탭", "쿠폰 창 글: 「보라 오리」 외 3개")
+	World.removePlayer(p5)
+	-- 쓴 쿠폰을 지금의 목록에 맞춘다: 이름표 · 말풍선이 없는 계정이면 넣어 준다(칭호는 캐릭터의 것이라 다시 주지 않는다)
+	local old = Account.new()
+	old.bm.coupons.LUNE100K = 1000
+	disk[7502] = json(Account.pack(old))
+	local q = { UserId = 7502, Name = "u7502", DisplayName = "u7502", attrs = {} }
+	q.SetAttribute = function(self, k, v) self.attrs[k] = v end
+	q.Kick = function() end
+	handlers.Ready(q)
+	local sq = World.session(q)
+	expect(sq.acct.bm.mounts.mount_k100_duck and sq.acct.bm.ntags.ntag_k100 and sq.acct.bm.bubbles.bub_k100, "쓴 쿠폰의 탈것 · 이름표 · 말풍선이 없으면 넣어 준다")
+	World.removePlayer(q)
+end
 
 -- 모든 펫 · 탈것에 아이콘이 있다: 가방 「캐시」 탭 · 상세 판의 18점(세계 아이콘 — parts.icons)과 상점의 24점(parts.pics)
 --  (2026-10-26 사용자: 동색 사슴의 칸이 비어 "이거 아이콘 원래 없는거야?" — 24점 묶음만 다시 지어 18점 묶음에 백금 · 실버 · 동색 사슴이 없었다)

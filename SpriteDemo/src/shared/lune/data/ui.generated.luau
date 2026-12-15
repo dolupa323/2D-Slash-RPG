@@ -429,7 +429,7 @@ return {
 			btnW = 64,
 			noteY = 76,
 			noteH = 30,
-			words = { guide = "받은 쿠폰 번호를 적고 「사용」을 누르세요.\n한 계정에 한 번씩 쓸 수 있습니다.", placeholder = "쿠폰 번호", use = "사용", busy = "확인 중…", empty = "쿠폰 번호를 적어 주세요.", got = "「{name}」을(를) 받았습니다 — 가방의 「캐시」 탭", fail = "쓸 수 없는 쿠폰입니다." },
+			words = { guide = "받은 쿠폰 번호를 적고 「사용」을 누르세요.\n한 계정에 한 번씩 쓸 수 있습니다.", placeholder = "쿠폰 번호", use = "사용", busy = "확인 중…", empty = "쿠폰 번호를 적어 주세요.", got = "「{name}」을(를) 받았습니다 — 가방의 「캐시」 탭", gotMany = "「{name}」 외 {n}개를 받았습니다 — 가방의 「캐시」 · 「칭호」 탭", fail = "쓸 수 없는 쿠폰입니다." },
 		},
 	},
 	bubble = { textW = 260, lines = 3, padX = 12, padY = 8, tail = 8, up = 2 },

@@ -67,7 +67,14 @@ function CouponWindow.build(body: Frame, ctx, w: number, _h: number)
 			use:setEnabled(true)
 			if ok and typeof(res) == "table" and res.ok then
 				field.Text = ""
-				say(Format.fill(W.got, { name = petName(res.pet or res.mount) }), C.accent)
+				-- 하나만 주는 쿠폰 = 「이름」을 받았습니다 · 여럿을 주는 쿠폰(탈것 + 이름표 · 말풍선 · 칭호 — 2026-12-16 S782 10만 기념) = 「첫 이름」 외 n개
+				local extra = (if res.ntag then 1 else 0) + (if res.bubble then 1 else 0) + (if res.title then 1 else 0)
+				local first = res.pet or res.mount
+				if first and extra > 0 and W.gotMany then
+					say(Format.fill(W.gotMany, { name = petName(first), n = extra }), C.accent)
+				else
+					say(Format.fill(W.got, { name = petName(first) }), C.accent)
+				end
 				if ctx.couponGot then
 					ctx.couponGot(res) -- 가진 펫 · 탈것을 다시 읽는다(가방의 캐시 탭 · 폰의 단추 배치 목록)
 				end

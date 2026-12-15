@@ -17,6 +17,7 @@ local Items = require(lune.sim.items)
 local Bag = require(lune.sim.bag)
 
 local Coupons = require(script.Parent.coupons)
+local Titles = require(lune.sim.titles) -- 쿠폰의 칭호(2026-12-16 — 누적 접속 10만 기념)
 local Store = require(script.Parent.store)
 
 local CashServer = {}
@@ -222,15 +223,37 @@ function CashServer.coupon(s, text: any)
 	if not ok then
 		return { ok = false, why = got }
 	end
+	-- 칭호(2026-12-16 누적 접속 10만 기념 쿠폰): 지금 캐릭터에 — 이 계정에 이미 있으면(이 캐릭터 · 창고 · 다른 캐릭터) 주지 않는다(Titles.give).
+	--  가방 「칭호」 탭이 찼으면(Titles.MAX) 계정의 칭호 창고에(창고지기에게서 꺼낸다). 같은 저장(saveNow = 계정 + 이 캐릭터)에 들어간다 — 저장하지 못하면 되돌린다
+	local h, title, titleWas, boxed = s.hero, nil, nil, false
+	if def.title and h and h.titles and Titles.def(def.title) and not Titles.has(h, def.title) then
+		titleWas = h.title
+		if Titles.give(h, def.title) then
+			title = def.title
+		elseif h.titleBox then
+			h.titleBox[def.title], title, boxed = true, def.title, true
+		end
+	end
 	local saved = saveHeld(s)
 	if not saved then
 		s.acct.bm = Cash.unpack(before, Account.MAX)
+		if title and h then
+			if boxed then
+				h.titleBox[title] = nil
+			else
+				h.titles[title] = nil
+				h.title = titleWas
+			end
+		end
 		return { ok = false, why = "저장하지 못했다 — 잠시 뒤에 다시 적어 주세요" }
 	end
 	if got.pet or got.mount then
 		W.notify(s, got.pet or got.mount) -- 화면이 가진 것을 다시 읽고 · 꺼낸 펫을 같은 맵의 사람들에게도
 	end
-	return { ok = true, pet = got.pet, mount = got.mount }
+	if (title or got.ntag or got.bubble) and W.couponGot then
+		W.couponGot(s, title) -- 칭호 알림 · 이름표(칭호 · 테두리)를 같은 맵의 사람들에게도 · 내 상태
+	end
+	return { ok = true, pet = got.pet, mount = got.mount, ntag = got.ntag, bubble = got.bubble, title = title } -- (title = 이번에 받은 칭호 — 이미 가졌으면 nil)
 end
 
 -- 쓴 쿠폰의 보상을 지금의 목록에 맞춘다(계정을 읽었을 때 — 2026-10-21 사용자: "지금 내 테스트 계정에서 다시 쿠폰을 입력할수없어서 동글이는 사라지고, 재까마귀를 테스트할수도없어").
@@ -247,6 +270,14 @@ function CashServer.syncCoupons(acct): boolean
 		if def and def.mount and Cash.MOUNT[def.mount] and not c.mounts[def.mount] then -- 쿠폰 탈것도 같이(2026-10-21)
 			c.mounts[def.mount] = true
 			c.mount = c.mount or def.mount
+			changed = true
+		end
+		if def and def.ntag and Cash.NTAG[def.ntag] and not c.ntags[def.ntag] then -- 쿠폰 이름표 · 말풍선도(2026-12-16 10만 기념)
+			c.ntags[def.ntag] = true
+			changed = true
+		end
+		if def and def.bubble and Cash.BUBBLE[def.bubble] and not c.bubbles[def.bubble] then
+			c.bubbles[def.bubble] = true
 			changed = true
 		end
 	end

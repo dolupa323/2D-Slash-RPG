@@ -3921,6 +3921,19 @@ function World.start()
 				sendWho(s.scene)
 			end
 		end,
+		-- 쿠폰으로 칭호 · 이름표 테두리 · 말풍선을 받았다(2026-12-16 누적 접속 10만 기념 쿠폰 — CashServer.coupon): 「칭호 획득」 알림 · 이름표(칭호 · 테두리)를 방 사람들에게도 · 내 상태
+		couponGot = function(s, title)
+			if title then
+				fire("TitleGot", s.player, { title })
+			end
+			if s.hero then
+				markName(s)
+				sendSelf(s)
+			end
+			if s.scene then
+				task.defer(sendWho, s.scene)
+			end
+		end,
 		-- 가방의 안 연 상자를 여러 개 열었다(2026-12-14 S753 — CashServer.openBag): 뽑기 연출(나온 것들) · 바로 꺼낸 펫 · 낀 탈것은 방 사람들에게도
 		boxesOpened = function(s, bid, list)
 			fire("CashGot", s.player, bid, { boxes = list })

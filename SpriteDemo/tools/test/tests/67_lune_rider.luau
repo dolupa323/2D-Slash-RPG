@@ -74,6 +74,7 @@ for _, m in RIDE.mounts do
 	local runN = if string.find(m.id, "^mount_golem") then 20
 		elseif (string.find(m.id, "^mount_wolf") or string.find(m.id, "^mount_boar")) and not WINTER_NEW0[m.id] then 8
 		elseif string.find(m.id, "^mount_deer") and not WINTER_NEW0[m.id] then 7
+		elseif m.id == "mount_k100_duck" then 10 -- (2026-12-16 S782 보라 오리 — Aether 뒤뚱 걸음 두 걸음이 한 바퀴 = 열 장 전부)
 		else 6
 	eq(#c.clips.run.frames, runN, m.id .. (": 달리기 = %d장"):format(runN))
 	eq(#c.clips.run_front.frames, runN, m.id .. ": 장마다 등(_front)")

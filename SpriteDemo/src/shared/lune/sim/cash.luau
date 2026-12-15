@@ -1650,7 +1650,9 @@ function Cash.couponCode(text: any): string?
 	end
 	return code
 end
--- 쿠폰을 쓴다: def = 서버의 쿠폰 { code, pet?, mount?, from?, till? } · 됐으면 true와 받은 것({ pet = 이름표, mount = 이름표 }), 아니면 false와 까닭
+-- 쿠폰을 쓴다: def = 서버의 쿠폰 { code, pet?, mount?, ntag?, bubble?, title?, from?, till? } · 됐으면 true와 받은 것({ pet, mount, ntag, bubble = 이름표 }), 아니면 false와 까닭
+--  ntag · bubble(2026-12-16 누적 접속 10만 기념 쿠폰 — 사용자 "10만달성 칭호랑, 이름표+말풍선이 좋겠다, 탈것도 좀 재밌는걸로"): 이름표 테두리 · 말풍선 꾸밈을 계정에(낀 것이 없으면 바로 낀다 — 상자에서 나온 것과 같다).
+--  title(칭호)은 캐릭터의 것이라 여기서 주지 않는다 — 서버(server/lune/modules/cash.luau CashServer.coupon)가 그 캐릭터에 준다
 function Cash.redeem(acct, def, now: number): (boolean, any)
 	local c = acct.bm
 	if def.from and now < def.from then
@@ -1664,6 +1666,18 @@ function Cash.redeem(acct, def, now: number): (boolean, any)
 		return false, "없는 펫이다"
 	elseif def.mount and not MOUNT[def.mount] then
 		return false, "없는 탈것이다"
+	elseif def.ntag and not NTAG[def.ntag] then
+		return false, "없는 이름표다"
+	elseif def.bubble and not BUBBLE[def.bubble] then
+		return false, "없는 말풍선이다"
+	end
+	if def.ntag then
+		c.ntags[def.ntag] = true
+		c.ntag = c.ntag or def.ntag
+	end
+	if def.bubble then
+		c.bubbles[def.bubble] = true
+		c.bubble = c.bubble or def.bubble
 	end
 	if def.pet then
 		c.pets[def.pet] = true -- 펫: 계정에 바로(꺼내 둔 것이 없으면 바로 꺼낸다 — 산 펫과 같다)
@@ -1674,7 +1688,7 @@ function Cash.redeem(acct, def, now: number): (boolean, any)
 		c.mount = c.mount or def.mount
 	end
 	c.coupons[def.code] = now
-	return true, { pet = def.pet, mount = def.mount }
+	return true, { pet = def.pet, mount = def.mount, ntag = def.ntag, bubble = def.bubble }
 end
 
 -- 살 수 있게 된 상품인가: 게임에 만들어 둔 것(built). 2026-11-11 루나부터 개발자 상품은 루나로 사서 로블록스 상품 번호가 없어도 된다(번호가 드는 것은 루나 묶음 — Cash.packReady ·
