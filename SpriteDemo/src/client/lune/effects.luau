@@ -16,6 +16,7 @@ local Ui = require(script.Parent.ui.ui)
 local Overlay = require(script.Parent.overlay)
 local ItemCell = require(script.Parent.ui.itemCell)
 local Bag = require(ReplicatedStorage.shared.lune.sim.bag)
+local Lines = require(ReplicatedStorage.shared.lune.sim.lines) -- 피해 숫자가 사는 초 · 오르는 점(Lines.NUM)
 
 local C = Kit.COLOR -- 피해 숫자의 색
 local U = Ui.COLOR -- 글의 색
@@ -27,7 +28,9 @@ Effects.WHITE, Effects.MINT, Effects.PINK, Effects.GOLD = U.text, U.accent, U.pi
 --  내가 받은 피해만 붉게 한다(시험 탭에는 없는 것 — 시험 탭의 캐릭터는 맞지 않는다)
 Effects.DEAL, Effects.HURT, Effects.FADE = C.dmg, U.red, C.dmgFade
 Effects.BIG = { mint = C.dmgBig, pink = C.dmgBigPink }
-local NUM_LIFE, NUM_RISE, NUM_JITTER, NUM_POP, NUM_POP_T, NUM_FADE = 0.7, 16, 4, 2, 0.15, 0.8 -- dino-workshop/js/lune/fx.js의 num과 같은 값
+local NUM_JITTER, NUM_POP, NUM_POP_T = 4, 2, 0.15 -- dino-workshop/js/lune/fx.js의 num과 같은 값
+-- 사는 초(0.7) · 다 오르는 점(16) · 흐린 색이 되는 몫(0.8)은 sim/lines.luau의 Lines.NUM에 — 한 적 위의 숫자 줄(Lines.place)이 떠 있는 숫자들의 높이를 같은 값으로 센다(2026-12-15 S775)
+local NUM_LIFE, NUM_RISE, NUM_FADE = Lines.NUM.life, Lines.NUM.rise, Lines.NUM.fade
 local NUM_SIDE = 6 -- 옆줄의 숫자(side)가 가운데의 숫자와 떨어지는 점(가운데의 숫자는 한 자리 더 길고 NUM_JITTER만큼 흔들린다)
 local GHOST, STREAK = COMBAT.fx.dash.ghost, COMBAT.fx.dash.streak
 -- 직업 색(mint · pink): n = 직업 색 · l = 밝은 색

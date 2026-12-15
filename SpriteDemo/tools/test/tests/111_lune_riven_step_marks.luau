@@ -378,8 +378,9 @@ do
 end
 
 
--- ⑦ 표식이 터지는 그림 · 숫자의 자리(2026-12-15 S775 사용자 "너무 표식 터지는 이펙트가 겹쳐서 출력되는데? 위치가 좀 산발적이거나해야지"):
---  같은 적에서 연달아 터지면 자리가 다르고(바로 앞의 것과 16점 넘게 떨어진다) · 몸 둘레 안 · 좌우를 번갈아 · 터진 숫자는 그 자리에(o.land(x, y)) — 머리 위 줄에는 그 스킬의 숫자만
+-- ⑦ 표식이 터지는 그림의 자리(2026-12-15 S775 사용자 "너무 표식 터지는 이펙트가 겹쳐서 출력되는데? 위치가 좀 산발적이거나해야지"):
+--  같은 적에서 연달아 터지면 자리가 다르고(바로 앞의 것과 16점 넘게 떨어진다) · 몸 둘레 안 · 좌우를 번갈아.
+--  숫자는 흩어지지 않는다 — o.land()를 자리 없이 불러 머리 위의 줄에 뜬다(사용자 "이펙트가 따로뜨라고했지 … 데미지는 왜 여기저기서 출력되는거야" — 처음 S775는 숫자도 터진 자리에 띄웠다)
 do
 	local Riven = req("ReplicatedStorage/shared/lune/kits/riven")
 	local plays, lands = {}, {}
@@ -390,7 +391,7 @@ do
 	}
 	local m = { x = 300, y = 176, h = 0, def = { body = { 20, 24 } } }
 	for _ = 1, 8 do
-		Riven.procs.pop(g, m, { land = function(x, y) table.insert(lands, { x = x, y = y }) end })
+		Riven.procs.pop(g, m, { land = function(...) table.insert(lands, select("#", ...)) end })
 	end
 	eq(#plays, 8, "터질 때마다 그림 하나")
 	eq(#lands, 8, "터질 때마다 숫자 하나")
@@ -398,8 +399,7 @@ do
 	for i, p in plays do
 		expect(p.who == "pfx_rv_burst3", "월식이 아니면 작은 그림")
 		expect(math.abs(p.x - m.x) <= 16 and math.abs(p.y - cy) <= 14, ("%d번째: 몸 둘레 안 (%d, %d)"):format(i, p.x - m.x, p.y - cy))
-		eq(lands[i].x, p.x, i .. "번째: 숫자는 터진 자리에(x)")
-		eq(lands[i].y, p.y - 6, i .. "번째: 숫자는 터진 자리 조금 위(y)")
+		eq(lands[i], 0, i .. "번째: 숫자는 자리 없이(머리 위의 줄)")
 		if i > 1 then
 			local q = plays[i - 1]
 			expect(math.sqrt((p.x - q.x) ^ 2 + (p.y - q.y) ^ 2) > 16, ("%d번째: 바로 앞의 것과 떨어진 자리(%d, %d → %d, %d)"):format(i, q.x, q.y, p.x, p.y))

@@ -9,6 +9,7 @@ local CLASSES = require(lune.data["classes.generated"])
 local Cast = require(script.Parent.cast) -- 기술의 이펙트(시험 탭의 것을 옮긴 것)
 local DpsMeter = require(script.Parent.dpsMeter) -- 개인 연무장의 피해 측정 판(2026-10-26)
 local Effects = require(script.Parent.effects)
+local Lines = require(lune.sim.lines) -- 한 적 위의 숫자 줄(Lines.stack — 2026-12-15 S775)
 local MobsView = require(script.Parent.mobsView)
 local Music = require(script.Parent.music) -- 장면마다의 배경 음악 · 징글
 local RIDE_DATA = require(lune.data["ride.generated"]) -- 탈것 · 펫(탄 동안의 빠르기 mountSpeed)
@@ -62,8 +63,7 @@ function Ops.bind(Net, d)
 				--  타수 나누기(sim/lines.luau): 한 타가 여러 줄(h.lines — 줄마다의 피해, 합 = h.dmg)로 오면 메이플처럼 한 줄씩 stagger초 사이로 rise점씩 위에 쌓여 뜬다(다다다다).
 				--   번쩍임 · 파편 · 멈칫은 첫 줄에, 쓰러지는 파편은 마지막 줄에. 데미지 소리는 줄마다
 				local lines = h.lines or { h.dmg }
-				-- ax · ay = 그 자리에 숫자를 띄운다(직업 그림이 정한 자리 — 리븐의 표식이 터진 자리: kits/riven.luau procs.pop · 2026-12-15 S775). 없으면 머리 위 줄
-				local function land(line: number, ax: number?, ay: number?)
+				local function land(line: number)
 					local first, last = line == 1, line == #lines
 					-- 색: 보통의 타는 흰 숫자, 크리티컬만 때린 사람 직업의 밝은 색 숫자(사용자 2026-10-14: "크리티컬이 아닌 일반공격이 하얀색, 크리티컬이 뜨는게 색깔들어간 데미지 폰트") — 센 타도 크리티컬이 아니면 희다.
 					--  크리티컬은 줄마다 따로 굴린다(h.crits[몇째 줄] — 서버의 Room:strike). crits가 없으면 그 타 전체가 크리티컬인가(h.crit — 흘리기 · 쪼개지 않은 타)
@@ -71,11 +71,12 @@ function Ops.bind(Net, d)
 					local mine = by == state.myId
 					if (mine and ViewOpts.myNums) or (not mine and ViewOpts.nums and state.fx:crowded() == false) then -- (남의 숫자는 떠 있는 것이 Effects.OTHERS_CAP을 넘으면 건너뛴다 — 2026-11-19) -- 다른 사람의 피해 숫자(2026-10-18) · 내 피해 숫자(2026-10-30)는 설정의 「화면」에서 끌 수 있다
 						-- (부위가 있는 보스 — 용암 거인의 팔: 손 위에 뜬다 · 2026-11-10 사용자 "손에있어야해 거기에 데미지가떠야하는거고" — 전에는 보스의 자리(벽 = 겨드랑이) 위)
-						-- (그림자 분신의 숫자 — 2026-12-12 S733 사용자 "데미지표기도되어야하고": 내 숫자를 가리지 않게 적의 뒤쪽(분신이 온 쪽의 반대) 옆줄에 · 둘째 분신(h.i = 1)은 첫 분신의 바로 아래)
-						local clone = h.proc == "clone"
-						local under = if clone and h.i == 1 then LINES.rise + 1 else 0
-						local side = if clone then (if m.x >= (h.sx or m.x) then 1 else -1) else nil
-						state.fx:number(lines[line], ax or m.aimX or m.x, ay or (m.info.y - (m.aimTop or MobsView.topOf(m)) - LINES.rise * (line - 1) + under), if crit then Effects.BIG[tone] else Effects.DEAL, crit, dpart, side)
+						-- 한 적 위의 숫자 줄(2026-12-15 S775 — sim/lines.luau Lines.place): 그 적 위에 떠 있는 숫자들과 포개지지 않는 가장 낮은 자리 —
+						--  붙어서 오는 숫자는 앞의 숫자들 위로 한 줄씩 쌓인다(메이플처럼). 그림자 분신의 숫자도 같은 줄에(쉐도우 파트너처럼 — 사용자 "리븐 잔상도 메이플스토리 쉐도우 파트너같은개념이야").
+						--  그 전: 타마다 첫 줄이 머리 위의 같은 자리에서 떠서 무영 섬의 9줄이 3개로 포개져 보였고, 분신의 숫자는 적의 옆에 따로 줄을 섰다(2026-12-12 S733)
+						m.numLive = m.numLive or {}
+						local off = Lines.place(m.numLive, os.clock())
+						state.fx:number(lines[line], m.aimX or m.x, m.info.y - (m.aimTop or MobsView.topOf(m)) - off, if crit then Effects.BIG[tone] else Effects.DEAL, crit, dpart)
 					end
 					-- 타격감(공방 combat.js의 hit): 몬스터가 하얗게 번쩍이며 때린 쪽의 반대로 조금 밀리고, 맞은 자리에 불꽃과 파편이 튄다.
 					--  내가 직접 때린 타(따로 나가는 사출기 · 장치의 타는 빼고)에는 그림이 잠깐 멈칫한다 — gap초에 한 번만(연타가 굼떠지지 않게)
@@ -101,8 +102,8 @@ function Ops.bind(Net, d)
 				end
 				-- 따로 나가는 타(사출기 · 장치): 그 직업의 이펙트가 날아가 닿는 순간에 숫자가 뜬다(달빛 도끼 · 표창 · 도깨비불 · 수정 조각 · 불티 · 불꽃).
 				--  그 사람이 아직 화면에 없으면(방금 들어왔다) 숫자만 바로 띄운다
-				if not (h.proc and (by == state.myId or ViewOpts.fx) and state.cast:proc(actorOf(by), h.proc, m, h.sx, h.sy, function(ax: number?, ay: number?)
-					land(1, ax, ay)
+				if not (h.proc and (by == state.myId or ViewOpts.fx) and state.cast:proc(actorOf(by), h.proc, m, h.sx, h.sy, function()
+					land(1)
 				end, h)) then
 					land(1)
 				end
