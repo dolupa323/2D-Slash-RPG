@@ -263,7 +263,16 @@ end
 -- ⑩ 보스 공격 시 데미지(2026-12-16 S784 사용자 "무기에만 보스공격시 데미지 뜨게하자 밸류 제일높게 그래서 보공+공격력+주스텟 띄우는게 최종으로")
 do
 	local blo, bhi = Items.exRange("boss", 150)
-	eq(blo .. "~" .. bhi, "4~10", "Lv.150 보스 공격 시 데미지 4~10%")
+	eq(blo .. "~" .. bhi, "5~10", "Lv.150 보스 공격 시 데미지 5~10%")
+	-- 레벨로 줄지 않는다(2026-12-16 S787c 사용자 "윤슬조각으로 수치조정할때 보스공격시 데미지 옵션은 수치자체가 높음으로써 밸류가 1등이어야하는거고")
+	for _, st in { 1, 10, 50, 90, 140, 190 } do
+		local lo, hi = Items.exRange("boss", st)
+		eq(lo .. "~" .. hi, "5~10", ("Lv.%d 무기도 5~10%%(레벨로 줄지 않는다)"):format(st))
+	end
+	-- 그 전에 굴려진 낮은 값(예: Lv.50 무기의 2%)은 맞는 꼴 — 깎거나 다시 굴리지 않는다
+	local old = Items.make("weapon", 50, 2, "axion")
+	old.ex = { { k = "boss", v = 2 } }
+	expect(Items.exValid(old), "옛 범위로 굴려진 보공 2% = 맞는 꼴(그대로 둔다)")
 	-- 무기에만 나온다
 	local rng = Random.new(11)
 	local onWeapon, onOther, n = 0, 0, 6000
@@ -383,5 +392,71 @@ do
 	hb.equip.weapon.ex = { { k = "boss", v = 10 } }
 	hb.equip.weapon.broken = true
 	expect(math.abs(Room.bossMul(field, hb, boss) - m0) < 1e-9, "부서진 무기의 보공은 쳐 주지 않는다")
+	hb.equip.weapon.broken = nil
+	-- 보스 피해는 모두 한 칸(2026-12-16 S787c 사용자 "보스피해는 다 동일개념인거야"):
+	--  겨울 이벤트의 사냥 버프 「보스 피해 +5%」(hero.wnBoss = 1.05) + 무기 보공 10% + 데미지 20% = 보스에게 x 1.35(따로 곱하면 1.386) · 연무장의 인형에는 겨울 버프가 없다(전처럼)
+	hb.equip.hat.ex = { { k = "dmg", v = 20 } }
+	hb.wnBoss = 1.05
+	local w = Buffs.dmg(hb) * Room.bossMul(field, hb, boss) / m0
+	expect(math.abs(w - 1.35) < 1e-9, ("보스에게: 데미지 20%% + 보공 10%% + 겨울 5%% = x 1.35 — 한 칸에 더한다(%.4f)"):format(w))
+	expect(math.abs(Buffs.dmg(hb) * Room.bossMul(dojo, hb, mob) - 1.30) < 1e-9, "연무장의 인형에게는 겨울 버프 없이 x 1.30")
+	eq(Room.bossMul(field, hb, mob), 1, "졸개에게는 겨울 버프도 그대로(1)")
+	hb.wnBoss = nil
+	hb.equip.hat.ex = {}
+end
+
+-- ⑪ 보스 줄 = 어느 레벨의 무기에서도 전투력 1등(2026-12-16 S787c 사용자 "윤슬조각으로 수치조정할때 보스공격시 데미지 옵션은 수치자체가 높음으로써 밸류가 1등이어야하는거고")
+--  가장 어려운 때로 잰다: 장비 13칸에 그 레벨의 데미지 % 가장 큰 값(모자 한 칸에 몰아서 — 전투력은 합만 본다) · 다섯 직업 모두 ·
+--  보공의 낮은 값 > 다른 줄의 낮은 값 가운데 가장 센 것 · 보공의 높은 값 > 다른 줄의 높은 값 가운데 가장 센 것(전투력 — 상세의 「장착하면 전투력」과 같은 셈)
+do
+	local TOP = Items.data.STAGES[#Items.data.STAGES]
+	local stages = table.clone(Items.data.STAGES)
+	for _, s in { 150, 170, 180, 190 } do -- (보스 코인 무기의 레벨 — 방어구는 Lv.140까지)
+		table.insert(stages, s)
+	end
+	for _, W in stages do
+		local arm = math.min(W, TOP)
+		for _, cls in { "riven", "salamander", "reaper", "axion", "mooni" } do
+			local hb = Hero.new(70901, cls)
+			local lv = math.clamp(W, 10, 200)
+			Hero.setLevel(hb, lv, Hero.jobAt(lv))
+			Hero.autoStat(hb)
+			local D = 0
+			for _, sl in Items.data.SLOTS do
+				local st = if sl.id == "weapon" then W else arm
+				local e = Items.make(sl.id, st, Items.NORMAL, if sl.id == "weapon" then cls else nil)
+				e.ex = {}
+				hb.equip[sl.id] = e
+				local _, dh = Items.exRange("dmg", st)
+				D += dh
+			end
+			Hero.recalc(hb)
+			hb.equip.hat.ex = { { k = "dmg", v = D } }
+			local view = Hero.specView(hb)
+			local base = hb.equip.weapon
+			local function gain(k, v)
+				local a = table.clone(base)
+				a.ex = { { k = k, v = v } }
+				return ItemInfo.wearDiff(a, base, view, cls, hb.equip)
+			end
+			local blo, bhi = Items.exRange("boss", W)
+			local bestLo, bestHi, kLo, kHi = -math.huge, -math.huge, "", ""
+			for _, p in Items.exPool("weapon") do
+				if p.id ~= "boss" then
+					local lo, hi = Items.exRange(p.id, W)
+					local gl, gh = gain(p.id, lo), gain(p.id, hi)
+					if gl > bestLo then
+						bestLo, kLo = gl, p.id
+					end
+					if gh > bestHi then
+						bestHi, kHi = gh, p.id
+					end
+				end
+			end
+			local gl, gh = gain("boss", blo), gain("boss", bhi)
+			expect(gl > bestLo, ("무기 Lv.%d %s(데미지 %d%%): 보공 낮은 값 %d%% 전투력 %+d > %s 낮은 값 %+d"):format(W, cls, D, blo, gl, kLo, bestLo))
+			expect(gh > bestHi, ("무기 Lv.%d %s(데미지 %d%%): 보공 높은 값 %d%% 전투력 %+d > %s 높은 값 %+d"):format(W, cls, D, bhi, gh, kHi, bestHi))
+		end
+	end
 end
 shared.LUNE_NOEXTRA = true

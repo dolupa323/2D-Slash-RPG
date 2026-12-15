@@ -144,9 +144,7 @@ function Passives.vs(h, mob, info): number
 		return 1
 	end
 	local mul = 1
-	if mob.def and (mob.def.boss or (info and info.hpAs)) then -- 보스 공격 시 데미지(폭주 — 2026-12-01 밤 S574 · 연무장의 인형 · 수호목도 보스처럼)
-		mul *= Buffs.boss(h)
-	end
+	-- (폭주의 「보스 피해」는 2026-12-16 S787부터 sim/room.luau Room:bossMul이 다른 보스 피해와 함께 데미지 %의 칸에 더한다 — 그 전에는 여기서 따로 곱했다)
 	local hp = if info and info.hpAs then mob.maxHp * info.hpAs else mob.hp -- (연무장의 인형 = 체력 51%로 본다 — 2026-11-25 · caster.luau의 말)
 	if class.stunned and ((mob.stun or 0) > 0 or (mob.bind or 0) > 0) then
 		mul *= 1 + sum(h, "stunned")

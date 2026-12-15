@@ -208,16 +208,18 @@ function Buffs.dmgBase(h): number
 	return base
 end
 
--- 보스 공격 시 데미지의 배수(폭주 — 2026-12-01 밤 S574): 보스 · 보스처럼 맞는 것(연무장의 인형 · 수호목)에게만(sim/passives.luau Passives.vs)
-function Buffs.boss(h): number
-	local mul = 1
+-- 버프의 보스 피해(폭주의 「보스 피해」 — 2026-12-01 밤 S574): 더하는 몫(0.2 = +20%). 보스 · 보스처럼 맞는 것(연무장의 인형 · 수호목)에게만 —
+--  sim/room.luau Room:bossMul이 무기의 보스 데미지 · 겨울 이벤트의 보스 피해와 함께 데미지 %의 칸에 더한다(2026-12-16 S787 「보스피해는 다 동일개념」 ·
+--  전에는 Buffs.boss가 배수를 돌려주어 Passives.vs가 따로 곱했다 · 버프가 여럿이면 곱했다 → 이제 더한다)
+function Buffs.bossAdd(h): number
+	local add = 0
 	for id, b in h.buffs do
 		local fx = BUFF[id].fx
 		if fx.boss and works(h, b, fx) then
-			mul *= 1 + fx.boss * b.pow
+			add += fx.boss * b.pow
 		end
 	end
-	return mul
+	return add
 end
 
 -- 공격 속도의 배수(동작과 타격이 그만큼 빨라진다)

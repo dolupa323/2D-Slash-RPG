@@ -711,11 +711,20 @@ do
 	-- 폭주: 7초 · 추가 데미지(장비의 데미지 %와 더한다) · 보스에게만 보스 데미지
 	local OB = COMBAT.buffs.sl_overheat.fx
 	local d0 = Buffs.dmg(o)
+	local Room = req("ReplicatedStorage/shared/lune/sim/room")
+	local bossMob = { def = { boss = true }, hp = 1, maxHp = 1, x = 0, y = 0 }
+	local normal = { def = {}, hp = 1, maxHp = 1, x = 0, y = 0 }
+	local field = { scene = {} }
+	local m0 = Room.bossMul(field, o, bossMob) -- (폭주 전: 직업의 보스 보정만)
 	Buffs.cast(o, "sl_overheat", 0)
 	eq(COMBAT.skills.sl_overheat and COMBAT.skills.sl_overheat.dur or o.buffs.sl_overheat.dur, 7, "폭주 7초")
 	near(Buffs.dmg(o) / d0, (1 + OB.more) * (1 + OB.dmg), 1e-6, "폭주: (1 + 추가 데미지) x (1 + 데미지)")
-	near(Buffs.boss(o), 1 + OB.boss, 1e-6, "폭주: 보스 공격 시 데미지")
-	local bossMob = { def = { boss = true }, hp = 1, maxHp = 1, x = 0, y = 0 }
-	local normal = { def = {}, hp = 1, maxHp = 1, x = 0, y = 0 }
-	near(Passives.vs(o, bossMob, { now = 0 }) / Passives.vs(o, normal, { now = 0 }), 1 + OB.boss, 1e-6, "보스 데미지는 보스에게만")
+	near(Buffs.bossAdd(o), OB.boss, 1e-6, "폭주: 보스 피해(더하는 몫)")
+	-- 보스 피해는 모두 데미지 %의 칸에 더한다(2026-12-16 S787 사용자 "보스피해는 다 동일개념인거야" — 전에는 Passives.vs가 따로 곱했다):
+	--  보스에게 = (1 + 추가 데미지 + 보스 피해) x (1 + 데미지) · 졸개에게 = (1 + 추가 데미지) x (1 + 데미지)
+	near(Buffs.dmg(o) / d0 * Room.bossMul(field, o, bossMob) / m0, (1 + OB.more + OB.boss) * (1 + OB.dmg), 1e-6, "보스에게: 보스 피해는 추가 데미지와 한 칸에 더한다")
+	eq(Room.bossMul(field, o, normal), 1, "졸개에게는 보스 피해가 없다")
+	near(Passives.vs(o, bossMob, { now = 0 }) / Passives.vs(o, normal, { now = 0 }), 1, 1e-6, "Passives.vs는 보스 피해를 곱하지 않는다(Room:bossMul에서 한 번만)")
+	local dojo = { scene = { dojo = true } }
+	near(Buffs.dmg(o) / d0 * Room.bossMul(dojo, o, normal), (1 + OB.more + OB.boss) * (1 + OB.dmg), 1e-6, "연무장의 인형에게도 폭주의 보스 피해(직업 보정은 없다)")
 end

@@ -353,13 +353,14 @@ function Items.exCount(stage: number): number
 	return 0
 end
 -- 그 옵션의 값 범위(정수 · 적어도 1) — 공방 extraRange와 같은 셈
+--  (flat = 레벨로 줄지 않는다 — 보스 데미지: 어느 레벨의 무기에서도 가장 센 줄이게 2026-12-16 S787c)
 function Items.exRange(id: string, stage: number): (number, number)
 	local o = EXPOOL[id]
 	if not o then
 		return 0, 0
 	end
 	if o.pct then
-		local s = math.clamp(stage / 150, EX.pctMin, 1)
+		local s = if o.flat then 1 else math.clamp(stage / 150, EX.pctMin, 1)
 		local lo = math.max(1, round(o.lo * s))
 		return lo, math.max(lo, round(o.hi * s))
 	end

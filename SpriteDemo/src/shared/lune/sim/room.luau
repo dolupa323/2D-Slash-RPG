@@ -2064,22 +2064,28 @@ end
 --  돌려주는 것: 쓰러졌는가 · 실제로 넣은 피해
 -- 직업 · 차수마다의 보스 보정(공방 combat.js RULES.bossClass — 아래 Room:strike) — 보스가 아니면 1.
 --  맞힌 목록(landed)에는 이것을 나눈 피해를 적는다: 그 피해의 몇 %로 한 번 더 나가는 덧타(불꽃 · 메아리 도끼 · 표창 · 불티 · 분신 · 그림자 · 칼날)가 Room:strike를 또 지나며 두 번 곱해지지 않게(2026-11-08)
---  무기의 추가 옵션 「보스 데미지」(2026-12-16 S784 — 공방 items.js EXTRA.pool의 boss)도 여기서: 모든 타(기술 · 덧타 · 독 · 화상 · 소환수)가 Room:strike를 지나서.
---   연무장의 인형에도(보스처럼 — 폭주의 보스 공격 시 데미지와 같다 · Passives.vs) 이 옵션만 — 직업의 보스 보정 · 겨울 버프는 그대로 보스에게만
---   셈은 메이플식(2026-12-16 S787 사용자: "메이플식으로바꾸고 … 데미지=보스 공격시 데미지 … 데미지는 사냥에서도 적용이되는거고 보스 공격시 데미지는 보스에서만"):
---   데미지 %와 한 칸에 더한다. 주는 피해에는 이미 데미지 %의 칸(Buffs.dmgBase — 장비의 데미지 % + 폭주의 추가 데미지)이 곱해져 있어,
---   (칸 + 보스%) / 칸을 곱하면 「1 + 데미지% + 보스%」가 된다(S784 ~ S786은 따로 곱했다: x (1 + 보스%))
+--  보스 피해(모두 같은 것 — 2026-12-16 S787 사용자: "메이플식으로바꾸고 … 데미지=보스 공격시 데미지 … 데미지는 사냥에서도 적용이되는거고 보스 공격시 데미지는 보스에서만" ·
+--   "보스피해는 다 동일개념인거야")도 여기서 — 모든 타(기술 · 덧타 · 독 · 화상 · 소환수)가 Room:strike를 지나서:
+--   무기의 추가 옵션 「보스 데미지」(S784 — 공방 items.js EXTRA.pool의 boss) + 폭주의 「보스 피해」(버프 fx.boss — Buffs.bossAdd · 전에는 Passives.vs가 따로 곱했다)
+--   + 겨울 이벤트의 사냥 버프 「보스 피해 +%」(hero.wnBoss — sim/winter.luau Winter.apply · 보스 · 수호목에게만, 연무장의 인형에는 전처럼 없다).
+--   셈은 메이플식: 데미지 %와 한 칸에 더한다. 주는 피해에는 이미 데미지 %의 칸(Buffs.dmgBase — 장비의 데미지 % + 폭주의 추가 데미지)이 곱해져 있어,
+--   (칸 + 보스 피해 합) / 칸을 곱하면 「1 + 데미지% + 보스 피해%」가 된다(S784 ~ S786은 셋을 저마다 따로 곱했다).
+--   연무장의 인형 · 수호목에도(보스처럼) 무기 옵션 · 폭주의 보스 피해. 직업 · 차수마다의 보스 보정(RULES.bossClass)은 능력치가 아니라 직업의 숫자라 그대로 따로 곱한다(보스 · 수호목에게만)
 function Room:bossMul(hero, mob): number
 	if not (hero and mob and mob.def) then
 		return 1
 	end
-	local dmgBase = Buffs.dmgBase(hero)
-	local exBoss = (dmgBase + Items.exOf(hero, "boss") / 100) / dmgBase
-	if not (mob.def.boss or (self.scene and self.scene.gboss)) then -- (길드 보스의 방의 수호목은 보스로 친다 — 2026-11-24 저녁)
-		return if self.scene and self.scene.dojo == true then exBoss else 1
+	local isBoss = mob.def.boss or (self.scene and self.scene.gboss) -- (길드 보스의 방의 수호목은 보스로 친다 — 2026-11-24 저녁)
+	if not isBoss and not (self.scene and self.scene.dojo == true) then
+		return 1
 	end
-	local buff = (hero.wnBoss or 1) * exBoss -- 겨울 이벤트의 사냥 버프 「보스 피해 +%」(2026-11-24 — sim/winter.luau의 Winter.apply · 없으면 1) · 추가 옵션의 보스 공격 시 데미지
-	if not RULES.bossClass then
+	local add = Items.exOf(hero, "boss") / 100 + Buffs.bossAdd(hero)
+	if isBoss and hero.wnBoss then
+		add += hero.wnBoss - 1
+	end
+	local dmgBase = Buffs.dmgBase(hero)
+	local buff = (dmgBase + add) / dmgBase
+	if not isBoss or not RULES.bossClass then
 		return buff
 	end
 	local bm = RULES.bossClass[hero.class]
