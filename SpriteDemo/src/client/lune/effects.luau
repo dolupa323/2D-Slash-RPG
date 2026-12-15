@@ -29,7 +29,7 @@ Effects.WHITE, Effects.MINT, Effects.PINK, Effects.GOLD = U.text, U.accent, U.pi
 Effects.DEAL, Effects.HURT, Effects.FADE = C.dmg, U.red, C.dmgFade
 Effects.BIG = { mint = C.dmgBig, pink = C.dmgBigPink }
 local NUM_JITTER, NUM_POP, NUM_POP_T = 4, 2, 0.15 -- dino-workshop/js/lune/fx.js의 num과 같은 값
--- 사는 초(0.7) · 다 오르는 점(16) · 흐린 색이 되는 몫(0.8)은 sim/lines.luau의 Lines.NUM에 — 한 적 위의 숫자 줄(Lines.place)이 떠 있는 숫자들의 높이를 같은 값으로 센다(2026-12-15 S775)
+-- 사는 초(0.7) · 다 오르는 점(16) · 흐린 색이 되는 몫(0.8)은 sim/lines.luau의 Lines.NUM에 — 피해 숫자의 자리(Lines.placeAt)가 떠 있는 숫자들의 높이를 같은 값으로 센다(2026-12-15 S775)
 local NUM_LIFE, NUM_RISE, NUM_FADE = Lines.NUM.life, Lines.NUM.rise, Lines.NUM.fade
 local NUM_SIDE = 6 -- 옆줄의 숫자(side)가 가운데의 숫자와 떨어지는 점(가운데의 숫자는 한 자리 더 길고 NUM_JITTER만큼 흔들린다)
 local GHOST, STREAK = COMBAT.fx.dash.ghost, COMBAT.fx.dash.streak
@@ -85,21 +85,36 @@ end
 -- 피해 숫자. (x, y) = 숫자들의 가운데 · 윗줄이 처음 뜨는 자리. big = 센 타격(처음 잠깐 두 점 더 높이 뜬다)
 --  시험 탭처럼 좌우로 조금씩 흩어져 뜬다(겹쳐도 밀어 올리지 않는다).
 --  skin = 때린 사람의 데미지 스킨(UI 키트의 숫자판 이름 — 2026-10-29 · 없으면 보통의 흰 숫자 · 크리티컬 = big)
--- side = 1 · -1: 가운데의 숫자를 가리지 않게 그 옆의 줄에 띄운다(그림자 분신의 피해 — 2026-12-12 S733)
-function Effects:number(value: number, x: number, y: number, color: Color3, big: boolean?, skin: string?, side: number?)
+-- side = 1 · -1: 가운데의 숫자를 가리지 않게 그 옆의 줄에 띄운다(그림자 분신의 피해 — 2026-12-12 S733 · 지금은 부르는 곳이 없다)
+-- stack = 적이 맞은 피해 숫자(client/lune/hitLink.luau — 1 · -1 = 줄이 차면 옆줄을 먼저 세울 쪽): y = 그 적의 머리 위 첫 자리 — 화면에 떠 있는 다른 피해 숫자들
+--  (어느 적의 것이든 · 데미지 스킨마다 다른 폭 · 높이)과 겹치지 않는 가장 낮은 자리에 뜬다 · 15줄이 차면 옆줄(sim/lines.luau Lines.placeAt — 2026-12-15 S775 사용자 "일반몹 사냥할때는 아직도 겹겹이 나오잖아")
+function Effects:number(value: number, x: number, y: number, color: Color3, big: boolean?, skin: string?, side: number?, stack: number?)
 	self.numPool = self.numPool or {} -- 쉬는 숫자 틀(이 층에 붙은 채 숨어 있다 — 층을 치울 때 같이 지운다)
 	local num = Kit.dmgTake(self.layer, tostring(math.max(0, math.floor(value + 0.5))), color, skin, big, self.numPool) -- (쉬는 틀을 돌려 쓴다 — ui/kit.luau · 2026-11-19)
 	num.frame.ZIndex = 11
+	local fx = if side then x + side * (num.width * 1.15 + NUM_SIDE) else x + (math.random() - 0.5) * NUM_JITTER * 2
+	local fy = y
+	if stack then
+		local live = {}
+		for _, f in self.floats do
+			if f.stack then
+				table.insert(live, { x = f.x, w = f.num.width, h = f.num.height, y = f.y, age = f.t })
+			end
+		end
+		local py, _full, px = Lines.placeAt(live, fx, num.width, num.height, y, stack)
+		fy, fx = py, px
+	end
 	table.insert(self.floats, {
 		frame = num.frame,
 		num = num,
 		big = big == true,
 		faded = false,
 		width = num.width - 2, -- 테두리를 뺀 숫자의 폭(가운데를 맞출 때 쓴다)
-		x = if side then x + side * (num.width * 1.15 + NUM_SIDE) else x + (math.random() - 0.5) * NUM_JITTER * 2,
-		y = y,
+		x = fx,
+		y = fy,
 		t = 0,
 		life = NUM_LIFE,
+		stack = stack ~= nil,
 	})
 end
 

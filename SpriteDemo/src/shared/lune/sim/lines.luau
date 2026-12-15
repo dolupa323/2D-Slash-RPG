@@ -79,64 +79,84 @@ function Lines.split(total: number, n: number, rng: Random?): { number }
 	return out
 end
 
--- 한 적 위의 숫자 줄(2026-12-15 S775 — 사용자: "무영섬 설명은 9번에 나눠 283%의 피해인데 왜 타수는 3이야" · "리븐 잔상도 메이플스토리 쉐도우 파트너같은개념이야"):
---  새 숫자는 그 적 위에 떠 있는 숫자들과 포개지지 않는 가장 낮은 자리에 뜬다 — 붙어서 오는 숫자(한 스킬의 여러 타 · 표식이 터진 타 · 그림자 분신의 타)는
---  앞의 숫자들 위로 한 줄씩 쌓이고(메이플처럼 · 분신의 숫자는 쉐도우 파트너처럼 내 숫자의 줄 위에), 머리 위 첫 자리의 숫자가 충분히 올라갔으면 다시 첫 자리부터.
---  그 전: 타마다 첫 줄이 머리 위의 같은 자리에서 떠서, 0.05초 사이로 오는 무영 섬의 세 타(타마다 3줄)가 같은 세 자리에 포개져 숫자가 3개로 보였다.
---  live = 그 적 위에 떠 있는 숫자들({ { off, at }, … } — 이 함수가 새 숫자를 넣고, 흐려지기 시작한 것은 뺀다) · now = 지금(초) → 이번 숫자의 높이(머리 위 첫 자리에서 위로 몇 점)
---  포개지지 않는다 = 둘 다 또렷한 동안(뜬 뒤 life x fade초 — 그 뒤는 흐린 색) 높이 차가 한 줄(R.rise = 7점: 3x5 숫자 + 위아래 테두리) 이상.
---   새 숫자가 어떤 숫자의 위에 뜨면: 새 숫자가 늘 더 빨리 오르니(처음엔 빠르게 · 끝에선 느리게) 뜨는 순간만 한 줄 떨어져 있으면 된다.
---   아래에 뜨면: 따라 올라가 좁혀지니 그 숫자가 흐려지기 시작하는 때에도 한 줄 아래에 있어야 한다.
---  R.max줄(15줄 = 105점 — 보통 몬스터의 머리 위에서 화면 꼭대기 가까이) 안에 자리가 없으면 첫 자리부터 다시 → 둘째 값 true [제가 정한 것]
+-- 피해 숫자의 자리(2026-12-15 S775 — 사용자: "무영섬 설명은 9번에 나눠 283%의 피해인데 왜 타수는 3이야" · "리븐 잔상도 메이플스토리 쉐도우 파트너같은개념이야" ·
+--  둘째: "일반몹 사냥할때는 아직도 겹겹이 나오잖아"):
+--  새 숫자는 화면에 떠 있는 피해 숫자들(어느 적의 것이든 · 누구의 것이든 — 가로로 겹치는 것만)과 둘 다 또렷한 동안 겹치지 않는 가장 낮은 자리에 뜬다.
+--   붙어서 오는 숫자(한 스킬의 여러 타 · 표식이 터진 타 · 그림자 분신의 타)는 위로 쌓이고(메이플처럼 · 분신의 숫자는 쉐도우 파트너처럼 같은 줄에),
+--   그 적의 머리 위 첫 자리가 비었으면 다시 첫 자리부터.
+--  그 전: 타마다 첫 줄이 머리 위의 같은 자리에서 떠서 무영 섬의 9줄이 3개로 보였다 → 첫 S775: 한 적의 숫자끼리만 피했다(줄 = 7점) —
+--   사냥터에서 모여 있는 몬스터들의 숫자끼리 · 데미지 스킨의 큰 숫자(8 ~ 11점)는 여전히 겹겹이 겹쳤다.
+--  겹치지 않는다 = 둘 다 또렷한 동안(뜬 뒤 life x fade초 — 그 뒤는 흐린 색) 위의 숫자의 아래 끝이 아래 숫자의 위 끝에 닿지 않는다.
+--   새 숫자가 어떤 숫자의 위에 뜨면: 새 숫자가 늘 더 빨리 오르니(처음엔 빠르게 · 끝에선 느리게) 뜨는 순간만 떨어져 있으면 된다.
+--   아래에 뜨면: 따라 올라가 좁혀지니 그 숫자가 흐려지기 시작하는 때에도 떨어져 있어야 한다.
+--  첫 자리에서 R.max줄(15줄 = 105점 — 보통 몬스터의 머리 위에서 화면 꼭대기 가까이) 안에 자리가 없으면 그 옆에 줄을 세운다(아래 Lines.placeAt) [제가 정한 것]
 -- 피해 숫자가 사는 초 · 다 오르는 점 · 흐린 색이 되는 몫(처음엔 빠르게 · 끝에선 느리게 오른다 — client/lune/effects.luau가 이 값으로 띄운다 · 공방 fx.js의 num과 같은 값)
 Lines.NUM = { life = 0.7, rise = 16, fade = 0.8 }
 function Lines.rise(age: number): number -- 뜬 지 age초 된 숫자가 오른 점
 	local k = math.clamp(age / Lines.NUM.life, 0, 1)
 	return Lines.NUM.rise * (1 - (1 - k) * (1 - k))
 end
--- 높이 off에 지금 뜨는 숫자가 L과 가장 가까워지는 높이 차(L이 흐려지기 시작하기 전까지)
-local function gapTo(L, off: number, now: number): number
-	local cur = L.off + Lines.rise(now - L.at)
-	if off >= cur then
-		return off - cur -- 위: 벌어지기만 한다
-	end
-	local tEnd = L.at + Lines.NUM.life * Lines.NUM.fade
-	return math.min(cur - off, (L.off + Lines.rise(tEnd - L.at)) - (off + Lines.rise(tEnd - now))) -- 아래: 좁혀진다
-end
-function Lines.place(live: { { off: number, at: number } }, now: number): (number, boolean)
+-- live = 떠 있는 숫자들 { x = 가운데, w = 폭, h = 높이, y = 처음 뜬 높이(화면 위로 갈수록 작다), age = 뜬 지 몇 초 }(effects.luau의 floats)
+-- x · w · h = 새 숫자의 가운데 · 폭 · 높이(테두리까지) · base = 그 적의 머리 위 첫 자리의 y · side = 옆줄을 먼저 세울 쪽(1 = 오른쪽 · -1 = 왼쪽 — 때린 사람의 반대쪽)
+-- → 새 숫자의 y · 자리가 없어 첫 자리에 겹쳐 띄웠는가 · 새 숫자의 x(옆줄이면 옮긴 것)
+--  머리 위 줄(15줄 = 105점)이 차면(사냥터에 모인 몬스터들 · 큰 데미지 스킨 — 한 번에 숫자가 20 ~ 85개) 그 옆에 줄을 세운다: side 쪽부터 번갈아 양옆으로 SIDE_COLS줄까지(숫자의 폭 + 2점씩).
+--   (사용자 "일반몹 사냥할때는 아직도 겹겹이 나오잖아" — 모인 다섯 마리에 사냥기를 쓰면 숫자가 한 줄에 다 들어가지 않는다 · 시험 291) [옆줄 · 3줄은 제가 정한 것]
+Lines.SIDE_COLS = 3
+function Lines.placeAt(live: { { x: number, w: number, h: number, y: number, age: number } }, x: number, w: number, h: number, base: number, side: number?): (number, boolean, number)
 	local clear = Lines.NUM.life * Lines.NUM.fade
-	for i = #live, 1, -1 do
-		if now - live[i].at >= clear then
-			table.remove(live, i)
-		end
-	end
-	-- 자리의 후보: 머리 위 첫 자리 · 떠 있는 숫자마다 그 바로 위(한 줄) — 낮은 것부터
-	local cands = { 0 }
-	for _, L in live do
-		table.insert(cands, L.off + Lines.rise(now - L.at) + R.rise)
-	end
-	table.sort(cands)
+	local endRise = Lines.rise(clear)
 	local cap = R.max * R.rise
-	for _, off in cands do
-		if off > cap then
-			break
-		end
-		local ok = true
+	-- 가운데가 cx인 줄에서 들어갈 가장 낮은 높이(첫 자리에서 위로 몇 점) — 없으면 nil
+	local function slotAt(cx: number): number?
+		-- 가로로 겹치는 것만 — 높이는 이 적의 첫 자리에서 위로 잰 점(rel)으로 바꾼다
+		local near = {}
 		for _, L in live do
-			if gapTo(L, off, now) < R.rise - 1e-6 then
-				ok = false
-				break
+			if L.age < clear and math.abs(L.x - cx) < (L.w + w) / 2 then
+				table.insert(near, { rel = base - L.y, age = L.age, h = L.h, cur = base - L.y + Lines.rise(L.age) })
 			end
 		end
-		if ok then
-			table.insert(live, { off = off, at = now })
-			return off, false
+		local function fits(off: number): boolean
+			for _, L in near do
+				if off >= L.cur then
+					if off - L.cur < h - 1e-6 then -- 새 숫자가 위: 새 숫자의 높이만큼(뒤로는 벌어지기만 한다 — 새 숫자가 늘 더 빨리 오른다)
+						return false
+					end
+				elseif (L.rel + endRise) - (off + Lines.rise(clear - L.age)) < L.h - 1e-6 then -- 아래: L이 흐려지기 시작할 때까지 L의 높이만큼
+					return false
+				end
+			end
+			return true
+		end
+		-- 자리의 후보: 머리 위 첫 자리 · 가로로 겹치는 숫자마다 그 바로 위 — 낮은 것부터
+		local cands = { 0 }
+		for _, L in near do
+			local c = L.cur + h
+			if c > 0 then
+				table.insert(cands, c)
+			end
+		end
+		table.sort(cands)
+		for _, off in cands do
+			if off > cap then
+				break
+			end
+			if fits(off) then
+				return off
+			end
+		end
+		return nil
+	end
+	local dir = if side and side < 0 then -1 else 1
+	local step = w + 2
+	for k = 0, Lines.SIDE_COLS * 2 do
+		local dx = if k == 0 then 0 elseif k % 2 == 1 then dir * step * (k + 1) / 2 else -dir * step * k / 2
+		local off = slotAt(x + dx)
+		if off then
+			return base - off, false, x + dx
 		end
 	end
-	-- 15줄 안에 자리가 없다(아주 많은 숫자가 한꺼번에 — 그림자 난무 · 각성기 같은 것): 머리 위 첫 자리부터 다시(메이플이 새 공격의 숫자를 첫 자리부터 쌓는 것처럼).
-	--  그 자리의 숫자들은 가장 오래된 것이라 이미 올라가 있다 — 「가장 덜 포개지는 자리」를 1점씩 찾는 것보다 따로 보이는 숫자가 많았다(시험 291로 잰 것) [제가 정한 것]
-	table.insert(live, { off = 0, at = now })
-	return 0, true
+	-- 옆줄까지 다 찼다(아주 드물다): 머리 위 첫 자리에(그 자리의 숫자들은 가장 오래된 것이라 이미 올라가 있다) [제가 정한 것]
+	return base, true, x
 end
 
 return Lines

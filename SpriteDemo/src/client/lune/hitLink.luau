@@ -9,7 +9,6 @@ local CLASSES = require(lune.data["classes.generated"])
 local Cast = require(script.Parent.cast) -- 기술의 이펙트(시험 탭의 것을 옮긴 것)
 local DpsMeter = require(script.Parent.dpsMeter) -- 개인 연무장의 피해 측정 판(2026-10-26)
 local Effects = require(script.Parent.effects)
-local Lines = require(lune.sim.lines) -- 한 적 위의 숫자 줄(Lines.stack — 2026-12-15 S775)
 local MobsView = require(script.Parent.mobsView)
 local Music = require(script.Parent.music) -- 장면마다의 배경 음악 · 징글
 local RIDE_DATA = require(lune.data["ride.generated"]) -- 탈것 · 펫(탄 동안의 빠르기 mountSpeed)
@@ -69,19 +68,20 @@ function Ops.bind(Net, d)
 					--  크리티컬은 줄마다 따로 굴린다(h.crits[몇째 줄] — 서버의 Room:strike). crits가 없으면 그 타 전체가 크리티컬인가(h.crit — 흘리기 · 쪼개지 않은 타)
 					local crit = if h.crits then h.crits[line] == true else h.crit == true
 					local mine = by == state.myId
+					local a = actorOf(by)
+					local dir = if (m.aimX or m.x) >= (if a then a.x else state.body.x) then 1 else -1 -- 때린 쪽의 반대(번쩍임 · 숫자의 옆줄이 먼저 서는 쪽)
 					if (mine and ViewOpts.myNums) or (not mine and ViewOpts.nums and state.fx:crowded() == false) then -- (남의 숫자는 떠 있는 것이 Effects.OTHERS_CAP을 넘으면 건너뛴다 — 2026-11-19) -- 다른 사람의 피해 숫자(2026-10-18) · 내 피해 숫자(2026-10-30)는 설정의 「화면」에서 끌 수 있다
 						-- (부위가 있는 보스 — 용암 거인의 팔: 손 위에 뜬다 · 2026-11-10 사용자 "손에있어야해 거기에 데미지가떠야하는거고" — 전에는 보스의 자리(벽 = 겨드랑이) 위)
-						-- 한 적 위의 숫자 줄(2026-12-15 S775 — sim/lines.luau Lines.place): 그 적 위에 떠 있는 숫자들과 포개지지 않는 가장 낮은 자리 —
-						--  붙어서 오는 숫자는 앞의 숫자들 위로 한 줄씩 쌓인다(메이플처럼). 그림자 분신의 숫자도 같은 줄에(쉐도우 파트너처럼 — 사용자 "리븐 잔상도 메이플스토리 쉐도우 파트너같은개념이야").
-						--  그 전: 타마다 첫 줄이 머리 위의 같은 자리에서 떠서 무영 섬의 9줄이 3개로 포개져 보였고, 분신의 숫자는 적의 옆에 따로 줄을 섰다(2026-12-12 S733)
-						m.numLive = m.numLive or {}
-						local off = Lines.place(m.numLive, os.clock())
-						state.fx:number(lines[line], m.aimX or m.x, m.info.y - (m.aimTop or MobsView.topOf(m)) - off, if crit then Effects.BIG[tone] else Effects.DEAL, crit, dpart)
+						-- 숫자의 자리(2026-12-15 S775 — effects.luau Effects:number의 stack → sim/lines.luau Lines.placeAt): 머리 위 첫 자리에서, 화면에 떠 있는 다른 피해 숫자들
+						--  (이 적 · 옆의 적 · 다른 사람의 것 — 데미지 스킨마다 다른 크기)과 겹치지 않는 가장 낮은 자리 — 붙어서 오는 숫자는 위로 쌓인다(메이플처럼).
+						--  그림자 분신의 숫자도 같은 줄에(쉐도우 파트너처럼 — 사용자 "리븐 잔상도 메이플스토리 쉐도우 파트너같은개념이야").
+						--  그 전: 타마다 첫 줄이 머리 위의 같은 자리에서 떠서 무영 섬의 9줄이 3개로 포개져 보였고, 분신의 숫자는 적의 옆에 따로 줄을 섰다(2026-12-12 S733) →
+						--  첫 S775는 한 적의 숫자끼리만 7점씩 피해서 사냥터에서 모인 몬스터들의 숫자 · 스킨의 큰 숫자는 여전히 겹쳤다(사용자 "일반몹 사냥할때는 아직도 겹겹이 나오잖아").
+						--  머리 위 줄(15줄)이 차면 그 옆에 줄을 세운다 — 때린 사람의 반대쪽(dir)부터
+						state.fx:number(lines[line], m.aimX or m.x, m.info.y - (m.aimTop or MobsView.topOf(m)), if crit then Effects.BIG[tone] else Effects.DEAL, crit, dpart, nil, dir)
 					end
 					-- 타격감(공방 combat.js의 hit): 몬스터가 하얗게 번쩍이며 때린 쪽의 반대로 조금 밀리고, 맞은 자리에 불꽃과 파편이 튄다.
 					--  내가 직접 때린 타(따로 나가는 사출기 · 장치의 타는 빼고)에는 그림이 잠깐 멈칫한다 — gap초에 한 번만(연타가 굼떠지지 않게)
-					local a = actorOf(by)
-					local dir = if (m.aimX or m.x) >= (if a then a.x else state.body.x) then 1 else -1
 					if first then
 						MobsView.hit(m, state.now, dir)
 					end

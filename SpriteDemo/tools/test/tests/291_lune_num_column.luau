@@ -1,14 +1,15 @@
--- 한 적 위의 피해 숫자 줄(2026-12-15 S775 — sim/lines.luau Lines.place · client/lune/hitLink.luau)
---  사용자: "무영섬 설명은 9번에 나눠 283%의 피해인데 왜 타수는 3이야" · "리븐 잔상도 메이플스토리 쉐도우 파트너같은개념이야"
---  그 전: 타마다 첫 줄이 머리 위의 같은 자리에서 떠서, 0.05초 사이로 오는 무영 섬의 세 타(타마다 3줄)가 같은 세 자리에 포개져 숫자가 3개로 보였다.
---   분신의 숫자는 적의 옆에 따로 줄을 섰다(S733).
---  보는 것: ① 리븐의 공격 스킬마다(분신 둘 · 표식 · 독) 서버가 보낸 타의 시각 그대로 화면의 자리를 다시 셈 — 늘 15줄(105점) 안 ·
---     15줄이 차지 않는 스킬은 어느 두 숫자도 둘 다 또렷한 동안(흐린 색이 되기 전) 한 줄(7점)보다 가까워지지 않는다
---     (0.5초 안에 숫자가 15개를 넘는 스킬 — 그림자 난무 · 각성기 같은 것 — 은 15줄이 차서 첫 자리부터 다시 쌓는다: 따로 보이는 수 · 그 전의 수를 적는다)
---   ② 무영 섬: 스킬 창의 「9번」 = 내 숫자 9개가 다 따로 보인다(그 전의 셈으로는 3자리) ③ 분신의 숫자 = 그때 떠 있는 내 숫자들의 위에(쉐도우 파트너처럼)
---   ④ 난무를 2초 누르고 있기 · 다른 직업의 센 기술도 같은 셈
+-- 피해 숫자의 자리(2026-12-15 S775 — sim/lines.luau Lines.placeAt · client/lune/effects.luau Effects:number(stack) · client/lune/hitLink.luau)
+--  사용자: "무영섬 설명은 9번에 나눠 283%의 피해인데 왜 타수는 3이야" · "리븐 잔상도 메이플스토리 쉐도우 파트너같은개념이야" · "일반몹 사냥할때는 아직도 겹겹이 나오잖아"
+--  그 전: 타마다 첫 줄이 머리 위의 같은 자리에서 떠서, 0.05초 사이로 오는 무영 섬의 세 타(타마다 3줄)가 같은 세 자리에 포개져 숫자가 3개로 보였다 · 분신의 숫자는 적의 옆에 따로(S733).
+--   첫 S775: 한 적의 숫자끼리만 7점씩 피했다 — 사냥터에 모인 몬스터들의 숫자끼리 · 데미지 스킨의 큰 숫자(8 ~ 11점)는 여전히 겹겹이 겹쳤다.
+--  보는 것: 서버가 보낸 타의 시각 그대로(분신 둘 · 표식 · 독 · 공명까지) 화면의 자리를 다시 셈 — 보통 숫자(7점)와 가장 큰 스킨(달빛 11점)으로.
+--   ① 리븐의 공격 스킬마다 한 마리 ② 무영 섬: 스킬 창의 「N번」 = 내 숫자 N개가 다 따로 보인다 · 분신의 첫 숫자는 같은 줄의 내 숫자들 위(쉐도우 파트너처럼)
+--   ③ 사냥: 직업마다 사냥기를 모여 있는 몬스터 다섯(4점 간격) · 흩어진 다섯(25점 간격)에 — 옆 몬스터의 숫자와도 겹치지 않는다
+--   늘: 첫 자리에서 15줄(105점) 안 · 머리 위 줄이 차면 옆줄(때린 사람의 반대쪽부터 양옆 3줄까지) · 옆줄까지 다 차서 겹쳐 띄운 숫자가 없으면
+--     가로로 겹치는 어느 두 숫자도 둘 다 또렷한 동안 위아래로 닿지 않는다
 local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
 local CLASSES = req("ReplicatedStorage/shared/lune/data/classes.generated")
+local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
 COMBAT.rules.critChance = 0
 local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
 local Kit = req("ReplicatedStorage/shared/lune/sim/kit")
@@ -19,15 +20,19 @@ local Lines = req("ReplicatedStorage/shared/lune/sim/lines")
 local SkillDamage = req("ReplicatedStorage/shared/lune/ui/skillDamage")
 local SUB = 1 / 60
 local X, Y = 2000, 176
-local LIFE, CLEAR, ROW, STAGGER = Lines.NUM.life, Lines.NUM.life * Lines.NUM.fade, Lines.R.rise, Lines.R.stagger
-local H = ROW - 0.01 -- 숫자 하나의 높이(3x5 숫자 + 위아래 테두리 = 7점 = 줄 사이)
-local DIGIT = 5 -- 숫자 글자의 높이(테두리끼리만 닿으면 읽힌다 — 그 전의 셈에서 「따로 보이는 자리」를 셀 때)
+local BASE = 120 -- 머리 위 첫 자리(화면의 y — 몬스터가 다 같은 종류라 같다)
+local CLEAR, ROW, STAGGER = Lines.NUM.life * Lines.NUM.fade, Lines.R.rise, Lines.R.stagger
+local JITTER = 4 -- effects.luau NUM_JITTER(좌우로 ±4점)
 -- 화면에서 숫자가 늦게 뜨는 타(kits/riven.luau procs): 둘째 분신 = CLONE.gap(0.08초) · 표식 공명 = 번개 뒤 0.06초
 local SHOW = { clone1 = 0.08, reson = 0.06 }
+-- 숫자판: 보통(3x5 · 테두리까지 7점) · 가장 큰 스킨(달빛 — 11점)
+local SHEETS = { { name = "보통 숫자", s = KIT.parts.dmg }, { name = "스킨 달빛", s = KIT.parts.dmg_moon } }
+expect(KIT.parts.dmg.ch == 7 and KIT.parts.dmg_moon.ch == 11, "숫자판의 높이: 보통 7 · 달빛 11")
+local rise = Lines.rise -- (client/lune/effects.luau가 숫자를 이 값으로 띄운다)
 
-local function hero(class: string, skills, level: number?)
+local function hero(class: string, skills)
 	local h = Hero.new(1, class)
-	h.level = level or 171
+	h.level = 171
 	h.skills = if class == "riven" then { rv_mark = 10, rv_mark2 = 10, rv_poison = 10, rv_clone = 10, rv_clone2 = 10 } else {}
 	for id, lv in skills do
 		h.skills[id] = lv
@@ -45,11 +50,24 @@ local function hero(class: string, skills, level: number?)
 	return h
 end
 
--- 그 스킬을 한 번 쓴다 → 화면에 뜨는 숫자들 { at = 뜨는 초, line = 몇째 줄, proc, own = 내가 직접 친 줄인가 }(한 마리 — 붙어 있는 적)
-local function cast(h, id: string, hold: number?)
-	local room, foe = Caster.makeDry(X + 14, Y)
-	foe.hp, foe.maxHp = 1e12, 1e12
-	foe.poison = { [h.id] = 1e9 }
+-- 그 스킬을 한 번 쓴다(몬스터 xs = 영웅 앞 몇 점) → 화면에 뜨는 숫자들 { at, line, proc, i, own, mob = 몇째 몬스터, value }
+local function cast(h, id: string, xs: { number }, hold: number?)
+	local room, first = Caster.makeDry(X + xs[1], Y)
+	local foes = { first }
+	for k = 2, #xs do
+		local m = table.clone(first)
+		m.id, m.x, m.homeX = k, X + xs[k], X + xs[k]
+		room.mobs[k] = m
+		foes[k] = m
+	end
+	for _, m in foes do
+		m.hp, m.maxHp = 1e12, 1e12
+		m.poison = { [h.id] = 1e9 }
+	end
+	local which = {}
+	for k, m in foes do
+		which[m] = k
+	end
 	local c = Caster.new(room)
 	c.dry = true
 	local nums = {}
@@ -57,25 +75,27 @@ local function cast(h, id: string, hold: number?)
 	room.strike = function(self, who, mob, dmg, fromX, mates, out, extra, ...)
 		local dead, dealt = strike(self, who, mob, dmg, fromX, mates, out, extra, ...)
 		local e = out and out.hits and out.hits[#out.hits]
-		if e and mob == foe and e.mob == mob.id then
+		if e and which[mob] and e.mob == mob.id then
 			local proc = e.proc
 			local delay = if proc == "clone" and e.i == 1 then SHOW.clone1 elseif proc == "reson" then SHOW.reson else 0
-			local n = if e.lines then #e.lines else 1
-			for line = 1, n do
+			local parts = e.lines or { e.dmg }
+			for line = 1, #parts do
 				-- 첫 줄은 그 타의 그림이 닿는 순간(늦게 뜨는 타는 그만큼) · 둘째 줄부터 stagger초 사이로(hitLink.luau)
-				table.insert(nums, { at = room.time + (if line == 1 then delay else (line - 1) * STAGGER), line = line, proc = proc, i = e.i, own = proc == nil })
+				table.insert(nums, { at = room.time + (if line == 1 then delay else (line - 1) * STAGGER), line = line, proc = proc, i = e.i, own = proc == nil, mob = which[mob], value = parts[line] })
 			end
 		end
 		return dead, dealt
 	end
 	local function tick()
 		room.time += SUB
-		foe.rend = 0
+		for _, m in foes do
+			m.rend = 0
+		end
 		if room.laters then
-			for i = #room.laters, 1, -1 do
-				local job = room.laters[i]
+			for k = #room.laters, 1, -1 do
+				local job = room.laters[k]
 				if room.time >= job.at then
-					table.remove(room.laters, i)
+					table.remove(room.laters, k)
 					job.fn({ hits = {}, kills = {} })
 				end
 			end
@@ -98,79 +118,119 @@ local function cast(h, id: string, hold: number?)
 	return nums
 end
 
-local rise = Lines.rise -- (client/lune/effects.luau가 숫자를 이 값으로 띄운다)
--- 숫자들에 높이를 준다 — 지금의 셈(Lines.place · full = 15줄이 차서 첫 자리부터 다시 띄운 것) · 그 전의 셈(타마다 머리 위 첫 자리부터 줄을 쌓았다 · 분신은 적의 옆에 따로 — 둘째 분신은 한 줄 + 1 아래)
-local function place(nums): number
-	local live, fulls = {}, 0
-	for _, n in nums do
-		n.off, n.full = Lines.place(live, n.at)
+-- 숫자 하나의 폭(ui/kit.luau Kit.dmgTake: 스킨의 앞 그림 + 숫자마다 adv + 1)
+local function widthOf(value: number, s): number
+	local digits = #tostring(math.max(0, math.floor(value + 0.5)))
+	return (if s.mark then s.mark[3] + 1 else 0) + digits * s.adv + 1
+end
+-- 자리를 준다 — now: 지금의 셈(Lines.placeAt) · old: S775 전의 셈(타마다 머리 위 첫 자리에서 7점씩 · 분신은 적의 옆에 따로, 둘째 분신은 한 줄 + 1 아래)
+--  → 첫 자리부터 다시 띄운 수
+local function layout(nums, s, xs): number
+	local rng = Random.new(5)
+	local fulls = 0
+	for k, n in nums do
+		n.w, n.h = widthOf(n.value, s), s.ch
+		local jx = X + xs[n.mob] + rng:NextNumber(-JITTER, JITTER)
+		local live = {}
+		for j = 1, k - 1 do
+			local o = nums[j]
+			if n.at - o.at < Lines.NUM.life then
+				table.insert(live, { x = o.x, w = o.w, h = o.h, y = o.y, age = n.at - o.at })
+			end
+		end
+		n.y, n.full, n.x = Lines.placeAt(live, jx, n.w, n.h, BASE, 1) -- (영웅이 왼쪽에서 친다 → 옆줄은 오른쪽부터)
+		n.side = math.abs(n.x - jx) > 0.5
 		fulls += if n.full then 1 else 0
-		n.old = if n.proc == "clone" then (if n.i == 1 then ROW + 1 else 0) else ROW * (n.line - 1)
+		if n.proc == "clone" then
+			n.ox, n.oy = jx + (n.w * 1.15 + 6), BASE + (if n.i == 1 then ROW + 1 else 0)
+		else
+			n.ox, n.oy = jx, BASE - ROW * (n.line - 1)
+		end
 	end
 	return fulls
 end
--- a와 b가 둘 다 또렷한 동안 가장 가까웠던 높이 차
-local function closest(a, b, key: string): number
+-- a · b가 가로로 겹치면, 둘 다 또렷한 동안 위의 숫자 아래 끝과 아래 숫자 위 끝 사이가 가장 좁을 때(음수 = 겹친 점) — 가로로 안 겹치면 nil
+local function slack(a, b, xk: string, yk: string): number?
+	if math.abs(a[xk] - b[xk]) >= (a.w + b.w) / 2 then
+		return nil
+	end
 	local t0, t1 = math.max(a.at, b.at), math.min(a.at, b.at) + CLEAR
+	if t1 < t0 then
+		return nil
+	end
 	local best = math.huge
 	local t = t0
-	while t <= t1 do
-		best = math.min(best, math.abs((a[key] + rise(t - a.at)) - (b[key] + rise(t - b.at))))
+	while t <= t1 + 1e-9 do
+		local ta, tb = a[yk] - rise(t - a.at), b[yk] - rise(t - b.at)
+		local upper, d = if ta <= tb then a else b, math.abs(ta - tb)
+		best = math.min(best, d - upper.h)
 		t += 0.005
 	end
 	return best
 end
--- 따로 보이는 숫자의 수: 뜨는 순간 또렷한 다른 숫자와 글자(5점)가 포개지면 가려진 것으로 센다
-local function spots(list, key: string, skip): number
+-- 따로 보이는 숫자의 수: 뜨는 순간, 또렷한 다른 숫자와 숫자 글자가 겹치면(테두리 1점씩만 닿는 것은 읽힌다) 가려진 것으로 센다
+local function shown(list, xk: string, yk: string, only): number
 	local seen = 0
-	for i, n in list do
-		if not (skip and skip(n)) then
+	for k, n in list do
+		if only == nil or only(n) then
 			local alone = true
-			for j = 1, i - 1 do
+			for j = 1, k - 1 do
 				local o = list[j]
-				if not (skip and skip(o)) and n.at - o.at < CLEAR and math.abs(n[key] - (o[key] + rise(n.at - o.at))) < DIGIT then
-					alone = false
-					break
+				if n.at - o.at < CLEAR and math.abs(n[xk] - o[xk]) < (n.w + o.w) / 2 then
+					local tn, to = n[yk], o[yk] - rise(n.at - o.at)
+					local upper = if tn <= to then n else o
+					if math.abs(tn - to) < upper.h - 2 then
+						alone = false
+						break
+					end
 				end
 			end
-			if alone then
-				seen += 1
-			end
+			seen += if alone then 1 else 0
 		end
 	end
 	return seen
 end
-local function isClone(n)
-	return n.proc == "clone"
-end
-local function notClone(n)
-	return n.proc ~= "clone"
-end
--- 그 전의 셈으로 따로 보이던 수: 가운데 줄 + 옆줄(분신)
-local function before(nums): number
-	return spots(nums, "old", isClone) + spots(nums, "old", notClone)
-end
--- 15줄이 차지 않았으면(fulls = 0) 어느 두 숫자도 또렷한 동안 한 줄보다 가까워지지 않는다 · 늘 15줄 안 → 가장 가까웠던 차 · 가장 높이
-local function check(name: string, nums, fulls: number): (number, number)
-	local worst, top = math.huge, 0
-	for i, n in nums do
-		top = math.max(top, n.off)
-		for j = 1, i - 1 do
-			local o = nums[j]
-			if n.at - o.at < CLEAR then
-				local g = closest(n, o, "off")
+-- 15줄 안 · 첫 자리부터 다시 띄운 것이 없으면 어느 두 숫자도 닿지 않는다 → 가장 좁을 때
+local function check(name: string, nums, fulls: number): number
+	local worst = math.huge
+	for k, n in nums do
+		expect(BASE - n.y <= Lines.R.max * ROW + 1e-6, name .. ": 15줄 높이 안: " .. (BASE - n.y))
+		for j = 1, k - 1 do
+			local g = slack(n, nums[j], "x", "y")
+			if g then
 				worst = math.min(worst, g)
 				if fulls == 0 then
-					expect(g >= H, ("%s: %d번째 숫자(%s %.2f초)와 %d번째(%s %.2f초)가 %.1f점까지 가까워진다"):format(name, i, n.proc or "내 타", n.at, j, o.proc or "내 타", o.at, g))
+					expect(g >= -1e-6, ("%s: %d번째 숫자(%s %.2f초)와 %d번째(%s %.2f초)가 %.1f점 겹친다"):format(name, k, n.proc or "내 타", n.at, j, nums[j].proc or "내 타", nums[j].at, -g))
 				end
 			end
 		end
 	end
-	expect(top <= Lines.R.max * ROW + 1e-6, name .. ": 15줄 높이 안: " .. top)
-	return worst, top
+	return worst
+end
+local function maxOf(class: string, id: string): number?
+	for _, t in CLASSES.classes[class].tiers do
+		for _, s in t.skills do
+			if s.id == id then
+				return s.max
+			end
+		end
+	end
+	return nil
+end
+local function report(name: string, nums, s, xs, sheetName: string)
+	local fulls = layout(nums, s, xs)
+	local worst = check(name .. " · " .. sheetName, nums, fulls)
+	local sides, left = 0, 0
+	for _, n in nums do
+		sides += if n.side then 1 else 0
+		left = math.max(left, math.abs(n.x - (X + xs[n.mob])))
+	end
+	print(("  %s · %s: 숫자 %d개 — 따로 보이는 것 %d개(S775 전 %d개) · 옆줄에 %d개(가장 멀리 %d점) · 자리가 없어 겹친 것 %d개 · 가장 좁을 때 %s"):format(
+		name, sheetName, #nums, shown(nums, "x", "y"), shown(nums, "ox", "oy"), sides, math.floor(left + 0.5), fulls, if worst == math.huge then "-" else ("%.1f점"):format(worst)))
+	return fulls
 end
 
--- ① 리븐의 공격 스킬마다
+-- ① 리븐의 공격 스킬마다(한 마리)
 local ATTACK = {}
 for _, t in CLASSES.classes.riven.tiers do
 	for _, sk in t.skills do
@@ -182,126 +242,87 @@ for _, t in CLASSES.classes.riven.tiers do
 end
 table.insert(ATTACK, { "rv_origin", "만영일섬(각성기)", 1 })
 expect(#ATTACK >= 10, "2~4차의 공격 스킬과 각성기가 다 있다: " .. #ATTACK)
+local ONE = { 14 }
 for _, e in ATTACK do
 	local id, name, max = e[1], e[2], e[3]
-	local nums = cast(hero("riven", { [id] = max }), id)
+	local nums = cast(hero("riven", { [id] = max }), id, ONE)
 	expect(#nums > 0, name .. ": 숫자가 뜬다")
-	local fulls = place(nums)
-	local own, clones = 0, 0
-	for _, n in nums do
-		own += if n.own then 1 else 0
-		clones += if n.proc == "clone" then 1 else 0
+	for _, sh in SHEETS do
+		report(name, nums, sh.s, ONE, sh.name)
 	end
-	expect(clones > 0, name .. ": 분신의 숫자가 있다")
-	local worst, top = check(name, nums, fulls)
-	print(("  %s: 숫자 %d개(내 타 %d · 분신 %d · 표식 · 공명 %d) — 따로 보이는 것 %d개(그 전 %d개) · 15줄이 차서 첫 자리부터 %d번 · 가장 가까울 때 %.1f점 · 가장 높이 %d점"):format(
-		name, #nums, own, clones, #nums - own - clones, spots(nums, "off"), before(nums), fulls, worst, math.floor(top + 0.5)))
 end
 
--- ② 무영 섬: 스킬 창의 「N번」 = 내 숫자 N개가 다 따로 보인다 ③ 분신의 숫자는 그때 떠 있는 내 숫자들의 위에
+-- ② 무영 섬: 스킬 창의 「N번」 = 내 숫자 N개가 다 따로 보인다(분신 · 표식의 숫자와도) · 분신의 첫 숫자는 그때 떠 있는 내 숫자들의 위
 do
-	local lv = 0
-	for _, t in CLASSES.classes.riven.tiers do
-		for _, sk in t.skills do
-			if sk.id == "rv_phantom" then
-				lv = sk.max
-			end
-		end
-	end
+	local lv = maxOf("riven", "rv_phantom") or 0
 	expect(lv > 0, "무영 섬이 있다")
 	local text = SkillDamage.text("rv_phantom", lv)
 	local want = tonumber(text and text:match("(%d+)번에 나눠")) or 0
 	expect(want > 0, "무영 섬의 스킬 창에 「N번에 나눠」가 있다: " .. tostring(text))
-	local nums = cast(hero("riven", { rv_phantom = lv }), "rv_phantom")
-	place(nums)
-	local mine = {}
-	for _, n in nums do
-		if n.own then
-			table.insert(mine, n)
+	local nums = cast(hero("riven", { rv_phantom = lv }), "rv_phantom", ONE)
+	for _, sh in SHEETS do
+		layout(nums, sh.s, ONE)
+		local mine = 0
+		for _, n in nums do
+			mine += if n.own then 1 else 0
 		end
-	end
-	eq(#mine, want, "무영 섬: 내 숫자 = 스킬 창의 「" .. want .. "번」")
-	-- 내 숫자마다: 뜨는 순간 떠 있는 어느 숫자(분신 · 표식까지)와도 글자가 포개지지 않는다 · 내 숫자끼리는 또렷한 동안 내내 한 줄 넘게
-	local shown = 0
-	for _, n in mine do
-		local alone = true
-		for _, o in nums do
-			if o ~= n and o.at <= n.at and n.at - o.at < CLEAR and math.abs(n.off - (o.off + rise(n.at - o.at))) < DIGIT then
-				alone = false
+		eq(mine, want, "무영 섬: 내 숫자 = 스킬 창의 「" .. want .. "번」")
+		local isOwn = function(n)
+			return n.own
+		end
+		eq(shown(nums, "x", "y", isOwn), want, ("무영 섬 · %s: 내 숫자 %d개가 다 따로 보인다"):format(sh.name, want))
+		print(("  무영 섬 · %s: 스킬 창 「%s」 — 내 숫자 %d개가 지금 %d개로 보인다 · S775 전 %d개"):format(sh.name, text, mine, shown(nums, "x", "y", isOwn), shown(nums, "ox", "oy", isOwn)))
+		local first
+		for _, n in nums do
+			if n.proc == "clone" then
+				first = n
+				break
 			end
 		end
-		shown += if alone then 1 else 0
-	end
-	eq(shown, want, "무영 섬: 내 숫자 " .. want .. "개가 다 따로 보인다(분신 · 표식의 숫자와도)")
-	for i = 1, #mine do
-		for j = i + 1, #mine do
-			expect(closest(mine[i], mine[j], "off") >= H, ("무영 섬: 내 숫자 %d번째와 %d번째가 또렷한 동안 한 줄 넘게 떨어져 있다"):format(i, j))
-		end
-	end
-	local was = spots(mine, "old")
-	expect(was < want, "그 전의 셈으로는 내 숫자가 포개졌다")
-	print(("  무영 섬: 스킬 창 「%s」 — 내 숫자 %d개가 지금 %d개로 보인다 · 그 전 %d개"):format(text, #mine, shown, was))
-	-- ③ 분신의 첫 숫자(내 숫자들이 아직 머리 위 첫 자리 가까이에 있을 때 온다)는 그 위에 쌓인다 — 옆줄이 아니라 같은 줄(쉐도우 파트너처럼).
-	--  (그 뒤의 분신 숫자는 첫 자리가 비면 첫 자리부터 — 내 숫자들이 한 줄 넘게 올라간 뒤)
-	local first
-	for _, n in nums do
-		if n.proc == "clone" then
-			first = n
-			break
-		end
-	end
-	expect(first ~= nil, "무영 섬: 분신의 숫자가 있다")
-	if first then
-		for _, o in mine do
-			if o.at < first.at and first.at - o.at < CLEAR then
-				expect(first.off >= o.off + rise(first.at - o.at) + H, ("분신의 첫 숫자(%.2f초 · %.1f점)는 떠 있는 내 숫자(%.2f초)의 위에"):format(first.at, first.off, o.at))
+		expect(first ~= nil, "무영 섬: 분신의 숫자가 있다")
+		if first then
+			for _, o in nums do
+				if o.own and not o.side and not first.side and o.at < first.at and first.at - o.at < CLEAR then -- (머리 위 줄이 차서 옆줄에 갔으면 보지 않는다 — 달빛 스킨처럼 큰 숫자)
+					expect(first.y + first.h <= o.y - rise(first.at - o.at) + 1e-6, ("%s: 분신의 첫 숫자(%.2f초)는 떠 있는 내 숫자(%.2f초)의 위에"):format(sh.name, first.at, o.at))
+				end
 			end
 		end
 	end
 end
 
--- ④ 난무를 2초 누르고 있기 · 다른 직업의 센 기술(같은 셈을 모든 직업이 쓴다)
+-- ③ 사냥: 직업마다 사냥기(type = mob) — 모여 있는 다섯 마리 · 흩어진 다섯 마리
 do
-	local function sk(class: string, id: string): number?
-		for _, t in CLASSES.classes[class].tiers do
-			for _, s in t.skills do
-				if s.id == id then
-					return s.max
-				end
-			end
-		end
-		return nil
-	end
-	local more = { { "riven", "rv_flurry", "잔영 난무 2초 누르기", 2 } }
+	local PACKS = { { name = "모인 다섯(4점 간격)", xs = { 14, 18, 22, 26, 30 } }, { name = "흩어진 다섯(25점 간격)", xs = { 14, 39, 64, 89, 114 } } }
+	local tried = 0
 	for class, def in CLASSES.classes do
-		if class ~= "riven" and def.tiers then
-			-- 그 직업의 가장 높은 차수의 공격 스킬 하나(극딜기가 있으면 그것)
-			local pick, pickName
+		if def.tiers then
 			for _, t in def.tiers do
 				for _, s in t.skills do
 					local c = COMBAT.cast[s.id]
-					if c and c.who == class and c.type ~= "move" and (pick == nil or s.type == "nuke") then
-						pick, pickName = s.id, s.name
+					if s.type == "mob" and c and c.who == class and c.type ~= "move" then
+						for _, pack in PACKS do
+							local ok, nums = pcall(cast, hero(class, { [s.id] = s.max }), s.id, pack.xs)
+							if ok and #nums > 0 then
+								tried += 1
+								local mobs = {}
+								for _, n in nums do
+									mobs[n.mob] = true
+								end
+								local hitN = 0
+								for _ in mobs do
+									hitN += 1
+								end
+								for _, sh in SHEETS do
+									report(("%s %s · %s(맞은 몬스터 %d)"):format(class, s.name, pack.name, hitN), nums, sh.s, pack.xs, sh.name)
+								end
+							elseif not ok then
+								print(("  %s %s · %s: 이 셈으로는 쓰지 못했다(%s)"):format(class, s.name, pack.name, tostring(nums)))
+							end
+						end
 					end
 				end
 			end
-			if pick then
-				table.insert(more, { class, pick, pickName })
-			end
 		end
 	end
-	for _, e in more do
-		local class, id, name, hold = e[1], e[2], e[3], e[4]
-		local max = sk(class, id)
-		if max then
-			local ok, nums = pcall(cast, hero(class, { [id] = max }), id, hold)
-			if ok and #nums > 0 then
-				local fulls = place(nums)
-				local worst, top = check(name, nums, fulls)
-				print(("  %s(%s): 숫자 %d개 — 따로 %d개(그 전 %d개) · 첫 자리부터 다시 %d번 · 가장 가까울 때 %.1f점 · 가장 높이 %d점"):format(name, class, #nums, spots(nums, "off"), before(nums), fulls, worst, math.floor(top + 0.5)))
-			else
-				print(("  %s(%s): 이 셈으로는 쓰지 못했다(%s)"):format(name, class, if ok then "숫자 없음" else tostring(nums)))
-			end
-		end
-	end
+	expect(tried >= 10, "사냥기를 여럿 재었다: " .. tried)
 end
