@@ -12,6 +12,9 @@
 --   ④ 무영 섬: 사냥터 몬스터(한 번에 쓰러진다) 한 마리에 숫자 9개가 한 줄에 「타다다 · 타다다 · 타다다」
 --   ⑤ 사냥: 직업마다 사냥기를 모인 다섯(4점 간격) · 흩어진 다섯(25점 간격)에 — 체력이 많은 것 · 한 번에 쓰러지는 것
 --     (한 번에 숫자 80개 넘게 뜨는 것만 겹쳐도 된다 — 무영 섬 · 다섯 마리 · 달빛 스킨 85개: 다 따로 놓을 자리가 화면에 없다)
+--   ⑥ 데미지 소리(2026-12-15 S779 — 사용자 "지금 데미지 한번에 띄우면서 소리가 너무 겹쳐서들려" · Lines.soundGate · hitLink): 숫자마다 소리를 청하면
+--     한 순간(SOUND.gap초 안)에 하나만 나고 · 새 소리는 앞 소리를 끄므로 제 크기로 울리는 소리는 늘 하나(잦아드는 fade초의 앞 소리는 따로 센다) ·
+--     마지막 숫자가 끝까지 내는 소리이면 마지막으로 난 소리도 끝까지 내는 소리다 · 그 전(숫자마다 소리)과 한꺼번에 울리던 수를 견준다
 local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
 local CLASSES = req("ReplicatedStorage/shared/lune/data/classes.generated")
 local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
@@ -138,7 +141,7 @@ local function client(hits, s, xs)
 		qs[hit.mob] = qs[hit.mob] or {}
 		local times = Lines.schedule(qs[hit.mob], hit.at, #all, per)
 		for i, t in times do
-			table.insert(nums, { show = t, old = hit.at + (i - 1) * OLD_STAGGER, mob = hit.mob, hit = hi, line = i, per = per, own = e.proc == nil, value = all[i] })
+			table.insert(nums, { show = t, old = hit.at + (i - 1) * OLD_STAGGER, mob = hit.mob, hit = hi, line = i, per = per, own = e.proc == nil, value = all[i], whole = i == #all and e.proc ~= "clone" })
 		end
 	end
 	table.sort(nums, function(a, b)
@@ -369,4 +372,94 @@ do
 	end
 	expect(tried >= 10, "사냥기를 여럿 재었다: " .. tried)
 	print(("  ⑤ 사냥기 %d가지 x 숫자판 2 = %d번 중 숫자가 겹친 것 %d번%s"):format(tried, total, bad, if bad > 0 then " — " .. table.concat(badList, " · ") else ""))
+end
+
+-- ⑥ 데미지 소리: 사냥기마다 모인 다섯 · 흩어진 다섯 · 한 마리(버팀 · 한 번에 쓰러짐) — 내 숫자가 뜰 때마다 소리를 청한다(hitLink의 show)
+do
+	local MUSIC = req("ReplicatedStorage/shared/lune/data/music.generated")
+	local SHORT = MUSIC.sfx.damage.upto -- 짧은 소리의 길이(초 — 앞에서부터 upto까지만)
+	local WHOLE = 0.685 -- 끝까지 내는 소리의 길이(공방 design/music.js의 damage sec)
+	local S = Lines.SOUND
+	-- 한꺼번에 울리는 소리의 가장 많은 수: sounds = { { at, len } } — 소리는 [at, at + len) 동안 울린다
+	local function peak(sounds): number
+		local edges = {}
+		for _, s in sounds do
+			table.insert(edges, { s.at, 1 })
+			table.insert(edges, { s.at + s.len, -1 })
+		end
+		table.sort(edges, function(a, b)
+			if a[1] ~= b[1] then
+				return a[1] < b[1]
+			end
+			return a[2] < b[2] -- (같은 때면 끝나는 것 먼저)
+		end)
+		local n, most = 0, 0
+		for _, e in edges do
+			n += e[2]
+			most = math.max(most, n)
+		end
+		return most
+	end
+	local PACKS = { { name = "모인 다섯", xs = { 14, 18, 22, 26, 30 } }, { name = "흩어진 다섯", xs = { 14, 39, 64, 89, 114 } }, { name = "한 마리", xs = { 14 } } }
+	local tried, worstOld, worstNew, worstFade, worstName, asked, played = 0, 0, 0, 0, "", 0, 0
+	local ids = {} -- (잰 기술)
+	for class, def in CLASSES.classes do
+		if def.tiers then
+			for _, t in def.tiers do
+				for _, s in t.skills do
+					local c = COMBAT.cast[s.id]
+					if (s.type == "mob" or s.type == "boss") and c and c.who == class and c.type ~= "move" then
+						for _, pack in PACKS do
+							for _, hp in { 1e12, 1 } do
+								local ok, hits = pcall(cast, hero(class, { [s.id] = s.max }), s.id, pack.xs, hp)
+								if ok and #hits > 0 then
+									tried += 1
+									ids[s.id] = true
+									local nums = client(hits, KIT.parts.dmg, pack.xs)
+									local old, new, fading, st, cur = {}, {}, {}, {}, nil
+									local name = ("%s %s · %s · %s"):format(class, s.name, pack.name, if hp == 1 then "한 번에 쓰러짐" else "버팀")
+									for _, n in nums do -- (nums는 뜨는 때의 차례 — 화면과 같다)
+										asked += 1
+										table.insert(old, { at = n.show, len = if n.whole then WHOLE else SHORT })
+										if Lines.soundGate(st, n.show, n.whole) then
+											played += 1
+											if cur then
+												expect(n.show - cur.at >= S.gap - 1e-9 or (n.whole and not cur.whole), name .. ": 소리 둘이 gap초 안에 났다")
+												if n.show < cur.at + cur.len then -- (새 소리가 나면 앞 소리는 fade초 동안 잦아들며 꺼진다)
+													table.insert(fading, { at = n.show, len = math.min(S.fade, cur.at + cur.len - n.show) })
+												end
+												cur.len = math.min(cur.len, n.show - cur.at)
+											end
+											cur = { at = n.show, len = if n.whole then WHOLE else SHORT, whole = n.whole }
+											table.insert(new, cur)
+										end
+									end
+									local last = nums[#nums]
+									if last and last.whole then
+										expect(cur ~= nil and cur.whole == true, name .. ": 마지막 숫자의 끝까지 내는 소리가 났다")
+									end
+									local po, pn = peak(old), peak(new)
+									local all = table.clone(new)
+									table.move(fading, 1, #fading, #all + 1, all)
+									expect(pn <= 1, ("%s: 제 크기로 한꺼번에 울리는 소리 %d개(하나만)"):format(name, pn))
+									if po > worstOld then
+										worstOld, worstName = po, name
+									end
+									worstNew = math.max(worstNew, pn)
+									worstFade = math.max(worstFade, peak(all))
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+	expect(tried >= 20, "소리를 잰 사냥기 · 보스기: " .. tried)
+	local nIds = 0
+	for _ in ids do
+		nIds += 1
+	end
+	print(("  ⑥ 데미지 소리: 기술 %d가지 (사냥기 · 보스기) x 몬스터 셋 x 체력 둘 — 청한 소리 %d개 중 낸 것 %d개 · 한꺼번에 울리는 소리 가장 많을 때 그 전 %d개(%s) → 이제 %d개(잦아드는 %.2f초의 앞 소리까지 %d개)")
+		:format(nIds, asked, played, worstOld, worstName, worstNew, S.fade, worstFade))
 end

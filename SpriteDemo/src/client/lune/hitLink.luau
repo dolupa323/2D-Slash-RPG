@@ -14,8 +14,10 @@ local Music = require(script.Parent.music) -- 장면마다의 배경 음악 · �
 local RIDE_DATA = require(lune.data["ride.generated"]) -- 탈것 · 펫(탄 동안의 빠르기 mountSpeed)
 local RideView = require(script.Parent.rideView) -- 펫 · 탈것(2026-10-20)
 local ViewOpts = require(script.Parent.viewOpts) -- 화면 설정: 다른 사람의 스킬 효과 · 피해 숫자를 보일지(2026-10-18)
+local Lines = require(lune.sim.lines) -- 데미지 소리의 문(Lines.soundGate — 2026-12-15 S779)
 
 local Ops = {}
+local damageSound = { at = nil, whole = false, sound = nil } -- 데미지 소리의 차례(Lines.soundGate) · 지금 나는 그 소리
 local BUFFTIP, LINES, RULES, crystalAdd, crystalGone, myId, state -- (boot.luau의 같은 이름 — bind가 받는다: 표는 같은 표 · 함수는 같은 함수)
 
 -- boot.luau의 listen()이 부른다: Net = 신호 · d = boot.luau의 것들
@@ -98,8 +100,18 @@ function Ops.bind(Net, d)
 					-- 데미지 소리: 내 타의 숫자가 뜰 때마다 한 번(사용자 2026-10-14: "출력되는 데미지는 이소리를 아주 짧게 재생합니다. 한 틱당 한번재생" —
 					--  3타 기술이 한 마리에 맞으면 타타타 세 번, 세 마리에 같이 맞으면 마리마다 — 그래서 이 소리는 틈(gap)이 0이다). 다른 사람의 타는 소리 없이 숫자만(내 판단)
 					--  줄마다는 짧게(다다다다) 내다가 그 타의 마지막 줄은 끝까지 낸다(사용자 2026-10-14: "데미지 출력음 다다다다 하다가 마지막 출력음은 끝까지 출력")
+					--  한 순간에 하나만(2026-12-15 S779 사용자 "지금 데미지 한번에 띄우면서 소리가 너무 겹쳐서들려" — sim/lines.luau Lines.soundGate): 여러 마리 · 같은 때의 줄은 소리 하나 ·
+					--  새 소리를 내면 앞 소리는 잦아들며 꺼진다(그 전: 숫자마다 소리가 따로 나서 다섯 마리면 다섯 겹 · 짧은 소리들의 꼬리가 쌓였다)
 					if mine then
-						Music.sfx("damage", line == #lines and h.proc ~= "clone") -- (분신의 타는 짧게만 — 숫자가 둘 더 떠도 소리의 꼬리가 겹쳐 커지지 않게: 2026-12-12 S733)
+						local whole = line == #lines and h.proc ~= "clone" -- (분신의 타는 짧게만 — 숫자가 둘 더 떠도 소리의 꼬리가 겹쳐 커지지 않게: 2026-12-12 S733)
+						if Lines.soundGate(damageSound, os.clock(), whole) then
+							local prev = damageSound.sound
+							local ok, sound = Music.sfx("damage", whole)
+							if ok then
+								Music.stopSfx(prev, Lines.SOUND.fade)
+								damageSound.sound = sound
+							end
+						end
 					end
 				end
 				-- 맞은 순간(따로 나가는 타는 그 그림이 닿는 순간)

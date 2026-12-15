@@ -204,4 +204,20 @@ function Lines.push(col, f, w: number, h: number)
 	table.insert(col.rows, f)
 end
 
+-- ③ 데미지 소리(2026-12-15 S779 — 사용자 "지금 데미지 한번에 띄우면서 소리가 너무 겹쳐서들려"): 내 숫자가 뜰 때마다 소리를 내되 한 순간에 하나만.
+--  그 전: 숫자마다 소리 하나(틈 0) — 다섯 마리를 같이 치면 같은 순간에 다섯 개 · 짧은 소리(0.2초)가 0.045초마다 나서 앞 소리 위에 쌓였다
+--   (시험 291 ⑥: 사냥기를 모인 다섯 마리에 — 한꺼번에 울리던 소리가 많게는 수십 개).
+--  이제: SOUND.gap초 안에 또 오는 소리는 내지 않는다(여러 마리 · 같은 때의 줄) — 그 타의 마지막 줄(끝까지 내는 소리)만은 그 틈 안이어도 짧은 소리를 바꿔 낸다.
+--   소리를 낼 때 앞 소리는 SOUND.fade초 동안 잦아들며 꺼진다(client/lune/hitLink.luau) — 그래서 「타다다」 박자는 그대로 · 끝까지 나는 것은 마지막 소리뿐.
+--  gap 0.03 = 한 적의 줄 사이(COL.gap 0.045)보다 짧게 · 한 장(1/60초)보다 길게. 둘 다 제 숫자.
+Lines.SOUND = { gap = 0.03, fade = 0.03 }
+-- st = 소리의 차례 { at = 마지막으로 낸 때, whole = 그것이 끝까지 내는 소리였나 } · now = 지금 · whole = 이번 것이 끝까지 내는 소리인가 → 이번에 소리를 내는가
+function Lines.soundGate(st, now: number, whole: boolean?): boolean
+	if now - (st.at or -math.huge) >= Lines.SOUND.gap or (whole == true and st.whole ~= true) then
+		st.at, st.whole = now, whole == true
+		return true
+	end
+	return false
+end
+
 return Lines
