@@ -12,9 +12,9 @@
 --   ④ 무영 섬: 사냥터 몬스터(한 번에 쓰러진다) 한 마리에 숫자 9개가 한 줄에 「타다다 · 타다다 · 타다다」
 --   ⑤ 사냥: 직업마다 사냥기를 모인 다섯(4점 간격) · 흩어진 다섯(25점 간격)에 — 체력이 많은 것 · 한 번에 쓰러지는 것
 --     (한 번에 숫자 80개 넘게 뜨는 것만 겹쳐도 된다 — 무영 섬 · 다섯 마리 · 달빛 스킨 85개: 다 따로 놓을 자리가 화면에 없다)
---   ⑥ 데미지 소리(2026-12-15 S779 — 사용자 "지금 데미지 한번에 띄우면서 소리가 너무 겹쳐서들려" · Lines.soundGate · hitLink): 숫자마다 소리를 청하면
---     한 순간(SOUND.gap초 안)에 하나만 나고 · 새 소리는 앞 소리를 끄므로 제 크기로 울리는 소리는 늘 하나(잦아드는 fade초의 앞 소리는 따로 센다) ·
---     마지막 숫자가 끝까지 내는 소리이면 마지막으로 난 소리도 끝까지 내는 소리다 · 그 전(숫자마다 소리)과 한꺼번에 울리던 수를 견준다
+--   ⑥ 데미지 소리(2026-12-16 S781 — 사용자 "데미지 소리를 원래랑 같은방식으로 롤백하는데 거기서 데미지가 일정숫자이상 너무많으면 몇개는 소리재생을 누락시켜버려" ·
+--     Lines.soundRoom · hitLink): 숫자마다 소리를 청하면 원래처럼 하나씩 나되(앞 소리를 끄지 않는다) 한꺼번에 울리는 것은 SOUND.max개까지 ·
+--     몬스터 한 마리에는 원래와 같다(빠지는 소리 0) · 원래 방식(숫자마다 소리)과 한꺼번에 울리던 수 · 빠진 수를 견준다
 local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
 local CLASSES = req("ReplicatedStorage/shared/lune/data/classes.generated")
 local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
@@ -383,11 +383,10 @@ do
 	print(("  ⑤ 사냥기 %d가지 x 숫자판 2 = %d번 중 숫자가 겹친 것 %d번%s"):format(tried, total, bad, if bad > 0 then " — " .. table.concat(badList, " · ") else ""))
 end
 
--- ⑥ 데미지 소리: 사냥기마다 모인 다섯 · 흩어진 다섯 · 한 마리(버팀 · 한 번에 쓰러짐) — 내 숫자가 뜰 때마다 소리를 청한다(hitLink의 show)
+-- ⑥ 데미지 소리: 사냥기 · 보스기마다 모인 다섯 · 흩어진 다섯 · 한 마리(버팀 · 한 번에 쓰러짐) — 내 숫자가 뜰 때마다 소리를 청한다(hitLink의 show)
 do
 	local MUSIC = req("ReplicatedStorage/shared/lune/data/music.generated")
 	local SHORT = MUSIC.sfx.damage.upto -- 짧은 소리의 길이(초 — 앞에서부터 upto까지만)
-	local WHOLE = 0.685 -- 끝까지 내는 소리의 길이(공방 design/music.js의 damage sec)
 	local S = Lines.SOUND
 	-- 한꺼번에 울리는 소리의 가장 많은 수: sounds = { { at, len } } — 소리는 [at, at + len) 동안 울린다
 	local function peak(sounds): number
@@ -410,8 +409,9 @@ do
 		return most
 	end
 	local PACKS = { { name = "모인 다섯", xs = { 14, 18, 22, 26, 30 } }, { name = "흩어진 다섯", xs = { 14, 39, 64, 89, 114 } }, { name = "한 마리", xs = { 14 } } }
-	local tried, worstOld, worstNew, worstFade, worstName, asked, played = 0, 0, 0, 0, "", 0, 0
-	local ids = {} -- (잰 기술)
+	local ids, asked, played = {}, 0, 0
+	local oneMost, oneName, oneDrop = 0, "", 0 -- 한 마리: 원래 방식으로 가장 많이 겹친 수 · 그 기술 · 빠진 소리
+	local manyMost, manyName, manyAfter, manyAsked, manyPlayed = 0, "", 0, 0, 0 -- 다섯 마리
 	for class, def in CLASSES.classes do
 		if def.tiers then
 			for _, t in def.tiers do
@@ -422,40 +422,37 @@ do
 							for _, hp in { 1e12, 1 } do
 								local ok, hits = pcall(cast, hero(class, { [s.id] = s.max }), s.id, pack.xs, hp)
 								if ok and #hits > 0 then
-									tried += 1
 									ids[s.id] = true
 									local nums = client(hits, KIT.parts.dmg, pack.xs)
-									local old, new, fading, st, cur = {}, {}, {}, {}, nil
+									local old, new, st, drop = {}, {}, {}, 0
 									local name = ("%s %s · %s · %s"):format(class, s.name, pack.name, if hp == 1 then "한 번에 쓰러짐" else "버팀")
 									for _, n in nums do -- (nums는 뜨는 때의 차례 — 화면과 같다)
+										local len = if n.whole then S.whole else SHORT
 										asked += 1
-										table.insert(old, { at = n.show, len = if n.whole then WHOLE else SHORT })
-										if Lines.soundGate(st, n.show, n.whole) then
+										table.insert(old, { at = n.show, len = len })
+										if Lines.soundRoom(st, n.show, len) then
 											played += 1
-											if cur then
-												expect(n.show - cur.at >= S.gap - 1e-9 or (n.whole and not cur.whole), name .. ": 소리 둘이 gap초 안에 났다")
-												if n.show < cur.at + cur.len then -- (새 소리가 나면 앞 소리는 fade초 동안 잦아들며 꺼진다)
-													table.insert(fading, { at = n.show, len = math.min(S.fade, cur.at + cur.len - n.show) })
-												end
-												cur.len = math.min(cur.len, n.show - cur.at)
-											end
-											cur = { at = n.show, len = if n.whole then WHOLE else SHORT, whole = n.whole }
-											table.insert(new, cur)
+											table.insert(new, { at = n.show, len = len })
+										else
+											drop += 1
 										end
 									end
-									local last = nums[#nums]
-									if last and last.whole then
-										expect(cur ~= nil and cur.whole == true, name .. ": 마지막 숫자의 끝까지 내는 소리가 났다")
-									end
 									local po, pn = peak(old), peak(new)
-									local all = table.clone(new)
-									table.move(fading, 1, #fading, #all + 1, all)
-									expect(pn <= 1, ("%s: 제 크기로 한꺼번에 울리는 소리 %d개(하나만)"):format(name, pn))
-									if po > worstOld then
-										worstOld, worstName = po, name
+									expect(pn <= S.max, ("%s: 한꺼번에 울리는 소리 %d개(%d개까지)"):format(name, pn, S.max))
+									expect(pn == math.min(po, S.max), ("%s: 넘치지 않으면 원래와 같다(원래 %d · 이제 %d)"):format(name, po, pn))
+									if #pack.xs == 1 then
+										if po > oneMost then
+											oneMost, oneName = po, name
+										end
+										oneDrop += drop
+									else
+										manyAsked += #nums
+										manyPlayed += #new
+										manyAfter = math.max(manyAfter, pn)
+										if po > manyMost then
+											manyMost, manyName = po, name
+										end
 									end
-									worstNew = math.max(worstNew, pn)
-									worstFade = math.max(worstFade, peak(all))
 								end
 							end
 						end
@@ -464,13 +461,14 @@ do
 			end
 		end
 	end
-	expect(tried >= 20, "소리를 잰 사냥기 · 보스기: " .. tried)
 	local nIds = 0
 	for _ in ids do
 		nIds += 1
 	end
-	print(("  ⑥ 데미지 소리: 기술 %d가지 (사냥기 · 보스기) x 몬스터 셋 x 체력 둘 — 청한 소리 %d개 중 낸 것 %d개 · 한꺼번에 울리는 소리 가장 많을 때 그 전 %d개(%s) → 이제 %d개(잦아드는 %.2f초의 앞 소리까지 %d개)")
-		:format(nIds, asked, played, worstOld, worstName, worstNew, S.fade, worstFade))
+	expect(nIds >= 20, "소리를 잰 사냥기 · 보스기: " .. nIds)
+	eq(oneDrop, 0, ("몬스터 한 마리: 빠지는 소리 없다(원래 가장 많이 겹친 것 %d개 — %s)"):format(oneMost, oneName))
+	print(("  ⑥ 데미지 소리(한꺼번에 %d개까지): 기술 %d가지 — 한 마리 원래 가장 많이 겹친 것 %d개(%s) · 빠진 것 0 / 다섯 마리 원래 가장 많이 %d개(%s) → 이제 %d개 · 청한 소리 %d개 중 낸 것 %d개")
+		:format(S.max, nIds, oneMost, oneName, manyMost, manyName, manyAfter, manyAsked, manyPlayed))
 end
 
 -- ⑦ 보스전(2026-12-16 S780 — 사용자 "왜 리븐 보스전하면 데미지 여기저기 뜨는거야?"): 리븐이 보스기 · 사냥기를 6초 동안 쉬지 않고 이어 쓴다(분신 · 표식 · 공명까지) —
