@@ -507,3 +507,12 @@ do
 	eq(EquipWindow.gemPct(1.2), "20", "1.2 → 20")
 	eq(EquipWindow.gemPct(1.0005), "0.05", "작은 것은 소수 둘째 자리까지")
 end
+
+-- ⑫ 그림(2026-12-16 S792 — 사용자 「아이콘너가알아서해」 · gem1 ~ gem10): 레벨마다 18도트(땅에 떨어진 것 — Kit.icon) · 24도트(칸 — ui.luau PIC_ITEMS의 「gem」) 그림이 있다
+do
+	local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
+	for lv = 1, Gem.MAX do
+		expect(KIT.parts.icons.icons["gem" .. lv] ~= nil, ("Lv.%d 룬의 18도트 그림"):format(lv))
+		expect(KIT.parts.pics.icons["gem" .. lv] ~= nil, ("Lv.%d 룬의 24도트 그림"):format(lv))
+	end
+end
