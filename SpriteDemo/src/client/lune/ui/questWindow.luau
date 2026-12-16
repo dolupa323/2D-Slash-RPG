@@ -10,6 +10,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local lune = ReplicatedStorage.shared.lune
 local Quests = require(lune.sim.quests)
+local Lang = require(lune.lang) -- 받을 때 들은 말을 한 줄씩 화면의 말로(이어 붙인 글은 사전에 없다 — 2026-12-16)
 local Navi = require(lune.ui.navi) -- (길찾기 단추: 그 퀘스트에 갈 곳이 있는가 — 2026-11-28)
 local Items = require(lune.sim.items)
 local N = require(lune.config.numbers) -- 레벨 상한(Lv.200이면 경험치를 받지 않는다 — 2026-12-11 S721)
@@ -33,6 +34,22 @@ QuestWindow.TEXT_LINES = 5 -- 줄거리가 쓰는 줄 수
 QuestWindow.W = W
 
 QuestWindow.DROP, QuestWindow.DROP_SURE, QuestWindow.DROP_WAIT = "포기", "정말 포기", 3 -- 포기 단추 · 한 번 누른 뒤의 글 · 다시 누를 수 있는 초
+
+-- 창 아래 칸에 쓰는 글(2026-12-16 검은 용 사가 점검): 메인의 줄거리(def.text)는 그 퀘스트에서 밝혀지는 것까지 적은 글이라,
+--  「진행 중」 · 「시작 가능」(레벨이 모자란 다음 메인까지)에 띄우면 연출보다 먼저 반전을 말했다(예: Lv.146부터 「봉인의 문 — 대신이 용이 된다」).
+--  → 끝내기 전의 메인은 받을 때 주는 사람이 하는 말(def.offer — 주인공의 말 「@hero …」 같은 「@id」 줄은 뺀다), 끝낸 뒤에는 줄거리. 부탁 · 전직은 전과 같다
+function QuestWindow.storyText(def, done: boolean?): string
+	if done or def.kind ~= "main" or type(def.offer) ~= "table" then
+		return def.text
+	end
+	local out = {}
+	for _, line in def.offer do
+		if not string.match(line, "^@%w+ ") then
+			table.insert(out, Lang.t(line))
+		end
+	end
+	return if #out > 0 then table.concat(out, " ") else def.text
+end
 
 function QuestWindow.size(): (number, number)
 	return W, TAB_H + ROWS * ROW + 12 + QuestWindow.TEXT_LINES * 16 + 8 + 16 + 16 + 20 + Ui.M.button + 4
@@ -284,7 +301,7 @@ function QuestWindow.build(body: Frame, ctx, w: number, _h: number)
 		local def = id and Quests.def(id)
 		drop.frame.Visible = false
 		if def and tab == 1 then
-			text:set(def.text)
+			text:set(QuestWindow.storyText(def))
 			todo:set(table.concat(Quests.todo(book, id, ctx.npcNames()), " · "))
 			todo:color(if Quests.isReady(book, id) then C.green else C.text)
 			where:set(if Quests.isReady(book, id) then QuestWindow.backText(def) else table.concat(Quests.hints(book, id), " · ")) -- (다 했으면 돌려줄 곳 — 집 안이면 그 마을과 집: 2026-11-28)
@@ -293,7 +310,7 @@ function QuestWindow.build(body: Frame, ctx, w: number, _h: number)
 			drop.frame.Visible = def.kind == "side"
 		elseif def and tab == 2 then
 			local locked = Quests.state(book, level, id) == "locked"
-			text:set(def.text)
+			text:set(QuestWindow.storyText(def))
 			todo:set(QuestWindow.giverText(def, ctx.npcNames()))
 			todo:color(C.text)
 			where:set(if locked then ("Lv.%d가 되면 받는다"):format(def.lv) elseif Stage.touchLike() then "그 주민 앞에서 「말 걸기」를 눌러 받는다" elseif require(script.Parent.Parent.input).upText() == "↑" then "그 주민 앞에서 ↑ 를 눌러 받는다" else "그 주민 앞에서 W 를 눌러 받는다") -- (폰에는 ↑ 키가 없다 — 상호작용 단추가 주민 앞에서 「말 걸기」로 바뀐다 · 2026-11-19)
