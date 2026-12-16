@@ -395,7 +395,7 @@ return {
 			textLines = 9,
 			effGap = 6,
 		},
-		auction = { w = 600, h = 320, top = 28, purseW = 104, slotsW = 110, catW = 52, catGap = 4, catH = 22, classW = 104, refreshW = 76, searchY = 56, searchW = 200, sortW = 104, listTop = 84, row = 28, icon = 24, priceW = 84, btnW = 60, btnH = 22, sellerW = 96, leftW = 76, sellW = 88, backW = 52, listW = 300, formX = 320, field = 22, labelW = 72, formRow = 30, qtyField = 52, qtyLabelW = 30, ofW = 60, priceField = 110, hourW = 68, registerW = 120, allW = 88, footH = 30, askW = 60, bar = 4 },
+		auction = { w = 664, h = 320, top = 28, purseW = 104, slotsW = 110, catW = 52, catGap = 4, catH = 22, classW = 104, refreshW = 76, searchY = 56, searchW = 200, sortW = 104, listTop = 84, row = 28, icon = 24, priceW = 84, btnW = 60, btnH = 22, sellerW = 96, leftW = 76, sellW = 88, backW = 52, listW = 300, formX = 320, field = 22, labelW = 72, formRow = 30, qtyField = 52, qtyLabelW = 30, ofW = 60, priceField = 110, hourW = 68, registerW = 120, allW = 88, footH = 30, askW = 60, bar = 4 },
 		touchMenu = { w = 240, row = 40, btnH = 36, pad = 6, top = 40, bottom = 8, bar = 4 },
 		touchChooser = { cols = 5, cell = 44, gap = 6, nameW = 66, nameH = 28, pad = 12, titleH = 34, footH = 44, x = 12, top = 8, bottom = 8, bar = 4 },
 		dungeon = { w = 300, infoY = 22, textY = 40, textLines = 3, lineY = 88, payY = 95, payLabelW = 64, noteY = 113, noteLines = 2, resetY = 143, btnY = 162, btnGap = 8, footY = 194, h = 210, portalScale = 1.5, portalLift = 6, comboGap = 4 },

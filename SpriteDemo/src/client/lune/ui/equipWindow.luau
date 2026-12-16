@@ -4,10 +4,15 @@
 --  부위를 누르면 그 장비의 상세가 창 옆의 작은 판에 뜬다(ui/itemDetail.luau) — 「해제」로 가방에 넣고, 대장장이 앞에서는 「강화」로 강화 창에 올린다.
 --   사용자 2026-10-08: "장비 탭에서 각각의 장비를 선택하면 그 해당장비가 장비창 옆에 작은모달이 떠서 아이템 스펙이 나와야합니다."
 --  같은 부위를 두 번 누르면 해제(가방에서 두 번 누르면 장착인 것과 짝). 화면 오른쪽 · 왼쪽의 옆 판(ui/windows.luau). 칸의 크기는 장비 그림의 크기(화면 틀의 배율)를 따른다.
+--  위에 탭 「장비 | 룬」(2026-12-16 S792 — 사용자 "로스트아크처럼 ui도 장비들어가서 보석탭이있는식이야 거기에 끼는거거든"):
+--   룬 탭 = 룬 칸 11(여섯 x 두 줄) · 아래에 「룬 효과」 줄(낀 룬마다 「스킬 피해 +n%」 — 적용 안 되는 것은 흐리게)과 오른쪽에 「룬 전투력 +n%」.
+--   룬 칸을 누르면 상세(「해제」) · 두 번 누르거나 오른쪽 클릭 = 뺀다(가방의 첫 빈 칸으로). 룬은 가방의 장비 탭에서 두 번 누르면 빈 룬 칸에 낀다
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UIS = game:GetService("UserInputService")
 local lune = ReplicatedStorage.shared.lune
 local Items = require(lune.sim.items)
+local Gem = require(lune.sim.gem) -- 룬(2026-12-16 S792)
+local Format = require(lune.ui.format)
 local Bag = require(lune.sim.bag) -- (가진 윤슬 조각의 수 — 2026-11-07)
 local ItemInfo = require(lune.ui.itemInfo)
 local Sheet = require(lune.ui.sheet) -- 능력치 표의 칸 · 값의 글
@@ -27,6 +32,10 @@ local DOUBLE = 0.4 -- 이 안에 같은 칸을 다시 누르면 두 번 누른 �
 local EquipWindow = {}
 EquipWindow.TEXT_W = Layout.EQUIP.textW -- 부위 이름이나 "Lv.140 +17"이 들어가는 폭
 EquipWindow.ACC_COLS = Layout.EQUIP.accCols
+EquipWindow.TAB_H = Layout.BAG.gridY -- 「장비 | 룬」 탭 줄의 높이(가방 창의 탭 줄과 같다 — S792)
+EquipWindow.GEM_COLS = 6 -- 룬 칸의 한 줄(11칸 = 여섯 + 다섯)
+EquipWindow.GEM_LINE = 13 -- 「룬 효과」 줄 사이
+EquipWindow.GEM_SLOT_W = 54 -- 「룬 효과」 줄의 칸 번호(「11번 칸」 · 「Ranura 11」)의 폭
 
 -- 속의 짜임: 왼쪽 = 칸 하나 + 글, 오른쪽 = 장신구 네 칸
 local function metrics()
@@ -36,12 +45,29 @@ end
 
 function EquipWindow.size(): (number, number)
 	local w, h = Layout.equipBody(Stage.ratio)
-	return w, h
+	return w, h + EquipWindow.TAB_H
 end
 
-function EquipWindow.build(body: Frame, ctx, w: number, _h: number)
+-- 룬 전투력의 글: 1.0321 → 「3.21」(끝의 0은 뺀다)
+function EquipWindow.gemPct(k: number?): string
+	local p = math.max(0, ((k or 1) - 1) * 100)
+	local t = ("%.2f"):format(p)
+	t = string.gsub(t, "0+$", "")
+	t = string.gsub(t, "%.$", "")
+	return t
+end
+
+function EquipWindow.build(root: Frame, ctx, w: number, h: number)
 	local ui = ctx.ui
 	local S, RX = metrics()
+	local GW = Gem.W
+	local TAB_H = EquipWindow.TAB_H
+	local page = "gear" -- 지금 보이는 탭(「장비」 · 「룬」 — 창을 열 때마다 장비부터)
+	local body = Ui.group(root, 0, TAB_H, w, h - TAB_H, "GearPage") -- 장비 탭의 속(칸 · 능력치 표)
+	local runePage = Ui.group(root, 0, TAB_H, w, h - TAB_H, "RunePage")
+	runePage.Visible = false
+	local gemSel: number? = nil -- 고른 룬 칸
+	local gemClick = { slot = 0, t = 0 }
 	local nameW = w - RX
 	local selected: string? = nil
 	local peek: string? = nil -- 마우스를 올린 부위(2026-11-13 — 가방 창의 peek과 같다: 고른 것이 없을 때 정보만 · 벗어나면 닫힌다 · 마우스만)
@@ -126,10 +152,113 @@ function EquipWindow.build(body: Frame, ctx, w: number, _h: number)
 	end
 	local TONE = { main = C.gold, sub = C.accent, none = C.dim, hp = C.text }
 
+	-- 탭 「장비 | 룬」(S792)
+	local tabs = {}
+	local function setPage(to: string)
+		if page ~= to then
+			page = to
+			selected, peek, gemSel = nil, nil, nil
+			ui.equipAsk, ui.equipTicket = nil, nil
+			if ui.detail == "equip" then
+				ui.detail = nil
+			end
+			ItemDetail.hide("equip")
+		end
+		redraw()
+	end
+	do
+		local tx = 0
+		for _, t in { { "gear", GW.gearTab }, { "gem", GW.tab } } do
+			local item = Ui.tab(root, t[2], tx, 0, function()
+				setPage(t[1])
+			end)
+			tabs[t[1]] = item
+			tx += item.width + 12
+		end
+	end
+	-- 룬 탭: 칸 11(여섯 x 두 줄)
+	local gemCells = {}
+	for i = 1, Gem.SLOTS do
+		local gx = ((i - 1) % EquipWindow.GEM_COLS) * S
+		local gy = math.floor((i - 1) / EquipWindow.GEM_COLS) * S
+		local cell = ItemCell.new(runePage, gx, gy, function(it)
+			local now = os.clock()
+			local twice = it ~= nil and gemClick.slot == i and now - gemClick.t < DOUBLE
+			gemClick = { slot = if twice then 0 else i, t = now }
+			if twice then
+				ctx.send("Item", "gemOff", i) -- 두 번 누르기: 뺀다(가방의 첫 빈 칸으로)
+				gemSel = nil
+			elseif it then
+				gemSel = i
+				ui.detail = "equip"
+			else
+				gemSel = nil
+			end
+			redraw()
+		end, S)
+		local rc = (cell.hit :: any).MouseButton2Click
+		if rc then
+			rc:Connect(function()
+				if cell.item and not GearPick.active() and not GearPick.rightEaten() then
+					ctx.send("Item", "gemOff", i)
+					gemSel = nil
+					redraw()
+				end
+			end)
+		end
+		gemCells[i] = cell
+	end
+	local gly = 2 * S + 6
+	Ui.line(runePage, 0, gly, w)
+	local gemHead = Ui.text(runePage, GW.head, 0, gly + 6, w, { color = C.dim })
+	local gemPower = Ui.text(runePage, "", 0, gly + 6, w, { color = C.gold, align = "right" })
+	local gemRows = {}
+	local listY = gly + 22
+	local room = math.max(1, math.floor((h - TAB_H - listY) / EquipWindow.GEM_LINE)) -- (줄이 창의 높이 안 — 넘치면 마지막 줄이 「…」)
+	local SLOT_W = EquipWindow.GEM_SLOT_W
+	for i = 1, math.min(room, Gem.SLOTS + 1) do
+		local y = listY + (i - 1) * EquipWindow.GEM_LINE
+		-- 칸 번호(흐리게)와 효과를 따로 쓴다 — 한 글로 붙이면 번역이 「{스킬} 피해」의 스킬 자리에 칸 번호까지 넣었다(태국어 「ดาเมจ ช่อง 1 …」)
+		gemRows[i] = { slot = Ui.text(runePage, "", 0, y, SLOT_W - 4, { color = C.dim }), text = Ui.text(runePage, "", SLOT_W, y, w - SLOT_W, {}), wide = Ui.text(runePage, "", 0, y, w, { color = C.dim }) }
+	end
+	local gemNone = Ui.text(runePage, GW.none, 0, listY, w, { color = C.dim, lines = 3 })
+
 	-- 고른 부위의 상세 판(창 옆)
+	local function gemDetail(bag, me)
+		local v = if gemSel and bag.gems then bag.gems[gemSel] else nil
+		if not v then
+			gemSel = nil
+			if ui.detail == "equip" then
+				ui.detail = nil
+			end
+			ItemDetail.hide("equip")
+			return
+		end
+		local at = gemSel
+		ItemDetail.show("equip", {
+			key = table.concat({ "gemOn", at, v.id, v.lv, tostring(v.g), tostring(v.who), tostring(v.on), me.class }, "|"),
+			info = ItemInfo.gem(v, me, true, not v.on),
+			item = v,
+			buttons = { { text = GW.unequip, main = true, onClick = function()
+				ctx.send("Item", "gemOff", at)
+				gemSel = nil
+				redraw()
+			end } },
+			onClose = function()
+				gemSel = nil
+				redraw()
+			end,
+		})
+	end
+
 	local function detail(bag, me)
 		if ui.detail ~= "equip" then
 			selected = nil -- 다른 창에서 골랐다
+			gemSel = nil
+		end
+		if page == "gem" then
+			gemDetail(bag, me)
+			return
 		end
 		local it = if selected then bag.equip[selected] else nil
 		if not it then
@@ -235,6 +364,45 @@ function EquipWindow.build(body: Frame, ctx, w: number, _h: number)
 			return
 		end
 		detail(bag, me)
+		tabs.gear:setOn(page == "gear")
+		tabs.gem:setOn(page == "gem")
+		body.Visible = page == "gear"
+		runePage.Visible = page == "gem"
+		if page == "gem" then
+			-- 룬 탭: 칸 · 「룬 효과」 줄(낀 칸의 차례 — 적용 안 되는 것은 흐리게 「· 적용 안 됨」) · 룬 전투력
+			local gems = bag.gems or {}
+			local n, anyOff = 0, false
+			for i, cell in gemCells do
+				local v = gems[i]
+				cell:set(if v then v else nil, { selected = i == gemSel })
+				if v then
+					n += 1
+					local row = gemRows[n]
+					if row then
+						row.slot:set(Format.fill(GW.slotN, { n = i }))
+						row.text:set(if v.on then Gem.effectText(v) else Gem.effectText(v) .. " · " .. GW.off)
+						row.text:color(if v.on then C.accent else C.dim)
+						row.wide:set("")
+						anyOff = anyOff or not v.on
+					end
+				end
+			end
+			if anyOff and gemRows[n + 1] then
+				n += 1
+				gemRows[n].slot:set("")
+				gemRows[n].text:set("")
+				gemRows[n].wide:set(GW.same)
+			end
+			for i = n + 1, #gemRows do
+				gemRows[i].slot:set("")
+				gemRows[i].text:set("")
+				gemRows[i].wide:set("")
+			end
+			gemNone:show(n == 0)
+			gemHead:set(GW.head)
+			gemPower:set(Format.fill(GW.power, { p = EquipWindow.gemPct(bag.gemK) }))
+			return
+		end
 		for id, row in rows do
 			local it = bag.equip[id]
 			row.cell:set(it, { selected = id == selected })

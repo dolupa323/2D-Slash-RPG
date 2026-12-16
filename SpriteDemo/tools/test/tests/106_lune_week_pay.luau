@@ -285,7 +285,7 @@ do
 		elseif d.kind == "money" then
 			nm += 1
 			msum += d.amount
-		elseif d.kind == "gear" then
+		elseif d.kind == "gear" and not (d.item and d.item.slot == "gem") then -- (룬은 사람마다 따로 굴린다 — S792 · 296)
 			gear += 1
 		end
 		fromOk = fromOk and d.fromX == SCENES.scenes[Weekly.boxScene(B.id)].chest.x and d.delay ~= nil and d.keep == true and d.party == room.box.who
@@ -402,7 +402,7 @@ do
 	open(pb, b)
 	local gear = 0
 	for _, d in room.drops do
-		if d.kind == "gear" then
+		if d.kind == "gear" and not (d.item and d.item.slot == "gem") then -- (룬은 사람마다 따로 굴린다 — S792 · 296)
 			gear += 1
 		end
 	end
@@ -567,7 +567,7 @@ do
 	open(pa, a)
 	local n = 0
 	for _, d in room.drops do
-		if d.kind == "gear" then
+		if d.kind == "gear" and not (d.item and d.item.slot == "gem") then -- (룬은 사람마다 따로 굴린다 — S792 · 296)
 			n += 1
 		end
 	end
@@ -899,7 +899,7 @@ end
 local function gearDrops(room): number
 	local n = 0
 	for _, d in room.drops do
-		if d.kind == "gear" then
+		if d.kind == "gear" and not (d.item and d.item.slot == "gem") then -- (룬은 사람마다 따로 굴린다 — S792 · 296)
 			n += 1
 		end
 	end

@@ -6,6 +6,7 @@
 --   (무기 「공격력 +73 (65 +8)」 · 방어구 「올스탯」 · 「방어력」 — 괄호 안 = 기본 + 별이 붙인 몫) · 「장착하면 전투력 ±n」은 내 스펙(me.spec — 서버의 Hero.specView)으로 셈한다
 --   색 = "text" · "dim" · "accent" · "red" · "gold" · "tier0"~"tier4"(성능 단: 낡은 … 빼어난)
 local Items = require(script.Parent.Parent.sim.items)
+local Gem = require(script.Parent.Parent.sim.gem) -- 룬(2026-12-16 S792 — I.gem)
 local N = require(script.Parent.Parent.config.numbers)
 local CLASSES = require(script.Parent.Parent.data["classes.generated"])
 local Format = require(script.Parent.format)
@@ -44,6 +45,9 @@ end
 --   · equip(내가 낀 것 { [부위] = 장비 } — 있으면)으로 세트 효과가 바뀌는 몫도 넣는다(그 전: 세트의 넷째를 껴도 세트의 올스탯 · 공격력은 빠졌다)
 --  sp에 낱낱(pct …)이 없으면(본보기 · 옛 서버) 예전처럼 k를 곱한다 — 추가 옵션이 없으면 두 셈은 같다
 function I.wearDiff(it, worn, sp, cls: string?, equip: any?): number
+	if Items.isGem(it) then
+		return 0 -- (룬은 장비 칸에 끼지 않는다 — S792)
+	end
 	local a = Items.options(it).total
 	local b = if worn then Items.options(worn).total else {}
 	local ea = Items.exSum({ it })
@@ -116,6 +120,9 @@ end
 
 -- 장비의 상세. me = { level, class, spec(내 스펙 — 없으면 그 레벨 · 장착한 것으로 셈한다) } · worn = 같은 부위에 장착한 것(없으면 nil) · isWorn = 이 장비가 바로 장착한 그것인가(장비 창에서 골랐다)
 function I.gear(it, me, worn: any, isWorn: boolean?)
+	if Gem.is(it) then
+		return I.gem(it, me, isWorn) -- (룬 — 가방 · 창고 · 경매장의 상세가 이리로 온다 · 2026-12-16 S792)
+	end
 	local slot, q, need = Items.slot(it.slot), D.QUALITY[it.q], Items.needLevel(it)
 	local tier = "tier" .. (it.q - 1)
 	local o = Items.options(it)
@@ -221,6 +228,52 @@ function I.gear(it, me, worn: any, isWorn: boolean?)
 		notes = notes,
 		stars = it.star,
 		starMax = D.ENHANCE.max,
+	}
+end
+
+-- 룬의 상세(2026-12-16 S792 — sim/gem.luau): 이름 「Lv.3 룬」 · 효과 「무영섬 피해 +9%」 · 직업 · 보스 피해 몫(그 직업 · 차수의 점유율 — 전투력의 셈) · 합성 · 옵션 변경의 말.
+--  isWorn = 장비 창의 룬 칸에 낀 것 · off = 같은 스킬의 더 높은 룬이 있어 적용 안 됨
+function I.gem(it, me, isWorn: boolean?, off: boolean?)
+	local GW = Gem.W
+	local mine = it.who == me.class
+	local tone = if off then "dim" else "accent"
+	local rows = { -- (스킬 · 피해를 두 줄로 — 「암살 연계 피해 +21%」 한 줄은 스페인어 · 태국어에서 값의 칸을 넘었다 · S792 그림 확인)
+		{ GW.skillRow, Gem.skillName(it.g), tone },
+		{ GW.dmgRow, ("+%d%%"):format(Gem.pct(it.lv)), tone },
+		{ W.job, Gem.className(it.who), if mine then "text" else "red" },
+	}
+	local job = 1
+	for _, j in CLASSES.jobs or {} do
+		if j.lv <= (me.level or 1) then
+			job = math.max(job, j.job)
+		end
+	end
+	local per = if mine then Gem.D.share[it.who] else nil
+	local share = per and per[math.clamp(me.job or job, 1, #per)]
+	if share then
+		table.insert(rows, { GW.shareHead, ("%s%%"):format(tostring(share[it.g] or 0)), "text" })
+	end
+	local notes = {}
+	if not mine then
+		table.insert(notes, { GW.notMine, "red" })
+	elseif off then
+		table.insert(notes, { GW.off, "red" })
+		table.insert(notes, { GW.same, "dim" })
+	end
+	if not isWorn then
+		if it.lv < Gem.MAX then
+			table.insert(notes, { Format.fill(GW.fuseTip, { n = Gem.D.fuse, lv = it.lv + 1 }), "dim" })
+		end
+		table.insert(notes, { Format.fill(GW.rerollTip, { money = Format.short(Gem.rerollCost(it.lv)) }), "dim" })
+	end
+	return {
+		name = Gem.name(it),
+		tone = "tier" .. math.clamp(math.floor((it.lv - 1) / 2) + 1, 1, 4),
+		sub = GW.name,
+		rows = rows,
+		notes = notes,
+		stars = 0,
+		starMax = 0,
 	}
 end
 

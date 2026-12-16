@@ -163,6 +163,16 @@ function Ops.bind(Net, d)
 				local W = Items.EXTRA.words
 				state.fx:float(if e.result.pick == "after" then W.pickedAfter else W.pickedBefore, state.body.x, state.body.y - 46, Ui.COLOR.extra or Effects.MINT, 1.4)
 			end
+		elseif (e.action == "gemOn" or e.action == "gemOff" or e.action == "gemFuse" or e.action == "gemReroll") and e.ok and state.fx then
+			-- 룬(2026-12-16 S792): 머리 위에 「룬을 꼈다」 · 「룬을 뺐다」 · 「Lv.6 룬을 만들었다 — 무영섬 피해 +18%」 · 「옵션이 바뀌었다 — …」
+			local Gem = require(lune.sim.gem)
+			local text = if e.action == "gemOn" then Gem.W.on elseif e.action == "gemOff" then Gem.W.offDone else nil
+			if typeof(e.result) == "table" and Gem.is(e.result) then
+				text = Gem.sayText(if e.action == "gemFuse" then "fused" else "rolled", e.result)
+			end
+			if text then
+				state.fx:float(text, state.body.x, state.body.y - 46, if e.action == "gemFuse" or e.action == "gemReroll" then Effects.GOLD else Effects.MINT, 1.6)
+			end
 		elseif e.action == "guild" and e.ok and e.why then
 			Guide.toast(e.why) -- 길드의 알림(내보내졌다 · 해체됐다 …) — 2026-11-24
 		elseif e.action == "friend" and e.ok and e.why then

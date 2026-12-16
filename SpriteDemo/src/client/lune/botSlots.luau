@@ -299,7 +299,7 @@ function BotSlots:gearWork(): (string?, number?)
 	local worst, wi = nil, nil
 	for i = 1, bag.size do
 		local it = bag.gear[i]
-		if it and not it.lock and not self.gearSkip[it.id] and not BagWindow.better(me, bag, it) then
+		if it and not it.lock and not self.gearSkip[it.id] and it.slot ~= "gem" and not BagWindow.better(me, bag, it) then -- (룬은 분해하지 않는다 — S792)
 			local a, b = (it.stage or 0) * 10 + (it.q or 0), if worst then (worst.stage or 0) * 10 + (worst.q or 0) else math.huge
 			if a < b then
 				worst, wi = it, i

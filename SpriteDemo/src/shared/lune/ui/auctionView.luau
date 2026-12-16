@@ -4,6 +4,7 @@
 --  서버가 주는 것: 목록의 줄 { id, it(남은 수로), p 개당 값, sn 판매자, e 끝나는 때, t, l 남은 수, mine } · 시세의 줄 { it(팔린 수로), p 개당 값, t } ·
 --   내 것의 줄 { id, it, p, t, e, state(hold · selling · ended · soldout · back), n 올린 수, left 남은 수, sold, due 대금을 받지 않은 수, pay 지금 받을 대금, deposit 함께 돌아오는 보증금 }.
 local Items = require(script.Parent.Parent.sim.items)
+local Gem = require(script.Parent.Parent.sim.gem) -- 룬(2026-12-16 S792)
 local Market = require(script.Parent.Parent.sim.market)
 local CLASSES = require(script.Parent.Parent.data["classes.generated"])
 local ItemInfo = require(script.Parent.itemInfo)
@@ -85,6 +86,9 @@ function V.bare(it): string
 end
 -- 이름의 색: 장비 = 성능 단(낡은 … 빼어난) · 묶음 = 보통 글
 function V.tone(it): string
+	if Items.isGem(it) then
+		return ItemInfo.gem(it, { level = 1, class = it.who }).tone -- (룬 — 레벨의 색 · S792)
+	end
 	return if it.item then "text" else "tier" .. (it.q - 1)
 end
 -- 이름 아래의 한 줄과 그 색. 장비 = 그 장비의 전투력과, 지금 것과 바꾸면 달라지는 전투력(다른 직업의 무기 · 레벨이 모자라면 그 말만) · 묶음 = 그 아이템의 설명
@@ -92,6 +96,9 @@ end
 function V.sub(it, me, worn: any): (string, string)
 	if it.item then
 		return Items.goods(it.item).text or "", "dim"
+	end
+	if Items.isGem(it) then
+		return Gem.effectText(it), if it.who == me.class then "accent" else "red" -- 룬: 「무영섬 피해 +9%」(다른 직업의 것은 빨강 — S792)
 	end
 	local need = Items.needLevel(it)
 	if it.slot == "weapon" and it.who ~= me.class then

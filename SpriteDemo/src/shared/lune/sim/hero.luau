@@ -5,6 +5,7 @@ local COMBAT = require(script.Parent.Parent.data["combat.generated"])
 local CLASSES = require(script.Parent.Parent.data["classes.generated"])
 local Items = require(script.Parent.items)
 local Bag = require(script.Parent.bag)
+local Gem = require(script.Parent.gem) -- 룬(2026-12-16 S792 — 낀 룬 h.gems · 효과 h.gemFx · 전투력)
 local Quests = require(script.Parent.quests)
 local Daily = require(script.Parent.daily)
 local Bond = require(script.Parent.bond)
@@ -215,7 +216,7 @@ end
 --  sp = 이미 셈한 Hero.spec(내 상태를 보낼 때 한 번만 셈한다)
 function Hero.power(h, sp: any?): number
 	local s = sp or Hero.spec(h)
-	return math.floor(N.statAtk(s.main, s.sub, s.atk) * (1 + Passives.atkPct(h)) * (1 + Passives.sumOf(h, "final")) * (1 + (Items.exOf(h, "dmg") + Items.exOf(h, "boss")) / 100) * critExp(h) + 0.5) -- (장비 추가 옵션의 데미지 % — 2026-11-07: 버프가 아니라 늘 붙는 것이라 넣는다 · 무기의 보스 데미지 % — 2026-12-16 S784: 메이플 전투력처럼 보스 데미지도 넣는다 · S787: 메이플처럼 데미지 %와 한 칸에 더한다 · 실제 피해 = Room:bossMul)
+	return math.floor(N.statAtk(s.main, s.sub, s.atk) * (1 + Passives.atkPct(h)) * (1 + Passives.sumOf(h, "final")) * (1 + (Items.exOf(h, "dmg") + Items.exOf(h, "boss")) / 100) * critExp(h) * Gem.powerK(h) + 0.5) -- (Gem.powerK = 룬: 스킬 점유율로 가중한 피해 +% — 2026-12-16 S792) -- (장비 추가 옵션의 데미지 % — 2026-11-07: 버프가 아니라 늘 붙는 것이라 넣는다 · 무기의 보스 데미지 % — 2026-12-16 S784: 메이플 전투력처럼 보스 데미지도 넣는다 · S787: 메이플처럼 데미지 %와 한 칸에 더한다 · 실제 피해 = Room:bossMul)
 end
 -- 피해의 셈이 쓰는 값(= 곱하기 전의 스탯 공격력). 그 위에 영혼(Kit.attack) · 버프(Buffs.dmg) · 패시브(Passives.atk)를 곱한다
 --  관리자의 시험용 피해 배율(h.dmgBoost — 저장하지 않는다)은 여기에만 곱한다: 보이는 전투력과 순위(Hero.power)는 그대로다
@@ -229,7 +230,7 @@ function Hero.specView(h, spec: any?)
 	local sp = spec or Hero.spec(h)
 	local cc, cm = Passives.crit(h, false, nil, true)
 	local pct, fin, dmg, boss = Passives.atkPct(h), Passives.sumOf(h, "final"), Items.exOf(h, "dmg"), Items.exOf(h, "boss") -- (boss = 무기의 보스 데미지 % — S784 · 데미지 %와 한 칸에 더한다 — S787)
-	return { main = sp.main, sub = sp.sub, atk = sp.atk, k = (1 + pct) * (1 + fin) * (1 + (dmg + boss) / 100) * critExp(h), pct = pct, fin = fin, dmg = dmg, boss = boss, cc = cc, cm = cm, hpK = Kit.maxHp(h) }
+	return { main = sp.main, sub = sp.sub, atk = sp.atk, k = (1 + pct) * (1 + fin) * (1 + (dmg + boss) / 100) * critExp(h) * Gem.powerK(h), gemK = Gem.powerK(h), pct = pct, fin = fin, dmg = dmg, boss = boss, cc = cc, cm = cm, hpK = Kit.maxHp(h) }
 end
 
 -- 끼고 있는 방어구가 줄여 주는 피해 %(그 레벨의 몬스터에게 맞을 때)
@@ -292,6 +293,7 @@ function Hero.new(id: any, class: string)
 	Buffs.init(h) -- 걸린 버프 · 다시 쓰기(h.buffs · h.cds — 저장하지 않는다)
 	Passives.init(h) -- 패시브의 그때그때의 상태(h.pass — 저장하지 않는다)
 	Bag.init(h) -- 처음 받는 차림(무기와 방어구 네 부위)을 입고 있다
+	h.gems = Gem.unpack(nil) -- 낀 룬(2026-12-16 S792 — 모두 빈 칸)
 	Bag.give(h, Items.potionFor(1).id, RULES.startPotions) -- 처음 받는 물약(가방의 소비 탭 첫 칸)
 	h.quests = {} -- 퀘스트의 상태(sim/quests.luau의 book)
 	h.daily = {} -- 일일 의뢰의 상태(sim/daily.luau — 지역마다 그날의 의뢰들)
@@ -1169,6 +1171,7 @@ function Hero.pack(h)
 		dropLeft = math.floor(h.dropLeft or 0),
 		runeCurse = false, -- 룬의 저주는 계정의 시계로 센다(2026-11-16 — server modules/runeGuard.luau · 계정의 매크로 기록 rn.h): 캐릭터에는 적지 않는다(옛 서버가 읽을 칸만 남긴다)
 		bag = Bag.pack(h),
+		gems = Gem.pack(h), -- 낀 룬(2026-12-16 S792 — 칸의 차례 · 없으면 nil)
 		quests = Quests.pack(h.quests),
 		daily = Daily.pack(h.daily),
 		bond = Bond.pack(h.bond),
@@ -1237,6 +1240,14 @@ function Hero.unpack(id: any, data: any)
 	h.auto = data.auto == true
 	h.keys = cleanKeys(data.keys, true) or {}
 	local oldBag = Bag.unpack(h, data.bag) -- 장비가 생기기 전에 저장된 캐릭터는 처음 차림을 받는다
+	h.gems = Gem.unpack(data.gems) -- 낀 룬(2026-12-16 S792 — 생기기 전의 저장 = 모두 빈 칸)
+	for _, it in h.gems do
+		if it then
+			it.id = h.nextItem -- (가방의 장비와 겹치지 않는 번호 — Bag.unpack이 nextItem을 이어 둔다)
+			h.nextItem += 1
+		end
+	end
+	Gem.refresh(h)
 	h.quests = Quests.unpack(data.quests)
 	h.daily = Daily.unpack(data.daily) -- 일일 의뢰가 생기기 전의 저장 = 빈 것(게시판에 가면 오늘의 의뢰를 받는다)
 	h.rift = Rift.unpack(data.rift) -- 토벌의 하루 보상 횟수(그 전의 저장 = 오늘 아직 안 함)

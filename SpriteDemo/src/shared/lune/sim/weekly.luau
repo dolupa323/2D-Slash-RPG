@@ -709,13 +709,26 @@ function Weekly.openBox(room, rng)
 			drop({ kind = "gear", item = extra, amount = 1 })
 		end
 	end
+	-- 룬(2026-12-16 S792 — sim/gem.luau · 공방 design/gem.js drop.weekly): 받을 사람 가운데 방에 있는 사람마다 따로 굴린다 — 그 사람의 직업의 스킬로 · 그 사람만 줍는다(owner · only).
+	--  줍지 않으면 방이 닫힐 때(Weekly.boxLeft의 own) · 먼저 떠나면(Weekly.boxShare) 그 사람에게. 다른 것을 굴린 뒤에 굴린다(장비 · 소비 아이템의 난수 차례를 바꾸지 않게)
+	if p then
+		local Gem = require(script.Parent.gem)
+		for _, h in room.heroes or {} do
+			if bx.who[h.id] and h.class and not (bx.gone and bx.gone[h.id]) then
+				local gem = Gem.rollWeekly(rng, h.class, bx.mode, bx.mul)
+				if gem then
+					drop({ kind = "gear", item = gem, amount = 1, owner = h.id, only = true })
+				end
+			end
+		end
+	end
 	return list, item
 end
 
 -- 머무는 시간이 다 됐다 · 방이 닫힌다: 아직 줍지 않은 것 — 달가루 · 달돈 덩이 = 받을 사람 모두에게(사람마다 합) · 장비 = 목록으로(서버가 받을 사람 가운데 하나의 가방에).
 --  방의 떨어진 것은 비운다. 돌려주는 것: { dust, money, items = { 장비 … } }(받을 사람마다 같은 dust · money)
 function Weekly.boxLeft(room)
-	local out = { dust = 0, money = 0, items = {}, goods = {} } -- goods = { { id, n } … }(소비 아이템 — 받을 사람마다 같은 수)
+	local out = { dust = 0, money = 0, items = {}, goods = {}, own = {} } -- goods = { { id, n } … }(소비 아이템 — 받을 사람마다 같은 수) · own = { { owner, item } … }(그 사람만의 것 — 룬)
 	if not room.box then
 		return out
 	end
@@ -726,6 +739,8 @@ function Weekly.boxLeft(room)
 				out.dust += d.amount
 			elseif d.kind == "money" then
 				out.money += d.amount
+			elseif d.kind == "gear" and d.only and d.owner ~= nil and d.item and d.item.slot == "gem" then
+				table.insert(out.own, { owner = d.owner, item = d.item }) -- (그 사람의 룬 — 2026-12-16 S792: 다른 사람에게 가지 않는다)
 			elseif d.kind == "gear" then
 				table.insert(out.items, d.item)
 			elseif d.kind == "goods" then
@@ -746,12 +761,31 @@ end
 -- 받을 사람 하나가 방이 끝나기 전에 떠난다(게임을 끈다 · 캐릭터 고르기 · 문 — server World.boxLeave · 2026-12-03 사용자 "보스 보상방에서 상자안까고 로블록스를 종료해버리면?"):
 --  그 사람의 몫 = 달가루 · 달돈 · 소비 아이템(사람마다 같은 합 — 누가 주워도 모두에게 가는 덩이와 같다). 장비는 넣지 않는다(방에 남은 받을 사람들의 것).
 --  상자를 열지 않았으면 상자에 든 만큼(설계의 값 · 굴려 정하는 수는 이 사람 몫으로 한 번 굴린다 — 제가 정한 것) · 열었으면 바닥에 남은 덩이의 합(덩이는 남은 사람들을 위해 그대로 둔다)
---  돌려주는 것: { dust, money, goods = { { id, n } … } }
-function Weekly.boxShare(room, rng)
-	local out = { dust = 0, money = 0, goods = {} }
+--  돌려주는 것: { dust, money, goods = { { id, n } … }, gems = { 그 사람의 룬 … } }(boxLeft의 items와 다른 이름 — 서버 boxPay)
+--  h = 떠나는 사람(2026-12-16 S792 — 룬: 열지 않았으면 이 사람 몫으로 한 번 굴린다 · 열었으면 바닥에 남은 이 사람의 룬을 거둔다)
+function Weekly.boxShare(room, rng, h: any?)
+	local out = { dust = 0, money = 0, goods = {}, gems = {} }
 	local bx = room.box
 	if not bx then
 		return out
+	end
+	if h and h.id ~= nil then
+		if not bx.opened then
+			local b = Weekly.boss(bx.boss)
+			if b and b.pay and b.pay[bx.mode] and h.class then
+				local gem = require(script.Parent.gem).rollWeekly(rng, h.class, bx.mode, bx.mul)
+				if gem then
+					table.insert(out.gems, gem)
+				end
+			end
+		else
+			for id, d in room.drops do
+				if d.party == bx.who and d.kind == "gear" and d.only and d.owner == h.id and d.item and d.item.slot == "gem" then
+					table.insert(out.gems, d.item)
+					room.drops[id] = nil
+				end
+			end
+		end
 	end
 	local goodsAt = {}
 	local function addGoods(id: string, n: number)

@@ -6,6 +6,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local lune = ReplicatedStorage.shared.lune
 local Items = require(lune.sim.items)
+local Gem = require(lune.sim.gem) -- 룬(2026-12-16 S792 — 가방의 장비 탭 · 장비 창의 룬 탭)
 local KIT = require(lune.data["kit.generated"])
 local Ui = require(script.Parent.ui)
 
@@ -22,9 +23,15 @@ end
 ItemCell.QUALITY = { C.tier0, C.tier1, C.tier2, C.tier3, C.tier4 }
 local WEAPON = { axion = "w_axe", riven = "w_spear", reaper = "w_scythe", mooni = "w_sword", salamander = "w_fist" }
 
+-- 룬의 색(레벨 — 1 · 2 좋은색 … 7 ~ 10 빼어난색): 「tier1」 ~ 「tier4」(ui/itemInfo.luau I.gem과 같다)
+function ItemCell.gemTone(lv: number): string
+	return "tier" .. math.clamp(math.floor((lv - 1) / 2) + 1, 1, 4)
+end
 function ItemCell.color(it): Color3
 	if it.broken then
 		return C.red
+	elseif Gem.is(it) then
+		return C[ItemCell.gemTone(it.lv)] or C.text
 	end
 	return ItemCell.QUALITY[it.q] or C.text
 end
@@ -63,6 +70,11 @@ function ItemCell.icon(it): string
 		local g = Items.goods(it.item)
 		return if g then g.icon else ""
 	end
+	if Gem.is(it) then
+		-- 룬(S792): 레벨마다의 그림(gem1 ~ gem10)이 있으면 그것 · 없으면 하나뿐인 그림(gem)
+		local byLv = "gem" .. tostring(it.lv)
+		return if ICONS[byLv] then byLv else Gem.D.icon
+	end
 	local u = it.u and Items.unique(it.u)
 	if u and u.icon and ICONS[u.icon] then
 		return u.icon -- 제 그림이 있는 이름 붙은 장비(2026-11-05 화심 세트)
@@ -81,6 +93,9 @@ end
 local TIER = { "tier0", "tier1", nil, "tier3", "tier4" }
 ItemCell.TRI = 6 -- 칸의 등급 귀퉁이 한 변(점 — 땅의 부품 tier와 같은 6 · 2026-12-01 밤)
 function ItemCell.tier(it): string?
+	if Gem.is(it) then
+		return nil -- (룬은 등급이 없다 — 레벨의 숫자 · S792)
+	end
 	return TIER[it.q]
 end
 
@@ -99,6 +114,9 @@ end
 
 -- 성능 단의 글: 보통이면 빈 글
 function ItemCell.qualityText(it): string
+	if Gem.is(it) then
+		return ""
+	end
 	local q = D.QUALITY[it.q]
 	if q.bonus == 0 then
 		return ""
@@ -174,6 +192,9 @@ function ItemCell.new(parent: Instance, x: number, y: number, onClick: (any) -> 
 		elseif it and it.item then
 			star:set(tostring(it.n)) -- 묶음: 수
 			star:color(C.text)
+		elseif it and Gem.is(it) then
+			star:set((string.gsub(Gem.W.lvTag, "{lv}", tostring(it.lv)))) -- 룬: 「Lv.3」(레벨의 색 — S792)
+			star:color(ItemCell.color(it))
 		else
 			star:set(if it then ItemCell.starMark(it.star) else "") -- 장비: 「★5」(2026-10-15 — 「+5」에서)
 			star:color(C.text)
@@ -191,7 +212,7 @@ function ItemCell.new(parent: Instance, x: number, y: number, onClick: (any) -> 
 		slot:setOn(opts.selected == true or opts.hot == true)
 		veil.Visible = opts.locked == true
 		lockMark.Visible = it ~= nil and it.lock == true -- (아이템 잠금 — opts.locked는 「아직 열리지 않은 칸」)
-		local q = it and not it.item and not it.ride and it.q or nil
+		local q = it and not it.item and not it.ride and not Gem.is(it) and it.q or nil -- (룬은 등급 귀퉁이가 없다 — S792)
 		local col = q and q ~= 3 and ItemCell.QUALITY[q] or nil
 		tri.Visible = col ~= nil
 		if col then

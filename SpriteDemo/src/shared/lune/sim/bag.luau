@@ -8,6 +8,7 @@
 --  달돈 · 달가루 · 정수는 칸을 차지하지 않는다(숫자로만 갖는다).
 --  모든 함수는 되면 true(또는 결과), 안 되면 nil과 까닭(글)을 돌려준다. 어디서 할 수 있는지(주민 앞인지)는 서버(world.luau)가 본다.
 local Items = require(script.Parent.items)
+local Gem = require(script.Parent.gem) -- 룬(2026-12-16 S792 — 장비 탭에 놓인다 · 끼기 · 빼기 · 합성 · 옵션 변경은 아래 Bag.gem*)
 
 local D = Items.data
 local BAG = D.BAG
@@ -347,6 +348,13 @@ end
 
 -- 그 탭을 앞에서부터 채운다. 장비: 부위 → (무기는 내 직업의 것 먼저) → 레벨이 높은 것 → 성능 → 강화 — 부서진 것은 맨 뒤. 소비 · 기타: 같은 것끼리 합친 뒤 목록(GOODS)의 차례.
 --  inStore = 창고의 그 탭을 정렬한다
+local function orderOf(it): number
+	if Gem.is(it) then
+		return 1000 -- 룬(2026-12-16 S792): 장비의 부위표에 없다 — 장비 뒤에 놓는다
+	end
+	local s = Items.slot(it.slot)
+	return if s then s.order else 999
+end
 function Bag.sort(h, tab: any, inStore: boolean?): (boolean?, string?)
 	if not isTab(tab) then
 		return nil, "없는 탭이다"
@@ -364,7 +372,7 @@ function Bag.sort(h, tab: any, inStore: boolean?): (boolean?, string?)
 			if a.broken ~= b.broken then
 				return b.broken
 			end
-			local sa, sb = Items.slot(a.slot).order, Items.slot(b.slot).order
+			local sa, sb = orderOf(a), orderOf(b) -- (룬은 장비 뒤에 — 2026-12-16 S792)
 			if sa ~= sb then
 				return sa < sb
 			end
@@ -373,6 +381,10 @@ function Bag.sort(h, tab: any, inStore: boolean?): (boolean?, string?)
 				return ma
 			elseif (a.who or "") ~= (b.who or "") then
 				return (a.who or "") < (b.who or "")
+			elseif (a.lv or 0) ~= (b.lv or 0) then
+				return (a.lv or 0) > (b.lv or 0) -- (룬의 레벨 — 높은 것 먼저)
+			elseif (a.g or "") ~= (b.g or "") then
+				return (a.g or "") < (b.g or "")
 			elseif a.stage ~= b.stage then
 				return a.stage > b.stage
 			elseif a.q ~= b.q then
@@ -515,6 +527,9 @@ function Bag.sell(h, tab: any, slot: any, n: any): (number?, string?)
 		return nil, Bag.LOCKED -- (잠긴 것 — 2026-11-11)
 	end
 	if tab == "gear" then
+		if Gem.is(e) then
+			return nil, Gem.W.noSell -- (룬은 상점에 팔지 않는다 — 경매장 · 합성 · 버리기 · S792)
+		end
 		local price = Items.sellPrice(e)
 		h.gear[slot] = false
 		h.money += price
@@ -538,8 +553,15 @@ function Bag.sell(h, tab: any, slot: any, n: any): (number?, string?)
 	return one * count
 end
 
--- 소비 · 기타 아이템을 버린다(그 칸의 묶음에서 n개 — 되돌릴 수 없다). 장비는 버리지 않고 분해한다
+-- 소비 · 기타 아이템을 버린다(그 칸의 묶음에서 n개 — 되돌릴 수 없다). 장비는 버리지 않고 분해한다 · 룬은 버린다(분해 · 판매가 없다 — 2026-12-16 S792)
 function Bag.discard(h, tab: any, slot: any, n: any): (boolean?, string?)
+	if tab == "gear" and whole(slot, 1, Bag.size(h)) and Gem.is(h.gear[slot]) then
+		if h.gear[slot].lock then
+			return nil, Bag.LOCKED
+		end
+		h.gear[slot] = false
+		return true
+	end
 	if tab ~= "use" and tab ~= "etc" then
 		return nil, "장비는 분해한다"
 	elseif not whole(slot, 1, Bag.size(h)) or not h[tab][slot] then
@@ -561,7 +583,9 @@ end
 -- ---------- 장비 ----------
 -- 낄 수 있는가
 function Bag.canWear(h, it): (boolean?, string?)
-	if it.broken then
+	if Gem.is(it) then
+		return nil, Gem.W.notGear -- (룬은 장비 창의 룬 칸에 — Bag.gemOn · S792)
+	elseif it.broken then
 		return nil, "부서진 장비다"
 	elseif it.slot == "weapon" and it.who ~= h.class then
 		return nil, "다른 직업의 무기다"
@@ -609,6 +633,9 @@ function Bag.reroll(h, id: any, rng: any?): (any?, string?)
 	if not it or (where ~= "gear" and where ~= "equip") then
 		return nil, "가방에 없는 장비다"
 	end
+	if Gem.is(it) then
+		return nil, Gem.W.notGear -- (룬의 옵션 변경은 달돈 — Bag.gemReroll · S792)
+	end
 	if it.broken then
 		return nil, "부서진 장비다"
 	end
@@ -625,6 +652,9 @@ function Bag.rerollTry(h, id: any, rng: any?): (any?, string?, any?)
 	local it, where = Bag.find(h, id)
 	if not it or (where ~= "gear" and where ~= "equip") then
 		return nil, "가방에 없는 장비다", nil
+	end
+	if Gem.is(it) then
+		return nil, Gem.W.notGear, nil -- (S792)
 	end
 	if it.broken then
 		return nil, "부서진 장비다", nil
@@ -671,6 +701,8 @@ function Bag.dismantle(h, id: any): (number?, string?)
 		return nil, "가방에 없는 장비다"
 	elseif it.lock then
 		return nil, Bag.LOCKED
+	elseif Gem.is(it) then
+		return nil, Gem.W.noDismantle -- (S792)
 	end
 	local dust = Items.dismantle(it)
 	h.gear[index] = false
@@ -750,7 +782,7 @@ function Bag.dismantleMany(h, ids: any): (number?, string?, number?)
 			local it, where, index = Bag.find(h, id)
 			if it and where == "gear" and it.lock then
 				locked += 1 -- (잠긴 것은 건너뛴다 — 2026-11-11)
-			elseif it and where == "gear" then
+			elseif it and where == "gear" and not Gem.is(it) then -- (룬은 건너뛴다 — S792)
 				total += Items.dismantle(it)
 				h.gear[index] = false
 				n += 1
@@ -784,7 +816,7 @@ function Bag.sellMany(h, ids: any): (number?, string?, number?)
 			local it, where, index = Bag.find(h, id)
 			if it and where == "gear" and it.lock then
 				locked += 1 -- (잠긴 것은 건너뛴다 — 2026-11-11)
-			elseif it and where == "gear" then
+			elseif it and where == "gear" and not Gem.is(it) then -- (룬은 건너뛴다 — S792)
 				local price = Items.sellPrice(it)
 				h.gear[index] = false
 				total += price
@@ -898,6 +930,8 @@ function Bag.enhance(h, id: any, rng, guard: boolean?): (string?, string?)
 	local it, where = Bag.find(h, id)
 	if not it or where == "store" then
 		return nil, "가진 장비가 아니다"
+	elseif Gem.is(it) then
+		return nil, Gem.W.notGear -- (룬은 강화하지 않는다 — 합성 · S792)
 	end
 	-- 그 캐릭터의 첫 강화: 달가루 없이 반드시 붙는다(한 번뿐). 별이 없는 장비에 첫 별을 붙일 때만이다 — 이 규칙이 생기기 전의 캐릭터가 높은 별에서 공짜로 넘어가지 못하게
 	local first = Items.firstFree(h.forged, h.level, it) -- 제 레벨 + 10까지의 장비(사냥터에서 주운 조금 높은 것은 되게 · 2026-10-18 검토: 계정 창고의 훨씬 높은 장비에 공짜 첫 별을 붙이고 분해로 달가루를 받을 수 있었다)
@@ -939,6 +973,8 @@ function Bag.restore(h, brokenId: any, spareId: any): (boolean?, string?)
 	local spare, spareWhere, spareIndex = Bag.find(h, spareId)
 	if not it or not spare or where ~= "gear" or spareWhere ~= "gear" or it == spare then
 		return nil, "가방에 없는 장비다"
+	elseif Gem.is(it) or Gem.is(spare) then
+		return nil, "같은 장비가 아니다" -- (룬 — S792)
 	elseif spare.lock then
 		return nil, Bag.LOCKED -- (재료로 쓰면 사라진다 — 잠금은 손을 떠나는 일을 막는다(분해 · 팔기와 같다). 2026-12-11 S722: 전에는 잠근 장비도 재료로 사라졌다 — 계승은 이미 막았다)
 	elseif not Items.restore(it, spare) then
@@ -1034,6 +1070,9 @@ end
 local function unpackItem(row: any)
 	if typeof(row) ~= "table" then
 		return nil
+	end
+	if row[1] == "gem" then
+		return Gem.unpackRow(row) -- 룬(2026-12-16 S792 — 직업 · 스킬 · 레벨 · 잠금)
 	end
 	local it = { slot = row[1], stage = row[2], q = row[3], star = row[4], who = if row[5] ~= "" then row[5] else nil, fails = row[6], broken = row[7] == 1, u = if typeof(row[8]) == "string" then row[8] else nil, ex = Items.unpackEx(row[9]), lock = if row[10] == 1 then true else nil } -- (lock = 잠금 — 2026-11-11)
 	it.nt = if row[11] == 1 then true else nil -- 교환 불가(강화권으로 별을 올린 장비 — 2026-11-25 · items.luau Items.bound)
@@ -1259,7 +1298,7 @@ function Bag.unpack(h, data: any): boolean
 	h.gear, h.use, h.etc = blank(size), blank(size), blank(size)
 	for _, row in data.equip do
 		local it = unpackItem(row)
-		if it and not h.equip[it.slot] and not it.broken and (Items.classOf(it) == nil or Items.classOf(it) == h.class) then -- (무기 · 보스 주화의 방어구 — 그 직업만: 2026-11-05)
+		if it and not Gem.is(it) and not h.equip[it.slot] and not it.broken and (Items.classOf(it) == nil or Items.classOf(it) == h.class) then -- (무기 · 보스 주화의 방어구 — 그 직업만: 2026-11-05)
 			h.equip[it.slot] = stamp(h, it)
 		end
 	end
@@ -1282,6 +1321,9 @@ end
 
 -- ---------- 클라이언트에 보내는 것 ----------
 local function viewItem(it)
+	if Gem.is(it) then
+		return Gem.view(it) -- 룬(2026-12-16 S792 — 직업 · 스킬 · 레벨)
+	end
 	return { id = it.id, slot = it.slot, stage = it.stage, q = it.q, star = it.star, who = it.who, broken = it.broken, fails = it.fails or 0, u = it.u, ex = Items.viewEx(it), lock = it.lock, nt = it.nt }
 end
 
@@ -1324,6 +1366,8 @@ function Bag.view(h)
 	for slot, it in h.equip do
 		out.equip[slot] = viewItem(it)
 	end
+	out.gems = Gem.viewSlots(h) -- 낀 룬(2026-12-16 S792 — 칸마다 { … on = 적용되는가 } · 빈 칸 false: 장비 창의 「룬」 탭)
+	out.gemK = Gem.powerK(h) -- 룬이 올린 전투력의 배(1 = 없음)
 	-- 되사기 목록(가장 최근에 판 것부터): 장비 = gear(그 장비) · 소비 · 기타 = item · n · 값
 	out.buyback = {}
 	for i, b in h.buyback or {} do
@@ -1384,6 +1428,101 @@ function Bag.storeRoomInView(view, id: any): number
 		return 0
 	end
 	return roomIn(view.store[def.tab], view.storeSize or #view.store[def.tab], def)
+end
+
+-- ---------- 룬(2026-12-16 S792 — sim/gem.luau · 공방 design/gem.js) ----------
+--  가방의 장비 탭에 놓인 룬만 다룬다(창고의 룬은 꺼내서). 낀 룬 = h.gems(칸 Gem.SLOTS개 — 빈 칸 false) · 바뀌면 Gem.refresh(h)가 효과(h.gemFx)를 다시 셈한다
+
+-- 가방의 룬을 낀다(가방에서 두 번 누르기 · 상세의 「장착」): 빈 룬 칸에(to를 주면 그 칸 — 차 있으면 그 룬과 자리를 바꾼다). 돌려주는 것: 낀 칸
+function Bag.gemOn(h, id: any, to: any): (number?, string?)
+	local it, where, index = Bag.find(h, id)
+	if not it or where ~= "gear" or not Gem.is(it) then
+		return nil, "가방에 없는 룬이다"
+	elseif it.who ~= h.class then
+		return nil, Gem.W.notMine
+	end
+	h.gems = h.gems or Gem.unpack(nil)
+	local at = if whole(to, 1, Gem.SLOTS) then to else Gem.freeSlot(h)
+	if not at then
+		return nil, Gem.W.full
+	end
+	h.gear[index] = h.gems[at] or false -- (그 칸의 룬은 이 룬이 있던 가방 칸으로)
+	h.gems[at] = it
+	Gem.refresh(h)
+	return at
+end
+
+-- 낀 룬을 뺀다(장비 창 「룬」 탭에서 두 번 누르기 · 「해제」): 가방의 첫 빈 칸에
+function Bag.gemOff(h, slot: any): (boolean?, string?)
+	local it = if whole(slot, 1, Gem.SLOTS) and h.gems then h.gems[slot] else nil
+	if not Gem.is(it) then
+		return nil, "끼고 있지 않다"
+	end
+	local at = firstFree(h, "gear")
+	if not at then
+		return nil, FULL
+	end
+	h.gems[slot] = false
+	h.gear[at] = it
+	Gem.refresh(h)
+	return true
+end
+
+-- 합성: 누른 룬 + 같은 레벨의 잠기지 않은 룬 (fuse - 1)개(가방의 뒤 칸부터 — 낀 룬 · 창고의 룬은 쓰지 않는다) → 다음 레벨 하나(스킬 = 내 직업에서 무작위 · 누른 칸에).
+--  돌려주는 것: 새 룬
+function Bag.gemFuse(h, id: any, rng): (any?, string?)
+	local it, where, index = Bag.find(h, id)
+	if not it or where ~= "gear" or not Gem.is(it) then
+		return nil, "가방에 없는 룬이다"
+	elseif it.lock then
+		return nil, Bag.LOCKED
+	elseif it.lv >= Gem.MAX then
+		return nil, Gem.W.maxed
+	end
+	local need, picks = Gem.D.fuse - 1, {}
+	for i = Bag.size(h), 1, -1 do
+		if #picks >= need then
+			break
+		end
+		local o = h.gear[i]
+		if i ~= index and Gem.is(o) and o.lv == it.lv and not o.lock then
+			table.insert(picks, i)
+		end
+	end
+	if #picks < need then
+		return nil, (string.gsub(Gem.W.fewFuse, "{n}", tostring(Gem.D.fuse)))
+	end
+	local g = Gem.rollSkill(rng, h.class)
+	if not g then
+		return nil, "합성할 수 없다"
+	end
+	for _, i in picks do
+		h.gear[i] = false
+	end
+	h.gear[index] = stamp(h, Gem.make(h.class, g, it.lv + 1))
+	return h.gear[index]
+end
+
+-- 옵션 변경(달돈): 가방의 룬 하나의 스킬을 내 직업의 다른 스킬로 무작위(지금 스킬은 나오지 않는다 · 다른 직업의 룬이면 내 직업의 룬이 된다 · 레벨은 그대로).
+--  돌려주는 것: 그 룬 · 까닭 · 쓴 달돈
+function Bag.gemReroll(h, id: any, rng): (any?, string?, number?)
+	local it, where = Bag.find(h, id)
+	if not it or where ~= "gear" or not Gem.is(it) then
+		return nil, "가방에 없는 룬이다"
+	elseif it.lock then
+		return nil, Bag.LOCKED
+	end
+	local cost = Gem.rerollCost(it.lv)
+	if h.money < cost then
+		return nil, Gem.W.noMoney
+	end
+	local g = Gem.rollSkill(rng, h.class, if it.who == h.class then it.g else nil)
+	if not g then
+		return nil, "바꿀 수 없다"
+	end
+	h.money -= cost
+	it.who, it.g = h.class, g
+	return it, nil, cost
 end
 
 return Bag

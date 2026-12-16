@@ -789,9 +789,9 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 			catButtons[i]:setMain(c.id == cat)
 			catButtons[i]:setEnabled(not busy)
 		end
-		classButton.frame.Visible = cat == "weapon" or cat == "acc"
+		classButton.frame.Visible = cat == "weapon" or cat == "acc" or cat == "gem" -- (룬도 직업을 고른다 — S792)
 		classButton:setEnabled(not busy)
-		if busy or (cat ~= "weapon" and cat ~= "acc") or (tab ~= "buy" and tab ~= "log") then
+		if busy or (cat ~= "weapon" and cat ~= "acc" and cat ~= "gem") or (tab ~= "buy" and tab ~= "log") then
 			closeClassList()
 		end
 		refresh:setEnabled(not busy)

@@ -138,6 +138,35 @@ local function onItem(player, action: string, a: any, b: any, c: any, d: any)
 		-- 물약 · 귀환 주문서를 분해한다(2026-10-27): a = 탭 · b = 칸 · c = 수 → 달가루(장비 분해 업적에는 세지 않는다)
 		result, why = Bag.dismantleGoods(h, a, b, c)
 		ok = result ~= nil
+	elseif action == "gemOn" or action == "gemOff" or action == "gemFuse" or action == "gemReroll" then
+		-- 룬(2026-12-16 S792 — sim/bag.luau Bag.gem* · sim/gem.luau): 어디서나.
+		--  gemOn(a = 룬의 번호, b = 룬 칸 — 안 주면 빈 칸) · gemOff(a = 룬 칸) · gemFuse(a = 룬의 번호 — 같은 레벨 셋 → 다음 레벨) · gemReroll(a = 룬의 번호 — 달돈으로 스킬을 다시)
+		local Gem = require(lune.sim.gem)
+		if action == "gemOn" then
+			result, why = Bag.gemOn(h, a, b)
+		elseif action == "gemOff" then
+			result, why = Bag.gemOff(h, a)
+		elseif action == "gemFuse" then
+			local made
+			made, why = Bag.gemFuse(h, a, itemRng)
+			result = if made then Gem.view(made) else nil
+			if made then
+				Analytics.custom(s, "GemFuse", made.lv, made.g) -- 값 = 만든 룬의 레벨 · 스킬
+			end
+		else
+			local it, why2, cost = Bag.gemReroll(h, a, itemRng)
+			why = why2
+			result = if it then Gem.view(it) else nil
+			if it then
+				Analytics.custom(s, "GemReroll", cost or 0, ("%d:%s"):format(it.lv, it.g)) -- 값 = 쓴 달돈 · 레벨:새 스킬(달돈이 어디로 갔는지 남긴다)
+			end
+		end
+		ok = result ~= nil
+		if ok then
+			s.dirty = true
+			sendSelf(s) -- (전투력 · 달돈 · 낀 룬이 바뀌었다)
+			saveSoon(s)
+		end
 	elseif action == "grow" then
 		ok, why = Bag.grow(h)
 	elseif action == "move" then

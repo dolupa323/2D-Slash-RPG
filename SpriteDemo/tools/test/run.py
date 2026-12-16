@@ -138,6 +138,8 @@ def bundle(only=None, out=None):
     parts.append('RAID_FILL = %s' % (('"%s"' % os.environ['LUNE_RAID_FILL']) if os.environ.get('LUNE_RAID_FILL') else 'nil'))
     # LUNE_RAID_TL=1: count from the first second the boss can be hit (no warm-up) and print the DPS of the first 10/20/30/60/120 s + per 10 s (burst windows, 2026-12-12)
     parts.append('RAID_TL = %s' % ('true' if os.environ.get('LUNE_RAID_TL') else 'nil'))
+    # LUNE_RAID_SHARE=1 (with LUNE_RAID_ONLY): print each skill's share of the boss damage, by the skill that dealt the hit (room.noteSkill - the boss log's names) - the rune power table (2026-12-16 S792)
+    parts.append('RAID_SHARE = %s' % ('true' if os.environ.get('LUNE_RAID_SHARE') else 'nil'))
     # LUNE_RAID_MOON=1 (or a list tide,crit,sanct,halo): the measured hero gets a master mooni's party buffs, as World gives them to party members (2026-12-12 party balance)
     mo = os.environ.get('LUNE_RAID_MOON', '')
     mo = 'tide,crit,sanct,halo' if mo == '1' else mo

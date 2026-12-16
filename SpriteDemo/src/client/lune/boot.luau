@@ -4681,6 +4681,14 @@ function Boot.start()
 			GainLog.item(u.name) -- 「획득: 흑수정 마안」
 			Guide.banner(Format.fill(WW.gotItem, { item = u.name }), "", 4)
 		end
+		-- 그 사람의 룬(2026-12-16 S792 — 서버 World.gemPay: 줍지 않은 제 룬이 방이 닫힐 때 · 먼저 떠날 때 가방으로) · 가방이 가득 차 받지 못했다
+		if p and typeof(p.gem) == "table" then
+			local Gem = require(lune.sim.gem)
+			GainLog.item(Gem.name(p.gem))
+			Guide.banner(Gem.gotText(p.gem), "", 4)
+		elseif p and typeof(p.gemShort) == "table" then
+			Guide.banner(require(lune.sim.gem).W.bagFull, "", 3)
+		end
 	end)
 	-- 보상의 방의 상자(2026-10-28 — sim/weekly.luau의 boxView): 열렸다 · 남은 시간
 	state.onRoom("BoxView", function(view)

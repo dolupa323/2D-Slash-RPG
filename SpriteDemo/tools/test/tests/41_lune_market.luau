@@ -90,7 +90,7 @@ do
 	eq(Market.boardOf(Market.pack(axe)), "w_axion", "무기는 직업마다")
 	eq(Market.boardOf(rowPot), "u", "소비")
 	eq(Market.boardOf({ g = mat.id, n = 1 }), "e", "기타")
-	eq(#Market.boards(), 19, "장부는 열아홉(무기 다섯 · 방어구 넷 · 장신구 여덟(S750) · 소비 · 기타)")
+	eq(#Market.boards(), 24, "장부는 스물넷(무기 다섯 · 방어구 넷 · 장신구 여덟(S750) · 룬 다섯(S792) · 소비 · 기타)")
 	for _, key in Market.boards() do
 		expect(Market.isBoard(key), "있는 장부 " .. key)
 	end
@@ -98,7 +98,7 @@ do
 		expect(not Market.isBoard(key), "없는 장부 " .. tostring(key))
 	end
 	local cats = Market.cats()
-	eq(#cats, 8, "분류 여덟(무기 · 모자 · 옷 · 장갑 · 신발 · 장신구(S750) · 소비 · 기타)")
+	eq(#cats, 9, "분류 아홉(무기 · 모자 · 옷 · 장갑 · 신발 · 장신구(S750) · 룬(S792) · 소비 · 기타)")
 	for _, c in cats do
 		expect(Market.isBoard(Market.catBoard(c.id, "riven")), "분류의 장부 " .. c.id)
 	end
@@ -2132,13 +2132,13 @@ do
 		end
 	end
 	expect(accCat ~= nil and accCat.name == "장신구" and accCat.acc == true and not accCat.weapon, "경매장의 분류에 「장신구」가 있다")
-	expect(table.concat(order, ",") == "weapon,hat,suit,glove,shoes,acc,use,etc", "분류의 차례: 무기 · 방어구 넷 · 장신구 · 소비 · 기타 " .. table.concat(order, ","))
+	expect(table.concat(order, ",") == "weapon,hat,suit,glove,shoes,acc,gem,use,etc", "분류의 차례: 무기 · 방어구 넷 · 장신구 · 룬 · 소비 · 기타 " .. table.concat(order, ","))
 	for _, id in partIds do
 		expect(Market.isBoard("a_" .. id) and table.find(Market.boards(), "a_" .. id) ~= nil and Market.catBoard("acc", "axion", id) == "a_" .. id and table.find(Market.accBoards(), "a_" .. id) ~= nil, "장신구 장부 a_" .. id)
 	end
 	expect(Market.catBoard("acc", "axion") == "a_neck" and #Market.accBoards() == 8, "부위를 고르지 않았으면 첫 부위(목걸이)")
 	expect(not Market.isBoard("a_weapon") and not Market.isBoard("a_nothing") and not Market.isBoard("acc"), "없는 부위는 장부가 아니다")
-	expect(#Market.boards() == 5 + 4 + 8 + 2, "장부 모두: 직업 다섯 + 방어구 넷 + 장신구 여덟 + 소비 · 기타 " .. #Market.boards())
+	expect(#Market.boards() == 5 + 4 + 8 + 5 + 2, "장부 모두: 직업 다섯 + 방어구 넷 + 장신구 여덟 + 룬 다섯(S792) + 소비 · 기타 " .. #Market.boards())
 
 	-- 올린다 → 다시 들어와도 남는다 → 다른 사람이 보고 산다 → 판 사람이 대금을 받는다
 	local pa, sa = enter(sv, 9701, "장신판매", "axion")

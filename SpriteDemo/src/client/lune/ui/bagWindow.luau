@@ -113,6 +113,9 @@ end
 
 -- 그 장비를 지금 낄 수 있는가(화면의 단추를 켜고 끄는 데 쓴다 — 서버가 다시 본다)
 function BagWindow.canWear(me, it): boolean
+	if Items.isGem(it) then
+		return false -- (룬은 장비 칸에 끼지 않는다 — 두 번 누르면 룬 칸에: 아래 quickAct · 2026-12-16 S792)
+	end
 	local cls = Items.classOf(it) -- 무기 · 보스 주화의 방어구(2026-11-05 — 그 직업만)
 	return not it.broken and (cls == nil or cls == me.class) and me.level >= Items.needLevel(it)
 end
@@ -268,6 +271,9 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 	local count = Ui.text(body, "", w - BAG.countW, 0, BAG.countW, { align = "right", color = C.dim }) -- 찬 칸 / 가방의 칸
 
 	-- 고른 칸의 것으로 할 수 있는 일(상세 판의 단추 · 두 번 누르기가 같이 쓴다)
+	local function gemOn(it)
+		ctx.send("Item", "gemOn", it.id) -- 룬을 빈 룬 칸에(2026-12-16 S792 — 서버 Bag.gemOn)
+	end
 	local function wear(it)
 		ctx.send("Item", "equip", it.id)
 		unselect()
@@ -333,7 +339,7 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 		})
 	end
 	local function sellAsk(tabKey: string, entry)
-		if tabKey == "gear" then
+		if tabKey == "gear" and not Items.isGem(entry) then -- (룬은 상점에 팔지 않는다 — 상세만 뜬다 · S792)
 			return { kind = "sellGear" }
 		end
 		return nil
@@ -385,7 +391,9 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 			return
 		end
 		local me = ctx.me()
-		if key() == "gear" and me and BagWindow.canWear(me, it) then
+		if key() == "gear" and Items.isGem(it) then
+			gemOn(it) -- 룬: 장비 창의 룬 칸에(다른 직업의 것이면 서버가 까닭을 알린다 — S792)
+		elseif key() == "gear" and me and BagWindow.canWear(me, it) then
 			wear(it)
 		elseif key() == "use" then
 			use(it)
@@ -403,7 +411,7 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 			end
 			if GearPick.active() then
 				-- 윤슬 조각을 들고 있다(2026-12-16 S786): 장비를 누르면 그 장비의 옵션 재설정 창 · 빈 칸은 아무것도 하지 않는다
-				if it and key() == "gear" then
+				if it and key() == "gear" and not Items.isGem(it) then -- (룬은 옵션 재설정이 없다 — 달돈의 옵션 변경 · S792)
 					GearPick.take(it, Windows.open)
 				end
 				lastClick = { slot = 0, t = 0 } -- (그 뒤의 한 번 더 누르기가 두 번 누르기 — 장착 — 가 되지 않게)
@@ -411,7 +419,7 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 				return
 			end
 			if bulk and key() == "gear" then
-				if it and it.id ~= nil and not it.lock then -- (잠긴 것은 고르지 않는다 — 2026-11-11)
+				if it and it.id ~= nil and not it.lock and not Items.isGem(it) then -- (잠긴 것은 고르지 않는다 — 2026-11-11 · 룬은 팔고 분해하지 않는다 — S792)
 					bulk[it.id] = if bulk[it.id] then nil else true -- 여러 개 분해: 누르면 고름 · 풂
 				end
 				bulkAsk = false
@@ -518,7 +526,7 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 						return true
 					end
 					-- 대장장이 창 위에 놓았다: 그 장비를 강화할 장비로 올린다(2026-10-15 — 사용자: "강화에 드래그앤 드랍으로 둘수가 없음")
-					if tabKey == "gear" and ui.forgeDrop and ui.forgeDrop(at) then
+					if tabKey == "gear" and not Items.isGem(it) and ui.forgeDrop and ui.forgeDrop(at) then -- (룬은 강화하지 않는다 — S792)
 						ctx.toForge(it.id)
 						return true
 					end
@@ -680,7 +688,7 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 						gain += Items.sellPrice(it)
 						first = first or it
 					end
-					if (it.star or 0) <= 0 and not it.lock then -- (잠긴 것은 등급 단추가 고르지 않는다 — 2026-11-11)
+					if (it.star or 0) <= 0 and not it.lock and not Items.isGem(it) then -- (잠긴 것은 등급 단추가 고르지 않는다 — 2026-11-11 · 룬은 팔지 않는다 — S792)
 						ofGrade[it.q] = ofGrade[it.q] or {}
 						table.insert(ofGrade[it.q], it.id)
 					end
@@ -753,7 +761,7 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 						gain += Items.dismantle(it)
 						first = first or it
 					end
-					if (it.star or 0) <= 0 and not it.lock and not BagWindow.better(me, bag, it) then
+					if (it.star or 0) <= 0 and not it.lock and not Items.isGem(it) and not BagWindow.better(me, bag, it) then
 						all += 1
 						allOn = allOn and bulk[it.id] == true
 					end
@@ -792,7 +800,7 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 					local on = not (all > 0 and allOn)
 					for i = 1, bag.size do
 						local it = bag.gear[i]
-						if it and (it.star or 0) <= 0 and not it.lock and not BagWindow.better(me, bag, it) then
+						if it and (it.star or 0) <= 0 and not it.lock and not Items.isGem(it) and not BagWindow.better(me, bag, it) then
 							bulk[it.id] = if on then true else nil
 						elseif it and not on then
 							bulk[it.id] = nil
@@ -1039,7 +1047,79 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 			ask = nil
 			view.refresh()
 		end
-		if tabKey == "gear" then
+		if tabKey == "gear" and Items.isGem(entry) then
+			-- 룬(S792 — 사용자 "로스트아크 보석 시스템을 가져올거야 룬이라는 이름으로 … 가방에서는 장비로 들어가고 더블클릭하면 장착되고 … 그 옵션은 달돈을 가지고 돌릴수있는거야 … 합성해서 더 높은레벨의 보석으로"):
+			--  단추 = 장착(장비 창 룬 탭의 빈 칸으로) · 합성(같은 레벨 셋 → 다음 레벨) · 옵션 변경(달돈 — 묻고) · 버리기(묻고) · 맡기기(창고 앞) · 잠금. 분해 · 팔기 · 대장간은 없다
+			local it = entry
+			local Gem = require(lune.sim.gem)
+			local GW = Gem.W
+			spec.info = ItemInfo.gear(it, { level = me.level, class = me.class, spec = me.spec, equip = bag.equip }, nil, false)
+			local same = 0 -- (같은 레벨 · 잠기지 않은 다른 룬의 수 — 합성 단추가 켜지는가)
+			for _, o in bag.gear do
+				if o and o ~= it and Items.isGem(o) and o.lv == it.lv and not o.lock then
+					same += 1
+				end
+			end
+			local cost = Gem.rerollCost(it.lv)
+			local function gemAsk(text: string, yesText: string, onYes: () -> ())
+				spec.ask = { text = text, yes = { text = yesText, onClick = onYes }, no = { text = WORDS.askNo, onClick = stopAsk } }
+			end
+			if ask and ask.kind == "gemFuse" then
+				gemAsk(Format.fill(GW.fuseAsk, { lv = it.lv, n = Gem.D.fuse, to = it.lv + 1 }), GW.fuse, function()
+					ctx.send("Item", "gemFuse", it.id) -- (새 룬은 누른 룬의 칸에 — 고른 칸 그대로 새 룬의 상세가 뜬다)
+					ask = nil
+					view.refresh()
+				end)
+			elseif ask and ask.kind == "gemReroll" then
+				gemAsk(Format.fill(GW.rerollAsk, { money = Format.comma(cost) }), GW.reroll, function()
+					ctx.send("Item", "gemReroll", it.id)
+					ask = nil
+					view.refresh()
+				end)
+			elseif ask and ask.kind == "gemDiscard" then
+				gemAsk(GW.discardAsk, WORDS.discard, function()
+					ctx.send("Item", "discard", "gear", slot, 1)
+					unselect()
+					redraw()
+				end)
+			else
+				ask = nil
+				button(GW.equip, function()
+					ctx.send("Item", "gemOn", it.id)
+					unselect()
+					redraw()
+				end, true, it.who ~= me.class)
+				button(GW.fuse, function()
+					ask = { kind = "gemFuse" }
+					view.refresh()
+				end, nil, it.lock == true or it.lv >= Gem.MAX or same < Gem.D.fuse - 1)
+				button(GW.reroll, function()
+					ask = { kind = "gemReroll" }
+					view.refresh()
+				end, nil, it.lock == true or (me.money or 0) < cost)
+				button(WORDS.discard, function()
+					ask = { kind = "gemDiscard" }
+					view.refresh()
+				end, nil, it.lock == true)
+				if service == "store" then
+					button(WORDS.toStore, function()
+						ctx.send("Item", "storeIn", "gear", slot)
+						if ui.storeShow then
+							ui.storeShow("gear")
+						end
+						unselect()
+						redraw()
+					end)
+				end
+				button(if it.lock then WORDS.unlock else WORDS.lock, function()
+					ctx.send("Item", "lock", "gear", slot, not it.lock)
+				end)
+			end
+			if it.lock and spec.info and spec.info.notes then
+				table.insert(spec.info.notes, { WORDS.lockNote, "accent" })
+			end
+			spec.key = table.concat({ "gem", it.id, it.lv, tostring(it.g), tostring(it.who), tostring(it.lock), me.class, me.money or 0, same, service or "-", if ask then ask.kind else "-" }, "|")
+		elseif tabKey == "gear" then
 			local it = entry
 			local worn = bag.equip[it.slot]
 			local can = BagWindow.canWear(me, it)

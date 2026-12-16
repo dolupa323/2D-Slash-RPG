@@ -333,6 +333,68 @@ return {
 		},
 		words = { use = "{n}성 강화권", done = "{n}성이 되었다", none = "강화권이 없다", stage = "Lv.{lv} 장비에만 쓴다", high = "이미 {n}성 이상이다", broken = "부서진 장비에는 쓸 수 없다", store = "창고에 든 장비에는 쓸 수 없다" },
 	},
+	GEM = {
+		max = 10,
+		slots = 11,
+		pct = { 3, 6, 9, 12, 15, 18, 21, 24, 30, 40 },
+		types = { "mob", "boss", "attack", "nuke", "awaken", "summon", "install", "bind" },
+		fuse = 3,
+		reroll = { 50000, 60000, 70000, 140000, 210000, 420000, 630000, 1050000, 1470000, 2380000 },
+		drop = {
+			mob = {
+				chance = 0.02,
+				lv = { 90, 9, 1 },
+			},
+			boss = {
+				chance = 5,
+				lv = { 60, 30, 10 },
+			},
+			weekly = {
+				normal = {
+					chance = 20,
+					lv = { 40, 35, 18, 6, 1 },
+				},
+				hard = {
+					chance = 35,
+					lv = { 0, 30, 35, 22, 10, 3 },
+				},
+			},
+		},
+		icon = "gem",
+		words = { name = "룬", item = "Lv.{lv} 룬", tab = "룬", gearTab = "장비", effect = "{skill} 피해 +{p}%", notMine = "다른 직업의 룬 — 낄 수 없다", head = "룬 효과", none = "낀 룬이 없다 — 가방의 장비 탭에서 룬을 두 번 누르면 낀다", same = "같은 스킬의 룬은 가장 높은 것 하나만 적용", off = "적용 안 됨", power = "룬 전투력 +{p}%", equip = "장착", unequip = "해제", fuse = "합성", reroll = "옵션 변경", fuseTip = "같은 레벨의 룬 {n}개 → Lv.{lv} 룬 하나(스킬은 내 직업에서 무작위 · 잠근 룬은 쓰지 않는다)", rerollTip = "{money} 달돈 — 스킬이 내 직업의 다른 스킬로 무작위로 바뀐다(레벨은 그대로)", on = "룬을 꼈다", offDone = "룬을 뺐다", fused = "Lv.{lv} 룬을 만들었다 — {skill} 피해 +{p}%", rolled = "옵션이 바뀌었다 — {skill} 피해 +{p}%", full = "룬 칸이 가득 찼다 — 장비 창의 룬 탭에서 하나를 뺀다", fewFuse = "같은 레벨의 룬이 {n}개 있어야 한다(잠근 룬 · 낀 룬은 빼고)", maxed = "가장 높은 레벨이다", noMoney = "달돈이 모자라다", bagFull = "가방의 장비 탭이 가득 찼다", got = "룬을 얻었다 — {skill} 피해 +{p}%", noSell = "룬은 상점에 팔 수 없다", noDismantle = "룬은 분해할 수 없다", notGear = "룬은 장비가 아니다 — 두 번 누르면 룬 칸에 낀다", slotN = "{n}번 칸", lvTag = "Lv.{lv}", shareHead = "보스 피해 몫", skillRow = "대상 스킬", dmgRow = "피해", fuseAsk = "Lv.{lv} 룬 {n}개로 Lv.{to} 룬을 만들까요?", rerollAsk = "{money} 달돈으로 옵션을 바꿀까요?", discardAsk = "이 룬을 버릴까요? 되돌릴 수 없다" },
+		share = {
+			axion = {
+				{ ax_combo = 100 },
+				{ ax_rend = 100 },
+				{ ax_wheel = 91.1, ax_pulse = 8.9 },
+				{ ax_execute = 88, ax_quake = 4.3, ax_pillars = 3.2, ax_crack = 2.8, ax_pulse = 1.7 },
+			},
+			riven = {
+				{ rv_double = 92 },
+				{ rv_cross = 83.9, rv_step = 13.6 },
+				{ rv_flurry = 92, rv_step = 6.4 },
+				{ rv_kill = 55.5, rv_shadow = 16.4, rv_execute = 12.9, rv_cleave = 10.2, rv_step = 4.6 },
+			},
+			reaper = {
+				{ rp_hook = 53.8, rp_form = 46.2 },
+				{ rp_wisp2 = 37.5, rp_ambush = 32.6, rp_form = 22.7, rp_reap = 7.2 },
+				{ rp_ghost = 31.5, rp_judge = 31, rp_wisp2 = 21.1, rp_form = 12.7, rp_reap = 3.7 },
+				{ rp_behead = 34.2, rp_ghost2 = 19.3, rp_ghost = 15.8, rp_advent = 10.8, rp_wisp2 = 10.6, rp_form = 6.4, rp_reap = 1.6, rp_parade = 0.9, rp_gate = 0.5 },
+			},
+			mooni = {
+				{ mn_thrust = 100 },
+				{ mn_smash = 79, mn_plant = 11.1, mn_heal = 10 },
+				{ mn_ray = 79.6, mn_plant = 8.6, mn_heal = 7.5, mn_guard = 4.3 },
+				{ mn_divide = 80.3, mn_range = 7.4, mn_fall = 4.1, mn_guard = 2.8, mn_plant = 2.8, mn_heal = 2.5 },
+			},
+			salamander = {
+				{ sl_punch = 100 },
+				{ sl_blast = 74.4, sl_tide = 25.6 },
+				{ sl_barrage = 67.8, sl_blast = 32.2 },
+				{ sl_king = 45, sl_dragon = 38.4, sl_wyrm = 7.9, sl_beam = 7.4 },
+			},
+		},
+	},
 	EXTRA = {
 		counts = {
 			{ min = 150, n = 3 },

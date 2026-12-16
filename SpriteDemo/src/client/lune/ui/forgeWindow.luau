@@ -127,7 +127,7 @@ function ForgeWindow.choices(bag)
 	end
 	for i = 1, #bag.gear do
 		local it = bag.gear[i]
-		if it then
+		if it and not Items.isGem(it) then -- (룬은 강화하지 않는다 — 2026-12-16 S792)
 			table.insert(out, { it = it, worn = false })
 		end
 	end
@@ -680,6 +680,9 @@ end
 function ForgeWindow.put(ui, id: number, bag: any)
 	local cur = findIn(bag, ui.forgeTarget)
 	local it = findIn(bag, id)
+	if it and Items.isGem(it) then
+		return -- (룬은 강화하지 않는다 — S792)
+	end
 	if cur and it and cur.broken and cur.id ~= it.id and Items.same(cur, it) and not it.broken and inGear(bag, id) then
 		ui.forgeMat = id
 	else

@@ -34,7 +34,7 @@ function CubeWindow.find(bag, id: any)
 		return nil
 	end
 	for _, it in bag.gear or {} do
-		if it and it.id == id then
+		if it and it.id == id and not Items.isGem(it) then -- (룬은 옵션 재설정이 없다 — S792)
 			return it
 		end
 	end

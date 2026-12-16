@@ -425,6 +425,7 @@ function Caster:strike(a, m, w: number, o, landed): boolean
 	end
 	local noteWas = room.noteSkill -- 보스 기록의 스킬 몫(2026-11-29 — sim/bossLog.luau · sim/weekly.luau Weekly.note가 읽는다)
 	room.noteSkill = ctx.id or noteWas
+	local gm = room:gemMul(hero) -- (그 스킬의 룬 — 아래 landed에서 나눈다: room.luau Room:gemMul · 2026-12-16 S792)
 	local dead, dealt = room:strike(hero, m, dmg, if o.kb then hero.x else m.x, ctx.mates, a.out, extra, if o.proc then nil else ctx.lines, if perLine then { chance = critChance, mul = critMul } else nil) -- 타수 나누기: 사출기처럼 따라 나가는 타는 한 줄
 	room.noteSkill = noteWas
 	m.dead = if dead then 0 else -1
@@ -445,7 +446,7 @@ function Caster:strike(a, m, w: number, o, landed): boolean
 			end
 		end
 	end
-	table.insert(landed, { mob = m, dmg = dealt / room:bossMul(hero, m), dead = dead }) -- (보스 보정을 나눈 피해 — 덧타가 두 번 곱하지 않게: room.luau Room:bossMul)
+	table.insert(landed, { mob = m, dmg = dealt / (room:bossMul(hero, m) * gm), dead = dead }) -- (보스 보정 · 룬을 나눈 피해 — 덧타가 두 번 곱하지 않게: room.luau Room:bossMul · Room:gemMul)
 	return true
 end
 
@@ -470,7 +471,7 @@ function Caster:follow(a, landed, o)
 	-- 그림자 분신이 조금 뒤에 따라 친다(2026-12-12 S733 — 그 전에는 1차의 베기만: sim/room.luau Room:cloneAfter). 분신이 마무리해도 그 스킬의 일(종결의 다시 쓰기 — 묶음의 cloneKill)이 된다
 	room:cloneAfter(hero, landed, {
 		x = hero.x, y = hero.y, dir = hero.dir, mark = o.mark == true, mates = a.ctx.mates,
-		killed = killed,
+		killed = killed, src = id, -- (src = 룬이 따를 스킬 — room.luau Room:gemMul · 2026-12-16 S792)
 	})
 	if hero.class == "riven" then -- 방금 묻힌 독(묶음이 이어서 읽는다 — 섬영이 같은 판에 다시 고를 때)
 		for _, l in landed do

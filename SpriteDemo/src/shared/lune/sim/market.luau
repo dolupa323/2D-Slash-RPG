@@ -25,6 +25,7 @@
 --    도중에 서버가 꺼지면 「맡긴 것」과 닫힌 줄이 남아 있어 다음에 같은 셈을 다시 한다 — 같은 대금을 두 번 받거나 물건이 둘이 되는 길이 없다.
 --   장부가 끝없이 불어나지 않게, 기간이 끝나고 KEEP이 지난 줄은 지운다(그때는 「맡긴 것」도 void다).
 local Items = require(script.Parent.items)
+local Gem = require(script.Parent.gem) -- 룬(2026-12-16 S792 — 장부는 직업마다 「r_<직업>」 · 줄은 Gem.packRow)
 local CLASSES = require(script.Parent.Parent.data["classes.generated"])
 
 local D = Items.data
@@ -78,6 +79,9 @@ function Market.unpack(row: any)
 			return nil
 		end
 		return { item = row.g, n = row.n }
+	end
+	if row[1] == "gem" then
+		return Gem.unpackRow(row) -- 룬(2026-12-16 S792)
 	end
 	local it = { slot = row[1], stage = row[2], q = row[3], star = row[4], who = if row[5] ~= "" then row[5] else nil, fails = row[6], broken = row[7] == 1, u = if typeof(row[8]) == "string" then row[8] else nil, ex = Items.unpackEx(row[9]) }
 	it.nt = if row[11] == 1 then true else nil -- 교환 불가(강화권으로 별을 올린 장비 — 2026-11-25 · items.luau Items.bound)
@@ -134,6 +138,8 @@ function Market.boardOf(row: any): string?
 		return nil
 	elseif it.item then
 		return if Items.goods(it.item).tab == "use" then "u" else "e"
+	elseif Gem.is(it) then
+		return "r_" .. tostring(it.who) -- 룬(직업마다 — S792)
 	elseif it.slot == "weapon" then
 		return "w_" .. tostring(it.who)
 	end
@@ -155,6 +161,7 @@ function Market.cats()
 	if #ACC > 0 then
 		table.insert(out, { id = "acc", name = ACC_NAME, weapon = false, acc = true })
 	end
+	table.insert(out, { id = "gem", name = Gem.W.name, weapon = false, gem = true }) -- 룬(2026-12-16 S792 — 무기처럼 직업을 고른다)
 	table.insert(out, { id = "use", name = D.BAG.tabs[2], weapon = false })
 	table.insert(out, { id = "etc", name = D.BAG.tabs[3], weapon = false })
 	return out
@@ -167,6 +174,8 @@ end
 function Market.catBoard(cat: string, class: string, part: string?): string
 	if cat == "weapon" then
 		return "w_" .. class
+	elseif cat == "gem" then
+		return "r_" .. class -- 룬(S792)
 	elseif cat == "use" then
 		return "u"
 	elseif cat == "etc" then
@@ -195,6 +204,9 @@ function Market.boards(): { string }
 			table.insert(out, "a_" .. slot)
 		end
 	end
+	for _, id in CLASSES.order do
+		table.insert(out, "r_" .. id) -- 룬(S792)
+	end
 	table.insert(out, "u")
 	table.insert(out, "e")
 	return out
@@ -207,7 +219,7 @@ function Market.isBoard(key: any): boolean
 		return true
 	end
 	local kind, rest = string.match(key, "^(%a)_(%w+)$")
-	if kind == "w" then
+	if kind == "w" or kind == "r" then -- (r = 룬 — S792)
 		return CLASSES.classes[rest] ~= nil
 	elseif kind == "a" and rest ~= "weapon" then
 		for _, slot in SLOT_IDS do

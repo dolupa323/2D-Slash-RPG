@@ -5,6 +5,7 @@
 --                fails(잇달아 떨어진 횟수), broken(부서져 흔적만 남았는가) }
 local D = require(script.Parent.Parent.data["items.generated"])
 local N = require(script.Parent.Parent.config.numbers)
+local Gem = require(script.Parent.gem) -- 룬(2026-12-16 S792): 가방의 장비 탭에 놓이지만 장비가 아니다 — 저장 줄 · 이름 · 검사는 sim/gem.luau의 것으로
 
 local POWER = N.data.POWER
 local E = D.ENHANCE
@@ -41,6 +42,11 @@ function Items.slot(id: string)
 	return SLOT[id]
 end
 
+-- 룬인가(2026-12-16 S792 — sim/gem.luau): 장비의 셈(장착 · 강화 · 옵션 · 분해 · 판매 · 되살리기)은 룬을 받지 않는다
+function Items.isGem(it: any): boolean
+	return Gem.is(it)
+end
+
 function Items.isArmor(id: string): boolean
 	return ARMOR[id] == true
 end
@@ -56,6 +62,9 @@ end
 
 -- 상점에 팔 때의 값(헐값 — 공방 js/lune/design/items.js의 SELL · gearSell과 같은 셈). 장비: 그 단계 몬스터 한 마리의 달돈 x (무기 · 그 밖의 몫 — D.SELL) x 20% — 성능과 별은 값에 들어가지 않는다
 function Items.sellPrice(it): number
+	if Gem.is(it) then
+		return 0 -- (룬은 상점에 팔지 않는다 — Bag.sell이 막는다)
+	end
 	local mult = if it.slot == "weapon" then D.SELL.weapon else D.SELL.other
 	return math.max(1, math.floor(D.SELL.rate * mult * N.killMoney(it.stage) + 1e-9))
 end
@@ -135,6 +144,9 @@ end
 
 -- 저장된 것 · 받은 것의 꼴이 맞는가
 function Items.valid(it: any): boolean
+	if Gem.is(it) then
+		return Gem.valid(it) -- (룬 — 2026-12-16 S792)
+	end
 	if typeof(it) ~= "table" or not SLOT[it.slot] then
 		return false
 	end
@@ -158,7 +170,7 @@ end
 
 -- 같은 장비인가(부서진 것을 되살릴 때 쓴다): 부위 · 단계 · 무기라면 직업
 function Items.same(a, b): boolean
-	return a.slot == b.slot and a.stage == b.stage and a.who == b.who and a.u == b.u
+	return a.slot ~= "gem" and a.slot == b.slot and a.stage == b.stage and a.who == b.who and a.u == b.u -- (룬은 되살리기의 재료가 아니다 — S792)
 end
 
 -- 낄 수 있는 레벨(사냥 장비는 단계가 곧 레벨이다)
@@ -177,6 +189,9 @@ function Items.material(stage: number): string
 end
 
 function Items.baseName(it): string
+	if Gem.is(it) then
+		return Gem.D.words.name -- 「룬」(S792)
+	end
 	if it.slot == "weapon" then
 		return D.KINDS[it.who]
 	end
@@ -184,6 +199,9 @@ function Items.baseName(it): string
 end
 
 function Items.name(it): string
+	if Gem.is(it) then
+		return Gem.name(it) -- 「Lv.3 룬」(2026-12-16 S792)
+	end
 	local u = it.u and UNIQUE[it.u]
 	if u then
 		-- 이름 붙은 장비(보스 — 2026-10-27). 성능을 굴려 받는 것(보스 주화 — roll)은 사냥 장비처럼 앞에 성능(「빼어난 화심 창」 · 보통은 이름만)
@@ -430,7 +448,10 @@ end
 --  { 부위, 단계, 성능, 별, 직업(무기 — 아니면 ""), 잇단 실패, 부서짐(1 · 0), 이름표(보스의 이름 붙은 장비 — 2026-10-27), 추가 옵션(2026-11-07 — Items.packEx) }
 --  이름표가 없으면 8째는 비우고(추가 옵션이 있으면 false — 줄에 빈 데가 없게), 추가 옵션이 없으면 9째를 비운다
 function Items.packRow(it)
-	local row = { it.slot, it.stage, it.q, it.star, it.who or "", it.fails or 0, if it.broken then 1 else 0 }
+	if Gem.is(it) then
+		return Gem.packRow(it) -- 룬의 줄(2026-12-16 S792 — 같은 자리: 1째 "gem" · 2째 레벨 · 5째 직업 · 8째 스킬 · 10째 잠금 · 11째 교환 불가)
+	end
+	local row ={ it.slot, it.stage, it.q, it.star, it.who or "", it.fails or 0, if it.broken then 1 else 0 }
 	if it.u then
 		row[8] = it.u
 	end
@@ -786,6 +807,9 @@ function Items.goodsDust(id: any, n: number): number?
 end
 
 function Items.dismantle(it): number
+	if Gem.is(it) then
+		return 0 -- (룬은 분해하지 않는다 — Bag.dismantle이 막는다 · S792)
+	end
 	-- Lv.10부터는 적어도 1(분해했는데 0이 나오지 않게 — 공방의 dismantleDust와 같은 셈)
 	return math.max(if it.stage >= 10 then 1 else 0, round(D.DUST.dismantle * (it.stage / 10) ^ 3 + D.DUST.back / 100 * Items.starDust(it.stage, it.star)))
 end

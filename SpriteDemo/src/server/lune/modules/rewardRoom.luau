@@ -228,21 +228,49 @@ function Ops.world.boxSettle(room, opt: any?)
 			end
 		end
 	end
+	-- 그 사람만의 것(룬 — 2026-12-16 S792 · Weekly.boxLeft의 own): 그 사람이 받을 사람 가운데 있으면 그 사람에게(없으면 — 이미 떠나 제 몫을 받았다)
+	for _, o in left.own or {} do
+		for _, s in takers do
+			if s.hero.id == o.owner then
+				World.gemPay(s, o.item, hush(s))
+				break
+			end
+		end
+	end
 	bx.gone = bx.gone or {}
 	for _, s in takers do
 		bx.gone[s.hero.id] = true -- (모두 받았다 — 화면의 남은 사람 목록에서도 빠진다)
 	end
 end
 
+-- 주간 보스의 룬 하나를 그 사람의 가방에(2026-12-16 S792 — 방이 닫힐 때 · 먼저 떠날 때 줍지 않은 제 룬). 가방의 장비 탭이 가득 차면 넣지 못한다(소비 아이템과 같다 — 알린다)
+function Ops.world.gemPay(s, it, quiet: boolean?)
+	local Gem = require(lune.sim.gem)
+	if Bag.add(s.hero, it) then
+		s.dirty = true
+		if not quiet then
+			sendBag(s)
+			fire("WeekPay", s.player, { gem = Gem.view(it) })
+		end
+	elseif not quiet then
+		fire("WeekPay", s.player, { gemShort = Gem.view(it) })
+	end
+end
+
 -- 그 사람의 몫(share = { dust, money, goods = { { id, n } … } } — Weekly.boxLeft · boxShare)을 넣는다. 가방에 들지 않는 소비 아이템은 넣지 못한다(전과 같다 — 화면에 알린다).
 --  quiet = 알리지 않는다(게임을 끄며 · 캐릭터 고르기로 · 서버가 닫히며 — 넣은 것은 곧 저장된다)
 function Ops.world.boxPay(s, share, quiet: boolean?)
-	if share.dust <= 0 and share.money <= 0 and #share.goods == 0 then
+	if share.dust <= 0 and share.money <= 0 and #share.goods == 0 and #(share.gems or {}) == 0 then
 		return
 	end
 	local h = s.hero
 	h.dust += share.dust
 	h.money += share.money
+	-- 그 사람의 룬(2026-12-16 S792 — Weekly.boxShare의 gems: 먼저 떠난 사람이 줍지 않은 제 룬 · 상자를 열기 전이면 그 사람 몫으로 굴린 것.
+	--  boxLeft의 items(줍지 않은 장비 — 받을 사람 가운데 하나에게만: boxSettle)와 이름이 달라야 한다 — 같으면 모두에게 한 번씩 들어간다)
+	for _, it in share.gems or {} do
+		World.gemPay(s, it, quiet)
+	end
 	-- 줍지 않은 소비 아이템(2026-10-28): 사람마다 가방에 들어가는 만큼 · 못 받은 것은 알린다
 	local got = {}
 	for _, g in share.goods do
@@ -289,7 +317,7 @@ function Ops.world.boxLeave(s, key: string, quiet: boolean?)
 		World.boxSettle(room, { extra = s, quiet = quiet })
 		return
 	end
-	local share = require(lune.sim.weekly).boxShare(room, room.lootRng or room.rng)
+	local share = require(lune.sim.weekly).boxShare(room, room.lootRng or room.rng, h) -- (h = 그 사람의 룬 — S792)
 	bx.gone = bx.gone or {}
 	bx.gone[h.id] = true
 	bx.changed = true -- (남은 사람들의 화면: 방에 남은 받을 사람 목록이 바뀌었다)
@@ -322,7 +350,7 @@ function Ops.world.clearLeave(s, key: string, quiet: boolean?)
 	Weekly.startBox(broom, wk.boss, wk.mode, { [h.id] = true }, wk.mul, wk.test)
 	broom.heroes = { h } -- (하드의 화심 장비 = 이 사람의 직업으로 — Weekly.openBox)
 	if others then
-		World.boxPay(s, Weekly.boxShare(broom, broom.lootRng or broom.rng), quiet)
+		World.boxPay(s, Weekly.boxShare(broom, broom.lootRng or broom.rng, h), quiet) -- (h = 그 사람의 룬 — S792)
 	else
 		World.boxSettle(broom, { extra = s, quiet = quiet })
 	end

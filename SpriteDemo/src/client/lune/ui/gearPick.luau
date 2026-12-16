@@ -113,7 +113,7 @@ end
 -- 장비를 눌렀다: 들고 있으면 그만두고 그 장비의 옵션 재설정 창을 연다 → true. 들고 있지 않거나 장비가 아니면 false(들고 있는 채)
 --  (부서진 장비도 연다 — 창이 「재설정」을 끄고 까닭을 보인다: cubeWindow canRoll)
 function GearPick.take(it, open: (string, any) -> ()): boolean
-	if GearPick.tool == nil or typeof(it) ~= "table" or it.id == nil or it.slot == nil then
+	if GearPick.tool == nil or typeof(it) ~= "table" or it.id == nil or it.slot == nil or it.slot == "gem" then -- (룬은 옵션 재설정이 없다 — S792)
 		return false
 	end
 	GearPick.tool = nil

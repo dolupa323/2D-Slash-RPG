@@ -129,6 +129,9 @@ if RAID_LV then
 	for _, mode in { "normal", "hard" } do
 		local m = table.clone(B[mode])
 		m.lv, m.hp = RAID_BOSSLV or (RAID_LV[mode] + 2), 1e6 -- (LUNE_RAID_BOSSLV — 그 레벨의 보스로: 2026-11-03 Lv.150 용암 거인)
+		if RAID_SHARE and RAID_LV[mode] < m.need then
+			m.need = RAID_LV[mode] -- (LUNE_RAID_SHARE로 1차(Lv.1 ~ 29)의 스킬 몫을 잴 때만 — 들어가는 레벨을 그 레벨로 낮춘다 · 2026-12-16 S792 룬)
+		end
 		B[mode] = m
 		local wk = COMBAT.mobs[B.id].story.week -- (방의 보스는 이 표에서 레벨 · 체력을 읽는다 — sim/room.luau)
 		local w2 = table.clone(wk[mode])
@@ -898,6 +901,19 @@ local function fight(classes: { string }, mode: string, holds: { [string]: strin
 	local t0, tl = nil, {} -- (LUNE_RAID_TL: 보스를 칠 수 있게 된 첫 때 · 그때부터 초마다 들어간 피해)
 	local m, room = bossIn(key)
 	assert(m, "보스가 없다")
+	-- (LUNE_RAID_SHARE: 그 타를 낸 스킬마다 보스에게 들어간 피해 — room.noteSkill = 보스 기록의 스킬 몫과 같은 이름 · 룬의 전투력 몫을 재는 표 · 2026-12-16 S792)
+	local share = if RAID_SHARE and #hands == 1 then {} else nil
+	if share then
+		local dm0 = room.damageMob
+		room.damageMob = function(self, mob, dmg, ...)
+			if mob.def and mob.def.boss and t > warm and dmg > 0 then
+				local k = self.gemKey or self.noteSkill -- (표식 · 그림자 분신은 그것을 남긴 스킬의 몫 — 룬이 곱하는 것과 같다: sim/room.luau Room:gemMul)
+				local sid = if typeof(k) == "string" then k else "etc"
+				share[sid] = (share[sid] or 0) + math.min(dmg, math.max(0, mob.hp))
+			end
+			return dm0(self, mob, dmg, ...)
+		end
+	end
 	while if RAID_TL then (t0 == nil or t - t0 < secs - 1e-9) else t < total do
 		m, room = bossIn(key)
 		local now = World.now
@@ -943,10 +959,14 @@ local function fight(classes: { string }, mode: string, holds: { [string]: strin
 			m.hp = hold
 		end
 	end
-	local out = { dps = dealt / secs, maxHp = m and m.maxHp or 0, heroes = {}, by = by, total = dealt, hand = hands[1], tl = tl }
+	local out = { dps = dealt / secs, maxHp = m and m.maxHp or 0, heroes = {}, by = by, total = dealt, hand = hands[1], tl = tl, share = share }
+	if share then
+		room.damageMob = nil -- (방의 것으로 돌린다)
+	end
 	for i, e in ps do
 		local h = e.s.hero
 		out.heroes[i] = { class = h.class, power = Hero.power(h), uses = hands[i].uses, filler = hands[i].plan.filler }
+		out.job = h.job
 		out.skills = table.clone(h.skills)
 	end
 	for _, e in ps do
@@ -1119,6 +1139,28 @@ for _, mode in (if RAID_MODE then { RAID_MODE } elseif RAID_EXPERT and RAID_ONLY
 			table.sort(parts)
 			print(("[RAID]    %s Lv.%d/%d · 한 번 %.2f초(빈 방) · 한 번의 피해 %.0f = 설계의 %.2f배 | 몫: %s"):format(f, lv, def.max, Caster.profile(f, 0).time, per, per / one, table.concat(parts, " · ")))
 		end
+	end
+	if RAID_ONLY and RAID_SHARE then
+		-- [SHARE] 직업 차수 | 스킬 몫%(높은 차례 · 0.1% 아래는 뺀다) — 룬의 전투력 몫(design/gem.js의 SHARE에 옮긴다)
+		local best = result[mode].solo[RAID_ONLY]
+		local sh, all = best and best.share or {}, 0
+		for _, d in sh do
+			all += d
+		end
+		local rows = {}
+		for id, d in sh do
+			if d / math.max(1, all) >= 0.001 then
+				table.insert(rows, { id = id, p = d / math.max(1, all) * 100 })
+			end
+		end
+		table.sort(rows, function(a, b)
+			return a.p > b.p
+		end)
+		local parts = {}
+		for _, e in rows do
+			table.insert(parts, ("%s=%.1f"):format(e.id, e.p))
+		end
+		print(("[SHARE] %s job=%d lv=%d | %s"):format(RAID_ONLY, best and best.job or 0, (RAID_LV and RAID_LV[mode]) or m0.need, table.concat(parts, " ")))
 	end
 	if RAID_ONLY then
 		continue -- (그 직업 혼자만 — 파티 · 검사는 건너뛴다)

@@ -2094,6 +2094,18 @@ function Room:bossMul(hero, mob): number
 	end
 	return (if typeof(bm) == "number" and bm > 0 then bm else 1) * buff
 end
+-- 룬의 배수(2026-12-16 S792 — sim/gem.luau): 그 타를 낸 스킬(key · 없으면 self.gemKey · self.noteSkill)에 낀 룬의 「피해 +%」 → 1 + p/100. 룬이 없으면 1.
+--  모든 타가 Room:strike를 지나며 한 번 곱한다(사냥 · 보스 모두). 맞힌 목록(landed)에는 보스 보정처럼 이것도 나눈 피해를 적는다 — 그 피해에서 나가는 덧타가 두 번 곱하지 않게.
+--  표식 · 그림자 분신은 그것을 남긴 스킬의 룬을 따른다(self.gemKey — Room:popMark · Room:cloneAfter가 적는다: 보스 기록의 몫 noteSkill은 그대로 「표식」 · 「그림자 분신」)
+function Room:gemMul(hero, key: any?): number
+	local fx = hero and hero.gemFx
+	if not fx then
+		return 1
+	end
+	local k = key or self.gemKey or self.noteSkill
+	local p = if typeof(k) == "string" then fx[Kit.base(k)] else nil
+	return if p then 1 + p / 100 else 1
+end
 function Room:strike(hero, mob, dmg: number, fromX: number, mates, out, extra, lines: number?, crit): (boolean, number)
 	-- 기믹의 졸개(불씨 폭탄 · 가짜 두목 — 체력 1): 맞으면 되날아가거나 그을음으로 터진다 · 경험치 · 물건 · 숫자 없음(sim/thiefgim.luau)
 	if mob.gimAdd and not mob.hpAdd then
@@ -2135,7 +2147,7 @@ function Room:strike(hero, mob, dmg: number, fromX: number, mates, out, extra, l
 	-- 직업마다의 보스 보정(2026-11-07 사용자 "보스 dps 밸런스가 안맞는데 … 밸런스를 똑바로 잡아야해" — 공방 combat.js의 RULES.bossClass):
 	--  잘하는 사람의 손(리퍼의 사신화 가동 · 살라맨더의 강화판까지 — 시험 104 LUNE_RAID_EXPERT)으로 잰 보스 딜을 고르게 하는 배수. 보스에게만(사냥 · 기믹의 졸개는 그대로) ·
 	--  차수마다 다르다(배열의 hero.job째 — 4차에만 있는 것(사신 각성 · 백열 …)이 있어 2차 · 3차 레이드의 차이가 Lv.150과 다르다)
-	local bm = self:bossMul(hero, mob)
+	local bm = self:bossMul(hero, mob) * self:gemMul(hero) -- (룬 — 위 Room:gemMul · 2026-12-16 S792)
 	if bm ~= 1 then
 		dmg = math.max(1, math.floor(dmg * bm + 0.5))
 	end
@@ -2720,8 +2732,9 @@ function Room:mark(hero, mob, out, dmg: number?, killed: ((any) -> ())?)
 	local core = KIT.riven.core
 	local base = (dmg or 0) * (core.pop or 0) * Kit.scale(hero, "core")
 	if base > 0 then
+		local src = self.gemKey or self.noteSkill -- 표식을 남긴 스킬(룬 — Room:gemMul · 2026-12-16 S792)
 		self:later(hero, POP_AT, function(res)
-			self:popMark(hero, mob, base, res, killed)
+			self:popMark(hero, mob, base, res, killed, src)
 		end)
 	end
 	for i = #out.hits, 1, -1 do
@@ -2739,12 +2752,13 @@ function Room:poisoned(hero, mob): boolean
 end
 
 -- 표식 하나가 터진다: 중독된 적이면 깊은 표식(3차)만큼 세다 · 표식 공명(3차) = 둘레 reson도트의 중독된 다른 적도 그 세기의 resonShare
-function Room:popMark(hero, mob, base: number, res, killed: ((any) -> ())?)
+--  src = 그 표식을 남긴 스킬(룬은 그 스킬의 것을 곱한다 — Room:gemMul · 보스 기록의 몫은 「표식」 그대로)
+function Room:popMark(hero, mob, base: number, res, killed: ((any) -> ())?, src: any?)
 	if not hero.alive or not alive(mob) then
 		return
 	end
-	local noteWas = self.noteSkill -- 보스 기록의 스킬 몫 = 표식
-	self.noteSkill = "rv_mark"
+	local noteWas, gemWas = self.noteSkill, self.gemKey -- 보스 기록의 스킬 몫 = 표식
+	self.noteSkill, self.gemKey = "rv_mark", src
 	local mates = self.matesOf and self.matesOf(hero)
 	local deep, ds = Passives.get(hero, "deep")
 	local dmg = base * (if deep and self:poisoned(hero, mob) then 1 + deep.deep * ds else 1)
@@ -2760,7 +2774,7 @@ function Room:popMark(hero, mob, base: number, res, killed: ((any) -> ())?)
 			end
 		end
 	end
-	self.noteSkill = noteWas
+	self.noteSkill, self.gemKey = noteWas, gemWas
 end
 
 -- 그 사람이 그 졸개에 남긴 표식의 수(없으면 0)
@@ -2915,7 +2929,7 @@ function Room:skillHit(hero, hit, x: number, y: number, dir: number, scale: numb
 				if not dead and (hit.stun or 0) > 0 and not mob.def.boss and not dojo and (mob.bind or 0) <= 0 then
 					mob.stun = math.max(mob.stun or 0, hit.stun) -- 넘어뜨린다: 보통 적만(충격파 — 끝까지 모아 친 대지 강타 · 2026-10-28)
 				end
-				table.insert(landed, { mob = mob, dmg = dealt / self:bossMul(hero, mob), dead = dead }) -- (보스 보정을 나눈 피해 — 덧타가 두 번 곱하지 않게: Room:bossMul)
+				table.insert(landed, { mob = mob, dmg = dealt / (self:bossMul(hero, mob) * self:gemMul(hero)), dead = dead }) -- (보스 보정 · 룬을 나눈 피해 — 덧타가 두 번 곱하지 않게: Room:bossMul · Room:gemMul)
 			end
 		end
 	end
@@ -2956,12 +2970,13 @@ function Room:cloneAfter(hero, landed, o)
 	end
 	local marks = o.mark and hero.class == "riven" and Kit.level(hero, "core") > 0
 	local fromX, fromY = o.x - o.dir * 13, o.y - 12
+	local src = o.src or self.gemKey or self.noteSkill -- 분신이 따라 친 스킬(룬은 그 스킬의 것 — Room:gemMul · 2026-12-16 S792)
 	self:later(hero, after, function(res)
 		if not hero.alive then
 			return -- 쓰러진 사람의 늦은 타는 치지 않는다(Caster:strike와 같다)
 		end
-		local noteWas = self.noteSkill
-		self.noteSkill = "rv_clone"
+		local noteWas, gemWas = self.noteSkill, self.gemKey
+		self.noteSkill, self.gemKey = "rv_clone", src
 		for _, l in landed do
 			if alive(l.mob) then
 				self:proc(hero, l.mob, l.dmg * (share - twin), "clone", fromX, fromY, o.mates, res, { i = 0 })
@@ -2976,7 +2991,7 @@ function Room:cloneAfter(hero, landed, o)
 				end
 			end
 		end
-		self.noteSkill = noteWas
+		self.noteSkill, self.gemKey = noteWas, gemWas
 	end)
 end
 
@@ -3359,6 +3374,25 @@ function Room:lootFor(hero, mob)
 			end
 		end
 	end
+	-- 룬(2026-12-16 S792 — sim/gem.luau · 공방 design/gem.js drop): 사냥터의 보통 몬스터(mob) · 스토리 보스(boss — 주간 보스는 상자가 따로 준다: Weekly.openBox).
+	--  그 사람의 직업의 스킬로 · 드롭률 패스 · 쿠폰 · 쓰러진 벌칙 · 룬의 저주가 곱해진다(dropMul). 이벤트 사탕과 같은 난수(장비 · 재료의 난수 차례를 바꾸지 않게)
+	if not mob.afk and not mob.gimAdd and not mob.add and not mob.wave then
+		local kind = nil
+		if mob.boss then
+			if not self.weeklyMode and not self.scene.gboss and not self.scene.dojo then
+				kind = "boss"
+			end
+		elseif Room.huntRoom(self.scene) then
+			kind = "mob"
+		end
+		if kind then
+			self.eventRng = self.eventRng or Random.new(((self.keySeed or 0) + os.time() + 31) % 2147483629)
+			local gem = require(script.Parent.gem).rollDrop(self.eventRng, hero.class, kind, dropMul) -- (room.luau의 지역 이름이 한도에 가까워 여기서 부른다)
+			if gem then
+				table.insert(out, self:addDrop({ kind = "gear", item = gem, amount = 1 }, self:dropX(mob, #out + 1), mob.y, hero.id))
+			end
+		end
+	end
 	return out
 end
 
@@ -3422,7 +3456,7 @@ function Room.dropView(d, now: number?)
 	return view
 end
 function Room.dropBase(d)
-	return { id = d.id, kind = d.kind, goods = d.goods, amount = d.amount, x = d.x, y = d.y, name = d.name, icon = d.icon, item = if d.item then { slot = d.item.slot, stage = d.item.stage, q = d.item.q, star = d.item.star, who = d.item.who, u = d.item.u } else nil,
+	return { id = d.id, kind = d.kind, goods = d.goods, amount = d.amount, x = d.x, y = d.y, name = d.name, icon = d.icon, item = if d.item then { slot = d.item.slot, stage = d.item.stage, q = d.item.q, star = d.item.star, who = d.item.who, u = d.item.u, g = d.item.g, lv = d.item.lv } else nil, -- (g · lv = 룬의 스킬 · 레벨 — 2026-12-16 S792)
 		fromX = d.fromX, fromY = d.fromY, delay = d.delay, popT = d.popT, share = d.share, nopet = d.nopet, rare = d.rare } -- (rare = 드문 것 — 화면이 금빛 기둥을 세운다 · sim/weekly.luau Weekly.isRare · 2026-12-04)
 end
 
