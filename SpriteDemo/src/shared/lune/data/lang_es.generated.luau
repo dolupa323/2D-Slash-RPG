@@ -10052,7 +10052,7 @@ return {
 		["여럿이 나눠 가진 명령서의 조각. 도장 자리는 찢겨 나갔다."] = "Un trozo de órdenes partidas entre muchos. La parte del sello ha sido arrancada.",
 		["대검 집안의 옛 칼 제단"] = "Viejo Altar de Espadas de la Familia del Mandoble",
 		["대검 집안의 옛 칼 제단에게서 나온다"] = "Hecho en el Viejo Altar de Espadas de la Familia del Mandoble",
-		["한 달 전 수비대가 쫓겨난 뒤로 밤마다 낯선 불이 켜진다네."] = "Desde que expulsaron a la Guarnición hace un mes, cada noche arden allí luces extrañas.",
+		["수비대가 쫓겨난 뒤 한 달째 밤마다 낯선 불이 켜지네."] = "Desde que expulsaron a la Guarnición, hace un mes que cada noche arden allí luces extrañas.",
 		["…등불이 꺼지면 대영주님이 화를 내세요."] = "…El Gran Señor se enfada si los faroles se apagan.",
 		["수문이 닫힌 뒤로 아랫마을은 빗물 우물로 버텨 왔소."] = "Desde que se cerró la compuerta, la Ciudad Baja ha aguantado con pozos de agua de lluvia.",
 		["올해는 그마저 말라 가오."] = "Este año, hasta esos se están secando.",

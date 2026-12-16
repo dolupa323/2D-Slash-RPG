@@ -10324,7 +10324,6 @@ return {
 		["여럿이 나눠 가진 명령서의 조각. 도장 자리는 찢겨 나갔다."] = "A scrap of orders split among many. The part with the seal has been torn away.",
 		["대검 집안의 옛 칼 제단"] = "The Greatsword Family's Old Blade Altar",
 		["대검 집안의 옛 칼 제단에게서 나온다"] = "Made at the Greatsword Family's Old Blade Altar",
-		["한 달 전 수비대가 쫓겨난 뒤로 밤마다 낯선 불이 켜진다네."] = "Ever since the Garrison was driven out a month ago, strange lights burn there every night.",
 		["…등불이 꺼지면 대영주님이 화를 내세요."] = "…The Grand Lord gets angry if the lanterns go out.",
 		["수문이 닫힌 뒤로 아랫마을은 빗물 우물로 버텨 왔소."] = "Since the floodgate closed, the lower town has lived on rainwater wells.",
 		["올해는 그마저 말라 가오."] = "This year even those are drying up.",
@@ -10369,5 +10368,6 @@ return {
 		["대검 집안"] = "Greatsword Family",
 		["대검 집안 옛 사당"] = "The Greatsword Family's Old Shrine",
 		["@map 대검 집안 옛 사당"] = "Greatsword Hall",
+		["수비대가 쫓겨난 뒤 한 달째 밤마다 낯선 불이 켜지네."] = "For a month now, since the Garrison was driven out, strange lights have burned there every night.",
 	},
 }
