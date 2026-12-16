@@ -168,7 +168,8 @@ end
 -- 24점 그림을 아이템 칸에 그대로 쓰는 장비(2026-12-15 S764 — 사용자 "24점으로 아이템창에 넣으면되잖아 그냥 비율맞춰서 넣으면되는건데"):
 --  흑빙 · 흑풍 · 홍엽 장비 27개. 그림의 자리(크기)는 다른 장비와 같고, 속만 24점 그림(화면 틀의 그림 판 — 25색으로 몰지 않은 색)
 --  (2026-12-16 S792 룬 gem1 ~ gem10도 — 레벨마다 보석의 색이 달라 25색으로 몰면 레벨이 섞인다)
-local PIC_ITEMS = { "u_frostcoin_", "u_windcoin_", "u_leafcoin_", "gem" }
+--  (2026-12-17 S794 이름 붙은 보스 장신구 16개 u_acc_* — 사용자 "다 다른 아이템인데" · 부위의 공용 그림 acc_* 대신 제 그림)
+local PIC_ITEMS = { "u_frostcoin_", "u_windcoin_", "u_leafcoin_", "gem", "u_acc_" }
 local function itemPic(name: string): { number }?
 	for _, head in PIC_ITEMS do
 		if string.sub(name, 1, #head) == head then
