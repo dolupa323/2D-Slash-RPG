@@ -846,7 +846,9 @@ local skills = {
 		moon(g, nil)
 		wave(g, g.fwd(-14), -g.dir, false) -- 뒤로도 작은 파도(2026-11-19 사용자 "2,3차 라인 사냥기 개선을 해서 조금 사냥을 편하게" — 등 뒤의 적을 놓치지 않는다 · 몫은 수정을 지난 둘째 파도와 같다)
 	end } } } },
-	{ id = "mn_smash", key = "S", ground = true, shot = 0.72, segs = { { clip = "smash", fps = 18, ev = { [11] = function(g)
+	-- moveOut(보스기 셋 — 내려찍기 · 월광선 · 월광 대참 · 2026-12-16 S791 디스코드 제보 "보스기 사용이후 딜레이땜에 검모드에서 보스기는 쓰지도못하는상황이라 월광대참이후 이동가능까지의 딜레이만 줄여주실수있나요"):
+	--  그 구간의 마지막 타의 장을 지나면 ←→ · 뛰기로 남은 거두는 동작을 끊고 바로 움직인다(화면 client/lune/boot.luau kitMoveOut). 다음 기술은 원래 동작이 끝나는 때까지 기다린다 — 딜은 그대로
+	{ id = "mn_smash", key = "S", ground = true, shot = 0.72, segs = { { clip = "smash", fps = 18, moveOut = true, ev = { [11] = function(g)
 		local x, y, tone, dir = g.fwd(30), g.y, g.tone, g.dir
 		g.fx.slash(g.fwd(6), g.y - 4, dir, 46, 120, -10, tone, { thick = 8, life = 0.26 })
 		g.fx.ring(x, y, 4, 34, tone)
@@ -907,7 +909,7 @@ local skills = {
 		end
 		g.shake(1, 0.1)
 	end } } } },
-	{ id = "mn_ray", key = "D", shot = 0.52, segs = { { clip = "thrust", fps = 14, ev = { [6] = function(g)
+	{ id = "mn_ray", key = "D", shot = 0.52, segs = { { clip = "thrust", fps = 14, moveOut = true, ev = { [6] = function(g)
 		ray(g)
 		moon(g, nil)
 	end } } } },
@@ -1018,7 +1020,7 @@ local skills = {
 		end
 	end } } } },
 	{ id = "mn_divide", key = "F", ground = true, shot = 0.7, segs = { -- 무거운 2연격: 크게 내려베고, 이어 누르면 크게 휩쓴다
-		{ clip = "smash", fps = 18, ev = { [11] = function(g) -- 내려베기: 세로로 큰 초승달 + 앞으로 갈라지는 땅 · 수정에서도 세로 검기
+		{ clip = "smash", fps = 18, moveOut = true, ev = { [11] = function(g) -- 내려베기: 세로로 큰 초승달 + 앞으로 갈라지는 땅 · 수정에서도 세로 검기 (moveOut: 이어 누르지 않았으면 — 위 mn_smash)
 			local tone, x = g.tone, g.fwd(26)
 			g.fx.slash(g.fwd(4), g.y - 6, g.dir, 56, 125, -18, tone, { thick = 15, life = 0.3 })
 			g.fx.cut(g.fwd(50), g.y - 1, 70, 0, tone, { th = 3, life = 0.4 })
@@ -1030,7 +1032,7 @@ local skills = {
 				g.hitAt(c.x, c.y, 16, 44, 6, { proc = true })
 			end)
 		end } },
-		{ clip = "spin", fps = 15, needPress = true, ev = { [6] = function(g) -- 휩쓸기: 좌우로 뻗는 큰 초승달 둘 · 수정 둘레에 고리
+		{ clip = "spin", fps = 15, needPress = true, moveOut = true, ev = { [6] = function(g) -- 휩쓸기: 좌우로 뻗는 큰 초승달 둘 · 수정 둘레에 고리
 			local tone = g.tone
 			g.fx.slash(g.x, g.y - 9, g.dir, 54, -40, 60, tone, { thick = 13, life = 0.28 })
 			g.fx.slash(g.x, g.y - 9, -g.dir, 54, -40, 60, tone, { thick = 13, life = 0.28 })

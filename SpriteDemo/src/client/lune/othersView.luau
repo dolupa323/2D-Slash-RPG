@@ -190,7 +190,12 @@ local function kitDef(skillId: string)
 				local fps = s.fps or 14
 				local loops = s.loop or s.hold or s.charge or s.till
 				local time = if s.loop then s.dur elseif s.hold then s.max or 3 elseif s.charge then (to - from + 1) / fps + 1 elseif s.till then s.max or 1.5 else (to - from + 1) / fps
-				segs[i] = { clip = s.clip, from = from, to = to, fps = fps, time = time, next = true, loops = loops == true, loopFrom = s.loopFrom or from }
+				-- hitF = 그 구간의 마지막 타의 장 · moveOut = 그 장을 지나 움직이면 거두는 동작을 끊는 구간(무니의 보스기 — 내 화면 boot.luau kitMoveOut과 같다 · 2026-12-16 S791)
+				local hitF = -1
+				for f in s.ev or {} do
+					hitF = math.max(hitF, f)
+				end
+				segs[i] = { clip = s.clip, from = from, to = to, fps = fps, time = time, next = true, loops = loops == true, loopFrom = s.loopFrom or from, moveOut = s.moveOut == true and not loops, hitF = hitF }
 			end
 			def = { type = "cast", segs = segs }
 		end
@@ -244,6 +249,11 @@ function Others:update(now: number, party)
 				else
 					o.act, act = nil, nil
 				end
+			end
+			-- 그 사람이 마지막 타 뒤에 움직였다: 남은 거두는 동작을 끊고 걷는 · 뛰는 모습으로(무니의 보스기 — 위 kitDef의 moveOut · 2026-12-16 S791).
+			--  자리 알림 사이(0.1초)에는 움직임이 0.25초 이어지는 것으로 본다(아래 run · jump와 같다). 이어 누른 다음 구간은 서버가 Act로 다시 알린다
+			if act and segDef.moveOut and segDef.from + math.floor(t * segDef.fps) > segDef.hitF and math.max(o.moveT or -9, o.airT or -9) > act.t0 + (segDef.hitF - segDef.from + 1) / segDef.fps then
+				o.act, act = nil, nil
 			end
 			if act then
 				local f = segDef.from + math.floor(t * segDef.fps)

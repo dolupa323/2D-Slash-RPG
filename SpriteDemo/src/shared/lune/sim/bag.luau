@@ -678,26 +678,53 @@ function Bag.dismantle(h, id: any): (number?, string?)
 	return dust
 end
 
--- 물약 · 귀환 주문서를 분해한다(2026-10-27): 그 탭의 그 칸에서 n개 → 받은 달가루(못 했으면 nil · 까닭). 받는 달가루가 0이면 하지 않는다(작은 물약은 14개부터)
+-- 그 탭에서 그 물건의 잠기지 않은 묶음을 모두 더한 수(분해할 수 있는 수 — 2026-12-16 S791 사용자: 「한번에 200개씩 하니까 답답해요 총 갯수에서 얼마나 분해하는지 설정할수있게」)
+function Bag.goodsFree(h, tab: string, item: any): number
+	local n = 0
+	for _, s in (h[tab] or {}) :: { any } do
+		if s and s.item == item and not s.lock then
+			n += s.n
+		end
+	end
+	return n
+end
+
+-- 물약 · 귀환 주문서를 분해한다(2026-10-27): 그 탭의 그 칸을 눌러 n개 → 받은 달가루(못 했으면 nil · 까닭). 받는 달가루가 0이면 하지 않는다(작은 물약은 14개부터)
+--  (2026-12-16 S791: n은 그 칸의 묶음을 넘어도 된다 — 같은 물건의 잠기지 않은 다른 칸들까지 합친 수까지. 누른 칸에서 먼저 덜고, 모자라면 뒤 칸부터 던다 · 잠긴 칸은 건드리지 않는다)
 function Bag.dismantleGoods(h, tab: any, slot: any, n: any): (number?, string?)
 	if (tab ~= "use" and tab ~= "etc") or not whole(slot, 1, Bag.size(h)) or not whole(n, 1, 1e6) then
 		return nil, "가방에 없는 물건이다"
 	end
 	local s = h[tab][slot]
-	if not s or s.n < n then
+	if not s then
 		return nil, "가진 것이 모자란다"
 	elseif s.lock then
 		return nil, Bag.LOCKED
+	elseif Bag.goodsFree(h, tab, s.item) < n then
+		return nil, "가진 것이 모자란다"
 	end
-	local dust = Items.goodsDust(s.item, n)
+	local item = s.item
+	local dust = Items.goodsDust(item, n)
 	if dust == nil then
 		return nil, "분해할 수 없는 물건이다"
 	elseif dust < 1 then
 		return nil, "더 많이 분해해야 달가루가 나온다"
 	end
-	s.n -= n
-	if s.n <= 0 then
-		h[tab][slot] = false
+	local left = n
+	local function take(i: number)
+		local t = h[tab][i]
+		if left > 0 and t and t.item == item and not t.lock then
+			local k = math.min(left, t.n)
+			t.n -= k
+			left -= k
+			if t.n <= 0 then
+				h[tab][i] = false
+			end
+		end
+	end
+	take(slot)
+	for i = #h[tab], 1, -1 do
+		take(i)
 	end
 	h.dust += dust
 	return dust

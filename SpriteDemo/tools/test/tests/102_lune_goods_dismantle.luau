@@ -69,6 +69,26 @@ expect(got == nil, "없는 칸")
 got = Bag.dismantleGoods(h, "use", p1, 1.5)
 expect(got == nil, "수는 정수만")
 
+-- ③-2 여러 칸을 한꺼번에(2026-12-16 S791 사용자: 「한번에 200개씩 하니까 답답해요 총 갯수에서 얼마나 분해하는지 설정할수있게」): 한 칸 200개 묶음 셋 + 50 · 잠긴 칸 하나
+for i = 1, Bag.size(h) do
+	h.use[i] = false
+end
+h.dust = 0
+h.use[1] = { item = "scroll_return", n = 200 }
+h.use[2] = { item = "potion1", n = 30 }
+h.use[3] = { item = "scroll_return", n = 200 }
+h.use[4] = { item = "scroll_return", n = 200, lock = true }
+h.use[5] = { item = "scroll_return", n = 50 }
+eq(Bag.goodsFree(h, "use", "scroll_return"), 450, "분해할 수 있는 귀환 주문서 = 잠기지 않은 칸의 합 450(잠긴 200은 빼고)")
+got, why = Bag.dismantleGoods(h, "use", 3, 451)
+expect(got == nil and h.use[3].n == 200 and h.dust == 0, "합보다 많이는 못 한다(잠긴 칸은 세지 않는다) — " .. tostring(why))
+got, why = Bag.dismantleGoods(h, "use", 3, 300)
+eq(got, Items.goodsDust("scroll_return", 300), "300개를 한 번에 — 받는 달가루는 300개 몫 그대로 · " .. tostring(why))
+expect(h.use[3] == false and h.use[5] == false and h.use[1] and h.use[1].n == 150, "누른 칸(200)을 먼저 비우고 모자란 100은 뒤 칸부터(50 → 첫 칸에서 50) — 첫 칸 150 남음")
+expect(h.use[4].n == 200 and h.use[4].lock and h.use[2].n == 30, "잠긴 칸 · 다른 물건은 그대로")
+got = Bag.dismantleGoods(h, "use", 4, 1)
+expect(got == nil, "잠긴 칸을 눌러서는 분해하지 않는다")
+
 -- ④ 귀환 주문서 드롭
 local rare
 for _, r in D.RARE or {} do

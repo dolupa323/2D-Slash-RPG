@@ -1014,6 +1014,26 @@ local function kitFrame(sk): number
 	local lf = s.loopFrom or from
 	return if f <= to then f else lf + ((f - to - 1) % (to - lf + 1))
 end
+-- 거두는 동작을 움직여 끊을 수 있는가(2026-12-16 S791 — 무니의 보스기 셋: kits/mooni.luau의 moveOut · 디스코드 제보 "월광대참이후 이동가능까지의 딜레이만 줄여주실수있나요").
+--  그 구간의 마지막 타의 장을 지났고(그 다음 장부터 — 서버의 타가 먼저 나가게) · 이어지는 구간이 없거나 이어 누르지 않았으면 → 원래 동작이 끝나기까지 남은 진짜 초. 아니면 nil
+--  (그 전에는 마지막 타 뒤에도 내려찍기 0.33초 · 월광선 0.57초 · 월광 대참 0.33초 / 휩쓸기 0.47초 동안 제자리에 서 있었다)
+local function kitMoveOut(sk): number?
+	local s = sk.s
+	if not s.moveOut or s.loop or s.hold or s.charge or s.till then
+		return nil
+	end
+	local nextS = sk.kdef.segs[sk.seg + 1]
+	if nextS and (not nextS.needPress or sk.pressed) then
+		return nil
+	end
+	local evs = s.evs or {}
+	local hit = if #evs > 0 then evs[#evs][1] else -1
+	if (s.from or 0) + math.floor(sk.t * (s.fps or 14)) <= hit then
+		return nil
+	end
+	local haste = if s.fixed then 1 else math.max(state.haste, 0.01) -- (stepKit과 같은 빠르기 — 공격 속도 버프면 남은 동작도 그만큼 짧다)
+	return math.max(0, Caster.segTime(state.who, s) - sk.t) / haste
+end
 
 local function startKit(id: string, seg: number, lv: number?)
 	local kdef = Kitset.skill(id)
@@ -1377,6 +1397,10 @@ local function trySkill(id: string, action: string?)
 			state.lastTry = if more then nil else "busy" -- (아래 skillBuf: 이어 누르는 구간이 없으면 기억해 두었다가 쓸 수 있게 되는 장에 나간다)
 			return
 		end
+		if not kdef.instant and (state.skillHold or 0) > state.clock then
+			state.lastTry = "busy" -- 거두는 동작을 움직여 끊었다: 원래 동작이 끝나는 때까지(위 kitMoveOut — 2026-12-16 S791)
+			return
+		end
 		if (state.cds[id] or 0) > state.clock then
 			return
 		end
@@ -1446,6 +1470,10 @@ local function trySkill(id: string, action: string?)
 			return
 		end
 		state.lastTry = if def.type == "move" then nil else "busy" -- (아래 skillBuf)
+		return
+	end
+	if (state.skillHold or 0) > state.clock then
+		state.lastTry = if def.type == "move" then nil else "busy" -- 거두는 동작을 움직여 끊었다: 대쉬도 원래 동작이 끝나는 때까지(서버가 그때까지 받지 않는다 — 위 kitMoveOut · 2026-12-16 S791)
 		return
 	end
 	if (state.cds[id] or 0) > state.clock then
@@ -2023,6 +2051,16 @@ local function step()
 	end
 
 	local mx = Input.axis()
+	-- 거두는 동작을 움직여 끊는다(위 kitMoveOut — 2026-12-16 S791): ←→를 누르고 있거나 뛰기를 누르면 이 걸음부터 걷고 뛴다(아래 「기술 중이 아닐 때」의 길 — 그 뛰기도 그대로).
+	--  다음 기술(뛰기 · 걷기가 아닌 것)은 원래 동작이 끝나는 때(state.skillHold)까지 기다린다 — 서버도 그때까지 다음 기술을 받지 않는다(sim/caster.luau Caster:busy)
+	if state.skill and state.skill.kit and (mx ~= 0 or Input.peek("jump")) and not state.dead then
+		local left = kitMoveOut(state.skill)
+		if left then
+			state.skillHold = state.clock + left
+			state.skill = nil
+			clearPips()
+		end
+	end
 	local sk = state.skill
 	local input
 	if sk and sk.kit then

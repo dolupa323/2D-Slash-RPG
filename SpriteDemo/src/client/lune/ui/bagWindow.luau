@@ -301,6 +301,8 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 		local hi = CountPick.hi(kind, entry.n)
 		if kind == "store" then
 			hi = math.min(hi, Bag.storeRoomInView(bag, entry.item))
+		elseif kind == "dismantleGoods" then
+			hi = math.max(hi, Bag.goodsFree(bag, tabKey, entry.item)) -- 분해는 같은 물건의 잠기지 않은 칸을 모두 합친 수까지(2026-12-16 S791 — 처음 수는 그대로 누른 칸의 묶음)
 		end
 		if hi < 1 then
 			if kind == "store" then
@@ -314,6 +316,7 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 			icon = def.icon,
 			name = def.name,
 			hi = hi,
+			n = if kind == "dismantleGoods" then math.min(entry.n, hi) else nil,
 			gainEach = if kind == "sell" then def.sell else nil,
 			gainDust = if kind == "dismantleGoods" then function(n: number): number
 				return Items.goodsDust(entry.item, n) or 0

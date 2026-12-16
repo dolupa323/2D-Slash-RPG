@@ -171,6 +171,11 @@ function Input.take(action: string): boolean
 	return was
 end
 
+-- 누른 순간인가(읽어도 지우지 않는다 — 기술의 거두는 동작을 뛰기로 끊을 때: 그 뛰기는 이어지는 걸음이 Input.take로 그대로 읽어 뛴다 · 2026-12-16 S791)
+function Input.peek(action: string): boolean
+	return pressed[action] == true
+end
+
 function Input.axis(): number
 	return (if held.right then 1 else 0) - (if held.left then 1 else 0)
 end
