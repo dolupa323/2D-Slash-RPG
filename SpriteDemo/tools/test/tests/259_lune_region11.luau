@@ -169,7 +169,7 @@ do
 			routes += 1
 		end
 	end
-	eq(routes, 4, "11지역을 오가는 탈것은 갈바람의 비행선 둘 + 너울의 비행선 둘(단풍골 마을 ↔ 금물결 도시 — 2026-12-16 S790)뿐")
+	eq(routes, 2, "11지역을 오가는 탈것은 그 둘뿐")
 	-- 바람개비 마을의 높새(구름다리 승강장으로)는 그대로다
 	local back = Voyage.route("r10t", "r10conductor")
 	expect(back ~= nil and back.to == "r6st" and back.closed == nil, "바람개비 마을의 높새는 그대로 구름다리 승강장으로")

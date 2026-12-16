@@ -167,26 +167,6 @@ local function graphOf(sc)
 			end
 		end
 	end
-	-- 사다리(2026-12-16 S790 — 12지역 금물결 도시의 층과 그리핀 탑은 사다리로만 오른다): 사다리 바닥에 서서 ↑를 눌러 꼭대기의 발판에 서는지 게임의 식(P.step)으로 돌려 본다.
-	--  올랐으면 바닥 → 꼭대기 · 꼭대기 → 바닥(↓로 잡고 내려온다 — 같은 길) 둘 다 길로 센다. 그 전의 시험은 사다리를 보지 않았다(다른 맵의 사다리 곁에는 뛰어 오르는 길도 있었다).
-	for _, l in sc.ladders or {} do
-		local from = landed(sc, l.x, l.bottom)
-		if from ~= nil and edges[from] then
-			local body = { x = l.x, y = l.bottom, vx = 0, vy = 0, ground = true }
-			for _ = 1, 1200 do
-				sims += 1
-				P.step(sc, body, { mx = 0, up = true }, DT)
-				if not body.climb and body.ground and body.y <= l.top then
-					break
-				end
-			end
-			local to = if body.y == l.top and body.ground then landed(sc, body.x, body.y) else nil
-			if to ~= nil and edges[to] then
-				edges[from][to] = true
-				edges[to][from] = true
-			end
-		end
-	end
 	return edges, start
 end
 
