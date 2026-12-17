@@ -6106,7 +6106,7 @@ return {
 			steps = {
 				{ ["type"] = "visit", mob = false, only = false, name = "단풍골 마을", n = 1, pct = 100, icon = false, item = false, spot = false, place = false, act = false, x = false, y = false, up = false, at = "r11t", npc = false },
 			},
-			offer = { "구름 밑 깊은 산골짜기의 소문을 들었소.", "옛 칼을 지키는 노인이 거기 산다 하오.", "…우리처럼 무언가를 지키는 사람일지도 모르오.", "바람개비 마을 부두의 비행선이 이제 골짜기로 내려간다 하오.", "선장 갈바람에게 가 보시오." },
+			offer = { "구름 밑 깊은 산골짜기의 소문을 들었소.", "옛 칼을 지키는 노인이 거기 산다 하오.", "…우리처럼 무언가를 지키는 사람일지도 모르오.", "바람개비 마을 비행선이 이제 골짜기로 내려간다 하오.", "선장 갈바람에게 가 보시오." },
 			wait = { "바람개비 마을 부두의 갈바람에게 가시오." },
 			done = { "어서 와요. 단풍골 마을이에요.", "나는 갈바람. 비행선을 몰아요.", "요즘 골짜기에 왕도 사람들이 와서", "나무를 벤대요. 벌목단이라나.", "마을 일은 촌장 홍엽 어르신께 물어요." },
 			reward = { xp = 28513587, money = 62000, potions = 0, scrolls = 0, open = false, job = false, gear = false, store = 0 },

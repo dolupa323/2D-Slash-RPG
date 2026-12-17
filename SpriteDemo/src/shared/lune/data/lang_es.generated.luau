@@ -8991,7 +8991,7 @@ return {
 		["다섯 집안 가운데 남은 하나를 말해 주겠소."] = "Te hablaré de la última de las Cinco Familias.",
 		["검의 집안 — 골짜기로 내려간 사람들이오."] = "La Familia de la Espada: los que bajaron al valle.",
 		["구름 밑 깊은 산골짜기에 산다 들었소."] = "Dicen que viven en un hondo valle de montaña, bajo las nubes.",
-		["바람개비 마을 부두의 비행선이 이제 골짜기로 내려간다 하오."] = "Dicen que la aeronave del muelle de la Aldea Molinete ya baja al valle.",
+		["바람개비 마을 비행선이 이제 골짜기로 내려간다 하오."] = "Dicen que la aeronave del muelle de la Aldea Molinete ya baja al valle.",
 		["선장 갈바람에게 가 보시오."] = "Ve a ver al capitán Galbaram.",
 		["바람개비 마을 부두의 갈바람에게 가시오."] = "Ve a ver a Galbaram al muelle de la Aldea Molinete.",
 		["어서 와요. 단풍골 마을이에요."] = "Bienvenido. Esta es la Aldea Valdearce.",
