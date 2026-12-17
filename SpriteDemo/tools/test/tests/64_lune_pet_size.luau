@@ -36,5 +36,26 @@ stage.scale = 3
 expect(math.abs(Sprite.sizeOn(0.6) - 2 / 3) < 1e-9, "720p(배율 3): 한 점 2화소(0.67배)")
 stage.scale = 1.8
 eq(Sprite.sizeOn(0.6), 0.6, "폰(소수 배율 1.8): 그대로")
+-- 2026-12-18 S798g: 2배 이상의 소수 배율(PC 최대화 창 약 4.68배 · 1440p 창 6.67배 · 768p 노트북 3.56배 · 태블릿)도 한 점이 정수 화소
+for _, k in { 2.5, 3.56, 4.68, 5.4, 6.67 } do
+	stage.scale = k
+	for _, p in RIDE.pets do
+		local c = CHARS.chars[p.id]
+		local s = Sprite.sizeOn(c.size)
+		local px = k * s
+		expect(math.abs(px - math.floor(px + 0.5)) < 1e-9, ("%s: 소수 배율 %.2f에서 한 점 %.3f화소 — 정수여야"):format(p.id, k, px))
+		local tall = (c.oy - c.clips.idle.frames[1][7]) * s
+		expect(tall <= HERO + (if BIGGER_OK[p.id] then 1 else 0), ("%s: 소수 배율 %.2f에서 키 %.1f점 — 영웅(%d점)보다 크면 안 됨"):format(p.id, k, tall, HERO))
+	end
+	for _, m in RIDE.mounts do
+		local c = CHARS.chars[m.id]
+		if c and c.size and c.size ~= 1 then
+			local px = k * Sprite.sizeOn(c.size)
+			expect(math.abs(px - math.floor(px + 0.5)) < 1e-9, ("%s: 소수 배율 %.2f에서 한 점 %.3f화소 — 정수여야"):format(m.id, k, px))
+		end
+	end
+end
+stage.scale = 4.68
+expect(math.abs(Sprite.sizeOn(0.4) * 4.68 - 2) < 1e-9, "PC 최대화 창(4.68배): 0.4배 펫 = 한 점 2화소(전: 1.87화소 — 찌그러짐)")
 stage.scale = 5
 eq(Sprite.sizeOn(1), 1, "크기 1은 그대로")
