@@ -907,6 +907,72 @@ function WM.worldLinks()
 	end
 	return out
 end
+-- 대륙 그림 위의 길(2026-12-17 S795 — 대륙 그림을 실제 지도로 다시 그리며 · 사용자 "메이플 월드맵처럼 실제 대륙처럼 보여야해 진짜 지도처럼 그래야 뭘타고 간다는게 체감이되잖아"):
+--  자료 = D.world.routes(공방 design/journey.js WORLDVIEW.routes — 문 · 탈것 하나로 이어진 지역의 짝 · kind = 탈것 · via = 꺾는 점)
+--  → { { a, b, kind, pts = { 자리 a, 꺾는 점…, 자리 b } } … } · 두 끝이 다 「세계」 보기에 나오는 지역인 것만 · 자료가 없으면 빈 표(그때는 그 전처럼 그림만)
+--  탈것마다의 점줄(제가 정한 것): 걸어서 = 흰 점 5점마다 · 배 = 하늘빛 7점마다 · 수문의 배(강) = 하늘빛 5점마다 · 비행선 = 민트 6점마다 · 별고래 = 금빛 6점마다 · 모래배 = 모래빛 6점마다
+WM.ROUTE_STYLE = {
+	walk = { color = "text", step = 5 },
+	ship = { color = "tier3", step = 7 },
+	boat = { color = "tier3", step = 5 },
+	air = { color = "accent", step = 6 },
+	whale = { color = "gold", step = 6 },
+	sand = { color = "tier4", step = 6 },
+}
+function WM.worldRoutes()
+	local W = D.world
+	local out = {}
+	if not (W and W.routes) then
+		return out
+	end
+	local open = {}
+	for _, rid in WM.worldRegions() do
+		open[rid] = true
+	end
+	for _, r in W.routes do
+		local a, b = W.spots[r.a], W.spots[r.b]
+		if open[r.a] and open[r.b] and a and b then
+			local pts = { a }
+			for _, v in r.via or {} do
+				table.insert(pts, v)
+			end
+			table.insert(pts, b)
+			table.insert(out, { a = r.a, b = r.b, kind = r.kind, pts = pts })
+		end
+	end
+	return out
+end
+-- 꺾인 줄 위의 점들(2x2 점의 왼쪽 위 자리): step 점마다 하나 — 꺾는 곳에서 끊기지 않게 이어서 센다.
+--  skip = 비워 둘 네모들 { { x, y, w, h } … }(지역의 누르는 칸 · 이름표 — 풍경과 글을 가리지 않게 · 둘레 2점도 비운다)
+WM.ROUTE_CLEAR = 2
+function WM.routeDots(pts, step: number, skip)
+	local out = {}
+	local carry = step / 2
+	local m = WM.ROUTE_CLEAR
+	for i = 1, #pts - 1 do
+		local ax, ay, bx, by = pts[i][1], pts[i][2], pts[i + 1][1], pts[i + 1][2]
+		local len = math.sqrt((bx - ax) ^ 2 + (by - ay) ^ 2)
+		if len >= 1 then
+			local d = carry
+			while d <= len do
+				local x, y = ax + (bx - ax) * d / len, ay + (by - ay) * d / len
+				local hidden = false
+				for _, r in skip or {} do
+					if x >= r[1] - m and x < r[1] + r[3] + m and y >= r[2] - m and y < r[2] + r[4] + m then
+						hidden = true
+						break
+					end
+				end
+				if not hidden then
+					table.insert(out, { math.floor(x) - 1, math.floor(y) - 1 })
+				end
+				d += step
+			end
+			carry = d - len
+		end
+	end
+	return out
+end
 -- 세계 보기의 칸들: { { id, name, x, y, levels(「Lv.1~26」 · 없으면 「마을」), fit, here(내가 있는 지역), goal(가야 할 곳이 있는 지역), party(그 지역의 파티원 수), img(그림의 이름 — 없으면 nil) } … }
 --  goalRegion = 가야 할 곳의 지역(없으면 nil) · partyScenes = 파티원들의 장면({ 장면 … })
 function WM.worldTiles(level: number, sceneKey: any, goalRegion: any, partyScenes: any)

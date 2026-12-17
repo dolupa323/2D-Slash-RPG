@@ -758,12 +758,16 @@ do
 	local scrolls = {} -- 세로로 스크롤하는 칸들(세계 보기 — 2026-12-11 S720)
 	local made = 0
 	local partyDots = 0 -- 파티원의 금빛 점(2026-10-18)
+	local worldKids = {} -- 세계 보기의 판(「World」)에 바로 놓인 것들(대륙 그림 위의 길 점 — 2026-12-17 S795)
 	local function frame(name: string?, parent)
 		made += 1
 		if name == "Party" then
 			partyDots += 1
 		end
 		local f = { Name = name or "Frame", ZIndex = 1, parent = parent, Size = { X = { Offset = 7 }, Y = { Offset = 9 } } }
+		if parent and parent.Name == "World" then
+			table.insert(worldKids, f)
+		end
 		function f:Destroy()
 			self.destroyed = true
 		end
@@ -888,7 +892,72 @@ do
 			expect(ASSETS3[W and W.img or ""] ~= nil, "대륙 그림이 올라가 있다")
 			local sc = scrolls[#scrolls]
 			expect(sc ~= nil and not sc.destroyed and sc.view == WM.ART_H and sc.contentH == (W and W.size and W.size.h), "세계 보기: 틀(256) 안에서 그림 높이만큼 세로로 스크롤한다")
-			eq(sc and sc.CanvasPosition.Y, 0, "초승달 마을에 있으면 맨 위(초승 고개는 첫 줄)")
+			-- (2026-12-17 S795 — 대륙 그림을 실제 지도로 다시 그렸다: 초승 고개는 남서쪽 바다의 섬 = 그림의 아래쪽. 그 전에는 「맨 위(첫 줄)」였다)
+			local function wantY(rid: string): number?
+				local s = W and W.spots[rid]
+				return s and math.clamp(s[2] - W.zone[2] / 2 + math.floor((W.zone[2] + WM.WORLD.plateH) / 2) - WM.ART_H / 2, 0, W.size.h - WM.ART_H)
+			end
+			local want1 = wantY("r1")
+			expect(want1 ~= nil and sc ~= nil and math.abs(sc.CanvasPosition.Y - want1) <= 1, ("초승달 마을에 있으면 초승 고개가 보이게 연다(%s · 바라는 %s)"):format(tostring(sc and sc.CanvasPosition.Y), tostring(want1)))
+			-- 대륙 그림 위의 길(2026-12-17 S795 — 사용자 "진짜 지도처럼 그래야 뭘타고 간다는게 체감이되잖아"): 길의 짝 = 문 · 탈것 하나로 이어진 지역의 짝(WM.worldLinks)과 하나도 다르지 않다 ·
+			--  탈것마다 점줄의 꼴이 있다 · 점은 그림 안 · 화면에 길의 점이 그려졌고 지역의 칸과 이름표 위에는 없다
+			do
+				local wantKey, got = {}, {}
+				local function key(a: string, b: string): string
+					return if a < b then a .. ">" .. b else b .. ">" .. a
+				end
+				for _, l in WM.worldLinks() do
+					wantKey[key(l[1], l[2])] = true
+				end
+				local outside = 0
+				for _, r in WM.worldRoutes() do
+					local k = key(r.a, r.b)
+					expect(wantKey[k] == true, "대륙 그림의 길은 실제로 이어진 짝: " .. k)
+					expect(not got[k], "길은 한 짝에 하나: " .. k)
+					got[k] = true
+					local st = WM.ROUTE_STYLE[r.kind]
+					expect(st ~= nil, "탈것의 점줄이 있다: " .. k .. " " .. tostring(r.kind))
+					for _, d in WM.routeDots(r.pts, if st then st.step else 5, {}) do
+						if not (d[1] >= 0 and d[1] + 2 <= WM.ART_W and d[2] >= 0 and d[2] + 2 <= (W and W.size.h or 0)) then
+							outside += 1
+						end
+					end
+				end
+				for k in wantKey do
+					expect(got[k] == true, "이어진 짝마다 대륙 그림에 길이 있다: " .. k)
+				end
+				eq(outside, 0, "길의 점이 모두 그림 안에 있다")
+				local dotsOn, onZone = 0, 0
+				for _, f in worldKids do
+					if not f.destroyed and string.sub(f.Name, 1, 7) == "WRoute_" then
+						dotsOn += 1
+					end
+				end
+				expect(dotsOn > 100, "세계 보기에 길의 점이 그려졌다(" .. dotsOn .. ")")
+				-- 지역의 칸 위에는 점이 없다(점의 자리를 셈으로 다시 낸다 — 칸 = 자리 둘레 64x40)
+				local skip = {}
+				for _, rid in WM.worldRegions() do
+					local s = W and W.spots[rid]
+					if s then
+						table.insert(skip, { s[1] - W.zone[1] / 2, s[2] - W.zone[2] / 2, W.zone[1], W.zone[2] })
+					end
+				end
+				for _, r in WM.worldRoutes() do
+					for _, d in WM.routeDots(r.pts, WM.ROUTE_STYLE[r.kind].step, skip) do
+						for _, z in skip do
+							if d[1] + 2 > z[1] and d[1] < z[1] + z[3] and d[2] + 2 > z[2] and d[2] < z[2] + z[4] then
+								onZone += 1
+							end
+						end
+					end
+				end
+				eq(onZone, 0, "길의 점이 지역의 칸 위에 없다")
+				-- 꺾는 점 셈: 두 마디에 걸쳐도 점 사이가 같다(5점마다 · 꺾는 곳에서 끊기지 않는다)
+				local ds = WM.routeDots({ { 0, 0 }, { 7, 0 }, { 7, 20 } }, 5, {})
+				eq(#ds, 5, "꺾인 줄 27점 위에 5점마다 다섯")
+				eq(ds[2][1] + 1, 7, "둘째 점은 꺾는 곳(7, 0)")
+				eq(ds[3][2] + 1, 5, "셋째 점은 꺾은 뒤 5점")
+			end
 			expect(hits["Hit_r11"] ~= nil, "세계 보기: 단풍 계곡의 칸(넷째 줄)")
 			-- 사람이 스크롤해 둔 자리: 다시 그려도(파티원이 옮겼다 · 퀘스트가 바뀌었다 — view.refresh) 그대로
 			sc.CanvasPosition = Vector2.new(0, 40)
@@ -906,7 +975,7 @@ do
 			state.scene = "town"
 			hits["Hit_r1"]()
 			hits["tab:세계"]()
-			eq(scrolls[#scrolls].CanvasPosition.Y, 0, "초승달 마을로 돌아와 다시 열면 맨 위")
+			expect(math.abs(scrolls[#scrolls].CanvasPosition.Y - (want1 or -99)) <= 1, "초승달 마을로 돌아와 다시 열면 다시 초승 고개가 보이게")
 		end
 		eq(sideName(), WM.region("r1").name, "세계 보기: 오른쪽 글 칸은 내가 있는 지역")
 		hits["enter:Hit_r3"]()

@@ -424,7 +424,7 @@ function MapWindow.build(body: Frame, ctx, w: number, _h: number)
 			table.insert(scenes, m.scene)
 		end
 		local tiles = WM.worldTiles(level, ctx.scene(), goalRegion, scenes)
-		-- 대륙의 그림이 있으면(2026-11-19 — WM.worldArt · 올린 그림의 번호가 있을 때) 그 그림 위에: 지역마다 그 풍경의 자리에 누르는 칸과 이름표 · 길은 그림에 그려져 있다.
+		-- 대륙의 그림이 있으면(2026-11-19 — WM.worldArt · 올린 그림의 번호가 있을 때) 그 그림 위에: 지역마다 그 풍경의 자리에 누르는 칸과 이름표 · 길(2026-12-17 S795부터 — 탈것마다의 점줄 · 그 전에는 그림에 그려져 있었다).
 		--  없으면 지역 지도의 축소 그림을 칸으로 늘어놓는다(그 전의 모습)
 		local WA = WM.worldArt()
 		local artImg = if WA then ASSETS[WA.img] else nil
@@ -486,6 +486,20 @@ function MapWindow.build(body: Frame, ctx, w: number, _h: number)
 				end
 			end
 			plateX = WM.worldPlates(list, MapWindow.ART_W)
+			-- 지역 사이의 길(2026-12-17 S795 — 실제 지도로 다시 그린 대륙 그림 · WM.worldRoutes): 탈것마다 다른 색 · 다른 사이의 점줄.
+			--  그림의 강 · 그려 둔 배 · 비행선 · 별고래를 지나게 꺾는다(자료의 via) · 지역의 칸과 이름표 위에는 긋지 않는다(풍경과 글을 가리지 않게)
+			local skip = {}
+			for _, p in list do
+				local s = WA.spots[p.id]
+				table.insert(skip, { math.floor(s[1] - T.w / 2), math.floor(s[2] - T.h / 2), T.w, T.h })
+				table.insert(skip, { plateX[p.id], p.top, p.w, p.h })
+			end
+			for _, r in WM.worldRoutes() do
+				local st = WM.ROUTE_STYLE[r.kind] or WM.ROUTE_STYLE.walk
+				for _, d in WM.routeDots(r.pts, st.step, skip) do
+					Ui.box(group, d[1], d[2], 2, 2, C[st.color] or C.text).Name = "WRoute_" .. r.kind
+				end
+			end
 		end
 		local mineId = nil
 		local focusY = nil -- (스크롤할 때 처음 보여 줄 칸의 위 끝 — 내가 있는 지역 · 없으면 가야 할 지역)
