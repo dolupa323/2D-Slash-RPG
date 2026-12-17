@@ -4618,7 +4618,7 @@ return {
 		["다섯 집안"] = "The Five Families",
 		["오천 년 전, 다섯 용사는 저마다 집안을 남겼네."] = "Five thousand years ago, each of the five heroes left a family behind.",
 		["집안끼리는 서로 어디 사는지 모르게 흩어졌지. 하나가 들켜도 다 들키지 않게."] = "They scattered so none knew where the others lived. If one was found, the rest stayed hidden.",
-		["초승달 마을이 그 하나, 이 물별 마을이 또 하나일세."] = "Crescent Village is one. This Starwater Village is another.",
+		["초승달 마을은 가르침을 지켰고, 우리는 피를 지켰지."] = "Crescent Village kept the teachings. We kept the blood.",
 		["…낫의 용사의 흔적은 어디에도 없었어요."] = "...There was no trace of the Scythe Hero anywhere.",
 		["우리가 다 가지고 숨었으니까. 허허."] = "Because we took it all and hid. Heh heh.",
 		["자네 몸이 기술을 먼저 기억하는 것도 그 피 때문이야. 배우기 전부터 몸이 알지."] = "That's also why your body remembers skills first. The blood knows before you learn.",

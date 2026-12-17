@@ -1449,7 +1449,7 @@ return {
 		["오천 년 전, 다섯 용사는 저마다 집안을 남겼네."] = "Hace cinco mil años, cada uno de los cinco héroes dejó una familia atrás.",
 		["집안끼리는 서로 모르게 흩어졌지."] = "Las familias se dispersaron sin decirse adónde.",
 		["하나가 들켜도 다 들키지 않게."] = "Así, si encontraban a una, no encontrarían a las demás.",
-		["초승달 마을이 그 하나, 이 물별 마을이 또 하나일세."] = "La Aldea Creciente es una. Esta Aldea Aguaestrella es otra.",
+		["초승달 마을은 가르침을 지켰고, 우리는 피를 지켰지."] = "La Aldea Creciente guardó las enseñanzas; nosotros, la sangre.",
 		["…낫의 집안 이야기는 어디서도 듣지 못했어요."] = "...Nunca oí una palabra sobre la familia de la Guadaña en ninguna parte.",
 		["우리가 다 가지고 숨었으니까. 허허."] = "Porque lo recogimos todo y nos escondimos. Je, je.",
 		["자네 몸이 기술을 먼저 기억하지?"] = "Tu cuerpo recuerda primero las habilidades, ¿verdad?",
