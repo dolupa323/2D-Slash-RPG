@@ -374,8 +374,10 @@ local Rank = require(lune.sim.rank)
 CashServer.RANK_GIFTS = { { "max", "max2", "max3" }, { "max2", "max3" }, { "max3" } }
 -- Lv.200 랭킹 보상(2026-12-18 S804 사용자: "라이딩,의자 보상은 1,2,3등 줄거고 멋진라이딩,의자 설계해서 위엄있어야해 1,2,3,4,5 등 200렙 찍히자마자 정확하게
 --  지급되어야하고 누락있으면안된다"): [순위] = 받는 것의 free(탈것 Cash.MOUNT · 의자 data/chair.generated의 free가 그 이름인 것 — 모두). 순위 = Lv.200에 오른 차례의 세계 기록(titles.luau cap)
---  세 순위 모두 같은 「top200」(제가 정한 것 — 순위마다 다르게 하려면 여기만 바꾼다)
-CashServer.CAP_GIFTS = { { "top200" }, { "top200" }, { "top200" } }
+--  금 · 은 · 동(2026-12-19 S804e 사용자: "라이딩, 의자 지금 금색인부분이 금, 은 , 동 으로 만들면된다"): top200 = 금(황금 달빛 그리폰 · 황금 만월 왕좌) ·
+--  top200_2 = 은(실버 …) · top200_3 = 동(동색 …). 받는 것은 Lv.150 사슴(RANK_GIFTS)과 같은 길 — 1등 = 금 · 은 · 동 · 2등 = 은 · 동 · 3등 = 동
+--  (제가 정한 것 — 사슴 때 사용자의 "1위는 금은동 다주고 2위는 은 동 주고 3위는 동 주고"를 그대로). 고른 탈것이 없으면 앞의 것(1등 = 금)을 고른다
+CashServer.CAP_GIFTS = { { "top200", "top200_2", "top200_3" }, { "top200_2", "top200_3" }, { "top200_3" } }
 -- 순위 사슴(free = max · max2 · max3)의 이름표들(관리 창 「순위 사슴」 — 관리자가 모습을 본다)
 function CashServer.rankMounts(): { string }
 	local list = {}
