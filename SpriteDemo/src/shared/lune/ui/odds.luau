@@ -47,6 +47,12 @@ function Odds.box(boxId: string, cashView: any)
 			names[q.id] = q.name
 		end
 	end
+	-- 의자(2026-12-18 S799): 이름 뒤에 등급(레어 · 에픽 · 유니크 · 레전드리 — design/chair.js)
+	local CH = require(script.Parent.Parent.data["chair.generated"])
+	for _, q in CH.list do
+		local g = CH.grades[q.grade]
+		names[q.id] = if g then q.name .. " · " .. g.name else q.name
+	end
 	local boxName = boxId
 	for _, p in BM.products do
 		if p.id == boxId then

@@ -470,6 +470,51 @@ state.petOne = function(id: string, add: boolean)
 		cashInvoke(if add then "petAdd" else "petOff", id)
 	end)
 end
+-- 의자(2026-12-18 S799 — client/lune/chairView.luau · 서버 chairOps.luau): 앉기 · 일어나기 · 같이 앉기 · 내려 주기. 서버가 정하고 사람 목록(Who)으로 알린다
+--  내가 펴 둔 의자(화면이 아는 것 — 먼저 일어난 것까지 · 없으면 nil)
+state.myChair = function(): string?
+	local a = state.chairs and state.chairs.seatOf[state.myId]
+	if a and a.owner == state.myId and state.chairs.gone == nil then
+		return a.rec.id
+	end
+	return nil
+end
+-- 일어난다: 화면에서 먼저 내려서고(서버의 답을 기다리지 않는다) 서버에 알린다 — 움직이기 · 뛰기 · 기술 · 가방의 「일어나기」
+state.chairStand = function()
+	if state.chairs then
+		state.chairs:leave()
+	end
+	task.spawn(function()
+		pcall(Net.Invoke, "Cash", "chair", { a = "stand" })
+	end)
+end
+-- id = 그 의자(펴 둔 것이면 접는다) · say = 만화 액자의 대사(없으면 적는 칸을 연다 — 서버가 10자로 다듬고 로블록스 글 거르기를 거친다)
+state.toggleChair = function(id: string, say: string?)
+	if state.myChair() == id then
+		state.chairStand()
+		return
+	end
+	local q = require(script.Parent.chairView).BY[id]
+	if q and q.comic and say == nil then
+		Windows.open("cash", "comic:" .. id, true)
+		return
+	end
+	once(function()
+		cashInvoke("chair", { a = "open", id = id, d = if state.dir == -1 then -1 else 1, say = say })
+	end)
+end
+-- 남의 의자의 빈 자리에 같이 앉는다(↑ · 폰의 상호작용 단추)
+state.chairJoin = function(owner: any, k: number)
+	once(function()
+		cashInvoke("chair", { a = "join", owner = owner, seat = k })
+	end)
+end
+-- 내 의자에 같이 앉은 사람을 내려 준다(그 사람의 「캐릭터 정보」 창 — 그 사람은 1분 동안 내 의자에 다시 못 앉는다)
+state.chairKick = function(who: any)
+	once(function()
+		cashInvoke("chair", { a = "kick", who = who })
+	end)
+end
 -- 탄 채 대쉬(2026-11-03 사용자 "다른 로벅스 라이딩과 랭킹보상으로 지급된 라이딩에 대쉬 기능을 추가해 할로윈늑대는 대쉬 없고 … 지금은 탈것 타고 대쉬하면 탈것 내려지거든?
 --  그게아니라 탈것대쉬가 나가야하는거야"): 대쉬가 있는 탈것(ride.generated의 dash — 공방 design/ride.js)을 탄 채 직업의 대쉬 키(1차 대쉬)를 누르면 기술을 보내지 않고
 --  (서버가 내리지 않는다) 탈것이 보는 쪽으로 내달린다 — 지나간 자리에 탈것 · 탄 영웅의 잔상이 연달아(사용자 "샤샤샥처럼 그 탈것의 그림자가 연속적으로" — 처음의 줄무늬는 뺐다) ·
@@ -691,7 +736,13 @@ local function enterScene(key: string, x: number, y: number, room)
 	end
 	state.others = Others.new(state.view.heroLayer, state.over, state.myId, scene.ladders, scene) -- 사다리 위의 다른 사람은 오르기 동작으로(2026-10-16 밤) · 그 사람의 펫도 이 맵의 땅 위를 걷는다
 	state.others.graveLayer = state.view.graveLayer
-	state.others:setWho(if state.whoNext and state.whoNext.key == key then state.whoNext.roster else room.who or {}) -- (막이 닫히는 사이에 온 명단이 있으면 그것이 더 새 것 — 2026-12-12 S735)
+	state.others:setWho(if state.whoNext and state.whoNext.key == key then state.whoNext.roster else room.who or {})
+	-- 의자(2026-12-18 S799 — chairView.luau): 이 맵에 펴 둔 의자들 · 앉은 사람의 자리(다른 사람은 othersView가 그 자리에 그린다)
+	state.chairs = require(script.Parent.chairView).new(state.view.heroLayer, state.over, state.myId)
+	state.chairs:setWho(if state.whoNext and state.whoNext.key == key then state.whoNext.roster else room.who or {})
+	state.others.chairSeat = function(id, class, now)
+		return state.chairs:seat(id, class, now)
+	end -- (막이 닫히는 사이에 온 명단이 있으면 그것이 더 새 것 — 2026-12-12 S735)
 	state.whoNext = nil
 	state.grave = Grave.new(state.view.graveLayer) -- 내 비석(쓰러졌을 때만 보인다)
 	state.tag = Ui.tag(state.over, Others.tagText(if state.me then state.me.level else 1, state.myName), Ui.COLOR.text, 220, true, Others.levelText(if state.me then state.me.level else 1)) -- 판 바깥 왼쪽에 레벨(2026-10-21)
@@ -1226,7 +1277,13 @@ local function actKind(x: number, y: number): string?
 	elseif state.body and SCENES.scenes[state.sceneKey] and Wind.padAt(SCENES.scenes[state.sceneKey], state.body) then
 		return "wind" -- 날개 발판 위(2026-12-09 S698): 단추 = 「날아가기」(↑와 같은 길 — 위 wantUp)
 	end
-	local upKind = upNearest(x, y, false) -- (↑가 잡을 것과 같은 셈 — 가장 가까운 것: 2026-12-01)
+	local upKind, upAt = upNearest(x, y, false) -- (↑가 잡을 것과 같은 셈 — 가장 가까운 것: 2026-12-01)
+	if state.chairs and state.body and state.body.ground then
+		local owner, _, dist = state.chairs:freeSeatNear(x, y)
+		if owner and dist and (upAt == nil or dist < math.abs(upAt.x - x)) then
+			return "chair" -- 의자의 빈 자리 곁(2026-12-18 S799): 단추 = 「같이 앉기」(↑와 같은 길)
+		end
+	end
 	local vista = SCENES.scenes[state.sceneKey] and SCENES.scenes[state.sceneKey].vista
 	if upKind == "gate" or upKind == "warp" then
 		return "portal"
@@ -1699,7 +1756,18 @@ local function step()
 	end
 	-- 문 · 간이 포탈을 막 지나왔으면 portalCalm까지 다시 지나지 않는다(넘어오자마자 되돌아가지 않게 — 2026-11-09 · 1초는 제가 정한 것 · goScene · Warp가 세운다)
 	local calm = os.clock() < (state.portalCalm or 0)
-	local first = if wantUp then upNearest(body.x, body.y, calm) else nil -- 닿는 것들 가운데 가장 가까운 것의 가지(2026-12-01 — 위 upNearest)
+	local first, firstAt = nil, nil
+	if wantUp then
+		first, firstAt = upNearest(body.x, body.y, calm) -- 닿는 것들 가운데 가장 가까운 것의 가지(2026-12-01 — 위 upNearest)
+	end
+	-- 의자(2026-12-18 S799): 남의 의자의 빈 자리 곁에서 ↑ = 같이 앉기(문 · 간이 포탈 · 퀘스트의 자리 · 주민이 그 자리보다 가까우면 그것)
+	if wantUp and state.chairs and body.ground then
+		local owner, k, dist = state.chairs:freeSeatNear(body.x, body.y)
+		if owner and k and dist and (firstAt == nil or dist < math.abs(firstAt.x - body.x)) then
+			state.chairJoin(owner, k)
+			wantUp = false
+		end
+	end
 	local hop = wantUp and not calm and first == "warp" and state.view:warpNear(body.x, body.y)
 	if hop then
 		-- 간이 포탈: 서버가 같은 맵의 짝 자리로 옮기고 Warp로 알린다(막 없이 바로). 옮겨지기 전에 ↑를 거듭 누른 것은 보내지 않는다(0.6초 —
@@ -2051,6 +2119,10 @@ local function step()
 	end
 
 	local mx = Input.axis()
+	-- 의자(2026-12-18 S799): 앉아 있는 동안 ←→ · 뛰기를 누르거나 기술을 쓰면 일어난다 — 화면에서 먼저 내려서고 서버에 알린다(서버도 자리 보고 · 기술 · 맞음에서 일으킨다)
+	if state.chairs and state.chairs:sitting() and (mx ~= 0 or Input.peek("jump") or state.skill ~= nil or state.dead or body.climb ~= nil) then
+		state.chairStand()
+	end
 	-- 거두는 동작을 움직여 끊는다(위 kitMoveOut — 2026-12-16 S791): ←→를 누르고 있거나 뛰기를 누르면 이 걸음부터 걷고 뛴다(아래 「기술 중이 아닐 때」의 길 — 그 뛰기도 그대로).
 	--  다음 기술(뛰기 · 걷기가 아닌 것)은 원래 동작이 끝나는 때(state.skillHold)까지 기다린다 — 서버도 그때까지 다음 기술을 받지 않는다(sim/caster.luau Caster:busy)
 	if state.skill and state.skill.kit and (mx ~= 0 or Input.peek("jump")) and not state.dead then
@@ -2406,9 +2478,15 @@ local function draw(dt: number)
 	-- 몸을 그린다 — 버프가 입히는 모습까지(거신의 두 배 · 비치는 몸 · 실루엣 · 윤곽을 따라 도는 빛 · 얹는 색): cast.luau의 look
 	-- 탈것: 탄 동안 영웅은 서기 모습으로 앉는 자리에(사다리 위 · 기술 중 · 쓰러짐에는 탈것을 감추고 제 동작 그대로 — rideView.luau)
 	local hx, hy = body.x, body.y
+	-- 의자(2026-12-18 S799 — chairView.luau): 앉아 있으면 그 자리에 서기 모습으로 · 의자가 보는 쪽으로(앉은 동안 탈것은 감춘다 — 서버가 내린다)
+	local seatX, seatY, seatD = nil, nil, nil
+	if state.chairs and not state.dead and not sk then
+		seatX, seatY, seatD = state.chairs:seat(state.myId, state.who, state.now)
+	end
+	state.seatX = seatX -- (내 이름표를 그 자리 아래로)
 	if state.ride then
 		-- (맞음은 뺐다 — 2026-12-03 플레이어 제보 「쿠폰으로 받은 펫이 공격받으면 사라졌다 생겼다 해요」: 맞을 때마다 0.25초 탈것을 감추고 영웅을 땅에 세워 깜빡여 보였다. 이제 탄 채 맞은 깜빡임만)
-		local hide = body.climb ~= nil or sk ~= nil or state.dead
+		local hide = body.climb ~= nil or sk ~= nil or state.dead or seatX ~= nil
 		-- 내 펫은 떨어진 것에 닿으면 서버에 알린다(PetPick — 서버가 거리 · 주인을 확인하고 줍는다)
 		local rx, ry, rs = state.ride:update(state.now, dt, body.x, body.y, state.dir, math.abs(body.vx or 0) > 1, not body.ground, hide, state.fx and state.fx.drops, petPick)
 		state.actor.rideSize = rs -- 탄 동안 영웅을 작게(cast.luau의 look이 곱한다 · 내리면 nil)
@@ -2424,7 +2502,13 @@ local function draw(dt: number)
 			end
 		end
 	end
-	cast:look(me, state.sprite, poseClip, poseFrame, hx, hy, state.dir, alpha)
+	if seatX then
+		hx, hy = seatX, seatY
+		if not held then
+			poseClip, poseFrame = "idle", Sprite.frameAt(char, "idle", state.now, false)
+		end
+	end
+	cast:look(me, state.sprite, poseClip, poseFrame, hx, hy, seatD or state.dir, alpha)
 	state.drawX, state.drawY = hx, hy -- 몸을 그린 자리(탄 동안은 안장 위 — 채팅 말풍선이 이 머리 위에 뜬다: 2026-12-05)
 	-- 쓰러지는 동작이 끝나면 몸 대신 비석이 선다
 	local downFor = if state.dead then state.deadT - #char.clips.death.frames / char.clips.death.fps else -1
@@ -2501,6 +2585,21 @@ local function draw(dt: number)
 	VoyageView.update(dt)
 	VistaView.update(dt)
 	state.others:update(state.now, state.partySet)
+	if state.chairs then
+		state.chairs:update(state.now, function(uid)
+			if uid == state.myId then
+				return RideView.Z.me
+			end
+			local o = state.others.list[uid]
+			return if o then o.sprite.label.ZIndex else nil
+		end, CineView.hideTags())
+		-- PC: 같이 앉을 수 있는 빈 자리 곁이면 그 자리 위에 「↑ 같이 앉기」(폰은 상호작용 단추의 글 — actKind)
+		local owner, k = nil, nil
+		if not Touch.on and body.ground and not state.dead then
+			owner, k = state.chairs:freeSeatNear(body.x, body.y)
+		end
+		state.chairs:showHint(owner, k, CineView.hideTags())
+	end
 	-- 다른 사람들: 그 사람의 자리에서 그 사람의 기술의 이펙트가 돈다
 	-- 몸에 붙여 그리는 게이지(살라맨더의 열기 …)는 칭호를 단 사람이면 이름표 아래의 칭호 줄 밑으로(2026-10-28 사용자 "칭호에 게이지 겹치는문제"):
 	--  칭호 줄의 아래 끝 = 발밑에서 이름표를 띄운 만큼 + 이름표의 글 · 판 · 칭호와의 틈 + 칭호의 글(화면 틀의 점) → 지금의 배율(Stage.ratio)로 게임의 도트에
@@ -2546,7 +2645,7 @@ local function draw(dt: number)
 	end
 	-- 이름표(발밑): 모두 제 주인의 발밑 그 자리에 둔다 — 옮기지 않는다(사용자 2026-10-07: 내 이름이 주민 이름 아래로 밀려 내려가던 것).
 	--  겹치면 앞선 것만 보인다: 내 것 → 다른 사람들 → 주민 · 문 → 다친 졸개
-	local tags = { { x = Overlay.x(body.x) - math.floor(state.tag.Width / 2), y = Overlay.y(body.y) + Others.TAG_DOWN, w = state.tag.Width, frame = state.tag.Frame, move = true } }
+	local tags = { { x = Overlay.x(state.seatX or body.x) - math.floor(state.tag.Width / 2), y = Overlay.y(body.y) + Others.TAG_DOWN, w = state.tag.Width, frame = state.tag.Frame, move = true } }
 	for _, t in state.others:tags() do
 		t.move = true
 		table.insert(tags, t)
@@ -3835,6 +3934,14 @@ function Boot.start()
 			return state.myBubble
 		end
 		wctx.toggleNtag = state.toggleNtag -- 이름표 테두리(2026-11-10)
+		wctx.toggleChair = state.toggleChair -- 의자(2026-12-18 S799): 앉기 · 일어나기 · 만화 액자의 대사
+		wctx.myChair = state.myChair
+		wctx.chairKick = state.chairKick
+		-- 그 사람이 내 의자에 같이 앉아 있는가(「캐릭터 정보」 창의 「내려 주기」)
+		wctx.onMyChair = function(id: any): boolean
+			local a = state.chairs and state.chairs.seatOf[id]
+			return a ~= nil and a.owner == state.myId and id ~= state.myId and state.chairs.gone == nil
+		end
 		wctx.myNtag = function()
 			return state.myNtag
 		end

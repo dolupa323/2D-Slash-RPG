@@ -198,7 +198,7 @@ local function roster(key: string)
 		-- pet = 꺼내 둔 펫 · ride = 탄 탈것(2026-10-20 — 다른 사람의 화면도 같이 그린다)
 		local bm = s.acct and s.acct.bm
 		table.insert(list, { id = s.hero.id, name = s.name, class = s.hero.class, level = s.hero.level, pet = bm and bm.petOut or false, pets = if bm then Cash.petsOut(bm) else {}, ride = if s.riding and bm then bm.mount else false, look = s.hero.look, wskin = Cash.heroWskin(s.acct, s.hero), -- wskin = 그 캐릭터가 낀 캐시 무기(2026-11-03 — 전에는 계정의 것)
-			 dskin = bm and bm.dskin or false, bubble = bm and bm.bubble or false, ntag = bm and bm.ntag or false, title = s.hero.title or false, guild = s.hero.gname or false }) -- ntag = 장착한 이름표 테두리(2026-11-10) -- bubble = 장착한 말풍선 꾸밈(2026-11-07) -- dskin = 장착한 데미지 스킨(2026-10-29 — 그 사람이 때린 숫자의 모습) -- look = 무기 · 로브 색(염색 — 2026-10-22) · wskin = 장착한 캐시 무기(2026-10-23) · title = 단 칭호(2026-10-26)
+			 dskin = bm and bm.dskin or false, bubble = bm and bm.bubble or false, ntag = bm and bm.ntag or false, title = s.hero.title or false, guild = s.hero.gname or false, chair = require(script.Parent.chairOps).whoOf(s) }) -- chair = 펴 둔 의자 · 같이 앉은 자리(2026-12-18 S799 — sim/chair.luau Chair.whoOf) -- ntag = 장착한 이름표 테두리(2026-11-10) -- bubble = 장착한 말풍선 꾸밈(2026-11-07) -- dskin = 장착한 데미지 스킨(2026-10-29 — 그 사람이 때린 숫자의 모습) -- look = 무기 · 로브 색(염색 — 2026-10-22) · wskin = 장착한 캐시 무기(2026-10-23) · title = 단 칭호(2026-10-26)
 	end
 	return list
 end
@@ -571,6 +571,7 @@ end
 -- 그 사람을 그 장면(방)의 (x, y)에 둔다. 파티마다 따로 들어가는 장면이면 그 파티의 방으로 — 부른 쪽은 옮긴 뒤 s.scene을 쓴다(넘긴 key와 다를 수 있다)
 local function place(s, key: string, x: number, y: number, pushed: boolean?)
 	key = roomKeyFor(s, key)
+	require(script.Parent.chairOps).stand(s) -- 의자에서 일어난다(2026-12-18 S799 — 맵을 옮기거나 · 서버가 자리를 옮기면: 주인이면 의자가 접힌다)
 	if s.gbRun and s.scene and s.scene ~= key and World.gbossFinish and SCENES.base(s.scene) == "in_gboss" then
 		World.gbossFinish(s) -- (2026-11-24) left the guild boss room by any way (scroll, coach, summon, admin move): write the record first
 	end
@@ -1310,6 +1311,7 @@ local function leaveWorld(s)
 		end
 	end
 	local had, scene = s.hero ~= nil, s.scene
+	require(script.Parent.chairOps).stand(s) -- 의자에서 일어난다(2026-12-18 S799 — 캐릭터 고르기로)
 	if s.hero and scene and rooms[scene] then
 		forgetIn(rooms[scene], scene, s.hero) -- (캐릭터 고르기로 — 남은 늦은 타를 버린다)
 	end
@@ -1340,6 +1342,9 @@ function World.removePlayer(player)
 	local s = sessions[player]
 	sessions[player] = nil
 	byUser[player.UserId] = nil
+	if s then
+		pcall(require(script.Parent.chairOps).forget, s) -- 의자(2026-12-18 S799): 나간 사람은 일어나고(주인이면 접힌다) 표에서 빠진다 — 사람 목록은 그 방에 다시
+	end
 	task.spawn(require(script.Parent.adminCmd).gone, player.UserId) -- 모든 서버의 접속자 목록에서 뺀다(2026-11-12)
 	if s and s.macro then
 		pcall(require(script.Parent.macroGuard).board, s, os.time(), true) -- 「모든 계정」(위험 순위)에 마지막 점수를 남긴다(2026-11-12 — 나간 사람도 관리 창에서 본다)
@@ -1703,6 +1708,7 @@ local function onMove(player, x: number, y: number, dir: number, key: any)
 	if World.grounded(scene, x, y) then
 		s.groundAt = World.now -- 땅을 디뎠다(World.hoverStep이 본다 — 2026-11-19)
 	end
+	require(script.Parent.chairOps).moved(s, x, y) -- 의자: 앉은 곳에서 움직였으면 일어난다(2026-12-18 S799)
 	-- 달조각(2026-10-16 — 로스트아크의 모코코 씨앗): 닿으면 줍는다
 	if SHARD_SCENES[SCENES.base(s.scene)] then -- (2026-11-19 검토: 채널의 방 r2a1#c2도 그 맵 r2a1의 달조각 — 그 전에는 채널 2~5에서 달조각 · 숨은 이야기가 없었다)
 		local id = Bond.touchShard(hero.bond, SCENES.base(s.scene), x, y)
@@ -3236,6 +3242,9 @@ function World.stepRoom(key, room, dt: number)
 							s.hero.y = floor
 						end
 					end
+					if not e.soft then
+						require(script.Parent.chairOps).fight(s) -- 의자: 맞았다 · 쓰러졌다 → 일어나고 5초 동안 못 앉는다(2026-12-18 S799)
+					end
 					fire("Hurt", s.player, { dmg = e.dmg, hp = e.hp, from = e.from, dead = e.dead, x = if e.dead then s.hero.x else nil, y = if e.dead then s.hero.y else nil, soft = e.soft == true }) -- (soft = 맞은 것이 아니다: 검은 맥박이 핏줄로 마심 — 깜박임 · 맞는 동작 없이 · 2026-11-27)
 					sendSelf(s)
 				end
@@ -3565,6 +3574,8 @@ local CashOps = require(script.Parent.cashOps).install(World, {
 	claim = claim, forgetIn = forgetIn, markName = markName, moveTo = moveTo, nameFree = nameFree, pushRank = pushRank, roomOf = roomOf, rooms = rooms,
 	saveNow = saveNow, saveSoon = saveSoon, sendBag = sendBag, sendSelf = sendSelf, sendWho = sendWho, sessions = sessions,
 })
+-- ---------- 의자(2026-12-18 S799) → server/lune/modules/chairOps.luau: 자리 표 · 펴기 · 같이 앉기 · 일어나기 ----------
+require(script.Parent.chairOps).install(World, { sendWho = sendWho, sessions = sessions })
 
 -- 보관함(acct.bm)을 저장하는 중인가(2026-11-19 검토 ④ — s.lunaBusy: 루나 구매 · 선물 · 꺼내기 · 쿠폰이 저장을 기다리는 사이. 실패하면 그 전의 보관함으로 통째로 되돌리므로 그 사이 보관함 · 가방을 건드리는 요청을 받지 않는다).
 --  표시가 60초 넘게 남아 있으면(그 길이 오류로 끝났다) 더는 막지 않는다

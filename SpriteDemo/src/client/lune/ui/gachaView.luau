@@ -249,7 +249,7 @@ function GachaView.open(spec)
 	c.box = Ui.pic(layer, spec.box, 0, 0)
 	c.box.ZIndex = 5
 	-- 나온 것: 펫 · 탈것 = 게임의 그림(서기) · 말풍선 꾸밈 = 그 말풍선(두 배) · 윤슬 조각 = 그림(세 배)
-	if (spec.kind == "pet" or spec.kind == "mount") and spec.got then
+	if (spec.kind == "pet" or spec.kind == "mount" or spec.kind == "chair") and spec.got then -- (의자 = 그 의자의 그림 첫 장 — 2026-12-18 S799)
 		local ok, sprite = pcall(Sprite.new, layer, spec.got, 6)
 		if ok and sprite then
 			c.sprite = sprite
@@ -384,7 +384,7 @@ end
 local Gacha = require(lune.sim.gacha)
 local RIDE = require(lune.data["ride.generated"])
 local NAMED = {} -- [이름표] = { name, line }
-for _, list in { RIDE.pets, RIDE.mounts, (BM.bubbles and BM.bubbles.list) or {}, (BM.dskins and BM.dskins.list) or {}, (BM.nametags and BM.nametags.list) or {} } do -- (데미지 스킨 · 이름표 테두리 — 2026-11-10)
+for _, list in { RIDE.pets, RIDE.mounts, (BM.bubbles and BM.bubbles.list) or {}, (BM.dskins and BM.dskins.list) or {}, (BM.nametags and BM.nametags.list) or {}, require(lune.data["chair.generated"]).list } do -- (의자 — 2026-12-18 S799) -- (데미지 스킨 · 이름표 테두리 — 2026-11-10)
 	for _, q in list do
 		NAMED[q.id] = q
 	end

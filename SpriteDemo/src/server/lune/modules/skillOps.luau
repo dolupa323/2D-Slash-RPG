@@ -30,6 +30,7 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 			s.riding = false -- 기술을 쓰면 탈것에서 내린다(design/ride.js — 화면은 먼저 내린다)
 			sendWho(s.scene)
 		end
+		require(script.Parent.chairOps).fight(s) -- 의자(2026-12-18 S799): 기술을 쓰면 일어나고 5초 동안 못 앉는다
 		if seg == nil or seg == 1 then
 			require(script.Parent.macroGuard).onSkill(s, id) -- 매크로 확인: 같은 스킬을 다시 누른 간격(2026-10-23)
 		end

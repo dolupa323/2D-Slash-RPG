@@ -85,6 +85,15 @@ function InspectWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 	local guild = Ui.text(body, "", 0, InspectWindow.ROW2, half, { color = C.accent, raw = true })
 	local title = Ui.text(body, "", w - half, InspectWindow.ROW2, half, { align = "right" })
 	Ui.line(body, 0, HEAD - 5, w)
+	-- 의자(2026-12-18 S799): 그 사람이 내 의자에 같이 앉아 있으면 둘째 줄 오른쪽(칭호 자리)에 「내려 주기」 — 그 사람은 1분 동안 내 의자에 다시 못 앉는다
+	local KICK_W = 64
+	local kick = Ui.button(body, require(ReplicatedStorage.shared.lune.data["chair.generated"]).words.kick, w - KICK_W, InspectWindow.ROW2 - 3, KICK_W, function()
+		if ctx.chairKick then
+			ctx.chairKick(arg)
+		end
+	end, { h = 14 })
+	kick.frame.Name = "ChairKick"
+	kick.frame.Visible = false
 	local note = Ui.text(body, InspectWindow.WORDS.loading, 0, HEAD + 2 * S, w, { color = C.dim, align = "center", lines = 2 })
 
 	-- 13부위(장비 창과 같은 자리 — HEAD만큼 아래)
@@ -133,7 +142,7 @@ function InspectWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 		sheet[cell.id] = { label = label, value = value, w = cell.w }
 	end
 	local TONE = { main = C.gold, sub = C.accent, none = C.dim, hp = C.text }
-	view.rows, view.sheet, view.head = rows, sheet, { lv = lv, name = name, class = class, guild = guild, title = title, note = note } -- (시험이 칸을 눌러 보고 글을 읽는다)
+	view.rows, view.sheet, view.head = rows, sheet, { lv = lv, name = name, class = class, guild = guild, title = title, note = note, kick = kick } -- (시험이 칸을 눌러 보고 글을 읽는다)
 
 	-- 고른 · 올린 부위의 상세 판(창 옆 — 보기만)
 	local function detail()
@@ -193,6 +202,9 @@ function InspectWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 		if hd.tint then
 			title:color(hd.tint)
 		end
+		local onChair = ctx.onMyChair ~= nil and ctx.onMyChair(arg) == true
+		kick.frame.Visible = onChair
+		title:show(not onChair)
 		local eq = if info then info.equip or {} else {}
 		for id, row in rows do
 			local it = eq[id]

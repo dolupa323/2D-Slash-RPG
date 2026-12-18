@@ -122,9 +122,23 @@ local function giftItemOf(arg: any): (string?, number)
 	return if g and g.kind == "bmCos" then id else nil, n
 end
 CashWindow.giftItemOf = giftItemOf
+-- 만화 액자의 대사를 적는 모습이면 그 의자(arg "comic:<의자>" — 2026-12-18 S799: 가방의 「앉기」 → 대사(10자) → 「앉기」)
+local function comicOf(arg: any): string?
+	local id = if typeof(arg) == "string" and string.sub(arg, 1, 6) == "comic:" then string.sub(arg, 7) else nil
+	if not id then
+		return nil
+	end
+	for _, q in require(lune.data["chair.generated"]).list do
+		if q.id == id and q.comic then
+			return id
+		end
+	end
+	return nil
+end
+CashWindow.comicOf = comicOf
 
 function CashWindow.size(arg: any): (number, number)
-	if arg == "rename" or giftItemOf(arg) then
+	if arg == "rename" or giftItemOf(arg) or comicOf(arg) then
 		return S.w, S.renameH
 	elseif dyePart(arg) then
 		return S.w, CashWindow.dyeH()
@@ -150,6 +164,14 @@ function CashWindow.title(arg: any): string
 	end
 	if giftItemOf(arg) then
 		return W.giftItem
+	end
+	local comic = comicOf(arg)
+	if comic then
+		for _, q in require(lune.data["chair.generated"]).list do
+			if q.id == comic then
+				return q.name -- 만화 액자
+			end
+		end
 	end
 	return if arg == "rename" then W.renameTitle else SHOP.title
 end
@@ -395,6 +417,35 @@ end
 
 -- 꺼낸 상자 결과물의 선물(2026-11-11 사용자: "꺼내팔기 한다음에 경매장에 거래가능하게만들면된다 선물하기도 가능하게"): 그림 · 이름 · 안내 / [닉네임] 「보내기」 / 알림 · 가진 수
 --  → ctx.cashDo("giftItem", { id, to, n }) — 서버가 가방에서 n개를 빼 받는 사람의 선물 상자에(받으면 보관함) · n = 가방의 수량 창에서 고른 수(2026-12-14 S753)
+-- 만화 액자의 대사(2026-12-18 S799): 안내 · [대사 칸(10자)] 「앉기」 — 누르면 의자를 펴고 창을 닫는다(서버가 다듬고 로블록스 글 거르기를 거쳐 말풍선에 띄운다 · 비우면 빈 말풍선)
+local function buildComic(body: Frame, ctx, w: number, id: string)
+	local CHD = require(lune.data["chair.generated"])
+	local CW = CHD.words
+	local view = {}
+	Ui.text(body, CW.comicAsk, 0, 2, w, { color = C.dim })
+	local fw = w - S.btnW - 8
+	local field = Ui.field(body, 0, S.renameY, fw, Ui.M.button, CW.comicAsk)
+	local go = Ui.button(body, CW.comicOk, w - S.btnW, S.renameY, S.btnW, function()
+		local text = field.Text
+		if ctx.toggleChair then
+			ctx.toggleChair(id, text)
+		end
+		require(script.Parent.windows).close("cash")
+	end, { main = true })
+	go.frame.Name = "ComicGo"
+	pcall(function()
+		field:GetPropertyChangedSignal("Text"):Connect(function()
+			local n = utf8.len(field.Text)
+			if n and n > CHD.rules.comicLen then
+				field.Text = string.sub(field.Text, 1, (utf8.offset(field.Text, CHD.rules.comicLen + 1) :: number) - 1)
+			end
+		end)
+	end)
+	function view.refresh() end
+	function view.destroy() end
+	return view
+end
+
 local function buildGiftItem(body: Frame, ctx, w: number, id: string, want: number?)
 	local view = {}
 	local note, tone = nil, nil
@@ -577,7 +628,7 @@ end
 
 -- 선택 상자의 모습(2026-11-10 상자 판매 바로잡기 — 가방 · 퀵슬롯에서 선택 상자를 쓰면): 안내 · 가진 선택 상자 · 그 상자의 것 칸(그림 · 이름 — 드문 것은 금빛 · 가진 수) ·
 --  알림 · 「받기」 → ctx.cashDo("pick", 고른 것) — 서버가 선택 상자를 하나 쓰고 그것을 준다(가진 것이면 하나 더). 칸의 그림 = 가방 캐시 탭과 같은 것(ItemCell.icon)
-local PICK_KIND = { pet = "pet", mount = "mount", dskin = "dskin", bubble = "bubble", ntag = "ntag" }
+local PICK_KIND = { pet = "pet", mount = "mount", dskin = "dskin", bubble = "bubble", ntag = "ntag", chair = "chair" } -- (의자 — 2026-12-18 S799)
 local function buildPick(body: Frame, ctx, w: number, bid: string)
 	local ItemCell = require(script.Parent.itemCell)
 	local CashSim = require(lune.sim.cash)
@@ -644,7 +695,7 @@ local function buildPick(body: Frame, ctx, w: number, bid: string)
 		if not v then
 			return 0
 		end
-		local list = (if b.kind == "pet" then v.pets elseif b.kind == "bubble" then v.bubbles elseif b.kind == "dskin" then v.dskins elseif b.kind == "ntag" then v.ntags else v.mounts) or {}
+		local list = (if b.kind == "pet" then v.pets elseif b.kind == "bubble" then v.bubbles elseif b.kind == "dskin" then v.dskins elseif b.kind == "ntag" then v.ntags elseif b.kind == "chair" then v.chairs else v.mounts) or {}
 		if not table.find(list, id) then
 			return 0
 		end
@@ -678,6 +729,10 @@ function CashWindow.build(body: Frame, ctx, w: number, h: number, arg: any, grid
 	local giftItem, giftItemN = giftItemOf(arg)
 	if giftItem then
 		return buildGiftItem(body, ctx, w, giftItem, giftItemN)
+	end
+	local comic = comicOf(arg)
+	if comic then
+		return buildComic(body, ctx, w, comic)
 	end
 	local part = dyePart(arg)
 	if part then

@@ -56,6 +56,9 @@ function Ops.bind(Net, d)
 				before[id] = true
 			end
 			state.others:setWho(roster)
+			if state.chairs then
+				state.chairs:setWho(roster) -- 의자 · 앉은 자리(2026-12-18 S799 — chairView.luau)
+			end
 			-- 맵을 떠난 사람의 효과(영혼 · 수정 · 열기 · 버프의 모습)를 걷는다(2026-10-18 검토: 남아서 그 자리에 계속 그려졌다)
 			if state.cast then
 				for id in before do

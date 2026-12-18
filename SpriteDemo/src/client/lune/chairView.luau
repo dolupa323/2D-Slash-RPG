@@ -1,0 +1,317 @@
+-- 의자(2026-12-18 S799 — 공방 js/lune/design/chair.js · 자리 표 shared/lune/sim/chair.luau)의 화면: 이 맵에 펴 둔 의자들을 그리고
+--  (그림 · 앞판 · 전광판 · 만화 액자의 글) 앉은 사람의 자리를 알려 준다(내 몸 = boot.luau · 다른 사람 = othersView.luau가 그 자리에 서기 모습으로 그린다).
+--  서버의 자리 표를 사람 목록(Who)의 chair로 받아 그대로 그린다: 주인 = { id, x, y, d, s = { 자리마다 사람 · 빈 자리 0 }, t, info } · 같이 앉은 사람 = { on, k }.
+--  화면은 「앉고 싶다 · 일어난다」만 보낸다(Net Cash "chair" — boot.luau).
+--  영웅의 기준점 = 의자 그림의 (x + dx + heroX[직업], y + 1 + dy) — 사용자가 본 GIF와 점 하나까지 같다(공방 chair_game_check.py · 20개 모든 장).
+--  겹침(rideView.luau RideView.Z — 한 사람 = 펫 · 탈것 · 영웅 · 탈것의 등): 의자 그림 = 앉은 사람들 가운데 가장 낮은 영웅 층 - 1(그 사람의 탈것 층 —
+--   앉으면 서버가 탈것에서 내린다) · 앞판 = 가장 높은 영웅 층 + 1(그 사람의 탈것의 등 층) — 앉은 사람 모두가 의자 앞 · 앞판 뒤에 선다(제가 정한 것)
+--  내가 일어나면(움직이기 · 뛰기 · 기술) 서버의 답을 기다리지 않고 바로 내려선다(gone — 다음 사람 목록이 다른 자리를 알리면 푼다. 주인이면 의자도 바로 접는다)
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local lune = ReplicatedStorage.shared.lune
+local CH = require(lune.data["chair.generated"])
+local F = require(lune.ui.format)
+local Overlay = require(script.Parent.overlay)
+local Sprite = require(script.Parent.sprite)
+local Ui = require(script.Parent.ui.ui)
+
+local BY: { [string]: any } = {}
+for _, q in CH.list do
+	BY[q.id] = q
+end
+local W = CH.words
+local R = CH.rules
+
+local ChairView = {}
+ChairView.__index = ChairView
+ChairView.BY = BY
+ChairView.DATA = CH
+
+local BOARD_INK = Color3.fromRGB(62, 255, 215) -- 전광판의 글(게임의 민트 — 검은 판 위 · 제가 정한 것)
+local COMIC_INK = Color3.fromRGB(40, 34, 48) -- 만화 액자의 말풍선 글(흰 말풍선 위)
+local HINT_UP = 30 -- 「↑ 같이 앉기」를 빈 자리의 발에서 띄우는 높이(게임의 점 — 영웅의 머리 위쯤)
+
+local function keyOf(owner: any, c: any, k: number): string
+	return tostring(owner) .. ":" .. tostring(c.t) .. ":" .. tostring(k)
+end
+
+-- 지금의 장(1부터 — 모든 의자가 같은 시계로 돈다)
+local function frameOf(q: any, now: number): number
+	return math.floor(now * (q.fps or 10)) % math.max(1, q.frames or 1) + 1
+end
+
+-- 그림의 점 x(왼쪽 끝 · 오른쪽 끝 · 포함) → 세계의 점(왼쪽 · 오른쪽): 왼쪽을 보면 그림이 기준점에서 뒤집힌다(sprite.luau Sprite:set과 같은 셈)
+local function spanX(c: any, q: any, x0: number, x1: number): (number, number)
+	if c.d == -1 then
+		return c.x - (x1 - q.foot[1]) - 1, c.x - (x0 - q.foot[1])
+	end
+	return c.x + (x0 - q.foot[1]), c.x + (x1 - q.foot[1]) + 1
+end
+
+function ChairView.new(layer: Instance, over: Instance, myId: any)
+	local self = setmetatable({}, ChairView)
+	self.layer = layer -- 영웅의 층(scene의 heroLayer — 사람 · 탈것과 같은 층에서 ZIndex로 겹친다)
+	self.over = over -- 화면 글의 층(이름표와 같은 층 — 전광판 · 만화 액자의 글 · 「↑ 같이 앉기」)
+	self.myId = myId
+	self.recs = {} -- [주인] = 사람 목록의 chair(주인의 것)
+	self.seatOf = {} -- [사람] = { owner, k, rec }
+	self.views = {} -- [주인] = { id, t, sprite, front?, lines? }
+	self.gone = nil -- 내가 화면에서 먼저 일어난 자리의 열쇠(keyOf)
+	self.hint = nil -- 「↑ 같이 앉기」 글
+	return self
+end
+
+local function dropView(v)
+	v.sprite:destroy()
+	if v.front then
+		v.front:destroy()
+	end
+	for _, line in v.lines or {} do
+		line.label.label.Frame:Destroy() -- (Ui.text의 묶음 — 그 글의 틀)
+	end
+end
+
+-- 사람 목록(Who)을 받았다: 의자 · 자리를 다시 읽는다(목록은 그 방 사람 모두 — 없는 의자는 접힌 것)
+function ChairView:setWho(roster: any)
+	local recs = {}
+	for _, w in roster or {} do
+		local c = w.chair
+		if typeof(c) == "table" and typeof(c.id) == "string" and BY[c.id] and typeof(c.s) == "table" and typeof(c.x) == "number" and typeof(c.y) == "number" then
+			recs[w.id] = c
+		end
+	end
+	self.recs = recs
+	table.clear(self.seatOf)
+	for owner, c in recs do
+		for k, uid in c.s do
+			if uid ~= 0 and uid ~= nil and uid ~= false then
+				self.seatOf[uid] = { owner = owner, k = k, rec = c }
+			end
+		end
+	end
+	if self.gone then
+		local a = self.seatOf[self.myId]
+		if not a or keyOf(a.owner, a.rec, a.k) ~= self.gone then
+			self.gone = nil -- 서버도 일어났다(또는 다른 자리에 앉았다)
+		end
+	end
+	for owner, v in self.views do
+		local c = recs[owner]
+		if not c or c.id ~= v.id or c.t ~= v.t then
+			dropView(v) -- 접혔다 · 다른 의자를 폈다(글 · 그림을 새로)
+			self.views[owner] = nil
+		end
+	end
+end
+
+-- 내가 화면에서 먼저 접은 의자인가(내 의자에서 일어났다)
+function ChairView:folded(owner: any): boolean
+	return self.gone ~= nil and owner == self.myId
+end
+
+-- 내가 앉아 있는가(화면이 아는 것 — 먼저 일어난 것까지)
+function ChairView:sitting(): boolean
+	local a = self.seatOf[self.myId]
+	return a ~= nil and self.gone == nil
+end
+
+-- 화면에서 먼저 일어난다(서버에는 부르는 쪽이 보낸다)
+function ChairView:leave()
+	local a = self.seatOf[self.myId]
+	if a and self.gone == nil then
+		self.gone = keyOf(a.owner, a.rec, a.k)
+	end
+end
+
+-- 그 사람이 앉은 자리의 영웅 기준점(세계의 점)과 보는 쪽 — 앉지 않았으면 nil. class = 직업(heroX — 다섯 직업의 발 가운데가 다르다)
+function ChairView:seat(uid: any, class: string?, now: number): (number?, number?, number?)
+	local a = self.seatOf[uid]
+	if not a or self:folded(a.owner) or (uid == self.myId and self.gone ~= nil) then
+		return nil, nil, nil
+	end
+	local c = a.rec
+	local q = BY[c.id]
+	local st = q and q.seats[a.k]
+	if not st then
+		return nil, nil, nil
+	end
+	local off = st.off[frameOf(q, now)]
+	local dx, dy = (off and off[1]) or 0, (off and off[2]) or 0
+	local d = if c.d == -1 then -1 else 1
+	return c.x + (st.x + dx + (CH.heroX[class or ""] or 0) - q.foot[1]) * d, c.y + (st.y + 1 + dy - q.foot[2]), d
+end
+
+-- 그 사람이 앉은 의자의 땅(이름표를 그 자리 아래에 — 세계의 점): 자리의 가로 · 의자의 발 줄
+function ChairView:tagAt(uid: any, class: string?, now: number): (number?, number?)
+	local hx = self:seat(uid, class, now)
+	local a = self.seatOf[uid]
+	if not hx or not a then
+		return nil, nil
+	end
+	return hx, a.rec.y
+end
+
+-- 같이 앉을 수 있는 빈 자리 가운데 가장 가까운 것(서버 Chair.join과 같은 거리 — 첫 장의 자리 · 가로 R.reach · 세로 R.reachY, 가장자리는 2점 안쪽):
+--  → 주인, 자리 번호, 가로 거리 / 없으면 nil
+function ChairView:freeSeatNear(x: number, y: number): (any, number?, number?)
+	if self.seatOf[self.myId] and self.gone == nil then
+		return nil, nil, nil -- (앉아 있는 동안은 — 일어난 뒤에)
+	end
+	local best, bestK, bestD = nil, nil, math.huge
+	for owner, c in self.recs do
+		local q = BY[c.id]
+		if owner ~= self.myId and q and #q.seats > 1 and math.abs(y - c.y) <= R.reachY - 2 then
+			local d = if c.d == -1 then -1 else 1
+			for k = 2, #q.seats do
+				local who = c.s[k]
+				if who == 0 or who == nil then
+					local st = q.seats[k]
+					local off = st.off[1]
+					local sx = c.x + (st.x + ((off and off[1]) or 0) - q.foot[1]) * d
+					local dist = math.abs(x - sx)
+					if dist <= R.reach - 2 and dist < bestD then
+						best, bestK, bestD = owner, k, dist
+					end
+				end
+			end
+		end
+	end
+	if best == nil then
+		return nil, nil, nil
+	end
+	return best, bestK, bestD
+end
+
+-- 전광판 · 만화 액자의 글 줄(없으면 짓는다)
+local function linesOf(self, v, q, c)
+	if v.lines then
+		return v.lines
+	end
+	local box = if q.board then CH.textBox.board elseif q.comic then CH.textBox.comic else nil
+	if not box then
+		v.lines = {}
+		return v.lines
+	end
+	local w = math.max(8, Overlay.len(box[3] - box[1] + 1))
+	v.lines = {}
+	if q.board then
+		v.lines[1] = { label = Ui.text(self.over, "", 0, 0, w, { align = "center", color = BOARD_INK }), dy = 0 }
+		v.lines[2] = { label = Ui.text(self.over, "", 0, 0, w, { align = "center", color = BOARD_INK }), dy = 1 }
+	else
+		v.lines[1] = { label = Ui.text(self.over, "", 0, 0, w, { align = "center", color = COMIC_INK, lines = 2, raw = true }), dy = 0 } -- raw: 사람이 친 대사는 영문으로 바꾸지 않는다
+	end
+	v.box = box
+	return v.lines
+end
+
+-- 전광판 · 만화 액자의 글을 그 자리에(글은 뒤집지 않는다 — 판의 자리만 보는 쪽을 따른다)
+local function placeText(self, v, q, c, show: boolean)
+	local lines = linesOf(self, v, q, c)
+	if #lines == 0 then
+		return
+	end
+	local info = if typeof(c.info) == "table" then c.info else {}
+	local texts
+	if q.board then
+		texts = {
+			F.fill(W.board, { lv = tostring(tonumber(info.lv) or 1) }),
+			F.fill(W.boardCp, { cp = F.comma(tonumber(info.cp) or 0) }),
+		}
+	else
+		texts = { if typeof(info.say) == "string" then info.say else "" }
+	end
+	local box = v.box
+	local left = spanX(c, q, box[1], box[3])
+	local top = c.y + (box[2] - q.foot[2])
+	local h = Overlay.len(box[4] - box[2] + 1)
+	local lineH = if q.board then Ui.M.smallLine else Ui.M.smallLine * 2
+	local used = lineH * #lines
+	local x = Overlay.x(left)
+	local y0 = Overlay.y(top) + math.floor((h - used) / 2)
+	for i, line in lines do
+		if line.text ~= texts[i] then
+			line.text = texts[i]
+			line.label:set(texts[i])
+		end
+		line.label:move(x, y0 + (i - 1) * Ui.M.smallLine)
+		line.label:show(show and texts[i] ~= "")
+	end
+end
+
+-- 매 장면: 의자 그림 · 앞판 · 글. zOf(사람) = 그 사람의 영웅 층(그려지지 않은 사람은 nil) · hideText = 장면의 암전 · 큰 그림 동안 글을 숨긴다
+function ChairView:update(now: number, zOf: (any) -> number?, hideText: boolean?)
+	for owner, c in self.recs do
+		local q = BY[c.id]
+		local v = self.views[owner]
+		if not v then
+			v = { id = c.id, t = c.t, sprite = Sprite.new(self.layer, c.id, 1), front = nil, lines = nil }
+			if q.front then
+				v.front = Sprite.new(self.layer, c.id, 1)
+			end
+			self.views[owner] = v
+		end
+		if self:folded(owner) then
+			v.sprite.label.Visible = false
+			if v.front then
+				v.front.label.Visible = false
+			end
+			for _, line in v.lines or {} do
+				line.label:show(false)
+			end
+			continue
+		end
+		local lo, hi = math.huge, -math.huge
+		for _, uid in c.s do
+			local z = if uid ~= 0 and uid ~= nil then zOf(uid) else nil
+			if z then
+				lo, hi = math.min(lo, z), math.max(hi, z)
+			end
+		end
+		if lo == math.huge then
+			lo, hi = 7, 7 -- (주인을 아직 그리지 않았다 — 다른 사람의 첫 띠)
+		end
+		if v.sprite.label.ZIndex ~= lo - 1 then
+			v.sprite.label.ZIndex = lo - 1
+		end
+		local f = frameOf(q, now)
+		local d = if c.d == -1 then -1 else 1
+		v.sprite:set("idle", f, c.x, c.y, d)
+		if v.front then
+			if v.front.label.ZIndex ~= hi + 1 then
+				v.front.label.ZIndex = hi + 1
+			end
+			v.front:set("front", f, c.x, c.y, d)
+		end
+		if q.board or q.comic then
+			placeText(self, v, q, c, not hideText)
+		end
+	end
+	for owner, v in self.views do
+		if not self.recs[owner] then
+			dropView(v)
+			self.views[owner] = nil
+		end
+	end
+end
+
+-- 「↑ 같이 앉기」(PC — 폰은 상호작용 단추의 글): 곁의 빈 자리 위에. owner = nil이면 숨긴다
+function ChairView:showHint(owner: any, k: number?, hide: boolean?)
+	if not self.hint then
+		self.hint = Ui.text(self.over, "↑ " .. W.join, 0, 0, 120, { align = "center", outline = true })
+	end
+	local c = owner and self.recs[owner]
+	local q = c and BY[c.id]
+	local st = q and k and q.seats[k]
+	if hide or not st then
+		self.hint:show(false)
+		return
+	end
+	local d = if c.d == -1 then -1 else 1
+	local off = st.off[1]
+	local sx = c.x + (st.x + ((off and off[1]) or 0) - q.foot[1]) * d
+	local sy = c.y + (st.y + 1 - q.foot[2]) - HINT_UP
+	self.hint:move(Overlay.x(sx) - 60, Overlay.y(sy))
+	self.hint:show(true)
+end
+
+return ChairView

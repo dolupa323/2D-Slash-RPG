@@ -210,6 +210,10 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 		for _, id in v.ntags or {} do
 			table.insert(out, { ride = id, kind = "ntag", on = (myN or v.ntag) == id }) -- 이름표 테두리(2026-11-10)
 		end
+		local myC = ctx.myChair and ctx.myChair()
+		for _, id in v.chairs or {} do
+			table.insert(out, { ride = id, kind = "chair", on = myC == id }) -- 의자(2026-12-18 S799): on = 지금 펴 두고 앉아 있는 것
+		end
 		for _, e in out do
 			e.n = 1 + ((typeof(v.extra) == "table" and v.extra[e.ride]) or 0) -- 가진 수(뽑기에서 가진 것이 나오면 하나 더 — 2026-11-10 · 칸의 「×n」)
 		end
@@ -387,6 +391,8 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 				ctx.toggleBubble(it.ride) -- 말풍선 꾸밈: 장착 · 해제(2026-11-07)
 			elseif it.kind == "ntag" and ctx.toggleNtag then
 				ctx.toggleNtag(it.ride) -- 이름표 테두리: 장착 · 해제(2026-11-10)
+			elseif it.kind == "chair" and ctx.toggleChair then
+				ctx.toggleChair(it.ride) -- 의자: 앉기 · 일어나기(2026-12-18 S799)
 			end
 			return
 		end
@@ -835,6 +841,19 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 			local isD = entry.kind == "dskin" -- 데미지 스킨(2026-10-29): 캐시 무기처럼 장착 · 해제
 			local isB = entry.kind == "bubble" -- 말풍선 꾸밈(2026-11-07): 데미지 스킨과 같다
 			local isN = entry.kind == "ntag" -- 이름표 테두리(2026-11-10): 말풍선 꾸밈과 같다
+			local isC = entry.kind == "chair" -- 의자(2026-12-18 S799): 앉기 · 일어나기(퀵슬롯에는 놓지 않는다 — 제가 정한 것)
+			local CHD = if isC then require(lune.data["chair.generated"]) else nil
+			local CQ = nil
+			if CHD then
+				for _, q in CHD.list do
+					if q.id == entry.ride then
+						CQ = q
+					end
+				end
+				if CQ then
+					prod = { name = CQ.name, line = CQ.line }
+				end
+			end
 			local isSkin = entry.kind == "wskin" or isD or isB or isN -- 캐시 무기(2026-10-23): 장착 · 해제(퀵슬롯에는 놓지 않는다)
 			if isD then
 				local q = require(lune.sim.event).dskin(entry.ride)
@@ -862,6 +881,12 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 				rows = {},
 				notes = { { if prod then prod.line or "" else "", "text" }, { if (isB or isN) and BW_ then BW_.hint elseif isD then BMW.dskinHint elseif isSkin then BMW.skinHint elseif isPet then BMW.bagHint else BMW.rideHint, "dim" } },
 			}
+			if CHD then
+				local CW = CHD.words
+				local grade = CQ and CHD.grades[CQ.grade]
+				spec.info.sub = CW.kind .. (if grade then " · " .. grade.name else "") .. (if (entry.n or 1) > 1 then " · " .. Format.fill(BMW.countTag or "", { n = entry.n }) else "") .. (if entry.on then " · " .. CW.sitting else "")
+				spec.info.notes = { { if prod then prod.line or "" else "", "text" }, { CW.hint, "dim" } }
+			end
 			-- 겹침 보상(2026-11-10 — 운영자가 보낸 것 · sim/cash.luau dupfix): 이것이 나오는 상자에 남은 횟수가 있으면 안내 한 줄 + 「겹침 보상 받기」(마지막 단추)
 			local fixLeft = 0
 			local cv = ctx.cash and ctx.cash()
@@ -878,7 +903,18 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 				table.insert(spec.info.notes, { Format.fill(BMW.dupfixHint or "", { n = fixLeft }), "accent" })
 			end
 			local manyPets = isPet and (entry.n or 1) > 1 and ctx.petOne ~= nil
-			if manyPets then
+			if CHD then
+				-- 의자: 「앉기」(만화 액자는 대사를 적는 칸이 먼저 열린다) · 「일어나기」
+				table.insert(spec.buttons, {
+					text = if entry.on then CHD.words.stand else CHD.words.sit,
+					main = not entry.on,
+					onClick = function()
+						if ctx.toggleChair then
+							ctx.toggleChair(entry.ride)
+						end
+					end,
+				})
+			elseif manyPets then
 				-- 같은 펫을 둘 이상 가졌다(2026-11-10): 「꺼내기 · 더 꺼내기」(가진 수까지 · 셋까지) · 「하나 넣기」 — 하나씩
 				table.insert(spec.buttons, {
 					text = if (entry.out or 0) > 0 then BMW.petMore else BMW.petOn,
@@ -916,7 +952,7 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 					end,
 				})
 			end
-			if not isSkin then -- (캐시 무기는 퀵슬롯에 놓지 않는다 — 한 번 장착하면 그대로)
+			if not isSkin and not isC then -- (캐시 무기는 퀵슬롯에 놓지 않는다 — 한 번 장착하면 그대로 · 의자도 가방에서만)
 				table.insert(spec.buttons, {
 					text = WORDS.quick,
 					onClick = function()

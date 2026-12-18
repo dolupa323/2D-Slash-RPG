@@ -279,7 +279,11 @@ do
 		end
 	end
 	expect(paid ~= nil, "달빛 주머니가 있다")
-	Bag.give(s.hero, paid.id, 1)
+	-- (2026-12-18 S799: 앞의 화면 시험이 캐시 물건을 종류마다 넣어 소비 40칸이 찼다 — 의자 상자 · 선택 상자 · 의자 4종이 더해진 뒤. 넣을 한 칸을 비운다)
+	if Bag.room(s.hero, paid.id) < 1 then
+		s.hero.use[Bag.size(s.hero)] = nil
+	end
+	expect(Bag.give(s.hero, paid.id, 1) == true, "달빛 주머니를 가방에 넣었다")
 	rig.from(ME, "Potion", paid.id)
 	rig.run(0.5)
 	expect(s.hero.money == money and Bag.count(s.hero, paid.id) >= 1, "루나로 사는 중(보관함을 저장하는 사이)에는 달빛 주머니가 열리지 않는다")

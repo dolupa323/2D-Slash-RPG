@@ -205,6 +205,10 @@ MOCK("Client/lune/ui/ui", {
 	measure = function(s) return #s * 4 end,
 	text = text,
 	line = function() return frame("Line") end,
+	-- (2026-12-18 S799 의자) 둘째 줄 오른쪽의 「내려 주기」 단추 — 누른 일을 시험이 부른다
+	button = function(_, label, x, y, bw, onClick, opts)
+		return { frame = frame("Button"), label = label, x = x, y = y, w = bw, onClick = onClick, opts = opts or {} }
+	end,
 })
 local began, ended = sig(), sig()
 SERVICE("UserInputService", { InputBegan = began, InputEnded = ended, GetLastInputType = function() return Enum.UserInputType.MouseMovement end })
@@ -353,6 +357,10 @@ eq(hd.class.text, CLASSES.classes.riven.name, "첫 줄: 직업(오른쪽)")
 eq(hd.guild.text, "달빛 수호대", "둘째 줄: 길드")
 eq(hd.title.text, req("ReplicatedStorage/shared/lune/sim/titles").def("max1").name, "둘째 줄: 칭호")
 expect(hd.note.shown == false, "받으면 「불러오는 중」을 감춘다")
+-- 의자(S799): 내 의자에 같이 앉은 사람이 아니면 「내려 주기」가 없고 칭호가 보인다(ctx.onMyChair가 없는 창 = 아무도 아님)
+expect(hd.kick.frame.Visible == false and hd.title.shown ~= false, "내 의자에 앉지 않은 사람: 「내려 주기」 없음 · 칭호 보임")
+eq(hd.kick.label, req("ReplicatedStorage/shared/lune/data/chair.generated").words.kick, "단추 글 = 의자 자료의 kick 낱말")
+expect(hd.kick.x + hd.kick.w == w and hd.kick.x >= w - math.floor(w / 2) + 4, "단추는 둘째 줄 오른쪽 끝(칭호 자리 · 길드가 있는 왼쪽 반에 닿지 않음)")
 eq(hd.name.x, hd.lv:size() + 6, "이름은 레벨 글 바로 뒤")
 eq(hd.name.maxW, IW.nameW(w, hd.lv:size(), #hd.class.text * 4), "이름의 폭 = 레벨 · 직업 글을 뺀 만큼")
 for id, row in view.rows do
@@ -428,6 +436,24 @@ end
 advance(5)
 eq(calls, 0, "닫은 창은 더 묻지 않는다")
 expect(v4.head.name.text == "", "닫은 창에는 그리지 않는다")
+-- 의자(S799): 그 사람이 내 의자에 같이 앉아 있으면 「내려 주기」가 칭호 자리에 · 누르면 그 사람의 id로 부른다
+local kicked = nil
+local cctx = {
+	ui = {},
+	inspect = function() return handlers.Inspect(pa, h.id) end,
+	onMyChair = function(id) return id == h.id end,
+	chairKick = function(id) kicked = id end,
+}
+table.clear(texts)
+local v5 = IW.build(frame("Body5"), cctx, w, hh, h.id)
+expect(v5.head.kick.frame.Visible == true and v5.head.title.shown == false, "내 의자에 앉은 사람: 「내려 주기」 보임 · 칭호 감춤(겹치지 않게)")
+v5.head.kick.onClick()
+eq(kicked, h.id, "「내려 주기」 = 그 사람의 id로 chairKick")
+v5.destroy()
+cctx.onMyChair = function() return false end
+local v6 = IW.build(frame("Body6"), cctx, w, hh, h.id)
+expect(v6.head.kick.frame.Visible == false and v6.head.title.shown ~= false, "남의 의자 · 앉지 않은 사람: 단추 없음 · 칭호 보임")
+v6.destroy()
 
 -- ---- ④ 창 목록 · 글 ----
 local listed = nil
@@ -452,6 +478,10 @@ for _, code in { "ko", "en", "es", "th", "ja" } do
 	for _, k in { "캐릭터 정보", InspectOps.WHY.gone, IW.WORDS.failed, IW.WORDS.loading } do
 		expect(code == "ko" or tr(k) ~= k, ("%s: 「%s」의 글이 있다"):format(code, k))
 	end
+	-- 「내려 주기」(S799): 단추 64점 - 양쪽 3점 = 글 58점 안(작은 글씨 — 높이 14 단추)
+	local kickWord = req("ReplicatedStorage/shared/lune/data/chair.generated").words.kick
+	expect(code == "ko" or tr(kickWord) ~= kickWord, ("%s: 「%s」의 글이 있다"):format(code, kickWord))
+	expect(width(tr(kickWord)) <= 58, ("%s: 「%s」 %d점 ≤ 58"):format(code, tr(kickWord), width(tr(kickWord))))
 	-- 가장 작은 화면(배율 1.6)부터: 「Lv.200」 + 가장 긴 직업 이름을 빼고도 이름이 들어갈 자리(40점 — 네 글자쯤)
 	for _, ratio in { 1.6, 2, 2.5, 3 } do
 		local ww = Layout.equipBody(ratio)

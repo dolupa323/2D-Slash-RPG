@@ -26,6 +26,9 @@ local function onCash(player, a: any, b: any)
 		return { ok = false, why = "아직 들어오지 않았다" }
 	end
 	local now = os.time()
+	if a == "chair" then
+		return require(script.Parent.chairOps).onCash(s, b) -- 의자(2026-12-18 S799): 펴기 · 같이 앉기 · 일어나기 · 내려 주기 — 보관함을 건드리지 않는다
+	end
 	-- (2026-11-19 검토: 루나로 사는 중 · 선물하는 중 — 저장을 기다리는 사이 — 에는 보는 것만 받는다. 저장에 실패하면 그 전의 보관함으로 통째로 되돌리는데,
 	--  그 사이에 「꺼내기」로 가방에 넣은 것은 가방에 남고 보관함에도 되살아나 둘이 될 수 있었다)
 	--  (같은 날 검토 ②: 상점에 드나드는 것(enter · leave)은 보관함을 건드리지 않으니 받는다 — 막으면 사는 중에 「나가기」를 누른 사람이 화면은 나왔는데 서버에서는 상점 안에 남았다.
@@ -50,6 +53,7 @@ local function onCash(player, a: any, b: any)
 			elseif not s.hero.alive then
 				return { ok = false, why = "쓰러져 있을 때는 들어갈 수 없다" }
 			end
+			require(script.Parent.chairOps).stand(s) -- 달빛 상점에 들어가면 의자에서 일어난다(2026-12-18 S799)
 			s.shop = World.now
 			local room = rooms[s.scene]
 			if room then
@@ -188,6 +192,7 @@ local function onCash(player, a: any, b: any)
 		s.lunaBusy = false
 		if ok then
 			sendBag(s)
+			require(script.Parent.chairOps).recheck(s) -- 펴 둔 의자의 마지막 하나를 꺼냈으면 접는다(2026-12-18 S799)
 			if s.scene then
 				sendWho(s.scene) -- (꺼낸 것이 끼고 있던 것과 상관없어도 — 가진 수가 바뀐 펫 · 탈것을 방 사람들의 모습과 맞춘다)
 			end
@@ -274,6 +279,7 @@ local function onCash(player, a: any, b: any)
 		else
 			ok, why = Cash.setMount(s.acct, b)
 			if ok then
+				require(script.Parent.chairOps).stand(s) -- 탈것을 타면 의자에서 일어난다(2026-12-18 S799)
 				s.riding = true
 				s.dirty = true
 				saveSoon(s)

@@ -57,6 +57,9 @@ function ItemCell.icon(it): string
 		if it.kind == "bubble" then
 			return "bm_bubblebox" -- 말풍선 꾸밈(2026-11-07): 말풍선 상자의 그림
 		end
+		if it.kind == "chair" then
+			return it.ride -- 의자(2026-12-18 S799): 그 의자의 아이콘(chair_<이름> — 공방 chair_icons.py)
+		end
 		if it.kind == "ntag" then
 			return "bm_ntagbox" -- 이름표 테두리(2026-11-10): 이름표 테두리 상자의 그림
 		end

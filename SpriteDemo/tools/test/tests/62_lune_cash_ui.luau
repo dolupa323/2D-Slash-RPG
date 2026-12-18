@@ -825,7 +825,9 @@ do
 		end
 	end
 	local _ = shownNames
-	eq(shown, 4, "뽑기 상자 넷의 카드")
+	-- (2026-12-18 S799: 의자 상자가 더해져 다섯 — 상자 분류의 목록 수만큼 · 의자 상자도 그 안에)
+	eq(shown, #BM.shop.sub.look[2].ids, "뽑기 상자 분류의 카드 = 그 목록의 수")
+	expect(boxNames["의자 상자"] == true and #BM.shop.sub.look[2].ids == 5, "뽑기 상자 다섯(탈것 · 말풍선 · 데미지 스킨 · 이름표 · 의자)")
 	-- 다른 탭으로 가면 작은 분류가 숨고 「전체」로
 	tabs[1].click()
 	expect(not chips.box.frame.Visible, "편의 탭에는 작은 분류가 없다")
