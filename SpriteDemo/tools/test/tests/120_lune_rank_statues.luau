@@ -135,6 +135,9 @@ for _, cls in CLASSES do
 	expect(c ~= nil and c.clips.idle ~= nil, ("돌 석상 stone_%s"):format(cls))
 	expect(uploaded(c), ("돌 석상 stone_%s의 판이 올라가 있다"):format(cls))
 	expect(c and c.oy == c.fh, ("돌 석상 stone_%s의 발밑 = 그림의 밑"):format(cls))
+	-- 2026-12-19 S804h 사용자 "150석상도 똑같이 고치고": 기준점 = 맨 밑 줄 두 발의 가운데(전에는 그림 폭의 가운데라 발이 받침대 가운데에서 0.5 ~ 4.5점 비켜 섰다)
+	local c2 = CHARS.chars["stone200_" .. cls]
+	expect(c and c2 and c.ox % 1 == 0.5 and c.ox == c2.ox, ("돌 석상 stone_%s의 기준점 = 두 발의 가운데(stone200_과 같은 값)"):format(cls))
 end
 
 -- ③ 게임에서 세우기(화면 없이)

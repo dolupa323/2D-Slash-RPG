@@ -24996,7 +24996,7 @@ return {
 			name = "랭킹 석상 리틀 액시온",
 			fw = 24,
 			fh = 20,
-			ox = 12,
+			ox = 16.5,
 			oy = 20,
 			clips = {
 				idle = {
@@ -25026,7 +25026,7 @@ return {
 			name = "랭킹 석상 리틀 리븐",
 			fw = 29,
 			fh = 19,
-			ox = 14,
+			ox = 16.5,
 			oy = 19,
 			clips = {
 				idle = {
@@ -25056,7 +25056,7 @@ return {
 			name = "랭킹 석상 리틀 리퍼",
 			fw = 22,
 			fh = 19,
-			ox = 11,
+			ox = 15.5,
 			oy = 19,
 			clips = {
 				idle = {
@@ -25086,7 +25086,7 @@ return {
 			name = "랭킹 석상 리틀 무니",
 			fw = 26,
 			fh = 20,
-			ox = 13,
+			ox = 13.5,
 			oy = 20,
 			clips = {
 				idle = {
@@ -25116,7 +25116,7 @@ return {
 			name = "랭킹 석상 살라맨더",
 			fw = 16,
 			fh = 22,
-			ox = 8,
+			ox = 8.5,
 			oy = 22,
 			clips = {
 				idle = {
