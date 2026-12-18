@@ -126,7 +126,7 @@ def bundle(only=None, out=None):
     parts.append('RAID_SWAP = %s' % (repr(float(os.environ['LUNE_RAID_SWAP'])) if os.environ.get('LUNE_RAID_SWAP') else 'nil'))
     # LUNE_RAID_STEP=0.2: riven presses Flash Shadow (rv_step) whenever the server says it is ready, at most once per this many seconds, even during other skills (anytime) - cooldown resets on a surviving poisoned enemy and in Eclipse are used like a player mashing the key; the gap = key press + server round trip (2026-12-18, the user: "섬영난타")
     parts.append('RAID_STEP = %s' % (repr(float(os.environ['LUNE_RAID_STEP'])) if os.environ.get('LUNE_RAID_STEP') else 'nil'))
-    # LUNE_RAID_STEPMODE=any (default: anytime except while the awakening runs) | all (also during the awakening) | ecl (only while Eclipse is on) | out (only while it is off)
+    # LUNE_RAID_STEPMODE=any (default: anytime except while the awakening runs) | all (also during the awakening) | ecl (only while Eclipse is on) | out (only while it is off) | none (standard hand, only the per-skill [NOTE] tally)
     parts.append('RAID_STEPMODE = "%s"' % os.environ.get('LUNE_RAID_STEPMODE', 'any'))
     # LUNE_RAID_FILL=rp_behead: pin the expert hand's gauge/heat filler (no-cooldown skill) to compare cycles by real runs (2026-11-07)
     # LUNE_RAID_SKIP=rv_smoke,..: the expert hand never uses these (A/B a skill whose side effects the per-cast count cannot see — 2026-11-08)

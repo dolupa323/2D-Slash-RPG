@@ -73,6 +73,7 @@ World.start()
 -- 잘하는 손의 몫 세기(2026-11-07): 보스에게 들어간 피해를 그 피해를 낸 서버의 기술 판(Caster의 ctx)에 붙인다 — 늦게 터지는 타 · 날아가는 것 · 덧불도 제 판으로.
 --  판이 처음 맞힌 때 열려 있던 기록(손이 누른 기술 · 그때의 상태)이 그 판의 주인이다 · 판이 없는 것(설치 · 소환 · 사출기 · 1차)은 「other」(고르는 데 쓰지 않는다)
 local ATTR = { hand = nil :: any, ctx = nil :: any }
+local NOTE = setmetatable({}, { __mode = "k" }) -- (LUNE_RAID_STEP) 사람마다 · 이름표마다 { 월식 동안, 밖 } — 아래 Room.strike
 do
 	local cStrike, rStrike = Caster.strike, Room.strike
 	Caster.strike = function(self, a, ...)
@@ -84,6 +85,18 @@ do
 	end
 	Room.strike = function(self, hero, mob, dmg, ...)
 		local dead, dealt = rStrike(self, hero, mob, dmg, ...)
+		if RAID_STEP and mob.def and mob.def.boss and (dealt or 0) > 0 then
+			-- (섬영 연타를 잴 때 — 2026-12-18 S802b) 게임의 보스 기록과 같은 이름표(room.noteSkill)로 따로 센다: 표식이 터진 것은 그 표식을 남긴 스킬(gemKey)에 · 월식 동안 / 밖을 나눠
+			local nk = self.noteSkill or "?"
+			if nk == "rv_mark" then
+				nk = "표식<" .. tostring(self.gemKey) .. ">"
+			end
+			local note = NOTE[hero] or {}
+			NOTE[hero] = note
+			local row = note[nk] or { 0, 0 }
+			row[if hero.buffs.rv_eclipse then 1 else 2] += dealt
+			note[nk] = row
+		end
 		local hd = ATTR.hand
 		if hd and hero == hd.h and mob.def and mob.def.boss and (dealt or 0) > 0 then
 			local ctx = ATTR.ctx
@@ -555,11 +568,15 @@ function Hand:send(id: string, seg: number)
 end
 function Hand:count(id: string)
 	self.uses[id] = (self.uses[id] or 0) + 1
+	if RAID_STEP then
+		local k = id .. (if self.h.buffs.rv_eclipse then "@월식" else "@월식밖")
+		self.uses[k] = (self.uses[k] or 0) + 1
+	end
 end
 -- 섬영 연타(LUNE_RAID_STEP)가 지금 섬영을 맡는가 — 맡지 않는 때는 표준 손(제 쿨타임마다 한 번)이 쓴다
 function Hand:stepMode(): boolean
 	local ecl = self.h.buffs.rv_eclipse ~= nil
-	return if RAID_STEPMODE == "ecl" then ecl elseif RAID_STEPMODE == "out" then not ecl else true
+	return if RAID_STEPMODE == "ecl" then ecl elseif RAID_STEPMODE == "out" then not ecl elseif RAID_STEPMODE == "none" then false else true
 end
 function Hand:stepSpam(now: number): boolean
 	if not self:stepMode() then
@@ -579,7 +596,6 @@ function Hand:instants(m, now: number)
 		if h.cds.rv_step ~= before then
 			self.stepAt = now
 			self:count("rv_step")
-			self:count(if h.buffs.rv_eclipse then "rv_step@월식" else "rv_step@월식밖")
 		end
 	end
 	if plan.toggle and not h.kit.on and not self.swapAt then
@@ -1135,6 +1151,22 @@ for _, mode in (if RAID_MODE then { RAID_MODE } elseif RAID_EXPERT and RAID_ONLY
 			end
 			print(("[TL] %s %-10s moon=%s | %s | aw@%.1f"):format(mode, class, moon, table.concat(wins, " · "), (best.hand and best.hand.awAt) or -1))
 			print(("[TL10] %s %-10s moon=%s | %s"):format(mode, class, moon, table.concat(per10, ",")))
+		end
+		if RAID_STEP and best.hand and NOTE[best.hand.h] then
+			-- [NOTE] 스킬마다(게임의 보스 기록 이름표) 월식 동안 · 밖에 들어간 피해 · 쓴 횟수 · 한 번의 피해
+			local rows = {}
+			for k, row in NOTE[best.hand.h] do
+				table.insert(rows, { k = k, e = row[1], o = row[2] })
+			end
+			table.sort(rows, function(a, b)
+				return a.e + a.o > b.e + b.o
+			end)
+			local u = best.hand.uses
+			for _, r in rows do
+				local ue, uo = u[r.k .. "@월식"] or 0, u[r.k .. "@월식밖"] or 0
+				print(("[NOTE] %-22s | 월식 동안 %14.0f (%4d번 · 한 번 %11.0f) | 월식 밖 %14.0f (%4d번 · 한 번 %11.0f) | 몫 %.1f%%"):format(
+					r.k, r.e, ue, r.e / math.max(1, ue), r.o, uo, r.o / math.max(1, uo), 100 * (r.e + r.o) / math.max(1, best.total)))
+			end
 		end
 		-- 보스기 한 번에 들어간 피해 ÷ 설계의 한 번(전투력 x rate x (쓰는 시간 + 다시 쓰기 몫) x 스킬 레벨의 세기 x 보스기 1.5) — 1을 크게 넘으면 설계보다 세다
 		if RAID_AWAKEN then
