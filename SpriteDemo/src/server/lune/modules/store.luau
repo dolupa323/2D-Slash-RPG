@@ -625,7 +625,8 @@ local function rankedGet(name: string): any
 	end
 	return if offline then memory.world[name] or {} else nil
 end
-local function rankedAdd(name: string, rec, cap: number, what: string): any
+-- append = 뒤에 붙이기만 한다(Lv.200 다섯 사람 — 2026-12-18 S804: 한 번 적힌 차례 · 받은 보상이 뒤에 적힌 사람 때문에 밀리지 않게). 없으면 오른 때(at)의 차례로 끼운다(만렙 열 사람)
+local function rankedAdd(name: string, rec, cap: number, what: string, append: boolean?): any
 	local function add(old)
 		local list = if typeof(old) == "table" then old else {}
 		for _, r in list do
@@ -637,6 +638,10 @@ local function rankedAdd(name: string, rec, cap: number, what: string): any
 			return nil, list -- 다 찼다
 		end
 		local new = table.clone(list)
+		if append then
+			table.insert(new, rec)
+			return new, new
+		end
 		local at = 1
 		while at <= #new and (new[at].at or 0) <= rec.at do
 			at += 1
@@ -647,17 +652,17 @@ local function rankedAdd(name: string, rec, cap: number, what: string): any
 	if offline then
 		local new, have = add(memory.world[name])
 		memory.world[name] = new or have
-		return have
+		return have, new ~= nil
 	end
 	local ds = getStore("world")
 	if not ds then
 		return nil
 	end
-	local have = nil
+	local have, added = nil, false -- added = 이번에 새로 적었다(이미 있었거나 다 찼으면 false — 2026-12-18 S804: 축하 알림을 한 번만)
 	local ok, err = try(function()
 		ds:UpdateAsync(name, function(old)
 			local new, now = add(old)
-			have = now
+			have, added = now, added or new ~= nil -- (앞의 시도에서 적고 답만 못 받았으면 다시 할 때는 「이미 있다」 — 한 번이라도 새로 적었으면 적은 것)
 			return new
 		end)
 	end)
@@ -665,11 +670,11 @@ local function rankedAdd(name: string, rec, cap: number, what: string): any
 		warn(("[lune] %s의 기록을 적지 못했다: %s"):format(what, tostring(err)))
 		if studio() then
 			offline = true
-			return rankedAdd(name, rec, cap, what)
+			return rankedAdd(name, rec, cap, what, append)
 		end
 		return nil
 	end
-	return have
+	return have, added
 end
 function Store.maxTenGet(): any
 	return rankedGet("maxTen")
@@ -773,8 +778,9 @@ end
 function Store.capThreeGet(): any
 	return rankedGet("capThree")
 end
+-- (열쇠 이름은 capThree 그대로 — 2026-12-18 S804부터 다섯 사람 · 뒤에 붙이기만)
 function Store.capThreeAdd(rec, cap: number): any
-	return rankedAdd("capThree", rec, cap, "Lv.200 세 사람")
+	return rankedAdd("capThree", rec, cap, "Lv.200 다섯 사람", true)
 end
 
 -- 보스의 출현 시각(2026-11-05 — server modules/reveal.luau): 열쇠 reveal_<보스> = { at }. 없을 때만 적는다(이 판으로 처음 켜진 서버) — 돌려주는 것 = 저장소의 시각(적지 못했으면 nil)

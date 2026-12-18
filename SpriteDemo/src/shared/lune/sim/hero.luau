@@ -304,7 +304,7 @@ function Hero.new(id: any, class: string)
 	h.inCine = false -- 장면이 도는 중(맞지 않는다 — 저장하지 않는다. 서버가 90초 뒤에 저절로 푼다)
 	h.played = 0 -- 이 캐릭터로 논 시간(초 · 저장한다 — 서버가 센다. 로블록스 분석의 LevelUp 값 · 2026-10-15)
 	h.maxAt = nil -- 만렙에 오른 때(os.time — 저장한다). 레벨 순위에서 만렙끼리는 먼저 오른 사람이 위(2026-10-24 사용자: "만렙이면 찍은 순서대로 제일먼저찍은사람이 1위 여야하는데" — sim/rank.luau)
-	h.capAt = nil -- Lv.200(LEVEL_CAP)에 오른 때(os.time — 저장한다 · 2026-11-11 사용자 "200만렙 달성 이벤트랑 칭호, 3명까지 칭호주고 150때랑 똑같아"): 레벨 순위에서 200끼리는 먼저 오른 사람이 위 · 먼저 오른 셋의 기록(server modules/titles.luau)
+	h.capAt = nil -- Lv.200(TOP_LEVEL — 2026-12-18 S804 전에는 LEVEL_CAP: 상한이 오르면 뜻이 바뀌었다)에 오른 때(os.time — 저장한다 · 2026-11-11 사용자 "200만렙 달성 이벤트랑 칭호, 3명까지 칭호주고 150때랑 똑같아"): 레벨 순위에서 200끼리는 먼저 오른 사람이 위 · 먼저 오른 셋의 기록(server modules/titles.luau)
 	h.look = {} -- 무기 · 로브 색(염색약 — sim/dye.luau · 2026-10-22): { point = 색?, robe = 색? } · 없으면 원래 색
 	h.wskin = false -- 낀 캐시 무기(캐릭터마다 · 저장한다 — 2026-11-03 사용자 "무기스킨 캐릭마다 낄수있게": 전에는 계정에 하나라 모든 캐릭터에 같이 적용됐다 · 가진 것은 계정의 것 — sim/cash.luau)
 	h.titles = {} -- 가진 칭호 { [id] = true }(sim/titles.luau — 2026-10-26 · 저장한다)
@@ -697,7 +697,7 @@ function Hero.gainXp(h, amount: number): number
 			h.maxNow = true -- 이 접속에서 경험치로 막 만렙이 됐다(저장하지 않는다 — 만렙 최초 달성 알림은 이것일 때만: world.luau)
 		end
 	end
-	if h.level >= N.LEVEL_CAP and not h.capAt then
+	if h.level >= N.TOP_LEVEL and not h.capAt then
 		h.capAt = os.time() -- Lv.200에 오른 때(2026-11-11 — 200끼리의 순위 · 먼저 오른 셋의 기록)
 		h.capNow = true -- 이 접속에서 경험치로 막 200이 됐다(저장하지 않는다)
 	end
@@ -1289,7 +1289,7 @@ function Hero.unpack(id: any, data: any)
 	h.lvL = if whole(data.lvL, 1, 1000) then data.lvL else nil -- (2026-11-29 — 없으면 다음 레벨업이 시계를 건다)
 	h.lvAt = if whole(data.lvAt, 0, 1e10) then data.lvAt else nil
 	h.maxAt = if whole(data.maxAt, 1, 1e11) and h.level >= N.MAX_LEVEL then data.maxAt else nil -- 만렙에 오른 때(이것이 생기기 전에 만렙이 된 캐릭터 = 없음 — 서버가 처음 본 때로 채운다: world.luau pushRank)
-	h.capAt = if whole(data.capAt, 1, 1e11) and h.level >= N.LEVEL_CAP then data.capAt else nil -- Lv.200에 오른 때(2026-11-11 — 이것이 생기기 전의 저장 = 없음)
+	h.capAt = if whole(data.capAt, 1, 1e11) and h.level >= N.TOP_LEVEL then data.capAt else nil -- Lv.200에 오른 때(2026-11-11 — 이것이 생기기 전의 저장 = 없음)
 	h.look = Dye.clean(data.look) -- 무기 · 로브 색(이것이 생기기 전의 저장 · 모르는 색 = 원래 색)
 	h.wskin = if typeof(data.wskin) == "string" or data.wskin == false then data.wskin else nil -- 낀 캐시 무기(이것이 생기기 전의 저장 = nil — 서버가 계정에 껴 두었던 것으로 한 번 채운다)
 	Titles.unpack(h, data.titles, data.title) -- 칭호(이것이 생기기 전의 저장 = 없음 — 서버가 세계 기록을 보고 준다)

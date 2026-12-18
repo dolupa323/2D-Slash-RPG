@@ -10592,5 +10592,13 @@ return {
 		["대검이 적을 #번 맞힐 때마다 둘레로 번진다 — 그 타 피해의 #%"] = "Every # greatsword hits on enemies: wide burst — #% of that hit's DMG",
 		["주먹 두 방을 내지른다."] = "Throws two punches.",
 		["한 단 데미지 +#% · 달아오름(#단부터) 불꽃 #% · 용권 +#%"] = "DMG +#% per step · Heated (from step #) flame #% · Dragon Fist +#%",
+		["Lv.# 다섯 사람"] = "Lv.# first five",
+		["두 번째로 Lv.#에 오른 사람"] = "The second player to reach Lv.#",
+		["황혼을 넘은 계승자"] = "Heir Beyond the Twilight",
+		["세 번째로 Lv.#에 오른 사람"] = "The third player to reach Lv.#",
+		["새벽별의 계승자"] = "Heir of the Morning Star",
+		["네 번째로 Lv.#에 오른 사람"] = "The fourth player to reach Lv.#",
+		["별무리의 계승자"] = "Heir of the Starfield",
+		["다섯 번째로 Lv.#에 오른 사람"] = "The fifth player to reach Lv.#",
 	},
 }

@@ -10,6 +10,9 @@ local N = {}
 N.MAX_LEVEL = MAX
 -- 레벨의 진짜 상한(2026-11-05 사용자 "만렙은 200 이고 절대 레벨업이 불가능한수준으로 151을 찍는것도 불가능하게") · Lv.150부터 다음 레벨까지의 경험치. MAX_LEVEL(150)은 만렙의 기록 · 칭호 · 순위 · 곡선의 기준 그대로
 N.LEVEL_CAP = D.LEVEL_CAP or MAX
+-- Lv.200 다섯 사람(랭킹 보상 · 석상 · 칭호 — 2026-12-18 S804 사용자: "나중에 만렙풀린다고 동상 박제가 변동되면안되는거고")의 레벨 — 상한(LEVEL_CAP)이 올라도 200 그대로.
+--  Lv.200에 오른 때(hero.capAt) · 기록에 적히는 사람(server modules/titles.luau) · 석상(rankSync.luau statue200Rows)이 이것을 본다(레벨 판의 차례는 LEVEL_CAP 그대로 — sim/rank.luau)
+N.TOP_LEVEL = 200
 N.XP_TOP = D.XP_TOP or { first = 1e8, ratio = 1.122 } -- Lv.150부터 한 레벨 = first x ratio^(L - 150) · knee부터 앞 레벨 x ratio2(2026-12-09 S691 — 아래 N.xpNeed) (2026-11-11 벽을 풀었다 — 공방 jobs.js: 별 · 룬 · 쿠폰 · 패스를 다 쓰는 24시간 사냥으로 150 → 200 약 90일 · 그 전 XP_WALL 720억)
 N.data = D
 

@@ -1586,6 +1586,7 @@ local function rankBoards()
 		boards.guild = if okG and typeof(rowsG) == "table" then rowsG else {}
 	end
 	boards.statues = World.statueRows() -- 랭킹 석상(Lv.150에 오른 차례 — 판이 아니다 · 2026-11-12)
+	boards.statues200 = World.statue200Rows() -- Lv.200 석상 다섯(Lv.200에 오른 차례 — 2026-12-18 S804: 3지역부터의 마을)
 	rankCache, rankAt = boards, World.now
 	return boards
 end
@@ -3079,6 +3080,7 @@ function World.stepSession(s, dt: number)
 				fire("CashGot", s.player, "boxreset")
 			end
 		end
+		CashServer.capGift(s) -- Lv.200 1 ~ 3번째의 라이딩 · 의자(2026-12-18 S804 — 기록에 이 계정의 캐릭터가 있으면 계정에 넣는다 · 가진 것은 다시 넣지 않는다)
 		CashServer.maxGift(s) -- 레벨 순위 1위 선물(백금 사슴 — 2026-10-25): 처음 만렙(세계 기록)의 캐릭터로 있으면 계정에 넣는다 — 한 사람만(이미 있으면 아무것도 하지 않는다)
 		-- 접속 선물(2026-11-10 빼빼로 데이 — sim/event.luau Event.giveGifts · 공방 event.js EVENTS.gifts): 10초에 한 번 — 그날이면 계정마다 한 번 · 가방이 가득하면 다음에 다시(알림은 한 번)
 		if s.acct and s.cid and not isBot(s.player) and (s.evGiftAt or 0) <= World.now then
@@ -3705,7 +3707,7 @@ function World.start()
 	require(script.Parent.titles).onCap(function(d)
 		rankCache = nil
 		for p in sessions do
-			fire("FirstMax", p, { name = d.name, class = d.class, level = N.LEVEL_CAP, rank = tonumber(d.rank) or 1 })
+			fire("FirstMax", p, { name = d.name, class = d.class, level = tonumber(d.level) or N.TOP_LEVEL, rank = tonumber(d.rank) or 1 }) -- (level = 200 — 2026-12-18 S804 전에는 LEVEL_CAP)
 		end
 	end)
 	require(script.Parent.titles).start()

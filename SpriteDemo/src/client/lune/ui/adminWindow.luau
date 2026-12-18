@@ -1512,7 +1512,7 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 			-- 칭호가 셋(운영자 · 최초의 계승자 · 만월의 계승자)이라 한 줄에 칭호만 · 「빼기」는 다음 줄(운영자 칭호는 관리자에게 늘 있어 빼기 = 떼기만)
 			-- 2026-10-27: 직업마다의 「가장 앞선 자」 다섯이 더해져 단추가 여덟이 되자 줄이 셋으로 접혀 아래 「순위 사슴」이 창 밖으로 밀렸다(시험 30)
 			--   → 직업 칭호 다섯은 단추 하나(누를 때마다 다음 직업의 것을 받아 단다 — 색을 차례로 본다) · 「모두 빼기」도 같은 줄에
-			local list, firsts = {}, {}
+			local list, firsts, caps = {}, {}, {}
 			-- (2026-11-28: 겨울 이벤트의 칭호(열둘)는 여기서 빼고 「이벤트」 탭의 「물품 모두 받기」로 — 칭호가 셋 더 늘어 「순위 사슴」이 다시 창 밖으로 밀렸다(시험 30))
 			local winterTitle = {}
 			for _, q in require(game:GetService("ReplicatedStorage").shared.lune.data["winter.generated"]).event.titles or {} do
@@ -1523,6 +1523,10 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 					continue
 				elseif t.rule == "classFirst" then
 					table.insert(firsts, t)
+				elseif t.rule == "cap" then
+					-- (2026-12-18 S804: Lv.200 다섯 사람의 칭호가 다섯이 되어(그 전 둘) 줄이 늘어 「순위 사슴」이 창 밖으로 밀렸다(시험 30)
+					--   → 순위마다 짧은 단추 「1등」 ~ 「5등」(번역 열쇠 「{n}등」)을 「모두 빼기」 앞에 — 다섯 모두 보인다 · 누르면 그 칭호를 받아 단다 · 따로 한 줄로 두면 한 줄이 더 늘어 다시 밀린다)
+					table.insert(caps, t)
 				else
 					-- (2026-11-27: 눈꽃 여정의 칭호 다섯이 더해져 줄이 늘어 「순위 사슴」이 창 밖으로 밀렸다(시험 30) → 칭호 단추는 글에 맞는 폭(그 전 80 고정) — 모두 보이게, 돌려 보기 단추로 묶지 않는다)
 				table.insert(list, { text = t.name, id = "title_" .. t.id, on = function() ask("title", t.id) end })
@@ -1533,6 +1537,12 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 					AdminWindow.classTitle = (AdminWindow.classTitle or 0) % #firsts + 1
 					ask("title", firsts[AdminWindow.classTitle].id)
 				end })
+			end
+			table.sort(caps, function(a, b)
+				return (a.rank or 0) < (b.rank or 0)
+			end)
+			for _, t in caps do
+				table.insert(list, { text = Format.fill("{n}등", { n = t.rank }), id = "title_" .. t.id, w = 40, on = function() ask("title", t.id) end })
 			end
 			table.insert(list, { text = "모두 빼기", id = "titleOff", w = 64, on = function() ask("title", "") end })
 			y = row(p, y, "칭호", list)

@@ -28,7 +28,7 @@ SERVICE("TextService", { FilterStringAsync = function(_, text) return { GetNonCh
 local disk, names = {}, {}
 local firstRec = nil
 local tenDisk = {}
-local capDisk = {} -- Lv.200에 오른 차례로 세 사람(2026-11-11)
+local capDisk = {} -- Lv.200에 오른 차례로 다섯 사람(2026-11-11 세 사람 · 2026-12-18 S804 다섯 — 뒤에 붙이기만)
 local classDisk = {} -- [직업] = 그 직업의 첫 만렙 기록
 local goldDisk = nil -- 황금왕의 세계 기록(2026-10-29)
 local robuxRows = {} -- 후원 판(높은 차례)
@@ -64,16 +64,15 @@ MOCK("ServerScriptService/server/lune/modules/store", {
 	classFirstClaim = function(class, rec) classDisk[class] = classDisk[class] or rec return classDisk[class] end,
 	maxTenGet = function() return table.clone(tenDisk) end,
 	capThreeGet = function() return table.clone(capDisk) end,
-	capThreeAdd = function(rec, cap)
+	capThreeAdd = function(rec, cap) -- (저장소와 같다 — 뒤에 붙이기만 · 둘째 값 = 새로 적었는가: 2026-12-18 S804)
 		for _, r in capDisk do
-			if r.key == rec.key then return table.clone(capDisk) end
+			if r.key == rec.key then return table.clone(capDisk), false end
 		end
 		if #capDisk < cap then
-			local at = 1
-			while at <= #capDisk and capDisk[at].at <= rec.at do at += 1 end
-			table.insert(capDisk, at, rec)
+			table.insert(capDisk, rec)
+			return table.clone(capDisk), true
 		end
-		return table.clone(capDisk)
+		return table.clone(capDisk), false
 	end,
 	maxTenAdd = function(rec, cap)
 		for _, r in tenDisk do
@@ -115,7 +114,7 @@ local function gotOf(p)
 	return nil
 end
 
-eq(#Titles.LIST, 43, "칭호 마흔셋(2026-12-16 S782: 누적 접속 10만 기념 쿠폰 LUNE100K의 「함께한 10만」을 더했다 · 2026-12-11 S719: 풀려난 검은 날개 하드 최초 격파 「검은 날개를 떨군 자」를 더했다 · 2026-12-10 S710: 깨어난 검은 뿔 하드 최초 격파 「검은 뿔을 벤 자」를 더했다 — 보스는 공개 전이라도 칭호는 가진 사람의 가방에만 보인다 · 2026-12-08 S680: 루돌프 레이싱의 둘 — 완주 10판 「루돌프 레이서」 · 셋 이상 들어온 판에서 1등 3번 「썰매왕」을 더했다 · 2026-12-07 S671: 윷놀이의 둘 「윷판의 한량」 · 「윷판의 신선」은 윷놀이를 게임에 내놓을 때 더한다 — 그때 마흔둘 · 2026-12-05 S649: 병아리 지원의 둘 — Lv.100 「다 자란 병아리」 · 출석 7일 「부지런한 병아리」를 더했다 · 2026-12-03 S605: 모래에 묻힌 검은 꼬리 하드 최초 격파 「검은 꼬리를 묻은 자」를 더했다 · 2026-12-03: 얼어붙은 검은 발톱 하드 최초 격파 「검은 발톱을 꺾은 자」를 더했다 · 2026-12-01 밤 2: 축제마다 끝의 칭호 — 첫눈 축제의 주인공 · 오로라의 도장지기 · 새해의 빛 셋을 더했다 · 2026-12-01 밤 점검에서 수를 맞춤 — 아래의 스물다섯 뒤에 겨울 이벤트로 여섯이 더해졌는데(눈싸움 · 크리스마스 · 「매주」의 겨울을 난 자 · 달밤의 정점 등 — 목록은 공방 design/title.js) 이 수를 고치지 않아 늘 실패했다) · 그 전의 스물다섯(운영자 · 1위 · 황금왕 · 용암 거인의 최초 격파 · 검은 심장의 잔재 하드 최초 격파 「검은 심장의 처단자」(2026-11-26 · 11-27) ·직업마다의 첫 만렙 다섯 · 열 사람 · Lv.200의 첫 사람 · 세 사람(2026-11-11) · 앞설 뻔했던 자 · 할로윈의 호박 수확자 · 겨울 카운트다운의 첫눈을 기다린 자(2026-11-24) · 겨울 이벤트 「눈꽃 달밤」의 넷 — 타오르는 달빛 · 꺼지지 않는 달빛 · 눈꽃 수집가 · 겨울을 건넌 자(2026-11-24) · 눈꽃 여정의 장마다 다섯 — 눈꽃 여행자 · 설원의 모험가 · 서리의 기사 · 겨울의 전설 · 눈꽃 계승자(2026-11-27))")
+eq(#Titles.LIST, 50, "칭호 쉰(2026-12-18 S804: Lv.200 칭호 둘(첫째 · 세 사람) → 순위마다 다섯 · 2026-12-18 S800: 친구 초대 이벤트의 넷(함께 온 길손 · 길동무 · 길잡이 · 달빛 인도자 — 그때 이 수를 고치지 않아 43에서 실패하고 있었다) · 2026-12-16 S782: 누적 접속 10만 기념 쿠폰 LUNE100K의 「함께한 10만」을 더했다 · 2026-12-11 S719: 풀려난 검은 날개 하드 최초 격파 「검은 날개를 떨군 자」를 더했다 · 2026-12-10 S710: 깨어난 검은 뿔 하드 최초 격파 「검은 뿔을 벤 자」를 더했다 — 보스는 공개 전이라도 칭호는 가진 사람의 가방에만 보인다 · 2026-12-08 S680: 루돌프 레이싱의 둘 — 완주 10판 「루돌프 레이서」 · 셋 이상 들어온 판에서 1등 3번 「썰매왕」을 더했다 · 2026-12-07 S671: 윷놀이의 둘 「윷판의 한량」 · 「윷판의 신선」은 윷놀이를 게임에 내놓을 때 더한다 — 그때 마흔둘 · 2026-12-05 S649: 병아리 지원의 둘 — Lv.100 「다 자란 병아리」 · 출석 7일 「부지런한 병아리」를 더했다 · 2026-12-03 S605: 모래에 묻힌 검은 꼬리 하드 최초 격파 「검은 꼬리를 묻은 자」를 더했다 · 2026-12-03: 얼어붙은 검은 발톱 하드 최초 격파 「검은 발톱을 꺾은 자」를 더했다 · 2026-12-01 밤 2: 축제마다 끝의 칭호 — 첫눈 축제의 주인공 · 오로라의 도장지기 · 새해의 빛 셋을 더했다 · 2026-12-01 밤 점검에서 수를 맞춤 — 아래의 스물다섯 뒤에 겨울 이벤트로 여섯이 더해졌는데(눈싸움 · 크리스마스 · 「매주」의 겨울을 난 자 · 달밤의 정점 등 — 목록은 공방 design/title.js) 이 수를 고치지 않아 늘 실패했다) · 그 전의 스물다섯(운영자 · 1위 · 황금왕 · 용암 거인의 최초 격파 · 검은 심장의 잔재 하드 최초 격파 「검은 심장의 처단자」(2026-11-26 · 11-27) ·직업마다의 첫 만렙 다섯 · 열 사람 · Lv.200의 첫 사람 · 세 사람(2026-11-11) · 앞설 뻔했던 자 · 할로윈의 호박 수확자 · 겨울 카운트다운의 첫눈을 기다린 자(2026-11-24) · 겨울 이벤트 「눈꽃 달밤」의 넷 — 타오르는 달빛 · 꺼지지 않는 달빛 · 눈꽃 수집가 · 겨울을 건넌 자(2026-11-24) · 눈꽃 여정의 장마다 다섯 — 눈꽃 여행자 · 설원의 모험가 · 서리의 기사 · 겨울의 전설 · 눈꽃 계승자(2026-11-27))")
 eq(Titles.LIST[1].id, "gm", "가장 높은 것 = 운영자(2026-10-26)")
 eq(Titles.LIST[2].id, "max1", "그다음 = 1위")
 eq(Titles.CAP, 10, "열 사람")
@@ -391,60 +390,84 @@ do
 	World.removePlayer(po)
 end
 
--- ⑨ Lv.200(2026-11-11 사용자: "200만렙 달성 이벤트랑 칭호, 3명까지 칭호주고 150때랑 똑같아 랭커칭호주고 하는거야"):
---  Lv.200에 오른 차례로 세 사람이 세계 기록(capThree)에 적힌다 · 첫째 = 「정점의 계승자」(cap1) + 「만월 너머의 계승자」(cap3) · 둘째 · 셋째 = cap3 · 넷째부터 없음 · Lv.199는 없음
---  새로 적힐 때마다 이 서버의 모두에게 「FirstMax」(level 200 · rank) · 다른 서버로 소식(LuneCapNews)
+-- ⑨ Lv.200(2026-11-11 사용자: "200만렙 달성 이벤트랑 칭호, 3명까지 칭호주고 150때랑 똑같아 랭커칭호주고 하는거야" →
+--  2026-12-18 S804 사용자: "만랩 랭킹보상 … 칭호도 1~5등 각자 다른문구로 만들어서줄거야 이 랭킹보상은 절대 버그가 있으면안된다"):
+--  Lv.200에 오른 차례로 다섯 사람이 세계 기록(capThree)에 적힌다 · n번째 = cap<n>(rule cap · rank n) 하나만 · 여섯째부터 없음 · Lv.199는 없음
+--  새로 적힐 때마다 이 서버의 모두에게 「FirstMax」(level 200 · rank) · 다른 서버로 소식(LuneCapNews) — 한 사람에 한 번씩
 do
-	eq(Titles.CAP3, 3, "세 사람")
-	local t1, t3 = nil, nil
-	for _, t in Titles.LIST do
-		if t.id == "cap1" then t1 = t end
-		if t.id == "cap3" then t3 = t end
+	eq(Titles.CAPN, 5, "다섯 사람")
+	local want = { "정점의 계승자", "만월 너머의 계승자", "황혼을 넘은 계승자", "새벽별의 계승자", "별무리의 계승자" }
+	local names = {}
+	for n = 1, 5 do
+		local t = nil
+		for _, x in Titles.LIST do
+			if x.id == "cap" .. n then t = x end
+		end
+		expect(t and t.rule == "cap" and t.rank == n and t.name == want[n], ("칭호 cap%d = 「%s」(rule cap · rank %d)"):format(n, want[n], n))
+		expect(t ~= nil and not names[t.name], ("cap%d의 글은 다른 넷과 다르다"):format(n))
+		if t then names[t.name] = true end
 	end
-	expect(t1 and t1.rule == "cap1" and t1.name == "정점의 계승자", "칭호 「정점의 계승자」(rule cap1)")
-	expect(t3 and t3.rule == "cap3" and t3.name == "만월 너머의 계승자", "칭호 「만월 너머의 계승자」(rule cap3)")
 	capDisk = {}
 	TitleServer.reset(table.clone(tenDisk), othersTaken(), nil, {})
 	local function newsTo(p)
 		local out = {}
 		for _, m in sent do
-			if m.name == "FirstMax" and m.player == p and typeof(m.args[1]) == "table" and m.args[1].level == N.LEVEL_CAP then
+			if m.name == "FirstMax" and m.player == p and typeof(m.args[1]) == "table" and m.args[1].level == N.TOP_LEVEL then
 				table.insert(out, m.args[1])
 			end
 		end
 		return out
 	end
-	local pa, sa = join(9401, "이백첫째", "riven", N.LEVEL_CAP, 100)
+	local function only(h, n)
+		for k = 1, 5 do
+			if (k == n) ~= (h.titles["cap" .. k] == true) then
+				return false
+			end
+		end
+		return true
+	end
+	local pa, sa = join(9401, "이백첫째", "riven", N.TOP_LEVEL, 100)
 	sa.hero.capAt = 5000
-	run(2.5)
-	expect(sa.hero.titles.cap1 and sa.hero.titles.cap3, "첫째는 둘 다")
+	run(3.5)
+	expect(only(sa.hero, 1), "첫째는 「정점의 계승자」(cap1) 하나만")
 	local na = newsTo(pa)
-	expect(#na >= 1 and na[1].rank == 1 and na[1].name == "이백첫째", "이 서버의 모두에게 축하 알림(첫째)")
+	expect(#na == 1 and na[1].rank == 1 and na[1].name == "이백첫째", "이 서버의 모두에게 축하 알림(첫째) 한 번")
 	local pub = 0
 	for _, m in published do
 		if m.topic == "LuneCapNews" and m.data.rank == 1 then pub += 1 end
 	end
 	eq(pub, 1, "다른 서버로도 한 번 보낸다")
-	local pb, sb = join(9402, "이백둘째", "axion", N.LEVEL_CAP, 100)
+	-- 다섯 사람이 거의 같은 때(같은 1초 안에 후보가 된다): 먼저 닿은 차례로 적힌다
+	local pf, sf = join(9406, "이백여섯째", "riven", N.TOP_LEVEL, 100)
+	sf.hero.capAt = 9500
+	local pd, sd = join(9404, "이백넷째", "salamander", N.TOP_LEVEL, 100)
+	sd.hero.capAt = 8000
+	local pb, sb = join(9402, "이백둘째", "axion", N.TOP_LEVEL, 100)
 	sb.hero.capAt = 6000
-	local pc, sc = join(9403, "이백셋째", "mooni", N.LEVEL_CAP, 100)
+	local pe5, se5 = join(9405, "이백다섯째", "reaper", N.TOP_LEVEL, 100)
+	se5.hero.capAt = 9000
+	local pc, sc = join(9403, "이백셋째", "mooni", N.TOP_LEVEL, 100)
 	sc.hero.capAt = 7000
-	run(3.2) -- (2026-11-19: 2.5 → 3.2초. 서버가 사람들을 도는 차례(표의 차례 — 실행마다 다르다)가 셋째 → 둘째면, 셋째의 2초 때 부름이 둘째를 적고 셋째 자신은 그 뒤에 적혀 칭호를 다음 부름(3초)에 받는다 — 그래서 이 줄이 실행마다 붙었다 떨어졌다 했다)
-	expect(sb.hero.titles.cap3 and not sb.hero.titles.cap1, "둘째는 세 사람 칭호만")
-	expect(sc.hero.titles.cap3 and not sc.hero.titles.cap1, "셋째도")
+	local pe, se = join(9407, "아직199", "reaper", N.TOP_LEVEL - 1, 100)
+	run(6)
+	local keys = {}
+	for _, r in capDisk do table.insert(keys, r.name) end
+	eq(table.concat(keys, ","), "이백첫째,이백둘째,이백셋째,이백넷째,이백다섯째", "기록 = 닿은 차례로 다섯(여섯째 · Lv.199는 없다)")
+	expect(only(sb.hero, 2), "둘째는 cap2 하나만")
+	expect(only(sc.hero, 3), "셋째는 cap3 하나만")
+	expect(only(sd.hero, 4), "넷째는 cap4 하나만")
+	expect(only(se5.hero, 5), "다섯째는 cap5 하나만")
+	expect(only(sf.hero, 0), "여섯째는 칭호가 없다")
+	expect(only(se.hero, 0), "Lv.199는 없다")
+	expect(only(sa.hero, 1), "첫째는 그대로 cap1 하나")
 	local nb = newsTo(pa)
 	local ranks = {}
 	for _, n in nb do table.insert(ranks, n.rank) end
 	table.sort(ranks)
-	eq(table.concat(ranks, ","), "1,2,3", "알림은 첫째 · 둘째 · 셋째(차례가 붙는다)")
-	local pd, sd = join(9404, "이백넷째", "salamander", N.LEVEL_CAP, 100)
-	sd.hero.capAt = 8000
-	local pe, se = join(9405, "아직199", "reaper", N.LEVEL_CAP - 1, 100)
-	run(2.5)
-	eq(#capDisk, 3, "셋이 차면 더 적지 않는다")
-	expect(not sd.hero.titles.cap3 and not sd.hero.titles.cap1, "넷째는 칭호가 없다")
-	expect(not se.hero.titles.cap3, "Lv.199는 없다")
-	for _, p in { pa, pb, pc, pd, pe } do
+	eq(table.concat(ranks, ","), "1,2,3,4,5", "알림은 다섯 사람에 한 번씩(차례가 붙는다)")
+	run(5)
+	eq(#newsTo(pa), 5, "그 뒤로 다시 알리지 않는다")
+	for _, p in { pa, pb, pc, pd, pe5, pf, pe } do
 		World.removePlayer(p)
 	end
 end

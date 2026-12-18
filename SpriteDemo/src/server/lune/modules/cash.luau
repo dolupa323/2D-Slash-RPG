@@ -19,6 +19,7 @@ local Bag = require(lune.sim.bag)
 local Coupons = require(script.Parent.coupons)
 local Titles = require(lune.sim.titles) -- 쿠폰의 칭호(2026-12-16 — 누적 접속 10만 기념)
 local Store = require(script.Parent.store)
+local ChairData = require(lune.data["chair.generated"]) -- 의자(Lv.200 랭킹 보상의 free — 2026-12-18 S804)
 
 local CashServer = {}
 local W -- World가 넘겨주는 것: sessionOf(userId) · saveNow(s) · afterSpent(s) · notify(s, key) · now()
@@ -371,6 +372,10 @@ local Rank = require(lune.sim.rank)
 --  free = "max2" · "max3" — 만렙에 오른 차례의 세계 기록(maxTen — server titles.luau)의 둘째 · 셋째 캐릭터. 1위는 그대로 처음 만렙의 기록(firstMax)
 --  받는 것(같은 날 사용자: "1위는 금은동 다주고 2위는 은 동 주고 3위는 동 주고"): 1위 = 금 · 은 · 동 · 2위 = 은 · 동 · 3위 = 동
 CashServer.RANK_GIFTS = { { "max", "max2", "max3" }, { "max2", "max3" }, { "max3" } }
+-- Lv.200 랭킹 보상(2026-12-18 S804 사용자: "라이딩,의자 보상은 1,2,3등 줄거고 멋진라이딩,의자 설계해서 위엄있어야해 1,2,3,4,5 등 200렙 찍히자마자 정확하게
+--  지급되어야하고 누락있으면안된다"): [순위] = 받는 것의 free(탈것 Cash.MOUNT · 의자 data/chair.generated의 free가 그 이름인 것 — 모두). 순위 = Lv.200에 오른 차례의 세계 기록(titles.luau cap)
+--  세 순위 모두 같은 「top200」(제가 정한 것 — 순위마다 다르게 하려면 여기만 바꾼다)
+CashServer.CAP_GIFTS = { { "top200" }, { "top200" }, { "top200" } }
 -- 순위 사슴(free = max · max2 · max3)의 이름표들(관리 창 「순위 사슴」 — 관리자가 모습을 본다)
 function CashServer.rankMounts(): { string }
 	local list = {}
@@ -424,6 +429,56 @@ function CashServer.maxGift(s): string?
 		end)
 	end
 	return given[1]
+end
+
+-- Lv.200 1 ~ 3번째의 라이딩 · 의자(2026-12-18 S804 — 1초마다 그 사람마다: world.luau). 기록(titles.luau cap)의 1 ~ 3번째에 이 계정의 캐릭터가 있으면
+--  CAP_GIFTS의 것을 계정에 넣는다(탈것 · 의자는 계정의 것 — 기록의 캐릭터가 아닌 다른 캐릭터로 들어와도 받는다 · 그 캐릭터가 지워져도 계정에 남는다).
+--  가진 것은 다시 넣지 않는다 · 넣으면 곧바로 저장하고 알린다. 접속해 있지 않을 때 기록되었으면 다음에 들어올 때 받는다(누락 없음). 돌려주는 것: 넣은 것들
+function CashServer.capGift(s): { string }
+	if not s.hero or not s.acct or not s.loaded or s.guest or not s.player then
+		return {}
+	end
+	local list = require(script.Parent.titles).cap()
+	if typeof(list) ~= "table" then
+		return {}
+	end
+	local uid = s.player.UserId
+	local c = s.acct.bm
+	local given = {}
+	for rank, wants in CashServer.CAP_GIFTS do
+		local rec = list[rank]
+		if typeof(rec) == "table" and typeof(rec.key) == "string" and Rank.userOf(rec.key) == uid then
+			for _, want in wants do
+				for id, def in Cash.MOUNT do
+					if def.free == want and not c.mounts[id] then
+						c.mounts[id] = true
+						c.mount = c.mount or id
+						s.dirty = true
+						table.insert(given, id)
+					end
+				end
+				for _, def in ChairData.list do
+					if def.free == want then
+						c.chairs = c.chairs or {}
+						if not c.chairs[def.id] then
+							c.chairs[def.id] = true
+							s.dirty = true
+							table.insert(given, def.id)
+						end
+					end
+				end
+			end
+		end
+	end
+	if #given > 0 and W then
+		task.spawn(function()
+			W.saveNow(s)
+			for _, id in given do
+				W.notify(s, id)
+			end
+		end)
+	end
+	return given
 end
 
 -- 쿠폰 기록을 지운다(관리자 — 2026-10-21 사용자: "쿠폰 기록을 초기화해줘 쿠폰등록하는것부터 영상을찍어야해"): 쓴 쿠폰을 모두 잊고 쿠폰으로만 받는 펫 · 탈것(free)을 뺀다

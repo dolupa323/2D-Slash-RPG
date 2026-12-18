@@ -27,7 +27,14 @@ do
 	end
 	local cd, wn = EventTab.find("countdown"), EventTab.find("winter")
 	eq(EventTab.dayAt(days[1]), EventTab.dayAt(cd.spans[1].from), "the first key date = the countdown's first day")
-	eq(EventTab.dayAt(days[#days]), EventTab.dayAt(wn.spans[#wn.spans].to), "the last key date = the winter event's last day")
+	-- (2026-12-18 S804: 「the winter event's last day」 → 모든 기간 가운데 가장 늦은 끝 날 — S800 친구 초대 이벤트(받기 마감 2027-02-10)가 겨울 이벤트(01-31)보다 늦게 끝나 이 줄만 낡았다)
+	local lastDay = EventTab.dayAt(wn.spans[#wn.spans].to)
+	for _, e in EventTab.DATA.list do
+		for _, sp in e.spans do
+			lastDay = math.max(lastDay, EventTab.dayAt(sp.to))
+		end
+	end
+	eq(EventTab.dayAt(days[#days]), lastDay, "the last key date = the latest last day of all periods")
 	for _, day in days do
 		expect(#EventTab.list(EventTab.clock() + (EventTab.shiftOf(("%04d-%02d-%02d"):format(day[1], day[2], day[3])) :: number)) >= 1, ("on %02d-%02d at least one banner is open"):format(day[2], day[3]))
 	end

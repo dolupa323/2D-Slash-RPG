@@ -173,6 +173,25 @@ function Ops.world.statueRows()
 	return out
 end
 
+-- Lv.200 석상 1 ~ 5(2026-12-18 S804 사용자: "석상은 1~5등까지 1등부터 크기 제일크게해서 현재 150만랩 동상있는지역은 그대로 150만렙동상이있는거고
+--  그 이후지역 마을부터 200만렙 동상 들어가면된다. 나중에 만렙풀린다고 동상 박제가 변동되면안되는거고"): Lv.200에 오른 차례의 세계 기록(capThree — titles.luau · 뒤에 붙이기만)의
+--  첫 다섯. 이름만 지금의 것(이름 바꾸기 — rankInfo · 없으면 기록의 이름) · 직업은 기록의 것 · 아직 없으면 false(받침대만). 상한이 올라도 이 기록은 그대로다
+function Ops.world.statue200Rows()
+	local list = require(script.Parent.titles).cap()
+	local out = {}
+	for i = 1, 5 do
+		local rec = if typeof(list) == "table" then list[i] else nil
+		if typeof(rec) == "table" and typeof(rec.key) == "string" and typeof(rec.class) == "string" then
+			local info = Store.rankInfoGet(rec.key)
+			local name = if typeof(info) == "table" and typeof(info.name) == "string" and info.name ~= "" then info.name else rec.name
+			out[i] = { name = name, class = rec.class, key = rec.key }
+		else
+			out[i] = false
+		end
+	end
+	return out
+end
+
 -- world.luau가 부른다: 그 파일의 것들을 받아 두고 World에 함수 · 값을 단다
 function Ops.install(w, d)
 	World = w

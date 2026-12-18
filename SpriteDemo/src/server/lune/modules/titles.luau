@@ -77,12 +77,18 @@ end
 
 local ten = nil -- 아는 열 사람의 기록(서버가 켜질 때 읽는다 — 읽기 전이면 nil)
 local busy, failAt = false, -math.huge
--- Lv.200에 오른 차례로 세 사람(2026-11-11 사용자: "200만렙 달성 이벤트랑 칭호, 3명까지 칭호주고 150때랑 똑같아 랭커칭호주고") — 세계 기록 capThree(store.luau)
---  [1] = 처음 Lv.200(rule cap1의 칭호 · 레벨 판 1위에 고정 — world.luau) · 셋 모두 = rule cap3의 칭호. 새로 적히면 모든 서버에 축하 알림(MessagingService CAP_TOPIC)
+-- Lv.200에 오른 차례로 다섯 사람(2026-11-11 사용자: "200만렙 달성 이벤트랑 칭호, 3명까지 칭호주고 150때랑 똑같아 랭커칭호주고" — 세 사람 →
+--  2026-12-18 S804 사용자: "만랩 랭킹보상 … 1,2,3,4,5 등 200렙 찍히자마자 정확하게 지급되어야하고 누락있으면안된다 … 이 랭킹보상은 절대 버그가 있으면안된다" — 다섯 사람).
+--  세계 기록 capThree(store.luau — 열쇠 이름은 그대로): [n] = n번째로 Lv.200(N.TOP_LEVEL — 상한이 올라도 200)에 오른 캐릭터.
+--  n번째 = rule cap · rank n의 칭호(다섯 모두 다른 글) · 1 ~ 3번째 = 라이딩 · 의자(cash.luau CashServer.capGift) · 마을의 Lv.200 석상(rankSync.luau statue200Rows) · [1] = 레벨 판 1위 고정(world.luau).
+--  한 번 적힌 차례는 바뀌지 않는다(뒤에 붙이기만 — store.luau rankedAdd append). 새로 적히면 그때 한 번만 모든 서버에 축하 알림(MessagingService CAP_TOPIC)
 local cap = nil
-local capBusy, capFailAt = false, -math.huge
+local capBusy, capFailAt, capReadAt = false, -math.huge, 0
 local capDeliver: (any) -> () = function() end
 TitleServer.CAP_TOPIC = "LuneCapNews"
+TitleServer.CAP_RETRY = 5 -- 적지 · 읽지 못했을 때 다시 해 보기까지(초 — 60이면 그사이 다른 서버에서 늦게 닿은 사람이 먼저 적힐 수 있다)
+TitleServer.CAP_REREAD = 60 -- 다섯이 차기 전에는 이만큼마다 다시 읽는다(초 — 다른 서버의 소식(MessagingService)을 놓쳐도 석상 · 칭호 · 보상이 맞게)
+TitleServer.CAP_WAIT = 1.5 -- 후보가 된 뒤 적기까지 기다리는 시간(초) — grant는 사람마다 1초에 한 번: 그사이 이 서버의 다른 Lv.200도 모두 후보가 되어 먼저 닿은 사람부터 적는다
 -- 직업마다의 첫 만렙(2026-10-27 사용자: "직업별 첫 만렙 유저들 칭호 만들거야"): [직업] = 기록 { key, name, class, at } · false = 읽었는데 아직 없다 · nil = 아직 못 읽었다
 local firsts = {}
 local classBusy, classFailAt = {}, {}
@@ -157,8 +163,8 @@ end
 local function loadCap()
 	task.spawn(function()
 		local ok, list = pcall(Store.capThreeGet)
-		if ok and typeof(list) == "table" then
-			cap = list
+		if ok and typeof(list) == "table" and (cap == nil or #list >= #cap) then
+			cap = list -- (뒤에 붙이기만 하는 기록이라 긴 쪽이 새것 — 적는 중에 늦게 돌아온 읽기가 막 적은 사람을 지우지 않게 · 2026-12-18 S804)
 		end
 	end)
 end
@@ -186,55 +192,71 @@ end
 function TitleServer.cap()
 	return cap
 end
--- Lv.200인 캐릭터를 세 사람의 기록에 적어 본다 — 새로 적히면 이 서버와 다른 모든 서버에 알린다(몇 번째인지)
---  후보는 한 박자(그다음 부름) 기다렸다가 이 서버의 후보 가운데 가장 먼저 닿은 사람부터 적는다(2026-11-13 — 기록은 닿은 시각 순으로 끼워 넣는데, 거의 같은 때 닿은 둘을
---   늦게 닿은 사람부터 적으면 그가 「둘째」로 알려진 뒤 먼저 닿은 사람이 그 앞에 끼어 또 「둘째」로 알려졌다 — 시험 90 「1,2,2」). 나간 사람도 후보로 남아 적힌다(닿은 것은 맞다)
+-- Lv.200인 캐릭터를 다섯 사람의 기록의 후보로 둔다(grant가 그 사람마다 1초에 한 번). 적는 것은 capTick
+--  (2026-11-13 — 거의 같은 때 닿은 둘을 늦게 닿은 사람부터 적으면 차례가 어긋났다: 후보가 된 뒤 CAP_WAIT초 기다렸다가 이 서버의 후보 가운데 가장 먼저 닿은 사람부터 적는다)
+--  나간 사람도 후보로 남아 적힌다(닿은 것은 맞다 — capTick은 이 서버에 누가 있든 돈다 · 2026-12-18 S804 전에는 다른 Lv.200이 이 서버에 있어야 적혔다)
 local capWant = {} :: { [string]: { rec: any, seen: number } }
-function TitleServer.tryCap(rec, now: number)
+local capTold = {} :: { [string]: boolean } -- 이 서버가 알린 사람(같은 사람을 두 번 알리지 않는다)
+function TitleServer.wantCap(rec, now: number)
 	local w = capWant[rec.key]
-	-- 이 사람이 앞 부름(1초 전)부터 후보였다 = 그 사이 이 서버의 다른 Lv.200도 모두 한 번씩 불렸다(grant는 사람마다 1초에 한 번) — 2026-11-14 검토:
-	--  전에는 「어느 후보든 앞 틱부터」(0.05초)를 보아, 다른 Lv.200(이미 적힌 1위 등)의 부름 때문에 늦게 닿은 사람이 먼저 적힐 수 있었다
-	local repeatCall = w ~= nil and w.seen < now
 	if w then
 		w.rec = rec
 	else
 		capWant[rec.key] = { rec = rec, seen = now }
 	end
-	if capBusy or now - capFailAt < TitleServer.RETRY then
+end
+-- 1초에 여러 번(grant의 맨 앞 — 사람마다) 불러도 된다: 적는 중 · 기다리는 중이면 아무것도 하지 않는다
+function TitleServer.capTick(now: number)
+	if capBusy then
 		return
 	end
 	if cap == nil then
-		capFailAt = now
-		loadCap()
+		if now - capFailAt >= TitleServer.CAP_RETRY then
+			capFailAt = now
+			loadCap() -- 켜질 때 읽지 못했다: 다시 읽는다
+		end
 		return
 	end
-	local best = nil
+	if #cap < Titles.CAPN and now - capReadAt >= TitleServer.CAP_REREAD then
+		capReadAt = now
+		loadCap()
+	end
+	if next(capWant) == nil or now - capFailAt < TitleServer.CAP_RETRY then
+		return
+	end
+	local best, bw = nil, nil
 	for k, cw in capWant do
-		if has(cap, k) or #cap >= Titles.CAP3 then
+		if has(cap, k) or #cap >= Titles.CAPN then
 			capWant[k] = nil -- 이미 적혔다 · 다 찼다
 		else
-			if not best or (cw.rec.at or math.huge) < (best.at or math.huge) then
-				best = cw.rec
+			local a, b = cw.rec.at or math.huge, if best then best.at or math.huge else math.huge
+			if not best or a < b or (a == b and (cw.seen < bw.seen or (cw.seen == bw.seen and k < best.key))) then
+				best, bw = cw.rec, cw
 			end
 		end
 	end
-	if not best or not repeatCall then
-		return
+	if not best or now - bw.seen < TitleServer.CAP_WAIT then
+		return -- (가장 먼저 닿은 후보가 아직 기다리는 중이면 다른 후보도 적지 않는다 — 차례가 어긋나지 않게)
 	end
-	rec = best
+	local rec = best
 	capBusy = true
 	task.spawn(function()
-		local ok, list = pcall(Store.capThreeAdd, rec, Titles.CAP3)
+		local ok, list, added = pcall(Store.capThreeAdd, rec, Titles.CAPN)
 		capBusy = false
 		if ok and typeof(list) == "table" then
-			cap = list
+			if cap == nil or #list >= #cap then
+				cap = list
+			end
 			for i, r in list do
 				if typeof(r) == "table" and r.key == rec.key then
-					local news = { name = rec.name, class = rec.class, level = N.LEVEL_CAP, rank = i }
-					capDeliver(news)
-					pcall(function()
-						game:GetService("MessagingService"):PublishAsync(TitleServer.CAP_TOPIC, news)
-					end)
+					if added and not capTold[rec.key] then
+						capTold[rec.key] = true
+						local news = { name = rec.name, class = rec.class, level = N.TOP_LEVEL, rank = i }
+						capDeliver(news)
+						pcall(function()
+							game:GetService("MessagingService"):PublishAsync(TitleServer.CAP_TOPIC, news)
+						end)
+					end
 					break
 				end
 			end
@@ -279,6 +301,7 @@ end
 --  rule admin(운영자 — 2026-10-26 사용자 "운영자 칭호도 만들어줘 나만낄수있는거")은 관리자 계정의 캐릭터에만 준다 · 관리자가 아닌데 가지고 있으면 뺀다(달고 있었으면 뗀다).
 --  돌려주는 것: 새로 받은 칭호들(없으면 빈 목록)
 function TitleServer.grant(s, first, eligible: boolean, now: number, admin: boolean?): { string }
+	TitleServer.capTick(now) -- Lv.200 다섯 사람의 기록(나간 후보도 — 2026-12-18 S804)
 	local h = s.hero
 	if not h or not s.cid or s.guest or not h.titles then
 		return {}
@@ -287,8 +310,8 @@ function TitleServer.grant(s, first, eligible: boolean, now: number, admin: bool
 	if eligible and h.level >= N.MAX_LEVEL and h.maxAt then
 		TitleServer.tryTen({ key = key, name = s.name, class = h.class, at = h.maxAt }, now)
 	end
-	if eligible and h.level >= N.LEVEL_CAP and h.capAt then
-		TitleServer.tryCap({ key = key, name = s.name, class = h.class, at = h.capAt }, now) -- Lv.200 세 사람(2026-11-11)
+	if eligible and h.level >= N.TOP_LEVEL and h.capAt then
+		TitleServer.wantCap({ key = key, name = s.name, class = h.class, at = h.capAt }, now) -- Lv.200 다섯 사람(2026-11-11 세 사람 · 2026-12-18 S804 다섯 · 200 고정)
 	end
 	-- 직업마다의 첫 만렙: 기록이 비었으면 채운다 — 열 사람의 기록에 그 직업이 있으면 그 가장 이른 사람으로, 없으면 지금 만렙인 이 캐릭터로
 	for _, t in Titles.LIST do
@@ -343,7 +366,7 @@ function TitleServer.grant(s, first, eligible: boolean, now: number, admin: bool
 		local rec = if rk then firsts[rk] else nil
 		local mine = (t.rule == "admin" and admin == true) or (t.rule == "first" and first ~= nil and first.key == key) or (t.rule == "ten" and ten ~= nil and has(ten, key))
 			or ((t.rule == "classFirst" or t.rule == "named") and typeof(rec) == "table" and rec.key == key) or (t.rule == "goldking" and goldMine) or fcMine
-			or (t.rule == "cap1" and cap ~= nil and typeof(cap[1]) == "table" and cap[1].key == key) or (t.rule == "cap3" and cap ~= nil and has(cap, key)) -- Lv.200의 첫 사람 · 세 사람(2026-11-11)
+			or (t.rule == "cap" and cap ~= nil and typeof(t.rank) == "number" and typeof(cap[t.rank]) == "table" and cap[t.rank].key == key) -- Lv.200의 n번째(2026-12-18 S804 — 그 전: cap1 첫 사람 · cap3 세 사람 모두)
 		if mine and Titles.give(h, t.id) then
 			table.insert(got, t.id)
 		end
@@ -354,7 +377,8 @@ end
 -- (자동 검사: 기록을 비운다 · classes = 직업마다의 첫 만렙 기록 [직업] = 기록 · false(없음) — 안 주면 모두 「아직 못 읽었다」)
 function TitleServer.reset(list, classes, goldRec, capList)
 	ten, busy, failAt = list, false, -math.huge
-	cap, capBusy, capFailAt = capList, false, -math.huge
+	cap, capBusy, capFailAt, capReadAt = capList, false, -math.huge, 0
+	capWant, capTold = {}, {}
 	firsts, classBusy, classFailAt = classes or {}, {}, {}
 	gold, goldBusy, goldAt = goldRec, false, -math.huge
 end
