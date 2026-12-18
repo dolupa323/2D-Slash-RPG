@@ -2,14 +2,18 @@
 --  장면의 주민 가운데 statue(순위)가 적힌 것(그림 없는 주민 — 이름표와 말만: 공방 design/town.js의 TOWNMAP.statues · 초승달 마을 명예의 전당 앞)의 자리에
 --  받침대(1위 금 · 2위 은 · 3위 동 — Codex 그림을 점으로 옮긴 것: 캐릭터 그림판 plinth1 ~ 3 · 공방 tools/build_lune_statue.py)를 놓고, 그 위에
 --  Lv.150에 오른 차례로 박제된 그 사람(Net "Rank"의 statues — 서버 world.luau World.statueRows: 1위 처음 만렙 · 2 · 3위 만렙 열 사람의 기록. 레벨 판이 아니다 —
---   2026-11-12 사용자 "석상은 150레벨때 찍은 순서대로 랭킹 1,2,3등이 박제되는거야 … 석상사람이 바뀌면 안되지")의 직업 캐릭터를 돌로 세운다: 캐릭터 그림판 stone_<직업>(서 있는 첫 장을 밝은 돌 다섯 색으로
---   다시 칠한 것 — 공방 tools/build_lune_statue.py. 그림 위에 색을 곱하면 청록 · 분홍이 비쳐 유령처럼 보여서 따로 둔다).
+--   2026-11-12 사용자 "석상은 150레벨때 찍은 순서대로 랭킹 1,2,3등이 박제되는거야 … 석상사람이 바뀌면 안되지")의 직업 캐릭터를 돌로 세운다: 캐릭터 그림판 stone_<직업>
+--   (2026-12-19 S804h 사용자 "석상들 진짜 석상같아야해 지금 그냥 색깔만 넣고 너무 비루하잖아" → 「시안 1판 느낌이 정확해 여기서 우리게임캐릭터 디자인이 들어가면되는거야」 →
+--   고른 C줄: 이끼 낀 돌로 깎은 그 직업 — Codex 그림을 점으로 옮긴 것 · 공방 tools/build_lune_statue.py. 전에는 서 있는 첫 장을 돌 다섯 색으로 다시 칠한 것뿐이었다).
+--   사람은 순위와 상관없이 1배(주인공 · 맵과 같은 점 — 2026-12-19 S804h 사용자 "근데 그림채가 약간 우리개임이랑 안맞는데?": 전에 쓴 두 배 촘촘한 점은 1080p에서 2 ~ 3화소로 따로 놀았다) ·
+--   순위의 크기 차이는 받침대로 낸다 · 기준점 = 두 발의 가운데.
+--  받침대는 0.8배(PED150 · PED200 — 2026-12-19 S804h 사용자 "받침대 크기 더줄여야해" · 제가 정한 것: 0.7배는 1080p에서 2 · 3위와 4 · 5위가 같은 크기가 되고, 0.5배는 사람이 받침대보다 넓다).
 --  이름표 = 「레벨 n위 그 사람의 이름」(순위가 비면 설계의 이름 「석상」 · 받침대만). 들어설 때 받고 REFRESH초마다 다시 받는다.
 --  층 = 맵 틀 안 포탈 그림 위 · 주민 · 몬스터 · 캐릭터 뒤(맵의 소품처럼 — 사람을 가리지 않는다). 자리 · 돌의 색 · 바라보는 쪽은 제가 정한 것
 -- Lv.200 석상(2026-12-19 S804f — 사용자 "석상은 1~5등까지 / 1등부터 크기 제일크게해서 / 현재 150만랩 동상있는지역은 그대로 … 그 이후지역 마을부터 200만렙 동상"):
 --  주민 가운데 statue200(순위 1 ~ 5)이 적힌 것(공방 design/town.js TOWNMAP.statues200 · maps.js의 statues200 — 3지역부터의 마을 아홉 곳)에 받침대 ped200_1 ~ 5(2026-12-19 S804g — 사용자가 고른 Codex 시안 7번: 금속 갓돌 · 월계관과 순위 숫자 · 1 ~ 5위 금 · 은 · 동 · 푸른 강철 · 밝은 돌빛 — 150 석상의 plinth와 다르다)와 돌 석상을
 --  size배로 세운다(발밑 가운데를 그대로 두고 커진다 · 1위 1.4 · 2 · 3위 1.2 · 4 · 5위 1배 · 땅이 좁은 마을은 한 · 두 단계 작게 — 공방 statues200Step. 한 점이 정수 화소가 되게 Sprite.sizeOn).
---  돌 석상(사람)은 받침대의 FIG200배 · 기준점 = 두 발의 가운데(캐릭터 그림판 stone200_<직업> — stone_<직업>과 같은 그림). 2026-12-19 S804g 사용자 "석상 받침에 정확하게 발부분이 위치해서
+--  돌 석상(사람)은 FIG200배(1배) · 받침대는 size의 PED200배 · 기준점 = 두 발의 가운데(캐릭터 그림판 stone200_<직업> — stone_<직업>과 같은 그림). 2026-12-19 S804g 사용자 "석상 받침에 정확하게 발부분이 위치해서
 --   똑바로 서있어야하고 너무 크잖아 크기조절해야지": 전에는 그림 폭의 가운데로 받침대와 같은 크기로 세워 발이 0.5 ~ 4.5점 비켜 서고 사람이 갓돌보다 두 배 넓어 떠 보였다
 --  사람 = Net "Rank"의 statues200(서버 World.statue200Rows — Lv.200에 오른 차례의 기록 · 한 번 적힌 자리는 바뀌지 않는다 · 상한이 올라도 Lv.200 그대로).
 --  다섯은 띄워 선다(S804g — 받침대끼리 6 ~ 14점) · 그래도 순위가 높을수록 앞(1위가 맨 앞 · 공방 시험 탭과 같은 차례)
@@ -28,7 +32,12 @@ local Layout = require(lune.ui.layout) -- 이름표 한 줄의 높이(Lv.200 석
 local RankStatues = {}
 RankStatues.Z = 28 -- 맵 틀 안의 차례: 포탈(22) · 이펙트 뒤 판(25) 위 · 주민(30) · 몬스터(40) · 캐릭터(50) 뒤
 local REFRESH = 60 -- 다시 받는 사이(초)
-RankStatues.FIG200 = 0.7 -- Lv.200 석상의 사람 = 받침대 크기의 0.7배(갓돌 폭에 맞게 — 공방 시험 탭 luneTab.js와 같은 수)
+-- 크기(공방 시험 탭 luneTab.js와 같은 수 · 2026-12-19 S804h): 받침대는 한 점이 정수 화소가 되게 Sprite.sizeOn으로 맞춘다
+--  1080p(한 점 = 5화소): Lv.200 받침대 1위 1.2 / 2 · 3위 1 / 4 · 5위 0.8(전에는 1.4 / 1.2 / 1) · Lv.150 받침대 0.8(전에는 1) · 사람은 모두 1(전에는 Lv.200 1 / 0.8 / 0.8)
+RankStatues.PED200 = 0.8 -- Lv.200 받침대 = size의 0.8배(전에는 size 그대로 — 사용자 "받침대 크기 더줄여야해": 한 단계씩 작게)
+RankStatues.FIG200 = 1 -- Lv.200 돌 석상 = 1배(순위 · 마을과 상관없이 주인공과 같은 점 — 가장 좁은 마을 r8t · r9t에서도 이웃 석상과 떨어진다)
+RankStatues.PED150 = 0.8 -- Lv.150 받침대(plinth1 ~ 3 — 전에는 1배)
+RankStatues.FIG150 = 1 -- Lv.150 돌 석상 = 1배(주인공과 같은 점)
 
 local layer: Frame? = nil
 local list = {} -- { npc, n, base = 받침대, top = 받침대 윗면의 높이(발밑에서), who = 지금 세운 직업, figure = 돌 석상, name, rank, scale = 그리는 크기, fscale = 사람을 그리는 크기, z = 석상의 층, rows = 받는 줄의 이름 }
@@ -67,13 +76,13 @@ function RankStatues.enter(view)
 		local c = CHARS.chars[key]
 		-- Lv.200: 크기(size) · 층(5위가 맨 뒤 1 · 2 → 1위가 맨 앞 9 · 10 — 받침대 바로 위에 제 석상)
 		local size = if is200 and typeof(n.size) == "number" and n.size > 0 then n.size else 1
-		local scale = if is200 then Sprite.sizeOn(size) else 1
-		local fscale = if is200 then Sprite.sizeOn(size * RankStatues.FIG200) else 1 -- (사람도 한 점이 정수 화소)
+		local scale = Sprite.sizeOn(if is200 then size * RankStatues.PED200 else RankStatues.PED150) -- 받침대(한 점이 정수 화소)
+		local fscale = if is200 then RankStatues.FIG200 else RankStatues.FIG150 -- 돌 석상(1배 — 주인공과 같은 점)
 		local zb = if is200 then (5 - math.clamp(rank, 1, 5)) * 2 + 1 else 1
 		local base = nil
 		if c then
 			base = Sprite.new(layer :: Frame, key, zb)
-			base:set("idle", 1, n.x, n.y, -1, if is200 then scale else nil) -- (-1 = 그린 그대로 — 캐릭터 그림판은 왼쪽을 보는 그림이라 1이면 뒤집는다)
+			base:set("idle", 1, n.x, n.y, -1, scale) -- (-1 = 그린 그대로 — 캐릭터 그림판은 왼쪽을 보는 그림이라 1이면 뒤집는다)
 		end
 		local rec = npc.tagRec
 		local dy0 = if rec then rec.dy - (if typeof(n.tagRow) == "number" then n.tagRow * Layout.TAG.h else 0) else 0 -- (첫 줄의 자리 — Lv.200은 줄을 매 화면 센다)
@@ -109,7 +118,7 @@ local function stand(s, row)
 		if who and layer then
 			local n = s.n
 			s.figure = Sprite.new(layer, who, s.z or 2)
-			s.figure:set("idle", 1, n.x, n.y - s.top, n.dir or 1, if s.fscale ~= 1 then s.fscale else nil) -- 받침대의 윗면에 두 발로 선다(Lv.200은 받침대의 FIG200배)
+			s.figure:set("idle", 1, n.x, n.y - s.top, n.dir or 1, s.fscale) -- 받침대의 윗면에 두 발로 선다(두 발의 가운데가 받침대 한가운데)
 		end
 	end
 	local name = if row and typeof(row.name) == "string" and row.name ~= "" then row.name else s.n.name
