@@ -15,7 +15,9 @@ local Items = req("ReplicatedStorage/shared/lune/sim/items")
 local R, W = CH.rules, CH.words
 
 -- ---------- ① 자료 ----------
-eq(#CH.list, 20, "의자 스물")
+-- (2026-12-19 S804f: Lv.200 1 ~ 3등의 「만월 왕좌」 금 · 은 · 동(free top200 · top200_2 · top200_3)이 더해졌다 — 상자 · 상점에서 나오지 않고 경매장 물건도 없다(팔 수 없다) · 시험 299)
+local FREE = { chair_top200_throne = "top200", chair_top200_throne_s = "top200_2", chair_top200_throne_b = "top200_3" }
+eq(#CH.list, 23, "의자 스물(상자) + Lv.200 왕좌 셋")
 local per = { rare = 0, epic = 0, unique = 0, legendary = 0 }
 local many = nil -- 자리가 가장 많은 의자(회전목마)
 for _, q in CH.list do
@@ -38,7 +40,12 @@ for _, q in CH.list do
 		eq(#st.off, q.frames, ("%s 자리 %d: 장마다 옮김"):format(q.id, k))
 	end
 	local g = Items.goods("bm_cos_" .. q.id)
-	expect(g ~= nil and g.kind == "bmCos" and g.box == "chairbox" and g.icon == q.id, q.id .. ": 경매장 물건(아이콘 = 그 의자)")
+	eq(q.free, FREE[q.id], q.id .. ": 받는 길(free — Lv.200 왕좌만)")
+	if q.free then
+		expect(g == nil, q.id .. ": 순위 선물은 경매장 물건이 없다(팔 수 없다)")
+	else
+		expect(g ~= nil and g.kind == "bmCos" and g.box == "chairbox" and g.icon == q.id, q.id .. ": 경매장 물건(아이콘 = 그 의자)")
+	end
 	eq(Cash.itemName(q.id), q.name, q.id .. ": 이름")
 	expect((q.board == true) == (q.id == "chair_board") and (q.comic == true) == (q.id == "chair_comic"), q.id .. ": 전광판 · 만화 액자 표시")
 	if not many or #q.seats > #many.seats then
@@ -48,7 +55,7 @@ end
 eq(per.rare, 8, "레어 여덟")
 eq(per.epic, 6, "에픽 여섯")
 eq(per.unique, 4, "유니크 넷")
-eq(per.legendary, 2, "레전드리 둘")
+eq(per.legendary, 5, "레전드리 다섯(상자 둘 + Lv.200 왕좌 셋)")
 eq(many.id, "chair_carousel", "자리가 가장 많은 의자 = 회전목마")
 eq(#many.seats, 4, "회전목마 자리 넷")
 for _, cls in { "axion", "riven", "reaper", "mooni", "salamander" } do
@@ -64,6 +71,7 @@ if box then
 		n += 1
 		local q = Chair.BY[e[1]]
 		expect(q ~= nil, "상자에서 나오는 것은 의자: " .. tostring(e[1]))
+		expect(not FREE[e[1]], "Lv.200 왕좌는 상자에서 나오지 않는다: " .. tostring(e[1]))
 		if q then
 			eq(table.find(box.rare or {}, e[1]) ~= nil, q.grade == "unique" or q.grade == "legendary", e[1] .. ": 금빛(드문 것) = 유니크 · 레전드리")
 		end

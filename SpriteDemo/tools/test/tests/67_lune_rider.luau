@@ -75,6 +75,7 @@ for _, m in RIDE.mounts do
 		elseif (string.find(m.id, "^mount_wolf") or string.find(m.id, "^mount_boar")) and not WINTER_NEW0[m.id] then 8
 		elseif string.find(m.id, "^mount_deer") and not WINTER_NEW0[m.id] then 7
 		elseif m.id == "mount_k100_duck" then 10 -- (2026-12-16 S782 보라 오리 — Aether 뒤뚱 걸음 두 걸음이 한 바퀴 = 열 장 전부)
+		elseif string.find(m.id, "^mount_top200_griffin") then 24 -- (2026-12-19 S804 Lv.200 달빛 그리폰 금 · 은 · 동 — Aether 날개 치며 달리기 24장 · 은 · 동은 금의 장 그대로)
 		else 6
 	eq(#c.clips.run.frames, runN, m.id .. (": 달리기 = %d장"):format(runN))
 	eq(#c.clips.run_front.frames, runN, m.id .. ": 장마다 등(_front)")
@@ -104,7 +105,8 @@ local G = req("ReplicatedStorage/shared/lune/config/game")
 for _, m in RIDE.mounts do
 	local size = CHARS.chars[m.id].size
 	-- (2026-11-25: the imugi is drawn at its own size 1 - the user: the design as it is, a little smaller; every other mount is drawn larger)
-	if m.id == "mount_serpent" or WINTER_NEW[m.id] then
+	-- (2026-12-19 S804: Lv.200 달빛 그리폰 금 · 은 · 동도 도트 그대로의 크기 — 91 x 66점으로 서리 비룡만큼 커서 · 사용자가 본 시험 탭 · gif의 크기)
+	if m.id == "mount_serpent" or WINTER_NEW[m.id] or string.find(m.id, "^mount_top200_griffin") then
 		eq(size, 1, m.id .. ": drawn at the dots' own size")
 	else
 		expect(size ~= nil and size > 1, m.id .. ": 탈것은 원래보다 크게 그린다")

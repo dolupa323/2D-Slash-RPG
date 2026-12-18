@@ -6,6 +6,9 @@
 --     순위가 비면 석상 없이 이름표 「레벨 n위 석상」 · 1위가 바뀌면 석상도 바뀐다 · 떠나면 다 걷는다
 --  2026-11-12 사용자 "석상은 150레벨때 찍은 순서대로 랭킹 1,2,3등이 박제되는거야 200확장으로인해서 랭킹변동된다고 석상사람이 바뀌면 안되지":
 --   석상은 레벨 판(got.level)이 아니라 Lv.150에 오른 차례의 기록(got.statues — 서버 World.statueRows · 시험 88)을 본다 → 레벨 판이 바뀌어도 그대로
+--  ⑤ Lv.200 석상(2026-12-19 S804f — 사용자 "석상은 1~5등까지 / 1등부터 크기 제일크게해서 / 현재 150만랩 동상있는지역은 그대로 … 그 이후지역 마을부터 200만렙 동상"):
+--     150 석상이 있는 초승달 마을 · 은달 항구에는 없다 · 3지역부터의 마을 아홉 곳에 다섯씩(순위 1 ~ 5 · 그림 없는 주민 · 말 · 같은 발판) · 크기는 1위가 가장 크고 순위마다 0.2씩 작다 ·
+--     받침대 plinth4 · 5가 올라가 있다 · rankStatues가 크기대로 받침대 · 석상을 세우고(1위가 맨 앞) got.statues200을 본다(got.statues가 아니다) · 이름표 「Lv.200 n위 이름」
 local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
 local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
 local ASSETS = req("ReplicatedStorage/shared/lune/data/assets.generated")
@@ -135,10 +138,13 @@ end
 -- ③ 게임에서 세우기(화면 없이)
 local made = {}
 MOCK("Client/lune/sprite", {
+	sizeOn = function(size)
+		return size -- (화면 배율이 없는 시험 — 그대로)
+	end,
 	new = function(parent, who, z)
 		local sp = { who = who, z = z, parent = parent, label = {} }
-		function sp.set(_, clip, f, x, y, dir)
-			sp.clip, sp.f, sp.x, sp.y, sp.dir = clip, f, x, y, dir
+		function sp.set(_, clip, f, x, y, dir, scale)
+			sp.clip, sp.f, sp.x, sp.y, sp.dir, sp.scale = clip, f, x, y, dir, scale
 		end
 		function sp.destroy()
 			sp.gone = true
@@ -294,3 +300,115 @@ if rockNpc then
 	end
 	expect(near(rockNpc.x) == rockNpc and near(mid + 2) == rockNpc and near(mid - 2) == statues[3], "돌 앞에서 ↑ = 돌 · 3위 앞에서 ↑ = 3위")
 end
+
+-- ⑤ Lv.200 석상(2026-12-19 S804f)
+local TOWN150 = { town = true, city = true } -- (150 석상이 있는 곳 — 그대로)
+local towns200 = {}
+for id, sc in SCENES.scenes do
+	local five = {}
+	for _, n in sc.npcs or {} do
+		if n.statue200 then
+			expect(five[n.statue200] == nil, ("%s: Lv.200 %d위 석상이 둘"):format(id, n.statue200))
+			five[n.statue200] = n
+		end
+	end
+	if next(five) then
+		table.insert(towns200, id)
+		expect(not TOWN150[id], ("%s: 150 석상이 있는 곳에는 Lv.200 석상이 없다"):format(id))
+		for rank = 1, 5 do
+			local n = five[rank]
+			expect(n ~= nil, ("%s: Lv.200 %d위 석상"):format(id, rank))
+			if n then
+				expect(n.stone == true and n.statue == nil, ("%s: %d위는 그림 없는 주민(Lv.200 석상만)"):format(id, rank))
+				expect(typeof(n.lines) == "table" and #n.lines >= 1, ("%s: %d위에 말을 걸면 말"):format(id, rank))
+				eq(n.role, ("Lv.200 %d위"):format(rank), ("%s: %d위의 구실"):format(id, rank))
+				eq(n.y, five[1] and five[1].y, ("%s: %d위가 1위와 같은 발판"):format(id, rank))
+				if five[1] and rank > 1 then
+					eq(math.floor((five[1].size - n.size) * 10 + 0.5), (rank - 1) * 2, ("%s: %d위는 1위보다 %0.1f배 작다"):format(id, rank, (rank - 1) * 0.2))
+				end
+			end
+		end
+		if five[1] then
+			local s1 = five[1].size
+			expect(s1 == 1.8 or s1 == 1.6 or s1 == 1.4, ("%s: 1위 크기 1.8(땅이 좁으면 1.6 · 1.4) — %s"):format(id, tostring(s1)))
+		end
+		-- 이름표가 같은 줄의 이웃과 겹치지 않는다: 게임 이름은 12칸(한글 6자 · 약 64점)까지 — 같은 줄끼리 64점 넘게 떨어져 있다
+		for a = 1, 5 do
+			for b = a + 1, 5 do
+				local na, nb = five[a], five[b]
+				if na and nb and (na.tagRow or 0) == (nb.tagRow or 0) then
+					expect(math.abs(na.x - nb.x) > 64, ("%s: %d위 · %d위 이름표(같은 줄)가 겹치지 않는다(%0.1f점)"):format(id, a, b, math.abs(na.x - nb.x)))
+				end
+			end
+		end
+	end
+end
+table.sort(towns200)
+eq(#towns200, 9, "Lv.200 석상은 마을 아홉 곳(" .. table.concat(towns200, ",") .. ")")
+for rank = 4, 5 do
+	local c = CHARS.chars["plinth" .. rank]
+	expect(c ~= nil and c.clips.idle ~= nil and #c.clips.idle.frames == 1, ("받침대 plinth%d(서 있는 한 장)"):format(rank))
+	expect(uploaded(c), ("받침대 plinth%d의 판이 올라가 있다"):format(rank))
+end
+-- 세우기: 다섯(크기 · 층 · 받침대 윗면 · got.statues200)
+local five = {}
+for _, n in SCENES.scenes[towns200[1]].npcs do
+	if n.statue200 then
+		five[n.statue200] = n
+	end
+end
+table.clear(made)
+local view2 = { world = {}, npcs = {} }
+for rank = 1, 5 do
+	local tag = { text = "" }
+	function tag.SetText(_, t)
+		tag.text = t
+	end
+	table.insert(view2.npcs, { def = five[rank], tag = tag })
+end
+answer = { statues = { { name = "백오십", class = "riven" } }, statues200 = { { name = "첫이백", class = "axion" }, { name = "둘이백", class = "mooni" }, false, { name = "넷이백", class = "reaper" } } }
+asked = 0
+Statues.enter(view2)
+local base2, fig2 = {}, {}
+for _, sp in made do
+	local r = string.match(sp.who, "^plinth(%d)$")
+	if r then
+		base2[tonumber(r)] = sp
+	end
+end
+for rank = 1, 5 do
+	local b, n = base2[rank], five[rank]
+	expect(b ~= nil and b.x == n.x and b.y == n.y and b.dir == -1, ("Lv.200 %d위 받침대(plinth%d)가 그 자리"):format(rank, rank))
+	eq(b and b.scale, n.size, ("Lv.200 %d위 받침대의 크기 = %s배"):format(rank, tostring(n.size)))
+end
+for rank = 1, 4 do
+	expect(base2[rank] and base2[rank + 1] and base2[rank].z > base2[rank + 1].z, ("%d위가 %d위보다 앞(이웃과 겹치는 곳)"):format(rank, rank + 1))
+end
+Statues.update()
+eq(asked, 1, "Lv.200 석상도 들어서면 묻는다")
+for _, sp in made do
+	if string.sub(sp.who, 1, 6) == "stone_" and not sp.gone then
+		for rank = 1, 5 do
+			if sp.x == five[rank].x then
+				fig2[rank] = sp
+			end
+		end
+	end
+end
+eq(fig2[1] and fig2[1].who, "stone_axion", "Lv.200 1위 = got.statues200의 1위(액시온) — 150 석상의 사람(리븐)이 아니다")
+eq(fig2[2] and fig2[2].who, "stone_mooni", "Lv.200 2위 = 무니")
+expect(fig2[3] == nil and fig2[5] == nil, "빈 순위(3 · 5위)는 받침대만")
+eq(fig2[4] and fig2[4].who, "stone_reaper", "Lv.200 4위 = 리퍼")
+for _, rank in { 1, 2, 4 } do
+	local f, n = fig2[rank], five[rank]
+	if f then
+		eq(f.y, n.y - CHARS.chars["plinth" .. rank].oy * n.size, ("Lv.200 %d위 석상은 커진 받침대의 윗면에 선다"):format(rank))
+		eq(f.scale, if n.size ~= 1 then n.size else nil, ("Lv.200 %d위 석상의 크기 = 받침대와 같다"):format(rank))
+		eq(f.dir, n.dir or 1, ("Lv.200 %d위 석상은 설계의 쪽을 본다"):format(rank))
+		expect(f.z == base2[rank].z + 1 and (rank == 1 or f.z < base2[rank - 1].z), ("Lv.200 %d위 석상은 제 받침대 바로 위 · 앞 순위의 받침대 뒤"):format(rank))
+	end
+end
+eq(view2.npcs[1].tag.text, "Lv.200 1위 첫이백", "Lv.200 1위 이름표 = 「Lv.200 1위 이름」")
+eq(view2.npcs[4].tag.text, "Lv.200 4위 넷이백", "Lv.200 4위 이름표")
+eq(view2.npcs[3].tag.text, "Lv.200 3위 석상", "빈 순위의 이름표 = 「Lv.200 3위 석상」")
+Statues.leave()
