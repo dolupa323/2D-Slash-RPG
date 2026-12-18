@@ -512,6 +512,7 @@ function RaceView.open(id: number, seed: number)
 	play.BorderSizePixel = 0
 	play.ClipsDescendants = true
 	play.Size = UDim2.fromOffset(VW, VH)
+	play.Position = UDim2.fromOffset(-(Stage.cutPxX or 0), -(Stage.cutPxY or 0)) -- (게임 세계를 키워 둘레를 잘랐으면 잘린 만큼 왼쪽 · 위로 — stage.luau 「(다)」 · 2026-12-18 S798h)
 	play.ZIndex = 1
 	play.Parent = root
 	local ps = Instance.new("UIScale")
@@ -835,6 +836,7 @@ function RaceView.init(_root: Frame?, options)
 	Stage.onResize(function()
 		if ui then
 			ui.playScale.Scale = Stage.scale * ZOOM
+			ui.play.Position = UDim2.fromOffset(-(Stage.cutPxX or 0), -(Stage.cutPxY or 0))
 			buildHud()
 		end
 	end)

@@ -22,12 +22,22 @@ function Overlay.setCamera(camX: number, camY: number)
 	Overlay.camX, Overlay.camY = camX, camY
 end
 
--- 게임 세계의 (wx, wy) → 화면 틀의 점
+-- 게임 세계의 (wx, wy) → 화면 틀의 점.
+--  게임 세계를 키워 둘레를 잘랐으면(stage.luau 「(다)」 — 2026-12-18 S798h) 화면 틀은 보이는 판에서 시작하므로 잘린 만큼(Stage.cutX · cutY)을 뺀다
 function Overlay.x(wx: number): number
-	return math.floor((wx - Overlay.camX) * Stage.ratio + 0.5)
+	return math.floor((wx - Overlay.camX) * Stage.ratio - (Stage.cutX or 0) + 0.5)
 end
 
 function Overlay.y(wy: number): number
+	return math.floor((wy - Overlay.camY) * Stage.ratio - (Stage.cutY or 0) + 0.5)
+end
+
+-- 같은 것을 게임 세계의 층(Stage.view) 안에서 — 잘린 만큼을 빼지 않는다(그 층은 잘린 곳까지 그대로 그린다: hallStones.luau)
+function Overlay.vx(wx: number): number
+	return math.floor((wx - Overlay.camX) * Stage.ratio + 0.5)
+end
+
+function Overlay.vy(wy: number): number
 	return math.floor((wy - Overlay.camY) * Stage.ratio + 0.5)
 end
 

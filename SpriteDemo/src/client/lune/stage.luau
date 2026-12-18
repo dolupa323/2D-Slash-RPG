@@ -24,6 +24,10 @@ Stage.uiW, Stage.uiH = UI.grid.w, UI.grid.h -- 지금 화면 틀의 격자
 Stage.REF_W, Stage.REF_H = UI.grid.w, UI.grid.h -- 자리를 적을 때의 기준 격자(960x540)
 Stage.insetLeft = 0 -- 화면 왼쪽 위의 Roblox 기본 단추 무리(로고 · 메뉴 · 채팅 · 마이크)가 끝나는 오른쪽 끝(화면 틀의 점 — GuiService.TopbarInset · 2026-12-01 밤 유저 제보 「모바일 채팅 ui」: 폰의 「채팅」 단추가 그 밑에 가려졌다)
 Stage.insetTop = 0 -- 화면 왼쪽 위의 Roblox 기본 단추(메뉴 · 채팅)가 가리는 높이(화면 틀의 점) — 왼쪽 위에 붙는 것은 이만큼 내려 놓는다
+-- 게임 세계를 정수 배율로 키워 화면보다 커졌을 때 잘려 안 보이는 만큼(아래 scalesFor의 「(다)」 — 2026-12-18 S798h). 잘리지 않으면 0
+Stage.CUT_MAX = 0.08 -- 가로 · 세로 어느 쪽이든 게임 세계의 이 몫보다 많이 잘리게 되면 자르지 않는다 [제가 정한 것 — 8%: 1080p 최대화 창은 6.5%]
+Stage.cutX, Stage.cutY = 0, 0 -- 왼쪽 · 위에서 잘린 만큼(화면 틀의 점 — 게임 세계의 자리를 화면 틀의 자리로 바꿀 때 뺀다: overlay.luau)
+Stage.cutPxX, Stage.cutPxY = 0, 0 -- 같은 것(화면 픽셀)
 
 local resized = {} -- 격자가 바뀌었을 때 부를 것들
 
@@ -42,7 +46,11 @@ end
 --   F11(전체 화면 1920x1080)을 눌러야 5배로 꽉 찼다. 이제 PC도 태블릿과 같은 규칙: 정수 배율로 화면을 6% 넘게 비우면 창에 꽉 차게(소수 배율 — 약 4.68배 · 1796x1010) 키운다.
 --   1080p · 4K 전체 화면처럼 정수 배율이 꽉 차는 화면은 전과 같다(1440p 전체 화면은 6배 — 화면의 90% — 에서 6.67배로 꽉 찬다 · 768p 노트북은 3배에서 3.56배로). 창의 가로세로 비가 16:9가 아니면 남는 쪽(좌우 또는 위아래)의 띠는 남는다(게임 화면을 자르지 않는다).
 --   화면 틀(글씨 · 창)은 PC의 규칙 그대로 가장 큰 격자(1152 x 648)에 맞춘다. [제가 정한 것 — 6% · 자르지 않고 띠를 남김]
-function Stage.scalesFor(w: number, h: number, touch: boolean?): (number, number)
+--  PC 「(다)」(2026-12-18 S798h — 사용자 "그럼 다 로 진행해봐"): 소수 배율로 꽉 채우면 게임의 점 하나가 화면에서 4화소 · 5화소로 섞여(4.68배) 그림이 찌그러져 보였다(보스가 가장 눈에 띈다).
+--   → 한 단계 큰 정수 배율로 키우고 화면 밖으로 넘치는 둘레를 자른다: 최대화한 창 1916x1010 = 5배(1920x1080) — 게임 세계의 위 7점 · 아래 7점이 안 보이고 좌우는 2화소씩.
+--   글씨 · 창(화면 틀)은 보이는 판 안에 그대로 놓인다(잘리지 않는다). 자르는 몫이 CUT_MAX를 넘는 창(768p 노트북 전체 화면 1366x768 — 4배면 11%)은 전처럼 꽉 채운다.
+--   세 번째 값 = 자르는가. 터치(태블릿 · 폰)는 전과 같다 [제가 정한 것 — 터치 단추가 게임 세계의 자리에 놓여 있어 자르지 않는다]
+function Stage.scalesFor(w: number, h: number, touch: boolean?): (number, number, boolean?)
 	local fitScale = math.min(w / G.VIEW_W, h / G.VIEW_H)
 	if fitScale >= 2 then
 		local s = math.floor(fitScale)
@@ -50,6 +58,11 @@ function Stage.scalesFor(w: number, h: number, touch: boolean?): (number, number
 			return fitScale, fitScale * G.VIEW_W / UI.grid.w
 		end
 		if not touch and s < fitScale * 0.94 then
+			local c = s + 1
+			local hideX, hideY = math.max(0, 1 - w / (G.VIEW_W * c)), math.max(0, 1 - h / (G.VIEW_H * c))
+			if math.max(hideX, hideY) <= Stage.CUT_MAX then
+				return c, math.max(1, c * G.VIEW_W / UI.grid.max.w), true -- (다) 정수 배율로 키우고 둘레를 자른다 · 화면 틀 = 같은 배율의 전체 화면과 같은 크기
+			end
 			return fitScale, math.max(1, fitScale * G.VIEW_W / UI.grid.max.w) -- (PC의 창: 꽉 차게 · 화면 틀 = 가장 큰 격자 — S667)
 		end
 		if not touch then
@@ -141,18 +154,32 @@ function Stage.init()
 				size = Vector2.new(math.min(real.X, tonumber(fw) :: number), math.min(real.Y, tonumber(fh) :: number))
 			end
 		end
-		local s, us = Stage.scalesFor(size.X, size.Y, Stage.touchLike())
-		local changed = s ~= Stage.scale or us ~= Stage.uiScale
-		local scaled = changed -- (배율이 정말 바뀌었는가 — onResize의 fn에 넘긴다: 창은 이때만 닫는다 · 2026-11-11 밤)
+		local s, us, cut = Stage.scalesFor(size.X, size.Y, Stage.touchLike())
+		local hw, hh = math.floor(G.VIEW_W * s + 0.5), math.floor(G.VIEW_H * s + 0.5)
+		-- 보이는 판: 게임 세계를 화면보다 크게 키웠으면(「(다)」 — 둘레를 자른다) 화면의 크기까지 · 잘린 만큼은 양쪽에 반씩
+		local vw, vh = hw, hh
+		if cut then
+			vw, vh = math.min(hw, math.floor(size.X)), math.min(hh, math.floor(size.Y))
+		end
+		local cpx, cpy = math.floor((hw - vw) / 2), math.floor((hh - vh) / 2)
+		local uiW, uiH = G.VIEW_W * s / us, G.VIEW_H * s / us
+		if cut then
+			uiW, uiH = math.floor(vw / us), math.floor(vh / us) -- (화면 틀 = 보이는 판 — 글씨 · 창이 잘린 곳에 놓이지 않는다)
+		end
+		local changed = s ~= Stage.scale or us ~= Stage.uiScale or uiW ~= Stage.uiW or uiH ~= Stage.uiH or cpx ~= Stage.cutPxX or cpy ~= Stage.cutPxY
+		local scaled = changed -- (배율 · 격자가 정말 바뀌었는가 — onResize의 fn에 넘긴다: 창은 이때만 닫는다 · 2026-11-11 밤)
 		Stage.scale, Stage.uiScale, Stage.ratio = s, us, s / us
-		Stage.uiW, Stage.uiH = G.VIEW_W * s / us, G.VIEW_H * s / us
+		Stage.uiW, Stage.uiH = uiW, uiH
+		Stage.cutPxX, Stage.cutPxY = cpx, cpy
+		Stage.cutX, Stage.cutY = cpx / us, cpy / us
 		viewScale.Scale = s
+		view.Position = UDim2.fromOffset(-cpx, -cpy)
 		uiScale.Scale = us
 		ui.Size = UDim2.fromOffset(Stage.uiW, Stage.uiH)
-		local hw, hh = math.floor(G.VIEW_W * s + 0.5), math.floor(G.VIEW_H * s + 0.5)
-		holder.Size = UDim2.fromOffset(hw, hh)
-		local top = math.floor((real.Y - hh) / 2)
-		holder.Position = UDim2.fromOffset(math.floor((real.X - hw) / 2), top)
+		holder.Size = UDim2.fromOffset(vw, vh)
+		local top = math.floor((real.Y - vh) / 2)
+		local left = math.floor((real.X - vw) / 2)
+		holder.Position = UDim2.fromOffset(left, top)
 		-- Roblox 기본 단추의 띠(화면 위 58픽셀쯤)가 게임 화면의 위쪽을 얼마나 덮는가
 		local okInset, inset = pcall(function()
 			return GuiService:GetGuiInset()
@@ -163,7 +190,7 @@ function Stage.init()
 			return GuiService.TopbarInset
 		end)
 		local leftWas = Stage.insetLeft
-		Stage.insetLeft = if okBar and bar then math.max(0, math.ceil((bar.Min.X - math.floor((real.X - hw) / 2)) / us)) else 0
+		Stage.insetLeft = if okBar and bar then math.max(0, math.ceil((bar.Min.X - left) / us)) else 0
 		changed = changed or Stage.insetLeft ~= leftWas
 		changed = changed or Stage.insetTop ~= insetWas -- (배율이 같아도 창의 높이가 바뀌어 Roblox 단추 띠가 덮는 높이가 바뀌면 다시 놓는다 — 달빛 상점의 윗줄: 2026-11-10)
 		if changed then

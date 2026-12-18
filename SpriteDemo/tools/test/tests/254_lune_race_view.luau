@@ -87,6 +87,8 @@ MOCK("Client/lune/stage", {
 	uiScale = 1,
 	ratio = 2,
 	scale = 2.5,
+	cutPxX = 0, -- (게임 세계를 키워 둘레를 자르지 않았다 — stage.luau 「(다)」 · S798h)
+	cutPxY = 0,
 	insetLeft = 0,
 	insetTop = 0,
 	view = viewF,

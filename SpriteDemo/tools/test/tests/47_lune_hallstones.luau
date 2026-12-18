@@ -22,7 +22,7 @@ MOCK("Client/lune/stage", {
 		return f
 	end,
 })
-MOCK("Client/lune/overlay", { camX = 0, camY = 26, x = function(v) return math.floor((v - 0) * 2.5 + 0.5) end, y = function(v) return math.floor((v - 26) * 2.5 + 0.5) end })
+MOCK("Client/lune/overlay", { camX = 0, camY = 26, vx = function(v) return math.floor((v - 0) * 2.5 + 0.5) end, vy = function(v) return math.floor((v - 26) * 2.5 + 0.5) end }) -- (맵의 층 안 = vx · vy: 2026-12-18 S798h)
 MOCK("Client/lune/ui/ui", {
 	COLOR = setmetatable({}, { __index = function() return Color3.fromRGB(1, 2, 3) end }),
 	M = { small = 10, smallLine = 14, body = 12, bodyLine = 18 },

@@ -184,6 +184,10 @@ function Title.run(select, io)
 	local function toUi(x: number, y: number): (number, number)
 		return math.floor(x * Stage.ratio + 0.5), math.floor(y * Stage.ratio + 0.5)
 	end
+	-- 자리(길이가 아니라): 게임 세계를 키워 둘레를 잘랐으면 화면 틀은 보이는 판에서 시작한다 — 잘린 만큼을 뺀다(stage.luau 「(다)」 · 2026-12-18 S798h)
+	local function atUi(x: number, y: number): (number, number)
+		return math.floor(x * Stage.ratio - (Stage.cutX or 0) + 0.5), math.floor(y * Stage.ratio - (Stage.cutY or 0) + 0.5)
+	end
 
 	-- 캐릭터 만들기에서 고른 직업이 써 보이는 기술(공방의 title.js의 show — 몸 동작만으로도 무엇을 하는지 보이는 것).
 	--  돌려주는 것: 그 기술, 이 화면에서 한 번 트는 데 걸리는 시간(초 — 게임 안보다 조금 느리게 보여 준다)
@@ -424,7 +428,7 @@ function Title.run(select, io)
 		end
 		local function place()
 			for i, s in slots do
-				local cx, gy = toUi(s.x, GROUND)
+				local cx, gy = atUi(s.x, GROUND)
 				local down = if stagger and i % 2 == 0 then (Ui.TAG_H + 3) * 2 + 2 else 0 -- (좁으면 한 칸 걸러 이름 두 줄을 아래로)
 				s.name.Frame.Position = UDim2.fromOffset(cx - math.floor(s.name.Width / 2), gy + 7 + down)
 				if s.sub then
@@ -766,7 +770,7 @@ function Title.run(select, io)
 		-- 적고 있는 이름을 고른 직업의 머리 위에 이름표로 보여 준다(게임 안에서 보일 글씨 그대로 — 글꼴에 없는 글자는 "?"로 보인다)
 		local preview = Ui.tag(b, "", WHITE, 140, true)
 		local function placePreview()
-			local cx, top = toUi(slots[chosen].x, GROUND - 27)
+			local cx, top = atUi(slots[chosen].x, GROUND - 27)
 			preview.Frame.Position = UDim2.fromOffset(cx - math.floor(preview.Width / 2), top - Ui.TAG_H)
 		end
 		local function show()
@@ -785,7 +789,7 @@ function Title.run(select, io)
 		end
 		local function place()
 			for _, s in slots do
-				local cx, gy = toUi(s.x, GROUND)
+				local cx, gy = atUi(s.x, GROUND)
 				s.name.Frame.Position = UDim2.fromOffset(cx - math.floor(s.name.Width / 2), gy + 7)
 				local w, h = toUi(T.create.gap, 44)
 				s.hit.Position = UDim2.fromOffset(cx - math.floor(w / 2), gy - h)

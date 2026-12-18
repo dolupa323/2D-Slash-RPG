@@ -127,8 +127,8 @@ function HallStones.update()
 		-- face = 방 그림의 자리(실내의 방 그림은 화면에 붙은 층이다 — 카메라를 따라가지 않는다): 화면의 점 = 그림의 점. 세계의 자리로 바꾸려면 카메라를 더한다
 		local cx, cy = Overlay.camX, Overlay.camY
 		local pad = st.pad
-		local x0, y0 = Overlay.x(st.face[1] + cx) + pad, Overlay.y(st.face[2] + cy) + pad + 1
-		local x1, y1 = Overlay.x(st.face[3] + 1 + cx) - pad, Overlay.y(st.face[4] + 1 + cy) - pad
+		local x0, y0 = Overlay.vx(st.face[1] + cx) + pad, Overlay.vy(st.face[2] + cy) + pad + 1 -- (맵의 층 안 — 잘린 만큼을 빼지 않는 vx · vy: 2026-12-18 S798h)
+		local x1, y1 = Overlay.vx(st.face[3] + 1 + cx) - pad, Overlay.vy(st.face[4] + 1 + cy) - pad
 		local w = x1 - x0
 		-- 줄 사이: 보통 M.smallLine(14점 — 글 10점 + 4). 한 점 좁히면(13) 열 줄이 다 들어가는 면이면 좁힌다(2026-11-24 밤 — 비석이 다섯이 되며 면이 55점으로 낮아졌다: 1080p에서 14점이면 아홉 줄)
 		--  (열 줄이 안 되는 면은 한 점 좁혀 한 줄이라도 더 들어가면 좁힌다 — 스마트폰: 명예의 전당 7 → 8줄 · 성 8 → 9줄)

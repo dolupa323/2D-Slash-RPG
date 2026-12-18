@@ -17,6 +17,7 @@
 --  ⑯ 들를 맵에 선 채로 받은 퀘스트는 받자마자 「들르기」가 된다(백석 대광장의 가람이 주는 「수문 너머」 — 2026-12-13 S745 디버그 AI가 찾음)
 --  ⑰ 맵을 옮기는 막이 닫히는 사이에 탈것에 타도 새 맵에서 화면 · 서버 둘 다 탄 채다(2026-12-14 S749 — 길게 마구 누르는 시험 275가 찾음)
 --  ⑱ 스킬 창의 「초기화」를 한 번 누르고 3초 안에 창을 닫아도 부서진 창의 틀에 단추를 붙이지 않는다(2026-12-14 S749 — 같은 시험이 찾음)
+--  ⑲ PC 최대화 창 1916x1010을 5배로 키우고 둘레를 잘라도 화면 틀은 보이는 판 안 · 내 이름표는 영웅에 붙는다(2026-12-18 S798h 「(다)」)
 local g = SCREEN_GAME({ seed = 276, who = "mooni", levels = { mooni = 120, riven = 150 } })
 local rig, state, World, SCENES, Weekly, Windows, Stage, Input = g.rig, g.state, g.World, g.SCENES, g.Weekly, g.Windows, g.Stage, g.Input
 local session = g.session
@@ -776,6 +777,34 @@ do
 		expect(#bad == 0, "창을 닫은 뒤 스킬 창이 부서진 틀에 단추를 붙이지 않는다: " .. table.concat(bad, " | "))
 		expect(not Windows.isOpen("skill"), "스킬 창이 닫혀 있다")
 	end
+end
+
+-- ⑲ PC 최대화 창 1916x1010(2026-12-18 S798h 「(다)」 — 사용자 "그럼 다 로 진행해봐"): 전에는 4.68배로 꽉 채워 게임의 점 하나가 4 · 5화소로 섞였다.
+--  이제 5배(1920x1080)로 키우고 위아래 35화소(게임 세계 7점) · 좌우 2화소를 자른다 — 보이는 판 = 창 · 화면 틀(글씨 · 창)은 보이는 판 안 ·
+--  내 이름표는 자르지 않은 1920x1080에서와 같이 영웅의 발밑에 붙는다(잘린 만큼을 빼지 않으면 위로 35화소 어긋난다)
+do
+	local Overlay = g.creq("Client/lune/overlay")
+	local function tagOff(): (number, number)
+		local f = state.tag.Frame
+		local hx = Stage.view.AbsolutePosition.X + (state.body.x - Overlay.camX) * Stage.scale
+		local hy = Stage.view.AbsolutePosition.Y + (state.body.y - Overlay.camY) * Stage.scale
+		return f.AbsolutePosition.X + f.AbsoluteSize.X / 2 - hx, f.AbsolutePosition.Y - hy
+	end
+	rig.resize(1920, 1080)
+	rig.run(0.5)
+	local ax, ay = tagOff()
+	expect(Stage.scale == 5 and Stage.cutPxX == 0 and Stage.cutPxY == 0, "1920x1080 전체 화면: 5배 · 자르지 않는다")
+	rig.resize(1916, 1010)
+	rig.run(0.5)
+	expect(Stage.scale == 5 and Stage.cutPxX == 2 and Stage.cutPxY == 35, ("최대화 창 1916x1010: 5배로 키우고 좌우 2 · 위아래 35화소를 자른다 — %s배 · %d · %d"):format(tostring(Stage.scale), Stage.cutPxX, Stage.cutPxY))
+	local holder = rig.playerGui.LuneStage.Holder
+	expect(holder.AbsoluteSize.X == 1916 and holder.AbsoluteSize.Y == 1010 and holder.AbsolutePosition.X == 0 and holder.AbsolutePosition.Y == 0, ("보이는 판 = 창 전체 — %s @ %s"):format(tostring(holder.AbsoluteSize), tostring(holder.AbsolutePosition)))
+	local ui = holder.Ui
+	expect(ui.AbsoluteSize.X <= 1916 and ui.AbsoluteSize.Y <= 1010 and ui.AbsoluteSize.Y >= 1005, ("화면 틀이 보이는 판 안에 든다 — %s"):format(tostring(ui.AbsoluteSize)))
+	local bx, by = tagOff()
+	expect(math.abs(bx - ax) <= 2 and math.abs(by - ay) <= 2, ("내 이름표가 영웅에 붙는 자리가 자르기 전과 같다 — 전 (%.1f, %.1f) · 이제 (%.1f, %.1f)"):format(ax, ay, bx, by))
+	rig.resize(1920, 1080)
+	rig.run(0.5)
 end
 
 -- 오류가 하나도 없다
