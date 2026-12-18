@@ -887,7 +887,7 @@ return {
 			payDrop = "아주 드물게 「{item}」 · {part}",
 			payHardOnly = "장신구는 하드에서만 드물게 나온다",
 			payFireheart = "아주 드물게 「{item}」 · 화심 장비 완제",
-			payGear = { frostcoin = "아주 드물게 「{item}」 · 한빙 장비 완제", leafcoin = "아주 드물게 「{item}」 · 홍엽 장비 완제" },
+			payGear = { frostcoin = "아주 드물게 「{item}」 · 한빙 장비 완제", windcoin = "아주 드물게 「{item}」 · 흑풍 장비 완제", leafcoin = "아주 드물게 「{item}」 · 홍엽 장비 완제" },
 			got = "달가루 +{n} · 달돈 +{m}",
 			gotItem = "「{item}」을 얻었다!",
 			luckyTo = "행운의 주인 {who} — 「{item}」",

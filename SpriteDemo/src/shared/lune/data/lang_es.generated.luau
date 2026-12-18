@@ -9991,6 +9991,7 @@ return {
 		["…이제 너도 호수 사람이야."] = "...Ahora eres de la gente del lago.",
 		["다음 이야기 · 구름 군도"] = "Siguiente historia · Islas de las Nubes",
 		["가서 그 문에 손을 대 보시오."] = "Vaya y ponga la mano sobre esa puerta.",
+		["아주 드물게 「{item}」 · 흑풍 장비 완제"] = "Muy rara vez '{1}' · equipo Vendaval Negro",
 		["보라 오리"] = "Pato Morado",
 		["나비넥타이를 맨 커다란 보라 오리 — 등에 금빛 안장 · 활짝 웃는 부리"] = "Un gran pato morado con pajarita: silla dorada en el lomo y un pico muy sonriente",
 		["누적 접속 #만 기념 쿠폰으로 받은 탈것 — 걷는 빠르기 그대로"] = "Montura del cupón de #10K visitas: misma velocidad que caminando",

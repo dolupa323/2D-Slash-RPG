@@ -211,7 +211,7 @@ function Weekly.payLines(b, mode: string): ({ string }, number)
 		table.insert(out, Weekly.goodsText(p.goods)) -- 소비 아이템(2026-10-28 타락한 부단장 — 칭호가 없는 보스의 둘째 줄)
 	end
 	-- 화심 장비 완제도 나오는 난이도(용암 거인 하드 — 2026-11-09 · pay.more의 pick fireheart): 셋째 줄 = payFireheart(부위 대신 「화심 장비 완제」)
-	--  (2026-12-11 S715: 검은 발톱 하드 = 흑빙 · 검은 뿔 하드 = 홍엽 장비 완제 — words.payGear[그 세트] · 화심은 payFireheart)
+	--  (2026-12-11 S715: 검은 발톱 하드 = 한빙 · 검은 날개 하드 = 흑풍 · 검은 뿔 하드 = 홍엽 장비 완제 — words.payGear[그 세트] · 화심은 payFireheart · 12-18 S799: 흑풍(windcoin)이 빠져 검은 날개 하드가 「화심 장비 완제」로 나왔다)
 	local fire, pick = false, nil
 	for _, e in p.more or {} do
 		if e.pick then

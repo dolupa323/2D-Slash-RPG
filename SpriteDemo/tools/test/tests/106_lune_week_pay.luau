@@ -1114,3 +1114,35 @@ do
 	eq(h.dust - dust0, 2200, "서버가 닫히며: 달가루 +2,200")
 	expect(holds(disk[p.UserId], "money", money0 + 100000), "저장된 계정에도 달돈")
 end
+
+-- ⑩ 하드의 완제 줄 = 그 보스의 세트(2026-12-18 S799 — 풀려난 검은 날개 하드가 「화심 장비 완제」로 나왔다: words.payGear에 windcoin이 없었다)
+--   pay.more의 pick이 있는 모든 보스 · 난이도: 화심(fireheart)이면 payFireheart, 아니면 payGear[pick]이 있어야 하고 셋째 줄에 그 세트 이름이 든다
+do
+	local SETNAME = { frostcoin = "한빙", windcoin = "흑풍", leafcoin = "홍엽", fireheart = "화심" }
+	local seen = 0
+	for _, wb in Weekly.DATA.bosses do
+		for _, mode in { "normal", "hard" } do
+			local p = wb.pay and wb.pay[mode]
+			local pick = nil
+			for _, e in (p and p.more) or {} do
+				if e.pick then
+					pick = e.pick
+				end
+			end
+			if pick and p.drop then
+				seen += 1
+				local want = SETNAME[pick]
+				expect(want ~= nil, `{wb.id} {mode}: 완제 세트 {pick}의 이름을 시험이 모른다(새 세트면 SETNAME에 더할 것)`)
+				if pick ~= "fireheart" then
+					expect(W.payGear and W.payGear[pick] ~= nil, `{wb.id} {mode}: words.payGear.{pick}이 없다 → 「화심 장비 완제」로 나온다`)
+				end
+				local line = Weekly.payLines(wb, mode)[3]
+				expect(want ~= nil and line:find(want, 1, true) ~= nil, `{wb.id} {mode}: 셋째 줄 「{line}」에 「{want}」`)
+				if pick ~= "fireheart" then
+					expect(not line:find("화심", 1, true), `{wb.id} {mode}: 셋째 줄에 화심이 없다`)
+				end
+			end
+		end
+	end
+	expect(seen >= 4, `완제가 있는 보스 · 난이도 {seen}개(화심 · 한빙 · 흑풍 · 홍엽 — 4개 넘게)`)
+end

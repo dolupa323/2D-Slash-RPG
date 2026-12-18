@@ -10376,5 +10376,6 @@ return {
 		["…이제 너도 호수 사람이야."] = "...You're one of the lake folk now.",
 		["다음 이야기 · 구름 군도"] = "Next story · Cloud Isles",
 		["가서 그 문에 손을 대 보시오."] = "Go and lay a hand on that gate.",
+		["아주 드물게 「{item}」 · 흑풍 장비 완제"] = "Very rarely '{1}' · Black Gale gear",
 	},
 }
