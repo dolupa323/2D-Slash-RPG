@@ -359,12 +359,14 @@ for _, n in SCENES.scenes[towns200[1]].npcs do
 end
 table.clear(made)
 local view2 = { world = {}, npcs = {} }
+local TAG_W = { 150, 96, 120, 140, 104 } -- (이름표의 폭 — 화면 틀의 점 · 순위마다 다르게)
 for rank = 1, 5 do
 	local tag = { text = "" }
 	function tag.SetText(_, t)
 		tag.text = t
 	end
-	table.insert(view2.npcs, { def = five[rank], tag = tag })
+	local rec = { label = { Width = TAG_W[rank] }, wx = five[rank].x, wy = five[rank].y, dy = 4 + (five[rank].tagRow or 0) * 13 } -- (sceneView의 tagRec와 같은 꼴)
+	table.insert(view2.npcs, { def = five[rank], tag = tag, tagRec = rec })
 end
 answer = { statues = { { name = "백오십", class = "riven" } }, statues200 = { { name = "첫이백", class = "axion" }, { name = "둘이백", class = "mooni" }, false, { name = "넷이백", class = "reaper" } } }
 asked = 0
@@ -411,4 +413,58 @@ end
 eq(view2.npcs[1].tag.text, "Lv.200 1위 첫이백", "Lv.200 1위 이름표 = 「Lv.200 1위 이름」")
 eq(view2.npcs[4].tag.text, "Lv.200 4위 넷이백", "Lv.200 4위 이름표")
 eq(view2.npcs[3].tag.text, "Lv.200 3위 석상", "빈 순위의 이름표 = 「Lv.200 3위 석상」")
+-- 이름표의 줄(2026-12-19 S804g — 사용자 "석상끼리 너무 붙어있어서 닉네임 나열하면 너무 겹치잖아"): 전에는 자료의 tagRow로 늘 세 줄 →
+--  이제는 발밑의 첫 줄 · 같은 줄의 이웃과 겹칠 때만 한 줄 아래(1위부터 윗줄 · 화면의 배율 · 이름의 폭으로 센다)
+do
+	local Layout = req("ReplicatedStorage/shared/lune/ui/layout")
+	local H = Layout.TAG.h
+	local function check(items, ratio, what)
+		local rows = Statues.tagRows(items, ratio)
+		for i, a in items do
+			local ra = rows[i]
+			expect(typeof(ra) == "number" and ra >= 0, what .. (": %d위의 줄"):format(a.rank))
+			if a.rank == 1 then
+				eq(ra, 0, what .. ": 1위는 늘 첫 줄")
+			end
+			for j, b in items do
+				if i < j and ra == rows[j] then
+					expect(math.abs(a.x - b.x) * ratio >= (a.w + b.w) / 2 + Statues.TAG_GAP, what .. (": %d위 · %d위 이름표가 같은 줄에서 겹치지 않는다"):format(a.rank, b.rank))
+				end
+			end
+			-- 내려간 줄이면 그 위의 줄마다 앞 순위의 이름표와 겹쳐서다(괜히 내려가지 않는다)
+			for up = 0, ra - 1 do
+				local hit = false
+				for j, b in items do
+					if b.rank < a.rank and rows[j] == up and math.abs(a.x - b.x) * ratio < (a.w + b.w) / 2 + Statues.TAG_GAP then
+						hit = true
+					end
+				end
+				expect(hit, what .. (": %d위가 %d줄에 오르지 못한 까닭이 있다"):format(a.rank, up))
+			end
+		end
+		return rows
+	end
+	local far = check({ { x = 0, w = 140, rank = 4 }, { x = 60, w = 140, rank = 2 }, { x = 120, w = 140, rank = 1 }, { x = 180, w = 140, rank = 3 }, { x = 240, w = 140, rank = 5 } }, 3, "넉넉히 떨어짐(PC)")
+	for i = 1, 5 do
+		eq(far[i], 0, "넉넉히 떨어지면 다섯 다 첫 줄")
+	end
+	local near = check({ { x = 0, w = 150, rank = 4 }, { x = 40, w = 150, rank = 2 }, { x = 80, w = 150, rank = 1 }, { x = 120, w = 150, rank = 3 }, { x = 160, w = 150, rank = 5 } }, 2, "붙어 섬(폰 · 긴 이름)")
+	expect(near[2] == 1 and near[4] == 1, "1위의 곁(2 · 3위)은 한 줄 아래")
+	check({ { x = 0, w = 260, rank = 1 }, { x = 1, w = 260, rank = 2 }, { x = 2, w = 260, rank = 3 }, { x = 3, w = 260, rank = 4 }, { x = 4, w = 260, rank = 5 } }, 2, "한 자리에 다섯")
+	-- 매 화면: 그 장면의 다섯 이름표가 제 줄로(sceneView의 tagRec.dy — 첫 줄 = 발밑 4점)
+	local StageM = req("Client/lune/stage")
+	for _, ratio in { 3, 2.5, 2 } do
+		StageM.ratio = ratio
+		Statues.update()
+		local items = {}
+		for rank = 1, 5 do
+			items[rank] = { x = five[rank].x, w = TAG_W[rank], rank = rank }
+		end
+		local rows = check(items, ratio, ("마을 %s · 배율 %s"):format(towns200[1], tostring(ratio)))
+		for rank = 1, 5 do
+			eq(view2.npcs[rank].tagRec.dy, 4 + rows[rank] * H, ("배율 %s: Lv.200 %d위 이름표가 제 줄에"):format(tostring(ratio), rank))
+		end
+	end
+	StageM.ratio = 1
+end
 Statues.leave()

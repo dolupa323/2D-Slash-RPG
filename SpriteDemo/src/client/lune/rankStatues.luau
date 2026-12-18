@@ -11,6 +11,9 @@
 --  size배로 세운다(발밑 가운데를 그대로 두고 커진다 · 1위 1.8 ~ 5위 1배 · 땅이 좁은 마을은 한 · 두 단계 작게 — 공방 statues200Step. 한 점이 정수 화소가 되게 Sprite.sizeOn).
 --  사람 = Net "Rank"의 statues200(서버 World.statue200Rows — Lv.200에 오른 차례의 기록 · 한 번 적힌 자리는 바뀌지 않는다 · 상한이 올라도 Lv.200 그대로).
 --  다섯이 붙어 서서 이웃과 조금 겹친다 — 순위가 높을수록 앞(1위가 맨 앞 · 공방 시험 탭과 같은 차례)
+--  이름표(2026-12-19 S804g — 사용자 "석상끼리 너무 붙어있어서 닉네임 나열하면 너무 겹치잖아 좀 거리를두고"): 전에는 줄을 자료(tagRow — 1위 0 · 2 · 5위 1 · 3 · 4위 2)로
+--   못 박아 다섯이 늘 세 줄로 쌓였다 → 이제는 모두 발밑의 첫 줄에 두고, 이웃의 이름표와 겹칠 때만 그 이름표를 한 줄 아래로 내린다(1위부터 차례로 윗줄을 잡는다 ·
+--   이름의 실제 폭과 화면의 배율(PC · 폰이 다르다)로 매 화면 센다 — RankStatues.tagRows). 겹친 이름표가 숨지 않는다(ui/tags.luau는 같은 줄에서 겹친 뒤의 것을 숨긴다)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local lune = ReplicatedStorage.shared.lune
 local Net = require(lune.net.net)
@@ -18,6 +21,7 @@ local CHARS = require(lune.data["chars.generated"])
 local UI = require(lune.data["ui.generated"]) -- statueNamed = 석상에 선 사람마다의 말(2026-11-05)
 local Sprite = require(script.Parent.sprite)
 local Stage = require(script.Parent.stage)
+local Layout = require(lune.ui.layout) -- 이름표 한 줄의 높이(Lv.200 석상의 이름표 줄 — S804g)
 
 local RankStatues = {}
 RankStatues.Z = 28 -- 맵 틀 안의 차례: 포탈(22) · 이펙트 뒤 판(25) 위 · 주민(30) · 몬스터(40) · 캐릭터(50) 뒤
@@ -66,7 +70,9 @@ function RankStatues.enter(view)
 			base = Sprite.new(layer :: Frame, key, zb)
 			base:set("idle", 1, n.x, n.y, -1, if is200 then scale else nil) -- (-1 = 그린 그대로 — 캐릭터 그림판은 왼쪽을 보는 그림이라 1이면 뒤집는다)
 		end
-		table.insert(list, { npc = npc, n = n, base = base, top = if c then c.oy * scale else 0, rank = rank, scale = scale, z = zb + 1, rows = if is200 then "statues200" else "statues" })
+		local rec = npc.tagRec
+		local dy0 = if rec then rec.dy - (if typeof(n.tagRow) == "number" then n.tagRow * Layout.TAG.h else 0) else 0 -- (첫 줄의 자리 — Lv.200은 줄을 매 화면 센다)
+		table.insert(list, { npc = npc, n = n, base = base, top = if c then c.oy * scale else 0, rank = rank, scale = scale, z = zb + 1, rows = if is200 then "statues200" else "statues", rec = if is200 then rec else nil, dy0 = dy0 })
 	end
 	nextFetch = 0
 end
@@ -113,11 +119,68 @@ local function stand(s, row)
 	end else nil
 end
 
--- 매 화면: 때가 되면 레벨 판을 받는다
+-- 이름표의 줄(S804g): items = { { x = 가운데(게임의 점), w = 폭(화면 틀의 점), rank } } · ratio = 게임의 한 점이 화면 틀의 몇 점인가 → 줄(0 = 발밑의 첫 줄)의 표(items와 같은 차례).
+--  1위부터 차례로: 이미 놓인 이름표와 같은 줄에서 겹치지 않는(사이 GAP점 넘게) 가장 윗줄에 놓는다
+RankStatues.TAG_GAP = 8 -- 같은 줄의 이름표 사이(화면 틀의 점 — ui/tags.luau는 4점보다 가까우면 겹친 것으로 보고 뒤의 것을 숨긴다)
+function RankStatues.tagRows(items, ratio: number): { number }
+	local order = {}
+	for i in items do
+		table.insert(order, i)
+	end
+	table.sort(order, function(a, b)
+		return items[a].rank < items[b].rank
+	end)
+	local out, placed = {}, {}
+	for _, i in order do
+		local it = items[i]
+		local row = 0
+		while true do
+			local hit = false
+			for _, q in placed do
+				if q.row == row and math.abs(it.x - q.x) * ratio < (it.w + q.w) / 2 + RankStatues.TAG_GAP then
+					hit = true
+					break
+				end
+			end
+			if not hit then
+				break
+			end
+			row += 1
+		end
+		out[i] = row
+		table.insert(placed, { x = it.x, w = it.w, row = row })
+	end
+	return out
+end
+
+-- Lv.200 석상의 이름표를 제 줄로(매 화면 — 이름 · 화면의 배율이 바뀌면 줄도 바뀐다 · sceneView:update가 다음 화면에 그 자리에 놓는다)
+local tagItems, tagRecs = {}, {}
+local function placeTags()
+	table.clear(tagItems)
+	table.clear(tagRecs)
+	for _, s in list do
+		local rec = s.rec
+		if rec and rec.label then
+			table.insert(tagItems, { x = s.n.x, w = rec.label.Width, rank = s.rank })
+			table.insert(tagRecs, s)
+		end
+	end
+	if #tagItems == 0 then
+		return
+	end
+	local ratio = Stage.ratio
+	for i, row in RankStatues.tagRows(tagItems, if typeof(ratio) == "number" and ratio > 0 then ratio else 1) do
+		local s = tagRecs[i]
+		s.rec.dy = s.dy0 + row * Layout.TAG.h
+	end
+end
+
+-- 매 화면: 이름표의 줄 · 때가 되면 레벨 판을 받는다
 function RankStatues.update()
 	if not layer then
 		return
 	end
+	placeTags()
 	local now = os.clock()
 	if now < nextFetch then
 		return
