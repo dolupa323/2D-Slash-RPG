@@ -24917,32 +24917,77 @@ return {
 				},
 			},
 		},
-		plinth4 = {
-			name = "랭킹 석상 받침대 4",
-			fw = 26,
-			fh = 15,
-			ox = 13,
-			oy = 15,
+		ped200_1 = {
+			name = "랭킹 석상 받침대 1",
+			fw = 28,
+			fh = 24,
+			ox = 14,
+			oy = 24,
 			clips = {
 				idle = {
 					fps = 1,
 					frames = {
-						{ 101, 308, 483, 26, 15, 0, 0 },
+						{ 101, 308, 483, 28, 24, 0, 0 },
 					},
 				},
 			},
 		},
-		plinth5 = {
-			name = "랭킹 석상 받침대 5",
-			fw = 26,
-			fh = 15,
-			ox = 13,
-			oy = 15,
+		ped200_2 = {
+			name = "랭킹 석상 받침대 2",
+			fw = 28,
+			fh = 24,
+			ox = 14,
+			oy = 24,
 			clips = {
 				idle = {
 					fps = 1,
 					frames = {
-						{ 101, 336, 483, 26, 15, 0, 0 },
+						{ 101, 338, 483, 28, 24, 0, 0 },
+					},
+				},
+			},
+		},
+		ped200_3 = {
+			name = "랭킹 석상 받침대 3",
+			fw = 28,
+			fh = 24,
+			ox = 14,
+			oy = 24,
+			clips = {
+				idle = {
+					fps = 1,
+					frames = {
+						{ 101, 368, 483, 28, 24, 0, 0 },
+					},
+				},
+			},
+		},
+		ped200_4 = {
+			name = "랭킹 석상 받침대 4",
+			fw = 28,
+			fh = 24,
+			ox = 14,
+			oy = 24,
+			clips = {
+				idle = {
+					fps = 1,
+					frames = {
+						{ 101, 398, 483, 28, 24, 0, 0 },
+					},
+				},
+			},
+		},
+		ped200_5 = {
+			name = "랭킹 석상 받침대 5",
+			fw = 28,
+			fh = 24,
+			ox = 14,
+			oy = 24,
+			clips = {
+				idle = {
+					fps = 1,
+					frames = {
+						{ 101, 428, 483, 28, 24, 0, 0 },
 					},
 				},
 			},
@@ -24952,6 +24997,21 @@ return {
 			fw = 24,
 			fh = 20,
 			ox = 12,
+			oy = 20,
+			clips = {
+				idle = {
+					fps = 1,
+					frames = {
+						{ 89, 816, 700, 24, 20, 0, 0 },
+					},
+				},
+			},
+		},
+		stone200_axion = {
+			name = "Lv.200 석상 리틀 액시온",
+			fw = 24,
+			fh = 20,
+			ox = 16.5,
 			oy = 20,
 			clips = {
 				idle = {
@@ -24977,11 +25037,41 @@ return {
 				},
 			},
 		},
+		stone200_riven = {
+			name = "Lv.200 석상 리틀 리븐",
+			fw = 29,
+			fh = 19,
+			ox = 16.5,
+			oy = 19,
+			clips = {
+				idle = {
+					fps = 1,
+					frames = {
+						{ 89, 842, 700, 29, 19, 0, 0 },
+					},
+				},
+			},
+		},
 		stone_reaper = {
 			name = "랭킹 석상 리틀 리퍼",
 			fw = 22,
 			fh = 19,
 			ox = 11,
+			oy = 19,
+			clips = {
+				idle = {
+					fps = 1,
+					frames = {
+						{ 89, 873, 700, 22, 19, 0, 0 },
+					},
+				},
+			},
+		},
+		stone200_reaper = {
+			name = "Lv.200 석상 리틀 리퍼",
+			fw = 22,
+			fh = 19,
+			ox = 15.5,
 			oy = 19,
 			clips = {
 				idle = {
@@ -25007,11 +25097,41 @@ return {
 				},
 			},
 		},
+		stone200_mooni = {
+			name = "Lv.200 석상 리틀 무니",
+			fw = 26,
+			fh = 20,
+			ox = 13.5,
+			oy = 20,
+			clips = {
+				idle = {
+					fps = 1,
+					frames = {
+						{ 89, 897, 700, 26, 20, 0, 0 },
+					},
+				},
+			},
+		},
 		stone_salamander = {
 			name = "랭킹 석상 살라맨더",
 			fw = 16,
 			fh = 22,
 			ox = 8,
+			oy = 22,
+			clips = {
+				idle = {
+					fps = 1,
+					frames = {
+						{ 89, 925, 700, 16, 22, 0, 0 },
+					},
+				},
+			},
+		},
+		stone200_salamander = {
+			name = "Lv.200 석상 살라맨더",
+			fw = 16,
+			fh = 22,
+			ox = 8.5,
 			oy = 22,
 			clips = {
 				idle = {
