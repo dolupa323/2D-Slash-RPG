@@ -277,6 +277,13 @@ local function selfView(s)
 				view.ckReady += 1 -- (정할 수 있다 = 할 일이 있다 — 이벤트 아이콘의 노란 점)
 			end
 		end
+		if not s.guest then -- 달빛 동행(친구 초대 — 2026-12-18 S800): 받을 것의 수(배너 · 왼쪽 이벤트 아이콘의 노란 점) · 함께 사냥 중이면 그 %
+			local IvOps = require(script.Parent.inviteOps)
+			if require(lune.sim.invite).open(IvOps.nowOf(s)) then
+				view.ivReady = IvOps.ready(s)
+				view.ivXp = if s.hero.ivXp then math.floor(s.hero.ivXp * 100 + 0.5) else nil
+			end
+		end
 		view.achReady = Achieve.ready(s.acct.ach)
 	end
 	-- 관리자에게만: 관리 창을 여는 단추가 보이고(화면), 지금 켜 둔 시험용 값들을 안다. 관리자가 아니면 이 칸들이 아예 없다
@@ -3128,6 +3135,16 @@ function World.stepSession(s, dt: number)
 					end
 				end
 			end
+			if not s.guest then -- 달빛 동행(친구 초대 — 2026-12-18 S800 · modules/inviteOps.luau): 들어온 길 · 저절로 잇기 · 이정표 · 함께 사냥(같은 파티 · 같은 방의 이어진 사람)
+				local with = false
+				for _, uid in Party.members(book, s.player.UserId) do
+					local ms = byUser[uid]
+					if ms and ms ~= s and ms.hero and ms.acct and ms.scene == s.scene and require(lune.sim.invite).paired(s.acct, s.player.UserId, ms.acct, uid) then
+						with = true
+					end
+				end
+				require(script.Parent.inviteOps).tick(s, with, { fire = fire, saveSoon = saveSoon, sendSelf = sendSelf })
+			end
 			local given, full = require(lune.sim.event).giveGifts(s.acct, s.hero, os.time())
 			if #given > 0 then
 				s.dirty = true
@@ -3692,6 +3709,7 @@ function World.start()
 		end
 	end)
 	require(script.Parent.titles).start()
+	require(script.Parent.inviteOps).start(byUser, { fire = fire }) -- 달빛 동행(2026-12-18 S800): 다른 서버의 「초대한 친구가 Lv.n에 닿았다」 → 이 서버에 그 사람이 있으면 알림 · 기록을 다시 읽는다
 	-- 관리자의 선물(2026-10-29): 다른 서버에서 「그 계정에 보냈다」 — 이 서버에 있으면 다음 1초에 상자를 연다(사람마다의 일)
 	require(script.Parent.gifts).start(function(uid: number)
 		local t = byUser[uid]

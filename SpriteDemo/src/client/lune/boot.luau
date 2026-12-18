@@ -146,6 +146,7 @@ do
 	require(lune.sim.countdown).clock = serverNow
 	require(lune.sim.event).clock = serverNow
 	require(lune.sim.chick).clock = serverNow
+	require(lune.sim.invite).clock = serverNow -- (달빛 동행 — 2026-12-18 S800)
 end
 local LINES = RULES.lines -- 타수 나누기: 줄이 뜨는 사이(stagger초) · 줄 사이의 높이(rise점) — 공방 design/combat.js의 COMBAT.lines
 local UI_HUD = require(lune.data["ui.generated"]).hud
@@ -3906,6 +3907,7 @@ function Boot.start()
 	Windows.register("xmas", require(script.Parent.ui.xmasWindow)) -- 크리스마스의 선물(이벤트 창의 배너로 연다 — 2026-11-28 · 12월 24일 ~ 26일)
 	Windows.register("race", require(script.Parent.ui.raceWindow)) -- 루돌프 레이싱(이벤트 창의 배너로 연다 — 2026-12-08 S680 · 12월 8일 ~ 1월 27일)
 	Windows.register("chick", require(script.Parent.ui.chickWindow)) -- 병아리 지원(이벤트 창의 배너로 연다 — 2026-12-05 · 병아리 지원을 받는 계정에게만 배너가 있다)
+	Windows.register("invite", require(script.Parent.ui.inviteWindow)) -- 달빛 동행(친구 초대 — 2026-12-18 S800 · 이벤트 창의 배너로 연다)
 	if require(lune.data["yut.generated"]).live then -- (2026-12-07 S671 사용자 「지금은 게임에 넣지마」 — 공방 design/yut.js live = false면 창을 등록하지 않는다 = 메뉴에 없다)
 		Windows.register("yut", require(script.Parent.ui.yutWindow)) -- 윷놀이(2026-12-07 S670 — 메뉴 「함께」에서 · 서버 yutGame.luau)
 		require(script.Parent.ui.yutWindow).init(Net, Windows) -- (내 판이 시작되면 창이 저절로 열린다 · 판이 바뀌면 YutState)

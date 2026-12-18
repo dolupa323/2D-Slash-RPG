@@ -293,7 +293,46 @@ function Ops.bind(d)
 			if not me then
 				return false
 			end
-			return (id == "countdown" and (me.cdReady or 0) > 0) or (id == "winter" and (me.wnReady or 0) > 0) or (id == "xmas" and (me.xmReady or 0) > 0) or (id == "chick" and (me.ckReady or 0) > 0)
+			return (id == "countdown" and (me.cdReady or 0) > 0) or (id == "winter" and (me.wnReady or 0) > 0) or (id == "xmas" and (me.xmReady or 0) > 0) or (id == "chick" and (me.ckReady or 0) > 0) or (id == "invite" and (me.ivReady or 0) > 0)
+		end,
+		-- 달빛 동행(친구 초대 — 2026-12-18 S800 · ui/inviteWindow.luau · sim/invite.luau): 서버가 준 판 · 잇기 · 받기(서버가 정한다) · 로블록스 초대 창
+		invite = function()
+			return state.iv
+		end,
+		inviteFetch = function()
+			task.spawn(function()
+				local ok, res = pcall(Net.Invoke, "Invite", "view", false)
+				if ok and res then
+					state.iv = res.view
+					if state.me then
+						Windows.refresh(state.me)
+					end
+				end
+			end)
+		end,
+		inviteDo = function(action: string, a: any)
+			local ok, res = pcall(Net.Invoke, "Invite", action, a)
+			if not ok or not res then
+				return nil
+			end
+			state.iv = res.view
+			return res
+		end,
+		-- 로블록스 초대 창(create.roblox.com/docs/production/promotion/invite-prompts): 보낼 수 있으면 연다 — LaunchData = 내 계정 번호(들어온 친구의 서버가 읽어 잇는다) → 열었나
+		invitePrompt = function(message: string): boolean
+			local ok, opened = pcall(function()
+				local SocialService = game:GetService("SocialService")
+				local me = game:GetService("Players").LocalPlayer
+				if not SocialService:CanSendGameInviteAsync(me) then
+					return false
+				end
+				local opts = Instance.new("ExperienceInviteOptions")
+				opts.PromptMessage = message
+				opts.LaunchData = game:GetService("HttpService"):JSONEncode({ iv = me.UserId })
+				SocialService:PromptGameInvite(me, opts)
+				return true
+			end)
+			return ok and opened == true
 		end,
 		-- 병아리 지원(2026-12-05 S649 — ui/chickWindow.luau · sim/chick.luau): 서버가 준 판 · 받기(서버가 정한다)
 		chick = function()

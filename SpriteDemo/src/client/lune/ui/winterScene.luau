@@ -31,6 +31,8 @@ function WinterScene.parse(id: string): (string, string)
 	end
 	if who == "me" then
 		who = WinterScene.me or WinterScene.ME_DEFAULT
+	elseif who == "pal" then -- (달빛 동행의 「함께 달리는 친구」 — 내 직업이 아닌 리븐 · 무니: 2026-12-18 S800)
+		who = if (WinterScene.me or WinterScene.ME_DEFAULT) == "riven" then "mooni" else "riven"
 	end
 	return who, clip
 end

@@ -1203,6 +1203,12 @@ function Store.bmGiftList(userId: number): (boolean?, { any })
 	return ok, got or {}
 end
 -- 받은 선물을 지운다(rids = { [결제 번호] = true })
+-- 달빛 동행(친구 초대 — 2026-12-18 S800 · modules/inviteOps.luau · sim/invite.luau): 열쇠 inv_<계정 번호> = { me = 이름 · by = 나를 초대한 계정 · f = 내가 초대한 친구들 }
+--  그 계정의 서버(이름 · 받기)와 그 친구들의 서버(잇기 · 이정표)가 함께 쓴다 — 선물 상자와 같은 UpdateAsync 길. clean = Invite.clean(꼴이 맞지 않는 칸을 버린다)
+--  fn(rec) → 바꿀 것인가, 돌려줄 것 · 돌려주는 것: 해냈는가(저장소에 닿지 못했으면 nil), fn이 돌려준 것
+function Store.inviteUpdate(userId: number, fn, clean): (boolean?, any)
+	return giftUpdate(userId, fn, "inv_", clean)
+end
 function Store.bmGiftRemove(userId: number, rids): boolean?
 	return (giftUpdate(userId, function(list)
 		local n = #list

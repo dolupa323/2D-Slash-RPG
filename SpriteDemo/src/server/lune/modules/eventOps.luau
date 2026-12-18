@@ -252,6 +252,17 @@ function Ops.bind(Net)
 	end, World.session))
 	-- 병아리 지원(2026-12-05 S649 — sim/chick.luau · 공방 design/chick.js): "view" = 판 · "take" a = 레벨(성장 보상 한 칸 — 병아리 캐릭터로만) · "att" a = 칸(출석 한 칸 — 병아리 캐릭터로만 · 2026-12-06 S656)
 	--  → { ok, msg, view, cash?(펫 · 이름표가 들어 있으면 가진 것) }. 받지 않는 계정이면 view = nil
+	-- 달빛 동행(친구 초대 — 2026-12-18 S800 · modules/inviteOps.luau · sim/invite.luau): 판 · 코드로 잇기 · 새 친구 칸 · 친구 칸 · 모은 칭호
+	Net.OnServer("Invite", Analytics.wrap("Invite", function(player, action: string, a: any)
+		local s = sessions[player]
+		if not s or not s.hero or not s.acct or not s.cid or s.guest then
+			return nil
+		end
+		return require(script.Parent.inviteOps).request(s, action, a, {
+			fire = fire, saveSoon = saveSoon, sendSelf = sendSelf, sendBag = sendBag, markName = markName, sendWho = sendWho,
+			band = Cash.bandOf(Cash.topLevel(s.acct, s.hero.level)),
+		})
+	end, World.session))
 	Net.OnServer("Chick", Analytics.wrap("Chick", function(player, action: string, a: any)
 		local s = sessions[player]
 		if not s or not s.hero or not s.acct or not s.cid then
