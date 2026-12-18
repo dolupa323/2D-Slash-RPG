@@ -22,38 +22,9 @@ local function bot(seed: number, maxT: number, opts: any?)
 	opts = opts or {}
 	local st = Race.new(seed)
 	local log = {}
-	local holding, twice = false, false
-	local doneObs = {}
+	local mem = {} -- (2026-12-18 S799: 손은 sim/race.luau Race.pilot으로 옮겼다 — 디버그 AI도 같은 손)
 	while not st.over and st.t < maxT and not (opts.untilX and st.x >= opts.untilX) do
-		local codes = {}
-		local c = st.c
-		if st.ground and holding then
-			table.insert(codes, 2)
-			holding, twice = false, false
-		end
-		if st.ground then
-			local np = c.plats[st.pi + 1]
-			local want = np ~= nil and st.x >= np.jumpAt
-			for i = st.oi, math.min(#c.obs, st.oi + 3) do
-				local o = c.obs[i]
-				if o.k ~= "roof" and not doneObs[i] and st.x >= o.jumpAt and st.x < o.x + o.w then
-					doneObs[i] = true
-					want = true
-				end
-			end
-			if opts.press and opts.press(st) then
-				want = true
-			end
-			if want then
-				table.insert(codes, 1)
-				holding = true
-				twice = not (np ~= nil and np.wide and st.x >= np.jumpAt)
-			end
-		elseif holding and not twice and st.vy >= 0 then
-			table.insert(codes, 2)
-			table.insert(codes, 1)
-			twice = true
-		end
+		local codes = Race.pilot(st, mem, opts.press)
 		for _, code in codes do
 			table.insert(log, Race.encode(st.t, code))
 		end

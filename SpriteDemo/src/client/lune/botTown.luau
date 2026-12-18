@@ -56,6 +56,7 @@ local function npcScene(kind: string, region: string?): (string?, string?)
 	end
 	return first, firstNpc
 end
+BotTown.npcScene = npcScene -- (디버그 AI의 마을 일 — 눈길 질주 · 의자가 걸어갈 마을: 2026-12-18 S799)
 
 -- 내 레벨에 맞는 물약(상점에서 살 수 있는 가장 좋은 것)
 function BotTown:potionStock()

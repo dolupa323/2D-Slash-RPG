@@ -345,7 +345,7 @@ Reveal0.clock = today
 run("서버 시작", World.start)
 
 -- 꾸미기의 이름표들(가질 수 있는 모든 것)
-local COSMETIC = { pets = {}, mounts = {}, wskins = {}, dskins = {}, bubbles = {}, ntags = {} }
+local COSMETIC = { pets = {}, mounts = {}, wskins = {}, dskins = {}, bubbles = {}, ntags = {}, chairs = {} } -- (chairs — 의자 2026-12-18 S799)
 do
 	local Cash0 = req("ReplicatedStorage/shared/lune/sim/cash")
 	local all = setmetatable({}, { __index = function() return true end })
@@ -353,6 +353,7 @@ do
 	COSMETIC.wskins = Cash0.skinList(all)
 	COSMETIC.bubbles = Cash0.bubbleList(all)
 	COSMETIC.ntags = Cash0.ntagList(all)
+	COSMETIC.chairs = Cash0.chairList(all)
 	local Ride0 = req("ReplicatedStorage/shared/lune/data/ride.generated")
 	for key, want in { pets = "pets", mounts = "mounts" } do
 		for id in Ride0[want] or {} do
@@ -399,7 +400,9 @@ for _, class in { "axion", "riven", "reaper", "salamander", "mooni" } do
 		storeOf("LuneNames_v1", false).data[Account.nameKey(("마구%d%d"):format(i, k))] = { u = uid, at = 0 } -- 이름 장부
 	end
 	acct.bm.luna = 200000
-	for _, key in { "pets", "mounts", "wskins", "dskins", "bubbles", "ntags" } do -- 꾸미기: 있는 것 가운데 몇 가지씩
+	acct.bm.chairs = acct.bm.chairs or {}
+	acct.bm.chairs.chair_carousel = true -- (의자 2026-12-18 S799: 자리 넷 — 같이 앉기 · 내려 주기)
+	for _, key in { "pets", "mounts", "wskins", "dskins", "bubbles", "ntags", "chairs" } do -- 꾸미기: 있는 것 가운데 몇 가지씩
 		for _, id in COSMETIC[key] do
 			if rnd() < 0.3 then
 				acct.bm[key][id] = true
@@ -481,7 +484,7 @@ local ACT = {
 	Chick = { "view", "take", "pick", "att" }, Winter = { "view", "burn", "burnTake", "buy", "cal", "hunt", "journey", "lock", "pass", "pick", "premium", "premiumGift", "rank", "snowman", "stamp", "stamps", "week" },
 	KeyType = { "arrow", "wasd" }, Achieve = { "all", "claim", "view" }, Bond = { "meet", "read", "tome", "view" }, Rift = { "enter", "view" }, Week = { "enter", "open", "view" },
 	Finder = { "accept", "apply", "deny", "leave", "make", "pass", "start", "view", "withdraw" }, Market = { "browse", "buy", "collect", "list", "mine", "relist", "back", "settle", "all", "selling" },
-	Cash = { "buy", "charge", "cosOut", "dye", "enter", "gift", "giftItem", "leave", "pass", "pick", "petAdd", "petOff", "rename", "ride", "take", "view", "wskin", "luna", "owns", "box", "open" },
+	Cash = { "buy", "charge", "cosOut", "dye", "enter", "gift", "giftItem", "leave", "pass", "pick", "petAdd", "petOff", "rename", "ride", "take", "view", "wskin", "luna", "owns", "box", "open", "chair" },
 	Macro = { "again", "answer", "focus", "input", "appeal" }, GuildWar = { "enter", "skill", "use", "gradeAdd", "gradeName", "gradePerm", "gradeDel", "assign", "view", "rank" },
 	Friend = { "accept", "cancel", "decline", "remove", "send", "view", "whisper" },
 	Guild = { "create", "invite", "kick", "role", "master", "notice", "check", "find", "apply", "approve", "reject", "view", "leave", "accept", "decline", "disband", "cancel" },
@@ -745,6 +748,77 @@ end
 local function toTown(p, s): boolean
 	return Town.is(s.scene) or go(p, pick(towns))
 end
+-- 의자(2026-12-18 S799): 요청의 값 — 가진 의자로 펴기 · 같은 방 남의 의자에 같이 앉기(있는 자리 · 없는 자리) · 일어나기 · 내려 주기(같이 앉은 사람 · 아무나) · 엉터리
+local ChairOps = req("ServerScriptService/server/lune/modules/chairOps")
+local ChairSim = req("ReplicatedStorage/shared/lune/sim/chair")
+local function chairArg(p, s, h): any
+	local book = ChairOps.book
+	local k = int(1, 12)
+	if k == 1 then
+		return pick(WEIRD)
+	elseif k <= 5 then
+		local mine = {}
+		for id in s.acct.bm.chairs or {} do
+			table.insert(mine, id)
+		end
+		table.sort(mine)
+		local id = if #mine > 0 and rnd() < 0.85 then pick(mine) else pick(COSMETIC.chairs)
+		return { a = "open", id = if rnd() < 0.05 then pick(WEIRD) else id, d = pick({ 1, -1, 1, 0, pick(WEIRD) }), say = if rnd() < 0.5 then pick({ "반가워요", "hi", "", string.rep("가", 30), pick(WEIRD) }) else nil }
+	elseif k <= 8 then
+		local owners = {}
+		for owner in book.chairs do
+			if owner ~= h.id then
+				table.insert(owners, owner)
+			end
+		end
+		table.sort(owners, function(a, b) return tostring(a) < tostring(b) end)
+		local owner = if #owners > 0 and rnd() < 0.85 then pick(owners) else pick({ h.id, 0, -1, pick(WEIRD) })
+		local rec = book.chairs[owner]
+		if rec and rnd() < 0.7 then -- 그 의자가 펴진 맵의 의자 곁에 선다(같이 앉기는 의자 곁에서만 된다 — 아니면 거절만 본다)
+			go(p, rec.scene, rec.x + int(-20, 20), rec.y)
+		end
+		return { a = "join", owner = owner, seat = pick({ 2, 3, 4, 2, 1, 5, 0, pick(WEIRD) }) }
+	elseif k <= 10 then
+		return { a = "stand" }
+	end
+	local mineRec = book.chairs[h.id]
+	local sitters = {}
+	if mineRec then
+		for seat, who in mineRec.seats do
+			if seat > 1 then
+				table.insert(sitters, who)
+			end
+		end
+	end
+	table.sort(sitters, function(a, b) return tostring(a) < tostring(b) end)
+	return { a = "kick", who = if #sitters > 0 and rnd() < 0.85 then pick(sitters) else pick({ h.id, 0, pick(WEIRD) }) }
+end
+-- 의자 표의 불변식: 한 사람 한 자리 · 주인 없는 의자 없음 · 방에 없는 사람이 앉아 있지 않다(서버에 있는 사람만 — 나간 사람은 표에서 빠져야 한다)
+local chairSeen = { open = 0, join = 0 } -- (의자가 펴져 있던 · 누가 같이 앉아 있던 요청의 수 — 퍼즈가 의자를 정말 건드렸나)
+local function checkChairs(after: string)
+	local where = {}
+	for _, q in players do
+		local qs = World.session(q)
+		if qs and qs.hero then
+			where[qs.hero.id] = qs.scene
+		end
+	end
+	for _, text in ChairSim.check(ChairOps.book, where) do
+		report("의자", after .. " 뒤 — " .. text)
+	end
+	if next(ChairOps.book.chairs) ~= nil then
+		chairSeen.open += 1
+	end
+	if next(ChairOps.book.at) ~= nil then
+		for who, a in ChairOps.book.at do
+			if a.seat > 1 then
+				chairSeen.join += 1
+				break
+			end
+			local _ = who
+		end
+	end
+end
 local function slotOf(h, tab: string): number -- 찬 칸 하나
 	local list = {}
 	for n = 1, #h[tab] do
@@ -891,6 +965,9 @@ local RECIPE = {
 			if rnd() < 0.5 and toTown(p, s) then
 				return "enter"
 			end
+			if rnd() < 0.3 then -- 의자(2026-12-18 S799): 펴기 · 같이 앉기 · 일어나기 · 내려 주기 — 가진 것 · 남의 의자 · 엉터리
+				return "chair", chairArg(p, s, h)
+			end
 			local what = pick({ "take", "view", "rename", "pick", "cosOut", "petAdd", "petAdd", "petOff", "ride", "ride", "dskin", "bubble", "ntag", "wskin" })
 			local from = if what == "petAdd" or what == "petOff" then "pets" elseif what == "ride" then "mounts" else what .. "s"
 			local list = {}
@@ -899,7 +976,7 @@ local RECIPE = {
 			end
 			table.sort(list)
 			if what == "cosOut" then -- 꾸미기를 가방으로 꺼낸다
-				list = COSMETIC[pick({ "pets", "mounts", "wskins", "dskins", "bubbles", "ntags" })]
+				list = COSMETIC[pick({ "pets", "mounts", "wskins", "dskins", "bubbles", "ntags", "chairs" })]
 			end
 			return what, if #list > 0 and rnd() < 0.85 then pick(list) elseif rnd() < 0.3 then false else pick(if rnd() < 0.5 and #words > 0 then words else productIds)
 		end
@@ -1366,6 +1443,29 @@ do
 	ask("Guild", b, "invite", a.UserId)
 	r = ask("Guild", a, "accept")
 	eq(sa.hero.guild, sb.hero.guild, "초대받은 캐릭터는 들어간다 " .. tostring(r and (r.why or r.msg)))
+
+	-- ④ 의자(2026-12-18 S799): 마을에서 회전목마를 펴고 · 다른 사람이 같이 앉고 · 앉은 채 캐릭터를 나가면 표에서 빠진다(그 뒤의 마구 넣기는 무작위 — 펴는 판이 없을 수도 있어 여기서 한 번은 꼭)
+	go(a, "town", 400, nil)
+	step(2)
+	r = ask("Cash", a, "chair", { a = "open", id = "chair_carousel", d = 1 })
+	expect(r and r.ok, "의자를 폈다 " .. tostring(r and (r.why or r.msg)))
+	local rec = ChairOps.book.chairs[sa.hero.id]
+	expect(rec ~= nil, "서버의 의자 표에 있다")
+	if rec then
+		go(b, rec.scene, rec.x + 4, rec.y)
+		step(2)
+		r = ask("Cash", b, "chair", { a = "join", owner = sa.hero.id, seat = 2 })
+		expect(r and r.ok, "같이 앉았다 " .. tostring(r and (r.why or r.msg)))
+		checkChairs("④ 같이 앉기")
+		local bid = sb.hero.id
+		run("Chars.leave", handlers.Chars, b, "leave")
+		step(6)
+		expect(ChairOps.book.at[bid] == nil and rec.seats[2] == nil, "같이 앉은 사람이 캐릭터를 나가면 자리가 빈다")
+		sb = switch(b, 1)
+		run("Cash.chair", handlers.Cash, a, "chair", { a = "stand" })
+		step(2)
+		expect(ChairOps.book.chairs[sa.hero.id] == nil, "일어나면 의자가 접힌다")
+	end
 end
 
 -- 처음의 총수(다섯 사람 × 캐릭터 둘)
@@ -1514,6 +1614,7 @@ while calls < CALLS do
 		if now then
 			checkHero(now, what)
 		end
+		checkChairs(what)
 	end
 	if rnd() < 0.25 then
 		step(pick({ 0.1, 0.1, 0.2, 0.5 }))
@@ -1603,6 +1704,9 @@ if FUZZ_N then
 	end
 end
 expect(taken > CALLS * 0.5, "서버가 받은 요청이 절반을 넘는다(" .. taken .. ")")
+print(("의자: 펴져 있던 요청 %d · 같이 앉아 있던 요청 %d"):format(chairSeen.open, chairSeen.join))
+expect(chairSeen.open > 0, "퍼즈가 의자를 편 적이 있다(" .. chairSeen.open .. ")")
+expect(chairSeen.join > 0, "퍼즈에서 누가 남의 의자에 같이 앉은 적이 있다(" .. chairSeen.join .. ")")
 for _, key in order do
 	expect(false, key .. "  ← " .. problems[key])
 end

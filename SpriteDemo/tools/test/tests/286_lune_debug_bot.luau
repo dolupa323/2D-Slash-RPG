@@ -220,6 +220,38 @@ else
 	print(bot:report())
 	expect(bot.stats.maps >= 4, ("맵 돌기: 들른 맵 %d곳"):format(bot.stats.maps))
 	eq(bot:issueCount(), 0, "맵 돌기: AI가 적은 이상한 것: " .. issues(bot))
+	-- ⑦ (2026-12-18 S799) 콘텐츠 「의자」 · 「눈길 질주」만: 마을에서 — 가방 「캐시」 탭의 칸 → 「의자에 앉기」 → 화면 · 서버 → 걸으면 일어난다 /
+	--  이벤트 창의 「달리기」 → 잘 뛰는 사람의 손으로 달린다 → 서버가 기록을 받고 점수가 화면과 같다
+	do
+		local s = World.session(rig.player)
+		s.acct.bm.chairs = s.acct.bm.chairs or {}
+		s.acct.bm.chairs.chair_teacup = true -- (의자 하나 — 상자를 연 것처럼)
+		state.cash = nil -- (캐시 탭을 누르면 서버에 다시 묻는다)
+		-- (시험 화면의 시계는 12월 6일 — 눈길 질주가 여는 날의 낮으로 이 계정만 옮긴다: 관리자 미리 보기와 같은 wn.shift)
+		local Race = g.sreq("ReplicatedStorage/shared/lune/sim/race")
+		local Winter = g.sreq("ReplicatedStorage/shared/lune/sim/winter")
+		local raceNoon = Race.dayAt(Race.DATA.from) * 86400 - 9 * 3600 + 12 * 3600
+		s.evShift = math.max(0, raceNoon - Winter.clock()) -- (관리자의 「이벤트 미리 보기」가 쓰는 칸 — adminOps의 evApply가 계정의 기록에 단다)
+		if s.acct.wn then
+			s.acct.wn.shift = s.evShift
+		end
+		World.jump(rig.player, "town")
+		rig.run(3)
+		for _, only in { "chair", "race" } do
+			bot.jobs, bot.job, bot.only = nil, nil, only
+			bot:setMode("content")
+			local n0 = #bot.results
+			play(bot, if only == "race" then 660 else 60)
+			local r = bot.results[n0 + 1]
+			print(("[⑦ %s] %s"):format(only, if r then tostring(r.result) else "결과 없음"))
+			if only == "chair" then
+				expect(r ~= nil and string.find(tostring(r.result), "앉음 · 걸어서 일어남", 1, true) ~= nil, "의자: 가방에서 앉고 걸어서 일어났다 — " .. (if r then tostring(r.result) else "결과 없음"))
+			else
+				expect(r ~= nil and string.find(tostring(r.result), "점 · 눈꽃", 1, true) ~= nil, "눈길 질주: 달리고 서버가 기록을 받았다 — " .. (if r then tostring(r.result) else "결과 없음"))
+			end
+			eq(bot:issueCount(), 0, only .. ": AI가 적은 이상한 것: " .. issues(bot))
+		end
+	end
 	bot:stop()
 	expect(rig.playerGui:FindFirstChild("LuneBotPanel") == nil and state.bot == bot and not bot.on, "끄면 판이 사라진다")
 	state.bot = nil

@@ -475,6 +475,43 @@ function Race.tick(st, codes: { number }?)
 	end
 end
 
+-- 잘 뛰는 사람의 손(2026-12-18 S799 — 시험 252의 달리는 사람을 여기로 옮김 · 디버그 AI도 같은 손으로 달린다): 길을 지을 때 쓴 자리
+--  (발판의 jumpAt · 장애물의 jumpAt)에서 길게 누르고, 넓은 틈이면 꼭대기에서 한 번 더 · 땅에 서면 뗀다. mem = 한 판 동안의 기억({} 로 시작) ·
+--  press(st) = 더 누를 때(시험). 돌려주는 것 = 이 셈에 넣을 누름(1 누름 · 2 뗌 — Race.tick의 codes)
+function Race.pilot(st, mem, press: ((any) -> boolean)?): { number }
+	local codes = {}
+	local c = st.c
+	mem.done = mem.done or {}
+	if st.ground and mem.holding then
+		table.insert(codes, 2)
+		mem.holding, mem.twice = false, false
+	end
+	if st.ground then
+		local np = c.plats[st.pi + 1]
+		local want = np ~= nil and np.jumpAt ~= nil and st.x >= np.jumpAt
+		for i = st.oi, math.min(#c.obs, st.oi + 3) do
+			local o = c.obs[i]
+			if o.k ~= "roof" and not mem.done[i] and o.jumpAt and st.x >= o.jumpAt and st.x < o.x + o.w then
+				mem.done[i] = true
+				want = true
+			end
+		end
+		if press and press(st) then
+			want = true
+		end
+		if want then
+			table.insert(codes, 1)
+			mem.holding = true
+			mem.twice = not (np ~= nil and np.wide and np.jumpAt ~= nil and st.x >= np.jumpAt)
+		end
+	elseif mem.holding and not mem.twice and st.vy >= 0 then
+		table.insert(codes, 2)
+		table.insert(codes, 1)
+		mem.twice = true
+	end
+	return codes
+end
+
 -- 달린 거리(m) · 점수
 function Race.meters(st): number
 	return math.floor(math.max(0, st.x) / D.meter)

@@ -45,6 +45,10 @@ local Daily = require(lune.sim.daily)
 local Finger = require(script.Parent.finger) -- 화면의 단추를 글로 찾아 누른다(2026-12-14 S746)
 local BotBoss = require(script.Parent.botBoss) -- 보스 · 기믹을 사람처럼(칠해진 장판을 보고 피한다 · 기믹 자리에 선다 — 2026-12-14 S746)
 local BotSlots = require(script.Parent.botSlots) -- 스킬 찍기 · 퀵슬롯에 놓기 · 칸의 키로 싸우기(2026-12-14 S746)
+local Race = require(lune.sim.race) -- 눈길 질주(2026-12-18 S799 — 잘 뛰는 사람의 손 Race.pilot)
+local Town = require(lune.sim.town)
+local CHAIR = require(lune.data["chair.generated"]) -- 의자(2026-12-18 S799)
+local BMW = require(lune.data["bm.generated"]).shop.words -- (가방의 「캐시」 탭 이름)
 local BotTown = require(script.Parent.botTown) -- 마을 일: 잡화 상인에게서 물약 사기 · 대장장이에게서 강화(2026-12-14 S746)
 
 local T = 16
@@ -563,6 +567,16 @@ function Bot:contentJobs()
 			table.insert(jobs, j)
 		end
 	end
+	-- 의자 · 눈길 질주(2026-12-18 S799): 마을에서(잡화 상인의 마을까지 걸어간다) — 의자는 가진 것이 있을 때 · 눈길 질주는 창이 「기간」을 알려 준다
+	local hereSc = SCENES.scenes[baseOf(st.sceneKey or "")]
+	local shopScene, shopNpc = BotTown.npcScene("shop", hereSc and hereSc.region)
+	if shopScene then
+		local cv = st.cash
+		if cv == nil or (cv.chairs and #cv.chairs > 0) then
+			table.insert(jobs, { kind = "chair", id = "chair", name = "의자에 앉기", scene = shopScene, npc = shopNpc, win = "bag" })
+		end
+		table.insert(jobs, { kind = "race", id = "race", name = "눈길 질주", scene = shopScene, npc = shopNpc, win = "race" })
+	end
 	-- 일일 의뢰(게시판마다 — 열리는 레벨부터)
 	local boards = {}
 	for region, board in Daily.DATA.boards do
@@ -810,6 +824,259 @@ function Bot:enterByButtons(job)
 	end
 end
 
+-- ---------- 마을에서 하는 일(2026-12-18 S799): 눈길 질주 · 의자 ----------
+-- 마을까지 걷는다(잡화 상인 곁 — 길찾기 화살표) → 닿으면 그 일. 문 · 주민 앞의 ↑는 누르지 않는다(상점 창이 열린다)
+function Bot:townJob(job)
+	local st = self.state
+	local RaceView = require(script.Parent.raceView)
+	if job.started or RaceView.active() or Town.is(baseOf(st.sceneKey or "")) then
+		job.started = true
+		if job.kind == "race" then
+			return self:raceJob(job, RaceView)
+		end
+		return self:chairJob(job)
+	end
+	local fx, fy, on = Navi.footing(st.sceneKey, st.body)
+	if fx == nil then
+		return { dir = "keep" }
+	end
+	Navi.prepare(st.sceneKey, 12)
+	local arrow = Navi.arrowTo({ scene = job.scene, kind = "npc", npc = job.npc }, st.sceneKey, fx, fy :: number, st.quests, self:mobList(), on)
+	if not arrow then
+		return { dir = "lost" }
+	end
+	self.doing = ("%s → 마을 %s"):format(job.name, arrow.dir)
+	if arrow.what == "here" or arrow.dir == "none" then
+		return { dir = "none" }
+	end
+	return { dir = arrow.dir, edge = arrow.edge }
+end
+
+-- 눈길 질주: 창 「race」(이벤트 창의 배너가 여는 창 — 사람처럼 연다) → 「달리기」 → 화면 가득 판 → 잘 뛰는 사람의 손(Race.pilot · 기록은 사람의 누름과 같은 줄) → 결과판.
+--  적는 것: 제대로 달린 판을 서버가 받지 않음(까닭) · 화면의 점수 ≠ 서버의 점수(서버는 누른 기록으로 다시 달려 본다 — 둘의 셈이 갈라지면 점수가 다르다) · 판이 끝나지 않음
+function Bot:raceJob(job, RaceView)
+	local st = self.state
+	local W = Race.WORDS
+	if RaceView.active() then
+		local R = RaceView.state()
+		if not R then
+			return { dir = "none" }
+		end
+		if not job.mem then
+			job.mem, job.runAt = {}, self.t
+			RaceView.pilot = function(rs)
+				return Race.pilot(rs, job.mem)
+			end
+			self:line("눈길 질주 — 달린다(잘 뛰는 사람의 손)")
+		end
+		self.doing = ("눈길 질주 — %s · %dm · 점수 %d"):format(tostring(R.phase), Race.meters(R.st), Race.score(R.st))
+		if R.phase == "result" then
+			RaceView.pilot = nil
+			local mine = Race.score(R.st)
+			local result
+			if R.err then
+				self:issue("눈길 질주 기록을 서버가 받지 않음", ("%s — 화면 %dm · 점수 %d"):format(tostring(R.err), Race.meters(R.st), mine))
+				result = "서버가 받지 않음: " .. tostring(R.err)
+			elseif R.res then
+				if R.res.score ~= mine or R.res.m ~= Race.meters(R.st) then
+					self:issue("눈길 질주 점수가 화면과 서버가 다름", ("화면 %dm · %d점 / 서버 %sm · %s점"):format(Race.meters(R.st), mine, tostring(R.res.m), tostring(R.res.score)))
+				end
+				result = ("%sm · %s점 · 눈꽃 %s%s · 끝 %s"):format(tostring(R.res.m), tostring(R.res.score), tostring(R.res.coin), if R.res.cut then " (" .. tostring(R.res.cut) .. ")" else "", tostring(R.st.over))
+			else
+				result = "결과 없음"
+			end
+			RaceView.close()
+			self:endJob(result)
+			return { dir = "none" }
+		end
+		if self.t - job.runAt > (Race.DATA.limit or 180) + 30 then
+			self:issue("눈길 질주가 끝나지 않음", ("%d초 · %s"):format(math.floor(self.t - job.runAt), tostring(R.phase)))
+			RaceView.pilot = nil
+			RaceView.close()
+			self:endJob("끝나지 않음")
+		end
+		return { dir = "none" }
+	end
+	if job.mem then -- (달리던 판이 결과 전에 닫혔다)
+		RaceView.pilot = nil
+		self:issue("눈길 질주 판이 결과 전에 닫힘", tostring(job.name))
+		self:endJob("판이 닫힘")
+		return { dir = "none" }
+	end
+	if not Windows.isOpen("race") then
+		job.opens = (job.opens or 0) + 1
+		if job.opens > 3 then
+			self:issue("창이 열리지 않음", "눈길 질주(race)")
+			self:endJob("창이 열리지 않음")
+			return { dir = "none" }
+		end
+		Windows.open("race")
+		job.openAt = self.t
+		return { dir = "none" }
+	end
+	local v = st.race
+	if not v then
+		if self.t - (job.openAt or self.t) > 6 then
+			self:issue("창의 판이 오지 않음", "눈길 질주 — 서버의 Race view")
+			Windows.close("race")
+			self:endJob("판이 오지 않음")
+		end
+		return { dir = "none" }
+	end
+	if not v.on then
+		Windows.close("race")
+		self:endJob("이벤트 기간이 아님")
+		return { dir = "none" }
+	end
+	if not self:every("raceBtn", 0.5) then
+		return { dir = "none" }
+	end
+	local ok, why = Finger.press(W.run, { win = "race" })
+	if not ok then
+		job.btnFail = (job.btnFail or 0) + 1
+		if job.btnFail >= 3 then
+			self:issue("창의 단추를 누를 수 없음", ("눈길 질주 「%s」 — %s"):format(tostring(W.run), tostring(why)))
+			Windows.close("race")
+			self:endJob("단추를 누르지 못함")
+		end
+	end
+	return { dir = "none" }
+end
+
+-- 의자: 가방(I) → 「캐시」 탭 → 의자 칸 → 「의자에 앉기」 → 화면에 의자가 펴지고 영웅이 그 위에 선다 · 서버의 사람 목록에도 → 걸으면 일어난다.
+--  적는 것: 단추를 누를 수 없음 · 앉았는데 화면에 의자 · 앉은 자리가 없음 · 서버가 의자를 모름 · 걸었는데 일어나지 않음
+function Bot:chairJob(job)
+	local st = self.state
+	local W = CHAIR.words
+	local v = st.cash
+	job.i = job.i or 1
+	local function fail(kind: string, text: string, result: string)
+		self:issue(kind, "의자 — " .. text)
+		Windows.close("bag")
+		self:endJob(result)
+		return { dir = "none" }
+	end
+	if job.i == 1 then -- 가방을 연다
+		if not Windows.isOpen("bag") then
+			if (job.tries or 0) >= 3 then
+				return fail("창이 열리지 않음", "가방(I)", "가방이 열리지 않음")
+			end
+			job.tries = (job.tries or 0) + 1
+			self:tap("win:bag")
+			return { dir = "none" }
+		end
+		job.i, job.tries = 2, 0
+		return { dir = "none" }
+	elseif job.i == 2 then -- 「캐시」 탭
+		if not self:every("chairBtn", 0.35) then
+			return { dir = "none" }
+		end
+		local ok, why = Finger.press(BMW.bagTab, { win = "bag" })
+		if not ok then
+			return fail("창의 단추를 누를 수 없음", ("가방 「%s」 탭 — %s"):format(tostring(BMW.bagTab), tostring(why)), "탭을 누르지 못함")
+		end
+		job.i, job.at = 3, self.t
+		return { dir = "none" }
+	elseif job.i == 3 then -- 가진 의자(만화 액자 · 전광판이 아닌 것부터 — 대사 칸을 거치지 않게) · 그 칸의 차례 = 가방 캐시 탭의 줄(펫 · 탈것 · 무기 · 데미지 스킨 · 말풍선 · 이름표 · 의자)
+		if not v then
+			if self.t - job.at > 6 then
+				return fail("창의 판이 오지 않음", "가방 캐시 탭의 꾸밈(Cash view)", "꾸밈이 오지 않음")
+			end
+			return { dir = "none" }
+		end
+		local chairs = v.chairs or {}
+		if #chairs == 0 then
+			Windows.close("bag")
+			self:endJob("가진 의자가 없음")
+			return { dir = "none" }
+		end
+		local pickK = 1
+		for k, id in chairs do
+			local plain = true
+			for _, c in CHAIR.list do
+				if c.id == id and (c.comic or c.board) then
+					plain = false
+				end
+			end
+			if plain then
+				pickK = k
+				break
+			end
+		end
+		local before = 0
+		for _, key in { "pets", "mounts", "wskins", "dskins", "bubbles", "ntags" } do
+			before += #(v[key] or {})
+		end
+		job.cell, job.id = before + pickK, chairs[pickK]
+		job.i = 4
+		return { dir = "none" }
+	elseif job.i == 4 then -- 그 칸을 누른다(아래 줄이면 굴려서)
+		if not self:every("chairBtn", 0.35) then
+			return { dir = "none" }
+		end
+		local e = Finger.find(nil, { name = "Hit", attr = { "bagSlot", job.cell }, win = "bag" })
+		if not e and not job.rolled then
+			job.rolled = true
+			Finger.reveal(function(d)
+				return d:GetAttribute("bagSlot") == job.cell
+			end)
+			return { dir = "none" }
+		end
+		local ok, why = Finger.tap(e)
+		if not ok then
+			return fail("창의 단추를 누를 수 없음", ("가방 캐시 탭의 %d째 칸(%s) — %s"):format(job.cell, tostring(job.id), tostring(why)), "칸을 누르지 못함")
+		end
+		job.i = 5
+		return { dir = "none" }
+	elseif job.i == 5 then -- 상세 판의 「의자에 앉기」
+		if not self:every("chairBtn", 0.35) then
+			return { dir = "none" }
+		end
+		local ok, why = Finger.press(W.sit)
+		if not ok then
+			return fail("창의 단추를 누를 수 없음", ("「%s」(%s) — %s"):format(W.sit, tostring(job.id), tostring(why)), "단추를 누르지 못함")
+		end
+		job.i, job.at = 6, self.t
+		return { dir = "none" }
+	elseif job.i == 6 then -- 앉았나: 화면(내 의자 · 의자 그림 · 앉은 자리) · 서버(사람 목록의 의자)
+		local mine = st.myChair and st.myChair()
+		local cv = st.chairs
+		local view = cv and cv.views and cv.views[st.myId]
+		local rec = cv and cv.recs and cv.recs[st.myId]
+		if mine == job.id and view and rec and st.seatX ~= nil then
+			if not (view.sprite and view.sprite.label and view.sprite.label.Visible) then
+				return fail("앉았는데 화면에 의자가 없음", tostring(job.id), "의자 그림이 안 보임")
+			end
+			Windows.close("bag")
+			self:line(("의자에 앉음: %s · 자리 %d,%d"):format(tostring(job.id), math.floor(st.seatX), math.floor(st.seatY or 0)))
+			job.i, job.at = 7, self.t
+			return { dir = "none" }
+		end
+		if self.t - job.at > 4 then
+			return fail("의자에 앉지 못함", ("%s · 화면 %s · 그림 %s · 서버 %s · 자리 %s"):format(tostring(job.id), tostring(mine), tostring(view ~= nil), tostring(rec ~= nil), tostring(st.seatX)), "앉지 못함")
+		end
+		return { dir = "none" }
+	elseif job.i == 7 then -- 2초 앉아 있다가 걷는다
+		if self.t - job.at < 2 then
+			return { dir = "none" }
+		end
+		job.i, job.at = 8, self.t
+		return { dir = "right" }
+	elseif job.i == 8 then -- 걸었다 → 화면은 곧바로 · 서버(사람 목록)는 곧 일어난 것으로
+		local mine = st.myChair and st.myChair()
+		local rec = st.chairs and st.chairs.recs and st.chairs.recs[st.myId]
+		if mine == nil and rec == nil and st.seatX == nil then
+			self:endJob("앉음 · 걸어서 일어남(" .. tostring(job.id) .. ")")
+			return { dir = "none" }
+		end
+		if self.t - job.at > 4 then
+			return fail("걸었는데 의자에서 일어나지 않음", ("화면 %s · 서버 %s · 자리 %s"):format(tostring(mine), tostring(rec ~= nil), tostring(st.seatX)), "일어나지 않음")
+		end
+		return { dir = if self.t - job.at < 0.5 then "right" else "none" }
+	end
+	return { dir = "none" }
+end
+
 function Bot:content()
 	local st = self.state
 	-- 「입장」의 서버 답(창의 그 일을 엿들은 것)
@@ -882,6 +1149,8 @@ function Bot:content()
 	self.goalKey = "content:" .. job.id
 	if job.kind == "daily" then
 		return self:dailyJob(job)
+	elseif job.kind == "race" or job.kind == "chair" then
+		return self:townJob(job)
 	end
 	if job.retryAt and self.t < job.retryAt then
 		self.doing = ("콘텐츠 %s — 깨어나기를 기다림 %d초"):format(job.name, math.ceil(job.retryAt - self.t))

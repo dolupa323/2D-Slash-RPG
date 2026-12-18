@@ -33,6 +33,7 @@ local CAM0 = D.camTop or 0 -- camera rest: world y at the top of the play view (
 local DT = Race.DT
 local TITLE_H = 22 -- 큰 글씨(title)의 한 줄 높이
 RaceView.Z = 40 -- 화면 틀(Holder) 안의 차례: 게임 화면 View · 화면 틀 Ui(10) 위
+RaceView.pilot = nil :: ((any) -> { number })? -- 디버그 AI의 손(Studio에서만 · debugBot.luau가 단다 — sim/race.luau Race.pilot): 셈마다 넣을 누름
 
 local function hex(h: string): Color3
 	return Color3.fromHex(h)
@@ -670,6 +671,11 @@ function RaceView.update(dt: number)
 		local steps = 0
 		local landed = false
 		while R.acc >= DT and steps < 6 and not st.over do
+			if RaceView.pilot then -- (디버그 AI의 손 — Studio에서만 · 셈마다 사람의 누름과 같은 줄에 넣는다: 기록 · 서버 셈이 사람과 같다 — 2026-12-18 S799)
+				for _, code in RaceView.pilot(st) do
+					table.insert(R.pending, code)
+				end
+			end
 			local codes = R.pending
 			R.pending = {}
 			for _, code in codes do
