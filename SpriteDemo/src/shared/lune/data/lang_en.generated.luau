@@ -10623,5 +10623,9 @@ return {
 		["앞선 셋의 등을 보며 끝내 같은 높이에 올랐다."] = "Following the three ahead, they finally climbed just as high.",
 		["별무리 사이에서 다섯 번째로 빛난 이름."] = "The fifth name to shine among the stars.",
 		["정점에 선 다섯 가운데 마지막 자리. 그래도 정점이다."] = "The last place among the five at the summit. Still, it is the summit.",
+		["순위 선물"] = "Rank Gifts",
+		["칭호 · 순위 선물(사슴 · 그리폰 · 왕좌)을 넣어 본다(가방 「캐시」 탭)."] = "Preview titles and rank gifts (stags · griffins · thrones) — Bag 'Cash' tab.",
+		["순위 선물 %d개를 넣었다(가방 「캐시」 탭)"] = "Added {1} rank gifts (Bag 'Cash' tab)",
+		["순위 선물 %d개를 뺐다"] = "Removed {1} rank gifts",
 	},
 }

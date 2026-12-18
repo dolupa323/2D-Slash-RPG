@@ -1547,11 +1547,12 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 			table.insert(list, { text = "모두 빼기", id = "titleOff", w = 64, on = function() ask("title", "") end })
 			y = row(p, y, "칭호", list)
 			-- 순위 사슴(2026-10-26 사용자: "1위는 금은동 다주고 … 그리고 나도 볼수있어야지"): 백금 · 실버 · 동색 사슴을 내 계정에 넣는다 · 뺀다(가방 「캐시」 탭에서 탄다)
-			y = row(p, y, "순위 사슴", {
-				{ text = "셋 받기", id = "rankMountsGive", w = 64, on = function() ask("rankMounts", "give") end },
+			--  2026-12-19 S804g 「순위 선물」(사용자 "지금 그리폰이랑 의자랑 내가 확인해볼수가 없어"): Lv.200 금 · 은 · 동 그리폰 · 만월 왕좌 셋도 함께 — 서버 adminOps rankMounts
+			y = row(p, y, "순위 선물", {
+				{ text = "모두 받기", id = "rankMountsGive", w = 64, on = function() ask("rankMounts", "give") end },
 				{ text = "빼기", id = "rankMountsTake", w = 48, on = function() ask("rankMounts", "take") end },
 			})
-			Ui.text(p, "칭호 · 순위 사슴을 내 것에 넣어 모습을 본다(사슴은 가방 「캐시」 탭).", 0, y + 4, w, { color = C.off })
+			Ui.text(p, "칭호 · 순위 선물(사슴 · 그리폰 · 왕좌)을 넣어 본다(가방 「캐시」 탭).", 0, y + 4, w, { color = C.off })
 		else
 			y = row(p, y, "체력", { { text = "가득 채우기(쓰러졌으면 일어난다)", id = "heal", w = 200, on = function() ask("heal") end } })
 			y = row(p, y, "무적", {

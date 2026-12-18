@@ -1041,10 +1041,27 @@ do
 	local r = handlers.Admin(pAdmin, "rankMounts", "give")
 	expect(r and r.ok, "순위 사슴 「셋 받기」")
 	expect(c.mounts.mount_deer_gold and c.mounts.mount_deer_silver and c.mounts.mount_deer_bronze, "백금 · 실버 · 동색 사슴이 관리자의 계정에 들어왔다")
+	-- (2026-12-19 S804g 「순위 선물」: Lv.200 금 · 은 · 동 그리폰과 만월 왕좌 셋도 — 사용자 "지금 그리폰이랑 의자랑 내가 확인해볼수가 없어")
+	local G3 = { "mount_top200_griffin", "mount_top200_griffin_s", "mount_top200_griffin_b" }
+	local T3 = { "chair_top200_throne", "chair_top200_throne_s", "chair_top200_throne_b" }
+	for k = 1, 3 do
+		expect(c.mounts[G3[k]] == true, G3[k] .. ": 관리자의 계정에 Lv.200 그리폰")
+		expect(c.chairs and c.chairs[T3[k]] == true, T3[k] .. ": 관리자의 계정에 만월 왕좌")
+	end
+	-- 펴 둔 왕좌는 「빼기」에 접힌다
+	local ChairSim = req("ReplicatedStorage/shared/lune/sim/chair")
+	local COps = req("ServerScriptService/server/lune/modules/chairOps")
+	local hid = sAdmin.hero.id
+	local okOpen, whyOpen = ChairSim.open(COps.book, hid, sAdmin.scene, "chair_top200_throne", sAdmin.hero.x, sAdmin.hero.y, 1, 1e9) -- (싸운 지 5초가 지난 때)
+	expect(okOpen and COps.book.chairs[hid] ~= nil, "(준비) 황금 만월 왕좌를 폈다: " .. tostring(whyOpen) .. " @ " .. tostring(sAdmin.scene))
 	c.mount = "mount_deer_silver"
 	r = handlers.Admin(pAdmin, "rankMounts", "take")
-	expect(r and r.ok, "순위 사슴 「빼기」")
+	expect(r and r.ok, "순위 선물 「빼기」")
 	expect(not c.mounts.mount_deer_gold and not c.mounts.mount_deer_silver and not c.mounts.mount_deer_bronze, "셋 다 빠졌다")
+	for k = 1, 3 do
+		expect(not c.mounts[G3[k]] and not c.chairs[T3[k]], G3[k] .. " · " .. T3[k] .. ": 빠졌다")
+	end
+	expect(COps.book.chairs[hid] == nil, "펴 둔 왕좌는 접혔다")
 	expect(c.mount == false or c.mount == nil, "고른 탈것이 순위 사슴이었으면 고르지 않은 것으로")
 	expect(handlers.Admin(pAdmin, "rankMounts", "모름").ok == false, "모르는 일은 하지 않는다")
 end

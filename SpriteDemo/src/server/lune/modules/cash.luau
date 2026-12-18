@@ -389,6 +389,25 @@ function CashServer.rankMounts(): { string }
 	table.sort(list)
 	return list
 end
+-- 관리 창 「순위 선물」이 넣어 보는 것(2026-12-19 S804g — 사용자 "지금 그리폰이랑 의자랑 내가 확인해볼수가 없어 나도 받아서 확인을 해봐야 될거아니야"):
+--  순위 사슴(free max · max2 · max3) + Lv.200 금 · 은 · 동 그리폰(free top200 · top200_2 · top200_3)의 탈것 이름표 · 같은 free의 의자(만월 왕좌 셋)
+local PREVIEW_FREE = { max = true, max2 = true, max3 = true, top200 = true, top200_2 = true, top200_3 = true }
+function CashServer.rankGifts(): ({ string }, { string })
+	local mounts, chairs = {}, {}
+	for id, def in Cash.MOUNT do
+		if PREVIEW_FREE[def.free or ""] then
+			table.insert(mounts, id)
+		end
+	end
+	for _, def in ChairData.list do
+		if PREVIEW_FREE[def.free or ""] then
+			table.insert(chairs, def.id)
+		end
+	end
+	table.sort(mounts)
+	table.sort(chairs)
+	return mounts, chairs
+end
 function CashServer.maxGift(s): string?
 	if not s.hero or not s.cid or not s.acct or not s.loaded or s.guest then
 		return nil
