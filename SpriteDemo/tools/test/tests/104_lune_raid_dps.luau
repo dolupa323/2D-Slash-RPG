@@ -556,9 +556,32 @@ end
 function Hand:count(id: string)
 	self.uses[id] = (self.uses[id] or 0) + 1
 end
+-- 섬영 연타(LUNE_RAID_STEP)가 지금 섬영을 맡는가 — 맡지 않는 때는 표준 손(제 쿨타임마다 한 번)이 쓴다
+function Hand:stepMode(): boolean
+	local ecl = self.h.buffs.rv_eclipse ~= nil
+	return if RAID_STEPMODE == "ecl" then ecl elseif RAID_STEPMODE == "out" then not ecl else true
+end
+function Hand:stepSpam(now: number): boolean
+	if not self:stepMode() then
+		return false
+	end
+	return RAID_STEPMODE == "all" or not (self.act and self.act.id == self.plan.awaken)
+end
 -- 바로 쓰는 것들(시간을 쓰지 않는다): 사출기 · 버프 · 바로 놓이는 설치/소환
 function Hand:instants(m, now: number)
 	local h, plan = self.h, self.plan
+	-- (LUNE_RAID_STEP — 2026-12-18 사용자 「섬영난타」): 리븐의 섬영을 서버가 쓸 수 있다고 하는 때마다(쿨타임이 돌아온 때 · 월식) RAID_STEP초에 한 번까지 — 다른 스킬 중에도(anytime).
+	--  화면(client boot.luau)은 누르면 쿨타임을 0.5초 이상으로 잡고, 서버가 쿨타임을 되돌리면 「Cool」로 바로 푼다 — 그 사이 = 누르는 손 + 서버를 오가는 시간
+	--  RAID_STEPMODE: any = 각성기가 도는 동안만 빼고 · all = 각성기 중에도 · ecl = 월식 동안만(밖에서는 표준 손) · out = 월식 밖에서만(월식 동안은 표준 손)
+	if RAID_STEP and self:stepSpam(now) and h.class == "riven" and (h.skills.rv_step or 0) >= 1 and (h.cds.rv_step or 0) <= now and now - (self.stepAt or -math.huge) >= RAID_STEP then
+		local before = h.cds.rv_step
+		self:send("rv_step", 1)
+		if h.cds.rv_step ~= before then
+			self.stepAt = now
+			self:count("rv_step")
+			self:count(if h.buffs.rv_eclipse then "rv_step@월식" else "rv_step@월식밖")
+		end
+	end
 	if plan.toggle and not h.kit.on and not self.swapAt then
 		self:stand(m, 14)
 		self:send(plan.toggle, 1)
@@ -677,6 +700,9 @@ function Hand:pick(now: number): string?
 		end
 	end
 	for _, id in self.plan.attacks do
+		if id == "rv_step" and RAID_STEP and self:stepMode() then
+			continue -- (위 Hand:instants가 쓴다)
+		end
 		-- 제 다시 쓰기마다 한 번(2026-11-10 — 사신 각성이 보스 방에서도 다시 쓰기를 없애 기본 손이 백귀야행을 난사하지 않게: 사용자의 잣대 「극딜기가 돌때마다 쓰고 나머지 보스평타」)
 		self.atkAt = self.atkAt or {}
 		if (h.cds[id] or 0) <= now and now >= (self.atkAt[id] or -math.huge) then
