@@ -138,16 +138,47 @@ function Place.fit(text: string, width: number, measure: (string) -> number): st
 	if at then
 		name, tail = string.sub(text, 1, at - 1), string.sub(text, at)
 	end
-	local short = Lang.t("@map " .. name)
-	if Lang.hasHangul(short) or string.sub(short, 1, 5) == "@map " then
-		return text
-	end
 	-- (the tail " · Ch. 2" is taken from the whole translated line - a piece that starts with the separator may not translate by itself)
 	local shown, full = Lang.t(text), Lang.t(name)
 	if tail ~= "" and string.sub(shown, 1, #full) ~= full then
 		return text
 	end
-	return short .. string.sub(shown, #full + 1)
+	local rest = string.sub(shown, #full + 1)
+	local short = Lang.t("@map " .. name)
+	local base = full
+	if not (Lang.hasHangul(short) or string.sub(short, 1, 5) == "@map ") then
+		base = short
+		if rest == "" or measure(base .. rest) <= width then
+			return base .. rest
+		end
+	elseif rest == "" or Lang.hasHangul(shown) then
+		return text -- (채널이 없는 줄 · 한국어 줄: 넘으면 글 칸이 끝을 「…」로 줄인다 — 전과 같다. 채널이 붙는 한국어 줄은 모두 130점 안 — 시험 198 ⑥b)
+	end
+	-- 짧은 이름으로도 넘치면 채널(「 · 채널 2」)은 남기고 맵 이름을 「…」로 줄인다(2026-12-18 S799 점검: 130점 파티 칸에서 스페인어 65 · 태국어 5 · 영어 3곳의 채널 번호가 잘려
+	--  다른 맵에 있는 파티원이 몇 채널에 있는지 보이지 않았다 — 글 칸은 줄의 끝을 자른다). 글자 단위(utf8)로 줄인다
+	--  이름 끝의 짧은 낱말(6글자 이하 — 「III」 · 「Media」)은 남기고 그 앞을 줄인다: 「수도교 길 II」 · 「III」이 둘 다 「Camino del Acu…」가 되지 않게 → 「Camino del… III · Can. 2」
+	local function cutTo(name: string, keep: string): string?
+		local chars = {}
+		for _, c in utf8.codes(name) do
+			table.insert(chars, utf8.char(c))
+		end
+		for n = #chars - 1, 1, -1 do
+			local head = string.gsub(table.concat(chars, "", 1, n), "%s+$", "") -- (낱말 사이의 빈칸에서 끊기면 빈칸을 뺀다: 「Broken Wedge…」)
+			local cut = head .. "…" .. keep .. rest
+			if head ~= "" and measure(cut) <= width then
+				return cut
+			end
+		end
+		return nil
+	end
+	local lead, last = string.match(base, "^(.-)(%s+%S+)$")
+	if lead and lead ~= "" and (utf8.len((string.gsub(last, "%s", ""))) or 99) <= 6 then
+		local kept = cutTo(lead, last)
+		if kept then
+			return kept
+		end
+	end
+	return cutTo(base, "") or (base .. rest)
 end
 
 return Place

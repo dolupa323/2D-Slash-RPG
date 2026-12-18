@@ -188,6 +188,63 @@ do
 	end)
 end
 
+-- ⑥b (2026-12-18 S799 check) every map that splits channels, in every language: the party HUD line (130 dots) fits and the channel stays at the end -
+--  (Korean is never cut - every Korean line with a channel already fits; checked here with the real font)
+--  before, Spanish 65 · Thai 5 · English 3 lines were still too wide after the short name and the box cut the end, so the channel number was lost
+do
+	local Place = req("ReplicatedStorage/shared/lune/ui/partyPlace")
+	local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
+	local Channel = req("ReplicatedStorage/shared/lune/sim/channel")
+	local Format = req("ReplicatedStorage/shared/lune/ui/format")
+	pixelText.RegisterMore("small", KIT.font.more.small, "") -- (Spanish · Thai · Japanese letters)
+	local chan = Format.fill(Channel.DATA.words.row, { n = 2 })
+	local measure = function(t) return (pixelText.Measure(t, "small")) end
+	local longest = nil -- (the longest English map name that splits channels - for the narrow check below)
+	for _, code in { "ko", "en", "es", "th", "ja" } do
+		Lang.set(code)
+		pixelText.SetTranslator(Lang.t)
+		local lines, cut, bad = 0, 0, {}
+		local seen, same = {}, {} -- (줄인 줄 → 그 맵의 이름: 다른 이름의 맵 둘이 같은 줄이 되면 HUD에서 구별되지 않는다)
+		for key, sc in SCENES.scenes do
+			if type(sc) == "table" and type(sc.name) == "string" and Channel.splits(key) then
+				lines += 1
+				local text = sc.name .. Place.SEP .. chan
+				local out = Place.fit(text, 130, measure)
+				local shownTail = string.sub(Lang.t(text), #Lang.t(sc.name) + 1)
+				if measure(out) > 130 or string.sub(Lang.t(out), -#shownTail) ~= shownTail then
+					table.insert(bad, Lang.t(out))
+				end
+				if string.find(out, "…", 1, true) then
+					cut += 1
+				end
+				local full = Lang.t(sc.name)
+				if seen[out] and seen[out] ~= full then
+					table.insert(same, seen[out] .. " = " .. full .. " → " .. out)
+				end
+				seen[out] = full
+				if code == "en" and (longest == nil or measure(sc.name) > measure(longest)) then
+					longest = sc.name
+				end
+			end
+		end
+		expect(#same == 0, ("%s: two different maps never share one shortened HUD line - %s"):format(code, table.concat(same, " | ", 1, math.min(#same, 4))))
+		expect(lines > 100 and #bad == 0, ("%s: party HUD map lines with a channel fit 130 dots and keep the channel - %d lines · name cut with … %d · bad %d %s"):format(code, lines, cut, #bad, table.concat(bad, " | ", 1, math.min(#bad, 5))))
+	end
+	Lang.set("ko")
+	if not LANG_SWEEP then
+		pixelText.SetTranslator(nil)
+	end
+	-- the cut keeps whole letters and drops a space before …
+	Lang.set("en")
+	pixelText.SetTranslator(Lang.t)
+	local narrow = Place.fit(longest .. Place.SEP .. chan, 70, measure)
+	expect(string.find(narrow, "…", 1, true) ~= nil and not string.find(narrow, " …", 1, true) and utf8.len(narrow) ~= nil and measure(narrow) <= 70, "70 dots: name cut with … · no space before … · whole letters - " .. narrow)
+	Lang.set("ko")
+	if not LANG_SWEEP then
+		pixelText.SetTranslator(nil)
+	end
+end
+
 -- ⑦ the monster line of the rift window (one line, the window's width): the elite name (last) is never cut
 do
 	local any = setmetatable({}, { __index = function() return "c" end })

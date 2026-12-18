@@ -134,7 +134,7 @@ function BossCoin.buy(h, setId: any, uid: any, rng)
 end
 
 -- ---------- 계승(2026-12-11 S715 — 사용자 "로스트아크처럼 계승방식을 사용해서 계승할수있게 설계한다" · 공방 design/bosscoin.js의 inherit) ----------
---  보스 주화 장비(화심 · 흑빙 · 홍엽) 둘: 옮길 장비(별이 높은 것)의 별을 받을 장비로 옮기고, 옮길 장비는 사라진다.
+--  보스 주화 장비(화심 · 한빙 · 홍엽 · 흑풍) 둘: 옮길 장비(별이 높은 것)의 별을 받을 장비로 옮기고, 옮길 장비는 사라진다.
 --  같은 단계 = 별 그대로 · 높은 단계 = 옮길 장비의 세기(무기 = 공격력 · 방어구 = 올스탯)에 닿는 가장 낮은 별(로스트아크의 상위 계승처럼 별은 줄고 세기는 줄지 않는다).
 --  대장장이의 「별 옮기기」(2026-10-15에 뺐다 — Items.transfer · Bag.transfer는 없다)와 다르다: 보스 장비끼리만 · 보스 주화의 곳에서만(서버 world.luau Item "inherit").
 local IN = DATA.inherit or { money = {}, words = { why = {} } }
@@ -142,7 +142,7 @@ BossCoin.INHERIT = IN
 local IW = IN.words or { why = {} }
 BossCoin.IWORDS = IW
 
--- 보스 주화 장비인가(이름표의 set이 주화 세트 — 화심 · 흑빙 · 홍엽. 보스 전리품 장신구 bossacc는 아니다)
+-- 보스 주화 장비인가(이름표의 set이 주화 세트 — 화심 · 한빙 · 홍엽 · 흑풍. 보스 전리품 장신구 bossacc는 아니다)
 function BossCoin.isGear(it): boolean
 	local u = it and it.u and Items.unique(it.u)
 	return u ~= nil and u.set ~= nil and BY[u.set] ~= nil and not BY[u.set].gearOf -- (내보낸 자료의 gearOf는 없으면 false)
