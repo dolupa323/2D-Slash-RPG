@@ -93,3 +93,68 @@ do
 	local b3 = Account.unpack(bad)
 	expect(b3 ~= nil and gifts(b3.evGift) == 0, "이상한 값은 버린다")
 end
+
+-- ⑥ 손난로 · 크리스마스 케이크(2026-12-20 S805 — 사용자 "기타아이탬 2개만들어줘 / 오늘접속하면 주는 손난로 / 항상따뜻하길 바래요 라고 설명적힌 /
+--    하나는 크리스마스케이크 이브랑 크리스마스당일 접속유저한테지급, / 솔로인 유저를 놀리는내용으로")
+do
+	local function gift(id)
+		for _, x in Event.GIFTS do
+			if x.id == id then
+				return x
+			end
+		end
+		return nil
+	end
+	-- 손난로: 12월 20일(한국) 하루
+	local w = gift("warmer")
+	expect(w ~= nil and w.on[1] == 12 and w.on[2] == 20 and w.to == nil and w.tz == 9 and w.n == 1, "손난로: 12월 20일(한국 시간) 하루 · 하나")
+	local wd = Items.goods("etc_warmer")
+	expect(wd ~= nil and wd.tab == "etc" and wd.name == "손난로" and wd.kind == "event", "기타 탭의 「손난로」(경매장 불가 갈래)")
+	eq(wd and wd.text, "항상 따뜻하길 바래요.", "손난로 설명 = 사용자의 말")
+	eq(wd and wd.icon, "etc_warmer", "손난로는 제 그림")
+	local w0 = utc(2026, 12, 19, 15, 0, 0) -- 12월 20일 0시(한국)
+	expect(not (Event.giftDay(w, w0 - 1)), "12월 19일 23:59:59(한국)에는 아니다")
+	expect((Event.giftDay(w, w0)), "12월 20일 0시(한국)부터")
+	expect((Event.giftDay(w, w0 + 86399)), "12월 20일 23:59:59(한국)까지")
+	expect(not (Event.giftDay(w, w0 + 86400)), "12월 21일 0시(한국)부터는 아니다")
+
+	-- 크리스마스 케이크: 12월 24일 0시 ~ 25일 23:59:59(한국) · 계정마다 한 번
+	local c = gift("xmascake")
+	expect(c ~= nil and c.on[1] == 12 and c.on[2] == 24 and c.to ~= nil and c.to[1] == 12 and c.to[2] == 25 and c.tz == 9 and c.n == 1, "케이크: 12월 24일 ~ 25일(한국 시간) · 하나")
+	local cd = Items.goods("etc_xmascake")
+	expect(cd ~= nil and cd.tab == "etc" and cd.name == "크리스마스 케이크" and cd.kind == "event", "기타 탭의 「크리스마스 케이크」(경매장 불가 갈래)")
+	expect(cd ~= nil and string.find(cd.text, "혼자", 1, true) ~= nil, "케이크 설명은 혼자인 사람을 놀린다")
+	eq(cd and cd.icon, "etc_xmascake", "케이크는 제 그림")
+	local c0 = utc(2026, 12, 23, 15, 0, 0) -- 12월 24일 0시(한국)
+	expect(not (Event.giftDay(c, c0 - 1)), "12월 23일 23:59:59(한국)에는 아니다")
+	expect((Event.giftDay(c, c0)), "12월 24일 0시(한국)부터")
+	expect((Event.giftDay(c, c0 + 86400 + 3600)), "12월 25일(한국)에도")
+	expect((Event.giftDay(c, c0 + 86400 * 2 - 1)), "12월 25일 23:59:59(한국)까지")
+	expect(not (Event.giftDay(c, c0 + 86400 * 2)), "12월 26일 0시(한국)부터는 아니다")
+
+	-- 받기: 20일에 손난로만 · 24일에 케이크 · 25일에 다시는 아니다 · 이브에 안 들어온 계정은 25일에 받는다
+	local a = Account.new()
+	local hh = Hero.new(4, "salamander")
+	Hero.setLevel(hh, 30)
+	local g1 = Event.giveGifts(a, hh, w0 + 3600)
+	expect(#g1 == 1 and g1[1].id == "warmer", "12월 20일: 손난로 하나")
+	eq(Bag.count(hh, "etc_warmer"), 1, "가방에 손난로 하나")
+	eq(Bag.count(hh, "etc_xmascake"), 0, "20일에는 케이크가 없다")
+	local g2 = Event.giveGifts(a, hh, c0 + 600)
+	expect(#g2 == 1 and g2[1].id == "xmascake", "12월 24일: 케이크 하나")
+	eq(#Event.giveGifts(a, hh, c0 + 86400 + 600), 0, "25일에는 다시 주지 않는다(계정마다 한 번)")
+	eq(Bag.count(hh, "etc_xmascake"), 1, "케이크는 하나")
+	local a3 = Account.new()
+	local h3 = Hero.new(5, "reaper")
+	Hero.setLevel(h3, 30)
+	local g3 = Event.giveGifts(a3, h3, c0 + 86400 + 600)
+	expect(#g3 == 1 and g3[1].id == "xmascake", "이브에 안 들어온 계정은 25일에 받는다")
+	eq(#Event.giveGifts(a3, h3, utc(2027, 12, 24, 3, 0, 0)), 1, "다음 해 크리스마스에는 다시")
+
+	-- 해를 넘는 기간(12월 31일 ~ 1월 1일)은 시작한 해로 센다 — 두 날에 두 번 주지 않는다
+	local ny = { id = "ny", on = { 12, 31 }, to = { 1, 1 }, tz = 9, n = 1, item = "etc_warmer" }
+	local on1, y1 = Event.giftDay(ny, utc(2026, 12, 30, 16, 0, 0))
+	local on2, y2 = Event.giftDay(ny, utc(2026, 12, 31, 16, 0, 0))
+	expect(on1 and on2 and y1 == 2026 and y2 == 2026, "12월 31일 · 1월 1일 = 같은 해(2026)")
+	expect(not (Event.giftDay(ny, utc(2027, 1, 1, 16, 0, 0))), "1월 2일은 아니다")
+end

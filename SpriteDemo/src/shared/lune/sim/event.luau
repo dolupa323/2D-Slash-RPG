@@ -36,9 +36,17 @@ end
 --  그날(그 나라의 날짜 — tz) 게임에 들어와 있으면 계정마다 해마다 한 번: 그때 하는 캐릭터의 가방에 n개. 받은 해 = acct.evGift[선물] (sim/account.luau가 저장한다)
 Event.GIFTS = D.gifts or {}
 -- 그때(없으면 지금) 그 선물의 날인가 · 그 해
+--  to(2026-12-20 S805 크리스마스 케이크 — 12월 24일 ~ 25일)가 있으면 on부터 to까지(그 사이 아무 날이나 계정마다 한 번) · 없으면 on 하루.
+--  해를 넘는 기간(예: 12월 31일 ~ 1월 1일)은 시작한 해로 센다 — 두 날에 두 번 주지 않게
 function Event.giftDay(g, now: number?): (boolean, number)
 	local d = os.date("!*t", math.floor(now or Event.clock()) + g.tz * 3600)
-	return d.month == g.on[1] and d.day == g.on[2], d.year
+	local md = d.month * 100 + d.day
+	local a = g.on[1] * 100 + g.on[2]
+	local b = if g.to then g.to[1] * 100 + g.to[2] else a
+	if a <= b then
+		return md >= a and md <= b, d.year
+	end
+	return md >= a or md <= b, if md < a then d.year - 1 else d.year
 end
 -- 오늘 줄 선물을 준다 → 준 것들 · 가방에 자리가 없어 못 준 것들(다음에 다시 — 서버가 접속해 있는 동안 다시 부른다)
 function Event.giveGifts(acct, h, now: number?): ({ any }, { any })
