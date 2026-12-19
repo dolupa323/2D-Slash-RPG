@@ -255,15 +255,12 @@ do
 	expect(h2.cds.rv_step ~= nil, "중독되지 않은 적을 벴으면 다시 쓰기 그대로")
 end
 
--- ④ 월식: 섬영은 다시 쓰기를 늘 되돌린다
+-- ④ 섬영은 다시 쓰기가 없다(2026-12-19 S804q 사용자 「섬영은 쿨이 없어야하고 / 그래야 캔슬로쓰지」 — 그 전: 월식 동안만 다시 쓰기 없이 이어 썼다)
 do
-	local room2, h2, foe2 = setup(false)
-	h2.skills.rv_eclipse = 10
-	Hero.recalc(h2)
-	req("ReplicatedStorage/shared/lune/sim/buffs").give(h2, "rv_eclipse", 1, h2.x, h2.y)
-	h2.cds.rv_step = room2.time + 3
-	step(room2, h2, foe2)
-	eq(h2.cds.rv_step, nil, "월식: 섬영을 다시 쓰기 없이 이어 쓴다")
+	local CAST = req("ReplicatedStorage/shared/lune/data/combat.generated").cast
+	eq(CAST.rv_step.cd, 0, "섬영: 다시 쓰기 없음")
+	eq(CAST.rv_step.cdTime, 0, "섬영: 다시 쓰기가 없어 한 번의 피해에 다시 쓰기 몫이 들지 않는다")
+	eq(req("ReplicatedStorage/shared/lune/kitset").skill("rv_step").lock, 0.3, "섬영 뒤 0.3초는 다른 기술을 시작하지 않는다(lock)")
 end
 
 -- ⑤ 암살 연계: 등 뒤로 순간이동해 돌아선다 · 무영 섬: 앞으로 내달려 적을 지나간 곳에서 멈춘다(2026-10-31 사용자 "왔다 갔다 하는거아니고 그냥 지나가면서 베는형식으로")
@@ -272,6 +269,9 @@ do
 		local room, h, foe = setup(false)
 		h.skills[id] = 20
 		Hero.recalc(h)
+		if id == "rv_kill" then
+			h.x = X - 30 -- (적은 앞 90 — 찌르는 거리 64 + 몸 반폭 밖 · 찾는 거리 100 안 · S804q)
+		end
 		local c = room.caster
 		c:actor(h).out = { hits = {}, kills = {} }
 		expect(c:begin(h, id, 1, nil), id .. " 구간 1")
@@ -295,11 +295,17 @@ do
 		h.skills.rv_kill = 20
 		Hero.recalc(h)
 		local hw = foe.def.body and foe.def.body[1] / 2 or 6
-		expect(60 > 44 + hw, ("위의 60도트는 닿지 않는 거리다(닿는 거리 %.0f)"):format(44 + hw))
+		expect(90 > 64 + hw, ("위의 90도트는 닿지 않는 거리다(닿는 거리 %.0f)"):format(64 + hw))
 		foe.x = X + 30
 		local c = room.caster
 		c:actor(h).out = { hits = {}, kills = {} }
 		for n = 1, 3 do
+			if n > 1 then
+				for _ = 1, 100 do -- (S804q: 1타 뒤 2타를 기다리는 1초 동안은 1타를 다시 받지 않는다 — 그 시간을 흘린다)
+					room.time += SUB
+					c:sub(SUB)
+				end
+			end
 			expect(c:begin(h, "rv_kill", 1, nil), "암살 연계 " .. n .. "번째")
 			for _ = 1, 40 do
 				room.time += SUB
@@ -387,7 +393,61 @@ do
 		c:sub(SUB)
 	end
 	expect(c:busy(h), "아직 동작 중이다")
-	expect(c:begin(h, "rv_step", 1, nil), "그 사이에도 섬영이 나간다")
+	-- 2026-12-19 S804q: 다시 쓰기가 없어져 찌르기 위에 겹쳐 쓰면 DPS가 두 배 — 타가 나가는 동안은 받지 않고, 타가 모두 나간 뒤(끊는 자리 · cutBy)에만 받아 남은 동작을 끊는다
+	expect(not c:begin(h, "rv_step", 1, nil), "찌르기가 나가는 동안에는 섬영을 받지 않는다(겹쳐 쓰지 않는다)")
+	local Caster = req("ReplicatedStorage/shared/lune/sim/caster")
+	local a = c:actor(h)
+	for _ = 1, 120 do
+		if not a.skill or Caster.hitsOut(a.skill.s, a.skill.i, a.skill.t) then
+			break
+		end
+		room.time += SUB
+		c:sub(SUB)
+	end
+	expect(a.skill ~= nil and a.skill.i == 1 and not a.skill.done, "1타의 찌르기가 모두 나갔고 아직 거두는 동작 중이다")
+	expect(c:begin(h, "rv_step", 1, nil), "찌르기가 모두 나간 뒤에는 섬영이 나간다")
+	expect(a.skill == nil and a.last and a.last.id == "rv_kill" and a.last.i == 1, "섬영이 1타의 남은 동작을 끊었다")
+	expect(not c:begin(h, "rv_kill", 2, nil), "섬영 뒤 0.3초(lock) 안에는 2타를 받지 않는다")
+	expect(not c:begin(h, "rv_step", 1, nil), "lock 안에는 섬영도 다시 받지 않는다")
+	expect(not c:begin(h, "rv_kill", 1, nil), "2타를 기다리는 동안은 1타를 다시 받지 않는다")
+	for _ = 1, 20 do -- 0.33초
+		room.time += SUB
+		c:sub(SUB)
+	end
+	expect(c:begin(h, "rv_kill", 2, nil), "lock이 지나면 1초 안의 2타를 받는다")
+	room, h, foe = setup(false)
+	h.skills.rv_kill = 20
+	Hero.recalc(h)
+	c = room.caster
+	c:actor(h).out = { hits = {}, kills = {} }
+	expect(c:begin(h, "rv_kill", 1, nil), "암살 연계 다시")
+	for _ = 1, 150 do -- 2.5초: 1타가 끝나고 2타를 기다리는 1초도 지났다
+		room.time += SUB
+		c:sub(SUB)
+	end
+	expect(not c:begin(h, "rv_kill", 2, nil), "1초가 지나면 2타는 사라진다")
+	expect(c:begin(h, "rv_kill", 1, nil), "그다음 누르면 다시 1타")
+	-- 화면이 기다림을 끝낸 때(끝난 뒤 1초)에 보낸 1타를 서버가 받는다(S804q 점검 — 그 전에는 끝난 뒤 1.8초까지 버렸다)
+	room, h, foe = setup(false)
+	h.skills.rv_kill = 20
+	Hero.recalc(h)
+	c = room.caster
+	local a2 = c:actor(h)
+	a2.out = { hits = {}, kills = {} }
+	expect(c:begin(h, "rv_kill", 1, nil), "암살 연계 다시(끝난 때를 잰다)")
+	local doneAt = nil
+	for _ = 1, 300 do
+		room.time += SUB
+		c:sub(SUB)
+		if not doneAt and a2.skill and a2.skill.done then
+			doneAt = room.time
+		end
+		if doneAt and room.time - doneAt >= 1.0 then
+			break
+		end
+	end
+	expect(doneAt ~= nil, "1타가 제 시간을 다 썼다")
+	expect(c:begin(h, "rv_kill", 1, nil), "끝난 뒤 1초(화면의 기다림이 끝난 때)에 누른 1타를 받는다")
 	local Kitset = req("ReplicatedStorage/shared/lune/kitset")
 	expect(Kitset.skill("rv_step").instant and Kitset.skill("rv_step").anytime, "섬영 = 동작이 없는 기술 · 언제든")
 	expect(not Kitset.skill("rv_cleave").anytime, "다른 스킬은 그대로 동작 중에는 못 쓴다")

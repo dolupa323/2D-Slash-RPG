@@ -203,9 +203,7 @@ local function flashHit(g)
 		end
 		g.resetCd("rv_step")
 	end
-	if g.has("rv_eclipse") then
-		g.resetCd("rv_step") -- 월식(4차 극딜 버프): 섬영을 다시 쓰기 없이 이어 쓴다
-	end
+	-- (2026-12-18 S803까지: 월식 동안은 섬영을 다시 쓰기 없이 이어 썼다 — 연타가 보스기보다 세져(S802) 「암살 섬영 암살」로 바꿨다: 섬영은 암살 연계 1타가 · 월식 동안은 2타도 돌려준다 — 아래 rv_kill)
 end
 -- 섬광 연참(3차 사냥기 — 2026-10-30 리마스터 · 전에는 그림자 창 넷): 앞 RUSH_REACH도트 안 · 같은 층의 적 RUSH_N마리까지(중독된 적부터 — S774 · 그다음 가까운 차례)에게 RUSH_STEP초마다 순간이동해
 --  등 뒤(지나온 쪽의 반대)에 나타나 몸을 사선으로 가른다 · 표식. 적이 없으면 앞으로 90 순간이동하며 그 길을 벤다. 끝난 자리에 선다 — 숫자는 제가 정한 것
@@ -398,13 +396,15 @@ local function phantom(g)
 		end)
 	end
 end
--- 암살 연계(4차 보스기 — 2026-10-30 리마스터): 누르면 앞 80 안의 가장 가까운 적을 여섯 번 찌른다 → 한 번 더 누르면 머리 위에서 떨어지는 잔영과 함께 세로로 내리꽂는다.
+-- 암살 연계(4차 보스기 — 2026-10-30 리마스터): 누르면 앞 KILL_FIND(100 — S804q · 그 전 80) 안의 가장 가까운 적을 여섯 번 찌른다 → 한 번 더 누르면 머리 위에서 떨어지는 잔영과 함께 세로로 내리꽂는다.
 --  그 적이 찌르는 거리(앞 KILL_REACH + 그 적의 몸 반폭) 밖일 때만 등 뒤로 순간이동해 돌아선다 — 닿는 거리면 그 자리에서 찌른다
 --  (2026-12-04 사용자 "리븐 4차 보스주력기 계속이동되서 보스전이너무힘들어": 그 전에는 누를 때마다 등 뒤로 옮겨 가 보스의 양옆을 오갔다.
 --   보스는 몸이 넓어(64도트 넘게) 곁에 서 있으면 늘 닿는 거리 → 이제 보스전에서는 옮기지 않는다 · 멀리 있는 졸개에게는 전처럼 등 뒤로 한 번)
-local KILL_REACH = 44 -- 찌르기의 앞 길이(아래 rv_kill 구간 1의 g.hit(0, 44, …)와 같다)
+local KILL_REACH = 64 -- 찌르기의 앞 길이(아래 rv_kill 구간 1의 g.hit(0, 64, …)와 같다 — 2026-12-19 S804q 44 → 64: 사용자 「암살 이펙트랑,범위 상향해 좀더 넓게」)
+-- 찾는 거리(S804q 80 → 100): 찌르는 거리를 64로 넓혀 80이면 「닿지 않아 등 뒤로」가 6도트 남짓에서만 일어났다 — 그 전처럼 30도트쯤(제가 정한 것)
+local KILL_FIND = 100
 local function killStart(g)
-	local m = g.nearest(80, { front = true })
+	local m = g.nearest(KILL_FIND, { front = true })
 	if not m or abs((m.aimX or m.x) - g.x) <= KILL_REACH + g.bodyHalf(m) then
 		return
 	end
@@ -414,7 +414,7 @@ local function killStart(g)
 	end
 end
 local function killDive(g)
-	local tx, ty = g.fwd(24), g.y
+	local tx, ty = g.fwd(40), g.y -- (S804q: 마무리의 넓이 0 ~ 80의 가운데 — 그 전 24)
 	for i = 0, 3 do
 		g.after(i * 0.03, function()
 			g.shade("slash", 5 + i, tx - g.dir * 6, ty - 40 + i * 12, g.dir, g.tone.n)
@@ -670,7 +670,8 @@ local skills = {
 	} } } },
 	-- 섬영(위 flash · flashHit — 2026-10-31 사용자 "섬영 거의 그냥 쉽게 쓸수있어야해 지금 너무 선딜, 후딜이 길어"): 동작이 없는 기술(instant) — 누르는 순간 옮겨 가고 0.03초 뒤 벤다.
 	--  anytime = 다른 스킬을 쓰는 중에도 쓴다(서버 caster:begin · world의 1차 기술 중 막기가 이것은 받는다 — 하던 동작은 새 자리에서 이어 간다)
-	{ id = "rv_step", key = "Z", instant = true, anytime = true, shot = 0.2, cast = function(g)
+	-- lock = 쓴 뒤 이만큼 다른 기술(과 섬영)을 시작하지 못한다 · 걷기 · 뛰기는 그대로(2026-12-19 S804q — 섬영으로 암살 연계의 거두는 동작을 바로 끊으면 한 번이 1.08초 → 약 0.5초라 DPS가 두 배(시험 104 혼자 Lv.150 섬영 0.15초 연타: 초당 21,012,789 · 끊지 않는 손 5,202,427) — 메이플 섀도어의 메소 익스플로전처럼 캔슬하는 기술도 제 동작 시간을 쓴다 · 0.3초 = 끊는 거두는 동작(1타 0.27초 · 2타 0.33초쯤)만큼 — 제가 정한 것 · sim/caster.luau Caster:begin · 화면 state.skillHold)
+	{ id = "rv_step", key = "Z", instant = true, anytime = true, lock = 0.3, shot = 0.2, cast = function(g)
 		flash(g)
 		g.after(0.03, function()
 			flashHit(g)
@@ -715,21 +716,30 @@ local skills = {
 }
 
 -- 암살 연계: 적의 등 뒤로 순간이동해 여섯 번 찌르고(killStart), 한 번 더 누르면 머리 위에서 내리꽂는 마무리(killDive)
+--  2026-12-18 S803 「암살 섬영 암살」(사용자 「메이플 섀도어처럼 암살 메잌 암살 처럼 암살 섬영 암살 이렇게 되게하자 … 1,2타를 나눠버리고 사이에 섬영을 넣는 매커니즘으로」 · 공방 kits/riven.js와 같다):
+--   1타의 마지막 찌르기 뒤 섬영을 쓰면 1타의 남은 거두는 동작(0.27초)이 끊긴다(cutBy — sim/caster.luau Caster:begin) ·
+--   2타는 1타가 끝나거나 끊긴 뒤 KILL2_WAIT초 안에 다시 누른다(wait — 메이플의 암살 2타처럼)
+--  2026-12-19 S804q(사용자 「암살 이펙트랑,범위 상향해 좀더 넓게 / 그리고 1,2타가 아예 나뉘어야해 / 메이플 섀도어 암살스킬처럼 / 그리고 섬영은 쿨이 없어야하고 / 그래야 캔슬로쓰지」):
+--   섬영의 다시 쓰기가 없어져(공방 design/jobs.js rv_step cd 0) 1타 · 월식의 2타가 섬영을 돌려주던 것을 뺐다 ·
+--   1타 찌르기 앞 44 · 위 28 → 앞 64 · 위 36(자국 길이 34 → 56 · 굵기 2 → 3) · 2타 앞 52 · 위 60 → 앞 80 · 위 76(세로 큰 자국을 가운데 앞 40에 길이 112 · 양 끝 앞 12 · 68에 가는 자국 둘)
+local KILL2_WAIT = 1 -- (초 — 제가 정한 것)
 do
 	local ev = {}
 	for i, f in { 2, 3, 4, 5, 6, 7 } do
 		local n = i - 1
 		ev[f] = function(g)
-			g.fx.cut(g.fwd(20), g.y - 9 + (n - 2.5) * 3, 34, (n - 2.5) * 7 * g.dir, g.tone, { life = 0.1, th = 2 })
-			g.hit(0, 44, 28, 4, 3, { mark = n % 2 == 0 })
+			g.fx.cut(g.fwd(32), g.y - 11 + (n - 2.5) * 4, 56, (n - 2.5) * 7 * g.dir, g.tone, { life = 0.12, th = 3 })
+			g.hit(0, 64, 36, 4, 3, { mark = n % 2 == 0 })
 		end
 	end
 	table.insert(skills, { id = "rv_kill", key = "F", shot = 0.86, segs = {
-		{ clip = "dslash", fps = 30, start = killStart, ev = ev },
-		{ clip = "slash", fps = 20, needPress = true, start = killDive, ev = { [5] = function(g) -- 마무리: 머리 위에서 떨어지는 잔영 → 세로 큰 벤 자국 · 표식(2026-12-15 S774 — 그 전: 쌓인 표식을 터뜨려 표식이 많을수록 셌다)
-			g.fx.cut(g.fwd(24), g.y - 22, 96, 88, g.tone, { th = 6, life = 0.3 })
+		{ clip = "dslash", fps = 30, start = killStart, cutBy = "rv_step", ev = ev },
+		{ clip = "slash", fps = 20, needPress = true, wait = KILL2_WAIT, cutBy = "rv_step", start = killDive, ev = { [5] = function(g) -- 마무리: 머리 위에서 떨어지는 잔영 → 세로 큰 벤 자국 · 표식(2026-12-15 S774 — 그 전: 쌓인 표식을 터뜨려 표식이 많을수록 셌다)
+			g.fx.cut(g.fwd(40), g.y - 30, 112, 88, g.tone, { th = 7, life = 0.3 })
 			g.shake(1, 0.1)
-			g.hit(0, 52, 60, 4, 18, { stop = 0.08, mark = true })
+			g.fx.cut(g.fwd(12), g.y - 22, 80, 80, g.tone, { th = 3, life = 0.24, delay = 0.04 })
+			g.fx.cut(g.fwd(68), g.y - 22, 80, 96, g.tone, { th = 3, life = 0.24, delay = 0.07 })
+			g.hit(0, 80, 76, 4, 18, { stop = 0.08, mark = true })
 		end } },
 	} })
 end

@@ -128,6 +128,11 @@ def bundle(only=None, out=None):
     parts.append('RAID_STEP = %s' % (repr(float(os.environ['LUNE_RAID_STEP'])) if os.environ.get('LUNE_RAID_STEP') else 'nil'))
     # LUNE_RAID_STEPMODE=any (default: anytime except while the awakening runs) | all (also during the awakening) | ecl (only while Eclipse is on) | out (only while it is off) | none (standard hand, only the per-skill [NOTE] tally)
     parts.append('RAID_STEPMODE = "%s"' % os.environ.get('LUNE_RAID_STEPMODE', 'any'))
+    # LUNE_RAID_KILLSTEP=1: riven plays Assassination Chain as 1st part -> Flash Shadow (cuts the 1st part's tail) -> 2nd part, and in Eclipse also Flash Shadow after the 2nd part (S803)
+    # S804q: the riven standard hand is now this (Flash Shadow has no cooldown and is meant as the cancel) - LUNE_RAID_NOKILLSTEP=1 = the old hand
+    parts.append('RAID_KILLSTEP = %s' % ('nil' if os.environ.get('LUNE_RAID_NOKILLSTEP') else 'true'))
+    parts.append('RAID_RATE = %s' % (repr(os.environ['LUNE_RAID_RATE']) if os.environ.get('LUNE_RAID_RATE') else 'nil'))
+    parts.append('RAID_NOKILLCUT = %s' % ('true' if os.environ.get('LUNE_RAID_NOKILLCUT') else 'nil'))
     # LUNE_RAID_FILL=rp_behead: pin the expert hand's gauge/heat filler (no-cooldown skill) to compare cycles by real runs (2026-11-07)
     # LUNE_RAID_SKIP=rv_smoke,..: the expert hand never uses these (A/B a skill whose side effects the per-cast count cannot see — 2026-11-08)
     parts.append('RAID_SKIP = %s' % (('{ %s }' % ', '.join('["%s"] = true' % x for x in os.environ['LUNE_RAID_SKIP'].split(',') if x)) if os.environ.get('LUNE_RAID_SKIP') else 'nil'))

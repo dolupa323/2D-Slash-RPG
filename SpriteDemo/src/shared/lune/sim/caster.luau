@@ -64,6 +64,9 @@ end
 -- 몸을 옮기는 스킬(g.move · g.teleport를 부른 적이 있는 것 — 2026-10-18 검토): 서버의 onMove가 이 스킬을 쓴 직후에만 먼 자리 보고를 받는다.
 --  전에는 아무 스킬이나 쓰면 1.5초 동안 보고마다 멀리 가는 것을 받아, 쉬운 공격을 이어 쓰며 맵을 순간이동하듯 건넜다
 Caster.MOVERS = {} :: { [string]: boolean }
+-- 다시 쓰기가 없는 순간 기술(리븐 섬영 — 2026-12-19 S804q 사용자 「섬영은 쿨이 없어야하고 그래야 캔슬로쓰지」)을 잇따라 받는 가장 짧은 간격(초):
+--  다시 쓰기가 아니라 매크로 막기 — 빠른 손이 키를 누를 수 있는 빠르기(서버 skillOps · 화면 boot가 같이 쓴다) [0.15는 제가 정한 것 — S802 섬영 연타의 「빠른 손」]
+Caster.INSTANT_GAP = 0.15
 function Caster.is(id: any): boolean
 	return typeof(id) == "string" and CAST[id] ~= nil
 end
@@ -1045,16 +1048,55 @@ function Caster:begin(hero, id: string, seg: number, mates, info): (boolean, num
 		if seg ~= 1 or (cur and self:busy(hero) and not skill.anytime) then
 			return false, nil
 		end
+		-- 끊는 순간 기술(2026-12-18 S803 — 리븐 섬영이 암살 연계 1타의 거두는 동작을 끊는다 · 공방 luneTab.js cutOpenBy): 지금 구간의 cutBy가 이 기술이고 그 구간의 타가 모두 나갔으면
+		--  그 구간을 닫는다(a.last — 이어지는 구간은 그 구간의 wait초 안에 받는다 · 아래) · 아직 안 터진 장은 closeSeg가 마저 터뜨린다
+		local cutIt = cur ~= nil and not cur.done and cur.s.cutBy == id and Caster.hitsOut(cur.s, cur.i, cur.t, EARLY)
+		-- 겹쳐 쓰지 않는다(2026-12-19 S804q — 다시 쓰기가 없어진 섬영을 다른 스킬의 타 위에 겹쳐 연타하면 리븐 DPS가 두 배(시험 104 혼자 Lv.150: 초당 5,202,427 → 10,501,296) · 사용자 「그래야 캔슬로쓰지」 · 메이플 섀도어의 메소 익스플로전 캔슬처럼):
+		--  다시 쓰기가 없는 anytime 기술은 다른 스킬을 쓰는 중이면 그 구간을 끊는 자리(cutBy · 타가 모두 나간 뒤)에서만 받는다 · 다시 쓰기가 있으면 그 전처럼 언제든
+		if skill.anytime and (def.cd or 0) <= 0 and cur and self:busy(hero) and not cutIt then
+			return false, nil
+		end
+		if skill.lock and a.lockTill and self.room.time < a.lockTill - EARLY then
+			return false, nil -- (아래 lock — 섬영을 다시 쓰는 것도 그동안 받지 않는다)
+		end
 		self:runKit(a, self:context(a, id, 0, mates), skill.cast)
+		if cutIt and a.skill == cur then
+			endSkill(self, a)
+			a.last.cut = true -- (아래 「이어지는 구간을 기다리는 동안」은 끊긴 때부터 센다)
+		end
+		-- lock(2026-12-19 S804q — 섬영으로 암살 연계의 거두는 동작을 바로 끊으면 한 번이 1.08초 → 약 0.5초라 DPS가 두 배(시험 104 혼자 Lv.150 섬영 0.15초 연타: 초당 21,012,789 · 끊지 않는 손 5,202,427) — 메이플 섀도어의 메소 익스플로전처럼 캔슬하는 기술도 제 동작 시간을 쓴다): 쓴 뒤 그만큼 다른 기술의 구간을 받지 않는다(아래 · 화면은 state.skillHold)
+		if skill.lock then
+			a.lockTill = self.room.time + skill.lock
+		end
 		return true, 0
 	end
 	local s = skill.segs and skill.segs[seg]
 	if not s then
 		return false, nil
 	end
+	if a.lockTill and self.room.time < a.lockTill - EARLY then
+		return false, nil -- (섬영의 lock — 위 순간 기술)
+	end
 	local lv, ctx = 0, nil
 	local surged = false -- 모으지 않고 얻은 단계(넘치는 힘) — 이 타로는 넘치는 힘이 다시 켜지지 않는다
 	if seg == 1 then
+		-- 이어지는 구간을 기다리는 동안(그 구간의 wait — 리븐 암살 연계 2타 · S803): 같은 기술의 첫 구간을 다시 받지 않는다 — 화면은 그동안 같은 키를 그 구간으로 보낸다
+		--  (그 전에 보아 둔 것: 1타 → 섬영(끊기) → 1타 → 섬영 …으로 2타 없이 1타만 이어 쓰면 암살 연계가 240초에 813번 · 리븐 DPS +74%)
+		--  마지막 구간 = 아직 남아 있는 구간(끝난 뒤 GRACE초 동안 남는다 — sk.wait = 끝난 뒤 흐른 시간) · 없으면 a.last
+		local lastI, ago = nil, 0
+		if cur then
+			if cur.id == id then
+				lastI, ago = cur.i, if cur.done then cur.wait else 0
+			end
+		elseif a.last and a.last.id == id then
+			lastI, ago = a.last.i, self.room.time - a.last.at + (if a.last.cut then 0 else GRACE) -- (끝난 때부터 — 제 시간을 다 쓴 구간은 GRACE 뒤에 닫힌다 · 끊긴 구간은 그 자리에서)
+		end
+		local waitSeg = lastI and skill.segs[lastI + 1]
+		-- 막는 때 = 화면이 그 구간을 기다리는 때(boot.luau setPend — 끝나거나 끊긴 때부터 wait초)보다 0.2초 짧게(2026-12-19 S804q 점검: 그 전에는 GRACE를 두 번 더해 1.8초를 막아
+		--  화면이 기다림을 끝내고 새로 보낸 1타를 0.8초 동안 버렸다 — 화면에는 1타가 나가는데 서버는 치지 않는다)
+		if waitSeg and waitSeg.wait and ago <= waitSeg.wait - 0.2 then
+			return false, nil
+		end
 		if cur then
 			local charged = cur.i > 1 and cur.def.segs[cur.i - 1].charge and cur.def.segs[cur.i + 1] == nil and not cur.done -- 모아 친 한 방(마지막 구간)
 			local busy, chargedEnd = self:busy(hero), charged and cur.t >= cur.need - CHAIN_CHARGED
@@ -1102,7 +1144,7 @@ function Caster:begin(hero, id: string, seg: number, mates, info): (boolean, num
 			held = cur.t
 			ctx = cur.ctx
 			closeSeg(self, a)
-		elseif not cur and a.last and a.last.id == id and a.last.i == seg - 1 and self.room.time - a.last.at <= GRACE + (if prev.charge then LATE_CHARGE else 0.2) then
+		elseif not cur and a.last and a.last.id == id and a.last.i == seg - 1 and self.room.time - a.last.at <= GRACE + (if prev.charge then LATE_CHARGE else 0.2) + (s.wait or 0) then -- (wait = 이어 누르기를 기다리는 초 — 리븐 암살 연계 2타 · S803)
 			ctx = a.last.ctx -- 앞 구간이 막 끝났다(알림이 조금 늦었다)
 			held = a.last.t
 		else

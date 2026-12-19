@@ -1098,7 +1098,37 @@ local function kitMoveOut(sk): number?
 	return math.max(0, Caster.segTime(state.who, s) - sk.t) / haste
 end
 
+-- 이어지는 구간을 기다린다(2026-12-19 S804q — 리븐 암살 연계 2타 · 사용자 「1,2타가 아예 나뉘어야해 / 메이플 섀도어 암살스킬처럼」 · 공방 luneTab.js의 pend와 같다):
+--  앞 구간이 끝났거나 섬영으로 끊긴 뒤 그 다음 구간의 wait초 안에 같은 키를 누르면 그 구간부터 나간다(서버 sim/caster.luau도 그 안에서는 첫 구간을 받지 않는다).
+--  기다리는 동안은 그 스킬 칸에 테두리를 켠다(Hud.setActive — 사출기를 켜 둔 칸과 같은 테두리 · 공방의 「2타」 글 대신)
+local function clearPend()
+	local p = state.pend
+	if not p then
+		return
+	end
+	state.pend = nil
+	local set = table.clone(Hud.active or {})
+	set[p.id] = p.was
+	Hud.setActive(set)
+	Touch.refresh()
+end
+local function setPend(id: string, seg: number, lv: number?, wait: number)
+	clearPend()
+	local set = table.clone(Hud.active or {})
+	state.pend = { id = id, seg = seg, lv = lv, till = state.clock + wait, was = set[id] }
+	set[id] = true
+	Hud.setActive(set)
+	Touch.refresh()
+end
+-- 그 구간의 타가 모두 나갔는가(마지막 타의 장을 지났다 — 위 kitMoveOut과 같은 셈 · 서버 Caster.hitsOut보다 늦거나 같다)
+local function kitHitsOut(sk): boolean
+	local s = sk.s
+	local evs = s.evs or {}
+	local hit = if #evs > 0 then evs[#evs][1] else -1
+	return (s.from or 0) + math.floor(sk.t * (s.fps or 14)) > hit
+end
 local function startKit(id: string, seg: number, lv: number?)
+	clearPend() -- (어떤 2~4차 기술이든 시작하면 기다리던 구간은 사라진다 — 기다리던 그 구간을 시작할 때도)
 	local kdef = Kitset.skill(id)
 	local body = state.body
 	local prev = state.skill
@@ -1169,6 +1199,9 @@ local function stepKit()
 		else
 			state.skill = nil
 			a.charge = 0 -- 머리 위의 모은 단계를 지운다
+			if nextS and nextS.wait then
+				setPend(sk.id, sk.seg + 1, sk.lv, nextS.wait) -- (리븐 암살 연계: 1초 안에 다시 누르면 2타 — 위 setPend)
+			end
 		end
 	end
 end
@@ -1453,6 +1486,16 @@ local function trySkill(id: string, action: string?)
 		local kdef = Kitset.skill(id)
 		local cur = state.skill
 		local cut = cur ~= nil and not kdef.instant and chainCut(id) -- (살라맨더의 잇기 — 위 chainCut)
+		local pend = state.pend
+		if pend and pend.id == id and not cur and state.clock <= pend.till and (state.skillHold or 0) > state.clock then
+			state.lastTry = "busy" -- (섬영의 lock 동안: 기억해 두었다가 풀리는 장에 — 아래 pressSkill)
+			return
+		end
+		if pend and pend.id == id and not cur and state.clock <= pend.till and (state.skillHold or 0) <= state.clock then
+			startKit(id, pend.seg, pend.lv) -- 기다리던 구간(리븐 암살 연계 2타 — 위 setPend)
+			state.skill.action = action
+			return
+		end
 		if cur and not kdef.instant and not cut then
 			-- 같은 키를 한 번 더: 이어 누르는 구간이 나간다(암살의 마무리 · 염왕권 …)
 			local more = false
@@ -1484,10 +1527,39 @@ local function trySkill(id: string, action: string?)
 		end
 		if kdef.instant then
 			-- 쓰는 동작이 없는 것(버프 · 리퍼의 사신화 같은 것): 다른 동작 중에도 바로 나간다
-			state.cds[id] = state.clock + math.max(castDef.cd, 0.5)
+			-- 다시 쓰기가 없는 anytime(리븐 섬영 — 2026-12-19 S804q — 다시 쓰기가 없어진 섬영을 다른 스킬의 타 위에 겹쳐 연타하면 리븐 DPS가 두 배(시험 104 혼자 Lv.150: 초당 5,202,427 → 10,501,296) · 사용자 「그래야 캔슬로쓰지」 · 메이플 섀도어의 메소 익스플로전 캔슬처럼): 다른 스킬 중에는 끊는 자리(cutBy · 그 구간의 타가 모두 나간 뒤)에서만 · 서버 Caster:begin과 같다
+			--  막히면 기억해 둔다(아래 pressSkill의 skillBuf — 끊는 자리가 열리는 장에 나간다)
+			local sk0 = state.skill
+			if kdef.anytime and castDef.cd <= 0 and sk0 and not (sk0.kit and sk0.s and sk0.s.cutBy == id and kitHitsOut(sk0)) then
+				state.lastTry = "busy"
+				return
+			end
+			state.cds[id] = state.clock + math.max(castDef.cd, if castDef.cd <= 0 then math.max(Caster.INSTANT_GAP, kdef.lock or 0) else 0.5) -- (다시 쓰기가 없는 것 — 리븐 섬영: 매크로 막기 간격만 · 서버와 같다 · 2026-12-19 S804q)
 			state.cast:instant(a, id)
 			sendSkill(id, 1, state.body.x, state.body.y, state.dir)
 			skillSound(id)
+			-- 끊기(2026-12-18 S803 · 2026-12-19 S804q — 리븐 섬영이 암살 연계 1타의 남은 거두는 동작을 끊는다 · 서버 sim/caster.luau Caster:begin의 cutBy와 같다):
+			--  지금 구간이 이 기술로 끊기는 구간이고 그 구간의 타가 모두 나갔으면 — 이어 눌러 두었으면 다음 구간을 바로 · 아니면 그 구간의 wait초 기다린다
+			local sk = state.skill
+			if sk and sk.kit and sk.s and sk.s.cutBy == id and kitHitsOut(sk) then
+				local nextS = sk.kdef.segs[sk.seg + 1]
+				if nextS and sk.pressed and not kdef.lock then
+					startKit(sk.id, sk.seg + 1, sk.lv)
+				else
+					state.skill = nil
+					a.charge = 0
+					if nextS and nextS.wait then
+						setPend(sk.id, sk.seg + 1, sk.lv, nextS.wait)
+						if sk.pressed then
+							state.skillBuf = { id = sk.id, action = sk.action, t = state.clock + (kdef.lock or 0) + 0.35 } -- (미리 눌러 둔 2타: 아래 lock이 풀리는 장에 나간다 — pressSkill의 skillBuf)
+						end
+					end
+				end
+			end
+			-- lock(2026-12-19 S804q — 섬영으로 암살 연계의 거두는 동작을 바로 끊으면 한 번이 1.08초 → 약 0.5초라 DPS가 두 배(시험 104 혼자 Lv.150 섬영 0.15초 연타: 초당 21,012,789 · 끊지 않는 손 5,202,427) — 메이플 섀도어의 메소 익스플로전처럼 캔슬하는 기술도 제 동작 시간을 쓴다): 쓴 뒤 그만큼 다른 기술을 시작하지 않는다 · 걷기 · 뛰기는 그대로(서버 Caster:begin의 a.lockTill과 같다)
+			if kdef.lock then
+				state.skillHold = math.max(state.skillHold or 0, state.clock + kdef.lock)
+			end
 			return
 		end
 		-- 뛰는 중에도 쓰는 것: 사냥기 · 보스기(묶음이 따로 정한 것은 그대로). 땅에서 쓰는 기술은 땅에서만
@@ -2019,7 +2091,7 @@ local function step()
 	local function pressSkill(id: string, action: string?)
 		state.lastTry = nil
 		trySkill(id, action)
-		if state.who == "salamander" and state.lastTry == "busy" then
+		if (state.who == "salamander" or (Kitset.skill(id) or {}).anytime or (state.pend and state.pend.id == id)) and state.lastTry == "busy" then -- (리븐 섬영: 끊는 자리에서 · 기다리는 2타: 섬영의 lock이 풀리는 장에 — 2026-12-19 S804q)
 			state.skillBuf = { id = id, action = action, t = state.clock + BUF }
 		end
 		state.lastTry = nil
@@ -2027,7 +2099,7 @@ local function step()
 	local buf = state.skillBuf
 	if buf then
 		state.skillBuf = nil
-		if state.who == "salamander" and not state.dead and state.clock <= buf.t then
+		if (state.who == "salamander" or (Kitset.skill(buf.id) or {}).anytime or (state.pend and state.pend.id == buf.id)) and not state.dead and state.clock <= buf.t then
 			state.lastTry = nil
 			trySkill(buf.id, buf.action)
 			if state.lastTry == "busy" then
@@ -2697,6 +2769,9 @@ local function draw(dt: number)
 		if t.move then
 			t.frame.Position = UDim2.fromOffset(t.x, t.y)
 		end
+	end
+	if state.pend and state.clock > state.pend.till then
+		clearPend() -- (리븐 암살 연계 2타를 기다리던 1초가 지났다 — 위 setPend)
 	end
 	-- 스킬 칸: 다시 쓰기까지 남은 시간
 	--  무니(2026-11-25 — 2026-11-25 사용자 "검상태이면 검스킬들은 원래대로 쿨타임표기가되고, 그 검스킬에 해당되는 가호스킬의 쿨타임은 주변테두리에 민트색 쿨타임이 돌게 … pc, 모바일 전부"): 칸에는 지금 모드의 얼굴 · 둘레의 띠(PC) · 점 고리(폰)에는 다른 모드의 얼굴.

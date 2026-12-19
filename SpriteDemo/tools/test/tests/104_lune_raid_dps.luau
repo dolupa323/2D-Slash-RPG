@@ -69,6 +69,15 @@ local Caster = req("ReplicatedStorage/shared/lune/sim/caster")
 local Weekly = req("ReplicatedStorage/shared/lune/sim/weekly")
 local Room = req("ReplicatedStorage/shared/lune/sim/room")
 World.start()
+-- (S803 재기: LUNE_RAID_RATE="rv_kill=0.6,rv_step=0.6" = 그 스킬의 설계 rate에 곱한다 · LUNE_RAID_NOKILLCUT=1 = 섬영이 1타를 끊지 않는 판)
+if RAID_RATE then
+	for id, k in string.gmatch(RAID_RATE, "([%w_]+)=([%d%.]+)") do
+		COMBAT.cast[id].rate *= tonumber(k)
+	end
+end
+if RAID_NOKILLCUT then
+	Kitset.skill("rv_kill").segs[1].cutBy = nil
+end
 
 -- 잘하는 손의 몫 세기(2026-11-07): 보스에게 들어간 피해를 그 피해를 낸 서버의 기술 판(Caster의 ctx)에 붙인다 — 늦게 터지는 타 · 날아가는 것 · 덧불도 제 판으로.
 --  판이 처음 맞힌 때 열려 있던 기록(손이 누른 기술 · 그때의 상태)이 그 판의 주인이다 · 판이 없는 것(설치 · 소환 · 사출기 · 1차)은 「other」(고르는 데 쓰지 않는다)
@@ -716,7 +725,7 @@ function Hand:pick(now: number): string?
 		end
 	end
 	for _, id in self.plan.attacks do
-		if id == "rv_step" and RAID_STEP and self:stepMode() then
+		if id == "rv_step" and ((RAID_STEP and self:stepMode()) or RAID_KILLSTEP) then
 			continue -- (위 Hand:instants가 쓴다)
 		end
 		-- 제 다시 쓰기마다 한 번(2026-11-10 — 사신 각성이 보스 방에서도 다시 쓰기를 없애 기본 손이 백귀야행을 난사하지 않게: 사용자의 잣대 「극딜기가 돌때마다 쓰고 나머지 보스평타」)
@@ -773,6 +782,28 @@ function Hand:step(m, room, now: number)
 			else
 				self.act = nil
 			end
+		elseif RAID_KILLSTEP and act.id == "rv_kill" and h.class == "riven" and not (act.stepped or {})[sk.i] and Caster.hitsOut(sk.s, sk.i, sk.t) then -- (S804q: 2타 뒤에도 늘)
+			-- 「암살 섬영 암살」(S803): 1타의 마지막 찌르기가 나간 걸음에 섬영(1타의 거두는 동작이 끊긴다) → 바로 2타 · 월식 동안은 2타의 타 뒤에도 섬영
+			act.stepped = act.stepped or {}
+			act.stepped[sk.i] = true
+			if (h.cds.rv_step or 0) > now then
+				self:count("ks:섬영이 아직")
+			else
+				local before = h.cds.rv_step
+				self:send("rv_step", 1)
+				if h.cds.rv_step ~= before then
+					self:count("rv_step")
+					self.ksN = (self.ksN or 0) + 1
+				end
+				local a2 = room.caster.actors[h]
+				if sk.i == 1 and not (a2 and a2.skill) then
+					self:send("rv_kill", 2) -- (끊겼다: 2타를 바로 누른다 — 서버는 1타의 a.last를 wait초 안에 받는다)
+					local a3 = room.caster.actors[h]
+					self:count(if a3 and a3.skill and a3.skill.i == 2 then "ks:끊고 2타" else "ks:끊었는데 2타 안 됨")
+				elseif sk.i == 1 then
+					self:count("ks:안 끊김")
+				end
+			end
 		elseif not RAID_NOCUT and h.class == "salamander" and not Kitset.skill(act.id).segs[sk.i + 1] and Caster.hitsOut(sk.s, sk.i, sk.t) and Kit.chainPair(h, act.id, self:peek(now)) then
 			-- 살라맨더의 잇기(2026-11-30 — 화면 boot.luau chainCut과 같은 셈 · 서버가 받아 주는 EARLY는 쓰지 않는다): 마지막 구간의 타가 모두 나갔고 다음에 쓸 것이 다른 연환 기술이면
 			--  거두는 동작을 건너뛰고 바로 넘어간다(LUNE_RAID_NOCUT=1이면 잇지 않는다 — 잇기의 몫을 따로 잴 때)
@@ -820,6 +851,10 @@ function Hand:step(m, room, now: number)
 	if self.act then
 		return
 	end
+	local aL = room.caster.actors[h]
+	if aL and aL.lockTill and room.time < aL.lockTill then
+		return -- (S804q: the Flash Shadow lock - the screen (state.skillHold) holds the next skill for the whole lock; the server allows EARLY s of clock lead)
+	end
 	if self:swap(now) then
 		return
 	end
@@ -843,6 +878,18 @@ function Hand:step(m, room, now: number)
 	else
 		local def = COMBAT.cast[id]
 		self:stand(m, def.at or 14)
+		local a0 = room.caster.actors[h]
+		local last = a0 and not a0.skill and a0.last
+		local wseg = last and last.id == id and Kitset.skill(id).segs[last.i + 1]
+		if wseg and wseg.wait and room.time - last.at <= wseg.wait then
+			self:send(id, last.i + 1) -- (S803: 이어지는 구간을 기다리는 중 — 화면은 같은 키를 그 구간으로 보낸다)
+			local a1 = room.caster.actors[h]
+			if a1 and a1.skill and a1.skill.id == id then
+				self.act = { kind = "cast", id = id, t0 = now, till = false }
+				self:count("ks:기다린 2타")
+				return
+			end
+		end
 		self:send(id, 1)
 		local a = room.caster.actors[h]
 		if a and a.skill and a.skill.id == id and a.skill.i == 1 then

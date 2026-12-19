@@ -116,7 +116,7 @@ return {
 					skills = {
 						{ id = "rv_gale", name = "질풍 일섬", ["type"] = "mob", max = 20, text = "누르는 순간 앞으로 꿰뚫고 내달려 지나온 길의 적을 한 번에 모두 벤다. 공중에서도 된다.", replaces = "rv_fan" },
 						{ id = "rv_cross", name = "배후 교차", ["type"] = "boss", max = 20, text = "가까운 적의 등 뒤로 순간이동해 X자로 긋는다(늘 등 뒤에서 친다). 가까이에 적이 없으면 제자리에서 긋는다.", replaces = "rv_double" },
-						{ id = "rv_step", name = "섬영", ["type"] = "attack", max = 10, text = "중독된 가장 가까운 적(260도트 안)에게 순간이동해 베고 표식을 남긴다. 다른 스킬을 쓰는 중에도 쓴다. 중독된 적을 베어 쓰러뜨리지 못하면 다시 쓰기가 바로 돌아온다(같은 적은 3초에 한 번). 중독된 적이 없으면 가까운 적에게. 다시 쓰기 3초.", needs = "rv_mark", cd = 3 },
+						{ id = "rv_step", name = "섬영", ["type"] = "attack", max = 10, text = "중독된 가장 가까운 적(260도트 안)에게 순간이동해 베고 표식을 남긴다. 중독된 적이 없으면 가까운 적에게. 암살 연계의 찌르기가 모두 나간 뒤에 쓰면 남은 동작을 끊는다(다른 스킬을 쓰는 중에는 쓰지 못한다). 다시 쓰기 없음.", needs = "rv_mark" },
 						{ id = "rv_star2", name = "겹 잔영", ["type"] = "passive", max = 10, text = "잔영 베기의 잔영이 둘 — 맞은 적의 등 뒤에도 하나가 나타나 벤다.", needs = "rv_star" },
 						{ id = "rv_quick", name = "가벼운 손", ["type"] = "buff", max = 10, text = "60초 동안 공격 속도가 한 단계 빨라진다. 끝나기 전에 다시 건다.", dur = 60 },
 						{ id = "rv_mastery", name = "창 숙련", ["type"] = "passive", max = 10, text = "최종 데미지 +, 공격력 +, 크리티컬 확률 +." },
@@ -143,9 +143,9 @@ return {
 					lv = 100,
 					skills = {
 						{ id = "rv_phantom", name = "무영 섬", ["type"] = "mob", max = 30, text = "앞으로 번개처럼 내달려 240도트 안의 적을 지나가며 벤다 — 지나간 길에 남은 칼자국이 한꺼번에 터진다. 쓰고 바로 움직일 수 있다.", replaces = "rv_lance" },
-						{ id = "rv_kill", name = "암살 연계", ["type"] = "boss", max = 30, text = "누르면 앞의 적을 여섯 번 찌르고(닿지 않는 거리면 그 적의 등 뒤로 순간이동해서), 한 번 더 누르면 머리 위에서 내리꽂는 마무리.", replaces = "rv_flurry" },
+						{ id = "rv_kill", name = "암살 연계", ["type"] = "boss", max = 30, text = "누르면 앞의 적을 여섯 번 찌르고(닿지 않는 거리면 그 적의 등 뒤로 순간이동해서), 1초 안에 한 번 더 누르면 머리 위에서 내리꽂는 마무리.", replaces = "rv_flurry" },
 						{ id = "rv_star4", name = "잔영 폭발", ["type"] = "passive", max = 10, text = "잔영이 나올 확률 최대 70%. 중독된 적을 벨 때 데미지 +.", needs = "rv_star3" },
-						{ id = "rv_eclipse", name = "월식", ["type"] = "burst", max = 10, text = "20초 동안 화면이 어두워지고 데미지 +, 섬영을 다시 쓰기 없이 이어 쓴다. 다시 쓰기 120초.", dur = 20, cd = 120 },
+						{ id = "rv_eclipse", name = "월식", ["type"] = "burst", max = 10, text = "20초 동안 화면이 어두워지고 데미지 +. 다시 쓰기 120초.", dur = 20, cd = 120 },
 						{ id = "rv_cleave", name = "천지 가르기", ["type"] = "attack", max = 10, text = "그림자처럼 좌우로 내달리며 화면을 베어 낸다. 맵의 모든 적이 그 순간 한꺼번에 맞고 표식이 남는다. 다시 쓰기 12초.", cd = 12 },
 						{ id = "rv_shadow", name = "그림자 난무", ["type"] = "nuke", max = 20, text = "모습을 감추고 화면을 다섯 번 긋고 X자로 마무리한다. 벨 때마다 표식을 남긴다. 다시 쓰기 60초.", cd = 60 },
 						{ id = "rv_execute", name = "종결", ["type"] = "attack", max = 15, text = "가장 가까운 중독된 적 하나(없으면 둘레에서 최대 체력이 가장 큰 적)에게 순간이동해 내리치는 큰 한 방. 다시 쓰기 20초 — 그 적이 쓰러지면 바로 다시 쓴다.", needs = "rv_mark2", cd = 20 },

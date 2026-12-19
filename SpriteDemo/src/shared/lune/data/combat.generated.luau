@@ -6419,7 +6419,7 @@ return {
 		ax_origin = { who = "axion", job = 5, ["type"] = "awaken", max = 1, cd = 60, rate = 70.1847, cdTime = 12, tune = 3.0091, guard = 4.4 },
 		rv_gale = { who = "riven", job = 2, ["type"] = "mob", max = 20, cd = 0, rate = 3.332, cdTime = 0 },
 		rv_cross = { who = "riven", job = 2, ["type"] = "boss", max = 20, cd = 0, rate = 4.76, cdTime = 0 },
-		rv_step = { who = "riven", job = 2, ["type"] = "attack", max = 10, cd = 3, rate = 3.332, cdTime = 0.6, time = 0.4 },
+		rv_step = { who = "riven", job = 2, ["type"] = "attack", max = 10, cd = 0, rate = 1.1995, cdTime = 0, time = 0.4, tune = 0.36 },
 		rv_lance = { who = "riven", job = 3, ["type"] = "mob", max = 20, cd = 0, rate = 4.6648, cdTime = 0 },
 		rv_chain = { who = "riven", job = 3, ["type"] = "move", max = 5, cd = 5, rate = 0, cdTime = 1 },
 		rv_flurry = { who = "riven", job = 3, ["type"] = "boss", max = 20, cd = 0, rate = 6.664, cdTime = 0 },

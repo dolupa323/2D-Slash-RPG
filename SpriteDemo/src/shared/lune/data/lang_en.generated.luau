@@ -10627,5 +10627,13 @@ return {
 		["칭호 · 순위 선물(사슴 · 그리폰 · 왕좌)을 넣어 본다(가방 「캐시」 탭)."] = "Preview titles and rank gifts (stags · griffins · thrones) — Bag 'Cash' tab.",
 		["순위 선물 %d개를 넣었다(가방 「캐시」 탭)"] = "Added {1} rank gifts (Bag 'Cash' tab)",
 		["순위 선물 %d개를 뺐다"] = "Removed {1} rank gifts",
+		["중독된 가장 가까운 적(#도트 안)에게 순간이동해 베고 표식을 남긴다. 중독된 적이 없으면 가까운 적에게. 암살 연계의 찌르기가 모두 나간 뒤에 쓰면 남은 동작을 끊는다(다른 스킬을 쓰는 중에는 쓰지 못한다). 다시 쓰기 없음."] = "Teleports to the nearest poisoned enemy (within # dots), cuts it and leaves a Mark. Without poisoned enemies, goes to a nearby enemy. Used once all of Assassin Chain's stabs have landed, it cuts off the rest of that motion (cannot be used while another skill is playing). No cooldown.",
+		["누르면 앞의 적을 여섯 번 찌르고(닿지 않는 거리면 그 적의 등 뒤로 순간이동해서), #초 안에 한 번 더 누르면 머리 위에서 내리꽂는 마무리."] = "Press: stab the enemy ahead six times (teleporting behind it if it is out of reach). Press again within # s: a finisher plunging down from above.",
+		["#초 동안 화면이 어두워지고 데미지 +. 다시 쓰기 #초."] = "For # s the screen darkens: +damage. Cooldown # s.",
+		["Lv.# 석상 리틀 액시온"] = "Lv.# Statue Little Axion",
+		["Lv.# 석상 리틀 리븐"] = "Lv.# Statue Little Riven",
+		["Lv.# 석상 리틀 리퍼"] = "Lv.# Statue Little Reaper",
+		["Lv.# 석상 리틀 무니"] = "Lv.# Statue Little Mooni",
+		["Lv.# 석상 살라맨더"] = "Lv.# Statue Salamander",
 	},
 }

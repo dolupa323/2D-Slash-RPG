@@ -155,6 +155,10 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 			if (hero.cds[id] or 0) > now + 0.1 then
 				return -- (다시 쓰기: 0.1초 앞까지는 받는다 — 화면은 누른 때부터 세어 네트워크가 흔들리면 조금 일찍 온다 · 받으면 다음 다시 쓰기는 원래 끝난 때부터 센다(아래) — 2026-12-03 점검)
 			end
+			-- 다시 쓰기가 없는 순간 기술(리븐 섬영 — 2026-12-19 S804q): Caster.INSTANT_GAP초보다 잦게 오면 받지 않는다(매크로 막기 — 화면도 그 간격으로만 보낸다 · 0.05초는 네트워크가 흔들리는 몫)
+			if castDef.cd <= 0 and hero.instAt and now - (hero.instAt[id] or -9) < Caster.INSTANT_GAP - 0.05 then
+				return
+			end
 			-- 각성기(2026-11-14 — sim/awaken.luau): 보스와의 싸움에서는 그 싸움에 한 번 · Lv.150부터
 			if castDef.type == "awaken" and (not require(lune.sim.awaken).can(roomOf(s.scene), hero) or hero.level < require(lune.sim.awaken).LV) then
 				return
@@ -200,6 +204,9 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 			sendSelf(s)
 		elseif seg == 1 and castDef.cd > 0 and not Kit.noCd(hero, castDef.type) then -- (사신 각성: 리퍼가 사신으로 변해 있는 동안 사냥기 · 공격기의 다시 쓰기가 없다 — 2026-10-31 · 어디서나 2026-11-10)
 			hero.cds[id] = math.max(now, hero.cds[id] or 0) + castDef.cd -- (일찍 받았으면 원래 끝난 때부터 — 위 0.1초)
+		elseif seg == 1 and castDef.cd <= 0 and (require(lune.kitset).skill(id) or {}).instant then
+			hero.instAt = hero.instAt or {}
+			hero.instAt[id] = now -- (다시 쓰기가 없는 순간 기술 — 위 INSTANT_GAP)
 		end
 		for _, other in inRoom(key) do
 			if other ~= s then
