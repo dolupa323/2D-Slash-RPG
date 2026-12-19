@@ -454,6 +454,7 @@ return {
 		{ id = "bm_dyepoint", name = "무기 염색약", icon = "bm_dyepoint", kind = "bmDyePoint", text = "쓰면 이 캐릭터의 무기 색을 고른 색으로 바꾼다(6가지 · 살라맨더는 머리 색)." },
 		{ id = "bm_dyerobe", name = "로브 염색약", icon = "bm_dyerobe", kind = "bmDyeRobe", text = "쓰면 이 캐릭터의 로브 색을 고른 색으로 바꾼다(6가지)." },
 		{ id = "bm_exp", name = "경험치 쿠폰", icon = "bm_exp", kind = "bmExp", text = "쓰면 30분 동안 사냥 경험치 1.5배(접속 시간만 센다)." },
+		{ id = "bm_exp_nt", name = "경험치 쿠폰", icon = "bm_exp", kind = "bmExp", nt = true, same = "bm_exp", text = "쓰면 30분 동안 사냥 경험치 1.5배(접속 시간만 센다)." },
 		{ id = "bm_box_petbox", name = "윤슬 펫 상자", icon = "bm_petbox", kind = "bmBox", box = "petbox", text = "쓰면 바로 열린다(상점과 같은 확률 · 가진 것이면 하나 더)." },
 		{ id = "bm_pick_petbox", name = "윤슬 펫 선택 상자", icon = "bm_petbox", kind = "bmPick", box = "petbox", text = "쓰면 그 상자의 것 하나를 골라 받는다(가진 것이면 하나 더)." },
 		{ id = "bm_box_winterpetbox", name = "겨울 펫 상자", icon = "bm_winterpetbox", kind = "bmBox", box = "winterpetbox", text = "쓰면 바로 열린다(상점과 같은 확률 · 가진 것이면 하나 더)." },

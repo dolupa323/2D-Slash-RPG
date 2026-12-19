@@ -1399,6 +1399,14 @@ function Bag.fullTabs(view): { string }
 end
 
 -- 보낸 것(Bag.view)에서 그 아이템의 수를 센다(클라이언트가 퀵슬롯의 숫자 · 상세 판에 쓴다)
+-- 퀵슬롯 · 시퀀스가 쓸 수 있는 수(같은 효과의 교환 불가 쌍둥이까지 — Items.useOrder · 2026-12-20 S809)
+function Bag.countUse(view, id: any): number
+	local n = 0
+	for _, k in Items.useOrder(id) do
+		n += Bag.countIn(view, k)
+	end
+	return n
+end
 function Bag.countIn(view, id: any): number
 	local def = Items.goods(id)
 	if not def or not view or not view[def.tab] then

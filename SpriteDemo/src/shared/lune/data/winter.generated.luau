@@ -13,7 +13,7 @@ return {
 		days = 8,
 		rewards = {
 			{
-				{ "bm_exp", 2 },
+				{ "bm_exp_nt", 2 },
 			},
 			{
 				{ "dustBox", 1 },
@@ -36,7 +36,7 @@ return {
 			},
 			{
 				{ "yunseul", 5 },
-				{ "bm_exp", 2 },
+				{ "bm_exp_nt", 2 },
 			},
 		},
 		big = { 7, 8 },
@@ -93,7 +93,7 @@ return {
 						{ k = "gear", stage = 30, star = 5 },
 						{ k = "potion", n = 100 },
 						{ k = "dust", n = 200 },
-						{ k = "item", id = "bm_exp", n = 1 },
+						{ k = "item", id = "bm_exp_nt", n = 1 },
 					},
 				},
 				{
@@ -109,7 +109,7 @@ return {
 					give = {
 						{ k = "gear", stage = 50, star = 5 },
 						{ k = "dust", n = 400 },
-						{ k = "item", id = "bm_exp", n = 2 },
+						{ k = "item", id = "bm_exp_nt", n = 2 },
 					},
 				},
 				{
@@ -117,7 +117,7 @@ return {
 					give = {
 						{ k = "gear", stage = 60, star = 7 },
 						{ k = "dust", n = 500 },
-						{ k = "item", id = "bm_exp", n = 3 },
+						{ k = "item", id = "bm_exp_nt", n = 3 },
 						{ k = "item", id = "bm_drop", n = 2 },
 					},
 				},
@@ -134,7 +134,7 @@ return {
 					give = {
 						{ k = "gear", stage = 80, star = 7 },
 						{ k = "dust", n = 700 },
-						{ k = "item", id = "bm_exp", n = 3 },
+						{ k = "item", id = "bm_exp_nt", n = 3 },
 					},
 				},
 				{
@@ -150,7 +150,7 @@ return {
 					give = {
 						{ k = "gear", stage = 100, star = 10 },
 						{ k = "dust", n = 1000 },
-						{ k = "item", id = "bm_exp", n = 5 },
+						{ k = "item", id = "bm_exp_nt", n = 5 },
 						{ k = "title", id = "burnmoon" },
 					},
 				},
@@ -168,7 +168,7 @@ return {
 						{ k = "gear", stage = 120, star = 10 },
 						{ k = "dust", n = 1500 },
 						{ k = "item", id = "yunseul", n = 3 },
-						{ k = "item", id = "bm_exp", n = 5 },
+						{ k = "item", id = "bm_exp_nt", n = 5 },
 					},
 				},
 				{
@@ -203,7 +203,7 @@ return {
 			rate = 50,
 			perStep = 200,
 			coin = 150,
-			item = { id = "bm_exp", n = 1 },
+			item = { id = "bm_exp_nt", n = 1 },
 			steps = 5,
 			buffs = {
 				{ at = 5, xp = 5 },
@@ -242,7 +242,7 @@ return {
 				},
 			},
 			{ id = "yunseul", kind = "goods", goods = "yunseul", n = 1, cost = 200, limit = 3, per = "week" },
-			{ id = "exp", kind = "goods", goods = "bm_exp", n = 1, cost = 60, limit = 10, per = "week" },
+			{ id = "exp", kind = "goods", goods = "bm_exp_nt", n = 1, cost = 60, limit = 10, per = "week" },
 			{ id = "charm", kind = "goods", goods = "charm", n = 1, cost = 20 },
 			{ id = "scroll", kind = "goods", goods = "scroll_return", n = 5, cost = 15 },
 			{ id = "potion", kind = "potion", n = 20, cost = 10 },
@@ -322,7 +322,7 @@ return {
 							{ k = "coin", n = 50 },
 						},
 						{
-							{ k = "item", id = "bm_exp", n = 1 },
+							{ k = "item", id = "bm_exp_nt", n = 1 },
 						},
 						{
 							{ k = "coin", n = 200 },
@@ -337,7 +337,7 @@ return {
 							{ k = "coin", n = 50 },
 						},
 						{
-							{ k = "item", id = "bm_exp", n = 1 },
+							{ k = "item", id = "bm_exp_nt", n = 1 },
 						},
 						{
 							{ k = "box", id = "dustBox", n = 1 },
@@ -352,7 +352,7 @@ return {
 							{ k = "coin", n = 50 },
 						},
 						{
-							{ k = "item", id = "bm_exp", n = 1 },
+							{ k = "item", id = "bm_exp_nt", n = 1 },
 						},
 						{
 							{ k = "item", id = "yunseul", n = 2 },
@@ -367,7 +367,7 @@ return {
 							{ k = "coin", n = 400 },
 						},
 						{
-							{ k = "item", id = "bm_exp", n = 1 },
+							{ k = "item", id = "bm_exp_nt", n = 1 },
 						},
 						{
 							{ k = "title", id = "firstfest" },
@@ -473,7 +473,7 @@ return {
 							{ k = "coin", n = 50 },
 						},
 						{
-							{ k = "item", id = "bm_exp", n = 1 },
+							{ k = "item", id = "bm_exp_nt", n = 1 },
 						},
 						{
 							{ k = "box", id = "dustBox", n = 2 },
@@ -488,7 +488,7 @@ return {
 							{ k = "coin", n = 50 },
 						},
 						{
-							{ k = "item", id = "bm_exp", n = 1 },
+							{ k = "item", id = "bm_exp_nt", n = 1 },
 						},
 						{
 							{ k = "coin", n = 300 },
@@ -503,7 +503,7 @@ return {
 							{ k = "coin", n = 50 },
 						},
 						{
-							{ k = "item", id = "bm_exp", n = 1 },
+							{ k = "item", id = "bm_exp_nt", n = 1 },
 						},
 						{
 							{ k = "title", id = "wintercross" },
@@ -518,7 +518,7 @@ return {
 							{ k = "bubble", id = "bub_aurora" },
 						},
 						{
-							{ k = "item", id = "bm_exp", n = 1 },
+							{ k = "item", id = "bm_exp_nt", n = 1 },
 						},
 						{
 							{ k = "title", id = "snowlord" },
@@ -619,7 +619,7 @@ return {
 							name = "일일 의뢰 하나 끝내기",
 							give = {
 								{ k = "coin", n = 50 },
-								{ k = "item", id = "bm_exp", n = 1 },
+								{ k = "item", id = "bm_exp_nt", n = 1 },
 							},
 						},
 						{
@@ -696,7 +696,7 @@ return {
 							name = "3차 전직",
 							give = {
 								{ k = "coin", n = 150 },
-								{ k = "item", id = "bm_exp", n = 2 },
+								{ k = "item", id = "bm_exp_nt", n = 2 },
 							},
 						},
 						{
@@ -923,7 +923,7 @@ return {
 			},
 			stamp = {
 				{ k = "coin", n = 200 },
-				{ k = "item", id = "bm_exp", n = 1 },
+				{ k = "item", id = "bm_exp_nt", n = 1 },
 			},
 			phaseWeeks = 4,
 			stamps = {
@@ -932,7 +932,7 @@ return {
 						at = 1,
 						give = {
 							{ k = "coin", n = 150 },
-							{ k = "item", id = "bm_exp", n = 1 },
+							{ k = "item", id = "bm_exp_nt", n = 1 },
 						},
 					},
 					{
@@ -956,7 +956,7 @@ return {
 						at = 1,
 						give = {
 							{ k = "coin", n = 150 },
-							{ k = "item", id = "bm_exp", n = 1 },
+							{ k = "item", id = "bm_exp_nt", n = 1 },
 						},
 					},
 					{
@@ -1001,7 +1001,7 @@ return {
 					},
 					{
 						{ k = "coin", n = 150 },
-						{ k = "item", id = "bm_exp", n = 1 },
+						{ k = "item", id = "bm_exp_nt", n = 1 },
 					},
 					{
 						{ k = "coin", n = 200 },
@@ -1009,7 +1009,7 @@ return {
 					},
 					{
 						{ k = "coin", n = 300 },
-						{ k = "item", id = "bm_exp", n = 2 },
+						{ k = "item", id = "bm_exp_nt", n = 2 },
 					},
 					{
 						{ k = "coin", n = 500 },
@@ -1036,7 +1036,7 @@ return {
 							at = 600,
 							give = {
 								{ k = "coin", n = 100 },
-								{ k = "item", id = "bm_exp", n = 1 },
+								{ k = "item", id = "bm_exp_nt", n = 1 },
 							},
 						},
 						{
@@ -1082,7 +1082,7 @@ return {
 							at = 600,
 							give = {
 								{ k = "coin", n = 100 },
-								{ k = "item", id = "bm_exp", n = 1 },
+								{ k = "item", id = "bm_exp_nt", n = 1 },
 							},
 						},
 						{
@@ -1123,7 +1123,7 @@ return {
 				big = {
 					{
 						["7"] = {
-							{ k = "item", id = "bm_exp", n = 3 },
+							{ k = "item", id = "bm_exp_nt", n = 3 },
 						},
 						["14"] = {
 							{ k = "item", id = "yunseul", n = 2 },
@@ -1428,7 +1428,7 @@ return {
 				give = {
 					{ k = "coin", n = 300 },
 					{ k = "bubble", id = "bub_xmas" },
-					{ k = "item", id = "bm_exp", n = 2 },
+					{ k = "item", id = "bm_exp_nt", n = 2 },
 				},
 			},
 			{
@@ -1494,7 +1494,7 @@ return {
 			roll = {
 				{
 					w = 40,
-					give = { k = "item", id = "bm_exp", n = 1 },
+					give = { k = "item", id = "bm_exp_nt", n = 1 },
 				},
 				{
 					w = 25,

@@ -144,3 +144,37 @@ local q = person(55501, "다른이")
 handlers.Ready(q)
 local sq = World.session(q)
 expect(sq and sq.acct and (sq.acct.bm.boxReset or 0) == 0 and #sq.acct.bm.box == 0, "판매 기록에 없는 사람은 그대로")
+
+-- ---- 이벤트의 경험치 쿠폰(2026-12-20 S809 사용자 「이벤트로 뿌리는 무료경쿠는 싹다 교불이여야해 부계정파서 다 옮기잖아 … 상점구매 경쿠만 교환가능」) ----
+--  bm_exp_nt = 이벤트의 공짜 쿠폰(교환 불가) · bm_exp = 상점에서 산 것(경매장에 올린다). 서버의 「쓰기」(퀵슬롯 · 시퀀스 · 가방)는 둘 중 무엇을 눌러도 교환 불가 쪽을 먼저
+do
+	local Items = req("ReplicatedStorage/shared/lune/sim/items")
+	local Market = req("ReplicatedStorage/shared/lune/sim/market")
+	local NT, BUY = Items.goods("bm_exp_nt"), Items.goods("bm_exp")
+	expect(NT and BUY and NT.kind == BUY.kind and NT.name == BUY.name and NT.icon == BUY.icon and NT.text == BUY.text, "이벤트 쿠폰 = 상점 쿠폰과 이름 · 그림 · 설명 · 효과가 같다")
+	expect(Items.bound({ item = "bm_exp_nt" }) and not Items.bound({ item = "bm_exp" }), "이벤트 쿠폰만 교환 불가")
+	expect(Market.sellable({ item = "bm_exp_nt", n = 1 }) == nil and select(2, Market.sellable({ item = "bm_exp_nt", n = 1 })) == Market.WHY.bound, "이벤트 쿠폰은 경매장에 올리지 못한다(까닭 = 교환 불가)")
+	expect(Market.sellable({ item = "bm_exp", n = 1 }) == true, "상점에서 산 쿠폰은 그대로 올린다")
+	eq(table.concat(Items.useOrder("bm_exp"), ","), "bm_exp_nt,bm_exp", "상점 쿠폰을 눌러도 교환 불가 쪽부터")
+	eq(table.concat(Items.useOrder("bm_exp_nt"), ","), "bm_exp_nt,bm_exp", "이벤트 쿠폰을 눌러도 같은 차례")
+	eq(table.concat(Items.useOrder("bm_drop"), ","), "bm_drop", "쌍둥이가 없는 것은 그것만")
+	eq(#Items.useOrder("없는것"), 0, "모르는 것")
+	local view = { use = { { item = "bm_exp", n = 3 }, { item = "bm_exp_nt", n = 2 }, { item = "bm_drop", n = 1 } } }
+	expect(Bag.countUse(view, "bm_exp") == 5 and Bag.countUse(view, "bm_exp_nt") == 5 and Bag.countUse(view, "bm_drop") == 1, "퀵슬롯 · 시퀀스의 수 = 둘의 합")
+
+	local u = person(55502, "쿠폰")
+	handlers.Ready(u)
+	local mk = handlers.Chars(u, "create", "쿠폰시험", "axion")
+	handlers.Chars(u, "enter", mk.id)
+	local su = World.session(u)
+	local h = su.hero
+	h.expLeft = 0
+	expect(Bag.give(h, "bm_exp", 2) and Bag.give(h, "bm_exp_nt", 1), "(준비) 상점 쿠폰 2 · 이벤트 쿠폰 1")
+	handlers.Potion(u, "bm_exp") -- (퀵슬롯에 놓인 것이 상점 쿠폰)
+	expect(Bag.count(h, "bm_exp_nt") == 0 and Bag.count(h, "bm_exp") == 2, "상점 쿠폰을 눌러도 이벤트 쿠폰을 먼저 썼다(상점 쿠폰 둘은 남는다)")
+	eq(h.expLeft, 1800, "30분이 걸렸다")
+	handlers.Potion(u, "bm_exp_nt") -- (이벤트 쿠폰 칸 — 이벤트 쿠폰이 다 떨어졌다)
+	expect(Bag.count(h, "bm_exp") == 1 and h.expLeft == 3600, "이벤트 쿠폰이 없으면 상점 쿠폰을 쓴다")
+	handlers.Potion(u, "bm_drop")
+	expect(Bag.count(h, "bm_exp") == 1, "다른 쿠폰은 쿠폰을 건드리지 않는다(가진 것이 없다)")
+end

@@ -190,6 +190,14 @@ else
 			rig.run(0.2)
 		end
 	end
+	-- (2026-12-20 S809: 150초째에 봇이 맵을 옮기는 중이면 장면 막(LuneCurtain.Shade)이 화면을 모두 덮어 단추가 하나도 눌리지 않는다 —
+	--  막이 걷혀 판의 단추가 보일 때까지 기다린다(5초까지). 봇이 하는 일의 차례가 조금만 바뀌어도 그 순간이 맵 옮김과 겹쳤다)
+	for _ = 1, 50 do
+		if g.findButton("LuneBotPanel.Panel.Mode_hunt") then
+			break
+		end
+		rig.run(0.1)
+	end
 	press("Mode_hunt")
 	eq(bot.mode, "hunt", "「사냥」 단추로 할 일이 바뀐다")
 	press("Pause")

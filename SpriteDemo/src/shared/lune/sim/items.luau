@@ -59,6 +59,27 @@ end
 function Items.goods(id: any)
 	return if typeof(id) == "string" then GOODS[id] else nil
 end
+-- 같은 효과의 교환 불가 쌍둥이(2026-12-20 S809 사용자 「이벤트로 뿌리는 무료경쿠는 싹다 교불이여야해 부계정파서 다 옮기잖아 … 상점구매 경쿠만 교환가능」):
+--  이벤트의 공짜 경험치 쿠폰 = bm_exp_nt(교환 불가 · same = "bm_exp" — 공방 design/bm.js). 가방은 두 묶음으로 따로 쌓인다.
+--  퀵슬롯 · 시퀀스 · 가방의 「사용」은 둘 중 어느 것을 눌러도 교환 불가 쪽을 먼저 쓴다(상점에서 산 것은 경매장에 팔 수 있게 남는다 — 제가 정한 것) · 퀵슬롯의 수 = 둘의 합
+local TWIN = {}
+for _, g in D.GOODS do
+	if typeof(g.same) == "string" and GOODS[g.same] then
+		TWIN[g.id] = g.same
+		TWIN[g.same] = g.id
+	end
+end
+function Items.useOrder(id: any): { string }
+	local g = Items.goods(id)
+	if not g then
+		return {}
+	end
+	local t = TWIN[g.id]
+	if not t then
+		return { g.id }
+	end
+	return if g.bound then { g.id, t } else { t, g.id }
+end
 
 -- 상점에 팔 때의 값(헐값 — 공방 js/lune/design/items.js의 SELL · gearSell과 같은 셈). 장비: 그 단계 몬스터 한 마리의 달돈 x (무기 · 그 밖의 몫 — D.SELL) x 20% — 성능과 별은 값에 들어가지 않는다
 function Items.sellPrice(it): number

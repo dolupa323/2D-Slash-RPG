@@ -345,6 +345,13 @@ local function onPotion(player, id: any)
 		if not h.alive then
 			return
 		end
+		-- 같은 효과면 교환 불가 쪽을 먼저(2026-12-20 S809 — 이벤트의 경험치 쿠폰 bm_exp_nt · Items.useOrder): 퀵슬롯 · 시퀀스에 놓인 것이 상점 쿠폰이어도
+		for _, k in Items.useOrder(goods.id) do
+			if Bag.count(h, k) > 0 then
+				goods = Items.goods(k)
+				break
+			end
+		end
 		local ok, msg = nil, nil
 		if World.lunaHeld(s) then
 			msg = "앞의 구매를 처리하는 중이다" -- (2026-12-12 S735: 보관함을 저장하는 사이 — 저장에 실패하면 그 전의 보관함으로 되돌려, 그 사이에 연 상자 · 쓴 쿠폰의 것이 사라졌다)

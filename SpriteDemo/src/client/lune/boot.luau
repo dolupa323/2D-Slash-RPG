@@ -2155,7 +2155,7 @@ local function step()
 			local left = if goods and goods.kind == "bmExp" then (state.expLeft or 0) - (state.now - (state.expAt or state.now))
 				elseif goods and goods.kind == "bmDrop" then (state.dropLeft or 0) - (state.now - (state.dropAt or state.now))
 				else 0
-			if goods and left <= 0 and Bag.countIn(state.bag, id) > 0 then
+			if goods and left <= 0 and Bag.countUse(state.bag, id) > 0 then -- (이벤트의 교환 불가 쿠폰도 — 2026-12-20 S809)
 				state.sendPotion(id)
 				wait = SD.itemGap
 			end
@@ -3047,7 +3047,7 @@ Hud.slotTipOf = function(what: string)
 	end
 	local goods = Items.goods(what)
 	if goods then
-		return { kind = "main", title = goods.name, tag = ("x%d"):format(Bag.countIn(state.bag, what)), lines = { goods.text or "" } }
+		return { kind = "main", title = goods.name, tag = ("x%d"):format(Bag.countUse(state.bag, what)), lines = { goods.text or "" } }
 	end
 	if Quick.ride(what) then
 		local prod = CashWindow.product(what)
@@ -3529,7 +3529,7 @@ function Boot.start()
 	Input.init()
 	-- 퀵슬롯 · 스마트폰 단추에 놓인 소비 아이템의 숫자 = 가방에 든 그 아이템의 수
 	Hud.countOf = function(id: string): number
-		return Bag.countIn(state.bag, id)
+		return Bag.countUse(state.bag, id) -- (같은 효과의 교환 불가 쌍둥이까지 — 2026-12-20 S809)
 	end
 	-- 퀵슬롯에서 빛날 수 있는 칸(강화판이 있는 사냥기 · 보스기 — 2026-11-04)
 	Hud.glowable = function(id: string): boolean

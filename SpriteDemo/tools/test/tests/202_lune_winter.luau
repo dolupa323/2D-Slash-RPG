@@ -298,7 +298,7 @@ do
 	end
 	eq(starred, #Items.data.KIT.slots, "버닝 장비: 60제 · 7성 · 교환 불가(경매장에 올리지 못한다)")
 	eq(h2.dust, dust0 + 500, "달가루 500")
-	expect(Bag.count(h2, "bm_exp") == 3 and Bag.count(h2, "bm_drop") == 2, "경험치 쿠폰 3 · 드롭률 쿠폰 2")
+	expect(Bag.count(h2, "bm_exp_nt") == 3 and Bag.count(h2, "bm_exp") == 0 and Bag.count(h2, "bm_drop") == 2, "경험치 쿠폰 3(교환 불가) · 드롭률 쿠폰 2 (2026-12-20 S809: 이벤트의 공짜 경험치 쿠폰 = bm_exp_nt 교환 불가)")
 	expect(t2.burnGot[60] == true and not t2.burnGot[30] and not t2.burnGot[10], "그 칸만 받았다(앞의 칸은 그대로 남는다)")
 	eq(Winter.burnReady(t2, c2, 60, now), 5, "남은 것 다섯")
 	eq(select(1, Winter.burnClaim(t2, a2, h2, c2, now, 60, 60)), 0, "두 번 받지 못한다")
@@ -360,7 +360,7 @@ do
 	local coin, why, opened = Winter.huntClaim(t, acct, h, now, 1)
 	expect(coin == 5 * D.hunt.coin and coin == 750 and why == nil, "눈꽃 750(한 번 150 — 2026-11-30 눈꽃 모으기의 몫을 옮겼다)")
 	eq(Bag.count(h, COIN), 750, "가방에")
-	eq(Bag.count(h, "bm_exp"), 5, "한 번마다 경험치 쿠폰 하나")
+	eq(Bag.count(h, "bm_exp_nt"), 5, "한 번마다 경험치 쿠폰 하나(교환 불가 (2026-12-20 S809: 이벤트의 공짜 경험치 쿠폰 = bm_exp_nt 교환 불가))")
 	expect(#opened == 1 and opened[1].xp == 5, "누적 5번: 사냥 경험치 +5%가 열렸다")
 	eq(select(2, Winter.huntClaim(t, acct, h, now, 1)), "week", "이번 주는 다 치웠다")
 	-- 다음 주
@@ -525,7 +525,8 @@ do
 	n, why = Winter.passClaim(t, acct, h, now, 1)
 	expect(n == 8 and why == nil and t.pass.free == 10 and next(t.pass.fx) == nil, ("남은 여덟 칸(%s %s)"):format(tostring(n), tostring(why)))
 	eq(Bag.count(h, COIN), 50 + 50 + 200, "3 · 8단계 눈꽃 50씩 + 5단계 눈꽃 200")
-	eq(Bag.count(h, "bm_exp"), 2, "4 · 9단계 경험치 쿠폰")
+	eq(Bag.count(h, "bm_exp_nt"), 2, "4 · 9단계 경험치 쿠폰 — 무료 줄은 교환 불가 (2026-12-20 S809: 이벤트의 공짜 경험치 쿠폰 = bm_exp_nt 교환 불가)")
+	eq(Bag.count(h, "bm_exp"), 0, "무료 줄에서 상점의 쿠폰은 오지 않는다")
 	eq(select(2, Winter.passClaim(t, acct, h, now, 1)), "none", "받을 것이 없다")
 	-- 프리미엄: 지나온 단계의 것도
 	eq(select(2, Winter.canPremium(t, FROM - 1)), "off", "이벤트 전에는 사지 못한다")
@@ -536,7 +537,8 @@ do
 	expect(free == 0 and paid == 10, "프리미엄 10칸")
 	n = Winter.passClaim(t, acct, h, now, 1)
 	eq(n, 10, "프리미엄 열 칸")
-	eq(Bag.count(h, "bm_exp"), 2 + 2 + 5 + 2, "프리미엄 4 · 9단계 2씩 + 5단계 5")
+	eq(Bag.count(h, "bm_exp"), 2 + 5 + 2, "프리미엄(루나로 산 줄) 4 · 9단계 2씩 + 5단계 5 = 교환되는 쿠폰(제가 정한 것 — 2026-12-20 S809)")
+	eq(Bag.count(h, "bm_exp_nt"), 2, "무료 줄의 것은 그대로 교환 불가")
 	expect(acct.bm.pets.pet_fox_snow ~= true, "첫눈 패스의 펫은 18단계 — 10단계까지는 아직(2026-12-01 밤 2)")
 	-- 다음 주: 미션이 새로 · 점수는 쌓인다
 	eq(Winter.count(t, "daily", 7, now + 7 * DAY), 150, "다음 주의 일일 의뢰")
@@ -1534,4 +1536,29 @@ end
 Winter.More.ready = MORE_WAS.ready
 for i, th in Winter.More.DATA.themes do
 	th.bonus = MORE_WAS.bonus[i]
+end
+
+-- ---- 공짜 보상의 경험치 쿠폰 = 교환 불가(2026-12-20 S809 사용자 「이벤트로 뿌리는 무료경쿠는 싹다 교불이여야해 … 상점구매 경쿠만 교환가능」) ----
+--  겨울 자료 전체를 훑어: 상점의 쿠폰(bm_exp)은 패스의 유료 줄(paid — 루나로 산 줄) 안에만 · 그 밖은 모두 bm_exp_nt
+do
+	local WD = req("ReplicatedStorage/shared/lune/data/winter.generated")
+	local free, paid, nt = 0, 0, 0
+	local function walk(t, inPaid: boolean, path: string)
+		for k, v in t do
+			if v == "bm_exp" then
+				if inPaid then
+					paid += 1
+				else
+					free += 1
+					expect(false, "공짜 보상에 상점의 경험치 쿠폰: " .. path .. "." .. tostring(k))
+				end
+			elseif v == "bm_exp_nt" then
+				nt += 1
+			elseif typeof(v) == "table" then
+				walk(v, inPaid or k == "paid", path .. "." .. tostring(k))
+			end
+		end
+	end
+	walk(WD, false, "winter")
+	expect(free == 0 and paid > 0 and nt > 20, ("공짜 보상의 쿠폰은 모두 교환 불가(교환 불가 %d곳 · 유료 줄의 상점 쿠폰 %d곳)"):format(nt, paid))
 end

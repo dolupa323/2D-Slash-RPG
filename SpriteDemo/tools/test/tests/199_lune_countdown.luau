@@ -319,7 +319,8 @@ do
 	expect(r.view.phase == "claim" and r.view.n == 3 and r.view.got == 0 and r.view.mk == true, "받는 기간 · 보충 도장의 안내")
 	r = handlers.Countdown(player, "claim")
 	expect(r.got == 3 and r.why == nil and r.title == nil, ("세 칸을 받는다(%s %s)"):format(tostring(r.got), tostring(r.why)))
-	eq(Bag.count(s.hero, "bm_exp"), 2, "경험치 쿠폰 둘이 가방에")
+	eq(Bag.count(s.hero, "bm_exp_nt"), 2, "경험치 쿠폰 둘이 가방에 — 교환 불가 쪽 (2026-12-20 S809: 이벤트의 공짜 경험치 쿠폰 = bm_exp_nt 교환 불가)")
+	eq(Bag.count(s.hero, "bm_exp"), 0, "상점의 (교환되는) 경험치 쿠폰은 오지 않는다")
 	eq(Bag.count(s.hero, "bm_dust_" .. Countdown.bandOf(s.hero.level)), 1, "달가루 상자 하나(계정의 가장 높은 레벨대)")
 	selfMsg = nil
 	for _, m in sent do
