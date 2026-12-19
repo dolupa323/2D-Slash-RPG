@@ -12,7 +12,9 @@
 --     받침대 ped200_1 ~ 5 · 돌 석상 stone200_<직업>(기준점 = 두 발의 가운데 — S804g "석상 받침에 정확하게 발부분이 위치해서")이 올라가 있다 ·
 --     rankStatues가 크기대로 받침대 · 석상을 세우고(1위가 맨 앞) got.statues200을 본다(got.statues가 아니다) · 이름표 「Lv.200 n위 이름」
 --  ⑥ 2026-12-19 S804h(사용자 "받침대 크기 더줄여야해" · "석상들 진짜 석상같아야해" · "그림채가 약간 우리개임이랑 안맞는데?"): 돌 석상 = 새 그림(주인공과 같은 점) —
---     받침대 0.8배(PED150 · PED200) · 사람은 1배(FIG150 · FIG200) · 기준점 = 두 발의 가운데
+--     받침대 0.8배(PED150 · PED200) · 기준점 = 두 발의 가운데
+--  ⑦ 2026-12-19 S804i(사용자 "크기는? 등수에따라 받침대 크기는 다른데 석상크기는 똑같네"): 사람도 순위의 크기 — Lv.200 1위 1.4 · 2 · 3위 1.2 · 4 · 5위 1배 ·
+--     Lv.150 1위 1.4 · 2위 1.2 · 3위 1배(FIG200 · FIG150 — 마을의 크기와 상관없다). 말풍선 높이 · 이웃 석상의 사람끼리 · 문은 그 크기로 잰다
 local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
 local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
 local ASSETS = req("ReplicatedStorage/shared/lune/data/assets.generated")
@@ -227,9 +229,10 @@ expect(f1 ~= nil and f1.who == "stone_mooni", "1위 = 그 사람의 직업(무�
 expect(f2 ~= nil and f2.who == "stone_axion", "2위 = 액시온의 돌 석상")
 if f1 and statues[1] then
 	eq(f1.y, statues[1].y - CHARS.chars.plinth1.oy * Statues.PED150, "석상은 (줄인) 받침대의 윗면에 선다")
-	eq(f1.scale, 1, "Lv.150 석상의 크기 = 1배(주인공과 같은 점)")
+	eq(f1.scale, 1.4, "Lv.150 1위 석상의 크기 = 1.4배(S804i — 순위의 크기)")
 	eq(f1.dir, statues[1].dir or 1, "석상은 설계의 쪽을 본다")
 end
+eq(f2 and f2.scale, 1.2, "Lv.150 2위 석상의 크기 = 1.2배(S804i)")
 expect(figOf(3) == nil, "순위가 비면 석상 없이 받침대만")
 local tags = {}
 for _, v in view.npcs do
@@ -388,7 +391,8 @@ do
 		for _, n in sc.npcs or {} do
 			local ped = if n.statue200 then CHARS.chars["ped200_" .. n.statue200] elseif n.statue then CHARS.chars["plinth" .. n.statue] else nil
 			if ped then
-				local top = ped.fh * on(if n.statue200 then n.size * Statues.PED200 else Statues.PED150) + figH
+				local fig = if n.statue200 then Statues.FIG200[n.statue200] else Statues.FIG150[n.statue] -- (S804i — 사람도 순위의 크기)
+				local top = ped.fh * on(if n.statue200 then n.size * Statues.PED200 else Statues.PED150) + figH * on(fig)
 				expect(typeof(n.h) == "number" and n.h >= top and n.h <= top + 6, ("%s: %s 말풍선 높이 h %s(받침대 + 가장 큰 석상 %0.1f점)"):format(id, tostring(n.role), tostring(n.h), top))
 			end
 		end
@@ -396,12 +400,13 @@ do
 end
 -- 이웃 석상의 사람끼리 · 문(S804h — 사람이 1배가 되어 받침대보다 넓다: 리퍼의 낫은 발에서 17.5점): 어떤 직업이 서도 닿지 않고, 같은 층의 문 그림을 가리지 않는다
 do
-	local function span(n, cls) -- (그리는 자리의 왼쪽 · 오른쪽 끝 — 보는 쪽 dir ≥ 0이면 뒤집어 그린다: rankStatues · Sprite:set)
+	local function span(n, cls) -- (그리는 자리의 왼쪽 · 오른쪽 끝 — 보는 쪽 dir ≥ 0이면 뒤집어 그린다: rankStatues · Sprite:set · 순위의 크기 FIG200 · FIG150 — S804i)
 		local c = CHARS.chars["stone_" .. cls]
+		local s = math.floor(5 * (if n.statue200 then Statues.FIG200[n.statue200] else Statues.FIG150[n.statue]) + 0.5) / 5
 		if (n.dir or 1) >= 0 then
-			return n.x - (c.fw - c.ox), n.x + c.ox
+			return n.x - (c.fw - c.ox) * s, n.x + c.ox * s
 		end
-		return n.x - c.ox, n.x + (c.fw - c.ox)
+		return n.x - c.ox * s, n.x + (c.fw - c.ox) * s
 	end
 	local checked = 0
 	for id, sc in SCENES.scenes do
@@ -473,9 +478,9 @@ for rank = 1, 5 do
 	eq(b and b.scale, n.size * Statues.PED200, ("Lv.200 %d위 받침대의 크기 = size(%s)의 PED200배"):format(rank, tostring(n.size)))
 end
 eq(Statues.PED200, 0.8, "Lv.200 받침대 = size의 0.8배(S804h — 공방 luneTab.js와 같은 수)")
-eq(Statues.FIG200, 1, "Lv.200 돌 석상 = 1배(주인공과 같은 점 — 공방 luneTab.js와 같은 수)")
+eq(table.concat(Statues.FIG200, ","), "1.4,1.2,1.2,1,1", "Lv.200 돌 석상 = 1위 1.4 · 2 · 3위 1.2 · 4 · 5위 1배(S804i — 공방 luneTab.js와 같은 수)")
 eq(Statues.PED150, 0.8, "Lv.150 받침대 = 0.8배(공방 luneTab.js와 같은 수)")
-eq(Statues.FIG150, 1, "Lv.150 돌 석상 = 1배(공방 luneTab.js와 같은 수)")
+eq(table.concat(Statues.FIG150, ","), "1.4,1.2,1", "Lv.150 돌 석상 = 1위 1.4 · 2위 1.2 · 3위 1배(S804i — 공방 luneTab.js와 같은 수)")
 for rank = 1, 4 do
 	expect(base2[rank] and base2[rank + 1] and base2[rank].z > base2[rank + 1].z, ("%d위가 %d위보다 앞(이웃과 겹치는 곳)"):format(rank, rank + 1))
 end
@@ -498,7 +503,7 @@ for _, rank in { 1, 2, 4 } do
 	local f, n = fig2[rank], five[rank]
 	if f then
 		eq(f.y, n.y - CHARS.chars["ped200_" .. rank].oy * (n.size * Statues.PED200), ("Lv.200 %d위 석상은 받침대의 윗면에 선다"):format(rank))
-		eq(f.scale, 1, ("Lv.200 %d위 석상의 크기 = 1배(순위와 상관없이 주인공과 같은 점)"):format(rank))
+		eq(f.scale, Statues.FIG200[rank], ("Lv.200 %d위 석상의 크기 = 순위의 크기(S804i — 마을의 크기와 상관없다)"):format(rank))
 		eq(f.dir, n.dir or 1, ("Lv.200 %d위 석상은 설계의 쪽을 본다"):format(rank))
 		expect(f.z == base2[rank].z + 1 and (rank == 1 or f.z < base2[rank - 1].z), ("Lv.200 %d위 석상은 제 받침대 바로 위 · 앞 순위의 받침대 뒤"):format(rank))
 	end
