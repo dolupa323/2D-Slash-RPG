@@ -158,6 +158,65 @@ function P.respawn(scene, body)
 	body.x, body.y, body.vx, body.vy, body.ground = scene.spawn.x, scene.spawn.y, 0, 0, false
 	body.air = 0
 	body.lift, body.fly, body.cloud, body.through, body.early = nil, nil, nil, nil, nil
+	body.flying = nil -- (나는 탈것 — 아래 P.flyStep)
+end
+
+-- 나는 탈것(2026-12-19 S804p — 사용자 「그리핀 현재처럼 걷고,대시가아니라 아예 자유롭게 날아다니는 탈것으로 만들어야하고, 공중에서 대시도되고」):
+--  input.flyMount = 탄 탈것의 날기(ride.generated의 fly { rise, sink, top } — 달빛 그리폰 금 · 은 · 동) · 바닷속 장면에서는 날지 않는다.
+--  땅에서는 전처럼 걷고 뛴다. 공중에서 뛰기를 누르면(2단 점프 대신) 날기 시작 → 중력이 없다 · ←→ = 탄 빠르기 · ↑ = rise점/초로 오른다 · ↓ = sink점/초로 내려간다 ·
+--  아무것도 누르지 않으면 그 높이에 떠 있다. 내려가다 땅 · 발판에 닿으면 내려서 걷는다(날기 끝) · 탈것에서 내리면(기술 · N 키) 날기 끝 — 그대로 떨어진다.
+--  막힌 칸은 옆 · 위 · 아래 모두 막는다 · 발이 top점보다 위로는 가지 않는다(탄 영웅의 머리가 화면 밖으로 나가지 않게) · 날고 있으면 사다리를 잡지 않는다.
+--  날며 탄 채 대쉬 = input.vx · input.vy(boot의 rideDash — 누른 쪽 여덟 방향 · float). 날고 있으면 true(이 걸음은 여기서 끝). 조작 · 값은 제가 정한 것
+function P.flyStep(scene, body, input, dt: number, mx: number, sea: any): boolean
+	local fm = if sea then nil else input.flyMount
+	if not fm then
+		body.flying = nil
+		return false
+	end
+	if not body.flying then
+		if not (input.jump and not body.ground and not input.float and input.vx == nil and not body.climb) then
+			return false
+		end
+		body.flying = true -- (공중에서 누른 뛰기 = 날기 시작 — 2단 점프 대신)
+		body.lift, body.fly = nil, nil
+	end
+	body.vx = if input.vx ~= nil then input.vx else mx * G.RUN * (input.speed or 1) * (body.run or 1)
+	body.vy = if input.vy ~= nil then input.vy elseif input.up and not input.down then -fm.rise elseif input.down and not input.up then fm.sink else 0
+	body.air = G.AIR_JUMPS
+	local nx = body.x + body.vx * dt
+	if not P.solidBox(scene, nx, body.y) then
+		body.x = nx
+	end
+	local ny = body.y + body.vy * dt
+	if body.vy < 0 then
+		ny = math.max(ny, math.min(body.y, fm.top))
+		if not P.solidBox(scene, body.x, ny) then
+			body.y = ny -- (머리가 닿으면 그 높이에 선다)
+		end
+		body.ground = false
+	elseif body.vy > 0 then
+		-- 내려가는 중: 막힌 칸이나 발판 윗면에 내려선다(걷기와 같은 땅) → 날기 끝
+		local land: number? = nil
+		local ty = math.floor(body.y / T)
+		while ty <= math.floor(ny / T) and land == nil do
+			for tx = math.floor((body.x - HALF) / T), math.floor((body.x + HALF - 1) / T) do
+				local k = P.cell(scene, tx, ty)
+				if k == "#" or (k == "=" and body.y <= ty * T) then
+					land = ty * T
+					break
+				end
+			end
+			ty += 1
+		end
+		if land ~= nil and ny >= land then
+			body.y, body.vy, body.ground, body.air, body.flying = land, 0, true, 0, nil
+		else
+			body.y, body.ground = ny, false
+		end
+	else
+		body.ground = false
+	end
+	return true
 end
 
 -- 한 걸음(dt초). 맵 아래로 떨어져 시작 자리로 돌아갔으면 "respawn"을 돌려준다.
@@ -173,7 +232,7 @@ function P.step(scene, body, input, dt: number): string?
 	if (body.grabLock or 0) > 0 then
 		body.grabLock = math.max(0, body.grabLock - dt)
 	end
-	if not body.climb and (body.grabLock or 0) <= 0 and not input.float and input.vx == nil and (input.up or (input.down and not input.jump and body.ground)) then
+	if not body.climb and not body.flying and (body.grabLock or 0) <= 0 and not input.float and input.vx == nil and (input.up or (input.down and not input.jump and body.ground)) then -- (날고 있으면 잡지 않는다 — 아래 나는 탈것)
 		local i, l = P.ladderAt(scene, body.x, body.y)
 		if l and input.up and body.y > l.top + 0.5 then
 			body.climb = i
@@ -207,6 +266,13 @@ function P.step(scene, body, input, dt: number): string?
 		end
 	end
 	input = Wind.pre(scene, body, input, dt) -- 바람 기둥을 잡고 놓는다 · 날기를 센다(2026-12-09 S698) · 튀는 구름에서 누른 뛰기를 읽는다(2026-12-13 S741)
+	if P.flyStep(scene, body, input, dt, mx, sea) then
+		if body.y > scene.h * T + G.FALL_OUT then
+			P.respawn(scene, body)
+			return "respawn"
+		end
+		return nil
+	end
 	-- body.run · body.jump = 걸음 · 뛰는 힘의 배수(패시브 — 리븐의 날랜 몸 · 살라맨더의 뜨거운 피. 없으면 1)
 	--  날개 발판으로 나는 동안(body.fly)은 그 빠르기 그대로 간다(방향을 바꾸지 못한다)
 	body.vx = if input.vx ~= nil then input.vx elseif body.fly then (body.fly.now or body.fly.vx) else mx * G.RUN * (input.speed or 1) * (body.run or 1) * (if sea then sea.run else 1)

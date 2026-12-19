@@ -37,6 +37,23 @@ local PET = {} -- 펫의 종류(free = 쿠폰 펫 — 그 밖은 로벅스 펫)
 for _, q in RIDE.pets do
 	PET[q.id] = q
 end
+-- 발밑 (x, y)에서 depth점(없으면 3 — 서버 World.grounded와 같은 3점) 안에 땅 · 발판이 없고 사다리도 아닌가(나는 탈것의 「날기」 동작 — 남의 화면은 자리만 오므로 칸으로 본다)
+RideView.FLY_CLEAR = 24 -- 날기 그림은 땅이 이만큼(점) 아래에 있을 때만 — 날개를 내리치면 끝이 발보다 24점 아래까지 내려가 낮게 뜨면 땅에 박혀 보인다(그보다 낮으면 전처럼 점프 그림) [제가 정한 것]
+function RideView.aloft(scene: any, x: number, y: number, depth: number?): boolean
+	if not scene or not scene.rows then
+		return false
+	end
+	local T, half = G.TILE, G.BOX_W / 2
+	for ty = math.floor(y / T), math.floor((y + (depth or 3)) / T) do
+		for tx = math.floor((x - half) / T), math.floor((x + half - 1) / T) do
+			local k = Physics.cell(scene, tx, ty)
+			if k == "#" or (k == "=" and y <= ty * T + 3) then -- (발판은 그 윗면이 발 위 3점까지 — 밑에서 지나가는 발판은 아니다)
+				return false
+			end
+		end
+	end
+	return Physics.ladderAt(scene, x, y) == nil
+end
 -- 로벅스 펫인가(빨아들인다 — 2026-10-22). 쿠폰 펫 · 모르는 것은 아니다
 function RideView.sucks(id: any): boolean
 	local q = PET[id]
@@ -543,7 +560,18 @@ function RideView:update(now: number, dt: number, x: number, y: number, dir: num
 	end
 	local m = MOUNT[self.rideId]
 	local clip = if air then "jump" elseif moving then "run" else "idle"
-	local f = Sprite.frameAt(self.mount.char, clip, now, clip == "jump")
+	-- 나는 탈것(2026-12-19 S804p — 달빛 그리폰): 발밑 FLY_CLEAR점 안에 땅 · 발판이 없으면 「날기」(날개를 치며 — 이어 돈다 · 그보다 낮으면 전처럼 점프 · 서기 · 달리기) ·
+	--  탄 채 대쉬 동안(dashAt ~ dashTo — boot의 rideDashTry · 남의 것은 hitLink의 RideDashed)은 「대시」(날개를 뒤로 접고 앞으로 뻗는다 — 한 번).
+	--  그 동작(과 앞 그림 _front)이 그 탈것의 그림에 있을 때만 — 없으면 전처럼
+	local clips = self.mount.char.clips
+	local t = now
+	if m.fly and clips.fly and clips.fly_front and RideView.aloft(self.scene, x, y, RideView.FLY_CLEAR) then
+		clip = "fly"
+	end
+	if self.dashTo and now < self.dashTo and clips.dash and clips.dash_front then
+		clip, t = "dash", now - (self.dashAt or now)
+	end
+	local f = Sprite.frameAt(self.mount.char, clip, t, clip == "jump" or clip == "dash")
 	self.shownClip, self.shownF = clip, f -- 지금 그린 동작 · 장(탄 채 대쉬의 잔상이 이 모습을 남긴다 — effects.luau의 rideTrail)
 	self.mount:set(clip, f, x, y, dir)
 	self.front:set(clip .. "_front", f, x, y, dir)

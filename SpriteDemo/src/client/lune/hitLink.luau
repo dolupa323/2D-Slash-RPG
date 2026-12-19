@@ -198,6 +198,9 @@ function Ops.bind(Net, d)
 		local d = (m and m.dash) or RIDE_DATA.mountDash
 		if o then
 			o.rideDashTo = state.now + d.dist / d.speed + 0.1 -- (자리가 조금 늦게 따라오는 만큼 0.1초 더)
+			if o.rv then
+				o.rv.dashAt, o.rv.dashTo = state.now, o.rideDashTo -- (그동안 탈것의 대시 동작 — rideView · 2026-12-19 S804p)
+			end
 		end
 	end)
 	-- 피했다(리븐의 날랜 몸)

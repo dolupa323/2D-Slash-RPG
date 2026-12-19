@@ -2867,6 +2867,26 @@ end
 --  몬스터가 보지 못하고(세로 SEE_Y) 근접 공격이 닿지 않는 높이에 내내 떠 있을 수 있었다. 1초마다: 발밑(near점 안)에 땅 · 발판이 없고 사다리도 아닌 채로,
 --  drop점 넘게 내려가지도 않고 max초가 지나면 바로 아래의 땅에 세우고 화면도 그리로 옮긴다(Warp). 벌은 없다 — 잘못 걸려도 발밑의 땅으로 내려설 뿐이다.
 --  보지 않는 때: 바닷속(천천히 가라앉는다) · 스킬을 쓰는 중(떠서 쓰는 스킬) · 보스가 쥐고 있다(hero.airFree — sim/lavagim.luau) · 컷신 · 쓰러짐 · 배 위 · 상점 · 옮긴 직후
+-- 나는 탈것을 탄 사람(2026-12-19 S804p — 사용자 「아예 자유롭게 날아다니는 탈것」: 달빛 그리폰 금 · 은 · 동 · ride.generated의 fly)은 보지 않는다 —
+--  탄 동안 기술을 쓰면 탈것에서 내리므로(skillOps · 화면 boot의 sendSkill) 떠서 때리지 못한다(이 검사가 막으려던 것) · 내리면 다시 본다
+--  (나는 탈것의 표는 처음 물을 때 만든다 — 이 파일은 맨 위 local이 200개에 닿아 있어 맨 위에 두지 않는다)
+function World.flyRider(s): boolean
+	local bm = s.acct and s.acct.bm
+	if s.riding ~= true or not bm or typeof(bm.mount) ~= "string" then
+		return false
+	end
+	local fly = World.FLY_MOUNT
+	if not fly then
+		fly = {}
+		for _, m in require(lune.data["ride.generated"]).mounts do
+			if m.fly then
+				fly[m.id] = true
+			end
+		end
+		World.FLY_MOUNT = fly
+	end
+	return fly[bm.mount] == true
+end
 World.HOVER = { max = 3, drop = 16, near = 3, cast = 8 } -- cast = 스킬을 쓰는 중의 한도(초 — 떠서 쓰는 스킬을 이어 써도 이만큼은 땅을 디딘다) [8은 제가 정한 것]
 -- 그 자리가 땅 위(발밑 near점 안에 막힌 칸 · 발판) · 사다리인가 → 그런가 · 바로 아래의 땅의 높이(없으면 nil — 발밑이 뚫렸다)
 function World.grounded(scene, x: number, y: number): (boolean, number?)
@@ -2925,6 +2945,10 @@ function World.hoverStep(s): boolean
 		return true
 	end
 	s.buried = nil
+	if World.flyRider(s) then
+		s.air = nil -- (나는 탈것을 탄 동안은 떠 있어도 된다 — 땅속 검사는 위에서 그대로 · 내리면 그때부터 다시 센다)
+		return false
+	end
 	local on, land = World.grounded(scene, hero.x, hero.y)
 	if on then
 		s.groundAt = World.now

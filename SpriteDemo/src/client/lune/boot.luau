@@ -535,7 +535,18 @@ state.rideDashTry = function(): boolean
 		return true
 	end
 	state.cds.rideDash = state.clock + d.cd
-	state.rideDash = { v = state.dir * d.speed, t = d.dist / d.speed } -- (내달리는 동안 탈것의 잔상 — 아래 그리는 곳의 rideTrail)
+	-- 나는 탈것으로 날고 있으면(physics P.flyStep — 2026-12-19 S804p 사용자 「공중에서 대시도되고」) 누른 쪽 여덟 방향으로(아무 쪽도 누르지 않으면 보는 쪽) · 땅에서는 전처럼 보는 쪽 가로로
+	local dx, dy = state.dir, 0
+	if body.flying then
+		local ax = Input.axis()
+		local ay = (if Input.held("down") then 1 else 0) - (if Input.held("up") or Input.held("climb") then 1 else 0)
+		if ax ~= 0 or ay ~= 0 then
+			local len = math.sqrt(ax * ax + ay * ay)
+			dx, dy = ax / len, ay / len
+		end
+	end
+	state.rideDash = { v = dx * d.speed, vy = if body.flying then dy * d.speed else nil, t = d.dist / d.speed } -- (내달리는 동안 탈것의 잔상 — 아래 그리는 곳의 rideTrail)
+	state.ride.dashAt, state.ride.dashTo = state.now, state.now + d.dist / d.speed -- (그동안 탈것의 대시 동작 — rideView · 그 동작이 있는 탈것만)
 	Net.FireServer("RideDash", body.x, body.y, state.dir)
 	return true
 end
@@ -2205,11 +2216,12 @@ local function step()
 		if state.ride and state.ride:riding() and body.climb == nil then
 			local m = RideView.MOUNT[state.ride.rideId]
 			input.speed = (m and m.speed) or RIDE_DATA.mountSpeed or 1
-			-- 탄 채 대쉬(2026-11-03 — state.rideDashTry): 보는 쪽으로 내달린다 · 그동안 떨어지지 않는다(직업 대쉬와 같다)
+			input.flyMount = m and m.fly -- 나는 탈것(2026-12-19 S804p — 달빛 그리폰: 공중에서 뛰기 = 날기 · physics P.flyStep)
+			-- 탄 채 대쉬(2026-11-03 — state.rideDashTry): 보는 쪽으로 내달린다 · 그동안 떨어지지 않는다(직업 대쉬와 같다) · 날고 있으면 누른 쪽 여덟 방향(vy)
 			local rd = state.rideDash
 			if rd then
 				local use = math.min(STEP, rd.t)
-				input = { mx = 0, vx = rd.v * use / STEP, float = true, down = false }
+				input = { mx = 0, vx = rd.v * use / STEP, vy = if rd.vy then rd.vy * use / STEP else nil, float = true, down = false, flyMount = input.flyMount, speed = input.speed }
 				rd.t -= use
 				if rd.t <= 1e-9 then
 					state.rideDash = nil
