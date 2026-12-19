@@ -422,7 +422,7 @@ function SceneView:tagList()
 		local t = self.tags[i]
 		r.frame = t.label.Frame
 		local p = t.portal
-		if p and (not self:portalOpen(p) or self.upPick ~= p) then -- (↑가 지금 잡을 문 · 간이 포탈일 때만 — boot가 upPick을 넣는다 · 2026-12-03 점검: 그 전에는 PORTAL.near 30 · 40점 안이면 떴다)
+		if t.off or (p and (not self:portalOpen(p) or self.upPick ~= p)) then -- (off = 아무도 서지 않은 랭킹 석상 자리의 이름표 — rankStatues.luau · 2026-12-19 S804j · ↑가 지금 잡을 문 · 간이 포탈일 때만 — boot가 upPick을 넣는다 · 2026-12-03 점검: 그 전에는 PORTAL.near 30 · 40점 안이면 떴다)
 			r.frame.Visible = false
 		else
 			table.insert(out, r)
@@ -488,7 +488,8 @@ function SceneView:npcNear(x: number, y: number)
 		-- 명예의 전당의 비석(순위가 새겨진 면 face가 있는 것)만 말을 걸지 않는다(순위는 비석에 새겨져 있다 — hallStones.luau).
 		--  2026-10-25 사용자 "일일기도탑 상호작용안되는데?": 전에는 그림 없는 자리(stone)를 모두 빼서 기도 탑 · 초승달 마을의 의뢰 게시판 · 사당 지하의 낡은 비석도 ↑가 듣지 않았다
 		local carved = npc.def.stone and typeof(npc.def.face) == "table"
-		if d < bestD and math.abs(npc.def.y - y) < R.y and not carved then
+		-- 아무도 서지 않은 랭킹 석상 자리(vacant — rankStatues.luau · 2026-12-19 S804j 사용자 "발판 자체를 없애자 석상만있게하자": 받침대가 없어 빈 땅이다)도 말을 걸지 않는다
+		if d < bestD and math.abs(npc.def.y - y) < R.y and not carved and not npc.vacant then
 			best, bestD = npc.def, d
 		end
 	end
