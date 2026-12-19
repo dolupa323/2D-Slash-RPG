@@ -17,6 +17,9 @@ local Format = req("ReplicatedStorage/shared/lune/ui/format")
 local pixelText = req("Client/ui/pixelText")
 local DAY = 86400
 local FROM = Invite.FROM
+-- 이벤트는 2026-12-20 S807에 닫았다(IV.off — 사용자 「그냥 친구 이벤트 닫자」). 코드는 다시 열 때를 위해 남겼으니 ① ~ ⑨는 꺼짐을 잠시 풀고 셈을 그대로 시험하고, ⑩에서 닫힘을 본다.
+local CLOSED = IV.off
+IV.off = nil
 local W = Invite.WORDS
 
 -- 계정 하나(made = 처음 캐릭터를 만든 때 · level = 그 캐릭터의 레벨) → 계정 · 영웅
@@ -54,7 +57,9 @@ do
 		expect(def ~= nil and def.rule == "event", "칭호가 칭호 목록에(이벤트 칭호) " .. t.id)
 	end
 	local e = EventTab.find("invite")
-	expect(e ~= nil and e.win == "invite", "이벤트 창의 배너 → 달빛 동행 창")
+	if not CLOSED then -- (닫혀 있으면 배너를 내보내지 않는다 — ⑩)
+		expect(e ~= nil and e.win == "invite", "이벤트 창의 배너 → 달빛 동행 창")
+	end
 	-- 창 아래 글이 거짓이 아니게: 귀환 주문서 · 물약은 경매장에 오른다 → 「모두 교환 불가」라고 적지 않는다
 	expect(not string.find(W.foot, "교환 불가"), "창 아래 글에 「모두 교환 불가」가 없다(귀환 주문서는 경매장에 오른다)")
 end
@@ -740,8 +745,29 @@ do
 	pixelText.SetTranslator(Lang.t)
 end
 
--- ---- ⑩ 배너의 글(이벤트 창 — 다섯 언어의 폭은 시험 201) ----
-do
+-- ---- ⑩ 닫힘(2026-12-20 S807): 자료가 off면 날짜와 상관없이 잇기 · 받기 · 함께 사냥 · 배너가 없다 ----
+IV.off = CLOSED
+eq(CLOSED, true, "달빛 동행은 닫혀 있다(invite.generated off = true — 2026-12-20)")
+if CLOSED then
+	eq(EventTab.find("invite"), nil, "닫힘: 이벤트 창에 「달빛 동행」 배너가 없다")
+	for _, t in { FROM - 1, FROM, FROM + 10 * DAY, Invite.TO - 1, Invite.TO, Invite.CLAIM_END - 1 } do
+		local tag = " " .. (t - FROM) / DAY
+		eq(Invite.on(t), false, "닫힘: 잇기 · 함께 사냥 없음" .. tag)
+		eq(Invite.open(t), false, "닫힘: 받기 · 이정표 없음" .. tag)
+		eq(Invite.togetherOf(true, t), nil, "닫힘: 함께 사냥 경험치 덤 없음" .. tag)
+		local fresh = account(t - 60, 1)
+		local ok, why = Invite.canLink(fresh, 501, 777, t)
+		expect(ok == false and why == "off", "닫힘: 새 계정도 이어지지 않는다" .. tag)
+		local a2, h2 = account(t - 60, 100)
+		local n, why2 = Invite.takeFresh(a2, h2, 0, 100, nil, t)
+		expect(n == 0 and why2 == "off", "닫힘: 새 친구 칸을 받지 못한다" .. tag)
+		local v = Invite.view(a2, 100, { uid = 501 }, t)
+		expect(v.on == false and v.open == false and v.canLink == false and v.ready == 0, "닫힘: 창의 판도 닫힘 · 받을 것 0" .. tag)
+	end
+end
+
+-- ---- (다시 열 때) 배너의 글(이벤트 창 — 다섯 언어의 폭은 시험 201) — 닫혀 있으면 배너가 없으니 건너뛴다 ----
+if not CLOSED then
 	local e = EventTab.find("invite")
 	expect(e and #e.spans == 2, "배너의 두 기간(초대 · 보상 받기)")
 	eq(EventTab.state(e, FROM - 1), nil, "이벤트 전에는 배너가 없다")

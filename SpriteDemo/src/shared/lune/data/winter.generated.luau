@@ -1736,28 +1736,6 @@ return {
 				pets = { "pet_chick" },
 				spans = {  },
 			},
-			{
-				id = "invite",
-				win = "invite",
-				name = "달빛 동행",
-				line = "친구 초대 — 친구가 자라면 둘 다 보상 · 함께 사냥 +20%",
-				tone = "invite",
-				icon = "menu_party",
-				art = "pets",
-				pets = { "me@run", "pal@run" },
-				spans = {
-					{
-						name = "초대",
-						from = { 2026, 12, 24 },
-						to = { 2027, 1, 27 },
-					},
-					{
-						name = "보상 받기",
-						from = { 2027, 1, 28 },
-						to = { 2027, 2, 10 },
-					},
-				},
-			},
 		},
 		tones = {
 			night = { edge = "#0E1428" },

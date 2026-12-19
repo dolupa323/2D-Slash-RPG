@@ -37,13 +37,20 @@ local function whole(v: any, lo: number, hi: number): boolean
 end
 
 -- ---------- 때 ----------
+-- 닫힌 이벤트(D.off — 2026-12-20 S807 사용자 「그냥 친구 이벤트 닫자」): 잇기 · 받기 · 함께 사냥 · 이정표 적기를 모두 하지 않는다(날짜와 상관없이)
 -- 잇기 · 함께 사냥(from 0시 ~ to 끝)
 function Invite.on(at: number?): boolean
+	if D.off then
+		return false
+	end
 	local now = at or Invite.clock()
 	return now >= Invite.FROM and now < Invite.TO
 end
 -- 받기(from 0시 ~ claimTo 끝 — 이정표도 이때까지 적는다)
 function Invite.open(at: number?): boolean
+	if D.off then
+		return false
+	end
 	local now = at or Invite.clock()
 	return now >= Invite.FROM and now < Invite.CLAIM_END
 end

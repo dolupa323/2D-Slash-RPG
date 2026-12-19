@@ -5,6 +5,7 @@
 return {
 	id = "invite1",
 	name = "달빛 동행",
+	off = true,
 	from = { 2026, 12, 24 },
 	to = { 2027, 1, 27 },
 	claimTo = { 2027, 2, 10 },
