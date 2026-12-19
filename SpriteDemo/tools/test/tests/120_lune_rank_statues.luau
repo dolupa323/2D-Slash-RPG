@@ -19,6 +19,8 @@
 --     빈 순위는 아무것도 없다(석상 · 이름표 숨김 · ↑ 말 걸기 없음 — npc.vacant · tagRec.off) · 말풍선 높이 = 석상의 키 · 숨긴 이름표는 줄을 차지하지 않는다
 --  ⑨ 2026-12-19 S804n(사용자 "너무커 그냥 다 동일크기로하고 캐릭터크기로맞추자"): 석상은 순위와 상관없이 모두 1배(주인공과 같은 크기 — FIG150 · FIG200 = 1) ·
 --     말풍선 높이 = 가장 큰 석상의 키 + 2
+--  ⑩ 2026-12-19 S804o(사용자 "발판도 다시 만들어보자" → 3판 「C인데 숫자도 색이빠져야해」): 받침대가 돌아온다 — Lv.150 · Lv.200 모두 ped200_<순위>(같은 그림 · 1배) ·
+--     석상은 받침대 윗면에 선다 · 빈 순위는 받침대만 · 말풍선 높이 = 받침대 + 가장 큰 석상 + 2 · 이웃 받침대끼리 2점 넘게 · 받침대도 문 그림을 가리지 않는다
 local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
 local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
 local ASSETS = req("ReplicatedStorage/shared/lune/data/assets.generated")
@@ -32,6 +34,15 @@ local function figSpan(n, cls) -- (그리는 돌 석상의 왼쪽 · 오른쪽 �
 		return n.x - (c.fw - c.ox) * s, n.x + c.ox * s
 	end
 	return n.x - c.ox * s, n.x + (c.fw - c.ox) * s
+end
+
+local PEDH = CHARS.chars.ped200_1 and CHARS.chars.ped200_1.oy or 0 -- (받침대 윗면의 높이 — S804o)
+local function pedSpan(n) -- (받침대의 왼쪽 · 오른쪽 끝 — 그린 그대로: dir -1)
+	local c = CHARS.chars["ped200_" .. tostring(n.statue200 or n.statue)]
+	if not c then
+		return n.x, n.x
+	end
+	return n.x - c.ox, n.x - c.ox + c.fw
 end
 
 -- ① 마을의 석상 셋
@@ -178,7 +189,14 @@ for _, sp in made do
 		pedMade += 1
 	end
 end
-eq(pedMade, 0, "받침대를 만들지 않는다(S804j 사용자 \"발판 자체를 없애자 석상만있게하자\")")
+eq(pedMade, 3, "받침대 셋 ped200_1 ~ 3(S804o 사용자 \"발판도 다시 만들어보자\" — S804j ~ S804n에는 없었다)")
+for _, sp in made do
+	expect(string.sub(sp.who, 1, 6) ~= "plinth", "예전 받침대 plinth는 쓰지 않는다(S804o — Lv.150도 ped200_<순위>)")
+	if string.sub(sp.who, 1, 7) == "ped200_" then
+		local n = statues[tonumber(string.sub(sp.who, 8))]
+		expect(n ~= nil and sp.x == n.x and sp.y == n.y and sp.dir == -1 and sp.scale == 1, ("%s: 그 순위 석상의 자리 · 땅 · 그린 그대로 · 1배"):format(sp.who))
+	end
+end
 for i = 1, 3 do
 	local v = view.npcs[i]
 	expect(v.vacant == true and v.tagRec.off == true, ("%d위: 레벨 판을 받기 전에는 빈 자리(이름표 숨김 · ↑ 말 걸기 없음)"):format(v.def.statue))
@@ -206,12 +224,12 @@ local f1, f2 = figOf(1), figOf(2)
 expect(f1 ~= nil and f1.who == "stone_mooni", "1위 = 그 사람의 직업(무니)의 돌 석상")
 expect(f2 ~= nil and f2.who == "stone_axion", "2위 = 액시온의 돌 석상")
 if f1 and statues[1] then
-	eq(f1.y, statues[1].y, "석상은 그 자리의 땅에 선다(받침대 없음 — S804j)")
+	eq(f1.y, statues[1].y - PEDH, "석상은 받침대 윗면에 선다(S804o)")
 	eq(f1.scale, 1, "Lv.150 1위 석상의 크기 = 1배 — 주인공과 같은 크기(S804n · 전에는 1.4배)")
 	eq(f1.dir, statues[1].dir or 1, "석상은 설계의 쪽을 본다")
 end
 eq(f2 and f2.scale, 1, "Lv.150 2위 석상의 크기 = 1배(S804n · 전에는 1.2배)")
-expect(figOf(3) == nil, "순위가 비면 아무것도 서지 않는다")
+expect(figOf(3) == nil, "순위가 비면 석상이 서지 않는다(받침대만 — S804o)")
 local tags = {}
 for _, v in view.npcs do
 	if v.def.statue then
@@ -268,6 +286,7 @@ if rockNpc then
 		for _, cls in CLASSES do
 			local _, r = figSpan(statues[3], cls)
 			expect(r <= rockNpc.x - c.ox, ("3위 석상(%s)과 겹치지 않는다"):format(cls))
+			expect(select(2, pedSpan(statues[3])) <= rockNpc.x - c.ox, "3위 받침대와 겹치지 않는다(S804o)")
 			minH = math.min(minH, CHARS.chars["stone_" .. cls].fh * FIG[150][3])
 		end
 		expect(rockNpc.x - c.ox + c.fw <= 832, "명예의 전당의 섬(832점까지) 안")
@@ -338,6 +357,17 @@ end
 table.sort(towns200)
 eq(#towns200, 9, "Lv.200 석상은 마을 아홉 곳(" .. table.concat(towns200, ",") .. ")")
 expect(CHARS.chars.plinth4 == nil and CHARS.chars.plinth5 == nil, "예전 Lv.200 4 · 5위 받침대(plinth4 · 5)는 빠졌다")
+do -- 새 받침대 ped200_1 ~ 5(S804o): 올라가 있다 · 다섯이 같은 크기 · 기준점 = 밑 가운데 · 석상보다 낮다
+	local c1 = CHARS.chars.ped200_1
+	for r = 1, 5 do
+		local c = CHARS.chars["ped200_" .. r]
+		expect(c ~= nil and c.clips.idle ~= nil and uploaded(c), ("받침대 ped200_%d(판이 올라가 있다)"):format(r))
+		if c and c1 then
+			expect(c.fw == c1.fw and c.fh == c1.fh and c.oy == c.fh and c.ox * 2 == c.fw, ("ped200_%d: 1위와 같은 크기 · 기준점 = 밑 가운데"):format(r))
+			expect(c.fw >= 24 and c.fw <= 32 and c.fh >= 12 and c.fh < CHARS.chars.stone_riven.fh, ("ped200_%d: %d x %d점(석상보다 낮다)"):format(r, c.fw, c.fh))
+		end
+	end
+end
 for _, cls in CLASSES do
 	local c, c0 = CHARS.chars["stone200_" .. cls], CHARS.chars["stone_" .. cls]
 	expect(c ~= nil and c.clips.idle ~= nil and uploaded(c), ("Lv.200 돌 석상 stone200_%s(판이 올라가 있다)"):format(cls))
@@ -360,7 +390,7 @@ do
 		for _, n in sc.npcs or {} do
 			if n.statue200 or n.statue then
 				local fig = if n.statue200 then Statues.FIG200[n.statue200] else Statues.FIG150[n.statue] -- (S804i — 사람도 순위의 크기)
-				local top = figH * on(fig)
+				local top = PEDH + figH * on(fig) -- (S804o — 받침대 + 석상)
 				expect(typeof(n.h) == "number" and n.h >= top and n.h <= top + 6, ("%s: %s 말풍선 높이 h %s(가장 큰 석상 %0.1f점)"):format(id, tostring(n.role), tostring(n.h), top))
 			end
 		end
@@ -391,10 +421,15 @@ do
 			end
 			checked += 1
 			expect(worst >= 0.9, ("%s: %s · %s 석상의 사람이 닿지 않는다(가장 좁을 때 %0.1f점)"):format(id, st[i - 1].id, st[i].id, worst))
+			local _, pa = pedSpan(st[i - 1])
+			local pb = pedSpan(st[i])
+			expect(pb - pa >= 2, ("%s: %s · %s 받침대 사이 2점 넘게(%0.1f점 — S804o)"):format(id, st[i - 1].id, st[i].id, pb - pa))
 		end
 		for _, n in st do
 			for _, p in sc.portals or {} do
 				if math.abs(p.y - n.y) < 4 then
+					local pl, pr = pedSpan(n)
+					expect(pr <= p.x - PORTAL.w / 2 or pl >= p.x + PORTAL.w / 2, ("%s: %s 받침대가 문 %s 그림을 가리지 않는다(S804o)"):format(id, n.id, tostring(p.to)))
 					for _, cls in CLASSES do
 						local l, r = span(n, cls)
 						expect(r <= p.x - PORTAL.w / 2 or l >= p.x + PORTAL.w / 2, ("%s: %s 석상(%s)이 문 %s 그림을 가리지 않는다"):format(id, n.id, cls, tostring(p.to)))
@@ -427,9 +462,15 @@ answer = { statues = { { name = "백오십", class = "riven" } }, statues200 = {
 asked = 0
 Statues.enter(view2)
 local fig2 = {}
+local ped2 = 0
 for _, sp in made do
-	expect(string.sub(sp.who, 1, 7) ~= "ped200_", "Lv.200 받침대를 만들지 않는다(S804j)")
+	if string.sub(sp.who, 1, 7) == "ped200_" then
+		ped2 += 1
+		local n = five[tonumber(string.sub(sp.who, 8))]
+		expect(n ~= nil and sp.x == n.x and sp.y == n.y and sp.scale == 1, ("Lv.200 %s: 그 순위의 자리 · 땅 · 1배(S804o)"):format(sp.who))
+	end
 end
+eq(ped2, 5, "Lv.200 받침대 다섯(빈 순위도 받침대는 선다 — S804o)")
 eq(table.concat(Statues.FIG200, ","), table.concat(FIG[200], ","), "Lv.200 돌 석상 = 다섯 모두 1배 — 주인공과 같은 크기(S804n — 공방 luneTab.js와 같은 수)")
 eq(table.concat(Statues.FIG150, ","), table.concat(FIG[150], ","), "Lv.150 돌 석상 = 셋 모두 1배 — 주인공과 같은 크기(S804n — 공방 luneTab.js와 같은 수)")
 expect(Statues.PED200 == nil and Statues.PED150 == nil, "받침대 크기(PED200 · PED150)는 없다(S804j)")
@@ -452,7 +493,7 @@ eq(fig2[4] and fig2[4].who, "stone200_reaper", "Lv.200 4위 = 리퍼")
 for _, rank in { 1, 2, 4 } do
 	local f, n = fig2[rank], five[rank]
 	if f then
-		eq(f.y, n.y, ("Lv.200 %d위 석상은 그 자리의 땅에 선다(받침대 없음 — S804j)"):format(rank))
+		eq(f.y, n.y - PEDH, ("Lv.200 %d위 석상은 받침대 윗면에 선다(S804o)"):format(rank))
 		eq(f.scale, Statues.FIG200[rank], ("Lv.200 %d위 석상의 크기 = 1배(S804n — 순위 · 마을의 크기와 상관없다)"):format(rank))
 		eq(f.dir, n.dir or 1, ("Lv.200 %d위 석상은 설계의 쪽을 본다"):format(rank))
 	end

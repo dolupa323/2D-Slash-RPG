@@ -1,13 +1,14 @@
 -- 마을의 랭킹 석상(2026-11-03 사용자 "마을에 랭킹 1,2,3 등 석상 만들자 말걸면 멋진말 나오고").
 --  장면의 주민 가운데 statue(순위)가 적힌 것(그림 없는 주민 — 이름표와 말만: 공방 design/town.js의 TOWNMAP.statues · 초승달 마을 명예의 전당 앞)의 자리에
---  (받침대는 없다 — 2026-12-19 S804j 사용자 "발판 자체를 없애자 석상만있게하자": 전에는 받침대 plinth1 ~ 3 · ped200_1 ~ 5 위에 섰다. 그림판에는 남아 있다)
+--  받침대 ped200_<순위>(2026-12-19 S804o 사용자 "발판도 다시 만들어보자" → Codex 3판 가운데 「C인데 숫자도 색이빠져야해」: 짙은 슬레이트 돌 · 앞판에 초승달 · 로마 숫자 I ~ V · 별 —
+--   숫자도 돌빛 · 28 x 16점 · 1배 · Lv.150(1 ~ 3위)도 같은 그림 · 공방 tools/build_lune_statue.py. S804j ~ S804n에는 받침대가 없었다 · 그 전 plinth1 ~ 3은 그림판에만 남음)를 놓고 그 윗면에
 --  Lv.150에 오른 차례로 박제된 그 사람(Net "Rank"의 statues — 서버 world.luau World.statueRows: 1위 처음 만렙 · 2 · 3위 만렙 열 사람의 기록. 레벨 판이 아니다 —
 --   2026-11-12 사용자 "석상은 150레벨때 찍은 순서대로 랭킹 1,2,3등이 박제되는거야 … 석상사람이 바뀌면 안되지")의 직업 캐릭터를 돌로 세운다: 캐릭터 그림판 stone_<직업>
 --   (2026-12-19 S804h 사용자 "석상들 진짜 석상같아야해 지금 그냥 색깔만 넣고 너무 비루하잖아" → 「시안 1판 느낌이 정확해 여기서 우리게임캐릭터 디자인이 들어가면되는거야」 →
 --   고른 C줄: 이끼 낀 돌로 깎은 그 직업 — Codex 그림을 점으로 옮긴 것 · 공방 tools/build_lune_statue.py. 전에는 서 있는 첫 장을 돌 다섯 색으로 다시 칠한 것뿐이었다).
 --   사람은 주인공 · 맵과 같은 점의 그림(2026-12-19 S804h 사용자 "근데 그림채가 약간 우리개임이랑 안맞는데?": 전에 쓴 두 배 촘촘한 점은 1080p에서 2 ~ 3화소로 따로 놀았다)을
 --   주인공과 같은 1배로 그린다(S804n 사용자 "너무커 그냥 다 동일크기로하고 캐릭터크기로맞추자" — S804i ~ S804m에는 순위의 크기: FIG150 · FIG200) · 기준점 = 두 발의 가운데.
---  석상은 그 자리의 땅에 두 발로 선다(기준점 = 두 발의 가운데).
+--  석상은 받침대 윗면에 두 발로 선다(기준점 = 두 발의 가운데 = 받침대 한가운데). 순위가 비면 받침대만 선다(이름표 · 말 걸기는 숨김 — 제가 정한 것).
 --  이름표 = 「레벨 n위 그 사람의 이름」. 순위가 비면 아무것도 서지 않는다 — 이름표도 숨기고 ↑로 말도 걸리지 않는다(S804j — 받침대가 없어 빈 땅에 이름표만 뜨므로 · 제가 정한 것:
 --   npc.vacant · tagRec.off → sceneView npcNear · tagList). 들어설 때 받고 REFRESH초마다 다시 받는다.
 --  층 = 맵 틀 안 포탈 그림 위 · 주민 · 몬스터 · 캐릭터 뒤(맵의 소품처럼 — 사람을 가리지 않는다). 자리 · 돌의 색 · 바라보는 쪽은 제가 정한 것
@@ -41,7 +42,7 @@ RankStatues.FIG200 = { 1, 1, 1, 1, 1 }
 RankStatues.FIG150 = { 1, 1, 1 } -- Lv.150 돌 석상(1 · 2 · 3위 — S804n 모두 1배 · S804i ~ S804m 1.4 · 1.2 · 1)
 
 local layer: Frame? = nil
-local list = {} -- { npc, n, who = 지금 세운 직업, figure = 돌 석상, name, rank, fscale = 사람을 그리는 크기, z = 석상의 층, rows = 받는 줄의 이름 }
+local list = {} -- { npc, n, base = 받침대, top = 받침대 윗면의 높이(발밑에서), who = 지금 세운 직업, figure = 돌 석상, name, rank, fscale = 사람을 그리는 크기, z = 석상의 층, rows = 받는 줄의 이름 }
 local gen = 0
 local nextFetch = 0
 
@@ -76,13 +77,21 @@ function RankStatues.enter(view)
 		-- Lv.200의 층: 5위가 맨 뒤 2 → 1위가 맨 앞 10
 		local fscale = Sprite.sizeOn((if is200 then RankStatues.FIG200 else RankStatues.FIG150)[rank] or 1) -- 돌 석상(S804n — 모두 주인공과 같은 1배 · 한 점이 정수 화소)
 		local zb = if is200 then (5 - math.clamp(rank, 1, 5)) * 2 + 1 else 1
+		-- 받침대(S804o — Lv.150 · Lv.200 같은 그림 ped200_<순위> · 1배 · 바로 위의 층에 제 석상)
+		local key = "ped200_" .. tostring(rank)
+		local c = CHARS.chars[key]
+		local base = nil
+		if c then
+			base = Sprite.new(layer :: Frame, key, zb)
+			base:set("idle", 1, n.x, n.y, -1, Sprite.sizeOn(1)) -- (-1 = 그린 그대로 — 캐릭터 그림판은 왼쪽을 보는 그림이라 1이면 뒤집는다)
+		end
 		local rec = npc.tagRec
 		npc.vacant = true -- (그 사람을 받기 전 · 순위가 비면 이름표를 숨기고 ↑로 말도 걸리지 않는다 — stand가 바꾼다)
 		if rec then
 			rec.off = true
 		end
 		local dy0 = if rec then rec.dy - (if typeof(n.tagRow) == "number" then n.tagRow * Layout.TAG.h else 0) else 0 -- (첫 줄의 자리 — Lv.200은 줄을 매 화면 센다)
-		table.insert(list, { npc = npc, n = n, rank = rank, fscale = fscale, z = zb + 1, rows = if is200 then "statues200" else "statues", rec = if is200 then rec else nil, dy0 = dy0 })
+		table.insert(list, { npc = npc, n = n, base = base, top = if c then c.oy * Sprite.sizeOn(1) else 0, rank = rank, fscale = fscale, z = zb + 1, rows = if is200 then "statues200" else "statues", rec = if is200 then rec else nil, dy0 = dy0 })
 	end
 	nextFetch = 0
 end
@@ -114,7 +123,7 @@ local function stand(s, row)
 		if who and layer then
 			local n = s.n
 			s.figure = Sprite.new(layer, who, s.z or 2)
-			s.figure:set("idle", 1, n.x, n.y, n.dir or 1, s.fscale) -- 그 자리의 땅에 두 발로 선다(두 발의 가운데 = 자리)
+			s.figure:set("idle", 1, n.x, n.y - (s.top or 0), n.dir or 1, s.fscale) -- 받침대의 윗면에 두 발로 선다(두 발의 가운데가 받침대 한가운데 — S804o)
 		end
 	end
 	s.npc.vacant = who == nil -- (빈 순위: 이름표 · ↑ 말 걸기 없음 — S804j)
