@@ -565,7 +565,7 @@ return {
 			free = "top200",
 			line = "Lv.200 1등(가장 먼저 Lv.200에 오른 사람)의 선물 — 로벅스 탈것과 같은 빠르기 · 탄 채 대쉬",
 			dash = { speed = 360, dist = 120, cd = 0.8, every = 0.075, life = 0.36, alpha = 0.45 },
-			fly = { rise = 110, sink = 140, top = 64 },
+			fly = { rise = 110, sink = 140, top = 80 },
 			seat = { dx = 5, dy = -34 },
 			bob = {
 				idle = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
@@ -588,7 +588,7 @@ return {
 			free = "top200_2",
 			line = "Lv.200 2등(두 번째로 Lv.200에 오른 사람)의 선물 — 로벅스 탈것과 같은 빠르기 · 탄 채 대쉬",
 			dash = { speed = 360, dist = 120, cd = 0.8, every = 0.075, life = 0.36, alpha = 0.45 },
-			fly = { rise = 110, sink = 140, top = 64 },
+			fly = { rise = 110, sink = 140, top = 80 },
 			seat = { dx = 5, dy = -34 },
 			bob = {
 				idle = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
@@ -611,7 +611,7 @@ return {
 			free = "top200_3",
 			line = "Lv.200 3등(세 번째로 Lv.200에 오른 사람)의 선물 — 로벅스 탈것과 같은 빠르기 · 탄 채 대쉬",
 			dash = { speed = 360, dist = 120, cd = 0.8, every = 0.075, life = 0.36, alpha = 0.45 },
-			fly = { rise = 110, sink = 140, top = 64 },
+			fly = { rise = 110, sink = 140, top = 80 },
 			seat = { dx = 5, dy = -34 },
 			bob = {
 				idle = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
@@ -671,5 +671,5 @@ return {
 	riderSize = 1,
 	mountSpeed = 1.3,
 	mountDash = { speed = 360, dist = 120, cd = 0.8, every = 0.075, life = 0.36, alpha = 0.45 },
-	mountFly = { rise = 110, sink = 140, top = 64 },
+	mountFly = { rise = 110, sink = 140, top = 80 },
 }

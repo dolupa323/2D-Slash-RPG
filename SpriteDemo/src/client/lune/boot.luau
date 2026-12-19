@@ -2656,7 +2656,15 @@ local function draw(dt: number)
 		local hex, a = Cine.lookAt(state.sceneKey, active)
 		CineView.setLook(if hex then Color3.fromHex(hex) else nil, a)
 	end
-	state.view:update(body.x, body.y, state.now, body.ground, body.lift ~= nil) -- (바람 기둥을 타는 동안은 위를 넓게 — 2026-12-09 S698)
+	-- 나는 탈것을 탄 동안(2026-12-20 S810): 탄 영웅이 높이 앉은 만큼 카메라의 위 여유를 늘리고 · 날고 있으면 늘 부드럽게 따라간다(sceneView SceneView:update)
+	local seatUp = 0
+	if state.ride and state.ride:riding() and body.climb == nil then
+		local m = RideView.MOUNT[state.ride.rideId]
+		if m and m.fly and m.seat then
+			seatUp = math.max(0, -(m.seat.dy or 0))
+		end
+	end
+	state.view:update(body.x, body.y, state.now, body.ground, body.lift ~= nil, body.flying == true, seatUp) -- (바람 기둥을 타는 동안은 위를 넓게 — 2026-12-09 S698)
 	HallStones.update()
 	require(script.Parent.rankStatues).update()
 	-- 스마트폰의 상호작용 단추가 지금 할 일: 떨어진 물건 → 문 → 주민의 차례로 가까운 것

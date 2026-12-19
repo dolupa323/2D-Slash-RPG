@@ -206,3 +206,109 @@ tv:update(100, 200, 1, true, false)
 tv:update(100, 120, 1.1, false, false)
 expect(tv.topFill == nil and tv.liftF == nil, "층이 있는 맵(" .. tallKey .. ")은 전의 세로 카메라 그대로(채움 없음)")
 tv:destroy()
+
+-- ⑥ 나는 탈것 「달빛 그리폰」(2026-12-20 S810 — 사용자 「날때 카메라 이동 이상하고」): 탄 영웅은 몸의 기준점보다 seatUp(34)점 높이 앉는다
+--  · 층이 없는 맵: 가장 높이(fly.top) 날아 떠 있어도 · 오르는 동안에도 발밑(몸)이 화면 위끝에서 CAM_TOP_HARD + 34점 아래(탄 사람의 머리가 화면 안)
+--  · 층이 있는 맵: 날고 있으면 땅에서처럼 늘 따라간다 — 오르는 동안 카메라가 한 장도 서 있지 않는다(전에는 위 48점 안에서는 서 있다가 넘으면 14로 몰아 따라감) ·
+--    한 장에 6점 넘게 튀지 않는다 · 떠 있으면 1초 안에 발이 화면의 땅 줄(Kit.GROUND)로 · 맨 위까지 올라도 탄 사람의 머리가 화면 안(fly.top 80 − 카메라 0 ≥ 34 + 46)
+do
+	local RIDE = g.sreq("ReplicatedStorage/shared/lune/data/ride.generated")
+	local m = nil
+	for _, q in RIDE.mounts do
+		if q.id == "mount_top200_griffin" then
+			m = q
+		end
+	end
+	local FM, UP = m.fly, -m.seat.dy
+	eq(UP, 34, "그리폰에 탄 영웅은 몸보다 34점 높이 앉는다(seat.dy)")
+	expect(FM.top - 0 >= UP + 46, ("층이 있는 맵의 맨 위(카메라 0)에서도 탄 사람의 머리가 화면 안 — top %d ≥ %d"):format(FM.top, UP + 46))
+	-- 층이 없는 맵 모두: 땅에서 날아올라 맨 위(top)에서 2초 떠 있다가 내려온다
+	local badFlat, first = 0, nil
+	for _, key in keys do
+		local scene = SCENES.scenes[key]
+		local v = SceneView.new(VIEW, key, scene, OVER)
+		local base = G.GROUND_Y - Kit.GROUND - (scene.camUp or 0)
+		local x, clock, y = math.min(scene.w * G.TILE / 2, 200), 0, base + Kit.GROUND
+		local worst = math.huge
+		local function f(flying: boolean, ground: boolean)
+			clock += 1 / 60
+			v:update(x, y, clock, ground, false, flying, UP)
+			worst = math.min(worst, y - v.camY)
+		end
+		for _ = 1, 30 do
+			f(false, true)
+		end
+		while y > FM.top do
+			y = math.max(FM.top, y - FM.rise / 60)
+			f(true, false)
+		end
+		for _ = 1, 120 do
+			f(true, false)
+		end
+		local hover = y - v.camY
+		while y < base + Kit.GROUND do
+			y = math.min(base + Kit.GROUND, y + FM.sink / 60)
+			f(true, false)
+		end
+		for _ = 1, 180 do
+			f(false, true)
+		end
+		if worst < HARD + UP - 1 or hover < TOP + UP - 1 or v.camY ~= base then
+			badFlat += 1
+			first = first or ("%s(가장 위 %.0f · 떠 있을 때 %.0f · 끝 %s)"):format(key, worst, hover, tostring(v.camY == base))
+		end
+		v:destroy()
+	end
+	expect(badFlat == 0, ("층이 없는 맵 %d곳: 날아도 탄 사람의 머리가 화면 안 · 떠 있으면 발밑이 위끝에서 %d점 · 내려오면 제자리(어긋난 곳 %d — 처음 %s)"):format(#keys, TOP + UP, badFlat, tostring(first)))
+	-- 층이 있는 맵 모두: 바닥 가까이에서 날아올라 맨 위까지 · 1초 떠 있기 · 내려오기
+	local tallN, badTall, firstT = 0, 0, nil
+	for key, scene in SCENES.scenes do
+		if scene.tall then
+			tallN += 1
+			local v = SceneView.new(VIEW, key, scene, OVER)
+			local clock, y = 0, scene.h * G.TILE - 2 * G.TILE
+			local still, jump, worst, why = 0, 0, math.huge, nil
+			local function f(flying: boolean, ground: boolean)
+				clock += 1 / 60
+				local before = v.camY
+				v:update(200, y, clock, ground, false, flying, UP)
+				if clock > 1.5 / 60 then
+					jump = math.max(jump, math.abs(v.camY - before)) -- (첫 장은 카메라가 처음 자리를 잡는다)
+				end
+				worst = math.min(worst, y - v.camY)
+				return v.camY ~= before
+			end
+			for _ = 1, 60 do
+				f(false, true)
+			end
+			local rising, bottom = 0, v.camY -- (bottom = 바닥 가까이에서 선 카메라 — 맵의 아래끝에 막혀 있을 수 있다)
+			while y > FM.top do
+				y = math.max(FM.top, y - FM.rise / 60)
+				rising += 1
+				local moved = f(true, false)
+				if rising > 20 and y - Kit.GROUND > 20 and y - Kit.GROUND < bottom - 20 and not moved then
+					still += 1 -- (오르는 동안 카메라가 서 있던 장 — 맵의 맨 위(카메라 0) · 아래끝에 막힌 동안은 빼고)
+				end
+			end
+			for _ = 1, 60 do
+				f(true, false)
+			end
+			local hoverFeet = y - v.camY
+			if still > 0 then
+				why = "오르는 동안 카메라가 서 있던 장 " .. still
+			elseif jump > 6 then
+				why = "한 장에 카메라가 " .. jump .. "점 튐"
+			elseif worst < UP + 46 then
+				why = ("탄 사람의 머리가 화면 위로 잘림(발 %d)"):format(worst)
+			elseif v.camY > 0 and math.abs(hoverFeet - Kit.GROUND) > 1 then
+				why = ("떠 있는데 발이 땅 줄(%d)에 오지 않음 — %d"):format(Kit.GROUND, hoverFeet)
+			end
+			if why then
+				badTall += 1
+				firstT = firstT or (key .. ": " .. why)
+			end
+			v:destroy()
+		end
+	end
+	expect(tallN > 0 and badTall == 0, ("층이 있는 맵 %d곳: 날면 늘 부드럽게 따라가고 탄 사람의 머리가 화면 안(어긋난 곳 %d — 처음 %s)"):format(tallN, badTall, tostring(firstT)))
+end

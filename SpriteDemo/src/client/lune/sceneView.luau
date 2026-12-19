@@ -248,7 +248,13 @@ local CAM_JUMP, CAM_RATE, CAM_EDGE = 24, 12, 28
 --  CAM_TOP = 층이 있는 맵의 공중 여유와 같은 48점 · 따라가는 빠르기도 같다(오를 때 14 · 돌아올 때 7) · 늦어도 발밑은 CAM_TOP_HARD점 아래(머리가 화면 안 — 머리 위 글이 46점).
 --  장면(camOverride — 퀘스트 연출)에서는 따라가지 않는다. 숫자는 제가 정한 것
 local CAM_TOP, CAM_TOP_HARD = 48, 40
-function SceneView:update(heroX: number, heroY: number, clock: number, grounded: boolean?, lookUp: boolean?)
+-- 나는 탈것(2026-12-20 S810 — 사용자 「날때 카메라 이동 이상하고」):
+--  seatUp = 탄 영웅이 몸의 기준점보다 높이 앉은 점(달빛 그리폰 34 — ride.generated seat.dy) → 위의 여유(CAM_TOP · CAM_TOP_HARD · 층이 있는 맵의 48)에 더한다.
+--   전에는 걷는 영웅의 여유만 봐서, 그리폰을 타고 오르면 탄 사람의 머리(발 위 약 80점)가 화면 위로 26점쯤 잘린 채 따라갔다.
+--  flying = 날고 있는 동안(physics body.flying): 층이 있는 맵에서는 땅을 걸을 때처럼 발을 화면의 같은 줄(Kit.GROUND)에 두고 늘 부드럽게(7) 따라간다.
+--   전에는 위 48 · 아래 36점 안에서는 카메라가 서 있다가, 넘으면 14로 몰아 따라갔다(오르내릴 때마다 멈췄다 밀렸다). 숫자는 제가 정한 것
+function SceneView:update(heroX: number, heroY: number, clock: number, grounded: boolean?, lookUp: boolean?, flying: boolean?, seatUp: number?)
+	local up = math.max(0, seatUp or 0)
 	local want = self.camOverride or (heroX + (self.camLead or 0)) -- camLead = 달리는 쪽으로 앞당김(루돌프 레이싱 — raceView.luau가 부드럽게 바꾼다 · 2026-12-08 S680)
 	local cdt = if self.camClock then math.clamp(clock - self.camClock, 0, 0.1) else 0
 	self.camClock = clock
@@ -269,11 +275,11 @@ function SceneView:update(heroX: number, heroY: number, clock: number, grounded:
 	local cy = G.GROUND_Y - Kit.GROUND - (self.scene.camUp or 0) -- camUp = 그 맵의 카메라를 아래로(2026-11-06 끓는 분화구 속 — 커진 용암 거인이 머리까지 보이게 · 공방 maps.js)
 	local cy0, lift = cy, 0 -- 층이 없는 맵: cy0 = 늘 그 자리 · lift = 위로 따라간 점(위의 CAM_TOP)
 	if not self.scene.tall then
-		local want = if self.camOverride then 0 else math.max(0, cy0 + CAM_TOP - heroY)
+		local want = if self.camOverride then 0 else math.max(0, cy0 + CAM_TOP + up - heroY)
 		local f = self.liftF or 0
 		f += (want - f) * math.min(1, cdt * (if want > f then 14 else 7))
 		if not self.camOverride then
-			f = math.max(f, cy0 + CAM_TOP_HARD - heroY)
+			f = math.max(f, cy0 + CAM_TOP_HARD + up - heroY)
 		end
 		if want == 0 and f < 0.5 then
 			f = 0
@@ -290,17 +296,17 @@ function SceneView:update(heroX: number, heroY: number, clock: number, grounded:
 			self.camYf = math.clamp(heroY - Kit.GROUND, 0, top)
 		end
 		local want = self.camYf
-		if grounded then
-			want = heroY - Kit.GROUND
+		if grounded or flying then
+			want = heroY - Kit.GROUND -- (날고 있어도 — S810)
 		elseif lookUp then
 			want = heroY - (G.VIEW_H - 64) -- 바람 기둥을 타고 오르는 중(2026-12-09 S698): 발밑을 화면 아래 64점에 — 오를 데(위)를 넓게 본다
 		elseif heroY - self.camYf > G.VIEW_H - 36 then
 			want = heroY - (G.VIEW_H - 36)
-		elseif heroY - self.camYf < 48 then
-			want = heroY - 48
+		elseif heroY - self.camYf < 48 + up then
+			want = heroY - 48 - up
 		end
 		want = math.clamp(want, 0, top)
-		self.camYf += (want - self.camYf) * math.min(1, dt * (if grounded then 7 else 14))
+		self.camYf += (want - self.camYf) * math.min(1, dt * (if grounded or flying then 7 else 14))
 		cy = round(self.camYf)
 	end
 	self.camX, self.camY = cx, cy
