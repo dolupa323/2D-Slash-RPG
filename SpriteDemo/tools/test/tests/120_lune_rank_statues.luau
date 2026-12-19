@@ -269,7 +269,7 @@ if rockNpc then
 			minH = math.min(minH, CHARS.chars["stone_" .. cls].fh * FIG[150][3])
 		end
 		expect(rockNpc.x - c.ox + c.fw <= 832, "명예의 전당의 섬(832점까지) 안")
-		expect(c.fh < minH * 0.75, "석상보다 훨씬 낮다")
+		expect(c.fh <= minH * 0.8, "석상보다 훨씬 낮다(가장 작은 석상의 0.8배 아래 — S804k 외곽선을 지워 석상이 한 점씩 작아졌다)")
 	end
 	expect(rockNpc.tagRow == 1, "이름표는 한 줄 아래(3위의 이름표와 겹치지 않게)")
 	-- rankStatues가 그 자리에 돌을 그린다 · 순위가 바뀌어도 건드리지 않는다
