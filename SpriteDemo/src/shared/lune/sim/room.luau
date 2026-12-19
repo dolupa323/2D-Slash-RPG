@@ -3182,16 +3182,25 @@ function Room:kitAfter(hero, landed, x: number, y: number, sweep, power: number,
 		local function throw(target, dmg: number, i: number, fromX: number, fromY: number)
 			local marked = self:poisoned(hero, target) -- 잔영 폭발: 중독된 적에게 +(2026-12-15 S774 — 그 전: 표식이 있는 적에게)
 			local hit = dmg * (if marked then 1 + fast.marked * fastS else 1)
+			-- killed = 잔영 · 그 표식이 마무리했을 때(종결의 쿨타임이 돌아온다 — 2026-12-19 S804q 점검: 디스코드 버그・제보 「리븐종결스킬」 12-10 "가끔 한방컷 내도 쿨이 돌아요" ·
+			--  그 전에는 베기 · 분신의 표식만 넘기고 잔영의 것은 넘기지 않아, 종결 뒤 잔영이나 잔영의 표식이 쓰러뜨리면 쿨타임이 그대로 돌았다)
+			local killed = opts and opts.killed
 			self:proc(hero, target, hit, "star", fromX, fromY, mates, out, { i = i, up = bits })
+			if killed and not alive(target) then
+				killed(target)
+			end
 			if alive(target) and Kit.level(hero, "core") > 0 then
-				self:mark(hero, target, out, hit)
+				self:mark(hero, target, out, hit, killed)
 			end
 			if thirdS > 0 then
 				local nextOne = self:nearestMob(target.x, target.y, third.range, target)
 				if nextOne then
 					self:proc(hero, nextOne, hit * third.share * thirdS, "star", target.x, target.y - 10, mates, out, { i = i, hop = true, up = bits })
+					if killed and not alive(nextOne) then
+						killed(nextOne)
+					end
 					if alive(nextOne) and Kit.level(hero, "core") > 0 then
-						self:mark(hero, nextOne, out, hit * third.share * thirdS)
+						self:mark(hero, nextOne, out, hit * third.share * thirdS, killed)
 					end
 				end
 			end

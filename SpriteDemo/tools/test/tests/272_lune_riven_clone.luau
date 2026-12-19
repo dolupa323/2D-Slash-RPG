@@ -155,6 +155,26 @@ do
 	end
 end
 
+-- ⑤-2 잔영 베기(rv_star)가 마무리해도 종결의 쿨타임이 돌아온다(2026-12-19 S804q — 디스코드 버그・제보 「리븐종결스킬」 12-10 "가끔 한방컷 내도 쿨이 돌아요":
+--  그 전에는 Room:kitAfter의 잔영 · 잔영의 표식에 killed를 넘기지 않았다)
+do
+	local h = hero({ rv_execute = 15, rv_star = 10 })
+	if not Kit.firing(h) then
+		Kit.toggle(h)
+	end
+	expect(Kit.firing(h), "잔영 베기를 켰다")
+	local room, foe = Caster.makeDry(X + 14, Y)
+	room.rng = { NextNumber = function() return 0 end } -- (잔영이 늘 나온다)
+	foe.hp = 1
+	local out = { hits = {}, kills = {} }
+	local n = 0
+	room:kitAfter(h, { { mob = foe, dmg = 1000 } }, h.x, h.y, nil, 1, nil, out, { mark = true, id = "rv_execute", killed = function()
+		n += 1
+	end })
+	expect(foe.hp <= 0, "잔영이 쓰러뜨렸다")
+	eq(n, 1, "잔영이 마무리하면 종결의 쿨타임을 돌려주는 것(killed)을 부른다")
+end
+
 -- ⑥ 친 뒤에 내가 쓰러지면 분신의 타는 나가지 않는다
 do
 	local h = hero({ rv_clone = 10 })
