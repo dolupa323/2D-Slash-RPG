@@ -14,6 +14,21 @@ local Cash = req("ReplicatedStorage/shared/lune/sim/cash")
 local Items = req("ReplicatedStorage/shared/lune/sim/items")
 local R, W = CH.rules, CH.words
 
+-- ---------- ⓪ 아이콘(2026-12-20 S808 사용자 「왜 어드민 기능에서 왜 의자 안줘?」): 가방 「캐시」 탭의 칸 = q.icon(chair_<그림 이름>) ----------
+--  만월 왕좌 셋은 이름표(chair_top200_throne*)와 그림 이름(throne*)이 달라, 이름표로 찾던 칸이 빈칸이었다
+do
+	local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
+	MOCK("Client/modules/ui/pixelText", req("Client/ui/pixelText")) -- (화면 틀 ui.luau가 찾는 길 — 110_lune_thiefboss와 같은 꼴)
+	local ItemCell = req("Client/lune/ui/itemCell")
+	for _, q in CH.list do
+		local name = ItemCell.icon({ ride = q.id, kind = "chair" })
+		eq(name, q.icon, q.id .. ": 가방 칸의 아이콘 이름 = 자료의 icon")
+		expect(KIT.parts.icons.icons[name] ~= nil, q.id .. ": 18점 아이콘 시트에 " .. tostring(name))
+		expect(KIT.parts.pics.icons[name] ~= nil, q.id .. ": 24점 그림 판에 " .. tostring(name))
+	end
+	eq(ItemCell.icon({ ride = "chair_top200_throne", kind = "chair" }), "chair_throne", "황금 만월 왕좌의 칸 = chair_throne 그림")
+end
+
 -- ---------- ① 자료 ----------
 -- (2026-12-19 S804f: Lv.200 1 ~ 3등의 「만월 왕좌」 금 · 은 · 동(free top200 · top200_2 · top200_3)이 더해졌다 — 상자 · 상점에서 나오지 않고 경매장 물건도 없다(팔 수 없다) · 시험 299)
 local FREE = { chair_top200_throne = "top200", chair_top200_throne_s = "top200_2", chair_top200_throne_b = "top200_3" }

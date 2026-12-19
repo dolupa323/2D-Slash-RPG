@@ -7,6 +7,7 @@ return {
 	list = {
 		{
 			id = "chair_teacup",
+			icon = "chair_teacup",
 			name = "큰 찻잔",
 			grade = "rare",
 			line = "찻주전자에서 민트 김이 피어오른다",
@@ -43,6 +44,7 @@ return {
 		},
 		{
 			id = "chair_caravan",
+			icon = "chair_caravan",
 			name = "여행 마차",
 			grade = "rare",
 			line = "창과 지붕의 토끼가 눈을 깜박인다",
@@ -72,6 +74,7 @@ return {
 		},
 		{
 			id = "chair_teddy",
+			icon = "chair_teddy",
 			name = "잠꾸러기 곰 인형",
 			grade = "rare",
 			line = "곰 인형이 숨 쉬듯 오르내린다",
@@ -123,6 +126,7 @@ return {
 		},
 		{
 			id = "chair_mushroom",
+			icon = "chair_mushroom",
 			name = "버섯 그네",
 			grade = "rare",
 			line = "버섯 갓에 매단 그네가 흔들린다",
@@ -175,6 +179,7 @@ return {
 		},
 		{
 			id = "chair_pond",
+			icon = "chair_pond",
 			name = "연못 연잎",
 			grade = "rare",
 			line = "연잎 옆 개구리가 눈을 깜박인다",
@@ -202,6 +207,7 @@ return {
 		},
 		{
 			id = "chair_campfire",
+			icon = "chair_campfire",
 			name = "모닥불 통나무",
 			grade = "rare",
 			line = "분홍 모닥불 곁에서 여우가 잔다",
@@ -257,6 +263,7 @@ return {
 		},
 		{
 			id = "chair_boat",
+			icon = "chair_boat",
 			name = "작은 나룻배",
 			grade = "rare",
 			line = "물결을 따라 배가 흔들린다",
@@ -313,6 +320,7 @@ return {
 		},
 		{
 			id = "chair_hourglass",
+			icon = "chair_hourglass",
 			name = "모래시계",
 			grade = "rare",
 			line = "위 유리에서 모래가 흘러내린다",
@@ -338,6 +346,7 @@ return {
 		},
 		{
 			id = "chair_globe",
+			icon = "chair_globe",
 			name = "스노글로브",
 			grade = "epic",
 			line = "유리 안에 눈이 내린다",
@@ -378,6 +387,7 @@ return {
 		},
 		{
 			id = "chair_study",
+			icon = "chair_study",
 			name = "마법사의 서재",
 			grade = "epic",
 			line = "촛불이 흔들리는 안락의자",
@@ -409,6 +419,7 @@ return {
 		},
 		{
 			id = "chair_moon",
+			icon = "chair_moon",
 			name = "초승달",
 			grade = "epic",
 			line = "사슬에 매달린 달이 흔들린다",
@@ -459,6 +470,7 @@ return {
 		},
 		{
 			id = "chair_piano",
+			icon = "chair_piano",
 			name = "그랜드 피아노",
 			grade = "epic",
 			line = "열린 뚜껑 위로 음표가 떠오른다",
@@ -514,6 +526,7 @@ return {
 		},
 		{
 			id = "chair_book",
+			icon = "chair_book",
 			name = "펼친 동화책",
 			grade = "epic",
 			line = "종이새가 날갯짓하며 맴돈다",
@@ -540,6 +553,7 @@ return {
 		},
 		{
 			id = "chair_cake",
+			icon = "chair_cake",
 			name = "생일 케이크",
 			grade = "epic",
 			line = "초 세 개의 불꽃이 흔들린다",
@@ -592,6 +606,7 @@ return {
 		},
 		{
 			id = "chair_board",
+			icon = "chair_board",
 			name = "모험가 전광판",
 			grade = "unique",
 			line = "판에 레벨과 전투력이 뜬다",
@@ -642,6 +657,7 @@ return {
 		},
 		{
 			id = "chair_comic",
+			icon = "chair_comic",
 			name = "만화 액자",
 			grade = "unique",
 			line = "앉을 때 적은 대사가 말풍선에 뜬다",
@@ -673,6 +689,7 @@ return {
 		},
 		{
 			id = "chair_observatory",
+			icon = "chair_observatory",
 			name = "별 보는 천문대",
 			grade = "unique",
 			line = "별똥별이 지나가는 발코니",
@@ -715,6 +732,7 @@ return {
 		},
 		{
 			id = "chair_train",
+			icon = "chair_train",
 			name = "달빛 열차",
 			grade = "unique",
 			line = "굴뚝에서 달 모양 연기가 오른다",
@@ -755,6 +773,7 @@ return {
 		},
 		{
 			id = "chair_carousel",
+			icon = "chair_carousel",
 			name = "달빛 회전목마",
 			grade = "legendary",
 			line = "네 명이 같이 앉는 회전목마",
@@ -904,6 +923,7 @@ return {
 		},
 		{
 			id = "chair_balloon",
+			icon = "chair_balloon",
 			name = "달빛 열기구",
 			grade = "legendary",
 			line = "열기구가 천천히 떠올랐다 내려온다",
@@ -955,6 +975,7 @@ return {
 		},
 		{
 			id = "chair_top200_throne",
+			icon = "chair_throne",
 			name = "황금 만월 왕좌",
 			grade = "legendary",
 			line = "보름달을 등진 대리석 왕좌 — Lv.200 1등(가장 먼저 오른 사람)의 것",
@@ -999,6 +1020,7 @@ return {
 		},
 		{
 			id = "chair_top200_throne_s",
+			icon = "chair_throne_s",
 			name = "실버 만월 왕좌",
 			grade = "legendary",
 			line = "은빛 테의 보름달을 등진 대리석 왕좌 — Lv.200 2등의 것",
@@ -1043,6 +1065,7 @@ return {
 		},
 		{
 			id = "chair_top200_throne_b",
+			icon = "chair_throne_b",
 			name = "동색 만월 왕좌",
 			grade = "legendary",
 			line = "구릿빛 테의 보름달을 등진 대리석 왕좌 — Lv.200 3등의 것",

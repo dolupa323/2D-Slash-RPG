@@ -13,6 +13,12 @@ local Ui = require(script.Parent.ui)
 local C = Ui.COLOR
 local D = Items.data
 local ICONS = KIT.parts.icons.icons
+-- 의자의 아이콘 이름 = chair_<그림 이름>(공방 chair_icons.py): 의자 상자의 20개는 이름표와 같지만 Lv.200 만월 왕좌 셋은
+--  이름표 chair_top200_throne* · 그림 throne*이다(2026-12-20 S808 사용자 「왜 어드민 기능에서 왜 의자 안줘?」 — 가방 「캐시」 탭의 왕좌 칸이 빈칸이었다)
+local CHAIR_ICON = {}
+for _, q in require(lune.data["chair.generated"]).list do
+	CHAIR_ICON[q.id] = q.icon
+end
 
 local ItemCell = {}
 -- 칸의 한 변(화면 틀의 배율을 따른다 — 1080p에서 50). 창을 지을 때마다 다시 묻는다
@@ -58,7 +64,7 @@ function ItemCell.icon(it): string
 			return "bm_bubblebox" -- 말풍선 꾸밈(2026-11-07): 말풍선 상자의 그림
 		end
 		if it.kind == "chair" then
-			return it.ride -- 의자(2026-12-18 S799): 그 의자의 아이콘(chair_<이름> — 공방 chair_icons.py)
+			return CHAIR_ICON[it.ride] or it.ride -- 의자(2026-12-18 S799): 그 의자의 아이콘(chair_<그림 이름> — 공방 chair_icons.py)
 		end
 		if it.kind == "ntag" then
 			return "bm_ntagbox" -- 이름표 테두리(2026-11-10): 이름표 테두리 상자의 그림
