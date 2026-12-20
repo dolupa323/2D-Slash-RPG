@@ -161,7 +161,7 @@ end
 --  화면 틀의 배율이 바뀌면(창 크기가 달라지면) 크기를 다시 맞춘다
 local worldIcons = setmetatable({}, { __mode = "k" }) -- [그림] = { x, y, s }
 local function fitWorldIcon(label: ImageLabel, at)
-	local side = PARTS.icons.size * Stage.ratio
+	local side = (at.dots or PARTS.icons.size) * Stage.ratio -- (dots = 그 그림을 몇 도트로 그리는가 — 가운데 큰 룬 칸은 24 · 2026-12-21 S815)
 	label.Size = UDim2.fromOffset(side, side)
 	label.Position = UDim2.fromOffset(at.x + math.floor((at.s - side) / 2), at.y + math.floor((at.s - side) / 2))
 end
@@ -194,9 +194,9 @@ function Ui.setWorldIcon(label: ImageLabel, name: string?)
 		label.ImageRectSize = Vector2.new(sheet.size, sheet.size)
 	end
 end
-function Ui.worldIcon(parent: Instance, name: string?, x: number, y: number, s: number): ImageLabel
+function Ui.worldIcon(parent: Instance, name: string?, x: number, y: number, s: number, dots: number?): ImageLabel
 	local label = image(parent, "Icon", x, y, 1, 1)
-	local at = { x = x, y = y, s = s }
+	local at = { x = x, y = y, s = s, dots = dots }
 	worldIcons[label] = at
 	fitWorldIcon(label, at)
 	Ui.setWorldIcon(label, name)

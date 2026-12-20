@@ -234,4 +234,41 @@ function ItemCell.new(parent: Instance, x: number, y: number, onClick: (any) -> 
 	return cell
 end
 
+-- 룬 칸(마름모 — 2026-12-21 S815 사용자 "룬 장착 슬롯 그냥 네모나게 하는게 아니라 좀더 멋지게 만들어야하고" → Codex 시안 넷 가운데 사용자가 고른 「c」):
+--  룬 판(부품 runePanel — 게임의 굵은 도트 · 도트 하나 = k점)의 마름모 자리 하나. 칸의 틀은 판에 그려져 있다 — 여기는 룬 그림 · 「Lv.n」 · 고른 칸의 민트 테두리 · 누르는 자리.
+--  (cx, cy) = 마름모 가운데(부모 안의 점) · k = Stage.ratio · big = 가운데 큰 칸(룬 그림 24도트 — 다른 칸은 가방과 같은 18도트).
+--  누르는 자리는 마름모 속의 네모(hit도트) — 이웃 칸과 모서리 4도트만 겹친다. 돌려주는 것은 ItemCell.new와 같은 꼴(frame · item · hit · set — opts는 selected만 본다)
+function ItemCell.socket(parent: Instance, cx: number, cy: number, onClick: (any) -> (), k: number, big: boolean?)
+	local P = KIT.parts.runePanel
+	local ringName = if big then "runeRingBig" else "runeRing"
+	local side = math.floor(KIT.parts[ringName].w * k + 0.5)
+	local dots = if big then P.bigGem else P.gem
+	local outer = Ui.group(parent, math.floor(cx - side / 2 + 0.5), math.floor(cy - side / 2 + 0.5), side, side, "Socket")
+	local icon = Ui.worldIcon(outer, nil, 0, 0, side, dots)
+	local ring = Ui.part(outer, ringName, 0, 0, side, side)
+	ring.ZIndex = 5
+	ring.Visible = false
+	local lv = Ui.text(outer, "", 0, math.floor(side / 2 + dots * k / 2) - 11, side, { align = "center", outline = true, color = C.text, z = 6 }) -- 「Lv.3」: 룬의 아래 꼭짓점에 걸친다
+	local cell = { frame = outer, item = nil :: any, size = side }
+	local hs = math.floor((if big then P.bigHit else P.hit) * k + 0.5)
+	local hit = Ui.hit(outer)
+	hit.Size = UDim2.fromOffset(hs, hs)
+	hit.Position = UDim2.fromOffset(math.floor((side - hs) / 2), math.floor((side - hs) / 2))
+	cell.hit = hit
+	Ui.onTap(hit, function()
+		onClick(cell.item)
+	end)
+	function cell.set(_, it: any, opts)
+		cell.item = it
+		Ui.setWorldIcon(icon, if it then ItemCell.icon(it) else nil)
+		lv:set(if it then (string.gsub(Gem.W.lvTag, "{lv}", tostring(it.lv))) else "")
+		if it then
+			lv:color(ItemCell.color(it))
+		end
+		ring.Visible = opts ~= nil and opts.selected == true
+	end
+	cell:set(nil)
+	return cell
+end
+
 return ItemCell

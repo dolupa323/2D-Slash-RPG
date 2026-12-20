@@ -98,6 +98,7 @@ MOCK("Client/lune/ui/ui", {
 		return s
 	end,
 	line = function() return frame("Line") end,
+	part = function() return frame("Part") end, -- (룬 판 — 2026-12-21 S815)
 	smallIcon = function() return frame("Icon") end,
 })
 MOCK("Client/lune/ui/itemCell", {
@@ -107,6 +108,15 @@ MOCK("Client/lune/ui/itemCell", {
 	at = function() return nil end,
 	over = function() return true end,
 	new = function(parent, x, y, onClick)
+		local c = { frame = frame("Cell"), parent = parent, x = x, y = y, onClick = onClick }
+		c.hit = { InputBegan = { Connect = function(_, fn) c.began = fn end }, MouseEnter = { Connect = function(_, fn) c.enter = fn end }, MouseLeave = { Connect = function(_, fn) c.leave = fn end }, MouseButton2Click = { Connect = function(_, fn) c.right = fn end } }
+		function c.set(_, item, o)
+			c.item, c.o = item, o
+		end
+		table.insert(cells, c)
+		return c
+	end,
+	socket = function(parent, x, y, onClick) -- (룬 칸 — 마름모 · 2026-12-21 S815: new와 같은 꼴)
 		local c = { frame = frame("Cell"), parent = parent, x = x, y = y, onClick = onClick }
 		c.hit = { InputBegan = { Connect = function(_, fn) c.began = fn end }, MouseEnter = { Connect = function(_, fn) c.enter = fn end }, MouseLeave = { Connect = function(_, fn) c.leave = fn end }, MouseButton2Click = { Connect = function(_, fn) c.right = fn end } }
 		function c.set(_, item, o)

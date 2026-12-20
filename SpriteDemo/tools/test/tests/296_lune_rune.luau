@@ -307,6 +307,7 @@ do
 	end
 	SERVICE("UserInputService", { InputBegan = sig(), InputChanged = sig(), GetLastInputType = function() return Enum.UserInputType.MouseMovement end, GetMouseLocation = function() return Vector2.new(0, 0) end })
 	MOCK("Client/lune/stage", { ratio = 2.5, uiScale = 2, ui = frame("StageUi"), uiH = 432 })
+	local madeParts = {}
 	MOCK("Client/lune/ui/ui", {
 		COLOR = anyColor,
 		M = { small = 10, body = 12, button = 24, pic = 18 },
@@ -318,6 +319,12 @@ do
 			return g
 		end,
 		worldIcon = function() return frame("Icon") end,
+		part = function(parent, name, x, y, w, h)
+			local f = frame(name)
+			f.parent, f.x, f.y, f.w, f.h = parent, x, y, w, h
+			table.insert(madeParts, f)
+			return f
+		end,
 		tab = function(_, name, _, _, fn)
 			local t = { width = 40, click = fn, name = name, frame = frame("Tab"), on = false }
 			function t.setOn(_, on)
@@ -366,6 +373,15 @@ do
 		over = function() return true end,
 		new = function(parent, x, y, onClick)
 			local c = { frame = frame("Cell"), parent = parent, x = x, y = y, onClick = onClick }
+			c.hit = { InputBegan = { Connect = function(_, fn) c.began = fn end }, MouseEnter = { Connect = function(_, fn) c.enter = fn end }, MouseLeave = { Connect = function(_, fn) c.leave = fn end }, MouseButton2Click = { Connect = function(_, fn) c.right = fn end } }
+			function c.set(_, item, o)
+				c.item, c.o = item, o
+			end
+			table.insert(cells, c)
+			return c
+		end,
+		socket = function(parent, x, y, onClick, ratio, big)
+			local c = { frame = frame("Socket"), parent = parent, x = x, y = y, onClick = onClick, socket = true, ratio = ratio, big = big == true }
 			c.hit = { InputBegan = { Connect = function(_, fn) c.began = fn end }, MouseEnter = { Connect = function(_, fn) c.enter = fn end }, MouseLeave = { Connect = function(_, fn) c.leave = fn end }, MouseButton2Click = { Connect = function(_, fn) c.right = fn end } }
 			function c.set(_, item, o)
 				c.item, c.o = item, o
@@ -474,6 +490,51 @@ do
 		end
 	end
 	eq(#gemCells, Gem.SLOTS, "룬 칸 11")
+	-- 룬 판(2026-12-21 S815 — 사용자 "룬 장착 슬롯 그냥 네모나게 하는게 아니라 좀더 멋지게 만들어야하고" → 시안 「c」): 가운데 초승달 속 큰 칸 + 양옆 마름모 다섯씩
+	do
+		local RP = req("ReplicatedStorage/shared/lune/data/kit.generated").parts.runePanel
+		eq(#RP.sockets, Gem.SLOTS, "룬 판의 칸 = 룬 칸의 수")
+		local panel = nil
+		for _, f in madeParts do
+			if f.Name == "runePanel" and f.parent and f.parent.Name == "RunePage" then
+				panel = f
+			end
+		end
+		expect(panel ~= nil, "룬 탭에 룬 판이 그려진다")
+		local px, pw, ph = EquipWindow.runePanel(ew, 2.5)
+		expect(panel and panel.x == px and panel.w == pw and panel.h == ph and panel.y == 0, "룬 판 = 창의 가운데 · 도트의 2.5배")
+		local nBig = 0
+		for i, c in gemCells do
+			local at = RP.sockets[i]
+			expect(c.socket == true and c.ratio == 2.5, "룬 칸은 마름모 칸(ItemCell.socket) " .. i)
+			expect(math.abs(c.x - (px + (at[1] + 0.5) * 2.5)) < 1e-6, "칸의 가운데 x = 판의 그 도트 " .. i)
+			expect(math.abs(c.y - (at[2] + 0.5) * 2.5) < 1e-6, "칸의 가운데 y = 판의 그 도트 " .. i)
+			eq(c.big, i == RP.big, "큰 칸은 가운데 하나 " .. i)
+			nBig += if c.big then 1 else 0
+		end
+		eq(nBig, 1, "큰 칸 하나")
+		-- 룬 그림(마름모 — 작은 칸 18도트 · 큰 칸 24도트)이 서로 겹치지 않고 판 안에 든다 · 누르는 네모는 이웃과 한 변의 3분의 1 넘게 겹치지 않는다
+		local function half(i: number): number
+			return (if i == RP.big then RP.bigGem else RP.gem) / 2
+		end
+		for i, a in RP.sockets do
+			expect(a[1] - half(i) >= 0 and a[1] + half(i) <= RP.w - 1 and a[2] - half(i) >= 0 and a[2] + half(i) <= RP.h - 1, ("룬 그림이 판 안 %d"):format(i))
+			for j = i + 1, #RP.sockets do
+				local b = RP.sockets[j]
+				expect(math.abs(a[1] - b[1]) + math.abs(a[2] - b[2]) > half(i) + half(j), ("룬 그림이 겹치지 않는다 %d · %d"):format(i, j))
+				local hi, hj = (if i == RP.big then RP.bigHit else RP.hit) / 2, (if j == RP.big then RP.bigHit else RP.hit) / 2
+				local ox, oy = hi + hj - math.abs(a[1] - b[1]), hi + hj - math.abs(a[2] - b[2])
+				expect(ox <= 0 or oy <= 0 or math.min(ox, oy) <= RP.hit / 3, ("누르는 자리가 거의 겹치지 않는다 %d · %d"):format(i, j))
+			end
+		end
+		-- 화면 배율마다(폰 2 · 태블릿 2.5 · PC 3) 판이 창의 속 폭 안에 든다
+		local L = req("ReplicatedStorage/shared/lune/ui/layout")
+		for _, ratio in { 2, 2.5, 3 } do
+			local bw = L.equipBody(ratio)
+			local x0, w0 = EquipWindow.runePanel(bw, ratio)
+			expect(x0 >= 0 and x0 + w0 <= bw, ("룬 판이 장비 창 안(배율 %s — %d / %d)"):format(tostring(ratio), w0, bw))
+		end
+	end
 	expect(gemCells[1].item == wornGem and gemCells[3].item == lowGem and gemCells[2].item == nil, "낀 룬이 그 칸에")
 	local power, offLine = false, false
 	for _, t in texts do

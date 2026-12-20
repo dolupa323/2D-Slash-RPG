@@ -5,7 +5,7 @@
 --   사용자 2026-10-08: "장비 탭에서 각각의 장비를 선택하면 그 해당장비가 장비창 옆에 작은모달이 떠서 아이템 스펙이 나와야합니다."
 --  같은 부위를 두 번 누르면 해제(가방에서 두 번 누르면 장착인 것과 짝). 화면 오른쪽 · 왼쪽의 옆 판(ui/windows.luau). 칸의 크기는 장비 그림의 크기(화면 틀의 배율)를 따른다.
 --  위에 탭 「장비 | 룬」(2026-12-16 S792 — 사용자 "로스트아크처럼 ui도 장비들어가서 보석탭이있는식이야 거기에 끼는거거든"):
---   룬 탭 = 룬 칸 11(여섯 x 두 줄) · 아래에 「룬 효과」 줄(낀 룬마다 「스킬 피해 +n%」 — 적용 안 되는 것은 흐리게)과 오른쪽에 「룬 전투력 +n%」.
+--   룬 탭 = 룬 칸 11(2026-12-21 S815부터 룬 판 — 가운데 초승달 속 큰 칸 + 양옆 마름모 다섯씩 · 그 전: 네모 칸 여섯 x 두 줄) · 아래에 「룬 효과」 줄(낀 룬마다 「스킬 피해 +n%」 — 적용 안 되는 것은 흐리게)과 오른쪽에 「룬 전투력 +n%」.
 --   룬 칸을 누르면 상세(「해제」) · 두 번 누르거나 오른쪽 클릭 = 뺀다(가방의 첫 빈 칸으로). 룬은 가방의 장비 탭에서 두 번 누르면 빈 룬 칸에 낀다
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UIS = game:GetService("UserInputService")
@@ -17,6 +17,7 @@ local Bag = require(lune.sim.bag) -- (가진 윤슬 조각의 수 — 2026-11-07
 local ItemInfo = require(lune.ui.itemInfo)
 local Sheet = require(lune.ui.sheet) -- 능력치 표의 칸 · 값의 글
 local Layout = require(lune.ui.layout) -- 치수(자동 검사가 같은 값을 본다)
+local RUNE_PANEL = require(lune.data["kit.generated"]).parts.runePanel -- 룬 판(2026-12-21 S815 — 공방 tools/build_lune_ui.mjs: 크기 · 칸마다의 가운데 도트 · 큰 칸의 번호)
 local WORDS = require(lune.data["ui.generated"]).words
 local Stage = require(script.Parent.Parent.stage)
 local Ui = require(script.Parent.ui)
@@ -33,7 +34,11 @@ local EquipWindow = {}
 EquipWindow.TEXT_W = Layout.EQUIP.textW -- 부위 이름이나 "Lv.140 +17"이 들어가는 폭
 EquipWindow.ACC_COLS = Layout.EQUIP.accCols
 EquipWindow.TAB_H = Layout.BAG.gridY -- 「장비 | 룬」 탭 줄의 높이(가방 창의 탭 줄과 같다 — S792)
-EquipWindow.GEM_COLS = 6 -- 룬 칸의 한 줄(11칸 = 여섯 + 다섯)
+-- 룬 판의 크기와 왼쪽 끝(창의 속 폭 w의 가운데) — 판은 게임의 굵은 도트라 도트 하나 = ratio점(PC 3 · 태블릿 2.5 · 폰 2)
+function EquipWindow.runePanel(w: number, ratio: number): (number, number, number)
+	local pw, ph = math.floor(RUNE_PANEL.w * ratio + 0.5), math.floor(RUNE_PANEL.h * ratio + 0.5)
+	return math.floor((w - pw) / 2), pw, ph
+end
 EquipWindow.GEM_LINE = 13 -- 「룬 효과」 줄 사이
 EquipWindow.GEM_SLOT_W = 54 -- 「룬 효과」 줄의 칸 번호(「11번 칸」 · 「Ranura 11」)의 폭
 
@@ -176,12 +181,14 @@ function EquipWindow.build(root: Frame, ctx, w: number, h: number)
 			tx += item.width + 12
 		end
 	end
-	-- 룬 탭: 칸 11(여섯 x 두 줄)
+	-- 룬 탭: 룬 판 위의 칸 11(2026-12-21 S815 — 왼쪽 다섯 · 가운데 큰 칸 · 오른쪽 다섯: 칸 번호는 그 차례)
 	local gemCells = {}
+	local K = Stage.ratio
+	local panelX, panelW, panelH = EquipWindow.runePanel(w, K)
+	Ui.part(runePage, "runePanel", panelX, 0, panelW, panelH)
 	for i = 1, Gem.SLOTS do
-		local gx = ((i - 1) % EquipWindow.GEM_COLS) * S
-		local gy = math.floor((i - 1) / EquipWindow.GEM_COLS) * S
-		local cell = ItemCell.new(runePage, gx, gy, function(it)
+		local at = RUNE_PANEL.sockets[i]
+		local cell = ItemCell.socket(runePage, panelX + (at[1] + 0.5) * K, (at[2] + 0.5) * K, function(it)
 			local now = os.clock()
 			local twice = it ~= nil and gemClick.slot == i and now - gemClick.t < DOUBLE
 			gemClick = { slot = if twice then 0 else i, t = now }
@@ -195,7 +202,7 @@ function EquipWindow.build(root: Frame, ctx, w: number, h: number)
 				gemSel = nil
 			end
 			redraw()
-		end, S)
+		end, K, i == RUNE_PANEL.big)
 		local rc = (cell.hit :: any).MouseButton2Click
 		if rc then
 			rc:Connect(function()
@@ -208,7 +215,7 @@ function EquipWindow.build(root: Frame, ctx, w: number, h: number)
 		end
 		gemCells[i] = cell
 	end
-	local gly = 2 * S + 6
+	local gly = panelH + 6
 	Ui.line(runePage, 0, gly, w)
 	local gemHead = Ui.text(runePage, GW.head, 0, gly + 6, w, { color = C.dim })
 	local gemPower = Ui.text(runePage, "", 0, gly + 6, w, { color = C.gold, align = "right" })
