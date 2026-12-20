@@ -368,20 +368,12 @@ return {
 		drop = {
 			mob = {
 				chance = 0.02,
-				lv = { 90, 9, 1 },
-			},
-			boss = {
-				chance = 5,
-				lv = { 60, 30, 10 },
+				lv = { 100 },
 			},
 			weekly = {
-				normal = {
-					chance = 20,
-					lv = { 40, 35, 18, 6, 1 },
-				},
 				hard = {
-					chance = 35,
-					lv = { 0, 30, 35, 22, 10, 3 },
+					n = 2,
+					lv = { 100 },
 				},
 			},
 		},

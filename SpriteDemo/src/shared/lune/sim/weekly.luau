@@ -658,7 +658,9 @@ function Weekly.openBox(room, rng)
 		d.share = d.kind == "dust" or d.kind == "money" or d.kind == "goods" or nil -- 소비 아이템 덩이도 나눈다(2026-10-28)
 		d.party, d.keep, d.nopet = bx.who, true, people > 1 or nil
 		d.fromX, d.fromY, d.delay, d.popT = c.x, c.y - 30, (i - 1) * BOX.gap, BOX.pop
-		table.insert(list, room:addDrop(d, x, groundAt(room.scene, x, c.y - 30), nil))
+		-- (주인 = d.owner — 2026-12-21 S816: 전에는 nil을 넘겨 그 사람의 룬(owner · only)이 주인을 잃었다 → 아무도 줍지 못하고(Room:pickup의 only),
+		--   방이 닫힐 때 받을 사람 가운데 아무에게나 갔다. 룬이 아닌 것은 owner가 없어 전과 같다)
+		table.insert(list, room:addDrop(d, x, groundAt(room.scene, x, c.y - 30), d.owner))
 	end
 	-- 덩이로 나눈다(마지막 덩이에 나머지) — 번갈아 달돈 · 달가루
 	local function split(total: number, n: number): { number }
@@ -715,8 +717,7 @@ function Weekly.openBox(room, rng)
 		local Gem = require(script.Parent.gem)
 		for _, h in room.heroes or {} do
 			if bx.who[h.id] and h.class and not (bx.gone and bx.gone[h.id]) then
-				local gem = Gem.rollWeekly(rng, h.class, bx.mode, bx.mul)
-				if gem then
+				for _, gem in Gem.rollWeekly(rng, h.class, bx.mode, bx.mul) do -- (2026-12-21 S816: 하드만 · 여러 개 — sim/gem.luau)
 					drop({ kind = "gear", item = gem, amount = 1, owner = h.id, only = true })
 				end
 			end
@@ -773,8 +774,7 @@ function Weekly.boxShare(room, rng, h: any?)
 		if not bx.opened then
 			local b = Weekly.boss(bx.boss)
 			if b and b.pay and b.pay[bx.mode] and h.class then
-				local gem = require(script.Parent.gem).rollWeekly(rng, h.class, bx.mode, bx.mul)
-				if gem then
+				for _, gem in require(script.Parent.gem).rollWeekly(rng, h.class, bx.mode, bx.mul) do
 					table.insert(out.gems, gem)
 				end
 			end

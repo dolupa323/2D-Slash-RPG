@@ -626,6 +626,24 @@ do
 	end
 	eq(Bag.room(b.hero, "potion3"), 0, "(B의 소비 탭이 가득 찼다)")
 	open(pa, a)
+	-- 하드 상자의 룬(2026-12-21 S816 — 사용자 "하드에서는 1레벨짜리 여러개 한 3~4개 뜨는거야 풀드랍기준" · 드롭 배율이 없으면 사람마다 2개): 사람마다 제 것 · 주인만 줍는다 · 화면에도 주인에게만
+	do
+		local mineA, mineB, viewOk = 0, 0, true
+		for _, d in room.drops do
+			if d.kind == "gear" and d.item and d.item.slot == "gem" then
+				if d.owner == a.hero.id then
+					mineA += 1
+				elseif d.owner == b.hero.id then
+					mineB += 1
+				end
+				local v = req("ReplicatedStorage/shared/lune/sim/room").dropView(d, room.time)
+				viewOk = viewOk and d.only == true and d.item.lv == 1 and v.lock == "only" and v.who == nil and v.owner == d.owner
+			end
+		end
+		eq(mineA, 2, "하드 상자: A의 룬 둘")
+		eq(mineB, 2, "하드 상자: B의 룬 둘")
+		expect(viewOk, "상자의 룬: Lv.1 · 주인만 줍는다고 화면에 보낸다")
+	end
 	local piles = {}
 	for _, d in room.drops do
 		if d.kind == "goods" then
@@ -641,6 +659,22 @@ do
 	eq(Bag.count(a.hero, "potion3") - pa0, 60, "주운 A: 큰 달빛 물약 +60")
 	eq(Bag.count(a.hero, "scroll_return") - ps0, 3, "주운 A: 귀환 주문서 +3")
 	eq(Bag.count(b.hero, "potion3"), 0, "가방이 가득 찬 B는 받지 못했다")
+	-- A는 제 룬 둘만 주웠다 — B의 룬 둘은 바닥에 남아 있다(A가 줍지 못한다)
+	do
+		local gemsA, leftB = 0, 0
+		for _, it in a.hero.gear do
+			if it and it.slot == "gem" then
+				gemsA += 1
+			end
+		end
+		for _, d in room.drops do
+			if d.kind == "gear" and d.item and d.item.slot == "gem" and d.owner == b.hero.id then
+				leftB += 1
+			end
+		end
+		eq(gemsA, 2, "A는 제 룬 둘을 주웠다")
+		eq(leftB, 2, "B의 룬 둘은 A가 줍지 못한다")
+	end
 	local shorts = 0
 	for _, f in fired do
 		if f.player == pb and f.name == "WeekPay" and typeof(f.args[1]) == "table" and f.args[1].short then
@@ -658,8 +692,36 @@ do
 	run(BOX.stay + 1)
 	eq(Bag.count(a.hero, "potion3") - a0, 60, "닫힐 때 A에게 큰 달빛 물약 60")
 	eq(Bag.count(b.hero, "potion3") - b0, 60, "닫힐 때 B에게도 60")
-	local left = lastOf(pa, "WeekPay")
-	expect(left ~= nil and left[1].left == true and typeof(left[1].goods) == "table" and #left[1].goods == 2, "「남은 보상」 알림에 소비 아이템 둘")
+	-- (2026-12-21 S816: 하드의 상자에는 이제 그 사람의 룬이 늘 있어, 「남은 보상」 알림 뒤에 룬의 알림(gem)이 온다 → 마지막 것이 아니라 left가 붙은 것을 찾는다)
+	local left, gemNotes = nil, 0
+	for _, f in fired do
+		if f.player == pa and f.name == "WeekPay" and typeof(f.args[1]) == "table" then
+			if f.args[1].left == true then
+				left = f.args
+			elseif f.args[1].gem then
+				gemNotes += 1
+			end
+		end
+	end
+	expect(left ~= nil and typeof(left[1].goods) == "table" and #left[1].goods == 2, "「남은 보상」 알림에 소비 아이템 둘")
+	eq(gemNotes, 2, "닫힐 때 줍지 않은 내 룬 둘도 A에게(드롭 배율 없음 = 2개)")
+	do
+		local gemsA, gemsB = 0, 0
+		for _, it in a.hero.gear do
+			if it and it.slot == "gem" then
+				gemsA += 1
+				expect(it.who == a.hero.class and it.lv == 1, "A의 룬은 A의 직업 · Lv.1")
+			end
+		end
+		for _, it in b.hero.gear do
+			if it and it.slot == "gem" then
+				gemsB += 1
+				expect(it.who == b.hero.class and it.lv == 1, "B의 룬은 B의 직업 · Lv.1")
+			end
+		end
+		eq(gemsA, 2, "닫힌 뒤 A의 가방에 룬 둘")
+		eq(gemsB, 2, "닫힌 뒤 B의 가방에 룬 둘(남에게 가지 않는다)")
+	end
 	World.removePlayer(pa)
 	World.removePlayer(pb)
 end

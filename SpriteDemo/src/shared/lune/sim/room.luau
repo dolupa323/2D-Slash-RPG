@@ -3456,6 +3456,11 @@ function Room.dropView(d, now: number?)
 	end
 	local view = Room.dropBase(d)
 	view.owner, view.who, view.lock = d.owner, who, if d.party then "party" elseif d.only then "only" else nil
+	if d.only and d.owner ~= nil then
+		-- 그 사람만의 것(보상의 방의 룬 — sim/weekly.luau의 owner · only · 2026-12-21 S816): 파티의 방이어도 주인만 줍는다(아래 Room:pickup) → 화면에도 주인에게만 「주울 수 있다」
+		--  (전에는 파티 모두에게 「주울 수 있다」고 보내 남의 룬으로 펫이 달려가고 Z 키가 걸렸다 — 아래 퀘스트의 물건과 같은 까닭)
+		view.who, view.lock = nil, "only"
+	end
 	if d.kind == "quest" then
 		-- 퀘스트의 물건은 주인만 줍는다(아래 Room:pickup — 파티원도 · 시간이 지나도). 2026-12-13 S743: 전에는 파티원 · 30초 뒤의 남에게 「주울 수 있다」고 보내, 그 사람의 펫이 달려가 헛되이 뛰고
 		--  Z 키 · 폰의 「줍기」가 그것에 걸려 곁의 달돈 · 문 · 주민에 닿지 못했다

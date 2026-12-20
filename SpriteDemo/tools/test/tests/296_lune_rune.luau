@@ -260,21 +260,45 @@ do
 	end
 	local rate = n / N * 100
 	expect(math.abs(rate - GD.drop.mob.chance) < GD.drop.mob.chance * 0.35 and lvOk, ("사냥 졸개: %.4f%% (정한 것 %.2f%%)"):format(rate, GD.drop.mob.chance))
+	-- 2026-12-21 S816 사용자 "사냥터에서는 1레벨 룬만 나오고, 스토리보스에서는 안뜨고, 노말에서는 안뜨고, 하드에서는 1레벨짜리 여러개 한 3~4개 뜨는거야 풀드랍기준"
+	eq(#GD.drop.mob.lv, 1, "사냥터의 룬은 Lv.1만")
+	eq(GD.drop.boss, nil, "스토리 보스의 룬 줄이 없다")
+	eq(GD.drop.weekly.normal, nil, "주간 노말의 룬 줄이 없다")
 	n = 0
 	for _ = 1, 20000 do
-		if Gem.rollDrop(r, "riven", "boss") then
+		if Gem.rollDrop(r, "riven", "boss") or Gem.rollDrop(r, "riven", "boss", 1.75) then
 			n += 1
 		end
 	end
-	expect(math.abs(n / 200 - GD.drop.boss.chance) < GD.drop.boss.chance * 0.15, ("보스: %.2f%% (정한 것 %.1f%%)"):format(n / 200, GD.drop.boss.chance))
-	local lowest = 99
+	eq(n, 0, "스토리 보스는 룬을 떨어뜨리지 않는다")
+	n = 0
 	for _ = 1, 3000 do
-		local g = Gem.rollWeekly(r, "riven", "hard")
-		if g then
-			lowest = math.min(lowest, g.lv)
-		end
+		n += #Gem.rollWeekly(r, "riven", "normal") + #Gem.rollWeekly(r, "riven", "normal", 1.75)
 	end
-	expect(lowest >= 2, "주간 하드의 룬은 Lv.2부터")
+	eq(n, 0, "주간 노말의 상자에는 룬이 없다")
+	-- 하드: 드롭 배율마다의 수(1 = 2개 · 1.25 = 2 ~ 3개 · 1.5 = 3개 · 1.75 = 3 ~ 4개 반반) · 모두 Lv.1 · 내 직업
+	for _, case in { { 1, 2, 2 }, { 1.25, 2, 3 }, { 1.5, 3, 3 }, { 1.75, 3, 4 } } do
+		local mul, lo, hi = case[1], case[2], case[3]
+		local seenLo, seenHi, total, ok = 0, 0, 0, true
+		local N2 = 4000
+		for _ = 1, N2 do
+			local list = Gem.rollWeekly(r, "riven", "hard", mul)
+			total += #list
+			if #list == lo then
+				seenLo += 1
+			end
+			if #list == hi then
+				seenHi += 1
+			end
+			ok = ok and #list >= lo and #list <= hi
+			for _, g in list do
+				ok = ok and g.lv == 1 and g.who == "riven" and Gem.valid(g)
+			end
+		end
+		expect(ok and seenLo > 0 and seenHi > 0, ("주간 하드 x%.2f: %d ~ %d개 · 모두 Lv.1"):format(mul, lo, hi))
+		expect(math.abs(total / N2 - GD.drop.weekly.hard.n * mul) < 0.05, ("주간 하드 x%.2f: 평균 %.3f개 (정한 것 %.2f)"):format(mul, total / N2, GD.drop.weekly.hard.n * mul))
+	end
+	eq(#Gem.rollWeekly(r, "nobody", "hard"), 0, "없는 직업은 상자에도 없다")
 	eq(Gem.rollDrop(r, "nobody", "mob"), nil, "없는 직업은 없다")
 end
 

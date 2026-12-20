@@ -171,7 +171,7 @@ function Gem.rollSkill(rng, class: string, not_: string?): string?
 	end
 	return pool[rng:NextInteger(1, #pool)]
 end
--- 떨어지는 룬: kind = "mob" · "boss"(사냥터 · 스토리 · 필드의 보스) · 주간 보스의 상자는 Gem.rollWeekly. mul = 드롭 배율 · 없으면 nil
+-- 떨어지는 룬: kind = "mob"(사냥터의 보통 몬스터) · "boss"(스토리 · 필드의 보스 — 2026-12-21 S816부터 자료에 줄이 없다 = 나오지 않는다) · 주간 보스의 상자는 Gem.rollWeekly. mul = 드롭 배율 · 없으면 nil
 function Gem.rollDrop(rng, class: string, kind: string, mul: number?)
 	local t = D.drop[kind]
 	if not t or not LIST[class] then
@@ -183,17 +183,27 @@ function Gem.rollDrop(rng, class: string, kind: string, mul: number?)
 	local g = Gem.rollSkill(rng, class)
 	return if g then Gem.make(class, g, pickLv(rng, t.lv)) else nil
 end
--- 주간 보스의 상자(받을 사람마다 따로): mode = "normal" · "hard"
-function Gem.rollWeekly(rng, class: string, mode: string, mul: number?)
+-- 주간 보스의 상자(받을 사람마다 따로): mode = "normal" · "hard" → 룬의 목록(없으면 빈 목록)
+--  2026-12-21 S816 사용자 "노말에서는 안뜨고, 하드에서는 1레벨짜리 여러개 한 3~4개 뜨는거야 풀드랍기준": 자료에 줄이 있는 난이도만(하드) · 수 = n x 드롭 배율 —
+--   정수 몫은 그대로, 나머지는 확률로 하나 더(n 2: 배율 1 = 2개 · 1.25 = 2 ~ 3개 · 1.5 = 3개 · 1.75 = 3 ~ 4개). 전에는 확률(chance)로 하나였다
+function Gem.rollWeekly(rng, class: string, mode: string, mul: number?): { any }
+	local out = {}
 	local t = D.drop.weekly and D.drop.weekly[mode]
 	if not t or not LIST[class] then
-		return nil
+		return out
 	end
-	if rng:NextNumber(0, 100) >= t.chance * (mul or 1) then
-		return nil
+	local want = (t.n or 0) * (mul or 1)
+	local count = math.floor(want + 1e-9)
+	if rng:NextNumber() < want - count then
+		count += 1
 	end
-	local g = Gem.rollSkill(rng, class)
-	return if g then Gem.make(class, g, pickLv(rng, t.lv)) else nil
+	for _ = 1, count do
+		local g = Gem.rollSkill(rng, class)
+		if g then
+			table.insert(out, Gem.make(class, g, pickLv(rng, t.lv)))
+		end
+	end
+	return out
 end
 
 -- 낀 룬의 효과: [스킬] = 피해 +%(같은 스킬 둘이면 높은 것 하나 — 다른 직업의 룬은 세지 않는다) · best[칸] = 그 칸의 룬이 적용되는가
