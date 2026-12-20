@@ -3208,6 +3208,31 @@
                   · 판: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\griffin_wings_1220\s811b_final_board.png(다섯 직업 × 서기 · 달리기 · 날기 둘 · 대시) · s811b_idle_5class.gif · s811b_run_5class.gif · s811b_fly_5class.gif · s811b_dash_5class.gif · s811b_built_all_reaper.png(71장).
                     백업: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\griffin_wings_1220\backup\s811b\(build_lune_ride_made.mjs · lune_ride_hand.mjs · ride.js · anim.json — S811 판).
                   · 못 본 것: Studio의 게임 화면(Play로 확인하지 않음 — 사용자 확인). 물음 (72)는 그대로 열림.
+          ● S811c **2026-12-20 달빛 그리폰 날갯짓 크게 — 날개를 배 아래까지 내렸다가 등 위 가장 높이까지(한 바퀴) · 게임에 넣음**
+                  · 사용자: 「날때 날개짓이 너무 조금 깔짝거린다」
+                  · 원인: S811의 날기 = Aether fly2(assetpack/lune/bossanim/aether_try/ride_mount_top200_griffin_fly2) 36장 가운데 17 ~ 23장 갔다 오기 —
+                       가까운 날개 끝이 1 ~ 33줄 사이만 오감(날개를 가장 내려도 몸 옆으로 눕는 정도 · 배 아래로는 한 번도 내려가지 않음). 그 Aether의 프롬프트부터 「등 위에서 몸 높이까지」였다.
+                  · 같은 Aether 36장에서 날개가 배 아래까지 내려가는 장: 9 ~ 12 · 24 ~ 28장은 몸이 머리 쪽으로 들림(눈 4 ~ 18점 위 · 부리 8 ~ 9점 앞) → 뺌 ·
+                       13 · 14 · 29 · 30장은 머리 제자리. 14 → 15 → 16 → 17 → … → 20장이 몸은 그대로인 채 이어지는 날갯짓 한 번(배 아래 → 접으며 올림 → 등 위 가장 높이).
+                  · 한 것: 날기 = 같은 Aether의 14 ~ 23장 한 바퀴(10장 — 배 아래 → 접으며 올림 → 등 위 가장 높이 → 펼친 채 내리침 → 다시 배 아래) [제가 정한 것 —
+                       후보 넷을 장과 장 사이 바뀐 점 수로 비교: 14 ~ 20 갔다 오기는 내리칠 때 날개를 접은 채 거꾸로 돌아 덜 자연스러움 · 한 바퀴는 이어지지 않는 곳이 23 → 14장 한 군데(바뀐 점 2,400 —
+                       지금 날기의 가장 큰 2,006과 비슷)]. 빠르기 1초에 12장 → 10장(날갯짓 한 번 = 1초 — 전과 같은 박자) [제가 정한 것].
+                       날개 끝이 배 아래 122줄까지 내려가 장 칸 140 × 113 → 140 × 123(pad 아래 3 → 13 · 위 · 왼 · 오른쪽 그대로 → 발 기준점 oy 110 · 탄 사람 자리 dx 13 · dy −34 그대로).
+                       다른 동작(대기 27 · 달리기 24 · 대시 8)과 날기 3 ~ 9장(= 전 날기 0 ~ 6)은 아래 빈 10줄이 붙은 것 말고 점 하나 다르지 않음(잼) → 가까운 날개 층도 빈 줄만 붙임.
+                       새로 들어온 날기 0 · 1 · 2장(Aether 14 · 15 · 16)만 Codex 가까운 날개 판(raw_mask_s811c_fly0 ~ 2 · 칠하지 않은 점의 색 맞음 99%) —
+                       2장 첫 판은 날개 위끝 띠만 칠해(1 · 3장과 이어지지 않음) 고치지 않고 다시 뽑음(raw_mask_s811c_fly2_bad1로 남김).
+                       쓰지 않는 전 날기 10 · 11장(갔다 오기 장)은 백업 폴더 stale로 옮김.
+                  · 보이는 모습(다섯 직업 × 10장 — 판 C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\griffin_wings_1220\s811c_strip_fly_dx0_0_9.png): 0장(날개를 끝까지 내림) = 탄 사람이 머리부터 안장까지 다 보임 ·
+                       1 · 2장(접어 올림) = 얼굴이 날개 앞전 위 · 3 ~ 7장(높이 듦) = 날개 앞전에 얼굴 반쪽 · 8 · 9장(펼친 채 내리침) = 얼굴 · 어깨.
+                  · 잰 것: 빌드 그림 = 시안 465가지(대기 27 · 달리기 24 · 점프 24 · 날기 10 · 대시 8 × 다섯 직업) 모두 다른 점 0 · 은 · 동 앞 층 모양 = 금 ·
+                       사람 그림이 날개 위로 따로 비치는 조각 13건(S811b 16건) — 모두 S811b에서 그대로 두기로 한 무릎 한 점 · 무기 끝 · 새 0 · 1 · 2장에서는 0건 · 공방 빌드 「몸 안의 빈 점: 없다」.
+                  · 게임: chars_100 ~ 105 · chars_mask_100 ~ 105 다시 올림(빈 id 0 · need 비었음) · ride.generated(그리폰 셋 날기 흔들림 표 12 → 10칸 · 모두 0) · chars.generated · assets.generated · ids.json · manifest.json.
+                  · 파일: 공방 assetpack/lune/bm/top200/frames/griffin_*(날기 10장 + 층 · 나머지는 아래 빈 줄) · anim.json(fly 10 · fps.fly 10 · pad 아래 13) · bm/ride/aether_1205.json(pad · 고른 장) ·
+                       aether_try/ride_mount_top200_griffin/take_s811c.json · scratchpad g2/take6.py · mask_in2.py · mask_read2.py · near_write2.py.
+                    백업: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\griffin_wings_1220\backup\s811c\(frames 142장 · anim.json · aether_1205.json · ride.js · stale\ 전 날기 10 · 11장).
+                  · 시험: 301 · 67 · 121 · 10 · 72 · 80 · 97 · 170 · 258 · 280 · 285 · 288 · 297 · 299 · 300 통과(86,371 / 0 — 날기 장이 줄어 S811b의 86,407보다 적음).
+                  · 판: C:\YJS\Roblox\dino-workshop\assetpack\lune\dev\griffin_wings_1220\s811c_fly_before_after_reaper.gif(전 · 이제 나란히 — 같은 시계) · s811c_fly_5class.gif.
+                  · 못 본 것: Studio의 게임 화면(Play로 확인하지 않음 — 사용자 확인).
           ● S810 **2026-12-20 달빛 그리폰으로 날 때의 카메라 — 탄 사람의 머리가 화면 위로 잘리던 것 · 층이 있는 맵에서 멈췄다 몰아 따라가던 것**
                   · 사용자: 「그리고 날때 카메라 이동 이상하고」(같은 말에 ① 「날개랑 날개 사이에 플레이어가 타있어야하는거야」 ③ 「날고있을때 날개짓하는데 이상하게 꿈틀거리는데」 — 아래 S811)
                   · 원인(숫자): 그리폰에 탄 영웅은 몸의 기준점보다 34점 높이 앉는다(ride seat.dy −34) → 탄 사람의 머리 = 발 위 약 80점. 카메라는 걷는 영웅의 여유(위 48점 · 늦어도 40점)만 봤다.
