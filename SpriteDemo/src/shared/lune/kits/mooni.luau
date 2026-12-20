@@ -1191,7 +1191,7 @@ local GRACE = {
 		g.play("mg_cleanse", "play", g.x, g.y - 30, 1, {})
 		g.fx.rise(g.x, g.y, 6, g.tone, { w = 16, life = 0.8 })
 	end },
-	-- 달빛 세례(4차 — 치유): 달빛이 같은 맵의 파티원 모두에게 내린다 · 다시 쓰기 12초(넓게 떨어지는 빛의 방울 셋)
+	-- 달빛 세례(4차 — 치유): 달빛이 같은 맵의 파티원 모두에게 내린다 · 다시 쓰기 10초(2026-12-21 S814 — 그 전 12초)(넓게 떨어지는 빛의 방울 셋)
 	{ id = "mn_fall_g", key = "N", shot = 0.6, segs = { { clip = "heal", fps = 18, start = function(g)
 		local x, y, tone = g.x, g.y, g.tone
 		g.fx.beam(x, y, 16, 170, tone, { life = 0.5 })
