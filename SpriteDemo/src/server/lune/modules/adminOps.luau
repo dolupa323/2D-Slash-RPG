@@ -896,6 +896,28 @@ local function onAdmin(player, what: string, a: any, b: any, c: any)
 		s.dirty = true
 		sendBag(s)
 		return done(("보스 장신구 %d개(별 %d)를 가방에"):format(#list, st))
+	elseif what == "gem" then
+		-- 룬 지급(2026-12-21 S813 — 사용자 "운영자한테 룬 지급기능 있어야해" · 관리 창 「룬」 탭): a = 스킬의 이름표("" = 내 직업의 스킬 가운데 무작위) · b = 레벨(1 ~ Gem.MAX)
+		--  내 직업의 룬 하나를 가방 「장비」 탭에 넣는다(떨어진 룬과 같은 물건 — 끼기 · 합성 · 옵션 변경 · 경매장 모두 된다)
+		local Gem = require(lune.sim.gem)
+		if not wholeIn(b, 1, Gem.MAX) then
+			return no(("룬 레벨은 1~%d"):format(Gem.MAX))
+		end
+		local skill = a
+		if a == "" then
+			skill = Gem.rollSkill(Random.new(), h.class)
+		end
+		if typeof(skill) ~= "string" or not Gem.fits(h.class, skill) then
+			return no("내 직업의 룬이 될 수 없는 스킬이다")
+		end
+		local it = Gem.make(h.class, skill, b)
+		local at, why = Bag.add(h, it)
+		if not at then
+			return no(why or "가방에 넣지 못했다")
+		end
+		s.dirty = true
+		sendBag(s)
+		return done(("룬 Lv.%d — %s"):format(b, Gem.effectText(it)))
 	elseif what == "goods" then
 		-- 소비 · 기타 아이템: a = 그 아이템의 이름표 · b = 수
 		local goods = if typeof(a) == "string" then Items.goods(a) else nil

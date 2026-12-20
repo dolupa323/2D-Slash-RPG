@@ -163,7 +163,7 @@ do -- 룬의 저주는 계정의 시계로 센다(2026-11-16 — server runeGuar
 	local RD = RuneSim.DATA.rune
 	RGm.stage(sT) -- (그 사람의 룬 상태를 연다)
 	sT.rune.h = RD.own + RD.curse.after + RD.curse.every
-	eq(RGm.stage(sT), 2, "룬의 저주 2단계인 사람")
+	eq(RGm.stage(sT), 0, "룬을 오래 둔 사람도 저주가 없다(2026-12-21 S813)")
 	r = act("조치받는이", "uncurse")
 	expect(r and r.ok and RGm.stage(sT) == 0 and sT.rune.h == 0 and sT.hero.curse == nil, "룬의 저주를 풀었다 — " .. tostring(r and r.msg))
 end

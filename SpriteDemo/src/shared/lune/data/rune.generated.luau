@@ -12,7 +12,7 @@ return {
 		curse = {
 			after = 300,
 			every = 300,
-			cut = { 0.5, 0.7, 0.9, 1 },
+			cut = {  },
 		},
 		arrows = { "up", "down", "left", "right" },
 		words = { appeared = "내 룬이 나타났다", hint = "↑ 룬 해방", head = "룬 해방", press = "화살표를 차례대로 누르세요", wrong = "틀렸다 — {s}초 뒤 다시", late = "시간이 지났다 — {s}초 뒤 다시", done = "룬을 해방했다 — 경험치 +{p}% {m}분", cool = "룬을 다시 풀려면 {m}분 {s}초", curse = "룬의 저주 {n}단계 — 경험치 · 드롭 {p}% 감소", curseHint = "룬을 해방하면 풀린다 — 맵을 옮겨도 남는다", curseTitle = "룬의 저주 {n}단계", curseTip = "사냥터에서 경험치 · 드롭 {p}% 감소", curseCarry = "맵을 옮기거나 다시 접속해도 남는다 — 내 룬을 해방하면 풀린다", buffTitle = "룬의 힘", buffTip = "경험치 +{p}%" },

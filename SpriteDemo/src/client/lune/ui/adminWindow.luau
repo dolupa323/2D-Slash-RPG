@@ -262,6 +262,7 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 	local quality, star = 3, 0 -- 받을 장비의 성능(1 낡은 ~ 5 빼어난) · 별
 	local placeGroup, placePage = 1, 1
 	local goodsPage = 1
+	local gearMode, gemLv = "boss", 1 -- 「장비」 탭의 「보스 장비 | 룬」(2026-12-21 S813 — 탭을 하나 더 두면 영어 탭 줄이 창 폭을 넘는다) · 받을 룬의 레벨
 	local gearSet, accPage = 1, 1 -- 「장비」 탭(S754): 고른 보스 세트(gearSets의 차례) · 보스 장신구의 쪽
 	local macroGot = nil -- 매크로 탭: 서버가 보낸 이 서버의 사람들 · 최근 일(탭을 열 때 · 「이 서버」)
 	local macroMode, macroName, macroRec, macroTop = "list", "", nil, nil -- 매크로 탭(2026-11-09): "list" 이 서버 · "top" 위험 순위 · "rec" 한 계정의 기록 · 적은 닉네임
@@ -525,6 +526,49 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 		elseif tab == "bgear" then
 			-- 「장비」 탭(2026-12-14 S754 — 사용자 "그리고 관리자탭에 왜 신장비들지급탭없냐"): 사냥 장비 한 벌은 「아이템」 탭 · 여기는 보스 장비
 			--  보스 세트: 세트를 고르고 · 성능과 별(「아이템」 탭과 같은 값)을 고르고 · 한 벌 또는 한 부위 — 내 직업의 것(서버 adminOps "setGear")
+			y = row(p, y, "받을 것", {
+				{ text = "보스 장비", id = "gmBoss", w = 70, main = gearMode == "boss", on = function()
+					gearMode = "boss"
+					view.draw()
+				end },
+				{ text = "룬", id = "gmGem", w = 44, main = gearMode == "gem", on = function()
+					gearMode = "gem"
+					view.draw()
+				end },
+			})
+			if gearMode == "gem" then
+				-- 「장비」 탭의 「룬」(2026-12-21 S813 — 사용자 "운영자한테 룬 지급기능 있어야해"): 레벨을 고르고 스킬을 누르면 그 룬 하나가 가방 「장비」 탭에 들어온다
+				--  내 직업의 룬만(서버 adminOps "gem" — 스킬 · 레벨을 서버가 다시 본다) · 스킬의 목록은 룬의 자료(Gem.skills)를 그대로 돈다: 새 스킬은 자료에 들어가는 순간 단추가 생긴다
+				local Gem = require(lune.sim.gem)
+				local lvs = {}
+				for lv = 1, Gem.MAX do
+					table.insert(lvs, { text = "Lv." .. lv, id = "gemLv" .. lv, w = 34, main = lv == gemLv, on = function()
+						gemLv = lv
+						view.draw()
+					end })
+				end
+				y = row(p, y, "룬 레벨", lvs)
+				y = row(p, y, ("피해 +%d%%"):format(Gem.pct(gemLv)), {
+					{ text = "무작위 스킬", id = "gemAny", w = 84, on = function() ask("gem", "", gemLv) end },
+				})
+				local skills = Gem.skills(if me then me.class else nil)
+				local cols = 3
+				for _, id in skills do
+					if Ui.measure(Gem.skillName(id), "small") + 8 > math.floor((w - 8) / 3) then
+						cols = 2
+						break
+					end
+				end
+				local bw = math.floor((w - (cols - 1) * 4) / cols)
+				for i, id in skills do
+					local col, line = (i - 1) % cols, math.floor((i - 1) / cols)
+					Ui.button(p, Gem.skillName(id), col * (bw + 4), y + line * 24, bw, function()
+						ask("gem", id, gemLv)
+					end, { h = 22, font = "small" }).frame.Name = "Do_gem_" .. id
+				end
+				y += math.ceil(#skills / cols) * 24 + 4
+				Ui.text(p, "스킬을 누르면 고른 레벨의 내 직업 룬 하나가 가방 「장비」 탭에 들어온다.", 0, y + 4, w, { color = C.off })
+			else
 			local sets = AdminWindow.gearSets()
 			gearSet = math.clamp(gearSet, 1, math.max(1, #sets))
 			local ps = {}
@@ -590,6 +634,7 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 			y += AdminWindow.ACC_LINES * 26 + 4
 			Ui.text(p, "보스 세트는 내 직업의 것을 고른 성능 · 별로 준다.", 0, y + 4, w, { color = C.off })
 			Ui.text(p, "장신구는 고른 별로 준다(성능은 보스가 주는 그대로).", 0, y + 18, w, { color = C.off })
+			end -- (gearMode)
 		elseif tab == "move" then
 			local groups = AdminWindow.places()
 			placeGroup = math.clamp(placeGroup, 1, #groups)

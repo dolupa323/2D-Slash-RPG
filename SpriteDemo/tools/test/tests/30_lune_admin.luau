@@ -108,7 +108,7 @@ local before = snap(hu, sUser)
 local tries = {
 	{ "xp", 100 }, { "dmg", 100 }, { "god", true }, { "heal" }, { "level", 150 }, { "level", 30 }, { "job", 2 }, { "skills", "max" }, { "skills", "reset" }, { "stats", "reset" },
 	{ "money", 100000000 }, { "dust", 1000000 }, { "gear", 30, 5, 5 }, { "goods", "potion1", 999 }, { "quests", "fill" }, { "goto", "r1c3" }, { "awaken" }, { "없는 일" },
-	{ "setGear", "leafcoin|all", 5, 22 }, { "setGear", "frostcoin|weapon", 3, 0 }, { "accAll" }, { "accAll", 22 }, { "unique", "claw_medal" }, { "unique", "claw_medal", 22 }, -- (「장비」 탭 — 2026-12-14 S754)
+	{ "setGear", "leafcoin|all", 5, 22 }, { "setGear", "frostcoin|weapon", 3, 0 }, { "accAll" }, { "accAll", 22 }, { "unique", "claw_medal" }, { "unique", "claw_medal", 22 }, { "gem", "", 5 }, -- (「장비」 탭 — 2026-12-14 S754)
 }
 for _, t in tries do
 	table.clear(sent)
@@ -315,6 +315,44 @@ for _, bad in { { Items.starCap(190) + 1, "상한을 넘는 별" }, { -1, "음�
 	refused("unique", "claw_medal", bad[1], nil, "장신구 하나 — " .. bad[2])
 	refused("accAll", bad[1], nil, nil, "장신구 모두 — " .. bad[2])
 	eq(#bagUniques(), 0, "거절하면 가방은 그대로 — 장신구 " .. bad[2])
+end
+-- 룬 지급(2026-12-21 S813 — 사용자 "운영자한테 룬 지급기능 있어야해" · 「장비」 탭의 「룬」): 내 직업의 스킬 · 레벨 1 ~ 가장 높은 레벨 · 가방 「장비」 탭에 하나
+do
+	local Gem = req("ReplicatedStorage/shared/lune/sim/gem")
+	local function bagGems()
+		local list = {}
+		for _, it in h.gear do
+			if Gem.is(it) then
+				table.insert(list, it)
+			end
+		end
+		return list
+	end
+	table.clear(h.gear)
+	local skills = Gem.skills(h.class)
+	expect(#skills >= 3, "내 직업에 룬이 될 스킬이 있다")
+	r = ask("gem", skills[1], Gem.MAX)
+	local got = bagGems()
+	expect(r.ok and #got == 1 and got[1].g == skills[1] and got[1].lv == Gem.MAX and got[1].who == h.class and Gem.valid(got[1]), "고른 스킬 · 가장 높은 레벨의 룬 하나(저장되는 꼴) — " .. tostring(r.msg))
+	r = ask("gem", "", 1)
+	got = bagGems()
+	expect(r.ok and #got == 2 and Gem.fits(h.class, got[2].g) and got[2].lv == 1, "스킬을 비우면 내 직업의 스킬 가운데 하나(Lv.1)")
+	expect(Bag.gemOn(h, got[1].id) ~= nil, "받은 룬은 떨어진 룬처럼 낀다")
+	local other = nil
+	for _, c in { "axion", "riven", "reaper", "mooni", "salamander" } do
+		if c ~= h.class then
+			other = Gem.skills(c)[1]
+			if not Gem.fits(h.class, other) then
+				break
+			end
+		end
+	end
+	for _, bad in { { skills[1], 0, "레벨 0" }, { skills[1], Gem.MAX + 1, "가장 높은 레벨을 넘는다" }, { skills[1], 1.5, "레벨이 정수가 아니다" }, { skills[1], "3", "레벨이 글" }, { skills[1], 0 / 0, "레벨이 NaN" },
+		{ "없는스킬", 1, "없는 스킬" }, { other, 1, "다른 직업의 스킬" }, { 123, 1, "스킬이 글이 아니다" } } do
+		local n0 = #bagGems()
+		refused("gem", bad[1], bad[2], nil, "룬 — " .. bad[3])
+		eq(#bagGems(), n0, "거절하면 가방은 그대로 — 룬 " .. bad[3])
+	end
 end
 table.clear(h.gear)
 for _ = 1, 20 do
@@ -849,7 +887,7 @@ do
 		end
 		local sent30 = {}
 		local view = AdminWindow.build(frame("Body"), {
-			me = function() return { level = 200, job = 4, admin = { xp = 1, dmg = 1, god = false } } end,
+			me = function() return { level = 200, job = 4, class = "riven", admin = { xp = 1, dmg = 1, god = false } } end,
 			admin = function(what, a, b, c)
 				table.insert(sent30, { what, a, b, c })
 				return { ok = true, msg = "ok" }
@@ -910,6 +948,30 @@ do
 		table.clear(sent30)
 		press30("모두 받기")
 		expect(#sent30 == 1 and sent30[1][2] == 22, "장신구 모두 22성을 보낸다")
+		-- 「룬」(2026-12-21 S813): 「받을 것」에서 룬을 고르면 레벨 열 · 「무작위 스킬」 · 내 직업의 스킬마다 단추
+		do
+			local Gem = req("ReplicatedStorage/shared/lune/sim/gem")
+			expect(press30("룬"), "「받을 것」의 「룬」 단추")
+			expect(press30("Lv." .. Gem.MAX), "룬 레벨을 고른다")
+			for _, b in buttons do
+				expect(pixelText.Measure(b.text, b.font) <= b.w - 6, ("룬: 단추의 글이 단추에 들어간다 「%s」"):format(b.text))
+				expect(b.x >= 0 and b.x + b.w <= w and b.y >= 0 and b.y + 22 <= hgt - 52, ("룬: 단추가 창의 속 안이다 「%s」(%d · %d)"):format(b.text, b.x, b.y))
+			end
+			table.clear(sent30)
+			expect(press30("무작위 스킬"), "「무작위 스킬」 단추")
+			expect(#sent30 == 1 and sent30[1][1] == "gem" and sent30[1][2] == "" and sent30[1][3] == Gem.MAX, "무작위 스킬 = gem · 빈 스킬 · 고른 레벨")
+			local myClass = "riven"
+			local n = 0
+			for _, id in Gem.skills(myClass) do
+				table.clear(sent30)
+				if press30(Gem.skillName(id)) and #sent30 == 1 and sent30[1][1] == "gem" and sent30[1][2] == id and sent30[1][3] == Gem.MAX then
+					n += 1
+				end
+			end
+			eq(n, #Gem.skills(myClass), "내 직업의 스킬마다 단추 = 그 스킬 · 고른 레벨의 룬")
+			expect(n >= 3, "룬 스킬 단추가 있다")
+			expect(press30("보스 장비"), "「보스 장비」로 돌아간다")
+		end
 		view.destroy()
 	end
 	-- 영문(관리 창의 언어 단추 — 2026-10-27): 글을 영문으로 바꿔 재고 그리는 게임과 같이 — 모든 탭의 단추 글이 단추에, 단추가 창 안에 든다
