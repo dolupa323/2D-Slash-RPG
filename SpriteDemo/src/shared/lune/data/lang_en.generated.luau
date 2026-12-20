@@ -10653,5 +10653,8 @@ return {
 		["룬 레벨은 #~%d"] = "Rune level must be #~{1}",
 		["내 직업의 룬이 될 수 없는 스킬이다"] = "That skill cannot be a Rune of my class",
 		["룬 Lv.%d — %s"] = "Rune Lv.{1} — {2}",
+		["#초 동안 공격 속도가 한 단계 빨라진다. 같은 맵의 파티원 모두에게도 걸린다. 끝나기 전에 다시 건다."] = "Attack speed goes up one step for #s. Every party member on the map gets it too. Recast before it ends.",
+		["#초 동안 받는 피해 - · 상태 이상 시간 -. 같은 맵의 파티원 모두에게도 걸린다. 끝나기 전에 다시 건다."] = "DMG taken - and status effect time - for #s. Every party member on the map gets it too. Recast before it ends.",
+		["받는 피해 -#% · 상태 이상 시간 -#% · 같은 맵의 파티원에게도 — #초"] = "DMG taken -#% · status effect time -#% · also party members on the same map — #s",
 	},
 }

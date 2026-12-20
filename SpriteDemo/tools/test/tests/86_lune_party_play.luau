@@ -329,9 +329,15 @@ do
 		clear(a.hero)
 		clear(b.hero)
 	end
-	-- 「검」에서는 달의 숨결 · 달의 축복이 나에게만(2026-11-20)
+	-- 「검」에서도 달의 숨결 · 달의 축복이 같은 맵의 파티원에게(2026-12-21 S818 — 사용자 "검 모드 에서는 안들어가" · 전에는 「검」에서 나에게만: 2026-11-20)
+	expect(b.hero.kit.on == true, "(B는 「검」)")
+	for _, id in { "mn_bless", "mn_tide" } do
+		castBuff(pb, b, id)
+		expect(Buffs.has(b.hero, id) and Buffs.has(a.hero, id), "검: " .. id .. "가 나와 파티원에게")
+		clear(a.hero)
+		clear(b.hero)
+	end
 	castBuff(pb, b, "mn_bless")
-	expect(Buffs.has(b.hero, "mn_bless") and not Buffs.has(a.hero, "mn_bless"), "검: 달의 축복은 나에게만")
 	clear(a.hero)
 	clear(b.hero)
 	-- 「검」에서 「가호」의 얼굴은 써지지 않는다

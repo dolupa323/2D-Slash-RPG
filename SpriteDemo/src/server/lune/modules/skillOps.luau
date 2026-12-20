@@ -66,10 +66,7 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 			end
 			skillPlace(s, x, y)
 			local fxd = Buffs.data[id].fx
-			local reach = fxd.party
-			if fxd.graceParty and not Kit.grace(hero) then
-				reach = nil -- 무니의 달의 숨결 · 달의 축복(2026-11-20): 「검」에서는 나에게만 · 「가호」에서 파티에게
-			end
+			local reach = fxd.party -- (무니의 달의 숨결 · 달의 축복: 2026-12-21 S818부터 「검」에서도 파티에게 — 전에는 graceParty로 「검」에서 나에게만이었다)
 			if fxd.one then
 				-- 「앞쪽」 = 누른 때의 방향(2026-11-29 — 그 전에는 서버가 마지막으로 안 방향이라, 돌아서자마자 누르면(시퀀스도) 앞의 파티원 대신 나 · 뒤의 사람에게 걸렸다: 시험 215 ②)
 				if dir == 1 or dir == -1 then

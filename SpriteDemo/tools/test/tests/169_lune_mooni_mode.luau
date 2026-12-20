@@ -343,7 +343,7 @@ do
 	expect(B.mn_range_g.dur == 5 and B.mn_range_g.cd == 60, "설계: 달빛 장막 5초 · 다시 쓰기 60초")
 	-- 다시 쓰기는 얼굴마다 따로 돈다
 	expect((g.cds.mn_range_g or 0) > 0 and (g.cds.mn_range or 0) == 0, "얼굴의 다시 쓰기는 그 스킬과 따로 돈다")
-	expect(B.mn_tide.fx.graceParty == true and B.mn_bless.fx.graceParty == true, "설계: 달의 숨결 · 달의 축복은 「가호」에서 파티에게")
+	expect(B.mn_tide.fx.graceParty == nil and B.mn_bless.fx.graceParty == nil and B.mn_tide.fx.party == 9999 and B.mn_bless.fx.party == 9999, "설계: 달의 숨결 · 달의 축복은 두 모드 모두 같은 맵의 파티원에게(2026-12-21 S818)")
 end
 
 -- ---- ⑨ 치유의 샘(가호의 설치) ----
