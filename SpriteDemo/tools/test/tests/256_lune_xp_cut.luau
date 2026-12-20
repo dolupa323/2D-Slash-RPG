@@ -29,10 +29,18 @@ do
 	for L = 150, 177 do
 		eq(N.xpNeed(L), math.floor(1e8 * 1.138 ^ (L - 150) + 0.5), ("Lv.%d = 1억 x 1.138^%d"):format(L, L - 150))
 	end
-	for L = 178, 199 do
+	for L = 178, 194 do
 		eq(N.xpNeed(L), math.floor(N.xpNeed(177) * 1.068 ^ (L - 177) + 0.5), ("Lv.%d = Lv.177 x 1.068^%d"):format(L, L - 177))
 	end
-	for _, c in { { 160, 3.64 }, { 170, 13.27 }, { 180, 39.95 }, { 190, 77.14 }, { 199, 139.45 } } do
+	-- Lv.195부터 앞 레벨 x 1.01(2026-12-21 S819 사용자 "195~200 구간 좀 완화하고" — 그 전: 195 107.2 · 196 114.5 · 197 122.3 · 198 130.6 · 199 139.4억)
+	for L = 195, 199 do
+		eq(N.xpNeed(L), math.floor(N.xpNeed(194) * 1.01 ^ (L - 194) + 0.5), ("Lv.%d = Lv.194 x 1.01^%d"):format(L, L - 194))
+		eq(Account.xpNeed1209(L), math.floor(N.xpNeed(177) * 1.068 ^ (L - 177) + 0.5), ("Lv.%d의 그 전 값(12-09 ~ 12-21)"):format(L))
+		expect(N.xpNeed(L) < Account.xpNeed1209(L), ("Lv.%d: 그 전(%.1f억)보다 적다(%.1f억)"):format(L, Account.xpNeed1209(L) / 1e8, N.xpNeed(L) / 1e8))
+	end
+	eq(Account.xpNeed1209(194), N.xpNeed(194), "Lv.194까지는 그 전과 같다")
+	eq(N.data.XP_TOP.knee2, 195, "Lv.195부터 x1.01")
+	for _, c in { { 160, 3.64 }, { 170, 13.27 }, { 180, 39.95 }, { 190, 77.14 }, { 194, 100.36 }, { 195, 101.37 }, { 199, 105.48 } } do
 		expect(math.abs(N.xpNeed(c[1]) / 1e8 - c[2]) < 0.01, ("Lv.%d 약 %.2f억 — %.2f억"):format(c[1], c[2], N.xpNeed(c[1]) / 1e8))
 	end
 	eq(N.data.XP_TOP.knee, 178, "Lv.178부터 x1.068")
@@ -340,4 +348,71 @@ do
 	end
 	local b = Account.unpack(Account.pack(a), FALLBACK)
 	eq(b.evGift[Account.XPFIX_ID], Account.XPCUT_YEAR, "그 뒤 들어올 때 보정")
+end
+
+-- ⑪ Lv.195 ~ 199를 한 번 더 줄인 몫(2026-12-21 S819 — Account.xpFix195): 150 보정을 전에 이미 한 계정의 Lv.196 ~ 199 캐릭터에 지나온 레벨(195 ~)의 「그 전 값 - 새 값」
+do
+	local function make(levels, marks)
+		local acct = Account.new()
+		for i, c in levels do
+			local h = Hero.new(i, "riven")
+			h.level, h.xp = c[1], c[2]
+			Account.add(acct, "xp195_" .. i, "riven", Hero.pack(h), 0)
+		end
+		local data = Account.pack(acct)
+		data.evGift = marks
+		return data
+	end
+	local function diff(from: number, to: number): number
+		local d = 0
+		for L = from, to do
+			d += Account.xpNeed1209(L) - N.xpNeed(L)
+		end
+		return d
+	end
+	eq(Account.xpCredit195(195), 0, "Lv.195는 아직 195를 지나지 않았다 — 0")
+	eq(Account.xpCredit195(196), diff(195, 195), ("Lv.196: Lv.195 하나의 차이 %.2f억"):format(diff(195, 195) / 1e8))
+	eq(Account.xpCredit195(199), diff(195, 198), ("Lv.199: 195 ~ 198의 차이 %.2f억"):format(diff(195, 198) / 1e8))
+	expect(math.abs(diff(195, 199) / 1e8 - 96.8) < 0.1, ("다섯 레벨의 차이 %.1f억(614.0 → 517.2억)"):format(diff(195, 199) / 1e8))
+	-- 새 계정: 처음부터 표시
+	eq(Account.new().evGift[Account.XPFIX195_ID], Account.XPCUT_YEAR, "새 계정은 처음부터 195 표시")
+	-- 150 보정을 이미 한 계정: 190(그대로) · 195(그대로 — 막대만 오른다) · 197 · 199 · 200(그대로)
+	local LV = { { 190, 111 }, { 195, 5000000000 }, { 197, 222 }, { 199, 10300000000 }, { 200, 0 } }
+	local data = make(LV, { [Account.XPFIX_ID] = Account.XPCUT_YEAR })
+	local a = Account.unpack(data, {})
+	eq(a.evGift[Account.XPFIX195_ID], Account.XPCUT_YEAR, "195 표시")
+	eq(a.chars[1].hero.xp, 111, "Lv.190 경험치 그대로")
+	eq(a.chars[2].hero.xp, 5000000000, "Lv.195 가진 경험치 그대로(필요량만 107.2 → 101.4억)")
+	eq(a.chars[3].hero.xp, 222 + diff(195, 196), ("Lv.197: +%.2f억"):format(diff(195, 196) / 1e8))
+	eq(a.chars[4].hero.xp, 10300000000 + diff(195, 198), ("Lv.199: +%.2f억"):format(diff(195, 198) / 1e8))
+	eq(a.chars[5].hero.xp, 0, "Lv.200은 그대로")
+	-- Lv.199에 103억을 가진 캐릭터: 차이를 받아 새 필요량(105.5억)을 넘으니 들어올 때 Lv.200
+	local h199 = Hero.unpack(a.chars[4].id, a.chars[4].hero)
+	eq(h199.level, 200, "Lv.199 103억 + 차이 → Lv.200")
+	local h197 = Hero.unpack(a.chars[3].id, a.chars[3].hero)
+	eq(h197.level, 197, "Lv.197은 그대로 197(막대만 오른다)")
+	-- 기록 줄(fix = 195)
+	local rows = 0
+	for _, r in a.xpFixRows or {} do
+		if r.fix == 195 then
+			rows += 1
+		end
+	end
+	eq(rows, 2, "rows: the two characters at Lv.196-199 (197 and 199)")
+	-- 두 번 주지 않는다
+	local again = Account.unpack(Account.pack(a), {})
+	eq(again.chars[3].hero.xp, 222 + diff(195, 196), "다시 들어와도 한 번만")
+	-- 들어올 때가 아닌 읽기(hist 없음): 하지 않는다 · 표시도 없다
+	local quiet = Account.unpack(make(LV, { [Account.XPFIX_ID] = Account.XPCUT_YEAR }))
+	eq(quiet.evGift[Account.XPFIX195_ID], nil, "hist 없이 읽으면 195 표시 없음")
+	eq(quiet.chars[3].hero.xp, 222, "hist 없이 읽으면 그대로")
+	-- 150 보정을 이번에 처음 하는 계정: 그 보정이 새 곡선으로 센다 → 195의 차이를 또 주지 않는다(표시만)
+	local fresh = Account.unpack(make({ { 197, 222 } }, {}), FALLBACK)
+	eq(fresh.evGift[Account.XPFIX_ID], Account.XPCUT_YEAR, "150 보정 표시")
+	eq(fresh.evGift[Account.XPFIX195_ID], Account.XPCUT_YEAR, "195 표시도 함께")
+	eq(fresh.chars[1].hero.xp, 222 + Account.xpCredit(197, nil), "150 보정 한 번만(새 곡선과의 차이 — 195의 몫이 이미 들어 있다)")
+	-- 보정할 캐릭터가 없는 옛 계정이 들어올 때(빈 표): 두 표시가 남는다 → 뒤에 Lv.151을 넘겨도 「옛 값으로 지났다」고 세지 않는다
+	local low = Account.unpack(make({ { 150, 99 } }, {}), {})
+	expect(low.evGift[Account.XPFIX_ID] == Account.XPCUT_YEAR and low.evGift[Account.XPFIX195_ID] == Account.XPCUT_YEAR, "Lv.150 계정: 들어올 때 두 표시")
+	eq(low.chars[1].hero.xp, 99, "경험치 그대로")
 end

@@ -101,6 +101,10 @@ end
 function N.xpNeed(L: number): number -- 다음 레벨까지 필요한 경험치(공방 numbers.js xpNeed · xpTop과 같은 셈)
 	if L >= MAX then
 		local T = N.XP_TOP
+		if T.knee2 and L >= T.knee2 then
+			-- Lv.195부터 앞 레벨 x ratio3(1.01 — 2026-12-21 S819 사용자 "195~200 구간 좀 완화하고": 195 101.4억 … 199 105.5억 · 그 전 107.2 … 139.4억). 이미 지난 레벨은 Account.xpFix195
+			return round(N.xpNeed(T.knee2 - 1) * T.ratio3 ^ (L - T.knee2 + 1))
+		end
 		if T.knee and L >= T.knee then
 			return round(N.xpNeed(T.knee - 1) * T.ratio2 ^ (L - T.knee + 1))
 		end

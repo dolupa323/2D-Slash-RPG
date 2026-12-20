@@ -4,7 +4,7 @@
 return {
 	MAX_LEVEL = 150,
 	LEVEL_CAP = 200,
-	XP_TOP = { first = 100000000, ratio = 1.138, knee = 178, ratio2 = 1.068 },
+	XP_TOP = { first = 100000000, ratio = 1.138, knee = 178, ratio2 = 1.068, knee2 = 195, ratio3 = 1.01 },
 	XP_GAP_TOP = 199,
 	XP_EASE = 0.8,
 	XP_CUT = {

@@ -49,6 +49,21 @@ Account.XPCUT_ID, Account.XPBACK_ID, Account.XPCUT_YEAR, Account.XPCUT_FROM = "x
 --    서버가 들어올 때 읽는다(Account.xpHist — server world.luau). 값이 오른 때(A→B · C→D · D→E)는 한 시간 앞의 판(그때 덜 지난 것으로 → 비싼 쪽), 내린 때(B→C)는 그때의 판(→ 비싼 쪽) — 덜 주지 않게.
 --   읽지 못하면(저장소 오류 · Studio) 모두 E로 친다(S691 그대로 — 넉넉한 쪽). 다시 센 것이 지금보다 낮으면 지금 그대로(줄이지 않는다 — 사용자 "경험치도 자산").
 Account.XPFIX_ID = "xpfix150"
+-- Lv.195 ~ 199를 한 번 더 줄였다(2026-12-21 S819 사용자 "195~200 구간 좀 완화하고" — config/numbers.luau N.xpNeed의 knee2 · ratio3):
+--  이미 Lv.196 ~ 199인 캐릭터는 지나온 레벨(195 ~ 지금 - 1)을 그 전 값(2026-12-09에 퍼블리시된 곡선 — Account.xpNeed1209)으로 올렸으니 「그 전 값 - 새 값」을 경험치로 더 준다.
+--  가진 경험치는 그대로(막대가 올라가고, 넘치면 들어올 때 레벨이 오른다). Lv.200은 경험치를 쌓지 않아(Hero.gainXp가 0으로 둔다) 줄 것이 없다.
+--  한 계정에 한 번 — 표시 evGift[XPFIX195_ID] · 새 계정은 처음부터 표시. 위 XPFIX_ID(150 보정)를 이번에 함께 하는 계정은 그 보정이 이미 새 곡선으로 센 것이라 더 주지 않고 표시만 한다.
+Account.XPFIX195_ID, Account.XP195_FROM = "xpfix195", 195
+function Account.xpNeed1209(L: number): number -- 2026-12-09 ~ 12-21의 Lv.178 ~ 199 한 레벨(1억 x 1.138^27에서 한 레벨마다 x1.068 — 그때의 config/numbers.luau와 같은 셈)
+	return math.floor(math.floor(100000000 * 1.138 ^ 27 + 0.5) * 1.068 ^ (L - 177) + 0.5)
+end
+function Account.xpCredit195(level: number): number
+	local credit = 0
+	for L = Account.XP195_FROM, math.floor(level) - 1 do
+		credit += Account.xpNeed1209(L) - N.xpNeed(L)
+	end
+	return math.max(0, credit)
+end
 function Account.xpNeedBefore(L: number): number
 	return math.floor(155000000 * 1.149 ^ (L - 150) * (if L < 160 then 0.85 else 1) + 0.5)
 end
@@ -265,7 +280,7 @@ end
 function Account.new()
 	-- spent = 이 계정이 게임에 쓴 로벅스(명예의 전당의 후원 판) · sound = 소리 설정
 	-- market = 경매장에 맡긴 것(올린 물건 · 아직 찾지 않은 것 — sim/market.luau). 창고처럼 계정의 캐릭터들이 같이 본다
-	return { next = 1, last = false, chars = {}, store = false, storeGot = {}, broken = {}, spent = 0, sound = Account.soundDefault(), market = Market.newBook(), tutDone = false, att = Attend.new(), ach = Achieve.new(), bm = Cash.new(), macro = Macro.newSaved(), menu = false, keys = false, evGift = { [Account.XPFIX_ID] = Account.XPCUT_YEAR, [BcFix.ID] = BcFix.YEAR }, cd = Countdown.new(), wn = Winter.new(), keyType = false, titleBox = {}, ck = false, iv = Invite.new(), yut = { w = 0, p = 0 } } -- (evGift의 BcFix.ID = 새 계정은 검은 발톱의 옛 보상을 받은 적이 없다 — 2026-12-11 S724) -- (ck = 병아리 지원의 기록 — false = 받지 않는 계정 · 첫 캐릭터를 만들 때 생긴다: sim/chick.luau · 2026-12-05) -- (titleBox = 창고에 맡긴 칭호 { [id] = true } — 2026-12-05 · sim/titles.luau) -- (keyType = 조작 타입 "arrow" · "wasd" · 고르지 않았으면 false — 2026-11-24 저녁) -- evGift = 접속 선물을 받은 해 { [선물] = 해 }(2026-11-10 빼빼로 데이 — sim/event.luau) -- menu = 메뉴 단추의 차례(끌어 옮긴 것 — 없으면 처음 차례) · att = 출석(sim/attend.luau) · ach = 업적(sim/achieve.luau) — 계정의 것(2026-10-15) -- tutDone = 이 계정의 캐릭터가 튜토리얼 「달빛 꿈」을 한 번 끝냈다(그 뒤의 새 캐릭터는 건너뛸 수 있다)
+	return { next = 1, last = false, chars = {}, store = false, storeGot = {}, broken = {}, spent = 0, sound = Account.soundDefault(), market = Market.newBook(), tutDone = false, att = Attend.new(), ach = Achieve.new(), bm = Cash.new(), macro = Macro.newSaved(), menu = false, keys = false, evGift = { [Account.XPFIX_ID] = Account.XPCUT_YEAR, [Account.XPFIX195_ID] = Account.XPCUT_YEAR, [BcFix.ID] = BcFix.YEAR }, cd = Countdown.new(), wn = Winter.new(), keyType = false, titleBox = {}, ck = false, iv = Invite.new(), yut = { w = 0, p = 0 } } -- (evGift의 BcFix.ID = 새 계정은 검은 발톱의 옛 보상을 받은 적이 없다 — 2026-12-11 S724) -- (ck = 병아리 지원의 기록 — false = 받지 않는 계정 · 첫 캐릭터를 만들 때 생긴다: sim/chick.luau · 2026-12-05) -- (titleBox = 창고에 맡긴 칭호 { [id] = true } — 2026-12-05 · sim/titles.luau) -- (keyType = 조작 타입 "arrow" · "wasd" · 고르지 않았으면 false — 2026-11-24 저녁) -- evGift = 접속 선물을 받은 해 { [선물] = 해 }(2026-11-10 빼빼로 데이 — sim/event.luau) -- menu = 메뉴 단추의 차례(끌어 옮긴 것 — 없으면 처음 차례) · att = 출석(sim/attend.luau) · ach = 업적(sim/achieve.luau) — 계정의 것(2026-10-15) -- tutDone = 이 계정의 캐릭터가 튜토리얼 「달빛 꿈」을 한 번 끝냈다(그 뒤의 새 캐릭터는 건너뛸 수 있다)
 end
 
 -- 이름을 견줄 때의 꼴(영문은 소문자로 — Moon과 moon은 같은 이름이다)
@@ -750,6 +765,31 @@ function Account.xpFix(acct, hist: any?): number
 	acct.evGift[Account.XPFIX_ID] = Account.XPCUT_YEAR
 	return n
 end
+-- 위 XPFIX195_ID의 보정: Lv.196 ~ 199 캐릭터에 Account.xpCredit195를 더한다. 더해 준 캐릭터 수를 돌려준다
+--  had150 = 이번에 읽기 전부터 150 보정의 표시가 있었는가(없었으면 방금 한 150 보정이 새 곡선으로 센 것 — 더 주지 않는다) · hist = 들어올 때만(xpFix와 같다 — 표가 아니면 하지 않는다)
+--  150 보정의 표시가 아직 없으면(읽지 못한 것이 아니라 들어올 때가 아닌 읽기) 이것도 하지 않는다
+function Account.xpFix195(acct, had150: boolean, hist: any?): number
+	if acct.evGift[Account.XPFIX195_ID] or typeof(hist) ~= "table" or not acct.evGift[Account.XPFIX_ID] then
+		return 0
+	end
+	local n = 0
+	if had150 then
+		for _, c in acct.chars do
+			local h = c.hero
+			if typeof(h) == "table" and typeof(h.level) == "number" and typeof(h.xp) == "number" and h.level > Account.XP195_FROM and h.level < N.LEVEL_CAP then
+				local credit = Account.xpCredit195(h.level)
+				acct.xpFixRows = acct.xpFixRows or {} -- (기록 — 서버가 세계 기록 xpfix_1209에 옮겨 적는다 · fix = 195로 가른다)
+				table.insert(acct.xpFixRows, { id = c.id, name = c.name, lv = math.floor(h.level), xp = math.floor(h.xp), add = credit, at = false, fix = 195 })
+				if credit > 0 then
+					h.xp = math.floor(h.xp) + credit
+					n += 1
+				end
+			end
+		end
+	end
+	acct.evGift[Account.XPFIX195_ID] = Account.XPCUT_YEAR
+	return n
+end
 
 function Account.unpack(data: any, xpHist: any?, bcHist: any?) -- xpHist = 경험치 보정의 네 때 레벨(들어올 때 서버가 읽은 것 — Account.xpHist · 아니면 nil) · bcHist = 검은 발톱 첫 주의 기록(BcFix.hist · 아니면 nil)
 	if typeof(data) ~= "table" or typeof(data.chars) ~= "table" then
@@ -796,8 +836,10 @@ function Account.unpack(data: any, xpHist: any?, bcHist: any?) -- xpHist = 경�
 			end
 		end
 	end
+	local had150 = acct.evGift[Account.XPFIX_ID] ~= nil -- (아래 xpFix195 — 150 보정을 전에 이미 한 계정만 195의 차이를 받는다)
 	Account.xpCutUndo(acct) -- 처음 판(37a8d15)이 줄인 경험치를 되돌린다(2026-12-09 S689 — 가진 경험치는 그대로: 위 XPCUT_ID)
 	Account.xpFix(acct, xpHist) -- 이미 Lv.151 ~ 199인 캐릭터: 지나온 레벨마다 그때 낸 값으로 다시 세어 더 준다(S690 → S691 Lv.150부터 → S692 그때의 값 — 위 XPFIX_ID · 들어올 때 한 번)
+	Account.xpFix195(acct, had150, xpHist) -- Lv.195 ~ 199를 한 번 더 줄인 몫(2026-12-21 S819 — 위 XPFIX195_ID · 들어올 때 한 번)
 	acct.bcFixRow = BcFix.apply(acct, data, bcHist) -- 검은 발톱의 보상을 바뀐 보상으로(S724 — sim/bcFix.luau · 들어올 때 한 번 · 저장하지 않는 칸: 서버가 세계 기록 bcfix_1211에 옮겨 적는다)
 	acct.market = Market.unpackBook(data.market) -- 경매장이 생기기 전의 저장 = 맡긴 것 없음
 	acct.att = Attend.unpack(data.att) -- 출석 · 업적이 생기기 전(2026-10-15)의 저장 = 새 판 · 아무것도 안 함
