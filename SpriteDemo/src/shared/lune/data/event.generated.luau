@@ -70,7 +70,8 @@ return {
 		{
 			id = "warmer",
 			name = "겨울 손난로",
-			on = { 12, 20 },
+			on = { 12, 21 },
+			to = { 12, 23 },
 			tz = 9,
 			n = 1,
 			item = "etc_warmer",
