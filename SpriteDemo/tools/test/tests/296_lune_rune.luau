@@ -155,6 +155,119 @@ Bag.add(h, top)
 local mx, whyMax = Bag.gemFuse(h, top.id, rng)
 expect(mx == nil and whyMax == Gem.W.maxed, "가장 높은 레벨은 합성하지 않는다")
 
+-- ⑥-2 합성 창의 합성 — 재료 셋을 고른다(2026-12-21 S820 사용자 "합성도 로스트아크 보석합성방식 … 그렇게 만들어야해" — Bag.gemFusePick)
+do
+	local hp = Hero.new(7, "riven")
+	hp.level = 150
+	local function give(lv, skill)
+		local g = Gem.make("riven", skill or "rv_step", lv)
+		Bag.add(hp, g)
+		return g
+	end
+	local a, b, c, d = give(3), give(3, "rv_kill"), give(3, "rv_cross"), give(3)
+	local other = give(4)
+	local _, _, slotA = Bag.find(hp, a.id)
+	local none, whyTwo = Bag.gemFusePick(hp, { a.id, b.id }, rng)
+	expect(none == nil and string.find(whyTwo, tostring(GD.fuse), 1, true) ~= nil, "재료가 둘이면 안 된다: " .. tostring(whyTwo))
+	local dup, whyDup = Bag.gemFusePick(hp, { a.id, a.id, b.id }, rng)
+	expect(dup == nil and whyDup ~= nil, "같은 룬을 두 번 올리면 안 된다")
+	local mix, whyMix = Bag.gemFusePick(hp, { a.id, b.id, other.id }, rng)
+	expect(mix == nil and whyMix == Gem.W.fuseSame, "레벨이 다르면 「" .. Gem.W.fuseSame .. "」: " .. tostring(whyMix))
+	c.lock = true
+	local lk, whyLock = Bag.gemFusePick(hp, { a.id, b.id, c.id }, rng)
+	expect(lk == nil and whyLock == Bag.LOCKED, "잠근 룬은 재료가 못 된다")
+	c.lock = nil
+	local gone, whyGone = Bag.gemFusePick(hp, { a.id, b.id, 99999 }, rng)
+	expect(gone == nil and whyGone ~= nil, "가방에 없는 번호는 안 된다")
+	local worn = give(3)
+	expect(Bag.gemOn(hp, worn.id), "(준비) 룬 하나를 낀다")
+	local wornPick = Bag.gemFusePick(hp, { a.id, b.id, worn.id }, rng)
+	expect(wornPick == nil and Bag.find(hp, a.id) == a and Bag.find(hp, b.id) == b, "낀 룬은 재료가 못 된다 · 안 되면 아무것도 사라지지 않는다")
+	local made, whyMade = Bag.gemFusePick(hp, { a.id, b.id, c.id }, rng)
+	expect(made ~= nil and made.lv == 4 and made.who == "riven" and Gem.fits("riven", made.g), "고른 Lv.3 셋 → Lv.4 하나(내 직업의 스킬): " .. tostring(whyMade))
+	expect(Bag.find(hp, a.id) == nil and Bag.find(hp, b.id) == nil and Bag.find(hp, c.id) == nil, "고른 셋이 사라진다")
+	expect(Bag.find(hp, d.id) == d and Bag.find(hp, other.id) == other, "고르지 않은 룬은 그대로다")
+	expect(hp.gear[slotA] == made, "새 룬은 첫 재료의 칸에")
+	local top3 = { give(Gem.MAX), give(Gem.MAX), give(Gem.MAX) }
+	local mx3, whyMx3 = Bag.gemFusePick(hp, { top3[1].id, top3[2].id, top3[3].id }, rng)
+	expect(mx3 == nil and whyMx3 == Gem.W.maxed, "가장 높은 레벨 셋은 합성하지 않는다")
+	expect(Bag.gemFusePick(hp, "x", rng) == nil and Bag.gemFusePick(hp, nil, rng) == nil, "꼴이 틀린 재료는 받지 않는다")
+end
+
+-- ⑥-3 일괄 합성(Bag.gemFuseAll — 로스트아크의 「합성 목표 레벨」): 잠그지 않은 룬을 낮은 레벨부터 셋씩 → 목표 레벨까지
+do
+	local hp = Hero.new(7, "riven")
+	hp.level = 150
+	local function give(lv)
+		local g = Gem.make("riven", "rv_step", lv)
+		Bag.add(hp, g)
+		return g
+	end
+	local function count(lv)
+		local n = 0
+		for _, it in hp.gear do
+			if it and Gem.is(it) and it.lv == lv then
+				n += 1
+			end
+		end
+		return n
+	end
+	for _ = 1, 10 do
+		give(1) -- Lv.1 열(하나는 잠근다 → 아홉)
+	end
+	local keep = give(1)
+	keep.lock = true
+	local two = { give(2), give(2) } -- Lv.2 둘(+ Lv.1 아홉에서 셋 = 다섯 → Lv.3 하나 · Lv.2 둘 남음)
+	local three = give(3)
+	local four = give(4) -- 목표 레벨의 룬 · 그 위는 재료가 아니다
+	local worn = give(1)
+	expect(Bag.gemOn(hp, worn.id), "(준비) Lv.1 하나를 낀다")
+	local bad, whyBad = Bag.gemFuseAll(hp, 1, rng)
+	expect(bad == nil and whyBad ~= nil and Bag.gemFuseAll(hp, Gem.MAX + 1, rng) == nil and Bag.gemFuseAll(hp, 2.5, rng) == nil and Bag.gemFuseAll(hp, "3", rng) == nil, "목표 레벨은 2 ~ " .. Gem.MAX .. "의 정수")
+	local out, whyAll = Bag.gemFuseAll(hp, 4, rng)
+	-- Lv.1 열(잠근 하나 · 낀 하나 빼고) → 합성 3번 · 하나 남음 / Lv.2 = 2 + 3 = 5 → 1번 · 둘 남음 / Lv.3 = 1 + 1 = 2 → 0번
+	expect(out ~= nil and out.n == 4 and out.to == 4, "일괄 합성 Lv.4까지: 합성 4번 — " .. tostring(out and out.n) .. " " .. tostring(whyAll))
+	eq(count(1), 2, "Lv.1은 남은 하나 + 잠근 하나")
+	eq(count(2), 2, "Lv.2는 둘 남는다")
+	eq(count(3), 2, "Lv.3은 둘(있던 하나 + 만든 하나)")
+	eq(count(4), 1, "목표 레벨의 룬은 그대로다")
+	expect(Bag.find(hp, keep.id) == keep and Bag.find(hp, three.id) == three and Bag.find(hp, four.id) == four, "잠근 룬 · 모자란 레벨의 룬 · 목표 레벨의 룬은 그대로")
+	expect(hp.gems[1] == worn and worn.lv == 1, "낀 룬은 쓰지 않는다")
+	expect(Bag.find(hp, two[1].id) == two[1] and Bag.find(hp, two[2].id) == two[2], "같은 레벨은 가방의 앞쪽 칸부터 쓴다 — 뒤 칸의 Lv.2 둘이 남는다")
+	local madeLv = {}
+	for _, it in out.made do
+		madeLv[it.lv] = (madeLv[it.lv] or 0) + 1
+		expect(Gem.fits("riven", it.g) and Bag.find(hp, it.id) == it, "새 룬은 내 직업의 스킬 · 가방에 있다")
+	end
+	expect(madeLv[3] == 1 and #out.made == 1, "남은 새 룬 = Lv.3 하나(재료로 다시 쓰인 새 Lv.2 셋은 세지 않는다)")
+	local again, whyAgain = Bag.gemFuseAll(hp, 4, rng)
+	expect(again == nil and string.find(whyAgain, tostring(GD.fuse), 1, true) ~= nil, "더 합칠 것이 없으면 까닭: " .. tostring(whyAgain))
+	-- Lv.1 스물일곱 → Lv.4 하나(합성 9 + 3 + 1 = 13번)
+	local h27 = Hero.new(8, "riven")
+	h27.level = 150
+	h27.bagGrow = (h27.bagGrow or 0) + 1 -- (가방 한 번 늘림 — 27개가 들어가게)
+	local added = 0
+	for _ = 1, 27 do
+		if Bag.add(h27, Gem.make("riven", "rv_step", 1)) then
+			added += 1
+		end
+	end
+	if added == 27 then
+		local o27 = Bag.gemFuseAll(h27, 4, rng)
+		local left = 0
+		for _, it in h27.gear do
+			if it and Gem.is(it) then
+				left += 1
+				eq(it.lv, 4, "Lv.1 스물일곱 → Lv.4")
+			end
+		end
+		expect(o27 ~= nil and o27.n == 13 and left == 1 and #o27.made == 1, "Lv.1 스물일곱 → 합성 13번 · Lv.4 하나")
+	else
+		local o = Bag.gemFuseAll(h27, 3, rng)
+		expect(o ~= nil and o.n == math.floor(added / 3) + math.floor(math.floor(added / 3) / 3), ("Lv.1 %d개 → Lv.3까지 합성 %d번"):format(added, o and o.n or -1))
+	end
+end
+
 -- ⑦ 옵션 변경
 local cost = Gem.rerollCost(big.lv)
 eq(cost, GD.reroll[10], "Lv.10 옵션 변경 달돈")
@@ -415,7 +528,8 @@ do
 		end,
 	})
 	MOCK("Client/lune/ui/itemDetail", { show = function(_, spec) shown.spec = spec end, hide = function() shown.spec = nil end, pinned = function() return nil end, ask = function() return { text = "", yes = {}, no = {} } end })
-	MOCK("Client/lune/ui/windows", { refresh = function() end, open = function() end })
+	local opened = {}
+	MOCK("Client/lune/ui/windows", { refresh = function() end, open = function(id, arg) table.insert(opened, { id, arg }) end })
 	MOCK("Client/lune/ui/countBox", { open = function() return true end, hide = function() end, isOpen = function() return false end })
 	local BagWindow = req("Client/lune/ui/bagWindow")
 	local EquipWindow = req("Client/lune/ui/equipWindow")
@@ -465,7 +579,7 @@ do
 	local list = table.concat(names, " · ")
 	expect(btn(GW.equip) and btn(GW.equip).main == true and btn(GW.fuse) and btn(GW.reroll) and btn(WORDS.discard) and btn(WORDS.lock), "룬의 상세 단추 = 장착 · 합성 · 옵션 변경 · 버리기 · 잠금: " .. list)
 	expect(btn(WORDS.dismantle) == nil and btn(WORDS.sell) == nil, "분해 · 팔기 단추가 없다: " .. list)
-	expect(btn(GW.fuse).off ~= true, "같은 레벨 셋이면 합성 단추가 켜진다")
+	expect(btn(GW.fuse).off ~= true, "합성 단추가 켜져 있다")
 	btn(GW.reroll).onClick()
 	view.refresh()
 	local Format = req("ReplicatedStorage/shared/lune/ui/format")
@@ -475,23 +589,145 @@ do
 	view.refresh()
 	btn(GW.fuse).onClick()
 	view.refresh()
-	shown.spec.ask.yes.onClick()
-	expect(#sends == 2 and sends[2][2] == "gemFuse" and sends[2][3] == 31, "「합성」 → 서버 gemFuse")
+	expect(#sends == 1 and #opened == 1 and opened[1][1] == "gemfuse" and opened[1][2] == 31 and (shown.spec == nil or shown.spec.ask == nil), "「합성」 → 룬 합성 창이 그 룬으로 열린다(묻지 않는다 · 서버에 보내지 않는다 — S820)")
 	view.refresh()
 	btn(GW.equip).onClick()
-	expect(#sends == 3 and sends[3][2] == "gemOn" and sends[3][3] == 31, "「장착」 → 서버 gemOn")
+	expect(#sends == 2 and sends[2][2] == "gemOn" and sends[2][3] == 31, "「장착」 → 서버 gemOn")
 	-- 두 번 누르기 = 장착
 	view.refresh()
 	cells[3].onClick(r2)
 	cells[3].onClick(r2)
-	expect(#sends == 4 and sends[4][2] == "gemOn" and sends[4][3] == 32, "가방에서 룬을 두 번 누르면 낀다")
-	-- 같은 레벨이 모자라면 합성이 꺼진다
+	expect(#sends == 3 and sends[3][2] == "gemOn" and sends[3][3] == 32, "가방에서 룬을 두 번 누르면 낀다")
+	-- 같은 레벨이 모자라도 합성 단추는 켜져 있다(창이 열린다 — 까닭은 창에서 본다 · S820)
 	bag.gear = { r1, hatV }
 	view.refresh()
 	cells[1].onClick(r1)
 	view.refresh()
-	expect(btn(GW.fuse) and btn(GW.fuse).off == true, "같은 레벨이 모자라면 합성 단추가 꺼진다")
+	expect(btn(GW.fuse) and btn(GW.fuse).off ~= true, "같은 레벨이 모자라도 합성 단추는 켜져 있다")
 	view.destroy()
+
+	-- 룬 합성 창(2026-12-21 S820 — client/lune/ui/gemFuseWindow.luau): 재료 칸 셋 · 결과 칸 · 가방의 룬 목록 · 일괄 합성의 레벨 단추
+	do
+		local Fuse = req("Client/lune/ui/gemFuseWindow")
+		local Format = req("ReplicatedStorage/shared/lune/ui/format")
+		local L = req("ReplicatedStorage/shared/lune/data/ui.generated").layout.gemFuse
+		expect(L ~= nil and L.lvFrom == 2 and L.lvTo == 9, "공방의 치수 — 일괄 합성 단추 Lv.2 ~ Lv.9")
+		eq(Fuse.title(31), GW.fuseTitle, "창의 제목")
+		local function rune(id, lv, skill, lock)
+			local v = Gem.view(Gem.make("riven", skill or "rv_kill", lv))
+			v.id, v.lock = id, lock
+			return v
+		end
+		local a4, b4, c4, d4 = rune(31, 4), rune(32, 4, "rv_cross"), rune(33, 4, "rv_step"), rune(34, 4, "rv_step", true)
+		local l1 = {}
+		for i = 1, 9 do
+			l1[i] = rune(50 + i, 1)
+		end
+		local top = rune(70, Gem.MAX)
+		local fbag = { size = 24, gear = { a4, hatV, b4, c4, d4, top, false }, gems = gems }
+		for _, v in l1 do
+			table.insert(fbag.gear, v)
+		end
+		local fsends = {}
+		local fui = {}
+		local fctx = { ui = fui, bag = function() return fbag end, send = function(...) table.insert(fsends, { ... }) end }
+		local fw, fh = Fuse.size()
+		expect(fw == L.w and fh > 0, "창의 크기")
+		local fv = Fuse.build(frame("FuseBody"), fctx, fw, fh, 31)
+		local function fbtn(label)
+			for _, b in fv.buttons do
+				if b.text == label then
+					return b
+				end
+			end
+			return nil
+		end
+		local function lvBtn(lv)
+			return fbtn((string.gsub(GW.lvTag, "{lv}", tostring(lv))))
+		end
+		-- 목록: 룬만 · 레벨 높은 것부터
+		eq(#fv.cells, 14, "목록에는 가방의 룬만(장비 · 빈 칸은 없다)")
+		expect(fv.cells[1].item == top and fv.cells[2].item == a4 and fv.cells[6].item == l1[1], "목록은 레벨 높은 것부터 · 같은 레벨은 가방의 차례")
+		expect(fv.cells[1].o.locked == true and fv.cells[5].item == d4 and fv.cells[5].o.locked == true and fv.cells[2].o.locked ~= true, "Lv.10 · 잠근 룬은 어둡다")
+		-- 누른 룬이 첫 칸에 · 같은 레벨의 잠그지 않은 둘이 채워진다
+		expect(fv.slots[1].item == a4 and fv.slots[2].item ~= nil and fv.slots[3].item ~= nil and fv.slots[2].item ~= d4 and fv.slots[3].item ~= d4, "누른 룬이 첫 재료 칸에 · 같은 레벨의 잠그지 않은 둘이 채워진다")
+		expect(fv.out.item ~= nil and fv.out.item.lv == 5, "결과 칸 = 다음 레벨(Lv.5)")
+		expect(fbtn(GW.fuse) and fbtn(GW.fuse).on == true, "셋이 차면 「합성」이 켜진다")
+		expect(fv.cells[2].o.selected == true and fv.cells[3].o.selected == true and fv.cells[4].o.selected == true and fv.cells[5].o.selected ~= true, "재료 칸에 올린 룬은 목록에서 고른 빛")
+		fbtn(GW.fuse).fn()
+		local s1 = fsends[1]
+		expect(#fsends == 1 and s1[1] == "Item" and s1[2] == "gemFuse" and s1[3] == 31 and s1[4] ~= s1[5] and (s1[4] == 32 or s1[4] == 33) and (s1[5] == 32 or s1[5] == 33), "「합성」 → 서버 gemFuse(재료 셋의 번호)")
+		-- 재료 칸을 누르면 뺀다
+		fv.slots[2].onClick(fv.slots[2].item)
+		expect(fv.slots[3].item == nil and fv.out.item == nil and fbtn(GW.fuse).on == false, "재료 칸을 누르면 그 룬을 뺀다 · 「합성」이 꺼진다")
+		fbtn(GW.fuse).fn()
+		eq(#fsends, 1, "셋이 안 차면 보내지 않는다")
+		-- 잠근 룬 · Lv.10은 올라가지 않는다
+		fv.cells[5].onClick(d4)
+		fv.cells[1].onClick(top)
+		expect(fv.slots[3].item == nil, "잠근 룬 · Lv.10은 올라가지 않는다")
+		-- 다른 레벨을 누르면 재료를 비우고 그 룬부터
+		fv.cells[6].onClick(l1[1])
+		expect(fv.slots[1].item == l1[1] and fv.slots[2].item == nil, "다른 레벨을 누르면 재료를 비우고 그 룬부터")
+		fv.cells[7].onClick(l1[2])
+		fv.cells[8].onClick(l1[3])
+		expect(fv.slots[3].item == l1[3] and fv.out.item.lv == 2 and fbtn(GW.fuse).on == true, "목록에서 셋을 눌러 채운다")
+		fv.cells[9].onClick(l1[4])
+		expect(fv.slots[1].item == l1[1] and fv.slots[3].item == l1[3], "칸이 다 찼으면 더 올라가지 않는다")
+		-- 합성한 뒤(재료가 가방에서 사라졌다): 재료 칸이 비고 결과가 안내 줄에
+		local made = rune(90, 2, "rv_cross")
+		fbag.gear = { a4, hatV, b4, c4, d4, top, made, l1[4], l1[5], l1[6], l1[7], l1[8], l1[9] }
+		fui.gemNote = { text = "결과 글", good = true }
+		fv.refresh()
+		expect(fv.slots[1].item == nil and fbtn(GW.fuse).on == false, "합성한 뒤에는 재료 칸이 빈다")
+		local seen = false
+		for _, t in texts do
+			if t.value == "결과 글" then
+				seen = true
+			end
+		end
+		expect(seen, "방금 만든 룬의 글이 안내 줄에 뜬다")
+		-- 일괄 합성: 셈
+		local n3, k3 = Fuse.plan(Fuse.runes(fbag), 3)
+		expect(n3 == 3 and k3 == 1, ("Lv.3까지: Lv.1 여섯 → 합성 2번 · Lv.2 셋(1 + 2) → 1번 = %d번 · Lv.3 %d개"):format(n3, k3))
+		eq(select(1, Fuse.plan(Fuse.runes(fbag), 2)), 2, "Lv.2까지: Lv.1 여섯 → 합성 2번")
+		local n5, k5 = Fuse.plan(Fuse.runes(fbag), 5)
+		expect(n5 == 4 and k5 == 1, ("Lv.5까지: Lv.1 여섯 → 2 · Lv.2 셋 → 1 · Lv.3 하나 → 0 · Lv.4 셋(잠근 것 빼고) → 1 = 합성 %d번 · Lv.5 %d개"):format(n5, k5))
+		expect(lvBtn(2) and lvBtn(2).on == true and lvBtn(9) and lvBtn(9).on == true and lvBtn(10) == nil and lvBtn(1) == nil, "일괄 합성 단추 = Lv.2 ~ Lv.9")
+		lvBtn(5).fn()
+		local asked = false
+		local want = Format.fill(GW.fuseAllAsk, { lv = 5, n = n5, k = k5 })
+		for _, t in texts do
+			if t.value == want then
+				asked = true
+			end
+		end
+		expect(asked, "레벨 단추를 누르면 묻는다: " .. want)
+		eq(#fsends, 1, "묻기 전에는 보내지 않는다")
+		expect(fbtn(GW.fuse) == nil and fbtn(WORDS.askNo) ~= nil, "묻는 동안은 「일괄 합성」 · 「취소」")
+		fbtn(WORDS.askNo).fn()
+		expect(#fsends == 1 and fbtn(GW.fuse) ~= nil, "「취소」 → 보내지 않고 돌아온다")
+		lvBtn(5).fn()
+		local doAll
+		for _, b in fv.buttons do
+			if b.text == GW.fuseAll and b.b.frame.Name == "DoAll" then
+				doAll = b
+			end
+		end
+		expect(doAll ~= nil and doAll.on == true, "묻는 줄의 「일괄 합성」 단추")
+		doAll.fn()
+		expect(#fsends == 2 and fsends[2][2] == "gemFuseAll" and fsends[2][3] == 5, "「일괄 합성」 → 서버 gemFuseAll(목표 레벨)")
+		-- 합칠 것이 없으면 레벨 단추가 꺼진다
+		fbag.gear = { a4, d4, top }
+		fv.refresh()
+		expect(lvBtn(2).on == false and lvBtn(5).on == false and lvBtn(9).on == false, "합칠 룬이 없으면 레벨 단추가 꺼진다")
+		-- 잠근 룬 · 없는 룬으로 열면 빈 칸으로
+		local fv2 = Fuse.build(frame("FuseBody2"), fctx, fw, fh, 34)
+		expect(fv2.slots[1].item == nil, "잠근 룬으로 열면 재료 칸이 비어 있다")
+		fbag.gear = {}
+		local fv3 = Fuse.build(frame("FuseBody3"), fctx, fw, fh, nil)
+		expect(#fv3.cells == 0 and fv3.slots[1].item == nil, "룬이 없어도 창이 뜬다")
+	end
 
 	-- 장비 창 「룬」 탭
 	local first = #cells + 1

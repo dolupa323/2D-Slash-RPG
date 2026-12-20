@@ -1100,13 +1100,7 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 			local function gemAsk(text: string, yesText: string, onYes: () -> ())
 				spec.ask = { text = text, yes = { text = yesText, onClick = onYes }, no = { text = WORDS.askNo, onClick = stopAsk } }
 			end
-			if ask and ask.kind == "gemFuse" then
-				gemAsk(Format.fill(GW.fuseAsk, { lv = it.lv, n = Gem.D.fuse, to = it.lv + 1 }), GW.fuse, function()
-					ctx.send("Item", "gemFuse", it.id) -- (새 룬은 누른 룬의 칸에 — 고른 칸 그대로 새 룬의 상세가 뜬다)
-					ask = nil
-					view.refresh()
-				end)
-			elseif ask and ask.kind == "gemReroll" then
+			if ask and ask.kind == "gemReroll" then
 				gemAsk(Format.fill(GW.rerollAsk, { money = Format.comma(cost) }), GW.reroll, function()
 					ctx.send("Item", "gemReroll", it.id)
 					ask = nil
@@ -1125,10 +1119,11 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 					unselect()
 					redraw()
 				end, true, it.who ~= me.class)
+				-- 「합성」 → 룬 합성 창(2026-12-21 S820 사용자 "합성도 로스트아크 보석합성방식 … 그렇게 만들어야해" — 재료 칸 셋에 올려 합성 · 일괄 합성: ui/gemFuseWindow.luau).
+				--  이 룬이 첫 재료 칸에 올라간 채 열린다(잠근 룬 · Lv.10이면 빈 칸으로). 전에는 여기서 「합성할까요?」를 묻고 같은 레벨 둘을 알아서 골랐다
 				button(GW.fuse, function()
-					ask = { kind = "gemFuse" }
-					view.refresh()
-				end, nil, it.lock == true or it.lv >= Gem.MAX or same < Gem.D.fuse - 1)
+					Windows.open("gemfuse", it.id)
+				end)
 				button(GW.reroll, function()
 					ask = { kind = "gemReroll" }
 					view.refresh()

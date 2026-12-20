@@ -138,6 +138,23 @@ local function onItem(player, action: string, a: any, b: any, c: any, d: any)
 		-- 물약 · 귀환 주문서를 분해한다(2026-10-27): a = 탭 · b = 칸 · c = 수 → 달가루(장비 분해 업적에는 세지 않는다)
 		result, why = Bag.dismantleGoods(h, a, b, c)
 		ok = result ~= nil
+	elseif action == "gemFuseAll" then
+		-- 룬 일괄 합성(2026-12-21 S820 — 로스트아크의 「합성 목표 레벨」 · sim/bag.luau Bag.gemFuseAll): a = 목표 레벨. 돌려주는 것 { n = 합성한 횟수, to, made = { 새 룬 … } }
+		local Gem = require(lune.sim.gem)
+		local out
+		out, why = Bag.gemFuseAll(h, a, itemRng)
+		if out then
+			local views = {}
+			for _, it in out.made do
+				table.insert(views, Gem.view(it))
+			end
+			result = { n = out.n, to = out.to, made = views }
+			Analytics.custom(s, "GemFuseAll", out.n, tostring(out.to)) -- 값 = 합성한 횟수 · 목표 레벨
+			s.dirty = true
+			sendSelf(s)
+			saveSoon(s)
+		end
+		ok = result ~= nil
 	elseif action == "gemOn" or action == "gemOff" or action == "gemFuse" or action == "gemReroll" then
 		-- 룬(2026-12-16 S792 — sim/bag.luau Bag.gem* · sim/gem.luau): 어디서나.
 		--  gemOn(a = 룬의 번호, b = 룬 칸 — 안 주면 빈 칸) · gemOff(a = 룬 칸) · gemFuse(a = 룬의 번호 — 같은 레벨 셋 → 다음 레벨) · gemReroll(a = 룬의 번호 — 달돈으로 스킬을 다시)
@@ -148,7 +165,11 @@ local function onItem(player, action: string, a: any, b: any, c: any, d: any)
 			result, why = Bag.gemOff(h, a)
 		elseif action == "gemFuse" then
 			local made
-			made, why = Bag.gemFuse(h, a, itemRng)
+			if b ~= nil or c ~= nil then
+				made, why = Bag.gemFusePick(h, { a, b, c }, itemRng) -- (합성 창 — 재료 셋을 고른다 · 2026-12-21 S820)
+			else
+				made, why = Bag.gemFuse(h, a, itemRng) -- (옛 화면 — 룬 하나를 누르면 같은 레벨 둘을 알아서 고른다)
+			end
 			result = if made then Gem.view(made) else nil
 			if made then
 				Analytics.custom(s, "GemFuse", made.lv, made.g) -- 값 = 만든 룬의 레벨 · 스킬

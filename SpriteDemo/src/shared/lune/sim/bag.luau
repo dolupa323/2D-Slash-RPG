@@ -1511,6 +1511,88 @@ function Bag.gemFuse(h, id: any, rng): (any?, string?)
 	return h.gear[index]
 end
 
+-- 합성 — 재료 셋을 직접 고른다(2026-12-21 S820 사용자 "합성도 로스트아크 보석합성방식 어떤건지 확인하고 그렇게 만들어야해" — 로스트아크: 소지품의 「보석 합성」 창의 빈 칸 셋에
+--  같은 레벨의 보석 셋을 올리고 합성 · 100% · 비용 없음 · 스킬은 합성한 캐릭터의 직업에서 무작위 · 낀 보석은 재료가 못 된다).
+--  ids = 룬의 번호 셋(서로 다른 것 · 가방의 룬 · 같은 레벨 · 잠그지 않은 것). 새 룬은 첫 재료의 칸에. 돌려주는 것: 새 룬 · 까닭
+function Bag.gemFusePick(h, ids: any, rng): (any?, string?)
+	if typeof(ids) ~= "table" or #ids ~= Gem.D.fuse then
+		return nil, (string.gsub(Gem.W.fewFuse, "{n}", tostring(Gem.D.fuse)))
+	end
+	local at, lv = {}, nil
+	for k, id in ids do
+		local it, where, index = Bag.find(h, id)
+		if not it or where ~= "gear" or not Gem.is(it) then
+			return nil, "가방에 없는 룬이다"
+		elseif it.lock then
+			return nil, Bag.LOCKED
+		elseif it.lv >= Gem.MAX then
+			return nil, Gem.W.maxed
+		end
+		for j = 1, k - 1 do
+			if at[j] == index then
+				return nil, (string.gsub(Gem.W.fewFuse, "{n}", tostring(Gem.D.fuse))) -- (같은 룬을 두 번 올렸다)
+			end
+		end
+		if lv ~= nil and it.lv ~= lv then
+			return nil, Gem.W.fuseSame
+		end
+		lv = it.lv
+		at[k] = index
+	end
+	local g = Gem.rollSkill(rng, h.class)
+	if not g then
+		return nil, "합성할 수 없다"
+	end
+	for _, i in at do
+		h.gear[i] = false
+	end
+	h.gear[at[1]] = stamp(h, Gem.make(h.class, g, (lv :: number) + 1))
+	return h.gear[at[1]]
+end
+
+-- 일괄 합성(로스트아크의 「합성 목표 레벨」 단추 — 2026-12-21 S820): 가방의 잠그지 않은 룬을 낮은 레벨부터 셋씩 합쳐 target 레벨까지 올린다(target 레벨의 룬은 재료로 쓰지 않는다).
+--  새 룬은 그 묶음의 첫 재료(가방의 앞쪽 칸)의 자리에 · 막 만든 룬도 다음 레벨의 재료가 된다 · 낀 룬은 쓰지 않는다(가방에 없다).
+--  돌려주는 것: { n = 합성한 횟수, to = target, made = { 남은 새 룬 … } }(한 번도 못 하면 nil · 까닭)
+function Bag.gemFuseAll(h, target: any, rng): (any?, string?)
+	if typeof(target) ~= "number" or target ~= math.floor(target) or target < 2 or target > Gem.MAX then
+		return nil, Gem.W.maxed
+	end
+	if not Gem.rollSkill(rng, h.class) then
+		return nil, "합성할 수 없다"
+	end
+	local n, fresh = 0, {}
+	for lv = 1, target - 1 do
+		local idx = {}
+		for i = 1, Bag.size(h) do
+			local o = h.gear[i]
+			if Gem.is(o) and o.lv == lv and not o.lock then
+				table.insert(idx, i)
+			end
+		end
+		for k = 1, #idx - (Gem.D.fuse - 1), Gem.D.fuse do
+			for j = 0, Gem.D.fuse - 1 do
+				fresh[h.gear[idx[k + j]]] = nil
+				h.gear[idx[k + j]] = false
+			end
+			local it = stamp(h, Gem.make(h.class, Gem.rollSkill(rng, h.class) :: string, lv + 1))
+			h.gear[idx[k]] = it
+			fresh[it] = true
+			n += 1
+		end
+	end
+	if n == 0 then
+		return nil, (string.gsub(Gem.W.fewFuse, "{n}", tostring(Gem.D.fuse)))
+	end
+	local made = {}
+	for i = 1, Bag.size(h) do
+		local o = h.gear[i]
+		if o and fresh[o] then
+			table.insert(made, o)
+		end
+	end
+	return { n = n, to = target, made = made }
+end
+
 -- 옵션 변경(달돈): 가방의 룬 하나의 스킬을 내 직업의 다른 스킬로 무작위(지금 스킬은 나오지 않는다 · 다른 직업의 룬이면 내 직업의 룬이 된다 · 레벨은 그대로).
 --  돌려주는 것: 그 룬 · 까닭 · 쓴 달돈
 function Bag.gemReroll(h, id: any, rng): (any?, string?, number?)
