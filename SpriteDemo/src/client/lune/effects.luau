@@ -151,6 +151,7 @@ end
 --        alpha 비치는 정도(0~1 — 없으면 또렷하다 · 2026-11-30 살라맨더 염왕권의 연한 용 머리: 사용자 "훨씬 용머리가 연하게 출력되고")
 --        hold = { 장(0부터), 초 } 그 장에 그만큼 머문 뒤 이어서 튼다(2026-11-14 잠든 첫 용의 박힌 수정 — 6초 남았다 부서진다)
 --        follow = x · y를 가진 것(그 영웅의 actor) — 장마다 그 자리를 따라간다(2026-12-10 레벨 업 · 공방 fx.sprite의 follow와 같다)
+--        seq = loop일 때 되풀이하는 장(0부터 — 2026-12-20 S812 검은 발톱의 눈사태: 판정 높이만큼 큰 장만 · 공방 fx.sprite의 seq와 같다)
 function Effects:play(who: string, clip: string, x: number, y: number, dir: number, opts)
 	opts = opts or {}
 	if not Sprite.has(who) then
@@ -182,6 +183,7 @@ function Effects:play(who: string, clip: string, x: number, y: number, dir: numb
 		fade = opts.fade or 0,
 		alpha = opts.alpha,
 		follow = opts.follow,
+		seq = if opts.seq and #opts.seq > 0 then opts.seq else nil,
 	}
 	if opts.alpha then
 		sprite.label.ImageTransparency = 1 - opts.alpha
@@ -546,7 +548,8 @@ function Effects:update(now: number, dt: number)
 				sp.sprite.label.Visible = false -- 방의 벽 밖
 			else
 				local y = sp.y - (if (sp.drop or 0) > 0 and (sp.dropT or 0) > 0 then sp.drop * math.max(0, 1 - sp.t / sp.dropT) else 0)
-				sp.sprite:set(sp.clip, if sp.loop then f % n + 1 else math.min(n, f + 1), x, y, sp.dir)
+				local fi = if not sp.loop then math.min(n, f + 1) elseif sp.seq then math.min(n, sp.seq[f % #sp.seq + 1] + 1) else f % n + 1
+				sp.sprite:set(sp.clip, fi, x, y, sp.dir)
 				if sp.fade and sp.fade > 0 then
 					local k = sp.t / sp.life
 					sp.sprite.label.ImageTransparency = 1 - (sp.alpha or 1) * (if k > 1 - sp.fade then math.max(0, (1 - k) / sp.fade) else 1)

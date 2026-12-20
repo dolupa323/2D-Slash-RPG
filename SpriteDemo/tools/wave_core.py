@@ -2,6 +2,9 @@
 #  (2026-12-02 사용자 "맞춰": 물결 · 화살의 판정 = 그림. 그림을 바꾸면 이것을 다시 돌려 230의 CORE와 공방 design/weekboss.js · bosses.js의 wave(w · cx · up · lift · fly)를 고친다)
 #  또렷한 몸 = 불투명(alpha > 128)하고 밝은(가장 센 빛 > 90 — 옅은 연기 · 그늘은 뺀다) 점들의 5 ~ 95% 범위(흩날리는 몇 점은 뺀다) · 장마다 재어 가장 넓은 것
 #  가로 = 그림의 발(ox)에서 가는 쪽(+) · 세로 = 그림의 발(oy)에서 위로(+) — fly는 더하지 않는다
+#  seq(되풀이하는 장 — 공방 design/weekboss.js의 wave.seq · 0부터)가 있는 그림은 그 장만 잰다: 날아가는 동안 화면에 보이는 것은 그 장뿐이다
+#   (2026-12-20 S812 — Discord 버그 제보 「얼어붙은 검은발톱」 "눈사태와 같은 장판기의 판정이 너무 좋다": 그 전 = 6장을 0.5초마다 되풀이해 3분의 2의 때는 판정(가장 큰 장)보다 작게 보였다)
+#  장마다의 높이(위 끝)도 적는다 → 시험 230의 TALL(되풀이하는 장이 모두 판정 높이만큼 큰가)
 #  쓰기: python tools/wave_core.py
 import os, re, sys
 from PIL import Image
@@ -12,6 +15,7 @@ PAGES = os.path.join(ROOT, "assets", "lune")
 # (보스, 그림) — combat.generated의 story.patterns[].wave.fx
 WANT = [("fallenknight", "fx_shock"), ("fallenknight", "fx_blade"), ("fallenknight", "fx_bladeHigh"), ("shadowarcher", "fx_bolt"), ("shadowarcher", "fx_pierce"),
         ("sluicekeeper", "fx_wave"), ("towerlieutenant", "fx_wave"), ("lavagiant", "fx_wave"), ("scoutcaptain", "fx_shock"), ("olddragon", "fx_breath"), ("blackclaw", "fx_avalanche"), ("blacktail", "fx_storm"), ("sandwhale", "fx_swell"), ("blackhorn", "fx_gale"), ("blackwing", "fx_blade"), ("blackwing", "fx_gust")]  # (sandwhale — 2026-12-04 S625 늙은 모래고래의 모래 너울 · 고래의 노래)  # (blacktail — 2026-12-03 모래에 묻힌 검은 꼬리의 모래 폭풍)  # (blackclaw — 2026-12-03 얼어붙은 검은 발톱의 눈사태)
+SEQ = {("blackclaw", "fx_avalanche"): [2, 3]}  # (= 공방 weekboss.js 눈사태 wave.seq — 시험 230이 둘이 같은지 본다)
 src = open(CHARS, encoding="utf-8").read()
 pages = {}
 def page(n):
@@ -32,7 +36,8 @@ def pct(v, q):
 for kind, fx in WANT:
     ox, oy, frames = clip(kind, fx)
     x0 = x1 = h0 = h1 = None
-    for f in frames:
+    tall = []
+    for fi, f in enumerate(frames):
         pg, sx, sy, sw, sh, dx, dy = f[:7]
         px = page(pg).crop((sx, sy, sx + sw, sy + sh)).load()
         xs, hs = [], []
@@ -42,10 +47,14 @@ for kind, fx in WANT:
                 if a > 128 and max(r, g, b) > 90:
                     xs.append(dx + xx - ox)
                     hs.append(oy - (dy + yy))
+        tall.append(pct(hs, .95) if hs else 0)
+        if (kind, fx) in SEQ and fi not in SEQ[(kind, fx)]:
+            continue
         if xs:
             a0, a1, b0, b1 = pct(xs, .05), pct(xs, .95), pct(hs, .05), pct(hs, .95)
             x0 = a0 if x0 is None else min(x0, a0)
             x1 = a1 if x1 is None else max(x1, a1)
             h0 = b0 if h0 is None else min(h0, b0)
             h1 = b1 if h1 is None else max(h1, b1)
-    print(f'\t["{kind}/{fx}"] = {{ {x0}, {x1}, {h0}, {h1} }},')
+    print(f'\t["{kind}/{fx}"] = {{ {x0}, {x1}, {h0}, {h1} }},' + (f'  -- seq {SEQ[(kind, fx)]}' if (kind, fx) in SEQ else ''))
+    print(f'\t--   TALL ["{kind}/{fx}"] = {{ {", ".join(map(str, tall))} }}')

@@ -4,6 +4,7 @@
 --   ② 꺼져 가는 화톳불: 추위가 쌓이고 · 켜진 화톳불 곁에서 녹고 · 다섯 칸이면 얼어붙어 최대 체력의 60% · 켜진 쪽이 바뀐다
 --   ③ 얼음 감옥: 갇히면 iced · 동료가 곁에 1.5초 서면 풀린다 · 못 풀면 깨지며 80% · 혼자면 가두지 않는다 · 시간이 지나면 저절로 풀린다(방을 떠나도 묶이지 않는다)
 --   ④ 얼어붙음: 서리 숨에 맞으면 걸린다 · 용사의 의지(Buffs.cleanse)로 풀리고 화면에 「풀림」 · 시간이 지나면 풀린다
+--   ⑦ 화톳불이 바뀌는 때 = 쌓이는 두 때의 한가운데 · 얼음 감옥에 갇힌 동안은 추위가 쌓이지 않는다(2026-12-20 S812 — Discord 제보)
 --   ⑥ 패턴 점검(2026-12-11 S712): 얼음 가시밭은 몸에서 200까지 — 어디에 서 있어도 달려서 피할 길이 있고 화톳불 곁은 안전 · 가시 그림은 판정 안 · 얼음 감옥 안의 사람은 패턴에 맞지 않는다 · 고드름 비는 사람마다 발밑에 하나
 local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
 local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
@@ -487,4 +488,108 @@ do
 		onB = onB or (math.abs(sp[1] - 200) < 1 and sp[2] == 0)
 	end
 	expect(onWall and onB, "고드름 비: 살아 있는 사람마다 발밑에 하나(벽 곁 859에도 닿는다 · 먼저 떨어진다)")
+end
+
+-- ---- ⑦ 화톳불이 바뀌는 때 · 얼음 감옥과 추위(2026-12-20 S812 — Discord 버그 제보 「얼어붙은 검은발톱」 · 의견 「검은발톱」) ----
+--  그 전: 30초마다 불이 바뀌는 바로 그 걸음에 추위가 쌓여, 켜진 불 곁에 서 있던 사람도 한 칸을 받았다(4칸이면 몸짓 없이 얼어붙어 60%) ·
+--         얼음 감옥에 갇힌 채로도 칸이 쌓여 4칸에서 갇히면 얼어붙음(60%) + 깨짐(80%)으로 쓰러졌다
+do
+	-- 10분 동안: 불이 바뀌는 때는 쌓이는 두 때의 한가운데(늘 4.9초 넘게 떨어져 있다 — 시계가 밀리지 않는다)
+	local room, heroes, m = open(7, { 448 })
+	m.frost.prisonT = 1e9
+	local swaps, ticks = {}, {}
+	local t = 0
+	for _ = 1, math.floor(600 / DT + 0.5) do
+		for _, p in heroes do
+			p.x, p.y = 448, FLOOR
+			p.hp = math.max(p.hp, 1)
+		end
+		m.state, m.rest = "idle", 99
+		t += DT
+		for _, e in room:step(heroes, DT) do
+			if e.type == "gim" and e.k == "fire" then
+				table.insert(swaps, t)
+			elseif e.type == "gim" and e.k == "cold" then
+				table.insert(ticks, t)
+			end
+		end
+	end
+	local near = 1e9
+	for i, sw in swaps do
+		if sw > 1 then -- (싸움이 열릴 때 켜진 쪽을 알리는 「fire」는 open 안에서 지나갔다 — 여기 것은 모두 바뀐 것)
+			for _, tk in ticks do
+				near = math.min(near, math.abs(sw - tk))
+			end
+		end
+	end
+	expect(#swaps >= 19 and #ticks >= 59, ("10분: 불이 %d번 바뀌고 추위가 %d번 쌓인다"):format(#swaps, #ticks))
+	expect(near >= G.cold.every / 2 - 0.1, ("불이 바뀌는 때와 쌓이는 때가 늘 %.1f초 넘게 떨어져 있다 — 가장 가까운 것 %.2f초"):format(G.cold.every / 2 - 0.1, near))
+end
+do
+	-- 켜진 불 곁에 서 있던 사람: 불이 바뀐 뒤 4초까지 칸을 받지 않는다(그 전 = 바뀌는 바로 그 걸음에 「꺼진 불 곁」으로 한 칸)
+	local room, heroes, m = open(8, { 72 })
+	local p
+	for _, h in heroes do
+		p = h
+	end
+	m.frost.prisonT = 1e9
+	local L = G.cold.fires[1]
+	local ev = {}
+	run(room, heroes, m.frost.swapT + 4, ev, { [p.id] = L }, m)
+	local sw
+	for _, e in ev do
+		if e.type == "gim" and e.k == "fire" and e.lit == 2 then
+			sw = e
+		end
+	end
+	expect(sw ~= nil and m.frost.lit == 2, "불이 오른쪽으로 바뀌었다")
+	expect(find(ev, "cold") ~= nil and (m.frost.cold[p.id] or 0) == 0, ("켜진 불 곁에 서 있던 사람: 불이 바뀐 뒤 4초까지 칸이 없다 — %d칸"):format(m.frost.cold[p.id] or 0))
+	-- 4칸인 사람이 쌓이기 1초 전에 켜진 불로 들어간다(의견 글 그대로) — 쌓이는 때 네 번(그 전 코드라면 불이 바뀌는 60초와 겹쳐 얼어붙는다)
+	local bad = {}
+	for k = 1, 4 do
+		m.frost.cold[p.id] = G.cold.max - 1
+		ev = {}
+		run(room, heroes, math.max(0, m.frost.coldT - 1), ev, { [p.id] = 448 }, m)
+		ev = {}
+		run(room, heroes, 1 + G.cold.warm + 0.3, ev, { [p.id] = Frost.fireX(G, m.frost.lit) }, m)
+		if find(ev, "freeze", p.id) ~= nil or find(ev, "warm", p.id) == nil or (m.frost.cold[p.id] or 0) ~= 0 then
+			table.insert(bad, ("%d번째(%s칸)"):format(k, tostring(m.frost.cold[p.id])))
+		end
+	end
+	expect(#bad == 0, "4칸인 사람이 쌓이기 1초 전에 켜진 불로 들어가면 얼어붙지 않고 2초 뒤 녹는다 — 틀린 때: " .. table.concat(bad, " · "))
+end
+do
+	-- 얼음 감옥에 갇힌 동안은 칸이 쌓이지 않는다(4칸에서 갇혀도 갇힌 채 얼어붙지 않는다)
+	local room, heroes, m = open(9, { 448, 600 })
+	m.frost.coldT, m.frost.prisonT = 999, 0.05
+	local keep = {}
+	for id, h in heroes do
+		keep[id] = h.x
+	end
+	local ev = {}
+	run(room, heroes, 0.2, ev, keep, m)
+	local pr = find(ev, "prison")
+	local who = pr and heroes[pr.hero]
+	expect(who ~= nil, "한 사람이 갇힌다")
+	if who then
+		for id, h in heroes do
+			if h ~= who then
+				keep[id] = if who.x < 500 then 760 else 150 -- (아무도 풀어 주지 않는다 · 어느 불 곁도 아니다)
+			end
+		end
+		m.frost.cold[who.id] = G.cold.max - 1
+		m.frost.coldT = 1
+		who.hp = who.maxHp
+		ev = {}
+		run(room, heroes, 2, ev, keep, m)
+		expect(find(ev, "cold") ~= nil, "갇힌 동안 추위가 쌓이는 때가 왔다")
+		expect(find(ev, "freeze", who.id) == nil and (m.frost.cold[who.id] or 0) == G.cold.max - 1, "갇힌 사람은 칸이 쌓이지 않는다 — 갇힌 채 얼어붙지 않는다")
+		local other
+		for _, h in heroes do
+			if h ~= who then
+				other = h
+			end
+		end
+		expect(other ~= nil and (m.frost.cold[other.id] or 0) >= 1, "갇히지 않은 사람은 그대로 쌓인다")
+	end
 end

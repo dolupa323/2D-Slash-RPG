@@ -3,6 +3,9 @@
 --  · cold: 사람마다 머리 위에 추위 칸(눈송이 점 — max칸이 되면 얼어붙는다) · 바 아래 줄 「추위 n/max · 켜진 화톳불 곁에 2초」(내 칸)
 --  · warm · freeze: 녹음(주황 불티) · 얼어붙어 맞음(얼음 조각)
 --  · prison: 갇힌 사람을 얼음 덩이로 덮는다 · 위에 녹는 몫의 띠와 남은 초 · 내가 갇혔으면 ctx.iced(남은 초 · 자리)로 몸을 묶고 기술을 막는다 · rescue · free · shatter
+--    다른 사람이 갇혔으면 그 자리를 알린다(2026-12-20 S812 — Discord 의견 「검은발톱」 "얼었을 때 친구들이 잘 못 보는 경우가 많아서 … 위치 알리기"):
+--    갇힌 자리에서 위로 솟는 빛기둥(높이 150) · 얼음 덩이 위에 아래를 가리키는 세모(튄다) · 내가 가로로 60 넘게 떨어져 있으면 내 머리 위(발밑에서 33)에 그쪽을 가리키는 화살표(깜빡인다)
+--    (새 글자 없음 — 번역이 필요 없다 · 제가 정한 것)
 --  · chill · thaw: 내가 얼어붙었으면 ctx.chill(남은 초)로 걸음을 늦춘다(풀리면 0) · 몸 둘레에 서리 점
 --  · brandTell · brand · brandAdd · brandOff(서리 낙인 — 하드 · 2026-12-04 S619): 예고의 큰 말 · 낙인이 붙은 사람마다 머리 위에 검푸른 낙인(깜빡인다) ·
 --    바 아래 줄 「서리 낙인 n초 — 회복 불가 · 맞으면 +4초」(내 것) · 맞아서 길어지면 「+n초」
@@ -114,6 +117,23 @@ function FrostView.new(bv, ctx)
 						x, y = floor(p.x), floor(p.y)
 					end
 				end
+				-- 다른 사람이 갇혔다: 그 자리를 알린다(위 머리 설명 · S812) — 빛기둥은 얼음 덩이 뒤에
+				local meP = nil
+				for _, p in people do
+					if p.me then
+						meP = p
+					end
+				end
+				local tell = not pr.me
+				if tell then
+					local pulse = 0.5 + 0.5 * sin(now * 6)
+					c:alpha(0.14 + 0.12 * pulse)
+					c:style(ICE.n)
+					c:rect(x - 6, y - 196, 13, 150)
+					c:alpha(0.45 + 0.3 * pulse)
+					c:style(ICE.l)
+					c:rect(x - 1, y - 196, 3, 150)
+				end
 				c:alpha(0.55)
 				c:style(ICE.e)
 				c:rect(x - 10, y - 32, 21, 32)
@@ -136,6 +156,24 @@ function FrostView.new(bv, ctx)
 				c:rect(x - 12, y - 40, max(0, floor(25 * min(1, pr.got) + 0.5)), 2)
 				c:style(ICE.n)
 				c:rect(x - 12, y - 38, max(1, floor(25 * max(0, left / pr.t) + 0.5)), 2)
+				if tell then
+					-- 얼음 덩이 위: 아래를 가리키는 세모(위아래로 튄다 — 추위 칸 · 서리 낙인 위)
+					local ty = y - 62 - floor(4 * abs(sin(now * 5)) + 0.5)
+					c:alpha(1)
+					poly(c, { { x - 6, ty - 6 }, { x + 7, ty - 6 }, { x + 0.5, ty + 2 } }, ICE.k)
+					poly(c, { { x - 4, ty - 5 }, { x + 5, ty - 5 }, { x + 0.5, ty } }, ICE.n)
+					-- 내가 멀면: 내 머리 위에 그쪽을 가리키는 화살표
+					if meP and abs(x - meP.x) > 60 and (now * 3) % 1 < 0.75 then
+						local dir = if x > meP.x then 1 else -1
+						local ax, ay = floor(meP.x + 0.5), floor(meP.y) - 33 -- (머리(다섯 직업 가장 큰 키 23) 위 3 ~ 추위 칸 눈송이(41 ~ 44) 아래 2 — 화살표 26 ~ 39)
+						c:style(ICE.k)
+						c:rect(ax - dir * 9 - (if dir > 0 then 0 else 9), ay - 2, 10, 5)
+						poly(c, { { ax + dir, ay - 6 }, { ax + dir, ay + 7 }, { ax + dir * 9, ay + 0.5 } }, ICE.k)
+						c:style(ICE.n)
+						c:rect(ax - dir * 8 - (if dir > 0 then 0 else 7), ay - 1, 8, 3)
+						poly(c, { { ax + dir * 2, ay - 4 }, { ax + dir * 2, ay + 5 }, { ax + dir * 7, ay + 0.5 } }, ICE.l)
+					end
+				end
 				if pr.me then
 					if W.prisonMe then
 						text = string.gsub(W.prisonMe, "{t}", tostring(math.ceil(left)))

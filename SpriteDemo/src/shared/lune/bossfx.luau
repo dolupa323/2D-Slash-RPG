@@ -404,7 +404,7 @@ function BossFx.wave(fx, who: string, x0: number, y: number, dir: number, def, a
 	end
 	y -= def.fly or 0
 	if def.fx then
-		fx.sprite(who, def.fx, x0, y, dir, { loop = def.range / def.speed, vx = dir * def.speed, lo = lo, hi = hi, fade = 0.15, delay = -(age or 0), drop = def.drop, dropT = def.dropT }) -- drop = 쇠뇌 높이에서 날아가는 높이로 내려오는 점(2026-10-27)
+		fx.sprite(who, def.fx, x0, y, dir, { loop = def.range / def.speed, vx = dir * def.speed, lo = lo, hi = hi, fade = 0.15, delay = -(age or 0), drop = def.drop, dropT = def.dropT, seq = def.seq }) -- drop = 쇠뇌 높이에서 날아가는 높이로 내려오는 점(2026-10-27) · seq = 날아가는 동안 되풀이하는 장(0부터 — 2026-12-20 S812 검은 발톱의 눈사태)
 	elseif fx.add then
 		-- 그림이 없는 보스: 코드로 그린 물결의 머리(판정과 같은 자리 · 같은 빠르기 — 서버는 sim/room.luau가 옮긴다)
 		local t0, tone, life = os.clock() - (age or 0), toneOf(who), def.range / def.speed

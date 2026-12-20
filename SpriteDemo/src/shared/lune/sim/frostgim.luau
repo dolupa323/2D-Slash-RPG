@@ -2,6 +2,11 @@
 --  사용자 2026-12-03: "추가지역, 보스,스토리 개발해 … 잔재랑 동급 보스 추가"
 --  · 꺼져 가는 화톳불(cold): 방의 추위가 every초마다 살아 있는 사람마다 한 칸씩 쌓인다(max칸이 되면 얼어붙어 최대 체력의 dmg몫 — 기믹 = 트루 데미지 · 칸은 0으로).
 --    방 양쪽의 화톳불(fires의 x) 가운데 켜진 하나(lit) 곁(반폭 r)에 warm초 서 있으면 칸이 0으로 녹는다. swap초마다 켜진 쪽이 바뀐다(꺼진 쪽은 녹이지 못한다).
+--    바뀌는 때 = 추위가 쌓이는 두 때의 한가운데(처음 swap + every/2초 — 35 · 65 · 95초 …: 쌓이는 때는 10 · 20 · 30초 …) · 두 시계는 += 로 밀리지 않는다
+--    (2026-12-20 S812 — Discord 버그 제보 「얼어붙은 검은발톱」 · 의견 「검은발톱」 「5단계 되기 1초 전에 모닥불에 들어가면 얼어버린다」:
+--     그 전 = 30초마다 불이 바뀌는 바로 그 걸음(또는 몇 걸음 뒤)에 칸이 쌓여, 켜진 불 곁에 서 있던 사람도 「꺼진 불 곁」으로 한 칸을 받았다 — 4칸이면 그 자리에서 얼어붙어 최대 체력의 60%)
+--    얼음 감옥에 갇힌 동안은 칸이 쌓이지 않는다(움직이지 못해 불로 갈 수 없다 — 패턴에 맞지 않게 한 S712와 같은 까닭 · 2026-12-20 S812:
+--     그 전 = 4칸에서 갇히면 갇힌 채 얼어붙고(60%) 감옥이 깨져(80%) 보스의 몸짓 없이 쓰러졌다)
 --  · 얼음 감옥(prison): first초 뒤 · 그 뒤 every초마다 살아 있는 사람 하나가 time초 동안 얼음에 갇힌다(h.iced — 움직이지도 기술을 쓰지도 못한다: 화면은 몸을 그 자리에 묶고
 --    서버는 기술을 받지 않는다). 다른 사람이 그 곁(가로 near · 세로 nearUp)에 모두 합쳐 need초 서 있으면 얼음이 녹아 풀린다.
 --    못 풀면 time이 끝날 때 얼음이 깨지며 최대 체력의 dmg몫(트루 데미지). 살아 있는 사람이 min보다 적으면(혼자) 가두지 않는다(풀어 줄 사람이 없다).
@@ -50,7 +55,7 @@ function Frost.init(room, boss)
 	room.frostBoss = true
 	local g = G(boss)
 	boss.frost = {
-		coldT = g.cold.every, cold = {}, warm = {}, lit = 1, swapT = g.cold.swap, told = false,
+		coldT = g.cold.every, cold = {}, warm = {}, lit = 1, swapT = g.cold.swap + g.cold.every / 2, told = false, -- (불이 바뀌는 때 = 쌓이는 두 때의 한가운데 — 위 머리 설명 · S812)
 		prisonT = g.prison.first, prison = nil, chilled = {},
 		brandT = nil, brandWait = g.brand ~= nil, brandTell = nil, branded = {}, beatT = 0, -- (brandWait: 하드인지는 첫 걸음에서 본다 — 기믹을 세울 때는 아직 room.weekly가 없다: Room.new가 Weekly.start를 나중에 부른다)
 	}
@@ -194,7 +199,7 @@ function Frost.boss(room, mob, heroes, dt: number, events): boolean
 	-- ① 화톳불: swap초마다 켜진 쪽이 바뀐다(처음 한 번 + 바뀔 때마다 알린다)
 	f.swapT -= dt
 	if f.swapT <= 0 then
-		f.swapT = C.swap
+		f.swapT += C.swap -- (+= — 쌓이는 시계와 어긋나 밀리지 않게 · S812)
 		f.lit = if f.lit == 1 then 2 else 1
 		f.told = false
 	end
@@ -217,11 +222,11 @@ function Frost.boss(room, mob, heroes, dt: number, events): boolean
 	-- ③ 추위가 쌓인다(곁에서 녹이는 중인 사람은 쌓이지 않는다)
 	f.coldT -= dt
 	if f.coldT <= 0 then
-		f.coldT = C.every
+		f.coldT += C.every -- (+= — 불이 바뀌는 때와 늘 5초씩 떨어져 있게 · S812)
 		local list = {}
 		for id, h in heroes do
 			if alive(h) then
-				if not Frost.nearFire(g, f.lit, h) then
+				if not Frost.nearFire(g, f.lit, h) and (h.iced or 0) <= 0 then -- (얼음 감옥에 갇힌 동안은 쌓이지 않는다 — S812)
 					f.cold[id] = (f.cold[id] or 0) + 1
 					if f.cold[id] >= C.max then
 						f.cold[id] = 0

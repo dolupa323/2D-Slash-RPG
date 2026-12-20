@@ -5,6 +5,9 @@
 --        가로 = 가운데 cx · 반 너비 w · 위 끝 = up(발이 그보다 낮으면 맞는다) · 높은 것의 아래 끝 = lift + 몸 17
 --  ① 자료: 모든 스토리 보스의 그림 있는 물결이 아래 CORE와 맞는다(1점 너그럽게)
 --  ② 서버의 진짜 판정(Room의 물결 — room.waves): 몸이 그림에 닿는 곳 = 맞는 곳
+--  ③ 되풀이하는 장(wave.seq — 2026-12-20 S812 Discord 버그 제보 「얼어붙은 검은발톱」 "눈사태와 같은 장판기의 판정이 너무 좋다"):
+--     날아가는 동안 보이는 장이 모두 판정 높이만큼 크다(3점 너그럽게) · 그 전 = 눈사태가 6장(높이 11 · 20 · 39 · 41 · 27 · 14)을 0.5초마다 되풀이해 3분의 2의 때는 판정 41보다 작게 보였다
+--     (seq가 있는 그림의 CORE = 그 장만 잰 것 — tools/wave_core.py의 SEQ)
 -- 그림을 바꾸면: python tools/wave_core.py → 아래 CORE · 공방 design/weekboss.js · bosses.js의 wave(w · cx · up · fly)
 local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
 local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
@@ -25,12 +28,17 @@ local CORE = {
 	["lavagiant/fx_wave"] = { -21, 19, 1, 10 },
 	["scoutcaptain/fx_shock"] = { -11, 15, -1, 18 },
 	["olddragon/fx_breath"] = { -27, 60, 1, 17 },
-	["blackclaw/fx_avalanche"] = { -43, 37, 2, 41 }, -- (2026-12-03 얼어붙은 검은 발톱의 눈사태)
+	["blackclaw/fx_avalanche"] = { -40, 37, 3, 41 }, -- (2026-12-03 얼어붙은 검은 발톱의 눈사태 · 2026-12-20 S812 seq 3 · 4장만 — 그 전 6장 모두 { -43, 37, 2, 41 })
 	["blacktail/fx_storm"] = { -31, 26, 1, 48 }, -- (2026-12-03 모래에 묻힌 검은 꼬리의 모래 폭풍)
 	["sandwhale/fx_swell"] = { -30, 30, 1, 34 }, -- (2026-12-04 S625 늙은 모래고래의 모래 너울 · 고래의 노래)
 	["blackhorn/fx_gale"] = { -29, 28, 1, 50 }, -- (2026-12-10 S710 깨어난 검은 뿔의 검은 잎 바람)
 	["blackwing/fx_blade"] = { -25, 25, 3, 11 }, -- (2026-12-11 S719 풀려난 검은 날개의 깃 칼날 — 머리 위로 날아간다)
 	["blackwing/fx_gust"] = { -33, 33, 4, 38 }, -- (2026-12-11 S719 풀려난 검은 날개의 날개 바람)
+}
+
+-- 장마다의 위 끝(tools/wave_core.py의 TALL — seq가 있는 그림만)
+local TALL = {
+	["blackclaw/fx_avalanche"] = { 11, 20, 39, 41, 27, 14 },
 }
 
 -- ---- ① 자료 ----
@@ -56,6 +64,15 @@ for kind, def in COMBAT.mobs do
 					end
 					if (W.lift or 0) == 0 then
 						expect(W.up <= 50, ("%s %s: 한 번 뛰어(57) 넘을 수 있다 — 위 끝 %d"):format(kind, p.id, W.up))
+					end
+					-- ③ 되풀이하는 장
+					if W.seq then
+						local tall = TALL[kind .. "/" .. W.fx]
+						expect(tall ~= nil and #W.seq > 0, ("%s %s: 되풀이하는 장 %d개 · 장마다 높이를 잰 값이 있다(tools/wave_core.py TALL)"):format(kind, p.id, #W.seq))
+						for _, i in W.seq do
+							local ht = tall and tall[i + 1]
+							expect(ht ~= nil and ht + fly >= W.up - 3, ("%s %s: 되풀이하는 %d장(0부터)의 높이 %s = 판정 높이 %d만큼"):format(kind, p.id, i, tostring(ht), W.up))
+						end
 					end
 					table.insert(list, { kind = kind, p = p, c = c })
 					n += 1

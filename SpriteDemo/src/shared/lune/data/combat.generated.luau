@@ -1894,7 +1894,16 @@ return {
 						from = 0.5,
 						every = 10,
 						w = 2,
-						wave = { at = 60, speed = 260, range = 900, w = 40, cx = -3, up = 41, fx = "fx_avalanche" },
+						wave = {
+							at = 60,
+							speed = 260,
+							range = 900,
+							w = 39,
+							cx = -2,
+							up = 41,
+							seq = { 2, 3 },
+							fx = "fx_avalanche",
+						},
 						sfx = "bs_blackclaw_avalanche",
 						fx = {
 							{ clip = "fx_avalanche", dx = 60 },
