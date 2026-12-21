@@ -1050,7 +1050,13 @@ function Touch.init(options)
 			opts.onToggle(on)
 		end
 		if was ~= on and Stage.refit then
+			local gw, gh = Stage.uiW, Stage.uiH
 			Stage.refit() -- 터치 화면이면 게임 화면을 꽉 차게(Stage.scalesFor) — 배율이 바뀌면 단추를 새로 짓는다(onResize)
+			-- 격자가 바뀌었다: 위 onToggle이 건 화면 배치는 바뀌기 전의 격자로 셈한 것 — 새 격자에서 한 번 더 건다(2026-12-21 S832 · S831의 검토에서 찾은 것:
+			--  격자가 적히지 않은 옛 저장에 바뀌기 전의 격자가 찍혀, 그 뒤 판을 하나 옮기면 틀린 격자가 계정에 저장됐다)
+			if opts.onRegrid and (gw ~= Stage.uiW or gh ~= Stage.uiH) then
+				opts.onRegrid()
+			end
 		end
 	end
 	Stage.gui:GetAttributeChangedSignal("Touch"):Connect(decide)

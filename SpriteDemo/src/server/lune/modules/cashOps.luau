@@ -193,6 +193,7 @@ local function onCash(player, a: any, b: any)
 		if ok then
 			sendBag(s)
 			require(script.Parent.chairOps).recheck(s) -- 펴 둔 의자의 마지막 하나를 꺼냈으면 접는다(2026-12-18 S799)
+			require(script.Parent.guild).chairRecheck(s) -- 길드 하우스에 놓아 둔 것도 곧 확인한다(S832)
 			if s.scene then
 				sendWho(s.scene) -- (꺼낸 것이 끼고 있던 것과 상관없어도 — 가진 수가 바뀐 펫 · 탈것을 방 사람들의 모습과 맞춘다)
 			end

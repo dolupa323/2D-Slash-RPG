@@ -101,6 +101,45 @@ do
 	eq(px(Stage.movedPosition("Skills", S.at, S.x, S.y, S.w, S.h), 1152), 8, "스킬 칸을 왼쪽 끝에서 8점에")
 	Stage.uiW, Stage.uiH = 960, 540
 	eq(px(Stage.movedPosition("Skills", S.at, S.x, S.y, S.w, S.h), 960), 8, "격자가 달라져도 왼쪽 끝에서 8점")
+	-- 게임 중에 격자가 바뀐다(2026-12-21 S832 — S831의 검토에서 찾은 것: 「놓인 쪽에서의 거리」를 판을 놓는 순간에만 셈해, 창을 키우는 그 순간에는 고쳐지지 않았다):
+	--  화면 틀이 격자를 바꾼 뒤 Stage.replaceMoved가 옮겨 둔 판을 그 자리에서 다시 놓는다
+	do
+		table.clear(Stage.moved)
+		local function panel(name, def)
+			local f = { Name = name, Parent = {}, Size = UDim2.fromOffset(def.w, def.h) }
+			f.Position = Stage.movedPosition(name, def.at, def.x, def.y, def.w, def.h)
+			Stage.placed[name] = { frame = f, at = def.at, x = def.x, y = def.y, w = def.w, h = def.h }
+			return f
+		end
+		Stage.uiW, Stage.uiH = 1152, 606
+		Stage.moved.Menu = { x = 0, y = -(606 - (540 - M.y)), gw = 1152, gh = 606 }
+		Stage.moved.Buffs = { x = 0, y = 50 - B.y, gw = 1152, gh = 606 }
+		Stage.moved.Skills = { x = 5, y = -7 } -- (격자가 적히지 않은 것 — 건드리지 않는다)
+		local was = { Menu = Stage.placed.Menu, Buffs = Stage.placed.Buffs, Skills = Stage.placed.Skills, Vitals = Stage.placed.Vitals }
+		local menu, buffs, skills, vitals = panel("Menu", M), panel("Buffs", B), panel("Skills", S), panel("Vitals", UI.hud.vitals)
+		expect(py(menu.Position, 606) == 0 and py(buffs.Position, 606) == 50, "(준비) 창에서 메뉴 0 · 버프 50")
+		local keepS, keepV = skills.Position, vitals.Position
+		Stage.uiW, Stage.uiH = 1152, 648 -- 창을 키웠다(전체 화면)
+		eq(py(menu.Position, 648), 42, "(앞의 일) 다시 놓기 전: 메뉴 줄은 아래 구석을 따라 42점 내려와 있다")
+		Stage.replaceMoved()
+		eq(py(menu.Position, 648), 0, "창을 키운 그 자리에서: 메뉴 줄이 위에서 0점으로 다시 놓인다")
+		eq(py(buffs.Position, 648), 50, "버프 줄은 그대로")
+		expect(py(menu.Position, 648) + M.h <= py(buffs.Position, 648), "게임 중에 창을 키워도 겹치지 않는다")
+		expect(skills.Position == keepS and vitals.Position == keepV, "격자가 적히지 않은 판 · 옮기지 않은 판은 건드리지 않는다")
+		Stage.uiW, Stage.uiH = 1152, 606 -- 다시 창으로
+		Stage.replaceMoved()
+		eq(py(menu.Position, 606), 0, "다시 줄여도 화면 밖(-42)으로 나가지 않는다")
+		Stage.uiW, Stage.uiH = 768, 432
+		Stage.replaceMoved()
+		expect(py(menu.Position, 432) == 0 and py(buffs.Position, 432) == 50, "작은 격자로 바뀌어도 위에서의 거리가 같다")
+		menu.Parent = nil
+		Stage.uiW, Stage.uiH = 1152, 648
+		Stage.replaceMoved()
+		eq(py(menu.Position, 432), 0, "화면에서 뗀 판은 건드리지 않는다")
+		for _, name in { "Menu", "Buffs", "Skills", "Vitals" } do
+			Stage.placed[name] = was[name]
+		end
+	end
 	table.clear(Stage.moved)
 	Stage.uiW, Stage.uiH = 768, 432
 end

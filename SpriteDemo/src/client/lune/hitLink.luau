@@ -56,6 +56,7 @@ function Ops.bind(Net, d)
 		for _, h in list do
 			local m = state.mobs and state.mobs:get(h.mob)
 			if m then
+				state.cast:ready(m) -- (방금 나타난 적: 이펙트가 읽는 자리 · 키를 먼저 채운다 — cast.luau Cast:ready · S832)
 				m.hp = h.hp
 				if by == state.myId then
 					DpsMeter.add(h.dmg, os.clock()) -- 개인 연무장: 내 타의 피해를 잰다(연무장이 아니면 아무것도 하지 않는다)

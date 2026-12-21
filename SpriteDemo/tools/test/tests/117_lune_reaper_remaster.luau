@@ -85,6 +85,27 @@ do
 		names[s.id] = true
 	end
 	expect(names.rp_throw and names.rp_wisp, "스킬 번호는 그대로(찍은 포인트 · 퀵슬롯)")
+	-- 방금 나타난 적을 쓰러뜨려도 넋 그림이 오류 없이 나온다(2026-12-21 S832 — 게시된 게임의 오류 보고 「kits.reaper harvestFx: attempt to perform arithmetic (sub) on nil」):
+	--  나타난 소식과 쓰러진 소식이 한 장면 안에 같이 오면 그 적은 아직 Cast:syncMobs를 지나지 않아 자리(y) · 뜬 높이(h)가 없었다 →
+	--  hitLink.luau의 Hits가 적을 찾은 바로 뒤 Cast:ready로 채운다(client/lune/cast.luau)
+	local Cast = req("Client/lune/cast")
+	local kind = next(COMBAT.mobs)
+	local fresh = { x = 120, state = "dead", def = COMBAT.mobs[kind], info = { id = 7, y = 176, hp = 0, maxHp = 10 } }
+	local drawn = 0
+	local g = { tone = {}, x = 90, y = 176, after = function() end, call = function() end, fx = setmetatable({}, { __index = function()
+		return function()
+			drawn += 1
+		end
+	end }) }
+	expect(not pcall(kit.onKillFx, g, fresh), "(앞의 일: 채우지 않은 적으로는 넋 그림이 오류를 냈다)")
+	Cast.ready({}, fresh)
+	expect(fresh.y == 176 and fresh.h == 0 and fresh.id == 7, "방금 나타난 적: 자리 · 뜬 높이 · 번호가 채워진다")
+	drawn = 0
+	local ok, err = pcall(kit.onKillFx, g, fresh)
+	expect(ok and drawn > 0, "채운 뒤에는 넋 그림이 오류 없이 나온다: " .. tostring(err))
+	fresh.y, fresh.stun = 150, 3
+	Cast.ready({}, fresh)
+	expect(fresh.y == 150 and fresh.stun == 3, "이미 채워진 적은 건드리지 않는다(장면마다의 syncMobs가 맡는다)")
 end
 
 -- ⑤ 그림자 흡혈(3차 — 2026-11-03 사용자 "몬스터가 안끌려오는데? 플레이어 코앞까지 끌려와야하는거야"): 진짜 사냥터의 졸개는 활동 구간이 좁다(22점짜리도 있다) —

@@ -1202,6 +1202,12 @@ function Guild.onRemote(s, action: any, a: any, b: any)
 end
 
 -- 1초마다(world.luau의 stepSession): 캐릭터에 적힌 길드를 문서와 맞춰 본다(들어온 뒤 한 번 · 그 뒤 CHECK초마다) · 내 카드(이름 · 레벨)를 맞춘다
+-- 의자를 물건으로 꺼냈다 · 회수됐다: 길드 하우스에 놓아 둔 것을 다음 걸음에 바로 다시 확인한다(5분을 기다리지 않는다 — 2026-12-21 S832)
+function Guild.chairRecheck(s)
+	if s and s.hero and s.hero.guild then
+		s.guildSeen = nil
+	end
+end
 function Guild.tick(s)
 	-- 가입 신청 중(2026-11-25): 들어온 뒤 한 번 · 그 뒤 CHECK초마다 · 받았다는 소식을 받으면 바로(gapplySeen = nil)
 	if hooks and s.hero and s.cid and s.hero.gapply and not s.guildChecking and not s.guildBusy and not s.guildWork
@@ -1240,21 +1246,29 @@ function Guild.tick(s)
 						setTag(s, doc)
 					end
 					-- 놓아 둔 내 의자를 더는 갖고 있지 않으면 치운다(경매장에 팔았다 — S831)
+					--  S832(S831의 검토에서 찾은 것): 의자는 계정의 것이고 놓은 열쇠는 캐릭터의 것이라, 같은 계정의 다른 캐릭터가 이 길드에 놓은 것도 같이 본다
+					--   (그 전: A로 놓고 B로 꺼내 팔면 A로 다시 들어올 때까지 남았다) · 저장을 기다린 사이에 캐릭터를 바꿨으면 그 뒤의 일(명함 고치기)은 하지 않는다
+					--   (그 전: s.hero가 없어 오류가 나면 guildChecking이 남아 이 사람의 길드 확인이 서버를 나갈 때까지 멈췄다)
 					if hooks.ownsChair then
-						for _, c in Sim.chairs(doc) do
-							if c.k == key and not hooks.ownsChair(s, c.id) then
-								local wrote, done, _, new = update("g_" .. id, function(old)
-									return Sim.txChairOff(old, key, nil, now())
-								end)
-								if wrote and done and new then
-									remember(id, new)
-									publish(id)
-									ping(id)
-									doc = Sim.clean(new) or doc
-									m = doc.members[key] or m
-								end
+						local lost = Sim.chairsLost(doc, s.player.UserId, function(chairId)
+							return hooks.ownsChair(s, chairId)
+						end)
+						for _, who in lost do
+							local wrote, done, _, new = update("g_" .. id, function(old)
+								return Sim.txChairOff(old, who, nil, now())
+							end)
+							if wrote and done and new then
+								remember(id, new)
+								publish(id)
+								ping(id)
+								doc = Sim.clean(new) or doc
+								m = doc.members[key] or m
 							end
 						end
+					end
+					if s.cid ~= cid or not s.hero or s.hero.guild ~= id then
+						s.guildChecking = nil
+						return
 					end
 					local card, seen = cardOf(s), now()
 					if m.n ~= card.n or m.l ~= card.l or m.c ~= card.c or Sim.seenStale(m, seen) then -- (마지막 접속도 — 2026-12-01 밤 · SEEN_GAP초마다)

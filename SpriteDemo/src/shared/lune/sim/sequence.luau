@@ -105,6 +105,21 @@ function Seq.shown(h, id: string, grace: boolean?): string
 	return if grace and FACE_OF[id] then FACE_OF[id] else id
 end
 
+-- 스킬 시퀀스의 칸에 보이는 다시 쓰기(2026-12-21 S832 — 디스코드 제보: 무니의 가호 모드에서 칸이 늘 다시 쓸 수 있는 것으로 보였다):
+--  지금 모드에서 실제로 나가는 스킬(Seq.useNow) 가운데 가장 오래 남은 것 → 남은 초 · 그 스킬. 이 모드가 건너뛰는 칸은 세지 않는다.
+--  left(스킬) = 그 스킬의 다시 쓰기까지 남은 초(화면이 넣어 준다). 그 전: 넣어 둔 번호(검 모드)의 것만 봤다
+function Seq.cool(h, list, grace: boolean?, left: (string) -> number): (number, string?)
+	local remain, at = 0, nil
+	for _, stored in list or {} do
+		local id = if typeof(stored) == "string" then Seq.useNow(h, Seq.base(stored), grace) else nil
+		local r = if id then left(id) else 0
+		if id and r > remain then
+			remain, at = r, id
+		end
+	end
+	return remain, at
+end
+
 -- 그 시퀀스에 넣을 수 있는가
 --  스킬: 배운 「누르면 바로 걸리는 버프」(공용 포함) · 배운 「바로 놓이는 설치 · 소환」(쓰는 동작이 있는 것 — 연막탄 — 은 아니다)
 --  버프: 버프 아이템(가지지 않아도 넣어 둔다 — 메이플의 버프 매니저처럼) · 배운 공용 버프

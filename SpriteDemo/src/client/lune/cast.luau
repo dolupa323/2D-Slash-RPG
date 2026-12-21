@@ -64,8 +64,8 @@ local function aliveMob(m): boolean
 end
 
 -- 직업 묶음이 읽는 값을 졸개에 얹는다(시험 탭의 졸개와 같은 이름): y 발밑 · h 뜬 높이(게임에는 없다 — 0) · boss · dead(쓰러졌으면 0 이상) · 표시들
-function Cast:syncMobs(dt: number)
-	for _, m in self.mobView.mobs do
+local function syncMob(m, dt: number)
+	do
 		m.id = m.info.id
 		m.y = m.info.y
 		m.h = m.alt or 0 -- 나는 몬스터는 떠 있는 높이(mobsView가 셈한다)
@@ -99,6 +99,19 @@ function Cast:syncMobs(dt: number)
 		if m.dead >= 0 then
 			m.cracks, m.bind, m.rend, m.stun, m.burn, m.psnT, m.moons = 0, 0, 0, 0, 0, 0, nil
 		end
+	end
+end
+function Cast:syncMobs(dt: number)
+	for _, m in self.mobView.mobs do
+		syncMob(m, dt)
+	end
+end
+-- 방금 나타나 아직 한 장면도 지나지 않은 적(자리 m.y · 키 m.h가 없다)을 그 자리에서 채운다(2026-12-21 S832 — 게시된 게임의 오류 보고:
+--  kits/reaper harvestFx 「attempt to perform arithmetic (sub) on nil」 — 나타난 소식과 쓰러진 소식이 한 장면 안에 같이 오면 syncMobs보다 먼저 이펙트가 그 적을 읽었다).
+--  hitLink.luau의 Hits가 적을 찾은 바로 뒤에 부른다
+function Cast:ready(m)
+	if m.y == nil or m.h == nil then
+		syncMob(m, 0)
 	end
 end
 

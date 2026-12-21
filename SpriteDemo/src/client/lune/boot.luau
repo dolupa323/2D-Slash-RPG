@@ -2842,15 +2842,17 @@ local function draw(dt: number)
 		end
 	end
 	-- 스킬 시퀀스의 칸(2026-10-30 — 메이플): 넣은 스킬 가운데 다시 쓰기까지 가장 오래 남은 것(버프 시퀀스의 칸에는 보이지 않는다)
+	--  무니의 두 모드(2026-12-21 S832 — 디스코드 제보 「가호 모드 … 쿨타임 타이머(30초 쿨타임)가 정상 작동하지 않고 다시 재사용이 가능한 아이콘으로 표기」):
+	--   넣어 둔 것은 검 모드의 스킬 번호라, 가호 모드에서 실제로 나가는 스킬(치유의 샘 · 만월의 기도 …)의 다시 쓰기를 보지 않아 칸이 늘 비어 보였다 →
+	--   지금 모드에서 나가는 스킬의 것을 본다(sim/sequence.luau Seq.cool — 위 「시퀀스를 쓰는 중」의 Seq.useNow와 같다) · 이 모드가 건너뛰는 칸은 세지 않는다
+	local seqHero = kitHero()
+	local seqGrace = KitSim.grace(seqHero)
 	for k, list in (state.me and state.me.seqs and state.me.seqs.skill) or {} do
-		local remain, total = 0, 0
-		for _, id in list do
-			local r = (state.cds[id] or 0) - state.clock
-			if r > remain then
-				local def = Buffs.data[id] or COMBAT.placed[id]
-				remain, total = r, math.max(def and def.cd or 0, r)
-			end
-		end
+		local remain, id = state.Seq.cool(seqHero, list, seqGrace, function(tag)
+			return (state.cds[tag] or 0) - state.clock
+		end)
+		local def = id and (Buffs.data[id] or COMBAT.placed[id])
+		local total = math.max(def and def.cd or 0, remain)
 		Hud.setCooldown(state.Seq.id("skill", k), remain, total)
 		Touch.setCooldown(state.Seq.id("skill", k), remain, total)
 	end
@@ -3070,10 +3072,16 @@ Hud.slotTipOf = function(what: string)
 	local seqKind, seqK = state.Seq.of(what)
 	if seqKind and seqK then
 		-- 시퀀스의 칸(2026-10-30): 「스킬 시퀀스 1」 + 넣어 둔 차례대로 이름(비었으면 넣는 곳 안내)
+		--  무니의 두 모드(2026-12-21 S832 — 디스코드 제보 「표기되는 텍스트는 검 모드의 수정가시와 월광대참이지만 보이는 이미지는 가호모드의 치유의 샘과 만월의 기도」):
+		--   스킬 시퀀스의 이름은 칸의 그림과 같은 얼굴의 것(Seq.shown — Quick.seqFirst와 같다). 그 전: 넣어 둔 번호(검 모드)의 이름
 		local names = {}
-		for _, id in (state.me and state.me.seqs and state.me.seqs[seqKind][seqK]) or {} do
-			local g = Items.goods(id)
-			table.insert(names, if g then g.name elseif skillInfo[id] then skillInfo[id].name else id)
+		local kh = kitHero()
+		local grace = KitSim.grace(kh)
+		for _, stored in (state.me and state.me.seqs and state.me.seqs[seqKind][seqK]) or {} do
+			local g = Items.goods(stored)
+			local id = if seqKind == "skill" and not g then state.Seq.shown(kh, state.Seq.base(stored), grace) else stored
+			local info = skillInfo[id] or skillInfo[stored]
+			table.insert(names, if g then g.name elseif info then info.name else stored)
 		end
 		return { kind = "sub", title = state.Seq.name(seqKind, seqK), tag = "", lines = { if #names > 0 then table.concat(names, " → ") else state.Seq.DATA.empty } }
 	end
@@ -3366,7 +3374,7 @@ local function listen()
 	Net.OnClient("Gain", function(e)
 		-- 이미 Lv.200이었다(이번에 오른 레벨이 없고 지금 상한): 경험치는 들어오지 않았다(Hero.gainXp) — 「+숫자」 · 획득 기록의 경험치를 띄우지 않는다(2026-12-11 S721 — 그 전에는 잡을 때마다 떴다)
 		local capped = e.ups == 0 and typeof(e.level) == "number" and e.level >= require(lune.config.numbers).LEVEL_CAP
-		if not capped and e.xp > 0 then
+		if not capped and e.xp > 0 and state.fx and state.body then -- (첫 장면에 들어서기 전에 온 소식이면 몸이 없다 — 머리 위 글만 건너뛴다: 게시된 게임의 오류 보고 「attempt to index nil with 'x'」 · 2026-12-21 S832)
 			state.fx:float("+" .. e.xp, state.body.x, state.body.y - 34, Effects.MINT)
 		end
 		GainLog.xp(if capped then 0 else e.xp)
@@ -5399,6 +5407,9 @@ function Boot.start()
 			if state.placeParty then
 				state.placeParty()
 			end
+		end,
+		onRegrid = function() -- 터치 ↔ 마우스로 격자가 바뀐 뒤: 화면 배치를 새 격자에서 다시 건다(touch.luau — S832)
+			ViewOpts.applyUi()
 		end,
 		-- 메뉴: 창 이름이 적힌 큰 단추들(새 배치 · 예전 배치) · 바로가기 배치는 묶음 메뉴(2026-11-13 — ui/menuGrid.luau: state.openMenuGrid)
 		onMenu = function()

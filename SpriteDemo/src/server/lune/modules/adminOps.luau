@@ -718,6 +718,7 @@ local function onAdmin(player, what: string, a: any, b: any, c: any)
 		end
 		if a == "take" then
 			require(script.Parent.chairOps).recheck(s) -- (펴 둔 의자가 뺀 왕좌면 접는다)
+			require(script.Parent.guild).chairRecheck(s) -- (길드 하우스에 놓아 둔 것도 곧 확인한다 — S832)
 		end
 		if not saveNow(s) then
 			return no("저장하지 못했다 — 다시 눌러 주세요")

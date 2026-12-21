@@ -197,6 +197,9 @@ function Stage.init()
 			for _, fn in resized do
 				fn(scaled) -- scaled = 배율이 바뀌었다(false = Roblox 단추 띠만 — 다시 놓기만 하면 된다)
 			end
+			if scaled then
+				Stage.replaceMoved() -- 옮겨 둔 판을 새 격자에서 다시 놓는다(S832 — 아래)
+			end
 		end
 	end
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
@@ -361,6 +364,18 @@ function Stage.movedPosition(name: string, at: string, x: number, y: number, w: 
 	end
 	x, y = Stage.fit(at, x, y, w, h)
 	return Stage.atPosition(at, x, y)
+end
+-- 격자가 바뀌었다: 옮겨 둔 판(옮길 때의 격자가 적힌 것)을 지금의 격자에서 다시 놓는다(2026-12-21 S832 — S831의 검토에서 찾은 것):
+--  판의 자리는 붙는 구석에서의 거리라 격자가 바뀌면 판이 그 구석을 따라가는데, S831은 「놓인 쪽에서의 거리」를 판을 놓는 순간에만 셈했다 —
+--  게임 중에 창을 키우면(제보의 바로 그 경우) 다시 놓는 곳이 없어 메뉴 단추 줄이 전처럼 42점 내려와 버프 줄을 덮었고, 전체 화면에서 접속해 창으로 줄이면 화면 밖으로 나갔다.
+--  위 fit()이 격자를 바꾼 뒤(판을 새로 짓는 곳들이 다 돈 다음) 부른다. 옮기지 않은 판 · 격자가 적히지 않은 것(창)은 건드리지 않는다
+function Stage.replaceMoved()
+	for name, rec in Stage.placed do
+		local off = Stage.moved[name]
+		if off and typeof(off.gw) == "number" and typeof(off.gh) == "number" and rec.frame and rec.frame.Parent then
+			rec.frame.Position = Stage.movedPosition(name, rec.at, rec.x, rec.y, rec.frame.Size.X.Offset, rec.frame.Size.Y.Offset)
+		end
+	end
 end
 -- 이미 놓인 판을 다시 놓는다(그 판이 제 자리를 바꿀 때 — 옮긴 만큼 · 화면 안을 지킨다). 판의 크기는 지금의 Size
 function Stage.move(frame: GuiObject, at: string, x: number, y: number)

@@ -177,6 +177,33 @@ do
 			local _, okBad, whyBad = Sim.txChair(h1, B, bad, 403)
 			expect(not okBad and whyBad == WHY.chairSit, "꼴이 틀린 의자는 놓지 못한다")
 		end
+		-- 더는 갖고 있지 않은 의자(2026-12-21 S832): 같은 계정(사람 번호)의 캐릭터들이 놓은 것만 · 번호가 앞부분만 같은 다른 사람(c1 ↔ c12)은 아니다
+		do
+			local two = table.clone(p3)
+			two.members = table.clone(two.members)
+			two.members["c1_2"] = { n = "가둘", c = "riven", l = 20, r = "member", j = 300 }
+			two.members["c12_1"] = { n = "남", c = "riven", l = 20, r = "member", j = 301 }
+			two = Sim.txChair(two, "c1_2", { id = "chair_c", x = 30, y = 176, d = 1 }, 405)
+			two = Sim.txChair(two, "c12_1", { id = "chair_a", x = 60, y = 176, d = 1 }, 406)
+			eq(#Sim.chairs(two), 4, "(준비) 의자 넷: c2_1 · c1_1 · c1_2 · c12_1")
+			local lost = Sim.chairsLost(two, 1, function(id)
+				return id == "chair_c"
+			end)
+			expect(#lost == 1 and lost[1] == A, "사람 1의 것 가운데 갖고 있지 않은 것만(chair_a를 놓은 c1_1): " .. table.concat(lost, ","))
+			lost = Sim.chairsLost(two, 1, function()
+				return false
+			end)
+			table.sort(lost)
+			expect(#lost == 2 and lost[1] == "c1_1" and lost[2] == "c1_2", "의자를 하나도 갖고 있지 않으면 그 계정의 두 캐릭터의 것 모두(남의 c12_1 · c2_1은 아니다): " .. table.concat(lost, ","))
+			eq(#Sim.chairsLost(two, 1, function()
+				return true
+			end), 0, "다 갖고 있으면 없다")
+			eq(#Sim.chairsLost({ members = {} }, 1, function()
+				return false
+			end), 0, "의자가 없는 문서(옛 문서)")
+			local cleared = Sim.txChairOff(two, "c1_2", nil, 407)
+			eq(#Sim.chairs(cleared), 3, "그 열쇠로 치운다(서버 Guild.tick이 하는 일)")
+		end
 		local _, okOut, whyOut = Sim.txChair(h1, "c9_9", c, 404)
 		expect(not okOut and whyOut == WHY.gone, "길드원이 아니면 놓지 못한다")
 		-- 하우스에 chairMax개까지(내 것을 갈음하는 것은 가득 차 있어도 된다)

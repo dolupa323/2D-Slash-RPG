@@ -10425,5 +10425,12 @@ return {
 		["내 의자 치우기"] = "Quitar mi silla",
 		["의자를 길드 하우스에 놓았다"] = "Silla colocada en la Sede del Gremio",
 		["놓아 둔 의자를 치웠다"] = "Silla colocada retirada",
+		["산타 레이드는 크리스마스(#월 # ~ #일)에만 열린다"] = "La Raid de Santa solo abre en Navidad (#/#-#)",
+		["산타 레이드 입장"] = "Entrar a la Raid de Santa",
+		["산타 레이드에 들어갔다"] = "Entraste a la Raid de Santa",
+		["들어가지 못했다"] = "No se pudo entrar",
+		["santaRaid: world.luau의 "] = "santaRaid: world.luau no pasó ",
+		["가 없다"] = " a este módulo",
+		["놓아 둔 의자 %s: 열쇠가 글이 아니다"] = "Silla colocada {1}: la clave no es texto",
 	},
 }

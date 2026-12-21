@@ -55,6 +55,18 @@ function Guild.chairs(doc): { any }
 	end
 	return out
 end
+-- 그 계정의 캐릭터들이 놓아 둔 의자 가운데 더는 갖고 있지 않은 것을 놓은 열쇠들(2026-12-21 S832 — S831의 검토에서 찾은 것):
+--  의자는 계정의 것(달빛 상점의 보관함)이고 놓은 열쇠는 캐릭터의 것(「c<사람>_<캐릭터>」 — sim/rank.luau Rank.charKey)이라, 같은 계정의 다른 캐릭터가 놓은 것도 같이 본다.
+--  owns(의자) = 그 계정이 지금 그 의자를 갖고 있는가(서버가 넣어 준다)
+function Guild.chairsLost(doc, userId: number, owns: (string) -> boolean): { string }
+	local mine, out = ("c%d_"):format(userId), {}
+	for _, c in Guild.chairs(doc) do
+		if string.sub(c.k, 1, #mine) == mine and not owns(c.id) then
+			table.insert(out, c.k)
+		end
+	end
+	return out
+end
 -- 놓은 의자의 열쇠(서버의 의자 자리 표 · 화면이 같이 쓴다 — 사람의 번호와 겹치지 않는 글)
 function Guild.chairKey(gid: string, k: string): string
 	return "g:" .. gid .. ":" .. k

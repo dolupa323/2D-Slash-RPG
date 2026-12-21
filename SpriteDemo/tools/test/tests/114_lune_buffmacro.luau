@@ -332,6 +332,32 @@ do
 	eq(Seq.useNow(m, "mn_sanct", false), "mn_sanct", "Blade: 달의 성역")
 	eq(Seq.useNow(m, "mn_sanct", true), "mn_sanct_g", "Grace: 달의 요람")
 	eq(Seq.useNow(m, "mn_tide", true), "mn_tide", "Grace: a one-faced buff goes out as it is")
+	-- the cooldown a sequence slot shows (2026-12-21 S832 - Discord report: in the Grace mode the slot always looked ready,
+	--  because only the stored (Blade) tags were looked at while the Grace faces were the ones on cooldown) - Seq.cool
+	do
+		local cds = { mn_divide_g = 30, mn_sanct_g = 12, mn_sanct = 7, mn_tide = 3, mn_divide = 99, mn_smash = 99 }
+		local function left(tag)
+			return cds[tag] or 0
+		end
+		local seq = { "mn_divide", "mn_sanct", "mn_tide" }
+		local r, at = Seq.cool(m, seq, true, left)
+		expect(r == 30 and at == "mn_divide_g", ("Grace: the slot shows the Grace face on cooldown (%s · %s)"):format(tostring(r), tostring(at)))
+		r, at = Seq.cool(m, seq, false, left)
+		expect(r == 7 and at == "mn_sanct", ("Blade: an entry this mode skips (mn_divide is an attack) is not counted (%s · %s)"):format(tostring(r), tostring(at)))
+		r, at = Seq.cool(m, { "mn_divide_g" }, true, left)
+		expect(r == 30 and at == "mn_divide_g", "an old save that holds a face reads the same")
+		r, at = Seq.cool(m, {}, true, left)
+		expect(r == 0 and at == nil, "an empty sequence shows nothing")
+		r, at = Seq.cool(m, { "mn_tide" }, true, function()
+			return -4
+		end)
+		expect(r == 0 and at == nil, "everything ready = nothing left")
+		-- the name a slot tip shows = the face of its picture (Seq.shown): the Grace-only entries read as their Grace names in both modes
+		eq(Seq.shown(m, "mn_divide", true), "mn_divide_g", "tip name, Grace: 만월의 기도")
+		eq(Seq.shown(m, "mn_divide", false), "mn_divide_g", "tip name, Blade: still the face that is the buff")
+		eq(Seq.shown(m, "mn_sanct", false), "mn_sanct", "tip name, Blade: 달의 성역")
+		eq(Seq.shown(m, "mn_sanct", true), "mn_sanct_g", "tip name, Grace: 달의 요람")
+	end
 	for _, id in list do
 		local tag = Seq.useNow(m, id, false) or Seq.useNow(m, id, true)
 		expect(tag ~= nil, id .. ": some mode casts it")
