@@ -2408,11 +2408,16 @@ end
 -- 폰의 「메뉴」 단추의 점(2026-10-18): 받을 출석 · 업적 · 모험의 서(state.moreMark)에 더해 — 폰에서는 가방 · 경매 단추가 「메뉴」 안에 있어 그 점(가방이 가득 참 · 팔림)도 여기에 모은다
 local function phoneMark()
 	Touch.markMenu(state.moreMark == true or Hud.marks.bag == true or Hud.marks.auction == true)
-	-- 바로가기 판의 점(2026-11-13): 판에 있는 칸은 그 칸에 · 판에 없는 것(능력치 · 경매 · 출석 · 업적 · 모험의 서)은 「전체」에
+	-- 바로가기 판의 점(2026-11-13): 판에 있는 칸은 그 칸에 · 판에 없는 것은 「전체」에.
+	--  2026-12-22 S836 버그 제보 "능력치 올릴수있을때 위쪽 핫바엔 노란색점안뜨는": 전에는 가방 · 스킬 칸에만 점을 켜고 나머지(능력치 · 경매 · 출석 · 이벤트 · 업적 · 모험의 서 · 공지)는
+	--  늘 「전체」에만 켰다 — 「바로가기 고치기」로 능력치를 줄에 올려 둔 사람은 그 칸에 점이 없었다. 이제 줄에 있는 칸마다 그 칸의 점을 켜고(묶음 메뉴의 점과 같은 표 state.menuMarks), 「전체」는 줄에 없는 것만 모은다
 	local TouchBar = require(script.Parent.touchBar)
-	TouchBar.mark("bag", Hud.marks.bag == true)
-	TouchBar.mark("skill", Hud.marks.skill == true)
-	TouchBar.mark("@all", state.moreMark == true or Hud.marks.stat == true or Hud.marks.auction == true)
+	--  (state.menuMarks는 아래에서 만든다 — 그 전에 불리면 Hud의 네 점 + 받을 것(state.moreMark)으로)
+	if state.menuMarks then
+		TouchBar.syncMarks(state.menuMarks())
+	else
+		TouchBar.syncMarks({ bag = Hud.marks.bag == true, skill = Hud.marks.skill == true, stat = Hud.marks.stat == true, auction = Hud.marks.auction == true }, state.moreMark == true)
+	end
 end
 Hud.onMark = phoneMark -- (가방이 가득 · 찍을 점수 · 팔림이 바뀔 때마다 — 2026-11-13)
 Hud.onOpenSet = function(set)

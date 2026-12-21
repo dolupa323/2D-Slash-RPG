@@ -276,6 +276,31 @@ end
 eq(table.concat(TouchBar.list(nil), ","), "bag,equip,skill,quest,cash,@all", "고른 것이 없으면 설계의 차례 + 전체")
 eq(table.concat(TouchBar.list({ "map", "party" }), ","), "map,party,@all", "고른 것 + 전체(끝)")
 eq(#TouchBar.list({ "a", "b", "c", "d", "e", "f", "g" }), 6, "다섯까지 + 전체")
+-- 줄의 노란 점(2026-12-22 S836 버그 제보 "능력치 올릴수있을때 위쪽 핫바엔 노란색점안뜨는"): 줄에 놓인 칸은 그 칸에 · 줄에 없는 칸의 점만 「전체」에
+do
+	local was = TouchBar.picked
+	TouchBar.picked = nil -- 처음 차례(가방 · 장비 · 스킬 · 퀘스트 · 달빛 상점 · 전체): 능력치는 줄에 없다
+	TouchBar.syncMarks({ stat = true, skill = false, bag = false, auction = false })
+	expect(TouchBar.marks["@all"] == true and TouchBar.marks.stat == true, "능력치가 줄에 없으면 「전체」에 점")
+	TouchBar.syncMarks({ stat = false, skill = true, bag = false, auction = false })
+	expect(TouchBar.marks.skill == true and TouchBar.marks["@all"] == false, "줄에 있는 스킬 칸의 점은 그 칸에만(「전체」에는 없다)")
+	TouchBar.picked = { "stat", "bag", "attend" } -- 능력치 · 출석을 줄에 올렸다
+	TouchBar.syncMarks({ stat = true, skill = false, bag = false, auction = false, attend = true })
+	expect(TouchBar.marks.stat == true and TouchBar.marks.attend == true, "능력치 · 출석을 줄에 올리면 찍을 점수 · 받을 출석이 있을 때 그 칸에 점")
+	expect(TouchBar.marks["@all"] == false, "줄에 있는 칸의 점뿐이면 「전체」에는 점이 없다")
+	TouchBar.syncMarks({ stat = true, skill = true, bag = false, auction = false, attend = false })
+	expect(TouchBar.marks["@all"] == true and TouchBar.marks.attend == false, "줄에 없는 스킬의 점은 「전체」에 · 받은 출석의 점은 꺼진다")
+	TouchBar.setItems({ "stat", "skill" }) -- 「바로가기 고치기」로 스킬도 줄에 올렸다(점: 능력치 · 스킬)
+	expect(TouchBar.marks["@all"] == false and TouchBar.marks.skill == true and TouchBar.marks.stat == true, "점이 있는 칸이 모두 줄에 있으면 「전체」의 점이 꺼진다(칸을 바꾸면 그 자리에서 다시 맞춘다)")
+	TouchBar.setItems({ "bag", "equip" })
+	expect(TouchBar.marks["@all"] == true, "능력치 · 스킬을 줄에서 내리면 그 점은 「전체」로")
+	TouchBar.setItems({ "stat", "bag", "attend" })
+	TouchBar.syncMarks({ stat = false, skill = false, bag = false, auction = false }, true)
+	expect(TouchBar.marks.stat == false and TouchBar.marks["@all"] == true, "그 밖에 켤 것(more)이 있으면 「전체」에 점")
+	TouchBar.syncMarks({ stat = false, skill = false, bag = false, auction = false, attend = false })
+	expect(TouchBar.marks["@all"] == false, "아무것도 없으면 점이 모두 꺼진다")
+	TouchBar.picked = was
+end
 local sv = Account.cleanSound({ music = 5, sfx = 5, on = true, bar = { "map", "map", "@all", "bad id", "party", 3 } })
 eq(table.concat(sv.bar, ","), "map,party", "저장: 겹친 것 · 전체 · 꼴이 틀린 것은 버린다")
 eq(Account.cleanSound({ music = 5, sfx = 5, on = true }).bar, nil, "저장이 없으면 처음 차례(nil)")

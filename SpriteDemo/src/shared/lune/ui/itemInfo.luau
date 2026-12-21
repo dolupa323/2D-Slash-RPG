@@ -242,17 +242,7 @@ function I.gem(it, me, isWorn: boolean?, off: boolean?)
 		{ GW.dmgRow, ("+%d%%"):format(Gem.pct(it.lv)), tone },
 		{ W.job, Gem.className(it.who), if mine then "text" else "red" },
 	}
-	local job = 1
-	for _, j in CLASSES.jobs or {} do
-		if j.lv <= (me.level or 1) then
-			job = math.max(job, j.job)
-		end
-	end
-	local per = if mine then Gem.D.share[it.who] else nil
-	local share = per and per[math.clamp(me.job or job, 1, #per)]
-	if share then
-		table.insert(rows, { GW.shareHead, ("%s%%"):format(tostring(share[it.g] or 0)), "text" })
-	end
+	-- (「보스 피해 몫 N%」 줄은 뺐다 — 2026-12-22 S836 사용자: "사람들이 무슨 추가데미지 더 들어가는것처럼 착각해버려 이거 아예 빼버려". 점유율은 전투력의 셈(Gem.powerK)에만 쓴다)
 	local notes = {}
 	if not mine then
 		table.insert(notes, { GW.notMine, "red" })

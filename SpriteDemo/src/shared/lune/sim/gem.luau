@@ -26,6 +26,7 @@ local LIST, FITS, NAME, JOB = {}, {}, {}, {}
 for class, c in CLASSES.classes do
 	local list, fits = {}, {}
 	local function add(sk, job: number)
+		NAME[sk.id] = NAME[sk.id] or sk.name -- (대상이 아닌 스킬의 이름도 — 대상에서 빠진 스킬의 룬이 경매장 · 교환에 남아 있어도 이름이 보이게 · S836)
 		if TYPES[sk["type"]] and not FACE_BASE[sk.id] and READY[sk.id] and not fits[sk.id] then
 			fits[sk.id] = true
 			table.insert(list, sk.id)
@@ -171,6 +172,39 @@ function Gem.rollSkill(rng, class: string, not_: string?): string?
 	end
 	return pool[rng:NextInteger(1, #pool)]
 end
+-- 대상에서 빠진 스킬의 룬(GEM.gone — 2026-12-22 S836: 묶기 스킬 「수정 감옥」 · 「저승 사슬」은 피해가 없어 그 룬은 아무 효과가 없었다)을
+--  그 룬의 직업의 다른 스킬의 룬으로 바꾼다(레벨 · 잠금 그대로 · 공짜). 캐릭터로 들어올 때 서버가 부른다(modules/charsOps.luau) — 가방의 장비 탭 · 창고 · 낀 룬.
+--  고르는 스킬은 그 룬의 번호 · 레벨로 정해지는 무작위(같은 저장을 다시 읽어도 같은 결과). 바꾼 수를 돌려준다
+local GONE = {}
+for _, id in D.gone or {} do
+	GONE[id] = true
+end
+function Gem.fixGone(h): number
+	local n = 0
+	local function fix(it, salt: number)
+		if Gem.is(it) and GONE[it.g] and not Gem.fits(it.who, it.g) then
+			local g = Gem.rollSkill(Random.new((it.id or 0) * 7919 + it.lv * 131 + salt), it.who)
+			if g then
+				it.g = g
+				n += 1
+			end
+		end
+	end
+	for i, it in h.gear or {} do
+		fix(it, i)
+	end
+	for i, it in (h.store and h.store.gear) or {} do
+		fix(it, 1000 + i)
+	end
+	for i, it in h.gems or {} do
+		fix(it, 2000 + i)
+	end
+	if n > 0 then
+		Gem.refresh(h)
+	end
+	return n
+end
+
 -- 떨어지는 룬: kind = "mob"(사냥터의 보통 몬스터) · "boss"(스토리 · 필드의 보스 — 2026-12-21 S816부터 자료에 줄이 없다 = 나오지 않는다) · 주간 보스의 상자는 Gem.rollWeekly. mul = 드롭 배율 · 없으면 nil
 function Gem.rollDrop(rng, class: string, kind: string, mul: number?)
 	local t = D.drop[kind]

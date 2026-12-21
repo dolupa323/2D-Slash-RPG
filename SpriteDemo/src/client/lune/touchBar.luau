@@ -151,10 +151,15 @@ function TouchBar.setTouch(on: boolean)
 		build()
 	end
 end
+local lastMarks: { [string]: boolean }? = nil -- 마지막으로 맞춘 점(TouchBar.syncMarks) — 줄의 칸이 바뀌면 이것으로 다시 맞춘다
+local lastMore: boolean? = nil
 -- 놓을 것을 바꾼다(계정에서 읽은 것 · 「바로가기 고치기」)
 function TouchBar.setItems(list: { string }?)
 	TouchBar.picked = if typeof(list) == "table" and #list > 0 then table.clone(list) else nil
 	build()
+	if lastMarks then
+		TouchBar.syncMarks(lastMarks, lastMore) -- (줄에 올리고 내린 칸에 맞춰 「전체」의 점을 다시 — S836)
+	end
 end
 -- 칸의 노란 점(받을 것이 있다 · 찍을 점수가 남았다 …)
 function TouchBar.mark(id: string, on: boolean)
@@ -163,6 +168,23 @@ function TouchBar.mark(id: string, on: boolean)
 	if t then
 		t.dot.Visible = on == true
 	end
+end
+-- 점을 한 번에 맞춘다(2026-12-22 S836): marks = { [칸] = 점이 있는가 } — 줄에 놓인 칸은 그 칸에 · 줄에 없는 칸의 점은 「전체」에 모은다(more = 그 밖에 「전체」에 켤 것).
+--  전에는 boot가 가방 · 스킬 칸에만 점을 켜고 능력치 · 경매 … 는 늘 「전체」에만 켜서, 「바로가기 고치기」로 능력치를 줄에 올린 사람은 찍을 점수가 있어도 그 칸에 점이 없었다
+function TouchBar.syncMarks(marks: { [string]: boolean }, more: boolean?)
+	lastMarks, lastMore = marks, more
+	local onBar = {}
+	for _, id in TouchBar.list(TouchBar.picked) do
+		onBar[id] = true
+	end
+	local rest = more == true
+	for id, on in marks do
+		TouchBar.mark(id, on == true)
+		if on == true and not onBar[id] then
+			rest = true
+		end
+	end
+	TouchBar.mark("@all", rest)
 end
 -- 열려 있는 창의 칸은 민트(PC의 단추 줄처럼)
 function TouchBar.setOpen(set)
