@@ -83,7 +83,7 @@ do
 						expect(Hero.ready(sk.id), "게임에 들어와 있다(포인트가 찍힌다) " .. sk.id)
 						if sk.cd then
 							eq(def.cd, sk.cd, "다시 쓰기는 스킬 목록의 것 " .. sk.id)
-							local CD_FOR = { ax_crack = 12, rv_cleave = 12, mn_fall = 12, sl_wyrm = 12 } -- (2026-12-21 S814 — 다시 쓰기만 12 → 10초 · 한 번의 피해는 12초 때 그대로: 공방 combat.js CAST의 cdFor)
+							local CD_FOR = { ax_crack = 12, rv_cleave = 12, mn_fall = 12, sl_wyrm = 12 } -- (2026-12-21 S814 · S824 — 다시 쓰기만 12 → 10 → 9초 · 한 번의 피해는 12초 때 그대로: 공방 combat.js CAST의 cdFor)
 							near(def.cdTime, (CD_FOR[sk.id] or sk.cd) * 0.2, 1e-6, "다시 쓰기의 20%를 쓰는 시간에 더한다 " .. sk.id)
 						end
 					end
@@ -704,7 +704,7 @@ do
 	end
 	drain(c, tick)
 	eq(#a.out.hits, n0, "레이저가 떨어지는 동안에는 더 맞지 않는다(판정은 쓰는 순간 한 번)")
-	eq(COMBAT.cast.mn_fall.cd, 10, "다시 쓰기 10초(2026-12-21 S814 — 그 전 12초)")
+	eq(COMBAT.cast.mn_fall.cd, 9, "다시 쓰기 9초(2026-12-21 S824 — S814 10초 · 그 전 12초)")
 end
 
 -- ---- 수정 산맥을 20까지 찍어 둔 캐릭터(2026-10-24 마스터 20 → 10): 불러오면 10이 되고 넘친 10포인트는 4차 포인트로 돌아온다(다른 스킬은 그대로) ----
@@ -752,7 +752,7 @@ do
 	eq(maxOf("rv_cleave"), 10, "천지 가르기 마스터 10")
 	eq(CAST.rv_chain.type, "move", "연쇄 순보 = 이동기")
 	eq(CAST.rv_chain.cd, 5, "연쇄 순보 다시 쓰기 5초")
-	eq(CAST.rv_cleave.cd, 10, "천지 가르기 다시 쓰기 10초(2026-12-21 S814 — 그 전 12초)")
+	eq(CAST.rv_cleave.cd, 9, "천지 가르기 다시 쓰기 9초(2026-12-21 S824 — S814 10초 · 그 전 12초)")
 	-- 연쇄 순보: 피해 없이 앞으로 세 번 순간이동 — 레벨 1에서 모두 120 · 마스터에서 180도트
 	for _, case in { { 1, 60 }, { 5, 90 } } do -- (120 · 180 → 60 · 90 — 2026-10-25 사용자 "전체적으로 이동기 너무 길어")
 		local h = hero("riven", { rv_chain = case[1] })
@@ -868,7 +868,7 @@ for _, case in { { "axion", "ax_crack", "ax_pillars", "월광 균열" }, { "reap
 	end
 	eq(maxOf(low), 10, name .. ": 줄인 큰 기술 " .. low .. " 마스터 10")
 	eq(maxOf(id), 10, name .. " 마스터 10")
-	local wantCd = if id == "rp_parade" then 12 else 10 -- (2026-12-21 S814 사용자 "리퍼 제외하고 전체 광역기 스킬있잖아 이거 쿨타임 2초씩 깎아" — 백귀야행만 12초)
+	local wantCd = if id == "rp_parade" then 12 else 9 -- (2026-12-21 S824 사용자 "그럼 리퍼제외 9초로하자" — 10 → 9초 · 2026-12-21 S814 사용자 "리퍼 제외하고 전체 광역기 스킬있잖아 이거 쿨타임 2초씩 깎아" — 백귀야행만 12초)
 	eq(CAST[id].cd, wantCd, name .. (" 다시 쓰기 %d초"):format(wantCd))
 	eq(CAST[id].cdTime, 2.4, name .. ": 한 번 쓸 때의 피해는 12초 때 그대로(cdTime 2.4 — 공방 combat.js cdFor)")
 	local h = hero(cls, { [id] = 10 })
