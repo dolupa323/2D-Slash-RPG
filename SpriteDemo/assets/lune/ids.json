@@ -3396,19 +3396,27 @@
   "id": "rbxassetid://112997409320647"
  },
  "chars_mask_105.png": {
-  "hash": "3c5e92f4c6d4df2b8d9124c7621cc038",
-  "id": "rbxassetid://87536914612741"
+  "hash": "67e55f6798c5dbf4287098b065e53a6c",
+  "id": "rbxassetid://98679015971340"
  },
  "chars_mask_103.png": {
   "hash": "67e55f6798c5dbf4287098b065e53a6c",
   "id": "rbxassetid://98679015971340"
  },
  "chars_105.png": {
-  "hash": "55151cd8c916e0e2086d3cec837aa3df",
-  "id": "rbxassetid://133766174663629"
+  "hash": "eacf2c6bb9fab1bb7befedc34fb15f21",
+  "id": "rbxassetid://113679551568707"
  },
  "ground_xm_santa_1.png": {
   "hash": "8a633ce0600240f09aa42e6be21d1959",
   "id": "rbxassetid://139886586386890"
+ },
+ "chars_106.png": {
+  "hash": "42d4e3a361def2370f829c3f6bd1e34a",
+  "id": "rbxassetid://98456451855852"
+ },
+ "chars_mask_106.png": {
+  "hash": "440f60253ac3e6033928798fd98aac65",
+  "id": "rbxassetid://117198977995323"
  }
 }

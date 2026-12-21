@@ -6245,7 +6245,7 @@ return {
 			fx = {
 				fuse = 0.9,
 				awaken = 0.4,
-				body = { look = "rs_lord", scale = 1.5, hy = 54, alpha = 0.7, speed = 200, idleN = 11, idleFps = 10, atkN = 11, atkFps = 14 },
+				body = { look = "rs_beast", scale = 1, hy = 52, alpha = 0.85, speed = 200, idleN = 12, idleFps = 10, atkN = 12, atkFps = 14 },
 			},
 			cast = "instant",
 		},

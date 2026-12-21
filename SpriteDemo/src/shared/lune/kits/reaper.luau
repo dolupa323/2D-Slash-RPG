@@ -467,7 +467,7 @@ end
 -- ---------- 소환수 합체(사신의 시간 — 2026-12-21 S833 사용자 "그냥 데미지 올라가는게 아니라 소환되어있던 모든 소환수가 합체해서 가장강한 소환수를 극딜시간동안 소환해서 딜하는걸로") ----------
 --  「사신의 시간」이 걸려 있는 동안 나와 있는 소환수가 한 몸이 된다: 하나(lead)만 움직이고 나머지는 그 자리로 날아들어 사라진다 · 그 자리에 합쳐진 몸(설계 BUFFS.rp_hour.body)을 그린다 ·
 --  저마다의 공격은 제 사이대로 그 몸에서 나간다(서버 sim/room.luau stepPlaced의 fuse가 친다 — 까마귀는 꿰뚫고 지나가지 않는다). 버프가 끝나면 그 자리에서 다시 넷으로 흩어진다.
---  합쳐진 몸의 모습은 임시(망령 군주의 그림을 1.5배로) — 새 그림은 후보에서 고르신다(LUNE_PLAN S833). lead는 한 번 정하면 그 소환수가 사라질 때까지 그대로(서버와 같은 셈)
+--  합쳐진 몸의 모습 = 사자 같은 검은 짐승(그림판 rs_beast · 102 x 99점 · 1배 — 사용자가 후보 6번을 고름 "사자같은 검은짐승으로하자" · "거대하고 멋지게": 넷을 이어 붙인 것이 아니라 전혀 다른 소환수 하나 · 공방 fx/reaper_fuse/). lead는 한 번 정하면 그 소환수가 사라질 때까지 그대로(서버와 같은 셈)
 local FUSE = COMBAT.buffs.rp_hour.fx.body
 local FUSE_IN = 0.25 -- 날아들어 합쳐지는 초(제가 정한 것)
 local function fuseSw(): number
@@ -624,7 +624,7 @@ local function drawSummon(g, p)
 	local k = min(1, p.t * 3, (p.life - p.t) * 3) -- (비치는 정도 S.alpha = 설계 PLACED의 것 — 2026-12-01 사용자 "소환수들 투명도 살짝 높여서 플레이하는데 안거슬리게": 0.95 → 0.7)
 	local f = fuseOf(g)
 	local fz = if f then (p.fz or 0) else 0
-	if f and f.lead == p then -- 합쳐진 몸(임시 모습 = 망령 군주 1.5배 — 설계 BUFFS.rp_hour.body)
+	if f and f.lead == p then -- 합쳐진 몸(사자 같은 검은 짐승 rs_beast — 설계 BUFFS.rp_hour.body)
 		local a = (FUSE.alpha or 0.7) * min(1, (g.clock - f.at) / FUSE_IN)
 		if f.sw > 0 then
 			g.spriteOf(FUSE.look, "atk", min(FUSE.atkN - 1, floor((fuseSw() - f.sw) * FUSE.atkFps)), R(p.x), R(p.y) - FUSE.hy, p.face, { scale = FUSE.scale, alpha = a, back = true })

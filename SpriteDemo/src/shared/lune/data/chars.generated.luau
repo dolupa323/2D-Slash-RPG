@@ -2,8 +2,8 @@
 -- 캐릭터와 졸개의 동작. 장 하나 = { 판 번호, x, y, w, h, dx, dy } — 판(pages)에서 x · y · w · h를 잘라, 칸(fw x fh)의 (dx, dy)에 놓는다. masks = 같은 자리의 흰 실루엣 판(색을 입혀 잔상을 그린다).
 -- 칸의 (ox, oy)가 발 가운데다. 그림은 오른쪽을 본다 — 왼쪽을 볼 때는 뒤집는다. 빈 장은 false.
 return {
-	pages = { "chars_1.png", "chars_2.png", "chars_3.png", "chars_4.png", "chars_5.png", "chars_6.png", "chars_7.png", "chars_8.png", "chars_9.png", "chars_10.png", "chars_11.png", "chars_12.png", "chars_13.png", "chars_14.png", "chars_15.png", "chars_16.png", "chars_17.png", "chars_18.png", "chars_19.png", "chars_20.png", "chars_21.png", "chars_22.png", "chars_23.png", "chars_24.png", "chars_25.png", "chars_26.png", "chars_27.png", "chars_28.png", "chars_29.png", "chars_30.png", "chars_31.png", "chars_32.png", "chars_33.png", "chars_34.png", "chars_35.png", "chars_36.png", "chars_37.png", "chars_38.png", "chars_39.png", "chars_40.png", "chars_41.png", "chars_42.png", "chars_43.png", "chars_44.png", "chars_45.png", "chars_46.png", "chars_47.png", "chars_48.png", "chars_49.png", "chars_50.png", "chars_51.png", "chars_52.png", "chars_53.png", "chars_54.png", "chars_55.png", "chars_56.png", "chars_57.png", "chars_58.png", "chars_59.png", "chars_60.png", "chars_61.png", "chars_62.png", "chars_63.png", "chars_64.png", "chars_65.png", "chars_66.png", "chars_67.png", "chars_68.png", "chars_69.png", "chars_70.png", "chars_71.png", "chars_72.png", "chars_73.png", "chars_74.png", "chars_75.png", "chars_76.png", "chars_77.png", "chars_78.png", "chars_79.png", "chars_80.png", "chars_81.png", "chars_82.png", "chars_83.png", "chars_84.png", "chars_85.png", "chars_86.png", "chars_87.png", "chars_88.png", "chars_89.png", "chars_90.png", "chars_91.png", "chars_92.png", "chars_93.png", "chars_94.png", "chars_95.png", "chars_96.png", "chars_97.png", "chars_98.png", "chars_99.png", "chars_100.png", "chars_101.png", "chars_102.png", "chars_103.png", "chars_104.png", "chars_105.png" },
-	masks = { "chars_mask_1.png", "chars_mask_2.png", "chars_mask_3.png", "chars_mask_4.png", "chars_mask_5.png", "chars_mask_6.png", "chars_mask_7.png", "chars_mask_8.png", "chars_mask_9.png", "chars_mask_10.png", "chars_mask_11.png", "chars_mask_12.png", "chars_mask_13.png", "chars_mask_14.png", "chars_mask_15.png", "chars_mask_16.png", "chars_mask_17.png", "chars_mask_18.png", "chars_mask_19.png", "chars_mask_20.png", "chars_mask_21.png", "chars_mask_22.png", "chars_mask_23.png", "chars_mask_24.png", "chars_mask_25.png", "chars_mask_26.png", "chars_mask_27.png", "chars_mask_28.png", "chars_mask_29.png", "chars_mask_30.png", "chars_mask_31.png", "chars_mask_32.png", "chars_mask_33.png", "chars_mask_34.png", "chars_mask_35.png", "chars_mask_36.png", "chars_mask_37.png", "chars_mask_38.png", "chars_mask_39.png", "chars_mask_40.png", "chars_mask_41.png", "chars_mask_42.png", "chars_mask_43.png", "chars_mask_44.png", "chars_mask_45.png", "chars_mask_46.png", "chars_mask_47.png", "chars_mask_48.png", "chars_mask_49.png", "chars_mask_50.png", "chars_mask_51.png", "chars_mask_52.png", "chars_mask_53.png", "chars_mask_54.png", "chars_mask_55.png", "chars_mask_56.png", "chars_mask_57.png", "chars_mask_58.png", "chars_mask_59.png", "chars_mask_60.png", "chars_mask_61.png", "chars_mask_62.png", "chars_mask_63.png", "chars_mask_64.png", "chars_mask_65.png", "chars_mask_66.png", "chars_mask_67.png", "chars_mask_68.png", "chars_mask_69.png", "chars_mask_70.png", "chars_mask_71.png", "chars_mask_72.png", "chars_mask_73.png", "chars_mask_74.png", "chars_mask_75.png", "chars_mask_76.png", "chars_mask_77.png", "chars_mask_78.png", "chars_mask_79.png", "chars_mask_80.png", "chars_mask_81.png", "chars_mask_82.png", "chars_mask_83.png", "chars_mask_84.png", "chars_mask_85.png", "chars_mask_86.png", "chars_mask_87.png", "chars_mask_88.png", "chars_mask_89.png", "chars_mask_90.png", "chars_mask_91.png", "chars_mask_92.png", "chars_mask_93.png", "chars_mask_94.png", "chars_mask_95.png", "chars_mask_96.png", "chars_mask_97.png", "chars_mask_98.png", "chars_mask_99.png", "chars_mask_100.png", "chars_mask_101.png", "chars_mask_102.png", "chars_mask_103.png", "chars_mask_104.png", "chars_mask_105.png" },
+	pages = { "chars_1.png", "chars_2.png", "chars_3.png", "chars_4.png", "chars_5.png", "chars_6.png", "chars_7.png", "chars_8.png", "chars_9.png", "chars_10.png", "chars_11.png", "chars_12.png", "chars_13.png", "chars_14.png", "chars_15.png", "chars_16.png", "chars_17.png", "chars_18.png", "chars_19.png", "chars_20.png", "chars_21.png", "chars_22.png", "chars_23.png", "chars_24.png", "chars_25.png", "chars_26.png", "chars_27.png", "chars_28.png", "chars_29.png", "chars_30.png", "chars_31.png", "chars_32.png", "chars_33.png", "chars_34.png", "chars_35.png", "chars_36.png", "chars_37.png", "chars_38.png", "chars_39.png", "chars_40.png", "chars_41.png", "chars_42.png", "chars_43.png", "chars_44.png", "chars_45.png", "chars_46.png", "chars_47.png", "chars_48.png", "chars_49.png", "chars_50.png", "chars_51.png", "chars_52.png", "chars_53.png", "chars_54.png", "chars_55.png", "chars_56.png", "chars_57.png", "chars_58.png", "chars_59.png", "chars_60.png", "chars_61.png", "chars_62.png", "chars_63.png", "chars_64.png", "chars_65.png", "chars_66.png", "chars_67.png", "chars_68.png", "chars_69.png", "chars_70.png", "chars_71.png", "chars_72.png", "chars_73.png", "chars_74.png", "chars_75.png", "chars_76.png", "chars_77.png", "chars_78.png", "chars_79.png", "chars_80.png", "chars_81.png", "chars_82.png", "chars_83.png", "chars_84.png", "chars_85.png", "chars_86.png", "chars_87.png", "chars_88.png", "chars_89.png", "chars_90.png", "chars_91.png", "chars_92.png", "chars_93.png", "chars_94.png", "chars_95.png", "chars_96.png", "chars_97.png", "chars_98.png", "chars_99.png", "chars_100.png", "chars_101.png", "chars_102.png", "chars_103.png", "chars_104.png", "chars_105.png", "chars_106.png" },
+	masks = { "chars_mask_1.png", "chars_mask_2.png", "chars_mask_3.png", "chars_mask_4.png", "chars_mask_5.png", "chars_mask_6.png", "chars_mask_7.png", "chars_mask_8.png", "chars_mask_9.png", "chars_mask_10.png", "chars_mask_11.png", "chars_mask_12.png", "chars_mask_13.png", "chars_mask_14.png", "chars_mask_15.png", "chars_mask_16.png", "chars_mask_17.png", "chars_mask_18.png", "chars_mask_19.png", "chars_mask_20.png", "chars_mask_21.png", "chars_mask_22.png", "chars_mask_23.png", "chars_mask_24.png", "chars_mask_25.png", "chars_mask_26.png", "chars_mask_27.png", "chars_mask_28.png", "chars_mask_29.png", "chars_mask_30.png", "chars_mask_31.png", "chars_mask_32.png", "chars_mask_33.png", "chars_mask_34.png", "chars_mask_35.png", "chars_mask_36.png", "chars_mask_37.png", "chars_mask_38.png", "chars_mask_39.png", "chars_mask_40.png", "chars_mask_41.png", "chars_mask_42.png", "chars_mask_43.png", "chars_mask_44.png", "chars_mask_45.png", "chars_mask_46.png", "chars_mask_47.png", "chars_mask_48.png", "chars_mask_49.png", "chars_mask_50.png", "chars_mask_51.png", "chars_mask_52.png", "chars_mask_53.png", "chars_mask_54.png", "chars_mask_55.png", "chars_mask_56.png", "chars_mask_57.png", "chars_mask_58.png", "chars_mask_59.png", "chars_mask_60.png", "chars_mask_61.png", "chars_mask_62.png", "chars_mask_63.png", "chars_mask_64.png", "chars_mask_65.png", "chars_mask_66.png", "chars_mask_67.png", "chars_mask_68.png", "chars_mask_69.png", "chars_mask_70.png", "chars_mask_71.png", "chars_mask_72.png", "chars_mask_73.png", "chars_mask_74.png", "chars_mask_75.png", "chars_mask_76.png", "chars_mask_77.png", "chars_mask_78.png", "chars_mask_79.png", "chars_mask_80.png", "chars_mask_81.png", "chars_mask_82.png", "chars_mask_83.png", "chars_mask_84.png", "chars_mask_85.png", "chars_mask_86.png", "chars_mask_87.png", "chars_mask_88.png", "chars_mask_89.png", "chars_mask_90.png", "chars_mask_91.png", "chars_mask_92.png", "chars_mask_93.png", "chars_mask_94.png", "chars_mask_95.png", "chars_mask_96.png", "chars_mask_97.png", "chars_mask_98.png", "chars_mask_99.png", "chars_mask_100.png", "chars_mask_101.png", "chars_mask_102.png", "chars_mask_103.png", "chars_mask_104.png", "chars_mask_105.png", "chars_mask_106.png" },
 	chars = {
 		axion = {
 			name = "리틀 액시온",
@@ -25095,7 +25095,7 @@ return {
 				idle = {
 					fps = 1,
 					frames = {
-						{ 105, 773, 2, 27, 16, 0, 0 },
+						{ 106, 102, 370, 27, 16, 0, 0 },
 					},
 				},
 			},
@@ -25110,7 +25110,7 @@ return {
 				idle = {
 					fps = 1,
 					frames = {
-						{ 105, 802, 2, 27, 16, 0, 0 },
+						{ 106, 131, 370, 27, 16, 0, 0 },
 					},
 				},
 			},
@@ -25125,7 +25125,7 @@ return {
 				idle = {
 					fps = 1,
 					frames = {
-						{ 105, 831, 2, 27, 16, 0, 0 },
+						{ 106, 160, 370, 27, 16, 0, 0 },
 					},
 				},
 			},
@@ -25140,7 +25140,7 @@ return {
 				idle = {
 					fps = 1,
 					frames = {
-						{ 105, 860, 2, 27, 16, 0, 0 },
+						{ 106, 189, 370, 27, 16, 0, 0 },
 					},
 				},
 			},
@@ -25155,7 +25155,7 @@ return {
 				idle = {
 					fps = 1,
 					frames = {
-						{ 105, 889, 2, 27, 16, 0, 0 },
+						{ 106, 218, 370, 27, 16, 0, 0 },
 					},
 				},
 			},
@@ -27099,6 +27099,49 @@ return {
 						{ 80, 105, 756, 26, 30, 5, 1 },
 						{ 80, 574, 756, 27, 28, 5, 2 },
 						{ 80, 955, 756, 34, 26, 1, 3 },
+					},
+				},
+			},
+		},
+		rs_beast = {
+			name = "Reaper fused summon - black lion beast",
+			fw = 209,
+			fh = 149,
+			ox = 97,
+			oy = 71,
+			clips = {
+				idle = {
+					fps = 10,
+					frames = {
+						{ 106, 414, 267, 101, 99, 47, 21 },
+						{ 106, 616, 267, 102, 97, 46, 21 },
+						{ 106, 920, 267, 102, 95, 45, 20 },
+						{ 106, 720, 267, 98, 97, 48, 18 },
+						{ 106, 820, 267, 98, 97, 47, 17 },
+						{ 106, 2, 370, 98, 94, 49, 18 },
+						{ 106, 517, 267, 97, 98, 51, 16 },
+						{ 106, 2, 267, 100, 101, 50, 14 },
+						{ 106, 786, 150, 102, 101, 49, 14 },
+						{ 106, 206, 267, 102, 99, 49, 14 },
+						{ 106, 890, 150, 101, 101, 49, 16 },
+						{ 106, 104, 267, 100, 100, 49, 19 },
+					},
+				},
+				atk = {
+					fps = 14,
+					frames = {
+						{ 106, 2, 2, 207, 146, 1, 2 },
+						{ 106, 211, 2, 204, 146, 4, 1 },
+						{ 106, 417, 2, 204, 146, 4, 1 },
+						{ 106, 623, 2, 186, 135, 7, 4 },
+						{ 106, 811, 2, 165, 121, 13, 13 },
+						{ 106, 136, 150, 156, 114, 15, 16 },
+						{ 106, 294, 150, 142, 113, 21, 16 },
+						{ 106, 2, 150, 132, 115, 24, 15 },
+						{ 106, 438, 150, 120, 111, 29, 16 },
+						{ 106, 560, 150, 115, 107, 35, 18 },
+						{ 106, 677, 150, 107, 104, 43, 20 },
+						{ 106, 310, 267, 102, 99, 46, 21 },
 					},
 				},
 			},
