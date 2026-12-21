@@ -64,7 +64,7 @@ local function drawHalo(ctx, g)
 	end
 end
 local function praySeg(at, fps: number?) -- 기도하는 동작(18장 가운데 4장부터 — 10장에 빛이 나간다)
-	return { clip = "heal", from = 4, fps = fps or 20, ev = { [10] = at } }
+	return { clip = "heal", from = 4, fps = fps or 22.4, moveOut = true, ev = { [10] = at } } -- 20 → 22.4(2026-12-22 S834 — 「가호」의 기도 동작도 같이 빠르게: 0.7초 → 0.63초) · moveOut = 빛이 나간 뒤에는 움직여 끊는다
 end
 -- 월광 일격의 그림(한 판에 한 번): 처음 맞은 적(없으면 앞의 가까운 적)의 자리에 큰 초승달이 떨어져 박힌다 · 한 박자 멈춤
 local function moon(g, list)
@@ -840,7 +840,7 @@ local skills = {
 			g.hitAt(c.x + g.dir * 30, c.y, 30, 18, 3, { proc = true })
 		end)
 	end } } } },
-	{ id = "mn_wave", key = "W", ground = true, shot = 0.75, segs = { { clip = "spin", fps = 16, ev = { [6] = function(g)
+	{ id = "mn_wave", key = "W", ground = true, shot = 0.75, segs = { { clip = "spin", fps = 18, moveOut = true, ev = { [6] = function(g)
 		g.fx.slash(g.fwd(4), g.y - 6, g.dir, 30, 100, -10, g.tone, { thick = 7 })
 		wave(g, g.fwd(14), g.dir, true)
 		moon(g, nil)
@@ -848,7 +848,7 @@ local skills = {
 	end } } } },
 	-- moveOut(보스기 셋 — 내려찍기 · 월광선 · 월광 대참 · 2026-12-16 S791 디스코드 제보 "보스기 사용이후 딜레이땜에 검모드에서 보스기는 쓰지도못하는상황이라 월광대참이후 이동가능까지의 딜레이만 줄여주실수있나요"):
 	--  그 구간의 마지막 타의 장을 지나면 ←→ · 뛰기로 남은 거두는 동작을 끊고 바로 움직인다(화면 client/lune/boot.luau kitMoveOut). 다음 기술은 원래 동작이 끝나는 때까지 기다린다 — 딜은 그대로
-	{ id = "mn_smash", key = "S", ground = true, shot = 0.72, segs = { { clip = "smash", fps = 18, moveOut = true, ev = { [11] = function(g)
+	{ id = "mn_smash", key = "S", ground = true, shot = 0.72, segs = { { clip = "smash", fps = 20, moveOut = true, ev = { [11] = function(g)
 		local x, y, tone, dir = g.fwd(30), g.y, g.tone, g.dir
 		g.fx.slash(g.fwd(6), g.y - 4, dir, 46, 120, -10, tone, { thick = 8, life = 0.26 })
 		g.fx.ring(x, y, 4, 34, tone)
@@ -864,7 +864,7 @@ local skills = {
 		end
 	end } } } },
 	-- 수정 가시(「검」 — 2026-11-20: 수정을 심어 두는 것을 없앴다 → 그냥 공격): 대검을 박으면 앞쪽 땅에서 수정 가시 일곱이 차례로 솟아 띄운다 · 판정은 박는 순간 한 번(앞 8 ~ 150점)
-	{ id = "mn_plant", key = "Z", ground = true, shot = 0.8, segs = { { clip = "smash", fps = 20, ev = { [11] = function(g)
+	{ id = "mn_plant", key = "Z", ground = true, shot = 0.8, segs = { { clip = "smash", fps = 22, moveOut = true, ev = { [11] = function(g)
 		local tone, dir, y = g.tone, g.dir, g.y
 		g.fx.hex(g.fwd(14), y, 4, 26, tone, { squash = 0.35 })
 		for i = 0, 6 do
@@ -879,7 +879,7 @@ local skills = {
 	buff("mn_tide", "1"),
 	-- 달빛 치유: 동작을 6번째 장부터 초당 24장으로 — 회복이 드는 때 0.5초 → 0.17초 · 동작 0.9초 → 0.5초(2026-10-24 사용자 "무니 달빛치유 스킬 선딜 짧게 줄여")
 	-- 달빛 응징(「검」 — 2026-11-20: 맨 위 = 「검」의 얼굴 · 치유는 아래 mn_heal_g): 달빛을 터뜨려 내 둘레의 적을 친다(범위 앞뒤 72 · 위 56 — 그림 mn2_burst가 그 크기)
-	{ id = "mn_heal", key = "X", shot = 0.75, segs = { { clip = "heal", from = 6, fps = 24, ev = { [10] = function(g)
+	{ id = "mn_heal", key = "X", shot = 0.75, segs = { { clip = "heal", from = 6, fps = 24, moveOut = true, ev = { [10] = function(g)
 		local tone = g.tone
 		g.fx.hex(g.x, g.y, 5, 72, tone, { squash = 0.25, delay = 0.03 })
 		g.fx.beam(g.x, g.y, 12, 70, tone, { life = 0.3 })
@@ -890,7 +890,7 @@ local skills = {
 	-- 공명 폭발(3차 사냥기) — 2026-10-26 고침(사용자 "무니 3차 만들어봐" · 플레이어 의견 "3차 사냥기가 수정을 파괴하는 방식이라 수정에 기대는 무니 특성과 역시너지"):
 	--  전에는 수정 자리에서만 터지고(그 타는 수정에서 나간 타라 수정을 맺지 못했다) 두 번 터지면 수정이 사라져, 30초 이어 쓰면 2차 달빛 파도의 1/3이었다.
 	--  이제는 대검으로 내 둘레(앞뒤 64도트)를 직접 친다 — 이 타가 맞으면 수정이 맺힌다. 맺혀 있는 수정도 모두 함께 터지고(수정마다 6), 수정은 깨지지 않는다(달빛 파도와 같은 고리 — 쓸수록 수정이 쌓인다)
-	{ id = "mn_burst", key = "E", shot = 0.56, segs = { { clip = "spin", fps = 16, ev = { [6] = function(g) -- 발밑의 육각 섬광 · 땅을 따라 번지는 납작한 육각 · 바깥으로 차례로 솟는 수정 가시 · 수정마다 육각 파편 고리
+	{ id = "mn_burst", key = "E", shot = 0.56, segs = { { clip = "spin", fps = 18, moveOut = true, ev = { [6] = function(g) -- 발밑의 육각 섬광 · 땅을 따라 번지는 납작한 육각 · 바깥으로 차례로 솟는 수정 가시 · 수정마다 육각 파편 고리
 		local tone = g.tone
 		g.fx.hex(g.x, g.y - 8, 4, 34, tone, { squash = 1, back = false })
 		g.fx.hex(g.x, g.y, 5, 90, tone, { squash = 0.25, delay = 0.03 }) -- (64 → 90: 범위가 넓어졌다 — 2026-11-19 「2,3차 라인 사냥기 개선」)
@@ -909,7 +909,7 @@ local skills = {
 		end
 		g.shake(1, 0.1)
 	end } } } },
-	{ id = "mn_ray", key = "D", shot = 0.52, segs = { { clip = "thrust", fps = 14, moveOut = true, ev = { [6] = function(g)
+	{ id = "mn_ray", key = "D", shot = 0.52, segs = { { clip = "thrust", fps = 16, moveOut = true, ev = { [6] = function(g)
 		ray(g)
 		moon(g, nil)
 	end } } } },
@@ -1005,7 +1005,7 @@ local skills = {
 			g.fx.shards(g.x + cos(a) * 46, g.y + sin(a) * 7, 3, g.tone, { kind = "tri", up = 110, speed = 40 })
 		end
 	end },
-	{ id = "mn_arc", key = "R", shot = 0.5, segs = { { clip = "thrust", fps = 16, ev = { [6] = function(g) -- 화면을 가로지르는 긴 검기 + 수정 자리마다 솟는 가시
+	{ id = "mn_arc", key = "R", shot = 0.5, segs = { { clip = "thrust", fps = 18, moveOut = true, ev = { [6] = function(g) -- 화면을 가로지르는 긴 검기 + 수정 자리마다 솟는 가시
 		local dir = g.dir
 		moonLaser(g)
 		moon(g, g.hit(0, 300, 34, 6, 14, { kb = 60 }))
@@ -1020,7 +1020,7 @@ local skills = {
 		end
 	end } } } },
 	{ id = "mn_divide", key = "F", ground = true, shot = 0.7, segs = { -- 무거운 2연격: 크게 내려베고, 이어 누르면 크게 휩쓴다
-		{ clip = "smash", fps = 18, moveOut = true, ev = { [11] = function(g) -- 내려베기: 세로로 큰 초승달 + 앞으로 갈라지는 땅 · 수정에서도 세로 검기 (moveOut: 이어 누르지 않았으면 — 위 mn_smash)
+		{ clip = "smash", fps = 20, moveOut = true, ev = { [11] = function(g) -- 내려베기: 세로로 큰 초승달 + 앞으로 갈라지는 땅 · 수정에서도 세로 검기 (moveOut: 이어 누르지 않았으면 — 위 mn_smash)
 			local tone, x = g.tone, g.fwd(26)
 			g.fx.slash(g.fwd(4), g.y - 6, g.dir, 56, 125, -18, tone, { thick = 15, life = 0.3 })
 			g.fx.cut(g.fwd(50), g.y - 1, 70, 0, tone, { th = 3, life = 0.4 })
@@ -1032,7 +1032,7 @@ local skills = {
 				g.hitAt(c.x, c.y, 16, 44, 6, { proc = true })
 			end)
 		end } },
-		{ clip = "spin", fps = 15, needPress = true, moveOut = true, ev = { [6] = function(g) -- 휩쓸기: 좌우로 뻗는 큰 초승달 둘 · 수정 둘레에 고리
+		{ clip = "spin", fps = 17, needPress = true, moveOut = true, ev = { [6] = function(g) -- 휩쓸기: 좌우로 뻗는 큰 초승달 둘 · 수정 둘레에 고리
 			local tone = g.tone
 			g.fx.slash(g.x, g.y - 9, g.dir, 54, -40, 60, tone, { thick = 13, life = 0.28 })
 			g.fx.slash(g.x, g.y - 9, -g.dir, 54, -40, 60, tone, { thick = 13, life = 0.28 })
@@ -1064,7 +1064,7 @@ local skills = {
 			end)
 		end
 	end },
-	{ id = "mn_range", key = "G", shot = 0.75, segs = { { clip = "special", fps = 12, start = function(g)
+	{ id = "mn_range", key = "G", shot = 0.75, segs = { { clip = "special", fps = 14, start = function(g)
 		g.dim(0.55, 1.6)
 		g.fx.rise(g.x, g.y, 14, g.tone, { w = 30 })
 	end, ev = { [5] = range, [9] = function(g)
@@ -1072,7 +1072,7 @@ local skills = {
 	end, [12] = function(g)
 		g.fx.rise(g.x, g.y, 20, g.tone, { w = 200, life = 1.1 })
 	end } } } },
-	{ id = "mn_fall", key = "N", shot = 0.6, segs = { { clip = "heal", fps = 18, start = fall } } }, -- 달빛 낙하: 판정은 쓰는 순간 한 번(위 fall)
+	{ id = "mn_fall", key = "N", shot = 0.6, segs = { { clip = "heal", fps = 20, start = fall } } }, -- 달빛 낙하: 판정은 쓰는 순간 한 번(위 fall)
 	{ id = "mn_prison", key = "B", shot = 1.2, segs = { { clip = "heal", fps = 20, ev = { [10] = function(g) -- 적을 수정 속에 가둔다: 육각 테가 조여 들고 → 발밑에서 수정이 솟아 몸을 삼키고 → 다 닫히면 별빛이 튄다
 		local tone = g.tone
 		g.shake(3, 0.15)
@@ -1104,7 +1104,7 @@ local skills = {
 		g.fx.shards(g.x, g.y - 10, 8, tone, { kind = "tri", speed = 70, up = 90 })
 	end },
 	{ id = "mn_shard", key = "T" }, -- 사출기: 켜고 끈다(판정은 아래 onHit)
-	dash("mn_dash", "run", 7, 170, 51),
+	dash("mn_dash", "run", 7, 320, 80),
 }
 -- 각성기 수정 성검(위 mnOriginStart · mnOriginPlant — 2026-11-15 다시): 무니의 special(수정밭 · 성검이 나타남) → smash(MNO.at장에 성검이 꽂힌다) — 떠 있는 채로
 table.insert(skills, { id = "mn_origin", key = "L", shot = 2.6, segs = { { clip = "special", fps = MNO.fps, from = 0, to = MNO.to, float = true, start = mnOriginStart, ev = { [MNO.plant] = mnOriginPlant } }, { clip = "smash", fps = MNO.fps, float = true, ev = { [MNO.at - 1] = mnOriginFall, [MNO.at] = mnOriginSmash } } } })
@@ -1113,7 +1113,7 @@ table.insert(skills, { id = "mn_origin", key = "L", shot = 2.6, segs = { { clip 
 --  세기 · 누가 차는가는 서버가 정한다(g.heal — 설계 CASTRULE.heal의 그 이름표 · 버프는 BUFFS). 그림 = VFX 모음의 것을 무니의 색으로(공방 tools/build_lune_mooni_grace_fx.mjs → mg_*)
 local GRACE = {
 	-- 달빛 구슬(1차 사냥기): 빛 구슬 하나가 천천히 날아가며 적을 꿰뚫어 친다
-	{ id = "mn_spin_g", key = "Q", air = true, shot = 0.55, segs = { { clip = "heal", from = 4, fps = 22, walk = 0.6, ev = { [10] = function(g)
+	{ id = "mn_spin_g", key = "Q", air = true, shot = 0.55, segs = { { clip = "heal", from = 4, fps = 22, walk = 0.6, moveOut = true, ev = { [10] = function(g)
 		local dir, x0, y0, tone = g.dir, g.fwd(16), g.y - 12, g.tone
 		g.play("mg_orb", "play", x0, y0, dir, { loop = 0.85, vx = dir * 160, fade = 0.15 })
 		g.shot({ x = x0, y = y0, vx = dir * 160, life = 0.85, w = 16, h = 24, dmg = 4, ghost = true, o = { stop = 0.04 }, finish = function(p)
@@ -1154,7 +1154,7 @@ local GRACE = {
 		end })
 	end },
 	-- 달빛 치유(2차 — 치유): 나와 가까운 파티원 모두 · 다시 쓰기 8초
-	{ id = "mn_heal_g", key = "X", shot = 0.75, segs = { { clip = "heal", from = 6, fps = 24, ev = { [10] = function(g)
+	{ id = "mn_heal_g", key = "X", shot = 0.75, segs = { { clip = "heal", from = 6, fps = 24, moveOut = true, ev = { [10] = function(g)
 		g.fx.rise(g.x, g.y, 12, g.tone, { w = 26 })
 		g.play("mn2_heal", "play", g.x, g.y, 1, {})
 		g.heal(1)

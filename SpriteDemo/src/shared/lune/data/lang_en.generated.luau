@@ -10706,5 +10706,6 @@ return {
 		["놓아 둔 의자 %s: 열쇠가 글이 아니다"] = "Placed chair {1}: the key is not text",
 		["#초 동안 나와 있는 소환수가 모두 하나로 합쳐져 싸운다. 합쳐진 소환수는 그 소환수들의 공격을 모두 쓰고 더 세다. 다시 쓰기 #초."] = "For #s every summon that is out merges into one. The merged summon uses all of their attacks and hits harder. Cooldown #s.",
 		["합쳐진 소환수의 데미지 +#% · 각성기의 데미지 +#% — #초 · 다시 쓰기 #초"] = "Merged summon DMG +#% · Awakening DMG +#% — #s · Cooldown #s",
+		["달빛을 딛고 앞으로 빠르게 미끄러진다. 이동만 한다."] = "Slides forward fast on moonlight. Movement only.",
 	},
 }

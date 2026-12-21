@@ -97,7 +97,7 @@ local function hitTime(id: string, seg: number): number
 end
 
 -- ①②③ 내려찍기 · 월광선: 처음부터 →를 누르고 있는다
-for _, id in { "mn_smash", "mn_ray" } do
+for _, id in { "mn_smash", "mn_ray", "mn_wave", "mn_burst", "mn_arc" } do -- (S834 2026-12-22: the hunting skills and the crystal spikes can be cut the same way)
 	ready()
 	state.slots[1] = id
 	local n0 = count(id .. "#1")
