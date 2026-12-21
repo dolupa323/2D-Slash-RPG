@@ -3169,6 +3169,8 @@
                   · 고친 곳: 공방 design/combat.js(BUFFS.rp_hour · buffText) · design/jobs.js(글) · kits/reaper.js(시험 탭 — fuseOf) · 게임 sim/kit.luau(Kit.fused · fuseMul · fuseAwaken) · sim/room.luau(stepPlaced의 fuse · Room:roam · roamPick) ·
                     sim/caster.luau(각성기 배수) · kits/reaper.luau(fuseOf · stepSummon · drawSummon · sumStrike) · 번역 2줄(묶음 s833 · id 10706 ~ 10707 — 영 · 스 · 태 · 일). 백업 = 공방 assetpack/lune/dev/s833_1221/.
                   · 물음 (90): 합쳐진 소환수의 모습 — 후보 세 가지(Codex · 공방 assetpack/lune/fx/reaper_fuse/fuse_cand.png: ① 왕관 쓴 거인 ② 눈 넷의 사신 ③ 심연의 옥좌) 가운데 고르시면 그 그림으로 점을 찍고 동작을 넣는다. 고르시기 전까지는 임시 모습(군주 1.5배).
+                    → 12-21 밤 사용자: 「1,2,3 다 맘에안들어」 · 「진짜로 합체하는게아니라 말이 합체고 다른 멋진 소환수가 되는거지 … 외형이 징그럽게 다합쳐지는게 아니라」 — 첫 장(①②③)은 제 지시문이 「넷의 부위가 모두 알아보이게」라고 적어 생긴 것. **모습 = 넷을 이어 붙인 것이 아니라 전혀 다른 멋진 소환수 하나**(이름만 합체).
+                      둘째 장(Codex가 스스로 디자인 · fuse_cand2_numbered.png): ④ 뱀 같은 용 ⑤ 낫 날개의 마물 ⑥ 사자 같은 짐승 — 고르시기를 기다림(④는 용 — 이야기의 용과 겹칠 수 있음).
                     (91) 합쳐진 몸에 전용 공격 이펙트를 따로 둘지(지금 = 네 소환수의 공격 그대로) (92) 「사신의 시간」 이름을 그대로 둘지.
                   · 시험: 리퍼 소환수(217 — 합체 61개 추가: 한 자리 · 한 타 (1 + fuse)배 · 치는 사이 그대로 · 까마귀 돌진 없음 · 패시브 그대로 · 몸이 되는 소환수를 거둬도 이어짐 · 중간에 부른 것도 합쳐짐 · 맵 이동 · 끝나면 흩어짐 · 화면이 몸 하나만 그림) + 전체 1,093,928개 실패 0.
                     본 것: 공방 시험 탭을 머리 없는 Edge로 세 시점(0.12 · 2.4 · 5초) 찍어 봄 — 넷이 모여 큰 몸 하나가 되고 공격 이펙트가 그 몸에서 나간다. 못 본 것: 게임 화면(Studio Play로 확인하지 않음) · 움직임의 느낌.
