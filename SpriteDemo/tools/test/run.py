@@ -155,6 +155,9 @@ def bundle(only=None, out=None):
     parts.append('RAID_MOON = %s' % (('{ %s }' % ', '.join('["%s"] = true' % x for x in mo.split(',') if x)) if mo else 'nil'))
     # LUNE_RAID_ECRIT=1: every hit takes the crit expectation instead of a roll (short windows do not swing with luck, 2026-12-12)
     parts.append('RAID_ECRIT = %s' % ('true' if os.environ.get('LUNE_RAID_ECRIT') else 'nil'))
+    # LUNE_RAID_GEM=10 (or 10,-rp_hour): the measured hero wears runes of that level on the skills with the highest share of its job (up to the slot count), minus the listed skills (2026-12-22 S833 Reaper's Hour rune)
+    rg = [x for x in os.environ.get('LUNE_RAID_GEM', '').split(',') if x]
+    parts.append('RAID_GEM = %s' % (('{ lv = %d, skip = { %s } }' % (int(rg[0]), ', '.join('["%s"] = true' % x[1:] for x in rg[1:] if x.startswith('-')))) if rg else 'nil'))
     # LUNE_RAID_MODE=hard: measure only that mode (the standard is the hard line)
     parts.append('RAID_MODE = %s' % (('"%s"' % os.environ['LUNE_RAID_MODE']) if os.environ.get('LUNE_RAID_MODE') else 'nil'))
     # LUNE_SKILLDPS=1: tests/131_lune_skill_dps.luau measures every 사냥기 · 보스기 alone on a boss (Lv.150 · all skills master) — the within-class order checks (2026-11-06)

@@ -206,6 +206,25 @@ local function make(class: string, level: number, star)
 			end
 		end
 	end
+	if RAID_GEM then
+		-- (LUNE_RAID_GEM - 2026-12-22 S833: 그 차수의 점유율이 높은 스킬부터 칸 수만큼 그 레벨의 룬을 낀다 · skip의 스킬은 뺀다)
+		local Gem = req("ReplicatedStorage/shared/lune/sim/gem")
+		local per = Gem.D.share[h.class]
+		local share = per and per[math.clamp(h.job, 1, #per)] or {}
+		local ids = {}
+		for id in share do
+			if not RAID_GEM.skip[id] then
+				table.insert(ids, id)
+			end
+		end
+		table.sort(ids, function(a, b)
+			return if share[a] ~= share[b] then share[a] > share[b] else a < b
+		end)
+		for i = 1, math.min(#ids, Gem.SLOTS) do
+			h.gems[i] = Gem.make(h.class, ids[i], RAID_GEM.lv)
+		end
+		Gem.refresh(h)
+	end
 	if RAID_AWAKEN then
 		-- (LUNE_RAID_AWAKEN - 2026-11-20: the awakening is learned; the hand uses it once inside the measured window, under a burst buff)
 		local aw = CLASSES.classes[h.class].awaken
