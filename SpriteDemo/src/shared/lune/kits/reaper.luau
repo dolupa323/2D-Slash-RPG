@@ -717,6 +717,13 @@ local function sumStrike(g, m, o)
 	end
 	p.face = o.face or (if (m.aimX or m.x) >= p.x then 1 else -1)
 	local face = p.face
+	if f and FUSE.fx then -- (S833 합쳐진 짐승의 제 이펙트 rq_maul — 사용자가 고른 아스트라 후보 3번 초승달: 네 공격 모두 이 그림 하나가 그 적의 가슴에서 터진다 · 판정 = 이 그림의 네모: 서버 sim/room.luau)
+		playOf(g, FUSE.fx, FUSE.fxN, FUSE.fxFps, (m.aimX or m.x), m.y - 12, face)
+		if o.land then
+			o.land()
+		end
+		return
+	end
 	if S.atk == "shot" then -- 눈빛 탄: 눈에서 그 적에게 날아가(초당 320점) 닿을 때 숫자
 		local land = o.land
 		g.shot({ x = p.x + face * 6, y = p.y - hy + 2, life = 1.2, f = face, update = function(q, dt)

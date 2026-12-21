@@ -2566,19 +2566,23 @@ function Room:stepPlaced(heroes, dt: number, events)
 				local face = if aimOf(m) >= p.x then 1 else -1
 				-- 판정 = 그 공격의 그림이 화면에 놓이는 네모 그대로(2026-12-01 사용자 "크기랑 보이는 이펙트범위랑 똑같아야해" — 공방 combat.js PLACED의 fxW · fxH · fxOx · fxOy · fxScale):
 				--  그림을 놓는 자리 = shot 그 적의 가슴 · dive 소환수의 자리(그 적의 가슴 높이) · slash 소환수의 2도트 앞(그 적의 가슴 높이) · pillar 그 적의 발밑. 적은 가슴(발 위 12도트)이 그 네모 안이면 맞는다
-				local sc = def.fxScale or 1
-				local ax = if def.atk == "shot" or def.atk == "pillar" then aimOf(m) else p.x + (if def.atk == "slash" then face * 2 else 0)
-				local ay = if def.atk == "pillar" then m.y else m.y - 12
-				local xa, xb = ax - face * def.fxOx * sc, ax + face * (def.fxW - def.fxOx) * sc
+				--  합쳐져 있으면(S833 — 짐승의 제 이펙트 rq_maul · 설계 BUFFS.rp_hour.body의 fx*): 네 공격 모두 그 그림 하나를 그 적의 가슴에 놓는다 → 판정도 그 네모(같은 규칙)
+				local fused = fuse ~= nil and fuse[hero] ~= nil
+				local fb = if fused then COMBAT.buffs.rp_hour.fx.body else nil
+				local fd = if fb and fb.fx then fb else def
+				local own = fd ~= def -- 짐승의 제 이펙트로 친다
+				local sc = if own then 1 else def.fxScale or 1
+				local ax = if own or def.atk == "shot" or def.atk == "pillar" then aimOf(m) else p.x + (if def.atk == "slash" then face * 2 else 0)
+				local ay = if def.atk == "pillar" and not own then m.y else m.y - 12
+				local xa, xb = ax - face * fd.fxOx * sc, ax + face * (fd.fxW - fd.fxOx) * sc
 				local lo, hi = math.min(xa, xb) - 6, math.max(xa, xb) + 6
-				local top, bottom = ay - def.fxOy * sc - 6, ay + (def.fxH - def.fxOy) * sc + 6
+				local top, bottom = ay - fd.fxOy * sc - 6, ay + (fd.fxH - fd.fxOy) * sc + 6
 				local targets = { m }
 				for _, mob in self.mobs do
 					if mob ~= m and alive(mob) and aimOf(mob) >= lo and aimOf(mob) <= hi and mob.y - 12 >= top and mob.y - 12 <= bottom then
 						table.insert(targets, mob)
 					end
 				end
-				local fused = fuse ~= nil and fuse[hero] ~= nil
 				if def.atk == "dive" and not fused then
 					p.dashV, p.dashT = face * def.line / def.dash, def.dash -- 그 줄을 따라 꿰뚫고 지나간다
 				end

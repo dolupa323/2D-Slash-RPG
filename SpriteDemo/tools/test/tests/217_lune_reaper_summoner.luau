@@ -636,6 +636,45 @@ do
 	eq(Kit.fuseAwaken(h, "rp_behead"), 1, "다른 스킬은 오르지 않는다")
 end
 
+-- ⑭-1b 합쳐진 짐승의 제 이펙트(2026-12-22 S833 사용자 "저 극딜버프 소환수도 공격 이펙트가 있어야하는거아닌지" → 아스트라 후보 3번 "3번으로 하자"):
+--   네 공격 모두 그 그림(rq_maul) 하나를 겨눈 적의 가슴에 놓는다 → 판정 = 그 그림의 네모(2026-12-01 "크기랑 보이는 이펙트범위랑 똑같아야해"와 같은 규칙).
+--   눈빛 탄은 합치지 않았으면 겨눈 적 하나(33 x 15점)만 맞히고, 합쳐지면 그 곁 45점의 적도 맞는다 · 100점 곁은 맞지 않는다
+do
+	local Buffs = req("ReplicatedStorage/shared/lune/sim/buffs")
+	local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
+	local body = COMBAT.buffs.rp_hour.fx.body
+	local fxc = CHARS.chars[body.fx]
+	expect(fxc ~= nil and #fxc.clips.play.frames == body.fxN and fxc.fw == body.fxW and fxc.fh == body.fxH and fxc.ox == body.fxOx and fxc.oy == body.fxOy,
+		"합쳐진 짐승의 공격 이펙트: 그림판의 칸 · 기준점 · 장 수 = 설계의 것")
+	expect(body.fxW / 2 > 45 + 6 and body.fxOx > 45 and body.fxW - body.fxOx > 45 and body.fxW < 2 * 100 - 12, "그 그림은 곁 45점을 덮고 100점은 덮지 않는다")
+	local skills = table.clone(ALL)
+	skills.rp_hour = 10
+	local near, far = { X + 40, X + 40 + 45 }, { X + 40, X + 40 + 100 }
+	local roomA, hA = arena(skills)
+	summonAll(roomA, hA)
+	run(roomA, hA, 4, near)
+	local a = run(roomA, hA, 12, near).rp_form
+	expect(a ~= nil and a.n > 0 and a.n == a.main, "합치지 않았으면 눈빛 탄은 겨눈 적 하나만 맞힌다")
+	local room, h = arena(skills)
+	summonAll(room, h)
+	run(room, h, 4, near)
+	Buffs.cast(h, "rp_hour", room.time)
+	local got = run(room, h, 12, near)
+	for _, id in SUMS do
+		local b = got[id]
+		expect(b ~= nil and b.main > 0 and b.n == b.main * 2, ("%s: 합쳐지면 그 그림의 네모 안(곁 45점)의 적도 맞는다(%d타 · 겨눈 적 %d타)"):format(id, b and b.n or 0, b and b.main or 0))
+	end
+	local room2, h2 = arena(skills)
+	summonAll(room2, h2)
+	run(room2, h2, 4, far)
+	Buffs.cast(h2, "rp_hour", room2.time)
+	local got2 = run(room2, h2, 12, far)
+	for _, id in SUMS do
+		local b = got2[id]
+		expect(b ~= nil and b.main > 0 and b.n == b.main, ("%s: 그 그림의 네모 밖(곁 100점)의 적은 맞지 않는다(%d타 · 겨눈 적 %d타)"):format(id, b and b.n or 0, b and b.main or 0))
+	end
+end
+
 -- ⑭-2 화면(kits/reaper.luau fuseOf · stepSummon · drawSummon): 걸려 있으면 넷이 한 자리로 날아들고 합쳐진 몸 하나만 그린다 · 꺼지면 다시 넷을 그린다
 do
 	local KIT = req("ReplicatedStorage/shared/lune/kits/reaper")
@@ -703,6 +742,17 @@ do
 	KIT.procs.summon(g, mob, { sum = "rp_wisp2", main = true, face = 1, sx = x0, sy = y0 - 12 })
 	frame()
 	expect(#drawn >= 1 and drawn[1].clip == "atk" and drawn[1].who == body.look, "화면: 치는 동작 = 합쳐진 몸")
+	-- 짐승의 제 이펙트(2026-12-22 사용자가 고른 초승달 rq_maul): 네 공격 모두 그 그림 하나가 그 적의 가슴에 · 까마귀의 관통 찌르기 그림은 나오지 않는다
+	local maul, pierce = nil, false
+	for _, d in drawn do
+		if d.who == body.fx then
+			maul = d
+		elseif d.who == "rq_pierce" then
+			pierce = true
+		end
+	end
+	expect(maul ~= nil and maul.clip == "play" and maul.x == 140 and maul.y == 50 - 12, "화면: 합쳐진 짐승의 공격 = 제 이펙트가 그 적의 가슴에")
+	expect(not pierce, "화면: 합쳐진 동안 까마귀의 관통 찌르기 그림은 나오지 않는다")
 	local raven
 	for _, p in shots do
 		if p.kind == "rp_wisp2" then
