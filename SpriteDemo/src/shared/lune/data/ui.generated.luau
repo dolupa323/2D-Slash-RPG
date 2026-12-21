@@ -108,6 +108,7 @@ return {
 		{ id = "coupon", name = "쿠폰", key = false, from = 1, menu = true, need = false },
 		{ id = "odds", name = "확률", key = false, from = 1, menu = false, need = false },
 		{ id = "cube", name = "옵션 재설정", key = false, from = 1, menu = false, need = false },
+		{ id = "gemroll", name = "룬 옵션 변경", key = false, from = 1, menu = false, need = false },
 		{ id = "gemfuse", name = "룬 합성", key = false, from = 1, menu = false, need = false },
 		{ id = "inspect", name = "캐릭터 정보", key = false, from = 1, menu = false, need = false },
 	},
@@ -406,6 +407,7 @@ return {
 		coinshop = { w = 300, row = 44, btnW = 58, btnH = 22, matW = 135, noteY = 8, h = 340, tabH = 24 },
 		odds = { w = 300, h = 300, rowH = 16, valueW = 96 },
 		cube = { w = 330, h = 214, headH = 40, rowH = 16, colGap = 12, btnW = 96, btnH = 22 },
+		gemRoll = { w = 330, gap = 6, infoH = 13, poolH = 52, noteH = 28, rows = 2, btnW = 96, btnH = 22, pad = 8 },
 		gemFuse = { w = 330, gap = 6, arrowW = 24, matH = 13, noteH = 28, rows = 2, labelW = 72, lvW = 28, lvGap = 3, lvFrom = 2, lvTo = 9, btnW = 96, btnH = 22, pad = 8 },
 		finder = { w = 540, h = 300, barH = 22, regW = 104, tabX = 116, searchW = 150, listW = 318, listY = 32, rowH = 36, rows = 6, sideX = 332, sideW = 208, sideY = 32, sideMembersY = 112, sideMemberH = 30, btnY = 250, whyY = 282, formLabelW = 76, formY = 36, formH = 32, segW = 72, checkS = 11, formNoteY = 168, formBtnY = 200, formBtnW = 120, roomY = 32, roomMemberY = 70, roomMemberH = 40, appY = 54, appH = 44, appBtnW = 46 },
 		count = {

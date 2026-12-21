@@ -729,6 +729,123 @@ do
 		expect(#fv3.cells == 0 and fv3.slots[1].item == nil, "룬이 없어도 창이 뜬다")
 	end
 
+	-- 「룬 옵션 변경」 창(2026-12-21 S822 — client/lune/ui/gemRollWindow.luau · 룬 세공사에게 말을 걸면 열린다): 고른 룬 · 바뀔 수 있는 스킬 · 비용 · 가방의 룬 목록 · 「옵션 변경」
+	do
+		local Roll = req("Client/lune/ui/gemRollWindow")
+		local Format = req("ReplicatedStorage/shared/lune/ui/format")
+		local L = req("ReplicatedStorage/shared/lune/data/ui.generated").layout.gemRoll
+		expect(L ~= nil and L.poolH > 0 and L.rows == 2, "공방의 치수 gemRoll")
+		eq(Roll.title(nil), GW.rollTitle, "창의 제목 = 룬 옵션 변경")
+		local function rune(id, lv, who, skill, lock)
+			local v = Gem.view(Gem.make(who, skill, lv))
+			v.id, v.lock = id, lock
+			return v
+		end
+		local a4, b1, c4 = rune(31, 4, "riven", "rv_kill"), rune(32, 1, "riven", "rv_cross"), rune(33, 4, "riven", "rv_step", true)
+		local other = rune(34, 2, "axion", Gem.skills("axion")[1])
+		local rbag = { size = 24, gear = { b1, hatV, a4, c4, other, false }, gems = gems }
+		local money = 1e9
+		local rsends, rui = {}, {}
+		local rctx = { ui = rui, bag = function() return rbag end, me = function() return { class = "riven", money = money } end, send = function(...) table.insert(rsends, { ... }) end }
+		local rw, rh = Roll.size()
+		expect(rw == L.w and rh > 0, "창의 크기")
+		local rv = Roll.build(frame("RollBody"), rctx, rw, rh, nil)
+		local function has(value)
+			for _, t in texts do
+				if t.value == value then
+					return true
+				end
+			end
+			return false
+		end
+		-- 처음: 고른 룬이 없다
+		expect(rv.pick == nil and rv.top.item == nil and rv.buttons[1].text == GW.reroll and rv.buttons[1].on == false, "주민에게서 열면 고른 룬이 없다 · 「옵션 변경」이 꺼져 있다")
+		eq(#rv.cells, 4, "목록에는 가방의 룬만(장비 · 빈 칸은 없다)")
+		expect(rv.cells[1].item == a4 and rv.cells[2].item == c4 and rv.cells[3].item == other and rv.cells[4].item == b1, "목록은 레벨 높은 것부터 · 같은 레벨은 가방의 차례")
+		expect(rv.cells[2].o.locked == true and rv.cells[1].o.locked ~= true and rv.cells[3].o.locked ~= true, "잠근 룬만 어둡다(다른 직업의 룬은 바꿀 수 있다)")
+		expect(has(GW.rollPick), "안내: 아래에서 룬을 누른다")
+		rv.buttons[1].fn()
+		eq(#rsends, 0, "고르지 않으면 보내지 않는다")
+		-- 고른다
+		rv.cells[1].onClick(a4)
+		expect(rv.pick == 31 and rv.top.item == a4 and rv.cells[1].o.selected == true and rv.buttons[1].on == true, "룬을 누르면 위 칸에 올라가고 「옵션 변경」이 켜진다")
+		local all = Gem.skills("riven")
+		expect(#rv.pool == #all - 1 and table.find(rv.pool, "rv_kill") == nil, ("바뀔 수 있는 스킬 = 내 직업의 스킬에서 지금 스킬을 뺀 것(%d가지)"):format(#rv.pool))
+		expect(has(Format.fill(GW.rollPool, { n = #rv.pool })), "「바뀔 수 있는 스킬 n가지」")
+		expect(has(Gem.skillName(rv.pool[1])) and has(Gem.skillName(rv.pool[#rv.pool])), "그 스킬들의 이름이 뜬다")
+		expect(has(Format.fill(GW.rollCost, { money = Format.comma(Gem.rerollCost(4)) })) and has(Format.fill(GW.rollHave, { money = Format.comma(money) })), "비용 · 가진 달돈")
+		rv.buttons[1].fn()
+		expect(#rsends == 1 and rsends[1][1] == "Item" and rsends[1][2] == "gemReroll" and rsends[1][3] == 31 and rsends[1][4] == nil, "「옵션 변경」 → 서버 gemReroll(그 룬의 번호) — 묻지 않는다")
+		-- 잠근 룬은 고를 수 없다
+		rv.cells[2].onClick(c4)
+		eq(rv.pick, 31, "잠근 룬은 눌러도 고르지 않는다")
+		-- 다른 직업의 룬: 내 직업의 스킬 모두
+		rv.cells[3].onClick(other)
+		expect(rv.pick == 34 and #rv.pool == #all, "다른 직업의 룬 → 내 직업의 스킬 모두가 나올 수 있다")
+		-- 다시 누르면 내려놓는다
+		rv.cells[3].onClick(other)
+		expect(rv.pick == nil and rv.buttons[1].on == false, "고른 룬을 다시 누르면 내려놓는다")
+		-- 달돈이 모자라면 꺼진다
+		rv.cells[1].onClick(a4)
+		money = Gem.rerollCost(4) - 1
+		rv.refresh()
+		expect(rv.pick == 31 and rv.buttons[1].on == false and has(GW.noMoney), "달돈이 모자라면 「옵션 변경」이 꺼지고 까닭이 뜬다")
+		rv.buttons[1].fn()
+		eq(#rsends, 1, "달돈이 모자라면 보내지 않는다")
+		-- 바뀐 뒤: 결과가 안내 줄에
+		money = 1e9
+		rui.gemRollNote = { text = "바뀐 글", good = true }
+		rv.refresh()
+		expect(has("바뀐 글") and rv.pick == 31 and rv.buttons[1].on == true, "방금 바뀐 옵션이 안내 줄에 뜬다 · 그 룬을 이어서 다시 돌릴 수 있다")
+		-- 고른 룬이 가방에서 사라지면(팔았다 · 꼈다) 고른 것이 풀린다
+		rbag.gear = { b1 }
+		rv.refresh()
+		expect(rv.pick == nil and rv.top.item == nil and #rv.cells == 1, "고른 룬이 가방에서 사라지면 빈 칸으로")
+		-- 번호를 주고 열면 그 룬이 올라가 있다 · 룬이 없어도 창이 뜬다
+		local rv2 = Roll.build(frame("RollBody2"), rctx, rw, rh, 32)
+		expect(rv2.pick == 32 and rv2.top.item == b1 and rui.gemRollNote == nil, "룬의 번호로 열면 그 룬이 올라가 있다 · 전의 결과 글은 지운다")
+		rbag.gear = {}
+		local rv3 = Roll.build(frame("RollBody3"), rctx, rw, rh, nil)
+		expect(#rv3.cells == 0 and rv3.pick == nil and has(GW.fuseEmpty), "룬이 없어도 창이 뜬다")
+	end
+	-- 룬 세공사(2026-12-21 S822 — 공방 design/gem.js GEM.npc · js/lune/coachSpot.js gemNpc): 큰 마을 열 곳에 서 있고 말을 걸면 「룬 옵션 변경」 창
+	do
+		local SC = req("ReplicatedStorage/shared/lune/data/scenes.generated").scenes
+		eq(Items.data.NPCDO.runecutter, "gem", "룬 세공사 → 「룬 옵션 변경」 창(NPCDO)")
+		local towns = { "town", "ct", "r3t", "r5t", "r6t", "r7t", "r8t", "r9t", "r10t", "r11t" }
+		for _, key in towns do
+			local me = nil
+			for _, n in SC[key].npcs or {} do
+				if n.id == "runecutter" then
+					expect(me == nil, key .. ": 룬 세공사는 한 사람")
+					me = n
+				end
+			end
+			expect(me ~= nil and me.name == "세공사" and me.role == "룬" and me.stone == false and #me.lines == 2, key .. ": 룬 세공사가 서 있다")
+			if me then
+				for _, o in SC[key].npcs do
+					if o ~= me and math.abs(o.y - me.y) < 4 then
+						expect(math.abs(o.x - me.x) >= 30, ("%s: 다른 주민 %s과 30점 넘게 떨어져 있다(%d)"):format(key, tostring(o.id), math.abs(o.x - me.x)))
+					end
+				end
+				for _, pt in SC[key].portals or {} do
+					if math.abs(pt.y - me.y) < 4 then
+						expect(math.abs(pt.x - me.x) >= 32, ("%s: 문과 32점 넘게 떨어져 있다(%d)"):format(key, math.abs(pt.x - me.x)))
+					end
+				end
+			end
+		end
+		local count = 0
+		for _, sc in SC do
+			for _, n in sc.npcs or {} do
+				if n.id == "runecutter" then
+					count += 1
+				end
+			end
+		end
+		eq(count, #towns, "룬 세공사는 그 열 마을에만 있다")
+	end
+
 	-- 장비 창 「룬」 탭
 	local first = #cells + 1
 	local nTabs = #madeTabs

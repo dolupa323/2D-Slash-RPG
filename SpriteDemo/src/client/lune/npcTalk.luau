@@ -258,6 +258,9 @@ function Ops.bind(d)
 			Windows.close("shop")
 			Windows.open("coinshop", setId)
 			Windows.open("bag", nil, true)
+		elseif kind == "gem" then
+			-- 룬 세공사(2026-12-21 S822 사용자 "둘다 가능하게해" — 공방 design/gem.js GEM.npc): 「룬 옵션 변경」 창(가방의 룬 목록이 그 창 안에 있다 · 가방 룬 상세의 「옵션 변경」 단추도 그대로)
+			Windows.open("gemroll", nil, true)
 		elseif kind == "shop" then
 			openService("merchant")
 		elseif kind == "smith" then

@@ -10665,5 +10665,13 @@ return {
 		["일괄 합성"] = "Fuse All",
 		["잠그지 않은 가방의 룬을 Lv.{lv}까지 모두 합성할까요? 합성 {n}번 → 그 레벨의 룬 {k}개"] = "Fuse all unlocked runes in your Bag up to Lv.{1}? {2} fusions → {3} runes of that level",
 		["룬을 {n}번 합성했다 — Lv.{lv}까지"] = "Fused runes {1} times — up to Lv.{2}",
+		["룬 옵션 변경"] = "Rune Reroll",
+		["아래에서 옵션을 바꿀 룬을 누른다 — 잠근 룬 · 낀 룬은 바꿀 수 없다"] = "Tap a rune below to reroll it — locked or equipped runes can't be rerolled",
+		["바뀔 수 있는 스킬 {n}가지 — 같은 확률 · 레벨은 그대로"] = "{1} possible skills — equal chance, level stays",
+		["비용 {money} 달돈"] = "Cost {1} Moon Coins",
+		["가진 달돈 {money}"] = "You have {1} Moon Coins",
+		["세공사"] = "Engraver",
+		["룬은 새기는 손을 탄다네."] = "A rune takes after the hand that carves it.",
+		["마음에 안 드는 룬이 있으면 가져오게. 다시 새겨 주지."] = "Got a rune you don't like? Bring it here. I'll carve it again.",
 	},
 }

@@ -179,6 +179,8 @@ function Ops.bind(Net, d)
 				text = Gem.sayText(if e.action == "gemFuse" then "fused" else "rolled", e.result)
 				if e.action == "gemFuse" then
 					state.ui.gemNote = { text = text, good = true } -- (룬 합성 창의 안내 줄에도 — 2026-12-21 S820)
+				elseif e.action == "gemReroll" then
+					state.ui.gemRollNote = { text = text, good = true } -- (「룬 옵션 변경」 창의 안내 줄에도 — 2026-12-21 S822)
 				end
 			end
 			if text then
