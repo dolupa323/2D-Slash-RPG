@@ -20,18 +20,13 @@ local TYPES = {}
 for _, t in D.types do
 	TYPES[t] = true
 end
--- 갈래 밖에서 룬을 받는 스킬(design/gem.js extra — 2026-12-22 S833 사용자 "룬은 들어가야해": 리퍼의 「사신의 시간」 = 합쳐져 있는 동안 그 몸이 치는 타의 피해 +% · sim/room.luau stepPlaced가 곱한다)
-local EXTRA = {}
-for _, id in D.extra or {} do
-	EXTRA[id] = true
-end
 
 -- 직업마다 룬을 낄 수 있는 스킬(차수의 차례 · 각성기는 끝에) · 스킬의 이름
 local LIST, FITS, NAME, JOB = {}, {}, {}, {}
 for class, c in CLASSES.classes do
 	local list, fits = {}, {}
 	local function add(sk, job: number)
-		if (TYPES[sk["type"]] or EXTRA[sk.id]) and not FACE_BASE[sk.id] and READY[sk.id] and not fits[sk.id] then
+		if TYPES[sk["type"]] and not FACE_BASE[sk.id] and READY[sk.id] and not fits[sk.id] then
 			fits[sk.id] = true
 			table.insert(list, sk.id)
 			NAME[sk.id] = sk.name

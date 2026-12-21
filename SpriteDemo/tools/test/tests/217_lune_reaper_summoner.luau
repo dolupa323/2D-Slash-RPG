@@ -594,12 +594,13 @@ do
 			expect(math.abs(b.n - a.n) <= 1, ("%s: 치는 사이는 그대로 (%d → %d번)"):format(id, a.n, b.n))
 		end
 	end
-	-- 「사신의 시간」 룬(2026-12-22 S833 사용자 "룬은 들어가야해"): 합쳐져 있는 동안의 한 타 x (1 + 룬 %) · 합치지 않았으면 그대로 · 소환수 스킬의 룬과 겹친다
+	-- 룬(2026-12-22 S833 사용자 "소환수룬들이 합해서 이미적용된다는거지?"): 합쳐져 있어도 짐승의 타는 그 소환수 스킬의 타 — 그 스킬의 룬이 그대로 곱해진다.
+	--  「사신의 시간」 이름의 룬은 없다(넣었다가 같은 날 뺌 — 사용자 "사신의시간 룬이 필요가없네")
 	do
 		local Gem = req("ReplicatedStorage/shared/lune/sim/gem")
 		local ITEMS = req("ReplicatedStorage/shared/lune/data/items.generated")
 		local pct = ITEMS.GEM.pct[5] / 100
-		local function worn(fuseIt: boolean, ...)
+		local function worn(...)
 			local r, hh = arena(skills)
 			for k, id in { ... } do
 				hh.gems[k] = Gem.make("reaper", id, 5)
@@ -607,28 +608,25 @@ do
 			Gem.refresh(hh)
 			summonAll(r, hh)
 			run(r, hh, 4, pin)
-			if fuseIt then
-				Buffs.cast(hh, "rp_hour", r.time)
-			end
-			return run(r, hh, 15, pin), r, hh
+			Buffs.cast(hh, "rp_hour", r.time)
+			return run(r, hh, 15, pin)
 		end
 		local function per(t)
 			return if t and t.n > 0 then t.dmg / t.n else 0
 		end
-		local off = worn(false, "rp_hour")
-		local on, roomG, hG = worn(true, "rp_hour")
-		local both = worn(true, "rp_hour", "rp_ghost2")
-		for _, id in SUMS do
-			local a, f = per(plain[id]), per(fusedGot[id])
-			expect(per(off[id]) > 0 and per(on[id]) > 0, id .. ": 룬을 껴도 친다")
-			expect(math.abs(per(off[id]) / a - 1) < 0.01, ("%s: 합치지 않았으면 사신의 시간 룬은 곱해지지 않는다 (%.3f)"):format(id, per(off[id]) / a))
-			expect(math.abs(per(on[id]) / f - (1 + pct)) < 0.01, ("%s: 합쳐진 동안의 한 타 = 룬 없는 합체의 %.2f배 (잰 값 %.3f)"):format(id, 1 + pct, per(on[id]) / f))
+		expect(not Gem.fits("reaper", "rp_hour"), "사신의 시간 이름의 룬은 없다")
+		local one = worn("rp_ghost2")
+		local r2 = per(one.rp_ghost2) / per(fusedGot.rp_ghost2)
+		expect(math.abs(r2 - (1 + pct)) < 0.01, ("합쳐진 동안 망령 군주의 타 = 망령 군주 룬만큼 %.2f배 (잰 값 %.3f)"):format(1 + pct, r2))
+		for _, id in { "rp_form", "rp_wisp2", "rp_ghost" } do
+			local r = per(one[id]) / per(fusedGot[id])
+			expect(math.abs(r - 1) < 0.01, ("%s: 망령 군주 룬은 다른 소환수의 타에 곱해지지 않는다 (잰 값 %.3f)"):format(id, r))
 		end
-		local r2 = per(both.rp_ghost2) / per(fusedGot.rp_ghost2)
-		expect(math.abs(r2 - (1 + pct) * (1 + pct)) < 0.01, ("망령 군주: 제 룬 x 사신의 시간 룬이 겹친다 = %.3f (%.3f)"):format((1 + pct) * (1 + pct), r2))
-		expect(math.abs(per(both.rp_ghost) / per(fusedGot.rp_ghost) - (1 + pct)) < 0.01, "눈(룬 없음)에는 사신의 시간 룬만 곱해진다")
-		-- 리퍼의 몸(참수)에는 붙지 않는다
-		eq(roomG:gemMul(hG, "rp_behead"), 1, "사신의 시간 룬은 리퍼의 스킬에 붙지 않는다")
+		local all = worn("rp_form", "rp_wisp2", "rp_ghost", "rp_ghost2")
+		for _, id in SUMS do
+			local r = per(all[id]) / per(fusedGot[id])
+			expect(math.abs(r - (1 + pct)) < 0.01, ("%s: 넷의 룬을 다 끼면 짐승의 타가 모두 %.2f배 (잰 값 %.3f)"):format(id, 1 + pct, r))
+		end
 	end
 	-- 중간에 그 몸이 되는 소환수를 거둬도 그 자리에서 이어진다(리퍼 곁으로 튀지 않는다)
 	local _, xWas = same(room, h)

@@ -28,26 +28,11 @@ for _, class in { "axion", "riven", "reaper", "mooni", "salamander" } do
 	for j, t in per or {} do
 		local sum = 0
 		for id, p in t do
-			sum += if table.find(GD.extra or {}, id) then 0 else p -- (갈래 밖의 룬 = 다른 스킬의 몫과 겹치는 것: 합에서 뺀다 — S833 「사신의 시간」)
+			sum += p
 			expect(Gem.fits(class, id), ("%s %d차 점유율의 %s = 룬을 낄 수 있는 그 직업의 스킬"):format(class, j, id))
 		end
 		expect(sum > 50 and sum <= 100.5, ("%s %d차 점유율의 합 %.1f"):format(class, j, sum))
 	end
-end
-
--- ①-2 갈래 밖의 룬(2026-12-22 S833 사용자 "룬은 들어가야해"): 리퍼의 「사신의 시간」만 · 다른 직업의 극딜 버프에는 룬이 없다
-expect(Gem.fits("reaper", "rp_hour") and table.find(Gem.skills("reaper"), "rp_hour") ~= nil, "사신의 시간 = 리퍼의 룬 목록에 있다")
-expect((GD.share.reaper[4].rp_hour or 0) > 0, "사신의 시간의 점유율(전투력)")
-for class, id in { axion = "ax_fullmoon", riven = "rv_eclipse", mooni = "mn_sanct", salamander = "sl_overheat" } do
-	expect(not Gem.fits(class, id), id .. ": 다른 직업의 극딜 버프에는 룬이 없다")
-end
-do
-	local hr = Hero.new(1, "reaper")
-	hr.level, hr.job = 150, 4
-	hr.gems[1] = Gem.make("reaper", "rp_hour", 10)
-	Gem.refresh(hr)
-	eq(hr.gemFx.rp_hour, GD.pct[10], "사신의 시간 Lv.10 룬의 효과")
-	expect(math.abs(Gem.powerK(hr) - (1 + GD.share.reaper[4].rp_hour * GD.pct[10] / 10000)) < 1e-9, "전투력 = 점유율 x 룬의 %")
 end
 
 -- ② 가방

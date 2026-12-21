@@ -2582,8 +2582,7 @@ function Room:stepPlaced(heroes, dt: number, events)
 				if def.atk == "dive" and not fused then
 					p.dashV, p.dashT = face * def.line / def.dash, def.dash -- 그 줄을 따라 꿰뚫고 지나간다
 				end
-				-- (합쳐져 있는 동안에는 「사신의 시간」의 룬도 곱한다 — 2026-12-22 S833 사용자 "룬은 들어가야해" · 그 소환수 스킬의 룬은 아래 noteSkill로 Room:strike가 따로 곱한다 = 둘이 겹친다)
-				local base = power * def.mul * def.every * p.pow * fit * Kit.sumDmg(hero) * (if fused then Kit.fuseMul(hero) * self:gemMul(hero, "rp_hour") else 1)
+				local base = power * def.mul * def.every * p.pow * fit * Kit.sumDmg(hero) * (if fused then Kit.fuseMul(hero) else 1)
 				local focus = if Kit.firing(hero) then Kit.focus(hero) else 1
 				local sx, sy = p.x, p.y - 12
 				local noteWas = self.noteSkill -- 보스 기록의 스킬 몫 = 그 소환수의 스킬(2026-12-02 사용자 "소환수 딜비중도 낮은거같고" → 점검: 그 전에는 「그 밖」(etc)으로 셌다 — sim/weekly.luau Weekly.note)

@@ -363,7 +363,6 @@ return {
 		slots = 11,
 		pct = { 3, 6, 9, 12, 15, 18, 21, 24, 30, 40 },
 		types = { "mob", "boss", "attack", "nuke", "awaken", "summon", "install", "bind" },
-		extra = { "rp_hour" },
 		fuse = 3,
 		reroll = { 50000, 60000, 70000, 140000, 210000, 420000, 630000, 1050000, 1470000, 2380000 },
 		drop = {
@@ -397,7 +396,7 @@ return {
 				{ rp_hook = 53.8, rp_form = 46.2 },
 				{ rp_wisp2 = 37.5, rp_ambush = 32.6, rp_form = 22.7, rp_reap = 7.2 },
 				{ rp_ghost = 31.5, rp_judge = 31, rp_wisp2 = 21.1, rp_form = 12.7, rp_reap = 3.7 },
-				{ rp_behead = 34.2, rp_ghost2 = 19.3, rp_ghost = 15.8, rp_advent = 10.8, rp_wisp2 = 10.6, rp_form = 6.4, rp_reap = 1.6, rp_parade = 0.9, rp_gate = 0.5, rp_hour = 14.7 },
+				{ rp_behead = 34.2, rp_ghost2 = 19.3, rp_ghost = 15.8, rp_advent = 10.8, rp_wisp2 = 10.6, rp_form = 6.4, rp_reap = 1.6, rp_parade = 0.9, rp_gate = 0.5 },
 			},
 			mooni = {
 				{ mn_thrust = 100 },
