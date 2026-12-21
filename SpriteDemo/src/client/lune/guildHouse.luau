@@ -16,6 +16,21 @@ GuildHouse.Z = 12
 local HALL = UI.guild.hall
 local layer: Frame? = nil
 local shown = "" -- 지금 그려 둔 이름(같으면 다시 그리지 않는다)
+local chairs: any = nil -- 이 장면의 의자 화면(chairView — boot가 attachChairs로 단다 · 2026-12-21 S831)
+local last: any = nil -- 마지막으로 받은 길드 화면
+
+-- 길드 화면에서 하우스에 놓은 의자들(없으면 빈 표) — sim/guild.luau Guild.view의 chairs
+function GuildHouse.chairsOf(got): { any }
+	local g = if typeof(got) == "table" and typeof(got.guild) == "table" then got.guild else nil
+	return if g and typeof(g.chairs) == "table" then g.chairs else {}
+end
+-- 하우스에 놓은 의자(S831 사용자 "길드하우스에 본인이 가진 의자 배치할수 있게해줘"): 장면의 의자 화면이 지어지면 boot가 단다 → 길드 화면이 올 때마다 그 목록을 넘긴다(chairView:setPlaced)
+function GuildHouse.attachChairs(view: any)
+	chairs = if layer then view else nil
+	if chairs then
+		chairs:setPlaced(GuildHouse.chairsOf(last))
+	end
+end
 
 -- 길드 화면({ guild = { name, … } })에서 벽에 적을 이름(없으면 "")
 function GuildHouse.nameOf(got): string
@@ -38,8 +53,12 @@ end
 
 -- 길드 화면이 왔다(처음 받았다 · 바뀌었다): 하우스 안이면 이름을 맞춘다
 function GuildHouse.set(got)
+	last = got
 	if not layer then
 		return
+	end
+	if chairs then
+		chairs:setPlaced(GuildHouse.chairsOf(got))
 	end
 	local name = GuildHouse.nameOf(got)
 	if name ~= shown then
@@ -64,6 +83,7 @@ function GuildHouse.leave()
 		layer:Destroy()
 	end
 	layer, shown = nil, ""
+	chairs = nil -- (그 장면의 의자 화면은 장면과 함께 지워진다 — S831)
 end
 
 return GuildHouse

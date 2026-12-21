@@ -161,7 +161,7 @@ local function marketMine(s, now: number, force: boolean?)
 		if hd.hold then
 			table.insert(rows, { id = id, it = hd.it, p = hd.p, t = hd.t, e = hd.t, state = "hold", n = Market.units(hd.it), left = 0, sold = 0, due = 0, pay = 0, deposit = 0 })
 		else
-			local ok, _, r = marketLook(s, id, hd, now, force)
+			local ok, entry, r = marketLook(s, id, hd, now, force)
 			if ok and r.state == "void" then
 				book.list[id] = nil
 				s.dirty = true
@@ -169,7 +169,9 @@ local function marketMine(s, now: number, force: boolean?)
 				-- 장부를 읽지 못했으면 그대로 둔다(판매 중으로 보인다)
 				local q = if ok then r else { state = "selling", n = Market.units(hd.it), left = Market.units(hd.it) - (hd.got or 0), sold = hd.got or 0, due = 0 }
 				local am = Market.amount(hd, q)
-				table.insert(rows, { id = id, it = hd.it, p = hd.p, t = hd.t, e = hd.e, state = q.state, n = q.n, left = q.left, sold = q.sold, due = q.due, pay = am.pay, deposit = am.deposit })
+				-- by = 사 간 사람들(대금을 아직 받지 않은 만큼 — sim/market.luau Market.buyers · 2026-12-21 S831)
+				local by = if ok and q.due > 0 then Market.buyers(entry, q.due) else nil
+				table.insert(rows, { id = id, it = hd.it, p = hd.p, t = hd.t, e = hd.e, state = q.state, n = q.n, left = q.left, sold = q.sold, due = q.due, pay = am.pay, deposit = am.deposit, by = if by and #by > 0 then by else nil })
 			end
 		end
 	end
@@ -327,22 +329,22 @@ end
 --  산 사람의 서버가 알린다: 판 사람이 이 서버에 있으면 바로(「Sold」), 아니면 다른 서버들에(MessagingService의 SOLD_TOPIC — 그 사람이 있는 서버가 받아 알린다).
 --  화면은 획득 알림에 「팔림: 「이름」 xN」 한 줄 · 「경매」 단추에 점. 대금은 전처럼 「완료」에서 받는다(알림은 보이기만 — 못 받아도 잃는 것이 없다)
 local SOLD_TOPIC = "LuneSold"
-local function soldHere(userId: number, name: string, n: number): boolean
+local function soldHere(userId: number, name: string, n: number, by: string?): boolean -- (by = 산 사람의 닉네임 — S831)
 	for p, s in sessions do
 		if p.UserId == userId and s.hero then
-			fire("Sold", p, { name = name, n = n })
+			fire("Sold", p, { name = name, n = n, by = by })
 			return true
 		end
 	end
 	return false
 end
-function Ops.world.notifySold(userId: number, name: string, n: number)
-	if soldHere(userId, name, n) then
+function Ops.world.notifySold(userId: number, name: string, n: number, by: string?)
+	if soldHere(userId, name, n, by) then
 		return
 	end
 	task.spawn(function()
 		pcall(function()
-			game:GetService("MessagingService"):PublishAsync(SOLD_TOPIC, { u = userId, name = name, n = n })
+			game:GetService("MessagingService"):PublishAsync(SOLD_TOPIC, { u = userId, name = name, n = n, by = by })
 		end)
 	end)
 end
@@ -352,7 +354,7 @@ local function listenSold()
 			game:GetService("MessagingService"):SubscribeAsync(SOLD_TOPIC, function(msg)
 				local d = msg and msg.Data
 				if typeof(d) == "table" and typeof(d.u) == "number" and typeof(d.name) == "string" and typeof(d.n) == "number" then
-					soldHere(d.u, d.name, d.n)
+					soldHere(d.u, d.name, d.n, if typeof(d.by) == "string" then d.by else nil)
 				end
 			end)
 		end)
@@ -559,7 +561,7 @@ local function onMarket(player, action: string, a: any, b: any, c: any, d: any)
 			local token = Market.nextToken(book, now)
 			h.money -= cost -- 먼저 뺀다(저장소를 기다리는 동안 같은 달돈을 다른 데 쓰지 못한다) — 못 사면 돌려준다
 			local wrote, why, entry, after = Store.marketUpdate(a, function(old)
-				return Market.txBuy(old, b, userId, c, d, now, token)
+				return Market.txBuy(old, b, userId, c, d, now, token, s.name)
 			end)
 			if not wrote then
 				-- 저장소가 답하지 않았다: 다시 읽어, 이 구매가 적혀 있으면 산 것이다 — 반드시 지금의 값으로(fresh). 캐시의 옛 값을 읽으면
@@ -582,7 +584,7 @@ local function onMarket(player, action: string, a: any, b: any, c: any, d: any)
 			marketKeep(a, after)
 			-- 산 것은 「완료」에 「낙찰」로 들어온다(거기서 수령한다 — 메이플 옥션)
 			local row = Market.withUnits(entry.it, c)
-			World.notifySold(seen.u, Market.nameOf(row), c) -- 판 사람에게 「팔림」(2026-10-18)
+			World.notifySold(seen.u, Market.nameOf(row), c, s.name) -- 판 사람에게 「팔림」(2026-10-18) · 누가 샀는가(S831)
 			marketHold(s, row, cost, now)
 			saveNow(s) -- 값을 치른 물건은 바로 저장한다
 			sendSelf(s)

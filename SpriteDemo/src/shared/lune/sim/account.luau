@@ -195,7 +195,9 @@ function Account.cleanSound(v: any)
 						break
 					end
 					if typeof(name) == "string" and #name <= 40 and string.match(name, "^[%w_]+$") and typeof(p) == "table" and whole(p.x, -2000, 2000) and whole(p.y, -2000, 2000) then
-						ui[kind][name] = { x = p.x, y = p.y }
+						-- gw · gh = 옮길 때의 격자(2026-12-21 S831 — 둘 다 100 ~ 4000의 정수일 때만 받는다 · 아니면 없는 것으로)
+						local grid = whole(p.gw, 100, 4000) and whole(p.gh, 100, 4000)
+						ui[kind][name] = { x = p.x, y = p.y, gw = if grid then p.gw else nil, gh = if grid then p.gh else nil }
 						n += 1
 					end
 				end

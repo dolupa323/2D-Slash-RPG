@@ -135,14 +135,71 @@ function Chair.open(book, uid: any, scene: any, id: any, x: number, y: number, d
 	return true, nil, touched
 end
 
--- 같이 앉는다: owner의 의자의 자리 seat(2부터)에 — (x, y) = 그 사람의 발(그 자리 앞에 서 있어야 한다)
+-- ---------- 놓아 둔 의자(2026-12-21 S831 사용자 "길드하우스에 본인이 가진 의자 배치할수 있게해줘" — 길드 하우스 · sim/guild.luau의 chairs) ----------
+--  사람이 아니라 방에 놓인 의자: 표의 열쇠 = 글(「g:길드:놓은 사람」 — 사람의 번호와 겹치지 않는다) · placed = true · 주인 자리가 없다(자리 1부터 아무나 같이 앉는다 — Chair.join).
+--  펴기 · 접기는 사람이 하지 않는다: 서버가 길드의 문서대로 Chair.placeAll을 부른다(없어진 것 · 옮긴 것 · 다른 방의 것은 걷고 앉은 사람을 내린다 — 내리는 길은 아래 unplace 하나)
+local function unplace(book, key: any, touched: any)
+	local rec = book.chairs[key]
+	if not rec or not rec.placed then
+		return
+	end
+	for _, who in rec.seats do
+		local a = book.at[who]
+		if a and a.owner == key then
+			book.at[who] = nil
+		end
+	end
+	book.chairs[key] = nil
+	touched[rec.scene] = true
+end
+-- scene의 방에 list대로 놓는다: prefix = 그 길드의 열쇠 머리(「g:길드:」 — 이 머리의 놓인 의자만 건드린다) · list = { { key, id, x, y, dir, t?, info? } … } → touched
+function Chair.placeAll(book, scene: string, prefix: string, list: any, now: number): any
+	local touched = {}
+	local want = {}
+	for _, c in list or {} do
+		if typeof(c) == "table" and typeof(c.key) == "string" and string.sub(c.key, 1, #prefix) == prefix and BY[c.id] and typeof(c.x) == "number" and typeof(c.y) == "number" then
+			want[c.key] = c
+		end
+	end
+	local drop = {}
+	for key, rec in book.chairs do
+		if rec.placed and typeof(key) == "string" and string.sub(key, 1, #prefix) == prefix then
+			local c = want[key]
+			if not c or rec.scene ~= scene or rec.id ~= c.id or rec.x ~= c.x or rec.y ~= c.y or rec.dir ~= (if c.dir == -1 then -1 else 1) then
+				table.insert(drop, key)
+			end
+		end
+	end
+	for _, key in drop do
+		unplace(book, key, touched)
+	end
+	for key, c in want do
+		if not book.chairs[key] then
+			book.chairs[key] = { id = c.id, owner = key, scene = scene, x = c.x, y = c.y, dir = if c.dir == -1 then -1 else 1, seats = {}, t0 = tonumber(c.t) or now, info = c.info, placed = true }
+			touched[scene] = true
+		end
+	end
+	return touched
+end
+-- 그 방에 놓인 의자들(시험 · 살펴보기) → { [열쇠] = 의자 }
+function Chair.placedIn(book, scene: string): any
+	local out = {}
+	for key, rec in book.chairs do
+		if rec.placed and rec.scene == scene then
+			out[key] = rec
+		end
+	end
+	return out
+end
+
+-- 같이 앉는다: owner의 의자의 자리 seat(2부터 — 놓아 둔 의자는 1부터)에 — (x, y) = 그 사람의 발(그 자리 앞에 서 있어야 한다)
 function Chair.join(book, uid: any, scene: any, owner: any, seat: any, x: number, y: number, now: number): (boolean, string?, any)
 	local rec = book.chairs[owner]
 	if not rec or rec.scene ~= scene or uid == owner then
 		return false, W.gone, nil
 	end
 	local q = BY[rec.id]
-	if typeof(seat) ~= "number" or seat ~= math.floor(seat) or seat < 2 or seat > #q.seats then
+	if typeof(seat) ~= "number" or seat ~= math.floor(seat) or seat < (if rec.placed then 1 else 2) or seat > #q.seats then
 		return false, W.full, nil
 	end
 	if rec.seats[seat] ~= nil then
@@ -237,8 +294,11 @@ function Chair.check(book, where: any?): { string }
 		if rec.owner ~= owner then
 			table.insert(bad, ("의자 %s: 주인 표시 %s"):format(tostring(owner), tostring(rec.owner)))
 		end
-		if rec.seats[1] ~= owner then
+		if not rec.placed and rec.seats[1] ~= owner then -- (놓아 둔 의자는 주인 자리가 없다 — S831)
 			table.insert(bad, ("의자 %s: 첫 자리가 주인이 아니다"):format(tostring(owner)))
+		end
+		if rec.placed and typeof(owner) ~= "string" then
+			table.insert(bad, ("놓아 둔 의자 %s: 열쇠가 글이 아니다"):format(tostring(owner)))
 		end
 		local q = BY[rec.id]
 		for k, who in rec.seats do
@@ -257,7 +317,7 @@ function Chair.check(book, where: any?): { string }
 				table.insert(bad, ("사람 %s: 방(%s)에 없는데 의자(%s)에 앉아 있다"):format(tostring(who), tostring(where[who]), rec.scene))
 			end
 		end
-		if where and where[owner] ~= rec.scene then
+		if where and not rec.placed and where[owner] ~= rec.scene then
 			table.insert(bad, ("의자 %s: 주인이 방에 없다"):format(tostring(owner)))
 		end
 	end

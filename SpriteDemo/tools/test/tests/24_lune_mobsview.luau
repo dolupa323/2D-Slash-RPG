@@ -33,8 +33,10 @@ MOCK("Client/lune/ui/ui", {
 	end,
 	tag = function() local t = { Frame = label("tag"), Width = 40 } function t:Destroy() end return t end,
 })
-MOCK("Client/lune/ui/kit", { COLOR = any, box = function() return label("box") end })
-MOCK("Client/lune/ui/itemCell", {})
+MOCK("Client/lune/ui/kit", { COLOR = any, box = function() return label("box") end,
+	-- (떨어진 것의 그림 — 아래 9) 떨어진 룬의 표시 · 2026-12-21 S831)
+	ICON = 18, group = function() return label("group") end, icon = function() return label("icon") end, part = function() return label("part") end })
+MOCK("Client/lune/ui/itemCell", { icon = function() return "icon" end, tier = function() return nil end })
 MOCK("Client/modules/ui/pixelText", {})
 
 local Sprite = req("Client/lune/sprite")
@@ -972,4 +974,56 @@ do
 	fake.drops[2] = nil
 	fake.now = 5
 	eq(fake:dropNear(101, 50, 20, me), nil, "dropNear: only someone else's drop nearby - nothing to pick up (the phone button stays 'interact')")
+end
+
+-- ---- 9) 떨어진 룬의 표시(2026-12-21 S831 사용자 "룬 사냥터나 보스에서 드랍될때 희귀장신구 드롭만큼 화려한건 아니고 약하지만 이펙트이긴한정도로 표시이펙트 뜨게하자") ----
+--  client effects.luau Effects.RUNE: 땅에 닿을 때 가는 빛줄기 · 고리 · 떠오르는 점을 한 번, 놓여 있는 동안은 every초마다 점 몇 개 · 장비 · 달돈에는 없다 · 금빛 기둥(pfx_rare_drop)보다 훨씬 작다
+do
+	local RN = Effects.RUNE
+	local fx = Effects.new({}, {}, {})
+	local calls = {}
+	local function rec(name)
+		return function(x, y, a, b)
+			table.insert(calls, { name, x, y, a, b })
+		end
+	end
+	local function count(name)
+		local n = 0
+		for _, c in calls do
+			if c[1] == name then
+				n += 1
+			end
+		end
+		return n
+	end
+	fx:update(10, 0.05)
+	fx:addDrop({ id = 1, kind = "gear", item = { slot = "gem", stage = 1, q = 1, star = 0, lv = 1 }, x = 100, y = 50, amount = 1 })
+	fx:addDrop({ id = 2, kind = "gear", item = { slot = "hat", stage = 1, q = 1, star = 0 }, x = 140, y = 50, amount = 1 })
+	expect(fx.drops[1].rune == true, "룬은 표시할 것으로 적힌다")
+	expect(fx.drops[2].rune == false, "장비는 표시하지 않는다")
+	fx:update(10.5, 0.05)
+	eq(#calls, 0, "점 그림판이 없으면(장면이 지어지기 전) 아무것도 그리지 않는다 · 오류도 없다")
+	fx.dots = { beam = rec("beam"), ring = rec("ring"), rise = rec("rise") }
+	fx:update(10.55, 0.05)
+	expect(count("beam") == 1 and count("ring") == 1 and count("rise") == 1, "땅에 놓인 룬: 빛줄기 · 고리 · 떠오르는 점을 한 번씩")
+	local beam = calls[1]
+	expect(beam[1] == "beam" and beam[2] == 100 and beam[3] == 50 and beam[4] == RN.beamW and beam[5] == RN.beamH, "빛줄기는 룬이 놓인 자리에서 위로")
+	fx:update(10.6, 0.05)
+	fx:update(11.0, 0.05)
+	eq(#calls, 3, "닿을 때의 표시는 한 번뿐")
+	fx:update(10.55 + RN.every + 0.01, 0.05)
+	expect(#calls == 4 and calls[4][1] == "rise" and calls[4][4] == RN.twinkle, "놓여 있는 동안 every초마다 점이 떠오른다")
+	fx:removeDrop(1)
+	fx:update(20, 0.05)
+	eq(#calls, 4, "주운 뒤에는 그리지 않는다")
+	-- 보상의 방의 상자에서 튀어나오는 룬: 날아오는 동안은 없고 땅에 닿은 뒤에
+	table.clear(calls)
+	fx:addDrop({ id = 3, kind = "gear", item = { slot = "gem", stage = 1, q = 1, star = 0, lv = 3 }, x = 200, y = 60, amount = 1, fromX = 160, fromY = 40, delay = 0.2, popT = 0.7 })
+	fx:update(20.5, 0.5)
+	eq(#calls, 0, "상자에서 날아오는 동안은 표시하지 않는다")
+	fx:update(21.0, 0.5)
+	expect(count("beam") == 1, "땅에 닿은 뒤에 표시한다")
+	-- 약한 표시: 금빛 기둥(그림 한 장 192x214점)에 견주어 폭 1/10 · 높이 1/4보다 작다
+	local rare = CHARS.chars.pfx_rare_drop
+	expect(RN.beamW * 10 <= rare.fw and RN.beamH * 4 <= rare.fh, "룬의 빛줄기는 장신구의 금빛 기둥보다 훨씬 작다")
 end

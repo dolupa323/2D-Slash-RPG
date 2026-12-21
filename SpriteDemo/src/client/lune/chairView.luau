@@ -58,7 +58,22 @@ function ChairView.new(layer: Instance, over: Instance, myId: any)
 	self.views = {} -- [주인] = { id, t, sprite, front?, lines? }
 	self.gone = nil -- 내가 화면에서 먼저 일어난 자리의 열쇠(keyOf)
 	self.hint = nil -- 「↑ 같이 앉기」 글
+	self.placed = {} -- [열쇠] = 놓아 둔 의자(길드 하우스 — 아래 setPlaced · 2026-12-21 S831)
+	self.roster = {} -- 마지막으로 받은 사람 목록(놓아 둔 의자가 바뀌면 자리를 다시 읽는다)
 	return self
+end
+
+-- 놓아 둔 의자(2026-12-21 S831 사용자 "길드하우스에 본인이 가진 의자 배치할수 있게해줘"): 길드 화면(sim/guild.luau Guild.view의 chairs)의 목록 { { key, id, x, y, d, t, info } … }
+--  주인이 앉아 있지 않아도 그 자리에 그린다 · 앉은 사람은 사람 목록의 chair = { on = 열쇠, k = 자리 }로 안다 · 자리 1부터 아무나 앉는다(서버 Chair.join)
+function ChairView:setPlaced(list: any)
+	local placed = {}
+	for _, c in if typeof(list) == "table" then list else {} do
+		if typeof(c) == "table" and typeof(c.key) == "string" and typeof(c.id) == "string" and BY[c.id] and typeof(c.x) == "number" and typeof(c.y) == "number" then
+			placed[c.key] = { id = c.id, x = c.x, y = c.y, d = if c.d == -1 then -1 else 1, t = tonumber(c.t) or 0, info = if typeof(c.info) == "table" then c.info else nil, placed = true, s = {} }
+		end
+	end
+	self.placed = placed
+	self:setWho(self.roster)
 end
 
 local function dropView(v)
@@ -74,11 +89,27 @@ end
 -- 사람 목록(Who)을 받았다: 의자 · 자리를 다시 읽는다(목록은 그 방 사람 모두 — 없는 의자는 접힌 것)
 function ChairView:setWho(roster: any)
 	local recs = {}
+	self.roster = roster or {}
 	for _, w in roster or {} do
 		local c = w.chair
 		if typeof(c) == "table" and typeof(c.id) == "string" and BY[c.id] and typeof(c.s) == "table" and typeof(c.x) == "number" and typeof(c.y) == "number" then
 			recs[w.id] = c
 		end
+	end
+	-- 놓아 둔 의자(S831): 자리마다 앉은 사람을 사람 목록에서 읽는다(chair = { on = 그 의자의 열쇠, k = 자리 })
+	for key, p in self.placed do
+		local s = {}
+		for k = 1, #BY[p.id].seats do
+			s[k] = 0
+		end
+		for _, w in roster or {} do
+			local c = w.chair
+			if typeof(c) == "table" and c.on == key and typeof(c.k) == "number" and s[c.k] == 0 then
+				s[c.k] = w.id
+			end
+		end
+		p.s = s
+		recs[key] = p
 	end
 	self.recs = recs
 	table.clear(self.seatOf)
@@ -160,9 +191,9 @@ function ChairView:freeSeatNear(x: number, y: number): (any, number?, number?)
 	local best, bestK, bestD = nil, nil, math.huge
 	for owner, c in self.recs do
 		local q = BY[c.id]
-		if owner ~= self.myId and q and #q.seats > 1 and math.abs(y - c.y) <= R.reachY - 2 then
+		if owner ~= self.myId and q and (#q.seats > 1 or c.placed) and math.abs(y - c.y) <= R.reachY - 2 then
 			local d = if c.d == -1 then -1 else 1
-			for k = 2, #q.seats do
+			for k = if c.placed then 1 else 2, #q.seats do -- (놓아 둔 의자는 주인 자리가 없다 — 자리 1부터: S831)
 				local who = c.s[k]
 				if who == 0 or who == nil then
 					local st = q.seats[k]

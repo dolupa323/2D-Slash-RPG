@@ -133,7 +133,9 @@ function Ops.bind(Net, d)
 		if typeof(e) ~= "table" then
 			return
 		end
-		GainLog.add("note", Format.fill(Market.WORDS.soldNote, { name = tostring(e.name), n = tonumber(e.n) or 1 }), Ui.COLOR.gold)
+		-- 누가 샀는가(2026-12-21 S831): 산 사람의 닉네임이 오면 「— 구매자 이름」까지
+		local by = if typeof(e.by) == "string" and e.by ~= "" then e.by else nil
+		GainLog.add("note", Format.fill(if by then Market.WORDS.soldNoteBy else Market.WORDS.soldNote, { name = tostring(e.name), n = tonumber(e.n) or 1, by = by }), Ui.COLOR.gold)
 		state.auctionSold = true -- 경매장 창의 「완료」 탭에 노란 점(그 탭을 열 때까지 — 2026-10-31)
 		if not Windows.isOpen("auction") then
 			Hud.markMenu("auction", true)

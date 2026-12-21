@@ -202,6 +202,10 @@ end
 
 local function remember(id: string, doc)
 	cache[id] = { doc = Sim.clean(doc) or false, at = os.clock() }
+	-- 길드 하우스에 놓은 의자(2026-12-21 S831): 이 서버에 그 길드의 하우스 방이 열려 있으면 의자 자리 표를 문서대로 맞춘다(hooks.syncChairs — guildOps.luau)
+	if hooks and hooks.syncChairs then
+		pcall(hooks.syncChairs, id, if cache[id].doc then Sim.chairs(cache[id].doc) else {})
+	end
 	dirNote(id, cache[id].doc or nil) -- 길드 찾기의 목록에 이 길드의 줄을 맞춘다(바뀐 것이 있을 때만 적는다 — 2026-11-30)
 end
 -- 길드의 문서(없으면 nil). 돌려주는 것: 읽었는가, 문서
@@ -778,6 +782,56 @@ local function house(s)
 	return true, WORDS.houseGot
 end
 
+-- ---------- 길드 하우스의 의자(2026-12-21 S831 사용자 "길드하우스에 본인이 가진 의자 배치할수 있게해줘") ----------
+--  놓기: 하우스 안에서 내 의자에 앉은 채(가방 「캐시」 탭 — 그 의자 · 자리 · 보는 쪽 그대로) 길드 창의 「내 의자 놓기」 → 길드의 문서에 적는다(sim/guild.luau txChair — 한 사람에 하나 · 하우스에 RULE.chairMax개)
+--   → 내가 앉아 있던 의자는 접고, 그 자리에 놓인 의자가 남는다(길드원 누구나 앉는다 — sim/chair.luau Chair.placeAll · join). 의자는 가방에서 빠지지 않는다
+--  치우기: 「내 의자 치우기」(남의 것 = 내보낼 수 있는 직위 — a = 그 길드원의 열쇠). 그 의자를 더는 갖고 있지 않으면(경매장에 팔았다) 다음 확인(Guild.tick) 때 치운다
+local function chairPut(s)
+	local id = s.hero.guild
+	if not id then
+		return false, WHY.none
+	elseif not hooks.inHouse or not hooks.inHouse(s) or not hooks.chairOf then
+		return false, WHY.chairSit
+	end
+	local c = hooks.chairOf(s) -- 지금 이 방에 펴 둔 내 의자 { id, x, y, d, lv?, cp? }
+	if not c then
+		return false, WHY.chairSit
+	end
+	local key, at = keyOf(s), now()
+	local ok, why = change(s, function(old)
+		return Sim.txChair(old, key, c, at)
+	end)
+	if not ok then
+		return false, why
+	end
+	if hooks.chairStand then
+		hooks.chairStand(s) -- 앉아 있던 내 의자는 접는다(그 자리에 놓인 의자가 남는다)
+	end
+	ping(id)
+	return true, WORDS.chairPutNote
+end
+local function chairOff(s, target: any)
+	local id = s.hero.guild
+	if not id then
+		return false, WHY.none
+	end
+	local key, at = keyOf(s), now()
+	local who = if typeof(target) == "string" and #target <= 60 then target else nil
+	local ok, why = change(s, function(old)
+		return Sim.txChairOff(old, key, who, at)
+	end)
+	if not ok then
+		return false, why
+	end
+	ping(id)
+	return true, WORDS.chairOffNote
+end
+-- 그 길드의 놓인 의자들(하우스에 들어갈 때 guildOps가 읽는다 — 둔 문서에서)
+function Guild.chairsFor(id: string): { any }
+	local ok, doc = fetch(id)
+	return if ok and doc then Sim.chairs(doc) else {}
+end
+
 -- 길드 하우스로 들어간다(길드원 — 마을이면 어디서든: 2026-11-24 사용자 "마을이라면 어디서든길드 탭을 통해서 길드하우스에 들어갈수 있어야해". 그 전: 다솜 앞에서만)
 local function enter(s)
 	local id = s.hero.guild
@@ -1093,6 +1147,10 @@ local ACTIONS = {
 		return notice(s, a)
 	end,
 	house = house,
+	chair = chairPut, -- 길드 하우스에 내 의자를 놓는다(S831)
+	chairOff = function(s, a)
+		return chairOff(s, a)
+	end,
 	enter = enter,
 	-- 2026-11-25: 이름 중복 확인 · 길드 찾기 · 가입 신청 · 신청 취소 · 받기 · 거절
 	check = function(s, a)
@@ -1180,6 +1238,23 @@ function Guild.tick(s)
 				else
 					if s.hero.gname ~= doc.name then
 						setTag(s, doc)
+					end
+					-- 놓아 둔 내 의자를 더는 갖고 있지 않으면 치운다(경매장에 팔았다 — S831)
+					if hooks.ownsChair then
+						for _, c in Sim.chairs(doc) do
+							if c.k == key and not hooks.ownsChair(s, c.id) then
+								local wrote, done, _, new = update("g_" .. id, function(old)
+									return Sim.txChairOff(old, key, nil, now())
+								end)
+								if wrote and done and new then
+									remember(id, new)
+									publish(id)
+									ping(id)
+									doc = Sim.clean(new) or doc
+									m = doc.members[key] or m
+								end
+							end
+						end
 					end
 					local card, seen = cardOf(s), now()
 					if m.n ~= card.n or m.l ~= card.l or m.c ~= card.c or Sim.seenStale(m, seen) then -- (마지막 접속도 — 2026-12-01 밤 · SEEN_GAP초마다)

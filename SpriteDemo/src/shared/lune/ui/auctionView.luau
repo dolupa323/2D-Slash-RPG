@@ -304,6 +304,13 @@ end
 -- ---------- 완료 ----------
 -- 받을 것들(완료 탭): 낙찰(산 것) → 「수령」 · 판매 완료(대금을 받지 않은 것) → 「대금 수령」 · 미판매(기간이 끝났거나 장부에 오르지 못했다) → 「반환」 「재등록」
 --  → { { row, kind("won" · "sold" · "unsold"), it(그 줄에 그릴 물건 — 받을 수로), text, tone, amount(값 자리 — 없으면 nil), buttons = { { text, what, main } … } } … }
+-- 사 간 사람(2026-12-21 S831 사용자 "경매장 누가 사갔는지 보이게 해주고"): 줄의 by(서버 — 대금을 아직 받지 않은 구매의 닉네임들 · 새것부터) → 「구매자 이름」 · 여럿이면 「구매자 이름 외 N명」 · 없으면 빈 글
+function V.buyers(by: any): string
+	if typeof(by) ~= "table" or #by == 0 or typeof(by[1]) ~= "table" or typeof(by[1].name) ~= "string" then
+		return ""
+	end
+	return if #by == 1 then Format.fill(W.buyer, { name = by[1].name }) else Format.fill(W.buyerMore, { name = by[1].name, n = #by - 1 })
+end
 function V.doneRows(mine)
 	local out = {}
 	for _, r in mine or {} do
@@ -311,6 +318,10 @@ function V.doneRows(mine)
 			table.insert(out, { row = r, kind = "won", it = r.it, text = W.won, tone = "accent", amount = nil, buttons = { { text = W.take, what = "take", main = true } } })
 		elseif r.state == "soldout" or (r.state == "selling" and r.due > 0) then
 			local text = if r.n > 1 then W.sold .. " · " .. Format.fill(W.soldN, { n = r.due }) else W.sold
+			local who = V.buyers(r.by)
+			if who ~= "" then
+				text ..= " · " .. who
+			end
 			table.insert(out, { row = r, kind = "sold", it = Market.withUnits(r.it, math.max(1, r.due)), text = text, tone = "gold", amount = r.pay + r.deposit, buttons = { { text = W.collect, what = "collect", main = true } } })
 		elseif r.state == "ended" or r.state == "back" then
 			local text = W.unsold
@@ -319,6 +330,10 @@ function V.doneRows(mine)
 				if r.due > 0 then
 					text ..= " · " .. Format.fill(W.soldN, { n = r.due })
 				end
+			end
+			local who = V.buyers(r.by)
+			if who ~= "" then
+				text ..= " · " .. who
 			end
 			local buttons = { { text = W.giveBack, what = "back", main = false } }
 			if r.left > 0 then

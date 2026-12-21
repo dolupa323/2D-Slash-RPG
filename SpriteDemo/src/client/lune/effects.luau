@@ -411,7 +411,12 @@ function Effects:addDrop(d)
 	if d.rare then
 		self:play("pfx_rare_drop", "play", d.x, d.y, 1, { delay = if pop then pop.delay + pop.dur else 0 })
 	end
+	-- 룬(2026-12-21 S831 사용자 "룬 사냥터나 보스에서 드랍될때 희귀장신구 드롭만큼 화려한건 아니고 약하지만 이펙트이긴한정도로 표시이펙트 뜨게하자"):
+	--  땅에 닿을 때 가는 민트 빛줄기 하나 + 떠오르는 점 몇 개(아래 Effects.RUNE — 장신구의 금빛 기둥은 그림 192x214점 · 이것은 6x34점) · 놓여 있는 동안은 가끔 점이 한둘 떠오른다(아래 update)
+	rec.rune = d.kind == "gear" and typeof(d.item) == "table" and d.item.slot == "gem"
 end
+-- 룬이 떨어진 자리의 표시(제가 정한 것 — 모두 약하게): beam = 빛줄기의 폭 · 높이 · 시간 · rise = 닿을 때 떠오르는 점의 수 · every = 놓여 있는 동안 점이 떠오르는 사이(초) · twinkle = 그때의 점 수
+Effects.RUNE = { tone = "mint", beamW = 6, beamH = 34, beamLife = 0.7, ring = 14, rise = 6, every = 1.4, twinkle = 2 }
 
 -- 펫이 주웠다: 그것이 (x, y)로 빨려 든다(2026-10-21 사용자 "펫의 줍기판정이 살짝 자석처럼 되어야합니다" — 그림만. 줍는 것은 서버)
 Effects.PULL = 0.3 -- (0.15 → 0.3초: 펫에게 날아가는 것이 보이게 — 2026-11-10)
@@ -679,6 +684,24 @@ function Effects:update(now: number, dt: number)
 		if px ~= d.px or py ~= d.py then -- (바뀐 때만 — 떨어진 것은 120초 남고 방 모두에게 보여 수십 개가 장면마다 같은 자리를 다시 적었다 · 2026-11-19)
 			d.px, d.py = px, py
 			d.frame.Position = UDim2.fromOffset(px, py)
+		end
+		-- 룬의 표시(위 Effects.RUNE): 점 그림판(self.dots — boot가 그 장면의 것을 단다)이 있을 때만 · 날아오는 중 · 빨려 드는 중에는 쉰다
+		if d.rune and self.dots and not d.pop and not d.pull and now >= d.born then
+			local RN = Effects.RUNE
+			local tone = self.runeTone
+			if not tone then
+				tone = require(game:GetService("ReplicatedStorage").shared.lune.fx).TONE[RN.tone]
+				self.runeTone = tone
+			end
+			if not d.runeLit then
+				d.runeLit, d.runeNext = true, now + RN.every
+				self.dots.beam(d.x, d.y, RN.beamW, RN.beamH, tone, { life = RN.beamLife })
+				self.dots.ring(d.x, d.y, 2, RN.ring, tone, { squash = 0.3, life = 0.5 })
+				self.dots.rise(d.x, d.y - 4, RN.rise, tone, { w = 12, speed = 30, life = 1.0 })
+			elseif now >= d.runeNext then
+				d.runeNext = now + RN.every
+				self.dots.rise(d.x, d.y - 4, RN.twinkle, tone, { w = 10, speed = 22, life = 0.9 })
+			end
 		end
 		if d.spin then
 			local f = math.floor(now * Effects.COIN.fps + d.phase) % Effects.COIN.frames + 1

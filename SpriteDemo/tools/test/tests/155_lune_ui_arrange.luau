@@ -66,6 +66,45 @@ local far = Stage.movedPosition("Vitals", "bc", 380, 480, 200, 40)
 expect(px(far, Stage.uiW) <= Stage.uiW - 200, "너무 멀리 옮겨도 화면 안에서 멈춘다")
 table.clear(Stage.moved)
 
+-- ②-2 화면 크기가 바뀌어도 옮겨 둔 판끼리 겹치지 않는다(2026-12-21 S831 — 디스코드 제보 「화면 크게하면 두개가 겹쳐보여요!」:
+--  아래에 붙는 메뉴 단추 줄을 맨 위로, 위에 붙는 버프 줄을 그 아래로 옮겨 둔 계정 — 최대화한 창(격자 1152x606)에서는 안 겹치는데 전체 화면(1152x648)에서 메뉴 줄만 42점 내려와 겹쳤다)
+do
+	local UI = req("ReplicatedStorage/shared/lune/data/ui.generated")
+	local M, B = UI.hud.menu, UI.hud.buffs
+	local function tops(W, H)
+		Stage.uiW, Stage.uiH = W, H
+		return py(Stage.movedPosition("Menu", M.at, M.x, M.y, M.w, M.h), H), py(Stage.movedPosition("Buffs", B.at, B.x, B.y, B.w, B.h), H)
+	end
+	-- 창(1152x606)에서 옮긴 것: 메뉴 = 맨 위 · 버프 = 위에서 50점
+	Stage.moved.Menu = { x = 0, y = -(606 - (540 - M.y)), gw = 1152, gh = 606 }
+	Stage.moved.Buffs = { x = 0, y = 50 - B.y, gw = 1152, gh = 606 }
+	local m1, b1 = tops(1152, 606)
+	expect(m1 == 0 and b1 == 50, "옮긴 격자에서는 옮긴 그대로(메뉴 " .. m1 .. " · 버프 " .. b1 .. ")")
+	local m2, b2 = tops(1152, 648)
+	eq(m2, 0, "전체 화면: 위로 옮겨 둔 메뉴 줄은 위에서의 거리를 지킨다(전: 42점 내려왔다)")
+	eq(b2, 50, "전체 화면: 버프 줄은 그대로")
+	expect(m2 + M.h <= b2, "전체 화면에서 메뉴 줄과 버프 줄이 겹치지 않는다")
+	local m3, b3 = tops(768, 432)
+	expect(m3 == 0 and b3 == 50, "작은 격자에서도 위에서의 거리가 같다(메뉴 " .. m3 .. " · 버프 " .. b3 .. ")")
+	-- 붙는 구석 쪽에 그대로 둔 판(조금만 옮긴 것)은 전과 같다: 아래에 붙는 메뉴를 위로 30점만
+	Stage.moved.Menu = { x = -10, y = -30, gw = 1152, gh = 606 }
+	local m4 = tops(1152, 648)
+	eq(m4, 648 - (540 - M.y) - 30, "아래쪽에 둔 판은 아래에서의 거리를 지킨다")
+	eq(px(Stage.movedPosition("Menu", M.at, M.x, M.y, M.w, M.h), 1152), 1152 - (960 - M.x) - 10, "가로도 오른쪽에서의 거리를 지킨다")
+	-- 격자가 적혀 있지 않은 것(창의 자리 · 옛 저장을 그대로 건 것)은 전의 셈 그대로
+	Stage.moved.Menu = { x = 0, y = -546 }
+	eq((tops(1152, 648)), 42, "격자가 없는 옮긴 만큼은 전 그대로(붙는 구석에서의 거리)")
+	-- 가운데에 붙는 판을 왼쪽 끝으로 옮긴 것: 왼쪽에서의 거리를 지킨다
+	local S = UI.hud.skills
+	Stage.uiW, Stage.uiH = 1152, 606
+	Stage.moved.Skills = { x = -(1152 / 2 + S.x - 480) + 8, y = 0, gw = 1152, gh = 606 }
+	eq(px(Stage.movedPosition("Skills", S.at, S.x, S.y, S.w, S.h), 1152), 8, "스킬 칸을 왼쪽 끝에서 8점에")
+	Stage.uiW, Stage.uiH = 960, 540
+	eq(px(Stage.movedPosition("Skills", S.at, S.x, S.y, S.w, S.h), 960), 8, "격자가 달라져도 왼쪽 끝에서 8점")
+	table.clear(Stage.moved)
+	Stage.uiW, Stage.uiH = 768, 432
+end
+
 -- ③ 저장의 꼴(sim/account.luau cleanSound)
 local base = { music = 5, sfx = 5, on = true }
 local function with(ui)
@@ -87,5 +126,8 @@ for _ in m.ui.pc do
 	n += 1
 end
 eq(n, 60, "기기마다 60개까지")
+local g = with({ pc = { Menu = { x = 0, y = -546, gw = 1152, gh = 606 }, Buffs = { x = 0, y = 36, gw = 1152.5, gh = 606 }, Party = { x = 1, y = 1, gw = 1152 } } })
+expect(g and g.ui.pc.Menu.gw == 1152 and g.ui.pc.Menu.gh == 606, "옮길 때의 격자(gw · gh)를 같이 받는다(S831)")
+expect(g and g.ui.pc.Buffs.x == 0 and g.ui.pc.Buffs.gw == nil and g.ui.pc.Party.gw == nil, "격자의 꼴이 틀리면 격자만 버린다(자리는 받는다)")
 local none = Account.cleanSound(base)
 expect(none and none.ui == nil, "ui가 없는 옛 저장은 그대로(처음 자리)")

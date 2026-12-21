@@ -596,8 +596,31 @@ do
 		expect(go ~= nil and not go.enabled and go.text == WORDS.houseTown, "마을이 아니면 꺼지고 「마을에서 들어갈 수 있다」")
 		town, inside = true, true
 		view.refresh()
-		go = button("HouseGo")
-		expect(go ~= nil and not go.enabled and go.text == WORDS.houseHere, "하우스 안에서는 꺼지고 「지금 길드 하우스 안이다」")
+		-- 하우스 안(2026-12-21 S831 사용자 "길드하우스에 본인이 가진 의자 배치할수 있게해줘"): 그 자리에 「내 의자 놓기」 · 「내 의자 치우기」
+		expect(button("HouseGo") == nil, "하우스 안에서는 「길드 하우스로」가 없다")
+		local put, off = button("ChairPut"), button("ChairOff")
+		expect(put ~= nil and put.enabled and put.text == WORDS.chairPut, "하우스 안: 「내 의자 놓기」")
+		expect(off ~= nil and not off.enabled and off.text == WORDS.chairOff, "놓아 둔 것이 없으면 「내 의자 치우기」는 눌리지 않는다")
+		if put then
+			local n = #sent
+			put.click()
+			expect(#sent == n + 1 and last()[1] == "chair", "누르면 chair")
+		end
+		got.guild.chairs = { { key = "g:x:k_other", by = "k_other", id = "chair_x", x = 1, y = 1, d = 1 } }
+		view.refresh()
+		off = button("ChairOff")
+		expect(off ~= nil and not off.enabled, "남이 놓은 의자만 있으면 눌리지 않는다")
+		got.guild.chairs = { { key = "g:x:k_mem", by = "k_mem", id = "chair_x", x = 1, y = 1, d = 1 } }
+		got = table.clone(got)
+		view.refresh()
+		off = button("ChairOff")
+		expect(off ~= nil and off.enabled, "내가 놓아 둔 의자가 있으면 「내 의자 치우기」가 눌린다")
+		if off and off.enabled then
+			local n = #sent
+			off.click()
+			expect(#sent == n + 1 and last()[1] == "chairOff", "누르면 chairOff")
+		end
+		got.guild.chairs = nil
 		inside = false
 		view.destroy()
 	end

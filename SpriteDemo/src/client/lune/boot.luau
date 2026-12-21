@@ -755,6 +755,7 @@ local function enterScene(key: string, x: number, y: number, room)
 	-- 의자(2026-12-18 S799 — chairView.luau): 이 맵에 펴 둔 의자들 · 앉은 사람의 자리(다른 사람은 othersView가 그 자리에 그린다)
 	state.chairs = require(script.Parent.chairView).new(state.view.heroLayer, state.over, state.myId)
 	state.chairs:setWho(if state.whoNext and state.whoNext.key == key then state.whoNext.roster else room.who or {})
+	require(script.Parent.guildHouse).attachChairs(state.chairs) -- 길드 하우스에 놓아 둔 의자(2026-12-21 S831 — 하우스가 아니면 아무것도 달지 않는다)
 	state.others.chairSeat = function(id, class, now)
 		return state.chairs:seat(id, class, now)
 	end -- (막이 닫히는 사이에 온 명단이 있으면 그것이 더 새 것 — 2026-12-12 S735)
@@ -783,6 +784,7 @@ local function enterScene(key: string, x: number, y: number, room)
 	end
 	-- 기술의 이펙트: 나와 방의 사람들이 쓰는 기술을 시험 탭과 같은 그림으로 돌린다
 	state.cast = Cast.new(state.view, scene, state.fx, state.mobs)
+	state.fx.dots = state.cast.fx -- 떨어진 룬의 표시(effects.luau Effects.RUNE — 2026-12-21 S831)가 그리는 점 그림판
 	state.cast.onBanner = function(name: string, tone) -- 각성기의 이름(2026-11-14 — client/lune/originBanner.luau)
 		local c = tone and tone.l or 0xffffff
 		require(script.Parent.originBanner).show(name, Color3.fromRGB(bit32.rshift(c, 16) % 256, bit32.rshift(c, 8) % 256, c % 256))

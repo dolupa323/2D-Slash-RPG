@@ -45,7 +45,10 @@ function ViewOpts.applyUi()
 	table.clear(Stage.moved)
 	for name, v in (ViewOpts.ui and ViewOpts.ui[kind]) or {} do
 		if name ~= "Chat" and typeof(v) == "table" then
-			Stage.moved[name] = { x = v.x, y = v.y }
+			-- gw · gh = 옮길 때의 격자(2026-12-21 S831 — stage.luau Stage.movedOffset). 그 전에 저장한 판(격자가 적혀 있지 않다)은 지금의 격자에서 옮긴 것으로 친다:
+			--  지금 보이는 자리가 그대로이고, 이 뒤로 화면 크기가 바뀌어도 놓인 쪽(위 · 아래 · 왼쪽 · 오른쪽)에서의 거리를 지킨다. 창의 자리(Window_…)는 전 그대로
+			local isWindow = string.sub(name, 1, 7) == "Window_"
+			Stage.moved[name] = { x = v.x, y = v.y, gw = if isWindow then nil else v.gw or Stage.uiW, gh = if isWindow then nil else v.gh or Stage.uiH }
 		end
 	end
 	local chatPos = if kind == "touch" then (ViewOpts.ui and ViewOpts.ui.touch.Chat) else ViewOpts.chat
@@ -70,7 +73,7 @@ function ViewOpts.captureUi()
 	local Stage = require(script.Parent.stage)
 	local out = {}
 	for name, v in Stage.moved do
-		out[name] = { x = math.floor(v.x + 0.5), y = math.floor(v.y + 0.5) }
+		out[name] = { x = math.floor(v.x + 0.5), y = math.floor(v.y + 0.5), gw = if v.gw then math.floor(v.gw + 0.5) else nil, gh = if v.gh then math.floor(v.gh + 0.5) else nil }
 	end
 	local ok, chatPos = pcall(function()
 		return require(script.Parent.chat).pos

@@ -574,3 +574,98 @@ expect(own:folded(OWNER) and own:seat(ME, "riven", 0) == nil and own:seat(OWNER,
 local junk = ChairView.new(nil, nil, OTHER)
 junk:setWho({ { id = 1, chair = { id = "chair_nope", x = 1, y = 1, s = { 1 } } }, { id = 2, chair = { id = CAR, x = "1", y = 1, s = {} } }, { id = 3, chair = 5 } })
 expect(next(junk.recs) == nil, "이상한 명단은 그리지 않는다")
+
+-- ---------- ⑦ 놓아 둔 의자(2026-12-21 S831 사용자 "길드하우스에 본인이 가진 의자 배치할수 있게해줘") ----------
+--  sim/chair.luau Chair.placeAll: 방에 놓인 의자(주인 자리가 없다 — 자리 1부터 아무나) · 문서에서 빠지거나 옮기면 걷히고 앉은 사람이 내려온다 · 불변식(Chair.check)은 그대로
+do
+	local ONE = nil -- 자리가 하나뿐인 의자
+	for _, q in CH.list do
+		if #q.seats == 1 and not ONE then
+			ONE = q.id
+		end
+	end
+	expect(ONE ~= nil, "(준비) 자리가 하나인 의자")
+	local HOUSE, PRE = "ct_guild#1", "g:G1:"
+	local K1, K2 = PRE .. "c1_1", PRE .. "c2_1"
+	local bk = Chair.newBook()
+	local at = { [7] = HOUSE, [8] = HOUSE, [9] = "town", [10] = "town" }
+	local function fine(what)
+		local bad = Chair.check(bk, at)
+		expect(#bad == 0, what .. ": 자리 표가 맞다 — " .. table.concat(bad, " / "))
+	end
+	local list = { { key = K1, id = CAR, x = 300, y = 176, dir = 1, t = 10 }, { key = K2, id = ONE, x = 100, y = 176, dir = -1, t = 11, info = { lv = 5, cp = 9 } } }
+	local touched = Chair.placeAll(bk, HOUSE, PRE, list, 500)
+	local n = 0
+	for _ in Chair.placedIn(bk, HOUSE) do
+		n += 1
+	end
+	expect(touched[HOUSE] == true and n == 2 and bk.chairs[K1].placed == true and bk.chairs[K2].dir == -1 and bk.chairs[K2].info.lv == 5, "문서대로 두 의자가 방에 놓인다")
+	fine("놓은 뒤")
+	expect(next(Chair.placeAll(bk, HOUSE, PRE, list, 501)) == nil, "같은 목록을 다시 맞추면 바뀌는 것이 없다")
+	-- 앉기: 주인 자리가 없다 — 자리 1부터 아무나
+	local rec = bk.chairs[K1]
+	local s1 = Chair.seatPos(rec, 1)
+	local ok, why = Chair.join(bk, 7, HOUSE, K1, 1, s1, 176, 502)
+	expect(ok, "놓아 둔 의자의 첫 자리에 앉는다: " .. tostring(why))
+	local w7 = Chair.whoOf(bk, 7)
+	expect(typeof(w7) == "table" and w7.on == K1 and w7.k == 1, "사람 목록의 chair = { on = 그 의자, k = 1 }")
+	local ok8 = Chair.join(bk, 8, HOUSE, K1, 1, s1, 176, 503)
+	expect(not ok8, "앉은 자리에는 못 앉는다")
+	local s2 = Chair.seatPos(rec, 2)
+	expect(Chair.join(bk, 8, HOUSE, K1, 2, s2, 176, 503), "둘째 자리에는 앉는다")
+	fine("둘이 앉은 뒤")
+	expect(not Chair.join(bk, 9, "town", K1, 3, Chair.seatPos(rec, 3), 176, 503), "다른 맵의 사람은 못 앉는다")
+	-- 보통 의자(사람이 편 것)의 첫 자리는 전처럼 주인만
+	expect(Chair.open(bk, 9, "town", CAR, 500, 300, 1, 504, nil), "(준비) 마을에 편 의자")
+	expect(not Chair.join(bk, 10, "town", 9, 1, Chair.seatPos(bk.chairs[9], 1), 300, 505), "사람이 편 의자의 첫 자리(주인)에는 못 앉는다")
+	fine("마을의 의자와 함께")
+	-- 일어나기: 자리만 빈다(놓인 의자는 그대로)
+	local t7 = Chair.stand(bk, 7)
+	expect(t7[HOUSE] == true and bk.chairs[K1] ~= nil and bk.chairs[K1].seats[1] == nil and Chair.whoOf(bk, 7) == false, "일어나면 그 자리만 빈다 — 의자는 남는다")
+	expect(Chair.join(bk, 7, HOUSE, K2, 1, Chair.seatPos(bk.chairs[K2], 1), 176, 506), "자리가 하나인 놓인 의자에도 앉는다")
+	fine("옮겨 앉은 뒤")
+	-- 앉은 채 제 의자를 펴면 놓인 자리에서 먼저 일어난다(한 사람은 한 자리만)
+	expect(Chair.open(bk, 7, HOUSE, ONE, 200, 176, 1, 507, nil) and bk.chairs[K2].seats[1] == nil and bk.chairs[7] ~= nil, "제 의자를 펴면 놓인 의자의 자리가 빈다")
+	fine("제 의자를 편 뒤")
+	Chair.stand(bk, 7)
+	-- 문서에서 빠졌다 · 옮겼다: 걷히고 앉은 사람이 내려온다
+	expect(Chair.join(bk, 7, HOUSE, K1, 1, s1, 176, 508), "(준비) 다시 앉는다")
+	local moved = { { key = K1, id = CAR, x = 340, y = 176, dir = 1, t = 20 } }
+	local t2 = Chair.placeAll(bk, HOUSE, PRE, moved, 509)
+	expect(t2[HOUSE] == true and bk.chairs[K2] == nil and bk.chairs[K1].x == 340 and next(bk.chairs[K1].seats) == nil, "치운 의자는 사라지고 옮긴 의자는 새 자리에 — 앉아 있던 사람은 내려온다")
+	expect(Chair.whoOf(bk, 7) == false and Chair.whoOf(bk, 8) == false, "앉아 있던 두 사람의 자리가 비었다")
+	fine("옮긴 뒤")
+	-- 다른 길드의 의자는 건드리지 않는다 · 방이 새로 열리면(열쇠가 바뀌면) 옛 방의 것은 걷힌다
+	Chair.placeAll(bk, "ct_guild#2", "g:G2:", { { key = "g:G2:c5_1", id = ONE, x = 50, y = 176, dir = 1 } }, 510)
+	Chair.placeAll(bk, "ct_guild#3", PRE, moved, 511)
+	expect(bk.chairs[K1].scene == "ct_guild#3" and bk.chairs["g:G2:c5_1"] ~= nil and bk.chairs["g:G2:c5_1"].scene == "ct_guild#2", "새 방으로 옮겨 놓인다 · 다른 길드의 의자는 그대로")
+	expect(bk.chairs[9] ~= nil, "사람이 편 의자는 건드리지 않는다")
+	Chair.placeAll(bk, "ct_guild#3", PRE, {}, 512)
+	expect(bk.chairs[K1] == nil, "빈 목록이면 모두 걷힌다")
+	Chair.placeAll(bk, HOUSE, PRE, { { key = "other", id = CAR, x = 1, y = 1 }, { key = K1, id = "chair_nope", x = 1, y = 1 }, { key = K2, id = CAR, x = "1", y = 1 } }, 513)
+	expect(bk.chairs.other == nil and bk.chairs[K1] == nil and bk.chairs[K2] == nil, "꼴이 틀린 줄(다른 머리 · 없는 의자 · 글 좌표)은 놓지 않는다")
+	at[7], at[8] = HOUSE, HOUSE
+	fine("끝")
+
+	-- 화면(chairView): 길드 화면의 목록으로 놓인 자리를, 사람 목록으로 앉은 사람을
+	local ChairView2 = req("Client/lune/chairView")
+	local v = ChairView2.new(nil, nil, 7)
+	v:setWho({ { id = 7, chair = false }, { id = 8, chair = { on = K1, k = 2 } } })
+	expect(next(v.recs) == nil, "놓인 목록을 받기 전에는 그리지 않는다")
+	v:setPlaced({ { key = K1, id = CAR, x = 300, y = 176, d = 1, t = 10, info = false }, { key = K2, id = ONE, x = 100, y = 176, d = -1, t = 11, info = { lv = 5, cp = 9 } }, { key = 5, id = CAR, x = 1, y = 1 }, { key = "bad", id = "chair_nope", x = 1, y = 1 } })
+	expect(v.recs[K1] ~= nil and v.recs[K2] ~= nil and v.recs.bad == nil and v.recs[K1].s[2] == 8 and v.recs[K1].s[1] == 0, "놓인 의자 둘 · 둘째 자리에 앉은 사람")
+	local hx = v:seat(8, "riven", 0)
+	expect(hx ~= nil, "놓인 의자에 앉은 다른 사람의 자리를 안다")
+	local o1, k1 = v:freeSeatNear(Chair.seatPos({ id = CAR, x = 300, y = 176, dir = 1 }, 1), 176)
+	expect(o1 == K1 and k1 == 1, "놓인 의자는 첫 자리부터 고른다")
+	local o2, k2 = v:freeSeatNear(Chair.seatPos({ id = ONE, x = 100, y = 176, dir = -1 }, 1), 176)
+	expect(o2 == K2 and k2 == 1, "자리가 하나인 놓인 의자도 고른다")
+	v:setWho({ { id = 7, chair = { on = K2, k = 1 } }, { id = 8, chair = false } })
+	expect(v:sitting() and v.recs[K2].s[1] == 7 and v.recs[K1].s[2] == 0, "새 사람 목록: 내가 앉았다 · 일어난 사람의 자리는 빈다")
+	v:setPlaced({})
+	expect(next(v.recs) == nil and not v:sitting(), "목록이 비면 놓인 의자가 사라진다")
+	-- 사람이 편 의자의 첫 자리는 화면에서도 고르지 않는다(전 그대로)
+	local v2 = ChairView2.new(nil, nil, 10)
+	v2:setWho({ { id = 9, chair = { id = ONE, x = 500, y = 300, d = 1, s = { 0 }, t = 3 } } })
+	expect(v2:freeSeatNear(Chair.seatPos({ id = ONE, x = 500, y = 300, dir = 1 }, 1), 300) == nil, "사람이 편 의자의 첫 자리는 고르지 않는다")
+end

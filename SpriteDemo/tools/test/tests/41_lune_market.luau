@@ -139,6 +139,23 @@ do
 	expect(d2b == nil and w2b == nil and got2b ~= nil and got2b.l == 7, "같은 구매가 다시 불리면 한 번만 친다(답이 늦어 다시 불렸을 때 — 두 번 팔리지 않는다)")
 	local d3 = Market.txBuy(json(d2), "5_1_1", 6, 3, 50, NOW + 61, "k2")
 	eq(d3.list[1].l, 4, "새 구매(다른 표)는 또 팔린다")
+	-- 누가 사 갔는가(2026-12-21 S831 사용자 "경매장 누가 사갔는지 보이게 해주고"): 구매 기록에 산 사람의 닉네임(bn) · Market.buyers = 대금을 받지 않은 만큼의 구매에서 새것부터 · 같은 사람은 합친다
+	do
+		expect(d2.list[1].b[1].bn == nil and #Market.buyers(d2.list[1], 3) == 0, "닉네임 없이 적힌 옛 구매는 사 간 사람에 나오지 않는다")
+		local n1 = Market.txBuy(json(d2), "5_1_1", 7, 2, 50, NOW + 62, "n1", "달토끼")
+		eq(n1.list[1].b[2].bn, "달토끼", "구매 기록에 산 사람의 닉네임이 적힌다")
+		local n2 = Market.txBuy(json(n1), "5_1_1", 8, 1, 50, NOW + 63, "n2", "별고래")
+		local n3 = Market.txBuy(json(n2), "5_1_1", 7, 1, 50, NOW + 64, "n3", "달토끼")
+		local by = Market.buyers(json(n3).list[1], 7)
+		expect(#by == 2 and by[1].name == "달토끼" and by[1].q == 3 and by[2].name == "별고래" and by[2].q == 1, "사 간 사람: 새것부터 · 같은 사람은 합쳐서(달토끼 3 · 별고래 1 — 옛 구매 3개는 이름이 없다)")
+		local late = Market.buyers(json(n3).list[1], 1)
+		expect(#late == 1 and late[1].name == "달토끼" and late[1].q == 1, "대금을 받지 않은 수만큼만(마지막 1개 = 달토끼)")
+		eq(#Market.buyers(json(n3).list[1], 0), 0, "받을 대금이 없으면 없다")
+		eq(#Market.buyers(nil, 3), 0, "줄이 없으면 없다")
+		local long = Market.txBuy(json(d2), "5_1_1", 7, 1, 50, NOW + 62, "n9", string.rep("가", 30))
+		eq(long.list[1].b[2].bn, nil, "꼴이 틀린 이름(너무 길다)은 적지 않는다 — 구매는 그대로")
+		eq(long.list[1].l, 6, "(그 구매는 됐다)")
+	end
 	expect(select(2, Market.txBuy(json(d2), "5_1_1", 7, 8, 50, NOW + 61, "k3")) == WHY.count, "남은 수보다 많이는 못 산다")
 	expect(select(2, Market.txBuy(json(d2), "5_1_1", 7, 0, 50, NOW + 61, "k3")) == WHY.count and select(2, Market.txBuy(json(d2), "5_1_1", 7, 1.5, 50, NOW + 61, "k3")) == WHY.count, "0개 · 소수는 못 산다")
 	local d4 = Market.txBuy(json(d2), "5_1_1", 7, 7, 50, NOW + 62, "k4")
@@ -1381,6 +1398,25 @@ do
 	expect(byId.s5.kind == "unsold" and byId.s5.amount == 100 and #byId.s5.buttons == 2, "장부에 오르지 못한 것: 「미판매」 — 보증금이 돌아온다")
 	expect(byId.h1.kind == "won" and byId.h1.text == W.won and byId.h1.amount == nil and byId.h1.buttons[1].what == "take" and byId.h1.buttons[1].text == W.take, "낙찰: 「수령」")
 	eq(#View.doneRows(nil), 0, "아직 받은 것이 없으면 빈 목록")
+	-- 누가 사 갔는가(S831): 줄의 by → 「구매자 이름」 · 여럿이면 「구매자 이름 외 N명」 · 없으면(옛 구매) 전과 같은 글
+	do
+		eq(View.buyers(nil), "", "사 간 사람이 없으면 빈 글")
+		eq(View.buyers({ { name = "달토끼", q = 1 } }), Format.fill(W.buyer, { name = "달토끼" }), "한 사람: 「구매자 달토끼」")
+		eq(View.buyers({ { name = "달토끼", q = 2 }, { name = "별고래", q = 1 }, { name = "솔", q = 1 } }), Format.fill(W.buyerMore, { name = "달토끼", n = 2 }), "여럿: 「구매자 달토끼 외 2명」")
+		local m2 = json(mine)
+		m2[1].by = { { name = "달토끼", q = 2 }, { name = "별고래", q = 1 } }
+		m2[3].by = { { name = "솔", q = 1 } }
+		m2[4].by = { { name = "별고래", q = 4 } }
+		local d2x = {}
+		for _, d in View.doneRows(m2) do
+			d2x[d.row.id] = d
+		end
+		eq(d2x.s3.text, W.sold .. " · " .. Format.fill(W.buyer, { name = "솔" }), "다 팔린 장비: 「판매 완료 · 구매자 솔」")
+		eq(d2x.s1.text, W.sold .. " · " .. Format.fill(W.soldN, { n = 3 }) .. " · " .. Format.fill(W.buyerMore, { name = "달토끼", n = 1 }), "일부 팔린 묶음: 「판매 완료 · 3개 판매 · 구매자 달토끼 외 1명」")
+		expect(string.find(d2x.s4.text, Format.fill(W.buyer, { name = "별고래" }), 1, true) ~= nil, "미판매 줄도 팔린 몫을 사 간 사람이 보인다")
+		eq(d2x.s5.text, byId.s5.text, "팔린 것이 없는 줄은 전과 같다")
+		expect(string.find(W.soldNoteBy, "{by}", 1, true) ~= nil and string.find(W.soldNoteBy, "{name}", 1, true) ~= nil, "「팔림」 알림에 산 사람의 자리가 있다")
+	end
 	eq(View.tradeSub({ item = potion.id, n = 3 }), Format.fill(W.units, { n = 3 }), "시세의 아래 글: 묶음은 수")
 	eq(View.tradeSub(hat), "", "장비는 빈 글")
 end
@@ -1842,7 +1878,12 @@ do
 
 	-- ---- 판 사람: 완료에서 대금 수령 · 판매 취소 ----
 	press(wa, "tab", W.tabs[3])
-	expect(count(wa, "button", W.collect) == 2 and find(wa, "text", W.sold) ~= nil and has(wa, W.sold .. " · " .. Format.fill(W.soldN, { n = 3 })) and find(wa, "text", Format.comma(950 + DEP)) ~= nil and find(wa, "text", "143") ~= nil, "완료 탭: 모자 「판매 완료」(대금 + 보증금) · 물약 「판매 완료 · 3개 판매」(143)")
+	-- (2026-12-21 S831: 판 사람의 줄에 사 간 사람의 닉네임이 붙는다 — 실제 구매가 장부에 적은 이름 그대로)
+	local buyerName = boards.u.list[1].b[1].bn
+	expect(typeof(buyerName) == "string" and #buyerName > 0, "구매가 장부에 산 사람의 닉네임을 적는다")
+	local whoText = Format.fill(W.buyer, { name = buyerName })
+	expect(find(wa, "text", W.sold .. " · " .. whoText) ~= nil and has(wa, W.sold .. " · " .. Format.fill(W.soldN, { n = 3 }) .. " · " .. whoText), "완료 탭: 「판매 완료 · 구매자 이름」 · 「판매 완료 · 3개 판매 · 구매자 이름」")
+	expect(count(wa, "button", W.collect) == 2 and has(wa, W.sold .. " · " .. Format.fill(W.soldN, { n = 3 })) and find(wa, "text", Format.comma(950 + DEP)) ~= nil and find(wa, "text", "143") ~= nil, "완료 탭: 모자 「판매 완료」(대금 + 보증금) · 물약 「판매 완료 · 3개 판매」(143)")
 	local before = ha.money
 	press(wa, "button", W.collect, 1)
 	expect(ha.money > before and count(wa, "button", W.collect) == 1, "하나를 받았다: 줄이 사라진다")

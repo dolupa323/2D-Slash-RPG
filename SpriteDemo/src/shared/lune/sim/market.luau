@@ -345,7 +345,8 @@ local function bought(e, buyerId: number, token: string): boolean
 end
 
 -- 산다: 새 장부와 그 줄, 아니면 nil과 까닭. q = 사는 수 · price = 사는 사람이 본 값(개당) · token = 이 구매의 표(같은 구매가 두 번 불려도 한 번만 친다)
-function Market.txBuy(doc: any, id: any, buyerId: number, q: number, price: any, now: number, token: string)
+--  buyerName = 산 사람의 닉네임(2026-12-21 S831 사용자 "경매장 누가 사갔는지 보이게 해주고" — 구매 기록에 bn으로 같이 적는다: 판 사람의 「완료」 탭이 보여 준다 · 아래 Market.buyers)
+function Market.txBuy(doc: any, id: any, buyerId: number, q: number, price: any, now: number, token: string, buyerName: string?)
 	local out = fresh(doc, now)
 	local e = find(out.list, id)
 	if e and bought(e, buyerId, token) then
@@ -362,7 +363,7 @@ function Market.txBuy(doc: any, id: any, buyerId: number, q: number, price: any,
 		return nil, Market.WHY.count, nil
 	end
 	e.l -= q
-	table.insert(e.b, { u = buyerId, q = q, k = token })
+	table.insert(e.b, { u = buyerId, q = q, k = token, bn = if typeof(buyerName) == "string" and #buyerName >= 1 and #buyerName <= 40 then buyerName else nil })
 	while #e.b > M.lastBuys do
 		table.remove(e.b, 1)
 	end
@@ -371,6 +372,36 @@ function Market.txBuy(doc: any, id: any, buyerId: number, q: number, price: any,
 		table.remove(out.log, 1)
 	end
 	return out, nil, e
+end
+
+-- 그 줄을 사 간 사람들(S831): 새것부터, 대금을 아직 받지 않은 수(due)만큼의 구매에서 · 같은 사람은 합친다 → { { name, q } … }
+--  구매 기록은 줄마다 마지막 lastBuys개만 남는다(그보다 앞의 것 · 닉네임을 적기 전의 구매는 나오지 않는다)
+function Market.buyers(entry: any, due: number): { { name: string, q: number } }
+	local out, left = {}, due
+	local b = if typeof(entry) == "table" and typeof(entry.b) == "table" then entry.b else {}
+	for i = #b, 1, -1 do
+		if left <= 0 then
+			break
+		end
+		local r = b[i]
+		if typeof(r) == "table" and typeof(r.q) == "number" then
+			left -= r.q
+			if typeof(r.bn) == "string" then
+				local found = nil
+				for _, o in out do
+					if o.name == r.bn then
+						found = o
+					end
+				end
+				if found then
+					found.q += r.q
+				else
+					table.insert(out, { name = r.bn, q = r.q })
+				end
+			end
+		end
+	end
+	return out
 end
 
 -- 줄을 닫는다(판 사람이 — 취소 · 반환 · 재등록의 첫걸음): 더 팔리지 않고 남은 수가 굳는다. 돌려주는 것: 새 장부(바뀐 것이 없으면 nil), "closed" · "none"(줄이 없다), 굳은 남은 수

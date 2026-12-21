@@ -293,7 +293,7 @@ end
 --   계정의 화면 설정에 기기 종류(pc · touch)마다 저장한다(viewOpts.luau ViewOpts.ui · sim/account.luau sound.ui).
 --  Stage.fit = 판이 화면 밖으로 나가지 않게: 화면 틀보다 작은 판은 화면 안으로 민다(폰의 작은 격자 768x432에서 기준 격자 960x540으로 놓은 판의 끝이 잘려 보였다) ·
 --   화면보다 큰 판(배경 · 덮개)은 그 쪽으로는 그대로 둔다
-Stage.moved = {} :: { [string]: { x: number, y: number } }
+Stage.moved = {} :: { [string]: { x: number, y: number, gw: number?, gh: number? } } -- (gw · gh = 옮길 때의 격자 — 아래 Stage.movedOffset)
 Stage.placed = {} :: { [string]: any } -- [이름] = { frame, at, x, y, w, h } — 마지막으로 놓인 판(「UI 배치」가 끌 판을 찾는다)
 local function anchorOf(at: string): (number, number, number)
 	local fy = if at:sub(1, 1) == "b" then 1 else 0
@@ -330,11 +330,34 @@ function Stage.fitLoose(at: string, x: number, y: number, w: number, h: number, 
 	return x, y
 end
 
+-- 옮긴 만큼을 지금의 격자에서 쓸 값으로(2026-12-21 S831 — 디스코드 제보 「화면 크게하면 두개가 겹쳐보여요!」):
+--  옮긴 만큼은 그 판이 붙는 구석(at)에서 잰 거리라, 판을 화면의 반대쪽으로 옮겨 두면(아래에 붙는 메뉴 단추 줄을 맨 위로) 격자의 높이가 바뀔 때(창 606 → 전체 화면 648점)
+--  그 판만 반대쪽 구석을 따라 움직여, 위에 붙어 제자리에 있는 판(버프 줄)과 겹쳤다.
+--  → 옮길 때의 격자(gw x gh)를 같이 적어 두고, 그때 판의 한가운데가 놓인 쪽(가로 · 세로를 셋으로 나눠 왼쪽 · 가운데 · 오른쪽 / 위 · 가운데 · 아래)을 기준으로 다시 잰다:
+--   위쪽에 놓아 둔 판은 격자가 달라져도 위에서의 거리가 같다. 놓인 쪽이 붙는 구석과 같으면(대부분) 전과 똑같다. gw가 없는 것(창의 자리)은 전 그대로
+local function third(c: number): number
+	return if c < 1 / 3 then 0 elseif c > 2 / 3 then 1 else 0.5
+end
+function Stage.movedOffset(off: any, at: string, x: number, y: number, w: number, h: number): (number, number)
+	if not off then
+		return 0, 0
+	end
+	local gw, gh = off.gw, off.gh
+	if typeof(gw) ~= "number" or typeof(gh) ~= "number" or (gw == Stage.uiW and gh == Stage.uiH) then
+		return off.x, off.y
+	end
+	local fx, fy = anchorOf(at)
+	local left = fx * gw + x - Stage.REF_W * fx + off.x
+	local top = fy * gh + y - Stage.REF_H * fy + off.y
+	local nx, ny = third((left + w / 2) / gw), third((top + h / 2) / gh)
+	return off.x + (nx - fx) * (Stage.uiW - gw), off.y + (ny - fy) * (Stage.uiH - gh)
+end
 -- 그 이름의 판을 (x, y)(처음 자리)에 놓을 때의 자리: 옮긴 만큼을 더하고 화면 안으로
 function Stage.movedPosition(name: string, at: string, x: number, y: number, w: number, h: number): UDim2
 	local off = Stage.moved[name]
 	if off then
-		x, y = x + off.x, y + off.y
+		local ox, oy = Stage.movedOffset(off, at, x, y, w, h)
+		x, y = x + ox, y + oy
 	end
 	x, y = Stage.fit(at, x, y, w, h)
 	return Stage.atPosition(at, x, y)

@@ -78,6 +78,17 @@ function Ops.recheck(s)
 	end
 end
 
+-- 길드 하우스에 놓아 둔 의자(2026-12-21 S831 — sim/guild.luau의 chairs · sim/chair.luau Chair.placeAll): scene = 그 길드의 하우스 방 · list = Guild.chairs(문서)
+--  문서대로 맞춘다 — 없어진 것 · 옮긴 것 · 옛 방의 것은 걷고(앉은 사람은 내려온다) 새 것을 놓는다. 화면은 길드 화면(Guild.view의 chairs)으로 놓인 자리를, 사람 목록(Who)으로 앉은 사람을 받는다
+function Ops.place(scene: string, gid: string, list: any)
+	local Guild = require(lune.sim.guild)
+	local rows = {}
+	for _, c in list or {} do
+		table.insert(rows, { key = Guild.chairKey(gid, c.k), id = c.id, x = c.x, y = c.y, dir = c.d, t = c.t, info = if c.lv then { lv = c.lv, cp = c.cp or 0 } else nil })
+	end
+	flush(Chair.placeAll(Ops.book, scene, Guild.chairKey(gid, ""), rows, now()))
+end
+
 -- 만화 액자의 대사: 다듬기(앞뒤 빈칸 · 다스림 글자를 뺀다 · R.comicLen자까지)
 local function cleanSay(text: any): string
 	if typeof(text) ~= "string" then

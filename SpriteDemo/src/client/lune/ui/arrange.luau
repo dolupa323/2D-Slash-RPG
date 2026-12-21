@@ -81,7 +81,7 @@ local function shift(it, base, dx: number, dy: number)
 		local want = { x = base.x + dx, y = base.y + dy }
 		local fx, fy = Stage.fit(rec.at, rec.x + want.x, rec.y + want.y, rec.w, rec.h)
 		local ox, oy = math.floor(fx - rec.x + 0.5), math.floor(fy - rec.y + 0.5)
-		Stage.moved[it.name] = if ox == 0 and oy == 0 then nil else { x = ox, y = oy }
+		Stage.moved[it.name] = if ox == 0 and oy == 0 then nil else { x = ox, y = oy, gw = Stage.uiW, gh = Stage.uiH } -- (옮길 때의 격자를 같이 — stage.luau Stage.movedOffset · 2026-12-21 S831)
 		it.frame.Position = Stage.movedPosition(it.name, rec.at, rec.x, rec.y, rec.w, rec.h)
 	end
 	follow(it)
@@ -119,7 +119,13 @@ local function cover(name: string, label: string)
 		if name == "Chat" and Arrange.chat then
 			base = Arrange.chat.pos or { x = 0, y = 0 }
 		else
-			base = Stage.moved[name] or { x = 0, y = 0 }
+			-- 끌기 시작 = 지금 보이는 자리(다른 격자에서 옮겨 둔 판은 지금의 격자에서 쓸 값으로 — S831)
+			local rec = Stage.placed[name]
+			local bx, by = 0, 0
+			if rec and Stage.moved[name] then
+				bx, by = Stage.movedOffset(Stage.moved[name], rec.at, rec.x, rec.y, rec.w, rec.h)
+			end
+			base = { x = bx, y = by }
 		end
 	end)
 	table.insert(conns, UserInputService.InputChanged:Connect(function(input)

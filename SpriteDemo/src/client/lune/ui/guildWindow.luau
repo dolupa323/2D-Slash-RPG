@@ -460,11 +460,31 @@ function GuildWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 			local inside = ctx.inGuildHouse ~= nil and ctx.inGuildHouse() == true
 			local town = ctx.inTown == nil or ctx.inTown() == true
 			local can = town and not inside
-			local b = Ui.button(p, if inside then WORDS.houseHere elseif town then WORDS.clerkGo else WORDS.houseTown, 0, Y.clerk, w, function()
-				act("enter")
-			end, { main = can })
-			b:setEnabled(can)
-			b.frame.Name = "HouseGo"
+			if inside then
+				-- 하우스 안(2026-12-21 S831 사용자 "길드하우스에 본인이 가진 의자 배치할수 있게해줘"): 그 자리의 단추 둘 — 「내 의자 놓기」(내 의자에 앉은 채 누르면 그 자리에 놓인다 ·
+				--  안 되면 까닭을 아래 줄에) · 「내 의자 치우기」(놓아 둔 것이 있을 때만 눌린다). 전: 눌리지 않는 「지금 길드 하우스 안이다」 한 줄
+				local half = math.floor((w - 4) / 2)
+				local mine = false
+				for _, c in if typeof(g.chairs) == "table" then g.chairs else {} do
+					if c.by == g.me then
+						mine = true
+					end
+				end
+				Ui.button(p, WORDS.chairPut, 0, Y.clerk, half, function()
+					act("chair")
+				end, { main = true }).frame.Name = "ChairPut"
+				local off = Ui.button(p, WORDS.chairOff, half + 4, Y.clerk, w - half - 4, function()
+					act("chairOff")
+				end)
+				off:setEnabled(mine)
+				off.frame.Name = "ChairOff"
+			else
+				local b = Ui.button(p, if town then WORDS.clerkGo else WORDS.houseTown, 0, Y.clerk, w, function()
+					act("enter")
+				end, { main = can })
+				b:setEnabled(can)
+				b.frame.Name = "HouseGo"
+			end
 		elseif clerk then
 			if g.can.house then
 				local text = WORDS.clerkBuy .. " — " .. Format.comma(RULE.house)

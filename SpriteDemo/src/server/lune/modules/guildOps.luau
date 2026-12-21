@@ -39,6 +39,10 @@ function Ops.bind(Net)
 			key = "ct_guild#" .. nextInst()
 			Guild.houses[gid] = key
 		end
+		-- 놓아 둔 의자(2026-12-21 S831): 방에 들어서기 전에 의자 자리 표를 그 길드의 문서대로(방이 새로 열렸으면 옛 방의 것은 걷힌다)
+		pcall(function()
+			require(script.Parent.chairOps).place(key, gid, Guild.chairsFor(gid))
+		end)
 		local sc = SCENES.scenes.ct_guild
 		if s.scene and SCENES.base(s.scene) ~= "ct_guild" then
 			s.guildBack = { scene = s.scene, x = s.hero.x, y = s.hero.y } -- 들어온 자리(2차 — 마을 어디서든 들어온다: 나오면 여기로)
@@ -92,6 +96,27 @@ function Ops.bind(Net)
 		end,
 		enterHouse = function(s, gid)
 			World.guildEnter(s, gid)
+		end,
+		-- 길드 하우스의 의자(2026-12-21 S831 — modules/guild.luau의 chairPut · chairOff · tick)
+		chairOf = function(s) -- 지금 이 방에 펴 둔 내 의자(놓을 것) → { id, x, y, d, lv?, cp? } | nil
+			local rec = s.hero and require(script.Parent.chairOps).book.chairs[s.hero.id]
+			if not rec or rec.placed or rec.scene ~= s.scene then
+				return nil
+			end
+			local info = if typeof(rec.info) == "table" then rec.info else nil
+			return { id = rec.id, x = rec.x, y = rec.y, d = rec.dir, lv = info and tonumber(info.lv) or nil, cp = info and tonumber(info.cp) or nil }
+		end,
+		chairStand = function(s)
+			require(script.Parent.chairOps).stand(s)
+		end,
+		ownsChair = function(s, id)
+			return s.acct ~= nil and require(lune.sim.cash).count(s.acct.bm, id) > 0
+		end,
+		syncChairs = function(gid, list) -- 그 길드의 하우스 방이 이 서버에 열려 있으면 의자 자리 표를 맞춘다
+			local key = require(script.Parent.guild).houses[gid]
+			if key and rooms[key] then
+				require(script.Parent.chairOps).place(key, gid, list)
+			end
 		end,
 		leaveHouse = function(s, gid)
 			World.guildLeave(s, gid)
