@@ -337,11 +337,23 @@ do
 		eq(#bs, 2, code .. ": 12월 3일 — 배너 둘")
 		eq(h2, 2 * S.h + S.gap + S.foot, code .. ": 배너 둘의 높이")
 		eq(bs[2].y, S.h + S.gap, code .. ": 둘째 배너의 자리")
+		-- 차례 = 곧 끝나는 이벤트가 위(2026-12-21 S830 — sim/eventTab.luau EventTab.list): 12월 3일에는 「첫눈 축제」(12-30까지)가 카운트다운의 보상 받기(12-31까지)보다 위
+		local function named(list, id)
+			for _, g in list do
+				if g.Name == "Banner_" .. id then
+					return g
+				end
+			end
+			return nil
+		end
+		local bCd, bWn = named(bs, "countdown"), named(bs, "winter")
+		expect(bCd ~= nil and bWn ~= nil, code .. ": 12월 3일 — 카운트다운 · 겨울 배너")
+		eq(bs[1], bWn, code .. ": 먼저 끝나는 겨울 배너가 위")
 		-- (2026-12-01 밤 2) 겨울 배너의 글: 이름 = 「첫눈 축제」 · 기간은 지금 것과 다음 것 둘만 · 모든 글이 눈 덮인 땅 위에
 		do
 			local named, spanLines, low = false, 0, 0
 			for _, t in texts do
-				if t.parent == bs[2] and t.shown then
+				if t.parent == bWn and t.shown then
 					named = named or t.value == "첫눈 축제"
 					if t.y >= S.spanY then
 						spanLines += 1
@@ -355,17 +367,21 @@ do
 		end
 		fits(code .. " 12월 3일")
 		eq(#buttons, 2, code .. ": 「참여하기」 둘")
-		expect(pics[1] ~= nil and pics[1].name == "ticket_star17" and pics[2] ~= nil and pics[2].name == "etc_snow", code .. ": 배너의 그림")
-		bs[1].press()
+		expect(pics[1] ~= nil and pics[1].name == "etc_snow" and pics[2] ~= nil and pics[2].name == "ticket_star17", code .. ": 배너의 그림")
+		bCd.press()
 		expect(opened ~= nil and opened.id == "countdown" and opened.win == "countdown", code .. ": 첫 배너를 누르면 겨울 카운트다운의 창")
-		buttons[2].click()
+		for _, b in buttons do
+			if b.parent == bWn then
+				b.click()
+			end
+		end
 		expect(opened ~= nil and opened.id == "winter" and opened.win == "winter", code .. ": 둘째 배너의 「참여하기」 = 겨울 이벤트의 창")
 		expect(buttons[1].frame.ZIndex > 9, code .. ": 단추가 배너의 누름 칸 위에 있다")
 		local dots = 0
 		for _, b in boxes do
 			if b.Name == "Ready" then
 				dots += 1
-				eq(b.parent, bs[1], code .. ": 노란 점은 받을 것이 있는 배너에")
+				eq(b.parent, bCd, code .. ": 노란 점은 받을 것이 있는 배너에")
 			end
 		end
 		eq(dots, 1, code .. ": 노란 점 하나")
@@ -375,7 +391,7 @@ do
 		for _, b in boxes do
 			if type(b.Name) == "string" and string.match(b.Name, "^Stamp%d$") then
 				cells += 1
-				eq(b.parent, bs[1], code .. ": 도장 판은 카운트다운 배너에")
+				eq(b.parent, bCd, code .. ": 도장 판은 카운트다운 배너에")
 			end
 		end
 		for _, b in boxes do
@@ -442,20 +458,24 @@ do
 			for _, b in b3 do
 				eq(b.parent, scroll, code .. ": 배너는 스크롤 칸 안에 " .. b.Name)
 			end
-			eq(b3[3].Name, "Banner_race", code .. ": 셋째 배너 = 루돌프 레이싱")
-			eq(b3[4].Name, "Banner_xmas", code .. ": 넷째 배너 = 크리스마스")
+			-- (2026-12-21 S830 사용자 「크리스마스 배너가 딱 가려져서 … 모르는사람은 평생 모를수밖에없어」: 곧 끝나는 이벤트가 위 — 크리스마스가 첫 배너 · 스크롤 없이 보인다)
+			eq(b3[1].Name, "Banner_xmas", code .. ": 첫 배너 = 크리스마스(사흘짜리 — 가장 먼저 끝난다)")
+			eq(b3[2].Name, "Banner_winter", code .. ": 둘째 배너 = 겨울 이벤트(첫눈 축제 12-30까지)")
+			eq(b3[3].Name, "Banner_countdown", code .. ": 셋째 배너 = 카운트다운의 보상 받기(12-31까지)")
+			eq(b3[4].Name, "Banner_race", code .. ": 넷째 배너 = 눈길 질주(1-27까지 — 스크롤)")
+			expect(b3[1].y == 0, code .. ": 크리스마스 배너는 맨 위 자리")
 			eq(b3[5], nil, code .. ": 다섯째 배너 없음(달빛 동행은 닫음)")
 			fits(code .. " 12월 25일")
 			eq(#sprites, #EventTab.find("winter").pets + #EventTab.find("race").pets + #EventTab.find("xmas").pets, code .. ": 눈꽃 달밤 · 루돌프 레이싱 · 크리스마스 배너에 펫이 선다")
 			opened = nil
 			for _, b in buttons do
-				if b.parent == b3[4] then
+				if b.parent == b3[1] then
 					b.click()
 				end
 			end
 			expect(opened ~= nil and opened.id == "xmas" and opened.win == "xmas", code .. ": 크리스마스 배너의 「참여하기」 = 크리스마스 창")
 			for _, b in buttons do
-				if b.parent == b3[3] then
+				if b.parent == b3[4] then
 					b.click()
 				end
 			end

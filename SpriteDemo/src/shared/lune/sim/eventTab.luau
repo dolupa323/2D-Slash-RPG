@@ -46,22 +46,42 @@ end
 --  EventTab.mine[이름표] = { text = 오른쪽 위의 지금(「Lv.12 · 졸업 Lv.100」), lines = 기간 줄 자리의 글 { … } } · 없으면 그 배너는 보이지 않는다
 EventTab.mine = {} :: { [string]: any }
 
--- 지금 보이는 이벤트들(설계의 차례대로) — personal = 그 계정의 것(EventTab.mine에 있을 때만 · { def, personal = mine의 그 줄 })
+-- 배너의 차례를 정하는 수(작을수록 위): 지금 열려 있는 기간이 끝나기까지 남은 날 · 기간 사이의 빈 날이면 그 뒤 · 그 계정의 배너(날짜가 없다)는 맨 뒤
+local function rank(st): number
+	if st.personal then
+		return 1e9
+	elseif st.span then
+		return st.left
+	end
+	return 1e6 + (st.wait or 0)
+end
+-- 지금 보이는 이벤트들 — personal = 그 계정의 것(EventTab.mine에 있을 때만 · { def, personal = mine의 그 줄 })
+--  차례 = 곧 끝나는 이벤트가 위(2026-12-21 S830 사용자 「크리스마스 배너가 딱 가려져서 미리아는사람만 스크롤 내려서보고 모르는사람은 평생 모를수밖에없어」):
+--   그 전에는 설계에 적힌 차례 그대로라 12월 24 ~ 26일에 「겨울 카운트다운」 · 「눈꽃 달밤」 · 「눈길 질주」 다음 넷째가 「크리스마스」 — 한 번에 셋(layout.maxN)만 보여 스크롤해야 나왔다.
+--   남은 날이 같으면 설계의 차례 그대로.
 function EventTab.list(now: number?): { any }
 	local out = {}
-	for _, e in D.list do
+	for i, e in D.list do
 		if e.personal then
 			local m = EventTab.mine[e.id]
 			if m then
-				table.insert(out, { def = e, personal = m })
+				table.insert(out, { def = e, personal = m, at = i })
 			end
 		else
 			local st = EventTab.state(e, now)
 			if st then
+				st.at = i
 				table.insert(out, st)
 			end
 		end
 	end
+	table.sort(out, function(x, y)
+		local rx, ry = rank(x), rank(y)
+		if rx ~= ry then
+			return rx < ry
+		end
+		return x.at < y.at
+	end)
 	return out
 end
 
