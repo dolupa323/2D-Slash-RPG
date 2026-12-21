@@ -122,10 +122,12 @@ end
 
 -- 사람 uid의 눈덩이가 맞았다 → 쓰러졌는가(이번 한 방으로)
 --  처음 맞힌 사람이면 맞혀야 하는 수가 hp.per만큼 는다(hp.max까지 — 사람이 많아도 한 사람이 맞힐 수가 비슷하게)
-function Santa.hit(st, uid: any): boolean
+--  n = 이번에 닳는 수(없으면 1 — 눈덩이는 D.snow · 스킬은 1: 2026-12-21 S829)
+function Santa.hit(st, uid: any, n: number?): boolean
 	if not Santa.open(st) then
 		return false
 	end
+	local by = math.max(1, math.floor(n or 1))
 	if not st.hits[uid] then
 		st.hits[uid] = 0
 		st.n += 1
@@ -135,14 +137,34 @@ function Santa.hit(st, uid: any): boolean
 			st.hp += add
 		end
 	end
-	st.hits[uid] += 1
-	st.hp -= 1
+	st.hits[uid] += by
+	st.hp -= by
 	if st.hp <= 0 then
 		st.hp = 0
 		st.ph, st.t = "down", 0
 		return true
 	end
 	return false
+end
+
+-- ---------- 스킬로 때리기(2026-12-21 S829 — 사용자 「진짜 보스 레이드처럼 … 일반파티로 잡는 보스레이드처럼」 · 「간단하고 쉬운 장난식 레이드」) ----------
+-- 스킬의 범위(가로 x0 ~ x1 · 세로 y0 ~ y1 — 화면의 아래가 +)가 산타의 몸(발 st.spot.y에서 위로 hitH · 가로 ±hitW)에 닿는가
+function Santa.touches(st, x0: number, x1: number, y0: number, y1: number): boolean
+	if not Santa.open(st) then
+		return false
+	end
+	local foot = st.spot.y
+	return x1 >= st.x - D.hitW and x0 <= st.x + D.hitW and y1 >= foot - D.hitH and y0 <= foot
+end
+-- 사람 uid의 스킬 타를 지금(at초) 셀 수 있는가 — 한 사람은 skill.every초에 한 번까지(여러 줄 스킬이 한꺼번에 깎지 않게 · 레벨 · 장비와 상관없이 한 번에 1). 세면 그때를 적는다
+function Santa.skillOk(st, uid: any, at: number): boolean
+	st.last = st.last or {}
+	local was = st.last[uid]
+	if was ~= nil and at - was < D.skill.every and at >= was then
+		return false
+	end
+	st.last[uid] = at
+	return true
 end
 
 -- 화면에 보낼 판(지금의 것 — 화면은 다음 알림까지 걷는 것을 스스로 잇는다)

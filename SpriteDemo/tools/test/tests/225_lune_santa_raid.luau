@@ -209,19 +209,45 @@ do
 	end
 	local hp0 = st.hp
 	throwAt()
-	eq(st.hp, hp0 - 1, "눈덩이가 산타에 맞으면 하나 준다")
-	eq(st.hits[1], 1, "맞힌 사람의 수")
+	local SNOW = D.snow -- (눈덩이 한 번에 닳는 수 — 2026-12-21 S829: 1 → snow)
+	eq(st.hp, hp0 - SNOW, "눈덩이가 산타에 맞으면 snow만큼 준다")
+	eq(st.hits[1], SNOW, "맞힌 사람의 수")
 	expect(count(room, "SnowHit") >= 1, "맞은 자리에 눈가루")
 	-- 뒤에서 던지면(반대쪽으로) 맞지 않는다
 	a.hero.x = st.x - 60
 	a.snowBalls, a.snowScene, a.snowThrowAt = 3, a.scene, nil
 	SF.on(a, "throw", -1, deps)
-	eq(st.hp, hp0 - 1, "반대쪽으로 던지면 맞지 않는다")
+	eq(st.hp, hp0 - SNOW, "반대쪽으로 던지면 맞지 않는다")
 	-- 멀리서 던진 눈덩이(2026-12-02 전면 점검 — 그 전: 던질 때의 자리에서 10점 넘게 걸었으면 몸에 닿아도 버렸다)
 	SR.land(a, "ct", st.x - 20, st.x - D.hitW + 2, st.spot.y - 10, deps)
-	eq(st.hp, hp0 - 2, "산타가 20점 걸었어도 눈덩이가 지금 몸에 닿으면 맞는다")
+	eq(st.hp, hp0 - SNOW * 2, "산타가 20점 걸었어도 눈덩이가 지금 몸에 닿으면 맞는다")
 	SR.land(a, "ct", st.x, st.x - D.hitW - SR.SLACK - 2, st.spot.y - 10, deps)
-	eq(st.hp, hp0 - 2, "눈덩이가 닿은 자리가 몸 밖이면 맞지 않는다")
+	eq(st.hp, hp0 - SNOW * 2, "눈덩이가 닿은 자리가 몸 밖이면 맞지 않는다")
+	-- 스킬로도 때린다(2026-12-21 S829 — 사용자 「진짜 보스 레이드처럼 … 일반파티로 잡는 보스레이드처럼」): 스킬의 타가 산타의 몸에 닿으면 1 · 한 사람은 skill.every초에 한 번까지 · 레벨과 상관없다
+	do
+		local hpS, hitsS, snowHits = st.hp, st.hits[1], count(room, "SnowHit")
+		local hit = { box = { 0, 40, 30, 4 }, mul = 999, seg = 1, at = 0 } -- (앞 0 ~ 40 · 위 30 · 아래 4 — 세기 mul은 보지 않는다)
+		local foot = st.spot.y
+		SR.skill(a, "ct", hit, st.x - 30, foot, 1, deps, 100)
+		eq(st.hp, hpS - 1, "스킬의 타가 산타에 닿으면 1 닳는다(세기와 상관없이)")
+		eq(st.hits[1], hitsS + 1, "스킬로 맞힌 것도 그 사람의 맞힌 수")
+		eq(count(room, "SnowHit"), snowHits + 1, "스킬이 맞은 자리에도 알림")
+		SR.skill(a, "ct", hit, st.x - 30, foot, 1, deps, 100 + D.skill.every * 0.5)
+		eq(st.hp, hpS - 1, "skill.every초 안의 다음 타는 세지 않는다(여러 줄 스킬)")
+		SR.skill(a, "ct", hit, st.x - 30, foot, 1, deps, 100 + D.skill.every)
+		eq(st.hp, hpS - 2, "skill.every초가 지나면 다시 센다")
+		SR.skill(a, "ct", hit, st.x - 30, foot, -1, deps, 200)
+		eq(st.hp, hpS - 2, "반대쪽을 보고 쓴 스킬은 닿지 않는다")
+		SR.skill(a, "ct", hit, st.x - 30 - 40 - D.hitW - 2, foot, 1, deps, 300)
+		eq(st.hp, hpS - 2, "범위가 산타의 몸에 못 미치면 닿지 않는다")
+		SR.skill(a, "ct", hit, st.x - 30, foot - D.hitH - 6, 1, deps, 400)
+		eq(st.hp, hpS - 2, "산타의 머리 위를 지나가는 범위는 닿지 않는다")
+		SR.skill(a, "ct", { mul = 1 }, st.x - 30, foot, 1, deps, 500)
+		eq(st.hp, hpS - 2, "범위가 없는 타는 세지 않는다")
+		-- 다른 사람은 따로 센다(같은 때에 쳐도)
+		expect(Santa.skillOk(st, 777, 100) and not Santa.skillOk(st, 777, 100.1) and Santa.skillOk(st, 778, 100.1), "간격은 사람마다 따로")
+		expect(Santa.touches(st, st.x - 5, st.x + 5, foot - 10, foot) and not Santa.touches(st, st.x + D.hitW + 1, st.x + 60, foot - 10, foot), "Santa.touches = 몸(가로 hitW · 위로 hitH)과 겹치는가")
+	end
 	-- 끝까지 맞혀 쓰러뜨린다 → 선물
 	local guard = 0
 	while Santa.open(st) and guard < 500 do

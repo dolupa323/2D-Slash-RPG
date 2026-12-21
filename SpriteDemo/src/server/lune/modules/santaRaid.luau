@@ -207,8 +207,33 @@ function SantaRaid.land(s, key: string, x0: number, bx: number, by: number, deps
 	if math.abs(st.x - bx) > D.hitW + SantaRaid.SLACK then
 		return -- 그새 비켰다(눈덩이가 닿은 자리가 산타의 지금 몸 밖)
 	end
-	local downed = Santa.hit(st, s.player.UserId)
-	deps.toRoom(key, "SnowHit", key, 0, bx, by, 1, s.player.UserId)
+	local downed = Santa.hit(st, s.player.UserId, D.snow)
+	deps.toRoom(key, "SnowHit", key, 0, bx, by, D.snow or 1, s.player.UserId)
+	send(deps, st)
+	st.snapT = 0
+	if downed then
+		deps.toRoom(key, "Megaphone", W.down)
+		reward(deps, st)
+	end
+end
+
+-- s의 스킬 타 하나(hit.box = { 앞1, 앞2, 위, 아래 } — 맞는 순간의 자리 x, y · 보는 쪽 dir)가 산타에게 닿았는가 → 닿았으면 1을 센다(2026-12-21 S829).
+--  skillOps.luau가 스킬의 타마다 부른다(그 맵에 산타가 있을 때만). 한 사람은 skill.every초에 한 번까지(Santa.skillOk). 눈덩이와 같은 알림(SnowHit — 산타의 가슴 높이에 눈가루)
+function SantaRaid.skill(s, key: string, hit, x: number, y: number, dir: number, deps, at: number)
+	local st = SantaRaid.rooms[key]
+	local box = hit and hit.box
+	if not Santa.open(st) or not s.player or typeof(box) ~= "table" then
+		return
+	end
+	local xa, xb = x + dir * box[1], x + dir * box[2]
+	if not Santa.touches(st, math.min(xa, xb), math.max(xa, xb), y - box[3], y + box[4]) then
+		return
+	end
+	if not Santa.skillOk(st, s.player.UserId, at) then
+		return
+	end
+	local downed = Santa.hit(st, s.player.UserId, 1)
+	deps.toRoom(key, "SnowHit", key, 0, st.x, st.spot.y - D.hitH / 2, 1, s.player.UserId)
 	send(deps, st)
 	st.snapT = 0
 	if downed then

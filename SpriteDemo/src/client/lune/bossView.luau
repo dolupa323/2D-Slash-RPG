@@ -393,6 +393,32 @@ function BossView:update(dt: number)
 		return
 	end
 	box.Visible = shown ~= nil
+	-- 보스가 없는 맵의 「손님」(2026-12-21 S829 — 산타 레이드: client santaView.luau가 BossView.guest = { name, hp, max }를 둔다): 같은 자리에 이름 · 체력 줄만(틀 · 패턴 이름 없이)
+	local guest = if shown == nil then BossView.guest else nil
+	if guest and guest.max and guest.max > 0 then
+		box.Visible = true
+		if BossView.shownName ~= guest.name then
+			BossView.shownName = guest.name
+			BossView.name:set(guest.name)
+		end
+		if BossView.frameKind ~= nil then
+			BossView.setFrame(nil)
+		end
+		if BossView.shownMob ~= guest then
+			BossView.shownMob = guest
+			BossView.shownHp = nil
+			BossView.barFx:reset()
+		end
+		if BossView.shownHp ~= guest.hp then
+			BossView.shownHp = guest.hp
+			BossView.barFx:set(math.max(0, guest.hp) / guest.max, math.max(0, guest.hp))
+			BossView.hpText:set(BossView.hpLabel(math.floor(guest.hp + 0.5), math.floor(guest.max + 0.5), Layout.BOSS.w - Layout.BOSS.pad * 2, Ui.measure))
+		end
+		if BossView.shownPat ~= "" then
+			BossView.shownPat = ""
+			BossView.pat:set("")
+		end
+	end
 	if shown then
 		-- 부위가 있는 보스(용암 거인 — 2026-11-04): 이름 옆에 지금 부위 · 바는 그 부위의 체력(남은 체력으로 페이즈를 안다 — 서버 sim/lavagim.luau의 partOf와 같은 셈)
 		local barHp, barMax, nameText = shown.hp, shown.info.maxHp, shown.info.name

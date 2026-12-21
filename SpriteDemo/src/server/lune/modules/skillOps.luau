@@ -427,6 +427,11 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 						end
 						local result = roomOf(key):skillHit(cur.hero, hit, cur.hero.x, cur.hero.y, dir, Hero.scale(cur.hero, id), if #mates > 1 then mates else nil, COMBAT.skills[id].type, id, charged)
 						applyResult(cur, key, result)
+						-- 산타 레이드(2026-12-21 S829): 그 맵에 산타가 내려와 있으면 스킬의 타로도 때린다(한 번에 1 — server santaRaid.luau SantaRaid.skill)
+						local SantaRaid = require(script.Parent.santaRaid)
+						if SantaRaid.rooms[key] and World.snowDeps then
+							SantaRaid.skill(cur, key, hit, cur.hero.x, cur.hero.y, dir, World.snowDeps(), World.now)
+						end
 					end,
 				})
 			end

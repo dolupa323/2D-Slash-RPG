@@ -5585,6 +5585,17 @@ function Boot.start()
 				Music.scene(state.sceneKey)
 			end
 		end
+		-- 산타 레이드(2026-12-21 S829 — 사용자 「음악만 만들면되는거야」 · Aether로 만든 곡 bgm_santa): 산타가 이 맵에 있는 동안은 산타의 곡 · 쓰러지거나 날아가면 그 장면의 곡으로
+		--  (달빛 상점 · 눈길 질주가 열려 있으면 그 곡이 먼저 — 닫히면 다시 산타의 곡)
+		local santaOn = require(script.Parent.santaView).active() and not racing and not state.shopMusic
+		if santaOn ~= (state.santaMusic == true) or (santaOn and state.santaKey ~= state.sceneKey) then
+			state.santaMusic, state.santaKey = santaOn, state.sceneKey
+			if santaOn then
+				Music.play(require(lune.sim.santa).DATA.music)
+			elseif not racing and not state.shopMusic and state.sceneKey then
+				Music.scene(state.sceneKey)
+			end
+		end
 		state.acc = math.min(state.acc + dt, STEP * MAX_STEPS)
 		while state.acc >= STEP do
 			state.acc -= STEP

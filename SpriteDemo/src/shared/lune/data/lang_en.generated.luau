@@ -10673,5 +10673,8 @@ return {
 		["세공사"] = "Engraver",
 		["룬은 새기는 손을 탄다네."] = "A rune takes after the hand that carves it.",
 		["마음에 안 드는 룬이 있으면 가져오게. 다시 새겨 주지."] = "Got a rune you don't like? Bring it here. I'll carve it again.",
+		["산타가 {place}의 트리 곁에 내려왔다! 스킬과 눈덩이로 쓰러뜨리면 선물을 준다"] = "Santa has landed by the tree in {1}! Down him with skills and snowballs for gifts",
+		["산타가 내려왔다! 스킬과 눈덩이로 쓰러뜨리세요"] = "Santa has landed! Down him with skills and snowballs",
+		["스킬과 눈덩이로 {n}번 이상 맞혀 쓰러뜨리면 선물(하루 {d}번) · 선물을 {s}번 받으면 탈것 「{name}」"] = "Hit him {1}+ times with skills and snowballs and down him for a gift ({2} a day) · get {3} gifts for the mount '{4}'",
 	},
 }

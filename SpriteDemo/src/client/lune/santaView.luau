@@ -20,6 +20,21 @@ SantaView.clock = function(): number
 end
 
 local now = nil -- { key, group, sprites = { walk, throw, down }, bar, fill, snap, got(받은 때), throwAt }
+-- 화면 위의 보스 체력 줄(2026-12-21 S829 — 사용자 「진짜 보스 레이드처럼」): 산타가 맞을 수 있는 동안(걷는 동안) BossView.guest에 이 표를 둔다(client bossView.luau가 그린다 — 이름 「산타」 · 남은 수 / 맞혀야 하는 수)
+local guest = { name = Santa.WORDS.hp, hp = 0, max = 0 }
+local function setGuest(snap)
+	local BossView = require(script.Parent.bossView)
+	if snap and snap.ph == "walk" and snap.max and snap.max > 0 then
+		guest.hp, guest.max = snap.hp, snap.max
+		BossView.guest = guest
+	elseif BossView.guest == guest then
+		BossView.guest = nil
+	end
+end
+-- 산타가 이 맵에 있는가(내려오는 중 ~ 날아가는 중 — boot.luau가 그동안 산타의 곡 bgm_santa를 튼다)
+function SantaView.active(): boolean
+	return now ~= nil and now.snap ~= nil and now.snap.ph ~= "over"
+end
 
 local function hideAll(n)
 	for _, sp in n.sprites do
@@ -36,6 +51,7 @@ function SantaView.leave()
 		now.group:Destroy()
 		now = nil
 	end
+	setGuest(nil)
 end
 
 -- 장면에 들어섰다(맵 틀이 새로 지어졌다) — 산타가 내려오는 마을이 아니면 아무것도 하지 않는다
@@ -123,6 +139,7 @@ function SantaView.update(_dt: number)
 	end
 	local clock = SantaView.clock()
 	local x, y, dir, clip, ct = SantaView.pose(n.snap, clock - n.got, clock - n.throwAt)
+	setGuest(n.snap)
 	if not x then
 		hideAll(n)
 		return

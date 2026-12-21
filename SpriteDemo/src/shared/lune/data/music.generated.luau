@@ -47,6 +47,7 @@ return {
 		bgm_boss_colossus = { id = "rbxassetid://86831780120660", volume = 0.098 },
 		bgm_boss_guild = { id = "rbxassetid://136143293106274", volume = 0.107 },
 		bgm_snowdash = { id = "rbxassetid://77046225766129", volume = 0.099 },
+		bgm_santa = { id = "rbxassetid://85900958159511", volume = 0.1 },
 		bgm_r10 = { id = "rbxassetid://126690218965509", volume = 0.126 },
 		bgm_r10_town = { id = "rbxassetid://92953267623653", volume = 0.126 },
 		bgm_r11 = { id = "rbxassetid://74468032535369", volume = 0.126 },

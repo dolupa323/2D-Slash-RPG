@@ -10401,5 +10401,8 @@ return {
 		["일터 사람들은 말이 없어."] = "La gente de la cantera nunca dice una palabra.",
 		["대검 집안"] = "Familia del Mandoble",
 		["@map 대검 집안 옛 사당"] = "Viejo Santuario",
+		["산타가 {place}의 트리 곁에 내려왔다! 스킬과 눈덩이로 쓰러뜨리면 선물을 준다"] = "¡Santa aterrizó junto al árbol de {1}! Derríbalo con habilidades y bolas de nieve para conseguir regalos",
+		["산타가 내려왔다! 스킬과 눈덩이로 쓰러뜨리세요"] = "¡Santa aterrizó! Derríbalo con habilidades y bolas de nieve",
+		["스킬과 눈덩이로 {n}번 이상 맞혀 쓰러뜨리면 선물(하루 {d}번) · 선물을 {s}번 받으면 탈것 「{name}」"] = "Golpéalo {1}+ veces con habilidades y bolas de nieve y derríbalo para ganar un regalo ({2} al día) · consigue {3} regalos para la montura '{4}'",
 	},
 }
