@@ -337,7 +337,7 @@ do
 	end
 	expect(slot.away, "every - 1마리까지는 없다")
 	kill(plain)
-	expect(not slot.away and slot.state == "spawn" and slot.hp == slot.maxHp, "every마리째에 나온다")
+	expect(not slot.away and slot.state == "rise" and slot.hp == slot.maxHp, "every마리째에 나온다(rise — 나타나는 순간부터 맞는다: 2026-12-21 S821)")
 	local spotOk = false
 	for _, m in room.mobs do
 		spotOk = spotOk or (not m.fieldElite and m.homeX == slot.homeX and m.y == slot.y)

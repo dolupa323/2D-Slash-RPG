@@ -585,6 +585,60 @@ for _ = 1, 1200 do
 	end
 end
 expect(kills >= 40, "졸개를 마흔 마리 잡는다(다시 나온다) " .. kills)
+-- 다시 나타나는 순간부터 맞는다(2026-12-21 S821 사용자 "몬스터들 스폰되고나서 전체기를 써도 몬스터가 안죽을때가있어 소환되고나서 약간 무적시간처럼 있는느낌인데 이러면 사냥이 안된다"):
+--  전에는 다시 나타난 뒤 0.8초 동안 "spawn" 상태라 맞지 않았다 → 이제 "rise" — 첫 걸음에 바로 맞고, 그 0.8초 동안 걷지도 치지도 않는 것은 그대로
+do
+	local roomR = Room.new("hunt", scene, Random.new(33))
+	local first = roomR.mobs[1]
+	eq(first.state, "rise", "S821: 방이 열릴 때 사냥터 몬스터는 rise(바로 맞는다)")
+	local r0 = roomR:skillHit(hero, slam.hits[1], first.x - 10, first.y, 1)
+	expect(#r0.hits >= 1, "S821: 방이 열린 순간에도 맞는다")
+	-- 잡고 → 다시 나타나는 걸음을 찾는다
+	for _ = 1, 400 do
+		if first.state == "dead" or first.state == "gone" then
+			break
+		end
+		roomR:skillHit(hero, slam.hits[1], first.x - 10, first.y, 1)
+		roomR:step({}, DT)
+	end
+	expect(first.state == "dead" or first.state == "gone", "S821: 잡았다(지금 " .. tostring(first.state) .. ")")
+	local back = false
+	for _ = 1, math.ceil((RULES.respawn + 2) / DT) do
+		roomR:step({}, DT)
+		if first.state ~= "dead" and first.state ~= "gone" then
+			back = true
+			break
+		end
+	end
+	expect(back, "S821: 다시 나타난다")
+	eq(first.state, "rise", "S821: 다시 나타나는 동안의 상태 = rise")
+	expect(first.t < 0.1 and first.hp == first.maxHp, "S821: 막 나타났다 · 체력 가득")
+	local x0 = first.x
+	local seen = false
+	for _, m in roomR:mobsInBox(first.x - 20, first.x + 20, first.y - 40, first.y + 10, first.x) do
+		seen = seen or m == first
+	end
+	expect(seen, "S821: 막 나타난 몬스터가 범위 판정에 잡힌다")
+	local r1 = roomR:skillHit(hero, slam.hits[1], first.x - 10, first.y, 1)
+	local hitIt = false
+	for _, hrow in r1.hits do
+		hitIt = true
+	end
+	expect(hitIt and (first.hp < first.maxHp or first.state == "dead"), "S821: 나타난 그 걸음에 맞는다(체력 " .. tostring(first.hp) .. " / " .. tostring(first.maxHp) .. ")")
+	-- 맞지 않고 둔 다른 몬스터: 나타나는 0.8초 동안 걷지 않는다
+	local roomS = Room.new("hunt", scene, Random.new(34))
+	local still = roomS.mobs[1]
+	local sx = still.x
+	for _ = 1, math.floor(0.7 / DT) do
+		roomS:step({}, DT)
+	end
+	expect(still.state == "rise" and still.x == sx, "S821: 나타나는 동안에는 걷지 않는다(지금 " .. tostring(still.state) .. ")")
+	for _ = 1, math.ceil(0.3 / DT) do
+		roomS:step({}, DT)
+	end
+	expect(still.state ~= "rise", "S821: 0.8초가 지나면 움직이기 시작한다")
+	local _ = x0
+end
 expect(hero.level > 3, "경험치를 얻어 레벨이 오른다 → Lv." .. hero.level)
 expect(#drops >= 12 and #drops <= 36, ("달돈이 열에 여섯쯤 떨어진다(마흔 마리에 %d번)"):format(#drops))
 for _, d in drops do

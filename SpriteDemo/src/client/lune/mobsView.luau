@@ -314,7 +314,7 @@ function MobsView:update(now: number)
 			frame = Sprite.frameAt(char, "idle", now + m.info.id * 0.3, false)
 			fade = math.clamp(t / FADE, 0, 1)
 			show = fade < 1
-		elseif bare and m.state == "spawn" and not (m.def.story and m.def.story.fixed and char.clips.spawn) then -- (용암 거인은 들어서는 동작 그림이 있다 — 손이 밀고 들어온다: 아래 스토리 보스의 길로)
+		elseif bare and (m.state == "spawn" or m.state == "rise") and not (m.def.story and m.def.story.fixed and char.clips.spawn) then -- (용암 거인은 들어서는 동작 그림이 있다 — 손이 밀고 들어온다: 아래 스토리 보스의 길로)
 			frame = Sprite.frameAt(char, "idle", now + m.info.id * 0.3, false)
 			fade = 1 - math.clamp(t / FADE, 0, 1)
 		elseif m.def.story then
@@ -380,7 +380,7 @@ function MobsView:update(now: number)
 		elseif m.state == "dead" and char.clips.death then -- (2026-11-24: a mob without that clip — the guild boss tree has only idle / hit — falls through to idle)
 			clip = "death"
 			frame = math.min(#char.clips.death.frames, math.floor(t * char.clips.death.fps) + 1)
-		elseif m.state == "spawn" and char.clips.spawn then
+		elseif (m.state == "spawn" or m.state == "rise") and char.clips.spawn then -- ("rise" = 사냥터 몬스터가 나타나는 동안 — 그림은 같고 그때부터 맞는다: sim/room.luau RISE · 2026-12-21 S821)
 			clip = "spawn"
 			frame = math.min(#char.clips.spawn.frames, math.floor(t * char.clips.spawn.fps) + 1)
 		elseif m.state == "atk" and char.clips.atk then -- (치지 않는 졸개 — 불씨 폭탄 · 가짜 두목 — 에는 그 그림이 없다: 아래의 대기 그림)
@@ -426,7 +426,7 @@ function MobsView:update(now: number)
 				m.under.label.Visible = false
 			end
 		end
-		MobsView.drawLook(m, show and m.state ~= "dead" and m.state ~= "spawn", clip, frame, now)
+		MobsView.drawLook(m, show and m.state ~= "dead" and m.state ~= "spawn" and m.state ~= "rise", clip, frame, now)
 		if show then
 			m.sprite:set(clip, frame, px, py, face)
 			if bare then

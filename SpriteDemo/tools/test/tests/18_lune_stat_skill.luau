@@ -378,8 +378,10 @@ do
 		for _ = 1, n do
 			mob.hp, mob.maxHp, mob.state = 1e9, 1e9, "idle"
 			for _, hit in room:skillHit(h, def.hits[1], mob.x - 10, mob.y, 1, Hero.scale(h, id)).hits do
-				sum += hit.dmg
-				count += 1
+				if hit.mob == mob.id then -- (그 한 마리의 타만 센다 — 2026-12-21 S821: 막 나타난 곁의 몬스터도 이제 맞는다)
+					sum += hit.dmg
+					count += 1
+				end
 			end
 		end
 		expect(count == n, "때릴 때마다 맞는다 " .. id)

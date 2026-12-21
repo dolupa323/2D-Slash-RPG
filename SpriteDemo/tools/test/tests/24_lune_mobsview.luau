@@ -64,7 +64,7 @@ local function show(state, t, hp, dir)
 	now += 0.05
 	view:update(now)
 end
-for _, state in { "spawn", "idle", "run", "atk", "hit", "dead", "gone" } do
+for _, state in { "spawn", "rise", "idle", "run", "atk", "hit", "dead", "gone" } do -- (rise = 사냥터 몬스터가 나타나는 동안 — S821)
 	for _, t in { 0, 0.05, 0.2, 0.5, 1.0, 3.0 } do
 		for _, dir in { 1, -1 } do
 			show(state, t, 60, dir)
@@ -269,6 +269,10 @@ for _, kind in kinds do
 		expect(m.sprite.label.ImageTransparency > 0.9, kind .. ": 나타날 때 처음에는 안 보인다")
 		m = one(kind, "spawn", 0.6)
 		expect(m.sprite.label.ImageTransparency == 0, kind .. ": 나타난 뒤에는 또렷하다")
+		m = one(kind, "rise", 0)
+		expect(m.sprite.label.ImageTransparency > 0.9, kind .. ": S821 rise — 나타날 때 처음에는 안 보인다(spawn과 같은 그림)")
+		m = one(kind, "rise", 0.6)
+		expect(m.sprite.label.ImageTransparency == 0, kind .. ": S821 rise — 나타난 뒤에는 또렷하다")
 		m = one(kind, "dead", 0.2, 0)
 		expect(m.sprite.label.Visible == true and m.sprite.label.ImageTransparency > 0.2, kind .. ": 쓰러지면 흐려진다")
 		m = one(kind, "dead", 0.8, 0)

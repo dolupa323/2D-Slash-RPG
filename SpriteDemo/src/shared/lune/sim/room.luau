@@ -58,6 +58,11 @@ local function bodyOf(mob): (number, number, number)
 end
 local HERO_W, HERO_H = 5, 17
 local SPAWN_TIME, DEAD_TIME = 0.8, 0.9
+-- 사냥터 몬스터가 나타나는 동안의 상태 = "rise"(2026-12-21 S821 사용자 "몬스터들 스폰되고나서 전체기를 써도 몬스터가 안죽을때가있어 소환되고나서 약간 무적시간처럼 있는느낌인데 이러면 사냥이 안된다"):
+--  전에는 "spawn" — SPAWN_TIME(0.8초) 동안 맞지 않았다(화면은 0.45초면 다 나타난다 → 보이는데 안 맞는 구간). 이제 "rise" — 나타나는 순간부터 맞는다(맞으면 "hit").
+--  그 0.8초 동안 걷지도 치지도 않는 것은 그대로. 보스 · 보스가 부르는 졸개 · 기믹의 것 · 잠수 방지 날파리는 "spawn" 그대로(등장 동작 · 기믹의 시간이 그 상태에 물려 있다).
+--  「맞을 수 있는가」는 곳곳에서 state ~= "spawn"으로 본다 — "rise"는 그 검사를 그대로 지나간다
+local RISE = "rise"
 local STEP_TIME = 0.25 -- 스토리 보스가 치면서 내딛는 걸음에 걸리는 시간(초)
 local BIG_HIT = 1.4 -- 센 타격: 세기 배수가 이만큼 넘는 타(대지 강타의 내려찍기 1.43 · 삼단 베기의 셋째 타 2.05 같은 것). 그 숫자는 직업의 밝은 색으로 뜬다(공방 시험 탭의 "12 넘는 피해"에 해당)
 
@@ -115,7 +120,7 @@ function Room.new(key: string, scene, rng)
 			b = def.range[2],
 			x = def.x,
 			dir = if #self.mobs % 2 == 0 then 1 else -1,
-			state = "spawn",
+			state = if kind.boss or kind.story then "spawn" else RISE, -- (S821 — 사냥터 몬스터는 방이 열릴 때부터 맞는다)
 			t = 0,
 			hp = maxHp,
 			maxHp = maxHp,
@@ -524,7 +529,7 @@ function Room:stepMob(mob, heroes, dt: number, events)
 		end
 		mob.respawn -= dt
 		if mob.respawn <= 0 then
-			mob.state, mob.t, mob.x, mob.hp, mob.target, mob.cd = "spawn", 0, mob.homeX, mob.maxHp, nil, 0
+			mob.state, mob.t, mob.x, mob.hp, mob.target, mob.cd = RISE, 0, mob.homeX, mob.maxHp, nil, 0 -- (S821 — 다시 나타나는 순간부터 맞는다 · 저절로 다시 나오는 것은 사냥터 몬스터뿐이다: 불려 나온 것은 위 away)
 			self:unpull(mob) -- 끌려가 넓어진 활동 구간 · 옮겨진 높이는 다시 나타나면 처음대로(Room:pullMob · Room:gatherMob)
 			mob.marks, mob.poison = nil, nil
 			mob.bind, mob.bindImm, mob.stun, mob.rend, mob.cracks = 0, 0, 0, 0, 0
@@ -538,7 +543,7 @@ function Room:stepMob(mob, heroes, dt: number, events)
 			end
 		end
 		return
-	elseif mob.state == "spawn" then
+	elseif mob.state == "spawn" or mob.state == RISE then
 		if mob.t >= SPAWN_TIME then
 			mob.state, mob.t = "idle", 0
 		end
@@ -3428,7 +3433,7 @@ function Room:eliteCount()
 	local at = spots[self.eliteRng:NextInteger(1, #spots)]
 	slot.homeX, slot.y, slot.a, slot.b, slot.x, slot.goal, slot.dir = at.homeX, at.y0 or at.y, at.a0 or at.a, at.b0 or at.b, at.homeX, at.homeX, at.dir -- (그 졸개가 끌려가 있으면 처음 자리의 것)
 	slot.a0, slot.b0, slot.y0, slot.span = nil, nil, nil, nil
-	slot.away, slot.state, slot.t, slot.hp, slot.target, slot.cd, slot.aggro, slot.struck = false, "spawn", 0, slot.maxHp, nil, 0, 0, false
+	slot.away, slot.state, slot.t, slot.hp, slot.target, slot.cd, slot.aggro, slot.struck = false, RISE, 0, slot.maxHp, nil, 0, 0, false
 	slot.marks = nil
 	slot.bind, slot.bindImm, slot.stun, slot.rend, slot.cracks = 0, 0, 0, 0, 0
 	self.eliteNews = slot

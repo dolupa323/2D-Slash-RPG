@@ -1790,9 +1790,11 @@ do
 		run(1.5)
 		place()
 		foe.x = hp.x + SHOCK.wide - 10
+		foe.bind = 10 -- 그 자리에 세워 둔다(2026-12-21 S821: 방에 남은 다른 시험의 사람을 쫓아 걸어 들어오면 충격파 없이도 맞는다 — 재려는 것은 닿는 거리다)
 		table.clear(sent)
 		castSlam(pp, hp.x, hp.y, 1, hold)
 		run(1.6)
+		foe.bind = 0
 		local n = 0
 		for _, e in got("Hits", pp) do
 			for _, h in e.args[2] do
@@ -1840,7 +1842,9 @@ do
 		end
 	end
 	local mul = Kit.chargeAt(hp, 2, "ax_slam") -- 2단계로 친 대지 강타(모은 시간만큼 + 단계마다 초당 피해 — 2026-10-28)
-	expect(math.abs(surged / tap - mul) < 0.15 * mul, ("모으지 않아도 2단계의 피해가 나간다 (%.2f, 기대 %.2f)"):format(surged / tap, mul))
+	-- (한 방씩을 견준다 — 타마다 ±10% 흩어지므로 비는 0.9/1.1 ~ 1.1/0.9배 = -18% ~ +22%까지 벌어진다. 전에는 15%로 봐서 난수의 차례가 바뀌면 걸렸다(2026-12-21 S821: 1.50 / 1.82).
+	--  2단계가 아니면 비가 1.0배 안팎(많아야 1.22)이라 23%로 넓혀도 가려진다)
+	expect(math.abs(surged / tap - mul) < 0.23 * mul, ("모으지 않아도 2단계의 피해가 나간다 (%.2f, 기대 %.2f)"):format(surged / tap, mul))
 	expect(hp.pass.surge < room.time, "한 번 쓰면 사라진다")
 	-- 2단계에서 「시작」한다(2026-10-28 사용자 "넘치는힘 패시브가 적용되는게 맞아?" — 전에는 「적어도 2단계」라 누르고 있으면 0단계부터 다시 셌다):
 	--  4단계(깊은 호흡 · 만근)면 두 단계만 더 모아도 끝까지 — 그 한 방은 4단계의 피해이고, 넘치는 힘을 다시 켜지 않는다
