@@ -2457,6 +2457,38 @@ function Room:stepPlaced(heroes, dt: number, events)
 		here[h] = true
 	end
 	local fit = RULES.dmgScale * (1 + RULES.targetBonus / 100)
+	-- 소환수 합체(리퍼의 「사신의 시간」 — 2026-12-21 S833 사용자 "소환되어있던 모든 소환수가 합체해서 가장강한 소환수를 극딜시간동안 소환해서 딜하는걸로" · sim/kit.luau Kit.fused):
+	--  그 버프가 걸려 있는 동안 그 리퍼의 소환수는 한 몸이다 — 하나(lead)만 움직이고 나머지는 그 자리에 붙는다 · 저마다 제 공격을 제 사이대로 그 자리에서 친다(데미지 x Kit.fuseMul) ·
+	--   까마귀는 꿰뚫고 지나가지 않는다. 몸이 다가서는 거리 = 합쳐진 소환수 가운데 가장 짧은 range(모두의 공격이 닿게) · 빠르기 = 설계 BUFFS.rp_hour.body.speed.
+	--  lead는 한 번 정하면 그 소환수가 사라질 때까지 그대로(중간에 부른 소환수가 lead가 되어 몸이 리퍼 곁으로 튀지 않게). 맵을 옮기면 새 방에서 다시 정한다(소환수는 Room:bringRoam이 데려온다)
+	local fuse, fuseWas = nil, self.fuse
+	for _, p in self.placed do
+		local hero = p.owner
+		if p.def.atk and here[hero] and p.till > self.time and Kit.fused(hero) then
+			fuse = fuse or {}
+			local f = fuse[hero]
+			if not f then
+				f = { lead = nil, first = p, reach = p.def.range, speed = COMBAT.buffs.rp_hour.fx.body.speed, was = fuseWas and fuseWas[hero] and fuseWas[hero].lead }
+				fuse[hero] = f
+			end
+			if p.def.range < f.reach then
+				f.reach, f.first = p.def.range, p
+			end
+			if p == f.was then
+				f.lead = p
+			end
+		end
+	end
+	self.fuse = fuse
+	if fuse then
+		for hero, f in fuse do
+			f.lead = f.lead or f.first -- (처음 합쳐질 때: 가장 가까이 붙어 싸우는 소환수의 자리에서)
+			f.was, f.first = nil, nil
+			if hero.alive then
+				self:roam(f.lead, hero, dt, f)
+			end
+		end
+	end
 	for i = #self.placed, 1, -1 do
 		local p = self.placed[i]
 		local def, hero = p.def, p.owner
@@ -2478,7 +2510,12 @@ function Room:stepPlaced(heroes, dt: number, events)
 		if def.kind == "follow" then
 			p.x, p.y = hero.x - hero.dir * def.back, hero.y
 		elseif def.kind == "roam" then
-			self:roam(p, hero, dt)
+			local f = if fuse and def.atk then fuse[hero] else nil
+			if not f then
+				self:roam(p, hero, dt)
+			elseif f.lead ~= p then
+				p.x, p.y, p.tg, p.dashT = f.lead.x, f.lead.y, f.lead.tg, 0 -- (lead = the one body: it already took its step above)
+			end
 		end
 		if def.kind == "spring" then
 			-- 치유의 샘(무니 「가호」의 수정 심기 — 2026-11-20 · 공방 combat.js PLACED.mn_plant_g): 곁의 아군 모두가 every초마다 최대 체력의 heal만큼(놓은 뒤 모드를 바꿔도 남은 시간 동안 그대로)
@@ -2541,10 +2578,11 @@ function Room:stepPlaced(heroes, dt: number, events)
 						table.insert(targets, mob)
 					end
 				end
-				if def.atk == "dive" then
+				local fused = fuse ~= nil and fuse[hero] ~= nil
+				if def.atk == "dive" and not fused then
 					p.dashV, p.dashT = face * def.line / def.dash, def.dash -- 그 줄을 따라 꿰뚫고 지나간다
 				end
-				local base = power * def.mul * def.every * p.pow * fit * Kit.sumDmg(hero)
+				local base = power * def.mul * def.every * p.pow * fit * Kit.sumDmg(hero) * (if fused then Kit.fuseMul(hero) else 1)
 				local focus = if Kit.firing(hero) then Kit.focus(hero) else 1
 				local sx, sy = p.x, p.y - 12
 				local noteWas = self.noteSkill -- 보스 기록의 스킬 몫 = 그 소환수의 스킬(2026-12-02 사용자 "소환수 딜비중도 낮은거같고" → 점검: 그 전에는 「그 밖」(etc)으로 셌다 — sim/weekly.luau Weekly.note)
@@ -2604,7 +2642,7 @@ end
 local function nearHero(def, hero, m): boolean
 	return math.abs(aimOf(m) - hero.x) <= def.leash and math.abs(m.y - hero.y) <= def.leash
 end
-function Room:roamPick(p, hero, sight: number)
+function Room:roamPick(p, hero, sight: number, fuse: any?)
 	local def = p.def
 	local mark = hero.kit and hero.kit.mark
 	if mark and Kit.firing(hero) and alive(mark) and nearHero(def, hero, mark) then
@@ -2616,7 +2654,7 @@ function Room:roamPick(p, hero, sight: number)
 	end
 	local taken = {}
 	for _, q in self.placed do
-		if q ~= p and q.owner == hero and q.tg then
+		if q ~= p and q.owner == hero and q.tg and not fuse then -- (fused = one body: the others carry this one's target)
 			taken[q.tg] = true
 		end
 	end
@@ -2634,23 +2672,29 @@ function Room:roamPick(p, hero, sight: number)
 	end
 	return best
 end
-function Room:roam(p, hero, dt: number)
+function Room:roam(p, hero, dt: number, fuse: any?)
 	local def = p.def
 	local tx, ty
 	if def.atk then -- 소환 리퍼의 소환수(위 roamPick) — 화면(kits/reaper.luau의 roamSummon)이 같은 셈으로 그린다
-		if (p.dashT or 0) > 0 then
+		if fuse then
+			p.dashT = 0
+		elseif (p.dashT or 0) > 0 then
 			p.x += p.dashV * dt
 			p.dashT -= dt
 			return
+		end
+		local speed, reach = def.speed, def.range
+		if fuse then
+			speed, reach = fuse.speed, fuse.reach
 		end
 		local k = Kit.sumRoam(hero) -- (넓은 사냥터: 빠르기만 — S752)
 		if math.abs(p.x - hero.x) > def.leash or math.abs(p.y - hero.y) > def.leash then
 			tx, ty, p.tg = hero.x - hero.dir * def.back, hero.y, nil
 		else
-			local m = self:roamPick(p, hero, def.sight)
+			local m = self:roamPick(p, hero, def.sight, fuse)
 			p.tg = m
 			if m then
-				tx, ty = aimOf(m) - (if aimOf(m) >= p.x then 1 else -1) * def.range * 0.7, m.y
+				tx, ty = aimOf(m) - (if aimOf(m) >= p.x then 1 else -1) * reach * 0.7, m.y
 			else
 				if not p.wx or self.time >= (p.wanderAt or 0) then
 					p.wx, p.wanderAt = hero.x + self.rng:NextNumber(-def.wander, def.wander), self.time + def.roamEvery
@@ -2661,7 +2705,7 @@ function Room:roam(p, hero, dt: number)
 		local dx, dy = tx - p.x, ty - p.y
 		local d = math.sqrt(dx * dx + dy * dy)
 		if d > 1 then
-			local step = math.min(1, def.speed * k * dt / d)
+			local step = math.min(1, speed * k * dt / d)
 			p.x += dx * step
 			p.y += dy * step
 		end

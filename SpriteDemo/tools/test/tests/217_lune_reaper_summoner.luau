@@ -481,6 +481,9 @@ do
 		local mob = { x = mobX, y = 50, dead = -1, h = 20 }
 		local g
 		g = { x = 100, y = 50, dir = 1, clock = 0, toggle = toggle, s = { ghosts = {}, mark = if toggle then mob else nil },
+			has = function()
+				return false
+			end,
 			sk = function(id)
 				return if id == "rp_pact" or id == "rp_soul" or id == "rp_ghost" then 10 else 0
 			end,
@@ -517,4 +520,211 @@ do
 	eq(client(100 + 300, true), false, "화면: 지목해 두어도 300점의 적은 맡지 않는다")
 	eq(client(100 + 150, false), true, "화면: 150점의 적은 맡는다")
 	eq(client(100 + 150, true), true, "화면: 지목해 둔 150점의 적을 맡는다")
+end
+
+-- ⑭ 소환수 합체(사신의 시간 — 2026-12-21 S833 사용자 "지금 리퍼 극딜버프 너무 재미없잖아  그냥 데미지 올라가는게 아니라 소환되어있던 모든  소환수가 합체해서 가장강한 소환수를
+--   극딜시간동안 소환해서 딜하는걸로 해줘  지금 극딜버프쓰고 극딜하는거랑 비슷한 딜량을 보여주면된다"): 걸려 있는 동안 소환수가 한 몸 — 한 자리에서 저마다의 공격을 제 사이대로 ·
+--   그 데미지 x (1 + fuse) · 리퍼 몸의 데미지는 그대로 · 소환수의 수(패시브)는 그대로 넷 · 까마귀는 꿰뚫고 지나가지 않는다 · 끝나면 다시 흩어진다 · 중간에 부른 소환수도 합쳐진다 ·
+--   몸이 되는 소환수(lead)가 사라져도 그 자리에서 이어진다 · 맵을 옮겨도 합쳐진 채 · 각성기는 그 전처럼 +(awaken)
+do
+	local Buffs = req("ReplicatedStorage/shared/lune/sim/buffs")
+	local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
+	local B = COMBAT.buffs.rp_hour
+	expect(B.fx.dmg == nil and (B.fx.fuse or 0) > 0, "사신의 시간 = 데미지 버프가 아니라 소환수 합체")
+	local body = B.fx.body
+	local ch = CHARS.chars[body.look]
+	expect(ch ~= nil and #ch.clips.atk.frames == body.atkN and #ch.clips.idle.frames == body.idleN, "합쳐진 몸의 그림에 서 있기 · 치기 띠가 있다(장 수가 같다)")
+	local skills = table.clone(ALL)
+	skills.rp_hour, skills.rp_edge, skills.rp_awaken = 10, 10, 15
+	local pin = { X + 40 }
+	local function same(room, h): (boolean, number, number)
+		local x, y, ok, n = nil, nil, true, 0
+		for _, p in mine(room, h) do
+			n += 1
+			if x == nil then
+				x, y = p.x, p.y
+			elseif math.abs(p.x - x) > 1e-6 or math.abs(p.y - y) > 1e-6 then
+				ok = false
+			end
+		end
+		return ok and n > 0, x or 0, n
+	end
+	-- 합치지 않은 15초 · 합친 15초: 한 타의 피해 = (1 + fuse)배 · 넷이 모두 친다
+	local roomA, hA = arena(skills)
+	summonAll(roomA, hA)
+	run(roomA, hA, 4, pin)
+	local plain = run(roomA, hA, 15, pin)
+	expect(not same(roomA, hA), "합치지 않았으면 저마다의 자리")
+	local room, h = arena(skills)
+	summonAll(room, h)
+	run(room, h, 4, pin)
+	local dmgWas, atkWas = Buffs.dmg(h), Passives.atk(h)
+	expect(not Kit.fused(h) and Kit.fuseMul(h) == 1, "걸기 전에는 합쳐져 있지 않다")
+	expect(Buffs.cast(h, "rp_hour", room.time) ~= nil, "사신의 시간을 건다")
+	expect(Kit.fused(h), "걸려 있는 동안 = 합체")
+	expect(math.abs(Kit.fuseMul(h) - (1 + B.fx.fuse)) < 1e-9, "마스터: 합쳐진 소환수의 데미지 x (1 + fuse)")
+	eq(Buffs.dmg(h), dmgWas, "리퍼의 데미지 배수는 오르지 않는다(그 전: +40%)")
+	local ravenDash, apart = false, 0
+	local fusedGot = {}
+	for i = 1, math.floor(15 / SUB) do
+		local got = run(room, h, SUB, pin)
+		for id, g in got do
+			local t = fusedGot[id] or { n = 0, dmg = 0 }
+			fusedGot[id] = t
+			t.n += g.n
+			t.dmg += g.dmg
+		end
+		if not same(room, h) then
+			apart += 1
+		end
+		if (mine(room, h).rp_wisp2.dashT or 0) > 0 then
+			ravenDash = true
+		end
+	end
+	eq(apart, 0, "합쳐져 있는 동안 넷은 늘 한 자리")
+	expect(not ravenDash, "합쳐져 있는 동안 까마귀는 꿰뚫고 지나가지 않는다")
+	eq(Kit.sumN(h), 4, "합쳐져 있어도 소환수는 넷으로 센다")
+	eq(Passives.atk(h), atkWas, "망령의 맹세 · 군단 각성은 그대로")
+	for _, id in SUMS do
+		local a, b = plain[id], fusedGot[id]
+		expect(a ~= nil and b ~= nil and a.n > 0 and b.n > 0, id .. ": 합쳐져 있어도 제 공격을 친다")
+		if a and b and a.n > 0 and b.n > 0 then
+			local ratio = (b.dmg / b.n) / (a.dmg / a.n)
+			expect(math.abs(ratio - (1 + B.fx.fuse)) < 0.06, ("%s: 한 타의 피해 = (1 + fuse)배 (잰 값 %.3f)"):format(id, ratio))
+			expect(math.abs(b.n - a.n) <= 1, ("%s: 치는 사이는 그대로 (%d → %d번)"):format(id, a.n, b.n))
+		end
+	end
+	-- 중간에 그 몸이 되는 소환수를 거둬도 그 자리에서 이어진다(리퍼 곁으로 튀지 않는다)
+	local _, xWas = same(room, h)
+	local lead = room.fuse and room.fuse[h] and room.fuse[h].lead
+	expect(lead ~= nil, "방이 그 몸이 되는 소환수를 알고 있다")
+	if lead then
+		room:dismiss(h, lead.skill)
+		run(room, h, SUB * 2, pin)
+		local ok, x2, n2 = same(room, h)
+		eq(n2, 3, "하나를 거두면 셋")
+		expect(ok and math.abs(x2 - xWas) < 20, "남은 셋이 그 자리에서 한 몸으로 이어진다")
+		-- 합쳐져 있는 동안 부른 소환수도 합쳐진다
+		expect(room:place(h, lead.skill, 1, { hits = {}, kills = {} }) ~= nil, "다시 부른다")
+		run(room, h, SUB * 2, pin)
+		local ok3, x3, n3 = same(room, h)
+		eq(n3, 4, "다시 넷")
+		expect(ok3 and math.abs(x3 - x2) < 20, "새로 부른 소환수가 그 몸에 합쳐진다(몸이 리퍼 곁으로 튀지 않는다)")
+	end
+	-- 맵을 옮겨도 합쳐진 채
+	local carry = room:takeRoam(h)
+	local room2 = Room.new("hunt", SCENES.scenes.hunt, Random.new(11))
+	room2:bringRoam(h, carry)
+	for i, mob in room2.mobs do
+		mob.state, mob.t, mob.a, mob.b, mob.y, mob.x, mob.hp, mob.maxHp = "idle", 0, 0, 9000, Y, 5000 + i * 30, 1e12, 1e12
+	end
+	run(room2, h, 1, pin)
+	expect(Kit.fused(h) and same(room2, h), "맵을 옮겨도 합쳐진 채로 싸운다")
+	-- 버프가 끝나면 다시 흩어진다
+	h.buffs.rp_hour = nil
+	run(room2, h, 4, pin)
+	expect(not Kit.fused(h) and not same(room2, h), "끝나면 다시 저마다의 자리로 흩어진다")
+	expect(room2.fuse == nil, "방의 합체 표도 비운다")
+	eq(Kit.sumN(h), 4, "끝난 뒤에도 넷")
+	-- 스킬 레벨의 세기 · 각성기
+	local _, h1 = arena({ rp_soul = 10, rp_form = 10, rp_hour = 1 })
+	Buffs.cast(h1, "rp_hour", 0)
+	expect(math.abs(Kit.fuseMul(h1) - (1 + B.fx.fuse * 0.7)) < 1e-9, "레벨 1: fuse의 70%")
+	expect(math.abs(Kit.fuseAwaken(h, "rp_origin") - 1) < 1e-9, "버프가 없으면 각성기는 그대로")
+	Buffs.give(h, "rp_hour", 1, h.x, h.y)
+	expect(math.abs(Kit.fuseAwaken(h, "rp_origin") - (1 + B.fx.awaken)) < 1e-9, "걸려 있는 동안 각성기 +(그 전의 +40% 그대로)")
+	eq(Kit.fuseAwaken(h, "rp_behead"), 1, "다른 스킬은 오르지 않는다")
+end
+
+-- ⑭-2 화면(kits/reaper.luau fuseOf · stepSummon · drawSummon): 걸려 있으면 넷이 한 자리로 날아들고 합쳐진 몸 하나만 그린다 · 꺼지면 다시 넷을 그린다
+do
+	local KIT = req("ReplicatedStorage/shared/lune/kits/reaper")
+	local body = COMBAT.buffs.rp_hour.fx.body
+	local on, shots, drawn = false, {}, {}
+	local g
+	g = { x = 100, y = 50, dir = 1, clock = 0, toggle = false, tone = "reaper", s = { ghosts = {} },
+		has = function(id)
+			return on and id == "rp_hour"
+		end,
+		sk = function()
+			return 10
+		end,
+		fx = setmetatable({}, { __index = function()
+			return function() end
+		end }),
+		rnd = function()
+			return 0.5
+		end,
+		mobs = function()
+			return {}
+		end,
+		shot = function(o)
+			o.t = 0
+			table.insert(shots, o)
+			return o
+		end,
+		spriteOf = function(who, clip, i, x, y, dir, o)
+			table.insert(drawn, { who = who, clip = clip, x = x, y = y, o = o })
+		end }
+	KIT.syncSums(g, { rp_form = 60, rp_wisp2 = 60, rp_ghost = 60, rp_ghost2 = 60 })
+	eq(#shots, 4, "화면: 넷을 세운다")
+	local function frame()
+		g.clock += 1 / 30
+		for _, p in shots do
+			p.t += 1 / 30
+			if p.update then
+				p.update(p, 1 / 30)
+			end
+		end
+		drawn = {}
+		for _, p in shots do
+			p.draw(nil, p)
+		end
+	end
+	for _ = 1, 30 do
+		frame()
+	end
+	eq(#drawn, 4, "화면: 합치지 않았으면 넷을 저마다 그린다")
+	on = true
+	for _ = 1, 30 do
+		frame()
+	end
+	eq(#drawn, 1, "화면: 합쳐지면 몸 하나만 그린다")
+	expect(drawn[1] ~= nil and drawn[1].who == body.look and drawn[1].o.scale == body.scale, "화면: 그 몸 = 설계의 합쳐진 몸(그림 · 크기)")
+	local x0, y0, together = shots[1].x, shots[1].y, true
+	for _, p in shots do
+		if math.abs(p.x - x0) > 1e-6 or math.abs(p.y - y0) > 1e-6 then
+			together = false
+		end
+	end
+	expect(together, "화면: 넷이 한 자리에 모여 있다")
+	-- 서버가 그 타를 알리면 치는 동작은 합쳐진 몸이 한다 · 까마귀는 꿰뚫고 지나가지 않는다
+	local mob = { x = 140, y = 50, dead = -1, h = 20 }
+	KIT.procs.summon(g, mob, { sum = "rp_wisp2", main = true, face = 1, sx = x0, sy = y0 - 12 })
+	frame()
+	expect(#drawn >= 1 and drawn[1].clip == "atk" and drawn[1].who == body.look, "화면: 치는 동작 = 합쳐진 몸")
+	local raven
+	for _, p in shots do
+		if p.kind == "rp_wisp2" then
+			raven = p
+		end
+	end
+	expect(raven ~= nil and (raven.dashT or 0) <= 0, "화면: 합쳐진 동안 까마귀는 꿰뚫고 지나가지 않는다")
+	on = false
+	for _ = 1, 30 do
+		frame()
+	end
+	local looks, n4 = {}, 0
+	for _, d in drawn do
+		if d.clip == "idle" or d.clip == "atk" then
+			n4 += 1
+			looks[d.who] = true
+			expect(d.o.scale ~= body.scale or d.who ~= body.look, "the fused body is gone")
+		end
+	end
+	local kinds = 0
+	for _ in looks do
+		kinds += 1
+	end
+	expect(n4 == 4 and kinds == 4, ("client: four separate summons again after the buff (%d drawn, %d looks)"):format(n4, kinds))
 end

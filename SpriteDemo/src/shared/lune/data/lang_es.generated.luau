@@ -10432,5 +10432,7 @@ return {
 		["santaRaid: world.luau의 "] = "santaRaid: world.luau no pasó ",
 		["가 없다"] = " a este módulo",
 		["놓아 둔 의자 %s: 열쇠가 글이 아니다"] = "Silla colocada {1}: la clave no es texto",
+		["#초 동안 나와 있는 소환수가 모두 하나로 합쳐져 싸운다. 합쳐진 소환수는 그 소환수들의 공격을 모두 쓰고 더 세다. 다시 쓰기 #초."] = "Durante # s, todas las invocaciones presentes se fusionan en una sola. La invocación fusionada usa todos sus ataques y golpea más fuerte. Reutilización # s.",
+		["합쳐진 소환수의 데미지 +#% · 각성기의 데미지 +#% — #초 · 다시 쓰기 #초"] = "DMG de la invocación fusionada +#% · DMG del Despertar +#%: # s · Reutilización # s",
 	},
 }

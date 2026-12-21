@@ -464,6 +464,57 @@ local function sumOf(g, id: string)
 	end
 	return nil
 end
+-- ---------- 소환수 합체(사신의 시간 — 2026-12-21 S833 사용자 "그냥 데미지 올라가는게 아니라 소환되어있던 모든 소환수가 합체해서 가장강한 소환수를 극딜시간동안 소환해서 딜하는걸로") ----------
+--  「사신의 시간」이 걸려 있는 동안 나와 있는 소환수가 한 몸이 된다: 하나(lead)만 움직이고 나머지는 그 자리로 날아들어 사라진다 · 그 자리에 합쳐진 몸(설계 BUFFS.rp_hour.body)을 그린다 ·
+--  저마다의 공격은 제 사이대로 그 몸에서 나간다(서버 sim/room.luau stepPlaced의 fuse가 친다 — 까마귀는 꿰뚫고 지나가지 않는다). 버프가 끝나면 그 자리에서 다시 넷으로 흩어진다.
+--  합쳐진 몸의 모습은 임시(망령 군주의 그림을 1.5배로) — 새 그림은 후보에서 고르신다(LUNE_PLAN S833). lead는 한 번 정하면 그 소환수가 사라질 때까지 그대로(서버와 같은 셈)
+local FUSE = COMBAT.buffs.rp_hour.fx.body
+local FUSE_IN = 0.25 -- 날아들어 합쳐지는 초(제가 정한 것)
+local function fuseSw(): number
+	return FUSE.atkN / FUSE.atkFps + 0.007
+end
+local function fuseOf(g)
+	local st = g.s
+	if st.fuseAt == g.clock then
+		return st.fuse
+	end
+	st.fuseAt = g.clock
+	local was = st.fuse
+	local lead, first, reach = nil, nil, math.huge
+	if g.has("rp_hour") then
+		for _, p in st.ghosts or {} do
+			if p.t < p.life then
+				local S = SUM[p.kind]
+				if S.range < reach then
+					reach, first = S.range, p
+				end
+				if was and p == was.lead then
+					lead = p
+				end
+			end
+		end
+	end
+	if not first then
+		if was and was.lead then -- 합체가 풀렸다: 그 자리에서 기운이 터지고 다시 흩어진다(리퍼의 소환과 같은 부품)
+			g.fx.aura(was.lead.x, was.lead.y, g.tone, { r = 16, h = 34 })
+			for _, p in st.ghosts or {} do
+				p.fz = 0
+			end
+		end
+		st.fuse = nil
+		return nil
+	end
+	local f = was
+	if not f then
+		f = { at = g.clock, sw = 0 }
+		st.fuse = f
+		local at = first
+		g.fx.aura(at.x, at.y, g.tone, { r = 22, h = 44 }) -- 합쳐지는 순간(리퍼의 소환과 같은 부품: 기운 + 솟는 넋)
+		g.fx.rise(at.x, at.y, 14, g.tone, { w = 26 })
+	end
+	f.lead, f.reach = lead or first, reach
+	return f
+end
 -- 나와 있는 소환수의 수(서버 = sim/caster.luau가 g.s.sumN으로 준다 · 화면 = 제 소환수를 센다)
 function sumCount(g): number
 	if g.s.sumN ~= nil then
@@ -477,9 +528,14 @@ function sumCount(g): number
 	end
 	return n
 end
-local function roamSummon(g, p, dt: number)
+local function roamSummon(g, p, dt: number, f: any?)
 	local S = SUM[p.kind]
 	p.sw = max(0, p.sw - dt)
+	local speed, reach = S.speed, S.range
+	if f then -- (합쳐진 몸 — S833: 서버 Room:roam의 fuse와 같은 셈)
+		speed, reach, p.dashT = FUSE.speed, f.reach, 0
+		f.sw = max(0, f.sw - dt)
+	end
 	if (p.dashT or 0) > 0 then -- (까마귀: 꿰뚫고 지나가는 중)
 		p.x += p.dashV * dt
 		p.dashT -= dt
@@ -500,7 +556,7 @@ local function roamSummon(g, p, dt: number)
 			m = nil
 			local taken = {}
 			for _, q in g.s.ghosts or {} do
-				if q ~= p and q.t < q.life and q.tg then
+				if q ~= p and q.t < q.life and q.tg and not f then -- (합쳐진 동안은 한 몸 — 나머지는 이 소환수의 적을 따라 든다)
 					taken[q.tg] = true
 				end
 			end
@@ -517,7 +573,7 @@ local function roamSummon(g, p, dt: number)
 		end
 		p.tg = m
 		if m then
-			tx, ty = (m.aimX or m.x) - (if (m.aimX or m.x) >= p.x then 1 else -1) * S.range * 0.7, m.y
+			tx, ty = (m.aimX or m.x) - (if (m.aimX or m.x) >= p.x then 1 else -1) * reach * 0.7, m.y
 		else -- 떠돈다
 			if p.wx == nil or g.clock >= p.wanderAt then
 				p.wx, p.wanderAt = g.x + (g.rnd() * 2 - 1) * S.wander, g.clock + S.roamEvery
@@ -527,13 +583,64 @@ local function roamSummon(g, p, dt: number)
 	end
 	local dx, dy = tx - p.x, ty - p.y
 	local d = math.sqrt(dx * dx + dy * dy)
-	if d > 1 and (p.sw <= 0 or sumSw(S) - p.sw >= SUM_HOLD) then
-		local step = min(1, S.speed * k * dt / d)
+	if d > 1 and (f ~= nil or p.sw <= 0 or sumSw(S) - p.sw >= SUM_HOLD) then -- (합쳐진 몸은 치는 동안에도 멈추지 않는다 — 넷의 공격이 이어져 멈춰 있기만 하게 된다)
+		local step = min(1, speed * k * dt / d)
 		p.x += dx * step
 		p.y += dy * step
-		if p.sw <= 0 and abs(dx) > 2 then
+		if (if f then f.sw <= 0 else p.sw <= 0) and abs(dx) > 2 then
 			p.face = if dx > 0 then 1 else -1
 		end
+	end
+end
+-- 소환수의 한 걸음: 합쳐져 있으면 lead만 움직이고 나머지는 그 자리로 날아든다(p.fz = 날아든 정도 0 → 1)
+local function stepSummon(g, p, dt: number)
+	local f = fuseOf(g)
+	if not f then
+		p.fz = 0
+		roamSummon(g, p, dt, nil)
+		return
+	end
+	p.fz = min(1, (p.fz or 0) + dt / FUSE_IN)
+	if f.lead == p then
+		roamSummon(g, p, dt, f)
+		return
+	end
+	local lead = f.lead
+	p.sw, p.dashT, p.tg, p.face = max(0, p.sw - dt), 0, lead.tg, lead.face
+	if p.fz >= 1 then
+		p.x, p.y = lead.x, lead.y
+	else
+		local k = min(1, dt * 14)
+		p.x += (lead.x - p.x) * k
+		p.y += (lead.y - p.y) * k
+	end
+end
+-- 소환수를 그린다: 합쳐져 있으면 lead의 자리에 합쳐진 몸 하나 · 나머지는 날아드는 동안만(흐려지며)
+local function drawSummon(g, p)
+	if not g.spriteOf then
+		return
+	end
+	local S = SUM[p.kind]
+	local k = min(1, p.t * 3, (p.life - p.t) * 3) -- (비치는 정도 S.alpha = 설계 PLACED의 것 — 2026-12-01 사용자 "소환수들 투명도 살짝 높여서 플레이하는데 안거슬리게": 0.95 → 0.7)
+	local f = fuseOf(g)
+	local fz = if f then (p.fz or 0) else 0
+	if f and f.lead == p then -- 합쳐진 몸(임시 모습 = 망령 군주 1.5배 — 설계 BUFFS.rp_hour.body)
+		local a = (FUSE.alpha or 0.7) * min(1, (g.clock - f.at) / FUSE_IN)
+		if f.sw > 0 then
+			g.spriteOf(FUSE.look, "atk", min(FUSE.atkN - 1, floor((fuseSw() - f.sw) * FUSE.atkFps)), R(p.x), R(p.y) - FUSE.hy, p.face, { scale = FUSE.scale, alpha = a, back = true })
+		else
+			g.spriteOf(FUSE.look, "idle", floor(g.clock * FUSE.idleFps) % FUSE.idleN, R(p.x), R(p.y) - FUSE.hy + R(sin(g.clock * 2.4) * 2), p.face, { scale = FUSE.scale, alpha = a, back = true })
+		end
+	end
+	if fz >= 1 then
+		return
+	end
+	k *= 1 - fz
+	local bob = if p.sw > 0 then 0 else R(sin(g.clock * 2.4 + p.ph) * 1.5) -- (둥실 떠 있다)
+	if p.sw > 0 then
+		g.spriteOf(S.look, "atk", min(S.atkN - 1, floor((sumSw(S) - p.sw) * S.atkFps)), R(p.x), R(p.y) - S.hy, p.face, { scale = S.scale, alpha = (S.alpha or 0.95) * k, back = true })
+	else
+		g.spriteOf(S.look, "idle", floor(p.t * S.idleFps) % S.idleN, R(p.x), R(p.y) - S.hy + bob, p.face, { scale = S.scale, alpha = (S.alpha or 0.95) * k, back = true }) -- (back = 리퍼의 탈것 뒤 — 2026-12-04 S613: 전에는 영웅 바로 앞이었다)
 	end
 end
 -- 그 소환수를 부른다(left = 서버가 알린 남은 초 — 없으면 방금 쓴 것: 지속 x 넋의 그릇). 이미 나와 있으면 지속만 새로
@@ -559,18 +666,9 @@ function summonGhost(g, id: string, left: number?)
 	end
 	g.s.ghosts = list
 	table.insert(list, g.shot({ x = x0, y = g.y, life = life, sw = 0, face = g.dir, kind = id, summon = id, ph = g.rnd() * 6.28, update = function(p, dt)
-		roamSummon(g, p, dt)
+		stepSummon(g, p, dt)
 	end, draw = function(_ctx, p)
-		if not g.spriteOf then
-			return
-		end
-		local k = min(1, p.t * 3, (p.life - p.t) * 3) -- (비치는 정도 S.alpha = 설계 PLACED의 것 — 2026-12-01 사용자 "소환수들 투명도 살짝 높여서 플레이하는데 안거슬리게": 0.95 → 0.7)
-		local bob = if p.sw > 0 then 0 else R(sin(g.clock * 2.4 + p.ph) * 1.5) -- (둥실 떠 있다)
-		if p.sw > 0 then
-			g.spriteOf(S.look, "atk", min(S.atkN - 1, floor((sumSw(S) - p.sw) * S.atkFps)), R(p.x), R(p.y) - S.hy, p.face, { scale = S.scale, alpha = (S.alpha or 0.95) * k, back = true })
-		else
-			g.spriteOf(S.look, "idle", floor(p.t * S.idleFps) % S.idleN, R(p.x), R(p.y) - S.hy + bob, p.face, { scale = S.scale, alpha = (S.alpha or 0.95) * k, back = true }) -- (back = 리퍼의 탈것 뒤 — 2026-12-04 S613: 전에는 영웅 바로 앞이라 탈것 위를 덮고 영웅 둘레의 등 띠만 네모로 남았다)
-		end
+		drawSummon(g, p)
 	end }))
 end
 -- 서버가 알린 표(Sums — { [스킬] = 남은 초 })에 맞춘다: 없는 것은 세우고 · 표에 없는 것은 거둔다(화면 boot.luau)
@@ -605,14 +703,23 @@ local function sumStrike(g, m, o)
 		end
 		return
 	end
+	local f = fuseOf(g)
+	local hy = S.hy
+	if f then -- (S833 합쳐져 있다: 그 공격은 합쳐진 몸(lead)에서 나간다 — 치는 동작도 그 몸이 한다)
+		p, hy = f.lead, FUSE.hy
+		f.sw = fuseSw()
+	end
 	p.x += (o.sx - p.x) * 0.6 -- (서버의 자리 쪽으로 — 화면의 소환수가 조금 어긋나 있어도 그 적에게 붙는다)
 	p.y += (o.sy + 12 - p.y) * 0.6
-	p.tg, p.sw = m, sumSw(S)
+	p.tg = m
+	if not f then
+		p.sw = sumSw(S)
+	end
 	p.face = o.face or (if (m.aimX or m.x) >= p.x then 1 else -1)
 	local face = p.face
 	if S.atk == "shot" then -- 눈빛 탄: 눈에서 그 적에게 날아가(초당 320점) 닿을 때 숫자
 		local land = o.land
-		g.shot({ x = p.x + face * 6, y = p.y - S.hy + 2, life = 1.2, f = face, update = function(q, dt)
+		g.shot({ x = p.x + face * 6, y = p.y - hy + 2, life = 1.2, f = face, update = function(q, dt)
 			local dx, dy = (m.aimX or m.x) - q.x, m.y - 12 - q.y
 			local d, st = math.sqrt(dx * dx + dy * dy), 320 * dt
 			if m.dead >= 0 or d <= st + 4 then
@@ -639,7 +746,9 @@ local function sumStrike(g, m, o)
 		return
 	elseif S.atk == "dive" then -- 관통 찌르기: 190점의 곧은 줄 · 그 줄을 따라 지나간다
 		playOf(g, S.fx, S.fxN, S.fxFps, p.x, m.y - 12, face)
-		p.dashV, p.dashT = face * S.line / S.dash, S.dash
+		if not f then
+			p.dashV, p.dashT = face * S.line / S.dash, S.dash
+		end
 	elseif S.atk == "slash" then -- 십자 베기(fxScale배 — 0.5 → 0.75: 2026-12-01 사용자 "십자베기 크기 좀더 커야" · 십자의 가운데가 그 적에 온다 · 판정 = 이 그림의 네모: 서버 sim/room.luau · 2026-12-01 사용자 "기사 이펙트 십자 로 바꾸자" — 그 전: 초승달 베기)
 		playOf(g, S.fx, S.fxN, S.fxFps, p.x + face * 2, m.y - 12, face, S.fxScale)
 	else -- 달빛 기둥(리퍼의 색 · 그 적의 발밑에서 선다 — 2026-12-01 사용자 "군주 … 달빛기둥 vfx 를 리퍼색으로" · 그 전: 쌍고리 파동)
@@ -835,7 +944,7 @@ local skills = {
 		g.fx.ring(g.x, g.y, 22, 6, g.tone, { life = 0.3 })
 		g.fx.shards(g.x, g.y - 8, 8, g.tone, { kind = "dot", up = 40, speed = 30 })
 	end },
-	-- 사신의 시간(2026-12-12 S730 — 리퍼의 2분 극딜 버프: 20초 동안 리퍼와 소환수가 주는 데미지 + · 사용자 "120초 극딜버프를 만들던가해야지")
+	-- 사신의 시간(2026-12-12 S730 — 리퍼의 2분 극딜 버프 · 사용자 "120초 극딜버프를 만들던가해야지") · 2026-12-21 S833부터 소환수 합체(그 전: 20초 동안 리퍼와 소환수가 주는 데미지 +) — 위 fuseOf
 	--  시전의 모습은 리퍼의 소환과 같은 부품: 기운 + 솟는 넋(버프 동안의 모습은 후보를 골라 정한다 — LUNE_PLAN S730)
 	{ id = "rp_hour", key = "2", instant = true, shot = 0.6, cast = function(g)
 		g.buff("rp_hour")

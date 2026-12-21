@@ -152,6 +152,30 @@ function Kit.sumHaste(h, id: string): number
 	end
 	return 1
 end
+-- 소환수 합체(사신의 시간 — 2026-12-21 S833 사용자 "그냥 데미지 올라가는게 아니라 소환되어있던 모든 소환수가 합체해서 가장강한 소환수를 극딜시간동안 소환해서 딜하는걸로"):
+--  그 버프가 걸려 있는 동안 나와 있는 소환수가 한 몸이 되어 싸운다(방 sim/room.luau stepPlaced의 fuse · 화면 kits/reaper.luau). 소환수는 그대로 「나와 있는 것」이라
+--  소환수를 세는 패시브(망령의 맹세 · 군단 각성 · 사신 강림 · 군주의 호령)는 전과 같다. 합쳐진 동안 그 소환수들의 데미지 x (1 + fuse x 버프의 세기) — 설계 combat.js BUFFS.rp_hour
+function Kit.fused(h): boolean
+	return h.class == "reaper" and Buffs.has(h, "rp_hour")
+end
+function Kit.fuseMul(h): number
+	local b = h.buffs and h.buffs.rp_hour
+	local def = Buffs.data.rp_hour
+	if h.class ~= "reaper" or not b or b.t <= 0 or not def or not def.fx.fuse then
+		return 1
+	end
+	return 1 + def.fx.fuse * b.pow
+end
+-- (S833) the awakening keeps what the old Reaper's Hour gave it: while the buff is on, that one skill's damage x (1 + awaken x buff power).
+--  Without it the 20 s that holds the awakening measured 12% lower than before (test 104 TL + AWAKEN) - design combat.js BUFFS.rp_hour.awaken
+function Kit.fuseAwaken(h, id: any): number
+	local b = h.buffs and h.buffs.rp_hour
+	local def = Buffs.data.rp_hour
+	if id ~= "rp_origin" or h.class ~= "reaper" or not b or b.t <= 0 or not def or not def.fx.awaken then
+		return 1
+	end
+	return 1 + def.fx.awaken * b.pow
+end
 -- 소환수의 지속 배수(넋의 그릇) · 빠르기의 배수(넓은 사냥터 — S752 2026-12-14부터 빠르기만: 적을 찾는 거리 · 돌아오는 거리는 늘리지 않는다)
 function Kit.sumLife(h): number
 	local fx, s = pass(h, "rp_soul2")

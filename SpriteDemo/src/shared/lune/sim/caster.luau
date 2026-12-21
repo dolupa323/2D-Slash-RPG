@@ -392,7 +392,7 @@ function Caster:strike(a, m, w: number, o, landed): boolean
 	if not ctx then
 		return false
 	end
-	local power = Hero.powerRaw(hero) * Kit.attack(hero) * Buffs.dmg(hero) * Passives.atk(hero)
+	local power = Hero.powerRaw(hero) * Kit.attack(hero) * Buffs.dmg(hero) * Passives.atk(hero) * Kit.fuseAwaken(hero, ctx.id)
 	local roll = 1 + room.rng:NextNumber(-RULES.spread, RULES.spread) / 100
 -- 개인 연무장 · 길드 보스의 방(scene.dojo — 수련 인형 · 수호목)은 보스처럼 맞는다(2026-11-25 사용자 "훈련장에서 dps 를 똑바로 측정할수가없는데? 보스추가 데미지나 이런게 의미가 없잖아 … 밸런스가 그걸로 맞춰져있는게 맞는건지?"):
 --  보스기 +targetBonus% · 사냥기는 보정 없음 · 넘어뜨리지 못한다 · 적의 체력에 따른 패시브는 체력 51%로 본다(밸런스의 잣대 = 시험 104가 보스의 체력을 51%에 붙잡아 잰다).
