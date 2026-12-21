@@ -138,6 +138,14 @@ function Ops.bind(Net)
 		s.acct.wn = s.acct.wn or Winter.new()
 		local wn, h = s.acct.wn, s.hero
 		local ok, msg = false, nil
+		if action == "raid" or action == "raidParty" then
+			-- 산타 레이드에 들어간다(2026-12-21 S829b — server santaRaid.luau World.santaEnter): 「혼자 입장」 · 「파티 입장」(같은 마을의 파티원과)
+			ok, msg = World.santaEnter(s, action == "raidParty", false)
+			if ok then
+				Analytics.custom(s, "SantaRaidEnter", 1, action)
+			end
+			return { ok = ok, msg = msg, view = Xmas.view(wn, now) }
+		end
 		if action == "claim" then
 			local n, bad, titles = Xmas.claim(wn, s.acct, h, now, Cash.bandOf(Cash.topLevel(s.acct, h.level)))
 			ok = n > 0

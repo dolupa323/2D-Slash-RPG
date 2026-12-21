@@ -16,7 +16,7 @@ local function label(name)
 	return l
 end
 local any = setmetatable({}, { __index = function() return "c" end })
-MOCK("Client/lune/stage", { image = function(_, name) return label(name) end })
+MOCK("Client/lune/stage", { scale = 1, image = function(_, name) return label(name) end }) -- (scale = 줄여 그리는 캐릭터의 크기 맞춤 Sprite.sizeOn이 읽는다 — 산타 레이드의 산타 0.6배: 2026-12-21 S829b)
 MOCK("Client/lune/overlay", { x = function(v) return v end, y = function(v) return v end, len = function(v) return v end })
 MOCK("Client/lune/ui/ui", {
 	COLOR = any,

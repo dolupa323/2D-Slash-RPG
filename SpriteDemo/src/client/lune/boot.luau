@@ -668,7 +668,6 @@ local function enterScene(key: string, x: number, y: number, room)
 	state.ambient.enter(state.view, scene)
 	require(script.Parent.windView).enter(state.view, scene) -- 바람 기둥 · 날개 발판의 모습(2026-12-09 S698 — 바람이 없는 장면이면 아무것도 짓지 않는다)
 	state.windSeen = nil
-	require(script.Parent.santaView).enter(state.view, key) -- 산타 레이드(2026-12-02 — 산타가 내려오는 마을이면 그릴 층을 둔다 · 판은 서버의 Santa 패킷)
 	-- 지난 보스 방의 장치 화면(그 방의 보스 · 몬스터 · 장면을 붙들고 있다 — 쓸 때 그 방의 것으로 다시 짓는다 · 2026-11-19)
 	state.lava, state.twin, state.clockView, state.heads, state.seal, state.thief = nil, nil, nil, nil, nil, nil
 	if state.frost then
@@ -728,6 +727,10 @@ local function enterScene(key: string, x: number, y: number, room)
 	state.mobs = MobsView.new(state.view.mobLayer, room, state.over)
 	RiftView.enter(room.rift) -- 토벌의 방이면 위 가운데의 판(아니면 숨긴다)
 	BossView.setWeekly(room.weekly) -- 주간 보스의 방이면 보스 체력 바 위에 난이도 · 남은 시간(아니면 숨긴다 — 2026-10-24)
+	if scene.santa then
+		Windows.close("xmas") -- 산타 레이드의 방에 들어왔다(2026-12-21 S829b): 입장을 누른 크리스마스 창 · 그 뒤의 이벤트 창을 닫는다(파티원의 창도)
+		Windows.close("event")
+	end
 	if room.weekly then
 		Windows.close("finder") -- 파티장이 시작을 눌러 보스의 방으로 들어왔다: 파티 찾기 창을 닫는다(2026-12-12 S735 — 전투가 시작됐는데 창이 화면을 덮은 채였다)
 	end
@@ -2876,7 +2879,6 @@ local function draw(dt: number)
 	if state.ambient then
 		state.ambient.update(dt) -- 맵의 움직이는 장식(2026-11-10)
 	end
-	require(script.Parent.santaView).update(dt) -- 산타 레이드(2026-12-02)
 	require(script.Parent.windView).update(dt, state.body) -- 바람(2026-12-09 S698)
 	require(script.Parent.raceView).update(dt) -- 루돌프 레이싱(2026-12-09 S686 혼자 달리기): 달리는 판(셈 · 그림 · 화면 틀)
 	-- 주민의 혼잣말(2026-10-14 — 머리 위 말풍선은 이것만): 가까이(IDLE.near) 있는 주민이 IDLE.gap초마다 한 줄. 한 번에 한 명 · 대화창이 떠 있으면 쉰다
@@ -5582,17 +5584,6 @@ function Boot.start()
 			elseif state.shopMusic then
 				Music.play("bgm_shop")
 			elseif state.sceneKey then
-				Music.scene(state.sceneKey)
-			end
-		end
-		-- 산타 레이드(2026-12-21 S829 — 사용자 「음악만 만들면되는거야」 · Aether로 만든 곡 bgm_santa): 산타가 이 맵에 있는 동안은 산타의 곡 · 쓰러지거나 날아가면 그 장면의 곡으로
-		--  (달빛 상점 · 눈길 질주가 열려 있으면 그 곡이 먼저 — 닫히면 다시 산타의 곡)
-		local santaOn = require(script.Parent.santaView).active() and not racing and not state.shopMusic
-		if santaOn ~= (state.santaMusic == true) or (santaOn and state.santaKey ~= state.sceneKey) then
-			state.santaMusic, state.santaKey = santaOn, state.sceneKey
-			if santaOn then
-				Music.play(require(lune.sim.santa).DATA.music)
-			elseif not racing and not state.shopMusic and state.sceneKey then
 				Music.scene(state.sceneKey)
 			end
 		end

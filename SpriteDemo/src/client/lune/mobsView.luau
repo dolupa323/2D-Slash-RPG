@@ -475,7 +475,7 @@ function MobsView:update(now: number)
 		end
 		-- 체력 띠와 이름표: 다친 졸개에게만
 		local alive = m.state ~= "gone" and m.state ~= "dead" and m.state ~= "spawn"
-		m.hurt = alive and m.hp < m.info.maxHp and not m.def.story -- 스토리 보스의 체력은 화면 위 가운데의 넓은 바에 뜬다(bossView.luau) — 머리 위의 띠 · 발밑의 이름표는 없다
+		m.hurt = alive and m.hp < m.info.maxHp and not m.def.story and not m.def.bar -- 스토리 보스의 체력은 화면 위 가운데의 넓은 바에 뜬다(bossView.luau) — 머리 위의 띠 · 발밑의 이름표는 없다
 		-- 띠의 효과: 맞으면 닳은 자리가 밝게 남았다가 따라 줄어들고 띠가 희게 번쩍인다(플레이어의 체력 바와 같다).
 		--  없는 동안 · 나타나는 동안에는 처음으로 돌려 둔다(가득 찬 채로 — 다시 나타났을 때 「차오르는」 효과가 뜨지 않게, 첫 타에도 닳은 자리가 보이게)
 		if m.state == "gone" or m.state == "spawn" then

@@ -150,10 +150,6 @@ function Ops.onCash(s, b: any): any
 	if not okScene then
 		return { ok = false, why = whyScene }
 	end
-	local santa = require(script.Parent.santaRaid)
-	if santa.rooms and santa.rooms[s.scene] then
-		return { ok = false, why = W.noBoss }
-	end
 	local scene = SCENES.scenes[s.scene]
 	if not scene or Physics.ladderAt(scene, h.x, h.y) ~= nil or not World.grounded(scene, h.x, h.y) then
 		return { ok = false, why = W.noAir }

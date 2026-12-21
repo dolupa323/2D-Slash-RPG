@@ -62,7 +62,7 @@ for key, sc in S.scenes do
 	-- 시작 자리와 문은 땅 위에 서 있다(발밑이 막힌 칸, 몸은 걸리지 않음)
 	local spots = { { "시작 자리", sc.spawn } }
 	for _, p in sc.portals do
-		expect(S.scenes[p.to] ~= nil or p.weekly == p.to or (p.to == "@home" and sc.dojo == true), key .. " 문이 가는 장면 " .. p.to) -- 보스의 문(2026-10-24): 가는 곳 = 보스의 이름표(맵을 옮기지 않는다 — 보스 창)
+		expect(S.scenes[p.to] ~= nil or p.weekly == p.to or (p.to == "@home" and (sc.dojo == true or sc.santa == true)), key .. " 문이 가는 장면 " .. p.to) -- (산타 레이드의 방도 들어온 마을로 나간다 — S829b) -- 보스의 문(2026-10-24): 가는 곳 = 보스의 이름표(맵을 옮기지 않는다 — 보스 창)
 		table.insert(spots, { "문 " .. p.to, p })
 	end
 	for _, n in sc.npcs or {} do

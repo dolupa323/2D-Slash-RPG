@@ -393,8 +393,18 @@ function BossView:update(dt: number)
 		return
 	end
 	box.Visible = shown ~= nil
-	-- 보스가 없는 맵의 「손님」(2026-12-21 S829 — 산타 레이드: client santaView.luau가 BossView.guest = { name, hp, max }를 둔다): 같은 자리에 이름 · 체력 줄만(틀 · 패턴 이름 없이)
-	local guest = if shown == nil then BossView.guest else nil
+	-- 보스가 없는 방의 「손님」(2026-12-21 S829b — 산타 레이드의 산타: 공방 combat.js MOBS의 bar가 적힌 몬스터): 같은 자리에 이름 · 체력 줄만(틀 · 패턴 이름 없이 · 수 대신 %)
+	local guest = nil
+	if shown == nil and self.mobs then
+		for _, m in self.mobs.mobs do
+			if m.def and m.def.bar and m.state ~= "gone" and m.state ~= "dead" and m.info and (m.info.maxHp or 0) > 0 then
+				guest = self.guest or {}
+				self.guest = guest
+				guest.name, guest.hp, guest.max = m.info.name or m.def.name, m.hp, m.info.maxHp
+				break
+			end
+		end
+	end
 	if guest and guest.max and guest.max > 0 then
 		box.Visible = true
 		if BossView.shownName ~= guest.name then
@@ -412,7 +422,7 @@ function BossView:update(dt: number)
 		if BossView.shownHp ~= guest.hp then
 			BossView.shownHp = guest.hp
 			BossView.barFx:set(math.max(0, guest.hp) / guest.max, math.max(0, guest.hp))
-			BossView.hpText:set(BossView.hpLabel(math.floor(guest.hp + 0.5), math.floor(guest.max + 0.5), Layout.BOSS.w - Layout.BOSS.pad * 2, Ui.measure))
+			BossView.hpText:set(string.format("%d%%", math.clamp(math.ceil(math.max(0, guest.hp) / guest.max * 100), 0, 100))) -- (체력 = 맞은 횟수라 수 대신 %)
 		end
 		if BossView.shownPat ~= "" then
 			BossView.shownPat = ""

@@ -55,6 +55,9 @@ local function onTravel(player, to: string)
 				World.gbossFinish(s) -- (2026-11-24 저녁) 길드 보스의 방에서 문으로 나왔다: 그때까지의 기록을 적고 들어온 자리로
 				to, x, y = World.gbossOut(s)
 			end
+			if SCENES.base(s.scene) == require(lune.sim.santa).DATA.scene and World.santaOut then
+				to, x, y = World.santaOut(s) -- 산타 레이드의 방에서 문으로 나왔다: 들어온 자리로(2026-12-21 S829b)
+			end
 			if SCENES.base(s.scene) == "ct_guild" and to == "ct" then
 				to, x, y = World.guildOut(s) -- (2026-11-24) out of the guild house: back to the spot the player came from (a town) - else next to the guild clerk
 				s.guildIn = nil

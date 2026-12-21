@@ -28,9 +28,14 @@ local function hex(h: string): Color3
 	return Color3.fromHex(h)
 end
 
--- 산타 레이드의 줄(2026-12-02 — sim/santa.luau): 선물 칸 아래 · 언제 어디(두 줄까지) · 어떻게 무엇을(두 줄까지) · 내 수(한 줄)
+-- 산타 레이드의 줄(2026-12-02 — sim/santa.luau): 선물 칸 아래 · 어떻게 들어가나(두 줄까지) · 무엇을 받나(두 줄까지) · 내 수(한 줄) · 그 아래 오른쪽에 「혼자 입장」 · 「파티 입장」
 --  (한 줄씩이면 넘쳤다 — 시험 213: 한국어 434 / 388 · 영문 602 / 388)
-XmasWindow.RAIDH = 72
+--  2026-12-21 S829b(사용자 「레이드로 입장해서 잡는 보스로」): 입장 단추 둘 — 마을에서 누르면 산타의 눈밭으로(서버 santaRaid.luau · ctx.xmasDo("raid" · "raidParty"))
+XmasWindow.RAIDSUB = 28 -- 「무엇을 받나」의 줄
+XmasWindow.RAIDMINE = 52 -- 내 수의 줄
+XmasWindow.RAIDY = 65 -- 입장 단추의 줄(내 수 아래 — 한 줄에 같이 두면 영문 「Enter as Party」가 단추를 넘쳤다 · 줄 사이를 넓게 두면 창이 스마트폰의 화면 틀을 넘었다: 시험 213)
+XmasWindow.RAIDBTN = 112 -- 입장 단추 하나의 폭
+XmasWindow.RAIDH = XmasWindow.RAIDY + Ui.M.button + 6
 local RW = require(lune.sim.santa).WORDS
 local RD = require(lune.sim.santa).DATA
 
@@ -80,9 +85,26 @@ function XmasWindow.build(body: Frame, ctx, w: number, _h: number)
 	raidEdge.Name = "SantaRaid"
 	Ui.box(raidEdge, 1, 1, w - 2, XmasWindow.RAIDH - 2, hex(LOOK.chip))
 	local sleighName = (string.match(Winter.partText({ k = "mount", id = RD.sleigh }), "「(.-)」")) or RD.sleigh
-	Ui.text(raidEdge, RW.info, 6, 4, w - 12, { color = hex(LOOK.gold), lines = 2, line = 11 })
-	Ui.text(raidEdge, Format.fill(RW.infoSub, { n = RD.minHits, d = RD.daily, s = RD.sleighAt, name = sleighName }), 6, 30, w - 12, { color = C.dim, lines = 2, line = 11 })
-	local raidMine = Ui.text(raidEdge, "", 6, 56, w - 12, { color = C.text })
+	Ui.text(raidEdge, Format.fill(RW.info, { p = RD.party }), 6, 4, w - 12, { color = hex(LOOK.gold), lines = 2, line = 11 })
+	Ui.text(raidEdge, Format.fill(RW.infoSub, { d = RD.daily, s = RD.sleighAt, name = sleighName }), 6, XmasWindow.RAIDSUB, w - 12, { color = C.dim, lines = 2, line = 11 })
+	local RY, BW = XmasWindow.RAIDY, XmasWindow.RAIDBTN
+	local raidMine = Ui.text(raidEdge, "", 6, XmasWindow.RAIDMINE, w - 12, { color = C.text })
+	local raidGo = {} -- 입장 단추 둘(크리스마스 동안만 켠다 — 아래 refresh)
+	for i, e in { { "raid", RW.enter }, { "raidParty", RW.enterParty } } do
+		local b = Ui.button(raidEdge, e[2], w - 6 - (BW + 4) * (3 - i) + 4, RY, BW, function()
+			if ctx.xmasDo then
+				local res = ctx.xmasDo(e[1])
+				if res and not res.ok then
+					note, noteTone = res.msg, C.red -- (들어갔으면 방에 들어서며 이 창이 닫힌다 — client/lune/boot.luau)
+				end
+			end
+			if view.refresh then
+				view.refresh()
+			end
+		end)
+		b.frame.Name = if i == 1 then "RaidSolo" else "RaidParty"
+		table.insert(raidGo, b)
+	end
 	-- 아래 줄: 「받기」 · 결과
 	local by = ry + XmasWindow.RAIDH + 8
 	local take = Ui.button(body, W.take, w - 90, by, 90, function()
@@ -112,6 +134,9 @@ function XmasWindow.build(body: Frame, ctx, w: number, _h: number)
 		end
 		holder = Ui.group(body, 0, K.h + 8, w, L.cardH, "Gifts")
 		local f = holder :: Frame
+		for _, b in raidGo do
+			b:setEnabled(v ~= nil and v.on == true)
+		end
 		if not v then
 			take:setEnabled(false)
 			noteText:set(note or "")

@@ -221,7 +221,9 @@ local function onAdmin(player, what: string, a: any, b: any, c: any)
 		return done(if what == "ckOn" then "이 캐릭터가 병아리 캐릭터가 됐다(시험)" elseif what == "ckDay" then ("병아리 출석 %d칸"):format(s.acct.ck.an) else "병아리 기록을 지웠다")
 	end
 	if what == "santa" then
-		return require(script.Parent.santaRaid).call(s, World.snowDeps()) -- 산타 레이드를 지금 맵에 부른다(2026-12-02 — 관리 창 「이벤트」 탭)
+		-- 산타 레이드에 지금 들어간다(날짜와 상관없이 · 혼자 · 마을에서 — 확인용: 보상은 진짜 · 2026-12-21 S829b. 그 전: 지금 마을에 산타를 불렀다)
+		local okS, whyS = World.santaEnter(s, false, true)
+		return { ok = okS, msg = if okS then "산타 레이드에 들어갔다" else (whyS or "들어가지 못했다") }
 	end
 	if what == "evdate" or what == "evreset" then
 		local r = World.eventPreview(s, what, a) -- 이벤트 미리 보기(2026-11-24 밤)

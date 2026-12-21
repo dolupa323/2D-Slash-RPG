@@ -162,7 +162,6 @@ local packets = {
 	SnowHit = { Kind = "Event", Direction = "ServerToClient", Doc = "마을 눈싸움: 눈덩이가 맞았다 — 장면, 맞은 사람의 번호, 맞은 자리 x, y, 피해, 던진 사람의 번호(같은 맵 모두에게 — 흰 눈가루 · 숫자 · 그 눈덩이를 거둔다)" },
 	SnowMatch = { Kind = "Event", Direction = "ServerToClient", Doc = "대형마을의 눈싸움 한 판(2026-12-01): 내 머리 위에 띄울 글(든 팀 · 점수), 팀(1 청 · 2 백)" },
 	YutState = { Kind = "Event", Direction = "ServerToClient", Doc = "윷놀이(2026-12-07 S670): 내가 앉은 판이 바뀌었다 — { id, host, phase(wait · play · end · closed), seats, st(규칙의 판), left(내 차례의 남은 초), close, ev(마지막 일), seq, counted }" },
-	Santa = { Kind = "Event", Direction = "ServerToClient", Doc = "산타 레이드(2026-12-02 — sim/santa.luau Santa.snap): 장면, 산타의 판 { id, ph, t, x, dir, y, from, to, hp, max } — 처음 들어설 때 · 바뀔 때 · 2초마다" },
 	SnowHave = { Kind = "Event", Direction = "ServerToClient", Doc = "마을 눈싸움: 내가 든 눈덩이의 수(뭉치거나 던진 뒤 · 맵을 옮기면 0) · 이번에 맞힌 누적 수(칭호까지 — 없으면 nil)" },
 	Act = { Kind = "Event", Direction = "ServerToClient", Doc = "다른 사람이 기술을 쓴다: 누구, 기술, 구간, x, y, 보는 쪽, 모은 단계(힘 모으기 — 없으면 0), 살라맨더의 강화판인가, 사출기의 모습(0 안 배움 · 1 켬 · 2 끔 — 무니의 모드, 2026-11-19)" },
 	PartyInfo = { Kind = "Event", Direction = "ServerToClient", Doc = "내 파티 { leader, members = { { id, name, class, level, hp, maxHp, shield, cut, scene } … } } — 파티가 없으면 members가 비어 있다" },

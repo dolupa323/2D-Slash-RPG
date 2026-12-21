@@ -536,7 +536,7 @@ function Room:stepMob(mob, heroes, dt: number, events)
 		end
 		return
 	elseif mob.state == "dead" then
-		if mob.t >= DEAD_TIME then
+		if mob.t >= (def.deadTime or DEAD_TIME) then -- (deadTime = 쓰러진 그림으로 더 오래 남는 몬스터 — 산타: 2026-12-21 S829b)
 			mob.state, mob.respawn = "gone", RULES.respawn
 			if mob.add or mob.wave or mob.fieldElite then -- 토벌의 물결의 몬스터 · 사냥터 정예도 다시 나오지 않는다(정예는 다시 every마리를 잡아야 나온다)
 				mob.away = true -- 불려 나온 졸개는 저절로 다시 나오지 않는다
@@ -1963,6 +1963,9 @@ function Room:damageMob(mob, dmg: number, fromX: number, byId: any): boolean
 	elseif mob.wing then
 		dmg = Wing.dmgIn(self, mob, dmg) -- 떨어져 휘청이면 더 받는다 · 솟은 동안 0(풀려난 검은 날개 — 2026-12-11 S719)
 	end
+	if mob.def.count then
+		dmg = if dmg > 0 then 1 else 0 -- 체력이 「맞은 횟수」인 몬스터(산타 레이드의 산타 — 2026-12-21 S829b · 공방 combat.js MOBS의 count): 어떤 타든 1(레벨 · 장비와 상관없다 — 화면의 피해 숫자는 그대로)
+	end
 	local took = math.min(dmg, mob.hp)
 	mob.hp = math.max(0, mob.hp - dmg)
 	mob.target, mob.aggro = byId, 5
@@ -2016,8 +2019,8 @@ function Room:damageMob(mob, dmg: number, fromX: number, byId: any): boolean
 		end
 		return true
 	end
-	if mob.boss then
-		return false -- 스토리 보스는 맞아도 하던 동작을 멈추지 않고 밀리지 않는다
+	if mob.boss or mob.def.firm then
+		return false -- 스토리 보스는 맞아도 하던 동작을 멈추지 않고 밀리지 않는다(firm = 산타 레이드의 산타도 — 2026-12-21 S829b)
 	end
 	-- 멈칫한다 · 조금 밀린다(폭탄병도 다른 몬스터처럼 맞으면 터뜨리던 것을 멈춘다)
 	mob.state, mob.t = "hit", 0
@@ -2206,7 +2209,7 @@ function Room:strike(hero, mob, dmg: number, fromX: number, mates, out, extra, l
 		local hitBy = mob.hitBy or {}
 		mob.hitBy = nil -- 다시 나오면 새로 센다
 		-- 잠수 방지 날파리(2026-10-28): 아무것도 주지 않는다(경험치 · 물건 · 퀘스트와 일일 의뢰의 숫자 · 업적 · 영혼 · 매크로 확인의 처치 수)
-		if mob.afk then
+		if mob.afk or mob.def.noLoot then -- (noLoot = 산타 레이드의 산타 — 2026-12-21 S829b: 몇 번이든 들어가 잡을 수 있어 선물은 서버 santaRaid.luau가 하루 횟수로 준다)
 			table.insert(out.kills, { mob = mob.id, kind = mob.kind, x = mob.x, y = mob.y, xp = 0, ups = 0, gains = {}, credit = {}, loot = {} })
 			return dead, dmg
 		end

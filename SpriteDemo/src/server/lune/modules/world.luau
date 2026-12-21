@@ -3269,6 +3269,9 @@ function World.stepRoom(key, room, dt: number)
 	if room.gb and World.gbossStep then
 		World.gbossStep(key, room, here) -- 길드 보스의 방(2026-11-24 저녁): 시간이 끝났으면 기록을 적고 들어온 자리로 돌려보낸다
 	end
+	if room.scene and room.scene.santa and World.santaStep and #here > 0 then
+		World.santaStep(key, room, here, dt) -- 산타 레이드의 방(2026-12-21 S829b — server santaRaid.luau): 쓰러뜨렸으면 선물 · 시간이 다 되면 밖으로
+	end
 	if #here > 0 then
 		local heroes = {}
 		local byId = {}
@@ -3682,6 +3685,9 @@ local GuildOps = require(script.Parent.guildOps).install(World, {
 	byUser = byUser, filtered = filtered, fire = fire, isBot = isBot, moveTo = moveTo, nearNpcId = nearNpcId, nextInst = nextInst, rooms = rooms, saveNow = saveNow,
 	sendBuffs = sendBuffs, sendSelf = sendSelf, sendWho = sendWho, sessions = sessions,
 })
+
+-- ---------- 산타 레이드(들어가서 잡는 레이드 — 2026-12-21 S829b) → server/lune/modules/santaRaid.luau: World.santaEnter · santaStep · santaOut을 붙인다 ----------
+require(script.Parent.santaRaid).install(World, { book = book, byUser = byUser, fire = fire, moveTo = moveTo, nextInst = nextInst, roomOf = roomOf, toRoom = toRoom })
 
 function World.start()
 	local Net = World.gated(Net) -- (이 함수 안의 Net.OnServer는 모두 문을 거친다)
@@ -4273,16 +4279,11 @@ function World.start()
 		task.spawn(World.addPlayer, player)
 	end
 	local saveT = 0
-	local santaT = 0 -- 산타 레이드(2026-12-02 — server santaRaid.luau): 0.2초마다 걷기 · 던지기 · 내려오고 날아가는 때
+	local santaT = 0 -- (0.2초마다 도는 것들의 시계 — 이름은 2026-12-02의 산타 레이드에서 왔다. 산타는 2026-12-21 S829b부터 방의 몬스터라 World.stepRoom이 돌린다)
 	RunService.Heartbeat:Connect(function(dt)
 		santaT += dt
 		if santaT >= 0.2 and World.snowDeps then
-			local d = math.min(santaT, 1)
 			santaT = 0
-			local okS, errS = pcall(require(script.Parent.santaRaid).step, World.snowDeps(), d, require(lune.sim.winter).clock())
-			if not okS then
-				warn("[santa] " .. tostring(errS))
-			end
 			if World.yutDeps then -- 윷놀이(2026-12-07 S670): 컴퓨터의 수 · 시간이 넘은 차례 · 끝난 판 닫기(0.2초마다)
 				local okY, errY = pcall(require(script.Parent.yutGame).step, World.yutDeps())
 				if not okY then

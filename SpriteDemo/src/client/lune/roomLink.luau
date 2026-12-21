@@ -83,13 +83,6 @@ function Ops.bind(Net, d)
 	require(script.Parent.snowFight).init(Net, function()
 		return state
 	end, Effects)
-	-- 산타 레이드(2026-12-02 — client/lune/santaView.luau): 산타의 판 · 산타가 던진 눈덩이(던진 사람 -1)면 던지는 자세
-	Net.OnClient("Santa", function(key, snap)
-		require(script.Parent.santaView).snap(key, snap)
-	end)
-	require(script.Parent.snowFight).onSantaThrow = function()
-		require(script.Parent.santaView).threw()
-	end
 	Net.OnClient("Heroes", function(key, list)
 		if key == state.sceneKey and state.others then
 			state.others:apply(list, state.now)

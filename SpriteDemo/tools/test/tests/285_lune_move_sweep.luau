@@ -797,13 +797,10 @@ local function boss(limit: number?)
 end
 
 local function santa()
+	-- 산타 레이드(2026-12-21 S829b — 들어가서 잡는 레이드: server/lune/modules/santaRaid.luau): 큰 마을에서 들어가 평소 스킬로 잡고, 쓰러뜨리면 마을로 돌아온다
 	local Santa = g.sreq("ReplicatedStorage/shared/lune/sim/santa")
-	local SantaRaid = g.sreq("ServerScriptService/server/lune/modules/santaRaid")
-	local keys = {}
-	for key in Santa.DATA.spots do
-		table.insert(keys, key)
-	end
-	table.sort(keys)
+	local SCENES2 = g.sreq("ReplicatedStorage/shared/lune/data/scenes.generated")
+	local keys = { "town", "ct" }
 	for n, key in keys do
 		if not mine(n) or not enter(key) then
 			continue
@@ -811,20 +808,27 @@ local function santa()
 		arrive()
 		visits += 1
 		rig.last = "산타 " .. key
-		expect(SantaRaid.call(session(), World.snowDeps()).ok, "산타를 부른다 " .. key)
+		local okIn, whyIn = World.santaEnter(session(), false, true)
+		expect(okIn, "산타 레이드에 들어간다 " .. key .. " — " .. tostring(whyIn))
+		go(1.5)
+		expect(SCENES2.base(session().scene) == Santa.DATA.scene, "산타의 방에 있다 " .. tostring(session().scene))
+		local roomKey = session().scene
 		for turn = 1, 60 do
-			local st = SantaRaid.rooms[key]
-			if not st or session().scene ~= key then
+			if session().scene ~= roomKey then
+				break
+			end
+			local room = World.room(roomKey)
+			local mob = room and Santa.mobOf(room) or nil
+			if not mob then
 				break
 			end
 			if turn == 40 then
-				st.hp = math.min(st.hp, 1)
+				mob.hp = math.min(mob.hp, 1)
 			end
-			local dir = if st.x < state.body.x then "left" else "right"
+			local dir = if mob.x < state.body.x then "left" else "right"
 			hold(dir, true)
-			go(math.clamp(math.abs(st.x - state.body.x) / 150, 0.05, 1))
+			go(math.clamp(math.abs(mob.x - state.body.x) / 150, 0.05, 1))
 			hold(dir, false)
-			tap("pickup", 0.9)
 			local n2 = pick(slots)
 			rig.key(n2, true)
 			go(0.2)
@@ -835,7 +839,8 @@ local function santa()
 				closeAll()
 			end
 		end
-		expect(SantaRaid.rooms[key] == nil or SantaRaid.rooms[key].hp <= 0, "산타가 쓰러져 떠난다 " .. key)
+		go(Santa.DATA.down + 3)
+		expect(SCENES2.base(session().scene) ~= Santa.DATA.scene, "쓰러뜨리면(또는 문으로) 방을 나와 있다 " .. tostring(session().scene))
 		canMove()
 	end
 end

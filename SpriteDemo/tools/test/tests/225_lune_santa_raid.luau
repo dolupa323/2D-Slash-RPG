@@ -1,54 +1,68 @@
--- 「달의 계승자」 — 산타 레이드(2026-12-02 사용자 "크리스마스 만들던거 마저만들자" — 12-01에 드린 안 ①: 마을에 산타가 정해진 시각에 내려오고, 모두가 함께 맞혀 쓰러뜨리면 선물).
+-- 「달의 계승자」 — 산타 레이드(2026-12-02 S578 → 2026-12-21 S829b: 들어가서 잡는 레이드 —
+--  사용자 「아니 마을에 뜨는 보스가 아니라 레이드로 입장해서 잡는 보스로 만들라는거야 일반스킬로 일반레이드하는」).
+--  sim/santa.luau · server/lune/modules/santaRaid.luau · sim/room.luau(count · firm · noLoot · deadTime) · 공방 design/winter.js WINTER.xmas.raid · design/combat.js MOBS.xm_santa · design/maps.js xm_santa
 --  보는 것:
---   ① 자료 · 때(크리스마스 동안 매시 15분 · 45분 · 10분) · 곳(트리가 있는 큰 마을 셋 · 내려오는 자리의 땅)
---   ② 한 판의 셈: 내려앉기 → 걷기(끝에서 돌아선다 · 화면의 walkAt이 서버와 같은 자리) → 던지기 → 맞혀야 하는 수(처음 맞힌 사람마다 늘어난다) → 쓰러짐 → 끝 / 시간이 다 되면 날아간다
---   ③ 서버: 판이 열리면 세 마을에 산타 · 모두에게 한 번 알림 · 눈덩이가 산타에 맞는다(server snowFight → santaRaid.land) · 쓰러뜨리면 선물(minHits · 하루 daily번) · 다섯 번째에 썰매 · 산타가 던진 눈덩이(체력 1 · 쓰러지지 않는다)
---   ④ 저장(acct.wn.sr) ⑤ 관리자의 「산타 부르기」 ⑥ 화면: 판을 받아 그린다(내려앉기 · 걷기 · 던지기 · 쓰러짐 · 체력 줄)
+--   ① 자료: 방 「산타의 눈밭」(쉬는 곳 · 파티마다 따로 · 나가는 문) · 산타 몬스터(맞은 횟수 · 멈칫하지 않음 · 드롭 없음 · 화면 위 막대) · 산타의 그림(지금 있는 걷기 · 던지기 · 쓰러짐) · 곡 · 썰매 · 굴림
+--   ② 셈: 체력 = 사람 수 x hits · 진짜 스킬 타 하나에 1(레벨 · 장비와 상관없이) · 눈덩이를 던진다 · 쓰러뜨리면 "down" → down초 뒤 "back" · 시간이 다 되면 "gone" → "back" · 다시 나오지 않는다
+--   ③ 서버: 입장(크리스마스 · 마을 · 혼자 / 같은 마을의 파티원 party명까지) · 선물(방의 모두 · 하루 daily번 · sleighAt번째에 썰매 · 가방이 차면 되돌림) · 돌아가는 자리 · 시간 초과
+--   ④ 저장(acct.wn.sr) · 크리스마스 창의 수
 local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
+local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
+local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
+local MUSIC = req("ReplicatedStorage/shared/lune/data/music.generated")
+local RIDE = req("ReplicatedStorage/shared/lune/data/ride.generated")
 local Santa = req("ReplicatedStorage/shared/lune/sim/santa")
-local Snow = req("ReplicatedStorage/shared/lune/sim/snowball")
 local Xmas = req("ReplicatedStorage/shared/lune/sim/xmas")
 local Winter = req("ReplicatedStorage/shared/lune/sim/winter")
 local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
-local P = req("ReplicatedStorage/shared/lune/sim/physics")
-local RIDE = req("ReplicatedStorage/shared/lune/data/ride.generated")
+local Party = req("ReplicatedStorage/shared/lune/sim/party")
+local Room = req("ReplicatedStorage/shared/lune/sim/room")
 local D = Santa.DATA
+local W = D.words
+local EVE = Xmas.FROM + 3600 -- 크리스마스 이브
+local HIT = COMBAT.skills.ax_combo.hits[1]
 
--- 크리스마스 이브의 15분(판이 막 열린 때)
-local EVE = Xmas.FROM + 15 * 60
+local function hero(id: number, lv: number)
+	local h = Hero.new(id, "axion")
+	Hero.setLevel(h, lv)
+	h.skills.ax_combo = 20
+	Hero.recalc(h)
+	h.alive, h.hp = true, h.maxHp
+	return h
+end
+-- 산타 앞에 서서 진짜 스킬 타 한 번(1차 보스기의 첫 타) → 맞은 타의 목록 · 쓰러뜨린 목록
+local function strike(room, h, mob)
+	h.x, h.y, h.dir = mob.x - 14, mob.y, 1
+	return room:skillHit(h, HIT, h.x, h.y, 1, 1, nil, "boss", "ax_combo")
+end
+local seq = 0
+local function newRoom()
+	seq += 1
+	local key = D.scene .. "#" .. seq
+	return Room.new(key, SCENES.scenes[key], Random.new(seq)), key
+end
 
--- ① 자료 · 때 · 곳
+-- ① 자료
 do
-	expect(D.len < D.every and D.off < D.every and D.land > 0 and D.down > 0, "판의 길이 · 시작 · 내려앉기 · 쓰러짐")
-	local id, age = Santa.slot(EVE)
-	expect(id ~= nil and age == 0, "크리스마스 이브 0시 15분에 판이 열린다")
-	eq(select(2, Santa.slot(EVE + D.len - 1)), D.len - 1, "10분 동안")
-	eq(Santa.slot(EVE + D.len), nil, "10분 뒤에는 닫힌다")
-	local id2 = Santa.slot(EVE + 30 * 60)
-	expect(id2 == id + 1, "30분 뒤(45분)에 다음 판")
-	eq(Santa.nextAt(EVE + D.len), EVE + 30 * 60, "다음 판의 때")
-	local n = 0
-	for key, sp in D.spots do
-		n += 1
-		local sc = SCENES.scenes[key]
-		expect(sc ~= nil and SCENES.homes[key] == true and not sc.indoor, "내려오는 곳은 마을(집 밖) " .. key)
-		expect(Snow.place(key), "그곳에서 눈싸움을 한다 " .. key)
-		expect(sp.from < sp.x and sp.x < sp.to, "트리 자리가 걷는 구간 안 " .. key)
-		-- 걷는 구간 내내 땅 위에 설 수 있다(몸이 막힌 칸에 끼지 않고 · 발밑 한 점 아래가 막혀 있거나 발판)
-		local bad = nil
-		for x = sp.from, sp.to, 4 do
-			local under = P.cell(sc, math.floor(x / 16), math.floor(sp.y / 16))
-			if P.solidBox(sc, x, sp.y) or (under ~= "#" and under ~= "=") then
-				bad = x
-				break
-			end
-		end
-		eq(bad, nil, "걷는 구간 내내 땅 위 " .. key)
-		eq(Santa.spot(key .. "#2"), sp, "파티마다의 방도 그 장면으로 본다 " .. key)
+	local sc = rawget(SCENES.scenes, D.scene)
+	expect(sc ~= nil, "방 " .. tostring(D.scene) .. "가 게임에 실렸다")
+	expect(sc.santa == true and sc.rest == true and sc.inst == "party", "산타의 방 · 쉬는 곳(사냥터가 아니다) · 파티마다 따로")
+	expect(not Room.huntRoom(sc), "사냥터로 치지 않는다(정예 · 이벤트 드롭 · 룬 드롭이 없다)")
+	expect(SCENES.scenes[D.scene .. "#7"] == sc, "번호가 붙은 방도 같은 장면")
+	expect(#sc.portals == 1 and sc.portals[1].to == "@home", "나가는 문 하나")
+	expect(#sc.mobs == 1 and sc.mobs[1].kind == D.mob, "몬스터는 산타 하나")
+	expect(sc.spawn.x < sc.mobs[1].x, "들어서는 자리는 산타의 왼쪽")
+	local def = COMBAT.mobs[D.mob]
+	expect(def ~= nil and def.count == true and def.firm == true and def.noLoot == true and def.bar == true, "산타: 맞은 횟수 · 멈칫하지 않음 · 드롭 없음 · 화면 위 막대")
+	expect(def.atk and def.atk.shot and def.atk.shot.ball == true and def.atk.mul <= 1, "눈덩이를 던진다(약하게)")
+	expect((def.deadTime or 0) >= D.down, "쓰러진 그림이 돌아갈 때까지 남는다")
+	local c = CHARS.chars[def.sprite]
+	expect(c ~= nil, "산타의 그림 " .. tostring(def.sprite))
+	for _, clip in { "idle", "run", "atk", "death" } do
+		expect(c and c.clips[clip] ~= nil and #c.clips[clip].frames > 0, "산타의 동작 " .. clip)
 	end
-	eq(n, 3, "큰 마을 셋(초승달 마을 · 은달 항구 · 백석 대광장)")
-	eq(Santa.spot("r1a1"), nil, "사냥터에는 내려오지 않는다")
-	expect(RIDE.mounts == nil or true, "(탈것 자료)")
+	eq(MUSIC.scene[D.scene], D.music, "산타의 방의 곡")
+	expect(MUSIC.tracks == nil or MUSIC.tracks[D.music] ~= nil, "그 곡이 실렸다")
 	local sleigh = nil
 	for _, m in RIDE.mounts or {} do
 		if m.id == D.sleigh then
@@ -61,284 +75,383 @@ do
 		w += e.w
 	end
 	expect(w > 0 and #D.roll >= 2, "선물의 굴림")
+	expect(D.hits >= 100 and D.party >= 2 and D.time > 60 and D.down > 0 and D.failBack > 0, "수(맞혀야 하는 수 · 사람 수 · 시간)")
+	for _, k in { "enter", "enterParty", "start", "down", "gone", "got", "capped", "full", "off", "noTown", "partyNone", "busy", "info", "infoSub", "mine" } do
+		expect(typeof(W[k]) == "string" and W[k] ~= "", "말 " .. k)
+	end
 end
 
--- ② 한 판의 셈
+-- ② 셈
 do
-	local sp = D.spots.ct
-	local st = Santa.new(1, "ct", sp)
-	expect(not Santa.open(st), "내려앉는 동안은 맞지 않는다")
-	eq(Santa.hit(st, 7), false, "(내려앉는 동안 맞힌 것은 세지 않는다)")
-	eq(st.hits[7], nil, "(세지 않았다)")
-	local ev = Santa.step(st, D.land, nil)
-	expect(table.find(ev, "walk") ~= nil and Santa.open(st), "내려앉은 뒤 걷는다 · 맞는다")
-	-- 걷기: 끝에서 돌아선다 · 화면의 walkAt이 서버의 걸음과 같다
-	local x0, d0 = st.x, st.dir
-	local throws = 0
-	for _ = 1, 200 do
-		for _, e in Santa.step(st, 0.1, 999) do
-			if e == "throw" then
-				throws += 1
+	eq(Santa.hits(1), D.hits, "혼자 = hits")
+	eq(Santa.hits(3), D.hits * 3, "셋 = hits x 3")
+	eq(Santa.hits(99), D.hits * D.party, "party명까지만 센다")
+	eq(Santa.hits(0), D.hits, "적어도 한 사람 몫")
+	local room = newRoom()
+	local mob = Santa.mobOf(room)
+	expect(mob ~= nil and mob.kind == D.mob, "방에 산타가 있다")
+	local R = Santa.setup(room, 2, 37)
+	eq(mob.maxHp, D.hits * 2, "둘이 들어가면 체력 = hits x 2")
+	eq(mob.hp, mob.maxHp, "가득")
+	eq(mob.lv, 37, "레벨 = 가장 낮은 사람")
+	expect(R == room.santa and R.state == "fight" and R.n == 2, "방의 판")
+	mob.state, mob.t = "idle", 0
+	-- 진짜 스킬 타: 레벨 200이 쳐도 · 레벨 10이 쳐도 타 하나에 1
+	local big, small = hero(1, 200), hero(2, 10)
+	local hp0 = mob.hp
+	local out = strike(room, big, mob)
+	expect(#out.hits >= 1, "스킬이 산타에 닿는다")
+	local nBig = 0
+	for _, e in out.hits do
+		if e.mob == mob.id then
+			nBig += 1
+		end
+	end
+	eq(hp0 - mob.hp, nBig, "Lv.200의 타 하나에 1")
+	expect(mob.state ~= "hit", "맞아도 멈칫하지 않는다(하던 동작 그대로)")
+	hp0 = mob.hp
+	out = strike(room, small, mob)
+	local nSmall = 0
+	for _, e in out.hits do
+		if e.mob == mob.id then
+			nSmall += 1
+		end
+	end
+	expect(nSmall >= 1 and hp0 - mob.hp == nSmall, "Lv.10의 타 하나에도 1")
+	-- 방이 도는 동안 눈덩이를 던진다(앞에 선 사람에게)
+	local shot = false
+	big.x, big.y = mob.x - 120, mob.y
+	mob.cd, mob.state, mob.t = 0, "idle", 0
+	for _ = 1, 600 do
+		for _, e in room:step({ [big.id] = big }, 1 / 30) do
+			if e.type == "shot" and e.kind == D.mob then
+				shot = true
 			end
 		end
-		expect(st.x >= sp.from - 0.01 and st.x <= sp.to + 0.01, "구간 밖으로 나가지 않는다")
-	end
-	local wx, wd = Santa.walkAt(x0, d0, sp.from, sp.to, 20)
-	expect(math.abs(wx - st.x) < 0.5 and wd == st.dir, ("화면의 걷기 = 서버의 걷기(%.1f / %.1f)"):format(wx, st.x))
-	eq(throws, math.floor(20 / D.throwEvery), "throwEvery초마다 던진다")
-	-- 맞혀야 하는 수: 처음 맞힌 사람마다 늘어난다
-	eq(st.max, D.hp.base, "처음에는 hp.base")
-	Santa.hit(st, 1)
-	eq(st.max, D.hp.base, "첫 사람은 그대로")
-	Santa.hit(st, 2)
-	eq(st.max, D.hp.base + D.hp.per, "둘째 사람이 맞히면 hp.per 늘어난다")
-	Santa.hit(st, 2)
-	eq(st.max, D.hp.base + D.hp.per, "같은 사람은 늘리지 않는다")
-	eq(st.hp, st.max - 3, "맞힌 만큼 준다")
-	local downed = false
-	local guard = 0
-	while not downed and guard < 2000 do
-		downed = Santa.hit(st, 1)
-		guard += 1
-	end
-	expect(downed and st.ph == "down" and not Santa.open(st), "다 맞히면 쓰러진다 · 더 맞지 않는다")
-	eq(st.hits[2], 2, "사람마다 맞힌 수")
-	ev = Santa.step(st, D.down, 999)
-	expect(table.find(ev, "over") ~= nil and st.ph == "over", "쓰러진 뒤 끝")
-	-- 시간이 다 되면 날아간다
-	local st2 = Santa.new(2, "ct", sp)
-	Santa.step(st2, D.land, 999)
-	ev = Santa.step(st2, 0.1, 0)
-	expect(table.find(ev, "flee") ~= nil and st2.ph == "flee" and not Santa.open(st2), "시간이 다 되면 날아간다(맞지 않는다)")
-	Santa.step(st2, D.flee, 0)
-	eq(st2.ph, "over", "날아간 뒤 끝")
-	-- hp.max
-	local st3 = Santa.new(3, "ct", sp)
-	Santa.step(st3, D.land, 999)
-	for i = 1, 200 do
-		Santa.hit(st3, 1000 + i)
-		if st3.ph ~= "walk" then
+		if shot then
 			break
 		end
 	end
-	expect(st3.max <= D.hp.max, "맞혀야 하는 수는 hp.max까지")
+	expect(shot, "산타가 눈덩이를 던진다")
+	expect(big.alive, "(눈덩이에 쓰러지지 않는다)")
+	-- 싸우는 동안은 일이 없다
+	eq(Santa.step(room, 0.2), nil, "싸우는 동안은 일이 없다")
+	-- 끝까지 맞혀 쓰러뜨린다 → 경험치 · 드롭 없음
+	local xp0, guard, kills = big.xp, 0, nil
+	while mob.hp > 0 and guard < 5000 do
+		mob.state = if mob.state == "dead" then mob.state else "idle"
+		local o = strike(room, big, mob)
+		if #o.kills > 0 then
+			kills = o.kills
+		end
+		guard += 1
+	end
+	expect(mob.hp <= 0 and mob.state == "dead", "맞혀야 하는 수를 다 맞히면 쓰러진다")
+	expect(kills ~= nil and kills[1].xp == 0 and #kills[1].loot == 0, "쓰러뜨려도 경험치 · 드롭이 없다(선물은 서버가 준다)")
+	eq(big.xp, xp0, "(경험치 그대로)")
+	eq(#room.drops, 0, "(땅에 떨어진 것 없음)")
+	eq(Santa.step(room, 0.2), "down", "쓰러뜨렸다 → down")
+	expect(mob.away == true, "다시 나오지 않는다")
+	eq(Santa.step(room, 0.2), nil, "한 번만 알린다")
+	-- 쓰러진 그림은 down초 동안 남는다
+	for _ = 1, math.floor((D.down - 1) * 10) do
+		room:step({ [big.id] = big }, 0.1)
+	end
+	eq(mob.state, "dead", "down초가 되기 전에는 쓰러진 그림 그대로")
+	local ev = nil
+	for _ = 1, math.ceil(D.down / 0.2) + 2 do
+		ev = ev or Santa.step(room, 0.2)
+	end
+	eq(ev, "back", "down초 뒤 밖으로")
+	eq(Santa.step(room, 0.2), nil, "밖으로도 한 번만")
+	for _ = 1, 400 do
+		room:step({ [big.id] = big }, 0.1)
+	end
+	expect(mob.state == "gone" and mob.hp <= 0, "40초가 지나도 다시 나오지 않는다")
+	-- 시간이 다 되면 날아간다
+	local room2 = newRoom()
+	local mob2 = Santa.mobOf(room2)
+	Santa.setup(room2, 1, 50)
+	eq(Santa.step(room2, D.time - 1), nil, "time초 전에는 그대로")
+	eq(Santa.step(room2, 1), "gone", "time초가 되면 날아간다")
+	expect(mob2.state == "gone" and mob2.away == true, "산타가 사라진다")
+	eq(Santa.step(room2, D.failBack - 0.1), nil, "failBack초 전")
+	eq(Santa.step(room2, 0.2), "back", "failBack초 뒤 밖으로")
+	-- 판이 없는 방(산타의 방이 아닌 곳)에서는 아무 일도 없다
+	eq(Santa.step({ mobs = {} }, 1), nil, "판이 없으면 아무 일도 없다")
 end
 
 -- ③ 서버
 do
 	local SR = req("ServerScriptService/server/lune/modules/santaRaid")
-	local SF = req("ServerScriptService/server/lune/modules/snowFight")
-	SR.rooms, SR.done, SR.told = {}, {}, nil
-	local at = EVE + 5
+	local at = EVE
+	local clockWas = Winter.clock
 	Winter.clock = function()
 		return at
 	end
-	local spot = D.spots.ct
-	local function session(id, x, scene)
-		local h = Hero.new(id, "axion")
-		h.alive, h.x, h.y, h.hp = true, x, spot.y, 50
-		return { player = { UserId = id }, scene = scene or "ct", hero = h, acct = { wn = Winter.new(), bm = { mounts = {}, pets = {} } } }
+	local book = Party.newBook()
+	local byUser, rooms, fired, moved, said, given = {}, {}, {}, {}, {}, {}
+	local inst = 0
+	local bagFull = false
+	local World = {}
+	World.moveGroup = function(group)
+		for _, g in group do
+			g[1].scene, g[1].hero.x, g[1].hero.y = g[2], g[3], g[4]
+			table.insert(moved, { s = g[1], to = g[2], x = g[3], y = g[4] })
+		end
 	end
-	local a = session(1, spot.x - 60)
-	local far = session(3, 100, "r1a1")
-	local sessions = { [a.player] = a, [far.player] = far }
-	local fired, room, given = {}, {}, {}
-	local deps = {
-		sessions = sessions,
-		now = true,
-		clock = function()
-			return at
-		end,
+	World.snowDeps = function()
+		return {
+			giveList = function(s, list)
+				if bagFull then
+					return false
+				end
+				table.insert(given, { s = s, list = list })
+				return true
+			end,
+		}
+	end
+	SR.install(World, {
+		book = book,
+		byUser = byUser,
 		fire = function(name, p, ...)
 			table.insert(fired, { name = name, p = p, args = { ... } })
 		end,
-		toRoom = function(scene, name, ...)
-			table.insert(room, { scene = scene, name = name, args = { ... } })
+		moveTo = function(s, to, x, y)
+			s.scene, s.hero.x, s.hero.y = to, x, y
+			table.insert(moved, { s = s, to = to, x = x, y = y })
 		end,
-		title = function() end,
-		giveList = function(s, list)
-			table.insert(given, { s = s, list = list })
-			for _, r in list do
-				if r.k == "mount" then
-					s.acct.bm.mounts[r.id] = true
-				end
-			end
-			return true
+		nextInst = function()
+			inst += 1
+			return inst
 		end,
-	}
-	local function count(list, name, p)
-		local n = 0
-		for _, f in list do
-			if f.name == name and (p == nil or f.p == p) then
-				n += 1
+		roomOf = function(key)
+			rooms[key] = rooms[key] or Room.new(key, SCENES.scenes[key], Random.new(inst + 100))
+			return rooms[key]
+		end,
+		toRoom = function(key, name, ...)
+			table.insert(said, { key = key, name = name, args = { ... } })
+		end,
+	})
+	expect(typeof(World.santaEnter) == "function" and typeof(World.santaStep) == "function" and typeof(World.santaOut) == "function", "World에 셋이 붙는다")
+	local function session(id: number, lv: number, scene: string?)
+		local h = hero(id, lv)
+		h.x, h.y = 200 + id, 176
+		local s = { player = { UserId = id }, scene = scene or "town", hero = h, acct = { wn = Winter.new(), bm = { mounts = {}, pets = {} } } }
+		byUser[id] = s
+		return s
+	end
+	local function here(key)
+		local list = {}
+		for _, s in byUser do
+			if s.scene == key then
+				table.insert(list, s)
 			end
 		end
-		return n
+		return list
 	end
-	-- 크리스마스 전에는 내려오지 않는다
-	local wasAt = at
-	at = Xmas.FROM - 3600 + 15 * 60
-	SR.step(deps, 0.2, at)
-	eq(next(SR.rooms), nil, "크리스마스 전에는 산타가 없다")
-	at = wasAt
-	SR.step(deps, 0.2, at)
-	local n = 0
-	for key in SR.rooms do
-		n += 1
-		expect(D.spots[key] ~= nil, "산타의 마을 " .. key)
+	local function megaTo(p)
+		local list = {}
+		for _, f in fired do
+			if f.name == "Megaphone" and f.p == p then
+				table.insert(list, f.args[1])
+			end
+		end
+		return list
 	end
-	eq(n, 3, "판이 열리면 세 마을에 산타")
-	eq(count(fired, "Megaphone", a.player), 1, "모두에게 한 번 알린다")
-	eq(count(fired, "Megaphone", far.player), 1, "(사냥터에 있는 사람에게도)")
-	expect(count(fired, "Santa", a.player) >= 1, "그 맵의 사람에게 판을 보낸다")
-	eq(count(fired, "Santa", far.player), 0, "다른 맵의 사람에게는 보내지 않는다")
-	SR.step(deps, 0.2, at)
-	eq(count(fired, "Megaphone", a.player), 1, "알림은 판마다 한 번")
-	-- 내려앉을 때까지
-	for _ = 1, math.ceil(D.land / 0.2) + 1 do
-		at += 0.2
-		SR.step(deps, 0.2, at)
+	-- 쓰러뜨린다(진짜 스킬 타로) → 방의 한 걸음
+	local function down(key, s)
+		local room = rooms[key]
+		local mob = Santa.mobOf(room)
+		local guard = 0
+		while mob.hp > 0 and guard < 5000 do
+			mob.state = if mob.state == "dead" then mob.state else "idle"
+			strike(room, s.hero, mob)
+			guard += 1
+		end
+		World.santaStep(key, room, here(key), 0.2)
+		return room
 	end
-	local st = SR.rooms.ct
-	expect(Santa.open(st), "내려앉아 걷는다")
-	-- 눈덩이가 산타에 맞는다(산타 앞 60도트에서 산타 쪽으로)
-	local function throwAt()
-		a.hero.x = st.x - 60
-		a.snowBalls, a.snowScene, a.snowThrowAt = 3, a.scene, nil
-		SF.on(a, "throw", 1, deps)
+	local function wait(key, sec: number)
+		for _ = 1, math.ceil(sec / 0.2) + 1 do
+			World.santaStep(key, rooms[key], here(key), 0.2)
+		end
 	end
-	local hp0 = st.hp
-	throwAt()
-	local SNOW = D.snow -- (눈덩이 한 번에 닳는 수 — 2026-12-21 S829: 1 → snow)
-	eq(st.hp, hp0 - SNOW, "눈덩이가 산타에 맞으면 snow만큼 준다")
-	eq(st.hits[1], SNOW, "맞힌 사람의 수")
-	expect(count(room, "SnowHit") >= 1, "맞은 자리에 눈가루")
-	-- 뒤에서 던지면(반대쪽으로) 맞지 않는다
-	a.hero.x = st.x - 60
-	a.snowBalls, a.snowScene, a.snowThrowAt = 3, a.scene, nil
-	SF.on(a, "throw", -1, deps)
-	eq(st.hp, hp0 - SNOW, "반대쪽으로 던지면 맞지 않는다")
-	-- 멀리서 던진 눈덩이(2026-12-02 전면 점검 — 그 전: 던질 때의 자리에서 10점 넘게 걸었으면 몸에 닿아도 버렸다)
-	SR.land(a, "ct", st.x - 20, st.x - D.hitW + 2, st.spot.y - 10, deps)
-	eq(st.hp, hp0 - SNOW * 2, "산타가 20점 걸었어도 눈덩이가 지금 몸에 닿으면 맞는다")
-	SR.land(a, "ct", st.x, st.x - D.hitW - SR.SLACK - 2, st.spot.y - 10, deps)
-	eq(st.hp, hp0 - SNOW * 2, "눈덩이가 닿은 자리가 몸 밖이면 맞지 않는다")
-	-- 스킬로도 때린다(2026-12-21 S829 — 사용자 「진짜 보스 레이드처럼 … 일반파티로 잡는 보스레이드처럼」): 스킬의 타가 산타의 몸에 닿으면 1 · 한 사람은 skill.every초에 한 번까지 · 레벨과 상관없다
-	do
-		local hpS, hitsS, snowHits = st.hp, st.hits[1], count(room, "SnowHit")
-		local hit = { box = { 0, 40, 30, 4 }, mul = 999, seg = 1, at = 0 } -- (앞 0 ~ 40 · 위 30 · 아래 4 — 세기 mul은 보지 않는다)
-		local foot = st.spot.y
-		SR.skill(a, "ct", hit, st.x - 30, foot, 1, deps, 100)
-		eq(st.hp, hpS - 1, "스킬의 타가 산타에 닿으면 1 닳는다(세기와 상관없이)")
-		eq(st.hits[1], hitsS + 1, "스킬로 맞힌 것도 그 사람의 맞힌 수")
-		eq(count(room, "SnowHit"), snowHits + 1, "스킬이 맞은 자리에도 알림")
-		SR.skill(a, "ct", hit, st.x - 30, foot, 1, deps, 100 + D.skill.every * 0.5)
-		eq(st.hp, hpS - 1, "skill.every초 안의 다음 타는 세지 않는다(여러 줄 스킬)")
-		SR.skill(a, "ct", hit, st.x - 30, foot, 1, deps, 100 + D.skill.every)
-		eq(st.hp, hpS - 2, "skill.every초가 지나면 다시 센다")
-		SR.skill(a, "ct", hit, st.x - 30, foot, -1, deps, 200)
-		eq(st.hp, hpS - 2, "반대쪽을 보고 쓴 스킬은 닿지 않는다")
-		SR.skill(a, "ct", hit, st.x - 30 - 40 - D.hitW - 2, foot, 1, deps, 300)
-		eq(st.hp, hpS - 2, "범위가 산타의 몸에 못 미치면 닿지 않는다")
-		SR.skill(a, "ct", hit, st.x - 30, foot - D.hitH - 6, 1, deps, 400)
-		eq(st.hp, hpS - 2, "산타의 머리 위를 지나가는 범위는 닿지 않는다")
-		SR.skill(a, "ct", { mul = 1 }, st.x - 30, foot, 1, deps, 500)
-		eq(st.hp, hpS - 2, "범위가 없는 타는 세지 않는다")
-		-- 다른 사람은 따로 센다(같은 때에 쳐도)
-		expect(Santa.skillOk(st, 777, 100) and not Santa.skillOk(st, 777, 100.1) and Santa.skillOk(st, 778, 100.1), "간격은 사람마다 따로")
-		expect(Santa.touches(st, st.x - 5, st.x + 5, foot - 10, foot) and not Santa.touches(st, st.x + D.hitW + 1, st.x + 60, foot - 10, foot), "Santa.touches = 몸(가로 hitW · 위로 hitH)과 겹치는가")
-	end
-	-- 끝까지 맞혀 쓰러뜨린다 → 선물
-	local guard = 0
-	while Santa.open(st) and guard < 500 do
-		throwAt()
-		guard += 1
-	end
-	eq(st.ph, "down", "끝까지 맞히면 쓰러진다")
-	eq(#given, 1, "쓰러뜨린 사람에게 선물 한 번")
-	local list = given[1].list
-	expect(list[1].k == "coin" and list[1].n == D.coin and #list == 2, "선물 = 눈꽃 + 굴림 하나")
+
+	local a = session(1, 120)
+	-- 들어갈 수 없는 때
+	at = Xmas.FROM - 3600
+	local ok, why = World.santaEnter(a, false, false)
+	expect(not ok and why == W.off, "크리스마스 전에는 「" .. W.off .. "」")
+	at = Xmas.END + 60
+	ok, why = World.santaEnter(a, false, false)
+	expect(not ok and why == W.off, "크리스마스 뒤에도 닫혀 있다")
+	at = EVE
+	a.scene = "r1a1"
+	ok, why = World.santaEnter(a, false, false)
+	expect(not ok and why == W.noTown, "사냥터에서는 「" .. W.noTown .. "」")
+	a.scene = "town"
+	a.hero.alive = false
+	ok, why = World.santaEnter(a, false, false)
+	expect(not ok and why == W.busy, "쓰러져 있으면 들어가지 못한다")
+	a.hero.alive = true
+	ok, why = World.santaEnter(a, true, false)
+	expect(not ok and why == W.partyNone, "파티가 없는데 「파티 입장」이면 「" .. W.partyNone .. "」")
+	eq(#moved, 0, "(들어가지 못한 동안 아무도 옮기지 않았다)")
+
+	-- 혼자 입장
+	local x0, y0 = a.hero.x, a.hero.y
+	ok, why = World.santaEnter(a, false, false)
+	expect(ok and why == nil, "크리스마스 · 마을이면 들어간다")
+	local key = a.scene
+	expect(string.find(key, "^" .. D.scene .. "#%d+$") ~= nil, "새 방 " .. tostring(key))
+	local room = rooms[key]
+	local mob = Santa.mobOf(room)
+	eq(mob.maxHp, D.hits, "혼자 = 체력 hits")
+	eq(mob.lv, 120, "산타의 레벨 = 그 사람의 레벨")
+	expect(a.santaBack and a.santaBack.scene == "town" and a.santaBack.x == x0 and a.santaBack.y == y0, "들어온 자리를 적어 둔다")
+	expect(a.hero.x == SCENES.scenes[key].spawn.x and a.hero.y == SCENES.scenes[key].spawn.y, "방의 시작 자리에 선다")
+	expect(#said == 1 and said[1].key == key and said[1].name == "Megaphone" and said[1].args[1] == W.start, "방에 「" .. W.start .. "」")
+	-- 쓰러뜨린다 → 선물
+	down(key, a)
+	eq(#given, 1, "쓰러뜨리면 선물 한 번")
+	expect(given[1].s == a and given[1].list[1].k == "coin" and given[1].list[1].n == D.coin and #given[1].list == 2, "선물 = 눈꽃 + 굴림 하나")
 	eq(a.acct.wn.sr.n, 1, "오늘 받은 수 1")
 	eq(a.acct.wn.sr.k, 1, "쓰러뜨린 수 1")
-	-- 쓰러짐 → 끝 → 같은 판에는 다시 내려오지 않는다
-	for _ = 1, math.ceil(D.down / 0.2) + 1 do
-		at += 0.2
-		SR.step(deps, 0.2, at)
+	expect(said[2] and said[2].args[1] == W.down, "방에 「" .. W.down .. "」")
+	World.santaStep(key, room, here(key), 0.2)
+	eq(#given, 1, "선물은 한 판에 한 번")
+	-- down초 뒤 들어온 자리로
+	wait(key, D.down)
+	expect(a.scene == "town" and a.hero.x == x0 and a.hero.y == y0, "down초 뒤 들어온 마을의 그 자리로")
+	eq(a.santaBack, nil, "(적어 둔 자리는 지운다)")
+
+	-- 하루 daily번
+	for i = 2, D.daily do
+		expect((World.santaEnter(a, false, false)), "다시 들어간다 " .. i)
+		down(a.scene, a)
+		wait(a.scene, D.down)
 	end
-	eq(SR.rooms.ct, nil, "쓰러진 뒤 치운다")
-	SR.step(deps, 0.2, at)
-	eq(SR.rooms.ct, nil, "같은 판에는 다시 내려오지 않는다")
-	-- 적게 맞힌 사람 · 하루의 수 · 다섯 번째에 썰매
-	local b = session(2, spot.x - 60)
-	sessions[b.player] = b
-	local wn = b.acct.wn
-	local ok, why = Santa.take(wn, D.minHits - 1, at)
-	expect(not ok and why == "few", "minHits번보다 적게 맞히면 선물이 없다")
-	for _ = 1, D.daily do
-		expect((Santa.take(wn, D.minHits, at)), "하루 daily번까지")
-	end
-	ok, why = Santa.take(wn, D.minHits, at)
-	expect(not ok and why == "capped", "하루 daily번 뒤에는 없다")
-	ok = Santa.take(wn, D.minHits, at + 86400)
-	expect(ok, "이튿날 다시")
-	eq(wn.sr.k, D.daily + 1, "쓰러뜨린 수는 날을 넘어 센다")
-	wn.sr.k = D.sleighAt - 1
-	expect(not Santa.sleighNow(wn), "sleighAt 전에는 썰매가 없다")
-	wn.sr.k = D.sleighAt
-	expect(Santa.sleighNow(wn), "sleighAt번째에 썰매")
-	expect(not Santa.sleighNow(wn), "썰매는 한 번")
-	Santa.undo(wn)
-	eq(wn.sr.k, D.sleighAt - 1, "가방이 차서 못 주면 되돌린다")
-	-- 서버 길로 썰매: 쓰러뜨린 수가 sleighAt - 1인 사람이 한 판을 더 쓰러뜨리면 선물에 탈것이 들어간다
-	sessions[b.player] = nil
-	a.acct.wn.sr = { d = Santa.day(at), n = 0, k = D.sleighAt - 1, sl = false }
-	SR.rooms, SR.done = {}, {}
-	at += 1800 - 30 -- (다음 판 — 45분)
-	at = Xmas.FROM + 45 * 60 + 5
+	eq(#given, D.daily, "하루 daily번까지 선물")
+	expect((World.santaEnter(a, false, false)), "횟수를 다 써도 들어갈 수는 있다")
+	local keyCap = a.scene
+	table.clear(fired)
+	down(keyCap, a)
+	eq(#given, D.daily, "daily번 뒤에는 선물이 없다")
+	expect(megaTo(a.player)[1] ~= nil and megaTo(a.player)[1] ~= "", "그 까닭을 알린다")
+	eq(a.acct.wn.sr.k, D.daily, "쓰러뜨린 수는 받은 판만 센다")
+	wait(keyCap, D.down)
+	-- 이튿날 다시 · sleighAt번째에 썰매
+	at = EVE + 86400
+	a.acct.wn.sr.k = D.sleighAt - 1
+	expect((World.santaEnter(a, false, false)), "이튿날 들어간다")
 	table.clear(given)
-	SR.step(deps, 0.2, at)
-	for _ = 1, math.ceil(D.land / 0.2) + 1 do
-		at += 0.2
-		SR.step(deps, 0.2, at)
-	end
-	st = SR.rooms.ct
-	guard = 0
-	while Santa.open(st) and guard < 500 do
-		throwAt()
-		guard += 1
-	end
-	eq(#given, 1, "다음 판의 선물")
+	down(a.scene, a)
 	local hasSleigh = false
-	for _, r in given[1].list do
+	for _, r in given[1] and given[1].list or {} do
 		if r.k == "mount" and r.id == D.sleigh then
 			hasSleigh = true
 		end
 	end
-	expect(hasSleigh and a.acct.bm.mounts[D.sleigh] == true, "다섯 번째에 「루돌프 썰매」")
-	-- 산타가 던진 눈덩이: 앞에 선 사람이 맞는다(체력 1 · 쓰러지지 않는다)
-	SR.rooms = {}
-	local st4 = SR.call and nil
-	local cst = Santa.new("t", "ct", spot)
-	cst.life, cst.snapT, cst.seen, cst.forced = 0, 0, {}, true
-	Santa.step(cst, D.land, 999)
-	cst.x, cst.dir = spot.x, 1
-	SR.rooms.ct = cst
-	a.hero.x, a.hero.hp = spot.x + 50, 1
+	expect(hasSleigh, "선물을 sleighAt번 받으면 썰매")
+	expect(a.acct.wn.sr.sl == true, "썰매를 받았다고 적는다")
+	wait(a.scene, D.down)
+	-- 가방이 차면 되돌린다
+	local nWas, kWas = a.acct.wn.sr.n, a.acct.wn.sr.k
+	bagFull = true
+	expect((World.santaEnter(a, false, false)), "(가방이 찬 채 들어간다)")
 	table.clear(fired)
-	cst.throwT = 0.01
-	SR.step(deps, 0.2, Xmas.FROM + 45 * 60 + 60)
-	expect(count(fired, "Hurt", a.player) == 1 and a.hero.hp == 1 and a.hero.alive, "산타가 던진 눈덩이에 맞는다(쓰러지지 않는다)")
-	-- 상점 안의 사람은 맞지 않는다(2026-12-02 전면 점검)
-	table.clear(fired)
-	a.shop = 1
-	cst.throwT = 0.01
-	SR.step(deps, 0.2, Xmas.FROM + 45 * 60 + 60)
-	eq(count(fired, "Hurt", a.player), 0, "상점 안의 사람은 산타의 눈덩이에 맞지 않는다")
-	a.shop = nil
-	_ = st4
+	down(a.scene, a)
+	expect(a.acct.wn.sr.n == nWas and a.acct.wn.sr.k == kWas, "가방이 차서 못 받으면 수를 되돌린다")
+	eq(megaTo(a.player)[1], W.full, "「" .. W.full .. "」")
+	bagFull = false
+	wait(a.scene, D.down)
+
+	-- 파티 입장: 같은 마을의 파티원만 · 체력 = 사람 수 x hits · 레벨 = 가장 낮은 사람
+	local b, c, d = session(2, 45), session(3, 180, "ct"), session(4, 90)
+	for _, s in { b, c, d } do
+		assert(Party.invite(book, 1, s.player.UserId, at))
+		assert(Party.accept(book, s.player.UserId, at))
+	end
+	d.hero.alive = false -- (쓰러져 있는 파티원은 데려가지 않는다)
+	table.clear(moved)
+	ok, why = World.santaEnter(a, true, false)
+	expect(ok, "파티 입장: " .. tostring(why))
+	local keyP = a.scene
+	expect(b.scene == keyP, "같은 마을의 파티원이 함께 들어간다")
+	expect(c.scene == "ct", "다른 맵의 파티원은 그대로")
+	expect(d.scene == "town", "쓰러져 있는 파티원은 그대로")
+	local mobP = Santa.mobOf(rooms[keyP])
+	eq(mobP.maxHp, D.hits * 2, "둘 = 체력 hits x 2")
+	eq(mobP.lv, 45, "산타의 레벨 = 가장 낮은 사람")
+	expect(a.hero.x ~= b.hero.x, "(겹쳐 서지 않는다)")
+	-- 둘이 함께 쓰러뜨린다 → 둘 다 선물(오늘의 수가 남은 사람만)
+	table.clear(given)
+	at = EVE + 86400 * 2 - 3600 * 12 -- (크리스마스 안의 다른 날 — a의 하루 수가 새로)
+	if not Xmas.on(at) then
+		at = EVE + 86400
+		a.acct.wn.sr.n = 0
+	end
+	down(keyP, b)
+	local got = {}
+	for _, g in given do
+		got[g.s] = true
+	end
+	expect(got[b] == true, "함께 있던 파티원도 선물")
+	expect(got[a] == true or a.acct.wn.sr.n >= D.daily, "들어간 사람도 선물(오늘의 수가 남았으면)")
+	wait(keyP, D.down)
+	expect(a.scene == "town" and b.scene == "town", "둘 다 마을로")
+
+	-- 사람 수는 party명까지
+	d.hero.alive = true
+	local extra = {}
+	for i = 1, D.party + 2 do
+		local s = session(100 + i, 60)
+		extra[i] = s
+	end
+	local book2 = Party.newBook()
+	_ = book2
+	-- (파티의 사람 수 한도는 sim/party.luau가 정한다 — 여기서는 들어간 수만 본다)
+	table.clear(moved)
+	expect((World.santaEnter(a, true, false)), "파티 입장(여럿)")
+	local nIn = 0
+	for _, s in byUser do
+		if s.scene == a.scene then
+			nIn += 1
+		end
+	end
+	expect(nIn >= 2 and nIn <= D.party, ("들어간 사람은 party명까지(%d)"):format(nIn))
+	eq(Santa.mobOf(rooms[a.scene]).maxHp, D.hits * nIn, "체력 = 들어간 사람 수 x hits")
+
+	-- 시간이 다 되면: 선물 없이 밖으로
+	local keyT = a.scene
+	table.clear(given)
+	table.clear(said)
+	World.santaStep(keyT, rooms[keyT], here(keyT), D.time + 1)
+	expect(said[1] and said[1].args[1] == W.gone, "방에 「" .. W.gone .. "」")
+	wait(keyT, D.failBack)
+	eq(#given, 0, "못 잡으면 선물이 없다")
+	expect(a.scene == "town", "밖으로")
+
+	-- 문으로 나갈 때 돌아가는 자리
+	a.santaBack = { scene = "town", x = 333, y = 176 }
+	local to, bx, by = World.santaOut(a)
+	expect(to == "town" and bx == 333 and by == 176, "문으로 나가면 들어온 자리")
+	a.santaBack = { scene = "r1a1", x = 10, y = 10 }
+	to, bx, by = World.santaOut(a)
+	expect(SCENES.homes[to] == true and bx == SCENES.scenes[to].spawn.x, "적어 둔 곳이 마을이 아니면 그 사람의 마을")
+	to = World.santaOut(a)
+	expect(SCENES.homes[to] == true, "적어 둔 것이 없어도 마을로")
+
+	-- 관리자의 확인(날짜와 상관없이)
+	at = Xmas.FROM - 86400 * 30
+	a.scene = "town"
+	ok = World.santaEnter(a, false, true)
+	expect(ok and string.find(a.scene, "^" .. D.scene .. "#") ~= nil, "관리자는 크리스마스 전에도 들어간다")
+	Winter.clock = clockWas
 end
 
--- ④ 저장
+-- ④ 저장 · 크리스마스 창
 do
 	local t = Winter.new()
 	Santa.rec(t)
@@ -349,60 +462,22 @@ do
 	expect(fresh.sr.k == 0 and fresh.sr.sl == false, "없으면 새 판")
 	local odd = Santa.unpack({ d = "x", n = -3, k = 1.5, sl = "y" })
 	expect(odd.d == -1 and odd.n == 0 and odd.k == 0 and odd.sl == false, "꼴이 이상하면 새 판")
-	-- 크리스마스 창의 판
 	local v = Xmas.view(t, Xmas.FROM + 60)
 	expect(v.raid ~= nil and v.raid.d == D.daily and v.raid.s == D.sleighAt and v.raid.k == 4, "크리스마스 창에 산타의 수")
-end
-
--- ⑤ 관리자의 「산타 부르기」
-do
-	local SR = req("ServerScriptService/server/lune/modules/santaRaid")
-	SR.rooms = {}
-	local room = {}
-	local deps = {
-		sessions = {},
-		fire = function() end,
-		toRoom = function(scene, name, ...)
-			table.insert(room, { scene = scene, name = name })
-		end,
-	}
-	local r = SR.call({ scene = "r1a1", player = { UserId = 1 } }, deps)
-	expect(not r.ok, "사냥터에는 부르지 못한다")
-	r = SR.call({ scene = "town", player = { UserId = 1 } }, deps)
-	expect(r.ok and SR.rooms.town ~= nil and SR.rooms.town.forced, "마을에 부른다(날짜와 상관없이)")
-	r = SR.call({ scene = "town", player = { UserId = 1 } }, deps)
-	expect(not r.ok, "이미 있으면 다시 부르지 못한다")
-	-- 부른 산타는 판의 때와 상관없이 len초 머문다
-	local st = SR.rooms.town
-	SR.step(deps, D.land + 0.1, Xmas.FROM - 86400 * 10)
-	expect(Santa.open(st), "크리스마스 전이어도 걷는다")
-	SR.step(deps, D.len, Xmas.FROM - 86400 * 10)
-	expect(st.ph == "flee" or st.ph == "over", "len초 뒤 날아간다")
-	SR.rooms = {}
-end
-
--- ⑥ 화면
-do
-	local V = req("Client/lune/santaView")
-	local sp = D.spots.ct
-	local snap = { id = "1", ph = "land", t = 0, x = sp.x, dir = 1, y = sp.y, from = sp.from, to = sp.to, hp = 30, max = 30 }
-	local x, y, _, clip = V.pose(snap, 0)
-	expect(x == sp.x and y < sp.y and clip == "walk", "내려앉기: 하늘에서")
-	x, y = V.pose(snap, D.land)
-	expect(math.abs(y - sp.y) < 0.01, "내려앉으면 땅")
-	snap.ph = "walk"
-	local x1 = V.pose(snap, 1)
-	expect(math.abs(x1 - (sp.x + D.speed)) < 0.01, "걷기: 1초에 speed점")
-	local _, _, _, c2 = V.pose(snap, 1, 0.2)
-	eq(c2, "throw", "던진 직후 던지는 자세")
-	local _, _, _, c3 = V.pose(snap, 1, 2)
-	eq(c3, "walk", "그 뒤 다시 걷기")
-	snap.ph = "down"
-	eq(select(4, V.pose(snap, 1)), "down", "쓰러짐")
-	snap.ph = "over"
-	eq(V.pose(snap, 0), nil, "끝나면 그리지 않는다")
-	local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
-	for _, art in { "amb_sr_walk", "amb_sr_throw", "amb_sr_down" } do
-		expect(CHARS.chars[art] ~= nil and CHARS.chars[art].clips.idle ~= nil, "산타의 그림 " .. art)
+	-- 하루의 수 · 썰매
+	local wn = Winter.new()
+	for _ = 1, D.daily do
+		expect((Santa.take(wn, EVE)), "하루 daily번까지")
 	end
+	local ok, why = Santa.take(wn, EVE)
+	expect(not ok and why == "capped", "daily번 뒤에는 없다")
+	expect((Santa.take(wn, EVE + 86400)), "이튿날 다시")
+	eq(wn.sr.k, D.daily + 1, "쓰러뜨린 수는 날을 넘어 센다")
+	wn.sr.k = D.sleighAt - 1
+	expect(not Santa.sleighNow(wn), "sleighAt 전에는 썰매가 없다")
+	wn.sr.k = D.sleighAt
+	expect(Santa.sleighNow(wn), "sleighAt번째에 썰매")
+	expect(not Santa.sleighNow(wn), "썰매는 한 번")
+	Santa.undo(wn)
+	eq(wn.sr.k, D.sleighAt - 1, "되돌리기")
 end

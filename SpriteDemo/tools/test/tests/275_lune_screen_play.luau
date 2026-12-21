@@ -964,13 +964,15 @@ function EP.cine()
 		end
 	end
 end
--- 산타 레이드 · 눈싸움(큰 마을)
+-- 산타 레이드(마을에서 들어간다 — 2026-12-21 S829b: 그 전에는 마을에 산타를 불렀다) · 눈싸움(큰 마을)
 function EP.santa()
 	rig.last = "산타"
 	if free() and session().hero.alive then
 		World.jump(rig.player, "town")
 		rig.run(2)
-		sreq("ServerScriptService/server/lune/modules/santaRaid").call(session(), World.snowDeps())
+		if rnd() < 0.5 then
+			World.santaEnter(session(), false, true) -- (날짜와 상관없이 · 혼자 — 관리 창의 「산타 레이드 입장」과 같은 길)
+		end
 		rig.run(1)
 		for _, o in OTHERS do
 			World.jump(o.p, "town")

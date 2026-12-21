@@ -1144,9 +1144,9 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 				{ text = "프리미엄 켜기", id = "wnPrem", w = 90, on = function() ask("wnPass", "prem") end },
 				{ text = "마지막 단계로", id = "wnMax", w = 90, on = function() ask("wnPass", "max") end },
 			})
-			-- 산타 레이드(2026-12-02 — sim/santa.luau · server santaRaid.luau): 지금 있는 마을(초승달 마을 · 은달 항구 · 백석 대광장)의 트리 곁에 산타를 바로 부른다(날짜와 상관없이 · 보상은 진짜)
+			-- 산타 레이드(2026-12-21 S829b — server santaRaid.luau World.santaEnter): 마을에서 누르면 산타의 눈밭에 바로 들어간다(날짜와 상관없이 · 혼자 · 보상은 진짜)
 			y = row(p, y, "산타 레이드", {
-				{ text = "산타 부르기", id = "santaCall", w = 90, on = function() ask("santa") end },
+				{ text = "산타 레이드 입장", id = "santaCall", w = 110, on = function() ask("santa") end },
 			})
 			-- 병아리 지원(2026-12-05 S649 — sim/chick.luau): 이 캐릭터를 병아리로(새 기록) · 출석 한 칸 · 기록 지우기
 			y = row(p, y, "병아리 지원", {

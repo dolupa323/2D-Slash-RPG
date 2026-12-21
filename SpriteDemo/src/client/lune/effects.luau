@@ -310,6 +310,15 @@ function Effects:addShot(s, now: number)
 		self.shots[s.id] = { sprite = sprite, clip = def.atk.shot.clip, x = s.x, y = s.y, dir = s.dir, speed = s.speed, born = now, range = s.range }
 		return
 	end
+	if def and def.atk.shot and def.atk.shot.ball then
+		-- 둥근 눈덩이(산타 레이드의 산타 — 2026-12-21 S829b · 공방 combat.js의 shot.ball): 마을 눈싸움의 눈덩이와 같은 모양을 조금 크게(4점 · 밑에 그늘 한 줄)
+		local ball = Kit.box(self.layer, 0, 0, 4, 4, SNOW.white)
+		ball.Name = "SnowShot"
+		ball.ZIndex = 8
+		Kit.box(ball, 0, 3, 4, 1, SNOW.shade).ZIndex = 8
+		self.shots[s.id] = { frame = ball, ox = 2, oy = 2, x = s.x, y = s.y, dir = s.dir, speed = s.speed, born = now, range = s.range }
+		return
+	end
 	local frame = Kit.box(self.layer, 0, 0, 7, 1, C.white)
 	frame.Name = "Arrow"
 	frame.ZIndex = 8
@@ -635,7 +644,7 @@ function Effects:update(now: number, dt: number)
 			if s.sprite then
 				s.sprite:set(s.clip, Sprite.frameAt(s.sprite.char, s.clip, now - s.born, false), x, s.y, s.dir)
 			else
-				s.frame.Position = UDim2.fromOffset(math.floor(x - 3 + 0.5), math.floor(s.y))
+				s.frame.Position = UDim2.fromOffset(math.floor(x - (s.ox or 3) + 0.5), math.floor(s.y - (s.oy or 0))) -- (ox · oy = 둥근 눈덩이의 가운데 — S829b)
 			end
 		end
 	end
