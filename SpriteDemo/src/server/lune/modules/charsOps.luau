@@ -240,10 +240,6 @@ local function onCharsInner(player, action: string, a: any, b: any, burn: any) -
 		if CashServer.unstick(s, hero) > 0 then
 			saveAccount(s)
 		end
-		-- 대상에서 빠진 스킬의 룬(2026-12-22 S836 — 묶기 스킬 「수정 감옥」 · 「저승 사슬」: 피해가 없어 효과가 없던 룬)은 그 직업의 다른 스킬의 룬으로(가방 · 창고 · 낀 것 — sim/gem.luau) → 곧바로 저장
-		if require(lune.sim.gem).fixGone(hero) > 0 then
-			saveAccount(s)
-		end
 		task.spawn(function() -- 영구 게임 패스(경험치 · 드롭률 1.25배 — 2026-10-22): 로블록스에 물어 이 캐릭터에 얹는다(묻는 동안 들어서는 것을 기다리지 않게)
 			if CashServer.applyPasses(s) and s.hero == hero then
 				sendSelf(s)

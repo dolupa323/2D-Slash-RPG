@@ -160,8 +160,8 @@ do
 		else
 			expect(p.time > 0.2 and p.time < (if def.type == "awaken" then 4 else 3), ("쓰는 시간이 말이 된다 %s %.2f"):format(id, p.time)) -- (각성기는 동작 둘 ~ 셋을 잇는다 — 2026-11-14)
 		end
-		if def.type == "bind" or def.type == "heal" or def.type == "move" then
-			eq(p.measured, 0, "묶기 · 회복 · 이동기(연쇄 순보 — 2026-10-24)는 피해가 없다 " .. id)
+		if def.type == "heal" or def.type == "move" then -- (묶기는 2026-12-22 S837부터 묶는 순간 한 타를 친다 — 아래 6)의 저승 사슬 · 수정 감옥)
+			eq(p.measured, 0, "회복 · 이동기(연쇄 순보 — 2026-10-24)는 피해가 없다 " .. id)
 		else
 			expect(p.measured > 0, "붙어 있는 적이 맞는다 " .. id)
 		end
@@ -445,9 +445,14 @@ do
 		end)
 		room3.caster.dry = false
 	end
+	-- (2026-12-22 S837 사용자 "기댓값상 바인드도 들어가는게 맞잖아 그럼 빼는게아니라 바인드스킬에 데미지를넣어": 묶는 순간 한 타 — 묶이지 않는 적(다시 묶이지 않는 동안)도 맞는다)
+	local hp3, farHp3 = foe3.hp, far3.hp
 	cast3()
 	near(foe3.bind, 10, 0.2, "저승 사슬: 10초 묶인다")
 	eq(far3.bind or 0, 0, "멀리 있는 적은 묶이지 않는다")
+	local dmg3 = hp3 - foe3.hp
+	expect(dmg3 > 0, ("저승 사슬: 묶는 순간 피해를 준다(%d)"):format(dmg3))
+	eq(far3.hp, farHp3, "멀리 있는 적은 맞지 않는다")
 	near(foe3.bindImm, 10 + COMBAT.castRule.bindImm, 0.2, "묶인 시간 + 90초 동안 다시 묶이지 않는다")
 	local row = nil
 	for _, s in room3:snapshot() do
@@ -471,8 +476,10 @@ do
 	room3:step({}, 5.2)
 	eq(foe3.bind, 0, "10초 뒤에 풀린다")
 	foe3.x = 380
+	local hp3b = foe3.hp
 	cast3()
 	eq(foe3.bind, 0, "풀린 뒤 90초 동안은 다시 묶이지 않는다")
+	expect(hp3b - foe3.hp > 0, "묶이지 않는 동안에도 피해는 들어간다")
 	room3:step({}, 91)
 	foe3.x, foe3.state = 380, "idle"
 	cast3()
@@ -483,12 +490,25 @@ do
 	local room4, foe4 = arena(34)
 	foe4.x = 380
 	room4.caster.dry = true
+	local hp4 = foe4.hp
 	room4.caster:dryCast(m, "mn_prison", 0, function()
 		room4.time += SUB
 		room4.caster:sub(SUB)
 	end)
 	near(foe4.bind, 10, 0.2, "수정 감옥: 10초 묶인다")
 	eq(foe4.bindKind, "crystal", "수정에 가둔다")
+	expect(hp4 - foe4.hp > 0, ("수정 감옥: 가두는 순간 피해를 준다(%d)"):format(hp4 - foe4.hp))
+	-- 스킬 창의 %: 피해가 있으니 「지금 Lv.n」 줄에 %가 나온다 · 세기는 설계의 묶기 몫(rate x (쓰는 시간 + cdTime) x 스킬 레벨의 세기)
+	local SkillDamage = req("ReplicatedStorage/shared/lune/ui/skillDamage")
+	for _, id in { "mn_prison", "rp_chains" } do
+		local def = COMBAT.cast[id]
+		local d1, d15 = SkillDamage.cast(id, 1), SkillDamage.cast(id, def.max)
+		expect(d1 ~= nil and d15 ~= nil and d15.pct > d1.pct and d1.pct > 100, ("%s: 스킬 창에 %% 피해가 나온다(Lv.1 %s%% → Lv.%d %s%%)"):format(id, d1 and tostring(math.floor(d1.pct + 0.5)) or "-", def.max, d15 and tostring(math.floor(d15.pct + 0.5)) or "-"))
+		local p = Caster.profile(id, 0)
+		expect(d15 ~= nil and math.abs(d15.pct - def.rate * (p.time + def.cdTime) * 100) < 1, id .. ": 마스터의 % = 설계의 rate x (쓰는 시간 + cdTime)")
+		expect(SkillDamage.castText(id, def.max) ~= nil, id .. ": 스킬 창의 피해 글")
+		print(("[S837] %s 스킬 창: Lv.1 %.0f%% · Lv.%d %.0f%% · 쓰는 시간 %.2f초 · %d줄 — %s"):format(id, d1.pct, def.max, d15.pct, p.time, d15.n, tostring(SkillDamage.castText(id, def.max))))
+	end
 end
 
 -- ---- 7) 순간이동: 서버도 그 자리로 옮겨 적는다(섬영 — 가까운 적의 뒤 · 2026-10-31 동작이 없는 기술: 누른 순간 옮기고 0.03초 뒤 벤다) ----

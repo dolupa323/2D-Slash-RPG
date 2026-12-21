@@ -291,7 +291,7 @@ local function kitOf(h)
 			local def = COMBAT.cast[id]
 			if def.type == "boss" and def.job > bestJob then
 				bestJob, plan.filler = def.job, id
-			elseif (def.type == "attack" or def.type == "nuke") and def.cd > 0 then
+			elseif (def.type == "attack" or def.type == "nuke" or (RAID_BIND and def.type == "bind")) and def.cd > 0 then -- (LUNE_RAID_BIND=1 — 묶기 스킬도 쿨타임마다: S837부터 한 타를 친다 · 기본 손(딜 기준)은 쓰지 않는다)
 				table.insert(plan.attacks, id)
 			elseif def.type == "awaken" then
 				plan.awaken = id
@@ -360,7 +360,7 @@ function Hand:castable(now: number)
 		if not def or (k ~= "cast" and k ~= "first") then
 			continue
 		end
-		if def.type ~= "mob" and def.type ~= "boss" and def.type ~= "attack" and def.type ~= "nuke" then
+		if def.type ~= "mob" and def.type ~= "boss" and def.type ~= "attack" and def.type ~= "nuke" and not (RAID_BIND and def.type == "bind") then
 			continue
 		end
 		local ready = if k == "first" then not (self.s.cds and self.s.cds[id] and now < self.s.cds[id]) else (h.cds[id] or 0) <= now or Kit.noCd(h, def.type) -- (잘하는 손 — 사신 각성: 어디서나 2026-11-10)

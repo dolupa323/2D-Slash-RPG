@@ -997,6 +997,8 @@ local more = {
 	{ id = "rp_chains", key = "B", shot = 1.0, segs = { { clip = "slash", fps = 14, ev = { [5] = function(g) -- 저승의 기운이 사슬처럼 휘감아 묶는다
 		g.shake(3, 0.15)
 		g.fx.ring(g.x, g.y, 6, 150, g.tone, { squash = 0.12, life = 0.45 })
+		-- 휘감는 순간 한 타(2026-12-22 S837 사용자: "기댓값상 바인드도 들어가는게 맞잖아 그럼 빼는게아니라 바인드스킬에 데미지를넣어" — 세기는 설계의 묶기 몫 · 묶이지 않는 적도 맞는다)
+		g.hitAt(g.x, g.y + 34, 150, 74, 10, { stop = 0.06 }) -- (묶는 범위와 같은 상자: 양옆 150 · 위아래 40 — 몸이 큰 우두머리 · 맞는 곳이 따로 있는 보스(용암 거인의 팔)는 그 상자로 잰다)
 		for _, m in g.mobs() do
 			if abs((m.aimX or m.x) - g.x) < 150 and abs(m.y - g.y) < 40 and g.bind(m, 10, "coil") then
 				bindCast(g, m)

@@ -362,8 +362,7 @@ return {
 		max = 10,
 		slots = 11,
 		pct = { 3, 6, 9, 12, 15, 18, 21, 24, 30, 40 },
-		types = { "mob", "boss", "attack", "nuke", "awaken", "summon", "install" },
-		gone = { "rp_chains", "mn_prison" },
+		types = { "mob", "boss", "attack", "nuke", "awaken", "summon", "install", "bind" },
 		fuse = 3,
 		reroll = { 50000, 60000, 70000, 140000, 210000, 420000, 630000, 1050000, 1470000, 2380000 },
 		drop = {

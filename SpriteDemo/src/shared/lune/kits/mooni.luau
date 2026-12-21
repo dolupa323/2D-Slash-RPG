@@ -1076,6 +1076,9 @@ local skills = {
 	{ id = "mn_prison", key = "B", shot = 1.2, segs = { { clip = "heal", fps = 20, ev = { [10] = function(g) -- 적을 수정 속에 가둔다: 육각 테가 조여 들고 → 발밑에서 수정이 솟아 몸을 삼키고 → 다 닫히면 별빛이 튄다
 		local tone = g.tone
 		g.shake(3, 0.15)
+		-- 가두는 순간 한 타(2026-12-22 S837 사용자: "기댓값상 바인드도 들어가는게 맞잖아 그럼 빼는게아니라 바인드스킬에 데미지를넣어"):
+		--  세기는 설계의 묶기 몫(공방 design/combat.js CASTRULE.share.bind — combat.generated의 rate · cdTime)이 그대로 정한다. 묶이지 않는 적(다시 묶이지 않는 동안의 우두머리)도 맞는다
+		g.hitAt(g.x, g.y + 34, 150, 74, 10, { stop = 0.06 }) -- (묶는 범위와 같은 상자: 양옆 150 · 위아래 40 — 몸이 큰 우두머리 · 맞는 곳이 따로 있는 보스(용암 거인의 팔)는 그 상자로 잰다)
 		for _, m in g.mobs() do
 			if abs((m.aimX or m.x) - g.x) < 150 and abs(m.y - g.y) < 40 and g.bind(m, 10, "crystal") then
 				m.prison = true

@@ -343,126 +343,16 @@ eq(Gem.unpackRow({ "gem", 99, 1, 0, "riven", 0, 0, "rv_kill" }), nil, "레벨이
 eq(Gem.unpackRow({ "gem", 3, 1, 0, "nobody", 0, 0, "rv_kill" }), nil, "없는 직업의 줄은 버린다")
 expect(Gem.unpackRow({ "gem", 3, 1, 0, "riven", 0, 0, "gone_skill" }) ~= nil, "없어진 스킬의 룬도 잃지 않는다(효과만 없다)")
 
--- ⑧-2 묶기 스킬은 룬 대상이 아니다(2026-12-22 S836 사용자: "수정감옥 데미지 증가 룬에 뜨는데 수정감옥 쓸때 데미지 출력이 안되는데 … 룬에 들어가면 안되는건데 넣은거야?" — 네: 피해가 없는 스킬이다)
---  · 새로 나오지 않는다(떨어짐 · 옵션 변경) · 이미 가진 것(가방 · 창고 · 낀 것)은 들어올 때 그 직업의 다른 스킬의 룬으로(레벨 · 잠금 그대로) · 룬 상세에 「보스 피해 몫」 줄이 없다
+-- ⑧-2 묶기 스킬(수정 감옥 · 저승 사슬)의 룬(2026-12-22 S836 · S837): 묶는 순간 한 타를 치므로(시험 21) 그 룬은 그 타에 곱해진다 · 룬 상세에 「보스 피해 몫」 줄은 없다
 do
-	local CL = req("ReplicatedStorage/shared/lune/data/classes.generated")
-	local binds = 0
-	for class, c in CL.classes do
-		for _, tier in c.tiers or {} do
-			for _, sk in tier.skills or {} do
-				if sk["type"] == "bind" then
-					binds += 1
-					expect(not Gem.fits(class, sk.id), ("%s의 묶기 스킬 %s는 룬 대상이 아니다"):format(class, sk.name))
-					expect(Gem.skillName(sk.id) == sk.name, ("대상이 아니어도 이름은 나온다(%s) — 경매장에 남은 룬"):format(sk.name))
-				end
-			end
-		end
-	end
-	expect(binds >= 2, "묶기 스킬(수정 감옥 · 저승 사슬)을 봤다")
-	expect(not Gem.fits("mooni", "mn_prison") and not Gem.fits("reaper", "rp_chains"), "수정 감옥 · 저승 사슬은 룬 대상이 아니다")
-	local rng = Random.new(7)
-	for _ = 1, 400 do
-		local g1, g2 = Gem.rollSkill(rng, "mooni"), Gem.rollSkill(rng, "reaper")
-		expect(g1 ~= "mn_prison" and g2 ~= "rp_chains", "굴려도 나오지 않는다")
-	end
-	-- 이미 가진 것: 가방 둘(하나는 잠금) · 창고 하나 · 낀 것 하나 + 멀쩡한 룬 하나(그대로)
+	expect(Gem.fits("mooni", "mn_prison") and Gem.fits("reaper", "rp_chains"), "수정 감옥 · 저승 사슬은 룬 대상이다")
 	local m = Hero.new(1, "mooni")
 	m.level, m.job = 150, 4
-	local okSkill = Gem.skills("mooni")[1]
-	local a1, a2, a3, a4, keep = Gem.make("mooni", "mn_prison", 3), Gem.make("mooni", "mn_prison", 7), Gem.make("mooni", "mn_prison", 5), Gem.make("mooni", "mn_prison", 10), Gem.make("mooni", okSkill, 4)
-	a2.lock = true
-	local other = Gem.make("reaper", "rp_chains", 2) -- (다른 직업의 룬도 — 그 룬의 직업의 스킬로)
-	for _, it in { a1, a2, a3, keep, other } do
-		expect(Bag.add(m, it) ~= nil, "가방에 넣는다")
-	end
-	local at3 = nil
-	for i = 1, Bag.size(m) do
-		if m.gear[i] == a3 then
-			at3 = i
-		end
-	end
-	expect(Bag.storeIn(m, "gear", at3), "하나는 창고에")
-	m.gems = m.gems or table.create(Gem.SLOTS, false)
-	a4.id = m.nextItem
-	m.nextItem += 1
-	m.gems[2] = a4
+	m.gems = table.create(Gem.SLOTS, false)
+	m.gems[1] = Gem.make("mooni", "mn_prison", 10)
 	Gem.refresh(m)
-	expect(m.gemFx == nil, "수정 감옥의 룬은 껴도 효과가 없다(대상이 아니다)")
-	-- 저장했다 읽은 뒤(실제 길 — 캐릭터로 들어올 때 서버가 Gem.fixGone을 부른다)
-	local m2 = Hero.unpack(1, Hero.pack(m))
-	local before = { gear = 0, store = 0, gems = 0, lv = 0 }
-	local function count(hh, into)
-		for _, it in hh.gear do
-			if Gem.is(it) then
-				into.gear += 1
-				into.lv += it.lv
-			end
-		end
-		for _, it in hh.store.gear do
-			if Gem.is(it) then
-				into.store += 1
-				into.lv += it.lv
-			end
-		end
-		for _, it in hh.gems do
-			if Gem.is(it) then
-				into.gems += 1
-				into.lv += it.lv
-			end
-		end
-	end
-	count(m2, before)
-	eq(Gem.fixGone(m2), 5, "빠진 스킬의 룬 다섯(가방 셋 · 창고 하나 · 낀 것 하나)을 바꿨다")
-	local after = { gear = 0, store = 0, gems = 0, lv = 0 }
-	count(m2, after)
-	expect(after.gear == before.gear and after.store == before.store and after.gems == before.gems and after.lv == before.lv, "룬의 수 · 레벨의 합은 그대로(가진 것이 줄지 않는다)")
-	eq(after.gear + after.store + after.gems, 6, "룬 여섯 그대로")
-	local locks, kept = 0, false
-	local function check(it)
-		if Gem.is(it) then
-			expect(Gem.fits(it.who, it.g), ("바꾼 뒤: %s의 %s = 그 직업의 룬 대상 스킬"):format(it.who, tostring(it.g)))
-			if it.lock then
-				locks += 1
-				eq(it.lv, 7, "잠근 룬은 잠긴 채 · 레벨 그대로")
-			end
-			if it.lv == 4 then
-				kept = it.g == okSkill
-			end
-		end
-	end
-	for _, it in m2.gear do
-		check(it)
-	end
-	for _, it in m2.store.gear do
-		check(it)
-	end
-	for _, it in m2.gems do
-		check(it)
-	end
-	eq(locks, 1, "잠금 하나 그대로")
-	expect(kept, "멀쩡한 룬은 건드리지 않는다")
-	expect(Gem.is(m2.gems[2]) and m2.gems[2].lv == 10 and m2.gemFx ~= nil and m2.gemFx[m2.gems[2].g] == Gem.pct(10), "낀 Lv.10 룬은 그 칸에 그대로 · 이제 효과가 있다")
-	eq(Gem.fixGone(m2), 0, "다시 불러도 더 바꾸지 않는다")
-	local m3 = Hero.unpack(1, Hero.pack(m))
-	Gem.fixGone(m3)
-	local function sig(hh)
-		local t = {}
-		for _, it in hh.gear do
-			if Gem.is(it) then
-				table.insert(t, it.g .. it.lv)
-			end
-		end
-		for _, it in hh.gems do
-			if Gem.is(it) then
-				table.insert(t, it.g .. it.lv)
-			end
-		end
-		return table.concat(t, ",")
-	end
-	eq(sig(m3), sig(m2), "같은 저장을 다시 읽으면 같은 스킬로 바뀐다(저장이 실패해 다시 읽어도 같다)")
-	-- 룬 상세(가방 · 장비 창 · 경매장이 같이 쓴다): 「보스 피해 몫」 줄이 없다
-	expect(GD.words.shareHead == nil, "「보스 피해 몫」 글이 설계에 없다")
+	expect(math.abs(Room.gemMul({ noteSkill = "mn_prison" }, m) - (1 + GD.pct[10] / 100)) < 1e-9, "수정 감옥의 Lv.10 룬 = 그 타의 피해 x 1.4")
+	expect(GD.words.shareHead == nil, "「보스 피해 몫」 글이 설계에 없다(S836)")
 end
 
 -- ⑨ 경매장

@@ -10707,5 +10707,7 @@ return {
 		["#초 동안 나와 있는 소환수가 모두 하나로 합쳐져 싸운다. 합쳐진 소환수는 그 소환수들의 공격을 모두 쓰고 더 세다. 다시 쓰기 #초."] = "For #s every summon that is out merges into one. The merged summon uses all of their attacks and hits harder. Cooldown #s.",
 		["합쳐진 소환수의 데미지 +#% · 각성기의 데미지 +#% — #초 · 다시 쓰기 #초"] = "Merged summon DMG +#% · Awakening DMG +#% — #s · Cooldown #s",
 		["달빛을 딛고 앞으로 빠르게 미끄러진다. 이동만 한다."] = "Slides forward fast on moonlight. Movement only.",
+		["저승의 기운이 사슬처럼 휘감아 양옆 #도트 안의 적에게 피해를 주고 #초 동안 꼼짝 못 하게 묶는다(우두머리도 묶인다). 다시 쓰기 #초."] = "Nether energy coils like chains, damaging enemies within # dots on both sides and binding them for #s (works on bosses too). Cooldown: #s.",
+		["양옆 #도트 안의 적을 수정 속에 가둬 피해를 주고 #초 동안 꼼짝 못 하게 한다(우두머리도 묶인다). 다시 쓰기 #초."] = "Traps enemies within # dots on both sides in crystal, damaging and immobilizing them for #s (works on bosses too). Cooldown: #s.",
 	},
 }

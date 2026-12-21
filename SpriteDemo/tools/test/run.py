@@ -156,6 +156,8 @@ def bundle(only=None, out=None):
     # LUNE_RAID_ECRIT=1: every hit takes the crit expectation instead of a roll (short windows do not swing with luck, 2026-12-12)
     parts.append('RAID_ECRIT = %s' % ('true' if os.environ.get('LUNE_RAID_ECRIT') else 'nil'))
     # LUNE_RAID_GEM=10 (or 10,-rp_hour): the measured hero wears runes of that level on the skills with the highest share of its job (up to the slot count), minus the listed skills (2026-12-22 S833 Reaper's Hour rune)
+    # LUNE_RAID_BIND=1: the hand also casts the bind skill (Crystal Prison / Underworld Chains) on cooldown — it deals a hit since 2026-12-22 S837; the default hand (the DPS standard) still leaves it out
+    parts.append('RAID_BIND = %s' % ('true' if os.environ.get('LUNE_RAID_BIND') else 'false'))
     rg = [x for x in os.environ.get('LUNE_RAID_GEM', '').split(',') if x]
     parts.append('RAID_GEM = %s' % (('{ lv = %d, skip = { %s } }' % (int(rg[0]), ', '.join('["%s"] = true' % x[1:] for x in rg[1:] if x.startswith('-')))) if rg else 'nil'))
     # LUNE_RAID_MODE=hard: measure only that mode (the standard is the hard line)
