@@ -220,6 +220,10 @@ local function make(class: string, level: number, star)
 		table.sort(ids, function(a, b)
 			return if share[a] ~= share[b] then share[a] > share[b] else a < b
 		end)
+		local aw = CLASSES.classes[h.class].awaken
+		if RAID_AWAKEN and aw and Gem.fits(h.class, aw.id) and not RAID_GEM.skip[aw.id] then
+			table.insert(ids, 1, aw.id) -- (the awakening's own rune first: it is used in every measured fight)
+		end
 		for i = 1, math.min(#ids, Gem.SLOTS) do
 			h.gems[i] = Gem.make(h.class, ids[i], RAID_GEM.lv)
 		end
