@@ -34,7 +34,7 @@ local function haloCount(g): number
 end
 local function drawHalo(ctx, g)
 	local p = g.s.halo or 0
-	if p <= 0 or g.toggle or not HALO or g.riding then -- (탈것을 탄 동안은 그리지 않는다 — 2026-11-30 · 리퍼 · 살라맨더의 게이지와 같다)
+	if p <= 0 or g.toggle or not HALO or g.riding or g.sitting == true then -- (g.sitting = 의자에 앉은 동안 — 2026-12-22 S839 사용자 "게이지직업들 의자앉을때 게이지안보이개해라") -- (탈것을 탄 동안은 그리지 않는다 — 2026-11-30 · 리퍼 · 살라맨더의 게이지와 같다)
 		return
 	end
 	local n = haloCount(g)
@@ -83,7 +83,7 @@ end
 -- 달의 위상의 찬 칸: 몸 둘레를 도는 수정(하나 · 둘) — 「검」에서만 보인다
 local function drawOrbs(ctx, g, front: boolean)
 	local n = g.s.orbs or 0
-	if n <= 0 or not g.toggle or g.riding then -- (탈것을 탄 동안은 그리지 않는다 — 2026-11-30)
+	if n <= 0 or not g.toggle or g.riding or g.sitting == true then -- (탈것을 탄 동안은 그리지 않는다 — 2026-11-30)
 		return
 	end
 	local tone = g.tone

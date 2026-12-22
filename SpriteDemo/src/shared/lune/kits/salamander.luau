@@ -1002,7 +1002,7 @@ local function coilAt(g, u: number): (number, number, number) -- u = 1(머리)�
 end
 local function coil(ctx, g, front: boolean)
 	local n, pose = steps(g), g.pose
-	if n <= 0 or g.riding or (pose and pose.clip == "death") then
+	if n <= 0 or g.riding or g.sitting == true or (pose and pose.clip == "death") then -- (g.sitting = 의자에 앉은 동안 — 2026-12-22 S839 사용자 "게이지직업들 의자앉을때 게이지안보이개해라")
 		return
 	end
 	local r, top = crestRamp(g), R(COIL.n * n / 5)
@@ -1142,7 +1142,7 @@ local salamander = {
 	end,
 	drawBack = function(ctx, g) -- 가득 찬 열기: 머리 위의 불꽃 갓(위 CREST) · 연환의 불의 용 — 몸 뒤로 도는 반(앞의 반은 draw) · 맞불: 몸을 두른 불꽃 고리
 		local pose = g.pose
-		local head = g.s.fullOn and pose and pose.clip ~= "death" and not g.riding and HEADS[pose.clip] and HEADS[pose.clip][(pose.f or 0) + 1] -- (쓰러지는 동안 · 탈것 위에서는 없다)
+		local head = g.s.fullOn and pose and pose.clip ~= "death" and not g.riding and g.sitting ~= true and HEADS[pose.clip] and HEADS[pose.clip][(pose.f or 0) + 1] -- (쓰러지는 동안 · 탈것 위에서는 없다)
 		if head then
 			local F = CREST.frames[floor(g.clock * CREST.fps) % #CREST.frames + 1]
 			local r, k, x0, y0, flip = crestRamp(g), ((g.hero and g.hero.scale) or 1) * SIZE, R(g.x), R(g.y), g.dir < 0 -- k = 몸의 크기(거신 — 몸처럼 발밑에서 커진다 · 이 직업은 0.9배로 그린다)
@@ -1174,7 +1174,7 @@ local salamander = {
 	--  자리 = 머리 위(2026-11-25 사용자 "리퍼 사신화나, 살라맨더 게이지들 머리 위로 올리자 무니처럼" — Common.GAUGE_UP)
 	draw = function(ctx, g)
 		coil(ctx, g, true)
-		if g.sk("sl_heat") <= 0 or g.riding then -- (탈것을 탄 동안은 그리지 않는다 — 2026-11-30 사용자 "머리위에 게이지 있는직업들 라이딩타면 왜 게이지만 그대로있냐": 몸은 안장 위로 올라가 작아지는데 게이지만 서 있을 때의 자리에 남았다)
+		if g.sk("sl_heat") <= 0 or g.riding or g.sitting == true then -- (탈것을 탄 동안은 그리지 않는다 — 2026-11-30 사용자 "머리위에 게이지 있는직업들 라이딩타면 왜 게이지만 그대로있냐": 몸은 안장 위로 올라가 작아지는데 게이지만 서 있을 때의 자리에 남았다)
 			return
 		end
 		local x, y, n = R(g.x) - 9, R(g.y) - Common.GAUGE_UP, steps(g)

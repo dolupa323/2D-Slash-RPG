@@ -253,6 +253,9 @@ local function makeG(self, a)
 		riding = function() -- 탈것을 탄 동안(boot · othersView가 안장 위에 작게 그리는 배를 넣는다 — 리븐의 그림자 분신이 따로 걷는다: 2026-10-26)
 			return a.rideSize ~= nil
 		end,
+		sitting = function() -- 의자에 앉은 동안(2026-12-22 S839 사용자 "게이지직업들 의자앉을때 게이지안보이개해라" — boot가 내 캐릭터 · 다른 사람의 a.seated를 장마다 넣는다. 몸은 의자의 자리에 그리는데 게이지는 선 자리에 남았다)
+			return a.seated == true
+		end,
 		cam = function()
 			return { x = self.view.camX, y = self.view.camY }
 		end,

@@ -1445,7 +1445,7 @@ end
 function Bag.gemOn(h, id: any, to: any): (number?, string?)
 	local it, where, index = Bag.find(h, id)
 	if not it or where ~= "gear" or not Gem.is(it) then
-		return nil, "가방에 없는 룬이다"
+		return nil, "가방에 없는 젬이다"
 	elseif it.who ~= h.class then
 		return nil, Gem.W.notMine
 	end
@@ -1481,7 +1481,7 @@ end
 function Bag.gemFuse(h, id: any, rng): (any?, string?)
 	local it, where, index = Bag.find(h, id)
 	if not it or where ~= "gear" or not Gem.is(it) then
-		return nil, "가방에 없는 룬이다"
+		return nil, "가방에 없는 젬이다"
 	elseif it.lock then
 		return nil, Bag.LOCKED
 	elseif it.lv >= Gem.MAX then
@@ -1522,7 +1522,7 @@ function Bag.gemFusePick(h, ids: any, rng): (any?, string?)
 	for k, id in ids do
 		local it, where, index = Bag.find(h, id)
 		if not it or where ~= "gear" or not Gem.is(it) then
-			return nil, "가방에 없는 룬이다"
+			return nil, "가방에 없는 젬이다"
 		elseif it.lock then
 			return nil, Bag.LOCKED
 		elseif it.lv >= Gem.MAX then
@@ -1598,7 +1598,7 @@ end
 function Bag.gemReroll(h, id: any, rng): (any?, string?, number?)
 	local it, where = Bag.find(h, id)
 	if not it or where ~= "gear" or not Gem.is(it) then
-		return nil, "가방에 없는 룬이다"
+		return nil, "가방에 없는 젬이다"
 	elseif it.lock then
 		return nil, Bag.LOCKED
 	end

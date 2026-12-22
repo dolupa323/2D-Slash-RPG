@@ -1209,7 +1209,7 @@ do -- 살라맨더의 가득 찬 열기 — 불꽃 갓(2026-11-04 사용자 "좀
 		function ctx:rect(x, y, w, hh)
 			table.insert(rects, { x = x, y = y, w = w, c = cur })
 		end
-		local g = { s = { fullOn = o.full ~= false }, pose = o.pose or { clip = "idle", f = 0 }, wskin = o.wskin, riding = o.riding or false, hero = { scale = 1 }, x = 100, y = 100, dir = o.dir or 1, clock = 0, tone = {}, has = function()
+		local g = { s = { fullOn = o.full ~= false }, pose = o.pose or { clip = "idle", f = 0 }, wskin = o.wskin, riding = o.riding or false, sitting = o.sitting or false, hero = { scale = 1 }, x = 100, y = 100, dir = o.dir or 1, clock = 0, tone = {}, has = function()
 			return false
 		end }
 		SALA.drawBack(ctx, g)
@@ -1258,6 +1258,7 @@ do -- 살라맨더의 가득 찬 열기 — 불꽃 갓(2026-11-04 사용자 "좀
 	eq(runTop, 100 + sz(HEADS.run[3][2] - 9), "불꽃 갓: 달리기의 장마다 머리를 따라간다(0.9배)")
 	eq(#crest({ pose = { clip = "death", f = 3 } }), 0, "불꽃 갓: 쓰러지는 동안은 없다")
 	eq(#crest({ riding = true }), 0, "불꽃 갓: 탈것 위에서는 없다")
+	eq(#crest({ sitting = true }), 0, "불꽃 갓: 의자에 앉은 동안은 없다(2026-12-22 S839)")
 	eq(#crest({ full = false }), 0, "불꽃 갓: 가득 차지 않으면 없다")
 end
 
@@ -1422,6 +1423,38 @@ do -- 살라맨더 리마스터의 그림(2026-11-30): 모든 기술 · 몸을 �
 		end
 		SALA.draw(w.ctx, w.g)
 		eq(w.byColor[0x393e46] or 0, 0, "연환 칸: 열기를 배우지 않았으면 그리지 않는다")
+	end
+	do -- 의자에 앉은 동안은 게이지 그림을 그리지 않는다(2026-12-22 S839 사용자 "게이지직업들 의자앉을때 게이지안보이개해라" — 화면 cast.luau의 g.sitting · 탈것 위와 같다)
+		local up = world(false, 60)
+		SALA.draw(up.ctx, up.g)
+		expect(up.rects > 0 and (up.byColor[0x393e46] or 0) == 2, "연환 칸: 서 있으면 그린다(열기 60 = 빈 칸 둘)")
+		local sit = world(false, 60)
+		sit.g.sitting = true
+		SALA.draw(sit.ctx, sit.g)
+		eq(sit.rects, 0, "연환 칸 · 몸을 감는 불의 용: 의자에 앉은 동안은 그리지 않는다")
+		local MOONI = req("ReplicatedStorage/shared/lune/kits/mooni")
+		local HALO = req("ReplicatedStorage/shared/lune/data/combat.generated").kit.mooni.halo
+		local function halo(o)
+			local n = 0
+			local noop = function() end
+			local ctx = setmetatable({}, { __index = function(_, k)
+				return if k == "rect" then function()
+					n += 1
+				end else noop
+			end })
+			local g = setmetatable({ x = 100, y = 100, dir = 1, clock = 0.5 --[[ (0이면 수정 둘이 모두 몸 뒤쪽 반에 있다) ]], toggle = o.toggle or false, riding = false, sitting = o.sitting or false, tone = { d = 1, n = 2, l = 3, w = 4 },
+				s = { halo = HALO.cell * 2, orbs = 2 }, has = function()
+					return false
+				end }, { __index = function()
+				return noop
+			end })
+			MOONI.draw(ctx, g)
+			return n
+		end
+		expect(halo({}) > 0, "무니의 버블: 서 있으면 머리 위에 그린다")
+		eq(halo({ sitting = true }), 0, "무니의 버블: 의자에 앉은 동안은 그리지 않는다")
+		expect(halo({ toggle = true }) > 0, "무니의 달의 위상 수정: 서 있으면 그린다")
+		eq(halo({ toggle = true, sitting = true }), 0, "무니의 달의 위상 수정: 의자에 앉은 동안은 그리지 않는다")
 	end
 end
 

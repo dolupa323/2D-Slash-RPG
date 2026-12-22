@@ -833,7 +833,7 @@ do
 					me = n
 				end
 			end
-			expect(me ~= nil and me.name == "세공사" and me.role == "룬" and me.stone == false and #me.lines == 2, key .. ": 룬 세공사가 서 있다")
+			expect(me ~= nil and me.name == "세공사" and me.role == "젬" --[[ (2026-12-22 S839: 스킬에 끼는 것의 화면 이름 「룬」 → 「젬」) ]] and me.stone == false and #me.lines == 2, key .. ": 룬 세공사가 서 있다")
 			if me then
 				for _, o in SC[key].npcs do
 					if o ~= me and math.abs(o.y - me.y) < 4 then

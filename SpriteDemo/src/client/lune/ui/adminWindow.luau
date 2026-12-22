@@ -531,7 +531,7 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 					gearMode = "boss"
 					view.draw()
 				end },
-				{ text = "룬", id = "gmGem", w = 44, main = gearMode == "gem", on = function()
+				{ text = "젬", id = "gmGem", w = 44, main = gearMode == "gem", on = function()
 					gearMode = "gem"
 					view.draw()
 				end },
@@ -547,7 +547,7 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 						view.draw()
 					end })
 				end
-				y = row(p, y, "룬 레벨", lvs)
+				y = row(p, y, "젬 레벨", lvs)
 				y = row(p, y, ("피해 +%d%%"):format(Gem.pct(gemLv)), {
 					{ text = "무작위 스킬", id = "gemAny", w = 84, on = function() ask("gem", "", gemLv) end },
 				})
@@ -567,7 +567,7 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 					end, { h = 22, font = "small" }).frame.Name = "Do_gem_" .. id
 				end
 				y += math.ceil(#skills / cols) * 24 + 4
-				Ui.text(p, "스킬을 누르면 고른 레벨의 내 직업 룬 하나가 가방 「장비」 탭에 들어온다.", 0, y + 4, w, { color = C.off })
+				Ui.text(p, "스킬을 누르면 고른 레벨의 내 직업 젬 하나가 가방 「장비」 탭에 들어온다.", 0, y + 4, w, { color = C.off })
 			else
 			local sets = AdminWindow.gearSets()
 			gearSet = math.clamp(gearSet, 1, math.max(1, #sets))

@@ -951,7 +951,7 @@ do
 		-- 「룬」(2026-12-21 S813): 「받을 것」에서 룬을 고르면 레벨 열 · 「무작위 스킬」 · 내 직업의 스킬마다 단추
 		do
 			local Gem = req("ReplicatedStorage/shared/lune/sim/gem")
-			expect(press30("룬"), "「받을 것」의 「룬」 단추")
+			expect(press30("젬"), "「받을 것」의 「젬」 단추(2026-12-22 S839: 화면 이름 「룬」 → 「젬」)")
 			expect(press30("Lv." .. Gem.MAX), "룬 레벨을 고른다")
 			for _, b in buttons do
 				expect(pixelText.Measure(b.text, b.font) <= b.w - 6, ("룬: 단추의 글이 단추에 들어간다 「%s」"):format(b.text))

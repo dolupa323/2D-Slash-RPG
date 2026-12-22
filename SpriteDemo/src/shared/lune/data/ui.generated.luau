@@ -108,8 +108,8 @@ return {
 		{ id = "coupon", name = "쿠폰", key = false, from = 1, menu = true, need = false },
 		{ id = "odds", name = "확률", key = false, from = 1, menu = false, need = false },
 		{ id = "cube", name = "옵션 재설정", key = false, from = 1, menu = false, need = false },
-		{ id = "gemroll", name = "룬 옵션 변경", key = false, from = 1, menu = false, need = false },
-		{ id = "gemfuse", name = "룬 합성", key = false, from = 1, menu = false, need = false },
+		{ id = "gemroll", name = "젬 옵션 변경", key = false, from = 1, menu = false, need = false },
+		{ id = "gemfuse", name = "젬 합성", key = false, from = 1, menu = false, need = false },
 		{ id = "inspect", name = "캐릭터 정보", key = false, from = 1, menu = false, need = false },
 	},
 	touch = {

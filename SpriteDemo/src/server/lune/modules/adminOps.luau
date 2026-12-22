@@ -904,14 +904,14 @@ local function onAdmin(player, what: string, a: any, b: any, c: any)
 		--  내 직업의 룬 하나를 가방 「장비」 탭에 넣는다(떨어진 룬과 같은 물건 — 끼기 · 합성 · 옵션 변경 · 경매장 모두 된다)
 		local Gem = require(lune.sim.gem)
 		if not wholeIn(b, 1, Gem.MAX) then
-			return no(("룬 레벨은 1~%d"):format(Gem.MAX))
+			return no(("젬 레벨은 1~%d"):format(Gem.MAX))
 		end
 		local skill = a
 		if a == "" then
 			skill = Gem.rollSkill(Random.new(), h.class)
 		end
 		if typeof(skill) ~= "string" or not Gem.fits(h.class, skill) then
-			return no("내 직업의 룬이 될 수 없는 스킬이다")
+			return no("내 직업의 젬이 될 수 없는 스킬이다")
 		end
 		local it = Gem.make(h.class, skill, b)
 		local at, why = Bag.add(h, it)
@@ -920,7 +920,7 @@ local function onAdmin(player, what: string, a: any, b: any, c: any)
 		end
 		s.dirty = true
 		sendBag(s)
-		return done(("룬 Lv.%d — %s"):format(b, Gem.effectText(it)))
+		return done(("젬 Lv.%d — %s"):format(b, Gem.effectText(it)))
 	elseif what == "goods" then
 		-- 소비 · 기타 아이템: a = 그 아이템의 이름표 · b = 수
 		local goods = if typeof(a) == "string" then Items.goods(a) else nil

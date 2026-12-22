@@ -2579,6 +2579,7 @@ local function draw(dt: number)
 		seatX, seatY, seatD = state.chairs:seat(state.myId, state.who, state.now)
 	end
 	state.seatX = seatX -- (내 이름표를 그 자리 아래로)
+	state.actor.seated = seatX ~= nil -- (앉은 동안 직업 게이지를 그리지 않는다 — 킷의 g.sitting · 2026-12-22 S839)
 	if state.ride then
 		-- (맞음은 뺐다 — 2026-12-03 플레이어 제보 「쿠폰으로 받은 펫이 공격받으면 사라졌다 생겼다 해요」: 맞을 때마다 0.25초 탈것을 감추고 영웅을 땅에 세워 깜빡여 보였다. 이제 탄 채 맞은 깜빡임만)
 		local hide = body.climb ~= nil or sk ~= nil or state.dead or seatX ~= nil
@@ -2726,6 +2727,7 @@ local function draw(dt: number)
 			local gg = ViewOpts.tagGuild and o.guild ~= nil and o.guild ~= false
 			a.g.titled = tt or gg
 			a.g.tagLines = (if tt then 1 else 0) + (if gg then 1 else 0)
+			a.seated = o.seatX ~= nil -- (의자에 앉은 사람의 직업 게이지도 그리지 않는다 — 2026-12-22 S839)
 			-- 그 사람의 몸에도 버프가 입히는 모습을 그린다(분신 · 윤곽은 그 사람의 지금 동작을 따라 그린다). 비석이 선 사람은 몸을 그리지 않는다
 			if o.clip and not o.fallen then
 				a.pose = { clip = o.clip, f = o.frame - 1 }
