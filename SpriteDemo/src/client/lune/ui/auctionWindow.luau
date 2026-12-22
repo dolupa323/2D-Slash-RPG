@@ -745,15 +745,19 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 		end
 		local bx2 = cw - S.btnW
 		local bx1 = bx2 - 4 - S.btnW
-		local px = bx1 - 8 - S.priceW
 		local nx = S.icon + 6
-		local nw = px - 19 - 8 - nx
+		-- 받을 대금의 칸은 줄마다: 숫자가 값의 칸보다 길면 그만큼 넓히고 이름 · 아래 글의 폭을 그만큼 줄인다(S845)
+		local pxs, nws = {}, {}
+		for i, d in list do
+			pxs[i] = bx1 - 8 - View.amountW(d.amount, S.priceW, Ui.measure)
+			nws[i] = pxs[i] - 19 - 8 - nx
+		end
 		-- 줄 아래의 글(판매 완료 · n개 판매 · 구매자 …)은 폭에 드는 만큼씩 줄로 나눈다 — 사 간 사람이 여럿이면 모두 적혀서 길다(S844 2026-12-22 사용자 "외 n 명은 어떻게 알수있어"):
 		--  줄의 높이 = S.row + 넘친 줄마다 DONE_LINE(작은 글 한 줄)
 		local DONE_LINE = 13
 		local lines, tops, total = {}, {}, 0
 		for i, d in list do
-			lines[i] = View.packLines(d.parts or { d.text }, nw, Ui.measure)
+			lines[i] = View.packLines(d.parts or { d.text }, nws[i], Ui.measure)
 			tops[i] = total
 			total += S.row + math.max(0, #lines[i] - 1) * DONE_LINE
 		end
@@ -763,6 +767,7 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 			local y = tops[i]
 			local it = View.item(d.it)
 			if it then
+				local px, nw = pxs[i], nws[i]
 				local _, icon = iconCell(sc, 0, y + 2)
 				Ui.setWorldIcon(icon, ItemCell.icon(it))
 				Ui.text(sc, View.name(it), nx, y + 2, nw, { color = C[View.tone(it)] or C.text })
@@ -771,7 +776,7 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 				end
 				if d.amount then
 					Ui.smallIcon(sc, "coin", px - 19, y + 5)
-					Ui.text(sc, Format.comma(d.amount), px, y + 9, S.priceW, { align = "right", color = C.gold })
+					Ui.text(sc, Format.comma(d.amount), px, y + 9, bx1 - 8 - px, { align = "right", color = C.gold })
 				end
 				-- 단추는 오른쪽 끝부터(하나면 맨 오른쪽 자리)
 				for k, b in d.buttons do

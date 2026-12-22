@@ -1213,6 +1213,17 @@ do
 	expect(width(View.of(9999)) <= S.ofW and width(W.count) <= S.qtyLabelW, "「/ 9999개」 · 「수량」이 제 칸에 든다")
 	expect(width(Format.comma(M.priceMax)) <= S.priceW and width(W.unit) <= S.priceW, "가장 큰 값 · 「개당」이 값의 칸에 든다")
 	expect(width(Format.fill(W.total, { n = Format.comma(M.priceMax * 999) })) <= formW, "합계")
+	-- (S845 — 값의 상한을 999,999,999 → 99,999,999,999로) 적는 칸 · 묶음(9,999개)의 합계와 받을 대금 · 살 때 묻는 글이 진짜 폭으로 제 칸에 드는가
+	expect(M.priceMax == 99999999999 and M.priceMax * 9999 < 2 ^ 53, "값의 상한 = 열한 자리 · 개당 x 9,999개도 정수로 정확하다")
+	expect(width(tostring(M.priceMax)) <= S.priceField - 8, ("값을 적는 칸에 열한 자리가 든다 %d / %d"):format(width(tostring(M.priceMax)), S.priceField - 8))
+	expect(width(Format.fill(W.total, { n = Format.comma(M.priceMax * 9999) })) <= formW, ("합계(개당 상한 x 9,999개) %d / %d"):format(width(Format.fill(W.total, { n = Format.comma(M.priceMax * 9999) })), formW))
+	do -- 완료 탭의 받을 대금: 값의 칸보다 길면 그 줄만 칸이 넓어진다(숫자를 줄여 적지 않는다) · 그래도 이름의 자리가 남는다
+		local big = Market.payout(M.priceMax * 9999) + M.deposit
+		eq(View.amountW(nil, S.priceW, width), S.priceW, "받을 것이 없는 줄 = 값의 칸 그대로")
+		eq(View.amountW(950, S.priceW, width), S.priceW, "보통의 대금 = 값의 칸 그대로")
+		eq(View.amountW(big, S.priceW, width), width(Format.comma(big)), "개당 상한 x 9,999개의 대금 = 그 숫자의 폭")
+		expect(width(Format.comma(big)) > S.priceW and View.amountW(big, S.priceW, width) - S.priceW <= 40, ("넓어지는 폭이 40점 안 %d / %d"):format(width(Format.comma(big)), S.priceW))
+	end
 	expect(width(Format.fill(W.left, { n = 48 })) <= S.leftW and width(Format.fill(W.leftMin, { n = 59 })) <= S.leftW, "남은 시간")
 	expect(width(Format.fill(W.agoMin, { n = 59 })) <= S.leftW and width(Format.fill(W.agoHour, { n = 23 })) <= S.leftW and width(Format.fill(W.agoDay, { n = M.logDays })) <= S.leftW, "언제 거래됐나")
 	expect(width("가나다라마바") <= S.sellerW and width("시험 판매자") <= S.sellerW, "판매자의 이름(여섯 글자)")
@@ -1268,6 +1279,7 @@ do
 	local stackAsk = Format.fill(W.askSum, { name = bareLong, price = Format.comma(9999999 * 999) })
 	local qtyLabelX = yesX - 8 - S.ofW - 4 - S.qtyField - 4 - S.qtyLabelW
 	expect(width(stackAsk) <= qtyLabelX - 8, ("살 때 묻는 글(묶음 — 가장 긴 이름 · 합계 9,999,999 x 999) %d / %d"):format(width(stackAsk), qtyLabelX - 8))
+	expect(width(Format.fill(W.askSum, { name = bareLong, price = Format.comma(M.priceMax * 9999) })) <= qtyLabelX - 8, "살 때 묻는 글(묶음 — 가장 긴 이름 · 합계 = 개당 상한 x 9,999개)")
 	expect(width(View.stock(9999)) <= nameW, "「남은 수량 9999개」가 줄에 든다")
 	-- 판매 · 완료의 줄
 	local sellNameW = cw - S.btnW - 8 - S.priceW - 19 - 8 - (S.icon + 6)
@@ -1982,6 +1994,45 @@ do
 			vx.destroy()
 		end
 		body.Visible = false -- (이 창의 부품은 더 세지 않는다)
+	end
+	-- (2026-12-22 S845 사용자 "왜 경매장 올리는가격이 구억구천에서 멈추냐??" — 값의 상한 99,999,999,999): 진짜 창에 서버의 대답 그대로, 받을 대금만 「개당 상한 x 9,999개」로 얹어 본다.
+	--  숫자가 줄여지지 않고 다 보이고(글 칸의 폭 >= 숫자의 폭) 단추와 겹치지 않는다(칸의 오른쪽 끝은 그대로 — 왼쪽으로만 넓어진다)
+	do
+		local big = Market.payout(M.priceMax * 9999)
+		local body = node("body", nil)
+		local ctxB = {
+			me = function()
+				return { level = sa.hero.level, class = sa.hero.class, money = sa.hero.money }
+			end,
+			bag = function()
+				return Bag.view(sa.hero)
+			end,
+			market = function(action, a, b, c, d)
+				local res = sv.h.Market(pa, action, a, b, c, d)
+				if typeof(res) == "table" and typeof(res.mine) == "table" then
+					for _, r in res.mine do
+						if (r.due or 0) > 0 then
+							r.pay = big
+						end
+					end
+				end
+				return res
+			end,
+		}
+		local vb = AuctionWindow.build(body, ctxB, S.w, S.h)
+		press(body, "tab", W.tabs[3])
+		local seen, wide = 0, true
+		for _, o in all do
+			if o.kind == "text" and shown(o, body) and (o.text == Format.comma(big + DEP) or o.text == Format.comma(big)) then
+				seen += 1
+				wide = wide and o.width >= Ui.measure(o.text) and o.width > S.priceW
+			end
+		end
+		expect(seen == 2 and wide, ("받을 대금 %s가 두 줄 모두 줄여지지 않고 보인다(칸이 숫자만큼 넓어진다) — %d줄"):format(Format.comma(big), seen))
+		if vb and vb.destroy then
+			vb.destroy()
+		end
+		body.Visible = false
 	end
 	local before = ha.money
 	press(wa, "button", W.collect, 1)

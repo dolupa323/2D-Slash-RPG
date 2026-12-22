@@ -263,6 +263,12 @@ function V.sellables(bag)
 	return out
 end
 
+-- 「완료」 탭의 받을 대금 칸의 폭: 보통은 값의 칸(base) 그대로, 숫자가 그보다 길면(묶음의 대금 — 개당 x 수) 그 숫자만큼.
+--  (S845 2026-12-22: 값의 상한이 열한 자리가 되어 묶음의 대금이 값의 칸을 넘는다 — 돈의 숫자는 줄여 적지 않는다)
+function V.amountW(amount: number?, base: number, measure: (string) -> number): number
+	return if amount then math.max(base, measure(Format.comma(amount))) else base
+end
+
 -- 값을 적는 칸: 숫자만, 맨 앞의 0은 떼고, 자릿수를 넘지 않게
 function V.digits(text: string): string
 	local s = string.gsub(text, "%D", "")

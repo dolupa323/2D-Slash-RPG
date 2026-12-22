@@ -517,7 +517,7 @@ return {
 		logMax = 200,
 		logDays = 90,
 		lastBuys = 8,
-		priceMax = 999999999,
+		priceMax = 99999999999,
 		cache = 8,
 		npc = "auctioneer",
 		scene = "ct_auction",
