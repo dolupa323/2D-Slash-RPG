@@ -153,6 +153,11 @@ P.STAIR_ON = 0.5 -- 윗면에서 이만큼 안이면 그 계단 위에 서 있�
 P.STAIR_UP = 12 -- 발치에서 올라서는 턱(점 — 한 단 16점보다 조금 낮게: 제가 정한 것)
 P.STAIR_DOWN = 8 -- 위 끝에서 내려서며 붙는 턱(점 — 제가 정한 것)
 -- 계단의 그 가로 자리의 윗면(계단의 가로 밖이면 nil)
+-- 계단을 걸어 내려와 아래 끝으로 나서면(S843 — 2026-12-22 사용자 "계단 한번올라타면 계단밖에 못타 왼쪽으로 걸어갈수가 없잖아"): 발치를 벗어날 때까지 그 계단에 다시 올라서지 않는다
+--  (body.stairOff = 그 계단의 번호). 전에는 내려온 뒤 방 쪽으로 걸으면 발치에서 곧바로 다시 올라섰다 — 1층을 걸으려면 ↓를 눌러야 했다(화면 어디에도 적혀 있지 않았다).
+--  「걸어 내려왔다」 = 계단 위에서 아래 끝보다 STAIR_OFF점 넘게 높은 데 있었다(body.stairTop — 바닥을 걷다 아래 끝을 0.5점 스친 것은 아니다).
+--  다시 오르려면: 발치를 벗어났다가(윗면이 발에서 STAIR_UP점 넘게 높은 자리 — 12점) 돌아와 오르는 쪽으로 걷는다 · 발치에서 뛰어도 계단 위에 내려선다 · ↑를 누른 채 걸어도 올라선다
+P.STAIR_OFF = 2 -- [제가 정한 것]
 function P.stairY(st, x: number): number?
 	if x < math.min(st.x0, st.x1) or x > math.max(st.x0, st.x1) then
 		return nil
@@ -331,16 +336,21 @@ function P.step(scene, body, input, dt: number): string?
 	-- 계단(scene.stairs — 위 P.stairY의 머리말): 계단 위에 서 있으면 비탈을 따라 걷는다 · 끝을 벗어나면 그 끝의 높이에서 보통 걸음으로(그 층의 바닥이 받는다)
 	local onStair = false -- 이 걸음을 계단 위에서 마쳤다(중력을 세지 않는다)
 	if scene.stairs and body.ground and not body.lift and not body.fly then
-		local _, st = P.stairAt(scene, body.x, body.y, P.STAIR_ON)
-		if st then
+		local si, st = P.stairAt(scene, body.x, body.y, P.STAIR_ON)
+		if st and body.stairOff ~= si then
 			local sy = P.stairY(st, nx)
+			body.stairTop = math.min(body.stairTop or body.y, body.y) -- (이 계단 위에서 가장 높이 있던 자리)
 			if sy then
 				if not P.solidBox(scene, nx, sy) then
 					body.x, body.y = nx, sy
 				end
 				onStair = true
 			else
-				body.y = if (nx < st.x0) == (st.x0 < st.x1) then st.y0 else st.y1
+				local top = (nx < st.x0) == (st.x0 < st.x1)
+				body.y = if top then st.y0 else st.y1
+				if not top and st.y1 - body.stairTop >= P.STAIR_OFF then
+					body.stairOff = si -- 걸어 내려와 아래 끝으로 나섰다: 발치를 벗어날 때까지 다시 올라서지 않는다
+				end
 			end
 		end
 	end
@@ -350,19 +360,33 @@ function P.step(scene, body, input, dt: number): string?
 			body.x = nx
 		end
 		-- 바닥을 걷다가 계단에: 발치에서 오르는 쪽으로 걸으면 올라선다(↓를 누르면 지나간다) · 위 끝에서는 윗면에 붙어 걸어 내려간다
+		body.stairTop = nil
+		if scene.stairs and body.stairOff then
+			-- 내려온 계단의 발치(윗면이 발에서 STAIR_UP점 안 · 아래 끝과 벽 사이)를 벗어났으면 잊는다 — 뛰어도 잊는다(발치에서 뛰면 계단 위에 내려선다)
+			local st = scene.stairs[body.stairOff]
+			local sy = if st then P.stairY(st, body.x) else nil
+			local atFoot = st ~= nil and body.ground == true
+				and ((sy ~= nil and body.y - sy >= 0 and body.y - sy <= P.STAIR_UP) or (sy == nil and math.abs(body.x - st.x1) <= P.STAIR_UP and math.abs(body.y - st.y1) < P.STAIR_ON))
+			if not atFoot then
+				body.stairOff = nil
+			end
+		end
 		if scene.stairs and body.ground and not body.lift and not body.fly then
-			for _, st in scene.stairs do
+			for si, st in scene.stairs do
 				local sy = P.stairY(st, body.x)
 				if sy then
 					local gap = body.y - sy -- (+ = 윗면이 발보다 높다)
 					local uphill = (body.x - x0) * (st.x0 - st.x1) > 0
-					if gap == 0 then
+					if body.stairOff == si and not (input.up and uphill) then
+						-- 방금 걸어 내려온 계단: 올라서지 않는다(1층 바닥을 걷는다) — ↑를 누른 채 오르는 쪽으로 걸으면 올라선다
+					elseif gap == 0 then
 						onStair = true
 					elseif ((gap > 0 and gap <= P.STAIR_UP and uphill and not input.down) or (gap < 0 and -gap <= P.STAIR_DOWN)) and not P.solidBox(scene, body.x, sy) then
 						body.y = sy
 						onStair = true
 					end
 					if onStair then
+						body.stairOff = nil
 						break
 					end
 				end
@@ -396,6 +420,7 @@ function P.step(scene, body, input, dt: number): string?
 			local sy = P.stairY(st, body.x)
 			if sy and py <= (P.stairY(st, px) or sy) and ny >= sy and (land == nil or sy < land) then
 				land = sy
+				body.stairOff = nil -- (뛰어서 계단 위에 내려선다 — 그 계단을 걷는다)
 			end
 		end
 		if land ~= nil and ny >= land then

@@ -507,7 +507,12 @@ do
 			end
 		end
 		expect(not solid, "1층 방 안(12 ~ 20째 줄 · 1 ~ 46째 칸)에 막힌 칸이 없다 — 방과 계단 사이를 막는 벽이 없다")
-		expect(P.cell(sc, 36, 11) == "=" and P.cell(sc, 35, 11) == "#", "2층 바닥의 마지막 칸은 얇은 발판(계단을 오르는 몸이 바닥 모서리에 걸리지 않는다)")
+		-- 2층 바닥 = 얇은 발판(2026-12-22 S843 사용자 "2층에서 왜 하단점프안되는거야" — 전에는 막힌 칸이라 ↓ + 뛰기가 안 됐다): 왼쪽 벽 곁(1째 칸)부터 계단 위(36째 칸)까지 모두
+		local thin = true
+		for c = 1, 36 do
+			thin = thin and P.cell(sc, c, 11) == "="
+		end
+		expect(thin and P.cell(sc, 0, 11) == "#" and P.cell(sc, 37, 11) == ".", "2층 바닥(1 ~ 36째 칸)은 모두 얇은 발판 · 바깥벽은 막힌 칸 · 계단 위는 뚫렸다")
 		eq(#(sc.stairs or {}), 1, "계단 하나")
 		local st = sc.stairs[1]
 		expect(st.x0 == 584 and st.y0 == F2 and st.x1 == 744 and st.y1 == F1, ("계단의 줄 = 2층 바닥 (584, 176) ~ 1층 바닥 (744, 336): (%d, %d) ~ (%d, %d)"):format(st.x0, st.y0, st.x1, st.y1))
@@ -555,14 +560,122 @@ do
 			return not (b2.y == F1 and b2.x >= 744)
 		end)
 		expect(t3 ~= nil and not air and not upStep, ("2층에서 →만 누르면 계단을 걸어 내려와 1층 바닥(%s초 · %.1f, %.1f · 뜸 %s)"):format(tostring(t3), me.x, me.y, tostring(air)))
-		-- ④ 발치에서 ↓를 누른 채 ←: 오르지 않고 계단 밑을 지나 휴게실로 돌아간다
-		walk(me, { mx = 1 }, 0.5)
+		-- ④ (2026-12-22 S843 사용자 "계단 한번올라타면 계단밖에 못타 왼쪽으로 걸어갈수가 없잖아"): 계단을 걸어 내려온 뒤 ←만 누르면 1층 바닥을 걸어 방으로 돌아간다
+		--   전에는 발치에서 곧바로 다시 계단에 올라섰다(1층을 걸으려면 ↓를 눌러야 했다 — S842의 시험 ④가 ↓를 누르고 걸어서 이것을 보지 못했다)
+		expect(me.stairOff == 1, "걸어 내려와 아래 끝으로 나선 뒤에는 그 계단을 기억한다(다시 올라서지 않는다)")
 		flat = true
-		walk(me, { mx = -1, down = true }, 3, function(b2)
+		walk(me, { mx = -1 }, 3, function(b2)
+			flat = flat and b2.y == F1 and b2.ground == true
+			return nil
+		end)
+		expect(flat and me.x < 520 and me.stairOff == nil, ("계단을 내려온 뒤 ←만 누르면 1층 바닥을 걸어 휴게실로(%.1f, %.1f)"):format(me.x, me.y))
+		-- ④-2 그 뒤 다시 →로 벽 앞까지 가서 ←: 전처럼 계단을 오른다(발치를 벗어났다 돌아오면 잊는다)
+		walk(me, { mx = 1 }, 4)
+		local t4 = walk(me, { mx = -1 }, 6, function(b2)
+			return not (b2.y == F2 and b2.x < 584)
+		end)
+		expect(t4 ~= nil and t4 <= 2.5, ("방으로 갔다가 다시 벽 앞에서 돌아서면 계단을 오른다(%s초)"):format(tostring(t4)))
+		-- ④-3 내려와서 벽 쪽으로 더 밀다가(→) ←: 그래도 1층 바닥(벽에 닿는다고 잊지 않는다) · 발치 안에서 좌우로 조금 오가도 같다
+		walk(me, { mx = 1 }, 8, function(b2)
+			return not (b2.y == F1 and b2.x >= 744)
+		end)
+		walk(me, { mx = 1 }, 0.5)
+		walk(me, { mx = -1 }, 0.05)
+		walk(me, { mx = 1 }, 0.3)
+		flat = true
+		walk(me, { mx = -1 }, 3, function(b2)
 			flat = flat and b2.y == F1
 			return nil
 		end)
-		expect(flat and me.x < 520, ("발치에서 ↓ + ←는 오르지 않고 1층을 걷는다(%.1f, %.1f)"):format(me.x, me.y))
+		expect(flat and me.x < 520, ("내려와서 벽을 밀다가 돌아서도 1층 바닥을 걷는다(%.1f, %.1f)"):format(me.x, me.y))
+		-- ④-4 내려온 바로 그 자리에서 다시 오르려면: ↑를 누른 채 ← · 또는 뛰면서 ←(계단 위에 내려선다)
+		for _, how in { "up", "jump" } do
+			local b = { x = 560, y = F2, vx = 0, vy = 0, ground = true, air = 0 }
+			walk(b, { mx = 1 }, 8, function(b2)
+				return not (b2.y == F1 and b2.x >= 744)
+			end)
+			expect(b.stairOff == 1 and b.y == F1, "(준비) 걸어 내려왔다 — " .. how)
+			local tb = walk(b, function(_, k)
+				return if how == "up" then { mx = -1, up = true } else { mx = -1, jump = k == 1 }
+			end, 6, function(b2)
+				return not (b2.y == F2 and b2.x < 584)
+			end)
+			expect(tb ~= nil and tb <= 3, ("내려온 자리에서 %s + ←로 다시 계단을 오른다(%s초)"):format(if how == "up" then "↑" else "뛰기", tostring(tb)))
+		end
+		-- ④-5 잘못 올라섰을 때: 벽 앞에서 ←로 조금 오르다(0.15초) →로 도로 내려오면, 그다음 ←는 1층 바닥을 걷는다
+		do
+			local b = { x = 700, y = F1, vx = 0, vy = 0, ground = true, air = 0 }
+			walk(b, { mx = 1 }, 1)
+			walk(b, { mx = -1 }, 0.15)
+			expect(b.y < F1 - 4, ("(준비) 발치에서 ←로 계단에 올라섰다(y %.1f)"):format(b.y))
+			walk(b, { mx = 1 }, 1)
+			expect(b.y == F1 and b.stairOff == 1, "도로 내려왔다")
+			flat = true
+			walk(b, { mx = -1 }, 2, function(b2)
+				flat = flat and b2.y == F1
+				return nil
+			end)
+			expect(flat and b.x < 600, ("잘못 올라섰다가 도로 내려오면 ←는 1층 바닥(%.1f, %.1f)"):format(b.x, b.y))
+		end
+		-- ④-6 방에서 걸어와 아래 끝을 스치기만 한 것은 「내려온 것」이 아니다: 어느 걸음 자리(0.1점씩 어긋나게 서른 가지)에서 와도 벽 앞에서 ←는 계단을 오른다
+		do
+			local bad = {}
+			for k = 0, 30 do
+				local b = { x = 690 + k * 0.1, y = F1, vx = 0, vy = 0, ground = true, air = 0 }
+				local onFloor = true
+				walk(b, { mx = 1 }, 1.2, function(b2)
+					onFloor = onFloor and b2.y == F1
+					return nil
+				end)
+				walk(b, { mx = -1 }, 0.6)
+				if not onFloor or b.stairOff ~= nil or b.y > F1 - 30 then
+					table.insert(bad, ("%.1f → (%.1f, %.1f)"):format(690 + k * 0.1, b.x, b.y))
+				end
+			end
+			eq(#bad, 0, "방에서 걸어와 벽 앞에서 돌아서면 늘 계단을 오른다 — " .. table.concat(bad, " · "))
+		end
+		-- ④-7 발치에서 ↓를 누른 채 ←: 오르지 않고 계단 밑을 지나 휴게실로(전 그대로 — 방에서 걸어온 몸)
+		do
+			local b = { x = 700, y = F1, vx = 0, vy = 0, ground = true, air = 0 }
+			walk(b, { mx = 1 }, 1)
+			flat = true
+			walk(b, { mx = -1, down = true }, 3, function(b2)
+				flat = flat and b2.y == F1
+				return nil
+			end)
+			expect(flat and b.x < 520, ("발치에서 ↓ + ←는 오르지 않고 1층을 걷는다(%.1f, %.1f)"):format(b.x, b.y))
+		end
+		-- ④-8 2층의 하단 점프(S843 사용자 "2층에서 왜 하단점프안되는거야"): 2층 바닥 어디서든 ↓ + 뛰기 = 1층 바닥에 내려선다 · ↓만 · 뛰기만으로는 내려가지 않는다
+		for _, x in { 22, 140, 300, 480, 570 } do
+			local b = { x = x, y = F2, vx = 0, vy = 0, ground = true, air = 0 }
+			expect(P.onPlatform(sc, b) == true, ("2층 바닥(x %d) = 하단 점프를 할 수 있는 자리"):format(x))
+			walk(b, { mx = 0, down = true }, 0.5)
+			expect(b.y == F2 and b.ground == true, ("2층(x %d)에서 ↓만으로는 내려가지 않는다"):format(x))
+			walk(b, function(_, k)
+				return { mx = 0, jump = k == 1 }
+			end, 1.5)
+			expect(b.y == F2 and b.ground == true, ("2층(x %d)에서 뛰기만 하면 제자리에 내려선다(y %.1f)"):format(x, b.y))
+			walk(b, function(_, k)
+				return { mx = 0, jump = k == 1, down = true }
+			end, 2)
+			expect(b.y == F1 and b.ground == true and b.x == x, ("2층(x %d)에서 ↓ + 뛰기 = 1층 바닥(%.1f, %.1f)"):format(x, b.x, b.y))
+		end
+		-- 1층에서 뛰어서는(2단 점프까지) 2층 바닥에 닿지 않는다 — 얇은 발판이어도 층 사이 160점이 뛰는 높이보다 높다(오르는 길 = 계단 · 간이 포탈)
+		do
+			local b = { x = 300, y = F1, vx = 0, vy = 0, ground = true, air = 0 }
+			local top, was = F1, 0
+			walk(b, function(b2, k)
+				local again = k > 1 and b2.vy >= 0 and was < 0 -- 꼭대기에서 한 번 더
+				was = b2.vy
+				return { mx = 0, jump = k == 1 or again }
+			end, 3, function(b2)
+				top = math.min(top, b2.y)
+				return nil
+			end)
+			expect(b.y == F1 and top > F2 + 20, ("1층에서 2단 점프로도 2층에 닿지 않는다(가장 높이 y %.1f — 2층 바닥 %d)"):format(top, F2))
+		end
+		-- 서버: 2층의 얇은 발판 위 = 땅 위(의자를 놓는 자리 · 공중으로 치지 않는다) · 2층 바닥 바로 밑의 허공은 아니다
+		expect(World.grounded(sc, 300, F2) == true and select(2, World.grounded(sc, 300, F2)) == F2 and World.grounded(sc, 300, F2 + 40) == false, "서버: 2층 바닥 위 = 땅 위 · 그 밑 40점의 허공은 아니다")
 		-- ⑤ 계단 밑의 가운데(발치에서 먼 자리)에서 돌아서도 올라서지 않는다 — 올라서는 자리는 발치(윗면이 발에서 12점 안)뿐
 		local mid = { x = 700, y = F1, vx = 0, vy = 0, ground = true, air = 0 }
 		walk(mid, { mx = -1 }, 1)
