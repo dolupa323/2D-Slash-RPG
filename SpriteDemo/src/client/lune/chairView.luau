@@ -60,7 +60,31 @@ function ChairView.new(layer: Instance, over: Instance, myId: any)
 	self.hint = nil -- 「↑ 같이 앉기」 글
 	self.placed = {} -- [열쇠] = 놓아 둔 의자(길드 하우스 — 아래 setPlaced · 2026-12-21 S831)
 	self.roster = {} -- 마지막으로 받은 사람 목록(놓아 둔 의자가 바뀌면 자리를 다시 읽는다)
+	self.ghost = nil -- 하우스 꾸미기에서 든 의자의 비친 모습 { id, sprite }(아래 preview · 2026-12-22 S842)
 	return self
+end
+
+-- 하우스 꾸미기(2026-12-22 S842 — ui/decorWindow.luau): 든 의자를 놓일 자리에 비쳐 보인다(반쯤 투명 · 못 놓는 자리면 붉게). id = nil이면 걷는다
+--  (x, y) = 놓일 자리(맵의 점 — 내 발) · d = 보는 쪽 · ok = 놓을 수 있는 자리인가. 층 = 다른 사람의 첫 띠 아래(내 캐릭터가 그 앞에 선다)
+ChairView.GHOST_ALPHA = 0.45 -- [제가 정한 것]
+ChairView.GHOST_BAD = Color3.fromRGB(255, 110, 110)
+function ChairView:preview(id: string?, x: number?, y: number?, d: number?, ok: boolean?, now: number?)
+	local g = self.ghost
+	if g and (id == nil or g.id ~= id) then
+		g.sprite:destroy()
+		self.ghost, g = nil, nil
+	end
+	if id == nil or not BY[id] or x == nil or y == nil then
+		return
+	end
+	if not g then
+		g = { id = id, sprite = Sprite.new(self.layer, id, 5) }
+		g.sprite.label.ImageTransparency = ChairView.GHOST_ALPHA
+		self.ghost = g
+	end
+	g.x, g.y, g.d, g.ok = x, y, if d == -1 then -1 else 1, ok == true
+	g.sprite.label.ImageColor3 = if ok then Color3.new(1, 1, 1) else ChairView.GHOST_BAD
+	g.sprite:set("idle", frameOf(BY[id], now or 0), x, y, g.d)
 end
 
 -- 놓아 둔 의자(2026-12-21 S831 사용자 "길드하우스에 본인이 가진 의자 배치할수 있게해줘"): 길드 화면(sim/guild.luau Guild.view의 chairs)의 목록 { { key, id, x, y, d, t, info } … }

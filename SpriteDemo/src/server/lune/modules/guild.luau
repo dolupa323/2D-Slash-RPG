@@ -783,42 +783,69 @@ local function house(s)
 end
 
 -- ---------- 길드 하우스의 의자(2026-12-21 S831 사용자 "길드하우스에 본인이 가진 의자 배치할수 있게해줘") ----------
---  놓기: 하우스 안에서 내 의자에 앉은 채(가방 「캐시」 탭 — 그 의자 · 자리 · 보는 쪽 그대로) 길드 창의 「내 의자 놓기」 → 길드의 문서에 적는다(sim/guild.luau txChair — 한 사람에 하나 · 하우스에 RULE.chairMax개)
---   → 내가 앉아 있던 의자는 접고, 그 자리에 놓인 의자가 남는다(길드원 누구나 앉는다 — sim/chair.luau Chair.placeAll · join). 의자는 가방에서 빠지지 않는다
---  치우기: 「내 의자 치우기」(남의 것 = 내보낼 수 있는 직위 — a = 그 길드원의 열쇠). 그 의자를 더는 갖고 있지 않으면(경매장에 팔았다) 다음 확인(Guild.tick) 때 치운다
-local function chairPut(s)
+--  하우스 꾸미기(2026-12-22 S842 사용자 "내가가진의자를 길드하우스에 고정배치하는 마치 집꾸미기 같은게 되어야한다는거야" — 화면 client/lune/ui/decorWindow.luau):
+--   놓기 = 가진 의자 하나를 골라(a = { id = 의자 }) 지금 선 자리에 — 앉지 않아도 된다(그 전: 먼저 그 의자에 앉은 뒤 길드 창의 「내 의자 놓기」 — 앉지 않고 누르면 아무 일도 없었다).
+--   옮기기 = 놓아 둔 내 의자(a = { n = 번호 })를 지금 선 자리로 · 거두기 = a = { n = 번호, who? = 그 길드원의 열쇠(남의 것 — 내보낼 수 있는 직위만) }.
+--   자리(hooks.chairSpot — guildOps.luau): 하우스 안 · 평평한 바닥 위(공중 · 계단 · 사다리가 아니다) · 문과 간이 포탈의 앞이 아니다 → 서버가 아는 내 자리 · 보는 쪽 그대로.
+--   길드의 문서에 적는다(sim/guild.luau txChair — 한 사람 RULE.chairPer개 · 하우스 RULE.chairMax개 · 같은 의자는 가진 수만큼) → 그 자리에 놓인 의자가 남는다
+--   (길드원 누구나 앉는다 — sim/chair.luau Chair.placeAll · join). 의자는 가방에서 빠지지 않는다. 그 의자를 더는 갖고 있지 않으면(경매장에 팔았다) 다음 확인(Guild.tick) 때 거둔다
+local function chairPut(s, a: any)
 	local id = s.hero.guild
 	if not id then
 		return false, WHY.none
-	elseif not hooks.inHouse or not hooks.inHouse(s) or not hooks.chairOf then
-		return false, WHY.chairSit
+	elseif not hooks.inHouse or not hooks.inHouse(s) or not hooks.chairSpot or not hooks.chairCount then
+		return false, WHY.chairHouse
 	end
-	local c = hooks.chairOf(s) -- 지금 이 방에 펴 둔 내 의자 { id, x, y, d, lv?, cp? }
-	if not c then
-		return false, WHY.chairSit
-	end
+	local n = if typeof(a) == "table" and typeof(a.n) == "number" and a.n == math.floor(a.n) and a.n >= 0 and a.n <= 1e9 then a.n else nil
+	local chairId = if typeof(a) == "table" and typeof(a.id) == "string" and #a.id <= 40 then a.id else nil
 	local key, at = keyOf(s), now()
+	if n ~= nil then
+		chairId = nil
+		local ok, doc = fetch(id)
+		for _, c in if ok and doc then Sim.chairs(doc) else {} do
+			if c.k == key and c.n == n then
+				chairId = c.id -- (옮기는 의자 — 전광판의 값을 다시 적을지 아래 chairSpot이 본다)
+			end
+		end
+		if not chairId then
+			return false, WHY.chairNone
+		end
+	elseif not chairId then
+		return false, WHY.chairHave
+	end
+	local have = hooks.chairCount(s, chairId)
+	if have <= 0 then
+		return false, WHY.chairHave
+	end
+	local c, whySpot = hooks.chairSpot(s, chairId) -- { id, x, y, d, lv?, cp? } | nil, 까닭의 열쇠("floor" · "door")
+	if not c then
+		return false, if whySpot == "door" then WHY.chairDoor else WHY.chairSpot
+	end
+	c.n = n
 	local ok, why = change(s, function(old)
-		return Sim.txChair(old, key, c, at)
+		return Sim.txChair(old, key, c, at, have)
 	end)
 	if not ok then
-		return false, why
-	end
-	if hooks.chairStand then
-		hooks.chairStand(s) -- 앉아 있던 내 의자는 접는다(그 자리에 놓인 의자가 남는다)
+		return false, if why == WHY.chairPer then (string.gsub(why, "{n}", tostring(RULE.chairPer or 1))) else why
 	end
 	ping(id)
-	return true, WORDS.chairPutNote
+	return true, if why == "moved" then WORDS.chairMovedNote else WORDS.chairPutNote
 end
-local function chairOff(s, target: any)
+local function chairOff(s, a: any)
 	local id = s.hero.guild
 	if not id then
 		return false, WHY.none
 	end
 	local key, at = keyOf(s), now()
-	local who = if typeof(target) == "string" and #target <= 60 then target else nil
+	local who, n = nil, nil
+	if typeof(a) == "table" then
+		who = if typeof(a.who) == "string" and #a.who <= 60 then a.who else nil
+		n = if typeof(a.n) == "number" and a.n == math.floor(a.n) and a.n >= 0 and a.n <= 1e9 then a.n else nil
+	elseif typeof(a) == "string" and #a <= 60 then
+		who = a -- (S842 전의 꼴: 그 길드원의 것 모두)
+	end
 	local ok, why = change(s, function(old)
-		return Sim.txChairOff(old, key, who, at)
+		return Sim.txChairOff(old, key, who, at, n)
 	end)
 	if not ok then
 		return false, why
@@ -1147,8 +1174,10 @@ local ACTIONS = {
 		return notice(s, a)
 	end,
 	house = house,
-	chair = chairPut, -- 길드 하우스에 내 의자를 놓는다(S831)
-	chairOff = function(s, a)
+	chair = function(s, a) -- 길드 하우스에 내 의자를 놓는다 · 옮긴다(S831 · S842 하우스 꾸미기: a = { id } | { n })
+		return chairPut(s, a)
+	end,
+	chairOff = function(s, a) -- 거둔다(a = { n, who? })
 		return chairOff(s, a)
 	end,
 	enter = enter,
@@ -1249,13 +1278,13 @@ function Guild.tick(s)
 					--  S832(S831의 검토에서 찾은 것): 의자는 계정의 것이고 놓은 열쇠는 캐릭터의 것이라, 같은 계정의 다른 캐릭터가 이 길드에 놓은 것도 같이 본다
 					--   (그 전: A로 놓고 B로 꺼내 팔면 A로 다시 들어올 때까지 남았다) · 저장을 기다린 사이에 캐릭터를 바꿨으면 그 뒤의 일(명함 고치기)은 하지 않는다
 					--   (그 전: s.hero가 없어 오류가 나면 guildChecking이 남아 이 사람의 길드 확인이 서버를 나갈 때까지 멈췄다)
-					if hooks.ownsChair then
+					if hooks.chairCount then
 						local lost = Sim.chairsLost(doc, s.player.UserId, function(chairId)
-							return hooks.ownsChair(s, chairId)
+							return hooks.chairCount(s, chairId)
 						end)
-						for _, who in lost do
+						for _, row in lost do -- { k = 놓은 열쇠, n = 그 의자의 번호 }(S842: 한 사람이 여러 개 — 가진 수보다 많이 놓인 것만 거둔다)
 							local wrote, done, _, new = update("g_" .. id, function(old)
-								return Sim.txChairOff(old, who, nil, now())
+								return Sim.txChairOff(old, row.k, nil, now(), row.n)
 							end)
 							if wrote and done and new then
 								remember(id, new)

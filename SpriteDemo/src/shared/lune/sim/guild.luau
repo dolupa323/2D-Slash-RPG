@@ -35,41 +35,63 @@ local function copy(doc)
 end
 
 -- ---------- 길드 하우스에 놓은 의자(2026-12-21 S831 사용자 "길드하우스에 본인이 가진 의자 배치할수 있게해줘") ----------
---  문서의 chairs = { { k = 놓은 길드원의 열쇠, id = 의자, x, y(발 — 맵의 점), d = 보는 쪽, t = 놓은 때, lv?, cp?(전광판 의자 — 놓을 때의 레벨 · 전투력) } … }
---  길드원 한 사람에 하나(다시 놓으면 앞의 것을 갈음한다) · 하우스에 모두 RULE.chairMax개 · 길드에서 빠진 사람의 의자는 같이 빠진다(txLeave · txKick · 읽을 때도 거른다).
---  의자는 그대로 그 사람의 것이다(가방에서 빠지지 않는다 — 다른 맵에서 전처럼 펼 수 있다). 가진 것인지는 서버가 놓을 때 본다(modules/guild.luau — 팔았으면 다음 확인 때 치운다)
+--  문서의 chairs = { { k = 놓은 길드원의 열쇠, n = 그 의자의 번호(문서 안에서 하나뿐 — doc.chairSeq로 매긴다 · S842 전에 놓은 것은 0), id = 의자, x, y(발 — 맵의 점), d = 보는 쪽, t = 놓은 때,
+--                    lv?, cp?(전광판 의자 — 놓을 때의 레벨 · 전투력) } … }
+--  하우스 꾸미기(2026-12-22 S842 사용자 "내가가진의자를 길드하우스에 고정배치하는 마치 집꾸미기 같은게 되어야한다는거야"):
+--   · 가진 의자 가운데 하나를 골라 지금 선 자리에 놓는다(앉지 않아도 된다 — 그 전: 먼저 그 의자에 앉은 뒤 길드 창의 「내 의자 놓기」) · 놓은 것은 옮기고(같은 번호 — 자리 · 보는 쪽만 바뀐다) 거둔다
+--   · 한 사람이 RULE.chairPer개까지(그 전: 하나 — 다시 놓으면 갈음했다) · 하우스에 모두 RULE.chairMax개 · 같은 의자는 가진 수만큼만(have — 서버가 넣어 준다)
+--   · 길드에서 빠진 사람의 의자는 같이 빠진다(txLeave · txKick · 읽을 때도 거른다)
+--  의자는 그대로 그 사람의 것이다(가방에서 빠지지 않는다 — 다른 맵에서 전처럼 펼 수 있다). 가진 것인지는 서버가 놓을 때 본다(modules/guild.luau — 팔았으면 다음 확인 때 거둔다)
 local function chairOk(c): boolean
 	return typeof(c) == "table" and typeof(c.k) == "string" and typeof(c.id) == "string" and #c.id >= 1 and #c.id <= 40
 		and typeof(c.x) == "number" and c.x == c.x and math.abs(c.x) <= 20000 and typeof(c.y) == "number" and c.y == c.y and math.abs(c.y) <= 20000
-		and (c.d == 1 or c.d == -1)
+		and (c.d == 1 or c.d == -1) and (c.n == nil or whole(c.n, 0, 1e9))
 end
--- 지금 길드원이 놓은 의자들(놓은 차례 — 꼴이 틀린 줄 · 길드원이 아닌 사람의 줄은 뺀다). 새 표를 돌려준다
+-- 지금 길드원이 놓은 의자들(놓은 차례 — 꼴이 틀린 줄 · 길드원이 아닌 사람의 줄 · 번호가 겹치는 줄은 뺀다). 새 표를 돌려준다
 function Guild.chairs(doc): { any }
-	local out = {}
+	local out, seen = {}, {}
 	if typeof(doc) == "table" and typeof(doc.chairs) == "table" and typeof(doc.members) == "table" then
 		for _, c in doc.chairs do
 			if chairOk(c) and doc.members[c.k] then
-				table.insert(out, { k = c.k, id = c.id, x = c.x, y = c.y, d = c.d, t = tonumber(c.t) or 0, lv = tonumber(c.lv), cp = tonumber(c.cp) })
+				local n = tonumber(c.n) or 0
+				local tag = c.k .. ":" .. n
+				if not seen[tag] then
+					seen[tag] = true
+					table.insert(out, { k = c.k, n = n, id = c.id, x = c.x, y = c.y, d = c.d, t = tonumber(c.t) or 0, lv = tonumber(c.lv), cp = tonumber(c.cp) })
+				end
 			end
 		end
 	end
 	return out
 end
--- 그 계정의 캐릭터들이 놓아 둔 의자 가운데 더는 갖고 있지 않은 것을 놓은 열쇠들(2026-12-21 S832 — S831의 검토에서 찾은 것):
+-- 그 계정의 캐릭터들이 놓아 둔 의자 가운데 더는 갖고 있지 않은 것들 { { k = 놓은 열쇠, n = 번호 } … }(2026-12-21 S832 — S831의 검토에서 찾은 것):
 --  의자는 계정의 것(달빛 상점의 보관함)이고 놓은 열쇠는 캐릭터의 것(「c<사람>_<캐릭터>」 — sim/rank.luau Rank.charKey)이라, 같은 계정의 다른 캐릭터가 놓은 것도 같이 본다.
---  owns(의자) = 그 계정이 지금 그 의자를 갖고 있는가(서버가 넣어 준다)
-function Guild.chairsLost(doc, userId: number, owns: (string) -> boolean): { string }
-	local mine, out = ("c%d_"):format(userId), {}
+--  count(의자) = 그 계정이 지금 가진 그 의자의 수(서버가 넣어 준다) — 놓은 수가 가진 수보다 많으면 나중에 놓은 것부터 거둔다(S842: 한 사람이 여러 개를 놓는다)
+function Guild.chairsLost(doc, userId: number, count: (string) -> number): { any }
+	local mine, out, placed = ("c%d_"):format(userId), {}, {}
 	for _, c in Guild.chairs(doc) do
-		if string.sub(c.k, 1, #mine) == mine and not owns(c.id) then
-			table.insert(out, c.k)
+		if string.sub(c.k, 1, #mine) == mine then
+			placed[c.id] = (placed[c.id] or 0) + 1
+			if placed[c.id] > math.max(0, count(c.id)) then
+				table.insert(out, { k = c.k, n = c.n })
+			end
 		end
 	end
 	return out
 end
--- 놓은 의자의 열쇠(서버의 의자 자리 표 · 화면이 같이 쓴다 — 사람의 번호와 겹치지 않는 글)
-function Guild.chairKey(gid: string, k: string): string
-	return "g:" .. gid .. ":" .. k
+-- 놓은 의자의 열쇠(서버의 의자 자리 표 · 화면이 같이 쓴다 — 사람의 번호와 겹치지 않는 글). n = 그 의자의 번호(0 · 없음 = S842 전에 놓은 것 — 그때의 열쇠 그대로)
+function Guild.chairKey(gid: string, k: string, n: number?): string
+	return "g:" .. gid .. ":" .. k .. (if n and n > 0 then ":" .. n else "")
+end
+-- 그 길드원이 놓은 의자의 수
+function Guild.chairCount(doc, k: string): number
+	local n = 0
+	for _, c in Guild.chairs(doc) do
+		if c.k == k then
+			n += 1
+		end
+	end
+	return n
 end
 
 local function note(doc, at: number, kind: string, a: any, b: any)
@@ -305,34 +327,67 @@ function Guild.txNotice(old, by: string, text: string, at: number)
 	return doc, true, nil
 end
 
--- 길드 하우스에 의자를 놓는다(길드원 누구나 · 하우스가 있을 때): c = { id, x, y, d, lv?, cp? } — 내가 놓아 둔 것이 있으면 갈음한다
-function Guild.txChair(old, by: string, c: any, at: number)
+-- 길드 하우스에 의자를 놓는다 · 옮긴다(길드원 누구나 · 하우스가 있을 때): c = { id, x, y, d, lv?, cp?, n? } · have = 그 계정이 가진 그 의자의 수(서버가 넣는다 — 없으면 1)
+--  c.n(내가 놓아 둔 의자의 번호)이 있으면 그 의자를 옮긴다(자리 · 보는 쪽 · 전광판의 값 — 의자는 그대로) · 없으면 새로 놓는다(한 사람 chairPer개 · 하우스 chairMax개 · 같은 의자는 have개까지)
+--  돌려주는 까닭: 놓았으면 nil · 옮겼으면 "moved"(서버가 알림의 글을 고른다)
+function Guild.txChair(old, by: string, c: any, at: number, have: number?)
 	local doc = Guild.clean(old)
 	if not doc or not doc.members[by] then
 		return nil, false, W.gone
 	elseif not doc.house then
 		return nil, false, W.noHouse
 	end
-	local row = { k = by, id = c and c.id, x = c and c.x, y = c and c.y, d = c and c.d, t = at, lv = c and tonumber(c.lv) or nil, cp = c and tonumber(c.cp) or nil }
-	if not chairOk(row) then
-		return nil, false, W.chairSit
+	local list = Guild.chairs(doc)
+	local moveN = c and tonumber(c.n) or nil
+	if moveN ~= nil then
+		for _, o in list do
+			if o.k == by and o.n == moveN then
+				local row = { k = by, n = o.n, id = o.id, x = c.x, y = c.y, d = c.d, t = o.t, lv = tonumber(c.lv) or o.lv, cp = tonumber(c.cp) or o.cp }
+				if not chairOk(row) then
+					return nil, false, W.chairSpot
+				end
+				o.x, o.y, o.d, o.lv, o.cp = row.x, row.y, row.d, row.lv, row.cp
+				doc = copy(doc)
+				doc.chairs = list
+				return doc, true, "moved"
+			end
+		end
+		return nil, false, W.chairNone
 	end
-	local list = {}
-	for _, o in Guild.chairs(doc) do
-		if o.k ~= by then
-			table.insert(list, o)
+	local seq = math.max(0, math.floor(tonumber(doc.chairSeq) or 0))
+	for _, o in list do
+		seq = math.max(seq, o.n)
+	end
+	local row = { k = by, n = seq + 1, id = c and c.id, x = c and c.x, y = c and c.y, d = c and c.d, t = at, lv = c and tonumber(c.lv) or nil, cp = c and tonumber(c.cp) or nil }
+	if not chairOk(row) then
+		return nil, false, W.chairSpot
+	end
+	-- 같은 의자의 수는 계정으로 센다(의자는 계정의 것 — 같은 계정의 다른 캐릭터가 이미 놓은 것도 같은 한 개다 · 열쇠 「c<사람>_<캐릭터>」의 앞머리 — 위 chairsLost와 같은 셈)
+	local acct = string.match(by, "^(c%d+_)")
+	local mine, same = 0, 0
+	for _, o in list do
+		if o.k == by then
+			mine += 1
+		end
+		if o.id == row.id and (o.k == by or (acct ~= nil and string.sub(o.k, 1, #acct) == acct)) then
+			same += 1
 		end
 	end
-	if #list >= (Guild.RULE.chairMax or 12) then
+	if same >= math.max(1, math.floor(have or 1)) then
+		return nil, false, W.chairSame
+	elseif mine >= (Guild.RULE.chairPer or 1) then
+		return nil, false, W.chairPer
+	elseif #list >= (Guild.RULE.chairMax or 12) then
 		return nil, false, W.chairFull
 	end
 	table.insert(list, row)
 	doc = copy(doc)
 	doc.chairs = list
+	doc.chairSeq = row.n
 	return doc, true, nil
 end
--- 놓아 둔 의자를 치운다: target = 그 길드원의 열쇠(없으면 나) — 남의 것은 그 사람을 내보낼 수 있는 직위만(길드장 = 누구나 · 부길드장 = 길드원)
-function Guild.txChairOff(old, by: string, target: string?, at: number)
+-- 놓아 둔 의자를 거둔다: target = 그 길드원의 열쇠(없으면 나) · n = 그 의자의 번호(없으면 그 사람의 것 모두) — 남의 것은 그 사람을 내보낼 수 있는 직위만(길드장 = 누구나 · 부길드장 = 길드원)
+function Guild.txChairOff(old, by: string, target: string?, at: number, n: number?)
 	local doc = Guild.clean(old)
 	if not doc or not doc.members[by] then
 		return nil, false, W.gone
@@ -343,7 +398,7 @@ function Guild.txChairOff(old, by: string, target: string?, at: number)
 	end
 	local list, found = {}, false
 	for _, o in Guild.chairs(doc) do
-		if o.k == who then
+		if o.k == who and (n == nil or o.n == n) then
 			found = true
 		else
 			table.insert(list, o)
@@ -409,14 +464,16 @@ function Guild.view(doc, key: string, online)
 		return a.key < b.key
 	end)
 	local me = Guild.roleOf(doc, key)
-	-- 하우스에 놓은 의자(S831): key = 의자 자리 표의 열쇠 · by = 놓은 길드원 · info = 전광판의 값
+	-- 하우스에 놓은 의자(S831): key = 의자 자리 표의 열쇠 · by = 놓은 길드원 · n = 그 의자의 번호 · info = 전광판의 값 · off = 내가 거둘 수 있는가(내 것 · 내보낼 수 있는 사람의 것 — S842)
 	local chairs = {}
 	for _, c in Guild.chairs(doc) do
-		table.insert(chairs, { key = Guild.chairKey(doc.id, c.k), by = c.k, name = doc.members[c.k].n, id = c.id, x = c.x, y = c.y, d = c.d, t = c.t, info = if c.lv then { lv = c.lv, cp = c.cp or 0 } else false })
+		table.insert(chairs, { key = Guild.chairKey(doc.id, c.k, c.n), by = c.k, n = c.n, name = doc.members[c.k].n, id = c.id, x = c.x, y = c.y, d = c.d, t = c.t, info = if c.lv then { lv = c.lv, cp = c.cp or 0 } else false,
+			off = c.k == key or Guild.can(doc, key, "kick", c.k) })
 	end
 	return {
 		chairs = chairs,
 		chairMax = Guild.RULE.chairMax or 12,
+		chairPer = Guild.RULE.chairPer or 1,
 		id = doc.id,
 		name = doc.name,
 		notice = doc.notice or "",

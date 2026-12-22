@@ -98,19 +98,34 @@ function Ops.bind(Net)
 			World.guildEnter(s, gid)
 		end,
 		-- 길드 하우스의 의자(2026-12-21 S831 — modules/guild.luau의 chairPut · chairOff · tick)
-		chairOf = function(s) -- 지금 이 방에 펴 둔 내 의자(놓을 것) → { id, x, y, d, lv?, cp? } | nil
-			local rec = s.hero and require(script.Parent.chairOps).book.chairs[s.hero.id]
-			if not rec or rec.placed or rec.scene ~= s.scene then
-				return nil
+		-- 놓을 자리(S842 하우스 꾸미기 — modules/guild.luau chairPut): 서버가 아는 내 자리 · 보는 쪽 그대로 → { id, x, y, d, lv?, cp? } | nil, 까닭("floor" · "door")
+		--  평평한 바닥 위(발밑 1점 안에 칸의 땅 — 공중 · 계단의 비탈 · 사다리가 아니다) · 문과 간이 포탈에서 가로 DOOR_GAP점 안이 아니다(같은 층 — 의자의 빈 자리와 문이 ↑ 한 키를 다투지 않게)
+		chairSpot = function(s, chairId: string)
+			local h = s.hero
+			local scene = h and s.scene and SCENES.scenes[s.scene]
+			if not scene or not h.alive then
+				return nil, "floor"
 			end
-			local info = if typeof(rec.info) == "table" then rec.info else nil
-			return { id = rec.id, x = rec.x, y = rec.y, d = rec.dir, lv = info and tonumber(info.lv) or nil, cp = info and tonumber(info.cp) or nil }
+			local P = require(lune.sim.physics)
+			local on, land = World.grounded(scene, h.x, h.y)
+			if not on or land == nil or math.abs(land - h.y) > 1 or P.ladderAt(scene, h.x, h.y) ~= nil or P.solidBox(scene, h.x, land) then
+				return nil, "floor"
+			end
+			local x, y = math.floor(h.x + 0.5), land
+			local gap = require(lune.sim.guild).RULE.chairDoor or 28
+			for _, list in { scene.portals or {}, scene.warps or {} } do
+				for _, d in list do
+					if math.abs(d.y - y) <= 8 and math.abs(d.x - x) < gap then
+						return nil, "door"
+					end
+				end
+			end
+			local q = require(lune.sim.chair).BY[chairId]
+			local board = q ~= nil and q.board == true
+			return { id = chairId, x = x, y = y, d = if h.dir == -1 then -1 else 1, lv = if board then h.level else nil, cp = if board then require(lune.sim.hero).power(h) else nil }, nil
 		end,
-		chairStand = function(s)
-			require(script.Parent.chairOps).stand(s)
-		end,
-		ownsChair = function(s, id)
-			return s.acct ~= nil and require(lune.sim.cash).count(s.acct.bm, id) > 0
+		chairCount = function(s, id) -- 그 계정이 지금 가진 그 의자의 수
+			return if s.acct ~= nil then require(lune.sim.cash).count(s.acct.bm, id) else 0
 		end,
 		syncChairs = function(gid, list) -- 그 길드의 하우스 방이 이 서버에 열려 있으면 의자 자리 표를 맞춘다
 			local key = require(script.Parent.guild).houses[gid]

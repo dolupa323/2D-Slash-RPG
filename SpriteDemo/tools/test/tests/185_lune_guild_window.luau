@@ -94,8 +94,15 @@ UiMock = {
 			seen(v)
 		end
 		function b.setEnabled(_, on) b.enabled = on end
+		b.main = opts ~= nil and opts.main == true
+		function b.setMain(_, on) b.main = on end
 		table.insert(buttons, b)
 		return strict(b, "단추(Ui.button)")
+	end,
+	worldIcon = function(parent, name, x, y, s)
+		local f = frame("Icon", parent)
+		f.icon, f.x, f.y, f.s = name, x, y, s
+		return f
 	end,
 	measure = function(t) return #t * 4 end,
 }
@@ -596,31 +603,21 @@ do
 		expect(go ~= nil and not go.enabled and go.text == WORDS.houseTown, "마을이 아니면 꺼지고 「마을에서 들어갈 수 있다」")
 		town, inside = true, true
 		view.refresh()
-		-- 하우스 안(2026-12-21 S831 사용자 "길드하우스에 본인이 가진 의자 배치할수 있게해줘"): 그 자리에 「내 의자 놓기」 · 「내 의자 치우기」
+		-- 하우스 안(2026-12-22 S842 사용자 "내가가진의자를 길드하우스에 고정배치하는 마치 집꾸미기 같은게 되어야한다는거야"): 그 자리에 「하우스 꾸미기」 하나 → 꾸미기 창을 연다
+		--  (전 S831: 「내 의자 놓기」 · 「내 의자 치우기」 — 먼저 의자에 앉아야 했다)
 		expect(button("HouseGo") == nil, "하우스 안에서는 「길드 하우스로」가 없다")
-		local put, off = button("ChairPut"), button("ChairOff")
-		expect(put ~= nil and put.enabled and put.text == WORDS.chairPut, "하우스 안: 「내 의자 놓기」")
-		expect(off ~= nil and not off.enabled and off.text == WORDS.chairOff, "놓아 둔 것이 없으면 「내 의자 치우기」는 눌리지 않는다")
-		if put then
-			local n = #sent
-			put.click()
-			expect(#sent == n + 1 and last()[1] == "chair", "누르면 chair")
+		expect(button("ChairPut") == nil and button("ChairOff") == nil and WORDS.chairPut == nil and WORDS.chairOff == nil and UI.guild.why.chairSit == nil, "전의 「내 의자 놓기」 · 「내 의자 치우기」 · 「먼저 내 의자에 앉는다」는 없다")
+		local deco = button("Decor")
+		expect(deco ~= nil and deco.enabled and deco.text == WORDS.decor and deco.w == GuildWindow.size(), "하우스 안: 「하우스 꾸미기」(창의 폭)")
+		if deco then
+			local opened, n = 0, #sent
+			ctx.openDecor = function()
+				opened += 1
+			end
+			deco.click()
+			expect(opened == 1 and #sent == n, "누르면 꾸미기 창을 연다(서버에 보내는 것은 없다)")
+			ctx.openDecor = nil
 		end
-		got.guild.chairs = { { key = "g:x:k_other", by = "k_other", id = "chair_x", x = 1, y = 1, d = 1 } }
-		view.refresh()
-		off = button("ChairOff")
-		expect(off ~= nil and not off.enabled, "남이 놓은 의자만 있으면 눌리지 않는다")
-		got.guild.chairs = { { key = "g:x:k_mem", by = "k_mem", id = "chair_x", x = 1, y = 1, d = 1 } }
-		got = table.clone(got)
-		view.refresh()
-		off = button("ChairOff")
-		expect(off ~= nil and off.enabled, "내가 놓아 둔 의자가 있으면 「내 의자 치우기」가 눌린다")
-		if off and off.enabled then
-			local n = #sent
-			off.click()
-			expect(#sent == n + 1 and last()[1] == "chairOff", "누르면 chairOff")
-		end
-		got.guild.chairs = nil
 		inside = false
 		view.destroy()
 	end
@@ -923,6 +920,153 @@ do
 	end
 	GuildWindow.tab = "members"
 	ctx.war, ctx.warBoard, ctx.warWhy, ctx.warFetch, ctx.warDo, ctx.inTown = nil, nil, nil, nil, nil, nil
+end
+
+-- ---- 하우스 꾸미기 창(2026-12-22 S842 — client/lune/ui/decorWindow.luau) ----
+--  사용자 "의자배치도 똑바로 안되고 / 내가가진의자를 길드하우스에 고정배치하는 마치 집꾸미기 같은게 되어야한다는거야"
+do
+	local Decor = req("Client/lune/ui/decorWindow")
+	local CH = req("ReplicatedStorage/shared/lune/data/chair.generated")
+	local ids = {}
+	for _, q in CH.list do
+		table.insert(ids, q.id)
+	end
+	local A1, A2, A3, A4 = ids[1], ids[2], ids[3], ids[4]
+	local nameOf = {}
+	for _, q in CH.list do
+		nameOf[q.id] = q.name
+	end
+	local ME, MATE, OTHER = "c7_1", "c7_2", "c9_1" -- 나 · 내 계정의 다른 캐릭터 · 다른 사람
+	expect(Decor.sameAccount(MATE, ME) and not Decor.sameAccount(OTHER, ME) and not Decor.sameAccount("c77_1", ME) and not Decor.sameAccount(nil, ME), "같은 계정의 캐릭터가 놓은 것인가(c7 ↔ c77은 아니다)")
+	local function gv(chairs)
+		return { me = ME, chairs = chairs, chairMax = RULE.chairMax, chairPer = RULE.chairPer }
+	end
+	-- 이름 칸의 폭(굴림 막대를 뺀 234에서 그림 24 + 틈 6 + 단추마다 54) · 줄의 높이 — 이 두 폭에 다섯 말의 의자 이름이 두 줄 안에 드는지는 시험 246이 진짜 글꼴로 잰다
+	eq(Decor.nameW(234, 2), 96, "이름 칸: 단추 둘 곁 96")
+	eq(Decor.nameW(234, 1), 150, "이름 칸: 단추 하나 곁 150")
+	expect(Decor.rowH({ kind = "head" }) == 16 and Decor.rowH({ kind = "note" }) == 16 and Decor.rowH({ kind = "owned" }) == 30 and Decor.rowH({ kind = "placed", mine = true }) == 30 and Decor.rowH({ kind = "placed", mine = false }) == 42, "줄의 높이: 갈래 · 안내 16 · 의자 30 · 길드원의 의자 42(「누구의 것」 한 줄 더)")
+	-- 목록의 줄
+	local rows, total, mine = Decor.rows(gv({}), { chairs = {} })
+	expect(#rows == 4 and rows[1].kind == "head" and rows[1].text == WORDS.decorPlaced and rows[2].text == WORDS.decorNoPlaced and rows[3].text == WORDS.decorOwned and rows[4].text == WORDS.decorNone and total == 0 and mine == 0, "빈 하우스 · 가진 의자 없음: 갈래 둘과 안내 둘")
+	local placed = {
+		{ key = "g:x:" .. ME .. ":1", by = ME, n = 1, name = "나", id = A1, x = 100, y = 336, d = 1, off = true },
+		{ key = "g:x:" .. OTHER .. ":2", by = OTHER, n = 2, name = "남", id = A2, x = 200, y = 336, d = 1, off = false },
+		{ key = "g:x:" .. MATE .. ":3", by = MATE, n = 3, name = "부캐", id = A3, x = 300, y = 336, d = 1, off = false },
+	}
+	rows, total, mine = Decor.rows(gv(placed), { chairs = { A1, A2, A3, A4 }, extra = { [A3] = 1 } })
+	local kinds = {}
+	for _, r in rows do
+		table.insert(kinds, if r.kind == "placed" then "p:" .. r.c.id .. (if r.mine then "*" else "") elseif r.kind == "owned" then "o:" .. r.id else r.kind)
+	end
+	eq(table.concat(kinds, " "), ("head p:%s* head o:%s o:%s o:%s"):format(A1, A2, A3, A4),
+		"놓은 의자 = 내 것만(남의 것은 치울 수 없으면 안 보인다) · 가진 의자 = 아직 놓지 않은 것(내가 놓은 것 · 부캐가 놓은 하나뿐인 것은 빠진다 — 둘 가진 것은 남는다)")
+	expect(total == 3 and mine == 1, "하우스의 수 3 · 내가 놓은 수 1")
+	placed[2].off = true
+	rows = Decor.rows(gv(placed), { chairs = { A1 } })
+	expect(#rows == 5 and rows[2].kind == "placed" and rows[2].mine == true and rows[3].kind == "placed" and rows[3].mine == false and rows[5].kind == "note" and rows[5].text == WORDS.decorAll, "길드장: 치울 수 있는 남의 의자도 「놓은 의자」에 · 가진 것을 모두 놓았으면 「가진 의자를 모두 놓았다」")
+	placed[2].off = false
+
+	-- 창을 짓고 눌러 본다
+	local hold, asked, inside, cash, fetchedCash = nil, {}, true, { chairs = { A1, A2, A3, A4 }, extra = {} }, 0
+	got = { guild = gv({}) }
+	local dctx = {
+		guild = function() return got end,
+		guildFetch = function() end,
+		cash = function() return cash end,
+		cashFetch = function() fetchedCash += 1 end,
+		inGuildHouse = function() return inside end,
+		decorHold = function() return hold end,
+		decorSet = function(h) hold = h end,
+		decorDo = function(action, a, done) table.insert(asked, { action = action, a = a, done = done }) end,
+	}
+	local w, h = Decor.size()
+	expect(h <= 318 and w <= Layout.WIN.bodyW + 80, ("꾸미기 창의 속 %dx%d가 스마트폰의 창 높이 318 안"):format(w, h))
+	if body then
+		body:Destroy()
+	end
+	body = frame("Body")
+	local ok, view = pcall(Decor.build, body, dctx, w, h)
+	expect(ok, "꾸미기 창을 끝까지 짓는다 — " .. tostring(view))
+	if ok then
+		eq(fetchedCash, 0, "가진 것을 이미 받았으면 다시 묻지 않는다")
+		expect(hasText(WORDS.decorHint) and hasText(WORDS.decorNoPlaced) and hasText(nameOf[A1]) and hasText(nameOf[A4]), "안내 · 「아직 놓은 의자가 없다」 · 가진 의자의 이름들")
+		expect(hasText((string.gsub(string.gsub(string.gsub(string.gsub(WORDS.decorCount, "{n}", "0"), "{max}", tostring(RULE.chairMax)), "{m}", "0"), "{per}", tostring(RULE.chairPer)))), "「하우스 0/30 · 내가 놓은 것 0/3」")
+		local here, cancel = button("DecorHere"), button("DecorCancel")
+		expect(here ~= nil and cancel ~= nil and not here.enabled and not cancel.enabled and here.text == WORDS.decorHere and cancel.text == WORDS.decorCancel and here.x + here.w <= cancel.x, "든 것이 없으면 「여기에 놓기」 · 「취소」는 눌리지 않는다")
+		local put1, put4 = button("DecorPut1"), button("DecorPut4")
+		expect(put1 ~= nil and put4 ~= nil and put1.enabled and put1.text == WORDS.decorPut and button("DecorPut5") == nil, "가진 의자 넷마다 「놓기」")
+		local sc0 = liveScroll()
+		expect(sc0 ~= nil and sc0.h == 176 and sc0.contentH == 16 * 3 + 30 * 4, ("목록: 갈래 · 안내 16점 셋 + 의자 30점 넷(%s)"):format(tostring(sc0 and sc0.contentH)))
+		-- 「놓기」 = 그 의자를 든다(서버에 보내지 않는다 — 발밑에 비쳐 보이는 것은 boot가 한다)
+		put1.click()
+		expect(hold ~= nil and hold.id == A1 and hold.n == nil and #asked == 0, "「놓기」를 누르면 그 의자를 든다(아직 서버에 보내지 않는다)")
+		here, cancel = button("DecorHere"), button("DecorCancel")
+		expect(here.enabled and cancel.enabled and hasText((string.gsub(WORDS.decorHold, "{name}", nameOf[A1]))) and button("DecorPut1").main == true and button("DecorPut2").main == false, "든 뒤: 「여기에 놓기」 · 「취소」가 눌리고 「「이름」 — 놓을 자리로 걸어간다」 · 그 줄의 단추가 켜진다")
+		cancel.click()
+		expect(hold == nil and not button("DecorHere").enabled and #asked == 0, "「취소」 = 내려놓는다")
+		button("DecorPut2").click()
+		button("DecorHere").click()
+		expect(#asked == 1 and asked[1].action == "chair" and asked[1].a.id == A2 and asked[1].a.n == nil, "「여기에 놓기」 → chair { id }")
+		expect(not button("DecorHere").enabled and not button("DecorPut1").enabled, "대답을 기다리는 동안은 단추를 받지 않는다")
+		button("DecorHere").click()
+		eq(#asked, 1, "기다리는 동안 다시 눌러도 한 번만 보낸다")
+		-- 서버가 받았다: 길드 화면에 놓인 의자가 생기고 든 것을 내려놓는다
+		got = { guild = gv({ { key = "g:x:" .. ME .. ":1", by = ME, n = 1, name = "나", id = A2, x = 100, y = 336, d = 1, off = true } }) }
+		asked[1].done(true, WORDS.chairPutNote)
+		expect(hold == nil and hasText(WORDS.chairPutNote) and button("DecorMove1") ~= nil and button("DecorOff1") ~= nil and button("DecorPut4") == nil and button("DecorPut3") ~= nil, "놓은 뒤: 「놓은 의자」에 그 의자(「옮기기」 · 「치우기」) · 「가진 의자」에서는 빠진다")
+		expect(button("DecorMove1").x + button("DecorMove1").w <= button("DecorOff1").x and button("DecorMove1").text == WORDS.decorMove and button("DecorOff1").text == WORDS.decorOff, "두 단추가 겹치지 않는다")
+		-- 「옮기기」 = 그 의자를 든다(번호) → 「여기에 놓기」 → chair { n }
+		button("DecorMove1").click()
+		expect(hold ~= nil and hold.id == A2 and hold.n == 1, "「옮기기」를 누르면 놓아 둔 그 의자를 든다")
+		button("DecorHere").click()
+		expect(#asked == 2 and asked[2].action == "chair" and asked[2].a.n == 1 and asked[2].a.id == nil, "「여기에 놓기」 → chair { n }")
+		asked[2].done(false, UI.guild.why.chairDoor)
+		expect(hold ~= nil and hasText(UI.guild.why.chairDoor) and button("DecorHere").enabled, "안 됐으면 까닭을 적고 든 채로 둔다(다른 자리에서 다시 누른다)")
+		button("DecorCancel").click()
+		-- 「치우기」 → chairOff { n }
+		button("DecorOff1").click()
+		expect(#asked == 3 and asked[3].action == "chairOff" and asked[3].a.n == 1 and asked[3].a.who == nil, "「치우기」 → chairOff { n }")
+		got = { guild = gv({}) }
+		asked[3].done(true, WORDS.chairOffNote)
+		expect(button("DecorOff1") == nil and button("DecorPut4") ~= nil and hasText(WORDS.chairOffNote), "치운 뒤: 다시 「가진 의자」로")
+		-- 길드장: 남의 의자의 「치우기」 → chairOff { n, who } · 그 줄에 「이름의 것」(이름은 raw)
+		got = { guild = gv({ { key = "g:x:" .. OTHER .. ":5", by = OTHER, n = 5, name = "남의이름", id = A3, x = 1, y = 336, d = 1, off = true } }) }
+		view.refresh()
+		expect(button("DecorOff1") ~= nil and button("DecorMove1") == nil and hasText((string.gsub(WORDS.decorBy, "{name}", "남의이름"))), "남의 의자: 「치우기」만 · 「이름의 것」")
+		button("DecorOff1").click()
+		expect(#asked == 4 and asked[4].a.n == 5 and asked[4].a.who == OTHER, "남의 의자 → chairOff { n, who }")
+		asked[4].done(true, WORDS.chairOffNote)
+		-- 같은 바탕이면 목록을 다시 짓지 않는다(굴린 자리가 남는다) · 바뀌면 다시 짓는다
+		got = { guild = gv({}) }
+		view.refresh()
+		local keep = liveScroll()
+		view.refresh()
+		expect(liveScroll() == keep, "바뀐 것이 없으면 목록을 다시 짓지 않는다")
+		cash = { chairs = { A1 }, extra = {} }
+		view.refresh()
+		expect(liveScroll() ~= keep and button("DecorPut1") ~= nil and button("DecorPut2") == nil, "가진 의자가 바뀌면 다시 짓는다")
+		-- 하우스 밖: 든 것을 내려놓고 「길드 하우스 안에서만 꾸밀 수 있다」 · 「놓기」가 꺼진다
+		button("DecorPut1").click()
+		inside = false
+		view.refresh()
+		expect(hold == nil and hasText(WORDS.decorOut) and not button("DecorPut1").enabled and not button("DecorHere").enabled, "하우스 밖에서는 꾸미지 못한다")
+		inside = true
+		view.refresh()
+		button("DecorPut1").click()
+		expect(hold ~= nil, "(준비) 다시 든다")
+		view.destroy()
+		expect(hold == nil, "창을 닫으면 든 것을 내려놓는다")
+		-- 가진 것을 아직 받지 않았으면 묻는다
+		cash = nil
+		body:Destroy()
+		body = frame("Body")
+		local ok2, view2 = pcall(Decor.build, body, dctx, w, h)
+		expect(ok2 and fetchedCash == 1 and hasText(WORDS.decorNone), "가진 것을 받기 전: 서버에 묻고 「가진 의자가 없다」")
+		if ok2 then
+			view2.destroy()
+		end
+	end
+	got = nil
 end
 
 -- ---- English (2026-11-24 user: check that everything updated is translated) ----

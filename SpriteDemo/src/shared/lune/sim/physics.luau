@@ -125,19 +125,49 @@ end
 -- 발밑이 얇은 발판(=)뿐인가 — 하단 점프를 할 수 있는 자리. 몸 폭 안의 발밑 칸에 막힌 칸(#)이 하나라도 있으면 아니다(그 칸이 받친다)
 function P.onPlatform(scene, body): boolean
 	local ty = math.floor(body.y / T)
-	if body.y ~= ty * T then
-		return false
-	end
 	local found = false
-	for tx = math.floor((body.x - HALF) / T), math.floor((body.x + HALF - 1) / T) do
-		local k = P.cell(scene, tx, ty)
-		if k == "#" then
-			return false
-		elseif k == "=" then
-			found = true
+	if body.y == ty * T then
+		for tx = math.floor((body.x - HALF) / T), math.floor((body.x + HALF - 1) / T) do
+			local k = P.cell(scene, tx, ty)
+			if k == "#" then
+				return false
+			elseif k == "=" then
+				found = true
+			end
 		end
 	end
+	if not found and scene.stairs then
+		found = P.stairAt(scene, body.x, body.y, P.STAIR_ON) ~= nil -- 계단 위(막힌 칸이 받치지 않는 자리): 얇은 발판처럼 ↓ + 뛰기로 내려간다
+	end
 	return found
+end
+
+-- 계단(scene.stairs = { { x0, y0, x1, y1 } … } — (x0, y0) = 위 끝 · (x1, y1) = 아래 끝, 맵의 점. 2026-12-22 S842 사용자 "지금 길드하우스 계단도 못올라가고 막혀있고"):
+--  비탈진 얇은 발판이다 — 칸(16점)으로는 걸어서 오르는 계단을 만들 수 없어 따로 둔다(계단이 있는 장면 = 길드 하우스뿐 · 다른 장면은 scene.stairs가 없어 아무것도 달라지지 않는다).
+--   · 위에서 내려서면 선다(얇은 발판 「=」와 같다) · 아래에서는 그냥 지나간다(계단 그림 앞을 걷는다) · 뛰어서 밑에서 올라설 수 있다 · ↓ + 뛰기 = 계단을 지나 내려간다
+--   · 계단 위에서 걸으면 비탈을 따라 오르내린다(중력 없이 윗면에 붙는다 — 대쉬도 비탈을 따라간다)
+--   · 올라타기: 바닥을 걷다가 계단의 윗면이 발보다 STAIR_UP점 안으로 높은 자리(= 발치)에서 오르는 쪽으로 걸으면 올라선다(↓를 누르고 있으면 오르지 않고 계단 밑을 지나간다)
+--   · 내려서기: 위층 바닥을 걷다가 계단의 윗면이 발보다 STAIR_DOWN점 안으로 낮은 자리(= 계단의 위 끝)에 오면 윗면에 붙는다(떨어지는 동작 없이 걸어 내려간다)
+--  서버: 계단 위에 선 자리는 「땅 위」다(world.luau World.grounded가 P.stairAt을 본다 — 공중에 떠 있다고 치지 않는다)
+P.STAIR_ON = 0.5 -- 윗면에서 이만큼 안이면 그 계단 위에 서 있는 것
+P.STAIR_UP = 12 -- 발치에서 올라서는 턱(점 — 한 단 16점보다 조금 낮게: 제가 정한 것)
+P.STAIR_DOWN = 8 -- 위 끝에서 내려서며 붙는 턱(점 — 제가 정한 것)
+-- 계단의 그 가로 자리의 윗면(계단의 가로 밖이면 nil)
+function P.stairY(st, x: number): number?
+	if x < math.min(st.x0, st.x1) or x > math.max(st.x0, st.x1) then
+		return nil
+	end
+	return st.y0 + (x - st.x0) * (st.y1 - st.y0) / (st.x1 - st.x0)
+end
+-- 그 자리가 계단 위인가(윗면에서 위아래 tol점 안) → 번호 · 계단 · 그 가로의 윗면
+function P.stairAt(scene, x: number, y: number, tol: number): (number?, any, number?)
+	for i, st in scene.stairs or {} do
+		local sy = P.stairY(st, x)
+		if sy and math.abs(y - sy) <= tol then
+			return i, st, sy
+		end
+	end
+	return nil, nil, nil
 end
 
 -- 그 자리에서 잡을 수 있는 사다리(번호 · 사다리) — 가로가 사다리 가운데에서 GRAB 안 · 세로가 꼭대기와 바닥 사이(양 끝 포함)
@@ -297,13 +327,54 @@ function P.step(scene, body, input, dt: number): string?
 	end
 
 	local nx = body.x + body.vx * dt
-	if not P.solidBox(scene, nx, body.y) then
-		body.x = nx
+	local px, py = body.x, body.y -- (이 걸음 앞의 자리 — 아래 계단에 내려서기가 본다)
+	-- 계단(scene.stairs — 위 P.stairY의 머리말): 계단 위에 서 있으면 비탈을 따라 걷는다 · 끝을 벗어나면 그 끝의 높이에서 보통 걸음으로(그 층의 바닥이 받는다)
+	local onStair = false -- 이 걸음을 계단 위에서 마쳤다(중력을 세지 않는다)
+	if scene.stairs and body.ground and not body.lift and not body.fly then
+		local _, st = P.stairAt(scene, body.x, body.y, P.STAIR_ON)
+		if st then
+			local sy = P.stairY(st, nx)
+			if sy then
+				if not P.solidBox(scene, nx, sy) then
+					body.x, body.y = nx, sy
+				end
+				onStair = true
+			else
+				body.y = if (nx < st.x0) == (st.x0 < st.x1) then st.y0 else st.y1
+			end
+		end
+	end
+	if not onStair then
+		local x0 = body.x
+		if not P.solidBox(scene, nx, body.y) then
+			body.x = nx
+		end
+		-- 바닥을 걷다가 계단에: 발치에서 오르는 쪽으로 걸으면 올라선다(↓를 누르면 지나간다) · 위 끝에서는 윗면에 붙어 걸어 내려간다
+		if scene.stairs and body.ground and not body.lift and not body.fly then
+			for _, st in scene.stairs do
+				local sy = P.stairY(st, body.x)
+				if sy then
+					local gap = body.y - sy -- (+ = 윗면이 발보다 높다)
+					local uphill = (body.x - x0) * (st.x0 - st.x1) > 0
+					if gap == 0 then
+						onStair = true
+					elseif ((gap > 0 and gap <= P.STAIR_UP and uphill and not input.down) or (gap < 0 and -gap <= P.STAIR_DOWN)) and not P.solidBox(scene, body.x, sy) then
+						body.y = sy
+						onStair = true
+					end
+					if onStair then
+						break
+					end
+				end
+			end
+		end
 	end
 
-	body.vy = if input.float then 0 elseif body.lift then -WIND.rise else math.min(body.vy + G.GRAVITY * (if sea then sea.grav else 1) * dt, if sea then sea.fall else G.MAX_FALL) -- 대쉬 중에는 높이를 지킨다
+	body.vy = if input.float or onStair then 0 elseif body.lift then -WIND.rise else math.min(body.vy + G.GRAVITY * (if sea then sea.grav else 1) * dt, if sea then sea.fall else G.MAX_FALL) -- 대쉬 중에는 높이를 지킨다
 	local ny = body.y + body.vy * dt
-	if input.float then
+	if onStair then
+		body.ground, body.air = true, 0 -- 계단 위: 윗면에 붙어 있다(떨어지지 않는다 · 2단 점프를 다시 쓴다)
+	elseif input.float then
 		-- 떨어지지 않는다
 	elseif body.vy >= 0 then
 		-- 내려가는 중: 막힌 칸이나 발판 윗면에 선다
@@ -318,6 +389,14 @@ function P.step(scene, body, input, dt: number): string?
 				end
 			end
 			ty += 1
+		end
+		-- 계단의 윗면(얇은 발판처럼 — 이 걸음 앞에 발이 윗면보다 위에 있었을 때만 · 칸의 땅보다 먼저 닿으면 거기에).
+		--  「위에 있었다」는 걸음 앞의 가로 자리(px)의 윗면에 견준다: 오르는 쪽으로 가며 내려서면 가로로 옮긴 만큼 윗면이 높아져, 옮긴 뒤의 자리로 견주면 비탈을 뚫고 떨어졌다
+		for _, st in scene.stairs or {} do
+			local sy = P.stairY(st, body.x)
+			if sy and py <= (P.stairY(st, px) or sy) and ny >= sy and (land == nil or sy < land) then
+				land = sy
+			end
 		end
 		if land ~= nil and ny >= land then
 			body.y, body.vy, body.ground = land, 0, true

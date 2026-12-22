@@ -184,3 +184,57 @@ do
 	end
 	Lang.set("ko")
 end
+
+-- 하우스 꾸미기 창(2026-12-22 S842 — client/lune/ui/decorWindow.luau)의 글이 다섯 말 모두 제 칸에 든다(진짜 글꼴의 폭):
+--  줄의 단추(폭 50 · 높이 24 = 작은 글씨 · 안 44) 「놓기 · 옮기기 · 거두기」 · 아래 단추 둘(반 폭 118 · 큰 글씨 · 안 112) · 안내(두 줄 · 240) · 수 한 줄 · 목록의 갈래와 안내(234) · 의자 이름(단추 하나 = 150 · 둘 = 96) · 아래 상태 글(두 줄 · 240)
+do
+	local UI = req("ReplicatedStorage/shared/lune/data/ui.generated")
+	local CH = req("ReplicatedStorage/shared/lune/data/chair.generated")
+	local Format = req("ReplicatedStorage/shared/lune/ui/format")
+	local W, WHY, RULE = UI.guild.words, UI.guild.why, UI.guild.rule
+	text.Register("body", KIT.font.body, {})
+	local function lines(t: string, w: number): number
+		return select(2, string.gsub(text.Wrap(t, w, "small", true), "\n", "")) + 1
+	end
+	for _, code in { "ko", "en", "es", "th", "ja" } do
+		Lang.set(code)
+		for _, k in { "decorPut", "decorMove", "decorOff" } do
+			local t = Lang.t(W[k])
+			expect(text.Measure(t, "small", true) <= 44, ("%s: 줄의 단추 「%s」 %d점 <= 44"):format(code, t, (text.Measure(t, "small", true))))
+		end
+		for _, k in { "decorHere", "decorCancel" } do
+			local t = Lang.t(W[k])
+			expect(text.Measure(t, "body", true) <= 112, ("%s: 아래 단추 「%s」 %d점 <= 112"):format(code, t, (text.Measure(t, "body", true))))
+		end
+		expect(lines(Lang.t(W.decorHint), 240) <= 2, ("%s: 안내가 두 줄에 든다 — %s"):format(code, text.Wrap(Lang.t(W.decorHint), 240, "small", true)))
+		local count = Lang.t(Format.fill(W.decorCount, { n = RULE.chairMax, max = RULE.chairMax, m = RULE.chairPer, per = RULE.chairPer }))
+		expect(text.Measure(count, "small", true) <= 240 and not Lang.hasHangul(if code == "ko" then "" else count), ("%s: 수 한 줄 「%s」 %d점"):format(code, count, (text.Measure(count, "small", true))))
+		for _, k in { "decorPlaced", "decorOwned", "decorNoPlaced", "decorNone", "decorAll" } do
+			local t = Lang.t(W[k])
+			expect(text.Measure(t, "small", true) <= 234, ("%s: 목록의 글 「%s」"):format(code, t))
+		end
+		-- 의자 이름: 단추 둘 곁(96) · 하나 곁(150) 어느 쪽이든 두 줄 안에 든다(창이 한 줄에 안 들면 두 줄로 적는다 — DecorWindow.nameW: 그 두 수는 시험 185가 본다)
+		local worst, at = 0, ""
+		for _, q in CH.list do
+			local t = Lang.t(q.name)
+			local w = lines(t, 96)
+			if w > worst then
+				worst, at = w, t
+			end
+			expect(lines(t, 150) <= 2, ("%s: 의자 이름이 150점 두 줄에 든다 — %s"):format(code, t))
+			local held = Lang.t(Format.fill(W.decorHold, { name = q.name }))
+			expect(lines(held, 240) <= 2 and (code == "ko" or not Lang.hasHangul(held)), ("%s: 든 의자의 글이 두 줄에 든다 — %s"):format(code, held))
+		end
+		-- 두 줄 이름의 높이: 위 2점에서 시작해 줄(30) 안 · 길드원의 의자 줄(42)에서는 「누구의 것」(위 28점) 위에서 끝난다
+		local h2 = select(2, text.Measure(Lang.t("가") .. "\n" .. Lang.t("가"), "small", true))
+		local h1 = select(2, text.Measure(Lang.t("가"), "small", true))
+		expect(2 + h2 <= 28 and 28 + h1 <= 42, ("%s: 두 줄 이름의 높이 %d · 한 줄 %d"):format(code, h2, h1))
+		expect(worst > 0 and worst <= 2, ("%s: 의자 이름이 96점 두 줄에 든다 — 가장 긴 것 「%s」 %d줄"):format(code, at, worst))
+		for _, t in { W.decorOut, W.chairPutNote, W.chairMovedNote, W.chairOffNote, WHY.chairSpot, WHY.chairDoor, WHY.chairSame, WHY.chairHave, WHY.chairHouse, WHY.chairNone, WHY.chairFull,
+			(string.gsub(WHY.chairPer, "{n}", tostring(RULE.chairPer))) } do
+			local out = Lang.t(t)
+			expect(lines(out, 240) <= 2 and (code == "ko" or not Lang.hasHangul(out)), ("%s: 아래 상태 글이 두 줄에 든다 — %s"):format(code, out))
+		end
+	end
+	Lang.set("ko")
+end

@@ -633,6 +633,20 @@ function Ops.bind(d)
 		inGuildHouse = function()
 			return typeof(state.sceneKey) == "string" and SCENES.base(state.sceneKey) == "ct_guild"
 		end,
+		-- 하우스 꾸미기(2026-12-22 S842 — ui/decorWindow.luau): 창을 연다(길드 창은 닫는다 — 방이 보이게) · 든 의자 { id, n? }(boot가 발밑에 비쳐 보인다) · 서버에 부탁한다
+		openDecor = function()
+			Windows.close("guild")
+			Windows.open("decor", nil, true)
+		end,
+		decorHold = function()
+			return state.decorHold
+		end,
+		decorSet = function(hold: any)
+			state.decorHold = if typeof(hold) == "table" and typeof(hold.id) == "string" then { id = hold.id, n = hold.n } else nil
+		end,
+		decorDo = function(action: string, a: any, done: any)
+			state.decorDo(action, a, done)
+		end,
 		weekDo = function(action: string, id: any, mode: any, party: boolean?, practice: boolean?) -- practice = 연습으로 들어간다(2026-11-10)
 			local ok, res = pcall(Net.Invoke, "Week", action, id, mode, party == true, practice == true)
 			if not ok or not res then

@@ -84,7 +84,7 @@ function Ops.place(scene: string, gid: string, list: any)
 	local Guild = require(lune.sim.guild)
 	local rows = {}
 	for _, c in list or {} do
-		table.insert(rows, { key = Guild.chairKey(gid, c.k), id = c.id, x = c.x, y = c.y, dir = c.d, t = c.t, info = if c.lv then { lv = c.lv, cp = c.cp or 0 } else nil })
+		table.insert(rows, { key = Guild.chairKey(gid, c.k, c.n), id = c.id, x = c.x, y = c.y, dir = c.d, t = c.t, info = if c.lv then { lv = c.lv, cp = c.cp or 0 } else nil })
 	end
 	flush(Chair.placeAll(Ops.book, scene, Guild.chairKey(gid, ""), rows, now()))
 end

@@ -664,6 +664,28 @@ do
 	expect(v:sitting() and v.recs[K2].s[1] == 7 and v.recs[K1].s[2] == 0, "새 사람 목록: 내가 앉았다 · 일어난 사람의 자리는 빈다")
 	v:setPlaced({})
 	expect(next(v.recs) == nil and not v:sitting(), "목록이 비면 놓인 의자가 사라진다")
+	-- 하우스 꾸미기에서 든 의자의 비친 모습(2026-12-22 S842 — ChairView:preview): 반쯤 투명 · 놓을 수 없는 자리면 붉게 · 다른 의자를 들면 갈음 · 내려놓으면 걷는다 · 놓인 의자 · 앉은 사람의 표는 건드리지 않는다
+	do
+		local vp = ChairView2.new(nil, nil, 7)
+		vp:preview(nil)
+		expect(vp.ghost == nil, "든 것이 없으면 아무것도 없다")
+		vp:preview(CAR, 120, 336, -1, true, 0)
+		local g1 = vp.ghost
+		expect(g1 ~= nil and g1.id == CAR and g1.x == 120 and g1.y == 336 and g1.d == -1 and g1.ok == true and g1.sprite.label.ImageTransparency == ChairView2.GHOST_ALPHA and g1.sprite.label.ImageColor3.R == 1 and g1.sprite.label.ImageColor3.G == 1 and g1.sprite.label.ImageColor3.B == 1, "든 의자가 내 발 자리에 반쯤 투명하게 비친다")
+		vp:preview(CAR, 130, 336, 1, false, 0.1)
+		expect(vp.ghost == g1 and g1.x == 130 and g1.d == 1 and g1.ok == false and g1.sprite.label.ImageColor3 == ChairView2.GHOST_BAD, "같은 의자면 다시 만들지 않고 옮긴다 · 놓을 수 없는 자리면 붉게")
+		local gone = false
+		g1.sprite.destroy = function()
+			gone = true
+		end
+		vp:preview(ONE, 130, 336, 1, true, 0.2)
+		expect(gone and vp.ghost ~= g1 and vp.ghost.id == ONE, "다른 의자를 들면 앞의 것을 걷고 새로 비친다")
+		vp:preview("chair_nope", 1, 1, 1, true, 0)
+		expect(vp.ghost == nil, "없는 의자는 비치지 않는다")
+		vp:preview(ONE, 130, 336, 1, true, 0.2)
+		vp:preview(nil)
+		expect(vp.ghost == nil and next(vp.recs) == nil, "내려놓으면 걷는다(놓인 의자의 표는 그대로 비어 있다)")
+	end
 	-- 사람이 편 의자의 첫 자리는 화면에서도 고르지 않는다(전 그대로)
 	local v2 = ChairView2.new(nil, nil, 10)
 	v2:setWho({ { id = 9, chair = { id = ONE, x = 500, y = 300, d = 1, s = { 0 }, t = 3 } } })

@@ -160,24 +160,77 @@ do
 	expect(not okH and whyH == WHY.houseHave, "하우스는 한 번")
 	local _, okH2 = Sim.txHouse(d4, B, 301)
 	expect(not okH2, "부길드장은 하우스를 열지 못한다")
-	-- 길드 하우스의 의자(2026-12-21 S831 사용자 "길드하우스에 본인이 가진 의자 배치할수 있게해줘"): 길드원 한 사람에 하나 · 하우스에 RULE.chairMax개 · 빠진 사람의 것은 같이 빠진다
+	-- 길드 하우스의 의자(2026-12-21 S831 사용자 "길드하우스에 본인이 가진 의자 배치할수 있게해줘") · 하우스 꾸미기(2026-12-22 S842 사용자 "내가가진의자를 길드하우스에 고정배치하는 마치 집꾸미기 같은게"):
+	--  한 사람이 RULE.chairPer개 · 하우스에 RULE.chairMax개 · 같은 의자는 가진 수만큼 · 놓은 것은 옮기고(번호) 치운다 · 빠진 사람의 것은 같이 빠진다
 	do
 		local c = { id = "chair_a", x = 100, y = 176, d = 1 }
+		eq(RULE.chairPer, 3, "한 사람이 놓는 의자 = 3개(공방 GUILD.rule.chairPer)")
 		local _, okNo, whyNo = Sim.txChair(d4, B, c, 400)
 		expect(not okNo and whyNo == WHY.noHouse, "하우스가 없으면 놓지 못한다")
-		local p1, okP = Sim.txChair(h1, B, c, 400)
-		expect(okP and #Sim.chairs(p1) == 1 and Sim.chairs(p1)[1].k == B and Sim.chairs(p1)[1].t == 400 and h1.chairs == nil, "길드원이 의자를 놓는다(받은 문서는 그대로)")
-		local p2 = Sim.txChair(p1, B, { id = "chair_b", x = 50, y = 176, d = -1, lv = 30, cp = 1234 }, 401)
-		expect(#Sim.chairs(p2) == 1 and Sim.chairs(p2)[1].id == "chair_b" and Sim.chairs(p2)[1].d == -1 and #Sim.chairs(p1) == 1 and Sim.chairs(p1)[1].id == "chair_a", "다시 놓으면 앞의 것을 갈음한다(한 사람에 하나)")
+		local p1, okP, whyP = Sim.txChair(h1, B, c, 400)
+		expect(okP and whyP == nil and #Sim.chairs(p1) == 1 and Sim.chairs(p1)[1].k == B and Sim.chairs(p1)[1].n == 1 and Sim.chairs(p1)[1].t == 400 and p1.chairSeq == 1 and h1.chairs == nil, "길드원이 의자를 놓는다(번호 1 · 받은 문서는 그대로)")
+		local p2, okP2 = Sim.txChair(p1, B, { id = "chair_b", x = 50, y = 176, d = -1, lv = 30, cp = 1234 }, 401)
+		expect(okP2 and #Sim.chairs(p2) == 2 and Sim.chairs(p2)[2].id == "chair_b" and Sim.chairs(p2)[2].n == 2 and Sim.chairs(p2)[1].id == "chair_a" and #Sim.chairs(p1) == 1, "다른 의자를 하나 더 놓는다(앞의 것은 그대로 — 갈음하지 않는다)")
+		local _, okSame, whySame = Sim.txChair(p2, B, { id = "chair_a", x = 70, y = 176, d = 1 }, 402)
+		expect(not okSame and whySame == WHY.chairSame, "같은 의자는 가진 수(하나)만큼만")
+		-- 의자는 계정의 것: 같은 계정의 다른 캐릭터(c2_2)가 그 의자를 또 놓지 못한다 · 번호가 비슷한 다른 계정(c22_1)은 놓는다 · 제 다른 의자는 놓는다
+		do
+			local alt = table.clone(p2)
+			alt.members = table.clone(p2.members)
+			alt.members["c2_2"] = table.clone(p2.members[B])
+			alt.members["c22_1"] = table.clone(p2.members[B])
+			local _, okAlt, whyAlt = Sim.txChair(alt, "c2_2", { id = "chair_a", x = 70, y = 176, d = 1 }, 402)
+			expect(not okAlt and whyAlt == WHY.chairSame, "같은 계정의 다른 캐릭터가 같은 의자를 또 놓지 못한다 — " .. tostring(whyAlt))
+			local alt2, okAlt2 = Sim.txChair(alt, "c2_2", { id = "chair_a", x = 70, y = 176, d = 1 }, 402, 2)
+			expect(okAlt2 and #Sim.chairs(alt2) == 3 and Sim.chairs(alt2)[3].k == "c2_2", "둘 가졌으면 다른 캐릭터가 둘째를 놓는다")
+			local alt3, okAlt3 = Sim.txChair(alt, "c2_2", { id = "chair_c", x = 70, y = 176, d = 1 }, 402)
+			expect(okAlt3 and #Sim.chairs(alt3) == 3, "다른 캐릭터는 제 몫(chairPer)으로 다른 의자를 놓는다")
+			local other, okOther = Sim.txChair(alt, "c22_1", { id = "chair_a", x = 70, y = 176, d = 1 }, 402)
+			expect(okOther and #Sim.chairs(other) == 3, "다른 계정(c22 — 앞머리가 비슷할 뿐)은 제 의자를 놓는다")
+		end
+		local twice, okTwice = Sim.txChair(p2, B, { id = "chair_a", x = 70, y = 176, d = 1 }, 402, 2)
+		expect(okTwice and #Sim.chairs(twice) == 3 and Sim.chairs(twice)[3].n == 3, "같은 의자를 둘 가졌으면 둘 놓는다")
+		local _, okPer, whyPer = Sim.txChair(twice, B, { id = "chair_c", x = 90, y = 176, d = 1 }, 403)
+		expect(not okPer and whyPer == WHY.chairPer, "한 사람이 chairPer개를 넘겨 놓지 못한다")
+		-- 옮기기: 내 의자의 번호 → 자리 · 보는 쪽만 바뀐다(의자 · 번호 · 놓은 때는 그대로)
+		local mv, okMv, whyMv = Sim.txChair(p2, B, { n = 1, x = 300, y = 336, d = -1 }, 404)
+		local m1 = okMv and Sim.chairs(mv)[1]
+		expect(okMv and whyMv == "moved" and #Sim.chairs(mv) == 2 and m1.n == 1 and m1.id == "chair_a" and m1.x == 300 and m1.y == 336 and m1.d == -1 and m1.t == 400 and Sim.chairs(p2)[1].x == 100, "옮기기: 자리 · 보는 쪽만 바뀐다(받은 문서는 그대로)")
+		local mvB = Sim.txChair(p2, B, { n = 2, x = 310, y = 336, d = 1 }, 404)
+		expect(Sim.chairs(mvB)[2].lv == 30 and Sim.chairs(mvB)[2].cp == 1234, "옮겨도 전광판의 값은 남는다")
+		local _, okMv2, whyMv2 = Sim.txChair(p2, A, { n = 1, x = 300, y = 336, d = 1 }, 404)
+		expect(not okMv2 and whyMv2 == WHY.chairNone, "남의 의자는 옮기지 못한다(내 것 가운데 그 번호가 없다)")
+		local _, okMv3, whyMv3 = Sim.txChair(p2, B, { n = 1, x = 0 / 0, y = 336, d = 1 }, 404)
+		expect(not okMv3 and whyMv3 == WHY.chairSpot, "꼴이 틀린 자리로는 옮기지 못한다")
 		local p3 = Sim.txChair(p2, A, c, 402)
-		eq(#Sim.chairs(p3), 2, "다른 길드원의 의자와 함께")
+		eq(#Sim.chairs(p3), 3, "다른 길드원의 의자와 함께")
+		eq(Sim.chairCount(p3, B), 2, "그 길드원이 놓은 수")
 		local pv = Sim.view(p3, C, {})
-		expect(#pv.chairs == 2 and pv.chairMax == RULE.chairMax and pv.chairs[1].key == Sim.chairKey("g1", B) and pv.chairs[1].by == B and pv.chairs[1].name == "나" and pv.chairs[1].info.lv == 30 and pv.chairs[1].info.cp == 1234 and pv.chairs[2].info == false, "화면에 보내는 꼴: 열쇠 · 놓은 사람 · 전광판의 값")
+		expect(#pv.chairs == 3 and pv.chairMax == RULE.chairMax and pv.chairPer == RULE.chairPer and pv.chairs[1].key == Sim.chairKey("g1", B, 1) and pv.chairs[1].key == "g:g1:" .. B .. ":1" and pv.chairs[1].by == B and pv.chairs[1].n == 1
+			and pv.chairs[1].name == "나" and pv.chairs[2].info.lv == 30 and pv.chairs[2].info.cp == 1234 and pv.chairs[1].info == false, "화면에 보내는 꼴: 열쇠 · 놓은 사람 · 번호 · 전광판의 값")
+		expect(pv.chairs[1].off == false and pv.chairs[3].off == false, "길드원: 남의 의자는 치울 수 없다(off)")
+		local pvB, pvA = Sim.view(p3, B, {}), Sim.view(p3, A, {})
+		expect(pvB.chairs[1].off == true and pvB.chairs[2].off == true and pvB.chairs[3].off == false, "부길드장: 제 것은 치운다 · 길드장의 것은 아니다")
+		expect(pvA.chairs[1].off == true and pvA.chairs[2].off == true and pvA.chairs[3].off == true, "길드장: 모두 치울 수 있다")
 		for _, bad in { { id = 5, x = 1, y = 1, d = 1 }, { id = "chair_a", x = 0 / 0, y = 1, d = 1 }, { id = "chair_a", x = 1, y = 1, d = 0 }, { id = "chair_a", x = "1", y = 1, d = 1 }, { id = string.rep("a", 41), x = 1, y = 1, d = 1 } } do
 			local _, okBad, whyBad = Sim.txChair(h1, B, bad, 403)
-			expect(not okBad and whyBad == WHY.chairSit, "꼴이 틀린 의자는 놓지 못한다")
+			expect(not okBad and whyBad == WHY.chairSpot, "꼴이 틀린 의자는 놓지 못한다")
 		end
-		-- 더는 갖고 있지 않은 의자(2026-12-21 S832): 같은 계정(사람 번호)의 캐릭터들이 놓은 것만 · 번호가 앞부분만 같은 다른 사람(c1 ↔ c12)은 아니다
+		-- S842 전에 놓은 의자(번호가 없다): 번호 0 · 그때의 열쇠 그대로 · 새로 놓는 것은 1부터 · 번호 0으로 옮기고 치운다
+		do
+			local old = table.clone(h1)
+			old.chairs = { { k = B, id = "chair_a", x = 100, y = 176, d = 1, t = 390 } }
+			expect(#Sim.chairs(old) == 1 and Sim.chairs(old)[1].n == 0 and Sim.chairKey("g1", B, 0) == Sim.chairKey("g1", B) and Sim.chairKey("g1", B) == "g:g1:" .. B, "전에 놓은 의자 = 번호 0 · 전의 열쇠")
+			local add = Sim.txChair(old, B, { id = "chair_b", x = 50, y = 176, d = 1 }, 391)
+			expect(#Sim.chairs(add) == 2 and Sim.chairs(add)[1].n == 0 and Sim.chairs(add)[2].n == 1, "전의 것은 남고 새 것은 번호 1")
+			local mv0, okMv0 = Sim.txChair(add, B, { n = 0, x = 200, y = 336, d = 1 }, 392)
+			expect(okMv0 and Sim.chairs(mv0)[1].x == 200 and Sim.chairs(mv0)[1].n == 0, "전의 것도 옮긴다")
+			local off0, okOff0 = Sim.txChairOff(add, B, nil, 393, 0)
+			expect(okOff0 and #Sim.chairs(off0) == 1 and Sim.chairs(off0)[1].n == 1, "전의 것만 치운다")
+			old.chairs = { { k = B, id = "chair_a", x = 100, y = 176, d = 1, t = 390 }, { k = B, id = "chair_b", x = 1, y = 176, d = 1, t = 391 } }
+			eq(#Sim.chairs(old), 1, "번호가 겹치는 줄(깨진 문서)은 하나만 읽는다")
+		end
+		-- 더는 갖고 있지 않은 의자(2026-12-21 S832): 같은 계정(사람 번호)의 캐릭터들이 놓은 것만 · 번호가 앞부분만 같은 다른 사람(c1 ↔ c12)은 아니다 · 가진 수보다 많이 놓인 것만(S842)
 		do
 			local two = table.clone(p3)
 			two.members = table.clone(two.members)
@@ -185,28 +238,42 @@ do
 			two.members["c12_1"] = { n = "남", c = "riven", l = 20, r = "member", j = 301 }
 			two = Sim.txChair(two, "c1_2", { id = "chair_c", x = 30, y = 176, d = 1 }, 405)
 			two = Sim.txChair(two, "c12_1", { id = "chair_a", x = 60, y = 176, d = 1 }, 406)
-			eq(#Sim.chairs(two), 4, "(준비) 의자 넷: c2_1 · c1_1 · c1_2 · c12_1")
+			eq(#Sim.chairs(two), 5, "(준비) 의자 다섯: c2_1 둘 · c1_1 · c1_2 · c12_1")
+			local function names(list)
+				local out = {}
+				for _, r in list do
+					table.insert(out, r.k .. "#" .. r.n)
+				end
+				table.sort(out)
+				return table.concat(out, ",")
+			end
 			local lost = Sim.chairsLost(two, 1, function(id)
-				return id == "chair_c"
+				return if id == "chair_c" then 1 else 0
 			end)
-			expect(#lost == 1 and lost[1] == A, "사람 1의 것 가운데 갖고 있지 않은 것만(chair_a를 놓은 c1_1): " .. table.concat(lost, ","))
+			expect(#lost == 1 and lost[1].k == A and lost[1].n == 3, "사람 1의 것 가운데 갖고 있지 않은 것만(chair_a를 놓은 c1_1): " .. names(lost))
 			lost = Sim.chairsLost(two, 1, function()
-				return false
+				return 0
 			end)
-			table.sort(lost)
-			expect(#lost == 2 and lost[1] == "c1_1" and lost[2] == "c1_2", "의자를 하나도 갖고 있지 않으면 그 계정의 두 캐릭터의 것 모두(남의 c12_1 · c2_1은 아니다): " .. table.concat(lost, ","))
+			eq(names(lost), "c1_1#3,c1_2#4", "의자를 하나도 갖고 있지 않으면 그 계정의 두 캐릭터의 것 모두(남의 c12_1 · c2_1은 아니다)")
 			eq(#Sim.chairsLost(two, 1, function()
-				return true
+				return 1
 			end), 0, "다 갖고 있으면 없다")
 			eq(#Sim.chairsLost({ members = {} }, 1, function()
-				return false
+				return 0
 			end), 0, "의자가 없는 문서(옛 문서)")
-			local cleared = Sim.txChairOff(two, "c1_2", nil, 407)
-			eq(#Sim.chairs(cleared), 3, "그 열쇠로 치운다(서버 Guild.tick이 하는 일)")
+			-- 같은 계정의 두 캐릭터가 같은 의자를 하나씩 놓았는데 하나만 남았다(하나를 팔았다): 나중에 놓은 것만
+			local both = Sim.txChair(two, "c1_2", { id = "chair_a", x = 80, y = 176, d = 1 }, 408, 2)
+			eq(#Sim.chairs(both), 6, "(준비) 두 캐릭터가 chair_a를 하나씩")
+			lost = Sim.chairsLost(both, 1, function(id)
+				return 1
+			end)
+			expect(#lost == 1 and lost[1].k == "c1_2" and lost[1].n == 6, "가진 수(1)보다 많이 놓인 것만 — 나중에 놓은 것: " .. names(lost))
+			local cleared = Sim.txChairOff(both, lost[1].k, nil, 409, lost[1].n)
+			expect(#Sim.chairs(cleared) == 5 and Sim.chairCount(cleared, "c1_2") == 1, "그 열쇠 · 번호로 치운다(서버 Guild.tick이 하는 일 — 그 사람의 다른 의자는 남는다)")
 		end
 		local _, okOut, whyOut = Sim.txChair(h1, "c9_9", c, 404)
 		expect(not okOut and whyOut == WHY.gone, "길드원이 아니면 놓지 못한다")
-		-- 하우스에 chairMax개까지(내 것을 갈음하는 것은 가득 차 있어도 된다)
+		-- 하우스에 chairMax개까지(가득 차 있어도 내 것을 옮길 수는 있다)
 		local full = h1
 		for i = 1, RULE.chairMax do
 			local key = "c5" .. i .. "_1"
@@ -218,19 +285,23 @@ do
 		eq(#Sim.chairs(full), RULE.chairMax, "(준비) 가득 찬 하우스")
 		local _, okFull, whyFull = Sim.txChair(full, B, c, 430)
 		expect(not okFull and whyFull == WHY.chairFull, "가득 차면 더 놓지 못한다")
-		local swap, okSwap = Sim.txChair(full, "c51_1", { id = "chair_b", x = 5, y = 176, d = 1 }, 431)
-		expect(okSwap and #Sim.chairs(swap) == RULE.chairMax, "가득 차 있어도 내 것을 갈음할 수는 있다")
-		-- 치우기: 내 것 · 남의 것은 내보낼 수 있는 직위만
+		local swap, okSwap = Sim.txChair(full, "c51_1", { n = 1, x = 5, y = 176, d = 1 }, 431)
+		expect(okSwap and #Sim.chairs(swap) == RULE.chairMax and Sim.chairs(swap)[1].x == 5, "가득 차 있어도 내 것을 옮길 수는 있다")
+		-- 치우기: 내 것(번호 하나 · 모두) · 남의 것은 내보낼 수 있는 직위만
+		local o0, okO0 = Sim.txChairOff(p3, B, nil, 440, 2)
+		expect(okO0 and #Sim.chairs(o0) == 2 and Sim.chairCount(o0, B) == 1 and Sim.chairs(o0)[1].n == 1, "내 의자 하나를 치운다(번호)")
 		local o1, okO = Sim.txChairOff(p3, B, nil, 440)
-		expect(okO and #Sim.chairs(o1) == 1 and Sim.chairs(o1)[1].k == A, "내 의자를 치운다")
+		expect(okO and #Sim.chairs(o1) == 1 and Sim.chairs(o1)[1].k == A, "번호 없이 = 내 의자 모두")
 		local _, okO2, whyO2 = Sim.txChairOff(o1, B, nil, 441)
 		expect(not okO2 and whyO2 == WHY.chairNone, "놓아 둔 것이 없으면 치울 것이 없다")
-		local _, okO3, whyO3 = Sim.txChairOff(p3, B, A, 442)
+		local _, okO2b, whyO2b = Sim.txChairOff(p3, B, nil, 441, 9)
+		expect(not okO2b and whyO2b == WHY.chairNone, "없는 번호는 치울 것이 없다")
+		local _, okO3, whyO3 = Sim.txChairOff(p3, B, A, 442, 3)
 		expect(not okO3 and whyO3 == WHY.noRight, "부길드장은 길드장의 의자를 치우지 못한다")
-		local _, okO4, whyO4 = Sim.txChairOff(p3, C, B, 443)
+		local _, okO4, whyO4 = Sim.txChairOff(p3, C, B, 443, 1)
 		expect(not okO4 and whyO4 == WHY.noRight, "길드원은 남의 의자를 치우지 못한다")
-		local o5, okO5 = Sim.txChairOff(p3, A, B, 444)
-		expect(okO5 and #Sim.chairs(o5) == 1 and Sim.chairs(o5)[1].k == A, "길드장은 남의 의자를 치운다")
+		local o5, okO5 = Sim.txChairOff(p3, A, B, 444, 1)
+		expect(okO5 and #Sim.chairs(o5) == 2 and Sim.chairCount(o5, B) == 1 and Sim.chairCount(o5, A) == 1, "길드장은 남의 의자를 치운다(그 하나만)")
 		-- 길드에서 빠지면 그 사람의 의자도 빠진다
 		local l1 = Sim.txLeave(p3, B, 450)
 		expect(l1.members[B] == nil and #Sim.chairs(l1) == 1 and #l1.chairs == 1 and l1.chairs[1].k == A, "나간 사람의 의자는 같이 빠진다")
@@ -406,14 +477,15 @@ do
 	end
 	expect(World.room(b.scene) ~= nil and #(World.room(b.scene).mobs or {}) == 0, "방에 아무 몬스터도 서 있지 않다")
 	-- 2층 건물(2026-12-22 S838 사용자 "길드하우스 공간이 더 넓어야해 / 포탈타면서 약간 건물구조처럼 1,2층있고 막 계단으로 올라가고, 방있고 이런느낌으로" — 공방 tools/build_lune_guild.mjs 4차):
-	--  맵 48x24칸(768x384점 · 세로로도 카메라가 따라간다) · 1층 바닥 336 · 2층 바닥 176 · 오른쪽 끝의 계단(아홉 단 — 뛰어서 오르고 걸어서 내려온다) · 간이 포탈 한 쌍(1층 ↔ 2층)
+	--  맵 48x24칸(768x384점 · 세로로도 카메라가 따라간다) · 1층 바닥 336 · 2층 바닥 176 · 오른쪽 끝의 계단(아홉 단 — S842: 걸어서 오르내린다) · 간이 포탈 한 쌍(1층 ↔ 2층)
 	do
 		local P = req("ReplicatedStorage/shared/lune/sim/physics")
 		local T, F1, F2 = 16, 336, 176
 		expect(sc.w == 48 and sc.h == 24 and sc.tall == true and sc.indoor == true, ("길드 하우스 = 48x24칸의 2층 건물(%dx%d)"):format(sc.w, sc.h))
 		expect(#sc.layers == 1 and sc.layers[1].f == 2 and sc.layers[1].w == sc.w * T and sc.layers[1].h == sc.h * T, "건물 그림 = 맵과 같은 크기 · 맵과 같이 움직인다(f 2)")
 		local function floorAt(x, y)
-			return P.cell(sc, math.floor(x / T), y / T) == "#" and P.cell(sc, math.floor(x / T), y / T - 1) == "."
+			local k = P.cell(sc, math.floor(x / T), y / T)
+			return (k == "#" or k == "=") and P.cell(sc, math.floor(x / T), y / T - 1) == "."
 		end
 		expect(sc.spawn.y == F1 and floorAt(sc.spawn.x, F1) and sc.portals[1].y == F1, "들어서는 자리 · 나가는 문 = 1층 바닥")
 		local upper, ground = true, true
@@ -421,31 +493,124 @@ do
 			upper = upper and floorAt(x, F2)
 		end
 		for x = 20, 748, 4 do
-			ground = ground and (floorAt(x, F1) or x >= 592) -- (계단의 아래는 막혔다)
+			ground = ground and floorAt(x, F1)
 		end
 		expect(upper, "2층 바닥이 왼쪽 벽에서 계단 위(x 592)까지 이어진다 — 전의 한 화면 방에 놓여 있던 의자(x ≤ 384 · y 176)는 그대로 2층 바닥 위")
-		expect(ground and floorAt(740, F1), "1층 바닥이 왼쪽 벽에서 계단의 발치까지 이어진다")
+		expect(ground, "1층 바닥이 왼쪽 벽에서 오른쪽 벽까지 이어진다(계단 그림의 앞을 지나 발치까지 걷는다)")
 		expect(not floorAt(600, F2) and P.cell(sc, 40, 11) == "." and P.cell(sc, 0, 15) == "#" and P.cell(sc, 47, 15) == "#" and P.cell(sc, 20, 1) == "#", "계단 위는 뚫렸다 · 양 끝은 바깥벽 · 맨 위는 천장")
-		for i = 1, 9 do
-			expect(floorAt(592 + (i - 1) * T + 8, F2 + i * T), ("계단 %d째 단 = 한 칸(윗면 y %d)"):format(i, F2 + i * T))
-		end
-		-- 걸어서 내려온다(2층 바닥의 끝에서 오른쪽으로 걷기만) · 뛰어서 오른다(1층 계단의 발치에서 왼쪽으로 가며 땅에 닿을 때마다 뛴다) · 한 번에 뛰어서는 못 오른다(층 높이 160 > 두 번 뛰기 98)
-		local DT = 1 / 60
-		local body = { x = 580, y = F2, vx = 0, vy = 0, ground = true, air = 0 }
-		for _ = 1, 5 * 60 do
-			P.step(sc, body, { mx = 1, jump = false }, DT)
-		end
-		expect(body.y == F1 and body.ground == true and body.x >= 736, ("2층에서 계단을 걸어 내려오면 1층 바닥(%d, %d)"):format(body.x, body.y))
-		local climb = { x = 744, y = F1, vx = 0, vy = 0, ground = true, air = 0 }
-		local took = nil
-		for i = 1, 20 * 60 do
-			P.step(sc, climb, { mx = -1, jump = climb.ground == true }, DT)
-			if climb.ground and climb.y == F2 and climb.x < 592 then
-				took = i * DT
-				break
+		-- 계단(2026-12-22 S842 사용자 "지금 길드하우스 계단도 못올라가고 막혀있고 … 제발 꼼꼼히하자"): S838은 계단을 꽉 찬 막힌 칸으로 넣어 1층 방에서 계단의 발치로 가는 길이 없었고,
+		--  그때의 시험은 발치에서 시작해 그 길을 걷지 않았다. 이제: 계단 = 비탈진 얇은 발판(장면의 stairs — sim/physics.luau P.stairY) · 아래의 검사는 모두 들어서는 자리에서 ←→만 눌러 실제로 걷는다
+		local solid = false
+		for r = 12, 20 do
+			for c = 1, 46 do
+				solid = solid or P.cell(sc, c, r) ~= "."
 			end
 		end
-		expect(took ~= nil and took <= 8, ("1층에서 계단을 뛰어 오르면 2층 바닥(%.1f초 · 지금 %d, %d)"):format(took or -1, climb.x, climb.y))
+		expect(not solid, "1층 방 안(12 ~ 20째 줄 · 1 ~ 46째 칸)에 막힌 칸이 없다 — 방과 계단 사이를 막는 벽이 없다")
+		expect(P.cell(sc, 36, 11) == "=" and P.cell(sc, 35, 11) == "#", "2층 바닥의 마지막 칸은 얇은 발판(계단을 오르는 몸이 바닥 모서리에 걸리지 않는다)")
+		eq(#(sc.stairs or {}), 1, "계단 하나")
+		local st = sc.stairs[1]
+		expect(st.x0 == 584 and st.y0 == F2 and st.x1 == 744 and st.y1 == F1, ("계단의 줄 = 2층 바닥 (584, 176) ~ 1층 바닥 (744, 336): (%d, %d) ~ (%d, %d)"):format(st.x0, st.y0, st.x1, st.y1))
+		for i = 1, 9 do
+			eq(P.stairY(st, 592 + (i - 1) * T + 8), F2 + i * T, ("계단의 줄이 그림의 %d째 단의 가운데(윗면 y %d)를 지난다"):format(i, F2 + i * T))
+		end
+		expect(P.stairY(st, 583) == nil and P.stairY(st, 745) == nil and st.x1 <= sc.w * T - T - 5, "계단의 줄은 두 끝 밖에 없다 · 아래 끝은 오른쪽 벽 앞에 몸이 설 수 있는 자리")
+		local DT = 1 / 60
+		local function walk(body, input, secs, each)
+			for i = 1, math.floor(secs * 60) do
+				local j = if typeof(input) == "function" then input(body, i) else input
+				P.step(sc, body, j, DT)
+				if each and each(body, i) == false then
+					return i * DT
+				end
+			end
+			return nil
+		end
+		-- ① 들어서는 자리에서 →만: 1층 방 · 휴게실 · 계단 밑을 지나 오른쪽 벽까지(내내 1층 바닥 위 — 계단에 올라서지 않는다)
+		local me = { x = sc.spawn.x, y = sc.spawn.y, vx = 0, vy = 0, ground = true, air = 0 }
+		local flat, stuck = true, nil
+		walk(me, { mx = 1 }, 9, function(b2, i)
+			flat = flat and b2.y == F1 and b2.ground == true
+			return nil
+		end)
+		expect(flat and me.x >= 744 and me.x <= 748, ("들어서는 자리에서 →만 누르면 계단 밑을 지나 오른쪽 벽 앞(%.1f, %.1f) — 내내 1층 바닥"):format(me.x, me.y))
+		-- ② 거기서 ←만: 발치에서 계단에 올라서서 걸어 2층 바닥에 닿는다(한 번도 뜨지 않는다 · 내려가는 걸음이 없다 · 2초 남짓)
+		local air, down, lastY, t2 = false, false, me.y, nil
+		t2 = walk(me, { mx = -1 }, 6, function(b2)
+			air = air or b2.ground ~= true
+			down = down or b2.y > lastY + 0.001
+			lastY = b2.y
+			return not (b2.y == F2 and b2.x < 584)
+		end)
+		expect(t2 ~= nil and t2 <= 2.5 and not air and not down, ("발치에서 ←만 누르면 계단을 걸어 2층 바닥(%s초 · %.1f, %.1f · 뜸 %s · 내려감 %s)"):format(tostring(t2), me.x, me.y, tostring(air), tostring(down)))
+		walk(me, { mx = -1 }, 1)
+		expect(me.y == F2 and me.ground == true and me.x < 520, ("이어서 걸으면 2층 서재 쪽으로(%.1f, %.1f)"):format(me.x, me.y))
+		-- ③ 2층에서 →만: 계단을 걸어 내려와 1층 바닥(한 번도 뜨지 않는다 · 올라가는 걸음이 없다)
+		air, lastY = false, me.y
+		local upStep = false
+		local t3 = walk(me, { mx = 1 }, 8, function(b2)
+			air = air or b2.ground ~= true
+			upStep = upStep or b2.y < lastY - 0.001
+			lastY = b2.y
+			return not (b2.y == F1 and b2.x >= 744)
+		end)
+		expect(t3 ~= nil and not air and not upStep, ("2층에서 →만 누르면 계단을 걸어 내려와 1층 바닥(%s초 · %.1f, %.1f · 뜸 %s)"):format(tostring(t3), me.x, me.y, tostring(air)))
+		-- ④ 발치에서 ↓를 누른 채 ←: 오르지 않고 계단 밑을 지나 휴게실로 돌아간다
+		walk(me, { mx = 1 }, 0.5)
+		flat = true
+		walk(me, { mx = -1, down = true }, 3, function(b2)
+			flat = flat and b2.y == F1
+			return nil
+		end)
+		expect(flat and me.x < 520, ("발치에서 ↓ + ←는 오르지 않고 1층을 걷는다(%.1f, %.1f)"):format(me.x, me.y))
+		-- ⑤ 계단 밑의 가운데(발치에서 먼 자리)에서 돌아서도 올라서지 않는다 — 올라서는 자리는 발치(윗면이 발에서 12점 안)뿐
+		local mid = { x = 700, y = F1, vx = 0, vy = 0, ground = true, air = 0 }
+		walk(mid, { mx = -1 }, 1)
+		expect(mid.y == F1 and mid.x < 620, ("계단 밑 가운데에서 ←는 1층을 걷는다(%.1f, %.1f)"):format(mid.x, mid.y))
+		expect(P.stairY(st, 732) == F1 - P.STAIR_UP, "올라서는 턱 = 12점(x 732부터 발치)")
+		-- ⑥ 계단 밑에서 뛰면 계단 위에 올라선다(얇은 발판처럼) → 거기서 ←만으로 2층 · ↓ + 뛰기 = 계단을 지나 1층으로
+		local hopper = { x = 716, y = F1, vx = 0, vy = 0, ground = true, air = 0 }
+		walk(hopper, function(_, i)
+			return { mx = 0, jump = i == 1 }
+		end, 1.5)
+		expect(hopper.ground == true and math.abs(hopper.y - P.stairY(st, 716)) < 0.01, ("계단 밑(x 716)에서 뛰면 계단 위(y %.1f — 윗면 %d)"):format(hopper.y, P.stairY(st, 716)))
+		expect(P.onPlatform(sc, hopper) == true, "계단 위 = 하단 점프를 할 수 있는 자리")
+		local low = table.clone(hopper)
+		walk(low, function(_, i)
+			return { mx = 0, jump = i == 1, down = true }
+		end, 1)
+		expect(low.y == F1 and low.ground == true, ("계단 위에서 ↓ + 뛰기 = 계단을 지나 1층 바닥(y %.1f)"):format(low.y))
+		walk(hopper, { mx = -1 }, 3)
+		expect(hopper.y == F2 and hopper.x < 584, ("뛰어 올라선 뒤 ←만으로 2층(%.1f, %.1f)"):format(hopper.x, hopper.y))
+		-- ⑦ 계단을 오르며 땅에 닿을 때마다 뛰어도(오르는 쪽으로 가며 내려선다) 비탈을 뚫고 떨어지지 않는다 · 빠른 걸음(탈것 — 3배)으로도 붙어 오르내린다
+		local jumper = { x = 744, y = F1, vx = 0, vy = 0, ground = true, air = 0 }
+		walk(jumper, { mx = -1 }, 0.4)
+		local fell = false
+		local t7 = walk(jumper, function(b2)
+			return { mx = -1, jump = b2.ground == true }
+		end, 8, function(b2)
+			fell = fell or (b2.ground == true and b2.y == F1)
+			return not (b2.ground == true and b2.y == F2 and b2.x < 584)
+		end)
+		expect(t7 ~= nil and not fell, ("계단에서 계속 뛰며 올라도 2층에 닿는다(%s초 · 1층으로 떨어짐 %s)"):format(tostring(t7), tostring(fell)))
+		local fast = { x = 744, y = F1, vx = 0, vy = 0, ground = true, air = 0 }
+		air = false
+		local t7b = walk(fast, { mx = -1, speed = 3 }, 3, function(b2)
+			air = air or b2.ground ~= true
+			return not (b2.y == F2 and b2.x < 584)
+		end)
+		expect(t7b ~= nil and not air, ("3배 빠르기로도 계단에 붙어 오른다(%s초)"):format(tostring(t7b)))
+		air = false
+		local t7c = walk(fast, { mx = 1, speed = 3 }, 3, function(b2)
+			air = air or b2.ground ~= true
+			return not (b2.y == F1 and b2.x >= 744)
+		end)
+		expect(t7c ~= nil and not air, ("3배 빠르기로도 계단에 붙어 내려온다(%s초)"):format(tostring(t7c)))
+		-- ⑧ 서버: 계단 위에 선 자리는 땅 위다(공중에 떠 있다고 치지 않는다 — World.grounded) · 계단 위의 허공은 아니다
+		expect(World.grounded(sc, 664, P.stairY(st, 664)) == true, "서버: 계단 위(x 664)에 선 자리 = 땅 위")
+		expect(World.grounded(sc, 664, P.stairY(st, 664) - 30) == false, "서버: 계단에서 30점 위의 허공은 땅 위가 아니다")
+		expect(World.grounded(sc, 664, F1) == true and World.grounded(sc, 300, F2) == true, "서버: 계단 밑의 1층 바닥 · 2층 바닥 = 땅 위")
+		-- 한 번에 뛰어서는 못 오른다(층 높이 160 > 두 번 뛰기 98)
 		local hop = { x = 300, y = F1, vx = 0, vy = 0, ground = true, air = 0 }
 		local top = F1
 		for i = 1, 3 * 60 do
@@ -472,20 +637,24 @@ do
 		end
 		expect(HALL.name.x - HALL.name.w / 2 >= 16 and HALL.name.x + HALL.name.w / 2 <= 592 and HALL.name.y > F2 + 16 and HALL.name.y < F1 - 22, "길드 이름 = 1층 대회당의 벽(캐릭터의 머리 위)")
 	end
-	-- 하우스에 내 의자를 놓는다(2026-12-21 S831 사용자 "길드하우스에 본인이 가진 의자 배치할수 있게해줘"): 내 의자에 앉은 채 「내 의자 놓기」 → 길드의 문서에 남고, 길드원 누구나 앉는다
+	-- 하우스 꾸미기(2026-12-22 S842 사용자 "의자배치도 똑바로 안되고 / 내가가진의자를 길드하우스에 고정배치하는 마치 집꾸미기 같은게 되어야한다는거야"):
+	--  가진 의자를 골라(앉지 않아도) 지금 선 자리에 놓는다 · 옮긴다 · 치운다 — 길드의 문서에 남고, 길드원 누구나 앉는다(S831)
 	do
 		local Chair = req("ReplicatedStorage/shared/lune/sim/chair")
 		local ChairOps = req("ServerScriptService/server/lune/modules/chairOps")
+		local P = req("ReplicatedStorage/shared/lune/sim/physics")
 		local keyA, keyB = Rank.charKey(pa.UserId, a.cid), Rank.charKey(pb.UserId, b.cid)
-		local ONE, BOARD = nil, nil
+		local ONE, BOARD, MORE = nil, nil, {}
 		for _, q in Chair.DATA.list do
-			if #q.seats == 1 and not q.board and not q.comic and not ONE then
-				ONE = q.id
-			elseif q.board and not BOARD then
+			if q.board and not BOARD then
 				BOARD = q.id
+			elseif #q.seats == 1 and not q.board and not q.comic and not ONE then
+				ONE = q.id
+			elseif not q.board and not q.comic then
+				table.insert(MORE, q.id)
 			end
 		end
-		expect(ONE ~= nil and BOARD ~= nil, "(준비) 자리가 하나인 의자 · 전광판 의자")
+		expect(ONE ~= nil and BOARD ~= nil and #MORE >= 2, "(준비) 자리가 하나인 의자 · 전광판 의자 · 다른 의자 둘")
 		local function fine(what)
 			local where = {}
 			for _, x in { a, b } do
@@ -494,50 +663,93 @@ do
 			local bad = Chair.check(ChairOps.book, where)
 			expect(#bad == 0, what .. ": 의자 자리 표가 맞다 — " .. table.concat(bad, " / "))
 		end
-		local no = G(pa, "chair")
-		expect(not no.ok and no.why == WHY.chairSit and #no.view.guild.chairs == 0, "앉아 있지 않으면 놓지 못한다 — 「길드 하우스에서 먼저 내 의자에 앉는다」")
-		a.acct.bm.chairs[ONE], a.acct.bm.chairs[BOARD] = true, true
-		stand(pa, a, sc.spawn.x + 40, sc.spawn.y)
-		local open = handlers.Cash(pa, "chair", { a = "open", id = ONE, d = -1 })
-		expect(open and open.ok, "(준비) 하우스에서 내 의자에 앉는다: " .. tostring(open and open.why))
-		local ax0, ay0 = a.hero.x, a.hero.y
-		local put = G(pa, "chair")
-		expect(put.ok and put.why == Sim.DATA.words.chairPutNote, "「내 의자 놓기」: " .. tostring(put.why))
+		local F1, F2 = 336, 176
+		local SPOT = sc.spawn.x + 60 -- (문 x 48 · 간이 포탈 x 140에서 28점 넘게 떨어진 1층 바닥)
+		stand(pa, a, SPOT, F1)
+		local no = G(pa, "chair", { id = ONE })
+		expect(not no.ok and no.why == WHY.chairHave and #no.view.guild.chairs == 0, "가지지 않은 의자는 놓지 못한다 — 「가진 의자가 아니다」")
+		expect(not G(pa, "chair", nil).ok and not G(pa, "chair", { id = 5 }).ok and not G(pa, "chair", { id = "없는의자" }).ok, "의자를 고르지 않은 요청 · 없는 의자는 받지 않는다")
+		a.acct.bm.chairs[ONE], a.acct.bm.chairs[BOARD], a.acct.bm.chairs[MORE[1]], a.acct.bm.chairs[MORE[2]] = true, true, true, true
+		-- 놓을 수 없는 자리: 문 앞 · 간이 포탈 앞 · 공중 · 계단의 비탈
+		stand(pa, a, sc.portals[1].x + 12, F1)
+		local door = G(pa, "chair", { id = ONE })
+		expect(not door.ok and door.why == WHY.chairDoor, "나가는 문 앞에는 놓지 못한다: " .. tostring(door.why))
+		stand(pa, a, sc.warps[2].x - 20, F2)
+		expect(G(pa, "chair", { id = ONE }).why == WHY.chairDoor, "2층의 간이 포탈 앞에도 놓지 못한다")
+		stand(pa, a, SPOT, F1 - 40)
+		local airWhy = G(pa, "chair", { id = ONE })
+		expect(not airWhy.ok and airWhy.why == WHY.chairSpot, "공중에서는 놓지 못한다 — 「평평한 바닥 위에 서서 놓는다」: " .. tostring(airWhy.why))
+		stand(pa, a, 664, P.stairY(sc.stairs[1], 664))
+		expect(G(pa, "chair", { id = ONE }).why == WHY.chairSpot, "계단의 비탈 위에는 놓지 못한다")
+		eq(#G(pa, "view").view.guild.chairs, 0, "못 놓은 것은 하나도 남지 않았다")
+		-- 놓기: 앉지 않고, 고른 의자를 지금 선 자리 · 보는 쪽 그대로
+		stand(pa, a, SPOT + 0.4, F1)
+		a.hero.dir = -1
+		expect(ChairOps.whoOf(a) == false, "(준비) 앉아 있지 않다")
+		local put = G(pa, "chair", { id = ONE })
+		expect(put.ok and put.why == Sim.DATA.words.chairPutNote, "「놓기」: " .. tostring(put.why))
 		local cs = put.view.guild.chairs
-		local K = Sim.chairKey(a.hero.guild, keyA)
-		expect(#cs == 1 and cs[1].key == K and cs[1].by == keyA and cs[1].id == ONE and cs[1].x == ax0 and cs[1].y == ay0 and cs[1].d == -1 and cs[1].name == a.name, "길드 화면에 놓인 의자(자리 · 보는 쪽 · 놓은 사람)")
-		expect(ChairOps.book.chairs[a.hero.id] == nil and ChairOps.whoOf(a) == false, "앉아 있던 내 의자는 접힌다")
+		local n1 = cs[1] and cs[1].n
+		local K = Sim.chairKey(a.hero.guild, keyA, n1)
+		expect(#cs == 1 and cs[1].key == K and cs[1].by == keyA and cs[1].id == ONE and cs[1].x == SPOT and cs[1].y == F1 and cs[1].d == -1 and cs[1].name == a.name and cs[1].off == true, "길드 화면에 놓인 의자(자리는 점으로 맞춘다 · 보는 쪽 · 놓은 사람)")
 		local rec = ChairOps.book.chairs[K]
-		expect(rec ~= nil and rec.placed == true and rec.scene == a.scene and rec.x == ax0 and next(rec.seats) == nil, "그 자리에 놓인 의자가 방에 남는다(빈 채)")
+		expect(rec ~= nil and rec.placed == true and rec.scene == a.scene and rec.x == SPOT and next(rec.seats) == nil, "그 자리에 놓인 의자가 방에 남는다(빈 채)")
 		expect(a.acct.bm.chairs[ONE] == true, "의자는 가방에 그대로 있다")
-		expect(#G(pb, "view").view.guild.chairs == 1, "다른 길드원의 화면에도 놓인 의자")
+		local seenB = G(pb, "view").view.guild.chairs
+		expect(#seenB == 1 and seenB[1].off == false, "다른 길드원의 화면에도 놓인 의자(부길드장은 길드장의 것을 치울 수 없다)")
 		fine("놓은 뒤")
+		local again = G(pa, "chair", { id = ONE })
+		expect(not again.ok and again.why == WHY.chairSame and #again.view.guild.chairs == 1, "같은 의자를 또 놓지는 못한다 — 「그 의자는 이미 놓았다」")
 		-- 길드원이 그 의자에 앉는다(주인 자리가 없다 — 첫 자리)
-		stand(pb, b, math.floor(Chair.seatPos(rec, 1) + 0.5), ay0)
+		stand(pb, b, math.floor(Chair.seatPos(rec, 1) + 0.5), F1)
 		local sit = handlers.Cash(pb, "chair", { a = "join", owner = K, seat = 1 })
 		expect(sit and sit.ok, "길드원이 놓인 의자에 앉는다: " .. tostring(sit and sit.why))
 		local wb = ChairOps.whoOf(b)
 		expect(typeof(wb) == "table" and wb.on == K and wb.k == 1, "사람 목록에 「그 의자의 첫 자리」")
 		fine("앉은 뒤")
-		-- 다른 자리에 다른 의자로 다시 놓으면 갈음한다 · 앉아 있던 사람은 내려온다
-		stand(pa, a, sc.spawn.x + 90, sc.spawn.y)
-		expect(handlers.Cash(pa, "chair", { a = "open", id = BOARD, d = 1 }).ok, "(준비) 전광판 의자에 앉는다")
-		local put2 = G(pa, "chair")
+		-- 둘째(전광판 — 2층) · 셋째를 놓는다 · 넷째는 안 된다(한 사람 3개)
+		stand(pa, a, 300, F2)
+		a.hero.dir = 1
+		local put2 = G(pa, "chair", { id = BOARD })
 		local cs2 = put2.view.guild.chairs
-		expect(put2.ok and #cs2 == 1 and cs2[1].id == BOARD and cs2[1].x == a.hero.x and typeof(cs2[1].info) == "table" and cs2[1].info.lv == a.hero.level, "다시 놓으면 앞의 것을 갈음한다(전광판 = 놓을 때의 레벨)")
-		expect(ChairOps.whoOf(b) == false and ChairOps.book.chairs[K].id == BOARD, "앉아 있던 사람은 내려오고 새 의자가 놓인다")
-		fine("갈음한 뒤")
-		-- 치우기: 놓아 둔 것이 없는 사람 · 남의 것(직위)
-		local none = G(pb, "chairOff")
+		expect(put2.ok and #cs2 == 2 and cs2[1].id == ONE and cs2[2].id == BOARD and cs2[2].x == 300 and cs2[2].y == F2 and typeof(cs2[2].info) == "table" and cs2[2].info.lv == a.hero.level, "다른 의자를 2층에 하나 더(앞의 것은 그대로 · 전광판 = 놓을 때의 레벨)")
+		expect(typeof(ChairOps.whoOf(b)) == "table", "다른 의자를 놓아도 앉아 있던 사람은 그대로 앉아 있다")
+		stand(pa, a, 420, F1)
+		expect(G(pa, "chair", { id = MORE[1] }).ok, "셋째 의자")
+		local over = G(pa, "chair", { id = MORE[2] })
+		expect(not over.ok and over.why == (string.gsub(WHY.chairPer, "{n}", tostring(RULE.chairPer))) and #over.view.guild.chairs == 3, "넷째는 놓지 못한다 — 「한 사람이 놓을 수 있는 의자는 3개까지다」: " .. tostring(over.why))
+		fine("셋을 놓은 뒤")
+		-- 옮기기: 첫 의자를 다른 자리로(번호) → 자리만 바뀐다 · 앉아 있던 사람은 내려온다
+		stand(pa, a, 500, F1)
+		a.hero.dir = 1
+		local mv = G(pa, "chair", { n = n1 })
+		local mrow = nil
+		for _, c in mv.view.guild.chairs do
+			if c.n == n1 then
+				mrow = c
+			end
+		end
+		expect(mv.ok and mv.why == Sim.DATA.words.chairMovedNote and #mv.view.guild.chairs == 3 and mrow ~= nil and mrow.id == ONE and mrow.x == 500 and mrow.y == F1 and mrow.d == 1 and mrow.key == K, "「옮기기」: 같은 의자 · 같은 번호 · 새 자리: " .. tostring(mv.why))
+		expect(ChairOps.whoOf(b) == false and ChairOps.book.chairs[K] ~= nil and ChairOps.book.chairs[K].x == 500, "옮기면 앉아 있던 사람은 내려오고 새 자리에 놓인다")
+		expect(not G(pa, "chair", { n = 999 }).ok and G(pb, "chair", { n = n1 }).why == WHY.chairNone, "없는 번호 · 남의 의자는 옮기지 못한다")
+		fine("옮긴 뒤")
+		-- 치우기: 놓아 둔 것이 없는 사람 · 남의 것(직위) · 내 것 하나
+		local none = G(pb, "chairOff", { n = 1 })
 		expect(not none.ok and none.why == WHY.chairNone, "놓아 둔 것이 없으면 치울 것이 없다")
-		local deny = G(pb, "chairOff", keyA)
-		expect(not deny.ok and deny.why == WHY.noRight and #deny.view.guild.chairs == 1, "부길드장은 길드장의 의자를 치우지 못한다")
-		local off = G(pa, "chairOff")
-		expect(off.ok and off.why == Sim.DATA.words.chairOffNote and #off.view.guild.chairs == 0 and ChairOps.book.chairs[K] == nil, "「내 의자 치우기」: 문서 · 방에서 사라진다")
+		local deny = G(pb, "chairOff", { n = n1, who = keyA })
+		expect(not deny.ok and deny.why == WHY.noRight and #deny.view.guild.chairs == 3, "부길드장은 길드장의 의자를 치우지 못한다")
+		local off = G(pa, "chairOff", { n = n1 })
+		expect(off.ok and off.why == Sim.DATA.words.chairOffNote and #off.view.guild.chairs == 2 and ChairOps.book.chairs[K] == nil, "「치우기」: 그 하나만 문서 · 방에서 사라진다")
+		for _, c in off.view.guild.chairs do
+			expect(G(pa, "chairOff", { n = c.n }).ok, "(정리) 남은 의자를 치운다")
+		end
+		eq(#G(pa, "view").view.guild.chairs, 0, "모두 치웠다")
 		fine("치운 뒤")
 		-- 방이 닫혔다 다시 열려도(모두 나갔다 들어온다) 놓인 의자는 남는다
-		stand(pa, a, sc.spawn.x + 40, sc.spawn.y)
-		expect(handlers.Cash(pa, "chair", { a = "open", id = ONE, d = 1 }).ok and G(pa, "chair").ok, "(준비) 다시 놓는다")
+		stand(pa, a, SPOT, F1)
+		local re = G(pa, "chair", { id = ONE })
+		expect(re.ok, "(준비) 다시 놓는다")
+		local K2 = re.view.guild.chairs[1].key
 		local roomWas = a.scene
 		for _, x in { { pa, a }, { pb, b } } do
 			stand(x[1], x[2], sc.portals[1].x, sc.portals[1].y)
@@ -546,24 +758,20 @@ do
 		run(1.5)
 		World.jump(pb, "town")
 		expect(G(pb, "enter").ok, "다시 하우스로")
-		local rec2 = ChairOps.book.chairs[K]
+		local rec2 = ChairOps.book.chairs[K2]
 		expect(rec2 ~= nil and rec2.scene == b.scene and rec2.id == ONE, "다시 들어온 방에도 놓인 의자가 있다(방 " .. tostring(roomWas) .. " → " .. tostring(b.scene) .. ")")
 		fine("다시 들어온 뒤")
+		-- 하우스 밖에서는 놓지 못한다
+		World.jump(pa, "town")
+		local out = G(pa, "chair", { id = ONE })
+		expect(not out.ok and out.why == WHY.chairHouse, "하우스 밖에서는 놓지 못한다 — 「길드 하우스 안에서만 놓을 수 있다」: " .. tostring(out.why))
 		-- 그 의자를 더는 갖고 있지 않으면(경매장에 팔았다) 다음 확인 때 치운다
 		a.acct.bm.chairs[ONE] = nil
 		a.guildSeen = nil
 		GuildServer.tick(a)
 		run(0.5)
-		expect(#G(pb, "view").view.guild.chairs == 0 and ChairOps.book.chairs[K] == nil, "가지지 않은 의자는 다음 확인 때 치워진다")
-		-- 하우스 밖에서는 놓지 못한다
+		expect(#G(pb, "view").view.guild.chairs == 0 and ChairOps.book.chairs[K2] == nil, "가지지 않은 의자는 다음 확인 때 치워진다")
 		a.acct.bm.chairs[ONE] = true
-		World.jump(pa, "town")
-		stand(pa, a, a.hero.x + 30, a.hero.y)
-		if handlers.Cash(pa, "chair", { a = "open", id = ONE, d = 1 }).ok then
-			local out = G(pa, "chair")
-			expect(not out.ok and out.why == WHY.chairSit, "하우스 밖에서 편 의자는 놓지 못한다")
-			handlers.Cash(pa, "chair", { a = "stand" })
-		end
 		-- (아래 구간이 기대하는 자리로: 둘 다 하우스 안 — a는 은달 항구의 다솜 곁에서 들어온다)
 		World.jump(pa, "ct")
 		stand(pa, a, clerk.x - 20, clerk.y)
@@ -594,6 +802,7 @@ do
 	atClerk(pb, b)
 	expect(G(pb, "enter").ok, "다시 하우스로")
 	-- (S831) 내보내면 그 사람이 놓아 둔 의자도 같이 빠진다
+	local kickedKey = nil
 	do
 		local Chair = req("ReplicatedStorage/shared/lune/sim/chair")
 		local ONE = nil
@@ -605,13 +814,16 @@ do
 		b.acct.bm.chairs[ONE] = true
 		local hsc = SCENES.scenes.ct_guild
 		stand(pb, b, hsc.spawn.x + 60, hsc.spawn.y)
-		expect(handlers.Cash(pb, "chair", { a = "open", id = ONE, d = 1 }).ok and G(pb, "chair").ok, "(준비) 부길드장이 의자를 놓는다")
+		local putB = G(pb, "chair", { id = ONE })
+		expect(putB.ok, "(준비) 부길드장이 의자를 놓는다: " .. tostring(putB.why))
 		eq(#G(pa, "view").view.guild.chairs, 1, "(준비) 놓인 의자 하나")
+		kickedKey = putB.view.guild.chairs[1] and putB.view.guild.chairs[1].key
+		expect(kickedKey ~= nil and req("ServerScriptService/server/lune/modules/chairOps").book.chairs[kickedKey] ~= nil, "(준비) 방에 놓였다")
 	end
 	table.clear(sent)
 	expect(G(pa, "kick", keyB).ok, "길드장이 부길드장을 내보냈다")
 	eq(#G(pa, "view").view.guild.chairs, 0, "내보낸 사람이 놓아 둔 의자도 같이 빠진다")
-	expect(req("ServerScriptService/server/lune/modules/chairOps").book.chairs[Sim.chairKey(a.hero.guild, keyB)] == nil, "방에서도 사라진다")
+	expect(kickedKey ~= nil and req("ServerScriptService/server/lune/modules/chairOps").book.chairs[kickedKey] == nil, "방에서도 사라진다")
 	expect(b.hero.guild == nil and b.hero.gname == nil, "내보내진 사람의 길드가 지워졌다")
 	eq(b.scene, "ct", "하우스 안에 있었으면 밖으로")
 	expect(#got("ItemDone", pb) >= 1, "내보내졌다는 알림")

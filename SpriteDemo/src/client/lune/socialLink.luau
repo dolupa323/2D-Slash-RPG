@@ -77,6 +77,23 @@ function Ops.bind(Net, d)
 			Windows.refresh(state.me)
 		end)
 	end
+	-- 하우스 꾸미기(2026-12-22 S842 — ui/decorWindow.luau): 의자를 놓는다 · 옮긴다("chair") · 치운다("chairOff"). 길드 창을 덮는 「기다리는 중」 글은 쓰지 않는다(창이 다르다 — 그 창이 단추를 잠근다).
+	--  대답의 길드 화면으로 놓인 의자를 바로 맞추고(guildHouse.set) done(됐는가, 알림의 글)을 부른다
+	state.decorDo = function(action: string, a: any, done: any)
+		task.spawn(function()
+			local ok, res = pcall(Net.Invoke, "Guild", action, a, nil)
+			local good = ok and typeof(res) == "table" and res.ok == true
+			if ok and typeof(res) == "table" and typeof(res.view) == "table" then
+				res.view.why = if state.guild then state.guild.why else nil
+				state.guild = res.view
+				require(script.Parent.guildHouse).set(state.guild)
+			end
+			if typeof(done) == "function" then
+				done(good, if ok and typeof(res) == "table" and typeof(res.why) == "string" then res.why else GWW.fail)
+			end
+			Windows.refresh(state.me)
+		end)
+	end
 	-- 길드 보스 · 랭킹 · 스킬 · 직급(2026-11-24 저녁 — 패킷 GuildWar · ui/guildWarTabs.luau): 판을 읽는다 · 일을 부탁한다(랭킹의 판도 같은 길 — "rank")
 	state.warFetch = function()
 		task.spawn(function()

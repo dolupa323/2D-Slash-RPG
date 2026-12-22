@@ -607,6 +607,7 @@ local function enterScene(key: string, x: number, y: number, room)
 	HallStones.leave()
 	require(script.Parent.rankStatues).leave() -- 마을의 랭킹 석상(2026-11-03)
 	require(script.Parent.guildHouse).leave() -- 길드 하우스의 길드 이름 · 들인 가구(2026-11-24 2차)
+	state.decorHold = nil -- 하우스 꾸미기에서 든 의자(장면을 떠나면 내려놓는다 — 2026-12-22 S842)
 	-- 이전 장면의 것을 치운다. 하나를 치우다 오류가 나도 나머지를 마저 치우고 새 장면을 그린다 — 치우기는 이 함수의 맨 앞이라, 여기서 멈추면 새 장면이 통째로 안 그려진다
 	--  (2026-10-13: 이펙트를 치우다 난 오류 하나로 문을 지난 뒤의 화면이 깨졌다 — 캐릭터와 몬스터가 없고 이전 맵이 남았다). 오류는 출력 창에 알린다
 	local function clear(what: string, thing: any, method: string)
@@ -2703,6 +2704,36 @@ local function draw(dt: number)
 			owner, k = state.chairs:freeSeatNear(body.x, body.y)
 		end
 		state.chairs:showHint(owner, k, CineView.hideTags())
+		-- 하우스 꾸미기(2026-12-22 S842 — ui/decorWindow.luau): 든 의자를 내 발밑에 비쳐 보인다 — 놓을 수 있는 자리(평평한 바닥 위 · 문과 포탈 앞이 아니다: 서버 guildOps의 chairSpot과 같은 셈)가 아니면 붉게
+		local hold = state.decorHold
+		local scene = if hold then SCENES.scenes[state.sceneKey] else nil
+		if hold and scene and scene.guild and not state.dead then
+			local gx = math.floor(body.x + 0.5)
+			-- 발밑 1점 안에 막힌 칸 · 얇은 발판이 있는가(서버 World.grounded의 land와 같은 칸들 — 계단의 비탈 위는 칸이 없어 아니다 · 16 = 칸 한 변 · 5 = 몸 상자의 반)
+			local okSpot = false
+			local ty = math.floor(body.y / 16 + 0.5)
+			if body.ground == true and body.climb == nil and math.abs(body.y - ty * 16) <= 1 and P.ladderAt(scene, body.x, body.y) == nil then
+				for tx = math.max(0, math.floor((body.x - 5 - 0.1) / 16)), math.min(scene.w - 1, math.floor((body.x + 5 - 1) / 16)) do
+					local k = P.cell(scene, tx, ty)
+					if k == "#" or k == "=" then
+						okSpot = true
+					end
+				end
+			end
+			if okSpot then
+				local gap = require(lune.data["ui.generated"]).guild.rule.chairDoor or 28
+				for _, doors in { scene.portals or {}, scene.warps or {} } do
+					for _, d in doors do
+						if math.abs(d.y - body.y) <= 8 and math.abs(d.x - gx) < gap then
+							okSpot = false
+						end
+					end
+				end
+			end
+			state.chairs:preview(hold.id, gx, body.y, state.dir, okSpot, state.now)
+		else
+			state.chairs:preview(nil)
+		end
 	end
 	-- 다른 사람들: 그 사람의 자리에서 그 사람의 기술의 이펙트가 돈다
 	-- 몸에 붙여 그리는 게이지(살라맨더의 열기 …)는 칭호를 단 사람이면 이름표 아래의 칭호 줄 밑으로(2026-10-28 사용자 "칭호에 게이지 겹치는문제"):
@@ -4200,6 +4231,7 @@ function Boot.start()
 	Windows.register("forge", ForgeWindow)
 	Windows.register("party", PartyWindow)
 	Windows.register("friend", require(script.Parent.ui.friendWindow)) -- 친구 · 귓속말(메뉴 「함께」 — 2026-11-27)
+	Windows.register("decor", require(script.Parent.ui.decorWindow)) -- 하우스 꾸미기(2026-12-22 S842 — 길드 하우스 안에서 길드 창의 「하우스 꾸미기」)
 	Windows.register("guild", require(script.Parent.ui.guildWindow)) -- 길드(L · Lv.30부터 — 2026-11-24 · 다솜 앞에서 ↑로 열면 만들기 · 길드 하우스)
 	Windows.register("quest", QuestWindow)
 	Windows.register("hall", HallWindow)

@@ -2909,7 +2909,8 @@ function World.grounded(scene, x: number, y: number): (boolean, number?)
 		end
 		ty += 1
 	end
-	return (land ~= nil and land - y <= H.near) or Room.physics.ladderAt(scene, x, y) ~= nil, land
+	-- 계단 위(scene.stairs — sim/physics.luau P.stairAt: 길드 하우스 · 2026-12-22 S842)도 땅 위다 — 칸이 없는 비탈이라 위의 칸 셈으로는 공중으로 읽혔다
+	return (land ~= nil and land - y <= H.near) or Room.physics.ladderAt(scene, x, y) ~= nil or Room.physics.stairAt(scene, x, y, H.near) ~= nil, land
 end
 function World.hoverStep(s): boolean
 	local H, hero = World.HOVER, s.hero
