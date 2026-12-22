@@ -1402,7 +1402,51 @@ do
 	do
 		eq(View.buyers(nil), "", "사 간 사람이 없으면 빈 글")
 		eq(View.buyers({ { name = "달토끼", q = 1 } }), Format.fill(W.buyer, { name = "달토끼" }), "한 사람: 「구매자 달토끼」")
-		eq(View.buyers({ { name = "달토끼", q = 2 }, { name = "별고래", q = 1 }, { name = "솔", q = 1 } }), Format.fill(W.buyerMore, { name = "달토끼", n = 2 }), "여럿: 「구매자 달토끼 외 2명」")
+		-- 여럿(S844 2026-12-22 사용자 "외 n 명은 어떻게 알수있어 야예방법이없나?"): 「구매자 달토끼 외 2명」으로 줄이지 않는다 — 모두 「이름 x산 수」로 적는다
+		eq(View.buyers({ { name = "달토끼", q = 2 }, { name = "별고래", q = 1 }, { name = "솔", q = 1 } }), Format.fill(W.buyer, { name = "달토끼 x2" }) .. " · 별고래 x1 · 솔 x1", "여럿: 「구매자 달토끼 x2 · 별고래 x1 · 솔 x1」")
+		expect(W.buyerMore == nil, "「구매자 이름 외 n명」 글은 없다")
+		local eight = {}
+		for k = 1, 8 do
+			table.insert(eight, { name = "산사람" .. k, q = k })
+		end
+		local parts8 = View.buyerParts(eight)
+		expect(#parts8 == 8 and parts8[1] == Format.fill(W.buyer, { name = "산사람1 x1" }) and parts8[8] == "산사람8 x8", "여덟 사람이면 여덟 조각(장부가 기억하는 구매 = 줄마다 마지막 " .. tostring(M.lastBuys) .. "번)")
+		eq(#View.buyerParts({ { name = "", q = 1 }, { q = 2 }, "x" }), 0, "이름이 없는 줄은 뺀다")
+		-- 폭에 맞춰 줄로 나눈다(진짜 글꼴의 폭 · 완료 탭의 글 칸 = 385점): 조각이 줄 사이에서 잘리지 않고 · 빠지는 조각이 없고 · 줄마다 폭 안
+		do
+			local pt = req("Client/ui/pixelText")
+			pt.Register("small", KIT.font.small, {})
+			local function measure(t)
+				return (pt.Measure(t, "small", true))
+			end
+			local parts = { W.sold, Format.fill(W.soldN, { n = 36 }) }
+			for _, q in parts8 do
+				table.insert(parts, q)
+			end
+			local lines = View.packLines(parts, 385, measure)
+			local back = {}
+			local fit = #lines >= 2
+			for _, line in lines do
+				fit = fit and measure(line) <= 385
+				for _, piece in string.split(line, " · ") do
+					table.insert(back, piece)
+				end
+			end
+			expect(fit and table.concat(back, "|") == table.concat(parts, "|"), ("여덟 사람의 줄: %d줄 · 줄마다 385점 안 · 조각이 그대로 — %s"):format(#lines, table.concat(lines, " / ")))
+			eq(#View.packLines({ W.sold, Format.fill(W.buyer, { name = "달토끼" }) }, 385, measure), 1, "한 사람이면 전처럼 한 줄")
+			eq(#View.packLines({}, 385, measure), 0, "조각이 없으면 줄도 없다")
+			-- 다른 말의 화면: 줄의 글은 「 · 」 조각마다 바뀐다 — 사람의 이름과 「x수」는 그대로
+			local Lang = req("ReplicatedStorage/shared/lune/lang")
+			local composed = W.sold .. " · " .. Format.fill(W.soldN, { n = 3 }) .. " · " .. Format.fill(W.buyer, { name = "Moon x2" }) .. " · Star x1"
+			for _, code in { "en", "es", "th", "ja" } do
+				Lang.set(code)
+				local out = Lang.t(composed)
+				expect(not Lang.hasHangul(out) and string.find(out, "Moon x2", 1, true) ~= nil and string.find(out, "Star x1", 1, true) ~= nil, ("%s: 사 간 사람이 여럿인 줄이 그 말로 바뀐다 — %s"):format(code, out))
+			end
+			Lang.set("ko")
+			local wide = View.packLines({ "가", string.rep("나", 60), "다" }, 100, measure)
+			expect(#wide == 3 and wide[2] == string.rep("나", 60), "한 조각이 혼자 폭을 넘으면 그 조각만 한 줄")
+		end
 		local m2 = json(mine)
 		m2[1].by = { { name = "달토끼", q = 2 }, { name = "별고래", q = 1 } }
 		m2[3].by = { { name = "솔", q = 1 } }
@@ -1412,7 +1456,8 @@ do
 			d2x[d.row.id] = d
 		end
 		eq(d2x.s3.text, W.sold .. " · " .. Format.fill(W.buyer, { name = "솔" }), "다 팔린 장비: 「판매 완료 · 구매자 솔」")
-		eq(d2x.s1.text, W.sold .. " · " .. Format.fill(W.soldN, { n = 3 }) .. " · " .. Format.fill(W.buyerMore, { name = "달토끼", n = 1 }), "일부 팔린 묶음: 「판매 완료 · 3개 판매 · 구매자 달토끼 외 1명」")
+		eq(d2x.s1.text, W.sold .. " · " .. Format.fill(W.soldN, { n = 3 }) .. " · " .. Format.fill(W.buyer, { name = "달토끼 x2" }) .. " · 별고래 x1", "일부 팔린 묶음: 「판매 완료 · 3개 판매 · 구매자 달토끼 x2 · 별고래 x1」")
+		expect(#d2x.s1.parts == 4 and table.concat(d2x.s1.parts, " · ") == d2x.s1.text and table.concat(d2x.s3.parts, " · ") == d2x.s3.text and table.concat(d2x.s4.parts, " · ") == d2x.s4.text and table.concat(d2x.h1.parts, " · ") == d2x.h1.text, "줄의 조각들을 이으면 그 줄의 글")
 		expect(string.find(d2x.s4.text, Format.fill(W.buyer, { name = "별고래" }), 1, true) ~= nil, "미판매 줄도 팔린 몫을 사 간 사람이 보인다")
 		eq(d2x.s5.text, byId.s5.text, "팔린 것이 없는 줄은 전과 같다")
 		expect(string.find(W.soldNoteBy, "{by}", 1, true) ~= nil and string.find(W.soldNoteBy, "{name}", 1, true) ~= nil, "「팔림」 알림에 산 사람의 자리가 있다")
@@ -1884,6 +1929,60 @@ do
 	local whoText = Format.fill(W.buyer, { name = buyerName })
 	expect(find(wa, "text", W.sold .. " · " .. whoText) ~= nil and has(wa, W.sold .. " · " .. Format.fill(W.soldN, { n = 3 }) .. " · " .. whoText), "완료 탭: 「판매 완료 · 구매자 이름」 · 「판매 완료 · 3개 판매 · 구매자 이름」")
 	expect(count(wa, "button", W.collect) == 2 and has(wa, W.sold .. " · " .. Format.fill(W.soldN, { n = 3 })) and find(wa, "text", Format.comma(950 + DEP)) ~= nil and find(wa, "text", "143") ~= nil, "완료 탭: 모자 「판매 완료」(대금 + 보증금) · 물약 「판매 완료 · 3개 판매」(143)")
+	-- (2026-12-22 S844 사용자 "외 n 명은 어떻게 알수있어 야예방법이없나?"): 사 간 사람이 여럿인 줄 — 진짜 창에 서버의 대답 그대로, 대금을 받을 줄마다 사 간 사람 여덟을 얹어 본다.
+	--  모두 「이름 x산 수」로 적히고(「외 n명」이 없다) · 폭에 드는 만큼씩 줄이 나뉘고(가짜 글 부품이 줄마다 폭을 잰다) · 목록의 길이가 늘어난 줄만큼 길어진다
+	do
+		local eight = {}
+		for k = 1, 8 do
+			table.insert(eight, { name = "산사람" .. k, q = k })
+		end
+		local body = node("body", nil)
+		local ctxX = {
+			me = function()
+				return { level = sa.hero.level, class = sa.hero.class, money = sa.hero.money }
+			end,
+			bag = function()
+				return Bag.view(sa.hero)
+			end,
+			market = function(action, a, b, c, d)
+				local res = sv.h.Market(pa, action, a, b, c, d)
+				if typeof(res) == "table" and typeof(res.mine) == "table" then
+					for _, r in res.mine do
+						if (r.due or 0) > 0 then
+							r.by = eight
+						end
+					end
+				end
+				return res
+			end,
+		}
+		local vx = AuctionWindow.build(body, ctxX, S.w, S.h)
+		press(body, "tab", W.tabs[3])
+		expect(count(body, "button", W.collect) == 2, "(준비) 대금을 받을 줄 둘")
+		local seen8 = true
+		for k = 1, 8 do
+			seen8 = seen8 and has(body, ("산사람%d x%d"):format(k, k))
+		end
+		expect(seen8 and has(body, Format.fill(W.buyer, { name = "산사람1 x1" })) and not has(body, "외 "), "사 간 사람 여덟이 모두 「이름 x산 수」로 보인다 · 「외 n명」은 없다")
+		-- 줄 수: 창과 같은 셈(글 칸 385점)으로 — 모자 줄(판매 완료 + 여덟) · 물약 줄(판매 완료 · 3개 판매 + 여덟)
+		local partsHat, partsPot = { W.sold }, { W.sold, Format.fill(W.soldN, { n = 3 }) }
+		for _, q in View.buyerParts(eight) do
+			table.insert(partsHat, q)
+			table.insert(partsPot, q)
+		end
+		local nHat, nPot = #View.packLines(partsHat, 385, Ui.measure), #View.packLines(partsPot, 385, Ui.measure)
+		local listH = nil
+		for _, o in all do
+			if o.kind == "scroll" and shown(o, body) and o.contentH ~= nil then
+				listH = o.contentH
+			end
+		end
+		expect(nHat >= 2 and nPot >= 2 and listH == 2 * S.row + (nHat - 1 + nPot - 1) * 13, ("줄이 늘어난 만큼 목록이 길다: 모자 %d줄 · 물약 %d줄 · 목록 %s점"):format(nHat, nPot, tostring(listH)))
+		if vx and vx.destroy then
+			vx.destroy()
+		end
+		body.Visible = false -- (이 창의 부품은 더 세지 않는다)
+	end
 	local before = ha.money
 	press(wa, "button", W.collect, 1)
 	expect(ha.money > before and count(wa, "button", W.collect) == 1, "하나를 받았다: 줄이 사라진다")

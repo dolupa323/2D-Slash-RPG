@@ -743,21 +743,32 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 			Ui.text(doneHolder, W.doneEmpty, 0, 10, w, { align = "center", color = C.dim })
 			return
 		end
-		local sc = Ui.scroll(doneHolder, 0, 0, w, doneH, #list * S.row, S.bar)
-		keepScroll(doneHolder, sc)
 		local bx2 = cw - S.btnW
 		local bx1 = bx2 - 4 - S.btnW
 		local px = bx1 - 8 - S.priceW
 		local nx = S.icon + 6
 		local nw = px - 19 - 8 - nx
+		-- 줄 아래의 글(판매 완료 · n개 판매 · 구매자 …)은 폭에 드는 만큼씩 줄로 나눈다 — 사 간 사람이 여럿이면 모두 적혀서 길다(S844 2026-12-22 사용자 "외 n 명은 어떻게 알수있어"):
+		--  줄의 높이 = S.row + 넘친 줄마다 DONE_LINE(작은 글 한 줄)
+		local DONE_LINE = 13
+		local lines, tops, total = {}, {}, 0
 		for i, d in list do
-			local y = (i - 1) * S.row
+			lines[i] = View.packLines(d.parts or { d.text }, nw, Ui.measure)
+			tops[i] = total
+			total += S.row + math.max(0, #lines[i] - 1) * DONE_LINE
+		end
+		local sc = Ui.scroll(doneHolder, 0, 0, w, doneH, total, S.bar)
+		keepScroll(doneHolder, sc)
+		for i, d in list do
+			local y = tops[i]
 			local it = View.item(d.it)
 			if it then
 				local _, icon = iconCell(sc, 0, y + 2)
 				Ui.setWorldIcon(icon, ItemCell.icon(it))
 				Ui.text(sc, View.name(it), nx, y + 2, nw, { color = C[View.tone(it)] or C.text })
-				Ui.text(sc, d.text, nx, y + 15, nw, { color = C[d.tone] or C.text })
+				for k, line in lines[i] do
+					Ui.text(sc, line, nx, y + 15 + (k - 1) * DONE_LINE, nw, { color = C[d.tone] or C.text })
+				end
 				if d.amount then
 					Ui.smallIcon(sc, "coin", px - 19, y + 5)
 					Ui.text(sc, Format.comma(d.amount), px, y + 9, S.priceW, { align = "right", color = C.gold })

@@ -577,7 +577,6 @@ return {
 			stock = "남은 수량 {n}개",
 			of = "/ {n}개",
 			buyer = "구매자 {name}",
-			buyerMore = "구매자 {name} 외 {n}명",
 			soldNoteBy = "팔림: 「{name}」 x{n} — 구매자 {by}",
 			soldNote = "팔림: 「{name}」 x{n}",
 			wait = "처리 중…",

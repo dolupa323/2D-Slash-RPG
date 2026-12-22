@@ -303,44 +303,75 @@ end
 
 -- ---------- 완료 ----------
 -- 받을 것들(완료 탭): 낙찰(산 것) → 「수령」 · 판매 완료(대금을 받지 않은 것) → 「대금 수령」 · 미판매(기간이 끝났거나 장부에 오르지 못했다) → 「반환」 「재등록」
---  → { { row, kind("won" · "sold" · "unsold"), it(그 줄에 그릴 물건 — 받을 수로), text, tone, amount(값 자리 — 없으면 nil), buttons = { { text, what, main } … } } … }
+--  → { { row, kind("won" · "sold" · "unsold"), it(그 줄에 그릴 물건 — 받을 수로), text, parts(text의 조각들 — 창이 폭에 맞춰 줄로 나눈다: S844), tone, amount(값 자리 — 없으면 nil), buttons = { { text, what, main } … } } … }
 -- 사 간 사람(2026-12-21 S831 사용자 "경매장 누가 사갔는지 보이게 해주고"): 줄의 by(서버 — 대금을 아직 받지 않은 구매의 닉네임들 · 새것부터) → 「구매자 이름」 · 여럿이면 「구매자 이름 외 N명」 · 없으면 빈 글
-function V.buyers(by: any): string
-	if typeof(by) ~= "table" or #by == 0 or typeof(by[1]) ~= "table" or typeof(by[1].name) ~= "string" then
-		return ""
+--  S844(2026-12-22 사용자 "외 n 명은 어떻게 알수있어 야예방법이없나?"): 여럿이면 「구매자 이름 외 N명」으로 줄여서 나머지를 볼 길이 없었다 → 모두 적는다:
+--   한 사람 = { "구매자 달토끼" } · 여럿 = { "구매자 달토끼 x2", "별고래 x1", "솔 x1" }(x개수 = 그 사람이 산 수 · 조각은 「 · 」로 잇는다 — 창이 폭에 맞춰 줄을 나눈다: 아래 V.packLines)
+function V.buyerParts(by: any): { string }
+	local out = {}
+	if typeof(by) ~= "table" then
+		return out
 	end
-	return if #by == 1 then Format.fill(W.buyer, { name = by[1].name }) else Format.fill(W.buyerMore, { name = by[1].name, n = #by - 1 })
+	local many = #by > 1
+	for _, b in by do
+		if typeof(b) == "table" and typeof(b.name) == "string" and b.name ~= "" then
+			local who = if many then ("%s x%d"):format(b.name, math.max(1, math.floor(tonumber(b.q) or 1))) else b.name
+			table.insert(out, if #out == 0 then Format.fill(W.buyer, { name = who }) else who)
+		end
+	end
+	return out
+end
+function V.buyers(by: any): string
+	return table.concat(V.buyerParts(by), " · ")
+end
+-- 조각들을 「 · 」로 이어 폭(width)에 드는 만큼씩 줄로 나눈다(measure(글) = 화면의 말로 잰 폭 — 창이 Ui.measure를 준다). 한 조각이 혼자 폭을 넘으면 그 조각만 한 줄
+function V.packLines(parts: { string }, width: number, measure: (string) -> number): { string }
+	local lines = {}
+	local cur = nil
+	for _, p in parts do
+		if cur == nil then
+			cur = p
+		elseif measure(cur .. " · " .. p) <= width then
+			cur ..= " · " .. p
+		else
+			table.insert(lines, cur)
+			cur = p
+		end
+	end
+	if cur ~= nil then
+		table.insert(lines, cur)
+	end
+	return lines
 end
 function V.doneRows(mine)
 	local out = {}
 	for _, r in mine or {} do
 		if r.state == "hold" then
-			table.insert(out, { row = r, kind = "won", it = r.it, text = W.won, tone = "accent", amount = nil, buttons = { { text = W.take, what = "take", main = true } } })
+			table.insert(out, { row = r, kind = "won", it = r.it, text = W.won, parts = { W.won }, tone = "accent", amount = nil, buttons = { { text = W.take, what = "take", main = true } } })
 		elseif r.state == "soldout" or (r.state == "selling" and r.due > 0) then
-			local text = if r.n > 1 then W.sold .. " · " .. Format.fill(W.soldN, { n = r.due }) else W.sold
-			local who = V.buyers(r.by)
-			if who ~= "" then
-				text ..= " · " .. who
+			local parts = if r.n > 1 then { W.sold, Format.fill(W.soldN, { n = r.due }) } else { W.sold }
+			for _, p in V.buyerParts(r.by) do
+				table.insert(parts, p)
 			end
-			table.insert(out, { row = r, kind = "sold", it = Market.withUnits(r.it, math.max(1, r.due)), text = text, tone = "gold", amount = r.pay + r.deposit, buttons = { { text = W.collect, what = "collect", main = true } } })
+			table.insert(out, { row = r, kind = "sold", it = Market.withUnits(r.it, math.max(1, r.due)), text = table.concat(parts, " · "), parts = parts, tone = "gold", amount = r.pay + r.deposit, buttons = { { text = W.collect, what = "collect", main = true } } })
 		elseif r.state == "ended" or r.state == "back" then
-			local text = W.unsold
+			local parts = { W.unsold }
 			if r.n > 1 then
-				text ..= " · " .. Format.fill(W.units, { n = r.left })
+				table.insert(parts, Format.fill(W.units, { n = r.left }))
 				if r.due > 0 then
-					text ..= " · " .. Format.fill(W.soldN, { n = r.due })
+					table.insert(parts, Format.fill(W.soldN, { n = r.due }))
 				end
 			end
-			local who = V.buyers(r.by)
-			if who ~= "" then
-				text ..= " · " .. who
+			for _, p in V.buyerParts(r.by) do
+				table.insert(parts, p)
 			end
+			local text = table.concat(parts, " · ")
 			local buttons = { { text = W.giveBack, what = "back", main = false } }
 			if r.left > 0 then
 				table.insert(buttons, { text = W.relist, what = "relist", main = false })
 			end
 			local amount = r.pay + r.deposit
-			table.insert(out, { row = r, kind = "unsold", it = Market.withUnits(r.it, math.max(1, r.left)), text = text, tone = "dim", amount = if amount > 0 then amount else nil, buttons = buttons })
+			table.insert(out, { row = r, kind = "unsold", it = Market.withUnits(r.it, math.max(1, r.left)), text = text, parts = parts, tone = "dim", amount = if amount > 0 then amount else nil, buttons = buttons })
 		end
 	end
 	return out
