@@ -146,7 +146,10 @@ end
 --  1 · 2타의 판정 = 그 머리가 그려진 곳까지(KING.reach = { 보통, 강화판 } — 내 앞 0 ~ 30점 · 강화판 0 ~ 49점 · 높이 = 머리의 위 끝까지 up).
 --   2026-12-08 제보 "염왕권 사거리가 이상해용(아마도 리매전 사거리 같아용)": 그 전에는 그림 없이 앞으로 날아가는 상자(420점/초 x 0.35초 — 내 앞 7 ~ 168점)가 맞아,
 --   머리가 그려진 곳(30점)보다 다섯 배 넘게 먼 허수아비가 맞았다(11-29 날아가는 용 머리 판의 판정을 11-30 머리를 주먹 끝에 두며 그대로 둔 것). 머리 끝 = 그림 pfx_sl_headroar_s · pfx_sl_headroar의 모든 장의 앞 끝 · 위 끝(chars.generated에서 잰 것 — 보통 앞 30 · 위 32 · 강화판 앞 49 · 위 40)
-local KING = { at = { 18, 26 }, at3 = { 30, 40 }, alpha = 0.85, bite = 0.23, reach = { 30, 49 }, up = { 32, 40 } }
+--   2026-12-22 S838(사용자 "염왕권 보이는것보다 지금 사거리가 짧아 좀더 보이는거랑 동일하게 고쳐"): 판정이 머리 끝(30 · 49점)과 점 하나까지 같아, 머리 끝에서 앞으로 튀는 불티
+--   (머리 끝 4점 안쪽에서 40점/초 x 0.3초 = 12점 — 38 · 57점까지 보인다)가 닿은 적은 맞지 않았다 → reach = 불티가 닿는 곳까지(40 · 60점 — 보이는 끝을 올림 · 제가 정한 것) ·
+--   tip = 머리 끝(불티가 나오는 자리 — 그림은 그대로). 셋째 타(무는 머리 · 앞 8 ~ 132점)는 그대로
+local KING = { at = { 18, 26 }, at3 = { 30, 40 }, alpha = 0.85, bite = 0.23, reach = { 40, 60 }, tip = { 30, 49 }, up = { 32, 40 } }
 local function kingHead(g, enh: boolean, dy: number?, bite: boolean?)
 	local at = if bite then KING.at3 else KING.at
 	g.play(if bite then (if enh then "pfx_sl_headbite" else "pfx_sl_headbite_m") else (if enh then "pfx_sl_headroar" else "pfx_sl_headroar_s"), "play", g.fwd(at[if enh then 2 else 1]), g.y - 9 + (dy or 0), g.dir, { alpha = KING.alpha })
@@ -158,7 +161,7 @@ local function fist(g, dmg: number, alt: boolean?)
 	kingHead(g, enh, if alt then 1 else -1)
 	local i = if enh then 2 else 1
 	g.hit(0, KING.reach[i], KING.up[i], 4, dmg, { kb = 60 })
-	g.fx.shards(g.fwd(KING.reach[i] - 4), y, 3, tone, flameWith({ dir = dir, speed = 40, life = 0.3 })) -- (머리 앞 끝의 불티 — 그 전: 날아간 상자가 끝난 168점에)
+	g.fx.shards(g.fwd(KING.tip[i] - 4), y, 3, tone, flameWith({ dir = dir, speed = 40, life = 0.3 })) -- (머리 앞 끝의 불티 — 그 전: 날아간 상자가 끝난 168점에 · 자리는 tip: S838에 판정만 늘렸다)
 end
 
 -- 불덩이 던지기의 불덩이 하나(2026-10-27 — 공방 kits/salamander.js의 meteorOrb를 줄마다 옮긴 것): 손 높이로 곧게 140점 날아갔다가 0.6초 만에 손으로 돌아온다

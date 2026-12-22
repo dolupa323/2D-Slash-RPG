@@ -669,3 +669,33 @@ do
 	v2:setWho({ { id = 9, chair = { id = ONE, x = 500, y = 300, d = 1, s = { 0 }, t = 3 } } })
 	expect(v2:freeSeatNear(Chair.seatPos({ id = ONE, x = 500, y = 300, dir = 1 }, 1), 300) == nil, "사람이 편 의자의 첫 자리는 고르지 않는다")
 end
+
+-- ---------- 그랜드 피아노: 앉은 사람이 건반 쪽을 본다(2026-12-22 S838 사용자 "그랜드 피아노 의자 앉으면 플레이어 반대로 앉아있다 방향이 피아노를 치는 방향으로 앉아야지") ----------
+do
+	local ChairViewP = req("Client/lune/chairView")
+	local piano = nil
+	for _, c in CH.list do
+		expect(c.face == nil or c.face == -1, c.id .. ": face는 없거나 -1")
+		if c.id == "chair_piano" then
+			piano = c
+		end
+	end
+	expect(piano ~= nil and piano.face == -1, "그랜드 피아노의 자료에 face = -1(의자가 보는 쪽의 반대)")
+	local st = piano.seats[1]
+	expect(st.x > piano.foot[1], "(그림) 걸상은 피아노의 오른쪽 — 건반은 그 왼쪽이다: 자리 x " .. tostring(st.x) .. " · 바닥 가운데 " .. tostring(piano.foot[1]))
+	for _, dir in { 1, -1 } do
+		local v = ChairViewP.new(nil, nil, 21)
+		v:setWho({ { id = 21, chair = { id = "chair_piano", x = 500, y = 300, d = dir, s = { 21 }, t = 0 } } })
+		for cls, hxk in CH.heroX do
+			local hx, hy, d = v:seat(21, cls, 0.001)
+			local sx, sy = Chair.seatPos({ id = "chair_piano", x = 500, y = 300, dir = dir }, 1, 1)
+			eq(d, -dir, ("그랜드 피아노(의자가 %d쪽): 앉은 사람은 반대쪽(건반)을 본다 — %s"):format(dir, cls))
+			expect(hx == sx + hxk * -dir and hy == sy, ("그랜드 피아노: 자리는 그대로 · 직업의 가로 고침만 사람이 보는 쪽으로 — %s"):format(cls))
+		end
+	end
+	-- 다른 의자는 전 그대로 의자와 같은 쪽
+	local v = ChairViewP.new(nil, nil, 22)
+	v:setWho({ { id = 22, chair = { id = "chair_teacup", x = 500, y = 300, d = 1, s = { 22 }, t = 0 } } })
+	local _, _, d = v:seat(22, "riven", 0.001)
+	eq(d, 1, "큰 찻잔: 의자와 같은 쪽을 본다(전 그대로)")
+end

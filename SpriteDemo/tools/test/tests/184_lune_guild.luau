@@ -405,6 +405,73 @@ do
 		end
 	end
 	expect(World.room(b.scene) ~= nil and #(World.room(b.scene).mobs or {}) == 0, "방에 아무 몬스터도 서 있지 않다")
+	-- 2층 건물(2026-12-22 S838 사용자 "길드하우스 공간이 더 넓어야해 / 포탈타면서 약간 건물구조처럼 1,2층있고 막 계단으로 올라가고, 방있고 이런느낌으로" — 공방 tools/build_lune_guild.mjs 4차):
+	--  맵 48x24칸(768x384점 · 세로로도 카메라가 따라간다) · 1층 바닥 336 · 2층 바닥 176 · 오른쪽 끝의 계단(아홉 단 — 뛰어서 오르고 걸어서 내려온다) · 간이 포탈 한 쌍(1층 ↔ 2층)
+	do
+		local P = req("ReplicatedStorage/shared/lune/sim/physics")
+		local T, F1, F2 = 16, 336, 176
+		expect(sc.w == 48 and sc.h == 24 and sc.tall == true and sc.indoor == true, ("길드 하우스 = 48x24칸의 2층 건물(%dx%d)"):format(sc.w, sc.h))
+		expect(#sc.layers == 1 and sc.layers[1].f == 2 and sc.layers[1].w == sc.w * T and sc.layers[1].h == sc.h * T, "건물 그림 = 맵과 같은 크기 · 맵과 같이 움직인다(f 2)")
+		local function floorAt(x, y)
+			return P.cell(sc, math.floor(x / T), y / T) == "#" and P.cell(sc, math.floor(x / T), y / T - 1) == "."
+		end
+		expect(sc.spawn.y == F1 and floorAt(sc.spawn.x, F1) and sc.portals[1].y == F1, "들어서는 자리 · 나가는 문 = 1층 바닥")
+		local upper, ground = true, true
+		for x = 20, 588, 4 do
+			upper = upper and floorAt(x, F2)
+		end
+		for x = 20, 748, 4 do
+			ground = ground and (floorAt(x, F1) or x >= 592) -- (계단의 아래는 막혔다)
+		end
+		expect(upper, "2층 바닥이 왼쪽 벽에서 계단 위(x 592)까지 이어진다 — 전의 한 화면 방에 놓여 있던 의자(x ≤ 384 · y 176)는 그대로 2층 바닥 위")
+		expect(ground and floorAt(740, F1), "1층 바닥이 왼쪽 벽에서 계단의 발치까지 이어진다")
+		expect(not floorAt(600, F2) and P.cell(sc, 40, 11) == "." and P.cell(sc, 0, 15) == "#" and P.cell(sc, 47, 15) == "#" and P.cell(sc, 20, 1) == "#", "계단 위는 뚫렸다 · 양 끝은 바깥벽 · 맨 위는 천장")
+		for i = 1, 9 do
+			expect(floorAt(592 + (i - 1) * T + 8, F2 + i * T), ("계단 %d째 단 = 한 칸(윗면 y %d)"):format(i, F2 + i * T))
+		end
+		-- 걸어서 내려온다(2층 바닥의 끝에서 오른쪽으로 걷기만) · 뛰어서 오른다(1층 계단의 발치에서 왼쪽으로 가며 땅에 닿을 때마다 뛴다) · 한 번에 뛰어서는 못 오른다(층 높이 160 > 두 번 뛰기 98)
+		local DT = 1 / 60
+		local body = { x = 580, y = F2, vx = 0, vy = 0, ground = true, air = 0 }
+		for _ = 1, 5 * 60 do
+			P.step(sc, body, { mx = 1, jump = false }, DT)
+		end
+		expect(body.y == F1 and body.ground == true and body.x >= 736, ("2층에서 계단을 걸어 내려오면 1층 바닥(%d, %d)"):format(body.x, body.y))
+		local climb = { x = 744, y = F1, vx = 0, vy = 0, ground = true, air = 0 }
+		local took = nil
+		for i = 1, 20 * 60 do
+			P.step(sc, climb, { mx = -1, jump = climb.ground == true }, DT)
+			if climb.ground and climb.y == F2 and climb.x < 592 then
+				took = i * DT
+				break
+			end
+		end
+		expect(took ~= nil and took <= 8, ("1층에서 계단을 뛰어 오르면 2층 바닥(%.1f초 · 지금 %d, %d)"):format(took or -1, climb.x, climb.y))
+		local hop = { x = 300, y = F1, vx = 0, vy = 0, ground = true, air = 0 }
+		local top = F1
+		for i = 1, 3 * 60 do
+			P.step(sc, hop, { mx = 0, jump = i == 1 or (hop.vy or 0) >= 0 and not hop.ground and (hop.air or 0) < 1 }, DT)
+			top = math.min(top, hop.y)
+		end
+		expect(top > F2 + 20 and hop.y == F1, ("1층에서 뛰어서는 2층에 못 오른다(가장 높이 y %d)"):format(top))
+		-- 간이 포탈 한 쌍: 1층 대회당 ↔ 2층 회의실(계단의 반대쪽 끝) · 나가는 문과 떨어져 있다 · 서버가 짝 자리로 옮긴다
+		eq(#sc.warps, #HALL.warps, "간이 포탈 = 설계의 한 쌍")
+		local up, down = sc.warps[1], sc.warps[2]
+		expect(up and down and up.at == down.id and down.at == up.id and up.y == F1 and down.y == F2 and floorAt(up.x, F1) and floorAt(down.x, F2), "간이 포탈: 1층 바닥 ↔ 2층 바닥의 짝")
+		expect(math.abs(up.x - sc.portals[1].x) >= 60 and up.x < 592 - 200, "간이 포탈이 나가는 문과 겹치지 않고 계단의 반대쪽에 있다")
+		local x0, y0 = b.hero.x, b.hero.y
+		stand(pb, b, up.x + 6, up.y)
+		handlers.Hop(pb, up.id)
+		expect(b.hero.x == down.x and b.hero.y == down.y, ("1층의 간이 포탈 → 2층(%d, %d)"):format(b.hero.x, b.hero.y))
+		b.stale = nil
+		handlers.Hop(pb, down.id)
+		expect(b.hero.x == up.x and b.hero.y == up.y, ("2층의 간이 포탈 → 1층(%d, %d)"):format(b.hero.x, b.hero.y))
+		stand(pb, b, x0, y0)
+		-- 가구 · 깃발 · 길드 이름이 맵 안 · 벽에 거는 것이 아니면 바닥 위
+		for _, d in HALL.furniture do
+			expect(d.wall == true or floorAt(d.x, d.y), ("가구 %s가 바닥 위(%d, %d)"):format(d.id, d.x, d.y))
+		end
+		expect(HALL.name.x - HALL.name.w / 2 >= 16 and HALL.name.x + HALL.name.w / 2 <= 592 and HALL.name.y > F2 + 16 and HALL.name.y < F1 - 22, "길드 이름 = 1층 대회당의 벽(캐릭터의 머리 위)")
+	end
 	-- 하우스에 내 의자를 놓는다(2026-12-21 S831 사용자 "길드하우스에 본인이 가진 의자 배치할수 있게해줘"): 내 의자에 앉은 채 「내 의자 놓기」 → 길드의 문서에 남고, 길드원 누구나 앉는다
 	do
 		local Chair = req("ReplicatedStorage/shared/lune/sim/chair")

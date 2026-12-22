@@ -2748,7 +2748,7 @@ function World.adminApply(s, k: string, a: any): (boolean, string)
 		Guard.clear(s)
 		s.adminFlyUntil, h.flyAway = nil, true -- (관리자가 붙인 날파리도 거둔다 — 2026-11-12)
 		require(script.Parent.runeGuard).uncurse(s)
-		return true, "제재를 풀었다 — 보상 멈춤 · 감옥 · 날파리 · 룬의 저주"
+		return true, "제재를 풀었다 — 보상 멈춤 · 감옥 · 날파리 · 월광석의 저주"
 	elseif k == "fly" then
 		s.adminFlyUntil, s.flyNext = World.now + 300, 0
 		local sent = World.flyIfMacro(s)
@@ -2760,7 +2760,7 @@ function World.adminApply(s, k: string, a: any): (boolean, string)
 		return true, "날파리를 거뒀다"
 	elseif k == "uncurse" then
 		local had = require(script.Parent.runeGuard).uncurse(s)
-		return true, if had then "룬의 저주를 풀었다" else "룬의 저주가 없었다"
+		return true, if had then "월광석의 저주를 풀었다" else "월광석의 저주가 없었다"
 	elseif string.sub(k, 1, 5) == "pass:" then
 		-- 영구 패스 주기(2026-12-06 — onAdmin "macroAct" b = "pass"): a = 준 관리자의 UserId(결제의 기록에 admin:<번호>) · 효과를 바로 얹고 「구매가 적용되었다」를 보낸다 · 곧 저장
 		local key = string.sub(k, 6)

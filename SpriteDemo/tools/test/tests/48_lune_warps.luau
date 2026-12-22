@@ -28,6 +28,13 @@ for key, sc in SCENES.scenes do
 			local far = math.max(math.abs(w[1].x - w[2].x), math.abs(w[1].y - w[2].y))
 			expect(far >= 8 * SCENES.tile, ("끝에서 끝으로 — 서로 멀다 %s(%d점)"):format(key, far))
 		end
+	elseif sc.guild then
+		-- 길드 하우스(2026-12-22 S838 — 2층 건물): 1층 ↔ 2층의 간이 포탈 한 쌍(공방 design/ui.js GUILD.hall.warps)
+		local w = sc.warps or {}
+		eq(#w, 2, "길드 하우스의 간이 포탈 = 한 쌍 " .. key)
+		if #w == 2 then
+			expect(w[1].at == w[2].id and w[2].at == w[1].id and w[1].label == "위층으로" and w[2].label == "아래층으로" and w[1].y - w[2].y == 10 * SCENES.tile, "길드 하우스의 간이 포탈: 1층 「위층으로」 ↔ 2층 「아래층으로」(층 높이 10칸)")
+		end
 	elseif not mobs then
 		eq(#(sc.warps or {}), 0, "몬스터가 없는 맵에는 간이 포탈이 없다 " .. key)
 	end
@@ -109,7 +116,7 @@ do
 	local SC = req("ReplicatedStorage/shared/lune/data/scenes.generated")
 	local n = 0
 	for key, sc in SC.scenes do
-		if sc.h > 14 and sc.warps and #sc.warps == 2 then
+		if sc.h > 14 and sc.warps and #sc.warps == 2 and not sc.guild then -- (길드 하우스의 한 쌍은 위에서 봤다 — 「위층으로 · 아래층으로」)
 			n += 1
 			local a, b = sc.warps[1], sc.warps[2]
 			expect(math.abs(a.y - b.y) > 6 * 16 and a.label == "맨 위로" and b.label == "맨 아래로", ("%s: 간이 포탈이 위아래로(%d점 — 6칸 넘게 · 「맨 위로 · 맨 아래로」)"):format(key, math.abs(a.y - b.y)))

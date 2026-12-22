@@ -7,7 +7,7 @@ return {
 	["back_ct_fisher.png"] = "#47546a",
 	["back_ct_flower.png"] = "#47546a",
 	["back_ct_guardpost.png"] = "#56657a",
-	["back_ct_guild.png"] = "#56657a",
+	["back_ct_guild.png"] = "#47546a",
 	["back_ct_harbor.png"] = "#47546a",
 	["back_ct_inn.png"] = "#56657a",
 	["back_ct_maid.png"] = "#56657a",

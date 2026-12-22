@@ -38,11 +38,18 @@ for key, sc in S.scenes do
 				drift = drift or (typeof(l.d) == "number" and l.d ~= 0)
 			end
 			expect(#sc.layers >= 2 and top.f == 0 and top.w == S.view[1] and top.h == S.view[2] and drift, key .. " 배는 흘러가는 바다 위에 화면만 한 배 그림 한 장")
+		elseif sc.guild then
+			-- 길드 하우스(2026-12-22 S838 사용자 "길드하우스 공간이 더 넓어야해 … 1,2층있고 막 계단으로 올라가고, 방있고"): 한 화면 방이 아니라 2층 건물 — 맵과 같은 크기의 그림 한 장이 맵과 같이 움직인다(f 2)
+			expect(#sc.layers == 1 and sc.layers[1].f == 2 and sc.layers[1].w == sc.w * T and sc.layers[1].h == sc.h * T, key .. " 길드 하우스는 맵만 한 건물 그림 한 장(맵과 같이 움직인다)")
 		else
 			expect((sc.jail and #sc.layers == 0) or #sc.layers == 1 and sc.layers[1].f == 0 and sc.layers[1].w == S.view[1] and sc.layers[1].h == S.view[2], key .. " 실내는 화면만 한 방 그림 한 장") -- (검정 방 — 매크로 감옥 2026-11-11: 그림이 하나도 없다)
 		end
-		eq(sc.w * T, S.view[1], key .. " 실내는 한 화면 폭")
-		expect(not sc.tall, key .. " 실내는 카메라가 세로로 움직이지 않는다")
+		if sc.guild then
+			expect(sc.w * T == 2 * S.view[1] and sc.tall == true, key .. " 길드 하우스는 가로 두 화면 · 카메라가 세로로도 따라간다")
+		else
+			eq(sc.w * T, S.view[1], key .. " 실내는 한 화면 폭")
+			expect(not sc.tall, key .. " 실내는 카메라가 세로로 움직이지 않는다")
+		end
 	else
 		eq(x, sc.w * T, key .. " 바닥 그림 폭 = 맵 폭")
 	end

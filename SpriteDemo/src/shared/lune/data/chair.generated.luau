@@ -2,6 +2,7 @@
 -- 의자(dino-workshop/js/lune/design/chair.js · 그림 assetpack/lune/bm/chair/m1218/game/chairs.json): list = 의자(id = chars.generated의 그림 이름 · grade = rare · epic · unique · legendary)
 --  그림의 점: w x h(한 장) · foot = 바닥 가운데(그림의 기준점 — 땅에 닿는 점) · seats[k] = { x, y = 영웅의 발바닥 줄, off[장] = { dx, dy } 그 장에서 옮긴 만큼 }
 --   영웅의 기준점 = (x + dx + heroX[직업], y + 1 + dy) — 사용자가 본 GIF와 점 하나까지 같다(12-18 S799) · front = 영웅 위에 다시 그리는 앞판(chars의 front 동작 · 같은 장 번호)
+--   face = -1: 앉은 사람이 의자가 보는 쪽의 반대를 본다(그랜드 피아노 — 건반 쪽 · 2026-12-22 S838 · 없으면 의자와 같은 쪽)
 --  rules = 초 · 점(fight = 전투 뒤 못 앉는 초 · kick = 내려 준 뒤 · reach = 같이 앉기 거리) · textBox = 전광판 · 만화 액자의 글 자리(그림의 점) · words = 화면의 글
 return {
 	list = {
@@ -474,6 +475,7 @@ return {
 			name = "그랜드 피아노",
 			grade = "epic",
 			line = "열린 뚜껑 위로 음표가 떠오른다",
+			face = -1,
 			frames = 36,
 			fps = 10,
 			w = 68,

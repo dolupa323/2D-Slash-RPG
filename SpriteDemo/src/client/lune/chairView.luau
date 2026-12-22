@@ -169,7 +169,10 @@ function ChairView:seat(uid: any, class: string?, now: number): (number?, number
 	local off = st.off[frameOf(q, now)]
 	local dx, dy = (off and off[1]) or 0, (off and off[2]) or 0
 	local d = if c.d == -1 then -1 else 1
-	return c.x + (st.x + dx + (CH.heroX[class or ""] or 0) - q.foot[1]) * d, c.y + (st.y + 1 + dy - q.foot[2]), d
+	-- 보는 쪽(2026-12-22 S838 사용자 "그랜드 피아노 의자 앉으면 플레이어 반대로 앉아있다 방향이 피아노를 치는 방향으로 앉아야지"): 의자의 자료에 face = -1이면 의자가 보는 쪽의 반대를 본다
+	--  (자리는 그대로 — 직업의 가로 고침 heroX만 사람이 보는 쪽을 따라 뒤집힌다: 그 값은 「오른쪽을 볼 때 발 가운데가 벗어난 만큼」이다)
+	local fd = if q.face == -1 then -d else d
+	return c.x + (st.x + dx - q.foot[1]) * d + (CH.heroX[class or ""] or 0) * fd, c.y + (st.y + 1 + dy - q.foot[2]), fd
 end
 
 -- 그 사람이 앉은 의자의 땅(이름표를 그 자리 아래에 — 세계의 점): 자리의 가로 · 의자의 발 줄
