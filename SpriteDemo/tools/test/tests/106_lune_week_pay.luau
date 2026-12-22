@@ -21,13 +21,38 @@ do
 	-- 칭호 없음(2026-10-28 사용자 "내가 이번보스 칭호 안준다고했잖아"): 칭호 줄을 빼고 장신구 줄이 둘째로
 	local _, nAt = Weekly.payLines(B, "normal")
 	eq(n[2], W.payHardOnly, "노말 둘째 줄: 장신구는 하드에서만(칭호 줄 없음)")
-	eq(n[3], "", "노말 셋째 줄은 비었다")
+	eq(n[3], W.payGemHardOnly, "노말 셋째 줄: 젬은 하드에서만 나온다(2026-12-22 S840 — 장신구 줄 바로 아래)")
 	eq(nAt, 2, "민트로 칠하는 줄 = 둘째")
 	expect(B.pay.normal.title == nil and B.pay.hard.title == nil, "그림자 사수는 칭호를 주지 않는다")
 	local h = Weekly.payLines(B, "hard")
 	eq(h[1], "달가루 6,400 · 달돈 300,000", "하드 첫 줄")
 	eq(h[2], "아주 드물게 「흑수정 마안」 · 눈장식", "하드 둘째 줄: 장신구")
-	eq(h[3], "", "하드 셋째 줄은 비었다")
+	eq(h[3], "Lv.1 젬 2개씩(드롭률만큼 더)", "하드 셋째 줄: 젬(2026-12-22 S840 — 장신구 줄 바로 아래)")
+	-- 넷째 줄 = 젬(2026-12-22 S840 사용자 "보스보상 보여주는 ui에서 젬 지급 안적혀있는거 수정했어?" — 하드의 상자에서 받는 사람마다 Lv.1 젬 2개 x 드롭 배율: sim/gem.luau rollWeekly)
+	local GemD = req("ReplicatedStorage/shared/lune/data/items.generated").GEM.drop.weekly
+	expect(GemD.hard ~= nil and GemD.hard.n == 2 and GemD.normal == nil, "자료: 젬은 하드의 상자에서만 · 한 사람에 2개(1배)")
+	eq(#h, 4, "격파 보상은 네 줄")
+	eq(h[4], "", "하드 넷째 줄은 비었다(칭호 · 소비 아이템이 없는 보스)")
+	eq(#n, 4, "노말도 네 줄")
+	eq(n[4], "", "노말 넷째 줄은 비었다")
+	eq(#Weekly.payLines(nil, "hard"), 4, "보상이 없는 보스도 네 줄(빈 줄)")
+	for _, l in { "en", "es", "th", "ja" } do
+		local D = req("ReplicatedStorage/shared/lune/data/lang_" .. l .. ".generated")
+		local dict = D.words
+		expect(dict["Lv.{lv} 젬 {n}개씩(드롭률만큼 더)"] ~= nil and dict["젬은 하드에서만 나온다"] ~= nil, l .. ": 젬 줄 두 글의 번역이 있다")
+		-- 칸(창의 폭 - 「격파 보상」 글의 칸) 안에 든다 — 이 줄은 「 · 」로 덜어 낼 수 없어 넘치면 잘린다
+		local PT = req("Client/ui/pixelText")
+		local KITG = req("ReplicatedStorage/shared/lune/data/kit.generated")
+		PT.Register("small", KITG.font.small, {}) -- (게임은 켤 때 등록한다 — client/lune/ui/ui.luau)
+		PT.RegisterMore("small", KITG.font.more.small, "") -- (태국 · 일본 글자)
+		local UIG = req("ReplicatedStorage/shared/lune/data/ui.generated").layout
+		local avail = UIG.weekly.w - UIG.weekly.payLabelW
+		for _, k in { "Lv.{lv} 젬 {n}개씩(드롭률만큼 더)", "젬은 하드에서만 나온다" } do
+			local t = (dict[k] or k):gsub("{1}", "1"):gsub("{2}", "2")
+			local wpx = (PT.Measure(t, "small", true))
+			expect(wpx <= avail, ("%s: 젬 줄이 칸 %d 안 — 폭 %d 「%s」"):format(l, avail, wpx, t))
+		end
+	end
 	expect(B.normal.pay == nil and B.pay.normal.drop == nil, "노말에서는 장신구가 나오지 않는다")
 	expect(B.pay.hard.drop.pct > 0 and B.pay.hard.drop.pct <= 5, ("하드의 장신구는 아주 낮은 확률(%s%%)"):format(tostring(B.pay.hard.drop.pct)))
 	local u = Items.unique(B.pay.hard.drop.u)

@@ -206,6 +206,21 @@ function Gem.rollWeekly(rng, class: string, mode: string, mul: number?): { any }
 	return out
 end
 
+-- 주간 보스 창 「격파 보상」의 젬 줄에 쓸 것(2026-12-22 S840 사용자 "보스보상 보여주는 ui에서 젬 지급 안적혀있는거 수정했어?"): 그 난이도의 상자에서 한 사람이 받는 수(드롭 배율 1배) · 나오는 레벨의 가장 낮은 것 · 높은 것 — 나오지 않는 난이도면 nil
+function Gem.weeklyInfo(mode: string): (number?, number?, number?)
+	local t = D.drop.weekly and D.drop.weekly[mode]
+	if not t or (t.n or 0) <= 0 then
+		return nil, nil, nil
+	end
+	local lo, hi = nil, nil
+	for lv, wt in t.lv do
+		if wt > 0 then
+			lo, hi = lo or lv, lv
+		end
+	end
+	return t.n, lo, hi
+end
+
 -- 낀 룬의 효과: [스킬] = 피해 +%(같은 스킬 둘이면 높은 것 하나 — 다른 직업의 룬은 세지 않는다) · best[칸] = 그 칸의 룬이 적용되는가
 function Gem.fx(h)
 	local fx, at = {}, {}

@@ -901,6 +901,8 @@ return {
 			boxShort = "가방이 가득 차 「{item}」 {n}개를 받지 못했다",
 			payGoods = "{item} {n}개",
 			payMore = " 외 {n}가지",
+			payGem = "Lv.{lv} 젬 {n}개씩(드롭률만큼 더)",
+			payGemHardOnly = "젬은 하드에서만 나온다",
 			boxHint = "상자 앞에서 ↑ — 보상이 흩어진다",
 			boxOpen = "↑ 보상 상자",
 			boxShare = "장비 말고는 누가 주워도 파티 모두에게 들어간다",

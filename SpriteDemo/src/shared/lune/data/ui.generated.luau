@@ -402,7 +402,7 @@ return {
 		touchMenu = { w = 240, row = 40, btnH = 36, pad = 6, top = 40, bottom = 8, bar = 4 },
 		touchChooser = { cols = 5, cell = 44, gap = 6, nameW = 66, nameH = 28, pad = 12, titleH = 34, footH = 44, x = 12, top = 8, bottom = 8, bar = 4 },
 		dungeon = { w = 300, infoY = 22, textY = 40, textLines = 3, lineY = 88, payY = 95, payLabelW = 64, noteY = 113, noteLines = 2, resetY = 143, btnY = 162, btnGap = 8, footY = 194, h = 210, portalScale = 1.5, portalLift = 6, comboGap = 4 },
-		weekly = { w = 300, textY = 22, textLines = 2, lineY = 56, modeY = 64, modeGap = 8, kindY = 94, infoY = 122, payY = 140, payLabelW = 64, payGap = 14, noteY = 186, resetY = 204, btnY = 224, btnGap = 8, footY = 256, h = 272, timeY = 54 },
+		weekly = { w = 300, textY = 22, textLines = 2, lineY = 56, modeY = 64, modeGap = 8, kindY = 94, infoY = 122, payY = 140, payLabelW = 64, payGap = 14, payRows = 4, noteY = 200, resetY = 218, btnY = 238, btnGap = 8, footY = 270, h = 286, timeY = 54 },
 		schedule = { w = 324, listY = 26, rowH = 24, box = 11, nameX = 18, statusW = 112, goW = 20, goH = 18, rows = 7, resetY = 200, noteY = 216, h = 232 },
 		coinshop = { w = 300, row = 44, btnW = 58, btnH = 22, matW = 135, noteY = 8, h = 340, tabH = 24 },
 		odds = { w = 300, h = 300, rowH = 16, valueW = 96 },

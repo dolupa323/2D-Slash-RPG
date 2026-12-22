@@ -63,7 +63,7 @@ function WeeklyWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 	Ui.text(body, W.pay, 0, S.payY, S.payLabelW, { color = C.dim })
 	-- 격파 보상 세 줄(2026-10-27 — sim/weekly.luau의 payLines · 고른 난이도마다): 달가루 · 달돈 / 첫 격파 칭호(있는 보스만 — 그림자 사수는 없다 · 10-28) / 이름 붙은 장비(하드) — 장신구 줄은 민트
 	local payRows = {}
-	for i = 1, 3 do
+	for i = 1, S.payRows or 3 do -- (넷째 줄 = 젬 — 2026-12-22 S840 사용자 "보스보상 보여주는 ui에서 젬 지급 안적혀있는거 수정했어?")
 		payRows[i] = Ui.text(body, "", S.payLabelW, S.payY + (i - 1) * S.payGap, w - S.payLabelW, { color = if i == 3 then C.accent else C.gold })
 	end
 	local noteLine = Ui.text(body, W.note, 0, S.noteY, w, { color = C.dim }) -- (연습이면 「이번 주 격파와 상관없이 · 오늘 남은 연습 n/20」)
@@ -120,9 +120,12 @@ function WeeklyWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 		info:set(infoText)
 		local lines, itemAt = Weekly.payLines(b, mode)
 		if prac then
-			lines, itemAt = { W.practicePay, "", "" }, 0 -- 연습: 보상 없음(2026-11-10)
+			lines, itemAt = { W.practicePay, "", "", "" }, 0 -- 연습: 보상 없음(2026-11-10)
 		end
 		for i, t in lines do
+			if not payRows[i] then
+				continue
+			end
 			-- 칸(w - payLabelW)을 넘는 줄(소비 아이템이 넷 — 용암 거인 · 2026-11-07 윤슬 조각을 더하며): 뒤에서부터 덜어 내고 「 외 n가지」(글은 칸을 넘지 않는다)
 			local avail = w - S.payLabelW
 			-- (연습의 한 줄 「없음 — 연습은 보상 · 격파 기록이 없다」는 이름의 목록이 아니라 한 문장 — 덜어 내지 않는다: 2026-12-10 영문 훑기에서 「None — 연습은 보상 +1 more」로 갈렸다)

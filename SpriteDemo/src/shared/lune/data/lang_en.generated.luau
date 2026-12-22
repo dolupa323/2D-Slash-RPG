@@ -10709,5 +10709,7 @@ return {
 		["아래에서 옵션을 바꿀 젬을 누른다 — 잠근 젬 · 낀 젬은 바꿀 수 없다"] = "Tap a gem below to reroll it — locked or equipped gems can't be rerolled",
 		["젬은 깎는 손을 탄다네."] = "A gem takes after the hand that cuts it.",
 		["마음에 안 드는 젬이 있으면 가져오게. 다시 깎아 주지."] = "Got a gem you don't like? Bring it here. I'll cut it again.",
+		["Lv.{lv} 젬 {n}개씩(드롭률만큼 더)"] = "Lv.{1} Gem x{2} each (more with drop bonus)",
+		["젬은 하드에서만 나온다"] = "Gems drop on Hard only",
 	},
 }

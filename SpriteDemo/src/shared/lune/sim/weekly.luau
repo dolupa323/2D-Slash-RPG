@@ -198,7 +198,7 @@ function Weekly.payLines(b, mode: string): ({ string }, number)
 	local words = W.words
 	local p = b and b.pay and b.pay[mode]
 	if not p then
-		return { words.payNone, "", "" }
+		return { words.payNone, "", "", "" }
 	end
 	local t = Titles.def(p.title)
 	local u = if p.drop then Items.unique(p.drop.u) else nil
@@ -221,7 +221,16 @@ function Weekly.payLines(b, mode: string): ({ string }, number)
 	local fireWord = (words.payGear and pick and words.payGear[pick]) or words.payFireheart
 	table.insert(out, if u and fire and fireWord then Format.fill(fireWord, { item = u.name }) elseif u then Format.fill(words.payDrop, { item = u.name, part = SLOTNAME[u.slot] }) elseif hardDrop then words.payHardOnly else "")
 	local itemAt = #out
-	while #out < 3 do
+	-- 장신구 줄 바로 아래 = 젬(빈 줄을 사이에 두지 않는다 — 모두 네 줄 · 2026-12-22 S840 사용자 "보스보상 보여주는 ui에서 젬 지급 안적혀있는거 수정했어?" — sim/gem.luau weeklyInfo · 공방 design/gem.js drop.weekly):
+	--  그 난이도의 상자에서 나오면 「Lv.1 젬 2개씩(드롭률만큼 더)」 · 하드에서만 나오는 보스의 노말이면 「젬은 하드에서만 나온다」 · 그 밖은 빈 줄
+	local Gem = require(script.Parent.gem)
+	local gn, glo, ghi = Gem.weeklyInfo(mode)
+	if gn and words.payGem then
+		table.insert(out, Format.fill(words.payGem, { lv = if glo == ghi then tostring(glo) else glo .. "~" .. ghi, n = gn }))
+	elseif mode ~= "hard" and b.pay.hard and Gem.weeklyInfo("hard") and words.payGemHardOnly then
+		table.insert(out, words.payGemHardOnly)
+	end
+	while #out < 4 do
 		table.insert(out, "")
 	end
 	return out, itemAt

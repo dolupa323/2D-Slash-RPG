@@ -10308,6 +10308,8 @@ return {
 		["아래에서 옵션을 바꿀 젬을 누른다 — 잠근 젬 · 낀 젬은 바꿀 수 없다"] = "Toca una gema abajo para resortearla — las gemas bloqueadas o equipadas no se pueden resortear",
 		["젬은 깎는 손을 탄다네."] = "Una gema sale a la mano que la talla.",
 		["마음에 안 드는 젬이 있으면 가져오게. 다시 깎아 주지."] = "¿Tienes una gema que no te gusta? Tráela. Te la tallo de nuevo.",
+		["Lv.{lv} 젬 {n}개씩(드롭률만큼 더)"] = "Gema Nv.{1} x{2} c/u (más con bonus de botín)",
+		["젬은 하드에서만 나온다"] = "Las gemas solo caen en Difícil",
 		["보라 오리"] = "Pato Morado",
 		["나비넥타이를 맨 커다란 보라 오리 — 등에 금빛 안장 · 활짝 웃는 부리"] = "Un gran pato morado con pajarita: silla dorada en el lomo y un pico muy sonriente",
 		["누적 접속 #만 기념 쿠폰으로 받은 탈것 — 걷는 빠르기 그대로"] = "Montura del cupón de #10K visitas: misma velocidad que caminando",
