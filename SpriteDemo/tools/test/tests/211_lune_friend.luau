@@ -107,7 +107,13 @@ SERVICE("MessagingService", { PublishAsync = function() end, SubscribeAsync = fu
 SERVICE("MemoryStoreService", { GetHashMap = function() error("(시험: MemoryStore 없음 — 이 파일의 메모리)") end })
 SERVICE("TextService", { FilterStringAsync = function(_, text) return { GetNonChatStringForBroadcastAsync = function() return text end } end })
 local disk, names, fboxes = {}, {}, {}
+local RG = { ok = true, v = {}, n = 0 } -- 순위판(레벨 판)의 점수 — 이 서버에 없는 친구의 레벨(2026-12-23 S848)
 MOCK("ServerScriptService/server/lune/modules/store", {
+	rankGet = function(board, key)
+		expect(board == "level", "친구 창은 레벨 판만 읽는다")
+		RG.n += 1
+		return RG.ok, RG.v[key]
+	end,
 	friendRead = function(key) return true, fboxes[key] end, -- 친구 신청함(2026-11-28 — LuneFriend_v1 m_<번호>)
 	friendUpdate = function(key, fn)
 		local new, x, y = fn(fboxes[key])
@@ -238,6 +244,54 @@ do
 	table.insert(doc.ans, { k = "c88801_1", n = "FarAway", c = "salamander", l = 120, f = keyOf(a), t = "faraway", yes = true, at = SRV })
 	FriendMod.drain(a)
 	expect(a.hero.friends["c88801_1"] ~= nil and a.hero.friends["c88801_1"].l == 120, "다른 서버에서 온 수락 = 내 목록에")
+	-- 레벨(2026-12-23 S848 사용자 "랭킹판은 바로반영되는데 왜 친구창은 레벨이 바로반영이안되는지?"): 접속하지 않은 친구도 순위판의 레벨로
+	do
+		local function rowOf(v, key)
+			for _, x in v.view.rows do
+				if x.key == key then
+					return x
+				end
+			end
+			return nil
+		end
+		clock.now += 200
+		RG.v["c88801_1"], RG.n = 131 * 1000000 + 432100, 0
+		table.clear(sent)
+		F(pa, "view")
+		advance(0.1)
+		expect(RG.n == 1, ("이 서버에 없는 친구만 읽는다(같은 서버의 사냥꾼은 읽지 않는다) — %d"):format(RG.n))
+		expect(last("FriendPing", pa) ~= nil, "레벨이 달라졌으면 창을 다시 읽게 한다")
+		expect(rowOf(F(pa, "view"), "c88801_1").level == 131 and a.hero.friends["c88801_1"].l == 131, "친구 창의 레벨 120 → 131(접속하지 않았어도)")
+		advance(0.1)
+		expect(RG.n == 1, "읽은 지 얼마 안 됐으면 다시 읽지 않는다")
+		clock.now += Sim.RULE.levelKeep + 1
+		RG.v["c88801_1"] = 118 * 1000000
+		table.clear(sent)
+		F(pa, "view")
+		advance(0.1)
+		expect(RG.n == 2 and rowOf(F(pa, "view"), "c88801_1").level == 131 and last("FriendPing", pa) == nil, "낮은 값으로는 내리지 않는다")
+		clock.now += Sim.RULE.levelKeep + 1
+		RG.ok = false
+		F(pa, "view")
+		advance(0.1)
+		expect(rowOf(F(pa, "view"), "c88801_1").level == 131, "읽지 못하면 그대로 둔다")
+		RG.ok = true
+		-- 같은 서버의 친구는 지금의 레벨이 바로
+		local was = b.hero.level
+		b.hero.level = was + 3
+		expect(rowOf(F(pa, "view"), keyOf(b)).level == was + 3, "같은 서버의 친구는 창을 볼 때마다 지금의 레벨")
+		-- 레벨이 오르면 접속 표시를 바로 다시 적는다(다른 서버의 친구가 presence초를 기다리지 않게)
+		FriendMod.tick()
+		FriendMod.memory[keyOf(b)] = nil
+		b.hero.level = was + 4
+		FriendMod.tick()
+		expect(FriendMod.memory[keyOf(b)] and FriendMod.memory[keyOf(b)].v.l == was + 4, "레벨이 오른 사람의 접속 표시를 바로 다시 적는다")
+		b.hero.level = was
+		b.fseenLevel = was
+		a.hero.friends[keyOf(b)].l = was
+		a.hero.friends["c88801_1"].l = 120
+		FriendMod.forget() -- (읽어 둔 접속 표시 · 레벨을 잊는다 — 아래 시험이 새로 읽게)
+	end
 	FriendMod.memory["c88801_1"] = { v = { n = "FarAway", c = "salamander", l = 131, s = "r5t", j = "다른서버의번호" }, at = os.clock() } -- (그 친구는 다른 서버에 접속해 있다 — 아래 접속 표시)
 	expect(#box(21101).outs == 0, "답이 온 보낸 신청은 사라진다")
 	-- 접속하지 않은 동안 온 신청: 들어온 뒤 고리(Friend.tick)가 읽어 알린다 · 거절하면 보낸 사람의 신청함에 답(거절)

@@ -9,6 +9,9 @@
 --  ② 접속 표시(서버를 넘어): 서버마다 presence초마다 이 서버의 캐릭터들을 MemoryStore의 해시맵에 적는다(열쇠 = 캐릭터의 열쇠 · presenceLife초 뒤 지워진다 · 나갈 때 지운다).
 --     값 = { n 이름, c 직업, l 레벨, s 장면(닫힌 지역 · 공개하지 않은 보스의 방은 false — World.placeFor), j 이 서버의 번호 }. 다른 서버의 친구는 seenCache초 동안 다시 묻지 않는다.
 --     MemoryStore를 쓸 수 없으면(자동 검사 · Studio에서 막혔을 때) 이 파일의 메모리에 둔다(같은 서버만 보인다).
+--     레벨(2026-12-23 S848 — 사용자 "랭킹판은 바로반영되는데 왜 친구창은 레벨이 바로반영이안되는지?"): 전에는 그 친구가 접속해 있는 동안 내가 창을 열었을 때만 새로 적어,
+--      레벨을 올리고 나간 친구는 옛 레벨로 남았다 → 이 서버에 없는 친구의 레벨은 순위판(레벨 판 — 저장할 때마다 적힌다)에서 읽는다(RULE.levelKeep초에 한 번 · lookup).
+--      이 서버의 사람은 레벨이 오르면 다음 고리(TICK초)에 접속 표시를 다시 적어 다른 서버의 친구에게도 빨리 닿는다.
 --  ③ 귓속말 = 같은 서버의 사람에게만: TextChatService에 두 사람만 든 채널(이름 = Friend.channelName) — SetDirectChatRequester(보내는 사람)로 받는 사람의 대화 설정을 따른다.
 --     화면이 그 채널로 TextChannel:SendAsync — 글 거르기는 Roblox가 한다. 둘 가운데 하나가 서버를 떠나면 그 채널을 걷는다.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -35,6 +38,8 @@ local function hold(s, fn, ...)
 end
 local seenCache = {} -- [캐릭터의 열쇠] = { v = 값 | false, at }
 local mem = {} -- MemoryStore를 쓸 수 없을 때
+local levels = {} -- [캐릭터의 열쇠] = { l = 순위판의 레벨 | false, at } — 이 서버에 없는 친구의 레벨
+local LEVEL_KEEP = RULE.levelKeep or 120
 local boxes = {} -- 신청함 — 저장소 함수가 없을 때(시험의 가짜 저장소)
 Friend.memory = mem
 Friend.boxes = boxes
@@ -291,6 +296,41 @@ Friend.drain = function(s)
 	drain(s)
 end
 
+-- 이 서버에 없는 친구들의 레벨을 순위판에서 읽는다(읽은 지 LEVEL_KEEP초가 지난 것만 · 하나씩). 달라진 것이 있으면 화면에 다시 읽으라고 알린다
+local function lookup(s)
+	if s.flook or not Store.rankGet then
+		return
+	end
+	local list, want = listOf(s), {}
+	for k in list do
+		local c = levels[k]
+		if (not c or os.clock() - c.at >= LEVEL_KEEP) and not sessionOfKey(k) then
+			table.insert(want, k)
+		end
+	end
+	if #want == 0 then
+		return
+	end
+	s.flook = true
+	task.spawn(function()
+		local fresh = false
+		for _, k in want do
+			local ok, score = Store.rankGet("level", k)
+			if not ok then
+				break -- (저장소의 몫이 모자라거나 답이 없다 — 다음에 창을 볼 때 이어서)
+			end
+			local l = if typeof(score) == "number" and score > 0 then Rank.levelOf(score) else false
+			levels[k] = { l = l, at = os.clock() }
+			local v = list[k]
+			fresh = fresh or (v ~= nil and l ~= false and l > v.l)
+		end
+		s.flook = nil
+		if fresh and s.hero and s.hero.friends == list then
+			hooks.fire("FriendPing", s.player)
+		end
+	end)
+end
+
 -- ---------- 화면의 꼴 ----------
 local function viewOf(s)
 	local list = listOf(s)
@@ -306,6 +346,10 @@ local function viewOf(s)
 			if v and v.j ~= Friend.JOB then
 				seen[k] = { on = true, same = false, place = if typeof(v.s) == "string" then hooks.placeFor(v.s, s) else false }
 				changed = Sim.touch(list, k, v.n, v.c, v.l) or changed
+			end
+			local c, e = levels[k], list[k]
+			if c and c.l and c.l > e.l then -- (레벨은 내려가지 않는다 — 접속 표시와 순위판 가운데 높은 것)
+				changed = Sim.touch(list, k, e.n, e.c, c.l) or changed
 			end
 		end
 	end
@@ -600,6 +644,7 @@ function Friend.onRemote(s, action: any, a: any)
 		if not s.fview or s.fboxCid ~= s.cid or os.clock() - (s.fboxAt or -1e9) >= RULE.viewGap then
 			drain(s)
 		end
+		lookup(s)
 		return reply(s, true, nil)
 	elseif action == "send" then
 		return send(s, a)
@@ -623,6 +668,13 @@ function Friend.tick()
 		return
 	end
 	for _, s in hooks.sessions() do
+		if canShow(s) and s.fseenLevel ~= s.hero.level then -- 레벨이 올랐다: 접속 표시를 바로 다시 적는다(presence초를 기다리지 않는다 — S848)
+			local first = s.fseenLevel == nil
+			s.fseenLevel = s.hero.level
+			if not first then
+				task.spawn(seenWrite, keyOf(s), valueOf(s))
+			end
+		end
 		if canShow(s) and not s.fboxBusy then
 			if s.fboxCid ~= s.cid then
 				task.spawn(drain, s)
@@ -742,8 +794,13 @@ function Friend.start(h)
 	end
 end
 
+function Friend.forget() -- (시험)
+	table.clear(seenCache)
+	table.clear(levels)
+end
 function Friend.reset()
 	table.clear(seenCache)
+	table.clear(levels)
 	table.clear(mem)
 	table.clear(boxes)
 end

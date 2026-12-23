@@ -295,7 +295,7 @@ function Ops.onMoon(player, action: string, a: any, b: any, c: any)
 		out.today = M.todayCount(s.acct.mm, now)
 		return out
 	end
-	if not D.on then -- 아직 열지 않았다(공방 design/moonMarket.js의 on — 2026-12-24): 화면에 길이 없지만 요청을 직접 보내도 거절한다
+	if not D.on then -- 아직 열지 않았다(공방 design/moonMarket.js의 on — 2026-12-23): 화면에 길이 없지만 요청을 직접 보내도 거절한다
 		return { ok = false, why = WHY.off }
 	elseif s.guest then
 		return { ok = false, why = WHY.guest }

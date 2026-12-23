@@ -728,7 +728,7 @@ return {
 			applyLife = 604800,
 			checkGap = 1.5,
 			chairMax = 30,
-			chairPer = 3,
+			chairPer = 10,
 			chairDoor = 28,
 			dir = { cache = 60, keep = 604800, live = 1209600, show = 20, shuffle = 300 },
 		},
@@ -755,7 +755,7 @@ return {
 		},
 	},
 	friend = {
-		rule = { max = 50, presence = 60, presenceLife = 150, seenCache = 30, from = 1, inLife = 604800, inMax = 30, outMax = 20, sendGap = 3, check = 120, viewGap = 15 },
+		rule = { max = 50, presence = 60, presenceLife = 150, seenCache = 30, levelKeep = 120, from = 1, inLife = 604800, inMax = 30, outMax = 20, sendGap = 3, check = 120, viewGap = 15 },
 		why = { here = "이 서버에 없는 사람이다", self = "나 자신이다", have = "이미 친구다", full = "친구 목록이 가득 찼다", fullOther = "상대의 친구 목록이 가득 찼다", noAsk = "받은 친구 신청이 없다", none = "친구 목록에 없는 사람이다", name = "이름을 적는다", far = "같은 서버에 있는 사람에게만 귓속말을 보낸다", chatOff = "그 사람에게는 귓속말을 보낼 수 없다", noOne = "그런 이름의 사람이 이 서버에 없다", noReply = "답할 귓속말이 없다", shut = "지금 있는 곳에서는 친구 신청을 주고받지 못한다", noName = "그런 닉네임의 캐릭터가 없다", mine = "내 계정의 캐릭터다", sentAlready = "이미 친구 신청을 보낸 사람이다", boxFull = "상대가 받은 친구 신청이 가득 찼다", busy = "조금 뒤에 다시 보낸다", fail = "지금은 친구 신청을 처리하지 못했다 — 잠시 뒤에 다시", noOut = "보낸 친구 신청이 없다" },
 		words = { title = "친구", count = "친구 {n}/{max}", tabList = "친구", tabIn = "받은 신청", tabOut = "보낸 신청", add = "친구 신청", ask = "{name} 님이 친구 신청을 했다", yes = "수락", no = "거절", added = "{name} 님과 친구가 되었다", declined = "친구 신청을 거절했다", declinedOther = "{name} 님이 친구 신청을 거절했다", removed = "친구 목록에서 지웠다", online = "접속 중", offline = "접속 안 함", same = "같은 서버", other = "다른 서버", somewhere = "어딘가", whisper = "귓속말", remove = "지우기", sure = "한 번 더", none = "친구가 없다", noneHint = "위의 「친구 신청」을 눌러 닉네임으로 신청한다", askNote = "{name} 님이 친구 신청을 했다 — 메뉴 「함께」 → 「친구」 → 「받은 신청」", modalTitle = "친구 신청", modalHint = "친구로 삼을 캐릭터의 닉네임을 적어 보낸다. 상대가 수락하면 친구가 된다(다른 서버 · 접속하지 않은 사람에게도 간다)", field = "닉네임", send = "보내기", close = "닫기", sentTo = "{name} 님에게 친구 신청을 보냈다", inNone = "받은 친구 신청이 없다", outNone = "보낸 친구 신청이 없다", waiting = "기다리는 중", cancel = "취소", cancelled = "친구 신청을 거두었다", acceptedOther = "{name} 님이 친구 신청을 수락했다 — 친구가 되었다", fullGot = "{name} 님이 수락했지만 내 친구 목록이 가득 차 넣지 못했다" },
 	},

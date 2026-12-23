@@ -123,6 +123,10 @@ function ChairView:setWho(roster: any)
 	-- 놓아 둔 의자(S831): 자리마다 앉은 사람을 사람 목록에서 읽는다(chair = { on = 그 의자의 열쇠, k = 자리 })
 	for key, p in self.placed do
 		local s = {}
+		local board = BY[p.id].board == true
+		if board then
+			p.info = nil -- 전광판은 앉은 사람의 값(2026-12-23 S848) — 아무도 없으면 꺼져 있다
+		end
 		for k = 1, #BY[p.id].seats do
 			s[k] = 0
 		end
@@ -130,6 +134,9 @@ function ChairView:setWho(roster: any)
 			local c = w.chair
 			if typeof(c) == "table" and c.on == key and typeof(c.k) == "number" and s[c.k] == 0 then
 				s[c.k] = w.id
+				if board and typeof(c.info) == "table" then
+					p.info = c.info
+				end
 			end
 		end
 		p.s = s
@@ -270,7 +277,9 @@ local function placeText(self, v, q, c, show: boolean)
 	end
 	local info = if typeof(c.info) == "table" then c.info else {}
 	local texts
-	if q.board then
+	if q.board and c.placed and not c.info then
+		texts = { "", "" } -- (놓아 둔 전광판에 아무도 앉지 않았다)
+	elseif q.board then
 		texts = {
 			F.fill(W.board, { lv = tostring(tonumber(info.lv) or 1) }),
 			F.fill(W.boardCp, { cp = F.comma(tonumber(info.cp) or 0) }),

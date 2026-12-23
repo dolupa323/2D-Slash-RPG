@@ -46,7 +46,7 @@ do
 		expect(#e.pal >= 1 and #e.pal <= 61, "색의 수 " .. name)
 		expect(string.find(e.px, "[^0-" .. tostring(math.min(9, #e.pal)) .. "]") == nil or #e.pal > 9, "색 번호가 색의 수 안에 있다 " .. name)
 	end
-	eq(n, 28, "궁수의 이펙트 그림 28장")
+	eq(n, 29, "궁수의 이펙트 그림 29장")
 end
 
 -- ② 새 캐릭터
@@ -490,4 +490,93 @@ do
 	local left = handlers.Chars(q, "leave")
 	expect(left and left.select and left.select.hidden ~= nil, "나와도 관리자의 목록에는 있다")
 	Admin.IDS[30202] = nil
+end
+
+-- ---- 폭풍 속사의 이펙트(2026-12-23 S848 사용자: "더 작아야하고 방향이 반대잖아 … 톱니같은거 계속돌아가야하고 화살은 그 톱니 원 안에서 나가는거야") ----
+--  직업 키트의 그리기를 가짜 붓으로 불러 무엇을 · 어디에 찍는지 본다(양쪽을 보며)
+do
+	local kit = req("ReplicatedStorage/shared/lune/kits/bow")
+	for _, dir in { 1, -1 } do
+		local shots, puts = {}, {}
+		local ctx = {}
+		function ctx.blit(_, img, sx, sy, w, h, x, y, dx, dy, flip)
+			-- 찍힌 그림의 왼쪽 · 오른쪽(뒤집으면 기준점을 축으로)
+			local l = if flip then x - (dx + w) else x + dx
+			table.insert(puts, { img = img, sx = sx, sy = sy, w = w, h = h, l = l, r = l + w, t = y + dy, b = y + dy + h })
+		end
+		local art = setmetatable({}, { __index = function(_, k) return k end })
+		local sk = { def = { id = "bw_rapid" }, i = 1, t = 0 }
+		local hero = { x = 500, y = 300, dir = dir, skill = sk }
+		local fx = setmetatable({ add = function() end, shards = function(_, _, _, _, o)
+			if o.dir and o.speed == 120 then
+				expect(o.dir == -dir, "빛 조각은 뒤로 흘러간다")
+			end
+		end }, { __index = function() return function() end end })
+		local g = { hero = hero, x = 500, y = 300, dir = dir, art = art, clock = 10, s = {}, tone = {}, fx = fx, rnd = function() return 0.5 end, has = function() return false end, left = function() return 0 end,
+			fwd = function(d) return 500 + dir * d end, shot = function(sh) table.insert(shots, sh) end }
+		local cx = 500 + dir * 24 -- 톱니 원의 한가운데
+		local function at(t)
+			sk.t = t
+			table.clear(puts)
+			kit.drawBack(ctx, g)
+			local nBack = #puts
+			kit.draw(ctx, g)
+			return puts, nBack
+		end
+		-- 다 펼친 동안: 톱니 원의 장이 0.06초마다 바뀐다(계속 돈다) · 깃은 톱니 원보다 뒤에만 · 크기
+		local gears, last, turned = {}, nil, 0
+		local top, bottom, front, back = 1e9, -1e9, nil, nil
+		for i = 0, 19 do
+			local list, nBack = at(0.21 + i * 0.06)
+			for k, q in list do
+				if q.img == "bw_eng_r" and q.w == 15 then
+					gears[q.sx] = true
+					if last and last ~= q.sx then
+						turned += 1
+					end
+					last = q.sx
+					expect(k > nBack, "톱니 원은 몸 앞 층")
+				elseif q.img == "bw_eng_w" then
+					expect(k <= nBack, "깃은 몸 뒤 층")
+					-- 앞으로 뻗은 깃이 없다: 깃의 앞 끝이 톱니 원의 한가운데를 넘지 않고, 뒤 끝은 40점 넘게 뒤에 있다
+					local f = if dir > 0 then q.r - cx else cx - q.l
+					local b = if dir > 0 then cx - q.l else q.r - cx
+					expect(f <= 2 and b >= 40, ("깃은 모두 뒤로 젖혀진다(앞 %d · 뒤 %d)"):format(f, b))
+				end
+				if q.img ~= "bw_eng_s" then
+					top, bottom = math.min(top, q.t), math.max(bottom, q.b)
+					front, back = math.max(front or -1e9, dir * (if dir > 0 then q.r else q.l)), math.min(back or 1e9, dir * (if dir > 0 then q.l else q.r))
+				end
+			end
+		end
+		local count = 0
+		for _ in gears do
+			count += 1
+		end
+		eq(count, 5, "톱니 원 다섯 장이 모두 쓰인다")
+		eq(turned, 19, "톱니 원은 0.06초마다 쉬지 않고 돈다")
+		expect(bottom - top <= 80 and front - back <= 62, ("더 작다: %d x %d점(그 전 94 x 124)"):format(front - back, bottom - top))
+		-- 화살: 톱니 원의 구멍 한가운데에서부터만 보인다
+		local seg = nil
+		for _, d in kit.skills do
+			if d.id == "bw_rapid" then
+				seg = d.segs[1]
+			end
+		end
+		for _ = 1, 6 do
+			seg.every[2](g)
+		end
+		eq(#shots, 6, "여섯 발")
+		for _, sh in shots do
+			for step = 0, 8 do
+				table.clear(puts)
+				local p = { x = sh.x + sh.vx * step * 0.01, y = sh.y, t = step * 0.01 }
+				sh.draw(ctx, p)
+				for _, q in puts do
+					expect(if dir > 0 then q.l >= cx - 1 else q.r <= cx + 1, "화살은 톱니 원의 가운데보다 뒤에서 보이지 않는다")
+				end
+			end
+			expect(math.abs(sh.y - (300 - 14)) <= 2, "화살은 톱니 원의 구멍(세로 21점) 안에서 나간다")
+		end
+	end
 end

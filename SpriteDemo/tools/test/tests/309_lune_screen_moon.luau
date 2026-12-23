@@ -3,7 +3,7 @@
 --  ② 값 · 수량을 적고 「주문」 → 한 번 더 묻는다 → 걸린다 · 다른 사람이 그 값에 팔면 획득 알림이 뜨고 창의 「내 주문」이 바뀐다 → 「그만두고 받기」로 받는다
 --  ③ 「달돈 팔기」 탭: 호가 줄을 누르면 그 값이 적힌다 · 모자라면 주문할 수 없다
 --  ④ 마을 밖에서는 열리지 않는다 · 열어 둔 채 마을을 나가면 닫힌다
---  ⑤ 닫아 두었을 때(design/moonMarket.js의 on = false — 2026-12-24 사용자: "비활성화해 접근불가능하게 … 버튼같은거 다시 안보이게하고"): 메뉴의 칸 · 경매장 창의 단추 · 키 설정의 줄이 없고, 불러도 열리지 않는다
+--  ⑤ 닫아 두었을 때(design/moonMarket.js의 on = false — 2026-12-23 사용자: "비활성화해 접근불가능하게 … 버튼같은거 다시 안보이게하고"): 메뉴의 칸 · 경매장 창의 단추 · 키 설정의 줄이 없고, 불러도 열리지 않는다
 local DATA = "ReplicatedStorage/shared/lune/data/moonmarket.generated"
 local function game309(on: boolean)
 	return SCREEN_GAME({ seed = 309, who = "riven", levels = { riven = 60 }, before = function(rig)

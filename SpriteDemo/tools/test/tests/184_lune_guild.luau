@@ -164,7 +164,9 @@ do
 	--  한 사람이 RULE.chairPer개 · 하우스에 RULE.chairMax개 · 같은 의자는 가진 수만큼 · 놓은 것은 옮기고(번호) 치운다 · 빠진 사람의 것은 같이 빠진다
 	do
 		local c = { id = "chair_a", x = 100, y = 176, d = 1 }
-		eq(RULE.chairPer, 3, "한 사람이 놓는 의자 = 3개(공방 GUILD.rule.chairPer)")
+		eq(RULE.chairPer, 10, "한 사람이 놓는 의자 = 10개(공방 GUILD.rule.chairPer — 3 → 10 · 2026-12-23 S848)")
+		eq(RULE.chairMax, 30, "하우스 전체는 그대로 30개")
+		RULE.chairPer = 3 -- (아래의 셈은 셋일 때로 본다 — 끝에서 되돌린다)
 		local _, okNo, whyNo = Sim.txChair(d4, B, c, 400)
 		expect(not okNo and whyNo == WHY.noHouse, "하우스가 없으면 놓지 못한다")
 		local p1, okP, whyP = Sim.txChair(h1, B, c, 400)
@@ -308,6 +310,7 @@ do
 		local k1 = Sim.txKick(p3, A, B, 451)
 		expect(k1.members[B] == nil and #k1.chairs == 1 and k1.chairs[1].k == A, "내보낸 사람의 의자도 같이 빠진다")
 		eq(#Sim.chairs({ members = {}, chairs = "x" }), 0, "깨진 목록은 빈 것으로")
+		RULE.chairPer = 10
 	end
 	local n1 = Sim.txNotice(d4, B, "오늘 밤 보스", 310)
 	expect(n1.notice == "오늘 밤 보스", "공지")
@@ -820,7 +823,9 @@ do
 		local wb = ChairOps.whoOf(b)
 		expect(typeof(wb) == "table" and wb.on == K and wb.k == 1, "사람 목록에 「그 의자의 첫 자리」")
 		fine("앉은 뒤")
-		-- 둘째(전광판 — 2층) · 셋째를 놓는다 · 넷째는 안 된다(한 사람 3개)
+		-- 둘째(전광판 — 2층) · 셋째를 놓는다 · 넷째는 안 된다(한 사람 3개일 때로 본다)
+		Sim.RULE.chairPer = 3
+		RULE.chairPer = 3
 		stand(pa, a, 300, F2)
 		a.hero.dir = 1
 		local put2 = G(pa, "chair", { id = BOARD })
@@ -832,6 +837,30 @@ do
 		local over = G(pa, "chair", { id = MORE[2] })
 		expect(not over.ok and over.why == (string.gsub(WHY.chairPer, "{n}", tostring(RULE.chairPer))) and #over.view.guild.chairs == 3, "넷째는 놓지 못한다 — 「한 사람이 놓을 수 있는 의자는 3개까지다」: " .. tostring(over.why))
 		fine("셋을 놓은 뒤")
+		Sim.RULE.chairPer = 10
+		RULE.chairPer = 10
+		-- 전광판(2026-12-23 S848): 앉은 사람의 지금 레벨 · 전투력 — 놓은 사람의 것이 아니다
+		do
+			local bk = nil
+			for key, q in ChairOps.book.chairs do
+				if q.placed and q.id == BOARD then
+					bk = key
+				end
+			end
+			local brec = ChairOps.book.chairs[bk]
+			stand(pb, b, math.floor(Chair.seatPos(brec, 1) + 0.5), F2)
+			local on = handlers.Cash(pb, "chair", { a = "join", owner = bk, seat = 1 })
+			expect(on and on.ok, "놓아 둔 전광판에 앉는다: " .. tostring(on and on.why))
+			local w1 = ChairOps.whoOf(b)
+			expect(w1.on == bk and w1.info and w1.info.lv == b.hero.level and w1.info.cp > 0, "전광판 = 앉은 사람의 레벨 · 전투력")
+			local was = b.hero.level
+			b.hero.level = was + 5
+			expect(ChairOps.whoOf(b).info.lv == was + 5, "앉은 채 바뀌면 바뀐 값으로")
+			b.hero.level = was
+			-- 앞의 의자로 돌아간다(아래 시험이 이어진다)
+			stand(pb, b, math.floor(Chair.seatPos(ChairOps.book.chairs[K], 1) + 0.5), F1)
+			expect(handlers.Cash(pb, "chair", { a = "join", owner = K, seat = 1 }).ok and ChairOps.whoOf(b).info == nil, "보통 의자에는 값이 없다")
+		end
 		-- 옮기기: 첫 의자를 다른 자리로(번호) → 자리만 바뀐다 · 앉아 있던 사람은 내려온다
 		stand(pa, a, 500, F1)
 		a.hero.dir = 1

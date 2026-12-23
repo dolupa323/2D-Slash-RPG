@@ -332,6 +332,31 @@ function Store.rankSet(board: string, key: string, score: number, memoryOnly: bo
 	end
 end
 
+-- 그 판의 그 열쇠의 점수를 읽는다 → 읽었는가, 점수(없으면 nil). 친구 창이 접속하지 않은 친구의 레벨을 읽는다(2026-12-23 S848)
+--  저장소의 읽기 몫이 얼마 안 남았으면 읽지 않는다(false) — 저장 · 경매장이 쓸 몫을 남긴다
+function Store.rankGet(board: string, key: string): (boolean, number?)
+	if not RANK[board] then
+		return false, nil
+	elseif rankMemory[board][key] ~= nil then
+		return true, rankMemory[board][key]
+	end
+	local ds = getRank(board)
+	if not ds or offline then
+		return offline, nil
+	end
+	local left = 100
+	pcall(function()
+		left = DataStoreService:GetRequestBudgetForRequestType(Enum.DataStoreRequestType.GetAsync)
+	end)
+	if left < 40 then
+		return false, nil
+	end
+	local ok, v = pcall(function()
+		return ds:GetAsync(key)
+	end)
+	return ok, if ok and typeof(v) == "number" then v else nil
+end
+
 -- 그 판의 그 열쇠의 점수를 score로 올린다 — 이미 적혀 있고 그보다 낮을 때만(없는 줄은 만들지 않는다: 지운 캐릭터가 되살아나지 않게 · 2026-10-29 Rank.fixMax)
 function Store.rankRaise(board: string, key: string, score: number)
 	if not RANK[board] then

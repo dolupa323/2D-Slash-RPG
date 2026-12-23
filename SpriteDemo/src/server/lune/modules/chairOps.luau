@@ -65,7 +65,17 @@ function Ops.whoOf(s): any
 	if not s or not s.hero then
 		return false
 	end
-	return Chair.whoOf(Ops.book, s.hero.id)
+	local w = Chair.whoOf(Ops.book, s.hero.id)
+	-- 모험가 전광판: 앉은 사람의 지금 레벨 · 전투력(2026-12-23 S848 디스코드 제안 "모험가 전광판 길드 하우스에 배치하면 앉은사람 레벨이랑 전투력 나오게 하면 좋을거 같아요!" — 전에는 놓은 사람이 놓을 때의 값이었다)
+	if w then
+		local at = Ops.book.at[s.hero.id]
+		local rec = at and Ops.book.chairs[at.owner]
+		local q = rec and Chair.BY[rec.id]
+		if q and q.board and (at.owner == s.hero.id or rec.placed) then
+			w.info = { lv = s.hero.level, cp = Hero.power(s.hero) }
+		end
+	end
+	return w
 end
 -- 펴 둔 의자가 이제 가진 것이 아니면 접는다(경매장으로 꺼냄 · 관리자가 뺏음)
 function Ops.recheck(s)

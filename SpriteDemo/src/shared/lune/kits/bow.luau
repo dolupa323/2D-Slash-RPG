@@ -307,27 +307,29 @@ local function thorn(g, m, o)
 	end)
 end
 
--- ---- 극딜기 「폭풍 속사」(4차 · 누르고 있는 스킬): 「폭풍의 고리」 ----
---  누르면 손 앞에 큰 고리(톱니 달린 세 겹 고리 + 날개 여섯 + 가운데 빛줄기 — 다 펼치면 94 x 124점)가 맺혀 누르는 동안 버틴다 → 굵은 빛의 화살이 그 고리의 가운데를 지나 1초에 8발,
---  세 줄로 번갈아 나간다 · 화살이 나갈 때마다 고리가 번쩍인다 · 바람 줄이 앞으로 쓸려 간다 → 떼면(또는 5초) 고리가 갈라져 흩어진다. 화면은 흔들지 않는다.
-local STORMF = { arrow = { { 0, 0, 91, 10, 78, 5 }, { 92, 0, 90, 10, 77, 5 } }, lines = { { 368, 0, 89, 21, 44, 11 }, { 458, 0, 90, 21, 45, 11 } } } -- 화살의 기준점 = 촉 가까이
-local RING = { form = { "bw_ring_b", { 0, 0, 34, 92, 15, 46 } }, unfurl = { "bw_ring_b", { 35, 0, 70, 103, 15, 51 } }, a = { "bw_ring_a", { 0, 0, 94, 124, 15, 62 } }, b = { "bw_ring_c", { 0, 0, 93, 124, 15, 62 } }, fire = { "bw_ring_a", { 95, 0, 94, 125, 15, 62 } }, breaking = { "bw_ring_c", { 94, 0, 92, 118, 15, 59 } } } -- 기준점 = 큰 고리의 한가운데(빛줄기의 높이)
-local RAPID = { every = 0.125, max = 5, min = 0.4, gate = 22, from = 4, up = 14, lanes = { -3, 2, -1, 3, -2, 1 }, speed = 640, life = 0.42, w = 30, h = 10, dmg = 2, pierce = 3 }
+-- ---- 극딜기 「폭풍 속사」(4차 · 누르고 있는 스킬): 「폭풍 기관」 ----
+--  2026-12-23 S848 사용자: "폭풍속사 이펙트 더 작아야하고 방향이 반대잖아지금 / 그리고 톱니같은거 계속돌아가야하고 화살은 그 톱니 원 안에서 나가는거야" — 공방 js/lune/bowKit.js ENG와 같은 표 · 같은 박자(까닭과 분석은 그 파일).
+--  누르면 깃 봉오리 → 하얗게 번쩍이며 빛줄기가 한 번 지나감 → 깃 여섯이 등 뒤로 쫙(0.2초) → 누르는 동안 맨 앞의 톱니 원이 계속 돌고 · 뒤의 큰 원 안에서 빛이 0.3초마다 커졌다 흩어지고 · 깃이 떨린다 →
+--  화살은 톱니 원의 구멍 한가운데에서 1초에 8발 → 떼면(또는 5초) 원이 갈라지고 깃이 풀려 뒤로 흩어진다. 다 펼치면 약 56 x 78점(그 전 94 x 124). 층: 깃 · 큰 원 = 몸 뒤 / 톱니 원 · 화살 = 몸 앞. 화면은 흔들지 않는다.
+--  표의 줄 = { 그림, { x, y, w, h, 기준점 x, y } } — 기준점 = 톱니 원의 한가운데
+local ENG = { sprout = {"bw_eng_o", {0, 0, 26, 60, 30, 30}}, half = {"bw_eng_o", {27, 0, 40, 76, 44, 38}}, burst = {"bw_eng_o", {68, 0, 46, 114, 50, 57}}, wing = {{"bw_eng_w", {0, 0, 44, 76, 45, 37}}, {"bw_eng_w", {45, 0, 44, 78, 45, 38}}, {"bw_eng_w", {45, 0, 44, 78, 45, 38}}, {"bw_eng_w", {0, 0, 44, 76, 45, 37}}, {"bw_eng_w", {90, 0, 44, 74, 45, 37}}}, gear = {{"bw_eng_r", {0, 0, 15, 33, 8, 17}}, {"bw_eng_r", {16, 0, 15, 35, 8, 18}}, {"bw_eng_r", {32, 0, 15, 32, 8, 16}}, {"bw_eng_r", {48, 0, 15, 32, 8, 16}}, {"bw_eng_r", {64, 0, 15, 35, 8, 18}}}, disc = {{"bw_eng_r", {80, 0, 17, 47, 26, 24}}, {"bw_eng_r", {98, 0, 17, 47, 26, 24}}, {"bw_eng_r", {116, 0, 17, 47, 26, 24}}, {"bw_eng_r", {134, 0, 17, 47, 26, 24}}, {"bw_eng_r", {152, 0, 17, 47, 26, 24}}}, lance = {"bw_eng_e", {116, 0, 60, 8, 44, 3}}, apart = {"bw_eng_e", {0, 0, 60, 82, 49, 40}}, scatter = {"bw_eng_e", {61, 0, 54, 92, 50, 45}}, arrow = {{"bw_eng_s", {0, 0, 51, 8, 41, 4}}, {"bw_eng_s", {52, 0, 51, 9, 41, 4}}, {"bw_eng_s", {104, 0, 51, 9, 41, 4}}}, flash = {{"bw_eng_s", {156, 0, 15, 18, 8, 9}}, {"bw_eng_s", {172, 0, 28, 31, 14, 12}}} }
+local RAPID = { every = 0.125, max = 5, min = 0.4, gate = 24, from = 4, up = 14, lanes = { 0, -2, 1, 2, -1, 0 }, speed = 640, life = 0.42, w = 30, h = 10, dmg = 2, pierce = 3, beat = 0.06, open = { 0.06, 0.12, 0.2 } }
+local function engF(ctx, g, e, x: number, y: number, flip: boolean, a: number?)
+	blitF(ctx, g.art[e[1]], e[2], x, y, flip, a)
+end
+local ringF = engF -- (각성기의 사슴도 같은 꼴의 표를 쓴다)
 local function rapidShot(g)
 	local dir = g.dir
 	local n = (g.s.rapidN or 0) + 1
 	g.s.rapidN, g.s.rapidAt = n, g.clock
 	local y, x0 = g.y - RAPID.up + RAPID.lanes[n % #RAPID.lanes + 1], g.fwd(RAPID.gate)
-	if n % 2 == 1 then -- 바람 줄(두 발에 한 번 · 몸 뒤 층)
-		local ly = g.y - RAPID.up + (g.rnd() - 0.5) * 16
-		g.fx.add(0.14, function(ctx, k)
-			blitF(ctx, g.art.bw_storm, STORMF.lines[floor(n / 2) % 2 + 1], x0 + dir * (96 + k * 70), ly, dir < 0, if k > 0.5 then 2 - k * 2 else 1)
-		end, { back = true })
-	end
-	-- 판정은 몸 앞(from)에서 나간다(붙어 선 적도 맞는다 — 고리의 자리보다 먼저 나가는 만큼 더 난다) · 그림은 고리에서부터 보인다
+	-- 빛 조각이 톱니 원의 가장자리에서 뒤로 흘러간다
+	g.fx.shards(x0 - dir * 6, g.y - RAPID.up + (if n % 2 == 1 then -13 else 13), 1, g.tone, { kind = if n % 4 < 2 then "tri" else "dot", speed = 120, up = 4, grav = 0, life = 0.32, dir = -dir, spread = 0.35 })
+	-- 판정은 몸 앞(from)에서 나간다(붙어 선 적도 맞는다 — 원의 자리보다 먼저 나가는 만큼 더 난다) · 그림은 톱니 원의 구멍에서부터 보인다
 	g.shot({ x = g.fwd(RAPID.from), y = y, vx = dir * RAPID.speed, life = RAPID.life + (RAPID.gate + 12 - RAPID.from) / RAPID.speed, w = RAPID.w, h = RAPID.h, dmg = RAPID.dmg, n = 0,
-		draw = function(ctx, p) -- 긴 화살이 고리에서부터 나오게: 고리 뒤쪽의 점은 그리지 않는다
-			blitCut(ctx, g.art.bw_storm, STORMF.arrow[floor(p.t * 20 + n) % 2 + 1], p.x, p.y, dir, x0)
+		draw = function(ctx, p)
+			local e = ENG.arrow[floor(p.t * 24 + n) % 3 + 1]
+			blitCut(ctx, g.art[e[1]], e[2], p.x, p.y, dir, x0)
 		end,
 		onHit = function(p, m)
 			local hx = mxOf(m) - dir * 3
@@ -344,23 +346,50 @@ local function rapidShot(g)
 		end,
 	})
 end
--- 폭풍의 고리(누르는 동안 — 캐릭터의 손 앞을 따라다닌다 · 몸 앞 층): 고리가 맺힘 0.07초 → 날개가 반쯤 0.07초 → 다 펼친 두 장이 1초에 6번 번갈아 · 화살이 나가는 순간 0.05초는 쏘는 순간의 장
-local function ringF(ctx, g, e, x: number, y: number, flip: boolean, a: number?)
-	blitF(ctx, g.art[e[1]], e[2], x, y, flip, a)
+-- 폭풍 속사를 누르고 있는 동안의 때(초 — 아니면 nil)
+local function engOn(g): number?
+	local sk = g.hero.skill
+	return if sk and sk.def.id == "bw_rapid" and sk.i == 1 then sk.t else nil
 end
-local function drawGate(ctx, g)
-	local hero = g.hero
-	local sk = hero.skill
-	if not sk or sk.def.id ~= "bw_rapid" or sk.i ~= 1 then
+-- 몸 뒤: 깃 · 큰 원(깃은 0.09초마다 보통 · 펼침 · 펼침 · 보통 · 오므림 / 큰 원은 0.06초마다 다섯 장 — 눈금이 돌고 빛이 커졌다 흩어진다)
+local function engineBack(ctx, g)
+	local t = engOn(g)
+	if not t then
 		return
 	end
-	local f = if sk.t < 0.07 then RING.form elseif sk.t < 0.14 then RING.unfurl elseif g.clock - (g.s.rapidAt or -1) < 0.05 then RING.fire elseif floor(sk.t * 6) % 2 == 1 then RING.b else RING.a
-	ringF(ctx, g, f, hero.x + hero.dir * RAPID.gate, hero.y - RAPID.up, hero.dir < 0)
+	local hero = g.hero
+	local x, y, flip = hero.x + hero.dir * RAPID.gate, hero.y - RAPID.up, hero.dir < 0
+	local a, b, c = RAPID.open[1], RAPID.open[2], RAPID.open[3]
+	engF(ctx, g, if t < a then ENG.sprout elseif t < b then ENG.half elseif t < c then ENG.burst else ENG.wing[floor((t - c) / 0.09) % 5 + 1], x, y, flip)
+	if t >= a then
+		engF(ctx, g, if t < b then ENG.disc[3] elseif t < c then ENG.disc[4] else ENG.disc[floor((t - c) / RAPID.beat) % 5 + 1], x, y, flip)
+	end
 end
-local function stormEnd(g) -- 뗐다: 고리가 갈라지고 깃이 풀려 앞으로 흩어진다
+-- 몸 앞: 톱니 원(계속 돈다) · 펼쳐질 때 빛줄기 한 번 · 화살이 나가는 순간 구멍의 섬광
+local function engineFront(ctx, g)
+	local t = engOn(g)
+	if not t then
+		return
+	end
+	local hero = g.hero
+	local x, y, flip = hero.x + hero.dir * RAPID.gate, hero.y - RAPID.up, hero.dir < 0
+	local a, b, c = RAPID.open[1], RAPID.open[2], RAPID.open[3]
+	if t >= a and t < b + 0.04 then
+		engF(ctx, g, ENG.lance, x, y, flip)
+	end
+	if t >= a then
+		engF(ctx, g, ENG.gear[floor(t / RAPID.beat) % 5 + 1], x, y, flip)
+	end
+	if t >= b and t < c then
+		engF(ctx, g, ENG.flash[2], x, y, flip)
+	elseif g.clock - (g.s.rapidAt or -1) < 0.05 then
+		engF(ctx, g, ENG.flash[1], x, y, flip)
+	end
+end
+local function stormEnd(g) -- 뗐다: 두 원이 갈라지고 깃이 풀려 뒤로 흩어진다
 	local x, y, dir = g.fwd(RAPID.gate), g.y - RAPID.up, g.dir
-	g.fx.add(0.34, function(ctx, k)
-		ringF(ctx, g, RING.breaking, x + dir * k * 8, y, dir < 0, if k < 0.45 then 1 else (1 - k) / 0.55)
+	g.fx.add(0.3, function(ctx, k)
+		engF(ctx, g, if k < 0.3 then ENG.apart else ENG.scatter, x - dir * k * 10, y, dir < 0, if k < 0.55 then 1 else (1 - k) / 0.45)
 	end)
 end
 
@@ -670,8 +699,11 @@ local bow = {
 		end
 		return if (skills.bw_arrow4 or 0) > 0 then 4 elseif (skills.bw_arrow3 or 0) > 0 then 3 elseif (skills.bw_arrow2 or 0) > 0 then 2 else 1
 	end,
-	drawBack = drawBackCrest,
-	draw = drawGate,
+	drawBack = function(ctx, g)
+		drawBackCrest(ctx, g)
+		engineBack(ctx, g)
+	end,
+	draw = engineFront,
 	tick = function(g, dt) -- 흩어지기: 걸린 동안 몸이 옅은 빛의 실루엣이 되고 조각이 떠오른다
 		local on = g.has("bw_fade")
 		g.hero.sil = if on then FADE_SIL else nil

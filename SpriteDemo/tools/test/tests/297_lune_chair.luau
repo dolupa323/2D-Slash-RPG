@@ -662,6 +662,14 @@ do
 	expect(o2 == K2 and k2 == 1, "자리가 하나인 놓인 의자도 고른다")
 	v:setWho({ { id = 7, chair = { on = K2, k = 1 } }, { id = 8, chair = false } })
 	expect(v:sitting() and v.recs[K2].s[1] == 7 and v.recs[K1].s[2] == 0, "새 사람 목록: 내가 앉았다 · 일어난 사람의 자리는 빈다")
+	-- 놓아 둔 전광판(2026-12-23 S848 디스코드 제안): 앉은 사람의 값 · 아무도 없으면 꺼져 있다
+	v:setPlaced({ { key = K1, id = "chair_board", x = 300, y = 176, d = 1, t = 10, info = { lv = 5, cp = 9 } } })
+	v:setWho({ { id = 7, chair = false }, { id = 8, chair = false } })
+	expect(v.recs[K1].info == nil, "아무도 앉지 않은 전광판은 꺼져 있다(놓은 사람의 값을 쓰지 않는다)")
+	v:setWho({ { id = 7, chair = false }, { id = 8, chair = { on = K1, k = 1, info = { lv = 177, cp = 54321 } } } })
+	expect(v.recs[K1].info and v.recs[K1].info.lv == 177 and v.recs[K1].info.cp == 54321, "앉은 사람의 레벨 · 전투력")
+	v:setWho({ { id = 7, chair = { on = K1, k = 1, info = { lv = 42, cp = 7 } } }, { id = 8, chair = false } })
+	expect(v.recs[K1].info.lv == 42, "다른 사람이 앉으면 그 사람의 값으로")
 	v:setPlaced({})
 	expect(next(v.recs) == nil and not v:sitting(), "목록이 비면 놓인 의자가 사라진다")
 	-- 하우스 꾸미기에서 든 의자의 비친 모습(2026-12-22 S842 — ChairView:preview): 반쯤 투명 · 놓을 수 없는 자리면 붉게 · 다른 의자를 들면 갈음 · 내려놓으면 걷는다 · 놓인 의자 · 앉은 사람의 표는 건드리지 않는다
