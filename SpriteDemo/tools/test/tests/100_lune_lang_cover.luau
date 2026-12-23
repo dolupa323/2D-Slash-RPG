@@ -4,36 +4,8 @@
 local Lang = req("ReplicatedStorage/shared/lune/lang")
 Lang.set("en")
 local MODULES = { "achieve", "attend", "bm", "chars", "cine", "city", "classes", "combat", "daily", "dye", "items", "macro", "numbers", "quests", "ride", "scenes", "title", "ui", "worldmap" }
--- 숨김 직업(궁수 — 가제 · 관리자만 만든다: 2026-12-23 S845)의 글은 아직 번역하지 않는다(이름이 정해지면 번역한다 — 다른 사람에게는 그 직업의 화면이 열리지 않는다).
---  그 직업의 표는 훑지 않는다: 열쇠가 그 직업 · 그 직업의 스킬인 것 · id / who / class가 그 직업 · 그 직업의 스킬인 것
-local HID = {}
-do
-	local CL = req("ReplicatedStorage/shared/lune/data/classes.generated")
-	for id, c in CL.classes do
-		if c.hidden then
-			HID[id] = true
-			for _, t in c.tiers do
-				for _, sk in t.skills do
-					HID[sk.id] = true
-				end
-			end
-			for _, sk in c.skills or {} do
-				HID[sk.id] = true
-			end
-			if c.awaken then
-				HID[c.awaken.id] = true
-			end
-		end
-	end
-end
-local function hidden(v, key): boolean
-	return (key ~= nil and HID[key] == true) or (typeof(v) == "table" and (HID[v.id] == true or HID[v.who] == true or HID[v.class] == true))
-end
 local seen, count = {}, 0
-local function walk(v, key)
-	if hidden(v, key) then
-		return
-	end
+local function walk(v)
 	if typeof(v) == "string" then
 		if Lang.hasHangul(v) then
 			count += 1
@@ -41,8 +13,8 @@ local function walk(v, key)
 		end
 	elseif typeof(v) == "table" and not seen[v] then
 		seen[v] = true
-		for k, x in v do
-			walk(x, k)
+		for _, x in v do
+			walk(x)
 		end
 	end
 end
