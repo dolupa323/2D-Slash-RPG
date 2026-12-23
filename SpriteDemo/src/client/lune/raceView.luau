@@ -60,6 +60,10 @@ local LOW_HP, LOW_HP_AGAIN = 0.25, 0.3 -- 체력이 25% 밑으로 내려가면 �
 function RaceView.active(): boolean
 	return ui ~= nil
 end
+-- 화면을 덮은 놀이의 판이 있는가(눈길 질주 · 「설날 대축제」의 민속놀이 folkView.luau — 2026-12-23 S846): 그 동안 게임의 키 · 기술 · 상호작용을 받지 않는다(boot.luau)
+function RaceView.covering(): boolean
+	return RaceView.active() or require(script.Parent.folkView).active()
+end
 function RaceView.state()
 	return R
 end

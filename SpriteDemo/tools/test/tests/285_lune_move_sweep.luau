@@ -467,7 +467,13 @@ local function act()
 		hold(dir, false)
 	elseif r == 12 then
 		rig.last = "탈것"
-		state.ride:setRide(if rnd() < 0.5 then pick(MOUNTS) else nil)
+		local m = if rnd() < 0.5 then pick(MOUNTS) else nil
+		-- (서버도 무엇을 탔는지 안다 — 진짜 게임처럼: 나는 탈것(달빛 그리폰)을 화면에만 태우니 서버가 「탈것 없이 떠 있다」고 끌어내렸다 — 2026-12-23 S846)
+		local s = session()
+		if s and s.acct and s.acct.bm then
+			s.riding, s.acct.bm.mount = m ~= nil, m
+		end
+		state.ride:setRide(m)
 		go(0.2)
 	elseif r == 13 then
 		rig.last = "가만히"

@@ -279,6 +279,7 @@ return {
 		{ id = "etc_warmer", tab = "etc", kind = "event", name = "손난로", short = "손난로", icon = "etc_warmer", stack = 9999, sell = 1, text = "항상 따뜻하길 바래요.", lv = false, heal = false, from = false, quest = false, need = false, amount = false, paid = false, dust = false, bound = false, same = false, box = false, cos = false, random = false },
 		{ id = "etc_xmascake", tab = "etc", kind = "event", name = "크리스마스 케이크", short = "크리스마스 케이크", icon = "etc_xmascake", stack = 9999, sell = 1, text = "크리스마스에 접속하셨군요. 올해도 혼자시죠? 1인용이라 아무도 안 뺏어 먹어요.", lv = false, heal = false, from = false, quest = false, need = false, amount = false, paid = false, dust = false, bound = false, same = false, box = false, cos = false, random = false },
 		{ id = "etc_snow", tab = "etc", kind = "event", name = "눈꽃", short = "눈꽃", icon = "etc_snow", stack = 9999, sell = 1, text = "겨울 이벤트 「눈꽃 달밤」의 재화. 이벤트 창의 「눈꽃 상점」에서 선물과 바꾼다.", lv = false, heal = false, from = false, quest = false, need = false, amount = false, paid = false, dust = false, bound = false, same = false, box = false, cos = false, random = false },
+		{ id = "etc_yeop", tab = "etc", kind = "event", name = "엽전", short = "엽전", icon = "etc_yeop", stack = 9999, sell = 1, text = "「설날 대축제」의 재화. 이벤트 창의 「설날 장터」에서 선물과 바꾼다.", lv = false, heal = false, from = false, quest = false, need = false, amount = false, paid = false, dust = false, bound = false, same = false, box = false, cos = false, random = false },
 		{ id = "etc_fh_heart", tab = "etc", kind = "coin", name = "거인의 심장핵", short = "거인의 심장핵", icon = "etc_fh_heart", stack = 9999, sell = 1, text = "잠재운 용암 거인의 가슴에서 떨어진 분홍 심장 조각. 아직 뛴다.", lv = false, heal = false, from = "용암 거인(격파할 때마다 하나)", quest = false, need = false, amount = false, paid = false, dust = false, bound = true, same = false, box = false, cos = false, random = false },
 		{ id = "etc_fh_ember", tab = "etc", kind = "coin", name = "거인의 불씨핵", short = "거인의 불씨핵", icon = "etc_fh_ember", stack = 9999, sell = 1, text = "산이 터질 때 비탈로 튀어 굳은 거인의 불씨. 비탈의 몬스터가 삼켰다.", lv = false, heal = false, from = "화산 기슭 · 갈라진 비탈 · 분화구 가장자리의 몬스터", quest = false, need = false, amount = false, paid = false, dust = false, bound = false, same = false, box = false, cos = false, random = false },
 		{ id = "etc_fh_coin", tab = "etc", kind = "coin", name = "화심 주화", short = "화심 주화", icon = "etc_fh_coin", stack = 9999, sell = 1, text = "숯돌이 심장핵과 불씨핵을 녹여 벼린 붉은 주화. 화심 장비와 바꾼다.", lv = false, heal = false, from = "화롯골의 대장장이 숯돌", quest = false, need = false, amount = false, paid = false, dust = false, bound = true, same = false, box = false, cos = false, random = false },
@@ -3218,6 +3219,24 @@ return {
 						},
 						notes = {
 							{ "겨울 이벤트 「눈꽃 달밤」의 재화. 이벤트 창의 「눈꽃 상점」에서 선물과 바꾼다.", "text" },
+							{ "상점에 팔면 하나에 달돈 1", "dim" },
+						},
+					},
+				},
+				{
+					"etc_yeop",
+					12,
+					3,
+					{
+						name = "엽전",
+						tone = "text",
+						sub = "기타 아이템",
+						rows = {
+							{ "가진 수", "3개", "text" },
+							{ "한 칸에", "9999개까지", "dim" },
+						},
+						notes = {
+							{ "「설날 대축제」의 재화. 이벤트 창의 「설날 장터」에서 선물과 바꾼다.", "text" },
 							{ "상점에 팔면 하나에 달돈 1", "dim" },
 						},
 					},

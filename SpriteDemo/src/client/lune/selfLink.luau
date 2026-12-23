@@ -151,7 +151,7 @@ function Ops.bind(Net, d)
 		-- 크리스마스(2026-11-28): 받을 선물이 생기면(그날 처음) 화면 위의 큰 알림 한 번 — 「메리 크리스마스!」 · 「산타의 선물이 도착했다 — 메뉴 「이벤트」 → 「크리스마스」」
 		if (me.xmReady or 0) > 0 and state.xmTold ~= me.xmReady then
 			state.xmTold = me.xmReady
-			local XW = require(lune.sim.xmas).WORDS
+			local XW = if (me.sdReady or 0) > 0 then require(lune.sim.seolday).WORDS else require(lune.sim.xmas).WORDS -- (설 연휴 2-6 ~ 2-9: 「새해 복 많이 받으세요!」 — 2026-12-23 S846)
 			pcall(Guide.banner, XW.banner, XW.bannerSub, 6)
 		elseif (me.xmReady or 0) == 0 then
 			state.xmTold = nil

@@ -29,7 +29,7 @@ end
 
 -- ① 자료
 do
-	eq(#T.list, 5, "이벤트 다섯(겨울 카운트다운 · 눈꽃 달밤 · 루돌프 레이싱 — 2026-12-08 · 크리스마스 — 2026-11-28 · 병아리 지원 — 2026-12-05 · 달빛 동행은 2026-12-20 S807에 닫아 배너가 없다)")
+	eq(#T.list, 6, "이벤트 여섯(+ 설날 — 2026-12-23 S846 · 겨울 카운트다운 · 눈꽃 달밤 · 루돌프 레이싱 — 2026-12-08 · 크리스마스 — 2026-11-28 · 병아리 지원 — 2026-12-05 · 달빛 동행은 2026-12-20 S807에 닫아 배너가 없다)")
 	eq(EventTab.find("invite"), nil, "달빛 동행(친구 초대) 배너 없음 — 2026-12-20 닫음")
 	local seen = {}
 	for _, e in T.list do
@@ -104,27 +104,37 @@ do
 	expect(s ~= nil and EventTab.face(s).name == "첫눈 축제" and EventTab.face(s).tone == "snow", "12월 3일: 배너의 이름 = 「첫눈 축제」")
 	do
 		local s2 = EventTab.state(wn, at(2026, 12, 31, 1))
-		expect(s2 ~= nil and s2.span == 2 and s2.left == 27 and EventTab.face(s2).name == "오로라 새해" and EventTab.face(s2).tone == "aurora" and EventTab.DATA.tones.aurora.aurora ~= nil, "12월 31일: 배너 = 「오로라 새해」 · 오로라의 하늘 · 27일 남음")
+		expect(s2 ~= nil and s2.span == 2 and s2.left == 41 and EventTab.face(s2).name == "설날 대축제" and EventTab.face(s2).tone == "seol" and EventTab.DATA.tones.seol ~= nil and EventTab.face(s2).icon == "etc_yeop", "12월 31일: 배너 = 「설날 대축제」 · 엽전 그림 · 41일 남음(2026-12-23 S846)")
 		local days = EventTab.keyDates()
 		local has30, has31 = false, false
 		for _, d in days do
 			has30 = has30 or (d[2] == 12 and d[3] == 30)
 			has31 = has31 or (d[2] == 12 and d[3] == 31)
 		end
-		expect(has31 and not has30, "관리자 날짜: 오로라 새해의 첫날 12-31은 있고 바로 앞의 끝 날 12-30은 뺐다")
+		expect(has31 and not has30, "관리자 날짜: 설날 대축제의 첫날 12-31은 있고 바로 앞의 끝 날 12-30은 뺐다")
 	end
 	eq(#EventTab.list(at(2026, 12, 3)), 2, "12월 3일: 배너 둘")
 	s = EventTab.state(cd, at(2026, 12, 31, 23))
 	expect(s ~= nil and s.span == 2 and s.left == 0, "12월 31일 밤: 보상 받기 · 오늘까지")
 	eq(EventTab.state(cd, at(2027, 1, 1)), nil, "1월 1일: 카운트다운 배너가 사라진다")
 	eq(#EventTab.list(at(2027, 1, 1)), 2, "1월 1일: 배너 둘(겨울 이벤트 · 루돌프 레이싱)")
-	s = EventTab.state(wn, at(2027, 1, 27, 23))
-	expect(s ~= nil and s.left == 0, "1월 27일 밤: 겨울 이벤트 · 오늘까지")
-	s = EventTab.state(wn, at(2027, 1, 28))
-	expect(s ~= nil and s.span == 3 and EventTab.face(s).name == wn.name, "1월 28일: 겨울 이벤트의 배너 = 「눈꽃 상점만」(2026-12-01 — 끝난 뒤 나흘 · 2026-12-01 밤 2: 셋째 기간 · 이름은 「눈꽃 달밤」)")
-	eq(EventTab.state(wn, at(2027, 2, 1)), nil, "2월 1일: 겨울 이벤트의 배너가 사라진다")
-	eq(#EventTab.list(at(2027, 2, 1)), 0, "2월 1일: 열린 이벤트 없음(달빛 동행은 닫음)")
-	eq(#EventTab.list(at(2027, 2, 11)), 0, "2월 11일: 열린 이벤트 없음")
+	s = EventTab.state(wn, at(2027, 2, 10, 23))
+	expect(s ~= nil and s.left == 0, "2월 10일 밤: 겨울 이벤트 · 오늘까지")
+	s = EventTab.state(wn, at(2027, 2, 11))
+	expect(s ~= nil and s.span == 3 and EventTab.face(s).name == wn.name, "2월 11일: 겨울 이벤트의 배너 = 「눈꽃 상점만」(2026-12-01 — 끝난 뒤 나흘 · 2026-12-01 밤 2: 셋째 기간 · 이름은 「눈꽃 달밤」)")
+	eq(EventTab.state(wn, at(2027, 2, 15)), nil, "2월 15일: 겨울 이벤트의 배너가 사라진다")
+	eq(#EventTab.list(at(2027, 2, 15)), 0, "2월 15일: 열린 이벤트 없음(달빛 동행은 닫음)")
+	-- 설 연휴(2026-12-23 S846): 2월 6일 0시 ~ 9일 끝 · 배너 셋(설날 · 설날 대축제 · 눈길 질주)
+	do
+		local sd = EventTab.find("seolday")
+		local Seolday = req("ReplicatedStorage/shared/lune/sim/seolday")
+		expect(sd ~= nil and sd.win == "seolday", "설날 배너 → 설 연휴 선물 창")
+		for _, c in { { at(2027, 2, 5, 23), false, "2월 5일 밤" }, { at(2027, 2, 6), true, "2월 6일 0시" }, { at(2027, 2, 9, 23), true, "2월 9일 밤" }, { at(2027, 2, 10), false, "2월 10일 0시" } } do
+			eq(EventTab.state(sd, c[1]) ~= nil, c[2], c[3] .. ": 설날 배너")
+			eq(Seolday.on(c[1]), c[2], c[3] .. ": 선물을 받을 수 있나(서버의 셈)")
+		end
+		eq(#EventTab.list(at(2027, 2, 7)), 3, "설날: 배너 셋")
+	end
 	-- 크리스마스(2026-11-28): 12월 24일 0시 ~ 26일 끝 · 그 사흘은 배너 셋
 	local xm = EventTab.find("xmas")
 	expect(xm ~= nil and xm.win == "xmas", "크리스마스 배너 → 크리스마스 창")
@@ -137,7 +147,7 @@ do
 	expect(s ~= nil and s.left == 0, "12월 26일 밤: 크리스마스 · 오늘까지")
 	eq(EventTab.state(xm, at(2026, 12, 27)), nil, "12월 27일: 크리스마스 배너가 사라진다")
 	eq(#EventTab.list(at(2026, 12, 27)), 3, "12월 27일: 배너 셋(카운트다운의 보상 받기 · 겨울 이벤트 · 루돌프 레이싱)")
-	-- 루돌프 레이싱(2026-12-08 S680 — 사용자 "그냥 바로열리는 추가이벤트개념으로"): 12월 8일 0시 ~ 1월 27일 끝 · 배너 → 레이스 창 · 레이스의 셈(Race.on)과 같은 날들
+	-- 루돌프 레이싱(2026-12-08 S680 — 사용자 "그냥 바로열리는 추가이벤트개념으로"): 12월 8일 0시 ~ 2월 10일 끝(2026-12-23 S846) · 배너 → 레이스 창 · 레이스의 셈(Race.on)과 같은 날들
 	do
 		local rc = EventTab.find("race")
 		local Race = req("ReplicatedStorage/shared/lune/sim/race")
@@ -146,7 +156,7 @@ do
 		eq(EventTab.dayAt(rc.spans[1].to), Race.dayAt(Race.DATA.to), "레이스 배너의 끝 = 레이스의 마지막 날")
 		eq(rc.spans[1].from[2] * 100 + rc.spans[1].from[3], 1208, "레이스는 12월 8일에 연다(바로 — 사용자)")
 		eq(EventTab.dayAt(rc.spans[1].to), EventTab.dayAt(WN.event.to), "레이스의 끝 = 겨울 이벤트의 끝(보상이 눈꽃)")
-		for _, c in { { at(2026, 12, 7, 23), false, "12월 7일 밤" }, { at(2026, 12, 8), true, "12월 8일 0시" }, { at(2026, 12, 25, 12), true, "12월 25일" }, { at(2027, 1, 27, 23), true, "1월 27일 밤" }, { at(2027, 1, 28), false, "1월 28일 0시" } } do
+		for _, c in { { at(2026, 12, 7, 23), false, "12월 7일 밤" }, { at(2026, 12, 8), true, "12월 8일 0시" }, { at(2026, 12, 25, 12), true, "12월 25일" }, { at(2027, 2, 10, 23), true, "2월 10일 밤" }, { at(2027, 2, 11), false, "2월 11일 0시" } } do
 			eq(EventTab.state(rc, c[1]) ~= nil, c[2], c[3] .. ": 레이스 배너")
 			eq(Race.on(c[1]), c[2], c[3] .. ": 레이스가 열렸나(서버의 셈)")
 		end
@@ -362,7 +372,7 @@ do
 				end
 			end
 			expect(named, code .. ": 12월 3일 — 겨울 배너의 이름 = 「첫눈 축제」")
-			eq(spanLines, 2, code .. ": 겨울 배너의 기간 줄 = 지금(첫눈 축제) · 다음(오로라 새해) 둘")
+			eq(spanLines, 2, code .. ": 겨울 배너의 기간 줄 = 지금(첫눈 축제) · 다음(설날 대축제) 둘")
 			expect(low <= S.h - S.ground, ("%s: 기간 줄이 눈 덮인 땅 위에 든다(%d / %d)"):format(code, low, S.h - S.ground))
 		end
 		fits(code .. " 12월 3일")
@@ -522,10 +532,14 @@ do
 		eq(banners()[2].Name, "Banner_race", code .. ": 둘째 배너 = 루돌프 레이싱")
 		eq(banners()[3], nil, code .. ": 셋째 배너 없음(달빛 동행은 닫음)")
 		fits(code .. " 1월 10일")
-		build(at(2027, 2, 1, 12))
-		eq(#banners(), 0, code .. ": 2월 1일 — 배너 없음(달빛 동행은 닫음)")
+		build(at(2027, 2, 7, 12))
+		eq(#banners(), 3, code .. ": 2월 7일(설날) — 배너 셋")
+		fits(code .. " 2월 7일")
 		build(at(2027, 2, 11, 12))
-		eq(#banners(), 0, code .. ": 2월 11일 — 배너 없음")
+		eq(#banners(), 1, code .. ": 2월 11일 — 배너 하나(상점만)")
+		fits(code .. " 2월 11일")
+		build(at(2027, 2, 15, 12))
+		eq(#banners(), 0, code .. ": 2월 15일 — 배너 없음(달빛 동행은 닫음)")
 		-- 다시 그리기: 앞의 것을 지우고 새로
 		local view = build(at(2026, 12, 3, 0))
 		local before = #banners()

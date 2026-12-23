@@ -282,7 +282,7 @@ function Ops.bind(d)
 				if ok and typeof(got) == "table" and typeof(got.msg) == "string" then
 					Guide.toast(got.msg)
 				end
-				state.cd, state.wn = nil, nil
+				state.cd, state.wn, state.fk, state.sd = nil, nil, nil, nil
 				if state.fetchCountdown then
 					state.fetchCountdown()
 				end
@@ -293,7 +293,7 @@ function Ops.bind(d)
 			if not me then
 				return false
 			end
-			return (id == "countdown" and (me.cdReady or 0) > 0) or (id == "winter" and (me.wnReady or 0) > 0) or (id == "xmas" and (me.xmReady or 0) > 0) or (id == "chick" and (me.ckReady or 0) > 0) or (id == "invite" and (me.ivReady or 0) > 0)
+			return (id == "countdown" and (me.cdReady or 0) > 0) or (id == "winter" and (me.wnReady or 0) > 0) or (id == "xmas" and (me.xmReady or 0) - (me.sdReady or 0) > 0) or (id == "seolday" and (me.sdReady or 0) > 0) or (id == "chick" and (me.ckReady or 0) > 0) or (id == "invite" and (me.ivReady or 0) > 0)
 		end,
 		-- 달빛 동행(친구 초대 — 2026-12-18 S800 · ui/inviteWindow.luau · sim/invite.luau): 서버가 준 판 · 잇기 · 받기(서버가 정한다) · 로블록스 초대 창
 		invite = function()
@@ -415,6 +415,56 @@ function Ops.bind(d)
 		-- 크리스마스(2026-11-28 — ui/xmasWindow.luau · sim/xmas.luau): 서버가 준 판 · 받기(서버가 정한다)
 		xmas = function()
 			return state.xm
+		end,
+		-- 「설날 대축제」(2026-12-23 S846 — sim/folk.luau · sim/seolday.luau · 서버 modules/folkGame.luau): 민속놀이의 판(고른 놀이의 전체 순위까지) · 「시작」 · 설 연휴 선물의 판 · 받기 · 윷놀이 창
+		folk = function()
+			return state.fk
+		end,
+		folkFetch = function(game: string)
+			task.spawn(function()
+				local ok, res = pcall(Net.Invoke, "Folk", "view", game)
+				if ok and res and res.view then
+					state.fk = res.view
+					if state.me then
+						Windows.refresh(state.me)
+					end
+				end
+			end)
+		end,
+		folkStart = function(game: string)
+			return require(script.Parent.folkView).begin(game) -- (열리면 화면 가득 놀이의 판 — folkView.luau · 이벤트 창은 그 뒤에 남아 「나가기」를 누르면 「놀이」 탭으로 돌아온다)
+		end,
+		yutOpen = function()
+			if Windows.info("yut") then
+				Windows.open("yut")
+			end
+		end,
+		seolday = function()
+			return state.sd
+		end,
+		seoldayFetch = function()
+			task.spawn(function()
+				local ok, res = pcall(Net.Invoke, "Folk", "day")
+				if ok and res and res.day then
+					state.sd = res.day
+					if state.me then
+						Windows.refresh(state.me)
+					end
+				end
+			end)
+		end,
+		seoldayDo = function(action: string)
+			local ok, res = pcall(Net.Invoke, "Folk", action)
+			if not ok or not res then
+				return nil
+			end
+			if res.day then
+				state.sd = res.day
+			end
+			if res.cash and res.cash.list then
+				state.cash = res.cash -- 새로 받은 펫
+			end
+			return res
 		end,
 		-- 루돌프 레이싱(2026-12-08 S680 → 2026-12-09 S686 혼자 달리기 — ui/raceWindow.luau: 이벤트 창의 배너로 여는 창): 서버가 준 판 · 「달리기」(서버가 마을인지 · 열렸는지 본다)
 		race = function()

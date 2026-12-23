@@ -97,6 +97,14 @@ function Ops.world.winterAdmin(s, what: string, a: any, c: any)
 		end)
 		local extra = if okX and typeof(Xmas) == "table" and Xmas.allGoods then Xmas.allGoods() else nil -- (크리스마스 선물 — sim/xmas.luau)
 		extra = extra or {}
+		for _, g in require(lune.sim.seolday).allGoods() do -- (설 연휴의 펫 · 칭호 — 2026-12-23 S846)
+			table.insert(extra, g)
+		end
+		for _, list in { require(lune.sim.folk).DATA.titles, require(lune.data["yut.generated"]).titles or {} } do -- (민속놀이의 칭호 넷 · 윷놀이의 둘 — 2026-12-23 S846)
+			for _, t in list do
+				table.insert(extra, { k = "title", id = t.id })
+			end
+		end
 		for _, g in require(lune.sim.chick).allGoods() do -- (병아리 지원의 펫 · 이름표 · 칭호 — 2026-12-05)
 			table.insert(extra, g)
 		end
@@ -121,6 +129,11 @@ function Ops.world.winterAdmin(s, what: string, a: any, c: any)
 		s.dirty = true
 		sendBag(s)
 		sendSelf(s)
+		if Winter.COIN2 and Winter.phaseOf(Winter.nowOf(s.acct.wn)) >= 2 then -- 「설날 대축제」 동안에는 엽전도 같이(2026-12-23 S846)
+			Bag.give(h, Winter.COIN2, c)
+			sendBag(s)
+			return { ok = true, msg = ("눈꽃 +%d · 엽전 +%d"):format(c, c) }
+		end
 		return { ok = true, msg = ("눈꽃 +%d"):format(c) }
 	elseif what == "wnPass" then
 		local wn = s.acct.wn

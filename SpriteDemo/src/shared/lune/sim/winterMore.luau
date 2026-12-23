@@ -18,6 +18,7 @@ local More = {}
 More.DATA = M
 More.WORDS = M.words
 More.total = 0 -- 모두 함께 눈사람: 모든 서버의 눈 치우기의 합(서버 modules/snowTogether.luau가 채운다 — 화면은 서버가 보낸 것을 쓴다)
+More.total2 = 0 -- 모두 함께 달집(둘째 축제 — 2026-12-23 S846): 모든 서버의 민속놀이 판의 합
 
 local FROM, END = 0, 0
 local weekOf: (number) -> number = function(_n)
@@ -60,18 +61,49 @@ function More.shopEnd(): number
 	return END + M.finale.shopDays * 86400
 end
 
-local KINDS = { "kill", "daily", "dungeon", "rift", "boss", "snow", "day" }
+local KINDS = { "kill", "daily", "dungeon", "rift", "boss", "snow", "day", "folk", "yut" } -- (folk · yut = 「설날 대축제」의 민속놀이 · 윷놀이 — 2026-12-23 S846)
 More.KINDS = KINDS
 -- 차수의 자료(옛 자료 — 차수가 없던 꼴 — 도 한 차수로 읽는다)
+--  (2026-12-23 S846: 둘째 축제가 여섯 주가 되어 주마다 몇째 축제인지를 표(phaseOf)로 적는다 — 그 전: 네 주씩 자름 phaseWeeks)
 local PW = M.phaseWeeks or #M.themes
-local PHASES = math.max(1, math.ceil(#M.themes / PW))
+local PHASE_OF = M.phaseOf
+local PHASES = if PHASE_OF then PHASE_OF[#PHASE_OF] else math.max(1, math.ceil(#M.themes / PW))
 local STAMPS = if M.stamps[1] and M.stamps[1].at ~= nil then { M.stamps } else M.stamps
 local TIERS = if M.rank.tiers[1] and M.rank.tiers[1].id ~= nil then { M.rank.tiers } else M.rank.tiers
 local CALBIG = if M.cal.big[1] == nil then { M.cal.big } else M.cal.big
 More.PHASES = PHASES
 function More.phaseOfWeek(n: number): number
+	if PHASE_OF then
+		return PHASE_OF[math.clamp(n, 1, #PHASE_OF)]
+	end
 	return math.clamp(math.ceil(n / PW), 1, PHASES)
 end
+-- 그 축제의 주의 수(도장 「n / max」의 max)
+function More.weeksOf(p: number): number
+	local n = 0
+	for wk = 1, #M.themes do
+		if More.phaseOfWeek(wk) == p then
+			n += 1
+		end
+	end
+	return n
+end
+-- 그 축제의 달력의 칸 수
+function More.calN(p: number?): number
+	return (M.cal.ns and M.cal.ns[p or 1]) or M.cal.n
+end
+-- 그 축제의 「모두 함께」(1 = 눈사람 · 2 = 달집) · 지금까지의 합
+function More.together(p: number?)
+	return if (p or 1) >= 2 and M.daljip then M.daljip else M.snowman
+end
+function More.totalOf(p: number?): number
+	return if (p or 1) >= 2 and M.daljip then More.total2 else More.total
+end
+-- 받은 단계의 이름표(눈사람 = 1 ~ 5 그대로 · 달집 = 101 ~ 105)
+local function smKey(p: number, i: number): number
+	return if p >= 2 then p * 100 - 100 + i else i
+end
+More.smKey = smKey
 function More.stampsOf(p: number)
 	return STAMPS[math.min(p, #STAMPS)]
 end
@@ -148,7 +180,7 @@ function More.unpack(v: any)
 		return STAMP_GIFT[k] ~= nil
 	end)
 	t.sm = set(v.sm, function(k)
-		return whole(k, 1, #M.snowman.goals)
+		return whole(k, 1, #M.snowman.goals) or (M.daljip ~= nil and whole(k, 101, 100 + #M.daljip.goals))
 	end)
 	t.rk = set(v.rk, function(k)
 		return typeof(k) == "string" and RANK[k] ~= nil
@@ -158,7 +190,7 @@ function More.unpack(v: any)
 	for i = 1, PHASES do -- (차수마다 — 차수가 없던 때의 저장(수 하나)은 1차의 것으로 읽는다)
 		local c0 = if typeof(v.cal) == "table" then v.cal[i] elseif i == 1 then v.cal else nil
 		local g0 = if typeof(v.cg) == "table" then v.cg[i] elseif i == 1 then v.cg else nil
-		t.cal[i] = if whole(c0, 0, M.cal.n) then c0 else 0
+		t.cal[i] = if whole(c0, 0, More.calN(i)) then c0 else 0
 		t.cg[i] = if whole(g0, 0, t.cal[i]) then g0 else 0
 	end
 	t.day = if whole(v.day, -1, 1e7) then v.day else -1
@@ -241,7 +273,7 @@ function More.dayTick(t, now: number): boolean
 	t.day = d
 	t.c.day = (t.c.day or 0) + 1
 	local p = More.phaseNo(now) or 1
-	t.cal[p] = math.min(M.cal.n, t.cal[p] + 1) -- 그 차수의 달력
+	t.cal[p] = math.min(More.calN(p), t.cal[p] + 1) -- 그 차수의 달력
 	return true
 end
 -- 이번 주의 눈꽃 사냥터: 그 지역에서 내 레벨의 몬스터를 하나 잡았다 → 지금 줄 눈꽃(없으면 0)
@@ -267,9 +299,18 @@ function More.zoneKill(t, region: any, now: number): number
 		return 0
 	end
 	t.zk = 0
-	local c = math.min(Z.coin * More.snowMul(now), Z.cap - t.zg)
+	local c = math.min(Z.coin * (if More.zoneCoin2(now) then More.yeopMul(now) else More.snowMul(now)), Z.cap - t.zg)
 	t.zg += c
 	return c
+end
+-- 이번 주의 사냥터가 주는 재화가 엽전인가(「설날 대축제」 — 2026-12-23 S846)
+function More.zoneCoin2(now: number): boolean
+	local n = More.weekNo(now)
+	return n ~= nil and M.zone.coin2From ~= nil and n >= M.zone.coin2From
+end
+-- 이번 주의 엽전의 배수(설날 주간 2배 — 민속놀이 · 엽전 사냥터)
+function More.yeopMul(now: number): number
+	return More.bonus(now).yeop or 1
 end
 -- 눈싸움 한 판의 보상을 받을 수 있나(하루 cap번 — 받을 수 있으면 센다)
 function More.matchTake(t, now: number, cap: number): boolean
@@ -304,9 +345,9 @@ function More.rankOf(pts: number, p: number?)
 	return best
 end
 -- 모두 함께 눈사람의 단계(0부터)
-function More.snowStage(total: number): number
+function More.snowStage(total: number, p: number?): number
 	local n = 0
-	for i, g in M.snowman.goals do
+	for i, g in More.together(p).goals do
 		if total >= g then
 			n = i
 		end
@@ -316,7 +357,7 @@ end
 -- 달력의 그 칸의 보상(p = 차수)
 function More.calGift(k: number, p: number?)
 	local big = CALBIG[math.min(p or 1, #CALBIG)]
-	return big[k] or big[tostring(k)] or M.cal.each -- (자료의 열쇠는 글 "7" · "14" — 2026-12-01 밤 최종 점검: 수로만 찾아 7 · 14일째에도 늘 달돈 30이었다)
+	return big[k] or big[tostring(k)] or (if (p or 1) >= 2 and M.cal.each2 then M.cal.each2 else M.cal.each) -- (자료의 열쇠는 글 "7" · "14" — 2026-12-01 밤 최종 점검: 수로만 찾아 7 · 14일째에도 늘 달돈 30이었다)
 end
 local function merge(into, list)
 	for _, r in list do
@@ -335,7 +376,7 @@ local function merge(into, list)
 end
 -- 받기: action = "stamp"(이번 주의 도장) · "stamps"(a = 도장의 수) · "snowman"(a = 단계) · "rank"(a = 등급의 id) · "cal"(받지 않은 달력 칸 모두)
 --  → 줄 것들 · 주고 난 뒤에 부를 것(적는다) / (nil, nil, 까닭 "off" · "not" · "got")
-function More.claim(t, wn, action: string, a: any, now: number, total: number)
+function More.claim(t, wn, action: string, a: any, now: number, total: number?)
 	local on = More.weekNo(now) ~= nil
 	if not on then
 		return nil, nil, "off"
@@ -357,7 +398,7 @@ function More.claim(t, wn, action: string, a: any, now: number, total: number)
 		elseif not More.stampReady(t, now) then
 			return nil, nil, "not"
 		end
-		return table.clone(M.stamp), function()
+		return table.clone(if cur >= 2 and M.stamp2 then M.stamp2 else M.stamp), function()
 			t.st[n] = true
 		end, nil
 	elseif action == "stamps" then
@@ -376,15 +417,17 @@ function More.claim(t, wn, action: string, a: any, now: number, total: number)
 		end
 		return nil, nil, "not"
 	elseif action == "snowman" then
-		if not whole(a, 1, #M.snowman.goals) then
+		-- (축제마다의 「모두 함께」 — 1 = 눈사람 · 2 = 달집: 지난 축제에서 닿은 단계도 이벤트가 끝날 때까지 받는다)
+		local T = More.together(p)
+		if not whole(a, 1, #T.goals) then
 			return nil, nil, "not"
-		elseif t.sm[a] then
+		elseif t.sm[smKey(p, a)] then
 			return nil, nil, "got"
-		elseif total < M.snowman.goals[a] then
+		elseif More.totalOf(p) < T.goals[a] then
 			return nil, nil, "not"
 		end
-		return table.clone(M.snowman.gifts[a]), function()
-			t.sm[a] = true
+		return table.clone(T.gifts[a]), function()
+			t.sm[smKey(p, a)] = true
 		end, nil
 	elseif action == "rank" then
 		local r = if typeof(a) == "string" then RANK[a] else nil
@@ -414,16 +457,11 @@ function More.claim(t, wn, action: string, a: any, now: number, total: number)
 	return nil, nil, "not"
 end
 -- 받을 수 있는 것의 수(메뉴 · 탭의 노란 점)
-function More.ready(t, wn, now: number, total: number): number
+function More.ready(t, wn, now: number): number
 	if not t or not More.weekNo(now) then
 		return 0
 	end
 	local n = if More.stampReady(t, now) then 1 else 0
-	for i, g in M.snowman.goals do
-		if total >= g and not t.sm[i] then
-			n += 1
-		end
-	end
 	for p = 1, More.phaseNo(now) or 1 do -- 지금 차수 + 지난 차수의 아직 받지 않은 것
 		n += More.phaseReady(t, wn, p)
 	end
@@ -432,6 +470,12 @@ end
 -- 그 차수에서 받을 수 있는 것의 수(모은 도장의 보상 · 등급 · 달력)
 function More.phaseReady(t, wn, p: number): number
 	local n = 0
+	local total = More.totalOf(p)
+	for i, g in More.together(p).goals do -- 모두 함께 눈사람 · 달집
+		if total >= g and not t.sm[smKey(p, i)] then
+			n += 1
+		end
+	end
 	local have = More.stampCount(t, p)
 	for _, g in More.stampsOf(p) do
 		if have >= g.at and not t.sg[p * 100 + g.at] then
@@ -450,7 +494,7 @@ function More.phaseReady(t, wn, p: number): number
 	return n
 end
 -- 화면에 보낼 것
-function More.view(t, wn, now: number, total: number)
+function More.view(t, wn, now: number)
 	local n = More.weekNo(now)
 	if n then
 		roll(t, now)
@@ -474,14 +518,20 @@ function More.view(t, wn, now: number, total: number)
 				table.insert(rk, r.id)
 			end
 		end
-		phases[p] = { stamps = More.stampCount(t, p), sg = sg, rk = rk, pts = More.points(wn, p), cal = t.cal[p], cg = t.cg[p], ready = if p <= cur then More.phaseReady(t, wn, p) else 0 }
+		local sm = {} -- 받은 「모두 함께」의 단계(그 축제의 것 — 1부터)
+		for i = 1, #More.together(p).goals do
+			if t.sm[smKey(p, i)] then
+				table.insert(sm, i)
+			end
+		end
+		phases[p] = { sm = sm, total = More.totalOf(p), stamps = More.stampCount(t, p), sg = sg, rk = rk, pts = More.points(wn, p), cal = t.cal[p], cg = t.cg[p], ready = if p <= cur then More.phaseReady(t, wn, p) else 0 }
 	end
 	local now_ = phases[cur]
 	return {
-		n = n or 0, c = c, stamped = n ~= nil and t.st[n] == true, zg = t.zg, sm = keys(t.sm), total = total,
+		n = n or 0, c = c, stamped = n ~= nil and t.st[n] == true, zg = t.zg, sm = now_.sm, total = now_.total,
 		phase = cur, phases = phases, -- 지금의 차수 · 차수마다의 것(2026-12-01 밤)
 		stamps = now_.stamps, sg = now_.sg, rk = now_.rk, pts = now_.pts, cal = now_.cal, cg = now_.cg, -- (지금 차수의 것 — 그 전의 이름 그대로)
-		ready = More.ready(t, wn, now, total), shop = More.shopOpen(now), shopEnd = More.shopEnd(), stop = END,
+		ready = More.ready(t, wn, now), shop = More.shopOpen(now), shopEnd = More.shopEnd(), stop = END,
 	}
 end
 

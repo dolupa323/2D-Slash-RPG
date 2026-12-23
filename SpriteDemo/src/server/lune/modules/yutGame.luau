@@ -6,7 +6,7 @@
 --    due = 지금 차례가 끝나는 때(사람 — 넘기면 컴퓨터가 대신 둔다) · botAt = 컴퓨터가 둘 때 · closeAt = 끝난 판이 닫히는 때 · humans = 시작할 때의 사람 수 · ev = 마지막 일 · seq = 보낸 차례 수 ·
 --    counted = 센 판인가 · wins = [자리] 끝까지 둔 사람의 이긴 판 수(끝난 판)
 --  }
---  보상(제가 정한 것 — 게임 돈 · 아이템은 걸지도 주지도 않는다): 사람 둘 이상으로 시작해 끝까지 자리를 지킨 사람의 1등만 계정의 「이긴 판」(acct.yut.w)으로 센다 → 칭호(D.titles의 wins).
+--  보상(제가 정한 것 — 게임 돈 · 아이템은 걸지 않는다 · 2026-12-23 S846부터 「설날 대축제」 동안 끝까지 둔 사람 모두에게 같은 엽전): 사람 둘 이상으로 시작해 끝까지 자리를 지킨 사람의 1등만 계정의 「이긴 판」(acct.yut.w)으로 센다 → 칭호(D.titles의 wins).
 --   끝까지 둔 판 수(acct.yut.p)도 센다(사람 둘 이상인 판).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local lune = ReplicatedStorage:WaitForChild("shared"):WaitForChild("lune")
@@ -138,6 +138,15 @@ local function finish(t, deps)
 	t.phase = "end"
 	t.closeAt = clock(deps) + D.endStay
 	t.counted = t.humans >= 2
+	-- 「설날 대축제」의 엽전(2026-12-23 S846): 끝까지 앉아 있던 사람 모두에게 같은 값(이기고 지는 것으로 가르지 않는다 — server folkGame.luau yutDone)
+	if deps.done then
+		for i, s in t.seats do
+			local sess = if not s.bot and not t.st.seats[i].gone then deps.session(s.uid) else nil
+			if sess and sess.acct then
+				deps.done(sess, t.humans)
+			end
+		end
+	end
 	if not t.counted then
 		return
 	end

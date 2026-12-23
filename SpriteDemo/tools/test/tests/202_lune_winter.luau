@@ -1,6 +1,6 @@
 -- 겨울 이벤트 「눈꽃 달밤」(2026-11-24 — 공방 js/lune/design/winter.js의 WINTER.event · sim/winter.luau · server world.luau의 Winter · client ui/winterWindow.luau).
 --  사용자: "버닝은 계정당 하나 레벨업은1+1 레벨150까지 버닝비욘드는 넣지않습니다" · "카운트 다운이랑 , 겨울이벤트 다 만들어서 넣으면된다. 공개만 각각 일시가 되면 공개되게 하면되는거야"
---  ① 자료 ② 때(12월 3일 0시 ~ 1월 27일 끝 · 주 = 목요일) ③ 달빛 버닝 ④ 눈꽃 모으기 ⑤ 눈 치우기 · 사냥 버프 ⑥ 눈꽃 상점 ⑦ 겨울 패스 ⑧ 저장 ⑨ 서버의 흐름 ⑩ 창
+--  ① 자료 ② 때(12월 3일 0시 ~ 2월 10일 끝 · 주 = 목요일) ③ 달빛 버닝 ④ 눈꽃 모으기 ⑤ 눈 치우기 · 사냥 버프 ⑥ 눈꽃 상점 ⑦ 겨울 패스 ⑧ 저장 ⑨ 서버의 흐름 ⑩ 창
 local WN = req("ReplicatedStorage/shared/lune/data/winter.generated")
 local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
 local RIDE = req("ReplicatedStorage/shared/lune/data/ride.generated")
@@ -52,7 +52,7 @@ do
 	eq(D.id, "winter26", "이름표")
 	eq(D.from[1] * 10000 + D.from[2] * 100 + D.from[3], 20261203, "12월 3일에 시작한다(사용자)")
 	expect(END > FROM and (END - FROM) % (7 * DAY) == 0, "이벤트의 길이는 온 주(목요일에 시작해 수요일에 끝난다)")
-	eq(END - FROM, 8 * 7 * DAY, "여덟 주")
+	eq(END - FROM, 10 * 7 * DAY, "열 주(2026-12-23 S846 — 「설날 대축제」가 2월 10일까지: 그 전 여덟 주)")
 	local coin = Items.goods(COIN)
 	expect(coin ~= nil and coin.tab == "etc" and coin.kind == "event", "눈꽃 = 기타 탭의 이벤트 물건(경매장 불가)")
 	expect(KIT.parts.icons.icons[COIN] ~= nil and KIT.parts.pics.icons[COIN] ~= nil, "눈꽃의 그림이 UI 키트에 있다(18 · 24점)")
@@ -137,10 +137,10 @@ do
 	-- (2026-12-01 밤 2 — 사용자 "막바지에 중요보상을배치하는거고"): 장마다 가장 좋은 것은 끝(15 ~ 20단계)에 · 장마다 이름이 다른 축제
 	do
 		local P1, P2 = D.pass.phases[1], D.pass.phases[2]
-		expect(P1.fest == "첫눈 축제" and P1.name == "첫눈 패스" and P2.fest == "오로라 새해" and P2.name == "오로라 패스", "두 축제: 「첫눈 축제」의 첫눈 패스 · 「오로라 새해」의 오로라 패스")
+		expect(P1.fest == "첫눈 축제" and P1.name == "첫눈 패스" and P2.fest == "설날 대축제" and P2.name == "설날 패스", "두 축제: 「첫눈 축제」의 첫눈 패스 · 「설날 대축제」의 설날 패스(2026-12-23 S846 — 그 전 「오로라 새해」)")
 		expect(P1.rank ~= P2.rank and P1.cal ~= P2.cal, "등급 · 달력의 이름도 축제마다 다르다")
 		expect(P1.paid[18][1].id == "pet_fox_snow" and P1.paid[20][1].id == "mount_wolf_snow" and P1.free[20][1].id == "firstfest", "첫눈 패스: 펫 18 · 탈것 20 · 칭호 「첫눈 축제의 주인공」 20")
-		expect(P2.paid[17][1].id == "ticket_star17" and P2.paid[18][1].id == "ntag_aurora" and P2.paid[20][1].id == "dsk_blizzard" and P2.free[18][1].id == "bub_aurora" and P2.free[20][1].id == "snowlord", "오로라 패스: 17성권 17 · 이름표 18 · 데미지 스킨 20 · 말풍선 18 · 칭호 20")
+		expect(P2.paid[17][1].id == "ticket_star17" and P2.paid[18][1].id == "ntag_seol" and P2.paid[20][1].id == "dsk_saekdong" and P2.free[18][1].id == "bub_seol" and P2.free[20][1].id == "snowlord", "설날 패스: 17성권 17 · 이름표 18 · 데미지 스킨 20 · 말풍선 18 · 칭호 20")
 		local KEY = { pet = true, mount = true, title = true, dskin = true, ntag = true, bubble = true }
 		for n, ph in D.pass.phases do
 			for _, line in { "free", "paid" } do
@@ -215,10 +215,10 @@ end
 do
 	eq(Winter.on(FROM - 1), false, "12월 2일 밤: 아직")
 	eq(Winter.on(FROM), true, "12월 3일 0시: 시작")
-	eq(Winter.on(END - 1), true, "1월 27일 밤: 아직 한다")
-	eq(Winter.on(END), false, "1월 28일 0시: 끝")
+	eq(Winter.on(END - 1), true, "2월 10일 밤: 아직 한다")
+	eq(Winter.on(END), false, "2월 11일 0시: 끝")
 	eq(FROM, at(2026, 12, 3), "시작 = 12월 3일 0시(한국 시간)")
-	eq(END, at(2027, 1, 28), "끝 = 1월 28일 0시")
+	eq(END, at(2027, 2, 11), "끝 = 2월 11일 0시")
 	-- 주: 목요일 0시에 새로(12월 3일은 목요일)
 	expect(Winter.weekOf(at(2026, 12, 2, 23)) ~= Winter.weekOf(at(2026, 12, 3)), "수요일 밤과 목요일 0시는 다른 주")
 	eq(Winter.weekOf(at(2026, 12, 3)), Winter.weekOf(at(2026, 12, 9, 23)), "목요일 ~ 다음 수요일 = 한 주")
@@ -581,10 +581,10 @@ do
 	t3.pass.pts = P.steps * P.per
 	n, why, titles = Winter.passClaim(t3, a3, h3, now2, 150)
 	expect(n == P.steps * 2 and why == nil, ("2차의 마흔 칸(%s %s)"):format(tostring(n), tostring(why)))
-	expect(#titles == 2 and table.find(titles, "wintercross") and table.find(titles, "snowlord") and h3.titles.wintercross and h3.titles.snowlord, "오로라 패스 무료 15 · 20단계 = 칭호 「겨울을 건넌 자」 · 「오로라 새해의 주인」")
-	expect(a3.bm.bubbles.bub_aurora == true and a3.bm.ntags.ntag_aurora == true and a3.bm.dskins.dsk_blizzard == true, "오로라 패스: 오로라 말풍선(무료 18) · 오로라 이름표(프리미엄 18) · 눈보라 데미지 스킨(프리미엄 20)")
-	expect(a3.bm.bubble == "bub_aurora" and a3.bm.ntag == "ntag_aurora", "낀 것이 없었으면 바로 낀다")
-	eq(Bag.count(h3, "ticket_star17"), 1, "오로라 패스 프리미엄 17단계 = 140제 17성 확정 강화권")
+	expect(#titles == 2 and table.find(titles, "wintercross") and table.find(titles, "snowlord") and h3.titles.wintercross and h3.titles.snowlord, "설날 패스 무료 15 · 20단계 = 칭호 「겨울을 건넌 자」 · 「설날 대축제의 주인공」")
+	expect(a3.bm.bubbles.bub_seol == true and a3.bm.ntags.ntag_seol == true and a3.bm.dskins.dsk_saekdong == true, "설날 패스: 색동 부채 말풍선(무료 18) · 청사초롱 이름표(프리미엄 18) · 색동 데미지 스킨(프리미엄 20)")
+	expect(a3.bm.bubble == "bub_seol" and a3.bm.ntag == "ntag_seol", "낀 것이 없었으면 바로 낀다")
+	eq(Bag.count(h3, "ticket_star17"), 1, "설날 패스 프리미엄 17단계 = 140제 17성 확정 강화권")
 	expect(Bag.count(h3, "bm_dust_150") >= 2 + 5, "2차의 달가루 상자(무료 5단계 2 · 프리미엄 5단계 5 + 차례 칸)")
 	-- 저장했다 읽어도 두 장이 그대로
 	do
@@ -1090,10 +1090,10 @@ do
 		do
 			state.view = viewOf(acct, cid, FROM + 28 * DAY + 3600)
 			view.refresh()
-			expect(WW.headTitle == D.pass.phases[2].fest, code .. ": 12월 31일 — 띠의 제목 = 「오로라 새해」")
-			fits(code .. " 매주(오로라 새해)")
+			expect(WW.headTitle == D.pass.phases[2].fest, code .. ": 12월 31일 — 띠의 제목 = 「설날 대축제」")
+			fits(code .. " 매주(설날 대축제)")
 			tabs[5].click()
-			fits(code .. " 패스(오로라 새해)")
+			fits(code .. " 패스(설날 대축제)")
 			tabs[6].click()
 			state.view = viewOf(acct, cid, now)
 			view.refresh()
@@ -1141,7 +1141,7 @@ do
 		local JR = WW.JOURNEY_ROWS
 		-- (2026-11-28 다시 그린 창: 왼쪽에 장 다섯 · 오른쪽 목록은 고른 장의 미션만 — 처음에는 아직 받지 않은 첫 장)
 		eq(scrolls[#scrolls].contentH, #J.chapters[1].missions * JR.row, code .. ": 여정의 목록(1장의 미션)")
-		expect(#J.chapters * L.journey.chip + 4 + 26 <= L.bodyH, code .. ": 장 다섯과 「받기」가 속에 든다")
+		expect(5 * L.journey.chip + 4 + 26 <= L.bodyH and 6 * 30 + 4 + 26 <= L.bodyH, code .. ": 장 다섯(설날 대축제에는 여섯 — 칸이 30)과 「받기」가 속에 든다")
 		expect(button("JourneyTake") == nil and button("ChapterTake") == nil, code .. ": 모두 받는 단추는 없다 · 장 보상 단추는 아직 없다")
 		for i, ch in J.chapters do
 			for k, m in ch.missions do
@@ -1234,8 +1234,16 @@ do
 		-- 눈꽃 상점
 		tabs[4].click()
 		fits(code .. " 상점(눈꽃 0)")
-		eq(#scrolls >= 1 and scrolls[#scrolls].contentH, math.ceil(#D.shop / 4) * (128 + 6), code .. ": 상점의 목록(칸 넷씩 — 2026-11-28)")
+		local shopNow = {} -- (둘째 축제의 물건 — phase = 2 — 은 첫눈 축제에 보이지 않는다: 2026-12-23 S846)
 		for _, item in D.shop do
+			if item.phase == nil then
+				table.insert(shopNow, item)
+			else
+				expect(button("Buy_" .. item.id) == nil, code .. ": 둘째 축제의 물건은 아직 없다 " .. item.id)
+			end
+		end
+		eq(#scrolls >= 1 and scrolls[#scrolls].contentH, math.ceil(#shopNow / 4) * (128 + 6), code .. ": 상점의 목록(칸 넷씩 — 2026-11-28 · 첫눈 축제에는 눈꽃으로 사는 것만)")
+		for _, item in shopNow do
 			local b = button("Buy_" .. item.id)
 			expect(b ~= nil and b.enabled == false, code .. ": 눈꽃이 없으면 구매가 꺼져 있다 " .. item.id)
 		end
@@ -1393,7 +1401,7 @@ do
 	local J = Winter.JOURNEY
 	local now = FROM + 3600
 	-- 자료: 다섯 장 · 장마다 칭호 + 펫 · 탈것 · 그 그림이 UI 키트에
-	eq(#J.chapters, 5, "여정: 다섯 장")
+	expect(#J.chapters == 6 and J.chapters[6].phase == 2, "여정: 다섯 장 + 둘째 축제의 「설날 나들이」(2026-12-23 S846)")
 	local ids = {}
 	for _, ch in J.chapters do
 		local title, ride = false, false

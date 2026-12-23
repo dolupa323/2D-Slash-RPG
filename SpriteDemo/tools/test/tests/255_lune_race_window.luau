@@ -204,7 +204,7 @@ for _, code in { "ko", "en", "es", "th", "ja" } do
 	expect(textOf(W.name) ~= nil, code .. ": 큰 제목 「루돌프 레이싱」")
 	local when = string.gsub(string.gsub(string.gsub(string.gsub(W.when, "{ma}", tostring(D.from[2])), "{da}", tostring(D.from[3])), "{mb}", tostring(D.to[2])), "{db}", tostring(D.to[3]))
 	expect(textOf(when) ~= nil, code .. ": 기간 「" .. when .. "」")
-	expect(textOf("D-50") ~= nil, code .. ": 12월 8일 = 끝(1월 27일)까지 D-50")
+	expect(textOf("D-64") ~= nil, code .. ": 12월 8일 = 끝(2월 10일)까지 D-64")
 	-- 규칙 넷: 조작 · 아이템 · 보상(하루 5판 · 점수 10점마다 눈꽃 1 · 20 ~ 150) · 칭호(내 달린 판 3/10 · 한 판 1500점)
 	local rules = named("Rules")
 	local rl = textsIn(rules)
@@ -303,10 +303,10 @@ for _, code in { "ko", "en", "es", "th", "ja" } do
 	expect(has(table.concat(textsIn(board), "|"), W.none), code .. ": 기록이 없으면 「" .. W.none .. "」")
 	fits(code .. " 기록 없음")
 	-- 마지막 날 = D-0 · 닫힌 날 = D-n 없음
-	EventTab.clock = function() return at(2027, 1, 27, 20) end
+	EventTab.clock = function() return at(2027, 2, 10, 20) end
 	view.refresh()
-	expect(textOf("D-0") ~= nil, code .. ": 1월 27일 = D-0")
-	EventTab.clock = function() return at(2027, 1, 28, 1) end
+	expect(textOf("D-0") ~= nil, code .. ": 2월 10일 = D-0")
+	EventTab.clock = function() return at(2027, 2, 11, 1) end
 	view.refresh()
 	expect(textOf("D-0") == nil and textOf("D-1") == nil, code .. ": 끝난 뒤에는 D-n이 없다")
 	-- ⑥ 닫으면 멈춘다

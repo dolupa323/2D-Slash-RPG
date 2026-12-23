@@ -164,7 +164,7 @@ function EventTab.face(st)
 		name = (fc and fc.name) or e.name,
 		line = (fc and fc.line) or e.line,
 		tone = (fc and fc.tone) or e.tone,
-		pets = (fc and fc.pets) or e.pets,
+		pets = (fc and fc.pets) or e.pets, icon = (fc and fc.icon) or e.icon,
 	}
 end
 

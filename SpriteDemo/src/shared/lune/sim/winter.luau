@@ -101,9 +101,19 @@ function Winter.nextWeek(now: number): number
 end
 
 -- ---------- 계정의 표 ----------
-local COUNTS = { "daily", "rift", "dungeon", "boss", "kill" } -- (collect = 눈꽃 모으기는 2026-11-30에 뺐다)
+local COUNTS = { "daily", "rift", "dungeon", "boss", "kill", "folk" } -- (collect = 눈꽃 모으기는 2026-11-30에 뺐다)
 Winter.COUNTS = COUNTS
 local STEPS_MAX = D.pass.steps * D.pass.per
+-- 둘째 재화 「엽전」(2026-12-23 S846 「설날 대축제」 — 공방 winter.js event.coin2)
+Winter.COIN2 = D.coin2 and D.coin2.id
+-- 그 상품의 값을 치르는 재화
+function Winter.coinOf(item): string
+	return if item.cur == "coin2" and D.coin2 then D.coin2.id else D.coin.id
+end
+-- 그 상품 · 그 여정의 장이 지금 보이는가(phase = 그 축제부터 — 이벤트가 끝난 뒤 상점만 여는 날에는 모두)
+function Winter.shown(x, at: number): boolean
+	return x.phase == nil or Winter.phaseOf(at) >= x.phase
+end
 
 function Winter.new()
 	local t = {
@@ -220,6 +230,8 @@ function Winter.pack(t)
 		snow = t.snow or 0, -- 마을 눈싸움에서 맞힌 수(2026-11-28 — sim/snowball.luau)
 		xm = require(script.Parent.xmas).pack(t.xm), -- 크리스마스의 받은 선물(2026-11-28 — sim/xmas.luau)
 		sr = require(script.Parent.santa).pack(t.sr), -- 산타 레이드(2026-12-02 — sim/santa.luau: 그날 받은 수 · 쓰러뜨린 수 · 썰매)
+		fk = require(script.Parent.folk).pack(t.fk), -- 민속놀이(2026-12-23 S846 — sim/folk.luau: 그날 엽전을 받은 판 · 논 판 · 가장 높은 점수)
+		sld = require(script.Parent.seolday).pack(t.sld), -- 설 연휴의 받은 선물(2026-12-23 S846 — sim/seolday.luau)
 		rc = require(script.Parent.race).pack(t.rc), -- 루돌프 레이싱(2026-12-08 S680 · 2026-12-09 S686 혼자 달리기 — sim/race.luau: 그날 받은 판 · 달린 판 · 가장 높은 점수)
 		mo = More.pack(t.mo), -- 겨울 내내(2026-12-01 — sim/winterMore.luau)
 	}
@@ -241,6 +253,8 @@ function Winter.unpack(v: any)
 	t.xm = require(script.Parent.xmas).unpack(v.xm) -- 크리스마스의 받은 선물(2026-11-28)
 	t.sr = require(script.Parent.santa).unpack(v.sr) -- 산타 레이드(2026-12-02)
 	t.rc = require(script.Parent.race).unpack(v.rc) -- 루돌프 레이싱(2026-12-08 S680)
+	t.fk = require(script.Parent.folk).unpack(v.fk) -- 민속놀이(2026-12-23 S846)
+	t.sld = require(script.Parent.seolday).unpack(v.sld) -- 설 연휴의 받은 선물(2026-12-23 S846)
 	t.mo = More.unpack(v.mo) -- 겨울 내내(2026-12-01)
 	if typeof(v.burnGot) == "table" then
 		for _, lv in v.burnGot do
@@ -842,7 +856,7 @@ function Winter.icon(item, level: number?): string?
 	elseif item.kind == "dust" then
 		return "bm_dust"
 	end
-	return D.coin.id
+	return Winter.coinOf(item) -- (칭호: 그 상점의 재화 그림 — 눈꽃 · 엽전)
 end
 -- 산다(r = 0 이상 1 미만의 수 — 달가루 랜덤 상자의 굴림) → true, 글, 대박인가, 새 칭호 / nil, 글
 function Winter.buy(t, acct, h, id: any, at: number?, band: number?, r: number?): (boolean?, string, boolean?, string?)
@@ -854,15 +868,18 @@ function Winter.buy(t, acct, h, id: any, at: number?, band: number?, r: number?)
 		return nil, W.off
 	elseif not item then
 		return nil, W.off
+	elseif not Winter.shown(item, now) then
+		return nil, W.soon -- (「설날 장터」의 것은 그 축제부터 — 2026-12-23 S846)
 	end
+	local coinId = Winter.coinOf(item) -- 눈꽃 · 엽전
 	local c = acct.bm
 	local own, _, limit = Winter.owned(t, item, h, c, now)
 	if own then
 		return nil, if limit then (if item.per == "day" then W.dayFull elseif item.per == "week" then W.weekFull else W.soldOut) else W.once
 	end
-	local have = Bag.count(h, D.coin.id)
+	local have = Bag.count(h, coinId)
 	if have < item.cost then
-		return nil, Format.fill(W.short, { have = have, n = item.cost })
+		return nil, Format.fill(if coinId == D.coin.id then W.short else W.short2, { have = have, n = item.cost })
 	end
 	local what = Winter.what(item, h.level)
 	local msg = Format.fill(W.bought, { what = what })
@@ -872,10 +889,10 @@ function Winter.buy(t, acct, h, id: any, at: number?, band: number?, r: number?)
 		if Bag.room(h, gid) < item.n then
 			return nil, W.full
 		end
-		Bag.take(h, D.coin.id, item.cost)
+		Bag.take(h, coinId, item.cost)
 		Bag.give(h, gid, item.n)
 	else
-		Bag.take(h, D.coin.id, item.cost)
+		Bag.take(h, coinId, item.cost)
 		if item.kind == "title" then
 			if Titles.give(h, item.title) then
 				title = item.title
@@ -912,10 +929,11 @@ function Winter.passStep(t): number
 	return math.min(D.pass.steps, math.floor(t.pass.pts / D.pass.per))
 end
 -- 그 주의 미션 수로 얻는 점수(채운 미션의 합 — 주의 상한까지)
-function Winter.weekPoints(c): number
+--  p = 몇째 장의 것인가(phase가 적힌 미션은 그 장에만 — 「민속놀이 5판」은 설날 패스만: 2026-12-23 S846)
+function Winter.weekPoints(c, p: number?): number
 	local sum = 0
 	for _, m in D.pass.missions do
-		if (c[m.what] or 0) >= m.n then
+		if (m.phase == nil or m.phase == (p or 1)) and (c[m.what] or 0) >= m.n then
 			sum += m.pts
 		end
 	end
@@ -932,7 +950,7 @@ function Winter.count(t, what: string, n: number, at: number?): number
 	More.count(t.mo, what, n, now) -- 주간 테마의 미션(2026-12-01)
 	local p = t.pass
 	p.c[what] = math.min(1e7, (p.c[what] or 0) + n)
-	local sum = Winter.weekPoints(p.c)
+	local sum = Winter.weekPoints(p.c, t.passN)
 	if sum <= p.wp then
 		return 0
 	end
@@ -1084,13 +1102,13 @@ end
 local function fits(m, k: string, id: any, mode: any, from: number?, to: number?): boolean
 	if m.k ~= k then
 		return false
-	elseif k == "level" or k == "job" then
+	elseif k == "level" or k == "job" or k == "folkn" then -- (folkn = 민속놀이를 모두 합쳐 n판 — 2026-12-23 S846)
 		return from ~= nil and to ~= nil and from < m.n and to >= m.n
 	elseif k == "dungeon" then
 		-- 그 던전 · 그보다 높은 구간의 던전(2026-12-01 밤 점검: 버닝 캐릭터는 레벨업마다 2레벨이라 Lv.30 ~ 40의 「수정 거울숲」 구간을 한 시간 안에 지나친다 —
 		--  지나치면 그 캐릭터로는 다시 들어갈 수 없어 2장의 보상이 막혔다. 구간을 넘겨 버린 사람은 다음 던전을 끝내면 앞 던전의 미션도 찬다)
 		return id == m.id2 or (dungeonOrder(id) > 0 and dungeonOrder(m.id2) > 0 and dungeonOrder(id) > dungeonOrder(m.id2))
-	elseif k == "rift" or k == "visit" then
+	elseif k == "rift" or k == "visit" or k == "folk" then -- (folk = 그 민속놀이 한 판)
 		return id == m.id2
 	elseif k == "boss" then
 		return id == m.id2 and (m.mode == nil or m.mode == mode)
@@ -1106,7 +1124,7 @@ function Winter.journeyMark(t, k: string, id: any, mode: any, from: number?, to:
 		return out
 	end
 	for _, ch in JOURNEY.chapters do
-		for _, m in ch.missions do
+		for _, m in if Winter.shown(ch, at) then ch.missions else {} do
 			if not t.jr.done[m.id] and fits(m, k, id, mode, from, to) then
 				t.jr.done[m.id] = true
 				table.insert(out, m)
@@ -1273,14 +1291,14 @@ function Winter.ready(t, cid: any, level: number?, at: number?): number
 		return 0
 	end
 	local free, paid = Winter.passReady(t, now)
-	return Winter.huntReady(t, now) + free + paid + Winter.burnReady(t, cid, level or 1, now) + Winter.journeyReady(t, now) + More.ready(t.mo, t, now, More.total)
+	return Winter.huntReady(t, now) + free + paid + Winter.burnReady(t, cid, level or 1, now) + Winter.journeyReady(t, now) + More.ready(t.mo, t, now)
 end
 
 -- 겨울 내내의 받기(2026-12-01 — sim/winterMore.luau More.claim): action = "stamp" · "stamps" · "snowman" · "rank" · "cal" · a = 그것의 값 → (true, 새 칭호들) / (nil, 까닭)
 function Winter.moreClaim(t, acct, h, action: string, a: any, at: number?, band: number?): (boolean?, any)
 	at = at or Winter.nowOf(t)
 	local now = at or Winter.clock()
-	local list, commit, bad = More.claim(t.mo, t, action, a, now, More.total)
+	local list, commit, bad = More.claim(t.mo, t, action, a, now)
 	if not list or not commit then
 		return nil, bad or "not"
 	end
@@ -1347,7 +1365,8 @@ function Winter.view(t, acct, cid: any, at: number?)
 		shop = shop,
 		pass = passes[curPass], passes = passes, passNow = curPass, -- 지금 장의 것(그 전의 이름 그대로) · 장마다의 것 · 지금의 장(2026-12-01 밤 — freeX · paidX = 띄엄띄엄 받은 단계)
 		jr = { done = idList(t.jr.done, MISSION), got = idList(t.jr.got, MISSION), gift = idList(t.jr.gift, CHAPTER), ready = Winter.journeyReady(t, now) }, -- 눈꽃 여정(2026-11-27)
-		more = More.view(t.mo, t, now, More.total), -- 겨울 내내(2026-12-01)
+		more = More.view(t.mo, t, now), -- 겨울 내내(2026-12-01)
+		phase = Winter.phaseOf(now), -- 지금의 축제(1 = 첫눈 축제 · 2 = 설날 대축제 — 창이 탭 · 상점 · 여정의 장을 고른다: 2026-12-23 S846)
 		next = Winter.nextWeek(now),
 		left = math.max(0, Winter.END - now), -- 끝나는 날까지 남은 초(창의 그림 띠 「D-n」 — 2026-11-28 · 관리자의 미리 보기 날짜를 따른다)
 	}

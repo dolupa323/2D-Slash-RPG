@@ -260,7 +260,8 @@ local function selfView(s)
 		view.cdReady = if s.acct.cd then require(lune.sim.countdown).ready(s.acct.cd) else 0 -- 받을 카운트다운 칸(받는 기간에만 — 2026-11-24)
 		view.keyType = s.acct.keyType or false -- 조작 타입(2026-11-24 저녁 — 화면이 그 타입의 기본 키를 깐다)
 		view.wnReady = if s.acct.wn then require(lune.sim.winter).ready(s.acct.wn, s.cid, s.hero.level) else 0 -- 겨울 이벤트의 받을 것(이벤트 동안만 — 2026-11-24)
-		view.xmReady = if s.acct.wn then require(lune.sim.xmas).ready(s.acct.wn) else 0 -- 크리스마스의 받을 선물(12-24 ~ 12-26 — 2026-11-28)
+		view.sdReady = if s.acct.wn then require(lune.sim.seolday).ready(s.acct.wn) else 0 -- 설 연휴의 받을 선물(2-6 ~ 2-9 — 2026-12-23 S846)
+		view.xmReady = (if s.acct.wn then require(lune.sim.xmas).ready(s.acct.wn) else 0) + view.sdReady -- (설 연휴의 것까지 — 메뉴 · 「이벤트」의 노란 점은 이 합을 본다) 크리스마스의 받을 선물(12-24 ~ 12-26 — 2026-11-28)
 		view.burnOn = s.hero.burn ~= nil -- 지금 캐릭터가 달빛 버닝 중인가(레벨업 알림의 「+1레벨」)
 		do -- 병아리 지원(2026-12-05 S649 — sim/chick.luau): 받을 것의 수(배너 · 왼쪽 아이콘의 노란 점) · 배너를 보일까 · 배너의 지금(병아리 캐릭터의 레벨 · 덤)
 			--  배너 · 노란 점은 병아리 캐릭터로 들어와 있을 때만(2026-12-06 S656 사용자 "지금 병아리 기준이 아무것도 안되는 캐릭터가 병아리 적용되는경우가 있고" — 전에는 같은 계정의 다른 캐릭터에도 배너가 떠 출석 칸을 받았다)
@@ -1367,6 +1368,7 @@ function World.removePlayer(player)
 		pcall(require(script.Parent.yutGame).left, s, World.yutDeps()) -- 윷놀이(2026-12-07 S670): 기다리는 판 = 자리를 비운다 · 두는 판 = 컴퓨터가 이어서 둔다
 	end
 	if s and World.raceDeps then
+		pcall(require(script.Parent.folkGame).left, s) -- 민속놀이(2026-12-23 S846): 놀던 판은 버린다
 		pcall(require(script.Parent.raceGame).left, s, World.raceDeps()) -- 루돌프 레이싱(2026-12-09 S686 혼자 달리기): 달리던 판은 버린다
 	end
 	leaving[player.UserId] = true -- 나가며 저장하는 중(같은 서버로 곧바로 다시 들어오면 이 저장이 끝난 뒤에 읽는다 — addPlayer)
@@ -1998,9 +2000,10 @@ local function applyResult(cur, key: string, result)
 						local zsc = SCENES.scenes[SCENES.base(key) or key]
 						local zc = Winter.More.zoneKill(gs.acct.wn.mo, zsc and zsc.region, Winter.nowOf(gs.acct.wn) or Winter.clock())
 						if zc > 0 then
-							if Bag.give(gs.hero, Winter.DATA.coin.id, zc) then
+							local yeop = Winter.More.zoneCoin2(Winter.nowOf(gs.acct.wn) or Winter.clock()) -- 「설날 대축제」의 주에는 엽전(2026-12-23 S846)
+							if Bag.give(gs.hero, if yeop then Winter.COIN2 else Winter.DATA.coin.id, zc) then
 								sendBag(gs)
-								fire("Megaphone", gs.player, Format.fill(Winter.More.WORDS.zoneGot, { n = zc }))
+								fire("Megaphone", gs.player, Format.fill(if yeop then Winter.More.WORDS.zoneGot2 else Winter.More.WORDS.zoneGot, { n = zc }))
 							else
 								gs.acct.wn.mo.zg -= zc -- 가방이 차서 못 받았다: 이번 주의 한도에서 빼지 않는다(2026-12-01 밤 최종 점검 — 그 전에는 한도만 쓰고 눈꽃은 사라졌다)
 								fire("Megaphone", gs.player, Winter.DATA.words.full)

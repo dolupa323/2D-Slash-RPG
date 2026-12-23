@@ -30,7 +30,7 @@ end
 
 -- ① 자료
 do
-	eq(#MD.themes, 8, "주간 테마 여덟(여덟 주)")
+	eq(#MD.themes, 10, "주간 테마 열(열 주 — 2026-12-23 S846 「설날 대축제」가 2월 10일까지: 그 전 여덟)")
 	local kinds = {}
 	for _, k in More.KINDS do
 		kinds[k] = true
@@ -43,17 +43,17 @@ do
 		local n = 0
 		for k in th.bonus do
 			n += 1
-			expect(k == "xp" or k == "dust" or k == "boss" or k == "snow", th.id .. ": 덤의 갈래 " .. k)
+			expect(k == "xp" or k == "dust" or k == "boss" or k == "snow" or k == "yeop", th.id .. ": 덤의 갈래 " .. k)
 		end
-		eq(n, 1, th.id .. ": 그 주의 덤 하나")
-		eq(#MD.zone.weeks[i] == 0, i == 8, th.id .. ": 눈꽃 사냥터의 지역(끝 주만 모든 지역)")
+		eq(n, if i == 10 then 2 else 1, th.id .. ": 그 주의 덤 하나(설날 주간만 눈꽃 · 엽전 둘)")
+		eq(#MD.zone.weeks[i] == 0, i == 10, th.id .. ": 눈꽃 사냥터의 지역(끝 주만 모든 지역)")
 		for _, r in MD.zone.weeks[i] do
 			expect(MD.zone.names[r] ~= nil, th.id .. ": 지역의 이름 " .. r)
 		end
 	end
-	eq(MD.themes[8].bonus.snow, 2, "끝 주 = 눈꽃 2배")
+	expect(MD.themes[10].bonus.snow == 2 and MD.themes[10].bonus.yeop == 2, "끝 주(설날 주간) = 눈꽃 · 엽전 2배")
 	local last = 0
-	-- (2026-12-01 밤 — 차수: 1차 = 1 ~ 4주차 · 2차 = 5 ~ 8주차. 모은 도장의 보상 · 등급 · 달력은 차수마다 따로)
+	-- (2026-12-01 밤 — 차수: 1차 = 1 ~ 4주차 · 2차 = 5 ~ 10주차(2026-12-23 S846 — 그 전 8주차). 모은 도장의 보상 · 등급 · 달력은 차수마다 따로)
 	eq(MD.phaseWeeks, 4, "한 차수 = 네 주")
 	eq(More.PHASES, 2, "차수 둘")
 	eq(#MD.stamps, 2, "도장 보상: 차수마다")
@@ -85,9 +85,9 @@ do
 	end
 	expect(MD.cal.n == 14 and #MD.cal.each >= 1, "달력: 차수마다 14칸(네 주 28일의 절반 — 그 차수의 3주차에 시작해도 날마다 오면 끝까지)")
 	eq(#MD.cal.big, 2, "달력의 큰 칸: 차수마다")
-	for _, big in MD.cal.big do
+	for p, big in MD.cal.big do
 		for k in big do
-			expect(tonumber(k) ~= nil and tonumber(k) <= MD.cal.n, "달력의 큰 칸은 14 안")
+			expect(tonumber(k) ~= nil and tonumber(k) <= More.calN(p), "달력의 큰 칸은 그 축제의 칸 안(14 · 20)")
 		end
 	end
 	expect(Titles.def("winterkeeper") ~= nil and Titles.def("winterpeak") ~= nil and Titles.def("aurorakeeper") ~= nil and Titles.def("aurorapeak") ~= nil and Titles.def("firstfest") ~= nil, "축제마다 끝의 칭호가 있다(첫눈: 도장지기 · 첫눈의 별 · 주인공 / 오로라: 도장지기 · 새해의 빛)")
@@ -125,7 +125,7 @@ end
 do
 	eq(More.weekNo(FROM), 1, "시작한 순간 = 1주차")
 	eq(More.weekNo(FROM + WEEK), 2, "한 주 뒤 = 2주차")
-	eq(More.weekNo(END - 1), 8, "끝나기 직전 = 8주차")
+	eq(More.weekNo(END - 1), 10, "끝나기 직전 = 10주차")
 	eq(More.weekNo(FROM - 1), nil, "시작 전에는 없다")
 	eq(More.weekNo(END), nil, "끝난 뒤에는 없다")
 	local acct, h, cid = account()
@@ -136,12 +136,12 @@ do
 	Winter.apply(acct.wn, h, cid, wk(3))
 	expect(math.abs((h.wnBoss or 0) - 1.05) < 1e-9, "3주차의 덤: 보스 데미지 +5%")
 	eq(More.snowMul(wk(7)), 1, "7주차: 눈꽃 그대로")
-	eq(More.snowMul(wk(8)), 2, "8주차: 눈꽃 2배")
+	eq(More.snowMul(wk(10)), 2, "10주차: 눈꽃 2배")
 	eq(Winter.bossGoods("hard", wk(7))[1].n, D.boss.hard, "주간 보스의 눈꽃: 7주차 그대로")
-	eq(Winter.bossGoods("hard", wk(8))[1].n, D.boss.hard * 2, "주간 보스의 눈꽃: 8주차 2배")
-	acct.wn.hunt.wk, acct.wn.hunt.kills = Winter.weekOf(wk(8)), D.hunt.perStep
-	local coin = Winter.huntClaim(acct.wn, acct, h, wk(8), 1)
-	eq(coin, D.hunt.coin * 2, "눈 치우기의 눈꽃: 8주차 2배")
+	eq(Winter.bossGoods("hard", wk(10))[1].n, D.boss.hard * 2, "주간 보스의 눈꽃: 10주차 2배")
+	acct.wn.hunt.wk, acct.wn.hunt.kills = Winter.weekOf(wk(10)), D.hunt.perStep
+	local coin = Winter.huntClaim(acct.wn, acct, h, wk(10), 1)
+	eq(coin, D.hunt.coin * 2, "눈 치우기의 눈꽃: 10주차 2배")
 	expect(More.shopOpen(END) and More.shopOpen(END + 4 * DAY - 1) and not More.shopOpen(END + 4 * DAY) and not More.shopOpen(END - 1), "끝난 뒤 나흘만 상점")
 	local have = Bag.count(h, COIN)
 	local ok = Winter.buy(acct.wn, acct, h, "potion", END + DAY, 1, 0.5)
@@ -236,7 +236,7 @@ do
 	local m8 = More.new()
 	local s8 = 0
 	for _ = 1, Z.per do
-		s8 += More.zoneKill(m8, "r3", wk(8))
+		s8 += More.zoneKill(m8, "r3", wk(10))
 	end
 	eq(s8, Z.coin * 2, "끝 주: 모든 지역 · 눈꽃 2배")
 end
@@ -292,14 +292,14 @@ do
 	local mo = wn.mo
 	expect(More.dayTick(mo, now), "날이 바뀌면 달력 한 칸")
 	expect(not More.dayTick(mo, now + 3600), "같은 날은 한 번")
-	for d = 1, 40 do
+	for d = 1, 60 do
 		More.dayTick(mo, math.min(END - 60, now + d * DAY))
 	end
 	eq(mo.cal[1], MD.cal.n, "1차의 달력은 14칸까지")
-	eq(mo.cal[2], MD.cal.n, "2차의 달력도 14칸까지(다섯째 주부터 2차의 칸이 찬다)")
-	local c0 = Bag.count(h, COIN)
+	eq(mo.cal[2], More.calN(2), "2차의 달력은 20칸까지(다섯째 주부터 2차의 칸이 찬다)")
+	local c0, y0 = Bag.count(h, COIN), Bag.count(h, Winter.COIN2)
 	expect(Winter.moreClaim(wn, acct, h, "cal", nil, END - 60, 1) == true and mo.cg[2] == mo.cal[2] and mo.cg[1] == 0, "지금 차수(2차)의 달력을 받는다 · 1차의 것은 그대로")
-	expect(Bag.count(h, COIN) > c0, "눈꽃이 들어왔다")
+	expect(Bag.count(h, Winter.COIN2) > y0 or Bag.count(h, COIN) > c0, "엽전이 들어왔다")
 	ok, bad = Winter.moreClaim(wn, acct, h, "cal", nil, END - 60, 1)
 	expect(ok == nil and bad == "not", "받을 칸이 없으면 받지 못한다")
 	expect(Winter.moreClaim(wn, acct, h, "cal", { p = 1 }, END - 60, 1) == true and mo.cg[1] == mo.cal[1], "1차의 달력은 { p = 1 }로 2차에서도 받는다")
@@ -319,9 +319,11 @@ do
 		expect(u.cal[1] == 9 and u.cg[1] == 4 and u.cal[2] == 0, "옛 저장의 달력은 1차의 칸으로")
 	end
 	local fresh = account()
-	eq(More.ready(fresh.wn.mo, fresh.wn, wk(1), 0), 0, "새 계정: 받을 것 0")
+	More.total = 0
+	eq(More.ready(fresh.wn.mo, fresh.wn, wk(1)), 0, "새 계정: 받을 것 0")
 	More.dayTick(fresh.wn.mo, wk(1))
-	eq(More.ready(fresh.wn.mo, fresh.wn, wk(1), MD.snowman.goals[1]), 2, "달력 한 칸 + 눈사람 1단계 = 받을 것 2")
+	More.total = MD.snowman.goals[1]
+	eq(More.ready(fresh.wn.mo, fresh.wn, wk(1)), 2, "달력 한 칸 + 눈사람 1단계 = 받을 것 2")
 	More.total = total0
 end
 
@@ -436,6 +438,6 @@ do
 			expect(got == want, ("달력 %d차 %s일째 = 큰 보상(달돈 %d개가 아니다)"):format(p, tostring(key), MD.cal.each[1].n))
 		end
 		local plain = More.calGift(1, p)
-		expect(plain == MD.cal.each, ("달력 %d차 1일째 = 보통 칸"):format(p))
+		expect(plain == (if p >= 2 then MD.cal.each2 else MD.cal.each), ("달력 %d차 1일째 = 보통 칸"):format(p))
 	end
 end

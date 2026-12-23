@@ -445,6 +445,7 @@ SERVICE("Players", { LocalPlayer = { UserId = 1 } })
 local onClient = {}
 local wDeps = table.clone(deps)
 wDeps.clock = function() return clock.now end
+MOCK("Client/lune/music", { sfx = function() end }) -- (윷가락 · 말의 소리 — 2026-12-23 S846)
 MOCK("ReplicatedStorage/shared/lune/net/net", {
 	Invoke = function(name, action, a, b)
 		assert(name == "Yut", "창이 부르는 것은 Yut")

@@ -8,14 +8,19 @@ local Store = require(script.Parent.store)
 
 local Together = {}
 Together.EVERY = 60
-local KEY = More.DATA.snowman.key
-local pending, last, busy = 0, -1e9, false
+-- 「모두 함께」 둘(2026-12-23 S846): 1 = 눈사람(눈 치우기) · 2 = 달집(「설날 대축제」의 민속놀이 판) — 저장소의 칸 · 합의 이름(More)만 다르다
+local LINES = { { key = More.DATA.snowman.key, total = "total", pending = 0 } }
+if More.DATA.daljip then
+	table.insert(LINES, { key = More.DATA.daljip.key, total = "total2", pending = 0 })
+end
+local last, busy = -1e9, false
 
--- 이 서버에서 눈 치우기를 n번 받았다
-function Together.add(n: number)
-	if n > 0 then
-		pending += n
-		More.total += n -- (이 서버의 화면에는 바로 — 저장소의 합은 다음 맞춤 때)
+-- 이 서버에서 눈 치우기를 n번 받았다(which = 2면 민속놀이 n판)
+function Together.add(n: number, which: number?)
+	local L = LINES[which or 1]
+	if n > 0 and L then
+		L.pending += n
+		More[L.total] += n -- (이 서버의 화면에는 바로 — 저장소의 합은 다음 맞춤 때)
 	end
 end
 -- 자주 불러도 된다(EVERY초에 한 번만 저장소에 간다)
@@ -26,19 +31,21 @@ function Together.tick(clock: number?)
 	end
 	last, busy = now, true
 	task.spawn(function()
-		local add = pending
-		pending = 0
-		if add > 0 then
-			local ok = Store.logAdd(KEY, function(old)
-				return { n = (if typeof(old) == "table" and typeof(old.n) == "number" then old.n else 0) + add }
-			end)
-			if not ok then
-				pending += add
+		for _, L in LINES do
+			local add = L.pending
+			L.pending = 0
+			if add > 0 then
+				local ok = Store.logAdd(L.key, function(old)
+					return { n = (if typeof(old) == "table" and typeof(old.n) == "number" then old.n else 0) + add }
+				end)
+				if not ok then
+					L.pending += add
+				end
 			end
-		end
-		local got = Store.logGet(KEY)
-		if typeof(got) == "table" and typeof(got.n) == "number" then
-			More.total = got.n + pending
+			local got = Store.logGet(L.key)
+			if typeof(got) == "table" and typeof(got.n) == "number" then
+				More[L.total] = got.n + L.pending
+			end
 		end
 		busy = false
 	end)

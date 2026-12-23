@@ -34,6 +34,10 @@ end
 Ambient.xmasOn = function(): boolean -- (자동 검사가 바꾼다)
 	return require(lune.sim.xmas).on()
 end
+-- 설날 대축제(2026-12-23 S846 — 공방 design/ambient.js의 AMB.seol): 마을의 청사초롱 기둥(loop의 seol) · 하늘의 방패연(cross의 seol)은 둘째 축제 동안만(sim/folk.luau Folk.on)
+Ambient.seolOn = function(): boolean -- (자동 검사가 바꾼다)
+	return require(lune.sim.folk).on(require(lune.sim.winter).clock())
+end
 local now = nil
 
 local function R(rng, q): number
@@ -103,7 +107,7 @@ function Ambient.enter(view, scene)
 		art(q.art)
 		if q.k == "loop" then
 			for i, pt in q.pts do
-				table.insert(now.list, { art = q.art, z = q.z, x = pt[1], y = pt[2], t = rng:NextNumber(0, 4) + i * 0.37, a = if q.winter or q.xmas then 0 else q.alpha, dir = 1, sp = if q.screen then "screen" else "world", f = q.f or 0, loop = true, winter = q.winter == true, xmas = q.xmas == true }) -- winter = 겨울 이벤트 동안만(눈사람 — 2026-11-27) · xmas = 크리스마스 동안만(트리 — 2026-11-28)
+				table.insert(now.list, { art = q.art, z = q.z, x = pt[1], y = pt[2], t = rng:NextNumber(0, 4) + i * 0.37, a = if q.winter or q.xmas or q.seol then 0 else q.alpha, dir = 1, sp = if q.screen then "screen" else "world", f = q.f or 0, loop = true, winter = q.winter == true, xmas = q.xmas == true, seol = q.seol == true }) -- winter = 겨울 이벤트 동안만(눈사람 — 2026-11-27) · xmas = 크리스마스 동안만(트리 — 2026-11-28)
 			end
 		elseif q.k == "mote" then
 			for _, ar in q.areas do
@@ -196,12 +200,14 @@ end
 
 -- 겨울의 눈(공방 ambientSim.js의 snowStep과 같은 셈): 겹마다 화면에 늘 n송이 — 처음 채울 때는 화면 높이 아무 데나 · 그 뒤는 화면 위에서 ·
 --  화면 밖으로 나가면 반대쪽으로 돌린다(카메라가 움직여도 늘 화면에) · 꺼지면 더 만들지 않고 아래로 나간 것부터 사라진다 · winter(눈사람)는 켜졌을 때만 보인다
-local function snowStep(n, dt: number, camX: number, camY: number, on: boolean, xmasOn: boolean?)
+local function snowStep(n, dt: number, camX: number, camY: number, on: boolean, xmasOn: boolean?, seolOn: boolean?)
 	for _, p in n.list do
 		if p.winter then
 			p.a = if on then 1 else 0
 		elseif p.xmas then
 			p.a = if xmasOn then 1 else 0 -- 크리스마스 트리(2026-11-28)
+		elseif p.seol then
+			p.a = if seolOn then 1 else 0 -- 청사초롱 기둥(2026-12-23 S846)
 		end
 	end
 	if not n.amb.snow then
@@ -280,13 +286,13 @@ local function snowStep(n, dt: number, camX: number, camY: number, on: boolean, 
 end
 
 -- 셈(그리지 않는다): 공방 ambientSim.js의 ambStep과 같다
-local function step(n, dt: number, camX: number, at: number?, force: boolean, camY: number?, snowOn: boolean?, xmasOn: boolean?)
-	snowStep(n, dt, camX, camY or 26, snowOn == true, xmasOn == true)
+local function step(n, dt: number, camX: number, at: number?, force: boolean, camY: number?, snowOn: boolean?, xmasOn: boolean?, seolOn: boolean?)
+	snowStep(n, dt, camX, camY or 26, snowOn == true, xmasOn == true, seolOn == true)
 	local rng = n.rng
 	for _, tm in n.timers do
 		tm.wait -= dt
-		if tm.wait <= 0 and tm.q.xmas and not xmasOn then
-			tm.wait = R(rng, tm.q.every) -- 산타의 썰매 = 크리스마스 동안만(2026-11-28)
+		if tm.wait <= 0 and ((tm.q.xmas and not xmasOn) or (tm.q.seol and not seolOn)) then
+			tm.wait = R(rng, tm.q.every) -- 산타의 썰매 = 크리스마스 동안만(2026-11-28) · 방패연 = 설날 대축제 동안만(2026-12-23)
 		elseif tm.wait <= 0 then
 			tm.wait = R(rng, tm.q.every)
 			local live = 0
@@ -400,7 +406,7 @@ function Ambient.update(dt: number)
 			step(n, 0.1, camX, nil, false)
 		end
 	end
-	step(n, math.min(dt, 0.1), camX, at, Ambient.forceShow, n.view.camY, Ambient.snowOn(), Ambient.xmasOn())
+	step(n, math.min(dt, 0.1), camX, at, Ambient.forceShow, n.view.camY, Ambient.snowOn(), Ambient.xmasOn(), Ambient.seolOn())
 	if n.showStarted and Ambient.onShow then
 		Ambient.onShow(SHOW.say)
 	end

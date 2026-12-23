@@ -1563,6 +1563,12 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 			for _, q in require(game:GetService("ReplicatedStorage").shared.lune.data["winter.generated"]).event.titles or {} do
 				winterTitle[q.id] = true
 			end
+			for _, q in require(game:GetService("ReplicatedStorage").shared.lune.data["seol.generated"]).folk.titles do -- (민속놀이의 칭호 넷 — 2026-12-23 S846: 같은 까닭)
+				winterTitle[q.id] = true
+			end
+			for _, q in require(game:GetService("ReplicatedStorage").shared.lune.data["yut.generated"]).titles or {} do -- (윷놀이의 칭호 둘 — 윷놀이가 「설날 대축제」에서 다시 열려 목록에 들어왔다)
+				winterTitle[q.id] = true
+			end
 			for _, t in TitlesMod.LIST do
 				if winterTitle[t.id] then
 					continue

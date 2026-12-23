@@ -17,6 +17,7 @@ local Bag = require(lune.sim.bag)
 local Format = require(lune.ui.format)
 local Ui = require(script.Parent.ui)
 local Sprite = require(script.Parent.Parent.sprite)
+local FolkTab = require(script.Parent.folkTab) -- 「놀이」 탭(민속놀이 — 「설날 대축제」 동안만 · 2026-12-23 S846)
 local WinterScene = require(script.Parent.winterScene) -- (그림 띠 · 펫을 세우는 틀 — 이벤트 창 · 카운트다운 창과 같은 판, 2026-11-28)
 
 local WinterWindow = {}
@@ -27,7 +28,19 @@ local S = D.layout
 local L = D.look
 local TABS = { "journey", "burn", "snow", "shop", "pass", "more" } -- (2026-12-01 「매주」 = 겨울 내내 — 맨 끝에) -- (2026-11-27 「여정」을 맨 앞에 — 처음 여는 사람이 할 일부터 본다)
 WinterWindow.TABS = TABS
-WinterWindow.tab = "journey" -- 고른 탭(창을 닫았다 열어도 남는다)
+-- 그 축제의 탭 줄(2026-12-23 S846): 둘째 축제 「설날 대축제」는 「놀이」가 맨 앞
+function WinterWindow.tabsOf(phase: number): { string }
+	if phase < 2 then
+		return TABS
+	end
+	local out = { "folk" }
+	for _, id in TABS do
+		table.insert(out, id)
+	end
+	return out
+end
+WinterWindow.tab = nil :: string? -- 고른 탭(창을 닫았다 열어도 남는다 · 아직 고르지 않았으면 그 축제의 맨 앞 탭)
+WinterWindow.shopSec = nil :: string? -- 상점에서 고른 칸("seol" 설날 장터 · "snow" 눈꽃 상점 — 둘째 축제부터 둘로 나뉜다)
 WinterWindow.phase = nil :: number? -- 「패스」 · 「매주」 탭에서 보는 차수(nil = 지금 차수 · 지난 차수의 남은 보상을 볼 때만 그 수 — 2026-12-01 밤: 1차 · 2차)
 WinterWindow.chapter = nil -- 여정에서 고른 장(없으면 아직 다 받지 않은 첫 장)
 WinterWindow.burnSel = nil -- 버닝에서 눌러 본 마디의 레벨(아래 칸에 그 보상의 글 — 없으면 다음 보상)
@@ -49,6 +62,13 @@ function WinterWindow.missionState(v, id: string): string
 		return "done"
 	end
 	return "wait"
+end
+
+-- 창의 제목(windows.luau가 묻는다): 둘째 축제 동안은 그 축제의 이름 「설날 대축제」(2026-12-23 S846 — 그 전에는 「눈꽃 달밤」)
+function WinterWindow.title(): string?
+	local n = Winter.phaseOf(Winter.clock())
+	local PD = D.pass.phases and D.pass.phases[n]
+	return if n >= 2 and PD then PD.fest else nil
 end
 
 function WinterWindow.size()
@@ -121,6 +141,7 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 	local drawn = {} -- 지금 그려 둔 것의 바탕(같으면 다시 그리지 않는다 — 내 상태가 올 때마다 지우고 그리면 밀어 둔 목록이 맨 위로 돌아간다)
 	local scroller: ScrollingFrame? = nil -- 지금 탭의 밀어 보는 목록(다시 그릴 때 밀어 둔 자리를 지킨다)
 	local pageSprites = {}
+	local folkPage = nil -- 「놀이」 탭의 그림(장마다 folkPage.step)
 	local t0 = os.clock()
 	local K = L.head
 	local TOP = WinterWindow.top()
@@ -148,6 +169,7 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 	headRoot.ClipsDescendants = true
 	local head: Frame = nil :: any -- (축제가 바뀌면 이 속 틀을 지우고 새로)
 	local scene, subText, purseBack, purse, endText
+	local purse2Back, purse2 -- 둘째 재화(엽전 — 2026-12-23 S846)의 판
 	local headPart = 0
 	local function drawHead(n: number)
 		headPart = n
@@ -165,11 +187,18 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 		WinterWindow.headTitle = title -- (시험 202가 읽는다)
 		local to = PD.to or D.to
 		endText = Format.fill(W.till, { m = to[2], d = to[3] })
-		subText = Ui.text(head, endText, 14, K.subY, 170, { color = hex(L.sub) })
+		subText = Ui.text(head, endText, 14, K.subY, 170, { color = hex(PL.sub or L.sub) })
 		purseBack = Ui.box(head, 12, K.purseY - 2, 96, 18, hex(L.titleShade))
 		purseBack.BackgroundTransparency = 0.35
 		Ui.smallIcon(head, D.coin.id, 13, K.purseY - 2)
 		purse = Ui.text(head, "", 33, K.purseY + 2, 72, { color = hex(L.purse) })
+		purse2Back, purse2 = nil, nil
+		if D.coin2 and n >= D.coin2.phase then -- 「설날 대축제」: 엽전도 곁에(자리는 눈꽃의 글 뒤 — refresh)
+			purse2Back = Ui.box(head, 96, K.purseY - 2, 60, 18, hex(L.titleShade))
+			purse2Back.BackgroundTransparency = 0.35
+			Ui.smallIcon(purse2Back, D.coin2.id, 1, 0)
+			purse2 = Ui.text(purse2Back, "", 21, 4, 72, { color = hex(PL.purse or L.purse) })
+		end
 		scene.row(PL.parade or L.parade, L.paradeX, L.paradeGap * scene.ratio) -- 띠에 서는 펫(그 축제의 것 — 사이는 펫의 점으로 paradeGap)
 	end
 	WinterWindow.headPart = function()
@@ -179,20 +208,39 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 
 	-- ---------- 탭 줄 · 결과 줄 ----------
 	local tabs = {}
-	local tx = 2
 	local tabY = K.h + 4
-	for _, id in TABS do
-		local item = Ui.tab(body, W.tabs[id], tx, tabY, function()
-			if WinterWindow.tab ~= id then
-				WinterWindow.tab = id
-				note, asking = nil, nil
-				view.refresh()
-			end
-		end)
-		item.frame.Name = "Tab_" .. id
-		tabs[id] = item
-		tx += item.width + 16
+	local tabsFor = 0 -- 지금 그려 둔 탭 줄의 축제
+	local function tabNow(): string
+		local list = WinterWindow.tabsOf(headPart)
+		return if WinterWindow.tab and table.find(list, WinterWindow.tab) then WinterWindow.tab else list[1]
 	end
+	local function drawTabs()
+		tabsFor = headPart
+		for _, t in tabs do
+			t.frame:Destroy()
+		end
+		table.clear(tabs)
+		local list = WinterWindow.tabsOf(headPart)
+		local total = 0
+		for _, id in list do
+			total += Ui.measure(W.tabs[id])
+		end
+		local gap = math.clamp(math.floor((w - 4 - total) / math.max(1, #list - 1)), 6, 16) -- (탭이 일곱인 축제의 긴 말 — 사이를 좁힌다)
+		local tx = 2
+		for _, id in list do
+			local item = Ui.tab(body, W.tabs[id], tx, tabY, function()
+				if tabNow() ~= id then
+					WinterWindow.tab = id
+					note, asking = nil, nil
+					view.refresh()
+				end
+			end)
+			item.frame.Name = "Tab_" .. id
+			tabs[id] = item
+			tx += item.width + gap
+		end
+	end
+	drawTabs()
 	Ui.line(body, 0, TOP - 4, w)
 	local noteText = Ui.text(body, "", 0, TOP + BH + 2, w, { color = C.dim })
 
@@ -268,10 +316,21 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 		local J = Winter.JOURNEY
 		local G = L.journey
 		local jr = v.jr or { got = {}, done = {}, gift = {}, ready = 0 }
+		local chapters = {} -- 지금 보이는 장(「설날 나들이」는 둘째 축제부터 — 2026-12-23 S846)
+		for _, ch in J.chapters do
+			if ch.phase == nil or (v.phase or 1) >= ch.phase then
+				table.insert(chapters, ch)
+			end
+		end
+		local many = #chapters > 5 -- (장이 여섯이면 칸을 조금 낮춘다 — 아래의 안내 줄까지 한 화면에)
+		local chip, chipH, row1, row2 = G.chip, G.chipH, 3, 17
+		if many then
+			chip, chipH, row1, row2 = 30, 28, 2, 15
+		end
 		local sel = WinterWindow.chapter
-		if not sel or not J.chapters[sel] then
-			sel = #J.chapters
-			for i, ch in J.chapters do
+		if not sel or not chapters[sel] then
+			sel = #chapters
+			for i, ch in chapters do
 				if not table.find(jr.gift, ch.id) then
 					sel = i
 					break
@@ -279,8 +338,8 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 			end
 		end
 		-- 왼쪽: 장 다섯
-		for i, ch in J.chapters do
-			local y = (i - 1) * G.chip
+		for i, ch in chapters do
+			local y = (i - 1) * chip
 			local gifted = table.find(jr.gift, ch.id) ~= nil
 			local got, ready = 0, 0
 			for _, m in ch.missions do
@@ -291,17 +350,17 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 					ready += 1
 				end
 			end
-			local c = card(f, 0, y, G.listW, G.chipH, i == sel)
+			local c = card(f, 0, y, G.listW, chipH, i == sel)
 			c.Name = "Chapter_" .. ch.id
 			if i == sel then
-				Ui.box(c, 0, 0, 2, G.chipH, C.accent)
+				Ui.box(c, 0, 0, 2, chipH, C.accent)
 			end
 			-- (장의 번호는 숫자만 — 이름에 폭을 준다: 영문 「Snowfield Adventurer」가 「Ch.2」 곁에서 넘쳤다)
-			Ui.text(c, tostring(i), 6, 3, 8, { color = if gifted then C.green else hex(L.gold) })
-			Ui.text(c, ch.name, 16, 3, G.listW - 20, { color = if gifted then C.dim else C.text })
-			Ui.text(c, "Lv." .. ch.lv, 6, 17, 60, { color = C.off })
+			Ui.text(c, tostring(i), 6, row1, 8, { color = if gifted then C.green else hex(L.gold) })
+			Ui.text(c, ch.name, 16, row1, G.listW - 20, { color = if gifted then C.dim else C.text })
+			Ui.text(c, if ch.lv == "" then W.anyLv else "Lv." .. ch.lv, 6, row2, 70, { color = C.off })
 			local right = if gifted then W.missionGot elseif ready > 0 then Format.fill(W.readyN, { n = ready }) else Format.fill(W.count, { n = got, max = #ch.missions })
-			Ui.text(c, right, G.listW - 56, 17, 52, { align = "right", color = if gifted then C.green elseif ready > 0 then C.accent else C.dim })
+			Ui.text(c, right, G.listW - 56, row2, 52, { align = "right", color = if gifted then C.green elseif ready > 0 then C.accent else C.dim })
 			local hit = Ui.hit(c)
 			hit.Activated:Connect(function()
 				if WinterWindow.chapter ~= i then
@@ -312,9 +371,9 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 			end)
 		end
 		-- (2026-11-30: 모두 받는 「받기」 단추를 없앴다 — 다 한 미션의 줄을 눌러 그것 하나만 · 그 장의 미션을 모두 받았으면 여기에 「장 보상 받기」)
-		local by = #J.chapters * G.chip + 4
+		local by = #chapters * chip + 4
 		do
-			local chS = J.chapters[sel]
+			local chS = chapters[sel]
 			local allGot = true -- 그 장의 미션을 모두 받았나(서버 sim/winter.luau chapterAll과 같은 셈)
 			for _, m in chS.missions do
 				if WinterWindow.missionState(v, m.id) ~= "got" then
@@ -331,7 +390,7 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 			end
 		end
 		-- 오른쪽 위: 고른 장의 보상 그림
-		local ch = J.chapters[sel]
+		local ch = chapters[sel]
 		local rx = G.listW + 8
 		local rw = w - rx
 		local gifted = table.find(jr.gift, ch.id) ~= nil
@@ -559,8 +618,8 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 		-- ① 이번 주의 테마
 		local a = card(list, 0, HEAD + GAP, cw, H1, mv.ready > 0)
 		Ui.text(a, Format.fill(MW.head, { n = mv.n, name = th.name }), 8, 5, 190, { font = "body", color = hex(L.gold) })
-		Ui.text(a, Format.fill(MW.stamps, { n = (mv.phases and mv.phases[cur] and mv.phases[cur].stamps) or mv.stamps, max = MD.phaseWeeks or #MD.themes }), cw - 128, 8, 120, { align = "right", color = C.dim })
-		Ui.text(a, Format.fill(MW.bonus, { what = if th.bonus.snow then Format.fill(MW.bonusSnow, { n = th.bonus.snow }) else Winter.buffText(th.bonus) }), 8, 24, cw - 16, { color = C.accent })
+		Ui.text(a, Format.fill(MW.stamps, { n = (mv.phases and mv.phases[cur] and mv.phases[cur].stamps) or mv.stamps, max = More.weeksOf(cur) }), cw - 128, 8, 120, { align = "right", color = C.dim })
+		Ui.text(a, Format.fill(MW.bonus, { what = if th.bonus.yeop then Format.fill(MW.bonusYeop, { n = th.bonus.yeop }) elseif th.bonus.snow then Format.fill(MW.bonusSnow, { n = th.bonus.snow }) else Winter.buffText(th.bonus) }), 8, 24, cw - 16, { color = C.accent })
 		local allDone = true
 		for i, m in th.missions do
 			local have = math.min(m.n, mv.c[m.what] or 0)
@@ -575,7 +634,8 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 		for _, r in zone.weeks[math.clamp(mv.n, 1, #zone.weeks)] or {} do
 			table.insert(names, zone.names[r] or r)
 		end
-		Ui.text(a, Format.fill(MW.zone, { where = if #names > 0 then table.concat(names, " · ") else MW.zoneAll, per = zone.per, coin = zone.coin * (th.bonus.snow or 1), n = mv.zg, cap = zone.cap }), 8, 84, cw - 16, { color = C.dim, lines = 2, line = 12 })
+		local yeop = zone.coin2From ~= nil and mv.n >= zone.coin2From -- 「설날 대축제」의 사냥터는 엽전을 준다(2026-12-23 S846)
+		Ui.text(a, Format.fill(if yeop then MW.zone2 else MW.zone, { where = if #names > 0 then table.concat(names, " · ") else MW.zoneAll, per = zone.per, coin = zone.coin * ((if yeop then th.bonus.yeop else th.bonus.snow) or 1), n = mv.zg, cap = zone.cap }), 8, 84, cw - 16, { color = C.dim, lines = 2, line = 12 })
 		Ui.text(a, MW.stampNote, 8, 110, cw - 124, { color = C.dim, font = "small", lines = 2, line = 12 }) -- 안내: 도장은 그 주 안에
 		local stamp = Ui.button(a, if mv.stamped then MW.stampDone else MW.stampTake, cw - 108, H1 - 24, 100, function()
 			act("stamp")
@@ -598,22 +658,24 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 			bt.frame.Name = "MoreStamps_" .. g.at
 			bt:setEnabled(not got and pv.stamps >= g.at)
 		end
-		-- ③ 모두 함께 눈사람
+		-- ③ 모두 함께 눈사람 · (둘째 축제) 달집 — 그 축제의 합과 받은 단계(pv.total · pv.sm)
 		y += H2 + GAP
 		local c = card(list, 0, y, cw, H3)
-		local goals = MD.snowman.goals
-		local stage = More.snowStage(mv.total)
+		local dal = ph >= 2 and MD.daljip ~= nil
+		local goals = More.together(ph).goals
+		local total = pv.total or mv.total
+		local stage = More.snowStage(total, ph)
 		local nextGoal = goals[math.min(#goals, stage + 1)]
-		Ui.text(c, Format.fill(MW.snowman, { n = mv.total, max = nextGoal }), 8, 5, cw - 16, { font = "body", color = hex(L.gold) })
-		Ui.text(c, MW.snowmanLine, 8, 22, cw - 16, small)
+		Ui.text(c, Format.fill(if dal then MW.daljip else MW.snowman, { n = total, max = nextGoal }), 8, 5, cw - 16, { font = "body", color = hex(L.gold) })
+		Ui.text(c, if dal then MW.daljipLine else MW.snowmanLine, 8, 22, cw - 16, small)
 		local bar = Ui.bar(c, 8, 36, cw - 16, 6, C.accent, C.panel2)
-		bar:set(math.clamp(mv.total / nextGoal, 0, 1))
+		bar:set(math.clamp(total / nextGoal, 0, 1))
 		local sw = math.floor((cw - 16 - 4 * 4) / #goals)
 		for i = 1, #goals do
-			local got = has(mv.sm, i)
-			local can = not got and mv.total >= goals[i]
+			local got = has(pv.sm or mv.sm, i)
+			local can = not got and total >= goals[i]
 			local bt = Ui.button(c, if got then MW.got else Format.fill(MW.snowmanStage, { n = i }), 8 + (i - 1) * (sw + 4), H3 - 24, sw, function()
-				act("snowman", i)
+				act("snowman", arg(i))
 			end, { h = 18, font = "small", main = can })
 			bt.frame.Name = "MoreSnow_" .. i
 			bt:setEnabled(can)
@@ -639,10 +701,10 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 		-- ⑤ 눈꽃 달력
 		y += H4 + GAP
 		local e = card(list, 0, y, cw, H5)
-		Ui.text(e, Format.fill(MW.cal, { part = phDef.cal or "", n = pv.cal, max = MD.cal.n }), 8, 5, cw - 130, { font = "body", color = hex(L.gold) })
+		Ui.text(e, Format.fill(MW.cal, { part = phDef.cal or "", n = pv.cal, max = More.calN(ph) }), 8, 5, cw - 130, { font = "body", color = hex(L.gold) })
 		Ui.text(e, MW.calLine, 8, 22, cw - 130, small)
 		local cb = Ui.bar(e, 8, 38, cw - 130, 6, C.accent, C.panel2)
-		cb:set(math.clamp(pv.cal / MD.cal.n, 0, 1))
+		cb:set(math.clamp(pv.cal / More.calN(ph), 0, 1))
 		local left = pv.cal - pv.cg
 		local cal = Ui.button(e, Format.fill(MW.calTake, { n = left }), cw - 112, H5 - 26, 104, function()
 			act("cal", arg(nil))
@@ -653,17 +715,41 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 
 	-- ---------- 눈꽃 상점 ----------
 	--  칸 넷씩: 그림(펫 · 탈것은 움직이는 그림) · 이름 · 값(눈꽃) · 한도 · 「구매」
-	local function buildShop(f: Frame, v, me, have: number)
+	--  2026-12-23 S846: 둘째 축제부터 칸 둘 — 「설날 장터」(엽전 · 설날의 펫 · 탈것 · 꾸밈) · 「눈꽃 상점」(눈꽃 — 그 전의 것 + 둘째 축제의 꾸밈 셋). 위의 두 단추로 바꾼다
+	local function buildShop(f: Frame, v, me, have: number, have2: number)
+		local phase = v.phase or 1
+		local two = D.coin2 ~= nil and phase >= D.coin2.phase
+		local sec = if two then WinterWindow.shopSec or "seol" else "snow"
+		local items = {}
+		for _, item in D.shop do
+			if (item.phase == nil or phase >= item.phase) and (item.cur == "coin2") == (sec == "seol") then
+				table.insert(items, item)
+			end
+		end
+		local topH = 0
+		if two then
+			topH = 26
+			local bw = 104
+			for i, e in { { "seol", W.shopSeol }, { "snow", W.shopSnow } } do
+				local b = Ui.button(f, e[2], (i - 1) * (bw + 6), 0, bw, function()
+					if (WinterWindow.shopSec or "seol") ~= e[1] then
+						WinterWindow.shopSec = e[1]
+						view.refresh()
+					end
+				end, { h = 20, font = "small", main = sec == e[1] })
+				b.frame.Name = "Shop_" .. e[1]
+			end
+		end
 		local cash = ctx.cash and ctx.cash()
 		local cols, gap = 4, 6
 		local cw = math.floor((w - S.scrollW - 4 - gap * (cols - 1)) / cols)
 		local chh = 128 -- (그림 · 이름 두 줄 · 값 · 한도 · 「구매」 — 106이면 한도 글이 단추에 겹쳤고, 영문 이름은 한 줄에 들지 않았다, 크게 보고)
-		local rows = math.ceil(#D.shop / cols)
-		local list = Ui.scroll(f, 0, 0, w, BH, rows * (chh + gap), S.scrollW)
+		local rows = math.ceil(#items / cols)
+		local list = Ui.scroll(f, 0, topH, w, BH - topH, rows * (chh + gap), S.scrollW)
 		list.Name = "Shop"
 		scroller = list
 		local level = (me and me.level) or 1
-		for i, item in D.shop do
+		for i, item in items do
 			local cx, cy = ((i - 1) % cols) * (cw + gap), math.floor((i - 1) / cols) * (chh + gap)
 			local owned, n, lim = WinterWindow.owned(item, me, cash, v)
 			local c = card(list, cx, cy, cw, chh)
@@ -697,7 +783,7 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 				else ""
 			local price = Format.short(item.cost)
 			local pw = 18 + Ui.measure(price) + 2
-			Ui.smallIcon(c, D.coin.id, math.floor((cw - pw) / 2), 76)
+			Ui.smallIcon(c, Winter.coinOf(item), math.floor((cw - pw) / 2), 76)
 			Ui.text(c, price, math.floor((cw - pw) / 2) + 19, 81, pw, { color = hex(L.gold) })
 			if owned then
 				Ui.text(c, under, 4, chh - 17, cw - 8, { align = "center", color = C.green })
@@ -709,7 +795,7 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 					act("buy", item.id)
 				end, { h = 16 })
 				buy.frame.Name = "Buy_" .. item.id
-				buy:setEnabled(have >= item.cost)
+				buy:setEnabled((if item.cur == "coin2" then have2 else have) >= item.cost)
 			end
 		end
 	end
@@ -879,12 +965,19 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 		local s = if okS and typeof(absW) == "number" and absW > 0 then absW / (w - labW) else 1
 		track.CanvasPosition = Vector2.new(math.floor(mark * s + 0.5), 0)
 		-- 이번 주 미션(두 줄로)
-		local my = ty + 14 + rowH * 2 + 20
+		local missions = {} -- 그 축제의 미션(「민속놀이 5판」은 둘째 축제만 — 2026-12-23 S846)
+		for _, m in P.missions do
+			if m.phase == nil or m.phase == pn then
+				table.insert(missions, m)
+			end
+		end
+		local tight = #missions > 6 -- (네 줄이면 사이를 좁힌다 — 아래의 결과 줄에 닿지 않게)
+		local my = ty + 14 + rowH * 2 + (if tight then 14 else 20)
 		Ui.text(f, W.missions, 0, my, w, { color = hex(L.gold) })
 		local half = math.floor(w / 2)
 		local colW = half - 14 -- (두 줄 사이 14점 — 붙여 두니 오른쪽 줄의 이름이 왼쪽 점수 뒤에 이어 보였다, 크게 보고)
-		for i, m in P.missions do
-			local x, y = ((i - 1) % 2) * (half + 7), my + 14 + math.floor((i - 1) / 2) * 13
+		for i, m in missions do
+			local x, y = ((i - 1) % 2) * (half + 7), my + (if tight then 13 else 14) + math.floor((i - 1) / 2) * (if tight then 12 else 13)
 			local hv = math.min(m.n, p.c[m.what] or 0)
 			local done = hv >= m.n
 			Ui.text(f, Format.fill(m.name, { n = m.n }), x, y, colW - 62, { color = if done then C.green else C.text }) -- (이름 144점 — 영문 「Monsters of my level ×2000」이 든다)
@@ -898,6 +991,9 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 	RunService:BindToRenderStep(BIND, Enum.RenderPriority.Last.Value, function()
 		local t = os.clock() - t0
 		scene.step(t) -- 띠의 눈 · 펫
+		if folkPage then
+			folkPage.step(t) -- 「놀이」 탭의 그림
+		end
 		for _, it in pageSprites do
 			if it.sp.label.Parent then
 				it.sp:set("idle", Sprite.frameAt(it.sp.char, "idle", t + it.phase, false), it.x, it.y, 1, it.scale)
@@ -913,14 +1009,24 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 		local me = ctx.me and ctx.me()
 		local bag = ctx.bag and ctx.bag()
 		local have = if bag then Bag.countIn(bag, D.coin.id) else 0
-		for id, t in tabs do
-			t:setOn(id == WinterWindow.tab)
-		end
+		local have2 = if bag and D.coin2 then Bag.countIn(bag, D.coin2.id) else 0
 		if v and v.passNow and v.passNow ~= headPart then
 			drawHead(v.passNow) -- 축제가 바뀌었다(관리자의 미리 보기 날짜 · 창을 연 채 날이 넘어감)
 		end
+		if tabsFor ~= headPart then
+			drawTabs()
+		end
+		local tab = tabNow()
+		for id, t in tabs do
+			t:setOn(id == tab)
+		end
 		purse:set(Format.short(have))
 		purseBack.Size = UDim2.fromOffset(28 + (purse:size()), 18) -- (가진 눈꽃의 판 = 그림 + 글의 폭)
+		if purse2 then
+			purse2:set(Format.short(have2))
+			purse2Back.Position = UDim2.fromOffset(12 + 28 + (purse:size()) + 6, K.purseY - 2)
+			purse2Back.Size = UDim2.fromOffset(28 + (purse2:size()), 18)
+		end
 		if v and v.left then
 			-- D-n = 그 축제가 끝나는 날까지(2026-12-01 밤 2 — 그 전: 이벤트 전체의 끝)
 			local left = v.left
@@ -936,14 +1042,16 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 		noteText:set(note or "")
 		noteText:color(noteTone or C.dim)
 		local cash = ctx.cash and ctx.cash()
+		local folk = if tab == "folk" and ctx.folk then ctx.folk() else nil
 		local level = me and me.level
 		local titles = me and me.titles and #me.titles
-		if holder and drawn.v == v and drawn.tab == WinterWindow.tab and drawn.ask == asking and drawn.have == have and drawn.level == level and drawn.cash == cash and drawn.titles == titles and drawn.phase == WinterWindow.phase and drawn.chapter == WinterWindow.chapter and drawn.sel == WinterWindow.burnSel then
+		if holder and drawn.v == v and drawn.tab == tab and drawn.folk == folk and drawn.folkSel == FolkTab.sel and drawn.sec == WinterWindow.shopSec and drawn.have2 == have2 and drawn.ask == asking and drawn.have == have and drawn.level == level and drawn.cash == cash and drawn.titles == titles and drawn.phase == WinterWindow.phase and drawn.chapter == WinterWindow.chapter and drawn.sel == WinterWindow.burnSel then
 			return -- 바뀐 것이 없다
 		end
-		local keep = if scroller and drawn.tab == WinterWindow.tab then scroller.CanvasPosition else nil
-		drawn = { v = v, tab = WinterWindow.tab, ask = asking, have = have, level = level, cash = cash, titles = titles, chapter = WinterWindow.chapter, sel = WinterWindow.burnSel, phase = WinterWindow.phase }
+		local keep = if scroller and drawn.tab == tab and drawn.sec == WinterWindow.shopSec then scroller.CanvasPosition else nil
+		drawn = { v = v, tab = tab, folk = folk, folkSel = FolkTab.sel, sec = WinterWindow.shopSec, have2 = have2, ask = asking, have = have, level = level, cash = cash, titles = titles, chapter = WinterWindow.chapter, sel = WinterWindow.burnSel, phase = WinterWindow.phase }
 		scroller = nil
+		folkPage = nil
 		for _, it in pageSprites do
 			it.sp:destroy()
 		end
@@ -952,39 +1060,49 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 			holder:Destroy()
 			holder = nil
 		end
-		local f = Ui.group(body, 0, TOP, w, BH, "Page_" .. WinterWindow.tab)
+		local f = Ui.group(body, 0, TOP, w, BH, "Page_" .. tab)
 		holder = f
 		if not v then
 			return
 		elseif not v.on then
 			-- 끝난 뒤 며칠은 눈꽃 상점만 연다(2026-12-01 마무리 — sim/winterMore.luau More.shopOpen): 상점 탭은 그대로 · 그 밖의 탭에는 그 날짜를 알린다
-			if v.more and v.more.shop and WinterWindow.tab == "shop" then
-				buildShop(f, v, me, have)
+			if v.more and v.more.shop and tab == "shop" then
+				buildShop(f, v, me, have, have2)
 				return
 			end
 			local sd = if v.more and v.more.shop then os.date("!*t", v.more.shopEnd - 1 + D.tz * 3600) else nil
 			Ui.text(f, if sd then Format.fill(Winter.More.WORDS.shopOnly, { m = sd.month, d = sd.day }) else W.off, 0, 40, w, { align = "center", color = C.dim })
 			return
 		end
-		if WinterWindow.tab == "journey" then
+		if tab == "folk" then
+			folkPage = FolkTab.build(f, ctx, w, BH, function(text: string, tone: Color3?)
+				note, noteTone = text, tone
+			end, function()
+				view.refresh()
+			end)
+			folkPage.step(os.clock() - t0)
+		elseif tab == "journey" then
 			buildJourney(f, v)
-		elseif WinterWindow.tab == "more" then
+		elseif tab == "more" then
 			buildMore(f, v)
-		elseif WinterWindow.tab == "burn" then
+		elseif tab == "burn" then
 			buildBurn(f, v, me)
-		elseif WinterWindow.tab == "snow" then
+		elseif tab == "snow" then
 			buildSnow(f, v)
-		elseif WinterWindow.tab == "shop" then
-			buildShop(f, v, me, have)
+		elseif tab == "shop" then
+			buildShop(f, v, me, have, have2)
 		else
 			buildPass(f, v)
 		end
-		if keep and scroller and WinterWindow.tab ~= "pass" then
+		if keep and scroller and tab ~= "pass" then
 			scroller.CanvasPosition = keep
 		end
 	end
 	if ctx.winterFetch then
 		ctx.winterFetch() -- 열 때 서버의 지금 판을 받아 온다(받으면 다시 그린다)
+	end
+	if ctx.folkFetch and headPart >= 2 then
+		ctx.folkFetch(FolkTab.sel) -- 민속놀이의 판(오늘 · 내 최고 · 전체 순위 — 2026-12-23 S846)
 	end
 	if ctx.cashFetch then
 		ctx.cashFetch() -- 가진 탈것 · 펫 · 스킨 · 루나(계정의 것)

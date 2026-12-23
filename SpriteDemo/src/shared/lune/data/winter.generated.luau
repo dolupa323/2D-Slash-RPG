@@ -63,8 +63,9 @@ return {
 		name = "눈꽃 달밤",
 		tz = 9,
 		from = { 2026, 12, 3 },
-		to = { 2027, 1, 27 },
+		to = { 2027, 2, 10 },
 		coin = { id = "etc_snow" },
+		coin2 = { id = "etc_yeop", phase = 2 },
 		burn = {
 			from = 10,
 			to = 150,
@@ -215,6 +216,34 @@ return {
 		},
 		boss = { normal = 100, hard = 200, pile = 20 },
 		shop = {
+			{ id = "sl_mount", kind = "mount", ride = "mount_sl_ram", cost = 2200, phase = 2, cur = "coin2" },
+			{ id = "sl_mount2", kind = "mount", ride = "mount_sl_kite", cost = 1800, phase = 2, cur = "coin2" },
+			{ id = "sl_pet", kind = "pet", ride = "pet_sl_tiger", cost = 1200, phase = 2, cur = "coin2" },
+			{ id = "sl_dskin", kind = "dskin", dskin = "dsk_yeop", cost = 900, phase = 2, cur = "coin2" },
+			{ id = "sl_ntag", kind = "ntag", ntag = "ntag_bok", cost = 700, phase = 2, cur = "coin2" },
+			{ id = "sl_bubble", kind = "bubble", bubble = "bub_bangpae", cost = 600, phase = 2, cur = "coin2" },
+			{ id = "sl_title", kind = "title", title = "seolstyle", cost = 500, phase = 2, cur = "coin2" },
+			{ id = "sl_title2", kind = "title", title = "yeoprich", cost = 300, phase = 2, cur = "coin2" },
+			{ id = "sl_yunseul", kind = "goods", goods = "yunseul", n = 1, cost = 150, limit = 3, per = "week", phase = 2, cur = "coin2" },
+			{ id = "sl_exp", kind = "goods", goods = "bm_exp_nt", n = 1, cost = 50, limit = 10, per = "week", phase = 2, cur = "coin2" },
+			{ id = "sl_drop", kind = "goods", goods = "bm_drop", n = 1, cost = 60, limit = 5, per = "week", phase = 2, cur = "coin2" },
+			{
+				id = "sl_dust",
+				kind = "dust",
+				cost = 120,
+				limit = 3,
+				per = "day",
+				phase = 2,
+				cur = "coin2",
+				roll = {
+					{ x = 0.1, w = 40, say = "dustSmall" },
+					{ x = 0.25, w = 25 },
+					{ x = 0.5, w = 17 },
+					{ x = 1, w = 10 },
+					{ x = 2, w = 6, say = "dustBig" },
+					{ x = 5, w = 2, say = "dustJackpot", big = true },
+				},
+			},
 			{ id = "mount", kind = "mount", ride = "mount_boar_frost", cost = 1500 },
 			{ id = "pet", kind = "pet", ride = "pet_puff_snow", cost = 1200 },
 			{ id = "pet2", kind = "pet", ride = "pet_bat_snow", cost = 1000 },
@@ -225,6 +254,9 @@ return {
 			{ id = "dskin2", kind = "dskin", dskin = "dsk_snowman", cost = 900 },
 			{ id = "bubble", kind = "bubble", bubble = "bub_snow", cost = 600 },
 			{ id = "ntag", kind = "ntag", ntag = "ntag_snow", cost = 700 },
+			{ id = "dskin3", kind = "dskin", dskin = "dsk_blizzard", cost = 1500, phase = 2 },
+			{ id = "ntag2", kind = "ntag", ntag = "ntag_aurora", cost = 1000, phase = 2 },
+			{ id = "bubble2", kind = "bubble", bubble = "bub_aurora", cost = 900, phase = 2 },
 			{ id = "title", kind = "title", title = "snowpicker", cost = 300 },
 			{ id = "title2", kind = "title", title = "snowstyle", cost = 500 },
 			{
@@ -298,6 +330,7 @@ return {
 				{ id = "kill1", what = "kill", n = 500, pts = 100, name = "내 레벨의 몬스터 {n}마리" },
 				{ id = "kill2", what = "kill", n = 1000, pts = 50, name = "내 레벨의 몬스터 {n}마리" },
 				{ id = "kill3", what = "kill", n = 2000, pts = 100, name = "내 레벨의 몬스터 {n}마리" },
+				{ id = "folk", what = "folk", n = 5, pts = 100, phase = 2, name = "민속놀이 {n}판" },
 			},
 			phases = {
 				{
@@ -442,27 +475,25 @@ return {
 				},
 				{
 					id = "p2",
-					name = "오로라 패스",
-					fest = "오로라 새해",
-					rank = "오로라 등급",
-					cal = "새해 달력",
-					line = "오로라 패스 · 오로라 등급 · 새해 달력 · 새해 주간",
+					name = "설날 패스",
+					fest = "설날 대축제",
+					rank = "복 등급",
+					cal = "설날 달력",
+					line = "민속놀이 · 설날 장터 · 설날 패스 · 설날 달력",
 					look = {
 						sky = {
-							{ "#0c1628", 0, 20 },
-							{ "#10203a", 20, 16 },
-							{ "#152a48", 36, 14 },
-							{ "#1a3454", 50, 12 },
-							{ "#203e60", 62, 10 },
+							{ "#1a1434", 0, 20 },
+							{ "#2a1c4a", 20, 16 },
+							{ "#40265a", 36, 14 },
+							{ "#5c3260", 50, 12 },
+							{ "#7c4262", 62, 10 },
 						},
-						aurora = {
-							{ y = 6, amp = 4, period = 120, top = 2, drop = 16, color = "#5fd6a8", fade = 0.45, fadeDrop = 0.8, from = 180, to = 404 },
-							{ y = 15, amp = 3, period = 85, top = 2, drop = 11, color = "#8a9cf0", fade = 0.5, fadeDrop = 0.82, from = 226, to = 398 },
-						},
-						parade = { "pet_puff_snow", "pet_bud_snow", "pet_snowman", "pet_star_snow" },
+						parade = { "pet_sl_lamb", "amb_fk_lamp", "pet_sl_magpie", "pet_sl_tiger" },
+						sub = "#ffd9b0",
+						purse = "#ffe08a",
 					},
 					from = { 2026, 12, 31 },
-					to = { 2027, 1, 27 },
+					to = { 2027, 2, 10 },
 					free = {
 						{
 							{ k = "potion", n = 20 },
@@ -471,7 +502,7 @@ return {
 							{ k = "item", id = "scroll_return", n = 3 },
 						},
 						{
-							{ k = "coin", n = 50 },
+							{ k = "item", id = "etc_yeop", n = 50 },
 						},
 						{
 							{ k = "item", id = "bm_exp_nt", n = 1 },
@@ -486,13 +517,13 @@ return {
 							{ k = "item", id = "scroll_return", n = 3 },
 						},
 						{
-							{ k = "coin", n = 50 },
+							{ k = "item", id = "etc_yeop", n = 50 },
 						},
 						{
 							{ k = "item", id = "bm_exp_nt", n = 1 },
 						},
 						{
-							{ k = "coin", n = 300 },
+							{ k = "item", id = "etc_yeop", n = 300 },
 						},
 						{
 							{ k = "potion", n = 20 },
@@ -501,7 +532,7 @@ return {
 							{ k = "item", id = "scroll_return", n = 3 },
 						},
 						{
-							{ k = "coin", n = 50 },
+							{ k = "item", id = "etc_yeop", n = 50 },
 						},
 						{
 							{ k = "item", id = "bm_exp_nt", n = 1 },
@@ -516,7 +547,7 @@ return {
 							{ k = "item", id = "scroll_return", n = 3 },
 						},
 						{
-							{ k = "bubble", id = "bub_aurora" },
+							{ k = "bubble", id = "bub_seol" },
 						},
 						{
 							{ k = "item", id = "bm_exp_nt", n = 1 },
@@ -528,7 +559,7 @@ return {
 					},
 					paid = {
 						{
-							{ k = "coin", n = 100 },
+							{ k = "item", id = "etc_yeop", n = 100 },
 						},
 						{
 							{ k = "box", id = "dustBox", n = 1 },
@@ -543,7 +574,7 @@ return {
 							{ k = "box", id = "dustBox", n = 5 },
 						},
 						{
-							{ k = "coin", n = 100 },
+							{ k = "item", id = "etc_yeop", n = 100 },
 						},
 						{
 							{ k = "box", id = "dustBox", n = 1 },
@@ -558,7 +589,7 @@ return {
 							{ k = "item", id = "bm_exp", n = 5 },
 						},
 						{
-							{ k = "coin", n = 100 },
+							{ k = "item", id = "etc_yeop", n = 100 },
 						},
 						{
 							{ k = "box", id = "dustBox", n = 1 },
@@ -573,19 +604,19 @@ return {
 							{ k = "box", id = "dustBox", n = 3 },
 						},
 						{
-							{ k = "coin", n = 100 },
+							{ k = "item", id = "etc_yeop", n = 100 },
 						},
 						{
 							{ k = "item", id = "ticket_star17", n = 1 },
 						},
 						{
-							{ k = "ntag", id = "ntag_aurora" },
+							{ k = "ntag", id = "ntag_seol" },
 						},
 						{
 							{ k = "item", id = "bm_exp", n = 2 },
 						},
 						{
-							{ k = "dskin", id = "dsk_blizzard" },
+							{ k = "dskin", id = "dsk_saekdong" },
 						},
 					},
 					big = { 5, 10, 15, 17, 18, 20 },
@@ -837,6 +868,73 @@ return {
 						},
 					},
 				},
+				{
+					id = "c6",
+					phase = 2,
+					name = "설날 나들이",
+					lv = "",
+					give = {
+						{ k = "title", id = "seoltrip" },
+						{ k = "pet", id = "pet_sl_magpie" },
+					},
+					missions = {
+						{
+							id = "fk_jegi",
+							k = "folk",
+							id2 = "jegi",
+							name = "「제기차기」 한 판 하기",
+							give = {
+								{ k = "item", id = "etc_yeop", n = 60 },
+							},
+						},
+						{
+							id = "fk_kite",
+							k = "folk",
+							id2 = "kite",
+							name = "「연날리기」 한 판 하기",
+							give = {
+								{ k = "item", id = "etc_yeop", n = 60 },
+							},
+						},
+						{
+							id = "fk_tuho",
+							k = "folk",
+							id2 = "tuho",
+							name = "「투호」 한 판 하기",
+							give = {
+								{ k = "item", id = "etc_yeop", n = 60 },
+							},
+						},
+						{
+							id = "fk_neol",
+							k = "folk",
+							id2 = "neol",
+							name = "「널뛰기」 한 판 하기",
+							give = {
+								{ k = "item", id = "etc_yeop", n = 60 },
+							},
+						},
+						{
+							id = "fk_yut",
+							k = "folk",
+							id2 = "yut",
+							name = "「윷놀이」 한 판 끝까지 두기",
+							give = {
+								{ k = "item", id = "etc_yeop", n = 80 },
+							},
+						},
+						{
+							id = "fk_n20",
+							k = "folkn",
+							n = 20,
+							name = "민속놀이 모두 합쳐 20판",
+							give = {
+								{ k = "item", id = "etc_yeop", n = 200 },
+								{ k = "item", id = "yunseul", n = 1 },
+							},
+						},
+					},
+				},
 			},
 		},
 		more = {
@@ -893,6 +991,16 @@ return {
 				},
 				{
 					id = "w6",
+					name = "민속놀이 주간",
+					bonus = { xp = 5 },
+					missions = {
+						{ what = "folk", n = 10 },
+						{ what = "daily", n = 5 },
+						{ what = "kill", n = 2000 },
+					},
+				},
+				{
+					id = "w7",
 					name = "달가루 주간",
 					bonus = { dust = 20 },
 					missions = {
@@ -902,23 +1010,33 @@ return {
 					},
 				},
 				{
-					id = "w7",
-					name = "함께 주간",
+					id = "w8",
+					name = "윷놀이 주간",
 					bonus = { boss = 5 },
 					missions = {
-						{ what = "snow", n = 50 },
+						{ what = "yut", n = 3 },
 						{ what = "boss", n = 1 },
 						{ what = "daily", n = 7 },
 					},
 				},
 				{
-					id = "w8",
-					name = "피날레 주간",
-					bonus = { snow = 2 },
+					id = "w9",
+					name = "까치 주간",
+					bonus = { xp = 10 },
 					missions = {
+						{ what = "folk", n = 15 },
+						{ what = "dungeon", n = 5 },
 						{ what = "kill", n = 3000 },
-						{ what = "boss", n = 2 },
-						{ what = "daily", n = 7 },
+					},
+				},
+				{
+					id = "w10",
+					name = "설날 주간",
+					bonus = { snow = 2, yeop = 2 },
+					missions = {
+						{ what = "folk", n = 8 },
+						{ what = "day", n = 4 },
+						{ what = "kill", n = 2027 },
 					},
 				},
 			},
@@ -926,7 +1044,12 @@ return {
 				{ k = "coin", n = 200 },
 				{ k = "item", id = "bm_exp_nt", n = 1 },
 			},
+			stamp2 = {
+				{ k = "item", id = "etc_yeop", n = 200 },
+				{ k = "item", id = "bm_exp_nt", n = 1 },
+			},
 			phaseWeeks = 4,
+			phaseOf = { 1, 1, 1, 1, 2, 2, 2, 2, 2, 2 },
 			stamps = {
 				{
 					{
@@ -956,14 +1079,14 @@ return {
 					{
 						at = 1,
 						give = {
-							{ k = "coin", n = 150 },
+							{ k = "item", id = "etc_yeop", n = 150 },
 							{ k = "item", id = "bm_exp_nt", n = 1 },
 						},
 					},
 					{
 						at = 2,
 						give = {
-							{ k = "coin", n = 300 },
+							{ k = "item", id = "etc_yeop", n = 300 },
 							{ k = "item", id = "yunseul", n = 1 },
 						},
 					},
@@ -988,10 +1111,38 @@ return {
 					{ "r4", "r5" },
 					{ "r1", "r6" },
 					{ "r2", "r7" },
-					{ "r3", "r4" },
+					{ "r3", "r8" },
+					{ "r4", "r9" },
+					{ "r5", "r6" },
 					{  },
 				},
+				coin2From = 5,
 				names = { r1 = "초승 고개", r2 = "수정 숲", r3 = "땅속 화롯골", r4 = "만월성", r5 = "윤슬 호수", r6 = "백석 도성", r7 = "태엽 고원", r8 = "얼음 산맥", r9 = "은모래 사막", r10 = "구름 군도", r11 = "단풍 계곡" },
+			},
+			daljip = {
+				key = "daljip_seol27",
+				goals = { 500, 1500, 3500, 7000, 12000 },
+				gifts = {
+					{
+						{ k = "item", id = "etc_yeop", n = 100 },
+					},
+					{
+						{ k = "item", id = "etc_yeop", n = 150 },
+						{ k = "item", id = "bm_exp_nt", n = 1 },
+					},
+					{
+						{ k = "item", id = "etc_yeop", n = 200 },
+						{ k = "item", id = "yunseul", n = 1 },
+					},
+					{
+						{ k = "item", id = "etc_yeop", n = 300 },
+						{ k = "item", id = "bm_exp_nt", n = 2 },
+					},
+					{
+						{ k = "item", id = "etc_yeop", n = 500 },
+						{ k = "item", id = "yunseul", n = 2 },
+					},
+				},
 			},
 			snowman = {
 				key = "snowman_winter26",
@@ -1071,42 +1222,42 @@ return {
 					{
 						{
 							id = "u1",
-							name = "새벽별",
+							name = "까치 소식",
 							at = 300,
 							give = {
-								{ k = "coin", n = 50 },
+								{ k = "item", id = "etc_yeop", n = 50 },
 							},
 						},
 						{
 							id = "u2",
-							name = "여명",
+							name = "색동옷",
 							at = 600,
 							give = {
-								{ k = "coin", n = 100 },
+								{ k = "item", id = "etc_yeop", n = 100 },
 								{ k = "item", id = "bm_exp_nt", n = 1 },
 							},
 						},
 						{
 							id = "u3",
-							name = "극광",
+							name = "복주머니",
 							at = 1000,
 							give = {
-								{ k = "coin", n = 150 },
+								{ k = "item", id = "etc_yeop", n = 150 },
 								{ k = "item", id = "yunseul", n = 1 },
 							},
 						},
 						{
 							id = "u4",
-							name = "오로라",
+							name = "보름달",
 							at = 1400,
 							give = {
-								{ k = "coin", n = 200 },
+								{ k = "item", id = "etc_yeop", n = 200 },
 								{ k = "box", id = "dustBox", n = 2 },
 							},
 						},
 						{
 							id = "u5",
-							name = "새해의 빛",
+							name = "새해의 복",
 							at = 1800,
 							give = {
 								{ k = "title", id = "aurorapeak" },
@@ -1118,8 +1269,12 @@ return {
 			},
 			cal = {
 				n = 14,
+				ns = { 14, 20 },
 				each = {
 					{ k = "coin", n = 30 },
+				},
+				each2 = {
+					{ k = "item", id = "etc_yeop", n = 25 },
 				},
 				big = {
 					{
@@ -1135,8 +1290,12 @@ return {
 							{ k = "box", id = "dustBox", n = 3 },
 						},
 						["14"] = {
-							{ k = "coin", n = 500 },
+							{ k = "item", id = "etc_yeop", n = 200 },
 							{ k = "item", id = "bm_drop", n = 3 },
+						},
+						["20"] = {
+							{ k = "item", id = "etc_yeop", n = 500 },
+							{ k = "item", id = "yunseul", n = 3 },
 						},
 					},
 				},
@@ -1147,8 +1306,9 @@ return {
 				head = "{n}주차 · {name}",
 				bonus = "이번 주의 덤 — {what}",
 				bonusSnow = "눈꽃 {n}배",
+				bonusYeop = "눈꽃 · 엽전 {n}배",
 				left = "{d}일 {h}시간 뒤 다음 주",
-				mission = { kill = "내 레벨의 몬스터 {n}마리", daily = "일일 의뢰 {n}개", dungeon = "던전 {n}번", rift = "수정 틈 토벌 {n}번", boss = "주간 보스 {n}번", snow = "마을에서 눈덩이 {n}번 던지기", day = "{n}일 접속" },
+				mission = { kill = "내 레벨의 몬스터 {n}마리", daily = "일일 의뢰 {n}개", dungeon = "던전 {n}번", rift = "수정 틈 토벌 {n}번", boss = "주간 보스 {n}번", folk = "민속놀이 {n}판", yut = "윷놀이 {n}판 끝까지 두기", snow = "마을에서 눈덩이 {n}번 던지기", day = "{n}일 접속" },
 				stampTake = "도장 받기",
 				stampGot = "도장을 받았다",
 				stampNot = "이번 주의 미션 셋을 다 해야 한다",
@@ -1161,6 +1321,10 @@ return {
 				zone = "눈꽃 사냥터 — {where} · 내 레벨의 몬스터 {per}마리마다 눈꽃 {coin}({n}/{cap})",
 				zoneAll = "모든 지역",
 				zoneGot = "눈꽃 사냥터 — 눈꽃 +{n}",
+				zone2 = "엽전 사냥터 — {where} · 내 레벨의 몬스터 {per}마리마다 엽전 {coin}({n}/{cap})",
+				zoneGot2 = "엽전 사냥터 — 엽전 +{n}",
+				daljip = "모두 함께 달집 — {n} / {max}",
+				daljipLine = "모든 서버의 민속놀이가 모여 달집이 높아진다 · 단계마다 모두에게 선물",
 				snowman = "모두 함께 눈사람 — {n} / {max}",
 				snowmanLine = "모든 서버의 「눈 치우기」가 모여 눈사람이 자란다 · 단계마다 모두에게 선물",
 				snowmanStage = "{n}단계",
@@ -1194,6 +1358,14 @@ return {
 			{ id = "firstfest" },
 			{ id = "aurorakeeper" },
 			{ id = "aurorapeak" },
+			{ id = "seoltrip" },
+			{ id = "seolbok" },
+			{ id = "seolstyle" },
+			{ id = "yeoprich" },
+			{ id = "fkjegi" },
+			{ id = "fkkite" },
+			{ id = "fktuho" },
+			{ id = "fkneol" },
 			{ id = "snowfight" },
 			{ id = "merryxmas" },
 			{ id = "xmracer" },
@@ -1286,7 +1458,7 @@ return {
 			chapterGot = "장 보상을 받았다",
 			burnName = "달빛 버닝",
 			burnNext = "다음 보상 · Lv.{n}",
-			tabs = { journey = "여정", more = "매주", burn = "버닝", snow = "치우기", shop = "상점", pass = "패스" },
+			tabs = { folk = "놀이", journey = "여정", more = "매주", burn = "버닝", snow = "치우기", shop = "상점", pass = "패스" },
 			journeyHead = "눈꽃 여정 — 게임을 밟아 가며 받는 보상",
 			journeyHint = "레벨 · 전직 · 각성은 이벤트 동안 오른 것만 센다 · 계정에 한 번씩",
 			chapter = "{n}장 「{name}」 · Lv.{range}",
@@ -1364,6 +1536,11 @@ return {
 			dayOut = "내일 다시",
 			weekOut = "목요일에 다시",
 			short = "눈꽃이 모자란다({have}/{n})",
+			short2 = "엽전이 모자란다({have}/{n})",
+			shopSeol = "설날 장터",
+			shopSnow = "눈꽃 상점",
+			anyLv = "누구나",
+			soon = "그 축제가 열리면 살 수 있다",
 			once = "이미 가진 것이다",
 			dayFull = "오늘은 다 샀다 — 한국 시각 0시에 다시",
 			weekFull = "이번 주는 다 샀다 — 목요일 0시에 다시",
@@ -1517,7 +1694,7 @@ return {
 		},
 		race = {
 			from = { 2026, 12, 8 },
-			to = { 2027, 1, 27 },
+			to = { 2027, 2, 10 },
 			hz = 60,
 			zoom = 1.2,
 			view = { 320, 180 },
@@ -1657,7 +1834,7 @@ return {
 				id = "winter",
 				win = "winter",
 				name = "눈꽃 달밤",
-				line = "눈꽃 상점만 열려 있다 — 못 쓴 눈꽃을 쓰세요",
+				line = "상점만 열려 있다 — 못 쓴 눈꽃 · 엽전을 쓰세요",
 				tone = "snow",
 				icon = "etc_snow",
 				art = "pets",
@@ -1669,14 +1846,14 @@ return {
 						to = { 2026, 12, 30 },
 					},
 					{
-						name = "오로라 새해",
+						name = "설날 대축제",
 						from = { 2026, 12, 31 },
-						to = { 2027, 1, 27 },
+						to = { 2027, 2, 10 },
 					},
 					{
-						name = "눈꽃 상점만",
-						from = { 2027, 1, 28 },
-						to = { 2027, 1, 31 },
+						name = "상점만",
+						from = { 2027, 2, 11 },
+						to = { 2027, 2, 14 },
 					},
 				},
 				faces = {
@@ -1687,10 +1864,11 @@ return {
 						pets = { "pet_star_snow", "pet_fox_snow" },
 					},
 					{
-						name = "오로라 새해",
-						line = "오로라 패스 · 새해 주간 · 달빛 버닝 · 눈꽃 상점",
-						tone = "aurora",
-						pets = { "pet_puff_snow", "pet_snowman" },
+						name = "설날 대축제",
+						line = "민속놀이 · 설날 장터 · 설날 패스 · 달빛 버닝",
+						tone = "seol",
+						pets = { "pet_sl_lamb", "pet_sl_magpie" },
+						icon = "etc_yeop",
 					},
 				},
 			},
@@ -1707,7 +1885,7 @@ return {
 					{
 						name = "달리기",
 						from = { 2026, 12, 8 },
-						to = { 2027, 1, 27 },
+						to = { 2027, 2, 10 },
 					},
 				},
 			},
@@ -1725,6 +1903,23 @@ return {
 						name = "선물",
 						from = { 2026, 12, 24 },
 						to = { 2026, 12, 26 },
+					},
+				},
+			},
+			{
+				id = "seolday",
+				win = "seolday",
+				name = "설날",
+				line = "날마다 설날 선물 — 엽전 · 펫 「복양이」 · 칭호",
+				tone = "seolday",
+				icon = "fk_yut",
+				art = "pets",
+				pets = { "pet_sl_lamb", "pet_sl_tiger" },
+				spans = {
+					{
+						name = "선물",
+						from = { 2027, 2, 6 },
+						to = { 2027, 2, 9 },
 					},
 				},
 			},
@@ -1765,6 +1960,26 @@ return {
 				aurora = {
 					{ y = 6, amp = 4, period = 120, top = 2, drop = 16, color = "#5fd6a8", fade = 0.45, fadeDrop = 0.8, from = 180, to = 404 },
 					{ y = 15, amp = 3, period = 85, top = 2, drop = 11, color = "#8a9cf0", fade = 0.5, fadeDrop = 0.82, from = 226, to = 398 },
+				},
+			},
+			seol = {
+				edge = "#120c22",
+				sky = {
+					{ "#1a1434", 0, 20 },
+					{ "#2a1c4a", 20, 16 },
+					{ "#40265a", 36, 14 },
+					{ "#5c3260", 50, 12 },
+					{ "#7c4262", 62, 10 },
+				},
+			},
+			seolday = {
+				edge = "#2a0e14",
+				sky = {
+					{ "#3a1430", 0, 20 },
+					{ "#5a1e3a", 20, 16 },
+					{ "#7e2e40", 36, 14 },
+					{ "#a44a46", 50, 12 },
+					{ "#c8704e", 62, 10 },
 				},
 			},
 			xmas = {

@@ -123,8 +123,8 @@ function EventWindow.build(body: Frame, ctx, w: number, h: number)
 			stamps(f)
 		end
 		-- 그림 · 글(이름 = 큰 글씨에 그림자 — 「눈꽃 달밤」 창의 제목과 같은 꼴)
-		if e.icon and Ui.hasPic(e.icon) then
-			Ui.pic(f, e.icon, S.pic[1], S.pic[2])
+		if face.icon and Ui.hasPic(face.icon) then
+			Ui.pic(f, face.icon, S.pic[1], S.pic[2]) -- (그 축제의 그림 — 설날 대축제 = 엽전: 2026-12-23 S846)
 		end
 		local stateText = EventWindow.stateText(st)
 		local nameW = S.art - S.tx - 4 -- (오른쪽 그림 칸의 왼쪽까지)

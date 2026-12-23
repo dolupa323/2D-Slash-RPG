@@ -174,6 +174,12 @@ function Ops.bind(Net)
 			end,
 			fire = fire,
 			saveSoon = saveSoon,
+			done = function(t, humans: number) -- 한 판을 끝까지 두었다(2026-12-23 S846 「설날 대축제」의 엽전 — folkGame.luau)
+				local msg = require(script.Parent.folkGame).yutDone(t, humans, World.folkDeps())
+				if msg then
+					fire("Megaphone", t.player, msg)
+				end
+			end,
 			title = function(t, id: string) -- 이긴 판 수의 칭호(design/yut.js titles)
 				if t.hero and require(lune.sim.titles).give(t.hero, id) then
 					fire("TitleGot", t.player, { id })
@@ -193,6 +199,10 @@ function Ops.bind(Net)
 		local s = sessions[player]
 		if not s or not s.acct or not s.hero then
 			return nil
+		end
+		-- 「설날 대축제」 동안만 연다(2026-12-23 S846 — design/yut.js event): 끝난 뒤에는 새 판을 열거나 앉지 못한다(두던 판은 끝까지)
+		if require(lune.data["yut.generated"]).event and (action == "list" or action == "make" or action == "join") and not require(script.Parent.folkGame).open(s, World.folkDeps()) then
+			return { ok = false, msg = require(lune.sim.folk).WORDS.off, list = {} }
 		end
 		return require(script.Parent.yutGame).on(s, action, a, b, World.yutDeps())
 	end, World.session))
@@ -257,6 +267,79 @@ function Ops.bind(Net)
 			return nil
 		end
 		return require(script.Parent.raceGame).on(s, action, a, World.raceDeps())
+	end, World.session))
+	-- 민속놀이 · 설 연휴 선물(2026-12-23 S846 「설날 대축제」 — server folkGame.luau · 셈 sim/folk.luau · sim/seolday.luau · 수 공방 design/seol.js)
+	local folkDeps = nil
+	World.folkDeps = function()
+		if folkDeps then
+			return folkDeps
+		end
+		local FK = require(lune.sim.folk)
+		local base = World.raceDeps() -- (눈길 질주와 같은 것: 마을에서만 · 칭호 · 저장 · 이름)
+		local from = require(lune.data["seol.generated"]).from
+		local function board(game: string): string -- 놀이마다 순위판 하나(이벤트마다 이름: LuneFolk_<놀이>_<시작하는 날>)
+			return ("LuneFolk_%s_%04d%02d%02d"):format(game, from[1], from[2], from[3])
+		end
+		folkDeps = {
+			at = base.at, canRun = base.canRun, clock = base.clock, title = base.title, saveSoon = base.saveSoon, name = base.name, rankName = base.rankName,
+			give = function(t, n: number)
+				if Bag.give(t.hero, FK.COIN, n) then
+					sendBag(t)
+					return true
+				end
+				return false
+			end,
+			journey = World.winterJourney,
+			together = function(n: number)
+				require(script.Parent.snowTogether).add(n, 2)
+			end,
+			rankRaise = function(game: string, uid: number, score: number, name: string): boolean
+				return Store.raceRaise(board(game), uid, score, name)
+			end,
+			rankTop = function(game: string, n: number)
+				return Store.raceTop(board(game), n)
+			end,
+		}
+		return folkDeps
+	end
+	--  "view"(a = 고른 놀이) · "start"(a = 놀이) → { ok, msg?, id, game, seed, view } · "end"(a = { id, n, log }) → { ok, msg?, res, view } / "day" = 설 연휴의 판 · "dayTake" = 받기 → { ok, msg?, day, cash? }
+	Net.OnServer("Folk", Analytics.wrap("Folk", function(player, action: string, a: any)
+		local s = sessions[player]
+		if not s or not s.acct or not s.hero or not s.cid then
+			return nil
+		end
+		s.acct.wn = s.acct.wn or require(lune.sim.winter).new()
+		if action ~= "day" and action ~= "dayTake" then
+			local r = require(script.Parent.folkGame).on(s, action, a, World.folkDeps())
+			if r and r.ok and action == "end" then
+				Analytics.custom(s, "FolkEnd", r.res.score, r.res.game)
+				sendSelf(s)
+			end
+			return r
+		end
+		local Day = require(lune.sim.seolday)
+		local wn, h = s.acct.wn, s.hero
+		local now = Day.nowOf(wn)
+		local ok, msg = false, nil
+		if action == "dayTake" then
+			local n, bad, titles = Day.claim(wn, s.acct, h, now, Cash.bandOf(Cash.topLevel(s.acct, h.level)))
+			ok = n > 0
+			msg = if n > 0 then Day.WORDS.done elseif bad == "off" then Day.WORDS.off elseif bad == "none" then Day.WORDS.none else Day.WORDS.full
+			if n > 0 then
+				s.dirty = true
+				saveSoon(s)
+				sendBag(s)
+				if #titles > 0 then
+					fire("TitleGot", s.player, titles)
+					markName(s)
+					task.defer(sendWho, s.scene)
+				end
+				sendSelf(s)
+				Analytics.custom(s, "SeolDayClaim", n, "")
+			end
+		end
+		return { ok = ok, msg = msg, day = Day.view(wn, now),
+			cash = if ok then Cash.view(s.acct, World.now, s.passes, h.level, CashServer.prices(), CashServer.stocks(), s.hero) else nil }
 	end, World.session))
 	-- 병아리 지원(2026-12-05 S649 — sim/chick.luau · 공방 design/chick.js): "view" = 판 · "take" a = 레벨(성장 보상 한 칸 — 병아리 캐릭터로만) · "att" a = 칸(출석 한 칸 — 병아리 캐릭터로만 · 2026-12-06 S656)
 	--  → { ok, msg, view, cash?(펫 · 이름표가 들어 있으면 가진 것) }. 받지 않는 계정이면 view = nil

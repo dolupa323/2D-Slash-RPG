@@ -106,7 +106,7 @@ for _, m in RIDE.mounts do
 	local size = CHARS.chars[m.id].size
 	-- (2026-11-25: the imugi is drawn at its own size 1 - the user: the design as it is, a little smaller; every other mount is drawn larger)
 	-- (2026-12-19 S804: Lv.200 달빛 그리폰 금 · 은 · 동도 도트 그대로의 크기 — 91 x 66점으로 서리 비룡만큼 커서 · 사용자가 본 시험 탭 · gif의 크기)
-	if m.id == "mount_serpent" or WINTER_NEW[m.id] or string.find(m.id, "^mount_top200_griffin") then
+	if m.id == "mount_serpent" or WINTER_NEW[m.id] or string.find(m.id, "^mount_top200_griffin") or string.find(m.id, "^mount_sl_") then -- (설날의 둘 — 2026-12-23 S846)
 		eq(size, 1, m.id .. ": drawn at the dots' own size")
 	else
 		expect(size ~= nil and size > 1, m.id .. ": 탈것은 원래보다 크게 그린다")

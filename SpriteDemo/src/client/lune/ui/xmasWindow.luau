@@ -43,14 +43,54 @@ function XmasWindow.size()
 	return L.w, L.headH + 8 + L.cardH + 8 + XmasWindow.RAIDH + 8 + Ui.M.button + 4 + Ui.M.small
 end
 
--- 칸의 상태 글 · 색
-function XmasWindow.state(g): (string, Color3)
+-- 칸의 상태 글 · 색(words = 그 창의 글 — 없으면 크리스마스)
+function XmasWindow.state(g, words: any?): (string, Color3)
+	local T = words or W
 	if g.got then
-		return W.got, C.green
+		return T.got, C.green
 	elseif g.open then
-		return W.take, hex(LOOK.gold)
+		return T.take, hex(LOOK.gold)
 	end
-	return Format.fill(W.wait, { m = g.day[2], d = g.day[3] }), C.dim
+	return Format.fill(T.wait, { m = g.day[2], d = g.day[3] }), C.dim
+end
+
+-- 날마다의 선물 칸들을 그린다(크리스마스 · 설 연휴 ui/seolWindow.luau가 같이 쓴다 — 2026-12-23 S846). opt = { h = 칸 높이, gap = 사이, words, pics = 한 칸의 그림 수 }
+function XmasWindow.drawGifts(f: Frame, gifts, w: number, opt)
+	local T, cardH, gap = opt.words, opt.h, opt.gap
+	local n = #gifts
+	local cw = math.floor((w - gap * (n - 1)) / math.max(1, n))
+	for i, g in gifts do
+		local x = (i - 1) * (cw + gap)
+		local stateText, tone = XmasWindow.state(g, T)
+		local hot = g.open and not g.got
+		local edge = Ui.box(f, x, 0, cw, cardH, if hot then hex(LOOK.gold) else C.line)
+		edge.Name = "Gift_" .. g.id
+		Ui.box(edge, 1, 1, cw - 2, cardH - 2, hex(if hot then LOOK.chipHot else LOOK.chip))
+		Ui.text(edge, Format.fill(T.day, { m = g.day[2], d = g.day[3] }), 0, 6, cw, { align = "center", color = if hot then hex(LOOK.gold) else C.dim })
+		Ui.text(edge, g.name, 4, 20, cw - 8, { align = "center", font = "body", color = if g.got then C.dim else C.text })
+		-- 보상의 그림(넷까지 — 한 줄 가운데 · 2026-11-28: 두 줄이면 둘째 줄이 보상 글과 겹쳤다) · 수
+		local parts = {}
+		for _, r in g.give do
+			local icon = Winter.partIcon(r)
+			if icon and Ui.hasPic(icon) and #parts < (opt.pics or XmasWindow.MAXPICS) then
+				table.insert(parts, { icon = icon, n = if r.n and r.n > 1 then Format.short(r.n) else "" })
+			end
+		end
+		local rowW = #parts * 28 - 4
+		for k, p in parts do
+			local px = math.floor((cw - rowW) / 2) + (k - 1) * 28
+			local py = XmasWindow.PICY
+			local pic = Ui.pic(edge, p.icon, px, py)
+			if g.got then
+				pic.ImageTransparency = 0.6
+			end
+			if p.n ~= "" then
+				Ui.text(edge, p.n, px, py + 14, 26, { align = "right", outline = true })
+			end
+		end
+		Ui.text(edge, Winter.giftText(g.give), 4, XmasWindow.GIFTY, cw - 8, { align = "center", color = C.dim, lines = 4, line = 11 })
+		Ui.text(edge, stateText, 0, cardH - 14, cw, { align = "center", color = tone })
+	end
 end
 
 function XmasWindow.build(body: Frame, ctx, w: number, _h: number)
@@ -143,40 +183,7 @@ function XmasWindow.build(body: Frame, ctx, w: number, _h: number)
 			return
 		end
 		dLeft:set(if v.on then Format.fill(Winter.WORDS.dLeft, { n = math.ceil(v.left / 86400) }) else W.off) -- (「D-2」 — 「눈꽃 달밤」 창의 말)
-		local n = #v.gifts
-		local cw = math.floor((w - L.gap * (n - 1)) / math.max(1, n))
-		for i, g in v.gifts do
-			local x = (i - 1) * (cw + L.gap)
-			local stateText, tone = XmasWindow.state(g)
-			local hot = g.open and not g.got
-			local edge = Ui.box(f, x, 0, cw, L.cardH, if hot then hex(LOOK.gold) else C.line)
-			edge.Name = "Gift_" .. g.id
-			Ui.box(edge, 1, 1, cw - 2, L.cardH - 2, hex(if hot then LOOK.chipHot else LOOK.chip))
-			Ui.text(edge, Format.fill(W.day, { m = g.day[2], d = g.day[3] }), 0, 6, cw, { align = "center", color = if hot then hex(LOOK.gold) else C.dim })
-			Ui.text(edge, g.name, 4, 20, cw - 8, { align = "center", font = "body", color = if g.got then C.dim else C.text })
-			-- 보상의 그림(넷까지 — 한 줄 가운데 · 2026-11-28: 두 줄이면 둘째 줄이 보상 글과 겹쳤다) · 수
-			local parts = {}
-			for _, r in g.give do
-				local icon = Winter.partIcon(r)
-				if icon and Ui.hasPic(icon) and #parts < XmasWindow.MAXPICS then
-					table.insert(parts, { icon = icon, n = if r.n and r.n > 1 then Format.short(r.n) else "" })
-				end
-			end
-			local rowW = #parts * 28 - 4
-			for k, p in parts do
-				local px = math.floor((cw - rowW) / 2) + (k - 1) * 28
-				local py = XmasWindow.PICY
-				local pic = Ui.pic(edge, p.icon, px, py)
-				if g.got then
-					pic.ImageTransparency = 0.6
-				end
-				if p.n ~= "" then
-					Ui.text(edge, p.n, px, py + 14, 26, { align = "right", outline = true })
-				end
-			end
-			Ui.text(edge, Winter.giftText(g.give), 4, XmasWindow.GIFTY, cw - 8, { align = "center", color = C.dim, lines = 4, line = 11 })
-			Ui.text(edge, stateText, 0, L.cardH - 14, cw, { align = "center", color = tone })
-		end
+		XmasWindow.drawGifts(f, v.gifts, w, { h = L.cardH, gap = L.gap, words = W })
 		take:setEnabled(v.ready > 0)
 		if v.raid then
 			raidMine:set(Format.fill(RW.mine, { n = v.raid.n, d = v.raid.d, k = math.min(v.raid.k, v.raid.s), s = v.raid.s }))

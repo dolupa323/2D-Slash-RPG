@@ -13,6 +13,7 @@ local Format = require(lune.ui.format)
 local Net = require(lune.net.net)
 local Yut = require(lune.sim.yut)
 local Ui = require(script.Parent.ui)
+local Music = require(script.Parent.Parent.music) -- 윷가락 · 말의 소리(2026-12-23 S846 「설날 대축제」)
 
 local D = Yut.D
 local W = D.words
@@ -612,8 +613,10 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 			tell(ev)
 			if ev.kind == "throw" then
 				anim = { kind = "throw", t0 = os.clock(), ev = ev }
+				Music.sfx("yt_throw")
 			elseif ev.kind == "move" and old and typeof(ev.path) == "table" and #ev.path > 0 then
 				anim = { kind = "move", t0 = os.clock(), ev = ev, old = old }
+				Music.sfx(if ev.catch and #ev.catch > 0 then "yt_catch" else "yt_move")
 			end
 		end
 		view.paint()

@@ -523,7 +523,7 @@ end
 --  그때 내리지 않는다) · 대쉬가 없는 탈것(할로윈 늑대 · 쿠폰의 떠도는 책)이면 false → 전처럼 내리고 그 직업의 대쉬
 state.rideDashTry = function(): boolean
 	local body = state.body
-	if not (state.ride and state.ride:riding()) or not body or body.climb ~= nil or state.skill or state.dead or state.busy or require(script.Parent.raceView).active() then -- (루돌프 레이싱 동안은 탄 채 대쉬도 없다 — 2026-12-08 S680)
+	if not (state.ride and state.ride:riding()) or not body or body.climb ~= nil or state.skill or state.dead or state.busy or require(script.Parent.raceView).covering() then -- (루돌프 레이싱 동안은 탄 채 대쉬도 없다 — 2026-12-08 S680)
 		return false
 	end
 	local m = RideView.MOUNT[state.ride.rideId]
@@ -1312,7 +1312,7 @@ end
 local function actKind(x: number, y: number): string?
 	if state.dead then
 		return nil
-	elseif require(script.Parent.raceView).active() then
+	elseif require(script.Parent.raceView).covering() then
 		return nil -- 루돌프 레이싱(2026-12-09 S686 혼자 달리기): 달리는 판이 화면을 덮은 동안은 할 일이 없다
 	elseif require(script.Parent.runeView).ready(x, y) then
 		return "rune"
@@ -1356,7 +1356,7 @@ end
 --  hudOnly = 스킬 칸(화면 아래 줄)을 숨기는가 · 「기술을 배웠다」를 알리는가만 볼 때: 매크로 확인은 빼고 새 캐릭터의 잠금만(2026-11-07 — 매크로 확인이 떠 있는 동안 스킬 칸이 사라졌다가
 --   확인을 끝내도 다음 내 상태가 올 때까지 돌아오지 않았다: 사용자 "매크로 확인 떠서 하고나서 스킬버튼 누르면 스킬창 안뜨는 버그")
 local function skillsLocked(hudOnly: boolean?): boolean
-	if not hudOnly and require(script.Parent.raceView).active() then
+	if not hudOnly and require(script.Parent.raceView).covering() then
 		-- 눈길 질주(2026-12-09 S686 혼자 달리기): 달리는 판이 화면을 덮은 동안은 기술을 쓰지 않는다.
 		--  스킬 칸 · 폰의 기술 단추는 숨기지 않는다(hudOnly 제외 — 2026-12-09 S696 사용자 "질주 플레이하고나서 아예 스킬아이콘이 날아가거나 버튼이 날아가는경우가잇어":
 		--  달리는 동안 내 상태가 오면(판 끝의 눈꽃 등) 스킬 칸이 숨었고 판을 닫아도 다음 내 상태가 올 때까지 돌아오지 않았다 · 달리는 판(RaceView.Z 40)이 화면 틀(10)을 덮으니 숨길 까닭이 없다)
@@ -1773,7 +1773,7 @@ local function step()
 		return
 	end
 	-- 루돌프 레이싱(2026-12-09 S686 혼자 달리기 — raceView.luau): 달리는 판이 화면을 덮은 동안 캐릭터는 그 자리에 서 있고 게임의 키는 모두 버린다(기술 · 물약 · 창 · 줍기 · 문 — 키는 달리는 판만 받는다)
-	if require(script.Parent.raceView).active() then
+	if require(script.Parent.raceView).covering() then
 		Input.flush()
 		P.step(scene, body, { mx = 0, calm = true }, STEP)
 		return
@@ -2923,6 +2923,7 @@ local function draw(dt: number)
 	end
 	require(script.Parent.windView).update(dt, state.body) -- 바람(2026-12-09 S698)
 	require(script.Parent.raceView).update(dt) -- 루돌프 레이싱(2026-12-09 S686 혼자 달리기): 달리는 판(셈 · 그림 · 화면 틀)
+	require(script.Parent.folkView).update(dt) -- 민속놀이의 판(2026-12-23 S846 「설날 대축제」)
 	-- 주민의 혼잣말(2026-10-14 — 머리 위 말풍선은 이것만): 가까이(IDLE.near) 있는 주민이 IDLE.gap초마다 한 줄. 한 번에 한 명 · 대화창이 떠 있으면 쉰다
 	--  장면(퀘스트 연출)이 도는 동안도 쉰다(2026-10-29 제보 — 장의 제목 「제3장 · … / 제4편 · …」 띠 위에 주민의 말풍선이 먼저 보였다)
 	if state.view and not Talk.npc and not Talk.saying() and not CineView.active() then
@@ -4050,6 +4051,7 @@ function Boot.start()
 	end)
 	Windows.register("winter", require(script.Parent.ui.winterWindow)) -- 겨울 이벤트 「눈꽃 달밤」(이벤트 창의 배너로 연다 — 2026-11-24 · 12월 3일부터)
 	Windows.register("xmas", require(script.Parent.ui.xmasWindow)) -- 크리스마스의 선물(이벤트 창의 배너로 연다 — 2026-11-28 · 12월 24일 ~ 26일)
+	Windows.register("seolday", require(script.Parent.ui.seolWindow)) -- 설 연휴의 선물(이벤트 창의 배너로 연다 — 2026-12-23 S846 · 2월 6일 ~ 9일)
 	Windows.register("race", require(script.Parent.ui.raceWindow)) -- 루돌프 레이싱(이벤트 창의 배너로 연다 — 2026-12-08 S680 · 12월 8일 ~ 1월 27일)
 	Windows.register("chick", require(script.Parent.ui.chickWindow)) -- 병아리 지원(이벤트 창의 배너로 연다 — 2026-12-05 · 병아리 지원을 받는 계정에게만 배너가 있다)
 	Windows.register("invite", require(script.Parent.ui.inviteWindow)) -- 달빛 동행(친구 초대 — 2026-12-18 S800 · 이벤트 창의 배너로 연다)
@@ -4437,6 +4439,42 @@ function Boot.start()
 		closed = function()
 			Input.flush() -- (판을 닫은 단추의 누름이 게임으로 새지 않게)
 			Hud.setLocked(skillsLocked(true)) -- (S696: 판을 닫으면 스킬 칸 · 폰의 기술 단추를 바로 맞춘다 — 다음 내 상태를 기다리지 않는다)
+		end,
+	})
+	require(script.Parent.folkView).init({ -- 민속놀이(제기차기 · 연날리기 · 투호 · 널뛰기 — 2026-12-23 S846 「설날 대축제」)
+		invoke = function(action: string, a: any)
+			local ok, res = pcall(Net.Invoke, "Folk", action, a)
+			if ok and res and res.view then
+				state.fk = res.view
+			end
+			return if ok then res else nil
+		end,
+		hero = function()
+			return { who = state.who, look = state.lookOf(state.me and state.me.look) }
+		end,
+		keys = function()
+			return { side = { Input.BIND.left, Input.BIND.right }, mid = { Input.BIND.jump, Input.BIND.up } }
+		end,
+		keyName = function(): string
+			local k = Input.BIND.jump
+			return if k then k.Name else "Space"
+		end,
+		touch = function(): boolean
+			return Touch.on == true
+		end,
+		closeWins = function()
+			for _, w in Windows.all() do
+				if Windows.isOpen(w.id) then
+					Windows.close(w.id)
+				end
+			end
+		end,
+		sfx = function(key: string)
+			Music.sfx(key)
+		end,
+		closed = function()
+			Input.flush() -- (판을 닫은 단추의 누름이 게임으로 새지 않게)
+			Hud.setLocked(skillsLocked(true))
 		end,
 	})
 	VoyageView.init(Hud.root)
@@ -5642,11 +5680,11 @@ function Boot.start()
 			end
 		end
 		-- 눈길 질주(2026-12-09 S693 Aether로 만든 곡): 판이 열린 동안은 질주의 곡 · 닫으면 그 장면의 곡으로
-		local racing = require(script.Parent.raceView).active()
+		local racing = require(script.Parent.raceView).covering()
 		if racing ~= (state.raceMusic == true) then
 			state.raceMusic = racing
 			if racing then
-				Music.play("bgm_snowdash")
+				Music.play(if require(script.Parent.folkView).active() then require(lune.sim.folk).DATA.music else "bgm_snowdash") -- (민속놀이의 곡 — 2026-12-23 S846)
 			elseif state.shopMusic then
 				Music.play("bgm_shop")
 			elseif state.sceneKey then
