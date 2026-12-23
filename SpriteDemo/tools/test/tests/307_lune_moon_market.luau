@@ -214,6 +214,7 @@ local function join(id: number, name: string)
 	s.scene = "town"
 	return p, s
 end
+M2.DATA.on = true -- (아래는 연 뒤의 시험 — 여는 스위치는 끝에서 따로 본다)
 local function set(s, luna: number, money: number)
 	s.acct.bm.luna, s.hero.money = luna, money
 end
@@ -412,4 +413,17 @@ do -- 다른 서버의 사람에게는 메시지로
 		end
 	end
 	expect(n == 20 and #published == 2, "다른 서버의 스무 사람에게 메시지 둘로 알린다")
+end
+
+do -- 닫아 두었을 때(2026-12-24 사용자: "비활성화해 접근불가능하게"): 요청을 직접 보내도 아무 일도 없다
+	M2.DATA.on = false
+	set(sa, 5000, 50 * UNIT)
+	local before, row0 = saves, json(boards.moon1)
+	for _, q in { { "view", true }, { "place", "b", 100, 5 }, { "place", "s", 100, 5 }, { "take" } } do
+		local r = call(a, q[1], q[2], q[3], q[4])
+		expect(r and r.ok == false and r.why == M2.WHY.off and r.view == nil and r.ord == nil, "닫혀 있으면 거절한다: " .. q[1])
+	end
+	expect(L(sa) == 5000 and sa.hero.money == 50 * UNIT and sa.acct.mm.ord == nil and saves == before and #boards.moon1.list == #row0.list, "루나 · 달돈 · 장부가 그대로다")
+	M2.DATA.on = true
+	expect(call(a, "view", true).ok, "스위치를 켜면 바로 열린다")
 end

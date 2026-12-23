@@ -95,6 +95,7 @@ local function server()
 	})
 	local sv = { World = req("ServerScriptService/server/lune/modules/world"), h = handlers, me = me }
 	req("ReplicatedStorage/shared/lune/data/moonmarket.generated").mineLog = 1000000 -- (수수료를 모두 세려고)
+	req("ReplicatedStorage/shared/lune/data/moonmarket.generated").on = true -- (연 뒤의 시험)
 	req("ReplicatedStorage/shared/lune/data/moonmarket.generated").perDay = 1000000
 	sv.World.start()
 	return sv

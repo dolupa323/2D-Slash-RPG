@@ -130,6 +130,9 @@ local function tellAll(fills)
 	end)
 end
 function Ops.listen()
+	if not D.on then
+		return
+	end
 	task.spawn(function()
 		pcall(function()
 			game:GetService("MessagingService"):SubscribeAsync(TOPIC, function(msg)
@@ -292,7 +295,9 @@ function Ops.onMoon(player, action: string, a: any, b: any, c: any)
 		out.today = M.todayCount(s.acct.mm, now)
 		return out
 	end
-	if s.guest then
+	if not D.on then -- 아직 열지 않았다(공방 design/moonMarket.js의 on — 2026-12-24): 화면에 길이 없지만 요청을 직접 보내도 거절한다
+		return { ok = false, why = WHY.off }
+	elseif s.guest then
 		return { ok = false, why = WHY.guest }
 	elseif s.shop or not Town.is(s.scene) then
 		return { ok = false, why = WHY.town }
@@ -349,7 +354,7 @@ end
 
 -- 캐릭터로 들어왔다: 조금 뒤에 받을 것이 있으면(이루어졌다 · 기간이 끝났다) 알린다. 맡긴 것이 없으면 아무것도 읽지 않는다
 function Ops.world.moonJoin(s)
-	if s.guest or not s.acct or not s.acct.mm or not s.acct.mm.ord or s.moonTold then
+	if not D.on or s.guest or not s.acct or not s.acct.mm or not s.acct.mm.ord or s.moonTold then
 		return
 	end
 	s.moonTold = true

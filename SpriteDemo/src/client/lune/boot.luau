@@ -4221,6 +4221,8 @@ function Boot.start()
 			CashShop.enter(state.shopCtx)
 		elseif id == "auction" and not Windows.isOpen("auction") and not Town.is(state.sceneKey) then
 			notice(Market.WHY.town)
+		elseif id == "moonmarket" and not require(lune.sim.moonMarket).DATA.on then
+			return -- (아직 열지 않았다 — 창도 등록하지 않았다)
 		elseif id == "moonmarket" and not Windows.isOpen("moonmarket") and not Town.is(state.sceneKey) then
 			notice(require(lune.sim.moonMarket).WHY.town) -- 달돈 마켓도 마을에서만(2026-12-23 S847)
 		else
@@ -4232,7 +4234,9 @@ function Boot.start()
 	Windows.register("dungeon", require(script.Parent.ui.dungeonWindow)) -- 던전(그 문 앞에서 ↑ — 2026-10-21 · 수정 거울숲)
 	Windows.register("weekly", require(script.Parent.ui.weeklyWindow)) -- 주간 보스(그 보스의 문 앞에서 ↑ — 2026-10-24)
 	Windows.register("auction", AuctionWindow) -- 경매장(메뉴 · Y — 메이플 옥션 방식. 은달 항구의 경매사 앞에서 ↑로도)
-	Windows.register("moonmarket", require(script.Parent.ui.moonMarketWindow)) -- 달돈 마켓(메뉴 「거래」 · 경매장 창의 단추 — 루나 ↔ 달돈: 2026-12-23 S847)
+	if require(lune.sim.moonMarket).DATA.on then -- (닫혀 있으면 등록하지 않는다: 메뉴의 칸 · 폰의 메뉴 · 키 설정의 목록은 등록된 창만 보인다 — 2026-12-24)
+		Windows.register("moonmarket", require(script.Parent.ui.moonMarketWindow))
+	end -- 달돈 마켓(메뉴 「거래」 · 경매장 창의 단추 — 루나 ↔ 달돈: 2026-12-23 S847)
 	Windows.register("bag", BagWindow)
 	Windows.register("equip", EquipWindow)
 	Windows.register("shop", ShopWindow)

@@ -819,9 +819,9 @@ function Ops.bind(d)
 			end
 			return nil
 		end,
-		openMoon = function() -- 경매장 창의 「달돈 마켓」 단추
+		openMoon = if require(lune.sim.moonMarket).DATA.on then function() -- 경매장 창의 「달돈 마켓」 단추(닫혀 있으면 nil — 단추가 없다)
 			Windows.open("moonmarket")
-		end,
+		end else nil,
 		-- 달돈 마켓(루나 ↔ 달돈 — 2026-12-23 S847): 서버에 부탁하고 답을 기다린다. 답의 루나를 달빛 상점이 보여 주는 수에도 적는다
 		moonMarket = function(action: string, a: any, b: any, c: any)
 			local ok, res = pcall(Net.Invoke, "MoonMarket", action, a, b, c)

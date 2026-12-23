@@ -2,6 +2,7 @@
 -- 달돈 마켓(dino-workshop/js/lune/design/moonMarket.js): unit = 한 묶음의 달돈(값은 묶음당 루나) · board = 장부의 이름 · fee = 파는 사람의 수수료 % · days = 걸어 두는 날 · win = 창의 크기 · words = 화면의 글.
 --  셈 = shared/lune/sim/moonMarket.luau · 서버 = modules/moonMarket.luau · 창 = ui/moonMarketWindow.luau
 return {
+	on = false,
 	unit = 10000000,
 	board = "moon1",
 	priceMin = 1,
