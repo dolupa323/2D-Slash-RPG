@@ -187,6 +187,9 @@ local function make(class: string, level: number, star)
 	uid += 1
 	local name = "레이드" .. uid
 	local p = { UserId = uid, Name = name, DisplayName = name, attrs = {}, SetAttribute = function(self, k, v) self.attrs[k] = v end, Kick = function() end }
+	if CLASSES.classes[class].hidden then -- 숨김 직업(궁수 — 가제: S845)은 관리자만 만든다 → 이 시험의 사람을 관리자로
+		req("ServerScriptService/server/lune/modules/admin").IDS[uid] = "test"
+	end
 	handlers.Ready(p)
 	local made = handlers.Chars(p, "create", name, class)
 	handlers.Chars(p, "enter", made.id)
@@ -295,6 +298,15 @@ local function kitOf(h)
 				table.insert(plan.attacks, id)
 			elseif def.type == "awaken" then
 				plan.awaken = id
+			end
+		end
+	end
+	-- 보스기가 따로 없는 직업(궁수 — 숨김 · 가제: 2026-12-23 S845 사용자 "한스킬만 계속쓰는데 … 점점 강화"): 남는 시간은 처음부터 받는 평타(다시 쓰기가 없는 1차의 공격기)로 채운다
+	if not plan.filler then
+		for id, lv in h.skills do
+			local def = COMBAT.cast[id]
+			if lv >= 1 and def and def.type == "attack" and def.job == 1 and def.cd == 0 then
+				plan.filler = id
 			end
 		end
 	end
@@ -1077,7 +1089,7 @@ local function fight(classes: { string }, mode: string, holds: { [string]: strin
 	end
 	for i, e in ps do
 		local h = e.s.hero
-		out.heroes[i] = { class = h.class, power = Hero.power(h), uses = hands[i].uses, filler = hands[i].plan.filler }
+		out.heroes[i] = { class = h.class, power = Hero.power(h), uses = hands[i].uses, filler = hands[i].plan.filler, attacks = hands[i].plan.attacks }
 		out.job = h.job
 		out.skills = table.clone(h.skills)
 	end
@@ -1104,7 +1116,11 @@ for _, mode in (if RAID_MODE then { RAID_MODE } elseif RAID_EXPERT and RAID_ONLY
 	result[mode] = { solo = {}, party = {} }
 	-- 혼자(제 버프만): 누르고 있는 기술은 짧게 · 길게 둘 다 재서 센 쪽을 파티에서 쓴다
 	local holds = {}
-	for _, class in CLASSES.order do
+	local soloList = table.clone(CLASSES.order)
+	if RAID_ONLY and CLASSES.classes[RAID_ONLY] and not table.find(soloList, RAID_ONLY) then
+		table.insert(soloList, RAID_ONLY) -- (LUNE_RAID_ONLY=bow — 숨김 직업도 혼자만은 잰다: 2026-12-23 S845)
+	end
+	for _, class in soloList do
 		if RAID_ONLY and class ~= RAID_ONLY then
 			continue -- (LUNE_RAID_ONLY — 그 직업 혼자만: 2026-11-04)
 		end
@@ -1118,7 +1134,14 @@ for _, mode in (if RAID_MODE then { RAID_MODE } elseif RAID_EXPERT and RAID_ONLY
 			if hold == "min" then
 				-- 누르고 있는 구간이 없는 직업은 한 번만 잰다
 				local has = false
-				for _, id in { r.heroes[1].filler } do
+				-- (보스기 + 숨김 직업의 따로 쓰는 공격기 — 궁수의 극딜기 「폭풍 속사」는 누르고 있는 스킬이다: S845 · 다섯 직업은 전과 같이 보스기만 본다)
+				local look = { r.heroes[1].filler }
+				if CLASSES.classes[class].hidden then
+					for _, id in r.heroes[1].attacks or {} do
+						table.insert(look, id)
+					end
+				end
+				for _, id in look do
 					for _, sg in (Kitset.skill(id) or {}).segs or {} do
 						if sg.hold then
 							has = true
