@@ -246,7 +246,7 @@ end
 
 -- ---------- 판매 ----------
 -- 가방(서버가 보낸 꼴 — Bag.view)에서 올릴 수 있는 것들 { { tab, slot, it } … } — 탭의 차례(장비 · 소비 · 기타) · 칸의 차례대로
-function V.sellables(bag)
+function V.sellables(bag, cat: string?) -- cat = 분류(없거나 "all"이면 모두 — 아래 V.pickCats)
 	local out = {}
 	if not bag then
 		return out
@@ -255,10 +255,18 @@ function V.sellables(bag)
 		local list = bag[tab]
 		for i = 1, bag.size do
 			local it = list and list[i]
-			if it and Market.sellable(it) then
+			if it and Market.sellable(it) and (cat == nil or cat == "all" or Market.catOf(it) == cat) then
 				table.insert(out, { tab = tab, slot = i, it = it })
 			end
 		end
+	end
+	return out
+end
+-- 「판매 등록」의 목록 위의 분류 단추: 전체 + 구매 탭의 분류(2026-12-23 S849 — 디스코드 「경매장」 12-11 "판매할때 구매할때처럼 카테고리 나누면 편할거같습니다")
+function V.pickCats(): { { id: string, name: string } }
+	local out = { { id = "all", name = W.pickAll } }
+	for _, c in Market.cats() do
+		table.insert(out, { id = c.id, name = c.name })
 	end
 	return out
 end

@@ -169,6 +169,15 @@ function Market.cats()
 	table.insert(out, { id = "etc", name = D.BAG.tabs[3], weapon = false })
 	return out
 end
+-- 가방의 물건이 드는 분류(위 Market.cats의 id — 2026-12-23 S849: 「판매 등록」의 목록을 구매 탭과 같은 분류로 나눈다)
+function Market.catOf(it: any): string
+	if it.item then
+		return if Items.goods(it.item).tab == "use" then "use" else "etc"
+	elseif Gem.is(it) then
+		return "gem"
+	end
+	return if table.find(D.GEAR, it.slot) then it.slot else "acc"
+end
 -- 장신구의 부위들(장신구 분류의 펼침 목록) { { id, name } … }
 function Market.accParts(): { { id: string, name: string } }
 	return ACC

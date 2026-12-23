@@ -1382,8 +1382,10 @@ end
 
 -- 전직할 레벨이 됐다: 화면 가운데에 「달이 부른다」 — 그믐 사제에게 가서 전직 퀘스트를 받으라고 알린다(받을 수 있게 된 때 한 번).
 --  퀘스트는 저절로 받지 않는다(사용자 2026-10-11) — 전에는 이때 퀘스트가 저절로 들어왔다
+--  캐릭터 고르기 화면에 있는 동안(state.roomWait)은 셈하지 않는다(2026-12-23 S849 — 디스코드 「전직 알림」: 바꿔 들어온 캐릭터의 레벨이 먼저 오고 퀘스트는 아직 앞 캐릭터의 것이라,
+--   2차까지 한 부캐로 놀다 Lv.161 본캐로 들어오면 「3차 전직」을 받으라고 떴다). 들어온 뒤에는 퀘스트를 처음 그릴 때 한 번 셈한다(drawQuestsNow)
 local function jobCall()
-	if not state.me then
+	if not state.me or state.roomWait then
 		return
 	end
 	for _, def in Quests.openJobs(state.quests or {}, state.me.level) do
@@ -3204,6 +3206,16 @@ paintBuffs = function()
 			end
 		end
 	end
+	-- 무니의 수정 수호령(2026-12-23 S849): 나와 있는 동안 그 스킬 그림 · 남은 초 · 오른쪽 클릭(폰은 「해제하기」)으로 거둔다
+	if state.who == "mooni" and state.cast and state.actor then
+		local left = state.cast:summonLeft(state.actor, "mn_guard")
+		if left > 0 then
+			table.insert(list, { pic = Quick.skillPic("mn_guard"), text = buffTime(left, false), hot = left < 5, tip = { kind = "sub", title = nameOf("mn_guard"), tag = "", lines = { effectOf("mn_guard"), leftText(left) } }, off = function()
+				state.cast:endSummon(state.actor, "mn_guard")
+				Net.FireServer("BuffOff", "mn_guard")
+			end })
+		end
+	end
 	-- 열기(살라맨더): 발밑의 막대(직업 묶음이 그린다)는 이름표에 가려 잘 보이지 않는다 — 버프 자리에 값을 같이 적는다(달아오르면 노랑)
 	if state.who == "salamander" and me.kit.heat > 0 then
 		local steps = math.floor(math.min(100, me.kit.heat) / 20) -- 연환의 단(열기 20 = 한 단 — 2026-12-01 밤 S574: 버프 줄에 열기 숫자 대신 「n단」)
@@ -4398,6 +4410,14 @@ function Boot.start()
 	ChatBubbles.init()
 	DpsMeter.init(Hud.root) -- 개인 연무장의 피해 측정 판(화면 위 가운데 — 대화 · 장면 동안은 화면 아래쪽과 같이 숨는다)
 	Stage.onResize(DpsMeter.place)
+	DpsMeter.onCd = function() -- 「다시 쓰기 초기화」(2026-12-23 S849): 화면의 다시 쓰기를 비우고 서버도 비운다(서버는 연무장에서만 받는다)
+		if state.clock - (state.dojoCdAt or -9) < 0.6 then
+			return -- (서버의 빈도 제한보다 드물게 — 화면만 비지 않게)
+		end
+		state.dojoCdAt = state.clock
+		table.clear(state.cds)
+		Net.FireServer("DojoCd")
+	end
 	-- 글을 치는 중 = 채팅의 입력줄 · 수량 창이 떠 있는 동안(2026-10-21 — 수량 칸 밖을 눌러도 Q · W …가 스킬로 나가지 않게)
 	local CountBoxMod = require(script.Parent.ui.countBox)
 	Input.typing = function(): boolean
@@ -5253,6 +5273,7 @@ function Boot.start()
 		drawSpots() -- 맵에 놓인 것 앞에서 ↑를 누르는 퀘스트의 자리
 		drawShards() -- 달조각(2026-10-16)
 		Windows.refresh(state.me)
+		pcall(jobCall) -- 전직할 수 있는 채로 들어왔으면 「달이 부른다」(2026-12-23 S849 — 위 jobCall의 말)
 	end
 
 	-- 스마트폰 단추(터치 화면이면 저절로 켜진다)

@@ -2442,7 +2442,7 @@ end
 function Room:dismiss(hero, id: string): boolean
 	local any = false
 	for _, p in self.placed or {} do
-		if p.owner == hero and p.skill == id and p.def and p.def.atk and p.till > self.time then
+		if p.owner == hero and p.skill == id and p.def and (p.def.atk or p.def.kind == "follow") and p.till > self.time then -- (follow = 무니의 수정 수호령 — 2026-12-23 S849)
 			p.till = self.time
 			any = true
 		end

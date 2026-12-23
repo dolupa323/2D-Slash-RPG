@@ -550,7 +550,21 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 		sellView = "list"
 		paint()
 	end, { h = 20 })
-	local bagTop = 20
+	-- 분류 단추(2026-12-23 S849): 전체 + 구매 탭과 같은 분류 — 한 줄에 S.pickCols개씩
+	local pickCats, pickCat = View.pickCats(), "all"
+	local pickButtons = {}
+	local pickW = math.floor((S.listW - (S.pickCols - 1) * S.pickGap) / S.pickCols)
+	for i, c in pickCats do
+		local col, line = (i - 1) % S.pickCols, math.floor((i - 1) / S.pickCols)
+		pickButtons[i] = Ui.button(pForm, c.name, col * (pickW + S.pickGap), 20 + line * (S.pickH + S.pickGap), pickW, function()
+			if pickCat ~= c.id then
+				pickCat = c.id
+				fillBag(true)
+			end
+		end, { h = S.pickH, main = c.id == pickCat })
+		pickButtons[i].frame.Name = "PickCat_" .. c.id
+	end
+	local bagTop = 20 + math.ceil(#pickCats / S.pickCols) * (S.pickH + S.pickGap) + 2
 	local bagH = pageH - bagTop - 4
 	local bagHolder = Ui.group(pForm, 0, bagTop, S.listW, bagH, "List")
 	local bagCells = {}
@@ -688,7 +702,10 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 	-- 왼쪽 목록: 가방의 올릴 수 있는 것들(가방이 달라졌을 때만 다시 그린다)
 	fillBag = function(force: boolean?)
 		local me, bag = ctx.me(), ctx.bag()
-		local list = View.sellables(bag)
+		local list = View.sellables(bag, pickCat)
+		for i, c in pickCats do
+			pickButtons[i]:setMain(c.id == pickCat)
+		end
 		local parts = {}
 		for _, e in list do
 			table.insert(parts, ("%s%d:%s"):format(e.tab, e.slot, View.name(e.it)))
@@ -701,7 +718,7 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 		sellKey = key
 		clear(bagHolder)
 		bagCells = {}
-		bagHead:set(if #list == 0 then W.none else W.pick)
+		bagHead:set(if #list > 0 then W.pick elseif pickCat ~= "all" then W.pickNone else W.none)
 		if #list > 0 and me then
 			local sc = Ui.scroll(bagHolder, 0, 0, S.listW, bagH, #list * S.row, S.bar)
 			keepScroll(bagHolder, sc)

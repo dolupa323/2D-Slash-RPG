@@ -3796,11 +3796,35 @@ function World.start()
 			end
 			return
 		end
+		-- 무니의 수정 수호령(2026-12-23 S849 — 디스코드 「무니 수정수호령」 "수호령 꺼내면 못넣어요" · 사용자 「확인했습니다」): 거두고, 같은 맵 사람들의 화면에서도 걷는다(Act의 구간 0 = 거둔다)
+		if id == "mn_guard" then
+			local room = s.scene and rooms[s.scene]
+			if room and room:dismiss(h, id) then
+				for _, other in inRoom(s.scene) do
+					if other ~= s then
+						fire("Act", other.player, h.id, id, 0, h.x, h.y, h.dir, 0)
+					end
+				end
+			end
+			return
+		end
 		local b = h.buffs and h.buffs[id]
 		local def = Buffs.data[id]
 		if b and b.t > 0 and def and not def.gim then
 			b.t = 0
 		end
+	end)
+	-- 개인 연무장의 「다시 쓰기 초기화」(2026-12-23 S849 — 디스코드 「허수아비」 12-13 "허수아비 때리는 공간에서만 스킬쿨 초기화" · 사용자 「좋은 의견입니다!」):
+	--  그 방에서만(길드 보스의 방 gboss는 아니다 — 기록을 재는 곳) 그 캐릭터의 스킬의 다시 쓰기를 모두 푼다. 버프 · 게이지 · 물약 대기는 그대로
+	Net.OnServer("DojoCd", function(player)
+		local s = sessions[player]
+		local room = s and s.hero and s.scene and rooms[s.scene]
+		if not room or not room.scene.dojo or room.scene.gboss then
+			return
+		end
+		table.clear(s.hero.cds)
+		s.cds = nil
+		sendSelf(s)
 	end)
 	Net.OnServer("Title", function(player, id)
 		local s = sessions[player]

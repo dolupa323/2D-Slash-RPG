@@ -37,7 +37,8 @@ end
 Meter.PARTY_RIGHT = 154 -- 왼쪽 위 파티 칸(16 ~ 146)의 오른쪽
 
 local root: Frame? = nil
-local panel, rows, hint, resetBtn
+local panel, rows, hint, resetBtn, cdBtn
+Meter.onCd = nil :: (() -> ())? -- 「다시 쓰기 초기화」를 눌렀다(boot가 단다 — 2026-12-23 S849)
 local total, top, first, last = 0, 0, nil :: number?, nil :: number?
 local stopped = false
 local shown = false
@@ -91,7 +92,7 @@ end
 Meter.H = ROWS_Y + 4 * D.row + 4 + 14 + D.pad -- 판의 높이
 
 function Meter.init(parent)
-	root = Ui.group(parent, 0, 0, D.w, Meter.H, "DpsMeter")
+	root = Ui.group(parent, 0, 0, D.w, Meter.H + 4 + D.cdH, "DpsMeter")
 	root.Visible = shown -- (장면이 먼저 열렸으면 그대로)
 	panel = Ui.panel(root, 0, 0, D.w, Meter.H)
 	title = Ui.text(panel, W.title, D.pad, D.pad + math.floor((Ui.M.button - Ui.M.body) / 2), D.w - D.pad * 3 - D.btnW, { font = "body", color = C.accent })
@@ -102,6 +103,13 @@ function Meter.init(parent)
 	rows.dps.value:color(C.gold)
 	hint = Ui.text(panel, W.hint, D.pad, ROWS_Y + 4 * D.row + 4, D.w - D.pad * 2, { color = C.dim })
 	resetBtn.frame.Name = "Do_dpsReset"
+	-- 「다시 쓰기 초기화」(2026-12-23 S849 — 디스코드 「허수아비」): 판 바로 아래, 판의 폭 그대로. 길드 보스의 방에는 없다
+	cdBtn = Ui.button(root, W.cd, 0, Meter.H + 4, D.w, function()
+		if Meter.onCd and not boss then
+			Meter.onCd()
+		end
+	end, { h = D.cdH })
+	cdBtn.frame.Name = "Do_dojoCd"
 	Meter.place()
 end
 
@@ -126,6 +134,7 @@ function Meter.show(on: boolean, gboss: boolean?, now: number?)
 		title:set(if boss then GB.words.runHead else W.title)
 		title:color(C.accent)
 		resetBtn.frame.Visible = boss == nil
+		cdBtn.frame.Visible = boss == nil
 		Meter.place()
 	end
 	if not on then

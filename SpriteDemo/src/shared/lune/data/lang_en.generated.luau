@@ -11054,5 +11054,7 @@ return {
 		["별밤"] = "Starry",
 		["숲속"] = "Forest",
 		["장밋빛"] = "Rose",
+		["다시 쓰기 초기화"] = "Reset cooldowns",
+		["이 분류에는 올릴 물건이 없다"] = "Nothing to list in this category",
 	},
 }

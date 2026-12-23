@@ -565,6 +565,24 @@ function Cast:drop(id: any)
 	self.actors[id] = nil
 end
 
+-- 그 사람이 부른 것(g.shot의 summon = 그 스킬 — 무니의 수정 수호령)을 거둔다 · 남은 초(여럿이면 가장 오래 남은 것 · 없으면 0 — 버프 줄이 적는다: 2026-12-23 S849)
+function Cast:endSummon(a: any, id: string)
+	for _, p in self.shots do
+		if p.owner == a and p.summon == id then
+			p.dead = true
+		end
+	end
+end
+function Cast:summonLeft(a: any, id: string): number
+	local left = 0
+	for _, p in self.shots do
+		if p.owner == a and p.summon == id and not p.dead then
+			left = max(left, p.life - p.t)
+		end
+	end
+	return left
+end
+
 -- 그 사람의 몸을 그린다 — 버프가 입히는 모습까지(시험 탭이 몸을 그리는 그 줄들):
 --   크기(거신의 두 배) · 비치는 몸(그림자 숨기 · 연막 · 저승 걸음) · 한 색 실루엣(sil) · 윤곽을 따라 도는 빛(직업 묶음의 heroGlow — 네 쪽으로 한 점씩 민 실루엣) · 몸에 얹는 색(heroTint)
 --  body = 그 사람의 몸 그림(Sprite) · (clip, frame) = 지금의 동작과 장(1부터) · fade = 그 밖의 비침(맞은 직후의 깜빡임 — 0이면 또렷하다)

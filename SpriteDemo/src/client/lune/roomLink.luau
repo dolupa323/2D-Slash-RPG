@@ -126,6 +126,13 @@ function Ops.bind(Net, d)
 		end
 		-- 다른 사람이 버프를 건다 · 설치 · 소환을 놓는다(바로 놓이는 것): 그 순간의 이펙트
 		if Buffs.instant(skillId) or (COMBAT.placed[skillId] and COMBAT.placed[skillId].cast == "instant") then
+			if seg == 0 then -- 그 사람이 부른 것을 거뒀다(무니의 수정 수호령 — 2026-12-23 S849 · 서버 world.luau BuffOff)
+				local a = state.cast and state.cast.actors[id]
+				if a then
+					state.cast:endSummon(a, skillId)
+				end
+				return
+			end
 			local o = state.others and state.others.list[id]
 			if o and state.cast and ViewOpts.fx then -- 다른 사람의 스킬 효과(설정의 「화면」에서 끌 수 있다 — 2026-10-18)
 				local a = state.cast:actor(id, o.class, false)
