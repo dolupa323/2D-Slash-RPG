@@ -1483,6 +1483,19 @@ do
 	local ShopWindow = req("Client/lune/ui/shopWindow")
 	local ItemCell = req("Client/lune/ui/itemCell")
 	local w, hgt = ShopWindow.size("merchant")
+	-- 직업마다 제 무기 그림(2026-12-23 S845 — 궁수의 무기가 대검 그림으로 보였다): 숨김 직업까지 모든 직업의 무기가 서로 다른 그림이고 그 그림이 판에 있다
+	do
+		local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
+		local CLASSES = req("ReplicatedStorage/shared/lune/data/classes.generated")
+		local seen = {}
+		for class in CLASSES.classes do
+			local icon = ItemCell.icon({ slot = "weapon", who = class, stage = 1, lv = 10 })
+			expect(KIT.parts.pics.icons[icon] ~= nil and KIT.parts.icons.icons[icon] ~= nil, ("무기 그림이 판에 있다(24점 · 18점): %s → %s"):format(class, tostring(icon)))
+			expect(seen[icon] == nil, ("직업마다 무기 그림이 다르다: %s = %s (%s와 같다)"):format(class, tostring(icon), tostring(seen[icon])))
+			seen[icon] = class
+		end
+		eq(ItemCell.icon({ slot = "weapon", who = "bow", stage = 1, lv = 10 }), "w_bow", "궁수의 무기 그림")
+	end
 	expect(w + 36 <= 768 and hgt + 64 <= 432, "상점 창이 스마트폰의 화면 틀(768x432)에 들어간다")
 
 	local function textW(t)

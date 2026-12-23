@@ -27,7 +27,7 @@ function ItemCell.size(): number
 end
 -- 성능 단의 글자색: 낡은 · 허름한 · 보통 · 좋은 · 빼어난
 ItemCell.QUALITY = { C.tier0, C.tier1, C.tier2, C.tier3, C.tier4 }
-local WEAPON = { axion = "w_axe", riven = "w_spear", reaper = "w_scythe", mooni = "w_sword", salamander = "w_fist" }
+local WEAPON = { axion = "w_axe", riven = "w_spear", reaper = "w_scythe", mooni = "w_sword", salamander = "w_fist", bow = "w_bow" }
 
 -- 룬의 색(레벨 — 1 · 2 좋은색 … 7 ~ 10 빼어난색): 「tier1」 ~ 「tier4」(ui/itemInfo.luau I.gem과 같다)
 function ItemCell.gemTone(lv: number): string
