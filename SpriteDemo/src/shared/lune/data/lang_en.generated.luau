@@ -11047,5 +11047,12 @@ return {
 		["이 계정은 루나로 거래할 수 없다(로블록스 정책)"] = "This account can't trade with Luna (Roblox policy)",
 		["루나를 더 받을 수 없다"] = "You can't hold any more Luna",
 		["@bar 달돈 마켓"] = "Market",
+		["벽지"] = "Wall",
+		["벽지를 「{name}」으로 바꿨다"] = "Wallpaper changed to '{1}'",
+		["벽지는 길드장과 부길드장이 고른다"] = "Only the guild master and officers pick the wallpaper",
+		["돌벽"] = "Stone",
+		["별밤"] = "Starry",
+		["숲속"] = "Forest",
+		["장밋빛"] = "Rose",
 	},
 }

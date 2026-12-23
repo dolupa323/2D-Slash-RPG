@@ -1,6 +1,7 @@
 -- 하우스 꾸미기 창(2026-12-22 S842 사용자 "내가가진의자를 길드하우스에 고정배치하는 마치 집꾸미기 같은게 되어야한다는거야").
 --  여는 곳: 길드 하우스 안에서 길드 창의 「하우스 꾸미기」(ui/guildWindow.luau). 화면의 옆 판(ui/windows.luau) — 가운데의 캐릭터와 방은 그대로 보인다.
 --  위: 안내 한 줄 · 「하우스 n/30 · 내가 놓은 것 m/3」
+--  벽지(2026-12-23 S848): 「벽지」 단추 넷 — 길드장 · 부길드장만 눌린다(다른 길드원은 지금 것만 보고 「벽지는 길드장과 부길드장이 고른다」)
 --  목록(넘치면 굴린다): 「놓은 의자」 = 하우스에 놓인 의자 가운데 내 것(「옮기기」 · 「거두기」)과 내가 거둘 수 있는 길드원의 것(「거두기」 — 길드장 · 부길드장)
 --                     「가진 의자」 = 내가 가진 의자 가운데 아직 놓지 않은 것(「놓기」)
 --  「놓기」 · 「옮기기」를 누르면 그 의자를 든다(ctx.decorHold) → 내 발밑에 비쳐 보이며 따라온다(chairView.luau ChairView:preview — boot.luau가 장면마다 그린다 · 못 놓는 자리면 붉게)
@@ -25,7 +26,8 @@ end
 -- [제가 정한 것] 창의 속 폭 · 목록의 높이 · 줄 높이 · 그림 칸 · 단추 폭 · 갈래 글의 높이
 local WIDTH, LIST_H, ROW, ICON, BTN_W, HEAD = 240, 176, 30, 24, 50, 16
 local ROW_BY = 42 -- 길드원의 의자 줄(이름 두 줄까지 + 「누구의 것」 한 줄)
-local TOP = 38 -- 목록의 위(안내 두 줄 + 수 한 줄)
+local WALL_Y = 38 -- 벽지 한 줄(S848)
+local TOP = 62 -- 목록의 위(안내 두 줄 + 수 한 줄 + 벽지 한 줄)
 local FOOT = 30 -- 목록 아래: 지금 든 것 · 알림(두 줄)
 
 local DecorWindow = {}
@@ -103,6 +105,22 @@ function DecorWindow.build(body: Frame, ctx, w: number, _h: number)
 	local msg, msgColor = "", C.dim
 	Ui.text(body, W.decorHint, 0, 0, w, { color = C.dim, lines = 2 })
 	local count = Ui.text(body, "", 0, 24, w, { color = C.text })
+	-- 벽지(S848): 이름표 + 단추들. 고른 것 = 민트
+	local walls = UI.guild.walls or {}
+	Ui.text(body, W.wall, 0, WALL_Y + 5, 34, { color = C.dim })
+	local wallBtns = {}
+	local ask0: any = nil -- (아래의 ask)
+	do
+		local x0, gap = 38, 3
+		local bw = math.floor((w - x0 - gap * (#walls - 1)) / math.max(1, #walls))
+		for i, q in walls do
+			local b = Ui.button(body, q.name, x0 + (i - 1) * (bw + gap), WALL_Y, bw, function()
+				ask0("wall", q.id)
+			end, { h = 20 })
+			b.frame.Name = "DecorWall_" .. q.id
+			wallBtns[q.id] = b
+		end
+	end
 	local list: any = nil
 	local status = Ui.text(body, "", 0, TOP + LIST_H + 6, w, { color = C.dim, lines = 2 })
 	local half = math.floor((w - 4) / 2)
@@ -141,6 +159,7 @@ function DecorWindow.build(body: Frame, ctx, w: number, _h: number)
 		end)
 	end
 
+	ask0 = ask
 	here = Ui.button(body, W.decorHere, 0, by, half, function()
 		local h = hold()
 		if h then
@@ -256,6 +275,10 @@ function DecorWindow.build(body: Frame, ctx, w: number, _h: number)
 			drawn = sig
 			rebuild(rows, inside)
 		end
+		for id, b in wallBtns do
+			b:setMain(g ~= nil and g.wall == id)
+			b:setEnabled(g ~= nil and g.wallCan == true and inside and not busy or (g ~= nil and g.wall == id))
+		end
 		here:setEnabled(h ~= nil and inside and not busy)
 		cancel:setEnabled(h ~= nil and not busy)
 		if not inside then
@@ -265,7 +288,7 @@ function DecorWindow.build(body: Frame, ctx, w: number, _h: number)
 			status:set(Format.fill(W.decorHold, { name = (BY[h.id] and BY[h.id].name) or h.id }))
 			status:color(C.accent)
 		else
-			status:set(msg)
+			status:set(if msg == "" and g and not g.wallCan then W.wallWho else msg)
 			status:color(msgColor)
 		end
 	end

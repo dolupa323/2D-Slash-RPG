@@ -139,7 +139,7 @@ function Guild.can(doc, key: string, what: string, target: string?): boolean
 	if not r then
 		return false
 	end
-	if what == "invite" or what == "notice" then
+	if what == "invite" or what == "notice" or what == "wall" then -- (wall = 하우스의 벽지 — S848)
 		return r == "master" or r == "officer"
 	elseif what == "kick" then
 		local tr = target and Guild.roleOf(doc, target)
@@ -412,6 +412,41 @@ function Guild.txChairOff(old, by: string, target: string?, at: number, n: numbe
 	return doc, true, nil
 end
 
+-- ---------- 하우스의 벽지(2026-12-23 S848 디스코드 제안) ----------
+--  문서의 wall = 벽지의 이름표(공방 design/ui.js GUILD.walls — 없거나 모르는 것이면 첫 것 = 원래의 돌벽). 길드장 · 부길드장이 바꾼다
+Guild.WALLS = Guild.DATA.walls or { { id = "stone", name = "돌벽" } }
+function Guild.wallOf(doc): string
+	local id = if typeof(doc) == "table" then doc.wall else nil
+	for _, w in Guild.WALLS do
+		if w.id == id then
+			return w.id
+		end
+	end
+	return Guild.WALLS[1].id
+end
+function Guild.txWall(old, by: string, id: any)
+	local doc = Guild.clean(old)
+	if not doc or not doc.members[by] then
+		return nil, false, W.gone
+	elseif not doc.house then
+		return nil, false, W.noHouse
+	elseif not Guild.can(doc, by, "wall") then
+		return nil, false, Guild.DATA.words.wallWho
+	end
+	local known = false
+	for _, w in Guild.WALLS do
+		known = known or w.id == id
+	end
+	if not known then
+		return nil, false, W.fail
+	elseif Guild.wallOf(doc) == id then
+		return nil, true, nil
+	end
+	doc = copy(doc)
+	doc.wall = id
+	return doc, true, nil
+end
+
 -- 길드 하우스를 연다(길드장 · 한 번)
 function Guild.txHouse(old, by: string, at: number)
 	local doc = Guild.clean(old)
@@ -472,6 +507,8 @@ function Guild.view(doc, key: string, online)
 	end
 	return {
 		chairs = chairs,
+		wall = Guild.wallOf(doc), -- 하우스의 벽지(S848) · wallCan = 내가 바꿀 수 있는가
+		wallCan = Guild.can(doc, key, "wall"),
 		chairMax = Guild.RULE.chairMax or 12,
 		chairPer = Guild.RULE.chairPer or 1,
 		id = doc.id,

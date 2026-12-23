@@ -160,6 +160,25 @@ do
 	expect(not okH and whyH == WHY.houseHave, "하우스는 한 번")
 	local _, okH2 = Sim.txHouse(d4, B, 301)
 	expect(not okH2, "부길드장은 하우스를 열지 못한다")
+	-- 벽지(2026-12-23 S848 디스코드 제안): 길드장 · 부길드장만 · 있는 것만 · 하우스가 있을 때만
+	do
+		eq(Sim.wallOf(h1), "stone", "처음은 돌벽(원래 그림)")
+		eq(Sim.wallOf({ wall = "없는것" }), "stone", "모르는 벽지는 돌벽")
+		local w1, okW = Sim.txWall(h1, A, "night")
+		expect(okW and Sim.wallOf(w1) == "night" and h1.wall == nil, "길드장이 바꾼다(받은 문서는 그대로)")
+		local w2, okO = Sim.txWall(w1, B, "rose")
+		expect(okO and Sim.wallOf(w2) == "rose", "부길드장이 바꾼다")
+		local w3, okM, whyM = Sim.txWall(w1, C, "rose")
+		expect(w3 == nil and not okM and whyM == Sim.DATA.words.wallWho, "길드원은 바꾸지 못한다 — " .. tostring(whyM))
+		expect(select(2, Sim.txWall(w1, A, "gold")) == false and select(2, Sim.txWall(w1, A, 5)) == false and select(2, Sim.txWall(w1, A, nil)) == false, "없는 벽지는 받지 않는다")
+		expect(Sim.txWall(w1, A, "night") == nil and select(2, Sim.txWall(w1, A, "night")) == true, "같은 벽지면 쓰지 않는다")
+		expect(select(2, Sim.txWall(d4, A, "night")) == false, "하우스가 없으면 바꾸지 못한다")
+		expect(Sim.view(w1, C, {}).wall == "night" and Sim.view(w1, C, {}).wallCan == false and Sim.view(w1, B, {}).wallCan == true, "화면에 보내는 꼴")
+		local ASSETS = req("ReplicatedStorage/shared/lune/data/assets.generated")
+		for _, w in Sim.WALLS do
+			expect((ASSETS["wall_ct_" .. w.id .. ".png"] ~= nil) == (w.id ~= "stone"), "벽지마다 그림이 있다(돌벽 = 원래 그림) " .. w.id)
+		end
+	end
 	-- 길드 하우스의 의자(2026-12-21 S831 사용자 "길드하우스에 본인이 가진 의자 배치할수 있게해줘") · 하우스 꾸미기(2026-12-22 S842 사용자 "내가가진의자를 길드하우스에 고정배치하는 마치 집꾸미기 같은게"):
 	--  한 사람이 RULE.chairPer개 · 하우스에 RULE.chairMax개 · 같은 의자는 가진 수만큼 · 놓은 것은 옮기고(번호) 치운다 · 빠진 사람의 것은 같이 빠진다
 	do
@@ -876,6 +895,15 @@ do
 		expect(not G(pa, "chair", { n = 999 }).ok and G(pb, "chair", { n = n1 }).why == WHY.chairNone, "없는 번호 · 남의 의자는 옮기지 못한다")
 		fine("옮긴 뒤")
 		-- 치우기: 놓아 둔 것이 없는 사람 · 남의 것(직위) · 내 것 하나
+		-- 벽지(S848): 하우스 안의 길드장이 바꾸면 길드원의 화면에도
+		do
+			local ww = G(pa, "wall", "forest")
+			expect(ww.ok and ww.view.guild.wall == "forest" and ww.why == (string.gsub(Sim.DATA.words.wallNote, "{name}", "숲속")), "벽지를 바꿨다: " .. tostring(ww.why))
+			expect(G(pb, "view", true).view.guild.wall == "forest", "다른 길드원에게도 같은 벽지")
+			local no = G(pb, "wall", "rose")
+			expect(no.ok == no.view.guild.wallCan and no.view.guild.wall == (if no.ok then "rose" else "forest"), "바꿀 수 있는 직위(부길드장)만 바뀐다: " .. tostring(no.why))
+			expect(not G(pa, "wall", { "rose" }).ok and not G(pa, "wall", "../x").ok, "이상한 값은 받지 않는다")
+		end
 		local none = G(pb, "chairOff", { n = 1 })
 		expect(not none.ok and none.why == WHY.chairNone, "놓아 둔 것이 없으면 치울 것이 없다")
 		local deny = G(pb, "chairOff", { n = n1, who = keyA })

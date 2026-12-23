@@ -853,6 +853,27 @@ local function chairOff(s, a: any)
 	ping(id)
 	return true, WORDS.chairOffNote
 end
+-- 하우스의 벽지를 바꾼다(2026-12-23 S848 디스코드 제안 "혹시 길드 하우스 벽지도 바꿀 수 있으면 좋을거 같은데" — 길드장 · 부길드장 · 하우스 안에서): id = 벽지의 이름표
+local function wallSet(s, id: any)
+	if not s.hero.guild then
+		return false, WHY.none
+	elseif not hooks.inHouse or not hooks.inHouse(s) then
+		return false, WORDS.decorOut
+	end
+	local key = keyOf(s)
+	local ok, why = change(s, function(old)
+		return Sim.txWall(old, key, id)
+	end)
+	if not ok then
+		return false, why
+	end
+	ping(s.hero.guild)
+	local name = ""
+	for _, w in Sim.WALLS do
+		name = if w.id == id then w.name else name
+	end
+	return true, (string.gsub(WORDS.wallNote, "{name}", name))
+end
 -- 그 길드의 놓인 의자들(하우스에 들어갈 때 guildOps가 읽는다 — 둔 문서에서)
 function Guild.chairsFor(id: string): { any }
 	local ok, doc = fetch(id)
@@ -1179,6 +1200,9 @@ local ACTIONS = {
 	end,
 	chairOff = function(s, a) -- 거둔다(a = { n, who? })
 		return chairOff(s, a)
+	end,
+	wall = function(s, a) -- 벽지(S848)
+		return wallSet(s, a)
 	end,
 	enter = enter,
 	-- 2026-11-25: 이름 중복 확인 · 길드 찾기 · 가입 신청 · 신청 취소 · 받기 · 거절
