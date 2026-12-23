@@ -70,6 +70,7 @@ return {
 			to = 150,
 			plus = 1,
 			pickMax = 147,
+			except = { "bow" },
 			rewards = {
 				{
 					lv = 10,

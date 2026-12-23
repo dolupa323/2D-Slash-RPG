@@ -509,8 +509,12 @@ function Winter.burnOf(t, cid: any, at: number?)
 	end
 	return { from = D.burn.from, to = D.burn.to, plus = D.burn.plus }
 end
--- 버닝 캐릭터로 정한다(계정에 한 번 · 그 캐릭터의 레벨이 pickMax 아래). → true / nil, 까닭("off" · "have" · "high")
-function Winter.burnPick(t, cid: any, level: number, at: number?): (boolean?, string?)
+-- 그 직업이 이번 버닝을 받는가(공방 winter.js burn.except — 2026-12-23 사용자 "신캐릭터는 이번 겨울버닝 적용안된다 나중에 여름버닝나오면 그때부터 될거야")
+function Winter.burnClass(class: any): boolean
+	return table.find(D.burn.except or {}, class) == nil
+end
+-- 버닝 캐릭터로 정한다(계정에 한 번 · 그 캐릭터의 레벨이 pickMax 아래). → true / nil, 까닭("off" · "have" · "high" · "class" = 이번 버닝을 받지 않는 직업)
+function Winter.burnPick(t, cid: any, level: number, at: number?, class: string?): (boolean?, string?)
 	at = at or Winter.nowOf(t) -- (관리자의 미리 보기 날짜 — t.shift · 2026-11-24 밤)
 	if not Winter.on(at) then
 		return nil, "off"
@@ -518,6 +522,8 @@ function Winter.burnPick(t, cid: any, level: number, at: number?): (boolean?, st
 		return nil, "have"
 	elseif level > D.burn.pickMax then
 		return nil, "high"
+	elseif not Winter.burnClass(class) then
+		return nil, "class"
 	end
 	t.burn = cid
 	return true

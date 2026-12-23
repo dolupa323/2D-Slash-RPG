@@ -410,7 +410,7 @@ return {
 			awaken = { id = "sl_origin", name = "천붕권", ["type"] = "awaken", max = 1, text = "옛 불의 용사가 남긴 마지막 일격. 불주먹 세 번으로 연환을 다섯 단까지 채우고, 마지막 한 방에 큰 불 폭풍이 하늘까지 솟는다. 쓰는 동안 무적. 보스와의 싸움에서는 한 번.", cd = 60, lv = 150, quest = "r5m14", open = true },
 		},
 		bow = {
-			name = "활 (가제)",
+			name = "리틀 아르테",
 			weapon = "마법 활",
 			tone = "violet",
 			role = "멀리서 쏜다 · 조작이 쉽다 · 평타 하나만 계속 쓴다 · 게이지 같은 장치가 없다",

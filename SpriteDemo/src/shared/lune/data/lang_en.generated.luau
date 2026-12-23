@@ -10815,5 +10815,9 @@ return {
 		["랭킹 석상 활 (가제)"] = "Ranking statue Bow (WIP)",
 		["Lv.# 석상 활 (가제)"] = "Lv.# Statue Bow (WIP)",
 		["활 (가제)로 가장 먼저 Lv.#에 오른 사람"] = "The first Bow (WIP) to reach Lv.#",
+		["리틀 아르테"] = "Little Arte",
+		["랭킹 석상 리틀 아르테"] = "Ranking statue Little Arte",
+		["Lv.# 석상 리틀 아르테"] = "Lv.# Statue Little Arte",
+		["리틀 아르테로 가장 먼저 Lv.#에 오른 사람"] = "The first Little Arte to reach Lv.#",
 	},
 }

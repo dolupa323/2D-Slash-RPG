@@ -462,7 +462,15 @@ do
 	local q = player(30202, "관리자")
 	local r2 = handlers.Ready(q)
 	expect(r2 and r2.select and r2.select.hidden ~= nil and table.find(r2.select.hidden, "bow") ~= nil, "관리자에게는 숨김 직업 목록이 간다")
-	local made = handlers.Chars(q, "create", "활만듦", "bow")
+	-- 겨울 이벤트 동안 「버닝으로 만들기」를 보내도 버닝 캐릭터가 되지 않는다(2026-12-23 사용자 "신캐릭터는 이번 겨울버닝 적용안된다")
+	local WinterSim = req("ReplicatedStorage/shared/lune/sim/winter")
+	local clockWas = WinterSim.clock
+	WinterSim.clock = function() return WinterSim.at({ 2026, 12, 25 }) + 3600 end
+	local made = handlers.Chars(q, "create", "활만듦", "bow", true)
+	eq(made and made.burn, false, "새 직업은 「버닝으로」를 보내도 버닝이 아니다")
+	local other = handlers.Chars(q, "create", "창만듦", "riven", true)
+	eq(other and other.burn, true, "그 계정의 다른 직업은 그대로 버닝으로 만들어진다")
+	WinterSim.clock = clockWas
 	expect(made and made.ok, "관리자는 궁수를 만든다" .. (if made and made.why then " — " .. tostring(made.why) else ""))
 	expect(made.select.hidden ~= nil, "만든 뒤의 목록에도 숨김 직업이 있다")
 	local entered = handlers.Chars(q, "enter", made.id)

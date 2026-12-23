@@ -17,6 +17,7 @@ local UI = require(ReplicatedStorage.shared.lune.data["ui.generated"])
 
 local Stage = {}
 Stage.KEYBOARD_WAIT = 0.6 -- 화면 키보드가 내려가는 동안(글 칸에서 손을 뗀 뒤 이 초 동안) 화면 맞추기를 미룬다(2026-11-19 — 아래 fit)
+Stage.CHECK_EVERY = 0.5 -- 화면의 크기가 바뀌었는데 다시 맞추지 못한 것이 있는지 보는 틈(초 — 2026-12-23 S846 · 아래 fit)
 Stage.scale = 1 -- 게임 세계의 배율(화면 픽셀 / 게임 도트)
 Stage.uiScale = 1 -- 화면 틀의 배율(화면 픽셀 / 화면 틀의 한 점)
 Stage.ratio = 1 -- 게임 도트 하나가 화면 틀의 몇 점인가(1080p에서 2.5)
@@ -135,6 +136,12 @@ function Stage.init()
 	uiScale.Parent = ui
 
 	local keyboardUntil = 0 -- 이때까지는 다시 맞추지 않는다(화면 키보드가 내려가는 동안 — 아래)
+	-- 마지막으로 맞춘 화면의 크기(2026-12-23 S846 — 디스코드 제보 「엄」: 폰에서 게임 화면이 왼쪽 아래에 작게 나오고 나머지가 검었다):
+	--  사진(2868 x 1320 = 956 x 440점)의 게임 화면은 왼쪽 62 · 위 306 · 폭 440점 — 그 폰을 세로로 세운 화면(440 x 860)에서 fit이 내는 값과 같다.
+	--  폰을 세로로 든 채 들어오면 처음 맞출 때 화면이 아직 세로이고, 가로로 돌아간 뒤의 다시 맞추기가 아래의 「화면 키보드가 떠 있으면 미룬다」에 걸리거나
+	--  (Roblox 앱의 검색 칸에서 막 들어온 때) 크기 바뀜을 놓치면 세로에서 잰 자리 그대로 남았다. 미룬 맞추기를 다시 부르는 것은 키보드가 내려갔다는 신호뿐이었다.
+	--  → ① 화면이 세로 ↔ 가로로 돌아갔으면 키보드와 상관없이 맞춘다(키보드는 높이만 줄인다) ② 0.5초마다 크기를 견줘 다르면 다시 맞춘다(미룬 것도 이때)
+	local fitted: Vector2? = nil
 	local function fit()
 		-- 손가락 화면에서 글 칸을 쓰는 동안은 다시 맞추지 않는다(2026-11-11 밤 — 사용자: "모바일에서 경매장 액수라던지 뭐 다른 숫자를 입력해야하는 소요가 생기면 그냥 와다다 ui 가 꺼져버리는 버그"):
 		--  글 칸을 누르면 화면 키보드가 올라오며 화면 틀의 크기 · Roblox 단추 띠의 높이가 바뀐다 → 배율 · 띠가 달라졌다고 보고 onResize를 불러 창을 모두 닫았다(ui/windows.luau).
@@ -142,10 +149,12 @@ function Stage.init()
 		--  2026-11-19(사용자: "쿠폰 ui에서 쿠폰쓰고 확인 누르면 그대로 창이 꺼져버리네"): 화면 키보드의 「확인」을 누르면 칸에서 손이 먼저 떼이고 키보드는 그 뒤에 내려간다 —
 		--  손을 뗀 바로 그때 맞추면 화면 크기가 아직 키보드에 줄어든 채라 배율이 바뀐 것으로 보고 창을 모두 닫았다(쿠폰의 결과 글도 못 봤다).
 		--  → 키보드가 보이는 동안(OnScreenKeyboardVisible) · 손을 뗀 뒤 KEYBOARD_WAIT초 동안은 맞추지 않고, 그 뒤에 한 번 맞춘다(크기가 돌아와 있으면 바뀐 것이 없어 창이 그대로다)
-		if Stage.touchLike() and (UserInputService:GetFocusedTextBox() ~= nil or UserInputService.OnScreenKeyboardVisible or os.clock() < keyboardUntil) then
+		local real = gui.AbsoluteSize
+		local turned = fitted == nil or ((fitted :: Vector2).X > (fitted :: Vector2).Y) ~= (real.X > real.Y) -- (처음이거나 화면이 돌아갔다 — 위 ①)
+		if not turned and Stage.touchLike() and (UserInputService:GetFocusedTextBox() ~= nil or UserInputService.OnScreenKeyboardVisible or os.clock() < keyboardUntil) then
 			return
 		end
-		local real = gui.AbsoluteSize
+		fitted = real
 		local size = real
 		local fake = gui:GetAttribute("Screen")
 		if typeof(fake) == "string" then
@@ -218,6 +227,14 @@ function Stage.init()
 	end)
 	Stage.refit = fit -- 터치인가가 바뀌면(touch.luau) 다시 맞춘다
 	fit()
+	task.spawn(function() -- 화면의 크기가 마지막으로 맞춘 것과 다르면 다시 맞춘다(위 ② — 같으면 아무것도 하지 않는다)
+		while gui.Parent do
+			task.wait(Stage.CHECK_EVERY)
+			if gui.AbsoluteSize ~= fitted then
+				fit()
+			end
+		end
+	end)
 
 	Stage.gui = gui
 	Stage.view = view

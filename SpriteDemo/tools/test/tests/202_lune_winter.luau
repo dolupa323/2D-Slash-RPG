@@ -241,7 +241,13 @@ do
 	-- 정하기
 	eq(select(2, Winter.burnPick(t, cid, 10, FROM - 10)), "off", "이벤트 전에는 정하지 못한다")
 	eq(select(2, Winter.burnPick(t, cid, D.burn.pickMax + 1, now)), "high", "Lv.148부터는 정하지 못한다")
-	eq(Winter.burnPick(t, cid, 11, now), true, "정한다")
+	-- 새 직업(활)은 이번 겨울 버닝을 받지 않는다(2026-12-23 사용자 "신캐릭터는 이번 겨울버닝 적용안된다 / 나중에 여름버닝나오면 그때부터 될거야")
+	eq(select(2, Winter.burnPick(t, cid, 1, now, "bow")), "class", "새 직업은 버닝 캐릭터로 정하지 못한다")
+	eq(t.burn, false, "정하지 못했으면 계정의 버닝 자리는 비어 있다(다른 직업으로 정할 수 있다)")
+	for _, c in { "axion", "riven", "reaper", "mooni", "salamander" } do
+		expect(Winter.burnClass(c), "다른 다섯 직업은 그대로 버닝을 받는다: " .. c)
+	end
+	eq(Winter.burnPick(t, cid, 11, now, "riven"), true, "정한다")
 	eq(select(2, Winter.burnPick(t, cid + 1, 5, now)), "have", "계정에 하나 — 바꾸지 못한다")
 	expect(Winter.isBurn(t, cid, now) and not Winter.isBurn(t, cid + 1, now), "그 캐릭터만 버닝")
 	eq(Winter.isBurn(t, cid, END + 1), false, "이벤트가 끝나면 버닝이 아니다")

@@ -133,7 +133,7 @@ local function onCharsInner(player, action: string, a: any, b: any, burn: any) -
 		local burned = false
 		if burn == true and acct.wn then
 			local Winter = require(lune.sim.winter)
-			burned = Winter.burnPick(acct.wn, c.id, 1, Winter.nowOf(acct.wn)) == true
+			burned = Winter.burnPick(acct.wn, c.id, 1, Winter.nowOf(acct.wn), b) == true -- (b = 직업: 새 직업은 이번 겨울 버닝을 받지 않는다 — 2026-12-23)
 			if burned then
 				Analytics.custom(s, "WinterBurnPick", 1, b)
 			end

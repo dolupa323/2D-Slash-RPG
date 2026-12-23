@@ -1485,12 +1485,15 @@ function SCREEN_RIG()
 		end
 	end
 	-- 창 크기를 바꾼다
-	function rig.resize(w: number, h: number)
+	function rig.resize(w: number, h: number, silent: boolean?) -- (silent = 크기가 바뀌었다는 신호 없이 — 신호를 놓친 때)
 		VIEW = V(w, h)
 		rig.view = VIEW
 		gen += 1
 		raw(camera, "ViewportSize", VIEW)
 		raw(clientServices.GuiService, "TopbarInset", Rect.new(208, 0, math.max(208, w), 58))
+		if silent then
+			return
+		end
 		for _, g in table.clone(rawget(playerGui, "__d").kids) do
 			local s = rawget(g, "__d").sig["@AbsoluteSize"]
 			if s then

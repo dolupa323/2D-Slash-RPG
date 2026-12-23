@@ -224,6 +224,9 @@ rig.stask.spawn(function()
 	sreq("ServerScriptService/server/lune/boot").start()
 end)
 rig.run(0.5)
+if opt.before then
+	opt.before(rig) -- (화면이 켜지기 전 — 기기 · 화면의 크기를 정한다: 시험 303)
+end
 rig.last = "화면 시작"
 local Boot
 rig.ctask.spawn(function()
@@ -251,7 +254,10 @@ local function findButton(part: string)
 end
 rig.run(2)
 dump("처음 화면", 10)
-rig.press(960, 540)
+if opt.started then
+	opt.started(rig, creq("Client/lune/stage")) -- (첫 화면이 뜬 뒤)
+end
+rig.press(rig.view.X / 2, rig.view.Y / 2)
 rig.run(2)
 
 local state = Boot.state

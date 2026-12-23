@@ -760,6 +760,7 @@ function Title.run(select, io)
 		header(b, TXT.createTitle, TXT.createHint)
 		-- 병아리 지원(2026-12-05 S650 사용자 "아예 캐릭터가 없는경우랑 레벨 50이하 캐릭터만 가진경우로 좀완화하자 / 병아리 이벤트+달빛버닝이 가능해야해"):
 		--  이 계정이 만드는 캐릭터가 병아리가 되면(서버가 준 view.ckNew) 제목 아래에 알린다 — 덤 · Lv.10 펫 · 버닝을 물을 때(겨울 이벤트)는 「버닝으로 만들어도 함께」
+		local burnLine -- (그 알림의 버닝 줄 — 버닝을 받지 않는 직업을 고르면 숨긴다: show)
 		if view.ckNew then
 			local CKS = require(ReplicatedStorage.shared.lune.sim.chick)
 			local Fmt = require(ReplicatedStorage.shared.lune.ui.format)
@@ -774,7 +775,10 @@ function Title.run(select, io)
 			local nb = Stage.place(b, "ChickNote", "tl", 22, 62, 300, 16 + 14 * #lines)
 			Ui.text(nb, CW.createNote, 0, 0, 300, { outline = true, color = Color3.fromHex(CD.look.chick) })
 			for k, line in lines do
-				Ui.text(nb, line, 0, 2 + 14 * k, 300, { outline = true, color = if view.burnAsk and k == #lines then C.gold else WHITE })
+				local t = Ui.text(nb, line, 0, 2 + 14 * k, 300, { outline = true, color = if view.burnAsk and k == #lines then C.gold else WHITE })
+				if view.burnAsk and k == #lines then
+					burnLine = t
+				end
 			end
 		end
 		local W, H = 600, 100
@@ -810,6 +814,9 @@ function Title.run(select, io)
 			for i, s in slots do
 				s.name:SetColor(if i == chosen then WHITE else GRAY)
 				s.sprite.label.ImageColor3 = if i == chosen then Color3.new(1, 1, 1) else Color3.fromRGB(150, 160, 178)
+			end
+			if burnLine then
+				burnLine:set(if require(ReplicatedStorage.shared.lune.sim.winter).burnClass(slot.id) then require(ReplicatedStorage.shared.lune.sim.chick).WORDS.createBurn else "")
 			end
 			chosenAt = clock
 			placePreview()
@@ -867,8 +874,9 @@ function Title.run(select, io)
 			end
 			-- 달빛 버닝(2026-11-27 사용자 "버닝캐릭터는 신규캐릭터만가능하고, 캐릭터 생성할때 버닝지정하겠냐고 물어보는방식이어야해"):
 			--  겨울 이벤트 동안 · 이 계정에 버닝 캐릭터가 없으면(서버가 준 view.burnAsk) 만들기 전에 묻는다 — 「버닝으로 만들기」 · 「그냥 만들기」(닫는 단추는 없다)
+			--  이번 버닝을 받지 않는 직업(새 직업 — 2026-12-23 사용자 "신캐릭터는 이번 겨울버닝 적용안된다")이면 묻지 않는다
 			local burn = false
-			if view.burnAsk then
+			if view.burnAsk and require(ReplicatedStorage.shared.lune.sim.winter).burnClass(slots[chosen].id) then
 				busy = true
 				local WS = require(ReplicatedStorage.shared.lune.sim.winter)
 				local CA = WS.WORDS.createAsk

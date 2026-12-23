@@ -467,7 +467,7 @@ return {
 			{ id = "first_reaper", name = "가장 앞선 자", color = "#E07AE8", rule = "classFirst", class = "reaper", boss = false, rank = false, line = "리틀 리퍼로 가장 먼저 Lv.150에 오른 사람" },
 			{ id = "first_mooni", name = "가장 앞선 자", color = "#8FC9FF", rule = "classFirst", class = "mooni", boss = false, rank = false, line = "리틀 무니로 가장 먼저 Lv.150에 오른 사람" },
 			{ id = "first_salamander", name = "가장 앞선 자", color = "#FF7A45", rule = "classFirst", class = "salamander", boss = false, rank = false, line = "살라맨더로 가장 먼저 Lv.150에 오른 사람" },
-			{ id = "first_bow", name = "가장 앞선 자", color = "#B57EDC", rule = "classFirst", class = "bow", boss = false, rank = false, line = "활 (가제)로 가장 먼저 Lv.150에 오른 사람" },
+			{ id = "first_bow", name = "가장 앞선 자", color = "#B57EDC", rule = "classFirst", class = "bow", boss = false, rank = false, line = "리틀 아르테로 가장 먼저 Lv.150에 오른 사람" },
 			{ id = "max10", name = "만월의 계승자", color = "accent", rule = "ten", class = false, boss = false, rank = false, line = "Lv.150에 오른 차례로 열 사람" },
 			{ id = "cap1", name = "정점의 계승자", color = "#FFF1B8", rule = "cap", class = false, boss = false, rank = 1, line = "가장 먼저 Lv.200에 오른 단 한 사람" },
 			{ id = "cap2", name = "만월 너머의 계승자", color = "#DCE6F5", rule = "cap", class = false, boss = false, rank = 2, line = "두 번째로 Lv.200에 오른 사람" },
