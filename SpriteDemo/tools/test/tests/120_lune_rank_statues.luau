@@ -25,11 +25,17 @@ local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
 local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
 local ASSETS = req("ReplicatedStorage/shared/lune/data/assets.generated")
 local PORTAL = req("ReplicatedStorage/shared/lune/data/portal.generated")
-local CLASSES = { "axion", "riven", "reaper", "mooni", "salamander" }
+local CLASSES = { "axion", "riven", "reaper", "mooni", "salamander", "bow" } -- (궁수 — 숨김 직업 — 도 순위에 들면 제 석상이 선다: 2026-12-23 S845)
+local function figDot(c): number -- (그 석상 그림의 한 칸이 게임의 몇 점인가 — 궁수는 반 점 그림: char.size 0.5 · sizeExact라 반올림 없이 정확히 0.5점 · Sprite.sizeOf)
+	if c.sizeExact then
+		return c.size or 1
+	end
+	return math.floor(5 * (c.size or 1) + 0.5) / 5
+end
 local FIG = { [150] = { 1, 1, 1 }, [200] = { 1, 1, 1, 1, 1 } } -- (게임 RankStatues.FIG150 · FIG200 — S804n 모두 주인공과 같은 1배 · ③ · ⑤에서 같은지 본다)
 local function figSpan(n, cls) -- (그리는 돌 석상의 왼쪽 · 오른쪽 끝 — 보는 쪽 dir ≥ 0이면 뒤집어 그린다: rankStatues · Sprite:set · 1080p 한 점 = 5화소: Sprite.sizeOn)
 	local c = CHARS.chars["stone_" .. cls]
-	local s = math.floor(5 * (if n.statue200 then FIG[200][n.statue200] else FIG[150][n.statue]) + 0.5) / 5
+	local s = math.floor(5 * (if n.statue200 then FIG[200][n.statue200] else FIG[150][n.statue]) + 0.5) / 5 * figDot(c)
 	if (n.dir or 1) >= 0 then
 		return n.x - (c.fw - c.ox) * s, n.x + c.ox * s
 	end
@@ -120,6 +126,17 @@ local function uploaded(c)
 		end
 	end
 	return ok
+end
+-- 궁수의 석상 = 궁수 주인공과 같은 크기 규칙(반 점 그림 0.5 · 반올림 없이 — 몸의 한 점이 다른 직업의 한 점과 같다: 2026-12-23 S845)
+do
+	local b, sb, sb2 = CHARS.chars.bow, CHARS.chars.stone_bow, CHARS.chars.stone200_bow
+	expect(b ~= nil and b.size == 0.5 and b.sizeExact == true, "궁수 주인공: 그리는 크기 0.5 · 정확히(sizeExact)")
+	expect(sb ~= nil and sb.size == 0.5 and sb.sizeExact == true and sb2 ~= nil and sb2.size == 0.5 and sb2.sizeExact == true, "궁수의 석상 둘: 주인공과 같은 0.5 · 정확히")
+	for id, c in CHARS.chars do
+		if c.sizeExact and id ~= "bow" and id ~= "stone_bow" and id ~= "stone200_bow" then
+			expect(false, "정확한 크기(sizeExact)는 궁수와 그 석상뿐: " .. id)
+		end
+	end
 end
 for _, cls in CLASSES do
 	local c = CHARS.chars["stone_" .. cls]
@@ -287,7 +304,7 @@ if rockNpc then
 			local _, r = figSpan(statues[3], cls)
 			expect(r <= rockNpc.x - c.ox, ("3위 석상(%s)과 겹치지 않는다"):format(cls))
 			expect(select(2, pedSpan(statues[3])) <= rockNpc.x - c.ox, "3위 받침대와 겹치지 않는다(S804o)")
-			minH = math.min(minH, CHARS.chars["stone_" .. cls].fh * FIG[150][3])
+			minH = math.min(minH, CHARS.chars["stone_" .. cls].fh * figDot(CHARS.chars["stone_" .. cls]) * FIG[150][3])
 		end
 		expect(rockNpc.x - c.ox + c.fw <= 832, "명예의 전당의 섬(832점까지) 안")
 		expect(c.fh <= minH * 0.8, "석상보다 훨씬 낮다(가장 작은 석상의 0.8배 아래 — S804k 외곽선을 지워 석상이 한 점씩 작아졌다)")
@@ -381,7 +398,7 @@ do
 	local figH = 0
 	for _, cls in CLASSES do
 		local c = CHARS.chars["stone_" .. cls]
-		figH = math.max(figH, c and c.fh or 0)
+		figH = math.max(figH, c and c.fh * figDot(c) or 0)
 	end
 	local function on(v) -- (1080p — 한 점 = 화면 5화소의 배수: Sprite.sizeOn)
 		return math.floor(5 * v + 0.5) / 5

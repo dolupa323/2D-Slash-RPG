@@ -56,8 +56,8 @@
   "id": "rbxassetid://105450659975716"
  },
  "ui_kit.png": {
-  "hash": "fe3d399faedb0b415bcb596861c50536",
-  "id": "rbxassetid://92733315469006"
+  "hash": "bb3e64fa26d196cb911f8c92a611b5b3",
+  "id": "rbxassetid://74785426306980"
  },
  "font_small_2.png": {
   "hash": "a39c57d23acf7233f3419f3f15021ff7",
@@ -1168,48 +1168,48 @@
   "id": "rbxassetid://102570354131734"
  },
  "dye_p_silver.png": {
-  "hash": "d7ae16276136ec80630e876ccae88ef3",
-  "id": "rbxassetid://128974600024165"
+  "hash": "0e4d09916a811bc3f32894a317117bc2",
+  "id": "rbxassetid://75353156847066"
  },
  "dye_p_leaf.png": {
-  "hash": "3614876e787aa84888f67629c94ca50f",
-  "id": "rbxassetid://116124995294016"
+  "hash": "08de18836652b6a8c512befd08f3b2d1",
+  "id": "rbxassetid://136794188608598"
  },
  "dye_p_sky.png": {
-  "hash": "c1ce7a4f8603e1705ef1cad9df4a7a14",
-  "id": "rbxassetid://123435859425254"
+  "hash": "c759cf51df060a5d91856f6c90f6c589",
+  "id": "rbxassetid://94699503499838"
  },
  "dye_body.png": {
-  "hash": "f920a377afe2b0f94c19e675068d396e",
-  "id": "rbxassetid://127624519578127"
+  "hash": "8231306d5ef7ace4a0ede8e533463aa3",
+  "id": "rbxassetid://106158160252665"
  },
  "dye_p_violet.png": {
-  "hash": "c1116b4ca980178c7a442a2a0051fe63",
-  "id": "rbxassetid://85054134703645"
+  "hash": "4d9a72f75f442070906a67716f044d0a",
+  "id": "rbxassetid://126996471877207"
  },
  "dye_p_gold.png": {
-  "hash": "cca09ec1dc8641a656fef14d1c215f0c",
-  "id": "rbxassetid://104331930224723"
+  "hash": "02ecb8aecf4d3555b6cfa81dd114d44a",
+  "id": "rbxassetid://79614962443581"
  },
  "dye_p_flame.png": {
-  "hash": "1913839c38cf41c0f23204a26ec29b61",
-  "id": "rbxassetid://133813992545868"
+  "hash": "1f5f2df68f151fe0d88d5c8afbedc9f0",
+  "id": "rbxassetid://101978462429670"
  },
  "wskin_shadow.png": {
-  "hash": "405e6d2d12ee312793830c0a079678ad",
-  "id": "rbxassetid://89807695979579"
+  "hash": "b90f2be76c1ca0f6e628d780ecc64771",
+  "id": "rbxassetid://96895861259579"
  },
  "wskin_frost.png": {
-  "hash": "bb19d3918dbd1ace0560a3734b42760c",
-  "id": "rbxassetid://115042416980545"
+  "hash": "a1e95b6c069e8e0a1c14e3b8b4e5fdc1",
+  "id": "rbxassetid://123414092675131"
  },
  "wskin_gold.png": {
-  "hash": "581e9b4ee7519cc39543d705c88bf222",
-  "id": "rbxassetid://127344703585737"
+  "hash": "0c0c6c5a5860e6589014ac8e778eca2f",
+  "id": "rbxassetid://102569252191111"
  },
  "wskin_lava.png": {
-  "hash": "d53b5ae0cba0cb9b95e6834bb2f0ba49",
-  "id": "rbxassetid://74898215727531"
+  "hash": "9bfab77b64b7d245b6c0c25cf6b84087",
+  "id": "rbxassetid://111467747665564"
  },
  "ground_dg2_1.png": {
   "hash": "79a2683c432efbf5ea35c2fecb219804",
@@ -3216,8 +3216,8 @@
   "id": "rbxassetid://116511819794449"
  },
  "chars_89.png": {
-  "hash": "a7604839942bd5bc56122d15017f4e9b",
-  "id": "rbxassetid://140572874925610"
+  "hash": "67e648b33194c1ab8746fcddaf685768",
+  "id": "rbxassetid://131615169404451"
  },
  "sky_r11fd.png": {
   "hash": "77f997ff0ebfc6cd43e221761b48d0c4",
@@ -3236,8 +3236,8 @@
   "id": "rbxassetid://102975592990125"
  },
  "chars_mask_89.png": {
-  "hash": "9f6e083aa0665bb8a8ff6b6c55c24d5d",
-  "id": "rbxassetid://81335420410538"
+  "hash": "63f57c3071dc9fc8e2166a56a78012ae",
+  "id": "rbxassetid://125987377035899"
  },
  "chars_mask_87.png": {
   "hash": "ee249388f707de3654e6465bc8da1f34",
@@ -3256,12 +3256,12 @@
   "id": "rbxassetid://114417673121879"
  },
  "chars_90.png": {
-  "hash": "ced48c6897413dc3c3b1334535610d72",
-  "id": "rbxassetid://138743138652178"
+  "hash": "473b7e1a0156b96542486ebbb1240985",
+  "id": "rbxassetid://74912039434289"
  },
  "chars_mask_90.png": {
-  "hash": "3d8f775ecf875ea730a4e7b8c4690a21",
-  "id": "rbxassetid://107185131227326"
+  "hash": "d3f571fec532a3f697d4de7a0a79fbca",
+  "id": "rbxassetid://121026921230513"
  },
  "chars_92.png": {
   "hash": "f7258fbd3239fc78cb78095823a8fa95",
@@ -3418,5 +3418,9 @@
  "chars_mask_106.png": {
   "hash": "59b3a89563438c77304d26f8de55c502",
   "id": "rbxassetid://99227539370778"
+ },
+ "cine_mural_bow.png": {
+  "hash": "f1fce5297858a9a7e38f830a7fa92624",
+  "id": "rbxassetid://118053682468436"
  }
 }

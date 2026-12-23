@@ -118,8 +118,12 @@ local function run(st)
 			st.cmove = { from = camNow(st), to = to, back = back, t = 0, dur = t }
 			st.wait = { left = t }
 		elseif v == "say" then
-			st.say = { who = s.say, name = Cine.nameOf(st, s.say), text = Cine.textOf(st, s.text), t = 0 }
-			st.wait = { input = "say" }
+			-- by = 직업마다 다른 글("" = 그 직업은 이 줄을 건너뛴다 — 궁수(숨김 직업 · 2026-12-23 S845): 벽화에 활 든 사람이 없어 「같은 무기 · 닮았다」 줄이 맞지 않는다)
+			local alt = s.by and s.by[st.w.cls]
+			if alt ~= "" then
+				st.say = { who = s.say, name = Cine.nameOf(st, s.say), text = Cine.textOf(st, alt or s.text), t = 0 }
+				st.wait = { input = "say" }
+			end
 		elseif v == "note" then
 			local lines = {}
 			for i, x in s.text do

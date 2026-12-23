@@ -1492,6 +1492,13 @@ function Bot:nextSkill(): string?
 				table.insert(list, { id = id, mob = def.type == "mob" })
 			end
 		end
+		if #list == 0 then -- (사냥기 · 보스기가 따로 없는 직업 — 궁수: 1차의 평타 하나로 싸운다 · 2026-12-23 S845. 그 평타는 판정 상자 목록 COMBAT.skills가 아니라 묶음 목록 COMBAT.cast에 있다)
+			for id, def in COMBAT.cast do
+				if def.who == st.who and def.type == "attack" and (def.job or 1) == 1 and (def.cd or 0) == 0 then
+					table.insert(list, { id = id, mob = true })
+				end
+			end
+		end
 		table.sort(list, function(a, b)
 			if a.mob ~= b.mob then
 				return a.mob

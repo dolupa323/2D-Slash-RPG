@@ -271,3 +271,11 @@ for i = errors0 + 1, #rig.order do
 		expect(false, "오류: " .. k .. " ×" .. rig.errors[k].n)
 	end
 end
+
+-- 사냥기 · 보스기가 따로 없는 직업(궁수 — 평타 하나로 싸운다 · 2026-12-23 S845)도 쓸 기술을 고른다: 그 평타는 COMBAT.skills가 아니라 COMBAT.cast에 있다
+do
+	local bot = Bot.new({ who = "bow", me = { skills = { bw_arrow = 1, bw_dash = 1 } }, cds = {}, clock = 0 }, "hunt")
+	eq(bot:nextSkill(), "bw_arrow", "궁수의 디버그 봇은 평타 「마법 화살」을 고른다")
+	local bot2 = Bot.new({ who = "reaper", me = { skills = { rp_double = 1 } }, cds = {}, clock = 0 }, "hunt")
+	eq(bot2:nextSkill(), "rp_double", "다른 직업은 전과 같이 사냥기 · 보스기를 고른다")
+end

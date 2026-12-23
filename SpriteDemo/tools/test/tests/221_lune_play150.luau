@@ -135,6 +135,9 @@ local function play(class: string, goalLevel: number, budget: number)
 	uid += 1
 	local wall0 = os.clock()
 	local p = person({ UserId = uid, Name = "p150_" .. uid })
+	if CLASSES.classes[class] and CLASSES.classes[class].hidden then -- 숨김 직업(궁수 — 가제: 2026-12-23 S845)은 관리자만 만든다 → 이 가상의 사람을 관리자로(만드는 것 말고는 보통 사람과 같은 길)
+		req("ServerScriptService/server/lune/modules/admin").IDS[uid] = "test"
+	end
 	handlers.Ready(p)
 	local made = handlers.Chars(p, "create", "버닝" .. uid, class, true)
 	local stat = { class = class, burned = made and made.burn == true, kills = 0, deaths = 0, potions = 0, quests = 0, stuck = 0, levels = {}, log = {}, blocks = {}, done = {}, jobs = {}, dungeons = {}, sails = {}, burnGot = 0, crafted = 0, stars = 0 }
@@ -179,7 +182,19 @@ local function play(class: string, goalLevel: number, budget: number)
 		end
 		return best
 	end
+	-- 사냥기 · 보스기가 따로 없는 직업의 평타(궁수 「마법 화살」 — 1차부터 직업 묶음(kits)이 도는 공격 스킬: COMBAT.cast에만 있고 판정 상자(COMBAT.skills)는 없다 · 2026-12-23 S845)
+	local function pickBasic(): string?
+		for id, c in COMBAT.cast do
+			if c.who == class and c.type == "attack" and (c.job or 1) == 1 and (c.cd or 0) == 0 and (h.skills[id] or 0) > 0 and not badSkill[id] and not COMBAT.skills[id] then
+				return id
+			end
+		end
+		return nil
+	end
 	local function reachOf(id: string): number
+		if not COMBAT.skills[id] then
+			return 30 -- (묶음이 도는 원거리 평타: 다른 직업의 가장 먼 자리와 같게 선다)
+		end
 		local reach = 0
 		for _, hit in COMBAT.skills[id].hits do
 			reach = math.max(reach, hit.box[2])
@@ -434,6 +449,8 @@ local function play(class: string, goalLevel: number, budget: number)
 		local began = World.now
 		while mob.hp > 0 and h.alive and not mob.away do
 			local useId = pick(if mob.boss then "boss" else "mob") or pick("mob") or pick("boss")
+				-- (사냥기 · 보스기가 따로 없는 직업 — 궁수: 평타 「마법 화살」 하나를 사냥 · 보스 모두에 쓴다 · 2026-12-23 S845. 그 전에는 「쓸 기술이 없다」로 제자리에서 맴돌아 시험이 끝나지 않았다)
+				or pickBasic()
 			if not useId then
 				block("쓸 기술이 없다")
 				return false
@@ -441,6 +458,18 @@ local function play(class: string, goalLevel: number, budget: number)
 			local use, far = COMBAT.skills[useId], reachOf(useId)
 			local dir = if mob.x >= h.x then 1 else -1
 			local tx = math.clamp(mob.x - far * dir, 8, SCENES.scenes[SCENES.base(s.scene) or s.scene].w * G.TILE - 8)
+			if not use and mob.a and mob.b then
+				-- 화살은 벽에 막힌다(다른 직업의 투사체와 같다 — 근접 판정은 벽을 보지 않는다): 몬스터가 다니는 발판(a ~ b) 위에 서서 쏜다.
+				--  그 전에는 발판 밖(벽 속일 수 있는 자리)에 서서 고갯길 초입의 궁병 하나를 60초 동안 한 대도 못 맞혔다(2026-12-23 S845)
+				if tx < mob.a or tx > mob.b then
+					local other = mob.x + far * dir
+					if other >= mob.a and other <= mob.b then
+						tx = other
+					else
+						tx = math.clamp(tx, mob.a, mob.b)
+					end
+				end
+			end
 			if math.abs(h.x - tx) > 6 or math.abs(h.y - mob.y) > 2 then
 				if not walkTo(tx, mob.y) then
 					return false
@@ -448,22 +477,35 @@ local function play(class: string, goalLevel: number, budget: number)
 				dir = if mob.x >= h.x then 1 else -1
 			end
 			local hp0 = mob.hp
-			for i, seg in use.segs do
-				handlers.Skill(p, useId, i, h.x, h.y, dir)
-				wait(seg.time)
+			if use then
+				for i, seg in use.segs do
+					handlers.Skill(p, useId, i, h.x, h.y, dir)
+					wait(seg.time)
+				end
+			else -- (묶음이 도는 평타: 첫 구간만 보내면 서버의 묶음이 끝까지 돈다 — 화면이 보내는 것과 같다)
+				handlers.Skill(p, useId, 1, h.x, h.y, dir)
+				wait(0.6)
 			end
 			if mob.hp >= hp0 and mob.hp > 0 then
 				stat.miss = stat.miss or {}
 				stat.miss[useId] = (stat.miss[useId] or 0) + 1
 				if stat.miss[useId] >= 12 and (stat.hit and stat.hit[useId] or 0) == 0 then
 					badSkill[useId] = true
-					block(("기술 %s(%s)이 열두 번 써도 몬스터를 깎지 못했다 — 아래 차수의 기술로 바꾼다"):format(tostring(use.name), useId))
+					block(("기술 %s(%s)이 열두 번 써도 몬스터를 깎지 못했다 — 아래 차수의 기술로 바꾼다"):format(tostring(use and use.name), useId))
 				end
 			else
 				stat.hit = stat.hit or {}
 				stat.hit[useId] = (stat.hit[useId] or 0) + 1
 			end
 			if World.now - began > (limit or (if mob.boss then 600 else 60)) then
+				-- 싸움을 시간 안에 못 끝낸 까닭을 적는다(같은 글은 한 번만 — 2026-12-23 S845: 궁수가 2차 뒤로 하나도 못 잡은 까닭을 찾으며)
+				local key = ("%s|%s"):format(tostring(mob.kind), useId)
+				stat.slow = stat.slow or {}
+				if not stat.slow[key] then
+					stat.slow[key] = true
+					block(("싸움을 %d초 안에 못 끝냈다: %s Lv.%s · 기술 %s · 남은 체력 %d/%d · 나 (%d, %d) · 몬스터 (%d, %d) · 맞힌 판 %d · 헛친 판 %d"):format(
+						World.now - began, tostring(mob.kind), tostring(mob.lv), useId, mob.hp, mob.maxHp or -1, h.x, h.y, mob.x, mob.y, stat.hit and stat.hit[useId] or 0, stat.miss and stat.miss[useId] or 0))
+				end
 				return false
 			end
 		end

@@ -12,6 +12,7 @@ local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
 pixelText.Register("small", KIT.font.small, {})
 pixelText.Register("body", KIT.font.body, {})
 
+local CLASSES = req("ReplicatedStorage/shared/lune/data/classes.generated")
 local D = Cine.DATA
 local qById = {}
 for _, q in QUESTS.list do
@@ -64,6 +65,12 @@ for _, c in D.list do
 			local text = string.gsub(s.text, "{weapon}", "대검")
 			local n = #string.split(pixelText.Wrap(text, F.DIALOG_TEXT_W, "body"), "\n")
 			expect(n <= MAX_LINES, ("%s: 말이 대화창에 들어간다(%d줄) — %s"):format(c.id, n, s.text))
+			-- 직업마다 다른 글(by — "" = 그 직업은 그 줄을 건너뛴다: 궁수 S845)도 대화창에 들어가고 · 아는 직업의 것이다
+			for cls, alt in s.by or {} do
+				expect(CLASSES.classes[cls] ~= nil and typeof(alt) == "string", ("%s: 직업마다 다른 글의 직업 %s"):format(c.id, tostring(cls)))
+				local m = #string.split(pixelText.Wrap(alt, F.DIALOG_TEXT_W, "body"), "\n")
+				expect(m <= MAX_LINES, ("%s: %s의 말이 대화창에 들어간다(%d줄) — %s"):format(c.id, cls, m, alt))
+			end
 		end
 		if s.picture then
 			local pd = D.pictures[s.picture]
@@ -71,7 +78,9 @@ for _, c in D.list do
 			if pd then
 				for cls, file in pd.files do
 					expect(ASSETS[file] ~= nil, ("큰 그림 %s의 %s 그림이 올릴 목록에 있다"):format(s.picture, cls))
-					expect(pd.cols[cls] ~= nil, ("큰 그림 %s: %s의 빛을 얹을 자리가 있다"):format(s.picture, cls))
+					-- (숨김 직업 — 궁수 2026-12-23 S845 — 은 벽화에 제 무기를 든 사람이 없다: 그림은 있고 빛을 얹을 자리는 없다)
+					local hid = CLASSES.classes[cls] ~= nil and CLASSES.classes[cls].hidden == true
+					expect((pd.cols[cls] ~= nil) ~= hid, ("큰 그림 %s: %s의 빛을 얹을 자리가 있다(숨김 직업은 없다)"):format(s.picture, cls))
 				end
 			end
 		end
@@ -157,6 +166,37 @@ do
 			end
 		end
 		expect(saw, "벽 그림: 리븐에게는 「창… 나와 같은 무기다」")
+		-- 궁수(숨김 직업 — 2026-12-23 S845 사용자 "신캐릭터가 게임 진행하는데 다똑같이가능해야"): 벽화에 활 든 사람이 없다 →
+		--  「같은 무기 · 닮았다」 줄 대신 제 글 한 줄 · 「무기…」(낱말이 없을 때의 글)가 나오지 않는다 · 장면은 끝까지 간다 · 빛 상자는 없다
+		local w = world({})
+		w.cls = "bow"
+		local sb = Cine.new(mural, w)
+		local said, glowed, n = {}, false, 0
+		while not sb.done and n < 5000 do
+			n += 1
+			glowed = glowed or (sb.glow and D.pictures.mural.cols.bow ~= nil)
+			if sb.say then
+				table.insert(said, sb.say.text)
+				sb.say.t = 1e9
+				Cine.input(sb, "next", 30)
+			else
+				Cine.step(sb, 1 / 30)
+			end
+		end
+		local all = table.concat(said, "|")
+		expect(sb.done, "벽 그림: 궁수도 장면이 끝까지 간다")
+		expect(string.find(all, "활을 든 사람은 없다", 1, true) ~= nil, "벽 그림: 궁수에게는 「활을 든 사람은 없다」 — " .. all)
+		expect(string.find(all, "같은 무기", 1, true) == nil and string.find(all, "닮았다", 1, true) == nil and string.find(all, "긁히다 말았다", 1, true) == nil, "벽 그림: 궁수에게는 「같은 무기 · 닮았다 · 긁히다 말았다」 줄이 없다 — " .. all)
+		expect(string.find(all, "무기…", 1, true) == nil and string.find(all, "{weapon}", 1, true) == nil, "벽 그림: 궁수에게 빈 낱말이 나오지 않는다")
+		expect(not glowed and D.pictures.mural.files.bow ~= nil and ASSETS[D.pictures.mural.files.bow] ~= nil, "벽 그림: 궁수의 그림이 있고(다섯 얼굴 모두 긁힘) 빛 상자는 없다")
+		-- {weapon}이 든 줄은 모두 궁수의 글이 따로 있다(다른 장면도)
+		for _, c in D.list do
+			for _, s in c.steps do
+				if s.say and string.find(s.text, "{weapon}", 1, true) then
+					expect(s.by ~= nil and s.by.bow ~= nil, c.id .. ": {weapon} 줄에 궁수의 글이 따로 있다 — " .. s.text)
+				end
+			end
+		end
 	end
 end
 -- 찾기: 받기 전(before) · 하는 중에 들어섬(enter) · 본 것은 다시 틀지 않는다 · 장의 이름이 먼저

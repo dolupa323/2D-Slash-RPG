@@ -101,6 +101,17 @@ function Sprite.sizeOn(size: number): number
 	return math.max(1, math.floor(k * size + 0.5)) / k
 end
 
+-- 그 캐릭터를 그리는 크기. 세계의 점에 정확히 맞아야 하는 그림(char.sizeExact — 궁수와 그 석상: 한 칸이 반 점인 그림이라 몸의 한 점 = 2 x 2칸)은 반올림하지 않는다.
+--  2026-12-23 S845(사용자 "신캐릭터가 게임 진행하는데 다똑같이가능해야하는거아 / 다른캐릭들이랑"): 전에는 궁수도 펫의 규칙(위 sizeOn)을 타서 몸의 한 점이
+--  창 최대화(4.68배)에서 4화소(다른 직업의 85%) · 전체 화면 1080p(5배)에서 6화소(120%) · 720p(3배)에서 4화소(133%)로 그려졌다(1440p만 100%) —
+--  몸이 다른 직업보다 작거나 크고, 세계의 점으로 그리는 스킬 이펙트 · 판정과도 어긋났다. 이제 언제나 정확히 절반(몸의 한 점 = 세계의 한 점)
+function Sprite.sizeOf(char): number
+	if char.sizeExact then
+		return char.size or 1
+	end
+	return Sprite.sizeOn(char.size or 1)
+end
+
 -- 염색 판의 한 겹(없으면 지운다)
 local function layer(self, key: string, image: string?, color: Color3?)
 	local o = self[key]
@@ -213,7 +224,7 @@ function Sprite:set(clip: string, frame: number, x: number, y: number, dir: numb
 	--  부드럽게 줄여 그리고(도트 그림은 점이 또렷하게 — Pixelated) 자리와 크기를 점의 소수 자리까지 둔다. 사용자 2026-10-11: "게임에서 표현되어지는 크기를 줄이라는거에요 스프라이트를 건드리라는게아니라"
 	local fine = c.k ~= nil
 	-- char.size = 그 캐릭터를 그리는 크기(펫 0.5 — 2026-10-20 사용자 "펫은 유저보다 작아야합니다" · 승인된 그림의 점은 그대로 두고 작게 그린다. 점은 또렷하게(Pixelated))
-	local s = (scale or 1) * (if fine then c.k * Sprite.preview else 1) * Sprite.sizeOn(char.size or 1)
+	local s = (scale or 1) * (if fine then c.k * Sprite.preview else 1) * Sprite.sizeOf(char)
 	local exact = fine or (char.size ~= nil and char.size ~= 1) or (scale ~= nil and scale % 1 ~= 0) -- 줄여 그리는 것(펫 · 탄 영웅)은 자리 · 크기를 점의 소수 자리까지(반 점을 버리면 점의 크기가 고르지 않다)
 	if self.fine ~= fine then
 		self.fine = fine

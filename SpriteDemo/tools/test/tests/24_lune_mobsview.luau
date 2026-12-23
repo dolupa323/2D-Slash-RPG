@@ -1027,3 +1027,24 @@ do
 	local rare = CHARS.chars.pfx_rare_drop
 	expect(RN.beamW * 10 <= rare.fw and RN.beamH * 4 <= rare.fh, "룬의 빛줄기는 장신구의 금빛 기둥보다 훨씬 작다")
 end
+
+-- 그리는 크기(2026-12-23 S845): 펫 · 탈것 같은 줄여 그리는 그림은 한 칸이 정수 화소가 되게 반올림하고(Sprite.sizeOn),
+--  궁수와 그 석상(char.sizeExact — 반 점 그림)은 반올림 없이 정확히 절반 → 몸의 한 점(2 x 2칸)이 어느 배율에서도 다른 직업의 한 점과 같다
+--  (그 전: 창 최대화 4.68배에서 85% · 전체 화면 1080p 5배에서 120% · 720p 3배에서 133%)
+do
+	local StageM = req("Client/lune/stage")
+	local CHARS2 = req("ReplicatedStorage/shared/lune/data/chars.generated")
+	local was = StageM.scale
+	for _, k in { 3, 4, 4.68, 5, 6 } do
+		StageM.scale = k
+		eq(Sprite.sizeOf(CHARS2.chars.bow), 0.5, ("배율 %s: 궁수는 정확히 절반(몸의 한 점 = %s화소 = 다른 직업의 한 점)"):format(tostring(k), tostring(k)))
+		eq(Sprite.sizeOf(CHARS2.chars.stone_bow), 0.5, ("배율 %s: 궁수의 석상도 정확히 절반"):format(tostring(k)))
+		eq(Sprite.sizeOf(CHARS2.chars.reaper), 1, ("배율 %s: 다른 직업은 1"):format(tostring(k)))
+		local pet = { size = 0.5 }
+		eq(Sprite.sizeOf(pet), Sprite.sizeOn(0.5), ("배율 %s: 펫은 전과 같이 정수 화소로 반올림"):format(tostring(k)))
+		expect(math.abs(Sprite.sizeOn(0.5) * k - math.floor(Sprite.sizeOn(0.5) * k + 0.5)) < 1e-9, ("배율 %s: 펫의 한 칸은 정수 화소"):format(tostring(k)))
+	end
+	StageM.scale = 5
+	eq(Sprite.sizeOn(0.5), 0.6, "5배에서 펫 0.5 → 3화소(0.6)")
+	StageM.scale = was
+end

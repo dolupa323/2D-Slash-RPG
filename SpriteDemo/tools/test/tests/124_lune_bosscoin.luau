@@ -17,6 +17,7 @@ local Weekly = req("ReplicatedStorage/shared/lune/sim/weekly")
 local FirstClear = req("ReplicatedStorage/shared/lune/sim/firstClear")
 local Titles = req("ReplicatedStorage/shared/lune/sim/titles")
 local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
+local KITPIC = req("ReplicatedStorage/shared/lune/data/kit.generated")
 
 -- ---- ① 자료 ----
 local set = BossCoin.set("fireheart")
@@ -29,7 +30,17 @@ end
 eq(set.coin.core, 1, "주화 = 심장핵 하나")
 eq(set.coin.sub, 20, "+ 불씨핵 스물(메이플의 앱솔랩스 코인처럼)")
 local all = BossCoin.gear(set, nil)
-eq(#all, 25, "장비 스물다섯(부위 다섯 x 직업 다섯 — 무기 · 방어구 모두 직업 전용: 2026-11-05)")
+-- 직업의 수(숨김 직업까지 — 궁수 2026-12-23 S845 사용자 "당연히만들어야지 신캐릭터가 게임 진행하는데 다똑같이가능해야하는거아 다른캐릭들이랑": 처음엔 궁수를 빼 놓아 주화 장비를 하나도 못 바꿨다)
+local CLASSES = req("ReplicatedStorage/shared/lune/data/classes.generated")
+local NCLS, HIDDEN = 0, {}
+for id, c in CLASSES.classes do
+	NCLS += 1
+	if c.hidden then
+		table.insert(HIDDEN, id)
+	end
+end
+expect(NCLS >= 6 and #HIDDEN >= 1, "직업 여섯(숨김 직업 궁수까지)")
+eq(#all, 5 * NCLS, "장비 = 부위 다섯 x 직업 수(무기 · 방어구 모두 직업 전용: 2026-11-05 · 숨김 직업까지)")
 local weapons, armor = 0, 0
 for _, u in all do
 	eq(u.stage, 150, u.name .. " — Lv.150")
@@ -42,7 +53,7 @@ for _, u in all do
 		eq(u.cost, 2, "방어구 = 주화 2")
 	end
 end
-expect(weapons == 5 and armor == 20, "무기 다섯 · 방어구 스물(직업마다 넷)")
+expect(weapons == NCLS and armor == 4 * NCLS, "무기 = 직업마다 하나 · 방어구 = 직업마다 넷")
 eq(#BossCoin.gear(set, "riven"), 5, "리븐에게 보이는 것 = 제 무기 하나 + 제 방어구 넷")
 for _, u in BossCoin.gear(set, "mooni") do
 	eq(u.who, "mooni", "무니에게 보이는 것은 모두 무니의 것 — " .. u.name)
@@ -606,7 +617,18 @@ do
 	expect(ws ~= nil and not ws.gearOf and ws.stage == 180 and ws.boss == "blackwing", "바람 주화 = 검은 날개 · 제 장비(흑풍) · Lv.180")
 	for _, st in { fs, ws, lf } do
 		local list = BossCoin.gear(st, nil)
-		eq(#list, 25, st.name .. ": 장비 스물다섯")
+		eq(#list, 5 * NCLS, st.name .. ": 장비 = 부위 다섯 x 직업 수")
+		-- 숨김 직업(궁수)도 제 무기 하나 + 제 방어구 넷 · 무기는 제 그림(다른 직업의 그림과 다르다)
+		for _, hid in HIDDEN do
+			local mine = BossCoin.gear(st, hid)
+			eq(#mine, 5, st.name .. ": " .. hid .. "에게 보이는 것 = 제 무기 하나 + 제 방어구 넷")
+			for _, u in mine do
+				if u.slot == "weapon" then
+					eq(u.icon, "u_" .. st.id .. "_weapon_" .. hid, st.name .. ": " .. hid .. "의 무기는 제 그림")
+					expect(KITPIC.parts.pics.icons[u.icon] ~= nil and KITPIC.parts.icons.icons[u.icon] ~= nil, st.name .. ": " .. hid .. "의 무기 그림이 두 크기의 판에 있다")
+				end
+			end
+		end
 		for _, u in list do
 			expect(u.stage == st.stage and u.bound and u.roll and u.who ~= nil and string.find(u.icon, "^u_" .. st.id) ~= nil, u.name .. " — 단계 · 교환 불가 · 굴림 · 직업 · 제 그림")
 		end

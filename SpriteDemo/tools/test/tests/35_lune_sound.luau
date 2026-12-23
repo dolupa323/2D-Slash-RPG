@@ -176,13 +176,12 @@ do
 	expect(MUSIC.sfx.act_lowhp.gap >= 1, "심장 소리의 박자(틈 1초 넘게)")
 	-- 직업 다섯의 대쉬 소리가 다 있다
 	local CLASSES = req("ReplicatedStorage/shared/lune/data/classes.generated")
-	for id, cdef in CLASSES.classes do
-		if cdef.hidden then
-			continue -- 숨김 직업(궁수 — 가제 · 2026-12-23 S845)의 소리는 아직 없다(없는 소리는 Music.sfx가 조용히 넘어간다 — 아래)
-		end
-		expect(MUSIC.sfx["act_dash_" .. id] ~= nil, "대쉬 소리 " .. id)
+	-- (숨김 직업 — 궁수 — 도 다른 직업과 똑같이 제 대쉬 소리가 있다: 2026-12-23 S845 사용자 "당연히만들어야지 신캐릭터가 게임 진행하는데 다똑같이가능해야하는거아")
+	for id in CLASSES.classes do
+		local d = MUSIC.sfx["act_dash_" .. id]
+		expect(d ~= nil and string.match(d.id, "^rbxassetid://%d+$") ~= nil and d.volume > 0 and d.volume <= 1 and d.gap > 0, "대쉬 소리 " .. id .. ": 올린 번호 · 크기 · 틈")
 	end
-	eq((Music.sfx("act_dash_bow")), false, "없는 소리는 조용히 넘어간다(오류 없이)")
+	eq((Music.sfx("act_dash_nobody")), false, "없는 소리는 조용히 넘어간다(오류 없이)")
 	-- 장면마다의 곡: 지역마다 제 곡 · 아직 오지 않은 곡의 자리는 전과 같다 · 1지역은 그대로
 	local want = {
 		ct = "bgm_city", ct_inn = "bgm_city", port = "bgm_city", air_out = "bgm_city", ct_guild = "bgm_guild",
@@ -469,10 +468,7 @@ do
 			expect(d ~= nil and d.upto ~= nil and d.upto > 0.1 and d.upto <= 3, "스킬의 소리 sk_" .. s.id .. ": 조용한 꼬리는 틀지 않는다(upto)")
 		end
 	end
-	for _, c in CLASSES.classes do
-		if c.hidden then
-			continue -- 숨김 직업(궁수 — 가제 · 2026-12-23 S845)의 스킬 소리는 아직 없다
-		end
+	for _, c in CLASSES.classes do -- (숨김 직업 — 궁수 — 의 스킬도 다른 직업과 똑같이 제 소리가 있다: 2026-12-23 S845)
 		for _, tier in c.tiers do
 			for _, s in tier.skills do
 				one(s)
@@ -485,7 +481,7 @@ do
 			one(s) -- 무니 「가호」의 얼굴(같은 키의 다른 스킬 <이름표>_g)
 		end
 	end
-	eq(n, 112, "쓰는 기술 112(직업 다섯 · 공통 둘 — 2026-12-12 S730 리퍼 「사신의 시간」 +1)")
+	eq(n, 123, "쓰는 기술 123(직업 다섯 · 공통 둘 112 — 2026-12-12 S730 리퍼 「사신의 시간」 +1 · 궁수 11 — 2026-12-23 S845)")
 	-- 효과음이 0칸이면 스킬의 소리도 나지 않는다
 	local was = Music.level.sfx
 	Music.setLevel("sfx", 0)

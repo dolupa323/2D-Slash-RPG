@@ -330,6 +330,81 @@ do
 	expect(own ~= nil and Items.name(own) ~= nil, "궁수의 무기를 만들 수 있다(이름 " .. tostring(own and Items.name(own)) .. ")")
 end
 
+-- ⑤-2 다른 직업과 똑같이(2026-12-23 사용자 "당연히만들어야지 신캐릭터가 게임 진행하는데 다똑같이가능해야하는거아 다른캐릭들이랑"):
+--  보스 주화 세트 장비(화심 · 한빙 · 흑풍 · 홍엽 — 무기는 제 그림) · 젬의 전투력 몫 · 염색 · 컷신의 큰 그림. 처음엔 「숨김 직업이라 아직 없음」으로 빠져 있었다.
+do
+	local BossCoin = req("ReplicatedStorage/shared/lune/sim/bosscoin")
+	local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
+	local Gem = req("ReplicatedStorage/shared/lune/sim/gem")
+	local DYE = req("ReplicatedStorage/shared/lune/data/dye.generated")
+	local KIT = req("ReplicatedStorage/shared/lune/data/kit.generated")
+	local CINE = req("ReplicatedStorage/shared/lune/data/cine.generated")
+	local ASSETS = req("ReplicatedStorage/shared/lune/data/assets.generated")
+	local icons = {}
+	for _, id in { "fireheart", "frostcoin", "windcoin", "leafcoin" } do
+		local set = BossCoin.set(id)
+		expect(set ~= nil, "세트 " .. id)
+		local h = Hero.new(7, "bow")
+		h.level = 200
+		local mine = BossCoin.gear(set, "bow")
+		eq(#mine, 5, id .. ": 궁수에게 보이는 것 = 제 무기 하나 + 제 방어구 넷")
+		-- 핵을 모아 주화를 벼리고(다른 직업과 같은 길) · 다섯 부위를 모두 바꿔 · 낀다
+		local cost = 0
+		for _, u in mine do
+			cost += u.cost
+		end
+		Bag.give(h, set.core, cost * set.coin.core)
+		Bag.give(h, set.sub.id, cost * set.coin.sub)
+		eq(BossCoin.make(h, id, cost), true, id .. ": 궁수가 주화 " .. cost .. "개를 벼린다")
+		local slots = {}
+		for n, u in mine do
+			eq(u.who, "bow", id .. ": 궁수의 것 " .. u.name)
+			local it, why = BossCoin.buy(h, id, u.id, Random.new(10 + n))
+			expect(it ~= nil and Items.classOf(it) == "bow" and Items.valid(it), ("%s: 궁수가 %s를 바꾼다(%s)"):format(id, u.name, tostring(why)))
+			if it then
+				local ok, w2 = Bag.equip(h, it.id)
+				expect(ok, ("%s: 궁수가 %s를 낀다(%s)"):format(id, u.name, tostring(w2)))
+				slots[u.slot] = true
+			end
+			if u.slot == "weapon" then
+				eq(u.icon, "u_" .. id .. "_weapon_bow", id .. ": 궁수의 무기는 제 그림")
+				expect(KIT.parts.pics.icons[u.icon] ~= nil and KIT.parts.icons.icons[u.icon] ~= nil, id .. ": 그 그림이 두 크기의 판에 있다")
+				expect(icons[u.icon] == nil, id .. ": 세트마다 다른 그림")
+				icons[u.icon] = true
+				expect(string.find(u.name, "마법 활", 1, true) ~= nil, id .. ": 이름에 「마법 활」 — " .. u.name)
+			end
+		end
+		expect(slots.weapon and slots.hat and slots.suit and slots.glove and slots.shoes, id .. ": 무기 · 투구 · 갑옷 · 장갑 · 신발을 모두 꼈다")
+		eq(Bag.count(h, set.coin.id), 0, id .. ": 주화를 다 썼다")
+		-- 남의 직업의 세트 무기는 바꾸지 못한다(다른 직업과 같은 규칙)
+		Bag.give(h, set.coin.id, 5)
+		local other = BossCoin.gear(set, "reaper")[1]
+		local none, why = BossCoin.buy(h, id, other.id, Random.new(2))
+		expect(none == nil and why == "내 직업의 장비가 아니다", id .. ": 궁수는 리퍼의 무기를 바꾸지 못한다 — " .. tostring(why))
+	end
+	-- 젬의 전투력: 궁수도 차수마다 스킬의 몫이 있다(없으면 젬을 껴도 전투력이 그대로였다) · 몫의 스킬은 모두 젬을 낄 수 있는 것 · 합 100 안팎
+	local share = req("ReplicatedStorage/shared/lune/data/items.generated").GEM.share.bow
+	expect(share ~= nil and #share == 4, "젬의 전투력 몫: 궁수의 줄(1 ~ 4차)")
+	for job, row in share or {} do
+		local sum = 0
+		for id, pct in row do
+			sum += pct
+			expect(Gem.fits("bow", id), ("젬의 몫 %d차: %s에 젬을 낄 수 있다"):format(job, id))
+		end
+		expect(sum > 95 and sum <= 100.5, ("젬의 몫 %d차: 합 %.1f"):format(job, sum))
+	end
+	-- 염색: 궁수도 무기 색(등 뒤의 화살) · 로브 색을 바꿀 수 있다 — 색 칸의 두 색이 색마다 있다
+	local dh = DYE.heroes.bow
+	expect(dh ~= nil and dh.hair == false and #dh.base == 2, "염색: 궁수의 줄")
+	for id in DYE.heroes.axion.chips do
+		expect(dh ~= nil and dh.chips[id] ~= nil and #dh.chips[id] == 2, "염색: 궁수의 색 칸 " .. id)
+	end
+	-- 컷신의 큰 그림: 궁수의 장이 있고 올릴 목록에 있다(없으면 벽화 장면에서 그림이 빈 칸으로 떴다)
+	for name, pd in CINE.pictures do
+		expect(pd.files.bow ~= nil and ASSETS[pd.files.bow] ~= nil, "컷신의 큰 그림 " .. name .. ": 궁수의 장")
+	end
+end
+
 -- ⑥ 만들기(서버)
 do
 	local TICK = 1 / 30
