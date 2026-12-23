@@ -11059,5 +11059,9 @@ return {
 		["오로라가 일렁이는 밤빛 말풍선(눈꽃 상점)"] = "A night bubble with a rippling aurora (Snow Shop)",
 		["눈보라가 이는 얼음빛 숫자 · 크리티컬은 보랏빛 눈보라 · 여덟 갈래 눈꽃(눈꽃 상점)"] = "Icy blizzard numbers · violet criticals · an eight-point snowflake (Snow Shop)",
 		["별과 오로라가 걸린 두 겹 이름표(눈꽃 상점)"] = "A double-framed tag with a star and aurora (Snow Shop)",
+		["아르테"] = "Arte",
+		["랭킹 석상 아르테"] = "Ranking statue Arte",
+		["Lv.# 석상 아르테"] = "Lv.# Statue Arte",
+		["아르테로 가장 먼저 Lv.#에 오른 사람"] = "The first Arte to reach Lv.#",
 	},
 }
