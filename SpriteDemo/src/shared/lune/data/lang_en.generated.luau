@@ -10814,5 +10814,6 @@ return {
 		["활"] = "Bow",
 		["랭킹 석상 활 (가제)"] = "Ranking statue Bow (WIP)",
 		["Lv.# 석상 활 (가제)"] = "Lv.# Statue Bow (WIP)",
+		["활 (가제)로 가장 먼저 Lv.#에 오른 사람"] = "The first Bow (WIP) to reach Lv.#",
 	},
 }
