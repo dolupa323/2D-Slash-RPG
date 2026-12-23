@@ -267,6 +267,19 @@ function Weekly.rollMore(b, mode: string, rng, mul: number?, classes: { string }
 	for _, e in (p and p.more) or {} do
 		if typeof(e.pick) == "string" and rng:NextNumber(0, 100) < (e.pct or 0) * (mul or 1) then -- (2026-12-11 S715: pick = 그 보스의 세트 — fireheart · frostcoin(흑빙) · leafcoin(홍엽))
 			local pool = if classes and #classes > 0 then classes else { "axion", "riven", "reaper", "mooni", "salamander" }
+			-- 그 세트의 장비가 없는 직업(숨김 직업 궁수 — 2026-12-23 S845: 아직 보스 주화 장비가 없다)은 뺀다 — 그 직업이 뽑혀 아무것도 안 나오는 일이 없게. 남는 직업이 없으면 다섯 직업 가운데
+			local has, fit = {}, {}
+			for _, u in Items.data.UNIQUES or {} do
+				if u.set == e.pick then
+					has[u.who] = true
+				end
+			end
+			for _, c in pool do
+				if has[c] then
+					table.insert(fit, c)
+				end
+			end
+			pool = if #fit == #pool then pool elseif #fit > 0 then fit else { "axion", "riven", "reaper", "mooni", "salamander" }
 			local who = pool[rng:NextInteger(1, #pool)]
 			local cands, total = {}, 0
 			for _, u in Items.data.UNIQUES or {} do

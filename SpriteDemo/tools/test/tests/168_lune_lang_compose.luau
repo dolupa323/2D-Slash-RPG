@@ -38,8 +38,36 @@ end
 -- ② 자료의 모든 묶음(닉네임 금지어 목록 · 사전 · 공지는 뺀다 — 공지는 사용자가 쓴 글 그대로 보인다)
 do
 	local MODULES = { "achieve", "assets", "attend", "bm", "chars", "cine", "city", "classes", "combat", "daily", "dye", "event", "fxart", "items", "kit", "macro", "music", "numbers", "portal", "quests", "ride", "rune", "salaHeads", "scenes", "title", "ui", "worldmap" }
+	-- 숨김 직업(궁수 — 가제 · 관리자만 만든다: 2026-12-23 S845)의 글은 아직 번역하지 않는다(이름이 정해지면 번역한다 — 다른 사람에게는 그 직업의 화면이 열리지 않는다).
+	--  그 직업의 표는 훑지 않는다: 열쇠가 그 직업 · 그 직업의 스킬인 것 · id / who / class가 그 직업 · 그 직업의 스킬인 것
+	local HID = {}
+	do
+		local CL = req("ReplicatedStorage/shared/lune/data/classes.generated")
+		for id, c in CL.classes do
+			if c.hidden then
+				HID[id] = true
+				for _, t in c.tiers do
+					for _, sk in t.skills do
+						HID[sk.id] = true
+					end
+				end
+				for _, sk in c.skills or {} do
+					HID[sk.id] = true
+				end
+				if c.awaken then
+					HID[c.awaken.id] = true
+				end
+			end
+		end
+	end
+	local function hidden(v, key): boolean
+		return (key ~= nil and HID[key] == true) or (typeof(v) == "table" and (HID[v.id] == true or HID[v.who] == true or HID[v.class] == true))
+	end
 	local seen, count, bad = {}, 0, {}
-	local function walk(v)
+	local function walk(v, key)
+		if hidden(v, key) then
+			return
+		end
 		if typeof(v) == "string" then
 			if Lang.hasHangul(v) then
 				count += 1
@@ -49,8 +77,8 @@ do
 			end
 		elseif typeof(v) == "table" and not seen[v] then
 			seen[v] = true
-			for _, x in v do
-				walk(x)
+			for k, x in v do
+				walk(x, k)
 			end
 		end
 	end
@@ -121,9 +149,13 @@ end
 do
 	local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
 	local SD = req("ReplicatedStorage/shared/lune/ui/skillDamage")
+	local CLASSES_ALL = req("ReplicatedStorage/shared/lune/data/classes.generated")
 	local lines, bad = 0, {}
 	for _, book in { COMBAT.cast, COMBAT.skills } do
 		for id, def in book do
+			if CLASSES_ALL.classes[def.who] and CLASSES_ALL.classes[def.who].hidden then
+				continue -- 숨김 직업(궁수 — 가제 · 2026-12-23 S845)의 글은 아직 번역하지 않는다
+			end
 			for lv = 1, def.max or 1 do
 				local ok, text = pcall(SD.text, id, lv)
 				if ok and text then

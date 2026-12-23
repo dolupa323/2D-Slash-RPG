@@ -21,6 +21,26 @@ local Store = require(script.Parent.store)
 local Tutorial = require(lune.sim.tutorial) -- 튜토리얼 「달빛 꿈」(2026-10-14)
 
 local Ops = { world = {} } -- world = World에 달 함수 · 값
+-- 캐릭터 고르기 화면에 보내는 계정의 모습(Account.view) + 숨김 직업(2026-12-23 S845 궁수 — 사용자 "게임에 넣고 생성은 불가능하게 / 먹록에 뜨지도 않아야함 / 나만 생성할수있음"):
+--  숨김 직업(공방 design/jobs.js의 hidden — CLASSES.order에 없다)은 관리자에게만 hidden = { 직업 … }으로 알린다 → 그 사람의 만들기 화면에만 그 직업이 더 나온다(client/lune/title.luau).
+--  다른 사람에게는 그 목록이 가지 않고, 만들기 요청을 직접 보내도 서버가 받지 않는다(아래 create).
+function Ops.selectView(player, acct)
+	local view = Account.view(acct)
+	if Admin.is(player) then
+		local list = {}
+		for id, def in CLASSES.classes do
+			if def.hidden then
+				table.insert(list, id)
+			end
+		end
+		table.sort(list)
+		if #list > 0 then
+			view.hidden = list
+		end
+	end
+	return view
+end
+
 -- world.luau의 것들(install이 채운다 — 이 파일의 함수는 서버가 다 뜬 뒤에만 불린다)
 local World: any
 local KEEP_TIME, MARKET_WAIT, NAME_BURST, NAME_GAP, claim, describe, filtered, leaveWorld, markName, marketIdle, nameFree, place, pushRank, resumeScene, roomOf, saveAccount, saveSoon, sendParty, sendSelf, sendWho, sessions -- (world.luau의 같은 이름 — 표는 같은 표 · 함수는 같은 함수)
@@ -57,7 +77,7 @@ local function onCharsInner(player, action: string, a: any, b: any, burn: any) -
 				warn("[lune] 캐릭터 고르기로 나가다 오류: " .. tostring(err))
 			end
 		end
-		return { select = Account.view(acct) }
+		return { select = Ops.selectView(player, acct) }
 	elseif s.hero then
 		return nil
 	end
@@ -83,12 +103,14 @@ local function onCharsInner(player, action: string, a: any, b: any, burn: any) -
 		acct.keyType = a
 		acct.keys = false
 		saveAccount(s)
-		return { ok = true, select = Account.view(acct) }
+		return { ok = true, select = Ops.selectView(player, acct) }
 	elseif action == "create" then
 		if Account.full(acct) then
 			return { ok = false, why = ("캐릭터는 %d명까지 만들 수 있습니다"):format(Account.maxChars(acct)) }
 		elseif typeof(b) ~= "string" or not CLASSES.classes[b] then
 			return { ok = false, why = "없는 직업입니다" }
+		elseif CLASSES.classes[b].hidden and not Admin.is(player) then
+			return { ok = false, why = "없는 직업입니다" } -- 숨김 직업(궁수 — S845): 관리자만 만든다. 다른 사람에게는 없는 직업과 같은 대답(있다는 것도 알리지 않는다)
 		end
 		local ok, why = nameFree(s, a)
 		if ok then
@@ -118,7 +140,7 @@ local function onCharsInner(player, action: string, a: any, b: any, burn: any) -
 		end
 		saveAccount(s)
 		Analytics.made(s)
-		return { ok = true, id = c.id, burn = burned, select = Account.view(acct) }
+		return { ok = true, id = c.id, burn = burned, select = Ops.selectView(player, acct) }
 	elseif action == "name" then
 		local c = Account.find(acct, a)
 		if not c or c.name ~= "" then
@@ -133,7 +155,7 @@ local function onCharsInner(player, action: string, a: any, b: any, burn: any) -
 		end
 		c.name = b
 		saveAccount(s)
-		return { ok = true, select = Account.view(acct) }
+		return { ok = true, select = Ops.selectView(player, acct) }
 	elseif action == "move" then
 		-- 자리 옮기기(2026-12-04 사용자 "캐릭터 선택창에서 캐릭터 배치 위치 바꿀수 있게 해주고"): 고른 캐릭터를 왼쪽(-1) · 오른쪽(+1)의 캐릭터와 바꾼다.
 		--  연달아 옮기는 동안은 저장하지 않고 마지막에서 SAVE_SOON초 뒤 한 번(saveSoon · 고르는 화면에서도 — World.saveDue의 orderSoon)
@@ -142,7 +164,7 @@ local function onCharsInner(player, action: string, a: any, b: any, burn: any) -
 		end
 		s.orderSoon = true
 		saveSoon(s)
-		return { ok = true, select = Account.view(acct) }
+		return { ok = true, select = Ops.selectView(player, acct) }
 	elseif action == "delete" then
 		local c = Account.find(acct, a)
 		if not c then
@@ -173,7 +195,7 @@ local function onCharsInner(player, action: string, a: any, b: any, burn: any) -
 		if c.name ~= "" and not s.guest then
 			Store.freeName(Account.nameKey(c.name), player.UserId) -- 지운 캐릭터의 이름은 다시 누구나 지을 수 있다(내 제안)
 		end
-		return { ok = true, select = Account.view(acct) }
+		return { ok = true, select = Ops.selectView(player, acct) }
 	elseif action == "enter" then
 		local c = Account.find(acct, a)
 		if not c then
@@ -195,7 +217,7 @@ local function onCharsInner(player, action: string, a: any, b: any, burn: any) -
 				warn(("[이름] 들어올 때 이름을 비웠다(%s): %s"):format(if staff then "운영자 사칭" else "금칙어", c.name))
 				c.name = ""
 				saveAccount(s)
-				return { ok = false, why = if staff then Account.TEXT.staffGone else Account.TEXT.gone, select = Account.view(acct) }
+				return { ok = false, why = if staff then Account.TEXT.staffGone else Account.TEXT.gone, select = Ops.selectView(player, acct) }
 			end
 			task.spawn(function()
 				local asked, clean = filtered(c.name, player.UserId)

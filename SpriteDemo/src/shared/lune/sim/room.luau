@@ -3269,6 +3269,33 @@ function Room:kitAfter(hero, landed, x: number, y: number, sweep, power: number,
 				end
 			end
 		end
+	elseif class == "bow" then
+		-- 가시 화살(궁수 — 2026-12-23 S845 · 사용자 "자동으로 적을 탐지해서 날아가는 유도미사일같은 느낌으로" · 공방 design/combat.js KIT1.bow.toggle · KITUP.bow):
+		--  화살이 맞을 때마다 확률로, 내 둘레(range)에서 가장 가까운 적(없으면 맞은 적)에게 가시 하나 — 그 타 피해의 share.
+		--  겹 화살(two) = 다른 적(없으면 같은 적)에게 하나 더 · 끈질긴 화살(hop) = 확률이 오른다 · 별빛 화살(fast) = 확률이 더 오르고 데미지 +(more — 위에서 곱했다) · 집중(극딜 버프)이 걸린 동안에는 반드시 나간다.
+		local hop, hopS = up("hop")
+		local chance = tg.chance + (if hopS > 0 then (hop.chance - tg.chance) * hopS else 0)
+		if fastS > 0 then
+			chance += (fast.chance - hop.chance) * fastS
+		end
+		if Buffs.has(hero, "bw_focus") then
+			chance = 100
+		end
+		for _, l in landed do
+			if self.rng:NextNumber(0, 100) < chance then
+				local base = l.dmg * tg.share * s * more
+				local target = self:nearestMob(hero.x, hero.y, tg.range, nil) or (if alive(l.mob) then l.mob else nil)
+				if target then
+					self:proc(hero, target, base, "thorn", hero.x - hero.dir * 9, hero.y - 24, mates, out, { i = 0, up = bits })
+					if twoS > 0 then
+						local other = self:nearestMob(hero.x, hero.y, tg.range, target) or (if alive(target) then target else nil)
+						if other then
+							self:proc(hero, other, base * two.share * twoS, "thorn", hero.x - hero.dir * 15, hero.y - 29, mates, out, { i = 1, up = bits })
+						end
+					end
+				end
+			end
+		end
 	elseif class == "salamander" then
 		-- 불티: 맞을 때마다, 가까운 다른 적(없으면 그 적)에게. 겹불티 = 달아오름 동안 하나 더 · 옮겨붙는 불티 = 옆의 적으로 한 번 · 불새 = 더 세게
 		local function throw(target, dmg: number, i: number, fromX: number, fromY: number)

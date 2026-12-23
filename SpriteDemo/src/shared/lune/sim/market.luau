@@ -138,10 +138,13 @@ function Market.boardOf(row: any): string?
 		return nil
 	elseif it.item then
 		return if Items.goods(it.item).tab == "use" then "u" else "e"
-	elseif Gem.is(it) then
-		return "r_" .. tostring(it.who) -- 룬(직업마다 — S792)
-	elseif it.slot == "weapon" then
-		return "w_" .. tostring(it.who)
+	elseif Gem.is(it) or it.slot == "weapon" then
+		-- 숨김 직업(궁수 — 관리자만 만든다: 2026-12-23 S845)의 무기 · 룬은 장부가 없다 → 올리지 못한다(아무도 볼 수 없는 장부에 묻히지 않게)
+		local c = CLASSES.classes[it.who]
+		if c and c.hidden then
+			return nil
+		end
+		return (if Gem.is(it) then "r_" else "w_") .. tostring(it.who) -- 룬(직업마다 — S792) · 무기
 	end
 	return "a_" .. it.slot
 end
@@ -219,8 +222,8 @@ function Market.isBoard(key: any): boolean
 		return true
 	end
 	local kind, rest = string.match(key, "^(%a)_(%w+)$")
-	if kind == "w" or kind == "r" then -- (r = 룬 — S792)
-		return CLASSES.classes[rest] ~= nil
+	if kind == "w" or kind == "r" then -- (r = 룬 — S792 · 숨김 직업의 장부는 없다: S845)
+		return CLASSES.classes[rest] ~= nil and not CLASSES.classes[rest].hidden
 	elseif kind == "a" and rest ~= "weapon" then
 		for _, slot in SLOT_IDS do
 			if slot == rest then

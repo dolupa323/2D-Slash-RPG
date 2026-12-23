@@ -178,6 +178,11 @@ function Q.start(skills)
 			end
 		end
 	end
+	-- 사냥기 · 보스기가 따로 없는 직업(궁수 — 평타 하나를 사냥 · 보스에서 계속 쓴다: 2026-12-23 S845): 처음부터 받는 그 평타(form 칸에 놓였다)를 사냥기 칸으로 옮긴다
+	local mobAt, formAt = table.find(UI.quick.start, "mob"), table.find(UI.quick.start, "form")
+	if mobAt and formAt and out[mobAt] == false and out[formAt] ~= false then
+		out[mobAt], out[formAt] = out[formAt], false
+	end
 	return out
 end
 
@@ -290,7 +295,21 @@ end
 
 -- 새 캐릭터의 스마트폰 배치: 처음 차림(Q.start)에서 단추가 없는 칸의 것을 옮긴 것
 function Q.touchStart(skills)
-	return Q.touchFix(Q.start(skills))
+	-- 큰 단추의 칸(사냥기 · 보스기 · 이동기)이 빈 직업(궁수 — 보스기가 따로 없다: 2026-12-23 S845)도 물약은 다른 직업과 같은 칸(5)에 놓인다:
+	--  빈 큰 단추를 잠깐 막아 두고 옮긴 뒤 다시 비운다(그 칸은 나중에 배우는 스킬의 자리)
+	local pc = Q.start(skills)
+	local held = {}
+	for k, kind in UI.quick.start do
+		if (kind == "mob" or kind == "boss" or kind == "move") and pc[k] == false then
+			pc[k] = "_hold"
+			held[k] = true
+		end
+	end
+	local out = Q.touchFix(pc)
+	for k in held do
+		out[k] = false
+	end
+	return out
 end
 
 -- 밖에서 온 칸들(클라이언트가 보낸 것 · 저장된 것)을 살핀다: 꼭 N칸, 칸마다 false · 놓아도 되는 것(ok(id)가 참 — 배운 스킬 · 소비 아이템), 겹치는 것 없이.

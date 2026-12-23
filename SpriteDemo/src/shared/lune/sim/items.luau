@@ -5,6 +5,7 @@
 --                fails(잇달아 떨어진 횟수), broken(부서져 흔적만 남았는가) }
 local D = require(script.Parent.Parent.data["items.generated"])
 local N = require(script.Parent.Parent.config.numbers)
+local CLASSES = require(script.Parent.Parent.data["classes.generated"]) -- hidden classes (bow, S845): their weapons never drop for the other classes (Items.rollDrop)
 local Gem = require(script.Parent.gem) -- 룬(2026-12-16 S792): 가방의 장비 탭에 놓이지만 장비가 아니다 — 저장 줄 · 이름 · 검사는 sim/gem.luau의 것으로
 
 local POWER = N.data.POWER
@@ -618,7 +619,8 @@ function Items.rollDrop(rng, mobLv: number, who: string, mul: number?)
 		-- 다른 직업의 무기(넷 가운데 하나)
 		local others = {}
 		for class in D.KINDS do
-			if class ~= who then
+			local def = CLASSES.classes[class]
+			if class ~= who and not (def and def.hidden) then -- (숨김 직업 — 궁수: 2026-12-23 S845 — 의 무기는 다른 직업에게 떨어지지 않는다)
 				table.insert(others, class)
 			end
 		end

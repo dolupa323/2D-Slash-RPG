@@ -205,9 +205,12 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 			hero.instAt = hero.instAt or {}
 			hero.instAt[id] = now -- (다시 쓰기가 없는 순간 기술 — 위 INSTANT_GAP)
 		end
+		-- the bow's basic attack (S845): its tier (1-4, from the learned upgrade passives) rides in the lv slot so other screens draw that tier (kits/bow.luau actLv)
+		local actKit = require(lune.kitset).of(hero.class)
+		local actLv = (if actKit and actKit.actLv then actKit.actLv(hero.skills, id) else nil) or lv or 0
 		for _, other in inRoom(key) do
 			if other ~= s then
-				fire("Act", other.player, hero.id, id, seg, hero.x, hero.y, dir, lv or 0, enh == true, Kit.mode(hero)) -- (끝 = 사출기의 모습 — 무니의 모드, 2026-11-19) -- (enh = 강화판 — 그 사람들의 화면도 강화판을 그린다)
+				fire("Act", other.player, hero.id, id, seg, hero.x, hero.y, dir, actLv, enh == true, Kit.mode(hero)) -- (끝 = 사출기의 모습 — 무니의 모드, 2026-11-19) -- (enh = 강화판 — 그 사람들의 화면도 강화판을 그린다)
 			end
 		end
 		if enh then

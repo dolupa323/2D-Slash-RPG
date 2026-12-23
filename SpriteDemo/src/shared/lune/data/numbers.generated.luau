@@ -67,6 +67,7 @@ return {
 			reaper = { "int", "luk" },
 			mooni = { "str", "int" },
 			salamander = { "dex", "str" },
+			bow = { "dex", "str" },
 		},
 		mainW = 4,
 		subW = 1,
@@ -75,7 +76,7 @@ return {
 	BODY = {
 		hp0 = 80,
 		hpR = 1.055,
-		classHp = { axion = 1.3, mooni = 1.2, salamander = 1, reaper = 0.9, riven = 0.8 },
+		classHp = { axion = 1.3, mooni = 1.2, salamander = 1, reaper = 0.9, riven = 0.8, bow = 0.9 },
 		hit = { mob = 6, field = 15, lieutenant = 20, boss = 25, big = 60, wipe = 100 },
 		armor = { same = 30, per10 = 5, min = 10, max = 60 },
 		potion = {
@@ -117,6 +118,7 @@ return {
 			salamander = { 84, 89, 94, 105, 130, 137, 233, 378, 399, 890, 1987, 16036, 16917, 64513, 233188, 246013 },
 			reaper = { 76, 80, 85, 95, 117, 123, 210, 340, 359, 801, 1788, 14432, 15225, 58062, 209869, 221412 },
 			riven = { 67, 71, 75, 84, 104, 110, 186, 302, 319, 712, 1590, 12829, 13534, 51610, 186550, 196810 },
+			bow = { 76, 80, 85, 95, 117, 123, 210, 340, 359, 801, 1788, 14432, 15225, 58062, 209869, 221412 },
 		},
 		hpWithPoints = { 115, 121, 128, 143, 177, 187, 318, 516, 545, 1215, 2712, 21889, 23092, 88060, 318302, 335808 },
 		statEff = {

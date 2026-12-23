@@ -4477,6 +4477,18 @@ function Boot.start()
 		state.touchSlots = state.touchShown()
 		drawKeyHints()
 	end
+	-- 사냥기 · 보스기가 따로 없는 직업의 평타(궁수 「마법 화살」 — 2026-12-23 S845: 1차부터 직업 묶음이 도는 공격 스킬)인가 — 그렇다면 그 이름. 조작 안내 · 튜토리얼에서 「첫 사냥기」 자리에 선다
+	local function basicName(what: any): string?
+		local c = typeof(what) == "string" and COMBAT.cast[what]
+		if c and c.job == 1 and c.type == "attack" and CLASSES.classes[c.who] then
+			for _, sdef in CLASSES.classes[c.who].skills do
+				if sdef.id == what then
+					return sdef.name
+				end
+			end
+		end
+		return nil
+	end
 	-- 조작 안내에 적는 것: 그 갈래의 것이 놓인 칸의 키와 이름("mob" 사냥기 · "boss" 보스기 · "move" 이동기 · "potion" 물약). 칸에 없으면 nil
 	local function slotOf(kind: string): (string?, string?)
 		for i = 1, Quick.N do
@@ -4490,6 +4502,8 @@ function Boot.start()
 					local def = COMBAT.skills[what]
 					if def and def.type == kind then
 						return keyName("slot:" .. i), def.name
+					elseif kind == "mob" and basicName(what) then
+						return keyName("slot:" .. i), basicName(what)
 					end
 				end
 			end
@@ -4505,7 +4519,7 @@ function Boot.start()
 			if what then
 				if want == "potion" and Quick.item(what) then
 					return i
-				elseif want ~= "potion" and COMBAT.skills[what] and COMBAT.skills[what].type == "mob" then
+				elseif want ~= "potion" and ((COMBAT.skills[what] and COMBAT.skills[what].type == "mob") or basicName(what)) then
 					return i
 				end
 			end
@@ -5405,7 +5419,7 @@ function Boot.start()
 			id = KitSim.face(kitHero(), id) -- (무니 「가호」면 실제로 나가는 얼굴로 — 2026-12-03 점검: 그 전에는 누르고 있으면 「가호」의 파티 버프를 0.5초마다 다시 걸었다)
 			local castDef = COMBAT.cast[id]
 			if castDef then
-				if castDef.type ~= "mob" and castDef.type ~= "boss" then
+				if castDef.type ~= "mob" and castDef.type ~= "boss" and not (castDef.job == 1 and castDef.type == "attack") then -- (궁수의 평타 「마법 화살」도 이어 쓴다 — S845)
 					return false
 				end
 				for _, s in Kitset.skill(id).segs or {} do

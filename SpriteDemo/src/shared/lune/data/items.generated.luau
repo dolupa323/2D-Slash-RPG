@@ -33,7 +33,7 @@ return {
 		{ name = "빼어난", pct = 8, bonus = 10 },
 	},
 	NORMAL = 3,
-	KINDS = { axion = "큰 도끼", riven = "창", reaper = "낫", mooni = "대검", salamander = "불주먹(너클)" },
+	KINDS = { axion = "큰 도끼", riven = "창", reaper = "낫", mooni = "대검", salamander = "불주먹(너클)", bow = "마법 활" },
 	MATERIAL = {
 		{ below = 30, name = "가죽" },
 		{ below = 60, name = "수정" },
@@ -4410,6 +4410,7 @@ return {
 			{ "reaper", 27 },
 			{ "mooni", 27 },
 			{ "salamander", 27 },
+			{ "bow", 27 },
 		},
 	},
 }

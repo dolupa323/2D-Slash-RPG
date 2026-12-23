@@ -206,7 +206,12 @@ do
 			expect(math.floor(D.streak.base + def.speed / D.streak.perSpeed + 0.5) >= 3, "속도선이 셋 이상 " .. id)
 		end
 	end
-	eq(moves, #CLASSES.order, "직업마다 대쉬 하나")
+	local classN = 0
+	for _ in CLASSES.classes do
+		classN += 1
+	end
+	eq(moves, classN, "직업마다 대쉬 하나(숨김 직업 — 궁수: 2026-12-23 S845 — 까지)")
+	eq(#CLASSES.order, 5, "고르기 목록의 직업은 다섯")
 end
 
 -- ---- 6) 퀵슬롯: 칸에 놓는 셈 · 서버가 받는 꼴 · 저장 ----
@@ -853,7 +858,8 @@ do
 			Hero2.gainXp(h, N2.xpNeed(h.level) - h.xp)
 			Hero2.autoSkill(h)
 			if h.level == 24 then
-				expect(Hero2.spLeft(h, 1) == 0 and Hero2.spEarnedIn(24, 1, class) < Hero2.spNeed(class, 1), class .. ": Lv.24에는 아직 다 찍지 못했다")
+				-- (숨김 직업 궁수 — 2026-12-23 S845 — 는 1차의 스킬이 적어 Lv.24 전에 다 찍는다: 남는 포인트가 없는 것만 본다)
+				expect(Hero2.spLeft(h, 1) == 0 and (CL.classes[class].hidden or Hero2.spEarnedIn(24, 1, class) < Hero2.spNeed(class, 1)), class .. ": Lv.24에는 아직 다 찍지 못했다")
 			end
 		end
 		eq(Hero2.spLeft(h, 1), 0, class .. ": 1차를 다 찍으면 남는 포인트가 없다")

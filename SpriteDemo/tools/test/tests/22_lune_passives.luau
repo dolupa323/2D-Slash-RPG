@@ -72,7 +72,9 @@ do
 		for _, t in c.tiers do
 			for _, sk in t.skills do
 				if t.job >= 2 and sk.type == "passive" and not up[sk.id] then
-					seen += 1
+					if not c.hidden then -- (숨김 직업(궁수 — 가제 · 관리자만 만든다: 2026-12-23 S845 · 그 직업의 것은 tests/302_lune_bow.luau가 본다) — 수는 다섯 직업의 것만 센다 · 아래의 검사는 궁수의 패시브도 그대로 받는다)
+						seen += 1
+					end
 					local def = PASS[sk.id]
 					expect(def ~= nil, "패시브의 수치가 있다 " .. sk.id)
 					if def then

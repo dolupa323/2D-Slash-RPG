@@ -19,4 +19,46 @@ for name, e in DATA do
 	FxArt[name] = { w = e.w, h = e.h, buf = buf, hi = { w = e.w, h = e.h, buf = hi } }
 end
 
+-- 색 번호로 줄인 그림(data/fxartIdx.generated.luau — 궁수의 이펙트 · 2026-12-23 S845): 그 그림을 처음 그릴 때에야 그 자료를 읽고 푼다.
+--  궁수는 숨김 직업이라(관리자만 만든다) 그 그림 28장(32만 점)을 모든 사람의 접속 때 풀지 않는다 — 궁수가 화면에 나와 그 그림을 처음 찍는 순간에 그 한 장만 푼다.
+--  자료의 꼴: { w, h, pal = { 0xRRGGBBAA … }, px = 점마다 한 글자('0' = 빈 점 · 그 밖 = pal의 번호: 1 ~ 9 · a ~ z · A ~ Z) }. 없는 이름은 nil(직업 묶음은 그림이 없으면 그리지 않는다).
+local IDX = nil
+local CODE = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+local AT = {} -- [글자의 번호] = pal의 번호(0 = 빈 점)
+for i = 1, #CODE do
+	AT[string.byte(CODE, i)] = i - 1
+end
+setmetatable(FxArt, {
+	__index = function(self, name)
+		if IDX == nil then
+			local ok, data = pcall(require, ReplicatedStorage.shared.lune.data["fxartIdx.generated"])
+			IDX = if ok and typeof(data) == "table" then data else {}
+		end
+		local e = IDX[name]
+		if not e then
+			return nil
+		end
+		local n = e.w * e.h
+		local buf, hi = buffer.create(n * 4), buffer.create(n * 4)
+		local px, pal = e.px, e.pal
+		for i = 0, n - 1 do
+			local c = pal[AT[string.byte(px, i + 1)] or 0]
+			if c then
+				local r, g, b, a = bit32.rshift(c, 24), bit32.band(bit32.rshift(c, 16), 255), bit32.band(bit32.rshift(c, 8), 255), bit32.band(c, 255)
+				local at = i * 4
+				buffer.writeu8(buf, at, r)
+				buffer.writeu8(buf, at + 1, g)
+				buffer.writeu8(buf, at + 2, b)
+				buffer.writeu8(buf, at + 3, a)
+				if r > 250 and g > 250 and b > 250 then
+					buffer.writeu32(hi, at, buffer.readu32(buf, at))
+				end
+			end
+		end
+		local art = { w = e.w, h = e.h, buf = buf, hi = { w = e.w, h = e.h, buf = hi } }
+		rawset(self, name, art)
+		return art
+	end,
+})
+
 return FxArt

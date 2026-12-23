@@ -159,6 +159,35 @@ function Ctx:blit(src, sx: number, sy: number, w: number, h: number, x: number, 
 	self.a, self.r, self.g, self.b, self.packed = keepA, keepR, keepG, keepB, keepP
 end
 
+-- 그림의 한 조각을 점 그대로 뒤집거나 직각으로 세워 찍는다(2026-12-23 S845 궁수 — 가시 화살의 열여섯 방향 · 아래로 떨어지는 큰 화살: 돌리거나 기울이지 않고 점을 그대로 옮긴다).
+--  자르는 네모 (sx, sy, w, h) · (x, y) = 기준점(게임 세계의 좌표) · (px, py) = 조각 안의 기준점 · (a, b, c, d) = 조각의 점 (u, v)(기준점에서)를 화면의 (a·u + c·v, b·u + d·v)로 옮긴다
+--  — 값은 -1 · 0 · 1뿐(공방 캔버스의 transform(a, b, c, d, 0, 0)과 같은 셈). mul = 불투명도의 배수
+function Ctx:blitMap(src, sx: number, sy: number, w: number, h: number, x: number, y: number, px: number, py: number, a: number, b: number, c: number, d: number, mul: number?)
+	local keepA, keepR, keepG, keepB, keepP = self.a, self.r, self.g, self.b, self.packed
+	local base = keepA * (mul or 1)
+	if base <= 0 then
+		return
+	end
+	local data, sw = src.buf, src.w
+	local bx, by = math.floor(x + 0.5), math.floor(y + 0.5)
+	local ax, ay = math.min(0, a) + math.min(0, c), math.min(0, b) + math.min(0, d) -- 뒤집힌 축에서는 점의 네모가 한 칸 앞에서 시작한다
+	for j = 0, h - 1 do
+		for i = 0, w - 1 do
+			local at = ((sy + j) * sw + sx + i) * 4
+			local sa = buffer.readu8(data, at + 3)
+			if sa > 0 then
+				local r, g, bl = buffer.readu8(data, at), buffer.readu8(data, at + 1), buffer.readu8(data, at + 2)
+				self.r, self.g, self.b = r, g, bl
+				self.packed = r + g * 256 + bl * 65536 + 255 * 16777216
+				self.a = math.floor(sa * base / 255 + 0.5)
+				local u, v = i - px, j - py
+				self:rect(bx + a * u + c * v + ax, by + b * u + d * v + ay, 1, 1)
+			end
+		end
+	end
+	self.a, self.r, self.g, self.b, self.packed = keepA, keepR, keepG, keepB, keepP
+end
+
 -- 그림의 한 조각을 돌려 찍는다(2026-11-03 리퍼 사슬낫 — 사용자 "낫의 날은 천천히 돌아가고"): 가장 가까운 점을 읽는다(점이 뭉개지지 않는다).
 --  자르는 네모 (sx, sy, w, h) · (x, y) = 기준점(게임 세계의 좌표) · (px, py) = 조각 안의 기준점 · ang = 돌리는 각(라디안 · 화면에서 시계 방향) ·
 --  flip = 기준점에서 좌우로 뒤집은 뒤 돌린다 · mul = 불투명도의 배수. 공방 kits/reaper.js의 blitRot과 같은 셈

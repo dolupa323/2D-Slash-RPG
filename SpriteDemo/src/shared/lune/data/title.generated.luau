@@ -17,6 +17,6 @@ return {
 		lead = 0.5,
 		rest = 2.4,
 		speed = 0.8,
-		skill = { axion = "ax_slam", riven = "rv_fan", reaper = "rp_double", mooni = "mn_spin", salamander = "sl_punch" },
+		skill = { axion = "ax_slam", riven = "rv_fan", reaper = "rp_double", mooni = "mn_spin", salamander = "sl_punch", bow = "bw_arrow" },
 	},
 }

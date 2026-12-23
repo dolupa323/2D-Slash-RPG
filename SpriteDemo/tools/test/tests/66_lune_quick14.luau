@@ -74,10 +74,11 @@ expect(chooserStep >= chooserNameW + 2, ("칸의 간격(%d)이 이름의 폭(%d)
 expect((chooserNameW - Layout0.TOUCHCHOOSER.cell) / 2 <= Layout0.TOUCHCHOOSER.pad, "양 끝 칸의 이름이 판의 여백 안에 든다")
 expect(Layout0.TOUCHCHOOSER.x + Layout0.TOUCHCHOOSER.pad * 2 + chooserColsW + Layout0.TOUCHCHOOSER.bar + Layout0.TOUCHCHOOSER.gap <= 384, "판이 화면 틀의 왼쪽 절반 안에 선다(오른쪽의 칸 단추들을 가리지 않는다)")
 local entries = {}
+local HID_NOW = false -- 숨김 직업(궁수 — 가제 · 관리자만 만든다: 2026-12-23 S845)의 스킬을 넣는 동안 true: 그 이름은 아직 번역하지 않는다(한국어의 줄 맞춤만 본다)
 local function entry(kind: string, id: string, name: any)
 	expect(typeof(name) == "string" and name ~= "", ("%s %s: 목록에 적을 이름이 있다"):format(kind, id))
 	if typeof(name) == "string" and name ~= "" then
-		table.insert(entries, { kind = kind, id = id, name = name })
+		table.insert(entries, { kind = kind, id = id, name = name, hid = HID_NOW })
 	end
 end
 for id, a in Quick.ACTS do
@@ -89,6 +90,7 @@ for _, g in Items0.data.GOODS do
 	end
 end
 for who, c in CLASSES0.classes do
+	HID_NOW = c.hidden == true
 	local seen = {}
 	for _, sk in c.skills or {} do
 		if not seen[sk.id] then
@@ -105,6 +107,7 @@ for who, c in CLASSES0.classes do
 		end
 	end
 end
+HID_NOW = false
 for _, kind in Seq.KINDS do
 	for k = 1, 9 do
 		entry("시퀀스", Seq.id(kind, k), Seq.name(kind, k))
@@ -123,6 +126,9 @@ for _, code in { "ko", "en" } do
 	local lines = if code == "en" then 3 else 2 -- (client/lune/touch.luau의 nameLines)
 	local bad = 0
 	for _, it in entries do
+		if it.hid and code ~= "ko" then
+			continue
+		end
 		local shown = Lang.t(it.name)
 		local fit = pixelText.Fit(it.name, chooserNameW, lines, "small_o")
 		local ok = string.find(fit, "…", 1, true) == nil

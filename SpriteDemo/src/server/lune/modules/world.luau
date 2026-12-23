@@ -1452,7 +1452,7 @@ local function onReady(player)
 		return nil
 	end
 	if not s.hero then
-		return if s.acct then { select = Account.view(s.acct) } else nil -- 캐릭터 고르기 화면부터
+		return if s.acct then { select = require(script.Parent.charsOps).selectView(player, s.acct) } else nil -- 캐릭터 고르기 화면부터
 	end
 	task.defer(sendWho, s.scene) -- 먼저 와 있던 사람들에게 내가 왔다고 알린다
 	sendParty({ player.UserId })

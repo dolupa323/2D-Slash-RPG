@@ -7,7 +7,7 @@ local F = UI.friend
 local Friend = {}
 Friend.RULE, Friend.WHY, Friend.WORDS = F.rule, F.why, F.words
 
-local CLASSES = { axion = true, riven = true, reaper = true, mooni = true, salamander = true }
+local CLASSES = require(script.Parent.Parent.data["classes.generated"]).classes -- every class the game knows (the hidden bow class too, S845) - before: a hand-written list of five
 
 local function okKey(k: any): boolean
 	return typeof(k) == "string" and #k <= 40 and string.match(k, "^c%d+_%d+$") ~= nil

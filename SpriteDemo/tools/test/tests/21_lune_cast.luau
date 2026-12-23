@@ -65,12 +65,16 @@ end
 -- ---- 1) 자료: 설계의 쓰는 스킬마다 있고(소생만 빼고), 묶음에 그 스킬이 있고, 게임에 들어와 있다 ----
 do
 	local kinds = { mob = true, boss = true, attack = true, nuke = true, bind = true, heal = true }
-	local seen = 0
+	local seen, hid = 0, 0
 	for class, c in CLASSES.classes do
 		for _, t in c.tiers do
 			for _, sk in t.skills do
 				if t.job >= 2 and kinds[sk.type] and not COMBAT.skills[sk.id] and not COMBAT.placed[sk.id] then
-					seen += 1
+					if c.hidden then
+						hid += 1 -- 숨김 직업(궁수 — 가제 · 관리자만 만든다: 2026-12-23 S845 · 그 직업의 것은 tests/302_lune_bow.luau가 본다)
+					else
+						seen += 1
+					end
 					local def = CAST[sk.id]
 					expect(def ~= nil, "쓰는 스킬의 자료가 있다 " .. sk.id)
 					if def then
@@ -83,7 +87,7 @@ do
 						expect(Hero.ready(sk.id), "게임에 들어와 있다(포인트가 찍힌다) " .. sk.id)
 						if sk.cd then
 							eq(def.cd, sk.cd, "다시 쓰기는 스킬 목록의 것 " .. sk.id)
-							local CD_FOR = { ax_crack = 12, rv_cleave = 12, mn_fall = 12, sl_wyrm = 12 } -- (2026-12-21 S814 · S824 — 다시 쓰기만 12 → 10 → 9초 · 한 번의 피해는 12초 때 그대로: 공방 combat.js CAST의 cdFor)
+							local CD_FOR = { ax_crack = 12, rv_cleave = 12, mn_fall = 12, sl_wyrm = 12, bw_deluge = 12 } -- (2026-12-21 S814 · S824 — 다시 쓰기만 12 → 10 → 9초 · 한 번의 피해는 12초 때 그대로: 공방 combat.js CAST의 cdFor)
 							near(def.cdTime, (CD_FOR[sk.id] or sk.cd) * 0.2, 1e-6, "다시 쓰기의 20%를 쓰는 시간에 더한다 " .. sk.id)
 						end
 					end
@@ -92,6 +96,7 @@ do
 		end
 	end
 	eq(seen, 50, "2~4차의 쓰는 스킬 50개(2026-11-23 무니의 소생을 뺐다 · 2026-11-20 무니의 수정 심기가 수정 가시 — 쓰는 스킬 — 가 되어 하나 늘었다 · 2026-11-04 살라맨더의 큰 한 방 셋 — 열 방출 · 용광로 주먹 · 작은 태양 — 을 패시브로 · 2026-11-03 살라맨더 화로 · 작은 태양 → 큰 한 방 · 2026-10-30 리븐 월영 비수 — 전에는 설치 연막탄 · 소생까지 · 이동기는 세지 않는다 — 2026-10-24 무니 4차 달빛 낙하 · 리븐 그림자 창 · 천지 가르기(연쇄 순보는 이동기로 빠짐) · 2026-10-25 액시온 월광 균열 · 리퍼 백귀야행 · 살라맨더 화룡 승천 · 리퍼 망자의 손(망령 돌진은 이동기로 빠짐))")
+	eq(hid, 4, "궁수(숨김 · 가제 — 2026-12-23 S845)의 2~4차 쓰는 스킬 넷(화살 비 · 밀어내는 화살 · 폭풍 속사 · 전체기 — 평타의 강화 · 버프 · 바람 타기는 세지 않는다)")
 	expect(not Hero.ready("mn_revive") and CAST.mn_revive == nil, "소생은 없다(2026-11-23 사용자 \"무니 소생 삭제하고\")")
 	-- 차수의 배수: 앞 차수의 1.4배씩 — 2차 1.4 · 3차 1.96 · 4차 2.744(사냥기는 x0.7)
 	near(CAST.ax_rend.rate, N.data.POWER.dps * 1.4, 1e-3, "2차 보스기의 초당 피해")
@@ -111,6 +116,9 @@ do
 	near(Caster.scale(20, 20), 1, 1e-6, "마스터의 세기")
 	eq(Caster.scale(0, 20), 0, "배우지 않았으면 0")
 	for class, c in CLASSES.classes do
+		if c.hidden then
+			continue -- 숨김 직업(궁수 — 가제 · 관리자만 만든다: 2026-12-23 S845 · 그 직업의 것은 tests/302_lune_bow.luau가 본다): 사냥기 · 보스기를 차수마다 새로 배우지 않고 평타 하나가 차수마다 강화된다(사용자 2026-12-23)
+		end
 		for _, kind in { "mob", "boss" } do
 			local prev = N.data.POWER.dps * (if kind == "mob" then RULES.mobShare else 1) -- 1차를 마스터했을 때 1초에 넣는 피해(전투력의 몇 배)
 			local prevReal = prev -- 따로 조정한 배수(tune)까지 넣은 값 — 「레벨 1 > 앞 차수 마스터」는 이것으로 본다
@@ -158,7 +166,7 @@ do
 		if skill.instant then
 			eq(p.time, def.time or 0, "바로 나가는 스킬은 쓰는 시간이 0(따로 정한 것 — 리븐 섬영 0.4: 2026-10-31 동작이 없는 기술이 되었다 — 은 그 값) " .. id)
 		else
-			expect(p.time > 0.2 and p.time < (if def.type == "awaken" then 4 else 3), ("쓰는 시간이 말이 된다 %s %.2f"):format(id, p.time)) -- (각성기는 동작 둘 ~ 셋을 잇는다 — 2026-11-14)
+			expect(p.time > 0.2 and p.time < (if def.type == "awaken" then 4 elseif skill.holdFor and def.w then 6 else 3), ("쓰는 시간이 말이 된다 %s %.2f"):format(id, p.time)) -- (누르고 있는 스킬 — 궁수의 폭풍 속사 5.3초: 2026-12-23 S845 — 은 끝까지 누른 시간) -- (각성기는 동작 둘 ~ 셋을 잇는다 — 2026-11-14)
 		end
 		if def.type == "heal" or def.type == "move" then -- (묶기는 2026-12-22 S837부터 묶는 순간 한 타를 친다 — 아래 6)의 저승 사슬 · 수정 감옥)
 			eq(p.measured, 0, "회복 · 이동기(연쇄 순보 — 2026-10-24)는 피해가 없다 " .. id)

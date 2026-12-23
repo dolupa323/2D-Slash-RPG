@@ -1117,7 +1117,7 @@ return {
 		unique = { name = "유니크", color = "#f2c443" },
 		legendary = { name = "레전드리", color = "#7fe05f" },
 	},
-	heroX = { axion = 1, riven = 1, reaper = 1, mooni = 0, salamander = 1 },
+	heroX = { axion = 1, riven = 1, reaper = 1, mooni = 0, salamander = 1, bow = 1 },
 	rules = { fight = 5, kick = 60, reach = 28, reachY = 40, moveOff = 6, comicLen = 10 },
 	textBox = {
 		board = { 17, 11, 66, 30 },

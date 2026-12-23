@@ -227,6 +227,9 @@ end
 
 function Kit.scale(h, role: string): number
 	local def = KIT[h.class][role]
+	if not def or not def.id then
+		return 0 -- a class without that part (bow has no core, S845: the export writes core = {})
+	end
 	return scaleOf(h.skills[def.id] or 0, SKILL[def.id].max)
 end
 
@@ -332,6 +335,8 @@ function Kit.move(h): (number, number)
 		return 1 + p.run / 100 * s + ex, 1 + p.jump / 100 * s
 	elseif h.class == "salamander" and Kit.hot(h) then
 		return 1 + KIT.salamander.passive.run / 100 * Kit.scale(h, "passive") + ex, 1
+	elseif h.class == "bow" then -- light feet (bw_light, S845): walk speed +
+		return 1 + KIT.bow.passive.run / 100 * Kit.scale(h, "passive") + ex, 1
 	end
 	return 1 + ex, 1
 end

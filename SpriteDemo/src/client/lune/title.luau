@@ -194,6 +194,23 @@ function Title.run(select, io)
 	local SHOW = T.show
 	local function showOf(id: string)
 		local sk = COMBAT.skills[SHOW.skill[id]]
+		if not sk then
+			-- 써 보이는 기술이 직업 묶음의 스킬인 직업(궁수의 평타 「마법 화살」 — 2026-12-23 S845: 1차부터 직업 묶음이 돈다): 그 스킬의 몸 동작만 같은 꼴로 튼다(이펙트는 없다)
+			local def = require(lune.kitset).skill(SHOW.skill[id])
+			local char = require(lune.data["chars.generated"]).chars[id]
+			if def and def.segs and char then
+				local segs = {}
+				for _, seg in def.segs do
+					local clip = char.clips[seg.clip]
+					if clip and seg.fps then
+						local from = seg.from or 0
+						local to = seg.to or (#clip.frames - 1)
+						table.insert(segs, { clip = seg.clip, from = from, to = to, fps = seg.fps, time = (to - from + 1) / seg.fps })
+					end
+				end
+				sk = if #segs > 0 then { segs = segs } else nil
+			end
+		end
 		local total = 0
 		if sk then
 			for _, seg in sk.segs do
@@ -714,6 +731,16 @@ function Title.run(select, io)
 	showCreate = function()
 		local a, b = open()
 		local order = CLASSES.order
+		-- 숨김 직업(궁수 — 2026-12-23 S845 사용자 "먹록에 뜨지도 않아야함 / 나만 생성할수있음"): 서버가 관리자에게만 알린 직업(view.hidden — server modules/charsOps.luau selectView)을 뒤에 더한다.
+		--  다른 사람에게는 그 목록이 오지 않아 여기에 나오지 않는다(직접 요청을 보내도 서버가 받지 않는다)
+		if view and typeof(view.hidden) == "table" then
+			order = table.clone(order)
+			for _, id in view.hidden do
+				if CLASSES.classes[id] and not table.find(order, id) then
+					table.insert(order, id)
+				end
+			end
+		end
 		local n = #order
 		local slots = {}
 		for i, id in order do

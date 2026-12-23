@@ -11,16 +11,22 @@ local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
 local Kitset = req("ReplicatedStorage/shared/lune/kitset")
 
 -- ① 자료
-local n = 0
+local n, hid = 0, 0
+-- 무적 시간의 바닥: 이펙트가 끝날 때까지 — 다섯 직업은 4초 넘게 · 궁수(숨김 · 가제 — 2026-12-23 S845)의 각성기는 사슴이 부서질 때까지 2.8초
+local GUARD_MIN = { bow = 2.5 }
 for class, c in CLASSES.classes do
 	local aw = c.awaken
 	expect(aw ~= nil, "각성기가 있다 " .. class)
 	if aw then
-		n += 1
+		if c.hidden then
+			hid += 1
+		else
+			n += 1
+		end
 		local def = COMBAT.cast[aw.id]
 		expect(def ~= nil and def.type == "awaken" and def.who == class, "쓰는 스킬의 수치 " .. aw.id)
 		eq(def and def.cd, 60, "다시 쓰기 60초 " .. aw.id)
-		expect(def and (def.guard or 0) >= 4, "무적 시간(이펙트가 끝날 때까지) " .. aw.id)
+		expect(def and (def.guard or 0) >= (GUARD_MIN[class] or 4), "무적 시간(이펙트가 끝날 때까지) " .. aw.id)
 		eq(aw.max, 1, "마스터 1 " .. aw.id)
 		eq(aw.lv, 150, "Lv.150 " .. aw.id)
 		expect(type(aw.quest) == "string" and aw.quest ~= "", "받는 퀘스트 " .. aw.id)
@@ -36,6 +42,7 @@ for class, c in CLASSES.classes do
 	end
 end
 eq(n, 5, "다섯 직업 모두")
+eq(hid, 1, "숨김 직업(궁수 — 가제)에도 각성기가 있다")
 
 -- ② 배우기
 for class, c in CLASSES.classes do

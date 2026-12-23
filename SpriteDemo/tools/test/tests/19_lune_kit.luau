@@ -196,7 +196,9 @@ do
 	--  폰의 단추를 누르고 있을 때 이어 쓸지 묻는 셈(boot repeats → chargeTime)이 끊겼다 — 어느 직업의 어느 1차 기술이든 끊기지 않고 0 · 0단계
 	for class, kd in KIT do
 		local ho = Hero.new(2, class)
-		ho.skills[kd.core.id] = 10
+		if kd.core.id then -- (핵심 장치가 없는 직업 — 궁수: 2026-12-23 S845 — 은 찍을 것이 없다 · 아래의 셈은 그대로 끊기지 않아야 한다)
+			ho.skills[kd.core.id] = 10
+		end
 		for _, id in kd.skills do
 			local okT, tm = pcall(Kit.chargeTime, ho, id)
 			local okC, lvC = pcall(Kit.charge, ho, id, 5)

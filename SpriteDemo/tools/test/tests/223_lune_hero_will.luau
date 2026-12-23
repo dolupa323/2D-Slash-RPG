@@ -190,7 +190,10 @@ do
 		h.hp = h.maxHp
 		return p, s, h
 	end
-	for class in CLASSES.classes do
+	for class, cdef in CLASSES.classes do
+		if cdef.hidden then
+			continue -- 숨김 직업(궁수 — 가제 · 관리자만 만든다: 2026-12-23 S845 · 그 직업의 것은 tests/302_lune_bow.luau가 본다) — 여기의 make는 보통 사람의 만들기라 거절된다
+		end
 		local p, s, h = make(class, 5)
 		h.inCheck, h.inCine = nil, false
 		-- 걸려 있는 것: 상태 이상(회복 금지) + 벌칙 · 운영의 것

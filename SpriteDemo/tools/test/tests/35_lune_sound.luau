@@ -176,9 +176,13 @@ do
 	expect(MUSIC.sfx.act_lowhp.gap >= 1, "심장 소리의 박자(틈 1초 넘게)")
 	-- 직업 다섯의 대쉬 소리가 다 있다
 	local CLASSES = req("ReplicatedStorage/shared/lune/data/classes.generated")
-	for id in CLASSES.classes do
+	for id, cdef in CLASSES.classes do
+		if cdef.hidden then
+			continue -- 숨김 직업(궁수 — 가제 · 2026-12-23 S845)의 소리는 아직 없다(없는 소리는 Music.sfx가 조용히 넘어간다 — 아래)
+		end
 		expect(MUSIC.sfx["act_dash_" .. id] ~= nil, "대쉬 소리 " .. id)
 	end
+	eq((Music.sfx("act_dash_bow")), false, "없는 소리는 조용히 넘어간다(오류 없이)")
 	-- 장면마다의 곡: 지역마다 제 곡 · 아직 오지 않은 곡의 자리는 전과 같다 · 1지역은 그대로
 	local want = {
 		ct = "bgm_city", ct_inn = "bgm_city", port = "bgm_city", air_out = "bgm_city", ct_guild = "bgm_guild",
@@ -466,6 +470,9 @@ do
 		end
 	end
 	for _, c in CLASSES.classes do
+		if c.hidden then
+			continue -- 숨김 직업(궁수 — 가제 · 2026-12-23 S845)의 스킬 소리는 아직 없다
+		end
 		for _, tier in c.tiers do
 			for _, s in tier.skills do
 				one(s)

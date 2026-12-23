@@ -12,6 +12,7 @@ local Kits = {
 	reaper = require(kits.reaper),
 	mooni = require(kits.mooni),
 	salamander = require(kits.salamander),
+	bow = require(kits.bow), -- hidden class (S845): not in CLASSES.order, only admins can create one (server modules/charsOps.luau)
 }
 
 local SKILL = {} -- [스킬] = 직업 묶음
