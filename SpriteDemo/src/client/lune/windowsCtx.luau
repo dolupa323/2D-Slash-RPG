@@ -819,6 +819,20 @@ function Ops.bind(d)
 			end
 			return nil
 		end,
+		openMoon = function() -- 경매장 창의 「달돈 마켓」 단추
+			Windows.open("moonmarket")
+		end,
+		-- 달돈 마켓(루나 ↔ 달돈 — 2026-12-23 S847): 서버에 부탁하고 답을 기다린다. 답의 루나를 달빛 상점이 보여 주는 수에도 적는다
+		moonMarket = function(action: string, a: any, b: any, c: any)
+			local ok, res = pcall(Net.Invoke, "MoonMarket", action, a, b, c)
+			if ok and typeof(res) == "table" then
+				if state.cash and typeof(res.luna) == "number" then
+					state.cash.luna = res.luna
+				end
+				return res
+			end
+			return nil
+		end,
 		-- 소리 설정을 바꿨다: 계정에 저장한다
 		saveSound = function()
 			Net.FireServer("Sound", ViewOpts.into(Music.export())) -- 소리 · 화면 설정을 한 표로

@@ -596,6 +596,9 @@ local function enterScene(key: string, x: number, y: number, room)
 	if Windows.isOpen("auction") and not Town.is(key) then
 		Windows.close("auction") -- 경매장은 마을에서만(2026-10-21) — 마을 밖으로 나가면 닫는다
 	end
+	if Windows.isOpen("moonmarket") and not Town.is(key) then
+		Windows.close("moonmarket") -- 달돈 마켓도(2026-12-23 S847)
+	end
 	Talk.hush() -- 주민의 혼잣말 말풍선(화면 틀의 층에 있어 맵을 지워도 남는다)
 	ChatBubbles.hush() -- 사람들의 채팅 말풍선도
 	if scene.gboss then
@@ -4218,6 +4221,8 @@ function Boot.start()
 			CashShop.enter(state.shopCtx)
 		elseif id == "auction" and not Windows.isOpen("auction") and not Town.is(state.sceneKey) then
 			notice(Market.WHY.town)
+		elseif id == "moonmarket" and not Windows.isOpen("moonmarket") and not Town.is(state.sceneKey) then
+			notice(require(lune.sim.moonMarket).WHY.town) -- 달돈 마켓도 마을에서만(2026-12-23 S847)
 		else
 			Windows.toggle(id)
 		end
@@ -4227,6 +4232,7 @@ function Boot.start()
 	Windows.register("dungeon", require(script.Parent.ui.dungeonWindow)) -- 던전(그 문 앞에서 ↑ — 2026-10-21 · 수정 거울숲)
 	Windows.register("weekly", require(script.Parent.ui.weeklyWindow)) -- 주간 보스(그 보스의 문 앞에서 ↑ — 2026-10-24)
 	Windows.register("auction", AuctionWindow) -- 경매장(메뉴 · Y — 메이플 옥션 방식. 은달 항구의 경매사 앞에서 ↑로도)
+	Windows.register("moonmarket", require(script.Parent.ui.moonMarketWindow)) -- 달돈 마켓(메뉴 「거래」 · 경매장 창의 단추 — 루나 ↔ 달돈: 2026-12-23 S847)
 	Windows.register("bag", BagWindow)
 	Windows.register("equip", EquipWindow)
 	Windows.register("shop", ShopWindow)

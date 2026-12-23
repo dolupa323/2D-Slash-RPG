@@ -103,6 +103,9 @@ local packets = {
 	--  "buy" 사기(장부, 줄, 수, 본 값) · "settle" 내 것 하나(번호, "take" 수령 · "collect" 대금 수령 · "back" 취소 / 반환 · "relist" 재등록) · "all" 모두 받기
 	--  돌려주는 값 { ok, why, msg, rows(목록) · trades(시세) · board, mine(내 것), used · max(판매 수), now } — server/lune/modules/world.luau의 onMarket · 셈은 sim/market.luau
 	Market = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any, t.any, t.any, t.any }, RateLimit = { PerSecond = 3, Burst = 6 } },
+	-- 달돈 마켓(루나 ↔ 달돈 — 2026-12-23 S847 · server/lune/modules/moonMarket.luau): view(true = 지금의 것으로 다시 읽기) · place("b" 사기 · "s" 팔기, 묶음당 루나, 묶음 수) · take(주문 번호 — 그만두고 받기 · 받기)
+	--  돌려주는 값 { ok, why, msg, now, luna, money, view(호가 · 최근 값 · 날마다의 값), ord(내 주문), log(내 거래), today(오늘 넣은 수) }
+	MoonMarket = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any, t.any, t.any }, RateLimit = { PerSecond = 3, Burst = 6 } },
 	-- 유료 상품의 창(2026-10-20): "view" · "buy"(상품 — 2026-11-11부터 루나로 산다) · "charge"(루나 묶음 — 로블록스의 구매 창 · 루나는 ProcessReceipt가 더한다) · "gift" · "take"(보관함의 줄) · "rename"(새 이름) (server/lune/modules/cash.luau)
 	Cash = { Kind = "Function", Direction = "ClientToServer", Args = { t.string, t.any }, RateLimit = { PerSecond = 3, Burst = 6 } },
 	-- 매크로 확인(2026-10-23): "answer"(문제의 번호, 고른 칸 셋) · "again"(보상 멈춤에서 다시 확인) → { result = pass · wrong · fail · bad, check?, stopped, retryIn } (server modules/macroGuard.luau)
@@ -201,6 +204,7 @@ local packets = {
 	RevealNews = { Kind = "Event", Direction = "ServerToClient", Doc = "보스 출현의 알림(모든 서버가 같은 때 — 2026-11-05): { kind = \"tease\"(남은 때마다 · left · line) | \"open\"(출현 · lv), boss, name } — 화면 위 큰 알림 + 채팅" },
 	FirstClear = { Kind = "Event", Direction = "ServerToClient", Doc = "보스의 최초 격파(모든 서버의 모두에게 — 2026-11-05): { boss(이름), n(차례), max(파티 수), names(「A, B, C」), test(Studio의 시험) } — 화면 위 큰 알림 + 채팅 알림 글" },
 	FirstMax = { Kind = "Event", Direction = "ServerToClient", Doc = "만렙 최초 달성(모든 서버의 모두에게 — 2026-10-24): { name, class, level, rank? } — 화면 위 큰 알림 「축하」 · rank = Lv.200에 오른 차례(2026-11-11 — 셋까지) + 채팅 알림 글 · 명예의 전당을 바로 다시 받는다" },
+	MoonFill = { Kind = "Event", Direction = "ServerToClient", Doc = "달돈 마켓에 걸어 둔 내 주문이 이루어졌다 { s(b · s), q(묶음) } · 들어왔을 때 받을 것이 있다 { ready = true } — 획득 알림 한 줄(2026-12-23 S847)" },
 	Sold = { Kind = "Event", Direction = "ServerToClient", Doc = "경매장에 올린 내 물건이 팔렸다 { name(물건 이름), n(팔린 수) } — 획득 알림 한 줄 · 「경매」 단추의 점(2026-10-18)" },
 	BoxView = { Kind = "Event", Direction = "ServerToClient", Doc = "보상의 방의 상자 { boss, mode, opened, left(남은 초), x · y(상자의 바닥 가운데) } — 2026-10-28 sim/weekly.luau의 boxView" },
 	Fly = { Kind = "Event", Direction = "ServerToClient", Doc = "잠수 방지 날파리가 나에게 날아온다 — 화면 위 가운데에 알림(인자 없음 · 2026-10-28 design/afk.js)" },

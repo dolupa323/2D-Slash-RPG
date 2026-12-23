@@ -142,6 +142,16 @@ function Ops.bind(Net, d)
 			phoneMark()
 		end
 	end)
+	-- 달돈 마켓(2026-12-23 S847): 걸어 둔 주문이 거래됐다 · 들어왔을 때 받을 것이 있다 — 획득 알림 한 줄 + 채팅
+	Net.OnClient("MoonFill", function(e)
+		if typeof(e) ~= "table" then
+			return
+		end
+		local MM = require(lune.sim.moonMarket)
+		local text = if e.ready then MM.WORDS.noteReady else Format.fill(MM.WORDS.noteFill, { money = Format.short((tonumber(e.q) or 0) * MM.UNIT) })
+		GainLog.add("note", text, Ui.COLOR.gold)
+		Chat.note(text)
+	end)
 end
 
 return Ops

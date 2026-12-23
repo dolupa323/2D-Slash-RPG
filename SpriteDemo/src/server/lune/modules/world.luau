@@ -2609,6 +2609,10 @@ end
 local Auction = require(script.Parent.auction).install(World, {
 	fire = fire, heldSave = heldSave, saveNow = saveNow, saveSoon = saveSoon, sendBag = sendBag, sendSelf = sendSelf, sessions = sessions,
 })
+-- ---------- 달돈 마켓(루나 ↔ 달돈 — 2026-12-23 S847) → server/lune/modules/moonMarket.luau(World.moonJoin도 거기 있다 — 맨 위 이름의 한도 때문에 이름을 두지 않고 부른다) ----------
+require(script.Parent.moonMarket).install(World, {
+	fire = fire, heldSave = heldSave, saveNow = saveNow, saveSoon = saveSoon, sendSelf = sendSelf, sessions = sessions,
+})
 
 -- ---------- 파티(onParty · World.partyShut · placeFor · partyWho · sameParty · sceneOf) → server/lune/modules/partyOps.luau(2026-12-14 S748 — 큰 파일을 기능별로) ----------
 local PartyOps = require(script.Parent.partyOps).install(World, {
@@ -3708,6 +3712,7 @@ function World.start()
 		end,
 	})
 	Auction.listenSold() -- 다른 서버에서 내 서버의 사람의 물건이 팔렸다는 알림(2026-10-18)
+	require(script.Parent.moonMarket).listen() -- 다른 서버에서 내 서버의 사람의 달돈 마켓 주문이 이루어졌다는 알림(2026-12-23 S847)
 	-- 룬 · 별똥별 조각(2026-11-07 — modules/runeGuard.luau): 방 · 그 방의 사람들을 넘겨 준다 · 화면이 보낸 것(↑로 해방 · 화살표 · 별똥별 줍기)
 	require(script.Parent.runeGuard).bind({ roomOf = roomOf, sessionsIn = function(key: string)
 		return inRoom(key)
@@ -3951,6 +3956,7 @@ function World.start()
 	BossEntry.bind(Net, outside)
 	Net.OnServer("Sail", Analytics.wrap("Sail", onSail, World.session))
 	Net.OnServer("Market", Analytics.wrap("Market", Auction.onMarket, World.session))
+	Net.OnServer("MoonMarket", Analytics.wrap("MoonMarket", require(script.Parent.moonMarket).onMoon, World.session)) -- 달돈 마켓(2026-12-23 S847)
 	Net.OnServer("Cash", Analytics.wrap("Cash", CashOps.onCash, World.session))
 	Net.OnServer("Macro", function(player, action, a, b) -- 매크로 확인의 대답 · 「다시 확인」(2026-10-23 — modules/macroGuard.luau)
 		local s = sessions[player]

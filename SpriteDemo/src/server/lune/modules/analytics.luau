@@ -91,6 +91,8 @@ local function moneyKind(name: string, action: any, gain: boolean): (string, str
 			return "Auction", if gain then "AuctionRefund" else "AuctionBuy"
 		end
 		return "Auction", if gain then "AuctionCollect" else "AuctionOther"
+	elseif name == "MoonMarket" then -- 달돈 마켓(2026-12-23 S847 — 사람끼리 오가는 달돈: 판 사람이 맡긴 것 · 산 사람이 받은 것)
+		return "MoonMarket", if gain then "MoonTake" else "MoonOrder"
 	elseif name == "Guild" then
 		return "Gameplay", if action == "house" then "GuildHouse" else "GuildCreate" -- 길드 만들기 · 길드 하우스(2026-11-24)
 	elseif name == "Quest" then

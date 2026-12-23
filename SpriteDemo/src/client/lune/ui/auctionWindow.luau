@@ -24,6 +24,7 @@ local C = Ui.COLOR
 local S = Layout.AUCTION
 local M = Market.DATA
 local W = Market.WORDS
+local MOON = require(lune.sim.moonMarket).WORDS -- 달돈 마켓의 글(그 창으로 가는 단추 — 2026-12-23 S847)
 
 local AuctionWindow = { wide = true }
 AuctionWindow.CANCEL_SURE, AuctionWindow.CANCEL_WAIT = "정말 취소?", 3 -- 판매 취소(보증금을 돌려받지 못한다): 누르면 이 글로 바뀌고 이 시간(초) 안에 다시 눌러야 취소한다(2026-11-19 검토)
@@ -216,6 +217,13 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 	Ui.smallIcon(body, "coin", w - S.purseW, -3)
 	local money = Ui.text(body, "", w - S.purseW + 21, 1, S.purseW - 21, { color = C.gold })
 	local slots = Ui.text(body, "", w - S.purseW - 8 - S.slotsW, 1, S.slotsW, { align = "right", color = C.dim })
+	-- 달돈 마켓으로(루나 ↔ 달돈 — 2026-12-23 S847): 이 창을 닫고 그 창을 연다
+	if ctx.openMoon then
+		local moon = Ui.button(body, MOON.open, w - S.purseW - 8 - S.slotsW - 8 - 118, -3, 118, function()
+			ctx.openMoon()
+		end, { h = 20 })
+		moon.frame.Name = "MoonMarket"
+	end
 	Ui.line(body, 0, 20, w)
 
 	-- ---------- 아래: 알림 한 줄 — 살 때는 묻는 글 · (묶음이면) 수를 고치는 단추 · 「구매 · 취소」 ----------

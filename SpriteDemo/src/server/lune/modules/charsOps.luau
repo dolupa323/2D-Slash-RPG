@@ -331,6 +331,9 @@ local function onCharsInner(player, action: string, a: any, b: any, burn: any) -
 		s.achAlive = hero.alive
 		task.defer(sendWho, s.scene) -- 먼저 와 있던 사람들에게 내가 왔다고 알린다
 		sendParty({ player.UserId })
+		if World.moonJoin then
+			World.moonJoin(s) -- 달돈 마켓에 받을 것이 있으면 조금 뒤에 알린다(2026-12-23 S847)
+		end
 		return describe(s)
 	end
 	return nil
