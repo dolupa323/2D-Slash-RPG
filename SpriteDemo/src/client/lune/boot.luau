@@ -5205,6 +5205,10 @@ function Boot.start()
 			local W = CashWindow.WORDS
 			local head = if p.free == "max2" then W.giftMax2 elseif p.free == "max3" then W.giftMax3 else W.giftMax
 			Guide.banner(head or CashWindow.TITLE, Format.fill(W.gotOwn, { name = p.name }), 4) -- 레벨 순위 1 · 2 · 3위 선물(백금 · 실버 · 동색 사슴 — 2026-10-26)
+		elseif p and typeof(p.free) == "string" and string.sub(p.free, 1, 6) == "top200" then
+			-- Lv.200 순위 보상(그리폰 · 만월 왕좌 · 1 ~ 10등의 펫 — 2026-12-24 S854: 전에는 받아도 아무 글이 뜨지 않았다)
+			local W = CashWindow.WORDS
+			Guide.banner(W.giftTop or CashWindow.TITLE, Format.fill(W.gotOwn, { name = p.name }), 5)
 		elseif p and not p.free then -- (쿠폰 펫 · 탈것은 쿠폰 창이 알린다 — 예전처럼 띠를 띄우지 않는다)
 			local W = CashWindow.WORDS
 			Guide.banner(CashWindow.TITLE, if key == "charx" then W.gotSlot elseif key == "pass" then W.gotPass elseif string.sub(key, 1, 4) == "pet_" or string.sub(key, 1, 6) == "mount_" then Format.fill(W.gotOwn, { name = p.name }) else Format.fill(W.got, { name = p.name }), 3)

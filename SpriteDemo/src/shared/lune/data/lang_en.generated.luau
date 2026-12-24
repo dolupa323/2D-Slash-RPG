@@ -11560,5 +11560,9 @@ return {
 		["몇 개를 올릴까요?"] = "How many to offer?",
 		["올리기"] = "Offer",
 		["두 사람 가운데 한 계정이 거래할 수 없는 물건이다(로블록스 정책)"] = "One of the two accounts cannot trade this item (Roblox policy)",
+		["아기 달빛 그리폰"] = "Baby Moonlight Griffin",
+		["Lv.# # ~ #등의 선물 — 맵 전체의 떨어진 것을 빨아들인다"] = "Lv.# gift for ranks # ~ # — pulls in drops from the whole map",
+		["Lv.# 순위 선물"] = "Lv.# Rank Gift",
+		["Lv.# 열 사람"] = "the first ten to Lv.#",
 	},
 }

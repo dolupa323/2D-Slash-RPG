@@ -51,6 +51,12 @@ for _, list in { RIDE_DATA.pets, RIDE_DATA.mounts } do
 		end
 	end
 end
+-- Lv.200 순위 보상의 의자(만월 왕좌 셋 — 2026-12-24 S854): 받았을 때의 알림에 이름이 뜨게
+for _, q in require(lune.data["chair.generated"]).list do
+	if typeof(q.free) == "string" and string.sub(q.free, 1, 6) == "top200" and not BY[q.id] then
+		BY[q.id] = { id = q.id, name = q.name, line = q.line or "", icon = q.icon, free = q.free }
+	end
+end
 -- 묶음(2026-11-06 「여러 개를 한 번에」 — 공방 bm.js BM_PACKS): 그 상품과 그것을 담은 묶음들 { { id, n } }(1개부터 수의 차례) · 묶음이 없는 상품은 nil
 local PACKS = {}
 for _, p in BM.products do

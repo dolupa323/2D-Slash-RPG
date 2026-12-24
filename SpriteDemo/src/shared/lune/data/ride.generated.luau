@@ -90,6 +90,13 @@ return {
 		{ id = "pet_sl_magpie", name = "복까치", free = "event", line = "설날 나들이를 마친 사람의 펫 — 떨어진 것을 대신 줍는다" },
 		{ id = "pet_sl_tiger", name = "꼬마 호랑이", free = "event", line = "설날 장터의 펫 — 떨어진 것을 대신 줍는다" },
 		{ id = "pet_puppet", name = "꼬마 꼭두각시", free = "boss", line = "발굴단의 모래 거상의 펫 — 떨어진 것을 대신 줍는다" },
+		{
+			id = "pet_top200_griffin",
+			name = "아기 달빛 그리폰",
+			free = "top200_pet",
+			line = "Lv.200 1 ~ 10등의 선물 — 맵 전체의 떨어진 것을 빨아들인다",
+			suck = { r = 4096, every = 0.12, reach = 4096, wait = 1 },
+		},
 		{ id = "pet_cp_hamster", name = "볼빵빵 햄스터", free = "coupon", line = "쿠폰으로 받은 펫 — 둘레의 떨어진 것을 빨아들인다", vac = true },
 	},
 	mounts = {
