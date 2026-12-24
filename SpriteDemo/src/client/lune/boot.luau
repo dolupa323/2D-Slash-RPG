@@ -599,6 +599,9 @@ local function enterScene(key: string, x: number, y: number, room)
 	if Windows.isOpen("moonmarket") and not Town.is(key) then
 		Windows.close("moonmarket") -- 달돈 마켓도(2026-12-23 S847)
 	end
+	if Windows.isOpen("trade") then
+		Windows.close("trade") -- 1대1 교환은 같은 맵에서만(2026-12-24 S853) — 맵을 떠나면 취소된다
+	end
 	Talk.hush() -- 주민의 혼잣말 말풍선(화면 틀의 층에 있어 맵을 지워도 남는다)
 	ChatBubbles.hush() -- 사람들의 채팅 말풍선도
 	if scene.gboss then
@@ -3533,6 +3536,10 @@ local function listen()
 	require(script.Parent.socialLink).bind(Net, {
 		state = state,
 	})
+	-- 1대1 교환(신청을 묻는 상자 · 두 사람의 창 — 2026-12-24 S853) → client/lune/tradeLink.luau
+	require(script.Parent.tradeLink).bind(Net, {
+		state = state,
+	})
 	-- 파티(내 파티 · 초대 · 이 서버의 사람들 · 파티 찾기의 내 방) → client/lune/partyLink.luau(2026-12-14 S748 — 큰 파일을 기능별로)
 	require(script.Parent.partyLink).bind(Net, {
 		state = state,
@@ -4289,6 +4296,8 @@ function Boot.start()
 	Windows.register("hall", HallWindow)
 	Windows.register("admin", AdminWindow) -- 관리(메뉴 → 관리 — 관리자에게만 보인다)
 	Windows.register("map", MapWindow) -- 월드맵(M): 그 지역의 맵들 · 내가 있는 곳 · 퀘스트를 받고 돌려줄 곳 · 내 레벨에 맞는 사냥터
+	Windows.register("trade", require(script.Parent.ui.tradeWindow)) -- 1대1 교환(2026-12-24 S853 — 「캐릭터 정보」의 「교환 신청」을 상대가 수락하면 두 사람에게 뜬다)
+	require(script.Parent.ui.inspectWindow).trade = require(script.Parent.tradeLink).open -- (그 단추를 보일까)
 	Windows.register("inspect", require(script.Parent.ui.inspectWindow)) -- 다른 사람의 「캐릭터 정보」(2026-12-14 S755 — 같은 맵의 사람을 누르면: 장비 · 전투력 · 능력치 표)
 	-- 같은 맵의 다른 사람의 몸 · 이름표를 한 번 누르면(PC 클릭 · 폰 톡) 그 사람의 「캐릭터 정보」 창(inspectTap.luau — 장면의 암전 · 큰 그림 동안은 받지 않는다)
 	require(script.Parent.inspectTap).init({

@@ -2613,6 +2613,10 @@ local Auction = require(script.Parent.auction).install(World, {
 require(script.Parent.moonMarket).install(World, {
 	fire = fire, heldSave = heldSave, saveNow = saveNow, saveSoon = saveSoon, sendSelf = sendSelf, sessions = sessions,
 })
+-- ---------- 1대1 교환(2026-12-24 S853) → server/lune/modules/tradeOps.luau ----------
+require(script.Parent.tradeOps).install(World, {
+	byUser = byUser, fire = fire, heldSave = heldSave, isBot = isBot, moneyMoved = Analytics.moved, saveNow = saveNow, saveSoon = saveSoon, sendBag = sendBag, sessions = sessions,
+})
 
 -- ---------- 파티(onParty · World.partyShut · placeFor · partyWho · sameParty · sceneOf) → server/lune/modules/partyOps.luau(2026-12-14 S748 — 큰 파일을 기능별로) ----------
 local PartyOps = require(script.Parent.partyOps).install(World, {
@@ -3118,6 +3122,7 @@ function World.stepSession(s, dt: number)
 		end
 		CashServer.capGift(s) -- Lv.200 1 ~ 3번째의 라이딩 · 의자(2026-12-18 S804 — 기록에 이 계정의 캐릭터가 있으면 계정에 넣는다 · 가진 것은 다시 넣지 않는다)
 		CashServer.maxGift(s) -- 레벨 순위 1위 선물(백금 사슴 — 2026-10-25): 처음 만렙(세계 기록)의 캐릭터로 있으면 계정에 넣는다 — 한 사람만(이미 있으면 아무것도 하지 않는다)
+		require(script.Parent.tradeOps).tick(s) -- 1대1 교환(2026-12-24 S853): 마을을 나갔으면 취소 · 오래된 신청을 걷는다 · 끝나지 않은 교환을 매듭짓는다
 		do -- 모두에게 인사와 선물(2026-12-24 S852 크리스마스 0시 — modules/greet.luau): 그 시각이 되면 1초 안에 이 서버의 모두에게 · 계정마다 한 번
 			local Greet = require(script.Parent.greet)
 			local greet = Greet.live(os.time())
@@ -3989,6 +3994,7 @@ function World.start()
 	Net.OnServer("Sail", Analytics.wrap("Sail", onSail, World.session))
 	Net.OnServer("Market", Analytics.wrap("Market", Auction.onMarket, World.session))
 	Net.OnServer("MoonMarket", Analytics.wrap("MoonMarket", require(script.Parent.moonMarket).onMoon, World.session)) -- 달돈 마켓(2026-12-23 S847)
+	Net.OnServer("Trade", require(script.Parent.tradeOps).onTrade) -- 1대1 교환(2026-12-24 S853 — 오간 달돈은 tradeOps가 Analytics.moved로 적는다: 두 사람의 것이 함께 바뀐다)
 	Net.OnServer("Cash", Analytics.wrap("Cash", CashOps.onCash, World.session))
 	Net.OnServer("Macro", function(player, action, a, b) -- 매크로 확인의 대답 · 「다시 확인」(2026-10-23 — modules/macroGuard.luau)
 		local s = sessions[player]

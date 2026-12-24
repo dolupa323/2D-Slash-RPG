@@ -85,6 +85,21 @@ function Ops.bind(d)
 		inspect = function(id: number)
 			return Net.Invoke("Inspect", id)
 		end,
+		-- 1대1 교환(2026-12-24 S853 — tradeLink.luau · ui/tradeWindow.luau): 신청 · 부탁 · 서버가 준 창의 모습 · 바꾸지 못한 까닭(한 번 읽으면 비운다)
+		tradeAsk = function(id: number)
+			require(script.Parent.tradeLink).send(id)
+		end,
+		trade = function(action: string, a: any, b: any, c: any, after: any)
+			require(script.Parent.tradeLink).call(action, a, b, c, after)
+		end,
+		tradeView = function()
+			return state.trade
+		end,
+		tradeNote = function()
+			local why = state.tradeWhy
+			state.tradeWhy = nil
+			return why
+		end,
 		-- 관리자의 시험용 명령(서버가 계정 번호로 가린다 — 관리자가 아니면 nil이 온다)
 		admin = function(what: string, a: any, b: any, c: any)
 			local ok, got = pcall(Net.Invoke, "Admin", what, a, b, c)

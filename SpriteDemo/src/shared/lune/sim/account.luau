@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local lune = ReplicatedStorage.shared.lune
 local CLASSES = require(lune.data["classes.generated"])
 local Market = require(lune.sim.market) -- 경매장에 맡긴 것의 꼴
+local Trade = require(script.Parent.trade) -- 1대1 교환(끝나지 않은 교환 · 교환 기록 — 2026-12-24 S853: acct.tr)
 local MoonMarket = require(script.Parent.moonMarket) -- 달돈 마켓의 셈(맡긴 것 · 내 거래 — 2026-12-23 S847)
 local Attend = require(lune.sim.attend) -- 출석(계정의 것 — 2026-10-15)
 local Countdown = require(lune.sim.countdown) -- 겨울 카운트다운의 도장(계정의 것 — 2026-11-24)
@@ -283,7 +284,7 @@ end
 function Account.new()
 	-- spent = 이 계정이 게임에 쓴 로벅스(명예의 전당의 후원 판) · sound = 소리 설정
 	-- market = 경매장에 맡긴 것(올린 물건 · 아직 찾지 않은 것 — sim/market.luau). 창고처럼 계정의 캐릭터들이 같이 본다
-	return { next = 1, last = false, chars = {}, store = false, storeGot = {}, broken = {}, spent = 0, sound = Account.soundDefault(), market = Market.newBook(), mm = MoonMarket.newBook(), tutDone = false, att = Attend.new(), ach = Achieve.new(), bm = Cash.new(), macro = Macro.newSaved(), menu = false, keys = false, evGift = { [Account.XPFIX_ID] = Account.XPCUT_YEAR, [Account.XPFIX195_ID] = Account.XPCUT_YEAR, [BcFix.ID] = BcFix.YEAR }, cd = Countdown.new(), wn = Winter.new(), keyType = false, titleBox = {}, ck = false, iv = Invite.new(), yut = { w = 0, p = 0 } } -- (evGift의 BcFix.ID = 새 계정은 검은 발톱의 옛 보상을 받은 적이 없다 — 2026-12-11 S724) -- (ck = 병아리 지원의 기록 — false = 받지 않는 계정 · 첫 캐릭터를 만들 때 생긴다: sim/chick.luau · 2026-12-05) -- (titleBox = 창고에 맡긴 칭호 { [id] = true } — 2026-12-05 · sim/titles.luau) -- (keyType = 조작 타입 "arrow" · "wasd" · 고르지 않았으면 false — 2026-11-24 저녁) -- evGift = 접속 선물을 받은 해 { [선물] = 해 }(2026-11-10 빼빼로 데이 — sim/event.luau) -- menu = 메뉴 단추의 차례(끌어 옮긴 것 — 없으면 처음 차례) · att = 출석(sim/attend.luau) · ach = 업적(sim/achieve.luau) — 계정의 것(2026-10-15) -- tutDone = 이 계정의 캐릭터가 튜토리얼 「달빛 꿈」을 한 번 끝냈다(그 뒤의 새 캐릭터는 건너뛸 수 있다)
+	return { next = 1, last = false, chars = {}, store = false, storeGot = {}, broken = {}, spent = 0, sound = Account.soundDefault(), market = Market.newBook(), mm = MoonMarket.newBook(), tr = Trade.newBook(), tutDone = false, att = Attend.new(), ach = Achieve.new(), bm = Cash.new(), macro = Macro.newSaved(), menu = false, keys = false, evGift = { [Account.XPFIX_ID] = Account.XPCUT_YEAR, [Account.XPFIX195_ID] = Account.XPCUT_YEAR, [BcFix.ID] = BcFix.YEAR }, cd = Countdown.new(), wn = Winter.new(), keyType = false, titleBox = {}, ck = false, iv = Invite.new(), yut = { w = 0, p = 0 } } -- (evGift의 BcFix.ID = 새 계정은 검은 발톱의 옛 보상을 받은 적이 없다 — 2026-12-11 S724) -- (ck = 병아리 지원의 기록 — false = 받지 않는 계정 · 첫 캐릭터를 만들 때 생긴다: sim/chick.luau · 2026-12-05) -- (titleBox = 창고에 맡긴 칭호 { [id] = true } — 2026-12-05 · sim/titles.luau) -- (keyType = 조작 타입 "arrow" · "wasd" · 고르지 않았으면 false — 2026-11-24 저녁) -- evGift = 접속 선물을 받은 해 { [선물] = 해 }(2026-11-10 빼빼로 데이 — sim/event.luau) -- menu = 메뉴 단추의 차례(끌어 옮긴 것 — 없으면 처음 차례) · att = 출석(sim/attend.luau) · ach = 업적(sim/achieve.luau) — 계정의 것(2026-10-15) -- tutDone = 이 계정의 캐릭터가 튜토리얼 「달빛 꿈」을 한 번 끝냈다(그 뒤의 새 캐릭터는 건너뛸 수 있다)
 end
 
 -- 이름을 견줄 때의 꼴(영문은 소문자로 — Moon과 moon은 같은 이름이다)
@@ -708,7 +709,7 @@ function Account.pack(acct)
 	for _, raw in acct.broken do
 		table.insert(chars, raw)
 	end
-	return { v = Account.VERSION, next = acct.next, last = acct.last, chars = chars, store = acct.store, storeGot = acct.storeGot, spent = acct.spent, sound = acct.sound, market = Market.packBook(acct.market), mm = MoonMarket.pack(acct.mm), tutDone = acct.tutDone == true, att = Attend.pack(acct.att), ach = Achieve.pack(acct.ach), bm = Cash.pack(acct.bm), macro = Macro.pack(acct.macro), menu = acct.menu, keys = acct.keys, evGift = acct.evGift, cd = Countdown.pack(acct.cd or Countdown.new()), wn = Winter.pack(acct.wn or Winter.new()), keyType = acct.keyType or false, titleBox = Titles.packBox(acct.titleBox), ck = Chick.pack(acct.ck), iv = Invite.pack(acct.iv), yut = Account.packYut(acct.yut) }
+	return { v = Account.VERSION, next = acct.next, last = acct.last, chars = chars, store = acct.store, storeGot = acct.storeGot, spent = acct.spent, sound = acct.sound, market = Market.packBook(acct.market), mm = MoonMarket.pack(acct.mm), tr = Trade.pack(acct.tr), tutDone = acct.tutDone == true, att = Attend.pack(acct.att), ach = Achieve.pack(acct.ach), bm = Cash.pack(acct.bm), macro = Macro.pack(acct.macro), menu = acct.menu, keys = acct.keys, evGift = acct.evGift, cd = Countdown.pack(acct.cd or Countdown.new()), wn = Winter.pack(acct.wn or Winter.new()), keyType = acct.keyType or false, titleBox = Titles.packBox(acct.titleBox), ck = Chick.pack(acct.ck), iv = Invite.pack(acct.iv), yut = Account.packYut(acct.yut) }
 end
 
 -- 윷놀이의 기록(2026-12-07 S670): 숫자만 — 없거나 이상하면 0
@@ -845,6 +846,7 @@ function Account.unpack(data: any, xpHist: any?, bcHist: any?) -- xpHist = 경�
 	Account.xpFix195(acct, had150, xpHist) -- Lv.195 ~ 199를 한 번 더 줄인 몫(2026-12-21 S819 — 위 XPFIX195_ID · 들어올 때 한 번)
 	acct.bcFixRow = BcFix.apply(acct, data, bcHist) -- 검은 발톱의 보상을 바뀐 보상으로(S724 — sim/bcFix.luau · 들어올 때 한 번 · 저장하지 않는 칸: 서버가 세계 기록 bcfix_1211에 옮겨 적는다)
 	acct.market = Market.unpackBook(data.market) -- 경매장이 생기기 전의 저장 = 맡긴 것 없음
+	acct.tr = Trade.unpack(data.tr) -- 1대1 교환(2026-12-24 S853 — 그 전의 저장 = 없음)
 	acct.mm = MoonMarket.unpack(data.mm) -- 달돈 마켓에 맡긴 것 · 내 거래(2026-12-23 S847 — 그 전의 저장 = 없음)
 	acct.att = Attend.unpack(data.att) -- 출석 · 업적이 생기기 전(2026-10-15)의 저장 = 새 판 · 아무것도 안 함
 	acct.cd = Countdown.unpack(data.cd) -- 겨울 카운트다운(2026-11-24 — 없거나 다른 해의 것이면 새 판)

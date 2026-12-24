@@ -93,6 +93,8 @@ local function moneyKind(name: string, action: any, gain: boolean): (string, str
 		return "Auction", if gain then "AuctionCollect" else "AuctionOther"
 	elseif name == "MoonMarket" then -- 달돈 마켓(2026-12-23 S847 — 사람끼리 오가는 달돈: 판 사람이 맡긴 것 · 산 사람이 받은 것)
 		return "MoonMarket", if gain then "MoonTake" else "MoonOrder"
+	elseif name == "Trade" then -- 1대1 교환(2026-12-24 S853 — 준 것 · 받은 것(수수료를 뗀 것) · 이루어지지 않아 돌려받은 것)
+		return "Trade", if action == "back" then "TradeBack" elseif gain then "TradeGet" else "TradeGive"
 	elseif name == "Guild" then
 		return "Gameplay", if action == "house" then "GuildHouse" else "GuildCreate" -- 길드 만들기 · 길드 하우스(2026-11-24)
 	elseif name == "Quest" then
@@ -423,6 +425,14 @@ function Analytics.wrap(name: string, fn: (...any) -> ...any, sessionOf: (any) -
 			error(out[2], 0)
 		end
 		return table.unpack(out, 2, out.n)
+	end
+end
+
+-- 요청한 사람이 아닌 사람의 달돈도 바뀌는 일(1대1 교환 — 2026-12-24 S853): 바뀐 만큼을 그 갈래로 적는다(적지 않으면 「요청 밖에서 바뀐 달돈」 = 몬스터의 돈으로 잡힌다)
+function Analytics.moved(s, name: string, action: any, delta: number)
+	if s.an and s.hero and delta ~= 0 then
+		addMoney(s, name, action, delta)
+		s.an.money += delta
 	end
 end
 

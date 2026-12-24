@@ -31,9 +31,16 @@ InspectWindow.WORDS = {
 	failed = "불러오지 못했습니다",
 }
 
+-- 1대1 교환(2026-12-24 S853 — tradeLink.luau): 신청할 수 있으면 창 아래에 「교환 신청」 단추가 붙는다(boot가 단다 — 없으면 안 보인다)
+InspectWindow.trade = nil :: (() -> boolean)?
+InspectWindow.FOOT = 32 -- 그 단추 줄의 높이
+function InspectWindow.canTrade(): boolean
+	return InspectWindow.trade ~= nil and InspectWindow.trade() == true
+end
+
 function InspectWindow.size(): (number, number)
 	local w, h = Layout.equipBody(Stage.ratio)
-	return w, h + InspectWindow.HEAD
+	return w, h + InspectWindow.HEAD + (if InspectWindow.canTrade() then InspectWindow.FOOT else 0)
 end
 
 -- 위 두 줄의 글(셈만 — 시험이 본다): info = 서버가 준 것 → { lv, name, class, guild, title, tint }
@@ -63,7 +70,7 @@ function InspectWindow.rowText(it, slot): string
 	return slot.name
 end
 
-function InspectWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
+function InspectWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 	local ui = ctx.ui
 	local OWNER = InspectWindow.OWNER
 	local HEAD = InspectWindow.HEAD
@@ -142,6 +149,14 @@ function InspectWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 		sheet[cell.id] = { label = label, value = value, w = cell.w }
 	end
 	local TONE = { main = C.gold, sub = C.accent, none = C.dim, hp = C.text }
+	if InspectWindow.canTrade() and ctx.tradeAsk then
+		local TW = require(lune.sim.trade).WORDS
+		local bw = 110
+		Ui.line(body, 0, h - InspectWindow.FOOT + 3, w)
+		Ui.button(body, TW.button, w - bw, h - 24, bw, function()
+			ctx.tradeAsk(arg)
+		end, { h = 24 }).frame.Name = "TradeAskButton"
+	end
 	view.rows, view.sheet, view.head = rows, sheet, { lv = lv, name = name, class = class, guild = guild, title = title, note = note, kick = kick } -- (시험이 칸을 눌러 보고 글을 읽는다)
 
 	-- 고른 · 올린 부위의 상세 판(창 옆 — 보기만)

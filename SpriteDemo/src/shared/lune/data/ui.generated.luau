@@ -113,6 +113,7 @@ return {
 		{ id = "cube", name = "옵션 재설정", key = false, from = 1, menu = false, need = false },
 		{ id = "gemroll", name = "젬 옵션 변경", key = false, from = 1, menu = false, need = false },
 		{ id = "gemfuse", name = "젬 합성", key = false, from = 1, menu = false, need = false },
+		{ id = "trade", name = "교환", key = false, from = 1, menu = false, need = false },
 		{ id = "inspect", name = "캐릭터 정보", key = false, from = 1, menu = false, need = false },
 	},
 	touch = {
@@ -620,6 +621,7 @@ return {
 			take = { "몇 개를 찾을까요?", "찾기" },
 			sell = { "몇 개를 팔까요?", "팔기" },
 			split = { "몇 개를 나눌까요?", "나누기" },
+			trade = { "몇 개를 올릴까요?", "올리기" },
 			sellGear = { "이 장비를 팔까요?", "팔기" },
 			dismantle = { "이 장비를 분해할까요?", "분해" },
 			dismantleGoods = { "몇 개를 분해할까요?", "분해" },
