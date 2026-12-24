@@ -252,10 +252,28 @@ function Sprite:set(clip: string, frame: number, x: number, y: number, dir: numb
 		offX, offY = math.floor(offX + 0.5), math.floor(offY + 0.5)
 	end
 	local pos = if flip then UDim2.fromOffset(px - offX, py - offY) else UDim2.fromOffset(px + offX, py - offY)
+	-- 줄여 그리는 도트 그림(펫 · 탄 영웅 · 궁수 — 2026-12-25 S857 사용자 "아가그리핀 펫 마저 다 작업하고"): UDim2는 크기 · 자리의 소수를 버린다(스튜디오에서 잼: 34점 x 0.4 = 13.6 → 13
+	--  → 1080p에서 68화소여야 할 것이 65화소라 세 줄이 눌리고, 장마다 자리가 한 점까지 떨렸다). 크기는 그림의 칸 그대로 두고 UIScale로 줄인다. 왼쪽 위 = 정수 자리 - AnchorPoint x 크기(AnchorPoint는 0 ~ 1만 된다)
+	local crisp = exact and not fine and s % 1 ~= 0
+	local left, top = if flip then px - offX else px + offX, py - offY
+	if crisp then
+		pos = UDim2.fromOffset(math.ceil(left - 1e-6), math.ceil(top - 1e-6))
+	end
 	label.Position = pos
 	if not same then
 		self.lastF, self.lastFlip, self.lastS, self.lastOx, self.lastOy = f, flip, s, ox, oy
-		label.Size = if exact then UDim2.fromOffset(w * s, h * s) else UDim2.fromOffset(math.floor(w * s + 0.5), math.floor(h * s + 0.5))
+		label.Size = if crisp then UDim2.fromOffset(w, h) elseif exact then UDim2.fromOffset(w * s, h * s) else UDim2.fromOffset(math.floor(w * s + 0.5), math.floor(h * s + 0.5))
+		if crisp or self.fit then
+			local fit = self.fit
+			if not fit then
+				fit = Instance.new("UIScale")
+				fit.Name = "Fit"
+				fit.Parent = label
+				self.fit = fit
+			end
+			fit.Scale = if crisp then s else 1
+			label.AnchorPoint = if crisp then Vector2.new(math.clamp((pos.X.Offset - left) / (w * s), 0, 1), math.clamp((pos.Y.Offset - top) / (h * s), 0, 1)) else Vector2.zero
+		end
 		if flip then
 			label.ImageRectOffset = Vector2.new(f[2], f[3])
 			label.ImageRectSize = Vector2.new(w, h)
@@ -274,7 +292,7 @@ function Sprite:set(clip: string, frame: number, x: number, y: number, dir: numb
 		box = {}
 		self.box = box
 	end
-	box.x, box.y, box.s, box.right, box.f = pos.X.Offset, pos.Y.Offset, s, flip, f
+	box.x, box.y, box.s, box.right, box.f = if crisp then left else pos.X.Offset, if crisp then top else pos.Y.Offset, s, flip, f
 	label.Visible = true
 end
 
