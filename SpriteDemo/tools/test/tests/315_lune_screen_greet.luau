@@ -9,9 +9,9 @@ local Event = g.sreq("ReplicatedStorage/shared/lune/sim/event")
 local G = Event.GREETS[1]
 local shown, notes = {}, {}
 local was, wasNote = Guide.banner, Chat.note
-Guide.banner = function(head, line, sec)
+Guide.banner = function(head, line, sec, first)
 	table.insert(shown, { head, line, sec })
-	return was(head, line, sec)
+	return was(head, line, sec, first)
 end
 Chat.note = function(text)
 	table.insert(notes, text)
@@ -68,12 +68,7 @@ expect(press("Do_greetMe"), "「0시 인사 나에게만」 단추")
 rig.run(1)
 eq(count(me), have0 + 10, "나에게 쿠폰 10개")
 eq(hello(), 1, "큰 알림 「메리 크리스마스!」")
-local waited = 0 -- (먼저 떠 있던 알림(업적 …)이 끝나면 바로 다음이 인사다 — 줄의 맨 앞)
-while Guide.now ~= G.words.head and waited < 12 do
-	rig.run(0.5)
-	waited += 0.5
-end
-eq(Guide.now, G.words.head, "그 알림이 화면에 뜬다(기다린 초 " .. waited .. ")")
+eq(Guide.now, G.words.head, "떠 있던 알림(업적 …)에 가리지 않고 바로 뜬다")
 eq(noted(), 1, "채팅에도 한 줄")
 eq(count(otherS), other0, "다른 사람에게는 가지 않는다")
 local onScreen = 0
@@ -106,14 +101,19 @@ eq(count(me), have0 + 20, "0시: 나도(나에게만 해 본 것과 따로)")
 eq(count(otherS), other0 + 10, "0시: 다른 사람도")
 eq(hello(), 1, "인사는 한 번")
 eq(noted(), 1, "채팅 한 줄")
-waited = 0
-while Guide.now ~= G.words.head and waited < 12 do
-	rig.run(0.5)
-	waited += 0.5
-end
-eq(Guide.now, G.words.head, "큰 알림이 뜬다(기다린 초 " .. waited .. ")")
-rig.run(5)
+-- (그때 「메리 크리스마스! — 산타의 선물이 도착했다」(12월 25일의 선물 — selfLink.luau)도 함께 온다: 인사가 먼저 · 그 알림은 그 뒤에)
+eq(Guide.now, G.words.head, "0시: 인사가 바로 떠 있다")
+rig.run(6)
 eq(Guide.now, G.words.head, "몇 초 뒤에도 떠 있다(12초)")
+local after = nil
+for _ = 1, 24 do
+	rig.run(0.5)
+	if Guide.now ~= G.words.head then
+		after = Guide.now
+		break
+	end
+end
+eq(after, "메리 크리스마스!", "그다음에 「산타의 선물이 도착했다」가 뜬다(잃지 않는다)")
 rig.run(20)
 eq(count(me), have0 + 20, "다시 주지 않는다")
 

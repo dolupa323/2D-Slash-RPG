@@ -57,28 +57,31 @@ end
 
 -- 큰 알림: 제목(노랑) + 한 줄. seconds 뒤에 사라진다
 --  앞의 알림이 아직 떠 있으면 그 뒤에 줄을 세운다(덮어쓰지 않는다 — 같은 순간에 둘이 오면 뒤의 것만 보였다). 같은 제목이 이미 떠 있거나 기다리는 중이면 다시 넣지 않는다
+local lineNow: string? = nil -- 지금 떠 있는 알림의 글(끼어든 알림 뒤에 다시 보인다)
 local function show(head: string, line: string?, seconds: number?)
+	lineNow = line
 	title:set(head)
 	sub:set(line or "")
 	bannerLeft = seconds or 4
 	bannerBox.Visible = true
 	Guide.now = head
 end
---  first(2026-12-24 S852 — 모두에게 가는 인사): 기다리는 알림들의 맨 앞에 선다(줄이 가득해도 버리지 않는다)
+--  first(2026-12-24 S852 — 모두에게 가는 인사): 지금 바로 뜬다 — 떠 있던 알림은 그 뒤에 이어서 다시 보인다(12월 25일 0시에는 「산타의 선물이 도착했다」도 함께 떠서 인사가 6초 늦었다)
 function Guide.banner(head: string, line: string?, seconds: number?, first: boolean?)
 	if bannerLeft > 0 then
 		if Guide.now == head then
 			show(head, line, seconds) -- 같은 알림이 다시 왔다: 글과 시간을 새로
 			return
 		end
+		if first then
+			table.insert(queue, 1, { Guide.now, lineNow, math.max(bannerLeft, 4) })
+			show(head, line, seconds)
+			return
+		end
 		for _, q in queue do
 			if q[1] == head then
 				return
 			end
-		end
-		if first then
-			table.insert(queue, 1, { head, line, seconds })
-			return
 		end
 		if #queue < Guide.QUEUE_MAX then
 			table.insert(queue, { head, line, seconds })

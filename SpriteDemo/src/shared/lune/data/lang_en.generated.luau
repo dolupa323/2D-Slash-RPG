@@ -11511,5 +11511,7 @@ return {
 		["모든 서버에 보냈다 — %d분 동안 접속한 계정마다 한 번"] = "Sent to every server — once per account online within {1} min",
 		["이 서버에만 보냈다(다른 서버에 알리지 못했다) — 다시 눌러 주세요"] = "Sent to this server only (couldn't reach the others) — please tap again",
 		["올 한 해 함께해 주셔서 고맙습니다. 지금 접속한 모두에게 경험치 쿠폰 #개를 드립니다!"] = "Thank you for playing with us this year. Everyone online now gets EXP Coupon ×#!",
+		["메리 크리스마스!!"] = "Merry Christmas!!",
+		["안녕하세요 산타입니다. 올해 달의 계승자 플레이해 주셔서 감사합니다! 경험치 쿠폰 #개 두고 갑니다 ㅎㅎ"] = "Hi, it's Santa! Thank you for playing Heir of the Moon this year! I left you # EXP Coupons, hehe",
 	},
 }
