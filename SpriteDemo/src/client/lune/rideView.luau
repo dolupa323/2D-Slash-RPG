@@ -111,6 +111,7 @@ function RideView:setPet(id: any)
 	end
 	self.petId, self.body = id, nil
 	self.petLastX, self.petAct, self.petNextAct = nil, nil, nil -- (새 펫은 동작을 처음부터 — petClip)
+	self.petFly, self.petFlyIn, self.petStillAt = nil, nil, nil
 	if id then
 		self.pet = Sprite.new(self.layer, id, self.z - RideView.BACK) -- (2026-12-04 S613: one level under the mount - before, the same level as the mount, so a pet made later was drawn over it)
 	end
@@ -237,6 +238,11 @@ end
 local ACT_EVERY = { 4, 8 } -- 서 있는 동안 다음 애교까지(초 — 그 사이에서 고른다)
 local RUN_SPEED = 12 -- 이보다 빠르게(점/초) 옆으로 움직이면 달린다
 local RUN_HOLD = 0.15 -- 멈춘 뒤 이만큼은 달리기를 이어 그린다(한두 장 서는 깜빡임을 막는다)
+--  「아기 달빛 그리폰」(2026-12-25 S858 사용자: "자랑하기, 애교부리기 , 졸기 이런거 넣자 , 따라달릴때 때때로 허접하게 나는모션도"):
+--   fly = 달리는 동안에만 — 땅에서 달린 시간이 FLY_EVERY초 쌓일 때마다 한 번. 한 번 뜨면 멈춰 서도 땅에 내려앉을 때까지 이어 그린다
+--   doze(졸기) = 가만히 선 지 DOZE_AFTER초가 지난 뒤부터만 고른다(방금 멈춰 선 펫이 곧바로 졸지 않게). 초는 제가 정한 것
+local FLY_EVERY = { 6, 14 }
+local DOZE_AFTER = 12
 local actRng = Random.new()
 local actsOf = setmetatable({}, { __mode = "k" }) -- 그림마다 애교 동작의 이름(차례대로)
 local function petActs(char): { string }
@@ -244,7 +250,7 @@ local function petActs(char): { string }
 	if not list then
 		list = {}
 		for name in char.clips do
-			if name ~= "idle" and name ~= "run" and name ~= "jump" and not string.find(name, "_front", 1, true) then
+			if name ~= "idle" and name ~= "run" and name ~= "jump" and name ~= "fly" and not string.find(name, "_front", 1, true) then
 				table.insert(list, name)
 			end
 		end
@@ -266,10 +272,27 @@ function RideView:petClip(now: number, dt: number, char, b): (string, number)
 	if self.petAct and not clips[self.petAct.clip] then
 		self.petAct = nil -- (애교 도중 펫을 바꿨다 — 그 동작은 새 펫에 없다)
 	end
+	if self.petFly then
+		local c = clips.fly
+		local i = if c then math.floor((now - self.petFly) * c.fps) else math.huge
+		if c and i < #c.frames then
+			self.petAct, self.petNextAct, self.petStillAt = nil, nil, nil
+			return "fly", i + 1
+		end
+		self.petFly = nil
+	end
 	if clips.run and (self.petRunUntil or 0) > now then
-		self.petAct, self.petNextAct = nil, nil -- (달리면 애교를 멈추고 · 다시 선 뒤부터 센다)
+		self.petAct, self.petNextAct, self.petStillAt = nil, nil, nil -- (달리면 애교를 멈추고 · 다시 선 뒤부터 센다)
+		if clips.fly and b.ground and not b.climb then
+			self.petFlyIn = (self.petFlyIn or actRng:NextNumber(FLY_EVERY[1], FLY_EVERY[2])) - dt
+			if self.petFlyIn <= 0 then
+				self.petFly, self.petFlyIn = now, nil
+				return "fly", 1
+			end
+		end
 		return "run", Sprite.frameAt(char, "run", now, false)
 	end
+	self.petStillAt = self.petStillAt or now
 	local acts = petActs(char)
 	if #acts > 0 then
 		local a = self.petAct
@@ -284,8 +307,14 @@ function RideView:petClip(now: number, dt: number, char, b): (string, number)
 		end
 		self.petNextAct = self.petNextAct or (now + actRng:NextNumber(ACT_EVERY[1], ACT_EVERY[2]))
 		if now >= self.petNextAct then
-			self.petAct = { clip = acts[actRng:NextInteger(1, #acts)], t0 = now }
-			return self.petAct.clip, 1
+			local pick = acts[actRng:NextInteger(1, #acts)]
+			if pick == "doze" and now - self.petStillAt < DOZE_AFTER and #acts > 1 then
+				repeat
+					pick = acts[actRng:NextInteger(1, #acts)]
+				until pick ~= "doze"
+			end
+			self.petAct = { clip = pick, t0 = now }
+			return pick, 1
 		end
 	end
 	return "idle", Sprite.frameAt(char, "idle", now, false)
