@@ -73,6 +73,7 @@ AdminWindow.LEVELS = { 10, 20, 30, 60, 100, 150 } -- 바로 가는 레벨
 AdminWindow.STAGES = { 1, 10, 20, 30, 60, 100, 120, 140 } -- 한 벌을 받는 장비의 단계(120 · 140 — 2026-11-04 사용자 "100레벨장비까지밖에 못받는데?": 게임의 장비는 140단계까지)
 AdminWindow.RARE = { 0, 25, 100 } -- 주간 보스의 이름 붙은 장비 확률(%) — 0 = 설계의 값(2026-10-27 사용자 "나는 이런 희귀아이템 확률조절해서 테스트할수있게해줘")
 AdminWindow.rare = 1 -- 지금 고른 것(RARE의 차례 — 서버의 세션에만 걸린다: 다시 들어오면 설계의 값)
+AdminWindow.GREET_SURE = 6 -- 이벤트 탭 「0시 인사 모두에게」: 이 초 안에 한 번 더 눌러야 나간다
 AdminWindow.CANDY_ME = { 100, 1000, 5000 } -- 이벤트 탭: 나에게 주는 사탕의 수
 AdminWindow.CANDY_TO = { 10, 100, 1000 } -- 이벤트 탭: 닉네임에게 주는 사탕의 수(서버가 다시 본다 — 한 번에 9,999까지)
 AdminWindow.FIX_N = { 1, 2, 3, 5, 10 } -- 보상 탭: 한 번에 보내는 겹침 보상의 횟수(서버가 다시 본다 — 1~99)
@@ -280,6 +281,7 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 	-- 「DPS」 탭의 보기(2026-11-29 — 밸런스 근거): "guild" 길드 보스 DPS · "act" 이번 주에 논 캐릭터 · "lvt" 레벨 하나에 걸린 시간. statGot = 서버가 보낸 것 { back, view, rows }
 	local dpsView = "guild"
 	local statGot = nil :: any
+	local greetAt = -math.huge -- 이벤트 탭 「0시 인사 모두에게」를 처음 누른 때(창을 닫으면 처음부터)
 	local candyName, eventPick = "", 1 -- 이벤트 탭: 받을 사람의 닉네임 · 고른 이벤트
 	local tabs = {}
 	-- 탭 줄: 언어를 바꾸면 이름의 폭이 달라져 다시 놓는다
@@ -1145,8 +1147,20 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 				{ text = "마지막 단계로", id = "wnMax", w = 90, on = function() ask("wnPass", "max") end },
 			})
 			-- 산타 레이드(2026-12-21 S829b — server santaRaid.luau World.santaEnter): 마을에서 누르면 산타의 눈밭에 바로 들어간다(날짜와 상관없이 · 혼자 · 보상은 진짜)
-			y = row(p, y, "산타 레이드", {
-				{ text = "산타 레이드 입장", id = "santaCall", w = 110, on = function() ask("santa") end },
+			-- 크리스마스 0시 인사(2026-12-24 S852 — server greet.luau): 12월 25일 0시에 저절로 나간다. 「나에게만」 = 글과 쿠폰을 미리 본다 · 「모두에게」 = 지금 보낸다(두 번 눌러야 나간다 — 되돌릴 수 없다)
+			y = row(p, y, "크리스마스", {
+				{ text = "산타 레이드 입장", id = "santaCall", w = 104, on = function() ask("santa") end },
+				{ text = "0시 인사 나에게만", id = "greetMe", w = 108, on = function() ask("greet", "me") end },
+				{ text = "0시 인사 모두에게", id = "greetAll", w = 108, on = function()
+					if os.clock() - greetAt > AdminWindow.GREET_SURE then
+						greetAt = os.clock()
+						status:set("지금 모든 서버에 인사와 쿠폰을 보낸다 — 한 번 더 누르면 나간다")
+						status:color(C.gold)
+						return
+					end
+					greetAt = -math.huge
+					ask("greet", "all")
+				end },
 			})
 			-- 병아리 지원(2026-12-05 S649 — sim/chick.luau): 이 캐릭터를 병아리로(새 기록) · 출석 한 칸 · 기록 지우기
 			y = row(p, y, "병아리 지원", {

@@ -197,7 +197,7 @@ local packets = {
 	Shot = { Kind = "Event", Direction = "ServerToClient", Doc = "화살 { id, x, y, dir, speed, range, kind(쏜 졸개의 종류 — 제 그림이 있는 것은 그 그림으로 날아간다) }" },
 	MobCast = { Kind = "Event", Direction = "ServerToClient", Doc = "몬스터의 마법이 뜸 { id, kind(쓴 몬스터의 종류), x, y, dir(쓴 몬스터가 보던 쪽 — 앞으로 뻗는 마법은 그쪽으로 그린다) } — 그 종류의 마법 그림(cast)이 그 자리에서 한 번 돈다. 맞는 것은 서버가 예고 뒤에 따로 알린다(Hurt)" },
 	ShotEnd = { Kind = "Event", Direction = "ServerToClient", Doc = "화살 번호" },
-	Megaphone = { Kind = "Event", Direction = "ServerToClient", Doc = "관리자의 확성기(모든 서버의 모두에게 — 2026-10-21): 글 — 화면 위 큰 알림 「공지」 + 채팅 알림 글" },
+	Megaphone = { Kind = "Event", Direction = "ServerToClient", Doc = "관리자의 확성기(모든 서버의 모두에게 — 2026-10-21): 글 — 화면 위 큰 알림 「공지」 + 채팅 알림 글 · 둘째(있으면) = 「공지」 대신 쓰는 제목(크리스마스 인사 — 2026-12-24)" },
 	HuntTime = { Kind = "Event", Direction = "ServerToClient", Doc = "하루 사냥 시간(2026-11-12 — server World.huntCapStep): { left = 남은 분, cap = 하루의 분, over = 다 썼다, hunt = 지금 사냥 맵, crossed = 방금 다 썼다 }" },
 	MacroWarn = { Kind = "Event", Direction = "ServerToClient", Doc = "매크로 운영 경고(2026-11-09 — server macroGuard.luau Guard.warn): 글 — 화면 위 알림 「운영 경고」 + 채팅 알림 글" },
 	TitleGot = { Kind = "Event", Direction = "ServerToClient", Doc = "칭호를 받았다(2026-10-26): { 칭호의 이름표 … } — 화면 위 알림 「칭호 획득」 · 둘째가 true면 잃었다(황금왕이 넘어갔다 — 2026-10-29: 「칭호 이전」)" },

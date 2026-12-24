@@ -64,7 +64,8 @@ local function show(head: string, line: string?, seconds: number?)
 	bannerBox.Visible = true
 	Guide.now = head
 end
-function Guide.banner(head: string, line: string?, seconds: number?)
+--  first(2026-12-24 S852 — 모두에게 가는 인사): 기다리는 알림들의 맨 앞에 선다(줄이 가득해도 버리지 않는다)
+function Guide.banner(head: string, line: string?, seconds: number?, first: boolean?)
 	if bannerLeft > 0 then
 		if Guide.now == head then
 			show(head, line, seconds) -- 같은 알림이 다시 왔다: 글과 시간을 새로
@@ -74,6 +75,10 @@ function Guide.banner(head: string, line: string?, seconds: number?)
 			if q[1] == head then
 				return
 			end
+		end
+		if first then
+			table.insert(queue, 1, { head, line, seconds })
+			return
 		end
 		if #queue < Guide.QUEUE_MAX then
 			table.insert(queue, { head, line, seconds })

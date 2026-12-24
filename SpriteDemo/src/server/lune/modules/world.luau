@@ -3118,6 +3118,13 @@ function World.stepSession(s, dt: number)
 		end
 		CashServer.capGift(s) -- Lv.200 1 ~ 3번째의 라이딩 · 의자(2026-12-18 S804 — 기록에 이 계정의 캐릭터가 있으면 계정에 넣는다 · 가진 것은 다시 넣지 않는다)
 		CashServer.maxGift(s) -- 레벨 순위 1위 선물(백금 사슴 — 2026-10-25): 처음 만렙(세계 기록)의 캐릭터로 있으면 계정에 넣는다 — 한 사람만(이미 있으면 아무것도 하지 않는다)
+		do -- 모두에게 인사와 선물(2026-12-24 S852 크리스마스 0시 — modules/greet.luau): 그 시각이 되면 1초 안에 이 서버의 모두에게 · 계정마다 한 번
+			local Greet = require(script.Parent.greet)
+			local greet = Greet.live(os.time())
+			if greet and s.acct and s.cid and not isBot(s.player) then
+				Greet.give(s, greet, { fire = fire, sendBag = sendBag, saveSoon = saveSoon })
+			end
+		end
 		-- 접속 선물(2026-11-10 빼빼로 데이 — sim/event.luau Event.giveGifts · 공방 event.js EVENTS.gifts): 10초에 한 번 — 그날이면 계정마다 한 번 · 가방이 가득하면 다음에 다시(알림은 한 번)
 		if s.acct and s.cid and not isBot(s.player) and (s.evGiftAt or 0) <= World.now then
 			s.evGiftAt = World.now + 10
@@ -3730,6 +3737,7 @@ function World.start()
 			fire("Megaphone", p, text)
 		end
 	end)
+	require(script.Parent.greet).start() -- 모두에게 인사와 선물(2026-12-24 S852): 다른 서버에서 관리자가 「모두에게」를 눌렀다
 	-- 보스의 최초 격파(2026-11-05): 어느 서버에서 자리를 얻은 파티가 나오면 이 서버의 모두에게(화면 위 큰 알림 · 채팅 — 클라이언트 boot.luau의 FirstClear)
 	require(script.Parent.firstClear).start(function(news)
 		local bb = require(lune.sim.weekly).boss(news.boss)

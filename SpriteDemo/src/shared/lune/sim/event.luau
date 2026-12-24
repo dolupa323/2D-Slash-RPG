@@ -67,6 +67,13 @@ function Event.giveGifts(acct, h, now: number?): ({ any }, { any })
 	return given, full
 end
 
+-- 모두에게 인사와 선물(2026-12-24 S852 — 공방 event.js EVENTS.greets · 주는 것은 server greet.luau): at(세계 표준시의 초)부터 span초 동안
+Event.GREETS = D.greets or {}
+function Event.greetOn(g, now: number?): boolean
+	local t = now or Event.clock()
+	return t >= g.at and t < g.at + g.span
+end
+
 -- 지금 켜져 있는 이벤트들
 function Event.active(now: number?): { any }
 	local out = {}

@@ -238,6 +238,22 @@ local function onAdmin(player, what: string, a: any, b: any, c: any)
 		local okS, whyS = World.santaEnter(s, false, true)
 		return { ok = okS, msg = if okS then "산타 레이드에 들어갔다" else (whyS or "들어가지 못했다") }
 	end
+	if what == "greet" then
+		-- 크리스마스 0시 인사(2026-12-24 S852 — greet.luau): a = "me" 저에게만(받은 표시를 남기지 않는다 — 0시에 또 받는다) · "all" 지금 모든 서버의 모두에게(계정마다 한 번)
+		local Greet = require(script.Parent.greet)
+		local g = require(lune.sim.event).GREETS[1]
+		if not g then
+			return no("보낼 인사가 없다")
+		end
+		if a == "me" then
+			Greet.give(s, g, { fire = fire, sendBag = sendBag, saveSoon = saveSoon }, true)
+			return { ok = true, msg = "나에게만 보냈다 — 0시에는 모두와 함께 다시 받는다" }
+		elseif a ~= "all" then
+			return no("모르는 명령이다")
+		end
+		local told = Greet.open(g, os.time())
+		return { ok = told, msg = if told then ("모든 서버에 보냈다 — %d분 동안 접속한 계정마다 한 번"):format(g.span // 60) else "이 서버에만 보냈다(다른 서버에 알리지 못했다) — 다시 눌러 주세요" }
+	end
 	if what == "evdate" or what == "evreset" then
 		local r = World.eventPreview(s, what, a) -- 이벤트 미리 보기(2026-11-24 밤)
 		sendSelf(s)

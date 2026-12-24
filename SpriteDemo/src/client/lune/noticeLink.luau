@@ -27,8 +27,15 @@ function Ops.bind(Net, d)
 	end
 	-- 경매장에 올린 것이 팔렸다(2026-10-18 — 다른 서버의 구매도 서버가 옮겨 준다): 획득 알림 한 줄 · 「경매」 단추의 점(경매장을 열면 꺼진다)
 	-- 관리자의 확성기(2026-10-21 — 모든 서버의 모두에게): 화면 위 큰 알림 「공지」(8초 · 두 줄까지) + 채팅 알림 글(다 보인다)
-	Net.OnClient("Megaphone", function(text)
+	--  head(2026-12-24 S852 — 크리스마스 인사 · server greet.luau): 큰 알림의 제목을 「공지」 대신 이것으로(12초) · 채팅은 「[공지] 제목 글」
+	Net.OnClient("Megaphone", function(text, head)
 		if typeof(text) ~= "string" then
+			return
+		end
+		if typeof(head) == "string" and head ~= "" then
+			local T = require(lune.lang).t
+			pcall(Guide.banner, head, text, 12, true)
+			Chat.note(T("[공지] ") .. T(head) .. " " .. T(text))
 			return
 		end
 		pcall(Guide.banner, "공지", text, 8)

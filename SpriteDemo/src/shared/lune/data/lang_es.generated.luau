@@ -10576,6 +10576,7 @@ return {
 		["랭킹 석상 아르테"] = "Estatua de ranking Arte",
 		["Lv.# 석상 아르테"] = "Estatua Lv.# Arte",
 		["아르테로 가장 먼저 Lv.#에 오른 사람"] = "El primer Arte en alcanzar Lv.#",
+		["올 한 해 함께해 주셔서 고맙습니다. 지금 접속한 모두에게 경험치 쿠폰 #개를 드립니다!"] = "¡Gracias por jugar con nosotros este año! Todos los que están conectados ahora reciben Cupón de EXP ×#.",
 		["보라 오리"] = "Pato Morado",
 		["나비넥타이를 맨 커다란 보라 오리 — 등에 금빛 안장 · 활짝 웃는 부리"] = "Un gran pato morado con pajarita: silla dorada en el lomo y un pico muy sonriente",
 		["누적 접속 #만 기념 쿠폰으로 받은 탈것 — 걷는 빠르기 그대로"] = "Montura del cupón de #10K visitas: misma velocidad que caminando",
