@@ -295,7 +295,7 @@ function Hero.new(id: any, class: string)
 	Bag.init(h) -- 처음 받는 차림(무기와 방어구 네 부위)을 입고 있다
 	h.gems = Gem.unpack(nil) -- 낀 룬(2026-12-16 S792 — 모두 빈 칸)
 	Bag.give(h, Items.potionFor(1).id, RULES.startPotions) -- 처음 받는 물약(가방의 소비 탭 첫 칸)
-	h.quests = {} -- 퀘스트의 상태(sim/quests.luau의 book)
+	h.quests = Quests.bind({}, h.class) -- 퀘스트의 상태(sim/quests.luau의 book)
 	h.daily = {} -- 일일 의뢰의 상태(sim/daily.luau — 지역마다 그날의 의뢰들)
 	h.rift = Rift.new() -- 수정 틈 토벌의 하루 보상 횟수(sim/rift.luau — 2026-10-16)
 	h.bond = Bond.new() -- 2편의 만나면 열림 · 모험의 서 · 달조각 · 숨은 이야기(sim/bond.luau — 2026-10-16)
@@ -494,7 +494,7 @@ local function autoJobs(h): boolean
 	local rose = false
 	while true do
 		local nextJob = CLASSES.jobs[h.job + 1]
-		if not nextJob or h.level < nextJob.lv or Quests.jobQuest(nextJob.job) then
+		if not nextJob or h.level < nextJob.lv or Quests.jobQuest(nextJob.job, h.quests) then
 			break
 		end
 		h.job = nextJob.job
@@ -566,7 +566,7 @@ function Hero.setLevel(h, level: number, job: number?)
 	Quests.jobsDone(h.quests, h.job)
 	-- 지금의 차수보다 위의 전직 퀘스트는 받기 전으로 되돌린다(차수를 내렸을 때 — 그 레벨이 되면 다시 「달이 부른다」로 받는다)
 	for j = h.job + 1, #CLASSES.jobs do
-		local def = Quests.jobQuest(j)
+		local def = Quests.jobQuest(j, h.quests)
 		if def then
 			h.quests[def.id] = nil
 		end
@@ -1248,7 +1248,7 @@ function Hero.unpack(id: any, data: any)
 		end
 	end
 	Gem.refresh(h)
-	h.quests = Quests.unpack(data.quests)
+	h.quests = Quests.bind(Quests.unpack(data.quests), h.class)
 	h.daily = Daily.unpack(data.daily) -- 일일 의뢰가 생기기 전의 저장 = 빈 것(게시판에 가면 오늘의 의뢰를 받는다)
 	h.rift = Rift.unpack(data.rift) -- 토벌의 하루 보상 횟수(그 전의 저장 = 오늘 아직 안 함)
 	h.bond = Bond.unpack(data.bond) -- 2편의 만나면 열림 · 모험의 서(2026-10-16 — 그 전의 저장 = 빈 것 · 예전 호감도의 점수는 버린다)

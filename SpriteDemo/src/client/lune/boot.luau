@@ -2486,6 +2486,27 @@ local function cineWorld()
 		end,
 		cls = state.who,
 		heroName = state.myName,
+		-- 장면의 화살 한 대(2026-12-24 S851 — 아르테: shared/lune/cine.luau의 arrow): 그림만 — 꽂힐 때까지의 초
+		arrow = function(from, toX: number, s, toY: number?): number?
+			return state.cast and state.cast:sceneArrow(from, toX, { black = s.black == true, hand = s.hand == true, toY = toY })
+		end,
+		-- 층진 땅에서 그 자리의 땅(장면이 세운 것의 foot) — 막힌 칸의 윗면 가운데 y에 가장 가까운 것
+		ground = function(x: number, y: number): number
+			local sc = state.view and state.view.scene
+			local rows = sc and sc.rows
+			if not rows then
+				return y
+			end
+			local T = 16
+			local tx, y0 = math.floor(x / T), math.floor(y / T + 0.5)
+			local best: number? = nil
+			for ty = math.max(1, y0 - 4), math.min(#rows - 1, y0 + 6) do -- (ty = 0부터 센 줄)
+				if string.sub(rows[ty + 1], tx + 1, tx + 1) == "#" and string.sub(rows[ty], tx + 1, tx + 1) ~= "#" and (best == nil or math.abs(ty - y0) < math.abs(best - y0)) then
+					best = ty
+				end
+			end
+			return if best then best * T else y
+		end,
 	}
 end
 -- 줄의 맨 앞 장면을 튼다(틀 수 있을 때)
@@ -2543,7 +2564,14 @@ local function draw(dt: number)
 	local char = state.sprite.char
 	local sk = state.skill
 	local poseClip: string, poseFrame: number -- 지금의 동작과 장(1부터)
-	if sk and sk.kit then
+	-- 장면의 동작(2026-12-24 — cine.luau의 act · arrow): 그 동작을 한 번
+	local cst = CineView.state()
+	local act = cst and cst.over.hero and cst.over.hero.act
+	local actClip = act and char.clips[act.clip]
+	local actF = if actClip then math.floor(act.t * (if act.clip == "shoot" then 20 else actClip.fps)) + 1 else 0
+	if actClip and actF <= #actClip.frames then
+		poseClip, poseFrame = act.clip, actF
+	elseif sk and sk.kit then
 		poseClip, poseFrame = sk.s.clip, kitFrame(sk) + 1
 	elseif sk then
 		local segDef = sk.def.segs[sk.seg]
@@ -3660,7 +3688,7 @@ function Boot.start()
 		state.navi = nil -- 길찾기는 캐릭터마다 다시 켠다
 		Hud.resetHp() -- 들어온 캐릭터의 체력에서 다시 시작한다(앞 캐릭터와 견준 효과가 뜨지 않게)
 		state.myId, state.myName = got.id, got.name
-		state.quests = got.quests or {}
+		state.quests = Quests.bind(got.quests or {}, got.self.class) -- (누구의 퀘스트인지 — 직업마다 다른 줄: sim/quests.luau Q.bind)
 		for qid, st in state.quests do -- (2026-11-19 새 플레이어 조사: 다시 들어오면 하던 메인 퀘스트의 머리 위 화살표가 꺼져 있었다 — 받을 때처럼 켠 채로 시작한다 · 알리미의 화살표 단추로 끈다)
 			local qd = Quests.def(qid)
 			if qd and not st.done and (qd.kind == "main" or qd.kind == "job") then

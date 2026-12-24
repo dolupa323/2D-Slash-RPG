@@ -81,6 +81,16 @@ local function tierOf(g): number
 	end
 	return math.clamp(floor(g.lv or 1), 1, 4)
 end
+-- 하얀 화살(2026-12-24 S851 — 사용자 "원래 마법화살 처음배울때는 / 백색이었다가 검은용 봉인하면서 / 여파가 나타나서 검은이펙트되는걸로 / 약간 루미너스느낌"):
+--  1차 동안은 같은 그림을 흰 계열로 찍는다(이름 뒤의 「~w」 — client/lune/fxart.luau) → 2차 전직(Lv.30 — 검은 용의 힘이 깨어난 뒤)부터 지금의 그림 그대로. 색은 제가 정한 것.
+local WHITE_TONE = { n = 0xd4ddee, l = 0xf0f4fc, w = 0xffffff, d = 0xaab7d2 }
+local THORN_WHITE = 0x7886a4
+local function artT(g, name: string, tier: number?)
+	return if tier == 1 then g.art[name .. "~w"] else g.art[name]
+end
+local function toneT(g, tier: number?)
+	return if tier == 1 then WHITE_TONE else g.tone
+end
 -- 패시브의 그 값 x 배운 세기(레벨 1에서 0.7 · 마스터에서 1 — sim/hero.luau Hero.skillScale과 같은 셈)
 local function passK(g, id: string, key: string): number
 	local def, lv = COMBAT.passive[id], g.sk(id)
@@ -133,7 +143,7 @@ local function crestFx(g, tier: number)
 		local t, dir = k * SEQEND, hero.dir
 		if t < SEQ0 then
 			local m = (t - 0.04) / 0.08
-			blitF(ctx, g.art.bw_crest, if t < 0.04 then CREST.sig1 elseif t < 0.08 then CREST.sig2 else CREST.sig3, hero.x + dir * lerp(SHOT.side[1], SHOT.front[1], m), hero.y - lerp(SHOT.side[2], SHOT.front[2], m), dir < 0)
+			blitF(ctx, artT(g, "bw_crest", tier), if t < 0.04 then CREST.sig1 elseif t < 0.08 then CREST.sig2 else CREST.sig3, hero.x + dir * lerp(SHOT.side[1], SHOT.front[1], m), hero.y - lerp(SHOT.side[2], SHOT.front[2], m), dir < 0)
 			return
 		end
 		local i = 0
@@ -144,15 +154,15 @@ local function crestFx(g, tier: number)
 		if D and i >= 2 and i <= 6 then -- 검은 기운이 먼저(뒤에): 다 펴지기 직전에 피어나 마무리 때 옅어진다
 			blitF(ctx, g.art.bw_dark_crest, D, x + dir * D[7], y, dir < 0, if i == 2 then 0.6 elseif i <= 4 then 1 elseif i == 5 then 0.8 else 0.45)
 		end
-		blitF(ctx, g.art[S.art], S.f[i + 1], x, y, dir < 0)
+		blitF(ctx, artT(g, S.art, tier), S.f[i + 1], x, y, dir < 0)
 	end)
 end
 -- 맞은 자리의 터짐(반짝 → 터짐 → 흩어짐 · 0.2초) + 속 빈 세모 파편
-local function burstFx(g, x: number, y: number, dir: number)
+local function burstFx(g, x: number, y: number, dir: number, tier: number?)
 	g.fx.add(0.2, function(ctx, k)
-		blitF(ctx, g.art.bw_dart, if k < 0.22 then DART.flash elseif k < 0.66 then DART.burst else DART.fade, x, y, dir < 0)
+		blitF(ctx, artT(g, "bw_dart", tier), if k < 0.22 then DART.flash elseif k < 0.66 then DART.burst else DART.fade, x, y, dir < 0)
 	end)
-	g.fx.shards(x, y, 3, g.tone, { kind = "tri", speed = 70, up = 30, life = 0.3, dir = dir, spread = 0.7 })
+	g.fx.shards(x, y, 3, toneT(g, tier), { kind = "tri", speed = 70, up = 30, life = 0.3, dir = dir, spread = 0.7 })
 end
 -- 투사체(사용자 2026-12-23 "투사체들 좀더 얇고 날카로운느낌으로"): 가늘고 곧은 화살. 기준점 = 촉 가까이(판정 상자의 앞끝과 촉이 맞는다)
 local SHOTF = { dart1 = { 0, 0, 51, 8, 41, 4 }, dart2 = { 52, 0, 48, 8, 38, 4 }, light1 = { 101, 0, 75, 12, 63, 8 }, light2 = { 177, 0, 72, 12, 60, 8 } }
@@ -164,7 +174,7 @@ local function fireArrow(g, tier: number, k: number)
 	local lead = SHOT.front[1] + 8 - SHOT.from -- 판정이 문장의 자리보다 이만큼 먼저 나간다(그만큼 더 날아 닿는 거리는 그대로)
 	local life = SHOT.life * (1 + passK(g, "bw_far", "arrowFar")) + lead / SHOT.speed -- 먼 화살(2차 패시브): 화살이 더 멀리 간다
 	local x0 = g.fwd(CORE[1]) -- 문장의 가운데 줄: 화살의 그림은 여기서부터 보인다
-	g.shot({ x = g.fwd(SHOT.from), y = y, vx = dir * SHOT.speed, life = life, w = SHOT.w, h = SHOT.h, dmg = T.w, n = 0,
+	g.shot({ x = g.fwd(SHOT.from), y = y, vx = dir * SHOT.speed, life = life, w = SHOT.w, h = SHOT.h, dmg = T.w, n = 0, step = true, -- (step = 한 칸 높이의 단은 넘어간다: 화살은 발에서 12점 위로 날아 한 칸짜리 단마다 막혔다 — 층진 언덕이 많은 「사슴신의 숲」 · 2026-12-24 S851)
 		draw = function(ctx, p)
 			local f2 = floor(p.t * 16) % 2 == 1
 			if DARKS[tier] then
@@ -173,14 +183,14 @@ local function fireArrow(g, tier: number, k: number)
 			if T.light then
 				blitCut(ctx, g.art.bw_shot, if f2 then SHOTF.light2 else SHOTF.light1, p.x, p.y, dir, x0)
 			else
-				blitCut(ctx, g.art.bw_shot, if f2 then SHOTF.dart2 else SHOTF.dart1, p.x, p.y, dir, x0)
+				blitCut(ctx, artT(g, "bw_shot", tier), if f2 then SHOTF.dart2 else SHOTF.dart1, p.x, p.y, dir, x0)
 			end
 		end,
 		onHit = function(p, m)
 			if T.blast and p.n == 0 then
 				blastFx(g, m, p.y, T.light == true, T.bw)
 			else
-				burstFx(g, mxOf(m) - dir * 3, p.y, dir)
+				burstFx(g, mxOf(m) - dir * 3, p.y, dir, tier)
 			end
 			p.n += 1
 			if p.n >= T.pierce then
@@ -189,17 +199,54 @@ local function fireArrow(g, tier: number, k: number)
 		end,
 		finish = function(p, wall)
 			if wall then
-				burstFx(g, p.x, p.y, dir)
+				burstFx(g, p.x, p.y, dir, tier)
 			elseif not p.dead then
 				g.fx.add(0.08, function(ctx)
-					blitF(ctx, g.art.bw_dart, DART.flash, p.x, p.y, dir < 0)
+					blitF(ctx, artT(g, "bw_dart", tier), DART.flash, p.x, p.y, dir < 0)
 				end)
 			end
 		end,
 	})
 end
+-- 장면(퀘스트 연출)의 화살 한 대: 판정 없이 그림만 — 공방 bowKit.js sceneArrow와 같은 셈. from = { x, y, dir } · toX = 꽂히는 곳 ·
+--  o.black = 깨어난 검은 화살(3차의 그림) · o.hand = 손으로 쏘는 숲의 화살(문장 없이) · o.toY = 꽂힐 것의 발밑. 꽂힐 때까지의 초를 돌려준다
+local function sceneArrow(g, from, toX: number, o): number
+	local black, hand = o.black == true, o.hand == true
+	local tier, dir = if black then 3 else 1, if toX >= from.x then 1 else -1
+	local y, y1 = from.y - SHOT.front[2], (o.toY or from.y) - SHOT.front[2]
+	local x0, T0 = from.x + dir * (if hand then 8 else SHOT.front[1] + 8), if hand then 0.05 else 0.25
+	local hitT = T0 + abs(toX - x0) / SHOT.speed
+	if not hand then
+		crestFx({ fx = g.fx, art = g.art, tone = g.tone, hero = from, has = function()
+			return false
+		end }, tier)
+	end
+	g.fx.add(hitT + 0.2, function(ctx, q)
+		local t = q * (hitT + 0.2)
+		if t < T0 then
+			return
+		elseif t < hitT then
+			local x, f2 = x0 + dir * (t - T0) * SHOT.speed, floor(t * 16) % 2 == 1
+			local yy = y + (y1 - y) * min(1, (t - T0) / max(0.01, hitT - T0))
+			if black then
+				blitF(ctx, g.art.bw_dark_shot, DARKS[3][if f2 then 2 else 1], x, yy, dir < 0)
+			end
+			blitF(ctx, artT(g, "bw_shot", tier), if f2 then SHOTF.dart2 else SHOTF.dart1, x, yy, dir < 0)
+			return
+		end
+		local k = (t - hitT) / 0.2
+		if black then
+			blitF(ctx, g.art.bw_dark_boom, DARKB.k3, toX, y1, false, if k < 0.7 then 1 else (1 - k) / 0.3)
+		end
+		blitF(ctx, artT(g, "bw_dart", tier), if k < 0.22 then DART.flash elseif k < 0.66 then DART.burst else DART.fade, toX, y1, dir < 0)
+	end)
+	return hitT
+end
 local function shootArrow(g)
 	local tier = tierOf(g)
+	if not g.authority and g.hero then
+		g.hero.bwTier = tier -- (따라가는 가시도 그 차수의 색으로 — 아래 thorn: 다른 사람의 화면에는 가시의 차수가 따로 오지 않는다)
+	end
 	fireArrow(g, tier, 0)
 	for k = 1, TIER[tier].n - 1 do
 		g.after(SHOT.gap * k, function()
@@ -237,6 +284,7 @@ local function blitDir(ctx, img, F3, x: number, y: number, vx: number, vy: numbe
 end
 local function thorn(g, m, o)
 	local big = g.sk("bw_seek4") > 0 -- 별빛 화살(4차): 가시가 커진다
+	local tier = if g.own then tierOf(g) else (g.hero and g.hero.bwTier) or 2 -- 1차 = 하얀 가시
 	local F3, HIT = if big then THORN.g else THORN.s, if big then THORN.ghit else THORN.hit
 	local i, dir = o.i or 0, g.dir
 	local x0, y0 = o.sx or (g.x - dir * 9), o.sy or (g.y - 24)
@@ -249,7 +297,7 @@ local function thorn(g, m, o)
 	end
 	g.after(i * 0.08, function()
 		g.fx.add(0.12, function(ctx, k) -- 몸 뒤에서 가시가 돋는다
-			blitF(ctx, g.art.bw_thorn, if big then THORN.gsprout else THORN.sprout, x0, y0 + 2, false, if k < 0.7 then 1 else 0.6)
+			blitF(ctx, artT(g, "bw_thorn", tier), if big then THORN.gsprout else THORN.sprout, x0, y0 + 2, false, if k < 0.7 then 1 else 0.6)
 		end)
 		g.after(0.06, function()
 			local off = 0.35 + i * 0.55 + (g.rnd() - 0.5) * 0.3
@@ -270,9 +318,9 @@ local function thorn(g, m, o)
 						if sqrt((tx - p.x) ^ 2 + (ty - p.y) ^ 2) < SEEK.tip + p.sp * dt then
 							p.dead, p.struck = true, true
 							g.fx.add(0.16, function(ctx, k)
-								blitF(ctx, g.art.bw_thorn, if k < 0.45 then HIT[1] else HIT[2], tx, ty, false, if k > 0.75 then 0.6 else 1)
+								blitF(ctx, artT(g, "bw_thorn", tier), if k < 0.45 then HIT[1] else HIT[2], tx, ty, false, if k > 0.75 then 0.6 else 1)
 							end)
-							g.fx.shards(tx, ty, if big then 4 else 2, g.tone, { kind = "tri", speed = 60, up = 24, life = 0.28 })
+							g.fx.shards(tx, ty, if big then 4 else 2, toneT(g, tier), { kind = "tri", speed = 60, up = 24, life = 0.28 })
 							land()
 						end
 					else
@@ -285,19 +333,19 @@ local function thorn(g, m, o)
 					for j = 2, #tr do
 						local ax, ay, bx, by = tr[j - 1][1], tr[j - 1][2], tr[j][1], tr[j][2]
 						local n = max(1, ceil(sqrt((bx - ax) ^ 2 + (by - ay) ^ 2)))
-						ctx:style(if j > #tr - 2 then THORN_TIP else THORN_DARK)
+						ctx:style(if tier == 1 then (if j > #tr - 2 then WHITE_TONE.d else THORN_WHITE) elseif j > #tr - 2 then THORN_TIP else THORN_DARK)
 						ctx:alpha(if j < 4 then 0.45 else 1)
 						for q = 0, n - 1 do
 							ctx:rect(R(ax + (bx - ax) * q / n), R(ay + (by - ay) * q / n), 1, 1)
 						end
 					end
 					ctx:alpha(1)
-					blitDir(ctx, g.art.bw_thorn, F3, p.x, p.y, p.vx, p.vy)
+					blitDir(ctx, artT(g, "bw_thorn", tier), F3, p.x, p.y, p.vx, p.vy)
 				end,
 				finish = function(p)
 					if not p.struck then
 						g.fx.add(0.1, function(ctx)
-							blitF(ctx, g.art.bw_thorn, THORN.hit[2], p.x, p.y, false, 0.5)
+							blitF(ctx, artT(g, "bw_thorn", tier), THORN.hit[2], p.x, p.y, false, 0.5)
 						end)
 					end
 					land() -- (닿기 전에 끝났어도 숫자는 띄운다 — 피해는 서버가 이미 넣었다)
@@ -326,7 +374,7 @@ local function rapidShot(g)
 	-- 빛 조각이 톱니 원의 가장자리에서 뒤로 흘러간다
 	g.fx.shards(x0 - dir * 6, g.y - RAPID.up + (if n % 2 == 1 then -13 else 13), 1, g.tone, { kind = if n % 4 < 2 then "tri" else "dot", speed = 120, up = 4, grav = 0, life = 0.32, dir = -dir, spread = 0.35 })
 	-- 판정은 몸 앞(from)에서 나간다(붙어 선 적도 맞는다 — 원의 자리보다 먼저 나가는 만큼 더 난다) · 그림은 톱니 원의 구멍에서부터 보인다
-	g.shot({ x = g.fwd(RAPID.from), y = y, vx = dir * RAPID.speed, life = RAPID.life + (RAPID.gate + 12 - RAPID.from) / RAPID.speed, w = RAPID.w, h = RAPID.h, dmg = RAPID.dmg, n = 0,
+	g.shot({ x = g.fwd(RAPID.from), y = y, vx = dir * RAPID.speed, life = RAPID.life + (RAPID.gate + 12 - RAPID.from) / RAPID.speed, w = RAPID.w, h = RAPID.h, dmg = RAPID.dmg, n = 0, step = true,
 		draw = function(ctx, p)
 			local e = ENG.arrow[floor(p.t * 24 + n) % 3 + 1]
 			blitCut(ctx, g.art[e[1]], e[2], p.x, p.y, dir, x0)
@@ -692,6 +740,7 @@ local bow = {
 	init = function(g)
 		g.s = {}
 	end,
+	sceneArrow = sceneArrow, -- 장면(퀘스트 연출)의 화살(client/lune/cast.luau Cast:sceneArrow)
 	-- 다른 사람의 화면에 알리는 평타의 차수(server modules/skillOps.luau의 Act — 스킬의 lv 자리에 실린다): 그 사람의 화살 수 · 문장 · 검은 기운이 차수대로 보인다
 	actLv = function(skills, id: string): number?
 		if id ~= "bw_arrow" then

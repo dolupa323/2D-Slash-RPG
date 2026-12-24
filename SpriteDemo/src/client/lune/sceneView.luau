@@ -158,7 +158,7 @@ function SceneView.new(view: Frame, key: string, scene, tagLayer: Frame)
 		for _, n in scene.npcs do
 			-- 기간 이벤트의 주민(n.event — 할로윈의 호박 마녀 · 2026-10-29)은 그 기간에만 세운다(sim/event.luau). 장면에 들어설 때 본다
 			if Event.npcOn(n) then
-				local label = Stage.image(self.npcLayer, n.id, ASSETS[scene.npcSheet] or "", dw, dh)
+				local label = Stage.image(self.npcLayer, n.id, ASSETS[n.sheet or scene.npcSheet] or "", dw, dh) -- (n.sheet = 둘째 장의 주민 — 그림판이 1024를 넘어 두 장으로: 2026-12-24)
 				label.Position = UDim2.fromOffset(round(n.x - dw / 2), n.y - dh)
 				label.Visible = not n.stone -- 비석(명예의 전당): 방 그림에 그려져 있다 — 이름표와 말만 있다
 				table.insert(self.npcs, { def = n, label = label, nw = nw, nh = nh, dw = dw, dh = dh, shown = "" })

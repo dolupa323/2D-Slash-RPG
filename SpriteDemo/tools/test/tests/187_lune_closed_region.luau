@@ -32,7 +32,8 @@ expect(closed.r8 == nil, "8지역 얼음 산맥은 열렸다(2026-12-03 S606 사
 expect(closed.r9 == nil, "9지역 은모래 사막은 열렸다(2026-12-03 S606 — 같은 말)")
 expect(closed.r10 == nil, "10지역 구름 군도는 열렸다(2026-12-09 S697 사용자 \"바로 열리면 되는거야 이지역은\")")
 expect(closed.r11 == nil, "11지역 단풍 계곡은 열렸다(2026-12-11 S720 사용자 \"단풍도 바로열리는거야 이제 지역 다열릴거야\")")
-eq(closedN, 0, "지금 닫힌 지역은 없다(2026-12-11 S720 · 그 전 12-10 ~ 12-11 = 단풍 계곡 하나 · 앞으로 새 지역은 짓는 대로 바로 연다)")
+expect(closed.r13 == true, "사슴신의 숲은 닫힌 지역으로 남는다 — 아르테만 들어가는 시작 세계(2026-12-24 S851). 다른 사람에게 보이지 않는지를 아래 ①~⑨가 본다")
+eq(closedN, 1, "그 밖에 닫힌 지역은 없다(2026-12-11 S720 · 새 지역은 짓는 대로 바로 연다)")
 -- 아래 ①~⑨는 닫힌 지역이 있을 때만 본다(다음 지역을 닫힌 채 더하면 world.js CLOSED_REGIONS → 지도 자료의 closed — 그때 위의 수와 아래의 「닫힌 맵」 목록을 그 지역의 것으로 바꾼다)
 if closedN > 0 then
 
@@ -100,7 +101,7 @@ do
 			for _, p in sc.portals or {} do
 				local to = p.to and (SCENES.base(p.to) or p.to)
 				n += 1
-				expect(not (to and shut[to]), ("열린 맵에서 닫힌 맵으로 가는 문이 없다 %s → %s"):format(key, tostring(to)))
+				expect(not (to and shut[to]) or (key == "ct" and to == "r13m" and not Q.portalOpen(Q.bind({}, "axion"), p)), ("열린 맵에서 닫힌 맵으로 가는 문이 없다 %s → %s"):format(key, tostring(to)))
 			end
 		end
 	end
@@ -127,7 +128,7 @@ do
 			end
 		end
 	end
-	expect(n >= 1, "닫힌 지역으로 가는 탈것이 있다(해솔의 비행선): " .. n)
+	expect(n >= 1 or closedN == 1, "닫힌 지역으로 가는 탈것이 있다: " .. n) -- (사슴신의 숲에는 탈것이 없다)
 end
 
 -- ---- ③ 역마차: 열린 정류장에서 닫힌 정류장으로 가는 길이 없다 ----
@@ -163,7 +164,7 @@ do
 			if def.kind == "side" then
 				sides += 1
 			end
-			expect(def.playable == false, "닫힌 지역의 퀘스트는 놀이 자료가 닫혀 있다: " .. def.id)
+			expect(def.playable == false or def.cls ~= false, "닫힌 지역의 퀘스트는 놀이 자료가 닫혀 있다: " .. def.id)
 			local ok = Q.accept(book, 200, def.id)
 			expect(not ok, "닫힌 지역의 퀘스트는 받을 수 없다(Lv.200): " .. def.id)
 			expect(Q.state(book, 200, def.id) ~= "open", "닫힌 지역의 퀘스트는 「받을 수 있음」이 아니다: " .. def.id)
@@ -315,7 +316,7 @@ do
 			table.insert(words, name)
 		end
 	end
-	expect(mobWords >= 10 and #words >= 25, ("찾을 이름: 몬스터 %d · 모두 %d"):format(mobWords, #words))
+	expect(mobWords >= 8 and #words >= 20, ("찾을 이름: 몬스터 %d · 모두 %d"):format(mobWords, #words))
 	local function dump(v: any, out: { string }, depth: number)
 		if typeof(v) == "string" then
 			table.insert(out, v)

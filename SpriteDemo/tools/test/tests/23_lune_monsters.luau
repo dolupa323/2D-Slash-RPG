@@ -40,12 +40,14 @@ local PLACE = {
 	r10a1 = { cloudsheep = 8 }, r10a2 = { skysquirrel = 8 }, r10a3 = { featherserpent = 8 }, r10b1 = { galehawk = 8 }, r10b2 = { clouddeer = 8 }, r10b3 = { thundergoat = 8 }, r10c1 = { hollowsailor = 8 }, r10c2 = { balloonmine = 8 }, r10d1 = { stonewing = 8 }, r10d2 = { stormspirit = 8 }, r10d3 = { blackwindwraith = 8 },
 	-- 11지역 단풍 계곡(2026-12-10 — 닫힌 지역 · 맵마다 한 종류 여덟)
 	r11a1 = { leaftanuki = 8 }, r11a2 = { streamotter = 8 }, r11a3 = { maplemonkey = 8 }, r11b1 = { redhornet = 8 }, r11b2 = { orchardbadger = 8 }, r11b3 = { mapletiger = 8 }, r11c1 = { hollowlogger = 8 }, r11c2 = { timberbeaver = 8 }, r11d1 = { guardtotem = 8 }, r11d2 = { rootspirit = 8 }, r11d3 = { blackleafwraith = 8 },
+	-- 사슴신의 숲(아르테의 시작 세계 — 2026-12-24 S851)
+	r13a1 = { tumblenut = 8 }, r13a2 = { bushweasel = 8 }, r13a3 = { leafcat = 8 }, r13b1 = { brookcray = 8 }, r13b2 = { loglizard = 8 }, r13b3 = { poolhippo = 8 }, r13b4 = { hornrooster = 8 }, r13c1 = { shadowbear = 8 },
 	r6a1 = { bronzecrab = 8 }, r6a2 = { hollowgladiator = 8 }, r6a3 = { vinesprite = 8 }, r6a4 = { marbleguard = 8 }, r6a5 = { goldlegion = 8 }, -- (6지역 백석 도성 — 2026-11-14 · 닫힌 지역) -- (연잎 늪 · 이무기 굴 — 2026-11-13 · 이끼 여울 — 밤) -- (달빛 버드나무 — 2026-11-11 저녁)
 }
 -- 1지역의 사냥터: 한 맵에 한 종류 · 한 종류는 한 맵(사용자 2026-10-14: "퀘스트에는 등장하지도않는 폭탄병이랑 큰 달버섯이 맵구조의 절반 젠을 담당해버리는겁니다 … 궁병이 중복으로 등장할 이유가없음")
 local ONE = { r1a1 = "trainee", hunt = "warrior", r1a3 = "puff", r1a4 = "crow", r1b1 = "archer", r1b2 = "bomber", r1b3 = "crab", r1c1 = "ewarrior", r1c2 = "earcher", r1c3 = "helm" }
 -- 1지역에서 빠져 쉬는 제 몬스터(맵이 모자라 — 2026-10-14): 싸움 수치와 그림은 남는다 · 어느 장면에도 없다. 동작 시험은 빌린 자리에서 그 레벨로 한다
-local BENCH = { shroom = 2, bigshroom = 5, piglet = 12, goat = 15, bat = 16, torch = 24, mole = 19, ripplefox = 150, starwhale = 150, moonjelly = 150 } -- mole: 2026-10-15 망루 아래를 지워서 쉰다 · 윤슬 여우 · 별고래 · 달빛 해파리(2026-11-07 — 펫 · 탈것의 그림으로만 쓰는 몬스터: 맵에 없다)
+local BENCH = { deerspirit = 28, shroom = 2, bigshroom = 5, piglet = 12, goat = 15, bat = 16, torch = 24, mole = 19, ripplefox = 150, starwhale = 150, moonjelly = 150 } -- mole: 2026-10-15 망루 아래를 지워서 쉰다 · 윤슬 여우 · 별고래 · 달빛 해파리(2026-11-07 — 펫 · 탈것의 그림으로만 쓰는 몬스터: 맵에 없다)
 
 -- ---- 1) 자료의 짜임 ----
 -- 7지역(태엽 고원 — 다른 작업이 짓는 중 · 2026-11-21)의 새 몬스터 수: 자리표(PLACE)에서 r7로 시작하는 맵의 종류를 센다 — 그 작업이 표에 제 줄을 넣으면 저절로 맞는다
@@ -96,7 +98,7 @@ for kind, m in COMBAT.mobs do
 		end
 	end
 end
-eq(newKinds, 76 + NEW_R7, "새 몬스터 일흔여섯 + 7지역의 것(백석 도성 넓히기의 열 2026-11-21 — 물항아리 정령 · 깃발 까마귀 · 이끼 사자상 · 빈 갑옷 기수 · 월계수 뱀 · 가시 장미 · 저수조 도롱뇽 · 수도관 골렘 · 청동 올빼미 · 기둥 여인상 · 7지역의 수 = NEW_R7) · 그 전 예순여섯(바닷속의 셋 · 남은 맵의 여섯 · 윤슬 호수의 열둘 · 백석 도성의 다섯 포함 — 안개 두루미 · 심연 등불아귀 · 버들 정령 2026-11-11 · 연잎 두꺼비 · 새끼 이무기 · 등롱 거북 2026-11-13 · 청동 수로게 · 빈 갑옷 검투사 · 포도덩굴 정령 · 대리석 수호상 · 황금 근위병 2026-11-14)")
+eq(newKinds, 76 + NEW_R7 + 9, "새 몬스터 일흔여섯 + 7지역의 것(백석 도성 넓히기의 열 2026-11-21 — 물항아리 정령 · 깃발 까마귀 · 이끼 사자상 · 빈 갑옷 기수 · 월계수 뱀 · 가시 장미 · 저수조 도롱뇽 · 수도관 골렘 · 청동 올빼미 · 기둥 여인상 · 7지역의 수 = NEW_R7) · 그 전 예순여섯(바닷속의 셋 · 남은 맵의 여섯 · 윤슬 호수의 열둘 · 백석 도성의 다섯 포함 — 안개 두루미 · 심연 등불아귀 · 버들 정령 2026-11-11 · 연잎 두꺼비 · 새끼 이무기 · 등롱 거북 2026-11-13 · 청동 수로게 · 빈 갑옷 검투사 · 포도덩굴 정령 · 대리석 수호상 · 황금 근위병 2026-11-14)")
 
 -- ---- 2) 배치: 표대로 놓였는가 · 레벨이 그 장면의 다른 몬스터와 이어지는가 · 퀘스트의 병사가 남았는가 ----
 local placed = {}

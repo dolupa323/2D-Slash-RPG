@@ -62,7 +62,7 @@ for qi, def in Quests.list do
 	if not def.playable then
 		continue
 	end
-	for ci, class in CLASSES do
+	for ci, class in if def.cls then { def.cls } else CLASSES do -- (직업마다 다른 줄은 그 직업으로 — 아르테: 2026-12-24)
 		local h = Hero.new(175000 + qi * 10 + ci, class)
 		h.level = math.max(def.lv, 1)
 		local a, guard = def.after, 0
@@ -72,7 +72,7 @@ for qi, def in Quests.list do
 			a = prev and prev.after
 			guard += 1
 		end
-		if def.kind == "job" then
+		if def.kind == "job" or (def.cls and def.reward.job) then
 			h.job = def.reward.job - 1
 			Quests.jobsDone(h.quests, h.job)
 		elseif def.lv >= 100 then

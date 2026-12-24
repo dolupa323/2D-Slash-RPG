@@ -270,6 +270,16 @@ local function onCharsInner(player, action: string, a: any, b: any, burn: any) -
 		acct.last = c.id
 		-- 첫 퀘스트를 아직 끝내지 않은 새 캐릭터는 사당 안(사제의 방)에서 시작한다 — 그 밖에는 마지막으로 있던 맵(없으면 마지막 마을 · 시작 마을)
 		--  사용자 2026-10-16 밤: "게임을 시작하면 항상 초승달마을에서 시작합니다" → 메이플처럼 나갔던 맵의 시작 자리에서 다시 시작한다(resumeScene)
+		local world = Quests.homeOf(hero.quests) -- 다른 세계에서 시작하는 직업(2026-12-24 S851 — 아르테의 「사슴신의 숲」): 달빛 꿈을 꾸지 않고 제 세계에서 깨어난다 · 쓰러지면 그 세계의 마을로
+		if world then
+			hero.tut = Tutorial.finished()
+			if not (hero.home and SCENES.homes[hero.home] and SCENES.scenes[hero.home].region == world.region) then
+				hero.home = world.town
+			end
+			if hero.last and not (SCENES.scenes[hero.last] and SCENES.scenes[hero.last].region == world.region) then
+				hero.last = nil -- (이 세계가 생기기 전에 다른 직업들의 땅에서 만들어진 새 캐릭터 — 그 땅의 자리를 잇지 않는다)
+			end
+		end
 		local startKey, startX, startY = Quests.firstScene(hero.quests, hero.level), nil, nil
 		if not startKey then
 			startKey, startX, startY = resumeScene(hero)

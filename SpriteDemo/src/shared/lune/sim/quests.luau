@@ -18,6 +18,52 @@ function Q.def(id: any)
 	return if typeof(id) == "string" then byId[id] else nil
 end
 
+-- ---------- 직업마다 다른 줄(2026-12-24 S851 — 아르테의 시작 세계 「사슴신의 숲」) ----------
+--  사용자 2026-12-24: "처음 스토리라인은 아예달라야지 … 아르테전용 마을만들어서 퀴스트라인 별개로 둬야한다" · "다른캐릭터들이랑 공유하거나 같은퀘스트가 있으면안되는거야".
+--  def.cls = 그 직업만 받는 퀘스트. book이 누구의 것인지는 Q.bind가 붙여 둔다(표의 꼬리표 — 저장 · 보내는 꼴 · 세는 고리에는 나오지 않는다):
+--   서버 = sim/hero.luau의 Hero.new · unpack, 화면 = 서버가 보낸 book을 받는 두 곳(boot · questLink).
+--  D.homeOf[직업] = { region = 그 세계의 지역, town = 그 세계의 마을, leave = 끝내면 그 세계를 떠난 것, skip = 다른 직업들의 시작 지역(이 직업은 그 줄을 받지 않는다) }
+function Q.bind(book, cls: any)
+	return setmetatable(book, { cls = cls })
+end
+local function clsOf(book): any
+	local mt = if typeof(book) == "table" then getmetatable(book) else nil
+	return if typeof(mt) == "table" then mt.cls else nil
+end
+Q.clsOf = clsOf
+-- 다른 세계에서 시작한 직업인가(그 자료) — 그 세계가 생기기 전에 만들어 다른 직업들의 줄을 시작한 캐릭터는 하던 대로(nil)
+local function originOf(book)
+	local home = D.homeOf and D.homeOf[clsOf(book)]
+	return if home and not book[D.first.quest] then home else nil
+end
+Q.originOf = originOf
+-- 그 직업의 첫 걸음 { quest, scene, npc, learn, hunt }(다른 세계에서 시작한 직업만 — 공방 questplay.js FIRST_OF)
+function Q.firstOf(book)
+	return if originOf(book) then D.firstOf[clsOf(book)] else nil
+end
+-- 아직 제 세계에 사는가: 그 세계의 자료(떠났으면 nil)
+function Q.homeOf(book)
+	local home = originOf(book)
+	return if home and not (book[home.leave] and book[home.leave].done) then home else nil
+end
+-- 이 사람에게 아예 없는 퀘스트인가(받지도 · 보이지도 않는다)
+local function notMine(book, def): boolean
+	if def.cls then
+		return def.cls ~= clsOf(book) or originOf(book) == nil
+	end
+	local home = originOf(book)
+	return home ~= nil and (def.region == home.skip or Q.homeOf(book) ~= nil)
+end
+Q.notMine = notMine
+-- 앞의 것(after)을 끝냈는가 — 이 사람에게 없는 줄의 퀘스트면 끝낸 것으로 친다(아르테가 은달 항구에서 1지역 다음 이야기를 잇는다 · 마을의 나루도 다시 탈 수 있다)
+local function past(book, id: any): boolean
+	if book[id] then
+		return book[id].done == true
+	end
+	local home, def = originOf(book), byId[id]
+	return home ~= nil and def ~= nil and not def.cls and def.region == home.skip
+end
+
 -- 할 일 하나를 화면에 적는 꼴: 「수습 검병 3/5」 · 들르는 일은 「달맞이 광장 들르기」 · 다 했으면 「… ✓」
 function Q.stepText(step, have: number): string
 	if step.type == "visit" then
@@ -129,18 +175,18 @@ function Q.state(book, level: number, id: string): string
 		return "locked"
 	elseif st then
 		return if st.done then "done" elseif Q.isReady(book, id) then "ready" else "active"
-	elseif not def.playable or level < def.lv then
+	elseif not def.playable or level < def.lv or notMine(book, def) then
 		return "locked"
 	elseif Q.dungeonCap(id) and level > (Q.dungeonCap(id) :: number) then
 		return "locked" -- (위 Q.dungeonCap — 그 던전에 더는 들어갈 수 없는 레벨)
 	elseif def.reveal and not require(script.Parent.reveal).open(def.reveal) then
 		return "locked" -- 그 보스가 아직 출현하지 않았다(2026-11-05 — sim/reveal.luau · 용암 거인의 「다시 깨어난 분화구」)
-	elseif def.after and not (book[def.after] and book[def.after].done) then
+	elseif def.after and not past(book, def.after) then
 		return "locked"
 	elseif def.kind == "job" and def.reward.job and def.reward.job > 2 then
 		-- 전직은 차례대로(2026-10-18 검토): 앞 차수의 전직 퀘스트를 끝내야 받는다 — 2차를 건너뛰고 Lv.60에 3차를 받아 돌려주면
 		--  전직은 되지 않고(Hero.advance는 바로 다음 차수만) 퀘스트만 끝나 3차를 영영 못 했다
-		local prev = Q.jobQuest(def.reward.job - 1)
+		local prev = Q.jobQuest(def.reward.job - 1, book)
 		if prev and not (book[prev.id] and book[prev.id].done) then
 			return "locked"
 		end
@@ -215,17 +261,37 @@ end
 --  받기 전(사제에게 아직 말을 걸지 않았다)이든 받은 뒤든, 끝내기 전이면 새 캐릭터다
 Q.FIRST = D.first
 function Q.isNew(book, level: number): boolean
+	local home = Q.homeOf(book)
+	if home then -- 다른 세계에서 시작하는 직업(아르테): 하얀 화살을 받기 전(learn)에는 쏠 것이 없다 — 레벨과 상관없이
+		return not Q.finished(book, D.firstOf[clsOf(book)].learn)
+	end
 	local st = book[D.first.quest]
 	return level <= 1 and not (st ~= nil and st.done)
 end
 function Q.firstScene(book, level: number): string?
+	if Q.homeOf(book) then
+		local first = D.firstOf[clsOf(book)]
+		return if Q.finished(book, first.quest) then nil else first.scene
+	end
 	return if Q.isNew(book, level) then D.first.scene else nil
+end
+-- 첫 걸음을 건너뛴다(관리자의 레벨 올리기 · 확인용 캐릭터): 그 직업의 첫 퀘스트(아르테는 기술을 배우는 데까지)를 끝낸 것으로
+function Q.skipFirst(book)
+	local first = if originOf(book) then D.firstOf[clsOf(book)] else nil
+	if first then
+		Q.finishBefore(book, first.learn)
+		book[first.learn] = { done = true, c = {} }
+	else
+		book[D.first.quest] = { done = true, c = {} }
+	end
 end
 
 -- 그 차수로 올려 주는 전직 퀘스트(없으면 nil — 그 차수는 레벨만 되면 오른다)
-function Q.jobQuest(job: number)
+function Q.jobQuest(job: number, book: any?)
+	local home = if book then originOf(book) else nil
 	for _, def in D.list do
-		if def.kind == "job" and def.playable and def.reward.job == job then
+		if (def.kind == "job" or def.cls) and def.playable and def.reward.job == job
+			and (if def.cls then home ~= nil and def.cls == clsOf(book) else not (home and def.region == home.skip)) then -- (직업마다 다른 전직 퀘스트 — 아르테의 2차는 제 메인 줄에 든 「한밤의 뿔나무」)
 			return def
 		end
 	end
@@ -235,7 +301,7 @@ end
 -- 이미 닿은 차수의 전직 퀘스트는 끝낸 것으로 적는다(전직 퀘스트가 생기기 전의 캐릭터 · 확인용 캐릭터가 다시 받지 않게)
 function Q.jobsDone(book, job: number)
 	for _, def in D.list do
-		if def.kind == "job" and def.reward.job and def.reward.job <= job then
+		if (def.kind == "job" or def.cls) and def.reward.job and def.reward.job <= job and (if def.cls then def.cls == clsOf(book) and originOf(book) ~= nil else not (originOf(book) and def.region == (originOf(book) :: any).skip)) then
 			book[def.id] = { done = true, c = {} }
 		end
 	end
@@ -338,7 +404,7 @@ function Q.reached(book, id: any): boolean
 		end
 		return false
 	end
-	return typeof(id) == "string" and book[id] ~= nil
+	return typeof(id) == "string" and (book[id] ~= nil or past(book, id))
 end
 
 -- 그 퀘스트를 끝냈는가 — 끝내야 열리는 문(장면의 portals의 done — 초승달 마을의 작은 나루: 「불타는 마을」을 끝내야 은달 항구로 가는 배가 뜬다)
@@ -353,7 +419,7 @@ function Q.finished(book, id: any): boolean
 		end
 		return true
 	end
-	return typeof(id) == "string" and book[id] ~= nil and book[id].done == true
+	return typeof(id) == "string" and past(book, id)
 end
 
 -- 줄에서 그 퀘스트 앞의 것들을 모두 끝낸 것으로 적는다(자동 검사 · 시험용 — 그 퀘스트는 건드리지 않는다). 퀘스트는 한 줄이라 앞의 것을 끝내야 받는다
@@ -694,10 +760,10 @@ end
 -- 다음에 할 메인: 아직 받지 않은 첫 메인. 돌려주는 것: 퀘스트, "open"(지금 받을 수 있다) · "level"(레벨이 모자란다). 앞의 메인을 하는 중이면 nil
 function Q.nextMain(book, level: number)
 	for _, def in D.list do
-		if def.kind == "main" and def.playable and not book[def.id] then
+		if def.kind == "main" and def.playable and not book[def.id] and not notMine(book, def) then
 			if Q.state(book, level, def.id) == "open" then
 				return def, "open"
-			elseif level < def.lv and (not def.after or (book[def.after] ~= nil and book[def.after].done)) then
+			elseif level < def.lv and (not def.after or past(book, def.after)) then
 				return def, "level"
 			end
 			return nil

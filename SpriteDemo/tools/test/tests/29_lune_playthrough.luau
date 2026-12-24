@@ -101,9 +101,13 @@ local function clock(t: number): string
 end
 
 -- 1지역의 사냥터들(몬스터가 있는 장면)과 그 몬스터의 가장 낮은 레벨 — 내 레벨에 맞는 사냥터를 고를 때(월드맵의 풀빛 이름과 같은 규칙)
+--  아르테(궁수 — 숨김 직업)는 제 세계 「사슴신의 숲」(r13 · 2026-12-24 S851)의 사냥터
+local GROUND_OF = {}
+for _, home in { "r1", "r13" } do
 local GROUNDS = {}
+GROUND_OF[home] = GROUNDS
 for key, sc in SCENES.scenes do
-	if sc.region == "r1" and #(sc.mobs or {}) > 0 then
+	if sc.region == home and #(sc.mobs or {}) > 0 then
 		local lo = math.huge
 		for _, m in sc.mobs do
 			lo = math.min(lo, m.lv)
@@ -117,6 +121,7 @@ table.sort(GROUNDS, function(a, b)
 	end
 	return a.key < b.key
 end)
+end
 
 -- 한 사람의 플레이. goal = { level = 멈출 레벨, job = 2차 전직까지 }, cap = 게임 안 시간의 한도(초). 돌려주는 것: 기록
 local uid = 2900
@@ -124,6 +129,11 @@ local GEAR_AT = { 8, 10, 13, 16, 20, 22, 24, 26, 28 }
 local function play(class: string, goal, cap: number, gear: boolean?)
 	uid += 1
 	local p = person({ UserId = uid, Name = "play" .. uid })
+	local HOME = if class == "bow" then "r13" else "r1" -- 시작 지역
+	local GROUNDS = GROUND_OF[HOME]
+	if class == "bow" then
+		req("ServerScriptService/server/lune/modules/admin").IDS[uid] = "test" -- (숨김 직업은 관리자만 만든다)
+	end
 	handlers.Ready(p)
 	local made = handlers.Chars(p, "create", "해본다" .. uid, class)
 	handlers.Chars(p, "enter", made.id)
@@ -160,10 +170,14 @@ local function play(class: string, goal, cap: number, gear: boolean?)
 		end
 	end
 	local reach = 0
+	local kitShot = nil -- 직업 묶음의 평타(궁수의 「마법 화살」 — 1차부터 묶음이 돌고 화살이 날아가 맞는다)
+	if class == "bow" then
+		skillId, skill, kitShot, reach = "bw_arrow", { hits = {}, segs = { { time = 0.52 } } }, true, 120
+	end
 	for _, hit in skill.hits do
 		reach = math.max(reach, hit.box[2])
 	end
-	local stand = math.min(reach - 10, 30)
+	local stand = if kitShot then 40 else math.min(reach - 10, 30)
 	-- 보스기(1차): 스토리 보스(망루의 부관 · 정찰대장 — 2026-10-11)에게는 이것을 쓴다(보스에게 제 힘을 낸다)
 	local bossSkillId, bossSkill = nil, nil
 	for id, sk in COMBAT.skills do
@@ -171,11 +185,14 @@ local function play(class: string, goal, cap: number, gear: boolean?)
 			bossSkillId, bossSkill = id, sk
 		end
 	end
-	local bossReach = 0
+	if kitShot then
+		bossSkillId, bossSkill = skillId, skill
+	end
+	local bossReach = if kitShot then 120 else 0
 	for _, hit in bossSkill.hits do
 		bossReach = math.max(bossReach, hit.box[2])
 	end
-	local bossStand = math.min(bossReach - 10, 30)
+	local bossStand = if kitShot then 40 else math.min(bossReach - 10, 30)
 
 	local function potionCount(): number
 		local n = 0
@@ -355,6 +372,23 @@ local function play(class: string, goal, cap: number, gear: boolean?)
 				useId, use, far = bossSkillId, bossSkill, bossStand
 			end
 			local tx = math.clamp(mob.x - far * dir, 8, SCENES.scenes[s.scene].w * G.TILE - 8)
+			if kitShot then -- 활: 서는 자리와 몬스터 사이에 바위가 없는 쪽 · 거리를 고른다(사람이 하듯 — 막힌 칸 속에 서지 않는다)
+				local rows = SCENES.scenes[s.scene].rows
+				local function free(x: number): boolean
+					local cx, cy = math.floor(x / G.TILE), math.floor((mob.y - 8) / G.TILE)
+					return string.sub(rows[cy + 1] or "", cx + 1, cx + 1) ~= "#"
+				end
+				for _, try in { { far, dir }, { far, -dir }, { 24, dir }, { 24, -dir }, { 14, dir }, { 14, -dir } } do
+					local x, ok = mob.x - try[1] * try[2], true
+					for step = 0, try[1], 8 do
+						ok = ok and free(x + step * try[2])
+					end
+					if ok and x > 8 and x < SCENES.scenes[s.scene].w * G.TILE - 8 then
+						tx, dir = x, try[2]
+						break
+					end
+				end
+			end
 			if math.abs(h.x - tx) > 6 or math.abs(h.y - mob.y) > 2 then
 				if not walkTo(tx, mob.y) then
 					return false
@@ -501,7 +535,7 @@ local function play(class: string, goal, cap: number, gear: boolean?)
 					break
 				end
 				local info = Items.enhanceInfo(it, false, h.forged ~= true and it.star == 0)
-				if not info.can then
+				if not info.can or it.star >= 10 then -- (10성까지만 — 그 위는 부서질 수 있다: 가상의 플레이어가 하나뿐인 무기를 깨고 맨손으로 남았다 · 2026-12-24)
 					break
 				end
 				if h.dust < info.dust then
@@ -555,7 +589,7 @@ local function play(class: string, goal, cap: number, gear: boolean?)
 			end
 		end
 		local def, why = Quests.nextMain(h.quests, h.level)
-		if def and why == "open" and not def.auto and not skip[def.id] and def.region == "r1" then
+		if def and why == "open" and not def.auto and not skip[def.id] and def.region == HOME then
 			if goNpc(def, def.giver) then
 				handlers.Quest(p, "accept", def.id)
 				if h.quests[def.id] then
@@ -568,7 +602,7 @@ local function play(class: string, goal, cap: number, gear: boolean?)
 			return true
 		end
 		for _, side in Quests.openSides(h.quests, h.level) do
-			if side.region == "r1" and not skip[side.id] then
+			if side.region == HOME and not skip[side.id] then
 				if goNpc(side, side.giver) then
 					handlers.Quest(p, "accept", side.id)
 					if h.quests[side.id] then
@@ -668,7 +702,9 @@ local function play(class: string, goal, cap: number, gear: boolean?)
 	dream()
 	note("시작")
 	while now() < cap do
-		if (goal.job and h.job >= goal.job) or (not goal.job and h.level >= goal.level) then
+		if goal.quest and h.quests[goal.quest] and h.quests[goal.quest].done then
+			break
+		elseif not goal.quest and ((goal.job and h.job >= goal.job) or (not goal.job and h.level >= goal.level)) then
 			break
 		end
 		if not h.alive then
@@ -704,6 +740,21 @@ local function play(class: string, goal, cap: number, gear: boolean?)
 					skip[def.id] = true
 					note(("「%s」의 자리에서 ↑가 듣지 않았다"):format(def.name))
 				end
+			end
+		elseif def and step.type == "visit" then
+			if not travel(step.at) or (h.quests[def.id].c[index] or 0) < step.n then
+				skip[def.id] = true
+				stat.stuck += 1
+				note(("「%s」: %s 들르기가 되지 않았다"):format(def.name, step.name))
+			end
+		elseif def and step.type == "meet" then
+			if goNpc(def, step.npc) then
+				handlers.Bond(p, "meet", step.npc)
+			end
+			if (h.quests[def.id].c[index] or 0) < step.n then
+				skip[def.id] = true
+				stat.stuck += 1
+				note(("「%s」: %s 만나기가 세어지지 않았다"):format(def.name, step.name))
 			end
 		elseif def then
 			local st = h.quests[def.id]
@@ -786,7 +837,7 @@ if typeof(want) == "string" and want ~= "" then
 		local name, mode = string.match(class, "^(%a+)(%d*)$")
 		if name and CLASSES.classes[name] then
 			-- 이름 뒤에 0을 붙이면("axion0") 대장장이에게 들르지 않는다(떨어진 장비만 낀다)
-			local stat = play(name, { job = 2 }, 40 * 3600, mode ~= "0")
+			local stat = play(name, if name == "bow" then { quest = "r13m17" } else { job = 2 }, 40 * 3600, mode ~= "0") -- (아르테는 은달 항구에 닿을 때까지)
 			report(stat)
 			expect(stat.job >= 2, ("%s: 2차 전직까지 간다(Lv.%d · %s)"):format(class, stat.level, clock(stat.time)))
 		end
@@ -800,4 +851,12 @@ else
 	-- (2026-12-06: 새 계정의 첫 캐릭터는 병아리 지원(사냥 경험치 +100% — S649)이라 Lv.8에 더 빨리 닿는다 → 그동안 끝내는 퀘스트는 셋. 병아리가 아니면 전처럼 넷)
 	local need = if stat.chick then 3 else 4
 	expect(stat.quests >= need, ("그동안 퀘스트를 %d개 넘게 끝낸다(%d개 · 병아리 %s)"):format(need, stat.quests, tostring(stat.chick)))
+	-- 아르테의 시작 세계 「사슴신의 숲」(2026-12-24 S851): 뿔나무 언덕에서 깨어나 제 줄의 퀘스트로 Lv.8까지 막히지 않고 간다
+	local forest = play("bow", { level = 8 }, 2 * 3600)
+	report(forest)
+	expect(forest.level >= 8 and forest.stuck == 0, ("아르테도 Lv.8까지 막힘없이 간다(Lv.%d · 막힘 %d · %s)"):format(forest.level, forest.stuck, clock(forest.time)))
+	expect(forest.quests >= 5, ("그동안 제 줄의 퀘스트를 다섯 넘게 끝낸다(%d개)"):format(forest.quests))
+	for _, r in forest.places do
+		expect(SCENES.scenes[r.key].region == "r13", "사슴신의 숲에서만 사냥했다: " .. r.key)
+	end
 end

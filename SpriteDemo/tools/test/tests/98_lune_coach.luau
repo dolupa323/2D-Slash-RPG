@@ -13,7 +13,7 @@ for _, key in D.stations do
 	expect(sc.rest == true or SCENES.homes[key] == true, "정류장은 마을이거나 쉬는 곳이다 " .. key)
 end
 for key in SCENES.homes do
-	expect(Coach.isStation(key), "마을은 모두 정류장이다 " .. key)
+	expect(Coach.isStation(key) or SCENES.scenes[key].region == "r13", "마을은 모두 정류장이다 " .. key)
 end
 -- 정류장마다 마부(같은 사람)가 시작 자리 곁 단단한 땅 위에 선다 · 문 · 다른 주민과 겹치지 않는다
 local function coachIn(key)

@@ -31,13 +31,52 @@ do
 	end
 end
 
+-- 다른 세계에서 시작하는 직업(2026-12-24 S851 — 아르테의 「사슴신의 숲」)의 안내: 잎새에게 말 걸기 → 문으로 마을에 → (하얀 화살을 받은 뒤) 줍기 · 물약 · 점수 찍기 · 첫 사냥
+--  첫 사냥(하얀 화살을 받은 바로 다음 퀘스트)을 돌려주면 그 뒤로는 어떤 안내도 뜨지 않는다 — 다른 직업의 안내(Guide.pick)와 같은 규칙 · 글은 제가 정한 것
+local function pickWorld(s, book, key): (string?, any?)
+	local first = Quests.firstOf(book)
+	local hunt = Quests.def(first.hunt)
+	local st = book[first.quest]
+	if not st then
+		if s.nearNpc == first.npc then
+			return if s.touch then "「말 걸기」 단추: 잎새에게 말을 건다" else ("%s 키: 잎새에게 말을 건다"):format(key("up"))
+		end
+		return if s.touch then "왼쪽 아래의 조이스틱으로 걷는다 — 잎새에게 간다" else ("%s %s 키로 걷는다 — 잎새에게 간다"):format(key("left"), key("right"))
+	elseif not st.done then
+		if s.scene == first.scene then
+			return if s.touch then "왼쪽 끝의 문 앞에서 「들어가기」 단추: 마을로 내려간다" else ("왼쪽 끝의 문 앞에서 %s 키: 마을로 내려간다"):format(key("up"))
+		end
+		return nil
+	elseif not Quests.finished(book, first.learn) or not hunt or Quests.finished(book, first.hunt) then
+		return nil
+	end
+	return nil, hunt
+end
+
 function Guide.pick(s): string?
 	if s.level > Guide.UNTIL then
 		return nil
 	end
 	local book = s.quests or {}
 	local key = s.key
+	local ownHunt = nil
+	if Quests.originOf(book) then
+		if not Quests.homeOf(book) then
+			return nil
+		end
+		local text, h = pickWorld(s, book, key)
+		if text or not h then
+			return text
+		end
+		ownHunt = h
+	end
 	local first, second = book[FIRST], if SECOND then book[SECOND.id] else nil
+	local SECOND, PREY = SECOND, PREY -- (아르테는 제 첫 사냥 — 위 pickWorld)
+	if ownHunt then
+		first, second, SECOND = { done = true }, book[ownHunt.id], ownHunt
+		local step = ownHunt.steps[1]
+		PREY = if COMBAT.mobs[step.mob] then COMBAT.mobs[step.mob].name else PREY
+	end
 	-- 튜토리얼(첫 기술 → 첫 사냥)이 끝났으면 더 가르치지 않는다
 	if second and second.done then
 		return nil

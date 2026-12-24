@@ -144,7 +144,7 @@ for _, def in Quests.list do
 	if def.playable then
 		checked += 1
 		-- 앞선 퀘스트는 끝낸 것으로(받을 수 있는 때)
-		local book = {}
+		local book = Quests.bind({}, def.cls or "axion") -- (직업마다 다른 줄 — 아르테: 2026-12-24)
 		local prev = def.after
 		while prev do
 			book[prev] = { done = true, c = {} }

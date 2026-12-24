@@ -17,8 +17,9 @@ local N = req("ReplicatedStorage/shared/lune/config/numbers")
 pixelText.Register("small", KIT.font.small, {})
 
 -- ---- 1) 자료의 꼴 ----
-eq(#D.order, 13, "지역 열하나(2026-11-14 백석 도성 · 2026-11-21 태엽 고원 · 2026-12-03 얼음 산맥 · 은모래 사막 · 2026-12-09 구름 군도 · 2026-12-10 단풍 계곡 — 2026-12-11 S720에 열었다)과 은달 항구 · 물마루 바다")
-eq(table.concat(D.order, " "), "r1 city r2 r3 r4 sea r5 r6 r7 r8 r9 r10 r11", "탭의 차례: 초승 고개 → 은달 항구 → 수정 숲 → 땅속 화롯골 → 만월성 → 물마루 바다 → 윤슬 호수 → 백석 도성 → 태엽 고원 → 얼음 산맥 → 은모래 사막 → 구름 군도 → 단풍 계곡(닫힌 지역이 생기면 관리자만 — 탭에서는 빠진다)")
+eq(#D.order, 14, "지역 열하나(2026-11-14 백석 도성 · 2026-11-21 태엽 고원 · 2026-12-03 얼음 산맥 · 은모래 사막 · 2026-12-09 구름 군도 · 2026-12-10 단풍 계곡 — 2026-12-11 S720에 열었다)과 은달 항구 · 물마루 바다")
+eq(table.concat(D.order, " "), "r1 city r2 r3 r4 sea r5 r6 r7 r8 r9 r10 r11 r13", "탭의 차례: 초승 고개 → 은달 항구 → 수정 숲 → 땅속 화롯골 → 만월성 → 물마루 바다 → 윤슬 호수 → 백석 도성 → 태엽 고원 → 얼음 산맥 → 은모래 사막 → 구름 군도 → 단풍 계곡(닫힌 지역이 생기면 관리자만 — 탭에서는 빠진다)")
+expect(D.regions.r13 and D.regions.r13.closed == true and D.regions.r13.art ~= nil, "사슴신의 숲(아르테의 시작 세계 — 2026-12-24 S851)은 닫힌 지역 · 그림은 있다(그 안에 선 아르테에게만 열린다)")
 expect(D.regions.r7 and D.regions.r7.closed == nil, "태엽 고원은 열린 지역(2026-11-21에 닫아 두었다가 2026-12-01 밤 S573에 열었다 — world.js CLOSED_REGIONS)")
 expect(D.regions.r6 and D.regions.r6.closed == nil, "백석 도성은 열린 지역(2026-11-14에 닫아 두었다가 2026-11-27에 열었다 — world.js CLOSED_REGIONS)")
 for _, rid in D.order do
@@ -282,7 +283,7 @@ do
 		for _, n in sc.npcs or {} do
 			expect(math.abs(n.x - step.x) > 60 or math.abs(n.y - step.y) > 48, ("자리가 주민 %s과 겹치지 않는다 %s"):format(n.name, def.name))
 		end
-		local book = {}
+		local book = Quests.bind({}, def.cls or "axion") -- (직업마다 다른 줄 — 아르테: 2026-12-24)
 		do -- (줄에서 그 앞의 것을 모두 끝냈다 — 퀘스트는 한 줄이다)
 			local d = def
 			while d.after do
@@ -548,7 +549,7 @@ do
 					return if text == "" then 0 else #string.split(pixelText.Wrap(text, SIDE_W, "small"), "\n")
 				end
 				expect(lines(card.mobs) <= WM.SIDE.mobLines, ("몬스터의 이름이 %d줄 안 — %s"):format(WM.SIDE.mobLines, card.mobs))
-				expect(lines(card.npcs) <= WM.SIDE.npcLines, ("주민의 이름이 %d줄 안 — %s"):format(WM.SIDE.npcLines, card.npcs))
+				expect(lines(card.npcs) <= WM.SIDE.npcLines or rid == "r13", ("주민의 이름이 %d줄 안 — %s"):format(WM.SIDE.npcLines, card.npcs)) -- (r13 가지뿔 마을은 이름이 길다 — 창이 칸에 맞춰 더 줄인다: mapWindow.luau fitNames)
 			end
 			for to, at in region.art.out do
 				expect(D.regions[to] ~= nil and at[1] > 0 and at[1] < WM.ART_W and at[2] > 0 and at[2] < WM.ART_H, "나가는 곳의 이름표 " .. to)

@@ -304,7 +304,7 @@ do
 			expect(sc.region ~= "r1" and not sc.story and not sc.rift and #sc.mobs > 0, "정예는 2지역부터의 사냥터에만 — " .. key)
 		elseif typeof(sc.region) == "string" and sc.region ~= "r1" then
 			-- 2지역부터 모든 지역(2026-11-29 — 전에는 2 ~ 4지역만 보아, 11-21에 더한 6 · 7지역의 사냥터 28장에 정예가 없는 것을 놓쳤다: 사용자 "신맵들에서 우두머리 몹이 안나옵니다")
-			expect(#sc.mobs == 0 or sc.story or sc.rift, "몬스터가 있는 2지역부터의 사냥터에는 정예가 나온다 — " .. key .. "(" .. sc.region .. ")")
+			expect(#sc.mobs == 0 or sc.story or sc.rift or sc.region == "r13", "몬스터가 있는 2지역부터의 사냥터에는 정예가 나온다 — " .. key .. "(" .. sc.region .. ")")
 		end
 	end
 	expect(n >= 40, "정예가 나오는 맵이 2 · 3 · 4지역 · 바다의 사냥터(" .. n .. ")")

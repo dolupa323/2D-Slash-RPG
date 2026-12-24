@@ -165,7 +165,7 @@ local function npcArt(id: string)
 		if sc.npcs and sc.npcSheet then
 			for _, n in sc.npcs do
 				if n.id == id then
-					return { image = ASSETS[sc.npcSheet] or "", cell = n.cell, nw = sc.npcCell[1], nh = sc.npcCell[2], dw = (sc.npcDraw or sc.npcCell)[1], dh = (sc.npcDraw or sc.npcCell)[2], name = n.name, cols = sc.npcCols or 999, blink = sc.npcBlink }
+					return { image = ASSETS[n.sheet or sc.npcSheet] or "", cell = n.cell, nw = sc.npcCell[1], nh = sc.npcCell[2], dw = (sc.npcDraw or sc.npcCell)[1], dh = (sc.npcDraw or sc.npcCell)[2], name = n.name, cols = sc.npcCols or 999, blink = sc.npcBlink }
 				end
 			end
 		end

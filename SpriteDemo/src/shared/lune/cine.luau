@@ -9,8 +9,8 @@ local L = DATA.ui
 local Cine = {}
 Cine.DATA = DATA
 
-local BLOCK = { "bars", "cam", "say", "walk", "die", "wait", "fade", "card", "title", "note", "tint" }
-local OTHER = { "face", "mark", "spawn", "hide", "show", "shake", "picture", "sfx" }
+local BLOCK = { "bars", "cam", "say", "walk", "arrow", "die", "wait", "fade", "card", "title", "note", "tint" }
+local OTHER = { "act", "face", "mark", "spawn", "hide", "show", "shake", "picture", "sfx" }
 
 -- 단계의 갈래(그 단계에 든 낱말)
 function Cine.verbOf(s): string?
@@ -149,6 +149,31 @@ local function run(st)
 					st.wait = { walker = s.walk }
 				end
 			end
+		elseif v == "act" then -- 그 동작을 한 번 튼다(내 캐릭터 — 2026-12-24)
+			st.over[s.act] = st.over[s.act] or {}
+			st.over[s.act].act = { clip = s.clip, t = 0 }
+			if s.t then
+				st.wait = { left = s.t }
+			end
+		elseif v == "arrow" then -- 화살 한 대(그림은 직업 묶음의 sceneArrow — 꽂힐 때까지 기다린다 · go = 기다리지 않는다)
+			local p, to = Cine.posOf(st, s.arrow), xOf(st, s.to)
+			if p and to then
+				local dir = if to >= p.x then 1 else -1
+				local tgt = st.actors[s.arrow]
+				if not tgt then
+					st.over[s.arrow] = st.over[s.arrow] or {}
+					tgt = st.over[s.arrow]
+				end
+				tgt.dir = dir
+				if s.arrow == "hero" then
+					tgt.act = { clip = "shoot", t = 0 }
+				end
+				local aim = if typeof(s.to) == "string" then Cine.posOf(st, s.to) else nil
+				local T = (if st.w.arrow then st.w.arrow({ x = p.x, y = p.y, dir = dir }, to, s, aim and aim.y) else nil) or 0.4
+				if not s.go then
+					st.wait = { left = T }
+				end
+			end
 		elseif v == "face" then
 			local d
 			if typeof(s.dir) == "number" then
@@ -168,6 +193,11 @@ local function run(st)
 			table.insert(st.marks, { who = s.mark, kind = s.kind, t = L.mark })
 		elseif v == "spawn" then
 			st.actors[s.spawn] = { x = xOf(st, s.x) or st.w.hero().x, y = s.y or st.w.hero().y, dir = s.dir or -1, mob = s.mob, npc = s.npc, clip = "idle", t = 0, alpha = 1 }
+			if s.foot then -- 층진 땅에서 제 발밑의 땅을 밟는다(걸어가면 단을 오르내린다)
+				local a = st.actors[s.spawn]
+				a.foot = a.y
+				a.y = (if st.w.ground then st.w.ground(a.x, a.foot) else nil) or a.y
+			end
 		elseif v == "die" then
 			local a = st.actors[s.die]
 			if a then
@@ -299,6 +329,9 @@ function Cine.step(st, dt: number)
 		if a.t ~= nil then
 			a.t += dt
 		end
+		if a.act then
+			a.act.t += dt
+		end
 		if a.dying ~= nil then
 			a.dying += dt
 			a.alpha = math.max(0, 1 - math.max(0, a.dying - L.die * 0.45) / (L.die * 0.55))
@@ -313,6 +346,9 @@ function Cine.step(st, dt: number)
 				a.x += math.sign(d) * stepX
 				a.dir = math.sign(d)
 			end
+		end
+		if a.foot then
+			a.y = (if st.w.ground then st.w.ground(a.x, a.foot) else nil) or a.y
 		end
 	end
 	for _, a in st.actors do

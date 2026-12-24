@@ -53,7 +53,7 @@ function Ops.bind(Net, d)
 				queueCine(Cine.findAll("complete", doneId, nil, seen))
 			end
 		end
-		state.quests = book
+		state.quests = Quests.bind(book, state.who) -- (누구의 퀘스트인지 — 직업마다 다른 줄: sim/quests.luau Q.bind)
 		if state.drawQuests then
 			state.drawQuests()
 		end
@@ -76,7 +76,7 @@ function Ops.bind(Net, d)
 		end
 		-- 전직 퀘스트: 받을 수 있게 됐다("달이 부른다") · 돌려줘서 전직했다
 		jobCall()
-		if def and def.kind == "job" and def.reward.job then
+		if def and (def.kind == "job" or def.cls) and def.reward.job then -- (아르테의 2차 전직은 제 메인 줄에 들어 있다)
 			Guide.banner(("%d차 전직"):format(def.reward.job), "스킬 창에 새 스킬이 열렸다 — 사냥기와 보스기가 새것으로 바뀌었다", 6)
 			Music.jingle("jobup")
 		end

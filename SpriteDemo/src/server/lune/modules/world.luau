@@ -699,7 +699,7 @@ local function guestHero(userId: number, class: string, level: number?, mode: st
 	Hero.autoStat(h)
 	-- 확인용 캐릭터는 그 레벨의 차수까지 전직한 것으로 친다(2~4차를 바로 본다). 전직 퀘스트를 보려면 LuneGuest = "new"로 만들어 Debug로 레벨을 올린다
 	Hero.advanceAll(h)
-	h.quests[Quests.FIRST.quest] = { done = true, c = {} } -- 첫 퀘스트(사제에게 기술을 배운다)도 끝낸 것으로
+	Quests.skipFirst(h.quests) -- 첫 퀘스트(사제에게 기술을 배운다)도 끝낸 것으로
 	h.tut = Tutorial.finished() -- 꿈(튜토리얼)도 깬 것으로
 	for _, tier in CLASSES.classes[class].tiers do
 		if tier.job <= h.job then
@@ -1099,7 +1099,7 @@ function World.addPlayer(player)
 					Hero.gainXp(h, N.xpNeed(h.level) - h.xp)
 				end
 				h.tut = Tutorial.finished()
-				h.quests[Quests.FIRST.quest] = { done = true, c = {} } -- 자란 캐릭터다: 첫 퀘스트는 끝낸 것으로(전직 퀘스트는 그대로 — Lv.31 캐릭터로 「2차 전직」을 받은 모습을 본다)
+				Quests.skipFirst(h.quests) -- 자란 캐릭터다: 첫 퀘스트는 끝낸 것으로(전직 퀘스트는 그대로 — Lv.31 캐릭터로 「2차 전직」을 받은 모습을 본다)
 				Hero.autoStat(h)
 				local data = Hero.pack(h)
 				data.bag.store = nil

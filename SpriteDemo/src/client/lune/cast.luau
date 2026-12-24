@@ -527,6 +527,15 @@ local function makeG(self, a)
 	return g
 end
 
+-- 장면(퀘스트 연출)의 화살 한 대: 내 직업 묶음의 sceneArrow로 그림만 낸다 → 꽂힐 때까지의 초(묶음에 없으면 nil — 2026-12-24 S851 아르테)
+function Cast:sceneArrow(from, toX: number, o): number?
+	local a = self.own
+	if a and a.kit and a.kit.sceneArrow then
+		return a.kit.sceneArrow(a.g, from, toX, o)
+	end
+	return nil
+end
+
 -- 사람을 올린다(이미 있으면 그대로). own = 나
 function Cast:actor(id: any, who: string, own: boolean?)
 	local a = self.actors[id]
@@ -1150,6 +1159,7 @@ function Cast:update(dt: number)
 			end
 		end
 		local wall = ((p.vx or 0) ~= 0 or (p.vy or 0) ~= 0) and not p.ghost and P.cell(self.scene, floor(p.x / G.TILE), floor(p.y / G.TILE)) == "#"
+			and not (p.step and P.cell(self.scene, floor(p.x / G.TILE), floor(p.y / G.TILE) - 1) ~= "#") -- (step = 한 칸 높이의 단은 넘어간다 — 서버 sim/caster.luau와 같은 셈)
 		if p.dead or p.t >= p.life or wall or gone then
 			if p.finish then
 				p.finish(p, wall)

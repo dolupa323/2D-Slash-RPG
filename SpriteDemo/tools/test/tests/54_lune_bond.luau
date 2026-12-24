@@ -44,6 +44,11 @@ end
 -- ---- 1) 자료 ----
 local meetN = 0
 for id, m in D.meet do
+	local at = standsSomewhere(id)
+	if at and SCENES.scenes[at] and SCENES.scenes[at].region == "r13" then
+		expect(#m.lines >= 2 and Items.data.NPCDO[id] ~= nil, "가지뿔 마을의 처음 인사 " .. id) -- (아르테의 시작 마을 — 2026-12-24)
+		continue
+	end
 	meetN += 1
 	expect(typeof(m.opens) == "string" and #m.lines >= 2, "만나면 열리는 것과 인사의 말 " .. id)
 	expect(Items.data.NPCDO[id] ~= nil, "만나면 기능이 열린다(NPCDO) " .. id)
@@ -78,7 +83,7 @@ for _, p in ct.portals do
 		end
 		expect(back, "방의 문은 도시로 " .. p.to)
 	else
-		expect(p.to == "r2a1", "도시를 걸어 나가는 문은 큰 성문 하나 = 성문 밖 숲길 " .. p.to) -- 물마루 마을 · 등불 포구는 탈것 · 반달 나루는 뺐다(2026-10-16 밤)
+		expect(p.to == "r2a1" or (p.to == "r13m" and p.done == "r13m17"), "도시를 걸어 나가는 문은 큰 성문 하나 = 성문 밖 숲길 " .. p.to) -- 물마루 마을 · 등불 포구는 탈것 · 반달 나루는 뺐다(2026-10-16 밤)
 	end
 end
 eq(rooms, 18, "건물 열여덟(사용자 2026-10-16 밤 「모든 건물」 — 테라스는 성 안의 문으로)")

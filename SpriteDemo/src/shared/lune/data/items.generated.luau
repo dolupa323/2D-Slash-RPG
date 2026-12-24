@@ -511,7 +511,7 @@ return {
 		{ id = "charm", npc = "merchant", name = "달빛 부적", from = 10, price = false, perLv = 300, max = 10, item = false, goods = "charm" },
 	},
 	OPEN = { bag = 2, store = 1, forge = 8 },
-	NPCDO = { runecutter = "gem", guildclerk = "guild", firesmith = "coinshop", moonforge = "coinshop", axehearth = "coinshop", bowkiln = "coinshop", swordshrine = "coinshop", spearforge = "coinshop", merchant = "shop", smith = "smith", keeper = "store", board = "daily", auctioneer = "auction", clerk = "daily", warden = "rift", citysmith = "smith", citykeeper = "store", capsmith = "smith", capkeeper = "store", capboard = "daily", clockboard = "daily", mtnboard = "daily", sandboard9 = "daily", leafboard11 = "daily", skyboard10 = "daily", tower = "daily", lakeboard = "daily" },
+	NPCDO = { runecutter = "gem", guildclerk = "guild", firesmith = "coinshop", moonforge = "coinshop", axehearth = "coinshop", bowkiln = "coinshop", swordshrine = "coinshop", spearforge = "coinshop", kkureomi = "shop", soedotori = "smith", naite = "store", merchant = "shop", smith = "smith", keeper = "store", board = "daily", auctioneer = "auction", clerk = "daily", warden = "rift", citysmith = "smith", citykeeper = "store", capsmith = "smith", capkeeper = "store", capboard = "daily", clockboard = "daily", mtnboard = "daily", sandboard9 = "daily", leafboard11 = "daily", skyboard10 = "daily", tower = "daily", lakeboard = "daily" },
 	MARKET = {
 		fee = 5,
 		deposit = 100,
