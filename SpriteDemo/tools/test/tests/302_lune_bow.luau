@@ -46,7 +46,7 @@ do
 		expect(#e.pal >= 1 and #e.pal <= 61, "색의 수 " .. name)
 		expect(string.find(e.px, "[^0-" .. tostring(math.min(9, #e.pal)) .. "]") == nil or #e.pal > 9, "색 번호가 색의 수 안에 있다 " .. name)
 	end
-	eq(n, 29, "궁수의 이펙트 그림 29장")
+	eq(n, 32, "궁수의 이펙트 그림 32장") -- (S859: 바람 · 떨어지는 화살 · 하늘의 문)
 end
 
 -- ② 새 캐릭터

@@ -436,13 +436,14 @@ function Fx.new()
 	function api.shards(x: number, y: number, n: number, tone, o)
 		local speed, up, grav, life = (o and o.speed) or 90, (o and o.up) or 50, (o and o.grav) or 240, (o and o.life) or 0.55
 		local kind, dir, spread = (o and o.kind) or "tri", (o and o.dir) or 0, (o and o.spread) or 1
+		local r = (o and o.r) or 0 -- 한가운데가 아니라 이만큼 바깥에서 튀기 시작한다(2026-12-25 S859 — 여러 개가 한 점에 겹쳐 얼룩으로 보이지 않게)
 		for i = 0, n - 1 do
 			local a = if dir ~= 0 then (if dir > 0 then 0 else PI) + (random() - 0.5) * PI * spread else random() * PI * 2
 			local v = speed * (0.35 + random() * 0.75)
 			local kd = if kind == "mix" then MIX[i % 4 + 1] else kind
 			parts[#parts + 1] = {
-				x = x,
-				y = y,
+				x = x + cos(a) * r,
+				y = y + sin(a) * r,
 				vx = cos(a) * v,
 				vy = sin(a) * v * 0.6 - up * (0.4 + random() * 0.8),
 				g = grav,

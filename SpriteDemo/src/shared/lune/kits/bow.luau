@@ -34,8 +34,19 @@ local function blitCut(ctx, img, f, x: number, y: number, dir: number, x0: numbe
 		return
 	end
 	local cut = max(0, f[5] - dir * (R(x) - R(x0)))
-	if cut < f[3] then
-		ctx:blit(img, f[1] + cut, f[2], f[3] - cut, f[4], R(x), R(y), -f[5] + cut, -f[6], dir < 0, 1, 1)
+	if cut <= 0 then
+		ctx:blit(img, f[1], f[2], f[3], f[4], R(x), R(y), -f[5], -f[6], dir < 0, 1, 1)
+		return
+	end
+	-- 2026-12-25 S859(사용자 "동작이나 화살모양등 이상한부분없는지 정확하게 파악하고 문제있으면 고쳐볼래"): 문장이 사라진 뒤에도 뒤따르는 화살이 그 자리에서 칼로 자른 듯한 세로 줄로 잘려 보였다
+	--  → 가운데 줄에서 멀수록 더 앞에서 보이기 시작한다(한 점에서 가시처럼 벌어져 나온다). 다 나와 갈수록(cut이 0에 가까울수록) 덜 자른다
+	local soft = min(1, cut / 12)
+	for j = 0, f[4] - 1 do
+		local d = abs(j - f[6])
+		local c = min(f[3], cut + R((d * 1.6 + (d % 2) * 2) * soft))
+		if c < f[3] then
+			ctx:blit(img, f[1] + c, f[2] + j, f[3] - c, 1, R(x), R(y), -f[5] + c, -f[6] + j, dir < 0, 1, 1)
+		end
 	end
 end
 local function lerp(a: number, b: number, k: number): number
@@ -56,6 +67,7 @@ local SHOT = {
 	speed = 430, life = 0.55, -- 빛살: 1초에 430점 · 0.55초(= 236점) — 가제
 	from = 4, -- 화살(판정)이 나가는 자리(몸에서 앞으로 — 붙어 선 적도 맞는다 · 그림은 문장의 자리 front + 8에서부터 보인다: 아래 fireArrow)
 	gap = 0.07, drop = 3, -- 다음 발: 0.07초 뒤 · 3점씩 벌려서(가운데가 가슴 높이)
+	lane = { 6, 5, 5, 4 }, -- 그림만의 벌어짐(차수마다 — 판정은 drop 그대로): 3점이면 앞 화살의 꼬리와 뒤 화살의 촉이 맞닿아 한 대가 꺾인 것처럼 보였다(2026-12-25 S859)
 	w = 20, h = 12, -- 빛살의 맞는 크기
 }
 -- 차수마다 같은 평타가 세진다(2차 겹쳐 쏘기 · 3차 터지는 촉 · 4차 빛의 화살): n = 화살 수 · pierce = 꿰뚫는 적의 수 · blast = 화살마다 처음 맞은 자리에서 둥글게 터진다 · light = 빛의 화살
@@ -100,28 +112,56 @@ local function passK(g, id: string, key: string): number
 	return (def.fx[key] or 0) * (0.7 + 0.3 * (if def.max > 1 then (lv - 1) / (def.max - 1) else 1))
 end
 
-local function blastFx(g, m, y: number, big: boolean, w: number)
-	local x = mxOf(m)
-	local B = if big then BLAST_BIG else BLAST
-	local L, D = B.life + 0.1, if big then DARKB.k4 else DARKB.k3
-	g.fx.add(L, function(ctx, q)
-		local t = q * L
+-- 터짐의 그림. 화살이 0.07초 사이로 같은 적에 이어 맞는다 — 전에는 발마다 검은 기운 + 밝은 터짐을 새로 겹쳐 찍어, 뒤 발의 검은 기운이 앞 발의 밝은 터짐을 덮고(검정 · 보라가 번갈아 번쩍였다)
+--  자리도 3점씩 어긋나 뭉개진 덩어리로 보였다. 이제 같은 적의 터짐은 하나다: 이어 맞으면 그 자리에서 다시 활짝 타오른다(2026-12-25 S859)
+local BOOM_KEEP = 0.5 -- 한 터짐이 이어지는 가장 긴 시간(초 — 그다음 발은 새 터짐)
+local function boomShow(g, m, x: number, y: number, big: boolean, B)
+	local S = g.s.booms
+	if not S then
+		S = setmetatable({}, { __mode = "k" })
+		g.s.booms = S
+	end
+	local L = B.life + 0.1
+	local b = S[m]
+	if b and b.big == big and g.clock - b.at < L and g.clock - b.born < BOOM_KEEP then
+		b.at, b.n = g.clock, b.n + 1
+		g.fx.shards(b.x, b.y, 1, g.tone, { kind = "tri", speed = 110, up = 40, life = 0.35, r = if big then 20 else 13 })
+		return
+	end
+	b = { x = x, y = y, at = g.clock, born = g.clock, big = big, n = 1 }
+	S[m] = b
+	local D = if big then DARKB.k4 else DARKB.k3
+	g.fx.add(BOOM_KEEP + L, function(ctx)
+		local t = g.clock - b.at
+		if t > L then
+			return
+		end
 		local k = t / B.life
-		blitF(ctx, g.art.bw_dark_boom, D, x, y, false, if t < 0.03 then 0.5 elseif k < 1 then 1 else max(0, 1 - (t - B.life) / 0.1))
+		blitF(ctx, g.art.bw_dark_boom, D, b.x, b.y, false, if t < 0.03 and b.n == 1 then 0.5 elseif k < 1 then 1 else max(0, 1 - (t - B.life) / 0.1))
 		if k >= 1 then
 			return
 		end
+		if b.n > 1 then -- 이어 맞은 터짐: 처음의 반짝임 없이 활짝 핀 장부터
+			k = max(k, 0.16)
+		end
 		if big then
 			if k < 0.14 then
-				blitF(ctx, g.art.bw_up, UP.boom1, x, y, false)
+				blitF(ctx, g.art.bw_up, UP.boom1, b.x, b.y, false)
 			else
-				blitF(ctx, g.art.bw_boom_top, if k < 0.6 then BOOMT.big1 else BOOMT.big2, x, y, false)
+				blitF(ctx, g.art.bw_boom_top, if k < 0.6 then BOOMT.big1 else BOOMT.big2, b.x, b.y, false)
 			end
 		else
-			blitF(ctx, g.art.bw_up, if k < 0.15 then UP.boom1 elseif k < 0.5 then UP.boom2 elseif k < 0.78 then UP.boom3 else UP.boom4, x, y, false)
+			blitF(ctx, g.art.bw_up, if k < 0.15 then UP.boom1 elseif k < 0.5 then UP.boom2 elseif k < 0.78 then UP.boom3 else UP.boom4, b.x, b.y, false)
 		end
 	end)
-	g.fx.shards(x, y, if big then 7 else 4, g.tone, { kind = "tri", speed = if big then 120 else 90, up = 40, life = 0.35 })
+	g.fx.shards(x, y, if big then 5 else 3, g.tone, { kind = "tri", speed = if big then 120 else 90, up = 40, life = 0.35, r = if big then 20 else 13 })
+end
+local function blastFx(g, m, y: number, big: boolean, w: number)
+	local x = mxOf(m)
+	local B = if big then BLAST_BIG else BLAST
+	if not g.authority then
+		boomShow(g, m, x, y, big, B)
+	end
 	g.hitAt(x, m.y, B.hw, B.h, w, { proc = true })
 end
 
@@ -162,7 +202,7 @@ local function burstFx(g, x: number, y: number, dir: number, tier: number?)
 	g.fx.add(0.2, function(ctx, k)
 		blitF(ctx, artT(g, "bw_dart", tier), if k < 0.22 then DART.flash elseif k < 0.66 then DART.burst else DART.fade, x, y, dir < 0)
 	end)
-	g.fx.shards(x, y, 3, toneT(g, tier), { kind = "tri", speed = 70, up = 30, life = 0.3, dir = dir, spread = 0.7 })
+	g.fx.shards(x, y, 2, toneT(g, tier), { kind = "tri", speed = 80, up = 30, life = 0.3, dir = dir, spread = 0.9, r = 11 })
 end
 -- 투사체(사용자 2026-12-23 "투사체들 좀더 얇고 날카로운느낌으로"): 가늘고 곧은 화살. 기준점 = 촉 가까이(판정 상자의 앞끝과 촉이 맞는다)
 local SHOTF = { dart1 = { 0, 0, 51, 8, 41, 4 }, dart2 = { 52, 0, 48, 8, 38, 4 }, light1 = { 101, 0, 75, 12, 63, 8 }, light2 = { 177, 0, 72, 12, 60, 8 } }
@@ -171,6 +211,8 @@ local DARKS = { [2] = { { 0, 0, 47, 9, 34, 4 }, { 48, 0, 47, 9, 34, 4 } }, [3] =
 local function fireArrow(g, tier: number, k: number)
 	local T, dir = TIER[tier], g.dir
 	local y = g.y - SHOT.front[2] + R((k - (T.n - 1) / 2) * SHOT.drop)
+	local mid = k - (T.n - 1) / 2
+	local vy = R(mid * SHOT.lane[tier]) - R(mid * SHOT.drop) -- 그림만 이만큼 더 벌린다
 	local lead = SHOT.front[1] + 8 - SHOT.from -- 판정이 문장의 자리보다 이만큼 먼저 나간다(그만큼 더 날아 닿는 거리는 그대로)
 	local life = SHOT.life * (1 + passK(g, "bw_far", "arrowFar")) + lead / SHOT.speed -- 먼 화살(2차 패시브): 화살이 더 멀리 간다
 	local x0 = g.fwd(CORE[1]) -- 문장의 가운데 줄: 화살의 그림은 여기서부터 보인다
@@ -178,19 +220,19 @@ local function fireArrow(g, tier: number, k: number)
 		draw = function(ctx, p)
 			local f2 = floor(p.t * 16) % 2 == 1
 			if DARKS[tier] then
-				blitCut(ctx, g.art.bw_dark_shot, DARKS[tier][if f2 then 2 else 1], p.x, p.y, dir, x0)
+				blitCut(ctx, g.art.bw_dark_shot, DARKS[tier][if f2 then 2 else 1], p.x, p.y + vy, dir, x0)
 			end
 			if T.light then
-				blitCut(ctx, g.art.bw_shot, if f2 then SHOTF.light2 else SHOTF.light1, p.x, p.y, dir, x0)
+				blitCut(ctx, g.art.bw_shot, if f2 then SHOTF.light2 else SHOTF.light1, p.x, p.y + vy, dir, x0)
 			else
-				blitCut(ctx, artT(g, "bw_shot", tier), if f2 then SHOTF.dart2 else SHOTF.dart1, p.x, p.y, dir, x0)
+				blitCut(ctx, artT(g, "bw_shot", tier), if f2 then SHOTF.dart2 else SHOTF.dart1, p.x, p.y + vy, dir, x0)
 			end
 		end,
 		onHit = function(p, m)
 			if T.blast and p.n == 0 then
-				blastFx(g, m, p.y, T.light == true, T.bw)
+				blastFx(g, m, p.y + vy, T.light == true, T.bw)
 			else
-				burstFx(g, mxOf(m) - dir * 3, p.y, dir, tier)
+				burstFx(g, mxOf(m) - dir * 3, p.y + vy, dir, tier)
 			end
 			p.n += 1
 			if p.n >= T.pierce then
@@ -199,10 +241,10 @@ local function fireArrow(g, tier: number, k: number)
 		end,
 		finish = function(p, wall)
 			if wall then
-				burstFx(g, p.x, p.y, dir, tier)
+				burstFx(g, p.x, p.y + vy, dir, tier)
 			elseif not p.dead then
 				g.fx.add(0.08, function(ctx)
-					blitF(ctx, artT(g, "bw_dart", tier), DART.flash, p.x, p.y, dir < 0)
+					blitF(ctx, artT(g, "bw_dart", tier), DART.flash, p.x, p.y + vy, dir < 0)
 				end)
 			end
 		end,
@@ -320,7 +362,9 @@ local function thorn(g, m, o)
 							g.fx.add(0.16, function(ctx, k)
 								blitF(ctx, artT(g, "bw_thorn", tier), if k < 0.45 then HIT[1] else HIT[2], tx, ty, false, if k > 0.75 then 0.6 else 1)
 							end)
-							g.fx.shards(tx, ty, if big then 4 else 2, toneT(g, tier), { kind = "tri", speed = 60, up = 24, life = 0.28 })
+							if i % 2 == 0 then -- (가시는 둘씩 · 화살마다 나가 한 적에 여덟까지 박힌다 — 세모 파편은 둘에 하나만)
+								g.fx.shards(tx, ty, 1, toneT(g, tier), { kind = "tri", speed = 70, up = 24, life = 0.28, r = if big then 13 else 9 })
+							end
 							land()
 						end
 					else
@@ -385,7 +429,7 @@ local function rapidShot(g)
 				blitF(ctx, g.art.bw_dart, DART.flash, hx, p.y, dir < 0)
 			end)
 			if n % 2 == 1 then
-				g.fx.shards(mxOf(m), p.y, 1, g.tone, { kind = "tri", speed = 60, up = 24, life = 0.25, dir = dir, spread = 0.6 })
+				g.fx.shards(mxOf(m), p.y, 1, g.tone, { kind = "tri", speed = 70, up = 24, life = 0.25, dir = dir, spread = 1, r = 9 })
 			end
 			p.n += 1
 			if p.n >= RAPID.pierce then
@@ -443,13 +487,34 @@ end
 
 -- ---- 광역기 「화살 비」(3차): 머리 위 하늘에 넓은 문장이 열리고, 가는 빛의 화살이 곧게 떨어진다 ----
 --  화면에 보이는 대부분(좌우 180 · 위 140 · 아래 80 — 다른 직업의 광역기와 같은 넓이) · 위층 · 아래층의 적까지 · 피해는 약하다
-local RAINF = { sky1 = { 0, 0, 29, 9, 15, 3 }, sky2 = { 30, 0, 29, 13, 14, 5 }, drop1 = { 60, 0, 5, 26, 3, 26 }, drop2 = { 66, 0, 4, 25, 2, 25 }, splash1 = { 71, 0, 27, 15, 13, 15 }, splash2 = { 99, 0, 26, 18, 13, 18 } } -- 떨어지는 화살 · 땅의 튐의 기준점 = 그림의 맨 아래(촉 끝 · 땅)
+local RAINF = { splash1 = { 71, 0, 27, 15, 13, 15 }, splash2 = { 99, 0, 26, 18, 13, 18 } } -- 땅의 튐의 기준점 = 그림의 맨 아래(땅) · (이 그림판의 옛 하늘 문장 · 옛 화살은 쓰지 않는다)
 local RAIN = { x = 180, up = 140, down = 80, sky = 74, fall = 520, dmg = 3, extra = 9 }
+-- 2026-12-25 S859(사용자 "스킬이펙트도 종합점검해봐"): 하늘의 문장이 29 x 13점으로 너무 작고, 떨어지는 화살이 뭉툭한 흰 막대였다 → 새로 그림(raw_bow85 · 86.png → fx/bow_drop.png · bow_sky2.png)
+--  하늘이 실눈처럼 갈라지고 → 열리고 → 활짝(83 x 32점 — 안에 화살 다섯이 매달려 있다) → 닫히며 흩어진다. 화살은 가는 흰 심의 바늘(오른쪽을 보게 그린 것을 직각으로 세운다)
+local GATE = { { 0, 0, 23, 6, 11, 4 }, { 24, 0, 55, 16, 27, 13 }, { 80, 0, 83, 32, 41, 21 }, { 164, 0, 73, 22, 36, 13 } }
+local GATET = { 0.05, 0.12, 0.52, 0.66 } -- 장이 바뀌는 때(초)
+local DROP = { { 0, 0, 38, 7, 38, 3 }, { 39, 0, 38, 7, 38, 3 } } -- 기준점 = 촉 끝
+-- 하늘에서 x로 곧게 떨어지는 것이 닿는 땅: 화면 위에서부터 처음 만나는 발판의 윗면(없으면 nil — 그 화살은 그리지 않는다). 천장이 있는 맵이면 내 머리 위에서부터 찾는다
+--  (2026-12-25 S859: 전에는 빈 땅의 화살이 모두 내 발 높이에서 터져, 높은 발판에서 쓰면 땅이 없는 허공에서 터졌다)
+local function landAt(g, x: number): number?
+	local top = g.cam.y
+	for _, y0 in { top + 12, g.floorY - 60, g.floorY - 20 } do
+		local y = g.settleY(x, y0)
+		if y > y0 + 4 and y < top + 216 then
+			return y
+		end
+	end
+	return nil
+end
 local function rainDrop(g, x: number, y1: number, delay: number, hit) -- 하늘에서 y1까지 곧게 떨어지는 화살 하나 → 땅의 튐
 	local y0, T = y1 - 110, 110 / RAIN.fall
 	g.after(delay, function()
 		g.fx.add(T, function(ctx, k)
-			blitF(ctx, g.art.bw_rain, if floor(k * 6) % 2 == 1 then RAINF.drop2 else RAINF.drop1, x, y0 + (y1 - y0) * k, false)
+			local img = g.art.bw_drop
+			if img then
+				local f = DROP[floor(k * 6) % 2 + 1]
+				ctx:blitMap(img, f[1], f[2], f[3], f[4], x, y0 + (y1 - y0) * k, f[5], f[6], 0, 1, -1, 0)
+			end
 		end)
 		g.after(T, function()
 			g.fx.add(0.16, function(ctx, k)
@@ -463,9 +528,11 @@ local function rainDrop(g, x: number, y1: number, delay: number, hit) -- 하늘�
 end
 local function rain(g)
 	local x, y, tone = g.x, g.y, g.tone
-	local skyY = y - RAIN.sky
-	g.fx.add(0.62, function(ctx, k)
-		blitF(ctx, g.art.bw_rain, if k < 0.14 or k > 0.84 then RAINF.sky1 else RAINF.sky2, x, skyY, false)
+	local skyY = y - math.clamp(y - g.cam.y - 30, 42, RAIN.sky) -- (높은 발판에서는 화면 안에 보이는 높이까지만 — 위 「검은 달」과 같다)
+	g.fx.add(GATET[4], function(ctx, k)
+		local t = k * GATET[4]
+		local i = if t < GATET[1] then 1 elseif t < GATET[2] then 2 elseif t < GATET[3] then 3 else 4
+		blitF(ctx, g.art.bw_sky2, GATE[i], x, skyY, false, if i == 4 then max(0.2, 1 - (t - GATET[3]) / (GATET[4] - GATET[3]) * 0.8) else 1)
 	end)
 	for _, m in g.mobs() do
 		local dx, dy = mxOf(m) - x, m.y - (m.h or 0) - y
@@ -477,11 +544,16 @@ local function rain(g)
 			end)
 		end
 	end
-	local floorY = g.floorY
-	for i = 0, RAIN.extra - 1 do -- 빈 땅에 떨어지는 화살(그림만)
-		rainDrop(g, x + ((i + 0.5) / RAIN.extra - 0.5) * 2 * RAIN.x + (g.rnd() - 0.5) * 14, floorY, 0.08 + g.rnd() * 0.3)
+	if not g.authority then
+		for i = 0, RAIN.extra - 1 do -- 빈 땅에 떨어지는 화살(그림만 — 화면에서만)
+			local ex = x + ((i + 0.5) / RAIN.extra - 0.5) * 2 * RAIN.x + (g.rnd() - 0.5) * 14
+			local ey = landAt(g, ex)
+			if ey then
+				rainDrop(g, ex, ey, 0.08 + g.rnd() * 0.3)
+			end
+		end
 	end
-	g.fx.shards(x, skyY + 6, 5, tone, { kind = "tri", speed = 70, up = -10, life = 0.4 })
+	g.fx.shards(x, skyY + 4, 5, tone, { kind = "tri", speed = 80, up = -10, life = 0.4, r = 20 })
 end
 
 -- ---- 전체기(4차): 「검은 달」(사용자 2026-12-23 "2.전체기 검은달") ----
@@ -503,7 +575,7 @@ local function greatFall(g, x: number, y1: number, delay: number, hit) -- 큰 �
 			g.fx.add(0.3, function(ctx, k)
 				blitF(ctx, g.art.bw_del2, if k < 0.16 then DEL2.burst[1] elseif k < 0.62 then DEL2.burst[2] else DEL2.burst[3], x, y1, false, if k > 0.82 then (1 - k) / 0.18 else 1)
 			end)
-			g.fx.shards(x, y1 - 6, 3, g.tone, { kind = "tri", speed = 100, up = 80, life = 0.45 })
+			g.fx.shards(x, y1 - 10, 3, g.tone, { kind = "tri", speed = 100, up = 80, life = 0.45, r = 14 })
 			if hit then
 				hit()
 			end
@@ -515,11 +587,13 @@ local MOONP = { { 0, 0, 15, 55, 30, 27 }, { 16, 0, 16, 55, 30, 27 }, { 33, 0, 14
 local MOON = { up = 104, fwd = 6, rise = 0.42, crack = 0.1, hold = 0.62, wane = 0.1, piece = 0.075, max = 0.9 }
 local function moonY(m, t: number): number -- 떠오르는 달의 높이(달의 한가운데)
 	local k = min(1, t / MOON.rise)
-	return m.y0 + 29 - (MOON.up + 29) * (1 - (1 - k) * (1 - k))
+	return m.y0 + 29 - (m.up + 29) * (1 - (1 - k) * (1 - k))
 end
 local function moonRise(g) -- 스킬을 누른 순간: 달이 땅 뒤에서 떠오른다(몸 뒤 층 · 땅 아래 부분은 그리지 않는다)
 	local x, y0 = g.fwd(MOON.fwd), g.floorY
-	local m = { x = x, y0 = y0, at = g.clock, go = nil, y = y0 }
+	-- 높은 발판에서는 달이 화면 위로 잘리지 않는 높이까지만 뜬다(달의 반지름 29 + 화면 끝에서 9 · 적어도 24는 뜬다 — 가장 높은 발판에서도 위로 5점쯤만 잘린다 — 2026-12-25 S859: 발에서 104점 위라, 화면의 위쪽 절반에 선 사람의 달은 잘리거나 아예 보이지 않았다)
+	local up = math.clamp(y0 - g.cam.y - 38, 24, MOON.up)
+	local m = { x = x, y0 = y0, up = up, at = g.clock, go = nil, y = y0 }
 	g.s.moon = m
 	local life = MOON.max + MOON.crack + MOON.hold + MOON.wane * 2 + MOON.piece * 4 + 0.05
 	g.fx.add(life, function(ctx)
@@ -552,8 +626,11 @@ local function moonRise(g) -- 스킬을 누른 순간: 달이 땅 뒤에서 떠�
 		else
 			f, img = MOONP[floor((u - MOON.crack - MOON.hold - MOON.wane * 2) / MOON.piece) + 1], g.art.bw_moon_end
 		end
-		if f then
-			blitF(ctx, img, f, x, m.y, false)
+		if f and img then
+			local rows = math.clamp(R(y0) - R(m.y) + f[6], 0, f[4]) -- (낮게 뜬 달 — 높은 발판: 땅 아래로 내려온 줄은 그리지 않는다)
+			if rows > 0 then
+				ctx:blit(img, f[1], f[2], f[3], rows, R(x), R(m.y), -f[5], -f[6], false, 1, 1)
+			end
 		end
 	end, { back = true })
 end
@@ -566,10 +643,10 @@ local function deluge(g) -- 내려찍는 순간: 달에 금이 가고 갈라져 
 	end
 	m.y = moonY(m, g.clock - m.at)
 	m.go = g.clock
-	local x, skyY, floorY = m.x, m.y, g.floorY
+	local x, skyY = m.x, m.y
 	g.after(MOON.crack, function()
 		g.shake(3, 0.25)
-		g.fx.shards(x, skyY, 10, g.tone, { kind = "tri", speed = 120, up = 20, life = 0.5 })
+		g.fx.shards(x, skyY, 10, g.tone, { kind = "tri", speed = 120, up = 20, life = 0.5, r = 26 })
 		for _, mob in g.mobs() do
 			if alive(mob) then
 				local mx = mxOf(mob)
@@ -580,9 +657,15 @@ local function deluge(g) -- 내려찍는 순간: 달에 금이 가고 갈라져 
 				end)
 			end
 		end
+		if g.authority then
+			return
+		end
 		for i = 0, DEL.extra - 1 do -- 빈 땅에 떨어지는 큰 화살(그림만 — 화면 가로를 채운다)
 			local ex = x + ((i + 0.5) / DEL.extra - 0.5) * 380 + (g.rnd() - 0.5) * 18
-			greatFall(g, ex, floorY, min(DEL.wave, abs(ex - x) / 700) + g.rnd() * 0.3)
+			local ey = landAt(g, ex)
+			if ey then
+				greatFall(g, ex, ey, min(DEL.wave, abs(ex - x) / 700) + g.rnd() * 0.3)
+			end
 		end
 	end)
 end
@@ -612,7 +695,11 @@ local function drawBackCrest(ctx, g)
 end
 
 -- ---- 밀어내는 화살(4차) · 흩어지기(3차 생존기) · 바람 타기(3차 이동기) ----
-local MISCF = { shock1 = { 0, 0, 24, 29, 11, 14 }, shock2 = { 25, 0, 24, 29, 11, 14 }, shove = { 50, 0, 17, 29, 7, 14 }, scat1 = { 68, 0, 16, 27, 8, 14 }, scat2 = { 85, 0, 27, 30, 13, 15 }, wind = { 113, 0, 29, 6, 15, 3 } }
+local MISCF = { shock1 = { 0, 0, 24, 29, 11, 14 }, shock2 = { 25, 0, 24, 29, 11, 14 }, scat1 = { 68, 0, 16, 27, 8, 14 }, scat2 = { 85, 0, 27, 30, 13, 15 } }
+-- 바람 셋(일 때 · 펴짐 · 흩어짐 — 기준점 = 바람이 모이는 오른쪽 끝) · 밀려 부딪힌 자리 둘(기준점 = 휜 날의 한가운데): 2026-12-25 S859 새로 그림(raw_bow85.png → fx/bow_wind.png).
+--  전의 바람은 오른쪽 끝이 칼로 자른 듯한 네모 띠였고, 부딪힌 자리는 곧은 흰 막대였다
+local WINDF = { { 0, 0, 23, 13, 22, 2 }, { 24, 0, 26, 15, 26, 3 }, { 51, 0, 22, 13, 24, 2 } }
+local SHOVEF = { { 74, 0, 30, 26, 13, 12 }, { 105, 0, 28, 25, 14, 12 } }
 local PUSH = { speed = 300, life = 0.45, w = 16, h = 40, dmg = 4, kb = 220, stun = 1.5 } -- 135점을 쓸고 간다 · 보통 적을 밀고 1.5초 멈칫
 local function push(g)
 	local dir = g.dir
@@ -622,10 +709,10 @@ local function push(g)
 		end,
 		onHit = function(p, m)
 			local hx = mxOf(m) + dir * 4
-			g.fx.add(0.16, function(ctx, k)
-				blitF(ctx, g.art.bw_misc, MISCF.shove, hx, p.y, dir < 0, 1 - k * 0.4)
+			g.fx.add(0.2, function(ctx, k)
+				blitF(ctx, g.art.bw_wind, SHOVEF[if k < 0.55 then 1 else 2], hx, p.y, dir < 0, if k > 0.75 then (1 - k) / 0.25 else 1)
 			end)
-			g.fx.shards(hx, p.y, 2, g.tone, { kind = "tri", speed = 90, up = 30, life = 0.3, dir = dir, spread = 0.5 })
+			g.fx.shards(hx, p.y, 2, g.tone, { kind = "tri", speed = 90, up = 30, life = 0.3, dir = dir, spread = 0.9, r = 12 })
 		end,
 	})
 end
@@ -636,7 +723,7 @@ local function fade(g)
 	g.fx.add(0.3, function(ctx, k)
 		blitF(ctx, g.art.bw_misc, if k < 0.4 then MISCF.scat1 else MISCF.scat2, x, y, false, if k > 0.7 then (1 - k) / 0.3 else 1)
 	end)
-	g.fx.shards(x, y, 6, g.tone, { kind = "tri", speed = 80, up = 40, life = 0.4 })
+	g.fx.shards(x, y, 6, g.tone, { kind = "tri", speed = 80, up = 40, life = 0.4, r = 14 })
 end
 -- 바람 타기(3차 이동기): 아주 짧은 순간이동을 steps번(0.03초마다 · 지나는 자리마다 잔상) — 서버가 그 자리를 그대로 받아 적는 길(리퍼의 망령 돌진과 같은 방식 · 거리 = 설계 combat.js MOVECAST.bw_glide)
 --  (공방 시험 탭에서는 밀려 가는 이동(g.move)이었다 — 게임에서는 순간이동으로 옮겨야 서버의 자리와 어긋나지 않는다)
@@ -647,7 +734,8 @@ local function glide(g)
 	local hero, dir = g.hero, g.dir
 	local T = steps * 0.03
 	g.fx.add(T + 0.12, function(ctx, k)
-		blitF(ctx, g.art.bw_misc, MISCF.wind, hero.x - dir * 16, hero.y - CHEST, dir < 0, if k > 0.6 then (1 - k) / 0.4 else 1)
+		-- (몸을 그린 자리에 붙인다 — 순간이동으로 한 걸음 앞서 간 자리에 그리면 바람이 얼굴 앞에 나왔다 · S859)
+		blitF(ctx, g.art.bw_wind, WINDF[if k < 0.15 then 1 elseif k < 0.62 then 2 else 3], (hero.drawX or hero.x) - dir * 2, (hero.drawY or hero.y) - CHEST - 2, dir < 0, if k > 0.75 then (1 - k) / 0.25 else 1)
 	end, { back = true })
 	for i = 0, steps - 1 do
 		g.after(i * 0.03, function()
@@ -692,7 +780,7 @@ local function originRelease(g)
 	g.fx.add(ORI.born, function(ctx, k) -- 화살이 사슴으로: 머리와 뿔 → 가슴과 앞다리
 		ringF(ctx, g, if k < 0.5 then STAG.head else STAG.half, bowX, y, dir < 0)
 	end)
-	g.fx.shards(bowX, y, 10, g.tone, { kind = "tri", speed = 150, up = 30, life = 0.5, dir = dir, spread = 1.2 })
+	g.fx.shards(bowX, y, 10, g.tone, { kind = "tri", speed = 150, up = 30, life = 0.5, dir = dir, spread = 1.2, r = 16 })
 	g.after(ORI.born, function()
 		g.shot({ x = bowX + dir * 51, y = y - 4, vx = dir * ORI.speed, life = life, ghost = true, n = 0, y0 = y - 4,
 			update = function(p) -- 활에서 뛰어오른다
@@ -721,7 +809,7 @@ local function originRelease(g)
 						ringF(ctx, g, STAG.last, x + dir * (6.4 + (t - 0.16) * 24), sy, dir < 0, if t > 0.32 then (T - t) / (T - 0.32) else 1)
 					end
 				end)
-				g.fx.shards(x + dir * 30, sy, 20, g.tone, { kind = "tri", speed = 190, up = 60, life = 0.75 })
+				g.fx.shards(x + dir * 30, sy, 20, g.tone, { kind = "tri", speed = 190, up = 60, life = 0.75, r = 30 })
 				for _, m in Origin.hitAll(g, ORI.last, { lift = 220, stop = 0.08 }) or {} do
 					local mx, my = g.spot(m, 7)
 					g.fx.add(0.2, function(ctx, k)
@@ -737,6 +825,11 @@ local bow = {
 	tone = "violet",
 	dashTone = "bowdash", -- (대쉬 · 바람 타기의 잔상만 — 2026-12-25 S855)
 	toggle = "bw_seek",
+	-- 맞은 자리의 공통 파편(client/lune/cast.luau Cast:hurt — 다른 직업은 타마다 셋): 궁수는 제 터짐 그림이 있고 한 번에 여덟 타까지 겹친다 → 하나씩, 몸 밖에서 · 1차의 흰 화살은 흰 파편(2026-12-25 S859)
+	hurtFx = function(g)
+		local tier = if g.own then tierOf(g) else (g.hero and g.hero.bwTier) or 2
+		return { tone = if tier == 1 then WHITE_TONE else nil, n = 1, r = 10 }
+	end,
 	icons = { c_hero = "moon", bw_seek = "star", bw_haste = "haste", bw_eyes = "up", bw_focus = "disc", bw_fade = "shield" }, -- 오른쪽 위 버프 표시의 그림(가제 — 있는 것 가운데서)
 	init = function(g)
 		g.s = {}
@@ -802,7 +895,7 @@ local bow = {
 			g.buff("bw_focus")
 			g.fx.aura(g.x, g.y, g.tone, { r = 20, h = 40 })
 			emblem("focus", 0.7)(g)
-			g.fx.shards(g.x, g.y - CHEST, 8, g.tone, { kind = "tri", speed = 90, up = 50, life = 0.5 })
+			g.fx.shards(g.x, g.y - CHEST, 6, g.tone, { kind = "tri", speed = 90, up = 50, life = 0.5, r = 18 })
 		end },
 		-- 밀어내는 화살: 공격 1 동작(10장)의 넷째 장에 나간다(몸 동작은 가제)
 		{ id = "bw_push", key = "X", shot = 0.5, segs = { { clip = "ax_attack_1", fps = 16, ev = { [3] = push } } } },

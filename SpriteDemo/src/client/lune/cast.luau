@@ -608,6 +608,7 @@ function Cast:look(a, body, clip: string, frame: number, x: number, y: number, d
 	-- size = 그 직업을 그리는 크기(살라맨더 0.9 — 2026-11-30 사용자 "샐래맨더 캐릭터크기가 좀 커 좀줄이자" · "같은디자인, 같은비율로 줄여야지": 그림은 그대로 두고 작게 그린다 · 그리기만)
 	local sc = (a.scale or 1) * (a.rideSize or 1) * (1 + (if kit and kit.grow then kit.grow * (a.charge or 0) else 0)) * ((kit and kit.size) or 1)
 	a.bodyZ = body.label.ZIndex -- (g.spriteOf가 몸의 바로 앞에 놓는다)
+	a.drawX, a.drawY = x, y -- 이번 장에 몸을 그린 자리(순간이동으로 앞서 간 자리가 아니라 — 몸에 붙는 이펙트가 읽는다: 궁수 「바람 타기」 · 2026-12-25 S859)
 	local alpha = max(fade or 0, 1 - (a.alpha or 1))
 	body:set(clip, frame, x, y, dir, sc)
 	body.label.ImageTransparency = alpha
@@ -779,13 +780,16 @@ end
 
 -- 졸개가 맞았다(시험 탭의 hurt): 파편이 튄다. 쓰러졌으면 세모 파편이 터진다. by = 때린 사람의 직업 색
 --  dir = 때린 쪽의 반대(몬스터가 밀리는 쪽 — 1 · -1): 불꽃은 때린 쪽으로 조금 치우친 자리에서 퍼지고, 파편은 반대쪽으로 튄다(공방 combat.js의 hit)
-function Cast:hurt(m, tone, big: boolean?, dead: boolean?, dir: number?)
+--  a = 때린 사람(그 직업의 묶음에 hurtFx가 있으면 색 · 파편의 수 · 튀기 시작하는 거리를 그것으로 — 궁수: 제 터짐 그림이 따로 있어 파편이 겹치면 얼룩으로 보였다 · 1차의 흰 화살에는 흰 파편 · 2026-12-25 S859)
+function Cast:hurt(m, tone, big: boolean?, dead: boolean?, dir: number?, a: any?)
 	-- 맞은 자리: 부위가 있는 보스(용암 거인의 팔)는 손(겨눌 자리의 가운데 높이 — 2026-11-10) · 아니면 발밑 조금 위
 	local x = m.aimX or m.x
 	local y = if m.aimTop then m.info.y - math.floor(m.aimTop / 2) else m.info.y
 	local H = COMBAT.rules.hit
+	local own = a and a.kit and a.kit.hurtFx and a.kit.hurtFx(a.g)
+	tone = own and own.tone or tone
 	self.fx.pop(x - (dir or 0) * 3, y - 8, tone, { r = if big then H.sparkBig else H.spark, life = 0.14 })
-	self.fx.shards(x, y - 7, if big then H.shardsBig else H.shards, tone, { speed = 70, up = 40, kind = "mix", life = 0.4, dir = dir or 0, spread = 1.2 })
+	self.fx.shards(x, y - 7, if own then own.n elseif big then H.shardsBig else H.shards, tone, { speed = 70, up = 40, kind = "mix", life = 0.4, dir = dir or 0, spread = 1.2, r = own and own.r })
 	if dead then
 		self.fx.shards(x, y - 6, 8, tone, { kind = "tri" })
 	end

@@ -119,11 +119,11 @@ function Ops.bind(Net, d)
 					--  내가 직접 때린 타(따로 나가는 사출기 · 장치의 타는 빼고)에는 그림이 잠깐 멈칫한다 — gap초에 한 번만(연타가 굼떠지지 않게)
 					MobsView.hit(m, state.now, dir)
 					if mine or ViewOpts.fx then -- 맞은 자리의 불꽃 · 파편(다른 사람의 것은 「스킬 효과」를 끄면 없다 — 몬스터의 번쩍임은 그대로)
-						state.cast:hurt(m, Cast.tone(tone), h.big, h.dead and per == 1, dir)
+						state.cast:hurt(m, Cast.tone(tone), h.big, h.dead and per == 1, dir, a)
 						if h.dead and per > 1 then -- 쓰러지는 파편: 그 타의 마지막 줄의 때(전과 같다 — 줄 사이 stagger초)
 							task.delay((per - 1) * LINES.stagger, function()
 								if state.mobs == mobsNow then
-									state.cast:hurt(m, Cast.tone(tone), h.big, true, dir)
+									state.cast:hurt(m, Cast.tone(tone), h.big, true, dir, a)
 								end
 							end)
 						end
