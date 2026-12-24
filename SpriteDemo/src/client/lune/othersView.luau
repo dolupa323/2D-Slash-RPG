@@ -218,7 +218,7 @@ function Others:act(id: any, skillId: string, seg: number, x: number, y: number,
 	end
 	-- 대쉬를 시작했다: 속도선(잔상은 update가 가는 동안 남긴다)
 	if def.type == "move" and seg == 1 and self.fx then
-		self.fx:streaks(x, y, def.speed, dir, CLASSES.classes[o.class].tone)
+		self.fx:streaks(x, y, def.speed, dir, self.fx.dashTone(o.class))
 	end
 end
 
@@ -263,7 +263,7 @@ function Others:update(now: number, party)
 				clip, frame = segDef.clip, f + 1
 				-- 대쉬로 가는 동안: 잔상
 				if act.def.type == "move" and t < act.def.dist / act.def.speed and self.fx and o.alive then
-					self.fx:trail(o, dt, o.class, clip, frame, o.x, o.y, o.dir, CLASSES.classes[o.class].tone)
+					self.fx:trail(o, dt, o.class, clip, frame, o.x, o.y, o.dir, self.fx.dashTone(o.class))
 				end
 			end
 		end
@@ -307,7 +307,7 @@ function Others:update(now: number, party)
 			-- 탄 채 대쉬로 내달리는 동안(boot의 RideDashed가 o.rideDashTo를 둔다 — 2026-11-03): 탈것 · 탄 영웅의 잔상이 연달아(내 것과 같다 — effects.luau rideTrail)
 			local rdm = o.rideDashTo and now < o.rideDashTo and RideView.MOUNT[o.rv.rideId]
 			if rdm and rdm.dash and self.fx and o.rv.shownClip and CLASSES.classes[o.class] then
-				self.fx:rideTrail(o, dt, rdm.dash, o.rv.rideId, o.rv.shownClip, o.rv.shownF, o.x, o.y, o.class, frame, rx, ry, rs, o.dir, CLASSES.classes[o.class].tone)
+				self.fx:rideTrail(o, dt, rdm.dash, o.rv.rideId, o.rv.shownClip, o.rv.shownF, o.x, o.y, o.class, frame, rx, ry, rs, o.dir, self.fx.dashTone(o.class))
 			end
 		end
 		o.rideSize = rs -- 탄 동안 작게(boot가 버프의 모습을 입힐 때도 — cast.luau의 look)

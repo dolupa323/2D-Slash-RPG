@@ -81,7 +81,7 @@ function CubeWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 		if pend and pend.id ~= it.id then
 			pend = nil -- (다른 장비를 굴려 둔 것 — 이 장비는 새로)
 		end
-		local have = if bag then Bag.countIn(bag, Items.EXTRA.reroll.id) else 0
+		local have = if bag then Bag.countUse(bag, Items.EXTRA.reroll.id) else 0
 		-- 위: 장비 칸 · 이름 · 가진 조각
 		local cs = ItemCell.size()
 		local cell = ItemCell.new(root, 0, 0, function() end, cs)

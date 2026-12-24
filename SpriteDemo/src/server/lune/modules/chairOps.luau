@@ -73,6 +73,8 @@ function Ops.whoOf(s): any
 		local q = rec and Chair.BY[rec.id]
 		if q and q.board and (at.owner == s.hero.id or rec.placed) then
 			w.info = { lv = s.hero.level, cp = Hero.power(s.hero) }
+		elseif q and q.comic and rec.placed then
+			w.info = { say = at.say or "" } -- 놓아 둔 만화 액자: 앉은 사람이 적은 대사(2026-12-24 S855)
 		end
 	end
 	return w
@@ -137,7 +139,28 @@ local function filterSay(s, uid: number, t0: number, text: string)
 	end)
 end
 
--- 화면의 요청: b = { a = "open", id, d = 보는 쪽, say? } · { a = "join", owner, seat } · { a = "stand" } · { a = "kick", who }
+-- 놓아 둔 만화 액자에 앉은 사람의 대사(2026-12-24 S855): 의자가 아니라 앉은 자리(book.at)에 적는다 — 일어나면 사라진다. 거르기는 위와 같다
+local function filterSeatSay(s, uid: number, text: string)
+	local at = Ops.book.at[uid]
+	if text == "" or not at then
+		return
+	end
+	task.spawn(function()
+		local ok, out = pcall(function()
+			if not TextChatService:CanUserChatAsync(s.player.UserId) then
+				return ""
+			end
+			return TextService:FilterStringAsync(text, s.player.UserId):GetNonChatStringForBroadcastAsync()
+		end)
+		local rec = Ops.book.at[uid] == at and Ops.book.chairs[at.owner]
+		if rec then -- (그사이 일어났거나 다른 자리로 갔으면 버린다)
+			at.say = if ok and typeof(out) == "string" then out else ""
+			flush({ [rec.scene] = true })
+		end
+	end)
+end
+
+-- 화면의 요청: b = { a = "open", id, d = 보는 쪽, say? } · { a = "join", owner, seat, say?(놓아 둔 만화 액자) } · { a = "stand" } · { a = "kick", who }
 --  → { ok, why?, left?(싸운 뒤 남은 초) }
 function Ops.onCash(s, b: any): any
 	if typeof(b) ~= "table" or typeof(b.a) ~= "string" then
@@ -197,6 +220,11 @@ function Ops.onCash(s, b: any): any
 		end
 	else
 		ok, why, touched = Chair.join(book, uid, s.scene, b.owner, b.seat, h.x, h.y, now())
+		local rec = if ok then book.chairs[b.owner] else nil
+		local q = rec and Chair.BY[rec.id]
+		if q and rec.placed and q.comic then
+			filterSeatSay(s, uid, cleanSay(b.say))
+		end
 	end
 	if ok and s.riding then
 		s.riding = false -- 의자에 앉으면 탈것에서 내린다(한 사람은 한 자리만)

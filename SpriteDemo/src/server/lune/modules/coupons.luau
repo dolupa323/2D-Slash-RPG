@@ -17,7 +17,7 @@ Coupons.LIST = {
 	--  탈것 「보라 오리」(걷는 빠르기 그대로) + 이름표 「10만 축하 이름표」 + 말풍선 「10만 축하 말풍선」 + 칭호 「함께한 10만」(칭호는 쓴 캐릭터에게 — modules/cash.luau coupon).
 	--  번호 · 끝나는 날 없음은 제가 정한 것 — 바꾸시려면 code · till(os.time)을 고친다
 	--  + 윤슬 조각 10개(2026-12-16 S785 사용자 "10만 선물에 윤슬조각 10개 넣자" — 이 줄을 넣기 전에 쓴 계정은 로그인할 때 「보관함」에 · CashServer.syncCoupons)
-	{ code = "LUNE100K", mount = "mount_k100_duck", ntag = "ntag_k100", bubble = "bub_k100", title = "k100", goods = { { id = "yunseul", n = 10 } } },
+	{ code = "LUNE100K", mount = "mount_k100_duck", ntag = "ntag_k100", bubble = "bub_k100", title = "k100", goods = { { id = "yunseul_nt", n = 10 } } },
 }
 
 local BY = {}

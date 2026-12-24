@@ -14,6 +14,7 @@ local SCENES = require(lune.data["scenes.generated"])
 local PORTAL = require(lune.data["portal.generated"])
 local Pick = require(lune.ui.pick) -- ↑가 닿는 거리 · 겹칠 때 가장 가까운 것(2026-12-01)
 local Stage = require(script.Parent.stage)
+local Sprite = require(script.Parent.sprite) -- (한 점 = 정수 화소로 맞추는 배율 sizeOn — 주민: 2026-12-25 S855)
 local Canvas = require(script.Parent.canvas)
 local Kit = require(script.Parent.ui.kit)
 local Event = require(ReplicatedStorage.shared.lune.sim.event) -- 기간 이벤트의 주민(2026-10-29)
@@ -33,6 +34,29 @@ SceneView.TAG_DOWN = 4 -- 이름표: 발밑에서 이만큼 아래(화면 틀의
 SceneView.MARK = { ["!"] = UI.questMark.new, ["?"] = UI.questMark.done, ["!!"] = UI.questMark.big, ["M!"] = UI.questMark.main, ["M?"] = UI.questMark.mainDone, ["D!"] = UI.questMark.daily, ["D?"] = UI.questMark.dailyDone } -- D! · D? = 기도 탑의 초록 표시(2026-10-25) -- !! = 크고 주황색인 「!」(중요한 퀘스트 — 던전의 문 2026-10-21) · M! · M? = 메인 퀘스트(금빛 초승달 — 2026-10-24)
 local MARK_RANK = { ["M?"] = 5, ["?"] = 4, ["D?"] = 4, ["!!"] = 3, ["M!"] = 2, ["!"] = 1, ["D!"] = 1 } -- 문 위에는 그 안의 주민들 가운데 앞서는 것 하나
 SceneView.MARK_UP = UI.questMark.up
+-- 주민 그림 한 장(2026-12-25 S855 — 사용자 "npc들  게임에있는 전부다 왜 외곽선 다찌그러지냐? 모자이크된거처럼 … 선이 명확해야지"):
+--  그림판의 한 칸(48 x 42)을 npcDraw(39 x 34 = 한 점이 세계의 0.81점)로 줄여 그렸더니 한 점이 720p 창에서 2.4화소 · 1080p에서 4.06화소라, 2 · 3화소(4 · 5화소)짜리 줄이 섞여 외곽선 · 눈이 찌그러졌다.
+--  이제 펫처럼 한 점을 정수 화소로 맞춘다(Sprite.sizeOn: 720p 2화소 · 1080p 4화소 · 1440p 5화소). 소수 크기는 UDim2가 버리므로(38.4 → 38 — 스튜디오에서 잼) 크기는 칸 그대로 두고 UIScale로 줄인다.
+--  기준점 = 발밑 가운데(자리는 세계의 점 그대로라 늘 정수 화소). npc = { label, nw, nh, dw, dh(지금 그려지는 크기 — 세계의 점), draw }
+function SceneView.npcFit(npc)
+	if npc.fitAt == Stage.scale then
+		return
+	end
+	npc.fitAt = Stage.scale
+	local k = Sprite.sizeOn(npc.draw / npc.nw)
+	npc.dw, npc.dh = npc.nw * k, npc.nh * k
+	npc.fit.Scale = k
+end
+function SceneView.npcImage(parent: Instance, name: string, image: string, nw: number, nh: number, drawW: number)
+	local label = Stage.image(parent, name, image, nw, nh)
+	label.AnchorPoint = Vector2.new(0.5, 1)
+	local fit = Instance.new("UIScale")
+	fit.Name = "Fit"
+	fit.Parent = label
+	local npc = { label = label, fit = fit, nw = nw, nh = nh, dw = drawW, dh = nh, draw = drawW }
+	SceneView.npcFit(npc)
+	return npc
+end
 SceneView.DOOR_MARK_UP = 9 -- 문 위의 퀘스트 표시: 문의 이름표(글씨 한 줄) 위로 이만큼(게임의 도트)
 -- 주민의 눈 깜박임(2026-11-21): 서 있는 주민은 every초마다 len초 눈을 감는다 · 사람마다 step초씩 어긋난다(i = 그 장면에서 몇 번째 주민인가, 0부터) — 공방 시험 탭(luneTab.js)과 같은 셈
 SceneView.BLINK = { every = 4.3, len = 0.13, step = 1.7 }
@@ -158,10 +182,11 @@ function SceneView.new(view: Frame, key: string, scene, tagLayer: Frame)
 		for _, n in scene.npcs do
 			-- 기간 이벤트의 주민(n.event — 할로윈의 호박 마녀 · 2026-10-29)은 그 기간에만 세운다(sim/event.luau). 장면에 들어설 때 본다
 			if Event.npcOn(n) then
-				local label = Stage.image(self.npcLayer, n.id, ASSETS[n.sheet or scene.npcSheet] or "", dw, dh) -- (n.sheet = 둘째 장의 주민 — 그림판이 1024를 넘어 두 장으로: 2026-12-24)
-				label.Position = UDim2.fromOffset(round(n.x - dw / 2), n.y - dh)
-				label.Visible = not n.stone -- 비석(명예의 전당): 방 그림에 그려져 있다 — 이름표와 말만 있다
-				table.insert(self.npcs, { def = n, label = label, nw = nw, nh = nh, dw = dw, dh = dh, shown = "" })
+				local npc = SceneView.npcImage(self.npcLayer, n.id, ASSETS[n.sheet or scene.npcSheet] or "", nw, nh, dw) -- (n.sheet = 둘째 장의 주민 — 그림판이 1024를 넘어 두 장으로: 2026-12-24)
+				npc.label.Position = UDim2.fromOffset(round(n.x), n.y)
+				npc.label.Visible = not n.stone -- 비석(명예의 전당): 방 그림에 그려져 있다 — 이름표와 말만 있다
+				npc.def, npc.shown, npc.drawH = n, "", dh
+				table.insert(self.npcs, npc)
 			end
 		end
 	end
@@ -383,8 +408,9 @@ function SceneView:update(heroX: number, heroY: number, clock: number, grounded:
 		local nx = if o and o.x then o.x else n.x
 		if npc.atX ~= nx then
 			npc.atX = nx
-			npc.label.Position = UDim2.fromOffset(round(nx - npc.dw / 2), n.y - npc.dh)
+			npc.label.Position = UDim2.fromOffset(round(nx), n.y)
 		end
+		SceneView.npcFit(npc) -- (창 크기가 바뀌었으면 다시 맞춘다)
 		npc.label.Visible = not n.stone and not (o and o.hidden)
 		local frame = math.floor(clock * (if (o and o.walk) or roaming then 8 else 1.6) + (i - 1) * 0.4) % 2
 		-- 눈 깜박임(2026-11-21): 감은 장은 그림판의 아래 절반(장면 자료의 npcBlink = 그 y) · 걷는 동안은 깜박이지 않는다
@@ -406,7 +432,7 @@ function SceneView:update(heroX: number, heroY: number, clock: number, grounded:
 		-- 퀘스트 표시는 천천히 위아래로 떠 있다
 		if npc.mark.Visible then
 			local mw, mh = npc.mark.Size.X.Offset, npc.mark.Size.Y.Offset
-			npc.mark.Position = UDim2.fromOffset(round(n.x - mw / 2), n.y - n.h - mh - SceneView.MARK_UP + (if math.floor(clock * 2 + i) % 2 == 0 then 0 else 1))
+			npc.mark.Position = UDim2.fromOffset(round(n.x - mw / 2), n.y - round(n.h * npc.dh / npc.drawH) - mh - SceneView.MARK_UP + (if math.floor(clock * 2 + i) % 2 == 0 then 0 else 1))
 		end
 	end
 	-- 문 위의 퀘스트 표시: 문의 이름표 바로 위에서 같은 식으로 떠 있다

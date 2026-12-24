@@ -54,7 +54,7 @@ local function banned(s, g: string): boolean
 		return true
 	end
 	local r = Cash.RULES.market
-	return r ~= nil and r.paidPolicy == true and def.paid == true and s.policy.IsPaidItemTradingAllowed == false
+	return r ~= nil and r.paidPolicy == true and (def.paid == true or def.kind == "reroll") and s.policy.IsPaidItemTradingAllowed == false
 end
 
 local function otherOf(t, s)

@@ -19,7 +19,7 @@ return {
 				{ "dustBox", 1 },
 			},
 			{
-				{ "yunseul", 2 },
+				{ "yunseul_nt", 2 },
 			},
 			{
 				{ "bm_drop", 2 },
@@ -29,13 +29,13 @@ return {
 				{ "moneyBag", 1 },
 			},
 			{
-				{ "yunseul", 3 },
+				{ "yunseul_nt", 3 },
 			},
 			{
 				{ "ticket_star17", 1 },
 			},
 			{
-				{ "yunseul", 5 },
+				{ "yunseul_nt", 5 },
 				{ "bm_exp_nt", 2 },
 			},
 		},
@@ -161,7 +161,7 @@ return {
 					give = {
 						{ k = "gear", stage = 110, star = 10 },
 						{ k = "dust", n = 1200 },
-						{ k = "item", id = "yunseul", n = 2 },
+						{ k = "item", id = "yunseul_nt", n = 2 },
 					},
 				},
 				{
@@ -169,7 +169,7 @@ return {
 					give = {
 						{ k = "gear", stage = 120, star = 10 },
 						{ k = "dust", n = 1500 },
-						{ k = "item", id = "yunseul", n = 3 },
+						{ k = "item", id = "yunseul_nt", n = 3 },
 						{ k = "item", id = "bm_exp_nt", n = 5 },
 					},
 				},
@@ -186,14 +186,14 @@ return {
 					give = {
 						{ k = "gear", stage = 140, star = 12 },
 						{ k = "dust", n = 2500 },
-						{ k = "item", id = "yunseul", n = 5 },
+						{ k = "item", id = "yunseul_nt", n = 5 },
 					},
 				},
 				{
 					lv = 150,
 					give = {
 						{ k = "dust", n = 5000 },
-						{ k = "item", id = "yunseul", n = 5 },
+						{ k = "item", id = "yunseul_nt", n = 5 },
 						{ k = "mount", id = "mount_deer_ice" },
 						{ k = "title", id = "burnfull" },
 					},
@@ -224,7 +224,7 @@ return {
 			{ id = "sl_bubble", kind = "bubble", bubble = "bub_bangpae", cost = 600, phase = 2, cur = "coin2" },
 			{ id = "sl_title", kind = "title", title = "seolstyle", cost = 500, phase = 2, cur = "coin2" },
 			{ id = "sl_title2", kind = "title", title = "yeoprich", cost = 300, phase = 2, cur = "coin2" },
-			{ id = "sl_yunseul", kind = "goods", goods = "yunseul", n = 1, cost = 150, limit = 3, per = "week", phase = 2, cur = "coin2" },
+			{ id = "sl_yunseul", kind = "goods", goods = "yunseul_nt", n = 1, cost = 150, limit = 3, per = "week", phase = 2, cur = "coin2" },
 			{ id = "sl_exp", kind = "goods", goods = "bm_exp_nt", n = 1, cost = 50, limit = 10, per = "week", phase = 2, cur = "coin2" },
 			{ id = "sl_drop", kind = "goods", goods = "bm_drop", n = 1, cost = 60, limit = 5, per = "week", phase = 2, cur = "coin2" },
 			{
@@ -274,7 +274,7 @@ return {
 					{ x = 5, w = 2, say = "dustJackpot", big = true },
 				},
 			},
-			{ id = "yunseul", kind = "goods", goods = "yunseul", n = 1, cost = 200, limit = 3, per = "week" },
+			{ id = "yunseul", kind = "goods", goods = "yunseul_nt", n = 1, cost = 200, limit = 3, per = "week" },
 			{ id = "exp", kind = "goods", goods = "bm_exp_nt", n = 1, cost = 60, limit = 10, per = "week" },
 			{ id = "charm", kind = "goods", goods = "charm", n = 1, cost = 20 },
 			{ id = "scroll", kind = "goods", goods = "scroll_return", n = 5, cost = 15 },
@@ -389,7 +389,7 @@ return {
 							{ k = "item", id = "bm_exp_nt", n = 1 },
 						},
 						{
-							{ k = "item", id = "yunseul", n = 2 },
+							{ k = "item", id = "yunseul_nt", n = 2 },
 						},
 						{
 							{ k = "potion", n = 20 },
@@ -405,7 +405,7 @@ return {
 						},
 						{
 							{ k = "title", id = "firstfest" },
-							{ k = "item", id = "yunseul", n = 2 },
+							{ k = "item", id = "yunseul_nt", n = 2 },
 						},
 					},
 					paid = {
@@ -554,7 +554,7 @@ return {
 						},
 						{
 							{ k = "title", id = "snowlord" },
-							{ k = "item", id = "yunseul", n = 2 },
+							{ k = "item", id = "yunseul_nt", n = 2 },
 						},
 					},
 					paid = {
@@ -776,7 +776,7 @@ return {
 							name = "4차 전직",
 							give = {
 								{ k = "coin", n = 200 },
-								{ k = "item", id = "yunseul", n = 1 },
+								{ k = "item", id = "yunseul_nt", n = 1 },
 							},
 						},
 						{
@@ -833,7 +833,7 @@ return {
 							name = "각성기 얻기",
 							give = {
 								{ k = "coin", n = 350 },
-								{ k = "item", id = "yunseul", n = 3 },
+								{ k = "item", id = "yunseul_nt", n = 3 },
 							},
 						},
 					},
@@ -930,7 +930,7 @@ return {
 							name = "민속놀이 모두 합쳐 20판",
 							give = {
 								{ k = "item", id = "etc_yeop", n = 200 },
-								{ k = "item", id = "yunseul", n = 1 },
+								{ k = "item", id = "yunseul_nt", n = 1 },
 							},
 						},
 					},
@@ -1063,14 +1063,14 @@ return {
 						at = 2,
 						give = {
 							{ k = "coin", n = 300 },
-							{ k = "item", id = "yunseul", n = 1 },
+							{ k = "item", id = "yunseul_nt", n = 1 },
 						},
 					},
 					{
 						at = 3,
 						give = {
 							{ k = "title", id = "winterkeeper" },
-							{ k = "item", id = "yunseul", n = 2 },
+							{ k = "item", id = "yunseul_nt", n = 2 },
 							{ k = "item", id = "bm_drop", n = 2 },
 						},
 					},
@@ -1087,14 +1087,14 @@ return {
 						at = 2,
 						give = {
 							{ k = "item", id = "etc_yeop", n = 300 },
-							{ k = "item", id = "yunseul", n = 1 },
+							{ k = "item", id = "yunseul_nt", n = 1 },
 						},
 					},
 					{
 						at = 3,
 						give = {
 							{ k = "title", id = "aurorakeeper" },
-							{ k = "item", id = "yunseul", n = 2 },
+							{ k = "item", id = "yunseul_nt", n = 2 },
 							{ k = "item", id = "bm_drop", n = 3 },
 						},
 					},
@@ -1132,7 +1132,7 @@ return {
 					},
 					{
 						{ k = "item", id = "etc_yeop", n = 200 },
-						{ k = "item", id = "yunseul", n = 1 },
+						{ k = "item", id = "yunseul_nt", n = 1 },
 					},
 					{
 						{ k = "item", id = "etc_yeop", n = 300 },
@@ -1140,7 +1140,7 @@ return {
 					},
 					{
 						{ k = "item", id = "etc_yeop", n = 500 },
-						{ k = "item", id = "yunseul", n = 2 },
+						{ k = "item", id = "yunseul_nt", n = 2 },
 					},
 				},
 			},
@@ -1157,7 +1157,7 @@ return {
 					},
 					{
 						{ k = "coin", n = 200 },
-						{ k = "item", id = "yunseul", n = 1 },
+						{ k = "item", id = "yunseul_nt", n = 1 },
 					},
 					{
 						{ k = "coin", n = 300 },
@@ -1165,7 +1165,7 @@ return {
 					},
 					{
 						{ k = "coin", n = 500 },
-						{ k = "item", id = "yunseul", n = 2 },
+						{ k = "item", id = "yunseul_nt", n = 2 },
 					},
 				},
 			},
@@ -1197,7 +1197,7 @@ return {
 							at = 1000,
 							give = {
 								{ k = "coin", n = 150 },
-								{ k = "item", id = "yunseul", n = 1 },
+								{ k = "item", id = "yunseul_nt", n = 1 },
 							},
 						},
 						{
@@ -1215,7 +1215,7 @@ return {
 							at = 1800,
 							give = {
 								{ k = "title", id = "winterpeak" },
-								{ k = "item", id = "yunseul", n = 2 },
+								{ k = "item", id = "yunseul_nt", n = 2 },
 							},
 						},
 					},
@@ -1243,7 +1243,7 @@ return {
 							at = 1000,
 							give = {
 								{ k = "item", id = "etc_yeop", n = 150 },
-								{ k = "item", id = "yunseul", n = 1 },
+								{ k = "item", id = "yunseul_nt", n = 1 },
 							},
 						},
 						{
@@ -1261,7 +1261,7 @@ return {
 							at = 1800,
 							give = {
 								{ k = "title", id = "aurorapeak" },
-								{ k = "item", id = "yunseul", n = 3 },
+								{ k = "item", id = "yunseul_nt", n = 3 },
 							},
 						},
 					},
@@ -1282,7 +1282,7 @@ return {
 							{ k = "item", id = "bm_exp_nt", n = 3 },
 						},
 						["14"] = {
-							{ k = "item", id = "yunseul", n = 2 },
+							{ k = "item", id = "yunseul_nt", n = 2 },
 						},
 					},
 					{
@@ -1295,7 +1295,7 @@ return {
 						},
 						["20"] = {
 							{ k = "item", id = "etc_yeop", n = 500 },
-							{ k = "item", id = "yunseul", n = 3 },
+							{ k = "item", id = "yunseul_nt", n = 3 },
 						},
 					},
 				},
@@ -1627,7 +1627,7 @@ return {
 				give = {
 					{ k = "coin", n = 300 },
 					{ k = "dskin", id = "dsk_candy" },
-					{ k = "item", id = "yunseul", n = 3 },
+					{ k = "item", id = "yunseul_nt", n = 3 },
 				},
 			},
 		},
@@ -1687,7 +1687,7 @@ return {
 				},
 				{
 					w = 10,
-					give = { k = "item", id = "yunseul", n = 1 },
+					give = { k = "item", id = "yunseul_nt", n = 1 },
 				},
 			},
 			words = { down = "산타를 쓰러뜨렸다! 선물 보따리가 터졌다", gone = "산타가 선물 보따리를 메고 날아가 버렸다…", got = "산타의 선물 — {what}", capped = "오늘 산타의 선물은 다 받았다(하루 {n}번)", full = "가방이 차서 산타의 선물을 받지 못했다", sleigh = "산타를 {n}번 쓰러뜨렸다 — 탈것 「{name}」을 받았다!", hp = "산타", info = "산타 레이드 — 크리스마스 동안 마을에서 아래 「입장」으로 산타의 눈밭에 들어간다(파티 {p}명까지)", infoSub = "스킬로 산타를 쓰러뜨리면 선물(하루 {d}번) · 선물을 {s}번 받으면 탈것 「{name}」", mine = "오늘 {n}/{d} · 쓰러뜨린 수 {k}/{s}", enter = "혼자 입장", enterParty = "파티 입장", start = "산타가 나타났다! 스킬로 쓰러뜨리세요", off = "산타 레이드는 크리스마스(12월 24 ~ 26일)에만 열린다", noTown = "산타 레이드는 마을에서 들어갈 수 있다", partyNone = "같은 마을에 있는 파티원이 없다", busy = "지금은 들어갈 수 없다" },

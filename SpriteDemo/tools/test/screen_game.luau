@@ -126,11 +126,18 @@ local Bag = sreq("ReplicatedStorage/shared/lune/sim/bag")
 local Items = sreq("ReplicatedStorage/shared/lune/sim/items")
 local QUEST = sreq("ReplicatedStorage/shared/lune/data/quests.generated")
 local LEVELS = { axion = 45, riven = 155, reaper = 118, salamander = 200, mooni = 88 }
-local ORDER = { "axion", "riven", "reaper", "salamander", "mooni" }
+local ORDER = opt.order or { "axion", "riven", "reaper", "salamander", "mooni" } -- (opt.order — 그 직업들만: 아르테의 시험 321 · 2026-12-25)
 local function makeAccount(uid: number, classes, prefix: string)
 	local acct = Account.new()
 	for k, class in classes do
 		local h = Hero.new(uid, class)
+		if opt.fresh then -- 막 만든 캐릭터 그대로(짐 · 끝낸 퀘스트를 넣지 않는다) — opt.fresh(h, sreq)가 손본다
+			opt.fresh(h, sreq)
+			local name = prefix .. k
+			Account.add(acct, name, class, Hero.pack(h), clock.base)
+			storeOf("LuneNames_v1").data[Account.nameKey(name)] = { u = uid, at = 0 }
+			continue
+		end
 		local level = (opt.levels or LEVELS)[class] or LEVELS[class]
 		Hero.setLevel(h, level, Hero.jobAt(level))
 		Hero.autoSkill(h)

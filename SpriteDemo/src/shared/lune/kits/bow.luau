@@ -652,7 +652,7 @@ local function glide(g)
 	for i = 0, steps - 1 do
 		g.after(i * 0.03, function()
 			if i % 2 == 0 then
-				g.ghost(g.tone.n)
+				g.ghost((g.dashTone or g.tone).n)
 			end
 			g.teleport(g.fwd(total / steps))
 		end)
@@ -735,6 +735,7 @@ end
 
 local bow = {
 	tone = "violet",
+	dashTone = "bowdash", -- (대쉬 · 바람 타기의 잔상만 — 2026-12-25 S855)
 	toggle = "bw_seek",
 	icons = { c_hero = "moon", bw_seek = "star", bw_haste = "haste", bw_eyes = "up", bw_focus = "disc", bw_fade = "shield" }, -- 오른쪽 위 버프 표시의 그림(가제 — 있는 것 가운데서)
 	init = function(g)

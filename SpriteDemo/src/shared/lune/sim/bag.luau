@@ -627,6 +627,17 @@ function Bag.unequip(h, slot: any, to: any): (boolean?, string?)
 	return true
 end
 
+-- 재설정 도구(윤슬 조각) 하나를 쓴다: 교환 불가 쪽(이벤트로 받은 것)부터 — 상점 · 보스의 것은 경매장에 팔 수 있게 남는다(2026-12-24 S855 · Items.useOrder)
+local function takeTool(h): boolean
+	local tool = Items.EXTRA.reroll and Items.EXTRA.reroll.id
+	for _, k in if tool then Items.useOrder(tool) else {} do
+		if Bag.count(h, k) > 0 then
+			return Bag.take(h, k, 1) == true
+		end
+	end
+	return false
+end
+
 -- 윤슬 조각으로 추가 옵션을 다시 굴린다(2026-11-07 — 공방 items.js 4-1b): 가방 · 장비 칸의 장비 하나(부서진 흔적은 안 된다) · 조각 하나를 쓴다 → 새 추가 옵션(줄 수 그대로)
 function Bag.reroll(h, id: any, rng: any?): (any?, string?)
 	local it, where = Bag.find(h, id)
@@ -639,11 +650,9 @@ function Bag.reroll(h, id: any, rng: any?): (any?, string?)
 	if it.broken then
 		return nil, "부서진 장비다"
 	end
-	local tool = Items.EXTRA.reroll and Items.EXTRA.reroll.id
-	if not tool or Bag.count(h, tool) <= 0 then
+	if not takeTool(h) then
 		return nil, Items.EXTRA.words and Items.EXTRA.words.noTool or "윤슬 조각이 없다"
 	end
-	Bag.take(h, tool, 1)
 	return Items.reroll(it, rng)
 end
 -- 큐브 창(2026-11-10 사용자 "윤슬조각 돌리는거 왜 비포, 에프터 선택이 없는데? 메이플 큐브 ui 처럼"): 조각 하나를 쓰고 새 옵션을 굴려 돌려준다 — 장비에는 아직 넣지 않는다(AFTER).
@@ -659,11 +668,9 @@ function Bag.rerollTry(h, id: any, rng: any?): (any?, string?, any?)
 	if it.broken then
 		return nil, "부서진 장비다", nil
 	end
-	local tool = Items.EXTRA.reroll and Items.EXTRA.reroll.id
-	if not tool or Bag.count(h, tool) <= 0 then
+	if not takeTool(h) then
 		return nil, Items.EXTRA.words and Items.EXTRA.words.noTool or "윤슬 조각이 없다", nil
 	end
-	Bag.take(h, tool, 1)
 	return Items.rollExtra(it.stage, rng, it.slot), nil, it -- (부위 — 무기에만 나오는 보스 공격 시 데미지, S784)
 end
 

@@ -439,7 +439,7 @@ do
 	end
 	eq(select(2, Winter.buy(t, acct, h, "yunseul", now + DAY, 1, 0)), W.weekFull, "이번 주는 다 샀다")
 	eq(Winter.buy(t, acct, h, "yunseul", now + 7 * DAY, 1, 0), true, "목요일에 다시")
-	eq(Bag.count(h, "yunseul"), 4, "윤슬 조각 넷")
+	eq(Bag.count(h, "yunseul_nt"), 4, "윤슬 조각 넷")
 	-- 한도가 없는 것
 	local c0, p0 = Bag.count(h, COIN), Bag.count(h, Items.potionFor(h.level).id)
 	eq(Winter.buy(t, acct, h, "potion", now, 1, 0), true, "물약")

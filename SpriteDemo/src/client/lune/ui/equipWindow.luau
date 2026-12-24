@@ -313,7 +313,7 @@ function EquipWindow.build(root: Frame, ctx, w: number, h: number)
 		local askTicket = ui.equipTicket == it.id -- 17성 강화권을 쓸지 묻는 중(2026-11-24)
 		local ticket = BagWindow.ticketOf(bag, it)
 		local spec = {
-			key = table.concat({ "equip", it.id, it.q, it.star, tostring(it.broken), me.level, ui.service or "-", BagWindow.exKey(it), Bag.countIn(bag, BagWindow.TOOL or ""), tostring(askReroll), tostring(askTicket), tostring(ticket ~= nil) }, "|"),
+			key = table.concat({ "equip", it.id, it.q, it.star, tostring(it.broken), me.level, ui.service or "-", BagWindow.exKey(it), Bag.countUse(bag, BagWindow.TOOL or ""), tostring(askReroll), tostring(askTicket), tostring(ticket ~= nil) }, "|"),
 			info = ItemInfo.gear(it, { level = me.level, class = me.class, spec = me.spec, equip = bag.equip }, nil, true),
 			item = it,
 			buttons = buttons,

@@ -221,6 +221,9 @@ local function makeG(self, a)
 		tone = function()
 			return a.tone
 		end,
+		dashTone = function() -- 대쉬의 잔상 · 속도선만의 색(아르테 — 2026-12-25 S855 · 없는 직업은 nil → 직업 색)
+			return a.kit and a.kit.dashTone and Fx.TONE[a.kit.dashTone] or nil
+		end,
 		ground = function()
 			return a.ground
 		end,
@@ -754,12 +757,11 @@ function Cast:chargeUp(a, lv: number, full: boolean?)
 	end
 end
 
--- 레벨이 올랐다(2026-12-10 S703 — 사용자 10지역 요청 ⑤ "레벨업 이펙트도 좀더 화려하게 바꾸자" · 그 전(2026-10-18): 직업 색의 기운 · 발밑 고리 · 오르는 점 0.9초):
---  발밑에 금빛이 모였다가 빛기둥이 솟고, 고리가 오르고, 「LEVEL UP!」 글자가 한 자씩 떨어지며 반짝인다(3초) — 공방 pixelfx lune/levelup(ui/level-up을 가져온 것 · 금색)
---  뒤(pfx_levelup_back — 빛기둥 · 먼 고리 · 빛살)는 몸들의 층 맨 아래, 앞(pfx_levelup — 가까운 고리 · 글자 · 반짝임)은 위 · 둘 다 영웅을 따라간다. 시험 탭 js/lune/luneTab.js의 gainXp와 같다
+-- 레벨이 올랐다(2026-12-25 S855 — 사용자 "레벨업 이펙트 우리게임이랑 전혀어울리지않아 바꿔야해"): 땅에서 빛의 뿔 한 쌍이 솟아 머리 위에서 만날 듯 휘고, 희어졌다가 조각나 흩어진다(1.2초).
+--  영웅들의 작은 뿔과 같은 모양 · 스킬 이펙트처럼 굵고 평평한 면(민트 · 연민트 · 흰 · 금). 그 전 = pixelfx의 가는 빛기둥 · 고리 · 금색 「LEVEL UP!」 글자(3초 — 2026-12-10 S703).
+--  그림 = 공방 concept/levelup(raw_lv2 · raw_lv2b → take.py → horns_strip.png). 몸들의 층 맨 아래에 놓여 영웅을 따라간다(몬스터 · 사람을 가리지 않는다). 레벨의 숫자는 위쪽 가운데의 알림이 보인다
 function Cast:levelUp(a)
-	self.effects:play("pfx_levelup_back", "play", a.x, a.y, 1, { back = true, follow = a })
-	self.effects:play("pfx_levelup", "play", a.x, a.y, 1, { follow = a })
+	self.effects:play("pfx_levelhorns", "play", a.x, a.y, 1, { back = true, follow = a })
 end
 
 -- 사냥터 정예가 나왔다(2026-10-18 — 시험 탭의 spawnElite와 같다): 그 자리에서 분홍 기운이 솟고 고리가 퍼지며 불티가 오른다

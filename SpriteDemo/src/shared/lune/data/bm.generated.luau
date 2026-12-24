@@ -353,7 +353,7 @@ return {
 		{ id = "bubblebox", name = "말풍선 상자", kind = "product", robux = 199, luna = 199, trade = false, touch = "none", limit = false, stock = false, rid = 3730007776, built = true, icon = "bm_bubblebox", line = "말풍선 꾸밈 하나 — 겹치면 하나 더", effect = false, of = false, n = 1, random = true, contents = false },
 		{ id = "chairbox", name = "의자 상자", kind = "product", robux = 120, luna = 120, trade = false, touch = "none", limit = false, stock = false, rid = 0, built = true, icon = "bm_chairbox", line = "의자 하나 — 겹치면 하나 더", effect = false, of = false, n = 1, random = true, contents = false },
 		{ id = "mountbox", name = "윤슬 탈것 상자", kind = "product", robux = 499, luna = 499, trade = false, touch = "none", limit = false, stock = false, rid = 3730007674, built = true, icon = "bm_mountbox", line = "탈것 하나 — 가진 탈것이 나오면 하나 더", effect = false, of = false, n = 1, random = true, contents = false },
-		{ id = "yunseul", name = "윤슬 조각", kind = "product", robux = 49, luna = 49, trade = false, touch = "time", limit = false, stock = false, rid = 3730007947, built = true, icon = "yunseul", line = "장비의 추가 옵션을 새로 굴린다", effect = false, of = false, n = 1, random = true, contents = false },
+		{ id = "yunseul", name = "윤슬 조각", kind = "product", robux = 49, luna = 49, trade = true, touch = "time", limit = false, stock = false, rid = 3730007947, built = true, icon = "yunseul", line = "장비의 추가 옵션을 새로 굴린다", effect = false, of = false, n = 1, random = true, contents = false },
 		{
 			id = "starter",
 			name = "첫걸음 묶음",
@@ -412,8 +412,8 @@ return {
 		{ id = "money_x10", name = "달돈 주머니 10개", kind = "product", robux = 990, luna = 990, trade = true, touch = "currency", limit = false, stock = false, rid = 3730008881, built = true, icon = "bm_money", line = "가장 높은 캐릭터의 한 시간 사냥 달돈", effect = false, of = "money", n = 10, random = false, contents = false },
 		{ id = "dust_x5", name = "달가루 상자 5개", kind = "product", robux = 245, luna = 245, trade = true, touch = "currency", limit = false, stock = false, rid = 3730009010, built = true, icon = "bm_dust", line = "가장 높은 캐릭터의 한 시간 반 사냥 달가루", effect = false, of = "dust", n = 5, random = false, contents = false },
 		{ id = "dust_x10", name = "달가루 상자 10개", kind = "product", robux = 490, luna = 490, trade = true, touch = "currency", limit = false, stock = false, rid = 3730009052, built = true, icon = "bm_dust", line = "가장 높은 캐릭터의 한 시간 반 사냥 달가루", effect = false, of = "dust", n = 10, random = false, contents = false },
-		{ id = "yunseul_x5", name = "윤슬 조각 5개", kind = "product", robux = 245, luna = 245, trade = false, touch = "time", limit = false, stock = false, rid = 3730007989, built = true, icon = "yunseul", line = "장비의 추가 옵션을 새로 굴린다", effect = false, of = "yunseul", n = 5, random = true, contents = false },
-		{ id = "yunseul_x10", name = "윤슬 조각 10개", kind = "product", robux = 490, luna = 490, trade = false, touch = "time", limit = false, stock = false, rid = 3730008059, built = true, icon = "yunseul", line = "장비의 추가 옵션을 새로 굴린다", effect = false, of = "yunseul", n = 10, random = true, contents = false },
+		{ id = "yunseul_x5", name = "윤슬 조각 5개", kind = "product", robux = 245, luna = 245, trade = true, touch = "time", limit = false, stock = false, rid = 3730007989, built = true, icon = "yunseul", line = "장비의 추가 옵션을 새로 굴린다", effect = false, of = "yunseul", n = 5, random = true, contents = false },
+		{ id = "yunseul_x10", name = "윤슬 조각 10개", kind = "product", robux = 490, luna = 490, trade = true, touch = "time", limit = false, stock = false, rid = 3730008059, built = true, icon = "yunseul", line = "장비의 추가 옵션을 새로 굴린다", effect = false, of = "yunseul", n = 10, random = true, contents = false },
 	},
 	goods = {
 		{ id = "bm_money_1", name = "달돈 주머니(Lv.1)", icon = "bm_money", kind = "bmMoney", band = 1, amount = 884, text = "쓰면 달돈 884을 얻는다(Lv.1 한 시간 사냥치)." },

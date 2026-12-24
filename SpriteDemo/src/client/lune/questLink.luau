@@ -36,6 +36,10 @@ function Ops.bind(Net, d)
 				if q.kind == "main" or q.kind == "job" then
 					state.navi = id
 				end
+				-- 저절로 이어 받은 것(flow — 아르테의 숲 · 2026-12-25 S855): 주는 사람의 말을 이어서 띄운다(boot.luau의 고리 — 장면이 끝난 뒤). 말을 걸어 받은 것(questSent)은 이미 들었다
+				if q.flow and ((state.questSent or {})[id] or 0) <= os.clock() then
+					state.flowTalk = { id = id, at = os.clock() + 0.6 }
+				end
 			end
 		end
 		-- 퀘스트 연출: 받은 퀘스트(장의 이름 · 받은 뒤의 장면) · 할 일을 다 한 퀘스트 · 돌려준 퀘스트의 장면을 줄 세운다(들어올 때의 첫 상태는 거른다)

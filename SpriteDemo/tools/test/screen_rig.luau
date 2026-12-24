@@ -1139,7 +1139,7 @@ function SCREEN_RIG()
 
 	local channels = make("Folder")
 	channels.Name = "TextChannels"
-	local tcs = service("TextChatService", {}, {})
+	local tcs = service("TextChatService", { CanUserChatAsync = function() return true end }, {}) -- (만화 액자의 대사 — 2026-12-25 S855)
 	channels.Parent = tcs
 	rig.TCS, rig.channels = tcs, channels
 

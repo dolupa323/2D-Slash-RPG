@@ -54,6 +54,12 @@ local function onQuest(player, action: string, id: any)
 			local reward, ups = Hero.questDone(h, id)
 			if reward then
 				ok, done = true, id
+				if def.flow then -- 이어 받은 다음 것: 받을 때와 같이(이미 인사한 사람 · 지금 선 맵)
+					for npc in h.bond.met do
+						Quests.onMeet(h.quests, npc)
+					end
+					Quests.onVisit(h.quests, s.scene)
+				end
 				if (reward.store or 0) > 0 and s.acct and not s.acct.storeGot[id] then
 					s.acct.storeGot[id] = true -- 창고는 계정의 것 — 같은 부탁을 다른 캐릭터가 또 해도 한 번만 늘어난다
 					Bag.growStore(h, Account.storeExtra(s.acct))

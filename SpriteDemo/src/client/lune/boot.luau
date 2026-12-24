@@ -491,6 +491,13 @@ state.chairStand = function()
 end
 -- id = 그 의자(펴 둔 것이면 접는다) · say = 만화 액자의 대사(없으면 적는 칸을 연다 — 서버가 10자로 다듬고 로블록스 글 거르기를 거친다)
 state.toggleChair = function(id: string, say: string?)
+	-- 놓아 둔 만화 액자에 앉으려고 대사를 적었다(아래 chairJoin이 적는 칸을 열었다 — 2026-12-24 S855)
+	local seat = state.comicSeat
+	state.comicSeat = nil
+	if seat and say ~= nil and seat.id == id then
+		state.chairJoin(seat.owner, seat.k, say)
+		return
+	end
 	if state.myChair() == id then
 		state.chairStand()
 		return
@@ -505,9 +512,17 @@ state.toggleChair = function(id: string, say: string?)
 	end)
 end
 -- 남의 의자의 빈 자리에 같이 앉는다(↑ · 폰의 상호작용 단추)
-state.chairJoin = function(owner: any, k: number)
+--  say = 만화 액자의 대사: 길드 하우스에 놓아 둔 액자면 앉기 전에 적는 칸을 연다(2026-12-24 S855 디스코드 "길드 하우스에 배치하면 말풍선에 말을 쓸 수 없고" — 비워 두고 앉아도 된다)
+state.chairJoin = function(owner: any, k: number, say: string?)
+	local rec = state.chairs and state.chairs.recs[owner]
+	local q = rec and rec.placed and require(script.Parent.chairView).BY[rec.id]
+	if q and q.comic and say == nil then
+		state.comicSeat = { owner = owner, k = k, id = rec.id }
+		Windows.open("cash", "comic:" .. rec.id, true)
+		return
+	end
 	once(function()
-		cashInvoke("chair", { a = "join", owner = owner, seat = k })
+		cashInvoke("chair", { a = "join", owner = owner, seat = k, say = say })
 	end)
 end
 -- 내 의자에 같이 앉은 사람을 내려 준다(그 사람의 「캐릭터 정보」 창 — 그 사람은 1분 동안 내 의자에 다시 못 앉는다)
@@ -1056,7 +1071,7 @@ local function startSeg(id: string, seg: number, lv: number?)
 		sk.move = def.dist / def.speed
 		Music.sfx("act_dash_" .. tostring(state.who)) -- 직업마다의 대쉬 소리(2026-11-24 — 사용자가 가져온 소리 · 10-14에 빼신 대쉬 소리가 새 소리로)
 		-- 대쉬의 효과(시험 탭과 같다): 시작할 때 속도선, 가는 동안 잔상(stepSkill)
-		state.fx:streaks(state.body.x, state.body.y, def.speed, state.dir, CLASSES.classes[state.who].tone)
+		state.fx:streaks(state.body.x, state.body.y, def.speed, state.dir, Effects.dashTone(state.who))
 	else
 		-- 그 구간의 이펙트(휘두른 자국 · 고리 · 파편 …). lv = 모은 단계
 		local a = state.actor
@@ -1609,7 +1624,7 @@ local function trySkill(id: string, action: string?)
 			if sk.s and sk.s.free and def.type == "move" and not sk.imp and (state.cds[id] or 0) <= state.clock then
 				state.cds[id] = state.clock + def.cd
 				sk.imp = { v = state.dir * def.speed, t = def.dist / def.speed }
-				state.fx:streaks(state.body.x, state.body.y, def.speed, state.dir, CLASSES.classes[state.who].tone)
+				state.fx:streaks(state.body.x, state.body.y, def.speed, state.dir, Effects.dashTone(state.who))
 			end
 			-- 2~4차의 스킬을 쓰는 중이다. 공격 기술이면 기억해 둔다(아래 skillBuf — 살라맨더: 잇기가 열리는 장에 나간다).
 			--  2026-12-08 제보 "불주먹연타로 난타 캔슬 안됨"(영상: 난타를 누르고 0.07초 뒤 불주먹 연타 — 난타의 잇기는 첫 발톱 0.16초 뒤부터):
@@ -1659,7 +1674,7 @@ local function stepSkill()
 	-- 대쉬로 가는 동안: 그 순간의 몸을 직업 색 실루엣으로 남긴다(잔상)
 	if sk.vx ~= nil and sk.t < sk.move then
 		local frame = segDef.from + math.min(segDef.to - segDef.from, math.floor(sk.t * segDef.fps)) + 1
-		state.fx:trail(sk, STEP, state.who, segDef.clip, frame, state.body.x, state.body.y, state.dir, CLASSES.classes[state.who].tone)
+		state.fx:trail(sk, STEP, state.who, segDef.clip, frame, state.body.x, state.body.y, state.dir, Effects.dashTone(state.who))
 	end
 	-- 기술에 딸린 날아가는 그림(화염 광선 등)
 	for i, shot in sk.def.shots do
@@ -1839,6 +1854,21 @@ local function step()
 		elseif not Talk.npc and state.quests and state.quests[chain.done] and state.quests[chain.done].done then
 			state.chain = nil
 			state.questTalk(chain.npc)
+		end
+	end
+	-- 이어 받은 퀘스트의 말(2026-12-25 S855 — questLink.luau의 flowTalk): 장면이 끝나면 주는 사람이 찾아온 것으로 그 자리에서 말한다(받는 말의 첫 줄 = 「(누가 왔다.)」)
+	local flow = state.flowTalk
+	if flow then
+		local def = Quests.def(flow.id)
+		local st = state.quests and state.quests[flow.id]
+		if not def or not st or st.done then
+			state.flowTalk = nil
+		elseif CineView.active() or #state.cineQueue > 0 or Talk.npc then
+			flow.at = os.clock() + 0.3
+		elseif os.clock() >= flow.at and body.ground and not state.skill then
+			state.flowTalk = nil
+			Talk.start({ id = def.giver, name = CineView.npcName(def.giver), x = body.x, y = body.y, lines = def.offer }, def.offer, def.name)
+			return
 		end
 	end
 	-- 문 앞에서 ↑: 서버에 묻고, 허락하면 그 장면으로
@@ -2631,7 +2661,7 @@ local function draw(dt: number)
 			-- 탄 채 대쉬(state.rideDashTry)로 내달리는 동안: 탈것 + 탄 영웅의 잔상이 연달아(직업 대쉬의 잔상과 같은 때 · 색)
 			local rdm = state.rideDash and RideView.MOUNT[state.ride.rideId]
 			if rdm and rdm.dash and state.fx and state.ride.shownClip then
-				state.fx:rideTrail(state.rideDash, dt, rdm.dash, state.ride.rideId, state.ride.shownClip, state.ride.shownF, body.x, body.y, state.who, Sprite.frameAt(char, "idle", state.now, false), rx, ry, rs, state.dir, CLASSES.classes[state.who].tone)
+				state.fx:rideTrail(state.rideDash, dt, rdm.dash, state.ride.rideId, state.ride.shownClip, state.ride.shownF, body.x, body.y, state.who, Sprite.frameAt(char, "idle", state.now, false), rx, ry, rs, state.dir, Effects.dashTone(state.who))
 			end
 		end
 	end

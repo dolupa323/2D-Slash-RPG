@@ -964,6 +964,7 @@ function Hero.questDone(h, id: any)
 		Hero.slotAwaken(h)
 	end
 	local ups = Hero.gainXp(h, reward.xp)
+	Quests.start(h.quests, h.level) -- 이어 받는 줄(flow — 아르테의 숲 · 2026-12-25 S855): 다음 것을 그 자리에서. 보상의 경험치로 오른 레벨로 본다
 	return reward, ups
 end
 

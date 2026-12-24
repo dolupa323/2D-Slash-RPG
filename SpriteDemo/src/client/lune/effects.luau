@@ -9,6 +9,7 @@
 --   달 수정(무니) · 졸개 머리 위의 표식(리븐) · 몸 둘레를 도는 영혼(리퍼) · 머리 위의 힘 모으기 단계(액시온)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local COMBAT = require(ReplicatedStorage.shared.lune.data["combat.generated"])
+local CLASSES = require(ReplicatedStorage.shared.lune.data["classes.generated"])
 local pixelText = require(script.Parent.Parent.modules.ui.pixelText)
 local Sprite = require(script.Parent.sprite)
 local Kit = require(script.Parent.ui.kit)
@@ -40,6 +41,12 @@ for name, t in COMBAT.fx.tones do
 	if Effects.BIG[name] == nil then
 		Effects.BIG[name] = Effects.TONE[name].l -- 새 직업 색(fire — 2026-11-30 살라맨더 분홍 → 불색): 크리티컬 숫자 = 그 색의 밝은 색(전에는 mint · pink만 있어 색이 없었다)
 	end
+end
+
+-- 대쉬(직업 대쉬 · 탄 채 대쉬)의 잔상 · 속도선의 색: 따로 적힌 직업(아르테 = 검은 그림자 — 2026-12-25 S855)은 그 색, 아니면 직업 색
+function Effects.dashTone(who: string): string
+	local c = CLASSES.classes[who]
+	return c.dash or c.tone
 end
 
 -- layer = 게임 세계의 맨 위 층 · textLayer = 글씨의 층(화면 틀 — overlay) · heroLayer = 캐릭터들의 층(잔상은 캐릭터 뒤에 깔린다)

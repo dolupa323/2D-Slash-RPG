@@ -160,7 +160,7 @@ end
 do
 	local tool = EX.reroll.id
 	local g = Items.goods(tool)
-	expect(g ~= nil and g.tab == "use" and g.bound == true, "윤슬 조각 = 소비 탭(2026-12-16 S787 — 전에는 기타) · 경매장에 올리지 못한다")
+	expect(g ~= nil and g.tab == "use" and not g.bound, "윤슬 조각 = 소비 탭(2026-12-16 S787 — 전에는 기타) · 경매장에 올린다(2026-12-24 S855)")
 	local res, why = Bag.reroll(h, it.id)
 	eq(res, nil, "조각이 없으면 재설정하지 못한다")
 	eq(why, EX.words.noTool, "까닭 = 「윤슬 조각이 없다」")
@@ -460,3 +460,21 @@ do
 	end
 end
 shared.LUNE_NOEXTRA = true
+
+-- 교환(2026-12-24 S855 사용자 "그리고 윤슬조각 교환가능이 되어야해"): 상점 · 보스에서 얻은 윤슬 조각은 경매장 · 1대1 교환에 올린다.
+--  이벤트 · 쿠폰으로 받은 것(yunseul_nt)만 교환 불가 — 여러 계정에서 공짜로 받아 옮기지 못하게(경험치 쿠폰 bm_exp_nt와 같은 규칙). 재설정에는 둘 다 쓰이고 교환 불가부터 쓴다
+do
+	expect(Market.sellable({ item = "yunseul", n = 5 }) == true, "윤슬 조각은 경매장에 올라간다")
+	local ok, why = Market.sellable({ item = "yunseul_nt", n = 5 })
+	expect(ok == nil and why == Market.WHY.bound, "이벤트로 받은 윤슬 조각은 못 올린다")
+	eq(Market.boardOf(Market.pack({ item = "yunseul", n = 5 })), "u", "소비 장부에")
+	local h = Hero.new(9, "axion")
+	Bag.give(h, "yunseul", 2)
+	Bag.give(h, "yunseul_nt", 1)
+	local it = Items.make("ring", 150, 1, "axion")
+	Bag.add(h, it)
+	expect(Bag.reroll(h, it.id) ~= nil, "재설정했다")
+	expect(Bag.count(h, "yunseul_nt") == 0 and Bag.count(h, "yunseul") == 2, "교환 불가부터 쓴다")
+	expect(Bag.reroll(h, it.id) ~= nil and Bag.count(h, "yunseul") == 1, "그다음 교환 가능한 것")
+	expect(Bag.reroll(h, it.id) ~= nil and Bag.reroll(h, it.id) == nil, "다 쓰면 못 한다")
+end

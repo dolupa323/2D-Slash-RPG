@@ -413,6 +413,7 @@ return {
 			name = "아르테",
 			weapon = "마법 활",
 			tone = "violet",
+			dash = "bowdash",
 			role = "멀리서 쏜다 · 조작이 쉽다 · 평타 하나만 계속 쓴다 · 게이지 같은 장치가 없다",
 			old = "",
 			hidden = true,

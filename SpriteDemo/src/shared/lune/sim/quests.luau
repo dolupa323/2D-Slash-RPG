@@ -243,11 +243,13 @@ end
 
 -- 저절로 받는 퀘스트(자료의 auto) — 지금은 하나도 없다: 모든 퀘스트는 주는 주민에게 말을 걸어 받는다
 --  (사용자 2026-10-11: "퀘스트를 부여해주는 npc 랑 말을하고 퀘스트를 수락해야 퀘스트가 수락되고 … 정석적으로". 전에는 새 캐릭터의 「첫 기술」과 전직 퀘스트를 여기서 저절로 받았다.)
---  공방의 검사가 auto를 막는다. 이 함수는 빈 표를 돌려준다(부르는 곳들은 그대로 둔다)
+--  공방의 검사가 auto를 막는다.
+-- 이어 받는 줄(자료의 flow — 2026-12-25 S855 아르테의 숲: 사용자 "퀘스트 하나 마치고 다음 퀘스트 자동길찾기좀해라 자동수락이되던가"): 앞의 것을 끝냈으면 다음 것을 저절로 받는다.
+--  부르는 때 = 퀘스트를 돌려준 뒤(Hero.questDone) · 레벨이 올랐을 때 · 들어왔을 때. 줄의 첫 것(after가 없다)은 주는 사람에게서 받는다
 function Q.start(book, level: number): { string }
 	local got = {}
 	for _, def in D.list do
-		if def.auto and Q.state(book, level, def.id) == "open" then
+		if (def.auto or (def.flow and def.after and past(book, def.after))) and Q.state(book, level, def.id) == "open" then
 			if Q.accept(book, level, def.id) then
 				table.insert(got, def.id)
 			end

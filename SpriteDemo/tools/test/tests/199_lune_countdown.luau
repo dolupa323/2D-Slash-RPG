@@ -40,7 +40,7 @@ for i, r in D.rewards do
 	end
 end
 eq(want.ticket_star17, 1, "140제 17성 확정 강화권 하나")
-expect((want.yunseul or 0) >= 5, "윤슬 조각 몇 개")
+expect((want.yunseul_nt or 0) >= 5, "윤슬 조각 몇 개")
 expect(Items.goods("ticket_star17") ~= nil and Items.bound({ id = "ticket_star17" }) == true or Items.goods("ticket_star17").bound == true, "강화권은 경매장에 올리지 못한다")
 for _, k in D.big do
 	expect(k >= 1 and k <= D.days, "큰 칸의 번호")

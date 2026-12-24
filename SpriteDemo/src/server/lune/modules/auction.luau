@@ -377,7 +377,7 @@ function TradeLock.paid(s, row: any): boolean
 	end
 	local def = Items.goods(row.g)
 	-- (2026-11-11 사용자 결정 「모두 열기」: 설계 BM_RULES.market.paidPolicy가 true일 때만 막는다 — 지금 false)
-	return Cash.RULES.market ~= nil and Cash.RULES.market.paidPolicy == true and def ~= nil and def.paid == true and typeof(s.policy) == "table" and s.policy.IsPaidItemTradingAllowed == false
+	return Cash.RULES.market ~= nil and Cash.RULES.market.paidPolicy == true and def ~= nil and (def.paid == true or def.kind == "reroll") and typeof(s.policy) == "table" and s.policy.IsPaidItemTradingAllowed == false
 end
 function TradeLock.restricted(s): boolean
 	return typeof(s.policy) == "table" and s.policy.ArePaidRandomItemsRestricted == true

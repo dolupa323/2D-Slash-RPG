@@ -17,6 +17,7 @@ local Format = require(lune.ui.format)
 local Stage = require(script.Parent.stage)
 local Overlay = require(script.Parent.overlay)
 local Sprite = require(script.Parent.sprite)
+local SceneView = require(script.Parent.sceneView) -- (주민 그림 한 장 — npcImage · npcFit)
 local Ui = require(script.Parent.ui.ui)
 local Talk = require(script.Parent.ui.talk)
 local pixelText = require(script.Parent.Parent.modules.ui.pixelText)
@@ -173,6 +174,10 @@ local function npcArt(id: string)
 	return nil
 end
 View.npcArt = npcArt
+function View.npcName(id: string): string
+	local art = npcArt(id)
+	return art and art.name or ""
+end
 
 -- 장면을 튼다. w = 세계를 묻는 창구(shared/lune/cine.luau의 머리말) · world = 세계의 층(장면이 세운 것을 그 위에 놓는다)
 function View.play(def, w, world: Frame)
@@ -245,7 +250,8 @@ local function drawActor(s, key: string, a)
 			local art = npcArt(a.npc)
 			if art then
 				v.art = art
-				v.label = Stage.image(s.world, "Cine_" .. key, art.image, art.dw or art.nw, art.dh or art.nh)
+				v.npc = SceneView.npcImage(s.world, "Cine_" .. key, art.image, art.nw, art.nh, art.dw or art.nw) -- (맵의 주민과 같은 크기 — 한 점 = 정수 화소: 2026-12-25 S855)
+				v.label = v.npc.label
 				v.label.ZIndex = 4
 			end
 		end
@@ -280,7 +286,8 @@ local function drawActor(s, key: string, a)
 		else
 			v.label.ImageRectOffset, v.label.ImageRectSize = Vector2.new(x + art.nw, y), Vector2.new(-art.nw, art.nh)
 		end
-		v.label.Position = UDim2.fromOffset(math.floor(a.x - (art.dw or art.nw) / 2 + 0.5), a.y - (art.dh or art.nh))
+		SceneView.npcFit(v.npc)
+		v.label.Position = UDim2.fromOffset(math.floor(a.x + 0.5), a.y)
 		v.label.ImageTransparency = 1 - (a.alpha or 1)
 		v.label.Visible = not a.hidden
 	end

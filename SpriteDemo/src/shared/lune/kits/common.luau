@@ -29,7 +29,7 @@ function Common.dash(id: string, clip: string, to: number, speed: number, dist: 
 				start = function(g)
 					g.move(speed, time)
 					local S = DASHFX.streak
-					g.fx.streaks(g.x, g.y - S.up, math.floor(S.base + speed / S.perSpeed + 0.5), g.dir, g.tone, { len = S.len + speed / S.lenPerSpeed })
+					g.fx.streaks(g.x, g.y - S.up, math.floor(S.base + speed / S.perSpeed + 0.5), g.dir, g.dashTone or g.tone, { len = S.len + speed / S.lenPerSpeed })
 				end,
 			},
 		},

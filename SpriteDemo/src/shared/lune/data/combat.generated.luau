@@ -5068,7 +5068,7 @@ return {
 			body = { 40, 60 },
 			lift = 0,
 			bare = true,
-			atk = { fps = 14, frame = 4, reach = 10, up = 10, cd = 9, mul = 0, windup = 0.2857, time = 0.6429 },
+			atk = { fps = 14, frame = 3, reach = 10, up = 10, cd = 9, mul = 0, windup = 0.2143, time = 0.5714 },
 		},
 		leaftanuki = {
 			name = "낙엽 너구리",
@@ -7171,6 +7171,12 @@ return {
 				l = { 220, 200, 245 },
 				w = { 255, 255, 255 },
 				d = { 122, 79, 184 },
+			},
+			bowdash = {
+				n = { 27, 16, 48 },
+				l = { 74, 45, 120 },
+				w = { 255, 255, 255 },
+				d = { 18, 11, 34 },
 			},
 		},
 		dash = {

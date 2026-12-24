@@ -123,9 +123,9 @@ function ChairView:setWho(roster: any)
 	-- 놓아 둔 의자(S831): 자리마다 앉은 사람을 사람 목록에서 읽는다(chair = { on = 그 의자의 열쇠, k = 자리 })
 	for key, p in self.placed do
 		local s = {}
-		local board = BY[p.id].board == true
-		if board then
-			p.info = nil -- 전광판은 앉은 사람의 값(2026-12-23 S848) — 아무도 없으면 꺼져 있다
+		local live = BY[p.id].board == true or BY[p.id].comic == true
+		if live then
+			p.info = nil -- 전광판 · 만화 액자는 앉은 사람의 것(2026-12-23 S848 · 액자의 대사는 2026-12-24 S855) — 아무도 없으면 비어 있다
 		end
 		for k = 1, #BY[p.id].seats do
 			s[k] = 0
@@ -134,8 +134,8 @@ function ChairView:setWho(roster: any)
 			local c = w.chair
 			if typeof(c) == "table" and c.on == key and typeof(c.k) == "number" and s[c.k] == 0 then
 				s[c.k] = w.id
-				if board and typeof(c.info) == "table" then
-					p.info = c.info
+				if live and typeof(c.info) == "table" then
+					p.info = { lv = c.info.lv, cp = c.info.cp, say = c.info.say, name = w.name } -- (name = 앉은 사람 — 전광판의 첫 줄: S855)
 				end
 			end
 		end
@@ -259,7 +259,12 @@ local function linesOf(self, v, q, c)
 	end
 	local w = math.max(8, Overlay.len(box[3] - box[1] + 1))
 	v.lines = {}
-	if q.board then
+	if q.board and c.placed then
+		-- 길드 하우스에 놓아 둔 전광판(2026-12-24 S855 사용자 "전투력,이름표기 의자 길드하우스에 배치하면 앉은사람의 전투력이랑 이름이 나와야한다"): 이름 · 레벨 · 전투력 세 줄
+		for i = 1, 3 do
+			v.lines[i] = { label = Ui.text(self.over, "", 0, 0, w, { align = "center", color = BOARD_INK, raw = i == 1 }) } -- (raw: 이름은 옮기지 않는다)
+		end
+	elseif q.board then
 		v.lines[1] = { label = Ui.text(self.over, "", 0, 0, w, { align = "center", color = BOARD_INK }), dy = 0 }
 		v.lines[2] = { label = Ui.text(self.over, "", 0, 0, w, { align = "center", color = BOARD_INK }), dy = 1 }
 	else
@@ -278,7 +283,13 @@ local function placeText(self, v, q, c, show: boolean)
 	local info = if typeof(c.info) == "table" then c.info else {}
 	local texts
 	if q.board and c.placed and not c.info then
-		texts = { "", "" } -- (놓아 둔 전광판에 아무도 앉지 않았다)
+		texts = { "", "", "" } -- (놓아 둔 전광판에 아무도 앉지 않았다)
+	elseif q.board and c.placed then
+		texts = {
+			if typeof(info.name) == "string" then info.name else "",
+			F.fill(W.board, { lv = tostring(tonumber(info.lv) or 1) }),
+			F.fill(W.boardCp, { cp = F.comma(tonumber(info.cp) or 0) }),
+		}
 	elseif q.board then
 		texts = {
 			F.fill(W.board, { lv = tostring(tonumber(info.lv) or 1) }),
@@ -327,18 +338,22 @@ function ChairView:update(now: number, zOf: (any) -> number?, hideText: boolean?
 			end
 			continue
 		end
-		local lo, hi = math.huge, -math.huge
+		local lo, hi, mine = math.huge, -math.huge, false
 		for _, uid in c.s do
 			local z = if uid ~= 0 and uid ~= nil then zOf(uid) else nil
 			if z then
 				lo, hi = math.min(lo, z), math.max(hi, z)
+				mine = mine or uid == self.myId
 			end
 		end
+		-- 2026-12-24 S855(디스코드 「만화 액자 버그」 "본인 화면 기준 캐릭터가 안보여요"): 전에는 빈 의자 · 남의 의자를 「다른 사람의 층」에 그려 내 캐릭터(3)보다 앞에 왔다 →
+		--  판이 큰 만화 액자 곁에 서면 내 캐릭터가 통째로 가려졌다. 이제 내가 앉은 의자가 아니면 모든 사람의 뒤(0)에 그린다 · 빈 의자는 앞판도 뒤에
 		if lo == math.huge then
-			lo, hi = 7, 7 -- (주인을 아직 그리지 않았다 — 다른 사람의 첫 띠)
+			hi = -1
 		end
-		if v.sprite.label.ZIndex ~= lo - 1 then
-			v.sprite.label.ZIndex = lo - 1
+		local back = if mine then lo - 1 else 0
+		if v.sprite.label.ZIndex ~= back then
+			v.sprite.label.ZIndex = back
 		end
 		local f = frameOf(q, now)
 		local d = if c.d == -1 then -1 else 1

@@ -282,7 +282,7 @@ return {
 				name = "마지막 덕담",
 				give = {
 					{ k = "item", id = "etc_yeop", n = 300 },
-					{ k = "item", id = "yunseul", n = 3 },
+					{ k = "item", id = "yunseul_nt", n = 3 },
 				},
 			},
 		},

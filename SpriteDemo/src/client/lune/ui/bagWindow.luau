@@ -60,12 +60,16 @@ local BagWindow = { side = "right" } -- 가방은 늘 오른쪽에 뜬다(같이
 
 -- 윤슬 조각(2026-11-07 — 장비 추가 옵션의 재설정 · 공방 items.js EXTRA): 장비 상세의 단추 둘 — 「옵션 재설정」(조각이 있을 때 · 부서진 것은 안 된다) · 「확률 보기」(늘 — 로블록스 규정: 쓰기 전에 확률을 본다)
 BagWindow.TOOL = Items.EXTRA.reroll and Items.EXTRA.reroll.id or nil
+-- 윤슬 조각인가(교환 가능한 것 · 이벤트로 받은 교환 불가 쌍둥이 — 2026-12-24 S855)
+function BagWindow.isTool(id: any): boolean
+	return BagWindow.TOOL ~= nil and typeof(id) == "string" and table.find(Items.useOrder(BagWindow.TOOL), id) ~= nil
+end
 function BagWindow.rerollButtons(bag, it, button, onReroll: () -> ())
 	local EW = Items.EXTRA.words
 	if not EW or not BagWindow.TOOL then
 		return
 	end
-	local have = Bag.countIn(bag, BagWindow.TOOL)
+	local have = Bag.countUse(bag, BagWindow.TOOL) -- (이벤트로 받은 교환 불가 조각까지 — 2026-12-24 S855)
 	if have > 0 and not it.broken then
 		button(EW.reroll, function() -- 큐브 창(2026-11-10 — 메이플 큐브처럼 BEFORE · AFTER를 고른다 · 그 전: 묻고 바로 바꿨다)
 			local _ = onReroll
@@ -284,7 +288,7 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 	end
 	local function use(entry)
 		local g = Items.goods(entry.item)
-		if entry.item ~= nil and entry.item == BagWindow.TOOL then
+		if entry.item ~= nil and BagWindow.isTool(entry.item) then
 			view.startPick() -- 윤슬 조각(2026-12-16 S786 — S787부터 소비 탭): 들고 장비를 누른다(메이플 환생의 불꽃처럼)
 			return
 		elseif g and g.kind == "bmRename" and ctx.openRename then
@@ -478,7 +482,7 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 			end
 			local from, tabKey = i, key()
 			local moved = false
-			ctx.quick.press(if tabKey == "use" and it.item ~= BagWindow.TOOL then it.item elseif tabKey == "cash" then it.ride else nil, nil, input, { -- (윤슬 조각은 퀵슬롯에 놓지 않는다 — S787)
+			ctx.quick.press(if tabKey == "use" and not BagWindow.isTool(it.item) then it.item elseif tabKey == "cash" then it.ride else nil, nil, input, { -- (윤슬 조각은 퀵슬롯에 놓지 않는다 — S787)
 				icon = ItemCell.icon(it),
 				size = S,
 				hold = HOLD, -- 스마트폰: 잠깐 누르고 있다가 밀어야 끈다(그 전에 밀면 스크롤)
@@ -1257,7 +1261,7 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 					button(WORDS.use, function()
 						use(entry) -- (윤슬 조각 = 든다 — S786 · S787)
 					end, true, def.lv ~= false and me.level < def.lv)
-					if entry.item ~= BagWindow.TOOL then -- (윤슬 조각은 퀵슬롯에 놓지 않는다 — 들고 장비를 눌러야 쓰인다 · S787)
+					if not BagWindow.isTool(entry.item) then -- (윤슬 조각은 퀵슬롯에 놓지 않는다 — 들고 장비를 눌러야 쓰인다 · S787)
 						button(WORDS.quick, function()
 							ctx.quick.pick(entry.item) -- 퀵슬롯(스마트폰: 칸 단추)이 반짝인다 — 놓을 칸을 누른다
 						end)
