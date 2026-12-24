@@ -427,11 +427,11 @@ do
 	fx:endShot(1)
 	fx:endShot(2)
 	expect(fx.shots[1] == nil and fx.shots[2] == nil, "끝난 화살은 지운다")
-	-- 레벨 업 효과(2026-12-10 S703 — client/lune/cast.luau Cast:levelUp): 빛의 뿔 한 그림(몸 뒤) · 1.2초 · 영웅을 따라간다(follow) — 2026-12-25 S855
+	-- 레벨 업 효과(2026-12-10 S703 — client/lune/cast.luau Cast:levelUp): 떠오르는 달 한 그림(몸 뒤) · 1.2초 · 영웅을 따라간다(follow) — 2026-12-25 S856
 	do
 		local lv = Effects.new({}, {}, {})
 		local hero = { x = 100, y = 200 }
-		local rb = lv:play("pfx_levelhorns", "play", hero.x, hero.y, 1, { back = true, follow = hero })
+		local rb = lv:play("pfx_levelmoon", "play", hero.x, hero.y, 1, { back = true, follow = hero })
 		expect(rb ~= nil, "레벨 업의 그림을 튼다")
 		if rb then
 			expect(rb.life > 1 and rb.life < 1.4, ("레벨 업은 1.2초쯤(%.2f)"):format(rb.life))

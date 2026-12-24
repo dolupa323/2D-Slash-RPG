@@ -757,11 +757,11 @@ function Cast:chargeUp(a, lv: number, full: boolean?)
 	end
 end
 
--- 레벨이 올랐다(2026-12-25 S855 — 사용자 "레벨업 이펙트 우리게임이랑 전혀어울리지않아 바꿔야해"): 땅에서 빛의 뿔 한 쌍이 솟아 머리 위에서 만날 듯 휘고, 희어졌다가 조각나 흩어진다(1.2초).
---  영웅들의 작은 뿔과 같은 모양 · 스킬 이펙트처럼 굵고 평평한 면(민트 · 연민트 · 흰 · 금). 그 전 = pixelfx의 가는 빛기둥 · 고리 · 금색 「LEVEL UP!」 글자(3초 — 2026-12-10 S703).
---  그림 = 공방 concept/levelup(raw_lv2 · raw_lv2b → take.py → horns_strip.png). 몸들의 층 맨 아래에 놓여 영웅을 따라간다(몬스터 · 사람을 가리지 않는다). 레벨의 숫자는 위쪽 가운데의 알림이 보인다
+-- 레벨이 올랐다(2026-12-25 S856 — 사용자 "레벨업 떠오르는 달로 하고" · 시안 셋 가운데 1번): 몸 뒤의 땅에서 초승달이 떠올라 보름달로 차오르고, 희어졌다가 금이 가 조각나 흩어진다(1.2초).
+--  스킬 이펙트처럼 굵고 평평한 면(연민트 · 흰 · 금). 그 전 = 금색 빛기둥 · 「LEVEL UP!」 글자(S703 "우리게임이랑 전혀어울리지않아") → 빛의 뿔(S855).
+--  그림 = 공방 concept/levelup(raw_lv1 · 1b · 1c → moon_fit.py → take_moon.py). 몸들의 층 맨 아래에 놓여 영웅을 따라간다(몬스터 · 사람을 가리지 않는다). 레벨의 숫자는 위쪽 가운데의 알림이 보인다
 function Cast:levelUp(a)
-	self.effects:play("pfx_levelhorns", "play", a.x, a.y, 1, { back = true, follow = a })
+	self.effects:play("pfx_levelmoon", "play", a.x, a.y, 1, { back = true, follow = a })
 end
 
 -- 사냥터 정예가 나왔다(2026-10-18 — 시험 탭의 spawnElite와 같다): 그 자리에서 분홍 기운이 솟고 고리가 퍼지며 불티가 오른다

@@ -11574,5 +11574,6 @@ return {
 		["(고목 할아버지가 둘을 찾아왔다.)"] = "(Grandpa Gomok comes to find you both.)",
 		["(며칠 뒤, 옹이가 헐떡이며 찾아왔다.)"] = "(Days later, Ongi arrives out of breath.)",
 		["(집 앞에 민들레가 서 있었다.)"] = "(Mindeulle is standing by the house.)",
+		["레벨 업 — 떠오르는 달"] = "Level Up - Rising Moon",
 	},
 }

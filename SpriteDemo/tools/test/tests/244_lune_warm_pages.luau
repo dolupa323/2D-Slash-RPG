@@ -221,12 +221,12 @@ end)
 runTest("레벨 업 효과의 판 — 시작할 때 늘 쥔다", function()
 	local Preload = req("Client/lune/preload")
 	local Warm, Sprite = req("Client/lune/warm"), req("Client/lune/sprite")
-	expect(CHARS.chars.pfx_levelup == nil and CHARS.chars.pfx_levelup_back == nil, "옛 「LEVEL UP!」 글자 그림은 뺐다(2026-12-25 S855)")
-	for _, name in { "pfx_levelhorns" } do
+	expect(CHARS.chars.pfx_levelup == nil and CHARS.chars.pfx_levelup_back == nil and CHARS.chars.pfx_levelhorns == nil, "옛 「LEVEL UP!」 글자 그림은 뺐다(2026-12-25 S855)")
+	for _, name in { "pfx_levelmoon" } do
 		local c = CHARS.chars[name]
 		expect(c ~= nil and c.clips.play ~= nil, name .. "이 그림판에 있다")
 		if c then
-			expect(#c.clips.play.frames == 14 and c.clips.play.fps == 12, ("%s: %d장 · 1초에 %d장(1.2초)"):format(name, #c.clips.play.frames, c.clips.play.fps))
+			expect(#c.clips.play.frames == 17 and c.clips.play.fps == 14, ("%s: %d장 · 1초에 %d장(1.2초)"):format(name, #c.clips.play.frames, c.clips.play.fps))
 		end
 	end
 	local pages = Preload.commonPages()
@@ -235,7 +235,7 @@ runTest("레벨 업 효과의 판 — 시작할 때 늘 쥔다", function()
 	for _, id in pages do
 		has[id] = true
 	end
-	for _, name in { "pfx_levelhorns" } do
+	for _, name in { "pfx_levelmoon" } do
 		for _, id in Sprite.pagesOf(name) do
 			expect(has[id] == true, name .. "의 판을 미리 받는다")
 		end
