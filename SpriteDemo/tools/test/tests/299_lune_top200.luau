@@ -9,6 +9,7 @@
 --   ④ 다른 서버의 소식을 놓쳐도 CAP_REREAD초마다 다시 읽는다(석상 · 칭호 · 보상이 맞게)
 --   ⑤ 1 ~ 3번째의 계정에 라이딩 · 의자(free = top200) — 기록의 캐릭터가 아닌 다른 캐릭터로 들어와도 · 이미 가진 것은 다시 넣지 않는다 · 4 · 5번째와 기록 밖은 없다
 --   ⑥ 상한이 올라도(LEVEL_CAP 250) Lv.200에 오른 때(capAt)는 지워지지 않고 · 200인 캐릭터가 기록에 적히고 · 기록 · 석상은 그대로
+--   ⑧ 1 ~ 10번째의 계정에 펫 하나(free = top200_pet — 2026-12-24 S854 사용자 "랭킹 200찍는 1~10등까지 별개로 보상하나더주려고 그리핀 미니미 버전으로 펫만들어서줄거야") · 열하나째는 기록도 펫도 없다
 --   ⑦ 석상 다섯 줄(World.statue200Rows — 기록의 차례 · 지금 이름 · 빈 자리는 false) · 레벨 판의 「Rank」 응답에 statues200
 local TICK = 1 / 20
 local N = req("ReplicatedStorage/shared/lune/config/numbers")
@@ -17,6 +18,17 @@ local Hero = req("ReplicatedStorage/shared/lune/sim/hero")
 local Cash = req("ReplicatedStorage/shared/lune/sim/cash")
 local ChairData = req("ReplicatedStorage/shared/lune/data/chair.generated")
 
+-- ⑧의 펫(그림이 아직 없으면 시험용으로 하나 넣는다)
+local PET = nil
+for id, def in Cash.PET do
+	if def.free == "top200_pet" then
+		PET = id
+	end
+end
+if not PET then
+	PET = "pet_test_top200"
+	Cash.PET[PET] = { id = PET, name = "시험 펫", free = "top200_pet" }
+end
 local handlers, sent = {}, {}
 MOCK("ReplicatedStorage/shared/lune/net/net", {
 	FireClient = function(name, player, ...)
@@ -162,10 +174,13 @@ local function metals(acct): string
 	end
 	return out
 end
-eq(#CashServer.CAP_GIFTS, 3, "보상(라이딩 · 의자)은 1 ~ 3번째")
-eq(table.concat(CashServer.CAP_GIFTS[1], ","), "top200,top200_2,top200_3", "1등 = 금 · 은 · 동")
-eq(table.concat(CashServer.CAP_GIFTS[2], ","), "top200_2,top200_3", "2등 = 은 · 동")
-eq(table.concat(CashServer.CAP_GIFTS[3], ","), "top200_3", "3등 = 동")
+eq(#CashServer.CAP_GIFTS, 10, "보상은 1 ~ 10번째(펫 — 2026-12-24 S854)")
+for rank = 4, 10 do
+	eq(table.concat(CashServer.CAP_GIFTS[rank], ","), "top200_pet", rank .. "등 = 펫만")
+end
+eq(table.concat(CashServer.CAP_GIFTS[1], ","), "top200,top200_2,top200_3,top200_pet", "1등 = 금 · 은 · 동 + 펫")
+eq(table.concat(CashServer.CAP_GIFTS[2], ","), "top200_2,top200_3,top200_pet", "2등 = 은 · 동 + 펫")
+eq(table.concat(CashServer.CAP_GIFTS[3], ","), "top200_3,top200_pet", "3등 = 동 + 펫")
 
 -- 다른 사람이 늘 한 명 있다(이 서버가 빈 적이 없다 — 나간 후보를 적는 1초의 일은 누가 있든 돈다)
 local pLow = join(9300, "지나가는이", "axion", 30, nil)
@@ -222,10 +237,11 @@ table.insert(capDisk, { key = "c7005_9", name = "다른서버다섯째", class =
 eq(#TitleServer.cap(), 4, "아직 모른다")
 run(TitleServer.CAP_REREAD + 2)
 eq(namesOf(TitleServer.cap()), "다른서버첫째,일찍닿음,바로나감,저장실패,다른서버다섯째", "다시 읽어 다섯 모두 안다")
--- 다 찼다: 그 뒤에 닿은 사람은 적히지 않는다
+-- 여섯째부터 열째까지: 기록에는 적히지만 칭호 · 라이딩 · 의자는 없다(펫은 아래 ⑧)
 local p6, s6 = join(9306, "여섯째", "axion", N.TOP_LEVEL, 600)
 run(4)
-eq(#capDisk, 5, "다섯이 차면 더 적지 않는다")
+eq(#capDisk, 6, "여섯째도 기록에 적힌다")
+eq(newsOf("여섯째"), 1, "여섯째도 모두에게 한 번 알린다")
 eq(capTitles(s6.hero), "", "여섯째는 칭호가 없다")
 eq(metals(s6.acct), "", "여섯째는 라이딩 · 의자가 없다")
 
@@ -260,6 +276,37 @@ expect(not s1.acct.bm.mounts[MID[2]] and not s1.acct.bm.mounts[MID[3]], "(쿠폰
 run(1.5)
 eq(metals(s1.acct), "은동", "다시 들어온다(누락 없음 — 은 · 동)")
 
+-- ⑧ 펫: 첫째 ~ 여섯째의 계정에 하나씩 · 기록에 다섯이 더 있어도 열에서 멈춘다
+for _, q in { { s7, "첫째" }, { s1, "둘째" }, { s2b, "셋째" }, { s3, "넷째" }, { s8, "다섯째" }, { s6, "여섯째" } } do
+	expect(q[1].acct.bm.pets[PET] == true, q[2] .. "의 계정에 펫이 있다")
+end
+eq(Cash.petsOut(s6.acct.bm)[1], PET, "꺼내 둔 펫이 없었으면 바로 꺼내진다")
+expect(not World.session(pLow).acct.bm.pets[PET], "기록 밖은 펫이 없다")
+local told = 0
+for _, m in sent do
+	if m.name == "CashGot" and m.player == p6 and m.args[1] == PET then
+		told += 1
+	end
+end
+eq(told, 1, "받았다고 한 번 알린다")
+s6.acct.bm.petsOut, s6.acct.bm.petOut = {}, false
+run(2)
+eq(#Cash.petsOut(s6.acct.bm), 0, "넣어 둔 펫을 다시 꺼내지 않는다(이미 가진 것)")
+local rest = {}
+for i = 7, 11 do
+	local p, s = join(9306 + i, "늦은" .. ({ [7] = "일곱", [8] = "여덟", [9] = "아홉", [10] = "열", [11] = "열하나" })[i], "axion", N.TOP_LEVEL, 600 + i)
+	run(4)
+	rest[i] = { p, s }
+end
+eq(#capDisk, 10, "열이 차면 더 적지 않는다")
+for i = 7, 10 do
+	expect(rest[i][2].acct.bm.pets[PET] == true and capTitles(rest[i][2].hero) == "" and metals(rest[i][2].acct) == "", i .. "번째: 펫만(칭호 · 라이딩 · 의자 없음)")
+end
+expect(not rest[11][2].acct.bm.pets[PET] and newsOf("늦은열하나") == 0, "열하나째는 아무것도 없다")
+for i = 7, 11 do
+	World.removePlayer(rest[i][1])
+end
+
 -- ⑦ 석상 다섯 줄: 기록의 차례 · 지금 이름(이름 바꾸기) · 직업
 infoNames["c7001_9"] = "새이름첫째"
 local rows = World.statue200Rows()
@@ -283,7 +330,7 @@ Hero.gainXp(h2, 10)
 expect(h2.level == 200 and typeof(h2.capAt) == "number", "199 → 200에 오르면 그때를 적는다(상한 250)")
 local rows2 = World.statue200Rows()
 eq(rows2[1].name .. "," .. rows2[5].name, "새이름첫째,다른서버다섯째", "석상은 그대로")
-eq(#capDisk, 5, "기록도 그대로")
+eq(#capDisk, 10, "기록도 그대로")
 N.LEVEL_CAP = cap0
 
 for _, p in { pLow, p1, p2b, p3, p6, p7, p8 } do

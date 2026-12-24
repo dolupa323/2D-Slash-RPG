@@ -426,7 +426,8 @@ end
 --  Lv.200에 오른 차례로 다섯 사람이 세계 기록(capThree)에 적힌다 · n번째 = cap<n>(rule cap · rank n) 하나만 · 여섯째부터 없음 · Lv.199는 없음
 --  새로 적힐 때마다 이 서버의 모두에게 「FirstMax」(level 200 · rank) · 다른 서버로 소식(LuneCapNews) — 한 사람에 한 번씩
 do
-	eq(Titles.CAPN, 5, "다섯 사람")
+	eq(Titles.CAPN, 5, "칭호는 다섯 사람")
+	eq(Titles.CAPREC, 10, "기록은 열 사람(2026-12-24 S854 — 펫)")
 	local want = { "정점의 계승자", "만월 너머의 계승자", "황혼을 넘은 계승자", "새벽별의 계승자", "별무리의 계승자" }
 	local names = {}
 	for n = 1, 5 do
@@ -483,7 +484,7 @@ do
 	run(6)
 	local keys = {}
 	for _, r in capDisk do table.insert(keys, r.name) end
-	eq(table.concat(keys, ","), "이백첫째,이백둘째,이백셋째,이백넷째,이백다섯째", "기록 = 닿은 차례로 다섯(여섯째 · Lv.199는 없다)")
+	eq(table.concat(keys, ","), "이백첫째,이백둘째,이백셋째,이백넷째,이백다섯째,이백여섯째", "기록 = 닿은 차례로(여섯째도 — 열 사람까지 · Lv.199는 없다)")
 	expect(only(sb.hero, 2), "둘째는 cap2 하나만")
 	expect(only(sc.hero, 3), "셋째는 cap3 하나만")
 	expect(only(sd.hero, 4), "넷째는 cap4 하나만")
@@ -495,9 +496,9 @@ do
 	local ranks = {}
 	for _, n in nb do table.insert(ranks, n.rank) end
 	table.sort(ranks)
-	eq(table.concat(ranks, ","), "1,2,3,4,5", "알림은 다섯 사람에 한 번씩(차례가 붙는다)")
+	eq(table.concat(ranks, ","), "1,2,3,4,5,6", "알림은 기록된 사람마다 한 번씩(차례가 붙는다)")
 	run(5)
-	eq(#newsTo(pa), 5, "그 뒤로 다시 알리지 않는다")
+	eq(#newsTo(pa), 6, "그 뒤로 다시 알리지 않는다")
 	for _, p in { pa, pb, pc, pd, pe5, pf, pe } do
 		World.removePlayer(p)
 	end

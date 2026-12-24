@@ -82,6 +82,7 @@ local busy, failAt = false, -math.huge
 --  세계 기록 capThree(store.luau — 열쇠 이름은 그대로): [n] = n번째로 Lv.200(N.TOP_LEVEL — 상한이 올라도 200)에 오른 캐릭터.
 --  n번째 = rule cap · rank n의 칭호(다섯 모두 다른 글) · 1 ~ 3번째 = 라이딩 · 의자(cash.luau CashServer.capGift) · 마을의 Lv.200 석상(rankSync.luau statue200Rows) · [1] = 레벨 판 1위 고정(world.luau).
 --  한 번 적힌 차례는 바뀌지 않는다(뒤에 붙이기만 — store.luau rankedAdd append). 새로 적히면 그때 한 번만 모든 서버에 축하 알림(MessagingService CAP_TOPIC)
+--  2026-12-24 S854 사용자 "랭킹 200찍는 1~10등까지 별개로 보상하나더주려고": 기록은 열 사람까지(Titles.CAPREC) — 칭호 · 석상은 앞의 다섯 · 라이딩과 의자는 앞의 셋 그대로 · 펫(cash.luau CAP_GIFTS의 top200_pet)은 열 사람
 local cap = nil
 local capBusy, capFailAt, capReadAt = false, -math.huge, 0
 local capDeliver: (any) -> () = function() end
@@ -217,7 +218,7 @@ function TitleServer.capTick(now: number)
 		end
 		return
 	end
-	if #cap < Titles.CAPN and now - capReadAt >= TitleServer.CAP_REREAD then
+	if #cap < Titles.CAPREC and now - capReadAt >= TitleServer.CAP_REREAD then
 		capReadAt = now
 		loadCap()
 	end
@@ -226,7 +227,7 @@ function TitleServer.capTick(now: number)
 	end
 	local best, bw = nil, nil
 	for k, cw in capWant do
-		if has(cap, k) or #cap >= Titles.CAPN then
+		if has(cap, k) or #cap >= Titles.CAPREC then
 			capWant[k] = nil -- 이미 적혔다 · 다 찼다
 		else
 			local a, b = cw.rec.at or math.huge, if best then best.at or math.huge else math.huge
@@ -241,7 +242,7 @@ function TitleServer.capTick(now: number)
 	local rec = best
 	capBusy = true
 	task.spawn(function()
-		local ok, list, added = pcall(Store.capThreeAdd, rec, Titles.CAPN)
+		local ok, list, added = pcall(Store.capThreeAdd, rec, Titles.CAPREC)
 		capBusy = false
 		if ok and typeof(list) == "table" then
 			if cap == nil or #list >= #cap then

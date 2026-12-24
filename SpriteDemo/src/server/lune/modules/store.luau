@@ -803,9 +803,9 @@ end
 function Store.capThreeGet(): any
 	return rankedGet("capThree")
 end
--- (열쇠 이름은 capThree 그대로 — 2026-12-18 S804부터 다섯 사람 · 뒤에 붙이기만)
+-- (열쇠 이름은 capThree 그대로 — 2026-12-18 S804부터 다섯 사람 · 2026-12-24 S854부터 열 사람 · 뒤에 붙이기만)
 function Store.capThreeAdd(rec, cap: number): any
-	return rankedAdd("capThree", rec, cap, "Lv.200 다섯 사람", true)
+	return rankedAdd("capThree", rec, cap, "Lv.200 열 사람", true)
 end
 
 -- 보스의 출현 시각(2026-11-05 — server modules/reveal.luau): 열쇠 reveal_<보스> = { at }. 없을 때만 적는다(이 판으로 처음 켜진 서버) — 돌려주는 것 = 저장소의 시각(적지 못했으면 nil)

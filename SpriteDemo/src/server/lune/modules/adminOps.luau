@@ -722,8 +722,18 @@ local function onAdmin(player, what: string, a: any, b: any, c: any)
 		end
 		local c = s.acct.bm
 		local n = 0
-		local mounts, chairs = CashServer.rankGifts()
+		local mounts, chairs, pets = CashServer.rankGifts()
 		c.chairs = c.chairs or {}
+		for _, id in pets do -- Lv.200 1 ~ 10등의 펫(2026-12-24 S854)
+			if a == "give" and not c.pets[id] then
+				c.pets[id] = true
+				n += 1
+			elseif a == "take" and c.pets[id] then
+				c.pets[id] = nil
+				Cash.petRemove(c, id) -- (꺼내 두었으면 넣는다)
+				n += 1
+			end
+		end
 		for _, id in chairs do
 			if a == "give" and not c.chairs[id] then
 				c.chairs[id] = true
