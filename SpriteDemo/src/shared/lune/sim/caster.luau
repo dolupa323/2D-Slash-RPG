@@ -1333,7 +1333,15 @@ function Caster:sub(h: number)
 		if wall then
 			if room.scene then
 				local cx, cy = floor(p.x / G.TILE), floor(p.y / G.TILE)
-				wall = Physics.cell(room.scene, cx, cy) == "#" and not (p.step and Physics.cell(room.scene, cx, cy - 1) ~= "#") -- (step = 한 칸 높이의 단은 넘어간다 — 궁수의 화살: 2026-12-24 S851)
+				wall = Physics.cell(room.scene, cx, cy) == "#"
+				if wall and p.step then -- 낮은 단은 넘어간다(궁수의 화살 — 2026-12-24 S851): step = 넘어가는 높이를 칸 수로 돌려주는 함수(앞에 맞을 적이 있나에 따라 — 2026-12-25 S860)
+					for k = 1, p.step() do
+						if Physics.cell(room.scene, cx, cy - k) ~= "#" then
+							wall = false
+							break
+						end
+					end
+				end
 			else
 				wall = self.dry and a.floor ~= nil and p.y >= a.floor
 			end

@@ -59,6 +59,89 @@ local function mxOf(m): number
 	return m.aimX or m.x
 end
 
+-- ---- 화살의 맞는 높이(평타 · 폭풍 속사 — 2026-12-25 S860 사용자: "아르테 평타기 공격들 y축 판정이 너무 안좋아") ----
+--  전에는 화살이 발에서 12점 위로 날며 위아래 6점(폭풍 속사는 5점)만 맞았다: 한 칸 아래 · 두 칸 위의 적 · 뛰어서 쏠 때 발밑의 적을 놓쳤다
+--  (사냥터 173곳에서 두 칸 안의 적 가운데 83% — 다른 직업의 1차는 95%). 이제 쏜 사람의 발에서 위로 up · 아래로 down까지 맞는다. 피해 · 앞으로 닿는 거리 · 꿰뚫는 수는 그대로.
+--   air = 뛰어서 쏘면 발밑의 땅까지 더 아래로(한 번 뛴 높이 57점 — 그 위는 60점까지) · step = 그 높이 안에 맞을 적이 앞에 있으면 넘어가는 단의 높이(칸 — 없으면 전처럼 한 칸)
+--  숫자는 제가 정한 것.
+local BAND = { up = 48, down = 20, air = 60, step = 3, slope = 0.6 } -- slope = 그림이 오르내리는 가장 큰 기울기
+local function bandOf(g): (number, number) -- 맞는 높이의 맨 위 · 맨 아래(게임 세계의 y)
+	return g.y - BAND.up, g.y + BAND.down + math.clamp(g.floorY - g.y, 0, BAND.air)
+end
+local function spanOf(m): (number, number) -- 그 적의 몸의 맨 위 · 맨 아래(부위가 있는 보스는 그 부위)
+	local pb = m.hitBox or m.partBox
+	if pb then
+		return m.y - pb[4], m.y - pb[3]
+	end
+	local def = m.def
+	local b, foot = def and def.body, m.y - ((def and def.lift or 0) + (m.alt or 0))
+	return foot - (if b then b[2] elseif def and def.boss then 26 else 12), foot
+end
+-- 화살 p의 앞에서 가장 가까운, 아직 이 화살에 맞지 않은 적(맞는 높이 y0 ~ y1 안 · 남은 거리 안)
+local function nextOf(g, p, y0: number, y1: number)
+	local best, bd = nil, (p.life - p.t) * abs(p.vx) + 10
+	for _, m in g.mobs() do
+		if p.hitSet[m] == nil and m.hitBox ~= false then
+			local d = (mxOf(m) - p.x) * p.dir
+			if d >= -6 and d <= bd then
+				local top, bottom = spanOf(m)
+				if bottom >= y0 and top <= y1 then
+					best, bd = m, d
+				end
+			end
+		end
+	end
+	return best
+end
+-- 화살의 그림(높이 y)이 그 적의 몸 안쪽(위아래 끝에서 10점)으로 들어가려면 옮겨야 하는 만큼. foot = 쏜 사람의 발: 같은 땅의 적은 6점까지는 옮기지 않는다(그림이 전과 같다)
+local function needOf(m, y: number, foot: number): number
+	local top, bottom = spanOf(m)
+	local k = min(10, (bottom - top) / 2)
+	local need = math.clamp(y, top + k, bottom - k) - y
+	return if abs(m.y - foot) <= 6 and abs(need) <= 6 then 0 else need
+end
+-- 판정은 곧게(p.y) 날고, 그림만 다음에 맞을 적의 높이로 조금씩 옮겨 간다(p.mid = 그림의 높이) — 화면만
+local function steer(g, p, y0: number, y1: number, dt: number)
+	local m = nextOf(g, p, y0, y1)
+	local need = if m then needOf(m, p.mid, y0 + BAND.up) else 0
+	if need ~= 0 then
+		local d = max(0, (mxOf(m) - p.x) * p.dir - g.bodyHalf(m) - p.w / 2)
+		local v = abs(p.vx)
+		p.mid += math.clamp(need / max(dt, d / v), -v * BAND.slope, v * BAND.slope) * dt
+	end
+end
+-- 화살 하나를 쏜다: o = g.shot의 것(y = 판정이 나는 높이) · mid = 그림이 나는 높이(이어 쏘는 화살이 모두 같은 값 — 발마다 벌어지는 것은 그릴 때 더한다: 따로 셈하면 두 화살이 한 줄에 겹쳤다)
+--  · x0 = 화살이 보이기 시작하는 자리(문장 · 톱니 원의 가운데): 그 앞에서는 높이를 옮기지 않는다 · lane = 처음부터 그 적의 높이에서 나갈 수 있는 폭(문장이 큰 만큼 — 없으면 0)
+local function arrowShot(g, o, mid: number, x0: number, lane: number)
+	local y0, y1 = bandOf(g)
+	local p
+	o.up, o.down = o.y - y0, y1 - o.y
+	o.step = function(): number -- 화살이 단에 닿았다: 몇 칸 높이까지 넘어가나
+		return if nextOf(g, p, y0, y1) then BAND.step else 1
+	end
+	if not g.authority then
+		o.mid = mid
+		o.update = function(q, dt)
+			if (q.x - x0) * q.dir > 0 then
+				steer(g, q, y0, y1, dt)
+			end
+		end
+	end
+	p = g.shot(o)
+	if p.mid and lane > 0 then
+		local m = nextOf(g, p, y0, y1)
+		if m then
+			p.mid += math.clamp(needOf(m, p.mid, g.y), -lane, lane)
+		end
+	end
+	return p
+end
+-- 맞은 자리의 높이: 화살이 온 높이에서 가장 가까운 몸의 자리
+local function hitY(p, m, off: number): number
+	local top, bottom = spanOf(m)
+	return math.clamp((p.mid or p.y) + off, top - 6, max(top - 6, bottom - 1))
+end
+
 -- ---- 평타 「마법 화살」 ----
 -- 때(초 — 쏘기 동작 20장/초 · 6번째 장(0.25초)에 쏜다)
 local SHOT = {
@@ -68,7 +151,8 @@ local SHOT = {
 	from = 4, -- 화살(판정)이 나가는 자리(몸에서 앞으로 — 붙어 선 적도 맞는다 · 그림은 문장의 자리 front + 8에서부터 보인다: 아래 fireArrow)
 	gap = 0.07, drop = 3, -- 다음 발: 0.07초 뒤 · 3점씩 벌려서(가운데가 가슴 높이)
 	lane = { 6, 5, 5, 4 }, -- 그림만의 벌어짐(차수마다 — 판정은 drop 그대로): 3점이면 앞 화살의 꼬리와 뒤 화살의 촉이 맞닿아 한 대가 꺾인 것처럼 보였다(2026-12-25 S859)
-	w = 20, h = 12, -- 빛살의 맞는 크기
+	w = 20, h = 12, -- 빛살의 맞는 크기(앞뒤 · 두께 — 맞는 높이는 위 BAND)
+	open = { 14, 18, 22, 30 }, -- 큰 문장에서 화살이 나갈 수 있는 폭(가운데에서 위아래로 · 차수마다 — 문장의 높이 46 · 53 · 63 · 83점 안): 높이가 다른 적에게는 그 높이의 자리에서 곧게 나간다
 }
 -- 차수마다 같은 평타가 세진다(2차 겹쳐 쏘기 · 3차 터지는 촉 · 4차 빛의 화살): n = 화살 수 · pierce = 꿰뚫는 적의 수 · blast = 화살마다 처음 맞은 자리에서 둥글게 터진다 · light = 빛의 화살
 --  w = 화살 한 발의 몫 · bw = 터지는 촉의 몫 — 한 번 쏠 때의 합은 언제나 SUM(1차 2 x 3 = 2차 3 x 2 = 3차 3 x (1.4 + 0.6) = 4차 4 x (1.05 + 0.45) = 6).
@@ -212,27 +296,27 @@ local function fireArrow(g, tier: number, k: number)
 	local T, dir = TIER[tier], g.dir
 	local y = g.y - SHOT.front[2] + R((k - (T.n - 1) / 2) * SHOT.drop)
 	local mid = k - (T.n - 1) / 2
-	local vy = R(mid * SHOT.lane[tier]) - R(mid * SHOT.drop) -- 그림만 이만큼 더 벌린다
+	local vy = R(mid * SHOT.lane[tier]) -- 그림이 벌어지는 만큼(p.mid에서 — 판정의 drop보다 넓다)
 	local lead = SHOT.front[1] + 8 - SHOT.from -- 판정이 문장의 자리보다 이만큼 먼저 나간다(그만큼 더 날아 닿는 거리는 그대로)
 	local life = SHOT.life * (1 + passK(g, "bw_far", "arrowFar")) + lead / SHOT.speed -- 먼 화살(2차 패시브): 화살이 더 멀리 간다
 	local x0 = g.fwd(CORE[1]) -- 문장의 가운데 줄: 화살의 그림은 여기서부터 보인다
-	g.shot({ x = g.fwd(SHOT.from), y = y, vx = dir * SHOT.speed, life = life, w = SHOT.w, h = SHOT.h, dmg = T.w, n = 0, step = true, -- (step = 한 칸 높이의 단은 넘어간다: 화살은 발에서 12점 위로 날아 한 칸짜리 단마다 막혔다 — 층진 언덕이 많은 「사슴신의 숲」 · 2026-12-24 S851)
+	arrowShot(g, { x = g.fwd(SHOT.from), y = y, vx = dir * SHOT.speed, life = life, w = SHOT.w, h = SHOT.h, dmg = T.w, n = 0, -- (한 칸 높이의 단은 언제나 넘어간다: 화살은 발에서 12점 위로 날아 한 칸짜리 단마다 막혔다 — 층진 언덕이 많은 「사슴신의 숲」 · 2026-12-24 S851)
 		draw = function(ctx, p)
 			local f2 = floor(p.t * 16) % 2 == 1
 			if DARKS[tier] then
-				blitCut(ctx, g.art.bw_dark_shot, DARKS[tier][if f2 then 2 else 1], p.x, p.y + vy, dir, x0)
+				blitCut(ctx, g.art.bw_dark_shot, DARKS[tier][if f2 then 2 else 1], p.x, p.mid + vy, dir, x0)
 			end
 			if T.light then
-				blitCut(ctx, g.art.bw_shot, if f2 then SHOTF.light2 else SHOTF.light1, p.x, p.y + vy, dir, x0)
+				blitCut(ctx, g.art.bw_shot, if f2 then SHOTF.light2 else SHOTF.light1, p.x, p.mid + vy, dir, x0)
 			else
-				blitCut(ctx, artT(g, "bw_shot", tier), if f2 then SHOTF.dart2 else SHOTF.dart1, p.x, p.y + vy, dir, x0)
+				blitCut(ctx, artT(g, "bw_shot", tier), if f2 then SHOTF.dart2 else SHOTF.dart1, p.x, p.mid + vy, dir, x0)
 			end
 		end,
 		onHit = function(p, m)
 			if T.blast and p.n == 0 then
-				blastFx(g, m, p.y + vy, T.light == true, T.bw)
+				blastFx(g, m, hitY(p, m, vy), T.light == true, T.bw)
 			else
-				burstFx(g, mxOf(m) - dir * 3, p.y + vy, dir, tier)
+				burstFx(g, mxOf(m) - dir * 3, hitY(p, m, vy), dir, tier)
 			end
 			p.n += 1
 			if p.n >= T.pierce then
@@ -241,14 +325,14 @@ local function fireArrow(g, tier: number, k: number)
 		end,
 		finish = function(p, wall)
 			if wall then
-				burstFx(g, p.x, p.y + vy, dir, tier)
+				burstFx(g, p.x, (p.mid or p.y) + vy, dir, tier)
 			elseif not p.dead then
 				g.fx.add(0.08, function(ctx)
-					blitF(ctx, artT(g, "bw_dart", tier), DART.flash, p.x, p.y + vy, dir < 0)
+					blitF(ctx, artT(g, "bw_dart", tier), DART.flash, p.x, p.mid + vy, dir < 0)
 				end)
 			end
 		end,
-	})
+	}, g.y - SHOT.front[2], x0, SHOT.open[tier])
 end
 -- 장면(퀘스트 연출)의 화살 한 대: 판정 없이 그림만 — 공방 bowKit.js sceneArrow와 같은 셈. from = { x, y, dir } · toX = 꽂히는 곳 ·
 --  o.black = 깨어난 검은 화살(3차의 그림) · o.hand = 손으로 쏘는 숲의 화살(문장 없이) · o.toY = 꽂힐 것의 발밑. 꽂힐 때까지의 초를 돌려준다
@@ -418,25 +502,25 @@ local function rapidShot(g)
 	-- 빛 조각이 톱니 원의 가장자리에서 뒤로 흘러간다
 	g.fx.shards(x0 - dir * 6, g.y - RAPID.up + (if n % 2 == 1 then -13 else 13), 1, g.tone, { kind = if n % 4 < 2 then "tri" else "dot", speed = 120, up = 4, grav = 0, life = 0.32, dir = -dir, spread = 0.35 })
 	-- 판정은 몸 앞(from)에서 나간다(붙어 선 적도 맞는다 — 원의 자리보다 먼저 나가는 만큼 더 난다) · 그림은 톱니 원의 구멍에서부터 보인다
-	g.shot({ x = g.fwd(RAPID.from), y = y, vx = dir * RAPID.speed, life = RAPID.life + (RAPID.gate + 12 - RAPID.from) / RAPID.speed, w = RAPID.w, h = RAPID.h, dmg = RAPID.dmg, n = 0, step = true,
+	arrowShot(g, { x = g.fwd(RAPID.from), y = y, vx = dir * RAPID.speed, life = RAPID.life + (RAPID.gate + 12 - RAPID.from) / RAPID.speed, w = RAPID.w, h = RAPID.h, dmg = RAPID.dmg, n = 0,
 		draw = function(ctx, p)
 			local e = ENG.arrow[floor(p.t * 24 + n) % 3 + 1]
-			blitCut(ctx, g.art[e[1]], e[2], p.x, p.y, dir, x0)
+			blitCut(ctx, g.art[e[1]], e[2], p.x, p.mid, dir, x0)
 		end,
 		onHit = function(p, m)
-			local hx = mxOf(m) - dir * 3
+			local hx, hy = mxOf(m) - dir * 3, hitY(p, m, 0)
 			g.fx.add(0.09, function(ctx)
-				blitF(ctx, g.art.bw_dart, DART.flash, hx, p.y, dir < 0)
+				blitF(ctx, g.art.bw_dart, DART.flash, hx, hy, dir < 0)
 			end)
 			if n % 2 == 1 then
-				g.fx.shards(mxOf(m), p.y, 1, g.tone, { kind = "tri", speed = 70, up = 24, life = 0.25, dir = dir, spread = 1, r = 9 })
+				g.fx.shards(mxOf(m), hy, 1, g.tone, { kind = "tri", speed = 70, up = 24, life = 0.25, dir = dir, spread = 1, r = 9 })
 			end
 			p.n += 1
 			if p.n >= RAPID.pierce then
 				p.dead = true
 			end
 		end,
-	})
+	}, y, x0, 0) -- (0 = 화살은 언제나 톱니 원의 구멍 한가운데에서 나간다)
 end
 -- 폭풍 속사를 누르고 있는 동안의 때(초 — 아니면 nil)
 local function engOn(g): number?

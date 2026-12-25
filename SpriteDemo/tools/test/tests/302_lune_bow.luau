@@ -513,7 +513,7 @@ do
 			end
 		end }, { __index = function() return function() end end })
 		local g = { hero = hero, x = 500, y = 300, dir = dir, art = art, clock = 10, s = {}, tone = {}, fx = fx, rnd = function() return 0.5 end, has = function() return false end, left = function() return 0 end,
-			fwd = function(d) return 500 + dir * d end, shot = function(sh) table.insert(shots, sh) end }
+			floorY = 300, fwd = function(d) return 500 + dir * d end, shot = function(sh) table.insert(shots, sh) return sh end } -- (floorY · mid = 화살의 맞는 높이 · 그림의 높이: 2026-12-25 S860)
 		local cx = 500 + dir * 24 -- 톱니 원의 한가운데
 		local function at(t)
 			sk.t = t
@@ -570,7 +570,7 @@ do
 		for _, sh in shots do
 			for step = 0, 8 do
 				table.clear(puts)
-				local p = { x = sh.x + sh.vx * step * 0.01, y = sh.y, t = step * 0.01 }
+				local p = { x = sh.x + sh.vx * step * 0.01, y = sh.y, mid = sh.mid, t = step * 0.01 }
 				sh.draw(ctx, p)
 				for _, q in puts do
 					expect(if dir > 0 then q.l >= cx - 1 else q.r <= cx + 1, "화살은 톱니 원의 가운데보다 뒤에서 보이지 않는다")

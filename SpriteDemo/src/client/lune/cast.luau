@@ -1145,13 +1145,17 @@ function Cast:update(dt: number)
 		if p.dmg ~= 0 then
 			local boxUp, boxDown = p.up or p.h / 2, if p.up then p.down or 6 else p.h / 2 -- (서버 sim/caster.luau와 같은 셈 — S732)
 			for _, m in self.mobView.mobs do
-				local hh = if m.boss then 26 else 12
+				-- 몸의 크기: 서버와 같은 셈(2026-12-25 S860 — 그 전에는 종류와 상관없이 반폭 7 · 높이 12(보스 26)로 보아, 키가 크거나 떠 있는 적은 서버에서는 맞는데 화면의 맞은 그림이 안 났다)
+				local hh, hw, lift = if m.boss then 26 else 12, 7, m.h
+				if m.def.body then
+					hw, hh, lift = m.def.body[1] / 2 + 1, m.def.body[2], (m.def.lift or 0) + (m.alt or 0)
+				end
 				local pb = m.partBox
 				if pb then -- 용암 거인의 팔: 서버와 같은 부위 상자(2026-12-15 S775)
 					if m.dead >= 0 or m.x + pb[1] > p.x + p.w / 2 or m.x + pb[2] < p.x - p.w / 2 or m.y - pb[3] < p.y - boxUp - 2 or m.y - pb[4] > p.y + boxDown then
 						continue
 					end
-				elseif m.dead >= 0 or abs(m.x - p.x) > p.w / 2 + 7 or m.y - m.h < p.y - boxUp - 2 or m.y - m.h - hh > p.y + boxDown then
+				elseif m.dead >= 0 or abs(m.x - p.x) > p.w / 2 + hw or m.y - lift < p.y - boxUp - 2 or m.y - lift - hh > p.y + boxDown then
 					continue
 				end
 				local was = p.hitSet[m]
@@ -1165,7 +1169,14 @@ function Cast:update(dt: number)
 			end
 		end
 		local wall = ((p.vx or 0) ~= 0 or (p.vy or 0) ~= 0) and not p.ghost and P.cell(self.scene, floor(p.x / G.TILE), floor(p.y / G.TILE)) == "#"
-			and not (p.step and P.cell(self.scene, floor(p.x / G.TILE), floor(p.y / G.TILE) - 1) ~= "#") -- (step = 한 칸 높이의 단은 넘어간다 — 서버 sim/caster.luau와 같은 셈)
+		if wall and p.step then -- (낮은 단은 넘어간다 — 서버 sim/caster.luau와 같은 셈)
+			for k = 1, p.step() do
+				if P.cell(self.scene, floor(p.x / G.TILE), floor(p.y / G.TILE) - k) ~= "#" then
+					wall = false
+					break
+				end
+			end
+		end
 		if p.dead or p.t >= p.life or wall or gone then
 			if p.finish then
 				p.finish(p, wall)
