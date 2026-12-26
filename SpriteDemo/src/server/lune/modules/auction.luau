@@ -65,6 +65,43 @@ local function marketDoc(board: string, force: boolean?): (boolean, any)
 	end
 	return ok, doc
 end
+-- 여러 장부를 함께(2026-12-26 S862 — 전체 보기: 분류마다 장부가 따로라 스물 몇 개를 읽는다). age초 안에 읽은 것은 그대로 쓴다 · 같은 장부를 두 사람이 한꺼번에 읽지 않는다
+--  저장소의 읽기 몫(서버마다 1분에 60 + 사람 x 10): 전체는 find.keep초(60)에 한 번 → 1분에 스물 몇 번. 사기 · 찜은 그 장부에 직접 물으니 조금 옛 목록이어도 잘못 사지 않는다
+local marketLoading: { [string]: boolean } = {}
+local function marketWithin(board: string, age: number): (boolean, any)
+	for _ = 1, 200 do
+		local c = marketCache[board]
+		if c and os.clock() - c.at < age then
+			return true, c.doc
+		elseif not marketLoading[board] then
+			break
+		end
+		task.wait(0.05)
+	end
+	marketLoading[board] = true
+	local fine, got, doc = pcall(marketDoc, board, false)
+	marketLoading[board] = nil
+	return fine and got == true, doc
+end
+local function marketMany(boards: { string }, age: number): (any, number) -- → { [장부] = 문서(빈 장부면 false) }, 읽지 못한 수
+	local docs, left, bad = {}, #boards, 0
+	for _, board in boards do
+		task.spawn(function()
+			local ok, doc = marketWithin(board, age)
+			if ok then
+				docs[board] = doc or false
+			else
+				bad += 1
+			end
+			left -= 1
+		end)
+	end
+	local t0 = os.clock()
+	while left > 0 and os.clock() - t0 < 15 do
+		task.wait(0.05)
+	end
+	return docs, bad + left
+end
 -- 그 물건(장부의 꼴)이 가방에 들어가는가 · 넣는다
 local function marketRoom(h, row): boolean
 	local it = Market.unpack(row)
@@ -451,6 +488,102 @@ local function onMarket(player, action: string, a: any, b: any, c: any, d: any)
 				out.mine = marketMine(s, now, false) -- (판매 · 완료 탭의 목록과 「판매 n / 10」을 바로 맞춘다)
 			end
 			return reply(true, nil, out)
+		elseif action == "search" then
+			-- 찾기(2026-12-26 S862 — 메이플 옥션의 검색 필터 · 전체 보기): a = "buy" 매물 · "log" 시세 · b = 찾는 것(Market.cleanQuery) · c = 새로 고침
+			--  → rows(그 쪽의 줄 — 장부의 이름 b가 붙는다) · total · page · pages · kind · wished(찜한 줄의 번호들)
+			local q = Market.cleanQuery(b)
+			local boards = Market.queryBoards(q)
+			local again = c == true and canForce(s)
+			local docs, bad
+			if #boards == 1 then
+				local got, doc = marketDoc(boards[1], again)
+				docs, bad = if got then { [boards[1]] = doc or false } else {}, if got then 0 else 1
+			else
+				docs, bad = marketMany(boards, if again then MARKET.find.again else MARKET.find.keep)
+			end
+			if bad >= #boards then
+				return reply(nil, MWHY.off)
+			end
+			local skip = if TradeLock.restricted(s) then function(row)
+				return TradeLock.random(s, row)
+			end else nil
+			local out = {}
+			if a == "log" then
+				out.rows, out.total, out.page, out.pages = Market.findTrades(docs, q, now, skip)
+			else
+				out.rows, out.total, out.page, out.pages = Market.findRows(docs, q, now, userId, skip)
+			end
+			out.kind = if a == "log" then "log" else "buy"
+			out.wished = {}
+			for _, w in Market.wishes(book, now) do
+				table.insert(out.wished, w.id)
+			end
+			local found = marketOrphans(s, now) -- (S757 — 구매 탭만 열어도 버려졌던 장신구 판매를 되찾는다 · 접속마다 한 번)
+			if found > 0 then
+				out.msg = Format.fill(MWORDS.restored, { n = found })
+				out.mine = marketMine(s, now, false)
+			end
+			return reply(true, nil, out)
+		elseif action == "quote" then
+			-- 시세 요약(구매하기 창 · 등록 화면): a = 장부 · b = 줄의 번호 · 또는 a = "bag" · b = { 가방의 탭, 칸 } → quote { low, avg, n }
+			local row, board = nil, nil
+			if a == "bag" then
+				local tab, slot = if typeof(b) == "table" then b[1] else nil, if typeof(b) == "table" then b[2] else nil
+				if (tab == "gear" or tab == "use" or tab == "etc") and typeof(slot) == "number" and slot == math.floor(slot) and slot >= 1 and slot <= Bag.size(h) and h[tab][slot] then
+					row = Market.pack(h[tab][slot])
+					board = Market.boardOf(row)
+				end
+			elseif Market.isBoard(a) then
+				local got, doc = marketWithin(a, MARKET.find.keep)
+				local entry = if got then Market.entryById(doc, b) else nil
+				row, board = if entry then entry.it else nil, a
+			end
+			if not row or not board then
+				return reply(nil, MWHY.gone)
+			end
+			local got, doc = marketWithin(board, MARKET.find.keep)
+			if not got then
+				return reply(nil, MWHY.off)
+			end
+			return reply(true, nil, { quote = Market.quote(doc, row, now) })
+		elseif action == "wish" then
+			-- 찜: a = 장부 · b = 줄의 번호 · c = true 찜한다 / false 뺀다 → wished(번호들) · wish(목록 — d가 true일 때)
+			local why = nil
+			if c == true then
+				if not Market.isBoard(a) or typeof(b) ~= "string" then
+					return reply(nil, MWHY.item)
+				end
+				local got, doc = marketWithin(a, MARKET.find.keep)
+				local entry = if got then Market.entryById(doc, b) else nil
+				if not entry or Market.stateOf(entry, now) ~= "selling" or not Market.unpack(entry.it) then
+					return reply(nil, MWHY.gone)
+				end
+				local ok
+				ok, why = Market.addWish(book, a, entry, now)
+				if not ok then
+					return reply(nil, why)
+				end
+			else
+				Market.dropWish(book, b)
+			end
+			s.dirty = true
+			saveSoon(s)
+			local out = { wished = {} }
+			for _, w in Market.wishes(book, now) do
+				table.insert(out.wished, w.id)
+			end
+			return reply(true, nil, out)
+		elseif action == "wishes" then
+			-- 찜 목록: 그 줄들이 지금 팔리는 중인가(장부마다 한 번씩)
+			local seen, boards = {}, {}
+			for _, w in Market.wishes(book, now) do
+				if not seen[w.b] then
+					seen[w.b] = true
+					table.insert(boards, w.b)
+				end
+			end
+			local docs = marketMany(boards, MARKET.cache)
+			return reply(true, nil, { wish = Market.wishRows(book, docs, now) })
 		elseif action == "list" then
 			-- a = 가방의 탭 · b = 칸 · c = 수(묶음) · d = { 값(개당), 시간 }
 			local price, hours = if typeof(d) == "table" then d[1] else nil, if typeof(d) == "table" then d[2] else nil

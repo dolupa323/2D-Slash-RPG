@@ -16,7 +16,7 @@ local W = Market.WORDS
 local IW = D.WORDS
 
 local V = {}
-V.TABS = { "buy", "sell", "done", "log" } -- 탭의 차례(W.tabs와 같다: 구매 · 판매 · 완료 · 시세)
+V.TABS = { "buy", "log", "wish", "sell", "done" } -- 탭의 차례(W.tabs5와 같다: 구매 · 시세 · 찜 목록 · 판매 중 · 완료 — 메이플 옥션과 같은 차례 · 2026-12-26 S862)
 V.SORTS = { "price", "time" } -- 구매 목록의 차례: 가격 낮은 순 · 남은 시간 순
 V.PRICE_DIGITS = #tostring(M.priceMax) -- 값을 적는 칸의 자릿수
 
@@ -61,6 +61,91 @@ end
 function V.className(class: string): string
 	local c = CLASSES.classes[class]
 	return if c then c.name else "?"
+end
+
+-- ---------- 검색 필터(2026-12-26 S862 — 메이플 옥션의 짜임) ----------
+-- 분류에 딸린 목록: 「전체」 + 직업들 · 부위들 { { id, name } … }(딸린 것이 없으면 빈 목록) · 그 앞에 적는 말
+function V.subs(cat: string): { { id: string, name: string } }
+	local kind = Market.subOf(cat)
+	if not kind then
+		return {}
+	end
+	local out = { { id = "all", name = W.pickAll } }
+	for _, c in if kind == "class" then V.classList() else Market.accParts() do
+		table.insert(out, c)
+	end
+	return out
+end
+function V.subLabel(cat: string): string
+	return if Market.subOf(cat) == "part" then W.subPart else W.subJob
+end
+-- 성능(「전체」 + 낡은 … 빼어난) — id = 0은 전체
+function V.tiers(): { { id: number, name: string } }
+	local out = { { id = 0, name = W.pickAll } }
+	for i, q in D.QUALITY do
+		table.insert(out, { id = i, name = q.name })
+	end
+	return out
+end
+function V.sorts(): { { id: string, name: string } }
+	local out = {}
+	for _, id in Market.SORTS do
+		table.insert(out, { id = id, name = W.sorts[id] })
+	end
+	return out
+end
+function V.nameIn(list, id: any): string
+	for _, c in list do
+		if c.id == id then
+			return c.name
+		end
+	end
+	return "?"
+end
+-- 한국어가 아닌 화면에서 제 말로 적은 이름 → 그 이름을 가진 한국어 이름들(많아야 60 — 서버는 한국어 이름으로 찾는다). tr = 화면의 번역(Lang.t)
+local namePool: { string }? = nil
+function V.koNames(query: string, tr: (string) -> string): { string }
+	local q = string.lower(query)
+	if not namePool then
+		local seen, pool = {}, {}
+		local function add(name: any)
+			if typeof(name) == "string" and name ~= "" and not seen[name] then
+				seen[name] = true
+				table.insert(pool, name)
+			end
+		end
+		for _, g in D.GOODS do
+			add(g.name)
+		end
+		for _, u in D.UNIQUES do
+			add(u.name)
+		end
+		for _, slot in D.SLOTS do
+			for _, stage in D.STAGES do
+				for _, class in if slot.id == "weapon" then CLASSES.order else { CLASSES.order[1] } do
+					local ok, it = pcall(Items.make, slot.id, stage, D.NORMAL, class)
+					if ok and it then
+						add(Items.baseName(it))
+					end
+				end
+			end
+		end
+		namePool = pool
+	end
+	local out = {}
+	for _, ko in namePool :: { string } do
+		if string.find(string.lower(tr(ko)), q, 1, true) then
+			table.insert(out, ko)
+			if #out >= 60 then
+				break
+			end
+		end
+	end
+	return out
+end
+-- 줄의 아래 글: 묶음 = 「10개 · 개당 100」 · 하나 = 「개당 100」
+function V.each(it, price: number): string
+	return if it.n > 1 then Format.fill(W.each, { n = it.n, p = Format.comma(price) }) else Format.fill(W.eachOne, { p = Format.comma(price) })
 end
 
 -- 장부의 물건 → 가방의 꼴(그림 · 이름에 쓴다 — 꼴이 깨졌으면 nil)

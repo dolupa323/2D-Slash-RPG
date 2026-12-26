@@ -1157,18 +1157,57 @@ do
 		end
 	end
 	expect(win ~= nil and typeof(win.key) == "string" and win.from == 1 and win.name == W.title and keys[win.key] == 1, "경매장 창: 여는 키가 있고(다른 창과 겹치지 않는다) 레벨의 문턱이 없다")
-	expect(S.w + L.WIN.pad * 2 <= UI.grid.min.w - L.WIN.edge * 2 and S.h + L.WIN.head + L.WIN.foot + L.WIN.top <= UI.grid.min.h, "가장 작은 화면 틀(스마트폰)에 들어간다")
+	local A2 = L.AUCTION2 -- (2026-12-26 S862 — 메이플 옥션의 짜임)
+	expect(A2.w + L.WIN.pad * 2 <= UI.grid.min.w - L.WIN.edge * 2 and A2.h + L.WIN.head + L.WIN.foot + L.WIN.top <= UI.grid.min.h, "가장 작은 화면 틀(스마트폰)에 들어간다")
 	-- 단추에 「~다」로 끝나는 말을 쓰지 않는다(사용자 2026-10-13)
 	for _, word in { W.buy, W.sell, W.register, W.back, W.cancel, W.collect, W.take, W.giveBack, W.relist, W.all, W.refresh, W.sortPrice, W.sortTime } do
 		expect(typeof(word) == "string" and string.sub(word, -3) ~= "다", "단추의 글 " .. tostring(word))
 	end
 	-- 탭 · 분류 · 단추의 글이 제 칸에 든다
 	local tabsW = 0
-	for _, t in W.tabs do
-		tabsW += width(t) + 16
+	for _, t in W.tabs5 do
+		tabsW += width(t) + 14
 	end
-	expect(#W.tabs == 4 and #View.TABS == 4 and tabsW <= S.w - S.purseW - 8 - S.slotsW, "탭 넷이 지갑 · 판매한 수와 겹치지 않는다")
-	expect(width(View.slots(M.slots, M.slots)) <= S.slotsW, "「판매 10 / 10」")
+	expect(#W.tabs5 == 5 and #View.TABS == 5 and tabsW <= A2.w - A2.sellW - 8 - A2.purseW - 6 - A2.slotsW, "탭 다섯이 지갑 · 판매한 수 · 「판매 등록」과 겹치지 않는다")
+	expect(width(View.slots(M.slots, M.slots)) <= A2.slotsW, "「판매 10 / 10」")
+	-- 왼쪽 필터 · 오른쪽 줄의 단추(다섯 말 모두)
+	do
+		local Lang = req("ReplicatedStorage/shared/lune/lang")
+		local iw = A2.leftW - A2.pad * 2
+		local chip = math.floor((iw - (A2.chipCols - 1) * A2.chipGap) / A2.chipCols)
+		local function fits(text: string, room: number, why: string)
+			local shownText = Lang.t(text)
+			if width(shownText) > room and Lang.code ~= "ko" then -- (칸을 넘으면 사전의 짧은 말 「@short」 — 게임의 글자판과 같다)
+				local short = Lang.t("@short " .. text)
+				shownText = if string.find(short, "@short", 1, true) then shownText else short
+			end
+			expect(width(shownText) <= room, ("%s — %s: 「%s」 %d / %d"):format(Lang.code, why, shownText, width(shownText), room))
+		end
+		for _, code in { "ko", "en", "es", "th", "ja" } do
+			Lang.set(code)
+			for _, c in View.cats() do
+				fits(c.name, chip - 6, "분류")
+			end
+			for _, label in { W.subJob, W.subPart, W.minPrice, W.maxPrice, W.level, W.tier, W.star } do
+				fits(label, A2.labelW - 4, "필터의 이름표")
+			end
+			for _, s in View.sorts() do
+				fits(s.name, A2.sortW - 18, "정렬")
+			end
+			fits(W.see, A2.seeW - 6, "시세 단추")
+			fits(W.find, A2.seeW - 6, "매물 단추")
+			fits(W.buy, A2.buyW - 6, "구매 단추")
+			fits(W.selling, A2.buyW, "내가 올린 것")
+			fits(W.refresh, A2.refreshW - 6, "새로 고침")
+			fits(W.sell, A2.sellW - 6, "판매 등록")
+			fits(W.reset, math.floor(iw * 0.42) - 6, "초기화")
+			fits(W.go, iw - math.floor(iw * 0.42) - 12, "검색")
+			fits(W.low, 146, "구매하기 창의 줄")
+			fits(Format.fill(W.avg, { d = M.avgDays }), 146, "구매하기 창의 줄")
+			fits(W.buySure, A2.buyBoxW - 28, "구매하기 창의 물음")
+		end
+		Lang.set("ko")
+	end
 	expect(width("999.9억") <= S.purseW - 21, "지갑의 달돈")
 	local cats = View.cats()
 	local catW, catGap = View.catSize(S, #cats) -- (S750 — 장신구가 들어와 여덟: 설계의 폭보다 좁힌다)
@@ -1496,7 +1535,10 @@ do
 	pixelText.Register("small", KIT.font.small, {})
 	pixelText.Register("body", KIT.font.body, {})
 	local Market, Bag, Items = sv.Market, sv.Bag, sv.Items
-	local W, WHY, M, S = Market.WORDS, Market.WHY, Market.DATA, L.AUCTION
+	local W, WHY, M = Market.WORDS, Market.WHY, Market.DATA
+	local S = table.clone(L.AUCTION) -- (창의 크기는 새 짜임의 것 — 2026-12-26 S862)
+	S.w, S.h, S.top = L.AUCTION2.w, L.AUCTION2.h, L.AUCTION2.top
+	local T = W.tabs5 -- 구매 · 시세 · 찜 목록 · 판매 중 · 완료
 	local DEP = M.deposit
 
 	-- ---- 가짜 부품 ----
@@ -1527,7 +1569,7 @@ do
 			table.insert(overflow, ("%s (%d > %d)"):format(o.text, w, o.width * o.lines))
 		end
 	end
-	local Ui = { COLOR = setmetatable({}, { __index = function(_, k) return k end }), M = KIT.ui.metric }
+	local Ui = { COLOR = setmetatable({}, { __index = function(_, k) return k end }), M = KIT.ui.metric, WIN = { pad = L.WIN.pad, head = L.WIN.head, foot = L.WIN.foot } }
 	function Ui.group(parent, _x, _y, _w, _h, name)
 		local o = node("group", parent)
 		o.Name = name
@@ -1619,6 +1661,7 @@ do
 		function o.GetPropertyChangedSignal(_self, _name)
 			return { Connect = function(_, fn) o.changed = fn end }
 		end
+		o.FocusLost = { Connect = function(_, fn) o.blur = fn end } -- (Enter로 찾는다 — S862)
 		return o
 	end
 	MOCK("Client/lune/ui/ui", Ui)
@@ -1682,6 +1725,26 @@ do
 			o.onClick()
 		end
 	end
+	-- 이름(Name)으로 찾는다 · 누른다(S862 — 필터의 단추 · 줄의 단추)
+	local function named(root, name: string, nth: number?)
+		local k = 0
+		for _, o in all do
+			if o.Name == name and shown(o, root) then
+				k += 1
+				if k == (nth or 1) then
+					return o
+				end
+			end
+		end
+		return nil
+	end
+	local function press2(root, name: string, nth: number?)
+		local o = named(root, name, nth)
+		expect(o ~= nil and o.enabled ~= false, "눌린다: " .. name)
+		if o and o.enabled ~= false then
+			o.onClick()
+		end
+	end
 	-- 그 글(의 일부)이 보이는가
 	local function has(root, text: string): boolean
 		for _, o in all do
@@ -1696,7 +1759,9 @@ do
 		box.Text = text
 		for _ = 1, 4 do
 			local before = box.Text
-			box.changed()
+			if box.changed then
+				box.changed()
+			end
 			if box.Text == before then
 				break
 			end
@@ -1737,21 +1802,30 @@ do
 		return body, AuctionWindow.build(body, ctx, S.w, S.h), ctx
 	end
 
-	-- ---- 판 사람: 연다 → 판매 탭 → 「판매 등록」 ----
+	-- ---- 판 사람: 연다 → 처음부터 모든 분류의 매물(2026-12-26 S862 사용자 "경매장 전체보기도 있어야해 / 지금 세부조정해야만 매물보이잖아") ----
+	--  탭 다섯(메이플 옥션의 차례): 구매 · 시세 · 찜 목록 · 판매 중 · 완료
 	table.clear(log)
 	local wa, va, ca = open(pa, sa)
-	expect(count(wa, "tab") == 4 and find(wa, "tab", W.tabs[1]).on == true and find(wa, "tab", W.tabs[3]) ~= nil and find(wa, "tab", W.tabs[4]) ~= nil, "탭 넷(구매 · 판매 · 완료 · 시세) — 처음은 「구매」")
-	expect(table.find(log, "read:w_axion") ~= nil, "열자마자 내 직업의 무기 목록을 묻는다")
-	expect(has(wa, W.empty) and has(wa, View.slots(0, M.slots)) and has(wa, Format.fill(W.rows, { n = 0 })), "빈 목록 · 「판매 0 / 10」 · 「0건」")
-	expect(count(wa, "button", W.buy) == 0 and find(wa, "button", W.cancel) == nil and find(wa, "button", W.sortPrice) ~= nil, "살 것이 없으면 「구매」도, 묻는 줄도 없다 · 차례 단추가 보인다")
-	press(wa, "tab", W.tabs[2])
-	expect(find(wa, "tab", W.tabs[2]).on == true and has(wa, W.sellEmpty) and find(wa, "button", W.sell) ~= nil and find(wa, "button", "무기") == nil and count(wa, "field") == 0, "판매 탭: 「판매 중인 물건이 없다」와 「판매 등록」(분류 · 찾는 칸은 없다)")
-	expect(has(wa, Format.fill(W.depositNote, { n = Format.comma(DEP) })), "보증금의 알림이 보인다")
+	expect(count(wa, "tab") == 5 and find(wa, "tab", T[1]).on == true and find(wa, "tab", T[2]) ~= nil and find(wa, "tab", T[3]) ~= nil and find(wa, "tab", T[4]) ~= nil and find(wa, "tab", T[5]) ~= nil, "탭 다섯 — 처음은 구매")
+	local readAll = true
+	for _, b in Market.boards() do
+		readAll = readAll and table.find(log, "read:" .. b) ~= nil
+	end
+	expect(readAll, "열자마자 모든 분류의 장부를 묻는다(전체 보기)")
+	expect(has(wa, W.empty) and has(wa, View.slots(0, M.slots)) and has(wa, Format.fill(W.found, { n = 0 })), "빈 목록 · 「판매 0 / 10」 · 「검색 결과 0건」")
+	expect(named(wa, "Cat_all").main == true and named(wa, "Cat_weapon").main == false and #Market.cats() == 9, "처음 분류 = 전체")
+	for _, c in Market.cats() do
+		expect(named(wa, "Cat_" .. c.id) ~= nil, "분류 단추가 모두 보인다 — " .. c.id)
+	end
+	expect(count(wa, "button", W.buy) == 0 and find(wa, "button", W.cancel) == nil, "살 것이 없으면 「구매」도, 묻는 창도 없다")
+	press(wa, "tab", T[4])
+	expect(find(wa, "tab", T[4]).on == true and has(wa, W.sellEmpty) and find(wa, "button", W.sell) ~= nil and named(wa, "Cat_all") == nil and count(wa, "field") == 0, "판매 중 탭: 「판매 중인 물건이 없다」 · 필터는 없다")
 	press(wa, "button", W.sell)
-	expect(has(wa, W.pick) and count(wa, "hit") == 2 and find(wa, "button", W.back) ~= nil and find(wa, "button", W.sell) == nil, "등록 화면: 올릴 수 있는 것 둘(모자 · 물약 — 퀘스트의 물건은 없다) · 「목록」")
-	expect(find(wa, "button", W.register).enabled == false and count(wa, "field") == 1 and count(wa, "button", "-10") == 0, "고르기 전에는 「등록」이 눌리지 않는다 · 수량 칸도 없다(수를 고치는 단추는 이제 없다)")
+	expect(has(wa, W.pick) and count(wa, "hit") == 2 and find(wa, "button", W.back) ~= nil and find(wa, "button", W.sell).enabled == false, "등록 화면: 올릴 수 있는 것 둘(모자 · 물약 — 퀘스트의 물건은 없다)")
+	expect(find(wa, "button", W.register).enabled == false and count(wa, "field") == 1 and count(wa, "button", "-10") == 0, "고르기 전에는 「등록」이 눌리지 않는다 · 수량 칸도 없다(수를 적는다)")
 	press(wa, "hit", nil, 1)
 	expect(has(wa, hatName) and find(wa, "text", W.price) ~= nil and find(wa, "text", W.unitPrice) == nil and count(wa, "field") == 1, "모자를 골랐다: 이름표는 「가격」 — 수량 칸은 없다")
+	expect(count(wa, "text", W.noDeal) == 2, "그 물건의 최저가 · 평균 거래가 줄: 아직 「기록 없음」")
 	local price = find(wa, "field")
 	expect(price ~= nil and price.placeholder == "0", "값을 적는 칸")
 	typeIn(price, "1,0a00")
@@ -1761,13 +1835,13 @@ do
 	press(wa, "button", W.register)
 	expect(boards.a_hat ~= nil and #boards.a_hat.list == 1 and boards.a_hat.list[1].p == 1000 and Bag.used(ha, "gear") == 0 and ha.money == 500 - DEP, "서버에 올라갔다(보증금을 냈다)")
 	expect(has(wa, View.slots(1, M.slots)) and has(wa, Format.fill(W.listed, { name = Market.nameOf(boards.a_hat.list[1].it) })), "「판매 1 / 10」 · 올렸다는 알림")
-	expect(find(wa, "button", W.sell) ~= nil and count(wa, "button", W.cancel) == 1 and has(wa, hatName) and find(wa, "text", "1,000") ~= nil and find(wa, "text", tostring(500 - DEP)) ~= nil, "판매 중인 목록으로 돌아온다: 모자와 「취소」 · 지갑이 줄었다")
+	expect(find(wa, "button", W.sell).enabled == true and count(wa, "button", W.cancel) == 1 and has(wa, hatName) and find(wa, "text", "1,000") ~= nil and find(wa, "text", tostring(500 - DEP)) ~= nil, "판매 중인 목록으로 돌아왔다 · 지갑도 줄었다")
 	-- 묶음: 개당 가격 · 수를 고른다 · 48시간
 	press(wa, "button", W.sell)
 	expect(count(wa, "hit") == 1 and price.Text == "" and find(wa, "button", W.register).enabled == false, "등록 화면: 남은 것은 물약 — 양식은 비어 있다")
 	press(wa, "hit", nil, 1)
 	local qty = find(wa, "field", nil, 1) -- 수량을 적는 칸(값의 칸보다 위에 지어졌다)
-	expect(count(wa, "field") == 2 and qty ~= price and qty.Text == "20" and find(wa, "text", View.of(20)) ~= nil and find(wa, "text", W.unitPrice) ~= nil and find(wa, "text", W.price) == nil, "물약: 수량 칸에 그 묶음 전부(20) · 「/ 20개」 · 이름표는 「개당 가격」")
+	expect(count(wa, "field") == 2 and qty ~= price and qty.Text == "20" and find(wa, "text", View.of(20)) ~= nil and find(wa, "text", W.unitPrice) ~= nil and find(wa, "text", W.price) == nil, "물약: 수량 칸 「20 / 20개」 · 「개당 가격」")
 	typeIn(qty, "35")
 	eq(qty.Text, "20", "가진 수를 넘게 적으면 가진 수로")
 	typeIn(qty, "")
@@ -1779,8 +1853,8 @@ do
 	press(wa, "button", Format.fill(W.hours, { n = 48 }))
 	expect(find(wa, "button", Format.fill(W.hours, { n = 48 })).main == true, "48시간을 골랐다")
 	press(wa, "button", W.register)
-	expect(boards.u ~= nil and boards.u.list[1].it.n == 10 and boards.u.list[1].p == 50 and boards.u.list[1].l == 10 and boards.u.list[1].e - boards.u.list[1].t == 48 * 3600 and Bag.count(ha, potion.id) == 10 and ha.money == 500 - DEP * 2, "물약 열 개를 개당 50에 48시간 올렸다")
-	expect(has(wa, View.slots(2, M.slots)) and count(wa, "button", W.cancel) == 2 and has(wa, Format.fill(W.remain, { n = 10, max = 10 })) and find(wa, "text", W.unit) ~= nil, "판매 중 둘: 묶음은 「10 / 10개 남음」과 「개당」")
+	expect(boards.u ~= nil and boards.u.list[1].it.n == 10 and boards.u.list[1].p == 50 and boards.u.list[1].l == 10 and boards.u.list[1].e - boards.u.list[1].t == 48 * 3600 and Bag.count(ha, potion.id) == 10 and ha.money == 500 - DEP * 2, "물약 열 개가 48시간 동안 올라갔다")
+	expect(has(wa, View.slots(2, M.slots)) and count(wa, "button", W.cancel) == 2 and has(wa, Format.fill(W.remain, { n = 10, max = 10 })) and find(wa, "text", W.unit) ~= nil, "판매 중 둘: 묶음은 「10 / 10개 남음」 · 「개당」")
 	-- 보증금이 모자라면 「등록」이 눌리지 않는다
 	local keepMoney = ha.money
 	ha.money = DEP - 1
@@ -1793,87 +1867,117 @@ do
 	expect(find(wa, "button", W.register).enabled == true and find(wa, "text", Format.comma(DEP)).tone == "dim", "달돈이 되면 눌린다")
 	typeIn(price, "")
 	press(wa, "button", W.back)
-	expect(find(wa, "button", W.sell) ~= nil and count(wa, "button", W.cancel) == 2, "「목록」: 판매 중인 것들로 돌아온다")
-	-- 내가 올린 것은 구매 탭에서 단추 대신 「판매 중」
-	press(wa, "tab", W.tabs[1])
-	press(wa, "button", "모자")
-	expect(has(wa, hatName) and count(wa, "button", W.buy) == 0 and find(wa, "text", W.selling) ~= nil, "내가 올린 것에는 「구매」가 없다")
+	expect(find(wa, "button", W.sell).enabled == true and count(wa, "button", W.cancel) == 2, "「목록」: 판매 중인 것들로 돌아온다")
+	-- 내가 올린 것은 구매 탭에서 단추 대신 「판매 중」(전체 보기라 분류를 고르지 않아도 둘 다 보인다)
+	press(wa, "tab", T[1])
+	expect(has(wa, hatName) and find(wa, "text", potion.name) ~= nil and count(wa, "button", W.buy) == 0 and count(wa, "text", W.selling) == 2 and has(wa, Format.fill(W.found, { n = 2 })), "분류를 고르지 않아도 모자 · 물약이 다 보인다 · 내가 올린 것에는 「구매」가 없다")
 
 	-- ---- 사는 사람 ----
-	table.clear(log)
 	local wb, vb, cb = open(pb, sb)
-	expect(table.find(log, "read:w_riven") ~= nil and has(wb, W.empty), "사는 사람의 창: 제 직업의 무기부터")
-	press(wb, "button", "무기")
-	expect(find(wb, "button", View.className("riven")) ~= nil, "무기 분류에서는 직업 단추가 보인다")
-	-- 직업은 펼침 목록(2026-11-13 — 누를 때마다 다음 직업으로 바뀌던 단추를 바꿨다: 사용자 11-05 "클릭해서 바꾸는게 어디있어 제발 ui 의 기본은 지키자")
-	press(wb, "button", View.className("riven"))
-	local classes = View.classList()
-	eq(#classes, 5, "직업 목록 = 다섯")
-	for _, c in classes do
-		local b = find(wb, "button", c.name, if c.id == "riven" then 2 else 1)
-		expect(b ~= nil and b.main == (c.id == "riven"), "목록에 모든 직업이 보이고 지금 직업이 밝다 — " .. c.id)
-	end
-	local nextC = View.nextClass("riven")
-	table.clear(log)
-	press(wb, "button", View.className(nextC))
-	expect(find(wb, "button", View.className(nextC)) ~= nil and count(wb, "button", View.className(nextC)) == 1 and table.find(log, "read:w_" .. nextC) ~= nil, "고르면 목록이 닫히고 그 직업의 무기를 묻는다")
-	eq(count(wb, "button", View.className("riven")), 0, "고른 뒤 단추는 새 직업의 이름")
-	press(wb, "button", View.className(nextC))
-	expect(count(wb, "button", View.className("riven")) == 1, "다시 누르면 다시 펼친다")
-	press(wb, "button", View.className(nextC)) -- (단추를 다시 누르면 닫힌다)
-	eq(count(wb, "button", View.className("riven")), 0, "단추를 다시 누르면 닫힌다")
-	press(wb, "button", View.className(nextC))
-	press(wb, "hit", nil, count(wb, "hit")) -- (목록 밖 — 펼칠 때 지은 막)
-	eq(count(wb, "button", View.className("riven")), 0, "목록 밖을 누르면 닫힌다")
-	press(wb, "button", "모자")
-	expect(find(wb, "button", View.className(nextC)) == nil, "다른 분류에서는 직업 단추가 없다")
-	-- 장신구(S750 — 사용자 2026-12-14 "지금 경매장에서 장신구류 거래가 불가능한데?"): 분류 단추 하나 + 직업 단추 자리의 부위 단추(펼침 목록) — 장부는 부위마다
-	local asked = {} -- 창이 서버에 묻는 「browse」의 장부들
+	expect(has(wb, hatName) and find(wb, "text", potion.name) ~= nil and count(wb, "button", W.buy) == 2 and has(wb, Format.fill(W.found, { n = 2 })), "사는 사람: 열자마자 모든 분류의 매물(모자 · 물약)이 보인다")
+	expect(find(wb, "text", View.each({ item = potion.id, n = 10 }, 50)) ~= nil and find(wb, "text", "500") ~= nil and find(wb, "text", "1,000") ~= nil, "묶음의 줄: 「10개 · 개당 50」 · 합계 500")
+	-- 분류 · 직업 · 부위: 필터의 단추로(서버에 묻는 것 = 그 분류의 장부만)
+	local asked = {}
 	local plain = cb.market
-	cb.market = function(action, a, ...)
-		if action == "browse" then
-			table.insert(asked, a)
+	cb.market = function(action, a, b, ...)
+		if action == "search" then
+			table.insert(asked, b)
 		end
-		return plain(action, a, ...)
+		return plain(action, a, b, ...)
 	end
-	local parts = View.accParts()
-	press(wb, "button", "장신구")
-	expect(find(wb, "button", "장신구").main == true and find(wb, "button", parts[1].name) ~= nil and asked[#asked] == "a_" .. parts[1].id, "장신구 분류: 부위 단추(처음은 목걸이)가 보이고 목걸이 장부를 묻는다 " .. tostring(asked[#asked]))
-	press(wb, "button", parts[1].name)
-	for _, pt in parts do
-		local b = find(wb, "button", pt.name, if pt.id == parts[1].id then 2 else 1)
-		expect(b ~= nil and b.main == (pt.id == parts[1].id), "펼친 목록에 부위가 모두 보이고 지금 부위가 밝다 — " .. pt.id)
+	expect(named(wb, "SubPick").enabled == false, "전체에서는 직업 · 부위를 고르지 않는다")
+	press2(wb, "Cat_weapon")
+	expect(has(wb, W.empty) and named(wb, "Cat_weapon").main and not named(wb, "Cat_all").main and named(wb, "SubPick").enabled and named(wb, "SubPick").text == W.pickAll and find(wb, "text", W.subJob) ~= nil and asked[#asked].cat == "weapon" and asked[#asked].sub == "all", "무기: 모든 직업의 무기부터 — 직업은 고르면 좁힌다")
+	eq(#Market.queryBoards(Market.cleanQuery({ cat = "weapon" })), 5, "무기 전체 = 다섯 직업의 장부")
+	press2(wb, "SubPick")
+	eq(#View.subs("weapon"), 6, "직업 목록 = 전체 + 다섯")
+	for _, c in View.subs("weapon") do
+		local b = named(wb, "Sub_" .. c.id)
+		expect(b ~= nil and b.main == (c.id == "all"), "목록에 모든 직업이 보이고 지금 것이 밝다 — " .. c.id)
 	end
-	press(wb, "button", "반지")
-	expect(count(wb, "button", "반지") == 1 and count(wb, "button", parts[1].name) == 0 and asked[#asked] == "a_ring", "반지를 고르면 목록이 닫히고 반지 장부를 묻는다")
-	press(wb, "button", "무기")
-	expect(find(wb, "button", View.className(nextC)) ~= nil and find(wb, "button", "반지") == nil and asked[#asked] == "w_" .. nextC, "무기로 돌아오면 단추는 다시 직업")
-	press(wb, "button", "장신구")
-	expect(find(wb, "button", "반지") ~= nil and asked[#asked] == "a_ring", "장신구로 돌아오면 고른 부위(반지) 그대로")
-	press(wb, "button", "모자")
-	expect(find(wb, "button", "반지") == nil and find(wb, "button", View.className(nextC)) == nil and asked[#asked] == "a_hat", "다른 분류에서는 부위 단추도 없다")
-	cb.market = plain
-	-- 차례: 둘 다 보이는 단추(고른 것이 밝다)
-	expect(find(wb, "button", W.sortPrice) ~= nil and find(wb, "button", W.sortTime) ~= nil and find(wb, "button", W.sortPrice).main == true and find(wb, "button", W.sortTime).main == false, "차례 단추 둘 · 처음은 가격 낮은 순")
-	press(wb, "button", W.sortTime)
-	expect(find(wb, "button", W.sortTime).main == true and find(wb, "button", W.sortPrice).main == false, "남은 시간 순을 고르면 그것이 밝다")
-	press(wb, "button", W.sortPrice)
-	expect(has(wb, hatName) and has(wb, "창판매자") and find(wb, "text", "1,000") ~= nil and count(wb, "button", W.buy) == 1 and has(wb, Format.fill(W.rows, { n = 1 })) and find(wb, "text", W.unit) == nil, "모자 분류: 이름 · 판매자 · 값 · 「구매」(장비에는 「개당」이 없다)")
-	expect(find(wb, "button", "모자").main == true and find(wb, "button", "무기").main == false, "고른 분류가 밝다")
+	press2(wb, "Sub_mooni")
+	expect(named(wb, "Sub_mooni") == nil and named(wb, "SubPick").text == View.className("mooni") and asked[#asked].sub == "mooni", "고르면 목록이 닫히고 그 직업의 무기를 묻는다")
+	press2(wb, "SubPick")
+	press2(wb, "SubPick")
+	expect(named(wb, "Sub_mooni") == nil, "단추를 다시 누르면 닫힌다")
+	press2(wb, "SubPick")
+	press(wb, "hit", nil, count(wb, "hit")) -- (목록 밖 — 펼칠 때 지은 막)
+	expect(named(wb, "Sub_mooni") == nil, "목록 밖을 누르면 닫힌다")
+	press2(wb, "Cat_acc")
+	expect(find(wb, "text", W.subPart) ~= nil and named(wb, "SubPick").text == W.pickAll and #Market.queryBoards(Market.cleanQuery({ cat = "acc" })) == #View.accParts(), "장신구: 모든 부위부터")
+	press2(wb, "SubPick")
+	press2(wb, "Sub_ring")
+	expect(named(wb, "SubPick").text == "반지" and asked[#asked].cat == "acc" and asked[#asked].sub == "ring", "반지로 좁힌다")
+	press2(wb, "Cat_hat")
+	expect(named(wb, "SubPick").enabled == false and has(wb, hatName) and find(wb, "text", potion.name) == nil and count(wb, "button", W.buy) == 1, "모자만 · 직업 · 부위 단추는 꺼진다")
+	press2(wb, "Cat_all")
+	expect(count(wb, "button", W.buy) == 2, "다시 전체")
+	-- 정렬: 목록에서 고른다
+	press2(wb, "SortPick")
+	expect(#View.sorts() == 4 and named(wb, "Sort_cheap").main == true, "정렬 넷 — 낮은 가격순부터")
+	press2(wb, "Sort_dear")
+	expect(named(wb, "SortPick").text == W.sorts.dear and select(2, vb.query()).rows[1].p == 1000, "높은 가격순: 모자(1,000)가 먼저")
+	press2(wb, "SortPick")
+	press2(wb, "Sort_cheap")
+	expect(select(2, vb.query()).rows[1].p == 50, "낮은 가격순: 물약(개당 50)이 먼저")
+	-- 이름 · 가격 · 레벨 · 성능 · 별: 적고 「검색」 · Enter
+	local search = named(wb, "AuctionName")
+	typeIn(search, "없는이름")
+	press2(wb, "FilterGo")
+	expect(has(wb, W.empty) and has(wb, Format.fill(W.found, { n = 0 })) and count(wb, "button", W.buy) == 0, "찾는 이름이 없으면 빈 목록")
+	press2(wb, "FilterReset")
+	expect(search.Text == "" and count(wb, "button", W.buy) == 2, "초기화: 모두 비우고 다시 전체")
+	typeIn(named(wb, "PriceLo"), "9x00")
+	typeIn(named(wb, "PriceHi"), "100")
+	named(wb, "PriceHi").blur(true)
+	expect(named(wb, "PriceLo").Text == "100" and named(wb, "PriceHi").Text == "900" and has(wb, W.empty), "거꾸로 적은 값은 바꿔 준다 · Enter로도 찾는다(100 ~ 900에는 없다)")
+	typeIn(named(wb, "PriceHi"), "2000")
+	press2(wb, "FilterGo")
+	expect(count(wb, "button", W.buy) == 1 and has(wb, hatName), "100 ~ 2000: 모자만")
+	press2(wb, "FilterReset")
+	typeIn(named(wb, "LvLo"), "11")
+	press2(wb, "FilterGo")
+	expect(has(wb, W.empty), "레벨 11부터: Lv.10 모자도 물약도 없다")
+	typeIn(named(wb, "LvLo"), "10")
+	typeIn(named(wb, "StarLo"), "3")
+	press2(wb, "FilterGo")
+	expect(count(wb, "button", W.buy) == 1 and has(wb, hatName), "레벨 10 · 별 3부터: 모자")
+	press2(wb, "TierPick")
+	press2(wb, "Tier_5")
+	expect(has(wb, W.empty) and named(wb, "TierPick").text == Items.data.QUALITY[5].name, "빼어난 것만: 없다")
+	press2(wb, "TierPick")
+	press2(wb, "Tier_4")
+	expect(count(wb, "button", W.buy) == 1, "그 성능이면 보인다")
+	press2(wb, "FilterReset")
+	expect(named(wb, "TierPick").text == W.pickAll and count(wb, "button", W.buy) == 2, "초기화")
+	-- 달돈
 	hb.money = 10
 	vb.refresh()
 	expect(find(wb, "button", W.buy).enabled == false, "달돈이 모자라면 「구매」가 눌리지 않는다")
 	hb.money = 5000
 	vb.refresh()
 	expect(find(wb, "button", W.buy).enabled == true, "달돈이 되면 눌린다")
-	local search = find(wb, "field")
-	typeIn(search, "없는이름")
-	expect(has(wb, W.empty) and has(wb, Format.fill(W.rows, { n = 0 })) and count(wb, "button", W.buy) == 0, "찾는 이름이 없으면 빈 목록")
-	typeIn(search, "")
+	-- 찜: ♥ → 찜 목록 탭 · 저장된다
+	press2(wb, "Wish", 2) -- (둘째 줄 = 모자)
+	expect(named(wb, "Wish", 2).main == true and #sb.acct.market.wish == 1, "♥가 밝아지고 계정에 적힌다")
+	press(wb, "tab", T[3])
+	expect(has(wb, hatName) and count(wb, "button", W.buy) == 1 and count(wb, "text", potion.name) == 0, "찜 목록: 모자만 — 여기서도 산다")
+	do
+		local packed = Market.packBook(sb.acct.market)
+		local again = Market.unpackBook(json(packed))
+		expect(#again.wish == 1 and again.wish[1].b == "a_hat", "찜은 저장했다가 되살아난다")
+		packed.wish[1].b = "없는장부"
+		eq(#Market.unpackBook(json(packed)).wish, 0, "꼴이 틀린 찜은 버린다")
+	end
+	press2(wb, "Wish")
+	expect(has(wb, W.wishEmpty) and #sb.acct.market.wish == 0, "♥를 다시 누르면 빠진다")
+	press(wb, "tab", T[1])
+	press2(wb, "Wish", 2)
 	-- 줄을 누르면 그 물건의 상세가 뜬다(사용자 2026-10-13: "경매장에서 올라온거 눌러서 상세 볼수있어야합니다. 어떤아이템인지") — 한 번 더 누르면 닫힌다
+	press2(wb, "Cat_hat")
 	eq(detail.spec, nil, "누르기 전에는 상세가 없다")
 	press(wb, "hit", nil, 1)
-	expect(detail.owner == "auction" and detail.spec ~= nil and detail.spec.info.name == hatName and detail.spec.item.slot == "hat" and detail.spec.item.star == 3 and #detail.spec.info.rows >= 4, "모자의 줄을 누르면 상세: 이름 · 성능 · 별 · 전투력")
+	expect(detail.owner == "auction" and detail.spec ~= nil and detail.spec.info.name == hatName and detail.spec.item.slot == "hat" and detail.spec.item.star == 3 and #detail.spec.info.rows >= 4, "모자의 줄을 누르면 상세가 뜬다")
 	expect(count(wb, "button", W.buy) == 1 and hb.money == 5000, "상세를 본다고 사지는 않는다")
 	press(wb, "hit", nil, 1)
 	eq(detail.spec, nil, "한 번 더 누르면 닫힌다")
@@ -1881,60 +1985,74 @@ do
 	detail.spec.onClose()
 	eq(detail.spec, nil, "상세 판의 ×로도 닫힌다")
 	press(wb, "hit", nil, 1)
-	press(wb, "tab", W.tabs[3])
+	press(wb, "tab", T[5])
 	eq(detail.spec, nil, "다른 탭으로 가면 닫힌다")
-	press(wb, "tab", W.tabs[1])
-	-- 장비를 산다: 한 번 더 묻는다(수량 칸은 없다) → 「완료」에 「낙찰」
-	press(wb, "button", W.buy)
-	expect(has(wb, Format.fill(W.ask, { name = hatName, price = "1,000" })) and count(wb, "button", W.buy) == 2 and find(wb, "button", W.cancel) ~= nil and count(wb, "field") == 1, "「…에 구매할까요?」와 「구매 · 취소」(수량 칸은 없다 — 보이는 칸은 찾는 칸뿐)")
-	press(wb, "button", W.cancel)
-	expect(count(wb, "button", W.buy) == 1 and find(wb, "button", W.cancel) == nil and hb.money == 5000, "「취소」하면 묻는 줄이 사라진다")
-	press(wb, "button", W.buy)
-	press(wb, "button", W.buy, 1) -- 묻는 줄의 「구매」(줄의 단추보다 먼저 지어졌다)
-	expect(hb.money == 4000 and Bag.used(hb, "gear") == 0 and has(wb, W.empty) and has(wb, Format.fill(W.bought, { name = Market.nameOf(Market.pack(hat)) })) and find(wb, "text", "4000") ~= nil, "샀다: 달돈이 빠졌다 · 목록에서 사라진다 · 「완료에서 수령」 알림(아직 가방에는 없다)")
-	press(wb, "tab", W.tabs[3])
-	expect(find(wb, "tab", W.tabs[3]).on == true and has(wb, hatName) and find(wb, "text", W.won) ~= nil and count(wb, "button", W.take) == 1 and find(wb, "button", W.take).main == true and find(wb, "button", "모자") == nil, "완료 탭: 모자가 「낙찰」 — 「수령」")
+	press(wb, "tab", T[1])
+	-- 장비를 산다: 구매하기 창이 한 번 더 묻는다(수량 칸은 없다) → 「완료」에 「낙찰」
+	press2(wb, "Buy")
+	expect(find(wb, "text", W.buyTitle) ~= nil and find(wb, "text", W.buySure) ~= nil and count(wb, "text", "1,000") >= 3 and named(wb, "BuyCount") == nil and count(wb, "text", W.noDeal) == 1, "구매하기 창: 최저가 1,000 · 평균 거래가 「기록 없음」 · 합계 1,000 · 수량 칸은 없다")
+	press2(wb, "BuyNo")
+	expect(find(wb, "text", W.buyTitle) == nil and hb.money == 5000, "「취소」하면 창이 닫힌다")
+	press2(wb, "Buy")
+	press2(wb, "BuyYes")
+	expect(hb.money == 4000 and Bag.used(hb, "gear") == 0 and has(wb, W.empty) and find(wb, "text", "4000") ~= nil, "샀다: 달돈이 빠지고 목록에서 사라진다(물건은 「완료」에)")
+	expect(find(wb, "text", W.buyTitle) == nil, "창은 닫힌다")
+	press(wb, "tab", T[3])
+	expect(find(wb, "text", W.sold) ~= nil and count(wb, "button", W.buy) == 0, "찜해 둔 모자는 「판매 완료」 — 살 단추는 없다")
+	press2(wb, "Wish")
+	press(wb, "tab", T[5])
+	expect(find(wb, "tab", T[5]).on == true and has(wb, hatName) and find(wb, "text", W.won) ~= nil and count(wb, "button", W.take) == 1 and find(wb, "button", W.take).main == true, "완료 탭: 모자가 「낙찰」 — 「수령」")
 	press(wb, "button", W.take)
-	expect(Bag.used(hb, "gear") == 1 and hb.gear[1].star == 3 and hb.gear[1].q == 4 and has(wb, W.doneEmpty) and has(wb, Format.fill(W.taken, { name = Market.nameOf(Market.pack(hat)) })) and find(wb, "button", W.all).enabled == false, "수령: 모자가 가방에 들어왔다 · 「받을 것이 없다」")
+	expect(Bag.used(hb, "gear") == 1 and hb.gear[1].star == 3 and hb.gear[1].q == 4 and has(wb, W.doneEmpty) and has(wb, Format.fill(W.taken, { name = Market.nameOf(Market.pack(hat)) })) and find(wb, "button", W.all).enabled == false, "수령: 모자가 가방에(별 · 성능 그대로)")
 	-- 묶음을 낱개로 산다
-	press(wb, "tab", W.tabs[1])
-	press(wb, "button", "소비")
-	expect(find(wb, "text", potion.name) ~= nil and find(wb, "text", View.stock(10)) ~= nil and find(wb, "text", "50") ~= nil and find(wb, "text", W.unit) ~= nil, "소비 분류: 물약 — 「남은 수량 10개」 · 개당 50(사용자: \"수량이 몇개가 올라와있는지도 보여야\")")
+	press(wb, "tab", T[1])
+	press2(wb, "Cat_use")
+	expect(find(wb, "text", potion.name) ~= nil and find(wb, "text", View.each({ item = potion.id, n = 10 }, 50)) ~= nil and find(wb, "text", "500") ~= nil, "소비 분류: 물약 — 「10개 · 개당 50」 · 합계 500")
 	press(wb, "hit", nil, 1)
 	expect(detail.spec ~= nil and detail.spec.info.name == potion.name and detail.spec.info.rows[1][2] == Format.fill(W.units, { n = 10 }), "물약의 줄을 누르면 상세: 올라온 수량 10개 · 효과")
 	press(wb, "hit", nil, 1)
-	press(wb, "button", W.buy)
-	local buyQty = find(wb, "field", nil, 1) -- 묻는 줄의 수량 칸(찾는 칸보다 먼저 지어졌다)
-	expect(buyQty ~= search and buyQty.placeholder == "1", "수량 칸이다")
-	expect(count(wb, "field") == 2 and buyQty.Text == "1" and find(wb, "text", View.of(10)) ~= nil and find(wb, "text", W.count) ~= nil and has(wb, Format.fill(W.askSum, { name = potion.name, price = "50" })) and count(wb, "button", "+1") == 0, "묶음: 수량을 적는 칸 — 처음은 하나 · 「/ 10개」 · 합계 50")
+	press2(wb, "Buy")
+	local buyQty = named(wb, "BuyCount")
+	expect(buyQty ~= nil and buyQty.Text == "1" and find(wb, "text", W.count) ~= nil, "수량 칸이다 — 하나부터")
 	typeIn(buyQty, "25")
-	expect(buyQty.Text == "10" and has(wb, Format.fill(W.askSum, { name = potion.name, price = "500" })), "올라온 수(10)를 넘게 적으면 그 수로 — 합계 500")
+	expect(buyQty.Text == "10" and count(wb, "text", "500") == 2, "올라온 수(10)를 넘게 적으면 그 수로 — 합계 500")
 	typeIn(buyQty, "")
-	expect(find(wb, "button", W.buy, 1).enabled == false and has(wb, Format.fill(W.askSum, { name = potion.name, price = "0" })), "수량 칸이 비어 있으면 「구매」가 눌리지 않는다")
+	expect(named(wb, "BuyYes").enabled == false, "수량 칸이 비어 있으면 「구매」가 눌리지 않는다")
+	press2(wb, "BuyMax")
+	eq(buyQty.Text, "10", "「최대」 = 살 수 있는 만큼")
 	typeIn(buyQty, "3")
-	expect(has(wb, Format.fill(W.askSum, { name = potion.name, price = "150" })) and find(wb, "button", W.buy, 1).enabled == true, "셋 — 합계 150")
+	expect(find(wb, "text", "150") ~= nil and named(wb, "BuyYes").enabled == true, "셋 — 합계 150")
 	hb.money = 120
 	vb.refresh()
-	expect(find(wb, "button", W.buy, 1).enabled == false, "달돈이 모자라면 「구매」가 눌리지 않는다")
+	expect(named(wb, "BuyYes").enabled == false, "달돈이 모자라면 「구매」가 눌리지 않는다")
 	hb.money = 4000
 	vb.refresh()
-	press(wb, "button", W.buy, 1)
-	expect(hb.money == 3850 and boards.u.list[1].l == 7 and find(wb, "text", View.stock(7)) ~= nil and Bag.count(hb, potion.id) == 0, "셋을 샀다: 목록에는 「남은 수량 7개」가 남는다")
-	-- 시세
-	press(wb, "tab", W.tabs[4])
-	expect(find(wb, "tab", W.tabs[4]).on == true and has(wb, potion.name) and has(wb, Format.fill(W.units, { n = 3 })) and has(wb, Format.fill(W.agoMin, { n = 1 })) and find(wb, "text", "50") ~= nil and count(wb, "button", W.buy) == 0 and find(wb, "button", W.sortPrice) == nil and find(wb, "button", "소비") ~= nil, "시세 탭: 물약 3개 · 개당 50 · 1분 전(분류 단추는 그대로 · 차례 단추와 「구매」는 없다)")
-	press(wb, "button", "모자")
-	expect(has(wb, Market.nameOf(Market.pack(hat))) or has(wb, View.bare(hat)), "모자 분류의 시세: 방금 팔린 모자")
-	press(wb, "button", "옷")
+	press2(wb, "BuyYes")
+	expect(hb.money == 3850 and boards.u.list[1].l == 7 and find(wb, "text", View.each({ item = potion.id, n = 7 }, 50)) ~= nil and Bag.count(hb, potion.id) == 0, "셋을 샀다: 목록에는 「7개 · 개당 50」이 남는다")
+	-- 시세: 같은 필터 · 전체부터 · 새것이 위
+	press2(wb, "FilterReset")
+	press(wb, "tab", T[2])
+	expect(find(wb, "tab", T[2]).on == true and has(wb, Format.fill(W.found, { n = 2 })) and find(wb, "text", View.each({ item = potion.id, n = 3 }, 50)) ~= nil and has(wb, Format.fill(W.agoMin, { n = 1 })) and has(wb, View.bare(hat)) and count(wb, "button", W.buy) == 0 and named(wb, "SortPick") == nil, "시세: 방금 팔린 물약 셋과 모자가 한 목록에")
+	press2(wb, "Cat_suit")
 	expect(has(wb, W.logEmpty), "거래가 없던 분류: 「최근 거래가 없다」")
+	press2(wb, "Cat_use")
+	press2(wb, "FindSale")
+	expect(find(wb, "tab", T[1]).on == true and search.Text == potion.name and named(wb, "Cat_all").main and find(wb, "text", View.each({ item = potion.id, n = 7 }, 50)) ~= nil, "「매물」: 그 이름의 매물을 구매 탭에서 찾는다")
+	press2(wb, "SeeLog")
+	expect(find(wb, "tab", T[2]).on == true and search.Text == potion.name and has(wb, Format.fill(W.found, { n = 1 })), "「시세」: 그 이름의 거래를 시세 탭에서 찾는다")
+	press(wb, "tab", T[1])
+	press2(wb, "Buy")
+	expect(count(wb, "text", "50") >= 2, "구매하기 창: 최저가 50 · 7일 평균 50")
+	press2(wb, "BuyNo")
+	cb.market = plain
 	-- 완료: 모두 받기
-	press(wb, "tab", W.tabs[3])
+	press(wb, "tab", T[5])
 	expect(count(wb, "button", W.take) == 1 and has(wb, potion.name .. " x3") and find(wb, "button", W.all).enabled == true, "완료 탭: 물약 x3이 「낙찰」")
 	press(wb, "button", W.all)
 	expect(Bag.count(hb, potion.id) == 3 and has(wb, W.doneEmpty) and has(wb, Format.fill(W.allDone, { n = 1 })), "「모두 받기」: 물약 셋이 가방에 들어왔다")
 
 	-- ---- 판 사람: 완료에서 대금 수령 · 판매 취소 ----
-	press(wa, "tab", W.tabs[3])
+	press(wa, "tab", T[5])
 	-- (2026-12-21 S831: 판 사람의 줄에 사 간 사람의 닉네임이 붙는다 — 실제 구매가 장부에 적은 이름 그대로)
 	local buyerName = boards.u.list[1].b[1].bn
 	expect(typeof(buyerName) == "string" and #buyerName > 0, "구매가 장부에 산 사람의 닉네임을 적는다")
@@ -1969,7 +2087,7 @@ do
 			end,
 		}
 		local vx = AuctionWindow.build(body, ctxX, S.w, S.h)
-		press(body, "tab", W.tabs[3])
+		press(body, "tab", T[5])
 		expect(count(body, "button", W.collect) == 2, "(준비) 대금을 받을 줄 둘")
 		local seen8 = true
 		for k = 1, 8 do
@@ -2020,7 +2138,7 @@ do
 			end,
 		}
 		local vb = AuctionWindow.build(body, ctxB, S.w, S.h)
-		press(body, "tab", W.tabs[3])
+		press(body, "tab", T[5])
 		local seen, wide = 0, true
 		for _, o in all do
 			if o.kind == "text" and shown(o, body) and (o.text == Format.comma(big + DEP) or o.text == Format.comma(big)) then
@@ -2039,7 +2157,7 @@ do
 	expect(ha.money > before and count(wa, "button", W.collect) == 1, "하나를 받았다: 줄이 사라진다")
 	press(wa, "button", W.all)
 	expect(ha.money == before + 950 + DEP + 143 and has(wa, W.doneEmpty) and has(wa, View.slots(1, M.slots)), "「모두 받기」: 모자의 대금 950과 보증금 · 물약 셋의 대금 143 — 물약은 계속 판매 중")
-	press(wa, "tab", W.tabs[2])
+	press(wa, "tab", T[4])
 	expect(count(wa, "button", W.cancel) == 1 and has(wa, Format.fill(W.remain, { n = 7, max = 10 })), "판매 탭: 물약 「7 / 10개 남음」")
 	-- (2026-11-19 검토: 취소는 보증금을 돌려받지 못한다 — 한 번 누르면 「정말 취소?」로 바뀌고 다시 눌러야 취소한다)
 	press(wa, "button", W.cancel)
@@ -2058,15 +2176,15 @@ do
 	press(wa, "button", W.register)
 	expect(#boards.a_suit.list == 1 and count(wa, "button", W.cancel) == 1, "옷을 올렸다")
 	advance(25 * 3600)
-	press(wa, "tab", W.tabs[3])
+	press(wa, "tab", T[5])
 	expect(find(wa, "text", W.unsold) ~= nil and count(wa, "button", W.giveBack) == 1 and count(wa, "button", W.relist) == 1 and count(wa, "button", W.collect) == 0, "기간이 끝났다: 「미판매」 — 「반환」 「재등록」")
 	before = ha.money
 	press(wa, "button", W.relist)
 	expect(ha.money == before - DEP and has(wa, W.doneEmpty) and has(wa, Format.fill(W.relisted, { name = View.name(suit) })) and #boards.a_suit.list == 1 and boards.a_suit.list[1].c == nil, "재등록: 보증금을 다시 내고 다시 올라갔다")
-	press(wa, "tab", W.tabs[2])
+	press(wa, "tab", T[4])
 	expect(count(wa, "button", W.cancel) == 1 and has(wa, View.name(suit)), "판매 탭에 다시 판매 중으로 보인다")
 	advance(25 * 3600)
-	press(wa, "tab", W.tabs[3])
+	press(wa, "tab", T[5])
 	press(wa, "button", W.giveBack)
 	expect(Bag.used(ha, "gear") == 1 and has(wa, W.doneEmpty) and #boards.a_suit.list == 0, "반환: 옷이 가방으로 돌아왔다")
 
@@ -2076,13 +2194,11 @@ do
 		task.wait(1)
 		return real(...)
 	end
-	press(wa, "tab", W.tabs[1])
-	expect(has(wa, W.wait) and find(wa, "button", W.refresh).enabled == false and find(wa, "button", "모자").enabled == false, "기다리는 동안 「처리 중…」 — 단추가 꺼진다")
-	advance(2)
-	expect(not has(wa, W.wait) and find(wa, "button", W.refresh).enabled == true, "답이 오면 다시 눌린다")
-	-- 차례 단추(2026-11-13 — 둘 다 보인다: 누른 것이 밝아진다)
-	press(wa, "button", W.sortTime)
-	expect(find(wa, "button", W.sortTime).main == true and find(wa, "button", W.sortPrice) ~= nil and find(wa, "button", W.sortPrice).main == false, "차례 단추: 「남은 시간 순」이 밝아지고 「가격 낮은 순」도 보인다")
+	press(wa, "tab", T[1])
+	expect(has(wa, W.wait) and find(wa, "button", W.refresh).enabled == false, "기다리는 동안 「처리 중…」 — 새로 고침이 꺼진다")
+	press2(wa, "Cat_hat") -- (기다리는 사이에 고른 분류는 답이 온 뒤에 이어서 찾는다)
+	advance(3)
+	expect(not has(wa, W.wait) and find(wa, "button", W.refresh).enabled == true and va.query().cat == "hat" and named(wa, "Cat_hat").main, "답이 오면 다시 눌린다 · 기다리는 사이에 고른 분류로 찾았다")
 	-- 답이 없다(보내는 빠르기의 한도 · 오류)
 	ca.market = function()
 		return nil
@@ -2107,13 +2223,13 @@ do
 		Bag.give(sa.hero, "bm_exp", 2)
 		sa.policy = { IsPaidItemTradingAllowed = false }
 		local wf, vf = open(pa, sa)
-		press(wf, "tab", W.tabs[2])
+		press(wf, "tab", T[4])
 		press(wf, "button", W.sell)
 		expect(not has(wf, W.paidLock), "스위치를 끈 지금: 거래 불가 계정도 「거래 불가」 표시 없음")
 		vf.destroy()
 		RULES.market.paidPolicy = true
 		local wl, vl = open(pa, sa)
-		press(wl, "tab", W.tabs[2])
+		press(wl, "tab", T[4])
 		press(wl, "button", W.sell)
 		expect(has(wl, W.paidLock), "막힌 계정: 판매 목록의 경험치 쿠폰 줄에 「" .. W.paidLock .. "」")
 		local nth = 0
@@ -2125,7 +2241,7 @@ do
 		vl.destroy()
 		sa.policy = { IsPaidItemTradingAllowed = true }
 		local wo, vo = open(pa, sa)
-		press(wo, "tab", W.tabs[2])
+		press(wo, "tab", T[4])
 		press(wo, "button", W.sell)
 		expect(not has(wo, W.paidLock), "정책이 막지 않는 계정: 표시 없음")
 		vo.destroy()
@@ -2152,7 +2268,7 @@ do
 			end
 		end
 		local wk, vk = open(pa, sa)
-		press(wk, "tab", W.tabs[2])
+		press(wk, "tab", T[4])
 		press(wk, "button", W.sell)
 		expect(nth ~= nil and has(wk, Bag.LOCKED), "잠근 모자의 줄에 「" .. Bag.LOCKED .. "」")
 		press(wk, "hit", nil, nth)
@@ -2161,7 +2277,7 @@ do
 		vk.destroy()
 		Bag.lock(hs, "gear", at, false)
 		local wu, vu = open(pa, sa)
-		press(wu, "tab", W.tabs[2])
+		press(wu, "tab", T[4])
 		press(wu, "button", W.sell)
 		expect(not has(wu, Bag.LOCKED), "잠금을 풀면 그 말이 없다")
 		press(wu, "hit", nil, nth)

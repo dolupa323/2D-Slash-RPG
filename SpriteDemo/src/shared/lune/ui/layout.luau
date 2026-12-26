@@ -130,6 +130,7 @@ L.STORE = D.store -- 창고: 가방과 같은 짜임 — 탭 줄(gridY) 아래�
 L.EQUIP = D.equip -- 장비 창: 왼쪽 = 칸 하나 + 글(textW), 오른쪽 = 장신구 네 칸
 L.SHOP = D.shop -- 상점의 한 줄: [아이콘 칸 iconS] 이름(nameW) · [달돈 그림] 값(priceW) · 사는 단추(buyW)
 L.AUCTION = D.auction -- 경매장(넓은 창): 탭 셋 · 분류 단추 · 목록의 줄 · 판매 양식 · 아래의 알림 줄 — 공방 js/lune/design/ui.js의 UILAYOUT.auction
+L.AUCTION2 = D.auction2 -- 경매장의 메이플 옥션 짜임(2026-12-26 S862): 왼쪽 검색 필터 · 오른쪽 매물 줄 — UILAYOUT.auction2
 L.CINE = D.cine -- 퀘스트 연출(장면 — 2026-10-15): 장의 이름 · 보스의 이름 · 종이 · 「건너뛰기」의 자리(공방 js/lune/design/ui.js의 UILAYOUT.cine)
 L.DAILY = D.daily -- 일일 의뢰: 머리글(top) 아래 의뢰마다 한 칸(row — 맵의 이름 · 의뢰의 이름 · 오른쪽 단추 btnW · 진행 띠 barH), 가르는 줄 아래 보상 두 줄(payRow — 이름표 labelW)
 L.ATTEND = D.attend -- 출석(2026-10-15): 머리글(top) · 칸 cols x rows(cell · gap) · 가르는 줄 아래(lineY) 받을 것 한 줄(rowH) · 안내와 「받기」(btnW)

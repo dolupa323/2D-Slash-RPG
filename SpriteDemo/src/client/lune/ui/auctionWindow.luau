@@ -1,13 +1,16 @@
--- 경매장 창 — 메뉴의 「경매장」(Y)으로 어디서나 연다. 은달 항구의 경매사 「금송」에게 말을 걸어도 열린다(넓은 창 — 혼자 쓴다).
---  사용자 2026-10-06: "경매장으로 전부 거래가능하게 할겁니다" · 2026-10-13: "경매장 부터 진행합시다.  알아서 조사하고 판단하고 해서  경매장 구현 해보세요"
---  **사용자 2026-10-13(처음 만든 것을 보고): "메이플 식 경매장을 말하는거긴합니다."** — 메이플스토리의 메이플 옥션 방식이다. 탭 넷:
---   구매 = 분류(무기 — 직업마다 · 모자 · 옷 · 장갑 · 신발 · 소비 · 기타) · 이름으로 찾기 · 차례(가격 낮은 순 / 남은 시간 순). 줄의 「구매」를 누르면 아래에서 한 번 더 묻는다 — 묶음은 수를 골라 낱개로 산다.
---          산 것은 「완료」에 「낙찰」로 들어온다.
---   판매 = 판매 중인 것들(「취소」)과 「판매 등록」 → 등록 화면: 왼쪽에 가방의 올릴 수 있는 물건, 오른쪽에 양식(수량 · 가격(묶음은 개당 가격) · 기간 · 수수료 · 보증금 · 받는 금액 · 「등록」).
+-- 경매장 창 — 메뉴의 「경매장」(Y)으로 마을에서 연다. 은달 항구의 경매사 「금송」에게 말을 걸어도 열린다(넓은 창 — 혼자 쓴다).
+--  사용자 2026-10-06: "경매장으로 전부 거래가능하게 할겁니다" · 2026-10-13: "메이플 식 경매장을 말하는거긴합니다."
+--  **2026-12-26 S862 다시 짬 — 사용자: "경매장 전체보기도 있어야해 / 지금 세부조정해야만 매물보이잖아 / 메이플 경매장처럼 되어야해 / 경매장 ui도 메이플 경매장처럼 되어야하고"**
+--   짜임 = 메이플 옥션(공식 안내 maplestory.nexon.com 게임정보 394 — 2026년 7월의 새 화면): 탭 다섯(구매 · 시세 · 찜 목록 · 판매 중 · 완료) · 오른쪽 위에 가진 달돈과 「판매 등록」
+--   구매 = 왼쪽 검색 필터(찾는 글 · 분류 단추 — 처음은 「전체」 · 직업/부위 · 가격 · 레벨 · 성능 · 별 · 초기화/검색) + 오른쪽 매물 줄(그림 · 이름 · 개수와 개당 값 | 합계 · 남은 시간 | ♥ · 시세 · 구매)
+--          정렬(낮은 가격 · 높은 가격 · 최근 등록 · 마감 임박) · 쪽 넘기기. 창을 열면 모든 분류의 매물이 바로 보인다. 분류를 누르면 바로 다시 찾고, 적는 칸은 「검색」 · Enter로.
+--          「구매」 = 구매하기 창(지금 개당 최저가 · 7일 평균 거래가 · 수량 · 합계 — 한 번 더 묻는다) · 줄을 누르면 그 물건의 상세가 옆에 뜬다. 산 것은 「완료」에 「낙찰」로.
+--   시세 = 같은 필터로 최근에 거래된 것들(새것부터) · 「매물」 = 그 이름의 매물 찾기
+--   찜 목록 = ♥를 누른 것들(지금 판매 중 · 판매 완료 · 판매 종료)
+--   판매 중 = 올려 둔 것들(「취소」) · 「판매 등록」 → 등록 화면: 왼쪽 가방의 올릴 수 있는 물건 · 오른쪽 양식(최저가 · 평균가 · 수량 · 가격 · 기간 · 수수료 · 보증금 · 받는 금액)
 --   완료 = 낙찰 → 「수령」 · 판매 완료 → 「대금 수령」 · 미판매 → 「반환」 「재등록」 · 아래에 「모두 받기」.
---   시세 = 그 분류에서 최근에 거래된 것들(이름 · 언제 · 개당 값).
---  사고 올리고 받는 것은 모두 서버가 정한다(ctx.market → Market — server/lune/modules/world.luau의 onMarket). 적는 글과 셈은 shared/lune/ui/auctionView.luau(자동 검사가 같은 것을 본다),
---  낱말과 숫자는 공방 js/lune/design/economy.js의 AUCTION, 치수는 UILAYOUT.auction. 아이템과 달돈은 늘 그림과 함께 적는다(사용자 2026-10-13).
+--  사고 올리고 받는 것은 모두 서버가 정한다(ctx.market → Market — server/lune/modules/auction.luau). 적는 글과 셈은 shared/lune/ui/auctionView.luau(자동 검사가 같은 것을 본다),
+--  낱말과 숫자는 공방 js/lune/design/economy.js의 AUCTION, 치수는 UILAYOUT.auction2(필터 · 매물 줄) · auction(등록 화면 · 판매 · 완료 줄).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local lune = ReplicatedStorage.shared.lune
 local Market = require(lune.sim.market)
@@ -16,21 +19,26 @@ local Bag = require(lune.sim.bag) -- (잠긴 물건의 말 — Bag.LOCKED · 202
 local Format = require(lune.ui.format)
 local Layout = require(lune.ui.layout)
 local View = require(lune.ui.auctionView)
+local Lang = require(lune.lang)
 local Ui = require(script.Parent.ui)
 local ItemCell = require(script.Parent.itemCell)
 local ItemDetail = require(script.Parent.itemDetail)
 
 local C = Ui.COLOR
-local S = Layout.AUCTION
+local L2 = Layout.AUCTION2
 local M = Market.DATA
 local W = Market.WORDS
 local MOON = require(lune.sim.moonMarket).WORDS -- 달돈 마켓의 글(그 창으로 가는 단추 — 2026-12-23 S847)
+-- 등록 화면 · 판매 · 완료의 줄은 있던 치수 그대로(창의 높이와 위 줄만 새 것으로)
+local S = table.clone(Layout.AUCTION)
+S.w, S.h, S.top = L2.w, L2.h, L2.top
 
 local AuctionWindow = { wide = true }
 AuctionWindow.CANCEL_SURE, AuctionWindow.CANCEL_WAIT = "정말 취소?", 3 -- 판매 취소(보증금을 돌려받지 못한다): 누르면 이 글로 바뀌고 이 시간(초) 안에 다시 눌러야 취소한다(2026-11-19 검토)
+AuctionWindow.HEART = "♥"
 
 function AuctionWindow.size(): (number, number)
-	return S.w, S.h
+	return L2.w, L2.h
 end
 
 -- [그림 칸] 하나(목록의 줄 · 양식의 위): 칸과 그 안의 그림
@@ -84,22 +92,23 @@ end
 function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 	local view = {}
 	local dead = false
-	local me0 = ctx.me()
 	local tab = "buy"
-	local cat, class = "weapon", if me0 then me0.class else "axion"
-	local part = (View.accParts()[1] or { id = "" }).id -- 장신구 분류에서 고른 부위(S750 — 장부는 부위마다)
-	local rows, trades = {}, {} -- 구매 탭의 목록 · 시세(서버가 준 것)
+	local q = Market.newQuery() -- 지금 찾는 것(구매 · 시세가 같이 쓴다)
+	local found = { rows = {}, total = 0, page = 1, pages = 1, kind = "buy" } -- 서버가 준 그 쪽의 줄들
+	local wishOn: { [string]: boolean } = {} -- 찜한 줄의 번호
+	local wishList = {} -- 찜 목록(서버가 준 것)
 	local mine = {} -- 내 것(판매 · 완료 탭이 나눠 쓴다)
 	local used, max = 0, M.slots
 	local serverNow, gotAt = os.time(), os.clock() -- 서버의 시계(남은 시간은 이것으로 센다)
 	local busy = false
 	local note, noteTone = "", "dim"
 	local paidLock = false -- 이 계정은 로벅스로 산 아이템을 거래할 수 없다(로블록스 정책 — 서버가 대답마다 알린다 · 2026-10-30)
-	local query, sort = "", View.SORTS[1]
-	local ask, askQty = nil, 1 :: number? -- 사려고 묻는 중인 줄 · 그 수(수량 칸이 비었으면 nil)
-	local detail = nil -- 상세를 보는 줄(구매 목록에서 누른 것)
+	local ask, askQty = nil, 1 :: number? -- 구매하기 창의 줄 · 그 수(수량 칸이 비었으면 nil)
+	local askQuote = nil -- 그 물건의 시세 요약 { low, avg, n }
+	local detail = nil -- 상세를 보는 줄(구매 · 찜 목록에서 누른 것)
 	local sellView = "list" -- 판매 탭: "list" 판매 중인 것들 · "form" 등록 화면
 	local pick = nil :: { tab: string, slot: number }? -- 등록 화면에서 고른 가방의 칸
+	local pickQuote, pickKey = nil, "" -- 고른 물건의 시세 요약 · 어느 물건의 것인가
 	local count, priceText, hours = 1, "", M.hours[1]
 	local sellKey = "" -- 가방의 올릴 수 있는 것들이 달라졌는지 견주는 글
 
@@ -107,20 +116,48 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 	local function now(): number
 		return serverNow + math.floor(os.clock() - gotAt)
 	end
-	local function board(): string
-		return View.board(cat, class, part)
-	end
 
 	local paint -- 아래에서 정한다: 단추의 쓸 수 있음 · 지갑 · 알림 줄
-	local fillBuy, fillLog, fillSelling, fillBag, fillDone, paintForm
+	local fillList, fillWish, fillSelling, fillBag, fillDone, paintForm, paintFilter, paintAsk
 
-	-- 서버에 부탁한다(한 번에 하나). after(res) = 답이 온 뒤에 할 일
-	local function call(action: string, a: any, b: any, c: any, d: any, after: ((any) -> ())?)
+	-- 서버에 부탁한다(한 번에 하나). after(res) = 답이 온 뒤에 할 일 · quiet = 알림 줄을 건드리지 않는다(찜 · 시세 요약)
+	local waiting = nil -- 기다리는 사이에 또 부탁했다(마지막 것만): 다시 찾기 { force } · 찜 · 시세 요약 { call = 함수 }
+	local call
+	local function search(force: boolean?)
 		if busy then
+			waiting = { force = force == true }
+			return
+		end
+		local kind = if tab == "log" then "log" else "buy"
+		local text = string.gsub(q.name, "^[ \t]*(.-)[ \t]*$", "%1") -- (%s 대신 — 한글의 가운데 바이트를 지우지 않게)
+		local send = { cat = q.cat, sub = q.sub, name = text, lo = q.lo, hi = q.hi, lvLo = q.lvLo, lvHi = q.lvHi, tier = q.tier, star = q.star, sort = q.sort, page = q.page }
+		if text ~= "" and Lang.code ~= "ko" and not Lang.hasHangul(text) then
+			send.names = View.koNames(text, Lang.t) -- (한국어가 아닌 화면: 제 말로 적은 이름 → 한국어 이름들)
+			if #send.names == 0 then
+				send.names = { text }
+			end
+		end
+		call("search", kind, send, force == true, nil, function(res)
+			if res and res.ok and res.rows and res.kind == (if tab == "log" then "log" else "buy") then
+				found = { rows = res.rows, total = res.total, page = res.page, pages = res.pages, kind = res.kind }
+				q.page = res.page
+				fillList()
+			end
+		end)
+	end
+	call = function(action: string, a: any, b: any, c: any, d: any, after: ((any) -> ())?, quiet: boolean?)
+		if busy then
+			if quiet then
+				waiting = { call = function()
+					call(action, a, b, c, d, after, quiet)
+				end }
+			end
 			return
 		end
 		busy = true
-		note, noteTone = W.wait, "dim"
+		if not quiet then
+			note, noteTone = W.wait, "dim"
+		end
 		paint()
 		task.spawn(function()
 			local res = ctx.market(action, a, b, c, d)
@@ -141,17 +178,20 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 						fillBag(true)
 					end
 				end
-				if res.rows and res.board == board() then
-					rows, trades = res.rows, res.trades or trades
-					fillBuy()
-					fillLog()
+				if res.wished then
+					table.clear(wishOn)
+					for _, id in res.wished do
+						wishOn[id] = true
+					end
 				end
 				if res.mine then
 					mine = res.mine
 					fillSelling()
 					fillDone()
 				end
-				note, noteTone = res.msg or res.why or "", if res.ok then "accent" else "red"
+				if not quiet or not res.ok then
+					note, noteTone = res.msg or res.why or "", if res.ok then "accent" else "red"
+				end
 			else
 				note, noteTone = W.why.off, "red"
 			end
@@ -159,31 +199,46 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 				after(res)
 			end
 			paint()
-			-- 답을 기다리는 사이에 탭을 바꿨다(그때의 부탁은 busy라 버려졌다): 그 탭의 것을 이어서 받아 온다(2026-10-18 검토 — 판매 · 완료가 빈 목록으로 남았다)
-			if (tab == "sell" or tab == "done") and action ~= "mine" and not (res and res.mine) then
+			if busy then
+				return -- (after가 다른 부탁을 했다 — 그 답이 이어서 본다)
+			end
+			-- 답을 기다리는 사이에 다시 찾으라고 했거나 탭을 바꿨다(그때의 부탁은 busy라 버려졌다): 이어서 받아 온다
+			local w2 = waiting
+			waiting = nil
+			if w2 and w2.call then
+				w2.call()
+			elseif (tab == "sell" or tab == "done") and action ~= "mine" and action ~= "quote" and not (res and res.mine) then
 				call("mine", false)
-			elseif (tab == "buy" or tab == "log") and action == "mine" then
-				call("browse", board(), false)
+			elseif tab == "wish" and action ~= "wishes" and action ~= "quote" then
+				view.wishes()
+			elseif (tab == "buy" or tab == "log") and (w2 or (action ~= "search" and action ~= "quote" and action ~= "wish")) then
+				search(w2 ~= nil and w2.force)
+			end
+		end)
+	end
+	function view.wishes()
+		call("wishes", nil, nil, nil, nil, function(res)
+			if res and res.wish then
+				wishList = res.wish
+				fillWish()
 			end
 		end)
 	end
 
-	-- ---------- 위: 탭 · 판매한 수 · 지갑 ----------
+	-- ---------- 위: 탭 · 판매한 수 · 지갑 · 「판매 등록」 ----------
 	local tabs = {}
 	local doneDot: Frame? = nil -- 「완료」 탭의 노란 점(2026-10-31)
 	local pages = {}
-	local header -- 구매 · 시세가 같이 쓰는 머리(분류 · 찾기)
 	local function showPages()
 		for key, page in pages do
-			page.Visible = key == tab
+			page.Visible = key == tab or (key == "buy" and tab == "log")
 		end
-		header.Visible = tab == "buy" or tab == "log"
 	end
 	local function setTab(id: string)
 		if tab == id then
 			return
 		end
-		tab, ask = id, nil
+		tab, ask, detail = id, nil, nil
 		if id == "done" and ctx.auctionSeen then
 			ctx.auctionSeen()
 		end
@@ -192,19 +247,26 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 			note = ""
 		end
 		if id == "buy" or id == "log" then
-			fillBuy()
-			fillLog()
-			call("browse", board(), false)
+			q.page = 1
+			found = { rows = {}, total = 0, page = 1, pages = 1, kind = id }
+			fillList()
+			search(false)
+		elseif id == "wish" then
+			fillWish()
+			view.wishes()
 		else
-			sellView = "list"
 			call("mine", false)
 		end
 		paint()
 	end
 	local tx = 0
 	for i, id in View.TABS do
-		tabs[i] = Ui.tab(body, W.tabs[i], tx, 0, function()
+		tabs[i] = Ui.tab(body, W.tabs5[i], tx, 0, function()
+			if id == "sell" then
+				sellView = "list"
+			end
 			setTab(id)
+			paint()
 		end)
 		if id == "done" then -- 노란 점(2026-10-31): 팔린 것이 생겼다 — 이 탭을 열면 꺼진다(메뉴 단추 「경매」의 점과 같은 까닭 · 같은 그림)
 			doneDot = Ui.box(tabs[i].frame, tabs[i].width + 1, -2, 6, 6, C.ink)
@@ -212,159 +274,536 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 			doneDot.ZIndex = 9
 			doneDot.Visible = false
 		end
-		tx += tabs[i].width + 16
+		tx += tabs[i].width + 14
 	end
-	Ui.smallIcon(body, "coin", w - S.purseW, -3)
-	local money = Ui.text(body, "", w - S.purseW + 21, 1, S.purseW - 21, { color = C.gold })
-	local slots = Ui.text(body, "", w - S.purseW - 8 - S.slotsW, 1, S.slotsW, { align = "right", color = C.dim })
-	-- 달돈 마켓으로(루나 ↔ 달돈 — 2026-12-23 S847): 이 창을 닫고 그 창을 연다
-	if ctx.openMoon then
-		local moon = Ui.button(body, MOON.open, w - S.purseW - 8 - S.slotsW - 8 - 118, -3, 118, function()
-			ctx.openMoon()
-		end, { h = 20 })
-		moon.frame.Name = "MoonMarket"
-	end
+	local sellTop = Ui.button(body, W.sell, w - L2.sellW, -4, L2.sellW, function()
+		sellView = "form"
+		if tab ~= "sell" then
+			setTab("sell")
+		end
+		fillBag(true)
+		paint()
+	end, { h = 21, main = true })
+	sellTop.frame.Name = "SellOpen"
+	local purseX = w - L2.sellW - 8 - L2.purseW
+	Ui.smallIcon(body, "coin", purseX, -3)
+	local money = Ui.text(body, "", purseX + 21, 1, L2.purseW - 21, { color = C.gold })
+	local slots = Ui.text(body, "", purseX - 6 - L2.slotsW, 1, L2.slotsW, { align = "right", color = C.dim })
 	Ui.line(body, 0, 20, w)
 
-	-- ---------- 아래: 알림 한 줄 — 살 때는 묻는 글 · (묶음이면) 수를 고치는 단추 · 「구매 · 취소」 ----------
-	local fy = h - S.footH
-	Ui.line(body, 0, fy + 2, w)
-	local noteText = Ui.text(body, "", 0, fy + 12, w, { color = C.dim })
-	local askBox = Ui.group(body, 0, fy + 7, w, S.btnH, "Ask")
-	local yesX = w - S.askW * 2 - 6
-	local ofX = yesX - 8 - S.ofW -- 「/ 10개」
-	local qtyX = ofX - 6 - S.qtyField -- 수량을 적는 칸
-	local qtyLabelX = qtyX - 4 - S.qtyLabelW -- 「수량」
-	local askGear = Ui.text(askBox, "", 0, 5, yesX - 8, { color = C.gold }) -- 장비: 수를 고르지 않는다(글이 넓다)
-	local askStack = Ui.text(askBox, "", 0, 5, qtyLabelX - 8, { color = C.gold })
-	local askLabel = Ui.text(askBox, W.count, qtyLabelX, 5, S.qtyLabelW, { color = C.dim })
-	-- 수량은 적는다(사용자 2026-10-13: "경매장  수량도 입력하는걸로 처리하는방향으로 해주세요") — 올라온 수를 넘으면 그 수로
-	local askBoxQty = Ui.field(askBox, qtyX, 0, S.qtyField, S.btnH, "1")
-	local askOf = Ui.text(askBox, "", ofX, 5, S.ofW, { color = C.dim })
-	askBoxQty:GetPropertyChangedSignal("Text"):Connect(function()
+	-- ---------- 고르는 목록(펼침): 단추 바로 아래에 모두 보이고 고른 것은 민트 · 목록 밖을 누르면 닫힌다 ----------
+	local dropped: Frame? = nil
+	local function closeDrop()
+		if dropped then
+			dropped:Destroy()
+			dropped = nil
+		end
+	end
+	local function openDrop(list: { any }, current: any, x: number, y: number, width: number, name: string, onPick: (any) -> ())
+		if dropped then
+			closeDrop()
+			return
+		end
+		local rowH = 21
+		local holder = Ui.group(body, 0, 0, w, h, "Drop")
+		holder.ZIndex = 40
+		local away = Ui.hit(holder)
+		away.ZIndex = 1
+		away.Activated:Connect(closeDrop)
+		local tall = #list * rowH + 6
+		local panel = Ui.panel(holder, x, math.min(y, h - tall), width, tall)
+		panel.ZIndex = 2
+		for i, c in list do
+			local b = Ui.button(panel, c.name, 3, 3 + (i - 1) * rowH, width - 6, function()
+				closeDrop()
+				onPick(c.id)
+			end, { h = 19, main = c.id == current })
+			b.frame.Name = name .. "_" .. tostring(c.id)
+		end
+		dropped = holder
+	end
+	-- 펼침 단추(글 + 작은 세모)
+	local function dropButton(parent: Instance, x: number, y: number, width: number, name: string, onTap: () -> ())
+		local b = Ui.button(parent, "", x, y, width, onTap, { h = L2.btnH })
+		b.frame.Name = name
+		for k = 0, 2 do
+			local tri = Ui.box(b.frame, width - 12 + k, math.floor(L2.btnH / 2) - 1 + k, 5 - k * 2, 1, C.dim)
+			tri.ZIndex = 8
+		end
+		return b
+	end
+
+	-- ---------- 구매 · 시세 ----------
+	local pBuy = Ui.group(body, 0, L2.top, w, h - L2.top, "BuyPage")
+	pages.buy = pBuy
+	-- (가) 왼쪽: 검색 필터
+	local fpH = h - L2.top
+	local side = Ui.panel(pBuy, 0, 0, L2.leftW, fpH)
+	side.Name = "Filter"
+	local pad = L2.pad
+	local iw = L2.leftW - pad * 2
+	local fy = pad
+	local nameBox = Ui.field(side, pad, fy, iw, L2.field, W.search)
+	nameBox.Name = "AuctionName"
+	fy += L2.field + 6
+	local cats = { { id = "all", name = W.pickAll } }
+	for _, c in View.cats() do
+		table.insert(cats, c)
+	end
+	-- 「전체」 = 맨 위 한 줄 · 그 아래 분류 chipCols개씩
+	local chipW = math.floor((iw - (L2.chipCols - 1) * L2.chipGap) / L2.chipCols)
+	local chips = {}
+	for i, c in cats do
+		local k = i - 2
+		local x = if i == 1 then pad else pad + (k % L2.chipCols) * (chipW + L2.chipGap)
+		local y = if i == 1 then fy else fy + (1 + math.floor(k / L2.chipCols)) * (L2.chipH + L2.chipGap)
+		chips[i] = Ui.button(side, c.name, x, y, if i == 1 then iw else chipW, function()
+			if q.cat ~= c.id then
+				q.cat, q.sub, q.page = c.id, "all", 1
+				paintFilter()
+				search(false)
+			end
+		end, { h = L2.chipH, main = c.id == q.cat })
+		chips[i].frame.Name = "Cat_" .. c.id
+	end
+	fy += (1 + math.ceil((#cats - 1) / L2.chipCols)) * (L2.chipH + L2.chipGap) + 4
+	local vx, vw = pad + L2.labelW, iw - L2.labelW
+	local subLabel = Ui.text(side, "", pad, fy + 6, L2.labelW - 4, { color = C.dim })
+	local subY = fy
+	local subButton
+	subButton = dropButton(side, vx, fy, vw, "SubPick", function()
+		openDrop(View.subs(q.cat), q.sub, vx, L2.top + subY + L2.btnH + 1, vw, "Sub", function(id)
+			if q.sub ~= id then
+				q.sub, q.page = id, 1
+				paintFilter()
+				search(false)
+			end
+		end)
+	end)
+	fy += L2.line
+	local function numField(y: number, x: number, width: number, name: string, digits: number)
+		local box = Ui.field(side, x, y, width, L2.field, "")
+		box.Name = name
+		box:GetPropertyChangedSignal("Text"):Connect(function()
+			local clean = string.sub((string.gsub((string.gsub(box.Text, "%D", "")), "^0+", "")), 1, digits)
+			if clean ~= box.Text then
+				box.Text = clean
+			end
+		end)
+		return box
+	end
+	Ui.text(side, W.minPrice, pad, fy + 6, L2.labelW - 4, { color = C.dim })
+	local loBox = numField(fy, vx, vw, "PriceLo", View.PRICE_DIGITS)
+	fy += L2.line
+	Ui.text(side, W.maxPrice, pad, fy + 6, L2.labelW - 4, { color = C.dim })
+	local hiBox = numField(fy, vx, vw, "PriceHi", View.PRICE_DIGITS)
+	fy += L2.line
+	local halfW = math.floor((vw - 12) / 2)
+	Ui.text(side, W.level, pad, fy + 6, L2.labelW - 4, { color = C.dim })
+	local lvLoBox = numField(fy, vx, halfW, "LvLo", 3)
+	Ui.text(side, "~", vx + halfW, fy + 6, 12, { align = "center", color = C.dim })
+	local lvHiBox = numField(fy, vx + halfW + 12, vw - halfW - 12, "LvHi", 3)
+	fy += L2.line
+	Ui.text(side, W.tier, pad, fy + 6, L2.labelW - 4, { color = C.dim })
+	local tierY = fy
+	local tierButton
+	tierButton = dropButton(side, vx, fy, vw, "TierPick", function()
+		openDrop(View.tiers(), q.tier or 0, vx, L2.top + tierY + L2.btnH + 1, vw, "Tier", function(id)
+			local v = if id == 0 then nil else id
+			if q.tier ~= v then
+				q.tier, q.page = v, 1
+				paintFilter()
+				search(false)
+			end
+		end)
+	end)
+	fy += L2.line
+	Ui.text(side, W.star, pad, fy + 6, L2.labelW - 4, { color = C.dim })
+	local starBox = numField(fy, vx, halfW, "StarLo", 2)
+	Ui.text(side, "★ ~", vx + halfW + 4, fy + 6, 34, { color = C.dim })
+	local boxes = { nameBox, loBox, hiBox, lvLoBox, lvHiBox, starBox }
+	-- 적은 것을 찾는 것에 옮긴다(거꾸로 적었으면 바꿔 준다)
+	local function readBoxes()
+		local lo, hi, lvLo, lvHi = tonumber(loBox.Text), tonumber(hiBox.Text), tonumber(lvLoBox.Text), tonumber(lvHiBox.Text)
+		if lo and hi and lo > hi then
+			lo, hi = hi, lo
+			loBox.Text, hiBox.Text = tostring(lo), tostring(hi)
+		end
+		if lvLo and lvHi and lvLo > lvHi then
+			lvLo, lvHi = lvHi, lvLo
+			lvLoBox.Text, lvHiBox.Text = tostring(lvLo), tostring(lvHi)
+		end
+		q.name, q.lo, q.hi, q.lvLo, q.lvHi, q.star = nameBox.Text, lo, hi, lvLo, lvHi, tonumber(starBox.Text)
+	end
+	local function go()
+		readBoxes()
+		q.page = 1
+		search(false)
+	end
+	for _, box in boxes do
+		box.FocusLost:Connect(function(enter: boolean)
+			if enter then
+				go()
+			end
+		end)
+	end
+	local by = fpH - pad - L2.btnH
+	local resetW = math.floor(iw * 0.42)
+	Ui.button(side, W.reset, pad, by, resetW, function()
+		local sort = q.sort
+		q = Market.newQuery()
+		q.sort = sort
+		for _, box in boxes do
+			box.Text = ""
+		end
+		paintFilter()
+		search(false)
+	end, { h = L2.btnH }).frame.Name = "FilterReset"
+	Ui.button(side, W.go, pad + resetW + 6, by, iw - resetW - 6, go, { h = L2.btnH, main = true }).frame.Name = "FilterGo"
+	paintFilter = function()
+		for i, c in cats do
+			chips[i]:setMain(c.id == q.cat)
+		end
+		local subs = View.subs(q.cat)
+		subLabel:set(if #subs > 0 then View.subLabel(q.cat) else W.subJob)
+		subLabel:color(if #subs > 0 then C.dim else C.off)
+		subButton:setText(if #subs > 0 then View.nameIn(subs, q.sub) else W.pickAll)
+		subButton:setEnabled(#subs > 0)
+		tierButton:setText(View.nameIn(View.tiers(), q.tier or 0))
+	end
+
+	-- (나) 오른쪽: 몇 건 · 정렬 · 새로 고침 · 줄들 · 쪽
+	local lx, lw = L2.listX, w - L2.listX
+	local foundText = Ui.text(pBuy, "", lx, 5, lw - L2.sortW - L2.refreshW - 12, { color = C.text })
+	local sortButton
+	sortButton = dropButton(pBuy, w - L2.sortW, 0, L2.sortW, "SortPick", function()
+		openDrop(View.sorts(), q.sort, w - L2.sortW, L2.top + L2.btnH + 1, L2.sortW, "Sort", function(id)
+			if q.sort ~= id then
+				q.sort, q.page = id, 1
+				sortButton:setText(View.nameIn(View.sorts(), id))
+				search(false)
+			end
+		end)
+	end)
+	sortButton:setText(View.nameIn(View.sorts(), q.sort))
+	local refresh = Ui.button(pBuy, W.refresh, w - L2.sortW - 4 - L2.refreshW, 0, L2.refreshW, function()
+		readBoxes()
+		search(true)
+	end, { h = L2.btnH })
+	refresh.frame.Name = "Refresh"
+	local listH = fpH - L2.headH - L2.footH
+	local listHolder = Ui.group(pBuy, lx, L2.headH, lw, listH, "List")
+	local midX = w - L2.pageW - 40 -- 쪽 넘기기는 오른쪽 아래(왼쪽은 알림 줄)
+	local pageText = Ui.text(pBuy, "", midX - 40, fpH - L2.footH + 9, 80, { align = "center", color = C.text })
+	local function turn(d: number)
+		local to = math.clamp(found.page + d, 1, found.pages)
+		if to ~= found.page then
+			q.page = to
+			search(false)
+		end
+	end
+	local prev = Ui.button(pBuy, "<", midX - 40 - L2.pageW, fpH - L2.footH + 4, L2.pageW, function()
+		turn(-1)
+	end, { h = 20 })
+	prev.frame.Name = "PagePrev"
+	local nextB = Ui.button(pBuy, ">", midX + 40, fpH - L2.footH + 4, L2.pageW, function()
+		turn(1)
+	end, { h = 20 })
+	nextB.frame.Name = "PageNext"
+
+	-- 합계 · 그 아래 글(남은 시간 · 언제)
+	local function moneyAt(parent: Instance, x: number, y: number, total: number, sub: string, tone: any)
+		Ui.smallIcon(parent, "coin", x, y)
+		Ui.text(parent, Format.comma(total), x + 20, y + 4, L2.priceW - 20, { color = C.gold })
+		Ui.text(parent, sub, x + 20, y + 18, L2.timeW - 20, { color = tone })
+	end
+	-- 물건(그림 · 이름 · 아래 글) — 줄의 왼쪽
+	local function thing(row: Frame, it: any, price: number, nw: number, on: boolean)
+		local me, bag = ctx.me(), ctx.bag()
+		local cell, icon = iconCell(row, 0, 6)
+		cell:setOn(on)
+		Ui.setWorldIcon(icon, ItemCell.icon(it))
+		local nx = S.icon + 8
+		Ui.text(row, View.bare(it), nx, 6, nw, { color = C[View.tone(it)] or C.text })
+		if it.item then
+			Ui.text(row, View.each(it, price), nx, 21, nw, { color = C.dim })
+		elseif me then
+			local sub, tone = View.sub(it, me, if bag then bag.equip[it.slot] else nil)
+			Ui.text(row, sub, nx, 21, nw, { color = C[tone] or C.dim })
+		end
+	end
+	local rowButtons = {}
+	local function heart(parent: Instance, x: number, y: number, r: any)
+		local b
+		b = Ui.button(parent, AuctionWindow.HEART, x, y, L2.heartW, function()
+			local on = not wishOn[r.id]
+			call("wish", r.b, r.id, on, nil, function(res)
+				if res and res.ok then
+					b:setMain(wishOn[r.id] == true)
+					if tab == "wish" then
+						view.wishes()
+					end
+				end
+			end, true)
+		end, { h = L2.btnH, main = wishOn[r.id] == true })
+		b.frame.Name = "Wish"
+	end
+	local function buyButton(parent: Instance, x: number, y: number, r: any)
+		if r.mine then
+			Ui.text(parent, W.selling, x, y + 6, L2.buyW, { align = "center", color = C.dim }) -- 내가 올린 것: 단추 자리에 「판매 중」
+			return
+		end
+		local b = Ui.button(parent, W.buy, x, y, L2.buyW, function()
+			ask, askQty, askQuote = r, 1, nil
+			paintAsk(true)
+			paint()
+			call("quote", r.b, r.id, nil, nil, function(res)
+				if ask and ask.id == r.id then
+					askQuote = if res and res.quote then res.quote else {}
+				end
+			end, true)
+		end, { h = L2.btnH })
+		b.frame.Name = "Buy"
+		table.insert(rowButtons, { row = r, button = b })
+	end
+	local function findName(it: any, id: string) -- 그 이름으로 다른 탭에서 찾는다(「시세」 · 「매물」)
+		local sort = q.sort
+		q = Market.newQuery()
+		q.sort = sort
+		for _, box in boxes do
+			box.Text = ""
+		end
+		nameBox.Text = Lang.t(View.bare(it))
+		q.name = nameBox.Text
+		paintFilter()
+		if tab == id then
+			search(false)
+		else
+			setTab(id)
+		end
+	end
+	fillList = function()
+		clear(listHolder)
+		if tab ~= "wish" then
+			table.clear(rowButtons)
+		end
+		foundText:set(Format.fill(W.found, { n = Format.comma(found.total) }))
+		pageText:set(("%d / %d"):format(found.page, found.pages))
+		local rows = found.rows
+		if #rows == 0 then
+			if not busy then
+				Ui.text(listHolder, if tab == "log" then W.logEmpty else W.empty, 0, 14, lw, { align = "center", color = C.dim })
+			end
+			return
+		end
+		local sc = Ui.scroll(listHolder, 0, 0, lw, listH, #rows * L2.row, L2.bar)
+		keepScroll(listHolder, sc, table.concat({ tab, q.cat, tostring(q.sub), q.name, q.sort, tostring(found.page) }, "|"))
+		local cw = lw - L2.bar - 2
+		local isLog = found.kind == "log"
+		local bx = cw - (if isLog then L2.seeW else L2.buyW)
+		local sx = bx - 3 - L2.seeW -- 「시세」
+		local hx = sx - 3 - L2.heartW
+		local mx = (if isLog then bx else hx) - 6 - L2.priceW
+		local nw = mx - 6 - (S.icon + 8)
+		local t = now()
+		for i, r in rows do
+			local y = (i - 1) * L2.row
+			local it = View.item(r.it)
+			if it then
+				local row = Ui.group(sc, 0, y, mx + L2.priceW, L2.row, "Row")
+				thing(row, it, r.p, nw, detail ~= nil and detail.id == r.id)
+				moneyAt(row, mx, 2, r.p * Market.units(r.it), if isLog then View.ago(r.t, t) else View.left(r.e, t), C.dim)
+				if i > 1 then
+					Ui.line(sc, 0, y, cw)
+				end
+				local yb = y + math.floor((L2.row - L2.btnH) / 2)
+				if isLog then
+					Ui.button(sc, W.find, bx, yb, L2.seeW, function()
+						findName(it, "buy")
+					end, { h = L2.btnH }).frame.Name = "FindSale"
+				else
+					Ui.hit(row).Activated:Connect(function()
+						detail = if detail and detail.id == r.id then nil else r
+						fillList()
+						paint()
+					end)
+					heart(sc, hx, yb, r)
+					Ui.button(sc, W.see, sx, yb, L2.seeW, function()
+						findName(it, "log")
+					end, { h = L2.btnH }).frame.Name = "SeeLog"
+					buyButton(sc, bx, yb, r)
+				end
+			end
+		end
+	end
+
+	-- ---------- 찜 목록 ----------
+	local pWish = Ui.group(body, 0, S.top, w, pageH, "WishPage")
+	pages.wish = pWish
+	local wishHolder = Ui.group(pWish, 0, 0, w, pageH - 4, "List")
+	fillWish = function()
+		clear(wishHolder)
+		if tab ~= "wish" then
+			return
+		end
+		table.clear(rowButtons)
+		if #wishList == 0 then
+			Ui.text(wishHolder, W.wishEmpty, 0, 14, w, { align = "center", color = C.dim })
+			Ui.text(wishHolder, Format.fill(W.wishNote, { n = M.wishMax, d = M.wishDays }), 0, 34, w, { align = "center", color = C.dim })
+			return
+		end
+		local sc = Ui.scroll(wishHolder, 0, 0, w, pageH - 4, #wishList * L2.row, L2.bar)
+		keepScroll(wishHolder, sc)
+		local cw = w - L2.bar - 2
+		local bx = cw - L2.buyW
+		local sx = bx - 3 - L2.seeW
+		local hx = sx - 3 - L2.heartW
+		local mx = hx - 6 - L2.priceW
+		local nw = mx - 6 - (S.icon + 8)
+		local t = now()
+		for i, r in wishList do
+			local y = (i - 1) * L2.row
+			local it = View.item(r.it)
+			if it then
+				local live = r.state == "selling"
+				local row = Ui.group(sc, 0, y, mx + L2.priceW, L2.row, "Row")
+				thing(row, it, r.p, nw, detail ~= nil and detail.id == r.id)
+				moneyAt(row, mx, 2, r.p * Market.units(r.it), if live then View.left(r.e, t) elseif r.state == "sold" then W.sold else W.closed, if live then C.dim else C.red)
+				if i > 1 then
+					Ui.line(sc, 0, y, cw)
+				end
+				Ui.hit(row).Activated:Connect(function()
+					detail = if detail and detail.id == r.id then nil else r
+					fillWish()
+					paint()
+				end)
+				wishOn[r.id] = true
+				local yb = y + math.floor((L2.row - L2.btnH) / 2)
+				heart(sc, hx, yb, r)
+				Ui.button(sc, W.see, sx, yb, L2.seeW, function()
+					findName(it, "log")
+				end, { h = L2.btnH }).frame.Name = "SeeLog"
+				if live then
+					buyButton(sc, bx, yb, r)
+				end
+			end
+		end
+	end
+
+	-- ---------- 구매하기 창(한 번 더 묻는다) ----------
+	local askLayer = Ui.group(body, 0, 0, w, h, "AskLayer")
+	askLayer.ZIndex = 60
+	askLayer.Visible = false
+	local veil = Ui.box(askLayer, -Ui.WIN.pad, -Ui.WIN.head, w + Ui.WIN.pad * 2, h + Ui.WIN.head + Ui.WIN.foot, Color3.new(0, 0, 0), 0.45)
+	veil.Name = "Veil"
+	Ui.hit(veil) -- (창 밖은 눌리지 않는다)
+	local aw, ah = L2.buyBoxW, 226
+	local box = Ui.panel(askLayer, math.floor((w - aw) / 2), math.floor((h - ah) / 2) - 8, aw, ah)
+	box.Name = "BuyBox"
+	box.ZIndex = 3
+	local ap, aiw = 14, aw - 28
+	Ui.text(box, W.buyTitle, ap, 12, aiw, { font = "body", color = C.gold })
+	local _, askIcon = iconCell(box, ap, 34)
+	local askName = Ui.text(box, "", ap + S.icon + 8, 33, aiw - S.icon - 8, { font = "body" })
+	local askSub = Ui.text(box, "", ap + S.icon + 8, 50, aiw - S.icon - 8, { color = C.dim })
+	Ui.line(box, ap, 67, aiw)
+	Ui.text(box, W.low, ap, 76, 150, { color = C.dim })
+	local lowText = Ui.text(box, "", ap + 150, 76, aiw - 150, { align = "right" })
+	Ui.text(box, Format.fill(W.avg, { d = M.avgDays }), ap, 92, 150, { color = C.dim })
+	local avgText = Ui.text(box, "", ap + 150, 92, aiw - 150, { align = "right" })
+	local qtyY = 110
+	local qtyLabel = Ui.text(box, W.count, ap, qtyY + 6, 60, { color = C.dim })
+	local maxW2, stepW, numW = 44, 24, 60
+	local qtyX = ap + aiw - maxW2 - 4 - stepW - 4 - numW - 4 - stepW
+	local qtyBox
+	local function setQty(n: number)
+		if ask then
+			askQty = math.clamp(n, 1, View.askMax(ask, (ctx.me() or { money = 0 }).money))
+			qtyBox.Text = tostring(askQty)
+			paintAsk(false)
+		end
+	end
+	local minus = Ui.button(box, "-", qtyX, qtyY, stepW, function()
+		setQty((askQty or 1) - 1)
+	end, { h = L2.btnH })
+	qtyBox = Ui.field(box, qtyX + stepW + 4, qtyY, numW, L2.btnH, "1")
+	qtyBox.Name = "BuyCount"
+	qtyBox.TextXAlignment = Enum.TextXAlignment.Center
+	local plus = Ui.button(box, "+", qtyX + stepW + 4 + numW + 4, qtyY, stepW, function()
+		setQty((askQty or 0) + 1)
+	end, { h = L2.btnH })
+	local maxB = Ui.button(box, Layout.COUNT.words.max, ap + aiw - maxW2, qtyY, maxW2, function()
+		setQty(1e9)
+	end, { h = L2.btnH })
+	maxB.frame.Name = "BuyMax"
+	Ui.text(box, W.sum, ap, qtyY + 33, 60, { color = C.dim })
+	local sumText = Ui.text(box, "", ap + 60, qtyY + 33, aiw - 60, { align = "right", color = C.gold })
+	Ui.text(box, W.buySure, ap, qtyY + 54, aiw, { align = "center", color = C.accent })
+	local bw2 = math.floor((aiw - 6) / 2)
+	local askYes = Ui.button(box, W.buy, ap, ah - 14 - 26, bw2, function()
+		local r, n = ask, askQty
+		if r and n then
+			ask = nil
+			call("buy", r.b, r.id, n, r.p)
+		end
+	end, { main = true })
+	askYes.frame.Name = "BuyYes"
+	Ui.button(box, W.cancel, ap + bw2 + 6, ah - 14 - 26, aiw - bw2 - 6, function()
+		ask = nil
+		paint()
+	end).frame.Name = "BuyNo"
+	qtyBox:GetPropertyChangedSignal("Text"):Connect(function()
 		if not ask then
 			return
 		end
-		local text, n = View.count(askBoxQty.Text, ask.l or 1)
-		if text ~= askBoxQty.Text then
-			askBoxQty.Text = text
+		local text, n = View.count(qtyBox.Text, ask.l or 1)
+		if text ~= qtyBox.Text then
+			qtyBox.Text = text
 			return
 		end
 		askQty = n
-		paint()
+		paintAsk(false)
 	end)
-	local askYes = Ui.button(askBox, W.buy, yesX, 0, S.askW, function()
-		local r, q = ask, askQty
-		if r and q then
-			ask = nil
-			call("buy", board(), r.id, q, r.p)
-		end
-	end, { main = true, h = S.btnH })
-	Ui.button(askBox, W.cancel, w - S.askW, 0, S.askW, function()
-		ask = nil
-		paint()
-	end, { h = S.btnH })
-
-	-- ---------- 구매 · 시세의 머리: 분류 · 직업 · 새로 고침 · 찾는 칸 · 차례 ----------
-	header = Ui.group(body, 0, S.top, w, S.listTop - S.top, "Header")
-	local catButtons = {}
-	local cats = View.cats()
-	local function reload(force: boolean?)
-		ask, rows, trades = nil, if force then rows else {}, if force then trades else {}
-		if not force then
-			fillBuy()
-			fillLog()
-		end
-		call("browse", board(), force == true)
-	end
-	local classButton -- (아래에서 만든다 — 분류를 바꾸면 그 글을 바꾼다)
-	local function pickName(): string -- 그 단추의 글: 무기 = 직업 · 장신구 = 부위
-		return if cat == "acc" then View.partName(part) else View.className(class)
-	end
-	local catW, catGap = View.catSize(S, #cats) -- (S750 — 장신구가 들어와 여덟: 한 줄에 들게 좁힌다)
-	for i, c in cats do
-		catButtons[i] = Ui.button(header, c.name, (i - 1) * (catW + catGap), 0, catW, function()
-			if cat ~= c.id then
-				cat = c.id
-				classButton:setText(pickName())
-				reload(false)
-			end
-		end, { h = S.catH })
-	end
-	-- 무기의 직업(2026-11-13 — 누를 때마다 다음 직업으로 바뀌던 것을 펼침 목록으로: 단추 = 지금 직업 + 아래 화살 · 누르면 바로 아래에 다섯 직업이 모두(고른 것 민트) ·
-	--  고르면 닫힌다 · 목록 밖(창 안)을 누르거나 단추를 다시 누르면 닫힌다). 장신구 분류에서는 같은 자리의 같은 단추가 부위(목걸이 · 반지 …)를 고른다(S750)
-	local classX = #cats * (catW + catGap)
-	local classList: Frame? = nil
-	local function closeClassList()
-		if classList then
-			classList:Destroy()
-			classList = nil
-		end
-	end
-	classButton = Ui.button(header, pickName(), classX, 0, S.classW, function()
-		if classList then
-			closeClassList()
+	paintAsk = function(fresh: boolean)
+		local r = ask
+		askLayer.Visible = r ~= nil
+		if not r then
 			return
 		end
-		local acc = cat == "acc"
-		local list = if acc then View.accParts() else View.classList()
-		local rowH = S.catH + 2
-		local holder = Ui.group(body, 0, 0, w, h, "ClassPick")
-		holder.ZIndex = 40
-		local away = Ui.hit(holder) -- (목록 밖을 누르면 닫힌다)
-		away.ZIndex = 1
-		away.Activated:Connect(closeClassList)
-		local panel = Ui.panel(holder, classX, S.top + S.catH + 2, S.classW, #list * rowH + 6)
-		panel.ZIndex = 2
-		for i, c in list do
-			local b = Ui.button(panel, c.name, 3, 3 + (i - 1) * rowH, S.classW - 6, function()
-				closeClassList()
-				if acc and part ~= c.id then
-					part = c.id
-					classButton:setText(pickName())
-					reload(false)
-				elseif not acc and class ~= c.id then
-					class = c.id
-					classButton:setText(pickName())
-					reload(false)
-				end
-			end, { h = S.catH, main = c.id == (if acc then part else class) })
-			b.frame.Name = (if acc then "Part_" else "Class_") .. c.id
+		local me = ctx.me()
+		local it = View.item(r.it)
+		if not it then
+			return
 		end
-		classList = holder
-	end, { h = S.catH })
-	-- 아래 화살(작은 세모 — 목록이 펼쳐진다는 표시)
-	for k = 0, 2 do
-		local tri = Ui.box(classButton.frame, S.classW - 12 + k, math.floor(S.catH / 2) - 1 + k, 5 - k * 2, 1, C.dim)
-		tri.ZIndex = 8
+		local stack = it.item ~= nil and it.n > 1
+		if fresh then
+			Ui.setWorldIcon(askIcon, ItemCell.icon(it))
+			askName:set(View.bare(it))
+			askName:color(C[View.tone(it)] or C.text)
+			local bag = ctx.bag()
+			askSub:set(if it.item then View.each(it, r.p) elseif me then (View.sub(it, me, if bag then bag.equip[it.slot] else nil)) else "")
+			qtyBox.Text = "1"
+			qtyLabel:show(stack)
+			showField(qtyBox, stack)
+			minus.frame.Visible, plus.frame.Visible, maxB.frame.Visible = stack, stack, stack
+		end
+		local function priceOf(v: any): string
+			return if askQuote == nil then "…" elseif v then Format.comma(v) else W.noDeal
+		end
+		lowText:set(priceOf(askQuote and askQuote.low))
+		avgText:set(priceOf(askQuote and askQuote.avg))
+		local total = r.p * (askQty or 0)
+		sumText:set(Format.comma(total))
+		local short = me == nil or me.money < total
+		sumText:color(if short then C.red else C.gold)
+		askYes:setEnabled(not busy and askQty ~= nil and not short)
 	end
-	local refresh = Ui.button(header, W.refresh, w - S.refreshW, 0, S.refreshW, function()
-		reload(true)
-	end, { h = S.catH })
-	local searchY = S.searchY - S.top
-	local search = Ui.field(header, 0, searchY, S.searchW, S.field, W.search)
-	-- 차례(2026-11-13 — 누를 때마다 바뀌던 단추를 둘 다 보이는 단추로: 고른 것 민트)
-	local sortButtons = {} :: { any }
-	local sortGroup = Ui.group(header, S.searchW + 8, searchY, 1, S.field, "Sort")
-	local sx = 0
-	for _, sd in View.sortList() do
-		local bw = Ui.measure(sd.name, "small") + 14
-		local b = Ui.button(sortGroup, sd.name, sx, 0, bw, function()
-			if sort ~= sd.id then
-				sort, ask = sd.id, nil
-				fillBuy()
-				paint()
-			end
-		end, { h = S.field, main = sd.id == sort })
-		b.frame.Name = "Sort_" .. sd.id
-		sortButtons[sd.id] = b
-		sx += bw + 4
-	end
-	local sortW = sx - 4
-	local total = Ui.text(header, "", S.searchW + 8 + sortW + 8, searchY + 6, w - S.searchW - sortW - 16, { align = "right", color = C.dim })
 
-	local listY = S.listTop
-	local listH = h - S.listTop - S.footH - 4
+	-- ---------- 판매 ----------
+	local pSell = Ui.group(body, 0, S.top, w, pageH, "Sell")
+	pages.sell = pSell
+	-- (가) 판매 중인 것들
+	local pList = Ui.group(pSell, 0, 0, w, pageH, "Selling")
 	local cw = w - S.bar - 2 -- 미는 막대를 뺀 줄의 폭
 	-- 값의 자리: [달돈] 값(오른쪽 맞춤 — 묶음은 그 아래 「개당」)
 	local function priceAt(parent: Instance, px: number, y: number, price: number, stack: boolean)
@@ -374,124 +813,7 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 			Ui.text(parent, W.unit, px, y + 15, S.priceW, { align = "right", color = C.dim })
 		end
 	end
-
-	-- ---------- 구매 ----------
-	local pBuy = Ui.group(body, 0, listY, w, listH, "Buy")
-	pages.buy = pBuy
-	local buyRows = {}
-	fillBuy = function()
-		clear(pBuy)
-		buyRows = {}
-		local me, bag = ctx.me(), ctx.bag()
-		local shown = View.sort(View.filter(rows, query), sort)
-		if tab == "buy" then
-			total:set(Format.fill(W.rows, { n = #shown }))
-		end
-		if #shown == 0 or not me then
-			Ui.text(pBuy, W.empty, 0, 10, w, { align = "center", color = C.dim })
-			return
-		end
-		local sc = Ui.scroll(pBuy, 0, 0, w, listH, #shown * S.row, S.bar)
-		keepScroll(pBuy, sc, table.concat({ tostring(cat), tostring(class), query, tostring(sort) }, "|"))
-		local bx = cw - S.btnW
-		local px = bx - 8 - S.priceW
-		local lx = px - 19 - 6 - S.leftW
-		local sx = lx - 6 - S.sellerW
-		local nx = S.icon + 6
-		local nw = sx - 6 - nx
-		local t = now()
-		for i, r in shown do
-			local y = (i - 1) * S.row
-			local it = View.item(r.it)
-			if it then
-				-- 줄(단추의 왼쪽)을 누르면 그 물건의 상세가 창 옆에 뜬다(사용자 2026-10-13: "경매장에서 올라온거 눌러서 상세 볼수있어야합니다. 어떤아이템인지") — 한 번 더 누르면 닫힌다
-				local row = Ui.group(sc, 0, y, bx - 4, S.row, "Row")
-				local cell, icon = iconCell(row, 0, 2)
-				cell:setOn(detail ~= nil and detail.id == r.id)
-				Ui.setWorldIcon(icon, ItemCell.icon(it))
-				-- 묶음은 이름 아래에 올라온 수를 적는다(사용자: "수량이 있는 아이템인경우 수량이 몇개가 올라와있는지도 보여야")
-				local name, sub, tone = View.rowText(it, me, if bag and not it.item then bag.equip[it.slot] else nil)
-				Ui.text(row, name, nx, 2, nw, { color = C[View.tone(it)] or C.text })
-				Ui.text(row, sub, nx, 15, nw, { color = C[tone] or C.dim })
-				Ui.text(row, r.sn, sx, 9, S.sellerW, { color = C.dim })
-				Ui.text(row, View.left(r.e, t), lx, 9, S.leftW, { align = "right", color = C.dim })
-				priceAt(row, px, 0, r.p, View.isStack(it))
-				Ui.hit(row).Activated:Connect(function()
-					detail = if detail and detail.id == r.id then nil else r
-					fillBuy()
-					paint()
-				end)
-				if r.mine then
-					Ui.text(sc, W.selling, bx, y + 9, S.btnW, { align = "center", color = C.dim }) -- 내가 올린 것: 단추 자리에 「판매 중」
-				else
-					local button = Ui.button(sc, W.buy, bx, y + 3, S.btnW, function()
-						ask, askQty = r, 1
-						askBoxQty.Text = "1"
-						paint()
-					end, { h = S.btnH })
-					table.insert(buyRows, { row = r, button = button })
-				end
-			end
-		end
-	end
-
-	-- ---------- 시세 ----------
-	local pLog = Ui.group(body, 0, listY, w, listH, "Log")
-	pages.log = pLog
-	fillLog = function()
-		clear(pLog)
-		local shown = View.filter(trades, query)
-		if tab == "log" then
-			total:set(Format.fill(W.rows, { n = #shown }))
-		end
-		if #shown == 0 then
-			Ui.text(pLog, W.logEmpty, 0, 10, w, { align = "center", color = C.dim })
-			return
-		end
-		local sc = Ui.scroll(pLog, 0, 0, w, listH, #shown * S.row, S.bar)
-		keepScroll(pLog, sc)
-		local px = cw - S.priceW
-		local lx = px - 19 - 6 - S.leftW
-		local nx = S.icon + 6
-		local nw = lx - 6 - nx
-		local t = now()
-		for i, r in shown do
-			local y = (i - 1) * S.row
-			local it = View.item(r.it)
-			if it then
-				local _, icon = iconCell(sc, 0, y + 2)
-				Ui.setWorldIcon(icon, ItemCell.icon(it))
-				local sub = View.tradeSub(it)
-				Ui.text(sc, View.bare(it), nx, if sub == "" then y + 9 else y + 2, nw, { color = C[View.tone(it)] or C.text })
-				if sub ~= "" then
-					Ui.text(sc, sub, nx, y + 15, nw, { color = C.dim })
-				end
-				Ui.text(sc, View.ago(r.t, t), lx, y + 9, S.leftW, { align = "right", color = C.dim })
-				priceAt(sc, px, y, r.p, View.isStack(it))
-			end
-		end
-	end
-	search:GetPropertyChangedSignal("Text"):Connect(function()
-		if query ~= search.Text then
-			query, ask = search.Text, nil
-			fillBuy()
-			fillLog()
-			paint()
-		end
-	end)
-
-	-- ---------- 판매 ----------
-	local pSell = Ui.group(body, 0, S.top, w, pageH, "Sell")
-	pages.sell = pSell
-	-- (가) 판매 중인 것들
-	local pList = Ui.group(pSell, 0, 0, w, pageH, "Selling")
-	Ui.text(pList, W.selling, 0, 6, w - S.sellW - 8, { color = C.gold })
-	local sellOpen = Ui.button(pList, W.sell, w - S.sellW, 0, S.sellW, function()
-		sellView, ask = "form", nil
-		fillBag(true)
-		paint()
-	end, { h = S.btnH, main = true })
-	local sellingTop = 28
+	local sellingTop = 0
 	local sellingH = pageH - sellingTop - 18
 	local sellingHolder = Ui.group(pList, 0, sellingTop, w, sellingH, "List")
 	Ui.text(pList, Format.fill(W.depositNote, { n = Format.comma(M.deposit) }), 0, pageH - 12, w, { color = C.dim })
@@ -591,7 +913,11 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 	local _, formIcon = iconCell(pForm, fx, 0)
 	local formName = Ui.text(pForm, "", fx + S.icon + 6, 0, fw - S.icon - 6, { font = "body" })
 	local formSub = Ui.text(pForm, "", fx + S.icon + 6, 16, fw - S.icon - 6, { color = C.dim })
-	local y1 = 34
+	Ui.text(pForm, W.low, fx, 36, 130, { color = C.dim })
+	local formLow = Ui.text(pForm, "", fx + 130, 36, fw - 130, { align = "right" })
+	Ui.text(pForm, Format.fill(W.avg, { d = M.avgDays }), fx, 50, 130, { color = C.dim })
+	local formAvg = Ui.text(pForm, "", fx + 130, 50, fw - 130, { align = "right" })
+	local y1 = 68
 	local countLabel = Ui.text(pForm, W.count, fx, y1 + 6, S.labelW - 4, { color = C.dim })
 	local countBox = Ui.field(pForm, vx, y1, S.qtyField, S.field, "1")
 	local countOf = Ui.text(pForm, "", vx + S.qtyField + 6, y1 + 6, S.ofW, { color = C.dim })
@@ -656,6 +982,11 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 	end)
 	paintForm = function()
 		local it = picked()
+		local function priceOf(v: any): string
+			return if it == nil then "" elseif pickQuote == nil then "…" elseif v then Format.comma(v) else W.noDeal
+		end
+		formLow:set(priceOf(pickQuote and pickQuote.low))
+		formAvg:set(priceOf(pickQuote and pickQuote.avg))
 		local me, bag = ctx.me(), ctx.bag()
 		if not it then
 			pick = nil
@@ -740,6 +1071,14 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 					pick = { tab = e.tab, slot = e.slot }
 					count = if e.it.item then e.it.n else 1 -- 처음에는 그 묶음 전부
 					countBox.Text = tostring(count)
+					-- 그 물건의 시세 요약(지금 최저가 · 평균 거래가 — 값을 매길 때 본다: 메이플 옥션의 판매하기 창)
+					pickQuote, pickKey = nil, e.tab .. e.slot .. View.name(e.it)
+					local key2 = pickKey
+					call("quote", "bag", { e.tab, e.slot }, nil, nil, function(res)
+						if key2 == pickKey then
+							pickQuote = if res and res.quote then res.quote else {}
+						end
+					end, true)
 					paintForm()
 				end)
 				bagCells[i] = { cell = cell, tab = e.tab, slot = e.slot }
@@ -816,6 +1155,15 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 	end
 
 	-- ---------- 그린다 ----------
+	local footLine = Ui.line(body, 0, h - S.footH + 4, w)
+	local noteText = Ui.text(body, "", 0, h - S.footH + 12, w, { color = C.dim }) -- 찜 · 판매 · 완료의 알림 줄
+	local noteBuy = Ui.text(pBuy, "", lx, fpH - L2.footH + 3, midX - 40 - L2.pageW - 8 - lx, { color = C.dim, lines = 2 }) -- 구매 · 시세의 알림(쪽 단추 왼쪽 · 긴 말은 두 줄)
+	-- 달돈 마켓으로(루나 ↔ 달돈 — 2026-12-23 S847): 이 창을 닫고 그 창을 연다
+	if ctx.openMoon then
+		Ui.button(pBuy, MOON.open, w - L2.sortW - 4 - L2.refreshW - 4 - 118, 0, 118, function()
+			ctx.openMoon()
+		end, { h = L2.btnH }).frame.Name = "MoonMarket"
+	end
 	paint = function()
 		local me = ctx.me()
 		for i, id in View.TABS do
@@ -826,22 +1174,16 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 		end
 		money:set(if me then Format.short(me.money) else "")
 		slots:set(View.slots(used, max))
-		for i, c in cats do
-			catButtons[i]:setMain(c.id == cat)
-			catButtons[i]:setEnabled(not busy)
-		end
-		classButton.frame.Visible = cat == "weapon" or cat == "acc" or cat == "gem" -- (룬도 직업을 고른다 — S792)
-		classButton:setEnabled(not busy)
-		if busy or (cat ~= "weapon" and cat ~= "acc" and cat ~= "gem") or (tab ~= "buy" and tab ~= "log") then
-			closeClassList()
-		end
 		refresh:setEnabled(not busy)
-		sortGroup.Visible = tab == "buy"
-		for id, b in sortButtons do
-			b:setMain(id == sort)
+		prev:setEnabled(found.page > 1)
+		nextB:setEnabled(found.page < found.pages)
+		sortButton.frame.Visible = tab ~= "log"
+		refresh.frame.Position = UDim2.fromOffset(if tab == "log" then w - L2.refreshW else w - L2.sortW - 4 - L2.refreshW, 0)
+		if tab ~= "buy" and tab ~= "log" then
+			closeDrop()
 		end
-		for _, b in buyRows do
-			b.button:setEnabled(not busy and me ~= nil and me.money >= b.row.p)
+		for _, b in rowButtons do
+			b.button:setEnabled(me ~= nil and me.money >= b.row.p)
 		end
 		for _, b in sellingButtons do
 			b:setEnabled(not busy)
@@ -849,32 +1191,17 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 		for _, b in doneButtons do
 			b:setEnabled(not busy)
 		end
-		sellOpen:setEnabled(not busy and used < max)
+		sellTop:setEnabled(not (tab == "sell" and sellView == "form"))
 		allButton:setEnabled(not busy and doneCount > 0)
 		pList.Visible = sellView == "list"
 		pForm.Visible = sellView == "form"
-		-- 묻는 줄
-		local asking = ask ~= nil and tab == "buy" and not busy
-		askBox.Visible = asking
-		noteText:show(not asking)
-		if asking and ask then
-			local it = View.item(ask.it)
-			local stack = it ~= nil and View.isStack(it)
-			local text = View.ask(ask, askQty)
-			askGear:show(not stack)
-			askStack:show(stack)
-			askGear:set(if stack then "" else text)
-			askStack:set(if stack then text else "")
-			askLabel:show(stack)
-			showField(askBoxQty, stack)
-			askOf:show(stack)
-			askOf:set(if stack then View.of(ask.l or 1) else "")
-			askYes:setEnabled(me ~= nil and askQty ~= nil and me.money >= ask.p * askQty)
-		end
-		-- 상세: 구매 탭에서 누른 줄의 물건(그 줄이 목록에서 사라졌으면 닫는다)
+		local onBuy = tab == "buy" or tab == "log"
+		footLine.Visible = not onBuy
+		paintAsk(false)
+		-- 상세: 누른 줄의 물건(그 줄이 목록에서 사라졌으면 닫는다)
 		local shown = nil
-		if detail and tab == "buy" and me then
-			for _, r in rows do
+		if detail and me then
+			for _, r in if tab == "buy" then found.rows elseif tab == "wish" then wishList else {} do
 				if r.id == detail.id then
 					shown = r
 				end
@@ -890,7 +1217,11 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 				buttons = {},
 				onClose = function()
 					detail = nil
-					fillBuy()
+					if tab == "wish" then
+						fillWish()
+					else
+						fillList()
+					end
 					paint()
 				end,
 			})
@@ -898,8 +1229,10 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 			detail = nil
 			ItemDetail.hide("auction")
 		end
-		noteText:set(note)
+		noteText:set(if onBuy then "" else note)
 		noteText:color(C[noteTone] or C.dim)
+		noteBuy:set(if onBuy then note else "")
+		noteBuy:color(C[noteTone] or C.dim)
 		if tab == "sell" and sellView == "form" then
 			paintForm()
 		end
@@ -920,14 +1253,18 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 		dead = true
 		ItemDetail.hide("auction")
 	end
+	function view.query() -- (시험이 본다)
+		return q, found, tab, wishList
+	end
 
 	showPages()
-	fillBuy()
-	fillLog()
+	paintFilter()
+	fillWish()
 	fillSelling()
 	fillDone()
+	fillList()
 	paint()
-	call("browse", board(), false)
+	search(false)
 	return view
 end
 

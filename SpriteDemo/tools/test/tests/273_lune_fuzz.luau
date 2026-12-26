@@ -483,7 +483,7 @@ local ACT = {
 	Yut = { "bot", "botOut", "join", "leave", "list", "make", "move", "play", "start", "throw" }, Race = { "start", "end", "view" },
 	Chick = { "view", "take", "pick", "att" }, Winter = { "view", "burn", "burnTake", "buy", "cal", "hunt", "journey", "lock", "pass", "pick", "premium", "premiumGift", "rank", "snowman", "stamp", "stamps", "week" },
 	KeyType = { "arrow", "wasd" }, Achieve = { "all", "claim", "view" }, Bond = { "meet", "read", "tome", "view" }, Rift = { "enter", "view" }, Week = { "enter", "open", "view" },
-	Finder = { "accept", "apply", "deny", "leave", "make", "pass", "start", "view", "withdraw" }, Market = { "browse", "buy", "collect", "list", "mine", "relist", "back", "settle", "all", "selling" },
+	Finder = { "accept", "apply", "deny", "leave", "make", "pass", "start", "view", "withdraw" }, Market = { "browse", "search", "quote", "wish", "wishes", "buy", "collect", "list", "mine", "relist", "back", "settle", "all", "selling" },
 	Cash = { "buy", "charge", "cosOut", "dye", "enter", "gift", "giftItem", "leave", "pass", "pick", "petAdd", "petOff", "rename", "ride", "take", "view", "wskin", "luna", "owns", "box", "open", "chair" },
 	Macro = { "again", "answer", "focus", "input", "appeal" }, GuildWar = { "enter", "skill", "use", "gradeAdd", "gradeName", "gradePerm", "gradeDel", "assign", "view", "rank" },
 	Friend = { "accept", "cancel", "decline", "remove", "send", "view", "whisper" },

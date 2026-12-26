@@ -496,6 +496,257 @@ function Market.trades(doc: any, now: number)
 	return out
 end
 
+-- ---------- 찾기(2026-12-26 S862 사용자 "경매장 전체보기도 있어야해 / 지금 세부조정해야만 매물보이잖아 / 메이플 경매장처럼 되어야해" — 메이플 옥션의 검색 필터) ----------
+--  q = { cat("all" 전체 · Market.cats의 id), sub("all" · 직업 · 부위), name(찾는 글), names(그 이름들 가운데 하나라도 든 것 — 한국어가 아닌 화면이 제 말로 찾은 이름을 한국어로),
+--        lo · hi(개당 값), lvLo · lvHi(장비의 요구 레벨), tier(성능 1 ~ 5), star(별 — 이만큼부터), sort, page }
+Market.SORTS = { "cheap", "dear", "new", "soon" } -- 낮은 가격순 · 높은 가격순 · 최근 등록순 · 마감 임박순
+function Market.newQuery(): any
+	return { cat = "all", sub = "all", name = "", sort = "cheap", page = 1 }
+end
+-- 분류에 딸린 것: 직업을 고르나("class") · 부위를 고르나("part") · 없나
+function Market.subOf(cat: string): string?
+	return if cat == "weapon" or cat == "gem" then "class" elseif cat == "acc" then "part" else nil
+end
+-- 밖에서 온 표를 꼴에 맞게(모르는 것은 버린다 — 서버가 쓴다)
+function Market.cleanQuery(a: any): any
+	local q = Market.newQuery()
+	if typeof(a) ~= "table" then
+		return q
+	end
+	for _, c in Market.cats() do
+		if a.cat == c.id then
+			q.cat = c.id
+		end
+	end
+	local sub = Market.subOf(q.cat)
+	if sub == "class" and typeof(a.sub) == "string" and Market.isBoard("w_" .. a.sub) then
+		q.sub = a.sub
+	elseif sub == "part" then
+		for _, p in ACC do
+			if a.sub == p.id then
+				q.sub = p.id
+			end
+		end
+	end
+	if typeof(a.name) == "string" then
+		q.name = string.lower(string.sub(a.name, 1, 90))
+	end
+	if typeof(a.names) == "table" then
+		q.names = {}
+		for i, s in a.names do
+			if typeof(i) == "number" and i <= 60 and typeof(s) == "string" and s ~= "" then
+				table.insert(q.names, string.lower(string.sub(s, 1, 90)))
+			end
+		end
+	end
+	local function num(v: any, top: number): number?
+		return if whole(v, 0, top) then v else nil
+	end
+	q.lo, q.hi = num(a.lo, M.priceMax), num(a.hi, M.priceMax)
+	q.lvLo, q.lvHi = num(a.lvLo, 999), num(a.lvHi, 999)
+	q.tier = if whole(a.tier, 1, #D.QUALITY) then a.tier else nil
+	q.star = if whole(a.star, 1, 99) then a.star else nil
+	q.sort = if table.find(Market.SORTS, a.sort) then a.sort else "cheap"
+	q.page = if whole(a.page, 1, 9999) then a.page else 1
+	return q
+end
+-- 읽을 장부들
+function Market.queryBoards(q: any): { string }
+	local cat = q.cat
+	if cat == "all" then
+		return Market.boards()
+	elseif cat == "acc" and q.sub == "all" then
+		return Market.accBoards()
+	elseif (cat == "weapon" or cat == "gem") and q.sub == "all" then
+		local out = {}
+		for _, id in CLASSES.order do
+			table.insert(out, Market.catBoard(cat, id))
+		end
+		return out
+	end
+	return { Market.catBoard(cat, q.sub, q.sub) }
+end
+-- 그 물건 · 그 값이 필터에 맞는가
+function Market.fits(q: any, row: any, price: number): boolean
+	if (q.lo and price < q.lo) or (q.hi and price > q.hi) then
+		return false
+	end
+	local it = Market.unpack(row)
+	if not it then
+		return false
+	end
+	if q.lvLo or q.lvHi or q.tier or q.star then
+		if it.item or Gem.is(it) then
+			return false -- (레벨 · 성능 · 별은 장비의 것)
+		end
+		local lv = Items.needLevel(it)
+		if (q.lvLo and lv < q.lvLo) or (q.lvHi and lv > q.lvHi) or (q.tier and it.q ~= q.tier) or (q.star and it.star < q.star) then
+			return false
+		end
+	end
+	if q.names then
+		local name = string.lower(Market.nameOf(row))
+		for _, s in q.names do
+			if string.find(name, s, 1, true) then
+				return true
+			end
+		end
+		return false
+	end
+	return q.name == "" or string.find(string.lower(Market.nameOf(row)), q.name, 1, true) ~= nil
+end
+local function pageOf(list: { any }, page: number): ({ any }, number, number, number)
+	local size = M.find.page
+	local pages = math.max(1, math.ceil(#list / size))
+	page = math.clamp(page, 1, pages)
+	local out = {}
+	for i = (page - 1) * size + 1, math.min(#list, page * size) do
+		table.insert(out, list[i])
+	end
+	return out, #list, page, pages
+end
+-- 매물: docs = { [장부] = 문서(빈 장부면 false) } → 그 쪽의 줄 { id, b(장부), it(남은 수로), p, sn, e, t, l, mine }, 모두 몇 건, 쪽, 쪽 수. skip(물건) = 보이지 않을 것(정책)
+function Market.findRows(docs: any, q: any, now: number, viewer: number?, skip: ((any) -> boolean)?)
+	local list = {}
+	for board, doc in docs do
+		for _, e in (typeof(doc) == "table" and typeof(doc.list) == "table") and doc.list or {} do
+			if typeof(e) == "table" and typeof(e.id) == "string" and typeof(e.e) == "number" and typeof(e.l) == "number" and typeof(e.p) == "number" and Market.stateOf(e, now) == "selling" then
+				local row = Market.withUnits(e.it, e.l)
+				if Market.fits(q, row, e.p) and not (skip and skip(row)) then
+					table.insert(list, { id = e.id, b = board, it = row, p = e.p, sn = e.sn, e = e.e, t = e.t, l = e.l, mine = e.u == viewer })
+				end
+			end
+		end
+	end
+	local sort = q.sort
+	table.sort(list, function(a, b)
+		if sort == "dear" and a.p ~= b.p then
+			return a.p > b.p
+		elseif sort == "new" and a.t ~= b.t then
+			return a.t > b.t
+		elseif sort == "soon" and a.e ~= b.e then
+			return a.e < b.e
+		elseif a.p ~= b.p then
+			return a.p < b.p
+		elseif a.t ~= b.t then
+			return a.t < b.t
+		end
+		return a.id < b.id
+	end)
+	return pageOf(list, q.page)
+end
+-- 시세: 새것부터 { it, p, t }
+function Market.findTrades(docs: any, q: any, now: number, skip: ((any) -> boolean)?)
+	local list = {}
+	for board, doc in docs do
+		for i, r in (typeof(doc) == "table" and typeof(doc.log) == "table") and doc.log or {} do
+			if typeof(r) == "table" and typeof(r.t) == "number" and typeof(r.p) == "number" and now < r.t + Market.LOG_KEEP and Market.fits(q, r.it, r.p) and not (skip and skip(r.it)) then
+				table.insert(list, { it = r.it, p = r.p, t = r.t, b = board, i = i })
+			end
+		end
+	end
+	table.sort(list, function(a, b)
+		if a.t ~= b.t then
+			return a.t > b.t
+		elseif a.b ~= b.b then
+			return a.b < b.b
+		end
+		return a.i > b.i
+	end)
+	return pageOf(list, q.page)
+end
+-- 같은 물건인가(시세를 견줄 때): 소비 · 기타 = 같은 이름표 · 장비 = 부위 · 단계 · 성능 · 직업 · 이름표가 같다(별 · 추가 옵션은 보지 않는다) · 젬 = 스킬 · 레벨이 같다
+function Market.sameKind(a: any, b: any): boolean
+	local x, y = Market.unpack(a), Market.unpack(b)
+	if not x or not y then
+		return false
+	elseif x.item or y.item then
+		return x.item ~= nil and x.item == y.item
+	elseif Gem.is(x) or Gem.is(y) then
+		return Gem.is(x) and Gem.is(y) and x.g == y.g and x.lv == y.lv and x.who == y.who
+	end
+	return x.slot == y.slot and x.stage == y.stage and x.q == y.q and x.who == y.who and x.u == y.u
+end
+-- 그 물건의 시세 요약: low = 지금 팔리는 것 가운데 개당 최저가 · avg = avgDays일 동안의 평균 거래가(개당 — 팔린 수로 나눈다) · n = 그동안 팔린 수. 없으면 nil
+function Market.quote(doc: any, row: any, now: number): any
+	local out = { low = nil :: number?, avg = nil :: number?, n = 0 }
+	if typeof(doc) ~= "table" then
+		return out
+	end
+	for _, e in typeof(doc.list) == "table" and doc.list or {} do
+		if typeof(e) == "table" and typeof(e.e) == "number" and typeof(e.l) == "number" and typeof(e.p) == "number" and Market.stateOf(e, now) == "selling" and (out.low == nil or e.p < out.low) and Market.sameKind(e.it, row) then
+			out.low = e.p
+		end
+	end
+	local sum = 0
+	for _, r in typeof(doc.log) == "table" and doc.log or {} do
+		if typeof(r) == "table" and typeof(r.t) == "number" and typeof(r.p) == "number" and now - r.t < M.avgDays * 86400 and Market.sameKind(r.it, row) then
+			local u = Market.units(r.it)
+			sum += r.p * u
+			out.n += u
+		end
+	end
+	if out.n > 0 then
+		out.avg = math.floor(sum / out.n + 0.5)
+	end
+	return out
+end
+
+-- ---------- 찜(계정의 것 — 메이플 옥션의 찜 목록: wishMax개까지 · wishDays일) ----------
+--  book.wish = { { id(줄의 번호), b(장부), it, p, t(찜한 때) } … } — 새것이 뒤
+function Market.wishes(book: any, now: number): { any }
+	local list = book.wish or {}
+	for i = #list, 1, -1 do
+		if now - list[i].t > M.wishDays * 86400 then
+			table.remove(list, i)
+		end
+	end
+	book.wish = list
+	return list
+end
+function Market.wished(book: any, id: any): number?
+	for i, w in book.wish or {} do
+		if w.id == id then
+			return i
+		end
+	end
+	return nil
+end
+-- 찜한다 → true / nil · 까닭
+function Market.addWish(book: any, board: string, entry: any, now: number): (boolean?, string?)
+	local list = Market.wishes(book, now)
+	if Market.wished(book, entry.id) then
+		return true
+	elseif #list >= M.wishMax then
+		return nil, Market.WORDS.wishFull
+	end
+	table.insert(list, { id = entry.id, b = board, it = Market.withUnits(entry.it, math.max(1, entry.l)), p = entry.p, t = now })
+	return true
+end
+function Market.dropWish(book: any, id: any): boolean
+	local i = Market.wished(book, id)
+	if i then
+		table.remove(book.wish, i)
+	end
+	return i ~= nil
+end
+-- 찜 목록의 줄(새것부터): state = "selling"(지금의 남은 수 · 값) · "sold"(다 팔렸다) · "closed"(내려갔거나 기간이 끝났다) · docs = { [장부] = 문서 } — 읽지 못한 장부의 것은 nil
+function Market.wishRows(book: any, docs: any, now: number): { any }
+	local out = {}
+	local list = Market.wishes(book, now)
+	for i = #list, 1, -1 do
+		local w = list[i]
+		local e = Market.entryById(docs[w.b], w.id)
+		local st = if e then Market.stateOf(e, now) else "ended"
+		if st == "selling" then
+			table.insert(out, { id = w.id, b = w.b, it = Market.withUnits(e.it, e.l), p = e.p, sn = e.sn, e = e.e, t = e.t, l = e.l, state = "selling" })
+		else
+			table.insert(out, { id = w.id, b = w.b, it = w.it, p = w.p, t = w.t, l = Market.units(w.it), state = if st == "soldout" then "sold" else "closed" })
+		end
+	end
+	return out
+end
+
 -- 장부에서 그 번호의 줄(누구의 것이든)
 function Market.entryById(doc: any, id: any)
 	if typeof(doc) ~= "table" or typeof(doc.list) ~= "table" then
@@ -628,7 +879,11 @@ function Market.packBook(book)
 	for _, r in book.keep or {} do -- 모르는 분류의 줄은 읽은 그대로 다시 적는다(아래 unpackBook)
 		table.insert(rows, r)
 	end
-	return { seq = book.seq, list = rows }
+	local wish = {}
+	for _, w in book.wish or {} do -- 찜(2026-12-26 S862)
+		table.insert(wish, { id = w.id, b = w.b, it = w.it, p = w.p, t = w.t })
+	end
+	return { seq = book.seq, list = rows, wish = if #wish > 0 then wish else nil }
 end
 function Market.unpackBook(data: any)
 	local book = Market.newBook()
@@ -636,6 +891,14 @@ function Market.unpackBook(data: any)
 		return book
 	end
 	book.seq = if whole(data.seq, 0, 9e9) then data.seq else 0
+	if typeof(data.wish) == "table" then -- 찜(2026-12-26 S862): 꼴이 맞는 것만 wishMax개까지
+		book.wish = {}
+		for _, w in data.wish do
+			if #book.wish < M.wishMax and typeof(w) == "table" and typeof(w.id) == "string" and #w.id <= 60 and Market.isBoard(w.b) and Market.unpack(w.it) and Market.priceOk(w.p) and whole(w.t, 0, 9e12) then
+				table.insert(book.wish, { id = w.id, b = w.b, it = w.it, p = w.p, t = w.t })
+			end
+		end
+	end
 	if typeof(data.list) == "table" then
 		for _, r in data.list do
 			if typeof(r) == "table" and typeof(r.id) == "string" and #r.id <= 60 and Market.unpack(r.it) and whole(r.p, 0, 9e15) and whole(r.t, 0, 9e12) then
