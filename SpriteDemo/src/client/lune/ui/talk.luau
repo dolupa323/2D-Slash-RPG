@@ -355,6 +355,11 @@ end
 
 -- 말을 시작한다. questName = 이름표 뒤의 퀘스트 이름 · finish = 마지막 말 뒤에 일어날 일 · finishHint = 그 일의 이름(「수락」이면 「수락 · 거절」 단추, 「완료」면 「↑ 완료」)
 --  opts.ask = 묻는 말(마지막 장에 「finishHint」 · 「거절」 단추 — 단추를 눌러야 finish)
+-- 그냥 말을 걸었을 때의 말: 랭킹 석상에 선 사람은 그때마다 고르는 말 · 아르테를 잊은 숲의 사람들은 바뀐 말(boot가 Talk.later를 꽂는다 — 2026-12-26 S864) · 그 밖에는 적힌 말
+Talk.later = nil :: any
+function Talk.said(npc): { string }
+	return if npc.pickLines then npc.pickLines() else (Talk.later and Talk.later(npc.id)) or npc.lines
+end
 function Talk.start(npc, list: { string }, questName: string?, finish: (() -> ())?, finishHint: string?, opts: { ask: boolean? }?)
 	if npc ~= Talk.CINE then
 		cineHero = false
@@ -458,7 +463,7 @@ function Talk.next(npc, force: boolean?): boolean
 		return true
 	end
 	if Talk.npc ~= npc then
-		Talk.start(npc, if npc.pickLines then npc.pickLines() else npc.lines) -- pickLines = 그때마다 고르는 말(랭킹 석상에 선 사람의 말 — 2026-11-05 rankStatues.luau)
+		Talk.start(npc, Talk.said(npc)) -- pickLines = 그때마다 고르는 말(랭킹 석상에 선 사람의 말 — 2026-11-05 rankStatues.luau)
 		return true
 	end
 	if not full() then

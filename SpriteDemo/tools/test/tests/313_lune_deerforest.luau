@@ -18,13 +18,15 @@ local Cine = req("ReplicatedStorage/shared/lune/cine")
 local LINE = {}
 for _, def in Quests.list do
 	if def.cls then
-		expect(def.region == "r13" and def.cls == "bow", "직업의 줄은 사슴신의 숲뿐이다 " .. def.id)
-		table.insert(LINE, def)
+		expect((def.region == "r13" or def.region == "arte") and def.cls == "bow", "직업의 줄은 사슴신의 숲과 그 뒤의 아르테의 줄뿐이다 " .. def.id)
+		if def.region == "r13" and def.kind == "main" then -- (숲을 떠난 뒤의 줄 「arte」는 시험 328)
+			table.insert(LINE, def)
+		end
 	elseif def.region == "r13" then
 		expect(false, "사슴신의 숲에 누구나 받는 퀘스트가 있다 " .. def.id)
 	end
 end
-eq(#LINE, 17, "숲의 메인은 열일곱")
+eq(#LINE, 19, "숲의 줄은 열아홉(메인 열일곱 + 보스의 부탁 둘 — 2026-12-26 S864)")
 local LAST = LINE[#LINE]
 
 -- ① 다른 직업
@@ -107,7 +109,7 @@ do
 		end
 	end
 	local nm, nw = Quests.nextMain(h.quests, 32)
-	expect(nm ~= nil and not nm.cls and nm.region ~= "r1" and nw == "open", "은달 항구에서 다음 이야기를 바로 받는다(" .. tostring(nm and nm.id) .. ")")
+	expect(nm ~= nil and nm.id == "ar01" and nw == "open", "은달 항구에서 제 다음 이야기를 바로 받는다(" .. tostring(nm and nm.id) .. ")")
 	for _, r in CITY.voyage.routes do
 		if r.need and Quests.def(r.need) and Quests.def(r.need).region == "r1" then
 			expect(Quests.finished(h.quests, r.need), "초승달 마을의 배도 탈 수 있다(갇히지 않는다) " .. r.id)

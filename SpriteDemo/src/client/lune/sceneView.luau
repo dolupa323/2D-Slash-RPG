@@ -430,9 +430,14 @@ function SceneView:update(heroX: number, heroY: number, clock: number, grounded:
 			end
 		end
 		-- 퀘스트 표시는 천천히 위아래로 떠 있다
+		if o and o.hidden then
+			npc.mark.Visible = false -- 장면이 숨긴 주민: 표시만 허공에 남지 않게(2026-12-26 S864)
+		elseif npc.markText and not npc.mark.Visible and n.id ~= self.talking then
+			npc.mark.Visible = true
+		end
 		if npc.mark.Visible then
 			local mw, mh = npc.mark.Size.X.Offset, npc.mark.Size.Y.Offset
-			npc.mark.Position = UDim2.fromOffset(round(n.x - mw / 2), n.y - round(n.h * npc.dh / npc.drawH) - mh - SceneView.MARK_UP + (if math.floor(clock * 2 + i) % 2 == 0 then 0 else 1))
+			npc.mark.Position = UDim2.fromOffset(round(nx - mw / 2), n.y - round(n.h * npc.dh / npc.drawH) - mh - SceneView.MARK_UP + (if math.floor(clock * 2 + i) % 2 == 0 then 0 else 1))
 		end
 	end
 	-- 문 위의 퀘스트 표시: 문의 이름표 바로 위에서 같은 식으로 떠 있다

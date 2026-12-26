@@ -101,7 +101,7 @@ do
 			for _, p in sc.portals or {} do
 				local to = p.to and (SCENES.base(p.to) or p.to)
 				n += 1
-				expect(not (to and shut[to]) or (key == "ct" and to == "r13m" and not Q.portalOpen(Q.bind({}, "axion"), p)), ("열린 맵에서 닫힌 맵으로 가는 문이 없다 %s → %s"):format(key, tostring(to)))
+				expect(not (to and shut[to]) or key == "lastfight" or (key == "ct" and to == "r13m" and not Q.portalOpen(Q.bind({}, "axion"), p)), ("열린 맵에서 닫힌 맵으로 가는 문이 없다 %s → %s"):format(key, tostring(to)))
 			end
 		end
 	end
@@ -168,6 +168,9 @@ do
 			local ok = Q.accept(book, 200, def.id)
 			expect(not ok, "닫힌 지역의 퀘스트는 받을 수 없다(Lv.200): " .. def.id)
 			expect(Q.state(book, 200, def.id) ~= "open", "닫힌 지역의 퀘스트는 「받을 수 있음」이 아니다: " .. def.id)
+		elseif def.playable and def.cls then
+			-- 아르테만의 퀘스트(2026-12-26 S864 — ar01~ar54): 숲의 맵 · 숲의 사람을 쓴다. 다른 직업에게는 받을 수 있는 것으로 보이지 않는다
+			expect(not Q.accept(book, 200, def.id) and Q.state(book, 200, def.id) ~= "open", "다른 직업은 받을 수 없다: " .. def.id)
 		elseif def.playable then
 			expect(not (def.scene and shut[def.scene]), "열린 퀘스트의 맵이 닫힌 지역이 아니다: " .. def.id)
 			for _, st in def.steps or {} do

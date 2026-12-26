@@ -280,6 +280,9 @@ local FLAMEMAP = {
 	{ "....d....", "...dn....", "...dnd...", "..dnnd...", "..dnlnd..", ".dnnlnd..", ".dnllnnd.", "dnnlwlnnd", "dnlwwwlnd", "dnlwwwlnd", ".dnlwlnd.", "..dnnnd..", "...ddd..." },
 	{ "....d....", "....nd...", "...dnd...", "...dnnd..", "..dnlnd..", "..dnlnnd.", ".dnnllnd.", "dnnlwlnnd", "dnlwwwlnd", "dnlwwwlnd", ".dnlwlnd.", "..dnnnd..", "...ddd..." },
 }
+-- 굴 천장의 돌(spots.look = 'drop' — 2026-12-26 S864 늙은 그늘곰): 받은 이펙트 그림(mk4_oldbear_fx_rock.png)의 첫 장에서 돌만 점으로 옮긴 것 29x28(가운데 12, 10 · 매달린 뿌리)
+local DROPMAP = { "..........kkkkkk.............", ".........kkttttkkkk..........", ".........kkttttkkkk..........", ".......kkktttttlllkkkk.......", "...kkkddbbttbllllllllkkk.....", "...kggddbdttbllllllllkkk.....", ".kktttttttggllllllllgttkk....", ".kktttttgggbhllllllgtttbbk...", ".kkttttbllllbllllllttttggk...", ".kkdttbllllllggkkkktbggggk...", ".kkbgglllllllllgggkkgggggk...", "kkktbtllllllllgggggkgggggk...", "kbttttgllllllggggggkbbkkkk...", "ktttttbkggggkdgggddbbbbkk....", "kbbbbbgbbbbbbkkbbdbbbbbkk....", "kgbbbbgbbbbbbkkbbbbbbbbkk....", "kkkbgbbbbbbbbkkbbbdbbkkbbk...", ".kkkggbbbbbbgkkkggkkbbkkkbbk.", "..kkkkgbbbbbgkkdggkkkbk..dbk.", "...kkkkggbgkkkkkkkk.kbbk.db..", ".....kkkkkkkkkkkkk...kbkkbbk.", ".......kkkkkkkkk......dkkkbbk", ".......kkkkkkkkk.....kbk..kkk", "....................kkbk...k.", "....................kbk......", "....................kbd......", "....................kkbk.....", "......................kk....." }
+local DROPC = { k = 0x232931, d = 0x33241e, g = 0x553a2a, b = 0x7e583c, h = 0x7e583c, t = 0xac8056, l = 0xcfb68c }
 local function dots(ctx, map, x0: number, y0: number, pal)
 	for j, row in map do
 		for i = 1, #row do
@@ -306,6 +309,17 @@ function BossFx.thrown(ctx, look: string, sx: number, sy: number, tx: number, ty
 			y = (1 - q) ^ 2 * y0 + 2 * (1 - q) * q * peak + q ^ 2 * (ty - 5)
 		end
 		dots(ctx, ROCKMAP, R(x) - 6, R(y) - 5, ROCKC)
+	elseif look == "drop" then
+		-- 천장에서 먼저 부스러기가 떨어지고(예고의 처음부터) · 끝 28%에 돌이 떨어져 k = 1에 바닥에 닿는다(깨지는 것은 표시된 자리의 이펙트)
+		for i = 1, 4 do
+			local q = (k * 3 + i * 0.27) % 1
+			ctx:style(if i % 2 == 0 then DROPC.t else DROPC.b)
+			ctx:rect(R(tx + (i * 7) % 17 - 8), R(ty - 170 * (1 - q * q)), if i == 3 then 2 else 1, 2)
+		end
+		if k > 0.72 then
+			local q = (k - 0.72) / 0.28
+			dots(ctx, DROPMAP, R(tx) - 12, R(ty - 18 - 190 * (1 - q * q)), DROPC)
+		end
 	elseif look == "flame" then
 		local hx, hy = tx, ty - 26
 		local x, y

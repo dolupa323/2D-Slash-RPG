@@ -876,7 +876,7 @@ function Account.view(acct)
 	for _, c in acct.chars do
 		local level = if typeof(c.hero.level) == "number" then c.hero.level else 1
 		-- chick = 졸업 전의 병아리 캐릭터(2026-12-05 S650 — 이름 아래에 「병아리」)
-		table.insert(chars, { id = c.id, name = c.name, class = c.class, level = level, look = c.hero.look, burn = burnOn and wn.burn == c.id or nil, chick = (Chick.isChick(acct, c.id) and not acct.ck.gd) or nil }) -- look = 무기 · 로브 색(염색 — 고르는 화면의 그림도 그 색) · burn = 달빛 버닝 캐릭터(2026-11-27 — 이름 아래에 표시)
+		table.insert(chars, { id = c.id, name = c.name, class = c.class, level = level, look = require(lune.sim.dye).shown(c.hero.look, c.class, c.hero.job), burn = burnOn and wn.burn == c.id or nil, chick = (Chick.isChick(acct, c.id) and not acct.ck.gd) or nil }) -- look = 무기 · 로브 색(염색 — 고르는 화면의 그림도 그 색) · burn = 달빛 버닝 캐릭터(2026-11-27 — 이름 아래에 표시)
 	end
 	-- burnAsk = 새 캐릭터를 만들 때 「달빛 버닝 캐릭터로 만들까요?」를 묻는다(2026-11-27 사용자 "버닝캐릭터는 신규캐릭터만가능하고, 캐릭터 생성할때 버닝지정하겠냐고 물어보는방식"):
 	--  겨울 이벤트 동안 · 이 계정에 아직 버닝 캐릭터가 없을 때만

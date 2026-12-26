@@ -272,7 +272,9 @@ local function onCharsInner(player, action: string, a: any, b: any, burn: any) -
 		--  사용자 2026-10-16 밤: "게임을 시작하면 항상 초승달마을에서 시작합니다" → 메이플처럼 나갔던 맵의 시작 자리에서 다시 시작한다(resumeScene)
 		local world = Quests.homeOf(hero.quests) -- 다른 세계에서 시작하는 직업(2026-12-24 S851 — 아르테의 「사슴신의 숲」): 달빛 꿈을 꾸지 않고 제 세계에서 깨어난다 · 쓰러지면 그 세계의 마을로
 		if world then
-			hero.tut = Tutorial.finished()
+			if not (hero.tut.course and not hero.tut.done) then -- (제 판에서 시작하는 새 캐릭터 — 아르테의 「마지막 싸움」: 2026-12-26 S864 · 그 전에 만든 캐릭터는 마친 것으로)
+				hero.tut = Tutorial.finished()
+			end
 			if not (hero.home and SCENES.homes[hero.home] and SCENES.scenes[hero.home].region == world.region) then
 				hero.home = world.town
 			end
@@ -284,8 +286,8 @@ local function onCharsInner(player, action: string, a: any, b: any, burn: any) -
 		if not startKey then
 			startKey, startX, startY = resumeScene(hero)
 		end
-		if not hero.tut.done and SCENES.scenes[Tutorial.SCENE] then
-			startKey, startX, startY = Tutorial.SCENE, nil, nil -- 꿈에서 깨지 않은 새 캐릭터는 꿈(튜토리얼)에서 시작한다(2026-10-14) · 자리는 꿈의 시작 자리(이어하기의 자리를 쓰지 않는다 — 2026-10-18 검토)
+		if not hero.tut.done and SCENES.scenes[Tutorial.dataOf(hero.tut).scene] then
+			startKey, startX, startY = Tutorial.dataOf(hero.tut).scene, nil, nil -- 꿈에서 깨지 않은 새 캐릭터는 꿈(튜토리얼)에서 시작한다(2026-10-14) · 자리는 꿈의 시작 자리(이어하기의 자리를 쓰지 않는다 — 2026-10-18 검토)
 		end
 		if not SCENES.scenes[startKey] then
 			startKey, startX, startY = SCENES.start, nil, nil

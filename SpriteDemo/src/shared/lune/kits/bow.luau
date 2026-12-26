@@ -142,6 +142,7 @@ local function hitY(p, m, off: number): number
 	return math.clamp((p.mid or p.y) + off, top - 6, max(top - 6, bottom - 1))
 end
 
+local SHOT_OLD = 0.5 -- 옛 나무 활을 들고 있는 시간(아래 oldBowFx)
 -- ---- 평타 「마법 화살」 ----
 -- 때(초 — 쏘기 동작 20장/초 · 6번째 장(0.25초)에 쏜다)
 local SHOT = {
@@ -260,7 +261,24 @@ local SEQ = {
 	{ art = "bw_seq4", f = { { 0, 0, 15, 23, 9, 11 }, { 16, 0, 24, 45, 14, 22 }, { 41, 0, 36, 59, 18, 29 }, { 78, 0, 50, 72, 26, 35 }, { 129, 0, 59, 83, 30, 40 }, { 189, 0, 29, 72, 21, 36 }, { 219, 0, 30, 80, 26, 39 }, { 250, 0, 16, 78, 23, 38 } } },
 }
 local SEQT, SEQ0, SEQEND, CORE = { 0.155, 0.19, 0.22, 0.25, 0.31, 0.37, 0.43 }, 0.12, 0.5, { 21, 12 } -- 장이 바뀌는 때 · 문장의 가운데 줄이 서는 자리(앞으로 21 · 발에서 위로 12)
+-- 옛 나무 활(2026-12-26 S864 — 「마지막 싸움」: 오천 년 전의 아르테는 나무 활에 시위를 걸고 쏘았다): 큰 문장 대신 손에 든 활 — 메기고 · 당기고 · 놓는다. 판정 · 화살 수는 1차 그대로(그림만)
+--  장 = 당기지 않음 · 반 · 다 당김 · 놓음(기준점 = 활의 손잡이) · 화살 두 장(깃이 떤다) — 공방 assetpack/lune/fx/bow_old.png
+local OLD = { bow = { { 0, 0, 14, 26, 6, 13 }, { 15, 0, 15, 26, 9, 13 }, { 31, 0, 14, 24, 10, 12 }, { 46, 0, 8, 26, 6, 13 } }, arrow = { { 55, 0, 21, 5, 15, 2 }, { 77, 0, 21, 5, 15, 2 } }, at = { 12, 13 } }
+local function oldOf(g): boolean
+	return not g.authority and g.hero ~= nil and g.hero.oldBow == true
+end
+local function oldBowFx(g)
+	local hero = g.hero
+	g.fx.add(SHOT_OLD, function(ctx, k)
+		local t = k * SHOT_OLD
+		local i = if t < 0.07 then 1 elseif t < 0.14 then 2 elseif t < 0.25 then 3 else 4
+		blitF(ctx, g.art.bw_old, OLD.bow[i], hero.x + hero.dir * OLD.at[1], hero.y - OLD.at[2], hero.dir < 0)
+	end)
+end
 local function crestFx(g, tier: number)
+	if oldOf(g) then
+		return oldBowFx(g)
+	end
 	local S, hero = SEQ[tier], g.hero
 	local T = SEQEND / (if g.has("bw_haste") then 1.25 else 1)
 	g.fx.add(T, function(ctx, k)
@@ -300,9 +318,14 @@ local function fireArrow(g, tier: number, k: number)
 	local lead = SHOT.front[1] + 8 - SHOT.from -- 판정이 문장의 자리보다 이만큼 먼저 나간다(그만큼 더 날아 닿는 거리는 그대로)
 	local life = SHOT.life * (1 + passK(g, "bw_far", "arrowFar")) + lead / SHOT.speed -- 먼 화살(2차 패시브): 화살이 더 멀리 간다
 	local x0 = g.fwd(CORE[1]) -- 문장의 가운데 줄: 화살의 그림은 여기서부터 보인다
+	local old = oldOf(g)
 	arrowShot(g, { x = g.fwd(SHOT.from), y = y, vx = dir * SHOT.speed, life = life, w = SHOT.w, h = SHOT.h, dmg = T.w, n = 0, -- (한 칸 높이의 단은 언제나 넘어간다: 화살은 발에서 12점 위로 날아 한 칸짜리 단마다 막혔다 — 층진 언덕이 많은 「사슴신의 숲」 · 2026-12-24 S851)
 		draw = function(ctx, p)
 			local f2 = floor(p.t * 16) % 2 == 1
+			if old then
+				blitCut(ctx, g.art.bw_old, OLD.arrow[if f2 then 2 else 1], p.x, p.mid + vy, dir, x0 - dir * 8)
+				return
+			end
 			if DARKS[tier] then
 				blitCut(ctx, g.art.bw_dark_shot, DARKS[tier][if f2 then 2 else 1], p.x, p.mid + vy, dir, x0)
 			end

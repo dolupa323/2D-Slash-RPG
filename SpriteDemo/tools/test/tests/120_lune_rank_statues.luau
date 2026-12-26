@@ -133,7 +133,7 @@ do
 	expect(b ~= nil and b.size == 0.5 and b.sizeExact == true, "궁수 주인공: 그리는 크기 0.5 · 정확히(sizeExact)")
 	expect(sb ~= nil and sb.size == 0.5 and sb.sizeExact == true and sb2 ~= nil and sb2.size == 0.5 and sb2.sizeExact == true, "궁수의 석상 둘: 주인공과 같은 0.5 · 정확히")
 	for id, c in CHARS.chars do
-		if c.sizeExact and id ~= "bow" and id ~= "stone_bow" and id ~= "stone200_bow" then
+		if c.sizeExact and id ~= "bow" and id ~= "stone_bow" and id ~= "stone200_bow" and id ~= "bow0" and id ~= "bow1" and id ~= "oldbow" then -- (bow0 · bow1 · oldbow = 아르테의 다른 몸과 문에 건 활 — 2026-12-26 S864)
 			expect(false, "정확한 크기(sizeExact)는 궁수와 그 석상뿐: " .. id)
 		end
 	end

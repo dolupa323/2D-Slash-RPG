@@ -31,7 +31,7 @@ local function sweep()
 	while again do
 		again = false
 		for _, q in list do
-			if not done[q.id] and q.playable ~= false and q.kind ~= "main" and q.kind ~= "daily" and (q.lv or 1) <= L and (not q.after or done[q.after]) then
+			if not done[q.id] and q.playable ~= false and not q.cls and q.kind ~= "main" and q.kind ~= "daily" and (q.lv or 1) <= L and (not q.after or done[q.after]) then
 				doQuest(q)
 				again = true
 			end
@@ -40,7 +40,7 @@ local function sweep()
 end
 local mains, gaps = 0, 0
 for _, q in list do
-	if q.kind == "main" and q.playable ~= false then
+	if q.kind == "main" and q.playable ~= false and not q.cls then -- (아르테의 줄은 시험 328)
 		sweep()
 		if (q.lv or 1) <= BRIDGE_TO then
 			mains += 1

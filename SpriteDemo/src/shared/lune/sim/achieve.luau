@@ -197,7 +197,7 @@ function Achieve.progress(a, def, ctx): (number, number)
 		end
 		return math.min(have, g.n), g.n
 	elseif k == "line" then
-		local list = lineDefs(g.region)
+		local list = lineDefs(Quests.lineRegion(ctx.quests, g.region)) -- (다른 세계에서 시작한 직업은 제 세계의 줄로 — 아르테: 2026-12-26 S864)
 		local need = g.n or #list
 		local have = 0
 		for _, q in list do
@@ -208,8 +208,7 @@ function Achieve.progress(a, def, ctx): (number, number)
 		end
 		return math.min(have, need), need
 	elseif k == "quest" then
-		local st = ctx.quests and ctx.quests[g.id]
-		return if st and st.done then 1 else 0, 1
+		return if ctx.quests and Quests.finished(ctx.quests, g.id) then 1 else 0, 1 -- (다른 직업의 메인을 대신하는 제 메인도 — sim/quests.luau eq)
 	elseif k == "visit" or k == "kinds" then
 		local r = regionOf(g.region)
 		local list, set = if k == "visit" then r.maps else r.kinds, if k == "visit" then a.seen else a.kinds

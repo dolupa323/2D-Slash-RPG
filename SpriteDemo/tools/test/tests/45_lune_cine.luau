@@ -27,7 +27,7 @@ for _, sc in SCENES.scenes do
 end
 
 -- ---- 1) 자료: 장면마다 퀘스트 · 맵 · 사람 · 그림이 있다 ----
-local ON = { before = true, enter = true, accept = true, goal = true, complete = true }
+local ON = { before = true, enter = true, accept = true, goal = true, complete = true, outro = true }
 local ids = {}
 local MAX_LINES = F.DIALOG.lines
 for _, c in D.list do

@@ -15,6 +15,9 @@ local DYE_POINT, DYE_ROBE = {}, {}
 for _, q in DYE.point do
 	DYE_POINT[q.id] = q.page
 end
+for _, q in DYE.hidden or {} do -- 고를 수 없는 색(1차 아르테의 하얀 화살 — sim/dye.luau Dye.shown)
+	DYE_POINT[q.id] = q.page
+end
 for _, q in DYE.robe do
 	DYE_ROBE[q.id] = Color3.fromRGB(bit32.rshift(q.rgb, 16), bit32.band(bit32.rshift(q.rgb, 8), 255), bit32.band(q.rgb, 255))
 end
@@ -29,6 +32,13 @@ local Sprite = {}
 Sprite.__index = Sprite
 -- 고운 그림의 미리보기 배율(관리 창 「전투 → 보스 크기」): 동작에 k가 적힌 그림(스토리 보스)을 이 배만큼 더 크게 · 작게 그려 본다. 그림만 바뀐다(맞는 자리 · 몸의 판정은 설계값 그대로)
 Sprite.preview = 1
+
+-- 같은 자리에서 다른 그림으로 바꾼다(2026-12-26 S864 — 「마지막 싸움」에서 활을 문에 걸고 나면 등에 활이 없는 몸)
+function Sprite:swap(who: string)
+	if self.who ~= who and CHARS.chars[who] then
+		self.who, self.char, self.lastF = who, CHARS.chars[who], nil
+	end
+end
 
 -- mask = true면 같은 자리의 흰 실루엣 판(CHARS.masks)으로 그린다 — label.ImageColor3로 색을 입혀 한 색 실루엣을 만든다(대쉬의 잔상)
 -- 그 이름의 그림판이 있는가(아직 싣지 않은 이펙트를 불러도 죽지 않게 — effects.luau Effects:play · 2026-11-20)

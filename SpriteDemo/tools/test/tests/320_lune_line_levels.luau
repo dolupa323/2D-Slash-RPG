@@ -53,7 +53,9 @@ do
 	local h = Hero.new(1, "bow")
 	local line = {}
 	for _, def in Quests.list do
-		if def.cls == "bow" then
+		if def.cls == "bow" and def.region == "arte" then
+			-- (숲을 떠난 뒤의 줄은 다른 직업처럼 주는 사람에게서 받는다 — 꿈에서 부르는 둘만 이어 받는다: 시험 328)
+		elseif def.cls == "bow" and def.kind == "main" then
 			expect(def.flow == true, "이어 받는 줄 " .. def.id)
 			table.insert(line, def)
 		elseif def.flow then

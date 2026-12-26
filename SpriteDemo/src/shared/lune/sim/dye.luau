@@ -43,6 +43,16 @@ function Dye.clean(look: any): { point: string?, robe: string? }
 	return out
 end
 
+-- 화면에 그리는 모습(2026-12-26 S864): 고를 수 없는 색(DYE.hidden — 1차 동안 아르테의 등에 멘 하얀 화살)이 그 직업 · 차수이고 무기 색을 염색하지 않았으면 얹는다. 저장 · 염색 창은 h.look 그대로 본다
+function Dye.shown(look: any, class: any, job: any): any
+	for _, q in DYE.hidden or {} do
+		if q.hero == class and q.job == (job or 1) and not Dye.find("point", if typeof(look) == "table" then look.point else nil) then
+			return { point = q.id, robe = if typeof(look) == "table" then look.robe else nil }
+		end
+	end
+	return look
+end
+
 -- 그 캐릭터의 지금 색(없으면 「원래」)
 function Dye.current(look: any, part: string): string
 	return (typeof(look) == "table" and Dye.find(part, look[part]) and look[part]) or Dye.BASE

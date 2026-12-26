@@ -10,7 +10,7 @@ local Cine = {}
 Cine.DATA = DATA
 
 local BLOCK = { "bars", "cam", "say", "walk", "arrow", "die", "wait", "fade", "card", "title", "note", "tint" }
-local OTHER = { "act", "face", "mark", "spawn", "hide", "show", "shake", "picture", "sfx" }
+local OTHER = { "act", "face", "mark", "spawn", "hide", "show", "shake", "picture", "sfx", "wear", "gates" }
 
 -- 단계의 갈래(그 단계에 든 낱말)
 function Cine.verbOf(s): string?
@@ -192,7 +192,7 @@ local function run(st)
 		elseif v == "mark" then
 			table.insert(st.marks, { who = s.mark, kind = s.kind, t = L.mark })
 		elseif v == "spawn" then
-			st.actors[s.spawn] = { x = xOf(st, s.x) or st.w.hero().x, y = s.y or st.w.hero().y, dir = s.dir or -1, mob = s.mob, npc = s.npc, clip = "idle", t = 0, alpha = 1 }
+			st.actors[s.spawn] = { x = xOf(st, s.x) or st.w.hero().x, y = (s.y or st.w.hero().y) - (s.up or 0), dir = s.dir or -1, mob = s.mob, npc = s.npc, clip = "idle", t = 0, alpha = 1 }
 			if s.foot then -- 층진 땅에서 제 발밑의 땅을 밟는다(걸어가면 단을 오르내린다)
 				local a = st.actors[s.spawn]
 				a.foot = a.y
@@ -251,6 +251,11 @@ local function run(st)
 			st.glow = s.glow ~= nil and s.glow ~= false
 		elseif v == "sfx" then
 			table.insert(st.sfx, s.sfx)
+		elseif v == "wear" then
+			st.wear = s.wear -- 내 캐릭터의 몸 그림(장면이 끝날 때까지 — boot.luau가 갈아 그린다 · 2026-12-26 S864)
+		end
+		if v == "gates" then
+			st.noGates = s.gates == false -- 빙글 도는 문의 그림을 숨긴다(장면이 끝날 때까지 — 잠긴 문을 보이는 장면: 2026-12-26 S864)
 		end
 		if not st.wait then
 			st.i += 1
@@ -453,6 +458,16 @@ function Cine.findAll(on: string, quest: string, map: string?, seen): { any }
 		table.insert(cards, c)
 	end
 	return cards
+end
+
+-- 이름으로 찾는다(직업의 첫 싸움을 마치는 장면 — 튜토리얼 자료의 outro)
+function Cine.byId(id: string): any
+	for _, c in DATA.list do
+		if c.id == id then
+			return c
+		end
+	end
+	return nil
 end
 
 -- 받기 전의 장면(on = "before"): 그 맵에 들어섰는데 그 퀘스트를 아직 받지 않았다(새 캐릭터가 꿈에서 깨어 사당에 들어설 때)

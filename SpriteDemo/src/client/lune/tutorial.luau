@@ -136,7 +136,7 @@ end
 function View.update(c)
 	local t = c.tut
 	local on = Tutorial.isDream(c.scene) and t ~= nil and not t.done
-	root.Visible = on
+	root.Visible = on and not c.cine -- (장면이 도는 동안은 숨긴다 — 「마지막 싸움」의 처음 · 끝: 2026-12-26 S864)
 	if not on then
 		View.startX, View.talked, View.dropped, View.cast, pending, shownStep = nil, nil, false, false, false, -1
 		stepT, stepY = 0, nil
@@ -152,7 +152,7 @@ function View.update(c)
 		ring.Visible = false
 		return
 	end
-	drawRing(targetOf(def, c), c.dt or 0)
+	drawRing(if c.cine then nil else targetOf(def, c), c.dt or 0)
 	-- 미션이 바뀌었다: 「완료!」를 잠깐 띄운다(처음 들어왔을 때는 띄우지 않는다)
 	if shownStep ~= t.step then
 		if shownStep > 0 then

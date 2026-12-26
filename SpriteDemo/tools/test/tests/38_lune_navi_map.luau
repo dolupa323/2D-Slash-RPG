@@ -177,7 +177,7 @@ for _, def in Quests.list do
 				local wb = req("ReplicatedStorage/shared/lune/sim/weekly").boss(step.mob)
 				expect(t ~= nil and t.kind == "spot" and wb ~= nil and t.scene == wb.door.scene and t.x == wb.door.x, ("격파할 보스의 문 앞으로 %s #%d"):format(def.id, i)) -- 2026-11-27
 			else
-				expect(t ~= nil and t.kind == "hunt" and t.scene == def.scene and t.mob == step.mob, ("잡을 · 모을 몬스터의 사냥터로 %s #%d"):format(def.id, i))
+				expect(t ~= nil and t.kind == "hunt" and t.scene == Quests.stepScene(def, step) and t.mob == step.mob, ("잡을 · 모을 몬스터의 사냥터로 %s #%d"):format(def.id, i))
 				expect(t == nil or mobIn(t.scene, step.mob), ("그 사냥터에 그 몬스터가 있다 %s #%d — %s의 %s"):format(def.id, i, def.scene, tostring(step.mob)))
 			end
 			if t and def.region == "r1" then
@@ -187,7 +187,7 @@ for _, def in Quests.list do
 			if step.n > 1 then
 				book[def.id].c[i] = step.n - 1
 				local still = Navi.target(def.id, book, level, nil)
-				expect(still ~= nil and still.kind == (if step.type == "use" then "spot" else "hunt") and still.scene == def.scene, ("하나 모자라면 아직 그 자리 %s #%d"):format(def.id, i))
+				expect(still ~= nil and still.kind == (if step.type == "use" then "spot" else "hunt") and still.scene == Quests.stepScene(def, step), ("하나 모자라면 아직 그 자리 %s #%d"):format(def.id, i))
 			end
 			book[def.id].c[i] = step.n
 		end

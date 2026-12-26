@@ -1061,11 +1061,11 @@ do
 				h.quests[portal.done] = { done = true, c = {} }
 			end
 			local Tut = req("ReplicatedStorage/shared/lune/sim/tutorial")
-			if key == Tut.SCENE then
+			if Tut.isDream(key) then -- (아르테의 「마지막 싸움」도 — 2026-12-26 S864)
 				-- 꿈(튜토리얼 — 2026-10-14)의 빛나는 문: 미션을 다 하기 전에는 열리지 않고, 마지막 미션(나가기)의 차례에 지나가면 꿈을 마친다
-				h.tut = Tut.new()
+				h.tut = Tut.new(if key == Tut.SCENE then nil else "bow")
 				expect(handlers.Travel(pAdmin, portal.to) == nil and sAdmin.scene == here, "꿈의 문은 첫 미션 때는 열리지 않는다")
-				h.tut.step = Tut.TOTAL
+				h.tut.step = Tut.total(h.tut)
 			end
 			local trip = handlers.Travel(pAdmin, portal.to)
 			if portal.dungeon or portal.weekly then

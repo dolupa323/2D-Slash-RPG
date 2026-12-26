@@ -197,7 +197,7 @@ local function roster(key: string)
 	for _, s in inRoom(key) do
 		-- pet = 꺼내 둔 펫 · ride = 탄 탈것(2026-10-20 — 다른 사람의 화면도 같이 그린다)
 		local bm = s.acct and s.acct.bm
-		table.insert(list, { id = s.hero.id, name = s.name, class = s.hero.class, level = s.hero.level, pet = bm and bm.petOut or false, pets = if bm then Cash.petsOut(bm) else {}, ride = if s.riding and bm then bm.mount else false, look = s.hero.look, wskin = Cash.heroWskin(s.acct, s.hero), -- wskin = 그 캐릭터가 낀 캐시 무기(2026-11-03 — 전에는 계정의 것)
+		table.insert(list, { id = s.hero.id, name = s.name, class = s.hero.class, art = if s.hero.class == "bow" then Quests.bodyOf(s.hero.quests, s.hero.class) else nil, level = s.hero.level, pet = bm and bm.petOut or false, pets = if bm then Cash.petsOut(bm) else {}, ride = if s.riding and bm then bm.mount else false, look = require(lune.sim.dye).shown(s.hero.look, s.hero.class, s.hero.job), wskin = Cash.heroWskin(s.acct, s.hero), -- wskin = 그 캐릭터가 낀 캐시 무기(2026-11-03 — 전에는 계정의 것)
 			 dskin = bm and bm.dskin or false, bubble = bm and bm.bubble or false, ntag = bm and bm.ntag or false, title = s.hero.title or false, guild = s.hero.gname or false, chair = require(script.Parent.chairOps).whoOf(s) }) -- chair = 펴 둔 의자 · 같이 앉은 자리(2026-12-18 S799 — sim/chair.luau Chair.whoOf) -- ntag = 장착한 이름표 테두리(2026-11-10) -- bubble = 장착한 말풍선 꾸밈(2026-11-07) -- dskin = 장착한 데미지 스킨(2026-10-29 — 그 사람이 때린 숫자의 모습) -- look = 무기 · 로브 색(염색 — 2026-10-22) · wskin = 장착한 캐시 무기(2026-10-23) · title = 단 칭호(2026-10-26)
 	end
 	return list
@@ -1765,6 +1765,10 @@ local riftExitSpot: (any?) -> (number, number) -- 토벌에서 나와 서는 곳
 --  「경험치 · 레벨 업」이 화면에 뜨게 Gain을 보낸다. 그 뒤의 미션은 경험치가 없다
 local function tutAdvanced(s, before: number)
 	local h = s.hero
+	if h.tut.course then -- 직업의 판(「마지막 싸움」)은 경험치가 없다 — Lv.1 그대로 숲에서 깨어난다
+		tutChanged(s)
+		return
+	end
 	local X = Tutorial.DATA.xp
 	local upIndex = 0
 	for i, def in Tutorial.STEPS do
@@ -1824,15 +1828,16 @@ local function onTut(player, action: string, n: any)
 		end
 		return { tut = Tutorial.pack(s.hero.tut) }
 	elseif action == "skip" and s.acct and s.acct.tutDone and s.hero.alive then
+		local course = s.hero.tut.course
 		Tutorial.finish(s.hero.tut)
 		-- (2026-11-19 새 플레이어 조사: 꿈은 늘 Lv.2로 끝나는데 건너뛰면 Lv.1 그대로였다 — 첫 퀘스트(135)를 끝내도 Lv.3에 못 미쳐 둘째 퀘스트(Lv.3부터)를 받지 못하고, 받을 것이 없는 채 사냥해야 했다)
-		if s.hero.level == 1 then
+		if s.hero.level == 1 and not course then
 			Hero.gainXp(s.hero, math.max(0, N.xpNeed(1) - s.hero.xp))
 		end
-		local to = Tutorial.DATA.exit
+		local to = Tutorial.dataOf(s.hero.tut).exit
 		local dest = SCENES.scenes[to]
 		local from = s.scene
-		place(s, to, dest.spawn.x + World.WAKE_STEP, dest.spawn.y)
+		place(s, to, dest.spawn.x + (if course then 0 else World.WAKE_STEP), dest.spawn.y)
 		s.dirty = true
 		sendSelf(s)
 		local room = roomOf(to):describe(s.hero.id)
@@ -2044,9 +2049,10 @@ local function applyResult(cur, key: string, result)
 				end
 				-- 튜토리얼(꿈): 수련 인형을 센다 · 잡은 사람 앞에 물약 하나를 반드시 떨어뜨린다(줍기 미션 — design/tutorial.js의 dropItem)
 				if Tutorial.isDream(key) and not gs.hero.tut.done then
+					local pays = Tutorial.dropsPotion(gs.hero.tut)
 					tutEvent(gs, "kill")
-					local pid = Items.potionFor(1).id
-					local g = Items.goods(pid)
+					local pid = if pays then Items.potionFor(1).id else nil
+					local g = if pid then Items.goods(pid) else nil
 					if g then
 						local d = roomOf(key):addDrop({ kind = "goods", goods = pid, amount = 1, name = g.name, icon = g.icon }, roomOf(key):onFloor(kill.x + 10, kill.x, kill.y), kill.y, gs.hero.id)
 						d.keep = true -- 꿈의 물약은 사라지지 않는다(보통은 120초 — 2026-11-19 새 플레이어 조사: 줍기 미션에서 머뭇거리면 바닥의 물약이 사라지고 판은 그대로 「주워요」였다 · 꿈의 방은 비면 닫힌다)
@@ -2727,7 +2733,7 @@ function World.wake(player): boolean
 	end
 	s.dirty = true
 	if Tutorial.isDream(s.scene) then
-		return World.jump(player, Tutorial.DATA.exit)
+		return World.jump(player, Tutorial.dataOf(s.hero.tut).exit)
 	end
 	sendSelf(s)
 	return true

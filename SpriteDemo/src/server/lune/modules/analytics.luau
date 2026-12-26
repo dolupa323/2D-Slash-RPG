@@ -289,7 +289,7 @@ function Analytics.begin(s)
 	s.an = snapshot(s.hero)
 	s.anMoney = {}
 	s.anT, s.anFlushT = 0, 0
-	if not s.hero.tut.done then
+	if not s.hero.tut.done and not s.hero.tut.course then -- (course = 직업의 첫 싸움 — 첫걸음 퍼널은 「달빛 꿈」만 센다)
 		Analytics.onboard(s, ONBOARD_DREAM, "달빛 꿈")
 	end
 end
@@ -311,13 +311,13 @@ function Analytics.watch(s)
 	end
 	local key = charKey(s)
 	-- 꿈(튜토리얼)의 미션
-	if h.tut.step > was.tut then
+	if h.tut.step > was.tut and not h.tut.course then
 		for k = was.tut, math.min(h.tut.step - 1, Tutorial.TOTAL) do
 			local def = Tutorial.STEPS[k]
 			Analytics.onboard(s, ONBOARD_MISSION0 + k, "꿈 " .. ((def and (def.title or def.id)) or tostring(k)))
 		end
 	end
-	if h.tut.done and not was.tutDone then
+	if h.tut.done and not was.tutDone and not h.tut.course then
 		Analytics.onboard(s, ONBOARD_WOKE, "꿈에서 깸")
 	end
 	-- 레벨

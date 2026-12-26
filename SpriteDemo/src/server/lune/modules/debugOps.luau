@@ -119,8 +119,7 @@ local function onDebug(player, what: string, n: number)
 		--  퀵슬롯의 빈 칸에 놓는다(2026-11-15 — 관리 창 「성장 → 각성기 → 배우기」와 같다). n은 쓰지 않는다
 		local Aw = require(lune.sim.awaken)
 		if Aw.QUEST then
-			hero.quests[Aw.QUEST] = hero.quests[Aw.QUEST] or { done = true, c = {} }
-			hero.quests[Aw.QUEST].done = true
+			hero.quests[Quests.mine(hero.quests, Aw.QUEST)] = { done = true, c = {} }
 			Aw.grant(hero)
 			Hero.slotAwaken(hero)
 			fire("Quests", player, Quests.view(hero.quests))

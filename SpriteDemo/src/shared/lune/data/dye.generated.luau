@@ -2,6 +2,9 @@
 -- 무기 · 로브 색 바꾸기(염색 — js/lune/design/dye.js · 2026-10-22). body = 몸(로브)의 점만 흰색으로 담은 판(로브 색을 입혀 겹친다) · point[].page = 무기의 점만 그 색으로 담은 판.
 -- 영웅의 장(chars.generated)의 8 · 9번째 수가 이 판에서의 자리다. chips[영웅][색] = 색 칸의 두 색(본색 · 밝은 날 — 0xRRGGBB). base = 「원래」의 두 색 · skins[].ramp = 캐시 무기 재질의 네 색(어두운 것부터 — 살라맨더의 가득 찬 열기 불꽃 갓도 이 색 · 2026-11-04)
 return {
+	hidden = {
+		{ id = "white", hero = "bow", job = 1, page = "dye_p_white.png" },
+	},
 	body = "dye_body.png",
 	bodyRgb = 3751494,
 	heroes = {

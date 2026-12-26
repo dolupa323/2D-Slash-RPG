@@ -13,7 +13,7 @@ ROOT = os.path.dirname(HERE)
 CHARS = os.path.join(ROOT, "src", "shared", "lune", "data", "chars.generated.luau")
 PAGES = os.path.join(ROOT, "assets", "lune")
 # (보스, 그림) — combat.generated의 story.patterns[].wave.fx
-WANT = [("fallenknight", "fx_shock"), ("fallenknight", "fx_blade"), ("fallenknight", "fx_bladeHigh"), ("shadowarcher", "fx_bolt"), ("shadowarcher", "fx_pierce"),
+WANT = [("oldbear", "fx_wave"), ("rotstag", "fx_root"), ("fallenknight", "fx_shock"), ("fallenknight", "fx_blade"), ("fallenknight", "fx_bladeHigh"), ("shadowarcher", "fx_bolt"), ("shadowarcher", "fx_pierce"),
         ("sluicekeeper", "fx_wave"), ("towerlieutenant", "fx_wave"), ("lavagiant", "fx_wave"), ("scoutcaptain", "fx_shock"), ("olddragon", "fx_breath"), ("blackclaw", "fx_avalanche"), ("blacktail", "fx_storm"), ("sandwhale", "fx_swell"), ("blackhorn", "fx_gale"), ("blackwing", "fx_blade"), ("blackwing", "fx_gust")]  # (sandwhale — 2026-12-04 S625 늙은 모래고래의 모래 너울 · 고래의 노래)  # (blacktail — 2026-12-03 모래에 묻힌 검은 꼬리의 모래 폭풍)  # (blackclaw — 2026-12-03 얼어붙은 검은 발톱의 눈사태)
 SEQ = {("blackclaw", "fx_avalanche"): [2, 3]}  # (= 공방 weekboss.js 눈사태 wave.seq — 시험 230이 둘이 같은지 본다)
 src = open(CHARS, encoding="utf-8").read()

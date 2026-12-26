@@ -10,18 +10,41 @@ local UIG = require(script.Parent.Parent.data["ui.generated"])
 local T = {}
 T.DATA = UIG.tutorial
 T.SCENE = T.DATA.scene
--- 그 장면(방)이 꿈인가: 꿈은 들어갈 때마다 따로 된 방(dream#번호 — 파티마다 따로 들어가는 장면 · 2026-10-21)이라 이름 뒤의 #번호를 떼고 본다
+-- 직업의 첫 장면이 곧 조작을 익히는 싸움인 판(2026-12-26 S864 — 아르테의 「마지막 싸움」): 같은 미션 판 · 같은 셈으로 돈다. 캐릭터의 tut.course = 그 직업
+--  courses[직업] = { scene, name, exit(끝나고 깨어나는 곳), look(그동안의 몸 그림), outro(문을 닫을 때의 장면), skill(첫 기술을 부르는 이름), shut(미션이 남았는데 문을 눌렀을 때), steps }
+T.COURSES = T.DATA.courses or {}
+local function dataOf(t: any)
+	return if t and t.course and T.COURSES[t.course] then T.COURSES[t.course] else T.DATA
+end
+T.dataOf = dataOf
+local byScene = {}
+for _, c in T.COURSES do
+	byScene[c.scene] = c
+end
+local function baseOf(key: any): any
+	return if type(key) == "string" then (string.match(key, "^(.-)#c?w?p?[nh]?%d+$") or key) else key
+end
+-- 그 장면(방)이 꿈인가(그 직업의 판도): 꿈은 들어갈 때마다 따로 된 방(dream#번호 — 파티마다 따로 들어가는 장면 · 2026-10-21)이라 이름 뒤의 #번호를 떼고 본다
 function T.isDream(key: any): boolean
-	return type(key) == "string" and (string.match(key, "^(.-)#c?w?p?[nh]?%d+$") or key) == T.SCENE
+	local base = baseOf(key)
+	return base == T.SCENE or byScene[base] ~= nil
+end
+-- 그 장면에서 쓰는 몸 그림(없으면 그 직업의 것 그대로): 「마지막 싸움」의 아르테는 등에 옛 나무 활을 멨다
+function T.lookOf(who: string, key: any): string
+	local c = byScene[baseOf(key)]
+	return if c and c.cls == who and c.look then c.look else who
 end
 T.STEPS = T.DATA.steps
 T.TOTAL = #T.DATA.steps
 T.SERVER = { kill = true, pickup = true, potion = true, stat = true, sp = true } -- 서버가 세는 일(능력치 · 스킬 찍기는 2026-10-14 둘째 판)
 T.CLIENT = { walk = true, zone = true, drop = true, talk = true, skill = true, window = true } -- 화면이 알리는 일
 
--- 새 캐릭터의 튜토리얼(꿈에서 시작한다)
-function T.new()
-	return { step = 1, n = 0, done = false }
+-- 새 캐릭터의 튜토리얼(꿈에서 시작한다 — 제 판이 있는 직업은 그 판에서)
+function T.new(class: string?)
+	return { step = 1, n = 0, done = false, course = if class and T.COURSES[class] then class else nil }
+end
+function T.total(t: any): number
+	return #dataOf(t).steps
 end
 
 -- 다 마친 것(이미 있던 캐릭터 · 자란 캐릭터 · 건너뛴 캐릭터)
@@ -31,14 +54,15 @@ end
 
 -- 저장된 것을 되살린다: 꼴이 이상하거나 없으면(튜토리얼이 생기기 전의 캐릭터) 마친 것으로
 function T.unpack(v: any)
-	if typeof(v) ~= "table" or typeof(v.step) ~= "number" or v.step ~= math.floor(v.step) or v.step < 1 or v.step > T.TOTAL + 1 then
+	local course = if typeof(v) == "table" and typeof(v.course) == "string" and T.COURSES[v.course] then v.course else nil
+	if typeof(v) ~= "table" or typeof(v.step) ~= "number" or v.step ~= math.floor(v.step) or v.step < 1 or v.step > (if course then #T.COURSES[course].steps else T.TOTAL) + 1 then
 		return T.finished()
 	end
-	return { step = v.step, n = if typeof(v.n) == "number" then math.max(0, math.floor(v.n)) else 0, done = v.done == true }
+	return { step = v.step, n = if typeof(v.n) == "number" then math.max(0, math.floor(v.n)) else 0, done = v.done == true, course = course }
 end
 
 function T.pack(t)
-	return { step = t.step, n = t.n, done = t.done }
+	return { step = t.step, n = t.n, done = t.done, course = t.course }
 end
 
 -- 지금 할 미션의 자료(없으면 nil — 다 했다)
@@ -46,7 +70,7 @@ function T.current(t)
 	if not t or t.done then
 		return nil
 	end
-	return T.STEPS[t.step]
+	return dataOf(t).steps[t.step]
 end
 
 -- 그 미션의 할 일의 갈래(check의 첫 열쇠): "walk" · "zone" · "drop" · "talk" · "skill" · "kill" · "pickup" · "potion" · "window" · "exit"
@@ -98,7 +122,20 @@ end
 
 -- 꿈에서 깨어났다(문으로 나갔다 · 건너뛰었다)
 function T.finish(t)
-	t.step, t.n, t.done = T.TOTAL + 1, 0, true
+	t.step, t.n, t.done = T.total(t) + 1, 0, true
+end
+
+-- 잡으면 물약을 떨어뜨리는가: 줍기 · 물약 미션이 아직 남았을 때만(직업의 판 — 그 뒤의 무리는 떨어뜨리지 않는다). 꿈은 전처럼 늘
+function T.dropsPotion(t): boolean
+	if not t.course then
+		return true
+	end
+	for i, def in dataOf(t).steps do
+		if i >= t.step and (def.check.pickup or def.check.potion) then
+			return true
+		end
+	end
+	return false
 end
 
 -- ---------- 화면이 보는 것 ----------
@@ -146,8 +183,9 @@ end
 function T.head(t): string
 	local W = T.DATA.words
 	local def = T.current(t)
-	local n = if def then t.step else T.TOTAL
-	return (string.gsub(string.gsub(string.gsub(W.head, "{name}", T.DATA.name), "{n}", tostring(n)), "{total}", tostring(T.TOTAL)))
+	local total = T.total(t)
+	local n = if def then t.step else total
+	return (string.gsub(string.gsub(string.gsub(W.head, "{name}", dataOf(t).name), "{n}", tostring(n)), "{total}", tostring(total)))
 end
 
 function T.line(def, touch: boolean, key: (string) -> string, skill: string?, potion: string?): string

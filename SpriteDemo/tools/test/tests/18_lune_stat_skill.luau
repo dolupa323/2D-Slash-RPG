@@ -529,7 +529,7 @@ do
 			elseif step.type == "meet" then
 				expect(hint:find(step.name, 1, true) ~= nil, "만날 사람을 적는다: " .. hint) -- 그 사람이 선 방(대장간 · 의뢰소 …)의 이름과 함께
 			elseif def.scene then
-				expect(hint:find(SCENES9.scenes[def.scene].name, 1, true) ~= nil, "어디인지 적는다: " .. hint)
+				expect(hint:find(SCENES9.scenes[Q9.stepScene(def, step)].name, 1, true) ~= nil, "어디인지 적는다: " .. hint)
 			end
 			if step.type == "gather" then
 				seen += 1

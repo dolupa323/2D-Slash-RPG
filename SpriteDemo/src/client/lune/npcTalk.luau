@@ -92,7 +92,7 @@ function Ops.bind(d)
 					local def = Quests.def(m.id)
 					Talk.start(npc, def.wait, def.name)
 				else
-					Talk.start(npc, if npc.pickLines then npc.pickLines() else npc.lines) -- (랭킹 석상에 선 사람의 말 — 2026-11-05)
+					Talk.start(npc, Talk.said(npc)) -- (랭킹 석상에 선 사람의 말 — 2026-11-05 · 숲의 사람들의 바뀐 말 — 2026-12-26)
 				end
 			end)
 			return true
@@ -108,6 +108,9 @@ function Ops.bind(d)
 	end
 	-- 탈것(2026-10-16): 떠나는 탈것의 사람(마을의 선장 · 부두의 선장과 뱃사공 · 꼭대기의 승강장 일꾼)에게 말을 걸면 「○○로 가는 배」 → 「탑승」 → 서버가 갑판으로 옮긴다
 	--  2026-10-23 사용자: "갈건지 말건지 안물어보고 그냥 바로 배태워버리는데 이러면안된다 물어봐야해" → 마지막 장 = 묻는 말(r.ask) + 「탑승」 · 「거절」 단추(그 장은 단추로만 — Talk.start의 ask)
+	Talk.later = function(id) -- 끝낸 퀘스트에 따라 바뀐 말(숲을 떠난 아르테를 잊은 사람들 — 2026-12-26 S864)
+		return Quests.saidOf(state.quests or {}, id)
+	end
 	state.sailTalk = function(npc): boolean
 		local r = Voyage.route(state.sceneKey, npc.id)
 		if not r then
@@ -200,7 +203,14 @@ function Ops.bind(d)
 		-- 만나면 열림(2026-10-16 — 호감도 대신): 그 사람에게 처음 말을 걸면 인사(누구이고 무엇을 하는지)를 나누고, 끝나면 그 기능이 열려 바로 그 창이 뜬다
 		if Bond.isMeet(npc.id) and state.bond and not (state.bond.met or {})[npc.id] then
 			local m = Bond.DATA.meet[npc.id]
-			Talk.start(npc, m.lines, npc.role, function()
+			local said = m.lines
+			local ask = Quests.askOf(state.quests, npc.id) -- 아르테의 「하얀 달」: 인사 끝에 만월성을 묻는다(2026-12-26 S864)
+			if ask then
+				said = table.clone(m.lines)
+				table.insert(said, ask[1])
+				table.insert(said, ask[2])
+			end
+			Talk.start(npc, said, npc.role, function()
 				task.spawn(function()
 					local ok, res = pcall(Net.Invoke, "Bond", "meet", npc.id)
 					if ok and res and res.view then

@@ -2238,6 +2238,10 @@ function Room:strike(hero, mob, dmg: number, fromX: number, mates, out, extra, l
 		end
 		-- 던전의 몬스터(2026-10-21 사용자: "그 몬스터들은 아이템이나 경험치를 주는게 아니라 다잡고나서 던전 다깼다고 나오면서 일괄 경험치를 지급"):
 		--  경험치 · 물건 · 퀘스트와 일일 의뢰의 숫자를 주지 않는다(보상은 다 쓰러뜨렸을 때 한꺼번에 — 서버의 riftPay)
+		if self.scene and self.scene.quiet then -- 이야기 속의 싸움(2026-12-26 S864 아르테의 「마지막 싸움」): 미션의 셈만 하고 경험치 · 물건 · 퀘스트의 숫자를 주지 않는다
+			table.insert(out.kills, { mob = mob.id, kind = mob.kind, x = mob.x, y = mob.y, xp = 0, ups = 0, gains = { { hero = hero.id, xp = 0, ups = 0, level = hero.level } }, credit = {}, loot = {} })
+			return dead, dmg
+		end
 		if self.scene and self.scene.dungeon then
 			table.insert(out.kills, { mob = mob.id, kind = mob.kind, x = mob.x, y = mob.y, xp = 0, ups = 0, gains = {}, credit = {}, loot = {} })
 			return dead, dmg

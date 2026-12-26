@@ -52,16 +52,62 @@ local function notMine(book, def): boolean
 		return def.cls ~= clsOf(book) or originOf(book) == nil
 	end
 	local home = originOf(book)
-	return home ~= nil and (def.region == home.skip or Q.homeOf(book) ~= nil)
+	-- own(2026-12-26 S864) = 그 세계를 떠난 뒤에도 제 메인 줄이 있다: 다른 직업들의 메인 · 전직 퀘스트를 받지 않는다(부탁 · 보스 · 던전 · 일일 의뢰는 같이 한다)
+	return home ~= nil and (def.region == home.skip or Q.homeOf(book) ~= nil or (home.own ~= nil and (def.kind == "main" or def.kind == "job")))
 end
 Q.notMine = notMine
 -- 앞의 것(after)을 끝냈는가 — 이 사람에게 없는 줄의 퀘스트면 끝낸 것으로 친다(아르테가 은달 항구에서 1지역 다음 이야기를 잇는다 · 마을의 나루도 다시 탈 수 있다)
+--  eq(2026-12-26 S864) = 다른 직업의 메인을 대신하는 제 메인: 그것을 끝냈으면 끝낸 것으로 친다(그 메인 뒤에 열리는 배 · 문 · 주간 보스의 퀘스트 · 일일 의뢰)
 local function past(book, id: any): boolean
-	if book[id] then
-		return book[id].done == true
+	if book[id] and book[id].done then
+		return true
 	end
 	local home, def = originOf(book), byId[id]
-	return home ~= nil and def ~= nil and not def.cls and def.region == home.skip
+	if not home or not def or def.cls then
+		return false
+	end
+	local own = home.eq and home.eq[id]
+	return def.region == home.skip or (own ~= nil and book[own] ~= nil and book[own].done == true)
+end
+-- 다른 직업의 메인 id를 이 사람의 것으로: 대신하는 제 메인이 있으면 그것(없으면 그대로)
+function Q.mine(book, id: any): any
+	local home = originOf(book)
+	return if home and home.eq and home.eq[id] then home.eq[id] else id
+end
+
+-- 시작 지역의 줄(업적 「산골의 이야기」 같은 것이 센다): 다른 세계에서 시작한 직업은 제 세계의 것
+function Q.lineRegion(book, region: any): any
+	local home = if book then originOf(book) else nil
+	return if home and home.skip == region then home.region else region
+end
+-- 이 사람에게 없는 퀘스트를 하는 중이면 거둔다(2026-12-26 S864 — 아르테가 제 메인 줄을 갖기 전에 다른 직업의 메인을 받아 둔 캐릭터). 끝낸 것은 그대로 둔다
+function Q.dropForeign(book)
+	for id, st in book do
+		local def = byId[id]
+		if def and not st.done and notMine(book, def) then
+			book[id] = nil
+		end
+	end
+end
+-- 그 주민이 지금 이 사람에게 하는 혼잣말(2026-12-26 S864 — 아르테가 숲을 떠나면 마을이 아르테를 잊는다): 끝낸 퀘스트 가운데 가장 뒤의 것. 없으면 nil(하던 말 그대로)
+function Q.saidOf(book, npc: any): { string }?
+	local list = if typeof(npc) == "string" and D.later then D.later[npc] else nil
+	local out = nil
+	if list and originOf(book) then
+		for _, r in list do
+			if past(book, r.after) then
+				out = r.lines
+			end
+		end
+	end
+	return out
+end
+-- 처음 인사하는 사람에게 덧붙이는 물음과 대답(아르테의 「하얀 달」 — 만월성을 묻는다). 그 퀘스트를 하는 중이 아니면 nil
+function Q.askOf(book, npc: any): { string }?
+	local A = D.ask
+	local st = A and book and book[A.quest]
+	local line = if st and not st.done and typeof(npc) == "string" then A.lines[npc] else nil
+	return if line then { "@hero " .. A.hero, line } else nil
 end
 
 -- 할 일 하나를 화면에 적는 꼴: 「수습 검병 3/5」 · 들르는 일은 「달맞이 광장 들르기」 · 다 했으면 「… ✓」
@@ -89,10 +135,16 @@ Q.josa = josa
 
 -- 그 일을 어디서 무엇을 잡아 하는가: 「달그림자 사냥터의 검병을 잡으면 떨어진다」 · 「마을 어귀에 있다」
 --  사용자 2026-10-07: "뭘잡아야 갑옷조각이 나오는지를 자연스럽게 적어둬야 퀘스트를 진행할거아닙니까 이렇게 적으면 누가 어떻게 알아요"
+-- 그 일을 하는 맵(2026-12-26 S864): 잡는 맵과 ↑를 누르는 맵이 다른 퀘스트는 할 일마다 at을 적는다(없으면 그 퀘스트의 맵)
+local function stepScene(def, step): any
+	return if typeof(step.at) == "string" then step.at else def.scene
+end
+Q.stepScene = stepScene
 function Q.stepHint(def, step): string
 	local SCENES = require(script.Parent.Parent.data["scenes.generated"])
 	local COMBAT = require(script.Parent.Parent.data["combat.generated"])
-	local scene = def.scene and SCENES.scenes[def.scene]
+	local where = stepScene(def, step)
+	local scene = where and SCENES.scenes[where]
 	local place = if scene then scene.name else "이 근처"
 	local mob = COMBAT.mobs[step.mob]
 	local name = if mob then mob.name else step.name
@@ -258,6 +310,15 @@ function Q.start(book, level: number): { string }
 	return got
 end
 
+-- 그 캐릭터의 몸 그림(없으면 직업의 것 그대로): 아르테는 사슴신의 하얀 화살을 받기 전(learn)까지 등에 화살이 없다(2026-12-26 S864 — bow1)
+function Q.bodyOf(book, class: string): string
+	local first = if Q.homeOf(book) then D.firstOf[class] else nil
+	if first and first.bare and not Q.finished(book, first.learn) and not Q.isReady(book, first.learn) then
+		return first.bare
+	end
+	return class
+end
+
 -- 새 캐릭터가 서는 곳: 첫 퀘스트(「첫 기술」)를 끝내기 전에는 그것을 주는 사제의 사당 안(공방 questplay.js의 FIRST) — 끝낸 뒤에는 nil(마을의 시작 자리).
 --  Lv.1일 때만이다: 첫 퀘스트를 건너뛰고 자란 예전 캐릭터(이 규칙이 생기기 전 — 2026-10-10)는 하던 대로 마을에서 시작하고 기술도 그대로 쓴다.
 --  받기 전(사제에게 아직 말을 걸지 않았다)이든 받은 뒤든, 끝내기 전이면 새 캐릭터다
@@ -406,7 +467,7 @@ function Q.reached(book, id: any): boolean
 		end
 		return false
 	end
-	return typeof(id) == "string" and (book[id] ~= nil or past(book, id))
+	return typeof(id) == "string" and (book[id] ~= nil or book[Q.mine(book, id)] ~= nil or past(book, id))
 end
 
 -- 그 퀘스트를 끝냈는가 — 끝내야 열리는 문(장면의 portals의 done — 초승달 마을의 작은 나루: 「불타는 마을」을 끝내야 은달 항구로 가는 배가 뜬다)
@@ -487,9 +548,9 @@ function Q.wantsMob(book, mobKind: string, scene: string): boolean
 	end
 	for id, st in book do
 		local def = byId[id]
-		if def and not st.done and def.scene == scene then
+		if def and not st.done then
 			for i, step in def.steps do
-				if (step.type == "kill" or step.type == "gather") and step.mob == mobKind and (st.c[i] or 0) < step.n then
+				if (step.type == "kill" or step.type == "gather") and stepScene(def, step) == scene and step.mob == mobKind and (st.c[i] or 0) < step.n then
 					return true
 				end
 			end
@@ -505,9 +566,9 @@ function Q.wantsKill(book, mobKind: string, scene: string): boolean
 	end
 	for id, st in book do
 		local def = byId[id]
-		if def and not st.done and def.scene == scene then
+		if def and not st.done then
 			for i, step in def.steps do
-				if step.type == "kill" and step.mob == mobKind and (st.c[i] or 0) < step.n then
+				if step.type == "kill" and stepScene(def, step) == scene and step.mob == mobKind and (st.c[i] or 0) < step.n then
 					return true
 				end
 			end
@@ -959,15 +1020,17 @@ function Q.goal(book, level: number)
 					return { def = def, scene = scene, kind = "back" }
 				end
 			elseif def.scene then
-				-- 들르는 일이 남았으면 그 맵으로(차례대로 — 2026-10-16)
+				-- 아직 남은 첫 일의 맵으로(차례대로 — 2026-10-16 · 2026-12-26 S864: 길찾기 화살표(ui/navi.luau)와 같은 차례 · 잡는 맵과 ↑를 누르는 맵이 다른 퀘스트)
 				local st = book[id]
 				for i, step in def.steps do
-					if step.type == "visit" and (st.c[i] or 0) < step.n then
-						return { def = def, scene = step.at, kind = "do" }
-					elseif step.type == "meet" and (st.c[i] or 0) < step.n then
-						local at = Q.npcScene(def, step.npc) -- 만날 사람이 선 곳(차례대로)
-						if at then
-							return { def = def, scene = at, kind = "do", npc = step.npc }
+					if (st.c[i] or 0) < step.n then
+						if step.type == "meet" then
+							local at = Q.npcScene(def, step.npc) -- 만날 사람이 선 곳
+							if at then
+								return { def = def, scene = at, kind = "do", npc = step.npc }
+							end
+						else
+							return { def = def, scene = stepScene(def, step), kind = "do" }
 						end
 					end
 				end

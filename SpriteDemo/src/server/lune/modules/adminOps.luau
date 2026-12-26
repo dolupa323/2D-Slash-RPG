@@ -1072,7 +1072,7 @@ local function onAdmin(player, what: string, a: any, b: any, c: any)
 		-- 각성기를 바로 써 볼 때(2026-11-15 사용자 "각성퀘스트를 어떻게 마친것으로하는데?"): 각성 퀘스트(윤슬 호수 메인 「계승의 시련」)와 그 앞의 메인을 끝낸 것으로 ·
 		--  레벨이 150보다 낮으면 150 · 4차로(제가 정한 것) · 각성기를 배우고 퀵슬롯의 빈 칸(PC · 폰)에 놓는다
 		local Aw = require(lune.sim.awaken)
-		local q = Aw.QUEST and Quests.def(Aw.QUEST)
+		local q = Aw.QUEST and Quests.def(Quests.mine(h.quests, Aw.QUEST)) -- (아르테는 제 메인 「빈손」 — 2026-12-26 S864)
 		if not q then
 			return no("각성 퀘스트가 없다")
 		end

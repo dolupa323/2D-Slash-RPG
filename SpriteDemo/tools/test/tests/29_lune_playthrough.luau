@@ -647,7 +647,8 @@ local function play(class: string, goal, cap: number, gear: boolean?)
 		if not Tut.isDream(s.scene) then -- (꿈은 사람마다 따로 된 방 — dream#번호)
 			return
 		end
-		local sc = SCENES.scenes[Tut.SCENE]
+		local C = Tut.dataOf(h.tut) -- (직업의 첫 싸움 — 아르테 「마지막 싸움」: 2026-12-26 S864)
+		local sc = SCENES.scenes[C.scene]
 		local guard = 0
 		while not h.tut.done and guard < 80 and h.alive do
 			guard += 1
@@ -655,7 +656,7 @@ local function play(class: string, goal, cap: number, gear: boolean?)
 			local kind, step = Tut.kind(def), h.tut.step
 			if guard == 1 or step ~= (stat.dreamStep or 0) then
 				stat.dreamStep = step
-				note(("꿈 %d/%d %s(%s)"):format(step, Tut.TOTAL, def.title, kind))
+				note(("꿈 %d/%d %s(%s)"):format(step, Tut.total(h.tut), def.title, kind))
 			end
 			if kind == "zone" then
 				for _, z in sc.tut do
@@ -665,7 +666,7 @@ local function play(class: string, goal, cap: number, gear: boolean?)
 				end
 				handlers.Tut(p, "done", step)
 			elseif kind == "talk" then
-				local n = npcAt(Tut.SCENE, def.check.talk)
+				local n = npcAt(C.scene, def.check.talk)
 				if n then
 					walkTo(n.x + 8, n.y)
 				end
@@ -676,7 +677,7 @@ local function play(class: string, goal, cap: number, gear: boolean?)
 				end
 				handlers.Tut(p, "done", step)
 			elseif kind == "kill" or kind == "pickup" then
-				hunt(Tut.SCENE, nil, 120, function()
+				hunt(C.scene, nil, 120, function()
 					return h.tut.step ~= step
 				end)
 			elseif kind == "potion" then
@@ -686,7 +687,7 @@ local function play(class: string, goal, cap: number, gear: boolean?)
 			elseif kind == "sp" then
 				handlers.SkillAuto(p)
 			elseif kind == "exit" then
-				travel(Tut.DATA.exit)
+				travel(C.exit)
 			end
 			if h.tut.step == step and not h.tut.done then
 				wait(0.2)

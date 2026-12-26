@@ -73,7 +73,7 @@ function Navi.target(key: any, book, level: number, daily: any)
 	for i, step in def.steps do
 		if (st.c[i] or 0) < step.n then
 			if step.type == "use" then
-				return { scene = def.scene, kind = "spot", x = step.x, y = step.y }
+				return { scene = Quests.stepScene(def, step), kind = "spot", x = step.x, y = step.y }
 			elseif step.type == "visit" then
 				return { scene = step.at, kind = "visit" } -- 그 맵에 들어가면 된다(2026-10-16)
 			elseif step.type == "beat" then
@@ -94,7 +94,7 @@ function Navi.target(key: any, book, level: number, daily: any)
 				local scene = Quests.npcScene(def, step.npc) -- 그 사람에게 말을 건다(처음 인사 — 2026-10-16)
 				return if scene then { scene = scene, kind = "npc", npc = step.npc } else nil
 			end
-			return { scene = def.scene, kind = "hunt", mob = step.mob, only = step.only == true }
+			return { scene = Quests.stepScene(def, step), kind = "hunt", mob = step.mob, only = step.only == true }
 		end
 	end
 	return nil

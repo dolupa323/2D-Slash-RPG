@@ -67,7 +67,7 @@ local function onTravel(player, to: string)
 				x, y = riftExitSpot(fromTier) -- 토벌에서 나왔다: 토벌대장 앞 · 던전에서 나왔다: 그 문 앞
 			end
 			local from = s.scene
-			if waking then
+			if waking and not s.hero.tut.course then
 				x += World.WAKE_STEP -- (사당의 처음 자리는 나가는 문의 자리다 — 2026-11-19 새 플레이어 조사: 깨자마자 ↑ 한 번에 마을로 나가 사제를 지나쳤다 → 문에서 조금 안쪽에 선다)
 			end
 			place(s, to, x, y)
@@ -127,8 +127,8 @@ local function onReturn(player)
 	end
 	Hero.revive(s.hero)
 	local homeKey = if s.hero.home and SCENES.homes[s.hero.home] and SCENES.scenes[s.hero.home] then s.hero.home else SCENES.start
-	if not s.hero.tut.done and SCENES.scenes[Tutorial.SCENE] then
-		homeKey = if Tutorial.isDream(s.scene) then s.scene else Tutorial.SCENE -- 꿈(튜토리얼)에서 쓰러지면 꿈의 처음으로(마을로 나가지 않는다 · 그 꿈의 방 그대로)
+	if not s.hero.tut.done and SCENES.scenes[Tutorial.dataOf(s.hero.tut).scene] then
+		homeKey = if Tutorial.isDream(s.scene) then s.scene else Tutorial.dataOf(s.hero.tut).scene -- 꿈(튜토리얼)에서 쓰러지면 꿈의 처음으로(마을로 나가지 않는다 · 그 꿈의 방 그대로)
 	end
 	local scene = SCENES.scenes[homeKey]
 	local from = s.scene

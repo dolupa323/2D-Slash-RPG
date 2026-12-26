@@ -384,8 +384,8 @@
   "id": "rbxassetid://127597682500392"
  },
  "props_r2a1.png": {
-  "hash": "5f67f71ac82fd40a0659bd5c9d17aeed",
-  "id": "rbxassetid://70810097220170"
+  "hash": "9d157823a8bd3fbd2692473016c5c600",
+  "id": "rbxassetid://121589122374201"
  },
  "props_ct1.png": {
   "hash": "2a15b1cb3f3c0dce61e944bc0cd173fa",
@@ -672,8 +672,8 @@
   "id": "rbxassetid://85790000570328"
  },
  "props_r4c2.png": {
-  "hash": "2726f0f545c5533e4f3184c23ea7bfaf",
-  "id": "rbxassetid://70404282297717"
+  "hash": "5fe6e158a2b5ba81f23d65366724910d",
+  "id": "rbxassetid://118792119454956"
  },
  "ground_r4d1_1.png": {
   "hash": "9ae4866c47aa221a5dc275baff673d4c",
@@ -1948,8 +1948,8 @@
   "id": "rbxassetid://97062123150740"
  },
  "bossbar.png": {
-  "hash": "b488c24618da3752a05ea0cff7de7cfe",
-  "id": "rbxassetid://99330059989642"
+  "hash": "00bdec567c1531eb62d6e871399a26db",
+  "id": "rbxassetid://79324247383974"
  },
  "far_r8a1.png": {
   "hash": "49ef0a86e969695dafa0a36711d4d4bf",
@@ -3576,7 +3576,51 @@
   "id": "rbxassetid://79153936579659"
  },
  "chars_107.png": {
-  "hash": "e71149046c9dd46b58434880cb677860",
-  "id": "rbxassetid://85377752193714"
+  "hash": "cbc6c9753c37931f4fb210414594b717",
+  "id": "rbxassetid://78385476871388"
+ },
+ "chars_108.png": {
+  "hash": "f94eba900314b99a3ad32542a06cbb5c",
+  "id": "rbxassetid://111441861747664"
+ },
+ "chars_109.png": {
+  "hash": "aa384e0566f540f3ccf5f335b75f9033",
+  "id": "rbxassetid://96616284594206"
+ },
+ "chars_110.png": {
+  "hash": "da53fe908578c1c1a29c83dc112e30c8",
+  "id": "rbxassetid://71588187246869"
+ },
+ "chars_111.png": {
+  "hash": "7f0cdb13dd9290af58984f05c8945085",
+  "id": "rbxassetid://79252308445061"
+ },
+ "chars_mask_107.png": {
+  "hash": "f27fbcca81bf32b886fa304cef3ba6ae",
+  "id": "rbxassetid://140291347557923"
+ },
+ "chars_mask_108.png": {
+  "hash": "719150747ce84d585b94173fe61d9905",
+  "id": "rbxassetid://113133013594833"
+ },
+ "chars_mask_109.png": {
+  "hash": "36a38873c90594ff56f8fb9bb00cd468",
+  "id": "rbxassetid://91883317097807"
+ },
+ "chars_mask_110.png": {
+  "hash": "c2ceda5b673dfd1406aa1debb4332b9f",
+  "id": "rbxassetid://71998163882913"
+ },
+ "chars_mask_111.png": {
+  "hash": "3604aba6fe79a26733da25f045235c3f",
+  "id": "rbxassetid://108132334661794"
+ },
+ "dye_p_white.png": {
+  "hash": "1b51dd312c3456651aea1eea1490312d",
+  "id": "rbxassetid://96239546525095"
+ },
+ "ground_lastfight_1.png": {
+  "hash": "0e9a191200a5c8f17d19ab6c4807d144",
+  "id": "rbxassetid://128503160511161"
  }
 }

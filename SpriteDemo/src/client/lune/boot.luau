@@ -469,7 +469,13 @@ state.cashFetchNow = function()
 end
 -- id = 그 펫(꺼내 둔 것이면 넣는다)
 -- 내 그림의 모습(2026-10-23): 염색(캐릭터의 것 — Self의 look) + 장착한 캐시 무기(계정의 것 — Who의 wskin)
+-- 내 몸 그림의 이름(2026-12-26 S864 — 아르테): 「마지막 싸움」에서는 옛 나무 활을 멘 몸 · 하얀 화살을 받기 전에는 화살 없는 몸 · 그 밖은 직업의 것
+state.bodyWho = function(key: any): string
+	local who = Tutorial.lookOf(state.who, key)
+	return if who ~= state.who then who elseif state.who == "bow" and state.quests then Quests.bodyOf(state.quests, state.who) else who
+end
 state.lookOf = function(look: any)
+	look = require(lune.sim.dye).shown(look, state.who, if state.me then state.me.job else 1) -- (1차 아르테의 등에 멘 하얀 화살 — 2026-12-26 S864)
 	return { point = if typeof(look) == "table" then look.point else nil, robe = if typeof(look) == "table" then look.robe else nil, skin = state.mySkin }
 end
 -- 캐시 무기: id = 그것(장착한 것이면 해제한다) — 가방의 캐시 탭(2026-10-23)
@@ -729,7 +735,7 @@ local function enterScene(key: string, x: number, y: number, room)
 	if state.me then
 		state.body.run, state.body.jump = state.me.run or 1, state.me.jump or 1 -- 걸음 · 뛰는 힘의 배수(패시브)는 장면이 바뀌어도 그대로
 	end
-	state.sprite = Sprite.new(state.view.heroLayer, state.who, RideView.Z.me) -- (my band: pets / summons 1 - mount 2 - hero 3 - mount-back 4 · the dash afterimages are 0 = under my band - 2026-11-24 night · 2026-12-04 S613 four levels)
+	state.sprite = Sprite.new(state.view.heroLayer, state.bodyWho(key), RideView.Z.me) -- (my band: pets / summons 1 - mount 2 - hero 3 - mount-back 4 · the dash afterimages are 0 = under my band - 2026-11-24 night · 2026-12-04 S613 four levels)
 	pcall(Preload.kit, state.who) -- 내 직업의 스킬 이펙트 판을 모두 미리 받는다(처음 쓰는 스킬이 비어 보이지 않게 — 2026-12-05)
 	-- 기간 이벤트의 날아다니는 장식(2026-10-29 — 사냥터에서만 · 그 기간에만: eventFly.luau)
 	state.eventFly = state.eventFly or require(script.Parent.eventFly)
@@ -896,6 +902,7 @@ local function enterScene(key: string, x: number, y: number, room)
 		end,
 	}) -- 스토리 보스가 서는 방이면 그 예고와 이펙트 · 잔상 · 화면 흔들림(없는 방에서는 아무것도 하지 않는다)
 	state.actor = state.cast:actor(state.myId or 0, state.who, true)
+	state.actor.oldBow = Tutorial.lookOf(state.who, state.sceneKey) ~= state.who -- 옛 나무 활로 쏜다(「마지막 싸움」 — kits/bow.luau)
 	state.actor.x, state.actor.y = x, y
 	-- 걸려 있는 버프의 모습(거신의 큰 몸 등) · 공격 속도를 새 장면의 몸에도(2026-10-18 검토: 문을 지나면 내 상태가 다시 오지 않아 사라졌다)
 	if state.buffs then
@@ -1029,6 +1036,37 @@ local function goScene(want: any)
 		task.spawn(pcall, afterLift) -- 막이 걷히면 맵 이름(2026-10-18) · 경관이 있는 곳이면 경관
 		Input.flush() -- 까만 동안 누른 것은 버린다
 		state.busy = false
+	end)
+end
+-- 문으로 나간다(↑ · 직업의 첫 싸움을 마치는 장면 뒤 — 2026-12-26 S864: ↑의 안에 있던 것을 그대로 옮겼다)
+state.enterPortal = function(portal)
+	-- 서버에 묻는 것과 막을 치는 것을 같이 시작한다(막이 다 덮일 즈음 대답이 와 있다). 서버가 받아 주지 않으면 그 자리에서 막만 다시 걷힌다
+	state.reportMove(state.body, true) -- (지금 자리를 먼저 — 걷다가 누르면 서버가 옛 자리로 셈해 막만 쳤다 걷혔다: 2026-12-03 점검)
+	local from = state.sceneKey
+	local reply, answered = nil, false
+	task.spawn(function()
+		local ok, result = pcall(Net.Invoke, "Travel", portal.to)
+		reply, answered = if ok then result else nil, true
+	end)
+	goScene(function()
+		local t0 = os.clock()
+		while not answered and os.clock() - t0 < 10 do
+			task.wait()
+		end
+		-- 서버가 받지 않았는데 나는 아직 그 문 앞이다: 자리를 다시 알리고 한 번 더 묻는다(2026-12-12 S732 — 디스코드 🐛버그・제보 「업뎃내용」(12-04) "아딕도 가끔 화면만 깜빡거려요":
+		--  인터넷이 잠깐 끊겼다 이어지면 밀린 자리 보고가 한꺼번에 닿아 빈도 제한(초당 20)에 버려진다 → 서버는 옛 자리로 셈해 거절하고 막만 쳤다 걷혔다.
+		--  화면은 보낸 줄 알고 같은 자리를 다시 보내지 않으므로 sentX를 지우고 보낸다)
+		if answered and not reply and state.sceneKey == from and state.body and state.view and state.view:portalNear(state.body.x, state.body.y) == portal then
+			state.sentX = nil
+			state.reportMove(state.body, true)
+			task.wait(0.25) -- (버려지던 빈도의 통이 다시 차게)
+			local ok, result = pcall(Net.Invoke, "Travel", portal.to)
+			reply = if ok then result else nil
+			if not reply then
+				warn(("[lune] 문이 열리지 않았다 %s → %s"):format(tostring(from), tostring(portal.to))) -- (오류 보고에 남긴다 — 어느 문인지)
+			end
+		end
+		return if reply and state.sceneKey == from then reply else nil
 	end)
 end
 -- 들어온 첫 장면(접속 · 캐릭터 고르기 뒤): 그림이 다 불러와지면 막을 걷는다 — 그때까지 캐릭터는 멈춰 있다.
@@ -1920,6 +1958,8 @@ local function step()
 			state.flowTalk = nil
 		elseif CineView.active() or #state.cineQueue > 0 or Talk.npc then
 			flow.at = os.clock() + 0.3
+		elseif def.region == "arte" and #(scene.mobs or {}) > 0 then
+			flow.at = os.clock() + 1 -- 꿈의 말(아르테의 「멀리서」 · 「숲의 활」)은 몬스터가 없는 맵에 왔을 때(싸우는 중에 대화창이 덮지 않게 — 2026-12-26 S864)
 		elseif os.clock() >= flow.at and body.ground and not state.skill then
 			state.flowTalk = nil
 			Talk.start({ id = def.giver, name = CineView.npcName(def.giver), x = body.x, y = body.y, lines = def.offer }, def.offer, def.name)
@@ -2006,8 +2046,16 @@ local function step()
 		end
 		if portal and Tutorial.isDream(state.sceneKey) and state.me and state.me.tut and not Tutorial.canExit(state.me.tut) then
 			-- (2026-11-19 새 플레이어 조사: 샛별 · 수련 인형을 지나쳐 오른쪽 끝의 문에서 ↑를 누르면 서버가 받아 주지 않아 화면이 까맣게 닫혔다 열리기만 했다 — 까닭이 없었다)
-			Guide.toast("꿈의 미션을 모두 마치면 문이 열린다", "bad")
+			Guide.toast(Tutorial.dataOf(state.me.tut).shut or "꿈의 미션을 모두 마치면 문이 열린다", "bad")
 			return
+		end
+		-- 직업의 첫 싸움을 마치는 문(2026-12-26 S864 — 아르테 「마지막 싸움」): 장면(outro)을 먼저 튼다 → 장면이 끝나면 아래 outroGo가 저절로 나간다
+		if portal and Tutorial.isDream(state.sceneKey) and state.me and state.me.tut and not state.outroGo then
+			local outro = Tutorial.dataOf(state.me.tut).outro
+			if outro and Cine.byId(outro) then
+				state.outroGo = { portal = portal, id = outro, on = false }
+				return
+			end
 		end
 		if portal and BoxView.active() then
 			-- 보상의 방(2026-12-03 사용자 "보스전 보상 안 받고 나가면 경고 띄워"): 상자를 열지 않았거나 내 보상이 바닥에 남았으면 첫 ↑는 경고만 —
@@ -2030,34 +2078,7 @@ local function step()
 			state.boxLeaveAsk = nil
 		end
 		if portal then
-			-- 서버에 묻는 것과 막을 치는 것을 같이 시작한다(막이 다 덮일 즈음 대답이 와 있다). 서버가 받아 주지 않으면 그 자리에서 막만 다시 걷힌다
-			state.reportMove(body, true) -- (지금 자리를 먼저 — 걷다가 누르면 서버가 옛 자리로 셈해 막만 쳤다 걷혔다: 2026-12-03 점검)
-			local from = state.sceneKey
-			local reply, answered = nil, false
-			task.spawn(function()
-				local ok, result = pcall(Net.Invoke, "Travel", portal.to)
-				reply, answered = if ok then result else nil, true
-			end)
-			goScene(function()
-				local t0 = os.clock()
-				while not answered and os.clock() - t0 < 10 do
-					task.wait()
-				end
-				-- 서버가 받지 않았는데 나는 아직 그 문 앞이다: 자리를 다시 알리고 한 번 더 묻는다(2026-12-12 S732 — 디스코드 🐛버그・제보 「업뎃내용」(12-04) "아딕도 가끔 화면만 깜빡거려요":
-				--  인터넷이 잠깐 끊겼다 이어지면 밀린 자리 보고가 한꺼번에 닿아 빈도 제한(초당 20)에 버려진다 → 서버는 옛 자리로 셈해 거절하고 막만 쳤다 걷혔다.
-				--  화면은 보낸 줄 알고 같은 자리를 다시 보내지 않으므로 sentX를 지우고 보낸다)
-				if answered and not reply and state.sceneKey == from and state.body and state.view and state.view:portalNear(state.body.x, state.body.y) == portal then
-					state.sentX = nil
-					state.reportMove(state.body, true)
-					task.wait(0.25) -- (버려지던 빈도의 통이 다시 차게)
-					local ok, result = pcall(Net.Invoke, "Travel", portal.to)
-					reply = if ok then result else nil
-					if not reply then
-						warn(("[lune] 문이 열리지 않았다 %s → %s"):format(tostring(from), tostring(portal.to))) -- (오류 보고에 남긴다 — 어느 문인지)
-					end
-				end
-				return if reply and state.sceneKey == from then reply else nil
-			end)
+			state.enterPortal(portal)
 			return
 		end
 		-- 룬(2026-11-07 — runeView.luau): 곁에 서서 ↑ = 해방(화살표 판)
@@ -2770,10 +2791,29 @@ local function draw(dt: number)
 		end
 	end
 	playCine()
+	do -- 직업의 첫 싸움을 마치는 장면(「마지막 싸움」 → 「문을 잠그다」 — S864): 튼다 → 까매지면 막을 이어 쳐 둔다 → 끝나면 문으로 나간다
+		local go = state.outroGo
+		if go and not go.on then
+			go.on = true
+			queueCine({ Cine.byId(go.id) })
+		elseif go and CineView.active() then
+			local st = CineView.state()
+			if st and st.def.id == go.id and st.fade >= 1 and st.i >= #st.def.steps then
+				Curtain.cover(0)
+			end
+		elseif go and #state.cineQueue == 0 and not state.busy then
+			state.outroGo = nil
+			state.enterPortal(go.portal)
+		end
+	end
 	CineView.update(dt)
 	local cst = CineView.state()
+	if state.who == "bow" then -- (장면이 몸을 갈아입히면 그것 · 아니면 지금의 몸 — 2026-12-26 S864)
+		state.sprite:swap(if cst and cst.wear then cst.wear else state.bodyWho(state.sceneKey))
+	end
 	state.view.camOverride = if cst then cst.cam else nil
 	state.view.npcOver = if cst then cst.over else nil
+	state.view.portalLayer.Visible = not (cst and cst.noGates)
 	if cst then
 		if cst.over.hero and cst.over.hero.dir then
 			state.dir = cst.over.hero.dir
@@ -3058,7 +3098,7 @@ local function draw(dt: number)
 		local I = Format.IDLE
 		for _, npc in state.view.npcs do
 			local d = npc.def
-			local said = d.idle or d.lines
+			local said = Quests.saidOf(state.quests or {}, d.id) or d.idle or d.lines -- (숲을 떠난 아르테를 잊은 사람들 — 2026-12-26 S864)
 			if said and #said > 0 and not d.stone then -- 게시판 · 비석(stone)은 혼잣말을 하지 않는다
 				local t = (state.idleT[d] or (I.gap[1] + math.random() * (I.gap[2] - I.gap[1]))) - dt
 				state.idleT[d] = t
@@ -5935,9 +5975,10 @@ function Boot.start()
 				end
 			end
 			local skillKey, skillName = state.slotOf("mob")
+			skillName = Tutorial.dataOf(state.me.tut).skill or skillName -- (「마지막 싸움」의 옛 활 = 「활 쏘기」)
 			TutView.update({
 				tut = state.me.tut, skip = state.me.tutSkip, scene = state.sceneKey, zones = SCENES.scenes[state.sceneKey] and SCENES.scenes[state.sceneKey].tut,
-				body = state.body, touch = Touch.on, key = state.keyName, dt = dt,
+				body = state.body, touch = Touch.on, key = state.keyName, dt = dt, cine = CineView.active(),
 				skill = if skillKey then ("%s 키 「%s」"):format(skillKey, skillName or "") else nil, potion = (state.slotOf("potion")),
 				windows = { bag = Windows.isOpen("bag"), stat = Windows.isOpen("stat"), skill = Windows.isOpen("skill") }, find = state.tutFind,
 			})

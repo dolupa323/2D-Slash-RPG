@@ -272,7 +272,7 @@ do
 			local early = false
 			if p.weekly ~= nil then
 				for _, q in QD.list do
-					if q.id == p.done and q.after == def.id then
+					if q.id == p.done and (q.after == def.id or (def.cls and QD.homeOf and QD.homeOf[def.cls] and QD.homeOf[def.cls].eq[q.after] == def.id)) then -- (아르테의 메인이 그 메인을 대신한다 — S864)
 						early = true
 					end
 				end

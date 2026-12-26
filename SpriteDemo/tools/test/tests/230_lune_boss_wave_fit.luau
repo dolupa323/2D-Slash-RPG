@@ -18,6 +18,8 @@ local HW, HH = 5, BossFx.HERO_H
 
 -- { 가로 뒤 끝, 앞 끝, 세로 아래 끝, 위 끝 } — 그림의 발에서(fly 빼고)
 local CORE = {
+	["oldbear/fx_wave"] = { -17, 17, 2, 23 }, -- 2026-12-26 S864 사슴신의 숲의 두 보스
+	["rotstag/fx_root"] = { -20, 19, 1, 19 },
 	["fallenknight/fx_shock"] = { -15, 18, 3, 21 },
 	["fallenknight/fx_blade"] = { -10, 15, 4, 30 },
 	["fallenknight/fx_bladeHigh"] = { -17, 25, 6, 51 },

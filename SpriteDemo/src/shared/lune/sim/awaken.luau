@@ -39,8 +39,8 @@ end
 
 -- 각성 퀘스트를 마쳤는가
 function Awaken.earned(h): boolean
-	local q = Awaken.QUEST and h.quests and h.quests[Awaken.QUEST]
-	return q ~= nil and q.done == true
+	local quests = require(script.Parent.quests)
+	return Awaken.QUEST ~= nil and h.quests ~= nil and quests.finished(h.quests, Awaken.QUEST) -- (아르테는 제 메인 「빈손」이 이것을 대신한다 — sim/quests.luau eq · 2026-12-26 S864)
 end
 
 -- 배운 것으로 적는다(퀘스트를 마쳤으면 — 스킬 초기화 · 레벨 맞추기 · 불러오기 · 퀘스트를 마친 뒤에 부른다). 새로 배웠으면 true
