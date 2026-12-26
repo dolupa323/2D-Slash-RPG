@@ -459,7 +459,7 @@ function SceneView:tagList()
 		local t = self.tags[i]
 		r.frame = t.label.Frame
 		local p = t.portal
-		if t.off or (p and (not self:portalOpen(p) or self.upPick ~= p)) then -- (off = 아무도 서지 않은 랭킹 석상 자리의 이름표 — rankStatues.luau · 2026-12-19 S804j · ↑가 지금 잡을 문 · 간이 포탈일 때만 — boot가 upPick을 넣는다 · 2026-12-03 점검: 그 전에는 PORTAL.near 30 · 40점 안이면 떴다)
+		if t.off or (p and (not self.portalLayer.Visible or not self:portalOpen(p) or self.upPick ~= p)) then -- (off = 아무도 서지 않은 랭킹 석상 자리의 이름표 — rankStatues.luau · 2026-12-19 S804j · ↑가 지금 잡을 문 · 간이 포탈일 때만 — boot가 upPick을 넣는다 · 2026-12-03 점검: 그 전에는 PORTAL.near 30 · 40점 안이면 떴다)
 			r.frame.Visible = false
 		else
 			table.insert(out, r)

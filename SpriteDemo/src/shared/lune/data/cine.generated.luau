@@ -1073,6 +1073,7 @@ return {
 				{ say = "none", text = "(지금 문을 잠가야 한다.)" },
 				{ face = "hero", dir = 1 },
 				{ shake = 0.6, amp = 2 },
+				{ gates = false },
 				{ say = "none", text = "(문을 안에서 닫았다. 빗장이 부러져 있다.)" },
 				{ wear = "bow1" },
 				{ spawn = "bar", mob = "oldbow", x = 736, y = 131, dir = 1 },
