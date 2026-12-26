@@ -312,6 +312,7 @@ function Others:update(now: number, party)
 		end
 		o.rideSize = rs -- 탄 동안 작게(boot가 버프의 모습을 입힐 때도 — cast.luau의 look)
 		o.hx, o.hy = hx, hy -- 몸을 그린 자리(탄 동안은 안장 위 — boot가 버프의 모습을 이 자리에 입힌다)
+		o.sprite.melt = if cx and self.chairMelt then self.chairMelt(id, now) else nil -- 모래시계 의자(2026-12-26 S861 — chairView.luau)
 		o.sprite:set(clip, frame, hx, hy, cd or o.dir, rs)
 		o.clip, o.frame = clip, frame -- 지금의 동작과 장(boot가 버프의 모습을 그 위에 입힌다 — cast.luau의 look)
 		-- 쓰러진 사람: 쓰러지는 동작이 끝나면 몸 대신 비석이 선다(마을로 돌아가거나 소생을 받을 때까지)

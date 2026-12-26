@@ -375,6 +375,58 @@ state.sendPotion = function(what: string?)
 	potionSent = os.clock()
 	Net.FireServer("Potion", what)
 end
+-- 경험치 쿠폰 · 드롭률 쿠폰(2026-12-26 S861 사용자 "경쿠,드쿠 사용할때 확인문구한번띄워"): 쓰기 전에 화면 가운데의 상자로 한 번 묻는다 — 가방의 「사용」 · 퀵슬롯 · 폰의 칸 단추 · 시퀀스가 모두 이 길.
+--  상자에는 쿠폰의 설명 · 걸려 있으면 남은 시간 · 가진 수. 떠 있는 동안 다른 쿠폰을 누르면(시퀀스에 둘을 넣었을 때) 그다음에 묻는다. 같은 것을 거듭 눌러도 하나만.
+--  Lv.200의 경험치 쿠폰은 묻지 않고 보낸다(서버가 까닭을 알리고 쓰지 않는다)
+state.isCoupon = function(id: any): boolean
+	local g = typeof(id) == "string" and Items.goods(id) or nil
+	return g ~= nil and (g.kind == "bmExp" or g.kind == "bmDrop")
+end
+state.couponQ = {}
+state.askCoupon = function(id: string)
+	local g = Items.goods(id)
+	local have = if g then Bag.countUse(state.bag, id) else 0
+	if not g or state.dead then
+		return
+	elseif have <= 0 or (g.kind == "bmExp" and state.me and state.me.level >= require(lune.config.numbers).LEVEL_CAP) then
+		state.sendPotion(id) -- (서버가 까닭을 알린다)
+		return
+	end
+	local Box = require(script.Parent.ui.countBox)
+	if Box.owner() == "coupon" then
+		if state.couponNow ~= g.kind and not table.find(state.couponQ, id) then
+			table.insert(state.couponQ, id)
+		end
+		return
+	end
+	table.clear(state.couponQ)
+	state.couponNow = g.kind
+	local tip = UI_DATA.buffTip
+	local left = if g.kind == "bmExp" then (state.expLeft or 0) - (state.now - (state.expAt or state.now)) else (state.dropLeft or 0) - (state.now - (state.dropAt or state.now))
+	local function nextOne()
+		local q = table.remove(state.couponQ, 1)
+		if q then
+			local rest = table.clone(state.couponQ)
+			state.askCoupon(q)
+			state.couponQ = rest
+		end
+	end
+	Box.ask({
+		owner = "coupon", kind = "coupon", icon = g.icon, name = g.name, text = g.text,
+		left = if left > 0 then Format.fill(tip.left, { t = Format.fill(tip.min, { m = math.ceil(left / 60) }) }) else "",
+		right = Format.fill(Layout.COUNT.words.have, { n = have }),
+		onYes = function()
+			local wait = 0.34 - (os.clock() - potionSent)
+			if wait > 0 then
+				task.delay(wait + 0.02, state.sendPotion, id) -- (바로 앞에 다른 것을 썼다: 빈도 제한만큼 기다려 보낸다)
+			else
+				state.sendPotion(id)
+			end
+			nextOne()
+		end,
+		onNo = nextOne,
+	})
+end
 local function cashInvoke(action: string, a: any)
 	local ok, res = pcall(Net.Invoke, "Cash", action, a)
 	if ok and res and res.list then
@@ -781,6 +833,9 @@ local function enterScene(key: string, x: number, y: number, room)
 	state.others.chairSeat = function(id, class, now)
 		return state.chairs:seat(id, class, now)
 	end -- (막이 닫히는 사이에 온 명단이 있으면 그것이 더 새 것 — 2026-12-12 S735)
+	state.others.chairMelt = function(id, now)
+		return state.chairs:melt(id, now) -- 모래시계 의자(2026-12-26 S861)
+	end
 	state.whoNext = nil
 	state.grave = Grave.new(state.view.graveLayer) -- 내 비석(쓰러졌을 때만 보인다)
 	state.tag = Ui.tag(state.over, Others.tagText(if state.me then state.me.level else 1, state.myName), Ui.COLOR.text, 220, true, Others.levelText(if state.me then state.me.level else 1)) -- 판 바깥 왼쪽에 레벨(2026-10-21)
@@ -2169,6 +2224,8 @@ local function step()
 					Windows.open("cash", if goods.kind == "bmDyePoint" then "dye:point" else "dye:robe", true) -- 염색약: 색을 고르는 창(바꿀 때 서버가 염색약을 쓴다 — 2026-10-22)
 				elseif goods and goods.kind == "bmPick" then
 					Windows.open("cash", "pick:" .. tostring(goods.box), true) -- 선택 상자: 고르는 창(고르면 서버가 선택 상자를 쓴다 — 2026-11-10)
+				elseif what and state.isCoupon(what) then
+					state.askCoupon(what) -- 경험치 · 드롭률 쿠폰: 한 번 묻고 쓴다(2026-12-26 S861)
 				elseif what and Quick.item(what) then
 					state.sendPotion(what) -- 소비 아이템: 그 칸에 놓인 바로 그 아이템을 쓴다
 				elseif what and Quick.ride(what) == "pet" then
@@ -2200,7 +2257,7 @@ local function step()
 				elseif goods and goods.kind == "bmDrop" then (state.dropLeft or 0) - (state.now - (state.dropAt or state.now))
 				else 0
 			if goods and left <= 0 and Bag.countUse(state.bag, id) > 0 then -- (이벤트의 교환 불가 쿠폰도 — 2026-12-20 S809)
-				state.sendPotion(id)
+				state.askCoupon(id) -- (쿠폰은 시퀀스에서도 한 번 묻는다 — 2026-12-26 S861 · 시퀀스는 그대로 이어진다)
 				wait = SD.itemGap
 			end
 		elseif id then
@@ -2671,6 +2728,7 @@ local function draw(dt: number)
 			poseClip, poseFrame = "idle", Sprite.frameAt(char, "idle", state.now, false)
 		end
 	end
+	state.sprite.melt = if seatX and state.chairs then state.chairs:melt(state.myId, state.now) else nil -- 모래시계 의자: 발부터 모래로(2026-12-26 S861)
 	cast:look(me, state.sprite, poseClip, poseFrame, hx, hy, seatD or state.dir, alpha)
 	state.drawX, state.drawY = hx, hy -- 몸을 그린 자리(탄 동안은 안장 위 — 채팅 말풍선이 이 머리 위에 뜬다: 2026-12-05)
 	-- 쓰러지는 동작이 끝나면 몸 대신 비석이 선다
@@ -2759,10 +2817,13 @@ local function draw(dt: number)
 	if state.chairs then
 		state.chairs:update(state.now, function(uid)
 			if uid == state.myId then
-				return RideView.Z.me
+				return RideView.Z.me, state.sprite
 			end
 			local o = state.others.list[uid]
-			return if o then o.sprite.label.ZIndex else nil
+			if o then
+				return o.sprite.label.ZIndex, o.sprite
+			end
+			return nil, nil
 		end, CineView.hideTags())
 		-- PC: 같이 앉을 수 있는 빈 자리 곁이면 그 자리 위에 「↑ 같이 앉기」(폰은 상호작용 단추의 글 — actKind)
 		local owner, k = nil, nil
@@ -4158,6 +4219,7 @@ function Boot.start()
 		wctx.cosOut = state.cosOut -- 상자 결과물 꺼내 팔기(2026-11-11)
 		wctx.dupfixUse = state.dupfixUse
 		wctx.toggleRide = state.toggleRide
+		wctx.askCoupon = state.askCoupon -- 경험치 · 드롭률 쿠폰(2026-12-26 S861)
 		wctx.toggleWskin = state.toggleWskin -- 캐시 무기(2026-10-23)
 		wctx.toggleDskin = state.toggleDskin -- 데미지 스킨(2026-10-29)
 		wctx.toggleBubble = state.toggleBubble -- 말풍선 꾸밈(2026-11-07)
@@ -4967,6 +5029,11 @@ function Boot.start()
 				local GearPick = require(script.Parent.ui.gearPick)
 				if GearPick.active() then
 					GearPick.stop() -- 윤슬 조각을 들고 있었다(2026-12-16 S786): Esc는 그것만 그만둔다(창은 닫지 않는다)
+					return
+				end
+				local Box = require(script.Parent.ui.countBox)
+				if Box.owner() == "coupon" then
+					Box.no() -- 쿠폰을 쓸지 묻는 상자: 취소(2026-12-26 S861)
 					return
 				end
 				local Arrange = require(script.Parent.ui.arrange)

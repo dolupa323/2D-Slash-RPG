@@ -277,6 +277,8 @@ local function onCash(player, a: any, b: any)
 		local ok, why = true, nil
 		if b == false then
 			s.riding = false
+		elseif World.noRide(s) then
+			ok, why = false, Cash.WORDS.rideBoss -- 보스전에서는 타지 못한다(2026-12-26 S861 — world.luau World.noRide)
 		else
 			ok, why = Cash.setMount(s.acct, b)
 			if ok then

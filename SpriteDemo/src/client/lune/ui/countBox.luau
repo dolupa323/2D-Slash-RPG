@@ -212,9 +212,63 @@ function CountBox.open(spec)
 	return state
 end
 
+-- 수 없이 묻는 상자(2026-12-26 S861 사용자 "경쿠,드쿠 사용할때 확인문구한번띄워"): 수량 창과 같은 자리 · 같은 판 — 묻는 글(노랑) · [그림] 이름 · 설명(lines줄까지) · 아래 줄(왼쪽 · 오른쪽) · 「사용 · 취소」
+--  spec = { owner · kind · icon · name · text = 설명 · left · right = 아래 줄의 글(없으면 비운다) · onYes() · onNo() }. Enter = 사용(PC)
+CountBox.ASK = { textY = 62, lines = 3 } -- [자리 · 줄 수는 제가 정한 것]
+function CountBox.ask(spec)
+	CountBox.hide()
+	local words = WORDS.ask[spec.kind]
+	local lineH = M.smallLine
+	local noteY = CountBox.ASK.textY + lineH * CountBox.ASK.lines + 2
+	local buttonY = noteY + lineH + 8
+	local h = buttonY + M.button + K.pad
+	local holder = Stage.group(root(spec.z), "Box", 1)
+	local veil = Instance.new("TextButton")
+	veil.Name = "Veil"
+	veil.Text = ""
+	veil.AutoButtonColor = false
+	veil.BackgroundColor3 = Color3.new(0, 0, 0)
+	veil.BackgroundTransparency = 0.55
+	veil.BorderSizePixel = 0
+	veil.Size = UDim2.fromScale(1, 1)
+	veil.Parent = holder
+	local box = Instance.new("Frame")
+	box.Name = "Box"
+	box.BackgroundTransparency = 1
+	box.AnchorPoint = Vector2.new(0.5, 0.5)
+	box.Position = UDim2.fromScale(0.5, 0.5)
+	box.Size = UDim2.fromOffset(K.w, h)
+	box.Parent = holder
+	local panel = Ui.panel(box, 0, 0, K.w, h)
+	local inner = K.w - K.pad * 2
+	Ui.text(panel, words[1], K.pad, K.titleY, inner, { font = "body", color = C.gold })
+	local slot = Ui.slot(panel, K.pad, K.itemY, K.iconS)
+	Ui.smallIcon(slot.frame, spec.icon or "coin", math.floor((K.iconS - 18) / 2), math.floor((K.iconS - 18) / 2))
+	Ui.text(panel, spec.name or "", K.pad + K.iconS + 6, K.itemY + math.floor((K.iconS - M.body) / 2), inner - K.iconS - 6, { font = "body" })
+	Ui.text(panel, spec.text or "", K.pad, CountBox.ASK.textY, inner, { lines = CountBox.ASK.lines })
+	local rightW = math.floor(inner * 0.4)
+	Ui.text(panel, spec.left or "", K.pad, noteY, inner - rightW, { color = C.gold })
+	Ui.text(panel, spec.right or "", K.pad + inner - rightW, noteY, rightW, { align = "right", color = C.dim })
+	local half = math.floor((inner - 6) / 2)
+	local function yes()
+		CountBox.hide()
+		spec.onYes()
+	end
+	local function no()
+		CountBox.hide()
+		if spec.onNo then
+			spec.onNo()
+		end
+	end
+	Ui.button(panel, words[2], K.pad, buttonY, half, yes, { main = true }).frame.Name = "Yes"
+	Ui.button(panel, WORDS.askNo, K.pad + half + 6, buttonY, inner - half - 6, no).frame.Name = "No"
+	shown = { owner = spec.owner, holder = holder, yes = yes, no = no, ask = true }
+	return shown
+end
+
 -- (시험용 · 화면이 부르는 것과 같다) 칸에 적은 것처럼 · 확인 · 취소 · 지금의 수
 function CountBox.type(text: string)
-	if shown then
+	if shown and shown.field then
 		shown.field.Text = text
 	end
 end
@@ -237,7 +291,12 @@ end
 pcall(function()
 	UserInputService.InputBegan:Connect(function(input)
 		if shown and not Stage.touchLike() and (input.KeyCode == Enum.KeyCode.Return or input.KeyCode == Enum.KeyCode.KeypadEnter) and not UserInputService:GetFocusedTextBox() then
-			shown.yes()
+			local now = shown
+			task.defer(function() -- (한 박자 뒤에: 같은 Enter를 채팅 칸이 「상자가 닫혔다」로 보고 열지 않게 — 2026-12-26 S861)
+				if shown == now then
+					now.yes()
+				end
+			end)
 		end
 	end)
 end)

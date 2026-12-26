@@ -615,6 +615,9 @@ function Cast:look(a, body, clip: string, frame: number, x: number, y: number, d
 	local glow = if kit and kit.heroGlow then kit.heroGlow(g) else nil
 	local tint = if kit and kit.heroTint then kit.heroTint(g) else nil
 	local sil = a.sil
+	if body.melt then
+		glow, tint, sil = nil, nil, nil -- 모래시계 의자에서 모래가 된 동안(2026-12-26 S861): 몸의 윤곽 빛 · 실루엣도 없다
+	end
 	local sh = a.shades
 	if not sh then
 		if not (glow or tint or sil) then

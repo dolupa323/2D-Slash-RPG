@@ -192,6 +192,31 @@ local function freePrison(room, mob, events, k: string)
 	table.insert(events, { type = "gim", k = k, mob = mob.id, hero = p.id })
 end
 
+-- 지금 모습(방에서 다시 일어나 화면을 새로 그린 사람에게 서버가 보낸다 — world.luau World.sendGim · 2026-12-26 S861):
+--  켜진 화톳불 · 사람마다의 추위 칸 · 갇힌 사람(남은 초 · 녹은 몫) · 서리 낙인이 붙은 사람(남은 초). 아직 첫 걸음 전이면(told = false) 빈 목록 — 곧 fire가 간다
+function Frost.now(mob): { any }
+	local g, f = G(mob), mob.frost
+	local out = {}
+	if not f or not f.told then
+		return out
+	end
+	table.insert(out, { type = "gim", k = "fire", mob = mob.id, lit = f.lit, x = Frost.fireX(g, f.lit), t = f.swapT, r = g.cold.r })
+	local list = {}
+	for id, n in f.cold do
+		list[tostring(id)] = n
+	end
+	table.insert(out, { type = "gim", k = "cold", mob = mob.id, n = list, max = g.cold.max, t = f.coldT })
+	local p = f.prison
+	if p then
+		table.insert(out, { type = "gim", k = "prison", mob = mob.id, hero = p.id, x = p.x, y = p.y, t = p.t, need = g.prison.need })
+		table.insert(out, { type = "gim", k = "rescue", mob = mob.id, hero = p.id, n = math.min(1, p.got / g.prison.need) })
+	end
+	for id, left in f.branded do
+		table.insert(out, { type = "gim", k = "brandAdd", mob = mob.id, hero = id, t = left, add = 0 })
+	end
+	return out
+end
+
 -- 보스의 걸음 앞에서(Room:stepBoss — 패턴은 그대로 돈다: 늘 false)
 function Frost.boss(room, mob, heroes, dt: number, events): boolean
 	local g, f = G(mob), mob.frost

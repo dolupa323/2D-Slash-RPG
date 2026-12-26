@@ -300,6 +300,9 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 		elseif g and g.kind == "bmPick" and ctx.openPick then
 			ctx.openPick(g.box) -- 선택 상자: 그 상자의 것을 고르는 창(고르면 서버가 선택 상자를 쓴다 — 2026-11-10)
 			return
+		elseif g and (g.kind == "bmExp" or g.kind == "bmDrop") and ctx.askCoupon then
+			ctx.askCoupon(entry.item) -- 경험치 · 드롭률 쿠폰: 한 번 묻고 쓴다(2026-12-26 S861 — boot.luau state.askCoupon)
+			return
 		end
 		ctx.send("Potion", entry.item)
 	end

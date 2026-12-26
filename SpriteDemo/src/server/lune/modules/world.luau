@@ -612,6 +612,9 @@ local function place(s, key: string, x: number, y: number, pushed: boolean?)
 	end
 	local movedRoom = s.scene ~= key
 	s.scene = key
+	if s.riding and World.noRide(s) then
+		s.riding = false -- 보스전에 들어섰다: 탈것에서 내린다(2026-12-26 S861 — World.noRide)
+	end
 	if movedRoom and s.hero and Party.of(book, s.player.UserId) then
 		sendParty(Party.members(book, s.player.UserId)) -- (2026-11-21) party members see where I am now, whichever way I moved (admin move / return / coach / jump did not re-send before)
 	end
@@ -653,6 +656,7 @@ local function arrived(s)
 		if s.hero then
 			sendBuffs(s)
 			World.sendSums(s) -- 데리고 온 소환수(리퍼 — 2026-12-01)
+			World.sendGim(s) -- 도는 중인 보스 기믹의 지금 모습(2026-12-26 S861)
 			for _, other in inRoom(s.scene) do
 				if other ~= s and other.hero then
 					if other.hero.class == "reaper" then
@@ -660,6 +664,20 @@ local function arrived(s)
 					end
 					fire("Buffs", s.player, other.hero.id, Buffs.view(other.hero, World.now).list)
 				end
+			end
+		end
+	end
+end
+
+-- 도는 중인 보스 기믹의 지금 모습을 막 화면이 열린 사람에게(2026-12-26 S861 — 디스코드 「검은발톱」 "화롯불에 잇어도 안녹아요"):
+--  기믹의 일(Net "Gim")은 일어난 때 한 번만 보낸다. 보스 방에서 쓰러졌다가 「일어나기」로 일어나면 화면은 그 방을 새로 그려 앞에 받은 것을 잊는다 →
+--  오른쪽 화톳불이 켜져 있어도 왼쪽이 켜진 것으로 보여, 그 곁에 서도 추위가 녹지 않았다(다음에 불이 옮겨 붙을 때까지 — 30초까지)
+function World.sendGim(s)
+	local room = s.scene and rooms[s.scene]
+	for _, mob in (room and room.bosses) or {} do
+		if mob.frost and not mob.away and mob.state ~= "dead" then
+			for _, e in require(lune.sim.frostgim).now(mob) do
+				fire("Gim", s.player, e)
 			end
 		end
 	end
@@ -2902,6 +2920,17 @@ function World.flyRider(s): boolean
 	end
 	return fly[bm.mount] == true
 end
+-- 보스전에서는 탈것을 타지 못한다(2026-12-26 S861 — 사용자 "보스전에서 라이딩 탈수없어야해"): 주간 보스의 방(노말 · 하드 · 연습) · 스토리 보스가 서 있는 방(Room:bossFight) ·
+--  길드 보스의 방(scene.gboss) · 산타 레이드의 방(scene.santa). 들어설 때 · 보스가 나타날 때 내리고(place · stepRoom), 타기는 cashOps의 "ride"가 받지 않는다.
+--  보상의 방 · 연무장 · 던전 · 토벌은 그대로 탄다[제가 정한 것]. 탄 채 대쉬 · 나는 탈것은 s.riding을 보므로 따로 막지 않는다
+function World.noRide(s): boolean
+	local room = s.scene and rooms[s.scene]
+	if not room then
+		return false
+	end
+	local sc = room.scene
+	return (sc ~= nil and (sc.gboss == true or sc.santa == true)) or room:bossFight()
+end
 World.HOVER = { max = 3, drop = 16, near = 3, cast = 8 } -- cast = 스킬을 쓰는 중의 한도(초 — 떠서 쓰는 스킬을 이어 써도 이만큼은 땅을 디딘다) [8은 제가 정한 것]
 -- 그 자리가 땅 위(발밑 near점 안에 막힌 칸 · 발판) · 사다리인가 → 그런가 · 바로 아래의 땅의 높이(없으면 nil — 발밑이 뚫렸다)
 function World.grounded(scene, x: number, y: number): (boolean, number?)
@@ -3298,6 +3327,15 @@ function World.stepRoom(key, room, dt: number)
 		for _, s in here do
 			heroes[s.hero.id] = s.hero
 			byId[s.hero.id] = s
+		end
+		local offRide = false
+		for _, s in here do
+			if s.riding and World.noRide(s) then
+				s.riding, offRide = false, true -- 탄 채 서 있는데 보스가 나타났다(스토리 보스 — 2026-12-26 S861)
+			end
+		end
+		if offRide then
+			sendWho(key)
 		end
 		for _, e in room:step(heroes, dt) do
 			if e.type == "hurt" then

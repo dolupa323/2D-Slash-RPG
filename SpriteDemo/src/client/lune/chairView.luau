@@ -14,6 +14,7 @@ local F = require(lune.ui.format)
 local Overlay = require(script.Parent.overlay)
 local Sprite = require(script.Parent.sprite)
 local Ui = require(script.Parent.ui.ui)
+local ChairSand = require(script.Parent.chairSand) -- 모래시계 의자(2026-12-26 S861)
 
 local BY: { [string]: any } = {}
 for _, q in CH.list do
@@ -60,6 +61,8 @@ function ChairView.new(layer: Instance, over: Instance, myId: any)
 	self.hint = nil -- 「↑ 같이 앉기」 글
 	self.placed = {} -- [열쇠] = 놓아 둔 의자(길드 하우스 — 아래 setPlaced · 2026-12-21 S831)
 	self.roster = {} -- 마지막으로 받은 사람 목록(놓아 둔 의자가 바뀌면 자리를 다시 읽는다)
+	self.sands = {} -- 모래시계에 앉은 사람 [사람] = { key = 자리의 열쇠, t0 = 앉은 때, sand? }(아래 melt · stepSands — 2026-12-26 S861)
+	self.puffs = {} -- 일어난 뒤 몸으로 모이는 알갱이(잠깐)
 	self.ghost = nil -- 하우스 꾸미기에서 든 의자의 비친 모습 { id, sprite }(아래 preview · 2026-12-22 S842)
 	return self
 end
@@ -98,6 +101,61 @@ function ChairView:setPlaced(list: any)
 	end
 	self.placed = placed
 	self:setWho(self.roster)
+end
+
+-- 모래시계 의자(2026-12-26 S861 — chairSand.luau): 그 사람의 몸이 모래가 된 몫(0 ~ 1) — 모래시계에 앉지 않았으면 nil(boot · othersView가 몸을 그리기 앞에서 묻고 sprite.melt에 적는다)
+--  이 맵에 막 들어왔을 때 이미 앉아 있던 사람은 부서지는 모습 없이 유리 안에 있다
+ChairView.SETTLED = 30 -- (그때 앉은 지 이만큼 지난 것으로 — 초)
+function ChairView:melt(uid: any, now: number): number?
+	local a = self.seatOf[uid]
+	if not a or not BY[a.rec.id].sand or self:folded(a.owner) or (uid == self.myId and self.gone ~= nil) then
+		return nil
+	end
+	local key = keyOf(a.owner, a.rec, a.k)
+	local s = self.sands[uid]
+	if not s or s.key ~= key then
+		if s and s.sand then
+			s.sand:destroy()
+		end
+		s = { key = key, t0 = if self.born == nil or now - self.born < 1 then now - ChairView.SETTLED else now, owner = a.owner }
+		self.sands[uid] = s
+	end
+	return ChairSand.meltAt(now - s.t0)
+end
+
+-- 매 장면: 앉은 사람마다 유리 안의 모래 · 일어난 사람은 알갱이가 몸으로. zOf = update의 것(층 · 그림)
+function ChairView:stepSands(now: number, zOf: (any) -> (number?, any?))
+	for uid, s in self.sands do
+		local a = self.seatOf[uid]
+		local live = a ~= nil and keyOf(a.owner, a.rec, a.k) == s.key and not self:folded(a.owner) and not (uid == self.myId and self.gone ~= nil)
+		local z, sprite = zOf(uid)
+		if live and a then
+			local c = a.rec
+			local q = BY[c.id]
+			if not s.sand and sprite then
+				s.sand = ChairSand.new(self.layer, q, sprite.who, sprite.look, tonumber(uid) or 1)
+				local f = sprite.char.clips.idle.frames[1]
+				s.h = math.floor((if f then f[5] else 20) * (sprite.char.size or 1) + 0.5) -- 몸의 키(점)
+			end
+			if s.sand then
+				s.sand:update(now - s.t0, now, c.x, c.y, c.d, z or 1, q.seats[a.k], s.h)
+			end
+		else
+			self.sands[uid] = nil
+			if s.sand then
+				s.sand:burst(now, s.sand.q.foot[1], s.sand.q.foot[2])
+				table.insert(self.puffs, s.sand)
+			end
+		end
+	end
+	for i = #self.puffs, 1, -1 do
+		local p = self.puffs[i]
+		p:stepGrains(now)
+		if now >= p.dieAt then
+			p:destroy()
+			table.remove(self.puffs, i)
+		end
+	end
 end
 
 local function dropView(v)
@@ -318,6 +376,7 @@ end
 
 -- 매 장면: 의자 그림 · 앞판 · 글. zOf(사람) = 그 사람의 영웅 층(그려지지 않은 사람은 nil) · hideText = 장면의 암전 · 큰 그림 동안 글을 숨긴다
 function ChairView:update(now: number, zOf: (any) -> number?, hideText: boolean?)
+	self.born = self.born or now -- (이 맵의 첫 장면 — 아래 melt)
 	for owner, c in self.recs do
 		local q = BY[c.id]
 		local v = self.views[owner]
@@ -339,9 +398,11 @@ function ChairView:update(now: number, zOf: (any) -> number?, hideText: boolean?
 			continue
 		end
 		local lo, hi, mine = math.huge, -math.huge, false
+		local sat = false
 		for _, uid in c.s do
 			local z = if uid ~= 0 and uid ~= nil then zOf(uid) else nil
 			if z then
+				sat = true
 				lo, hi = math.min(lo, z), math.max(hi, z)
 				mine = mine or uid == self.myId
 			end
@@ -357,7 +418,11 @@ function ChairView:update(now: number, zOf: (any) -> number?, hideText: boolean?
 		end
 		local f = frameOf(q, now)
 		local d = if c.d == -1 then -1 else 1
-		v.sprite:set("idle", f, c.x, c.y, d)
+		if q.sand and sat then
+			v.sprite:set("empty", 1, c.x, c.y, d) -- 모래시계에 사람이 있다: 빈 유리(모래는 stepSands — 2026-12-26 S861)
+		else
+			v.sprite:set("idle", f, c.x, c.y, d)
+		end
 		if v.front then
 			if v.front.label.ZIndex ~= hi + 1 then
 				v.front.label.ZIndex = hi + 1
@@ -374,6 +439,7 @@ function ChairView:update(now: number, zOf: (any) -> number?, hideText: boolean?
 			self.views[owner] = nil
 		end
 	end
+	self:stepSands(now, zOf :: any)
 end
 
 -- 「↑ 같이 앉기」(PC — 폰은 상호작용 단추의 글): 곁의 빈 자리 위에. owner = nil이면 숨긴다

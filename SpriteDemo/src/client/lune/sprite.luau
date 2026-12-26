@@ -143,6 +143,7 @@ function Sprite:setLook(look: any)
 	if self.masked then
 		return
 	end
+	self.look = look -- (모래시계 의자의 모래 색 — chairSand.luau · 2026-12-26 S861)
 	self.skin = if typeof(look) == "table" and DYE_SKIN[look.skin] then look.skin else nil -- (무기에서 피어오르는 점 — client weaponFx.luau가 본다)
 	local point = if typeof(look) == "table" then (DYE_SKIN[look.skin] or DYE_POINT[look.point]) else nil
 	local robe = if typeof(look) == "table" then DYE_ROBE[look.robe] else nil
@@ -175,14 +176,14 @@ local function tone(self)
 end
 
 -- 겹을 그 장의 염색 판 자리에(뒤집기도 같이). 염색 판에 없는 장이면 감춘다
-local function cut(self, f, flip: boolean)
+local function cut(self, f, flip: boolean, h: number)
 	for _, key in OVER do
 		local o = self[key]
 		if o then
 			local ux = f[8]
 			o.Visible = ux ~= nil
 			if ux then
-				local w, h = f[4], f[5]
+				local w = f[4]
 				if flip then
 					o.ImageRectOffset = Vector2.new(ux, f[9])
 					o.ImageRectSize = Vector2.new(w, h)
@@ -211,6 +212,16 @@ function Sprite:set(clip: string, frame: number, x: number, y: number, dir: numb
 		label.Image = ImgRetry.of(ASSETS[self.pages[f[1]]] or "")
 	end
 	local w, h, dx, dy = f[4], f[5], f[6], f[7]
+	-- 발부터 걷어 낸 몫(0 ~ 1 — 모래시계 의자: 앉은 영웅이 모래로 부서진다 · chairSand.luau · 2026-12-26 S861): 그림의 아랫줄부터 그리지 않는다
+	local melt = self.melt
+	if melt then
+		h -= math.floor(h * melt + 0.5)
+		if h <= 0 then
+			label.Visible = false
+			self.lastF = nil
+			return
+		end
+	end
 	local px, py = math.floor(x + 0.5), math.floor(y + 0.5)
 	-- 기준점: 캐릭터 동작은 발밑 가운데(ox, oy). 칸 크기가 따로인 동작(날아가는 그림)은 왼쪽 가운데다
 	-- 제 기준점이 적힌 동작(몬스터의 마법 그림 = 발밑 가운데 · 날아가는 그림 = 한가운데)은 그것을 쓴다
@@ -238,7 +249,7 @@ function Sprite:set(clip: string, frame: number, x: number, y: number, dir: numb
 	end
 	-- (2026-12-08 최적화) 장 · 쪽 · 크기 · 기준점이 지난번과 같으면 자리(Position)만 고친다 — 걸어가는 사람 · 떠다니는 펫 · 내리는 눈송이는
 	--  매 장면 자리만 바뀌는데, 전에는 크기 · 자르는 자리 · 자르는 크기까지 넷을 모두 새로 쓰고 셈하는 함수(R)도 매번 새로 만들었다
-	local same = self.lastF == f and self.lastFlip == flip and self.lastS == s and self.lastOx == ox and self.lastOy == oy
+	local same = self.lastF == f and self.lastFlip == flip and self.lastS == s and self.lastOx == ox and self.lastOy == oy and self.lastH == h
 	if same and self.lastX == px and self.lastY == py then
 		if not label.Visible then
 			label.Visible = true
@@ -261,7 +272,7 @@ function Sprite:set(clip: string, frame: number, x: number, y: number, dir: numb
 	end
 	label.Position = pos
 	if not same then
-		self.lastF, self.lastFlip, self.lastS, self.lastOx, self.lastOy = f, flip, s, ox, oy
+		self.lastF, self.lastFlip, self.lastS, self.lastOx, self.lastOy, self.lastH = f, flip, s, ox, oy, h
 		label.Size = if crisp then UDim2.fromOffset(w, h) elseif exact then UDim2.fromOffset(w * s, h * s) else UDim2.fromOffset(math.floor(w * s + 0.5), math.floor(h * s + 0.5))
 		if crisp or self.fit then
 			local fit = self.fit
@@ -282,7 +293,7 @@ function Sprite:set(clip: string, frame: number, x: number, y: number, dir: numb
 			label.ImageRectSize = Vector2.new(-w, h)
 		end
 		if self.lookKey then
-			cut(self, f, flip)
+			cut(self, f, flip, h)
 		end
 	end
 	-- 지금 그린 장의 자리(캐시 무기의 점이 피어오르는 자리를 셈한다 — weaponFx.luau): 왼쪽 위 · 한 점의 크기 · 오른쪽을 보는가 · 장
