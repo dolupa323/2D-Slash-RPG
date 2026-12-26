@@ -267,6 +267,18 @@ function Seal.haste(mob): number
 	return if mob.seal and mob.seal.rage then G(mob).heart.rest or 1 else 1
 end
 
+-- 지금 모습(그 방에서 쓰러졌다가 다시 일어나 화면을 새로 그린 사람에게 — world.luau World.sendGim · 2026-12-26 S863). again = 소리 · 큰 말 없이 모습만
+function Seal.now(mob): { any }
+	local s = mob.seal
+	if not s or not s.heart then
+		return {}
+	end
+	return {
+		{ type = "gim", k = "open", mob = mob.id, t = s.heart, need = s.need, again = true },
+		{ type = "gim", k = "seal", mob = mob.id, n = s.n, need = s.need, again = true },
+	}
+end
+
 -- 각성기가 열린 심장에 닿았다(sim/caster.luau Caster:strike — 그 타의 기술이 각성기일 때). 봉인을 다 채워 쓰러뜨렸으면 true
 function Seal.awaken(room, mob, hero, skillId: string?): boolean
 	local s = mob.seal

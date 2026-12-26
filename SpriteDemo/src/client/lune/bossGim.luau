@@ -17,7 +17,14 @@ function Ops.bind(Net, d)
 		assert(d[name] ~= nil, "bossGim: boot.luau가 " .. name .. "을 넘기지 않았다")
 	end
 	-- 보스의 기믹(2026-10-28 셋째 보스전 「불씨 도둑 두목」 — 서버 sim/thiefgim.luau): 폭탄 · 단지 · 되찾은 불씨 · 연막 · 갈고리를 그린다(thiefView.luau — 한도라 여기서 부른다)
-	Net.OnClient("Gim", function(e)
+	--  e.again = 그 방에서 다시 일어난 나에게 지금 모습을 다시 보낸 것(서버 world.luau World.sendGim — 2026-12-26 S863): 모습만 되살리고 소리 · 큰 말은 다시 내지 않는다
+	local quiet = false
+	local function gimFloat(text: string, x: number, y: number, tone: any, life: number)
+		if not quiet then
+			state.fx:float(text, x, y, tone, life)
+		end
+	end
+	local function onGim(e)
 		if not state.boss or not state.cast or typeof(e) ~= "table" then
 			return
 		end
@@ -32,7 +39,7 @@ function Ops.bind(Net, d)
 					words = LG.words,
 					float = function(text: string, x: number, y: number)
 						if text ~= "" then
-							state.fx:float(text, x, y, Effects.PINK, 1.4)
+							gimFloat(text, x, y, Effects.PINK, 1.4)
 						end
 					end,
 					dim = function(a: number, t: number)
@@ -70,7 +77,7 @@ function Ops.bind(Net, d)
 					words = LG.words,
 					float = function(text: string, x: number, y: number)
 						if text ~= "" then
-							state.fx:float(text, x, y, Effects.MINT, 1.6)
+							gimFloat(text, x, y, Effects.MINT, 1.6)
 						end
 					end,
 				})
@@ -87,7 +94,7 @@ function Ops.bind(Net, d)
 					words = LG.words,
 					float = function(text: string, x: number, y: number)
 						if text ~= "" then
-							state.fx:float(text, x, y, Effects.GOLD, 1.6)
+							gimFloat(text, x, y, Effects.GOLD, 1.6)
 						end
 					end,
 					-- 잔상을 그릴 사람들(2026-11-27 「거꾸로 도는 바늘」 — 나와 같은 방의 다른 사람)
@@ -116,7 +123,7 @@ function Ops.bind(Net, d)
 					words = LG.words,
 					float = function(text: string, x: number, y: number)
 						if text ~= "" then
-							state.fx:float(text, x, y, Effects.MINT, 1.6)
+							gimFloat(text, x, y, Effects.MINT, 1.6)
 						end
 					end,
 				})
@@ -134,7 +141,7 @@ function Ops.bind(Net, d)
 					me = state.myId,
 					float = function(text: string, x: number, y: number)
 						if text ~= "" then
-							state.fx:float(text, x, y, Effects.MINT, 1.6)
+							gimFloat(text, x, y, Effects.MINT, 1.6)
 						end
 					end,
 					people = function()
@@ -181,7 +188,7 @@ function Ops.bind(Net, d)
 					me = state.myId,
 					float = function(text: string, x: number, y: number)
 						if text ~= "" then
-							state.fx:float(text, x, y, Effects.GOLD, 1.6)
+							gimFloat(text, x, y, Effects.GOLD, 1.6)
 						end
 					end,
 					people = function()
@@ -212,7 +219,7 @@ function Ops.bind(Net, d)
 					me = state.myId,
 					float = function(text: string, x: number, y: number)
 						if text ~= "" then
-							state.fx:float(text, x, y, Effects.PINK, 1.6)
+							gimFloat(text, x, y, Effects.PINK, 1.6)
 						end
 					end,
 					people = function()
@@ -245,7 +252,7 @@ function Ops.bind(Net, d)
 					end,
 					float = function(text: string, x: number, y: number)
 						if text ~= "" then
-							state.fx:float(text, x, y, Effects.PINK, 1.6)
+							gimFloat(text, x, y, Effects.PINK, 1.6)
 						end
 					end,
 					people = function()
@@ -275,7 +282,7 @@ function Ops.bind(Net, d)
 					words = LG.words,
 					float = function(text: string, x: number, y: number)
 						if text ~= "" then
-							state.fx:float(text, x, y, Effects.GOLD, 1.6)
+							gimFloat(text, x, y, Effects.GOLD, 1.6)
 						end
 					end,
 					people = function()
@@ -316,7 +323,7 @@ function Ops.bind(Net, d)
 					every = LG.moon and LG.moon.every,
 					float = function(text: string, x: number, y: number)
 						if text ~= "" then
-							state.fx:float(text, x, y, Effects.MINT, 1.6)
+							gimFloat(text, x, y, Effects.MINT, 1.6)
 						end
 					end,
 					-- 검은 핏줄을 그릴 사람들(2026-11-27 「검은 맥박」 — 나와 같은 방의 다른 사람)
@@ -346,7 +353,7 @@ function Ops.bind(Net, d)
 				words = G and G.words,
 				float = function(text: string, x: number, y: number)
 					if text ~= "" then
-						state.fx:float(text, x, y, Effects.PINK, 1.2)
+						gimFloat(text, x, y, Effects.PINK, 1.2)
 					end
 				end,
 				dim = function(a: number, t: number)
@@ -359,6 +366,17 @@ function Ops.bind(Net, d)
 			})
 		end
 		TV.event(state.thief, e)
+	end
+	Net.OnClient("Gim", function(e)
+		quiet = typeof(e) == "table" and e.again == true
+		if state.boss then
+			state.boss.quiet = quiet
+		end
+		onGim(e)
+		quiet = false
+		if state.boss then
+			state.boss.quiet = false
+		end
 	end)
 end
 

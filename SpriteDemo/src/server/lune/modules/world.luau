@@ -673,11 +673,16 @@ end
 --  기믹의 일(Net "Gim")은 일어난 때 한 번만 보낸다. 보스 방에서 쓰러졌다가 「일어나기」로 일어나면 화면은 그 방을 새로 그려 앞에 받은 것을 잊는다 →
 --  오른쪽 화톳불이 켜져 있어도 왼쪽이 켜진 것으로 보여, 그 곁에 서도 추위가 녹지 않았다(다음에 불이 옮겨 붙을 때까지 — 30초까지)
 function World.sendGim(s)
+	--  (S863 — 같은 까닭의 다른 보스들도: 숨구멍 막힘 · 꺾인 머리 · 종지기의 숨음 · 거상의 갑옷 · 열린 심장. 마르는 샘 · 뿌리 감기 · 폭풍의 눈 · 바람길은 걸음마다 다시 보내서 원래 이어진다)
 	local room = s.scene and rooms[s.scene]
 	for _, mob in (room and room.bosses) or {} do
-		if mob.frost and not mob.away and mob.state ~= "dead" then
-			for _, e in require(lune.sim.frostgim).now(mob) do
-				fire("Gim", s.player, e)
+		if not mob.away and mob.state ~= "dead" and mob.state ~= "gone" then
+			for part, file in { frost = "frostgim", whale = "whalegim", heads = "headsgim", clock = "clockgim", cart = "cartgim", seal = "sealgim" } do
+				if mob[part] then
+					for _, e in require(lune.sim[file]).now(mob) do
+						fire("Gim", s.player, e)
+					end
+				end
 			end
 		end
 	end

@@ -70,6 +70,34 @@ local function hide(add)
 	add.away, add.state, add.t, add.target = true, "gone", 0, nil
 end
 
+-- 지금 모습(그 방에서 쓰러졌다가 다시 일어나 화면을 새로 그린 사람에게 — world.luau World.sendGim · 2026-12-26 S863). again = 소리 · 큰 말 없이 모습만
+function Cart.now(mob): { any }
+	local c, out = mob.cart, {}
+	if not c then
+		return out
+	end
+	local ids = {}
+	for _, add in c.adds do
+		if not add.away and add.state ~= "gone" and add.state ~= "dead" then
+			table.insert(ids, add.id)
+		end
+	end
+	if #ids > 0 then
+		table.insert(out, { type = "gim", k = "carts", mob = mob.id, adds = ids, again = true })
+	end
+	local t = 0
+	for _, left in c.armor do
+		t = math.max(t, left)
+	end
+	if t > 0 then
+		table.insert(out, { type = "gim", k = "fix", mob = mob.id, n = #c.armor, t = t, again = true })
+	end
+	if c.crack > 0 then
+		table.insert(out, { type = "gim", k = "crack", mob = mob.id, t = c.crack, again = true })
+	end
+	return out
+end
+
 -- 받는 피해의 배(갑옷 겹 · 금)
 local function mul(mob): number
 	local C, c = G(mob).carts, mob.cart

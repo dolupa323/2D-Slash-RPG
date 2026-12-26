@@ -144,6 +144,20 @@ local function hide(room, mob, events)
 	end
 end
 
+-- 지금 모습(그 방에서 쓰러졌다가 다시 일어나 화면을 새로 그린 사람에게 — world.luau World.sendGim · 2026-12-26 S863). again = 소리 · 큰 말 없이 모습만
+function Clock.now(mob): { any }
+	local c = mob.clock
+	if not c or not c.hide then
+		return {}
+	end
+	local out = { { type = "gim", k = "hide", mob = mob.id, t = math.max(0, c.hide.t), n = boxesLeft(mob), again = true } }
+	local add = c.hide.order and c.hide.order[c.hide.hand]
+	if add and boxUp(add) and (c.hide.handT or 0) > 0 then
+		table.insert(out, { type = "gim", k = "hand", mob = mob.id, add = add.id, x = add.x, t = c.hide.handT, again = true })
+	end
+	return out
+end
+
 local function finish(room, mob, events)
 	local g, c = G(mob), mob.clock
 	local left = boxesLeft(mob)

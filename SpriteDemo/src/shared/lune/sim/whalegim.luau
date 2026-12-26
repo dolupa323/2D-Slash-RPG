@@ -47,6 +47,18 @@ local function startChoke(room, mob, events)
 	table.insert(events, { type = "gim", k = "choke", mob = mob.id, t = C.time, need = need, up = C.floor.up })
 end
 
+-- 지금 모습(그 방에서 쓰러졌다가 다시 일어나 화면을 새로 그린 사람에게 — world.luau World.sendGim · 2026-12-26 S863). again = 소리 · 큰 말 없이 모습만
+function Whale.now(mob): { any }
+	local ch = mob.whale and mob.whale.choke
+	if not ch then
+		return {}
+	end
+	return {
+		{ type = "gim", k = "choke", mob = mob.id, t = math.max(0, ch.t), need = ch.need, up = G(mob).choke.floor.up, again = true },
+		{ type = "gim", k = "gauge", mob = mob.id, n = math.max(0, ch.left / ch.need), t = math.max(0, ch.t), again = true },
+	}
+end
+
 -- 보스의 걸음 앞에서(Room:stepBoss): 숨이 막혀 있거나 휘청이면 true(패턴을 고르지 않는다)
 function Whale.boss(room, mob, heroes, dt: number, events): boolean
 	local C, w = G(mob).choke, mob.whale

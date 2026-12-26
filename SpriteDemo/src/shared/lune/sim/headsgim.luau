@@ -120,6 +120,25 @@ function Heads.view(mob): (number, number)
 	return f, brokenCount(h)
 end
 
+-- 지금 모습(그 방에서 쓰러졌다가 다시 일어나 화면을 새로 그린 사람에게 — world.luau World.sendGim · 2026-12-26 S863). again = 소리 · 큰 말 없이 모습만
+function Heads.now(mob): { any }
+	local h, g, out = mob.heads, G(mob), {}
+	if not h then
+		return out
+	elseif h.slump > 0 then
+		return { { type = "gim", k = "all", mob = mob.id, t = h.slump, again = true } }
+	end
+	for i = 1, 3 do
+		if h.broken[i] and h.window then
+			table.insert(out, { type = "gim", k = "broke", mob = mob.id, head = i, t = h.window, again = true })
+		end
+	end
+	if h.gape then
+		table.insert(out, { type = "gim", k = "gape", mob = mob.id, head = h.gape.head, t = h.gape.t, f = math.clamp(h.gauge[h.gape.head] / math.max(1, mob.maxHp * g.gauge), 0, 1), again = true })
+	end
+	return out
+end
+
 -- 그 보스의 물결 · 떨어질 자리가 아직 남았나
 local function pending(room, mob): boolean
 	for _, w in room.waves or {} do

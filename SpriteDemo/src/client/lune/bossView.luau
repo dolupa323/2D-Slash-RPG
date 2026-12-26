@@ -151,7 +151,7 @@ end
 --          music(곡의 이름표 또는 nil) — 보스가 나타나 그 곡으로 바꿀 때 · 쓰러지거나 사라져 맵의 곡으로 돌아갈 때(nil)
 -- 보스의 소리 하나(hooks.sfx가 없으면 조용하다 — 시험)
 function BossView:sound(k: string?)
-	if k and self.hooks.sfx then
+	if k and self.hooks.sfx and not self.quiet then -- (quiet = 다시 보낸 기믹의 모습 — bossGim.luau · 2026-12-26 S863)
 		self.hooks.sfx(k)
 	end
 end
