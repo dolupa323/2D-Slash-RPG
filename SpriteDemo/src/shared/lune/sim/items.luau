@@ -305,9 +305,25 @@ end
 
 -- ---------- 세트 효과(2026-11-05 사용자: "지금 출시된 보스들의 장신구 세트효과가 있어야해 2세트 효과 , 3세트효과 이런식으로 150제 장비도 세트효과 추가하고 너무강력하진않게 하지만 맞추는 메리트는 있게") ----------
 --  이름 붙은 장비의 set(보스 전리품 = 보스의 장신구 넷 · 화심 = 무기 + 방어구 넷 — 직업이 달라도 같은 세트)을 부위마다 센다(부서진 것은 세지 않는다)
+--  2026-12-26 S865: 장신구 세트는 pieces(그 세트로 치는 이름표들)로 센다 — 보스 훈장은 은모래 · 만월성 두 세트에 모두 한 개로 든다
 local SETS = {}
+local SETS_OF = {} :: { [string]: { string } } -- 이름표 → 드는 세트들(화면은 이 차례로 적는다)
 for _, g in D.GEARSETS or {} do
 	SETS[g.id] = g
+	for _, id in g.pieces or {} do
+		SETS_OF[id] = SETS_OF[id] or {}
+		table.insert(SETS_OF[id], g.id)
+	end
+end
+for id, u in UNIQUE do
+	if u.set and SETS[u.set] and not SETS_OF[id] then
+		SETS_OF[id] = { u.set }
+	end
+end
+local NONE = {}
+-- 그 이름 붙은 장비가 드는 세트들(없으면 빈 표)
+function Items.setsOf(id: any): { string }
+	return if typeof(id) == "string" then SETS_OF[id] or NONE else NONE
 end
 function Items.gearSet(id: any)
 	return if typeof(id) == "string" then SETS[id] else nil
@@ -317,10 +333,14 @@ function Items.setCounts(list): { [string]: number }
 	local n = {}
 	local seen = {}
 	for _, it in list do
-		local u = it.u and UNIQUE[it.u]
-		if u and u.set and SETS[u.set] and not it.broken and not seen[it.slot] then
-			seen[it.slot] = true
-			n[u.set] = (n[u.set] or 0) + 1
+		if it.u and not it.broken and not seen[it.slot] then
+			local sets = SETS_OF[it.u]
+			if sets then
+				seen[it.slot] = true
+				for _, id in sets do
+					n[id] = (n[id] or 0) + 1
+				end
+			end
 		end
 	end
 	return n

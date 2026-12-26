@@ -179,7 +179,7 @@ local packets = {
 	DailyView = { Kind = "Event", Direction = "ServerToClient", Doc = "일일 의뢰의 상태(sim/daily.luau의 view) — 잡은 수가 오를 때마다" },
 	AchDone = { Kind = "Event", Direction = "ServerToClient", Doc = "새로 해낸 업적들의 id { … } — 화면 위의 띠 「업적 달성 · 이름」(2026-10-15)" },
 	WeekMvp = { Kind = "Event", Direction = "ServerToClient", Doc = "주간 보스 격파의 MVP(2026-11-07): { boss, mode, rows = { { id, name, class, dmg, gim, deaths, score, mvp, best } … }, mvp, me }" },
-	RuneMap = { Kind = "Event", Direction = "ServerToClient", Doc = "룬(2026-11-16 — 사람마다 자기 룬): 내 룬 { rune = { x, y, id } 또는 nil(지금 선 맵에), stage = curse = 내 저주 단계, buffLeft, cdLeft }" },
+	RuneMap = { Kind = "Event", Direction = "ServerToClient", Doc = "룬(2026-11-16 — 사람마다 자기 룬): 내 룬 { rune = { x, y, id } 또는 nil(지금 선 맵에), stage = curse = 내 저주 단계, buffLeft, cdLeft, need = 룬까지 더 사냥할 초, run = 시계가 가는 중, show = 시계가 가는 맵(버프 줄의 룬 칸 — 2026-12-26) }" },
 	Bait = { Kind = "Event", Direction = "ServerToClient", Doc = "별똥별 조각(2026-11-07): 나에게만 { id, x, y, life } 또는 { gone = id }" },
 	MacroView = { Kind = "Event", Direction = "ServerToClient", Doc = "매크로 확인: { check = 문제(위의 셋 · 아래 아홉 · 남은 초 · 남은 기회 — 답은 없다) 또는 nil, stopped = 사냥 보상 멈춤, retryIn = 다시 확인까지 초, result = 방금의 결과, jail = 감옥의 남은 초 · jailNew = 방금 갇힘(분) · jailOut = 방금 나옴(2026-11-11) } (2026-10-23)" },
 	Voyage = { Kind = "Event", Direction = "ServerToClient", Doc = "배: { left = 닿기까지 초, dest } 갑판에 올랐다 · { arrived = 장면, dest } 닿았다(2026-10-16)" },

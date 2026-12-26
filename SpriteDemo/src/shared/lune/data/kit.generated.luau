@@ -1365,6 +1365,7 @@ return {
 				dsk_yeop = { 120, 672 },
 				menu_moonmarket = { 144, 672 },
 				ride_pet_top200_griffin = { 168, 672 },
+				buff_rune = { 192, 672 },
 			},
 			size = 24,
 		},

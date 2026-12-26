@@ -344,6 +344,9 @@ return {
 		otherJob = "다른 직업의 장비다",
 		setHead = "{name} {n}/{max}",
 		setStep = "{n}세트 — {what}",
+		setMedal = "보스 훈장",
+		setNow = "지금 — {what}",
+		setFull = "{n}개 모두 — {what}",
 		needLv = "Lv.{n}부터 장착할 수 있다",
 		useNeed = "Lv.{n}부터 쓸 수 있다",
 		brokenNote = "부서졌다 — 같은 장비로 되살린다",
@@ -1195,6 +1198,8 @@ return {
 		{
 			id = "bossacc",
 			name = "보스 전리품 세트",
+			pieces = { "archer_eye", "vice_pauldron", "thief_belt", "lava_ring" },
+			show = { "흑수정 마안", "검은 맹세 견장", "잿불 도적의 허리띠", "식은 심장의 반지" },
 			steps = {
 				{ n = 2, stat = 8, atk = 4, def = 0 },
 				{ n = 3, stat = 12, atk = 8, def = 0 },
@@ -1202,8 +1207,31 @@ return {
 			},
 		},
 		{
+			id = "sandacc",
+			name = "은모래 세트",
+			pieces = { "whale_eye", "sigil_pauldron", "whale_ear", "sigil_neck", "first_scale", "tail_medal", "claw_medal", "wing_medal", "horn_medal" },
+			show = { "고래 숨결 눈장식", "붉은 표식 견장", "보스 훈장" },
+			steps = {
+				{ n = 2, stat = 15, atk = 8, def = 0 },
+				{ n = 3, stat = 10, atk = 8, def = 30 },
+			},
+		},
+		{
+			id = "moonacc",
+			name = "만월성 세트",
+			pieces = { "warden_ear", "bell_mask", "wyrm_fang", "first_scale", "tail_medal", "claw_medal", "wing_medal", "horn_medal" },
+			show = { "수문의 물방울 귀걸이", "멈춘 시각의 가면", "세 머리의 송곳니 목걸이", "보스 훈장" },
+			steps = {
+				{ n = 2, stat = 10, atk = 5, def = 0 },
+				{ n = 3, stat = 12, atk = 8, def = 0 },
+				{ n = 4, stat = 20, atk = 13, def = 30 },
+			},
+		},
+		{
 			id = "fireheart",
 			name = "화심 세트",
+			pieces = nil,
+			show = nil,
 			steps = {
 				{ n = 2, stat = 20, atk = 0, def = 0 },
 				{ n = 3, stat = 0, atk = 15, def = 0 },
@@ -1214,6 +1242,8 @@ return {
 		{
 			id = "frostcoin",
 			name = "한빙 세트",
+			pieces = nil,
+			show = nil,
 			steps = {
 				{ n = 2, stat = 24, atk = 0, def = 0 },
 				{ n = 3, stat = 0, atk = 18, def = 0 },
@@ -1224,6 +1254,8 @@ return {
 		{
 			id = "windcoin",
 			name = "흑풍 세트",
+			pieces = nil,
+			show = nil,
 			steps = {
 				{ n = 2, stat = 29, atk = 0, def = 0 },
 				{ n = 3, stat = 0, atk = 21, def = 0 },
@@ -1234,6 +1266,8 @@ return {
 		{
 			id = "leafcoin",
 			name = "홍엽 세트",
+			pieces = nil,
+			show = nil,
 			steps = {
 				{ n = 2, stat = 36, atk = 0, def = 0 },
 				{ n = 3, stat = 0, atk = 26, def = 0 },

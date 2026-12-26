@@ -38,6 +38,10 @@ end
 function Rune.due(p): boolean
 	return (p.h or 0) >= R.own
 end
+-- 내 룬이 나올 때까지 더 사냥할 초(2026-12-26 S865 사용자: "사냥터 룬 언제뜨는지좀 알수있개해줘")
+function Rune.needOf(p): number
+	return math.max(0, math.ceil(R.own - (p.h or 0)))
+end
 -- 저주의 단계(0 = 없다): n = 내 룬을 두고 사냥한 초 → after초부터 1단계 · every초마다 하나씩 · 가장 높은 단계까지
 function Rune.stageOf(n: number): number
 	local over = n - R.curse.after
@@ -135,6 +139,8 @@ function Rune.view(p, key: string?, now: number)
 		curse = st,
 		buffLeft = math.max(0, p.buffUntil - now),
 		cdLeft = math.max(0, p.cdUntil - now),
+		need = Rune.needOf(p), -- 내 룬이 나올 때까지 더 사냥할 초(0 = 나왔다 · 나올 때다) · run = 지금 시계가 가는 중(2026-12-26 S865: 버프 줄의 룬 칸)
+		run = p.run == true,
 	}
 end
 

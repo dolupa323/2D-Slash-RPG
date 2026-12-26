@@ -3412,6 +3412,14 @@ paintBuffs = function()
 		if power > 0 then
 			table.insert(list, { pic = "buff_exp", text = buffTime(power), tip = { kind = "main", title = RW.words.buffTitle, tag = "", lines = { Format.fill(RW.words.buffTip, { p = math.floor(RW.buff.xp * 100 + 0.5) }), leftText(power) } } })
 		end
+		-- 다음 룬(2026-12-26 S865 — 사용자 "사냥터 룬 언제뜨는지좀 알수있개해줘"): 사냥 맵에 있는 동안 늘 — 칸 아래 = 남은 사냥 시간 · 나와 있으면 「나옴」(금빛). 시계는 사냥하는 동안만 간다
+		local clock = RV.clock()
+		if clock then
+			local RT = RW.words
+			local due = clock.need <= 0 -- (균열의 방에서 때가 됐다: 룬은 사냥 맵에만 놓인다)
+			table.insert(list, { pic = "buff_rune", text = if clock.out then RT.nextOut elseif due then RT.nextReady else buffTime(clock.need), hot = clock.out or due, tip = { kind = "main", title = RT.nextTitle, tag = RT.nextTag,
+				lines = if clock.out then { RT.nextOutLine } elseif due then { RT.nextReadyLine } else { leftText(clock.need), if clock.run then RT.nextLine else RT.nextStop } } })
+		end
 		-- 룬의 저주(2026-11-10 — 내게 붙어 다닌다: 맵을 옮겨도 · 다시 접속해도 남는다 · 내 룬을 해방하면 풀린다): 해골 그림 · 단계 · 빨갛게
 		local cs = RV.curse()
 		if cs > 0 and RW.words.curseTitle then

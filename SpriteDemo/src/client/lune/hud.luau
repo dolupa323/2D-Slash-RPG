@@ -714,7 +714,7 @@ local BUFF_PITCH = PIC + 6
 -- ---------- 버프 그림의 설명(2026-10-18 — 공방 ui.js BUFFTIP · 시험 탭의 buffTipOf) ----------
 --  그림에 마우스를 올리면(폰은 톡 — 한 번 더 톡 하면 닫힌다) 버프 줄 아래에 능력치의 설명과 같은 판이 뜬다. 글은 boot의 paintBuffs가 칸마다 지어 준다(b.tip = { kind, title, tag, lines }).
 --  1초마다 칸을 다시 지어도 보던 칸의 설명은 이어서 뜬다(남은 시간이 바뀐다) — 마우스가 그 칸을 벗어났으면 닫는다
-local TIP_DOWN = 31 -- 판의 윗줄(버프 줄의 위에서 — 그림 밑의 남은 시간을 가리지 않게)
+local TIP_DOWN = 38 -- (31 → 38: 남은 시간의 글 아랫부분을 덮고 있었다 — 2026-12-27 S865) 판의 윗줄(버프 줄의 위에서 — 그림 밑의 남은 시간을 가리지 않게)
 Hud.buffList = {}
 Hud.tipAt = nil :: number? -- 설명이 떠 있는 칸의 차례
 local tipFrame: Frame? = nil

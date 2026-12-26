@@ -73,7 +73,7 @@ end
 local askN = 0
 function RuneView.attach(fx)
 	bait = nil
-	view = { rune = nil, stage = view.stage or 0, buffLeft = view.buffLeft, cdLeft = view.cdLeft, curse = view.curse } -- (내 저주 · 힘은 맵을 옮겨도 남는다 — 2026-11-10)
+	view = { rune = nil, stage = view.stage or 0, buffLeft = view.buffLeft, cdLeft = view.cdLeft, curse = view.curse, need = RuneView.need(), run = false, show = false } -- (내 저주 · 힘은 맵을 옮겨도 남는다 — 2026-11-10)
 	RuneView.closePrompt()
 	askN += 1
 	local n = askN
@@ -97,6 +97,18 @@ local function left(k: string): number
 end
 function RuneView.buffLeft(): number
 	return left("buffLeft")
+end
+-- 내 룬까지 더 사냥할 초 — 시계가 가는 동안만 줄어든다(2026-12-26 S865: 버프 줄의 룬 칸 · boot의 paintBuffs)
+function RuneView.need(): number
+	local n = tonumber(view.need) or 0
+	return if view.run then math.max(0, n - (os.clock() - mapAt)) else n
+end
+-- 룬 칸에 적을 것: nil(시계가 가지 않는 맵 — 마을 · 보스 방) 또는 { out = 나와 있다, need = 남은 초, run = 가는 중 }
+function RuneView.clock(): any
+	if not view.show or view.need == nil then
+		return nil
+	end
+	return { out = view.rune ~= nil, need = RuneView.need(), run = view.run == true }
 end
 -- 내게 붙은 룬의 저주 단계(0 = 없다 — 맵 · 채널 · 캐릭터를 바꿔도 · 다시 접속해도 남는다: 서버 runeGuard — 계정의 시계)
 function RuneView.curse(): number

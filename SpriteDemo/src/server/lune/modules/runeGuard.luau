@@ -18,6 +18,7 @@ local SCENES = require(lune.data["scenes.generated"])
 local Net = require(lune.net.net)
 
 local RuneGuard = {}
+RuneGuard.SYNC = 60 -- 룬 칸의 남은 시간을 다시 보내는 사이(초)
 local R, B = Rune.DATA.rune, Rune.DATA.bait
 local rng = Random.new()
 local ctx: any = nil -- world.luau가 단다: { roomOf(key) }
@@ -79,10 +80,24 @@ local function keep(s, p): boolean
 	rn.g = nil -- (가호는 없어졌다 — 2026-11-16)
 	return true
 end
+-- 내 시계가 가는 맵인가: 사냥 맵 · 균열(토벌)의 방 — 거기서만 화면의 룬 칸이 뜬다(2026-12-26 S865)
+local function clockScene(key: string?): boolean
+	if not key then
+		return false
+	end
+	if huntScene(key) then
+		return true
+	end
+	local sc = SCENES.scenes[SCENES.base(key) or key]
+	return sc ~= nil and sc.rift ~= nil and sc.rift ~= false and not sc.dungeon -- (dungeon rooms also carry .rift; their mobs pay nothing - not counted)
+end
 local function viewFor(s, key: string?)
-	return Rune.view(playerOf(s), key, os.time())
+	local v = Rune.view(playerOf(s), key, os.time())
+	v.show = clockScene(key)
+	return v
 end
 local function push(s, key: string?)
+	playerOf(s).pushAt = os.time()
 	Net.FireClient("RuneMap", s.player, viewFor(s, key))
 end
 -- 룬이 설 자리: 그 맵의 몬스터가 서는 자리 가운데 하나(땅 위) — 구간 안의 아무 곳
@@ -163,9 +178,9 @@ function RuneGuard.tick(s, key: string?)
 	local killing = last ~= nil and now - last <= B.hunt.window
 	-- (2026-11-19 검토 ④: 균열(토벌)의 방에서 잡는 것도 사냥이다 — 그 전에는 균열의 방이 「사냥 맵이 아니다」여서 그 안에서는 시계가 멈추고 저주도 사라져,
 	--  룬을 풀지 않고 균열만 돌면 벌 없이 내내 사냥할 수 있었다(졸개가 경험치 · 물건을 그대로 준다). 룬은 여전히 사냥 맵에만 놓인다 — 나와서 풀어야 한다)
-	local sc0 = if key then SCENES.scenes[SCENES.base(key) or key] else nil
-	local rift = sc0 ~= nil and sc0.rift ~= nil and sc0.rift ~= false and not sc0.dungeon -- (dungeon rooms also carry .rift; their mobs pay nothing - not counted)
-	if (hunt or rift) and killing and h.alive ~= false then
+	local counts = clockScene(key)
+	local run = counts and killing and h.alive ~= false
+	if run then
 		Rune.hunted(p, dt)
 	end
 	-- 내 룬 · 내 저주
@@ -177,9 +192,14 @@ function RuneGuard.tick(s, key: string?)
 	end
 	if changed then
 		s.dirty = true
+	end
+	-- 화면의 룬 칸(2026-12-26 S865): 시계가 가다 멎거나 다시 갈 때 · 그 밖에는 1분에 한 번 맞춘다(그 사이의 초는 화면이 센다)
+	local moved = p.run ~= run
+	p.run = run
+	if changed or moved or (counts and now - (p.pushAt or 0) >= RuneGuard.SYNC) then
 		push(s, key)
 	end
-	local cut = if (hunt or rift) and st > 0 then (R.curse.cut[st] or 0) else 0
+	local cut = if counts and st > 0 then (R.curse.cut[st] or 0) else 0
 	h.curse = if cut > 0 then cut else nil
 	keep(s, p)
 	-- 별똥별 조각: 지난 B.hunt.window초 안에 B.hunt.kills마리 넘게 잡고 있으면(매크로 확인의 처치 기록)
