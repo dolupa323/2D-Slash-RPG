@@ -17,7 +17,7 @@ WANT = [("oldbear", "fx_wave"), ("rotstag", "fx_root"), ("fallenknight", "fx_sho
         ("sluicekeeper", "fx_wave"), ("towerlieutenant", "fx_wave"), ("lavagiant", "fx_wave"), ("scoutcaptain", "fx_shock"), ("olddragon", "fx_breath"), ("blackclaw", "fx_avalanche"), ("blacktail", "fx_storm"), ("sandwhale", "fx_swell"), ("blackhorn", "fx_gale"), ("blackwing", "fx_blade"), ("blackwing", "fx_gust")]  # (sandwhale — 2026-12-04 S625 늙은 모래고래의 모래 너울 · 고래의 노래)  # (blacktail — 2026-12-03 모래에 묻힌 검은 꼬리의 모래 폭풍)  # (blackclaw — 2026-12-03 얼어붙은 검은 발톱의 눈사태)
 SEQ = {}  # 2026-12-28 S874: 눈사태를 pixelcore로 새로 뽑아 모든 장을 되풀이한다(그 전 = {("blackclaw", "fx_avalanche"): [2, 3]})  # (= 공방 weekboss.js 눈사태 wave.seq — 시험 230이 둘이 같은지 본다)
 # pixelcore로 뽑은 물결(2026-12-28 S874): 열몇 장이 모두 되풀이되고 장마다 조금씩 출렁인다 → 가장 넓은 장이 아니라 장마다 잰 값의 가운데 값(어느 장에서도 판정이 그림보다 3점 넘게 크지 않게 — 시험 230의 TALL)
-MID = {("blackclaw", "fx_avalanche")}
+MID = set(WANT)  # (2026-12-28 S876: 보스 열여덟의 물결이 모두 pixelcore 그림이 되었다. 그 전 = {("blackclaw", "fx_avalanche")})
 src = open(CHARS, encoding="utf-8").read()
 pages = {}
 def page(n):
@@ -54,6 +54,13 @@ for kind, fx in WANT:
             continue
         if xs:
             a0, a1, b0, b1 = pct(xs, .05), pct(xs, .95), pct(hs, .05), pct(hs, .95)
+            if (kind, fx) in MID:  # 뒤로 끌리는 가는 꼬리(화살의 빛줄 · 바람 · 거품)는 몸이 아니다: 세로로 가장 두꺼운 칸의 3할 5푼보다 얇은 칸은 뺀다(2026-12-28 S876)
+                cnt = {}
+                for x in xs:
+                    cnt[x] = cnt.get(x, 0) + 1
+                sm = {x: (cnt.get(x - 1, 0) + cnt[x] * 2 + cnt.get(x + 1, 0)) / 4 for x in cnt}
+                thick = [x for x in sm if sm[x] >= max(sm.values()) * .35]
+                a0, a1 = min(thick), max(thick)
             each.append((a0, a1, b0, b1))
             x0 = a0 if x0 is None else min(x0, a0)
             x1 = a1 if x1 is None else max(x1, a1)

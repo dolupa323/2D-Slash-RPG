@@ -57,8 +57,10 @@ function Sprite.pagesOf(who: string, mask: boolean?): { string }
 	local char = CHARS.chars[who]
 	local files = if mask then CHARS.masks else CHARS.pages
 	local seen, list = {}, {}
-	for _, c in (char and char.clips) or {} do
-		for _, f in c.frames do
+	for name, c in (char and char.clips) or {} do
+		-- 실루엣(흰 번쩍임 · 예고 윤곽 · 잔상)은 몸의 동작만 쓴다 — 보스의 패턴 이펙트(fx_…)의 실루엣 판은 띄우지 않는다(2026-12-28 S876: 이펙트가 커져 휴대폰이 쥐는 그림을 줄인다)
+		local frames = if mask and string.sub(name, 1, 3) == "fx_" then {} else c.frames
+		for _, f in frames do
 			if f and not seen[f[1]] then
 				seen[f[1]] = true
 				local id = ASSETS[files[f[1]]]

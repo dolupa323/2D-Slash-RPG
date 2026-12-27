@@ -17,10 +17,10 @@ MOCK("Client/lune/stage", stageMock)
 local Sprite = req("Client/lune/sprite")
 local Warm = req("Client/lune/warm")
 
-local function pagesUsed(who)
+local function pagesUsed(who, bodyOnly)
 	local seen, n = {}, 0
-	for _, c in CHARS.chars[who].clips do
-		for _, f in c.frames do
+	for name, c in CHARS.chars[who].clips do
+		for _, f in (if bodyOnly and string.sub(name, 1, 3) == "fx_" then {} else c.frames) do
 			if f and not seen[f[1]] then
 				seen[f[1]] = true
 				n += 1
@@ -43,11 +43,13 @@ end)
 runTest("판을 캐릭터끼리 모았다 — 보스 하나가 쓰는 판의 수", function()
 	local bosses = { "sandcolossus", "towerlieutenant", "shadowarcher", "scoutcaptain", "fallenknight", "thiefboss", "sluicekeeper", "bellringer", "blackclaw", "blacktail", "sandwhale", "firstdragon", "olddragon" }
 	for _, b in bosses do
-		local n = pagesUsed(b)
-		expect(n >= 1 and n <= 4, ("%s: 판 %d장(4장 이하 — 전에는 16 ~ 23장)"):format(b, n))
+		-- 2026-12-28 S876: 패턴 이펙트가 모두 새 그림(열몇 ~ 스물몇 장)이 되어 몸 4장 + 이펙트 4장까지. 실루엣은 몸의 판만 띄운다 → 쥐는 판 = 몸 x 2 + 이펙트(12장 이하 — 그 전 6 ~ 10)
+		local n, body = pagesUsed(b), pagesUsed(b, true)
+		expect(n >= 1 and n <= 8 and body <= 4, ("%s: 판 %d장(8장 이하 — 전에는 16 ~ 23장) · 몸 %d장(4장 이하)"):format(b, n, body))
+		expect(#Sprite.pagesOf(b, true) == body, ("%s: 실루엣은 몸이 든 판만(%d장)"):format(b, body))
 	end
 	local lava = pagesUsed("lavagiant")
-	expect(lava <= 14, ("용암 거인: 판 %d장(14장 이하 — 전에는 31장)"):format(lava))
+	expect(lava <= 15, ("용암 거인: 판 %d장(15장 이하 — 전에는 31장)"):format(lava))
 	for _, h in { "axion", "riven", "reaper", "mooni", "salamander" } do
 		expect(pagesUsed(h) <= 2, ("%s: 판 %d장(2장 이하)"):format(h, pagesUsed(h)))
 	end
@@ -79,8 +81,9 @@ runTest("그림이 생기면 그 캐릭터의 판을 모두 띄운다", function
 	eq(Warm.count(), #want, "같은 캐릭터의 그림이 둘이어도 판은 그대로")
 	local m = Sprite.new(layer, "thiefboss", 3, true)
 	local masks = Sprite.pagesOf("thiefboss", true)
-	eq(#masks, #want, "실루엣 판도 같은 수")
-	eq(Warm.count(), #want * 2, "실루엣 판까지 쥔다")
+	eq(#masks, pagesUsed("thiefboss", true), "실루엣 판 = 몸의 장이 든 판(이펙트의 실루엣은 쓰지 않는다 — 2026-12-28 S876)")
+	local both = #want + #masks
+	eq(Warm.count(), both, "실루엣 판까지 쥔다")
 	local function giveDestroy() -- (흉내 인스턴스에는 Destroy가 없다 — 조각을 치울 때 부른다)
 		for _, inst in CREATED do
 			if inst.ClassName == "ImageLabel" and rawget(inst, "Destroy") == nil then
@@ -94,12 +97,12 @@ runTest("그림이 생기면 그 캐릭터의 판을 모두 띄운다", function
 	-- 하나가 없어진다(부모가 없어짐 → 다음 훑기에 놓는다): 다른 하나가 있어 판은 그대로
 	a.label.Parent = nil
 	advance(2.5)
-	eq(Warm.count(), #want * 2, "같은 캐릭터의 그림이 남아 있으면 판을 쥔다")
+	eq(Warm.count(), both, "같은 캐릭터의 그림이 남아 있으면 판을 쥔다")
 	-- 다 없어진다: LINGER초 동안은 쥐고, 그 뒤에 치운다
 	b.label.Parent = nil
 	m.label.Parent = nil
 	advance(2.5)
-	eq(Warm.count(), #want * 2, "다 없어진 바로 뒤에도 잠시(LINGER) 쥐고 있다")
+	eq(Warm.count(), both, "다 없어진 바로 뒤에도 잠시(LINGER) 쥐고 있다")
 	advance(Warm.LINGER + 3)
 	eq(Warm.count(), 0, "LINGER초 뒤에 치운다")
 	local gone = 0
@@ -108,7 +111,7 @@ runTest("그림이 생기면 그 캐릭터의 판을 모두 띄운다", function
 			gone += 1
 		end
 	end
-	eq(gone, #want * 2, "조각을 지웠다")
+	eq(gone, both, "조각을 지웠다")
 	-- 다시 생기면 다시 띄운다
 	local c = Sprite.new(layer, "thiefboss", 2)
 	giveDestroy()

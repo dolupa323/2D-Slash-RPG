@@ -17,30 +17,47 @@ local BossFx = req("ReplicatedStorage/shared/lune/bossfx")
 local HW, HH = 5, BossFx.HERO_H
 
 -- { 가로 뒤 끝, 앞 끝, 세로 아래 끝, 위 끝 } — 그림의 발에서(fly 빼고)
-local CORE = {
-	["oldbear/fx_wave"] = { -17, 17, 2, 23 }, -- 2026-12-26 S864 사슴신의 숲의 두 보스
-	["rotstag/fx_root"] = { -20, 19, 1, 19 },
-	["fallenknight/fx_shock"] = { -15, 18, 3, 21 },
-	["fallenknight/fx_blade"] = { -10, 15, 4, 30 },
-	["fallenknight/fx_bladeHigh"] = { -17, 25, 6, 51 },
-	["shadowarcher/fx_bolt"] = { -28, 28, 3, 8 },
-	["shadowarcher/fx_pierce"] = { -37, 38, 3, 19 },
-	["sluicekeeper/fx_wave"] = { -28, 22, 1, 34 },
-	["towerlieutenant/fx_wave"] = { -9, 13, 1, 22 },
-	["lavagiant/fx_wave"] = { -21, 19, 1, 10 },
-	["scoutcaptain/fx_shock"] = { -11, 15, -1, 18 },
-	["olddragon/fx_breath"] = { -27, 60, 1, 17 },
-	["blackclaw/fx_avalanche"] = { -37, 43, 2, 36 }, -- (2026-12-28 S874 pixelcore로 새로 뽑은 눈사태 — 장마다 잰 값의 가운데 값(wave_core.py의 MID). 그 전 = seq 3 · 4장만 { -40, 37, 3, 41 })
-	["blacktail/fx_storm"] = { -31, 26, 1, 48 }, -- (2026-12-03 모래에 묻힌 검은 꼬리의 모래 폭풍)
-	["sandwhale/fx_swell"] = { -30, 30, 1, 34 }, -- (2026-12-04 S625 늙은 모래고래의 모래 너울 · 고래의 노래)
-	["blackhorn/fx_gale"] = { -29, 28, 1, 50 }, -- (2026-12-10 S710 깨어난 검은 뿔의 검은 잎 바람)
-	["blackwing/fx_blade"] = { -25, 25, 3, 11 }, -- (2026-12-11 S719 풀려난 검은 날개의 깃 칼날 — 머리 위로 날아간다)
-	["blackwing/fx_gust"] = { -33, 33, 4, 38 }, -- (2026-12-11 S719 풀려난 검은 날개의 날개 바람)
+local CORE = { -- (2026-12-28 S876: 보스 열여덟의 물결이 모두 pixelcore 그림 — tools/wave_core.py: 장마다 잰 값의 가운데 값 · 뒤로 끌리는 가는 꼬리는 몸이 아니다)
+	["oldbear/fx_wave"] = { -16, 11, 2, 23 },
+	["rotstag/fx_root"] = { -18, 10, 2, 19 },
+	["fallenknight/fx_shock"] = { -14, 16, 1, 18 },
+	["fallenknight/fx_blade"] = { -14, 15, 5, 30 },
+	["fallenknight/fx_bladeHigh"] = { -24, 24, 9, 49 },
+	["shadowarcher/fx_bolt"] = { -30, 28, 3, 9 },
+	["shadowarcher/fx_pierce"] = { -31, 33, 4, 19 },
+	["sluicekeeper/fx_wave"] = { -21, 25, 2, 34 },
+	["towerlieutenant/fx_wave"] = { -12, 9, 1, 19 },
+	["lavagiant/fx_wave"] = { -14, 21, 1, 10 },
+	["scoutcaptain/fx_shock"] = { -11, 17, 1, 18 },
+	["olddragon/fx_breath"] = { -18, 47, 2, 16 },
+	["blackclaw/fx_avalanche"] = { -27, 46, 2, 36 },
+	["blacktail/fx_storm"] = { -28, 22, 2, 48 },
+	["sandwhale/fx_swell"] = { -20, 32, 2, 34 },
+	["blackhorn/fx_gale"] = { -28, 27, 4, 48 },
+	["blackwing/fx_blade"] = { -32, 25, 3, 12 },
+	["blackwing/fx_gust"] = { -36, 31, 3, 34 },
 }
 
 -- 장마다의 위 끝(tools/wave_core.py의 TALL — seq가 있는 그림 · pixelcore로 뽑아 모든 장을 되풀이하는 그림)
 local TALL = {
-	["blackclaw/fx_avalanche"] = { 35, 34, 36, 40, 40, 38, 38, 38, 35, 36, 35, 36, 38, 38, 36, 35, 36, 36 }, -- (S874 — 모든 장을 되풀이한다)
+	["oldbear/fx_wave"] = { 20, 22, 24, 25, 25, 24, 22, 20, 19, 19, 21, 23, 25, 25, 24, 22 },
+	["rotstag/fx_root"] = { 19, 19, 20, 20, 19, 19, 19, 19, 19, 19, 19, 19, 19, 20, 19, 19 },
+	["fallenknight/fx_shock"] = { 18, 18, 19, 19, 19, 19, 18, 18, 18, 18, 18, 18, 18, 18 },
+	["fallenknight/fx_blade"] = { 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 29, 29 },
+	["fallenknight/fx_bladeHigh"] = { 49, 50, 50, 50, 50, 49, 49, 49, 49, 49, 49, 49 },
+	["shadowarcher/fx_bolt"] = { 9, 9, 9, 10, 9, 9, 9, 9, 9, 9, 8, 9 },
+	["shadowarcher/fx_pierce"] = { 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19 },
+	["sluicekeeper/fx_wave"] = { 34, 34, 34, 34, 34, 34, 34, 34, 33, 33, 32, 33, 33, 33, 33, 33, 34, 34 },
+	["towerlieutenant/fx_wave"] = { 19, 20, 20, 21, 21, 20, 20, 19, 18, 18, 18, 18, 19, 19 },
+	["lavagiant/fx_wave"] = { 9, 10, 7, 10, 9, 10, 10, 8, 10, 9, 10, 11, 10, 10, 11, 10 },
+	["scoutcaptain/fx_shock"] = { 18, 19, 19, 19, 19, 19, 18, 18, 18, 17, 17, 17, 18, 18 },
+	["olddragon/fx_breath"] = { 15, 16, 16, 16, 16, 17, 17, 18, 17, 16, 16, 16, 17, 16, 16, 15 },
+	["blackclaw/fx_avalanche"] = { 35, 34, 36, 40, 40, 38, 38, 38, 35, 36, 35, 36, 38, 38, 36, 35, 36, 36 },
+	["blacktail/fx_storm"] = { 47, 47, 47, 47, 48, 48, 49, 48, 48, 48, 48, 49, 48, 48, 48, 48, 47, 47 },
+	["sandwhale/fx_swell"] = { 34, 34, 34, 35, 35, 35, 35, 35, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34 },
+	["blackhorn/fx_gale"] = { 50, 50, 49, 48, 46, 47, 47, 47, 50, 48, 46, 46, 45, 46, 48, 49, 50, 51 },
+	["blackwing/fx_blade"] = { 13, 13, 11, 12, 11, 13, 12, 12, 13, 13, 11, 12, 11, 13, 12, 12 },
+	["blackwing/fx_gust"] = { 34, 35, 36, 36, 35, 34, 34, 35, 34, 34, 34, 34, 33, 34, 34, 35, 35, 33 },
 }
 
 -- ---- ① 자료 ----
