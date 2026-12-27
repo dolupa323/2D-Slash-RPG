@@ -3622,5 +3622,13 @@
  "ground_lastfight_1.png": {
   "hash": "0e9a191200a5c8f17d19ab6c4807d144",
   "id": "rbxassetid://128503160511161"
+ },
+ "chars_112.png": {
+  "hash": "70e018f7a162f70893ac2150e931aeae",
+  "id": "rbxassetid://137283214043597"
+ },
+ "chars_mask_112.png": {
+  "hash": "66d0c2cc5909d7f66a21e9ca256f7656",
+  "id": "rbxassetid://77584145314018"
  }
 }

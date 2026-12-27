@@ -30,7 +30,7 @@ local CORE = {
 	["lavagiant/fx_wave"] = { -21, 19, 1, 10 },
 	["scoutcaptain/fx_shock"] = { -11, 15, -1, 18 },
 	["olddragon/fx_breath"] = { -27, 60, 1, 17 },
-	["blackclaw/fx_avalanche"] = { -40, 37, 3, 41 }, -- (2026-12-03 얼어붙은 검은 발톱의 눈사태 · 2026-12-20 S812 seq 3 · 4장만 — 그 전 6장 모두 { -43, 37, 2, 41 })
+	["blackclaw/fx_avalanche"] = { -37, 43, 2, 36 }, -- (2026-12-28 S874 pixelcore로 새로 뽑은 눈사태 — 장마다 잰 값의 가운데 값(wave_core.py의 MID). 그 전 = seq 3 · 4장만 { -40, 37, 3, 41 })
 	["blacktail/fx_storm"] = { -31, 26, 1, 48 }, -- (2026-12-03 모래에 묻힌 검은 꼬리의 모래 폭풍)
 	["sandwhale/fx_swell"] = { -30, 30, 1, 34 }, -- (2026-12-04 S625 늙은 모래고래의 모래 너울 · 고래의 노래)
 	["blackhorn/fx_gale"] = { -29, 28, 1, 50 }, -- (2026-12-10 S710 깨어난 검은 뿔의 검은 잎 바람)
@@ -38,9 +38,9 @@ local CORE = {
 	["blackwing/fx_gust"] = { -33, 33, 4, 38 }, -- (2026-12-11 S719 풀려난 검은 날개의 날개 바람)
 }
 
--- 장마다의 위 끝(tools/wave_core.py의 TALL — seq가 있는 그림만)
+-- 장마다의 위 끝(tools/wave_core.py의 TALL — seq가 있는 그림 · pixelcore로 뽑아 모든 장을 되풀이하는 그림)
 local TALL = {
-	["blackclaw/fx_avalanche"] = { 11, 20, 39, 41, 27, 14 },
+	["blackclaw/fx_avalanche"] = { 35, 34, 36, 40, 40, 38, 38, 38, 35, 36, 35, 36, 38, 38, 36, 35, 36, 36 }, -- (S874 — 모든 장을 되풀이한다)
 }
 
 -- ---- ① 자료 ----
@@ -68,8 +68,13 @@ for kind, def in COMBAT.mobs do
 						expect(W.up <= 50, ("%s %s: 한 번 뛰어(57) 넘을 수 있다 — 위 끝 %d"):format(kind, p.id, W.up))
 					end
 					-- ③ 되풀이하는 장
+					local tall = TALL[kind .. "/" .. W.fx]
+					if not W.seq and tall then
+						for i, ht in tall do
+							expect(ht + fly >= W.up - 3, ("%s %s: 되풀이하는 %d장(1부터)의 높이 %d = 판정 높이 %d만큼"):format(kind, p.id, i, ht, W.up))
+						end
+					end
 					if W.seq then
-						local tall = TALL[kind .. "/" .. W.fx]
 						expect(tall ~= nil and #W.seq > 0, ("%s %s: 되풀이하는 장 %d개 · 장마다 높이를 잰 값이 있다(tools/wave_core.py TALL)"):format(kind, p.id, #W.seq))
 						for _, i in W.seq do
 							local ht = tall and tall[i + 1]
