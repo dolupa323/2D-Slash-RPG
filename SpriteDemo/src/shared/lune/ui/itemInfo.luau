@@ -198,7 +198,7 @@ function I.gear(it, me, worn: any, isWorn: boolean?)
 	if u then
 		table.insert(notes, 1, { u.text, "text" }) -- 이름 붙은 장비(보스 — 2026-10-27)의 글을 맨 위에
 		-- 세트 효과(2026-11-05 — Items.setBonus): 「화심 세트 3/5」 · 단계마다 「2세트 — 올스탯 +20」(지금 받는 단계는 민트 · 아직은 흐림). 낀 수 = me.equip(장착한 것 — 없으면 0)
-		--  2026-12-26 S865: 드는 세트마다(보스 훈장은 둘) · 장신구 세트는 머리 아래에 그 세트의 장비 이름들
+		--  장신구 세트는 머리 아래에 그 세트의 장비 이름들(2026-12-26 S865) · 장신구 하나는 세트 하나에만 든다(2026-12-27 S866)
 		local worn = {}
 		for _, e in (me.equip or {}) do
 			table.insert(worn, e)
@@ -218,33 +218,15 @@ function I.gear(it, me, worn: any, isWorn: boolean?)
 			end
 			return table.concat(parts, " · ")
 		end
-		local sets = Items.setsOf(it.u)
-		for _, setId in sets do
-			local set = Items.gearSet(setId)
-			local top = set.steps[#set.steps].n
-			local have = math.min(top, counts[set.id] or 0)
-			put(Format.fill(W.setHead, { name = set.name, n = have, max = top }), "gold")
+		local set = Items.gearSet(Items.setOf(it.u))
+		if set then
+			local have = math.min(set.steps[#set.steps].n, counts[set.id] or 0)
+			put(Format.fill(W.setHead, { name = set.name, n = have, max = set.steps[#set.steps].n }), "gold")
 			if set.show then
 				put(table.concat(set.show, " · "), "dim")
 			end
-			if #sets == 1 then
-				for _, st in set.steps do
-					put(Format.fill(W.setStep, { n = st.n, what = what(st) }), if have >= st.n then "accent" else "dim")
-				end
-			else -- 두 세트에 드는 것(보스 훈장): 단계마다 적으면 폰에서 판이 줄어 글씨가 뭉갠다 → 「지금」 · 「n개 모두」 두 줄로
-				local now, full = { stat = 0, atk = 0, def = 0 }, { stat = 0, atk = 0, def = 0 }
-				for _, st in set.steps do
-					for _, k in I.ORDER do
-						full[k] = (full[k] or 0) + (st[k] or 0)
-						if have >= st.n then
-							now[k] = (now[k] or 0) + (st[k] or 0)
-						end
-					end
-				end
-				if have < top and what(now) ~= "" then
-					put(Format.fill(W.setNow, { what = what(now) }), "accent")
-				end
-				put(Format.fill(W.setFull, { n = top, what = what(full) }), if have >= top then "accent" else "dim")
+			for _, st in set.steps do
+				put(Format.fill(W.setStep, { n = st.n, what = what(st) }), if have >= st.n then "accent" else "dim")
 			end
 		end
 	end

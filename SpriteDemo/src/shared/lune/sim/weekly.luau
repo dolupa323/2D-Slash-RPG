@@ -213,13 +213,16 @@ function Weekly.payLines(b, mode: string): ({ string }, number)
 	-- 화심 장비 완제도 나오는 난이도(용암 거인 하드 — 2026-11-09 · pay.more의 pick fireheart): 셋째 줄 = payFireheart(부위 대신 「화심 장비 완제」)
 	--  (2026-12-11 S715: 검은 발톱 하드 = 한빙 · 검은 날개 하드 = 흑풍 · 검은 뿔 하드 = 홍엽 장비 완제 — words.payGear[그 세트] · 화심은 payFireheart · 12-18 S799: 흑풍(windcoin)이 빠져 검은 날개 하드가 「화심 장비 완제」로 나왔다)
 	local fire, pick = false, nil
+	local also = nil -- 그 난이도에서 같이 나오는 장신구(모래고래 · 모래 거상의 하드 — 2026-12-27 S866)
 	for _, e in p.more or {} do
 		if e.pick then
 			fire, pick = true, e.pick
+		elseif e.u then
+			also = Items.unique(e.u)
 		end
 	end
 	local fireWord = (words.payGear and pick and words.payGear[pick]) or words.payFireheart
-	table.insert(out, if u and fire and fireWord then Format.fill(fireWord, { item = u.name }) elseif u then Format.fill(words.payDrop, { item = u.name, part = SLOTNAME[u.slot] }) elseif hardDrop then words.payHardOnly else "")
+	table.insert(out, if u and also and words.payTwo then Format.fill(words.payTwo, { item = u.name, more = also.name }) elseif u and fire and fireWord then Format.fill(fireWord, { item = u.name }) elseif u then Format.fill(words.payDrop, { item = u.name, part = SLOTNAME[u.slot] }) elseif hardDrop then words.payHardOnly else "")
 	local itemAt = #out
 	-- 장신구 줄 바로 아래 = 젬(빈 줄을 사이에 두지 않는다 — 모두 네 줄 · 2026-12-22 S840 사용자 "보스보상 보여주는 ui에서 젬 지급 안적혀있는거 수정했어?" — sim/gem.luau weeklyInfo · 공방 design/gem.js drop.weekly):
 	--  그 난이도의 상자에서 나오면 「Lv.1 젬 2개씩(드롭률만큼 더)」 · 하드에서만 나오는 보스의 노말이면 「젬은 하드에서만 나온다」 · 그 밖은 빈 줄
@@ -265,6 +268,9 @@ function Weekly.rollMore(b, mode: string, rng, mul: number?, classes: { string }
 	local p = b and b.pay and b.pay[mode]
 	local out = {}
 	for _, e in (p and p.more) or {} do
+		if typeof(e.u) == "string" and Items.unique(e.u) and rng:NextNumber(0, 100) < (e.pct or 0) * (mul or 1) then -- (그 이름 붙은 장비 하나 — 모래고래 · 모래 거상의 하드: 노말의 장신구도 · 2026-12-27 S866)
+			table.insert(out, Items.makeUnique(e.u))
+		end
 		if typeof(e.pick) == "string" and rng:NextNumber(0, 100) < (e.pct or 0) * (mul or 1) then -- (2026-12-11 S715: pick = 그 보스의 세트 — fireheart · frostcoin(흑빙) · leafcoin(홍엽))
 			local pool = if classes and #classes > 0 then classes else { "axion", "riven", "reaper", "mooni", "salamander" }
 			-- 그 세트의 장비가 없는 직업(숨김 직업 궁수 — 2026-12-23 S845: 아직 보스 주화 장비가 없다)은 뺀다 — 그 직업이 뽑혀 아무것도 안 나오는 일이 없게. 남는 직업이 없으면 다섯 직업 가운데

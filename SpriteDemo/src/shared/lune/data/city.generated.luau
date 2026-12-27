@@ -897,6 +897,7 @@ return {
 			payMain = "달가루 {n} · 달돈 {m}",
 			payTitle = "첫 격파 칭호 「{t}」",
 			payDrop = "아주 드물게 「{item}」 · {part}",
+			payTwo = "드물게 「{item}」 · 「{more}」",
 			payHardOnly = "장신구는 하드에서만 드물게 나온다",
 			payFireheart = "아주 드물게 「{item}」 · 화심 장비 완제",
 			payGear = { frostcoin = "아주 드물게 「{item}」 · 한빙 장비 완제", windcoin = "아주 드물게 「{item}」 · 흑풍 장비 완제", leafcoin = "아주 드물게 「{item}」 · 홍엽 장비 완제" },
@@ -1325,7 +1326,7 @@ return {
 				story = nil,
 				text = "대상들이 「모래 바다의 어른」이라 부르며 길을 묻던 늙은 고래. 발굴단이 물길을 돌린 뒤 검은 모래가 숨구멍을 막아 날뛴다. 숨이 막혀 떠오르면 발판에 올라 막힌 숨구멍을 쳐서 숨을 돌려 준다.",
 				normal = { need = 162, lv = 164, hp = 80, hit = 1.3 },
-				hard = nil,
+				hard = { need = 172, lv = 174, hp = 3000, hit = 1.8, tempo = 0.85 },
 				pay = {
 					normal = {
 						dust = 60000,
@@ -1337,6 +1338,20 @@ return {
 							{ id = "bm_cos_bub_sandsea", n = 1, pile = 1, pct = 5 },
 						},
 						drop = { u = "whale_eye", pct = 10 },
+					},
+					hard = {
+						dust = 95000,
+						money = 3200000,
+						goods = {
+							{ id = "potion4", n = 60, pile = 5 },
+							{ id = "scroll_return", n = 3, pile = 1 },
+							{ id = "bm_cos_pet_whalecalf", n = 1, pile = 1, pct = 6 },
+							{ id = "bm_cos_bub_sandsea", n = 1, pile = 1, pct = 10 },
+						},
+						drop = { u = "whale_belt", pct = 5 },
+						more = {
+							{ u = "whale_eye", pct = 15 },
+						},
 					},
 				},
 			},
@@ -1350,7 +1365,7 @@ return {
 				story = nil,
 				text = "발굴단이 모래 꼭두각시들을 부리려고 빚은 거상. 이마의 붉은 표식이 시키는 대로 밤낮없이 신전을 판다. 모래 수레를 미는 꼭두각시가 거상에게 닿으면 몸을 고치니, 닿기 전에 쓰러뜨려라.",
 				normal = { need = 166, lv = 168, hp = 80, hit = 1.3 },
-				hard = nil,
+				hard = { need = 176, lv = 178, hp = 3000, hit = 1.8, tempo = 0.85 },
 				pay = {
 					normal = {
 						dust = 65000,
@@ -1362,6 +1377,20 @@ return {
 							{ id = "bm_cos_ntag_sigil", n = 1, pile = 1, pct = 5 },
 						},
 						drop = { u = "sigil_pauldron", pct = 10 },
+					},
+					hard = {
+						dust = 100000,
+						money = 3400000,
+						goods = {
+							{ id = "potion4", n = 60, pile = 5 },
+							{ id = "scroll_return", n = 3, pile = 1 },
+							{ id = "bm_cos_pet_puppet", n = 1, pile = 1, pct = 6 },
+							{ id = "bm_cos_ntag_sigil", n = 1, pile = 1, pct = 10 },
+						},
+						drop = { u = "sigil_ring", pct = 5 },
+						more = {
+							{ u = "sigil_pauldron", pct = 15 },
+						},
 					},
 				},
 			},

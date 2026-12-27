@@ -1,4 +1,4 @@
--- 「달의 계승자」 — 9지역 은모래 사막의 보스 둘 더(2026-12-04 S625 · 노말만): 늙은 모래고래 · 발굴단의 모래 거상
+-- 「달의 계승자」 — 9지역 은모래 사막의 보스 둘 더(2026-12-04 S625 노말 · 2026-12-27 S866 하드): 늙은 모래고래 · 발굴단의 모래 거상
 --  사용자: "160레벨에도 컨텐츠좀 더 쌓자 스토리에 어울리는 보스 만들고 160대에 보스 2마리정도 만들고 노말만 만들고 악세서리같은거 주고 낮은확률로 이쁜 코디아이템같은거주고 귀여운 일반펫이나" → "진행해"
 --  보는 것: ① 자료(방 · 문 · 보스 퀘스트 · 노말만 · 입장 레벨 · 보상 = 장신구 · 펫 · 꾸밈의 쿠폰 · 동작 그림 · 기믹의 자세)
 --   ② 막히는 숨구멍(고래): 숨이 막힌다(패턴을 쓰지 않는다) · 바닥의 사람만 검은 모래에 아프다(발판 위는 괜찮다) · 게이지를 다 깎으면 휘청(받는 피해 1.3배) ·
@@ -39,9 +39,11 @@ end
 -- ---- ① 자료 ----
 local SPEC = {
 	{ id = "sandwhale", room = "r9wh", box = "wkbox_whale", quest = "wq14", door = "r9av", need = 162, lv = 164, after = "r9m3", giver = "wellkeeper", acc = "whale_eye", slot = "eye",
+		hneed = 172, hlv = 174, hacc = "whale_belt", hslot = "belt", hpat = { twinswell = 2, jaws = 2, geyser = 2 },
 		pet = "pet_whalecalf", look = "bub_sandsea", lookKind = "bubble", mod = "whale",
 		clips = { "idle", "slam", "spout", "dive", "bite", "breach", "roar", "death" } },
 	{ id = "sandcolossus", room = "r9cp", box = "wkbox_colossus", quest = "wq15", door = "r9c2", need = 166, lv = 168, after = "r9m7", giver = "digworker", acc = "sigil_pauldron", slot = "shoulder",
+		hneed = 176, hlv = 178, hacc = "sigil_ring", hslot = "ring", hpat = { shovel = 2, bury = 2, brand = 2 },
 		pet = "pet_puppet", look = "ntag_sigil", lookKind = "ntag", mod = "cart",
 		clips = { "idle", "run", "slam", "sweep", "cast", "dig", "dash", "roar", "death" } },
 }
@@ -49,7 +51,8 @@ for _, s in SPEC do
 	local b = Weekly.boss(s.id)
 	expect(b ~= nil and b.room == s.room and b.boxRoom == s.box and b.quest == s.quest and b.door.scene == s.door, s.id .. ": 방 · 보상의 방 · 보스 퀘스트 · 문")
 	expect(b ~= nil and not b.dev, s.id .. ": 공개된 보스")
-	expect(b ~= nil and b.normal ~= nil and b.hard == nil, s.id .. ": 노말만(하드 없음 — 사용자 「노말만 만들고」)")
+	expect(b ~= nil and b.normal ~= nil and b.hard ~= nil, s.id .. ": 노말 · 하드(2026-12-27 사용자 「고래 ,거상하드 만들고」)")
+	expect(b.hard.need == s.hneed and b.hard.lv == s.hlv and b.hard.hp > b.normal.hp * 10 and b.hard.hit > b.normal.hit, s.id .. ": 하드 입장 Lv." .. s.hneed .. " · 노말보다 훨씬 단단하고 세다")
 	expect(b ~= nil and b.normal.need == s.need and b.normal.lv == s.lv, ("%s: 노말 입장 Lv.%d · 보스 Lv.%d"):format(s.id, s.need, s.lv))
 	local door
 	for _, p in SCENES.scenes[s.door].portals do
@@ -65,12 +68,36 @@ for _, s in SPEC do
 		eq(Quests.state(book, s.need, s.quest), "open", s.id .. ": 그 메인을 끝낸 입장 레벨에 보스 퀘스트를 받는다")
 		local hero = { alive = true, level = s.need, quests = { [s.after] = { done = true, c = {} }, [s.quest] = { done = true, c = {} } }, rift = {} }
 		eq(Weekly.canEnter(hero, b, "normal", os.time()), nil, s.id .. ": 보스 퀘스트를 끝낸 입장 레벨은 노말에 들어간다")
-		expect(Weekly.canEnter(hero, b, "hard", os.time()) ~= nil, s.id .. ": 하드는 없다")
+		expect(Weekly.canEnter(hero, b, "hard", os.time()) ~= nil, s.id .. ": 노말의 입장 레벨로는 하드에 들어가지 못한다")
+		hero.level = s.hneed
+		eq(Weekly.canEnter(hero, b, "hard", os.time()), nil, s.id .. ": 하드의 입장 레벨이면 같은 보스 퀘스트로 하드에 들어간다")
 	end
 	-- 보상: 장신구(10%) · 펫 · 꾸밈의 쿠폰(확률) — 쿠폰을 쓰면 계정에 들어간다(상자 결과물과 같은 길 — 갈래를 읽는 상자가 있다)
 	local p = b and b.pay and b.pay.normal
 	local acc = findId(ITEMS, s.acc, {})
 	expect(acc ~= nil and acc.slot == s.slot and acc.stage == 160 and p and p.drop and p.drop.u == s.acc and p.drop.pct == 10, s.id .. ": 장신구 " .. s.acc .. "(Lv.160) 10%")
+	-- 하드의 보상(S866): 하드에서만 나오는 장신구(Lv.170) + 노말의 장신구도 같이 · 보상은 노말보다 많다
+	do
+		local ph = b.pay.hard
+		local ha = findId(ITEMS, s.hacc, {})
+		expect(ha ~= nil and ha.slot == s.hslot and ha.stage == 170 and ha.icon ~= nil and ph.drop.u == s.hacc, s.id .. ": 하드의 장신구 " .. s.hacc .. "(Lv.170 · 제 그림)")
+		expect(p.drop.u ~= s.hacc and (p.more == nil or #p.more == 0), s.id .. ": 노말에서는 하드의 장신구가 나오지 않는다")
+		expect(ph.dust > p.dust and ph.money > p.money, s.id .. ": 하드의 달가루 · 달돈이 더 많다")
+		local got = { [s.hacc] = 0, [s.acc] = 0 }
+		local rng = Random.new(11)
+		for _ = 1, 4000 do
+			local one = Weekly.roll(b, "hard", rng, nil, 1)
+			if one then
+				got[one.u] += 1
+			end
+			for _, it in Weekly.rollMore(b, "hard", rng, 1, { "riven" }) do
+				got[it.u] += 1
+			end
+		end
+		expect(math.abs(got[s.hacc] / 40 - ph.drop.pct) < 1.5 and math.abs(got[s.acc] / 40 - ph.more[1].pct) < 2.5, ("%s: 하드 상자 4,000번 — %s %.1f%% · %s %.1f%%"):format(s.id, s.hacc, got[s.hacc] / 40, s.acc, got[s.acc] / 40))
+		local lines = Weekly.payLines(b, "hard")
+		expect(string.find(table.concat(lines, "|"), Items.unique(s.hacc).name, 1, true) ~= nil and string.find(table.concat(lines, "|"), Items.unique(s.acc).name, 1, true) ~= nil, s.id .. ": 보스 창의 하드 보상 줄에 두 장신구 — " .. table.concat(lines, " | "))
+	end
 	local pets, looks = 0, 0
 	for _, g in (p and p.goods) or {} do
 		local def = Items.goods(g.id)
@@ -96,6 +123,19 @@ for _, s in SPEC do
 	for _, clip in s.clips do
 		expect(char and char.clips[clip] ~= nil, s.id .. ": 동작 그림 " .. clip)
 	end
+	-- 하드의 연속기(S866): 하드에서만 · 원래 패턴을 잇는다
+	do
+		local seen = 0
+		for _, pt in def.story.patterns do
+			if s.hpat[pt.id] then
+				seen += 1
+				expect(pt.mode == "hard" and pt.chain ~= nil and #pt.chain == s.hpat[pt.id], s.id .. ": 하드 전용 연속기 " .. pt.id)
+			else
+				expect(pt.mode == nil, s.id .. ": 원래 패턴 " .. pt.id .. "은 두 난이도 모두")
+			end
+		end
+		expect(seen == 3, s.id .. ": 하드의 연속기 셋")
+	end
 	expect(char and char.clips.idle and #char.clips.idle.frames >= 4, s.id .. ": 대기 = 통째로 그린 네 자세(조각내 옮기지 않는다)")
 	for _, pt in (def and def.story.patterns) or {} do
 		if pt.clip then
@@ -108,10 +148,10 @@ expect(WA.poses and WA.poses.choke and WA.poses.stagger, "고래: 숨이 막힘 
 expect(COMBAT.mobs.sandwhale.speed == 0, "고래는 걷지 않는다(솟구쳐 덮치기로만 자리를 옮긴다)")
 
 -- ---- 방 ----
-local function open(roomId: string, kind: string, seed: number, spots)
+local function open(roomId: string, kind: string, seed: number, spots, hard: boolean?)
 	local scene = SCENES.scenes[roomId]
-	local room = Room.new(roomId .. "#wn" .. seed, scene, Random.new(seed))
-	room.weeklyMode = "normal"
+	local room = Room.new(roomId .. (if hard then "#wh" else "#wn") .. seed, scene, Random.new(seed))
+	eq(room.weeklyMode, if hard then "hard" else "normal", roomId .. ": 방 이름의 난이도")
 	local heroes = {}
 	for i, at in spots do
 		local p = Hero.new(seed * 10 + i, "riven")
@@ -300,6 +340,56 @@ do
 	expect(find(ev, "crack") ~= nil and m.cart.crack > 0, "모래 수레꾼을 모두 쓰러뜨리면 거상의 몸에 금이 간다")
 	eq(Cart.dmgIn(room, m, 1000), math.floor(1000 * C.crack.mul + 0.5), "금 = 받는 피해 x" .. C.crack.mul)
 	eq(count(ev, "fix"), 0, "쓰러진 꼭두각시는 몸을 고치지 않는다")
+end
+
+-- ---- ③-2 하드(S866): 기믹의 수가 하드의 것으로 · 하드의 방에서만 연속기를 쓴다 ----
+do
+	for _, q in { { "r9wh", "sandwhale", "choke" }, { "r9cp", "sandcolossus", "carts" } } do
+		local room, _, m = open(q[1], q[2], 21, { { 448 } }, true)
+		local nroom, _, nm = open(q[1], q[2], 22, { { 448 } })
+		local G = COMBAT.mobs[q[2]].story.gimmick
+		local C, N = (m.whale or m.cart).C, (nm.whale or nm.cart).C
+		expect(C.every == G.hard[q[3]].every and C.first == G[q[3]].first and N.every == G[q[3]].every, q[2] .. ": 하드의 기믹이 덮은 수만 바뀐다 · 노말은 그대로")
+		expect(m.maxHp > nm.maxHp * 10 and room.weeklyHit > nroom.weeklyHit, q[2] .. (": 하드 체력 %.0f · 노말 %.0f"):format(m.maxHp, nm.maxHp))
+		m.hp, nm.hp = m.maxHp * 0.4, nm.maxHp * 0.4
+		local used, nused = {}, {}
+		local function watch(r, bs, into, foe)
+			for _ = 1, 260 * 20 do
+				foe.hp, foe.alive = foe.maxHp, true
+				bs.hp = bs.maxHp * 0.4
+				if bs.whale then
+					bs.whale.chokeT = 99
+				else
+					bs.cart.t = 99
+				end
+				r:step({ [foe.id] = foe }, DT)
+				local cp = bs.chainPat or 0
+				if bs.pat and bs.pat > 0 then
+					into[bs.def.story.patterns[bs.pat].id] = true
+				end
+				if cp > 0 then
+					into[bs.def.story.patterns[cp].id] = true
+				end
+			end
+		end
+		local a = Hero.new(901, "riven")
+		Hero.setLevel(a, 178)
+		a.x, a.y = 560, SCENES.scenes[q[1]].spawn.y
+		watch(room, m, used, a)
+		local b2 = Hero.new(902, "riven")
+		Hero.setLevel(b2, 178)
+		b2.x, b2.y = 560, SCENES.scenes[q[1]].spawn.y
+		watch(nroom, nm, nused, b2)
+		local nh, nn = 0, 0
+		for _, pt in COMBAT.mobs[q[2]].story.patterns do
+			if pt.mode == "hard" then
+				nh += if used[pt.id] then 1 else 0
+				nn += if nused[pt.id] then 1 else 0
+			end
+		end
+		expect(nh >= 2, q[2] .. ": 하드의 방에서 연속기를 쓴다 — " .. nh .. "가지")
+		eq(nn, 0, q[2] .. ": 노말의 방에서는 쓰지 않는다")
+	end
 end
 
 -- ---- ④ 쿠폰의 확률 ----

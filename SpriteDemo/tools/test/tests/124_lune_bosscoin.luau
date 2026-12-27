@@ -197,7 +197,7 @@ do
 	local withSet = Items.sum({ u("archer_eye"), u("vice_pauldron") }).stat
 	expect(withSet > plain * 2, "Items.sum에 세트 효과가 든다")
 	local _ = hs
-	-- 2026-12-26 S865 사용자: "지금 장신구들 세트효과 없어 / 사막장신구끼리 엮던지 해서 … 지금 초창기장신구만 세트효과있잖아" — 은모래 · 만월성 · 보스 훈장은 두 세트에 모두 한 개
+	-- 2026-12-27 S866 사용자: "장신구 세트는 다 별개로 만들어야하는거야 / 한 장신구가 여러개의 세트효과를 가질수없어" — 장신구 하나 = 세트 하나
 	local function sum(...)
 		local l = {}
 		for _, id in { ... } do
@@ -205,35 +205,51 @@ do
 		end
 		return Items.setCounts(l), Items.setBonus(l)
 	end
+	local inSet = {}
+	for _, g in Items.data.GEARSETS do
+		for _, id in g.pieces or {} do
+			expect(inSet[id] == nil, ("한 장신구는 세트 하나에만: %s (%s · %s)"):format(id, tostring(inSet[id]), g.id))
+			inSet[id] = g.id
+			expect(Items.unique(id) ~= nil and Items.setOf(id) == g.id, "세트의 장신구가 있다: " .. id)
+		end
+	end
 	for _, x in Items.data.UNIQUES do
 		if x.slot ~= "weapon" and Items.data.BOSSCOIN and not x.who then
-			expect(#Items.setsOf(x.id) >= 1, "보스 장신구는 모두 어느 세트에 든다: " .. x.id)
+			expect((Items.setOf(x.id) ~= nil) == (x.slot ~= "medal"), "보스 훈장만 세트가 없다: " .. x.id)
 		end
 	end
-	local SA, MA = Items.gearSet("sandacc"), Items.gearSet("moonacc")
+	local BA, SA, MA = Items.gearSet("bossacc"), Items.gearSet("sandacc"), Items.gearSet("moonacc")
+	local function all(g)
+		local n = { stat = 0, atk = 0, def = 0 }
+		for _, st in g.steps do
+			n.stat += st.stat
+			n.atk += st.atk
+			n.def += st.def
+		end
+		return n
+	end
 	local c1, s1 = sum("whale_eye", "sigil_pauldron")
 	expect(c1.sandacc == 2 and s1.stat == SA.steps[1].stat and s1.atk == SA.steps[1].atk, "사막 눈장식 + 견장 = 은모래 2세트")
+	local c2, s2 = sum("whale_eye", "sigil_pauldron", "whale_belt", "sigil_ring", "warden_ear", "bell_mask", "wyrm_fang", "horn_medal")
+	expect(c2.sandacc == 4 and c2.moonacc == 3 and c2.bossacc == nil, "은모래 넷 + 만월성 셋은 함께 찬다(훈장은 어느 쪽도 아니다)")
+	expect(s2.stat == all(SA).stat + all(MA).stat and s2.atk == all(SA).atk + all(MA).atk and s2.def == all(SA).def + all(MA).def, "두 세트의 모든 단계를 함께 받는다")
+	expect(all(BA).stat < all(SA).stat and all(BA).atk < all(SA).atk, "은모래 넷이 보스 전리품 넷보다 세다")
 	for _, medal in { "first_scale", "tail_medal", "claw_medal", "wing_medal", "horn_medal" } do
-		local c, s = sum("whale_eye", "sigil_pauldron", "warden_ear", "bell_mask", "wyrm_fang", medal)
-		expect(c.sandacc == 3 and c.moonacc == 4, "어느 보스 훈장이든 두 세트에 모두 한 개: " .. medal)
-		local w = 0
-		for _, g in { SA, MA } do
-			for _, st in g.steps do
-				w += st.stat
-			end
-		end
-		eq(s.stat, w, "두 세트의 모든 단계를 함께 받는다")
+		expect(next((sum(medal))) == nil, "훈장은 세트로 세지 않는다: " .. medal)
 	end
-	local c3 = sum("horn_medal")
-	expect(c3.sandacc == 1 and c3.moonacc == 1, "훈장 하나만으로는 효과 없음(1개)")
+	-- S865(훈장까지 세던 때)에 받던 만큼 아래로 내려가지 않는다: 은모래 둘 + 훈장 = 25 · 16 · 30 / 만월성 셋 + 훈장 = 42 · 26 · 30 / 만월성 둘 + 훈장 = 22 · 13
+	local _, k1 = sum("whale_eye", "sigil_pauldron", "tail_medal")
+	local _, k2 = sum("warden_ear", "bell_mask", "wyrm_fang", "tail_medal")
+	local _, k3 = sum("warden_ear", "wyrm_fang", "tail_medal")
+	expect(k1.stat >= 25 and k1.atk >= 16 and k1.def >= 30 and k2.stat >= 42 and k2.atk >= 26 and k2.def >= 30 and k3.stat >= 22 and k3.atk >= 13, "어제의 두 세트에서 받던 것보다 줄지 않는다")
 	local broken = u("whale_eye")
 	broken.broken = true
 	eq(Items.setCounts({ broken, u("sigil_pauldron") }).sandacc, 1, "부서진 것은 세지 않는다")
 	-- 옛 눈장식 · 견장(세트 넷)에서 사막의 것으로 바꾸면 전투력이 뚜렷이 오른다(그 전 0.3%)
-	local function power(eye, sh)
+	local function power(eye, sh, belt, ring)
 		local h = Hero.new(9, "riven")
 		Hero.setLevel(h, 170, 4)
-		for _, id in { eye, sh, "thief_belt", "lava_ring", "warden_ear", "bell_mask", "wyrm_fang", "horn_medal" } do
+		for _, id in { eye, sh, belt or "thief_belt", ring or "lava_ring", "warden_ear", "bell_mask", "wyrm_fang", "horn_medal" } do
 			local it = u(id)
 			it.star = 12
 			it.ex = {}
@@ -243,18 +259,26 @@ do
 	end
 	local up = power("whale_eye", "sigil_pauldron") / power("archer_eye", "vice_pauldron")
 	expect(up > 1.02 and up < 1.15, ("사막 장신구 둘로 바꾸면 전투력 +%.1f%%"):format((up - 1) * 100))
-	-- 상세 판: 드는 세트마다 머리 · 장비 이름 · 단계(훈장은 둘)
+	local up4 = power("whale_eye", "sigil_pauldron", "whale_belt", "sigil_ring") / power("whale_eye", "sigil_pauldron")
+	-- (여기 캐릭터는 장신구만 낀 몸이라 크게 보인다 — 무기 · 방어구까지 갖추면 전리품 넷 → 은모래 넷이 Lv.170 +13% · Lv.178 +12% · Lv.200 +9%: 2026-12-27에 잼)
+	expect(up4 > 1.02 and up4 < 1.4, ("허리띠 · 반지까지 은모래 넷이면 거기서 +%.1f%%"):format((up4 - 1) * 100))
+	print(("[세트] Lv.170 리븐: 전리품 넷 → 사막 둘 +%.1f%% → 은모래 넷 +%.1f%%"):format((up - 1) * 100, (up4 - 1) * 100))
+	-- 상세 판: 그 세트의 머리 · 장비 이름 · 단계 / 훈장에는 세트 줄이 없다
 	local Info = req("ReplicatedStorage/shared/lune/ui/itemInfo")
 	local hh = Hero.new(9, "riven")
 	Hero.setLevel(hh, 200, 4)
 	hh.equip.eye = u("whale_eye")
-	local info = Info.gear(u("horn_medal"), { level = 200, class = "riven", equip = hh.equip, spec = nil }, nil, false)
-	local text = ""
-	for _, n in info.notes do
-		text ..= n[1] .. "\n"
+	local function notes(id)
+		local text = ""
+		for _, n in Info.gear(u(id), { level = 200, class = "riven", equip = hh.equip, spec = nil }, nil, false).notes do
+			text ..= n[1] .. "\n"
+		end
+		return text
 	end
-	expect(text:find("은모래 세트 1/3", 1, true) ~= nil and text:find("만월성 세트 0/4", 1, true) ~= nil, "훈장의 상세 = 두 세트와 낀 수")
-	expect(text:find("고래 숨결 눈장식 · 붉은 표식 견장 · 보스 훈장", 1, true) ~= nil, "세트의 장비 이름이 적힌다")
+	local text = notes("whale_belt")
+	expect(text:find("은모래 세트 1/4", 1, true) ~= nil and text:find("만월성", 1, true) == nil, "허리띠의 상세 = 은모래 하나와 낀 수")
+	expect(text:find("고래 숨결 눈장식 · 붉은 표식 견장 · 고래 숨결 허리띠 · 붉은 표식 반지", 1, true) ~= nil, "세트의 장비 이름이 적힌다")
+	expect(notes("horn_medal"):find("세트", 1, true) == nil, "훈장의 상세에는 세트 줄이 없다")
 end
 
 -- ---- ③ 경매장 ----

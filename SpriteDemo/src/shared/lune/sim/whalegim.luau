@@ -1,4 +1,4 @@
--- 늙은 모래고래의 기믹(2026-12-04 S625 — 공방 design/weekboss.js의 gimmick.mod 'whale' · 설계 design/desertPlan.js DESERT_BOSSES · 9지역 은모래 사막 · 노말만)
+-- 늙은 모래고래의 기믹(2026-12-04 S625 — 공방 design/weekboss.js의 gimmick.mod 'whale' · 설계 design/desertPlan.js DESERT_BOSSES · 9지역 은모래 사막 · 하드는 2026-12-27 S866)
 --  사용자 2026-12-04: "160레벨에도 컨텐츠좀 더 쌓자 스토리에 어울리는 보스 만들고 160대에 보스 2마리정도 만들고 노말만 만들고 …" → "진행해"
 --  · 막히는 숨구멍(choke — 공통 기믹 · 못 풀면 거의 전멸): first초 뒤 · 그 뒤 every초마다(하던 패턴이 끝나 서 있을 때) 고래가 떠올라 숨이 막힌다(state "choke" — 패턴을 쓰지 않는다 ·
 --    그림 = 물줄기의 뿜는 장). 그동안 time초:
@@ -26,8 +26,8 @@ end
 
 function Whale.init(room, boss)
 	room.whaleBoss = true
-	local g = G(boss)
-	boss.whale = { chokeT = g.choke.first, choke = nil, stagger = 0 }
+	local C = GimKit.part(room, boss, "choke") -- (하드의 수는 gimmick.hard.choke가 덮는다 — 2026-12-27 S866)
+	boss.whale = { C = C, chokeT = C.first, choke = nil, stagger = 0 }
 end
 
 local trueHit = GimKit.trueHit
@@ -38,7 +38,7 @@ function Whale.onFloor(mob, h, up: number): boolean
 end
 
 local function startChoke(room, mob, events)
-	local C = G(mob).choke
+	local C = mob.whale.C
 	room:bossSpotsOff(mob)
 	mob.state, mob.t, mob.pat = "choke", 0, 0
 	mob.chain, mob.chainPat, mob.quick, mob.alt = nil, 0, 1, 0
@@ -54,14 +54,15 @@ function Whale.now(mob): { any }
 		return {}
 	end
 	return {
-		{ type = "gim", k = "choke", mob = mob.id, t = math.max(0, ch.t), need = ch.need, up = G(mob).choke.floor.up, again = true },
+		{ type = "gim", k = "choke", mob = mob.id, t = math.max(0, ch.t), need = ch.need, up = mob.whale.C.floor.up, again = true },
 		{ type = "gim", k = "gauge", mob = mob.id, n = math.max(0, ch.left / ch.need), t = math.max(0, ch.t), again = true },
 	}
 end
 
 -- 보스의 걸음 앞에서(Room:stepBoss): 숨이 막혀 있거나 휘청이면 true(패턴을 고르지 않는다)
 function Whale.boss(room, mob, heroes, dt: number, events): boolean
-	local C, w = G(mob).choke, mob.whale
+	local w = mob.whale
+	local C = w.C
 	-- ① 휘청(숨을 토했다)
 	if w.stagger > 0 then
 		w.stagger -= dt
@@ -126,7 +127,7 @@ function Whale.dmgIn(room, mob, dmg: number): number
 		return dmg
 	end
 	if w.stagger > 0 then
-		return math.max(1, math.floor(dmg * G(mob).choke.stagger.mul + 0.5))
+		return math.max(1, math.floor(dmg * w.C.stagger.mul + 0.5))
 	end
 	local ch = w.choke
 	if ch and dmg > 0 then

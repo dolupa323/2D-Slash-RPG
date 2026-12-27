@@ -20,11 +20,12 @@ function Cart.is(mob): boolean
 end
 
 -- 기믹의 졸개 자리(처음에는 없다 — state "gone" · away): 용암 거인의 심장과 같은 꼴(sim/lavagim.luau newAdd)
-local function newAdd(room, boss, kind: string)
+local function newAdd(room, boss, C)
+	local kind = C.kind
 	local def = COMBAT.mobs[kind]
 	-- (최대 체력은 처음부터 내보낼 때의 값 — 보스의 최대 체력은 방이 생긴 뒤 바뀌지 않는다. 2026-12-11 S722: 전에는 1로 두었다가 내보낼 때 바꿔,
 	--  화면은 방에 들어올 때 받은 최대 체력 1을 그대로 써서 이 졸개의 체력 띠가 한 번도 뜨지 않았다(mobsView — 체력 < 최대 체력일 때만))
-	local hp = math.max(1, math.floor(boss.maxHp * G(boss).carts.hp + 0.5)) -- (sendWave와 같은 셈)
+	local hp = math.max(1, math.floor(boss.maxHp * C.hp + 0.5)) -- (sendWave와 같은 셈)
 	local add = {
 		id = #room.mobs + 1, kind = kind, def = def, lv = boss.lv, homeX = boss.x, y = boss.y, a = boss.a, b = boss.b, x = boss.x, dir = 1,
 		state = "gone", t = 0, hp = hp, maxHp = hp, cd = 0, wait = 0, goal = boss.x, target = nil :: any, aggro = 0, struck = false, respawn = math.huge,
@@ -37,10 +38,10 @@ end
 
 function Cart.init(room, boss)
 	room.cartBoss = true
-	local g = G(boss)
-	boss.cart = { t = g.carts.first, armor = {}, crack = 0, wave = nil, adds = {} }
-	for _ = 1, #g.carts.from do
-		table.insert(boss.cart.adds, newAdd(room, boss, g.carts.kind))
+	local C = GimKit.part(room, boss, "carts") -- (하드의 수는 gimmick.hard.carts가 덮는다 — 2026-12-27 S866)
+	boss.cart = { C = C, t = C.first, armor = {}, crack = 0, wave = nil, adds = {} }
+	for _ = 1, #C.from do
+		table.insert(boss.cart.adds, newAdd(room, boss, C))
 	end
 end
 
@@ -50,7 +51,8 @@ end
 
 -- 한 판을 내보낸다: 양쪽 끝에서 하나씩
 local function sendWave(room, mob, events)
-	local C, c = G(mob).carts, mob.cart
+	local c = mob.cart
+	local C = c.C
 	local hp = math.max(1, math.floor(mob.maxHp * C.hp + 0.5))
 	local ids = {}
 	for i, add in c.adds do
@@ -100,7 +102,8 @@ end
 
 -- 받는 피해의 배(갑옷 겹 · 금)
 local function mul(mob): number
-	local C, c = G(mob).carts, mob.cart
+	local c = mob.cart
+	local C = c.C
 	local k = 1
 	for _ in c.armor do
 		k *= C.armor.mul
@@ -114,7 +117,8 @@ Cart.mul = mul
 
 -- 보스의 걸음 앞에서(Room:stepBoss): 패턴은 그대로 돈다(거상은 수레꾼과 함께 싸운다) — 늘 false
 function Cart.boss(room, mob, heroes, dt: number, events): boolean
-	local C, c = G(mob).carts, mob.cart
+	local c = mob.cart
+	local C = c.C
 	-- 갑옷 · 금의 시계
 	local n0 = #c.armor
 	for i = #c.armor, 1, -1 do
