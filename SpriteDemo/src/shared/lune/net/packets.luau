@@ -219,6 +219,7 @@ local packets = {
 	Elite = { Kind = "Event", Direction = "ServerToClient", Doc = "사냥터 정예가 나옴 { room(그 맵), mob(졸개 번호), kind, x · y(나온 자리 — 그 자리에 분홍 기운이 솟는다 · 높이 — 그 자리로 옮겨 그린다) } — 화면 위 가운데에 알림(2026-10-18)" },
 	Burst = { Kind = "Event", Direction = "ServerToClient", Doc = "폭탄병이 터짐 { mob, x, y }" },
 	Sums = { Kind = "Event", Direction = "ServerToClient", Doc = "리퍼의 소환수(2026-12-01): 누구, { [스킬] = 남은 초 } — 그 사람의 소환수를 이 표에 맞춘다(없는 것은 세우고 · 표에 없는 것은 거둔다)" },
+	Placed = { Kind = "Event", Direction = "ServerToClient", Doc = "방을 새로 그린 나에게: 다른 사람이 놓아 둔 오래 남는 것(치유의 샘 · 달의 요람 · 달의 성역 · 수정 수호령 · 저승문) — 누구, 스킬, x, y, 보는 쪽, 남은 초(2026-12-27 S871 world.luau World.sendPlaced · 화면 roomLink)" },
 	Crystal = { Kind = "Event", Direction = "ServerToClient", Doc = "무니의 달 수정 { add = { { id, owner, x, y, life } … }, gone = { id … } }" },
 	Dodge = { Kind = "Event", Direction = "ServerToClient", Doc = "내가 피했다(리븐의 날랜 몸)" },
 	Rekindle = { Kind = "Event", Direction = "ServerToClient", Doc = "재점화(살라맨더)가 쓰러질 피해를 버텼다: 영웅 번호, x, y — 방의 모두가 그 자리에 분홍 불기둥(pixelfx 그림 pfx_sl_rekindle)을 본다 · 나면 흔들림 · 반전 · 글(2026-11-03)" },

@@ -819,6 +819,87 @@ local function mnOriginSmash(g)
 	Origin.hitAll(g, MNO.last, { lift = 220, stop = 0.08 })
 end
 
+-- 수정 수호령 하나를 세운다 — 수호령: 떠 있는 수정이 따라다니며 빛을 쏜다. 하나만 둔다 — 다시 쓰면 가장 오래된 것을 거두고 새로 깨운다
+local function guardOn(g, life: number?)
+	-- 수호령 각성(4차 mn_guard2 — 2026-11-05 사용자 "무니 수호령스킬을 진화시키는데 수호령 외형은 계속 그대로라서 구분이안된다"): 둘까지(서버 room.luau의 guards와 같다 — 그 전 화면은 늘 하나만 그렸다) ·
+	--  각성한 수호령은 1.3배 · 둘레에 흰 빛 고리 · 도는 조각 넷(보통은 둘) · 둘째는 무니의 앞쪽 위에. 크기 · 고리 · 자리는 제가 정한 것
+	local tone = g.tone
+	local woke = g.sk("mn_guard2") > 0
+	local keep = if woke then 2 else 1
+	g.s.guards = g.s.guards or {}
+	local list = {}
+	for _, q in g.s.guards do
+		if not q.dead and q.t < q.life then
+			table.insert(list, q)
+		end
+	end
+	while #list >= keep do
+		table.remove(list, 1).dead = true
+	end
+	local slot = #list + 1 -- 1 = 등 뒤 · 2 = 앞쪽 위
+	g.fx.aura(g.x, g.y, tone, { r = if woke then 18 else 12, h = if woke then 40 else 30, rings = woke })
+	g.fx.hex(g.x - g.dir * 14, g.y - 26, if woke then 24 else 18, 5, tone, { squash = 1, back = false, life = 0.3 })
+	local guard = g.shot({
+		x = g.x,
+		y = g.y - 30,
+		life = life or 60, -- (life = 남은 초: 방을 새로 그린 사람에게 다시 그릴 때 — mooni.resume)
+		at = 1,
+		summon = "mn_guard",
+		update = function(p, dt)
+			local ox, oy = if slot == 2 then g.dir * 12 else -g.dir * 14, if slot == 2 then -44 else -31
+			p.x += (g.x + ox - p.x) * min(1, dt * 3)
+			p.y = g.y + oy + sin(p.t * 3 + slot) * 2
+			p.at += dt
+			if p.at > 2 then
+				local m = g.nearest(150, { from = p.x })
+				if m then
+					p.at = 0
+					g.fx.bolt(p.x, p.y, (m.aimX or m.x), m.y - m.h - 8, tone, { jag = 2, th = if woke then 3 else 2 })
+					g.fx.pop((m.aimX or m.x), m.y - m.h - 8, tone, { r = if woke then 7 else 5 })
+					g.hurt(m, 4, { proc = true })
+				end
+			end
+		end,
+		finish = function(p)
+			g.fx.shards(p.x, p.y, 6, tone, { kind = "tri", speed = 60, up = 30 })
+		end,
+		draw = function(ctx, p) -- Aseprite로 그린 수정 + 둘레를 도는 작은 조각(뒤쪽은 수정 뒤, 앞쪽은 수정 앞) · 각성 = 크게 · 흰 빛 고리 · 조각 넷
+			local by, grow = R(p.y), min(1, p.t * 5)
+			local sc = if woke then 1.3 else 1
+			local n = if woke then 4 else 2
+			if woke then -- 흰 빛 고리(수정 뒤 — 숨 쉬듯 밝아졌다 어두워진다)
+				local rr = 13 + sin(p.t * 4) * 1
+				ctx:style(tone.l)
+				for a = 0, 15 do
+					local an = a * 0.3927 + p.t * 0.8
+					ctx:rect(R(p.x + cos(an) * rr), by + 1 + R(sin(an) * rr * 0.6), 1, 1)
+				end
+			end
+			for _, front in { false, true } do
+				if front then
+					crystal(ctx, g.art.mn_cr, "spirit", p.x, by + R(10 * sc), { grow = grow, sc = sc })
+					if p.at > 1.7 then -- 쏘기 직전에 번쩍
+						ctx:style(tone.w)
+						ctx:rect(R(p.x) - 3, by, 7, 1)
+						ctx:rect(R(p.x), by - 3, 1, 7)
+					end
+				end
+				for i = 0, n - 1 do
+					local a = p.t * 3 + i * (6.2832 / n)
+					local sn = sin(a)
+					if (sn > 0) ~= front then
+						continue
+					end
+					local ox, oy = R(p.x + cos(a) * 9 * sc), by + 2 + R(sn * 3 * sc)
+					poly(ctx, { { ox, oy - 3 }, { ox + 2, oy }, { ox, oy + 3 }, { ox - 2, oy } }, if front then (if woke then tone.w else tone.l) else tone.d)
+				end
+			end
+		end,
+	})
+	table.insert(list, guard)
+	g.s.guards = list
+	g.s.guard = guard
+end
 local skills = {
 	{ id = "mn_spin", key = "Q", air = true, shot = 0.5, segs = { { clip = "spin", fps = 15, walk = 0.6, ev = { [6] = function(g) -- 한 번 크게 돈다: 몸 둘레의 겹 고리 · 수정 둘레에서도
 		g.fx.ring(g.x, g.y - 7, 8, 46, g.tone, { squash = 0.28, back = false, life = 0.28 })
@@ -913,85 +994,8 @@ local skills = {
 		ray(g)
 		moon(g, nil)
 	end } } } },
-	{ id = "mn_guard", key = "C", instant = true, shot = 2.4, cast = function(g) -- 수호령: 떠 있는 수정이 따라다니며 빛을 쏜다. 하나만 둔다 — 다시 쓰면 가장 오래된 것을 거두고 새로 깨운다
-		-- 수호령 각성(4차 mn_guard2 — 2026-11-05 사용자 "무니 수호령스킬을 진화시키는데 수호령 외형은 계속 그대로라서 구분이안된다"): 둘까지(서버 room.luau의 guards와 같다 — 그 전 화면은 늘 하나만 그렸다) ·
-		--  각성한 수호령은 1.3배 · 둘레에 흰 빛 고리 · 도는 조각 넷(보통은 둘) · 둘째는 무니의 앞쪽 위에. 크기 · 고리 · 자리는 제가 정한 것
-		local tone = g.tone
-		local woke = g.sk("mn_guard2") > 0
-		local keep = if woke then 2 else 1
-		g.s.guards = g.s.guards or {}
-		local list = {}
-		for _, q in g.s.guards do
-			if not q.dead and q.t < q.life then
-				table.insert(list, q)
-			end
-		end
-		while #list >= keep do
-			table.remove(list, 1).dead = true
-		end
-		local slot = #list + 1 -- 1 = 등 뒤 · 2 = 앞쪽 위
-		g.fx.aura(g.x, g.y, tone, { r = if woke then 18 else 12, h = if woke then 40 else 30, rings = woke })
-		g.fx.hex(g.x - g.dir * 14, g.y - 26, if woke then 24 else 18, 5, tone, { squash = 1, back = false, life = 0.3 })
-		local guard = g.shot({
-			x = g.x,
-			y = g.y - 30,
-			life = 60,
-			at = 1,
-			summon = "mn_guard",
-			update = function(p, dt)
-				local ox, oy = if slot == 2 then g.dir * 12 else -g.dir * 14, if slot == 2 then -44 else -31
-				p.x += (g.x + ox - p.x) * min(1, dt * 3)
-				p.y = g.y + oy + sin(p.t * 3 + slot) * 2
-				p.at += dt
-				if p.at > 2 then
-					local m = g.nearest(150, { from = p.x })
-					if m then
-						p.at = 0
-						g.fx.bolt(p.x, p.y, (m.aimX or m.x), m.y - m.h - 8, tone, { jag = 2, th = if woke then 3 else 2 })
-						g.fx.pop((m.aimX or m.x), m.y - m.h - 8, tone, { r = if woke then 7 else 5 })
-						g.hurt(m, 4, { proc = true })
-					end
-				end
-			end,
-			finish = function(p)
-				g.fx.shards(p.x, p.y, 6, tone, { kind = "tri", speed = 60, up = 30 })
-			end,
-			draw = function(ctx, p) -- Aseprite로 그린 수정 + 둘레를 도는 작은 조각(뒤쪽은 수정 뒤, 앞쪽은 수정 앞) · 각성 = 크게 · 흰 빛 고리 · 조각 넷
-				local by, grow = R(p.y), min(1, p.t * 5)
-				local sc = if woke then 1.3 else 1
-				local n = if woke then 4 else 2
-				if woke then -- 흰 빛 고리(수정 뒤 — 숨 쉬듯 밝아졌다 어두워진다)
-					local rr = 13 + sin(p.t * 4) * 1
-					ctx:style(tone.l)
-					for a = 0, 15 do
-						local an = a * 0.3927 + p.t * 0.8
-						ctx:rect(R(p.x + cos(an) * rr), by + 1 + R(sin(an) * rr * 0.6), 1, 1)
-					end
-				end
-				for _, front in { false, true } do
-					if front then
-						crystal(ctx, g.art.mn_cr, "spirit", p.x, by + R(10 * sc), { grow = grow, sc = sc })
-						if p.at > 1.7 then -- 쏘기 직전에 번쩍
-							ctx:style(tone.w)
-							ctx:rect(R(p.x) - 3, by, 7, 1)
-							ctx:rect(R(p.x), by - 3, 1, 7)
-						end
-					end
-					for i = 0, n - 1 do
-						local a = p.t * 3 + i * (6.2832 / n)
-						local sn = sin(a)
-						if (sn > 0) ~= front then
-							continue
-						end
-						local ox, oy = R(p.x + cos(a) * 9 * sc), by + 2 + R(sn * 3 * sc)
-						poly(ctx, { { ox, oy - 3 }, { ox + 2, oy }, { ox, oy + 3 }, { ox - 2, oy } }, if front then (if woke then tone.w else tone.l) else tone.d)
-					end
-				end
-			end,
-		})
-		table.insert(list, guard)
-		g.s.guards = list
-		g.s.guard = guard
+	{ id = "mn_guard", key = "C", instant = true, shot = 2.4, cast = function(g)
+		guardOn(g)
 	end },
 	buff("mn_bless", "2"),
 	{ id = "mn_wall", key = "5", instant = true, shot = 0.9, cast = function(g) -- 수정이 차례로 솟고 돔이 닫힌다
@@ -1114,6 +1118,23 @@ table.insert(skills, { id = "mn_origin", key = "L", shot = 2.6, segs = { { clip 
 -- ===== 「가호」(힐러)의 얼굴(2026-11-20 — 공방 js/lune/kits/mooni.js의 A · design/jobs.js의 faces.grace) =====
 --  같은 키 · 따로 된 이름표(<이름표>_g): 공격 넷(사냥기 — 빛의 공격 · 「검」 사냥기의 60%) · 치유 넷(손길 · 달빛 치유 · 빛줄기 · 세례) · 버프 넷(고취 · 기도 · 요람 · 장막) · 설치 하나(치유의 샘).
 --  세기 · 누가 차는가는 서버가 정한다(g.heal — 설계 CASTRULE.heal의 그 이름표 · 버프는 BUFFS). 그림 = VFX 모음의 것을 무니의 색으로(공방 tools/build_lune_mooni_grace_fx.mjs → mg_*)
+-- 오래 서 있는 것(치유의 샘 · 달의 요람): 처음 놓을 때(life = 20초)와, 방을 새로 그린 사람에게 남은 만큼 다시 그릴 때(아래 mooni.resume) 같은 그림
+local function springAt(g, x: number, y: number, life: number)
+	local tone = g.tone
+	g.shot({ x = x, y = y, life = life, back = true, acc = 0, update = function(p, dt)
+		p.acc += dt or 0
+		if p.acc >= 2 then
+			p.acc -= 2
+			g.fx.rise(p.x, p.y, 5, tone, { w = 20, life = 0.8 })
+		end
+	end, draw = function(ctx, p)
+		local h = min(15, p.t * 80) * min(1, (p.life - p.t) * 3)
+		drawCrystal(ctx, p.x, p.y, 8, h, tone, false)
+	end })
+end
+local function cradleAt(g, x: number, y: number, life: number)
+	g.play("mg_cradle", "play", x, y, 1, { loop = life, back = true, fade = math.min(1, 1 / life) }) -- (사라지는 1초 — 20초면 0.05)
+end
 local GRACE = {
 	-- 달빛 구슬(1차 사냥기): 빛 구슬 하나가 천천히 날아가며 적을 꿰뚫어 친다
 	{ id = "mn_spin_g", key = "Q", air = true, shot = 0.55, segs = { { clip = "heal", from = 4, fps = 22, walk = 0.6, moveOut = true, ev = { [10] = function(g)
@@ -1145,16 +1166,7 @@ local GRACE = {
 		local y = g.settleY(x, g.y) -- 뛰는 동안 놓아도 발밑의 땅에 선다(2026-12-13 S743 — 전에는 그 높이에 20초 떠 있었다)
 		g.fx.hex(x, y, 4, 26, tone, { squash = 0.35 })
 		g.fx.rise(x, y, 8, tone, { w = 24, life = 0.9 })
-		g.shot({ x = x, y = y, life = 20, back = true, acc = 0, update = function(p, dt)
-			p.acc += dt or 0
-			if p.acc >= 2 then
-				p.acc -= 2
-				g.fx.rise(p.x, p.y, 5, tone, { w = 20, life = 0.8 })
-			end
-		end, draw = function(ctx, p)
-			local h = min(15, p.t * 80) * min(1, (p.life - p.t) * 3)
-			drawCrystal(ctx, p.x, p.y, 8, h, tone, false)
-		end })
+		springAt(g, x, y, 20)
 	end },
 	-- 달빛 치유(2차 — 치유): 나와 가까운 파티원 모두 · 다시 쓰기 8초
 	{ id = "mn_heal_g", key = "X", shot = 0.75, segs = { { clip = "heal", from = 6, fps = 24, moveOut = true, ev = { [10] = function(g)
@@ -1185,7 +1197,7 @@ local GRACE = {
 	end },
 	-- 달의 요람(달의 성역의 가호 쪽 — 버프): 같은 원 — 원 안에서 받는 피해 − · 1초마다 회복(땅의 밝은 띠와 솟는 빛 기둥이 20초 동안)
 	{ id = "mn_sanct_g", key = "3", instant = true, shot = 1.2, cast = function(g)
-		g.play("mg_cradle", "play", g.x, g.y, 1, { loop = 20, back = true, fade = 0.05 })
+		cradleAt(g, g.x, g.y, 20)
 		g.fx.rise(g.x, g.y, 18, g.tone, { w = 180, life = 1.1 })
 		g.fx.beam(g.x, g.y, 18, 150, g.tone, { life = 0.4 })
 	end },
@@ -1363,4 +1375,16 @@ local mooni = {
 	skills = skills,
 }
 
+-- 오래 남는 것을 남은 초만큼 다시 그린다(2026-12-27 S871 — 사용자 "또이런거 없어? 화면은안그려주고 서버만보내는"): 되살아나거나 늦게 들어와 방을 새로 그린 사람에게
+--  서버가 알려 준다(world.luau World.sendPlaced → roomLink의 "Placed"). 그 전에는 파티원의 샘 · 요람이 그 사람 화면에만 없어, 서 있으면 차는 자리를 몰랐다
+mooni.resume = {
+	mn_plant_g = springAt,
+	mn_sanct_g = cradleAt,
+	mn_sanct = function(g, x: number, y: number)
+		g.s.sanct = { x = x, y = y } -- (그리는 것은 걸린 버프를 본다 — drawBack · draw)
+	end,
+	mn_guard = function(g, _x: number, _y: number, left: number)
+		guardOn(g, left)
+	end,
+}
 return mooni

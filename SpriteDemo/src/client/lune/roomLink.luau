@@ -112,7 +112,24 @@ function Ops.bind(Net, d)
 			state.cast:setBuffs(state.cast:actor(id, o.class, false), list)
 		end
 	end)
+	-- 방을 새로 그린 나에게 온 것: 다른 사람이 놓아 둔 오래 남는 것(2026-12-27 S871). 새로 그린 뒤 「Act」로 이미 본 것이면 겹쳐 그리지 않는다
+	Net.OnClient("Placed", function(id, skillId, x, y, dir, left)
+		local o = state.others and state.others.list[id]
+		if not (o and state.cast and ViewOpts.fx) or (state.cast.acted and state.cast.acted[tostring(id) .. ":" .. tostring(skillId)]) then
+			return
+		end
+		local a = state.cast:actor(id, o.class, false)
+		local again = a.kit and a.kit.resume and a.kit.resume[skillId]
+		if again and typeof(left) == "number" and left > 0.2 then
+			a.x, a.y, a.dir = o.x or x, o.y or y, dir
+			again(a.g, x, y, left)
+		end
+	end)
 	Net.OnClient("Act", function(id, skillId, seg, x, y, dir, lv, hot, mode) -- hot = 살라맨더의 강화판으로 쓴 판(2026-11-04) · mode = 사출기의 모습(0 · 1 켬 · 2 끔 — 2026-11-19)
+		if state.cast then
+			state.cast.acted = state.cast.acted or {}
+			state.cast.acted[tostring(id) .. ":" .. tostring(skillId)] = true -- (위 "Placed")
+		end
 		-- 그 사람의 사출기(무니의 모드): 킷이 g.toggle · g.sk(사출기)로 갈라 그린다 — 「달빛 세례」(가호)와 레이저(검)가 다른 사람의 화면에서도 맞게
 		if typeof(mode) == "number" and state.cast and ViewOpts.fx then
 			local o = state.others and state.others.list[id]

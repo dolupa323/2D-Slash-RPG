@@ -147,6 +147,11 @@ end
 -- 지금 모습(그 방에서 쓰러졌다가 다시 일어나 화면을 새로 그린 사람에게 — world.luau World.sendGim · 2026-12-26 S863). again = 소리 · 큰 말 없이 모습만
 function Clock.now(mob): { any }
 	local c = mob.clock
+	if c and c.rw then
+		-- 거꾸로 도는 바늘의 예고(2026-12-27 S871 — 빠져 있었다: 되살아난 사람은 자명종 자리도 남은 초도 못 본 채 되감기고 터졌다)
+		local R = G(mob).rewind
+		return { { type = "gim", k = "rewind", mob = mob.id, t = math.max(0, R.tell - c.rw.t), lag = R.lag, spots = c.rw.spots, r = R.r, again = true } }
+	end
 	if not c or not c.hide then
 		return {}
 	end

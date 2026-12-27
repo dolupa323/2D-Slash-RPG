@@ -100,6 +100,24 @@ function Ops.bind(Net, outside)
 		World.enterWeekly(going, b, mode, practice == true)
 		return reply(true)
 	end), World.session))
+	-- 보스에 들어가는 순간 스킬의 쿨타임이 모두 돌아와 있다(2026-12-27 S871 사용자 "보스 실패해서 나온다음에 다시 재시도할때 굳이 밖에서 스킬쿨타임 다 기자리고 들어가야해 …
+	--  그냥 보스 들어가면 다 쿨타임 돌아있는상태이면 안되는거야?"). 노말 · 하드 · 연습 모두(파티원도 저마다). 각성기도 — 보스마다 한 번이라 새 싸움에서 다시 한 번.
+	--  버프 · 게이지 · 물약 대기는 그대로. 용암 거인의 다음 방으로 넘어갈 때(rewardRoom toStage)는 같은 싸움이라 풀지 않는다 · 길드 보스는 기록을 재는 곳이라 그대로(world.luau DojoCd와 같은 까닭)
+	function World.freshSkills(s)
+		local h = s.hero
+		if not h then
+			return
+		end
+		require(lune.sim.awaken).release(h, nil, World.now) -- (방금 진 싸움의 각성기 잠금이 아직 안 풀렸을 수 있다 — 1초마다 본다)
+		for id in h.cds do
+			fire("Cool", s.player, id, 0)
+		end
+		for id in s.cds or {} do
+			fire("Cool", s.player, id, 0)
+		end
+		table.clear(h.cds)
+		s.cds = nil
+	end
 	-- 그 사람들을 그 보스의 새 방(<방>#wn번호)으로(문 앞의 「입장」 · 파티 찾기의 「출발」 — 2026-11-05 떼어 냄)
 	function World.enterWeekly(going, b, mode: string, practice: boolean?): string
 		local Weekly = require(lune.sim.weekly) -- (지역 이름의 한도 — 여기서 부른다)
@@ -109,6 +127,7 @@ function Ops.bind(Net, outside)
 		local sc = SCENES.scenes[key]
 		local group = {}
 		for i, ms in going do
+			World.freshSkills(ms)
 			if practice then
 				Weekly.practiceUse(ms.hero.rift, os.time()) -- 들어간 사람마다 오늘의 연습 하나
 				ms.dirty = true

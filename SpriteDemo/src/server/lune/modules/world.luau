@@ -657,6 +657,7 @@ local function arrived(s)
 			sendBuffs(s)
 			World.sendSums(s) -- 데리고 온 소환수(리퍼 — 2026-12-01)
 			World.sendGim(s) -- 도는 중인 보스 기믹의 지금 모습(2026-12-26 S861)
+			World.sendPlaced(s) -- 다른 사람이 놓아 둔 오래 남는 것(2026-12-27 S871)
 			for _, other in inRoom(s.scene) do
 				if other ~= s and other.hero then
 					if other.hero.class == "reaper" then
@@ -680,6 +681,34 @@ function World.sendGim(s)
 			for _, e in require(lune.sim.gimNow).list(room, mob) do -- (모든 보스 · 바닥에 놓아둔 것까지 — 2026-12-27 S870)
 				fire("Gim", s.player, e)
 			end
+		end
+	end
+end
+
+-- 다른 사람이 놓아 둔 오래 남는 것을 막 화면이 열린 사람에게(2026-12-27 S871 — 사용자 "또이런거 없어? 화면은안그려주고 서버만보내는 버그현상?"):
+--  치유의 샘(20초) · 수정 수호령(60초) · 저승문(10초) = 방의 placed · 달의 요람 · 달의 성역(20초) = 건 사람의 버프와 그 자리. 놓는 순간 한 번만 알리는 것이라,
+--  되살아나거나 늦게 들어온 사람의 화면에는 없었다 — 서버는 샘 · 요람 안에서 계속 채워 주는데 어디 서야 하는지 보이지 않았다
+function World.sendPlaced(s)
+	local room = s.scene and rooms[s.scene]
+	if not room then
+		return
+	end
+	local who = {}
+	for _, other in inRoom(s.scene) do
+		if other ~= s and other.hero then
+			who[other.hero] = true
+			for _, id in { "mn_sanct", "mn_sanct_g" } do
+				local b = other.hero.buffs and other.hero.buffs[id]
+				if b and not b.by and b.x and b.y and b.t > 0 and other.hero.class == "mooni" then
+					fire("Placed", s.player, other.hero.id, id, b.x, b.y, other.hero.dir, b.t)
+				end
+			end
+		end
+	end
+	for _, p in room.placed or {} do
+		local kind = p.def.kind
+		if who[p.owner] and (kind == "spring" or kind == "follow" or kind == "field") and p.till > room.time then
+			fire("Placed", s.player, p.owner.id, p.skill, p.x, p.y, p.owner.dir, p.till - room.time)
 		end
 	end
 end

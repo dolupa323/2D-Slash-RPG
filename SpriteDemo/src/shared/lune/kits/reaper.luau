@@ -802,6 +802,38 @@ local function rpOriginSweep(g)
 	end)
 end
 
+-- 저승문이 열려 있는 동안(life초 — 처음 열 때 10 · 방을 새로 그린 사람에게는 남은 만큼: 아래 reaper.resume)
+local function openGate(g, x: number, y: number, life: number)
+	local tone = g.tone
+	g.s.gate = g.shot({
+		x = x,
+		y = y,
+		life = life,
+		back = true,
+		tick = 0.5,
+		w = 70,
+		h = 40,
+		dmg = 2,
+		o = { proc = true },
+		update = function(p, dt)
+			for _, m in g.mobs() do
+				if not m.boss and m.bind <= 0 and abs((m.aimX or m.x) - p.x) < 120 and abs((m.aimX or m.x) - p.x) > 4 then
+					g.drag(m, (m.aimX or m.x) + (if p.x > (m.aimX or m.x) then 1 else -1) * 46 * dt)
+				end
+			end
+		end,
+		finish = function(p) -- 닫힐 때: 한 점으로 오므라들었다가 별빛으로 터진다
+			local cy = p.y - 31
+			g.fx.add(0.22, function(ctx, k)
+				poly(ctx, starPts(p.x, cy, 22 * (1 - k), k * 1.2), if k < 0.4 then tone.w else tone.l)
+			end)
+			g.fx.shards(p.x, cy, 14, tone, { kind = "mix", speed = 120, up = 30 })
+		end,
+		draw = function(ctx, p)
+			drawGate(ctx, p, tone)
+		end,
+	})
+end
 local skills = {
 	{ id = "rp_double", key = "Q", shot = 0.5, segs = { { clip = "dslash", fps = 20, ev = {
 		[3] = function(g)
@@ -1009,34 +1041,7 @@ local more = {
 		g.fx.cut(x, y - 31, 56, 90, tone, { th = 4, life = 0.3 }) -- 낫으로 허공을 가른다
 		g.fx.shards(x, y - 31, 10, tone, { kind = "tri", speed = 90, up = 20 })
 		g.shake(2, 0.15)
-		g.s.gate = g.shot({
-			x = x,
-			y = y,
-			life = 10,
-			back = true,
-			tick = 0.5,
-			w = 70,
-			h = 40,
-			dmg = 2,
-			o = { proc = true },
-			update = function(p, dt)
-				for _, m in g.mobs() do
-					if not m.boss and m.bind <= 0 and abs((m.aimX or m.x) - p.x) < 120 and abs((m.aimX or m.x) - p.x) > 4 then
-						g.drag(m, (m.aimX or m.x) + (if p.x > (m.aimX or m.x) then 1 else -1) * 46 * dt)
-					end
-				end
-			end,
-			finish = function(p) -- 닫힐 때: 한 점으로 오므라들었다가 별빛으로 터진다
-				local cy = p.y - 31
-				g.fx.add(0.22, function(ctx, k)
-					poly(ctx, starPts(p.x, cy, 22 * (1 - k), k * 1.2), if k < 0.4 then tone.w else tone.l)
-				end)
-				g.fx.shards(p.x, cy, 14, tone, { kind = "mix", speed = 120, up = 30 })
-			end,
-			draw = function(ctx, p)
-				drawGate(ctx, p, tone)
-			end,
-		})
+		openGate(g, x, y, 10)
 	end } } } },
 	{ id = "rp_wisp", key = "T" }, -- 사출기 = 「지목」(2026-12-01): 켜면 소환수 모두가 리퍼가 마지막으로 친 적을 먼저 · 끄면 산개(서버 sim/room.luau Room:roamPick)
 	dash("rp_dash", "dash", 11, 250, 125),
@@ -1145,4 +1150,5 @@ local reaper = {
 	skills = skills,
 }
 
+reaper.resume = { rp_gate = openGate } -- (2026-12-27 S871 — kits/mooni.luau의 resume와 같다)
 return reaper
