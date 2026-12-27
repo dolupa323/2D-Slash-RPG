@@ -207,7 +207,7 @@ function SandView.event(sv, e)
 			bv:sound("bs_blacktail_g_flood") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_slam)
 		end
 	elseif k == "mark" then
-		sv.mark = { hero = e.hero, t = e.t or 4, till = os.clock() + (e.t or 4), r = e.r or 40 }
+		sv.mark = { hero = e.hero, t = e.T or e.t or 4, till = os.clock() + (e.t or 4), r = e.r or 40 }
 		if isMe(sv, e.hero) then
 			say(sv, "markIn", x, y - hOf(m) - 30)
 		end

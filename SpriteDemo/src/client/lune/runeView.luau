@@ -284,12 +284,15 @@ function RuneView.closePrompt()
 	end
 end
 
-local function answer()
+local function answer(now: boolean?)
 	if not prompt or prompt.sent then
 		return
 	end
 	prompt.sent = true
 	local keys = table.clone(prompt.keys)
+	if now then
+		RuneView.closePrompt() -- 틀렸다: 서버의 대답을 기다리지 않고 바로 닫는다
+	end
 	task.spawn(function()
 		local ok, res = pcall(Net.Invoke, "Rune", "answer", keys)
 		RuneView.closePrompt()
@@ -303,7 +306,7 @@ local function answer()
 				hooks.banner(Format.fill(W.done, { p = floor(R.buff.xp * 100 + 0.5), m = floor(R.buff.time / 60 + 0.5) }), nil)
 			end
 		elseif (res.result == "wrong" or res.result == "late") and body and hooks.float then
-			hooks.float(Format.fill(if res.result == "wrong" then W.wrong else W.late, { s = res.retry or R.retry }), body.x, body.y - 46, Color3.fromRGB(255, 126, 162))
+			hooks.float(Format.fill(if res.result == "wrong" then W.wrong else W.late, { s = res.retry or R.retry }), body.x, body.y - 46, C.text) -- (빨강 계열이던 글 — 2026-12-27 S870)
 		end
 	end)
 end
@@ -317,10 +320,14 @@ local function press(dir: string)
 		return
 	end
 	prompt.keys[n] = dir
+	-- 틀린 화살표를 누르면 그 자리에서 끝난다(2026-12-27 S870 사용자 "룬 틀렸을때 빨간색으로 표시하지말고 바로 끝나는걸로해"): 전에는 그 칸이 빨갛게 되고 남은 화살표를 마저 눌러야 판이 닫혔다
+	if prompt.arrows[n] ~= dir then
+		answer(true)
+		return
+	end
 	local slot = prompt.slots[n]
 	if slot then
-		local good = prompt.arrows[n] == dir
-		slot.fill.BackgroundColor3 = if good then C.accent else C.red
+		slot.fill.BackgroundColor3 = C.accent
 	end
 	if n >= #prompt.arrows then
 		answer()
@@ -340,7 +347,7 @@ function RuneView.listen()
 	end)
 end
 
--- 판: 「룬 해방」 · 「화살표를 차례대로 누르세요」 · 화살표 넷(칸 — 누르면 민트 · 틀리면 빨강) · 남은 시간 띠 · 아래에 누를 수 있는 화살표 단추 넷(폰)
+-- 판: 「룬 해방」 · 「화살표를 차례대로 누르세요」 · 화살표 넷(칸 — 누르면 민트 · 틀리면 판이 바로 닫힌다) · 남은 시간 띠 · 아래에 누를 수 있는 화살표 단추 넷(폰)
 local function openPrompt(arrows, time: number)
 	RuneView.closePrompt()
 	pcall(function() -- 키 설정 창이 열려 있으면 닫는다(둘이 같은 키 가로채기를 쓴다 — 줄을 누르면 룬의 화살표가 먹지 않았다 · 2026-11-19 검토 ③)
@@ -404,7 +411,7 @@ function RuneView.tryStart(x: number, y: number): boolean
 				elseif res.why == "wait" then Format.fill(W.wrong, { s = math.ceil(res.retryLeft or R.retry) })
 				else nil
 			if text then
-				hooks.float(text, body.x, body.y - 46, Color3.fromRGB(255, 126, 162))
+				hooks.float(text, body.x, body.y - 46, if res.why == "wait" then C.text else Color3.fromRGB(255, 126, 162))
 			end
 		end
 	end)

@@ -69,6 +69,16 @@ local function clearBrand(mob, events)
 	end
 end
 
+-- 지금 모습(방에서 되살아나 화면을 새로 그린 사람에게 — sim/gimNow.luau · 2026-12-27 S870): 붉은 낙인이 붙은 사람. 뿌리 다시 감기는 걸음마다 다시 보내서 저절로 이어진다
+function Root.now(mob, room): { any }
+	local m = mob.root.brand
+	if not m then
+		return {}
+	end
+	local R = part(room, mob, "brand")
+	return { { type = "gim", k = "brand", mob = mob.id, hero = m.id, t = math.max(0, m.t), T = R.time, r = R.r } }
+end
+
 local function startBind(room, mob, heroes, events)
 	local g, s = G(mob), mob.root
 	local B = part(room, mob, "bind")

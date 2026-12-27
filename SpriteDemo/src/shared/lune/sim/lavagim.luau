@@ -735,5 +735,33 @@ function Gim.spawnTime(mob): number
 	return (S and S[mob.ph or 1]) or 0.8
 end
 
+-- 지금 모습(방에서 되살아나 화면을 새로 그린 사람에게 — sim/gimNow.luau · 2026-12-27 S870): 대분화의 혹과 남은 초 · 끓는 바닥(예고 · 끓는 중) · 드러난 심장 · 움켜쥐기의 표시.
+--  전에는 하나도 다시 보내지 않아, 되살아난 사람은 「대분화까지 n초」가 보이지 않은 채 모두 쓰러졌다
+function Gim.now(mob): { any }
+	local g, G, out = mob.lava, GM(mob), {}
+	if g.vents then
+		local list = {}
+		for _, add in g.vents.adds do
+			if not add.away and add.state ~= "dead" and add.state ~= "gone" then
+				table.insert(list, { id = add.id, x = add.x, y = add.y, hp = add.maxHp })
+			end
+		end
+		say(out, mob, "vents", { n = g.ventN, t = math.max(0, g.vents.t), list = list })
+	end
+	if g.flood > 0 then
+		say(out, mob, "flood", { t = g.flood })
+	elseif mob.state == "boil" then
+		say(out, mob, "boil", { t = math.max(0, G.flood.tell - mob.t), T = G.flood.tell })
+	end
+	if g.heart and g.heart.st ~= "rise" then
+		say(out, mob, "heart", { t = g.heart.life, hp = g.heartAdd.maxHp, add = g.heartAdd.id })
+	end
+	local p = mob.def.story.patterns[mob.pat]
+	if mob.state == "tell" and p and p.grab and g.grabAim and p.tell > mob.t then
+		say(out, mob, "grabMark", { hero = g.grabAim, t = p.tell - mob.t })
+	end
+	return out
+end
+
 Gim.cancel = cancel
 return Gim

@@ -190,6 +190,24 @@ local function smokeEnd(room, mob, found: boolean, heroes, events)
 	end
 end
 
+-- 지금 모습(방에서 되살아나 화면을 새로 그린 사람에게 — sim/gimNow.luau · 2026-12-27 S870): 남은 단지 · 연막(진짜의 발밑 불티) · 바닥의 되찾은 불씨 · 날아가는 갈고리. 바닥의 폭탄과 가짜는 졸개라 방의 몬스터로 이미 보인다
+function Gim.now(mob, room): { any }
+	local g, G, out = mob.gim, mob.def.story.gimmick, {}
+	table.insert(out, { type = "gim", k = "jars", mob = mob.id, jars = g.jars, smoke = g.smoke ~= nil })
+	if g.smoke then
+		table.insert(out, { type = "gim", k = "smoke", mob = mob.id, t = math.max(0.1, G.decoy.time - g.smoke.t), x = mob.x })
+	end
+	for _, e in room.embers or {} do
+		table.insert(out, { type = "gim", k = "emberNow", mob = mob.id, ember = e.id, x = e.x, y = e.y })
+	end
+	for _, k in room.hooks or {} do
+		if k.mob == mob and k.left > 0 then
+			table.insert(out, { type = "gim", k = "hook", mob = mob.id, id = k.id, x = k.x, y = mob.y - k.def.at, dir = k.dir, speed = k.def.speed, range = k.left })
+		end
+	end
+	return out
+end
+
 -- 보스의 한 걸음 앞에서: 휘청 · 다시 채우기 · 연막이 이끌면 true(그 걸음은 여기서 끝)
 function Gim.boss(room, mob, heroes, dt: number, events): boolean
 	local g = mob.gim

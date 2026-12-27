@@ -176,7 +176,9 @@ function LavaView.event(lv, e)
 		lv.vents = { list = e.list or {}, t = e.t or 20, at = now }
 		for _, v in lv.vents.list do
 			v.hp = v.hp or 1 -- (혹의 체력 — 서버가 세울 때 정해 함께 보낸다)
-			burst(bv, v.x, v.y - 8, 6, 0.8)
+			if not e.again then -- (again = 되살아난 나에게 다시 온 것: 모습만 — S870)
+				burst(bv, v.x, v.y - 8, 6, 0.8)
+			end
 		end
 		ctx.float(W.vents or "", bx, fy - 170)
 	elseif k == "pop" then
@@ -208,12 +210,15 @@ function LavaView.event(lv, e)
 		end
 		bv.shake(6, 0.8)
 	elseif k == "boil" then
-		lv.boilAt, lv.boilT = now, e.t or 3
+		lv.boilT = e.T or e.t or 3
+		lv.boilAt = now - (lv.boilT - (e.t or 3))
 		ctx.float(W.flood or "", bx, fy - 170)
 	elseif k == "flood" then
 		lv.boilAt = nil
 		lv.floodTill = now + (e.t or 6)
-		bv.shake(2, 0.3)
+		if not e.again then
+			bv.shake(2, 0.3)
+		end
 	elseif k == "floodEnd" then
 		lv.floodTill = 0
 	elseif k == "grabMark" then
@@ -265,7 +270,9 @@ function LavaView.event(lv, e)
 	elseif k == "heart" then
 		ctx.float(W.heart or "", bx, fy - 150)
 		lv.heart = { id = e.add, hp = e.hp }
-		bv.shake(3, 0.4)
+		if not e.again then
+			bv.shake(3, 0.4)
+		end
 	elseif k == "hop" then
 		lv.heart = lv.heart or {}
 		lv.heart.id = e.add

@@ -31,6 +31,11 @@ function Ops.bind(Net, d)
 		-- 넷째 보스전 「용암 거인」(2026-11-04 — sim/lavagim.luau): 혹 · 끓는 바닥 · 움켜쥐기 · 사람마다의 자리 · 심장(lavaView.luau)
 		local lead = state.boss.list[1]
 		local LG = lead and lead.m.def.story and lead.m.def.story.gimmick
+		-- 되살아난 나에게 다시 온 것: 그 보스가 바닥에 놓아둔 것(박힌 수정 · 곧 터질 자리 · 날아가는 물결 — 모든 보스 · sim/gimNow.luau · 2026-12-27 S870)
+		if e.k == "hazards" then
+			state.boss:resume(e)
+			return
+		end
 		if LG and LG.mod == "lava" then
 			local LV = require(script.Parent.lavaView)
 			if not state.lava or state.lava.bv ~= state.boss then

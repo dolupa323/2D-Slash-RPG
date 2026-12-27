@@ -301,6 +301,30 @@ local function stepLock(room, b, heroes, dt: number, events)
 	end
 end
 
+-- 지금 모습(방에서 되살아나 화면을 새로 그린 사람에게 — sim/gimNow.luau · 2026-12-27 S870): 홀로 남은 쪽의 시계 · 잠그는 몫 · 잠긴 수문장 · 맞부딪히는 물막이
+function Twin.now(mob, room): { any }
+	local out = {}
+	if mob.alone and mob.aloneOf then
+		local g = G(mob)
+		table.insert(out, { type = "gim", k = "alone", mob = mob.id, down = mob.aloneOf.id, t = math.max(0, mob.alone), T = g.revive })
+		if g.lock and (mob.aloneOf.lock or 0) > 0 then
+			table.insert(out, { type = "gim", k = "lock", mob = mob.aloneOf.id, p = math.clamp(mob.aloneOf.lock / g.lock.need, 0, 1) })
+		end
+	elseif mob.solo then
+		local mate = Twin.mate(room, mob)
+		if mate and mate.locked then
+			table.insert(out, { type = "gim", k = "locked", mob = mate.id, by = mob.id })
+		end
+	end
+	local c = room.clash
+	local a, b = pair(room)
+	if c and c.st ~= "wait" and a == mob and b then -- (둘이 함께 하는 것이라 왼쪽 수문장 때 한 번만)
+		local g = G(a).clash
+		table.insert(out, { type = "gim", k = "clash", mob = a.id, mate = b.id, phase = c.st, t = if c.st == "back" then c.t + g.tell else c.t, l = if c.st == "back" then a.a else a.x, r = if c.st == "back" then b.b else b.x })
+	end
+	return out
+end
+
 -- 매 걸음(Room:step): 맞부딪히기 · 남은 쪽의 시계 · 수문 잠그기 · 다 되면 쓰러진 짝을 일으킨다
 function Twin.tick(room, heroes, dt: number, events)
 	if room.weekly and room.weekly.state ~= "fight" then

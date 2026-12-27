@@ -677,12 +677,8 @@ function World.sendGim(s)
 	local room = s.scene and rooms[s.scene]
 	for _, mob in (room and room.bosses) or {} do
 		if not mob.away and mob.state ~= "dead" and mob.state ~= "gone" then
-			for part, file in { frost = "frostgim", whale = "whalegim", heads = "headsgim", clock = "clockgim", cart = "cartgim", seal = "sealgim" } do
-				if mob[part] then
-					for _, e in require(lune.sim[file]).now(mob) do
-						fire("Gim", s.player, e)
-					end
-				end
+			for _, e in require(lune.sim.gimNow).list(room, mob) do -- (모든 보스 · 바닥에 놓아둔 것까지 — 2026-12-27 S870)
+				fire("Gim", s.player, e)
 			end
 		end
 	end

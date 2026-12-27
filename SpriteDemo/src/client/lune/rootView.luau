@@ -218,7 +218,7 @@ function RootView.event(sv, e)
 			bv:sound("bs_blackhorn_g_cry") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_slam)
 		end
 	elseif k == "brand" then
-		sv.brand = { hero = e.hero, t = e.t or 5, till = os.clock() + (e.t or 5), r = e.r or 48 }
+		sv.brand = { hero = e.hero, t = e.T or e.t or 5, till = os.clock() + (e.t or 5), r = e.r or 48 }
 		say(sv, "brandIn", x, y - hOf(m) - 30)
 	elseif k == "burst" then
 		sv.brand = nil

@@ -122,6 +122,30 @@ function ThiefView.new(bv, ctx)
 	return tv
 end
 
+-- 바닥에 남은 「되찾은 불씨」: 줍거나 사라질 때까지 일렁인다(단지가 깨질 때 · 되살아난 나에게 다시 올 때)
+local function putEmber(tv, e)
+	local bv, fx = tv.bv, tv.bv.fx
+	local em = { id = e.ember, x = e.x, y = e.y, live = true, t = 0 }
+	tv.embers[e.ember] = em
+	local who = whoOf(bv)
+	em.rec = who and fx.sprite(who, "fx_ember", e.x, e.y, 1, { loop = 20, back = true }) -- 바닥의 되찾은 불씨(그림 fx_ember를 돌려 튼다 — 주우면 끝낸다)
+	fx.add(20, function(c, q)
+		if em.rec then
+			return
+		end
+		if not em.live then
+			return
+		end
+		em.t += 1 / 60
+		local b = sin(em.t * 4) * 1.5
+		c:alpha(0.35)
+		disc(c, em.x, em.y - 7 + b, 7, PINK.n)
+		c:alpha(1)
+		poly(c, { { em.x - 4, em.y - 3 + b }, { em.x, em.y - 14 + b - sin(em.t * 9) }, { em.x + 4, em.y - 3 + b } }, PINK.n)
+		poly(c, { { em.x - 2, em.y - 3 + b }, { em.x, em.y - 9 + b }, { em.x + 2, em.y - 3 + b } }, PINK.w)
+	end)
+end
+
 -- ctx = { me = 내 캐릭터의 번호 · float(글, x, y, 색) · words(설계의 gimmick.words) · dim(세기, 초) · body() → 내 몸 }
 function ThiefView.event(tv, e)
 	local bv, fx, ctx = tv.bv, tv.bv.fx, tv.ctx
@@ -193,26 +217,11 @@ function ThiefView.event(tv, e)
 				fx.shards(jx, y - h * 0.7, 8, PINK, { kind = "dot", up = 60, speed = 70 })
 			end
 		end
-		-- 바닥에 남은 「되찾은 불씨」: 줍거나 사라질 때까지 일렁인다
-		local em = { id = e.ember, x = e.x, y = e.y, live = true, t = 0 }
-		tv.embers[e.ember] = em
-		local who = whoOf(bv)
-		em.rec = who and fx.sprite(who, "fx_ember", e.x, e.y, 1, { loop = 20, back = true }) -- 바닥의 되찾은 불씨(그림 fx_ember를 돌려 튼다 — 주우면 끝낸다)
-		fx.add(20, function(c, q)
-			if em.rec then
-				return
-			end
-			if not em.live then
-				return
-			end
-			em.t += 1 / 60
-			local b = sin(em.t * 4) * 1.5
-			c:alpha(0.35)
-			disc(c, em.x, em.y - 7 + b, 7, PINK.n)
-			c:alpha(1)
-			poly(c, { { em.x - 4, em.y - 3 + b }, { em.x, em.y - 14 + b - sin(em.t * 9) }, { em.x + 4, em.y - 3 + b } }, PINK.n)
-			poly(c, { { em.x - 2, em.y - 3 + b }, { em.x, em.y - 9 + b }, { em.x + 2, em.y - 3 + b } }, PINK.w)
-		end)
+		putEmber(tv, e)
+	elseif k == "emberNow" then
+		if not tv.embers[e.ember] then
+			putEmber(tv, e) -- (되살아난 나에게 다시 온 것 — sim/thiefgim.luau Gim.now · S870)
+		end
 	elseif k == "ember" or k == "emberGone" then
 		local em = tv.embers[e.id]
 		if em then

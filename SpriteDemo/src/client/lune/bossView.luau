@@ -211,9 +211,15 @@ end
 
 -- 표시된 자리 하나를 놓는다: 예고하는 동안 기둥(장판)을 그리고(BossFx.spot — 서버의 판정과 같은 x ± r · 발판에서 up) · 때가 되면 update가 터뜨린다
 --  wait = 예고가 끝난 뒤 더 기다리는 시간 · off = 따라가는 자리(follow)가 겨눈 곳에서 떨어진 만큼 · armed = 처음부터 끝까지 가는 것(서버가 고른 자리 — 아래 ownSpots)
-function BossView:addSpot(m, p, pat: number, x: number, y: number, wait: number, off: number?, fromX: number?, fromY: number?, armed: boolean?)
+function BossView:addSpot(m, p, pat: number, x: number, y: number, wait: number, off: number?, fromX: number?, fromY: number?, armed: boolean?, left: number?)
 	local S = m.def.story
+	local mark = S.mark or (if S.gimmick and S.gimmick.mod == "lava" then "lava" else nil) -- (용암 거인의 장판 색 — 제 화면(lavaView)이 그리던 것과 같게)
 	local spot = { m = m, who = m.sprite.who, pat = pat, x = x, y = y, off = off or 0, at = os.clock(), T = p.tell + (wait or 0), def = p.spots, live = true, armed = armed == true }
+	if left then -- 다시 온 자리(BossView:resume): 터지기까지 left초 남은 모습부터
+		spot.T = math.max(p.tell, left)
+		spot.at = os.clock() - (spot.T - left)
+		spot.grace = os.clock() + 0.4 -- (방을 막 그려 보스의 상태가 아직 안 왔을 수 있다 — 그동안은 끊긴 것으로 보지 않는다)
+	end
 	table.insert(self.spots, spot)
 	local sx, sy = m.toX - m.dir * 10, m.info.y - m.def.body[2] + 10 -- 던지는 것이 떠나는 자리(등의 성벽 · 치켜든 등롱)
 	self.fx.add(spot.T + 0.1, function(ctx)
@@ -224,7 +230,7 @@ function BossView:addSpot(m, p, pat: number, x: number, y: number, wait: number,
 				spot.y = m.aimY or spot.y
 			end
 			BossFx.left = spot.T - (os.clock() - spot.at) -- (디버그 AI의 눈 — 터지기까지 남은 초)
-			BossFx.spot(ctx, spot.x, spot.y, spot.def.r, spot.def.up, k, fromX, fromY, S.mark)
+			BossFx.spot(ctx, spot.x, spot.y, spot.def.r, spot.def.up, k, fromX, fromY, mark)
 			BossFx.left = nil
 			if spot.def.look then
 				BossFx.thrown(ctx, spot.def.look, sx, sy, spot.x, spot.y, k)
@@ -243,6 +249,47 @@ function BossView:ownSpots(e)
 		if p and p.spots then
 			for _, s in e.list or {} do
 				self:addSpot(m, p, e.pat, s[1], if s[3] and p.spots.up < 150 then s[3] else m.info.y, s[2] or 0, nil, nil, nil, true)
+			end
+		end
+	end
+end
+
+-- 그 방에서 되살아나 화면을 새로 그린 나에게 온, 보스가 놓아둔 것(서버 sim/gimNow.luau hazards — 2026-12-27 S870 사용자 "잔재 보스 지금 보라색 돌 … 다시 부활하면 안보인다는데?"):
+--  e.spots 곧 터질 자리 · e.stays 박힌 채 남은 것 · e.waves 날아가는 물결 — 저마다 남은 시간(left)이 있어 그만큼 지난 모습부터 그린다
+function BossView:resume(e)
+	for _, b in self.list do
+		local m = b.m
+		if m.info.id ~= e.mob then
+			continue
+		end
+		local who, P = m.sprite.who, m.def.story.patterns
+		local had = table.clone(self.spots) -- (방이 열린 뒤 · 다시 받기 전에 이미 받은 자리는 겹쳐 놓지 않는다)
+		for _, s in e.spots or {} do
+			local p = P[s.pat]
+			local dup = false
+			for _, o in had do
+				if o.m == m and o.pat == s.pat and math.abs(o.x - s.x) < 2 then
+					dup = true
+				end
+			end
+			if p and p.spots and not dup then
+				self:addSpot(m, p, s.pat, s.x, s.y, 0, s.off, nil, nil, s.armed, s.left)
+			end
+		end
+		for _, s in e.stays or {} do
+			local p = P[s.pat]
+			local clip = p and p.spots and p.spots.fx and m.sprite.char.clips[p.spots.fx]
+			if clip then -- 떨어지는 장면은 지났다: 박힌 장부터 남은 만큼 머문다
+				local at = p.spots.hold or 2
+				self.fx.sprite(who, p.spots.fx, s.x, s.y, 1, { hold = { at, s.left }, delay = -(at / clip.fps + 0.001) })
+			end
+		end
+		for _, w in e.waves or {} do
+			local p = P[w.pat]
+			local def = p and (p.wave or (p.roll and { speed = p.roll.speed, range = p.roll.range, w = 12, up = 18 }))
+			if def then
+				local gone = def.range - w.left -- 이미 간 거리
+				BossFx.wave(self.fx, who, w.x - w.dir * gone, w.y, w.dir, def, if w.wait > 0 then -w.wait else gone / def.speed, self.lo, self.hi)
 			end
 		end
 	end
@@ -377,7 +424,7 @@ function BossView:update(dt: number)
 		local spot = self.spots[i]
 		local m = spot.m
 		local age = now - spot.at
-		if m.state == "dead" or m.state == "gone" or (not spot.armed and not (m.state == "tell" and m.pat == spot.pat)) then
+		if m.state == "dead" or m.state == "gone" or (not spot.armed and not (m.state == "tell" and m.pat == spot.pat) and now >= (spot.grace or 0)) then
 			spot.live = false
 			table.remove(self.spots, i)
 		elseif age >= spot.T then

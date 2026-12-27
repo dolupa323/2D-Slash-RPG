@@ -209,6 +209,7 @@ local function pulseTick(room, mob, heroes, dt: number, events): boolean
 		return true
 	elseif not p.released then
 		p.released = true
+		s.told = false -- (만월 시계가 다시 돈다 — 남은 초를 바로 알린다: S870)
 		mob.state, mob.t, mob.rest = "idle", 0, 0.5
 	end
 	return false
@@ -268,15 +269,38 @@ function Seal.haste(mob): number
 end
 
 -- 지금 모습(그 방에서 쓰러졌다가 다시 일어나 화면을 새로 그린 사람에게 — world.luau World.sendGim · 2026-12-26 S863). again = 소리 · 큰 말 없이 모습만
+--  (2026-12-27 S870 — 전에는 열린 심장만 보냈다: 검은 맥박의 핏줄 · 달빛 줄기 · 만월의 그림자 · 멎은 심장 · 「만월까지 n초」도)
 function Seal.now(mob): { any }
-	local s = mob.seal
-	if not s or not s.heart then
+	local s, g = mob.seal, G(mob)
+	if not s then
 		return {}
 	end
-	return {
-		{ type = "gim", k = "open", mob = mob.id, t = s.heart, need = s.need, again = true },
-		{ type = "gim", k = "seal", mob = mob.id, n = s.n, need = s.need, again = true },
-	}
+	if s.heart then
+		return {
+			{ type = "gim", k = "open", mob = mob.id, t = s.heart, need = s.need, again = true },
+			{ type = "gim", k = "seal", mob = mob.id, n = s.n, need = s.need, again = true },
+		}
+	end
+	if s.moon then
+		return { { type = "gim", k = "moon", mob = mob.id, t = s.moon, T = g.moon.tell, safe = g.moon.safe, w = g.moon.w, again = true } }
+	end
+	local out = { { type = "gim", k = "wait", mob = mob.id, t = math.max(0, s.moonT), again = true } }
+	local p = s.pulse
+	if p then
+		local P, who = g.pulse, {}
+		for id in p.veins do
+			table.insert(who, id)
+		end
+		table.insert(out, { type = "gim", k = "pulse", mob = mob.id, t = math.max(0, P.time - p.age), tell = math.max(0, P.tell - p.age), who = who, again = true })
+		for _, b in p.beams do
+			if p.age < b.till then
+				table.insert(out, { type = "gim", k = "beam", mob = mob.id, x = b.x, warn = P.beams.warn, lit = P.beams.lit, w = P.beams.w, age = p.age - (b.lit - P.beams.warn), again = true })
+			end
+		end
+	elseif s.choke then
+		table.insert(out, { type = "gim", k = "choke", mob = mob.id, t = s.choke, again = true })
+	end
+	return out
 end
 
 -- 각성기가 열린 심장에 닿았다(sim/caster.luau Caster:strike — 그 타의 기술이 각성기일 때). 봉인을 다 채워 쓰러뜨렸으면 true
@@ -310,6 +334,7 @@ function Seal.boss(room, mob, heroes, dt: number, events): boolean
 		if s.heart <= 0 then
 			s.heart = nil
 			s.rage = true
+			s.told = false -- (멈췄던 만월 시계가 다시 돈다 — 아래 choke와 같다)
 			mob.state, mob.t, mob.rest = "idle", 0, 1.0
 			table.insert(events, { type = "gim", k = "fail", mob = mob.id, n = s.n, need = s.need })
 		end
@@ -340,6 +365,9 @@ function Seal.boss(room, mob, heroes, dt: number, events): boolean
 		mob.state = "choke"
 		if s.choke <= 0 then
 			s.choke = nil
+			-- 만월 시계는 심장이 멎은 동안(과 맥박이 시작되는 동안) 멈춰 있었다 → 다시 도는 때에 남은 초를 바로 알린다(2026-12-27 S870 사용자 "만월까지 남은시간 표시도 갑자기 5초였다가 10초로 늘어난다는데":
+			--  전에는 화면만 계속 줄다가 10초마다 오는 알림에서 튀었다). 시계가 멈추는 것 자체는 그대로
+			s.told = false
 			mob.state, mob.t, mob.rest = "idle", 0, 0.8
 			table.insert(events, { type = "gim", k = "pulseOff", mob = mob.id })
 		end

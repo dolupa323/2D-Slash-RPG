@@ -121,7 +121,7 @@ function TwinView.event(tv, e)
 	local bv = tv.bv
 	local k = e.k
 	if k == "alone" then
-		tv.alone, tv.total, tv.till = e.mob, max(0.1, e.t or 15), os.clock() + (e.t or 15)
+		tv.alone, tv.total, tv.till = e.mob, max(0.1, e.T or e.t or 15), os.clock() + (e.t or 15) -- (T = 전체 초: 되살아나 다시 받은 것 — S870)
 		tv.clash = nil
 		bv.twinTill = tv.till -- (bossView의 바 아래 줄)
 		local m = mobOf(bv, e.mob)
@@ -188,7 +188,9 @@ function TwinView.event(tv, e)
 		local m = mobOf(bv, e.mob)
 		if m then
 			local x, y = posOf(m)
-			bv.fx.shards(x, y - 20, 12, CYAN, { kind = "dot", up = 80, speed = 70 })
+			if not e.again then
+				bv.fx.shards(x, y - 20, 12, CYAN, { kind = "dot", up = 80, speed = 70 })
+			end
 			say(tv, "locked", x, y - 54)
 		end
 		if bv.sound then

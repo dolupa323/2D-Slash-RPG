@@ -76,6 +76,16 @@ local function clearMark(mob, events)
 	end
 end
 
+-- 지금 모습(방에서 되살아나 화면을 새로 그린 사람에게 — sim/gimNow.luau · 2026-12-27 S870): 검은 모래 표식이 붙은 사람. 마르는 샘은 걸음마다 다시 보내서 저절로 이어진다
+function Sand.now(mob, room): { any }
+	local m = mob.sand.mark
+	if not m then
+		return {}
+	end
+	local M = part(room, mob, "mark")
+	return { { type = "gim", k = "mark", mob = mob.id, hero = m.id, t = math.max(0, m.t), T = M.time, r = M.r } }
+end
+
 local function startDry(room, mob, heroes, events)
 	local g, s = G(mob), mob.sand
 	local S = part(room, mob, "spring")

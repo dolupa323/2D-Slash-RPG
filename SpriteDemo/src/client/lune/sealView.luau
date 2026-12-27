@@ -235,7 +235,8 @@ function SealView.event(sv, e)
 			sv.nextMoon = os.clock() + (e.t or 0)
 		end
 	elseif k == "moon" then
-		sv.moonAt, sv.moonT, sv.safe, sv.w = os.clock(), e.t or 4, e.safe, e.w or 40
+		local T = e.T or e.t or 4 -- (T = 예고 전체 · t = 남은 초: 되살아나 다시 받은 것은 그만큼 지난 모습부터 — S870)
+		sv.moonAt, sv.moonT, sv.safe, sv.w = os.clock() - (T - (e.t or 4)), T, e.safe, e.w or 40
 		sv.nextMoon = nil
 		say(sv, W.moonHit, x, y - hOf(m) - 30)
 		if bv.sound then
@@ -264,6 +265,7 @@ function SealView.event(sv, e)
 	elseif k == "open" then
 		sv.heartTill, sv.n, sv.need = os.clock() + (e.t or 30), 0, e.need or 1
 		sv.safe = nil
+		sv.nextMoon = nil -- (심장이 열린 동안 만월 시계는 멈춘다 — 다시 돌면 서버가 남은 초를 바로 보낸다: S870)
 		say(sv, W.open, x, y - hOf(m) - 40)
 		if bv.sound then
 			bv:sound("bs_firstdragon_g_open") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_roar)
@@ -291,12 +293,13 @@ function SealView.event(sv, e)
 			who[id] = true
 		end
 		sv.pulse, sv.beams, sv.chokeTill = { till = os.clock() + (e.t or 16), who = who }, {}, 0
+		sv.nextMoon = sv.nextMoon and sv.nextMoon + (e.tell or 0) -- 맥박이 시작되는 동안 만월 시계는 서버에서 멈춰 있다 → 화면의 초도 그만큼 미룬다(2026-12-27 S870 — 「5초였다가 10초로」)
 		say(sv, W.pulse, x, y - hOf(m) - 30)
 		if bv.sound then
 			bv:sound("bs_firstdragon_g_pulse") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_roar)
 		end
 	elseif k == "beam" then
-		table.insert(sv.beams, { x = e.x or x, at = os.clock(), warn = e.warn or 1.2, lit = e.lit or 2.4, w = e.w or 36 })
+		table.insert(sv.beams, { x = e.x or x, at = os.clock() - (e.age or 0), warn = e.warn or 1.2, lit = e.lit or 2.4, w = e.w or 36 })
 	elseif k == "burn" then
 		if sv.pulse then
 			sv.pulse.who[e.who] = nil
@@ -314,6 +317,7 @@ function SealView.event(sv, e)
 	elseif k == "choke" then
 		sv.pulse = nil
 		sv.chokeTill = os.clock() + (e.t or 6)
+		sv.nextMoon = sv.nextMoon and sv.nextMoon + (e.t or 6) -- (심장이 멎은 동안에도 만월 시계는 멈춘다 — 위와 같다)
 		say(sv, W.choke, x, y - hOf(m) - 40)
 		if bv.sound then
 			bv:sound("bs_firstdragon_g_choke") -- 이 보스만의 소리(2026-12-14 S758 — 그 앞: boss_boom)
