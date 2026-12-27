@@ -175,14 +175,14 @@ local function release(room, mob, how: string, events)
 	if how == "crush" and h.alive and not h.god then
 		-- 못 풀었다(2026-11-05 사용자 「못 풀면 즉사」): 무적 · 막기 · 죽음의 가호를 무시하고 쓰러진다(대분화와 같은 법 — 관리자의 시험용 무적만 빼고)
 		h.invuln = 0
-		local dmg = Hero.hurt(h, h.hp + h.maxHp, true)
+		local dmg = Hero.hurt(h, h.hp + h.maxHp, true, true)
 		if dmg > 0 then
 			table.insert(events, { type = "hurt", hero = h.id, dmg = dmg, hp = h.hp, from = mob.x, dead = not h.alive })
 		end
 	elseif how == "throw" and h.alive then
 		local G = gr.def
 		local raw = h.maxHp * G.throw / 100
-		local dmg = Hero.hurt(h, raw, true)
+		local dmg = Hero.hurt(h, raw, true, true)
 		if dmg > 0 then
 			table.insert(events, { type = "hurt", hero = h.id, dmg = dmg, hp = h.hp, from = mob.x, dead = not h.alive })
 		end
@@ -203,7 +203,7 @@ local function wipe(room, mob, heroes, events)
 	for _, h in heroes do
 		if h.alive and not h.inCine and not h.god then
 			h.invuln = 0
-			local dmg = Hero.hurt(h, h.hp + h.maxHp, true)
+			local dmg = Hero.hurt(h, h.hp + h.maxHp, true, true)
 			if dmg > 0 then
 				table.insert(events, { type = "hurt", hero = h.id, dmg = dmg, hp = h.hp, from = mob.x, dead = not h.alive })
 			end
@@ -409,7 +409,7 @@ function Gim.boss(room, mob, heroes, dt: number, events): boolean
 			g.floodTick = G.flood.tick
 			for _, h in heroes do
 				if alive(h) and mob.y - h.y < G.flood.up and h.y <= mob.y + 4 then -- (기믹 = 트루 데미지 — 생존기로도 피하지 못한다: 2026-11-05)
-					local dmg = Hero.hurt(h, h.maxHp * G.flood.pct / 100, true)
+					local dmg = Hero.hurt(h, h.maxHp * G.flood.pct / 100, true, true)
 					if dmg > 0 then
 						table.insert(events, { type = "hurt", hero = h.id, dmg = dmg, hp = h.hp, from = mob.x, dead = not h.alive })
 					end
@@ -444,7 +444,7 @@ function Gim.boss(room, mob, heroes, dt: number, events): boolean
 			gr.h.airFree = true
 			if gr.tick <= 0 then
 				gr.tick = gr.def.tick
-				local dmg = Hero.hurt(gr.h, gr.h.maxHp * gr.def.pct / 100, true)
+				local dmg = Hero.hurt(gr.h, gr.h.maxHp * gr.def.pct / 100, true, true)
 				if dmg > 0 then
 					table.insert(events, { type = "hurt", hero = gr.h.id, dmg = dmg, hp = gr.h.hp, from = mob.x, dead = not gr.h.alive })
 				end

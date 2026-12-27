@@ -26,8 +26,12 @@ function GimKit.aliveN(heroes): number
 end
 
 -- 최대 체력의 frac몫을 트루 데미지로(방어 · 감소를 지나지 않는다) — 맞았으면 화면에 「hurt」
-function GimKit.trueHit(events, h, mob, frac: number)
-	local dmg = Hero.hurt(h, h.maxHp * frac, true) -- (기믹 = 트루 데미지)
+--  각성기의 무적도 · 맞은 직후의 무적도 지나 들어간다(S872 — Hero.hurt의 gim · Hero.noGrace). tick = 잇달아 드는 것(바닥의 검은 모래)은 맞은 직후의 무적을 그대로 본다
+function GimKit.trueHit(events, h, mob, frac: number, tick: boolean?)
+	if not tick then
+		Hero.noGrace(h)
+	end
+	local dmg = Hero.hurt(h, h.maxHp * frac, true, true) -- (기믹 = 트루 데미지)
 	if dmg > 0 then
 		table.insert(events, { type = "hurt", hero = h.id, dmg = dmg, hp = h.hp, from = mob.x, dead = not h.alive })
 	end

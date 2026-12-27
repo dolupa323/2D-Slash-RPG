@@ -70,9 +70,9 @@ local function unbrand(f, id, h, events, mob)
 	table.insert(events, { type = "gim", k = "brandOff", mob = mob.id, hero = id })
 end
 
--- 얼음이 체온을 빼앗는다: 쓰러뜨리지 않는다(1이 남는다) · 무적 틈을 주지 않는다 · 각성기의 무적 · 시험용 무적 · 연출 중에는 빼앗지 않는다(잔재의 맥박과 같다)
+-- 얼음이 체온을 빼앗는다: 쓰러뜨리지 않는다(1이 남는다) · 무적 틈을 주지 않는다 · 시험용 무적 · 연출 중에는 빼앗지 않는다(잔재의 맥박과 같다)
 local function chillDrain(h, amount: number): number
-	if not h.alive or h.god or h.inCine or h.inCheck or (h.awakeT or 0) > 0 then
+	if not h.alive or h.god or h.inCine or h.inCheck then
 		return 0
 	end
 	local dmg = math.min(math.max(1, math.floor(amount + 0.5)), h.hp - 1)

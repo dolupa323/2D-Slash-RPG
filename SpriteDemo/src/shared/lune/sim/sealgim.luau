@@ -1,7 +1,7 @@
 -- 잠든 첫 용의 기믹 「만월의 숨」 · 「마지막 한 수」(2026-11-14 — 공방 design/weekboss.js의 gimmick.mod 'seal' · 설계 design/bossPlan.js firstdragon — 메이플 루시드 · 엘든 링 포르티삭스를 보고 짠 것)
 --  사용자 2026-11-14: "이것도 다만들면 용암거인 이후 보스도 설계하고 만들고있어라 용암거인 이후는 공개는안하고 미리 만들어만 두자"
 --  · 만월의 숨(moon): 싸움이 시작되고 first초 뒤 · 그 뒤 every초마다(하던 패턴이 끝난 뒤) 용이 날개를 펴고 달을 부른다(tell초 — 화면에 무덤돌 그림자 셋) →
---    그림자(safe — 점 · 너비 w) 밖에 선 사람은 최대 체력의 dmg몫(기믹 = 막을 수 없는 피해 · 각성기의 무적은 막는다)
+--    그림자(safe — 점 · 너비 w) 밖에 선 사람은 최대 체력의 dmg몫(기믹 = 막을 수 없는 피해 — 각성기의 무적도 지나 들어간다: S872)
 --  · 마지막 한 수(heart): 체력이 at이 되면 첫 용이 일어서며 갈비뼈가 열린다(time초 — state "open"). 그 앞에서는 체력이 at 아래로 내려가지 않는다.
 --    열린 동안 보통의 피해는 닿지 않고 각성기만 닿는다: 각성기를 맞힌 사람마다 봉인 한 칸 · 그때 방에 있던 사람 수(최대 max)만큼 차면 첫 용이 다시 물 밑에 묶인다(격파).
 --    못 채우면 봉인이 풀려 끝까지 싸운다(쉬는 틈 rest배). 각성기는 보스에서 한 번이라 언제 아껴 두느냐가 싸움이 된다
@@ -106,9 +106,9 @@ local function beamX(room, mob, B, prev: number?): number
 	return list[room.rng:NextInteger(1, #list)]
 end
 
--- 심장이 핏줄로 마신다: 쓰러뜨리지 않는다(1이 남는다) · 무적 틈을 주지 않는다(맞은 것이 아니다) · 각성기의 무적 · 시험용 무적 · 연출 중에는 마시지 않는다
+-- 심장이 핏줄로 마신다: 쓰러뜨리지 않는다(1이 남는다) · 무적 틈을 주지 않는다(맞은 것이 아니다) · 시험용 무적 · 연출 중에는 마시지 않는다(각성기를 쓰는 동안에도 마신다 — S872)
 local function drink(h, amount: number): number
-	if not h.alive or h.god or h.inCine or h.inCheck or Awaken.guarding(h) then
+	if not h.alive or h.god or h.inCine or h.inCheck then
 		return 0
 	end
 	local dmg = math.min(math.max(1, math.floor(amount + 0.5)), h.hp - 1)
@@ -386,7 +386,8 @@ function Seal.boss(room, mob, heroes, dt: number, events): boolean
 			s.moonT = g.moon.every
 			for _, h in heroes do
 				if alive(h) and not Seal.safe(g, h.x) then
-					local dmg = Hero.hurt(h, h.maxHp * g.moon.dmg, true) -- (기믹 = 트루 데미지 — 2026-11-05)
+					Hero.noGrace(h) -- (맞은 직후의 무적으로 만월을 넘기지 못하게 — S872)
+					local dmg = Hero.hurt(h, h.maxHp * g.moon.dmg, true, true) -- (기믹 = 트루 데미지 — 2026-11-05)
 					if dmg > 0 then
 						table.insert(events, { type = "hurt", hero = h.id, dmg = dmg, hp = h.hp, from = mob.x, dead = not h.alive })
 					end

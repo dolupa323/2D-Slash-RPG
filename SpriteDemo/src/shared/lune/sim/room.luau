@@ -324,7 +324,7 @@ function Room:hurtHero(events, h, mob, mul: number, kill: boolean?, pierce: bool
 	return self:hurtHeroRaw(events, h, mob, mul, kill, pierce)
 end
 function Room:hurtHeroRaw(events, h, mob, mul: number, kill: boolean?, pierce: boolean?)
-	if h.inCine or (h.awakeT or 0) > 0 then -- 퀘스트 연출이 도는 동안 · 각성기를 쓰는 동안(2026-11-14 — 보스 기믹까지)은 맞지 않는다(피하기 · 버티기도 굴리지 않는다)
+	if h.inCine or ((h.awakeT or 0) > 0 and not (pierce or kill)) then -- 퀘스트 연출이 도는 동안 · 각성기를 쓰는 동안은 맞지 않는다(피하기 · 버티기도 굴리지 않는다). 기믹(트루 데미지 · 즉사)은 각성기를 지나 들어온다(S872)
 		return
 	end
 	-- 잠수 방지 날파리(2026-10-28): 최대 체력의 AFK.hit%를 그대로 — 방어 · 회피 · 버프와 상관없이(잠수한 사람을 쓰러뜨린다). 사냥터라 쓰러지면 약해짐이 붙는다
@@ -372,6 +372,7 @@ function Room:hurtHeroRaw(events, h, mob, mul: number, kill: boolean?, pierce: b
 		else N.rawHit("mob", mob.lv) * (1 - Hero.cut(h, mob.lv) / 100) * mul * self:cutMul(h)
 	if kill then
 		raw = h.hp + h.maxHp -- 즉사: 남은 체력을 넘게
+		Hero.noGrace(h) -- (맞은 직후의 무적으로 즉사를 넘기지 못하게 — S872)
 	end
 	if not true_ and not kill then
 		-- 깊은 호흡(액시온 — 2026-12-03): 힘을 모으는 동안 덜 받고, 덜 받은 만큼 그 강타가 세진다(Passives.breathTake)
@@ -435,7 +436,7 @@ function Room:hurtHeroRaw(events, h, mob, mul: number, kill: boolean?, pierce: b
 			return
 		end
 	end
-	local dmg = Hero.hurt(h, raw, self:bossFight())
+	local dmg = Hero.hurt(h, raw, self:bossFight(), true_)
 	if dmg > 0 then
 		table.insert(events, { type = "hurt", hero = h.id, dmg = dmg, hp = h.hp, from = mob.x, dead = not h.alive })
 		if mob.heads then

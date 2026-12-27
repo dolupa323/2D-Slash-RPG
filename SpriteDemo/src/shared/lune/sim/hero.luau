@@ -759,8 +759,10 @@ end
 -- ---------- 맞기 · 물약 · 쓰러짐 ----------
 -- 맞는다. 실제로 들어간 피해를 돌려준다(무적 중이거나 쓰러져 있으면 0).
 --  free = 쓰러져도 약해짐 벌칙이 없다(보스전 — 2026-10-27 사용자 "보스에서 죽는건 그 죽음패널티 들어가면안된다잉" · 방이 Room:bossFight로 정한다)
-function Hero.hurt(h, amount: number, free: boolean?): number
-	if not h.alive or h.invuln > 0 or h.god or h.inCine or h.inCheck or Awaken.guarding(h) then -- (각성기를 쓰는 동안 — 2026-11-14) · god = 관리자의 시험용 무적(저장하지 않는다) · inCine = 퀘스트 연출이 도는 중 · inCheck = 매크로 확인 문제가 떠 있다(2026-10-23)
+--  gim = 보스의 기믹(트루 데미지 · 즉사): 각성기의 무적을 지나 들어간다(2026-12-27 S872 사용자 "각성기 무적으로 대분화나 기믹 사망을 막는경우가 있다는데?" —
+--   2026-11-05 사용자 "유틸들로 보스 기믹을 씹는경우는 없어야한다". 11-14에 「각성기는 기믹까지 막는다」로 둔 것은 제가 정한 것이었다 → 되돌렸다). 보통 공격은 그대로 막는다
+function Hero.hurt(h, amount: number, free: boolean?, gim: boolean?): number
+	if not h.alive or h.invuln > 0 or h.god or h.inCine or h.inCheck or (Awaken.guarding(h) and not gim) then -- (각성기를 쓰는 동안 — 2026-11-14) · god = 관리자의 시험용 무적(저장하지 않는다) · inCine = 퀘스트 연출이 도는 중 · inCheck = 매크로 확인 문제가 떠 있다(2026-10-23)
 		return 0
 	end
 	local dmg = math.max(1, math.floor(amount + 0.5))
@@ -776,6 +778,14 @@ function Hero.hurt(h, amount: number, free: boolean?): number
 		end
 	end
 	return dmg
+end
+
+-- 맞은 직후의 짧은 무적(RULES.invuln초)만 걷는다 — 한 번에 터지는 기믹(만월 · 샘 · 뿌리 · 폭풍 · 즉사 …)이 부르고 나서 때린다(S872): 전에는 약한 공격에 맞은 직후면
+--  만월(최대 체력의 85%)이 그냥 지나갔다. 막 들어선 · 되살아난 사람의 보호와 버틴 뒤의 무적은 그보다 길어 그대로 남는다
+function Hero.noGrace(h)
+	if h.invuln <= RULES.invuln then
+		h.invuln = 0
+	end
 end
 
 -- 가방에 든 물약의 수(모든 단의 합)

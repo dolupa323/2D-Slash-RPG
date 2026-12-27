@@ -79,7 +79,7 @@ return {
 					},
 				},
 			},
-			awaken = { id = "ax_origin", name = "천지개벽", ["type"] = "awaken", max = 1, text = "옛 도끼의 용사가 남긴 마지막 일격. 힘을 끝까지 모아 내려치면 하늘을 넘어온 거대한 달의 날이 땅을 가르고, 갈라진 땅이 수정 능선으로 솟았다가 부서진다. 쓰는 동안 무적. 보스와의 싸움에서는 한 번.", cd = 60, lv = 150, quest = "r5m14", open = true },
+			awaken = { id = "ax_origin", name = "천지개벽", ["type"] = "awaken", max = 1, text = "옛 도끼의 용사가 남긴 마지막 일격. 힘을 끝까지 모아 내려치면 하늘을 넘어온 거대한 달의 날이 땅을 가르고, 갈라진 땅이 수정 능선으로 솟았다가 부서진다. 쓰는 동안 무적(보스 기믹은 제외). 보스와의 싸움에서는 한 번.", cd = 60, lv = 150, quest = "r5m14", open = true },
 		},
 		riven = {
 			name = "리틀 리븐",
@@ -158,7 +158,7 @@ return {
 					},
 				},
 			},
-			awaken = { id = "rv_origin", name = "만영일섬", ["type"] = "awaken", max = 1, text = "옛 창의 용사가 남긴 마지막 일격. 연기 속으로 사라져 적들을 차례로 꿰뚫어 표식을 새기고, 마지막 한 줄기 섬광이 세상을 가로지른다. 쓰는 동안 무적. 보스와의 싸움에서는 한 번.", cd = 60, lv = 150, quest = "r5m14", open = true },
+			awaken = { id = "rv_origin", name = "만영일섬", ["type"] = "awaken", max = 1, text = "옛 창의 용사가 남긴 마지막 일격. 연기 속으로 사라져 적들을 차례로 꿰뚫어 표식을 새기고, 마지막 한 줄기 섬광이 세상을 가로지른다. 쓰는 동안 무적(보스 기믹은 제외). 보스와의 싸움에서는 한 번.", cd = 60, lv = 150, quest = "r5m14", open = true },
 		},
 		reaper = {
 			name = "리틀 리퍼",
@@ -238,7 +238,7 @@ return {
 					},
 				},
 			},
-			awaken = { id = "rp_origin", name = "종언의 낫", ["type"] = "awaken", max = 1, text = "옛 낫의 용사가 남긴 마지막 일격. 등 뒤에 선 사신과 함께 낫을 그으면 세 줄기 낫 자국이 세상을 가르고, 베인 넋을 거둔다. 쓰는 동안 무적. 보스와의 싸움에서는 한 번.", cd = 60, lv = 150, quest = "r5m14", open = true },
+			awaken = { id = "rp_origin", name = "종언의 낫", ["type"] = "awaken", max = 1, text = "옛 낫의 용사가 남긴 마지막 일격. 등 뒤에 선 사신과 함께 낫을 그으면 세 줄기 낫 자국이 세상을 가르고, 베인 넋을 거둔다. 쓰는 동안 무적(보스 기믹은 제외). 보스와의 싸움에서는 한 번.", cd = 60, lv = 150, quest = "r5m14", open = true },
 		},
 		mooni = {
 			name = "리틀 무니",
@@ -315,7 +315,7 @@ return {
 					},
 				},
 			},
-			awaken = { id = "mn_origin", name = "수정 성검", ["type"] = "awaken", max = 1, text = "옛 대검의 용사가 남긴 마지막 일격. 수정밭 위로 빛 속의 거대한 수정 성검이 내려와 꽂히면, 수정 산맥이 솟고 세상이 수정처럼 부서진다. 쓰는 동안 무적. 보스와의 싸움에서는 한 번.", cd = 60, lv = 150, quest = "r5m14", open = true },
+			awaken = { id = "mn_origin", name = "수정 성검", ["type"] = "awaken", max = 1, text = "옛 대검의 용사가 남긴 마지막 일격. 수정밭 위로 빛 속의 거대한 수정 성검이 내려와 꽂히면, 수정 산맥이 솟고 세상이 수정처럼 부서진다. 쓰는 동안 무적(보스 기믹은 제외). 보스와의 싸움에서는 한 번.", cd = 60, lv = 150, quest = "r5m14", open = true },
 			faces = {
 				mn_spin = { id = "mn_spin_g", name = "달빛 구슬", ["type"] = "mob", max = 20, text = "빛 구슬 하나를 앞으로 천천히 날려 적을 꿰뚫어 친다." },
 				mn_thrust = { id = "mn_thrust_g", name = "달빛 손길", ["type"] = "heal", max = 20, text = "앞쪽에서 가장 다친 아군 하나(없으면 나)의 체력을 되돌린다. 쿨타임 4초.", cd = 4 },
@@ -407,7 +407,7 @@ return {
 					},
 				},
 			},
-			awaken = { id = "sl_origin", name = "천붕권", ["type"] = "awaken", max = 1, text = "옛 불의 용사가 남긴 마지막 일격. 불주먹 세 번으로 연환을 다섯 단까지 채우고, 마지막 한 방에 큰 불 폭풍이 하늘까지 솟는다. 쓰는 동안 무적. 보스와의 싸움에서는 한 번.", cd = 60, lv = 150, quest = "r5m14", open = true },
+			awaken = { id = "sl_origin", name = "천붕권", ["type"] = "awaken", max = 1, text = "옛 불의 용사가 남긴 마지막 일격. 불주먹 세 번으로 연환을 다섯 단까지 채우고, 마지막 한 방에 큰 불 폭풍이 하늘까지 솟는다. 쓰는 동안 무적(보스 기믹은 제외). 보스와의 싸움에서는 한 번.", cd = 60, lv = 150, quest = "r5m14", open = true },
 		},
 		bow = {
 			name = "아르테",
@@ -478,7 +478,7 @@ return {
 					},
 				},
 			},
-			awaken = { id = "bw_origin", name = "별의 화살", ["type"] = "awaken", max = 1, text = "옛 활의 용사가 남긴 마지막 일격. 등 뒤에서 가시 뿔이 솟고, 화살에서 태어난 빛의 사슴이 앞을 가로질러 내달린 뒤 부서진다. 쓰는 동안 무적. 보스와의 싸움에서는 한 번. 쿨타임 60초.", cd = 60, lv = 150, quest = "r5m14", open = true },
+			awaken = { id = "bw_origin", name = "별의 화살", ["type"] = "awaken", max = 1, text = "옛 활의 용사가 남긴 마지막 일격. 등 뒤에서 가시 뿔이 솟고, 화살에서 태어난 빛의 사슴이 앞을 가로질러 내달린 뒤 부서진다. 쓰는 동안 무적(보스 기믹은 제외). 보스와의 싸움에서는 한 번. 쿨타임 60초.", cd = 60, lv = 150, quest = "r5m14", open = true },
 		},
 	},
 	skillRule = {

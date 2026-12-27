@@ -83,7 +83,7 @@ function Whale.boss(room, mob, heroes, dt: number, events): boolean
 			ch.tick += C.floor.tick
 			for _, h in heroes do
 				if alive(h) and Whale.onFloor(mob, h, C.floor.up) then
-					trueHit(events, h, mob, C.floor.pct / 100)
+					trueHit(events, h, mob, C.floor.pct / 100, true)
 				end
 			end
 		end
