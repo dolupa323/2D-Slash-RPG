@@ -61,7 +61,7 @@ local lineNow: string? = nil -- 지금 떠 있는 알림의 글(끼어든 알림
 local function show(head: string, line: string?, seconds: number?)
 	lineNow = line
 	title:set(head)
-	sub:set(line or "")
+	sub:set(if line then require(script.Parent.input).upShow(line) else "") -- (글 속의 ↑ — WASD · 폰: 2026-12-27 S868)
 	bannerLeft = seconds or 4
 	bannerBox.Visible = true
 	Guide.now = head
@@ -98,6 +98,15 @@ Guide.TOAST = { w = 380, h = 34, up = 168, seconds = 2.6, z = 520 }
 local toastBox: Frame? = nil
 local toastText = nil
 local toastLeft = 0
+-- 초대 · 신청을 묻는 상자(파티 · 길드 · 친구)가 놓이는 층: 창(150)과 손가락 단추(120) 위 · 닫기 ×(300) 아래(2026-12-27 S868).
+--  전에는 늘 보이는 화면의 층(100)에 놓여, 스킬 · 월드맵 · 경매장 창을 열어 두었거나 대화 · 장면 중이면 보이지 않은 채 30초 뒤 사라졌다
+function Guide.askLayer(): Frame
+	if not Guide.asks or not Guide.asks.Parent then
+		Guide.asks = Stage.group(Stage.ui, "Asks", 200)
+	end
+	return Guide.asks
+end
+Guide.asks = nil :: Frame?
 function Guide.toast(text: string?, tone: string?)
 	if typeof(text) ~= "string" or text == "" then
 		return
@@ -113,6 +122,7 @@ function Guide.toast(text: string?, tone: string?)
 		toastText = Ui.text(box, "", 8, 5, T.w - 16, { align = "center", outline = true, color = C.text, lines = 2 })
 		toastBox = box
 	end
+	text = require(script.Parent.input).upShow(text) -- (글 속의 ↑ — WASD · 폰: 2026-12-27 S868)
 	toastText:set(text)
 	toastText:color(if tone == "bad" then C.red else C.accent)
 	-- one line or two: centre the text in the box (drawn with the engine on 2026-11-19 - a one-line message sat at the top of the 34-point box)

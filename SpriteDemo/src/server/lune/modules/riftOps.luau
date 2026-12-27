@@ -58,15 +58,31 @@ local function onRift(player, action: string, id: any, party: any)
 		-- (2026-11-19 검토 — 던전 · 균열 · 주간 보스의 「파티 입장」 세 곳 모두: 달빛 상점 안에 있는 파티원(ms.shop) · 매크로 문제가 떠 있는 파티원(inCheck) · 캐릭터 고르기로 나가는 중인 파티원(leaving)은
 		--  데려가지 않는다 — 그 전에는 방으로 옮겨지기만 하고 방의 걸음에서는 빠져(상점) 보상이 없거나, 60초 동안 맞지도 치지도 않는 채(문제) 들어갔다)
 		local going = { s }
+		local left = {} -- 함께 못 들어가는 파티원과 까닭(bossEntry.luau와 같다 — 2026-12-27 S868)
 		if party then
 			for _, uid in Party.members(book, s.player.UserId) do
 				local ms = byUser[uid]
+				if ms and ms ~= s and ms.hero and ms.scene == s.scene then
+					local w = Rift.canDungeon(ms.hero, t, now)
+					if w == nil and (ms.shop or ms.leaving or ms.hero.inCheck or ms.hero.inCine) then
+						w = "지금은 입장할 수 없다"
+					elseif w == nil and #going >= Rift.DUNGEON.party then
+						w = "자리가 찼다"
+					end
+					if w then
+						table.insert(left, { ms, w })
+					end
+				end
 				if ms and ms ~= s and ms.hero and ms.scene == s.scene and not ms.shop and not ms.leaving and not ms.hero.inCheck and #going < Rift.DUNGEON.party and not Rift.canDungeon(ms.hero, t, now) and not ms.hero.inCine then
 					table.insert(going, ms)
 				end
 			end
 			if #going < 2 then
-				return riftReply(s, nil, Rift.DUNGEON.words.partyNone)
+				return riftReply(s, nil, if left[1] then ("%s — %s"):format(left[1][1].name, left[1][2]) else Rift.DUNGEON.words.partyNone)
+			end
+			for _, l in left do
+				fire("ItemDone", l[1].player, { action = "party", ok = false, why = ("파티원이 먼저 들어갔다 — %s"):format(l[2]) })
+				fire("ItemDone", s.player, { action = "party", ok = false, why = ("%s — %s"):format(l[1].name, l[2]) })
 			end
 		end
 		riftSerial += 1

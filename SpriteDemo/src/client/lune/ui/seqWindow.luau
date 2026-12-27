@@ -195,7 +195,7 @@ function SeqWindow.build(body: Frame, ctx, w: number, h: number)
 	Ui.box(body, 0, Y.info - 6, w, 1, C.line)
 	local infoName = Ui.text(body, "", 0, Y.info, w - SQ.tagW, { font = "body", color = C.gold })
 	local infoTag = Ui.text(body, "", w - SQ.tagW, Y.info + 2, SQ.tagW, { color = C.dim, align = "right" })
-	local infoText = Ui.text(body, "", 0, Y.info + 18, w, { color = C.text, lines = 2, line = Ui.M.smallLine })
+	local infoText = Ui.text(body, "", 0, Y.info + 18, w, { color = C.text, lines = 3, line = Ui.M.smallLine }) -- (세 줄까지 — 두 줄에서 잘린 설명이 있었다(살라맨더 「폭주」의 쿨타임): 2026-12-27 S868)
 	local quickAt = Ui.text(body, "", 0, h - Ui.M.small - 18, w, { color = C.dim })
 	Ui.text(body, SQ.hint, 0, h - Ui.M.small - 2, w, { color = C.dim })
 	local cands, candIds = {}, {}
@@ -283,6 +283,7 @@ function SeqWindow.build(body: Frame, ctx, w: number, h: number)
 		infoTag:color(tagTone)
 		infoText:set(text)
 		infoText:color(tone)
+		quickAt:show(select(2, infoText:size()) <= Ui.M.smallLine * 2 + 2) -- (설명이 세 줄이면 그 아래의 「퀵슬롯에 없음」 줄 자리까지 쓴다)
 	end
 
 	function view.paint()

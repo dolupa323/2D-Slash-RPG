@@ -95,8 +95,11 @@ function Schedule.view(h, acct, now: number)
 			continue
 		end
 		local text, locked
+		local take = false -- 던전의 문 퀘스트를 지금 받을 수 있다: 보스 줄(아래)과 같게 「퀘스트를 받는다」 + 「→」 = 그 주민 앞(2026-12-27 S868 — 전에는 「퀘스트를 끝내면 열린다」와 눌리지 않는 화살표뿐이었다)
 		if finished then
 			text, locked = W.done, false
+		elseif q == nil and mine and Quests.state(h.quests or {}, h.level, t.quest) == "open" then
+			text, locked, take = W.takeQuest or W.closed, true, true
 		elseif not open then
 			text, locked = W.closed, true
 		elseif h.level < t.lv then
@@ -108,7 +111,7 @@ function Schedule.view(h, acct, now: number)
 		end
 		-- 문 퀘스트(dq)를 받아 두었으면 「닫힘」이어도 그 문 앞으로 간다(2026-12-03 사용자 "던전들 스케줄러이동되야하고" — 그 퀘스트는 문 앞에서 끝낸다 · 받은 사람만: 그 지역에 이미 닿았다)
 		local took = q ~= nil and not q.done and h.level >= t.lv and h.level <= t.lvMax
-		table.insert(daily, { id = "dungeon:" .. t.id, name = t.name, text = text, done = finished, locked = locked, doorQuest = took })
+		table.insert(daily, { id = "dungeon:" .. t.id, name = t.name, text = text, done = finished, locked = locked, doorQuest = took, take = take, quest = if take then t.quest else nil })
 	end
 	-- 주간 보스마다: 이번 주 격파(노말 · 하드 가운데 하나 — 한국 시간 목요일 0시에 다시)
 	for _, b in Weekly.DATA.bosses do

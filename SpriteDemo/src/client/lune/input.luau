@@ -79,6 +79,14 @@ function Input.applyType(def)
 	Input.markDefaults()
 end
 
+-- 손가락으로 하고 있는가(폰 — stage.luau와 같은 셈)
+local function touchLike(): boolean
+	local ok, on = pcall(function()
+		return require(script.Parent.stage).touchLike()
+	end)
+	return ok and on == true
+end
+
 -- 「위」 글쇠를 화면에 적는 글(문 · 주민 앞의 「↑ 대광장으로」): 방향키 타입이면 ↑ · 아니면 그 글쇠의 이름(W)
 function Input.upText(): string
 	local k = Input.BIND.up
@@ -91,7 +99,33 @@ end
 --  번역(영문)을 먼저 하고 앞의 ↑만 바꾼다 — 「W 불꽃 쏘기」 같은 글은 사전에 없어서
 function Input.upFix(text: string): string
 	local Lang = require(game:GetService("ReplicatedStorage").shared.lune.lang)
+	if touchLike() then
+		return (string.gsub(Lang.t(text), "^↑ *", "")) -- (폰에는 위 키가 없다 — 단추의 글이 그 일을 적는다: 2026-12-27 S868)
+	end
 	return (string.gsub(Lang.t(text), "^↑", Input.upText()))
+end
+-- 「↑ 마을 어귀로」처럼 이름 앞에 붙는 글쇠(문 · 간이 포탈 · 퀘스트의 자리): 폰이면 이름만(조이스틱을 위로 밀어도 아무 일이 없다 — 2026-12-27 S868)
+function Input.upLead(label: string): string
+	return if touchLike() then label else Input.upText() .. " " .. label
+end
+-- 글 속의 「↑」(주민의 말 「문 앞에서 ↑를 누르면 …」 · 안내): WASD 타입이면 그 글쇠, 폰이면 「상호작용 단추」(2026-12-27 S868 — 폰 · WASD 사람에게 없는 키를 누르라고 했다).
+--  화면의 말로 바꾼 뒤에 고친다(고친 글은 사전에 없다). ↑가 없으면 받은 글 그대로
+Input.BUTTON = "상호작용 단추"
+function Input.upShow(text: string): string
+	local touch = touchLike()
+	local up = Input.upText()
+	if typeof(text) ~= "string" or not string.find(text, "↑", 1, true) or (up == "↑" and not touch) then
+		return text
+	end
+	local Lang = require(game:GetService("ReplicatedStorage").shared.lune.lang)
+	local shown = Lang.t(text)
+	if not touch then
+		return (string.gsub(shown, "↑", up))
+	end
+	shown = string.gsub(shown, "^↑ *", "")
+	shown = string.gsub(shown, "↑ ?" .. utf8.char(0xD0A4), "↑") -- (「↑ 키를 누르면」 → 「상호작용 단추를 누르면」 · 일본어 「↑キー」도)
+	shown = string.gsub(shown, "↑キー", "↑")
+	return (string.gsub(shown, "↑", Lang.t(Input.BUTTON)))
 end
 
 -- 지금의 표를 "기본"으로 적어 둔다(기술 · 창의 키까지 다 묶은 뒤에 한 번 부른다)

@@ -1,7 +1,7 @@
 -- 공지 창 — 메뉴 → 「공지」(2026-11-14 사용자: "인게임 내에서 메뉴탭에 공지탭이 있어야 하고 일반 다른 상용화 게임들처럼 인게임 안에서도 공지를 볼수 있어야해
 --  공지는 내가 적은게 완성본 즉, 에고라이트로 확인해서 디스코드 에 올린 최종버전 공지가 올라가야한다").
 --  글 = 디스코드 「달의 계승자」 📢공지 채널의 글 그대로(data/notices.generated.luau — 공방 design/notices.js · tools/lune_notices_from_discord.mjs) · 영문으로 바꾸지 않는다(raw).
---  왼쪽 = 목록(새것이 위 — 날짜 · 갈래 「업데이트」 · 「알림」 · 제목 한 줄 · 밀어서 본다) · 오른쪽 = 고른 공지의 본문(문단마다 줄을 바꿔 그대로 · 밀어서 본다)
+--  왼쪽 = 목록(새것이 위 — 날짜 · 갈래 「업데이트」 · 「알림」 · 제목 두 줄까지 · 밀어서 본다) · 오른쪽 = 고른 공지의 본문(문단마다 줄을 바꿔 그대로 · 밀어서 본다)
 --   본문의 첫 줄 「[Pixel RPG] 달의계승자 업데이트 안내」는 금빛 · 갈래 제목(「새로운 시스템」 · 「개선 및 수정 사항」 …)은 민트
 --  창을 열면 가장 새 공지를 읽은 것으로 적는다(ctx.noticeSeen — 메뉴 칸의 노란 점이 꺼진다 · 계정에 저장)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -87,7 +87,8 @@ function NoticeWindow.build(body: Frame, ctx, w: number, h: number)
 			Ui.text(holder :: Frame, S.empty, 0, 10, w, { align = "center", color = C.dim })
 			return
 		end
-		local picked = NoticeWindow.picked or list[1].id
+		-- 처음 여는 공지 = 가장 새것(2026-12-27 S868: 전에는 목록의 첫 줄 — 맨 위에 붙여 둔 11-16 「매크로 사용 금지 안내」 — 이 늘 먼저 펼쳐져, 새 업데이트 글은 한 번 더 눌러야 보였다)
+		local picked = NoticeWindow.picked or NoticeWindow.newest()
 		-- 왼쪽 목록
 		local lh = h - 16
 		local scroll = Ui.scroll(holder :: Frame, 0, 0, listW, lh, #list * S.rowH, 3)
@@ -102,7 +103,7 @@ function NoticeWindow.build(body: Frame, ctx, w: number, h: number)
 				Ui.box(row, 0, 0, listW - 4, S.rowH - 2, C.accent, 0.82).Name = "Picked"
 			end
 			Ui.text(row, shortDate(n.at) .. "  " .. (if n.kind == "update" then S.update else S.notice), 4, 3, listW - 12, { color = if n.kind == "update" then C.gold else C.dim, raw = true })
-			Ui.text(row, n.title, 4, 17, listW - 12, { color = if on then C.accent else C.text, raw = true })
+			Ui.text(row, n.title, 4, 17, listW - 12, { color = if on then C.accent else C.text, raw = true, lines = 2, line = 13 }) -- (두 줄까지 — 2026-12-27 S868)
 			Ui.line(row, 0, S.rowH - 3, listW - 4)
 			local hit = Ui.hit(row)
 			hit.Activated:Connect(function()

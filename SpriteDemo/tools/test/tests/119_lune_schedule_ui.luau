@@ -158,8 +158,8 @@ eq(#status, #names, "줄마다 진행 글")
 for i, t in names do
 	expect(t.width > 0 and t.width + S.nameX + S.statusW + S.goW <= w, "이름은 진행 글 · 단추와 겹치지 않는 폭 안")
 	eq(t.value, answer.daily[i].name, "줄의 이름 = 서버의 줄")
-	eq(t.tint, if answer.daily[i].locked then "off" else "text", "잠긴 줄은 흐림")
-	eq(status[i].tint, if answer.daily[i].done then "accent" elseif answer.daily[i].locked then "off" else "gold", "진행 글의 색(끝냄 = 민트)")
+	eq(t.tint, if answer.daily[i].locked and not answer.daily[i].take then "off" else "text", "잠긴 줄은 흐림(퀘스트를 받을 수 있는 던전 줄은 흰 글 — 보스 줄과 같다: 2026-12-27 S868)")
+	eq(status[i].tint, if answer.daily[i].done then "accent" elseif answer.daily[i].locked and not answer.daily[i].take then "off" else "gold", "진행 글의 색(끝냄 = 민트)")
 end
 local checks = 0
 for _, bx in boxes do

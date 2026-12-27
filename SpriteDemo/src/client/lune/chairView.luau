@@ -445,7 +445,7 @@ end
 -- 「↑ 같이 앉기」(PC — 폰은 상호작용 단추의 글): 곁의 빈 자리 위에. owner = nil이면 숨긴다
 function ChairView:showHint(owner: any, k: number?, hide: boolean?)
 	if not self.hint then
-		self.hint = Ui.text(self.over, "↑ " .. W.join, 0, 0, 120, { align = "center", outline = true })
+		self.hint = Ui.text(self.over, require(script.Parent.input).upLead(W.join), 0, 0, 120, { align = "center", outline = true })
 	end
 	local c = owner and self.recs[owner]
 	local q = c and BY[c.id]

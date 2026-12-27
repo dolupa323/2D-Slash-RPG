@@ -90,6 +90,8 @@ function GemFuseWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 	local picks: { any } = {} -- 재료 칸에 올린 룬의 번호(차례대로)
 	local ask: number? = nil -- 일괄 합성을 묻는 중인 목표 레벨
 	local first = true
+	local refill: number? = nil -- 방금 합성한 레벨(재료 칸을 다시 채운다)
+	local refilledAt = -9
 	view.buttons, view.cells, view.slots = {}, {}, {} -- (자동 검사가 본다)
 	local ui = ctx.ui or {}
 	ui.gemNote = nil
@@ -133,7 +135,7 @@ function GemFuseWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 		if not it or not GemFuseWindow.usable(it) then
 			return
 		end
-		ask, ui.gemNote = nil, nil
+		ask, ui.gemNote, refill = nil, nil, nil
 		local i = table.find(picks, it.id)
 		if i then
 			table.remove(picks, i)
@@ -151,7 +153,11 @@ function GemFuseWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 	end
 
 	function view.refresh()
+		local keepY = 0 -- (다시 그려도 보던 줄 그대로 — 2026-12-27 S868: 전에는 젬을 하나 고를 때마다 목록이 맨 위로 돌아갔다)
 		if holder then
+			pcall(function()
+				keepY = view.list.CanvasPosition.Y
+			end)
 			holder:Destroy()
 		end
 		holder = Ui.group(body, 0, 0, w, h, "GemFuse")
@@ -168,6 +174,25 @@ function GemFuseWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 			end
 		end
 		clean(runes)
+		if refill then
+			-- 방금 합성했다: 같은 레벨의 젬이 셋 이상 남았으면 재료 칸을 다시 채운다(2026-12-27 S868 — 전에는 합성할 때마다 셋을 다시 골라야 했다)
+			local lv = refill
+			if #picks == 0 then
+				local n, lead = 0, nil
+				for _, it in runes do
+					if it.lv == lv and GemFuseWindow.usable(it) then
+						n += 1
+						lead = lead or it
+					end
+				end
+				if n >= NEED and lead then
+					picks = { lead.id }
+					fill(runes)
+					refilledAt = os.clock()
+				end
+				refill = nil
+			end
+		end
 		local cs = ItemCell.size()
 		local R = GemFuseWindow.rows(cs)
 		-- 위: 재료 칸 셋 → 결과 칸
@@ -217,6 +242,15 @@ function GemFuseWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 		local lines = math.max(1, math.ceil(#runes / cols))
 		local list = Ui.scroll(root, 0, R.list, w, listH, lines * cs, 3)
 		list.Name = "Runes"
+		view.list = list
+		if keepY > 0 then
+			list.CanvasPosition = Vector2.new(0, keepY)
+			task.defer(function() -- (틀의 크기가 셈해진 뒤에 한 번 더 — auctionWindow.luau keepScroll과 같은 까닭)
+				if list.Parent then
+					list.CanvasPosition = Vector2.new(0, keepY)
+				end
+			end)
+		end
 		for i, it in runes do
 			local cell = ItemCell.new(list, listX + ((i - 1) % cols) * cs, math.floor((i - 1) / cols) * cs, function(got)
 				tap(got)
@@ -258,7 +292,9 @@ function GemFuseWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 			end, true).frame.Name = "No"
 		else
 			button(GW.fuse or "", math.floor((w - S.btnW) / 2), R.btn, S.btnW, function()
-				if #picks == NEED then
+				if #picks == NEED and os.clock() - refilledAt > 0.5 then -- (막 다시 채워진 때의 누름은 받지 않는다 — 두 번 누른 손이 이어서 합성하지 않게)
+					local lead = find(GemFuseWindow.runes(ctx.bag and ctx.bag()), picks[1])
+					refill = if lead then lead.lv else nil
 					ctx.send("Item", "gemFuse", picks[1], picks[2], picks[3])
 				end
 			end, #picks == NEED, { main = true }).frame.Name = "Do"

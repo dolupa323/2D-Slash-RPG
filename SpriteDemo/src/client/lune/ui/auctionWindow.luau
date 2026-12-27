@@ -963,7 +963,7 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 		if it and pick and form.ok then
 			call("list", pick.tab, pick.slot, if it.item then count else 1, { form.price, hours }, function(res)
 				if res and res.ok then
-					pick, priceText, sellView = nil, "", "list"
+					pick, priceText = nil, "" -- (등록한 뒤에도 등록 화면에 남는다 — 2026-12-27 S868: 전에는 「판매 중」 목록으로 넘어가 다섯 개를 올리려면 「판매 등록」을 다섯 번 더 눌러야 했다 · 등록했다는 글은 아래 줄에)
 					priceBox.Text = ""
 				end
 				fillBag(true)
@@ -1009,8 +1009,12 @@ function AuctionWindow.build(body: Frame, ctx, w: number, h: number)
 		elseif held(it) then
 			sub = Bag.LOCKED
 		end
+		local full = max > 0 and used >= max -- 올린 것 + 「완료」에서 아직 받지 않은 것이 한도에 찼다: 단추가 꺼지는 까닭(2026-12-27 S868 — 전에는 말없이 꺼져 있었다)
+		if full then
+			sub = W.why.slots
+		end
 		formSub:set(sub)
-		formSub:color(if locked(it) or held(it) then C.red else C.dim)
+		formSub:color(if locked(it) or held(it) or full then C.red else C.dim)
 		countLabel:show(stack)
 		showField(countBox, stack)
 		countOf:show(stack)

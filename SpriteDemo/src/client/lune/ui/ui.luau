@@ -589,6 +589,7 @@ function Ui.numberField(parent: Instance, x: number, y: number, w: number, h: nu
 	return item
 end
 
+Ui.TOUCH_LOW, Ui.TOUCH_PAD = 24, { 3, 3, 4, 4 } -- 폰: 이보다 낮은 단추의 눌리는 영역을 왼쪽 · 오른쪽 · 위 · 아래로 넓히는 폭(점) [제가 정한 것]
 -- 단추(높이 26 — 글 12와 위아래 여백 7). opts.main = 그 창에서 가장 하고 싶은 일(민트로 칠한다 — 창마다 하나쯤) · opts.h = 다른 높이 · opts.font
 --  onClick은 눌렀을 때(마우스 · 터치). 글은 단추 폭 안에 한 줄. 쓸 수 없을 때는 흐리게.
 function Ui.button(parent: Instance, text: string, x: number, y: number, w: number, onClick: () -> (), opts)
@@ -619,8 +620,10 @@ function Ui.button(parent: Instance, text: string, x: number, y: number, w: numb
 	hit = Ui.hit(outer)
 	-- opts.pad = { l, r, u, d }: 눌리는 영역을 그림 밖으로 넓히는 폭(점 — 그림은 그대로). 폰의 화면 틀에서 26점 단추는 4mm가 안 된다(2026-11-19 폰 검토 — 닫기 ×의 Ui.CLOSE_PAD · 탭의 Ui.TAB_PAD와 같은 방식).
 	--  옆 단추 · 옆 줄과 겹치지 않는 만큼만 준다(부르는 쪽이 정한다)
-	if opts.pad then
-		local pl, pr, pu, pd = opts.pad[1] or 0, opts.pad[2] or 0, opts.pad[3] or 0, opts.pad[4] or 0
+	--  폰에서는 낮은 단추(24점 아래)에 따로 주지 않았어도 조금 넓힌다(2026-12-27 S868 — 경매장 분류 · 구매 · 받기 단추가 18 ~ 20점 = 3.5mm쯤이라 헛눌렸다: Ui.TOUCH_PAD)
+	local pad = opts.pad or (if h < Ui.TOUCH_LOW and Stage.touchLike() then Ui.TOUCH_PAD else nil)
+	if pad then
+		local pl, pr, pu, pd = pad[1] or 0, pad[2] or 0, pad[3] or 0, pad[4] or 0
 		hit.Position = UDim2.fromOffset(-pl, -pu)
 		hit.Size = UDim2.new(1, pl + pr, 1, pu + pd)
 	end

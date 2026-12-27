@@ -56,6 +56,9 @@ ForgeWindow.BIG = { ok = { "강화 성공", C.gold }, fail = { "강화 실패", 
 ForgeWindow.STRIKES = { 0.05, 0.4, 0.75 } -- 망치가 내려치는 때(초)
 ForgeWindow.REVEAL = 1.05 -- 결과를 보이는 때(서버의 답이 늦으면 그때까지 기다린다)
 ForgeWindow.END = 1.9 -- 연출이 끝나는 때
+ForgeWindow.SKIP, ForgeWindow.SKIP_GUARD = "건너뛰기", 0.4 -- 연출 중의 단추 글 · 연출이 끝난 뒤 이 초 동안의 누름은 받지 않는다(2026-12-27 S868)
+ForgeWindow.SURE, ForgeWindow.SURE_WAIT = "정말 되살리기", 3 -- 되살리기를 한 번 누른 뒤의 글 · 다시 누를 수 있는 초
+ForgeWindow.GONE = "재료로 쓴 장비는 사라진다 — %s ★%d" -- 되살리기의 재료를 올려 두면 결과 줄에
 ForgeWindow.CRAFT_ROW, ForgeWindow.CRAFT_MATS = CRAFT.row, 2
 ForgeWindow.CRAFT_MAKE_W, ForgeWindow.CRAFT_FEE_W = CRAFT.makeW, CRAFT.feeW
 
@@ -207,6 +210,7 @@ function ForgeWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 	local panel = body.Parent :: GuiObject
 	local tab = if arg == "craft" or arg == "enhance" then arg else "enhance"
 	local guard = false
+	local skippedAt = -9 -- 연출을 건너뛴 때
 	local anim = nil -- 강화 연출 { t, seq(누를 때의 결과 번호), snap(누르기 전의 장비), id, revealed, result }
 	local bound = false
 	local craftTab = 1
@@ -309,7 +313,7 @@ function ForgeWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 	local target = ItemCell.new(forgeRoot, 0, top, function()
 		if anim and not anim.revealed then
 			anim.t = math.max(anim.t, ForgeWindow.REVEAL) -- 연출을 건너뛴다(결과가 왔으면 바로 보인다)
-		elseif not anim then
+		elseif not anim and os.clock() - (ui.forgeEnded or 0) > ForgeWindow.SKIP_GUARD then -- (연출이 막 끝난 때의 누름은 받지 않는다 — 건너뛰려던 손이 장비를 내려놓았다: 2026-12-27 S868)
 			ui.forgeTarget, ui.forgeMat, ui.forgeResult = nil, nil, nil
 			view.refresh()
 		end
@@ -332,13 +336,41 @@ function ForgeWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 	shield.frame.Name = "Guard"
 	local goW = 96
 	local go = Ui.button(forgeRoot, "강화", w - goW, y, goW, function()
-		local it = findIn(ctx.bag(), ui.forgeTarget)
-		if not it or anim then
+		if anim then
+			-- 연출 중에 누르면 건너뛴다(2026-12-27 S868 — 단추의 글 「건너뛰기」): 결과가 바로 뜬다. 전에는 1.9초 동안 꺼져 있었고, 칸을 누르면 건너뛰는 것을 아무 데도 적지 않았다
+			if not anim.revealed then
+				anim.t = math.max(anim.t, ForgeWindow.REVEAL)
+			else
+				anim.t = math.max(anim.t, ForgeWindow.END)
+			end
+			skippedAt = os.clock()
 			return
+		end
+		local it = findIn(ctx.bag(), ui.forgeTarget)
+		if not it or os.clock() - skippedAt < ForgeWindow.SKIP_GUARD then
+			return -- (건너뛴 손이 이어서 한 번 더 강화하지 않게)
 		end
 		if it.broken then
 			local mat = findIn(ctx.bag(), ui.forgeMat)
 			if mat then
+				-- 재료로 올린 장비는 사라진다 — 한 번 더 묻는다(2026-12-27 S868: 전에는 한 번에 사라졌고, 무엇이 사라지는지 어디에도 없었다 · 계승의 「정말 계승?」과 같은 꼴)
+				local armed = ui.forgeSure
+				if not (armed and armed.id == mat.id and os.clock() - armed.at <= ForgeWindow.SURE_WAIT) then
+					local mine = { id = mat.id, at = os.clock() }
+					ui.forgeSure = mine
+					ui.forgeResult, ui.forgeWhy = nil, nil
+					view.refresh()
+					task.delay(ForgeWindow.SURE_WAIT + 0.05, function()
+						if ui.forgeSure == mine then
+							ui.forgeSure = nil
+							if forgeRoot.Parent then
+								view.refresh()
+							end
+						end
+					end)
+					return
+				end
+				ui.forgeSure = nil
 				ctx.send("Item", "restore", it.id, mat.id)
 				ui.forgeMat = nil
 			end
@@ -453,6 +485,7 @@ function ForgeWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 			view.refresh()
 		elseif beforeReveal and t >= 4 then
 			anim = nil
+			ui.forgeEnded = os.clock()
 			view.stopAnim()
 			view.refresh()
 			return false
@@ -483,6 +516,7 @@ function ForgeWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 			end
 			if t >= ForgeWindow.END then
 				anim = nil
+				ui.forgeEnded = os.clock()
 				view.stopAnim()
 				view.refresh()
 				return false
@@ -573,6 +607,7 @@ function ForgeWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 					row.fee:set(if open then Format.short(r.money) else "")
 					row.coin.Visible = open
 					row.make.frame.Visible = open
+					row.fee:color(if open and me.money < r.money then C.red else C.gold) -- (달돈이 모자라 못 만드는 것 — 2026-12-27 S868: 전에는 재료가 모두 풀빛인데 단추만 꺼져 있었다)
 					row.make:setEnabled(enough and me.money >= r.money)
 				end
 			end
@@ -647,22 +682,27 @@ function ForgeWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 		if shown.broken then
 			local mat = findIn(bag, ui.forgeMat)
 			go:setText("되살리기")
+			local armed = mat ~= nil and ui.forgeSure ~= nil and ui.forgeSure.id == mat.id
+			if armed then
+				go:setText(ForgeWindow.SURE)
+			end
 			go:setEnabled(mat ~= nil and not mat.lock and not anim) -- (잠근 재료는 서버가 거절한다 — 아래 결과 줄에 그 말 · 2026-12-11 S722)
 			needRoom = mat ~= nil and mat.lock == true
 			shield.frame.Visible = false
 		else
-			go:setText("강화")
+			go:setText(if anim then ForgeWindow.SKIP else "강화")
 			-- 낀 장비가 부서질 수 있으면 부서진 것이 들어갈 가방의 빈 칸이 있어야 한다(서버 Bag.enhance와 같은 조건 — 2026-12-11 S722:
 			--  전에는 단추가 켜져 망치 연출 뒤에야 거절의 빨간 글이 떴다)
 			needRoom = info.can and info.boom > 0 and bag.equip[shown.slot] ~= nil and bag.equip[shown.slot].id == shown.id and table.find(Bag.fullTabs(bag), "gear") ~= nil
-			go:setEnabled(info.can and bag.dust >= info.dust and not needRoom and not anim)
+			go:setEnabled(anim ~= nil or (info.can and bag.dust >= info.dust and not needRoom))
 			shield.frame.Visible = info.can and info.guard == true
 			shield:setText(if guard then "파괴 방지 켬" else "파괴 방지 끔")
 			shield:setMain(guard)
 		end
 		local last = if anim and not anim.revealed then nil else ui.forgeResult
 		local show = last and ForgeWindow.RESULT[last]
-		result:set(if show then show[1] elseif ui.forgeWhy then ui.forgeWhy elseif needRoom then (if shown.broken then Bag.LOCKED else ForgeWindow.NEED_ROOM) else "")
+		local gone = if shown.broken and not needRoom then findIn(bag, ui.forgeMat) else nil -- (되살리기의 재료 — 사라진다)
+		result:set(if show then show[1] elseif ui.forgeWhy then ui.forgeWhy elseif gone then ForgeWindow.GONE:format(ItemCell.label(gone), gone.star or 0) elseif needRoom then (if shown.broken then Bag.LOCKED else ForgeWindow.NEED_ROOM) else "")
 		result:color(if show then show[2] else C.red)
 	end
 

@@ -41,6 +41,7 @@ end
 local CoinWindow = {}
 CoinWindow.ROWS = 6 -- 주화 한 줄 + 장비 다섯 줄(무기 · 방어구 넷)
 CoinWindow.TABS = { { "buy", IW.tabBuy or "교환" }, { "inherit", IW.tab or "계승" } } -- (2026-12-11 S715)
+CoinWindow.BUY_SURE = "정말 교환?" -- 「교환」을 한 번 누른 뒤의 글(2026-12-27 S868)
 CoinWindow.SURE_WAIT = 3 -- 「정말 계승?」을 다시 누를 수 있는 초(2026-12-12 S726 — 퀘스트 포기의 DROP_WAIT와 같다)
 
 -- 「계승」을 한 번 눌러 둔 채인가: 그때 고른 두 장비가 그대로이고 3초가 지나지 않았다
@@ -212,6 +213,22 @@ function CoinWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 			if os.clock() - busyAt <= 0.8 or not set then
 				return
 			end
+			-- 장비 교환은 한 번 더 묻는다(2026-12-27 S868): 몇 주 모은 주화가 옆줄을 잘못 누른 한 번에 사라졌다(교환한 장비는 돌려놓을 수 없다)
+			if i ~= 1 and row.u and not (ui.coinSure and ui.coinSure.id == row.u.id and os.clock() - ui.coinSure.at <= CoinWindow.SURE_WAIT) then
+				local mine = { id = row.u.id, at = os.clock() }
+				ui.coinSure = mine
+				view.refresh()
+				task.delay(CoinWindow.SURE_WAIT + 0.05, function()
+					if ui.coinSure == mine then
+						ui.coinSure = nil
+						if buyRoot.Parent then
+							view.refresh()
+						end
+					end
+				end)
+				return
+			end
+			ui.coinSure = nil
 			busyAt = os.clock()
 			if i == 1 then
 				ctx.send("Item", "coinMake", set.id, 1)
@@ -404,6 +421,9 @@ function CoinWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 				row.mats[2].text:set(Format.fill(WD.gearSub, { lv = u.stage, q = qualityName(u.q) }))
 				row.mats[2].text:color(C.dim)
 				row.btn:setEnabled(ok)
+				if i ~= 1 then
+					row.btn:setText(if row.u and ui.coinSure and ui.coinSure.id == row.u.id then CoinWindow.BUY_SURE else WD.buy)
+				end
 			end
 		end
 		local made = ui and ui.coinResult

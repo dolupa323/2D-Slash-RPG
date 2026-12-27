@@ -2,6 +2,7 @@
 --  위에 그 탭의 목록(메인 · 전직은 노랑), 고르면 아래에 줄거리와 그 탭에 맞는 것:
 --   진행 중 = 할 일(다 됐으면 풀빛) · 무엇을 어디서 잡는지 · 보상 · 주민의 부탁은 「포기」(2026-10-18: 그만두기 → 메이플의 낱말)
 --   시작 가능 = 누구에게 · 어디서 받는지(「샛별 · 초승달 마을」) · 보상. 레벨이 모자란 다음 메인도 맨 끝에 흐리게 뜬다(「Lv.4가 되면 받는다」)
+--    ─ 레벨이 모자란 퀘스트를 골랐거나 목록이 비었으면 왼쪽 아래에 「지금 레벨의 사냥터」 — 그 이름 · 레벨 · 「길찾기」(2026-12-27 S868)
 --   완료 = 줄거리와 받은 보상
 --  받는 것과 돌려주는 것은 주민 앞에서 한다(머리 위의 ! · ?). 목록이 다섯 줄보다 길면 스크롤한다(2026-11-19 — 그 전: ▲ ▼로 한 줄씩).
 --  보상은 한 줄에 조각들로: 「경험치 441」 · [달돈 그림] 73 · [물약 그림] x10 · [무기 그림] Lv.30 창 — 아이템은 그 그림과 함께
@@ -12,6 +13,8 @@ local lune = ReplicatedStorage.shared.lune
 local Quests = require(lune.sim.quests)
 local Lang = require(lune.lang) -- 받을 때 들은 말을 한 줄씩 화면의 말로(이어 붙인 글은 사전에 없다 — 2026-12-16)
 local Navi = require(lune.ui.navi) -- (길찾기 단추: 그 퀘스트에 갈 곳이 있는가 — 2026-11-28)
+local WM = require(lune.ui.worldmap) -- (지금 레벨의 사냥터 — 2026-12-27 S868)
+local SCENES = require(lune.data["scenes.generated"])
 local Items = require(lune.sim.items)
 local N = require(lune.config.numbers) -- 레벨 상한(Lv.200이면 경험치를 받지 않는다 — 2026-12-11 S721)
 local Format = require(lune.ui.format)
@@ -130,6 +133,20 @@ function QuestWindow.backText(def): string
 	end
 	return if place then ("돌려줄 곳: %s"):format(place) else ""
 end
+-- 지금 레벨에 맞는 사냥터: { text(「분화구 Lv.91~96」), key(길찾기의 이름표 — 이미 그 맵에 있으면 nil) } — 갈 수 있는 곳에서 고른다(worldmap.luau WM.best). 없으면 nil
+QuestWindow.HUNT = "지금 레벨의 사냥터"
+function QuestWindow.huntSpot(book, level: number, scene: string?)
+	local from = if scene then SCENES.base(scene) else nil
+	local rid, id = WM.best(level, if from then function(key: string): boolean
+		return Navi.path(from, key, book) ~= nil
+	end else nil)
+	local n = if rid and id then WM.node(rid, id) else nil
+	if not n then
+		return nil
+	end
+	local mineR, mineN = WM.nodeOf(scene)
+	return { text = ("%s %s"):format(n.label, WM.levelText(n)), key = if mineR == rid and mineN == id then nil else WM.naviKey(rid :: string, id :: string) }
+end
 -- 길찾기 단추(2026-11-28): 월드맵의 것과 같은 말
 QuestWindow.NAVI_ON, QuestWindow.NAVI_OFF, QuestWindow.NAVI_W = "길찾기", "길찾기 끄기", 100
 
@@ -232,10 +249,14 @@ function QuestWindow.build(body: Frame, ctx, w: number, _h: number)
 	--  이제 고른 퀘스트로 머리 위 화살표를 켠다 — 알리미의 화살표 단추 · 월드맵의 「길찾기」와 같은 것(하나만 켜진다 · 다시 누르면 끈다).
 	--  시작 가능 = 주는 주민까지(집 안이면 그 집의 문을 지나) · 진행 중 = 지금 진행에 맞는 곳(사냥터 · 돌려줄 주민). 갈 곳이 없으면(잠긴 퀘스트 · 끝낸 퀘스트) 보이지 않는다
 	local btnY = y + 54
+	-- 지금 레벨의 사냥터(2026-12-27 S868 — 디스코드 질문 「92렙인데 98퀘 받으려고 사냥으로 레벨업 하긴 좀 빡센데」 · 「사냥효율은 어디가 젤 좋나요」):
+	--  전에는 「Lv.98가 되면 받는다」만 적혀 있어 그때까지 어디서 무엇을 할지 다른 사람에게 물어야 했다 → 그 자리에서 사냥터의 이름과 길찾기를 준다
+	local huntHead = Ui.text(body, QuestWindow.HUNT, 0, btnY + 1, w - QuestWindow.NAVI_W - 8, { color = C.dim })
+	local huntAt = Ui.text(body, "", 0, btnY + 14, w - QuestWindow.NAVI_W - 8, { color = C.green })
+	local naviKey: string? = nil -- 단추가 켤 길찾기(퀘스트의 이름표 · 사냥터면 "map:장면")
 	local naviBtn = Ui.button(body, QuestWindow.NAVI_ON, w - QuestWindow.NAVI_W, btnY, QuestWindow.NAVI_W, function()
-		local id = selected[tab]
-		if id and ctx.setNavi then
-			ctx.setNavi(id)
+		if naviKey and ctx.setNavi then
+			ctx.setNavi(naviKey)
 			view.refresh()
 		end
 	end)
@@ -243,9 +264,19 @@ function QuestWindow.build(body: Frame, ctx, w: number, _h: number)
 	naviBtn.frame.Visible = false
 	local function showNavi(id: string?, book, level: number)
 		local can = id ~= nil and tab ~= 3 and ctx.setNavi ~= nil and Navi.target(id, book, level, if ctx.daily then ctx.daily() else nil) ~= nil
+		naviKey = if can then id else nil
+		local locked = id ~= nil and tab == 2 and not can and Quests.state(book, level, id) == "locked"
+		local hunt = if tab ~= 3 and (id == nil or locked) then QuestWindow.huntSpot(book, level, if ctx.scene then ctx.scene() else nil) else nil
+		huntHead:show(hunt ~= nil)
+		huntAt:show(hunt ~= nil)
+		if hunt then
+			huntAt:set(hunt.text)
+			naviKey = if ctx.setNavi then hunt.key else nil
+			can = naviKey ~= nil
+		end
 		naviBtn.frame.Visible = can
 		if can then
-			local on = ctx.navi ~= nil and ctx.navi() == id
+			local on = ctx.navi ~= nil and ctx.navi() == naviKey
 			naviBtn:setText(if on then QuestWindow.NAVI_OFF else QuestWindow.NAVI_ON)
 			naviBtn:setMain(on)
 			-- (「포기」가 보이면 그 왼쪽에)
@@ -304,7 +335,7 @@ function QuestWindow.build(body: Frame, ctx, w: number, _h: number)
 			text:set(QuestWindow.storyText(def))
 			todo:set(table.concat(Quests.todo(book, id, ctx.npcNames()), " · "))
 			todo:color(if Quests.isReady(book, id) then C.green else C.text)
-			where:set(if Quests.isReady(book, id) then QuestWindow.backText(def) else table.concat(Quests.hints(book, id), " · ")) -- (다 했으면 돌려줄 곳 — 집 안이면 그 마을과 집: 2026-11-28)
+			where:set(if Quests.isReady(book, id) then QuestWindow.backText(def) else require(script.Parent.Parent.input).upShow(table.concat(Quests.hints(book, id), " · "))) -- (다 했으면 돌려줄 곳 — 집 안이면 그 마을과 집: 2026-11-28)
 			where:color(C.accent)
 			showReward(def.reward, level, class)
 			drop.frame.Visible = def.kind == "side"

@@ -92,12 +92,43 @@ local function layout()
 			px, py = Stage.fit(at, bx + (if off then off.x else 0), by + (if off then off.y else 0), vw, vh)
 		end
 		o.ox, o.oy = px - bx, py - by
+		o.x0 = if o.side == "left" then px else px + Stage.uiW - Stage.REF_W -- (화면 틀의 점 — 창이 서로 겹치는지 본다)
 		o.holder.Position = Stage.atPosition(at, px, py)
 		if o.closer then
 			-- X 그림(창의 오른쪽 위, 한 변 10쯤)의 한가운데에 맞춘다
 			o.closer.Position = o.holder.Position + UDim2.fromOffset((o.w - Ui.WIN.pad - 5) * k - CLOSE_HIT / 2, 18 * k - CLOSE_HIT / 2)
 		end
 	end
+	-- 좁은 화면(폰 — 격자 768)에서 왼쪽 창과 오른쪽 창이 겹치면 먼저 연 것을 잠깐 감춘다(2026-12-27 S868): 새로 연 창을 닫으면 그대로 다시 보인다.
+	--  그 전에는 「이벤트」에서 배너를 누르면 두 창이 100점쯤 겹쳐, 뒤 창의 글이 비쳐 보이고 반쯤 가려진 단추가 남았다. 사람이 끌어 옮긴 창(loose)은 그대로 둔다
+	local top = open[#open]
+	for i, o in open do
+		local hide = false
+		if i < #open and Stage.uiW < Windows.NARROW and not o.loose and not top.loose then
+			local ax, bx = o.x0 or 0, top.x0 or 0
+			hide = math.min(ax + o.w * (o.k or 1), bx + top.w * (top.k or 1)) - math.max(ax, bx) > Windows.COVER
+		end
+		if hide and not o.covered then
+			pcall(function()
+				require(script.Parent.itemDetail).hide(o.id) -- (그 창 옆에 떠 있던 상세 판도 거둔다)
+			end)
+		end
+		o.covered = hide
+		o.holder.Visible = not hide
+		if o.closer then
+			o.closer.Visible = not hide
+		end
+	end
+end
+Windows.NARROW, Windows.COVER = 900, 16 -- 겹침을 보는 화면의 폭(이보다 좁을 때만 — 화면 틀의 점) · 이만큼 넘게 겹치면 감춘다 [제가 정한 것]
+-- 지금 다른 창 뒤에 감춰져 있는가
+local function coveredNow(id: string): boolean
+	for _, o in open do
+		if o.id == id then
+			return o.covered == true
+		end
+	end
+	return false
 end
 Windows.onMoved = nil :: (() -> ())? -- 창을 끌어 옮겼다(boot가 단다 — 계정의 화면 설정에 저장)
 -- 다시 놓는다(「화면 배치 — 처음대로」 뒤에)
@@ -357,6 +388,9 @@ function Windows.open(id: string, arg: any, force: boolean?)
 	end
 	if Windows.isOpen(id) then
 		if Windows.argOf(id) == arg then
+			if coveredNow(id) then
+				Windows.closeTop() -- (위에 뜬 창에 감춰져 있다 — 그 창을 닫으면 보인다)
+			end
 			return
 		end
 		Windows.close(id)
@@ -466,7 +500,9 @@ function Windows.open(id: string, arg: any, force: boolean?)
 end
 
 function Windows.toggle(id: string)
-	if Windows.isOpen(id) then
+	if coveredNow(id) then
+		Windows.closeTop() -- (감춰진 창의 단추를 눌렀다 — 닫는 것이 아니라 보여 준다)
+	elseif Windows.isOpen(id) then
 		Windows.close(id)
 	else
 		Windows.open(id, nil)

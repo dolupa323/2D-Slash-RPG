@@ -691,7 +691,7 @@ do
 		fbag.gear = { a4, hatV, b4, c4, d4, top, made, l1[4], l1[5], l1[6], l1[7], l1[8], l1[9] }
 		fui.gemNote = { text = "결과 글", good = true }
 		fv.refresh()
-		expect(fv.slots[1].item == nil and fbtn(GW.fuse).on == false, "합성한 뒤에는 재료 칸이 빈다")
+		expect(fv.slots[1].item == nil and fbtn(GW.fuse).on == false, "사라진 재료는 칸에서 빠진다")
 		local seen = false
 		for _, t in texts do
 			if t.value == "결과 글" then

@@ -227,7 +227,7 @@ function SceneView.new(view: Frame, key: string, scene, tagLayer: Frame)
 		glow.ImageRectSize = Vector2.new(PORTAL.w, PORTAL.h)
 		glow.Position = UDim2.fromOffset(round(p.x - gw / 2), p.y - gh - (p.lift or 0))
 		self.portals[i] = { label = glow, phase = i * 0.37, frame = -1, def = p, open = true } -- open = 지나갈 수 있는가(그 퀘스트를 받아야 열리는 문 — setPortals)
-		tag(require(script.Parent.input).upText() .. " " .. p.label, p.x, p.y - math.max(p.h or 60, PORTAL.h), -(Ui.TAG_H + 2), C.accent, p) -- (「위」 글쇠 — 방향키 타입 ↑ · WASD 타입 W: 2026-11-24 저녁)
+		tag(require(script.Parent.input).upLead(p.label), p.x, p.y - math.max(p.h or 60, PORTAL.h), -(Ui.TAG_H + 2), C.accent, p) -- (「위」 글쇠 — 방향키 타입 ↑ · WASD 타입 W: 2026-11-24 저녁)
 		local dest = SCENES.scenes[p.to]
 		if dest and dest.indoor and dest.npcs then
 			local ids = {}
@@ -250,7 +250,7 @@ function SceneView.new(view: Frame, key: string, scene, tagLayer: Frame)
 		glow.ImageTransparency = 1 - (scene.warpAlpha or 0.28)
 		glow.Position = UDim2.fromOffset(round(w.x - PORTAL.w / 2), w.y - PORTAL.h)
 		table.insert(self.portals, { label = glow, phase = i * 0.5, frame = -1, def = w, open = true, warp = true })
-		tag(require(script.Parent.input).upText() .. " " .. w.label, w.x, w.y - PORTAL.h, -(Ui.TAG_H + 2), C.accent, w)
+		tag(require(script.Parent.input).upLead(w.label), w.x, w.y - PORTAL.h, -(Ui.TAG_H + 2), C.accent, w)
 	end
 
 	self.camX, self.camY = 0, 0
@@ -536,10 +536,10 @@ end
 -- 주인공 가까이에 있는 문(없으면 nil)
 -- 문 · 간이 포탈의 이름표를 지금의 「위」 글쇠로 다시 적는다(2026-12-03 점검: 키 설정에서 조작 타입을 바꿔도 맵을 옮길 때까지 「↑」 그대로였다 — boot.luau state.relabelUp)
 function SceneView:relabelUp()
-	local up = require(script.Parent.input).upText()
+	local Input = require(script.Parent.input)
 	for _, t in self.tags do
 		if t.portal and typeof(t.portal.label) == "string" then
-			t.label:SetText(up .. " " .. t.portal.label)
+			t.label:SetText(Input.upLead(t.portal.label))
 		end
 	end
 end

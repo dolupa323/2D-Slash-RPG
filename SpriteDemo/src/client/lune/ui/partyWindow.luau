@@ -127,6 +127,9 @@ function PartyWindow.build(body: Frame, ctx, w: number, _h: number)
 				row.button:setText(PartyWindow.SENT)
 				row.button:setEnabled(false)
 				task.delay(PartyWindow.SENT_WAIT + 0.1, function()
+					if body.Parent == nil then
+						return -- (그 사이 창을 닫았다 — 없어진 칸에 글을 그리지 않는다: 2026-12-27 S868)
+					end
 					pcall(function()
 						view.refresh()
 					end)

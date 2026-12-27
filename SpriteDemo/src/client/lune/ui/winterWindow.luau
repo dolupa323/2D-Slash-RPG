@@ -982,7 +982,7 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 			local done = hv >= m.n
 			Ui.text(f, Format.fill(m.name, { n = m.n }), x, y, colW - 62, { color = if done then C.green else C.text }) -- (이름 144점 — 영문 「Monsters of my level ×2000」이 든다)
 			Ui.text(f, if done then W.missionDone else Format.fill(W.count, { n = hv, max = m.n }), x + colW - 60, y, 36, { align = "right", color = if done then C.green else C.dim })
-			Ui.text(f, "+" .. m.pts, x + colW - 24, y, 24, { align = "right", color = C.dim })
+			Ui.text(f, "+" .. m.pts, x + colW - 20, y, 24, { align = "right", color = C.dim }) -- (4점 오른쪽으로 — 「0/500」과 「+100」이 붙어 보였다: 2026-12-27 S868)
 		end
 	end
 

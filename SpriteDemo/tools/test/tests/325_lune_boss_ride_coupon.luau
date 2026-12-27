@@ -20,6 +20,13 @@ do
 		return f0(self, text, ...)
 	end
 	local _ = old
+	-- (까닭은 창 위의 한 줄 알림으로도 뜬다 — boot.luau cashInvoke · 2026-12-27 S868)
+	local Guide = g.creq("Client/lune/guide")
+	local t0 = Guide.toast
+	Guide.toast = function(text, ...)
+		table.insert(floats, text)
+		return t0(text, ...)
+	end
 end
 local function said(text: string): boolean
 	for _, t in floats do

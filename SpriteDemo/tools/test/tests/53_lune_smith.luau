@@ -185,7 +185,7 @@ go.click()
 local msg = sent[#sent]
 expect(msg[1] == "Item" and msg[2] == "enhance" and msg[3] == weapon.id and msg[4] == false, "서버에 강화를 묻는다(장착한 무기 그대로)")
 expect(view.animating(), "연출이 시작된다")
-expect(not go.enabled, "연출 중에는 단추가 잠긴다")
+expect(go.enabled and go.value == Forge.SKIP, "연출 중의 단추 = 「건너뛰기」(2026-12-27 S868 — 전에는 꺼져 있었다)")
 -- 서버가 바로 정한다: 가방의 무기는 1성이 됐다 — 화면은 결과가 뜰 때까지 0성을 보인다
 local real = table.clone(weapon)
 real.star = 1
@@ -283,6 +283,9 @@ eq(ui.forgeMat, twin.id, "같은 장비를 고르면 재료로")
 eq(ui.forgeTarget, broken.id, "부서진 것은 그대로")
 view.refresh()
 expect(go.enabled, "되살릴 수 있다")
+local askedAt = #sent
+go.click()
+expect(#sent == askedAt and go.value == Forge.SURE, "한 번 누르면 「정말 되살리기」 — 아직 보내지 않는다(재료 장비가 사라진다 · 2026-12-27 S868)")
 go.click()
 msg = sent[#sent]
 expect(msg[2] == "restore" and msg[3] == broken.id and msg[4] == twin.id, "되살리기를 묻는다")

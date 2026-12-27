@@ -23,14 +23,39 @@ function FriendAsk.text(ask): string
 	return FriendWindow.fill(WORDS.ask, who)
 end
 
-function FriendAsk.show(root: Instance, ask, answer: (string, string) -> ())
+-- 앞의 상자가 떠 있으면 줄을 선다(2026-12-27 S868 — 접속하면 밀린 신청이 셋까지 한꺼번에 오는데, 뒤의 것이 앞의 상자를 지워 마지막 하나만 보였다)
+local queue = {}
+function FriendAsk.clear() -- (캐릭터 고르기로 나갔다)
+	table.clear(queue)
 	if FriendAsk.prompt then
 		FriendAsk.prompt:Destroy()
 		FriendAsk.prompt = nil
 	end
-	if not ask or typeof(ask.name) ~= "string" or typeof(ask.key) ~= "string" then
+end
+function FriendAsk.show(root: Instance, ask, answer: (string, string) -> ())
+	local good = ask ~= nil and typeof(ask.name) == "string" and typeof(ask.key) == "string"
+	if good and FriendAsk.prompt then
+		if FriendAsk.key ~= ask.key then
+			for _, q in queue do
+				if q.key == ask.key then
+					return
+				end
+			end
+			table.insert(queue, ask)
+		end
 		return
 	end
+	if FriendAsk.prompt then
+		FriendAsk.prompt:Destroy()
+		FriendAsk.prompt = nil
+	end
+	if not good then
+		ask = table.remove(queue, 1)
+		if not ask then
+			return
+		end
+	end
+	FriendAsk.key = ask.key
 	local holder = Stage.place(root, "FriendAsk", A.at, A.x, FriendAsk.Y, A.w, A.h)
 	holder.ZIndex = 30
 	local panel = Ui.panel(holder, 0, 0, A.w, A.h)

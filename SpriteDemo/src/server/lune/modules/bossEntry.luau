@@ -70,15 +70,31 @@ function Ops.bind(Net, outside)
 			return reply(nil, why)
 		end
 		local going = { s }
+		local left = {} -- 같은 맵에 있지만 함께 못 들어가는 파티원 { 사람, 까닭 }(2026-12-27 S868 — 전에는 말없이 두고 들어갔고, 아무도 못 들어가면 「함께 들어갈 파티원이 이 맵에 없다」고 했다)
 		if party == true then
 			for _, uid in Party.members(book, s.player.UserId) do
 				local ms = byUser[uid]
+				if ms and ms ~= s and ms.hero and ms.scene == s.scene then
+					local w = Weekly.canEnter(ms.hero, b, mode, now, practice == true)
+					if w == nil and (ms.shop or ms.leaving or ms.hero.inCheck or ms.hero.inCine) then
+						w = "지금은 입장할 수 없다"
+					elseif w == nil and #going >= Weekly.DATA.party then
+						w = "자리가 찼다"
+					end
+					if w then
+						table.insert(left, { ms, w })
+					end
+				end
 				if ms and ms ~= s and ms.hero and ms.scene == s.scene and not ms.shop and not ms.leaving and not ms.hero.inCheck and #going < Weekly.DATA.party and not Weekly.canEnter(ms.hero, b, mode, now, practice == true) and not ms.hero.inCine then
 					table.insert(going, ms)
 				end
 			end
 			if #going < 2 then
-				return reply(nil, Weekly.DATA.words.partyNone)
+				return reply(nil, if left[1] then ("%s — %s"):format(left[1][1].name, left[1][2]) else Weekly.DATA.words.partyNone)
+			end
+			for _, l in left do
+				fire("ItemDone", l[1].player, { action = "party", ok = false, why = ("파티원이 먼저 들어갔다 — %s"):format(l[2]) })
+				fire("ItemDone", s.player, { action = "party", ok = false, why = ("%s — %s"):format(l[1].name, l[2]) })
 			end
 		end
 		World.enterWeekly(going, b, mode, practice == true)

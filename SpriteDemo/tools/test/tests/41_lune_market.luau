@@ -1835,6 +1835,8 @@ do
 	press(wa, "button", W.register)
 	expect(boards.a_hat ~= nil and #boards.a_hat.list == 1 and boards.a_hat.list[1].p == 1000 and Bag.used(ha, "gear") == 0 and ha.money == 500 - DEP, "서버에 올라갔다(보증금을 냈다)")
 	expect(has(wa, View.slots(1, M.slots)) and has(wa, Format.fill(W.listed, { name = Market.nameOf(boards.a_hat.list[1].it) })), "「판매 1 / 10」 · 올렸다는 알림")
+	expect(find(wa, "button", W.register) ~= nil and find(wa, "button", W.back) ~= nil and price.Text == "", "등록한 뒤에도 등록 화면에 남는다(이어서 올린다 — 2026-12-27 S868)")
+	press(wa, "button", W.back)
 	expect(find(wa, "button", W.sell).enabled == true and count(wa, "button", W.cancel) == 1 and has(wa, hatName) and find(wa, "text", "1,000") ~= nil and find(wa, "text", tostring(500 - DEP)) ~= nil, "판매 중인 목록으로 돌아왔다 · 지갑도 줄었다")
 	-- 묶음: 개당 가격 · 수를 고른다 · 48시간
 	press(wa, "button", W.sell)
@@ -1854,6 +1856,7 @@ do
 	expect(find(wa, "button", Format.fill(W.hours, { n = 48 })).main == true, "48시간을 골랐다")
 	press(wa, "button", W.register)
 	expect(boards.u ~= nil and boards.u.list[1].it.n == 10 and boards.u.list[1].p == 50 and boards.u.list[1].l == 10 and boards.u.list[1].e - boards.u.list[1].t == 48 * 3600 and Bag.count(ha, potion.id) == 10 and ha.money == 500 - DEP * 2, "물약 열 개가 48시간 동안 올라갔다")
+	press(wa, "button", W.back)
 	expect(has(wa, View.slots(2, M.slots)) and count(wa, "button", W.cancel) == 2 and has(wa, Format.fill(W.remain, { n = 10, max = 10 })) and find(wa, "text", W.unit) ~= nil, "판매 중 둘: 묶음은 「10 / 10개 남음」 · 「개당」")
 	-- 보증금이 모자라면 「등록」이 눌리지 않는다
 	local keepMoney = ha.money
@@ -2174,6 +2177,7 @@ do
 	expect(find(wa, "button", Format.fill(W.hours, { n = 48 })).main == true, "기간은 앞에서 고른 것(48시간)이 남아 있다")
 	press(wa, "button", Format.fill(W.hours, { n = 24 }))
 	press(wa, "button", W.register)
+	press(wa, "button", W.back) -- (등록한 뒤에도 등록 화면에 남는다 — 2026-12-27 S868)
 	expect(#boards.a_suit.list == 1 and count(wa, "button", W.cancel) == 1, "옷을 올렸다")
 	advance(25 * 3600)
 	press(wa, "tab", T[5])

@@ -268,6 +268,7 @@ function Chat.sendWhisper(to: string, wbody: string, pick: boolean?)
 		end
 		if not ch then
 			Chat.note(why or FriendSim.WHY.chatOff)
+			Chat.giveBack(wbody)
 			return
 		end
 		Chat.peers[ch] = peer or to
@@ -291,6 +292,16 @@ function Chat.sendWhisper(to: string, wbody: string, pick: boolean?)
 		local reason = if ok then res else "other"
 		if reason then
 			Chat.note(Log.failText(reason))
+			Chat.giveBack(wbody)
+		end
+	end)
+end
+-- 보내지 못한 글을 적는 칸에 돌려놓는다(2026-12-27 S868 — 「너무 빨리 보내고 있다」 · 상대가 나갔다: 전에는 글이 사라져 처음부터 다시 쳐야 했다). 그사이 새로 적고 있으면 그대로
+function Chat.giveBack(text: string)
+	pcall(function()
+		if field and field.Text == "" and not Chat.focused() then
+			field.Text = text
+			draft = text
 		end
 	end)
 end
@@ -350,7 +361,7 @@ local function onMessage(message: TextChatMessage)
 				name = fillName(K.whisper.to, Chat.peers[channel.Name] or "?")
 			else
 				Chat.lastWhisper = name
-				if not Chat.whisperTo then
+				if Chat.sendTo ~= "whisper" or not Chat.whisperTo then -- (「귓말」로 적는 중이 아니면 늘 방금 보낸 사람으로 — 2026-12-27 S868: 전에는 먼저 이야기하던 사람이 남아, 새로 온 귓속말의 답이 그 사람에게 갔다)
 					Chat.setWhisperTo(name, false)
 				end
 				name = fillName(K.whisper.from, name)
@@ -429,10 +440,14 @@ function Chat.setGuild(on: boolean)
 	end
 end
 
+Chat.onMode = nil :: (() -> ())? -- 크기 · 최소화가 바뀌었다(boot가 단다 — 계정의 화면 설정에 저장: 2026-12-27 S868)
 function Chat.setBig(on: boolean)
 	if Chat.big ~= on then
 		Chat.big = on
 		build()
+		if Chat.onMode then
+			Chat.onMode()
+		end
 	end
 end
 
@@ -442,6 +457,9 @@ function Chat.setMin(on: boolean)
 		Chat.min = on
 		Chat.scroll = 0
 		build()
+		if Chat.onMode then
+			Chat.onMode()
+		end
 	end
 end
 

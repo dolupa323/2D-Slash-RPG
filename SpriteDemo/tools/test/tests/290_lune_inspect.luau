@@ -207,7 +207,11 @@ MOCK("Client/lune/ui/ui", {
 	line = function() return frame("Line") end,
 	-- (2026-12-18 S799 의자) 둘째 줄 오른쪽의 「내려 주기」 단추 — 누른 일을 시험이 부른다
 	button = function(_, label, x, y, bw, onClick, opts)
-		return { frame = frame("Button"), label = label, x = x, y = y, w = bw, onClick = onClick, opts = opts or {} }
+		local b = { frame = frame("Button"), label = label, x = x, y = y, w = bw, onClick = onClick, opts = opts or {} }
+		function b:setEnabled(on)
+			self.enabled = on
+		end
+		return b
 	end,
 })
 local began, ended = sig(), sig()
@@ -328,7 +332,7 @@ MOCK("Client/lune/ui/itemDetail", {
 local IW = req("Client/lune/ui/inspectWindow")
 local ew, eh, rx = Layout.equipBody(2)
 local w, hh = IW.size()
-expect(w == ew and hh == eh + IW.HEAD, "창의 크기 = 장비 창의 속 + 위 두 줄")
+expect(w == ew and hh == eh + IW.HEAD + IW.SOCIAL, "창의 크기 = 장비 창의 속 + 위 두 줄 + 함께하는 단추 줄(2026-12-27 S868)")
 local function textOf(v)
 	for _, t in texts do
 		if t.text == v and t.shown ~= false then

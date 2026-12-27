@@ -78,7 +78,11 @@ function GemRollWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 	end
 
 	function view.refresh()
+		local keepY = 0 -- (다시 그려도 보던 줄 그대로 — 2026-12-27 S868: 전에는 젬을 하나 고를 때마다 목록이 맨 위로 돌아갔다)
 		if holder then
+			pcall(function()
+				keepY = view.list.CanvasPosition.Y
+			end)
 			holder:Destroy()
 		end
 		holder = Ui.group(body, 0, 0, w, h, "GemRoll")
@@ -143,6 +147,15 @@ function GemRollWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 		local listH = S.rows * cs
 		local list = Ui.scroll(root, 0, R.list, w, listH, math.max(1, math.ceil(#runes / cols)) * cs, 3)
 		list.Name = "Runes"
+		view.list = list
+		if keepY > 0 then
+			list.CanvasPosition = Vector2.new(0, keepY)
+			task.defer(function() -- (틀의 크기가 셈해진 뒤에 한 번 더 — auctionWindow.luau keepScroll과 같은 까닭)
+				if list.Parent then
+					list.CanvasPosition = Vector2.new(0, keepY)
+				end
+			end)
+		end
 		for i, r in runes do
 			local cell = ItemCell.new(list, listX + ((i - 1) % cols) * cs, math.floor((i - 1) / cols) * cs, function(got)
 				if got and GemRollWindow.usable(got) then

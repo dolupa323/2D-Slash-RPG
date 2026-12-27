@@ -188,6 +188,10 @@ function Ops.bind(Net, d)
 			end
 		elseif e.action == "guild" and e.ok and e.why then
 			Guide.toast(e.why) -- 길드의 알림(내보내졌다 · 해체됐다 …) — 2026-11-24
+			if e.result == "apply" and state.guildFetch then
+				Chat.note(e.why)
+				state.guildFetch() -- (새 가입 신청 — 메뉴의 「길드」에 노란 점: 2026-12-27 S868)
+			end
 		elseif e.action == "friend" and e.ok and e.why then
 			Guide.toast(e.why) -- 친구의 알림(상대가 수락했다 — 2026-11-27)
 			Chat.note(e.why)
@@ -198,7 +202,17 @@ function Ops.bind(Net, d)
 			end
 		end
 		if not e.ok and e.why then
-			Guide.toast(e.why, "bad") -- 안 된 까닭: 창 위에(2026-11-19 — 그 전에는 머리 위에 떠 창에 가렸다)
+			-- 「가방이 가득 찼다」에는 어느 탭인지와 할 일을 같이 적는다(2026-12-27 S868): 「가방의 소비 칸이 가득 찼다 — 정리하거나 창고에 맡긴다」
+			local tabs = if e.why == Bag.FULL and state.bag then Bag.fullTabs(state.bag) else {}
+			if #tabs > 0 then
+				local names = {}
+				for _, k in tabs do
+					table.insert(names, Items.data.BAG.tabs[table.find(Items.data.BAG.keys, k) or 1])
+				end
+				Guide.toast(Format.fill(UI_DATA.words.bagFullDo, { tab = table.concat(names, " · ") }), "bad")
+			else
+				Guide.toast(e.why, "bad") -- 안 된 까닭: 창 위에(2026-11-19 — 그 전에는 머리 위에 떠 창에 가렸다)
+			end
 		end
 		Windows.refresh(state.me)
 	end)

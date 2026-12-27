@@ -34,6 +34,7 @@ local BMW = require(lune.data["bm.generated"]).shop.words -- 캐시 탭의 글(2
 local BM_QTY = (require(lune.data["bm.generated"]).rules.qty or {}).max or 100 -- 한 번에 여는 · 선물하는 가장 많은 수(2026-12-14 S753 — 공방 bm.js BM_RULES.qty)
 local Titles = require(lune.sim.titles) -- 칭호 탭(2026-12-05)
 local TitleList = require(script.Parent.titleList)
+local Guide = require(script.Parent.Parent.guide) -- (창 위의 한 줄 알림 — 2026-12-27 S868)
 local GearPick = require(script.Parent.gearPick) -- 윤슬 조각을 들고 장비를 누른다(2026-12-16 S786 — 메이플 환생의 불꽃처럼)
 
 local C = Ui.COLOR
@@ -109,6 +110,20 @@ function BagWindow.size(): (number, number)
 	return Layout.bagBody(Stage.ratio)
 end
 
+-- 지금 끼고 있는 같은 스킬의 젬: 바꿀 칸(그것이 더 낮을 때만 — 아니면 nil) · 그 젬(가장 높은 것 — 없으면 nil)
+function BagWindow.gemTwin(bag, it): (number?, any)
+	local best, at = nil, nil
+	for i, g in (bag and bag.gems) or {} do
+		if g and g.g == it.g and g.who == it.who and (best == nil or g.lv > best.lv) then
+			best, at = g, i
+		end
+	end
+	return if best and best.lv < it.lv then at else nil, best
+end
+function BagWindow.gemTwinKey(bag, it): string
+	local at, g = BagWindow.gemTwin(bag, it)
+	return if g then ("%s:%d"):format(tostring(at), g.lv) else "-"
+end
 -- 가방을 늘리는 단추의 글
 BagWindow.GROW_SURE, BagWindow.GROW_WAIT = "한 번 더 눌러 확인", 3
 function BagWindow.growText(cost: number): string
@@ -122,6 +137,42 @@ function BagWindow.canWear(me, it): boolean
 	end
 	local cls = Items.classOf(it) -- 무기 · 보스 주화의 방어구(2026-11-05 — 그 직업만)
 	return not it.broken and (cls == nil or cls == me.class) and me.level >= Items.needLevel(it)
+end
+
+-- 여러 개 분해의 「모두」 · 여러 개 판매의 등급 단추가 고르지 않는 것(2026-12-27 S868): 강화한 것(★) · 잠근 것 · 젬 · 지금보다 좋은 것(▲) ·
+--  이름 있는 장비(보스 전리품 · 주화 장비) · 레벨이 되면 낄 내 직업의 장비. 전에는 뒤의 둘도 골라져, 몇 레벨 뒤에 쓰려고 모아 둔 장비와 보스 장비가 한꺼번에 사라질 수 있었다(하나씩 누르면 고를 수 있다)
+function BagWindow.bulkKeep(me, bag, it): boolean
+	if (it.star or 0) > 0 or it.lock or Items.isGem(it) or it.u ~= nil then
+		return true
+	end
+	local cls = Items.classOf(it)
+	if not it.broken and (cls == nil or cls == me.class) and me.level < Items.needLevel(it) then
+		return true
+	end
+	return BagWindow.better(me, bag, it)
+end
+-- 고른 것 안에 든 아까운 것(묻는 글 위에 붉은 줄로): 강화한 장비 · 이름 있는 장비의 수
+function BagWindow.bulkWarn(bag, picked): { any }
+	local star, named = 0, 0
+	for i = 1, bag.size do
+		local it = bag.gear[i]
+		if it and picked[it.id] then
+			if (it.star or 0) > 0 then
+				star += 1
+			end
+			if it.u ~= nil then
+				named += 1
+			end
+		end
+	end
+	local out = {}
+	if star > 0 then
+		table.insert(out, { Format.fill(WORDS.bulkStar, { n = star }), "red" })
+	end
+	if named > 0 then
+		table.insert(out, { Format.fill(WORDS.bulkNamed, { n = named }), "red" })
+	end
+	return out
 end
 
 -- 지금 낀 것보다 좋은 장비인가(2026-10-18 — 칸의 왼쪽 위에 초록 ▲): 장착할 수 있고, 장착하면 전투력이 오른다(상세 판의 「장착하면 전투력 +n」과 같은 셈)
@@ -280,7 +331,8 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 
 	-- 고른 칸의 것으로 할 수 있는 일(상세 판의 단추 · 두 번 누르기가 같이 쓴다)
 	local function gemOn(it)
-		ctx.send("Item", "gemOn", it.id) -- 룬을 빈 룬 칸에(2026-12-16 S792 — 서버 Bag.gemOn)
+		-- 룬을 빈 룬 칸에(2026-12-16 S792 — 서버 Bag.gemOn) · 같은 스킬의 더 낮은 것을 끼고 있으면 그 칸과 바꾼다(2026-12-27 S868 — 전에는 다른 칸에 하나 더 끼워져 아무 효과가 없었고, 칸이 다 찼으면 장비 창에서 빼고 와야 했다)
+		ctx.send("Item", "gemOn", it.id, (BagWindow.gemTwin(ctx.bag(), it)))
 	end
 	local function wear(it)
 		ctx.send("Item", "equip", it.id)
@@ -303,6 +355,12 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 		elseif g and (g.kind == "bmExp" or g.kind == "bmDrop") and ctx.askCoupon then
 			ctx.askCoupon(entry.item) -- 경험치 · 드롭률 쿠폰: 한 번 묻고 쓴다(2026-12-26 S861 — boot.luau state.askCoupon)
 			return
+		elseif g and g.kind == "potion" then
+			local me = ctx.me()
+			if me and me.hp and me.maxHp and me.hp >= me.maxHp then
+				Guide.toast(WORDS.hpFull) -- (물약은 줄지 않는다 — 전에는 아무 말도 없었다: 2026-12-27 S868)
+				return
+			end
 		end
 		ctx.send("Potion", entry.item)
 	end
@@ -658,14 +716,14 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 
 	-- 고른 것의 상세 판(창 옆)
 	local function detail(bag, me)
-		if GearPick.active() and (ui.detail ~= "bag" or Bag.countIn(bag, GearPick.tool :: string) <= 0) then
+		if GearPick.active() and (ui.detail ~= "bag" or Bag.countUse(bag, GearPick.tool :: string) <= 0) then -- (교환 불가 조각만 있어도 든다 — 2026-12-27 S868: 이벤트 · 쿠폰으로 받은 조각의 「사용」이 장비 탭으로 가기만 하고 아무 일도 하지 않았다)
 			GearPick.stop() -- (다른 창이 상세 판을 가져갔다 · 들고 있던 것을 다 썼다)
 		end
 		if GearPick.active() then
 			-- 윤슬 조각을 들고 있다(2026-12-16 S786): 상세 판 = 그 물건 · 「옵션을 재설정할 장비를 누르세요」 · 「취소」
 			local EW = Items.EXTRA.words or {}
 			local tool = GearPick.tool :: string
-			local have = Bag.countIn(bag, tool)
+			local have = Bag.countUse(bag, tool)
 			unselect()
 			peek = nil
 			local spec = { item = { item = tool, n = have }, buttons = {}, onClose = function()
@@ -701,7 +759,7 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 						gain += Items.sellPrice(it)
 						first = first or it
 					end
-					if (it.star or 0) <= 0 and not it.lock and not Items.isGem(it) then -- (잠긴 것은 등급 단추가 고르지 않는다 — 2026-11-11 · 룬은 팔지 않는다 — S792)
+					if not BagWindow.bulkKeep(me, bag, it) then -- (잠긴 것은 등급 단추가 고르지 않는다 — 2026-11-11 · 룬은 팔지 않는다 — S792 · 좋은 것 · 이름 있는 것 · 곧 낄 것도 — 2026-12-27 S868)
 						ofGrade[it.q] = ofGrade[it.q] or {}
 						table.insert(ofGrade[it.q], it.id)
 					end
@@ -734,6 +792,8 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 				end })
 			end
 			if bulkAsk and #ids > 0 then
+				local warn = BagWindow.bulkWarn(bag, bulk)
+				spec.info.notes = if #warn > 0 then warn else spec.info.notes
 				spec.ask = {
 					text = Format.fill(W.ask, { n = #ids }) .. "  " .. Format.fill(WORDS.gain, { n = Format.short(gain) }),
 					yes = { text = W.go, onClick = function()
@@ -774,7 +834,7 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 						gain += Items.dismantle(it)
 						first = first or it
 					end
-					if (it.star or 0) <= 0 and not it.lock and not Items.isGem(it) and not BagWindow.better(me, bag, it) then
+					if not BagWindow.bulkKeep(me, bag, it) then
 						all += 1
 						allOn = allOn and bulk[it.id] == true
 					end
@@ -791,6 +851,8 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 			end }
 			spec.info = { name = W.title, tone = "text", sub = W.sub, rows = { { W.picked, ("%d개"):format(#ids) }, { W.gain, "+" .. Format.short(gain), "gold" } }, notes = { { W.hint, "dim" } } }
 			if bulkAsk and #ids > 0 then
+				local warn = BagWindow.bulkWarn(bag, bulk)
+				spec.info.notes = if #warn > 0 then warn else spec.info.notes
 				spec.ask = {
 					text = Format.fill(W.ask, { n = #ids }) .. "  " .. Format.fill(WORDS.gainDust, { n = Format.short(gain) }),
 					yes = { text = W.go, onClick = function()
@@ -813,7 +875,7 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 					local on = not (all > 0 and allOn)
 					for i = 1, bag.size do
 						local it = bag.gear[i]
-						if it and (it.star or 0) <= 0 and not it.lock and not Items.isGem(it) and not BagWindow.better(me, bag, it) then
+						if it and not BagWindow.bulkKeep(me, bag, it) then
 							bulk[it.id] = if on then true else nil
 						elseif it and not on then
 							bulk[it.id] = nil
@@ -1121,8 +1183,12 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 				end)
 			else
 				ask = nil
+				local swap, twin = BagWindow.gemTwin(bag, it)
+				if twin and spec.info and spec.info.notes then
+					table.insert(spec.info.notes, 1, { Format.fill(if swap then WORDS.gemSwap else WORDS.gemUseless, { lv = twin.lv }), if swap then "accent" else "red" })
+				end
 				button(GW.equip, function()
-					ctx.send("Item", "gemOn", it.id)
+					gemOn(it)
 					unselect()
 					redraw()
 				end, true, it.who ~= me.class)
@@ -1156,7 +1222,7 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 			if it.lock and spec.info and spec.info.notes then
 				table.insert(spec.info.notes, { WORDS.lockNote, "accent" })
 			end
-			spec.key = table.concat({ "gem", it.id, it.lv, tostring(it.g), tostring(it.who), tostring(it.lock), me.class, me.money or 0, same, service or "-", if ask then ask.kind else "-" }, "|")
+			spec.key = table.concat({ "gem", it.id, it.lv, tostring(it.g), tostring(it.who), tostring(it.lock), me.class, me.money or 0, same, service or "-", if ask then ask.kind else "-", BagWindow.gemTwinKey(bag, it) }, "|")
 		elseif tabKey == "gear" then
 			local it = entry
 			local worn = bag.equip[it.slot]
@@ -1253,7 +1319,7 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 			if it.lock and spec.info and spec.info.notes then
 				table.insert(spec.info.notes, { WORDS.lockNote, "accent" })
 			end
-			spec.key = table.concat({ "gear", it.id, it.q, it.star, tostring(it.broken), me.level, if worn then worn.id else 0, if worn then worn.star else 0, service or "-", tostring(can), if ask then ask.kind else "-", BagWindow.exKey(it), Bag.countIn(bag, BagWindow.TOOL or ""), tostring(BagWindow.ticketOf(bag, it) ~= nil) }, "|") -- (추가 옵션 · 가진 윤슬 조각이 바뀌면 다시 그린다 — 2026-11-07)
+			spec.key = table.concat({ "gear", it.id, it.q, it.star, tostring(it.broken), me.level, if worn then worn.id else 0, if worn then worn.star else 0, service or "-", tostring(can), if ask then ask.kind else "-", BagWindow.exKey(it), Bag.countUse(bag, BagWindow.TOOL or ""), tostring(BagWindow.ticketOf(bag, it) ~= nil), tostring(it.lock) }, "|") -- (추가 옵션 · 가진 윤슬 조각이 바뀌면 다시 그린다 — 2026-11-07)
 		else
 			local def = Items.goods(entry.item)
 			local have = Bag.countIn(bag, entry.item)
@@ -1292,6 +1358,16 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 							end })
 						end)
 					end
+				end
+				if (def.kind == "bmMoney" or def.kind == "bmDust") and have >= 2 then
+					-- 달돈 주머니 · 달가루 상자를 여러 개 한 번에(2026-12-27 S868 — 상점은 100개까지 한 번에 파는데 쓰기는 하나씩이었다): 수량 창 → 서버 useMany
+					button(WORDS.useMany, function()
+						CountBox.open({ owner = "bag", kind = "useMany", icon = def.icon, name = def.name, hi = math.min(have, BM_QTY), onYes = function(n: number)
+							ctx.send("Item", "useMany", entry.item, n)
+							unselect()
+							redraw()
+						end })
+					end)
 				end
 				if Items.goodsDust(entry.item, 1) ~= nil then
 					-- 물약 · 귀환 주문서: 분해하면 소량의 달가루(2026-10-27 사용자 "포션이랑 마을귀환주문서 분해할수있게하고 분해하면 소량의 달가루 주는형식으로")
@@ -1333,15 +1409,19 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 					table.insert(spec.info.notes, { WORDS.lockNote, "accent" })
 				end
 			end
-			spec.key = table.concat({ tabKey, slot, entry.item, entry.n, have, me.level, service or "-" }, "|")
+			spec.key = table.concat({ tabKey, slot, entry.item, entry.n, have, me.level, service or "-", tostring(entry.lock) }, "|") -- (lock — 2026-12-27 S868: 잠가도 단추가 「잠금」인 채라 풀 수 없었고, 분해 · 버리기도 눌리는 것처럼 보였다)
 		end
 		ItemDetail.show("bag", spec)
 	end
 
+	local cashEmpty = nil -- 캐시 탭이 비었을 때의 글(칸들의 가운데 — 2026-12-27 S868: 전에는 오른쪽 위 70점 칸에 적어 「가진 펫 · 탈…」로 잘렸다)
 	function view.refresh()
 		local bag, me = ctx.bag(), ctx.me()
 		if not bag or not me then
 			return
+		end
+		if cashEmpty then
+			cashEmpty:show(false)
 		end
 		local full = Bag.fullTabs(bag)
 		for i, button in tabs do
@@ -1379,7 +1459,11 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 			gridRoot.CanvasSize = UDim2.fromOffset(0, rowsC * S)
 			gridRoot.ScrollingEnabled = scrollC and not ctx.quick.dragging()
 			gridRoot.ScrollBarThickness = if scrollC then BAR else 0
-			count:set(if #own == 0 then BMW.bagEmpty else "")
+			count:set("")
+			if #own == 0 then
+				cashEmpty = cashEmpty or Ui.text(gridRoot, BMW.bagEmpty, 0, math.floor(S * 1.5) - 5, COLS * S, { align = "center", color = C.dim, z = 12, lines = 2 })
+				cashEmpty:show(true)
+			end
 			detail(bag, me)
 			for i, cell in cells do
 				cell.frame.Visible = i <= rowsC * COLS

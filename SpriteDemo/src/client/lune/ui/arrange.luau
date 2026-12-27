@@ -165,8 +165,23 @@ function Arrange.open()
 	local bar = Stage.place(layer :: Frame, "ArrangeBar", "tc", math.floor((Stage.REF_W - B.w) / 2), B.y, B.w, B.h)
 	Ui.panel(bar, 0, 0, B.w, B.h)
 	Ui.text(bar, B.title, 8, math.floor((B.h - Ui.M.small) / 2), B.w - B.btnW * 2 - 28, { color = C.text })
-	Ui.button(bar, B.reset, B.w - B.btnW * 2 - 14, 6, B.btnW, function()
-		Arrange.reset()
+	-- 「처음대로」는 한 번 더 묻는다(2026-12-27 S868): 「완료」 바로 곁이라 잘못 누르면 옮겨 둔 판이 모두 처음 자리로 돌아갔고 되돌릴 수 없었다
+	local armedAt = -99
+	local resetBtn
+	resetBtn = Ui.button(bar, B.reset, B.w - B.btnW * 2 - 14, 6, B.btnW, function()
+		if os.clock() - armedAt < Arrange.SURE_WAIT then
+			armedAt = -99
+			resetBtn:setText(B.reset)
+			Arrange.reset()
+			return
+		end
+		armedAt = os.clock()
+		resetBtn:setText(Arrange.SURE)
+		task.delay(Arrange.SURE_WAIT + 0.1, function()
+			if os.clock() - armedAt >= Arrange.SURE_WAIT and bar.Parent then
+				resetBtn:setText(B.reset)
+			end
+		end)
 	end, { h = B.h - 12 })
 	Ui.button(bar, B.done, B.w - B.btnW - 8, 6, B.btnW, function()
 		Arrange.close(true)
@@ -174,6 +189,7 @@ function Arrange.open()
 	Stage.placed.ArrangeBar = nil -- (띠는 옮길 판이 아니다)
 end
 
+Arrange.SURE, Arrange.SURE_WAIT = "정말요?", 4 -- 「처음대로」를 한 번 누른 뒤의 글 · 다시 누를 수 있는 초
 -- 끝낸다(save = 저장한다)
 function Arrange.close(save: boolean?)
 	for _, c in conns do

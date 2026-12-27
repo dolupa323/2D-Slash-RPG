@@ -141,6 +141,13 @@ end
 
 -- 체력 글: "지금 / 최대"(칸에 안 들어가면 짧게 — shared/lune/ui/format.luau의 hp)
 function BossView.hpLabel(hp: number, maxHp: number, width: number, measure): string
+	-- 천만이 넘는 체력은 짧게 + 남은 %(2026-12-27 S868): 「10791495000/10791495000」은 열한 자리 숫자 둘이라 싸우며 읽을 수 없었다 → 「107억/107억 · 100%」. 단계가 바뀌는 체력(70% · 40% …)도 여기서 본다
+	if maxHp >= 1e7 then
+		local cur = math.max(0, math.ceil(hp))
+		local text = Format.short(cur) .. "/" .. Format.short(maxHp)
+		local long = text .. (" · %d%%"):format(math.clamp(math.ceil(cur / maxHp * 100), 0, 100))
+		return if measure(long) <= width then long elseif measure(text) <= width then text else Format.short(cur)
+	end
 	return Format.hp(math.max(0, math.ceil(hp)), maxHp, width, measure)
 end
 

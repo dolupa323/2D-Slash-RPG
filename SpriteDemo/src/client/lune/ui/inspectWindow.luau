@@ -34,13 +34,17 @@ InspectWindow.WORDS = {
 -- 1대1 교환(2026-12-24 S853 — tradeLink.luau): 신청할 수 있으면 창 아래에 「교환 신청」 단추가 붙는다(boot가 단다 — 없으면 안 보인다)
 InspectWindow.trade = nil :: (() -> boolean)?
 InspectWindow.FOOT = 32 -- 그 단추 줄의 높이
+-- 함께하는 단추 줄(2026-12-27 S868): 파티 초대 · 귓속말 · 친구 신청 · 차단. 전에는 사람을 눌러도 장비만 보여, 같이 하려면 파티 창의 목록에서 찾거나 친구 창에 닉네임을 똑같이 쳐야 했다.
+--  차단 = 로블록스의 차단 창(StarterGui의 PromptBlockPlayer — 그 사람의 채팅이 보이지 않는다). 이 게임은 로블록스 이름을 보여 주지 않아 로블록스의 사람 목록에서는 누구인지 알 수 없었다
+InspectWindow.SOCIAL = 32
+InspectWindow.BLOCK_W = 54 -- 「차단」의 폭(나머지 셋이 남은 폭을 나눈다)
 function InspectWindow.canTrade(): boolean
 	return InspectWindow.trade ~= nil and InspectWindow.trade() == true
 end
 
 function InspectWindow.size(): (number, number)
 	local w, h = Layout.equipBody(Stage.ratio)
-	return w, h + InspectWindow.HEAD + (if InspectWindow.canTrade() then InspectWindow.FOOT else 0)
+	return w, h + InspectWindow.HEAD + InspectWindow.SOCIAL + (if InspectWindow.canTrade() then InspectWindow.FOOT else 0)
 end
 
 -- 위 두 줄의 글(셈만 — 시험이 본다): info = 서버가 준 것 → { lv, name, class, guild, title, tint }
@@ -149,6 +153,42 @@ function InspectWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 		sheet[cell.id] = { label = label, value = value, w = cell.w }
 	end
 	local TONE = { main = C.gold, sub = C.accent, none = C.dim, hp = C.text }
+	local social = {}
+	do
+		local sy = h - (if InspectWindow.canTrade() then InspectWindow.FOOT else 0) - InspectWindow.SOCIAL
+		Ui.line(body, 0, sy + 3, w)
+		local bw = math.floor((w - 18 - InspectWindow.BLOCK_W) / 3)
+		local function put(i: number, id: string, text: string, fn: () -> ())
+			local b = Ui.button(body, text, (i - 1) * (bw + 6), sy + 8, if i == 4 then w - 3 * (bw + 6) else bw, fn, { h = 24, font = "small" })
+			b.frame.Name = "Social_" .. id
+			b:setEnabled(false) -- (그 사람의 것을 받은 뒤에 켠다 — view.refresh)
+			social[id] = b
+		end
+		put(1, "party", "파티 초대", function()
+			if ctx.send then
+				ctx.send("Party", "invite", arg)
+			end
+		end)
+		put(2, "whisper", "귓속말", function()
+			if info and ctx.friendWhisper then
+				ctx.friendWhisper(info.name)
+			end
+		end)
+		put(3, "friend", "친구 신청", function()
+			if info and ctx.friendDo then
+				ctx.friendDo("send", info.name)
+			end
+		end)
+		put(4, "block", "차단", function()
+			pcall(function()
+				local who = game:GetService("Players"):GetPlayerByUserId(arg)
+				if who then
+					game:GetService("StarterGui"):SetCore("PromptBlockPlayer", who)
+				end
+			end)
+		end)
+		view.social = social
+	end
 	if InspectWindow.canTrade() and ctx.tradeAsk then
 		local TW = require(lune.sim.trade).WORDS
 		local bw = 110
@@ -220,6 +260,22 @@ function InspectWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 		local onChair = ctx.onMyChair ~= nil and ctx.onMyChair(arg) == true
 		kick.frame.Visible = onChair
 		title:show(not onChair)
+		for id, b in social do
+			local on = shown
+			if id == "party" and shown and ctx.party then
+				-- 이미 같은 파티이거나 내가 파티장이 아니면 끈다(파티 창의 「초대」와 같은 셈)
+				local p = ctx.party()
+				local list = (p and p.members) or {}
+				local mine = if ctx.myId then ctx.myId() else nil
+				on = #list == 0 or p.leader == mine
+				for _, m in list do
+					if m.id == arg then
+						on = false
+					end
+				end
+			end
+			b:setEnabled(on)
+		end
 		local eq = if info then info.equip or {} else {}
 		for id, row in rows do
 			local it = eq[id]

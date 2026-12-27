@@ -14,6 +14,7 @@ local ForgeWindow = require(script.Parent.ui.forgeWindow)
 local Format = require(lune.ui.format)
 local GainLog = require(script.Parent.gainLog) -- 얻은 것을 줄로 쌓는 획득 알림(2026-10-18)
 local Guide = require(script.Parent.guide)
+local NO_REPLY = "서버의 대답이 없다 — 조금 뒤 다시 눌러 주세요" -- 누른 일에 대답이 오지 않았다(2026-12-27 S868 — 전에는 아무 일도 없었다)
 local Hud = require(script.Parent.hud)
 local Input = require(script.Parent.input)
 local Music = require(script.Parent.music) -- 장면마다의 배경 음악 · 징글
@@ -612,14 +613,15 @@ function Ops.bind(d)
 			task.spawn(function()
 				local ok, res = pcall(Net.Invoke, "ScheduleGo", id)
 				if not ok or typeof(res) ~= "table" then
+					Guide.toast(NO_REPLY, "bad")
 					return
 				end
 				if res.ok and res.attend then
 					pcall(Windows.open, "attend")
 				elseif res.ok then
 					pcall(Windows.close, "schedule")
-				elseif res.msg and state.fx and state.body then
-					state.fx:float(res.msg, state.body.x, state.body.y - 46, Effects.MINT, 1.6)
+				elseif res.msg then
+					Guide.toast(res.msg, "bad") -- (창 위의 알림으로 — 2026-12-27 S868: 머리 위에 떠서 창에 가렸다)
 				end
 			end)
 		end,
@@ -715,11 +717,14 @@ function Ops.bind(d)
 		weekDo = function(action: string, id: any, mode: any, party: boolean?, practice: boolean?) -- practice = 연습으로 들어간다(2026-11-10)
 			local ok, res = pcall(Net.Invoke, "Week", action, id, mode, party == true, practice == true)
 			if not ok or not res then
+				if action == "enter" then
+					Guide.toast(NO_REPLY, "bad")
+				end
 				return nil
 			end
 			state.week = res
-			if not res.ok and res.why and state.fx and state.body then
-				state.fx:float(res.why, state.body.x, state.body.y - 46, Effects.MINT, 1.6)
+			if not res.ok and res.why then
+				Guide.toast(res.why, "bad")
 			end
 			Windows.refresh(state.me)
 			return res
@@ -727,11 +732,14 @@ function Ops.bind(d)
 		riftDo = function(action: string, id: any, party: boolean?)
 			local ok, res = pcall(Net.Invoke, "Rift", action, id, party == true) -- party = 던전에 파티로 들어간다(2026-10-21)
 			if not ok or not res then
+				if action == "enter" then
+					Guide.toast(NO_REPLY, "bad")
+				end
 				return nil
 			end
 			state.rift = res
-			if not res.ok and res.why and state.fx and state.body then
-				state.fx:float(res.why, state.body.x, state.body.y - 46, Effects.MINT, 1.6)
+			if not res.ok and res.why then
+				Guide.toast(res.why, "bad")
 			end
 			Windows.refresh(state.me)
 			return res
@@ -808,6 +816,7 @@ function Ops.bind(d)
 		dailyDo = function(action: string, region: string, i: number)
 			local ok, res = pcall(Net.Invoke, "Daily", action, region, i)
 			if not ok or not res then
+				Guide.toast(NO_REPLY, "bad")
 				return
 			end
 			state.daily = res.view
@@ -819,8 +828,8 @@ function Ops.bind(d)
 						state.fx:float(Format.fill(Daily.WORDS.bonus, { n = res.reward.dust }), state.body.x, state.body.y - 98, Effects.MINT, 2.6)
 					end
 				end
-			elseif not res.ok and res.why and state.fx then
-				state.fx:float(res.why, state.body.x, state.body.y - 46, Effects.MINT, 1.6)
+			elseif not res.ok and res.why then
+				Guide.toast(res.why, "bad")
 			end
 			if state.drawQuests then
 				state.drawQuests()

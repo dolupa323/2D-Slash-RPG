@@ -34,7 +34,8 @@ QuestHud.any = false -- 적을 것이 있는가(어느 모습에서든 — 없�
 QuestHud.navi = nil :: string? -- 길찾기를 켠 줄(퀘스트의 이름표 · 일일 의뢰의 이름표)
 QuestHud.onNavi = nil :: any -- 길찾기 단추를 눌렀을 때 (이름표)
 QuestHud.NAV_ARROW = { { 0, 2, 5, 3 }, { 5, 0, 1, 7 }, { 6, 1, 1, 5 }, { 7, 2, 1, 3 }, { 8, 3, 1, 1 } } -- 단추 안의 오른쪽 화살표(9x7 — 네모들 { x, y, w, h })
-QuestHud.size = Panel.SIZE_FIRST -- 알리미의 크기: 최소(머리줄만) · 중간(중요한 것만 — 처음) · 최대(모두). 머리줄의 「−」 · 「+」로 한 단계씩. 이번 접속 동안 이어진다
+QuestHud.size = Panel.SIZE_FIRST -- 알리미의 크기: 최소(머리줄만) · 중간(중요한 것만 — 처음) · 최대(모두). 머리줄의 「−」 · 「+」로 한 단계씩. 계정에 저장된다(viewOpts.luau — 2026-12-27 S868)
+QuestHud.onSize = nil :: (() -> ())?
 QuestHud.list = nil :: any -- 스크롤하는 칸
 QuestHud.scrollY = 0 -- 스크롤한 자리(다시 그려도 — 몬스터를 잡아 숫자가 오를 때마다 다시 그린다 — 그 자리에 머문다)
 QuestHud.total = 0 -- 받은 것의 수(퀘스트 + 일일 의뢰)
@@ -174,6 +175,9 @@ local function sizeButton(panel: Instance, plus: boolean)
 	hit.ZIndex = 8
 	Ui.hit(hit).Activated:Connect(function()
 		QuestHud.size = math.clamp(QuestHud.size + (if plus then 1 else -1), Panel.MIN, Panel.MAX)
+		if QuestHud.onSize then
+			QuestHud.onSize() -- (계정의 화면 설정에 저장 — 2026-12-27 S868: 전에는 들어올 때마다 중간으로 돌아갔다)
+		end
 		QuestHud.scrollY = 0 -- 크기를 바꾸면 맨 위부터
 		if QuestHud.list then
 			QuestHud.list.CanvasPosition = Vector2.new(0, 0)

@@ -75,7 +75,7 @@ function KeysWindow.build(body: Frame, ctx, w: number, _h: number)
 	local resetArmed = -99
 	local resetBtn
 	resetBtn = Ui.button(body, "기본으로", w - 100, 0, 100, function()
-		if os.clock() - resetArmed < 3 then
+		if os.clock() - resetArmed < 6 then -- (글이 「한 번 더 눌러 확인」인 동안은 늘 — 2026-12-27 S868: 3초 뒤에 누르면 다시 처음부터 셌다)
 			resetArmed = -99
 			resetBtn:setText("기본으로")
 			waiting = nil
@@ -87,7 +87,7 @@ function KeysWindow.build(body: Frame, ctx, w: number, _h: number)
 			resetArmed = os.clock()
 			resetBtn:setText("한 번 더 눌러 확인")
 			task.delay(6.1, function() -- (2026-11-24 night: 3 s was too short to read and press again - 6 s like the guild window)
-				if os.clock() - resetArmed >= 3 then
+				if os.clock() - resetArmed >= 6 then
 					pcall(function()
 						resetBtn:setText("기본으로")
 					end)
@@ -101,12 +101,18 @@ function KeysWindow.build(body: Frame, ctx, w: number, _h: number)
 	Ui.line(body, 0, typeY - 3, w)
 	Ui.text(body, KT.words.label, 0, typeY + 6, 90, { font = "body" })
 	local typeBtns, armed, armedAt = {}, nil, -99
+	local typeNote = Ui.text(body, "바꿔 둔 키는 모두 처음으로 돌아간다", 0, 17, w - 108, { color = C.red })
+	typeNote:show(false)
 	local function drawTypes()
 		local now = if ctx.keyType then ctx.keyType() else "arrow"
 		for _, q in KT.list do
 			local b = typeBtns[q.id]
 			b:setMain(q.id == now)
 			b:setText(if armed == q.id and os.clock() - armedAt < 6 then KT.words.sure else q.name)
+		end
+		-- 바꾸면 따로 바꿔 둔 키가 모두 사라진다는 것을 확인할 때 적는다(2026-12-27 S868 — 전에는 「한 번 더 눌러 확인」뿐이라 바꾸고 나서야 알았다)
+		if typeNote then
+			typeNote:show(armed ~= nil and os.clock() - armedAt < 6)
 		end
 	end
 	for i, q in KT.list do

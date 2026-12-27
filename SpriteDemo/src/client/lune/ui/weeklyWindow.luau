@@ -27,6 +27,9 @@ end
 
 function WeeklyWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 	local b = Weekly.boss(arg) or WD.bosses[1]
+	if WeeklyWindow.last ~= b.id then
+		WeeklyWindow.last, WeeklyWindow.practice = b.id, false -- 다른 보스의 문이다: [연습]을 풀어 둔다(2026-12-27 S868 — 앞 보스에서 고른 「연습」이 남아, 보상 없는 싸움을 모르고 했다)
+	end
 	local view = {}
 	Ui.text(body, b.name, 0, 2, w - 90, { font = "body", color = C.gold })
 	local week = Ui.text(body, "", 0, 4, w, { align = "right", color = C.accent })

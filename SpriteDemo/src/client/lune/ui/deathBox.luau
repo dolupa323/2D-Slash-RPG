@@ -29,7 +29,10 @@ end
 --   안내 「파티원의 소생으로 일어나면 줄지 않는다」(글은 design/weekboss.js의 words — 자리는 이 상자 그대로)
 --  here = 마을로 가지 않고 그 자리(그 방의 처음 자리)에서 일어난다(2026-12-11 S722 — 서버 onReturn과 같은 갈래: 주간 보스를 깬 뒤의 방 · 튜토리얼의 꿈):
 --   묻는 글을 비우고 단추를 「일어나기」로(그 전에는 「마을로 돌아갈까요?」 · 「마을로 돌아가기」였지만 마을로 가지 않았다)
-function DeathBox.show(root: Instance, onReturn: () -> (), weakMin: number?, lives: number?, here: boolean?)
+--  why = 안내 한 줄의 갈래(boot.luau state.deathHint — 2026-12-27 S868): "rift" 던전 · 토벌(문 앞으로 나간다) · "wait" 데스 카운트를 다 썼지만 파티원이 싸우는 중(나가면 보상을 못 받는다)
+DeathBox.RIFT_TEXT, DeathBox.RIFT_YES = "문 앞으로 나갈까요? 오늘 횟수는 줄지 않는다", "문 앞으로 나가기"
+DeathBox.WAIT = "기다리면 파티가 격파할 때 보상을 함께 받는다"
+function DeathBox.show(root: Instance, onReturn: () -> (), weakMin: number?, lives: number?, here: boolean?, why: string?)
 	DeathBox.hide()
 	local holder = Stage.place(root, "DeathBox", D.at, D.x, D.y, D.w, D.h)
 	holder.ZIndex = 40
@@ -42,6 +45,11 @@ function DeathBox.show(root: Instance, onReturn: () -> (), weakMin: number?, liv
 		hint, yes = W.deathHint, if lives > 1 then W.deathYes else W.deathOut
 	elseif here then
 		text, yes = "", require(ReplicatedStorage.shared.lune.sim.weekly).DATA.words.deathYes
+	end
+	if why == "rift" and not lives and not here then
+		text, yes = DeathBox.RIFT_TEXT, DeathBox.RIFT_YES
+	elseif why == "wait" then
+		hint = DeathBox.WAIT
 	end
 	Ui.text(panel, D.title, D.pad, D.titleY, inner, { font = "body", color = C.gold })
 	Ui.text(panel, text, D.pad, D.textY, inner)

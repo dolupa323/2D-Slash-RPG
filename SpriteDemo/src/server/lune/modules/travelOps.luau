@@ -125,6 +125,13 @@ local function onReturn(player)
 		end
 		return
 	end
+	-- 던전 · 토벌에서 쓰러졌다: 먼 마을이 아니라 걸어 나올 때와 같은 자리(그 던전의 문 앞 · 토벌대장 앞)로(2026-12-27 S868 — 그 문까지 다시 걸어와야 했다. 오늘 횟수는 깼을 때만 준다)
+	local tier = Rift.tierOfKey(s.scene)
+	if tier then
+		local x, y = riftExitSpot(tier)
+		moveTo(s, if Rift.isDungeon(tier) then tier.door.scene else Rift.DATA.scene, x, y)
+		return
+	end
 	Hero.revive(s.hero)
 	local homeKey = if s.hero.home and SCENES.homes[s.hero.home] and SCENES.scenes[s.hero.home] then s.hero.home else SCENES.start
 	if not s.hero.tut.done and SCENES.scenes[Tutorial.dataOf(s.hero.tut).scene] then

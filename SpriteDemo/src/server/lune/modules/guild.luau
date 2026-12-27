@@ -1056,6 +1056,12 @@ local function apply(s, gid: any)
 	hooks.saveNow(s)
 	publish(gid)
 	ping(gid)
+	-- 이 서버에 있는 길드장 · 부길드장(신청을 받을 수 있는 사람)에게 알린다(2026-12-27 S868 — 전에는 길드 창의 「초대」 탭을 열어 봐야만 알 수 있어 신청이 며칠씩 묵었다)
+	for _, m in membersHere(gid) do
+		if Sim.can(doc, keyOf(m), "invite") then
+			hooks.fire("ItemDone", m.player, { action = "guild", ok = true, why = ("%s 님이 길드 가입을 신청했다"):format(card.n), result = "apply" })
+		end
+	end
 	return true, (string.gsub(WORDS.appliedNote, "{name}", doc.name))
 end
 local function unapply(s)

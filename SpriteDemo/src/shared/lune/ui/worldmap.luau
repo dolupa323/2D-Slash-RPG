@@ -248,6 +248,41 @@ function WM.recommend(rid: string, level: number): string?
 	return best or lowest
 end
 
+-- 온 세계에서 내 레벨에 맞는 사냥터(2026-12-27 S868 — 디스코드 질문 「92렙인데 98퀘 받으려고 사냥으로 레벨업 하긴 …」 · 「사냥효율은 어디가 젤 좋나요」):
+--  열린 지역의 사냥터 가운데 가장 낮은 몬스터가 내 레벨을 넘지 않으면서 그 레벨이 가장 높은 곳(WM.recommend와 같은 잣대 — 지역 하나가 아니라 모두에서). 같으면 탭의 차례가 앞선 것.
+--  reach(장면) = 거기까지 갈 수 있는가(부르는 쪽이 준다 — 퀘스트로 열리는 문 너머의 사냥터를 권하지 않게 · 위에서부터 BEST_TRY곳까지 본다). 모두 못 가면(보스 방 안 …) 맨 위의 것
+WM.BEST_TRY = 12
+function WM.best(level: number, reach: ((string) -> boolean)?): (string?, string?)
+	local list = {}
+	for order, rid in WM.worldRegions() do
+		for i, n in D.regions[rid].nodes do
+			local lo = WM.levels(n)
+			local story = false
+			for _, key in n.scenes do
+				story = story or SCENES.scenes[key].story == true
+			end
+			if lo and lo <= level and not story then
+				table.insert(list, { rid = rid, id = n.id, lo = lo, at = order * 1000 + i, scene = n.scenes[1] })
+			end
+		end
+	end
+	table.sort(list, function(a, b)
+		return a.lo > b.lo or (a.lo == b.lo and a.at < b.at)
+	end)
+	if reach then
+		for i = 1, math.min(#list, WM.BEST_TRY) do
+			if reach(list[i].scene) then
+				return list[i].rid, list[i].id
+			end
+		end
+	end
+	local top = list[1]
+	if top then
+		return top.rid, top.id
+	end
+	return nil, nil
+end
+
 -- ---------- 다른 지역으로 이어지는 곳 ----------
 -- 그 지역의 마디에서 문 하나로 다른 지역의 마디에 닿는 것들: { { node, to(지역), toNode } … } — 그림의 차례, 같은 마디면 탭의 차례.
 --  예: 초승 고개의 수비대 야영지 → 은달 항구(성문 거리) · 은달 항구의 부두 → 수정 숲(반달 나루) · 물마루 바다(물마루 마을)

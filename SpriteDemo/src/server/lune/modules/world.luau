@@ -3482,9 +3482,7 @@ function World.stepRoom(key, room, dt: number)
 				local x, y = riftExitSpot(t)
 				local back = if Rift.isDungeon(t) then t.door.scene else Rift.DATA.scene
 				for _, s in here do
-					if s.hero.alive then
-						moveTo(s, back, x, y)
-					end
+					moveTo(s, back, x, y) -- (쓰러져 있던 사람도 일으켜 함께 — 2026-12-27 S868: 전에는 혼자 방에 남았다가 먼 마을로 갔다)
 				end
 			end
 		end

@@ -672,6 +672,17 @@ do
 			mains += 1
 		end
 	end
+	local doors = 0 -- 보스 · 던전의 문을 여는 부탁: 중간 크기에서도 보인다(2026-12-27 S868 — questPanel.luau boss)
+	for id in full do
+		local def = Quests.def(id)
+		if def.kind == "side" and (Quests.isBoss(id) or def.big == true) then
+			doors += 1
+		end
+	end
+	local function important(row): boolean
+		local def = row.key and Quests.def(row.key)
+		return Panel.KEY_TAGS[row.tag] == true or (def ~= nil and (Quests.isBoss(row.key) or def.big == true))
+	end
 	local active = #Quests.active(full)
 	expect(active == Quests.MAX_ACTIVE and mains >= 2 and sides >= 2 and sides == active - mains, ("받을 수 있는 만큼 받았다(메인 %d · 부탁 %d)"):format(mains, sides))
 	local daily2 = { { name = "포자 주머니", place = "달그림자 사냥터", n = 8, have = 3, region = "r1", i = 1 }, { name = "고갯길 염소", place = "굽잇길", n = 8, have = 8, region = "r1", i = 2 } }
@@ -708,17 +719,17 @@ do
 	do
 		local maxH = Panel.maxH(540, false)
 		local rows2, height, shown2, guided2, info = Panel.layout(full, names, 30, maxH, daily2, true)
-		eq(shown2, mains + #daily2, "중요한 것만: 메인과 일일 의뢰")
-		expect(info.hidden == sides and info.total == total and info.fold, "중요한 것만: 부탁은 숨긴 수로 센다 · 받은 것 모두의 수는 그대로")
+		eq(shown2, mains + doors + #daily2, "중요한 것만: 메인 · 문을 여는 퀘스트 · 일일 의뢰")
+		expect(info.hidden == sides - doors and info.total == total and info.fold, "중요한 것만: 부탁은 숨긴 수로 센다 · 받은 것 모두의 수는 그대로")
 		for _, row in rows2 do
 			if row.kind == "quest" then
-				expect(Panel.KEY_TAGS[row.tag] == true, "중요한 것만: 메인 · 전직 · 일일 의뢰의 줄뿐 — " .. row.name)
+				expect(important(row), "중요한 것만: 메인 · 전직 · 일일 의뢰의 줄뿐 — " .. row.name)
 			elseif row.kind == "guide" then
 				expect(row.tone ~= "side", "중요한 것만: 받을 수 있는 부탁은 적지 않는다")
 			end
 		end
 		local _, heightAll = Panel.layout(full, names, 30, maxH, daily2, false)
-		expect(height < heightAll - sides * Panel.TITLE and info.view == math.min(height, maxH), ("중요한 것만: 적은 것이 훨씬 짧다(%d < %d)"):format(height, heightAll))
+		expect(height < heightAll - (sides - doors) * Panel.TITLE and info.view == math.min(height, maxH), ("중요한 것만: 적은 것이 훨씬 짧다(%d < %d)"):format(height, heightAll))
 		-- 흔한 모습(메인 하나 + 일일 의뢰 하나): 판이 짧고 스크롤이 없다
 		local _, hOne, sOne, _, iOne = Panel.layout({ r1m1 = { done = true, c = {} }, r1m2 = { done = false, c = { 2 } }, r1s1 = nil }, names, 12, maxH, { daily2[1] }, true)
 		expect(sOne == 2 and hOne <= maxH and not iOne.scroll and iOne.view == hOne, ("중요한 것만 · 메인 하나 + 일일 하나: 판이 짧다(%d / %d)"):format(hOne, maxH))
@@ -769,7 +780,7 @@ do
 		expect(#r0 == 0 and h0 == Panel.HEAD + 2 and s0 == 0 and g0 == 0 and i0.view == Panel.HEAD + 2 and not i0.scroll and i0.total == total and i0.any and i0.size == Panel.MIN, "최소: 줄이 없고 머리줄만 — 받은 것의 수는 그대로 안다")
 		local _, _, s1, _, i1 = Panel.layout(full, names, 30, maxH, daily2, Panel.MID)
 		local _, _, s2, _, i2 = Panel.layout(full, names, 30, maxH, daily2, Panel.MAX)
-		expect(s1 == mains + #daily2 and i1.size == Panel.MID and s2 == total and i2.size == Panel.MAX and s1 < s2, "중간 = 중요한 것만 · 최대 = 모두")
+		expect(s1 == mains + doors + #daily2 and i1.size == Panel.MID and s2 == total and i2.size == Panel.MAX and s1 < s2, "중간 = 중요한 것만 · 최대 = 모두")
 		-- 예전의 꼴로 불러도 같다(true = 중간 · false / 없음 = 최대)
 		local _, _, sa = Panel.layout(full, names, 30, maxH, daily2, true)
 		local _, _, sb = Panel.layout(full, names, 30, maxH, daily2, false)
@@ -925,7 +936,7 @@ do
 	for _, b in boxes do
 		tags += if b.Name == "Tag" then 1 else 0
 	end
-	eq(tags, mains + #daily2, "중간: 갈래의 표는 메인 · 일일 의뢰의 것뿐")
+	eq(tags, mains + doors + #daily2, "중간: 갈래의 표는 메인 · 일일 의뢰의 것뿐")
 	-- ③ 「−」 한 번 더: 최소(다 닫힌다 — 머리줄만) · 「+」만 누를 수 있다
 	hitOf("MinusHit").fn()
 	eq(QuestHud.size, Panel.MIN, "중간에서 「−」 = 최소")

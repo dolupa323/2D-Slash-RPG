@@ -138,6 +138,30 @@ local function onItem(player, action: string, a: any, b: any, c: any, d: any)
 		-- 물약 · 귀환 주문서를 분해한다(2026-10-27): a = 탭 · b = 칸 · c = 수 → 달가루(장비 분해 업적에는 세지 않는다)
 		result, why = Bag.dismantleGoods(h, a, b, c)
 		ok = result ~= nil
+	elseif action == "useMany" then
+		-- 달돈 주머니 · 달가루 상자를 여러 개 한 번에 쓴다(2026-12-27 S868): a = 아이템의 이름표 · b = 수(100까지 · 가진 만큼) — 하나씩 쓰는 것(onPotion)과 같은 셈(Cash.use)을 그 수만큼
+		local goods = Items.goods(a)
+		local n = if typeof(b) == "number" and b == math.floor(b) and b >= 1 then math.min(b, 100, Bag.count(h, a)) else 0
+		if not goods or (goods.kind ~= "bmMoney" and goods.kind ~= "bmDust") then
+			why = "없는 물건이다"
+		elseif n < 1 then
+			why = "가진 것이 없다"
+		elseif not h.alive then
+			why = nil
+		elseif World.lunaHeld(s) then
+			why = "앞의 구매를 처리하는 중이다"
+		else
+			ok, why = Bag.take(h, goods.id, n)
+			if ok then
+				for _ = 1, n do
+					Cash.use(h, s.acct, goods)
+				end
+				why = (if goods.kind == "bmMoney" then "달돈 %s을 얻었다" else "달가루 %s을 얻었다"):format(tostring(goods.amount * n))
+				s.dirty = true
+				sendSelf(s)
+				saveSoon(s)
+			end
+		end
 	elseif action == "gemFuseAll" then
 		-- 룬 일괄 합성(2026-12-21 S820 — 로스트아크의 「합성 목표 레벨」 · sim/bag.luau Bag.gemFuseAll): a = 목표 레벨. 돌려주는 것 { n = 합성한 횟수, to, made = { 새 룬 … } }
 		local Gem = require(lune.sim.gem)

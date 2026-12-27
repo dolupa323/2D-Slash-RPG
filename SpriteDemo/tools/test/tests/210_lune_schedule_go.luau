@@ -103,8 +103,16 @@ do
 	local tier = CITYD.tiers[2]
 	h.level = tier.lv
 	h.quests[tier.quest] = nil
+	local Quests = req("ReplicatedStorage/shared/lune/sim/quests")
+	local qdef = Quests.def(tier.quest)
+	-- 문 퀘스트를 지금 받을 수 있으면 그 퀘스트를 주는 주민 앞으로(보스 줄과 같다 — 2026-12-27 S868) · 받을 수 없으면 잠김
+	local open = Quests.state(h.quests, h.level, tier.quest) == "open"
 	got = handlers.ScheduleGo(p, "dungeon:" .. tier.id)
-	expect(got and not got.ok and got.msg == SW.goLock, "던전: 문 퀘스트를 받지 않았으면 잠김 " .. tier.id)
+	expect(got and (got.ok == true) == open and (open or got.msg == SW.goLock), "던전: 문 퀘스트를 받지 않았으면 — 받을 수 있으면 그 주민 앞 · 아니면 잠김 " .. tier.id)
+	if open then
+		eq(SCENES.base(s.scene), Quests.giverScene(qdef), "그 퀘스트를 주는 주민이 있는 맵")
+	end
+	at("town")
 	h.quests[tier.quest] = { done = false, c = {} }
 	s.goAt = nil
 	got = handlers.ScheduleGo(p, "dungeon:" .. tier.id)

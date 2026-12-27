@@ -24,6 +24,10 @@ function MvpPanel.close()
 	end
 end
 
+function MvpPanel.shown(): boolean
+	return layer ~= nil
+end
+
 local function bar(parent: Instance, x: number, y: number, w: number, k: number, color: Color3)
 	Ui.box(parent, x, y, w, 3, C.ink)
 	Ui.box(parent, x, y, math.max(0, math.floor(w * math.clamp(k, 0, 1) + 0.5)), 3, color)

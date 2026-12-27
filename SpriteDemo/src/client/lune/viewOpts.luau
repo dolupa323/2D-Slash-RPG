@@ -26,6 +26,16 @@ function ViewOpts.import(sound: any)
 			end
 		end
 		ViewOpts.applyUi()
+		-- 채팅 창의 크기 · 최소화 · 퀘스트 알리미의 크기(2026-12-27 S868 — 전에는 들어올 때마다 처음 크기로 돌아갔다)
+		pcall(function()
+			local Chat = require(script.Parent.chat)
+			Chat.setBig(sound.chatBig == true)
+			Chat.setMin(sound.chatMin == true)
+		end)
+		local QuestHud = require(script.Parent.questHud)
+		if typeof(sound.questSize) == "number" then
+			QuestHud.size = math.clamp(math.floor(sound.questSize), 0, 2)
+		end
 	end
 	ViewOpts.applyLang()
 	ViewOpts.applyTouch()
@@ -135,6 +145,10 @@ function ViewOpts.into(t)
 	t.ui = ViewOpts.ui -- (화면 배치 — 2026-11-12)
 	t.bar = ViewOpts.bar -- (바로가기 줄 — 2026-11-13)
 	t.notice = ViewOpts.notice -- (마지막으로 본 공지 — 2026-11-14)
+	local Chat, QuestHud = require(script.Parent.chat), require(script.Parent.questHud)
+	t.chatBig = if Chat.big then true else nil -- (채팅 창 크게 · 최소화 · 퀘스트 알리미의 크기 — 2026-12-27 S868)
+	t.chatMin = if Chat.min then true else nil
+	t.questSize = QuestHud.size
 	return t
 end
 

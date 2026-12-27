@@ -43,7 +43,7 @@ function RuneView.setMap(v)
 	local had, stageWas = view.rune, tonumber(view.curse) or 0
 	view, mapAt = v, os.clock()
 	if v.rune and not had and hooks and hooks.banner then
-		hooks.banner(W.appeared, W.hint)
+		hooks.banner(W.appeared, require(script.Parent.input).upFix(W.hint)) -- (WASD · 폰의 글쇠 — 2026-12-27 S868)
 	end
 	-- 내 저주의 단계가 올랐을 때만(2026-11-12 — 저주는 그 사람이 룬을 두고 사냥한 시간으로 쌓인다: 맵의 단계로 알리면 막 들어온 사람에게도 떴다)
 	local st = tonumber(v.curse) or 0

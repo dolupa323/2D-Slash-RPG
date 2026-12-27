@@ -28,6 +28,9 @@ function Ops.bind(Net, d)
 				state.guild = res.view
 				require(script.Parent.guildHouse).set(state.guild)
 				Windows.refresh(state.me)
+				if state.socialMark then
+					state.socialMark()
+				end
 			end
 		end)
 	end
@@ -75,6 +78,9 @@ function Ops.bind(Net, d)
 				Guide.toast(GWW.fail, "bad")
 			end
 			Windows.refresh(state.me)
+			if state.socialMark then
+				state.socialMark()
+			end
 		end)
 	end
 	-- 하우스 꾸미기(2026-12-22 S842 — ui/decorWindow.luau): 의자를 놓는다 · 옮긴다("chair") · 치운다("chairOff"). 길드 창을 덮는 「기다리는 중」 글은 쓰지 않는다(창이 다르다 — 그 창이 단추를 잠근다).
@@ -145,7 +151,10 @@ function Ops.bind(Net, d)
 		return true -- 서버에 보냈다
 	end
 	Net.OnClient("GuildAsk", function(ask)
-		require(script.Parent.guildAsk).show(Hud.root, ask, function(answer: string)
+		if ask and ask.name then
+			Chat.note(require(script.Parent.ui.guildWindow).askText(ask.name, ask.guild)) -- (상자를 놓쳐도 채팅에 남는다 — 친구 신청처럼: 2026-12-27 S868)
+		end
+		require(script.Parent.guildAsk).show(Guide.askLayer(), ask, function(answer: string)
 			return state.guildDo(answer)
 		end)
 	end)
@@ -156,6 +165,9 @@ function Ops.bind(Net, d)
 			if ok and typeof(res) == "table" and typeof(res.view) == "table" then
 				res.view.why = if state.friend then state.friend.why else nil
 				state.friend = res.view
+				if state.socialMark then
+					state.socialMark()
+				end
 				Windows.refresh(state.me)
 			end
 		end)
@@ -168,6 +180,9 @@ function Ops.bind(Net, d)
 				local inBox = action == "send" and typeof(done) == "function"
 				res.view.why = if res.ok or inBox then nil else res.why
 				state.friend = res.view
+				if state.socialMark then
+					state.socialMark()
+				end
 				if res.why and (res.ok or not inBox) then
 					Guide.toast(res.why, if res.ok then nil else "bad")
 				end
@@ -187,7 +202,7 @@ function Ops.bind(Net, d)
 		local FW = require(script.Parent.ui.friendWindow)
 		local FWORDS = require(lune.data["ui.generated"]).friend.words
 		Chat.note(FW.fill(FWORDS.askNote, a.name))
-		require(script.Parent.friendAsk).show(Hud.root, a, function(answer: string, key: string)
+		require(script.Parent.friendAsk).show(Guide.askLayer(), a, function(answer: string, key: string)
 			state.friendDo(answer, key)
 		end)
 		state.friendFetch() -- (창이 열려 있으면 받은 신청이 바로 뜬다 · 닫혀 있어도 다음에 열 때를 위해)

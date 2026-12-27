@@ -80,6 +80,32 @@ function Ops.bind(Net, d)
 				end
 			end
 		end
+		-- 다시 배운 스킬이 서버에서 있던 칸으로 돌아왔다(초기화 → 다시 찍기 — sim/hero.luau Hero.slotBack · 2026-12-27 S868): 화면의 칸도 서버의 것으로
+		do
+			local had, now, back = state.skillsHad, {}, false
+			for id, lv in me.skills or {} do
+				if lv > 0 then
+					now[id] = true
+				end
+			end
+			if had and state.onJob and me.slots then
+				local lists = { me.slots, me.tslots or {} }
+				for _, page in me.tpages or {} do
+					table.insert(lists, page)
+				end
+				for id in now do
+					if not had[id] then
+						for _, list in lists do
+							back = back or Quick.find(list, id) ~= nil
+						end
+					end
+				end
+				if back then
+					state.onJob(me)
+				end
+			end
+			state.skillsHad = now
+		end
 		-- 시퀀스가 바뀌었다(2026-10-30): 시퀀스가 놓인 칸의 그림(첫 칸)을 다시 그린다
 		local seqKey = ""
 		for _, kind in state.Seq.KINDS do
@@ -96,7 +122,7 @@ function Ops.bind(Net, d)
 		Hud.setLocked(skillsLocked(true)) -- 스킬 칸의 잠금은 내 상태가 올 때마다 맞춘다(레벨이 먼저 오르는 경우에도 풀린다)
 		applyKit(me)
 		Hud.setSelf(me)
-		local mark = (me.attReady or 0) + (me.achReady or 0) + (me.cdReady or 0) + (me.wnReady or 0) + (me.xmReady or 0) + (me.ckReady or 0) > 0 or (state.bond ~= nil and Bond.ready(state.bond)) or noticeUnread() -- 받을 출석 칸 · 업적 보상(2026-10-15) · 호감도 · 모험의 서의 보상(2026-10-16) · 안 읽은 공지(2026-11-14) · 병아리 지원(2026-12-05)
+		local mark = (me.attReady or 0) + (me.achReady or 0) + (me.cdReady or 0) + (me.wnReady or 0) + (me.xmReady or 0) + (me.ckReady or 0) > 0 or (state.bond ~= nil and Bond.ready(state.bond)) or noticeUnread() or state.friendWait() or state.guildWait() -- 받을 출석 칸 · 업적 보상(2026-10-15) · 호감도 · 모험의 서의 보상(2026-10-16) · 안 읽은 공지(2026-11-14) · 병아리 지원(2026-12-05)
 		Hud.markMenu("more", mark)
 		state.moreMark = mark
 		phoneMark()

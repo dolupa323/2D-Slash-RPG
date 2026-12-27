@@ -21,8 +21,11 @@ local ASSETS = require(lune.data["assets.generated"])
 local Lang = require(lune.lang) -- 화면의 말(이름표를 칸에 맞춰 줄일 때 먼저 바꾼다 — 2026-11-19)
 local UI = require(lune.data["ui.generated"])
 local Ui = require(script.Parent.ui)
+local Stage = require(script.Parent.Parent.stage) -- (손가락인가 — 눌리는 영역)
 local pixelText = require(script.Parent.Parent.Parent.modules.ui.pixelText) -- 가는 길의 글이 몇 줄인지 잰다(2026-11-24)
 local Kit = require(script.Parent.kit)
+local Navi = require(lune.ui.navi) -- (내 레벨의 사냥터까지 갈 수 있는가 — 2026-12-27 S868)
+local SCENES = require(lune.data["scenes.generated"])
 local Tele = require(lune.sim.tele) -- 순간이동의 돌(2026-12-07 S674)
 
 local C = Ui.COLOR
@@ -210,8 +213,41 @@ function MapWindow.build(body: Frame, ctx, w: number, _h: number)
 	local npcHead = Ui.text(side, "주민", 0, 116, sw, { color = C.off })
 	local npcs = Ui.text(side, "", 0, 129, sw, { lines = WM.SIDE.npcLines, color = C.text })
 	Ui.box(side, 0, 162, sw, 1, C.line)
-	Ui.text(side, "내 레벨의 사냥터", 0, 166, sw, { color = C.off })
+	Ui.text(side, "내 레벨의 사냥터", 0, 166, sw - MapWindow.NAVI_W - 6, { color = C.off })
 	local best = Ui.text(side, "", 0, 179, sw, { color = C.green })
+	-- 그 사냥터로 바로 길찾기(2026-12-27 S868): 보고 있는 지역이 내 레벨에 맞지 않으면(지나온 지역 · 아직 이른 지역 · 도시) 온 세계에서 내 레벨에 맞는 곳을 적는다
+	--  (그 전에는 Lv.200이 초승달 마을에서 지도를 열면 「내 레벨의 사냥터 — 옛 망루 Lv.21~25」라고 나왔다)
+	local bestKey: string? = nil
+	local bestBtn = Ui.button(side, MapWindow.NAVI_ON, sw - MapWindow.NAVI_W, 162, MapWindow.NAVI_W, function()
+		if bestKey and ctx.setNavi then
+			ctx.setNavi(bestKey)
+			view.refresh()
+		end
+	end, { h = 16, font = "small", pad = { 4, 4, 6, 3 } })
+	bestBtn.frame.Name = "BestNavi"
+	bestBtn.frame.Visible = false
+	-- rid = 보고 있는 지역(세계 보기면 내가 있는 지역 — 없으면 nil). 돌려주는 것: 그 지역에서 풀빛 고리를 두를 마디(없으면 nil)
+	local function showBest(rid: string?, level: number): string?
+		local br, bn = rid, nil :: string?
+		if rid and WM.regionFit(rid, level) == "fit" then
+			bn = select(2, WM.recommendShort(rid, level))
+		end
+		if not bn then
+			local book, from = ctx.quests() or {}, SCENES.base(ctx.scene())
+			br, bn = WM.best(level, function(key: string): boolean
+				return Navi.path(from, key, book) ~= nil
+			end)
+		end
+		local n = if br and bn then WM.node(br, bn) else nil
+		best:set(if n then ("%s %s"):format(n.label, WM.levelText(n)) else "")
+		local mineR, mineN = WM.nodeOf(ctx.scene())
+		bestKey = if n and not (mineR == br and mineN == bn) then WM.naviKey(br :: string, bn :: string) else nil
+		bestBtn.frame.Visible = bestKey ~= nil and ctx.setNavi ~= nil
+		if bestKey then
+			bestBtn:setText(if ctx.navi and ctx.navi() == bestKey then MapWindow.NAVI_OFF else MapWindow.NAVI_ON)
+		end
+		return if br == rid then bn else nil
+	end
 	Ui.text(side, "가는 길", 0, 195, sw, { color = C.off })
 	-- 길찾기(2026-11-19 — 상용 게임 지도의 「여기로 안내」): 고른 장소로 머리 위 화살표를 켠다(퀘스트 알리미의 길찾기와 같은 화살표 · 하나만 켜진다). 켜져 있으면 「길찾기 끄기」.
 	--  내가 있는 장소 · 다른 지역으로 나가는 표시 · 세계 보기에서는 보이지 않는다. 그 맵에 닿으면 저절로 꺼진다(boot.luau)
@@ -606,12 +642,7 @@ function MapWindow.build(body: Frame, ctx, w: number, _h: number)
 			local want = focusY + math.floor((T.h + WM.WORLD.plateH) / 2) - math.floor(MapWindow.ART_H / 2)
 			scroll.CanvasPosition = Vector2.new(0, math.clamp(want, 0, contentH - MapWindow.ART_H))
 		end
-		local bestText, bestNode = "", nil
-		if mineId then
-			bestText, bestNode = WM.recommendShort(mineId, level)
-		end
-		best:set(bestText)
-		best:color(if bestNode then C.green else C.dim)
+		showBest(mineId, level)
 		goalTitle:set(if card then titleShown(card) else "지금 가야 할 곳이 없다")
 		goalTitle:color(if card then C.gold else C.off)
 		route:set(routeShown(card))
@@ -637,7 +668,7 @@ function MapWindow.build(body: Frame, ctx, w: number, _h: number)
 		local sceneRegion, sceneNode = WM.nodeOf(ctx.scene())
 		local mine = if sceneRegion == rid then sceneNode else nil
 		local marks = WM.marks(rid, ctx.quests() or {}, level)
-		local bestText, bestNode = WM.recommendShort(rid, level)
+		local bestNode = showBest(rid, level)
 		local card = WM.goalCard(ctx.quests() or {}, level, ctx.scene(), if ctx.navi then ctx.navi() else nil, if ctx.daily then ctx.daily() else nil)
 		local path, goal = if card then card.route else nil, if card then card.goal else nil
 		for _, t in tabs do
@@ -786,8 +817,19 @@ function MapWindow.build(body: Frame, ctx, w: number, _h: number)
 					end
 				end)
 			end
-			local zone = Ui.group(group, x - 9, y - 9, 19, 19, "Hit_" .. p.id)
-			zone.ZIndex = 6
+			-- 표시의 눌리는 영역: 손가락이면 가장 가까운 이웃 표시와의 사이 절반까지 넓힌다(9 ~ 15점 — 서로 겹치지 않는다 · 2026-12-27 S868: 폰에서 19점 = 3.5mm쯤이라 옆 장소가 눌렸다)
+			local reach = 9
+			if Stage.touchLike() then
+				local near = math.huge
+				for _, q in pins do
+					if q ~= p then
+						near = math.min(near, math.max(math.abs(q.x - x), math.abs(q.y - y)))
+					end
+				end
+				reach = math.clamp(math.floor((near - 1) / 2), 9, 15)
+			end
+			local zone = Ui.group(group, x - reach, y - reach, reach * 2 + 1, reach * 2 + 1, "Hit_" .. p.id)
+			zone.ZIndex = 7
 			local zh = Ui.hit(zone)
 			zh.Activated:Connect(function()
 				picked = p.id
@@ -795,7 +837,8 @@ function MapWindow.build(body: Frame, ctx, w: number, _h: number)
 			end)
 			hover(zh)
 			if rect then
-				local zone2 = Ui.group(group, rect.x, rect.y, rect.w, rect.h, "HitName_" .. p.id)
+				local more = if Stage.touchLike() then 3 else 0 -- (이름표 14점 — 손가락이면 위아래 3점씩 넓게)
+				local zone2 = Ui.group(group, rect.x, rect.y - more, rect.w, rect.h + more * 2, "HitName_" .. p.id)
 				zone2.ZIndex = 6
 				local zh2 = Ui.hit(zone2)
 				zh2.Activated:Connect(function()
@@ -817,8 +860,6 @@ function MapWindow.build(body: Frame, ctx, w: number, _h: number)
 		end
 		-- 오른쪽 글 칸: 고른 곳(없으면 내가 있는 곳 — 다른 지역을 보는 중이면 그 지역의 첫 장소)
 		showSide(picked or mine or region.nodes[1].id)
-		best:set(bestText)
-		best:color(if bestNode then C.green else C.dim)
 		goalTitle:set(if card then titleShown(card) else "지금 가야 할 곳이 없다")
 		goalTitle:color(if card then C.gold else C.off)
 		route:set(routeShown(card))

@@ -459,11 +459,11 @@ return {
 	},
 	SELL = { rate = 0.2, weapon = 4.8, other = 2.4 },
 	STOCK = {
-		{ id = "potion1", npc = "merchant", name = "작은 달빛 물약", from = 1, price = 6, perLv = false, max = 99, item = false, goods = "potion1" },
-		{ id = "potion2", npc = "merchant", name = "달빛 물약", from = 30, price = 84, perLv = false, max = 99, item = false, goods = "potion2" },
-		{ id = "potion3", npc = "merchant", name = "큰 달빛 물약", from = 60, price = 230, perLv = false, max = 99, item = false, goods = "potion3" },
-		{ id = "potion4", npc = "merchant", name = "맑은 달빛 물약", from = 100, price = 510, perLv = false, max = 99, item = false, goods = "potion4" },
-		{ id = "scroll_return", npc = "merchant", name = "귀환 주문서", from = 1, price = 100, perLv = false, max = 99, item = false, goods = "scroll_return" },
+		{ id = "potion1", npc = "merchant", name = "작은 달빛 물약", from = 1, price = 6, perLv = false, max = 999, item = false, goods = "potion1" },
+		{ id = "potion2", npc = "merchant", name = "달빛 물약", from = 30, price = 84, perLv = false, max = 999, item = false, goods = "potion2" },
+		{ id = "potion3", npc = "merchant", name = "큰 달빛 물약", from = 60, price = 230, perLv = false, max = 999, item = false, goods = "potion3" },
+		{ id = "potion4", npc = "merchant", name = "맑은 달빛 물약", from = 100, price = 510, perLv = false, max = 999, item = false, goods = "potion4" },
+		{ id = "scroll_return", npc = "merchant", name = "귀환 주문서", from = 1, price = 100, perLv = false, max = 999, item = false, goods = "scroll_return" },
 		{
 			id = "a1_hat",
 			npc = "merchant",

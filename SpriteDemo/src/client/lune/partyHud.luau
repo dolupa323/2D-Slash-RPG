@@ -95,7 +95,7 @@ function PartyHud.ask(ask)
 		return
 	end
 	local a = PartyHud.ASK
-	local holder = Stage.place(PartyHud.root, "PartyAsk", a.at, a.x, a.y, a.w, a.h)
+	local holder = Stage.place(require(script.Parent.guide).askLayer(), "PartyAsk", a.at, a.x, a.y, a.w, a.h)
 	holder.ZIndex = 30
 	local panel = Ui.panel(holder, 0, 0, a.w, a.h)
 	Ui.text(panel, ask.name, a.pad, 12, a.w - a.pad * 2, { font = "body", color = C.gold })

@@ -234,6 +234,7 @@ local function apply(next)
 	end
 end
 
+local fromEmpty = false -- 빈 단추를 눌러 들어온 배치인가(하나 고르면 끝낸다)
 -- 놓을 것의 목록을 그 칸에 맞춰 다시 그린다
 local function openChooser()
 	closeChooser()
@@ -283,6 +284,9 @@ local function openChooser()
 		hit.Activated:Connect(function()
 			if selected then
 				apply(Quick.place(state.slots, item.what, selected))
+				if fromEmpty then
+					Touch.arrange(false) -- (빈 단추를 눌러 하나 고른 것이면 바로 끝낸다 — 「메뉴 → 단추 배치」로 들어온 때는 전처럼 「완료」까지 · 2026-12-27 S868)
+				end
 			end
 		end)
 	end
@@ -305,6 +309,7 @@ function Touch.arrange(on: boolean, slot: number?)
 		on = false
 	end
 	Touch.arranging = on
+	fromEmpty = false
 	selected = if on then slot else nil
 	for i in held do
 		Input.release("tslot:" .. i)
@@ -484,7 +489,12 @@ local function makeSlot(t)
 				Hud.onSlotClick(i)
 			end
 		elseif not what then
-			Touch.arrange(true, i) -- 빈 단추: 놓을 것의 목록을 띄운다
+			-- 빈 단추: 놓을 것의 목록을 띄운다. 싸우는 중이면 넘긴다(2026-12-27 S868 — 공격 단추 곁의 작은 빈 단추를 스치면 배치로 들어가, 「완료」를 찾아 누를 때까지 뛰기 · 스킬 · 물약이 모두 막혔다)
+			if opts.fighting and opts.fighting() then
+				return
+			end
+			Touch.arrange(true, i)
+			fromEmpty = Touch.arranging
 		else
 			b.down = true
 			Input.press("tslot:" .. i)

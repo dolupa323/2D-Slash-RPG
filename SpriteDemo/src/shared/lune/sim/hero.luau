@@ -392,7 +392,39 @@ function Hero.skillUp(h, id: string): boolean
 	if Kit.skill(id) then
 		Hero.recalc(h) -- 패시브가 최대 체력을 바꾼다(묵직한 몸)
 	end
+	if h.skills[id] == 1 then
+		Hero.slotBack(h, id)
+	end
 	return true
+end
+
+-- 초기화 · 「−」로 0이 되어 칸에서 빠진 스킬을 다시 배우면 있던 칸으로 돌려놓는다(2026-12-27 S868): 전에는 무료 초기화 → 「추천대로 찍기」만 해도
+--  PC의 칸과 폰의 두 쪽이 모두 비어, 스킬 열 몇 개를 손으로 다시 놓아야 했다. 그 칸에 그사이 다른 것을 놓았으면 그대로 둔다.
+--  기억은 접속해 있는 동안만(h.slotMem — 저장하지 않는다): { [칸 목록의 차례(Hero.slotLists)] = { [스킬] = 칸 } }
+function Hero.slotForget(h, gone: (string) -> boolean)
+	h.slotMem = h.slotMem or {}
+	for k, slots in Hero.slotLists(h) do
+		local mem = h.slotMem[k] or {}
+		h.slotMem[k] = mem
+		for i, id in slots do
+			if typeof(id) == "string" and gone(id) then
+				mem[id] = i
+				slots[i] = false
+			end
+		end
+	end
+end
+function Hero.slotBack(h, id: string)
+	for k, slots in if h.slotMem then Hero.slotLists(h) else {} do
+		local mem = h.slotMem[k]
+		local i = mem and mem[id]
+		if i then
+			mem[id] = nil
+			if not slots[i] and not Quick.find(slots, id) then
+				slots[i] = id
+			end
+		end
+	end
 end
 
 -- 스킬 레벨을 하나 내린다(2026-10-31 사용자 "스킬포인트 초기화 했을때 + 옆에 - 버튼도 만들어서 좀 편의있게 스킬 찍을수있게 해줘") — 포인트는 그 차수로 돌아온다.
@@ -430,13 +462,9 @@ function Hero.skillDown(h, id: string): boolean
 		h.kit.on = false -- 사출기를 0으로 내렸다: 켜진 채 남지 않는다(화면은 켜짐으로 그리는데 서버는 꺼짐으로 셈했다)
 	end
 	if lv < 1 then
-		for _, slots in Hero.slotLists(h) do
-			for i, sid in slots do
-				if sid == id then
-					slots[i] = false
-				end
-			end
-		end
+		Hero.slotForget(h, function(sid: string): boolean
+			return sid == id
+		end)
 	end
 	Hero.recalc(h) -- 패시브가 최대 체력 · 공격력을 바꾼다
 	return true
@@ -640,13 +668,9 @@ function Hero.resetSkills(h)
 		h.kit.on = false
 	end
 	h.sp = spEarned(h.level, h.class) -- 찍은 것이 없다: 받은 포인트가 그대로 남는다
-	for _, slots in Hero.slotLists(h) do
-		for i, id in slots do
-			if typeof(id) == "string" and not Quick.item(id) and not Quick.act(id) and not Quick.ride(id) and (h.skills[id] or 0) < 1 then -- (점프 · 상호작용 · 펫 · 탈것은 스킬이 아니다 — 2026-10-21)
-				slots[i] = false
-			end
-		end
-	end
+	Hero.slotForget(h, function(id: string): boolean
+		return not Quick.item(id) and not Quick.act(id) and not Quick.ride(id) and not Seq.of(id) and (h.skills[id] or 0) < 1 -- (점프 · 상호작용 · 펫 · 탈것은 스킬이 아니다 — 2026-10-21 · 시퀀스도 — 2026-12-27 S868: 초기화하면 시퀀스 칸까지 비었다)
+	end)
 	h.maxHp = maxHpOf(h)
 	h.hp = math.min(h.hp, h.maxHp)
 end
@@ -897,15 +921,29 @@ function Hero.slotAwaken(h)
 	if not id or (h.skills[id] or 0) < 1 then
 		return
 	end
-	for _, slots in { h.slots, h.tslots } do
-		if slots and not Quick.find(slots, id) then
-			for i = 1, #slots do
-				if slots[i] == false or slots[i] == nil then
-					slots[i] = id
-					break
-				end
+	if h.slots and not Quick.find(h.slots, id) then
+		for i = 1, #h.slots do
+			if h.slots[i] == false or h.slots[i] == nil then
+				h.slots[i] = id
+				break
 			end
 		end
+	end
+	-- 폰: 단추가 있는 빈 칸에(1쪽부터 — 2026-12-27 S868: 전에는 첫 빈 칸을 골라 단추가 없는 칸 1에 놓였고, 다시 들어올 때까지 화면 어디에도 없었다)
+	local placed = h.tslots == nil or Quick.find(h.tslots, id) ~= nil
+	for _, page in h.tpages or {} do
+		placed = placed or Quick.find(page, id) ~= nil
+	end
+	for p, list in if placed then {} else { h.tslots, table.unpack(h.tpages or {}) } do
+		for _, j in Quick.TOUCH do
+			if not list[j] and (p == 1 or Quick.act(h.tslots[j]) == nil) then
+				list[j] = id
+				return
+			end
+		end
+	end
+	if not placed then
+		Hero.foldSlot(h, id) -- (아직 쓰지 않은 쪽에)
 	end
 end
 

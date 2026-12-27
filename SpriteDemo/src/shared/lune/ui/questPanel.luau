@@ -77,7 +77,8 @@ function Panel.layout(book, names, level: number?, maxH: number?, daily: any?, s
 	for _, id in Quests.active(book or {}) do
 		local def = Quests.def(id)
 		local st = book[id]
-		local e = { tag = def.kind, name = def.name, key = id, ready = Quests.isReady(book, id), steps = {} }
+		-- boss = 보스 · 던전의 문을 여는 퀘스트(자료의 갈래는 「부탁」): 받았으면 중간 크기에서도 보인다(2026-12-27 S868 — 보스 퀘스트를 받아도 알리미가 「진행 1」뿐 비어 있었다)
+		local e = { tag = def.kind, name = def.name, key = id, ready = Quests.isReady(book, id), steps = {}, boss = Quests.isBoss(id) or def.big == true }
 		if e.ready then
 			e.back = Quests.todo(book, id, names)[1] or ""
 		else
@@ -103,7 +104,7 @@ function Panel.layout(book, names, level: number?, maxH: number?, daily: any?, s
 	end
 	local info = { total = #entries, hidden = 0, fold = size == Panel.MID, size = size, view = 0, scroll = false, any = #entries > 0 }
 	for _, e in entries do
-		if fold and not Panel.KEY_TAGS[e.tag] then
+		if fold and not Panel.KEY_TAGS[e.tag] and not e.boss then
 			info.hidden += 1
 			continue
 		end

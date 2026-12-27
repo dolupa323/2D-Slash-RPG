@@ -304,6 +304,7 @@ end
 
 local function show()
 	local who, text = Talk.speaker(lines[Talk.index] or "")
+	text = require(script.Parent.Parent.input).upShow(text) -- (「문 앞에서 ↑를 …」 — WASD는 W · 폰은 「상호작용 단추」: 2026-12-27 S868)
 	heroLine = string.match(lines[Talk.index] or "", "^@hero ") ~= nil or (Talk.npc == Talk.CINE and cineHero)
 	curText = text
 	nameStr = who or baseName
@@ -533,6 +534,7 @@ function Talk.say(npc, text: string, seconds: number?)
 	if not chat or npc == Talk.npc then
 		return
 	end
+	text = require(script.Parent.Parent.input).upShow(text) -- (「문 앞에서 ↑ 키를 …」 — 폰 · WASD: 2026-12-27 S868)
 	chatBody:set(text)
 	local fittedChat = pixelText.Fit(text, B.textW, B.lines, "body")
 	local tw = pixelText.Measure(fittedChat, "body")
